@@ -117,10 +117,9 @@ def ThickenedMap.FollowsTransitions {B : Finset (Datum I M g n)} (h : A ⊆ B)
   ∀ γ hγ, ∃ (hp : ((y.presentation ⟨α, h α.property⟩).b, ζ γ hγ) ∈ α.val.chart.newMarkPositions
       γ.val.r)
     (hO : ⟨_, hp⟩ ∈ (t γ hγ).O), (y.presentation γ).b = (t γ hγ).base ⟨_, hO⟩ ∧
-    ∀ z, (y.presentation γ).chartPoint z = (γ.val.chart.fibreHomeomorph ((t γ hγ).base ⟨_, hO⟩)
-      (Quotient.mk _
-          (((t γ hγ).iso ⟨⟨((y.presentation ⟨α, h α.property⟩).b, ζ γ hγ), hp⟩, hO⟩).toIso
-        ((y.presentation ⟨α, h α.property⟩).φ z))) : γ.val.chart.X)
+    ∀ z, (y.presentation γ).chartPoint z = γ.val.chart.pointOf
+      ((t γ hγ).iso ⟨⟨((y.presentation ⟨α, h α.property⟩).b, ζ γ hγ), hp⟩, hO⟩)
+      ((y.presentation ⟨α, h α.property⟩).φ z)
 
 section FollowsTransitions
 
@@ -138,10 +137,9 @@ theorem ThickenedMap.followsTransitions_def : y.FollowsTransitions h α ζ t ↔
     ∀ γ hγ, ∃ (hp : ((y.presentation ⟨α, h α.property⟩).b, ζ γ hγ) ∈ α.val.chart.newMarkPositions
         γ.val.r)
       (hO : ⟨_, hp⟩ ∈ (t γ hγ).O), (y.presentation γ).b = (t γ hγ).base ⟨_, hO⟩ ∧
-      ∀ z, (y.presentation γ).chartPoint z = (γ.val.chart.fibreHomeomorph ((t γ hγ).base ⟨_, hO⟩)
-        (Quotient.mk _
-            (((t γ hγ).iso ⟨⟨((y.presentation ⟨α, h α.property⟩).b, ζ γ hγ), hp⟩, hO⟩).toIso
-          ((y.presentation ⟨α, h α.property⟩).φ z))) : γ.val.chart.X) :=
+      ∀ z, (y.presentation γ).chartPoint z = γ.val.chart.pointOf
+        ((t γ hγ).iso ⟨⟨((y.presentation ⟨α, h α.property⟩).b, ζ γ hγ), hp⟩, hO⟩)
+        ((y.presentation ⟨α, h α.property⟩).φ z) :=
   Iff.rfl
 
 end FollowsTransitions
@@ -185,11 +183,8 @@ theorem ThickenedMap.exists_restrict_eq_transition {B : Finset (Datum I M g n)} 
       ∃ (hp' : (d'.b, ζ γ hγ) ∈ α.val.chart.newMarkPositions γ.val.r)
         (hO' : ⟨_, hp'⟩ ∈ (t γ hγ).O),
         (t γ hγ).base ⟨_, hO γ hγ⟩ = (t γ hγ).base ⟨_, hO'⟩ ∧ ∀ z : Σ i, x.curve.X i,
-          (γ.val.chart.fibreHomeomorph ((t γ hγ).base ⟨_, hO γ hγ⟩)
-            (Quotient.mk _ (((t γ hγ).iso ⟨_, hO γ hγ⟩).toIso
-              (x.newMarkingIso α (hp γ hγ) z))) : γ.val.chart.X) =
-          γ.val.chart.fibreHomeomorph ((t γ hγ).base ⟨_, hO'⟩)
-            (Quotient.mk _ (((t γ hγ).iso ⟨⟨(d'.b, ζ γ hγ), hp'⟩, hO'⟩).toIso (d'.φ z))) := by
+          γ.val.chart.pointOf ((t γ hγ).iso ⟨_, hO γ hγ⟩) (x.newMarkingIso α (hp γ hγ) z) =
+            γ.val.chart.pointOf ((t γ hγ).iso ⟨⟨(d'.b, ζ γ hγ), hp'⟩, hO'⟩) (d'.φ z) := by
     subst hd
     exact ⟨hp γ hγ, hO γ hγ, rfl, fun z ↦ by rw [PresentedMap.coe_newMarkingIso]⟩
   refine ⟨y, extend_e_of_notMem h x hT _ _ hm₂ _ _, restrict_extend ..,
@@ -204,8 +199,7 @@ theorem ThickenedMap.exists_restrict_eq_transition {B : Finset (Datum I M g n)} 
     fun (z : Σ i, x.curve.X i) ↦ ?_⟩
   exact (((congrArg (·.chartPoint z) hyγ).trans
       (CurveChart.Presentation.chartPoint_apply _ z)).trans
-    (by rw [CurveChart.pointOf_def, AuxiliaryIso.trans_apply, AuxiliaryIso.coe_toIso])).trans
-      (hc' z)
+    (CurveChart.pointOf_trans _ _ _ z)).trans (hc' z)
 
 /-- **The image in the charts of an extension through transitions.** Let `A ⊆ B`, `α ∈ A`, and
 let `y` be a `B`-thickened map with vanishing vectors at the data of `B \ A` that follows
@@ -248,9 +242,8 @@ theorem ThickenedMap.coe_chartImage_eq_image_restrict {B : Finset (Datum I M g n
     (((y.restrict h hz).presentation α).proj_chartPoint w).trans
       (congrArg CurveChart.Presentation.b (restrict_presentation h y hz α))
   refine (h₃ γ hγ hp hO hq).trans (Eq.trans ?_ ((hchart w).trans
-    (Eq.trans (by rw [AuxiliaryIso.coe_toIso]; exact (CurveChart.pointOf_def _ _ _).symm)
-      ((t γ hγ).pointOf_iso_eq_fibreMap ⟨_, hO⟩
-        ((y.presentation ⟨α, h α.property⟩).φ w)))).symm)
+    ((t γ hγ).pointOf_iso_eq_fibreMap ⟨_, hO⟩
+      ((y.presentation ⟨α, h α.property⟩).φ w))).symm)
   exact congrArg (t γ hγ).fibreMap (Subtype.ext (Prod.ext rfl
     ((chartPoint_restrict h y hz α w).trans (((y.presentation _).chartPoint_apply w).trans
       (CurveChart.pointOf_def _ _ _)))))
@@ -370,7 +363,7 @@ theorem thickened.exists_extend
   have hc₀ : footprintMap h ⟨_, hd⟩ = c₀ := footprintMap_mk h y₀ hy₀ hd
   rw [hc₀]
   -- One datum of `B \ A` at a time: the fields of the extension near the presented map of `x₀`.
-  choose O hO hx₀O ζ hζc hζ₀ h₀ e t he _ b hbc hb₀ hcl using fun (γ : B) (hγ : γ.val ∉ A) ↦
+  choose O hO hx₀O ζ hζc hζ₀ h₀ e t he hcen b hbc hb₀ hcl using fun (γ : B) (hγ : γ.val ∉ A) ↦
     PresentedMap.exists_transition_newMarkingIso hJ α x₀.toPresentedMap γ.val
       (y₀.isTransverse γ) (z₀ := fun k ↦ (y₀.presentation γ).marking.point (.inr k))
       ((y₀.presentation γ).marking.point_injective.comp Sum.inr_injective)
@@ -447,9 +440,9 @@ theorem thickened.exists_extend
     refine ThickenedMap.followsTransitions_def.mpr fun γ hγ ↦ ?_
     obtain ⟨hp, hO, hbase⟩ := (hcl γ hγ _ (hx₀O γ hγ)).2.2
     refine ⟨hp, hO, (hbase.trans (hb₀ γ hγ)).symm, fun z ↦ ?_⟩
-    rw [CurveChart.Presentation.chartPoint_apply, CurveChart.pointOf_def]
-    exact (congrArg (fun w ↦ (γ.val.chart.fibreHomeomorph (y₀.presentation γ).b (Quotient.mk _ w) :
-      γ.val.chart.X)) (he' γ hγ z)).symm.trans ((t γ hγ).fibreHomeomorph_iso_center _).symm
+    rw [CurveChart.Presentation.chartPoint_apply]
+    exact (hcen γ hγ z).symm.trans
+      (congrArg _ (congrFun (x₀.coe_newMarkingIso α (h₀ γ hγ)) z))
   classical
   have hext' (c : thickened Jfam g n β A) :
       ∃ (y : ThickenedMap Jfam β B) (hy : Finite (CategoryTheory.Aut y))

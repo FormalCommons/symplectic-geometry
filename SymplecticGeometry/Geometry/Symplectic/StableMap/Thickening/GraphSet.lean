@@ -49,7 +49,7 @@ with these new marks, to `c` (`HasTransitions.transition`), through the arrow ma
 chart of `α` under the continuous map of the transition (`CurveChart.Transition.fibreMap`,
 `CurveChart.Transition.continuous_fibreMap_comp`), so it depends continuously on the point
 (`TopologicalSpace.Compacts.continuousAt_of_coe_eq_image_of_continuousWithinAt`), and at `x₀` it is
-the graph of `d₀` (`CurveChart.Transition.fibreHomeomorph_iso_center`). The construction of the
+the graph of `d₀` (`CurveChart.Transition.pointOf_iso_center`). The construction of the
 arrow at `x₀` is that of `PresentedMap.exists_transition_newMarkingIso`, with a continued position
 of new marks in place of the points over a divisor, and the continuity of the graph follows the
 proof of `thickened.continuousAt_extend`, with which it shares
@@ -177,10 +177,10 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
       apply_inr' := fun j ↦ by rw [hm, Equiv.refl_apply]; exact Iso.refl_apply _ }
   -- The transition from the chart of `α` to `c` through the arrow of `d₀`.
   set e := (x₀.newMarkingIso α' h₀).symm.trans (ι.trans d₀.φ)
-  have he (w : Σ i, x₀.curve.X i) : e.toIso (x₀.newMarkingIso α' h₀ w) = d₀.φ w := by
-    rw [AuxiliaryIso.coe_toIso, AuxiliaryIso.trans_apply, AuxiliaryIso.symm_apply_apply,
-      AuxiliaryIso.trans_apply]
-    exact congrArg d₀.φ (Iso.refl_apply w)
+  have he (w : Σ i, x₀.curve.X i) :
+      c.pointOf e (x₀.newMarkingIso α' h₀ w) = c.pointOf d₀.φ w := by
+    rw [CurveChart.pointOf_trans, AuxiliaryIso.symm_apply_apply, CurveChart.pointOf_trans]
+    exact congrArg (c.pointOf d₀.φ) (Iso.refl_apply w)
   set t := h𝒰.transition hc e
   -- The continued position of new marks, and the neighbourhood where it lies in `t.O`.
   obtain ⟨V, hV, hb₀V, σ, hσ₀, hσ, hσV⟩ :=
@@ -284,9 +284,7 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
         rw [(x₀.presentation α').proj_chartPoint, thickened.b_presentation_toPresented_mk]⟩
     simp only [Function.comp_apply, Ψ', Function.curry_apply, Function.extend_val_apply hS, Ψ]
     refine congrArg (Prod.mk _) (Eq.symm ?_)
-    refine ((d₀.chartPoint_apply w).trans (CurveChart.pointOf_def _ _ _)).trans ?_
-    rw [← he w, ← t.fibreHomeomorph_iso_center, AuxiliaryIso.coe_toIso, ← CurveChart.pointOf_def,
-      t.pointOf_iso_eq_fibreMap]
+    rw [d₀.chartPoint_apply w, ← he w, ← t.pointOf_iso_center, t.pointOf_iso_eq_fibreMap]
     refine congrArg t.fibreMap (Subtype.ext (Prod.ext (Subtype.ext (Subtype.ext ?_)) ?_))
     · simp only [thickened.b_presentation_toPresented_mk, hσ₀]
     · exact x₀.fibreHomeomorph_mk_newMarkingIso α' h₀ w
