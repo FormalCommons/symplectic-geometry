@@ -112,6 +112,14 @@ theorem periodicSolutionLoop_coe (γ : periodicSolutions X T) (t : ℝ) :
   rw [periodicSolutionLoop_def, Function.Periodic.toAddCircle_coe]
 
 omit [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] in
+/-- The loop of a periodic solution that stays at a point `z` is the constant loop at `z`. -/
+theorem periodicSolutionLoop_eq_const {γ : periodicSolutions X T} {z : M}
+    (hγ : ∀ t, γ.val t = z) : periodicSolutionLoop γ = ContinuousMap.const (AddCircle T) z := by
+  ext t
+  induction t using QuotientAddGroup.induction_on with
+  | H t => rw [periodicSolutionLoop_coe, hγ, ContinuousMap.const_apply]
+
+omit [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] in
 /-- The loop of a periodic solution `γ` of `X`, read on the real line, solves the equation of `γ`:
 its derivative at `t` is `X t` at its value. -/
 theorem hasMFDerivAt_periodicSolutionLoop_coe (γ : periodicSolutions X T) (t : ℝ) :
