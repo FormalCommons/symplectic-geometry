@@ -43,7 +43,7 @@ the set meets a level in a single point, the value on that level is that point.
 
 public section
 
-open Bundle Set
+open Bundle Set TauCeti TauCeti.Manifold
 open scoped ContDiff Manifold
 
 namespace SymplecticGeometry
@@ -98,20 +98,25 @@ theorem negGradientFlow_exit_mem_chainOrbits (c : Chains M n) (j : Fin n) (t : �
 theorem c_mem_chainOrbits (c : Chains M n) (j : Fin n) : D.c (j + 1) ∈ D.chainOrbits c :=
   (D.mem_chainOrbits_iff).2 (Or.inr ⟨j, Or.inr (Or.inr rfl)⟩)
 
+theorem fst_mem_chainOrbits (c : Chains M n) : c.1 ∈ D.chainOrbits c := by
+  simpa using D.negGradientFlow_fst_mem_chainOrbits c 0
+
+theorem entrance_mem_chainOrbits (c : Chains M n) (j : Fin n) :
+    (c.2.2 j).1 ∈ D.chainOrbits c := by
+  simpa using D.negGradientFlow_entrance_mem_chainOrbits c j 0
+
+theorem exit_mem_chainOrbits (c : Chains M n) (j : Fin n) :
+    (c.2.2 j).2 ∈ D.chainOrbits c := by
+  simpa using D.negGradientFlow_exit_mem_chainOrbits c j 0
+
 /-- The orbits that a chain runs along are invariant under the negative gradient flow, when the
-critical points of its boxes are rest points of the flow. -/
-theorem negGradientFlow_mem_chainOrbits {c : Chains M n}
-    (hc : ∀ (j : Fin n) (t : ℝ), negGradientFlow g hf t (D.c (j + 1)) = D.c (j + 1)) {m : M}
-    (hm : m ∈ D.chainOrbits c) (t : ℝ) : negGradientFlow g hf t m ∈ D.chainOrbits c := by
-  rcases (D.mem_chainOrbits_iff).1 hm with ⟨s, rfl⟩ | ⟨j, ⟨s, rfl⟩ | ⟨s, rfl⟩ | rfl⟩
-  · rw [← Flow.map_add]
-    exact D.negGradientFlow_fst_mem_chainOrbits c _
-  · rw [← Flow.map_add]
-    exact D.negGradientFlow_entrance_mem_chainOrbits c j _
-  · rw [← Flow.map_add]
-    exact D.negGradientFlow_exit_mem_chainOrbits c j _
-  · rw [hc]
-    exact D.c_mem_chainOrbits c j
+points `D.c (j + 1)` of its boxes are critical points of `f`. -/
+theorem isInvariant_chainOrbits {c : Chains M n}
+    (hc : ∀ j : Fin n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) :
+    IsInvariant (negGradientFlow g hf) (D.chainOrbits c) := fun t ↦
+  ((Flow.isInvariant_orbit _ _ t).union_union <| mapsTo_iUnion_iUnion fun j ↦
+    ((Flow.isInvariant_orbit _ _ t).union_union (Flow.isInvariant_orbit _ _ t)).union_union
+      (by simp [MapsTo, negGradientFlow_eq_self g hf (hc j)]))
 
 /-- **The points of a chain on given levels.** For a chain `c` through `n` boxes, levels
 `lv : ι → ℝ` and `a b : ℝ`, the family on the levels in `Ioo a b` (of the type of the points of
