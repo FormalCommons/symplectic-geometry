@@ -302,10 +302,11 @@ theorem exists_snoc_zero_negGradientFlow_mem_paramChains_of_nonpos_of_forall_nor
   have hτ'' : Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)) ∈
       univ.pi fun _ ↦ Icc 0 a := (update_mem_pi_iff_of_mem hτ).2 fun _ ↦ hs₀
   obtain ⟨hlt, hv''z⟩ := hclose _ hτ'' (by rwa [Function.update_self]) v'' hv''
-    (by rw [← hPeq]; simp only [Function.update_self])
+    (by rw [← hPeq]; simp only [Chains.flowMove_single_last, Function.update_self])
   have hcov' := hcov _ ⟨hs₀, htI⟩ v'' hv''z
   rw [← hm τ hτ _ hs₀ y hy] at hcov'
-  rw [hPx] at hPeq
+  rw [hPx, Chains.flowMove_single_last] at hPeq
+  dsimp only at hPeq
   -- The moved entrance point of box `k + 1` is read from a point of the stable axis.
   obtain ⟨z₂, hz₂, hseg₂, heq₂⟩ := hback z₁ hz₁ hz₁q
   have hz : (D.B (k + 1)).read (z₂, 0) = negGradientFlow g hf t q.1 := by
@@ -504,10 +505,11 @@ theorem exists_snoc_zero_negGradientFlow_mem_paramChains_of_nonneg_of_forall_nor
   have hτ'' : Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)) ∈
       univ.pi fun _ ↦ Icc 0 a := (update_mem_pi_iff_of_mem hτ).2 fun _ ↦ hs₀
   obtain ⟨hlt, hv''z⟩ := hclose _ hτ'' (by rw [Function.update_self]; exact hle.trans hτT) v'' hv''
-    (by rw [← hPeq]; simp only [Function.update_self])
+    (by rw [← hPeq]; simp only [Chains.flowMove_single_last, Function.update_self])
   have hcov' := hcov _ ⟨hs₀, htI⟩ v'' hv''z
   rw [← hm τ hτ _ hs₀ y hy] at hcov'
-  rw [hPx] at hPeq
+  rw [hPx, Chains.flowMove_single_last] at hPeq
+  dsimp only at hPeq
   -- The moved entrance point of box `k + 1` is read from a point of the stable axis.
   obtain ⟨z₂, hz₂, hz⟩ :=
     D.exists_read_zero_eq_negGradientFlow_of_nonneg hΦ hΦk₁ hax₁ hz₁ ht (hseg₁ z₁ hz₁ hz₁q)
@@ -706,8 +708,11 @@ theorem exists_snoc_zero_negGradientFlow_mem_paramChains_of_nonneg_of_forall_nor
   rw [hτ']
   obtain ⟨v'', hv'', hΦeq, hPeq⟩ :=
     hind.exists_update_negGradientFlow_eq_of_nonneg hΦ hE hP hΦk hax hτ hb hy hv ht hsegk
-  obtain ⟨hlt, hv''z⟩ := hclose τ hτ hτT v'' hv'' (by rw [← hPeq]; simp only [Function.update_self])
-  rw [hPx] at hPeq
+  obtain ⟨hlt, hv''z⟩ := hclose τ hτ hτT v'' hv''
+    (by rw [← hPeq]; simp only [Chains.flowMove_single_last, Function.update_self])
+  rw [hPx, Chains.flowMove_single_last] at hPeq
+  dsimp only at hPeq
+  rw [hτ'] at hPeq
   -- The moved entrance point of box `k + 1` is read from a point of the stable axis.
   obtain ⟨z₂, hz₂, hz⟩ :=
     D.exists_read_zero_eq_negGradientFlow_of_nonneg hΦ hΦk₁ hax₁ hz₁ ht (hseg₁ z₁ hz₁ hz₁q)
@@ -903,8 +908,11 @@ theorem exists_snoc_zero_negGradientFlow_mem_paramChains_of_nonpos_of_forall_nor
     hτ hb hy hv ht
   have hv'' : v'' ∈ closedBall (0 : (D.B k).unstable) (D.r k) :=
     mem_closedBall_zero_iff.2 (hvv.trans hv.le)
-  obtain ⟨hlt, hv''z⟩ := hclose τ hτ hτT v'' hv'' (by rw [← hPeq]; simp only [Function.update_self])
-  rw [hPx] at hPeq
+  obtain ⟨hlt, hv''z⟩ := hclose τ hτ hτT v'' hv''
+    (by rw [← hPeq]; simp only [Chains.flowMove_single_last, Function.update_self])
+  rw [hPx, Chains.flowMove_single_last] at hPeq
+  dsimp only at hPeq
+  rw [hτ'] at hPeq
   -- The moved entrance point of box `k + 1` is read from a point of the stable axis.
   obtain ⟨z₂, hz₂, hseg₂, heq₂⟩ := hback z₁ hz₁ hz₁q
   have hz : (D.B (k + 1)).read (z₂, 0) = negGradientFlow g hf t q.1 := by

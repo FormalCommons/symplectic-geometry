@@ -14,6 +14,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.CategoryTheory.InducedCategory
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.SegmentSymmetry
 import SymplecticGeometry.Topology.Constructions.ISupCoinduced
+import SymplecticGeometry.Topology.Sets.VietorisTopology
 
 /-!
 # Marked thickened Floer trajectories and the Gromov topology
@@ -109,6 +110,9 @@ class. The proof that the pair determines the class follows
   trajectory, and `SymplecticGeometry.Floer.markedThickenedModuli.graph`, the pair of the labels
   `pos` and the graph of a class, which induces the instance
   `TopologicalSpace (markedThickenedModuli σ p q β h 𝔰 A r')`.
+* `SymplecticGeometry.Floer.markedThickenedModuli.obsVector`: the vectors of the obstruction
+  spaces of a class, the last component of every point of its graph, which depend continuously
+  on the class (`markedThickenedModuli.continuous_obsVector`).
 * `SymplecticGeometry.Floer.thickenedModuli.instTopologicalSpace`: the Gromov topology on the
   thickened space.
 * The actions of `(α : A) → Equiv.Perm (Fin α.val.2.r)` on marked thickened trajectories and on
@@ -875,6 +879,52 @@ theorem isEmbedding_graph :
 Hausdorff. -/
 instance : T2Space (markedThickenedModuli σ p q β h 𝔰 A r') :=
   isEmbedding_graph.t2Space
+
+/-- **The vectors of the obstruction spaces of a class**: the vectors `e` of any of its marked
+thickened trajectories (`obsVector_mk`), which do not depend on the choice, since isomorphic marked
+thickened trajectories have the same graph (`MarkedThickenedTrajectory.Iso.graph_eq`,
+`MarkedThickenedTrajectory.e_eq_of_graph_eq`). -/
+def obsVector : markedThickenedModuli σ p q β h 𝔰 A r' → (α : A) → α.val.2.E :=
+  lift (fun x ↦ x.e) fun _ _ f ↦
+    MarkedThickenedTrajectory.e_eq_of_graph_eq (MarkedThickenedTrajectory.Iso.graph_eq f)
+
+@[simp]
+theorem obsVector_mk (x : MarkedThickenedTrajectory σ p q β h 𝔰 A r') :
+    obsVector (mk x) = x.e :=
+  lift_mk ..
+
+/-- Every point of the compact set of the graph of a class has the vectors of the obstruction
+spaces of the class as its last component. -/
+theorem snd_snd_eq_obsVector_of_mem_graph {c : markedThickenedModuli σ p q β h 𝔰 A r'}
+    {z : StableCurve.Moduli (Option (Fin 2 ⊕ Fin r')) ×
+      (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × ((α : A) → α.val.2.E)}
+    (hz : z ∈ (graph c).2) : z.2.2 = obsVector c := by
+  induction c using ind with | h x => ?_
+  obtain ⟨d, y, v⟩ := z
+  rw [graph_mk, MarkedThickenedTrajectory.mem_graph_iff] at hz
+  rw [obsVector_mk, hz.2]
+
+/-- **The compact set of the graph of a class** is its projection to the universal curve and
+`M × S¹ × Δⁿ`, with the vectors of the obstruction spaces of the class added to each point
+(`snd_snd_eq_obsVector_of_mem_graph`). -/
+theorem graph_snd_eq_map_obsVector (c : markedThickenedModuli σ p q β h 𝔰 A r') :
+    (graph c).2 = ((graph c).2.map (fun z ↦ (z.1, z.2.1)) (by fun_prop)).map
+      (fun z ↦ (z.1, z.2, obsVector c)) (by fun_prop) := by
+  refine TopologicalSpace.NonemptyCompacts.ext ?_
+  rw [TopologicalSpace.NonemptyCompacts.coe_map, TopologicalSpace.NonemptyCompacts.coe_map,
+    image_image]
+  refine ((image_congr fun z hz ↦ ?_).trans (image_id _)).symm
+  exact Prod.ext rfl (Prod.ext rfl (snd_snd_eq_obsVector_of_mem_graph hz).symm)
+
+/-- **The vectors of the obstruction spaces depend continuously on the class**: they are the last
+component of every point of the compact set of its graph (`snd_snd_eq_obsVector_of_mem_graph`),
+which depends continuously on the class. -/
+@[fun_prop]
+theorem continuous_obsVector :
+    Continuous (obsVector : markedThickenedModuli σ p q β h 𝔰 A r' → _) :=
+  TopologicalSpace.NonemptyCompacts.continuous_of_forall_mem_eq
+    (continuous_snd.comp continuous_graph) (continuous_snd.comp continuous_snd)
+    fun _ _ hz ↦ snd_snd_eq_obsVector_of_mem_graph hz
 
 /-- **The graph of `γ • c`**: its labels are those of `c` composed with `γ⁻¹` on the extra marks
 of each datum, and its compact set is that of `c` moved by the representation `ρ (γ α)` on the
