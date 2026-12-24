@@ -86,7 +86,7 @@ thickened trajectories in place of that of trajectories. The graphs and the topo
 class. The proof that the pair determines the class follows
 `Floer.MarkedTrajectory.Iso.ofMarkedDomainIso`, `Floer.MarkedTrajectory.nonempty_iso_of_graph_eq`,
 `Floer.markedModuli.graph_injective`, `Floer.markedModuli.isEmbedding_graph` and the instance
-`T2Space (Floer.markedModuli σ p.fst.val q.fst.val β r)` of that file.
+`T2Space (Floer.markedModuli σ p.solution q.solution β r)` of that file.
 `MarkedThickenedTrajectory.tendsto_graph_of_tendsto_mk` is
 `Floer.MarkedTrajectory.tendsto_graph_of_tendsto_mk` of
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.GraphLimit` for marked thickened
@@ -203,7 +203,7 @@ finite set `A` of data, with `r'` extra marks: a stable thickened trajectory tog
 Two data may have a common extra mark, so `pos` need not be injective. -/
 structure MarkedThickenedTrajectory (σ : JHSimplex ω n) (p : LoopCappedOrbit R (σ.vertexH 0) c)
     (q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c)
-    (β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val))
+    (β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution))
     (h : TrajectoryActionLT σ p q)
     (𝔰 : Stratum (trajectoryTriple hω σ p q h))
     (A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)) (r' : ℕ) : Type 1
@@ -228,7 +228,7 @@ namespace MarkedThickenedTrajectory
 
 variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
-  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
   {h : TrajectoryActionLT σ p q}
   {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
@@ -237,7 +237,7 @@ variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
 /-- **The marked pre-trajectory** of a marked thickened trajectory: its pre-trajectory with the
 marks `marks`. It gives the marked domain, `toCurve` and the graph. It is reducible so that its
 domain is seen to be that of the thickened trajectory. -/
-abbrev toMarkedPreTrajectory : MarkedPreTrajectory σ p.fst.val q.fst.val β r' where
+abbrev toMarkedPreTrajectory : MarkedPreTrajectory σ p.solution q.solution β r' where
   toPreTrajectory := x.toPreTrajectory
   marking := x.marks
   marking_point_inl := x.marks_point_inl
@@ -425,7 +425,7 @@ for the finite set `A` of data, with `r'` extra marks: the quotient by isomorphi
 for marked trajectories. -/
 abbrev markedThickenedModuli (σ : JHSimplex ω n) (p : LoopCappedOrbit R (σ.vertexH 0) c)
     (q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c)
-    (β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val))
+    (β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution))
     (h : TrajectoryActionLT σ p q)
     (𝔰 : Stratum (trajectoryTriple hω σ p q h))
     (A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)) (r' : ℕ) : Type 1 :=
@@ -435,7 +435,7 @@ namespace markedThickenedModuli
 
 variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
-  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
   {h : TrajectoryActionLT σ p q}
   {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
@@ -453,7 +453,7 @@ namespace thickenedModuli
 
 variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
-  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
   {h : TrajectoryActionLT σ p q}
   {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
@@ -483,7 +483,7 @@ namespace MarkedThickenedTrajectory
 
 variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
-  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
   {h : TrajectoryActionLT σ p q}
   {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
@@ -720,7 +720,7 @@ namespace MarkedThickenedTrajectory
 
 variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
-  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
   {h : TrajectoryActionLT σ p q}
   {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
@@ -790,7 +790,7 @@ namespace markedThickenedModuli
 
 variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
-  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
   {h : TrajectoryActionLT σ p q}
   {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
@@ -817,7 +817,7 @@ namespace markedThickenedModuli
 
 variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
-  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
   {h : TrajectoryActionLT σ p q}
   {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
@@ -970,7 +970,7 @@ namespace MarkedThickenedTrajectory
 
 variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
-  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
   {h : TrajectoryActionLT σ p q}
   {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
@@ -1010,7 +1010,7 @@ namespace thickenedModuli
 
 variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
-  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
   {h : TrajectoryActionLT σ p q}
   {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
@@ -1037,7 +1037,7 @@ end thickenedModuli
 
 variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
-  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
   {h : TrajectoryActionLT σ p q}
   {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}

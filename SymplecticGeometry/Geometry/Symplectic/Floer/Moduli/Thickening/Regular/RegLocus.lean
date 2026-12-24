@@ -71,7 +71,7 @@ open ObjectProperty.IsoClasses
 
 variable (σ : JHSimplex ω n) (p : LoopCappedOrbit R (σ.vertexH 0) c)
   (q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c)
-  (β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val))
+  (β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution))
   (h : TrajectoryActionLT σ p q)
   (𝔰 : Stratum (trajectoryTriple hω σ p q h))
   (A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰))
