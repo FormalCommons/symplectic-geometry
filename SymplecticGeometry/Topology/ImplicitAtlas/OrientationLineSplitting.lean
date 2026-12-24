@@ -48,6 +48,12 @@ commutative ring `k`, this file identifies the orientation line `k ⊗ o(E_J)` w
   holds without a further sign: both ways of splitting `k ⊗ o(E_K)` into
   `k ⊗ o(E_(K∖J))`, `k ⊗ o(E_(J∖I))` and `k ⊗ o(E_I)` carry the sign `(-1)^(a b + a c + b c)`,
   for `a`, `b`, `c` the dimensions of `E_I`, `E_(J∖I)` and `E_(K∖J)`.
+* `Representation.orientationSplittingKoszul_sdiff_trans_rTensor`: for `I ⊆ J ⊆ K`, the
+  Koszul-signed splitting of `k ⊗ o(E_(K∖I))` along `J ∖ I ⊆ K ∖ I`, with its first factor
+  identified with `k ⊗ o(E_(K∖J))`, is the identification of orientation lines along
+  `LinearEquiv.piFinsetSdiffSdiff : E_(K∖I) ≃ E_(K∖J) × E_(J∖I)` followed by the inverse cross
+  identification, with no sign: the exchange of factors in `piFinsetSdiffSdiff` contributes
+  exactly the Koszul sign (`TauCeti.baseChangeOrientationModuleCrossEquiv_symm_comm`).
 
 The equivariance holds because `g` acts on each orientation line by the sign of the determinant of
 its action (`Representation.baseChange_orientation_eq_sign_det_smul`), and determinants multiply
@@ -271,5 +277,49 @@ theorem orientationSplittingKoszul_assoc (hIJ : I ⊆ J) (hJK : J ⊆ K) :
     ← pow_add, ← pow_add]
   congr 2
   ring
+
+/-- **The Koszul-signed splitting along `J ∖ I ⊆ K ∖ I` is the splitting along
+`LinearEquiv.piFinsetSdiffSdiff`**, for `I ⊆ J ⊆ K`. Splitting `k ⊗ o(E_(K∖I))` by
+`orientationSplittingKoszul` along `J ∖ I ⊆ K ∖ I` and identifying its first factor
+`k ⊗ o(E_((K∖I)∖(J∖I)))` with `k ⊗ o(E_(K∖J))` along `LinearEquiv.piFinsetCongr` agrees, without a
+further sign, with the scalar extension of the identification of orientation lines along
+`E_(K∖I) ≃ E_(K∖J) × E_(J∖I)` (`LinearEquiv.piFinsetSdiffSdiff`), followed by the inverse of
+`TauCeti.baseChangeOrientationModuleCrossEquiv`. The exchange of factors at the end of
+`piFinsetSdiffSdiff` contributes the sign `(-1)^(dim E_(J∖I) · dim E_(K∖J))`
+(`TauCeti.baseChangeOrientationModuleCrossEquiv_symm_comm`), which is the sign of
+`orientationSplittingKoszul`. -/
+theorem orientationSplittingKoszul_sdiff_trans_rTensor (hIJ : I ⊆ J) (hJK : J ⊆ K) :
+    (orientationSplittingKoszul ρ k (Finset.sdiff_subset_sdiff hJK subset_rfl)).toLinearEquiv ≪≫ₗ
+        ((LinearEquiv.piFinsetCongr ℝ E (sdiff_sdiff_sdiff_cancel_right hIJ)
+          ).orientationModuleEquiv.baseChange ℤ k _ _).rTensor _ =
+      (LinearEquiv.piFinsetSdiffSdiff ℝ E hIJ hJK).orientationModuleEquiv.baseChange ℤ k _ _ ≪≫ₗ
+        (baseChangeOrientationModuleCrossEquiv k (∀ α : (K \ J : Finset A), E α)
+          (∀ α : (J \ I : Finset A), E α)).symm := by
+  set C := LinearEquiv.piFinsetCongr ℝ E (sdiff_sdiff_sdiff_cancel_right (x := K) hIJ)
+  set P := LinearEquiv.piFinsetSdiff ℝ E (Finset.sdiff_subset_sdiff hJK (subset_refl I))
+  ext y
+  -- The exchange law moves `prodComm` past the inverse cross identification, and naturality
+  -- moves `piFinsetCongr` from the second factor of the product to a tensor factor.
+  have hcomm := LinearEquiv.congr_fun (baseChangeOrientationModuleCrossEquiv_symm_comm k
+    (E := ∀ α : (J \ I : Finset A), E α) (F := ∀ α : (K \ J : Finset A), E α))
+    (((LinearEquiv.refl ℝ _).prodCongr C).orientationModuleEquiv.baseChange ℤ k _ _
+      (P.orientationModuleEquiv.baseChange ℤ k _ _ y))
+  have hnat := LinearEquiv.congr_fun (baseChangeOrientationModuleCrossEquiv_symm_trans_lTensor k
+    (E := ∀ α : (J \ I : Finset A), E α) C) (P.orientationModuleEquiv.baseChange ℤ k _ _ y)
+  simp only [LinearEquiv.trans_apply, LinearEquiv.smulOfUnit_apply] at hcomm hnat
+  rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, LinearEquiv.piFinsetSdiffSdiff_def,
+    LinearEquiv.orientationModuleEquiv_trans, LinearEquiv.orientationModuleEquiv_trans,
+    LinearEquiv.baseChange_trans, LinearEquiv.baseChange_trans, LinearEquiv.trans_apply,
+    LinearEquiv.trans_apply, ← hcomm, ← hnat, orientationSplittingKoszul_toLinearEquiv,
+    orientationSplitting_toLinearEquiv, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
+    LinearEquiv.trans_apply, LinearEquiv.smulOfUnit_apply, map_smul, C.finrank_eq]
+  congr 1
+  -- `piFinsetCongr` on the second tensor factor, then the exchange, is the exchange, then
+  -- `piFinsetCongr` on the first factor.
+  have hc := LinearMap.congr_fun (LinearMap.rTensor_comp_comm
+    (N := k ⊗[ℤ] orientationModule (∀ α : (J \ I : Finset A), E α))
+    (C.orientationModuleEquiv.baseChange ℤ k _ _).toLinearMap)
+  simpa only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, ← LinearEquiv.coe_rTensor,
+    ← LinearEquiv.coe_lTensor] using hc _
 
 end Representation
