@@ -309,6 +309,12 @@ theorem intChains_hom_ext {M : Type*} [AddCommGroup M] {n : ℕ}
 
 section Differential
 
+/-- The strata of codimension one of a cell, over which the differential sums, form a finite type,
+since a cell has finitely many strata. -/
+noncomputable instance _root_.SymplecticGeometry.PLCell.fintypeCodimOne (C : PLCell.{u}) :
+    Fintype {s : C.Idx // C.dim ⊤ = C.dim s + 1} :=
+  Fintype.ofFinite _
+
 variable (Y X) in
 /-- The **differential** of the chains of an MF-set over `ℤ`, from degree `n + 1` to degree `n`:
 on the summand of a generator, the sum over the strata of codimension one of its cell of the
@@ -329,9 +335,6 @@ theorem intDifferential_intChainsLof {n : ℕ} (g : Y.Generator X (n + 1))
       ∑ᶠ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
         Y.intChainsLof (g.face s.val s.property) (Y.faceCoeff g.idx s.val s.property z) := by
   classical
-  -- The strata of a cell are finitely many, so the strata of codimension one form a finite type.
-  let := Fintype.ofFinite
-    {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1}
   rw [intDifferential, intChainsLof_def, DirectSum.toModule_lof, finsum_eq_sum_of_fintype,
     finsum_eq_sum_of_fintype, LinearMap.sum_apply]
   exact Finset.sum_congr rfl fun s _ => LinearMap.comp_apply ..
@@ -708,9 +711,6 @@ theorem chains_d_chainsLof {n : ℕ} (g : Y.Generator X (n + 1))
       ∑ᶠ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
         chainsLof R (g.face s.val s.property)
           ((Y.faceCoeff g.idx s.val s.property).toLinearMap.baseChange R x) := by
-  -- The strata of a cell are finitely many, so the strata of codimension one form a finite type.
-  let := Fintype.ofFinite
-    {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1}
   rw [finsum_eq_sum_of_fintype]
   -- Both sides are additive in `x`, so it suffices to compute them on `r ⊗ z`.
   induction x using TensorProduct.inductionOn with

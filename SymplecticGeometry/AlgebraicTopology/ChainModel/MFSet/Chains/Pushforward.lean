@@ -86,10 +86,10 @@ namespace Generator
 same degree with index `f.map g.idx`, whose map is that of `g`, read on the cell of `f.map g.idx`
 through the inverse of the isomorphism of cells `f.iso g.idx`.
 
-It is reducible so that the summand of the image, the orientation module of the cell of
-`f.map g.idx`, is seen as the summand of the image wherever that summand is the type of an
-argument. -/
-@[expose, reducible]
+It is `implicit_reducible`, so that the summand of the image, the orientation module of the cell
+of `f.map g.idx`, is seen as the summand of the image wherever that summand is the type of an
+argument, while `simp` does not unfold it. -/
+@[expose, implicit_reducible]
 def pushforward {n : ℕ} (f : Y ⟶ Z) (g : Y.Generator X n) : Z.Generator X n where
   idx := f.map g.idx
   dim_top := by rw [← (f.iso g.idx).idxIso.map_top, PLCell.Iso.dim_idxIso, g.dim_top]
@@ -99,14 +99,16 @@ def pushforward {n : ℕ} (f : Y ⟶ Z) (g : Y.Generator X n) : Z.Generator X n 
 @[simp]
 theorem pushforward_idx {n : ℕ} (f : Y ⟶ Z) (g : Y.Generator X n) :
     (g.pushforward f).idx = f.map g.idx :=
-  (rfl)
+  rfl
 
 /-- The map of the image of a generator under `f` is the map of the generator after the inverse
 of the isomorphism of cells of `f` at its index. -/
 @[simp]
 theorem pushforward_map_apply {n : ℕ} (f : Y ⟶ Z) (g : Y.Generator X n)
-    (x : Z.cell (f.map g.idx)) : (g.pushforward f).map x = g.map (inv (f.iso g.idx) x) :=
-  (rfl)
+    (x : Z.cell (f.map g.idx)) :
+    DFunLike.coe (F := C(Z.cell (f.map g.idx), X)) (g.pushforward f).map x =
+      g.map (inv (f.iso g.idx) x) :=
+  rfl
 
 /-- The image of a generator under the identity of an MF-set is the generator. -/
 @[simp]
@@ -115,12 +117,13 @@ theorem pushforward_id {n : ℕ} (g : Y.Generator X n) : g.pushforward (𝟙 Y) 
   Generator.ext rfl fun x => congrArg g.map
     (ConcreteCategory.congr_hom (IsIso.inv_id.trans (eqToHom_refl _ _).symm) x)
 
-/-- The image of a generator under a composite of morphisms of MF-sets is the image of its
-image. -/
-theorem pushforward_comp {n : ℕ} (f : Y ⟶ Z) (f' : Z ⟶ W) (g : Y.Generator X n) :
-    g.pushforward (f ≫ f') = (g.pushforward f).pushforward f' :=
+/-- The image under `f'` of the image under `f` of a generator is its image under the composite
+`f ≫ f'`. -/
+@[simp]
+theorem pushforward_pushforward {n : ℕ} (f : Y ⟶ Z) (f' : Z ⟶ W) (g : Y.Generator X n) :
+    (g.pushforward f).pushforward f' = g.pushforward (f ≫ f') :=
   -- The isomorphism of cells of `f ≫ f'` at `g.idx` is the composite of those of `f` and `f'`.
-  Generator.ext rfl fun x => congrArg g.map <|
+  Eq.symm <| Generator.ext rfl fun x => congrArg g.map <|
     (ConcreteCategory.congr_hom ((IsIso.inv_comp (f := f.iso g.idx)
       (h := f'.iso (f.map g.idx))).trans ((Category.id_comp _).symm.trans
         (congrArg (· ≫ _) (eqToHom_refl _ _).symm))) x).trans
@@ -278,7 +281,7 @@ theorem intChainsPushforward_comp (f : Y ⟶ Z) (f' : Z ⟶ W) (n : ℕ) :
     rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
       intChainsPushforward_intChainsLof, intChainsPushforward_intChainsLof,
       intChainsPushforward_intChainsLof, PLCell.Iso.orientationEquiv_comp_apply,
-      intChainsLof_eq_of_eq (Generator.pushforward_comp f f' g),
+      intChainsLof_eq_of_eq (Generator.pushforward_pushforward f f' g).symm,
       PLCell.Iso.orientationEquiv_comp_apply]
     -- The isomorphism of cells of `f ≫ f'` at `g.idx` is the composite of those of `f` and `f'`.
     exact congrArg _ (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
@@ -317,8 +320,10 @@ theorem intDifferential_comp_intChainsPushforward (f : Y ⟶ Z) (n : ℕ) :
       PLCell.Iso.orientationEquiv (f.iso (g.face s.val s.property).idx)
         (PLCell.Iso.idxIso _).map_top (Y.faceCoeff g.idx s.val s.property z) := rfl
   -- Matching `h1` against the goal directly makes the elaborator unfold the transports of
-  -- orientations; `convert` matches the left sides, and `hoe` the right ones.
+  -- orientations; `convert` splits the equation into its two sides. The left sides agree since the
+  -- index of `g.pushforward f` is `f.map g.idx` by definition, and `hoe` matches the right ones.
   convert h1 using 1
+  · rfl
   exact (congrArg (Z.intChainsLof ((g.face s.val s.property).pushforward f)) hoe).symm
 
 /-- The maps of chains induced by a morphism of MF-sets and by a continuous map commute. -/
