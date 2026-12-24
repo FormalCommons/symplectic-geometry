@@ -534,19 +534,6 @@ theorem coe_domainIsoOfMarkedDomainIso {y : MarkedPreTrajectory σ γx γy β r}
     (f : x.markedDomain.Iso y.markedDomain) : ⇑(x.domainIsoOfMarkedDomainIso f) = ⇑f := by
   rw [← AuxiliaryIso.coe_toIso, toIso_domainIsoOfMarkedDomainIso, AuxiliaryIso.coe_toIso]
 
-variable {x} in
-/-- An isomorphism of the marked domains of two marked pre-trajectories keeps the index of the
-cylinder to which the mark of each label is attached
-(`TrajectoryDomain.attachedIndex_vertexEquiv`). -/
-theorem val_attachedIndex_marking_point {y : MarkedPreTrajectory σ γx γy β r}
-    (f : x.markedDomain.Iso y.markedDomain) (l : Fin 2 ⊕ Fin r) :
-    (y.domain.attachedIndex (y.marking.point l).1 : ℕ) =
-      x.domain.attachedIndex (x.marking.point l).1 := by
-  have hl := TreeCurve.Iso.vertexEquiv_fst_point f l
-  rw [← toIso_domainIsoOfMarkedDomainIso] at hl
-  rw [← hl, TrajectoryDomain.attachedIndex_vertexEquiv,
-    TrajectoryDomain.val_cylinderIndexEquiv_apply]
-
 /-! ### Arrows of pre-trajectories that keep the extra marks -/
 
 /-- An arrow `f : x.toPreTrajectory ⟶ y.toPreTrajectory` of pre-trajectories **keeps the extra
