@@ -442,8 +442,7 @@ theorem prodFun_single_zero (x : (X.prod Y).boundary) :
 
 /-- **The corner-rounded map is piecewise linear** from the product of the boundary
 triangulation of `X.prod Y` with the triangulation of `Δ¹` to the triangulation of
-`X.prod Y`, its two coordinates being pushes along collars
-(`SymplecticGeometry.PLCell.BoundaryCollar.isPLMap_push`). -/
+`X.prod Y`. -/
 theorem isPLMap_prodFun :
     ((X.prod Y).boundaryTriangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).IsPLMap
       (X.prod Y).triangulation (cX.prodFun cY) := by
@@ -454,16 +453,6 @@ theorem isPLMap_prodFun :
       (OrderedTriangulation.isPLMap_snd _ _))).prodMk
     (cY.isPLMap_push.comp ((isPLMap_prod_snd.comp hv).prodMk
       (OrderedTriangulation.isPLMap_snd _ _)))
-
-/-- Two points of the boundary pushed along a collar to the same point at the times `u` and `u'`
-are pushed for the same time: the collar parameters `u / 4` and `u' / 4` agree. -/
-private theorem eq_of_push_coe_eq (c : X.BoundaryCollar) {x x' : X.boundary}
-    {u u' : Convexity.StdSimplex ℝ (Fin 2)} (h : c.push (x, u) = c.push (x', u')) : u = u' := by
-  rw [push_coe, push_coe] at h
-  have h2 := congrArg (fun q => (Convexity.StdSimplex.homeomorphI q : ℝ))
-    (congrArg Prod.snd (c.injective h))
-  simp only [coe_homeomorphI_collarPushParam_single_zero_left] at h2
-  exact Convexity.StdSimplex.homeomorphI.injective (Subtype.ext (by linarith))
 
 /-- If `(x, y)` with `x ∈ ∂X` and `(x', y')` with `y' ∈ ∂Y` are sent to the same point by the
 pairs of pushes at the times `u` and `u'`, then `u = u'`: writing `x' = cX (x₀, a)` and
@@ -498,21 +487,22 @@ private theorem eq_of_push_coe_eq_of_push_eq_push_coe {x : X.boundary} {x' : X} 
   have h₂' := e₂.symm.trans_ge (le_max_right _ _)
   exact Convexity.StdSimplex.homeomorphI.injective (Subtype.ext (by linarith))
 
-/-- **The corner-rounded map is injective.** Two points with the same image have the same time:
-on one side of the corner by injectivity of the collar, across the corner by comparing collar
-parameters. At a fixed time the map is injective since the pushes are. -/
+/-- **The corner-rounded map is injective.** -/
 theorem prodFun_injective : Function.Injective (cX.prodFun cY) := by
+  -- Two points with the same image have the same time: on one side of the corner since a collar
+  -- pushes boundary points injectively in time, across it by comparing collar parameters. At a
+  -- fixed time, the pushes are injective.
   rintro ⟨x, u⟩ ⟨x', u'⟩ h
   rw [prodFun_apply, prodFun_apply] at h
   obtain ⟨h₁, h₂⟩ := Prod.mk.inj h
   have hu : u = u' := by
     rcases mem_boundary_prod_iff.mp x.property with hx | hy <;>
       rcases mem_boundary_prod_iff.mp x'.property with hx' | hy'
-    · exact eq_of_push_coe_eq cX (x := ⟨_, hx⟩) (x' := ⟨_, hx'⟩) h₁
+    · exact cX.eq_of_push_coe_eq_push_coe (x := ⟨_, hx⟩) (x' := ⟨_, hx'⟩) h₁
     · exact eq_of_push_coe_eq_of_push_eq_push_coe cX cY (x := ⟨_, hx⟩) (y' := ⟨_, hy'⟩) h₁ h₂
     · exact (eq_of_push_coe_eq_of_push_eq_push_coe cX cY (x := ⟨_, hx'⟩) (y' := ⟨_, hy⟩)
         h₁.symm h₂.symm).symm
-    · exact eq_of_push_coe_eq cY (x := ⟨_, hy⟩) (x' := ⟨_, hy'⟩) h₂
+    · exact cY.eq_of_push_coe_eq_push_coe (x := ⟨_, hy⟩) (x' := ⟨_, hy'⟩) h₂
   subst hu
   exact Prod.ext (Subtype.ext (Prod.ext (cX.push_injective u h₁) (cY.push_injective u h₂))) rfl
 
