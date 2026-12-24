@@ -913,7 +913,7 @@ theorem pullback_map_sliceOrientationSheafIso_comp_eqToHom_of_preimage_eq_preima
       hg₁f,
     h₂.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph
       k hf h₂',
-    h₂'.sliceOrientationSheafIso_hom_comp_eqToHom k h₁' hE.symm]
+    h₂'.sliceOrientationSheafIso_hom_comp_eqToHom k h₁' rfl hE.symm]
   -- cancel the twist moved back and forth past `g₂^*`, and the identification through `f ∘ i_W`
   simp only [Category.assoc, Iso.inv_hom_id_app_assoc, ← Functor.map_comp_assoc]
 

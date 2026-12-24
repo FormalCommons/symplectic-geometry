@@ -43,16 +43,13 @@ that the two models give agree through that equality:
   `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso` for `I₂`, followed by the
   identification of the two orientation sheaves of `C`, is that for `I₁`
   (`SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso_hom_comp_eqToHom`). Here
-  `dim E₁ = dim E₂` is a hypothesis, so that the statement holds for an empty slice too.
+  `dim E₁ = dim E₂` is a hypothesis, so that the statement holds for an empty slice too, and the
+  function of the second normal coordinate is given with an equation to `ν`, so that the
+  statement also transports the slice isomorphism along a propositional equality of functions.
 
 These three statements are the special cases, for one charted structure on the ambient space, of
 the statements for two charted structures below, where the identification of the two
 orientation sheaves of the ambient space is the identity; they are proved from those.
-
-Two normal coordinates of `C` for one model whose functions are equal give charts of `C` that are
-chosen apart, so they need not be the same term; their slice isomorphisms still agree through the
-equality of the two orientation sheaves of `C`
-(`SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso_hom_comp_eqToHom_of_eq`).
 
 ## Two charted structures on the ambient space
 
@@ -436,36 +433,23 @@ theorem orientationSheafStalkEquiv_apply_eq_of_interior_eq (h₁ : IsNormalCoord
     hx₂C s
 
 /-- **The slice isomorphisms of sheaves of a normal coordinate for two models of the slice.** Let
-`ν` be a normal coordinate of `C` for models `I₁` on `E₁` and `I₂` on `E₂` of the slice, with
-`dim E₁ = dim E₂`, and write `Λ = k ⊗ o_F` and `i : C → T` for the inclusion. The charts
-`IsNormalCoordinate.chartedSpace` of `C` that `ν` gives for `I₁` and for `I₂` have the same
+`ν` be a normal coordinate of `C` for a model `I₁` on `E₁` of the slice and `ν'` one for a model
+`I₂` on `E₂`, with `ν = ν'` and `dim E₁ = dim E₂`, and write `Λ = k ⊗ o_F` and `i : C → T` for
+the inclusion. The charts `IsNormalCoordinate.chartedSpace` of `C` that the two give have the same
 manifold interior, so they give the same orientation sheaf of `C`
 (`SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq`). Through this equality,
-the slice isomorphism `Hom(Λ, i^* (orientationSheaf k T I)) ≅ orientationSheaf k C I₂` for `I₂`
-is that for `I₁`. -/
-theorem sliceOrientationSheafIso_hom_comp_eqToHom (h₁ : IsNormalCoordinate I I₁ ν C)
-    (h₂ : IsNormalCoordinate I I₂ ν C) (hE : finrank ℝ E₁ = finrank ℝ E₂) :
+the slice isomorphism `Hom(Λ, i^* (orientationSheaf k T I)) ≅ orientationSheaf k C I₂` of `ν'`
+is that of `ν`. The equation `ν = ν'` is a hypothesis, so that the statement transports the slice
+isomorphism along a propositional equality of the two functions. -/
+theorem sliceOrientationSheafIso_hom_comp_eqToHom {ν' : T → F} (h₁ : IsNormalCoordinate I I₁ ν C)
+    (h₂ : IsNormalCoordinate I I₂ ν' C) (hν : ν = ν') (hE : finrank ℝ E₁ = finrank ℝ E₂) :
     (letI := h₂.chartedSpace; (h₂.sliceOrientationSheafIso k).hom) ≫
         eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₂ I₁
           (c₁ := h₂.chartedSpace) (c₂ := h₁.chartedSpace) hE.symm
           (h₂.interior_eq.trans h₁.interior_eq.symm)) =
       (letI := h₁.chartedSpace; (h₁.sliceOrientationSheafIso k).hom) := by
-  simpa using h₁.sliceOrientationSheafIso_hom_comp_eqToHom_of_interior_eq k h₂ rfl rfl hE
-
-/-- **The slice isomorphisms of two normal coordinates with equal functions.** Let `ν` and `ν'`
-be normal coordinates of `C` for the same model `I₁` of the slice, with `ν = ν'`. The charts
-`IsNormalCoordinate.chartedSpace` of `C` that they give are chosen from each normal coordinate,
-so they need not be the same term, but they have the same manifold interior and so give the same
-orientation sheaf of `C` (`SymplecticGeometry.orientationSheaf_eq_of_interior_eq`). Through this
-equality, the slice isomorphism of `ν` is that of `ν'`. -/
-theorem sliceOrientationSheafIso_hom_comp_eqToHom_of_eq {ν' : T → F}
-    (h : IsNormalCoordinate I I₁ ν C) (h' : IsNormalCoordinate I I₁ ν' C) (hν : ν = ν') :
-    (letI := h.chartedSpace; (h.sliceOrientationSheafIso k).hom) ≫
-        eqToHom (orientationSheaf_eq_of_interior_eq k I₁ h.chartedSpace h'.chartedSpace
-          (h.interior_eq.trans h'.interior_eq.symm)) =
-      (letI := h'.chartedSpace; (h'.sliceOrientationSheafIso k).hom) := by
   subst hν
-  simp
+  simpa using h₁.sliceOrientationSheafIso_hom_comp_eqToHom_of_interior_eq k h₂ rfl rfl hE
 
 end IsNormalCoordinate
 
