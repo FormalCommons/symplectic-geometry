@@ -24,9 +24,8 @@ the Hamiltonian terms of the loops at `s = ±T` minus the curvature term
 
 `∫ E = A + L₁ - L₀ - ∫ R_K(u)`
 
-over the strip. This is the step shared by the energy identities of a Floer cylinder at cap
-classes (`Moduli/Limit/CapClassEnergy.lean`) and through its class of cylinders
-(`Moduli/Limit/CylinderClassEnergy.lean`), which differ only in how they compute the three limits.
+over the strip. The energy identity of a Floer cylinder through its class of cylinders
+(`Moduli/Limit/CylinderClassEnergy.lean`) is this step, once the three limits are computed.
 
 ## Main results
 

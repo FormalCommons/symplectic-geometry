@@ -15,16 +15,18 @@ homeomorphism that keeps the strata; it need not be simplicial for the triangula
 treats the case where a map of vertices `φ : X.triangulation.ι ↪ Y.triangulation.ι` realizes `e`
 through the triangulations: the barycentric coordinates of `e x` are those of `x` pushed forward
 along `φ`. Then the barycentric support of `e x` is the image under `φ` of that of `x`, so `φ`
-maps faces of the triangulating complex of `X` to faces of that of `Y`, and a finite set of
-vertices lies in the subcomplex of a stratum `s`, or in its boundary subcomplex, exactly when its
-image lies in that of `e.idxIso s`. So `φ` is a simplicial map
-(`SymplecticGeometry.PLCell.Iso.vertexSimplicialMap`) that maps these subcomplexes into each
-other.
+is onto, a finite set of vertices of `X` is a face of the triangulating complex of `X` exactly
+when its image is a face of that of `Y`, and a finite set of vertices lies in the subcomplex of a
+stratum `s`, or in its boundary subcomplex, exactly when its image lies in that of `e.idxIso s`.
+So `φ` is a simplicial map (`SymplecticGeometry.PLCell.Iso.vertexSimplicialMap`) that maps these
+subcomplexes into each other.
 
 When the map of vertices is an equivalence `e'`, its inverse realizes the inverse of `e`, the
 composite of two such equivalences realizes the composite of the isomorphisms, and `σ ↦ e' '' σ`
 is an order isomorphism of the faces of the triangulating complexes
-(`SymplecticGeometry.PLCell.Iso.faceOrderIso`).
+(`SymplecticGeometry.PLCell.Iso.faceOrderIso`). The inclusion of the vertices of a face of a face
+of a cell into those of the face of the cell realizes `SymplecticGeometry.PLCell.faceFaceIso`, so
+it is a bijection (`SymplecticGeometry.PLCell.faceFaceVertexEquiv`).
 
 These facts concern only the cells and their triangulations, not orientations or homology.
 
@@ -35,11 +37,16 @@ These facts concern only the cells and their triangulations, not orientations or
 * `SymplecticGeometry.PLCell.Iso.faceOrderIso`: the order isomorphism of the faces of the
   triangulating complexes given by an equivalence of vertices that realizes an isomorphism of
   cells.
+* `SymplecticGeometry.PLCell.faceFaceVertexEquiv`: the bijection of the vertices of a face of
+  a face of a cell with those of the face of the cell at the same stratum.
 
 ## Main results
 
 * `SymplecticGeometry.PLCell.Iso.support_e_symm_apply_eq_map`: the barycentric support of `e x`
   is the image under `φ` of that of `x`.
+* `SymplecticGeometry.PLCell.Iso.vertexMap_surjective`: `φ` is onto.
+* `SymplecticGeometry.PLCell.Iso.map_mem_triangulation_K_iff`: `φ` matches the faces of the
+  triangulating complexes.
 * `SymplecticGeometry.PLCell.Iso.map_mem_subcomplex_iff`,
   `SymplecticGeometry.PLCell.Iso.map_mem_pseudomanifoldBoundary_iff`: `φ` matches the
   subcomplexes of the strata, and their boundary subcomplexes.
@@ -81,16 +88,38 @@ theorem support_e_symm_apply_eq_map (x : X) :
       (X.triangulation.e.symm x).val.support.map φ := by
   rw [hφ, Finsupp.mapDomain_support_of_injective φ.injective, Finset.map_eq_image]
 
+/-- If a map of vertices `φ` realizes `e`, it maps a finite set of vertices `σ` of `X` to a face
+of the triangulating complex of `Y` exactly when `σ` is a face of that of `X`. -/
+theorem map_mem_triangulation_K_iff {σ : Finset X.triangulation.ι} :
+    σ.map φ ∈ Y.triangulation.K.toPreAbstractSimplicialComplex ↔
+      σ ∈ X.triangulation.K.toPreAbstractSimplicialComplex := by
+  constructor
+  · intro hσ
+    obtain ⟨y, hy, -⟩ := Y.exists_support_eq hσ
+    have hmap := support_e_symm_apply_eq_map e hφ (inv e y)
+    rw [IsIso.inv_hom_id_apply, hy, Finset.map_inj] at hmap
+    rw [hmap]
+    exact support_mem _ _
+  · intro hσ
+    obtain ⟨x, hx, -⟩ := X.exists_support_eq hσ
+    rw [← hx, ← support_e_symm_apply_eq_map e hφ]
+    exact support_mem _ _
+
 /-- If a map of vertices `φ` realizes `e`, a finite set of vertices `σ` of `X` is a face of the
 triangulating complex of `X` when its image `σ.map φ` is a face of that of `Y`. -/
 theorem mem_of_map_mem {σ : Finset X.triangulation.ι}
     (hσ : σ.map φ ∈ Y.triangulation.K.toPreAbstractSimplicialComplex) :
-    σ ∈ X.triangulation.K.toPreAbstractSimplicialComplex := by
-  obtain ⟨y, hy, -⟩ := Y.exists_support_eq hσ
-  have hmap := support_e_symm_apply_eq_map e hφ (inv e y)
-  rw [IsIso.inv_hom_id_apply, hy, Finset.map_inj] at hmap
-  rw [hmap]
-  exact support_mem _ _
+    σ ∈ X.triangulation.K.toPreAbstractSimplicialComplex :=
+  (map_mem_triangulation_K_iff e hφ).mp hσ
+
+/-- A map of vertices `φ` that realizes `e` is onto. -/
+theorem vertexMap_surjective : Function.Surjective φ := by
+  intro y
+  obtain ⟨p, hp, -⟩ := Y.exists_support_eq (Y.triangulation.K.singleton_mem y)
+  have hmap := support_e_symm_apply_eq_map e hφ (inv e p)
+  rw [IsIso.inv_hom_id_apply, hp] at hmap
+  obtain ⟨v, -, hv⟩ := Finset.mem_map.mp (hmap ▸ Finset.mem_singleton_self y)
+  exact ⟨v, hv⟩
 
 /-- If a map of vertices `φ` realizes `e`, it maps a finite set of vertices `σ` of `X` into the
 subcomplex of `t = e.idxIso s` exactly when `σ` lies in the subcomplex of `s`. -/
@@ -128,9 +157,8 @@ def vertexSimplicialMap :
       Y.triangulation.K.toPreAbstractSimplicialComplex where
   toFun := φ
   map_face' σ hσ := by
-    obtain ⟨x, hx, -⟩ := X.exists_support_eq hσ
-    rw [← hx, ← Finset.map_eq_image, ← support_e_symm_apply_eq_map e hφ]
-    exact support_mem _ _
+    rw [← Finset.map_eq_image]
+    exact (map_mem_triangulation_K_iff e hφ).mpr hσ
 
 /-- The simplicial map `vertexSimplicialMap e hφ` acts on vertices as `φ`. -/
 @[simp]
@@ -189,19 +217,11 @@ theorem e_symm_comp_apply_val (g : Y ⟶ Z) (e' : Y.triangulation.ι ≃ Z.trian
       Finsupp.mapDomain (e.trans e') (X.triangulation.e.symm x).val := by
   rw [ConcreteCategory.comp_apply, he', he, ← Finsupp.mapDomain_comp, Equiv.coe_trans]
 
-/-- If an equivalence of vertices `e` realizes an isomorphism of cells `f`, it maps a finite set
-of vertices of `X` to a face of the triangulating complex of `Y` exactly when the set is a face of
-that of `X`. -/
-theorem map_mem_triangulation_K_iff {σ : Finset X.triangulation.ι} :
-    σ.map e.toEmbedding ∈ Y.triangulation.K.toPreAbstractSimplicialComplex ↔
-      σ ∈ X.triangulation.K.toPreAbstractSimplicialComplex := by
-  rw [← X.subcomplex_top, ← Y.subcomplex_top]
-  exact map_mem_subcomplex_iff (φ := e.toEmbedding) f he (map_top _)
-
 /-- The order isomorphism `σ ↦ e '' σ` of the faces of the triangulating complexes of `X` and
 `Y`, for an equivalence of vertices `e` that realizes an isomorphism of cells `f`. -/
 def faceOrderIso : Face X.triangulation.K ≃o Face Y.triangulation.K where
-  toEquiv := e.finsetCongr.subtypeEquiv fun _ => (map_mem_triangulation_K_iff f e he).symm
+  toEquiv := e.finsetCongr.subtypeEquiv fun _ =>
+    (map_mem_triangulation_K_iff (φ := e.toEmbedding) f he).symm
   map_rel_iff' {σ τ} := by
     rw [face_le_iff, face_le_iff]
     exact Finset.map_subset_map
@@ -234,6 +254,19 @@ theorem faceOrderIso_carrier (x : X) :
 end FaceOrderIso
 
 end Iso
+
+/-- The bijection of the vertices of the face at `t` of the face of `X` at `s` with those of the
+face of `X` at `t.val`: the inclusion `faceFaceVertexEmb`, which realizes `faceFaceIso`
+(`face_e_symm_faceFaceIso_val`) and is therefore onto. -/
+noncomputable def faceFaceVertexEquiv (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx) :
+    ((X.face s).face t).triangulation.ι ≃ (X.face t.val).triangulation.ι :=
+  Equiv.ofBijective _ ⟨(X.faceFaceVertexEmb s t).injective,
+    Iso.vertexMap_surjective _ (X.face_e_symm_faceFaceIso_val s t)⟩
+
+@[simp]
+theorem coe_faceFaceVertexEquiv (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx) :
+    ⇑(X.faceFaceVertexEquiv s t) = X.faceFaceVertexEmb s t :=
+  (rfl)
 
 end PLCell
 

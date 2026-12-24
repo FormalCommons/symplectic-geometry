@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
 public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.Critical
 public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Basic
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Commutative
 import SymplecticGeometry.LinearAlgebra.FiniteDimensional.FinrankOne
 
@@ -130,9 +131,7 @@ theorem IsMomentMap.ker_differential_circle {σ : SmoothTwoForm I M}
   · intro hv
     refine LinearMap.ext_of_finrank_eq_one finrank_groupLieAlgebra_circle
       circlePeriodOneGenerator_ne_zero ?_
-    simp only [IsMomentMap.differential_apply, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
-    NormedSpace.fromTangentSpace_apply,
-      LinearMap.zero_apply]
+    simp only [IsMomentMap.differential_apply, mvfderiv_eq_mfderiv_apply, LinearMap.zero_apply]
     exact hv
 
 end Cocycle
