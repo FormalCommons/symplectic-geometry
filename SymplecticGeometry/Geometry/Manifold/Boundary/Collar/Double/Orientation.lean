@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.Orientation.Diffeomorph
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.Orientation.Sign
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
 import TauCeti.Geometry.Manifold.Orientation.Glue
@@ -239,7 +240,9 @@ private theorem mfderiv_bandAffine {a b : ℝ} {s₀ : signedDepth} (h : a + b *
   have hd : HasFDerivAt (fun r : ℝ ↦ a + b * r) (b • ContinuousLinearMap.id ℝ ℝ) s₀ := by
     simpa [smul_eq_mul] using ((hasFDerivAt_id (s₀ : ℝ)).const_smul b).const_add a
   rw [mfderiv_apply_of_subtypeVal_comp_eventuallyEq
-    (eventuallyEq_bandAffine h) v, mfderiv_eq_fderiv, hd.fderiv]
+    (eventuallyEq_bandAffine h) v, mfderiv_eq_fderiv', hd.fderiv]
+  -- `b • id` is typed between tangent spaces of `ℝ`, where the evaluation lemmas of `•` and
+  -- `ContinuousLinearMap.id` do not rewrite; it sends `v` to `b • v` by definition.
   rfl
 
 /-- The map `(x, t) ↦ (x, a + b t)` of the parameters of the band, near a fixed point. -/
