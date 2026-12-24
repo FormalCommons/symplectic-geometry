@@ -55,6 +55,8 @@ stratum homotopy of the Maslov index for paths moves the ends of a path in this 
 * `Path.Homotopic.Quotient.mk_collaredTrans`: the collared concatenation `Path.collaredTrans` of
   two paths of Tau Ceti, a reparametrization of their concatenation, has the class of that
   concatenation; `Path.Homotopic.collaredTrans` states it as a homotopy.
+* `Path.toHomotopyConst_symm`: Mathlib's homotopy `Path.toHomotopyConst` of constant maps along a
+  path, run backwards, is the one along the reversed path.
 
 ## References
 
@@ -170,6 +172,13 @@ concatenation. -/
 theorem Homotopic.collaredTrans {z : X} (p : Path x y) (q : Path y z) :
     (p.collaredTrans q).Homotopic (p.trans q) :=
   Homotopic.Quotient.eq.1 (Homotopic.Quotient.mk_collaredTrans p q)
+
+/-- The homotopy of constant maps along a path, run backwards, is the homotopy of constant maps
+along the reversed path. -/
+theorem toHomotopyConst_symm {Y : Type*} [TopologicalSpace Y] (p : Path x y) :
+    (p.toHomotopyConst (Y := Y)).symm = p.symm.toHomotopyConst := by
+  ext
+  simp [Path.symm_apply]
 
 end Path
 

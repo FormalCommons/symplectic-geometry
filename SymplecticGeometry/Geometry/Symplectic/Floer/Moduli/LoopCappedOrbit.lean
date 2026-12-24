@@ -20,13 +20,12 @@ public import TauCeti.Geometry.Symplectic.Hamiltonian.LinearizedFlow
 public import TauCeti.Geometry.Symplectic.Hamiltonian.PeriodicOrbit
 public import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder.Cylinder
 import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Trans
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 import SymplecticGeometry.Geometry.Symplectic.Floer.Cap.CylinderIndex
 import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.CylinderTrans
 import SymplecticGeometry.Geometry.Symplectic.Manifold.CylinderChernNumber
 import SymplecticGeometry.Topology.Homotopy.AsymptoticCylinderClass
-import TauCeti.Geometry.Manifold.Topology
+import SymplecticGeometry.Topology.Homotopy.Path
 import TauCeti.Geometry.Symplectic.Floer.Cap.Disc
 import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder.Torus
 
@@ -502,22 +501,19 @@ end changeReference
 /-- **A smooth curve from a solution to the reference loop.** For a periodic solution `x` whose
 loop lies in `c`, there is a smooth curve `ℓ : ℝ → M` equal to `x 0` on `(-∞, 0]` and to
 `R.point c 0` on `[1, ∞)`. The loops of `x` and `R.point c` both lie in `c`, so their values at
-`0` lie in one path component of `M`, which is open
-(`TauCeti.exists_contMDiff_curve_of_isOpen`). -/
+`0` lie in one path component of `M`, which is connected, so Tau Ceti's
+`IsPreconnected.exists_contMDiff_curve` joins them. -/
 theorem exists_contMDiff_curve_point
     (x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
       ZerothHomotopy.mk (periodicSolutionLoop x) = c}) :
     ∃ ℓ : ℝ → M, ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) ℓ ∧ (∀ s ≤ 0, ℓ s = x.val.val 0) ∧
       ∀ s, 1 ≤ s → ℓ s = R.point c 0 := by
-  have : LocallyPathConnectedSpace M := I.locallyPathConnectedSpace_of_chartedSpace M
   have hj : Joined (x.val.val 0) (R.point c 0) := by
     have h := (ZerothHomotopy.mk_eq_mk_iff.1 (x.property.trans (R.mk_point c).symm)).map
       (continuous_eval_const ((0 : ℝ) : AddCircle (1 : ℝ)))
     rwa [periodicSolutionLoop_coe, QuotientAddGroup.mk_zero] at h
-  obtain ⟨ℓ, hℓ, h₀, h₁, -⟩ := exists_contMDiff_curve_of_isOpen (I := I) (n := ⊤)
-    (IsOpen.pathComponent (x.val.val 0)) isPathConnected_pathComponent.isConnected.isPreconnected
+  exact isPathConnected_pathComponent.isConnected.isPreconnected.exists_contMDiff_curve
     (mem_pathComponent_self _) hj
-  exact ⟨ℓ, hℓ, h₀, h₁⟩
 
 /-! ### Comparison with the disc-capped orbits on a class of constant loops -/
 
@@ -682,9 +678,10 @@ theorem exists_toDiscCappedOrbit_eq_of_isSmoothBasedCap
         (CylinderClass.mk (p.toHomotopyConst.cast rfl h.symm)).symm =
           CylinderClass.mk p.symm.toHomotopyConst := by
     rintro _ rfl
-    rw [CylinderClass.ofEq_rfl, CylinderClass.refl_trans, ← CylinderClass.mk_symm]
-    refine congrArg CylinderClass.mk (ContinuousMap.Homotopy.ext fun q ↦ ?_)
-    simp [Path.symm_apply]
+    have hcast : p.toHomotopyConst.cast rfl rfl = p.toHomotopyConst (Y := AddCircle (1 : ℝ)) :=
+      ContinuousMap.Homotopy.ext (ContinuousMap.Homotopy.cast_apply _ _ _)
+    rw [CylinderClass.ofEq_rfl, CylinderClass.refl_trans, ← CylinderClass.mk_symm, hcast,
+      Path.toHomotopyConst_symm]
   rw [toDiscCappedOrbit_mk]
   refine Sigma.ext rfl (heq_of_eq ?_)
   rw [hWβ, CylinderClass.trans_symm_rev, ← CylinderClass.trans_assoc,
