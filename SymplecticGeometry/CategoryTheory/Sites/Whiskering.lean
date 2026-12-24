@@ -203,6 +203,37 @@ theorem sheafComposeIhomTensorIso_trans_isoWhiskerRight_trans_associator :
 
 end Assoc
 
+section Pre
+
+open MonoidalClosed
+
+variable {A : Type*} [Category A] [MonoidalCategory A] [MonoidalClosed A] {x₁ x₂ y l m n : A}
+  [J.HasSheafCompose (ihom x₁)] [J.HasSheafCompose (ihom x₂)] [J.HasSheafCompose (ihom y)]
+  [J.HasSheafCompose (ihom l)] [J.HasSheafCompose (ihom m)] [J.HasSheafCompose (ihom n)]
+  [J.HasSheafCompose (ihom (x₁ ⊗ x₂))] [J.HasSheafCompose (ihom (y ⊗ l))]
+  [J.HasSheafCompose (ihom (x₁ ⊗ n))] [J.HasSheafCompose (ihom (x₂ ⊗ l))]
+
+/-- Precomposition and currying of sheaves of internal homs along two ways of writing an object as
+a triple tensor product agree. Let `fIK : y ⊗ l ⟶ m`, `κ : x₁ ⊗ x₂ ⟶ y`, `fJK : x₁ ⊗ n ⟶ m` and
+`fIJ : x₂ ⊗ l ⟶ n` satisfy `(κ ▷ l) ≫ fIK = (α_ x₁ x₂ l).hom ≫ (x₁ ◁ fIJ) ≫ fJK`. Then, for a
+sheaf `G`, precomposing `Hom(m, G)` with `fIK`, currying off `l`, and precomposing with `κ` and
+currying off `x₂` under `Hom(l, -)` agrees with precomposing with `fJK`, currying off `n`, and
+precomposing with `fIJ` and currying off `l`; this is
+`MonoidalClosed.pre_app_comp_ihomCurry_comp_ihom_map_eq` on sections. -/
+theorem sheafCompose_map_pre_app_comp_sheafComposeIhomTensorIso_hom_app_eq
+    (fIK : y ⊗ l ⟶ m) (κ : x₁ ⊗ x₂ ⟶ y) (fJK : x₁ ⊗ n ⟶ m) (fIJ : x₂ ⊗ l ⟶ n)
+    (h : κ ▷ l ≫ fIK = (α_ x₁ x₂ l).hom ≫ x₁ ◁ fIJ ≫ fJK) (G : Sheaf J A) :
+    (sheafCompose_map J (pre fIK)).app G ≫ (sheafComposeIhomTensorIso y l).hom.app G ≫
+        (sheafCompose J (ihom l)).map
+          ((sheafCompose_map J (pre κ)).app G ≫ (sheafComposeIhomTensorIso x₁ x₂).hom.app G) =
+      (sheafCompose_map J (pre fJK)).app G ≫ (sheafComposeIhomTensorIso x₁ n).hom.app G ≫
+        (sheafCompose_map J (pre fIJ) ≫ (sheafComposeIhomTensorIso x₂ l).hom).app
+          ((sheafCompose J (ihom x₁)).obj G) := by
+  refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_))
+  simpa using pre_app_comp_ihomCurry_comp_ihom_map_eq fIK κ fJK fIJ h (G.obj.obj U)
+
+end Pre
+
 section ModuleCat
 
 variable {R : Type w} [CommRing R]

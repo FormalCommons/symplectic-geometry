@@ -194,6 +194,47 @@ theorem ihomCurryNatIso_trans_isoWhiskerRight_trans_associator (x y z : C) [Clos
   ext1
   simpa using ihomCurryNatIso_hom_comp_whiskerRight_comp_associator_hom x y z
 
+/-- Precomposition and currying along two ways of writing an object as a triple tensor product
+agree, componentwise. Let `fIK : y ⊗ l ⟶ m`, `κ : x₁ ⊗ x₂ ⟶ y`, `fJK : x₁ ⊗ n ⟶ m` and
+`fIJ : x₂ ⊗ l ⟶ n` satisfy `(κ ▷ l) ≫ fIK = (α_ x₁ x₂ l).hom ≫ (x₁ ◁ fIJ) ≫ fJK`. Then, as maps
+`C(m, w) ⟶ C(l, C(x₂, C(x₁, w)))`, precomposing with `fIK`, currying off `l`, and precomposing
+with `κ` and currying off `x₂` inside agrees with precomposing with `fJK`, currying off `n`, and
+precomposing with `fIJ` and currying off `l`. -/
+@[reassoc]
+theorem pre_app_comp_ihomCurry_comp_ihom_map_eq {x₁ x₂ y l m n : C} [Closed x₁] [Closed x₂]
+    [Closed y] [Closed l] [Closed m] [Closed n] [Closed (x₁ ⊗ x₂)] [Closed (y ⊗ l)]
+    [Closed (x₁ ⊗ n)] [Closed (x₂ ⊗ l)] [Closed ((x₁ ⊗ x₂) ⊗ l)] [Closed (x₁ ⊗ (x₂ ⊗ l))]
+    (fIK : y ⊗ l ⟶ m) (κ : x₁ ⊗ x₂ ⟶ y) (fJK : x₁ ⊗ n ⟶ m) (fIJ : x₂ ⊗ l ⟶ n)
+    (h : κ ▷ l ≫ fIK = (α_ x₁ x₂ l).hom ≫ x₁ ◁ fIJ ≫ fJK) (w : C) :
+    (pre fIK).app w ≫ ihomCurry y l w ≫ (ihom l).map ((pre κ).app w ≫ ihomCurry x₁ x₂ w) =
+      (pre fJK).app w ≫ ihomCurry x₁ n w ≫ (pre fIJ).app ((ihom x₁).obj w) ≫
+        ihomCurry x₂ l ((ihom x₁).obj w) := by
+  have hl := pre_whiskerRight_app_comp_ihomCurryIso_hom l w κ
+  have hr := pre_whiskerLeft_app_comp_ihomCurryIso_hom (A := x₁) w fIJ
+  simp only [ihomCurryIso_hom] at hl hr
+  rw [Functor.map_comp, ← reassoc_of% hl, ihomCurry_comp_ihom_map_ihomCurry, ← reassoc_of% hr,
+    ← NatTrans.comp_app_assoc, ← NatTrans.comp_app_assoc, ← NatTrans.comp_app_assoc,
+    ← pre_map, ← pre_map, ← pre_map, h, Iso.inv_hom_id_assoc]
+
+/-- Precomposition and currying along two ways of writing an object as a triple tensor product
+agree, as natural transformations `ihom m ⟶ ihom x₁ ⋙ ihom x₂ ⋙ ihom l`, under the hypothesis of
+`pre_app_comp_ihomCurry_comp_ihom_map_eq`: precomposition with `fIK : y ⊗ l ⟶ m`, currying off
+`l`, then precomposition with `κ : x₁ ⊗ x₂ ⟶ y` and currying off `x₂`, whiskered by `ihom l`,
+agrees up to the associator of functors with precomposition with `fJK : x₁ ⊗ n ⟶ m`, currying
+off `n`, then precomposition with `fIJ : x₂ ⊗ l ⟶ n` and currying off `l`, after `ihom x₁`. -/
+theorem pre_comp_ihomCurryNatIso_hom_comp_whiskerRight_eq {x₁ x₂ y l m n : C} [Closed x₁]
+    [Closed x₂] [Closed y] [Closed l] [Closed m] [Closed n] [Closed (x₁ ⊗ x₂)] [Closed (y ⊗ l)]
+    [Closed (x₁ ⊗ n)] [Closed (x₂ ⊗ l)] [Closed ((x₁ ⊗ x₂) ⊗ l)] [Closed (x₁ ⊗ (x₂ ⊗ l))]
+    (fIK : y ⊗ l ⟶ m) (κ : x₁ ⊗ x₂ ⟶ y) (fJK : x₁ ⊗ n ⟶ m) (fIJ : x₂ ⊗ l ⟶ n)
+    (h : κ ▷ l ≫ fIK = (α_ x₁ x₂ l).hom ≫ x₁ ◁ fIJ ≫ fJK) :
+    pre fIK ≫ (ihomCurryNatIso y l).hom ≫
+        Functor.whiskerRight (pre κ ≫ (ihomCurryNatIso x₁ x₂).hom) (ihom l) ≫
+        (Functor.associator (ihom x₁) (ihom x₂) (ihom l)).hom =
+      pre fJK ≫ (ihomCurryNatIso x₁ n).hom ≫
+        Functor.whiskerLeft (ihom x₁) (pre fIJ ≫ (ihomCurryNatIso x₂ l).hom) := by
+  ext w
+  simpa using pre_app_comp_ihomCurry_comp_ihom_map_eq fIK κ fJK fIJ h w
+
 open Limits in
 /-- If `ihom x` and `ihom y` preserve colimits of shape `K`, then so does `ihom (x ⊗ y)`, which is
 isomorphic to `ihom x ⋙ ihom y` by `ihomCurryNatIso`. -/
