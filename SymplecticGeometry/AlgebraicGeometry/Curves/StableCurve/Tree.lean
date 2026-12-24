@@ -599,7 +599,6 @@ theorem eq_dartToward {u w : C.V} (h : u ≠ w) {e : (serreGraph C.data).E}
 
 variable (C)
 
-open Classical in
 /-- **The flag point toward a component.** For two components `u ≠ w`, `C.flagPointToward u w`
 is the flag point on `u` of the branch `C.dartToward` out of `u` that starts the path in the tree
 from `u` to `w` (`flagPoint_dartToward`, `flagPointToward_eq_flagPoint_iff`). For `u = w` there is
@@ -607,7 +606,6 @@ no such branch, and its value `∞` carries no meaning. -/
 def flagPointToward (u w : C.V) : OnePoint ℂ :=
   if h : u = w then OnePoint.infty else (flagPoint C.data (C.dartToward h)).2
 
-open Classical in
 /-- The definition of the flag point toward a component. -/
 theorem flagPointToward_def (u w : C.V) : C.flagPointToward u w =
     if h : u = w then OnePoint.infty else (flagPoint C.data (C.dartToward h)).2 :=
