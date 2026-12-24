@@ -49,8 +49,9 @@ In the namespace `TauCeti.SmoothTwoForm`:
 * `BubbleTreeLevels.exists_parent`, `BubbleTreeLevels.exists_child`: the parent of each level
   other than the root, and the child at each bubbling point.
 * `BubbleTreeLevels.IsBalanced`: the masses of the bubbling points of each level of such a family
-  lie between `η` and the mass of the level minus `η`, and the mass of each level is the area of
-  its map plus the masses of its bubbling points.
+  lie between `η` and the mass of the level minus `η`, the mass of each level is the area of
+  its map plus the masses of its bubbling points, and the normalisation of each level is
+  positive and at least its mass minus `η`.
 * `IsBubbleTree.exists_eq_sum_integral_of_tendsto`: the mass of a tree is the sum of the areas
   of the maps of its levels, listed as a `BubbleTreeLevels` that is `BubbleTreeLevels.IsBalanced`
   for the mass gap; so the identity holds at each listed level.
@@ -373,8 +374,9 @@ theorem exists_child (j : L.ι) (z : ℝ × ℝ) (hz : z ∈ L.Z j) : ∃ i ≠ 
 end BubbleTreeLevels
 
 /-- **The masses of a family of levels for a mass gap `η`.** For each level of `L`, the masses of
-its bubbling points lie between `η` and the mass of the level minus `η`, and the mass of the
-level is the area of its map plus the masses of its bubbling points. -/
+its bubbling points lie between `η` and the mass of the level minus `η`, the mass of the level is
+the area of its map plus the masses of its bubbling points, and its normalisation `L.a i` is
+positive and at least the mass of the level minus `η`. -/
 structure BubbleTreeLevels.IsBalanced {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
     {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {m : ℝ} (L : BubbleTreeLevels ω Ks Kt J₀ e u P s₀ ε₀ w₀ m)
     (η : ℝ) : Prop where
@@ -384,6 +386,8 @@ structure BubbleTreeLevels.IsBalanced {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ
   /-- The mass of each level is the area of its map plus the masses of its bubbling points. -/
   mass_eq (i : L.ι) : L.mass i =
     (∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (L.v i) y) + ∑ z ∈ L.Z i, L.m' i z
+  /-- The normalisation of each level is positive, and keeps the mass of the level up to `η`. -/
+  unit (i : L.ι) : 0 < L.a i ∧ L.mass i ≤ L.a i + η
 
 /-- **No energy is lost on the necks of a bubble tree.** Let `P` be a property of the roots
 `(sₙ, εₙ, w₀)` of rescalings `w ↦ uₙ(sₙ + εₙ w)` at `w₀` with the level hypotheses `hP` of
@@ -406,8 +410,9 @@ a child of the level `j` with `L.parent i = some j` at one of its bubbling point
 of that point, and exactly one child listed at each bubbling point of each level.
 Moreover, `m` is the sum of the areas of the maps of the levels, and `L` is
 `BubbleTreeLevels.IsBalanced` for `η`: the masses `L.m' i z` of the bubbling points of each level
-lie between `η` and `L.mass i - η`, and the mass of each level is the area of its map plus the
-masses of its bubbling points.
+lie between `η` and `L.mass i - η`, the mass of each level is the area of its map plus the
+masses of its bubbling points, and the normalisation `L.a i` of each level is positive with
+`L.mass i ≤ L.a i + η`, as the field `unit` of `IsBubbleTree.intro` gives at every level.
 
 At a child tree, the concentration of the mass is the field `tendsto_setIntegral_ball` of the
 parent level (`IsBubbleLevel.tendsto_setIntegral_ball_sdiff`). The hypotheses of
@@ -499,7 +504,7 @@ theorem IsBubbleTree.exists_eq_sum_integral_of_tendsto {η m : ℝ}
         s_eq_of_parent_eq_some := ?s_eq
         ε_eq_of_parent_eq_some := ?ε_eq
         mass_eq_of_parent_eq_some := ?mass_eq
-        wellFounded_parent := ?wf }, ⟨?gap, ?mass⟩, ?sum⟩
+        wellFounded_parent := ?wf }, ⟨?gap, ?mass, ?unit⟩, ?sum⟩
     -- The children of the top level are the top levels of the child trees, one at each bubbling
     -- point, and the children of a level of a child tree are its children there.
     case mapsTo_w =>
@@ -569,6 +574,10 @@ theorem IsBubbleTree.exists_eq_sum_integral_of_tendsto {η m : ℝ}
       rintro (_ | ⟨z, j⟩) <;> simp only [Option.elim_none, Option.elim_some]
       · exact hm
       · exact (hL z).mass_eq j
+    case unit =>
+      rintro (_ | ⟨z, j⟩) <;> simp only [Option.elim_none, Option.elim_some]
+      · exact hunit
+      · exact (hL z).unit j
     case sum =>
       rw [Fintype.sum_option, Fintype.sum_sigma, hm]
       simp only [Option.elim_none, Option.elim_some]
@@ -656,8 +665,9 @@ pseudoholomorphic map of the Riemann sphere `OnePoint ℂ` that is `v i` on the 
 real coordinates `Complex.equivRealProdCLM`, and `q i` at `∞`
 (`IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint_energy_eq`). As there, this family
 is `BubbleTreeLevels.IsBalanced` for `η`: the masses of the bubbling points of each level lie
-between `η` and the mass of the level minus `η`, and the mass of each level is the area of its
-map plus the masses of its bubbling points.
+between `η` and the mass of the level minus `η`, the mass of each level is the area of its map
+plus the masses of its bubbling points, and the normalisation of each level is positive and at
+least its mass minus `η`.
 
 The statement takes the soft-rescaling hypotheses that
 `IsBubbleTree.exists_eq_sum_integral_of_tendsto` takes. -/
