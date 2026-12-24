@@ -40,16 +40,26 @@ is shared with the regular terms of the regular locus:
 Both readings are additive and homogeneous in the family, and vanish for the zero family; the
 reading on a sphere is bundled as a linear map of the family
 (`SymplecticGeometry.Floer.TrajectoryDomain.segmentSphereTermLinearMap`).
+A family that vanishes near a point `z₀` of a cylinder is read on it as zero for `s` eventually
+along any filter along which the coordinates `Complex.cylinderExp (s, t)` tend to `z₀`
+(`SymplecticGeometry.Floer.TrajectoryDomain.eventually_segmentCylinderTerm_eq_zero`); so a family
+vanishing near the point `∞`, or near the point `0`, is read as zero for `s` large, or for `s`
+small enough
+(`SymplecticGeometry.Floer.TrajectoryDomain.eventually_segmentCylinderTerm_eq_zero_atTop`,
+`SymplecticGeometry.Floer.TrajectoryDomain.eventually_segmentCylinderTerm_eq_zero_atBot`), by
+`OnePoint.map_cylinderExp_atTop_prod_top` and `OnePoint.map_cylinderExp_atBot_prod_top`.
 
 Write `D.segmentMap a b h u c` (`SymplecticGeometry.Floer.TrajectoryDomain.segmentMap`) for the map
 `u` read on the normalization of the segment, with the value `c` at the points outside the
 punctured domain of `D`.
 
+* `SymplecticGeometry.Floer.ThickeningDatum.eventually_pullback_eq_zero_of_notMem_punctured`: if
+  the marks `inl` of `m` are those of the segment, the pullback of the perturbation vanishes, for
+  every map, near each point outside the punctured domain of the segment, a node or a mark of it.
 * `SymplecticGeometry.Floer.ThickeningDatum.pullback_segmentMap_eq`: the pullback
   `α.chart.pullback (α.perturbation e) φ (D.segmentMap a b h u c)` does not depend on `c`, if the
   marks `inl` of `m` are those of the segment. The points outside the punctured domain are nodes
-  or marks of the segment, near which the perturbation vanishes
-  (`SymplecticGeometry.CurveChart.pullback_eq_zero_of_mem_relativeFormsVanishingNear`); at the
+  or marks of the segment, near which the perturbation vanishes (the lemma above); at the
   other points the pullback depends on the map only through its value there
   (`SymplecticGeometry.CurveChart.pullback_eq_pullback_const`).
 * `SymplecticGeometry.Floer.ThickeningDatum.cylinderPerturbation`: the term on the cylinder `i`
@@ -59,6 +69,13 @@ punctured domain of `D`.
   (`SymplecticGeometry.Floer.TrajectoryDomain.cylinders_segment_sub`), composed with the
   differential of these coordinates, a real linear map from `ℝ × ℝ` to the tangent space of `M`
   at `u (D.cylinderPoint i (s, t))`.
+  It vanishes, for every vector and every map, for `s` eventually along a filter along which the
+  coordinates tend to a point of the cylinder outside the punctured domain of the segment
+  (`SymplecticGeometry.Floer.ThickeningDatum.eventually_cylinderPerturbation_eq_zero`), so for
+  `s` large and for `s` small enough
+  (`SymplecticGeometry.Floer.ThickeningDatum.eventually_cylinderPerturbation_eq_zero_atTop`,
+  `SymplecticGeometry.Floer.ThickeningDatum.eventually_cylinderPerturbation_eq_zero_atBot`),
+  if the marks `inl` of `m` are those of the segment.
 * `SymplecticGeometry.Floer.ThickeningDatum.spherePerturbation`: the term on a component `v` of
   `D` that is not a cylinder, the reading `segmentSphereTerm` of the pullback: zero unless `v`
   lies in the segment, and otherwise the pullback at the same point of the segment.
@@ -98,7 +115,7 @@ continuous linear map
 public noncomputable section
 
 open Set TauCeti TauCeti.NodalGluing
-open scoped Manifold
+open scoped Manifold OnePoint Topology
 
 namespace SymplecticGeometry
 
@@ -234,6 +251,53 @@ theorem segmentCylinderTerm_smul (c : ℝ) (i : Fin (D.length + 1)) (p : ℝ × 
   rw [segmentCylinderTerm_def, segmentCylinderTerm_def, segmentSphereTerm_smul,
     LinearMap.smul_comp]
 
+/-- **A family vanishing near a point of a cylinder is read as zero along a filter of
+coordinates converging to it.** Let `f j` be a family of linear maps on the segment for each index
+`j`, with values in a space `W j`, and let `l` be a filter on `ℝ` such that
+`Complex.cylinderExp (s, t)` tends to the point `z₀` of the Riemann sphere along `l ×ˢ ⊤`. If, on
+the cylinder `i` of `D` as a component of the segment, there is a neighbourhood of `z₀` on which
+every `f j` vanishes, then for `s` eventually along `l` the reading `segmentCylinderTerm` of every
+`f j` at `(s, t)` vanishes for every `t`. Off the segment it vanishes anyway
+(`segmentCylinderTerm_of_notMem`). -/
+theorem eventually_segmentCylinderTerm_eq_zero {ι : Type*} {W : ι → Type*}
+    [∀ j, AddCommGroup (W j)] [∀ j, Module ℝ (W j)]
+    (f : ∀ j, ∀ z : Σ _ : (D.segment a b h).V, OnePoint ℂ, TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] W j)
+    {l : Filter ℝ} {z₀ : OnePoint ℂ}
+    (hl : Filter.Tendsto (fun p : ℝ × ℝ ↦
+      ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)) (l ×ˢ ⊤) (𝓝 z₀))
+    {i : Fin (D.length + 1)}
+    (hf : ∀ hi : D.cylinders i ∈ D.segmentSet a b,
+      ∀ᶠ z in 𝓝 z₀, ∀ j, f j ⟨⟨D.cylinders i, hi⟩, z⟩ = 0) :
+    ∀ᶠ s in l, ∀ t j, D.segmentCylinderTerm h (f j) i (s, t) = 0 := by
+  by_cases hi : D.cylinders i ∈ D.segmentSet a b
+  · filter_upwards [Filter.mem_prod_top.1 (hl (hf hi))] with s hs t j
+    rw [segmentCylinderTerm_of_mem _ hi, hs t j, LinearMap.zero_comp]
+  · exact .of_forall fun s t j ↦ segmentCylinderTerm_of_notMem _ hi _
+
+/-- **A family vanishing near the point `∞` of a cylinder is read as zero near its end
+`s → +∞`**: the case `z₀ = ∞` of `eventually_segmentCylinderTerm_eq_zero`. -/
+theorem eventually_segmentCylinderTerm_eq_zero_atTop {ι : Type*} {W : ι → Type*}
+    [∀ j, AddCommGroup (W j)] [∀ j, Module ℝ (W j)]
+    (f : ∀ j, ∀ z : Σ _ : (D.segment a b h).V, OnePoint ℂ, TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] W j)
+    {i : Fin (D.length + 1)}
+    (hf : ∀ hi : D.cylinders i ∈ D.segmentSet a b,
+      ∀ᶠ z in 𝓝 (∞ : OnePoint ℂ), ∀ j, f j ⟨⟨D.cylinders i, hi⟩, z⟩ = 0) :
+    ∀ᶠ s in Filter.atTop, ∀ t j, D.segmentCylinderTerm h (f j) i (s, t) = 0 :=
+  D.eventually_segmentCylinderTerm_eq_zero f
+    (OnePoint.map_cylinderExp_atTop_prod_top.trans_le nhdsWithin_le_nhds) hf
+
+/-- **A family vanishing near the point `0` of a cylinder is read as zero near its end
+`s → -∞`**: the case `z₀ = 0` of `eventually_segmentCylinderTerm_eq_zero`. -/
+theorem eventually_segmentCylinderTerm_eq_zero_atBot {ι : Type*} {W : ι → Type*}
+    [∀ j, AddCommGroup (W j)] [∀ j, Module ℝ (W j)]
+    (f : ∀ j, ∀ z : Σ _ : (D.segment a b h).V, OnePoint ℂ, TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] W j)
+    {i : Fin (D.length + 1)}
+    (hf : ∀ hi : D.cylinders i ∈ D.segmentSet a b,
+      ∀ᶠ z in 𝓝 ((0 : ℂ) : OnePoint ℂ), ∀ j, f j ⟨⟨D.cylinders i, hi⟩, z⟩ = 0) :
+    ∀ᶠ s in Filter.atBot, ∀ t j, D.segmentCylinderTerm h (f j) i (s, t) = 0 :=
+  D.eventually_segmentCylinderTerm_eq_zero f
+    (OnePoint.map_cylinderExp_atBot_prod_top.trans_le nhdsWithin_le_nhds) hf
+
 open scoped TauCeti.ComplexManifold in
 /-- **The reading on a sphere of a smooth family is smooth.** Let `f q` be a family of linear
 maps on the segment for each point `q` of a manifold `M`, with values in the tangent space of `M`
@@ -275,6 +339,26 @@ variable {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] {I : ModelWithCor
   {D : TrajectoryDomain} {a b : Fin (D.length + 2)} (h : a < b)
   {m : Marking (D.segment a b h).data (Fin 2 ⊕ Fin α.r)} {b₀ : α.chart.B}
 
+/-- **The pullback of the perturbation vanishes near the punctures.** If the marks `inl` of `m`
+are those of the segment, the pullback of the perturbation of `e` along `φ` vanishes, for every
+map, at every point near a point `z₀` of the normalization of the segment whose class is not in
+its punctured domain: such a point is a node or a mark of the segment
+(`TrajectoryDomain.mem_nodeSet_or_eq_mk_marking_point_of_notMem_punctured`), near which the
+perturbation vanishes (`CurveChart.perturbationForms_le_relativeFormsVanishingNear`). -/
+theorem eventually_pullback_eq_zero_of_notMem_punctured
+    (hm : ∀ l, m.point (.inl l) = (D.segment a b h).marking.point l) (e : α.E)
+    (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking)
+    {z₀ : Σ _ : (D.segment a b h).V, OnePoint ℂ}
+    (hz₀ : Quotient.mk _ z₀ ∉ (D.segment a b h).punctured) :
+    ∀ᶠ z in 𝓝 z₀, ∀ u : (Σ _ : (D.segment a b h).V, OnePoint ℂ) → M,
+      α.chart.pullback (α.perturbation e).val φ u z = 0 :=
+  CurveChart.eventually_pullback_eq_zero
+    (NodalCurveFamily.eventually_nhds_of_mem_relativeFormsVanishingNear
+      (α.chart.perturbationForms_le_relativeFormsVanishingNear (α.perturbation e).property)
+      (α.chart.fibreHomeomorph_mk_mem_nodes_union_markSet φ
+        (((D.segment a b h).mem_nodeSet_or_eq_mk_marking_point_of_notMem_punctured hz₀).imp_right
+          fun ⟨l, hl⟩ ↦ ⟨l, by rw [hl, hm]⟩)))
+
 /-- **The pullback of the perturbation does not depend on the values at the punctures.** If the
 marks `inl` of `m` are those of the segment, the pullback of the perturbation of `e` along `φ`,
 for the map `u` on the normalization of the segment, is the same for any two values `c` and `c'`
@@ -293,12 +377,7 @@ theorem pullback_segmentMap_eq
   have hz' : Quotient.mk _ z ∉ (D.segment a b h).punctured :=
     fun h' ↦ hz (mk_segmentIncl_mem_punctured h h')
   -- The point `z` is a node or a mark of the segment, so `φ z` is a node or a mark of the fibre.
-  have h0 : ∀ u', α.chart.pullback (α.perturbation e).val φ u' z = 0 := by
-    refine α.chart.pullback_eq_zero_of_mem_relativeFormsVanishingNear
-      (α.chart.perturbationForms_le_relativeFormsVanishingNear (α.perturbation e).property) φ
-      (α.chart.fibreHomeomorph_mk_mem_nodes_union_markSet φ ?_)
-    exact ((D.segment a b h).mem_nodeSet_or_eq_mk_marking_point_of_notMem_punctured hz').imp_right
-      fun ⟨l, hl⟩ ↦ ⟨l, by rw [hl, hm]⟩
+  have h0 := (α.eventually_pullback_eq_zero_of_notMem_punctured h hm e φ hz').self_of_nhds
   rw [h0, h0]
   -- The two zeros live in the tangent spaces at the two values of the maps at `z`, which are
   -- both `F`; `rfl` sees through this, the syntactic check of `rw` does not.
@@ -528,6 +607,65 @@ theorem cylinderPerturbationLinearMap_apply
     (i : Fin (D.length + 1)) (p : ℝ × ℝ) (e : α.E) :
     α.cylinderPerturbationLinearMap h m φ u i p e = α.cylinderPerturbation h m e φ u i p :=
   (rfl)
+
+/-- **The perturbation term on a cylinder vanishes along a filter of coordinates converging to
+a node or a mark.** Let `l` be a filter on `ℝ` such that `Complex.cylinderExp (s, t)` tends to the
+point `z₀` of the Riemann sphere along `l ×ˢ ⊤`, and suppose that the point `z₀` of the cylinder
+`i`, when that cylinder lies in the segment, is outside the punctured domain of the segment. If
+the marks `inl` of `m` are those of the segment, then for `s` eventually along `l` the term at
+`(s, t)` vanishes for every `t`, every vector `e` and every map `u`: the pullback of each
+perturbation vanishes near `z₀` (`eventually_pullback_eq_zero_of_notMem_punctured`), and the term
+is linear in `e`, which ranges over a finite-dimensional space. -/
+theorem eventually_cylinderPerturbation_eq_zero
+    (hm : ∀ l, m.point (.inl l) = (D.segment a b h).marking.point l)
+    (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) (i : Fin (D.length + 1))
+    {l : Filter ℝ} {z₀ : OnePoint ℂ}
+    (hl : Filter.Tendsto (fun p : ℝ × ℝ ↦
+      ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)) (l ×ˢ ⊤) (𝓝 z₀))
+    (hz₀ : ∀ hi : D.cylinders i ∈ D.segmentSet a b,
+      Quotient.mk _ (⟨⟨D.cylinders i, hi⟩, z₀⟩ : Σ _ : (D.segment a b h).V, OnePoint ℂ) ∉
+        (D.segment a b h).punctured) :
+    ∀ᶠ s in l, ∀ t (e : α.E) (u : D.punctured → M),
+      α.cylinderPerturbation h m e φ u i (s, t) = 0 := by
+  let B := Module.finBasis ℝ α.E
+  filter_upwards [Filter.eventually_all.2 fun k ↦ eventually_segmentCylinderTerm_eq_zero
+    (fun y z ↦ α.chart.pullback (α.perturbation (B k)).val φ (fun _ ↦ y) z) hl
+    fun hi ↦ ((continuous_sigmaMk.tendsto _).eventually
+      (α.eventually_pullback_eq_zero_of_notMem_punctured h hm (B k) φ (hz₀ hi))).mono
+        fun _ hz _ ↦ hz _]
+    with s hs t e u
+  have hP : α.cylinderPerturbationLinearMap h m φ u i (s, t) = 0 := B.ext fun k ↦ by
+    rw [cylinderPerturbationLinearMap_apply, cylinderPerturbation_def, LinearMap.zero_apply]
+    exact hs k t _
+  rw [← cylinderPerturbationLinearMap_apply, hP, LinearMap.zero_apply]
+
+/-- **The perturbation term on a cylinder vanishes near the end `s → +∞`**, for every `t`, every
+vector `e` and every map `u`, if the marks `inl` of `m` are those of the segment: the case of the
+point `∞` of `eventually_cylinderPerturbation_eq_zero`, which lies outside the punctured domain
+(`TrajectoryDomain.mk_cylinders_infty_notMem_punctured`). -/
+theorem eventually_cylinderPerturbation_eq_zero_atTop
+    (hm : ∀ l, m.point (.inl l) = (D.segment a b h).marking.point l)
+    (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) (i : Fin (D.length + 1)) :
+    ∀ᶠ s in Filter.atTop, ∀ t (e : α.E) (u : D.punctured → M),
+      α.cylinderPerturbation h m e φ u i (s, t) = 0 :=
+  α.eventually_cylinderPerturbation_eq_zero h hm φ i
+    (OnePoint.map_cylinderExp_atTop_prod_top.trans_le nhdsWithin_le_nhds) fun hi hp ↦
+      D.mk_cylinders_infty_notMem_punctured i
+        (by simpa only [segmentIncl_mk] using mk_segmentIncl_mem_punctured h hp)
+
+/-- **The perturbation term on a cylinder vanishes near the end `s → -∞`**, for every `t`, every
+vector `e` and every map `u`, if the marks `inl` of `m` are those of the segment: the case of the
+point `0` of `eventually_cylinderPerturbation_eq_zero`, which lies outside the punctured domain
+(`TrajectoryDomain.mk_cylinders_zero_notMem_punctured`). -/
+theorem eventually_cylinderPerturbation_eq_zero_atBot
+    (hm : ∀ l, m.point (.inl l) = (D.segment a b h).marking.point l)
+    (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) (i : Fin (D.length + 1)) :
+    ∀ᶠ s in Filter.atBot, ∀ t (e : α.E) (u : D.punctured → M),
+      α.cylinderPerturbation h m e φ u i (s, t) = 0 :=
+  α.eventually_cylinderPerturbation_eq_zero h hm φ i
+    (OnePoint.map_cylinderExp_atBot_prod_top.trans_le nhdsWithin_le_nhds) fun hi hp ↦
+      D.mk_cylinders_zero_notMem_punctured i
+        (by simpa only [segmentIncl_mk] using mk_segmentIncl_mem_punctured h hp)
 
 variable (m) in
 /-- The perturbation term of a datum on a component `v` of `D` that is not a cylinder, at the
