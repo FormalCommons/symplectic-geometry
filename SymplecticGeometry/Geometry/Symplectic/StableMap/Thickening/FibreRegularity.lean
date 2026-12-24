@@ -816,8 +816,7 @@ theorem graphCoordInCharts_comp_eventuallyEq (x : PresentedMap Jfam β A) (α : 
     with z' hz'
   obtain ⟨-, hy⟩ := α.val.chart.apply_mk_snd_symm_normalizationLift hσ (hz' α).1 (hz' α).2
   -- Near `z`, the point of `σ α` at `ψ_α z'` is the lift of `(x.presentation α).φ z'`, which is the
-  -- point of
-  -- `z'` in the chart of `α`, so `W_x (ψ_α z')` is the point of `x` at `z'`.
+  -- point of `z'` in the chart of `α`, so `W_x (ψ_α z')` is the point of `x` at `z'`.
   have hW : x.graphCoord α (σ α)
       ((σ α).symm (α.val.chart.normalizationLift (x.presentation α).b ((x.presentation α).φ z'))).2
           =

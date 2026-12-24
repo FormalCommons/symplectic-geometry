@@ -255,6 +255,8 @@ theorem chartPoint_smul (γ : c.Γ) (w : Σ i, C.X i) : (γ • d).chartPoint w 
     rw [chartPoint_apply, c.smul_fibreHomeomorph, Iso.gluedCurveHomeomorph_mk,
       AuxiliaryIso.trans_apply, AuxiliaryIso.coe_toIso]
   rw [chartPoint_apply]
+  -- The marking of `γ • d` is that of `d` by definition (`marking_smul`), so its point of the
+  -- base and its arrow form such a pair.
   exact key ⟨(γ • d).b, (γ • d).φ⟩ (Sigma.ext (d.b_smul γ) (heq_of_eq (d.φ_smul γ)))
 
 /-! ### Carrying a presentation along an isomorphism of curves -/

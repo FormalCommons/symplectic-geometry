@@ -96,8 +96,8 @@ theorem ThickenedMap.exists_graphDatum_transition {A : Finset (Datum I M g n)}
       d.graph.1 = x.p ∧ (d.graph.2 : Set (M × c'.X)) =
         Set.range fun w ↦
           (x.u w, t.fibreMap
-              ⟨(⟨_, hO⟩, (x.presentation α).chartPoint w), (x.presentation α).proj_chartPoint w⟩) :=
-                  by
+              ⟨(⟨_, hO⟩, (x.presentation α).chartPoint w),
+                  (x.presentation α).proj_chartPoint w⟩) := by
   refine ⟨⟨x.newMarking α hy, x.newMarking_point_inl α hy, t.base ⟨_, hO⟩,
     (x.newMarkingIso α hy).trans (t.iso ⟨_, hO⟩)⟩, GraphDatum.fst_graph _, ?_⟩
   rw [GraphDatum.coe_snd_graph]
@@ -147,8 +147,8 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
         (d₀.marking.point_notMem_flagPointSet _)
   set y₀ : Fin ℓ → α'.val.chart.Y :=
     fun j ↦ α'.val.chart.normalizationLift (x₀.presentation α').b ((x₀.presentation α').φ (z₀ j))
-  have hy₀ (j : Fin ℓ) : (x₀.presentation α').chartPoint (z₀ j) = α'.val.chart.family.incl (y₀ j) :=
-      by
+  have hy₀ (j : Fin ℓ) : (x₀.presentation α').chartPoint (z₀ j) =
+      α'.val.chart.family.incl (y₀ j) := by
     rw [CurveChart.Presentation.chartPoint_apply, α'.val.chart.incl_normalizationLift _ (hz₀f j)]
   have hinj : Function.Injective y₀ := fun j k h ↦ by
     have h' := (hy₀ j).trans ((congrArg α'.val.chart.family.incl h).trans (hy₀ k).symm)

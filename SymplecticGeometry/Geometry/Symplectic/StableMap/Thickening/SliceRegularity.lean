@@ -110,8 +110,8 @@ theorem chartRead_fiberTransport (α : A)
     (σ : PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ)) (α.val.chart.B × ℂ) α.val.chart.Y ∞)
     (x : PresentedMap Jfam β A) (y : α.val.chart.Y) :
-    x.chartRead α (σ.fiberTransport (x.presentation α).b y) = (x.graphCoord α σ (σ.symm y).2).1 :=
-        by
+    x.chartRead α (σ.fiberTransport (x.presentation α).b y) =
+        (x.graphCoord α σ (σ.symm y).2).1 := by
   rw [PartialDiffeomorph.fiberTransport_def, fst_graphCoord]
 
 /-- **The map read in the chart along a fibre transport, in a chart of `M`**: in the extended
@@ -303,8 +303,8 @@ theorem
   have hchain : ∀ᶠ q in 𝓝 (x₀, u₀),
       (ContinuousLinearMap.snd ℝ _ _).comp ((fderiv ℝ (G q.1) (ψ' q.2)).comp (fderiv ℝ ψ' q.2)) =
         fderiv ℝ (fun u ↦ extChartAt I y₀ (q.1.chartRead α
-          ((τ α).fiberTransport (q.1.presentation α).b (lift ((extChartAt I' z₀).symm u))))) q.2 :=
-              by
+          ((τ α).fiberTransport (q.1.presentation α).b (lift ((extChartAt I' z₀).symm u)))))
+              q.2 := by
     filter_upwards [continuousAt_fst.eventually hev,
       continuousAt_snd.eventually (hψ'1.continuousAt.eventually_mem
         (hU.mem_nhds (hψ'u₀ ▸ hwU))),

@@ -122,9 +122,9 @@ theorem act_mem_regLocus (γ : (α : A) → α.val.Γ) {c : thickened Jfam g n �
   induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
   rw [thickened.smul_mk, mk_mem_regLocus_iff]
   obtain ⟨hs, w, hw⟩ := (mk_mem_regLocus_iff x hx).1 hc
-  -- `γ • x` keeps the curve and the map of `x`, and its points `b α` are `γ α • (x.presentation
-  -- α).b`, by the
-  -- definition of the action, so the statement for `γ • x` is read on the fields of `x`.
+  -- `γ • x` keeps the curve and the map of `x`, and its points `b α` are
+  -- `γ α • (x.presentation α).b`, by the definition of the action, so the statement for `γ • x` is
+  -- read on the fields of `x`.
   exact ⟨(ThickenedMap.subsingleton_aut_smul_iff γ x).2 hs, fun α ↦ (w α).smul (γ α),
     (ThickenedMap.isRegularAt_smul_regPerturbation_iff γ x w _).2 hw⟩
 

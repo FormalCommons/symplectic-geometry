@@ -103,8 +103,8 @@ def extraMarks : Finset (Σ i, x.curve.X i) :=
 `α`. -/
 @[simp]
 theorem mem_extraMarks_iff (z : Σ i, x.curve.X i) :
-    z ∈ x.extraMarks ↔ ∃ (α : A) (k : Fin α.val.r), (x.presentation α).marking.point (.inr k) = z :=
-        by
+    z ∈ x.extraMarks ↔ ∃ (α : A) (k : Fin α.val.r), (x.presentation α).marking.point (.inr k) =
+        z := by
   classical
   simp [extraMarks]
 

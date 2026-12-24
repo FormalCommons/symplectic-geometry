@@ -127,8 +127,8 @@ theorem smul_markDirection_apply (ys : Fin α.val.r → M) (k : Fin α.val.r) :
   -- The marks of `γ • x` are those of `x` (`smul_presentation`), but the point of the derivative
   -- cannot be rewritten, since the vector is typed through it, so the derivatives at the two
   -- points are compared as maps `ℂ →L[ℝ] ℂ` (`mfderiv_congr_point`).
-  have hz : ((γ • x).presentation α).marking.point (.inr k) = (x.presentation α).marking.point
-      (.inr k) := by
+  have hz : ((γ • x).presentation α).marking.point (.inr k) =
+      (x.presentation α).marking.point (.inr k) := by
     rw [smul_presentation, CurveChart.Presentation.marking_smul]
   refine (DFunLike.congr_fun (mfderiv_congr_point (I := 𝓘(ℝ, ℂ)) (I' := 𝓘(ℝ, ℂ))
     (f := ⇑((γ • x).presentation α).φ) hz) _).trans ?_
@@ -157,8 +157,8 @@ theorem mfderiv_mapPosition_inv_fibreIso_smul_markDirection (ys : Fin α.val.r �
   rw [AuxiliaryIso.mapPosition_point_comp_inr] at h
   refine Eq.trans (congrArg _ (funext fun j ↦ ?_)) h
   obtain ⟨k, rfl⟩ := ((x.presentation α).φ.perm.trans ε.perm).surjective j
-  have hk : ((γ • x).presentation α).φ.perm.symm (((x.presentation α).φ.perm.trans ε.perm) k) = k :=
-      by
+  have hk : ((γ • x).presentation α).φ.perm.symm (((x.presentation α).φ.perm.trans ε.perm) k) =
+      k := by
     rw [smul_presentation, CurveChart.Presentation.φ_smul, AuxiliaryIso.perm_trans,
         Equiv.symm_apply_apply]
   rw [Function.comp_apply, hk, smul_markDirection_apply, AuxiliaryIso.apply_inr]

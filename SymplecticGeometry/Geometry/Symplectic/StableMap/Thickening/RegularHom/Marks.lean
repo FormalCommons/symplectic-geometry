@@ -144,9 +144,8 @@ theorem mfderiv_φ_eq_comp_hom (f : x ⟶ y) (α : A) (z : Σ i, x.curve.X i) :
         ((homToElements f).hom.toIso.realMFDeriv z) := by
   -- Read the isomorphism of curves as that of the arrow `markingIso` between the curves marked by
   -- `(x.presentation α).marking` and `(y.presentation α).marking`; following `(x.presentation α).φ`
-  -- by the arrow `eqToHom` between the
-  -- fibres does not change its derivative, and the composite is `markingIso` followed by
-  -- `(y.presentation α).φ`, so that the chain rule for arrows applies.
+  -- by the arrow `eqToHom` between the fibres does not change its derivative, and the composite is
+  -- `markingIso` followed by `(y.presentation α).φ`, so that the chain rule for arrows applies.
   rw [← toIso_markingIso _ (AuxiliaryMarkedCurve.val_comp_hom (homToElements f)) α,
     ← AuxiliaryMarkedCurve.mfderiv_trans_eqToHom (congrArg _ (b_eq_of_hom f α)) (x.presentation α).φ
         z,

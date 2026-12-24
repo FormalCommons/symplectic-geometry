@@ -128,8 +128,8 @@ theorem chartRead_fiberTransport_normalizationLift (x₀ : PresentedMap Jfam β 
     (hzσ : α.val.chart.normalizationLift (x₀.presentation α).b ((x₀.presentation α).φ z) ∈
         σ.target) :
     x₀.chartRead α (σ.fiberTransport (x₀.presentation α).b
-      (α.val.chart.normalizationLift (x₀.presentation α).b ((x₀.presentation α).φ z))) = x₀.u z :=
-          by
+      (α.val.chart.normalizationLift (x₀.presentation α).b ((x₀.presentation α).φ z))) =
+          x₀.u z := by
   rw [PartialDiffeomorph.fiberTransport_def,
     (α.val.chart.apply_mk_snd_symm_normalizationLift hσ hzf hzσ).2]
   exact x₀.chartRead_eq_of_chartPoint_eq α
@@ -220,8 +220,8 @@ theorem newMarkPoint_mem_auxiliaryPositions :
 A point of the normalization of `x` whose point in the chart of `α` is `y k` is the point over
 the new mark `k`. -/
 theorem eq_newMarkPoint_iff {z : Σ i, x.curve.X i} {k : Fin r'} :
-    z = x.newMarkPoint α hy k ↔ (x.presentation α).chartPoint z = α.val.chart.family.incl (y k) :=
-        by
+    z = x.newMarkPoint α hy k ↔ (x.presentation α).chartPoint z =
+        α.val.chart.family.incl (y k) := by
   refine ⟨fun h ↦ h ▸ x.chartPoint_newMarkPoint α hy k, fun h ↦ ?_⟩
   refine ((x.presentation α).eq_of_chartPoint_eq
     ((Marking.mem_auxiliaryPositions_iff.mp (x.newMarkPoint_mem_auxiliaryPositions α hy)).2 k).1
@@ -440,8 +440,8 @@ theorem exists_transverse_continuation_chartPoint
   have hZ : IsOpen Z := (α.val.chart.isOpen_compl_flagPointSet_inter_preimage_normalizationLift
     (x₀.presentation α).b σ.open_target).preimage (x₀.presentation α).φ.continuous
   have hz₀Z : z₀ ∈ Z := ⟨hz₀, hzσ⟩
-  have hLZ : ∀ z ∈ Z, α.val.chart.family.incl (L z) = (x₀.presentation α).chartPoint z := fun z hz ↦
-      by
+  have hLZ : ∀ z ∈ Z, α.val.chart.family.incl (L z) = (x₀.presentation α).chartPoint z :=
+      fun z hz ↦ by
     rw [hL, α.val.chart.incl_normalizationLift (x₀.presentation α).b hz.1,
         CurveChart.Presentation.chartPoint_apply]
   -- The continuation on the normalization of `x₀`, over the presented maps whose base lies in
@@ -711,8 +711,7 @@ theorem exists_transition_newMarkingIso
     rw [AuxiliaryIso.coe_toIso, AuxiliaryIso.trans_apply, AuxiliaryIso.symm_apply_apply]
   set t := h𝒰.transition hδ ((x₀.newMarkingIso α h₀).symm.trans ψ₀)
   -- The map `F x = ((x.presentation α).b, ζ · x)` is continuous on `O`, with values in the
-  -- positions of new
-  -- marks.
+  -- positions of new marks.
   set F : PresentedMap Jfam β A → α.val.chart.B × (Fin δ.r → α.val.chart.Y) :=
     fun x ↦ ((x.presentation α).b, fun k ↦ ζ k x)
   have hF : ContinuousOn F O :=

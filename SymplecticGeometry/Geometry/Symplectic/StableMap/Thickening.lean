@@ -204,8 +204,7 @@ smooth nodal map, parameter and vectors, and the same presentation at each datum
 presentations are compared as heterogeneous equalities, since their types depend on the curve. -/
 @[ext]
 theorem ext {x y : PresentedMap Jfam β A} (h : x.toSmoothNodalMap = y.toSmoothNodalMap)
-    (hp : x.p = y.p) (he : x.e = y.e) (hd : ∀ α, x.presentation α ≍ y.presentation α) :
-    x = y := by
+    (hp : x.p = y.p) (he : x.e = y.e) (hd : ∀ α, x.presentation α ≍ y.presentation α) : x = y := by
   obtain ⟨_, _, _, dx, _⟩ := x
   obtain ⟨_, _, _, dy, _⟩ := y
   dsimp only at h hp he hd
@@ -354,8 +353,7 @@ smooth nodal map, parameter and vectors, and the same presentation at each datum
 presentations are compared as heterogeneous equalities, since their types depend on the curve. -/
 @[ext]
 theorem ext {x y : ThickenedMap Jfam β A} (h : x.toSmoothNodalMap = y.toSmoothNodalMap)
-    (hp : x.p = y.p) (he : x.e = y.e) (hd : ∀ α, x.presentation α ≍ y.presentation α) :
-    x = y := by
+    (hp : x.p = y.p) (he : x.e = y.e) (hd : ∀ α, x.presentation α ≍ y.presentation α) : x = y := by
   obtain ⟨x, _, _⟩ := x
   obtain ⟨y, _, _⟩ := y
   obtain rfl : x = y := PresentedMap.ext h hp he hd
@@ -701,8 +699,8 @@ theorem nonempty_hom_of_chartImage_le (hA : A.Nonempty) (hp : x.p = y.p) (he : x
   obtain ⟨a, ha⟩ := hA
   let α : A := ⟨a, ha⟩
   have hw (w : Σ i, x.curve.X i) :
-      ∃ w', y.u w' = x.u w ∧ ∀ γ, (y.presentation γ).chartPoint w' = (x.presentation γ).chartPoint
-          w := by
+      ∃ w', y.u w' = x.u w ∧ ∀ γ, (y.presentation γ).chartPoint w' =
+          (x.presentation γ).chartPoint w := by
     obtain ⟨w', hw'⟩ := y.mem_chartImage_iff.mp (h (x.mk_mem_chartImage w))
     exact ⟨w', congrArg Prod.fst hw', fun γ ↦ congrFun (congrArg Prod.snd hw') γ⟩
   have hb : (x.presentation α).b = (y.presentation α).b := by

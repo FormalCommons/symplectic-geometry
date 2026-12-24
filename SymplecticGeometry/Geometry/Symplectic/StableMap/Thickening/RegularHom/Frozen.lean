@@ -82,8 +82,8 @@ theorem pullback_comp_hom (f : x ⟶ y) (α : A) (e : α.val.E) (v : (Σ i, y.cu
             TangentSpace 𝓘(ℝ, ℂ) ((homToElements f).hom.toIso z)) := by
   set ε := markingIso _ (AuxiliaryMarkedCurve.val_comp_hom (homToElements f)) α
   -- `ε` followed by `(y.presentation α).φ` is `(x.presentation α).φ` followed by the arrow
-  -- `eqToHom` of `(x.presentation α).b = (y.presentation α).b`
-  -- (`markingIso_trans_φ`), which does not change the pullback.
+  -- `eqToHom` of `(x.presentation α).b = (y.presentation α).b` (`markingIso_trans_φ`), which does
+  -- not change the pullback.
   have h : α.val.chart.pullback (α.val.perturbation e).val (ε.trans (y.presentation α).φ) (v ∘ ε) z
       =
       α.val.chart.pullback (α.val.perturbation e).val (x.presentation α).φ (v ∘ ε) z := by

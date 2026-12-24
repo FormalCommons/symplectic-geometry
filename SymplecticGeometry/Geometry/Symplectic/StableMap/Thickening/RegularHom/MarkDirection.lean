@@ -125,8 +125,8 @@ theorem markDirection_comp_perm_symm_hom (f : x ⟶ y) (α : A) (ys : Fin α.val
   have hu : y.u ∘ ε = x.u := AuxiliaryMarkedCurve.val_comp_hom (homToElements f)
   funext j
   obtain ⟨k, rfl⟩ := (x.presentation α).φ.perm.surjective j
-  have hσ : (y.presentation α).φ.perm.symm ((x.presentation α).φ.perm k) = (markingIso ε hu α).perm
-      k := by
+  have hσ : (y.presentation α).φ.perm.symm ((x.presentation α).φ.perm k) =
+      (markingIso ε hu α).perm k := by
     rw [← perm_markingIso_trans_perm_φ f α, Equiv.trans_apply, Equiv.symm_apply_apply]
   set z := (x.presentation α).marking.point (.inr k)
   set c := x.markCorrection α k (chartDisplacement I (x.u z) (ys ((markingIso ε hu α).perm k)))
@@ -147,9 +147,9 @@ theorem markDirection_comp_perm_symm_hom (f : x ⟶ y) (α : A) (ys : Fin α.val
   have key : ∀ p, ε z = p → mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (y.presentation α).φ p
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ε z c) = mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.presentation α).φ z c := by
     rintro _ rfl
-    -- Read `ε` as the arrow `markingIso ε hu α` to the curve marked by `(y.presentation
-    -- α).marking`, the source
-    -- of `(y.presentation α).φ`, so that the chain rule for arrows applies.
+    -- Read `ε` as the arrow `markingIso ε hu α` to the curve marked by
+    -- `(y.presentation α).marking`, the source of `(y.presentation α).φ`, so that the chain rule
+    -- for arrows applies.
     rw [← coe_markingIso ε hu α]
     refine (AuxiliaryIso.mfderiv_trans_apply _ _ z c).symm.trans ?_
     exact hfib _ (b_eq_of_hom f α) _ fun w ↦ by
