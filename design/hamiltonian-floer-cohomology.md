@@ -1303,7 +1303,7 @@ written `r`, `2 < r < ∞`, as `p` is taken.
 **The operator.** The theorem is about `x.sobolevL w Φ 𝒜 κ r` itself, for
 unfoldings `w`, frames `Φ i : x.CylinderFrame i F` along the cylinders,
 bundle atlases `𝒜 a` on the spheres and an admissible weight
-(`x.IsAdmissibleWeight Φ κ δ`); it is Fredholm by
+(`x.IsAdmissibleWeight w Φ κ δ`); it is Fredholm by
 `x.isFredholm_sobolevL`. Its domain is that of `Weighted.lean`: weighted
 `W^{1,r}` sections on the cylinders, `W^{1,r}` sections on the spheres
 that agree at the nodes, the directions `ċ` of the flow lines and the
