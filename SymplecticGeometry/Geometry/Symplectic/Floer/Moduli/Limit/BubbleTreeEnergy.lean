@@ -639,7 +639,7 @@ its mass, its place in the tree and the child at each of its bubbling points, to
 The theorems `IsBubbleTree.exists_eq_sum_energy_of_tendsto` and
 `IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric` give such a
 family for a bubble tree of mass `m`, and
-`IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_parametric` (in
+`IsNondegenerate.exists_pos_forall_exists_isStable_of_isBubbleTree_parametric` (in
 `SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/GhostLevel.lean`) gives one with at
 least two bubbling points at each ghost level. -/
 structure BubbleTreeSpheres (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × ℝ → M → ℝ)

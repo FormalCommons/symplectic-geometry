@@ -59,7 +59,7 @@ holds `Z`:
   attached to those of their parents
   (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.sphere_infty_eq_of_parent_eq_some`, with the unit
   condition of `BubbleTreeLevels.IsBalanced`);
-* that of `IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_parametric`
+* that of `IsNondegenerate.exists_pos_forall_exists_isStable_of_isBubbleTree_parametric`
   (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/GhostLevel.lean`) and that of
   `exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_cylinderMap`, which give the
   `BubbleTreeSpheres` as in the proof of the energy theorem above;
@@ -170,7 +170,7 @@ theorem
   -- level to the limit, and of the attachment of the levels with a convergent root to their
   -- children, for each of the finitely many frozen structures.
   obtain ⟨δa, hδa, hsum⟩ :=
-    σ.isNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_parametric
+    σ.isNondegenerate.exists_pos_forall_exists_isStable_of_isBubbleTree_parametric
       (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
   obtain ⟨δb, hδb, hneck⟩ :=
     exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_cylinderMap he he_inj hZ

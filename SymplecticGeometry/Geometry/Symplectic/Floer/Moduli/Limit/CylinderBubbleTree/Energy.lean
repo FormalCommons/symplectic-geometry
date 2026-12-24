@@ -43,7 +43,7 @@ The trees are those of
 subsequence on which the parameters `r_k` of the data `σ.cylinderJ φ`, `0`, `σ.cylinderKt φ` of the
 shifted cylinders converge in their compact set `C`
 (`exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall`). To each tree applies the
-library's `IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_parametric`
+library's `IsNondegenerate.exists_pos_forall_exists_isStable_of_isBubbleTree_parametric`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/GhostLevel.lean`), for these data,
 which are uniform over `C × closedBall 0 S`, on the domain `ball 0 S` that holds `Z`, with root
 centres `0`, root scales `1`, `w₀ = c₀ = z`. Its hypotheses at the root are:
@@ -157,7 +157,7 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_and_eq_su
     exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall (x := x) he i c Z
   -- The thresholds of the sum over a tree and of the neck at the root, and the trees.
   obtain ⟨δa, hδa, hsum⟩ :=
-    σ.isNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_parametric
+    σ.isNondegenerate.exists_pos_forall_exists_isStable_of_isBubbleTree_parametric
       (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
   obtain ⟨δb, hδb, hneck⟩ :=
     exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_cylinderMap he he_inj hZ

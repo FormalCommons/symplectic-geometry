@@ -59,7 +59,7 @@ The readings solve the Floer equation for the data `σ.J (φ p)`, `0`, `0` of
 are uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`. The trees are
 those of `exists_pos_forall_le_exists_strictMono_isBubbleTree_onePoint` along that subsequence.
 To the tree at each point applies the library's
-`IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_parametric`
+`IsNondegenerate.exists_pos_forall_exists_isStable_of_isBubbleTree_parametric`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/GhostLevel.lean`), on the domain
 `ball 0 S` that holds the bubbling points, with root centres `0`, root scales `1`, `w₀ = c₀ = z`.
 Its hypotheses at the root are:
@@ -141,7 +141,7 @@ private theorem exists_pos_forall_exists_bubbleTreeSpheres_of_reading (σ : JHSi
     σ.exists_pos_subset_ball_isUniformFloerData_J_comp_closedBall hU hCU hφ he Z
   -- The thresholds of the sum over a tree and of the neck at the root.
   obtain ⟨δa, hδa, hsum⟩ :=
-    σ.isNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_parametric
+    σ.isNondegenerate.exists_pos_forall_exists_isStable_of_isBubbleTree_parametric
       (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
   obtain ⟨δb, hδb, hneck⟩ :=
     σ.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_onePoint (b := φ ∘ p) he

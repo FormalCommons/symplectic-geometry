@@ -41,11 +41,11 @@ In the namespace `TauCeti.SmoothTwoForm`:
 * `BubbleTreeLevels.IsBalanced.isStable`: a family of levels of positive mass
   that is balanced for a mass gap `η > 0` has stable ghost levels (`BubbleTreeLevels.IsStable`):
   each ghost level has at least two bubbling points.
-* `IsBubbleTree.exists_two_le_card_of_tendsto`: under the hypotheses of
+* `IsBubbleTree.exists_isStable_of_tendsto`: under the hypotheses of
   `IsBubbleTree.exists_eq_sum_integral_of_tendsto`, for a tree of positive mass with mass gap
   `η > 0`, the family of levels that that theorem gives, closed under taking the child at each
   bubbling point, has at least two bubbling points at each ghost level.
-* `IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_parametric`: the same for
+* `IsNondegenerate.exists_pos_forall_exists_isStable_of_isBubbleTree_parametric`: the same for
   trees of solutions for Floer data at parameters in a compact window, about a point `c₀`, with a
   mass gap below a threshold that depends only on the data, for the balanced `BubbleTreeSpheres`
   of `IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric`, from
@@ -156,7 +156,7 @@ bubbling points, such that:
 * `m` is the sum of the areas of the maps of all the levels;
 * each level whose map is constant has at least two bubbling points, so that its sphere, with the
   point at infinity, has at least three special points. -/
-theorem IsBubbleTree.exists_two_le_card_of_tendsto {η m : ℝ}
+theorem IsBubbleTree.exists_isStable_of_tendsto {η m : ℝ}
     {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} (hP : IsNeckRootProperty ω Ks Kt J₀ e η u P)
     (h : IsBubbleTree ω Ks Kt J₀ e η u s ε w₀ m) (hPr : P s ε w₀) (hη : 0 < η) (hm₀ : 0 < m)
     {g : ℝ → ℝ} (hg : Tendsto g (𝓝[>] 0) (𝓝 0))
@@ -209,7 +209,7 @@ energy of the sphere of each level is the area of its map (`BubbleTreeSpheres.en
 When `0 < η` and `0 < m`, this strengthens the conclusion of
 `IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric` by the bound
 at the ghost levels. -/
-theorem IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_parametric
+theorem IsNondegenerate.exists_pos_forall_exists_isStable_of_isBubbleTree_parametric
     (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
     (he_inj : Function.Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)}
     (hC : IsCompact C) (hD : IsCompact D) {c B : ℝ}
