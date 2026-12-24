@@ -30,8 +30,8 @@ This file puts together what the files of `Box/` prove about the negative gradie
 `SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith`
 (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`) ask of a flow:
 
-* the semiflow `Φ` on every small box, continuous in time and point together for `|t| ≤ 1`,
-  keeping both axes, of
+* the map `Φ`, on every small box the identity at time `0` with the group law across signs,
+  continuous in time and point together for `|t| ≤ 1`, keeping both axes, of
   `SymplecticGeometry.exists_semiflow_prod_comp_negGradientFlow_comp_symm` (`Box/Flow.lean`);
 * the box estimates of its time-`s` maps, `0 < s ≤ 1`, and of its time-`(-s)` maps, of
   `SymplecticGeometry.exists_boxEstimates_comp_negGradientFlow_comp_symm` and
@@ -137,7 +137,7 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
           SlabBoxEstimates (fun p : B.unstable × B.stable ↦ (Φ (-1) p.swap).swap) δ k ε S := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨Φ, hΦ⟩ := exists_semiflow_prod_comp_negGradientFlow_comp_symm g hf hc.mem_criticalPoints B
-  have hsum := hΦ.mono fun δ h ↦ h.2.2.2.2.2.2.1
+  have hsum := hΦ.mono fun δ h ↦ h.2.2.2.2.2.1
   -- The time-one estimates hold for a map `F` of the whole product; the time maps of `Φ` agree
   -- with it on the box, since `B.addL` is injective.
   obtain ⟨F, hF, T, hTA, hest⟩ := exists_box_estimates_comp_negGradientFlow_one_comp_symm g hf hc
@@ -148,18 +148,18 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
     ⟨by linarith [hs.2], by linarith [hs.1]⟩
   have hpos : ∀ s ∈ Ioc (0 : ℝ) 1, s ∈ Icc (-1 : ℝ) 1 := fun s hs ↦
     ⟨by linarith [hs.1], hs.2⟩
-  refine ⟨Φ, hsum, hΦ.mono fun δ h ↦ h.2.2.2.2.2.2.2.1, fun σ hσ ↦ ?_, fun σ hσ ↦ ?_⟩
+  refine ⟨Φ, hsum, hΦ.mono fun δ h ↦ h.2.2.2.2.2.2.1, fun σ hσ ↦ ?_, fun σ hσ ↦ ?_⟩
   · obtain ⟨k, m, ε, L, hk, hm, hσL, hmL, hL, r₀, hr₀, hslab⟩ := hest σ
     obtain ⟨r₁, hr₁, hflow⟩ := exists_boxEstimates_comp_negGradientFlow_comp_symm g hf hc hind B L
       (hσ.trans_le hσL)
     refine ⟨k, m, ε, L, T, hTA, hk, hm, hσL, hmL, hL, ?_⟩
     filter_upwards [hΦ, hsum, Ioo_mem_nhdsGT hr₀, Ioo_mem_nhdsGT hr₁] with δ
-      ⟨hfwd, _, hcont, hcont', h₁, h₂, _, _, hadd⟩ hδ hδ₀ hδ₁
+      ⟨h₀, hcont, hcont', h₁, h₂, _, _, hadd⟩ hδ hδ₀ hδ₁
     have hflowδ := hflow δ hδ₁.2.le Φ (fun s hs ↦ hδ s (hpos s hs))
       (fun s hs ↦ h₁ s (hpos s hs)) (fun s hs ↦ h₂ s (hpos s hs))
     -- The axis clauses of `IsBoxFlow` at the times `-s` are those over `[-1, 1]`, at the points
     -- `(x, 0)` and `(0, y)` of the box.
-    refine ⟨⟨hfwd.map_zero, ⟨L, hflowδ⟩, hcont, hcont', hadd,
+    refine ⟨⟨h₀, ⟨L, hflowδ⟩, hcont, hcont', hadd,
       fun s hs ⟨x, y⟩ hq hy ↦ by
         dsimp only at hy; subst hy; exact h₂ (-s) (hneg s hs) x hq.1,
       fun s hs ⟨x, y⟩ hq hx ↦ by
@@ -171,7 +171,7 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
       B L (hσ.trans_le hσL)
     refine ⟨k, m, ε, L, S, hSA, hk, hm, hσL, hmL, hL, ?_⟩
     filter_upwards [hΦ, hsum, Ioo_mem_nhdsGT hr₀, Ioo_mem_nhdsGT hr₁] with δ
-      ⟨_, _, _, _, h₁, h₂, _, _⟩ hδ hδ₀ hδ₁
+      ⟨_, _, _, h₁, h₂, _, _⟩ hδ hδ₀ hδ₁
     refine ⟨hflow δ hδ₁.2.le Φ (fun s hs ↦ hδ (-s) (hneg s hs))
       (fun s hs ↦ h₁ (-s) (hneg s hs)) (fun s hs ↦ h₂ (-s) (hneg s hs)),
       (hslab δ ⟨hδ₀.1, hδ₀.2.le⟩).congr fun p hp ↦ ?_⟩
