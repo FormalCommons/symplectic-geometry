@@ -26,7 +26,7 @@ A broken piece of box `k + 1` enters the box at the single point read from `(γ'
 `γ''` is the disc of box `k + 1` on the first `k + 1` pieces. So the moved entrance point has to
 be the point read from `(γ'' 0, 0)` for the disc on the moved first pieces. The moved first
 pieces are a value `P (τ'', y, v'')`, and, by a cover of exit coordinates, `v'' = ν s₀ m s u`;
-`SymplecticGeometry.BoxChainData.HasChainExitGraphs.disc_eq_and_read_eq_and_mem_paramChains_of_eq`
+`BoxChainData.HasChainExitGraphs.exists_disc_eq_and_read_eq_and_mem_paramChains_of_flowMove_eq`
 (`ParamChainMove/Basic.lean`) then gives the disc `Γ' s₀ m s` on them, and the moved entrance
 point read from `(Γ' s₀ m s u, u)`. It is also read from a point `(z, 0)` of the stable axis of
 box `k + 1`: forward because the flow of that box keeps the stable axis
@@ -202,33 +202,17 @@ theorem HasChainExitGraphs.snoc_zero_negGradientFlow_mem_paramChains_of_eq
       (D.B (k + 1)).read (z, 0) = negGradientFlow g hf t q.1) :
     Chains.flowMove (negGradientFlow g hf) (Pi.single (k + 1) t)
         ((x₀, Fin.snoc τ 0, Fin.snoc p q) : Chains M (k + 2)) ∈ D.paramChains Γ I (k + 2) := by
-  rw [Chains.flowMove_single_last] at hPeq
-  dsimp only at hPeq
   rw [Chains.flowMove_single_snoc, zero_mul]
-  have hs₀_eq : Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)) (Fin.last k) =
-      τ (Fin.last k) * Real.exp (-t) := Function.update_self _ _ _
-  set τ'' := Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)) with hτ''_def
-  set p'' := Function.update p (Fin.last k)
-    ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2) with hp''_def
-  have hτ'' : τ'' ∈ univ.pi fun _ ↦ Icc 0 a := (update_mem_pi_iff_of_mem hτ).2 fun _ ↦ hs₀
-  have hτ''I : ∀ i, τ'' i ∈ I := fun i ↦ by
-    rcases eq_or_ne i (Fin.last k) with rfl | hi
-    · rwa [hs₀_eq]
-    · rw [hτ''_def, Function.update_of_ne hi]
-      exact D.param_mem_of_snoc_mem_pieceChains hx i
-  -- The new exit coordinate `v''` is `ν (τ'' k) (m (τ'', y)) s u` for a member of `Q`.
-  obtain ⟨s, u, hu, hsQ, hνv⟩ := hcov
-  rw [← hs₀_eq] at hsQ hνv
-  obtain ⟨hdisc, hent, hpre⟩ := hE.disc_eq_and_read_eq_and_mem_paramChains_of_eq hP hΓ hν hΓr
-    (t := t) hρr₁ hread' hx hy hτ'' hτ''I hv'' hPeq
-    (by rw [hp''_def, Function.update_self]) hu hsQ hνv
+  obtain ⟨s, u, hu, hsQ, hdisc, hent, hpre⟩ :=
+    hE.exists_disc_eq_and_read_eq_and_mem_paramChains_of_flowMove_eq hP hΓ hν hΓr hρr₁ hread' hx
+      hτ hy hs₀ hs₀I hv'' hPeq hcov
   -- The moved entrance point is also read from a point of the stable axis, so `u = 0`.
   obtain ⟨z, hz, hzq⟩ := hz
   have hu0 : u = 0 := (D.B (k + 1)).eq_zero_of_read_eq_read_mk_zero hread' (hΓr _ hsQ hu)
     (closedBall_subset_closedBall hρr₁ hu) hz (hent.trans hzq.symm)
   subst hu0
   refine D.snoc_negGradientFlow_fst_mem_paramChains_of_nonpos hx hpre ?_ le_rfl ?_
-  · simp only [chainEnd_succ, hp''_def, Function.update_self]
+  · simp only [chainEnd_succ, Function.update_self]
   · rw [hdisc]
     exact hent
 

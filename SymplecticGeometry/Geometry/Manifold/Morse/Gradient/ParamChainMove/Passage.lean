@@ -447,10 +447,12 @@ theorem IsDeterminedByLastEntrance.exists_snoc_negGradientFlow_mem_paramChains_o
 variable {D} in
 /-- The common step of
 `BoxChainData.IsIndependentOfExitAtBrokenLast.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos`
-and `…_of_nonneg`: when box `k` is broken, `τ k = 0`, and moving the exit point of box `k` of
-`P (τ, y, v)` by the flow for the time `t` gives `P (τ, y, v'')` with `v''` covered by the values
-of `ν`, `BoxChainData.HasChainExitGraphs.snoc_negGradientFlow_mem_paramChains_of_eq` applies
-with the parameter `0` of box `k`, since updating `τ` at its last index to `0` gives `τ`. -/
+and `…_of_nonneg`: when box `k` is broken, `τ k = 0`, and the move
+`Chains.flowMove (negGradientFlow g hf) (Pi.single (k + 1) t)` of `(x₀, τ, p)` is
+`P (τ, y, v'')` with `v''` covered by the values of `ν`,
+`BoxChainData.HasChainExitGraphs.snoc_negGradientFlow_mem_paramChains_of_eq` applies with the
+parameter `τ k * Real.exp (-t) = 0` of box `k`, since updating `τ` at its last index to `0`
+gives `τ`. -/
 private theorem HasChainExitGraphs.snoc_negGradientFlow_mem_paramChains_of_last_eq_zero
     (hΦ : D.ReadsFlow)
     {X Y W : Type*} [TopologicalSpace X] [TopologicalSpace Y] {k : ℕ} {a : ℝ} {S : Set Y}
