@@ -77,9 +77,8 @@ theorem IsSubdivision.exists_realizationCell_convexHull_subset (h : L.IsSubdivis
       k,
       convexHull ℝ (t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) : Set E) ⊆
         convexHull ℝ (σ.val.val.map (Function.Embedding.subtype (· ∈ K.vertices)) : Set E) := by
-  have hσ := map_subtype_mem_faces_of_realizationCell σ
-  obtain ⟨t, ht, htk, htσ⟩ :=
-    h.exists_card_eq_and_convexHull_subset hL hσ (by rw [Finset.card_map, σ.property])
+  obtain ⟨t, ht, htk, htσ⟩ := h.exists_card_eq_convexHull_subset hL
+    (map_subtype_mem_faces_of_realizationCell σ) (by rw [Finset.card_map, σ.property])
   obtain ⟨t', rfl⟩ := exists_realizationCell_map_subtype_eq ht htk
   exact ⟨t', htσ⟩
 
@@ -130,10 +129,8 @@ private theorem mul_simplexSign_eq_of_subset (h : L.IsSubdivision K) (hK : K.IsP
   -- So `τ` has two cofacets, is not on the boundary of `L`, and the boundary of `d` vanishes there.
   have hb : boundary ℤ n d τ = 0 := by
     by_contra hne
-    obtain ⟨-, τ', -, hτ'k, h1, hττ'⟩ := mem_pseudomanifoldBoundary.1
-      ((isCoherentOrientation_iff.1 hd).2 τ (Finsupp.mem_support_iff.2 hne))
-    rw [← Finset.eq_of_subset_of_card_le hττ' (by rw [hτ'k, τ.property]), h2] at h1
-    exact absurd h1 (by decide)
+    have h1 := ncard_cofacets_eq_one_of_boundary_ne_zero hd.mem_relativeTopCycles hne
+    omega
   rw [boundary_apply_eq_add_of_ncard_cofacets_eq_two d hss hτs hτs' h2] at hb
   have hsum := simplexSign_mul_boundaryCell_add_eq_zero h hK hρ hss hτs hτs' hs
   obtain ⟨i, rfl⟩ := (s.exists_face_eq_iff_subset τ).2 hτs
@@ -216,16 +213,10 @@ theorem IsSubdivision.exists_isCoherentOrientation_subdivisionChain_eq (h : L.Is
     ∃ c, K.vertexScheme.toPreAbstractSimplicialComplex.IsCoherentOrientation n c ∧
       subdivisionChain K L hL c = d := by
   have hLf := locallyFinite_convexHull_of_finite hL
-  have : Finite L.vertices := (finite_vertices hL).to_subtype
+  have : Finite K.vertices := (finite_vertices (h.finite_faces hL)).to_subtype
   choose f hf using fun σ : RealizationCell
     (addSingletons K.vertices K.vertexScheme.toPreAbstractSimplicialComplex) (n + 1) =>
     h.exists_realizationCell_convexHull_subset hLf σ
-  -- Each `(n + 1)`-simplex of `K` contains its own `(n + 1)`-simplex of `L`, so there are finitely
-  -- many.
-  have : Finite (RealizationCell
-      (addSingletons K.vertices K.vertexScheme.toPreAbstractSimplicialComplex) (n + 1)) :=
-    Finite.of_injective f fun σ σ' he =>
-      realizationCell_eq_of_convexHull_subset (f σ) (hf σ) (he ▸ hf σ')
   let c : TauCeti.OrderedSimplicialChain
       (addSingletons K.vertices K.vertexScheme.toPreAbstractSimplicialComplex) ℤ (n + 1) :=
     Finsupp.equivFunOnFinite.symm fun σ => d (f σ) *
@@ -259,10 +250,8 @@ theorem IsSubdivision.exists_isCoherentOrientation_subdivisionChain_eq (h : L.Is
     rw [hb]
     exact mul_ne_zero (Finsupp.mem_support_iff.1 hρ) (Units.ne_zero _)
   -- `τ` has one cofacet, hence so has `ρ`.
-  obtain ⟨-, τ'', -, hτ''k, h1, hττ''⟩ := mem_pseudomanifoldBoundary.1
-    ((isCoherentOrientation_iff.1 hd).2 τ' (Finsupp.mem_support_iff.2 hτ0))
-  rw [← Finset.eq_of_subset_of_card_le hττ'' (by rw [hτ''k, τ'.property]),
-    ncard_cofacets_vertexScheme,
+  have h1 := ncard_cofacets_eq_one_of_boundary_ne_zero hd.mem_relativeTopCycles hτ0
+  rw [ncard_cofacets_vertexScheme,
     h.ncard_cofacets_eq_of_convexHull_subset hLf hK hτ hτk hρK hρk hτρ,
     ← ncard_cofacets_vertexScheme] at h1
   exact mem_pseudomanifoldBoundary.2 ⟨Finset.card_pos.1 (by rw [ρ.property]; omega), ρ.val.val,
