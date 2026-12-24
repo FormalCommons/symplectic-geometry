@@ -137,22 +137,14 @@ theorem exists_brokenTrajectory_orbit_eq_of_chainLevelPoints_eq (hΦ : D.ReadsFl
   have hcritₙ : D.c (n + 1) ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit (Fin.last n)
   have hstrict := fun y ↦ strictAnti_negGradientFlow (x := y) g hf
   -- The broken trajectories along the orbits of the two chains with replaced ends.
-  obtain ⟨k, x, z, hx0, hxl, hxc, hxne, hz, hzc, hcov⟩ := D.exists_brokenTrajectory_chainOrbits
-    (D.followsFlow_replaceEnds (D.followsFlow_of_mem_pieceChains hc) hcrit₁ bs be)
-    (fun j ↦ hcrit j)
-    (D.exists_negGradientFlow_eq_or_mem_replaceEnds hΦ hcrit₁ hcritₙ hrun.exists_mem_segmentPieces
-      hrun.mem_stableSet_unstableSet hrun.param_zero_eq_zero hrun.param_last_eq_zero)
-    (D.fst_replaceEnds_mem_unstableSet hcrit₁ be hrun.fst_mem_unstableSet)
-    (D.chainEnd_replaceEnds_mem_stableSet hcritₙ bs hrun.exit_last_mem_stableSet)
+  obtain ⟨hĉT, hĉpiece, hĉp, hĉr⟩ :=
+    hrun.replaceEnds_spec hΦ (D.followsFlow_of_mem_pieceChains hc) hcrit₁ hcritₙ
+  obtain ⟨hĉT', hĉpiece', hĉp', hĉr'⟩ :=
+    hrun'.replaceEnds_spec hΦ (D.followsFlow_of_mem_pieceChains hc') hcrit₁ hcritₙ
+  obtain ⟨k, x, z, hx0, hxl, hxc, hxne, hz, hzc, hcov⟩ :=
+    D.exists_brokenTrajectory_chainOrbits hĉT (fun j ↦ hcrit j) hĉpiece hĉp hĉr
   obtain ⟨k', x', z', hx0', hxl', hxc', hxne', hz', hzc', hcov'⟩ :=
-    D.exists_brokenTrajectory_chainOrbits
-      (D.followsFlow_replaceEnds (D.followsFlow_of_mem_pieceChains hc') hcrit₁ bs be)
-      (fun j ↦ hcrit j)
-      (D.exists_negGradientFlow_eq_or_mem_replaceEnds hΦ hcrit₁ hcritₙ
-        hrun'.exists_mem_segmentPieces hrun'.mem_stableSet_unstableSet hrun'.param_zero_eq_zero
-        hrun'.param_last_eq_zero)
-      (D.fst_replaceEnds_mem_unstableSet hcrit₁ be hrun'.fst_mem_unstableSet)
-      (D.chainEnd_replaceEnds_mem_stableSet hcritₙ bs hrun'.exit_last_mem_stableSet)
+    D.exists_brokenTrajectory_chainOrbits hĉT' (fun j ↦ hcrit j) hĉpiece' hĉp' hĉr'
   -- The common record is a point of a component of each broken trajectory on each level: it
   -- lies on the orbits of each chain with replaced ends, and on no rest point.
   have hw : ∀ i, f (D.chainLevelPoints c lv _ _ i) = lv i ∧
