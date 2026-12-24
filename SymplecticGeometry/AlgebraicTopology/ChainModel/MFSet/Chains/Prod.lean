@@ -256,6 +256,8 @@ theorem orientationEquiv_eqToHom_prod_orientationProd_tmul {i i' : Y.ι} {j j' :
             (PLCell.Iso.idxIso _).map_top w) := by
   subst hi hj
   simp only [eqToHom_refl, PLCell.Iso.orientationEquiv_id]
+  -- `simp` does not close this: the identity is on the orientation module of `⊤`, and the product
+  -- orientation lies in that of `(⊤, ⊤)`, which agree only by definition (`PLCell.prod_top`).
   exact LinearEquiv.refl_apply _
 
 -- The differential sums over the strata of codimension one of the cells.
