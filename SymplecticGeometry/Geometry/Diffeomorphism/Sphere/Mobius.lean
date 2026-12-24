@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.Instances.OnePoint.PSLAction
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.ComplexStructure
 public import SymplecticGeometry.Geometry.Manifold.Algebra.SMul
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 import SymplecticGeometry.Geometry.Manifold.Complex.Pullback
 import TauCeti.Geometry.Manifold.Instances.OnePoint.BiholomorphismGroup
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
@@ -17,6 +18,7 @@ import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Diffeomorphism.LieGroup
 import TauCeti.Geometry.Manifold.Instances.OnePoint.DistinctTriples
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Rotation
+import TauCeti.Topology.Compactification.OnePoint.ProjectiveLine
 import TauCeti.Topology.Homotopy.Homotopic.Rel
 
 /-!
@@ -50,6 +52,11 @@ as a topological group, and deformation retracts it onto the rotations.
 * `SymplecticGeometry.mobiusSubgroup_eq_range`: so `mobiusSubgroup` is the range of `mobiusHom`.
   It contains the Möbius transformation of every element of `GL(2, ℂ)`
   (`SymplecticGeometry.diffeomorphSmul_GL_mem_mobiusSubgroup`).
+* `SymplecticGeometry.isPseudoholomorphic_diffeomorphSmul_GL`: the Möbius transformation of an
+  element of `GL(2, ℂ)` is pseudoholomorphic for `i` on both sides, and
+  `SymplecticGeometry.exists_diffeomorphSmul_GL_infty_eq_and_isPseudoholomorphic`: every point of
+  the sphere is the image of `∞` under one of them, since `GL(2, ℂ)` acts 2-transitively (Tau
+  Ceti's `OnePoint.instIsMultiplyPretransitiveGL`).
 * `SymplecticGeometry.mobiusSubgroup_le_diffPlus`: Möbius transformations preserve the
   orientation, and `SymplecticGeometry.complexStructureMap_inclusion_mul`: left multiplication by
   a Möbius transformation does not change the pull-back `φ^* i` of an element `φ` of `diffPlus`.
@@ -244,6 +251,29 @@ theorem diffeomorphSmul_GL_mem_mobiusSubgroup (g : GL (Fin 2) ℂ) :
   obtain ⟨h, hh⟩ := Matrix.GeneralLinearGroup.exists_psl_forall_smul_eq_smul g
   rw [mobiusSubgroup_eq_range]
   exact ⟨h, Diffeomorph.ext fun x ↦ by rw [mobiusHom_apply, hh, Diffeomorph.smul_apply]⟩
+
+/-- The Möbius transformation `x ↦ g • x` of an invertible matrix `g` is pseudoholomorphic for the
+almost complex structure of the Riemann sphere on both sides. -/
+theorem isPseudoholomorphic_diffeomorphSmul_GL (g : GL (Fin 2) ℂ) :
+    IsPseudoholomorphic (ofComplexManifold ℂ (OnePoint ℂ)) (ofComplexManifold ℂ (OnePoint ℂ))
+      (Diffeomorph.smul 𝓘(ℝ, Matrix (Fin 2) (Fin 2) ℂ) 𝓘(ℝ, ℂ) ∞ g) := by
+  rw [show ⇑(Diffeomorph.smul 𝓘(ℝ, Matrix (Fin 2) (Fin 2) ℂ) 𝓘(ℝ, ℂ) ∞ g) = (g • ·) from
+    funext (Diffeomorph.smul_apply g)]
+  exact isPseudoholomorphic_const_smul g
+
+/-- Every point `p` of the Riemann sphere is the image of `∞` under the Möbius transformation
+`x ↦ A • x` of some invertible matrix `A`, and this transformation is pseudoholomorphic for the
+almost complex structure of the Riemann sphere on both sides. -/
+theorem exists_diffeomorphSmul_GL_infty_eq_and_isPseudoholomorphic (p : OnePoint ℂ) :
+    ∃ A : GL (Fin 2) ℂ,
+      Diffeomorph.smul 𝓘(ℝ, Matrix (Fin 2) (Fin 2) ℂ) 𝓘(ℝ, ℂ) ∞ A OnePoint.infty = p ∧
+      IsPseudoholomorphic (ofComplexManifold ℂ (OnePoint ℂ)) (ofComplexManifold ℂ (OnePoint ℂ))
+        (Diffeomorph.smul 𝓘(ℝ, Matrix (Fin 2) (Fin 2) ℂ) 𝓘(ℝ, ℂ) ∞ A) := by
+  -- `GL(2, ℂ)` acts transitively on the sphere, since it acts 2-transitively
+  -- (Tau Ceti's `OnePoint.instIsMultiplyPretransitiveGL`).
+  have := MulAction.isPretransitive_of_is_two_pretransitive (G := GL (Fin 2) ℂ) (α := OnePoint ℂ)
+  obtain ⟨A, hA⟩ := MulAction.exists_smul_eq (GL (Fin 2) ℂ) OnePoint.infty p
+  exact ⟨A, by rw [Diffeomorph.smul_apply, hA], isPseudoholomorphic_diffeomorphSmul_GL A⟩
 
 end GeneralLinear
 
