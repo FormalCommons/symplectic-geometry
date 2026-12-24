@@ -113,7 +113,10 @@ theorem restrictProdVertexEmb_apply_snd
 `P.orderedProdLex Q` is the inclusion of these vertices into `s.ι × t.ι`. -/
 theorem prodMap_restrictProdVertexEmb
     (v : ((s.prod t).restrict (P.orderedProdLex Q) hPQ C hC).ι) :
-    Prod.map f g (ofLex (restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg' v)) = ofLex v.val :=
+    Prod.map f g (ofLex (restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg' v)) =
+      -- `α` is given so that `ofLex` lands in `s.ι × t.ι`, the type in which faces of
+      -- `P.orderedProdLex Q` are read through `Prod.map f g`, and `toLex_ofLex` applies after it.
+      ofLex (α := s.ι × t.ι) v.val :=
   Prod.ext (hff' _) (hgg' _)
 
 variable {f g}
@@ -145,23 +148,17 @@ def restrictProdSimplicialMap (hf : StrictMono f) (hg : StrictMono g)
       (s'.prod t').K.toPreAbstractSimplicialComplex where
   toFun := restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg'
   map_face' σ hσ := by
-    rw [prod_K, AbstractSimplicialComplex.orderedProdLex_toPreAbstractSimplicialComplex,
-      PreAbstractSimplicialComplex.mem_orderedProdLex_iff]
-    refine mem_orderedProd_of_image_prodMap_mem hf hg
+    rw [prod_K, AbstractSimplicialComplex.orderedProdLex_toPreAbstractSimplicialComplex]
+    refine PreAbstractSimplicialComplex.mem_orderedProdLex_of_image_prodMap_mem hf hg
       (fun τ h => hK τ (by rwa [Finset.map_eq_image]))
       (fun τ h => hL τ (by rwa [Finset.map_eq_image])) ?_
     -- Read back through `Prod.map f g`, the split vertices of `σ` are its vertices.
-    have h := PreAbstractSimplicialComplex.mem_orderedProdLex_iff.mp
-      ((s.prod t).mem_restrict_K_iff_image_mem hPQ hC σ |>.mp hσ)
-    simp only [Finset.image_image, Function.comp_def] at h ⊢
-    simp only [prodMap_restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg']
-    -- `h` and the goal differ only in implicit arguments, which `exact` unifies and `simpa` does
-    -- not.
-    exact h
+    have h := (s.prod t).mem_restrict_K_iff_image_mem hPQ hC σ |>.mp hσ
+    simpa only [Finset.image_image, Function.comp_def,
+      prodMap_restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg', toLex_ofLex] using h
 
 /-- The simplicial map `restrictProdSimplicialMap` is the splitting of vertices
 `restrictProdVertexEmb`. -/
-@[simp]
 theorem coe_restrictProdSimplicialMap (hf : StrictMono f) (hg : StrictMono g)
     (hK : ∀ σ : Finset s'.ι, σ.map f ∈ P → σ ∈ s'.K)
     (hL : ∀ σ : Finset t'.ι, σ.map g ∈ Q → σ ∈ t'.K) :
