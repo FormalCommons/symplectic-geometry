@@ -30,7 +30,8 @@ structure:
   at `z` of `x.u` on the sphere plus the regular terms of `x`
   (`ThickenedTrajectory.sphereDiffRegTerms`), and `j` is the structure of the sphere at `z`. It
   is linear in `ċ`, as `J̇` is (`ThickenedTrajectory.sphereStructureTerm_add`,
-  `ThickenedTrajectory.sphereStructureTerm_smul`);
+  `ThickenedTrajectory.sphereStructureTerm_smul`), and `ThickenedTrajectory.sphereStructureTermₗ`
+  is that linear map;
 * `Floer.ThickenedTrajectory.Variation.sphereLinearization_eq_sectionDeriv_add`: the sphere
   linearization is `StableMap.sectionDeriv` of
   `τ ↦ x.domain.sphereOperatorOfTerms σ (v.u τ) x.flowLine ha z (regular terms at τ)`, plus
@@ -160,6 +161,20 @@ theorem sphereStructureTerm_smul (t : ℝ) (ċ : Fin n → ℝ) (z : OnePoint �
   -- space of `M`, so `smul_smul` does not rewrite it there; `exact` sees through the types.
   rw [mul_comm]
   exact (smul_smul t (2⁻¹ : ℝ) _).symm
+
+/-- The term from the motion of the structure at `z`, as a linear map in the direction `ċ` of the
+starting points (`sphereStructureTerm_add`, `sphereStructureTerm_smul`). -/
+def sphereStructureTermₗ (z : OnePoint ℂ) :
+    (Fin n → ℝ) →ₗ[ℝ]
+      TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)) where
+  toFun ċ := x.sphereStructureTerm w ha ċ z
+  map_add' ċ ċ' := x.sphereStructureTerm_add w ha ċ ċ' z
+  map_smul' t ċ := x.sphereStructureTerm_smul w ha t ċ z
+
+@[simp]
+theorem sphereStructureTermₗ_apply (z : OnePoint ℂ) (ċ : Fin n → ℝ) :
+    x.sphereStructureTermₗ w ha z ċ = x.sphereStructureTerm w ha ċ z :=
+  (rfl)
 
 /-- The term from the motion of the structure vanishes in the direction `0`. -/
 @[simp]
