@@ -946,7 +946,9 @@ final theorem does not use them.
    conclusion is `D.IsParamChart Γ 0 a S G P ∧
    D.HasChainExitGraphs 0 a S P S m μ γ h T` together with the broken
    chain `P (0, y₀, v) = (negGradientFlow g hf (-D.T 0) e, 0, fun _ ↦ (e,
-   (D.B 0).read (0, v)))`, `e = (D.B 0).read (y₀, 0)`. So the first point
+   (D.B 0).read (0, v)))`, `e = (D.B 0).read (y₀, 0)`, and that every
+   `x ∈ D.paramChains Γ (Icc 0 a) 1` with `μ x ∈ S` is `P q` for a point
+   `q` of the cube. So the first point
    is the image of the entrance point under the flow for time `-D.T 0`,
    which makes the transition clause of `pieceChains` hold by definition.
    The disc `Γ 0` on the chain `P (τ, y, v)` is `γ y`, by `readStable_read`.
