@@ -106,8 +106,10 @@ The construction has two steps.
 * `SymplecticGeometry.NegGradientBoxChart.readUnstable`: the unstable coordinate of a point of
   `M`, `B.q x - P (B.q x)` read back in `B.unstable`; it recovers the unstable part of a point
   read by the chart (`NegGradientBoxChart.readUnstable_read`), and is continuous on the source of
-  the chart (`NegGradientBoxChart.continuousOn_readUnstable`); with the stable coordinate it reads
-  every point of the source back (`NegGradientBoxChart.read_readStable_readUnstable`).
+  the chart (`NegGradientBoxChart.continuousOn_readUnstable`), and `C²` there
+  (`NegGradientBoxChart.contMDiffOn_unstableEquivKer_readUnstable`), read in the kernel of `P`;
+  with the stable coordinate it reads every point of the source back
+  (`NegGradientBoxChart.read_readStable_readUnstable`).
 * `SymplecticGeometry.NegGradientBoxChart.eventually_negGradientFlow_mem_box_of_tendsto`: a
   forward orbit that converges to the critical point eventually lies in the source of the chart,
   in the stable set read as the range of `P`, and in the open box of every radius, where the
@@ -971,6 +973,22 @@ theorem continuousOn_readUnstable :
   (B.unstableEquivKer.symm.continuous.comp ((continuous_id.sub B.P.continuous).subtype_mk
     fun _ ↦ ContinuousLinearMap.IsIdempotentElem.sub_apply_mem_ker
       B.isIdempotentElem_P _)).comp_continuousOn B.q.continuousOn
+
+/-- Read in the kernel of `P`, the unstable coordinate of `x` is the kernel component of the chart
+value of `x` in the splitting `B.rangeProdKerEquiv` of the model space. -/
+theorem unstableEquivKer_readUnstable_eq_snd (x : M) :
+    B.unstableEquivKer (B.readUnstable x) = (B.rangeProdKerEquiv.symm (B.q x)).2 := by
+  rw [unstableEquivKer_readUnstable, rangeProdKerEquiv_symm_apply]
+
+/-- The unstable coordinate of a box chart, read in the kernel of `P`, is `C²` on the source of
+the chart `B.q`: there it is the kernel component of the chart value. -/
+theorem contMDiffOn_unstableEquivKer_readUnstable :
+    ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, LinearMap.ker (B.P : E →ₗ[ℝ] E)) 2
+      (fun x ↦ B.unstableEquivKer (B.readUnstable x)) B.q.source := by
+  simp only [unstableEquivKer_readUnstable_eq_snd]
+  exact ((ContinuousLinearMap.snd ℝ _ _).contDiff.comp
+    B.rangeProdKerEquiv.symm.contDiff).contMDiff.comp_contMDiffOn
+    (contMDiffOn_of_mem_maximalAtlas B.mem_maximalAtlas)
 
 /-- **An orbit converging to the critical point eventually reads in every open box.** Let the
 forward orbit of `x` under the negative gradient flow `φ` converge to the critical point `c` of
