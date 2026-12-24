@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Cylinder
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Energy
+import TauCeti.MeasureTheory.Integral.EnergyConcentration
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 
 /-!
@@ -50,6 +51,14 @@ In the namespace `SymplecticGeometry.Floer.Trajectory`:
   `TauCeti.SmoothTwoForm.IsBubbleTree.exists_eq_sum_integral_of_tendsto` at the centres `0` and
   the scales `1`.
 
+In the namespace `SymplecticGeometry.Floer.JHSimplex`, for a map `v` of period one in `t` whose
+energy density for the Hamiltonian along a flow line is integrable over the strip:
+
+* `integrableAtFilter_floerEnergyDensity_flowLineHamiltonian`: that density is integrable near
+  each point of the strip;
+* `tendsto_setIntegral_ball_sdiff_singleton_floerEnergyDensity_flowLineHamiltonian`: the energy
+  of `v` over the punctured balls `B_r(z) \ {z}` about such a point tends to `0` as `r → 0⁺`.
+
 ## Proof
 
 The outer collars and the annulus are bounded by the library's
@@ -80,7 +89,7 @@ the three bounds above. Its data are `σ.cylinderJ φ`, `0` and `σ.cylinderKt �
 `rₖ`, uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`
 (`exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall`), with the open ball, which
 holds `z`, as the domain. These choices follow the proof of the library's
-`exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_tendsto_cylinderMap`
+`exists_pos_forall_lt_forall_strictMono_tendsto_nhdsNE_of_isBubbleLevel_cylinderMap`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/CylinderBubbleTree/Attachment.lean`).
 
 ## References
@@ -98,6 +107,44 @@ open Filter Function MeasureTheory Metric Set Topology TauCeti
 open scoped Manifold
 
 open Complex (equivRealProdCLM)
+
+namespace SymplecticGeometry.Floer.JHSimplex
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type}
+  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M]
+  {ω : SmoothTwoForm I M} {n : ℕ}
+
+/-- **The energy density of a periodic limit is integrable near the strip.** Let `v` be a map of
+period one in `t` whose energy density for the data `0`, `K dt`, with `K` the Hamiltonian of `σ`
+along a flow line `ℓ`, is integrable over the strip `ℝ × [0, 1)`. Then this density is integrable
+on a neighbourhood of every point `z` of the strip. -/
+theorem integrableAtFilter_floerEnergyDensity_flowLineHamiltonian (σ : JHSimplex ω n)
+    {ℓ : SimplexFlowLine n} {v : ℝ × ℝ → M} {z : ℝ × ℝ} (hz : z.2 ∈ Ico 0 1)
+    (hvper : ∀ s t, v (s, t + 1) = v (s, t))
+    (hvint : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v)
+      (univ ×ˢ Ico 0 1)) :
+    IntegrableAtFilter (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v) (𝓝 z) :=
+  ⟨univ ×ˢ Ioo (-1) 1, prod_mem_nhds univ_mem (Ioo_mem_nhds (by linarith [hz.1]) hz.2),
+    ω.integrableOn_univ_prod_Ioo_floerEnergyDensity_of_periodic (fun _ _ ↦ rfl)
+      (σ.flowLineHamiltonian_add_one ℓ) hvper hvint⟩
+
+/-- **The energy of a periodic limit over small punctured balls tends to zero.** Under the
+hypotheses of `integrableAtFilter_floerEnergyDensity_flowLineHamiltonian`, the energy of `v` over
+`B_r(z) \ {z}`, for the data `0`, `K dt`, tends to `0` as `r → 0⁺`. -/
+theorem tendsto_setIntegral_ball_sdiff_singleton_floerEnergyDensity_flowLineHamiltonian
+    (σ : JHSimplex ω n) {ℓ : SimplexFlowLine n} {v : ℝ × ℝ → M} {z : ℝ × ℝ} (hz : z.2 ∈ Ico 0 1)
+    (hvper : ∀ s t, v (s, t + 1) = v (s, t))
+    (hvint : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v)
+      (univ ×ˢ Ico 0 1)) :
+    Tendsto (fun r ↦ ∫ y in ball z r \ {z},
+      ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v y) (𝓝[>] 0) (𝓝 0) := by
+  obtain ⟨s, hs, hint⟩ := σ.integrableAtFilter_floerEnergyDensity_flowLineHamiltonian hz hvper hvint
+  obtain ⟨ρ, hρ, hρs⟩ := Metric.mem_nhds_iff.1 hs
+  exact tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero hρ
+    (hint.mono_set (sdiff_subset.trans hρs))
+
+end SymplecticGeometry.Floer.JHSimplex
 
 namespace SymplecticGeometry.Floer.Trajectory
 
@@ -203,12 +250,7 @@ theorem eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap
         (fun w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2)) :=
     .of_forall fun r ↦ .of_forall fun k ↦ ⟨hint (χ k) z r, .of_forall (hnn (χ k))⟩
   -- The energy density of the limit has period one in `t`, so it is integrable near `z`.
-  have hf : IntegrableAtFilter
-      (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v) (𝓝 z) :=
-    ⟨univ ×ˢ Ioo (-1) 1, prod_mem_nhds univ_mem
-      (Ioo_mem_nhds (by linarith [(hZ hz).2.1]) (hZ hz).2.2),
-      ω.integrableOn_univ_prod_Ioo_floerEnergyDensity_of_periodic (fun _ _ ↦ rfl)
-        (σ.flowLineHamiltonian_add_one ℓ) hvper hvint⟩
+  have hf := σ.integrableAtFilter_floerEnergyDensity_flowLineHamiltonian (hZ hz).2 hvper hvint
   have hmz := (hm z hz).mono fun _ h ↦ h.comp hχ.tendsto_atTop
   have hcen : Tendsto s' atTop (𝓝 z) := hc.tendsto_center
   have hscale : Tendsto ε' atTop (𝓝 0) := tendsto_nhds_of_tendsto_nhdsWithin hc.tendsto_scale
