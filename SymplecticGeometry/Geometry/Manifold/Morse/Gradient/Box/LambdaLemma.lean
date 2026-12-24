@@ -96,16 +96,17 @@ Then there is `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` such that:
   `k L + ε ≤ m L`, such that on every small box the time-`s` maps of `Φ` satisfy
   `SymplecticGeometry.FlowBoxEstimates` with slope bound `L`, and `Φ 1` satisfies
   `SymplecticGeometry.SlabBoxEstimates` with `k`, `ε` and `T`: with
-  `IsBoxLocalFlow.isBoxSemiflow` and `IsBoxFlow.continuousOn_Icc_zero_one` on the small boxes of
-  the clause above, these give the hypotheses of
+  `IsBoxLocalFlow.isBoxSemiflow` and `IsBoxLocalFlow.continuousOn_Icc_zero_one` on the small
+  boxes of the clause above, these give the hypotheses of
   `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`;
 * likewise, for the reversed flow `t ↦ Φ (-t)` and every `σ > 0`, there are a slope bound
   `L ≥ σ` and constants `k < 1 < m` and `ε`, chosen independently of those above, satisfying the
   same inequalities with the factors exchanged and with `T` replaced by the restriction `S` of
   `ι ∘ exp (-A) ∘ ι⁻¹` to `Eₛ`, such that on every small box the `Prod.swap` conjugates of the
   time-`s` maps of `t ↦ Φ (-t)` and of `Φ (-1)` satisfy the box and slab estimates: with
-  `IsBoxLocalFlow.isBoxSemiflow_neg` and `IsBoxFlow.continuousOn_apply_neg` on the small boxes of
-  the third clause above, these give the hypotheses of `exists_forall_flow_neg_lipschitzOnWith`. -/
+  `IsBoxLocalFlow.isBoxSemiflow_neg` and `IsBoxLocalFlow.continuousOn_apply_neg` on the small
+  boxes of the third clause above, these give the hypotheses of
+  `exists_forall_flow_neg_lipschitzOnWith`. -/
 theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M}
     (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
