@@ -49,8 +49,8 @@ The API does not mention the order of the gluing:
 * `SymplecticGeometry.Floer.TrajectoryDomain.attachTrees`: the trajectory domain with a tree of
   spheres glued at each of them.
 * `SymplecticGeometry.Floer.TrajectoryDomain.attachTreesEquiv`: its components.
-* `SymplecticGeometry.Floer.TrajectoryDomain.attachTreesMap`,
-  `SymplecticGeometry.Floer.TrajectoryDomain.attachTreesPunctured`: the glued curve and the
+* `SymplecticGeometry.Floer.TrajectoryDomain.attachTreesInlMap`,
+  `SymplecticGeometry.Floer.TrajectoryDomain.attachTreesInlPunctured`: the glued curve and the
   punctured domain of `D` in those of the new domain.
 * `SymplecticGeometry.Floer.TrajectoryDomain.attachTreesInrMap`,
   `SymplecticGeometry.Floer.TrajectoryDomain.attachTreesInrPunctured`: the glued curve of `T a` in
@@ -64,13 +64,14 @@ The API does not mention the order of the gluing:
   `attachedIndex_attachTrees_inl`, `attachedIndex_attachTrees_inr`,
   `attachmentPoint_attachTrees_inl`, `attachmentPoint_attachTrees_inr_of_mem_range` and
   `attachmentPoint_attachTrees_inr_of_notMem_range`: where the components are attached.
-* `attachTreesPunctured_cylinderPoint`, `attachTreesPunctured_spherePoint`,
+* `attachTreesInlPunctured_cylinderPoint`, `attachTreesInlPunctured_spherePoint`,
   `attachTreesInrPunctured_mk`: the maps are compatible with `cylinderPoint` and `spherePoint`.
 * `attachTreesInrMap_mk_marking_point_none`: the mark of `T a` is glued to `P.point a`.
-* `range_attachTreesMap_union_iUnion_range_attachTreesInrMap` and
-  `range_attachTreesPunctured_union_iUnion_range_attachTreesInrPunctured`: the covering.
-* `attachTreesMap_eq_attachTreesInrMap_iff`, `range_attachTreesMap_inter_range_attachTreesInrMap`,
-  `range_attachTreesPunctured_inter_range_attachTreesInrPunctured` and
+* `range_attachTreesInlMap_union_iUnion_range_attachTreesInrMap` and
+  `range_attachTreesInlPunctured_union_iUnion_range_attachTreesInrPunctured`: the covering.
+* `attachTreesInlMap_eq_attachTreesInrMap_iff`,
+  `range_attachTreesInlMap_inter_range_attachTreesInrMap`,
+  `range_attachTreesInlPunctured_inter_range_attachTreesInrPunctured` and
   `disjoint_range_attachTreesInrMap`: where the images meet.
 
 All names above are in the namespace `SymplecticGeometry.Floer.TrajectoryDomain`.
@@ -370,99 +371,99 @@ theorem attachmentPoint_attachTrees_inr_of_notMem_range (a : Fin n)
 
 /-! ### The glued curve of `D` -/
 
-/-- **The glued curve of `D` in the attached domain**, the composite of the maps `attachTreeMap`
+/-- **The glued curve of `D` in the attached domain**, the composite of the maps `attachTreeInlMap`
 of the successive gluings. -/
-def attachTreesMap : {n : ℕ} → (D : TrajectoryDomain) → (P : D.AttachPoints n) →
+def attachTreesInlMap : {n : ℕ} → (D : TrajectoryDomain) → (P : D.AttachPoints n) →
     (T : Fin n → TreeCurve (Option Empty)) → GluedCurve D.data →
       GluedCurve (D.attachTrees P T).data
   | 0, _, _, _ => id
   | _ + 1, D, P, T =>
-    attachTreesMap _ (P.tail (T 0)) (Fin.tail T) ∘ D.attachTreeMap _ (T 0)
+    attachTreesInlMap _ (P.tail (T 0)) (Fin.tail T) ∘ D.attachTreeInlMap _ (T 0)
 
 -- Private, as `attachTreesEquiv_succ_inl` is: the types of its sides are equal only through the
 -- body of `attachTrees`.
-private theorem attachTreesMap_succ (P : D.AttachPoints (n + 1))
+private theorem attachTreesInlMap_succ (P : D.AttachPoints (n + 1))
     (T : Fin (n + 1) → TreeCurve (Option Empty)) :
-    D.attachTreesMap P T =
-      (D.attachTree _ (T 0)).attachTreesMap (P.tail (T 0)) (Fin.tail T) ∘
-        D.attachTreeMap _ (T 0) :=
+    D.attachTreesInlMap P T =
+      (D.attachTree _ (T 0)).attachTreesInlMap (P.tail (T 0)) (Fin.tail T) ∘
+        D.attachTreeInlMap _ (T 0) :=
   (rfl)
 
 /-- The inclusion of the glued curve of `D` sends the class of the point `y` of `u` to the class
 of the point `y` of the corresponding component. -/
 @[simp]
-theorem attachTreesMap_mk (u : D.V) (y : OnePoint ℂ) :
-    D.attachTreesMap P T (Quotient.mk _ ⟨u, y⟩) =
+theorem attachTreesInlMap_mk (u : D.V) (y : OnePoint ℂ) :
+    D.attachTreesInlMap P T (Quotient.mk _ ⟨u, y⟩) =
       Quotient.mk _ ⟨D.attachTreesEquiv P T (.inl u), y⟩ := by
   induction n generalizing D with
   | zero => rfl
   | succ n ih =>
-    exact (congrArg ((D.attachTree _ (T 0)).attachTreesMap (P.tail (T 0))
+    exact (congrArg ((D.attachTree _ (T 0)).attachTreesInlMap (P.tail (T 0))
         (Fin.tail T))
-      (D.attachTreeMap_mk _ _ u y)).trans (ih _ (P.tail (T 0)) (Fin.tail T) _)
+      (D.attachTreeInlMap_mk _ _ u y)).trans (ih _ (P.tail (T 0)) (Fin.tail T) _)
 
 /-- The inclusion of the glued curve of `D` into that of the attached domain is a topological
 embedding. -/
-theorem isEmbedding_attachTreesMap : Topology.IsEmbedding (D.attachTreesMap P T) := by
+theorem isEmbedding_attachTreesInlMap : Topology.IsEmbedding (D.attachTreesInlMap P T) := by
   induction n generalizing D with
   | zero => exact Topology.IsEmbedding.id
-  | succ n ih => exact (ih _ (P.tail (T 0)) (Fin.tail T)).comp (D.isEmbedding_attachTreeMap _ _)
+  | succ n ih => exact (ih _ (P.tail (T 0)) (Fin.tail T)).comp (D.isEmbedding_attachTreeInlMap _ _)
 
 /-- The inclusion of the glued curve of `D` into that of the attached domain is injective. -/
-theorem attachTreesMap_injective : Function.Injective (D.attachTreesMap P T) :=
-  (D.isEmbedding_attachTreesMap P T).injective
+theorem attachTreesInlMap_injective : Function.Injective (D.attachTreesInlMap P T) :=
+  (D.isEmbedding_attachTreesInlMap P T).injective
 
 /-- The inclusion of the glued curve of `D` into that of the attached domain is continuous. -/
 @[continuity, fun_prop]
-theorem continuous_attachTreesMap : Continuous (D.attachTreesMap P T) :=
-  (D.isEmbedding_attachTreesMap P T).continuous
+theorem continuous_attachTreesInlMap : Continuous (D.attachTreesInlMap P T) :=
+  (D.isEmbedding_attachTreesInlMap P T).continuous
 
 /-- A point of the glued curve of `D` lies in the punctured domain of `D` exactly when its image
 lies in that of the attached domain. -/
-theorem attachTreesMap_mem_punctured_iff {y : GluedCurve D.data} :
-    D.attachTreesMap P T y ∈ (D.attachTrees P T).punctured ↔ y ∈ D.punctured := by
+theorem attachTreesInlMap_mem_punctured_iff {y : GluedCurve D.data} :
+    D.attachTreesInlMap P T y ∈ (D.attachTrees P T).punctured ↔ y ∈ D.punctured := by
   induction n generalizing D with
   | zero => rfl
   | succ n ih =>
-    exact (ih _ (P.tail (T 0)) (Fin.tail T)).trans (D.attachTreeMap_mem_punctured_iff _ _)
+    exact (ih _ (P.tail (T 0)) (Fin.tail T)).trans (D.attachTreeInlMap_mem_punctured_iff _ _)
 
 /-- **The punctured domain of `D` in that of the attached domain**, the restriction of
-`attachTreesMap`. -/
-def attachTreesPunctured (y : D.punctured) : (D.attachTrees P T).punctured :=
-  ⟨D.attachTreesMap P T y, (D.attachTreesMap_mem_punctured_iff P T).2 y.property⟩
+`attachTreesInlMap`. -/
+def attachTreesInlPunctured (y : D.punctured) : (D.attachTrees P T).punctured :=
+  ⟨D.attachTreesInlMap P T y, (D.attachTreesInlMap_mem_punctured_iff P T).2 y.property⟩
 
-theorem coe_attachTreesPunctured (y : D.punctured) :
-    (D.attachTreesPunctured P T y : GluedCurve (D.attachTrees P T).data) =
-      D.attachTreesMap P T y :=
+theorem coe_attachTreesInlPunctured (y : D.punctured) :
+    (D.attachTreesInlPunctured P T y : GluedCurve (D.attachTrees P T).data) =
+      D.attachTreesInlMap P T y :=
   (rfl)
 
 /-- The map of punctured domains is injective. -/
-theorem attachTreesPunctured_injective : Function.Injective (D.attachTreesPunctured P T) :=
-  fun _ _ h ↦ Subtype.ext (D.attachTreesMap_injective P T (congrArg Subtype.val h))
+theorem attachTreesInlPunctured_injective : Function.Injective (D.attachTreesInlPunctured P T) :=
+  fun _ _ h ↦ Subtype.ext (D.attachTreesInlMap_injective P T (congrArg Subtype.val h))
 
 /-- The map of punctured domains is continuous. -/
 @[fun_prop]
-theorem continuous_attachTreesPunctured : Continuous (D.attachTreesPunctured P T) :=
-  ((D.isEmbedding_attachTreesMap P T).continuous.comp continuous_subtypeVal).subtype_mk _
+theorem continuous_attachTreesInlPunctured : Continuous (D.attachTreesInlPunctured P T) :=
+  ((D.isEmbedding_attachTreesInlMap P T).continuous.comp continuous_subtypeVal).subtype_mk _
 
 /-- **The map of punctured domains is compatible with `cylinderPoint`.** -/
 @[simp]
-theorem attachTreesPunctured_cylinderPoint (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
-    D.attachTreesPunctured P T (D.cylinderPoint i p) =
+theorem attachTreesInlPunctured_cylinderPoint (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
+    D.attachTreesInlPunctured P T (D.cylinderPoint i p) =
       (D.attachTrees P T).cylinderPoint (Fin.cast (by rw [length_attachTrees]) i) p := by
   ext1
-  rw [coe_attachTreesPunctured, coe_cylinderPoint, coe_cylinderPoint, attachTreesMap_mk,
+  rw [coe_attachTreesInlPunctured, coe_cylinderPoint, coe_cylinderPoint, attachTreesInlMap_mk,
     cylinders_attachTrees, Fin.cast_cast, Fin.cast_eq_self]
 
 /-- **The map of punctured domains is compatible with `spherePoint`.** -/
 @[simp]
-theorem attachTreesPunctured_spherePoint {u : D.V} (hu : u ∉ range D.cylinders)
+theorem attachTreesInlPunctured_spherePoint {u : D.V} (hu : u ∉ range D.cylinders)
     (y : OnePoint ℂ) :
-    D.attachTreesPunctured P T (D.spherePoint hu y) =
+    D.attachTreesInlPunctured P T (D.spherePoint hu y) =
       (D.attachTrees P T).spherePoint
         (mt (D.inl_mem_range_cylinders_attachTrees_iff P T).1 hu) y := by
   ext1
-  rw [coe_attachTreesPunctured, coe_spherePoint, coe_spherePoint, attachTreesMap_mk]
+  rw [coe_attachTreesInlPunctured, coe_spherePoint, coe_spherePoint, attachTreesInlMap_mk]
 
 /-! ### The glued curves of the trees -/
 
@@ -474,7 +475,7 @@ def attachTreesInrMap : {n : ℕ} → (D : TrajectoryDomain) → (P : D.AttachPo
   | 0, _, _, _, a => a.elim0
   | _ + 1, D, P, T, a =>
     Fin.cases (motive := fun a ↦ GluedCurve (T a).data → _)
-      ((D.attachTree _ (T 0)).attachTreesMap (P.tail (T 0)) (Fin.tail T) ∘
+      ((D.attachTree _ (T 0)).attachTreesInlMap (P.tail (T 0)) (Fin.tail T) ∘
         D.attachTreeInrMap _ (T 0))
       (attachTreesInrMap _ (P.tail (T 0)) (Fin.tail T)) a
 
@@ -483,7 +484,7 @@ def attachTreesInrMap : {n : ℕ} → (D : TrajectoryDomain) → (P : D.AttachPo
 private theorem attachTreesInrMap_succ_zero (P : D.AttachPoints (n + 1))
     (T : Fin (n + 1) → TreeCurve (Option Empty)) :
     D.attachTreesInrMap P T 0 =
-      (D.attachTree _ (T 0)).attachTreesMap (P.tail (T 0)) (Fin.tail T) ∘
+      (D.attachTree _ (T 0)).attachTreesInlMap (P.tail (T 0)) (Fin.tail T) ∘
         D.attachTreeInrMap _ (T 0) :=
   (rfl)
 
@@ -505,9 +506,9 @@ theorem attachTreesInrMap_mk (a : Fin n) (w : (T a).V) (y : OnePoint ℂ) :
     induction a using Fin.cases with
     | zero =>
       rw [attachTreesEquiv_succ_inr_zero]
-      exact (congrArg ((D.attachTree _ (T 0)).attachTreesMap (P.tail (T 0)) (Fin.tail T))
+      exact (congrArg ((D.attachTree _ (T 0)).attachTreesInlMap (P.tail (T 0)) (Fin.tail T))
         (D.attachTreeInrMap_mk _ _ w y)).trans
-          (attachTreesMap_mk _ (P.tail (T 0)) (Fin.tail T) (.inr w) y)
+          (attachTreesInlMap_mk _ (P.tail (T 0)) (Fin.tail T) (.inr w) y)
     | succ c =>
       rw [attachTreesEquiv_succ_inr_succ]
       exact ih _ (P.tail (T 0)) (Fin.tail T) c w
@@ -521,7 +522,7 @@ theorem isEmbedding_attachTreesInrMap (a : Fin n) :
   | succ n ih =>
     induction a using Fin.cases with
     | zero =>
-      exact ((D.attachTree _ (T 0)).isEmbedding_attachTreesMap _ _).comp
+      exact ((D.attachTree _ (T 0)).isEmbedding_attachTreesInlMap _ _).comp
         (D.isEmbedding_attachTreeInrMap _ _)
     | succ c => exact ih _ (P.tail (T 0)) (Fin.tail T) c
 
@@ -538,18 +539,18 @@ theorem continuous_attachTreesInrMap (a : Fin n) : Continuous (D.attachTreesInrM
 sends the class of its mark to the image of the class of `P.point a`. -/
 theorem attachTreesInrMap_mk_marking_point_none (a : Fin n) :
     D.attachTreesInrMap P T a (Quotient.mk _ ((T a).marking.point none)) =
-      D.attachTreesMap P T (Quotient.mk _ (P.point a)) := by
+      D.attachTreesInlMap P T (Quotient.mk _ (P.point a)) := by
   induction n generalizing D with
   | zero => exact a.elim0
   | succ n ih =>
     induction a using Fin.cases with
     | zero =>
-      exact congrArg ((D.attachTree _ (T 0)).attachTreesMap (P.tail (T 0)) (Fin.tail T))
+      exact congrArg ((D.attachTree _ (T 0)).attachTreesInlMap (P.tail (T 0)) (Fin.tail T))
         (D.attachTreeInrMap_mk_marking_point_none _ _)
     | succ c =>
       exact (ih _ (P.tail (T 0)) (Fin.tail T) c).trans
-        (congrArg ((D.attachTree _ (T 0)).attachTreesMap (P.tail (T 0)) (Fin.tail T))
-          (D.attachTreeMap_mk _ _ _ _).symm)
+        (congrArg ((D.attachTree _ (T 0)).attachTreesInlMap (P.tail (T 0)) (Fin.tail T))
+          (D.attachTreeInlMap_mk _ _ _ _).symm)
 
 /-- **The glued curve of `T a` lies in the punctured domain of the attached domain.** -/
 @[simp]
@@ -560,7 +561,7 @@ theorem attachTreesInrMap_mem_punctured (a : Fin n) (b : GluedCurve (T a).data) 
   | succ n ih =>
     induction a using Fin.cases with
     | zero =>
-      exact ((D.attachTree _ (T 0)).attachTreesMap_mem_punctured_iff _ _).2
+      exact ((D.attachTree _ (T 0)).attachTreesInlMap_mem_punctured_iff _ _).2
         (D.attachTreeInrMap_mem_punctured _ _ b)
     | succ c => exact ih _ (P.tail (T 0)) (Fin.tail T) c b
 
@@ -602,14 +603,14 @@ theorem attachTreesInrPunctured_mk (a : Fin n) (w : (T a).V) (y : OnePoint ℂ) 
 /-- **The mark of `T a` is glued to `P.point a`**, in the punctured domains. -/
 theorem attachTreesInrPunctured_mk_marking_point_none (a : Fin n) :
     D.attachTreesInrPunctured P T a (Quotient.mk _ ((T a).marking.point none)) =
-      D.attachTreesPunctured P T ⟨_, P.mk_point_mem_punctured a⟩ :=
+      D.attachTreesInlPunctured P T ⟨_, P.mk_point_mem_punctured a⟩ :=
   Subtype.ext (D.attachTreesInrMap_mk_marking_point_none P T a)
 
 /-! ### The covering -/
 
 /-- **The glued curve of the attached domain** is covered by those of `D` and of the trees. -/
-theorem range_attachTreesMap_union_iUnion_range_attachTreesInrMap :
-    range (D.attachTreesMap P T) ∪ ⋃ a, range (D.attachTreesInrMap P T a) = univ := by
+theorem range_attachTreesInlMap_union_iUnion_range_attachTreesInrMap :
+    range (D.attachTreesInlMap P T) ∪ ⋃ a, range (D.attachTreesInrMap P T a) = univ := by
   induction n generalizing D with
   | zero => exact eq_univ_of_forall fun x ↦ .inl ⟨x, rfl⟩
   | succ n ih =>
@@ -617,21 +618,21 @@ theorem range_attachTreesMap_union_iUnion_range_attachTreesInrMap :
     obtain ⟨y, rfl⟩ | hx := (ih _ (P.tail (T 0)) (Fin.tail T) ▸ mem_univ x :
       x ∈ range _ ∪ ⋃ b, range _)
     · obtain ⟨y, rfl⟩ | ⟨b, rfl⟩ :=
-        (D.range_attachTreeMap_union_range_attachTreeInrMap _ _ ▸
-          mem_univ y : y ∈ range (D.attachTreeMap _ (T 0)) ∪ range (D.attachTreeInrMap _ (T 0)))
+        (D.range_attachTreeInlMap_union_range_attachTreeInrMap _ _ ▸
+          mem_univ y : y ∈ range (D.attachTreeInlMap _ (T 0)) ∪ range (D.attachTreeInrMap _ (T 0)))
       exacts [.inl ⟨y, rfl⟩, .inr (mem_iUnion.2 ⟨0, b, rfl⟩)]
     · obtain ⟨c, b, rfl⟩ := mem_iUnion.1 hx
       exact .inr (mem_iUnion.2 ⟨c.succ, b, rfl⟩)
 
 /-- **The punctured domain of the attached domain** is covered by the punctured domain of `D` and
 the glued curves of the trees. -/
-theorem range_attachTreesPunctured_union_iUnion_range_attachTreesInrPunctured :
-    range (D.attachTreesPunctured P T) ∪ ⋃ a, range (D.attachTreesInrPunctured P T a) =
+theorem range_attachTreesInlPunctured_union_iUnion_range_attachTreesInrPunctured :
+    range (D.attachTreesInlPunctured P T) ∪ ⋃ a, range (D.attachTreesInrPunctured P T a) =
       univ := by
   refine eq_univ_of_forall fun ⟨x, hx⟩ ↦ ?_
-  obtain ⟨y, rfl⟩ | hy := (D.range_attachTreesMap_union_iUnion_range_attachTreesInrMap P T ▸
-    mem_univ x : x ∈ range (D.attachTreesMap P T) ∪ ⋃ a, range (D.attachTreesInrMap P T a))
-  · exact .inl ⟨⟨y, (D.attachTreesMap_mem_punctured_iff P T).1 hx⟩, rfl⟩
+  obtain ⟨y, rfl⟩ | hy := (D.range_attachTreesInlMap_union_iUnion_range_attachTreesInrMap P T ▸
+    mem_univ x : x ∈ range (D.attachTreesInlMap P T) ∪ ⋃ a, range (D.attachTreesInrMap P T a))
+  · exact .inl ⟨⟨y, (D.attachTreesInlMap_mem_punctured_iff P T).1 hx⟩, rfl⟩
   · obtain ⟨a, b, rfl⟩ := mem_iUnion.1 hy
     exact .inr (mem_iUnion.2 ⟨a, b, rfl⟩)
 
@@ -640,33 +641,34 @@ theorem range_attachTreesPunctured_union_iUnion_range_attachTreesInrPunctured :
 /-- **The glued curves of `D` and of `T a` meet only at the new node**: a point of `D` and a
 point of `T a` have the same image in the attached domain exactly when they are the point
 `P.point a` and the mark of `T a`. -/
-theorem attachTreesMap_eq_attachTreesInrMap_iff (a : Fin n) (x : GluedCurve D.data)
+theorem attachTreesInlMap_eq_attachTreesInrMap_iff (a : Fin n) (x : GluedCurve D.data)
     (b : GluedCurve (T a).data) :
-    D.attachTreesMap P T x = D.attachTreesInrMap P T a b ↔
+    D.attachTreesInlMap P T x = D.attachTreesInrMap P T a b ↔
       x = Quotient.mk _ (P.point a) ∧ b = Quotient.mk _ ((T a).marking.point none) := by
   induction n generalizing D with
   | zero => exact a.elim0
   | succ n ih =>
-    rw [attachTreesMap_succ]
+    rw [attachTreesInlMap_succ]
     induction a using Fin.cases with
     | zero =>
       rw [attachTreesInrMap_succ_zero]
-      exact ((D.attachTree _ (T 0)).attachTreesMap_injective _ _).eq_iff.trans
-        (D.attachTreeMap_eq_attachTreeInrMap_iff _ _ x b)
+      exact ((D.attachTree _ (T 0)).attachTreesInlMap_injective _ _).eq_iff.trans
+        (D.attachTreeInlMap_eq_attachTreeInrMap_iff _ _ x b)
     | succ c =>
       rw [attachTreesInrMap_succ_succ]
       refine (ih _ (P.tail (T 0)) (Fin.tail T) c _ b).trans ?_
       rw [AttachPoints.point_tail]
-      exact and_congr_left' ((D.attachTreeMap_injective _ _).eq_iff' (D.attachTreeMap_mk _ _ _ _))
+      exact and_congr_left'
+        ((D.attachTreeInlMap_injective _ _).eq_iff' (D.attachTreeInlMap_mk _ _ _ _))
 
 /-- **The glued curves of `D` and of `T a` meet exactly at the image of the class of
 `P.point a`.** -/
-theorem range_attachTreesMap_inter_range_attachTreesInrMap (a : Fin n) :
-    range (D.attachTreesMap P T) ∩ range (D.attachTreesInrMap P T a) =
-      {D.attachTreesMap P T (Quotient.mk _ (P.point a))} := by
+theorem range_attachTreesInlMap_inter_range_attachTreesInrMap (a : Fin n) :
+    range (D.attachTreesInlMap P T) ∩ range (D.attachTreesInrMap P T a) =
+      {D.attachTreesInlMap P T (Quotient.mk _ (P.point a))} := by
   refine Subset.antisymm ?_ ?_
   · rintro _ ⟨⟨x, rfl⟩, b, hb⟩
-    rw [((D.attachTreesMap_eq_attachTreesInrMap_iff P T a x b).1 hb.symm).1]
+    rw [((D.attachTreesInlMap_eq_attachTreesInrMap_iff P T a x b).1 hb.symm).1]
     exact mem_singleton _
   · rintro _ rfl
     exact ⟨mem_range_self _, _, D.attachTreesInrMap_mk_marking_point_none P T a⟩
@@ -683,12 +685,12 @@ theorem disjoint_range_attachTreesInrMap {a b : Fin n} (hab : a ≠ b) :
         (range (D.attachTreesInrMap P T c.succ)) := by
       refine disjoint_left.2 ?_
       rintro _ ⟨x, rfl⟩ ⟨y, hy⟩
-      have h := ((attachTreesMap_eq_attachTreesInrMap_iff _ (P.tail (T 0)) (Fin.tail T) c _ y).1
+      have h := ((attachTreesInlMap_eq_attachTreesInrMap_iff _ (P.tail (T 0)) (Fin.tail T) c _ y).1
         ((congrFun (attachTreesInrMap_succ_zero D P T) x).symm.trans
           (hy.symm.trans (congrFun (attachTreesInrMap_succ_succ D P T c) y)))).1
-      rw [AttachPoints.point_tail, ← attachTreeMap_mk] at h
+      rw [AttachPoints.point_tail, ← attachTreeInlMap_mk] at h
       exact Fin.succ_ne_zero c (P.mk_point_injective
-        ((D.attachTreeMap_eq_attachTreeInrMap_iff _ _ _ x).1 h.symm).1)
+        ((D.attachTreeInlMap_eq_attachTreeInrMap_iff _ _ _ x).1 h.symm).1)
     induction a using Fin.cases with
     | zero =>
       induction b using Fin.cases with
@@ -703,14 +705,14 @@ theorem disjoint_range_attachTreesInrMap {a b : Fin n} (hab : a ≠ b) :
 
 /-- **The punctured domain of `D` and the glued curve of `T a` meet exactly at the image of the
 class of `P.point a`** in the punctured domain of the attached domain. -/
-theorem range_attachTreesPunctured_inter_range_attachTreesInrPunctured (a : Fin n) :
-    range (D.attachTreesPunctured P T) ∩ range (D.attachTreesInrPunctured P T a) =
-      {D.attachTreesPunctured P T ⟨_, P.mk_point_mem_punctured a⟩} := by
+theorem range_attachTreesInlPunctured_inter_range_attachTreesInrPunctured (a : Fin n) :
+    range (D.attachTreesInlPunctured P T) ∩ range (D.attachTreesInrPunctured P T a) =
+      {D.attachTreesInlPunctured P T ⟨_, P.mk_point_mem_punctured a⟩} := by
   refine Subset.antisymm ?_ ?_
   · rintro _ ⟨⟨⟨x, hx⟩, rfl⟩, b, hb⟩
     have h := congrArg Subtype.val hb
-    rw [coe_attachTreesInrPunctured, coe_attachTreesPunctured] at h
-    obtain ⟨rfl, -⟩ := (D.attachTreesMap_eq_attachTreesInrMap_iff P T a x b).1 h.symm
+    rw [coe_attachTreesInrPunctured, coe_attachTreesInlPunctured] at h
+    obtain ⟨rfl, -⟩ := (D.attachTreesInlMap_eq_attachTreesInrMap_iff P T a x b).1 h.symm
     exact mem_singleton _
   · rintro _ rfl
     exact ⟨mem_range_self _, _, D.attachTreesInrPunctured_mk_marking_point_none P T a⟩
