@@ -270,6 +270,67 @@ theorem chainLevelPoints_eq_of_mem_orbit {c : Chains M (n + 1)} {O : ℕ → M}
     · linarith [hle (k + 1) k' (by omega) h hk', hb.2 (by omega), hb'.1 (by omega)]
   exact eq_of_mem_orbit_negGradientFlow_of_apply_eq hf hm'k hm (hfm'.trans hfm.symm)
 
+/-- **The point on a level of a chain along a broken trajectory.** Let `c` be a chain through
+`n + 1` boxes along any piece sets (`BoxChainData.pieceChains`), so that each entrance point is the
+image under the flow of the previous exit point. Let its first point and its entrance point into
+box `0` lie on the orbit of a point `z₀` that tends to `D.c 1` in forward time, its exit point
+from box `j < n` on the orbit of `x j`, which runs from `D.c (j + 1)` to `D.c (j + 2) ≠ D.c (j + 1)`,
+and its last exit point on the orbit of a point `zₙ` that comes from `D.c (n + 1)` in backward
+time. Then on a level `lv i` that is none of the values `f (D.c (j + 1))`, `j ≤ n`, the point of
+the chain at `i` is the point `m` of any of these orbits on that level. -/
+theorem chainLevelPoints_eq_of_mem_pieceChains
+    {P : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)} {I : Set ℝ}
+    {c : Chains M (n + 1)} (hc : c ∈ D.pieceChains P I (n + 1)) {z₀ zₙ : M} {x : ℕ → M}
+    (hfst : c.1 ∈ (negGradientFlow g hf).orbit z₀)
+    (hent₀ : (c.2.2 0).1 ∈ (negGradientFlow g hf).orbit z₀)
+    (hexit : ∀ j : Fin n, (c.2.2 j.castSucc).2 ∈ (negGradientFlow g hf).orbit (x j))
+    (hlast : (c.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).orbit zₙ)
+    (hz₀ : z₀ ∈ (negGradientFlow g hf).stableSet (D.c 1))
+    (hx : ∀ j < n, x j ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) ∩
+      (negGradientFlow g hf).stableSet (D.c (j + 1 + 1)))
+    (hzₙ : zₙ ∈ (negGradientFlow g hf).unstableSet (D.c (n + 1)))
+    (hcc : ∀ j < n, D.c (j + 1) ≠ D.c (j + 1 + 1))
+    (hlv : ∀ j ≤ n, lv i ≠ f (D.c (j + 1))) {m : M}
+    (hm : m ∈ (negGradientFlow g hf).orbit z₀ ∨ (∃ j < n, m ∈ (negGradientFlow g hf).orbit (x j)) ∨
+      m ∈ (negGradientFlow g hf).orbit zₙ)
+    (hfm : f m = lv i) :
+    D.chainLevelPoints c lv a b i = m := by
+  set O : ℕ → M := fun k ↦ if k = 0 then z₀ else if k ≤ n then x (k - 1) else zₙ with hOdef
+  have hO0 : O 0 = z₀ := by simp [hOdef]
+  have hOs : ∀ j < n, O (j + 1) = x j := fun j hj ↦ by
+    simp [hOdef, Nat.succ_le_of_lt hj]
+  have hOl : O (n + 1) = zₙ := by simp [hOdef]
+  have hsub : ∀ k, 1 ≤ k → k ≤ n → O k = x (k - 1) ∧ k - 1 + 1 = k := fun k hk1 hkn ↦
+    ⟨by simpa [Nat.sub_add_cancel hk1] using hOs (k - 1) (by omega), Nat.sub_add_cancel hk1⟩
+  have key : ∀ k ≤ n + 1, m ∈ (negGradientFlow g hf).orbit (O k) →
+      D.chainLevelPoints c lv a b i = m := by
+    refine fun k hk hmk ↦ D.chainLevelPoints_eq_of_mem_orbit (O := O) (by rwa [hO0])
+      (fun j ↦ ?_) (fun j ↦ ?_) (by rwa [hO0]) (fun k hk1 hkn ↦ ?_) (by rwa [hOl])
+      (fun k hk1 hkn ↦ ?_) (fun k hk1 hkn ↦ ?_) hk hmk hfm
+    · induction j using Fin.cases with
+      | zero => simpa [hO0] using hent₀
+      | succ j =>
+        rw [(D.mem_pieceChains_iff.1 hc j.succ).2.2]
+        refine Flow.isInvariant_orbit _ _ _ ?_
+        have h := hexit j
+        rw [← hOs j j.isLt] at h
+        convert h using 1
+        all_goals first | rw [Fin.val_succ] | exact chainEnd_succ c.1 _
+    · induction j using Fin.lastCases with
+      | last => simpa [hOl] using hlast
+      | cast j => simpa [hOs j j.isLt] using hexit j
+    · obtain ⟨h, hk⟩ := hsub k hk1 hkn
+      have := hx (k - 1) (by omega)
+      rw [h]
+      rwa [hk] at this
+    · obtain ⟨-, hk⟩ := hsub k hk1 hkn
+      simpa [hk] using hcc (k - 1) (by omega)
+    · simpa [Nat.sub_add_cancel hk1] using hlv (k - 1) (by omega)
+  rcases hm with hm | ⟨j, hj, hm⟩ | hm
+  · exact key 0 (by omega) (by rwa [hO0])
+  · exact key (j + 1) (by omega) (by rwa [hOs j hj])
+  · exact key (n + 1) le_rfl (by rwa [hOl])
+
 end BoxChainData
 
 end SymplecticGeometry
