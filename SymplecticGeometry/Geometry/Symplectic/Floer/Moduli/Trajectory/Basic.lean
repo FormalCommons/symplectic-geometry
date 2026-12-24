@@ -854,12 +854,9 @@ private theorem attached_tgt_of_crosses {e : (serreGraph D.data).E}
   have hne := (D.ne_attachedCylinder hv).symm
   have hst := (h 0).isBetween_src.trans_left_right
     (D.isBetween_fst_marking_attachedCylinder ((serreGraph D.data).src e) 0)
-  rw [attachmentPoint_def (v := (serreGraph D.data).src e), ← TreeCurve.flagPoint_dartToward hne]
-  have hfs := TreeCurve.src_dartToward hne
-  have hf := TreeCurve.crosses_dartToward hne
-  -- Forget how the branch was chosen, so that `hc` can be substituted in `hf`.
-  generalize D.dartToward hne = f at hfs hf ⊢
-  exact D.attachmentPoint_eq_flagPoint (hfs.trans hc.symm) (hc ▸ hst.crosses_of_crosses_left hf)
+  rw [attachmentPoint_def (v := (serreGraph D.data).src e),
+    attachmentPoint_def (v := (serreGraph D.data).tgt e), hc]
+  exact TreeCurve.flagPointToward_eq_of_isBetween hne hst
 
 /-- A step of `attachedCylinder_tgt` and `attachmentPoint_tgt`: the two ends of a branch out of a
 component that is not a cylinder are attached to the same cylinder, and at the same point if
