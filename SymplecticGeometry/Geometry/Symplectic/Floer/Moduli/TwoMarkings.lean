@@ -45,8 +45,8 @@ The limits of `w` read through these maps follow from those for one convergent s
 trajectory, so `w` of a marked trajectory is `w` of the one with fewer marks, and points of the
 universal curve that tend to the point of `z` in the fibre over `C` give, with fewer marks, points
 that tend to the image of `z` in the domain of the limit
-(`MarkedTrajectory.tendsto_toCurve_restrictMarks`). Off the punctures `w (zs ν)` then tends to `w`
-there, and at a puncture its cluster points lie on the loop over it.
+(`MarkedPreTrajectory.tendsto_toCurve_restrictMarks`). Off the punctures `w (zs ν)` then tends to
+`w` there, and at a puncture its cluster points lie on the loop over it.
 
 The limit rules need points of the domains whose images on the universal curve tend to the point
 of a given `z` in the fibre over `C`. When `z` is neither a node nor one of the marks `x⁻`, `x⁺`,
@@ -341,8 +341,10 @@ theorem tendsto_map_of_tendsto_toCurve_contraction
       f.toIso.gluedCurveHomeomorph (C.contraction (markLabelEmbedding e) z)) :
     Tendsto (fun i ↦ (ys i).map (zs i)) l (𝓝 (x.map z')) :=
   tendsto_map_of_tendsto_toCurve hx
-    (.of_forall fun i ↦ (ys i).mk_toCurve_map_mem_graph_restrictMarks (hys i) (zs i))
-    (hz' ▸ tendsto_toCurve_restrictMarks hys f hz)
+    (.of_forall fun i ↦
+      (ys i).toMarkedPreTrajectory.mk_toCurve_map_mem_graph_restrictMarks (hys i) (zs i))
+    (hz' ▸ MarkedPreTrajectory.tendsto_toCurve_restrictMarks
+      (ys := fun i ↦ (ys i).toMarkedPreTrajectory) hys f hz)
 
 /-- **The limit rule at a puncture, through the contraction.** Under the hypotheses of
 `tendsto_map_of_tendsto_toCurve_contraction`, if `C.contraction (markLabelEmbedding e)` followed
@@ -360,8 +362,10 @@ theorem mem_range_punctureLoop_of_mapClusterPt_contraction
     (hy : MapClusterPt y₀ l fun i ↦ (ys i).map (zs i)) :
     y₀ ∈ Set.range (x.punctureLoop j) :=
   mem_range_punctureLoop_of_mapClusterPt hx
-    (.of_forall fun i ↦ (ys i).mk_toCurve_map_mem_graph_restrictMarks (hys i) (zs i))
-    (hj ▸ tendsto_toCurve_restrictMarks hys f hz) hy
+    (.of_forall fun i ↦
+      (ys i).toMarkedPreTrajectory.mk_toCurve_map_mem_graph_restrictMarks (hys i) (zs i))
+    (hj ▸ MarkedPreTrajectory.tendsto_toCurve_restrictMarks
+      (ys := fun i ↦ (ys i).toMarkedPreTrajectory) hys f hz) hy
 
 include f in
 /-- **The limits of `w` at the points collapsed to one point lie in a set determined by `t`.**
