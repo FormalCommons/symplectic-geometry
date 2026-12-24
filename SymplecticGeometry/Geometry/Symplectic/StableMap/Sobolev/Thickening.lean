@@ -15,22 +15,20 @@ import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 
 /-!
 # The splitting of the linearization at a thickened map
-
-For a thickened map `x` and unfoldings `w` of the charts of its data at the points `x.b α`, the
-regular locus tests the vertical linearization of the perturbation term
+For a thickened map `x` and unfoldings `w` of the charts of its data at the points
+`(x.presentation α).b`, the regular locus tests the vertical linearization of the perturbation term
 `SymplecticGeometry.StableMap.ThickenedMap.regPerturbation x w` at `(x.u, x.e)`. This file writes
-that linearization as a `SymplecticGeometry.StableMap.LinearizationSplitting`, so that the
-Sobolev theory of `StableMap/Sobolev/Basic.lean` and `StableMap/Sobolev/Regularity.lean` applies
-to it.
+that linearization as a `SymplecticGeometry.StableMap.LinearizationSplitting`, so that the Sobolev
+theory of `StableMap/Sobolev/Basic.lean` and `StableMap/Sobolev/Regularity.lean` applies to it.
 
 ## Main definitions and results
 
 * `SymplecticGeometry.StableMap.ThickenedMap.extraMarks x`: the finite set of the extra marks of
   all the data of `x`.
-* `SymplecticGeometry.StableMap.ThickenedMap.markVelocity x α`: the linear map that sends values
-  of a variation at the extra marks to the velocity of the auxiliary marks of the fibre over
-  `x.b α`, entrywise `ThickenedMap.markDirectionL` of the value at the extra mark that `x.φ α`
-  carries to that auxiliary mark.
+* `SymplecticGeometry.StableMap.ThickenedMap.markVelocity x α`: the linear map that sends values of
+  a variation at the extra marks to the velocity of the auxiliary marks of the fibre over
+  `(x.presentation α).b`, entrywise `ThickenedMap.markDirectionL` of the value at the extra mark
+  that `(x.presentation α).φ` carries to that auxiliary mark.
 * `SymplecticGeometry.StableMap.ThickenedMap.splittingTerm x w z`: the part of finite rank at the
   point `z`. On values `vs` at the extra marks and a parameter direction `ė` it is the frozen term
   of `ė` at `x.u` plus the sum over the data `α` of the mark terms of `x.e α` in the direction
@@ -96,46 +94,49 @@ variable (x : ThickenedMap Jfam β A)
 
 open Classical in
 /-- **The extra marks** of a thickened map `x`: the finite set of the points
-`(x.marking α).point (.inr k)` of the curve, over all data `α` and all indices `k`. -/
+`(x.presentation α).marking.point (.inr k)` of the curve, over all data `α` and all indices `k`. -/
 def extraMarks : Finset (Σ i, x.curve.X i) :=
-  Finset.univ.biUnion fun α : A ↦ Finset.univ.image fun k ↦ (x.marking α).point (.inr k)
+  Finset.univ.biUnion fun α : A ↦ Finset.univ.image fun k ↦ (x.presentation α).marking.point
+      (.inr k)
 
 /-- A point lies in the extra marks of `x` exactly when it is the `k`-th extra mark of some datum
 `α`. -/
 @[simp]
 theorem mem_extraMarks_iff (z : Σ i, x.curve.X i) :
-    z ∈ x.extraMarks ↔ ∃ (α : A) (k : Fin α.val.r), (x.marking α).point (.inr k) = z := by
+    z ∈ x.extraMarks ↔ ∃ (α : A) (k : Fin α.val.r), (x.presentation α).marking.point (.inr k) = z :=
+        by
   classical
   simp [extraMarks]
 
 /-- The `k`-th extra mark of a datum lies in the extra marks of `x`. -/
 theorem marking_point_inr_mem_extraMarks (α : A) (k : Fin α.val.r) :
-    (x.marking α).point (.inr k) ∈ x.extraMarks :=
+    (x.presentation α).marking.point (.inr k) ∈ x.extraMarks :=
   (x.mem_extraMarks_iff _).2 ⟨α, k, rfl⟩
 
 variable [FiniteDimensional ℝ F]
 
-/-- **The velocity of the auxiliary marks of a datum, from values at the extra marks.** For a
-family `vs` of tangent vectors of `M` at the images under `x.u` of the extra marks, the tuple
-whose `j`-th entry is `ThickenedMap.markDirectionL α σⱼ` applied to the vector at the extra mark
-`x_σⱼ`, where `σⱼ = (x.φ α).perm.symm j` is the extra mark that `x.φ α` carries to the `j`-th
-auxiliary mark of the fibre. Along a smooth family with variation `vs` at the extra marks, this is
-the velocity of the motion of the marks
+/-- **The velocity of the auxiliary marks of a datum, from values at the extra marks.** For a family
+`vs` of tangent vectors of `M` at the images under `x.u` of the extra marks, the tuple whose `j`-th
+entry is `ThickenedMap.markDirectionL α σⱼ` applied to the vector at the extra mark `x_σⱼ`, where
+`σⱼ = (x.presentation α).φ.perm.symm j` is the extra mark that `(x.presentation α).φ` carries to the
+`j`-th auxiliary mark of the fibre. Along a smooth family with variation `vs` at the extra marks,
+this is the velocity of the motion of the marks
 (`ThickenedMap.mfderiv_markDirection_comp_apply_one`). -/
 def markVelocity (α : A) : (∀ z : x.extraMarks, TangentSpace I (x.u z)) →ₗ[ℝ] Fin α.val.r → ℂ :=
-  LinearMap.pi fun j ↦ (x.markDirectionL α ((x.φ α).perm.symm j)).toLinearMap ∘ₗ
+  LinearMap.pi fun j ↦ (x.markDirectionL α ((x.presentation α).φ.perm.symm j)).toLinearMap ∘ₗ
     LinearMap.proj (R := ℝ) (φ := fun z : x.extraMarks ↦ TangentSpace I (x.u z))
-      ⟨_, x.marking_point_inr_mem_extraMarks α ((x.φ α).perm.symm j)⟩
+      ⟨_, x.marking_point_inr_mem_extraMarks α ((x.presentation α).φ.perm.symm j)⟩
 
 @[simp]
 theorem markVelocity_apply (α : A) (vs : ∀ z : x.extraMarks, TangentSpace I (x.u z))
     (j : Fin α.val.r) :
-    x.markVelocity α vs j = x.markDirectionL α ((x.φ α).perm.symm j)
-      (vs ⟨_, x.marking_point_inr_mem_extraMarks α ((x.φ α).perm.symm j)⟩) :=
+    x.markVelocity α vs j = x.markDirectionL α ((x.presentation α).φ.perm.symm j)
+      (vs ⟨_, x.marking_point_inr_mem_extraMarks α ((x.presentation α).φ.perm.symm j)⟩) :=
   (rfl)
 
 variable (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
-  [Fact (Module.finrank ℝ F = 2 * Module.finrank ℂ G)] (w : ∀ α : A, α.val.chart.Unfolding (x.b α))
+  [Fact (Module.finrank ℝ F = 2 * Module.finrank ℂ G)]
+      (w : ∀ α : A, α.val.chart.Unfolding (x.presentation α).b)
 
 /-- **The part of finite rank of the linearization at a thickened map**, at a point `z`: on values
 `vs` of a variation at the extra marks and a parameter direction `ė`, the frozen term of `ė` at
@@ -239,10 +240,10 @@ theorem linearization_regPerturbation_eq {u : ℝ → (Σ i, x.curve.X i) → M}
   -- The directions of the mark terms are `markVelocity` of the variation, by its definition.
   rfl
 
-/-- **The splitting of the linearization at a thickened map.** Let `x` be a thickened map and
-`w α` unfoldings of the charts of its data at the points `x.b α`. At `(x.u, x.e)`, the vertical
-linearization of the perturbation term `ThickenedMap.regPerturbation x w` of the regular locus
-splits with
+/-- **The splitting of the linearization at a thickened map.** Let `x` be a thickened map and `w α`
+unfoldings of the charts of its data at the points `(x.presentation α).b`. At `(x.u, x.e)`, the
+vertical linearization of the perturbation term `ThickenedMap.regPerturbation x w` of the regular
+locus splits with
 * `D i` the linearized operator of the inhomogeneous Cauchy–Riemann equation
   `∂bar_J f + ν(·, f) = 0` at the restriction `f` of `x.u` to `X i`, for `J = Jfam x.p` and `ν`
   the frozen term at the parameters `x.e` (`ThickenedMap.frozenInhomogeneousTerm`), which `f`
@@ -323,14 +324,14 @@ open MeasureTheory in
 /-- **The regular locus is the Sobolev surjectivity condition.** Let `x` be a thickened map with
 finite automorphism group, and let `𝒜 i` be finite bundle atlases of the complex bundles
 `(x.u|_{X i})^*(TM, J)`, `J = Jfam x.p`, on the components of its curve. For `1 < p < ∞` and
-`2 < (k + 1) p`, the class of `x` is in the regular locus exactly when the automorphism group of
-`x` is trivial and, for some family `w` of unfoldings of the charts at the points `x.b α`, the
-Sobolev realization (`LinearizationSplitting.sobolevL`) of `ThickenedMap.linearizationSplitting`,
-from the pairs of Sobolev sections of order `k + 1` that agree at the nodes and parameter
-directions to the Sobolev `(0,1)`-forms of order `k`, is onto. For `k = 0` this is the `W^{1,p}`
-condition, `p > 2`, of [Pardon2016], Definition 9.2.5, except that the linearized
-term is `regPerturbation x w`, which has the derivative of Pardon's term with moving marks along
-smooth families (`ThickenedMap.sectionDeriv_movingPullback_eq`). -/
+`2 < (k + 1) p`, the class of `x` is in the regular locus exactly when the automorphism group of `x`
+is trivial and, for some family `w` of unfoldings of the charts at the points
+`(x.presentation α).b`, the Sobolev realization (`LinearizationSplitting.sobolevL`) of
+`ThickenedMap.linearizationSplitting`, from the pairs of Sobolev sections of order `k + 1` that
+agree at the nodes and parameter directions to the Sobolev `(0,1)`-forms of order `k`, is onto. For
+`k = 0` this is the `W^{1,p}` condition, `p > 2`, of [Pardon2016], Definition 9.2.5, except that the
+linearized term is `regPerturbation x w`, which has the derivative of Pardon's term with moving
+marks along smooth families (`ThickenedMap.sectionDeriv_movingPullback_eq`). -/
 theorem mk_mem_regLocus_iff_surjective_sobolevL [SigmaCompactSpace M] (x : ThickenedMap Jfam β A)
     (hx : Finite (CategoryTheory.Aut x))
     (𝒜 : ∀ i, FiniteBundleAtlas ℂ (x.curve.X i) G
@@ -339,7 +340,7 @@ theorem mk_mem_regLocus_iff_surjective_sobolevL [SigmaCompactSpace M] (x : Thick
     (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p) :
     CategoryTheory.ObjectProperty.IsoClasses.mk x hx ∈ regLocus Jfam β A ↔
       Subsingleton (CategoryTheory.Aut x) ∧
-      ∃ w : ∀ α : A, α.val.chart.Unfolding (x.b α),
+      ∃ w : ∀ α : A, α.val.chart.Unfolding (x.presentation α).b,
         Function.Surjective ((x.linearizationSplitting G w).sobolevL 𝒜 p k hkp) := by
   rw [mk_mem_regLocus_iff]
   exact and_congr_right fun _ ↦ exists_congr fun w ↦

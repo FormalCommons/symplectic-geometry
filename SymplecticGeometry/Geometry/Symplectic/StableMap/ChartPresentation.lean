@@ -33,6 +33,8 @@ any `TauCeti.NodalGluing.AuxiliaryMarkedCurve` with `n` ordered marks, such as t
   relabelled along the permutation of `φ`, so that its arrow fixes every label.
 * `SymplecticGeometry.CurveChart.Presentation.map`: a presentation of `C` carried to a presentation
   of `C'` along an isomorphism of marked curves `C ≅ C'`.
+* The action of the group `c.Γ` of the chart on presentations (an `SMul` instance): `γ` moves
+  `b` to `γ • b` and follows `φ` by the isomorphism of fibres `c.fibreIso γ b`.
 
 ## Main results
 
@@ -42,6 +44,14 @@ any `TauCeti.NodalGluing.AuxiliaryMarkedCurve` with `n` ordered marks, such as t
 * `SymplecticGeometry.CurveChart.Presentation.exists_chartPoint_eq`: every point of the fibre over
   `b` is one of them, and `SymplecticGeometry.CurveChart.Presentation.chartPoint_eq_chartPoint_iff`:
   two points of the normalization have the same point exactly when they are glued.
+* `SymplecticGeometry.CurveChart.Presentation.eq_of_chartPoint_eq`: off the flag points, the point
+  in the chart determines the point of the normalization, and
+  `SymplecticGeometry.CurveChart.Presentation.chartPoint_mem_smoothLocus_iff`: the point in the
+  chart lies in the smooth locus exactly off the flag points.
+* `SymplecticGeometry.CurveChart.Presentation.chartPoint_marking_point_inl`: the point of an ordered
+  mark is the value at `b` of the section of that mark of the chart.
+* `SymplecticGeometry.CurveChart.Presentation.chartPoint_smul`: the points of `γ • d` are the
+  images under `γ` of those of `d`.
 * `SymplecticGeometry.CurveChart.Presentation.chartPoint_relabel`: relabelling does not change the
   points in the chart, and `SymplecticGeometry.CurveChart.Presentation.chartPoint_map_apply`:
   carrying a presentation along `e : C ≅ C'` moves them along `e`.
@@ -50,7 +60,9 @@ any `TauCeti.NodalGluing.AuxiliaryMarkedCurve` with `n` ordered marks, such as t
   a presentation along an isomorphism of curves changes whether it is rigid.
 
 `SymplecticGeometry.StableMap.GraphDatum x c` (`StableMap/GraphNeighbourhood.lean`) is
-`c.Presentation x.curve`.
+`c.Presentation x.curve`, and a `SymplecticGeometry.StableMap.PresentedMap`
+(`StableMap/Thickening.lean`) holds one presentation of its curve in the chart of each of its
+data.
 
 ## References
 
@@ -99,6 +111,11 @@ noncomputable def chartPoint : (Σ i, C.X i) → c.X :=
 
 theorem chartPoint_def : d.chartPoint = c.pointOf d.φ :=
   (rfl)
+
+/-- The point that a presentation assigns to `w` is the image of `φ w` in the fibre over `b`. -/
+theorem chartPoint_apply (w : Σ i, C.X i) :
+    d.chartPoint w = c.fibreHomeomorph d.b (Quotient.mk _ (d.φ w)) := by
+  rw [chartPoint_def, pointOf_def]
 
 /-- The points that a presentation assigns lie over its point of the base. -/
 @[simp]
@@ -202,6 +219,43 @@ identifies the automorphisms that fix every mark. -/
 theorem isRigid_relabel_iff : d.relabel.IsRigid ↔ d.IsRigid := by
   rw [isRigid_def, isRigid_def, marking_relabel]
   exact (AuxiliaryIso.reindexPerm 𝓘(ℂ) ∞ d.marking d.φ.perm).subsingleton_ordered_congr.symm
+
+/-! ### The action of the group of the chart -/
+
+/-- **The group of a chart acts on presentations**: `γ` moves the point of the base to `γ • b`
+and follows the arrow to the fibre by the isomorphism `c.fibreIso γ b` of fibres; the marking
+stays. This is not a `MulAction`: `fibreIso` need not be multiplicative. -/
+noncomputable instance : SMul c.Γ (c.Presentation C) where
+  smul γ d :=
+    { d with
+      b := γ • d.b
+      φ := d.φ.trans (c.fibreIso γ d.b) }
+
+@[simp]
+theorem marking_smul (γ : c.Γ) : (γ • d).marking = d.marking :=
+  (rfl)
+
+@[simp]
+theorem b_smul (γ : c.Γ) : (γ • d).b = γ • d.b :=
+  (rfl)
+
+@[simp]
+theorem φ_smul (γ : c.Γ) : (γ • d).φ = d.φ.trans (c.fibreIso γ d.b) :=
+  (rfl)
+
+/-- The point that `γ • d` assigns to `w` is the image under `γ` of the point that `d` assigns
+to it. -/
+@[simp]
+theorem chartPoint_smul (γ : c.Γ) (w : Σ i, C.X i) : (γ • d).chartPoint w = γ • d.chartPoint w := by
+  -- Generalize the point of the base and the arrow, which the dependent types fix.
+  have key : ∀ q : Σ b', AuxiliaryIso 𝓘(ℂ) ∞ d.marking (c.fibre b').marking,
+      q = ⟨γ • d.b, d.φ.trans (c.fibreIso γ d.b)⟩ →
+      (c.fibreHomeomorph q.1 (Quotient.mk _ (q.2 w)) : c.X) = γ • d.chartPoint w := by
+    rintro _ rfl
+    rw [chartPoint_apply, c.smul_fibreHomeomorph, Iso.gluedCurveHomeomorph_mk,
+      AuxiliaryIso.trans_apply, AuxiliaryIso.coe_toIso]
+  rw [chartPoint_apply]
+  exact key ⟨(γ • d).b, (γ • d).φ⟩ (Sigma.ext (d.b_smul γ) (heq_of_eq (d.φ_smul γ)))
 
 /-! ### Carrying a presentation along an isomorphism of curves -/
 

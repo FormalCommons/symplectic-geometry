@@ -164,16 +164,6 @@ theorem toPresentedMap_presentation_mk :
     d.toPresentedMap.presentation ⟨_, Finset.mem_singleton_self _⟩ = d :=
   (rfl)
 
-/-- The point that `d.toPresentedMap` assigns in the chart of its datum is the point that `d`
-assigns in `c`. -/
-@[simp]
-theorem chartPoint_toPresentedMap_mk (w : Σ i, x.curve.X i) :
-    d.toPresentedMap.chartPoint ⟨_, Finset.mem_singleton_self _⟩ w = d.chartPoint w := by
-  rw [PresentedMap.chartPoint_eq, toPresentedMap_presentation_mk]
-  -- The two sides differ only in the curve implicit in `Presentation.chartPoint`, that of
-  -- `d.toPresentedMap` and that of `x`, which are equal by definition.
-  rfl
-
 /-- **The graph of the presented map of a datum** is the image of the graph of the datum under
 `chartGraphHomeomorph`. -/
 theorem graph_toPresentedMap [TopologicalSpace P] :
@@ -186,7 +176,9 @@ theorem graph_toPresentedMap [TopologicalSpace P] :
   congr 1
   funext w
   refine Prod.ext (rfl) ((Homeomorph.piUnique _).eq_symm_apply.mpr ?_)
-  exact d.chartPoint_toPresentedMap_mk w
+  -- At its unique datum, the presentation of `d.toPresentedMap` is `d`, over the curve of
+  -- `d.toPresentedMap`, which is that of `x` by definition.
+  exact congrArg (·.chartPoint w) d.toPresentedMap_presentation_mk
 
 end GraphDatum
 
@@ -251,19 +243,22 @@ theorem toThickenedMap_e : (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).e = 0
 /-- The marking of `y.toThickenedMap …` at its datum is `m'`. -/
 @[simp]
 theorem toThickenedMap_marking_mk :
-    (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).marking ⟨δ, Finset.mem_singleton_self δ⟩ = m' :=
+    ((y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).presentation ⟨δ,
+        Finset.mem_singleton_self δ⟩).marking = m' :=
   (rfl)
 
 /-- The point of the base of `y.toThickenedMap …` at its datum is `b`. -/
 @[simp]
 theorem toThickenedMap_b_mk :
-    (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).b ⟨δ, Finset.mem_singleton_self δ⟩ = b :=
+    ((y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).presentation ⟨δ, Finset.mem_singleton_self δ⟩).b =
+        b :=
   (rfl)
 
 /-- The isomorphism of `y.toThickenedMap …` at its datum is `φ`. -/
 @[simp]
 theorem toThickenedMap_φ_mk :
-    (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).φ ⟨δ, Finset.mem_singleton_self δ⟩ = φ :=
+    ((y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).presentation ⟨δ, Finset.mem_singleton_self δ⟩).φ =
+        φ :=
   (rfl)
 
 /-- **The class of the thickened map for one datum of a presented map is in the zero set** of
