@@ -1056,7 +1056,7 @@ final theorem does not use them.
    says how the induction accounts for them.
 
 4. *The final theorem* (`BoxChainData.exists_homeomorph_brokenEndChains`,
-   in `ParamChainInduction.lean`). Take a trajectory from `x` to `y` broken
+   in `ParamChainEnds.lean`). Take a trajectory from `x` to `y` broken
    at `k` critical points. Each of its critical points gets a box, except
    `x` if it is a maximum and `y` if it is a minimum, so there are `k + 2`,
    `k + 1` or `k` boxes, numbered along the trajectory and sitting at
@@ -1090,8 +1090,8 @@ final theorem does not use them.
      field points at that exit point, small enough that every exit point it
      gives lies in the stable set of `y`.
 
-   The conclusion: there are `a > 0`, a compact `S` and a homeomorphism
-   `e` from `(univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ S` onto that set of
+   The conclusion: there are `a > 0`, compact sets `S` and `K` and a homeomorphism
+   `e` from `(univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K)` onto that set of
    chains, such that the box parameters of `e (τ, s)` are `τ` with a `0`
    put first if `x` has a box and last if `y` has one, so that for
    `τ j > 0` the piece of the `j`-th break is an orbit segment of box time
