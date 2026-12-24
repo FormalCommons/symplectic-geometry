@@ -104,6 +104,9 @@ functors, whose hypotheses hold for the same reason.
   `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_id_comp`,
   `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp_id` and
   `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_id`.
+* `TopCat.Sheaf.pullbackCompIsoOfEq_hom_naturality` and
+  `TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality`: its naturality in the sheaf, with the
+  composite functors unfolded.
 -/
 
 public section
@@ -528,6 +531,24 @@ theorem pullbackCompIsoOfEq_hom_app_comp {W : TopCat.{v}} {f : W ⟶ X} {g : X �
       (pullbackCompIsoOfEq A e).hom.app ((pullback A h).obj F) ≫
         (pullbackCompIsoOfEq A e').hom.app F := by
   simpa using (congrArg (fun φ ↦ φ.hom.app F) (pullbackCompIsoOfEq_comp (A := A) w w' e e')).symm
+
+/-- The identification `f^* g^* F ≅ h^* F` of Tau Ceti's `TopCat.Sheaf.pullbackCompIsoOfEq`, for
+`f ≫ g = h`, is natural in the sheaf `F`, written with the composite functors unfolded, the form
+in which `rw` finds it in composites of pullbacks. -/
+@[reassoc]
+theorem pullbackCompIsoOfEq_hom_naturality {f : X ⟶ Y} {g : Y ⟶ Z} {h : X ⟶ Z} (e : f ≫ g = h)
+    {F F' : Z.Sheaf A} (φ : F ⟶ F') :
+    (pullback A f).map ((pullback A g).map φ) ≫ (pullbackCompIsoOfEq A e).hom.app F' =
+      (pullbackCompIsoOfEq A e).hom.app F ≫ (pullback A h).map φ :=
+  (pullbackCompIsoOfEq A e).hom.naturality φ
+
+/-- The inverse form of `pullbackCompIsoOfEq_hom_naturality`. -/
+@[reassoc]
+theorem pullbackCompIsoOfEq_inv_naturality {f : X ⟶ Y} {g : Y ⟶ Z} {h : X ⟶ Z} (e : f ≫ g = h)
+    {F F' : Z.Sheaf A} (φ : F ⟶ F') :
+    (pullback A h).map φ ≫ (pullbackCompIsoOfEq A e).inv.app F' =
+      (pullbackCompIsoOfEq A e).inv.app F ≫ (pullback A f).map ((pullback A g).map φ) :=
+  (pullbackCompIsoOfEq A e).inv.naturality φ
 
 end TopCat.Sheaf
 

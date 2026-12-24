@@ -13,6 +13,7 @@ public import TauCeti.Geometry.Manifold.LocallyContractible
 public import SymplecticGeometry.Topology.ContinuousMap.Basic
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Local.Restrict
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
+import TauCeti.Topology.ContinuousOn.Extension
 
 /-!
 # The dual class is determined by its normal slices
@@ -426,12 +427,10 @@ private theorem singularCohomologyMap_slice_eq_of_hasFDerivAt_trivializationAt
   have hfxW : f x ∈ W :=
     range_subset_of_apply_zeroSection f hn hdim Φ hΦ.apply_zeroSection (mem_range_self x)
   -- The inverse of the tube, extended by the zero vector over `x` off `W`.
-  let Ψ : X → TotalSpace P (fun x ↦ f.isImmersion.NormalSpace x hn) := fun y ↦
-    if hy : y ∈ W then Φ.symm ⟨y, hy⟩ else zeroSection P _ x
-  have hΨ {y : X} (hy : y ∈ W) : Ψ y = Φ.symm ⟨y, hy⟩ := by simp [Ψ, hy]
-  have hΨc : ContinuousOn Ψ W := by
-    rw [continuousOn_iff_continuous_domRestrict]
-    exact Φ.symm.continuous.congr fun y ↦ (hΨ y.property).symm
+  let Ψ : X → TotalSpace P (fun x ↦ f.isImmersion.NormalSpace x hn) :=
+    Function.extend Subtype.val Φ.symm fun _ ↦ zeroSection P _ x
+  have hΨ {y : X} (hy : y ∈ W) : Ψ y = Φ.symm ⟨y, hy⟩ := Function.extend_val_apply hy
+  have hΨc : ContinuousOn Ψ W := Φ.symm.continuous.continuousOn_extend_subtypeVal _
   have hgW : g 0 ∈ W := hg0 ▸ hfxW
   have hΨ0 : Ψ (g 0) = zeroSection P _ x := by
     rw [hg0, hΨ hfxW]
