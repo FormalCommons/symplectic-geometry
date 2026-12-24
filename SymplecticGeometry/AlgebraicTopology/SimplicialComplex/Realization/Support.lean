@@ -17,8 +17,8 @@ support lies in `σ` form its closed simplex, the range of the face inclusion of
 shows that the closed simplex is the closure of the open one, and says when Tau Ceti's
 `AbstractSimplicialComplex.carrier` of a point, the face that its support is, lies in or equals
 a given face. It also names the polyhedron of a precomplex `M` in the realization, the set of
-points whose support is a face of `M`, shows that it grows with `M` and that the polyhedron of
-`K` itself is the whole realization.
+points whose support is a face of `M`, shows that it grows with `M`, that a subcomplex of `K` is
+determined by its polyhedron, and that the polyhedron of `K` itself is the whole realization.
 
 ## Main results
 
@@ -26,6 +26,9 @@ points whose support is a face of `M`, shows that it grows with `M` and that the
   realization of `K`, the set of points whose support is a face of `M`.
 * `AbstractSimplicialComplex.realizationPolyhedron_mono`: for precomplexes `P ≤ Q`, the
   polyhedron of `P` lies in that of `Q`.
+* `AbstractSimplicialComplex.realizationPolyhedron_subset_realizationPolyhedron_iff`,
+  `AbstractSimplicialComplex.realizationPolyhedron_inj`: for subcomplexes of `K`, the converse,
+  so that two subcomplexes with the same polyhedron are equal.
 * `AbstractSimplicialComplex.closure_setOf_support_eq`: the closure of the set of points with
   support `σ` is the set of points with support in `σ`.
 
@@ -34,6 +37,11 @@ support in `σ` are the open and the closed cell of `σ` in Tau Ceti's CW struct
 `realizationCWComplex` on the realization (`openCell_realizationCellEquiv_symm`,
 `closedCell_realizationCellEquiv_symm`), so `closure_setOf_support_eq` is Mathlib's
 `Topology.RelCWComplex.closure_openCell_eq_closedCell` for that cell.
+
+## References
+
+* [C. P. Rourke, B. J. Sanderson,
+  *Introduction to Piecewise-Linear Topology*][RourkeSanderson1972], Chapter 2
 -/
 
 public section
@@ -77,6 +85,27 @@ theorem realizationPolyhedron_mono {K : AbstractSimplicialComplex ι}
     {P Q : PreAbstractSimplicialComplex ι} (h : P ≤ Q) :
     realizationPolyhedron K P ⊆ realizationPolyhedron K Q :=
   fun _ hx ↦ mem_of_le_of_mem h hx
+
+/-- For a subcomplex `P ≤ K`, the polyhedron of `P` in the realization of `K` lies in that of a
+precomplex `Q` exactly when `P ≤ Q`: every face of `P` is the support of a point of `|K|`, its
+barycentre. -/
+theorem realizationPolyhedron_subset_realizationPolyhedron_iff {K : AbstractSimplicialComplex ι}
+    {P Q : PreAbstractSimplicialComplex ι} (hP : P ≤ K.toPreAbstractSimplicialComplex) :
+    realizationPolyhedron K P ⊆ realizationPolyhedron K Q ↔ P ≤ Q := by
+  refine ⟨fun h σ hσ ↦ ?_, realizationPolyhedron_mono⟩
+  obtain ⟨x, hx⟩ := exists_support_eq (mem_of_le_of_mem hP hσ)
+  have hxQ : x ∈ realizationPolyhedron K Q := h (by rwa [mem_realizationPolyhedron, hx])
+  rwa [mem_realizationPolyhedron, hx] at hxQ
+
+/-- Two subcomplexes `P Q ≤ K` have the same polyhedron in the realization of `K` exactly when
+they are equal. -/
+theorem realizationPolyhedron_inj {K : AbstractSimplicialComplex ι}
+    {P Q : PreAbstractSimplicialComplex ι} (hP : P ≤ K.toPreAbstractSimplicialComplex)
+    (hQ : Q ≤ K.toPreAbstractSimplicialComplex) :
+    realizationPolyhedron K P = realizationPolyhedron K Q ↔ P = Q := by
+  simp only [subset_antisymm_iff, le_antisymm_iff,
+    realizationPolyhedron_subset_realizationPolyhedron_iff hP,
+    realizationPolyhedron_subset_realizationPolyhedron_iff hQ]
 
 /-- The polyhedron of `K` itself is the whole realization of `K`: the barycentric support of
 every point is a face of `K`. -/
