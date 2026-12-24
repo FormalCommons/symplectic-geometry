@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # The derivative of the inverse of a function on a manifold
@@ -30,12 +31,10 @@ Where `g` is not differentiable at `x`, neither is `g⁻¹`, and both sides vani
 theorem mvfderiv_fun_inv (hx : g x ≠ 0) :
     mvfderiv I (fun y ↦ (g y)⁻¹) x = -(g x ^ 2)⁻¹ • mvfderiv I g x := by
   by_cases hg : MDifferentiableAt I 𝓘(𝕜, F') g x
-  · -- `mvfderiv` is `mfderiv` followed by the identification `NormedSpace.fromTangentSpace`,
-    -- which is the identity by definition and has no lemma that removes it under `∘L`.
+  · rw [mvfderiv_eq_mfderiv, mvfderiv_eq_mfderiv]
     exact (hg.hasMFDerivAt.inv hx).mfderiv
   · have hg' : ¬ MDifferentiableAt I 𝓘(𝕜, F') (fun y ↦ (g y)⁻¹) x := fun h ↦
       hg (by simpa [Pi.inv_def] using h.inv (inv_ne_zero hx))
-    simp [mvfderiv, mfderiv_zero_of_not_mdifferentiableAt hg,
-      mfderiv_zero_of_not_mdifferentiableAt hg']
+    simp [mvfderiv_zero_of_not_mdifferentiableAt hg, mvfderiv_zero_of_not_mdifferentiableAt hg']
 
 end

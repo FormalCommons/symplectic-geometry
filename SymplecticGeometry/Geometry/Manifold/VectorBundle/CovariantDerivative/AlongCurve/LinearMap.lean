@@ -5,7 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Geometry.Manifold.MFDeriv.Curve
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Basic
+import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Pullback
 
 /-!
 # Covariant product rule along a curve for linear maps out of a finite-dimensional space
@@ -28,6 +30,11 @@ scalar Leibniz rule `CovariantDerivative.alongCurve_smul` to each term, and coll
   `Φ r : W →L[𝕜] TangentSpace I (γ r)` whose fields `r ↦ Φ r v` have coordinate readings
   differentiable at `t`, and `c` differentiable at `t`, the covariant derivative of
   `r ↦ Φ r (c r)` at `t` is that of `r ↦ Φ r (c t)` plus `Φ t (deriv c t)`.
+* `CovariantDerivative.alongCurve_linearMap_apply_apply`: for a linear map `F` from `W` to the
+  vector fields on `M` whose fields are differentiable at `γ t`, the covariant derivative of
+  `r ↦ F (c r) (γ r)` at `t` is `cov (F (c t))` in the direction of the velocity of `γ`, plus
+  `F (deriv c t)` at `γ t`. It combines the product rule above with Tau Ceti's
+  `CovariantDerivative.alongCurve_pullback`.
 
 ## References
 
@@ -93,5 +100,31 @@ theorem alongCurve_apply_apply_of_finiteDimensional
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [alongCurve_smul cov γ (fun r ↦ Φ r (b i)) _ (hf i).differentiableAt (hΦ (b i)),
     (hf i).deriv, add_comm]
+
+/-- **Covariant product rule for a linear family of vector fields.** Let `F` be a linear map from
+a finite-dimensional normed space `W` to the vector fields on `M`, each field `F e`
+differentiable at `γ t` as a section of the tangent bundle, let `γ` be a curve in `M`
+differentiable at `t`, and `c : 𝕜 → W` a curve differentiable at `t`. Then the covariant
+derivative at `t` of `r ↦ F (c r) (γ r)` is the covariant derivative of the field `F (c t)` at
+`γ t` in the direction of the velocity of `γ`, plus the field `F (deriv c t)` at `γ t`. -/
+theorem alongCurve_linearMap_apply_apply
+    (cov : _root_.CovariantDerivative I E (fun x : M ↦ TangentSpace I x)) {γ : 𝕜 → M}
+    (F : W →ₗ[𝕜] ∀ y : M, TangentSpace I y) {c : 𝕜 → W} {t : 𝕜}
+    (hF : ∀ e, MDifferentiableAt I I.tangent
+      (fun y ↦ (⟨y, F e y⟩ : TangentBundle I M)) (γ t))
+    (hγ : MDifferentiableAt 𝓘(𝕜) I γ t) (hc : DifferentiableAt 𝕜 c t) :
+    alongCurve cov γ (fun r ↦ F (c r) (γ r)) t =
+      cov (F (c t)) (γ t) (curveVelocity I γ t) + F (deriv c t) (γ t) := by
+  let Φ : ∀ r, W →L[𝕜] TangentSpace I (γ r) := fun r ↦
+    LinearMap.toContinuousLinearMap
+      ((LinearMap.proj (φ := fun y : M ↦ TangentSpace I y) (γ r)) ∘ₗ F)
+  have hΦ (r : 𝕜) (e : W) : Φ r e = F e (γ r) := by
+    simp only [Φ, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_comp, Function.comp_apply,
+      LinearMap.coe_proj, Function.eval]
+  have h := alongCurve_apply_apply_of_finiteDimensional cov γ Φ c
+    (fun e ↦ (differentiableAt_sectionCoord_iff _ _ hγ
+      (FiberBundle.mem_baseSet_trivializationAt' (γ t))).2 ((hF e).comp t hγ)) hc
+  simp only [hΦ] at h
+  rw [h, alongCurve_pullback cov γ (F (c t)) (hasMFDerivAt_curveVelocity hγ) (hF _)]
 
 end CovariantDerivative
