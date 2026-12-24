@@ -437,6 +437,14 @@ theorem push_apply (c : X.BoundaryCollar) (q : X.boundary × Convexity.StdSimple
     c.push (c q, u) = c (q.1, collarPushParam (q.2, u)) :=
   c.injective.extend_apply _ _ q
 
+/-- The push along a collar sends a point `x` of the boundary at the time `u` to `c (x, b)`,
+where `b` is the push of the parameter `0`, of parameter `u / 4`
+(`SymplecticGeometry.coe_homeomorphI_collarPushParam_single_zero_left`). -/
+theorem push_coe (c : X.BoundaryCollar) (x : X.boundary) (u : Convexity.StdSimplex ℝ (Fin 2)) :
+    c.push (x, u) = c (x, collarPushParam (Convexity.StdSimplex.single 0, u)) := by
+  have h := c.push_apply (x, Convexity.StdSimplex.single 0) u
+  rwa [c.apply_single_zero] at h
+
 /-- The push along a collar fixes the points off the image of the collar. -/
 theorem push_of_notMem_range (c : X.BoundaryCollar) {x : X} (hx : x ∉ range c)
     (u : Convexity.StdSimplex ℝ (Fin 2)) : c.push (x, u) = x :=
