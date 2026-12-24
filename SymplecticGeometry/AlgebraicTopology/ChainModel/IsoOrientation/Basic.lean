@@ -117,6 +117,9 @@ degree pass the connecting morphism of the triple of `Y` by
   isomorphism from a face of `X` realized by a strictly increasing map of vertices, the transport
   back along it, read in `X` through the face, is `Finsupp.mapDomain (Finset.map ψ)` for a map of
   vertices `ψ` that completes the map of vertices to the inclusion of the face.
+* `SymplecticGeometry.PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation_top`:
+  the transport along the isomorphism of standard simplices of an order isomorphism of vertices
+  keeps the standard generator of the top stratum.
 * `PLCell.Iso.toFinsetFinsupp_orientationEquiv_apply_of_subcomplex_eq_simplex`: at strata whose
   subcomplexes are single vertices, the transport along `e` keeps the coefficient of the vertex.
   No map of vertices needs to realize `e`: the closed strata are points
@@ -362,6 +365,28 @@ theorem toFinsetFinsupp_orientationEquiv_apply {s : X.Idx} {t : Y.Idx}
     LinearEquiv.coe_ofEq_apply]
 
 end VertexMap
+
+section StdSimplexCongr
+
+variable {ι κ : Type u} [LinearOrder ι] [Fintype ι] [Nonempty ι] [LinearOrder κ] [Fintype κ]
+  [Nonempty κ]
+
+/-- The transport of orientation modules along the isomorphism of standard simplices
+`PLCell.stdSimplexCongr e` of an order isomorphism `e` of vertex types sends the standard
+generator of the top stratum to the standard generator of the top stratum. -/
+theorem orientationEquiv_stdSimplexCongr_stdSimplexOrientation_top (e : ι ≃o κ) :
+    (stdSimplexCongr e.toEquiv).orientationEquiv (OrderIso.map_top _)
+        (stdSimplexOrientation (⊤ : (stdSimplex ι).Idx)) =
+      stdSimplexOrientation (⊤ : (stdSimplex κ).Idx) := by
+  refine Subtype.ext (OrderedSimplicialChain.toFinsetFinsupp_injective ?_)
+  refine (toFinsetFinsupp_orientationEquiv_apply _ (φ := e.toEquiv.toEmbedding)
+    (e_symm_stdSimplexCongr_apply_val e.toEquiv)
+    (fun _ _ ↦ e.strictMono.strictMonoOn _) _ _).trans ?_
+  rw [toFinsetFinsupp_stdSimplexOrientation, toFinsetFinsupp_stdSimplexOrientation,
+    Finsupp.mapDomain_single, coe_top_stdSimplex, coe_top_stdSimplex]
+  exact congrArg (Finsupp.single · 1) (Finset.map_univ_equiv e.toEquiv)
+
+end StdSimplexCongr
 
 /-- **Transport from a face along a map of vertices.** Let `e` be an isomorphism from the face of
 `X` at `r` to `Y`, realized by a strictly increasing map of vertices `φ`, and let `ψ` be a map of
