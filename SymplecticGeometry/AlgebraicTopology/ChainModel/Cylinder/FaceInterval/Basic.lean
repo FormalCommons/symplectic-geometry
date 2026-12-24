@@ -184,6 +184,27 @@ theorem cylinderFaceIntervalVertexEmb_apply_snd
     (OrderedTriangulation.restrictProdVertexEmb_apply_snd _ _ (X.faceVertexEmb s)
       (Function.Embedding.refl _) id Subtype.val _ _ v)
 
+variable (X s)
+
+/-- The map of vertices of `cylinderFaceIntervalIso`, followed by the inclusion of the vertices of
+`X.face s` on the first coordinate, is the inclusion of the vertices of the face of `X.cylinder`
+at `interval s`. -/
+theorem cylinderFaceIntervalVertexEmb_trans_faceVertexEmb :
+    (cylinderFaceIntervalVertexEmb X s).trans
+        (((X.faceVertexEmb s).prodMap (Function.Embedding.refl (Fin 2))).congr toLex toLex) =
+      X.cylinder.faceVertexEmb (interval s : X.CylinderIdx) :=
+  Function.Embedding.ext fun v ↦
+    (congrArg toLex (Prod.ext
+      ((faceVertexEmb_apply _).trans (cylinderFaceIntervalVertexEmb_apply_fst_coe v))
+      (cylinderFaceIntervalVertexEmb_apply_snd v))).trans
+        (faceVertexEmb_apply v).symm
+
+/-- The map of vertices of `cylinderFaceIntervalIso` is strictly increasing: both orders are
+lexicographic, and the vertices of `X.face s` carry the order of the vertices of `X`. -/
+theorem strictMono_cylinderFaceIntervalVertexEmb : StrictMono (cylinderFaceIntervalVertexEmb X s) :=
+  OrderedTriangulation.strictMono_restrictProdVertexEmb _ _ _ _ _ _
+    strictMono_faceVertexEmb strictMono_id
+
 end Vertex
 
 /-! ### The isomorphism -/
