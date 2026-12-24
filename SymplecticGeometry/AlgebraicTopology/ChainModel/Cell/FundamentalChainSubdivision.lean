@@ -31,16 +31,17 @@ r s`. The vertices of `K` are ordered by
 
 The proof follows Pardon's: both chains have the orientation class of `z` in singular homology, and
 the orientation module maps injectively to it. Let `w` be the induced chain, as a relative top cycle
-of the vertex scheme of `L`. Its image in the orientation module of `s` in the cell `r.toPLCell` has
-the class of the affine chain of `w` pushed along the map of pairs of `L`
+of the vertex scheme of `L`. Its image in the orientation module of `s` in the cell
+`(PLCell.PLTriangulation.ofRetriangulation r).toPLCell` that `r` triangulates has the class of the
+affine chain of `w` pushed along the map of pairs of `L`
 (`OrderedTriangulation.Retriangulation.orientationEquivSingularHomology_stratumOrientationMap`).
 That map of pairs factors through the subdivision
 (`PLCell.realizationPolyhedronPairHom_comp_subdivisionPairHom`), which carries the class of `w` to
 that of the chain of `z`
 (`Geometry.SimplicialComplex.IsSubdivision.singularHomologyMap_homologyMap_subdivisionChain`), and
 the map of pairs of `K` sends that class to the class of `z`
-(`PLCell.orientationEquivSingularHomology_stratumComplexChain`). The transport of `z` to
-`r.toPLCell` has the same class
+(`PLCell.orientationEquivSingularHomology_stratumComplexChain`). The transport of `z` to that
+cell has the same class
 (`Retriangulation.orientationEquivSingularHomology_isoToPLCell_orientationEquiv`),
 so it is the image of `w`, and its fundamental chain is read on finite sets through
 `PreAbstractSimplicialComplex.toFinsetFinsupp_relativeTopCyclesMap_apply`.
@@ -140,6 +141,7 @@ end PLCell
 namespace OrderedTriangulation.Retriangulation
 
 open PLCell
+open PLCell.PLTriangulation (ofRetriangulation)
 
 variable {X : PLCell.{u}} (r : X.triangulation.Retriangulation)
 
@@ -181,11 +183,12 @@ theorem toFinsetFinsupp_fundamentalChain_eq_mapDomain_subdivisionChain
   have hψ : ∀ x, (X.stratumComplex s).realizationToAmbient (ψ x) =
       (r.complex.restrictConvexHull (X.stratumComplex s).space).realizationToAmbient x :=
     h.realizationToAmbient_vertexSchemeRealizationHomeomorph_apply _ _
-  -- The image of `w` in the orientation module of `s` in `r.toPLCell` is the transport of `z`,
-  -- since both have the class of `z` in singular homology.
-  have hclass : r.toPLCell.orientationEquivSingularHomology s (r.stratumOrientationMap s w) =
-      r.toPLCell.orientationEquivSingularHomology s
-        (r.isoToPLCell.orientationEquiv (t := s) (by simp) z) := by
+  -- The image of `w` in the orientation module of `s` in `(ofRetriangulation r).toPLCell` is the
+  -- transport of `z`, since both have the class of `z` in singular homology.
+  have hclass : (ofRetriangulation r).toPLCell.orientationEquivSingularHomology s
+        (r.stratumOrientationMap s w) =
+      (ofRetriangulation r).toPLCell.orientationEquivSingularHomology s
+        ((ofRetriangulation r).isoToPLCell.orientationEquiv (t := s) (by simp) z) := by
     rw [r.orientationEquivSingularHomology_stratumOrientationMap,
       r.orientationEquivSingularHomology_isoToPLCell_orientationEquiv,
       orientationEquivSingularHomology_stratumComplexChain,
@@ -193,9 +196,9 @@ theorem toFinsetFinsupp_fundamentalChain_eq_mapDomain_subdivisionChain
       TopPair.singularHomologyMap_comp, ModuleCat.hom_comp, LinearMap.comp_apply,
       singularHomologyMap_homologyMap_of_toFinsetFinsupp_eq _ h hL hn _ ψ hψ c
         (stratumComplexChain s z) hc.symm w hw]
-  have heq := (r.toPLCell.orientationEquivSingularHomology s).injective hclass
-  rw [fundamentalChain_apply, PLCell.toFinsetFinsupp_fundamentalChain (X := r.toPLCell), ← heq,
-    ← hw]
+  have heq := ((ofRetriangulation r).toPLCell.orientationEquivSingularHomology s).injective hclass
+  rw [fundamentalChain_apply,
+    PLCell.toFinsetFinsupp_fundamentalChain (X := (ofRetriangulation r).toPLCell), ← heq, ← hw]
   refine (congrArg (toFinsetFinsupp ℤ (X.dim s))
     ((r.coe_stratumOrientationMap_apply s w).trans
       (coe_relativeTopCyclesMap_apply _ _ w).symm)).trans

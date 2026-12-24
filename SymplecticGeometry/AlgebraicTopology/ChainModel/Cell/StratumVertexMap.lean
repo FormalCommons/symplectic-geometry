@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Retriangulation
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.ToPLCell
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopCyclesMap
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Maps
@@ -28,8 +28,8 @@ that of the stratum subcomplex (`PreAbstractSimplicialComplex.pseudomanifoldBoun
 As a simplicial map into the vertex scheme on `Vertex r.complex`
 (`SymplecticGeometry.PLCell.stratumSimplicialMap`) it therefore induces a map of relative top cycles
 (`PreAbstractSimplicialComplex.relativeTopCyclesMap`). The relative top cycles of the stratum
-subcomplex in degree `X.dim s` are the orientation module of `s` in the cell `r.toPLCell` that `r`
-triangulates, and this map is
+subcomplex in degree `X.dim s` are the orientation module of `s` in the cell
+`(PLCell.PLTriangulation.ofRetriangulation r).toPLCell` that `r` triangulates, and this map is
 `OrderedTriangulation.Retriangulation.stratumOrientationMap`. It is injective;
 the order on the vertices of `L`, which the relative top cycles of `L.vertexScheme` need, is
 arbitrary. The order `SymplecticGeometry.PLCell.stratumVerticesLinearOrder`, lifted from the
@@ -45,7 +45,7 @@ vertices.
   `L.vertexScheme` to the vertex scheme on `Vertex r.complex`.
 * `OrderedTriangulation.Retriangulation.stratumOrientationMap`: the induced map
   from the relative top cycles of `L.vertexScheme` in degree `X.dim s` to the orientation module of
-  `s` in `r.toPLCell`.
+  `s` in `(PLCell.PLTriangulation.ofRetriangulation r).toPLCell`.
 
 ## Main results
 
@@ -217,6 +217,7 @@ end PLCell
 namespace OrderedTriangulation.Retriangulation
 
 open PLCell AbstractSimplicialComplex PreAbstractSimplicialComplex TauCeti
+open PLCell.PLTriangulation (ofRetriangulation)
 open Geometry.SimplicialComplex (Vertex)
 
 variable {X : PLCell.{u}} (r : X.triangulation.Retriangulation) (s : X.Idx)
@@ -231,21 +232,23 @@ theorem card_le_of_mem_vertexScheme {σ : Finset
   classical
   have hmem := (SimplicialMap.map_le_iff _).mp (map_stratumVertexMap_vertexScheme r s).le hσ
   rw [← Finset.card_image_of_injective σ (stratumVertexMap_injective r s)]
-  exact (r.toPLCell.isPseudomanifold s).isPure.card_le hmem
+  exact ((ofRetriangulation r).toPLCell.isPseudomanifold s).isPure.card_le hmem
 
 variable [LinearOrder (r.complex.restrictConvexHull (X.stratumComplex s).space).vertices]
 
 /-- For a retriangulation `r`, the map from the relative top cycles of
 Tau Ceti's vertex scheme of the complex of the simplices of `r` lying in the closed stratum of `s`,
-in degree `X.dim s`, to the orientation module of `s` in the cell `r.toPLCell` that `r`
-triangulates, given by the chain map of the relabelling `stratumVertexMap r s`. Its target is
-the module of relative top cycles of the stratum subcomplex of `r` at `s`. -/
+in degree `X.dim s`, to the orientation module of `s` in the cell `(ofRetriangulation r).toPLCell`
+that `r` triangulates, given by the chain map of the relabelling `stratumVertexMap r s`. Its target
+is the module of relative top cycles of the stratum subcomplex of `r` at `s`. -/
 def stratumOrientationMap :
     relativeTopCycles (r.complex.restrictConvexHull
         (X.stratumComplex s).space).vertexScheme.toPreAbstractSimplicialComplex ℤ (X.dim s) →ₗ[ℤ]
-      r.toPLCell.orientation s :=
-  (LinearEquiv.ofEq _ _ (orientation_def (X := r.toPLCell) s).symm).toLinearMap ∘ₗ
-    relativeTopCyclesMap (K' := r.toPLCell.subcomplex s) (k := r.toPLCell.dim s) ℤ
+      (ofRetriangulation r).toPLCell.orientation s :=
+  (LinearEquiv.ofEq _ _
+      (orientation_def (X := (ofRetriangulation r).toPLCell) s).symm).toLinearMap ∘ₗ
+    relativeTopCyclesMap (K' := (ofRetriangulation r).toPLCell.subcomplex s)
+      (k := (ofRetriangulation r).toPLCell.dim s) ℤ
       (map_stratumVertexMap_vertexScheme r s).le
       (map_stratumVertexMap_pseudomanifoldBoundary r s _).le
 
@@ -255,10 +258,12 @@ theorem coe_stratumOrientationMap_apply
     (z : relativeTopCycles (r.complex.restrictConvexHull
         (X.stratumComplex s).space).vertexScheme.toPreAbstractSimplicialComplex ℤ (X.dim s)) :
     (r.stratumOrientationMap s z : OrderedSimplicialChain
-        (addSingletons r.toPLCell.triangulation.ι (r.toPLCell.subcomplex s)) ℤ
-          (r.toPLCell.dim s)) =
+        (addSingletons (ofRetriangulation r).toPLCell.triangulation.ι
+          ((ofRetriangulation r).toPLCell.subcomplex s)) ℤ
+          ((ofRetriangulation r).toPLCell.dim s)) =
       OrderedSimplicialChain.map ℤ
-        (addSingletonsMap (κ := r.toPLCell.triangulation.ι) (stratumVertexMap r s)
+        (addSingletonsMap (κ := (ofRetriangulation r).toPLCell.triangulation.ι)
+          (stratumVertexMap r s)
           (map_stratumVertexMap_vertexScheme r s).le) (X.dim s) z := by
   rw [stratumOrientationMap, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.coe_ofEq_apply]
@@ -270,7 +275,7 @@ theorem stratumOrientationMap_apply
     (z : relativeTopCycles (r.complex.restrictConvexHull
         (X.stratumComplex s).space).vertexScheme.toPreAbstractSimplicialComplex ℤ (X.dim s)) :
     r.stratumOrientationMap s z =
-      LinearEquiv.ofEq _ _ (orientation_def (X := r.toPLCell) s).symm
+      LinearEquiv.ofEq _ _ (orientation_def (X := (ofRetriangulation r).toPLCell) s).symm
         (relativeTopCyclesMap ℤ (map_stratumSimplicialMap_vertexScheme r s).le
           (map_stratumSimplicialMap_pseudomanifoldBoundary r s _).le z) := by
   apply Subtype.ext
@@ -279,13 +284,14 @@ theorem stratumOrientationMap_apply
   refine Eq.trans ?_ (coe_relativeTopCyclesMap_apply _ _ z).symm
   simp only [coe_stratumSimplicialMap]
   -- The two sides differ only in the vertex type, `Vertex r.complex`, which is that of
-  -- `r.toPLCell` by definition.
+  -- `(ofRetriangulation r).toPLCell` by definition.
   rfl
 
 /-- The map `r.stratumOrientationMap s` is injective. -/
 theorem stratumOrientationMap_injective :
     Function.Injective (r.stratumOrientationMap s) :=
-  (LinearEquiv.ofEq _ _ (orientation_def (X := r.toPLCell) s).symm).injective.comp
+  (LinearEquiv.ofEq _ _
+      (orientation_def (X := (ofRetriangulation r).toPLCell) s).symm).injective.comp
     (relativeTopCyclesMap_injective (stratumVertexMap_injective r s) _ _)
 
 end OrderedTriangulation.Retriangulation
