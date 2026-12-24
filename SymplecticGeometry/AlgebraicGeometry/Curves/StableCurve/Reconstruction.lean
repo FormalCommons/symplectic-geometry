@@ -305,9 +305,9 @@ spheres, each special point of a component `v`, a mark on `v` or the flag point 
 theorem exists_pointToward_eq [Fintype L] (hC : C.IsStable) {v : C.V} {x : OnePoint ℂ}
     (hx : x ∈ C.marking.specialPoints v) : ∃ i, C.pointToward v i = x := by
   rcases exists_flagPointToward_eq_or_exists_pointToward_eq hx with ⟨w, hwv, rfl⟩ | h
-  · obtain ⟨e, hes, he⟩ := exists_crosses_of_ne hwv.symm
-    obtain ⟨i, -, -, hi, -⟩ := exists_ne_crosses hC e
-    exact ⟨i, by rw [pointToward_eq_flagPoint hes (hes ▸ hi), flagPointToward_eq_flagPoint hes he]⟩
+  · obtain ⟨i, -, -, hi, -⟩ := exists_ne_crosses hC (C.dartToward hwv.symm)
+    rw [src_dartToward] at hi
+    exact ⟨i, by rw [pointToward_eq_flagPoint (src_dartToward _) hi, flagPoint_dartToward]⟩
   · exact h
 
 /-- **A point projects alone onto a component exactly when it lies there at no flag point.** On a
@@ -473,7 +473,7 @@ theorem fst_marking_point_eq_iff [Fintype L] (hC : C.IsStable) {v : C.V} {i : L}
     (hi ▸ SerreGraph.isBetween_right (C.isTree.nonempty_path _ _)), fun h ↦ ?_⟩
   by_contra hi
   -- Otherwise the mark of `i` lies beyond a branch `e` out of `v`, and so does another mark.
-  obtain ⟨e, hes, he⟩ := exists_crosses_of_fst_ne hi
+  obtain ⟨e, hes, he⟩ := exists_crosses_of_ne (Ne.symm hi)
   obtain ⟨j, k, hjk, hj, hk⟩ := exists_ne_crosses hC e
   rw [hes] at hj hk
   have hi' := pointToward_eq_flagPoint hes he
