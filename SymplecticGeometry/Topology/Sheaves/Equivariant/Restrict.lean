@@ -1,0 +1,134 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Topology.Sheaves.Equivariant
+public import Mathlib.Algebra.Category.ModuleCat.Colimits
+public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
+public import Mathlib.Algebra.Category.ModuleCat.Limits
+public import SymplecticGeometry.Topology.Sheaves.Restrict
+
+/-!
+# Restricting an invariant pushforward to an open subset of the base
+-/
+
+public section
+
+open CategoryTheory TopologicalSpace Opposite TopCat
+
+universe u
+
+namespace SymplecticGeometry
+
+namespace EquivariantStructure
+
+variable {G : Type*} [Group G] {Y X : TopCat.{u}} {ρ : G →* (Y ≃ₜ Y)} {k : Type u} [Ring k]
+  {F : Y.Sheaf (ModuleCat.{u} k)} (e : EquivariantStructure ρ F) (q : Y ⟶ X)
+  (hq : ∀ g y, q (ρ g y) = q y) (U : Opens X)
+
+include hq in
+/-- The preimage of a subset of `X` under a map `q` with `q ∘ ρ g = q` is mapped into itself by
+each `ρ g`. -/
+theorem mapsTo_map_obj : ∀ g, Set.MapsTo (ρ g) ((Opens.map q).obj U : Set Y) ((Opens.map q).obj U) :=
+  fun g y hy ↦ by
+    simp only [Opens.map_coe, Set.mem_preimage, SetLike.mem_coe] at hy ⊢
+    rwa [hq]
+
+include hq in
+theorem restrictPreimage_restrictAction_apply :
+    ∀ g w, (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
+      (restrictAction ρ _ (mapsTo_map_obj q hq U) g w) =
+      (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U) w :=
+  fun g w ↦ Subtype.ext ((congrArg q (restrictAction_apply_coe ρ _ _ g w)).trans (hq g w))
+
+
+/-- The preimage under the restriction `q⁻¹ U → U` of `q` of an open `V` of `U` lies in the
+preimage under the inclusion `q⁻¹ U → Y` of `q⁻¹ V`. -/
+theorem map_obj_le_map_map_functor_obj (V : Opens U) :
+    (Opens.map (ofHom (q.hom.restrictPreimage U) :
+        TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)).obj V ≤
+      (Opens.map (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
+        ((Opens.map q).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)) :=
+  fun _ hw ↦ ⟨_, hw, rfl⟩
+
+/-- The inclusion of the sections of `F` over `q⁻¹ V` invariant under the action, restricted to
+the open `U` of `X`, followed by the restriction of the unit `F ⟶ i_* i^* F` of the inclusion
+`i : q⁻¹ U → Y`: a morphism from the restriction to `U` of the invariant pushforward to the
+pushforward along `q⁻¹ U → U` of `i^* F`. -/
+noncomputable def sheafRestrictInvariantPushforwardToPushforward :
+    U.sheafRestrict.obj (e.invariantPushforward q hq) ⟶
+      (Sheaf.pushforward _ (ofHom (q.hom.restrictPreimage U) :
+        TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)).obj
+          ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
+            F) :=
+  U.sheafRestrict.map (e.invariantPushforwardι q hq) ≫
+    (Opens.pushforwardCompSheafRestrictIsoRestrictPreimage q U _).hom.app F ≫
+      (Sheaf.pushforward _ _).map (((Opens.map q).obj U).sheafRestrict.map
+        ((Sheaf.pullbackPushforwardAdjunction _ ((Opens.map q).obj U).ofHomVal).unit.app F) ≫
+          (((Opens.map q).obj U).sheafRestrictPushforwardIso _).hom)
+
+theorem sheafRestrictInvariantPushforwardToPushforward_def :
+    e.sheafRestrictInvariantPushforwardToPushforward q hq U =
+      U.sheafRestrict.map (e.invariantPushforwardι q hq) ≫
+        (Opens.pushforwardCompSheafRestrictIsoRestrictPreimage q U _).hom.app F ≫
+          (Sheaf.pushforward _ _).map (((Opens.map q).obj U).sheafRestrict.map
+            ((Sheaf.pullbackPushforwardAdjunction _ ((Opens.map q).obj U).ofHomVal).unit.app F) ≫
+              (((Opens.map q).obj U).sheafRestrictPushforwardIso _).hom) := (rfl)
+
+/-- On sections over an open `V` of `U`, `sheafRestrictInvariantPushforwardToPushforward` sends
+an invariant section of `F` over `q⁻¹ V` to its image under the unit `F ⟶ i_* i^* F`, restricted
+to the preimage of `V` in `q⁻¹ U`. -/
+theorem pushforwardObjObjIso_hom_sheafRestrictInvariantPushforwardToPushforward_hom_app_apply
+    (V : Opens U) (s : (U.sheafRestrict.obj (e.invariantPushforward q hq)).obj.obj (op V)) :
+    (Sheaf.pushforwardObjObjIso (ofHom (q.hom.restrictPreimage U) :
+        TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
+        ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
+          F) V).hom
+        ((e.sheafRestrictInvariantPushforwardToPushforward q hq U).hom.app (op V) s) =
+      ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
+          F).presheaf.map (homOfLE (map_obj_le_map_map_functor_obj q U V)).op
+        ((Sheaf.pullbackPushforwardUnit _ F).app (op ((Opens.map q).obj
+            (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)))
+          (e.invariantPushforwardObjEquiv q hq _
+            (eqToHom (U.sheafRestrict_obj_obj_obj' (e.invariantPushforward q hq) V) s))) := by
+  rw [coe_invariantPushforwardObjEquiv_apply]
+  simp only [← ConcreteCategory.comp_apply]
+  refine ConcreteCategory.congr_hom ?_ s
+  rw [sheafRestrictInvariantPushforwardToPushforward_def, ObjectProperty.FullSubcategory.comp_hom,
+    ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, NatTrans.comp_app]
+  refine ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))).trans ?_
+  refine (whisker_eq _ (whisker_eq _
+    (Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom
+      (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U) _ V))).trans ?_
+  rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+    Opens.sheafRestrictPushforwardIso_hom_hom_app,
+    Opens.pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app]
+  simp only [Category.assoc, Opens.eqToHom_sheafRestrict_obj_obj_obj'_comp,
+    Sheaf.eqToHom_pushforward_obj_obj_obj_comp, Sheaf.pushforwardObjObjIso_hom_def]
+  erw [Category.id_comp, Category.comp_id]
+  have hnat := (Sheaf.pullbackPushforwardUnit
+    (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y))) F).naturality
+    (homOfLE (by rintro _ ⟨w, hw, rfl⟩; exact ⟨_, hw, rfl⟩) :
+      ((Opens.map q).obj U).isOpenEmbedding_ofHomVal.isOpenMap.functor.obj
+        ((Opens.map (ofHom (q.hom.restrictPreimage U) :
+          TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)).obj V) ⟶
+      (Opens.map q).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)).op
+  rw [Sheaf.pullbackPushforwardUnit_def] at hnat ⊢
+  refine whisker_eq _ ?_
+  refine (Category.assoc _ _ _).symm.trans ((eq_whisker hnat _).trans ?_)
+  refine (Category.assoc _ _ _).trans (whisker_eq _ ?_)
+  refine (whisker_eq _ (Opens.eqToHom_sheafRestrict_obj_obj_obj'_comp
+    (A := ModuleCat.{u} k) _ _ _ _)).trans ?_
+  refine (((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
+    F).presheaf.map_comp _ _).symm.trans ?_
+  -- morphisms between two opens are equal by proof irrelevance
+  rfl
+
+end EquivariantStructure
+
+end SymplecticGeometry
+
+end
