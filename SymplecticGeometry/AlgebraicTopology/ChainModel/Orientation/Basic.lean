@@ -309,6 +309,7 @@ theorem stdSimplexOrientationEquiv_apply (V : (stdSimplex ι).Idx) (k : ℤ) :
   (rfl)
 
 /-- The inverse of `PLCell.stdSimplexOrientationEquiv V` sends the standard generator to `1`. -/
+@[simp]
 theorem stdSimplexOrientationEquiv_symm_stdSimplexOrientation (V : (stdSimplex ι).Idx) :
     (stdSimplexOrientationEquiv V).symm (stdSimplexOrientation V) = 1 := by
   rw [LinearEquiv.symm_apply_eq, stdSimplexOrientationEquiv_apply, one_smul]
