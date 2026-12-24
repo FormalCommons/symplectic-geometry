@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.Basic
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+import SymplecticGeometry.Topology.VectorBundle.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Trivialization
 
 /-!
@@ -86,22 +87,15 @@ theorem contDiffAt_continuousLinearEquiv_symm_comp_of_contMDiffAt {f : D → B}
   have hf : ∀ᶠ x in 𝓝 x₀, f x ∈ e.baseSet :=
     ((contMDiffAt_totalSpace_iff.1 (hA 0)).1.continuousAt).preimage_mem_nhds
       (e.open_baseSet.mem_nhds (mem_baseSet_trivializationAt F V (f x₀)))
-  -- Where `f x` lies in the base set, `A x` read in `e` is an isomorphism `G ≃ F`.
-  have hequiv (x : D) (hx : f x ∈ e.baseSet) :
-      e.continuousLinearMapAt 𝕜 (f x) ∘L (A x : G →L[𝕜] V (f x)) =
-        ((A x).trans (e.continuousLinearEquivAt 𝕜 (f x) hx) : G →L[𝕜] F) := by
-    rw [← ContinuousLinearEquiv.comp_coe, e.coe_continuousLinearEquivAt_eq' hx]
-  have hinv := hequiv x₀ (mem_baseSet_trivializationAt F V (f x₀)) ▸
-    ContinuousLinearMap.isInvertible_equiv
+  have hinv := e.isInvertible_continuousLinearMapAt_comp (R := 𝕜)
+    (mem_baseSet_trivializationAt F V (f x₀)) (A x₀)
   refine ((hinv.contDiffAt_map_inverse.comp x₀
     (contDiffAt_continuousLinearMapAt_comp_of_contMDiffAt (L := fun x ↦ (A x : G →L[𝕜] V (f x)))
       hA)).clm_comp
     (contDiffAt_continuousLinearMapAt_comp_of_contMDiffAt hψ)).congr_of_eventuallyEq ?_
   filter_upwards [hf] with x hx
-  simp only [Function.comp_apply]
-  rw [hequiv x hx, ContinuousLinearMap.inverse_equiv, ← e.coe_continuousLinearEquivAt_eq' hx]
   ext w
-  simp [e.symm_apply_apply_mk hx]
+  exact (e.inverse_continuousLinearMapAt_comp_apply hx (A x) (ψ x w)).symm
 
 end Bundle
 

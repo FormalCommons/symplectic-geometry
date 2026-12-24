@@ -217,21 +217,22 @@ private theorem faceIdx_mem_stageSet : ∀ n, ∀ i ∈ stageSet ψ n, ∀ s, Z.
   | n + 1 => faceIdx_mem_union (faceIdx_mem_stageSet n) (faceIdx_mem_stageSet_of_ne_top ψ n)
 
 variable {ψ} (hψ : Function.Injective ψ.map) (hY : Y.IsSaturated)
-  (hZ : ∀ k, (Z.cell k).IsCollared) (g : A ⟶ Y)
+  (hZ : Z.HasCollaredCells) (g : A ⟶ Y)
 
 /-- The morphisms from the sub-MF-sets on `stageSet ψ n`, chosen by induction on `n`, starting
 from `g`. -/
 private def stages : (n : ℕ) → Z.restrict (stageSet ψ n) (faceIdx_mem_stageSet ψ n) ⟶ Y
   | 0 => (isoRestrictRange ψ hψ).inv ≫ g
   | n + 1 => (hY.exists_restrict_union_extension (faceIdx_mem_stageSet ψ n)
-      (faceIdx_mem_stageSet_of_ne_top ψ n) (fun k _ => hZ k) (stages n)).choose
+      (faceIdx_mem_stageSet_of_ne_top ψ n) (fun k _ => hZ.isCollared_cell k) (stages n)).choose
 
 /-- The stage `n + 1` extends the stage `n`. -/
 private theorem stages_succ (n : ℕ) :
     restrictLift (restrictι _ _ _) (fun i => Set.subset_union_left i.property) ≫
       stages hψ hY hZ g (n + 1) = stages hψ hY hZ g n :=
   (hY.exists_restrict_union_extension (faceIdx_mem_stageSet ψ n)
-    (faceIdx_mem_stageSet_of_ne_top ψ n) (fun k _ => hZ k) (stages hψ hY hZ g n)).choose_spec
+    (faceIdx_mem_stageSet_of_ne_top ψ n) (fun k _ => hZ.isCollared_cell k)
+    (stages hψ hY hZ g n)).choose_spec
 
 /-- The stages agree: on the indices of a stage, a later stage has its data. -/
 private theorem stages_data {m n : ℕ} (hmn : m ≤ n) {i : Z.ι} (hi : i ∈ stageSet ψ m) :
@@ -289,7 +290,7 @@ extension property, for his notion of saturation, in his proof of Lemma 8.7.7 [P
 here it is stated for the saturation `SymplecticGeometry.MFSet.IsSaturated` of this library,
 which is not Pardon's, and so for a `Z` whose cells are collared. -/
 theorem IsSaturated.exists_comp_eq_of_injective (hY : Y.IsSaturated)
-    (hZ : ∀ k, (Z.cell k).IsCollared) (ψ : A ⟶ Z) (hψ : Function.Injective ψ.map) (g : A ⟶ Y) :
+    (hZ : Z.HasCollaredCells) (ψ : A ⟶ Z) (hψ : Function.Injective ψ.map) (g : A ⟶ Y) :
     ∃ h : Z ⟶ Y, ψ ≫ h = g := by
   refine ⟨extension hψ hY hZ g, ?_⟩
   have h0 := restrictι_extension hψ hY hZ g 0
@@ -308,7 +309,7 @@ end Injective
 is `r : Z ⟶ Y` with `ψ ≫ r = 𝟙 Y`. This is the retraction of Pardon's proof of his
 Lemma 8.7.7 [Pardon2016, §8.7], for the saturation of this library. -/
 theorem IsSaturated.isSplitMono_of_injective {Y Z : MFSet.{u}} (hY : Y.IsSaturated)
-    (hZ : ∀ k, (Z.cell k).IsCollared) (ψ : Y ⟶ Z) (hψ : Function.Injective ψ.map) :
+    (hZ : Z.HasCollaredCells) (ψ : Y ⟶ Z) (hψ : Function.Injective ψ.map) :
     IsSplitMono ψ :=
   let ⟨h, e⟩ := hY.exists_comp_eq_of_injective hZ ψ hψ (𝟙 Y)
   IsSplitMono.mk' ⟨h, e⟩
@@ -318,7 +319,7 @@ saturated, there is a morphism `Z ⟶ Y` for every MF-set `Z` whose cells are co
 inclusion of the sub-MF-set of `Z` on no index is injective on indices, and the morphism from
 that sub-MF-set to `Y` (`SymplecticGeometry.MFSet.homOfIsEmpty`) extends along it. -/
 theorem IsSaturated.nonempty_hom {Y : MFSet.{u}} (hY : Y.IsSaturated) {Z : MFSet.{u}}
-    (hZ : ∀ k, (Z.cell k).IsCollared) : Nonempty (Z ⟶ Y) :=
+    (hZ : Z.HasCollaredCells) : Nonempty (Z ⟶ Y) :=
   ⟨(hY.exists_comp_eq_of_injective hZ (Z.restrictι ∅ fun _ hi => hi.elim)
     (restrictι_injective _ _ _) (homOfIsEmpty _ Y)).choose⟩
 
