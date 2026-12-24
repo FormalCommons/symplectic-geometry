@@ -57,17 +57,9 @@ it that is pure of dimension `0`.
   `k`-dimensional complex has at most `k + 1` vertices.
 * `Geometry.SimplicialComplex.IsSubdivision.exists_convexHull_subset_card_eq`: the convex hull
   of a face of such a subdivision lies in that of a `k`-simplex of the subdivided complex.
-* `Geometry.SimplicialComplex.biUnion_convexHull_mem_nhdsWithin_space`: near a point of
-  the intrinsic interior of a face `t` of a locally finite complex, the space of the complex lies
-  in the union of the faces containing `t`.
-* `Geometry.SimplicialComplex.convexHull_mem_nhdsWithin_space_of_maximal`: near a point of the
-  intrinsic interior of a maximal face of a locally finite complex, the space of the complex lies
-  in that face.
 * `Geometry.SimplicialComplex.IsSubdivision.card_le_card_of_maximal`: a maximal face of a locally
   finite subdivision has at least as many vertices as any face of the subdivided complex
   containing it.
-* `Geometry.SimplicialComplex.exists_maximal_mem_convexHull`: in a locally finite complex, each
-  point of the space lies in the convex hull of a maximal face.
 * `Geometry.SimplicialComplex.IsSubdivision.exists_maximal_convexHull_subset`: every face of the
   subdivided complex lies in a face whose convex hull contains a maximal face of a locally finite
   subdivision.
@@ -88,7 +80,9 @@ it that is pure of dimension `0`.
   subdivision inside the convex hull of a `k`-simplex of the subdivided complex lies in a face
   with `k + 1` vertices inside it.
 * `Geometry.SimplicialComplex.IsSubdivision.convexHull_subset_biUnion_card_eq`: the convex hull
-  of such a `k`-simplex is covered by the faces of the subdivision with `k + 1` vertices inside it.
+  of such a `k`-simplex is covered by the faces of the subdivision with `k + 1` vertices inside it;
+  `Geometry.SimplicialComplex.IsSubdivision.exists_card_eq_and_convexHull_subset`: in particular,
+  there is such a face.
 * `Geometry.SimplicialComplex.isPure_restrictConvexHull_convexHull`: the faces of a complex inside
   the convex hull of one of its `k`-simplices form a pure complex of dimension `k`.
 * `Geometry.SimplicialComplex.map_val_vertexScheme`: relabeling the faces of the vertex scheme
@@ -197,8 +191,7 @@ variable {𝕜 E : Type*} [Field 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Mod
 theorem IsSubdivision.exists_card_le (h : L.IsSubdivision K) (hs : s ∈ L.faces) :
     ∃ t ∈ K.faces, s.card ≤ t.card := by
   obtain ⟨t, ht, hst⟩ := h.exists_convexHull_subset hs
-  exact ⟨t, ht, (L.indep hs).card_le_card_of_subset_affineSpan <|
-    (subset_convexHull 𝕜 _).trans (hst.trans (convexHull_subset_affineSpan _))⟩
+  exact ⟨t, ht, L.card_le_card_of_convexHull_subset hs hst⟩
 
 /-- A face of a subdivision of a pure `k`-dimensional complex has at most `k + 1` vertices. -/
 theorem IsSubdivision.card_le (h : L.IsSubdivision K)
@@ -217,63 +210,10 @@ theorem IsSubdivision.exists_convexHull_subset_card_eq (h : L.IsSubdivision K)
 
 end Field
 
-section LocallyFinite
-
-variable {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
-  [TopologicalSpace E] {L : SimplicialComplex 𝕜 E} {x : E}
-
-/-- In a locally finite geometric complex `L`, every point of the space of `L` lies in the convex
-hull of a maximal face of `L`. -/
-theorem exists_maximal_mem_convexHull
-    (hL : LocallyFinite fun f : L.faces => convexHull 𝕜 (f : Set E)) (hx : x ∈ L.space) :
-    ∃ u, Maximal (· ∈ L.faces) u ∧ x ∈ convexHull 𝕜 (u : Set E) := by
-  -- The faces of `L` whose convex hull contains `x` form a finite nonempty family.
-  set S := {s | s ∈ L.faces ∧ x ∈ convexHull 𝕜 (s : Set E)}
-  have hSfin : S.Finite := by
-    refine ((hL.point_finite x).image Subtype.val).subset fun s ⟨hs, hxs⟩ => ?_
-    exact ⟨⟨s, hs⟩, hxs, rfl⟩
-  obtain ⟨s, hs, hxs⟩ := mem_iUnion₂.1 hx
-  obtain ⟨u, -, hu⟩ := hSfin.exists_le_maximal (a := s) ⟨hs, hxs⟩
-  -- A maximal member of that family is a maximal face of `L`.
-  exact ⟨u, ⟨hu.prop.1, fun f hf huf =>
-    hu.2 ⟨hf, convexHull_mono (Finset.coe_subset.2 huf) hu.prop.2⟩ huf⟩, hu.prop.2⟩
-
-end LocallyFinite
-
 section Real
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K L : SimplicialComplex ℝ E}
   {s t σ : Finset E} {x : E} {k : ℕ}
-
-/-- **Near a point of an open face, a locally finite complex is covered by the faces through that
-face.** If `L` is locally finite, `t` is a face of `L` and `x` lies in the intrinsic interior of
-the convex hull of `t`, then every point of the space of `L` close enough to `x` lies in the
-convex hull of a face of `L` containing `t`.
-
-A face of `L` whose convex hull contains `x` contains `t`: this is
-`subset_of_mem_intrinsicInterior_of_mem_convexHull`. -/
-theorem biUnion_convexHull_mem_nhdsWithin_space
-    (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E))
-    (ht : t ∈ L.faces) (hx : x ∈ intrinsicInterior ℝ (convexHull ℝ (t : Set E))) :
-    (⋃ s ∈ L.faces, ⋃ (_ : t ⊆ s), convexHull ℝ (s : Set E)) ∈ 𝓝[L.space] x := by
-  -- Close to `x`, a face whose convex hull contains the point also contains `x` in its hull, so
-  -- it contains `t`.
-  filter_upwards [nhdsWithin_le_nhds
-      (hL.eventually_subset (fun f => f.val.finite_toSet.isClosed_convexHull ℝ) x),
-    self_mem_nhdsWithin] with y hy hyL
-  obtain ⟨f, hf, hyf⟩ := mem_iUnion₂.1 hyL
-  exact mem_iUnion₂.2 ⟨f, hf, mem_iUnion.2
-    ⟨subset_of_mem_intrinsicInterior_of_mem_convexHull ht hf hx (hy (a := ⟨f, hf⟩) hyf), hyf⟩⟩
-
-/-- If `s` is a maximal face of a locally finite complex `L` and `x` lies in the intrinsic
-interior of the convex hull of `s`, then every point of the space of `L` close enough to `x` lies
-in the convex hull of `s`. -/
-theorem convexHull_mem_nhdsWithin_space_of_maximal
-    (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E))
-    (hs : Maximal (· ∈ L.faces) s) (hx : x ∈ intrinsicInterior ℝ (convexHull ℝ (s : Set E))) :
-    convexHull ℝ (s : Set E) ∈ 𝓝[L.space] x :=
-  mem_of_superset (biUnion_convexHull_mem_nhdsWithin_space hL hs.prop hx) <|
-    iUnion₂_subset fun f hf => iUnion_subset fun hsf => by rw [(hs.2 hf hsf).antisymm hsf]
 
 /-- In a locally finite subdivision `L` of `K`, a maximal face `s` of `L` has at least as many
 vertices as any face `t` of `K` whose convex hull contains that of `s`. -/
@@ -389,8 +329,7 @@ theorem IsSubdivision.isPure_iff (h : L.IsSubdivision K)
   -- maximality, so its `k + 1` affinely independent vertices lie in the affine span of `σ`.
   obtain ⟨u, hu, τ, hτ, hστ, huτ⟩ := h.exists_maximal_convexHull_subset hL hσ.prop
   rw [(hσ.2 hτ hστ).antisymm hστ] at huτ
-  exact hLk.card_eq_of_maximal hu ▸ (L.indep hu.prop).card_le_card_of_subset_affineSpan
-    ((subset_convexHull ℝ _).trans (huτ.trans (convexHull_subset_affineSpan _)))
+  exact hLk.card_eq_of_maximal hu ▸ L.card_le_card_of_convexHull_subset hu.prop huτ
 
 /-- In a locally finite subdivision `L` of a pure `k`-dimensional complex `K`, `L` has a face with
 `k + 1` vertices exactly when `K` has. -/
@@ -449,6 +388,18 @@ theorem IsSubdivision.convexHull_subset_biUnion_card_eq (h : L.IsSubdivision K)
   obtain ⟨t, htL, hst, htk, htσ⟩ :=
     h.exists_coface_of_convexHull_subset hL hσ hσk hsL (hsA.trans hA)
   exact mem_iUnion₂.2 ⟨t, ⟨htL, htk, htσ⟩, convexHull_mono (Finset.coe_subset.2 hst) hxs⟩
+
+/-- **A `k`-simplex contains a `k`-simplex of a subdivision.** Let `L` be a locally finite
+subdivision of `K`, and `σ` a face of `K` with `k + 1` vertices. Some face of `L` with `k + 1`
+vertices has its convex hull in that of `σ`. -/
+theorem IsSubdivision.exists_card_eq_and_convexHull_subset (h : L.IsSubdivision K)
+    (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E)) (hσ : σ ∈ K.faces)
+    (hσk : σ.card = k + 1) :
+    ∃ t ∈ L.faces, t.card = k + 1 ∧ convexHull ℝ (t : Set E) ⊆ convexHull ℝ (σ : Set E) := by
+  obtain ⟨v, hv⟩ := K.nonempty_of_mem_faces hσ
+  obtain ⟨t, ⟨ht, htk, htσ⟩, -⟩ :=
+    mem_iUnion₂.1 (h.convexHull_subset_biUnion_card_eq hL hσ hσk (subset_convexHull ℝ _ hv))
+  exact ⟨t, ht, htk, htσ⟩
 
 end Real
 
