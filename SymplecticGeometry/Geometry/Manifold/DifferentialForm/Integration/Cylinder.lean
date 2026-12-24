@@ -48,7 +48,7 @@ Tau Ceti's constructor `TauCeti.IsSmoothCylinder.mk`.
 
 public section
 
-open Set unitInterval
+open Set
 open scoped Manifold ContDiff
 
 namespace TauCeti
@@ -65,6 +65,8 @@ theorem isSmoothCylinder_comp_fst {ℓ : ℝ → M} (hℓ : ContMDiff 𝓘(ℝ) 
   IsSmoothCylinder.mk (hℓ.comp contDiff_fst.contMDiff) h₀ h₁ fun _ _ ↦ rfl
 
 end TauCeti
+
+open unitInterval
 
 namespace ContinuousMap.Homotopy
 
