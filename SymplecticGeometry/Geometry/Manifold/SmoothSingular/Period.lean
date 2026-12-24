@@ -11,6 +11,7 @@ public import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Sphere
 public import TauCeti.Geometry.Manifold.Morse.CWModel
 public import TauCeti.Geometry.Manifold.SmoothSingular.Period
+public import SymplecticGeometry.Geometry.Manifold.SmoothSingular.SingularHomologyPeriod
 import SymplecticGeometry.AlgebraicTopology.Homotopy.LoopSpace.DoubleLoop
 import SymplecticGeometry.Geometry.Manifold.SmoothSingular.Rectangle
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder.Reflection
@@ -20,7 +21,9 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder.Reflectio
 
 This file adds to Tau Ceti's `TauCeti.closedFormHomologyPeriod`, the periods
 `H_p(M; ℤ) →+ ℝ` of a closed smooth real `p`-form `φ`, a statement about their size and their
-values on the Hurewicz classes of spheres.
+values on the Hurewicz classes of spheres, also for the same periods as the additive map
+`TauCeti.closedFormSingularHomologyPeriod` on the group of the singular homology functor, where
+Tau Ceti's Hurewicz classes lie.
 
 ## Main results
 
@@ -28,8 +31,9 @@ values on the Hurewicz classes of spheres.
   periods of a closed form form a countable subset of `ℝ`.
 * `TauCeti.closedFormHomologyPeriod_hurewiczIntHom`: on the Hurewicz class of `a ∈ π₂(M, x)`, the
   period of a closed two-form is minus its integral `TauCeti.sphereIntegralHom` over `a`.
-* `TauCeti.neg_closedFormHomologyPeriod_hurewiczIntHom`: the same, for the additive map
-  `-closedFormHomologyPeriod φ` read on `H₂(M; ℤ)` as `singularHomologyFunctor` gives it.
+* `TauCeti.closedFormSingularHomologyPeriod_hurewiczIntHom` and
+  `TauCeti.neg_closedFormSingularHomologyPeriod_hurewiczIntHom`: the same, for
+  `closedFormSingularHomologyPeriod φ` and its negative.
 
 The manifold has the homotopy type of a finite CW complex (`TauCeti.FiniteCWType.of_isManifold`),
 so `H_p(M; ℤ)` is a finitely generated abelian group
@@ -107,22 +111,27 @@ theorem closedFormHomologyPeriod_hurewiczIntHom (φ : closedForms I M 2) (x : M)
   rw [hf, IsSmoothSphere.genLoop_apply, Function.comp_apply, Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_fin_one]
 
-/-- **Minus the period of a closed two-form on the Hurewicz class of a sphere** is the integral of
-the form over the sphere: `-closedFormHomologyPeriod φ`, read on the integral singular homology
-`H₂(M; ℤ)` of `AlgebraicTopology.singularHomologyFunctor`, sends the Hurewicz class of
-`a ∈ π₂(M, x)` to `TauCeti.sphereIntegralHom` of `φ` on `a`. -/
-theorem neg_closedFormHomologyPeriod_hurewiczIntHom (φ : closedForms I M 2) (x : M)
+/-- **The period of a closed two-form on the Hurewicz class of a sphere**, for the period
+`TauCeti.closedFormSingularHomologyPeriod` on the group of the singular homology functor, where
+the Hurewicz classes lie: it is minus the integral `TauCeti.sphereIntegralHom` of the form over
+`a ∈ π₂(M, x)`. -/
+@[simp]
+theorem closedFormSingularHomologyPeriod_hurewiczIntHom (φ : closedForms I M 2) (x : M)
     (a : Additive (π_ 2 M x)) :
-    (-closedFormHomologyPeriod φ :
-        ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
-          (ModuleCat.of ℤ ℤ)).obj (TopCat.of M)
-        →+ ℝ) (HomotopyGroup.hurewiczIntHom M x 1 a) =
+    closedFormSingularHomologyPeriod φ (HomotopyGroup.hurewiczIntHom M x 1 a) =
+      -sphereIntegralHom x (SmoothForm.isSmoothForm_of_leInfty φ.val 1)
+        ((mem_closedForms I _).mp φ.property) a := by
+  rw [closedFormSingularHomologyPeriod_apply, closedFormHomologyPeriod_hurewiczIntHom]
+
+/-- **Minus the period of a closed two-form on the Hurewicz class of a sphere** is the integral of
+the form over the sphere: `-closedFormSingularHomologyPeriod φ` sends the Hurewicz class of
+`a ∈ π₂(M, x)` to `TauCeti.sphereIntegralHom` of `φ` on `a`. -/
+theorem neg_closedFormSingularHomologyPeriod_hurewiczIntHom (φ : closedForms I M 2) (x : M)
+    (a : Additive (π_ 2 M x)) :
+    (-closedFormSingularHomologyPeriod φ) (HomotopyGroup.hurewiczIntHom M x 1 a) =
       sphereIntegralHom x (SmoothForm.isSmoothForm_of_leInfty φ.val 1)
-        ((mem_closedForms I _).mp φ.property) a :=
-  -- `closedFormHomologyPeriod_hurewiczIntHom` is stated on `((singularChains ℤ).obj _).homology`,
-  -- and the Hurewicz class here on `((singularHomologyFunctor _ 2).obj _).obj _`, a type that
-  -- agrees with it only after unfolding the functor, so `rw` cannot match it.
-  (AddMonoidHom.neg_apply _ _).trans (by erw [closedFormHomologyPeriod_hurewiczIntHom, neg_neg])
+        ((mem_closedForms I _).mp φ.property) a := by
+  rw [AddMonoidHom.neg_apply, closedFormSingularHomologyPeriod_hurewiczIntHom, neg_neg]
 
 end TauCeti
 

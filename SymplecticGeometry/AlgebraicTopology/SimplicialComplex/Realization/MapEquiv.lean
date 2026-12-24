@@ -28,11 +28,11 @@ barycentric coordinates forward along `e`, and its inverse pulls them back.
 
 ## Implementation notes
 
-`realizationMapEquiv` is Tau Ceti's `PreAbstractSimplicialComplex.realizationRelabelingHomeomorph`
-for an equivalence, followed by the identification of the polyhedron of the whole image complex
-with its realization, as in the proof of Tau Ceti's `TauCeti.IsTriangulable.lift_of_compactSpace`.
-`realizationEquivOfMapEq` is built in the same way, with `Homeomorph.subtypeUnivEquiv` for that
-identification.
+`realizationEquivOfMapEq` is Tau Ceti's
+`PreAbstractSimplicialComplex.realizationRelabelingHomeomorph` for an equivalence, followed by
+the identification `Homeomorph.subtypeUnivEquiv` of the polyhedron of the whole complex `L` with
+its realization, as in the proof of Tau Ceti's `TauCeti.IsTriangulable.lift_of_compactSpace`.
+`realizationMapEquiv` is its case `L := K.mapEquiv e`.
 
 ## References
 
@@ -43,8 +43,6 @@ identification.
 public section
 
 noncomputable section
-
-open Set
 
 namespace AbstractSimplicialComplex
 
@@ -72,35 +70,6 @@ set is a face of `K`. -/
 @[simp]
 theorem image_mem_mapEquiv_iff {τ : Finset ι} : τ.image e ∈ K.mapEquiv e ↔ τ ∈ K :=
   PreAbstractSimplicialComplex.image_mem_map_iff e.injective
-
-/-- The homeomorphism from the realization of `K` onto that of its image under an equivalence `e`
-of vertices: it pushes barycentric coordinates forward along `e`
-(`AbstractSimplicialComplex.realizationMapEquiv_apply_val`), and its inverse pulls them back
-(`AbstractSimplicialComplex.realizationMapEquiv_symm_apply_val`). -/
-def realizationMapEquiv : Realization K ≃ₜ Realization (K.mapEquiv e) :=
-  (K.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph (L := K.mapEquiv e)
-    (R := (K.mapEquiv e).toPreAbstractSimplicialComplex) e.toEmbedding rfl rfl le_rfl).trans
-    ((Homeomorph.setCongr (s := {y : Realization (K.mapEquiv e) |
-        y.val.support ∈ (K.mapEquiv e).toPreAbstractSimplicialComplex}) (t := univ)
-      (Set.eq_univ_of_forall (support_mem (K.mapEquiv e)))).trans (Homeomorph.Set.univ _))
-
-/-- The homeomorphism `realizationMapEquiv K e` pushes barycentric coordinates forward
-along `e`. -/
-@[simp]
-theorem realizationMapEquiv_apply_val (x : Realization K) :
-    (K.realizationMapEquiv e x).val = Finsupp.mapDomain e x.val := by
-  -- The set-congruence transports do not move the underlying point.
-  exact K.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph_val
-    (L := K.mapEquiv e) e.toEmbedding rfl rfl le_rfl x
-
-/-- The inverse of `realizationMapEquiv K e` pulls barycentric coordinates back along `e`. -/
-@[simp]
-theorem realizationMapEquiv_symm_apply_val (y : Realization (K.mapEquiv e)) :
-    ((K.realizationMapEquiv e).symm y).val =
-      Finsupp.comapDomain e y.val e.injective.injOn := by
-  -- The set-congruence transports do not move the underlying point.
-  exact K.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph_symm_val
-    (L := K.mapEquiv e) e.toEmbedding rfl rfl le_rfl _
 
 /-- Tau Ceti's `Homeomorph.cast` between the realizations of two equal complexes on the same
 vertex type keeps barycentric coordinates. -/
@@ -144,6 +113,29 @@ theorem realizationEquivOfMapEq_symm_apply_val
     Homeomorph.subtypeUnivEquiv_symm_apply]
   exact K.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph_symm_val e.toEmbedding h
     rfl le_rfl _
+
+variable (K e)
+
+/-- The homeomorphism from the realization of `K` onto that of its image under an equivalence `e`
+of vertices: the case `L := K.mapEquiv e` of `realizationEquivOfMapEq`. It pushes barycentric
+coordinates forward along `e` (`AbstractSimplicialComplex.realizationMapEquiv_apply_val`), and
+its inverse pulls them back (`AbstractSimplicialComplex.realizationMapEquiv_symm_apply_val`). -/
+def realizationMapEquiv : Realization K ≃ₜ Realization (K.mapEquiv e) :=
+  realizationEquivOfMapEq (toPreAbstractSimplicialComplex_mapEquiv K e).symm
+
+/-- The homeomorphism `realizationMapEquiv K e` pushes barycentric coordinates forward
+along `e`. -/
+@[simp]
+theorem realizationMapEquiv_apply_val (x : Realization K) :
+    (K.realizationMapEquiv e x).val = Finsupp.mapDomain e x.val := by
+  rw [realizationMapEquiv, realizationEquivOfMapEq_apply_val]
+
+/-- The inverse of `realizationMapEquiv K e` pulls barycentric coordinates back along `e`. -/
+@[simp]
+theorem realizationMapEquiv_symm_apply_val (y : Realization (K.mapEquiv e)) :
+    ((K.realizationMapEquiv e).symm y).val =
+      Finsupp.comapDomain e y.val e.injective.injOn := by
+  rw [realizationMapEquiv, realizationEquivOfMapEq_symm_apply_val]
 
 end AbstractSimplicialComplex
 
