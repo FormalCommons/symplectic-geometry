@@ -47,7 +47,7 @@ can be inserted at will.
 ## References
 
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
-  §5.1, for the count of the components of a stable map of bounded energy.
+  Chapter 5, for stable maps and the count of the components of a stable map of bounded energy.
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], §10, for Floer trajectories.
 -/
