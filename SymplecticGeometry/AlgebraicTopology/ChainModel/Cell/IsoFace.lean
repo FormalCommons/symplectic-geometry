@@ -52,6 +52,8 @@ compatibility of the isomorphisms of MF-sets with faces does [Pardon2016, §8.7.
   read through `PLCell.faceTopIso`.
 * `PLCell.Iso.face_face`: the face of a face of an isomorphism is a face of the isomorphism, read
   through `PLCell.faceFaceIso`.
+* `PLCell.Iso.face_faceTopIso`: the faces of `PLCell.faceTopIso` are the isomorphisms
+  `PLCell.faceFaceIso` of the faces of the face at the greatest stratum.
 
 ## References
 
@@ -195,6 +197,16 @@ theorem face_face (f : X ⟶ Y) (s : X.Idx) (t : (X.face s).Idx) :
     face (face f s) t ≫ Y.faceFaceIso (Iso.idxIso f s) (Iso.idxIso (face f s) t) ≫
       eqToHom (congrArg Y.face (face_idxIso_apply_coe f s t)) =
       X.faceFaceIso s t ≫ face f t.val := by
+  refine ConcreteCategory.hom_ext _ _ fun x => Subtype.ext ?_
+  simp
+
+/-- The face at `t` of the isomorphism `faceTopIso` from the face of `X` at `⊤` to `X`, followed
+by the isomorphism `eqToHom` between the faces of `X` at `faceTopIso.idxIso t` and at `t.val`, is
+the isomorphism `faceFaceIso` from the face at `t` of the face at `⊤` to the face of `X` at
+`t.val`. -/
+theorem face_faceTopIso (X : PLCell.{u}) (t : (X.face ⊤).Idx) :
+    face X.faceTopIso t ≫ eqToHom (congrArg X.face (X.faceTopIso_idxIso_apply t)) =
+      X.faceFaceIso ⊤ t := by
   refine ConcreteCategory.hom_ext _ _ fun x => Subtype.ext ?_
   simp
 

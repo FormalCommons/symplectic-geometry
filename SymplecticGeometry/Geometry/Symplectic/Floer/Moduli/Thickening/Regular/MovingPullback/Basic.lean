@@ -57,8 +57,7 @@ charts at the points `x.b α` (`SymplecticGeometry.CurveChart.Unfolding`):
   the frozen term. It is the moving pullback
   `SymplecticGeometry.CurveChart.Unfolding.movingPullback`, which stable maps share, for the
   constant map with value `y` and the set `x.divisorPoints α u s`, so its API applies to it. It
-  is linear in the vector `e` (`SymplecticGeometry.Floer.ThickenedTrajectory.movingPullback_add`,
-  `SymplecticGeometry.Floer.ThickenedTrajectory.movingPullback_smul`), bundled as
+  is linear in the vector `e`, bundled as
   `SymplecticGeometry.Floer.ThickenedTrajectory.movingPullbackLinearMap`, and followed by a
   continuous linear map out of the tangent space at `y` as
   `SymplecticGeometry.Floer.ThickenedTrajectory.compMovingPullbackLinearMap`, and for a pair that
@@ -105,21 +104,14 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
   [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
 
 variable [I.Boundaryless] [CompactSpace M] [T2Space M] {hω : ω.IsSymplectic}
-  {area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
-    (TopCat.of M) →+ ℝ}
-  {harea : ∀ y a, area (hurewiczIntHom M y 1 a) =
-    sphereIntegralHom y (SmoothForm.isSmoothForm_of_leInfty ω 1)
-      ((SmoothForm.isClosed_def ω).1 hω.isClosed) a}
-  {chern : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
-    (TopCat.of M) →+ ℤ}
-  {hc : ∀ y a, chern (hurewiczIntHom M y 1 a) = hω.isNondegenerate.firstChernHom y a}
+  {R : ReferenceLoops I ω} {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)}
 
 namespace ThickenedTrajectory
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
-  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
+  {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
+  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {h} {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
   (x : ThickenedTrajectory σ p q β h 𝔰 A) (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)) (α : A)
 
@@ -272,22 +264,6 @@ theorem movingPullback_zero (u : x.domain.punctured → M) (s : x.domain.punctur
     (y : M) : x.movingPullback w α 0 u s z y = 0 := by
   simp only [movingPullback, map_zero, ZeroMemClass.coe_zero,
     CurveChart.Unfolding.movingPullback_zero]
-
-/-- The moving term is additive in the vector of the obstruction space. -/
-theorem movingPullback_add (e e' : α.val.2.E) (u : x.domain.punctured → M)
-    (s : x.domain.punctured → Fin n → ℝ)
-    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
-    (y : M) :
-    x.movingPullback w α (e + e') u s z y =
-      x.movingPullback w α e u s z y + x.movingPullback w α e' u s z y := by
-  simp only [movingPullback, map_add, Submodule.coe_add, CurveChart.Unfolding.movingPullback_add]
-
-/-- The moving term is homogeneous in the vector of the obstruction space. -/
-theorem movingPullback_smul (t : ℝ) (e : α.val.2.E) (u : x.domain.punctured → M)
-    (s : x.domain.punctured → Fin n → ℝ)
-    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
-    (y : M) : x.movingPullback w α (t • e) u s z y = t • x.movingPullback w α e u s z y := by
-  simp only [movingPullback, map_smul, Submodule.coe_smul, CurveChart.Unfolding.movingPullback_smul]
 
 /-- The moving term (`ThickenedTrajectory.movingPullback`) of a datum at a point `z` of its
 segment, for a map `u`, a simplex coordinate `s` and a target point `y`, as a linear map of the

@@ -112,6 +112,9 @@ morphisms of MF-sets in `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.C
 * `SymplecticGeometry.MFSet.chains_d_chainsLof`,
   `SymplecticGeometry.MFSet.chains_d_chainsLof_tmul`: the differential of the chains over `R` on
   the summand of a generator.
+* `SymplecticGeometry.MFSet.extendScalars_map_chainsXIso_inv`: read through
+  `SymplecticGeometry.MFSet.chainsXIso`, the extension of scalars of a linear map between modules
+  of chains over `ℤ` is its base change.
 * `SymplecticGeometry.MFSet.chains_d_chainsXIso_inv`: the differential of the chains over `R` is
   the base change of the differential over `ℤ`.
 * `SymplecticGeometry.MFSet.chainsLof_eq_of_idx_eq`: the inclusions over `R` of the summands of
@@ -781,16 +784,26 @@ theorem chainsXIso_def (n : ℕ) :
     Y.chainsXIso X R n = ModuleCat.extendScalarsAlgebraMapIso (ModuleCat.of ℤ (Y.intChains X n)) :=
   (rfl)
 
+/-- The extension of scalars to `R` of a `ℤ`-linear map `φ` between modules of chains over `ℤ`,
+read through `SymplecticGeometry.MFSet.chainsXIso`, is the base change of `φ` to `R`. -/
+theorem extendScalars_map_chainsXIso_inv {Z : MFSet.{u}} {X' : Type v} [TopologicalSpace X']
+    {m n : ℕ} (φ : Y.intChains X m →ₗ[ℤ] Z.intChains X' n) (x : R ⊗[ℤ] Y.intChains X m) :
+    ((ModuleCat.extendScalars (algebraMap ℤ R)).map (ModuleCat.ofHom φ)).hom
+        ((Y.chainsXIso X R m).inv x) =
+      (Z.chainsXIso X' R n).inv (φ.baseChange R x) := by
+  rw [chainsXIso_def, chainsXIso_def]
+  exact (LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
+    (ModuleCat.extendScalarsAlgebraMapIso_inv_naturality (S := R)
+      (ModuleCat.ofHom φ : ModuleCat.of ℤ (Y.intChains X m) ⟶ ModuleCat.of ℤ (Z.intChains X' n))))
+    x).symm
+
 /-- The differential of the chains over `R`, read through `SymplecticGeometry.MFSet.chainsXIso`,
 is the base change of the differential over `ℤ`. -/
 theorem chains_d_chainsXIso_inv (n : ℕ) (x : R ⊗[ℤ] Y.intChains X (n + 1)) :
     ((Y.chains X R).d (n + 1) n).hom ((Y.chainsXIso X R (n + 1)).inv x) =
       (Y.chainsXIso X R n).inv ((Y.intDifferential X n).baseChange R x) := by
-  rw [chains_d, intChainComplex_d, chainsXIso_def, chainsXIso_def]
-  exact (LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
-    (ModuleCat.extendScalarsAlgebraMapIso_inv_naturality (S := R)
-      (ModuleCat.ofHom (Y.intDifferential X n) :
-        ModuleCat.of ℤ (Y.intChains X (n + 1)) ⟶ ModuleCat.of ℤ (Y.intChains X n)))) x).symm
+  rw [chains_d, intChainComplex_d]
+  exact extendScalars_map_chainsXIso_inv _ x
 
 variable (R) in
 /-- The inclusion of the summand of a generator `g` into the chains over `R` of its degree: the
