@@ -1,0 +1,143 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.AlgebraicTopology.TopologicalSimplex
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Basic
+import TauCeti.AlgebraicTopology.TopologicalSimplex
+
+/-!
+# The standard simplex of the chain model as Mathlib's topological simplex
+
+The standard `n`-simplex `SymplecticGeometry.PLCell.simplex n` of the chain model has the points
+of `Convexity.StdSimplex ℝ (ULift (Fin (n + 1)))`, while Mathlib's topological simplex
+`SimplexCategory.toTop.obj ⦋n⦌`, the source of singular simplices, is the `ULift` of
+`Convexity.StdSimplex ℝ (Fin (n + 1))`. Pushing the weights forward along `ULift.down`
+(Tau Ceti's `Equiv.stdSimplexHomeomorph` along `Equiv.ulift`) and lifting the result to the
+`ULift` (Mathlib's `Homeomorph.ulift`) gives a homeomorphism between the two
+(`SymplecticGeometry.PLCell.simplexHomeomorphToTop`), which keeps the barycentric coordinates.
+Tau Ceti's `TauCeti.SSet.stdSimplex.sdRealizationHomeomorph` ends with the same reindexing along
+`Equiv.ulift`.
+
+For `i : Fin (n + 2)`, the increasing enumeration of the vertices of the face
+`SymplecticGeometry.PLCell.simplexFacet i` of `PLCell.simplex (n + 1)` opposite to the vertex `i`
+is `Fin.succAbove i` (`SymplecticGeometry.PLCell.simplexEnum_simplexFacet`), so the inclusion of
+the face, read on `PLCell.simplex n` through the inverse of `PLCell.simplexFaceIso`, is Mathlib's
+face map `SimplexCategory.toTop.map (SimplexCategory.δ i)` under the homeomorphisms above
+(`SymplecticGeometry.PLCell.simplexHomeomorphToTop_inv_simplexFaceIso_simplexFacet`). This is
+what makes the codimension-one faces of a simplex of the simplicial MF-set the faces of the
+corresponding singular simplex [Pardon2016, §8.7].
+
+## Main definitions
+
+* `SymplecticGeometry.PLCell.simplexHomeomorphToTop n`: the homeomorphism from the standard
+  `n`-simplex of the chain model to Mathlib's topological `n`-simplex.
+
+## Main results
+
+* `SymplecticGeometry.PLCell.weights_down_simplexHomeomorphToTop_apply`,
+  `SymplecticGeometry.PLCell.weights_simplexHomeomorphToTop_symm_apply`: the homeomorphism keeps
+  the barycentric coordinates.
+* `SymplecticGeometry.PLCell.simplexHomeomorphToTop_inv_simplexFaceIso_simplexFacet`: the
+  inclusion of the face opposite to `i` is Mathlib's face map `toTop.map (δ i)`.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory Simplicial
+
+namespace SymplecticGeometry
+
+namespace PLCell
+
+universe u
+
+/-! ### The homeomorphism with Mathlib's topological simplex -/
+
+/-- The **standard `n`-simplex of the chain model is Mathlib's topological `n`-simplex**: the
+weights of a point, indexed by `ULift (Fin (n + 1))`, are pushed forward along `ULift.down`
+(`Equiv.stdSimplexHomeomorph` along `Equiv.ulift`), and the resulting point of
+`Convexity.StdSimplex ℝ (Fin (n + 1))` is lifted to `SimplexCategory.toTop.obj ⦋n⦌` (the inverse of
+`Homeomorph.ulift`). -/
+def simplexHomeomorphToTop (n : ℕ) :
+    simplex.{u} n ≃ₜ SimplexCategory.toTop.{u}.obj ⦋n⦌ :=
+  Equiv.ulift.stdSimplexHomeomorph.trans Homeomorph.ulift.symm
+
+/-- The homeomorphism with Mathlib's topological simplex pushes the weights forward along
+`ULift.down`. -/
+theorem down_simplexHomeomorphToTop_apply {n : ℕ} (x : simplex.{u} n) :
+    (simplexHomeomorphToTop n x).down =
+      Convexity.StdSimplex.map ULift.down
+        (x : Convexity.StdSimplex ℝ (ULift.{u} (Fin (n + 1)))) :=
+  congrFun (Equiv.coe_stdSimplexHomeomorph (R := ℝ) _) _
+
+/-- The inverse of the homeomorphism with Mathlib's topological simplex pushes the weights
+forward along `ULift.up`. -/
+theorem coe_simplexHomeomorphToTop_symm_apply {n : ℕ}
+    (y : SimplexCategory.toTop.{u}.obj ⦋n⦌) :
+    ((simplexHomeomorphToTop n).symm y : Convexity.StdSimplex ℝ (ULift.{u} (Fin (n + 1)))) =
+      Convexity.StdSimplex.map ULift.up y.down := by
+  rw [Homeomorph.symm_apply_eq]
+  refine ULift.ext ?_
+  rw [down_simplexHomeomorphToTop_apply, Convexity.StdSimplex.map_map]
+  exact (Convexity.StdSimplex.map_id _).symm
+
+/-- The homeomorphism with Mathlib's topological simplex keeps the barycentric coordinates. -/
+@[simp]
+theorem weights_down_simplexHomeomorphToTop_apply {n : ℕ} (x : simplex.{u} n) (i : Fin (n + 1)) :
+    Convexity.StdSimplex.weights (simplexHomeomorphToTop n x).down i =
+      Convexity.StdSimplex.weights (x : Convexity.StdSimplex ℝ (ULift.{u} (Fin (n + 1))))
+        ⟨i⟩ := by
+  rw [down_simplexHomeomorphToTop_apply]
+  exact Convexity.StdSimplex.weights_map_apply_of_injective ULift.down_injective _ ⟨i⟩
+
+/-- The inverse of the homeomorphism with Mathlib's topological simplex keeps the barycentric
+coordinates. -/
+@[simp]
+theorem weights_simplexHomeomorphToTop_symm_apply {n : ℕ}
+    (y : SimplexCategory.toTop.{u}.obj ⦋n⦌) (i : ULift.{u} (Fin (n + 1))) :
+    Convexity.StdSimplex.weights
+        ((simplexHomeomorphToTop n).symm y : Convexity.StdSimplex ℝ (ULift.{u} (Fin (n + 1)))) i =
+      Convexity.StdSimplex.weights y.down i.down := by
+  rw [coe_simplexHomeomorphToTop_symm_apply]
+  exact Convexity.StdSimplex.weights_map_apply_of_injective ULift.up_injective _ i.down
+
+/-! ### The faces of codimension one -/
+
+variable {n : ℕ}
+
+/-- **The codimension-one faces of the standard simplex are Mathlib's face maps.** For
+`i : Fin (n + 2)`, the standard `n`-simplex, identified with the face of the standard
+`(n + 1)`-simplex opposite to `i` by the inverse of `simplexFaceIso` and included into the
+`(n + 1)`-simplex, corresponds under the homeomorphisms `simplexHomeomorphToTop` with Mathlib's
+topological simplices to `SimplexCategory.toTop.map (SimplexCategory.δ i)`. -/
+theorem simplexHomeomorphToTop_inv_simplexFaceIso_simplexFacet (i : Fin (n + 2))
+    (x : simplex.{u} n) :
+    simplexHomeomorphToTop (n + 1)
+        (inv (simplexFaceIso (n + 1) (simplexFacet i))
+          (eqToHom (congrArg simplex.{u} (card_simplexFacet_sub_one i).symm) x)).val =
+      SimplexCategory.toTop.map (SimplexCategory.δ i) (simplexHomeomorphToTop n x) := by
+  refine ULift.ext ?_
+  rw [SimplexCategory.toTop_map_down, down_simplexHomeomorphToTop_apply,
+    down_simplexHomeomorphToTop_apply, coe_inv_simplexFaceIso_apply,
+    map_eqToHom_simplex_apply (card_simplexFacet_sub_one i).symm,
+    Convexity.StdSimplex.map_map, Convexity.StdSimplex.map_map]
+  refine congrArg (Convexity.StdSimplex.map · _) (funext fun j => ?_)
+  rw [simplexEnum_simplexFacet, Fin.cast_cast, Fin.cast_eq_self]
+  exact (SimplexCategory.δ_apply i j.down).symm
+
+end PLCell
+
+end SymplecticGeometry
+
+end

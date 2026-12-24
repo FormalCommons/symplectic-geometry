@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
+import SymplecticGeometry.Geometry.Manifold.Flow.TransverseSlice
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
 
@@ -29,6 +30,10 @@ or reaches `c` as a vector of the unstable or the stable subspace of `B`, as sma
 * Where the chart reads the unstable set of `c` in the kernel of `P`, the unstable coordinate
   moves with nonzero velocity along every orbit in that set other than the rest point, so near a
   point of the unstable axis other than `c` its level sets are sections transverse to the flow.
+* Near a point `B.read (y₀, 0)` at which the stable coordinate moves with nonzero velocity `d`,
+  the orbit of every nearby point crosses the affine slice `y₀ + H₀` of stable vectors, for a
+  complement `H₀` of `ℝ ∙ d`, at a small time that depends continuously on the point and is the
+  only small time at which it lies on that slice.
 
 In the gluing through several boxes, the first vector is where the chains leave a box and the
 second where they enter the next one.
@@ -55,6 +60,10 @@ second where they enter the next one.
   coordinate minus `z₀`, read in the kernel of `P`, at the point `B.read (0, z₀)` of the unstable
   axis, as `NegGradientBoxChart.contMDiffAt_readStable_and_isCompl_span_mvfderiv` gives them for
   the stable coordinate at an entrance point.
+* `SymplecticGeometry.NegGradientBoxChart.exists_continuousOn_readStable_flow_mem_iff`: the time
+  at which the orbit of a point near `B.read (y₀, 0)` crosses the slice `y₀ + H₀` of stable
+  vectors, from `Flow.exists_continuousOn_apply_flow_mem_of_isCompl` applied to the stable
+  coordinate minus `y₀`.
 
 ## References
 
@@ -316,6 +325,45 @@ theorem contMDiffAt_readUnstable_and_isCompl_span_mvfderiv {ρ : ℝ}
       fun h ↦ hz₀ ?_
     · rwa [B.apply_read hz, addL_apply_eq_add, map_zero, Submodule.coe_zero, zero_add]
     · rw [← hread, h, readUnstable_self]
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- **The orbits near an entrance point cross a slice of stable vectors.** Let `y₀` be a stable
+vector with `B.addL (y₀, 0)` in the target of `B.q`, `e = B.read (y₀, 0)`, and `d` the velocity at
+time `0` of the stable coordinate along the orbit of `e` under the negative gradient flow `φ`.
+Let `d ≠ 0`, and let `H₀` be a complement of the line `ℝ ∙ d` in the stable space. Then there are
+`ε > 0`, an open neighbourhood `U` of `e` and a time `t₀ : M → ℝ`, continuous on `U`, with
+`t₀ e = 0`, such that for every `p ∈ U`, `|t₀ p| < ε`, and for every time `s` with `|s| < ε`,
+the stable coordinate of `φ s p` lies in `y₀ + H₀` if and only if `s = t₀ p`. -/
+theorem exists_continuousOn_readStable_flow_mem_iff {y₀ : B.stable}
+    (hy₀t : B.addL (y₀, 0) ∈ B.q.target)
+    (hd : deriv (fun t ↦ B.readStable (negGradientFlow g hf t (B.read (y₀, 0)))) 0 ≠ 0)
+    {H₀ : Submodule ℝ B.stable}
+    (hH₀ : IsCompl (ℝ ∙ deriv (fun t ↦ B.readStable (negGradientFlow g hf t (B.read (y₀, 0)))) 0)
+      H₀) :
+    ∃ ε > (0 : ℝ), ∃ U : Set M, IsOpen U ∧ B.read (y₀, 0) ∈ U ∧ ∃ t₀ : M → ℝ,
+      t₀ (B.read (y₀, 0)) = 0 ∧ ContinuousOn t₀ U ∧
+      ∀ p ∈ U, |t₀ p| < ε ∧ ∀ s, |s| < ε →
+        (B.readStable (negGradientFlow g hf s p) - y₀ ∈ H₀ ↔ s = t₀ p) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  set e := B.read (y₀, 0)
+  -- The shifted stable coordinate `π = readStable - y₀` is `C¹` near `e` and vanishes at `e`.
+  have hπ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, B.stable) 1 (fun p ↦ B.readStable p - y₀) e :=
+    ((B.contMDiffOn_readStable.of_le one_le_two).contMDiffAt
+      (B.q.open_source.mem_nhds (B.read_mem_source hy₀t))).sub contMDiffAt_const
+  have hπe : B.readStable e - y₀ = 0 := by
+    rw [B.readStable_read hy₀t, sub_self]
+  -- Its derivative along `-∇f` is the velocity `d` of the stable coordinate along the orbit.
+  have hderiv : mvfderiv 𝓘(ℝ, E) (fun p ↦ B.readStable p - y₀) e
+      (-Manifold.mgradient 𝓘(ℝ, E) f e) =
+      deriv (fun t ↦ B.readStable (negGradientFlow g hf t e)) 0 := by
+    rw [mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow g hf
+      (hπ.mdifferentiableAt one_ne_zero), deriv_sub_const]
+  obtain ⟨ε, hε, U, hU, heU, t₀, ht₀e, ht₀U, ht₀⟩ :=
+    Flow.exists_continuousOn_apply_flow_mem_of_isCompl
+      (Manifold.contMDiff_neg_mgradient_one hf) (flowOf_neg_mgradient_eq_negGradientFlow g hf) hπ
+      (hπe ▸ H₀.zero_mem) (hderiv ▸ hd) (hderiv ▸ hH₀)
+  exact ⟨ε, hε, U, hU, heU, t₀, ht₀e, ht₀U, fun p hp ↦
+    ⟨(ht₀ p hp).1, fun s hs ↦ ⟨(ht₀ p hp).2.2 s hs, fun h ↦ h ▸ (ht₀ p hp).2.1⟩⟩⟩
 
 end NegGradientBoxChart
 
