@@ -1410,7 +1410,7 @@ definition of the Gromov topology.
    `α` whose chart lies in `𝒰` and a point of the zero set of `{α}` over
    the class of `x`; its regularity is not used. Pardon's sets around
    isomorphic stable maps agree (`GraphDatum.transport`,
-   `GraphDatum.graph_transport`, `GraphDatum.isRigid_transport_iff`), so
+   `GraphDatum.graph_transport`, `Presentation.isRigid_map_iff`), so
    `x` may be replaced by the stable map of a representative of that
    point. That representative gives the transversality of `x.u` to the
    divisor of `α`, an injective `z₀ : Fin α.r → Σ i, x.curve.X i` onto
