@@ -87,34 +87,6 @@ open CylinderIdx
 
 variable {n : ℕ}
 
-/-! ### Cylinders on standard simplices of equal dimensions -/
-
-/-- The isomorphism `eqToHom` between the cylinders on standard simplices of equal dimensions
-keeps the second coordinate. -/
-@[simp]
-theorem snd_eqToHom_cylinder_simplex_apply {m k : ℕ} (h : m = k) (p : (simplex.{u} m).cylinder) :
-    (eqToHom (congrArg (fun j => (simplex.{u} j).cylinder) h) p).2 = p.2 := by
-  subst h
-  rw [eqToHom_refl, id_apply]
-
-/-- The isomorphism `eqToHom` between the cylinders on standard simplices of equal dimensions
-acts on the first coordinate as `eqToHom` between the standard simplices. -/
-theorem fst_eqToHom_cylinder_simplex_apply {m k : ℕ} (h : m = k) (p : (simplex.{u} m).cylinder) :
-    (eqToHom (congrArg (fun j => (simplex.{u} j).cylinder) h) p).1 =
-      eqToHom (congrArg simplex.{u} h) p.1 := by
-  subst h
-  rw [eqToHom_refl, eqToHom_refl, id_apply, id_apply]
-
-/-- The isomorphism `eqToHom` between the cylinders on standard simplices of equal dimensions
-keeps the weights of the first coordinate, read through the cast of vertices. -/
-@[simp]
-theorem weights_fst_eqToHom_cylinder_simplex_apply {m k : ℕ} (h : m = k)
-    (p : (simplex.{u} m).cylinder) (i : ULift.{u} (Fin (k + 1))) :
-    Convexity.StdSimplex.weights (eqToHom (congrArg (fun j => (simplex.{u} j).cylinder) h) p).1 i =
-      Convexity.StdSimplex.weights (p.1 : Convexity.StdSimplex ℝ (ULift.{u} (Fin (m + 1))))
-        ⟨Fin.cast (congrArg (· + 1) h.symm) i.down⟩ := by
-  rw [fst_eqToHom_cylinder_simplex_apply h, weights_eqToHom_simplex_apply h]
-
 /-! ### The faces at the end `0` -/
 
 /-- **The face of the cylinder on the standard `n`-simplex at `V × {0}` is the standard simplex of
@@ -187,7 +159,8 @@ theorem cylinderFaceAtZeroSimplexIso_face_comp_simplexFaceIso
   refine ConcreteCategory.hom_ext _ _ fun x => ?_
   refine Convexity.StdSimplex.weights_inj.mp (Finsupp.ext fun i => ?_)
   rw [comp_apply, comp_apply, weights_eqToHom_simplex_apply
-      (congrArg (· - 1) (card_coe_cylinderFaceAtZeroSimplexIso_idxIso_apply ht)), weights_simplexFaceIso_apply,
+      (congrArg (· - 1) (card_coe_cylinderFaceAtZeroSimplexIso_idxIso_apply ht)),
+    weights_simplexFaceIso_apply,
     Iso.face_apply_coe, weights_cylinderFaceAtZeroSimplexIso_apply, comp_apply, comp_apply,
     weights_cylinderFaceAtZeroSimplexIso_apply, eqToHom_face_apply_coe ht, faceFaceIso_apply_coe]
   exact congrArg _ (simplexEnum_simplexEnum_of_simplexFaceIso_idxIso_eq V W
@@ -339,7 +312,8 @@ theorem cylinderFaceIntervalSimplexIso_face_comp_interval
   · rw [comp_apply, comp_apply, comp_apply, snd_eqToHom_cylinder_simplex_apply
         (congrArg (· - 1) (card_coe_simplexFaceIso_idxIso_apply V W)),
       snd_cylinderFaceIntervalSimplexIso_apply,
-      eqToHom_face_apply_coe (cylinderFaceIntervalSimplexIso_idxIso_interval ht), Iso.face_apply_coe,
+      eqToHom_face_apply_coe (cylinderFaceIntervalSimplexIso_idxIso_interval ht),
+      Iso.face_apply_coe,
       snd_cylinderFaceIntervalSimplexIso_apply, comp_apply, comp_apply,
       snd_cylinderFaceIntervalSimplexIso_apply, eqToHom_face_apply_coe ht,
       faceFaceIso_apply_coe]
@@ -422,6 +396,25 @@ theorem cylinderFaceIntervalSimplexIso_face_comp_atOne
     fun _ _ hab => (simplexEnum V).strictMono
       ((ρ.val.orderEmbOfFin _).strictMono (Fin.cast_strictMono hc hab))
   rw [← h]
+
+/-! `simp` computes the weights of the images of points under `cylinderFaceAtZeroSimplexIso V` and
+`cylinderFaceIntervalSimplexIso V`, and the second coordinate of the latter. -/
+
+example (x : (simplex.{u} n).cylinder.face (atZero V : (simplex.{u} n).CylinderIdx))
+    (i : ULift.{u} (Fin (V.val.card - 1 + 1))) :
+    Convexity.StdSimplex.weights (cylinderFaceAtZeroSimplexIso V x) i =
+      Convexity.StdSimplex.weights x.val.1 (simplexEnum V i) := by
+  simp
+
+example (p : (simplex.{u} n).cylinder.face (interval V : (simplex.{u} n).CylinderIdx))
+    (i : ULift.{u} (Fin (V.val.card - 1 + 1))) :
+    Convexity.StdSimplex.weights (cylinderFaceIntervalSimplexIso V p).1 i =
+      Convexity.StdSimplex.weights p.val.1 (simplexEnum V i) := by
+  simp
+
+example (p : (simplex.{u} n).cylinder.face (interval V : (simplex.{u} n).CylinderIdx)) :
+    (cylinderFaceIntervalSimplexIso V p).2 = p.val.2 := by
+  simp
 
 end PLCell
 
