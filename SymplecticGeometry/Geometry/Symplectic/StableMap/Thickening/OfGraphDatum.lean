@@ -407,12 +407,8 @@ theorem exists_continuousAt_toThickenedMap
     rw [hA α, LinearMap.zero_apply]
   -- The extra points of the marking by the points over the new marks `ζ · y` are the points that
   -- `y.u` sends into the divisor of `δ`.
-  have hm₂ (y : PresentedMap Jfam β A) (hyO : y ∈ O) :
-      Set.range (fun k ↦ (y.newMarking γ₀ (hpos y hyO)).point (.inr k)) =
-        transversePoints y.u δ.divisor := by
-    ext z
-    simp only [newMarking_point_inr, Set.mem_range, mem_transversePoints, hiff y hyO z]
-    exact exists_congr fun k ↦ eq_comm.trans (y.eq_newMarkPoint_iff γ₀ (hpos y hyO))
+  have hm₂ (y : PresentedMap Jfam β A) (hyO : y ∈ O) :=
+    y.range_newMarking_point_inr γ₀ (hpos y hyO) (hiff y hyO)
   -- The thickened map over `{δ}` of a presented map of `O`.
   let Y (y : PresentedMap Jfam β A) (hyO : y ∈ O) : ThickenedMap Jfam β {δ} :=
     y.toThickenedMap (hy y) δ (hTO y hyO) (y.newMarking γ₀ (hpos y hyO))

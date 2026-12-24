@@ -171,12 +171,8 @@ theorem ThickenedMap.exists_restrict_eq_transition {B : Finset (Datum I M g n)} 
     (hO : ∀ γ hγ, ⟨_, hp γ hγ⟩ ∈ (t γ hγ).O) :
     ∃ (y : ThickenedMap Jfam β B) (hz : ∀ γ : B, γ.val ∉ A → y.e γ = 0), y.restrict h hz = x ∧
       y.FollowsTransitions h α ζ t := by
-  have hm₂ (γ : B) (hγ : γ.val ∉ A) :
-      Set.range (fun k ↦ (x.newMarking α (hp γ hγ)).point (.inr k)) =
-        transversePoints x.u γ.val.divisor := by
-    ext z
-    simp only [PresentedMap.newMarking_point_inr, Set.mem_range, mem_transversePoints, hiff γ hγ z]
-    exact exists_congr fun k ↦ eq_comm.trans (x.eq_newMarkPoint_iff α (hp γ hγ))
+  have hm₂ (γ : B) (hγ : γ.val ∉ A) :=
+    x.range_newMarking_point_inr α (hp γ hγ) (hiff γ hγ)
   set y := x.extend h hT (fun γ hγ ↦ x.newMarking α (hp γ hγ))
     (fun γ hγ i ↦ x.newMarking_point_inl α (hp γ hγ) i) hm₂
     (fun γ hγ ↦ (t γ hγ).base ⟨_, hO γ hγ⟩)
