@@ -470,6 +470,8 @@ theorem finsum_sphericalClass_map_spherePoint :
 /-- **The pre-trajectory of a bubbling limit**: the map `L.map` on the domain of the limit, with
 the flow line of the level `i` on the cylinder `i` and the periodic solutions `γ j` of the levels
 at the punctures. -/
+-- Exposed so that other files see that its domain is `L.domain`, as the statements of the
+-- reading lemmas below need.
 @[expose] def toPreTrajectory : PreTrajectory σ γx γy β where
   domain := L.domain
   flowLine i := L.flowLine (Fin.cast (by rw [length_domain]) i)
