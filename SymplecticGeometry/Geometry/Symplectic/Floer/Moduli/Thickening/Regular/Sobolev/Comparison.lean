@@ -37,7 +37,7 @@ vectors of the obstruction spaces.
 * `Floer.ThickenedTrajectory.cylinderLinearization_eq_floerLinearization_add`: the cylinder
   linearization is `floerLinearization cov` applied to `v.cylinderVariation i`, plus the term of
   order zero `x.cylinderFrozenDeriv i z cov` applied to `v.cylinderVariation i z`, plus
-  `cylinderFiniteTerm` of the variation at the extra marks, `deriv v.c 0` and `deriv v.e 0`.
+  `cylinderFiniteTerm` of the variation at the extra marks, `deriv v.χ 0` and `deriv v.e 0`.
 
 The term of order zero is the covariant derivative in the target point of the frozen
 perturbation terms. It depends on `cov`, as `floerLinearization cov` does at a map that does not
@@ -218,7 +218,7 @@ private theorem alongCurve_frozenPart
 private theorem sectionLinearization_markPart :
     sectionLinearization 𝓘(ℝ) (F := E) (E := fun y : M ↦ TangentSpace I y)
         (fun τ ↦ v.u τ (x.domain.cylinderPoint i z)) (v.markPart w i z) 0 (1 : ℝ) =
-      x.cylinderMarkL w i z (fun p ↦ v.mapVariation p, deriv v.c 0) := by
+      x.cylinderMarkL w i z (fun p ↦ v.mapVariation p, deriv v.χ 0) := by
   unfold markPart
   exact v.sectionLinearization_cylinderMarkTerms w i z
 
@@ -247,7 +247,7 @@ point of it, and `cov` a torsion-free connection on `M`. Then `x.cylinderLineari
 `ω.floerLinearization cov`, for the structure and the Hamiltonian of the flow line `x.flowLine i`,
 of the map `x.u` on the cylinder, applied to the cylinder variation `v.cylinderVariation i`, at
 `z`, plus `x.cylinderFrozenDeriv i z cov` applied to `v.cylinderVariation i z`, plus
-`x.cylinderFiniteTerm w i z` of the variation of the map at the extra marks, of `deriv v.c 0` and
+`x.cylinderFiniteTerm w i z` of the variation of the map at the extra marks, of `deriv v.χ 0` and
 of `deriv v.e 0`. -/
 theorem cylinderLinearization_eq_floerLinearization_add (v : x.Variation)
     (cov : CovariantDerivative I E (fun y : M ↦ TangentSpace I y)) (htor : cov.IsTorsionFree)
@@ -260,7 +260,7 @@ theorem cylinderLinearization_eq_floerLinearization_add (v : x.Variation)
             (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
             (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (v.cylinderVariation i) z +
           x.cylinderFrozenDeriv i z cov (v.cylinderVariation i z))
-        (x.cylinderFiniteTerm w i z ((fun p ↦ v.mapVariation p, deriv v.c 0), deriv v.e 0)) := by
+        (x.cylinderFiniteTerm w i z ((fun p ↦ v.mapVariation p, deriv v.χ 0), deriv v.e 0)) := by
   set γ : ℝ → M := fun τ ↦ v.u τ (x.domain.cylinderPoint i z)
   have hγ : MDifferentiableAt 𝓘(ℝ) I γ 0 :=
     (v.contMDiff_u_apply (x.domain.cylinderPoint i z)).mdifferentiableAt (by simp)

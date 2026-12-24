@@ -13,22 +13,22 @@ import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 # The velocity of the simplex coordinate in the directions of the flow lines
 
 Let `v` be a variation of a thickened Floer trajectory `x`. It moves the starting points of the
-flow lines along `τ ↦ v.c τ`, so by the chain rule the velocity at `0` of the simplex coordinate
+flow lines along `τ ↦ v.χ τ`, so by the chain rule the velocity at `0` of the simplex coordinate
 of the flow lines `v.flowLine τ` at a point `z` is the derivative of the simplex coordinate in
 the starting points (`Floer.TrajectoryDomain.simplexCoordDeriv`), at the starting points of the
-flow lines of `x`, applied to `deriv v.c 0`. The linearization of the thickened operator
+flow lines of `x`, applied to `deriv v.χ 0`. The linearization of the thickened operator
 ([Pardon2016], §10 and Appendix C) sees the motion of the flow lines through this velocity, which
-is linear in the directions `deriv v.c 0`.
+is linear in the directions `deriv v.χ 0`.
 
 ## Main results
 
 * `Floer.ThickenedTrajectory.Variation.hasDerivAt_simplexCoord_flowLine`: along a variation `v`,
   the velocity at `0` of the simplex coordinate of `v.flowLine τ` at `z` is
-  `x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) z (deriv v.c 0)`.
+  `x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) z (deriv v.χ 0)`.
 * `Floer.ThickenedTrajectory.Variation.hasDerivAt_displacement_simplexCoordDeriv` and
   `Floer.ThickenedTrajectory.Variation.mfderiv_displacement_apply_one`: the velocity at `0` of
   the displacement of a variation at `z` is the pair of the velocity of `τ ↦ v.u τ z`, read as a
-  vector of `E`, and `x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) z (deriv v.c 0)`.
+  vector of `E`, and `x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) z (deriv v.χ 0)`.
 
 ## References
 
@@ -69,46 +69,46 @@ variable (v : x.Variation)
 
 /-- **The velocity of the simplex coordinate along a variation.** At a point `z` of the punctured
 domain, the simplex coordinate of the flow lines `v.flowLine τ` has velocity
-`x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) z (deriv v.c 0)` at `τ = 0`. -/
+`x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) z (deriv v.χ 0)` at `τ = 0`. -/
 theorem hasDerivAt_simplexCoord_flowLine (z : x.domain.punctured) :
     HasDerivAt (fun τ ↦ x.domain.simplexCoord (v.flowLine τ) z)
-      (x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) z (deriv v.c 0)) 0 := by
-  have hv : HasDerivAt v.c (deriv v.c 0) 0 :=
-    (v.contDiff_c.differentiable (by simp) 0).hasDerivAt
-  have h := (v.c_zero ▸ x.domain.hasFDerivWithinAt_simplexCoordThrough z
+      (x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) z (deriv v.χ 0)) 0 := by
+  have hv : HasDerivAt v.χ (deriv v.χ 0) 0 :=
+    (v.contDiff_χ.differentiable (by simp) 0).hasDerivAt
+  have h := (v.χ_zero ▸ x.domain.hasFDerivWithinAt_simplexCoordThrough z
     fun i ↦ (x.flowLine i).apply_mem_orderPolytope 0).comp_hasDerivAt 0 hv
     (.of_forall fun τ i _ ↦ v.mem_orderPolytope τ i)
-  refine (v.c_zero ▸ h).congr_of_eventuallyEq (.of_forall fun τ ↦ ?_)
+  refine (v.χ_zero ▸ h).congr_of_eventuallyEq (.of_forall fun τ ↦ ?_)
   simp only [Function.comp_apply, ← TrajectoryDomain.simplexCoordThrough_apply_zero,
     flowLine_apply_zero]
 
 /-- At a point `z` of the punctured domain, the derivative at `0` of the simplex coordinate of
 the flow lines of a variation is
-`x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) z (deriv v.c 0)`. -/
+`x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) z (deriv v.χ 0)`. -/
 theorem deriv_simplexCoord_flowLine (z : x.domain.punctured) :
     deriv (fun τ ↦ x.domain.simplexCoord (v.flowLine τ) z) 0 =
-      x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) z (deriv v.c 0) :=
+      x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) z (deriv v.χ 0) :=
   (v.hasDerivAt_simplexCoord_flowLine z).deriv
 
 /-- **The velocity of the displacement of a variation.** At a point `z` of the punctured domain,
 the displacement `v.displacement z` has velocity at `0` the pair of the velocity of
 `τ ↦ v.u τ z` (`Variation.mapVariation`), read as a vector of `E`, and
-`x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) z (deriv v.c 0)`. -/
+`x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) z (deriv v.χ 0)`. -/
 theorem hasDerivAt_displacement_simplexCoordDeriv (z : x.domain.punctured) :
     HasDerivAt (v.displacement z)
       (v.mapVariation z,
-        x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) z (deriv v.c 0)) 0 := by
+        x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) z (deriv v.χ 0)) 0 := by
   rw [← v.deriv_simplexCoord_flowLine]
   exact v.hasDerivAt_displacement z
 
 /-- The velocity at `0` of the displacement of a variation at `z`, as a derivative of a map
 between manifolds, is the pair of the variation of `v.u` at `z` (`Variation.mapVariation`), read
 as a vector of `E`, and
-`x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) z (deriv v.c 0)`. -/
+`x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) z (deriv v.χ 0)`. -/
 theorem mfderiv_displacement_apply_one (z : x.domain.punctured) :
     mfderiv 𝓘(ℝ) 𝓘(ℝ, E × (Fin n → ℝ)) (v.displacement z) 0 1 =
       (v.mapVariation z,
-        x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) z (deriv v.c 0)) := by
+        x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) z (deriv v.χ 0)) := by
   rw [mfderiv_eq_fderiv, (v.hasDerivAt_displacement_simplexCoordDeriv z).hasFDerivAt.fderiv]
   simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
     NormedSpace.fromTangentSpace_apply, NormedSpace.fromTangentSpace_symm_apply]
