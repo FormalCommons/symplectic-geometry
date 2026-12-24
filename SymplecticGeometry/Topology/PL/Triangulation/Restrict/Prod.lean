@@ -145,41 +145,21 @@ def restrictProdSimplicialMap (hf : StrictMono f) (hg : StrictMono g)
       (s'.prod t').K.toPreAbstractSimplicialComplex where
   toFun := restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg'
   map_face' σ hσ := by
-    have hσ' := PreAbstractSimplicialComplex.mem_orderedProd_iff.mp
-      (PreAbstractSimplicialComplex.mem_orderedProdLex_iff.mp
-        ((s.prod t).mem_restrict_K_iff hPQ hC σ |>.mp hσ))
-    set φ := restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg'
-    -- Read back through `Prod.map f g`, the split vertices of `σ` are its vertices. The vertex
-    -- type of `s'.prod t'` is a product only up to unfolding, which `rw` does not see through,
-    -- so the images are composed in term mode.
-    have key : ((σ.image φ).image ofLex).image (Prod.map f g) =
-        (σ.map (Function.Embedding.subtype _)).image ofLex :=
-      Finset.image_image.trans (Finset.image_image.trans ((Finset.image_congr fun v _ =>
-        prodMap_restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg' v).trans
-          (Finset.image_image.symm.trans
-            (congrArg _ (Finset.map_eq_image (Function.Embedding.subtype _) σ).symm))))
-    rw [prod_K, AbstractSimplicialComplex.orderedProdLex_toPreAbstractSimplicialComplex,
-      PreAbstractSimplicialComplex.mem_orderedProdLex_iff,
-      PreAbstractSimplicialComplex.mem_orderedProd_iff]
-    refine ⟨hK _ ?_, hL _ ?_, ?_⟩
-    · refine (congrArg (· ∈ P) ?_).mpr hσ'.1
-      exact (Finset.map_eq_image _ _).trans (Finset.image_image.trans
-        ((Finset.image_image (f := Prod.map f g) (g := Prod.fst)).symm.trans
-          (congrArg (Finset.image Prod.fst) key)))
-    · refine (congrArg (· ∈ Q) ?_).mpr hσ'.2.1
-      exact (Finset.map_eq_image _ _).trans (Finset.image_image.trans
-        ((Finset.image_image (f := Prod.map f g) (g := Prod.snd)).symm.trans
-          (congrArg (Finset.image Prod.snd) key)))
-    · -- `Prod.map f g` is injective and reflects the order, so the chain condition carries over.
-      intro p hp q hq hpq
-      have hmem : ∀ r ∈ (σ.image φ).image ofLex,
-          Prod.map f g r ∈ (σ.map (Function.Embedding.subtype _)).image ofLex := fun r hr =>
-        key ▸ Finset.mem_image_of_mem _ hr
-      have hne : Prod.map f g p ≠ Prod.map f g q := fun h => hpq
-        ((hf.injective.prodMap hg.injective) h)
-      rcases hσ'.2.2 (hmem p hp) (hmem q hq) hne with h | h
-      · exact Or.inl (Prod.mk_le_mk.mpr ⟨hf.le_iff_le.mp h.1, hg.le_iff_le.mp h.2⟩)
-      · exact Or.inr (Prod.mk_le_mk.mpr ⟨hf.le_iff_le.mp h.1, hg.le_iff_le.mp h.2⟩)
+    rw [prod_K, AbstractSimplicialComplex.orderedProdLex_toPreAbstractSimplicialComplex]
+    refine PreAbstractSimplicialComplex.mem_orderedProdLex_of_image_prodMap_mem hf hg
+      (fun τ h => hK τ (by rwa [Finset.map_eq_image]))
+      (fun τ h => hL τ (by rwa [Finset.map_eq_image])) ?_
+    -- Read back through `Prod.map f g`, the split vertices of `σ` are its vertices.
+    refine (congrArg (· ∈ P.orderedProdLex Q) ?_).mpr
+      ((s.prod t).mem_restrict_K_iff hPQ hC σ |>.mp hσ)
+    rw [Finset.image_image]
+    refine (Finset.image_congr fun v _ => (congrArg toLex
+      (prodMap_restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg' v)).trans
+        (toLex_ofLex _)).trans ?_
+    -- The vertex type of the restriction is a subtype only up to unfolding, which `rw` does not
+    -- see through, so `Finset.map_eq_image` is applied in term mode, on `s.ι ×ₗ t.ι` so that its
+    -- decidable equality is the one of the image above.
+    exact (Finset.map_eq_image (β := s.ι ×ₗ t.ι) (Function.Embedding.subtype _) σ).symm
 
 variable {f g}
 
