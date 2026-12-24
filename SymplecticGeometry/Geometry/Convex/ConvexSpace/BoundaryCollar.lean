@@ -38,7 +38,9 @@ and that it maps `∂Δ × [0, 1)` onto the open set of points with some weight 
 (`Convexity.StdSimplex.range_boundaryCollar_Ico`). Read through the parametrization
 `Convexity.StdSimplex.homeomorphI` of `Δ¹` by the unit interval, the restriction to `∂Δ × [0, 1)`
 is therefore a collar of `∂Δ` in the sense of Tau Ceti
-(`Convexity.StdSimplex.isCollar_boundaryCollar`).
+(`Convexity.StdSimplex.isCollar_boundaryCollar`), by a criterion for any embedding of `A × Δ¹`
+that maps the points of parameter less than `1` onto an open set
+(`Convexity.StdSimplex.isCollar_of_isEmbedding`).
 
 The proofs rest on partial sums over upper sets of vertices. With `S = ∑_{u ≥ v} x u`, the
 mass `y v` is `min τ S - min τ (S - x v)`, so the sums of `y` telescope (Tau Ceti's
@@ -60,6 +62,8 @@ inverse `Z ↦ min (2 Z) (Z + τ / 2)` of `S ↦ S - min τ S / 2`.
 * `Convexity.StdSimplex.continuous_boundaryCollar`: `κ` is continuous.
 * `Convexity.StdSimplex.injective_boundaryCollar`: `κ` is injective on `∂Δ × Δ¹`.
 * `Convexity.StdSimplex.range_boundaryCollar_Ico`: the image of `∂Δ × [0, 1)`.
+* `Convexity.StdSimplex.isCollar_of_isEmbedding`: an embedding of `A × Δ¹` that maps the points
+  of parameter less than `1` onto an open set is, on `A × [0, 1)`, a collar of its value at `0`.
 * `Convexity.StdSimplex.isCollar_boundaryCollar`: the restriction of `κ` to `∂Δ × [0, 1)` is a
   collar of `∂Δ`.
 
@@ -398,25 +402,61 @@ theorem isOpen_range_boundaryCollar_Ico :
   rw [range_boundaryCollar_Ico, ofPred_exists]
   exact isOpen_iUnion fun v => isOpen_lt (by fun_prop) continuous_const
 
+/-- The points of `Δ¹` that `Convexity.StdSimplex.homeomorphI` reads in `[0, 1)` are those of
+parameter less than `1`. -/
+theorem range_homeomorphI_symm_inclusion_Ico :
+    range (fun t : Ico (0 : ℝ) 1 => homeomorphI.symm (inclusion Ico_subset_Icc_self t)) =
+      {u | (homeomorphI u : ℝ) < 1} := by
+  ext u
+  refine ⟨?_, fun hu => ⟨⟨_, (homeomorphI u).property.1, hu⟩, ?_⟩⟩
+  · rintro ⟨t, rfl⟩
+    simpa only [mem_ofPred_eq, Homeomorph.apply_symm_apply, coe_inclusion] using t.property.2
+  · exact (Homeomorph.symm_apply_eq _).mpr (Subtype.ext (coe_inclusion _ _))
+
+/-- The image of `A × [0, 1)` under a map `f` on `A × Δ¹` read through
+`Convexity.StdSimplex.homeomorphI` is the image under `f` of the points of `A × Δ¹` whose second
+coordinate has parameter less than `1`. -/
+theorem range_apply_homeomorphI_symm_inclusion_Ico {A Z : Type*}
+    (f : A × StdSimplex ℝ (Fin 2) → Z) :
+    (range fun p : A × Ico (0 : ℝ) 1 =>
+      f (p.1, homeomorphI.symm (inclusion Ico_subset_Icc_self p.2))) =
+      f '' (univ ×ˢ {u | (homeomorphI u : ℝ) < 1}) := by
+  rw [← range_homeomorphI_symm_inclusion_Ico, ← range_id, ← range_prodMap, ← range_comp]
+  -- The map read through the parametrization is `f ∘ Prod.map id _` by definition.
+  rfl
+
+/-- **A collar from an embedding of `A × Δ¹`.** Let `f : A × Δ¹ → Z` be an embedding that is `g`
+at the time `0` and maps the points of parameter less than `1` onto an open set. Read through the
+parametrization `Convexity.StdSimplex.homeomorphI` of `Δ¹` by the unit interval, the restriction
+of `f` to `A × [0, 1)` is a collar of `g` in the sense of Tau Ceti. -/
+theorem isCollar_of_isEmbedding {A Z : Type*} [TopologicalSpace A] [TopologicalSpace Z]
+    {f : A × StdSimplex ℝ (Fin 2) → Z} {g : A → Z} (hf : IsEmbedding f)
+    (ho : IsOpen (f '' (univ ×ˢ {u | (homeomorphI u : ℝ) < 1})))
+    (h0 : ∀ x, f (x, single 0) = g x) :
+    TauCeti.IsCollar g fun p : A × Ico (0 : ℝ) 1 =>
+      f (p.1, homeomorphI.symm (inclusion Ico_subset_Icc_self p.2)) where
+  isOpenEmbedding :=
+    ⟨hf.comp (IsEmbedding.id.prodMap (homeomorphI.symm.isEmbedding.comp
+      (IsEmbedding.inclusion _))), (range_apply_homeomorphI_symm_inclusion_Ico f).symm ▸ ho⟩
+  apply_zero x := by
+    have h0' : (inclusion Ico_subset_Icc_self ⟨(0 : ℝ), by norm_num⟩ : unitInterval) = 0 :=
+      Subtype.ext (by rw [coe_inclusion, Subtype.coe_mk, Icc.coe_zero])
+    rw [h0', homeomorphI_symm_zero, h0]
+
 /-- **The collar of the boundary of the standard simplex.** Read through the parametrization
 `homeomorphI` of the standard `1`-simplex by the unit interval, the restriction of the collar to
 `∂Δ × [0, 1)` is a collar of the inclusion of `∂Δ` in the sense of Tau Ceti: an open embedding
 that is the inclusion at time `0`. -/
 theorem isCollar_boundaryCollar :
     TauCeti.IsCollar (Subtype.val : boundary ι → StdSimplex ℝ ι) fun p =>
-      boundaryCollar (p.1.val, homeomorphI.symm (inclusion Ico_subset_Icc_self p.2)) where
-  isOpenEmbedding := by
-    have : CompactSpace (boundary ι) :=
-      isCompact_iff_compactSpace.mp (isClosed_boundary ι).isCompact
-    have hK := (Continuous.isClosedEmbedding (by fun_prop : Continuous
-      fun p : boundary ι × StdSimplex ℝ (Fin 2) => boundaryCollar (p.1.val, p.2))
-      injective_boundaryCollar).isEmbedding
-    exact ⟨hK.comp (IsEmbedding.id.prodMap
-      (homeomorphI.symm.isEmbedding.comp (IsEmbedding.inclusion _))),
-      isOpen_range_boundaryCollar_Ico⟩
-  apply_zero x := by
-    have h0 : (inclusion Ico_subset_Icc_self ⟨(0 : ℝ), by norm_num⟩ : unitInterval) = 0 :=
-      Subtype.ext (by rw [coe_inclusion, Subtype.coe_mk, Icc.coe_zero])
-    simp only [h0, homeomorphI_symm_zero, boundaryCollar_single_zero]
+      boundaryCollar (p.1.val, homeomorphI.symm (inclusion Ico_subset_Icc_self p.2)) := by
+  have : CompactSpace (boundary ι) :=
+    isCompact_iff_compactSpace.mp (isClosed_boundary ι).isCompact
+  refine isCollar_of_isEmbedding (f := fun p : boundary ι × StdSimplex ℝ (Fin 2) =>
+      boundaryCollar (p.1.val, p.2))
+    (Continuous.isClosedEmbedding (by fun_prop) injective_boundaryCollar).isEmbedding ?_
+    fun x => boundaryCollar_single_zero x.val
+  rw [← range_apply_homeomorphI_symm_inclusion_Ico]
+  exact isOpen_range_boundaryCollar_Ico
 
 end Convexity.StdSimplex
