@@ -51,10 +51,11 @@ that imports Tau Ceti's action, because once `Bundle.Pullback.instSMul` is in sc
 `ContinuousSMul.continuousConstSMul` resolves its scalar action to it, so that
 `ContinuousConstSMul R ((f *ᵖ E) y)` for the module's action is no longer found that way. Sums of
 sections of bundles built on pull-backs, such as Mathlib's `ContMDiffSection.instAddCommGroup`
-on bundles of linear maps out of a pull-back, need that instance. So that it stays in scope
-wherever Tau Ceti's action is, every library file that publicly imports
-`TauCeti.Topology.FiberBundle.Pullback` or `TauCeti.Topology.FiberBundle.MapFiber` also publicly
-imports this file.
+on bundles of linear maps out of a pull-back, need that instance. So that it stays in scope,
+every library file that publicly imports `TauCeti.Topology.FiberBundle.Pullback` or
+`TauCeti.Topology.FiberBundle.MapFiber` directly also publicly imports this file. This does not
+yet cover library files that receive Tau Ceti's action only through other Tau Ceti modules that
+re-export it, such as `TauCeti.Topology.FiberBundle.Principal.Basic`; that is #25432.
 -/
 
 public section
