@@ -618,6 +618,12 @@ theorem flagPoint_dartToward {u w : C.V} (h : u ≠ w) :
     (flagPoint C.data (C.dartToward h)).2 = C.flagPointToward u w := by
   rw [flagPointToward_def, dite_eq_right h]
 
+/-- The flag point of the branch toward `w` is the flag point on `u` toward `w`, as a point of the
+component `u`. -/
+theorem flagPoint_dartToward_eq_mk {u w : C.V} (h : u ≠ w) :
+    flagPoint C.data (C.dartToward h) = ⟨u, C.flagPointToward u w⟩ := by
+  rw [flagPoint_eq_mk_of_serreGraph_src_eq (src_dartToward h), flagPoint_dartToward h]
+
 /-- If the branch `e` out of `u` lies on the path in the tree from `u` to `w`, the flag point on
 `u` toward `w` is the flag point of `e`. -/
 theorem flagPointToward_eq_flagPoint {u w : C.V} {e : (serreGraph C.data).E}
@@ -648,10 +654,8 @@ theorem flagPointToward_eq_flagPoint_iff {u w : C.V} {e : (serreGraph C.data).E}
     (huw : u ≠ w) (hu : (serreGraph C.data).src e = u) :
     C.flagPointToward u w = (flagPoint C.data e).2 ↔ (serreGraph C.data).Crosses u w e := by
   refine ⟨fun h ↦ ?_, flagPointToward_eq_flagPoint hu⟩
-  rw [← flagPoint_dartToward huw] at h
-  obtain rfl : C.dartToward huw = e := flagPoint_injective C.data <|
-    Sigma.ext ((serreGraph_src _).symm.trans
-      ((src_dartToward huw).trans (hu.symm.trans (serreGraph_src e)))) (heq_of_eq h)
+  obtain rfl : C.dartToward huw = e := flagPoint_injective C.data <| by
+    rw [flagPoint_dartToward_eq_mk huw, flagPoint_eq_mk_of_serreGraph_src_eq hu, h]
   exact crosses_dartToward huw
 
 /-- **The flag point toward a component beyond another.** If a component `a ≠ x` lies between `x`
@@ -794,10 +798,10 @@ theorem eq_mk_of_pointTowardPoint_eq {v : C.V} {z : OnePoint ℂ}
     rw [pointTowardPoint_mk_self] at hx
     rw [hx]
   · -- Otherwise `z` is the flag point on `v` toward `w`.
-    rw [pointTowardPoint_mk_of_ne C hw, ← flagPoint_dartToward (Ne.symm hw)] at hx
+    rw [pointTowardPoint_mk_of_ne C hw] at hx
     refine absurd ?_ hz
-    rw [flagPointSet_eq_range]
-    exact ⟨_, Sigma.ext ((serreGraph_src _).symm.trans (src_dartToward _)) (heq_of_eq hx)⟩
+    rw [flagPointSet_eq_range, ← hx]
+    exact ⟨_, flagPoint_dartToward_eq_mk (Ne.symm hw)⟩
 
 /-- The projection onto a component `v` is continuous: it is the identity on the sphere of `v`
 and constant on the sphere of every other component. -/
@@ -921,7 +925,7 @@ theorem eq_of_forall_pointTowardPoint_eq {x y : GluedCurve C.data}
   -- `u`.
   obtain ⟨⟨f, b⟩, hs, he⟩ := exists_crosses_of_ne hwu
   have hz : flagPoint C.data (f, b) = ⟨w, z⟩ := by
-    refine Sigma.ext ((serreGraph_src _).symm.trans hs) (heq_of_eq ?_)
+    refine (flagPoint_eq_mk_of_serreGraph_src_eq hs).trans (congrArg _ ?_)
     rw [← flagPointToward_eq_flagPoint hs he]
     simpa only [pointTowardPoint_mk_self, pointTowardPoint_mk_of_ne C (Ne.symm hwu)] using
       (h w).symm
@@ -1009,7 +1013,7 @@ theorem pointToward_eq_flagPoint_iff {v : C.V} {i : L} {e : (serreGraph C.data).
   · refine iff_of_false (fun h ↦ C.marking.point_ne_flagPoint i e ?_)
       (hi ▸ SerreGraph.not_crosses_self _ e)
     rw [pointToward_of_fst_eq hi] at h
-    exact Sigma.ext (hi.trans (hv.symm.trans (serreGraph_src e))) (heq_of_eq h)
+    rw [flagPoint_eq_mk_of_serreGraph_src_eq hv, ← h, ← hi]
   rw [pointToward_of_fst_ne hi, flagPointToward_eq_flagPoint_iff (Ne.symm hi) hv]
 
 /-- **The mark of `i` lies beyond a node, seen from its first end.** The projection of the mark of
@@ -1058,8 +1062,8 @@ theorem not_crosses_of_pointToward_ne_flagPoint {i : L} {e₀ e : (serreGraph C.
 /-- The flag point on a component `v` toward another component `x` is a special point of `v`. -/
 theorem flagPointToward_mem_specialPoints {v x : C.V} (hxv : x ≠ v) :
     C.flagPointToward v x ∈ C.marking.specialPoints v := by
-  rw [← flagPoint_dartToward hxv.symm, Marking.mem_specialPoints_iff, flagPointSet_eq_range]
-  exact .inl ⟨_, Sigma.ext ((serreGraph_src _).symm.trans (src_dartToward _)) (heq_of_eq rfl)⟩
+  rw [Marking.mem_specialPoints_iff, flagPointSet_eq_range]
+  exact .inl ⟨_, flagPoint_dartToward_eq_mk hxv.symm⟩
 
 /-- The projection of a mark onto a component is a special point of that component. -/
 theorem pointToward_mem_specialPoints (v : C.V) (i : L) :
