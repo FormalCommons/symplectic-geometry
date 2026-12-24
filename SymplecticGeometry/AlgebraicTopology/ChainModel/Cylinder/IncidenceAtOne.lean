@@ -120,29 +120,6 @@ theorem toFinsetFinsupp_incidence_orientationCylinderInterval_atOne
     · have hσK : σ.val ∈ PreAbstractSimplicialComplex.simplex σ.val :=
         self_mem_simplex.mpr (X.triangulation.K.isRelLowerSet_faces.prop_of_mem σ.property)
       rw [Finsupp.single_eq_of_ne fun h => hρ (by rw [h]; exact hσK)]
-  -- The interval `[0, 1]` has no face on `{1}`.
-  have hg : (Finsupp.single (univ : Finset (Fin 2)) (1 : ℤ)).filter
-      (· ∈ PreAbstractSimplicialComplex.simplex {1}) = 0 := by
-    refine (Finsupp.filter_eq_zero_iff _ _).mpr fun ρ hρ => ?_
-    rw [Finsupp.single_eq_of_ne]
-    rintro rfl
-    exact absurd ((mem_simplex.mp hρ).2 (mem_univ 0)) (by simp)
-  -- The part of `∂[0, 1] = [1] - [0]` on `{1}` is `[1]`.
-  have hdg : (IntervalDiagram.flagFaceSum (Finsupp.single (univ : Finset (Fin 2)) (1 : ℤ))).filter
-      (· ∈ PreAbstractSimplicialComplex.simplex {1}) = Finsupp.single {1} 1 := by
-    ext ρ
-    rw [Finsupp.filter_apply]
-    split_ifs with hρ
-    · obtain rfl : ρ = {1} := (subset_singleton_iff.mp (mem_simplex.mp hρ).2).resolve_left
-        (mem_simplex.mp hρ).1.ne_empty
-      have h := IntervalDiagram.flagFaceSum_single_apply_erase (s := (univ : Finset (Fin 2)))
-        (by simp) (mem_univ 0) 1
-      rw [show (univ : Finset (Fin 2)).erase 0 = {1} by decide] at h
-      rw [h, Finsupp.single_eq_same]
-      simp
-    · rw [Finsupp.single_eq_of_ne fun h => hρ (by
-        rw [h]
-        exact self_mem_simplex.mpr (singleton_nonempty 1))]
   rw [toFinsetFinsupp_incidence, toFinsetFinsupp_orientationCylinderInterval,
     flagFaceSum_staircaseProd fun ρ hρ =>
       (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z hρ).2,
@@ -150,8 +127,9 @@ theorem toFinsetFinsupp_incidence_orientationCylinderInterval_atOne
   -- The subcomplex of `atOne σ` is the staircase product of `σ` with `{1}` by definition, and the
   -- vertex type of the cylinder is `X.triangulation.ι ×ₗ Fin 2` by definition, but not
   -- syntactically; the decidability instances of the restrictions are matched up to defeq too.
-  erw [filter_mem_orderedProdLex_staircaseProd, filter_mem_orderedProdLex_staircaseProd, hg, hf,
-    hdg]
+  erw [filter_mem_orderedProdLex_staircaseProd, filter_mem_orderedProdLex_staircaseProd,
+    IntervalDiagram.filter_single_univ_fin_two_mem_simplex_singleton, hf,
+    IntervalDiagram.filter_mem_simplex_one_flagFaceSum_single_univ_fin_two]
   rw [map_zero, zero_add, staircaseProd_single_single, mul_one,
     staircaseProdFinset_singleton_right (X.triangulation.K.isRelLowerSet_faces.prop_of_mem
       σ.property), smul_smul, Finsupp.smul_single, smul_eq_mul, mul_one]
