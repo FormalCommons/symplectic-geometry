@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Basic
 public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Lift
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Analytic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 
@@ -241,8 +242,7 @@ theorem fderivTransEquiv_mfderiv (v : TangentSpace 𝓘(ℂ, Fin (n + 1) → ℂ
     (mdifferentiableAt_iff_differentiableAt.1
       (((mdifferentiable c).symm.trans (mdifferentiable φ)).mdifferentiableAt hmem)))
   rw [c.symm_zero] at h
-  simp only [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
-  ContinuousLinearMap.comp_apply] at h
+  simp only [mvfderiv_eq_mfderiv_apply, ContinuousLinearMap.comp_apply] at h
   rw [coe_fderivTransEquiv]
   exact h.symm
 

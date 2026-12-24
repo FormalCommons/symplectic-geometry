@@ -66,6 +66,9 @@ by the step.
   every chain whose entrance points into these boxes lie in them and whose entrance point into
   box `0` has its stable reading in the base set; `HasChainExitGraphs.apply_eq` gives this
   only on the values of the chart.
+* `SymplecticGeometry.BoxChainData.IsGluingTower.exists_eq_of_mem_paramChains_zero`: at box `0`,
+  every chain through box `0` with box parameter in `[0, a]` whose entrance point has its stable
+  reading in the base set is a value of the chart, broken ones included.
 
 ## Main definitions
 
@@ -513,7 +516,8 @@ of box `j`:
 * at box `0`, it is a chart of `D` over a set `S₀` of stable vectors of box `0` with the
   properties of `BoxChainData.IsGluingChart`, with members in `S₀`, the member map `m` the
   projection to the stable vector and the member map `μ` the stable reading of the entrance
-  point into box `0`;
+  point into box `0`, whose values on the cube cover every chain through box `0` with box
+  parameter in `[0, a]` whose entrance point has its stable reading in `S₀`;
 * from a chart through the first `k + 1` boxes, an exit vector `z` of box `k` with `‖z‖ < r k`
   whose point lies on the orbit through `x k`, recorded as `w k`, and a step from that chart
   through box `k + 1`
@@ -542,7 +546,8 @@ inductive IsGluingTower (x : ℕ → M) (S₀ : Set (D.B 0).stable) : ∀ (_ : �
     (_ : ℝ), Prop
   /-- At box `0`, a chart of `D` over the set `S₀` of stable vectors of box `0` with the
   properties of `BoxChainData.IsGluingChart`, whose members are the stable readings of the
-  entrance points of the chains into box `0`. -/
+  entrance points of the chains into box `0`, and whose values on the cube include every chain
+  through box `0` with box parameter in `[0, a]` and entrance point read in `S₀`. -/
   | zero {w : ℕ → M}
       {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable}
       {a : ℝ} {G : Set (Chains M (0 + 1))}
@@ -550,7 +555,9 @@ inductive IsGluingTower (x : ℕ → M) (S₀ : Set (D.B 0).stable) : ∀ (_ : �
       {γ : (D.B 0).stable → (D.B 0).unstable → (D.B 0).stable}
       {h : (D.B 0).stable → ℝ → (D.B 0).unstable → (D.B 0).stable} {T₀ : ℝ}
       (hgc : D.IsGluingChart Γ 0 a S₀ G P S₀ (fun q ↦ q.2)
-        (fun c ↦ (D.B 0).readStable (c.2.2 0).1) γ h T₀) :
+        (fun c ↦ (D.B 0).readStable (c.2.2 0).1) γ h T₀)
+      (hcov : ∀ c ∈ D.paramChains Γ (Icc 0 a) 1, (D.B 0).readStable (c.2.2 0).1 ∈ S₀ →
+        ∃ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S₀ ×ˢ closedBall 0 (D.r 0)), P q = c) :
       IsGluingTower x S₀ w D.ρ₀ D.r D.T Γ 0 a S₀ G P S₀ (fun q ↦ q.2)
         (fun c ↦ (D.B 0).readStable (c.2.2 0).1) γ h T₀
   /-- The step through box `k + 1` from a chart through the first `k + 1` boxes. -/
@@ -625,7 +632,7 @@ theorem isGluingChart (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m 
     ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsGluingChart Γ k a S G P A m μ γ
       h T₀ := by
   induction ht with
-  | zero hgc => exact hgc
+  | zero hgc _ => exact hgc
   | succ _ _ _ hs _ hρ₂r _ _ ha'a _ _ _ _ _ hbox hread ih =>
     refine ⟨hs.isParamChart, hs.hasChainExitGraphs, hs.isDeterminedByLastEntrance,
       hs.isIndependentOfExitAtBrokenLast, ha'a.trans ih.le_one, fun τ _ s _ y _ ↦ ?_, ?_, ?_, ?_,
@@ -702,6 +709,24 @@ theorem exists_forall_mem_of_mem_paramChains
     · simpa only [Fin.init, Fin.castSucc_zero] using h0
     · have := hcN (Fin.last (k + 1)) (by simp)
       rwa [Fin.val_last, Function.update_self] at this
+
+/-- **At box `0`, every chain through box `0` is a value of the chart.** For a chart of the
+induction through box `0` alone over the set `S₀` of stable vectors of box `0`, every chain
+through box `0`, for the data with the fields `ρ₀`, `r`, `T` and the discs `Γ` of the chart
+and with box parameter in `[0, a]`, whose entrance point into box `0` has its stable reading in
+`S₀`, is `P q` for a point `q` of the cube `[0, a] × S × closedBall 0 (r 0)`; partially
+broken chains, with box parameter `0`, included. -/
+theorem exists_eq_of_mem_paramChains_zero {G : Set (Chains M (0 + 1))}
+    {P : (Fin (0 + 1) → ℝ) × Y × (D.B 0).unstable → Chains M (0 + 1)}
+    {m : (Fin (0 + 1) → ℝ) × Y → X} {μ : Chains M (0 + 1) → X}
+    {γ : X → (D.B 0).unstable → (D.B 0).stable} {h : X → ℝ → (D.B 0).unstable → (D.B 0).stable}
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ 0 a S G P A m μ γ h T₀) {c : Chains M 1}
+    (hc : c ∈ ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).paramChains Γ
+      (Icc 0 a) 1)
+    (h0 : (D.B 0).readStable (c.2.2 0).1 ∈ S₀) :
+    ∃ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (r 0)), P q = c := by
+  cases ht with
+  | zero _ hcov => exact hcov c hc h0
 
 end IsGluingTower
 
@@ -804,7 +829,7 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
           ((P (0, ι y, v)).2.2 (Fin.last n)).2 = (D.B n).read (0, v)) := by
   induction n with
   | zero =>
-    obtain ⟨T, hT, P, h, hP, hE, hbr⟩ := D.exists_isParamChart_zero hΦ (hread 0 le_rfl)
+    obtain ⟨T, hT, P, h, hP, hE, hbr, hcov⟩ := D.exists_isParamChart_zero hΦ (hread 0 le_rfl)
       hΦ₀.isBoxSemiflow hΦ₀.continuousOn hΦs hΦ₁ hκ hθ hθσ hσ hρ₀ hρ₀r (hSs 0 le_rfl)
       (hUu 0 le_rfl) hSc hS0 hSr hΓ
     refine ⟨D.ρ₀, D.r, D.T, fun _ _ ↦ ⟨rfl, rfl, rfl⟩,
@@ -812,7 +837,7 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
       fun j hj hj' ↦ absurd hj' (by omega), Γ, x, _, _, S, id, _, _, P, _, _, _, _, _, _, _, _,
       .zero ⟨hP, hE, D.isDeterminedByLastEntrance_zero hP.mem_paramChains,
         D.isIndependentOfExitAtBrokenLast_zero hbr, Real.exp_le_one_iff.2 (neg_nonpos.2 hT),
-        fun _ _ _ _ _ _ ↦ rfl, fun _ hp _ _ ↦ hSr hp, hρ₀r, hΦ₀, hread 0 le_rfl⟩,
+        fun _ _ _ _ _ _ ↦ rfl, fun _ hp _ _ ↦ hSr hp, hρ₀r, hΦ₀, hread 0 le_rfl⟩ hcov,
       fun y hy ↦ ⟨hy, fun v hv ↦ ?_⟩⟩
     rw [id, hbr y hy v hv]
     exact ⟨rfl, rfl, fun j ↦ j.elim0, rfl⟩

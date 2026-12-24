@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # A moment map read in a symplectic chart
@@ -57,8 +58,7 @@ theorem fderiv_comp_symm_apply (h : σ.IsMomentMap a μ)
   have h6 := hform.eval₂_eq _ (Set.mem_singleton _) (a Z (chart.symm z)) u
   have h7 : mvfderiv I' chart (chart.symm z) u = w :=
     chart.mvfderiv_apply_mfderiv_symm_apply (by simp) hz w
-  rw [h7, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
-  NormedSpace.fromTangentSpace_apply] at h6
+  rw [h7, mvfderiv_eq_mfderiv_apply] at h6
   exact h1.trans (h5.symm.trans h6)
 
 end TauCeti.SmoothTwoForm.IsMomentMap

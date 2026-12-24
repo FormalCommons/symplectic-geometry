@@ -256,7 +256,7 @@ theorem solvesInhomogeneousCauchyRiemannAt_sphereFrozenTerm (y : OnePoint ℂ) :
       (fun y ↦ x.u (x.domain.spherePoint ha y)) y := by
   rw [solvesInhomogeneousCauchyRiemannAt_iff]
   ext v
-  have h := congrArg (· v) (x.cauchyRiemannSection_add_sphere a ha y)
+  have h := congrArg (· v) (x.sphereOperatorOfTerms_eq_zero a ha y)
   have h2 := LinearMap.congr_fun
     (x.sum_complexAntilinearPart_spherePerturbation_eq_sphereFrozenTerm ha x.e x.u y) v
   simp only [TrajectoryDomain.sphereOperatorOfTerms_def, LinearMap.coe_toContinuousLinearMap',
