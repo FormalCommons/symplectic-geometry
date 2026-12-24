@@ -250,7 +250,7 @@ theorem exists_forall_eq_of_apply_eq_negGradientFlow_of_mem_unstableSet
   -- The last exit point of `P q'` is that of `P q` moved by `t (k + 1)`.
   have hlast : ((P q').2.2 (Fin.last k)).2 =
       negGradientFlow g hf (t (k + 1)) ((P q).2.2 (Fin.last k)).2 := by
-    rw [hPq, Chains.flowMove_def]
+    rw [hPq, Chains.flowMove_snd_snd]
     simp only [Fin.val_last]
   -- So its orbit meets the slice at the times `0` and `t (k + 1)`, and `t (k + 1)` vanishes.
   have hk1 : t (k + 1) = 0 := by
@@ -399,7 +399,7 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains_of_mem_unstableSet (hΦ : D
     rw [Fin.val_last, htk1, sub_zero]
     linarith [le_abs_self (t k), htε k]
   have hend : ((c.flowMove φ t).2.2 (Fin.last k)).2 = (c.2.2 (Fin.last k)).2 := by
-    rw [Chains.flowMove_def]
+    rw [Chains.flowMove_snd_snd]
     simp only [Fin.val_last, htk1, Flow.map_zero_apply]
   have hvz : ‖v - z₀‖ < ε₀ := hVkv τ' hτ'a (hlast.le.trans (min_le_right _ _)) y hy v hv
     (by rw [hPv, hend]; exact hcN'.1)
@@ -422,7 +422,7 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains_of_mem_unstableSet (hΦ : D
   -- The unstable coordinate of the new last exit point is `v''`, on the slice.
   have hrd := hE.readUnstable_snd_last hgc.mapsTo_addL hτ''mem hy
     (hE.mapsTo_closedBall_of_le_exp hτ''mem hτ''k hy) hv''
-  rw [← hmv, Chains.flowMove_def] at hrd
+  rw [← hmv, Chains.flowMove_snd_snd] at hrd
   simp only [Fin.val_last, Function.update_self] at hrd
   refine ⟨Function.update t (k + 1) s, by rw [Function.update_of_ne (by omega), ht0],
     fun j hj ↦ by rw [Function.update_of_ne (by omega), htk j (by omega)], fun j ↦ ?_,
