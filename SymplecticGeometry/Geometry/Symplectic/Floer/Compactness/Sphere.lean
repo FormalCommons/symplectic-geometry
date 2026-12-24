@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Surface
+public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Energy.Sphere
@@ -140,6 +141,7 @@ public section
 
 open Complex Function OnePoint
 open scoped Manifold TauCeti.ComplexManifold
+open SymplecticGeometry (complexCurveOrientation)
 
 namespace TauCeti.SmoothTwoForm
 
@@ -407,8 +409,7 @@ theorem Tames.setIntegral_floerEnergyDensity_zero_le_energy_of_forall_eq (htame 
       J₀ w) {v : ℝ × ℝ → M} (hwv : ∀ z : ℂ, w z = v (equivRealProdCLM z)) (S : Set (ℝ × ℝ)) :
     ∫ y in S, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y ≤
       ω.energy J₀ (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-          (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex))) w := by
+        (complexCurveOrientation ℂ (OnePoint ℂ)) w := by
   rw [energy_eq_integral_eval₂_of_forall_eq hw hhol hwv]
   refine (setIntegral_le_integral (integrable_floerEnergyDensity_zero_of_forall_eq hw hwv)
     (Filter.Eventually.of_forall (htame.floerEnergyDensity_nonneg_of_forall_eq hhol hwv))).trans_eq
@@ -428,8 +429,7 @@ theorem Tames.setIntegral_floerEnergyDensity_zero_le_energy_of_exists_forall_eq_
     ∫ y in S, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
         (fun y ↦ w (c (equivRealProdCLM.symm y))) y ≤
       ω.energy J₀ (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-          (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex))) w := by
+        (complexCurveOrientation ℂ (OnePoint ℂ)) w := by
   obtain ⟨g, hg⟩ := hc
   rw [← energy_comp_smul g]
   exact htame.setIntegral_floerEnergyDensity_zero_le_energy_of_forall_eq
@@ -501,8 +501,7 @@ theorem Tames.setIntegral_floerEnergyDensity_zero_add_setIntegral_le_energy (hta
     (∫ y in A, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y) +
         ∫ y in B, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v' y ≤
       ω.energy J₀ (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-          (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex))) w := by
+        (complexCurveOrientation ℂ (OnePoint ℂ)) w := by
   have hint := integrable_floerEnergyDensity_zero_of_forall_eq (ω := ω) hw hwv
   -- The inversion is a measurable involution, so it maps measurable sets to measurable sets.
   have hι : Measurable (Complex.realChart fun ζ : ℂ ↦ ζ⁻¹) := by
@@ -530,8 +529,7 @@ theorem energy_eq_setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_
       J₀ w) {v v' : ℝ × ℝ → M} (hwv : ∀ z : ℂ, w z = v (equivRealProdCLM z))
     (hwv' : ∀ z : ℂ, w (invChart.symm z) = v' (equivRealProdCLM z)) {r : ℝ} (hr : 0 < r) :
     ω.energy J₀ (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-          (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex))) w =
+        (complexCurveOrientation ℂ (OnePoint ℂ)) w =
       (∫ y in equivRealProdCLM.symm ⁻¹' Metric.ball 0 r,
         ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y) +
       ∫ y in equivRealProdCLM.symm ⁻¹' Metric.ball 0 r⁻¹,

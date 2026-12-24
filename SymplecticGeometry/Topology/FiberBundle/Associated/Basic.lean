@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.FiberBundle.Principal.LocalSection
 public import TauCeti.Topology.FiberBundle.Associated.Basic
+public import SymplecticGeometry.Topology.FiberBundle.Pullback
 import TauCeti.Topology.FiberBundle.Associated.FiberInclusion
 
 /-!

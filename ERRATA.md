@@ -3127,13 +3127,26 @@ Palais1960.
   stratum the union of the strata below it. Nothing is asked of links. A
   triangulated PL manifold with cells meets these conditions, but so does,
   for example, the suspension of a triangulated torus with one stratum,
-  which is not a manifold. The design keeps only the properties that
-  Pardon's proofs of Lemmas 8.7.7 and 8.7.10 use, since Tau Ceti has no
-  products of combinatorial manifolds. So the class of cells is wider
-  than Pardon's. As a consequence, the library's saturation cannot be
-  compared with Pardon's. `SymplecticGeometry.MFSet.IsSaturated` asks
-  for a filler of every `PLCell` whose proper faces are cells of the
-  MF-set; by
+  which is not a manifold. These conditions alone do not give the first
+  step of Pardon's proof of Lemma 8.7.7, triangulations of all cells of a
+  saturated MF-set compatible with the face identifications (#25507): the
+  cone on a triangulated torus with an open disk removed, with its
+  boundary torus as the only proper stratum, meets them, but its cone
+  point lies inside that torus and is a vertex of every triangulation, and
+  saturation asks for a copy of it over every PL homeomorphism of a torus
+  cell onto its boundary. So the design also asks, of every cell of a
+  saturated MF-set and of every filler that saturation provides, that the
+  boundary of each closed stratum have a PL collar
+  (`SymplecticGeometry.PLCell.IsCollared`, planned). A PL manifold with
+  cells has such collars, by the collaring theorem; the inductive step of
+  Pardon's construction of the triangulations needs only them; and unlike
+  combinatorial manifolds, of which Tau Ceti has no products, collared
+  cells are shown directly to be closed under products. Cells with one
+  stratum have empty boundary and are collared, the suspended torus above
+  among them. So the class of cells of saturated MF-sets is still wider
+  than Pardon's, and the library's saturation cannot be compared with
+  his. `SymplecticGeometry.MFSet.IsSaturated` asks for a filler of every
+  collared `PLCell` whose proper faces are cells of the MF-set; by
   `MFSet.IsSaturated.exists_nonempty_iso_of_subsingleton`, an MF-set that
   is saturated in this sense has a cell isomorphic to every `PLCell` with
   one stratum, such as the suspended torus above. So it is none of
@@ -3142,7 +3155,7 @@ Palais1960.
   `MFSet.homologyIsoSingular` (planned in #24323), thus covers none of the
   MF-sets that Pardon's lemma covers. The same holds for the saturated
   $S^1$-MF-sets of the design (`CircleMFSet.IsSaturated`, planned), whose
-  bases are of the wider class, and Lemma 8.7.10. The milestones are not
+  bases are of the wider class of collared cells, and Lemma 8.7.10. The milestones are not
   affected. They are stated with $\mathbb H(\mathcal X)$ of the library's
   resolution, whose models (`FlowChainModel`, planned) are saturated in
   the library's sense, and the library is to prove these lemmas for that
@@ -3152,8 +3165,9 @@ Palais1960.
   groups are defined, and the milestones keep their hypotheses and
   conclusions, although the library's models are not Pardon's.
 - **Compared with:** [Pardon2016], arXiv 1309.2370v6 (its TeX source),
-  §8.7.1.
-- **Issue:** #24945.
+  §8.7.1, the definition of a PL manifold with cells and the proof of
+  Lemma 8.7.7.
+- **Issue:** #24945, #25507.
 
 ### Circle cells of $S^1$-MF-sets are trivial circle bundles
 

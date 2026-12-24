@@ -9,10 +9,10 @@ public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
 public import SymplecticGeometry.Geometry.Manifold.TendstoLocallyC1On
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
-public import TauCeti.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Surface
+public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Parametric
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
@@ -182,9 +182,7 @@ theorem exists_pos_forall_tendsto_onePoint_subseq_off_finset (σ : JHSimplex ω 
       (∀ k, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
         (σ.J (b k)) (w k)) →
       (∀ k, ω.energy (σ.J (b k)) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-          (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex)))
-        (w k) ≤ E₀) →
+        (complexCurveOrientation ℂ (OnePoint ℂ)) (w k) ≤ E₀) →
       ∃ (ψ : ℕ → ℕ) (b₀ : orderPolytope (Fin n)) (r : ℝ) (Z Z' : Finset (ℝ × ℝ))
         (v v' : ℝ × ℝ → M) (m m' : ℝ × ℝ → ℝ) (W : OnePoint ℂ → M),
         StrictMono ψ ∧ Tendsto (fun k ↦ b (ψ k)) atTop (𝓝 b₀) ∧ 1 < r ∧ r < 2 ∧
