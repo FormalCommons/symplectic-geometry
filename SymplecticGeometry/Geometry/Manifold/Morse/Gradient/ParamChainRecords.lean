@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainInduction
 import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
-import TauCeti.Dynamics.Flow.Lyapunov
 
 /-!
 # The gluing through several boxes: the points of a chain on given levels
@@ -40,7 +39,8 @@ the set meets a level in a single point, the value on that level is that point.
   a broken trajectory through the points `D.c 1, …, D.c (n + 1)` of its boxes, with a half-orbit
   into `D.c 1` before it and one out of `D.c (n + 1)` after it, the value at a level that is not
   the value of one of these points is the point of these orbits on that level. Inside, this is
-  `Flow.eq_of_value_eq_of_chain`, which says that a broken trajectory meets a level at most once;
+  `Flow.eq_of_value_eq_of_chain_of_mem_stableSet_of_mem_unstableSet`, which says that such a
+  broken trajectory with its two half-orbits meets the level at most once;
   `SymplecticGeometry.BoxChainData.chainLevelPoints_eq_of_mem_pieceChains` is the same for a
   chain of `BoxChainData.pieceChains`, whose entrance points follow from its exit points.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.chainLevelPoints_eq_of_mem_orbit`: for the chart
@@ -206,12 +206,6 @@ theorem chainLevelPoints_eq_of_mem_orbit {c : Chains M (n + 1)} {z₀ zₙ : M} 
     (hfm : f m = lv i) :
     D.chainLevelPoints c lv a b i = m := by
   set φ := negGradientFlow g hf
-  have hanti : ∀ p, Antitone fun t ↦ f (φ t p) := antitone_negGradientFlow g hf
-  have hcont : ∀ p, ContinuousAt f p := fun _ ↦ hf.continuous.continuousAt
-  have hsymm {q z p : M} (hq : q ∈ φ.orbit z) (hp : p ∈ φ.orbit z) : p ∈ φ.orbit q := by
-    obtain ⟨s, rfl⟩ := (Flow.mem_orbit_iff _).1 hq
-    obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1 hp
-    exact (Flow.mem_orbit_iff _).2 ⟨t - s, by rw [← Flow.map_add, sub_add_cancel]⟩
   -- The broken trajectory through `D.c 1, …, D.c (n + 1)` along the orbits of the `x j`.
   have hxc : ∀ j : Fin n, x j ∈ φ.unstableSet (D.c (j.castSucc + 1)) ∩
       φ.stableSet (D.c (j.succ + 1)) := fun j ↦ by simpa using hx j j.isLt
@@ -221,28 +215,6 @@ theorem chainLevelPoints_eq_of_mem_orbit {c : Chains M (n + 1)} {z₀ zₙ : M} 
   let Q : M → Prop := fun p ↦ p ∈ φ.orbit z₀ ∨
     ((∃ l : Fin (n + 1), D.c (l + 1) = p) ∨ ∃ (j : Fin n) (t : ℝ), φ t (x j) = p) ∨
     p ∈ φ.orbit zₙ
-  have hlow : f (D.c (n + 1)) ≤ f (D.c 1) := by
-    simpa using (Flow.value_mem_Icc_of_chain (x := fun l : Fin (n + 1) ↦ D.c (l + 1))
-      hf.continuous hanti hxc
-      (Or.inl ⟨0, rfl⟩)).1
-  -- Where each kind meets the level `lv i`.
-  have hband : ∀ p, f p = lv i →
-      (p ∈ φ.orbit z₀ → f (D.c 1) < lv i) ∧
-      (((∃ l : Fin (n + 1), D.c (l + 1) = p) ∨ ∃ (j : Fin n) (t : ℝ), φ t (x j) = p) →
-        lv i ∈ Icc (f (D.c (n + 1))) (f (D.c 1))) ∧
-      (p ∈ φ.orbit zₙ → lv i < f (D.c (n + 1))) := by
-    intro p hfp
-    refine ⟨fun hp ↦ ?_, fun hp ↦ ?_, fun hp ↦ ?_⟩
-    · obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1 hp
-      refine hfp ▸ (Flow.le_of_mem_stableSet_of_antitone
-        ((Flow.apply_mem_stableSet_iff φ t).2 hz₀) (hcont _) (hanti _)).lt_of_ne fun h ↦ ?_
-      exact hlv 0 (Nat.zero_le _) (by simpa [hfp] using h.symm)
-    · simpa [hfp] using Flow.value_mem_Icc_of_chain (x := fun l : Fin (n + 1) ↦ D.c (l + 1))
-        hf.continuous hanti hxc hp
-    · obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1 hp
-      refine hfp ▸ (Flow.le_of_mem_unstableSet_of_antitone
-        ((Flow.apply_mem_unstableSet_iff φ t).2 hzₙ) (hcont _) (hanti _)).lt_of_ne fun h ↦ ?_
-      exact hlv n le_rfl (by simpa [hfp] using h)
   -- Every point of the chain's orbits on the level is of one of the three kinds.
   have hclass : ∀ p ∈ D.chainOrbits c, f p = lv i → Q p := by
     intro p hp hfp
@@ -267,29 +239,18 @@ theorem chainLevelPoints_eq_of_mem_orbit {c : Chains M (n + 1)} {z₀ zₙ : M} 
     · exact Or.inr (Or.inr hm)
   have hmc : m ∈ D.chainOrbits c := by
     rcases hm with hm | ⟨j, hj, hm⟩ | hm
-    · obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1 (hsymm hent₀ hm)
+    · obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1 ((φ.orbit_eq_iff.2 hent₀) ▸ hm)
       exact D.negGradientFlow_entrance_mem_chainOrbits c _ t
-    · obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1 (hsymm (hexit ⟨j, hj⟩) hm)
+    · obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1 ((φ.orbit_eq_iff.2 (hexit ⟨j, hj⟩)) ▸ hm)
       exact D.negGradientFlow_exit_mem_chainOrbits c _ t
-    · obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1 (hsymm hlast hm)
+    · obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1 ((φ.orbit_eq_iff.2 hlast) ▸ hm)
       exact D.negGradientFlow_exit_mem_chainOrbits c _ t
   refine D.chainLevelPoints_eq hmc hfm fun m' hm' hfm' ↦ ?_
-  have hQm' := hclass m' hm' hfm'
-  obtain ⟨hA, hB, hC⟩ := hband m hfm
-  obtain ⟨hA', hB', hC'⟩ := hband m' hfm'
-  have hfeq : f m' = f m := hfm'.trans hfm.symm
-  rcases hQm' with h' | h' | h' <;> rcases hQm with h | h | h
-  · exact eq_of_mem_orbit_negGradientFlow_of_apply_eq g hf h' h hfeq
-  · linarith [hA' h', (hB h).2]
-  · linarith [hA' h', hC h]
-  · linarith [hA h, (hB' h').2]
-  · exact Flow.eq_of_value_eq_of_chain (x := fun l : Fin (n + 1) ↦ D.c (l + 1)) hf.continuous
-      (fun _ ↦ strictAnti_negGradientFlow g hf)
-      hxne hxc h' h hfeq
-  · linarith [hC h, (hB' h').1]
-  · linarith [hA h, hC' h']
-  · linarith [hC' h', (hB h).1]
-  · exact eq_of_mem_orbit_negGradientFlow_of_apply_eq g hf h' h hfeq
+  exact (Flow.eq_of_value_eq_of_chain_of_mem_stableSet_of_mem_unstableSet
+    (x := fun l : Fin (n + 1) ↦ D.c (l + 1)) hf.continuous
+    (fun _ ↦ strictAnti_negGradientFlow g hf) hxne hxc (by simpa using hz₀) (by simpa using hzₙ)
+    hQm (hclass m' hm' hfm') (fun l e ↦ hlv l (by omega) (hfm ▸ e).symm)
+    (hfm.trans hfm'.symm)).symm
 
 /-- **The point on a level of a chain along a broken trajectory.** Let `c` be a chain through
 `n + 1` boxes along any piece sets (`BoxChainData.pieceChains`), so that each entrance point is the
