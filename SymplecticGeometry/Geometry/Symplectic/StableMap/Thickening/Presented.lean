@@ -23,8 +23,11 @@ graph (`SymplecticGeometry.StableMap.PresentedMap.graph`, defined in
 `StableMap/Thickening.lean`), with values in
 `P × TopologicalSpace.Compacts (M × ((α : A) → α.val.chart.X)) × ((α : A) → α.val.E)`, without a
 quotient by isomorphisms.
-In it, the image in the charts and the point `b α` of the base of each chart depend continuously
-on the map (`SymplecticGeometry.StableMap.PresentedMap.continuous_chartImage`,
+In it, the parameter, the vectors, the image in the charts and the point `b α` of the base of
+each chart depend continuously on the map
+(`SymplecticGeometry.StableMap.PresentedMap.continuous_p`,
+`SymplecticGeometry.StableMap.PresentedMap.continuous_e`,
+`SymplecticGeometry.StableMap.PresentedMap.continuous_chartImage`,
 `SymplecticGeometry.StableMap.PresentedMap.continuous_b`).
 
 The space of compact subsets of `M × ((α : A) → α.val.chart.X)` is first countable when `M` is
@@ -95,6 +98,17 @@ presented map. -/
 @[fun_prop]
 theorem continuous_chartImage : Continuous (chartImage (Jfam := Jfam) (β := β) (A := A)) :=
   ((continuous_fst.comp continuous_snd).comp continuous_graph).congr fst_snd_graph
+
+/-- The parameter, the first coordinate of the graph, depends continuously on the presented
+map. -/
+@[fun_prop]
+theorem continuous_p : Continuous fun x : PresentedMap Jfam β A ↦ x.p :=
+  (continuous_fst.comp continuous_graph).congr fst_graph
+
+/-- The vectors, the last coordinate of the graph, depend continuously on the presented map. -/
+@[fun_prop]
+theorem continuous_e : Continuous fun x : PresentedMap Jfam β A ↦ x.e :=
+  ((continuous_snd.comp continuous_snd).comp continuous_graph).congr snd_snd_graph
 
 /-- **The point of the base of the chart depends continuously on the presented map**: the image
 of the image in the charts under the projection to the base of `α` is the point `x.b α`. -/
