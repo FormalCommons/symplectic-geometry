@@ -500,8 +500,7 @@ smooth locus of the chart of `α`, for `k : Fin δ.r`, continuous on `O`, with `
 images of the `ζ k x` in the total space lie over `x.b α` and are pairwise distinct, and `x.u`
 is transverse to the divisor of `δ`, with the points that it sends into the divisor exactly
 those whose point in the chart of `α` is the image of some `ζ k x`. Transversality includes that
-these points are neither flag points nor ordered marks. Moreover, two presented maps of `O` with
-the same image in the charts have the same `ζ k`.
+these points are neither flag points nor ordered marks.
 
 This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
 theorem exists_continuousOn_isTransverse
@@ -516,8 +515,7 @@ theorem exists_continuousOn_isTransverse
           Function.Injective (fun k ↦ α.val.chart.family.incl (ζ k x)) ∧
           IsTransverse x.curve.marking x.u δ.divisor ∧
           ∀ z, x.u z ∈ δ.divisor.carrier ↔
-            ∃ k, x.chartPoint α z = α.val.chart.family.incl (ζ k x)) ∧
-        ∀ x ∈ O, ∀ x' ∈ O, x.chartImage = x'.chartImage → ∀ k, ζ k x = ζ k x' := by
+            ∃ k, x.chartPoint α z = α.val.chart.family.incl (ζ k x)) := by
   obtain ⟨p, hpc, hpb⟩ := δ.divisor.exists_parametrization
   have hmem (k : Fin δ.r) : x₀.u (z₀ k) ∈ δ.divisor.carrier :=
     mem_transversePoints.mp (hz₀D ▸ Set.mem_range_self k)
@@ -592,25 +590,7 @@ theorem exists_continuousOn_isTransverse
       (hζc' k).isOpen_inter_preimage (hO k) (hW' k).1),
     ⟨hx₀O', Set.mem_iInter.mpr fun k ↦ ⟨hx₀O k, by
       rw [Set.mem_preimage, hζ₀ k]; exact (hW' k).2⟩⟩, ζ,
-    fun k ↦ (hζc k).mono fun x hx ↦ (hO''O hx k).1, hζ₀, hmain, ?_⟩
-  -- The point `ζ k x` is the point in the chart of a point sent into the divisor; the same
-  -- point of the image in the charts of `x'` is some `ζ l x'`, and `l = k` since both lie in
-  -- the disjoint sets `W'`.
-  intro x hx x' hx' hxx' k
-  obtain ⟨hproj, -, -, hiff⟩ := hmain x hx
-  obtain ⟨-, -, -, hiff'⟩ := hmain x' hx'
-  obtain ⟨q, hq, hqk⟩ := x.exists_mem_chartImage_of_proj_eq α (hproj k)
-  obtain ⟨z, rfl⟩ := x.mem_chartImage_iff.mp hq
-  obtain ⟨z', hz'⟩ := x'.mem_chartImage_iff.mp (hxx' ▸ hq)
-  have hu : x'.u z' ∈ δ.divisor.carrier := by
-    rw [show x'.u z' = x.u z from congrArg Prod.fst hz']
-    exact (hiff z).mpr ⟨k, hqk⟩
-  obtain ⟨l, hl⟩ := (hiff' z').mp hu
-  have hkl : α.val.chart.family.incl (ζ k x) = α.val.chart.family.incl (ζ l x') :=
-    hqk.symm.trans ((congrFun (congrArg Prod.snd hz') α).symm.trans hl)
-  obtain rfl : k = l := by_contra fun hne ↦
-    Set.disjoint_left.mp (hW'd hne) (hO''O hx k).2 (hkl ▸ (hO''O hx' l).2)
-  exact α.val.chart.family.isOpenEmbedding_incl.injective hkl
+    fun k ↦ (hζc k).mono fun x hx ↦ (hO''O hx k).1, hζ₀, hmain⟩
 
 open scoped TauCeti.ComplexManifold in
 /-- **The fields at one new datum along presented maps.** Let `Jfam`, `A`, `α ∈ A`, the
@@ -635,9 +615,7 @@ that:
   a position of new marks in the open set of `t`, and `t` sends it to `b x`. So
   `x.newMarkingIso` followed by the arrow of `t` there is an arrow from the curve of `x`, marked
   by its ordered marks and the points over the `ζ k x` (`PresentedMap.newMarking`), to the fibre
-  of the chart of `δ` over `b x`;
-* two presented maps of `O` with the same image in the charts have the same `ζ k` and the same
-  value of `b`.
+  of the chart of `δ` over `b x`.
 
 This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
 theorem exists_transition_newMarkingIso
@@ -665,10 +643,8 @@ theorem exists_transition_newMarkingIso
               (∀ z, x.u z ∈ δ.divisor.carrier ↔
                 ∃ k, x.chartPoint α z = α.val.chart.family.incl (ζ k x)) ∧
               ∃ (hy : (x.b α, fun k ↦ ζ k x) ∈ α.val.chart.newMarkPositions δ.r)
-                (hO : ⟨_, hy⟩ ∈ t.O), t.base ⟨_, hO⟩ = b x) ∧
-            ∀ x ∈ O, ∀ x' ∈ O, x.chartImage = x'.chartImage →
-              (∀ k, ζ k x = ζ k x') ∧ b x = b x' := by
-  obtain ⟨O, hO, hx₀O, ζ, hζc, hζ₀, hζ, hζe⟩ :=
+                (hO : ⟨_, hy⟩ ∈ t.O), t.base ⟨_, hO⟩ = b x) := by
+  obtain ⟨O, hO, hx₀O, ζ, hζc, hζ₀, hζ⟩ :=
     exists_continuousOn_isTransverse hJ α x₀ δ hT hz₀ hz₀D
   -- For every presented map of `O`, the `ζ k` give a position of new marks.
   have hpos (x : PresentedMap Jfam β A) (hx : x ∈ O) :
@@ -707,8 +683,7 @@ theorem exists_transition_newMarkingIso
     dite_eq_left hx
   refine ⟨O', t.isOpen_setOf_mem_O hO hF hpos, hx₀O', ζ, fun k ↦ (hζc k).mono
     (fun _ hx ↦ hx.1), hζ₀, h₀, _, t, heφ, fun z ↦ ?_, b, ?_, ?_, fun x hx ↦
-    ⟨(hζ x hx.1).2.2.1, (hζ x hx.1).2.2.2, hpos x hx.1, hx.2, (hbx x hx).symm⟩,
-    fun x hx x' hx' h ↦ ?_⟩
+    ⟨(hζ x hx.1).2.2.1, (hζ x hx.1).2.2.2, hpos x hx.1, hx.2, (hbx x hx).symm⟩⟩
   · rw [t.fibreHomeomorph_iso_center, heφ]
   · rw [continuousOn_iff_continuous_domRestrict]
     have hb : O'.domRestrict b =
@@ -719,15 +694,6 @@ theorem exists_transition_newMarkingIso
       (((hF.mono fun _ (hx : _ ∈ O') ↦ hx.1).domRestrict.subtype_mk _).subtype_mk _)
   · rw [hbx x₀ hx₀O']
     exact t.base_center
-  -- Presented maps with the same image in the charts have the same point of the base.
-  have hζxx' := hζe x hx.1 x' hx'.1 h
-  obtain ⟨w⟩ : Nonempty (Σ i, x.curve.X i) := inferInstance
-  have hbe : x.b α = x'.b α := by
-    rw [← x.proj_eq_b_of_mem α (x.mk_mem_chartImage w),
-      ← x'.proj_eq_b_of_mem α (h ▸ x.mk_mem_chartImage w)]
-  refine ⟨hζxx', ?_⟩
-  rw [hbx x hx, hbx x' hx']
-  exact congrArg t.base (Subtype.ext (Subtype.ext (Prod.ext hbe (funext hζxx'))))
 
 end PresentedMap
 

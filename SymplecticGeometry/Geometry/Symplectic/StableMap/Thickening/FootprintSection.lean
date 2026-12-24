@@ -391,21 +391,29 @@ theorem thickened.exists_extend
   have hc₀ : footprintMap h ⟨_, hd⟩ = c₀ := footprintMap_mk h y₀ hy₀ hd
   rw [hc₀]
   -- One datum of `B \ A` at a time: the fields of the extension near the presented map of `x₀`.
-  choose O hO hx₀O ζ hζc hζ₀ h₀ e t he _ b hbc hb₀ hcl hinv using fun (γ : B) (hγ : γ.val ∉ A) ↦
+  choose O hO hx₀O ζ hζc hζ₀ h₀ e t he _ b hbc hb₀ hcl using fun (γ : B) (hγ : γ.val ∉ A) ↦
     PresentedMap.exists_transition_newMarkingIso hJ α x₀.toPresentedMap γ.val
       (y₀.isTransverse γ) (z₀ := fun k ↦ (y₀.marking γ).point (.inr k))
       ((y₀.marking γ).point_injective.comp Sum.inr_injective) (y₀.range_marking_point_inr γ)
       h𝒰 (hB γ hγ) (m₀ := y₀.marking γ) (y₀.marking_point_inl γ) (fun _ ↦ rfl) (y₀.φ γ)
   -- A class is read through its presented map, which has the graph of each representative, so
-  -- lies in the same open sets of presented maps and has the same `ζ` and `b`.
+  -- is inseparable from it: it lies in the same open sets of presented maps and has the same
+  -- values of the maps `ζ` and `b`, which are continuous there with Hausdorff targets.
   have hgraph (x : ThickenedMap Jfam β A) (hx : Finite (CategoryTheory.Aut x)) :
       x.toPresentedMap.graph =
         (thickened.toPresented A (CategoryTheory.ObjectProperty.IsoClasses.mk x hx)).graph := by
     rw [thickened.graph_toPresented, graph_mk]
+  have hinv (γ : B) (hγ : γ.val ∉ A) {x y : PresentedMap Jfam β A} (hy : y ∈ O γ hγ)
+      (hxy : x.graph = y.graph) :
+      x ∈ O γ hγ ∧ (∀ k, ζ γ hγ k x = ζ γ hγ k y) ∧ b γ hγ x = b γ hγ y := by
+    have hsep := PresentedMap.inseparable_of_graph_eq hxy
+    have hnhds := (hO γ hγ).mem_nhds hy
+    exact ⟨(hsep.mem_open_iff (hO γ hγ)).mpr hy, fun k ↦
+      (hsep.specializes.map_of_continuousAt ((hζc γ hγ k).continuousAt hnhds)).eq,
+      (hsep.specializes.map_of_continuousAt ((hbc γ hγ).continuousAt hnhds)).eq⟩
   have hc₀O (γ : B) (hγ : γ.val ∉ A) : c₀.toPresented A ∈ O γ hγ :=
-    PresentedMap.mem_of_graph_eq (hO γ hγ) (hx₀O γ hγ) (hgraph x₀ hx₀)
-  have hinv₀ (γ : B) (hγ : γ.val ∉ A) := hinv γ hγ _ (hx₀O γ hγ) _ (hc₀O γ hγ)
-    (thickened.chartImage_toPresented_mk x₀ hx₀).symm
+    (hinv γ hγ (hx₀O γ hγ) (hgraph x₀ hx₀).symm).1
+  have hinv₀ (γ : B) (hγ : γ.val ∉ A) := (hinv γ hγ (hx₀O γ hγ) (hgraph x₀ hx₀).symm).2
   have hcl' (γ : B) (hγ : γ.val ∉ A) (c : thickened Jfam g n β A)
       (hc : c.toPresented A ∈ O γ hγ) (x : ThickenedMap Jfam β A)
       (hx : Finite (CategoryTheory.Aut x))
@@ -417,9 +425,7 @@ theorem thickened.exists_extend
           α.val.chart.newMarkPositions γ.val.r)
         (hO : ⟨_, hp⟩ ∈ (t γ hγ).O), (t γ hγ).base ⟨_, hO⟩ = b γ hγ (c.toPresented A) := by
     subst hxc
-    have hxO : x.toPresentedMap ∈ O γ hγ :=
-      PresentedMap.mem_of_graph_eq (hO γ hγ) hc (hgraph x hx).symm
-    obtain ⟨hζx, hbx⟩ := hinv γ hγ _ hxO _ hc (thickened.chartImage_toPresented_mk x hx).symm
+    obtain ⟨hxO, hζx, hbx⟩ := hinv γ hγ hc (hgraph x hx)
     obtain ⟨hT, hiff, hp, hO', hbase⟩ := hcl γ hγ _ hxO
     have hζx' : (fun k ↦ ζ γ hγ k
         (thickened.toPresented A (CategoryTheory.ObjectProperty.IsoClasses.mk x hx))) =
@@ -438,7 +444,7 @@ theorem thickened.exists_extend
     (congrArg (e γ hγ).toIso (congrFun (x₀.coe_newMarkingIso α (h₀ γ hγ)) z).symm).trans
       (he γ hγ z)
   have hb₀' (γ : B) (hγ : γ.val ∉ A) : b γ hγ (c₀.toPresented A) = y₀.b γ :=
-    (hinv₀ γ hγ).2.symm.trans (hb₀ γ hγ)
+    (hinv₀ γ hγ).2.trans (hb₀ γ hγ)
   have hA : A ≠ ∅ := Finset.ne_empty_of_mem α.property
   set O' := ⋂ (γ : B) (hγ : γ.val ∉ A), thickened.toPresented A ⁻¹' O γ hγ
   have hO'O {c} (hc : c ∈ O') (γ : B) (hγ : γ.val ∉ A) : c.toPresented A ∈ O γ hγ :=
@@ -452,7 +458,7 @@ theorem thickened.exists_extend
   have hQ₀ : Q c₀ y₀ := by
     have hζc₀ : (fun (γ : B) (hγ : γ.val ∉ A) k ↦ ζ γ hγ k (c₀.toPresented A)) =
         fun γ hγ k ↦ ζ γ hγ k x₀.toPresentedMap :=
-      funext fun γ ↦ funext fun hγ ↦ funext fun k ↦ ((hinv₀ γ hγ).1 k).symm
+      funext fun γ ↦ funext fun hγ ↦ funext fun k ↦ (hinv₀ γ hγ).1 k
     refine ⟨?_, fun γ hγ ↦ (hb₀' γ hγ).symm⟩
     rw [hζc₀]
     refine ThickenedMap.followsTransitions_def.mpr fun γ hγ ↦ ?_
@@ -493,7 +499,7 @@ theorem thickened.exists_extend
     fun c hc ↦ ⟨s c, hsO c hc⟩, s, hs₀, hsO, y₀, hy₀, hz₀, rfl,
     fun γ hγ k c ↦ ζ γ hγ k (c.toPresented A),
     fun γ hγ k ↦ (hζc γ hγ k).comp hT fun c hc ↦ hO'O hc γ hγ,
-    fun γ hγ k ↦ ζ γ hγ k x₀.toPresentedMap, fun γ hγ k ↦ (hinv₀ γ hγ).1 k |>.symm, hζ₀', h₀, e,
+    fun γ hγ k ↦ ζ γ hγ k x₀.toPresentedMap, fun γ hγ k ↦ (hinv₀ γ hγ).1 k, hζ₀', h₀, e,
     t, fun γ hγ c ↦ b γ hγ (c.toPresented A), he',
     fun γ hγ ↦ ⟨(hbc γ hγ).comp hT fun c hc ↦ hO'O hc γ hγ, hb₀' γ hγ⟩,
     fun c hc ↦ ⟨Y c, hY c, hZ c, (hYO c hc).1, rfl, (hYO c hc).2⟩⟩
