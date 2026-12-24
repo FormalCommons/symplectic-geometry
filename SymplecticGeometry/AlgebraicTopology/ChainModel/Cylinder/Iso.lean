@@ -41,9 +41,6 @@ depend only on the barycentric supports.
 * `SymplecticGeometry.PLCell.CylinderIdx.congr`: the order isomorphism of the indices of the
   strata of two cylinders given by order isomorphisms of the indices of the cells and of the faces
   of their triangulating complexes that match the subcomplexes.
-* `SymplecticGeometry.PLCell.Iso.faceOrderIso`: the order isomorphism of the faces of the
-  triangulating complexes given by an equivalence of vertices that realizes an isomorphism of
-  cells.
 * `SymplecticGeometry.PLCell.Iso.cylinder`: the cylinder of an isomorphism of cells realized by
   an equivalence of vertices.
 * `SymplecticGeometry.PLCell.cylinderFaceFaceIso`: the cylinder of `faceFaceIso`.
