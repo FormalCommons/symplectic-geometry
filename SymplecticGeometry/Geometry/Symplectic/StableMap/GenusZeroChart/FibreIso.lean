@@ -74,8 +74,8 @@ theorem perm_smul_eq_of_genusZeroTree_hom {b b' : GenusZeroBase r}
   have h := (TreeCurve.exists_perm_eq_iff_toModuli_eq (isStable_genusZeroTree b)
     (isStable_genusZeroTree b')).1 ⟨e, rfl⟩
   rw [TreeCurve.toModuli_reindex_sumCongr (isStable_genusZeroTree b), toModuli_genusZeroTree,
-    toModuli_genusZeroTree, ← remodelHomeomorph_symm_smul] at h
-  exact (remodelHomeomorph _ _).symm.injective h
+    toModuli_genusZeroTree, ← genusZeroBaseHomeomorph_symm_smul] at h
+  exact (genusZeroBaseHomeomorph r).symm.injective h
 
 /-- There is an arrow with permutation `γ` from the curve of `genusZeroTree b` to the curve of
 `genusZeroTree (γ • b)`. -/
@@ -84,7 +84,7 @@ theorem exists_genusZeroTree_hom_perm_eq (γ : Equiv.Perm (Fin r)) (b : GenusZer
         (genusZeroTree (γ • b)).toAuxiliaryMarkedCurve, e.perm = γ := by
   rw [TreeCurve.exists_perm_eq_iff_toModuli_eq (isStable_genusZeroTree b)
     (isStable_genusZeroTree _), TreeCurve.toModuli_reindex_sumCongr (isStable_genusZeroTree b),
-    toModuli_genusZeroTree, toModuli_genusZeroTree, remodelHomeomorph_symm_smul]
+    toModuli_genusZeroTree, toModuli_genusZeroTree, genusZeroBaseHomeomorph_symm_smul]
 
 /-- **The arrow of a relabelling between tree fibres.** For a permutation `γ` of the auxiliary
 labels and `b : GenusZeroBase r`, the arrow from the curve of `genusZeroTree b` to the curve of

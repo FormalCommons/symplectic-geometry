@@ -18,6 +18,7 @@ import TauCeti.LinearAlgebra.Dimension.RankNullity
 import TauCeti.Topology.Algebra.Module.FiniteDimension
 import TauCeti.Topology.FiberBundle.Pullback
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.RestrictScalars
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # The section of `X.embedding^* 𝒪(1)^{⊕ι}` given by linear forms
@@ -432,10 +433,8 @@ private theorem injective_fderiv_chartLift (z : X) :
       ((affineChart j ∘ (Subtype.val : X → ℙ ℂ (Fin (n + 2) → ℂ))) ∘
         (chartAt (Fin n → ℂ) z).symm)
       (chartAt (Fin n → ℂ) z z)) := by
-    rw [TauCeti.fderiv_comp_chartAt_symm]
-    -- `mvfderiv` is `mfderiv` followed by `NormedSpace.fromTangentSpace`; the goal reads it on
-    -- the model space, which is the tangent space of `X` at `z` by definition.
-    exact (NormedSpace.fromTangentSpace _).injective.comp hinj
+    rw [TauCeti.fderiv_comp_chartAt_symm, mvfderiv_eq_mfderiv]
+    exact hinj
   -- The affine chart is the chart lift with its coordinate `j` deleted.
   set R : (Fin (n + 2) → ℂ) →L[ℂ] Fin (n + 1) → ℂ :=
     ContinuousLinearMap.pi fun k ↦ ContinuousLinearMap.proj (j.succAbove k)
