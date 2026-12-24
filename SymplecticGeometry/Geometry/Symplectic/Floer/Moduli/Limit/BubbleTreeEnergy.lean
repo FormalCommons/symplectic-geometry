@@ -65,7 +65,7 @@ In the namespace `TauCeti.SmoothTwoForm`:
   two children, if its map, when constant, has at least two bubbling points. With the
   tree pinned at `0` (`SymplecticGeometry.Floer.BubbleLevelTree.recenter`), and the attachment
   of the spheres carried over by
-  `SymplecticGeometry.Floer.BubbleLevelTree.forall_infty_eq_recenter_iff`, the levels, spheres
+  `SymplecticGeometry.Floer.BubbleLevelTree.isAttached_recenter_iff`, the levels, spheres
   and mass of a `BubbleTreeSpheres` then give the tree, the spheres and the energy of a point of
   attachment of a bubbling limit `SymplecticGeometry.Floer.BubblingLimit`.
 * `BubbleTreeLevels.exists_bubbleTreeSpheres`: a `BubbleTreeLevels` whose mass is the sum of the
