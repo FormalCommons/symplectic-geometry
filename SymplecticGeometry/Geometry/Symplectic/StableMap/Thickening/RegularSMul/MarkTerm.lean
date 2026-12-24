@@ -179,14 +179,10 @@ theorem smul_markTerm (w : ∀ α : A, α.val.chart.Unfolding (x.b α)) (z : Σ 
     ← Iso.realMFDeriv_def (Groupoid.inv ε).toIso]
   set P := α.val.chart.pullbackIsoDeriv (α.val.perturbation e).val (w α) (x.φ α z) q
     (x.markDirection α ys ∘ (x.φ α).perm.symm)
-  have key : (ContinuousLinearMap.compL ℝ ℂ ℂ F).flip
-      ((ε.toIso.realMFDeriv (x.φ α z)).comp (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z))
-      (P.comp ((Groupoid.inv ε).toIso.realMFDeriv (ε.toIso (x.φ α z)))) =
-      (ContinuousLinearMap.compL ℝ ℂ ℂ F).flip (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z) P :=
-    -- Both sides are composites of linear maps, which agree pointwise by
-    -- `AuxiliaryMarkedCurve.realMFDeriv_inv_comp_realMFDeriv`; the lemmas `flip_apply`,
-    -- `compL_apply` and `comp_apply` do not rewrite here, since the derivatives are typed
-    -- through tangent spaces that are `ℂ` only after unfolding `TangentSpace`.
+  have key : (P.comp ((Groupoid.inv ε).toIso.realMFDeriv (ε.toIso (x.φ α z)))).comp
+      ((ε.toIso.realMFDeriv (x.φ α z)).comp (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z)) =
+      P.comp (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z) :=
+    -- Both sides agree pointwise by `AuxiliaryMarkedCurve.realMFDeriv_inv_comp_realMFDeriv`.
     ContinuousLinearMap.ext fun v ↦
       congrArg P
         (DFunLike.congr_fun (AuxiliaryMarkedCurve.realMFDeriv_inv_comp_realMFDeriv ε _) _)

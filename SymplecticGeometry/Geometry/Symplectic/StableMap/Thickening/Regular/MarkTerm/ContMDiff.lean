@@ -84,9 +84,7 @@ theorem contMDiff_markTermIn_tangentBundle (d : Fin α.val.r → ℂ) (e : α.va
       (α.val.chart.perturbationForms_le_relativeFormsVanishingNear_nodes
         (α.val.perturbation e).property) (w α) (x.φ α) i d)).congr fun p ↦ ?_
   rw [markTermIn_apply]
-  -- `ContinuousLinearMap.flip_apply` and `compL_apply` do not fire on the semilinear forms here;
-  -- both sides are the antilinear part of the same composite, by unfolding `compL` and `flip`.
-  rfl
+  simp only [LinearMap.coe_toContinuousLinearMap']
 
 /-- **The mark terms along a map smooth on a component are smooth.** Let `x` be a thickened map,
 `w α` unfoldings of the charts of its data at the points `x.b α`, `α` a datum, `d` a direction of

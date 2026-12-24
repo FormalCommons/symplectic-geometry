@@ -198,9 +198,9 @@ theorem markTermIn_apply (z : Σ i, x.curve.X i) (y : M) (d : Fin α.val.r → �
       ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
         z.2).toLinearMap
       ((Jfam x.p).almostComplexStructureAt y).toLinearMap
-      ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z)
-        (α.val.chart.pullbackIsoDeriv (α.val.perturbation e).val (w α) (x.φ α z) y d) :
-          ℂ →ₗ[ℝ] F)) := by
+      (((α.val.chart.pullbackIsoDeriv (α.val.perturbation e).val (w α) (x.φ α z) y d).comp
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z) : TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] F) :
+          TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] F)) := by
   simp only [markTermIn_def, LinearMap.compr₂_apply, LinearMap.flip_apply, LinearMap.comp_apply,
     ContinuousLinearMap.coeLM_apply, CurveChart.pullbackIsoDerivₗ_apply, Submodule.coe_inclusion,
     LinearEquiv.coe_toLinearMap, ContinuousLinearMap.coe_coe]
@@ -267,19 +267,17 @@ theorem markTerm_apply (z : Σ i, x.curve.X i) (y : M) (ys : Fin α.val.r → M)
       ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
         z.2).toLinearMap
       ((Jfam x.p).almostComplexStructureAt y).toLinearMap
-      ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z)
-        (α.val.chart.pullbackIsoDeriv (α.val.perturbation e).val (w α) (x.φ α z) y
-          (x.markDirection α ys ∘ (x.φ α).perm.symm)) : ℂ →ₗ[ℝ] F)) := by
+      (((α.val.chart.pullbackIsoDeriv (α.val.perturbation e).val (w α) (x.φ α z) y
+          (x.markDirection α ys ∘ (x.φ α).perm.symm)).comp
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z) : TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] F) :
+          TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] F)) := by
   rw [markTerm_def, markTermIn_apply]
 
 /-- At the values of `x.u` at the extra marks, the mark terms vanish. -/
 @[simp]
 theorem markTerm_u (z : Σ i, x.curve.X i) (y : M) :
     x.markTerm w α z y (fun k ↦ x.u ((x.marking α).point (.inr k))) = 0 := by
-  ext e : 1
-  rw [markTerm_apply, markDirection_u, Pi.zero_comp, map_zero, map_zero,
-    ContinuousLinearMap.toLinearMap_zero]
-  exact (congrArg LinearMap.toContinuousLinearMap (map_zero _)).trans (map_zero _)
+  rw [markTerm_def, markDirection_u, Pi.zero_comp, map_zero]
 
 variable [T2Space M]
 
