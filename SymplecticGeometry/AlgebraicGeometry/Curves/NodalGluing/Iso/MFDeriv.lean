@@ -36,6 +36,10 @@ curve.
 
 ## Main results
 
+* `TauCeti.NodalGluing.Iso.realMFDeriv_congr_point` and
+  `TauCeti.NodalGluing.Iso.realMFDeriv_congr_point_apply`: the derivatives at equal
+  points agree as maps `ℂ →L[ℝ] ℂ`, which lets a proof change the point of the derivative although
+  the tangent vectors are typed through it;
 * `TauCeti.NodalGluing.Iso.contMDiff_real`: `e` is smooth when the components are read as real
   surfaces;
 * `TauCeti.NodalGluing.Iso.isLocalDiffeomorph_real`: `e` is a local diffeomorphism at each point
@@ -150,6 +154,21 @@ def realMFDeriv (z : Σ i, C i) :
 theorem realMFDeriv_def (z : Σ i, C i) :
     e.realMFDeriv z = mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e z :=
   (rfl)
+
+/-- **The real derivative at equal points.** For `z = z'`, the real derivatives of an isomorphism
+of nodal curves at `z` and at `z'` are the same map `ℂ →L[ℝ] ℂ`. The point cannot be rewritten
+directly, since the tangent spaces of the source and target are typed through it. This is
+Mathlib's `mfderiv_congr_point` for the map underlying `e`. -/
+theorem realMFDeriv_congr_point {z z' : Σ i, C i} (h : z = z') :
+    @Eq (ℂ →L[ℝ] ℂ) (e.realMFDeriv z) (e.realMFDeriv z') := by
+  rw [realMFDeriv_def, realMFDeriv_def]
+  exact mfderiv_congr_point h
+
+/-- **The real derivative at equal points, at a vector.** For `z = z'`, the real derivatives of
+an isomorphism of nodal curves at `z` and at `z'` send each `v : ℂ` to the same value. -/
+theorem realMFDeriv_congr_point_apply {z z' : Σ i, C i} (h : z = z') (v : ℂ) :
+    @Eq ℂ (e.realMFDeriv z v) (e.realMFDeriv z' v) :=
+  DFunLike.congr_fun (e.realMFDeriv_congr_point h) v
 
 /-- An isomorphism of nodal curves is smooth on the normalizations, the components being read as
 real surfaces. -/

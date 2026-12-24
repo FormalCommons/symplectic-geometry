@@ -115,7 +115,7 @@ private theorem cylinderPerturbation_reindex_trans_fibreIso
     (α.val.2.permEquiv.symm (γ α)) e (x.φ α)
     (ψ := (AuxiliaryIso.reindexPerm 𝓘(ℂ) (⊤ : ℕ∞) (x.marking α) (γ α)).symm.trans
       ((x.φ α).trans (α.val.2.chart.fibreIso (α.val.2.permEquiv.symm (γ α)) (x.b α))))
-    (funext fun w ↦ by simp) u i z
+    (AuxiliaryIso.coe_reindexPerm_symm_trans _ _ _) u i z
   rwa [MulEquiv.apply_symm_apply] at key
 
 /-- The perturbation term of a datum on a sphere, for any vector `e` and any map `u`, does not
@@ -136,7 +136,7 @@ private theorem spherePerturbation_reindex_trans_fibreIso
     (α.val.2.permEquiv.symm (γ α)) e (x.φ α)
     (ψ := (AuxiliaryIso.reindexPerm 𝓘(ℂ) (⊤ : ℕ∞) (x.marking α) (γ α)).symm.trans
       ((x.φ α).trans (α.val.2.chart.fibreIso (α.val.2.permEquiv.symm (γ α)) (x.b α))))
-    (funext fun w ↦ by simp) u hv z
+    (AuxiliaryIso.coe_reindexPerm_symm_trans _ _ _) u hv z
   rwa [MulEquiv.apply_symm_apply] at key
 
 /-- **The action of `Γ_A` on thickened trajectories.** A family `γ` of permutations of the extra
