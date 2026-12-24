@@ -72,24 +72,25 @@ Since `Bundle.Pullback` is not reducible, instance search also does not find an
 `Bundle.Pullback.instIsNormableSpace` gives it, next to Tau Ceti's instances on these fibres
 such as `Bundle.Pullback.instNormedSpace`. Together with `TangentSpace.instIsNormableSpace` of
 `SymplecticGeometry/Geometry/Manifold/IsManifold/Basic.lean`, it covers the fibres
-`(f *ᵖ TangentSpace I) q`. `Bundle.Pullback.instContinuousConstSMul` likewise gives the
-continuity of multiplication by a scalar on the fibres, for the action of their module structure;
-the instance for Tau Ceti's action is `Bundle.Pullback.instContinuousConstSMulSMul`, which sits
-with `instIsModuleTopologySMul` (see below).
+`(f *ᵖ TangentSpace I) q`. The continuity of multiplication by a scalar on the fibres is given,
+for the action of their module structure and for Tau Ceti's, by
+`Bundle.Pullback.instContinuousConstSMul` and `instContinuousConstSMulSMul` of
+`SymplecticGeometry/Topology/FiberBundle/Pullback.lean`.
 `Bundle.Pullback.instT2Space`, `instModuleFinite` and `instIsModuleTopology` carry the Hausdorff
 property, finiteness and the module topology of `E (f y)` to `(f *ᵖ E) y`. Each of these
-instances, `instIsNormableSpace` and `instContinuousConstSMul` too, asks for its property on
-`E (f y)` alone, so that it applies to tangent spaces, whose instances hold at each point.
+instances, `instIsNormableSpace` too, asks for its property on `E (f y)` alone, so that it
+applies to tangent spaces, whose instances hold at each point.
 `instIsModuleTopology` is for the action of the fibres' module structure. Which scalar action
 `IsModuleTopology R ((f *ᵖ E) y)` is elaborated with depends on the instances of the fibres of
 `E` and on what is imported: it can be that action or Tau Ceti's `Bundle.Pullback.instSMul`.
 The instance for Tau Ceti's action is `Bundle.Pullback.instIsModuleTopologySMul` of
 `SymplecticGeometry/Topology/FiberBundle/Pullback.lean`. This file imports it with a plain
 `import`, so that a file that imports this one is not given Tau Ceti's action. A file that is not
-a module then sees both instances, but a `module` file in which Tau Ceti's
-`Bundle.Pullback.instSMul` is in scope must import
-`SymplecticGeometry.Topology.FiberBundle.Pullback` itself to get `instIsModuleTopologySMul` and
-`instContinuousConstSMulSMul`.
+a module then sees all three instances of that file. A `module` file sees
+`instContinuousConstSMul`, and, with Tau Ceti's `Bundle.Pullback.instSMul` in scope,
+`instIsModuleTopologySMul` and `instContinuousConstSMulSMul`, only if it imports
+`SymplecticGeometry.Topology.FiberBundle.Pullback`, directly or through
+`SymplecticGeometry.Topology.FiberBundle.Trivialization`, which imports it publicly.
 
 `Bundle.Pullback.castEquiv f h χ` carries a continuous linear equivalence `χ : F ≃L[R] E a` to
 the fibre `(f *ᵖ E) b` along an equation `h : a = f b`, as for a frame of `E` at a point read
@@ -338,15 +339,6 @@ instance instIsNormableSpace {𝕜 : Type*} [NormedField 𝕜] [∀ b, AddCommGr
     [∀ b, Module 𝕜 (E b)] [∀ b, TopologicalSpace (E b)] [IsNormableSpace 𝕜 (E (f y))] :
     IsNormableSpace 𝕜 ((f *ᵖ E) y) :=
   inferInstanceAs (IsNormableSpace 𝕜 (E (f y)))
-
-/-- Multiplication by each scalar on a fibre of the pull-back `f *ᵖ E` is continuous when it is
-on the fibre of `E` it comes from. The action is that of the module structure of the fibre; the
-instance for Tau Ceti's action `Bundle.Pullback.instSMul` is
-`Bundle.Pullback.instContinuousConstSMulSMul`. -/
-instance instContinuousConstSMul {R : Type*} [Semiring R] [∀ b, AddCommMonoid (E b)]
-    [∀ b, Module R (E b)] [∀ b, TopologicalSpace (E b)] [ContinuousConstSMul R (E (f y))] :
-    ContinuousConstSMul R ((f *ᵖ E) y) :=
-  inferInstanceAs (ContinuousConstSMul R (E (f y)))
 
 /-- A fibre of the pull-back `f *ᵖ E` is Hausdorff when the fibre of `E` it comes from is. -/
 instance instT2Space [∀ b, TopologicalSpace (E b)] [T2Space (E (f y))] :

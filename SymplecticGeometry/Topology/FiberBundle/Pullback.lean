@@ -36,6 +36,8 @@ lift to the total space of `V` are. The proof is that of `Bundle.Pullback.contin
 * `Bundle.Pullback.instContinuousConstSMulSMul`: multiplication by each scalar is continuous on a
   fibre of `f *ᵖ E`, for Tau Ceti's scalar action `Bundle.Pullback.instSMul`, when it is on the
   fibre of `E` it comes from.
+* `Bundle.Pullback.instContinuousConstSMul`: the same for the scalar action of the fibre's module
+  structure.
 
 Tau Ceti's `Bundle.Pullback.instSMul` gives the fibres of `f *ᵖ E` a scalar action of their own,
 which agrees with the action of their module structure only once instances are unfolded. Which of
@@ -44,7 +46,12 @@ fibres of `E` and on what is imported. `Bundle.Pullback.instIsModuleTopologySMul
 Ceti's action, and `Bundle.Pullback.instIsModuleTopology` of
 `SymplecticGeometry/Topology/VectorBundle/Pullback.lean`, which imports this file, for the other;
 together they cover both. Likewise `Bundle.Pullback.instContinuousConstSMulSMul` is for Tau Ceti's
-action, and `Bundle.Pullback.instContinuousConstSMul` of that file for the other.
+action, and `Bundle.Pullback.instContinuousConstSMul` for the other. The latter is here, in a file
+that imports Tau Ceti's action, because once `Bundle.Pullback.instSMul` is in scope, Mathlib's
+`ContinuousSMul.continuousConstSMul` resolves its scalar action to it, so that
+`ContinuousConstSMul R ((f *ᵖ E) y)` for the module's action is no longer found that way. Sums of
+sections of bundles built on pull-backs, such as Mathlib's `ContMDiffSection.instAddCommGroup`
+on bundles of linear maps out of a pull-back, need that instance.
 -/
 
 public section
@@ -92,6 +99,15 @@ The instance for the action of the fibre's module structure is
 instance instContinuousConstSMulSMul {R : Type*} {E : B → Type*} [∀ b, SMul R (E b)]
     [∀ b, TopologicalSpace (E b)] (f : X → B) (y : X) [ContinuousConstSMul R (E (f y))] :
     ContinuousConstSMul R ((f *ᵖ E) y) :=
+  inferInstanceAs (ContinuousConstSMul R (E (f y)))
+
+/-- Multiplication by each scalar on a fibre of the pull-back `f *ᵖ E` is continuous when it is
+on the fibre of `E` it comes from. The action is that of the module structure of the fibre; the
+instance for Tau Ceti's action `Bundle.Pullback.instSMul` is
+`Bundle.Pullback.instContinuousConstSMulSMul`. -/
+instance instContinuousConstSMul {R : Type*} [Semiring R] {E : B → Type*}
+    [∀ b, AddCommMonoid (E b)] [∀ b, Module R (E b)] [∀ b, TopologicalSpace (E b)] (f : X → B)
+    (y : X) [ContinuousConstSMul R (E (f y))] : ContinuousConstSMul R ((f *ᵖ E) y) :=
   inferInstanceAs (ContinuousConstSMul R (E (f y)))
 
 end Bundle.Pullback
