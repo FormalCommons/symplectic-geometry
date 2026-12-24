@@ -29,15 +29,18 @@ follow it in `SymplecticGeometry.Topology.ImplicitAtlas.NormalCoordinate`):
   and `C_IK → C_IJ` commute with the inclusions `W_• → C_•`;
 * `ofHom_inclusion_comp_regZeroSetSliceFootprint`: `ψ_JK` on `W_JK`, restricted to `W_IK`, is the
   map `W_IK → W_IJ` followed by the inclusion of `W_IJ` into `Z_J`;
-* `regZeroSetSliceFootprint_regZeroSetSliceFootprintRestrict` and
+* `regZeroSetSliceFootprint_regZeroSetSliceFootprintRestrict`,
+  `regZeroSetSliceFootprint_comp_regZeroSetSliceFootprintRestrict` and
   `ofHom_regZeroSetSliceFootprintRestrict_comp`: the cocycle condition `ψ_IJ ∘ ψ_JK = ψ_IK` on
-  `W_IK`.
+  `W_IK`, pointwise, as an equation of continuous maps, and in `TopCat`.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034,
-  Definitions 4.1.1–4.1.3 (the implicit atlas, its footprint maps and their cocycle condition).
+  Definitions 3.1.1 and 3.2.1 (the implicit atlas, without and with boundary, its footprint maps
+  and their cocycle condition), and Definitions 4.1.1–4.1.3 (the orientation sheaf, whose
+  composition law these maps serve).
 -/
 
 public section
@@ -83,6 +86,14 @@ theorem regZeroSetSliceFootprint_regZeroSetSliceFootprintRestrict {I J K : Finse
       𝒜.regZeroSetSliceFootprint (hIJ.trans hJK) x :=
   𝒜.regZeroSetSliceFootprint_regZeroSetSliceFootprint hIJ hJK x.val x.property
 
+/-- The cocycle condition on the regular zeros, `ψ_IJ ∘ ψ_JK = ψ_IK` for `I ⊆ J ⊆ K`, as an
+equality of continuous maps from `W_IK` to the regular zero set `Z_I`. -/
+theorem regZeroSetSliceFootprint_comp_regZeroSetSliceFootprintRestrict {I J K : Finset A}
+    (hIJ : I ⊆ J) (hJK : J ⊆ K) :
+    (𝒜.regZeroSetSliceFootprint hIJ).comp (𝒜.regZeroSetSliceFootprintRestrict hIJ hJK) =
+      𝒜.regZeroSetSliceFootprint (hIJ.trans hJK) :=
+  ContinuousMap.ext (𝒜.regZeroSetSliceFootprint_regZeroSetSliceFootprintRestrict hIJ hJK)
+
 /-- For `I ⊆ J ⊆ K`, the inclusion `W_IK → C_IK` of the regular zeros into the slice of `X_K^reg`
 over `X_I^reg`, followed by the inclusion `C_IK → C_JK` of the slices, is the inclusion
 `W_IK → W_JK` followed by the inclusion `W_JK → C_JK`. -/
@@ -124,8 +135,7 @@ theorem ofHom_regZeroSetSliceFootprintRestrict_comp {I J K : Finset A} (hIJ : I 
     (hJK : J ⊆ K) :
     ofHom (𝒜.regZeroSetSliceFootprintRestrict hIJ hJK) ≫ ofHom (𝒜.regZeroSetSliceFootprint hIJ) =
       ofHom (𝒜.regZeroSetSliceFootprint (hIJ.trans hJK)) := by
-  ext x
-  simp
+  rw [← TopCat.ofHom_comp, regZeroSetSliceFootprint_comp_regZeroSetSliceFootprintRestrict]
 
 end TauCeti.ImplicitAtlasWithBoundary
 
