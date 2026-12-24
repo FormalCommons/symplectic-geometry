@@ -32,7 +32,11 @@ The proof is at the level of sheaves: it pulls that law back along the inclusion
 and matches the identifications of iterated pullbacks with
 `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp` and the twists moved past pullbacks with the
 coherence lemmas of `TopCat.Sheaf.pullbackSheafComposeIso` in
-`SymplecticGeometry.Topology.Sheaves.Compose`.
+`SymplecticGeometry.Topology.Sheaves.Compose` and
+`SymplecticGeometry.Topology.Sheaves.PullbackComposeIso`.
+It is first proved for a variable natural transformation into `Hom(Λ₁ ⊗ Λ₂, -)` in place of the
+splitting followed by the cross identification, whose composite with the currying is well typed
+only up to unfolding.
 
 ## References
 

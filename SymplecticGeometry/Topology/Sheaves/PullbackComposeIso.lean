@@ -24,11 +24,20 @@ outside a pullback to inside it use the inverse, and this file states the same c
   the inverse, the currying side moving the twists by `L₁` and by `L₂` one at a time;
 * `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app`:
   the inverse along a composite `h = f ≫ g` is the inverse along `f` followed by the pullback of
-  the inverse along `g`, read through Tau Ceti's `TopCat.Sheaf.pullbackCompIsoOfEq`.
+  the inverse along `g`, read through Tau Ceti's `TopCat.Sheaf.pullbackCompIsoOfEq`, with
+  `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullback_map_inv_app`, the same solved for
+  the first two morphisms.
 
-All three follow from their forward forms, `pullbackSheafComposeComparison_naturality_app`,
+These follow from their forward forms, `pullbackSheafComposeComparison_naturality_app`,
 `pullbackSheafComposeComparison_ihom_tensor_app` and
 `pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app`.
+
+The file also states the naturality in the sheaf of the inverse of `pullbackSheafComposeIso` and
+of `pullbackCompIsoOfEq` with the composite functors unfolded
+(`TopCat.Sheaf.pullbackSheafComposeIso_inv_naturality`,
+`TopCat.Sheaf.pullbackCompIsoOfEq_hom_naturality`,
+`TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality`),
+the form in which `rw` finds them in composites of pullbacks.
 -/
 
 public section
