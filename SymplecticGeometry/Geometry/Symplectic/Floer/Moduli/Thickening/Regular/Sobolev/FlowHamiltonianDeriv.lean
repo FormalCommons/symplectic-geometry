@@ -34,8 +34,10 @@ near both ends of the cylinder. It is the Hamiltonian counterpart of
   `Floer.ThickenedTrajectory.Variation.eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atBot`:
   this derivative is `0` for `s₀` (respectively `-s₀`) large, uniformly in `t` and `y`. The flow
   lines of a variation keep their vertices, so near `τ = 0` and for `|s₀|` large the Hamiltonian
-  along them is that of a vertex
-  (`Floer.JHSimplex.eventually_flowLineHamiltonian_eq_prod_atTop`, and its version at `-∞`).
+  along them is minus the Hamiltonian of the end (or start) vertex, and the vector field has
+  derivative `0` in `τ`
+  (`Floer.JHSimplex.eventually_hasFDerivAt_hamiltonianVectorField_flowLineHamiltonian_atTop`, and
+  its version at `-∞`); the claim follows by uniqueness of the derivative.
 
 ## References
 
@@ -120,19 +122,15 @@ theorem eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atTop
     (i : Fin (x.domain.length + 1)) :
     ∀ᶠ s₀ in atTop, ∀ t y,
       σ.flowHamiltonianVectorFieldDeriv s₀ t y (x.flowLine i 0) (deriv v.c 0 i) = 0 := by
-  have h := σ.eventually_flowLineHamiltonian_eq_prod_atTop (ℓ := fun τ ↦ v.flowLine τ i)
-    (τ₀ := 0) (v.contDiff_flowLine_apply_zero i).continuous.continuousAt
-    (Eventually.of_forall fun τ ↦ by rw [endVertex_flowLine, endVertex_flowLine])
-  rw [Filter.prod_comm, eventually_map] at h
-  filter_upwards [h.curry] with s₀ hs t y
-  refine (v.hasDerivAt_hamiltonianVectorField_flowLine i s₀ t y).unique
-    ((hasDerivAt_const (F := E) 0 (ω.hamiltonianVectorField
-      (-σ.vertexH (v.flowLine 0 i).endVertex t) y)).congr_of_eventuallyEq
-      (hs.mono fun τ hτ ↦ ?_))
-  simp only [Prod.swap_prod_mk] at hτ
-  simp only [hτ t]
-  -- The two sides differ only in reading `TangentSpace I y` as `E`.
-  rfl
+  filter_upwards [σ.eventually_hasFDerivAt_hamiltonianVectorField_flowLineHamiltonian_atTop
+    (ℓ := fun τ ↦ v.flowLine τ i) (τ₀ := 0)
+    (v.contDiff_flowLine_apply_zero i).continuous.continuousAt
+    (Eventually.of_forall fun τ ↦ by rw [endVertex_flowLine, endVertex_flowLine])]
+    with s₀ hs t y
+  have h := (v.hasDerivAt_hamiltonianVectorField_flowLine i s₀ t y).unique (hs t y).hasDerivAt
+  rw [zero_apply] at h
+  -- `h` is an equality in the tangent space at `y`, which is `E` by definition.
+  exact h
 
 /-- **The derivative of the Hamiltonian vector field of a flow line along a variation vanishes
 near `-∞`.** For `-s₀` large, the derivative at `τ = 0` of the Hamiltonian vector field at `y` of
@@ -142,19 +140,15 @@ theorem eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atBot
     (i : Fin (x.domain.length + 1)) :
     ∀ᶠ s₀ in atBot, ∀ t y,
       σ.flowHamiltonianVectorFieldDeriv s₀ t y (x.flowLine i 0) (deriv v.c 0 i) = 0 := by
-  have h := σ.eventually_flowLineHamiltonian_eq_prod_atBot (ℓ := fun τ ↦ v.flowLine τ i)
-    (τ₀ := 0) (v.contDiff_flowLine_apply_zero i).continuous.continuousAt
-    (Eventually.of_forall fun τ ↦ by rw [startVertex_flowLine, startVertex_flowLine])
-  rw [Filter.prod_comm, eventually_map] at h
-  filter_upwards [h.curry] with s₀ hs t y
-  refine (v.hasDerivAt_hamiltonianVectorField_flowLine i s₀ t y).unique
-    ((hasDerivAt_const (F := E) 0 (ω.hamiltonianVectorField
-      (-σ.vertexH (v.flowLine 0 i).startVertex t) y)).congr_of_eventuallyEq
-      (hs.mono fun τ hτ ↦ ?_))
-  simp only [Prod.swap_prod_mk] at hτ
-  simp only [hτ t]
-  -- The two sides differ only in reading `TangentSpace I y` as `E`.
-  rfl
+  filter_upwards [σ.eventually_hasFDerivAt_hamiltonianVectorField_flowLineHamiltonian_atBot
+    (ℓ := fun τ ↦ v.flowLine τ i) (τ₀ := 0)
+    (v.contDiff_flowLine_apply_zero i).continuous.continuousAt
+    (Eventually.of_forall fun τ ↦ by rw [startVertex_flowLine, startVertex_flowLine])]
+    with s₀ hs t y
+  have h := (v.hasDerivAt_hamiltonianVectorField_flowLine i s₀ t y).unique (hs t y).hasDerivAt
+  rw [zero_apply] at h
+  -- `h` is an equality in the tangent space at `y`, which is `E` by definition.
+  exact h
 
 end ThickenedTrajectory.Variation
 
