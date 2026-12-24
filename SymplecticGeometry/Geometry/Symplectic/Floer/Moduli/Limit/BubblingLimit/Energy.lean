@@ -23,9 +23,8 @@ attached.
 The cylinders of the domain are the levels up to `Fin.cast` along
 `SymplecticGeometry.Floer.BubblingLimit.length_domain`, and the components that are not
 cylinders are the levels of the trees, through
-`SymplecticGeometry.Floer.BubblingLimit.componentEquiv`;
-the sum over the latter is reindexed as in
-`SymplecticGeometry.Floer.BubblingLimit.finsum_sphericalClass_map_spherePoint`.
+`SymplecticGeometry.Floer.BubblingLimit.componentEquiv`; the sum over the latter is reindexed
+by `SymplecticGeometry.Floer.BubblingLimit.finsum_notMem_range_cylinders`.
 
 ## Main results
 
@@ -67,6 +66,7 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 /-- **The energy of a cylinder of the trajectory of a bubbling limit** is that of the level
 `Fin.cast _ i`: the integral over `ℝ × [0, 1]` of the Floer energy density of the map of the
 level along its flow line. -/
+@[simp]
 theorem cylinderEnergy_toTrajectory (i : Fin (L.toTrajectory.domain.length + 1)) :
     L.toTrajectory.cylinderEnergy i =
       ∫ z in univ ×ˢ Icc (0 : ℝ) 1, ω.floerEnergyDensity (fun _ _ ↦ 0)
@@ -81,26 +81,21 @@ theorem cylinderEnergy_toTrajectory (i : Fin (L.toTrajectory.domain.length + 1))
 level `a` of the tree at `x = ⟨i, (s, t)⟩`, it is Tau Ceti's energy of the sphere `L.sphere x a`,
 for the almost complex structure `J_{ℓ i s}` of `σ` and the complex structure and orientation of
 the Riemann sphere. -/
+@[simp]
 theorem sphereEnergy_toTrajectory (x : (i : Fin (L.k + 1)) × L.Z i) (a : (L.tree x).ι) :
     L.toTrajectory.sphereEnergy (L.componentEquiv_inr_notMem_range_cylinders x a) =
       ω.energy (σ.J ((L.flowLine x.1).curve x.2.val.1))
         (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
         ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
           (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex)))
-        (L.sphere x a) := by
-  have h : (L.toPreTrajectory.flowLine
-      (L.toPreTrajectory.domain.attachedIndex (L.componentEquiv (.inr ⟨x, a⟩)))).curve
-        (OnePoint.cylinderCoord (L.domain.attachmentPoint (L.componentEquiv (.inr ⟨x, a⟩)))).1 =
-      (L.flowLine x.1).curve x.2.val.1 := by
-    dsimp only [toPreTrajectory]
-    simp_rw [TrajectoryDomain.attachedIndex_chainAttachTreesEquiv_inr, Fin.cast_cast,
-      Fin.cast_eq_self, cylinderCoord_attachmentPoint_componentEquiv_inr]
-  exact (Trajectory.sphereEnergy_def _ _).trans <|
+        (L.sphere x a) :=
+  (Trajectory.sphereEnergy_def _ _).trans <|
     congrArg₂ (fun J (u : OnePoint ℂ → M) ↦ ω.energy (σ.J J)
         (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
         ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
           (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex))) u)
-      h (L.coe_sphereMap_toPreTrajectory x a)
+      (L.curve_flowLine_attachedIndex_componentEquiv_inr x a)
+      (L.coe_sphereMap_toPreTrajectory x a)
 
 /-- **The energy of the trajectory of a bubbling limit** through the data of the limit: the sum,
 over the levels `i` of the chain, of the integral over `ℝ × [0, 1]` of the Floer energy density
@@ -116,20 +111,16 @@ theorem energy_toTrajectory :
           ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
             (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex)))
           (L.sphere x a) := by
-  classical
   rw [Trajectory.energy_def]
   congr 1
   · simp_rw [cylinderEnergy_toTrajectory]
     exact Fin.sum_congr' (fun i ↦ ∫ z in univ ×ˢ Icc (0 : ℝ) 1, ω.floerEnergyDensity
       (fun _ _ ↦ 0) (σ.flowLineHamiltonian (L.flowLine i)) (L.cylinderMap i) z) _
-  · simp only [finsum_eq_sum_of_fintype, finsum_eq_dif]
-    refine (L.componentEquiv.sum_comp _).symm.trans ?_
-    rw [Fintype.sum_sum_type, Fintype.sum_sigma,
-      Finset.sum_eq_zero fun i _ ↦
-        dite_eq_right (not_not.2 (L.componentEquiv_inl_mem_range_cylinders i)), zero_add]
-    refine Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun a _ ↦ ?_
-    exact (dite_eq_left (L.componentEquiv_inr_notMem_range_cylinders x a)).trans
-      (L.sphereEnergy_toTrajectory x a)
+  · -- `finsum_notMem_range_cylinders` is used as a term: `rw` cannot see that the domain of
+    -- `L.toTrajectory` is `L.domain`, which holds only up to unfolding
+    exact (L.finsum_notMem_range_cylinders fun _ hv ↦ L.toTrajectory.sphereEnergy hv).trans <|
+      Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun a _ ↦
+        L.sphereEnergy_toTrajectory x a
 
 end BubblingLimit
 
