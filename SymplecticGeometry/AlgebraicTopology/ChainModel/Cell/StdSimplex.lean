@@ -354,6 +354,13 @@ theorem simplex_dim_top {n : ℕ} : (simplex.{u} n).dim ⊤ = n := by
   rw [simplex_dim, coe_top_simplex, Finset.card_univ, Fintype.card_ulift, Fintype.card_fin,
     Nat.add_sub_cancel]
 
+/-- The face of the triangulation of the standard `n`-simplex that corresponds to the top stratum,
+the set of all vertices, has `n + 1` vertices. -/
+theorem card_coe_stdSimplexIdxOrderIso_symm_top_sub_one {n : ℕ} :
+    ((stdSimplexIdxOrderIso _).symm (⊤ : (simplex.{u} n).Idx)).val.card - 1 = n := by
+  rw [coe_stdSimplexIdxOrderIso_symm_apply]
+  exact simplex_dim_top
+
 /-- The stratum of a point of the standard simplex is the support of its weights. -/
 theorem simplex_stratum {n : ℕ} (x : simplex.{u} n) :
     (simplex.{u} n).stratum x =

@@ -83,19 +83,6 @@ theorem card_face_simplex_eq (σ : Face (simplex.{u} n).triangulation.K) :
   (Nat.sub_one_add_one (Finset.card_ne_zero.mpr
     (TauCeti.AbstractSimplicialComplex.mem_top_iff.mp σ.property))).symm
 
-/-- The increasing enumeration of a face `σ` of the triangulation of the standard simplex, as an
-order isomorphism from the vertices of the standard simplex of dimension `σ.card - 1` onto those
-of `σ`. -/
-private abbrev faceSimplexEnum (σ : Face (simplex.{u} n).triangulation.K) :
-    ULift.{u} (Fin (σ.val.card - 1 + 1)) ≃o σ.val :=
-  ULift.orderIso.trans (σ.val.orderIsoOfFin (card_face_simplex_eq σ))
-
-private theorem coe_faceSimplexEnum_apply (σ : Face (simplex.{u} n).triangulation.K)
-    (i : ULift.{u} (Fin (σ.val.card - 1 + 1))) :
-    (faceSimplexEnum σ i).val =
-      σ.val.orderEmbOfFin (card_face_simplex_eq σ) i.down := by
-  rw [OrderIso.trans_apply, Finset.coe_orderIsoOfFin_apply, ULift.orderIso_apply]
-
 /-- **The face of the cylinder on the standard `n`-simplex at `σ × {1}` is the standard simplex of
 dimension `σ.card - 1`.** It is `cylinderFaceAtOneIso σ`, onto the standard simplex on the
 vertices of `σ`, followed by the isomorphism of standard simplices along the inverse of the
@@ -104,7 +91,8 @@ barycentric coordinates of `x` on `σ`, listed in increasing order. -/
 def cylinderFaceAtOneSimplexIso (σ : Face (simplex.{u} n).triangulation.K) :
     (simplex.{u} n).cylinder.face (atOne σ : (simplex.{u} n).CylinderIdx) ⟶
       simplex.{u} (σ.val.card - 1) :=
-  cylinderFaceAtOneIso σ ≫ stdSimplexCongr (faceSimplexEnum σ).symm.toEquiv
+  cylinderFaceAtOneIso σ ≫ stdSimplexCongr
+    (ULift.orderIso.trans (σ.val.orderIsoOfFin (card_face_simplex_eq σ))).symm.toEquiv
 
 /-- The isomorphism from the face of the cylinder on the standard simplex at `σ × {1}` to a
 standard simplex is `cylinderFaceAtOneIso σ`, followed by the isomorphism of standard simplices
@@ -125,9 +113,10 @@ theorem weights_cylinderFaceAtOneSimplexIso_apply (σ : Face (simplex.{u} n).tri
     Convexity.StdSimplex.weights (cylinderFaceAtOneSimplexIso σ x) i =
       ((simplex.{u} n).triangulation.e.symm x.val.1).val
         (σ.val.orderEmbOfFin (card_face_simplex_eq σ) i.down) := by
-  rw [cylinderFaceAtOneSimplexIso, comp_apply, weights_stdSimplexCongr_apply,
+  rw [cylinderFaceAtOneSimplexIso_def, comp_apply, weights_stdSimplexCongr_apply,
     OrderIso.toEquiv_symm, Equiv.symm_symm, OrderIso.coe_toEquiv,
-    weights_cylinderFaceAtOneIso_apply, coe_faceSimplexEnum_apply]
+    weights_cylinderFaceAtOneIso_apply, OrderIso.trans_apply, Finset.coe_orderIsoOfFin_apply,
+    ULift.orderIso_apply]
 
 variable {σ : Face (simplex.{u} n).triangulation.K}
 
@@ -140,10 +129,10 @@ theorem mem_coe_cylinderFaceAtOneSimplexIso_idxIso_apply_iff
     {i : ULift.{u} (Fin (σ.val.card - 1 + 1))} :
     i ∈ ((cylinderFaceAtOneSimplexIso σ).idxIso t).val ↔
       σ.val.orderEmbOfFin (card_face_simplex_eq σ) i.down ∈ τ.val := by
-  rw [cylinderFaceAtOneSimplexIso, comp_idxIso, OrderIso.trans_apply,
+  rw [cylinderFaceAtOneSimplexIso_def, comp_idxIso, OrderIso.trans_apply,
     coe_coe_stdSimplexCongr_idxIso_apply, Finset.mem_map_equiv, OrderIso.toEquiv_symm,
     Equiv.symm_symm, OrderIso.coe_toEquiv, mem_coe_cylinderFaceAtOneIso_idxIso_apply_iff ht,
-    coe_faceSimplexEnum_apply]
+    OrderIso.trans_apply, Finset.coe_orderIsoOfFin_apply, ULift.orderIso_apply]
 
 /-- The map of indices of `cylinderFaceAtOneSimplexIso σ` sends a stratum `τ × {1}` of the face at
 `σ × {1}` to a set with as many vertices as `τ`. -/
@@ -156,17 +145,9 @@ theorem card_coe_cylinderFaceAtOneSimplexIso_idxIso_apply
   have h := ht.symm.trans (congrArg Subtype.val
     ((cylinderFaceAtOneIso σ).idxIso.symm_apply_apply t).symm)
   rw [coe_cylinderFaceAtOneIso_idxIso_symm_apply, atOne.injEq] at h
-  rw [cylinderFaceAtOneSimplexIso, comp_idxIso, OrderIso.trans_apply,
+  rw [cylinderFaceAtOneSimplexIso_def, comp_idxIso, OrderIso.trans_apply,
     coe_coe_stdSimplexCongr_idxIso_apply, Finset.card_map, congrArg Subtype.val h,
     Finset.card_map]
-
-/-- The face of the triangulation of the standard `n`-simplex that is the set of all vertices has
-`n + 1` vertices, so that `cylinderFaceAtOneSimplexIso` at it lands in the standard simplex of
-dimension `n`. -/
-theorem card_coe_stdSimplexIdxOrderIso_symm_top_sub_one :
-    ((stdSimplexIdxOrderIso _).symm (⊤ : (simplex.{u} n).Idx)).val.card - 1 = n := by
-  rw [coe_stdSimplexIdxOrderIso_symm_apply]
-  exact simplex_dim_top
 
 /-- At the greatest face of the triangulation of the standard `n`-simplex, the set of all
 vertices, the isomorphism from the face of the cylinder at its end `1` to a standard simplex,
