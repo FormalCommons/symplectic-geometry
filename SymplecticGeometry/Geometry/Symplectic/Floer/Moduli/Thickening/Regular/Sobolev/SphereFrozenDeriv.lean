@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereFrozenTerm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.InhomogeneousLinearizedOperator
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Perturbation
 
 /-!
@@ -102,18 +103,22 @@ vector `e` is the antilinear part, for the structure of the Riemann sphere and f
 of the perturbation term `ThickeningDatum.spherePerturbation` of `e` at the constant map with
 value `u z` (`spherePullbackPerturbation_toFun_apply`). It is the perturbation term of the
 pointwise terms of `isPointwiseTerm_complexAntilinearPart_spherePerturbation`, which are linear
-in `e`. -/
+in `e`; the antilinear part is taken by `TauCeti.complexAntilinearPartContinuousLinearMap`. -/
 def spherePullbackPerturbation :
     StableMap.Perturbation (fun _ : {v // v ∉ range D.cylinders} ↦ OnePoint ℂ) α.E J :=
   StableMap.Perturbation.ofPointwiseLinear (T := fun z y ↦
-    LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
-          z.2).toLinearMap
-        (J.almostComplexStructureAt y).toLinearMap ∘ₗ
+    (complexAntilinearPartContinuousLinearMap (V := ℂ) (W := E)
+        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z.2)
+        (J.toEndomorphism y)).toLinearMap ∘ₗ LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ
       { toFun := fun e ↦ α.spherePerturbation h m e φ (fun _ ↦ y) z.1.prop z.2
         map_add' := fun e e' ↦ α.spherePerturbation_add h e e' φ _ z.1.prop z.2
         map_smul' := fun c e ↦ α.spherePerturbation_smul h c e φ _ z.1.prop z.2 })
-    fun e ↦ α.isPointwiseTerm_complexAntilinearPart_spherePerturbation h m J φ e
+    fun e ↦ by
+      convert α.isPointwiseTerm_complexAntilinearPart_spherePerturbation h m J φ e using 3 with z y
+      -- The two sides differ by `LinearMap.comp_apply` and the coercions of
+      -- `LinearMap.toContinuousLinearMap` and of the linear map in `e`, which `simp` cannot
+      -- rewrite here since the maps are typed by tangent spaces on one side only.
+      exact J.complexAntilinearPartContinuousLinearMap_toEndomorphism_apply _ z.2 y _
 
 /-- The value of the perturbation term of a datum on the spheres: the antilinear part, for `J` at
 `u z`, of the perturbation term of `e` at the constant map with value `u z`. -/
@@ -128,7 +133,7 @@ theorem spherePullbackPerturbation_toFun_apply
         (J.almostComplexStructureAt (u z)).toLinearMap
         (α.spherePerturbation h m e φ (fun _ ↦ u z) z.1.prop z.2)) := by
   rw [spherePullbackPerturbation, StableMap.Perturbation.ofPointwiseLinear_toFun_apply]
-  simp only [LinearMap.comp_apply, LinearMap.coe_mk, AddHom.coe_mk, LinearEquiv.coe_toLinearMap]
+  exact J.complexAntilinearPartContinuousLinearMap_toEndomorphism_apply _ z.2 (u z) _
 
 end ThickeningDatum
 
