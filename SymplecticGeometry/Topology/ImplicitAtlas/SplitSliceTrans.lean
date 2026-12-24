@@ -37,6 +37,14 @@ must have the same dimension; this is the hypothesis `hE`, which holds as soon a
 empty (`finrank_fstSliceModel_eq_of_mem_regLocusSplitOverlap` and
 `regLocusSlice_subset_regLocusSplitOverlap`).
 
+The first step, read on `C_IK` and moved to `C_JK`, is named
+`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceSplitFstHom`, which keeps the statement of the
+main theorem small enough to check. The second step ends with the slice isomorphism of
+`s_(J ∖ I) ∘ ψ_JK` on `ψ_JK⁻¹(C_IJ)`, read on `C_IK` for the charts of the split coordinate;
+`pullback_regLocusSliceFootprintRestrict_map_sliceOrientationSheafIso_comp` (`SliceFootprint.lean`)
+relates it to the slice isomorphism of `s_(J ∖ I)` on `C_IJ`, for the charts of `s_(K ∖ I)` on
+`C_IK`.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -256,6 +264,8 @@ theorem sliceOrientationSheafIso_regLocusSlice_trans_hom_eq
       (LinearEquiv.piFinsetSdiffSdiff ℝ E hIJ hJK).toContinuousLinearEquiv
   dsimp only at e₀
   have e₁ := 𝒜.pullback_map_sliceOrientationSheafIso_fstSlice_comp hIJ hJK k hE
+  -- the charted-space instances are given as terms, as in the statement, so that the rewrites
+  -- below match
   have e₂ := letI := 𝒜.regLocusChartedSpace K
     letI := (𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK).chartedSpace
     𝒜.pullback_map_sliceOrientationSheafIso_sndSlice_comp hIJ hJK k hE
@@ -302,6 +312,8 @@ theorem sliceOrientationSheafIso_regLocusSlice_trans_hom_eq
                   (h.isNormalCoordinate_fstSlice.sliceOrientationSheafIso k).hom)) := by
     dsimp only
     rw [e₄]
+    -- `erw` and `rfl`: the objects in `twoStepSliceFstIso_hom` are written `(F ⋙ G).obj X`, which
+    -- is `G.obj (F.obj X)` only by unfolding `Functor.comp`
     erw [Category.assoc, Category.assoc, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
     rfl
   dsimp only at e₅
@@ -387,11 +399,15 @@ theorem sliceOrientationSheafIso_regLocusSlice_trans_hom_eq
     have e₁' := e₁
     simp only [Functor.map_comp, Category.assoc] at e₁'
     rw [reassoc_of% e₁']
+    -- `rfl`: the two sides differ only in objects `(F ⋙ G).obj X` against `G.obj (F.obj X)`
     rfl
   dsimp only at e₆
   rw [e₀, e₃]
   simp only [Category.assoc]
   rw [reassoc_of% e₂, ← e₆, Functor.map_comp_assoc, reassoc_of% e₅]
+  -- `erw`: the target of the twist by `baseChangeOrientationModuleCrossEquiv` is the twist by
+  -- `ModuleCat.of` of a tensor product, the source of `sheafComposeIhomTensorIso` the twist by the
+  -- monoidal tensor product; they agree only by unfolding
   erw [Category.assoc, Category.assoc]
 
 end TauCeti.ImplicitAtlasWithBoundary
