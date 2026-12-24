@@ -25,11 +25,16 @@ the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
 ## Main definitions
 
 * `SymplecticGeometry.IsBoxSemiflow`: `Φ` is a semiflow on the box of radius `r`.
+* `SymplecticGeometry.IsBoxLocalFlow`: `Φ 0` is the identity on the box, the group law holds there
+  for all real times, `Φ` is jointly continuous over the times `[-1, 1]`, and its time maps over
+  `[-1, 1]` keep both axes.
 
 ## Main results
 
 * `SymplecticGeometry.IsBoxSemiflow.mono`: a semiflow on a box is a semiflow on every smaller
   box.
+* `SymplecticGeometry.IsBoxLocalFlow.mono`: the same for a flow on the box over the times
+  `[-1, 1]`.
 * `SymplecticGeometry.IsBoxSemiflow.swap`: a semiflow on the box, conjugated by `Prod.swap`, is
   a semiflow on the box of `Eᵤ × Eₛ`.
 * `SymplecticGeometry.IsBoxSemiflow.forall_mem_Icc_of_step`: induction along the semiflow in
@@ -398,6 +403,39 @@ theorem isBoxSemiflow_and_isBoxSemiflow_neg
   ⟨⟨h₀, fun a _ b _ ↦ hadd a b⟩,
     ⟨fun x hx ↦ by simpa using h₀ x hx, fun a _ b _ x hx hb ↦ by
       simpa only [neg_add] using hadd (-a) (-b) x hx hb⟩⟩
+
+/-- **A flow on the box over the times `[-1, 1]`.** On the box `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ`,
+`Φ 0` is the identity; `Φ (a + b) x = Φ a (Φ b x)` for all real `a`, `b` and every point `x` of
+the box such that `Φ b x` lies in the box; `(t, x) ↦ Φ t x` is continuous on `[-1, 1]` times the
+box; and for `s ∈ [-1, 1]`, `Φ s` maps the points `(0, y)` of the box into the axis `x = 0`, and
+the points `(x, 0)` of the box into the axis `y = 0`. -/
+structure IsBoxLocalFlow (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ) (r : ℝ) : Prop where
+  /-- `Φ 0` is the identity on the box. -/
+  map_zero : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x
+  /-- The group law for all real times, at points whose image at the inner time is in the box. -/
+  map_add : ∀ a b : ℝ, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+    Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x)
+  /-- Joint continuity for times in `[-1, 1]`. -/
+  continuousOn : ContinuousOn (fun p : ℝ × (Eₛ × Eᵤ) ↦ Φ p.1 p.2)
+    (Icc (-1) 1 ×ˢ (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r))
+  /-- The time-`s` maps, `s ∈ [-1, 1]`, keep the unstable axis `x = 0`. -/
+  fst_apply_zero_left : ∀ s ∈ Icc (-1 : ℝ) 1, ∀ y ∈ closedBall (0 : Eᵤ) r, (Φ s (0, y)).1 = 0
+  /-- The time-`s` maps, `s ∈ [-1, 1]`, keep the stable axis `y = 0`. -/
+  snd_apply_zero_right : ∀ s ∈ Icc (-1 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r, (Φ s (x, 0)).2 = 0
+
+/-- A flow on a box over the times `[-1, 1]` is one on every smaller box. -/
+theorem IsBoxLocalFlow.mono {r' : ℝ} (hΦ : IsBoxLocalFlow Φ r) (hr : r' ≤ r) :
+    IsBoxLocalFlow Φ r' :=
+  have hsub : closedBall (0 : Eₛ) r' ×ˢ closedBall (0 : Eᵤ) r' ⊆
+      closedBall 0 r ×ˢ closedBall 0 r :=
+    prod_mono (closedBall_subset_closedBall hr) (closedBall_subset_closedBall hr)
+  { map_zero := fun x hx ↦ hΦ.map_zero x (hsub hx)
+    map_add := fun a b x hx hb ↦ hΦ.map_add a b x (hsub hx) (hsub hb)
+    continuousOn := hΦ.continuousOn.mono (prod_mono subset_rfl hsub)
+    fst_apply_zero_left := fun s hs y hy ↦
+      hΦ.fst_apply_zero_left s hs y (closedBall_subset_closedBall hr hy)
+    snd_apply_zero_right := fun s hs x hx ↦
+      hΦ.snd_apply_zero_right s hs x (closedBall_subset_closedBall hr hx) }
 
 end SymplecticGeometry
 
