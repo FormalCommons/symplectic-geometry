@@ -72,9 +72,10 @@ the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
   the orbit of `x` lies in the box over `[0, T]`.
 * `SymplecticGeometry.eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact`:
   short negative times, with one bound for all points of a compact set inside the open box,
-  satisfy the hypothesis of the previous lemma;
-  `IsBoxLocalFlow.eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact`
-  is the latter for a flow on the box over the times `[-1, 1]`.
+  satisfy the hypothesis of the previous lemma; the lemma of the same name in the namespace
+  `SymplecticGeometry.IsBoxLocalFlow`,
+  `IsBoxLocalFlow.eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact`,
+  is the same for a flow on the box over the times `[-1, 1]`.
 
 ## References
 
