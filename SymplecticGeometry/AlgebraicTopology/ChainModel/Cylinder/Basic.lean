@@ -380,7 +380,10 @@ variable (X)
 `X.triangulation.ι ×ₗ Fin 2` of its triangulation: for `s × Δ¹`, the staircase product of the
 subcomplex of `s` with the full complex on `Fin 2`; for `s × {0}` and `σ × {1}`, the staircase
 products of the subcomplex of `s` and of the simplex `σ` with the simplices on `{0}` and on
-`{1}`. -/
+`{1}`. The body is exposed so that the face of `X.cylinder` at `s × Δ¹` is, by definition,
+the restriction of the product triangulation to the staircase product of the subcomplex of `s`
+with the full complex on `Fin 2`. -/
+@[expose]
 def cylinderSubcomplex :
     X.CylinderIdx → PreAbstractSimplicialComplex (X.triangulation.ι ×ₗ Fin 2)
   | interval s => (X.subcomplex s).orderedProdLex ⊤

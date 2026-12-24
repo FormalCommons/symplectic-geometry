@@ -37,8 +37,9 @@ transversally, towards the homeomorphism axiom of the footprint maps in the proo
   `SymplecticGeometry.exists_continuousOn_mem_range_transverse_continuation`, applied on the
   normalization with Tau Ceti's scoped manifold structure on it. The regularity of the slices of
   `f` comes from
-  `thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport_mk`,
-  the continuity of `f` from `PresentedMap.continuousAt_chartRead_fiberTransport`, and the
+  `eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport_of_contMDiffOn`,
+  in the namespace `PresentedMap`, at the presented map of `c₀`, the continuity of `f` from
+  `PresentedMap.continuousAt_chartRead_fiberTransport`, and the
   transversality at `c₀` from the slice there being `x₀.u`.
 * `SymplecticGeometry.StableMap.thickened.exists_transverse_continuation_chartPoint`: the same
   point, read in the total space of the chart of `α` and stated for every representative of
@@ -50,8 +51,9 @@ transversally, towards the homeomorphism axiom of the footprint maps in the proo
   diffeomorphism on the normalization of `x₀`;
   `PresentedMap.chartRead_eq_of_mem` turns the statement on
   the normalization of `x₀` into one for any representative `x`; and
-  `ThickenedMap.range_mfderiv_u_eq_range_mfderiv_chartRead_fiberTransport` carries
-  transversality over to `x.u`.
+  `PresentedMap.range_mfderiv_u_eq_range_mfderiv_chartRead_fiberTransport`, with the map read in
+  the chart at the class of `x` being the one read at `x`
+  (`PresentedMap.chartRead_eq_of_chartImage_eq`), carries transversality over to `x.u`.
 * `SymplecticGeometry.StableMap.ThickenedMap.exists_isOpen_pairwise_disjoint_chartPoint_mem`:
   finitely many distinct points of the normalization of `x₀`, off the nodes and the marks, have
   pairwise disjoint open neighbourhoods in the total space of the chart of `α` that meet the
@@ -311,6 +313,7 @@ theorem ThickenedMap.mk_mem_newMarkPositions (x : ThickenedMap Jfam β A) (α : 
 variable [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimensional ℝ F] [I.Boundaryless]
   [TopologicalSpace.PseudoMetrizableSpace M]
 
+open PresentedMap in
 open scoped TauCeti.ComplexManifold in
 /-- **A transverse intersection point is followed in the thickened space.** Let `Jfam` be the
 frozen family of a smooth family of almost complex structures, let `x₀` be a thickened map with
@@ -362,18 +365,27 @@ theorem thickened.exists_transverse_continuation_chartRead_mk
                     ℂ →L[ℝ] F).toLinearMap ⊔
                 LinearMap.range (mfderiv p.J I p.ι y : p.F →L[ℝ] F).toLinearMap = ⊤ := by
   set c₀ : thickened Jfam g n β A := CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀
+  have hb₀' : (c₀.toPresented A).b α ∈ V := by rwa [thickened.b_toPresented_mk]
+  have hlift : ContinuousOn (fun z ↦ α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z)) Z :=
+    (α.val.chart.continuousOn_normalizationLift (x₀.b α)).comp
+      (x₀.φ α).contMDiff_real.continuous.continuousOn hZf
+  -- The fibre coordinate of the lift is smooth off the flag points.
+  have hψ : ContMDiffOn 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) 1
+      (fun z ↦ (σ.symm (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z))).2) Z :=
+    fun z hz ↦ ((CurveChart.contMDiffAt_snd_symm_normalizationLift_comp (hZf z hz)
+      (hZσ z hz)).of_le (by simp)).contMDiffWithinAt
   obtain ⟨hd, hc⟩ :=
-    thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport_mk
-      hJ α x₀ hx₀ hV hb₀ hs hσ hZ hZf hZσ hz₀
-  obtain ⟨hf, hfp⟩ :=
-    PresentedMap.continuousAt_chartRead_fiberTransport α (x₀ := c₀.toPresented A) hV
-    (by rwa [thickened.b_toPresented_mk]) hs hσ hZ ((α.val.chart.continuousOn_normalizationLift
-      (x₀.b α)).comp (x₀.φ α).contMDiff_real.continuous.continuousOn hZf) hZσ hz₀
+    eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport_of_contMDiffOn
+      hJ α hV hb₀' hs hσ hZ hlift hZσ hψ hz₀ BoundarylessManifold.isInteriorPoint
+  obtain ⟨hf, hfp⟩ := PresentedMap.continuousAt_chartRead_fiberTransport α hV hb₀' hs hσ hZ
+    hlift hZσ hz₀
   -- Read the classes through their presented maps.
   have hT : Continuous fun q : thickened Jfam g n β A × (Σ i, x₀.curve.X i) ↦
       (q.1.toPresented A, q.2) :=
     ((thickened.continuous_toPresented (Finset.ne_empty_of_mem α.property)).comp
       continuous_fst).prodMk continuous_snd
+  replace hd := (hT.continuousAt (x := (c₀, z₀))).tendsto.eventually hd
+  replace hc := hc.comp (x := (c₀, z₀)) hT.continuousAt
   replace hf := hf.comp (x := (c₀, z₀)) hT.continuousAt
   replace hfp : ∀ᶠ q in 𝓝 (c₀, z₀), ContinuousAt (fun c : thickened Jfam g n β A ↦
       (c.toPresented A).chartRead α (σ.fiberTransport ((c.toPresented A).b α)
@@ -542,8 +554,17 @@ theorem thickened.exists_transverse_continuation_chartPoint
   have hzf : x.φ α z ∉ flagPointSet (α.val.chart.fibre (x.b α)).data :=
     (AuxiliaryIso.apply_mem_flagPointSet_iff _ _).not.mpr hz
   refine ⟨hzf, fun y' hy' ↦ ?_⟩
-  have hr := ThickenedMap.range_mfderiv_u_eq_range_mfderiv_chartRead_fiberTransport x hx
+  have hr := PresentedMap.range_mfderiv_u_eq_range_mfderiv_chartRead_fiberTransport x.toPresentedMap
     hσ hcZ.1 hcZ.2 (PartialDiffeomorph.mk_snd_symm_mem_source hs hb hcZ.2) hzf h
+  -- The class of `x` reads the same map in the chart as `x`.
+  have hread : (fun w ↦ x.chartRead α (σ.fiberTransport (x.b α) (L w))) = fun w ↦
+      (thickened.toPresented A (CategoryTheory.ObjectProperty.IsoClasses.mk x hx)).chartRead α
+        (σ.fiberTransport ((thickened.toPresented A
+          (CategoryTheory.ObjectProperty.IsoClasses.mk x hx)).b α) (L w)) :=
+    funext fun w ↦ by
+      rw [thickened.b_toPresented_mk, PresentedMap.chartRead_eq_of_chartImage_eq
+        (thickened.chartImage_toPresented_mk x hx)]
+  rw [hread] at hr
   have := hζt y' (hy'.trans (hux _ h))
   rwa [hr]
 

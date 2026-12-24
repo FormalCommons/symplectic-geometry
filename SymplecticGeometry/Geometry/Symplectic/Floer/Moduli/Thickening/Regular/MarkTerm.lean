@@ -82,7 +82,9 @@ many values: `u` at the point and at the extra marks, `s` at the extra marks. Fo
   (`markDirection_apply_eq_markDirectionL`).
 * `Floer.ThickenedTrajectory.markTerm x w α e u s z y`: the derivative in the marks of the pullback
   along `w α` (`CurveChart.pullbackIsoDeriv`) in that direction, composed with the differential
-  of `x.φ α` at `z`.
+  of `x.φ α` at `z`. It is the value at that direction of the mark term in a direction,
+  `Floer.ThickenedTrajectory.markTermIn x w α e z y`, continuous and linear in the direction
+  (`markTerm_eq_markTermIn`).
 * `Floer.ThickenedTrajectory.regCylinderTerm` and `Floer.ThickenedTrajectory.regSphereTerm`: the
   frozen terms at the fixed `x.φ α` plus the mark term, read on the components of the domain
   as the frozen terms are (`Floer.TrajectoryDomain.segmentCylinderTerm`,
@@ -558,6 +560,35 @@ theorem markTerm_def (e : α.val.2.E) (u : x.domain.punctured → M)
       (α.val.2.chart.pullbackIsoDeriv (α.val.2.perturbation e).val (w α) (x.φ α z) y
           (x.markDirection α u s)).comp
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z) :=
+  (rfl)
+
+/-- **The mark term of a datum in a direction** `d` of motion of the auxiliary marks of the fibre
+over `x.b α`, at a point `z` of the segment, for a target point `y`: the derivative in the marks of
+the pullback of the perturbation of `e` along the unfolding `w α` (`CurveChart.pullbackIsoDeriv`)
+at `x.φ α z`, for the constant map with value `y`, in the direction `d`, composed with the
+differential of `x.φ α` at `z`. It is continuous and linear in `d`, and the mark term
+`ThickenedTrajectory.markTerm` is its value at the motion of the extra marks
+(`markTerm_eq_markTermIn`). -/
+def markTermIn (e : α.val.2.E)
+    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
+    (y : M) : (Fin α.val.2.r → ℂ) →L[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I y :=
+  (ContinuousLinearMap.compL ℝ ℂ ℂ E).flip (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z : ℂ →L[ℝ] ℂ) ∘L
+    α.val.2.chart.pullbackIsoDeriv (α.val.2.perturbation e).val (w α) (x.φ α z) y
+
+theorem markTermIn_apply (e : α.val.2.E)
+    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
+    (y : M) (d : Fin α.val.2.r → ℂ) :
+    x.markTermIn w α e z y d =
+      (α.val.2.chart.pullbackIsoDeriv (α.val.2.perturbation e).val (w α) (x.φ α z) y d).comp
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z) :=
+  (rfl)
+
+/-- The mark term is the mark term in the direction of the motion of the extra marks
+(`ThickenedTrajectory.markDirection`). -/
+theorem markTerm_eq_markTermIn (e : α.val.2.E) (u : x.domain.punctured → M)
+    (s : x.domain.punctured → Fin n → ℝ)
+    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
+    (y : M) : x.markTerm w α e u s z y = x.markTermIn w α e z y (x.markDirection α u s) :=
   (rfl)
 
 /-- The values of the mark term at equal points of the segment and equal target points agree. The
