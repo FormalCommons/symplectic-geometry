@@ -42,6 +42,9 @@ is differentiable because each of its values at a fixed vector is
   `r ↦ F (c r) (γ r)` at `t` is `cov (F (c t))` in the direction of the velocity of `γ`, plus
   `F (deriv c t)` at `γ t`. It combines the product rule above with Tau Ceti's
   `CovariantDerivative.alongCurve_pullback`.
+* `CovariantDerivative.differentiableAt_sectionCoord_linearMap_apply_apply`: for such `F`, `γ`
+  and `c`, the coordinate reading of `r ↦ F (c r) (γ r)` is differentiable at `t`, which
+  `CovariantDerivative.alongCurve_add` asks of a summand.
 
 ## References
 
@@ -127,5 +130,33 @@ theorem alongCurve_linearMap_apply_apply
       (FiberBundle.mem_baseSet_trivializationAt' (γ t))).2 ((hF e).comp t hγ)) hc
   simp only [hΦ] at h
   rw [h, alongCurve_pullback cov γ (F (c t)) (hasMFDerivAt_curveVelocity hγ) (hF _)]
+
+omit [FiniteDimensional 𝕜 E] in
+/-- **A linear family of vector fields along a curve is differentiable.** Let `F` be a linear
+map from a finite-dimensional normed space `W` to the vector fields on `M`, each field `F e`
+differentiable at `γ t` as a section of the tangent bundle, let `γ` be a curve in `M`
+differentiable at `t`, and `c : 𝕜 → W` a curve differentiable at `t`. Then the coordinate
+reading of `r ↦ F (c r) (γ r)` in the trivialization at `γ t` is differentiable at `t`. -/
+theorem differentiableAt_sectionCoord_linearMap_apply_apply {γ : 𝕜 → M}
+    (F : W →ₗ[𝕜] ∀ y : M, TangentSpace I y) {c : 𝕜 → W} {t : 𝕜}
+    (hF : ∀ e, MDifferentiableAt I I.tangent
+      (fun y ↦ (⟨y, F e y⟩ : TangentBundle I M)) (γ t))
+    (hγ : MDifferentiableAt 𝓘(𝕜) I γ t) (hc : DifferentiableAt 𝕜 c t) :
+    DifferentiableAt 𝕜 (sectionCoord 𝕜 (F := E) γ (fun r ↦ F (c r) (γ r)) (γ t)) t := by
+  -- The coordinate reading is the family of continuous linear maps `L r` applied to `c r`.
+  let L : 𝕜 → W →L[𝕜] E := fun r ↦ LinearMap.toContinuousLinearMap
+    (((trivializationAt E (TangentSpace I) (γ t)).continuousLinearMapAt 𝕜 (γ r)).toLinearMap ∘ₗ
+      LinearMap.proj (φ := fun y : M ↦ TangentSpace I y) (γ r) ∘ₗ F)
+  have hL (e : W) : (fun r ↦ L r e) = sectionCoord 𝕜 (F := E) γ (fun r ↦ F e (γ r)) (γ t) := by
+    funext r
+    simp [L, sectionCoord_apply]
+  have hLc : sectionCoord 𝕜 (F := E) γ (fun r ↦ F (c r) (γ r)) (γ t) = fun r ↦ L r (c r) := by
+    funext r
+    simp [L, sectionCoord_apply]
+  rw [hLc]
+  refine (TauCeti.differentiableAt_clm_apply.2 fun e ↦ ?_).clm_apply hc
+  rw [hL]
+  exact (differentiableAt_sectionCoord_iff _ _ hγ
+    (FiberBundle.mem_baseSet_trivializationAt' (γ t))).2 ((hF e).comp t hγ)
 
 end CovariantDerivative
