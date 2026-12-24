@@ -192,7 +192,8 @@ theorem exists_mem_nhds_forall_abs_lt_of_negGradientFlow_mem (hf : ContMDiff �
   have hlt : f (negGradientFlow g hf ε p) < f p := by
     simpa only [Flow.map_zero_apply] using strictAnti_negGradientFlow g hf
       (not_forall.1 (mt (forall_negGradientFlow_eq_self_iff g hf).1 hp)) hε
-  exact Flow.exists_mem_nhds_forall_abs_lt_of_apply_mem hf.continuous hlt
+  exact Flow.exists_mem_nhds_forall_abs_lt_of_apply_mem hf.continuous.continuousAt
+    hf.continuous.continuousAt hlt
     (Eventually.of_forall (antitone_negGradientFlow g hf))
 
 /-- **Isolated critical points are isolated rest points.** If no critical point of `f` other than
