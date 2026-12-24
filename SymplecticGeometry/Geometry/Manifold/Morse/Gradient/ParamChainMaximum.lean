@@ -357,9 +357,9 @@ and let `t j` be times with `|t j| < ε` and `t j = 0` for `j > k`. If `P q'` is
 `P q` moved by `φ (t 0)`, then `q' = q`.
 
 Unlike `BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow`, the time `t 0`
-need not vanish: both entrance points into box `0` are read in `S₀`, so on the slice, and by
-`BoxChainData.exists_continuousOn_readStable_flowMove_mem_iff` the orbit of the first meets the
-slice at only one small time, so `t 0 = 0`. -/
+need not vanish: both entrance points into box `0` are read in `S₀`, so on the slice, and the
+orbit of the first meets the slice at only one small time, so `t 0 = 0`
+(`BoxChainData.IsGluingTower.exists_forall_flowMove_eq_of_readStable_mem`). -/
 theorem exists_forall_eq_of_apply_eq_negGradientFlow_of_readStable_mem
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) {y₀ : (D.B 0).stable}
     (hy₀t : (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target)
@@ -379,25 +379,11 @@ theorem exists_forall_eq_of_apply_eq_negGradientFlow_of_readStable_mem
         P q' = (negGradientFlow g hf (t 0) (P q).1,
           ((P q).flowMove (negGradientFlow g hf) t).2) → q' = q := by
   obtain ⟨ε₀, hε₀, N, hN, huniq⟩ := ht.exists_forall_eq_of_apply_eq_negGradientFlow
-  obtain ⟨ε₁, hε₁, U, hUo, heU, t₀, -, -, ht₀⟩ :=
-    D.exists_continuousOn_readStable_flowMove_mem_iff hy₀t hd hH₀
-  refine ⟨min ε₀ ε₁, lt_min hε₀ hε₁, N, hN, U, hUo.mem_nhds heU,
-    fun q hq q' hq' hqU hqN t htk htε hPq ↦ ?_⟩
-  have hiff := (ht₀ (P q) hqU).2.2
-  -- The entrance points into box `0` of `P q` and of `P q'` lie on the slice.
-  have hq0 : (D.B 0).readStable ((P q).2.2 0).1 - y₀ ∈ H₀ := hS₀ (ht.readStable_mem_of_mem q hq)
-  have hq'0 :
-      (D.B 0).readStable (((P q).flowMove (negGradientFlow g hf) t).2.2 0).1 - y₀ ∈ H₀ := by
-    have := hS₀ (ht.readStable_mem_of_mem q' hq')
-    rwa [hPq] at this
-  -- So the orbit of the first meets the slice at the times `0` and `t 0`, and `t 0` vanishes.
-  have ht0 : t 0 = 0 := by
-    have h0 : (0 : ℕ → ℝ) 0 = t₀ ((P q).2.2 0).1 :=
-      (hiff 0 (by rw [Pi.zero_apply, abs_zero]; exact hε₁)).1 (by rwa [Chains.flowMove_zero])
-    rw [(hiff t ((htε 0).trans_le (min_le_right _ _))).1 hq'0, ← h0, Pi.zero_apply]
-  rw [ht0, Flow.map_zero_apply, ← Chains.flowMove_fst (negGradientFlow g hf) t (P q),
-    Prod.mk.eta] at hPq
-  exact huniq q hq q' hq' hqN t ht0 htk (fun j ↦ (htε j).trans_le (min_le_left _ _)) hPq
+  obtain ⟨ε₁, hε₁, N₀, hN₀, hmove⟩ := ht.exists_forall_flowMove_eq_of_readStable_mem hy₀t hd hH₀ hS₀
+  refine ⟨min ε₀ ε₁, lt_min hε₀ hε₁, N, hN, N₀, hN₀,
+    fun q hq q' hq' hqN₀ hqN t htk htε hPq ↦ ?_⟩
+  obtain ⟨ht0, hPq'⟩ := hmove q hq q' hq' hqN₀ t ((htε 0).trans_le (min_le_right _ _)) hPq
+  exact huniq q hq q' hq' hqN t ht0 htk (fun j ↦ (htε j).trans_le (min_le_left _ _)) hPq'
 
 end IsGluingTower
 
