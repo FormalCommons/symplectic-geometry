@@ -3135,6 +3135,44 @@ Palais1960.
   and the plan's statement.
 - **Issue:** #17656.
 
+### Cells of MF-sets are oriented pseudomanifolds, not PL manifolds
+
+- **Kind:** `difference`.
+- **Where:** [Pardon2016], §8.7.1: the definitions of a PL manifold with
+  cells, of an MF-set and of a saturated MF-set, and Lemma 8.7.4; these are
+  the chain models that the design of `320JQ` *Circle actions and homology
+  groups*, statement `649FC@1`, uses (`design/circle-implicit-atlases.md`,
+  Decision 3).
+- **Difference:** Pardon's cells are compact orientable PL manifolds with
+  boundary, stratified so that each closed stratum is a connected
+  orientable PL submanifold with boundary whose interior is the open
+  stratum. The library's cells, `SymplecticGeometry.PLCell`, are
+  triangulated compact spaces whose closed strata are subcomplexes that
+  only satisfy the conditions of
+  `PreAbstractSimplicialComplex.IsPseudomanifold`: pure, each facet of
+  codimension one in one or two top simplices, the top simplices joined
+  through such facets, and a coherent orientation, with the boundary of a
+  stratum the union of the strata below it. Nothing is asked of links. A
+  triangulated PL manifold with cells meets these conditions, but so does,
+  for example, the suspension of a triangulated torus with one stratum,
+  which is not a manifold. The design keeps only the properties that
+  Pardon's proofs of Lemmas 8.7.4 and 8.7.6 use, since Tau Ceti has no
+  products of combinatorial manifolds. So the class of cells is wider
+  than Pardon's. `SymplecticGeometry.MFSet.IsSaturated` asks for a filler
+  of every `PLCell` whose proper faces are cells of the MF-set, so it asks
+  more than Pardon's saturation, and a result that assumes it, such as
+  `MFSet.homologyIsoSingular` (Pardon's Lemma 8.7.4, planned in #24323),
+  applies to fewer MF-sets than Pardon's. The saturated
+  $S^1$-MF-sets of the design (`CircleMFSet.IsSaturated`) have bases of
+  this wider class too. The design still embeds every MF-set into one that
+  is saturated in this sense (`MFSet.exists_saturated_embedding`) and
+  compares their chains with singular and equivariant homology by those
+  lemmas, so the milestones stated with these models keep their hypotheses
+  and conclusions.
+- **Compared with:** [Pardon2016], arXiv 1309.2370v6 (its TeX source),
+  §8.7.1.
+- **Issue:** #24945.
+
 ### Cube coordinates of broken flow lines on a simplex
 
 - **Kind:** `difference`.
