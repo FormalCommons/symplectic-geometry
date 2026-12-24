@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import TauCeti.Geometry.Manifold.MFDeriv.Curve
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # The negative gradient field read in a chart at a critical point
@@ -182,8 +183,8 @@ theorem deriv_comp_negGradientFlow_ne_zero (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ
   -- `-∇f x ≠ 0`, since `x` is not a critical point, and the derivative of `q` is injective.
   refine hxc (mem_criticalPoints.2 (mvfderiv_eq_zero_iff.1 (mgradient_eq_zero_iff.1
     (neg_eq_zero.1 (hinv.injective ?_)))))
-  rw [mfderiv_apply_eq_fromTangentSpace_symm_mvfderiv_apply, map_zero]
-  exact congrArg _ h0
+  rw [← mvfderiv_eq_mfderiv_apply, map_zero]
+  exact h0
 
 end SymplecticGeometry
 
