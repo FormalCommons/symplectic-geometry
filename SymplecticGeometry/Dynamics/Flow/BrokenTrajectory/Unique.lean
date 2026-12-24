@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Basic
 import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Level
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
+import SymplecticGeometry.Order.Fin.StrictMono
 import TauCeti.Dynamics.Flow.ConnectingOrbit
 
 /-!
@@ -29,9 +30,10 @@ Then the two broken trajectories are the same, up to the choice of a point on ea
 Every point of one of them lies on the other (`Flow.mem_chain_of_mem_chain`). A rest point of one
 is fixed by `φ`, while no point of a component is, so the rest points of the two chains are the
 same points. Along each chain `f` decreases strictly (`Flow.strictAnti_apply_of_chain`), which
-orders them, and two strictly antitone maps on `Fin (k + 1)` with the same range are equal
-(`StrictAnti.range_inj_of_wellFoundedGT`). The component `j` is the part of the broken trajectory
-with values in `Ioo (f (x (j + 1))) (f (x j))`, so the components agree as well.
+orders them, and two strictly antitone maps out of `Fin (k + 1)` and `Fin (k' + 1)` with the same
+range have `k = k'` and agree (`Fin.exists_eq_cast_of_strictMono_of_range_eq`). The component
+`j` is the part of the broken trajectory with values in `Ioo (f (x (j + 1))) (f (x j))`, so the
+components agree as well.
 
 ## References
 
@@ -104,12 +106,14 @@ theorem length_eq_of_chain_of_chain {k' : ℕ} {x' : Fin (k' + 1) → M} {z' : F
   have hanti := fun y ↦ antitone_apply_of_strictAnti (hstrict y)
   have hrest : ∀ y, (∀ t, f (φ t y) = f y) → ∀ t, φ t y = y := fun y hy t ↦
     apply_eq_self_of_forall_apply_eq_of_strictAnti (hstrict y) hy t
-  have h := congrArg ncard (range_eq_of_chain_of_chain hf hstrict hdense hx0 hxk hxc hxne hz hw
-    hx'0 hx'k hx'c hx'ne hz' hw')
-  have hx := (strictAnti_apply_of_chain hf hanti hrest hxne hz).injective.of_comp
-  have hx' := (strictAnti_apply_of_chain hf hanti hrest hx'ne hz').injective.of_comp
-  rw [ncard_range_of_injective hx, ncard_range_of_injective hx', Nat.card_fin, Nat.card_fin] at h
-  omega
+  -- `l ↦ f (x l)` and `l ↦ f (x' l)` are strictly antitone, with the same range.
+  obtain ⟨h, -⟩ := Fin.exists_eq_cast_of_strictMono_of_range_eq
+    (strictAnti_apply_of_chain hf hanti hrest hxne hz).dual_right
+    (strictAnti_apply_of_chain hf hanti hrest hx'ne hz').dual_right (by
+      rw [range_comp, range_comp, range_comp' f x, range_comp' f x',
+        range_eq_of_chain_of_chain hf hstrict hdense hx0 hxk hxc hxne hz hw hx'0 hx'k hx'c hx'ne
+          hz' hw'])
+  exact Nat.succ_injective h
 
 /-- **Two broken trajectories with the same record on dense levels have the same chain of rest
 points.** Let `f` be continuous on a Hausdorff space and decrease strictly along the orbit of each
@@ -127,15 +131,17 @@ theorem eq_of_chain_of_chain {x' : Fin (k + 1) → M} {z' : Fin k → M}
   have hrest : ∀ y, (∀ t, f (φ t y) = f y) → ∀ t, φ t y = y := fun y hy t ↦
     apply_eq_self_of_forall_apply_eq_of_strictAnti (hstrict y) hy t
   -- `l ↦ f (x l)` and `l ↦ f (x' l)` are strictly antitone, with the same range.
-  have h := ((strictAnti_apply_of_chain hf hanti hrest hxne hz).range_inj_of_wellFoundedGT
-    (strictAnti_apply_of_chain hf hanti hrest hx'ne hz')).1 (by
-      rw [range_comp' f x, range_comp' f x', range_eq_of_chain_of_chain hf hstrict hdense hx0 hxk
-        hxc hxne hz hw hx'0 hx'k hx'c hx'ne hz' hw'])
+  obtain ⟨_, h⟩ := Fin.exists_eq_cast_of_strictMono_of_range_eq
+    (strictAnti_apply_of_chain hf hanti hrest hxne hz).dual_right
+    (strictAnti_apply_of_chain hf hanti hrest hx'ne hz').dual_right (by
+      rw [range_comp, range_comp, range_comp' f x, range_comp' f x',
+        range_eq_of_chain_of_chain hf hstrict hdense hx0 hxk hxc hxne hz hw hx'0 hx'k hx'c hx'ne
+          hz' hw'])
   -- Two points of the second broken trajectory on the same level are equal.
   funext l
   exact eq_of_value_eq_of_chain hf hstrict hx'ne hz'
     (mem_chain_of_mem_chain hf hstrict hdense hx0 hxk hxne hz hw hx'0 hx'c hz' hw'
-      (Or.inl ⟨l, rfl⟩)) (Or.inl ⟨l, rfl⟩) (congrFun h l)
+      (Or.inl ⟨l, rfl⟩)) (Or.inl ⟨l, rfl⟩) (by simpa using h l)
 
 /-- **Two broken trajectories with the same record on dense levels have the same components.**
 Let `f` be continuous on a Hausdorff space and decrease strictly along the orbit of each point that
