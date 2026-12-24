@@ -5,11 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Collared
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Saturated
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.SimplicialCylinder
-import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Collar
-import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Collar
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Extension
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Sigma
 
@@ -37,17 +34,14 @@ proof of his Lemma 8.7.7. Pardon builds them by induction on `n`; here they come
 `SymplecticGeometry.MFSet.IsSaturated.exists_comp_eq_of_injective`, which does that induction for
 every extension along a morphism injective on indices. It is applied to the morphism from the
 coproduct of two copies of `simplicial` that is `simplicialCylinderι₀` on the first and
-`simplicialCylinderι₁` on the second (`SymplecticGeometry.MFSet.sigmaDesc`). The cells of
-`simplicialCylinder` are collared (`SymplecticGeometry.MFSet.hasCollaredCells_simplicialCylinder`),
-by `SymplecticGeometry.PLCell.isCollared_simplex` and
-`SymplecticGeometry.PLCell.isCollared_cylinder_simplex`.
+`simplicialCylinderι₁` on the second (`SymplecticGeometry.MFSet.sigmaDesc`), using that the cells
+of `simplicialCylinder` are collared
+(`SymplecticGeometry.MFSet.hasCollaredCells_simplicialCylinder`).
 
 ## Main results
 
 * `SymplecticGeometry.MFSet.IsSaturated.nonempty_simplicial_hom`: a saturated MF-set receives a
   morphism from the standard simplicial MF-set.
-* `SymplecticGeometry.MFSet.hasCollaredCells_simplicialCylinder`: the cells of the MF-set of
-  standard simplices and their cylinders are collared.
 * `SymplecticGeometry.MFSet.IsSaturated.exists_simplicialCylinder_hom`: two morphisms from the
   standard simplicial MF-set into a saturated MF-set are the two ends of a morphism from
   `simplicialCylinder`.
@@ -82,14 +76,6 @@ theorem IsSaturated.nonempty_simplicial_hom (hY : Y.IsSaturated) :
     Nonempty (simplicial.{u} ⟶ Y) :=
   hY.nonempty_hom hasCollaredCells_simplicial
 
-/-- The MF-set `simplicialCylinder` has collared cells: its cells are the standard simplices and
-their cylinders. -/
-theorem hasCollaredCells_simplicialCylinder : simplicialCylinder.{u}.HasCollaredCells :=
-  hasCollaredCells_iff.mpr fun
-  | .zero n => by rw [simplicialCylinder_cell_zero]; exact PLCell.isCollared_simplex n
-  | .one n => by rw [simplicialCylinder_cell_one]; exact PLCell.isCollared_simplex n
-  | .cyl n => by rw [simplicialCylinder_cell_cyl]; exact PLCell.isCollared_cylinder_simplex n
-
 /-- The morphism from two copies of the standard simplicial MF-set to `simplicialCylinder`,
 `simplicialCylinderι₀` on the copy `false` and `simplicialCylinderι₁` on the copy `true`. -/
 private abbrev simplicialCylinderEnds :
@@ -113,8 +99,7 @@ cylinders.** If `Y` is saturated, for `f g : simplicial ⟶ Y` there is
 isomorphism from the cylinder on the standard `n`-simplex to its cell, compatible with the face
 identifications. These are the cylinders of Pardon's proof of his Lemma 8.7.7 [Pardon2016, §8.7],
 here for the saturation `SymplecticGeometry.MFSet.IsSaturated` of this library, which is not
-Pardon's, and obtained from `SymplecticGeometry.MFSet.IsSaturated.exists_comp_eq_of_injective`
-rather than by Pardon's induction on `n`. -/
+Pardon's. -/
 theorem IsSaturated.exists_simplicialCylinder_hom (hY : Y.IsSaturated)
     (f g : simplicial.{u} ⟶ Y) :
     ∃ h : simplicialCylinder.{u} ⟶ Y,
