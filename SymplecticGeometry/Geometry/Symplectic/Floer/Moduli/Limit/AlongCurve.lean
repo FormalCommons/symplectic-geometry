@@ -26,7 +26,8 @@ along the lines `s ↦ u (s, t)` to `0`.
 Both follow from `CovariantDerivative.tendsto_alongCurve_of_tendsto_deriv`, which reads the
 covariant derivatives in the one chart of `TM` at `(γ t₀, η t₀)`: there they are given by the
 derivatives of the cylinder read in that chart, whose convergence in each direction is what the
-`C¹` distance `loopC1Dist` controls (`tendsto_fderiv_apply_of_tendstoUniformlyOn_loopC1Dist`).
+`C¹` distance `loopC1Dist` controls (`tendsto_fderiv_apply_of_tendstoUniformlyOn_loopC1Dist`),
+as in the proof of `tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist` for velocities.
 The limit along the first coordinate lines is the covariant derivative at `t₀` along the constant
 curve `s ↦ γ t₀` of the constant field `s ↦ η t₀`, which is `0` by Tau Ceti's
 `CovariantDerivative.alongCurve_const_const`.

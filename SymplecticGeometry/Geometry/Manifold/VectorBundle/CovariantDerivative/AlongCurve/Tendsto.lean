@@ -24,7 +24,9 @@ reading of `c` in the chart of `TM` at a point over `y₀`, and `Γ` is the Chri
 connection in that trivialization. For a continuous connection, `Γ` is continuous on the base
 set (Tau Ceti's `TauCeti.Manifold.contMDiffOn_christoffelMap`), and the inverse of the
 trivialization is continuous on its target, so the covariant derivative converges as soon as the
-points and the derivatives of the readings in that one chart converge.
+points and the derivatives of the readings in that one chart converge. The convergence proof
+follows that of the library's `CovariantDerivative.continuousAt_family_apply`, which treats the
+covariant derivative of a family of sections in the same way.
 
 ## Main results
 
