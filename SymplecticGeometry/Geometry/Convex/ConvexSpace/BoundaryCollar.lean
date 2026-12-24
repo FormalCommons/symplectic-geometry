@@ -122,23 +122,23 @@ theorem collarWeight_def (τ : ℝ) (w : ι → ℝ) (v : ι) :
   (rfl)
 
 /-- The function `S ↦ S - min τ S / 2`, which gives the sums of the weights of the collar, less
-their part `τ / (2 N)`, over an upper set in terms of the sum `S` of the weights there. -/
-private def shift (τ S : ℝ) : ℝ := S - min τ S / 2
-
-private theorem strictMono_shift (τ : ℝ) : StrictMono (shift τ) := by
+their part `τ / (2 N)`, over an upper set in terms of the sum `S` of the weights there, is
+strictly increasing. -/
+private theorem strictMono_sub_min_div_two (τ : ℝ) : StrictMono fun S : ℝ => S - min τ S / 2 := by
   intro a b hab
   have : min τ b - min τ a ≤ b - a := by
     rcases le_total τ a with h | h
     · rw [min_eq_left h, min_eq_left (h.trans hab.le)]; linarith
     · rw [min_eq_right h]; linarith [min_le_right τ b]
-  simp only [shift]
+  dsimp only
   linarith
 
-/-- The inverse of `shift τ`, for `0 ≤ τ`. -/
+/-- The inverse of `S ↦ S - min τ S / 2`, for `0 ≤ τ`. -/
 private def unshift (τ Z : ℝ) : ℝ := min (2 * Z) (Z + τ / 2)
 
-private theorem shift_unshift {τ : ℝ} (Z : ℝ) : shift τ (unshift τ Z) = Z := by
-  simp only [shift, unshift]
+private theorem unshift_sub_min_div_two {τ : ℝ} (Z : ℝ) :
+    unshift τ Z - min τ (unshift τ Z) / 2 = Z := by
+  simp only [unshift]
   rcases le_total Z (τ / 2) with h | h
   · rw [min_eq_left (by linarith), min_eq_right (by linarith)]; ring
   · rw [min_eq_right (by linarith), min_eq_left (by linarith)]; ring
@@ -151,12 +151,13 @@ private theorem unshift_zero {τ : ℝ} (hτ : 0 ≤ τ) : unshift τ 0 = 0 := b
   exact min_eq_left (by positivity)
 
 /-- Over an upper set of vertices, the sum of the weights of the collar, less `τ / (2 N)` each,
-is `shift τ` of the sum of the weights. -/
-private theorem sum_collarWeight_sub {τ : ℝ} {w : ι → ℝ} (hτ : 0 ≤ τ) (hw : ∀ v, 0 ≤ w v)
+is `S - min τ S / 2`, where `S` is the sum of the weights `w` there. -/
+theorem sum_collarWeight_sub_of_isUpperSet {τ : ℝ} {w : ι → ℝ} (hτ : 0 ≤ τ) (hw : ∀ v, 0 ≤ w v)
     {s : Finset ι} (hs : IsUpperSet (s : Set ι)) :
-    ∑ v ∈ s, (collarWeight τ w v - τ / (2 * Fintype.card ι)) = shift τ (∑ v ∈ s, w v) := by
+    ∑ v ∈ s, (collarWeight τ w v - τ / (2 * Fintype.card ι)) =
+      ∑ v ∈ s, w v - min τ (∑ v ∈ s, w v) / 2 := by
   simp only [collarWeight_def, add_sub_cancel_right, Finset.sum_sub_distrib, ← Finset.sum_div,
-    sum_collarUpperWeight_of_isUpperSet hτ hw hs, shift]
+    sum_collarUpperWeight_of_isUpperSet hτ hw hs]
 
 /-- The mass taken at a vertex is at most the weight there. -/
 theorem collarUpperWeight_le (τ : ℝ) (w : ι → ℝ) (v : ι) : collarUpperWeight τ w v ≤ w v :=
@@ -190,9 +191,9 @@ theorem collarWeight_of_eq_zero (τ : ℝ) {w : ι → ℝ} {v : ι} (hv : w v =
 sum to `1`. -/
 theorem sum_collarWeight [Nonempty ι] {τ : ℝ} {w : ι → ℝ} (hτ : 0 ≤ τ) (hτ1 : τ ≤ 1)
     (hw : ∀ v, 0 ≤ w v) (hw1 : ∑ v, w v = 1) : ∑ v, collarWeight τ w v = 1 := by
-  have h := sum_collarWeight_sub hτ hw (s := Finset.univ)
+  have h := sum_collarWeight_sub_of_isUpperSet hτ hw (s := Finset.univ)
     (by rw [Finset.coe_univ]; exact isUpperSet_univ)
-  rw [Finset.sum_sub_distrib, hw1, shift, min_eq_left hτ1, Finset.sum_const, Finset.card_univ,
+  rw [Finset.sum_sub_distrib, hw1, min_eq_left hτ1, Finset.sum_const, Finset.card_univ,
     nsmul_eq_mul] at h
   have hN : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
   have : (Fintype.card ι : ℝ) * (τ / (2 * Fintype.card ι)) = τ / 2 := by field_simp
@@ -264,20 +265,13 @@ theorem continuous_boundaryCollar :
 /-! ### Injectivity, image and collar -/
 
 /-- Over an upper set of vertices, the sum of the weights of `κ (x, t)`, less `τ / (2 N)` each,
-is `shift τ` of the sum of the weights of `x`. -/
-private theorem sum_weights_boundaryCollar_sub (x : StdSimplex ℝ ι) (t : StdSimplex ℝ (Fin 2))
+is `S - min τ S / 2`, where `S` is the sum of the weights of `x` there. -/
+theorem sum_weights_boundaryCollar_sub_of_isUpperSet (x : StdSimplex ℝ ι) (t : StdSimplex ℝ (Fin 2))
     {s : Finset ι} (hs : IsUpperSet (s : Set ι)) :
     ∑ v ∈ s, ((boundaryCollar (x, t)).weights v - t.weights 1 / (2 * Fintype.card ι)) =
-      shift (t.weights 1) (∑ v ∈ s, x.weights v) := by
+      ∑ v ∈ s, x.weights v - min (t.weights 1) (∑ v ∈ s, x.weights v) / 2 := by
   simp only [weights_boundaryCollar_apply]
-  exact sum_collarWeight_sub (show 0 ≤ t.weights 1 from t.nonneg 1) x.nonneg hs
-
-omit [Nonempty ι] in
-/-- A weight is the difference of the sums over the vertices `u ≥ v` and `u > v`. -/
-private theorem eq_sum_filter_le_sub (f : ι → ℝ) (v : ι) :
-    f v = ∑ u ∈ ({u | v ≤ u} : Finset ι), f u - ∑ u ∈ ({u | v < u} : Finset ι), f u := by
-  rw [Finset.sum_filter_le_eq_add_sum_filter_lt]
-  ring
+  exact sum_collarWeight_sub_of_isUpperSet (show 0 ≤ t.weights 1 from t.nonneg 1) x.nonneg hs
 
 /-- The time of a point of the image of `∂Δ × Δ¹` is determined by the point: it is `2 N` times
 its least weight. -/
@@ -305,12 +299,15 @@ theorem injective_boundaryCollar :
   have hτ := weights_one_eq_of_boundaryCollar_eq hx hx' h
   have hS : ∀ s : Finset ι, IsUpperSet (s : Set ι) →
       ∑ v ∈ s, x.weights v = ∑ v ∈ s, x'.weights v := fun s hs =>
-    (strictMono_shift _).injective <| by
-      rw [← sum_weights_boundaryCollar_sub x t hs, h, hτ, sum_weights_boundaryCollar_sub x' t' hs]
+    (strictMono_sub_min_div_two (t.weights 1)).injective <| by
+      rw [← sum_weights_boundaryCollar_sub_of_isUpperSet x t hs, h, hτ,
+        sum_weights_boundaryCollar_sub_of_isUpperSet x' t' hs]
   obtain rfl : x = x' := toFun_comp_weights_injective <| funext fun v => by
+    have h1 := Finset.sum_filter_le_eq_add_sum_filter_lt x.weights v
+    have h2 := Finset.sum_filter_le_eq_add_sum_filter_lt x'.weights v
+    rw [hS _ (Finset.isUpperSet_filter_le v), hS _ (Finset.isUpperSet_filter_lt v)] at h1
     simp only
-    rw [eq_sum_filter_le_sub x.weights v, eq_sum_filter_le_sub x'.weights v,
-      hS _ (Finset.isUpperSet_filter_le v), hS _ (Finset.isUpperSet_filter_lt v)]
+    linarith
   obtain rfl : t = t' := homeomorphI.injective
     (Subtype.ext (by rw [homeomorphI_apply_coe, homeomorphI_apply_coe]; exact hτ))
   rfl
@@ -360,15 +357,16 @@ private theorem exists_boundaryCollar_eq {z : StdSimplex ℝ ι} {v : ι}
     have key : ∀ s : Finset ι, IsUpperSet (s : Set ι) →
         ∑ v ∈ s, ((boundaryCollar (x, homeomorphI.symm ⟨τ, hτ0, hτ1.le⟩)).weights v -
           τ / (2 * Fintype.card ι)) = ∑ v ∈ s, a v := fun s hs => by
-      have := sum_weights_boundaryCollar_sub x (homeomorphI.symm ⟨τ, hτ0, hτ1.le⟩) hs
+      have := sum_weights_boundaryCollar_sub_of_isUpperSet x
+        (homeomorphI.symm ⟨τ, hτ0, hτ1.le⟩) hs
       rw [homeomorphI_symm_weights_one] at this
-      rw [this, Finset.sum_congr rfl fun u _ => hxw u, hwS s hs, shift_unshift]
-    have h := eq_sum_filter_le_sub
+      rw [this, Finset.sum_congr rfl fun u _ => hxw u, hwS s hs, unshift_sub_min_div_two]
+    have h := Finset.sum_filter_le_eq_add_sum_filter_lt
       (fun v => (boundaryCollar (x, homeomorphI.symm ⟨τ, hτ0, hτ1.le⟩)).weights v -
         τ / (2 * Fintype.card ι)) u
     beta_reduce at h
-    rw [key _ (Finset.isUpperSet_filter_le u), key _ (Finset.isUpperSet_filter_lt u),
-      ← eq_sum_filter_le_sub a u, ha_def, hc] at h
+    rw [key _ (Finset.isUpperSet_filter_le u), key _ (Finset.isUpperSet_filter_lt u), hc] at h
+    have ha' := Finset.sum_filter_le_eq_add_sum_filter_lt a u
     simp only
     linarith
 
@@ -383,11 +381,12 @@ theorem range_boundaryCollar_Ico :
   · rintro ⟨⟨⟨x, v, hv⟩, ⟨τ, hτ0, hτ1⟩⟩, rfl⟩
     refine ⟨v, ?_⟩
     simp only
-    rw [weights_boundaryCollar_apply, collarWeight_of_eq_zero _ hv, homeomorphI_symm_weights_one]
+    rw [weights_boundaryCollar_apply, collarWeight_of_eq_zero _ hv, homeomorphI_symm_weights_one,
+      coe_inclusion]
     exact div_lt_div_of_pos_right hτ1 (mul_pos two_pos (Nat.cast_pos.mpr Fintype.card_pos))
   · rintro ⟨v, hv⟩
     obtain ⟨x, hx, τ, h0, h1, rfl⟩ := exists_boundaryCollar_eq hv
-    exact ⟨⟨⟨x, hx⟩, ⟨τ, h0, h1⟩⟩, rfl⟩
+    exact ⟨⟨⟨x, hx⟩, ⟨τ, h0, h1⟩⟩, by simp only [inclusion_mk]⟩
 
 /-- The image of `∂Δ × [0, 1)` under the collar is open. -/
 theorem isOpen_range_boundaryCollar_Ico :
@@ -414,7 +413,7 @@ theorem isCollar_boundaryCollar :
       isOpen_range_boundaryCollar_Ico⟩
   apply_zero x := by
     have h0 : (inclusion Ico_subset_Icc_self ⟨(0 : ℝ), by norm_num⟩ : unitInterval) = 0 :=
-      Subtype.ext rfl
+      Subtype.ext (by rw [coe_inclusion, Subtype.coe_mk, Icc.coe_zero])
     simp only [h0, homeomorphI_symm_zero, boundaryCollar_single_zero]
 
 end Convexity.StdSimplex
