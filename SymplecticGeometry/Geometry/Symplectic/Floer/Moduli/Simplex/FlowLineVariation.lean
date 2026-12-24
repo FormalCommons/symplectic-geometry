@@ -54,7 +54,10 @@ the instance `Subsingleton (Floer.SimplexFlowLine 0)`, both in `Simplex.FlowLine
   convergence to the end vertices, uniform near a parameter.
 * `Floer.JHSimplex.eventually_J_eq_vertexJ_prod_atTop`,
   `Floer.JHSimplex.eventually_flowLineHamiltonian_eq_prod_atTop` and their versions at `-∞`: the
-  Floer data along the family near the ends, and
+  Floer data along the family near the ends;
+  `Floer.JHSimplex.eventually_eventually_J_eq_vertexJ_atTop`,
+  `Floer.JHSimplex.eventually_eventually_flowLineHamiltonian_eq_atTop` and their versions at
+  `-∞`: the same with the filter in `s` outside that in the parameter; and
   `Floer.JHSimplex.eventually_hasFDerivAt_flowLineHamiltonian_atTop`,
   `Floer.JHSimplex.eventually_hasFDerivAt_flowLineHamiltonian_atBot`: the derivative of the
   Hamiltonian in the parameter is `0` for `|s|` large;
@@ -301,6 +304,44 @@ theorem eventually_flowLineHamiltonian_eq_prod_atBot (σ : JHSimplex ω n)
   σ.eventually_flowLineHamiltonian_eq_of_tendsto (ℓ := fun p ↦ ℓ p.1) (s := Prod.snd)
     (SimplexFlowLine.tendsto_curve_prod_atBot hc hs)
 
+/-- `eventually_J_eq_vertexJ_prod_atTop` with the filters taken one after the other: for `s`
+large, the almost complex structure of `σ` at the point at time `s` of the line at `τ` is that of
+the end vertex for `τ` near `τ₀`. -/
+theorem eventually_eventually_J_eq_vertexJ_atTop (σ : JHSimplex ω n)
+    (hc : ContinuousAt (fun τ ↦ ℓ τ 0) τ₀)
+    (he : ∀ᶠ τ in 𝓝 τ₀, (ℓ τ).endVertex = (ℓ τ₀).endVertex) :
+    ∀ᶠ s in atTop, ∀ᶠ τ in 𝓝 τ₀, σ.J ((ℓ τ).curve s) = σ.vertexJ (ℓ τ₀).endVertex :=
+  (eventually_swap_iff.1 (σ.eventually_J_eq_vertexJ_prod_atTop hc he)).curry
+
+/-- `eventually_J_eq_vertexJ_prod_atBot` with the filters taken one after the other: for `-s`
+large, the almost complex structure of `σ` at the point at time `s` of the line at `τ` is that of
+the start vertex for `τ` near `τ₀`. -/
+theorem eventually_eventually_J_eq_vertexJ_atBot (σ : JHSimplex ω n)
+    (hc : ContinuousAt (fun τ ↦ ℓ τ 0) τ₀)
+    (hs : ∀ᶠ τ in 𝓝 τ₀, (ℓ τ).startVertex = (ℓ τ₀).startVertex) :
+    ∀ᶠ s in atBot, ∀ᶠ τ in 𝓝 τ₀, σ.J ((ℓ τ).curve s) = σ.vertexJ (ℓ τ₀).startVertex :=
+  (eventually_swap_iff.1 (σ.eventually_J_eq_vertexJ_prod_atBot hc hs)).curry
+
+/-- `eventually_flowLineHamiltonian_eq_prod_atTop` with the filters taken one after the other:
+for `s` large, the Hamiltonian along the line at `τ` at `(s, t)` is minus the Hamiltonian of the
+end vertex at `t`, for `τ` near `τ₀` and every `t`. -/
+theorem eventually_eventually_flowLineHamiltonian_eq_atTop (σ : JHSimplex ω n)
+    (hc : ContinuousAt (fun τ ↦ ℓ τ 0) τ₀)
+    (he : ∀ᶠ τ in 𝓝 τ₀, (ℓ τ).endVertex = (ℓ τ₀).endVertex) :
+    ∀ᶠ s in atTop, ∀ᶠ τ in 𝓝 τ₀, ∀ t,
+      σ.flowLineHamiltonian (ℓ τ) (s, t) = -σ.vertexH (ℓ τ₀).endVertex t :=
+  (eventually_swap_iff.1 (σ.eventually_flowLineHamiltonian_eq_prod_atTop hc he)).curry
+
+/-- `eventually_flowLineHamiltonian_eq_prod_atBot` with the filters taken one after the other:
+for `-s` large, the Hamiltonian along the line at `τ` at `(s, t)` is minus the Hamiltonian of the
+start vertex at `t`, for `τ` near `τ₀` and every `t`. -/
+theorem eventually_eventually_flowLineHamiltonian_eq_atBot (σ : JHSimplex ω n)
+    (hc : ContinuousAt (fun τ ↦ ℓ τ 0) τ₀)
+    (hs : ∀ᶠ τ in 𝓝 τ₀, (ℓ τ).startVertex = (ℓ τ₀).startVertex) :
+    ∀ᶠ s in atBot, ∀ᶠ τ in 𝓝 τ₀, ∀ t,
+      σ.flowLineHamiltonian (ℓ τ) (s, t) = -σ.vertexH (ℓ τ₀).startVertex t :=
+  (eventually_swap_iff.1 (σ.eventually_flowLineHamiltonian_eq_prod_atBot hc hs)).curry
+
 end Family
 
 section Deriv
@@ -316,13 +357,9 @@ theorem eventually_hasFDerivAt_flowLineHamiltonian_atTop (σ : JHSimplex ω n)
     (he : ∀ᶠ τ in 𝓝 τ₀, (ℓ τ).endVertex = (ℓ τ₀).endVertex) :
     ∀ᶠ s in atTop, ∀ t y,
       HasFDerivAt (fun τ ↦ σ.flowLineHamiltonian (ℓ τ) (s, t) y) (0 : X →L[ℝ] ℝ) τ₀ := by
-  have h := σ.eventually_flowLineHamiltonian_eq_prod_atTop hc he
-  rw [Filter.prod_comm, eventually_map] at h
-  filter_upwards [h.curry] with s hs t y
-  refine (hasFDerivAt_const (-σ.vertexH (ℓ τ₀).endVertex t y) τ₀).congr_of_eventuallyEq
-    (hs.mono fun τ hτ ↦ ?_)
-  simp only [Prod.swap_prod_mk] at hτ
-  simp only [hτ t, Pi.neg_apply]
+  filter_upwards [σ.eventually_eventually_flowLineHamiltonian_eq_atTop hc he] with s hs t y
+  exact hasFDerivAt_zero_of_eventually_const (-σ.vertexH (ℓ τ₀).endVertex t y)
+    (hs.mono fun τ hτ ↦ by simp only [hτ t, Pi.neg_apply])
 
 /-- For a family of flow lines over a normed space as in `SimplexFlowLine.tendsto_prod_atBot`,
 for `-s` large the Hamiltonian along the line at `τ` at `(s, t)` and a point of `M` has
@@ -332,13 +369,9 @@ theorem eventually_hasFDerivAt_flowLineHamiltonian_atBot (σ : JHSimplex ω n)
     (hs : ∀ᶠ τ in 𝓝 τ₀, (ℓ τ).startVertex = (ℓ τ₀).startVertex) :
     ∀ᶠ s in atBot, ∀ t y,
       HasFDerivAt (fun τ ↦ σ.flowLineHamiltonian (ℓ τ) (s, t) y) (0 : X →L[ℝ] ℝ) τ₀ := by
-  have h := σ.eventually_flowLineHamiltonian_eq_prod_atBot hc hs
-  rw [Filter.prod_comm, eventually_map] at h
-  filter_upwards [h.curry] with s hs t y
-  refine (hasFDerivAt_const (-σ.vertexH (ℓ τ₀).startVertex t y) τ₀).congr_of_eventuallyEq
-    (hs.mono fun τ hτ ↦ ?_)
-  simp only [Prod.swap_prod_mk] at hτ
-  simp only [hτ t, Pi.neg_apply]
+  filter_upwards [σ.eventually_eventually_flowLineHamiltonian_eq_atBot hc hs] with s hs t y
+  exact hasFDerivAt_zero_of_eventually_const (-σ.vertexH (ℓ τ₀).startVertex t y)
+    (hs.mono fun τ hτ ↦ by simp only [hτ t, Pi.neg_apply])
 
 /-- For a family of flow lines over a normed space as in `SimplexFlowLine.tendsto_prod_atTop`,
 for `s` large the Hamiltonian vector field at a point `y` of `M` of the Hamiltonian along the
@@ -349,13 +382,10 @@ theorem eventually_hasFDerivAt_hamiltonianVectorField_flowLineHamiltonian_atTop
     ∀ᶠ s in atTop, ∀ t y,
       HasFDerivAt (fun τ ↦ ω.hamiltonianVectorField (σ.flowLineHamiltonian (ℓ τ) (s, t)) y)
         (0 : X →L[ℝ] TangentSpace I y) τ₀ := by
-  have h := σ.eventually_flowLineHamiltonian_eq_prod_atTop hc he
-  rw [Filter.prod_comm, eventually_map] at h
-  filter_upwards [h.curry] with s hs t y
-  refine (hasFDerivAt_const (ω.hamiltonianVectorField (-σ.vertexH (ℓ τ₀).endVertex t) y)
-    τ₀).congr_of_eventuallyEq (hs.mono fun τ hτ ↦ ?_)
-  simp only [Prod.swap_prod_mk] at hτ
-  simp only [hτ t]
+  filter_upwards [σ.eventually_eventually_flowLineHamiltonian_eq_atTop hc he] with s hs t y
+  exact hasFDerivAt_zero_of_eventually_const
+    (ω.hamiltonianVectorField (-σ.vertexH (ℓ τ₀).endVertex t) y)
+    (hs.mono fun τ hτ ↦ by simp only [hτ t])
 
 /-- For a family of flow lines over a normed space as in `SimplexFlowLine.tendsto_prod_atBot`,
 for `-s` large the Hamiltonian vector field at a point `y` of `M` of the Hamiltonian along the
@@ -366,13 +396,10 @@ theorem eventually_hasFDerivAt_hamiltonianVectorField_flowLineHamiltonian_atBot
     ∀ᶠ s in atBot, ∀ t y,
       HasFDerivAt (fun τ ↦ ω.hamiltonianVectorField (σ.flowLineHamiltonian (ℓ τ) (s, t)) y)
         (0 : X →L[ℝ] TangentSpace I y) τ₀ := by
-  have h := σ.eventually_flowLineHamiltonian_eq_prod_atBot hc hs
-  rw [Filter.prod_comm, eventually_map] at h
-  filter_upwards [h.curry] with s hs t y
-  refine (hasFDerivAt_const (ω.hamiltonianVectorField (-σ.vertexH (ℓ τ₀).startVertex t) y)
-    τ₀).congr_of_eventuallyEq (hs.mono fun τ hτ ↦ ?_)
-  simp only [Prod.swap_prod_mk] at hτ
-  simp only [hτ t]
+  filter_upwards [σ.eventually_eventually_flowLineHamiltonian_eq_atBot hc hs] with s hs t y
+  exact hasFDerivAt_zero_of_eventually_const
+    (ω.hamiltonianVectorField (-σ.vertexH (ℓ τ₀).startVertex t) y)
+    (hs.mono fun τ hτ ↦ by simp only [hτ t])
 
 /-- For a family of flow lines over a normed space as in `SimplexFlowLine.tendsto_prod_atTop`,
 for `s` large the almost complex structure of `σ` at the point at time `s` of the line at `τ`,
@@ -383,13 +410,9 @@ theorem eventually_hasFDerivAt_toEndomorphism_J_atTop (σ : JHSimplex ω n)
     ∀ᶠ s in atTop, ∀ y,
       HasFDerivAt (fun τ ↦ (σ.J ((ℓ τ).curve s)).toEndomorphism y)
         (0 : X →L[ℝ] TangentSpace I y →L[ℝ] TangentSpace I y) τ₀ := by
-  have h := σ.eventually_J_eq_vertexJ_prod_atTop hc he
-  rw [Filter.prod_comm, eventually_map] at h
-  filter_upwards [h.curry] with s hs y
-  refine (hasFDerivAt_const ((σ.vertexJ (ℓ τ₀).endVertex).toEndomorphism y)
-    τ₀).congr_of_eventuallyEq (hs.mono fun τ hτ ↦ ?_)
-  simp only [Prod.swap_prod_mk] at hτ
-  simp only [hτ]
+  filter_upwards [σ.eventually_eventually_J_eq_vertexJ_atTop hc he] with s hs y
+  exact hasFDerivAt_zero_of_eventually_const ((σ.vertexJ (ℓ τ₀).endVertex).toEndomorphism y)
+    (hs.mono fun τ hτ ↦ by simp only [hτ])
 
 /-- For a family of flow lines over a normed space as in `SimplexFlowLine.tendsto_prod_atBot`,
 for `-s` large the almost complex structure of `σ` at the point at time `s` of the line at `τ`,
@@ -400,13 +423,9 @@ theorem eventually_hasFDerivAt_toEndomorphism_J_atBot (σ : JHSimplex ω n)
     ∀ᶠ s in atBot, ∀ y,
       HasFDerivAt (fun τ ↦ (σ.J ((ℓ τ).curve s)).toEndomorphism y)
         (0 : X →L[ℝ] TangentSpace I y →L[ℝ] TangentSpace I y) τ₀ := by
-  have h := σ.eventually_J_eq_vertexJ_prod_atBot hc hs
-  rw [Filter.prod_comm, eventually_map] at h
-  filter_upwards [h.curry] with s hs y
-  refine (hasFDerivAt_const ((σ.vertexJ (ℓ τ₀).startVertex).toEndomorphism y)
-    τ₀).congr_of_eventuallyEq (hs.mono fun τ hτ ↦ ?_)
-  simp only [Prod.swap_prod_mk] at hτ
-  simp only [hτ]
+  filter_upwards [σ.eventually_eventually_J_eq_vertexJ_atBot hc hs] with s hs y
+  exact hasFDerivAt_zero_of_eventually_const ((σ.vertexJ (ℓ τ₀).startVertex).toEndomorphism y)
+    (hs.mono fun τ hτ ↦ by simp only [hτ])
 
 end Deriv
 

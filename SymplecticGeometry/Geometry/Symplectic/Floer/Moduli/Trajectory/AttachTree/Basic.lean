@@ -70,6 +70,8 @@ their images meet only at the image of the class of `z`, which follows from
 * `SymplecticGeometry.Floer.TrajectoryDomain.length_attachTree` and
   `SymplecticGeometry.Floer.TrajectoryDomain.cylinders_attachTree`: the new domain has as many
   cylinders as `D`, and they are those of `D`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.specialPoints_attachTreeCurve_inl`: a component of `D`
+  keeps its special points, and gains the point `z` if it is `v`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.attachedIndex_attachTree_inl`,
   `SymplecticGeometry.Floer.TrajectoryDomain.attachmentPoint_attachTree_inl`: the components of
   `D` keep the cylinder and the point to which they are attached.
@@ -157,6 +159,16 @@ theorem pointToward_attachTreeCurve_inl (u : D.V) (l : Fin 2) :
     (D.attachTreeCurve hz T).pointToward (.inl u) l = D.pointToward u l := by
   rw [TreeCurve.pointToward_withMarking_of_point_eq _ (D.marking_point_attachTreeCurve hz T l),
     TreeCurve.pointToward_clutch_inl_inl, TreeCurve.pointToward_markAt_some]
+
+/-- **The special points of a component of `D` in the attached tree** are its special points in
+`D` and, on `v`, the point `z`, which becomes a point of the new node. -/
+theorem specialPoints_attachTreeCurve_inl (u : D.V) :
+    (D.attachTreeCurve hz T).marking.specialPoints (.inl u) =
+      D.marking.specialPoints u ∪ Sigma.mk (β := fun _ ↦ OnePoint ℂ) u ⁻¹' {⟨v, z⟩} := by
+  rw [TreeCurve.marking_withMarking, Marking.specialPoints_reindex_of_forall_notMem_range,
+    TreeCurve.specialPoints_clutch_inl, TreeCurve.specialPoints_markAt]
+  rintro (l | l) hl
+  exacts [(hl ⟨l, rfl⟩).elim, l.elim]
 
 /-! ### The dual tree
 

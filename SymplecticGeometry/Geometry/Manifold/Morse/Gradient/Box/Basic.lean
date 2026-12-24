@@ -579,6 +579,11 @@ theorem read_eq_symm_add (x : B.stable × B.unstable) :
     B.read x = B.q.symm ((B.stableEquivRange x.1 : E) + B.unstableEquivKer x.2) := by
   rw [read_def, addL_apply_eq_add]
 
+/-- The point of `M` that a box chart reads as the point `(0, z)` of the unstable subspace is the
+image, under the inverse of the chart, of the image of `z` in the kernel of `P`. -/
+theorem read_zero_left (z : B.unstable) : B.read (0, z) = B.q.symm (B.unstableEquivKer z) := by
+  rw [read_eq_symm_add, map_zero, Submodule.coe_zero, zero_add]
+
 /-- **The exit coordinate of a broken trajectory between two boxes.** Let the time-`T` map of the
 negative gradient flow carry the point of the unstable subspace of `B` with coordinate `z` to the
 point `z'` of the stable subspace of `B'`, and let `B.addL (0, z)` and `B.addL (0, v)` lie in the

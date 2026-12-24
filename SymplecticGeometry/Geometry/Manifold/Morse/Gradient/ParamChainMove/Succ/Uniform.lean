@@ -235,7 +235,7 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonneg
     ((isCompact_closedBall _ _).prod (isCompact_closedBall _ _))
     (prod_mono (closedBall_subset_ball hρr') (closedBall_subset_ball hρr'))
     (fun q hq ↦ hΦk.map_zero q (hKbox hq))
-    (fun q hq ↦ (hΦk.continuousOn _ ⟨⟨le_rfl, zero_le_one⟩, hKbox hq⟩).mono
+    (fun q hq ↦ (hΦk.continuousOn_Icc_zero_one _ ⟨⟨le_rfl, zero_le_one⟩, hKbox hq⟩).mono
       (prod_mono subset_rfl hKbox))
   have H₂ := hE.eventually_forall_norm_sub_lt_and_mem_closedBall hread z hε₀' hε
   obtain ⟨η, hη, hηt⟩ := Metric.eventually_nhds_iff_ball.1
