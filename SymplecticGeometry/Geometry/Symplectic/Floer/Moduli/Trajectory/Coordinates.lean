@@ -368,9 +368,9 @@ theorem joined_spherePoint_cylinderPoint {v : D.V} (hv : v ∉ range D.cylinders
   have hglue : Quotient.mk (gluedRelSetoid D.data) ⟨v, (flagPoint D.data e).2⟩ =
       Quotient.mk (gluedRelSetoid D.data) ⟨w, q⟩ := by
     have h₁ : (⟨v, (flagPoint D.data e).2⟩ : Σ _ : D.V, OnePoint ℂ) = flagPoint D.data e :=
-      Sigma.ext (hs.symm.trans (serreGraph_src e)) HEq.rfl
+      (flagPoint_eq_mk_of_serreGraph_src_eq hs).symm
     have h₂ : (⟨w, q⟩ : Σ _ : D.V, OnePoint ℂ) = flagPoint D.data ((serreGraph D.data).rev e) :=
-      Sigma.ext ((SerreGraph.src_rev _ e).symm.trans (serreGraph_src _)) HEq.rfl
+      (flagPoint_eq_mk_of_serreGraph_src_eq (SerreGraph.src_rev _ e)).symm
     rw [h₁, h₂]
     -- Both flag points lie over the node of `e.1`, as the reverse of `e` is `(e.1, !e.2)`
     -- (`serreGraph_rev`).
