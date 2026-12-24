@@ -10,7 +10,6 @@ public import Mathlib.Algebra.Homology.HomologicalComplexLimits
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Topology.Category.TopPair
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains
-public import Mathlib.Topology.Homeomorph.Lemmas
 
 /-!
 # Relative chains of an MF-set on a pair of spaces
@@ -21,13 +20,13 @@ For an MF-set `Y`, a commutative ring `R` and a pair of spaces `P` (Mathlib's `T
 `Y.chains P.snd R ⟶ Y.chains P.fst R` induced by `P.map` [Pardon2016, §8.7.1]. A pair given by
 a subset `A` of a space `X` is `TopPair.ofSubset A`.
 
-The map induced by an embedding `f : X → X'` is split injective in each degree: over `ℤ`, a
-generator of `Y` on `X'` whose map lands in the range of `f` is the image of exactly one
-generator on `X`, its map read through the inverse of `f` on its range, and sending the summand
-of such a generator back, and the other summands to zero, is a retraction
+The map induced by an injective continuous map `f : X → X'` is split injective in each degree:
+over `ℤ`, the chains are a direct sum over the generators, a generator of `Y` on `X'` whose map
+factors through `f` is the image of exactly one generator on `X`, and sending the summand of
+such a generator back, and the other summands to zero, is a retraction
 (`SymplecticGeometry.MFSet.intChainsRetraction`). A functor preserves split monomorphisms, so the
-extension of scalars to `R` stays split injective. Hence the chains on `P.snd`, on `P.fst` and
-the relative chains form a short exact sequence of complexes
+extension of scalars to `R` stays split injective. Since `P.map` is injective, the chains on
+`P.snd`, on `P.fst` and the relative chains form a short exact sequence of complexes
 (`SymplecticGeometry.MFSet.relChainsShortComplex_shortExact`).
 
 The relative chains are functorial in maps of pairs (`SymplecticGeometry.MFSet.relChainsMap`)
@@ -42,7 +41,7 @@ The presentation as a cokernel follows that of the relative singular chains in T
 ## Main definitions
 
 * `SymplecticGeometry.MFSet.intChainsRetraction`: the retraction over `ℤ` of the map of chains
-  induced by an embedding.
+  induced by a continuous map, a left inverse when the map is injective.
 * `SymplecticGeometry.MFSet.chainsPairMap`: the map of chains over `R` induced by the inclusion of
   a pair.
 * `SymplecticGeometry.MFSet.relChains`: the relative chains of an MF-set on a pair.
@@ -52,15 +51,15 @@ The presentation as a cokernel follows that of the relative singular chains in T
 * `SymplecticGeometry.MFSet.relChainsMap`, `SymplecticGeometry.MFSet.relChainsShortComplexMap`,
   `SymplecticGeometry.MFSet.relChainsFunctor`: functoriality in maps of pairs.
 * `SymplecticGeometry.MFSet.relChainsPushforward`,
-  `SymplecticGeometry.MFSet.relChainsShortComplexPushforward`: functoriality in morphisms of
-  MF-sets.
+  `SymplecticGeometry.MFSet.relChainsShortComplexPushforward`,
+  `SymplecticGeometry.MFSet.relChainsPushforwardFunctor`: functoriality in morphisms of MF-sets.
 
 ## Main results
 
 * `SymplecticGeometry.MFSet.intChainsRetraction_comp_intChainsMap`: the retraction is a left
-  inverse of the map of chains induced by an embedding.
+  inverse of the map of chains induced by an injective map.
 * `SymplecticGeometry.MFSet.chainsMap_f_injective`: the map of chains over `R` induced by an
-  embedding is injective in each degree.
+  injective map is injective in each degree.
 * `SymplecticGeometry.MFSet.relChainsShortComplex_shortExact`: the short exact sequence of the
   chains of a pair.
 * `SymplecticGeometry.MFSet.relChainsMap_id`, `SymplecticGeometry.MFSet.relChainsMap_comp`,
@@ -89,120 +88,114 @@ namespace MFSet
 
 variable {Y : MFSet.{u}} {X X' : Type v} [TopologicalSpace X] [TopologicalSpace X']
 
-/-! ### Split injectivity of the maps of chains induced by embeddings -/
+/-! ### Split injectivity of the maps of chains induced by injective maps -/
 
 namespace Generator
 
-/-- The generator on `X` whose image under an embedding `f : X → X'` is a generator `g` on `X'`
-whose map lands in the range of `f`: its map is that of `g`, read through the inverse of `f` on
-its range. -/
+/-- The generator on `X` whose image under a continuous map `f : X → X'` is a generator `g` on
+`X'`, given that the map of `g` factors through `f`: it has the index of `g`, and its map is a
+chosen factorization, which is unique when `f` is injective. -/
 @[expose, reducible]
-def preimage {n : ℕ} {f : X → X'} (hf : Topology.IsEmbedding f) (g : Y.Generator X' n)
-    (hg : Set.range g.map ⊆ Set.range f) : Y.Generator X n where
+def preimage {n : ℕ} {f : C(X, X')} (g : Y.Generator X' n) (hg : g.map ∈ Set.range f.comp) :
+    Y.Generator X n where
   idx := g.idx
   dim_top := g.dim_top
-  map := ⟨fun x => hf.toHomeomorph.symm ⟨g.map x, hg ⟨x, rfl⟩⟩,
-    hf.toHomeomorph.symm.continuous.comp (g.map.continuous.codRestrict _)⟩
+  map := hg.choose
 
-/-- The generator `g.preimage hf hg` has the index of `g`. -/
+/-- The generator `g.preimage hg` has the index of `g`. -/
 @[simp]
-theorem preimage_idx {n : ℕ} {f : X → X'} (hf : Topology.IsEmbedding f) (g : Y.Generator X' n)
-    (hg : Set.range g.map ⊆ Set.range f) : (g.preimage hf hg).idx = g.idx :=
+theorem preimage_idx {n : ℕ} {f : C(X, X')} (g : Y.Generator X' n)
+    (hg : g.map ∈ Set.range f.comp) : (g.preimage hg).idx = g.idx :=
   (rfl)
 
-/-- The map of the generator `g.preimage hf hg` is that of `g` read through the inverse of the
-embedding on its range. -/
-theorem preimage_map_apply {n : ℕ} {f : X → X'} (hf : Topology.IsEmbedding f)
-    (g : Y.Generator X' n) (hg : Set.range g.map ⊆ Set.range f) (x : Y.cell g.idx) :
-    (g.preimage hf hg).map x = hf.toHomeomorph.symm ⟨g.map x, hg ⟨x, rfl⟩⟩ :=
-  (rfl)
-
-/-- The image under `f` of the generator `g.preimage hf hg` is `g`. -/
+/-- The map of the generator `g.preimage hg`, followed by `f`, is the map of `g`. -/
 @[simp]
-theorem postcomp_preimage {n : ℕ} {f : C(X, X')} (hf : Topology.IsEmbedding f)
-    (g : Y.Generator X' n) (hg : Set.range g.map ⊆ Set.range f) :
-    (g.preimage hf hg).postcomp f = g := by
-  refine Generator.ext rfl fun x => ?_
-  rw [postcomp_map, ContinuousMap.comp_apply, preimage_map_apply]
-  exact (congrArg Subtype.val (hf.toHomeomorph.apply_symm_apply _)).trans (by simp)
+theorem apply_preimage_map_apply {n : ℕ} {f : C(X, X')} (g : Y.Generator X' n)
+    (hg : g.map ∈ Set.range f.comp) (x : Y.cell g.idx) : f ((g.preimage hg).map x) = g.map x :=
+  DFunLike.congr_fun hg.choose_spec x
 
-/-- The generator on `X` whose image under an embedding `f` is the image of a generator `g` is
-`g`. -/
+/-- The image under `f` of the generator `g.preimage hg` is `g`. -/
 @[simp]
-theorem preimage_postcomp {n : ℕ} {f : C(X, X')} (hf : Topology.IsEmbedding f)
-    (g : Y.Generator X n) (hg : Set.range (g.postcomp f).map ⊆ Set.range f) :
-    (g.postcomp f).preimage hf hg = g := by
-  refine Generator.ext rfl fun x => ?_
-  rw [preimage_map_apply]
-  exact (hf.toHomeomorph_symm_apply (g.map x)).trans (by simp)
+theorem postcomp_preimage {n : ℕ} {f : C(X, X')} (g : Y.Generator X' n)
+    (hg : g.map ∈ Set.range f.comp) : (g.preimage hg).postcomp f = g :=
+  Generator.ext rfl fun x =>
+    (apply_preimage_map_apply g hg x).trans (by simp)
+
+/-- The generator on `X` whose image under an injective map `f` is the image of a generator `g`
+is `g`. -/
+@[simp]
+theorem preimage_postcomp {n : ℕ} {f : C(X, X')} (hf : Function.Injective f)
+    (g : Y.Generator X n) (hg : (g.postcomp f).map ∈ Set.range f.comp) :
+    (g.postcomp f).preimage hg = g :=
+  Generator.ext rfl fun x =>
+    (DFunLike.congr_fun ((ContinuousMap.cancel_left hf).mp hg.choose_spec) x).trans (by simp)
 
 end Generator
 
 open scoped Classical in
-/-- The **retraction of the map of chains induced by an embedding** `f : X → X'`, in degree `n`:
-it sends the summand of a generator on `X'` whose map lands in the range of `f` identically to
-the summand of the generator on `X` of which it is the image, and the other summands to zero. -/
-def intChainsRetraction {f : X → X'} (hf : Topology.IsEmbedding f) (n : ℕ) :
-    Y.intChains X' n →ₗ[ℤ] Y.intChains X n :=
+/-- The **retraction of the map of chains induced by a continuous map** `f : X → X'`, in degree
+`n`: it sends the summand of a generator on `X'` whose map factors through `f` identically to the
+summand of the generator `Generator.preimage` on `X`, and the other summands to zero. It is a left
+inverse of the map of chains when `f` is injective
+(`SymplecticGeometry.MFSet.intChainsRetraction_comp_intChainsMap`). -/
+def intChainsRetraction (f : C(X, X')) (n : ℕ) : Y.intChains X' n →ₗ[ℤ] Y.intChains X n :=
   DirectSum.toModule ℤ (Y.Generator X' n) (Y.intChains X n) fun g =>
-    if hg : Set.range g.map ⊆ Set.range f then Y.intChainsLof (g.preimage hf hg) else 0
+    if hg : g.map ∈ Set.range f.comp then Y.intChainsLof (g.preimage hg) else 0
 
-/-- The retraction on the summand of a generator whose map lands in the range of the
-embedding. -/
-theorem intChainsRetraction_intChainsLof {f : X → X'} (hf : Topology.IsEmbedding f) {n : ℕ}
-    (g : Y.Generator X' n) (hg : Set.range g.map ⊆ Set.range f)
-    (z : (Y.cell g.idx).orientation ⊤) :
-    intChainsRetraction hf n (Y.intChainsLof g z) = Y.intChainsLof (g.preimage hf hg) z := by
+/-- The retraction on the summand of a generator whose map factors through `f`. -/
+@[simp]
+theorem intChainsRetraction_intChainsLof {f : C(X, X')} {n : ℕ} (g : Y.Generator X' n)
+    (hg : g.map ∈ Set.range f.comp) (z : (Y.cell g.idx).orientation ⊤) :
+    intChainsRetraction f n (Y.intChainsLof g z) = Y.intChainsLof (g.preimage hg) z := by
   classical
   rw [intChainsRetraction, intChainsLof_def, DirectSum.toModule_lof, dite_eq_left hg,
     intChainsLof_def]
 
-/-- The retraction vanishes on the summand of a generator whose map does not land in the range
-of the embedding. -/
-theorem intChainsRetraction_intChainsLof_of_not_subset {f : X → X'}
-    (hf : Topology.IsEmbedding f) {n : ℕ} (g : Y.Generator X' n)
-    (hg : ¬Set.range g.map ⊆ Set.range f) (z : (Y.cell g.idx).orientation ⊤) :
-    intChainsRetraction hf n (Y.intChainsLof g z) = 0 := by
+/-- The retraction vanishes on the summand of a generator whose map does not factor through
+`f`. -/
+@[simp]
+theorem intChainsRetraction_intChainsLof_of_notMem {f : C(X, X')} {n : ℕ} (g : Y.Generator X' n)
+    (hg : g.map ∉ Set.range f.comp) (z : (Y.cell g.idx).orientation ⊤) :
+    intChainsRetraction f n (Y.intChainsLof g z) = 0 := by
   classical
   rw [intChainsRetraction, intChainsLof_def, DirectSum.toModule_lof, dite_eq_right hg,
     LinearMap.zero_apply]
 
-/-- The retraction is a left inverse of the map of chains induced by the embedding. -/
-theorem intChainsRetraction_comp_intChainsMap {f : C(X, X')} (hf : Topology.IsEmbedding f)
-    (n : ℕ) : intChainsRetraction hf n ∘ₗ Y.intChainsMap f n = LinearMap.id :=
+/-- The retraction is a left inverse of the map of chains induced by an injective map. -/
+theorem intChainsRetraction_comp_intChainsMap {f : C(X, X')} (hf : Function.Injective f)
+    (n : ℕ) : intChainsRetraction f n ∘ₗ Y.intChainsMap f n = LinearMap.id :=
   intChains_hom_ext (M := Y.intChains X n) fun g => LinearMap.ext fun z => by
-    have hg : Set.range (g.postcomp f).map ⊆ Set.range f := by
-      rintro _ ⟨x, rfl⟩
-      exact ⟨g.map x, rfl⟩
+    have hg : (g.postcomp f).map ∈ Set.range f.comp := ⟨g.map, rfl⟩
     rw [LinearMap.comp_apply, LinearMap.comp_apply, intChainsMap_intChainsLof,
-      intChainsRetraction_intChainsLof hf _ hg, LinearMap.id_comp]
-    -- The generator `(g.postcomp f).preimage hf hg` is `g` (`preimage_postcomp`), with the same
+      intChainsRetraction_intChainsLof _ hg, LinearMap.id_comp]
+    -- The generator `(g.postcomp f).preimage hg` is `g` (`preimage_postcomp`), with the same
     -- index, so the summands agree.
     exact (intChainsLof_eq_of_eq (Generator.preimage_postcomp hf g hg) z).trans (by simp)
 
-/-- The map of chains over `ℤ` induced by an embedding is injective. -/
-theorem intChainsMap_injective {f : C(X, X')} (hf : Topology.IsEmbedding f) (n : ℕ) :
+/-- The map of chains over `ℤ` induced by an injective map is injective. -/
+theorem intChainsMap_injective {f : C(X, X')} (hf : Function.Injective f) (n : ℕ) :
     Function.Injective (Y.intChainsMap f n) :=
-  Function.LeftInverse.injective (g := intChainsRetraction hf n)
+  Function.LeftInverse.injective (g := intChainsRetraction f n)
     (LinearMap.congr_fun (intChainsRetraction_comp_intChainsMap hf n))
 
 section Chains
 variable {R : Type w} [CommRing R]
 
 variable (R) in
-/-- The map of chains over `R` induced by an embedding is a split monomorphism in each degree. -/
-theorem isSplitMono_chainsMap_f {f : C(X, X')} (hf : Topology.IsEmbedding f) (n : ℕ) :
+/-- The map of chains over `R` induced by an injective map is a split monomorphism in each
+degree. -/
+theorem isSplitMono_chainsMap_f {f : C(X, X')} (hf : Function.Injective f) (n : ℕ) :
     IsSplitMono ((chainsMap (Y := Y) R f).f n) := by
   have : IsSplitMono ((Y.intChainComplexMap f).f n) := by
-    refine IsSplitMono.mk' ⟨ModuleCat.ofHom (intChainsRetraction hf n), ?_⟩
+    refine IsSplitMono.mk' ⟨ModuleCat.ofHom (intChainsRetraction f n), ?_⟩
     rw [intChainComplexMap_f]
     exact ModuleCat.hom_ext (intChainsRetraction_comp_intChainsMap hf n)
   rw [chainsMap_f, ← intChainComplexMap_f]
   exact IsSplitMono.mk' (this.exists_splitMono.some.map _)
 
 variable (R) in
-/-- The map of chains over `R` induced by an embedding is injective in each degree. -/
-theorem chainsMap_f_injective {f : C(X, X')} (hf : Topology.IsEmbedding f) (n : ℕ) :
+/-- The map of chains over `R` induced by an injective map is injective in each degree. -/
+theorem chainsMap_f_injective {f : C(X, X')} (hf : Function.Injective f) (n : ℕ) :
     Function.Injective ((chainsMap (Y := Y) R f).f n).hom := by
   have := isSplitMono_chainsMap_f (Y := Y) R hf n
   exact (ModuleCat.mono_iff_injective _).mp (IsSplitMono.mono _)
@@ -213,7 +206,7 @@ end Chains
 
 section Relative
 
-variable (Y) (R : Type w) [CommRing R] (P : TopPair.{v})
+variable (Y) (P : TopPair.{v}) (R : Type w) [CommRing R]
 
 /-- The map of chains over `R` from the subspace of a pair to the space, induced by the
 inclusion of the pair. -/
@@ -222,59 +215,59 @@ abbrev chainsPairMap : Y.chains P.snd R ⟶ Y.chains P.fst R :=
 
 /-- The map of chains induced by the inclusion of a pair is a split monomorphism in each degree.
 -/
-instance isSplitMono_chainsPairMap_f (n : ℕ) : IsSplitMono ((Y.chainsPairMap R P).f n) :=
-  isSplitMono_chainsMap_f R P.isEmbedding_map n
+instance isSplitMono_chainsPairMap_f (n : ℕ) : IsSplitMono ((Y.chainsPairMap P R).f n) :=
+  isSplitMono_chainsMap_f R P.isEmbedding_map.injective n
 
 /-- The map of chains induced by the inclusion of a pair is injective in each degree. -/
 theorem chainsPairMap_f_injective (n : ℕ) :
-    Function.Injective ((Y.chainsPairMap R P).f n).hom :=
-  chainsMap_f_injective R P.isEmbedding_map n
+    Function.Injective ((Y.chainsPairMap P R).f n).hom :=
+  chainsMap_f_injective R P.isEmbedding_map.injective n
 
 /-- The map of chains induced by the inclusion of a pair is a monomorphism of complexes. -/
-instance mono_chainsPairMap : Mono (Y.chainsPairMap R P) :=
+instance mono_chainsPairMap : Mono (Y.chainsPairMap P R) :=
   HomologicalComplex.mono_of_mono_f _ fun _ => inferInstance
 
 /-- The **relative chains** over `R` of an MF-set `Y` on a pair `P`: the cokernel of the map of
 chains from the subspace to the space. -/
 def relChains : ChainComplex (ModuleCat.{max u v w} R) ℕ :=
-  cokernel (Y.chainsPairMap R P)
+  cokernel (Y.chainsPairMap P R)
 
 /-- `SymplecticGeometry.MFSet.relChains` is the cokernel of the map of chains induced by the
 inclusion of the pair. -/
-theorem relChains_def : Y.relChains R P = cokernel (Y.chainsPairMap R P) :=
+theorem relChains_def : Y.relChains P R = cokernel (Y.chainsPairMap P R) :=
   (rfl)
 
 /-- The projection from the chains on the space of a pair to the relative chains. -/
-def relChainsπ : Y.chains P.fst R ⟶ Y.relChains R P :=
-  cokernel.π (Y.chainsPairMap R P)
+def relChainsπ : Y.chains P.fst R ⟶ Y.relChains P R :=
+  cokernel.π (Y.chainsPairMap P R)
 
 /-- The projection to the relative chains is an epimorphism. -/
-instance epi_relChainsπ : Epi (Y.relChainsπ R P) :=
-  inferInstanceAs (Epi (cokernel.π (Y.chainsPairMap R P)))
+instance epi_relChainsπ : Epi (Y.relChainsπ P R) :=
+  inferInstanceAs (Epi (cokernel.π (Y.chainsPairMap P R)))
 
 /-- The composite of the map of chains induced by the inclusion of a pair and the projection to
 the relative chains vanishes. -/
 @[reassoc (attr := simp)]
-theorem chainsPairMap_relChainsπ : Y.chainsPairMap R P ≫ Y.relChainsπ R P = 0 :=
+theorem chainsPairMap_relChainsπ : Y.chainsPairMap P R ≫ Y.relChainsπ P R = 0 :=
   cokernel.condition _
 
 /-- The projection to the relative chains is a cokernel of the map of chains induced by the
 inclusion of the pair. -/
 def isColimitRelChainsCokernelCofork :
-    IsColimit (CokernelCofork.ofπ _ (Y.chainsPairMap_relChainsπ R P)) :=
+    IsColimit (CokernelCofork.ofπ _ (Y.chainsPairMap_relChainsπ P R)) :=
   cokernelIsCokernel _
 
 /-- The **short complex of chains of a pair**: the chains on the subspace, on the space, and the
 relative chains. -/
 @[expose, simps]
 def relChainsShortComplex : ShortComplex (ChainComplex (ModuleCat.{max u v w} R) ℕ) :=
-  ShortComplex.mk _ _ (Y.chainsPairMap_relChainsπ R P)
+  ShortComplex.mk _ _ (Y.chainsPairMap_relChainsπ P R)
 
 /-- The chains of a pair form a **short exact sequence of complexes**. -/
-theorem relChainsShortComplex_shortExact : (Y.relChainsShortComplex R P).ShortExact where
-  exact := ShortComplex.exact_of_g_is_cokernel _ (Y.isColimitRelChainsCokernelCofork R P)
-  mono_f := Y.mono_chainsPairMap R P
-  epi_g := inferInstanceAs (Epi (Y.relChainsπ R P))
+theorem relChainsShortComplex_shortExact : (Y.relChainsShortComplex P R).ShortExact where
+  exact := ShortComplex.exact_of_g_is_cokernel _ (Y.isColimitRelChainsCokernelCofork P R)
+  mono_f := Y.mono_chainsPairMap P R
+  epi_g := inferInstanceAs (Epi (Y.relChainsπ P R))
 
 /-! ### Functoriality in maps of pairs -/
 
@@ -284,28 +277,28 @@ variable {P} {P' P'' : TopPair.{v}}
 of the pairs. -/
 @[reassoc]
 theorem chainsMap_snd_comp_chainsPairMap (φ : P ⟶ P') :
-    chainsMap R (TopPair.Hom.snd φ).hom ≫ Y.chainsPairMap R P' =
-      Y.chainsPairMap R P ≫ chainsMap R (TopPair.Hom.fst φ).hom := by
+    chainsMap R (TopPair.Hom.snd φ).hom ≫ Y.chainsPairMap P' R =
+      Y.chainsPairMap P R ≫ chainsMap R (TopPair.Hom.fst φ).hom := by
   rw [chainsPairMap, chainsPairMap, ← chainsMap_comp, ← chainsMap_comp]
   exact congrArg (chainsMap R ·) (congrArg TopCat.Hom.hom (TopPair.Hom.w φ))
 
 /-- The map of relative chains induced by a map of pairs `φ : P ⟶ P'`. -/
-def relChainsMap (φ : P ⟶ P') : Y.relChains R P ⟶ Y.relChains R P' :=
+def relChainsMap (φ : P ⟶ P') : Y.relChains P R ⟶ Y.relChains P' R :=
   cokernel.map _ _ _ _ (Y.chainsMap_snd_comp_chainsPairMap R φ)
 
 /-- The map of relative chains induced by a map of pairs is induced by the map of the chains on
 the spaces. -/
 @[reassoc (attr := simp)]
 theorem relChainsπ_relChainsMap (φ : P ⟶ P') :
-    Y.relChainsπ R P ≫ Y.relChainsMap R φ =
-      chainsMap R (TopPair.Hom.fst φ).hom ≫ Y.relChainsπ R P' :=
+    Y.relChainsπ P R ≫ Y.relChainsMap R φ =
+      chainsMap R (TopPair.Hom.fst φ).hom ≫ Y.relChainsπ P' R :=
   cokernel.π_desc _ _ _
 
 /-- Two maps out of the relative chains agree when they agree after the projection from the
 chains on the space. -/
 @[ext]
 theorem relChains_hom_ext {K : ChainComplex (ModuleCat.{max u v w} R) ℕ}
-    {α β : Y.relChains R P ⟶ K} (h : Y.relChainsπ R P ≫ α = Y.relChainsπ R P ≫ β) : α = β :=
+    {α β : Y.relChains P R ⟶ K} (h : Y.relChainsπ P R ≫ α = Y.relChainsπ P R ≫ β) : α = β :=
   coequalizer.hom_ext h
 
 /-- The map of relative chains induced by the identity is the identity. -/
@@ -323,7 +316,7 @@ theorem relChainsMap_comp (φ : P ⟶ P') (ψ : P' ⟶ P'') :
 /-- The morphism of short complexes of chains induced by a map of pairs. -/
 @[expose, simps]
 def relChainsShortComplexMap (φ : P ⟶ P') :
-    Y.relChainsShortComplex R P ⟶ Y.relChainsShortComplex R P' where
+    Y.relChainsShortComplex P R ⟶ Y.relChainsShortComplex P' R where
   τ₁ := chainsMap R (TopPair.Hom.snd φ).hom
   τ₂ := chainsMap R (TopPair.Hom.fst φ).hom
   τ₃ := Y.relChainsMap R φ
@@ -333,7 +326,7 @@ def relChainsShortComplexMap (φ : P ⟶ P') :
 /-- The **relative chains over `R` as a functor of the pair**. -/
 @[expose, simps]
 def relChainsFunctor : TopPair.{v} ⥤ ChainComplex (ModuleCat.{max u v w} R) ℕ where
-  obj P := Y.relChains R P
+  obj P := Y.relChains P R
   map φ := Y.relChainsMap R φ
   map_id _ := Y.relChainsMap_id R
   map_comp φ ψ := Y.relChainsMap_comp R φ ψ
@@ -344,7 +337,7 @@ variable {Y} {Z W : MFSet.{u}}
 
 variable (P) in
 /-- The map of relative chains on a pair induced by a morphism of MF-sets `f : Y ⟶ Z`. -/
-def relChainsPushforward (f : Y ⟶ Z) : Y.relChains R P ⟶ Z.relChains R P :=
+def relChainsPushforward (f : Y ⟶ Z) : Y.relChains P R ⟶ Z.relChains P R :=
   cokernel.map _ _ _ _ (chainsMap_comp_chainsPushforward R f P.map.hom).symm
 
 variable (P) in
@@ -352,14 +345,14 @@ variable (P) in
 chains on the space. -/
 @[reassoc (attr := simp)]
 theorem relChainsπ_relChainsPushforward (f : Y ⟶ Z) :
-    Y.relChainsπ R P ≫ relChainsPushforward R P f =
-      chainsPushforward P.fst R f ≫ Z.relChainsπ R P :=
+    Y.relChainsπ P R ≫ relChainsPushforward P R f =
+      chainsPushforward P.fst R f ≫ Z.relChainsπ P R :=
   cokernel.π_desc _ _ _
 
 variable (Y P) in
 /-- The map of relative chains induced by the identity of an MF-set is the identity. -/
 @[simp]
-theorem relChainsPushforward_id : relChainsPushforward R P (𝟙 Y) = 𝟙 _ := by
+theorem relChainsPushforward_id : relChainsPushforward P R (𝟙 Y) = 𝟙 _ := by
   ext1
   rw [relChainsπ_relChainsPushforward, chainsPushforward_id, Category.id_comp, Category.comp_id]
 
@@ -367,8 +360,8 @@ variable (P) in
 /-- The map of relative chains induced by a composite of morphisms of MF-sets is the composite of
 the maps. -/
 theorem relChainsPushforward_comp (f : Y ⟶ Z) (f' : Z ⟶ W) :
-    relChainsPushforward R P (f ≫ f') =
-      relChainsPushforward R P f ≫ relChainsPushforward R P f' := by
+    relChainsPushforward P R (f ≫ f') =
+      relChainsPushforward P R f ≫ relChainsPushforward P R f' := by
   ext1
   rw [relChainsπ_relChainsPushforward, relChainsπ_relChainsPushforward_assoc,
     relChainsπ_relChainsPushforward, chainsPushforward_comp, Category.assoc]
@@ -377,8 +370,8 @@ theorem relChainsPushforward_comp (f : Y ⟶ Z) (f' : Z ⟶ W) :
 commute with the maps induced by maps of pairs. -/
 @[reassoc]
 theorem relChainsMap_comp_relChainsPushforward (f : Y ⟶ Z) (φ : P ⟶ P') :
-    Y.relChainsMap R φ ≫ relChainsPushforward R P' f =
-      relChainsPushforward R P f ≫ Z.relChainsMap R φ := by
+    Y.relChainsMap R φ ≫ relChainsPushforward P' R f =
+      relChainsPushforward P R f ≫ Z.relChainsMap R φ := by
   ext1
   rw [relChainsπ_relChainsMap_assoc, relChainsπ_relChainsPushforward,
     relChainsπ_relChainsPushforward_assoc, relChainsπ_relChainsMap, ← Category.assoc,
@@ -388,12 +381,23 @@ variable (P) in
 /-- The morphism of short complexes of chains of a pair induced by a morphism of MF-sets. -/
 @[expose, simps]
 def relChainsShortComplexPushforward (f : Y ⟶ Z) :
-    Y.relChainsShortComplex R P ⟶ Z.relChainsShortComplex R P where
+    Y.relChainsShortComplex P R ⟶ Z.relChainsShortComplex P R where
   τ₁ := chainsPushforward P.snd R f
   τ₂ := chainsPushforward P.fst R f
-  τ₃ := relChainsPushforward R P f
+  τ₃ := relChainsPushforward P R f
   comm₁₂ := (chainsMap_comp_chainsPushforward R f P.map.hom).symm
-  comm₂₃ := (relChainsπ_relChainsPushforward R P f).symm
+  comm₂₃ := (relChainsπ_relChainsPushforward P R f).symm
+
+variable (P) in
+/-- The **relative chains over `R` on a pair, as a functor of the MF-set**: it sends an MF-set
+`Y` to `Y.relChains P R`, and a morphism of MF-sets `f` to
+`SymplecticGeometry.MFSet.relChainsPushforward P R f`. -/
+@[expose, simps]
+def relChainsPushforwardFunctor : MFSet.{u} ⥤ ChainComplex (ModuleCat.{max u v w} R) ℕ where
+  obj Y := Y.relChains P R
+  map f := relChainsPushforward P R f
+  map_id Y := relChainsPushforward_id Y P R
+  map_comp f f' := relChainsPushforward_comp P R f f'
 
 end Relative
 
