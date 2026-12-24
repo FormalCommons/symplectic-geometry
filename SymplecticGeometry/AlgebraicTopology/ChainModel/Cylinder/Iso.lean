@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Basic
-import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoVertex
 
 /-!
 # The cylinder of an isomorphism of cells
@@ -41,9 +41,6 @@ depend only on the barycentric supports.
 * `SymplecticGeometry.PLCell.CylinderIdx.congr`: the order isomorphism of the indices of the
   strata of two cylinders given by order isomorphisms of the indices of the cells and of the faces
   of their triangulating complexes that match the subcomplexes.
-* `SymplecticGeometry.PLCell.Iso.faceOrderIso`: the order isomorphism of the faces of the
-  triangulating complexes given by an equivalence of vertices that realizes an isomorphism of
-  cells.
 * `SymplecticGeometry.PLCell.Iso.cylinder`: the cylinder of an isomorphism of cells realized by
   an equivalence of vertices.
 * `SymplecticGeometry.PLCell.cylinderFaceFaceIso`: the cylinder of `faceFaceIso`.
@@ -135,75 +132,6 @@ end CylinderIdx
 namespace Iso
 
 open AbstractSimplicialComplex
-
-section FaceOrderIso
-
-variable (f : X ⟶ Y) (e : X.triangulation.ι ≃ Y.triangulation.ι)
-  (he : ∀ x, (Y.triangulation.e.symm (f x)).val =
-    Finsupp.mapDomain e (X.triangulation.e.symm x).val)
-
-include he
-
-/-- If an equivalence of vertices `e` realizes an isomorphism of cells `f`, its inverse realizes
-the inverse of `f`. -/
-theorem e_symm_inv_apply_val (y : Y) :
-    (X.triangulation.e.symm (inv f y)).val =
-      Finsupp.mapDomain e.symm (Y.triangulation.e.symm y).val := by
-  conv_rhs => rw [← IsIso.inv_hom_id_apply f y, he, ← Finsupp.mapDomain_comp, e.symm_comp_self,
-    Finsupp.mapDomain_id]
-
-/-- If equivalences of vertices `e` and `e'` realize isomorphisms of cells `f` and `g`, their
-composite realizes the composite `f ≫ g`. -/
-theorem e_symm_comp_apply_val (g : Y ⟶ Z) (e' : Y.triangulation.ι ≃ Z.triangulation.ι)
-    (he' : ∀ y, (Z.triangulation.e.symm (g y)).val =
-      Finsupp.mapDomain e' (Y.triangulation.e.symm y).val) (x : X) :
-    (Z.triangulation.e.symm ((f ≫ g) x)).val =
-      Finsupp.mapDomain (e.trans e') (X.triangulation.e.symm x).val := by
-  rw [ConcreteCategory.comp_apply, he', he, ← Finsupp.mapDomain_comp, Equiv.coe_trans]
-
-/-- If an equivalence of vertices `e` realizes an isomorphism of cells `f`, it maps a finite set
-of vertices of `X` to a face of the triangulating complex of `Y` exactly when the set is a face of
-that of `X`. -/
-theorem map_mem_triangulation_K_iff {σ : Finset X.triangulation.ι} :
-    σ.map e.toEmbedding ∈ Y.triangulation.K.toPreAbstractSimplicialComplex ↔
-      σ ∈ X.triangulation.K.toPreAbstractSimplicialComplex := by
-  rw [← X.subcomplex_top, ← Y.subcomplex_top]
-  exact map_mem_subcomplex_iff (φ := e.toEmbedding) f he (map_top _)
-
-/-- The order isomorphism `σ ↦ e '' σ` of the faces of the triangulating complexes of `X` and
-`Y`, for an equivalence of vertices `e` that realizes an isomorphism of cells `f`. -/
-def faceOrderIso : Face X.triangulation.K ≃o Face Y.triangulation.K where
-  toEquiv := e.finsetCongr.subtypeEquiv fun _ => (map_mem_triangulation_K_iff f e he).symm
-  map_rel_iff' {σ τ} := by
-    rw [face_le_iff, face_le_iff]
-    exact Finset.map_subset_map
-
-@[simp]
-theorem faceOrderIso_apply_val (σ : Face X.triangulation.K) :
-    (faceOrderIso f e he σ).val = σ.val.map e.toEmbedding :=
-  (rfl)
-
-@[simp]
-theorem faceOrderIso_symm_apply_val (τ : Face Y.triangulation.K) :
-    ((faceOrderIso f e he).symm τ).val = τ.val.map e.symm.toEmbedding :=
-  (rfl)
-
-/-- The order isomorphism of faces given by `e` maps a face of the triangulating complex of `X`
-into the subcomplex of `f.idxIso s` exactly when the face lies in the subcomplex of `s`. -/
-theorem faceOrderIso_mem_subcomplex_iff (σ : Face X.triangulation.K) (s : X.Idx) :
-    (faceOrderIso f e he σ).val ∈ Y.subcomplex (f.idxIso s) ↔ σ.val ∈ X.subcomplex s := by
-  rw [faceOrderIso_apply_val]
-  exact map_mem_subcomplex_iff (φ := e.toEmbedding) f he rfl
-
-/-- The order isomorphism of faces given by `e` sends the carrier of the barycentric coordinates
-of a point `x` to the carrier of those of `f x`. -/
-theorem faceOrderIso_carrier (x : X) :
-    faceOrderIso f e he (AbstractSimplicialComplex.carrier _ (X.triangulation.e.symm x)) =
-      AbstractSimplicialComplex.carrier _ (Y.triangulation.e.symm (f x)) := by
-  rw [Subtype.ext_iff, faceOrderIso_apply_val, carrier_val, carrier_val]
-  exact (support_e_symm_apply_eq_map (φ := e.toEmbedding) f he x).symm
-
-end FaceOrderIso
 
 section Cylinder
 
