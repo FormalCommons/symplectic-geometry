@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.B
 import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
+import SymplecticGeometry.Topology.FiberBundle.Trivialization
 
 /-!
 # Domain-dependent hom sections along a moving base point
@@ -57,6 +58,15 @@ the proof of Tau Ceti's `TauCeti.InhomogeneousTerm.contMDiff_compField`: by
 vertical tangent bundle of `P × M`, read through `Bundle.Pullback.contMDiff_lift` and
 `Bundle.Pullback.contMDiff_iff`.
 
+## Implementation notes
+
+The additive structure of these sections needs `Bundle.Pullback.instContinuousConstSMul` of
+`SymplecticGeometry/Topology/FiberBundle/Pullback.lean` once Tau Ceti's
+`Bundle.Pullback.instSMul` is in scope. The import of
+`SymplecticGeometry.Topology.FiberBundle.Trivialization`, through which that action reaches the
+library, is there only so that the two examples after `tangentHom_sum` test this case; without
+it they would pass without testing anything.
+
 ## References
 
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012]
@@ -87,6 +97,12 @@ theorem tangentHom_sum {κ : Type*} (s : Finset κ) (A : κ → DomainDependentH
     (q : P × M) : (∑ k ∈ s, A k).tangentHom q = ∑ k ∈ s, (A k).tangentHom q :=
   map_sum (AddMonoidHom.mk' (fun B : DomainDependentHomSection I M IP P n ↦ B.tangentHom q)
     fun B B' ↦ tangentHom_add B B' q) A s
+
+/- The additive structure of the sections is found with Tau Ceti's scalar action
+`Bundle.Pullback.instSMul` on the fibres of pull-backs in scope. -/
+noncomputable example : AddCommGroup (DomainDependentHomSection I M IP P n) := inferInstance
+
+noncomputable example : AddCommMonoid (DomainDependentHomSection I M IP P n) := inferInstance
 
 /-- A `Cⁿ` section `A` over `P × M` of the bundle of linear maps `T_x P → T_y M`, read along a
 moving base point `b p` of `P × M` and composed on the domain side with linear maps

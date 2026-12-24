@@ -55,7 +55,8 @@ the flow for the time at box `0` only.
   `t₀` of the partner at box `0`. For every chain `c` whose entrance point into box `0` lies in a
   neighbourhood `U` of `e`, and all times `t` with `|t 0| < ε`, the chain moved by
   `BoxChainData.Chains.flowMove` with the times `t` enters box `0` on the slice `y₀ + H₀` exactly
-  when `t 0` is `t₀` of the entrance point of `c`.
+  when `t 0` is `t₀` of the entrance point of `c`; the flow for the time `t₀` keeps that entrance
+  point in the chart of box `0`, where its stable coordinate is meaningful.
 
 ## References
 
@@ -245,10 +246,11 @@ with `(D.B 0).addL (y₀, 0)` in the target of the chart, `e` the point read fro
 gradient flow `φ`. Let `d ≠ 0`, and let `H₀` be a complement of the line `ℝ ∙ d` in the stable
 space. Then there are `ε > 0`, an open neighbourhood `U` of `e` and a time `t₀ : M → ℝ`,
 continuous on `U`, with `t₀ e = 0`, such that for every chain `c` through `k + 1` boxes whose
-entrance point `p` into box `0` lies in `U`, `|t₀ p| < ε`, and for all times `t` with
-`|t 0| < ε`, the chain `c.flowMove φ t` (`BoxChainData.Chains.flowMove`) enters box `0` at a
-point whose stable coordinate lies in `y₀ + H₀` if and only if `t 0 = t₀ p`. The times `t j` for
-`j > 0` play no role. -/
+entrance point `p` into box `0` lies in `U`, `|t₀ p| < ε`, the point `φ (t₀ p) p` lies in the
+source of the chart of box `0`, and for all times `t` with `|t 0| < ε`, the chain
+`c.flowMove φ t` (`BoxChainData.Chains.flowMove`) enters box `0` at a point whose stable
+coordinate lies in `y₀ + H₀` if and only if `t 0 = t₀ p`. The times `t j` for `j > 0` play no
+role. -/
 theorem exists_continuousOn_readStable_flowMove_mem_iff {y₀ : (D.B 0).stable}
     (hy₀t : (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target)
     (hd : deriv (fun t ↦ (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0 ≠
@@ -259,15 +261,17 @@ theorem exists_continuousOn_readStable_flowMove_mem_iff {y₀ : (D.B 0).stable}
     ∃ ε > (0 : ℝ), ∃ U : Set M, IsOpen U ∧ (D.B 0).read (y₀, 0) ∈ U ∧ ∃ t₀ : M → ℝ,
       t₀ ((D.B 0).read (y₀, 0)) = 0 ∧ ContinuousOn t₀ U ∧
       ∀ {k : ℕ} (c : Chains M (k + 1)), (c.2.2 0).1 ∈ U → |t₀ (c.2.2 0).1| < ε ∧
+        negGradientFlow g hf (t₀ (c.2.2 0).1) (c.2.2 0).1 ∈ (D.B 0).q.source ∧
         ∀ t : ℕ → ℝ, |t 0| < ε →
           ((D.B 0).readStable ((c.flowMove (negGradientFlow g hf) t).2.2 0).1 - y₀ ∈ H₀ ↔
             t 0 = t₀ (c.2.2 0).1) := by
   obtain ⟨ε, hε, U, hU, heU, t₀, ht₀e, ht₀U, ht₀⟩ :=
     (D.B 0).exists_continuousOn_readStable_flow_mem_iff hy₀t hd hH₀
-  refine ⟨ε, hε, U, hU, heU, t₀, ht₀e, ht₀U, fun c hc ↦ ⟨(ht₀ _ hc).1, fun t ht ↦ ?_⟩⟩
+  refine ⟨ε, hε, U, hU, heU, t₀, ht₀e, ht₀U, fun c hc ↦
+    ⟨(ht₀ _ hc).1, (ht₀ _ hc).2.1, fun t ht ↦ ?_⟩⟩
   -- The move changes the entrance point into box `0` by the flow for the time `t 0`.
   simp only [Chains.flowMove_snd_snd, Fin.val_zero]
-  exact (ht₀ _ hc).2 _ ht
+  exact (ht₀ _ hc).2.2 _ ht
 
 end BoxChainData
 
