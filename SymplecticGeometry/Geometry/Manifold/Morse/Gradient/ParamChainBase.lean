@@ -275,14 +275,12 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
     -- of `P`: for a positive parameter by `himg`, and for the parameter `0` it is the broken
     -- chain of `hbr` through that reading.
     rintro ⟨x₀, τ, p⟩ hx hxS
-    obtain ⟨-, hτI, hpiece, hentr⟩ := D.mem_pieceChains_succ.1 hx
+    obtain ⟨-, hτI, -, hentr⟩ := D.mem_pieceChains_succ.1 hx
     rcases hτI.1.eq_or_lt with h0 | hpos
     · have hentr0 : (p 0).1 = negGradientFlow g hf (D.T 0) x₀ :=
         hentr.trans (by rw [chainEnd_zero])
-      rw [hdisc hentr0, ← h0, D.boxPieces_of_nonpos le_rfl] at hpiece
-      obtain ⟨v, hv, -, hpv⟩ := hpiece
-      have hpv0 : p 0 = ((D.B 0).read ((D.B 0).readStable (p 0).1, 0), (D.B 0).read (0, v)) :=
-        hpv
+      obtain ⟨v, hv, hpv0⟩ := D.exists_apply_eq_of_mem_paramChains hx (j := 0) h0.ge
+      simp only [Fin.val_zero, hΓ, baseDisc_apply, ← hentr0] at hpv0
       refine ⟨(0, (D.B 0).readStable (p 0).1, v),
         ⟨fun _ _ ↦ ⟨le_rfl, (Real.exp_pos _).le⟩, hxS, hv⟩, ?_⟩
       rw [hbr _ hxS v hv]
@@ -295,8 +293,7 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
       · rw [Fin.eq_zero i]
         exact hpv0.symm
     · have hx' : (x₀, τ, p) ∈ D.baseChains Γ a S :=
-        ⟨D.mem_pieceChains_succ.2 ⟨D.mem_pieceChains_zero _, ⟨hpos, hτI.2⟩, hpiece, hentr⟩,
-          hxS⟩
+        ⟨D.mem_pieceChains_of_forall_mem hx fun j ↦ Fin.eq_zero j ▸ ⟨hpos, hτI.2⟩, hxS⟩
       rw [← himg] at hx'
       obtain ⟨q, hq, hPq⟩ := hx'
       exact ⟨q, ⟨fun i _ ↦ Ioc_subset_Icc_self (hq.1 i (mem_univ _)), hq.2⟩, hPq⟩
