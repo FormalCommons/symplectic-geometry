@@ -28,21 +28,11 @@ finite sets of vertices (`SymplecticGeometry.PLCell.toFinsetFinsupp_orientationC
 
 ## Main definitions
 
-* `PreAbstractSimplicialComplex.topCell`: the top cell, on all vertices, of the full complex `⊤`
-  on a finite linearly ordered type.
-* `PreAbstractSimplicialComplex.relativeTopCyclesTopEquiv`: the relative top cycles of that full
-  complex as `ℤ`, with `1` going to the top cell.
-* `PreAbstractSimplicialComplex.relativeTopCyclesCongrDegree`: the relative top cycles in two
-  equal degrees, identified.
 * `SymplecticGeometry.PLCell.orientationCylinderInterval`: the orientation module of `s` as that
   of `interval s` in the cylinder.
 
 ## Main results
 
-* `PreAbstractSimplicialComplex.isPseudomanifold_top`,
-  `PreAbstractSimplicialComplex.span_single_topCell_eq_relativeTopCycles`: the full complex on
-  `k + 1` vertices is a pseudomanifold of dimension `k`, whose relative top cycles are spanned by
-  its top cell, with coefficient `1`.
 * `SymplecticGeometry.PLCell.orientationCylinderInterval_apply`: the isomorphism on an
   orientation `z`, as the image of `z ⊗ [0, 1]` under
   `PreAbstractSimplicialComplex.IsPseudomanifold.relativeTopCyclesTensorEquiv`.
@@ -64,105 +54,6 @@ public section
 noncomputable section
 
 open TauCeti AbstractSimplicialComplex TensorProduct
-
-namespace PreAbstractSimplicialComplex
-
-variable {ι : Type*} [LinearOrder ι] [Fintype ι] {k : ℕ}
-
-/-- The full complex on a finite type with `k + 1` elements is a pseudomanifold of dimension
-`k`: it is the simplex on all vertices. -/
-theorem isPseudomanifold_top (h : Fintype.card ι = k + 1) :
-    (⊤ : PreAbstractSimplicialComplex ι).IsPseudomanifold k :=
-  simplex_univ (ι := ι) ▸ isPseudomanifold_simplex (by rwa [Finset.card_univ])
-
-/-- The `k`-cell on all vertices of the full complex on a finite type with `k + 1` elements. -/
-def topCell (h : Fintype.card ι = k + 1) :
-    RealizationCell (addSingletons ι (⊤ : PreAbstractSimplicialComplex ι)) k :=
-  addSingletonsCell (σ := Finset.univ)
-    (simplex_univ (ι := ι) ▸
-      self_mem_simplex.mpr (Finset.card_pos.mp (by rw [Finset.card_univ]; omega)))
-    (by rwa [Finset.card_univ])
-
-omit [LinearOrder ι] in
-@[simp]
-theorem topCell_val_val (h : Fintype.card ι = k + 1) : (topCell h).val.val = Finset.univ :=
-  addSingletonsCell_val_val _ _
-
-/-- The integral relative top cycles of the full complex on a finite type with `k + 1` elements
-are spanned by its cell on all vertices, with coefficient `1`. -/
-theorem span_single_topCell_eq_relativeTopCycles (h : Fintype.card ι = k + 1) :
-    Submodule.span ℤ {Finsupp.single (topCell h) 1} =
-      (⊤ : PreAbstractSimplicialComplex ι).relativeTopCycles ℤ k := by
-  have hc : (Finset.univ : Finset ι).card = k + 1 := by rwa [Finset.card_univ]
-  -- `⊤` is `simplex univ` only up to `simplex_univ`, which a rewrite cannot use here since the
-  -- type of the chains depends on the complex; so prove the claim for every complex equal to
-  -- `simplex univ`.
-  have key : ∀ (L : PreAbstractSimplicialComplex ι) (_ : simplex Finset.univ = L)
-      (hm : Finset.univ ∈ L),
-      Submodule.span ℤ {Finsupp.single (addSingletonsCell hm hc) 1} =
-        L.relativeTopCycles ℤ k := by
-    rintro L rfl hm
-    rw [eq_simplexTopCell (σ := addSingletonsCell hm hc) hc (by rwa [addSingletonsCell_val_val])]
-    exact span_single_simplexTopCell_eq_relativeTopCycles hc
-  exact key ⊤ simplex_univ _
-
-/-- The integral relative top cycles of the full complex on a finite type with `k + 1` elements,
-as `ℤ`: `n` goes to `n` times the cell on all vertices
-(`PreAbstractSimplicialComplex.coe_relativeTopCyclesTopEquiv_apply`). -/
-def relativeTopCyclesTopEquiv (h : Fintype.card ι = k + 1) :
-    ℤ ≃ₗ[ℤ] (⊤ : PreAbstractSimplicialComplex ι).relativeTopCycles ℤ k :=
-  LinearEquiv.toSpanNonzeroSingleton ℤ _ (Finsupp.single (topCell h) 1)
-      (Finsupp.single_ne_zero.mpr one_ne_zero) ≪≫ₗ
-    LinearEquiv.ofEq _ _ (span_single_topCell_eq_relativeTopCycles h)
-
-/-- The image of `n` under `PreAbstractSimplicialComplex.relativeTopCyclesTopEquiv` is the chain
-with coefficient `n` on the top cell. -/
-@[simp]
-theorem coe_relativeTopCyclesTopEquiv_apply (h : Fintype.card ι = k + 1) (n : ℤ) :
-    (relativeTopCyclesTopEquiv h n : OrderedSimplicialChain _ ℤ k) =
-      Finsupp.single (topCell h) n := by
-  simp [relativeTopCyclesTopEquiv]
-
-/-- As a function on finite sets of vertices, the image of `n` under
-`PreAbstractSimplicialComplex.relativeTopCyclesTopEquiv` is `n` on the set of all vertices. -/
-theorem toFinsetFinsupp_relativeTopCyclesTopEquiv_apply (h : Fintype.card ι = k + 1) (n : ℤ) :
-    OrderedSimplicialChain.toFinsetFinsupp ℤ k (relativeTopCyclesTopEquiv h n).val =
-      Finsupp.single Finset.univ n := by
-  rw [coe_relativeTopCyclesTopEquiv_apply, OrderedSimplicialChain.toFinsetFinsupp_single,
-    topCell_val_val]
-
-section CongrDegree
-
-variable {α : Type*} [LinearOrder α] (K : PreAbstractSimplicialComplex α) (R : Type*) [Ring R]
-
-/-- The relative top cycles of `K` in two equal degrees `m = n`, identified: the identity of
-chains, read across the change of degree, which changes the type of the chains. -/
-def relativeTopCyclesCongrDegree {m n : ℕ} (h : m = n) :
-    K.relativeTopCycles R m ≃ₗ[R] K.relativeTopCycles R n := by
-  subst h
-  exact LinearEquiv.refl R _
-
-variable {K R}
-
-/-- The change of degree along `rfl` is the identity. -/
-@[simp]
-theorem relativeTopCyclesCongrDegree_rfl {m : ℕ} :
-    K.relativeTopCyclesCongrDegree R (rfl : m = m) = LinearEquiv.refl R _ :=
-  (rfl)
-
-/-- The change of degree `PreAbstractSimplicialComplex.relativeTopCyclesCongrDegree` keeps the
-function on finite sets of vertices of a chain. -/
-@[simp]
-theorem toFinsetFinsupp_relativeTopCyclesCongrDegree {m n : ℕ} (h : m = n)
-    (z : K.relativeTopCycles R m) :
-    OrderedSimplicialChain.toFinsetFinsupp R n (K.relativeTopCyclesCongrDegree R h z).val =
-      OrderedSimplicialChain.toFinsetFinsupp R m z.val := by
-  subst h
-  rfl
-
-end CongrDegree
-
-end PreAbstractSimplicialComplex
 
 namespace SymplecticGeometry
 
@@ -186,14 +77,15 @@ def orientationCylinderInterval (s : X.Idx) :
     X.orientation s ≃ₗ[ℤ] X.cylinder.orientation (CylinderIdx.interval s) :=
   -- The subcomplex of `interval s` is that of `cylinder_subcomplex_interval` by definition, and
   -- is matched by unification; its dimension is `X.dim s + 1` only after
-  -- `cylinder_dim_interval`, so the degree is changed by `relativeTopCyclesCongrDegree`.
+  -- `cylinder_dim_interval`, so the degree is changed by `LinearEquiv.cast`.
   LinearEquiv.ofEq _ _ (orientation_def s) ≪≫ₗ
     (TensorProduct.rid ℤ _).symm ≪≫ₗ
     TensorProduct.congr (LinearEquiv.refl ℤ _)
       (relativeTopCyclesTopEquiv (ι := Fin 2) (k := 1) (Fintype.card_fin 2)) ≪≫ₗ
     (X.isPseudomanifold s).relativeTopCyclesTensorEquiv
       (isPseudomanifold_top (ι := Fin 2) (k := 1) (Fintype.card_fin 2)) ≪≫ₗ
-    relativeTopCyclesCongrDegree _ ℤ (cylinder_dim_interval s).symm ≪≫ₗ
+    LinearEquiv.cast (M := fun n => ((X.subcomplex s).orderedProdLex ⊤).relativeTopCycles ℤ n)
+      (cylinder_dim_interval s).symm ≪≫ₗ
     LinearEquiv.ofEq _ _ (orientation_def (X := X.cylinder) (CylinderIdx.interval s)).symm
 
 /-- `PLCell.orientationCylinderInterval` on an orientation `z` of `s`: the image of `z ⊗ [0, 1]`
@@ -203,7 +95,8 @@ is the cell on all vertices of the full complex on `Fin 2` with coefficient `1`,
 theorem orientationCylinderInterval_apply (s : X.Idx) (z : X.orientation s) :
     X.orientationCylinderInterval s z =
       LinearEquiv.ofEq _ _ (orientation_def (X := X.cylinder) (CylinderIdx.interval s)).symm
-        (((X.subcomplex s).orderedProdLex ⊤).relativeTopCyclesCongrDegree ℤ
+        (LinearEquiv.cast (R := ℤ)
+          (M := fun n => ((X.subcomplex s).orderedProdLex ⊤).relativeTopCycles ℤ n)
           (cylinder_dim_interval s).symm
           ((X.isPseudomanifold s).relativeTopCyclesTensorEquiv
             (isPseudomanifold_top (ι := Fin 2) (k := 1) (Fintype.card_fin 2))
@@ -223,7 +116,7 @@ theorem toFinsetFinsupp_orientationCylinderInterval (s : X.Idx) (z : X.orientati
   rw [orientationCylinderInterval_apply]
   -- `LinearEquiv.ofEq` keeps the chain; the subcomplex of `interval s` is the staircase product
   -- only by definition, so the lemmas are matched by unification.
-  exact (toFinsetFinsupp_relativeTopCyclesCongrDegree _ _).trans
+  exact (toFinsetFinsupp_cast_relativeTopCycles _ _).trans
     ((IsPseudomanifold.toFinsetFinsupp_relativeTopCyclesTensorEquiv_tmul _ _ _ _).trans
       (congrArg _ (toFinsetFinsupp_relativeTopCyclesTopEquiv_apply (ι := Fin 2) (k := 1)
         (Fintype.card_fin 2) 1)))

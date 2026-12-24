@@ -51,7 +51,8 @@ dimension this adds no simplex of the dimension of the orientation.
 * `PreAbstractSimplicialComplex.pseudomanifoldBoundary K k`: the boundary subcomplex.
 * `PreAbstractSimplicialComplex.FacetAdj K k`: two `k`-simplices sharing a `(k - 1)`-simplex.
 * `PreAbstractSimplicialComplex.simplexTopCell`: the top cell of a simplex, as a cell of the
-  complex that carries its ordered chains.
+  complex that carries its ordered chains; `PreAbstractSimplicialComplex.topCell`: the same for
+  the full complex `⊤` on a finite type.
 * `PreAbstractSimplicialComplex.IsCoherentOrientation K n c`: the `(n + 1)`-chain `c` has
   coefficients `±1` and boundary supported on the boundary subcomplex.
 * `PreAbstractSimplicialComplex.IsPseudomanifold K k`: the conditions above.
@@ -66,7 +67,8 @@ dimension this adds no simplex of the dimension of the orientation.
   intersection is nonempty and has `k` vertices are adjacent.
 * `PreAbstractSimplicialComplex.isPseudomanifold_simplex`,
   `PreAbstractSimplicialComplex.pseudomanifoldBoundary_simplex`: a simplex on `k + 1` vertices is
-  a pseudomanifold of dimension `k`, whose boundary is `simplexBoundary V`.
+  a pseudomanifold of dimension `k`, whose boundary is `simplexBoundary V`; so is the full
+  complex on a finite type with `k + 1` elements (`isPseudomanifold_top`).
 * `PreAbstractSimplicialComplex.isPseudomanifold_zero_iff`,
   `PreAbstractSimplicialComplex.IsPseudomanifold.eq_simplex_of_singleton_mem`: a pseudomanifold
   of dimension `0` is a single vertex, the vertex of any of its faces.
@@ -121,7 +123,10 @@ dimension this adds no simplex of the dimension of the orientation.
   relative top cycles of a pseudomanifold that hits a generator is bijective.
 * `PreAbstractSimplicialComplex.span_single_simplexTopCell_eq_relativeTopCycles`: on a simplex,
   the simplex itself spans the integral relative top cycles
-  (`isCoherentOrientation_single_simplexTopCell` in positive dimension).
+  (`isCoherentOrientation_single_simplexTopCell` in positive dimension); on the full complex
+  `⊤` on a finite type, the top cell spans them
+  (`span_single_topCell_eq_relativeTopCycles`), which identifies them with `ℤ`
+  (`relativeTopCyclesTopEquiv`).
 * `TauCeti.OrderedSimplicialChain.boundary_single_of_val_eq_pair`: the boundary of an edge
   `[a, b]` with `a < b` is `[b] - [a]`.
 
@@ -501,6 +506,33 @@ theorem IsPseudomanifold.finite_vertices_of_zero (h : K.IsPseudomanifold 0) :
     K.vertices.Finite := by
   obtain ⟨w, rfl⟩ := isPseudomanifold_zero_iff.mp h
   simp
+
+section Top
+
+variable [Fintype ι]
+
+/-- The full complex on a finite type with `k + 1` elements is a pseudomanifold of dimension
+`k`: it is the simplex on all vertices. -/
+theorem isPseudomanifold_top (h : Fintype.card ι = k + 1) :
+    (⊤ : PreAbstractSimplicialComplex ι).IsPseudomanifold k :=
+  simplex_univ (ι := ι) ▸ isPseudomanifold_simplex (by rwa [Finset.card_univ])
+
+omit [LinearOrder ι] in
+/-- The `k`-cell on all vertices of the full complex on a finite type with `k + 1` elements. -/
+def topCell (h : Fintype.card ι = k + 1) :
+    AbstractSimplicialComplex.RealizationCell
+      (addSingletons ι (⊤ : PreAbstractSimplicialComplex ι)) k :=
+  addSingletonsCell (σ := Finset.univ)
+    (simplex_univ (ι := ι) ▸
+      self_mem_simplex.mpr (Finset.card_pos.mp (by rw [Finset.card_univ]; omega)))
+    (by rwa [Finset.card_univ])
+
+omit [LinearOrder ι] in
+@[simp]
+theorem topCell_val_val (h : Fintype.card ι = k + 1) : (topCell h).val.val = Finset.univ :=
+  addSingletonsCell_val_val _ _
+
+end Top
 
 end Simplex
 
@@ -991,6 +1023,46 @@ theorem span_single_simplexTopCell_eq_relativeTopCycles {V : Finset ι} {k : ℕ
     refine mem_relativeTopCycles_zero_iff.mpr fun τ hτ => ?_
     rwa [Finset.mem_singleton.mp (Finsupp.support_single_subset hτ)]
   | succ n => exact (isCoherentOrientation_single_simplexTopCell hV).mem_relativeTopCycles
+
+section Top
+
+variable [Fintype ι] {k : ℕ}
+
+/-- The integral relative top cycles of the full complex on a finite type with `k + 1` elements
+are spanned by its cell on all vertices, with coefficient `1`. This is
+`span_single_simplexTopCell_eq_relativeTopCycles` moved along `simplex_univ`. -/
+theorem span_single_topCell_eq_relativeTopCycles (h : Fintype.card ι = k + 1) :
+    Submodule.span ℤ {single (topCell h) 1} =
+      (⊤ : PreAbstractSimplicialComplex ι).relativeTopCycles ℤ k := by
+  have hc : (Finset.univ : Finset ι).card = k + 1 := by rwa [Finset.card_univ]
+  -- `⊤` is `simplex univ` only up to `simplex_univ`, which a rewrite cannot use here since the
+  -- type of the chains depends on the complex; so prove the claim for every complex equal to
+  -- `simplex univ`.
+  have key : ∀ (L : PreAbstractSimplicialComplex ι) (_ : simplex Finset.univ = L)
+      (hm : Finset.univ ∈ L),
+      Submodule.span ℤ {single (addSingletonsCell hm hc) 1} = L.relativeTopCycles ℤ k := by
+    rintro L rfl hm
+    rw [eq_simplexTopCell (σ := addSingletonsCell hm hc) hc (by rwa [addSingletonsCell_val_val])]
+    exact span_single_simplexTopCell_eq_relativeTopCycles hc
+  exact key ⊤ simplex_univ _
+
+/-- The integral relative top cycles of the full complex on a finite type with `k + 1` elements,
+as `ℤ`: `n` goes to `n` times the cell on all vertices
+(`PreAbstractSimplicialComplex.coe_relativeTopCyclesTopEquiv_apply`). -/
+def relativeTopCyclesTopEquiv (h : Fintype.card ι = k + 1) :
+    ℤ ≃ₗ[ℤ] (⊤ : PreAbstractSimplicialComplex ι).relativeTopCycles ℤ k :=
+  LinearEquiv.toSpanNonzeroSingleton ℤ _ (single (topCell h) 1)
+      (single_ne_zero.mpr one_ne_zero) ≪≫ₗ
+    LinearEquiv.ofEq _ _ (span_single_topCell_eq_relativeTopCycles h)
+
+/-- The image of `n` under `PreAbstractSimplicialComplex.relativeTopCyclesTopEquiv` is the chain
+with coefficient `n` on the top cell. -/
+@[simp]
+theorem coe_relativeTopCyclesTopEquiv_apply (h : Fintype.card ι = k + 1) (n : ℤ) :
+    (relativeTopCyclesTopEquiv h n : OrderedSimplicialChain _ ℤ k) = single (topCell h) n := by
+  simp [relativeTopCyclesTopEquiv]
+
+end Top
 
 end RelativeTopCycles
 
