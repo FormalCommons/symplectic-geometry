@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.SpecialFunctions.Complex.CylinderCoord
+public import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
 
 /-!
@@ -33,6 +34,9 @@ the coordinates `(s, t)` on the cylinders of the domains of Floer trajectories t
   `SymplecticGeometry.Analysis.SpecialFunctions.Complex.CylinderCoord`, through Tau Ceti's
   `OnePoint.contMDiff_coe_real` and `OnePoint.hasMFDerivAt_coe`, which say that the inclusion
   `ℂ → OnePoint ℂ` is smooth with the identity as derivative.
+* `OnePoint.contMDiff_cylinderExpDeriv_tangentBundle`: for a fixed `w`, the tangent vectors
+  `OnePoint.cylinderExpDeriv q w` form a `C^n` map into the tangent bundle of the sphere, by
+  Tau Ceti's `ContMDiffAt.mfderiv_apply_modelSpace`.
 
 ## References
 
@@ -44,7 +48,7 @@ the coordinates `(s, t)` on the cylinders of the domains of Floer trajectories t
 public section
 
 open Real
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff TauCeti.ComplexManifold
 
 namespace OnePoint
 
@@ -120,6 +124,21 @@ theorem mfderiv_coe_cylinderExp_mk_apply (q v : ℝ × ℝ) :
   -- `rw` with `mfderiv_coe_cylinderExp_mk` does not apply: the two sides are typed on the
   -- tangent space of `ℝ × ℝ` at `q` and on `ℝ × ℝ`
   (DFunLike.congr_fun (mfderiv_coe_cylinderExp_mk q) v).trans (cylinderExpDeriv_apply q v)
+
+
+/-- **The differential of the cylinder coordinates on a fixed vector is smooth.** For a fixed
+`w ∈ ℝ × ℝ`, the map sending `q` to the tangent vector `OnePoint.cylinderExpDeriv q w` of the
+Riemann sphere at `e^{2π(s + i t)}`, `q = (s, t)`, is `C^n` from `ℝ × ℝ` to the tangent bundle of
+the sphere, for every `n`, by Tau Ceti's `ContMDiffAt.mfderiv_apply_modelSpace` applied to the
+cylinder coordinates and the constant vector `w`. -/
+theorem contMDiff_cylinderExpDeriv_tangentBundle {n : WithTop ℕ∞} (w : ℝ × ℝ) :
+    ContMDiff 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ).tangent n fun q : ℝ × ℝ ↦
+      (⟨((cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ),
+        cylinderExpDeriv q w⟩ : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ)) :=
+  fun q ↦ ((contMDiff_coe_cylinderExp_mk (n := n + 1) _).mfderiv_apply_modelSpace (b := id)
+      (s := fun _ ↦ w) contDiffAt_id contDiffAt_const le_rfl).congr_of_eventuallyEq
+    -- after `simp` the two sides print alike and differ only in how the fibre type is written
+    (.of_forall fun q ↦ by simp only [mfderiv_coe_cylinderExp_mk, id]; rfl)
 
 end OnePoint
 
