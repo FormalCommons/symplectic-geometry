@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Restrict
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Saturated
 
 /-!
@@ -27,24 +28,11 @@ image of the greatest stratum, with its isomorphism of cells, is the value of th
 `k`. Its compatibility with the faces at the other strata comes from
 `SymplecticGeometry.MFSet.facesMap_comp_facesHom`.
 
-To assemble these values into a morphism, this file has a constructor of morphisms of MF-sets
-from a map of indices and isomorphisms of cells that are compatible with the faces at the strata
-other than the greatest (`SymplecticGeometry.MFSet.homMk`): at the greatest stratum the
-compatibility holds by the axioms of an MF-set
-(`SymplecticGeometry.MFSet.exists_eq_faceIdx_idxIso_top`, whose proof adapts that of
-`SymplecticGeometry.MFSet.SimplexData.faceRel_top`). It is the general form of
-`SymplecticGeometry.MFSet.simplicialRestrictHomMk`, and its proof follows that of
-`SymplecticGeometry.MFSet.faceRel_simplicialRestrict_of_ne_top`.
-
-## Main definitions
-
-* `SymplecticGeometry.MFSet.homMk`: the morphism of MF-sets given by an index and an isomorphism
-  of cells for each index, compatible with the faces at the strata other than the greatest.
+These values are assembled into a morphism by `SymplecticGeometry.MFSet.homMk`, which needs the
+compatibility with the faces only at the strata other than the greatest.
 
 ## Main results
 
-* `SymplecticGeometry.MFSet.faceRel_of_ne_top`: compatibility with the faces at the strata
-  other than the greatest gives it at every stratum.
 * `SymplecticGeometry.MFSet.faceIdx_mem_union`: adding to a set of indices closed under faces
   indices whose proper faces lie in it gives a set closed under faces.
 * `SymplecticGeometry.MFSet.IsSaturated.exists_restrict_union_extension`: into a saturated
@@ -68,94 +56,6 @@ namespace SymplecticGeometry
 namespace MFSet
 
 universe u
-
-/-! ### Morphisms given by their compatibility with the proper faces -/
-
-section HomMk
-
-variable {X Y : MFSet.{u}}
-
-/-- At the greatest stratum, an isomorphism `φ` from a cell `C` to the cell of an index `y` is
-compatible with the faces: the face index of `y` at the image of `⊤` is `y`, and the face of `φ`
-at `⊤`, followed by the face identification of `Y`, is `φ` read through `PLCell.faceTopIso`, up
-to the cast along this equality of indices. -/
-theorem exists_eq_faceIdx_idxIso_top {C : PLCell.{u}} (y : Y.ι) (φ : C ⟶ Y.cell y) :
-    ∃ h : y = Y.faceIdx y (φ.idxIso ⊤),
-      C.faceTopIso ≫ φ =
-        φ.face ⊤ ≫ Y.faceIso y (φ.idxIso ⊤) ≫ eqToHom (congrArg Y.cell h.symm) := by
-  have hm : φ.idxIso ⊤ = ⊤ := (PLCell.Iso.idxIso φ).map_top
-  refine ⟨by rw [hm, Y.faceIdx_top], ?_⟩
-  have h3 := eqToHom_naturality (Y.faceIso y) hm
-  have h4 : Y.faceIso y (φ.idxIso ⊤) = eqToHom (congrArg (Y.cell y).face hm) ≫
-      (Y.cell y).faceTopIso ≫ eqToHom (by rw [hm, Y.faceIdx_top]) := by
-    rw [← cancel_mono (eqToHom (congrArg (Y.cell ∘ Y.faceIdx y) hm)), h3, Y.faceIso_top]
-    simp
-  rw [← PLCell.Iso.face_top φ, h4]
-  simp
-
-/-- An index `(d x).1` of `Y` and an isomorphism of cells `(d x).2` for each index `x` of `X`
-that are compatible with the faces at the strata other than the greatest are compatible with the
-faces at every stratum. -/
-theorem faceRel_of_ne_top (d : ∀ x : X.ι, Σ y : Y.ι, X.cell x ⟶ Y.cell y)
-    (rel : ∀ x s, s ≠ ⊤ → ∃ h : (d (X.faceIdx x s)).1 = Y.faceIdx (d x).1 ((d x).2.idxIso s),
-      X.faceIso x s ≫ (d (X.faceIdx x s)).2 =
-        (d x).2.face s ≫ Y.faceIso (d x).1 ((d x).2.idxIso s) ≫ eqToHom (congrArg Y.cell h.symm))
-    (x : X.ι) (s : (X.cell x).Idx) :
-    ∃ h : (d (X.faceIdx x s)).1 = Y.faceIdx (d x).1 ((d x).2.idxIso s),
-      X.faceIso x s ≫ (d (X.faceIdx x s)).2 =
-        (d x).2.face s ≫ Y.faceIso (d x).1 ((d x).2.idxIso s) ≫
-          eqToHom (congrArg Y.cell h.symm) := by
-  by_cases hs : s = ⊤
-  · subst hs
-    rw [X.faceIso_top, Category.assoc]
-    -- The face index at `⊤` is `x` itself, but only propositionally.
-    have key : ∀ (j : X.ι) (hj : x = j), ∃ h : (d j).1 = Y.faceIdx (d x).1 ((d x).2.idxIso ⊤),
-        (X.cell x).faceTopIso ≫ eqToHom (congrArg X.cell hj) ≫ (d j).2 =
-          (d x).2.face ⊤ ≫ Y.faceIso (d x).1 ((d x).2.idxIso ⊤) ≫
-            eqToHom (congrArg Y.cell h.symm) := by
-      rintro _ rfl
-      obtain ⟨h, h'⟩ := exists_eq_faceIdx_idxIso_top (d x).1 (d x).2
-      exact ⟨h, by rw [eqToHom_refl, Category.id_comp, h']⟩
-    exact key _ (X.faceIdx_top x).symm
-  · exact rel x s hs
-
-/-- The morphism of MF-sets given by an index `(d x).1` of `Y` and an isomorphism of cells
-`(d x).2` for each index `x` of `X`, compatible with the faces at the strata other than the
-greatest: the face index of `(d x).1` at the image of `s` is the index of the face of `x` at
-`s`, and the face identifications correspond, up to the cast along this equality of indices. At
-the greatest stratum the compatibility holds by the axioms of an MF-set. -/
-@[expose]
-def homMk (d : ∀ x : X.ι, Σ y : Y.ι, X.cell x ⟶ Y.cell y)
-    (rel : ∀ x s, s ≠ ⊤ → ∃ h : (d (X.faceIdx x s)).1 = Y.faceIdx (d x).1 ((d x).2.idxIso s),
-      X.faceIso x s ≫ (d (X.faceIdx x s)).2 =
-        (d x).2.face s ≫ Y.faceIso (d x).1 ((d x).2.idxIso s) ≫
-          eqToHom (congrArg Y.cell h.symm)) :
-    X ⟶ Y where
-  map x := (d x).1
-  iso x := (d x).2
-  map_faceIdx x s := (faceRel_of_ne_top d rel x s).1
-  faceIso_comp_iso x s := (faceRel_of_ne_top d rel x s).2
-
-variable (d : ∀ x : X.ι, Σ y : Y.ι, X.cell x ⟶ Y.cell y)
-    (rel : ∀ x s, s ≠ ⊤ → ∃ h : (d (X.faceIdx x s)).1 = Y.faceIdx (d x).1 ((d x).2.idxIso s),
-      X.faceIso x s ≫ (d (X.faceIdx x s)).2 =
-        (d x).2.face s ≫ Y.faceIso (d x).1 ((d x).2.idxIso s) ≫
-          eqToHom (congrArg Y.cell h.symm))
-
-@[simp]
-theorem homMk_map (x : X.ι) : (homMk d rel).map x = (d x).1 :=
-  (rfl)
-
-@[simp]
-theorem homMk_iso (x : X.ι) : (homMk d rel).iso x = (d x).2 :=
-  (rfl)
-
-/-- The index and the isomorphism of cells of `homMk d rel` at `x` are `d x`. -/
-theorem homMk_sigma (x : X.ι) :
-    (⟨(homMk d rel).map x, (homMk d rel).iso x⟩ : Σ y : Y.ι, X.cell x ⟶ Y.cell y) = d x :=
-  (rfl)
-
-end HomMk
 
 /-! ### Extension over indices whose proper faces are known -/
 
