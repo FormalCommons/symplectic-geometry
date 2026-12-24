@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Datum
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIsoDeriv
 import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
+import SymplecticGeometry.Topology.VectorBundle.Coordinates
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import SymplecticGeometry.Geometry.Symplectic.StableMap.NormalizationLift
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
@@ -35,8 +36,8 @@ Off the flag points the lift of the normalization after `φ` is smooth
 (`SymplecticGeometry.CurveChart.contMDiffAt_normalizationLift`), so its differential is smooth
 by Mathlib's `ContMDiffAt.mfderiv`. Near each point `η` is the restriction of a smooth section
 of `Hom(TY, TM)` over `Y × M` (`NodalCurveFamily.mem_smoothRelativeForms_iff`), and the
-composite of such a section with that differential is smooth by Tau Ceti's
-`TauCeti.DomainDependentHomSection.contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp`.
+composite of such a section with that differential is smooth by
+`TauCeti.DomainDependentHomSection.contMDiffAt_inCoordinates_tangentHom_comp`.
 Near a flag point the pullback vanishes (`CurveChart.eventually_pullback_eq_zero`). The proof
 follows the one in the target point alone,
 `SymplecticGeometry.CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback`.
@@ -131,7 +132,7 @@ theorem contMDiff_pullback_tangentBundle (hη : η ∈ c.family.smoothRelativeFo
   have hpr : ContMDiffAt (𝓘(ℝ, ℂ).tangent.prod I) 𝓘(ℝ, ℂ) ∞
       (fun p : TangentBundle 𝓘(ℝ, ℂ) (X i) × M ↦ p.1.proj) (v₀, q₀) :=
     (contMDiff_proj (TangentSpace 𝓘(ℝ, ℂ))).contMDiffAt.comp _ contMDiffAt_fst
-  have hR := DomainDependentHomSection.contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp A
+  have hR := DomainDependentHomSection.contMDiffAt_inCoordinates_tangentHom_comp A
     (IQ := 𝓘(ℝ, ℂ)) (zf := fun p : TangentBundle 𝓘(ℝ, ℂ) (X i) × M ↦ p.1.proj) (q₀ := q₀)
     (b := fun p : TangentBundle 𝓘(ℝ, ℂ) (X i) × M ↦ (L p.1.proj, p.2))
     (D := fun p ↦ mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) L p.1.proj)
@@ -173,6 +174,7 @@ theorem contMDiff_pullback_tangentBundle (hη : η ∈ c.family.smoothRelativeFo
   have hq' : q ∈ (trivializationAt F (TangentSpace I) q₀).baseSet := by
     rwa [TangentBundle.trivializationAt_baseSet]
   rw [← Trivialization.continuousLinearMapAt_apply_of_mem (R := ℝ) _ hq']
+  rw [ContinuousLinearMap.inCoordinates_apply]
   exact congrArg _ ((CurveChart.pullback_apply ..).trans
     ((hy _).trans (congrArg _ (hV.trans hvec.symm))))
 
