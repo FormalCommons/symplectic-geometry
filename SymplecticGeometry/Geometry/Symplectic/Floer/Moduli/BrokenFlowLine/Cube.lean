@@ -186,7 +186,7 @@ goes to the ratios of its levels, and its coordinate at the place `j`, between t
 [Pardon2016] has the same cube with the coordinate `1` at a break; the two differ by `t ↦ 1 - t`
 in each coordinate.
 
-Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the part that
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the part that
 says that the broken flow lines on a simplex up to translation form a cube. -/
 noncomputable def brokenSimplexFlowLineHomeomorphCube (n : ℕ) :
     BrokenSimplexFlowLine n ≃ₜ (Fin (n - 1) → unitInterval) :=

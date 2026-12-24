@@ -22,6 +22,10 @@ that action meets the concatenation `SymplecticGeometry.CylinderClass.trans` of 
   putting `δ` in front, the torus class being read for `x'` in place of `x`.
 * `SymplecticGeometry.CylinderClass.vadd_trans`: the translation commutes with putting a class
   after.
+* `SymplecticGeometry.CylinderClass.trans_symm_trans_trans` and
+  `SymplecticGeometry.CylinderClass.vadd_symm_trans_vadd`: the class `β.symm.trans β'` from the
+  end of `β` to the end of `β'`, for two classes `β`, `β'` from the same loop, does not change
+  when one class is put in front of both, or when both are translated by one torus class.
 
 These are the steps by which a change of the reference loop of a free homotopy class of loops
 commutes with the action of its torus classes on cappings.
@@ -74,6 +78,22 @@ of cylinders from `x` to `y` and a class `γ` from `y` to `z`,
 theorem vadd_trans (h : torusClasses (ZerothHomotopy.mk x)) (β : CylinderClass x y)
     (γ : CylinderClass y z) : (h +ᵥ β).trans γ = h +ᵥ β.trans γ := by
   rw [vadd_def, vadd_def, trans_assoc]
+
+/-- **Putting one class in front of two classes and comparing them cancels it**: for a class `δ`
+from `x'` to `x` and classes `β` from `x` to `y` and `β'` from `x` to `z`,
+`(δ.trans β).symm.trans (δ.trans β') = β.symm.trans β'`. -/
+@[simp]
+theorem trans_symm_trans_trans (δ : CylinderClass x' x) (β : CylinderClass x y)
+    (β' : CylinderClass x z) : (δ.trans β).symm.trans (δ.trans β') = β.symm.trans β' := by
+  rw [trans_symm_rev, trans_assoc, symm_trans_trans]
+
+/-- **Translating two classes by one torus class and comparing them cancels it**: for a torus
+class `h` of `x` and classes `β` from `x` to `y` and `β'` from `x` to `z`,
+`(h +ᵥ β).symm.trans (h +ᵥ β') = β.symm.trans β'`. -/
+@[simp]
+theorem vadd_symm_trans_vadd (h : torusClasses (ZerothHomotopy.mk x)) (β : CylinderClass x y)
+    (β' : CylinderClass x z) : (h +ᵥ β).symm.trans (h +ᵥ β') = β.symm.trans β' := by
+  rw [vadd_def, vadd_def, trans_symm_trans_trans]
 
 end SymplecticGeometry.CylinderClass
 
