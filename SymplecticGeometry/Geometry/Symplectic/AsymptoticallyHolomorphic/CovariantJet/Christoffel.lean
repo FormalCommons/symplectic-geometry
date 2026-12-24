@@ -53,8 +53,8 @@ kind (Tau Ceti's `TauCeti.Manifold.christoffelSecondKind_smul_apply` for a const
 
 * [S. K. Donaldson, *Symplectic submanifolds and almost-complex geometry*][Donaldson1996].
 * [D. Auroux, *A remark about Donaldson's construction of symplectic submanifolds*][Auroux2002].
-* J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Springer GTM 176 (2018): the
-  Christoffel symbols of a metric in coordinates.
+* [J. M. Lee, *Introduction to Riemannian Manifolds*][Lee2018], 2nd ed., Springer GTM 176 (2018):
+  the Christoffel symbols of a metric in coordinates.
 -/
 
 public section
