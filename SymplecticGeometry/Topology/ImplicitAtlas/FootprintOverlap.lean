@@ -279,38 +279,9 @@ theorem exists_restrictAction_eq_of_regZeroSetOverlapFootprint_eq {I J : Finset 
   refine ⟨g, by rwa [Finset.coe_restrict₂MonoidHom], Subtype.ext ?_⟩
   exact (restrictAction_apply_coe (Y := TopCat.of (𝒜.regZeroSet J)) _ _ _ g x).trans hg
 
-end TauCeti.ImplicitAtlasWithBoundary
-
-/-! ### The footprint map over `V_I ∩ V_J` on the preimages of opens of the footprints
-
-The sheaf of a chart, restricted to an open `U` of `V_I`, is a sheaf of invariant sections on the
-preimage `(Opens.map φ_I).obj U` of `U` in `Z_I`, for the action restricted along
-`TopCat.mapsTo_map_obj_of_apply_eq`
-(`SymplecticGeometry.EquivariantStructure.sheafRestrictInvariantPushforwardIso`). This section
-restates the footprint map over `V_I ∩ V_J` and its properties for these preimages, with the
-open `U_I = footprintInter I J` of `V_I` and the open `U_J = footprintInter J I` of `V_J`,
-which are both `V_I ∩ V_J`. The common base is `U_I`: the side of `J` is moved there along the
-homeomorphism `footprintInterIso I J : U_J ≅ U_I` that keeps each point of `X`.
-
-As for `chartOrientationSheaf`, the indices, the spaces `E_α` and `X` live in the universe `w`
-of the spaces `X_I` here, since the invariance `regZeroSetFootprint_restrictAction` of the
-footprint map, through which the restricted actions are written, is stated so. -/
-
-namespace TauCeti.ImplicitAtlasWithBoundary
-
-open TopologicalSpace
-
-variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
-  {E : A → Type w} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
-  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
-  {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
-  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
-  {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
-  (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
-
 /-- The overlap `V_I ∩ V_J` of two regular footprints, as an open set of `V_I`: the points of
 `V_I` that lie in `V_J`. -/
-def footprintInter (I J : Finset A) : Opens (TopCat.of (𝒜.footprint I)) :=
+def footprintInter (I J : Finset A) : TopologicalSpace.Opens (TopCat.of (𝒜.footprint I)) :=
   ⟨{x | (x : X) ∈ 𝒜.footprint J}, (𝒜.isOpen_footprint J).preimage continuous_subtypeVal⟩
 
 @[simp]
@@ -343,6 +314,36 @@ theorem coe_footprintInterIso_hom_apply (I J : Finset A) (x : TopCat.of (𝒜.fo
 theorem footprintInterIso_inv (I J : Finset A) :
     (𝒜.footprintInterIso I J).inv = (𝒜.footprintInterIso J I).hom :=
   (rfl)
+
+end TauCeti.ImplicitAtlasWithBoundary
+
+/-! ### The footprint map over `V_I ∩ V_J` on the preimages of opens of the footprints
+
+The sheaf of a chart, restricted to an open `U` of `V_I`, is a sheaf of invariant sections on the
+preimage `(Opens.map φ_I).obj U` of `U` in `Z_I`, for the action restricted along
+`TopCat.mapsTo_map_obj_of_apply_eq`
+(`SymplecticGeometry.EquivariantStructure.sheafRestrictInvariantPushforwardIso`). This section
+restates the footprint map over `V_I ∩ V_J` and its properties for these preimages, with the
+opens `U_I = footprintInter I J` of `V_I` and `U_J = footprintInter J I` of `V_J` defined
+above. The common base is `U_I`: the side of `J` is moved there along
+`footprintInterIso I J : U_J ≅ U_I`.
+
+As for `chartOrientationSheaf`, the declarations of this section take the indices, the spaces
+`E_α` and `X` in the universe `w` of the spaces `X_I`, since the invariance
+`regZeroSetFootprint_restrictAction` of the footprint map, through which the restricted actions
+are written, is stated so. -/
+
+namespace TauCeti.ImplicitAtlasWithBoundary
+
+open TopologicalSpace
+
+variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type w} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
 
 /-- The preimage of `V_I ∩ V_J` under the footprint map `φ_I : Z_I → V_I` is the set
 `regZeroSetOverlap I J` of the points of `Z_I` whose footprint lies in `V_J`. -/
