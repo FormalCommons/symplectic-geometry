@@ -278,6 +278,20 @@ def boundaryProdInrSubcomplex :
   (boundaryProdInrComplex X Y).restrict
     (((X.prod Y).subcomplex ⊤).pseudomanifoldBoundary ((X.prod Y).dim ⊤)).vertices
 
+/-- The subcomplex `∂P ×ₗ Q` of the boundary triangulation of `X.prod Y` is the restriction of
+`SymplecticGeometry.PLCell.boundaryProdInlComplex` to the vertices of the boundary complex. -/
+theorem boundaryProdInlSubcomplex_def :
+    boundaryProdInlSubcomplex X Y = (boundaryProdInlComplex X Y).restrict
+      (((X.prod Y).subcomplex ⊤).pseudomanifoldBoundary ((X.prod Y).dim ⊤)).vertices :=
+  (rfl)
+
+/-- The subcomplex `P ×ₗ ∂Q` of the boundary triangulation of `X.prod Y` is the restriction of
+`SymplecticGeometry.PLCell.boundaryProdInrComplex` to the vertices of the boundary complex. -/
+theorem boundaryProdInrSubcomplex_def :
+    boundaryProdInrSubcomplex X Y = (boundaryProdInrComplex X Y).restrict
+      (((X.prod Y).subcomplex ⊤).pseudomanifoldBoundary ((X.prod Y).dim ⊤)).vertices :=
+  (rfl)
+
 /-- A face of the boundary triangulation of `X.prod Y` lies in `∂P ×ₗ Q` exactly when, as a set
 of vertices of the triangulation of `X.prod Y`, it is a face of
 `SymplecticGeometry.PLCell.boundaryProdInlComplex`. -/
