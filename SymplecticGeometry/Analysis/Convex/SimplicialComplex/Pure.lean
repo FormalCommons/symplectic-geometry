@@ -199,8 +199,7 @@ variable {𝕜 E : Type*} [Field 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Mod
 theorem IsSubdivision.exists_card_le (h : L.IsSubdivision K) (hs : s ∈ L.faces) :
     ∃ t ∈ K.faces, s.card ≤ t.card := by
   obtain ⟨t, ht, hst⟩ := h.exists_convexHull_subset hs
-  exact ⟨t, ht, (L.indep hs).card_le_card_of_subset_affineSpan <|
-    (subset_convexHull 𝕜 _).trans (hst.trans (convexHull_subset_affineSpan _))⟩
+  exact ⟨t, ht, L.card_le_card_of_convexHull_subset hs hst⟩
 
 /-- A face of a subdivision of a pure `k`-dimensional complex has at most `k + 1` vertices. -/
 theorem IsSubdivision.card_le (h : L.IsSubdivision K)
@@ -391,8 +390,7 @@ theorem IsSubdivision.isPure_iff (h : L.IsSubdivision K)
   -- maximality, so its `k + 1` affinely independent vertices lie in the affine span of `σ`.
   obtain ⟨u, hu, τ, hτ, hστ, huτ⟩ := h.exists_maximal_convexHull_subset hL hσ.prop
   rw [(hσ.2 hτ hστ).antisymm hστ] at huτ
-  exact hLk.card_eq_of_maximal hu ▸ (L.indep hu.prop).card_le_card_of_subset_affineSpan
-    ((subset_convexHull ℝ _).trans (huτ.trans (convexHull_subset_affineSpan _)))
+  exact hLk.card_eq_of_maximal hu ▸ L.card_le_card_of_convexHull_subset hu.prop huτ
 
 /-- In a locally finite subdivision `L` of a pure `k`-dimensional complex `K`, `L` has a face with
 `k + 1` vertices exactly when `K` has. -/
