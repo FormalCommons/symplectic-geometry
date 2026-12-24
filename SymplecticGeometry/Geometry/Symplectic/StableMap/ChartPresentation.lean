@@ -54,6 +54,8 @@ any `TauCeti.NodalGluing.AuxiliaryMarkedCurve` with `n` ordered marks, such as t
   chart lies in the smooth locus exactly off the flag points.
 * `SymplecticGeometry.CurveChart.Presentation.chartPoint_marking_point_inl`: the point of an ordered
   mark is the value at `b` of the section of that mark of the chart.
+* `SymplecticGeometry.CurveChart.Presentation.mfderiv_smul_φ`: the real derivative of `(γ • d).φ`
+  is that of `d.φ` followed by that of `c.fibreIso γ d.b`.
 * `SymplecticGeometry.CurveChart.Presentation.chartPoint_smul`: the points of `γ • d` are the
   images under `γ` of those of `d`.
 * `SymplecticGeometry.CurveChart.Presentation.chartPoint_relabel`: relabelling does not change the
@@ -246,6 +248,19 @@ theorem b_smul (γ : c.Γ) : (γ • d).b = γ • d.b :=
 @[simp]
 theorem φ_smul (γ : c.Γ) : (γ • d).φ = d.φ.trans (c.fibreIso γ d.b) :=
   (rfl)
+
+/-- **The differential of the arrow of `γ • d`.** For a presentation `d` of a curve in a chart and
+an element `γ` of the group of the chart, the real derivative of `(γ • d).φ` at `z` is that of
+`d.φ` at `z` followed by the real derivative of `c.fibreIso γ d.b` at `d.φ z`; this is the chain
+rule for `d.φ.trans (c.fibreIso γ d.b)`. -/
+theorem mfderiv_smul_φ (γ : c.Γ) (z : Σ i, C.X i) :
+    mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (γ • d).φ z =
+      ((c.fibreIso γ d.b).toIso.realMFDeriv (d.φ z)).comp (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) d.φ z) := by
+  rw [φ_smul, AuxiliaryIso.mfderiv_trans, Iso.realMFDeriv_def]
+  -- `rfl`: `Iso.realMFDeriv` types its codomain as the tangent space at the component point
+  -- `(e z).2`, while `mfderiv` on the sigma type uses the tangent space at `e z`. Both are `ℂ`,
+  -- so the two sides agree only once `TangentSpace` is unfolded.
+  rfl
 
 /-- The point that `γ • d` assigns to `w` is the image under `γ` of the point that `d` assigns
 to it. -/

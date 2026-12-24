@@ -27,12 +27,9 @@ of the data ([Pardon2016], Definitions 9.2.4 and 9.2.5).
 
 ## Main results
 
-* `SymplecticGeometry.CurveChart.Presentation.mfderiv_smul_φ`: for a presentation `d` and an
-  element `γ` of the group of the chart, the real derivative of `(γ • d).φ` is that of `d.φ`
-  followed by that of `c.fibreIso γ d.b`, the chain rule for `d.φ.trans (c.fibreIso γ d.b)`;
-  `SymplecticGeometry.StableMap.ThickenedMap.mfderiv_smul_φ` is its case
-  `d = x.presentation α`: the real derivative of `((γ • x).presentation α).φ` is that of
-  `(x.presentation α).φ` followed by that of `ε`.
+* `SymplecticGeometry.StableMap.ThickenedMap.mfderiv_smul_φ`, the case `d = x.presentation α` of
+  `SymplecticGeometry.CurveChart.Presentation.mfderiv_smul_φ`: the real derivative of
+  `((γ • x).presentation α).φ` is that of `(x.presentation α).φ` followed by that of `ε`.
 * `SymplecticGeometry.StableMap.ThickenedMap.smul_markDirection_apply`: each entry of the motion of
   the extra marks of `γ • x` is the corresponding entry for `x` moved by the real derivative of `ε`
   at the image of the mark under `(x.presentation α).φ`. The mark correction and the displacement of
@@ -71,27 +68,6 @@ public noncomputable section
 open scoped Manifold ContDiff
 
 namespace SymplecticGeometry
-
-namespace CurveChart.Presentation
-
-open TauCeti TauCeti.NodalGluing
-
-variable {g n ℓ : ℕ} {c : CurveChart g n ℓ} {C : AuxiliaryMarkedCurve 𝓘(ℂ) ∞ (Fin n) Empty}
-
-/-- **The differential of the arrow of `γ • d`.** For a presentation `d` of a curve in a chart and
-an element `γ` of the group of the chart, the real derivative of `(γ • d).φ` at `z` is that of
-`d.φ` at `z` followed by the real derivative of `c.fibreIso γ d.b` at `d.φ z`; this is the chain
-rule for `d.φ.trans (c.fibreIso γ d.b)`. -/
-theorem mfderiv_smul_φ (d : c.Presentation C) (γ : c.Γ) (z : Σ i, C.X i) :
-    mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (γ • d).φ z =
-      ((c.fibreIso γ d.b).toIso.realMFDeriv (d.φ z)).comp (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) d.φ z) := by
-  rw [φ_smul, AuxiliaryIso.mfderiv_trans, Iso.realMFDeriv_def]
-  -- `rfl`: `Iso.realMFDeriv` types its codomain as the tangent space at the component point
-  -- `(e z).2`, while `mfderiv` on the sigma type uses the tangent space at `e z`. Both are `ℂ`,
-  -- so the two sides agree only once `TangentSpace` is unfolded.
-  rfl
-
-end CurveChart.Presentation
 
 namespace StableMap
 
