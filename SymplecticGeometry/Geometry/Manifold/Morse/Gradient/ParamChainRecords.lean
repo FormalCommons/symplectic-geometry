@@ -59,9 +59,9 @@ points where the piece breaks there, as `Flow.chain_snoc` prolongs a chain.
   the broken trajectory on that level. This chain is the value of the homeomorphism of
   `BoxChainData.exists_homeomorph_brokenEndChains` at `(0, ι y₀, v₀)`.
 * `SymplecticGeometry.BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace`: under the
-  hypotheses of `BoxChainData.exists_brokenTrajectory_chainOrbits`, from `p` to `r ≠ p`, the
-  points of the chain on levels strictly between `f r` and `f p` that are not critical values lie in
-  `Flow.brokenTrajectorySpace`. The steps are
+  hypotheses of `BoxChainData.exists_brokenTrajectory_chainOrbits`, from `p` to `r ≠ p`, if no
+  level of `lv` strictly between `f r` and `f p` is a critical value of `f`, the points of the
+  chain on these levels lie in `Flow.brokenTrajectorySpace`. The steps are
   `SymplecticGeometry.BoxChainData.exists_mem_chainOrbits_apply_eq` (such a level meets the
   orbits of the chain) and
   `SymplecticGeometry.BoxChainData.mem_brokenTrajectorySpace_of_mem_chainOrbits` (any family of
@@ -72,8 +72,9 @@ points where the piece breaks there, as `Flow.chain_snoc` prolongs a chain.
   their box, between its ends `xs'` and `ye'`: the critical point of the first box if the chain is
   broken there (`bs`) and a point `xs` whose unstable set it starts in otherwise, and likewise at
   the last box. At a broken end the chain does not start in the unstable set of `xs'`; the proof
-  replaces its first entrance point by `D.c 1`, or its last exit point by `D.c (n + 1)`, which
-  changes the orbits of the chain only above `f xs'` or below `f ye'`.
+  replaces its first point and first entrance point by `D.c 1`, or its last exit point by
+  `D.c (n + 1)` (`SymplecticGeometry.BoxChainData.replaceEnds`), which changes the orbits of the
+  chain only above `f xs'` or below `f ye'`.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.chainLevelPoints_mem_brokenTrajectorySpace`:
   the corollary for the values of the homeomorphism of
   `BoxChainData.exists_homeomorph_brokenEndChains`, from the properties that theorem returns.
@@ -530,9 +531,205 @@ theorem chainLevelPoints_eq_of_mem_pieceChains
   convert hexit j using 1
   exact chainEnd_succ c.1 _
 
+/-- **A chain with its broken ends at the critical points.** For a chain `c` through `n + 1`
+boxes, the chain with the same box parameters whose first point and entrance point into box `0`
+are `D.c 1` if `bs`, and whose exit point from the last box is `D.c (n + 1)` if `be`; its other
+points are those of `c`. -/
+def replaceEnds (bs be : Bool) (c : Chains M (n + 1)) : Chains M (n + 1) :=
+  (cond bs (D.c 1) c.1, c.2.1, fun i ↦
+    (if bs = true ∧ i = 0 then D.c 1 else (c.2.2 i).1,
+      if be = true ∧ i = Fin.last n then D.c (n + 1) else (c.2.2 i).2))
+
+@[simp]
+theorem fst_replaceEnds (bs be : Bool) (c : Chains M (n + 1)) :
+    (D.replaceEnds bs be c).1 = cond bs (D.c 1) c.1 :=
+  (rfl)
+
+@[simp]
+theorem params_replaceEnds (bs be : Bool) (c : Chains M (n + 1)) :
+    (D.replaceEnds bs be c).2.1 = c.2.1 :=
+  (rfl)
+
+@[simp]
+theorem entrance_replaceEnds (bs be : Bool) (c : Chains M (n + 1)) (i : Fin (n + 1)) :
+    ((D.replaceEnds bs be c).2.2 i).1 = if bs = true ∧ i = 0 then D.c 1 else (c.2.2 i).1 :=
+  (rfl)
+
+@[simp]
+theorem exit_replaceEnds (bs be : Bool) (c : Chains M (n + 1)) (i : Fin (n + 1)) :
+    ((D.replaceEnds bs be c).2.2 i).2 =
+      if be = true ∧ i = Fin.last n then D.c (n + 1) else (c.2.2 i).2 :=
+  (rfl)
+
+/-- **The entrance points of a chain with replaced ends.** If `c` is a chain of
+`BoxChainData.pieceChains` and `D.c 1` is a critical point of `f`, each entrance point of
+`D.replaceEnds bs be c` is the image under the flow, for the time `D.T j`, of the last point of
+the chain through the boxes before it. -/
+theorem entrance_replaceEnds_eq_negGradientFlow
+    {P : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)} {I : Set ℝ}
+    {c : Chains M (n + 1)} (hc : c ∈ D.pieceChains P I (n + 1))
+    (hcrit : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f) (bs be : Bool) (j : Fin (n + 1)) :
+    ((D.replaceEnds bs be c).2.2 j).1 = negGradientFlow g hf (D.T j)
+      (chainEnd (D.replaceEnds bs be c).1
+        fun l : Fin j ↦ (D.replaceEnds bs be c).2.2 (Fin.castLE j.isLt.le l)) := by
+  have hT := fun j ↦ (D.mem_pieceChains_iff.1 hc j).2.2
+  rcases j with ⟨_ | j, hj⟩
+  · -- `chainEnd` is not exposed: give the chain through no box the type `Fin 0 → M × M`, which
+    -- `chainEnd_zero` matches.
+    have h := hT ⟨0, hj⟩
+    change (c.2.2 ⟨0, hj⟩).1 = negGradientFlow g hf (D.T 0)
+      (chainEnd c.1 fun l : Fin 0 ↦ c.2.2 (Fin.castLE (by omega) l)) at h
+    change ((D.replaceEnds bs be c).2.2 ⟨0, hj⟩).1 = negGradientFlow g hf (D.T 0)
+      (chainEnd (D.replaceEnds bs be c).1
+        fun l : Fin 0 ↦ (D.replaceEnds bs be c).2.2 (Fin.castLE (by omega) l))
+    rw [chainEnd_zero] at h ⊢
+    have h0 : (⟨0, hj⟩ : Fin (n + 1)) = 0 := by ext; simp
+    cases bs with
+    | false => simpa [h0] using h
+    | true => simpa [h0] using (negGradientFlow_eq_self g hf hcrit _).symm
+  · -- As above, the type `Fin (j + 1) → M × M` lets `chainEnd_succ` match.
+    have h := hT ⟨j + 1, hj⟩
+    change (c.2.2 ⟨j + 1, hj⟩).1 = negGradientFlow g hf (D.T (j + 1))
+      (chainEnd c.1 fun l : Fin (j + 1) ↦ c.2.2 (Fin.castLE (by omega) l)) at h
+    change ((D.replaceEnds bs be c).2.2 ⟨j + 1, hj⟩).1 = negGradientFlow g hf (D.T (j + 1))
+      (chainEnd (D.replaceEnds bs be c).1
+        fun l : Fin (j + 1) ↦ (D.replaceEnds bs be c).2.2 (Fin.castLE (by omega) l))
+    have hcl : Fin.castLE (by omega : j + 1 ≤ n + 1) (Fin.last j) = ⟨j, by omega⟩ :=
+      Fin.ext (by simp)
+    rw [chainEnd_succ, hcl] at h ⊢
+    have h0 : (⟨j + 1, hj⟩ : Fin (n + 1)) ≠ 0 := by simp [Fin.ext_iff]
+    have hl : (⟨j, by omega⟩ : Fin (n + 1)) ≠ Fin.last n := by
+      simp only [ne_eq, Fin.ext_iff, Fin.val_last]; omega
+    simpa only [entrance_replaceEnds, exit_replaceEnds, h0, hl, and_false, ite_false] using h
+
+/-- A chain with replaced ends starts in the unstable set of `D.c 1` if `bs`, and in that of `xs`
+otherwise if `c` does. -/
+theorem fst_replaceEnds_mem_unstableSet (hcrit : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f)
+    {bs : Bool} (be : Bool) {c : Chains M (n + 1)} {xs : M}
+    (hxs : bs = false → c.1 ∈ (negGradientFlow g hf).unstableSet xs) :
+    (D.replaceEnds bs be c).1 ∈ (negGradientFlow g hf).unstableSet (cond bs (D.c 1) xs) := by
+  cases bs with
+  | false => simpa using hxs rfl
+  | true => simpa using Flow.self_mem_unstableSet_iff.2 (negGradientFlow_eq_self g hf hcrit)
+
+/-- A chain with replaced ends ends in the stable set of `D.c (n + 1)` if `be`, and in that of
+`ye` otherwise if the last exit point of `c` lies there. -/
+theorem chainEnd_replaceEnds_mem_stableSet (hcrit : D.c (n + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
+    (bs : Bool) {be : Bool} {c : Chains M (n + 1)} {ye : M}
+    (hye : be = false → (c.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).stableSet ye) :
+    chainEnd (D.replaceEnds bs be c).1 (D.replaceEnds bs be c).2.2 ∈
+      (negGradientFlow g hf).stableSet (cond be (D.c (n + 1)) ye) := by
+  rw [chainEnd_succ]
+  cases be with
+  | false => simpa using hye rfl
+  | true => simpa using Flow.self_mem_stableSet_iff.2 (negGradientFlow_eq_self g hf hcrit)
+
+/-- **The orbits of a chain with replaced ends are among those of the chain**, if `D.c 1` and
+`D.c (n + 1)` are critical points of `f`. -/
+theorem chainOrbits_replaceEnds_subset (hcrit₁ : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f)
+    (hcritₙ : D.c (n + 1) ∈ criticalPoints 𝓘(ℝ, E) f) (bs be : Bool) (c : Chains M (n + 1)) :
+    D.chainOrbits (D.replaceEnds bs be c) ⊆ D.chainOrbits c := by
+  have h₁ : D.c 1 ∈ D.chainOrbits c := by simpa using D.c_mem_chainOrbits c 0
+  have hₙ : D.c (n + 1) ∈ D.chainOrbits c := by simpa using D.c_mem_chainOrbits c (Fin.last n)
+  intro m hm
+  rcases D.mem_chainOrbits_iff.1 hm with ⟨t, rfl⟩ | ⟨j, ⟨t, rfl⟩ | ⟨t, rfl⟩ | rfl⟩
+  · cases bs with
+    | false => simpa using D.negGradientFlow_fst_mem_chainOrbits c t
+    | true => simpa [negGradientFlow_eq_self g hf hcrit₁] using h₁
+  · by_cases h : bs = true ∧ j = 0
+    · simpa [h, negGradientFlow_eq_self g hf hcrit₁] using h₁
+    · simpa [h] using D.negGradientFlow_entrance_mem_chainOrbits c j t
+  · by_cases h : be = true ∧ j = Fin.last n
+    · simpa [h, negGradientFlow_eq_self g hf hcritₙ] using hₙ
+    · simpa [h] using D.negGradientFlow_exit_mem_chainOrbits c j t
+  · exact D.c_mem_chainOrbits c j
+
+/-- **The orbits of a chain between the levels of its broken ends.** Let the first point and the
+first entrance point of `c` lie in the stable set of `D.c 1` if `bs`, and its last exit point in
+the unstable set of `D.c (n + 1)` if `be`. Then a point of `BoxChainData.chainOrbits c` below
+`f (D.c 1)` if `bs` and above `f (D.c (n + 1))` if `be` lies in the orbits of
+`D.replaceEnds bs be c`. -/
+theorem mem_chainOrbits_replaceEnds {bs be : Bool} {c : Chains M (n + 1)}
+    (hfst : bs = true → c.1 ∈ (negGradientFlow g hf).stableSet (D.c 1))
+    (hent : bs = true → (c.2.2 0).1 ∈ (negGradientFlow g hf).stableSet (D.c 1))
+    (hexit : be = true → (c.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).unstableSet (D.c (n + 1)))
+    {m : M} (hm : m ∈ D.chainOrbits c) (hm₁ : bs = true → f m < f (D.c 1))
+    (hmₙ : be = true → f (D.c (n + 1)) < f m) :
+    m ∈ D.chainOrbits (D.replaceEnds bs be c) := by
+  -- `f` is at least `f (D.c 1)` on the stable set of `D.c 1`, and at most `f (D.c (n + 1))` on
+  -- the unstable set of `D.c (n + 1)`.
+  have hs : ∀ x ∈ (negGradientFlow g hf).stableSet (D.c 1), ∀ t,
+      negGradientFlow g hf t x = m → bs = false := fun x hx t ht ↦ by
+    by_contra hb
+    have := Flow.le_of_mem_stableSet_of_antitone (ht ▸ Flow.isInvariant_stableSet _ _ t hx)
+      hf.continuous.continuousAt (antitone_negGradientFlow g hf m)
+    exact (hm₁ (by simpa using hb)).not_ge this
+  have hu : ∀ x ∈ (negGradientFlow g hf).unstableSet (D.c (n + 1)), ∀ t,
+      negGradientFlow g hf t x = m → be = false := fun x hx t ht ↦ by
+    by_contra hb
+    have := Flow.le_of_mem_unstableSet_of_antitone (ht ▸ Flow.isInvariant_unstableSet _ _ t hx)
+      hf.continuous.continuousAt (antitone_negGradientFlow g hf m)
+    exact (hmₙ (by simpa using hb)).not_ge this
+  rcases D.mem_chainOrbits_iff.1 hm with ⟨t, ht⟩ | ⟨j, ⟨t, ht⟩ | ⟨t, ht⟩ | h⟩
+  · cases bs with
+    | false => simpa [ht] using D.negGradientFlow_fst_mem_chainOrbits (D.replaceEnds false be c) t
+    | true => exact absurd (hs _ (hfst rfl) t ht) (by simp)
+  · by_cases h : bs = true ∧ j = 0
+    · obtain ⟨rfl, rfl⟩ := h
+      exact absurd (hs _ (hent rfl) t ht) (by simp)
+    · simpa [h, ht] using D.negGradientFlow_entrance_mem_chainOrbits (D.replaceEnds bs be c) j t
+  · by_cases h : be = true ∧ j = Fin.last n
+    · obtain ⟨rfl, rfl⟩ := h
+      exact absurd (hu _ (hexit rfl) t ht) (by simp)
+    · simpa [h, ht] using D.negGradientFlow_exit_mem_chainOrbits (D.replaceEnds bs be c) j t
+  · exact h ▸ D.c_mem_chainOrbits _ j
+
 section ReadsFlow
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+
+/-- **The pieces of a chain with replaced ends.** Let the boxes of `c` at its ends sit at critical
+points, let each piece of `c` of nonzero box parameter be a piece of its box
+(`BoxChainData.segmentPieces`) of some box time `t ≥ 0`, and each piece of box parameter `0`
+enter in the stable set and leave in the unstable set of the critical point of its box. Let the
+box parameter of the first box be `0` if `bs`, and that of the last box if `be`. If the maps `Φ j`
+read the flow in their boxes, each piece of `D.replaceEnds bs be c` stays on one orbit or breaks
+at the critical point of its box. -/
+theorem exists_negGradientFlow_eq_or_mem_replaceEnds (hΦ : D.ReadsFlow)
+    (hcrit₁ : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f)
+    (hcritₙ : D.c (n + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {c : Chains M (n + 1)}
+    (hseg : ∀ i : Fin (n + 1), c.2.1 i ≠ 0 → ∃ (γ' : (D.B i).unstable → (D.B i).stable)
+      (X : Set ((D.B i).stable × (D.B i).unstable)) (t : ℝ), 0 ≤ t ∧
+        c.2.2 i ∈ D.segmentPieces i γ' X t)
+    (hzero : ∀ i : Fin (n + 1), c.2.1 i = 0 →
+      (c.2.2 i).1 ∈ (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
+        (c.2.2 i).2 ∈ (negGradientFlow g hf).unstableSet (D.c (i + 1)))
+    {bs be : Bool} (hbs : bs = true → c.2.1 0 = 0) (hbe : be = true → c.2.1 (Fin.last n) = 0)
+    (i : Fin (n + 1)) :
+    (∃ t, negGradientFlow g hf t ((D.replaceEnds bs be c).2.2 i).1 =
+        ((D.replaceEnds bs be c).2.2 i).2) ∨
+      ((D.replaceEnds bs be c).2.2 i).1 ∈ (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
+        ((D.replaceEnds bs be c).2.2 i).2 ∈
+          (negGradientFlow g hf).unstableSet (D.c (i + 1)) := by
+  by_cases hτ : c.2.1 i = 0
+  · obtain ⟨hs, hu⟩ := hzero i hτ
+    refine Or.inr ⟨?_, ?_⟩
+    · rw [entrance_replaceEnds]
+      split_ifs with h
+      · obtain ⟨-, rfl⟩ := h
+        simpa using Flow.self_mem_stableSet_iff.2 (negGradientFlow_eq_self g hf hcrit₁)
+      · exact hs
+    · rw [exit_replaceEnds]
+      split_ifs with h
+      · obtain ⟨-, rfl⟩ := h
+        simpa using Flow.self_mem_unstableSet_iff.2 (negGradientFlow_eq_self g hf hcritₙ)
+      · exact hu
+  · have h0 : ¬(bs = true ∧ i = 0) := fun ⟨h, hi⟩ ↦ hτ (hi ▸ hbs h)
+    have hl : ¬(be = true ∧ i = Fin.last n) := fun ⟨h, hi⟩ ↦ hτ (hi ▸ hbe h)
+    obtain ⟨γ', X, t, ht, hq⟩ := hseg i hτ
+    refine Or.inl ⟨t, ?_⟩
+    simp only [entrance_replaceEnds, exit_replaceEnds, h0, hl, ite_false]
+    exact (D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ ht hq).symm
 
 /-- **The points of a chain on the levels between its ends record a broken trajectory.** Let `c`
 be a chain through `n + 1` boxes along any piece sets (`BoxChainData.pieceChains`), whose boxes sit
@@ -566,151 +763,37 @@ theorem chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains (hΦ : D.R
     D.chainLevelPoints c lv (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ∈
       (negGradientFlow g hf).brokenTrajectorySpace f lv (cond bs (D.c 1) xs)
         (cond be (D.c (n + 1)) ye) := by
-  set φ := negGradientFlow g hf
-  have hT := fun j ↦ (D.mem_pieceChains_iff.1 hc j).2.2
-  have hT₀ : (c.2.2 0).1 = φ (D.T 0) c.1 := by
-    have h := hT 0
+  have hcrit₁ : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit 0
+  have hcritₙ : D.c (n + 1) ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit (Fin.last n)
+  have hent : bs = true → (c.2.2 0).1 ∈ (negGradientFlow g hf).stableSet (D.c 1) := fun h ↦ by
+    simpa using (hzero 0 (hbs h)).1
+  have hfst : bs = true → c.1 ∈ (negGradientFlow g hf).stableSet (D.c 1) := fun h ↦ by
+    have h0 := (D.mem_pieceChains_iff.1 hc 0).2.2
     -- `chainEnd` is not exposed: give the chain through no box the type `Fin 0 → M × M`, which
     -- `chainEnd_zero` matches.
-    change (c.2.2 0).1 = φ (D.T 0)
-      (chainEnd c.1 fun l : Fin 0 ↦ c.2.2 (Fin.castLE (by omega) l)) at h
-    rwa [chainEnd_zero] at h
-  have hrest : ∀ (j : Fin (n + 1)) t, φ t (D.c (j + 1)) = D.c (j + 1) :=
-    fun j t ↦ negGradientFlow_eq_self g hf (hcrit j) t
-  have hrest₁ : ∀ t, φ t (D.c 1) = D.c 1 := by simpa using hrest 0
-  have hrestₙ : ∀ t, φ t (D.c (n + 1)) = D.c (n + 1) := by simpa using hrest (Fin.last n)
-  have hzero₀ : bs = true → (c.2.2 0).1 ∈ φ.stableSet (D.c 1) := fun h ↦ by
-    simpa using (hzero 0 (hbs h)).1
-  have hzeroₙ : be = true → (c.2.2 (Fin.last n)).2 ∈ φ.unstableSet (D.c (n + 1)) := fun h ↦ by
-    simpa using (hzero (Fin.last n) (hbe h)).2
-  -- The chain `ĉ` with first entrance point `D.c 1` if `bs` and last exit point `D.c (n + 1)` if
-  -- `be`: it starts in the unstable set of `xs'` and ends in the stable set of `ye'`.
-  let ĉ : Chains M (n + 1) := (cond bs (D.c 1) c.1, c.2.1, fun i ↦
-    (if bs = true ∧ i = 0 then D.c 1 else (c.2.2 i).1,
-      if be = true ∧ i = Fin.last n then D.c (n + 1) else (c.2.2 i).2))
-  have hĉT : ∀ j : Fin (n + 1), (ĉ.2.2 j).1 = φ (D.T j)
-      (chainEnd ĉ.1 fun l : Fin j ↦ ĉ.2.2 (Fin.castLE j.isLt.le l)) := by
-    rintro ⟨_ | j, hj⟩
-    · -- As for `hT₀`: the type `Fin 0 → M × M` lets `chainEnd_zero` match.
-      change (ĉ.2.2 ⟨0, hj⟩).1 = φ (D.T 0)
-        (chainEnd ĉ.1 fun l : Fin 0 ↦ ĉ.2.2 (Fin.castLE (by omega) l))
-      rw [chainEnd_zero]
-      have h0 : (⟨0, hj⟩ : Fin (n + 1)) = 0 := by ext; simp
-      cases bs with
-      | false => simpa [ĉ, h0] using hT₀
-      | true => simpa [ĉ, h0] using (hrest₁ _).symm
-    · -- The type `Fin (j + 1) → M × M` lets `chainEnd_succ` match.
-      have h := hT ⟨j + 1, hj⟩
-      change (c.2.2 ⟨j + 1, hj⟩).1 = φ (D.T (j + 1))
-        (chainEnd c.1 fun l : Fin (j + 1) ↦ c.2.2 (Fin.castLE (by omega) l)) at h
-      change (ĉ.2.2 ⟨j + 1, hj⟩).1 = φ (D.T (j + 1))
-        (chainEnd ĉ.1 fun l : Fin (j + 1) ↦ ĉ.2.2 (Fin.castLE (by omega) l))
-      have hcl : Fin.castLE (by omega : j + 1 ≤ n + 1) (Fin.last j) = ⟨j, by omega⟩ :=
-        Fin.ext (by simp)
-      rw [chainEnd_succ, hcl] at h ⊢
-      have h0 : (⟨j + 1, hj⟩ : Fin (n + 1)) ≠ 0 := by simp [Fin.ext_iff]
-      have hl : (⟨j, by omega⟩ : Fin (n + 1)) ≠ Fin.last n := by
-        simp only [ne_eq, Fin.ext_iff, Fin.val_last]; omega
-      simp only [ĉ, h0, hl, and_false, ite_false]
-      exact h
-  have hĉpiece : ∀ i : Fin (n + 1), (∃ t, φ t (ĉ.2.2 i).1 = (ĉ.2.2 i).2) ∨
-      (ĉ.2.2 i).1 ∈ φ.stableSet (D.c (i + 1)) ∧ (ĉ.2.2 i).2 ∈ φ.unstableSet (D.c (i + 1)) := by
-    intro i
-    by_cases hτ : c.2.1 i = 0
-    · obtain ⟨hs, hu⟩ := hzero i hτ
-      refine Or.inr ⟨?_, ?_⟩
-      · simp only [ĉ]
-        split_ifs with h
-        · obtain ⟨-, rfl⟩ := h
-          simpa using Flow.self_mem_stableSet_iff.2 hrest₁
-        · exact hs
-      · simp only [ĉ]
-        split_ifs with h
-        · obtain ⟨-, rfl⟩ := h
-          simpa using Flow.self_mem_unstableSet_iff.2 hrestₙ
-        · exact hu
-    · have h0 : ¬(bs = true ∧ i = 0) := fun ⟨h, hi⟩ ↦ hτ (hi ▸ hbs h)
-      have hl : ¬(be = true ∧ i = Fin.last n) := fun ⟨h, hi⟩ ↦ hτ (hi ▸ hbe h)
-      obtain ⟨γ', X, t, ht, hq⟩ := hseg i hτ
-      refine Or.inl ⟨t, ?_⟩
-      simp only [ĉ, h0, hl, ite_false]
-      exact (D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ ht hq).symm
-  have hĉp : ĉ.1 ∈ φ.unstableSet (cond bs (D.c 1) xs) := by
-    cases bs with
-    | false => exact hxs rfl
-    | true => exact Flow.self_mem_unstableSet_iff.2 hrest₁
-  have hĉr : chainEnd ĉ.1 ĉ.2.2 ∈ φ.stableSet (cond be (D.c (n + 1)) ye) := by
-    rw [chainEnd_succ]
-    cases be with
-    | false => simpa [ĉ] using hye rfl
-    | true => simpa [ĉ] using hrestₙ
-  -- The orbits of `ĉ` are among those of `c`.
-  have hsub : D.chainOrbits ĉ ⊆ D.chainOrbits c := by
-    intro m hm
-    rcases D.mem_chainOrbits_iff.1 hm with ⟨t, rfl⟩ | ⟨j, ⟨t, rfl⟩ | ⟨t, rfl⟩ | rfl⟩
-    · cases bs with
-      | false => exact D.negGradientFlow_fst_mem_chainOrbits c t
-      | true =>
-        change φ t (D.c 1) ∈ _
-        rw [hrest₁]
-        simpa using D.c_mem_chainOrbits c 0
-    · by_cases h : bs = true ∧ j = 0
-      · obtain ⟨rfl, rfl⟩ := h
-        have h₁ : (ĉ.2.2 0).1 = D.c 1 := by simp [ĉ]
-        change φ t (ĉ.2.2 0).1 ∈ _
-        rw [h₁, hrest₁]
-        simpa using D.c_mem_chainOrbits c 0
-      · simpa only [ĉ, h, ite_false] using D.negGradientFlow_entrance_mem_chainOrbits c j t
-    · by_cases h : be = true ∧ j = Fin.last n
-      · obtain ⟨rfl, rfl⟩ := h
-        have h₁ : (ĉ.2.2 (Fin.last n)).2 = D.c (n + 1) := by simp [ĉ]
-        change φ t (ĉ.2.2 (Fin.last n)).2 ∈ _
-        rw [h₁, hrestₙ]
-        simpa using D.c_mem_chainOrbits c (Fin.last n)
-      · simpa only [ĉ, h, ite_false] using D.negGradientFlow_exit_mem_chainOrbits c j t
-    · exact D.c_mem_chainOrbits c j
+    change (c.2.2 0).1 = negGradientFlow g hf (D.T 0)
+      (chainEnd c.1 fun l : Fin 0 ↦ c.2.2 (Fin.castLE (by omega) l)) at h0
+    have := Flow.isInvariant_stableSet _ _ (-D.T 0) (hent h)
+    rwa [h0, chainEnd_zero, ← Flow.map_add, neg_add_cancel, Flow.map_zero_apply] at this
+  have hĉT := D.entrance_replaceEnds_eq_negGradientFlow hc hcrit₁ bs be
+  have hĉpiece :=
+    D.exists_negGradientFlow_eq_or_mem_replaceEnds hΦ hcrit₁ hcritₙ hseg hzero hbs hbe
+  have hĉp := D.fst_replaceEnds_mem_unstableSet hcrit₁ be hxs
+  have hĉr := D.chainEnd_replaceEnds_mem_stableSet hcritₙ bs hye
   refine D.mem_brokenTrajectorySpace_of_mem_chainOrbits hĉT (fun j ↦ hcrit j) hĉpiece hĉp hĉr hne
     hlv fun i ↦ ?_
   obtain ⟨m, hm, hfm⟩ := D.exists_mem_chainOrbits_apply_eq hĉT (fun j ↦ hcrit j) hĉpiece hĉp hĉr
     (Ioo_subset_Icc_self i.property) (hlv i)
   obtain ⟨hmem, hfw⟩ := D.chainLevelPoints_spec (a := f (cond be (D.c (n + 1)) ye))
-    (b := f (cond bs (D.c 1) xs)) (i := i) ⟨m, hsub hm, hfm⟩
-  refine ⟨?_, hfw⟩
-  -- A point of the orbits of `c` on the level is not in the stable set of `xs'`, where `f` is
-  -- at least `f xs'`, nor in the unstable set of `ye'`, where `f` is at most `f ye'`.
+    (b := f (cond bs (D.c 1) xs)) (i := i)
+    ⟨m, D.chainOrbits_replaceEnds_subset hcrit₁ hcritₙ bs be c hm, hfm⟩
   have hlt := i.property
-  have hns : ∀ m' ∈ φ.stableSet (cond bs (D.c 1) xs), f m' = lv i → False := fun m' hm' he ↦ by
-    have := Flow.le_of_mem_stableSet_of_antitone hm' hf.continuous.continuousAt
-      (antitone_negGradientFlow g hf m')
-    simp only [mem_preimage, mem_Ioo] at hlt
-    linarith
-  have hnu : ∀ m' ∈ φ.unstableSet (cond be (D.c (n + 1)) ye), f m' = lv i → False :=
-    fun m' hm' he ↦ by
-      have := Flow.le_of_mem_unstableSet_of_antitone hm' hf.continuous.continuousAt
-        (antitone_negGradientFlow g hf m')
-      simp only [mem_preimage, mem_Ioo] at hlt
-      linarith
-  set w := D.chainLevelPoints c lv (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i
-  rcases D.mem_chainOrbits_iff.1 hmem with ⟨t, ht⟩ | ⟨j, ⟨t, ht⟩ | ⟨t, ht⟩ | h⟩
-  · cases bs with
-    | false => exact ht ▸ D.negGradientFlow_fst_mem_chainOrbits ĉ t
-    | true =>
-      refine (hns w ?_ hfw).elim
-      have h0 := hzero₀ rfl
-      rw [hT₀] at h0
-      rw [← ht, show t = t - D.T 0 + D.T 0 by ring, Flow.map_add]
-      exact Flow.isInvariant_stableSet _ _ _ h0
-  · by_cases h : bs = true ∧ j = 0
-    · obtain ⟨rfl, rfl⟩ := h
-      exact (hns w (ht ▸ Flow.isInvariant_stableSet _ _ t (hzero₀ rfl)) hfw).elim
-    · have he : (ĉ.2.2 j).1 = (c.2.2 j).1 := by simp only [ĉ, h, ite_false]
-      exact ht ▸ he ▸ D.negGradientFlow_entrance_mem_chainOrbits ĉ j t
-  · by_cases h : be = true ∧ j = Fin.last n
-    · obtain ⟨rfl, rfl⟩ := h
-      exact (hnu w (ht ▸ Flow.isInvariant_unstableSet _ _ t (hzeroₙ rfl)) hfw).elim
-    · have he : (ĉ.2.2 j).2 = (c.2.2 j).2 := by simp only [ĉ, h, ite_false]
-      exact ht ▸ he ▸ D.negGradientFlow_exit_mem_chainOrbits ĉ j t
-  · exact h ▸ D.c_mem_chainOrbits ĉ j
+  simp only [mem_preimage, mem_Ioo] at hlt
+  refine ⟨D.mem_chainOrbits_replaceEnds hfst hent (fun h ↦ ?_) hmem (fun h ↦ ?_) (fun h ↦ ?_),
+    hfw⟩
+  · simpa using (hzero (Fin.last n) (hbe h)).2
+  · simpa [hfw, h] using hlt.2
+  · simpa [hfw, h] using hlt.1
 
 end ReadsFlow
 
@@ -780,9 +863,9 @@ theorem IsGluingTower.chainLevelPoints_eq_of_mem_orbit
 
 /-- **The chains of the ends record broken trajectories between the ends.** Let `P` be the chart
 through `n + 1` boxes of the induction (`BoxChainData.IsGluingTower`), for the data `D'` of `D`
-with the fields `ρ₀`, `r` and `T`, whose maps `Φ j` read the flow in their boxes and whose boxes
-sit at critical points. Let `e` be a map from `[0, a] ^ k × (S × K)`, with `a` at most the size of
-the cube and `K` in the closed ball of radius `r n`, to the chains of the ends
+with the fields `ρ₀`, `r` and `T`, where the maps `Φ j` of `D` read the flow in their boxes and
+the boxes sit at critical points. Let `e` be a map from `[0, a] ^ k × (S × K)`, with `a` at most
+the size of the cube and `K` in the closed ball of radius `r n`, to the chains of the ends
 `D'.brokenEndChains G bs be a K`, with the properties that
 `BoxChainData.exists_homeomorph_brokenEndChains` gives its homeomorphism, and let these chains
 start in the unstable set of `xs` when `bs` is false and leave the last box in the stable set of
@@ -792,7 +875,7 @@ strictly between `f ye'` and `f xs'` is a critical value of `f`, then for every 
 the chain `e q` on these levels lie in the space of broken trajectories from `xs'` to `ye'`. -/
 theorem IsGluingTower.chainLevelPoints_mem_brokenTrajectorySpace
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀)
-    (hΦ : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).ReadsFlow)
+    (hΦ : D.ReadsFlow)
     (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {bs be : Bool} {k : ℕ}
     (hk : n + 1 = bs.toNat + k + be.toNat) {a : ℝ} (ha : a ≤ a₀) {K : Set (D.B n).unstable}
     (hK : K ⊆ closedBall 0 (r n)) {xs ye : M}
@@ -835,7 +918,7 @@ theorem IsGluingTower.chainLevelPoints_mem_brokenTrajectorySpace
   rw [← hP] at hpc
   have hle := ht.isGluingChart.le_one
   refine BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains
-    ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf) hΦ hpc
+    ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf) (hΦ.of_le ht.r_le) hpc
     (fun j ↦ hcrit j (by omega)) (fun i hi ↦ ?_) (fun i hi ↦ (hzero i).1 (hpar ▸ hi)) hbs hbe
     (hends _ hmem).1 (hends _ hmem).2 hne hlv
   have hpos : 0 < Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i :=
