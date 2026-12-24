@@ -57,8 +57,7 @@ charts at the points `x.b α` (`SymplecticGeometry.CurveChart.Unfolding`):
   the frozen term. It is the moving pullback
   `SymplecticGeometry.CurveChart.Unfolding.movingPullback`, which stable maps share, for the
   constant map with value `y` and the set `x.divisorPoints α u s`, so its API applies to it. It
-  is linear in the vector `e` (`SymplecticGeometry.Floer.ThickenedTrajectory.movingPullback_add`,
-  `SymplecticGeometry.Floer.ThickenedTrajectory.movingPullback_smul`), bundled as
+  is linear in the vector `e`, bundled as
   `SymplecticGeometry.Floer.ThickenedTrajectory.movingPullbackLinearMap`, and followed by a
   continuous linear map out of the tangent space at `y` as
   `SymplecticGeometry.Floer.ThickenedTrajectory.compMovingPullbackLinearMap`, and for a pair that
@@ -272,22 +271,6 @@ theorem movingPullback_zero (u : x.domain.punctured → M) (s : x.domain.punctur
     (y : M) : x.movingPullback w α 0 u s z y = 0 := by
   simp only [movingPullback, map_zero, ZeroMemClass.coe_zero,
     CurveChart.Unfolding.movingPullback_zero]
-
-/-- The moving term is additive in the vector of the obstruction space. -/
-theorem movingPullback_add (e e' : α.val.2.E) (u : x.domain.punctured → M)
-    (s : x.domain.punctured → Fin n → ℝ)
-    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
-    (y : M) :
-    x.movingPullback w α (e + e') u s z y =
-      x.movingPullback w α e u s z y + x.movingPullback w α e' u s z y := by
-  simp only [movingPullback, map_add, Submodule.coe_add, CurveChart.Unfolding.movingPullback_add]
-
-/-- The moving term is homogeneous in the vector of the obstruction space. -/
-theorem movingPullback_smul (t : ℝ) (e : α.val.2.E) (u : x.domain.punctured → M)
-    (s : x.domain.punctured → Fin n → ℝ)
-    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
-    (y : M) : x.movingPullback w α (t • e) u s z y = t • x.movingPullback w α e u s z y := by
-  simp only [movingPullback, map_smul, Submodule.coe_smul, CurveChart.Unfolding.movingPullback_smul]
 
 /-- The moving term (`ThickenedTrajectory.movingPullback`) of a datum at a point `z` of its
 segment, for a map `u`, a simplex coordinate `s` and a target point `y`, as a linear map of the

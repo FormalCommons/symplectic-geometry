@@ -172,21 +172,24 @@ theorem hasDerivAt_sectionInChart_markTerm (hu : IsSmoothFamily I u) (h0 : u 0 =
         (fun t ↦ x.markDirection α (fun k ↦ u t ((x.presentation α).marking.point (.inr k))) ∘
           (x.presentation α).φ.perm.symm) 0 1) (e 0)) 0 := by
   set ys : ℝ → Fin α.val.r → M := fun t k ↦ u t ((x.presentation α).marking.point (.inr k))
-  -- The chart readings at time `t`, as a linear map of the vector of the obstruction space.
+  -- The chart readings at time `t`, as a linear map of the vector of the obstruction space: the
+  -- mark terms followed by the derivative of the chart at `u 0 z`, with the tangent spaces of `M`
+  -- read as the model `F`, as `sectionInChart` reads them.
   set L : ℝ → α.val.E →ₗ[ℝ] ℂ →L[ℝ] F := fun t ↦
-    { toFun := fun f ↦ sectionInChart (u 0 z) u (fun t z ↦ x.markTerm w α z (u t z) (ys t) f) z t
-      map_add' := fun f f' ↦ by
-        simp only [map_add]
-        exact congrFun (sectionInChart_add _ u _ _ z) t
-      map_smul' := fun c f ↦ by
-        simp only [map_smul, RingHom.id_apply]
-        exact congrFun (sectionInChart_smul _ u _ c z) t }
+    (ContinuousLinearMap.compL ℝ ℂ F F
+        (mfderiv I 𝓘(ℝ, F) (extChartAt I (u 0 z)) (u t z))).toLinearMap ∘ₗ
+      x.markTerm w α z (u t z) (ys t)
   have hLapp (t : ℝ) (f : α.val.E) : L t f =
-      sectionInChart (u 0 z) u (fun t z ↦ x.markTerm w α z (u t z) (ys t) f) z t := rfl
+      sectionInChart (u 0 z) u (fun t z ↦ x.markTerm w α z (u t z) (ys t) f) z t := by
+    simp only [L, sectionInChart_def]
+    -- What is left applies Mathlib's `compL`; `simp` does not rewrite it, since `L` reads the
+    -- tangent spaces of `M` as the model `F`.
+    rfl
   -- The right side, as a linear map of the vector of the obstruction space.
   set Λ : α.val.E →ₗ[ℝ] ℂ →L[ℝ] F := x.markTermIn w α z (u 0 z) (mfderiv 𝓘(ℝ)
     𝓘(ℝ, Fin α.val.r → ℂ) (fun t ↦ x.markDirection α (ys t) ∘ (x.presentation α).φ.perm.symm) 0 1)
   have hL (f : α.val.E) : HasDerivAt (fun t ↦ L t f) (Λ f) 0 := by
+    rw [show (fun t ↦ L t f) = _ from funext fun t ↦ hLapp t f]
     have h := (differentiableAt_sectionInChart_markTerm (w := w) hu f z).hasDerivAt
     rwa [← sectionDeriv_eq_deriv_self (hu.continuous z).continuousAt,
       sectionDeriv_markTerm_const hu h0 f z] at h
