@@ -194,7 +194,6 @@ theorem IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq (j : 
     (antitone_negGradientFlow g hf _)
   have hoc := Flow.le_of_mem_unstableSet_of_antitone hos hf.continuous.continuousAt
     (antitone_negGradientFlow g hf _)
-  have hcj := hcrit j (by omega)
   have hfix : ∀ t, φ t q' = q' := (forall_negGradientFlow_eq_self_iff g hf).2 hq'c
   have hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y) :=
     fun _ ↦ strictAnti_negGradientFlow g hf
