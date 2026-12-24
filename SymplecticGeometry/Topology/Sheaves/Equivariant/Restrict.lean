@@ -62,8 +62,6 @@ universe u
 
 namespace SymplecticGeometry
 
-namespace EquivariantStructure
-
 variable {G : Type*} [Group G] {Y X : TopCat.{u}} {ρ : G →* (Y ≃ₜ Y)} {k : Type u} [Ring k]
   {F : Y.Sheaf (ModuleCat.{u} k)} (e : EquivariantStructure ρ F) (q : Y ⟶ X)
   (hq : ∀ g y, q (ρ g y) = q y) (U : Opens X)
@@ -78,21 +76,42 @@ theorem mapsTo_map_obj :
     rwa [hq]
 
 include hq in
+/-- The restriction `q⁻¹ U → U` of a map `q` with `q ∘ ρ g = q` is invariant under the restricted
+action on `q⁻¹ U`. -/
 theorem restrictPreimage_restrictAction_apply :
     ∀ g w, (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
       (restrictAction ρ _ (mapsTo_map_obj q hq U) g w) =
       (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U) w :=
   fun g w ↦ Subtype.ext ((congrArg q (restrictAction_apply_coe ρ _ _ g w)).trans (hq g w))
 
-
 /-- The preimage under the restriction `q⁻¹ U → U` of `q` of an open `V` of `U` lies in the
 preimage under the inclusion `q⁻¹ U → Y` of `q⁻¹ V`. -/
-theorem map_obj_le_map_map_functor_obj (V : Opens U) :
+theorem _root_.TopologicalSpace.Opens.map_restrictPreimage_obj_le (V : Opens U) :
     (Opens.map (ofHom (q.hom.restrictPreimage U) :
         TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)).obj V ≤
       (Opens.map (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
         ((Opens.map q).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)) :=
   fun _ hw ↦ ⟨_, hw, rfl⟩
+
+/-- The image under the unit `F ⟶ i_* i^* F` of the inclusion `i : q⁻¹ U → Y`, restricted to the
+preimage of an open `V` of `U` in `q⁻¹ U`, is a bijection from the sections of `F` over `q⁻¹ V`:
+`i` maps that preimage onto `q⁻¹ V` and is an open embedding. -/
+theorem _root_.TopCat.Sheaf.bijective_pullbackPushforwardUnit_app_comp_map_restrictPreimage
+    (V : Opens U) :
+    Function.Bijective ((Sheaf.pullbackPushforwardUnit
+        (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y))) F).app
+          (op ((Opens.map q).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V))) ≫
+      ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
+          F).presheaf.map (homOfLE (Opens.map_restrictPreimage_obj_le q U V)).op) := by
+  refine Sheaf.bijective_pullbackPushforwardUnit_app_comp_map F ?_ ?_ _
+  · exact ((Opens.map q).obj U).isOpenEmbedding.comp (Opens.isOpenEmbedding _)
+  · ext y
+    refine ⟨fun ⟨v, hv, hvy⟩ ↦ ?_, fun ⟨w, hw, hwy⟩ ↦ ⟨_, hw, hwy ▸ rfl⟩⟩
+    have hy : q y = v := hvy.symm
+    exact ⟨⟨y, show q y ∈ U from hy ▸ v.property⟩,
+      (congrArg (· ∈ V) (Subtype.ext hy)).mpr hv, rfl⟩
+
+namespace EquivariantStructure
 
 /-- The inclusion of the sections of `F` over `q⁻¹ V` invariant under the action, restricted to
 the open `U` of `X`, followed by the restriction of the unit `F ⟶ i_* i^* F` of the inclusion
@@ -129,7 +148,7 @@ theorem pushforwardObjObjIso_hom_sheafRestrictInvariantPushforwardToPushforward_
           F) V).hom
         ((e.sheafRestrictInvariantPushforwardToPushforward q hq U).hom.app (op V) s) =
       ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
-          F).presheaf.map (homOfLE (map_obj_le_map_map_functor_obj q U V)).op
+          F).presheaf.map (homOfLE (Opens.map_restrictPreimage_obj_le q U V)).op
         ((Sheaf.pullbackPushforwardUnit _ F).app (op ((Opens.map q).obj
             (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)))
           (e.invariantPushforwardObjEquiv q hq _
@@ -175,7 +194,7 @@ theorem map_pullbackPushforwardUnit_app_mem_invariantSubmodule (V : Opens U)
     {t : F.obj.obj (op ((Opens.map q).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)))}
     (ht : t ∈ e.invariantSubmodule q hq (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)) :
     (((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
-          F).presheaf.map (homOfLE (map_obj_le_map_map_functor_obj q U V)).op
+          F).presheaf.map (homOfLE (Opens.map_restrictPreimage_obj_le q U V)).op
         ((Sheaf.pullbackPushforwardUnit _ F).app (op ((Opens.map q).obj
           (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V))) t) :
         ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
@@ -207,7 +226,7 @@ action is invariant. -/
 theorem mem_invariantSubmodule_of_map_pullbackPushforwardUnit_app_mem (V : Opens U)
     {t : F.obj.obj (op ((Opens.map q).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)))}
     (ht : (((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
-          F).presheaf.map (homOfLE (map_obj_le_map_map_functor_obj q U V)).op
+          F).presheaf.map (homOfLE (Opens.map_restrictPreimage_obj_le q U V)).op
         ((Sheaf.pullbackPushforwardUnit _ F).app (op ((Opens.map q).obj
           (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V))) t) :
         ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
@@ -234,7 +253,8 @@ theorem mem_invariantSubmodule_of_map_pullbackPushforwardUnit_app_mem (V : Opens
           TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)).obj V : Set _) := by
     rintro y ⟨v, hv, hvy⟩
     have hy : q y = v := (hq g y).symm.trans hvy.symm
-    exact ⟨⟨y, show q y ∈ U from hy ▸ v.property⟩, (congrArg (· ∈ V) (Subtype.ext hy)).mpr hv, rfl⟩
+    exact ⟨⟨y, show q y ∈ U from hy ▸ v.property⟩,
+      (congrArg (· ∈ V) (Subtype.ext hy)).mpr hv, rfl⟩
   apply Sheaf.injective_pullbackPushforwardUnit_app_comp_map F hsub
     (homOfLE fun w hw ↦ ⟨_, hw, (hq g w).symm⟩)
   have h' := congrArg (((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal
@@ -255,7 +275,6 @@ theorem mem_invariantSubmodule_of_map_pullbackPushforwardUnit_app_mem (V : Opens
     simp only [Category.assoc, ← Functor.map_comp]
     -- morphisms between two opens are equal by proof irrelevance
     rfl
-
 
 /-- `sheafRestrictInvariantPushforwardToPushforward` lands in the invariant sections: every `g`
 fixes it, for the action on the pushforward along `q⁻¹ U → U` of the restriction of `F`. -/
@@ -334,7 +353,7 @@ theorem coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardHom_ho
           F).obj.obj (op ((Opens.map (ofHom (q.hom.restrictPreimage U) :
             TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)).obj V))) =
       ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
-          F).presheaf.map (homOfLE (map_obj_le_map_map_functor_obj q U V)).op
+          F).presheaf.map (homOfLE (Opens.map_restrictPreimage_obj_le q U V)).op
         ((Sheaf.pullbackPushforwardUnit _ F).app (op ((Opens.map q).obj
             (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)))
           (e.invariantPushforwardObjEquiv q hq _
@@ -345,29 +364,13 @@ theorem coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardHom_ho
   exact pushforwardObjObjIso_hom_sheafRestrictInvariantPushforwardToPushforward_hom_app_apply e q
     hq U V s
 
-/-- The image under the unit `F ⟶ i_* i^* F` of the inclusion `i : q⁻¹ U → Y`, restricted to the
-preimage of an open `V` of `U` in `q⁻¹ U`, is a bijection from the sections of `F` over `q⁻¹ V`:
-`i` maps that preimage onto `q⁻¹ V` and is an open embedding. -/
-theorem bijective_pullbackPushforwardUnit_app_comp_map_restrictPreimage (V : Opens U) :
-    Function.Bijective ((Sheaf.pullbackPushforwardUnit
-        (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y))) F).app
-          (op ((Opens.map q).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V))) ≫
-      ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
-          F).presheaf.map (homOfLE (map_obj_le_map_map_functor_obj q U V)).op) := by
-  refine Sheaf.bijective_pullbackPushforwardUnit_app_comp_map F ?_ ?_ _
-  · exact ((Opens.map q).obj U).isOpenEmbedding.comp (Opens.isOpenEmbedding _)
-  · ext y
-    refine ⟨fun ⟨v, hv, hvy⟩ ↦ ?_, fun ⟨w, hw, hwy⟩ ↦ ⟨_, hw, hwy ▸ rfl⟩⟩
-    have hy : q y = v := hvy.symm
-    exact ⟨⟨y, show q y ∈ U from hy ▸ v.property⟩, (congrArg (· ∈ V) (Subtype.ext hy)).mpr hv, rfl⟩
-
 /-- `sheafRestrictInvariantPushforwardHom` is bijective on sections. -/
 theorem sheafRestrictInvariantPushforwardHom_hom_app_bijective (V : Opens U) :
     Function.Bijective ((e.sheafRestrictInvariantPushforwardHom q hq U).hom.app (op V)) := by
   have hid (s : (U.sheafRestrict.obj (e.invariantPushforward q hq)).obj.obj (op V)) :
       eqToHom (U.sheafRestrict_obj_obj_obj' (e.invariantPushforward q hq) V) s = s :=
     (ConcreteCategory.congr_hom (eqToHom_refl _ _) s).trans (ConcreteCategory.id_apply s)
-  have hb := bijective_pullbackPushforwardUnit_app_comp_map_restrictPreimage (F := F) q U V
+  have hb := Sheaf.bijective_pullbackPushforwardUnit_app_comp_map_restrictPreimage (F := F) q U V
   refine ⟨fun a b h ↦ ?_, fun u ↦ ?_⟩
   · have ha := coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardHom_hom_app_apply
       e q hq U V a
@@ -432,7 +435,7 @@ theorem coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardIso_ho
           F).obj.obj (op ((Opens.map (ofHom (q.hom.restrictPreimage U) :
             TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)).obj V))) =
       ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
-          F).presheaf.map (homOfLE (map_obj_le_map_map_functor_obj q U V)).op
+          F).presheaf.map (homOfLE (Opens.map_restrictPreimage_obj_le q U V)).op
         ((Sheaf.pullbackPushforwardUnit _ F).app (op ((Opens.map q).obj
             (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)))
           (e.invariantPushforwardObjEquiv q hq _
