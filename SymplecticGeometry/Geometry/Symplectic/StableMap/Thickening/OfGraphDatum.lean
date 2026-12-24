@@ -71,6 +71,14 @@ data is not empty (`SymplecticGeometry.StableMap.ThickenedMap.finite_aut`).
   (`SymplecticGeometry.StableMap.PresentedMap.exists_transition_newMarkingIso`), and the
   continuity of their images in the chart of `δ` follows the proof of
   `SymplecticGeometry.StableMap.thickened.continuousAt_extend`.
+* `SymplecticGeometry.StableMap.exists_graphSet_subset_of_mem_nhds`: for a cover `𝒰` of the stable
+  curves by charts with unfoldings that has transitions, every neighbourhood of the class of a
+  stable map `x` in the Gromov topology contains a set `graphSet Jfam β c N` ([Pardon2016],
+  Definition 9.1.3) for a chart `c` of `𝒰`, a rigid datum `d` of `x` in `c` and a neighbourhood
+  `N` of the graph of `d`. The presented maps of the data near `d` are sent by
+  `exists_continuousAt_toThickenedMap` into the zero set of a datum whose divisor stabilizes the
+  domain of `x` (`SymplecticGeometry.StableMap.exists_divisor_stabilizes`), and the footprint
+  map from that zero set is continuous for the Gromov topology.
 
 ## References
 
@@ -426,6 +434,77 @@ theorem exists_continuousAt_toThickenedMap
   exact h₁.prodMk (h₂.prodMk h₃)
 
 end PresentedMap
+
+/-! ### Every Gromov neighbourhood contains one of Pardon's sets -/
+
+variable [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimensional ℝ F]
+  [I.Boundaryless] [TopologicalSpace.PseudoMetrizableSpace M] [T2Space M]
+
+open scoped Topology TauCeti.ComplexManifold in
+/-- **Every Gromov neighbourhood of a stable map contains one of Pardon's sets around it.** Let
+`Jfam` be the frozen family of a smooth family of almost complex structures, and let `𝒰` be a
+family of charts of stable curves that covers them by charts with unfoldings and has transitions.
+For a stable map `x` and a neighbourhood `U` of its class in the moduli space with the Gromov
+topology, there are a chart `c` of `𝒰` with unfoldings, a rigid datum `d` of `x` in `c` and a
+neighbourhood `N` of the graph of `d` whose set `graphSet Jfam β c N` lies in `U`.
+
+A stable map whose graph in `c` is close to that of `x` is a presented map over the datum of `c`
+without perturbation (`GraphDatum.toPresentedMap`) close to that of `x`. Through a datum whose
+divisor stabilizes the domain of `x` (`exists_divisor_stabilizes`), with chart in `𝒰`, it is then
+the footprint of a point of the zero set of that datum close to one over `x`
+(`PresentedMap.exists_continuousAt_toThickenedMap`), and the Gromov topology makes the footprint
+map from that zero set continuous. -/
+theorem exists_graphSet_subset_of_mem_nhds
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : IsUnfoldingCover 𝒰) (h𝒰' : HasTransitions 𝒰)
+    (x : StableMap Jfam g n β) {U : Set (moduli Jfam g n β)}
+    (hU : U ∈ 𝓝 (Groupoid.IsoClasses.mk x)) :
+    ∃ (ℓ : ℕ) (c : CurveChart g n ℓ), c ∈ unfoldableCharts 𝒰 ℓ ∧
+      ∃ d : GraphDatum x c, d.IsRigid ∧ ∃ N ∈ 𝓝 d.graph, graphSet Jfam β c N ⊆ U := by
+  -- A datum `α` whose divisor stabilizes the domain of `x`, with its chart in `𝒰`.
+  obtain ⟨D, hT, -, r, m₀, hm₀l, hm₀r, hC⟩ := x.exists_divisor_stabilizes
+  obtain ⟨c₀, hc₀, b'₀, ⟨ψ₀⟩⟩ := h𝒰.exists_auxiliaryIso hC
+  set α := Datum.ofPerturbationForms D hC.two_lt_two_mul_add_add c₀ Fin.elim0
+  -- A rigid datum of `x`, and its presented map over the datum `δ₀` of its chart.
+  obtain ⟨ℓ, c, hc, d, hd⟩ := h𝒰.exists_graphDatum_isRigid x
+  set h := (c.isStableDomainCurve_fibre d.b).two_lt_two_mul_add_add
+  -- The obstruction space of `δ₀` has one point, so its perturbation vanishes.
+  have hA (γ : ({Datum.ofPerturbationForms (∅ : Divisor I M) h c Fin.elim0} :
+      Finset (Datum I M g n))) : γ.val.perturbation = 0 := by
+    obtain ⟨_, hγ⟩ := γ
+    obtain rfl := Finset.mem_singleton.mp hγ
+    exact Subsingleton.elim (α := (c.Γ → Fin 0 → ℝ) →ₗ[ℝ] _) _ _
+  obtain ⟨O, hO, hy₀O, s, hs, hsO⟩ := PresentedMap.exists_continuousAt_toThickenedMap hJ hA
+    ⟨_, Finset.mem_singleton_self _⟩ d.toPresentedMap α hT
+    (m₀.point_injective.comp Sum.inr_injective) hm₀r h𝒰' (mem_unfoldableCharts_iff.mp hc₀).1
+    hm₀l (fun _ ↦ rfl) ψ₀
+  -- The footprint of `s y` is the class of every stable map with the map and parameter of `y`.
+  have hfoot (y) (hy : y ∈ O) (x' : StableMap Jfam g n β)
+      (hx' : x'.toSmoothNodalMap = y.toSmoothNodalMap) (hp : x'.p = y.p) :
+      thickenedEmptyEquiv Jfam g n β (footprintMap (Finset.empty_subset {α}) (s y)) =
+        Groupoid.IsoClasses.mk x' := by
+    obtain ⟨hy', hT', m', hm₁, hm₂, b, φ, hsy⟩ := hsO y hy
+    rw [show s y = ⟨_, y.toThickenedMap_mem_kuranishiZeroSet hy' α hT' m' hm₁ hm₂ b φ ∅⟩ from
+      Subtype.ext hsy]
+    exact y.thickenedEmptyEquiv_footprintMap_toThickenedMap hy' α hT' m' hm₁ hm₂ b φ x' hx' hp
+  -- The preimage of the interior of `U` in the zero set of `α` is a neighbourhood of `s y₀`.
+  have hV : (fun z ↦ thickenedEmptyEquiv Jfam g n β (footprintMap (Finset.empty_subset {α}) z)) ⁻¹'
+      interior U ∈ 𝓝 (s d.toPresentedMap) :=
+    (isOpen_interior.preimage (continuous_thickenedEmptyEquiv_footprintMap α)).mem_nhds <| by
+      rw [Set.mem_preimage, hfoot _ hy₀O x rfl rfl]
+      exact mem_interior_iff_mem_nhds.mpr hU
+  obtain ⟨N', hN', hN'W⟩ := Filter.mem_comap.mp <|
+    PresentedMap.isInducing_graph.nhds_eq_comap d.toPresentedMap ▸
+      Filter.inter_mem (hO.mem_nhds hy₀O) (hs hV)
+  refine ⟨ℓ, c, hc, d, hd, chartGraphHomeomorph h c ⁻¹' N',
+    (chartGraphHomeomorph h c).continuous.continuousAt.preimage_mem_nhds
+      (d.graph_toPresentedMap ▸ hN'), ?_⟩
+  intro _ hy
+  obtain ⟨x', d', rfl, hd'⟩ := mem_graphSet_iff.mp hy
+  have hW : d'.toPresentedMap ∈ O ∩ s ⁻¹' ((fun z ↦ thickenedEmptyEquiv Jfam g n β
+      (footprintMap (Finset.empty_subset {α}) z)) ⁻¹' interior U) :=
+    hN'W (by rwa [Set.mem_preimage, d'.graph_toPresentedMap])
+  exact interior_subset (hfoot _ hW.1 x' rfl rfl ▸ hW.2)
 
 end StableMap
 

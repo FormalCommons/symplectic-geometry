@@ -611,7 +611,7 @@ theorem _root_.SymplecticGeometry.CylinderClass.area_mk_orbitHomotopy [FiniteDim
     CylinderClass.area σ (CylinderClass.mk (IsSmoothBasedCap.orbitHomotopy hu)) =
       rectangleIntegral σ.val.val (u ∘ Prod.map (fun s ↦ 1 - s) id) (0, 0) (1, 1) := by
   have hv := (IsSmoothBasedCap.isSmoothCylinder_periodicSolutionLoop hu).comp_prodMap_one_sub
-  rw [funext (hu.apply_one_eq_apply_zero (isSmoothBasedCap_refl _))] at hv
+  rw [funext hu.apply_one_eq] at hv
   exact CylinderClass.area_eq σ (x := ContinuousMap.const _ (x.val 0))
     (y := periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩)
     (by simpa only [ContinuousMap.const_apply] using hv)
@@ -878,10 +878,7 @@ the disc `x̄` that the cap sweeps from its centre to `x`
 
 The action functional of Floer theory is the case `σ = ω` of a closed `ω`, with
 `hσ := SmoothForm.isSmoothForm_of_leInfty ω 1`; for another closed form `σ` the function
-obeys the same recapping law but takes other values.
-
-Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the action of
-the capped orbits. -/
+obeys the same recapping law but takes other values. -/
 def action (p : DiscCappedOrbit ω H) : ℝ :=
   InducedAddTorsor.lift (A := Additive (π_ 2 M (p.1.val 0))) (hurewiczSphericalHom _ 1)
     (area.comp (sphericalClasses M 1).subtype)
@@ -1107,10 +1104,7 @@ capped orbit of `x` with the class of the constant disc at `p` has grading the M
 `ind_p(f)`.
 
 The bound `ε₀` depends on `f`: the statement is for the multiples `ε f` of one Morse function, not
-for all Morse functions that are small in `C²` with one bound.
-
-Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the
-normalization of the grading. -/
+for all Morse functions that are small in `C²` with one bound. -/
 theorem exists_pos_forall_grading_const_eq_manifoldMorseIndex [CompactSpace M] {f : M → ℝ}
     (hf : IsMorse I f) :
     ∃ ε₀ > (0 : ℝ), ∀ ε, 0 < ε → ε ≤ ε₀ →

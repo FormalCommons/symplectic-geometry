@@ -1406,19 +1406,16 @@ divisor of a datum `α` through `x`, in the zero set of `{α}`, close to a
 point over `x`, and that point's preimage of `U` is open by the
 definition of the Gromov topology.
 
-1. **A datum through `x`.** `exists_datum_mem_footprint` gives a datum
-   `α` whose chart lies in `𝒰` and a point of the zero set of `{α}` over
-   the class of `x`; its regularity is not used. Pardon's sets around
-   isomorphic stable maps agree (`GraphDatum.transport`,
-   `GraphDatum.graph_transport`, `Presentation.isRigid_map_iff`), so
-   `x` may be replaced by the stable map of a representative of that
-   point. That representative gives the transversality of `x.u` to the
-   divisor of `α`, an injective `z₀ : Fin α.r → Σ i, x.curve.X i` onto
-   the points sent there, the marking `m₀` by the ordered marks and
-   `z₀`, and an `AuxiliaryIso` `ψ₀` from that marking to the fibre of
-   the chart of `α` over a point `b'₀`. The Gromov topology is the final
-   topology of the footprint maps `ψ_{∅{α'}}` for all data `α'`
-   (`continuous_moduli_iff`, `isOpen_thickened_empty_iff`), so the
+1. **A datum through `x`.** `exists_divisor_stabilizes` gives a divisor
+   `D` transverse to `x.u` and the marking `m₀` by the ordered marks and
+   the points `z₀ k := m₀.point (.inr k)` that `x.u` sends into `D`;
+   `IsUnfoldingCover.exists_auxiliaryIso` gives a chart `c₀` of `𝒰`
+   and an `AuxiliaryIso` `ψ₀` from that marking to its fibre over a
+   point `b'₀`. The datum is
+   `α := Datum.ofPerturbationForms D h c₀ Fin.elim0`: neither the
+   regularity nor the forms of `exists_datum_mem_footprint` are needed.
+   The footprint map `ψ_{∅{α}}` into the moduli space is continuous
+   (`continuous_thickenedEmptyEquiv_footprintMap`), so the
    preimage `V` of the interior of `U` under `ψ_{∅{α}}` is open in the
    zero set of `{α}`, and it contains every point over the class of `x`.
 2. **A rigid datum of `x`.** `IsUnfoldingCover.exists_graphDatum_isRigid`
@@ -1561,8 +1558,8 @@ definition of the Gromov topology.
 The theorem takes the hypotheses of `isOpen_range_footprintMap` (the
 smooth family `hJ`, `HasTransitions 𝒰`, `P` a real normed space,
 `F` finite-dimensional, `I.Boundaryless`, `M` pseudo-metrizable and
-Hausdorff) and, for `exists_datum_mem_footprint`, `IsUnfoldingCover 𝒰`,
-`finrank ℝ F = 2 * m` and `M` σ-compact. It does not take
+Hausdorff) and, for the charts of steps 1 and 2, `IsUnfoldingCover 𝒰`.
+It does not take
 `DeligneMumfordHypothesis g n`, pseudo-metrizable total spaces of charts
 (#24241) or unfoldings of every
 datum (#24127): it uses the definition of the Gromov topology, not the
@@ -2112,7 +2109,7 @@ In order; each names what it waits for.
     `PresentedMap.toThickenedMap`,
     `PresentedMap.exists_continuousAt_toThickenedMap` and
     `exists_graphSet_subset_of_mem_nhds` (steps 5 and 6); this is
-    #24432. Waits for 8q, 9g and `StableMap/GraphNeighbourhood.lean`
+    #24432. Waits for 8q and `StableMap/GraphNeighbourhood.lean`
     (#24430).
 9. `Stabilization.lean`: Lemmas 9.2.7 and 9.2.8. Waits for 3 and 7.
    The covering axiom follows in 9a–9g (*`Stabilization.lean`*, steps
