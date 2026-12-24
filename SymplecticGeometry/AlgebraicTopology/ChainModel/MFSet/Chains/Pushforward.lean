@@ -50,8 +50,7 @@ complexes of `R`-modules, and these maps commute with those induced by continuou
   `SymplecticGeometry.MFSet.chainsPushforward_id`,
   `SymplecticGeometry.MFSet.chainsPushforward_comp`: the map of chains over `R` induced by a
   morphism of MF-sets on the summand of a generator, and its functoriality; on elements, see
-  `SymplecticGeometry.MFSet.chainsPushforward_f_chainsLof_apply` and
-  `SymplecticGeometry.MFSet.chainsPushforward_f_tmul_intChainsLof`.
+  `SymplecticGeometry.MFSet.chainsPushforward_f_chainsLof_apply`.
 * `SymplecticGeometry.MFSet.chainsMap_comp_chainsPushforward`: the maps of chains induced by
   morphisms of MF-sets are natural in continuous maps of the space.
 
@@ -450,25 +449,6 @@ theorem chainsPushforward_f_chainsLof_apply (f : Y ⟶ Z) {n : ℕ} (g : Y.Gener
         ((PLCell.Iso.orientationEquiv (f.iso g.idx)
           (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R x) :=
   LinearMap.congr_fun (chainsPushforward_f_chainsLof R f g) x
-
-variable (R) in
-/-- The map of chains over `R` induced by a morphism of MF-sets `f` sends `r ⊗ z`, for `z` in
-the summand over `ℤ` of a generator `g`, to `r ⊗ z'`, where `z'` is the transport of `z` along
-`f.iso g.idx`, in the summand of the image of `g` under `f`.
-
-This is not a `simp` lemma, since `simp` rewrites `algebraMap ℤ R` on its left-hand side by
-`algebraMap_int_eq`; on the `simp` normal form `chainsLof R g (r ⊗ z)`,
-`SymplecticGeometry.MFSet.chainsPushforward_f_chainsLof_apply` applies instead. -/
-theorem chainsPushforward_f_tmul_intChainsLof (f : Y ⟶ Z) {n : ℕ} (g : Y.Generator X n) (r : R)
-    (z : (Y.cell g.idx).orientation ⊤) :
-    ((chainsPushforward X R f).f n).hom
-        (r ⊗ₜ[ℤ, algebraMap ℤ R] Y.intChainsLof g z : (Y.chains X R).X n) =
-      (r ⊗ₜ[ℤ, algebraMap ℤ R] Z.intChainsLof (g.pushforward f)
-        (PLCell.Iso.orientationEquiv (f.iso g.idx) (PLCell.Iso.idxIso _).map_top z) :
-          (Z.chains X R).X n) := by
-  rw [← chainsLof_tmul, ← chainsLof_tmul, chainsPushforward_f_chainsLof_apply,
-    LinearMap.baseChange_tmul]
-  rfl
 
 variable (Y X R) in
 /-- The map of chains over `R` induced by the identity of an MF-set is the identity. -/
