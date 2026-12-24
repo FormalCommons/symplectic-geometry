@@ -227,19 +227,13 @@ theorem smul_markDirection_apply (u : x.domain.punctured → M)
   have hd := congrArg (fun P : x.domain.punctured ↦
       ((chartDisplacement I (x.u P) (u P) : E), s P - x.domain.simplexCoord x.flowLine P))
     (smul_extraMarkPoint γ x α k)
-  -- the mark `P` is generalized, so that it can be replaced by the mark of `x`, through which the
-  -- tangent spaces of the derivatives are typed
-  have key : ∀ P, P = (x.marking α).point (.inr ((γ α).symm k)) → ∀ V : ℂ,
-      (α.val.2.chart.fibreIso (α.val.2.permEquiv.symm (γ α)) (x.b α)).toIso.realMFDeriv
-          (x.φ α P) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) P V) =
-        (α.val.2.chart.fibreIso (α.val.2.permEquiv.symm (γ α)) (x.b α)).toIso.realMFDeriv
-          (x.φ α ((x.marking α).point (.inr ((γ α).symm k))))
-          (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr ((γ α).symm k))) V) := by
-    rintro _ rfl _
-    rfl
   refine (markDirection_apply (γ • x) α k u s).trans ?_
   refine (DFunLike.congr_fun (mfderiv_smul_φ γ x α _) _).trans ?_
-  refine (key _ hpt _).trans ?_
+  -- the tangent spaces of both derivatives are typed through the mark, so the mark of `γ • x` is
+  -- replaced by that of `x` through the congruence lemmas in the point
+  refine ((Iso.realMFDeriv_congr_point_apply _ (congrArg (x.φ α) hpt) _).trans
+    (congrArg _ (DFunLike.congr_fun (mfderiv_congr_point (I := 𝓘(ℝ, ℂ)) (I' := 𝓘(ℝ, ℂ))
+      (f := ⇑(x.φ α)) hpt) _))).trans ?_
   rw [markDirection_apply]
   exact congrArg _ (congrArg _ ((smul_markCorrection γ x α k _).trans (congrArg _ hd)))
 
