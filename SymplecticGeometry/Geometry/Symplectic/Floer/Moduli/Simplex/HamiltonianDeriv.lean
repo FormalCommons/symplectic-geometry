@@ -35,7 +35,7 @@ follow those of that file.
 ## Main results
 
 * `Floer.JHSimplex.contDiffOn_flowHamiltonianVectorField`: the map is smooth on the simplex. The
-  flow of the simplex at time `s₀` is smooth (`Floer.contDiffOn_simplexFlow_apply`), so the
+  flow of the simplex is smooth (`Floer.SimplexFlowLine.contDiffOn_coe_curveThrough`), so the
   Hamiltonian vector fields along it, read in the chart at `q`, are smooth
   (`Floer.JHSimplex.contDiffOn_hamiltonianVectorFieldInChartAt_neg_H_comp`); at the centre of the
   chart, the reading is the vector field itself
@@ -97,26 +97,18 @@ theorem flowHamiltonianVectorField_of_notMem (σ : JHSimplex ω n) (s₀ t : ℝ
 point, on the simplex. -/
 theorem contDiffOn_flowHamiltonianVectorField (σ : JHSimplex ω n) (s₀ t : ℝ) (q : M) :
     ContDiffOn ℝ (⊤ : ℕ∞) (σ.flowHamiltonianVectorField s₀ t q) (orderPolytope (Fin n)) := by
-  classical
-  -- The points that the flow lines reach at time `s₀`, as a map into the simplex.
-  let g : (Fin n → ℝ) → orderPolytope (Fin n) := fun c ↦
-    if hc : c ∈ orderPolytope (Fin n) then (SimplexFlowLine.through c hc).curve s₀
-    else Classical.arbitrary _
-  have hg_of_mem (c : Fin n → ℝ) (hc : c ∈ orderPolytope (Fin n)) :
-      g c = (SimplexFlowLine.through c hc).curve s₀ :=
-    dite_eq_left hc
-  have hg : ContDiffOn ℝ (⊤ : ℕ∞) (fun c ↦ (g c : Fin n → ℝ)) (orderPolytope (Fin n)) :=
-    (contDiffOn_simplexFlow_apply n ⊤ s₀).congr fun c hc ↦ by
-      rw [hg_of_mem c hc, SimplexFlowLine.coe_curve_apply, SimplexFlowLine.through_apply]
-  -- Their vector fields, read in the chart at `q`, are smooth on the simplex times the chart; take
-  -- them at the centre of the chart.
-  refine ((σ.contDiffOn_hamiltonianVectorFieldInChartAt_neg_H_comp hg
+  -- The Hamiltonian vector fields at the points that the flow lines reach at time `s₀`, read in
+  -- the chart at `q`, are smooth on the simplex times the chart; take them at the centre of the
+  -- chart.
+  refine ((σ.contDiffOn_hamiltonianVectorFieldInChartAt_neg_H_comp
+    (SimplexFlowLine.contDiffOn_coe_curveThrough s₀)
     (contDiffOn_const (c := t)) q).comp (contDiffOn_id.prodMk contDiffOn_const)
     fun c hc ↦ ⟨hc, mem_extChartAt_target q⟩).congr fun c hc ↦ ?_
-  have hHc : -σ.H (g c) t =
+  have hHc : -σ.H (SimplexFlowLine.curveThrough s₀ c) t =
       σ.flowLineHamiltonian (SimplexFlowLine.through c hc) (s₀, t) := by
     funext y
-    rw [Pi.neg_apply, flowLineHamiltonian_apply, hg_of_mem c hc]
+    rw [Pi.neg_apply, flowLineHamiltonian_apply,
+      SimplexFlowLine.curveThrough_of_mem s₀ hc]
   rw [flowHamiltonianVectorField_of_mem σ s₀ t q hc, comp_apply,
     SmoothTwoForm.hamiltonianVectorFieldInChartAt_apply, extChartAt_to_inv, id_eq]
   rw [hHc]
