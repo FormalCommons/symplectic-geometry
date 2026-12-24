@@ -53,6 +53,8 @@ sign.
 * `SymplecticGeometry.PLCell.incidence_orientationCylinderInterval_atZero`: the incidence map of
   the cylinder from `interval s` to `atZero s` sends `orientationCylinderInterval s z` to
   `(-1) ^ (X.dim s + 1) • orientationCylinderAtZero s z`.
+* `SymplecticGeometry.PLCell.orientationEquiv_cylinderFaceAtZeroIso_incidence_atZero`: the same,
+  with the orientation of `atZero s` read in the face `X.face s`.
 
 ## References
 
@@ -175,6 +177,28 @@ theorem incidence_orientationCylinderInterval_atZero (s : X.Idx) (z : X.orientat
     staircaseProd_single_singleton_right, smul_neg, pow_succ, mul_neg_one, neg_smul]
   exact fun σ hσ ↦ Finset.card_pos.mp (by
     rw [(mem_and_card_of_mem_support_toFinsetFinsupp_orientation z hσ).2]; omega)
+/-- **The incidence map of the cylinder at `s × {0}`, in the face.** For a stratum `s` of a cell
+`X` and an orientation `z` of `s`, the incidence map of `X.cylinder` from `interval s` to
+`atZero s` sends `z ⊠ [0, 1]` (`PLCell.orientationCylinderInterval`) to an orientation of
+`atZero s` which, read in the face of the cylinder at `atZero s` (`PLCell.faceOrientationEquiv`)
+and transported along its identification `PLCell.cylinderFaceAtZeroIso` with the face `X.face s`,
+is `(-1) ^ (X.dim s + 1)` times `z` read in that face. -/
+theorem orientationEquiv_cylinderFaceAtZeroIso_incidence_atZero {s : X.Idx}
+    (hlt : (atZero s : X.cylinder.Idx) < (interval s : X.CylinderIdx))
+    (hdim : X.cylinder.dim (interval s : X.CylinderIdx) =
+      X.cylinder.dim (atZero s : X.CylinderIdx) + 1)
+    (z : X.orientation s) :
+    (X.cylinderFaceAtZeroIso s).orientationEquiv (OrderIso.map_top _)
+        ((X.cylinder.faceOrientationEquiv (atZero s : X.CylinderIdx) ⊤).symm
+          (X.cylinder.incidence hlt hdim (X.orientationCylinderInterval s z))) =
+      (-1 : ℤ) ^ (X.dim s + 1) • (X.faceOrientationEquiv s ⊤).symm z := by
+  rw [incidence_orientationCylinderInterval_atZero]
+  refine (congrArg _ (map_zsmul _ _ _)).trans ((map_zsmul _ _ _).trans (congrArg _ ?_))
+  rw [orientationCylinderAtZero_def]
+  -- `LinearEquiv.trans_apply` holds by `rfl`; the goal is not type-correct at the transparency of
+  -- `rw`, since the greatest stratum of the face is read in the stratum of the cylinder.
+  exact (congrArg _ (LinearEquiv.symm_apply_apply _ _)).trans (LinearEquiv.apply_symm_apply _ _)
+
 
 end PLCell
 
