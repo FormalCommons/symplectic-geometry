@@ -38,6 +38,14 @@ The open embedding makes the image of `∂X × [0, 1)` open in `X`, so that the 
 rest of `X` only along `c(∂X × {1})`, and the image of `c` is a neighbourhood of `∂X`
 (`SymplecticGeometry.PLCell.BoundaryCollar.range_mem_nhdsSet`).
 
+As an injective piecewise-linear map, a collar is a closed embedding
+(`SymplecticGeometry.PLCell.BoundaryCollar.isClosedEmbedding`, by the general fact
+`SymplecticGeometry.OrderedTriangulation.IsPLMap.isClosedEmbedding`), so a homeomorphism onto
+its image, which is closed. Its inverse on the image is piecewise linear in barycentric
+coordinates (`SymplecticGeometry.PLCell.BoundaryCollar.exists_isPLOn_leftInverse`), by the
+general fact for injective piecewise-linear maps
+(`SymplecticGeometry.OrderedTriangulation.IsPLMap.exists_isPLOn_leftInverse`).
+
 A cell is **collared** (`SymplecticGeometry.PLCell.IsCollared`) when the boundary of each of its
 faces has a collar. This is the conclusion of the collaring theorem of PL topology
 [RourkeSanderson1972, Chapter 2], asked as a hypothesis: Pardon [Pardon2016, §8.7] asks the cells
@@ -74,6 +82,11 @@ uses it to extend triangulations from the boundary of a cell over the cell. Here
   valued in the open greatest stratum.
 * `SymplecticGeometry.PLCell.BoundaryCollar.range_mem_nhdsSet`: the image of a collar is a
   neighbourhood of the boundary.
+* `SymplecticGeometry.PLCell.BoundaryCollar.isClosedEmbedding`,
+  `SymplecticGeometry.PLCell.BoundaryCollar.isClosed_range`: a collar is a closed embedding, with
+  closed image.
+* `SymplecticGeometry.PLCell.BoundaryCollar.exists_isPLOn_leftInverse`: the inverse of a collar
+  on its image is piecewise linear in barycentric coordinates.
 * `SymplecticGeometry.PLCell.IsCollared.of_iso`, `SymplecticGeometry.PLCell.Iso.isCollared_iff`:
   collared cells are closed under isomorphisms.
 * `SymplecticGeometry.PLCell.IsCollared.face`: the faces of a collared cell are collared.
@@ -134,15 +147,57 @@ theorem pseudomanifoldBoundary_top_le :
   ((X.subcomplex ⊤).pseudomanifoldBoundary_le (X.dim ⊤)).trans (X.subcomplex_le ⊤)
 
 /-- The triangulation of the boundary of a cell: the restriction of the triangulation of the cell
-to the pseudomanifold boundary of the subcomplex of the greatest stratum. -/
+to the pseudomanifold boundary of the subcomplex of the greatest stratum. The body is exposed so
+that its vertices are, by definition, those of that pseudomanifold boundary, as for
+`SymplecticGeometry.PLCell.face`. -/
+@[expose]
 def boundaryTriangulation : OrderedTriangulation X.boundary :=
   X.triangulation.restrict _ X.pseudomanifoldBoundary_top_le X.boundary
     (X.boundary_def.trans (X.preimage_Iio ⊤))
+
+/-- The triangulation of the boundary of a cell is the restriction of the triangulation of the
+cell to the pseudomanifold boundary of the subcomplex of the greatest stratum. -/
+theorem boundaryTriangulation_def :
+    X.boundaryTriangulation = X.triangulation.restrict _ X.pseudomanifoldBoundary_top_le X.boundary
+      (X.boundary_def.trans (X.preimage_Iio ⊤)) :=
+  (rfl)
+
+/-- A face of the boundary triangulation of a cell is a set of vertices of the pseudomanifold
+boundary of the subcomplex of the greatest stratum that is a face of that pseudomanifold
+boundary. -/
+theorem mem_boundaryTriangulation_K_iff (σ : Finset X.boundaryTriangulation.ι) :
+    σ ∈ X.boundaryTriangulation.K ↔
+      σ.map (Function.Embedding.subtype
+        (· ∈ ((X.subcomplex ⊤).pseudomanifoldBoundary (X.dim ⊤)).vertices)) ∈
+        (X.subcomplex ⊤).pseudomanifoldBoundary (X.dim ⊤) :=
+  X.triangulation.mem_restrict_K_iff X.pseudomanifoldBoundary_top_le
+    (X.boundary_def.trans (X.preimage_Iio ⊤)) σ
+
+/-- The face that supports the barycentric coordinates of a point `x` of the boundary of a cell
+for the boundary triangulation, mapped into the vertices of the triangulation of the cell, is the
+face that supports those of `x` for the triangulation of the cell. -/
+theorem map_support_boundaryTriangulation_e_symm (x : X.boundary) :
+    (X.boundaryTriangulation.e.symm x).val.support.map
+        (Function.Embedding.subtype
+          (· ∈ ((X.subcomplex ⊤).pseudomanifoldBoundary (X.dim ⊤)).vertices)) =
+      (X.triangulation.e.symm x.val).val.support :=
+  X.triangulation.map_support_restrict_e_symm X.pseudomanifoldBoundary_top_le
+    (X.boundary_def.trans (X.preimage_Iio ⊤)) x
 
 /-- The inclusion of the boundary of a cell is piecewise linear. -/
 theorem isPLMap_boundary_val :
     X.boundaryTriangulation.IsPLMap X.triangulation Subtype.val :=
   X.triangulation.isPLMap_restrict_val X.pseudomanifoldBoundary_top_le
+    (X.boundary_def.trans (X.preimage_Iio ⊤))
+
+variable {X} in
+/-- A map into the boundary of a cell is piecewise linear into the boundary triangulation exactly
+when its composite with the inclusion of the boundary is piecewise linear into the triangulation
+of the cell. -/
+theorem isPLMap_boundaryTriangulation_iff {N : Type*} [TopologicalSpace N]
+    {r : OrderedTriangulation N} {f : N → X.boundary} :
+    r.IsPLMap X.boundaryTriangulation f ↔ r.IsPLMap X.triangulation (Subtype.val ∘ f) :=
+  X.triangulation.isPLMap_restrict_right_iff X.pseudomanifoldBoundary_top_le
     (X.boundary_def.trans (X.preimage_Iio ⊤))
 
 /-- A cell with one stratum has empty boundary. -/
@@ -244,6 +299,29 @@ theorem isCollar (c : X.BoundaryCollar) :
 @[fun_prop]
 theorem continuous (c : X.BoundaryCollar) : Continuous c :=
   c.isPLMap.continuous
+
+/-- **A collar of the boundary is a closed embedding**, being an injective piecewise-linear map
+(`SymplecticGeometry.OrderedTriangulation.IsPLMap.isClosedEmbedding`). So it is a homeomorphism
+onto its image, `c.isClosedEmbedding.isEmbedding.toHomeomorph`. -/
+theorem isClosedEmbedding (c : X.BoundaryCollar) : IsClosedEmbedding c :=
+  c.isPLMap.isClosedEmbedding c.injective
+
+/-- The image of a collar of the boundary is closed. -/
+theorem isClosed_range (c : X.BoundaryCollar) : IsClosed (range c) :=
+  c.isClosedEmbedding.isClosed_range
+
+/-- **A collar of the boundary has a piecewise-linear inverse on its image**: some map of
+barycentric coordinates, piecewise linear on the coordinates of the points of the image of `c`,
+sends the coordinates of `c p` for the triangulation of `X` to those of `p` for the product
+triangulation of `∂X × Δ¹`. -/
+theorem exists_isPLOn_leftInverse (c : X.BoundaryCollar) :
+    ∃ G : (X.triangulation.ι → ℝ) →
+        ((X.boundaryTriangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).ι → ℝ),
+      TauCeti.IsPLOn G (range fun p => ((X.triangulation.e.symm (c p)).val : _ → ℝ)) ∧
+        ∀ p, G (X.triangulation.e.symm (c p)).val =
+          (((X.boundaryTriangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).e.symm
+            p).val : _ → ℝ) :=
+  c.isPLMap.exists_isPLOn_leftInverse c.injective
 
 /-- A collar of the boundary is the inclusion of the boundary at the vertex `0` of `Δ¹`. -/
 @[simp]
