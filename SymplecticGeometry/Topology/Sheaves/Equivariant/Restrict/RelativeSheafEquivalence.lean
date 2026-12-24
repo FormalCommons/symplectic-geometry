@@ -25,8 +25,8 @@ sheaf of invariant sections of `q_* F`. For `p = q ≫ (relativeOpenIso h).inv` 
 invariant pushforward along that map to the one along `q`.
 
 The functor of `relativeSheafEquivalence h` is the pushforward along `(relativeOpenIso h).hom`
-(`TopologicalSpace.Opens.relativeSheafEquivalence_functor`), an equivalence, so the isomorphism
-is `EquivariantStructure.invariantPushforwardPushforwardIso` for that map, and its lemmas are
+(`TopologicalSpace.Opens.relativeSheafEquivalence_functor`), so the isomorphism is
+`EquivariantStructure.invariantPushforwardPushforwardIso` for that map, and its lemmas are
 those of that isomorphism.
 
 ## Main results
