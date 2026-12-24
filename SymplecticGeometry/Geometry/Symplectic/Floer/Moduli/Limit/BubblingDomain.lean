@@ -196,13 +196,8 @@ theorem attachedIndex_chainAttachTreesEquiv_inr (x : (i : Fin (k + 1)) × Z i) (
 theorem attachedCylinder_chainAttachTreesEquiv_inr (x : (i : Fin (k + 1)) × Z i) (w : (T x).V) :
     (chainAttachTrees Z T).attachedCylinder (chainAttachTreesEquiv Z T (.inr ⟨x, w⟩)) =
       chainAttachTreesEquiv Z T (.inl x.1) := by
-  obtain ⟨a, rfl⟩ := (Fintype.equivFin _).symm.surjective x
-  rw [chainAttachTreesEquiv_inr_symm]
-  refine ((chain k).attachedCylinder_attachTrees_inr (chainAttachPoints Z) (chainTrees Z T) a
-    w).trans ?_
-  rw [chainAttachPoints_point, chainCylindersEquiv_apply, attachedCylinder_cylinders,
-    chainAttachTreesEquiv, Equiv.trans_apply, Equiv.sumCongr_apply, Sum.map_inl,
-    chainCylindersEquiv_apply]
+  rw [← cylinders_chainAttachTrees, ← attachedIndex_chainAttachTreesEquiv_inr Z T x w,
+    cylinders_attachedIndex]
 
 /-- **The cylinder `i` of the chain is its own cylinder** in the domain of a bubbling limit. -/
 @[simp]
