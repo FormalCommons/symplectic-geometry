@@ -93,7 +93,7 @@ theorem continuous_floerLinearization (Φ : x.CylinderFrame i F)
   have hξ := (Φ.contMDiff a).of_le (m := 1) (by simp)
   rw [PreTrajectory.cylinderMap_def] at hξ
   exact ω.continuous_floerLinearization_tangentBundle cov hJ
-    ((ω.contMDiff_hamiltonianVectorField_const 0 (by simp)).comp contMDiff_snd) hKt hξ
+    ((ω.contMDiff_hamiltonianVectorField_const 0).comp contMDiff_snd) hKt hξ
 
 end CylinderFrame
 

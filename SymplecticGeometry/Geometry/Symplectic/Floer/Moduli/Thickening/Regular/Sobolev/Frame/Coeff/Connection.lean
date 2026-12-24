@@ -88,7 +88,7 @@ theorem zeroOrderCoeff_eq_of_isTorsionFree (htor : cov.IsTorsionFree)
   congr 1
   have hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) fun z' ↦ x.u (x.domain.cylinderPoint i z') :=
     x.contMDiff_cylinder i
-  have hKs := (ω.contMDiff_hamiltonianVectorField_const 0 le_rfl
+  have hKs := (ω.contMDiff_hamiltonianVectorField_const 0 (n := 1)
     (x.u (x.domain.cylinderPoint i z))).mdifferentiableAt (by simp)
   rw [cylinderFrozenDeriv_def, cylinderFrozenDeriv_def]
   exact ω.floerLinearization_add_eq_of_floerOperator_add_eq_zero htor htor'

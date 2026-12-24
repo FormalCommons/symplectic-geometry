@@ -179,7 +179,7 @@ private theorem floerPart_spec
         ω.floerLinearization cov (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
           (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
           (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (v.cylinderVariation i) z := by
-  have hKs := (ω.contMDiff_hamiltonianVectorField_const 0 le_rfl
+  have hKs := (ω.contMDiff_hamiltonianVectorField_const 0 (n := 1)
     (v.u 0 (x.domain.cylinderPoint i z))).mdifferentiableAt (by simp)
   have hξ : (fun w ↦ curveVelocity I (fun a ↦ v.u a (x.domain.cylinderPoint i w)) 0) =
       v.cylinderVariation i :=

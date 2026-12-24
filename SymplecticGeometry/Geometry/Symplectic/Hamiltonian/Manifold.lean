@@ -101,14 +101,19 @@ theorem isHamiltonianVectorField_zero_of_isLocallyConstant (hf : IsLocallyConsta
   isHamiltonianVectorField_zero_iff.2 hf.mvfderiv_eq_zero
 
 /-- The Hamiltonian vector field of a constant function is a `C^n` section of the tangent bundle,
-for `n ≤ ∞`: it is the zero section, by Tau Ceti's
-`TauCeti.SmoothTwoForm.hamiltonianVectorField_const`. -/
+for every `n`: it is the zero section, by Tau Ceti's
+`TauCeti.SmoothTwoForm.hamiltonianVectorField_const`, whose fibre part is `0` in every
+trivialization. -/
 theorem contMDiff_hamiltonianVectorField_const (σ : SmoothTwoForm I M) (c : ℝ)
-    {n : WithTop ℕ∞} (hn : n ≤ ∞) :
+    {n : WithTop ℕ∞} :
     ContMDiff I I.tangent n fun x : M ↦
       (⟨x, σ.hamiltonianVectorField (fun _ ↦ c) x⟩ : TangentBundle I M) := by
-  rw [hamiltonianVectorField_const]
-  exact (Bundle.contMDiff_zeroSection ℝ (TangentSpace I : M → Type _)).of_le hn
+  intro x₀
+  rw [hamiltonianVectorField_const, Bundle.contMDiffAt_totalSpace_iff]
+  refine ⟨contMDiffAt_id, (contMDiffAt_const (c := (0 : E))).congr_of_eventuallyEq ?_⟩
+  filter_upwards [(trivializationAt E (TangentSpace I) x₀).open_baseSet.mem_nhds
+    (mem_baseSet_trivializationAt E (TangentSpace I) x₀)] with x hx
+  exact congrArg Prod.snd ((trivializationAt E (TangentSpace I) x₀).zeroSection ℝ hx)
 
 /-- The Hamiltonian vector field vanishes off the topological support of the Hamiltonian. -/
 theorem hamiltonianVectorField_eq_zero_of_notMem_tsupport {x : M} (hx : x ∉ tsupport f) :
