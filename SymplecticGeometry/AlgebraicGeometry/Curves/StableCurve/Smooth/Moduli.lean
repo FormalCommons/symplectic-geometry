@@ -13,6 +13,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NormalizedCoords
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Projectivization
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
+import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 
 /-!
 # The smooth structure of the moduli space of stable genus-zero curves
@@ -51,6 +52,10 @@ total space.
 
 ## Main results
 
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_bijective_mfderiv_stratum_mul_nodeCrossRatio`:
+  near the class of a stable tree `C`, the node cross ratios of `C`, rescaled by nonzero
+  constants, together with a smooth map collecting the stratum coordinates, have a bijective
+  differential at that class.
 * `SymplecticGeometry.StableCurve.Moduli.isManifold`: `Moduli L` is a smooth real manifold.
 * `SymplecticGeometry.StableCurve.Moduli.contMDiffOn_affineChart_coe`: every cross ratio
   `w ↦ w q`, read in `ℂ`, is smooth on the open set where it is finite.
@@ -394,6 +399,80 @@ theorem contMDiffAt_iff_affineChart {n : ℕ∞} {f : M → Moduli L} {x : M} :
   exact contMDiffWithinAt_iff_affineChart
 
 end Moduli
+
+namespace TreeCurve
+
+open scoped Moduli
+
+variable {C : TreeCurve L} (hC : C.IsStable)
+
+/-- The chart at the class of a stable tree belongs to the maximal atlas of `Moduli L`. -/
+theorem moduliChart_mem_maximalAtlas :
+    C.moduliChart hC ∈ IsManifold.maximalAtlas
+      𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) ∞ (Moduli L) :=
+  IsManifold.subset_maximalAtlas (Moduli.mem_atlas_iff.2 ⟨C, hC, rfl⟩)
+
+/-- **Stratum coordinates and rescaled node cross ratios have a bijective differential.** For a
+stable tree `C` and nonzero complex constants `c f` indexed by the flags of `C`, there is a map
+`s` from `Moduli L` to a Euclidean space of real dimension `2 * Fintype.card L - 6` minus twice the
+number of flags, smooth on a neighbourhood of the class `C.toModuli hC`, such that `s` together
+with the node cross ratios `w ↦ c f * w (coordQuad (.node _ f))`, read in `ℂ`, has a bijective
+differential at `C.toModuli hC`. (One such `s` is given by the stratum coordinates of the
+cross-ratio chart of `C`.) -/
+theorem exists_bijective_mfderiv_stratum_mul_nodeCrossRatio (c : C.Flag → ℂ)
+    (hc : ∀ f, c f ≠ 0) :
+    ∃ s : Moduli L → EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6 - 2 * Fintype.card C.Flag)),
+      ∃ W ∈ 𝓝 (C.toModuli hC),
+        ContMDiffOn 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))
+          𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6 - 2 * Fintype.card C.Flag))) ∞ s W ∧
+        Function.Bijective (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))
+          𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6 - 2 * Fintype.card C.Flag)) ×
+            (C.Flag → ℂ))
+          (fun w ↦ (s w, fun f ↦ c f * OnePoint.affineChart
+            ((w : (Fin 4 ↪ L) → OnePoint ℂ) ((C.chartLabels hC).coordQuad (.node _ f)))))
+          (C.toModuli hC)) := by
+  set l := C.chartLabels hC
+  set e := C.moduliChart hC
+  have he := moduliChart_mem_maximalAtlas hC
+  have he1 := IsManifold.maximalAtlas_subset_of_le (m := 1) (by simp) he
+  have hmem := toModuli_mem_moduliChart_source hC
+  -- The stratum coordinates are a real vector space of the dimension of the target.
+  have := Fintype.ofFinite l.StratumIndex
+  have hrank : Module.finrank ℝ (l.StratumIndex → ℂ) =
+      Module.finrank ℝ
+        (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6 - 2 * Fintype.card C.Flag))) := by
+    rw [Module.finrank_pi_fintype, finrank_euclideanSpace_fin]
+    simp only [Complex.finrank_real_complex, Finset.sum_const, Finset.card_univ, smul_eq_mul,
+      ← Nat.card_eq_fintype_card, l.natCard_stratumIndex]
+    omega
+  -- The real linear equivalence that sends the coordinates of the cross-ratio chart to the map of
+  -- the statement: the stratum coordinates, sent to the Euclidean space, and the rescaled node
+  -- coordinates.
+  let Φ : (Fin (Fintype.card L - 3) → ℂ) ≃L[ℝ]
+      EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6 - 2 * Fintype.card C.Flag)) × (C.Flag → ℂ) :=
+    ((ContinuousLinearEquiv.piCongrLeft ℝ (fun _ ↦ ℂ)
+        ((ChartLabels.CoordIndex.equivSum l).symm.trans l.coordIndexEquiv)).symm.trans
+      (ContinuousLinearEquiv.sumPiEquivProdPi ℝ _ _ fun _ ↦ ℂ)).trans
+      ((ContinuousLinearEquiv.ofFinrankEq hrank).prodCongr
+        (ContinuousLinearEquiv.piCongrRight fun f ↦
+          ContinuousLinearEquiv.smulLeft (Units.mk0 (c f) (hc f))))
+  -- The map of the statement is the chart followed by a real linear equivalence.
+  let hL := (Moduli.coordEquiv L).symm.trans Φ
+  let h : EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)) →L[ℝ]
+      EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6 - 2 * Fintype.card C.Flag)) × (C.Flag → ℂ) :=
+    hL
+  have hF : (fun w ↦ ((h (e w)).1, fun f ↦ c f * OnePoint.affineChart
+      ((w : (Fin 4 ↪ L) → OnePoint ℂ) (l.coordQuad (.node _ f))))) = h ∘ e := by
+    ext1 w
+    simp [h, hL, Φ, e, moduliChart_apply, l, funext_iff, Units.smul_def]
+  refine ⟨fun w ↦ (h (e w)).1, e.source, e.open_source.mem_nhds hmem, ?_, ?_⟩
+  · exact ((ContinuousLinearMap.fst ℝ _ _).comp h).contMDiff.comp_contMDiffOn
+      (contMDiffOn_of_mem_maximalAtlas he)
+  rw [TauCeti.mfderiv_eq_fderiv_comp_of_eqOn (h := h) he1 (fun w _ ↦ congrFun hF w) hmem,
+    h.fderiv]
+  exact hL.bijective.comp (TauCeti.isInvertible_mfderiv_chart he1 hmem).bijective
+
+end TreeCurve
 
 variable {L' : Type*} [Fintype L']
 

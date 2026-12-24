@@ -13,6 +13,7 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
 public import TauCeti.Geometry.Lie.Adjoint.Representation.Coadjoint.Basic
 public import SymplecticGeometry.Geometry.Lie.LeftTrivializedCurve.Deriv
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebraLieHom
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.LinearAlgebra.TotallyReal.Finrank
 import TauCeti.Geometry.Lie.Adjoint.InvariantForm
 import SymplecticGeometry.Geometry.Lie.Adjoint.InvariantForm
@@ -487,7 +488,7 @@ private def lieHomC : EuclideanSpace ℝ (Fin 1) →ₗ[ℝ] ℂ :=
 inclusion `Circle → ℂ`. -/
 private theorem lieHomC_apply (ξ : GroupLieAlgebra (𝓡 1) Circle) :
     lieHomC ξ = mvfderiv (𝓡 1) (fun z : Circle ↦ (z : ℂ)) 1 ξ := by
-  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
+  rw [mvfderiv_eq_mfderiv_apply]
   have h := Circle.contMDiffToUnits.mfderiv_val_apply_one ξ
   rw [show (fun g ↦ (Circle.contMDiffToUnits g : ℂ)) = fun z : Circle ↦ (z : ℂ) from
     funext Circle.coe_contMDiffToUnits_apply, groupLieAlgebraEquivModelVectorSpace_apply] at h
