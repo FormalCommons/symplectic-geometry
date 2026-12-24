@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.PL.Triangulation.Prod
-public import SymplecticGeometry.Topology.PL.Triangulation.Restrict
+public import SymplecticGeometry.Topology.PL.Triangulation.Restrict.Basic
 
 /-!
 # Restricting a product triangulation to a staircase product of subcomplexes
@@ -22,7 +22,7 @@ that splits each vertex of the staircase product into its two coordinates.
 The target is the product `s'.prod t'` of ordered triangulations `s'` of `M₁` and `t'` of `N₁`
 that sit in `s` and in `t` along `P` and `Q`: their vertices embed into those of `s` (resp. `t`)
 by a strictly increasing embedding `f` (resp. `g`) through which every vertex of `P` (resp. `Q`)
-factors, and a set of their vertices is a face exactly when its image is a face of `P`
+factors, and a set of their vertices is a face whenever its image is a face of `P`
 (resp. `Q`). The map of points `F : C → M₁ × N₁` is any map whose coordinates have, pushed forward
 along `f` and `g`, the barycentric coordinates of the coordinates of the point in `s` and `t`.
 Restrictions `s.restrict P …`, along the inclusion of vertices, are such triangulations, with the
@@ -123,24 +123,23 @@ restriction of `s.prod t` to `P.orderedProdLex Q` is strictly increasing for the
 orders. -/
 theorem strictMono_restrictProdVertexEmb (hf : StrictMono f) (hg : StrictMono g) :
     StrictMono (restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg') := by
-  have h₁ := restrictProdVertexEmb_apply_fst s t hPQ hC f g f' g' hff' hgg'
-  have h₂ := restrictProdVertexEmb_apply_snd s t hPQ hC f g f' g' hff' hgg'
+  -- Through `Prod.map f g`, the split vertices are the vertices themselves.
+  have e : ∀ v, (f.prodMap g).congr toLex toLex
+      (restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg' v) = v.val := fun v =>
+    congrArg toLex (prodMap_restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg' v)
   intro v w h
-  have h' : v.val < w.val := h
-  refine Prod.Lex.lt_iff.mpr ?_
-  rcases Prod.Lex.lt_iff.mp h' with h1 | ⟨h1, h2⟩
-  · exact Or.inl (hf.lt_iff_lt.mp ((h₁ v).trans_lt (h1.trans_eq (h₁ w).symm)))
-  · exact Or.inr ⟨hf.injective ((h₁ v).trans (h1.trans (h₁ w).symm)),
-      hg.lt_iff_lt.mp ((h₂ v).trans_lt (h2.trans_eq (h₂ w).symm))⟩
+  exact (Function.Embedding.strictMono_congr_toLex_prodMap hf hg).lt_iff_lt.mp
+    ((e v).trans_lt ((show v.val < w.val from h).trans_eq (e w).symm))
 
 variable (f g)
 
 /-- The splitting of the vertices of the restriction of `s.prod t` to `P.orderedProdLex Q`, as a
 simplicial map to the complex of `s'.prod t'`, for strictly increasing embeddings of vertices
-`f` and `g` that detect the faces of `s'` and of `t'` through `P` and `Q`. -/
+`f` and `g` such that a set of vertices of `s'` (resp. `t'`) whose image is a face of `P`
+(resp. `Q`) is a face of `s'` (resp. `t'`). -/
 def restrictProdSimplicialMap (hf : StrictMono f) (hg : StrictMono g)
-    (hK : ∀ σ : Finset s'.ι, σ ∈ s'.K ↔ σ.map f ∈ P)
-    (hL : ∀ σ : Finset t'.ι, σ ∈ t'.K ↔ σ.map g ∈ Q) :
+    (hK : ∀ σ : Finset s'.ι, σ.map f ∈ P → σ ∈ s'.K)
+    (hL : ∀ σ : Finset t'.ι, σ.map g ∈ Q → σ ∈ t'.K) :
     SimplicialMap
       ((s.prod t).restrict (P.orderedProdLex Q) hPQ C hC).K.toPreAbstractSimplicialComplex
       (s'.prod t').K.toPreAbstractSimplicialComplex where
@@ -162,7 +161,7 @@ def restrictProdSimplicialMap (hf : StrictMono f) (hg : StrictMono g)
     rw [prod_K, AbstractSimplicialComplex.orderedProdLex_toPreAbstractSimplicialComplex,
       PreAbstractSimplicialComplex.mem_orderedProdLex_iff,
       PreAbstractSimplicialComplex.mem_orderedProd_iff]
-    refine ⟨(hK _).mpr ?_, (hL _).mpr ?_, ?_⟩
+    refine ⟨hK _ ?_, hL _ ?_, ?_⟩
     · refine (congrArg (· ∈ P) ?_).mpr hσ'.1
       exact (Finset.map_eq_image _ _).trans (Finset.image_image.trans
         ((Finset.image_image (f := Prod.map f g) (g := Prod.fst)).symm.trans
@@ -189,8 +188,8 @@ be a map whose two coordinates, read in `s'` and in `t'` and pushed forward alon
 have the barycentric coordinates of the two coordinates of the point, read in `s` and in `t`.
 Read through the triangulations, `F` is the realization of `restrictProdSimplicialMap`. -/
 theorem restrictProdSimplicialMap_realizationMap (hf : StrictMono f) (hg : StrictMono g)
-    (hK : ∀ σ : Finset s'.ι, σ ∈ s'.K ↔ σ.map f ∈ P)
-    (hL : ∀ σ : Finset t'.ι, σ ∈ t'.K ↔ σ.map g ∈ Q) {F : C → M₁ × N₁}
+    (hK : ∀ σ : Finset s'.ι, σ.map f ∈ P → σ ∈ s'.K)
+    (hL : ∀ σ : Finset t'.ι, σ.map g ∈ Q → σ ∈ t'.K) {F : C → M₁ × N₁}
     (hF₁ : ∀ x, Finsupp.mapDomain f (s'.e.symm (F x).1).val = (s.e.symm x.val.1).val)
     (hF₂ : ∀ x, Finsupp.mapDomain g (t'.e.symm (F x).2).val = (t.e.symm x.val.2).val)
     (y : Realization ((s.prod t).restrict (P.orderedProdLex Q) hPQ C hC).K) :
@@ -216,8 +215,8 @@ include hff' hgg' in
 sends a point of `C` to the pair of its coordinates, is piecewise linear from the restriction of
 `s.prod t` to `P.orderedProdLex Q` to `s'.prod t'`. -/
 theorem isPLMap_of_restrictProd (hf : StrictMono f) (hg : StrictMono g)
-    (hK : ∀ σ : Finset s'.ι, σ ∈ s'.K ↔ σ.map f ∈ P)
-    (hL : ∀ σ : Finset t'.ι, σ ∈ t'.K ↔ σ.map g ∈ Q) {F : C → M₁ × N₁}
+    (hK : ∀ σ : Finset s'.ι, σ.map f ∈ P → σ ∈ s'.K)
+    (hL : ∀ σ : Finset t'.ι, σ.map g ∈ Q → σ ∈ t'.K) {F : C → M₁ × N₁}
     (hF₁ : ∀ x, Finsupp.mapDomain f (s'.e.symm (F x).1).val = (s.e.symm x.val.1).val)
     (hF₂ : ∀ x, Finsupp.mapDomain g (t'.e.symm (F x).2).val = (t.e.symm x.val.2).val) :
     ((s.prod t).restrict (P.orderedProdLex Q) hPQ C hC).IsPLMap (s'.prod t') F :=
@@ -229,8 +228,8 @@ theorem isPLMap_of_restrictProd (hf : StrictMono f) (hg : StrictMono g)
 of its coordinates, pushes the weights of the restriction of `s.prod t` to `P.orderedProdLex Q`
 forward along the splitting of vertices `restrictProdVertexEmb`. -/
 theorem restrictProd_e_symm_val (hf : StrictMono f) (hg : StrictMono g)
-    (hK : ∀ σ : Finset s'.ι, σ ∈ s'.K ↔ σ.map f ∈ P)
-    (hL : ∀ σ : Finset t'.ι, σ ∈ t'.K ↔ σ.map g ∈ Q) {F : C → M₁ × N₁}
+    (hK : ∀ σ : Finset s'.ι, σ.map f ∈ P → σ ∈ s'.K)
+    (hL : ∀ σ : Finset t'.ι, σ.map g ∈ Q → σ ∈ t'.K) {F : C → M₁ × N₁}
     (hF₁ : ∀ x, Finsupp.mapDomain f (s'.e.symm (F x).1).val = (s.e.symm x.val.1).val)
     (hF₂ : ∀ x, Finsupp.mapDomain g (t'.e.symm (F x).2).val = (t.e.symm x.val.2).val)
     (x : C) :

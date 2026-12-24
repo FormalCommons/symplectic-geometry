@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Basic
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.IsPseudomanifold
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.Pseudomanifold
 public import SymplecticGeometry.Topology.PL.Triangulation.Prod
-import SymplecticGeometry.Topology.PL.Triangulation.RestrictProd
+import SymplecticGeometry.Topology.PL.Triangulation.Restrict.Prod
 
 /-!
 # Products of cells
@@ -532,7 +532,8 @@ def faceProdIso (s : X.Idx) (t : Y.Idx) :
         ((X.prod Y).subcomplex_le ((s, t) : (X.prod Y).Idx))
         ((X.prod Y).preimage_Iic ((s, t) : (X.prod Y).Idx)) id id (fun _ ↦ faceVertexEmb_apply _)
         (fun _ ↦ faceVertexEmb_apply _) strictMono_faceVertexEmb strictMono_faceVertexEmb
-        mem_face_triangulation_K_iff mem_face_triangulation_K_iff (fun _ ↦ face_e_symm_val _)
+        (fun σ ↦ (mem_face_triangulation_K_iff σ).mpr)
+        (fun σ ↦ (mem_face_triangulation_K_iff σ).mpr) (fun _ ↦ face_e_symm_val _)
         (fun _ ↦ face_e_symm_val _) }
   idxIso :=
     { Equiv.Set.prod (Iic s) (Iic t) with map_rel_iff' := Iff.rfl }
@@ -553,7 +554,8 @@ theorem prod_e_symm_faceProdIso_val {s : X.Idx} {t : Y.Idx}
     ((X.prod Y).subcomplex_le ((s, t) : (X.prod Y).Idx))
     ((X.prod Y).preimage_Iic ((s, t) : (X.prod Y).Idx)) id id (fun _ ↦ faceVertexEmb_apply _)
     (fun _ ↦ faceVertexEmb_apply _) strictMono_faceVertexEmb strictMono_faceVertexEmb
-    mem_face_triangulation_K_iff mem_face_triangulation_K_iff (fun _ ↦ face_e_symm_val _)
+    (fun σ ↦ (mem_face_triangulation_K_iff σ).mpr)
+    (fun σ ↦ (mem_face_triangulation_K_iff σ).mpr) (fun _ ↦ face_e_symm_val _)
     (fun _ ↦ face_e_symm_val _) x
 
 /-- The isomorphism from the face of `X.prod Y` at `(s, t)` to the product of the faces maps a
