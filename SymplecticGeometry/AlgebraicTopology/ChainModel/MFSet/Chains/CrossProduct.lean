@@ -10,8 +10,10 @@ public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 public import TauCeti.Algebra.Homology.Monoidal.Tensor.Differential
 public import Mathlib.LinearAlgebra.DirectSum.TensorProduct
+import TauCeti.Algebra.Homology.Monoidal.Summand
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Prod
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Map
 
 /-!
 # The cross product of chains of MF-sets
@@ -41,6 +43,11 @@ Mathlib's `TensorProduct.AlgebraTensorModule.distribBaseChange`. It sends
 `[g, r ⊗ z] ⊗ [g', s ⊗ w]` to the product of generators `g.prod g'` at `r * s` times the product
 orientation of `z` and `w`. Its Leibniz rule is that over `ℤ`, on the elements `1 ⊗ x`, which
 span the chains over `R` (`SymplecticGeometry.MFSet.chains_tensor_hom_ext`).
+
+The cross product is natural in continuous maps of the two spaces [Pardon2016, §8.7]: the map of
+chains induced by `f × f'` sends the product of generators `g.prod g'` to the product of the
+images of `g` under `f` and of `g'` under `f'`, which has the same index, so the orientations need
+no transport (`SymplecticGeometry.MFSet.intChainsMap_prodMap_comp_intChainsCross`).
 
 The construction of `SymplecticGeometry.MFSet.intChainComplexCross` and of
 `SymplecticGeometry.MFSet.chainsProd` by `HomologicalComplex.mapBifunctorDesc`, and their
@@ -72,6 +79,12 @@ chains.
 * `SymplecticGeometry.MFSet.ιTensorObj_chainsProd_f`,
   `SymplecticGeometry.MFSet.chainsProd_f_ιTensorObj_chainsLof_tmul`: the morphism of complexes
   over `R` on the summand of degrees `(p, q)`, and on two generators.
+* `SymplecticGeometry.MFSet.intChainsMap_prodMap_comp_intChainsCross`,
+  `SymplecticGeometry.MFSet.intChainComplexCross_comp_intChainComplexMap`,
+  `SymplecticGeometry.MFSet.chainsMap_prodMap_f_comp_chainsCross`,
+  `SymplecticGeometry.MFSet.chainsProd_comp_chainsMap`: naturality of the cross product, over `ℤ`
+  and over `R`, in continuous maps of the two spaces; a map of only one space is the case where the
+  other map is the identity.
 
 ## References
 
@@ -244,6 +257,30 @@ theorem intDifferential_comp_intChainsCross_zero_right {p n : ℕ} (h : p + 1 + 
     intDifferential_intChainsLof_cast_prod, intChainsCross_intDifferential_tmul,
     finsum_codimOne_eq_zero g', smul_zero, add_zero]
 
+/-! ### Naturality in continuous maps -/
+
+section Naturality
+
+variable {X₁ : Type*} {X₁' : Type*} [TopologicalSpace X₁] [TopologicalSpace X₁']
+
+/-- **Naturality of the cross product** of chains in continuous maps: for `f : X → X₁` and
+`f' : X' → X₁'`, the cross product followed by the map of chains induced by `f × f'` is the
+tensor product of the maps of chains induced by `f` and `f'` followed by the cross product. -/
+theorem intChainsMap_prodMap_comp_intChainsCross {p q n : ℕ} (h : p + q = n) (f : C(X, X₁))
+    (f' : C(X', X₁')) :
+    (Y.prod Y').intChainsMap (f.prodMap f') n ∘ₗ intChainsCross Y Y' X X' p q n h =
+      intChainsCross Y Y' X₁ X₁' p q n h ∘ₗ
+        TensorProduct.map (Y.intChainsMap f p) (Y'.intChainsMap f' q) := by
+  refine intChains_tensor_hom_ext fun g z g' w => ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, intChainsCross_tmul, TensorProduct.map_tmul,
+    intChainsMap_intChainsLof, intChainsMap_intChainsLof, intChainsCross_tmul]
+  -- The image of `(g.prod g').cast h` under `f × f'` is, by definition, the generator
+  -- `((g.postcomp f).prod (g'.postcomp f')).cast h`, with the same index; `rw` cannot replace a
+  -- generator under `intChainsLof`, as the type of the orientation depends on it.
+  exact intChainsMap_intChainsLof _ _ _
+
+end Naturality
+
 section Complex
 
 /-! ### The cross product as a morphism of complexes
@@ -324,6 +361,23 @@ theorem intChainComplexCross_f_ιTensorObj_tmul {p q n : ℕ} (h : p + q = n) (g
   (congrArg (fun φ => φ.hom (Y.intChainsLof g z ⊗ₜ Y'.intChainsLof g' w))
     (ιTensorObj_intChainComplexCross_f p q n h)).trans (intChainsCross_tmul h g g' z w)
 
+
+/-- **Naturality of the cross product** of complexes of chains over `ℤ` in continuous maps: for
+`f : X → X₁` and `f' : X' → X₁'`, the cross product followed by the map of complexes induced by
+`f × f'` is the tensor product of the maps of complexes induced by `f` and `f'` followed by the
+cross product. -/
+@[reassoc]
+theorem intChainComplexCross_comp_intChainComplexMap {X₁ X₁' : Type} [TopologicalSpace X₁]
+    [TopologicalSpace X₁'] (f : C(X, X₁)) (f' : C(X', X₁')) :
+    intChainComplexCross Y Y' X X' ≫ (Y.prod Y').intChainComplexMap (f.prodMap f') =
+      (Y.intChainComplexMap f ⊗ₘ Y'.intChainComplexMap f') ≫
+        intChainComplexCross Y Y' X₁ X₁' := by
+  ext n : 1
+  refine HomologicalComplex.mapBifunctor.hom_ext fun p q h => ?_
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ιTensorObj_intChainComplexCross_f_assoc,
+    HomologicalComplex.ι_tensorHom_f_assoc, ιTensorObj_intChainComplexCross_f,
+    intChainComplexMap_f, intChainComplexMap_f, intChainComplexMap_f]
+  exact ModuleCat.hom_ext (intChainsMap_prodMap_comp_intChainsCross h f f')
 end Complex
 
 section Ring
@@ -460,6 +514,21 @@ theorem chains_d_comp_chainsCross_zero_right {p n : ℕ} (h : p + 1 + 0 = n + 1)
     intDifferential_comp_intChainsCross_zero_right h, LinearMap.comp_apply,
     LinearMap.rTensor_tmul]
 
+/-- **Naturality of the cross product** of chains over `R` in continuous maps: for `f : X → X₁`
+and `f' : X' → X₁'`, the cross product followed by the map of chains induced by `f × f'` is the
+tensor product of the maps of chains induced by `f` and `f'` followed by the cross product. -/
+theorem chainsMap_prodMap_f_comp_chainsCross {X₁ : Type v} {X₁' : Type w} [TopologicalSpace X₁]
+    [TopologicalSpace X₁'] {p q n : ℕ} (h : p + q = n) (f : C(X, X₁)) (f' : C(X', X₁')) :
+    ((chainsMap R (f.prodMap f')).f n).hom ∘ₗ chainsCross Y Y' X X' R p q n h =
+      chainsCross Y Y' X₁ X₁' R p q n h ∘ₗ
+        TensorProduct.map ((chainsMap R f).f p).hom ((chainsMap R f').f q).hom := by
+  refine chains_tensor_hom_ext fun a b => ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, TensorProduct.map_tmul, chainsCross_tmul_tmul,
+    chainsMap_f_chainsXIso_inv, chainsMap_f_chainsXIso_inv, chainsMap_f_chainsXIso_inv,
+    LinearMap.baseChange_tmul, LinearMap.baseChange_tmul, LinearMap.baseChange_tmul,
+    chainsCross_tmul_tmul, ← LinearMap.comp_apply ((Y.prod Y').intChainsMap (f.prodMap f') n),
+    intChainsMap_prodMap_comp_intChainsCross, LinearMap.comp_apply, TensorProduct.map_tmul]
+
 section Complex
 
 /-! As for `SymplecticGeometry.MFSet.intChainComplexCross`, Mathlib's monoidal structure on
@@ -540,6 +609,21 @@ theorem chainsProd_f_ιTensorObj_chainsLof_tmul {p q n : ℕ} (h : p + q = n)
   (congrArg (fun φ => φ.hom (chainsLof R g (r ⊗ₜ z) ⊗ₜ chainsLof R g' (s ⊗ₜ w)))
     (ιTensorObj_chainsProd_f p q n h)).trans (chainsCross_chainsLof_tmul h g g' r s z w)
 
+
+/-- **Naturality of the cross product** of complexes of chains over `R` in continuous maps: for
+`f : X → X₁` and `f' : X' → X₁'`, the cross product followed by the map of complexes induced by
+`f × f'` is the tensor product of the maps of complexes induced by `f` and `f'` followed by the
+cross product. -/
+@[reassoc]
+theorem chainsProd_comp_chainsMap {X₁ X₁' : Type} [TopologicalSpace X₁] [TopologicalSpace X₁']
+    (f : C(X, X₁)) (f' : C(X', X₁')) :
+    chainsProd Y Y' X X' R ≫ chainsMap R (f.prodMap f') =
+      (chainsMap R f ⊗ₘ chainsMap R f') ≫ chainsProd Y Y' X₁ X₁' R := by
+  ext n : 1
+  refine HomologicalComplex.mapBifunctor.hom_ext fun p q h => ?_
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ιTensorObj_chainsProd_f_assoc,
+    HomologicalComplex.ι_tensorHom_f_assoc, ιTensorObj_chainsProd_f]
+  exact ModuleCat.hom_ext (chainsMap_prodMap_f_comp_chainsCross h f f')
 end Complex
 
 end Ring
