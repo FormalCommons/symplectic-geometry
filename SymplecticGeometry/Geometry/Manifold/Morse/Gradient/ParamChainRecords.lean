@@ -83,6 +83,10 @@ points where the piece breaks there, as `Flow.chain_snoc` prolongs a chain.
   replaces its first point and first entrance point by `D.c 1`, or its last exit point by
   `D.c (n + 1)` (`SymplecticGeometry.BoxChainData.replaceEnds`), which changes the orbits of the
   chain only above `f xs'` or below `f ye'`.
+* `SymplecticGeometry.BoxChainData.chainLevelPoints_mem_chainOrbits_replaceEnds`: the step of
+  the last proof for one level: for such a chain, the point on a level strictly between `f ye'`
+  and `f xs'` that is not a critical value lies on that level and on the orbits of
+  `D.replaceEnds bs be c`.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.mem_paramChains_and_runsAlongBroken`: the
   chains of such a chart, for the chart of the induction (`BoxChainData.IsGluingTower`), are
   chains of the induction and run along broken trajectories.
@@ -872,6 +876,32 @@ theorem exists_mem_chainOrbits_apply_eq_of_mem_pieceChains (hΦ : D.ReadsFlow)
     (D.chainEnd_replaceEnds_mem_stableSet hcritₙ bs hrun.exit_last_mem_stableSet) hv hvc
   exact ⟨m, D.chainOrbits_replaceEnds_subset hcrit₁ hcritₙ bs be c hm, hfm⟩
 
+/-- **The record of a chain lies on the orbits of the chain with replaced ends.** Let `c` be a
+chain through `n + 1` boxes along any piece sets (`BoxChainData.pieceChains`), whose boxes sit at
+critical points, and which runs along a broken trajectory between its ends
+(`BoxChainData.RunsAlongBroken`): `xs' = D.c 1` if `bs` and `xs' = xs` otherwise, and
+`ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise. On a level `lv i` strictly between `f ye'`
+and `f xs'` that is not a critical value of `f`, the point of `c` lies on the orbits of
+`D.replaceEnds bs be c` and on the level `lv i`. -/
+theorem chainLevelPoints_mem_chainOrbits_replaceEnds (hΦ : D.ReadsFlow)
+    {P : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)} {I : Set ℝ}
+    {c : Chains M (n + 1)} (hc : c ∈ D.pieceChains P I (n + 1))
+    (hcrit : ∀ j : Fin (n + 1), D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
+    {bs be : Bool} {xs ye : M} (hrun : D.RunsAlongBroken c bs be xs ye)
+    {i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))}
+    (hi : ∀ m ∈ criticalPoints 𝓘(ℝ, E) f, f m ≠ lv i) :
+    D.chainLevelPoints c lv (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i ∈
+        D.chainOrbits (D.replaceEnds bs be c) ∧
+      f (D.chainLevelPoints c lv (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i) =
+        lv i := by
+  obtain ⟨hmem, hfw⟩ := D.chainLevelPoints_spec (a := f (cond be (D.c (n + 1)) ye))
+    (b := f (cond bs (D.c 1) xs)) (i := i)
+    (D.exists_mem_chainOrbits_apply_eq_of_mem_pieceChains hΦ hc hcrit hrun
+      (Ioo_subset_Icc_self i.property) hi)
+  exact ⟨D.mem_chainOrbits_replaceEnds_of_mem_pieceChains hc
+    hrun.entrance_zero_mem_stableSet hrun.exit_last_mem_unstableSet hmem
+    (by rw [hfw]; exact i.property), hfw⟩
+
 /-- **The points of a chain on the levels between its ends record a broken trajectory.** Let `c`
 be a chain through `n + 1` boxes along any piece sets (`BoxChainData.pieceChains`), whose boxes sit
 at critical points `D.c (j + 1)`, and which runs along a broken trajectory between its ends
@@ -901,14 +931,7 @@ theorem chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains (hΦ : D.R
   have hĉp := D.fst_replaceEnds_mem_unstableSet hcrit₁ be hrun.fst_mem_unstableSet
   have hĉr := D.chainEnd_replaceEnds_mem_stableSet hcritₙ bs hrun.exit_last_mem_stableSet
   refine D.mem_brokenTrajectorySpace_of_mem_chainOrbits hĉT (fun j ↦ hcrit j) hĉpiece hĉp hĉr hne
-    hlv fun i ↦ ?_
-  obtain ⟨hmem, hfw⟩ := D.chainLevelPoints_spec (a := f (cond be (D.c (n + 1)) ye))
-    (b := f (cond bs (D.c 1) xs)) (i := i)
-    (D.exists_mem_chainOrbits_apply_eq_of_mem_pieceChains hΦ hc hcrit hrun
-      (Ioo_subset_Icc_self i.property) (hlv i))
-  exact ⟨D.mem_chainOrbits_replaceEnds_of_mem_pieceChains hc
-    hrun.entrance_zero_mem_stableSet hrun.exit_last_mem_unstableSet hmem
-    (by rw [hfw]; exact i.property), hfw⟩
+    hlv fun i ↦ D.chainLevelPoints_mem_chainOrbits_replaceEnds hΦ hc hcrit hrun (hlv i)
 
 end ReadsFlow
 

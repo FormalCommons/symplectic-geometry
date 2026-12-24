@@ -757,13 +757,6 @@ theorem flagPointToward_cylinders_of_lt_attachedIndex {i : Fin (D.length + 1)} {
   rw [TreeCurve.isBetween_iff_flagPointToward_ne h1.symm hv, not_ne_iff] at hb
   rw [← hb, ← TreeCurve.pointToward_of_fst_ne h1, pointToward_cylinders_one]
 
-/-- Out of the cylinder to which a component `v` that is not a cylinder is attached, some branch of
-the dual tree lies on the path toward `v`. -/
-theorem exists_crosses_attachedCylinder {v : D.V} (hv : v ∉ range D.cylinders) :
-    ∃ e, (serreGraph D.data).src e = D.attachedCylinder v ∧
-      (serreGraph D.data).Crosses (D.attachedCylinder v) v e :=
-  TreeCurve.exists_crosses_of_ne (D.ne_attachedCylinder hv).symm
-
 /-- **The point of attachment of a component.** For a component `v` that is not a cylinder, the
 flag point, on the cylinder to which `v` is attached, of the branch of the dual tree out of that
 cylinder toward `v` (`attachmentPoint_eq_flagPoint`). On a cylinder its value `∞` carries no
@@ -789,12 +782,13 @@ which a component `v` that is not a cylinder is attached, the point of attachmen
 the projection of either mark. -/
 theorem attachmentPoint_ne_pointToward {v : D.V} (hv : v ∉ range D.cylinders) (l : Fin 2) :
     D.attachmentPoint v ≠ D.pointToward (D.attachedCylinder v) l := by
-  obtain ⟨e, hs, he⟩ := D.exists_crosses_attachedCylinder hv
-  rw [D.attachmentPoint_eq_flagPoint hs he, ne_comm, Ne, TreeCurve.pointToward_eq_flagPoint_iff hs]
+  have hne := (D.ne_attachedCylinder hv).symm
+  rw [attachmentPoint_def, ← TreeCurve.flagPoint_dartToward hne, ne_comm, Ne,
+    TreeCurve.pointToward_eq_flagPoint_iff (TreeCurve.src_dartToward hne)]
   intro hl
-  -- The branch `e` would be crossed in both directions from the mark to `v`.
+  -- The branch toward `v` would be crossed in both directions from the mark to `v`.
   have hm := D.isBetween_fst_marking_attachedCylinder v l
-  exact (hm.crosses_of_crosses_right he).not_crosses_rev
+  exact (hm.crosses_of_crosses_right (TreeCurve.crosses_dartToward hne)).not_crosses_rev
     (hm.crosses_of_crosses_left (SerreGraph.crosses_rev.2 hl))
 
 /-- The point of attachment of a component that is not a cylinder is not `0`. -/
@@ -857,11 +851,12 @@ private theorem attached_tgt_of_crosses {e : (serreGraph D.data).E}
     (D.isBetween_fst_marking_attachedCylinder ((serreGraph D.data).src e) l)
   have hc := D.attachedCylinder_eq_of_isBetween (D.isBetween_attachedCylinder _) (hm 0) (hm 1)
   refine ⟨hc, fun hv ↦ ?_⟩
-  obtain ⟨f, hfs, hf⟩ := D.exists_crosses_attachedCylinder hv
+  have hne := (D.ne_attachedCylinder hv).symm
   have hst := (h 0).isBetween_src.trans_left_right
     (D.isBetween_fst_marking_attachedCylinder ((serreGraph D.data).src e) 0)
-  rw [D.attachmentPoint_eq_flagPoint hfs hf]
-  exact D.attachmentPoint_eq_flagPoint (hfs.trans hc.symm) (hc ▸ hst.crosses_of_crosses_left hf)
+  rw [attachmentPoint_def (v := (serreGraph D.data).src e),
+    attachmentPoint_def (v := (serreGraph D.data).tgt e), hc]
+  exact TreeCurve.flagPointToward_eq_of_isBetween hne hst
 
 /-- A step of `attachedCylinder_tgt` and `attachmentPoint_tgt`: the two ends of a branch out of a
 component that is not a cylinder are attached to the same cylinder, and at the same point if
