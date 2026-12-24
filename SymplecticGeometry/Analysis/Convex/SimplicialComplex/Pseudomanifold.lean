@@ -32,7 +32,10 @@ counts the `k`-simplices of `L` that contain `τ`, its cofacets
 
 Hence if every `(k - 1)`-simplex of `K` lies in one or two `k`-simplices, so does every
 `(k - 1)`-simplex of `L`. Read on the vertex schemes, this is the condition `ncard_cofacets` of
-`PreAbstractSimplicialComplex.IsPseudomanifold`.
+`PreAbstractSimplicialComplex.IsPseudomanifold`. The converse holds too: each `(k - 1)`-simplex
+`ρ` of `K` has its cofacet count read off a `(k - 1)`-simplex of `L` whose convex hull lies in
+that of `ρ`, which exists because the `(k - 1)`-simplices of `L` inside the convex hull of `ρ`
+cover it.
 
 The convex hull of each `k`-simplex `t` of `L` lies in that of exactly one `k`-simplex `σ` of `K`:
 the open simplex of `t` lies in that of `σ`, which meets the convex hull of no other face of `K`
@@ -81,6 +84,12 @@ and the carrier vertex map sends every vertex of `t` into that carrier.
   `(k - 1)`-simplex of `L` lies in one or two `k`-simplices if those of `K` do.
 * `Geometry.SimplicialComplex.IsSubdivision.ncard_cofacets_vertexScheme_eq_one_or_two`: the same
   on the vertex schemes.
+* `Geometry.SimplicialComplex.IsSubdivision.exists_ncard_cofacets_eq`: each `(k - 1)`-simplex of
+  `K` has as many cofacets as a `(k - 1)`-simplex of `L` inside its convex hull.
+* `Geometry.SimplicialComplex.IsSubdivision.forall_ncard_cofacets_eq_one_or_two_iff` and
+  `Geometry.SimplicialComplex.IsSubdivision.forall_ncard_cofacets_vertexScheme_eq_one_or_two_iff`:
+  with the converse, every `(k - 1)`-simplex of `L` lies in one or two `k`-simplices exactly when
+  every `(k - 1)`-simplex of `K` does, on the complexes and on the vertex schemes.
 * `Geometry.SimplicialComplex.IsSubdivision.mem_pseudomanifoldBoundary_iff`: the faces of the
   boundary subcomplex of `L` are those whose convex hulls lie in the underlying space of the
   boundary subcomplex of `K`.
@@ -123,6 +132,22 @@ theorem ncard_cofacets_vertexScheme (K : SimplicialComplex 𝕜 E) (k : ℕ)
   rw [Finset.map_eq_image, Function.Embedding.coe_subtype,
     ← PreAbstractSimplicialComplex.ncard_cofacets_map_image Subtype.val_injective,
     map_val_vertexScheme]
+
+/-- A property of the cofacet counts of the faces with `k` vertices holds on the vertex scheme of
+a geometric complex `K` exactly when it holds on `K`. -/
+theorem forall_ncard_cofacets_vertexScheme_iff (K : SimplicialComplex 𝕜 E) (k : ℕ)
+    (P : ℕ → Prop) :
+    (∀ ρ ∈ K.vertexScheme.toPreAbstractSimplicialComplex, ρ.card = k →
+      P (K.vertexScheme.toPreAbstractSimplicialComplex.cofacets k ρ).ncard) ↔
+      ∀ ρ ∈ K.faces, ρ.card = k → P (K.cofacets k ρ).ncard := by
+  constructor
+  · intro hP ρ hρ hρk
+    obtain ⟨ρ', hρ', rfl⟩ := mem_faces_iff_exists_mem_vertexScheme.1 hρ
+    rw [← ncard_cofacets_vertexScheme]
+    exact hP ρ' hρ' (by rwa [Finset.card_map] at hρk)
+  · intro hP ρ hρ hρk
+    rw [ncard_cofacets_vertexScheme]
+    exact hP _ (mem_vertexScheme_iff.1 hρ) (by rw [Finset.card_map, hρk])
 
 /-- Two faces of the vertex scheme of a geometric complex `K` are joined by a chain of faces with
 `k + 1` vertices, consecutive ones sharing a face with `k` vertices, exactly when the corresponding
@@ -307,14 +332,62 @@ theorem IsSubdivision.ncard_cofacets_vertexScheme_eq_one_or_two (h : L.IsSubdivi
         (K.vertexScheme.toPreAbstractSimplicialComplex.cofacets k ρ).ncard = 2) :
     ∀ τ ∈ L.vertexScheme.toPreAbstractSimplicialComplex, τ.card = k →
       (L.vertexScheme.toPreAbstractSimplicialComplex.cofacets k τ).ncard = 1 ∨
-        (L.vertexScheme.toPreAbstractSimplicialComplex.cofacets k τ).ncard = 2 := by
-  intro τ hτ hτk
-  rw [ncard_cofacets_vertexScheme]
-  refine h.ncard_cofacets_eq_one_or_two hL hK (fun ρ hρ hρk => ?_)
-    (mem_vertexScheme_iff.1 hτ) (by rw [Finset.card_map, hτk])
-  obtain ⟨ρ', hρ', rfl⟩ := mem_faces_iff_exists_mem_vertexScheme.1 hρ
-  rw [← ncard_cofacets_vertexScheme]
-  exact hK' ρ' hρ' (by rwa [Finset.card_map] at hρk)
+        (L.vertexScheme.toPreAbstractSimplicialComplex.cofacets k τ).ncard = 2 :=
+  (forall_ncard_cofacets_vertexScheme_iff L k fun n => n = 1 ∨ n = 2).2 fun _ hτ hτk =>
+    h.ncard_cofacets_eq_one_or_two hL hK
+      ((forall_ncard_cofacets_vertexScheme_iff K k fun n => n = 1 ∨ n = 2).1 hK') hτ hτk
+
+/-- **A codimension-one face of `K` has the cofacet count of a face of a subdivision.** Let `L`
+be a locally finite subdivision of a pure `k`-dimensional complex `K`, and `ρ` a face of `K` with
+`k` vertices. Then some face of `L` with `k` vertices, whose convex hull lies in that of `ρ`, lies
+in as many `k`-simplices of `L` as `ρ` lies in `k`-simplices of `K`. -/
+theorem IsSubdivision.exists_ncard_cofacets_eq (h : L.IsSubdivision K)
+    (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E)) (hK : K.IsPure k)
+    (hρ : ρ ∈ K.faces) (hρk : ρ.card = k) :
+    ∃ τ ∈ L.faces, τ.card = k ∧ convexHull ℝ (τ : Set E) ⊆ convexHull ℝ (ρ : Set E) ∧
+      (L.cofacets k τ).ncard = (K.cofacets k ρ).ncard := by
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 :=
+    Nat.exists_eq_add_one.2 (hρk ▸ (K.nonempty_of_mem_faces hρ).card_pos)
+  -- A vertex of `ρ` lies in the convex hull of a face of `L` with `k` vertices inside `ρ`.
+  obtain ⟨x, hx⟩ := K.nonempty_of_mem_faces hρ
+  obtain ⟨τ, ⟨hτ, hτk, hτρ⟩, -⟩ := mem_iUnion₂.1 <|
+    h.convexHull_subset_biUnion_card_eq hL hρ hρk (subset_convexHull ℝ _ hx)
+  exact ⟨τ, hτ, hτk, hτρ, h.ncard_cofacets_eq_of_convexHull_subset hL hK hτ hτk hρ hρk hτρ⟩
+
+/-- **The cofacet condition of pseudomanifolds holds on a subdivision exactly when it holds on
+the complex.** Let `L` be a locally finite subdivision of a pure `k`-dimensional complex `K`. Every
+face of `L` with `k` vertices lies in one or two `k`-simplices of `L` if and only if every face of
+`K` with `k` vertices lies in one or two `k`-simplices of `K`. The direction from `L` to `K` is read
+off `IsSubdivision.exists_ncard_cofacets_eq`; the direction from `K` to `L` is
+`IsSubdivision.ncard_cofacets_eq_one_or_two`. -/
+theorem IsSubdivision.forall_ncard_cofacets_eq_one_or_two_iff (h : L.IsSubdivision K)
+    (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E)) (hK : K.IsPure k) :
+    (∀ τ ∈ L.faces, τ.card = k → (L.cofacets k τ).ncard = 1 ∨ (L.cofacets k τ).ncard = 2) ↔
+      ∀ ρ ∈ K.faces, ρ.card = k → (K.cofacets k ρ).ncard = 1 ∨ (K.cofacets k ρ).ncard = 2 := by
+  refine ⟨fun hL' ρ hρ hρk => ?_, fun hK' _ hτ hτk =>
+    h.ncard_cofacets_eq_one_or_two hL hK hK' hτ hτk⟩
+  obtain ⟨τ, hτ, hτk, -, he⟩ := h.exists_ncard_cofacets_eq hL hK hρ hρk
+  rw [← he]
+  exact hL' τ hτ hτk
+
+/-- **The cofacet condition of pseudomanifolds holds on a subdivision exactly when it holds on
+the complex, on the vertex schemes.** Let `L` be a locally finite subdivision of a pure
+`k`-dimensional complex `K`. Every `(k - 1)`-simplex of the vertex scheme of `L` lies in one or two
+of its `k`-simplices if and only if every `(k - 1)`-simplex of the vertex scheme of `K` does: the
+condition `ncard_cofacets` of `PreAbstractSimplicialComplex.IsPseudomanifold` holds on one vertex
+scheme exactly when it holds on the other. -/
+theorem IsSubdivision.forall_ncard_cofacets_vertexScheme_eq_one_or_two_iff
+    (h : L.IsSubdivision K)
+    (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E)) (hK : K.IsPure k) :
+    (∀ τ ∈ L.vertexScheme.toPreAbstractSimplicialComplex, τ.card = k →
+      (L.vertexScheme.toPreAbstractSimplicialComplex.cofacets k τ).ncard = 1 ∨
+        (L.vertexScheme.toPreAbstractSimplicialComplex.cofacets k τ).ncard = 2) ↔
+      ∀ ρ ∈ K.vertexScheme.toPreAbstractSimplicialComplex, ρ.card = k →
+        (K.vertexScheme.toPreAbstractSimplicialComplex.cofacets k ρ).ncard = 1 ∨
+          (K.vertexScheme.toPreAbstractSimplicialComplex.cofacets k ρ).ncard = 2 :=
+  (forall_ncard_cofacets_vertexScheme_iff L k fun n => n = 1 ∨ n = 2).trans <|
+    (h.forall_ncard_cofacets_eq_one_or_two_iff hL hK).trans
+      (forall_ncard_cofacets_vertexScheme_iff K k fun n => n = 1 ∨ n = 2).symm
 
 /-- **The pseudomanifold boundary of a subdivision.** Let `L` be a locally finite subdivision of a
 pure `k`-dimensional complex `K`. A face of `L` lies in the boundary subcomplex of `L`, as a
