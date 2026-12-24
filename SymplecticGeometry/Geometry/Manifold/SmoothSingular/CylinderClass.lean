@@ -51,7 +51,9 @@ equalities of the loops (`area_cast`), and the area of a concatenation along a c
 loops is the sum of the areas (`area_chain`). It is `0` on the class `ofEq h` of an equality of
 loops (`area_ofEq`), and on the cylinder of the constant loops along a path
 (`area_mk_toHomotopyConst`), computed on a smooth path homotopic to it
-(`Path.exists_homotopic_contMDiff_extend`), whose cylinder depends on one coordinate only.
+(`Path.exists_homotopic_contMDiff_extend`), whose cylinder depends on one coordinate only: for a
+smooth curve `ℓ`, the map `(s, t) ↦ ℓ s` is a smooth cylinder between constant loops
+(`TauCeti.isSmoothCylinder_comp_fst`).
 Gluing goes through Tau Ceti's `TauCeti.rectangleTrans` and
 `TauCeti.rectangleIntegral_rectangleTrans`, reversal through
 `TauCeti.rectangleIntegral_comp_prodMap_one_sub`. The area is a total function: it is `0` when
@@ -92,6 +94,21 @@ public section
 
 open Set TauCeti
 open scoped Manifold ContDiff
+
+namespace TauCeti
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+
+/-- **The cylinder of constant loops along a smooth curve.** For a smooth curve `ℓ : ℝ → M`, the
+map `(s, t) ↦ ℓ s` is a smooth cylinder from a loop `γ₀` that is constant at `ℓ 0` to a loop `γ₁`
+that is constant at `ℓ 1` on `[0, 1]`. -/
+theorem isSmoothCylinder_comp_fst {ℓ : ℝ → M} (hℓ : ContMDiff 𝓘(ℝ) I ∞ ℓ) {γ₀ γ₁ : ℝ → M}
+    (h₀ : ∀ t, ℓ 0 = γ₀ t) (h₁ : ∀ t ∈ Icc (0 : ℝ) 1, ℓ 1 = γ₁ t) :
+    IsSmoothCylinder I γ₀ γ₁ (ℓ ∘ Prod.fst) :=
+  IsSmoothCylinder.mk (hℓ.comp contDiff_fst.contMDiff) h₀ h₁ fun _ _ ↦ rfl
+
+end TauCeti
 
 namespace ContinuousMap.Homotopy
 
@@ -337,8 +354,7 @@ theorem area_mk_toHomotopyConst (σ : closedForms I M 2) {m m' : M} (ℓ : Path 
       (fun t _ ↦ P.apply_one t))
   have hu : IsSmoothCylinder I (fun t : ℝ ↦ ContinuousMap.const (AddCircle (1 : ℝ)) m t)
       (fun t : ℝ ↦ ContinuousMap.const (AddCircle (1 : ℝ)) m' t) (ℓ'.extend ∘ Prod.fst) :=
-    IsSmoothCylinder.mk (hℓ'.comp contDiff_fst.contMDiff) (fun _ ↦ ℓ'.extend_zero)
-      (fun _ _ ↦ ℓ'.extend_one) fun _ _ ↦ rfl
+    isSmoothCylinder_comp_fst hℓ' (fun _ ↦ ℓ'.extend_zero) fun _ _ ↦ ℓ'.extend_one
   rw [hclass, area_eq σ hu (fun s _ ↦ (ℓ'.extend_extends' s).symm) rfl,
     rectangleIntegral_comp_fst]
 

@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.FirstOrder
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Deriv.Basic
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.SphereAntilinearDeriv
+import SymplecticGeometry.Geometry.Symplectic.StableMap.SectionDeriv
 import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 
 /-!
@@ -45,11 +45,12 @@ linearization with a real Cauchy–Riemann operator that the motion of the marks
 
 ## Proof
 
-The mark terms are the case, with the constant family of points of the simplex at the point of
-attachment, of `Floer.JHSimplex.hasDerivAt_sectionInChart_sum_complexAntilinearPart`
-(`Thickening/Regular/SphereAntilinearDeriv.lean`): on a disjoint union of spheres, the chart
-reading of a finite sum of antilinear parts of terms whose readings in the trivialization vanish
-at `0` has there the derivative given by the antilinear parts of their derivatives. Off the
+The mark terms are a case of `StableMap.hasDerivAt_sectionInChart_sum_complexAntilinearPart`:
+the chart reading of a finite sum of antilinear parts of terms whose readings in the
+trivialization vanish at `0` has there the derivative given by the antilinear parts of their
+derivatives. Here the structure is that of the simplex at the point of attachment, constant in
+`τ`, and continuous in tangent coordinates
+(`Floer.JHSimplex.continuousAt_inCoordinates_toEndomorphism_J`). Off the
 segment of a datum its term vanishes; on it, the reading of the mark term vanishes at `τ = 0`,
 since the marks do not move at `x`, and has the derivative of
 `Floer.ThickenedTrajectory.Variation.hasDerivAt_markTerm_e`.
@@ -173,16 +174,28 @@ theorem hasDerivAt_sectionInChart_sphereMarkTerms (z : OnePoint ℂ) :
   have hγ : MDifferentiableAt 𝓘(ℝ) I γ 0 :=
     (v.contMDiff_u_apply (x.domain.spherePoint ha z)).mdifferentiableAt (by simp)
   have hDα := v.hasDerivAt_trivializationAt_segmentSphereTerm w ha z
-  exact σ.hasDerivAt_sectionInChart_sum_complexAntilinearPart
-    (V := {a // a ∉ range x.domain.cylinders})
-    (u := fun τ w' ↦ v.u τ (x.domain.spherePoint w'.1.prop w'.2)) (p := ⟨⟨a, ha⟩, z⟩)
-    hγ.continuousAt continuous_const
-    (fun α τ w' ↦ x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦
-      (x.markTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z'
-        (v.u τ (x.domain.spherePoint w'.1.prop w'.2))).toLinearMap) w'.1.val w'.2)
-    (fun α ↦ x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦
-      (x.markTermIn w α (x.e α) z' (γ 0) (v.markVelocity α)).toLinearMap) a z)
-    (fun α ↦ (hDα α).1) (fun α ↦ (hDα α).2)
+  -- The structure `J_a` at `γ τ`, read in the tangent coordinates at `γ 0`, is continuous at `0`.
+  have hJ := σ.continuousAt_inCoordinates_toEndomorphism_J (c := fun _ : ℝ ↦
+    (x.flowLine (x.domain.attachedIndex a)).curve
+      (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1) continuousAt_const hγ.continuousAt
+  -- The operator is stated with `almostComplexStructureAt`, the lemma with `toEndomorphism`.
+  simpa only [← SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap] using
+    StableMap.hasDerivAt_sectionInChart_sum_complexAntilinearPart
+      (C := fun _ : {a // a ∉ range x.domain.cylinders} ↦ OnePoint ℂ)
+      (u := fun τ w' ↦ v.u τ (x.domain.spherePoint w'.1.prop w'.2)) (z := ⟨⟨a, ha⟩, z⟩)
+      hγ.continuousAt
+      (fun w' ↦ ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
+        (OnePoint ℂ)).almostComplexStructureAt w'.2).toLinearMap)
+      (fun τ w' ↦ (σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).toEndomorphism
+          (v.u τ (x.domain.spherePoint w'.1.prop w'.2)))
+      hJ
+      (fun α τ w' ↦ x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦
+        (x.markTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z'
+          (v.u τ (x.domain.spherePoint w'.1.prop w'.2))).toLinearMap) w'.1.val w'.2)
+      (fun α ↦ x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦
+        (x.markTermIn w α (x.e α) z' (γ 0) (v.markVelocity α)).toLinearMap) a z)
+      (fun α ↦ (hDα α).1) (fun α ↦ (hDα α).2)
 
 /-- **The derivative of the mark terms on a sphere at a frozen structure.** Let `v` be a
 variation of `x`, `a` a sphere of its domain and `J_a` the structure of the flow line at the point
