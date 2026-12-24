@@ -235,7 +235,8 @@ at a nondegenerate critical point `c`, and give `B.stable` and `B.unstable` the 
 `g` at `c`. Then there is `r₀ > 0` such that for every `r ≤ r₀`, if `z` and `z'` lie in the box
 `closedBall 0 r ×ˢ closedBall 0 r` of `B.stable × B.unstable` and the negative gradient flow
 carries `B.read z` to `B.read z'` in time `t`, then at every time `s ∈ [0, t]` the orbit of
-`B.read z` is `B.read y` for some `y` in the same box. -/
+`B.read z` is `B.read y` for some `y` in the same box with `B.addL y ∈ B.q.target`, so that the
+orbit point lies in the chart's image of the box. -/
 theorem exists_pos_forall_exists_mem_box_of_negGradientFlow_read_eq
     (B : NegGradientBoxChart g hf c) (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -244,7 +245,7 @@ theorem exists_pos_forall_exists_mem_box_of_negGradientFlow_read_eq
       ∀ z' ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r, ∀ t,
       negGradientFlow g hf t (B.read z) = B.read z' →
       ∀ s ∈ Icc 0 t, ∃ y ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r,
-        negGradientFlow g hf s (B.read z) = B.read y := by
+        B.addL y ∈ B.q.target ∧ negGradientFlow g hf s (B.read z) = B.read y := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   let ι : E ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c := (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
   -- A pair lies in the box of radius `r` exactly when its image `v` under `B.addL` has both
@@ -265,7 +266,8 @@ theorem exists_pos_forall_exists_mem_box_of_negGradientFlow_read_eq
   obtain ⟨hsrc, h₁, h₂⟩ := h r hr _ _ t hz.1 hz.2 hz'.1 hz'.2 hzz' s hst
   rw [read_def]
   exact ⟨B.addLEquiv.symm (B.q (negGradientFlow g hf s (B.q.symm (B.addL z)))),
-    (hbox r _).2 ⟨h₁, h₂⟩, (B.read_eq_of_addL_eq_apply hsrc (B.addL_addLEquiv_symm _)).symm⟩
+    (hbox r _).2 ⟨h₁, h₂⟩, by simpa using B.q.map_source hsrc,
+    (B.read_eq_of_addL_eq_apply hsrc (B.addL_addLEquiv_symm _)).symm⟩
 
 end NegGradientBoxChart
 
