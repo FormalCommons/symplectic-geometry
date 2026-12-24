@@ -498,7 +498,7 @@ theorem brokenTrajectoryLevelPoint_eq_of_forall_apply_flow
   rw [hrec i t ht] at hL
   have hm : ∃ s, φ s (φ t y) ≠ φ t y := by simpa [← mem_periods] using hmove
   have := brokenTrajectoryLevelPoint_apply_flow hf hstrict hdense hw (hL ▸ hm) (-t)
-  rwa [hL, ← Flow.map_add, neg_add_cancel, Flow.map_zero_apply] at this
+  rwa [hL, Flow.map_neg_apply_map] at this
 
 /-- **A point of a recorded broken trajectory that the flow moves lies on a trajectory between two
 of its rest points.** If `w` records a broken trajectory from `p` to `r` on levels dense between

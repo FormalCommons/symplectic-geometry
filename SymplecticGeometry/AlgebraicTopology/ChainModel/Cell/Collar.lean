@@ -70,7 +70,10 @@ faces has a collar. This is the conclusion of the collaring theorem of PL topolo
 of his MF-sets to be PL manifolds with cells, for which it holds, and his proof of Lemma 8.7.7
 uses it to extend triangulations from the boundary of a cell over the cell. Here:
 
-* collars are carried along isomorphisms of cells (`SymplecticGeometry.PLCell.BoundaryCollar.map`),
+* collars are carried along piecewise-linear homeomorphisms that map the boundary onto the
+  boundary (`SymplecticGeometry.PLCell.BoundaryCollar.mapPLHomeomorph`), whatever they do to the
+  other strata, and in particular along isomorphisms of cells
+  (`SymplecticGeometry.PLCell.BoundaryCollar.map`),
   so collared cells are closed under isomorphisms (`SymplecticGeometry.PLCell.IsCollared.of_iso`),
   in particular under passing to the cell of a retriangulation
   (`SymplecticGeometry.OrderedTriangulation.Retriangulation.isCollared_toPLCell`);
@@ -86,9 +89,13 @@ uses it to extend triangulations from the boundary of a cell over the cell. Here
 
 * `SymplecticGeometry.PLCell.boundary`, `SymplecticGeometry.PLCell.boundaryTriangulation`: the
   boundary of a cell and its triangulation.
+* `SymplecticGeometry.PLCell.restrictBoundary`: a piecewise-linear homeomorphism that maps the
+  boundary onto the boundary, restricted to the boundaries.
 * `SymplecticGeometry.PLCell.Iso.boundaryPLHomeomorph`: an isomorphism of cells restricted to
   the boundaries, a piecewise-linear homeomorphism.
 * `SymplecticGeometry.PLCell.BoundaryCollar`: collars of the boundary of a cell.
+* `SymplecticGeometry.PLCell.BoundaryCollar.mapPLHomeomorph`: the collar carried along a
+  piecewise-linear homeomorphism that maps the boundary onto the boundary.
 * `SymplecticGeometry.PLCell.BoundaryCollar.map`: the collar carried along an isomorphism.
 * `SymplecticGeometry.PLCell.BoundaryCollar.ofIsEmpty`: the collar of an empty boundary.
 * `SymplecticGeometry.PLCell.BoundaryCollar.push`: the push along a collar.
@@ -236,6 +243,35 @@ theorem isPLMap_boundaryTriangulation_iff {N : Type*} [TopologicalSpace N]
 instance isEmpty_boundary [Subsingleton X.Idx] : IsEmpty X.boundary :=
   ⟨fun x => mem_boundary_iff.mp x.property (Subsingleton.elim _ _)⟩
 
+variable {X} in
+/-- A piecewise-linear homeomorphism `f` between the spaces of two cells that maps the boundary
+onto the boundary, restricted to a piecewise-linear homeomorphism of the boundaries. -/
+def restrictBoundary (f : OrderedTriangulation.PLHomeomorph X.triangulation Y.triangulation)
+    (hf : ∀ x, f x ∈ Y.boundary ↔ x ∈ X.boundary) :
+    OrderedTriangulation.PLHomeomorph X.boundaryTriangulation Y.boundaryTriangulation :=
+  f.restrict X.pseudomanifoldBoundary_top_le (X.boundary_def.trans (X.preimage_Iio ⊤))
+    Y.pseudomanifoldBoundary_top_le (Y.boundary_def.trans (Y.preimage_Iio ⊤)) hf
+
+variable {X} in
+/-- The restriction of a piecewise-linear homeomorphism to the boundaries maps a point as the
+homeomorphism does. -/
+@[simp]
+theorem coe_restrictBoundary_apply
+    (f : OrderedTriangulation.PLHomeomorph X.triangulation Y.triangulation)
+    (hf : ∀ x, f x ∈ Y.boundary ↔ x ∈ X.boundary) (x : X.boundary) :
+    (restrictBoundary f hf x : Y) = f x :=
+  OrderedTriangulation.PLHomeomorph.coe_restrict_apply _ _ _ _ _ _ x
+
+variable {X} in
+/-- The inverse of the restriction of a piecewise-linear homeomorphism to the boundaries maps a
+point as the inverse of the homeomorphism does. -/
+@[simp]
+theorem coe_restrictBoundary_symm_apply
+    (f : OrderedTriangulation.PLHomeomorph X.triangulation Y.triangulation)
+    (hf : ∀ x, f x ∈ Y.boundary ↔ x ∈ X.boundary) (y : Y.boundary) :
+    ((restrictBoundary f hf).symm y : X) = f.symm y :=
+  OrderedTriangulation.PLHomeomorph.coe_restrict_symm_apply _ _ _ _ _ _ y
+
 namespace Iso
 
 variable {X}
@@ -250,18 +286,14 @@ theorem apply_mem_boundary_iff (f : X ⟶ Y) {x : X} : f x ∈ Y.boundary ↔ x 
 boundaries. -/
 def boundaryPLHomeomorph (f : X ⟶ Y) :
     OrderedTriangulation.PLHomeomorph X.boundaryTriangulation Y.boundaryTriangulation :=
-  f.toPLHomeomorph.restrict X.pseudomanifoldBoundary_top_le
-    (X.boundary_def.trans (X.preimage_Iio ⊤)) Y.pseudomanifoldBoundary_top_le
-    (Y.boundary_def.trans (Y.preimage_Iio ⊤)) fun _ => by
-      rw [Iso.coe_toPLHomeomorph, apply_mem_boundary_iff]
+  restrictBoundary f.toPLHomeomorph fun _ => by rw [Iso.coe_toPLHomeomorph, apply_mem_boundary_iff]
 
 /-- The restriction of an isomorphism of cells to the boundaries maps a point as the
 isomorphism does. -/
 @[simp]
 theorem coe_boundaryPLHomeomorph_apply (f : X ⟶ Y) (x : X.boundary) :
     (boundaryPLHomeomorph f x : Y) = f x :=
-  (OrderedTriangulation.PLHomeomorph.coe_restrict_apply _ _ _ _ _ _ x).trans
-    (congrFun (Iso.coe_toPLHomeomorph f) x.val)
+  coe_restrictBoundary_apply _ _ x
 
 /-- The inverse of the restriction of an isomorphism of cells to the boundaries maps a point as
 the inverse isomorphism does. -/
@@ -401,23 +433,41 @@ theorem range_mem_nhdsSet (c : X.BoundaryCollar) : range c ∈ 𝓝ˢ (X.boundar
   · rintro _ ⟨p, rfl⟩
     exact ⟨_, rfl⟩
 
-/-- A collar of the boundary of `X`, carried along an isomorphism of cells `f : X ⟶ Y`: the map
-`(y, t) ↦ f (c (f⁻¹ y, t))`. -/
-def map (f : X ⟶ Y) (c : X.BoundaryCollar) : Y.BoundaryCollar where
-  toFun p := f (c ((Iso.boundaryPLHomeomorph f).symm p.1, p.2))
-  isPLMap' := (Iso.isPLMap f).comp <| c.isPLMap.comp <|
-    (Iso.boundaryPLHomeomorph f).symm.isPLMap_coe.prodMap (OrderedTriangulation.isPLMap_id _)
-  injective' := (EquivLike.injective (ConcreteCategory.hom f)).comp <| c.injective.comp <|
-    (EquivLike.injective (Iso.boundaryPLHomeomorph f).symm).prodMap Function.injective_id
+/-- A collar of the boundary of `X`, carried along a piecewise-linear homeomorphism `f` from the
+space of `X` to that of `Y` that maps the boundary of `X` onto that of `Y`: the map
+`(y, t) ↦ f (c (f⁻¹ y, t))`. The strata of the two cells need not correspond otherwise. -/
+def mapPLHomeomorph (f : OrderedTriangulation.PLHomeomorph X.triangulation Y.triangulation)
+    (hf : ∀ x, f x ∈ Y.boundary ↔ x ∈ X.boundary) (c : X.BoundaryCollar) : Y.BoundaryCollar where
+  toFun p := f (c ((restrictBoundary f hf).symm p.1, p.2))
+  isPLMap' := f.isPLMap_coe.comp <| c.isPLMap.comp <|
+    (restrictBoundary f hf).symm.isPLMap_coe.prodMap (OrderedTriangulation.isPLMap_id _)
+  injective' := (EquivLike.injective f).comp <| c.injective.comp <|
+    (EquivLike.injective (restrictBoundary f hf).symm).prodMap Function.injective_id
   isCollar' := by
     have h := (c.isCollar.comp_homeomorph
-      (Iso.boundaryPLHomeomorph f).symm.toHomeomorph).isOpenEmbedding_comp
-      (ConcreteCategory.hom f).toPLHomeomorph.toHomeomorph.isOpenEmbedding
-    have hval : ((ConcreteCategory.hom f).toPLHomeomorph.toHomeomorph ∘ Subtype.val ∘
-        ⇑(Iso.boundaryPLHomeomorph f).symm.toHomeomorph) = Subtype.val :=
+      (restrictBoundary f hf).symm.toHomeomorph).isOpenEmbedding_comp
+      f.toHomeomorph.isOpenEmbedding
+    have hval : (f.toHomeomorph ∘ Subtype.val ∘ ⇑(restrictBoundary f hf).symm.toHomeomorph) =
+        Subtype.val :=
       funext fun y => by simp
     rw [hval] at h
     exact h
+
+/-- The collar carried along a piecewise-linear homeomorphism maps `(y, t)` to
+`f (c (f⁻¹ y, t))`. -/
+@[simp]
+theorem mapPLHomeomorph_apply
+    (f : OrderedTriangulation.PLHomeomorph X.triangulation Y.triangulation)
+    (hf : ∀ x, f x ∈ Y.boundary ↔ x ∈ X.boundary) (c : X.BoundaryCollar)
+    (p : Y.boundary × Convexity.StdSimplex ℝ (Fin 2)) :
+    c.mapPLHomeomorph f hf p = f (c ((restrictBoundary f hf).symm p.1, p.2)) :=
+  (rfl)
+
+/-- A collar of the boundary of `X`, carried along an isomorphism of cells `f : X ⟶ Y`: the map
+`(y, t) ↦ f (c (f⁻¹ y, t))`. -/
+def map (f : X ⟶ Y) (c : X.BoundaryCollar) : Y.BoundaryCollar :=
+  c.mapPLHomeomorph f.toPLHomeomorph fun _ => by
+    rw [Iso.coe_toPLHomeomorph, Iso.apply_mem_boundary_iff]
 
 /-- The collar carried along an isomorphism maps `(y, t)` to `f (c (f⁻¹ y, t))`. -/
 @[simp]

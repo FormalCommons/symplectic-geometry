@@ -186,8 +186,8 @@ theorem eventually_stableEquivRange_symm_mem_ball_diff {ρ : ℝ} (hρ : 0 < ρ)
     intro h0
     rw [h0, Prod.mk_zero_zero, read_zero] at hTread
     refine hxc ?_
-    rw [← Flow.fixed_of_mem_stableSet (Flow.mem_stableSet.2 hx) (-T), hTread, ← Flow.map_add,
-      neg_add_cancel, Flow.map_zero_apply]
+    rw [← Flow.fixed_of_mem_stableSet (Flow.mem_stableSet.2 hx) (-T), hTread,
+      Flow.map_neg_apply_map]
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- **An orbit read in a subspace has its velocity there.** Let `L` be a continuous linear map,
