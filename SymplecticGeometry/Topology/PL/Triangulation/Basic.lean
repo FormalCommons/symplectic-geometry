@@ -52,7 +52,9 @@ linear there, hence piecewise linear (`OrderedTriangulation.isPLMap_of_mapDomain
 particular, a map that is read as the realization of a simplicial map
 (`OrderedTriangulation.isPLMap_of_realizationMap`); its barycentric coordinates are those of the
 point pushed forward along the map of vertices
-(`OrderedTriangulation.e_symm_val_of_realizationMap`). Products of ordered triangulations, whose
+(`OrderedTriangulation.e_symm_val_of_realizationMap`). An equivalence of vertices that maps one
+triangulating complex onto the other gives such a piecewise-linear homeomorphism
+(`OrderedTriangulation.PLHomeomorph.ofVertexEquiv`). Products of ordered triangulations, whose
 projections, symmetry and associator are maps of this kind, are in
 `SymplecticGeometry/Topology/PL/Triangulation/Prod.lean`.
 
@@ -89,7 +91,7 @@ retriangulations have a common refinement.
   ordered type `ι`, triangulated by the full complex on `ι`.
 * `OrderedTriangulation.IsPLMap`: piecewise-linear maps between triangulated spaces.
 * `OrderedTriangulation.PLHomeomorph`: piecewise-linear homeomorphisms, with `refl`, `symm` and
-  `trans`.
+  `trans`, and `PLHomeomorph.ofVertexEquiv`, given by an equivalence of vertices.
 * `OrderedTriangulation.addCircle`: the circle `AddCircle 1`, triangulated by the boundary of
   the standard `2`-simplex.
 * `OrderedTriangulation.Retriangulation`: retriangulations, with
@@ -145,7 +147,8 @@ proof, the declarations of the same name in the namespace `TauCeti.PLStructure`:
 
 The standard simplex `stdSimplex`, `isTriangulable` and `PLHomeomorph` with its
 API are not taken from Tau Ceti, nor are `isPLMap_const`, `isPLMap_of_mapDomain`,
-`isPLMap_of_realizationMap`, `e_symm_val_of_realizationMap`, the circle and `isPLMap_of_locally`.
+`isPLMap_of_realizationMap`, `e_symm_val_of_realizationMap`, `PLHomeomorph.ofVertexEquiv`, the
+circle and `isPLMap_of_locally`.
 
 ## References
 
@@ -650,6 +653,39 @@ theorem isPLMap_of_realizationMap {s : OrderedTriangulation M} {t : OrderedTrian
     (hf : ∀ y : Realization s.K, f (s.e y) = t.e (φ.realizationMap y)) : s.IsPLMap t f :=
   isPLMap_of_mapDomain φ fun y => by
     rw [e_symm_val_of_realizationMap φ hf, Homeomorph.symm_apply_apply]
+
+namespace PLHomeomorph
+
+/-- The piecewise-linear homeomorphism given by an equivalence `g` of vertices that maps the
+triangulating complex of `s` onto that of `t`: read through the triangulations, it pushes
+barycentric coordinates forward along `g`
+(`OrderedTriangulation.PLHomeomorph.e_symm_ofVertexEquiv_apply_val`). -/
+def ofVertexEquiv {s : OrderedTriangulation M} {t : OrderedTriangulation N} (g : s.ι ≃ t.ι)
+    (hK : s.K.toPreAbstractSimplicialComplex.map g.toEmbedding =
+      t.K.toPreAbstractSimplicialComplex) : PLHomeomorph s t where
+  toHomeomorph := s.e.symm.trans ((realizationEquivOfMapEq hK).trans t.e)
+  isPLMap := isPLMap_of_mapDomain g fun y => by
+    simp only [Homeomorph.trans_apply, Homeomorph.symm_apply_apply,
+      realizationEquivOfMapEq_apply_val]
+
+@[simp]
+theorem ofVertexEquiv_toHomeomorph {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    (g : s.ι ≃ t.ι) (hK : s.K.toPreAbstractSimplicialComplex.map g.toEmbedding =
+      t.K.toPreAbstractSimplicialComplex) :
+    (ofVertexEquiv g hK).toHomeomorph = s.e.symm.trans ((realizationEquivOfMapEq hK).trans t.e) :=
+  (rfl)
+
+/-- Read through the triangulations, `ofVertexEquiv g hK` pushes barycentric coordinates forward
+along `g`. -/
+@[simp]
+theorem e_symm_ofVertexEquiv_apply_val {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    (g : s.ι ≃ t.ι) (hK : s.K.toPreAbstractSimplicialComplex.map g.toEmbedding =
+      t.K.toPreAbstractSimplicialComplex) (x : M) :
+    (t.e.symm (ofVertexEquiv g hK x)).val = Finsupp.mapDomain g (s.e.symm x).val := by
+  rw [← coe_toHomeomorph, ofVertexEquiv_toHomeomorph, Homeomorph.trans_apply,
+    Homeomorph.trans_apply, Homeomorph.symm_apply_apply, realizationEquivOfMapEq_apply_val]
+
+end PLHomeomorph
 
 /-! ### The triangulated circle -/
 
