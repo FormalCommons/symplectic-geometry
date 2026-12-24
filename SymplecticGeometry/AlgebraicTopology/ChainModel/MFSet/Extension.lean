@@ -17,10 +17,7 @@ whose faces at the strata other than the greatest all lie in `T`. Then `T ∪ K`
 taking faces too (`SymplecticGeometry.MFSet.faceIdx_mem_union`). If `Y` is saturated, every
 morphism to `Y` from the sub-MF-set of `Z` on `T` extends to the sub-MF-set on `T ∪ K`
 (`SymplecticGeometry.MFSet.IsSaturated.exists_restrict_union_extension`). This is the step of the
-induction in Pardon's proof of his Lemma 8.7.7 [Pardon2016, §8.7], for an arbitrary `Z`; the case
-of the standard simplicial MF-set is
-`SymplecticGeometry.MFSet.IsSaturated.exists_simplicial_restrict_lt_succ`, whose proof this
-follows.
+induction in Pardon's proof of his Lemma 8.7.7 [Pardon2016, §8.7], for an arbitrary `Z`.
 
 For `k ∈ K` outside `T`, the morphism `boundaryι (Z.cell k) ≫ Z.facesHom k` from the boundary of
 the cell of `k` has its indices in `T`, so composing its lift with the given morphism gives a
@@ -37,9 +34,10 @@ indices (`SymplecticGeometry.MFSet.IsSaturated.exists_comp_eq_of_injective`). Th
 `SymplecticGeometry.MFSet.isoRestrictRange`, a morphism
 `g : A ⟶ Y` is a morphism from the sub-MF-set of `Z` on the range of `ψ`. Adding at step `n` the
 indices of dimension `n`, whose proper faces have smaller dimension, extends it stage by stage,
-and the stages agree, so they form one morphism from `Z`, as in the proof of
-`SymplecticGeometry.MFSet.IsSaturated.nonempty_simplicial_hom`, whose recursion this adapts. For
-`g = 𝟙 Y`, this gives a retraction of `ψ`
+and the stages agree, so they form one morphism from `Z`. For an `A` without indices, this
+gives a morphism from `Z` to `Y`; with `Z` the standard simplicial MF-set, that is
+`SymplecticGeometry.MFSet.IsSaturated.nonempty_simplicial_hom`. For `g = 𝟙 Y`, this gives a
+retraction of `ψ`
 (`SymplecticGeometry.MFSet.IsSaturated.isSplitMono_of_injective`).
 Pardon uses this retraction to fold an MF-set of cylinders back into `Y` in his proof of
 Lemma 8.7.7 [Pardon2016, §8.7].
