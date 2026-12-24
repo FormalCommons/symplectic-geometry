@@ -113,7 +113,7 @@ theorem card_face_simplex_eq (σ : Face (simplex.{u} n).triangulation.K) :
 /-- **The top face of the triangulation of the standard `n`-simplex is unique.** A face of the
 triangulation of the standard `n`-simplex with `n + 1` vertices is the set of all vertices. -/
 theorem coe_eq_univ_of_card_face_simplex_eq {σ : Face (simplex.{u} n).triangulation.K}
-    (h : σ.val.card = n + 1) : σ.val = Finset.univ :=
+    (h : σ.val.card = n + 1) : σ.val = (Finset.univ : Finset (ULift.{u} (Fin (n + 1)))) :=
   Finset.eq_univ_of_card (α := ULift.{u} (Fin (n + 1))) σ.val
     (by rw [h, Fintype.card_ulift, Fintype.card_fin])
 
