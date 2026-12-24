@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEnergy
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbling
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Basic
@@ -131,8 +130,7 @@ private theorem exists_pos_forall_sphere_infty_eq_of_reading (σ : JHSimplex ω 
       ∀ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e
           (fun k y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (IsConvergentRoot z) (fun _ ↦ 0)
           (fun _ ↦ 1) z (m z), T.IsBalanced η →
-        (∀ ⦃a b : T.ι⦄, T.parent a = Option.some b →
-          T.sphere a ∞ = T.sphere b (equivRealProdCLM.symm (T.w a))) ∧
+        T.IsAttached T.sphere ∧
         T.sphere T.root ∞ = w₀ (c (equivRealProdCLM.symm z)) := by
   -- Data uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`.
   obtain ⟨S, c₀, B, -, hS, hF⟩ :=
@@ -144,7 +142,8 @@ private theorem exists_pos_forall_sphere_infty_eq_of_reading (σ : JHSimplex ω 
   obtain ⟨δb, hδb, hroot⟩ :=
     σ.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_onePoint (b := φ ∘ p) he he_inj hw hhol
       hc hV hvint hm hv
-  refine ⟨min δa δb, lt_min hδa hδb, fun χ hχ η hηδ z hz hzV T hT ↦ ⟨fun a b hab ↦ ?_, ?_⟩⟩
+  refine ⟨min δa δb, lt_min hδa hδb, fun χ hχ η hηδ z hz hzV T hT ↦
+    ⟨BubbleLevelTree.isAttached_iff.2 fun a b hab ↦ ?_, ?_⟩⟩
   · exact hatt (p := p ∘ χ) (Ω := ball 0 S) (hηδ.trans_le (min_le_left _ _))
       (hp.comp hχ.tendsto_atTop) (.of_forall fun k ↦ hpC _) isOpen_ball ball_subset_closedBall
       (hS hz)
@@ -163,7 +162,8 @@ private theorem exists_pos_forall_sphere_infty_eq_of_reading (σ : JHSimplex ω 
     have hunit := (hT.unit T.root).2
     rw [T.mass_root] at hunit
     rw [T.sphere_infty]
-    exact (eq_of_tendsto_nhdsNE_of_forall_eq he.continuous he_inj hw₀ hc hV hw₀v hzV
+    have : T2Space M := .of_injective_continuous he_inj he.continuous
+    exact (eq_of_tendsto_nhdsNE_of_forall_eq hw₀ hc hV hw₀v hzV
       (hroot hχ hz hzV hl hunit (hηδ.trans_le (min_le_right _ _)))).symm
 
 /-- **The bubble trees of spheres over the simplex, with their spheres attached.** Under the
@@ -220,16 +220,14 @@ theorem exists_pos_forall_le_exists_strictMono_bubbleTreeSpheres_onePoint
             (fun k y ↦ w (χ k) (equivRealProdCLM.symm y)) (IsConvergentRoot z) (fun _ ↦ 0)
             (fun _ ↦ 1) z (m z),
           T.IsBalanced η ∧ (∀ j, (∀ y y', T.v j y = T.v j y') → 2 ≤ (T.Z j).card) ∧
-          (∀ ⦃a b : T.ι⦄, T.parent a = Option.some b →
-            T.sphere a ∞ = T.sphere b (equivRealProdCLM.symm (T.w a))) ∧
+          T.IsAttached T.sphere ∧
           T.sphere T.root ∞ = w₀ (equivRealProdCLM.symm z)) ∧
       (∀ z ∈ Z', z ∈ V' →
         ∃ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J b₀) e
             (fun k y ↦ w (χ k) (invChart.symm (equivRealProdCLM.symm y))) (IsConvergentRoot z)
             (fun _ ↦ 0) (fun _ ↦ 1) z (m' z),
           T.IsBalanced η ∧ (∀ j, (∀ y y', T.v j y = T.v j y') → 2 ≤ (T.Z j).card) ∧
-          (∀ ⦃a b : T.ι⦄, T.parent a = Option.some b →
-            T.sphere a ∞ = T.sphere b (equivRealProdCLM.symm (T.w a))) ∧
+          T.IsAttached T.sphere ∧
           T.sphere T.root ∞ = w₀ (invChart.symm (equivRealProdCLM.symm z))) := by
   -- A parametrization of the simplex, smooth on an open set and onto from a compact subset, and
   -- parameters of the structures, converging along a subsequence `ψ₀`.
@@ -400,8 +398,7 @@ theorem exists_pos_forall_exists_le_exists_strictMono_bubbleTreeSpheres_sphereMa
                 (fun k y ↦ (x (ψ k)).sphereMap (hv (ψ k)) (g (ψ k) (equivRealProdCLM.symm y)))
                 (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m z),
               T.IsBalanced η ∧ (∀ j, (∀ y y', T.v j y = T.v j y') → 2 ≤ (T.Z j).card) ∧
-              (∀ ⦃a b : T.ι⦄, T.parent a = Option.some b →
-                T.sphere a ∞ = T.sphere b (equivRealProdCLM.symm (T.w a))) ∧
+              T.IsAttached T.sphere ∧
               T.sphere T.root ∞ = w₀ (equivRealProdCLM.symm z)) ∧
           (∀ z ∈ Z', z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹ →
             ∃ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J b₀) e
@@ -409,8 +406,7 @@ theorem exists_pos_forall_exists_le_exists_strictMono_bubbleTreeSpheres_sphereMa
                   (g (ψ k) (invChart.symm (equivRealProdCLM.symm y))))
                 (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m' z),
               T.IsBalanced η ∧ (∀ j, (∀ y y', T.v j y = T.v j y') → 2 ≤ (T.Z j).card) ∧
-              (∀ ⦃a b : T.ι⦄, T.parent a = Option.some b →
-                T.sphere a ∞ = T.sphere b (equivRealProdCLM.symm (T.w a))) ∧
+              T.IsAttached T.sphere ∧
               T.sphere T.root ∞ = w₀ (invChart.symm (equivRealProdCLM.symm z))) := by
   obtain ⟨δ, hδ, H⟩ :=
     exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset σ he he_inj
