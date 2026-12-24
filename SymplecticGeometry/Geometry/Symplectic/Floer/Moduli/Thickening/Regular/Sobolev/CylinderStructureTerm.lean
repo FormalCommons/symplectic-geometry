@@ -39,18 +39,15 @@ cylinder.
 
 ## Main results
 
-* `Floer.ThickenedTrajectory.cylinderStructureL_eq_zero`,
-  `Floer.ThickenedTrajectory.Variation.cylinderStructureTerm_eq_zero`: the map, respectively the
-  vector, is `0` at every point where `J̇` and `Ẋ` both vanish, in every direction, respectively
-  in the direction of the variation.
+* `Floer.ThickenedTrajectory.cylinderStructureL_eq_zero`: the map is `0` at every point where
+  `J̇` and `Ẋ` both vanish in every direction.
 * `Floer.ThickenedTrajectory.eventually_cylinderStructureL_eq_zero_atTop`,
   `Floer.ThickenedTrajectory.eventually_cylinderStructureL_eq_zero_atBot`: the map is `0` at
   `(s, t)` for `s` (respectively `-s`) large, uniformly in `t`, since `J̇` and `Ẋ` vanish there in
   every direction (`Floer.JHSimplex.eventually_flowStructureDeriv_eq_zero_atTop`,
   `Floer.JHSimplex.eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atTop` and their versions
-  at `-∞`). `Floer.ThickenedTrajectory.Variation.eventually_cylinderStructureTerm_eq_zero_atTop`
-  and `Floer.ThickenedTrajectory.Variation.eventually_cylinderStructureTerm_eq_zero_atBot` give
-  the same for the vector.
+  at `-∞`). The vector `Floer.ThickenedTrajectory.Variation.cylinderStructureTerm` is a value
+  of this map, so it vanishes there too.
 
 ## References
 
@@ -184,37 +181,6 @@ def cylinderStructureTerm (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
 theorem cylinderStructureTerm_def (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
     v.cylinderStructureTerm w i z = x.cylinderStructureL w i z (deriv v.χ 0 i) :=
   (rfl)
-
-/-- The motion of the structure and the Hamiltonian on a cylinder vanishes at every point where
-both the derivative of the structure and that of the Hamiltonian vector field vanish. -/
-theorem cylinderStructureTerm_eq_zero {i : Fin (x.domain.length + 1)} {z : ℝ × ℝ}
-    (hJ : σ.flowStructureDeriv z.1 (x.u (x.domain.cylinderPoint i z)) (x.flowLine i 0)
-      (deriv v.χ 0 i) = 0)
-    (hX : σ.flowHamiltonianVectorFieldDeriv z.1 z.2 (x.u (x.domain.cylinderPoint i z))
-      (x.flowLine i 0) (deriv v.χ 0 i) = 0) :
-    v.cylinderStructureTerm w i z = 0 := by
-  rw [cylinderStructureTerm_def, cylinderStructureL_apply, hJ, hX]
-  -- The zero vectors of `E` and of the tangent space agree only by definition, so `rw` cannot
-  -- use `zero_apply` and `map_zero` here.
-  exact sub_eq_zero.2 ((zero_apply _).trans (map_zero _).symm)
-
-/-- **The motion of the structure and the Hamiltonian vanishes near `+∞`.** For `s` large, the
-vector `v.cylinderStructureTerm w i (s, t)` is `0`, for every `t`. -/
-theorem eventually_cylinderStructureTerm_eq_zero_atTop (i : Fin (x.domain.length + 1)) :
-    ∀ᶠ s in atTop, ∀ t, v.cylinderStructureTerm w i (s, t) = 0 :=
-  (x.eventually_cylinderStructureL_eq_zero_atTop w i).mono fun s hs t ↦ by
-    rw [cylinderStructureTerm_def, hs t]
-    -- The zero vectors of `E` and of the tangent space agree only by definition.
-    exact zero_apply _
-
-/-- **The motion of the structure and the Hamiltonian vanishes near `-∞`.** For `-s` large, the
-vector `v.cylinderStructureTerm w i (s, t)` is `0`, for every `t`. -/
-theorem eventually_cylinderStructureTerm_eq_zero_atBot (i : Fin (x.domain.length + 1)) :
-    ∀ᶠ s in atBot, ∀ t, v.cylinderStructureTerm w i (s, t) = 0 :=
-  (x.eventually_cylinderStructureL_eq_zero_atBot w i).mono fun s hs t ↦ by
-    rw [cylinderStructureTerm_def, hs t]
-    -- The zero vectors of `E` and of the tangent space agree only by definition.
-    exact zero_apply _
 
 end Variation
 

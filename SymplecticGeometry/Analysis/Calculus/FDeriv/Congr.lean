@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.Analysis.Calculus.TangentCone.Defs
 import Mathlib.Analysis.Calculus.FDeriv.Congr
+import Mathlib.Analysis.Calculus.FDeriv.Const
 
 /-!
 # Differentials of functions that agree within a set
@@ -20,6 +21,8 @@ with unique derivatives there, as happens on the boundary of a closed quadrant.
 
 * `Filter.EventuallyEq.fderiv_eq_of_nhdsWithin`: two functions differentiable at `q` that agree
   near `q` within a set `s` with unique derivatives at `q` have the same differential at `q`.
+* `Filter.EventuallyEq.fderivWithin_eq_zero_of_mem`: a function that is constant near a point of
+  a set `s`, within `s`, has derivative `0` within `s` there.
 -/
 
 public section
@@ -38,5 +41,13 @@ theorem Filter.EventuallyEq.fderiv_eq_of_nhdsWithin {𝕜 E F : Type*} [Nontrivi
   rw [← hf.fderivWithin hs, ← hg.fderivWithin hs, h.fderivWithin_eq <|
     tendsto_nhds_unique_of_eventuallyEq (hf.continuousAt.mono_left nhdsWithin_le_nhds)
       (hg.continuousAt.mono_left nhdsWithin_le_nhds) h]
+
+/-- A function that is constant near a point `x` of a set `s`, within `s`, has derivative `0`
+within `s` at `x`. -/
+theorem Filter.EventuallyEq.fderivWithin_eq_zero_of_mem {𝕜 E F : Type*}
+    [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F]
+    [NormedSpace 𝕜 F] {s : Set E} {x : E} {f : E → F} {y : F} (h : f =ᶠ[𝓝[s] x] fun _ ↦ y)
+    (hx : x ∈ s) : fderivWithin 𝕜 f s x = 0 := by
+  rw [h.fderivWithin_eq_of_mem hx, fderivWithin_const_apply]
 
 end
