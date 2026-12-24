@@ -63,6 +63,11 @@ these drops add up to `1` in every coordinate.
   the two agree (`Floer.SimplexFlowLine.startVertex_eq_endVertex_iff_forall_apply_eq`), and it
   then stays at `simplexVertex n ℓ.startVertex`
   (`Floer.SimplexFlowLine.startVertex_eq_endVertex_iff_simplexVertex_eq`).
+* `Floer.SimplexFlowLine.eventually_eventually_curveThrough_atTop`,
+  `Floer.SimplexFlowLine.eventually_eventually_curveThrough_atBot`: for `s` (respectively `-s`)
+  large, the lines through all points of the simplex near `ℓ 0` are at time `s` in a given
+  neighbourhood of the end (respectively start) vertex of `ℓ`, though their own vertices may
+  differ from those of `ℓ`.
 * `Floer.SimplexFlowLine.existsUnique_vadd_eq`: two non-constant flow lines with the same end
   vertices and the same ratios differ by exactly one translation.
 * `Floer.SimplexFlowLine.exists_startVertex_eq_endVertex_eq_ratio_eq`: for `b < a`, any ratios in
@@ -419,6 +424,33 @@ theorem tendsto_curve_atBot (ℓ : SimplexFlowLine n) :
 theorem tendsto_curve_atTop (ℓ : SimplexFlowLine n) :
     Tendsto ℓ.curve atTop (𝓝 (simplexVertexPt n ℓ.endVertex)) :=
   tendsto_subtype_rng.2 ℓ.tendsto_atTop
+
+/-- At a fixed time `s`, the point at time `s` of the flow line through a point of the simplex
+tends, as that point tends to `ℓ 0` within the simplex, to the point `ℓ.curve s` of `ℓ`. -/
+theorem tendsto_curveThrough (ℓ : SimplexFlowLine n) (s : ℝ) :
+    Tendsto (curveThrough s) (𝓝[orderPolytope (Fin n)] (ℓ 0)) (𝓝 (ℓ.curve s)) := by
+  have h := ((contDiffOn_coe_curveThrough (k := 0) s).continuousOn (ℓ 0)
+    (ℓ.apply_mem_orderPolytope 0)).tendsto
+  rw [curveThrough_of_mem s (ℓ.apply_mem_orderPolytope 0), through_apply_zero_self] at h
+  exact tendsto_subtype_rng.2 h
+
+/-- A property of the points of the simplex near the end vertex of `ℓ` holds, for `s` large, at
+the points at time `s` of the flow lines through all points of the simplex near `ℓ 0`. -/
+theorem eventually_eventually_curveThrough_atTop (ℓ : SimplexFlowLine n)
+    {p : orderPolytope (Fin n) → Prop} (hp : ∀ᶠ y in 𝓝 (simplexVertexPt n ℓ.endVertex), p y) :
+    ∀ᶠ s in atTop, ∀ᶠ c in 𝓝[orderPolytope (Fin n)] (ℓ 0), p (curveThrough s c) := by
+  obtain ⟨U, hUp, hU, hmem⟩ := eventually_nhds_iff.1 hp
+  filter_upwards [ℓ.tendsto_curve_atTop.eventually (hU.mem_nhds hmem)] with s hs
+  exact ((ℓ.tendsto_curveThrough s).eventually (hU.mem_nhds hs)).mono fun c hc ↦ hUp _ hc
+
+/-- A property of the points of the simplex near the start vertex of `ℓ` holds, for `-s` large,
+at the points at time `s` of the flow lines through all points of the simplex near `ℓ 0`. -/
+theorem eventually_eventually_curveThrough_atBot (ℓ : SimplexFlowLine n)
+    {p : orderPolytope (Fin n) → Prop} (hp : ∀ᶠ y in 𝓝 (simplexVertexPt n ℓ.startVertex), p y) :
+    ∀ᶠ s in atBot, ∀ᶠ c in 𝓝[orderPolytope (Fin n)] (ℓ 0), p (curveThrough s c) := by
+  obtain ⟨U, hUp, hU, hmem⟩ := eventually_nhds_iff.1 hp
+  filter_upwards [ℓ.tendsto_curve_atBot.eventually (hU.mem_nhds hmem)] with s hs
+  exact ((ℓ.tendsto_curveThrough s).eventually (hU.mem_nhds hs)).mono fun c hc ↦ hUp _ hc
 
 /-- A flow line ends at a vertex no larger than the one it starts from. -/
 theorem endVertex_le_startVertex (ℓ : SimplexFlowLine n) : ℓ.endVertex ≤ ℓ.startVertex := by
