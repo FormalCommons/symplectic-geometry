@@ -636,8 +636,8 @@ theorem orientationEquiv_incidence (e : X ⟶ Y) {t s : X.Idx} {t' s' : Y.Idx}
   rw [← lowerStrataTriple_singularHomologyδ_orientationEquivSingularHomology hts' hdim',
     orientationEquivSingularHomology_orientationEquiv e ht htd rfl,
     orientationEquivSingularHomology_orientationEquiv e hs hsd rfl,
-    TopPair.singularHomologyCongrDegreeIso_inv, TopPair.singularHomologyCongrDegreeIso_inv,
-    eqToHom_refl, eqToHom_refl, ModuleCat.hom_id, ModuleCat.hom_id, LinearMap.id_apply,
+    TopPair.singularHomologyCongrDegreeIso_refl, TopPair.singularHomologyCongrDegreeIso_refl,
+    Iso.refl_inv, Iso.refl_inv, ModuleCat.hom_id, ModuleCat.hom_id, LinearMap.id_apply,
     LinearMap.id_apply]
   -- The degrees of `X` and of `Y` agree only propositionally: generalize them, then move the
   -- connecting morphism of `X` to that of `Y` by naturality along `e.lowerStrataTripleHom`.
@@ -660,8 +660,8 @@ theorem orientationEquiv_incidence (e : X ⟶ Y) {t s : X.Idx} {t' s' : Y.Idx}
     have hnat := TopTriple.singularHomologyδ_naturality (e.lowerStrataTripleHom ht hs)
       (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s) (X.dim t) hab
     rw [outerPair_map_lowerStrataTripleHom] at hnat
-    rw [TopPair.singularHomologyCongrDegreeIso_hom, TopPair.singularHomologyCongrDegreeIso_hom,
-      eqToHom_refl, eqToHom_refl, ModuleCat.hom_id, ModuleCat.hom_id, LinearMap.id_apply,
+    rw [TopPair.singularHomologyCongrDegreeIso_refl, TopPair.singularHomologyCongrDegreeIso_refl,
+      Iso.refl_hom, Iso.refl_hom, ModuleCat.hom_id, ModuleCat.hom_id, LinearMap.id_apply,
       LinearMap.id_apply, ← LinearMap.comp_apply, ← ModuleCat.hom_comp,
       ← TopPair.singularHomologyMap_comp,
       ← closedStratumPairToLowerStrataPair_comp_innerPair_map e ht hs hts hts',
