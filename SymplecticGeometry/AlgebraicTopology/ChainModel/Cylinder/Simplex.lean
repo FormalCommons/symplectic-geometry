@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtOne
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso
+import SymplecticGeometry.Data.Finset.Sort
 
 /-!
 # The cylinder on a standard simplex
@@ -33,11 +34,12 @@ of the axiom `SymplecticGeometry.MFSet.faceIso_faceIso` of an MF-set: for a stra
 `t = τ × {1}` of the face at `σ × {1}`, the face at `t` of the identification for `σ`, followed
 by `simplexFaceIso` at the image of `t`, is `SymplecticGeometry.PLCell.faceFaceIso` followed by
 the identification for `τ`, up to the isomorphisms `CategoryTheory.eqToHom` along `t.val = τ × {1}`
-and along the equality of dimensions. As for `simplexFaceIso_face_comp_simplexFaceIso`, this
-follows from the formula for the weights and the uniqueness of increasing enumerations
-(`Finset.orderEmbOfFin_unique`). In Pardon's proof that the singular chains of an MF-set do not
-depend on choices, the cylinder on a simplex has a simplex at each end [Pardon2016, §8.7, proof of
-Lemma 8.7.7]; this file gives the end at `1`.
+and along the equality of dimensions. This follows from the formula for the weights: the
+enumeration of `σ` carries the image of `t` onto `τ`, and the increasing enumeration of the
+image of a set along an increasing map is the image of its increasing enumeration
+(`Finset.orderEmbOfFin_map_of_strictMonoOn`). In Pardon's proof that the singular chains of an
+MF-set do not depend on choices, the cylinder on a simplex has a simplex at each end
+[Pardon2016, §8.7, proof of Lemma 8.7.7]; this file gives the end at `1`.
 
 The faces of the cylinder at the strata `interval V` are cylinders on the faces of the standard
 simplex. To compare them with cylinders on smaller standard simplices, the file also gives the
@@ -222,19 +224,29 @@ theorem cylinderFaceAtOneSimplexIso_face_comp_simplexFaceIso
     weights_simplexFaceIso_apply, Iso.face_apply_coe, weights_cylinderFaceAtOneSimplexIso_apply,
     comp_apply, comp_apply, weights_cylinderFaceAtOneSimplexIso_apply, eqToHom_face_apply_coe ht,
     faceFaceIso_apply_coe]
-  -- The enumeration of the image of `t`, read through the enumeration of `σ`, is increasing with
-  -- values in `τ`, so it is the enumeration of `τ`, up to the cast.
+  -- The enumeration of `σ`, which is increasing, carries the image of `t` onto `τ`.
   set W := (cylinderFaceAtOneSimplexIso σ).idxIso t
-  have hc : τ.val.card - 1 + 1 = W.val.card - 1 + 1 := by
-    rw [card_coe_cylinderFaceAtOneSimplexIso_idxIso_apply ht]
-  have h := Finset.orderEmbOfFin_unique (card_face_simplex_eq τ)
-    (f := fun j => σ.val.orderEmbOfFin (card_face_simplex_eq σ)
-      (simplexEnum W ⟨Fin.cast hc j⟩).down)
-    (fun j => (mem_coe_cylinderFaceAtOneSimplexIso_idxIso_apply_iff ht).mp
-      (simplexEnum_mem W ⟨Fin.cast hc j⟩))
-    fun _ _ hab => (σ.val.orderEmbOfFin _).strictMono (ULift.down_lt.mpr
-      ((simplexEnum W).strictMono (ULift.up_lt.mpr (Fin.cast_strictMono hc hab))))
-  rw [← h]
+  set e : ULift.{u} (Fin (σ.val.card - 1 + 1)) ↪o ULift.{u} (Fin (n + 1)) :=
+    simplexEnum ⟨σ.val, by
+      simpa only [coe_stdSimplexIdxOrderIso_apply] using
+        (stdSimplexIdxOrderIso (ULift.{u} (Fin (n + 1))) σ).property⟩
+  have hm : W.val.map e.toEmbedding = τ.val := by
+    refine Finset.eq_of_subset_of_card_le (fun v hv => ?_) ?_
+    · obtain ⟨j, hj, rfl⟩ := Finset.mem_map.mp hv
+      simpa only [e, RelEmbedding.coe_toEmbedding, simplexEnum_apply] using
+        (mem_coe_cylinderFaceAtOneSimplexIso_idxIso_apply_iff ht).mp hj
+    · rw [Finset.card_map, card_coe_cylinderFaceAtOneSimplexIso_idxIso_apply ht]
+  obtain ⟨τ, hτ⟩ := τ
+  dsimp only at hm
+  subst hm
+  rw [Finset.orderEmbOfFin_map_of_strictMonoOn fun _ _ _ _ h => e.strictMono h]
+  simp only [e, RelEmbedding.coe_toEmbedding, simplexEnum_apply]
+  -- The two enumerations of the image of `t` differ only in their proofs of its cardinality, so
+  -- they agree as maps by `Finset.orderEmbOfFin_eq_orderEmbOfFin_iff`.
+  refine congrArg (fun v => ((simplex.{u} n).triangulation.e.symm x.val.val.1).val
+    (σ.val.orderEmbOfFin (card_face_simplex_eq σ) (ULift.down v)))
+    (Finset.orderEmbOfFin_eq_orderEmbOfFin_iff.mpr ?_)
+  simp
 
 /-! ### Cylinders on standard simplices of equal dimensions -/
 
