@@ -959,8 +959,8 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
         negGradientFlow g hf u' ((Fin.snoc p q : Fin (k + 2) → M × M) j).2)) t tn
     simp only [Fin.snoc_castSucc, Fin.snoc_last, htk (k + 2) (by omega), sub_zero,
       Flow.map_zero_apply] at hτeq hpeq
-    simp only [Fin.val_last, htk (k + 1) (by omega), sub_zero, Flow.map_zero_apply, mul_assoc,
-      ← Real.exp_add, ← sub_eq_add_neg] at heq
+    simp only [Chains.flowMove_single_snoc, Fin.val_last, htk (k + 1) (by omega), sub_zero,
+      Flow.map_zero_apply, mul_assoc, ← Real.exp_add, ← sub_eq_add_neg] at heq
     rw [hτeq, hpeq, heq]
 
 /-- **The times of a move between two members of the chart vanish.** For a chart of the
