@@ -237,6 +237,7 @@ private theorem exists_brokenTrajectory_chainEnd {p : M} :
     set e := chainEnd c.1 (Fin.init c.2.2)
     have ha : φ (D.T n) e = (c.2.2 (Fin.last n)).1 := by
       rw [hT (Fin.last n)]
+      -- `Fin.init q l = q l.castSucc` and `l.castSucc = Fin.castLE _ l` hold by definition.
       rfl
     have hb : chainEnd c.1 c.2.2 = (c.2.2 (Fin.last n)).2 := chainEnd_succ _ _
     have hsrest : ∀ t, φ t (D.c (n + 1)) = D.c (n + 1) :=
