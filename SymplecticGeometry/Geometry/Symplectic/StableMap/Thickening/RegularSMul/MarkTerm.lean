@@ -120,8 +120,16 @@ theorem smul_markDirection_apply (ys : Fin α.val.r → M) (k : Fin α.val.r) :
   -- The mark correction and the displacement of `γ • x` are those of `x`: they depend only on
   -- the map, the markings and the data, which the action keeps.
   rw [markDirection_apply, markDirection_apply, smul_markCorrection, smul_u]
-  -- The marks of `γ • x` are those of `x` (`smul_marking`), which `exact` sees by unfolding:
-  -- the point of the derivative cannot be rewritten, since the vector is typed through it.
+  -- The marks of `γ • x` are those of `x` (`smul_marking`), but the point of the derivative
+  -- cannot be rewritten, since the vector is typed through it, so the derivatives at the two
+  -- points are compared as maps `ℂ →L[ℝ] ℂ` (`mfderiv_congr_point`).
+  have hz : ((γ • x).marking α).point (.inr k) = (x.marking α).point (.inr k) := by
+    rw [smul_marking]
+  refine (DFunLike.congr_fun (mfderiv_congr_point (I := 𝓘(ℝ, ℂ)) (I' := 𝓘(ℝ, ℂ))
+    (f := ⇑((γ • x).φ α)) hz) _).trans ?_
+  rw [hz]
+  -- `exact` applies the composite of `mfderiv_smul_φ`: `ContinuousLinearMap.comp_apply` does not
+  -- elaborate here, the middle tangent space being `ℂ` only after unfolding `TangentSpace`.
   exact DFunLike.congr_fun (mfderiv_smul_φ γ x α _) _
 
 /-- **The motion of the extra marks of `γ • x`, read over the base point of `x`.** The
@@ -149,13 +157,8 @@ theorem mfderiv_mapPosition_inv_fibreIso_smul_markDirection (ys : Fin α.val.r �
   rw [Function.comp_apply, hk, smul_markDirection_apply, AuxiliaryIso.apply_inr]
   simp only [Function.comp_apply, Equiv.trans_apply, Equiv.symm_apply_apply]
   -- `Equiv.symm_apply_apply` cannot rewrite the label of the point of the derivative of `ε`,
-  -- through which the vector is typed, so the label is generalized.
-  have key : ∀ i, i = (x.φ α).perm k → ∀ V : ℂ,
-      ε.toIso.realMFDeriv ((α.val.chart.fibre (x.b α)).marking.point (.inr ((x.φ α).perm k))) V =
-        ε.toIso.realMFDeriv ((α.val.chart.fibre (x.b α)).marking.point (.inr i)) V := by
-    rintro _ rfl _
-    rfl
-  exact key _ (Equiv.symm_apply_apply _ _) _
+  -- through which the vector is typed, so the derivatives are compared as maps `ℂ →L[ℝ] ℂ`.
+  exact ε.toIso.realMFDeriv_congr_apply (by rw [Equiv.symm_apply_apply]) _
 
 /-- **The mark terms under the action of the groups of the data.** For a family `γ` of elements
 of the groups of the data and a family `w` of unfoldings at the points `x.b α`, the mark term of
