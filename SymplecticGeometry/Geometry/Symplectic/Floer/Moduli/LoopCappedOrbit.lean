@@ -731,8 +731,7 @@ solution `p` of `c` is the action
 `-closedFormHomologyPeriod ω` on `H₂(M; ℤ)`, which on the Hurewicz class of a sphere is the
 integral of `ω` over it (`TauCeti.closedFormHomologyPeriod_hurewiczIntHom`). -/
 theorem action_toDiscCappedOrbit (hω : ω ∈ closedForms I M 2)
-    (hc : ∃ m : M, ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m) = c)
-    (p : LoopCappedOrbit R H c) :
+    (hc : c.ContainsConst) (p : LoopCappedOrbit R H c) :
     action hX p = DiscCappedOrbit.action hX (SmoothForm.isSmoothForm_of_leInfty ω 1)
       ((mem_closedForms I _).mp hω) (area := -closedFormHomologyPeriod ⟨ω, hω⟩)
       -- `closedFormHomologyPeriod_hurewiczIntHom` is stated on `homology 2`, and the Hurewicz
