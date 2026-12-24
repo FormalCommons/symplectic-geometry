@@ -123,7 +123,7 @@ the stalk map of `regZeroSetSliceNormalOrientationIso`, as above, applied to
 `Representation.orientationSplittingKoszul`:
 `stalkPullbackIso_inv_stalkFunctor_map_regZeroSetSliceOrientationIso_hom_apply`, from the stalk
 lemmas of the precomposition followed by the currying
-(`TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafComposeIhomTensorIso_hom_apply`) and of
+(`TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafComposeIhomTensorIso_hom_apply_pre`) and of
 the moves of the twists past the pullbacks.
 
 ## References
@@ -832,11 +832,12 @@ composite (`regZeroSetSliceOrientationIso_def`) of
 
 * the twist moved past the pullback along `w` (`TopCat.Sheaf.pullbackSheafComposeIso`);
 * the twist along the splitting `k ⊗ o(E_J) ≅ (k ⊗ o(E_(J∖I))) ⊗ (k ⊗ o(E_I))`, which is
-  `Representation.orientationSplittingKoszul`: `Representation.orientationSplitting` followed
+  `Representation.orientationSplittingKoszul` (`Representation.orientationSplitting` followed
   by the exchange of the two factors with the Koszul sign `(-1)^(a b)`,
-  `x ⊗ y ↦ (-1)^(a b) • y ⊗ x`; then the currying
-  `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`, which makes the twist by `k ⊗ o(E_J)` the
-  twist by `k ⊗ o(E_I)` of the twist by `k ⊗ o(E_(J∖I))`;
+  `x ⊗ y ↦ (-1)^(a b) • y ⊗ x`), as the precomposition with its inverse
+  `Representation.orientationSplittingKoszulIso`, whose source is the monoidal product; then the
+  currying `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`, which makes the twist by
+  `k ⊗ o(E_J)` the twist by `k ⊗ o(E_I)` of the twist by `k ⊗ o(E_(J∖I))`;
 * inside the twist by `k ⊗ o(E_I)`, the slice comparison
   `regZeroSetSliceNormalOrientationIso`;
 * the twist by `k ⊗ o(E_I)` moved back past the pullback along `ψ`.
@@ -854,8 +855,13 @@ def regZeroSetSliceOrientationIso {I J : Finset A} (h : I ⊆ J) :
   (Sheaf.pullbackSheafComposeIso
       (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
       (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).app _ ≪≫
-    (sheafComposeMapIso _ (MonoidalClosed.internalHom.mapIso
-      (Representation.orientationSplittingKoszul ρ k h).toLinearEquiv.symm.toModuleIso.op)).app _ ≪≫
+    (sheafComposeMapIso _
+      (G := ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
+      (G' := ihom (MonoidalCategory.tensorObj
+        (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
+        (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))))
+      (MonoidalClosed.internalHom.mapIso
+        (Representation.orientationSplittingKoszulIso ρ k h).op)).app _ ≪≫
     (Sheaf.sheafComposeIhomTensorIso
       (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
       (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).app _ ≪≫
@@ -870,9 +876,13 @@ theorem regZeroSetSliceOrientationIso_def {I J : Finset A} (h : I ⊆ J) :
       (Sheaf.pullbackSheafComposeIso
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
           (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).app _ ≪≫
-        (sheafComposeMapIso _ (MonoidalClosed.internalHom.mapIso
-          (Representation.orientationSplittingKoszul ρ k h).toLinearEquiv.symm.toModuleIso.op)).app
-          _ ≪≫
+        (sheafComposeMapIso _
+          (G := ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
+          (G' := ihom (MonoidalCategory.tensorObj
+            (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
+            (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))))
+          (MonoidalClosed.internalHom.mapIso
+            (Representation.orientationSplittingKoszulIso ρ k h).op)).app _ ≪≫
         (Sheaf.sheafComposeIhomTensorIso
           (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
           (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).app _ ≪≫
@@ -890,9 +900,13 @@ theorem regZeroSetSliceOrientationIso_hom {I J : Finset A} (h : I ⊆ J) :
       (Sheaf.pullbackSheafComposeIso
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
           (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).hom.app _ ≫
-        NatTrans.app (sheafComposeMapIso _ (MonoidalClosed.internalHom.mapIso
-          (Representation.orientationSplittingKoszul ρ k h).toLinearEquiv.symm.toModuleIso.op)).hom
-          _ ≫
+        NatTrans.app (sheafComposeMapIso _
+          (G := ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
+          (G' := ihom (MonoidalCategory.tensorObj
+            (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
+            (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))))
+          (MonoidalClosed.internalHom.mapIso
+            (Representation.orientationSplittingKoszulIso ρ k h).op)).hom _ ≫
         (Sheaf.sheafComposeIhomTensorIso
           (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
           (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).hom.app _ ≫
@@ -900,11 +914,9 @@ theorem regZeroSetSliceOrientationIso_hom {I J : Finset A} (h : I ⊆ J) :
           (𝒜.regZeroSetSliceNormalOrientationIso k h).hom ≫
         (Sheaf.pullbackSheafComposeIso
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
-          (ofHom (𝒜.regZeroSetSliceFootprint h))).inv.app (𝒜.regZeroSetOrientationSheaf k I) :=
-  -- `Iso.trans_hom` cannot be rewritten in `regZeroSetSliceOrientationIso_def`: the composite is
-  -- formed only up to the identification of `ModuleCat.of k (L₁ ⊗[k] L₂)` with the monoidal
-  -- product of `L₁` and `L₂`
-  (rfl)
+          (ofHom (𝒜.regZeroSetSliceFootprint h))).inv.app (𝒜.regZeroSetOrientationSheaf k I) := by
+  rw [regZeroSetSliceOrientationIso_def]
+  simp only [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, Iso.symm_hom]
 
 /-- **The stalks of the isomorphism of twisted orientation sheaves over the interior of the
 slice.** For `I ⊆ J`, let `y` be a point of `W_IJ = regZeroSetSlice h` whose image under the
@@ -927,7 +939,7 @@ linear map `m ↦ f (e⁻¹ (m ⊗ l))` on `k ⊗ o(E_(J∖I))`, with values mov
 orientation sheaf of `X_J^reg` at `r y` as there. In words: the precomposition with `e⁻¹`, the
 currying `CategoryTheory.Sheaf.sheafComposeIhomTensorIso` (on stalks, together with the
 precomposition,
-`TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafComposeIhomTensorIso_hom_apply`) and,
+`TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafComposeIhomTensorIso_hom_apply_pre`) and,
 inside the twist by `k ⊗ o(E_I)`, the slice comparison. The two moves of a twist past a pullback
 disappear on stalks, by
 `TopCat.Sheaf.stalkFunctor_map_pullbackSheafComposeIso_hom_app_hom_comp_stalkCompIso_hom`
@@ -998,8 +1010,7 @@ theorem stalkPullbackIso_inv_stalkFunctor_map_regZeroSetSliceOrientationIso_hom_
   let := 𝒜.regLocusChartedSpace J
   let := 𝒜.regLocusChartedSpace I
   let := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
-  rw [regZeroSetSliceOrientationIso_def]
-  simp only [Iso.trans_hom, Iso.app_hom]
+  rw [regZeroSetSliceOrientationIso_hom, Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom]
   -- `erw` here and below: the sheaves of the steps agree with those of the lemmas only up to
   -- unfolding `Functor.comp_obj`, `sheafCompose_obj_obj` and `regZeroSetOrientationSheaf`
   erw [Sheaf.stalkFunctor_map_comp_hom_apply, Sheaf.stalkFunctor_map_comp_hom_apply,
@@ -1022,9 +1033,9 @@ theorem stalkPullbackIso_inv_stalkFunctor_map_regZeroSetSliceOrientationIso_hom_
   refine (congrArg (Sheaf.stalkPullbackIso (ModuleCat.{w} k)
     (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))
     (𝒜.regZeroSetOrientationSheaf k J) y).inv.hom
-    (Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafComposeIhomTensorIso_hom_apply
+    (Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafComposeIhomTensorIso_hom_apply_pre
       (X := TopCat.of (𝒜.regZeroSetSlice h)) y
-      (Representation.orientationSplittingKoszul ρ k h).toLinearEquiv.symm _ _ m l)).trans ?_
+      (Representation.orientationSplittingKoszulIso ρ k h).hom _ _ m l)).trans ?_
   -- the first step, the twist by `k ⊗ o(E_J)` moved past the pullback along `w`, drops out
   have hP := fun z ↦ ConcreteCategory.congr_hom
     (Sheaf.stalkFunctor_map_pullbackSheafComposeIso_hom_app_hom_comp_stalkCompIso_hom
@@ -1034,7 +1045,8 @@ theorem stalkPullbackIso_inv_stalkFunctor_map_regZeroSetSliceOrientationIso_hom_
   simp only [ConcreteCategory.comp_apply] at hP
   refine (ModuleCat.ihom_map_hom_apply _ _ _).symm.trans ?_
   erw [hP]
-  simp only [LinearMap.flip_apply, TensorProduct.mk_apply, LinearEquiv.coe_toLinearMap]
+  simp only [LinearMap.flip_apply, TensorProduct.mk_apply, LinearEquiv.coe_toLinearMap,
+    Representation.orientationSplittingKoszulIso_hom_hom]
   -- the two sides differ only in how the linear map of a morphism of `ModuleCat` is written,
   -- `ModuleCat.Hom.hom` on the left and its field `hom'` on the right
   rfl

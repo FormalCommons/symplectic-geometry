@@ -298,7 +298,7 @@ theorem orientationEquiv_apply_eq_relativeTopCyclesMap_of_comp (e : X ⟶ Y)
     (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) ht).hom).mp inferInstance
   rw [orientationEquivSingularHomology_orientationEquiv e h rfl ht z, Iso.inv_hom_id_apply,
     orientationEquivSingularHomology_relativeTopCyclesMap_of_comp ht g hM hB _ hsq,
-    TopPair.singularHomologyCongrDegreeIso_hom, eqToHom_refl, ModuleCat.hom_id,
+    TopPair.singularHomologyCongrDegreeIso_refl, Iso.refl_hom, ModuleCat.hom_id,
     LinearMap.id_apply]
 
 end SimplicialMap
@@ -635,8 +635,8 @@ theorem orientationEquiv_incidence (e : X ⟶ Y) {t s : X.Idx} {t' s' : Y.Idx}
   rw [← lowerStrataTriple_singularHomologyδ_orientationEquivSingularHomology hts' hdim',
     orientationEquivSingularHomology_orientationEquiv e ht htd rfl,
     orientationEquivSingularHomology_orientationEquiv e hs hsd rfl,
-    TopPair.singularHomologyCongrDegreeIso_inv, TopPair.singularHomologyCongrDegreeIso_inv,
-    eqToHom_refl, eqToHom_refl, ModuleCat.hom_id, ModuleCat.hom_id, LinearMap.id_apply,
+    TopPair.singularHomologyCongrDegreeIso_refl, TopPair.singularHomologyCongrDegreeIso_refl,
+    Iso.refl_inv, Iso.refl_inv, ModuleCat.hom_id, ModuleCat.hom_id, LinearMap.id_apply,
     LinearMap.id_apply]
   -- The degrees of `X` and of `Y` agree only propositionally: move the changes of degree of both
   -- sides past the maps of pairs and the connecting morphism, then move the connecting morphism of

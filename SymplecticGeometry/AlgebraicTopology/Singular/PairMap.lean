@@ -111,6 +111,8 @@ the relative homology of `(X, A)` as the map induced by `TopPair.singularChainCo
 * `TopPair.singularHomologyCoefficientMap_comp_singularHomologyCongrDegreeIso_hom`,
   `TopPair.singularHomologyCoefficientMap_comp_singularHomologyCongrDegreeIso_inv`: so do the
   changes of coefficients.
+* `TopPair.singularHomologyCongrDegreeIso_refl`: the change of degree along `n = n` is the
+  identity.
 * `TopPair.singularHomologyCongrDegreeIso_trans`: two changes of degree compose to the change
   of degree along the composite equality.
 * `TopPair.map_inclusionToCompl_eq_zero`: when `B` misses `A`, the inclusion of pairs
@@ -434,6 +436,15 @@ lemma singularHomologyπ_comp_eqToHom_ofInclusion {X : TopCat.{w}} {s s' t : Set
 section CongrDegree
 
 variable {P Q : TopPair.{w}} (g : P ⟶ Q) {m n : ℕ} (h : m = n)
+
+variable (P) in
+/-- The change of degree of relative singular homology along an equality `n = n` is the
+identity. -/
+@[simp]
+lemma singularHomologyCongrDegreeIso_refl (h : n = n) :
+    P.singularHomologyCongrDegreeIso R h = Iso.refl _ := by
+  ext
+  simp
 
 variable (P) in
 /-- The changes of degree of relative singular homology along `h : m = n` and `h' : n = k`

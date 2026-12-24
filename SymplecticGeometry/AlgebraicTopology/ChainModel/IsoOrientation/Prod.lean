@@ -285,7 +285,7 @@ theorem Iso.orientationEquiv_prod_orientationProd_tmul (f : X ⟶ X') (g : Y ⟶
     orientationEquivSingularHomology_orientationProd_tmul,
     orientationEquivSingularHomology_orientationEquiv f hs hdX rfl,
     orientationEquivSingularHomology_orientationEquiv g ht hdY rfl]
-  simp only [TopPair.singularHomologyCongrDegreeIso_inv, eqToHom_refl, ModuleCat.hom_id,
+  simp only [TopPair.singularHomologyCongrDegreeIso_refl, Iso.refl_inv, ModuleCat.hom_id,
     LinearMap.id_apply]
   -- The degrees of the strata of `X`, `Y` and of `X'`, `Y'` agree only propositionally: move the
   -- changes of degree of both sides past the maps of pairs, the cross product and the change of
