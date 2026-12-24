@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.SpecialFunctions.Complex.CylinderCoord
+public import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
 
 /-!
@@ -35,7 +36,7 @@ the coordinates `(s, t)` on the cylinders of the domains of Floer trajectories t
   `ℂ → OnePoint ℂ` is smooth with the identity as derivative.
 * `OnePoint.contMDiff_cylinderExpDeriv_tangentBundle`: for a fixed `w`, the tangent vectors
   `OnePoint.cylinderExpDeriv q w` form a `C^n` map into the tangent bundle of the sphere, by
-  Mathlib's `ContMDiff.contMDiff_tangentMap`.
+  Tau Ceti's `ContMDiffAt.mfderiv_apply_modelSpace`.
 
 ## References
 
@@ -128,22 +129,16 @@ theorem mfderiv_coe_cylinderExp_mk_apply (q v : ℝ × ℝ) :
 /-- **The differential of the cylinder coordinates on a fixed vector is smooth.** For a fixed
 `w ∈ ℝ × ℝ`, the map sending `q` to the tangent vector `OnePoint.cylinderExpDeriv q w` of the
 Riemann sphere at `e^{2π(s + i t)}`, `q = (s, t)`, is `C^n` from `ℝ × ℝ` to the tangent bundle of
-the sphere, for every `n`. It is the tangent map of the cylinder coordinates
-(`ContMDiff.contMDiff_tangentMap`) on the constant vector field `w` of `ℝ × ℝ`. -/
+the sphere, for every `n`, by Tau Ceti's `ContMDiffAt.mfderiv_apply_modelSpace` applied to the
+cylinder coordinates and the constant vector `w`. -/
 theorem contMDiff_cylinderExpDeriv_tangentBundle {n : WithTop ℕ∞} (w : ℝ × ℝ) :
     ContMDiff 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ).tangent n fun q : ℝ × ℝ ↦
       (⟨((cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ),
-        cylinderExpDeriv q w⟩ : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ)) := by
-  have hT := (contMDiff_coe_cylinderExp_mk (n := n + 1)).contMDiff_tangentMap (m := n) le_rfl
-  have hw : ContMDiff 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ).tangent n fun q : ℝ × ℝ ↦
-      ((tangentBundleModelSpaceHomeomorph 𝓘(ℝ, ℝ × ℝ)).symm (q, w) :
-        TangentBundle 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ)) :=
-    contMDiff_tangentBundleModelSpaceHomeomorph_symm.comp
-      (contMDiff_id.prodMk_space contMDiff_const)
-  refine (hT.comp hw).congr fun q ↦ ?_
-  -- the tangent map unfolds to the point and the `mfderiv` at `q` on the vector `w`
-  exact Bundle.TotalSpace.ext rfl (heq_of_eq ((mfderiv_coe_cylinderExp_mk_apply q w).trans
-    (cylinderExpDeriv_apply q w).symm).symm)
+        cylinderExpDeriv q w⟩ : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ)) :=
+  fun q ↦ ((contMDiff_coe_cylinderExp_mk (n := n + 1) _).mfderiv_apply_modelSpace (b := id)
+      (s := fun _ ↦ w) contDiffAt_id contDiffAt_const le_rfl).congr_of_eventuallyEq
+    -- after `simp` the two sides print alike and differ only in how the fibre type is written
+    (.of_forall fun q ↦ by simp only [mfderiv_coe_cylinderExp_mk, id]; rfl)
 
 end OnePoint
 

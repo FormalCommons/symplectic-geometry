@@ -51,7 +51,8 @@ variation of `x` is a covariant one, which depends on the connection. This file 
   the field at the vectors `x.e` at the point `x.u (x.domain.cylinderPoint i z)`;
 * `ThickenedTrajectory.continuous_cylinderFrozenDeriv_apply`: for a continuous connection,
   `z ↦ x.cylinderFrozenDeriv i z cov (ξ z)` is continuous into `TM` along any section `ξ` that
-  is, by `CovariantDerivative.continuous_family_apply` applied to the joint smoothness above;
+  is continuous into `TM`, by `CovariantDerivative.continuous_family_apply` applied to the joint
+  smoothness above;
 * `ThickenedTrajectory.alongCurve_cylinderFrozen_variation`: along a variation `v` of `x`, the
   covariant derivative at `τ = 0` of `P_τ (1, 0) + J_x (P_τ (0, 1))`, `P_τ` the sum of the
   perturbation terms of the vectors `v.e τ α` at the map `v.u τ`, is `cylinderFrozenDeriv`
