@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLevelPoints
-import TauCeti.Dynamics.Flow.Lyapunov
 
 /-!
 # The gluing through several boxes: chains along the orbits of a broken trajectory
@@ -111,10 +110,14 @@ be the chart through `n + 1` boxes of the induction along the points `x j`
 (`BoxChainData.IsGluingTower`), and let `P (0, s, v₀)` be the chain broken along that trajectory,
 whose points on the levels `lv` record a broken trajectory `u₀` from `p` to `q`
 (`BoxChainData.IsGluingTower.IsBrokenChainRecord`). Then `P (0, s, v₀)` runs along the orbits of
-`u₀`, against itself: each of its points on a level in `[f q, f p]` is the point of `u₀` on that
-level, and in each box `j` whose entrance point `e` and exit point `o` have `f e ≤ f p` and
-`f q ≤ f o`, the chain enters on the stable set and leaves on the unstable set of `D.c (j + 1)`,
-through which `u₀` passes. -/
+`u₀`, against itself: each of its points on a level in `[f q, f p]` lies on the orbit of the
+point of `u₀` on that level, and in each box `j` whose entrance point `e` and exit point `o` have
+`f e ≤ f p`, `f q ≤ f o` and transit time `∞` from `f e` to `f o`, the chain enters on the stable
+set and leaves on the unstable set of `D.c (j + 1)`, through which `u₀` passes. That point of `u₀`
+is in fact the point of the chain itself (`brokenTrajectoryLevelPoint_chainLevelPoints_eq` and its
+`_entrance_eq` and `_exit_eq` forms), and the chain enters and leaves each box on these sets
+whatever the transit time (`IsGluingTower.IsBrokenChain.entrance_mem_stableSet`,
+`IsGluingTower.IsBrokenChain.exit_mem_unstableSet`). -/
 theorem IsGluingTower.runsAlongBrokenTrajectory_chainLevelPoints
     {ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀} {y₀ : (D.B 0).stable} {s : Y}
     {v₀ : (D.B n).unstable} {p q : M} (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q) :
@@ -130,18 +133,11 @@ theorem IsGluingTower.runsAlongBrokenTrajectory_chainLevelPoints
   exit_mem_orbit j ho := by
     rw [IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_exit_eq hb j ho]
     exact Flow.mem_orbit_self _ _
-  of_transitTime_eq_top j he ho _ := by
-    -- Piece `j` of the chain at parameter `0` enters on the stable set of `D.c (j + 1)` and
-    -- leaves on its unstable set.
-    obtain ⟨hes, hos⟩ := (ht.isGluingChart.isParamChart.eq_zero_iff 0
-      (fun _ _ ↦ ⟨le_rfl, ht.isGluingChart.isParamChart.pos.le⟩) s hb.s_mem v₀
-        hb.v₀_mem_closedBall j).1 rfl
-    have hce := Flow.le_of_mem_stableSet_of_antitone hes hf.continuous.continuousAt
-      (antitone_negGradientFlow g hf _)
-    have hoc := Flow.le_of_mem_unstableSet_of_antitone hos hf.continuous.continuousAt
-      (antitone_negGradientFlow g hf _)
-    exact ⟨hes, hos, IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq hb
-      (Or.inr (Or.inr (Or.inr ⟨j, by omega, rfl⟩))) ⟨ho.trans hoc, hce.trans he⟩⟩
+  of_transitTime_eq_top j he ho _ :=
+    ⟨hb.entrance_mem_stableSet j, hb.exit_mem_unstableSet j,
+      IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq hb
+        (Or.inr (Or.inr (Or.inr ⟨j, by omega, rfl⟩)))
+        ⟨ho.trans (hb.exit_le_c j), (hb.c_le_entrance j).trans he⟩⟩
 
 end BoxChainData
 
