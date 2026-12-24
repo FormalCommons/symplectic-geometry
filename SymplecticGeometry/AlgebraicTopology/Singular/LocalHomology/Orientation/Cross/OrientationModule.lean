@@ -12,10 +12,11 @@ import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Assoc
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CrossAt
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.OrientationModule
+import TauCeti.Algebra.Module.Equiv.Basic
 import TauCeti.LinearAlgebra.LinearEquiv.Basic
 
 /-!
-# Naturality and associativity of the cross identification of orientation lines
+# Naturality, associativity and commutativity of the cross identification of orientation lines
 
 For finite-dimensional real normed spaces `E` and `F` and a commutative ring `k`, Tau Ceti
 identifies `(k ⊗ o_E) ⊗ (k ⊗ o_F)` with `k ⊗ o_(E × F)` through the cross product of local
@@ -70,12 +71,26 @@ and the map of the associator are written as maps of pairs. On generators,
 the coefficients `c` above then satisfy `c_(E,F) c_(E × F, G) = c_(F,G) c_(E, F × G)`, the
 orientation of `E × (F × G)` being the image of that of `(E × F) × G`.
 
-The same two laws are also stated for the inverse of the cross identification, which splits
+**Graded commutativity.** The identification along the exchange `E × F ≃ F × E` sends the cross
+identification of `x ⊗ y` to `(-1)^(dim E · dim F)` times that of `y ⊗ x`
+(`TauCeti.baseChangeOrientationModuleCrossEquiv_tmul_comm`, and
+`TauCeti.baseChangeOrientationModuleCrossEquiv_comm` for the linear equivalences). The proof
+follows that of associativity: the cross product of local homology at the origin with the
+coefficients multiplied is graded commutative
+(`TauCeti.singularHomologyComplZeroPairCross_mul_comm`), which is the graded commutativity of the
+cross product of local homology at points
+(`SymplecticGeometry.localHomologyMulCrossAt_comp_localHomologyMap_prodSwap`) at the origins, so
+the coefficients satisfy `c_(F,E) = (-1)^(dim E · dim F) c_(E,F)`, the orientation of `F × E`
+being the image of that of `E × F`. Tau Ceti has this sign only for local orientations of
+positive-dimensional spaces (`TauCeti.LocalOrientation.coe_map_prodComm_prod`).
+
+The three laws are also stated for the inverse of the cross identification, which splits
 `k ⊗ o_(E × F)` into two factors
 (`TauCeti.baseChangeOrientationModuleCrossEquiv_symm_trans_congr`, with the special cases
 `TauCeti.baseChangeOrientationModuleCrossEquiv_symm_trans_rTensor` and
 `TauCeti.baseChangeOrientationModuleCrossEquiv_symm_trans_lTensor` for one factor, and
-`TauCeti.baseChangeOrientationModuleCrossEquiv_symm_assoc`).
+`TauCeti.baseChangeOrientationModuleCrossEquiv_symm_assoc`,
+`TauCeti.baseChangeOrientationModuleCrossEquiv_symm_comm`).
 
 ## Main results
 
@@ -83,14 +98,20 @@ The same two laws are also stated for the inverse of the cross identification, w
   local homology at the origin in continuous linear equivalences.
 * `TauCeti.singularHomologyComplZeroPairCross_assoc`,
   `TauCeti.singularHomologyComplZeroPairCross_mul_assoc`: its associativity.
+* `TauCeti.singularHomologyComplZeroPairCross_mul_comm`: its graded commutativity, with the
+  coefficients multiplied.
 * `TauCeti.baseChangeOrientationModuleCrossEquiv_tmul_baseChange_orientationModuleEquiv`,
   `TauCeti.congr_trans_baseChangeOrientationModuleCrossEquiv`: naturality of the cross
   identification of orientation lines in linear equivalences.
 * `TauCeti.baseChangeOrientationModuleCrossEquiv_tmul_assoc`,
   `TauCeti.baseChangeOrientationModuleCrossEquiv_assoc`: associativity of
   the cross identification of orientation lines.
+* `TauCeti.baseChangeOrientationModuleCrossEquiv_tmul_comm`,
+  `TauCeti.baseChangeOrientationModuleCrossEquiv_comm`: its graded commutativity, with the sign
+  `(-1)^(dim E · dim F)`.
 * `TauCeti.baseChangeOrientationModuleCrossEquiv_symm_trans_congr`,
-  `TauCeti.baseChangeOrientationModuleCrossEquiv_symm_assoc`: the same for its inverse.
+  `TauCeti.baseChangeOrientationModuleCrossEquiv_symm_assoc`,
+  `TauCeti.baseChangeOrientationModuleCrossEquiv_symm_comm`: the same for its inverse.
 
 ## References
 
@@ -246,6 +267,35 @@ theorem singularHomologyComplZeroPairCross_mul_assoc {R : ModuleCat.{w} k} (μ :
     Category.assoc]
   exact h
 
+/-- **Graded commutativity of the cross product at the origin followed by a multiplication.** Let
+`μ : R ⊗ R ⟶ R` be commutative, `(β_ R R).hom ≫ μ = μ`, and write `a × b` for the cross product
+of local homology at the origin with coefficients in `R` followed by the map induced by `μ`. Then
+for `a ∈ H_p(E, E ∖ 0; R)` and `b ∈ H_q(F, F ∖ 0; R)`, the map of pairs of the linear equivalence
+`E × F ≃ F × E` sends `a × b` to `(-1)^(p q) • b × a`. -/
+theorem singularHomologyComplZeroPairCross_mul_comm {R : ModuleCat.{w} k} (μ : R ⊗ R ⟶ R)
+    (hμ : (β_ R R).hom ≫ μ = μ) (p q n : ℕ) (h : p + q = n) (h' : q + p = n) :
+    singularHomologyComplZeroPairCross E F R R p q n h ≫
+        (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (E × F)))).singularHomologyCoefficientMap μ n ≫
+        TopPair.singularHomologyMap (ContinuousLinearEquiv.prodComm ℝ E F).complZeroPairIso.hom
+          R n =
+      ((-1 : ℤ) ^ (p * q)) • ((β_ _ _).hom ≫ singularHomologyComplZeroPairCross F E R R q p n h' ≫
+        (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (F × E)))).singularHomologyCoefficientMap
+          μ n) := by
+  -- The graded commutativity of the cross product of local homology at the origins.
+  -- Term mode: `rw [localHomologyMap_def]` finds no instance of its left side in this law, which
+  -- is type-correct only up to unfolding; `congrArg` checks the equation up to unfolding.
+  have hc := (congrArg (_ ≫ ·) (localHomologyMap_def _ _ _ _)).symm.trans
+    (SymplecticGeometry.localHomologyMulCrossAt_comp_localHomologyMap_prodSwap μ hμ
+      (0 : E) (0 : F) p q n h)
+  simp only [
+    SymplecticGeometry.localHomologyMulCrossAt_eq_comp_singularHomologyMap_prodComplSingletonIso,
+    TopPair.prodComplSingletonIso_hom, Category.assoc] at hc
+  simp only [singularHomologyComplZeroPairCross_def, ← Category.assoc,
+    ← TopCat.singularHomologyCrossRelPair_def, TopPair.singularHomologyMapIso_hom]
+  simp only [complZeroProdPairIso_hom_eq_ofSubsetMap, ContinuousLinearEquiv.complZeroPairIso_hom,
+    Category.assoc]
+  exact hc
+
 variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] [FiniteDimensional ℝ E']
   [FiniteDimensional ℝ F'] [FiniteDimensional ℝ G]
 
@@ -372,6 +422,40 @@ private theorem crossCoeff_mul_crossCoeff {m n r mn nr N : ℕ} (hmn : m + n = m
   simp only [ConcreteCategory.comp_apply] at hmap
   rw [hmap] at h
   simpa only [crossCoeff, smul_eq_mul] using h
+
+/-- The coefficients of the cross product are graded commutative: the coefficient of `u_F × u_E`
+in the generator selected by the image of `Ω` under `E × F ≃ F × E` is `(-1)^(m n)` times that of
+`u_E × u_F` in the generator selected by `Ω`, where `u_E` and `u_F` are the generators selected by
+`ωE` and `ωF`. -/
+private theorem crossCoeff_comm {m n N : ℕ} (h : m + n = N) (h' : n + m = N)
+    (ωE : Orientation ℝ E (Fin m)) (hE : finrank ℝ E = m)
+    (ωF : Orientation ℝ F (Fin n)) (hF : finrank ℝ F = n)
+    (Ω : Orientation ℝ (E × F) (Fin N)) (hEF : finrank ℝ (E × F) = N)
+    (hFE : finrank ℝ (F × E) = N) :
+    crossCoeff k h' ωF hF ωE hE
+        (Ω.map _ (ContinuousLinearEquiv.prodComm ℝ E F).toLinearEquiv) hFE =
+      (((-1 : kˣ) ^ (m * n) : kˣ) : k) * crossCoeff k h ωE hE ωF hF Ω hEF := by
+  have key := ConcreteCategory.congr_hom
+    (singularHomologyComplZeroPairCross_mul_comm (E := E) (F := F)
+      (λ_ (𝟙_ (ModuleCat.{w} k))).hom (by rw [braiding_leftUnitor, unitors_equal]) m n N h h')
+    ((Orientation.localHomologyIso (𝟙_ (ModuleCat.{w} k)) ωE hE).inv 1 ⊗ₜ
+      (Orientation.localHomologyIso (𝟙_ (ModuleCat.{w} k)) ωF hF).inv 1)
+  simp only [ModuleCat.hom_zsmul, ModuleCat.hom_comp, LinearMap.smul_apply,
+    LinearMap.comp_apply] at key
+  rw [singularHomologyCoefficientMap_cross_eq_crossCoeff_smul h ωE hE ωF hF Ω hEF, map_smul,
+    ModuleCat.MonoidalCategory.braiding_hom_apply,
+    singularHomologyCoefficientMap_cross_eq_crossCoeff_smul h' ωF hF ωE hE
+      (Ω.map _ (ContinuousLinearEquiv.prodComm ℝ E F).toLinearEquiv) hFE] at key
+  have hmap := ConcreteCategory.congr_hom
+    (Orientation.singularHomologyMap_complZeroPairIso_hom_localHomologyIso_hom
+      (𝟙_ (ModuleCat.{w} k)) (ContinuousLinearEquiv.prodComm ℝ E F) Ω hEF hFE)
+  have hk := congrArg (Orientation.localHomologyIso (𝟙_ (ModuleCat.{w} k))
+    (Ω.map _ (ContinuousLinearEquiv.prodComm ℝ E F).toLinearEquiv) hFE).hom key
+  simp only [ConcreteCategory.comp_apply] at hmap
+  rw [map_smul, map_zsmul, map_smul, hmap, Iso.inv_hom_id_apply, Iso.inv_hom_id_apply] at hk
+  simp only [smul_eq_mul, mul_one, zsmul_eq_mul] at hk
+  rw [hk, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one, Int.cast_pow, Int.cast_neg,
+    Int.cast_one, ← mul_assoc, ← mul_pow, neg_one_mul, neg_neg, one_pow, one_mul]
 
 variable (k E F) in
 /-- The cross identification sends the product of the generators selected by `ωE` and `ωF` to
@@ -588,6 +672,81 @@ theorem baseChangeOrientationModuleCrossEquiv_symm_assoc :
   simp only [LinearEquiv.trans_symm, LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply,
     LinearEquiv.symm_rTensor, LinearEquiv.symm_lTensor] at h
   simp only [LinearEquiv.trans_apply, h, LinearEquiv.apply_symm_apply]
+
+variable (k) in
+/-- **Graded commutativity of the cross identification of orientation lines.** For
+finite-dimensional real normed spaces `E` and `F`, the scalar extension to `k` of the
+identification `o_(E × F) ≃ o_(F × E)` along the exchange `E × F ≃ F × E` sends the element that
+the cross identification assigns to `x ⊗ y` to `(-1)^(dim E · dim F)` times the element that it
+assigns to `y ⊗ x`. Every dimension is allowed, zero included. -/
+theorem baseChangeOrientationModuleCrossEquiv_tmul_comm (x : k ⊗[ℤ] orientationModule E)
+    (y : k ⊗[ℤ] orientationModule F) :
+    (LinearEquiv.prodComm ℝ E F).orientationModuleEquiv.baseChange ℤ k _ _
+        (baseChangeOrientationModuleCrossEquiv k E F (x ⊗ₜ y)) =
+      ((-1 : kˣ) ^ (finrank ℝ E * finrank ℝ F)) •
+        baseChangeOrientationModuleCrossEquiv k F E (y ⊗ₜ x) := by
+  set ωE := (Module.finBasis ℝ E).orientation
+  set ωF := (Module.finBasis ℝ F).orientation
+  set Ω := (Module.finBasis ℝ (E × F)).orientation
+  rw [← LinearEquiv.apply_smul_symm_one (Orientation.baseChangeOrientationModuleEquiv k ωE) x,
+    ← LinearEquiv.apply_smul_symm_one (Orientation.baseChangeOrientationModuleEquiv k ωF) y]
+  simp only [TensorProduct.smul_tmul_smul, map_smul,
+    baseChangeOrientationModuleCrossEquiv_symm_one_tmul_symm_one k E F ωE ωF Ω,
+    baseChangeOrientationModuleCrossEquiv_symm_one_tmul_symm_one k F E ωF ωE
+      ((LinearEquiv.prodComm ℝ E F).mapOrientation Ω),
+    LinearEquiv.baseChange_orientationModuleEquiv_baseChangeOrientationModuleEquiv_symm,
+    Units.smul_def, smul_smul]
+  congr 1
+  -- The coefficients agree by `crossCoeff_comm`, after reindexing the orientation of `F × E`.
+  have h' : finrank ℝ F + finrank ℝ E = finrank ℝ (E × F) := by
+    rw [finrank_prod, add_comm]
+  have hFE := (LinearEquiv.prodComm ℝ E F).finrank_eq.symm
+  have hc := crossCoeff_comm (k := k) finrank_prod.symm h' ωE rfl ωF rfl Ω rfl hFE
+  have hr := crossCoeff_reindex (k := k) h' finrank_prod.symm rfl rfl
+    (LinearEquiv.prodComm ℝ E F).finrank_eq ωF rfl rfl ωE rfl rfl
+    (Ω.map _ (LinearEquiv.prodComm ℝ E F)) hFE rfl
+  simp only [finCongr_refl, Orientation.reindex_refl, Equiv.refl_apply] at hr
+  rw [← LinearEquiv.mapOrientation_apply] at hr
+  rw [ContinuousLinearEquiv.prodComm_toLinearEquiv] at hc
+  have hu : (((-1 : kˣ) ^ (finrank ℝ E * finrank ℝ F) : kˣ) : k) ^ 2 = 1 := by
+    rw [← Units.val_pow_eq_pow_val, ← pow_mul, mul_comm, pow_mul, neg_one_sq, one_pow,
+      Units.val_one]
+  rw [hr, hc]
+  linear_combination (-(Orientation.baseChangeOrientationModuleEquiv k ωE x *
+    Orientation.baseChangeOrientationModuleEquiv k ωF y *
+      crossCoeff k finrank_prod.symm ωE rfl ωF rfl Ω rfl)) * hu
+
+variable (k) in
+/-- **Graded commutativity of the cross identification of orientation lines**, as linear
+equivalences: the cross identification for `E` and `F` followed by the identification along
+`E × F ≃ F × E` is the exchange of the tensor factors, followed by the cross identification for
+`F` and `E` and by multiplication with `(-1)^(dim E · dim F)`. -/
+theorem baseChangeOrientationModuleCrossEquiv_comm :
+    baseChangeOrientationModuleCrossEquiv k E F ≪≫ₗ
+        (LinearEquiv.prodComm ℝ E F).orientationModuleEquiv.baseChange ℤ k _ _ =
+      TensorProduct.comm k _ _ ≪≫ₗ baseChangeOrientationModuleCrossEquiv k F E ≪≫ₗ
+        LinearEquiv.smulOfUnit ((-1 : kˣ) ^ (finrank ℝ E * finrank ℝ F)) := by
+  refine LinearEquiv.toLinearMap_injective (TensorProduct.ext' fun x y ↦ ?_)
+  simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply, TensorProduct.comm_tmul,
+    LinearEquiv.smulOfUnit_apply, baseChangeOrientationModuleCrossEquiv_tmul_comm, Units.smul_def]
+
+variable (k) in
+/-- **Graded commutativity of the inverse of the cross identification of orientation lines**:
+splitting `k ⊗ o_(E × F)` into two factors, exchanging them and multiplying with
+`(-1)^(dim E · dim F)` agrees with identifying along `E × F ≃ F × E` and splitting through
+`F × E`. -/
+theorem baseChangeOrientationModuleCrossEquiv_symm_comm :
+    (baseChangeOrientationModuleCrossEquiv k E F).symm ≪≫ₗ TensorProduct.comm k _ _ ≪≫ₗ
+        LinearEquiv.smulOfUnit ((-1 : kˣ) ^ (finrank ℝ E * finrank ℝ F)) =
+      (LinearEquiv.prodComm ℝ E F).orientationModuleEquiv.baseChange ℤ k _ _ ≪≫ₗ
+        (baseChangeOrientationModuleCrossEquiv k F E).symm := by
+  ext x
+  have h := LinearEquiv.congr_fun (baseChangeOrientationModuleCrossEquiv_comm k (E := E) (F := F))
+    ((baseChangeOrientationModuleCrossEquiv k E F).symm x)
+  rw [LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply] at h
+  rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, LinearEquiv.trans_apply, h,
+    LinearEquiv.trans_apply, LinearEquiv.trans_apply, LinearEquiv.smulOfUnit_apply,
+    LinearEquiv.smulOfUnit_apply, map_smul, LinearEquiv.symm_apply_apply]
 
 end TauCeti
 
