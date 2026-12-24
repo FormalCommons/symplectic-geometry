@@ -130,8 +130,8 @@ to `interval t`, read in the face of `X.cylinder` at `interval t` and transporte
 `PLCell.cylinderFaceIntervalIso X t`, is `PLCell.orientationCylinderInterval ⊤` of the image of
 `z` under the incidence map of `X`, read in the face of `X` at `t`. There is no sign.
 
-The hypotheses are stated on the cylinder, as those of `PLCell.incidence`, so that the lemma
-applies where the greatest stratum of the cylinder is written `⊤` rather than `interval ⊤`. -/
+The hypotheses are those of the incidence map of the cylinder, so that they are taken from a goal
+about the cylinder as they are. -/
 theorem orientationEquiv_cylinderFaceIntervalIso_incidence_cylinder {s t : X.Idx}
     (hlt : (CylinderIdx.interval t : X.cylinder.Idx) < CylinderIdx.interval s)
     (hdim : X.cylinder.dim (CylinderIdx.interval s : X.CylinderIdx) =
