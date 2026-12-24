@@ -585,7 +585,8 @@ theorem IsGluingTower.continuous_chainLevelPoints
           (f (cond bs (D.c 1) xs)) i) = lv i := fun q i ↦ by
     refine D.chainLevelPoints_spec ?_
     rw [← hD]
-    exact D'.exists_mem_chainOrbits_apply_eq_of_mem_pieceChains hΦ' (hpc q) hcrit' (hrun q)
+    exact D'.exists_mem_chainOrbits_apply_eq_of_runsAlongBroken hΦ'
+      (D'.followsFlow_of_mem_pieceChains (hpc q)) hcrit' (hrun q)
       (Ioo_subset_Icc_self i.property) (hlv i)
   refine continuous_pi fun i ↦ continuous_iff_continuousAt.2 fun q ↦ ?_
   -- `M` is compact, so it is enough that every cluster point is the point of `e q` at `i`.

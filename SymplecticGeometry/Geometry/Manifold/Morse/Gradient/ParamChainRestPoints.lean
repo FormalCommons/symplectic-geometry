@@ -43,8 +43,8 @@ is needed.
   of the boxes of parameter `0`.
 * `SymplecticGeometry.BoxChainData.range_eq_of_brokenTrajectory_replaceEnds`: the same for the
   broken trajectory from `xs' = cond bs (D.c 1) xs` to `ye' = cond be (D.c (n + 1)) ye` along the
-  orbits of `D.replaceEnds bs be c`, for a chain of `BoxChainData.pieceChains` under the hypotheses
-  of `BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains`.
+  orbits of `D.replaceEnds bs be c`, for a chain under the hypotheses
+  of `BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_runsAlongBroken`.
 
 ## References
 
@@ -202,10 +202,10 @@ theorem range_eq_of_brokenTrajectory (hc : D.FollowsFlow c)
   · exact hK i hi (hexit i)
 
 /-- **The rest points of the broken trajectory of a chain with replaced ends.** Let `c` be a chain
-through `n + 1` boxes along any piece sets (`BoxChainData.pieceChains`), whose boxes sit at
+through `n + 1` boxes that follows the flow (`BoxChainData.FollowsFlow`), whose boxes sit at
 critical points, and which runs along a broken trajectory between its ends
 (`BoxChainData.RunsAlongBroken`), as in
-`BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains`. Put
+`BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_runsAlongBroken`. Put
 `xs' = cond bs (D.c 1) xs` and `ye' = cond be (D.c (n + 1)) ye`. Let `x 0 = xs', …, x k = ye'` be
 the rest points and `z j` the components of a broken trajectory along the orbits of
 `D.replaceEnds bs be c`, as given by `BoxChainData.exists_brokenTrajectory_chainOrbits`. Then the
@@ -213,8 +213,7 @@ rest points `x j` are exactly `xs'`, `ye'` and the critical points `D.c (i + 1)`
 of parameter `0`. -/
 theorem range_eq_of_brokenTrajectory_replaceEnds [RiemannianBundle
       (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] (hΦ : D.ReadsFlow)
-    {P : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)} {I : Set ℝ}
-    (hc : c ∈ D.pieceChains P I (n + 1))
+    (hT : D.FollowsFlow c)
     (hcrit : ∀ j : Fin (n + 1), D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
     {bs be : Bool} {xs ye : M} (hrun : D.RunsAlongBroken c bs be xs ye)
     {k : ℕ} {x : Fin (k + 1) → M} {z : Fin k → M} (hx0 : x 0 = cond bs (D.c 1) xs)
@@ -229,7 +228,7 @@ theorem range_eq_of_brokenTrajectory_replaceEnds [RiemannianBundle
       {m | ∃ i, c.2.1 i = 0 ∧ m = D.c (i + 1)} := by
   have hcrit₁ : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit 0
   have hcritₙ : D.c (n + 1) ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit (Fin.last n)
-  have hĉ := hrun.replaceEnds_spec hΦ (D.followsFlow_of_mem_pieceChains hc) hcrit
+  have hĉ := hrun.replaceEnds_spec hΦ hT hcrit
   have hye' := hĉ.chainEnd_mem_stableSet
   rw [chainEnd_succ] at hye'
   simpa using D.range_eq_of_brokenTrajectory hĉ.followsFlow hcrit

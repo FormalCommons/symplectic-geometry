@@ -26,17 +26,20 @@ the closed strata of `X`, and a bijection of vertices that induces the identity 
 family onto the other (`SymplecticGeometry.OrderedTriangulation.map_eq_of_stratum_le_iff`). So
 `g` carries the stratum subcomplexes of `r` onto the subcomplexes of `r'` over those of `T`
 (`SymplecticGeometry.PLCell.PLTriangulation.exists_retriangulation_map_stratumSubcomplex_eq`).
-The conditions hold for the former since `r` triangulates a cell
-(`SymplecticGeometry.OrderedTriangulation.Retriangulation.toPLCell`); they pass along `g`, and
-from the subcomplexes of `r'` over those of `T` to the subcomplexes of `T`
+The conditions hold for the former
+(`SymplecticGeometry.PLCell.isPseudomanifold_stratumSubcomplex`,
+`SymplecticGeometry.PLCell.mem_pseudomanifoldBoundary_stratumSubcomplex_iff`); they pass along
+`g`, and from the subcomplexes of `r'` over those of `T` to the subcomplexes of `T`
 (`SymplecticGeometry.OrderedTriangulation.Retriangulation.isPseudomanifold_subcomplexOver_iff`,
 `OrderedTriangulation.Retriangulation.forall_mem_pseudomanifoldBoundary_subcomplexOver_iff`).
 
 For the triangulation of `X` itself this gives `X` back
-(`SymplecticGeometry.PLCell.PLTriangulation.toPLCell_refl`), and for a retriangulation `r` the
-cell `r.toPLCell` (`SymplecticGeometry.PLCell.PLTriangulation.toPLCell_ofRetriangulation`), with
-the same isomorphism from `X`
-(`SymplecticGeometry.PLCell.PLTriangulation.isoToPLCell_ofRetriangulation`).
+(`SymplecticGeometry.PLCell.PLTriangulation.toPLCell_refl`). For a retriangulation `r` of the
+triangulation of `X`, the cell that `r` triangulates is
+`(SymplecticGeometry.PLCell.PLTriangulation.ofRetriangulation r).toPLCell`, with the isomorphism
+`(SymplecticGeometry.PLCell.PLTriangulation.ofRetriangulation r).isoToPLCell` from `X`: its
+underlying space, strata and dimensions are those of `X`, its triangulation is the one that `r`
+gives and its subcomplexes are the stratum subcomplexes of `r`, by definition.
 
 ## Main definitions
 
@@ -50,8 +53,6 @@ the same isomorphism from `X`
 * `SymplecticGeometry.PLCell.PLTriangulation.isPseudomanifold_subcomplex`,
   `SymplecticGeometry.PLCell.PLTriangulation.mem_pseudomanifoldBoundary_subcomplex_iff`: the
   subcomplexes of a PL triangulation of a cell satisfy the pseudomanifold conditions of a cell.
-* `SymplecticGeometry.PLCell.PLTriangulation.toPLCell_ofRetriangulation`: a retriangulation, as a
-  PL triangulation, triangulates the same cell as it does as a retriangulation.
 
 ## References
 
@@ -92,7 +93,7 @@ theorem exists_retriangulation_map_stratumSubcomplex_eq :
   obtain ⟨r, r', g, hg, hgT⟩ :=
     PLHomeomorph.exists_retriangulation_ofVertexEquiv_eq T.toPLHomeomorph
   refine ⟨r, r', g, OrderedTriangulation.map_eq_of_stratum_le_iff (stratum := X.stratum) g hg
-    (fun x => ?_) r.toPLCell.subcomplex_le r.toPLCell.stratum_le_iff
+    (fun x => ?_) (stratumSubcomplex_le r) (ofRetriangulation r).stratum_le_iff
     (fun s => r'.subcomplexOver_le _) (fun x s => ?_)⟩
   · have := PLHomeomorph.e_symm_ofVertexEquiv_apply_val g hg x
     rwa [hgT, coe_toPLHomeomorph, id] at this
@@ -197,31 +198,13 @@ index `s` to that of index `s`. -/
 theorem isoToPLCell_idxIso : T.isoToPLCell.idxIso = OrderIso.refl X.Idx :=
   (rfl)
 
-/-! ### The triangulation of the cell and retriangulations -/
+/-! ### The triangulation of the cell -/
 
 variable (X) in
 /-- The cell triangulated by the triangulation of `X`, as a PL triangulation of `X`, is `X`. -/
 @[simp]
 theorem toPLCell_refl : (refl X).toPLCell = X :=
   (rfl)
-
-variable (r : X.triangulation.Retriangulation)
-
-/-- The cell triangulated by a retriangulation `r`, as a PL triangulation, is the cell
-triangulated by `r` (`OrderedTriangulation.Retriangulation.toPLCell`): both have the underlying
-space, strata and dimensions of `X`, the triangulation that `r` gives and the stratum subcomplexes
-of `r`. -/
-@[simp]
-theorem toPLCell_ofRetriangulation : (ofRetriangulation r).toPLCell = r.toPLCell :=
-  (rfl)
-
-/-- The isomorphism from `X` to the cell triangulated by a retriangulation `r`, as a PL
-triangulation, is the isomorphism from `X` to the cell triangulated by `r`
-(`OrderedTriangulation.Retriangulation.isoToPLCell`); the two cells are equal by
-`toPLCell_ofRetriangulation`. -/
-theorem isoToPLCell_ofRetriangulation :
-    (ofRetriangulation r).isoToPLCell = r.isoToPLCell :=
-  Iso.ext fun x => (isoToPLCell_apply _ x).trans (r.isoToPLCell_apply x).symm
 
 end PLTriangulation
 
