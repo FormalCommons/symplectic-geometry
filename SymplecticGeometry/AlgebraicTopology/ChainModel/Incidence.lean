@@ -484,13 +484,11 @@ theorem toFinsetFinsupp_incidence_orientationProd_tmul {s u : X.Idx} {t v : Y.Id
           ((toFinsetFinsupp ℤ (X.dim s) z.val).filter (· ∈ X.subcomplex u))
           ((IntervalDiagram.flagFaceSum (toFinsetFinsupp ℤ (Y.dim t) w.val)).filter
             (· ∈ Y.subcomplex v)) := by
-  rw [toFinsetFinsupp_incidence, toFinsetFinsupp_orientationProd_tmul,
-    flagFaceSum_staircaseProd fun σ hσ ↦
-      (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z hσ).2,
-    Finsupp.filter_add, Finsupp.filter_smul, prod_subcomplex_mk]
+  rw [toFinsetFinsupp_incidence, toFinsetFinsupp_orientationProd_tmul, prod_subcomplex_mk]
   -- The vertex type of `X.prod Y` is `X.triangulation.ι ×ₗ Y.triangulation.ι` by definition
   -- (`PLCell.prod` is exposed), but not syntactically.
-  erw [filter_mem_orderedProdLex_staircaseProd, filter_mem_orderedProdLex_staircaseProd]
+  erw [filter_flagFaceSum_staircaseProd fun σ hσ ↦
+    (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z hσ).2]
 
 /-- The incidence map of the product cell `X.prod Y` from `(s, t)` to `(u, t)`, for strata
 `u < s` of `X` with `X.dim s = X.dim u + 1`, sends the product `z ⊗ w` of orientations
