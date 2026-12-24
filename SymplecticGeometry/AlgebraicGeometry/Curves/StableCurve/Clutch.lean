@@ -203,14 +203,8 @@ theorem specialPoints_clutch_inl (u : C₁.V) :
     (C₁.clutch C₂).marking.specialPoints (.inl u) = C₁.marking.specialPoints u := by
   rw [clutch_marking, Marking.specialPoints_selfClutch]
   ext x
-  simp only [Marking.mem_specialPoints_iff, flagPointSet_sum, Sum.exists, Option.exists,
-    Fin.exists_fin_two, Marking.point_sumClutch_inl_inl, Marking.point_sumClutch_inl_inr,
-    Marking.point_sumClutch_inr_zero, Marking.point_sumClutch_inr_one, mem_union, mem_image,
-    Sigma.map, id_eq, Sum.inl.injEq, reduceCtorEq, false_and, and_false, exists_false, or_false,
-    heq_eq_eq, Sigma.ext_iff]
-  refine or_congr ⟨?_, fun h ↦ ⟨_, h, rfl, rfl⟩⟩ or_comm
-  rintro ⟨⟨_, _⟩, hy, rfl, rfl⟩
-  exact hy
+  simp only [Marking.mem_specialPoints_iff, flagPointSet_sum]
+  simpa [Sigma.map, Sigma.ext_iff, Option.exists] using or_congr_right or_comm
 
 /-- **The clutching of two trees of spheres is stable exactly when both trees are.** -/
 theorem isStable_clutch_iff [Fintype L₁] [Fintype L₂] :
