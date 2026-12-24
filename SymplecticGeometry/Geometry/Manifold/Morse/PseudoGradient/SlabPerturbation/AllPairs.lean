@@ -186,8 +186,7 @@ theorem exists_pos_ae_forall_span_unstableSet_sup_span_stableSet_add_sum_smul_eq
     refine top_unique (h.symm.le.trans (sup_le_sup_right ?_ _))
     exact LinearMap.range_comp_le_range _ _
   -- The single-pair theorem at every time `T + n`, for every pair of critical points.
-  have hfin : (criticalPoints 𝓘(ℝ, E) f).Finite := by
-    simpa using hf.finite_criticalPoints_inter isCompact_univ
+  have hfin : (criticalPoints 𝓘(ℝ, E) f).Finite := hf.finite_criticalPoints
   have : Finite (criticalPoints 𝓘(ℝ, E) f) := hfin.to_subtype
   have hall : ∀ n : ℕ, ∀ pq : criticalPoints 𝓘(ℝ, E) f × criticalPoints 𝓘(ℝ, E) f,
       ∀ᵐ s ∂ν, ‖s‖ < δ → ∀ hXs : IsAdaptedPseudoGradient f (X₀ + ∑ i, s i • Y i),

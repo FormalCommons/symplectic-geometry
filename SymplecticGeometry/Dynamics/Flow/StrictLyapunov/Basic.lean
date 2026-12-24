@@ -30,6 +30,10 @@ compactness of orbits are in `SymplecticGeometry/Dynamics/Flow/StrictLyapunov/Br
   (`Flow.antitone_apply_of_strictAnti`, `Flow.apply_eq_self_of_forall_apply_eq_of_strictAnti`),
   and takes each value at most once on an orbit
   (`Flow.eq_of_mem_orbit_of_apply_eq_of_strictAnti`).
+* If `g` is continuous at `p` and at `φ ε p`, antitone along the orbits near `p`, and
+  `g (φ ε p) < g p`, then two points of one orbit near `p` are joined by a time of absolute value
+  less than `ε`, however long the orbit runs between them
+  (`Flow.exists_mem_nhds_forall_abs_lt_of_apply_mem`).
 * Along an orbit from `a` to `b`, that is through a point `y` of `Wᵘ(a) ∩ Wˢ(b)`, a function
   antitone along the orbit of `y` and continuous at `a` and `b` takes values in `[g b, g a]`
   (`Flow.mem_Icc_of_mem_unstableSet_inter_stableSet_of_antitone`).
@@ -119,6 +123,39 @@ theorem eq_of_mem_orbit_of_apply_eq_of_strictAnti {z p q : α}
     rw [hmove s, hmove t]
 
 end Strict
+
+/-! ### Orbits do not come back near a point where the function drops -/
+
+/-- **An orbit does not leave a small neighbourhood and come back.** Let `ε` be a time such that
+`g (φ ε p) < g p`, and `g` continuous at `p` and at `φ ε p`. If `g` is antitone along the orbits
+of the points near `p`, then `p` has a neighbourhood `V` such that, whenever both `x` and
+`φ t x` lie in `V`, the time `t`, which is not assumed small, satisfies `|t| < ε`. -/
+theorem exists_mem_nhds_forall_abs_lt_of_apply_mem {p : α} {ε : ℝ} (hgp : ContinuousAt g p)
+    (hgε : ContinuousAt g (φ ε p)) (hp : g (φ ε p) < g p)
+    (hanti : ∀ᶠ y in 𝓝 p, Antitone fun t ↦ g (φ t y)) :
+    ∃ V ∈ 𝓝 p, ∀ x ∈ V, ∀ t, φ t x ∈ V → |t| < ε := by
+  obtain ⟨c, hc₀, hc⟩ : ∃ c, 0 < c ∧ g (φ ε p) < g p - c :=
+    ⟨(g p - g (φ ε p)) / 2, by linarith, by linarith⟩
+  -- Near `p`, `g` stays above `g p - c` and `g ∘ φ ε` below it.
+  have h₁ : ∀ᶠ y in 𝓝 p, g p - c < g y :=
+    hgp.eventually (lt_mem_nhds (by linarith))
+  have h₂ : ∀ᶠ y in 𝓝 p, g (φ ε y) < g p - c :=
+    (hgε.comp (φ.continuous continuous_const continuous_id).continuousAt).eventually
+      (gt_mem_nhds (by simp only [Function.comp_apply]; linarith))
+  refine ⟨_, h₁.and (h₂.and hanti), fun x hx t htx ↦ ?_⟩
+  -- From a point of the neighbourhood, a time `s ≥ ε` leads below `g p - c`.
+  have hfar {y : α} (hy : g (φ ε y) < g p - c ∧ Antitone fun t ↦ g (φ t y)) {s : ℝ}
+      (hs : ε ≤ s) : g (φ s y) < g p - c :=
+    (hy.2 hs).trans_lt hy.1
+  rw [abs_lt]
+  constructor
+  · -- Going back from `φ t x` by `-t ≥ ε` would lead to `x` below `g p - c`.
+    by_contra! ht
+    have := hfar htx.2 (le_neg_of_le_neg ht)
+    rw [← Flow.map_add, neg_add_cancel, Flow.map_zero_apply] at this
+    exact this.not_gt hx.1
+  · by_contra! ht
+    exact (hfar hx.2 ht).not_gt htx.1
 
 /-! ### A short descent from a level -/
 

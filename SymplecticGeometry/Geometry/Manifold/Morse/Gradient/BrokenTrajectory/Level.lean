@@ -78,8 +78,9 @@ points of `f` through which `w₀` does not pass may have their values there.
 
 Where a result needs a hypothesis on the critical points of `f`, it is that they are isolated. On
 the compact manifold `M` they are then finitely many
-(`TauCeti.finite_criticalPoints_of_forall_eventually_eq`), which is what the results near a broken
-trajectory use.
+(`TauCeti.finite_criticalPoints_of_forall_eventually_eq`), and so are the rest points of the flow
+(`SymplecticGeometry.finite_setOf_forall_negGradientFlow_eq_self`), which is what the results near
+a broken trajectory use.
 
 ## Main results
 
@@ -523,6 +524,15 @@ theorem tendsto_toReal_brokenTrajectoryTransitTime_negGradientFlow {a : ℝ}
     (brokenTrajectoryTransitTime_negGradientFlow_ne_top g hf hdense hw₀ ha hb hba hnone)).comp
     (continuousOn_brokenTrajectoryTransitTime_negGradientFlow g hf hisol hdense ha hba w₀ hw₀)
 
+/-- **Isolated critical points give finitely many rest points of the negative gradient flow.**
+If every critical point of `f` is isolated among the critical points, then the points that the
+negative gradient flow of `f` keeps fixed for all times form a finite set. -/
+theorem finite_setOf_forall_negGradientFlow_eq_self
+    (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q) :
+    {p | ∀ t, negGradientFlow g hf t p = p}.Finite :=
+  (finite_criticalPoints_of_forall_eventually_eq (hf.of_le one_le_two) hisol).subset
+    fun _ ↦ (forall_negGradientFlow_eq_self_iff g hf).1
+
 /-! ### Broken trajectories near a broken trajectory -/
 
 section Near
@@ -550,8 +560,7 @@ theorem eventually_brokenTrajectoryLevelPoint_negGradientFlow_eq_imp :
     (nhdsWithin_mono _ (Flow.brokenTrajectorySpace_subset x y))
     (Flow.eventually_brokenTrajectoryLevelPoint_eq_imp (hf.continuous (n := 2))
       (fun _ ↦ strictAnti_negGradientFlow g hf)
-      ((finite_criticalPoints_of_forall_eventually_eq (hf.of_le one_le_two) hisol).subset
-        fun _ ↦ (forall_negGradientFlow_eq_self_iff g hf).1)
+      (finite_setOf_forall_negGradientFlow_eq_self g hf hisol)
       (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense)
       (Flow.brokenTrajectorySpace_subset x y hw₀))) |>.mono
     fun _ hw q hq ↦ hw q ((forall_negGradientFlow_eq_self_iff g hf).2 hq)
@@ -585,8 +594,7 @@ theorem eventually_brokenTrajectoryLevelPoint_negGradientFlow_mem {a : ℝ}
     (nhdsWithin_mono _ (Flow.brokenTrajectorySpace_subset x y))
     (Flow.eventually_brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet
       (hf.continuous (n := 2)) (fun _ ↦ strictAnti_negGradientFlow g hf)
-      ((finite_criticalPoints_of_forall_eventually_eq (hf.of_le one_le_two) hisol).subset
-        fun _ ↦ (forall_negGradientFlow_eq_self_iff g hf).1)
+      (finite_setOf_forall_negGradientFlow_eq_self g hf hisol)
       (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense)
       (Flow.brokenTrajectorySpace_subset x y hw₀) hmove)) |>.mono ?_
   rintro w ⟨q₁, q₂, hq, hq₁, hq₂, h⟩
@@ -620,8 +628,7 @@ theorem eventually_eq_of_forall_brokenTrajectoryLevelPoint_negGradientFlow_eq {B
     (nhdsWithin_mono _ (Flow.brokenTrajectorySpace_subset x y))
     (Flow.eventually_eq_of_forall_brokenTrajectoryLevelPoint_eq (hf.continuous (n := 2))
       (fun _ ↦ strictAnti_negGradientFlow g hf)
-      ((finite_criticalPoints_of_forall_eventually_eq (hf.of_le one_le_two) hisol).subset
-        fun _ ↦ (forall_negGradientFlow_eq_self_iff g hf).1)
+      (finite_setOf_forall_negGradientFlow_eq_self g hf hisol)
       (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense)
       (Flow.brokenTrajectorySpace_subset x y hw₀)
       fun q₁ q₂ hq₁ hq₂ ↦ hB q₁ ((forall_negGradientFlow_eq_self_iff g hf).1 hq₁) q₂
