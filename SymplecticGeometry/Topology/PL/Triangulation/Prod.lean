@@ -14,6 +14,7 @@ import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Coordinates
 import TauCeti.Topology.PL.Product
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Star.Basic
 import TauCeti.Topology.PL.Simplicial
+import SymplecticGeometry.Algebra.BigOperators.Telescope
 
 /-!
 # Products of ordered triangulations and of piecewise-linear maps
@@ -37,9 +38,25 @@ of `(x, y)` pushed forward along `(a, b) ↦ (φ a, ψ b)`
 marginals, their support is a face of the staircase product
 (`PreAbstractSimplicialComplex.image_prodMap_mem_orderedProdLex`), so they are a point of the
 realization (`TauCeti.mem_standardGeometricComplex_space_iff`), and a point of the
-realization of the product is determined by its two marginals. This adapts the proof of Tau
+realization of the product is determined by its two marginals
+(`OrderedTriangulation.prod_e_symm_val_eq_of_marginals`). This adapts the proof of Tau
 Ceti's `AbstractSimplicialComplex.exists_realization_orderedProd`, which builds a point of the
 realization of the staircase product from weights with given marginals in the same way.
+
+For the product with the standard `1`-simplex `stdSimplex (Fin 2)` the coordinates are explicit
+(`OrderedTriangulation.prod_stdSimplex_e_symm_val`): if `w` is the barycentric coordinates of
+`x` and `τ = t.weights 1`, the upper vertex `(v, 1)` of `(x, t)` gets the part
+`min (w v) (max 0 (τ - ∑ u > v, w u))` of `τ`, filled from the largest vertices downwards, and the
+lower vertex `(v, 0)` the rest of `w v`. These weights are nonnegative, have the marginals `w` and
+the weights of `t` (their upper parts telescope to `τ` by `Finset.sum_min_max_sub_sum_filter_lt`),
+and an upper vertex `(u, 1)` and a lower vertex `(v, 0)` of their support have `v ≤ u`, since
+every vertex above a vertex with a nonzero upper part is filled in full
+(`Finset.min_max_sub_sum_filter_lt_eq_of_lt`). So the support is a chain, and a face because
+its first projection is the support of `w`; then the point is determined by its marginals
+(`OrderedTriangulation.prod_e_symm_val_eq_of_marginals`). The total weight at the upper
+vertices is `τ`, the time coordinate of Tau Ceti's
+`AbstractSimplicialComplex.orderedCylinderRealizationHomeomorph`; the formula says how this
+weight is spread over the vertices.
 
 For ordered triangulations `s'` of `M'` and `t'` of `N'`, a pair `fun x => (f x, g x)` of
 piecewise-linear maps is piecewise linear into the product triangulation `s'.prod t'`
@@ -80,6 +97,12 @@ maps (`OrderedTriangulation.isPLMap_addCircle_sub`).
   product are piecewise linear.
 * `OrderedTriangulation.symm_prod_e_val_eq_marginals`: the coordinates of the two factors of a
   point of a product are its image under the continuous linear map that takes the two marginals.
+* `OrderedTriangulation.prod_e_symm_val_eq_of_marginals`: a point of the realization of a product
+  whose marginals are the coordinates of `x` and `y` is the point of `(x, y)`.
+* `OrderedTriangulation.prod_stdSimplex_e_symm_val`,
+  `OrderedTriangulation.prod_stdSimplex_e_symm_val_toLex_one`,
+  `OrderedTriangulation.prod_stdSimplex_e_symm_val_toLex_zero`: the barycentric coordinates of the
+  product with the standard `1`-simplex.
 * `OrderedTriangulation.prod_e_symm_val_of_mapDomain`: barycentric coordinates of a product are
   natural in monotone maps of the vertices of the factors.
 * `OrderedTriangulation.IsPLMap.prodMk`: a pair of piecewise-linear maps is piecewise linear
@@ -202,6 +225,23 @@ theorem symm_prod_e_val_eq_marginals (y : Realization (s.prod t).K) :
   rw [symm_prod_e_fst_val, symm_prod_e_snd_val, ContinuousLinearMap.prod_apply,
     FunOnFinite.continuousLinearMap_coe, FunOnFinite.continuousLinearMap_coe]
 
+/-- A point of the realization of the product is determined by its two marginals: if `c` is the
+coordinate vector of a point of the realization of `s.prod t` whose two marginals are the
+barycentric coordinates of `x` for `s` and of `y` for `t`, then `c` is the coordinate vector of
+`(x, y)` for `s.prod t`. -/
+theorem prod_e_symm_val_eq_of_marginals {x : M'} {y : N'} {c : (s.prod t).ι →₀ ℝ}
+    (hc : c ∈ (standardGeometricComplex (s.prod t).K).space)
+    (hfst : Finsupp.mapDomain (fun q => (ofLex q).1) c = (s.e.symm x).val)
+    (hsnd : Finsupp.mapDomain (fun q => (ofLex q).2) c = (t.e.symm y).val) :
+    ((s.prod t).e.symm (x, y)).val = c := by
+  have hpt : (s.prod t).e ⟨c, hc⟩ = (x, y) := by
+    refine Prod.ext (s.e.symm.injective (Subtype.ext ?_)) (t.e.symm.injective (Subtype.ext ?_))
+    · rw [symm_prod_e_fst_val]
+      exact hfst
+    · rw [symm_prod_e_snd_val]
+      exact hsnd
+  rw [← hpt, Homeomorph.symm_apply_apply]
+
 /-- The first projection of a product of ordered triangulations is piecewise linear. -/
 theorem isPLMap_fst : (s.prod t).IsPLMap s Prod.fst :=
   isPLMap_of_mapDomain _ (symm_prod_e_fst_val s t)
@@ -271,17 +311,9 @@ theorem prod_e_symm_val_of_mapDomain {s : OrderedTriangulation M} {t : OrderedTr
   have hsum : w.sum (fun _ r => r) = 1 := by
     rw [hw_def, Finsupp.sum_mapDomain_index (fun _ => rfl) (fun _ _ _ => rfl)]
     exact Realization.sum_eq_one _ v
-  -- The point of the product with coordinates `w` is `(x', y')`.
-  have hmem : w ∈ (standardGeometricComplex (s'.prod t').K).space :=
-    TauCeti.mem_standardGeometricComplex_space_iff.mpr ⟨hw, hsum, hface⟩
-  have hpt : (s'.prod t').e ⟨w, hmem⟩ = (x', y') := by
-    refine Prod.ext (s'.e.symm.injective (Subtype.ext ?_)) (t'.e.symm.injective (Subtype.ext ?_))
-    · rw [symm_prod_e_fst_val]
-      exact hfst
-    · rw [symm_prod_e_snd_val]
-      exact hsnd
-  rw [← hpt, Homeomorph.symm_apply_apply]
-  exact hw_def
+  -- By its two marginals, `w` is the coordinate vector of `(x', y')`.
+  exact prod_e_symm_val_eq_of_marginals s' t'
+    (TauCeti.mem_standardGeometricComplex_space_iff.mpr ⟨hw, hsum, hface⟩) hfst hsnd
 
 end VertexMapProd
 
@@ -502,6 +534,157 @@ theorem prodAssoc_e_apply (y : Realization ((s.prod t).prod r).K) :
       ((prod_e_apply s (t.prod r) _).trans (congrArg (Prod.mk _) (prod_e_apply t r _))).symm
 
 end ProductIso
+
+/-! ### Products with the standard `1`-simplex -/
+
+section StdSimplexOne
+
+variable {M' : Type u} [TopologicalSpace M'] (s : OrderedTriangulation M')
+
+/-- **Barycentric coordinates of the product with the standard `1`-simplex.** Let `w` be the
+barycentric coordinates of `x` for `s` and `τ = t.weights 1`. The coordinates of `(x, t)` for
+`s.prod (stdSimplex (Fin 2))` give the upper vertex `(v, 1)` the part
+`y v = min (w v) (max 0 (τ - ∑ u > v, w u))` of the mass `τ`, filled from the largest vertices
+downwards, and the lower vertex `(v, 0)` the rest `w v - y v` of `w v`. The sum over the
+vertices `u > v` is taken over the support of `w`, which needs no order structure on `s.ι`
+beyond its linear order. -/
+theorem prod_stdSimplex_e_symm_val (x : M') (t : Convexity.StdSimplex ℝ (Fin 2)) :
+    ((s.prod (stdSimplex (Fin 2))).e.symm (x, t)).val =
+      Finsupp.equivFunOnFinite.symm fun p : s.ι ×ₗ Fin 2 =>
+        if (ofLex p).2 = 1 then
+          min ((s.e.symm x).val (ofLex p).1) (max 0 (t.weights 1 -
+            ∑ u ∈ (s.e.symm x).val.support with (ofLex p).1 < u, (s.e.symm x).val u))
+        else (s.e.symm x).val (ofLex p).1 -
+          min ((s.e.symm x).val (ofLex p).1) (max 0 (t.weights 1 -
+            ∑ u ∈ (s.e.symm x).val.support with (ofLex p).1 < u, (s.e.symm x).val u)) := by
+  classical
+  have := Fintype.ofFinite s.ι
+  set w := (s.e.symm x).val with hw_def
+  set τ := t.weights 1
+  set y : s.ι → ℝ := fun v => min (w v) (max 0 (τ - ∑ u ∈ w.support with v < u, w u))
+    with hy_def
+  set c : s.ι ×ₗ Fin 2 →₀ ℝ := Finsupp.equivFunOnFinite.symm fun p =>
+    if (ofLex p).2 = 1 then y (ofLex p).1 else w (ofLex p).1 - y (ofLex p).1 with hc_def
+  have hc₁ (v : s.ι) : c (toLex (v, (1 : Fin 2))) = y v := by simp [hc_def]
+  have hc₀ (v : s.ι) : c (toLex (v, (0 : Fin 2))) = w v - y v := by simp [hc_def]
+  have hw₀ (v : s.ι) : 0 ≤ w v := Realization.nonneg _ _ v
+  -- The part `y v` vanishes off the support of `w`.
+  have hy_zero (v : s.ι) (hv : w v = 0) : y v = 0 := by
+    simp only [hy_def, hv]
+    exact min_eq_left (le_max_left _ _)
+  have hy₀ (v : s.ι) : 0 ≤ y v := le_min (hw₀ v) (le_max_left _ _)
+  have hyw (v : s.ι) : y v ≤ w v := min_le_left _ _
+  have hc_nonneg (p : s.ι ×ₗ Fin 2) : 0 ≤ c p := by
+    rw [← toLex_ofLex p]
+    obtain ⟨v, i⟩ := ofLex p
+    fin_cases i
+    · simpa [hc₀] using hyw v
+    · simpa [hc₁] using hy₀ v
+  -- The total masses of the two factors, and of the upper vertices.
+  have hw_sum : ∑ v, w v = 1 := by
+    rw [← Realization.sum_eq_one _ (s.e.symm x), Finsupp.sum_fintype _ _ (fun _ => rfl)]
+  have ht_sum : t.weights 0 + τ = 1 := by
+    have h := t.total
+    rwa [Finsupp.sum_fintype _ _ (fun _ => rfl), Fin.sum_univ_two] at h
+  have hτ₀ : 0 ≤ τ := t.nonneg 1
+  have hτ₁ : τ ≤ 1 := by
+    have h₀ : 0 ≤ t.weights 0 := t.nonneg 0
+    linarith
+  -- A sum over the support of `w` of a function that vanishes off it is a sum over all vertices.
+  have hsum_supp (g : s.ι → ℝ) (hg : ∀ v, w v = 0 → g v = 0) : ∑ v ∈ w.support, g v = ∑ v, g v :=
+    Finset.sum_subset (Finset.subset_univ _) fun v _ hv => hg v (Finsupp.notMem_support_iff.mp hv)
+  have hy_sum : ∑ v, y v = τ := by
+    rw [← hsum_supp y hy_zero, Finset.sum_min_max_sub_sum_filter_lt (fun v _ => hw₀ v) hτ₀,
+      hsum_supp w fun _ h => h, hw_sum, min_eq_left hτ₁]
+  -- The two marginals of `c` are `w` and the weights of `t`.
+  have hfst : Finsupp.mapDomain (fun q => (ofLex q).1) c = w := by
+    rw [Finsupp.mapDomain_fintype, ← toLex.sum_comp, Fintype.sum_prod_type]
+    simp only [ofLex_toLex, Fin.sum_univ_two, hc₀, hc₁, ← Finsupp.single_add, sub_add_cancel]
+    exact Finsupp.univ_sum_single w
+  have hsnd : Finsupp.mapDomain (fun q => (ofLex q).2) c = t.weights := by
+    rw [Finsupp.mapDomain_fintype, ← toLex.sum_comp, Fintype.sum_prod_type]
+    ext i
+    fin_cases i
+    · simp [hc₀, hc₁, Finset.sum_sub_distrib, hw_sum, hy_sum]
+      linarith
+    · simp [hc₁, hy_sum, τ]
+  have hc_sum : c.sum (fun _ r => r) = 1 := by
+    rw [← Finsupp.sum_mapDomain_index (h := fun _ r => r) (fun _ => rfl) (fun _ _ _ => rfl), hfst]
+    exact Realization.sum_eq_one _ _
+  -- The support of `c` is a chain for the coordinatewise order: an upper vertex `(u, 1)` and a
+  -- lower vertex `(v, 0)` of it have `v ≤ u`, since above `u` the mass `τ` fills every `w v`.
+  have hle (u v : s.ι) (hu : y u ≠ 0) (hv : w v - y v ≠ 0) : v ≤ u := by
+    by_contra! huv
+    have hus : u ∈ w.support := Finsupp.mem_support_iff.mpr fun h => hu (hy_zero u h)
+    have hvs : v ∈ w.support := Finsupp.mem_support_iff.mpr fun h => hv (by rw [h, hy_zero v h,
+      sub_zero])
+    have hyv : y v = w v :=
+      Finset.min_max_sub_sum_filter_lt_eq_of_lt (fun a _ => hw₀ a) hus hvs huv hu
+    exact hv (by rw [hyv, sub_self])
+  have hchain : IsChain (· ≤ ·) (↑(c.support.image ofLex) : Set (s.ι × Fin 2)) := by
+    intro p hp q hq _
+    obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hp
+    obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp hq
+    rw [Finsupp.mem_support_iff, ← toLex_ofLex a] at ha
+    rw [Finsupp.mem_support_iff, ← toLex_ofLex b] at hb
+    generalize ofLex a = p at ha ⊢
+    generalize ofLex b = q at hb ⊢
+    obtain ⟨u, i⟩ := p
+    obtain ⟨v, j⟩ := q
+    simp only [Prod.mk_le_mk]
+    fin_cases i <;> fin_cases j
+    · exact (le_total u v).imp (fun h => ⟨h, le_rfl⟩) fun h => ⟨h, le_rfl⟩
+    · exact Or.inl ⟨hle v u (by simpa [hc₁] using hb) (by simpa [hc₀] using ha), by simp⟩
+    · exact Or.inr ⟨hle u v (by simpa [hc₁] using ha) (by simpa [hc₀] using hb), by simp⟩
+    · exact (le_total u v).imp (fun h => ⟨h, le_rfl⟩) fun h => ⟨h, le_rfl⟩
+  -- So the support of `c` is a face of the staircase product: its first projection is the
+  -- support of `w`, since `c` is nonnegative.
+  have hne : c.support.Nonempty :=
+    Finsupp.support_nonempty_iff.mpr fun h => by simp [h] at hc_sum
+  have hface : c.support ∈ (s.prod (stdSimplex (Fin 2))).K := by
+    rw [prod_K, ← mem_toPreAbstractSimplicialComplex, orderedProdLex_toPreAbstractSimplicialComplex,
+      PreAbstractSimplicialComplex.mem_orderedProdLex_iff,
+      PreAbstractSimplicialComplex.mem_orderedProd_iff]
+    refine ⟨?_, ?_, hchain⟩
+    · have h := support_mem _ (s.e.symm x)
+      rw [← hw_def, ← hfst, Finsupp.support_mapDomain_of_nonneg hc_nonneg] at h
+      rw [Finset.image_image]
+      exact mem_toPreAbstractSimplicialComplex.mpr h
+    · rw [mem_toPreAbstractSimplicialComplex, stdSimplex_K,
+        TauCeti.AbstractSimplicialComplex.mem_top_iff]
+      simpa using hne
+  refine prod_e_symm_val_eq_of_marginals s (stdSimplex (Fin 2))
+    (TauCeti.mem_standardGeometricComplex_space_iff.mpr ⟨hc_nonneg, hc_sum, hface⟩) hfst ?_
+  rw [coe_stdSimplex_e_symm_apply]
+  exact hsnd
+
+/-- In the product with the standard `1`-simplex, the barycentric coordinate of `(x, t)` at the
+upper vertex `(v, 1)` is the part `min (w v) (max 0 (τ - ∑ u > v, w u))` of the mass
+`τ = t.weights 1` that is filled from the largest vertices downwards, where `w` is the
+barycentric coordinates of `x` for `s`. -/
+theorem prod_stdSimplex_e_symm_val_toLex_one (x : M')
+    (t : Convexity.StdSimplex ℝ (Fin 2)) (v : s.ι) :
+    ((s.prod (stdSimplex (Fin 2))).e.symm (x, t)).val (toLex (v, 1) : s.ι ×ₗ Fin 2) =
+      min ((s.e.symm x).val v) (max 0 (t.weights 1 -
+        ∑ u ∈ (s.e.symm x).val.support with v < u, (s.e.symm x).val u)) := by
+  rw [prod_stdSimplex_e_symm_val, Finsupp.coe_equivFunOnFinite_symm, ofLex_toLex,
+    ite_eq_left rfl]
+
+/-- In the product with the standard `1`-simplex, the barycentric coordinate of `(x, t)` at the
+lower vertex `(v, 0)` is what remains of `w v` after the upper vertex `(v, 1)` has taken its part
+`min (w v) (max 0 (τ - ∑ u > v, w u))` of `τ = t.weights 1`, where `w` is the barycentric
+coordinates of `x` for `s`. -/
+theorem prod_stdSimplex_e_symm_val_toLex_zero (x : M')
+    (t : Convexity.StdSimplex ℝ (Fin 2)) (v : s.ι) :
+    ((s.prod (stdSimplex (Fin 2))).e.symm (x, t)).val (toLex (v, 0) : s.ι ×ₗ Fin 2) =
+      (s.e.symm x).val v -
+        min ((s.e.symm x).val v)
+          (max 0 (t.weights 1 -
+            ∑ u ∈ (s.e.symm x).val.support with v < u, (s.e.symm x).val u)) := by
+  rw [prod_stdSimplex_e_symm_val, Finsupp.coe_equivFunOnFinite_symm, ofLex_toLex,
+    ite_eq_right (by decide : (0 : Fin 2) ≠ 1)]
+
+end StdSimplexOne
 
 /-! ### Subtraction on the triangulated circle -/
 

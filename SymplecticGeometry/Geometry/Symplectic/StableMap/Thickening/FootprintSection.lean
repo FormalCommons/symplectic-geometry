@@ -204,7 +204,8 @@ theorem ThickenedMap.exists_restrict_eq_transition {B : Finset (Datum I M g n)} 
     fun (z : Σ i, x.curve.X i) ↦ ?_⟩
   exact (((congrArg (·.chartPoint z) hyγ).trans
       (CurveChart.Presentation.chartPoint_apply _ z)).trans
-    (by rw [AuxiliaryIso.trans_apply, AuxiliaryIso.coe_toIso])).trans (hc' z)
+    (by rw [CurveChart.pointOf_def, AuxiliaryIso.trans_apply, AuxiliaryIso.coe_toIso])).trans
+      (hc' z)
 
 /-- **The image in the charts of an extension through transitions.** Let `A ⊆ B`, `α ∈ A`, and
 let `y` be a `B`-thickened map with vanishing vectors at the data of `B \ A` that follows
@@ -247,10 +248,12 @@ theorem ThickenedMap.coe_chartImage_eq_image_restrict {B : Finset (Datum I M g n
     (((y.restrict h hz).presentation α).proj_chartPoint w).trans
       (congrArg CurveChart.Presentation.b (restrict_presentation h y hz α))
   refine (h₃ γ hγ hp hO hq).trans (Eq.trans ?_ ((hchart w).trans
-    ((t γ hγ).fibreHomeomorph_iso_eq_fibreMap ⟨_, hO⟩
-        ((y.presentation ⟨α, h α.property⟩).φ w))).symm)
+    (Eq.trans (by rw [AuxiliaryIso.coe_toIso]; exact (CurveChart.pointOf_def _ _ _).symm)
+      ((t γ hγ).pointOf_iso_eq_fibreMap ⟨_, hO⟩
+        ((y.presentation ⟨α, h α.property⟩).φ w)))).symm)
   exact congrArg (t γ hγ).fibreMap (Subtype.ext (Prod.ext rfl
-    ((chartPoint_restrict h y hz α w).trans ((y.presentation _).chartPoint_apply w))))
+    ((chartPoint_restrict h y hz α w).trans (((y.presentation _).chartPoint_apply w).trans
+      (CurveChart.pointOf_def _ _ _)))))
 
 /-- **A class of thickened maps extends through transitions.** Let `A ⊆ B`, `α ∈ A`, and let `c` be
 a class of `A`-thickened maps. Suppose that for every representative `x` of `c` and each datum `γ`
@@ -444,7 +447,7 @@ theorem thickened.exists_extend
     refine ThickenedMap.followsTransitions_def.mpr fun γ hγ ↦ ?_
     obtain ⟨hp, hO, hbase⟩ := (hcl γ hγ _ (hx₀O γ hγ)).2.2
     refine ⟨hp, hO, (hbase.trans (hb₀ γ hγ)).symm, fun z ↦ ?_⟩
-    rw [CurveChart.Presentation.chartPoint_apply]
+    rw [CurveChart.Presentation.chartPoint_apply, CurveChart.pointOf_def]
     exact (congrArg (fun w ↦ (γ.val.chart.fibreHomeomorph (y₀.presentation γ).b (Quotient.mk _ w) :
       γ.val.chart.X)) (he' γ hγ z)).symm.trans ((t γ hγ).fibreHomeomorph_iso_center _).symm
   classical

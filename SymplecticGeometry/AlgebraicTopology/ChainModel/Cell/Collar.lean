@@ -217,17 +217,19 @@ theorem apply_mem_boundary_iff (f : X ⟶ Y) {x : X} : f x ∈ Y.boundary ↔ x 
 /-- An isomorphism of cells restricts to a piecewise-linear homeomorphism of their
 boundaries. -/
 def boundaryPLHomeomorph (f : X ⟶ Y) :
-    OrderedTriangulation.PLHomeomorph X.boundaryTriangulation Y.boundaryTriangulation where
-  toHomeomorph := (ConcreteCategory.hom f).toPLHomeomorph.toHomeomorph.subtype
-    fun _ => (apply_mem_boundary_iff f).symm
-  isPLMap := isPLMap_boundaryTriangulation_iff.mpr ((Iso.isPLMap f).comp X.isPLMap_boundary_val)
+    OrderedTriangulation.PLHomeomorph X.boundaryTriangulation Y.boundaryTriangulation :=
+  f.toPLHomeomorph.restrict X.pseudomanifoldBoundary_top_le
+    (X.boundary_def.trans (X.preimage_Iio ⊤)) Y.pseudomanifoldBoundary_top_le
+    (Y.boundary_def.trans (Y.preimage_Iio ⊤)) fun _ => by
+      rw [Iso.coe_toPLHomeomorph, apply_mem_boundary_iff]
 
 /-- The restriction of an isomorphism of cells to the boundaries maps a point as the
 isomorphism does. -/
 @[simp]
 theorem coe_boundaryPLHomeomorph_apply (f : X ⟶ Y) (x : X.boundary) :
     (boundaryPLHomeomorph f x : Y) = f x :=
-  (rfl)
+  (OrderedTriangulation.PLHomeomorph.coe_restrict_apply _ _ _ _ _ _ x).trans
+    (congrFun (Iso.coe_toPLHomeomorph f) x.val)
 
 /-- The inverse of the restriction of an isomorphism of cells to the boundaries maps a point as
 the inverse isomorphism does. -/
@@ -365,7 +367,7 @@ def map (f : X ⟶ Y) (c : X.BoundaryCollar) : Y.BoundaryCollar where
       (ConcreteCategory.hom f).toPLHomeomorph.toHomeomorph.isOpenEmbedding
     have hval : ((ConcreteCategory.hom f).toPLHomeomorph.toHomeomorph ∘ Subtype.val ∘
         ⇑(Iso.boundaryPLHomeomorph f).symm.toHomeomorph) = Subtype.val :=
-      funext fun y => congrArg Subtype.val ((Iso.boundaryPLHomeomorph f).apply_symm_apply y)
+      funext fun y => by simp
     rw [hval] at h
     exact h
 

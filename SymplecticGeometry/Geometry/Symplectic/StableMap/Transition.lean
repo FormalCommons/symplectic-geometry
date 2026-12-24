@@ -60,7 +60,7 @@ curve; here the curve moves along the base of the first chart.
 * `SymplecticGeometry.CurveChart.incl_normalizationLift_mem_markSet_iff`: off the flag points, the
   lift of the normalization meets the marks of the chart exactly at the marks of the curve.
 * `SymplecticGeometry.CurveChart.Transition.base_center`: a transition sends the centre to `b'₀`.
-* `SymplecticGeometry.CurveChart.Transition.fibreHomeomorph_iso_eq_fibreMap`: the arrows of a
+* `SymplecticGeometry.CurveChart.Transition.pointOf_iso_eq_fibreMap`: the arrows of a
   transition, read in the total space of the second chart, are values of its continuous map.
 * `SymplecticGeometry.CurveChart.Transition.continuous_fibreMap_comp`: the map of a transition,
   at new marks that move continuously with a point `x` of a space `X` and applied to a point of
@@ -455,12 +455,13 @@ theorem continuous_fibreMap_comp {X : Type*} [TopologicalSpace X] {bX : X → c.
 normalization of the fibre with the new marks given by `s`, the point of the total space of `c'`
 that `iso s` gives to `w` is the value of `Transition.fibreMap` at `s` and the point of the total
 space of `c` that `w` gives. -/
-theorem fibreHomeomorph_iso_eq_fibreMap (s : t.O)
+theorem pointOf_iso_eq_fibreMap (s : t.O)
     (w : Σ i, (c.fibreWithMarks s.val.val.1 s.val.val.2 s.val.property).X i) :
-    (c'.fibreHomeomorph (t.base s) (Quotient.mk _ ((t.iso s).toIso w)) : c'.X) =
+    c'.pointOf (t.iso s) w =
       t.fibreMap ⟨(s, c.fibreHomeomorph s.val.val.1 (Quotient.mk _ w)),
         c.family.mem_fibre_iff.mp (c.fibreHomeomorph s.val.val.1 (Quotient.mk _ w)).property⟩ := by
-  rw [fibreMap_def, Subtype.coe_eta, Homeomorph.symm_apply_apply]
+  rw [pointOf_def, ← AuxiliaryIso.coe_toIso, fibreMap_def, Subtype.coe_eta,
+    Homeomorph.symm_apply_apply]
   -- The normalization of a fibre with new marks is that of the fibre, up to unfolding
   -- `fibreWithMarks`, so `rw` cannot find the quotient map of `gluedCurveHomeomorph_mk`.
   exact congrArg (fun q ↦ (c'.fibreHomeomorph (t.base s) q : c'.X))

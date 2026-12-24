@@ -58,7 +58,7 @@ and `p_k` in a compact set, converge
 chart, as in that file, the readings solve the Floer equation for the uniform data of
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData` on a ball that holds the
 bubbling points. The attachment of a level to its parent is then the library's
-`IsNondegenerate.exists_pos_forall_sphere_infty_eq_of_parent_eq_some_parametric`, in the namespace
+`IsNondegenerate.exists_pos_forall_isAttached_sphere_parametric`, in the namespace
 `TauCeti.SmoothTwoForm`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeAttachment.lean`), which
 needs the parameters to converge. The root of the tree at `z` is a level of the identity rescaling
@@ -137,13 +137,12 @@ private theorem exists_pos_forall_sphere_infty_eq_of_reading (σ : JHSimplex ω 
     σ.exists_pos_subset_ball_isUniformFloerData_J_comp_closedBall hU hCU hφ he Z
   -- The thresholds of the attachment of a level to its parent and of the root to the limit.
   obtain ⟨δa, hδa, hatt⟩ :=
-    σ.isNondegenerate.exists_pos_forall_sphere_infty_eq_of_parent_eq_some_parametric (J₀ := J₀)
+    σ.isNondegenerate.exists_pos_forall_isAttached_sphere_parametric (J₀ := J₀)
       (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
   obtain ⟨δb, hδb, hroot⟩ :=
     σ.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_onePoint (b := φ ∘ p) he he_inj hw hhol
       hc hV hvint hm hv
-  refine ⟨min δa δb, lt_min hδa hδb, fun χ hχ η hηδ z hz hzV T hT ↦
-    ⟨BubbleLevelTree.isAttached_iff.2 fun a b hab ↦ ?_, ?_⟩⟩
+  refine ⟨min δa δb, lt_min hδa hδb, fun χ hχ η hηδ z hz hzV T hT ↦ ⟨?_, ?_⟩⟩
   · exact hatt (p := p ∘ χ) (Ω := ball 0 S) (hηδ.trans_le (min_le_left _ _))
       (hp.comp hχ.tendsto_atTop) (.of_forall fun k ↦ hpC _) isOpen_ball ball_subset_closedBall
       (hS hz)
@@ -155,7 +154,7 @@ private theorem exists_pos_forall_sphere_infty_eq_of_reading (σ : JHSimplex ω 
           (hhol (χ k)) hc y)
       (.of_forall fun k ↦ (SmoothTwoForm.integrable_floerEnergyDensity_zero_of_exists_forall_eq_smul
         (hw (χ k)) hc).integrableOn)
-      T hT hab
+      T hT
   · -- The root is a level of the identity rescaling at `z` that keeps the mass `m z` up to `η`.
     have hl := T.isBubbleLevel T.root
     rw [T.s_root, T.ε_root, T.w_root] at hl

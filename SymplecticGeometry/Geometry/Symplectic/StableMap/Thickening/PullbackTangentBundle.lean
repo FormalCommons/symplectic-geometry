@@ -100,7 +100,7 @@ theorem contMDiff_pullback_tangentBundle (hη : η ∈ c.family.smoothRelativeFo
   by_cases hz : φ ⟨i, v₀.proj⟩ ∈ flagPointSet (c.fibre b).data
   · -- Near a flag point the pullback vanishes, since `η` vanishes near the nodes.
     have hN : c.pointOf φ ⟨i, v₀.proj⟩ ∈ c.family.nodes := by
-      rwa [CurveChart.pointOf_def, c.fibreHomeomorph_mk_mem_nodes_iff]
+      rwa [CurveChart.pointOf_mem_nodes_iff]
     have h0 := CurveChart.eventually_pullback_eq_zero (c := c)
       (η := η) (φ := φ)
       (NodalCurveFamily.eventually_nhds_of_mem_relativeFormsVanishingNear
