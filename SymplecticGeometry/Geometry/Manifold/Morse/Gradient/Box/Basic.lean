@@ -69,6 +69,12 @@ The construction has two steps.
   complements, `B.addL` is a continuous linear equivalence `(B.stable × B.unstable) ≃L[ℝ] E`
   (`NegGradientBoxChart.addLEquiv`, `NegGradientBoxChart.coe_addLEquiv`), so it is injective
   and surjective (`NegGradientBoxChart.addL_injective`, `NegGradientBoxChart.addL_surjective`).
+* `SymplecticGeometry.NegGradientBoxChart.tangentChart`: the chart `B.q` followed by the inverse
+  of Mathlib's `tangentSpaceCastModel` at `c`, a partial homeomorphism from `M` to the tangent
+  space at `c` whose inverse sends `x.1 + x.2` to `B.read x`
+  (`NegGradientBoxChart.tangentChart_symm_add`); `B.addL` sends a pair to the chart value
+  `B.q p` exactly when its sum is the value of `p` under this chart
+  (`NegGradientBoxChart.addL_eq_q_iff`).
 * `SymplecticGeometry.NegGradientBoxChart.stableEquivRange` and
   `SymplecticGeometry.NegGradientBoxChart.unstableEquivKer`: the stable and unstable subspaces
   at `c` identified with the range and the kernel of `P` in the model space; through them,
@@ -469,6 +475,43 @@ noncomputable def read (y : B.stable × B.unstable) : M :=
   B.q.symm (B.addL y)
 
 theorem read_def (y : B.stable × B.unstable) : B.read y = B.q.symm (B.addL y) := (rfl)
+
+/-- **The chart of a box chart read in the tangent space.** The chart `B.q` of a box chart `B`
+at `c`, followed by the inverse `ι` of Mathlib's `tangentSpaceCastModel` at `c`, which reads a
+vector of the model space `E` in the tangent space at `c`. It is a partial homeomorphism from `M`
+to the tangent space at `c`, in which `B.stable` and `B.unstable` lie, with the source of
+`B.q`. -/
+noncomputable def tangentChart : OpenPartialHomeomorph M (TangentSpace 𝓘(ℝ, E) c) :=
+  B.q.transHomeomorph (tangentSpaceCastModel 𝓘(ℝ, E) c).symm.toHomeomorph
+
+theorem tangentChart_def :
+    B.tangentChart = B.q.transHomeomorph (tangentSpaceCastModel 𝓘(ℝ, E) c).symm.toHomeomorph :=
+  (rfl)
+
+@[simp]
+theorem tangentChart_apply (x : M) :
+    B.tangentChart x = (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (B.q x) := by
+  simp [tangentChart_def]
+
+@[simp]
+theorem tangentChart_symm_apply (v : TangentSpace 𝓘(ℝ, E) c) :
+    B.tangentChart.symm v = B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c v) := by
+  simp [tangentChart_def, ContinuousLinearEquiv.coe_toHomeomorph]
+
+@[simp]
+theorem tangentChart_source : B.tangentChart.source = B.q.source := by
+  simp [tangentChart_def]
+
+/-- The inverse of `B.tangentChart` reads the sum `x.1 + x.2` as the point `B.read x`. -/
+theorem tangentChart_symm_add (x : B.stable × B.unstable) :
+    B.tangentChart.symm ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2) = B.read x := by
+  rw [tangentChart_symm_apply, read_def, addL_apply]
+
+/-- A pair `y` of `B.stable × B.unstable` is read by `B.addL` as the chart value `B.q p` of a
+point `p` exactly when the sum `y.1 + y.2` is the value of `p` under `B.tangentChart`. -/
+theorem addL_eq_q_iff {y : B.stable × B.unstable} {p : M} :
+    B.addL y = B.q p ↔ (y.1 : TangentSpace 𝓘(ℝ, E) c) + y.2 = B.tangentChart p := by
+  rw [addL_eq_iff, tangentChart_apply]
 
 /-- A pair that `B.addL` maps into the target of the chart `B.q` reads as a point of its source. -/
 theorem read_mem_source {y : B.stable × B.unstable} (hy : B.addL y ∈ B.q.target) :

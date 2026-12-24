@@ -155,14 +155,11 @@ theorem hasDerivAt_sectionInChart_sphereMarkTerms (z : OnePoint ℂ) :
       exact ⟨(hd.congr_deriv (ContinuousLinearMap.ext fun _ ↦ rfl)).congr_of_eventuallyEq
         (Eventually.of_forall fun τ ↦ ContinuousLinearMap.ext fun _ ↦ rfl),
         (ContinuousLinearMap.ext fun _ ↦ rfl).trans h0⟩
-    · simp only [TrajectoryDomain.segmentSphereTerm_of_notMem _ hvs]
-      -- `LinearMap.toContinuousLinearMap 0` is `0`, which `simp` does not see through the
-      -- tangent spaces.
-      have h0 : ∀ τ, T (γ τ) ∘L LinearMap.toContinuousLinearMap
-          (0 : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (γ τ)) = 0 := fun τ ↦
-        ContinuousLinearMap.ext fun _ ↦ (ContinuousLinearMap.comp_apply _ _ _).trans (map_zero _)
-      exact ⟨((hasDerivAt_const (0 : ℝ) (0 : ℂ →L[ℝ] E)).congr_of_eventuallyEq
-        (Eventually.of_forall h0)).congr_deriv (ContinuousLinearMap.ext fun _ ↦ rfl), h0 0⟩
+    · simp only [TrajectoryDomain.segmentSphereTerm_of_notMem _ hvs, map_zero,
+        ContinuousLinearMap.comp_zero, and_true]
+      -- The derivative is the zero map between the tangent spaces, which is that of `ℂ →L[ℝ] E`,
+      -- their model spaces, by definition.
+      exact hasDerivAt_const (0 : ℝ) (0 : ℂ →L[ℝ] E)
   exact σ.hasDerivAt_sectionInChart_sum_complexAntilinearPart
     (V := {a // a ∉ range x.domain.cylinders})
     (u := fun τ w' ↦ v.u τ (x.domain.spherePoint w'.1.prop w'.2)) (p := ⟨⟨a, ha⟩, z⟩)
