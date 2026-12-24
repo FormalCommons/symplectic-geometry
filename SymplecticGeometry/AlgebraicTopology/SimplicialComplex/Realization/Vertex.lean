@@ -11,10 +11,11 @@ import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 import SymplecticGeometry.Data.Finsupp.Basic
 
 /-!
-# The vertices of a geometric complex in a coordinate space as a type
+# The vertices of a geometric complex as a type
 
-For a geometric simplicial complex `L` in a coordinate space `ι → ℝ`, the subtype `L.vertices`
-inherits the pointwise order of functions. To order the vertices of `L` in another way, as an
+For a geometric simplicial complex `L` in a module `E` over an ordered ring `𝕜`, the subtype
+`L.vertices` inherits whatever order `E` carries: in a coordinate space `ι → ℝ`, the motivating
+case, this is the pointwise order of functions. To order the vertices of `L` in another way, as an
 ordered triangulation by the vertex scheme of `L` asks, this file gives them a type of their own,
 `Geometry.SimplicialComplex.Vertex L`, which carries no order, and transports Tau Ceti's vertex
 scheme `Geometry.SimplicialComplex.vertexScheme` and its realization onto it.
@@ -48,23 +49,23 @@ open AbstractSimplicialComplex
 
 namespace Geometry.SimplicialComplex
 
-universe u
-
-/-- The vertices of a geometric simplicial complex `L` in a coordinate space `ι → ℝ`, as a type of
-their own: a point of `ι → ℝ` together with the fact that it is a vertex of `L`. The subtype
-`L.vertices` of `ι → ℝ` has the pointwise order of functions; this type has no order of its own,
-so that another order of the vertices can be put on it without a second order on the same
-type. -/
+/-- The vertices of a geometric simplicial complex `L` in a module `E`, as a type of their own: a
+point of `E` together with the fact that it is a vertex of `L`. The subtype `L.vertices` of `E`
+carries the order of `E`, if it has one, such as the pointwise order of functions when `E` is
+`ι → ℝ`; this type has no order of its own, so that another order of the vertices can be put on it
+without a second order on the same type. -/
 @[ext]
-structure Vertex {ι : Type u} (L : SimplicialComplex ℝ (ι → ℝ)) where
-  /-- The vertex, as a point of the coordinate space. -/
-  val : ι → ℝ
+structure Vertex {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
+    (L : SimplicialComplex 𝕜 E) where
+  /-- The vertex, as a point of the ambient module. -/
+  val : E
   /-- The point is a vertex of `L`. -/
   property : val ∈ L.vertices
 
 namespace Vertex
 
-variable {ι : Type u} (L : SimplicialComplex ℝ (ι → ℝ))
+variable {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
+  (L : SimplicialComplex 𝕜 E)
 
 /-- The vertices of `L`, as a type of their own, are the elements of the subtype `L.vertices`. -/
 def equivVertices : Vertex L ≃ L.vertices where
@@ -74,7 +75,7 @@ def equivVertices : Vertex L ≃ L.vertices where
   right_inv _ := rfl
 
 @[simp]
-theorem coe_equivVertices_apply (v : Vertex L) : (equivVertices L v : ι → ℝ) = v.val :=
+theorem coe_equivVertices_apply (v : Vertex L) : (equivVertices L v : E) = v.val :=
   (rfl)
 
 @[simp]
@@ -83,12 +84,12 @@ theorem equivVertices_symm_apply_val (v : L.vertices) :
   (rfl)
 
 variable {L} in
-/-- A vertex of `L` is determined by its point of the coordinate space. -/
-theorem val_injective : Function.Injective (Vertex.val : Vertex L → ι → ℝ) :=
+/-- A vertex of `L` is determined by its point of the ambient module. -/
+theorem val_injective : Function.Injective (Vertex.val : Vertex L → E) :=
   fun _ _ => Vertex.ext
 
 /-- Followed by the inclusion of the subtype `L.vertices`, the relabelling `equivVertices` is the
-point of the coordinate space of a vertex. -/
+point of the ambient module of a vertex. -/
 theorem equivVertices_toEmbedding_trans_subtype :
     (equivVertices L).toEmbedding.trans (Function.Embedding.subtype (· ∈ L.vertices)) =
       ⟨Vertex.val, val_injective⟩ :=
