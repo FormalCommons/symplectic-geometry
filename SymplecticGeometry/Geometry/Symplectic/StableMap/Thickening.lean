@@ -335,9 +335,6 @@ variable (u : SmoothNodalMap I M g n β) (p : P) (hu : ∀ z, delbar (Jfam p) u.
 theorem ofDelbarEqZero_toSmoothNodalMap : (ofDelbarEqZero u p hu A d).toSmoothNodalMap = u :=
   (rfl)
 
-theorem ofDelbarEqZero_curve : (ofDelbarEqZero u p hu A d).curve = u.curve :=
-  (rfl)
-
 @[simp]
 theorem ofDelbarEqZero_u : (ofDelbarEqZero u p hu A d).u = u.u :=
   (rfl)
@@ -375,9 +372,6 @@ variable (x : StableMap Jfam g n β) (A : Finset (Datum I M g n))
 
 @[simp]
 theorem ofStableMap_toSmoothNodalMap : (ofStableMap x A d).toSmoothNodalMap = x.toSmoothNodalMap :=
-  (rfl)
-
-theorem ofStableMap_curve : (ofStableMap x A d).curve = x.curve :=
   (rfl)
 
 @[simp]

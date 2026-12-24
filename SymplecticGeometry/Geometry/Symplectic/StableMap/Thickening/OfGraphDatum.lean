@@ -229,26 +229,23 @@ variable {A : Finset (Datum I M g n)} (y : PresentedMap Jfam β A)
   (hm₂ : Set.range (fun k ↦ m'.point (.inr k)) = transversePoints y.u δ.divisor)
   (b : δ.chart.B) (φ : AuxiliaryIso 𝓘(ℂ) ∞ m' (δ.chart.fibre b).marking)
 
+/-- The thickened map for one datum of a presented map `y` extends the presented map with vector
+`0` of the smooth nodal map and the parameter of `y`, whose presentation at the datum is the one
+given by `m'`, `b` and `φ`. -/
 @[simp]
-theorem toThickenedMap_toSmoothNodalMap :
-    (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).toSmoothNodalMap = y.toSmoothNodalMap :=
-  by simp [toThickenedMap]
-
-theorem toThickenedMap_curve : (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).curve = y.curve :=
-  by simp [toThickenedMap]
+theorem toThickenedMap_toPresentedMap :
+    (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).toPresentedMap =
+      PresentedMap.ofDelbarEqZero y.toSmoothNodalMap y.p
+        (y.delbar_eq_zero_of_perturbation_eq_zero hy) {δ} (uniqueElim ⟨m', hm₁, b, φ⟩) :=
+  (ThickenedMap.ofDelbarEqZero_toPresentedMap ..).trans <| congrArg _ <|
+    funext fun (α : ({δ} : Finset _)) ↦ by
+      -- At the one datum of `{δ}`, both presentations are the one given by `m'`, `b` and `φ`,
+      -- by `uniqueElim_default` on each side up to unfolding.
+      obtain rfl := Subsingleton.elim α ⟨δ, Finset.mem_singleton_self δ⟩; rfl
 
 @[simp]
 theorem toThickenedMap_u : (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).u = y.u :=
   ThickenedMap.ofDelbarEqZero_u ..
-
-@[simp]
-theorem toThickenedMap_p : (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).p = y.p :=
-  by simp [toThickenedMap]
-
-/-- The vector of the thickened map for one datum of a presented map vanishes. -/
-@[simp]
-theorem toThickenedMap_e : (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).e = 0 :=
-  funext fun _ ↦ by simp [toThickenedMap]
 
 -- The family of presentations of `toThickenedMap` is `uniqueElim` of the one given by `m'`, `b`
 -- and `φ`, so at the default element `⟨δ, Finset.mem_singleton_self δ⟩` of `{δ}` it is that one
@@ -279,7 +276,7 @@ theorem toThickenedMap_mem_kuranishiZeroSet (A' : Finset (Datum I M g n)) :
     ObjectProperty.IsoClasses.mk (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ)
         (ThickenedMap.finite_aut _ (Finset.singleton_nonempty δ)) ∈
       kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A' {δ} :=
-  mk_mem_kuranishiZeroSet_iff.mpr fun α _ ↦ congrFun (y.toThickenedMap_e hy δ hT m' hm₁ hm₂ b φ) α
+  mk_mem_kuranishiZeroSet_iff.mpr fun α _ ↦ by simp
 
 
 /-- **The footprint of the thickened map for one datum of a presented map** `y` is the class of
@@ -371,13 +368,13 @@ theorem exists_continuousAt_toThickenedMap
     refine continuous_p.continuousAt.congr ?_
     filter_upwards [hgraph] with y ⟨hyO, hyg⟩
     rw [hyg, PresentedMap.fst_graph]
-    exact (toThickenedMap_p ..).symm
+    simp [Y]
   -- The vector of `s y` vanishes.
   have h₃ : ContinuousAt (fun y ↦ (StableMap.graph Jfam β {δ} (s y).val).2.2) y₀ := by
     refine ContinuousAt.congr (f := fun _ ↦ 0) continuousAt_const ?_
     filter_upwards [hgraph] with y ⟨hyO, hyg⟩
     rw [hyg, PresentedMap.snd_snd_graph]
-    exact (toThickenedMap_e ..).symm
+    exact funext fun α ↦ by simp [Y]
   -- The image in the chart of `δ` of `s y` is the image of that of `y` under a map `Ψ'` that
   -- reads the coordinate at `γ₀` through the map of the transition `t`, and that is continuous
   -- on the set `S` of pairs `(y, q)` with `y ∈ O` and `q` over `(y.presentation γ₀).b`.
