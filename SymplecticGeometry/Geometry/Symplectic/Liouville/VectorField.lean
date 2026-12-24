@@ -13,6 +13,7 @@ public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
 public import SymplecticGeometry.LinearAlgebra.Eigenspace.SpectralSubspace
 import SymplecticGeometry.Analysis.ODE.Linear
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.VectorField.Chart.Linearization
 import TauCeti.Geometry.Manifold.DifferentialForm.LocalPrimitive.Basic
 import TauCeti.Topology.MetricSpace.SeparatedBalls
@@ -519,8 +520,7 @@ theorem exists_eval₂_sub_eq_mvfderiv {σ : SmoothTwoForm I N}
   have hK := hgV.add_const (-g p)
   refine ⟨V, hK.isOpen, hpV, fun y ↦ g y + -g p, hg.add contMDiff_const, add_neg_cancel _,
     fun x hx v ↦ ?_⟩
-  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
-  ← mextDeriv_ofFunction_apply, hK.mextDeriv_eq x hx]
+  rw [mvfderiv_eq_mfderiv_apply, ← mextDeriv_ofFunction_apply, hK.mextDeriv_eq x hx]
   simp [β, β', SmoothBundleForm.eval₂_apply, RoughForm.interior_apply]
 
 omit [T2Space N] in
@@ -644,8 +644,7 @@ private theorem exists_eval₂_sub_eq_mvfderiv_of_eq_image_closedBall_aux [I.Bou
       fun z hz ↦ hθ0 _ (by rw [hj z hz]; exact hXΔ (ι z) ⟨z, hz, rfl⟩)
   refine ⟨W, hW, fun z hz ↦ hj z hz ▸ hjW ⟨_, rfl⟩, g, hgs, fun z hz ↦ hj z hz ▸ hg0 _ hz,
     fun y hy v ↦ ?_⟩
-  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
-  ← mextDeriv_ofFunction_apply, hdg y hy, hθv]
+  rw [mvfderiv_eq_mfderiv_apply, ← mextDeriv_ofFunction_apply, hdg y hy, hθv]
 
 /-- **The difference of two Liouville fields is Hamiltonian near a disc.** Let `σ` be a closed
 two-form on `N`, `X` a smooth Liouville field of `σ` on `N`, and `X'` a smooth Liouville field, on

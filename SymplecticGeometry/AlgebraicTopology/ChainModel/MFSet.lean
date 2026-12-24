@@ -312,6 +312,20 @@ theorem congr_iso {f g : Y ⟶ Z} (h : f = g) (i : Y.ι) :
   subst h
   simp
 
+/-- The compatibility of a morphism of MF-sets with the face identifications, read with the
+inverses of its isomorphisms of cells: the inverse of the face at `s` of the isomorphism of cells
+at `i`, followed by the identification of the face of `Y.cell i` at `s`, is the identification of
+the face of `Z.cell (f.map i)` at the image of `s`, followed by the inverse of the isomorphism of
+cells at the face index, up to the cast along the equality of indices. -/
+theorem inv_face_comp_faceIso (f : Y ⟶ Z) (i : Y.ι) (s : (Y.cell i).Idx) :
+    inv ((f.iso i).face s) ≫ Y.faceIso i s =
+      Z.faceIso (f.map i) ((f.iso i).idxIso s) ≫
+        eqToHom (congrArg Z.cell (f.map_faceIdx i s).symm) ≫ inv (f.iso (Y.faceIdx i s)) := by
+  rw [IsIso.inv_comp_eq]
+  simp only [← Category.assoc]
+  rw [IsIso.eq_comp_inv]
+  simp only [Category.assoc, f.faceIso_comp_iso]
+
 end Hom
 
 section Filtered
