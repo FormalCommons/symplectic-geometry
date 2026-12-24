@@ -943,10 +943,7 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
     -- vanishes. So the partner is the chain moved by `t`, then at the passage into box `k + 1`
     -- by `tn`.
     have htn' : Function.update t (k + 1) tn = t + Pi.single (k + 1) tn := by
-      refine funext fun j ↦ ?_
-      rcases eq_or_ne j (k + 1) with rfl | hj
-      · rw [Function.update_self, Pi.add_apply, htk _ (by omega), Pi.single_eq_same, zero_add]
-      · rw [Function.update_of_ne hj, Pi.add_apply, Pi.single_eq_of_ne hj, add_zero]
+      rw [Pi.update_eq_sub_add_single, htk _ (by omega), Pi.single_zero, sub_zero]
     have hmove : Chains.flowMove (negGradientFlow g hf) (Function.update t (k + 1) tn)
           ((x₀, Fin.snoc τ b, Fin.snoc p q) : Chains M (k + 2)) =
         Chains.flowMove (negGradientFlow g hf) (Pi.single (k + 1) tn)
