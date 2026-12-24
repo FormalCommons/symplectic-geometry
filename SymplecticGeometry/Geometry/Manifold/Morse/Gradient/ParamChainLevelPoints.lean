@@ -185,6 +185,13 @@ theorem followsFlow :
     (ht.isGluingChart.isParamChart.mem_paramChains _
       ⟨fun _ _ ↦ ⟨le_rfl, ht.isGluingChart.isParamChart.pos.le⟩, hb.s_mem, hb.v₀_mem_closedBall⟩)
 
+/-- The point `x j`, `j < n`, comes from `D.c (j + 1)` in backward time and tends to
+`D.c (j + 2)` in forward time. -/
+theorem x_mem_unstableSet_inter_stableSet {j : ℕ} (hj : j < n) :
+    x j ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) ∩
+      (negGradientFlow g hf).stableSet (D.c (j + 1 + 1)) :=
+  ⟨hb.x_mem_unstableSet j hj, Flow.mem_stableSet.2 (hb.tendsto_x j hj)⟩
+
 /-- The first point of the broken chain lies on the orbit of `(D.B 0).read (y₀, 0)`. -/
 theorem fst_mem_orbit :
     (P (0, s, v₀)).1 ∈ (negGradientFlow g hf).orbit ((D.B 0).read (y₀, 0)) :=
@@ -246,14 +253,13 @@ theorem IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq
     (q := fun l : Fin (n + 1) ↦ D.c (l + 1)) (x := fun j : Fin n ↦ x j)
     (fun j ↦ by simpa using hb.c_ne j j.isLt) (by simpa using hb.read_mem_stableSet)
     (fun j ↦ by
-      simpa using And.intro (hb.x_mem_unstableSet j j.isLt)
-        (Flow.mem_stableSet.2 (hb.tendsto_x j j.isLt)))
+      simpa using hb.x_mem_unstableSet_inter_stableSet j.isLt)
     (by simpa using hb.read_mem_unstableSet) (by simpa using hb.p_eq_or)
     (by simpa using hb.q_eq_or) (fun i y hy hfy ↦ ?_) ?_ hfz
   · refine D.chainLevelPoints_eq_of_mem_orbit hb.fst_mem_orbit hb.entrance_zero_mem_orbit
       hb.entrance_succ_mem_orbit hb.exit_castSucc_mem_orbit hb.exit_last_mem_orbit
       hb.read_mem_stableSet
-      (fun j hj ↦ ⟨hb.x_mem_unstableSet j hj, Flow.mem_stableSet.2 (hb.tendsto_x j hj)⟩)
+      (fun _ ↦ hb.x_mem_unstableSet_inter_stableSet)
       hb.read_mem_unstableSet hb.c_ne
       (fun j hj e ↦ hb.lv_ne i _ (hb.c_mem_criticalPoints j hj) e.symm) ?_ hfy
     rcases hy with hy | ⟨j, hy⟩ | hy
@@ -431,7 +437,7 @@ theorem IsGluingTower.brokenTrajectoryTransitTime_chainLevelPoints_exit_entrance
       (hb.c_ne j j.isLt) ?_
     rw [hb.exit_eq j, ht']
     exact Flow.isInvariant_unstableSet_inter_stableSet φ _ _ t'
-      ⟨hb.x_mem_unstableSet j j.isLt, Flow.mem_stableSet.2 (hb.tendsto_x j j.isLt)⟩
+      (hb.x_mem_unstableSet_inter_stableSet j.isLt)
   rw [← hτe, Flow.brokenTrajectoryTransitTime_def,
     IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq hb
       (Or.inr (Or.inl ⟨j, j.isLt, hb.exit_castSucc_mem_orbit j⟩)) ho]
