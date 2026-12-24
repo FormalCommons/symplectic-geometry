@@ -39,9 +39,15 @@ and is isomorphic to the marked domain of each representative of `c₁`; likewis
 `C.contraction (markLabelEmbedding e')`, followed by these isomorphisms, map `C` onto the two
 limits.
 
-The limits of `w` read through these maps follow from those for one convergent sequence
-(`MarkedTrajectory.tendsto_map_of_tendsto_toCurve`,
-`MarkedTrajectory.mem_range_punctureLoop_of_mapClusterPt`). Keeping marks does not change the
+The steps from here on hold for marked pre-trajectories: neither the Floer equation nor stability
+enters them, and the convergence of the classes with fewer marks enters only through the
+convergence of their graphs (`MarkedTrajectory.tendsto_graph_restrictMarks_of_tendsto_mk`). So
+they serve marked thickened trajectories too, whose stability gives the special points that the
+stability of a trajectory gives below.
+
+The limits of `w` read through these maps follow from those for one sequence of converging graphs
+(`MarkedPreTrajectory.tendsto_map_of_tendsto_toCurve`,
+`MarkedPreTrajectory.mem_range_punctureLoop_of_mapClusterPt`). Keeping marks does not change the
 trajectory, so `w` of a marked trajectory is `w` of the one with fewer marks, and points of the
 universal curve that tend to the point of `z` in the fibre over `C` give, with fewer marks, points
 that tend to the image of `z` in the domain of the limit
@@ -62,18 +68,20 @@ to one point while the contraction along `e'` keeps it as a component `w`. At ea
 off a finite set, the value of `w` of the second limit, at the image of that point, is a limit of
 values of `w` of the `ys ν`; read through the first contraction, these values tend to one point, or
 cluster on one loop over a puncture. In either case they lie in a closed set on which the coordinate
-`t` of the circle is injective (`MarkedTrajectory.exists_isClosed_injOn_of_contraction_eq`,
+`t` of the circle is injective (`MarkedPreTrajectory.exists_isClosed_injOn_of_contraction_eq`,
 `PreTrajectory.punctureLoop_eq_of_fst_snd_eq`). By continuity this holds on the whole image of `w`,
 where `t` is constant on a sphere and is the coordinate `t` on a cylinder. So the image of `w` is
 a trivial component of the second limit (`PreTrajectory.isTrivialComponent_of_injOn`).
 
-The second limit is stable, so that trivial component carries three special points, nodes or the
-marks `x⁻`, `x⁺`. Read back on `w` through the isomorphism, they are flag points of `w` or
-projections onto `w` of marks of labels `inl j`, which both embeddings keep
-(`MarkedTrajectory.exists_three_special_of_isTrivialComponent`). This is what the criterion for
+If every trivial component of the second limit carries three special points, nodes or the marks
+`x⁻`, `x⁺`, as it does when the second limit is stable, then so does this one. Read back on `w`
+through the isomorphism, they are flag points of `w` or projections onto `w` of marks of labels
+`inl j`, which both embeddings keep
+(`MarkedPreTrajectory.exists_three_special_of_two_lt_encard`). This is what the criterion for
 trees of spheres `TreeCurve.isContractedBy_of_isContractedBy_of_three_special` needs, so a
 component collapsed along `e` is collapsed along `e'`, and by symmetry the converse holds
-(`MarkedTrajectory.isContractedBy_iff_isContractedBy`).
+(`MarkedPreTrajectory.isContractedBy_iff_isContractedBy`, and
+`MarkedTrajectory.isContractedBy_iff_isContractedBy` for stable limits).
 
 With the same components collapsed, forgetting along the two embeddings gives isomorphic trees
 once only `x⁻` and `x⁺` are kept, by an isomorphism that commutes with the two contractions
@@ -85,7 +93,8 @@ first limit that is not the image of a node of `C` or of `x⁻`, `x⁺`. It is t
 tends both to `w` of the first limit at `z` and to `w` of the second at `ι z`, which are therefore
 equal, `M` being Hausdorff. The remaining points are finitely many, and the glued curve of a tree
 is a perfect space, in which cofinite sets are dense, so by continuity (`Continuous.ext_on`) `ι`
-is an isomorphism of trajectories (`MarkedTrajectory.nonempty_hom_toTrajectory`).
+is an isomorphism of pre-trajectories (`MarkedPreTrajectory.nonempty_hom_toPreTrajectory`), and of
+trajectories when the limits are trajectories (`MarkedTrajectory.nonempty_hom_toTrajectory`).
 
 ## Main results
 
@@ -99,18 +108,21 @@ is an isomorphism of trajectories (`MarkedTrajectory.nonempty_hom_toTrajectory`)
   domain of the limit of the classes with only the marks along `e` kept.
 * `SymplecticGeometry.Floer.markedModuli.exists_strictMono_tendsto_markedDomain`: the common limit
   curve of two marked limits, along a subsequence.
-* `SymplecticGeometry.Floer.MarkedTrajectory.tendsto_map_of_tendsto_toCurve_contraction`,
-  `SymplecticGeometry.Floer.MarkedTrajectory.mem_range_punctureLoop_of_mapClusterPt_contraction`:
+* `SymplecticGeometry.Floer.MarkedPreTrajectory.tendsto_map_of_tendsto_toCurve_contraction`,
+  `SymplecticGeometry.Floer.MarkedPreTrajectory.mem_range_punctureLoop_of_mapClusterPt_contraction`:
   the limit rules for `w` through the contraction, off the punctures and at a puncture.
-* `SymplecticGeometry.Floer.MarkedTrajectory.exists_tendsto_toCurve`: points of the punctured
+* `SymplecticGeometry.Floer.MarkedPreTrajectory.exists_tendsto_toCurve`: points of the punctured
   domains whose images on the universal curve tend to the point of a given point of the limit
   curve that is neither a node nor `x⁻`, `x⁺`.
-* `SymplecticGeometry.Floer.MarkedTrajectory.isTrivialComponent_vertexEquiv_of_isContractedBy`:
+* `SymplecticGeometry.Floer.MarkedPreTrajectory.isTrivialComponent_vertexEquiv_of_isContractedBy`:
   a component of the common limit curve collapsed by one contraction and kept by the other is
   sent to a trivial component of the second limit.
-* `SymplecticGeometry.Floer.MarkedTrajectory.isContractedBy_iff_isContractedBy`: the two
-  contractions of the common limit curve collapse the same components.
-* `SymplecticGeometry.Floer.MarkedTrajectory.nonempty_hom_toTrajectory`,
+* `SymplecticGeometry.Floer.MarkedPreTrajectory.isContractedBy_iff_isContractedBy`,
+  `SymplecticGeometry.Floer.MarkedTrajectory.isContractedBy_iff_isContractedBy`: the two
+  contractions of the common limit curve collapse the same components, given three special points
+  on each trivial component of the limits, which stability gives for trajectories.
+* `SymplecticGeometry.Floer.MarkedPreTrajectory.nonempty_hom_toPreTrajectory`,
+  `SymplecticGeometry.Floer.MarkedTrajectory.nonempty_hom_toTrajectory`,
   `SymplecticGeometry.Floer.MarkedTrajectory.forgetMarks_mk_eq_forgetMarks_mk`: the two limits
   have isomorphic trajectories, so the same class in `trajectoryModuli σ γx γy β`.
 
@@ -258,24 +270,24 @@ theorem exists_strictMono_tendsto_markedDomain {e : Fin r ↪ Fin k} {e' : Fin s
 
 end markedModuli
 
-namespace MarkedTrajectory
+namespace MarkedPreTrajectory
 
 variable {σ : JHSimplex ω n}
   {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
   {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
   {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
   {m k : ℕ} {e : Fin m ↪ Fin k}
-  {ι : Type*} {l : Filter ι} {ys : ι → MarkedTrajectory σ γx γy β k}
+  {ι : Type*} {l : Filter ι} {ys : ι → MarkedPreTrajectory σ γx γy β k}
   (hys : ∀ i, ((ys i).markedDomain.reindex (markLabelEmbedding e)).IsStable)
-  {C : TreeCurve (Fin 2 ⊕ Fin k)} {hC : C.IsStable} {x : MarkedTrajectory σ γx γy β m}
+  {C : TreeCurve (Fin 2 ⊕ Fin k)} {hC : C.IsStable} {x : MarkedPreTrajectory σ γx γy β m}
   (f : (C.forget (markLabelEmbedding e)).Iso x.markedDomain) {z : NodalGluing.GluedCurve C.data}
 
 /-- **Points of the domains that tend to a given point of the limit curve.** Let the marked
-domains of a sequence of marked trajectories `ys ν` tend to the point of a stable tree `C`, and
-let `z` be a point of the glued curve of `C` that is neither a node nor one of the marks `x⁻`,
+domains of a sequence of marked pre-trajectories `ys ν` tend to the point of a stable tree `C`,
+and let `z` be a point of the glued curve of `C` that is neither a node nor one of the marks `x⁻`,
 `x⁺`. Then there are points `zs ν` of the punctured domains of the `ys ν` whose images on the
 universal curve tend to the point of `z` in the fibre over `C`. -/
-theorem exists_tendsto_toCurve {ys : ℕ → MarkedTrajectory σ γx γy β k}
+theorem exists_tendsto_toCurve {ys : ℕ → MarkedPreTrajectory σ γx γy β k}
     (hd : Tendsto (fun ν ↦ (ys ν).markedDomain.toModuli (ys ν).isStable_markedDomain) atTop
       (𝓝 (C.toModuli hC)))
     (hz : z ∉ NodalGluing.nodeSet C.data)
@@ -321,19 +333,20 @@ theorem exists_tendsto_toCurve {ys : ℕ → MarkedTrajectory σ γx γy β k}
   choose zs hzs using hu
   exact ⟨zs, (tendsto_congr hzs).2 hut⟩
 
+
 variable [CompactSpace M] [T2Space M]
 
 /-- **The limit rule off the punctures, through the contraction.** Let `ys i` be marked
-trajectories with `k` extra marks whose kept marks along `e` are stable, and such that the classes
-of the marked trajectories with only these marks kept tend to the class of `x`. Let `f` be an
-isomorphism from a stable tree `C`, with the marks outside the range of `markLabelEmbedding e`
-forgotten, to the marked domain of `x`, and let the points `zs i` of the punctured domains of
-`ys i` have images on the universal curve that tend to the point of `z` in the fibre over `C`. If
-`C.contraction (markLabelEmbedding e)` followed by `f` sends `z` to a point `z'` of the punctured
-domain of `x`, then `w` of `ys i` at `zs i` tends to `w` of `x` at `z'`. -/
+pre-trajectories with `k` extra marks whose kept marks along `e` are stable, and such that the
+graphs of the marked pre-trajectories with only these marks kept tend to the graph of `x`. Let `f`
+be an isomorphism from a stable tree `C`, with the marks outside the range of
+`markLabelEmbedding e` forgotten, to the marked domain of `x`, and let the points `zs i` of the
+punctured domains of `ys i` have images on the universal curve that tend to the point of `z` in
+the fibre over `C`. If `C.contraction (markLabelEmbedding e)` followed by `f` sends `z` to a
+point `z'` of the punctured domain of `x`, then `w` of `ys i` at `zs i` tends to `w` of `x` at
+`z'`. -/
 theorem tendsto_map_of_tendsto_toCurve_contraction
-    (hx : Tendsto (fun i ↦ Groupoid.IsoClasses.mk ((ys i).restrictMarks e (hys i))) l
-      (𝓝 (Groupoid.IsoClasses.mk x)))
+    (hx : Tendsto (fun i ↦ ((ys i).restrictMarks e (hys i)).graph) l (𝓝 x.graph))
     {zs : ∀ i, (ys i).domain.punctured}
     (hz : Tendsto (fun i ↦ (ys i).toCurve (zs i)) l (𝓝 (TreeCurve.fiberHomeomorph hC z)))
     {z' : x.domain.punctured}
@@ -341,18 +354,15 @@ theorem tendsto_map_of_tendsto_toCurve_contraction
       f.toIso.gluedCurveHomeomorph (C.contraction (markLabelEmbedding e) z)) :
     Tendsto (fun i ↦ (ys i).map (zs i)) l (𝓝 (x.map z')) :=
   tendsto_map_of_tendsto_toCurve hx
-    (.of_forall fun i ↦
-      (ys i).toMarkedPreTrajectory.mk_toCurve_map_mem_graph_restrictMarks (hys i) (zs i))
-    (hz' ▸ MarkedPreTrajectory.tendsto_toCurve_restrictMarks
-      (ys := fun i ↦ (ys i).toMarkedPreTrajectory) hys f hz)
+    (.of_forall fun i ↦ (ys i).mk_toCurve_map_mem_graph_restrictMarks (hys i) (zs i))
+    (hz' ▸ tendsto_toCurve_restrictMarks hys f hz)
 
 /-- **The limit rule at a puncture, through the contraction.** Under the hypotheses of
 `tendsto_map_of_tendsto_toCurve_contraction`, if `C.contraction (markLabelEmbedding e)` followed
 by `f` sends `z` to the puncture `j` of `x`, then every cluster point of `w` of `ys i` at `zs i`
 lies on the loop `PreTrajectory.punctureLoop j` of `x`. -/
 theorem mem_range_punctureLoop_of_mapClusterPt_contraction
-    (hx : Tendsto (fun i ↦ Groupoid.IsoClasses.mk ((ys i).restrictMarks e (hys i))) l
-      (𝓝 (Groupoid.IsoClasses.mk x)))
+    (hx : Tendsto (fun i ↦ ((ys i).restrictMarks e (hys i)).graph) l (𝓝 x.graph))
     {zs : ∀ i, (ys i).domain.punctured}
     (hz : Tendsto (fun i ↦ (ys i).toCurve (zs i)) l (𝓝 (TreeCurve.fiberHomeomorph hC z)))
     {j : Fin (x.domain.length + 2)}
@@ -362,10 +372,8 @@ theorem mem_range_punctureLoop_of_mapClusterPt_contraction
     (hy : MapClusterPt y₀ l fun i ↦ (ys i).map (zs i)) :
     y₀ ∈ Set.range (x.punctureLoop j) :=
   mem_range_punctureLoop_of_mapClusterPt hx
-    (.of_forall fun i ↦
-      (ys i).toMarkedPreTrajectory.mk_toCurve_map_mem_graph_restrictMarks (hys i) (zs i))
-    (hj ▸ MarkedPreTrajectory.tendsto_toCurve_restrictMarks
-      (ys := fun i ↦ (ys i).toMarkedPreTrajectory) hys f hz) hy
+    (.of_forall fun i ↦ (ys i).mk_toCurve_map_mem_graph_restrictMarks (hys i) (zs i))
+    (hj ▸ tendsto_toCurve_restrictMarks hys f hz) hy
 
 include f in
 /-- **The limits of `w` at the points collapsed to one point lie in a set determined by `t`.**
@@ -376,8 +384,7 @@ of `w` of `ys i` at points `zs i` whose images on the universal curve tend to th
 that `C.contraction (markLabelEmbedding e)` sends to `P`. It is the value of `w` of `x` at the
 image of `P` if that is no puncture, and the loop over the puncture otherwise. -/
 theorem exists_isClosed_injOn_of_contraction_eq [l.NeBot]
-    (hx : Tendsto (fun i ↦ Groupoid.IsoClasses.mk ((ys i).restrictMarks e (hys i))) l
-      (𝓝 (Groupoid.IsoClasses.mk x)))
+    (hx : Tendsto (fun i ↦ ((ys i).restrictMarks e (hys i)).graph) l (𝓝 x.graph))
     (P : NodalGluing.GluedCurve (C.forget (markLabelEmbedding e)).data) :
     ∃ K : Set (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)),
       IsClosed K ∧ K.InjOn (fun a ↦ a.2.1) ∧
@@ -401,9 +408,10 @@ theorem exists_isClosed_injOn_of_contraction_eq [l.NeBot]
       exact mem_range_punctureLoop_of_mapClusterPt_contraction hys f hx hzs
         (by rw [hzP, hj]) hy.mapClusterPt
 
-end MarkedTrajectory
 
-namespace MarkedTrajectory
+end MarkedPreTrajectory
+
+namespace MarkedPreTrajectory
 
 variable {σ : JHSimplex ω n}
   {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
@@ -413,20 +421,19 @@ variable {σ : JHSimplex ω n}
   {e' : Fin s ↪ Fin k} [CompactSpace M] [T2Space M]
 
 /-- **A component collapsed by one contraction and kept by the other is trivial.** Let the marked
-domains of marked trajectories `ys ν` with `k` extra marks tend to the point of a stable tree `C`,
-and let the classes of the `ys ν` with only the marks along `e` (resp. `e'`) kept tend to the
-class of `x₁` (resp. `x₂`), with isomorphisms `f₁`, `f₂` from `C` with the other marks forgotten
+domains of marked pre-trajectories `ys ν` with `k` extra marks tend to the point of a stable tree
+`C`, and let the graphs of the `ys ν` with only the marks along `e` (resp. `e'`) kept tend to the
+graph of `x₁` (resp. `x₂`), with isomorphisms `f₁`, `f₂` from `C` with the other marks forgotten
 to the marked domains of `x₁` and `x₂`. If the contraction along `e` sends the whole sphere of a
 component `v` of `C` to one point, and the contraction along `e'` keeps `v` in coordinates as the
 component `w`, then the component of the domain of `x₂` that `f₂` sends `w` to is trivial. -/
-theorem isTrivialComponent_vertexEquiv_of_isContractedBy {ys : ℕ → MarkedTrajectory σ γx γy β k}
+theorem isTrivialComponent_vertexEquiv_of_isContractedBy
+    {ys : ℕ → MarkedPreTrajectory σ γx γy β k}
     (hys : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e)).IsStable)
     (hys' : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e')).IsStable)
-    {x₁ : MarkedTrajectory σ γx γy β r} {x₂ : MarkedTrajectory σ γx γy β s}
-    (hx₁ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e (hys ν))) atTop
-      (𝓝 (Groupoid.IsoClasses.mk x₁)))
-    (hx₂ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e' (hys' ν))) atTop
-      (𝓝 (Groupoid.IsoClasses.mk x₂)))
+    {x₁ : MarkedPreTrajectory σ γx γy β r} {x₂ : MarkedPreTrajectory σ γx γy β s}
+    (hx₁ : Tendsto (fun ν ↦ ((ys ν).restrictMarks e (hys ν)).graph) atTop (𝓝 x₁.graph))
+    (hx₂ : Tendsto (fun ν ↦ ((ys ν).restrictMarks e' (hys' ν)).graph) atTop (𝓝 x₂.graph))
     {C : TreeCurve (Fin 2 ⊕ Fin k)} {hC : C.IsStable}
     (hd : Tendsto (fun ν ↦ (ys ν).markedDomain.toModuli (ys ν).isStable_markedDomain) atTop
       (𝓝 (C.toModuli hC)))
@@ -482,14 +489,17 @@ theorem isTrivialComponent_vertexEquiv_of_isContractedBy {ys : ℕ → MarkedTra
   convert hall _ (hz ▸ hy) using 2
   exact Subtype.ext hz.symm
 
+
 omit [CompactSpace M] [T2Space M] in
-/-- **Three special points of a component sent to a trivial one.** Let `f₂` be an isomorphism from
-a tree curve `D` to the marked domain of `x₂`. If `f₂` sends a component `w` of `D` to a trivial
-component of `x₂`, then `w` has three pairwise distinct points, each a flag point of `w` toward
-another component of `D`, or the projection onto `w` of the mark of a label `inl j`. -/
-theorem exists_three_special_of_isTrivialComponent {x₂ : MarkedTrajectory σ γx γy β s}
+/-- **Three special points of a component whose image carries three.** Let `f₂` be an isomorphism
+from a tree curve `D` to the marked domain of `x₂`. If `f₂` sends a component `w` of `D` to a
+component that carries more than two special points of the domain of `x₂` (nodes and the marks
+`x⁻`, `x⁺`), then `w` has three pairwise distinct points, each a flag point of `w` toward another
+component of `D`, or the projection onto `w` of the mark of a label `inl j`. -/
+theorem exists_three_special_of_two_lt_encard {x₂ : MarkedPreTrajectory σ γx γy β s}
     {D : TreeCurve (Fin 2 ⊕ Fin s)} (f₂ : D.Iso x₂.markedDomain) {w : D.V}
-    (hw : x₂.IsTrivialComponent (f₂.toIso.vertexEquiv w)) :
+    (h3 : 2 < (x₂.domain.toTreeCurve.markingSumEmpty.specialPoints
+      (f₂.toIso.vertexEquiv w)).encard) :
     ∃ P : Fin 3 ↪ OnePoint ℂ, ∀ i,
       (∃ x, x ≠ w ∧ D.flagPointToward w x = P i) ∨ ∃ j, D.pointToward w (.inl j) = P i := by
   set φ := f₂.toIso.componentDiffeomorph w
@@ -508,65 +518,68 @@ theorem exists_three_special_of_isTrivialComponent {x₂ : MarkedTrajectory σ �
     · refine .inr ⟨j, ?_⟩
       rw [← hj, ← TreeCurve.pointToward_withMarking_of_point_eq _ (x₂.marking_point_inl j),
         f₂.pointToward_vertexEquiv, Diffeomorph.symm_apply_apply]
-  have h3 := Trajectory.IsStable.two_lt_encard_specialPoints _ x₂.isStable hw
   rw [TreeCurve.specialPoints_markingSumEmpty] at h3
   obtain ⟨P, hP, hPinj⟩ :=
     (Set.le_encard_iff_exists_fin_injective _ 3).1 (Order.add_one_le_of_lt h3)
   exact ⟨⟨φ.symm ∘ P, φ.symm.injective.comp hPinj⟩, fun i ↦ key _ (hP i)⟩
 
 /-- **The two contractions of the common limit curve collapse the same components.** Let the
-marked domains of marked trajectories `ys ν` with `k` extra marks tend to the point of a stable
-tree `C`, and let the classes of the `ys ν` with only the marks along `e` (resp. `e'`) kept tend
-to the class of `x₁` (resp. `x₂`), with isomorphisms `f₁`, `f₂` from `C` with the other marks
-forgotten to the marked domains of `x₁` and `x₂`. Then a component of `C` is collapsed by
+marked domains of marked pre-trajectories `ys ν` with `k` extra marks tend to the point of a stable
+tree `C`, and let the graphs of the `ys ν` with only the marks along `e` (resp. `e'`) kept tend to
+the graph of `x₁` (resp. `x₂`), with isomorphisms `f₁`, `f₂` from `C` with the other marks
+forgotten to the marked domains of `x₁` and `x₂`. If every trivial component of the domains of
+`x₁` and `x₂` carries more than two special points, then a component of `C` is collapsed by
 forgetting the marks outside the range of `markLabelEmbedding e` exactly when it is collapsed by
 forgetting those outside the range of `markLabelEmbedding e'`. -/
-theorem isContractedBy_iff_isContractedBy {ys : ℕ → MarkedTrajectory σ γx γy β k}
+theorem isContractedBy_iff_isContractedBy {ys : ℕ → MarkedPreTrajectory σ γx γy β k}
     (hys : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e)).IsStable)
     (hys' : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e')).IsStable)
-    {x₁ : MarkedTrajectory σ γx γy β r} {x₂ : MarkedTrajectory σ γx γy β s}
-    (hx₁ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e (hys ν))) atTop
-      (𝓝 (Groupoid.IsoClasses.mk x₁)))
-    (hx₂ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e' (hys' ν))) atTop
-      (𝓝 (Groupoid.IsoClasses.mk x₂)))
+    {x₁ : MarkedPreTrajectory σ γx γy β r} {x₂ : MarkedPreTrajectory σ γx γy β s}
+    (hx₁ : Tendsto (fun ν ↦ ((ys ν).restrictMarks e (hys ν)).graph) atTop (𝓝 x₁.graph))
+    (hx₂ : Tendsto (fun ν ↦ ((ys ν).restrictMarks e' (hys' ν)).graph) atTop (𝓝 x₂.graph))
     {C : TreeCurve (Fin 2 ⊕ Fin k)} {hC : C.IsStable}
     (hd : Tendsto (fun ν ↦ (ys ν).markedDomain.toModuli (ys ν).isStable_markedDomain) atTop
       (𝓝 (C.toModuli hC)))
     (f₁ : (C.forget (markLabelEmbedding e)).Iso x₁.markedDomain)
-    (f₂ : (C.forget (markLabelEmbedding e')).Iso x₂.markedDomain) (v : C.V) :
+    (f₂ : (C.forget (markLabelEmbedding e')).Iso x₂.markedDomain)
+    (h₁ : ∀ v, x₁.IsTrivialComponent v →
+      2 < (x₁.domain.toTreeCurve.markingSumEmpty.specialPoints v).encard)
+    (h₂ : ∀ v, x₂.IsTrivialComponent v →
+      2 < (x₂.domain.toTreeCurve.markingSumEmpty.specialPoints v).encard) (v : C.V) :
     C.IsContractedBy (markLabelEmbedding e) v ↔ C.IsContractedBy (markLabelEmbedding e') v :=
   ⟨TreeCurve.isContractedBy_of_isContractedBy_of_three_special x₁.three_le_card
-      (fun _ _ hu huw ↦ (exists_three_special_of_isTrivialComponent f₂
-        (isTrivialComponent_vertexEquiv_of_isContractedBy hys hys' hx₁ hx₂ hd f₁ f₂ hu huw)).imp
+      (fun _ _ hu huw ↦ (exists_three_special_of_two_lt_encard f₂ (h₂ _
+        (isTrivialComponent_vertexEquiv_of_isContractedBy hys hys' hx₁ hx₂ hd f₁ f₂ hu huw))).imp
           fun _ h i ↦ (h i).imp_right fun ⟨j, hj⟩ ↦ ⟨.inl j, ⟨.inl j, rfl⟩, hj⟩),
     TreeCurve.isContractedBy_of_isContractedBy_of_three_special x₂.three_le_card
-      (fun _ _ hu huw ↦ (exists_three_special_of_isTrivialComponent f₁
-        (isTrivialComponent_vertexEquiv_of_isContractedBy hys' hys hx₂ hx₁ hd f₂ f₁ hu huw)).imp
+      (fun _ _ hu huw ↦ (exists_three_special_of_two_lt_encard f₁ (h₁ _
+        (isTrivialComponent_vertexEquiv_of_isContractedBy hys' hys hx₂ hx₁ hd f₂ f₁ hu huw))).imp
           fun _ h i ↦ (h i).imp_right fun ⟨j, hj⟩ ↦ ⟨.inl j, ⟨.inl j, rfl⟩, hj⟩)⟩
 
-/-- **The two marked limits have isomorphic trajectories.** Let the marked domains of marked
-trajectories `ys ν` with `k` extra marks tend to the point of a stable tree `C`, and let the
-classes of the `ys ν` with only the marks along `e` (resp. `e'`) kept tend to the class of `x₁`
-(resp. `x₂`), with isomorphisms `f₁`, `f₂` from `C` with the other marks forgotten to the marked
-domains of `x₁` and `x₂`. Then the trajectories underlying `x₁` and `x₂` are isomorphic. -/
-theorem nonempty_hom_toTrajectory {ys : ℕ → MarkedTrajectory σ γx γy β k}
+/-- **The two marked limits have isomorphic pre-trajectories.** Under the hypotheses of
+`isContractedBy_iff_isContractedBy`, including that every trivial component of the domains of
+`x₁` and `x₂` carries more than two special points, the pre-trajectories underlying `x₁` and `x₂`
+are isomorphic. -/
+theorem nonempty_hom_toPreTrajectory {ys : ℕ → MarkedPreTrajectory σ γx γy β k}
     (hys : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e)).IsStable)
     (hys' : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e')).IsStable)
-    {x₁ : MarkedTrajectory σ γx γy β r} {x₂ : MarkedTrajectory σ γx γy β s}
-    (hx₁ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e (hys ν))) atTop
-      (𝓝 (Groupoid.IsoClasses.mk x₁)))
-    (hx₂ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e' (hys' ν))) atTop
-      (𝓝 (Groupoid.IsoClasses.mk x₂)))
+    {x₁ : MarkedPreTrajectory σ γx γy β r} {x₂ : MarkedPreTrajectory σ γx γy β s}
+    (hx₁ : Tendsto (fun ν ↦ ((ys ν).restrictMarks e (hys ν)).graph) atTop (𝓝 x₁.graph))
+    (hx₂ : Tendsto (fun ν ↦ ((ys ν).restrictMarks e' (hys' ν)).graph) atTop (𝓝 x₂.graph))
     {C : TreeCurve (Fin 2 ⊕ Fin k)} {hC : C.IsStable}
     (hd : Tendsto (fun ν ↦ (ys ν).markedDomain.toModuli (ys ν).isStable_markedDomain) atTop
       (𝓝 (C.toModuli hC)))
     (f₁ : (C.forget (markLabelEmbedding e)).Iso x₁.markedDomain)
-    (f₂ : (C.forget (markLabelEmbedding e')).Iso x₂.markedDomain) :
-    Nonempty (x₁.toTrajectory ⟶ x₂.toTrajectory) := by
+    (f₂ : (C.forget (markLabelEmbedding e')).Iso x₂.markedDomain)
+    (h₁ : ∀ v, x₁.IsTrivialComponent v →
+      2 < (x₁.domain.toTreeCurve.markingSumEmpty.specialPoints v).encard)
+    (h₂ : ∀ v, x₂.IsTrivialComponent v →
+      2 < (x₂.domain.toTreeCurve.markingSumEmpty.specialPoints v).encard) :
+    Nonempty (x₁.toPreTrajectory ⟶ x₂.toPreTrajectory) := by
   -- The isomorphism of the two forgotten curves with only `x⁻` and `x⁺` kept, which commutes with
   -- the two contractions.
   obtain ⟨g, hg⟩ := TreeCurve.exists_iso_reindex_forget_of_isContractedBy_iff
-    (isContractedBy_iff_isContractedBy hys hys' hx₁ hx₂ hd f₁ f₂) .inl .inl
+    (isContractedBy_iff_isContractedBy hys hys' hx₁ hx₂ hd f₁ f₂ h₁ h₂) .inl .inl
     (Function.Embedding.ext fun _ ↦ rfl)
   -- Read through `f₁` and `f₂`, it is an isomorphism `ι` of the domains of `x₁` and `x₂`.
   set ι := x₁.domainIsoOfReindexIso (((f₁.reindex .inl).symm.trans g).trans (f₂.reindex .inl))
@@ -601,6 +614,86 @@ theorem nonempty_hom_toTrajectory {ys : ℕ → MarkedTrajectory σ γx γy β k
   exact congrFun (Continuous.ext_on hden
     (x₂.continuous_map.comp (TrajectoryDomain.puncturedHomeomorph ι).continuous)
     x₁.continuous_map hgood) z
+
+
+end MarkedPreTrajectory
+
+namespace MarkedTrajectory
+
+variable {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  {k r s : ℕ} {e : Fin r ↪ Fin k}
+  {e' : Fin s ↪ Fin k} [CompactSpace M]
+
+/-- **Converging classes with fewer marks have converging graphs.** If the classes of the marked
+trajectories `ys i` with only the marks along `e` kept tend to the class of `x` in
+`markedModuli`, for compact `M`, then the graphs of the marked pre-trajectories of the `ys i` with
+only these marks kept tend to the graph of `x`. -/
+theorem tendsto_graph_restrictMarks_of_tendsto_mk {ι : Type*} {l : Filter ι}
+    {ys : ι → MarkedTrajectory σ γx γy β k}
+    {hys : ∀ i, ((ys i).markedDomain.reindex (markLabelEmbedding e)).IsStable}
+    {x : MarkedTrajectory σ γx γy β r}
+    (hx : Tendsto (fun i ↦ Groupoid.IsoClasses.mk ((ys i).restrictMarks e (hys i))) l
+      (𝓝 (Groupoid.IsoClasses.mk x))) :
+    Tendsto (fun i ↦ ((ys i).toMarkedPreTrajectory.restrictMarks e (hys i)).graph) l
+      (𝓝 x.graph) := by
+  simpa only [toMarkedPreTrajectory_restrictMarks] using tendsto_graph_of_tendsto_mk hx
+
+variable [T2Space M]
+
+/-- **The two contractions of the common limit curve collapse the same components.** Let the
+marked domains of marked trajectories `ys ν` with `k` extra marks tend to the point of a stable
+tree `C`, and let the classes of the `ys ν` with only the marks along `e` (resp. `e'`) kept tend
+to the class of `x₁` (resp. `x₂`), with isomorphisms `f₁`, `f₂` from `C` with the other marks
+forgotten to the marked domains of `x₁` and `x₂`. Then a component of `C` is collapsed by
+forgetting the marks outside the range of `markLabelEmbedding e` exactly when it is collapsed by
+forgetting those outside the range of `markLabelEmbedding e'`. This is
+`MarkedPreTrajectory.isContractedBy_iff_isContractedBy`, with the special points on the trivial
+components given by the stability of `x₁` and `x₂`. -/
+theorem isContractedBy_iff_isContractedBy {ys : ℕ → MarkedTrajectory σ γx γy β k}
+    (hys : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e)).IsStable)
+    (hys' : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e')).IsStable)
+    {x₁ : MarkedTrajectory σ γx γy β r} {x₂ : MarkedTrajectory σ γx γy β s}
+    (hx₁ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e (hys ν))) atTop
+      (𝓝 (Groupoid.IsoClasses.mk x₁)))
+    (hx₂ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e' (hys' ν))) atTop
+      (𝓝 (Groupoid.IsoClasses.mk x₂)))
+    {C : TreeCurve (Fin 2 ⊕ Fin k)} {hC : C.IsStable}
+    (hd : Tendsto (fun ν ↦ (ys ν).markedDomain.toModuli (ys ν).isStable_markedDomain) atTop
+      (𝓝 (C.toModuli hC)))
+    (f₁ : (C.forget (markLabelEmbedding e)).Iso x₁.markedDomain)
+    (f₂ : (C.forget (markLabelEmbedding e')).Iso x₂.markedDomain) (v : C.V) :
+    C.IsContractedBy (markLabelEmbedding e) v ↔ C.IsContractedBy (markLabelEmbedding e') v :=
+  MarkedPreTrajectory.isContractedBy_iff_isContractedBy hys hys'
+    (tendsto_graph_restrictMarks_of_tendsto_mk hx₁) (tendsto_graph_restrictMarks_of_tendsto_mk hx₂)
+    hd f₁ f₂ (fun _ ↦ x₁.isStable.two_lt_encard_specialPoints)
+    (fun _ ↦ x₂.isStable.two_lt_encard_specialPoints) v
+
+/-- **The two marked limits have isomorphic trajectories.** Let the marked domains of marked
+trajectories `ys ν` with `k` extra marks tend to the point of a stable tree `C`, and let the
+classes of the `ys ν` with only the marks along `e` (resp. `e'`) kept tend to the class of `x₁`
+(resp. `x₂`), with isomorphisms `f₁`, `f₂` from `C` with the other marks forgotten to the marked
+domains of `x₁` and `x₂`. Then the trajectories underlying `x₁` and `x₂` are isomorphic. -/
+theorem nonempty_hom_toTrajectory {ys : ℕ → MarkedTrajectory σ γx γy β k}
+    (hys : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e)).IsStable)
+    (hys' : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e')).IsStable)
+    {x₁ : MarkedTrajectory σ γx γy β r} {x₂ : MarkedTrajectory σ γx γy β s}
+    (hx₁ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e (hys ν))) atTop
+      (𝓝 (Groupoid.IsoClasses.mk x₁)))
+    (hx₂ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e' (hys' ν))) atTop
+      (𝓝 (Groupoid.IsoClasses.mk x₂)))
+    {C : TreeCurve (Fin 2 ⊕ Fin k)} {hC : C.IsStable}
+    (hd : Tendsto (fun ν ↦ (ys ν).markedDomain.toModuli (ys ν).isStable_markedDomain) atTop
+      (𝓝 (C.toModuli hC)))
+    (f₁ : (C.forget (markLabelEmbedding e)).Iso x₁.markedDomain)
+    (f₂ : (C.forget (markLabelEmbedding e')).Iso x₂.markedDomain) :
+    Nonempty (x₁.toTrajectory ⟶ x₂.toTrajectory) :=
+  (MarkedPreTrajectory.nonempty_hom_toPreTrajectory hys hys'
+    (tendsto_graph_restrictMarks_of_tendsto_mk hx₁) (tendsto_graph_restrictMarks_of_tendsto_mk hx₂)
+    hd f₁ f₂ (fun _ ↦ x₁.isStable.two_lt_encard_specialPoints)
+    (fun _ ↦ x₂.isStable.two_lt_encard_specialPoints)).map InducedCategory.homMk
 
 /-- **The two marked limits have the same trajectory class.** Under the hypotheses of
 `nonempty_hom_toTrajectory`, forgetting the extra marks of the classes of `x₁` and `x₂` gives the
