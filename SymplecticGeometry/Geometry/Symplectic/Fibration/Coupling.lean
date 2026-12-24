@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Wedge.Pow
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Regularity
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Submersion
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Coupling forms: normalization and uniqueness
@@ -550,8 +551,7 @@ theorem apply_sub_eq_of_horizontalDistribution_eq [PreconnectedSpace F]
   have hconst : g x = g y := by
     refine apply_eq_of_mfderiv_eq_zero_of_proj_eq hA (by simp) hxy
       (fun z hz ↦ (hdiff z hz τ').sub (hdiff z hz τ)) fun z hz η hη ↦ ?_
-    rw [mfderiv_apply_eq_fromTangentSpace_symm_mvfderiv_apply,
-    NormedSpace.fromTangentSpace_symm_apply, mvfderiv_sub (hdiff _ hz τ') (hdiff _ hz τ), sub_apply]
+    rw [← mvfderiv_eq_mfderiv_apply, mvfderiv_sub (hdiff _ hz τ') (hdiff _ hz τ), sub_apply]
     refine sub_eq_zero.2 ?_
     exact TauCeti.IsEhresmannConnection.mvfderiv_val_horizontalLiftField_eq_of_mextDeriv_eq_zero
       hE (by simp) hproj hmix (hτc z hz) (hτ'c z hz) (by rwa [hz]) (by rwa [hz]) hη
