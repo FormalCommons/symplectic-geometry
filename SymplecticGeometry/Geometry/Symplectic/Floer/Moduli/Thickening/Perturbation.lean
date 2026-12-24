@@ -428,30 +428,41 @@ theorem spherePerturbation_smul (c : ℝ) (e : α.E)
   exact TrajectoryDomain.segmentSphereTerm_smul _ _ _ _
 
 /-- The pullback along `φ` of the perturbation of a vector of the obstruction space, for the
-constant map with value `y` and at a point `z` of the normalization of the segment, followed by a
-continuous linear map `T` out of the tangent space at `y`, as a linear map of the vector, with
-values in the continuous linear maps on `ℂ`, the model of the tangent spaces of the segment
-(`CurveChart.pullback_add`, `CurveChart.pullback_smul`). -/
+constant map with value `y` and at a point `z` of the normalization of the segment, made
+continuous and followed by a continuous linear map `T` out of the tangent space at `y`, as a
+linear map of the vector, with values in the continuous linear maps on `ℂ`, the model of the
+tangent spaces of the segment. It is the composite of `α.perturbation`, the bundled pullback
+`CurveChart.pullbackₗ`, `LinearMap.toContinuousLinearMap` and composition with `T`
+(`compPullbackLinearMap_def`). -/
 def compPullbackLinearMap {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) {y : M}
     (T : TangentSpace I y →L[ℝ] G) (z : Σ _ : (D.segment a b h).V, OnePoint ℂ) :
-    α.E →ₗ[ℝ] ℂ →L[ℝ] G where
-  toFun e := T ∘L LinearMap.toContinuousLinearMap
-    (α.chart.pullback (α.perturbation e).val φ (fun _ ↦ y) z)
-  map_add' e e' := ContinuousLinearMap.ext fun v ↦ by
-    rw [map_add, Submodule.coe_add, CurveChart.pullback_add]
-    exact map_add T _ _
-  map_smul' t e := ContinuousLinearMap.ext fun v ↦ by
-    rw [map_smul, Submodule.coe_smul, CurveChart.pullback_smul]
-    exact map_smul T t _
+    α.E →ₗ[ℝ] ℂ →L[ℝ] G :=
+  (ContinuousLinearMap.compL ℝ ℂ F G T).toLinearMap ∘ₗ
+    (LinearMap.toContinuousLinearMap : (ℂ →ₗ[ℝ] F) ≃ₗ[ℝ] (ℂ →L[ℝ] F)).toLinearMap ∘ₗ
+    (α.chart.pullbackₗ φ (fun _ ↦ y) z ∘ₗ (α.chart.perturbationForms I M).subtype ∘ₗ
+      α.perturbation : α.E →ₗ[ℝ] ℂ →ₗ[ℝ] F)
+
+theorem compPullbackLinearMap_def {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+    (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) {y : M}
+    (T : TangentSpace I y →L[ℝ] G) (z : Σ _ : (D.segment a b h).V, OnePoint ℂ) :
+    α.compPullbackLinearMap h φ T z =
+      (ContinuousLinearMap.compL ℝ ℂ F G T).toLinearMap ∘ₗ
+        (LinearMap.toContinuousLinearMap : (ℂ →ₗ[ℝ] F) ≃ₗ[ℝ] (ℂ →L[ℝ] F)).toLinearMap ∘ₗ
+        (α.chart.pullbackₗ φ (fun _ ↦ y) z ∘ₗ (α.chart.perturbationForms I M).subtype ∘ₗ
+          α.perturbation : α.E →ₗ[ℝ] ℂ →ₗ[ℝ] F) :=
+  (rfl)
 
 @[simp]
 theorem compPullbackLinearMap_apply {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) {y : M}
     (T : TangentSpace I y →L[ℝ] G) (z : Σ _ : (D.segment a b h).V, OnePoint ℂ) (e : α.E) :
     α.compPullbackLinearMap h φ T z e = (T ∘L LinearMap.toContinuousLinearMap
-      (α.chart.pullback (α.perturbation e).val φ (fun _ ↦ y) z) : ℂ →L[ℝ] G) :=
-  (rfl)
+      (α.chart.pullback (α.perturbation e).val φ (fun _ ↦ y) z) : ℂ →L[ℝ] G) := by
+  -- `rfl` only unfolds Mathlib's composites: `simp` does not rewrite the inner composite, whose
+  -- type is ascribed with `ℂ` in place of the tangent spaces of the segment.
+  rw [compPullbackLinearMap_def, ← CurveChart.pullbackₗ_apply]
+  rfl
 
 /-- **The perturbation term on a cylinder is invariant under the group of the chart**: for `γ` in
 the group of the chart and an isomorphism `ψ` from the segment, with any marking `m'`, to the
