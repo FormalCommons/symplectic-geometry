@@ -264,10 +264,7 @@ theorem mem_pseudomanifoldBoundary_subcomplexOver_iff (hA : A ≤ t.K.toPreAbstr
   have hσL : σ.map ⟨Vertex.val, Vertex.val_injective⟩ ∈
       (r.complex.restrictConvexHull (t.K.coordSubcomplex A).space).faces :=
     Geometry.SimplicialComplex.mem_restrictConvexHull_faces.2 (mem_subcomplexOver_iff.1 hσ)
-  have hpure : (t.K.coordSubcomplex A).IsPure k := by
-    rw [AbstractSimplicialComplex.toPreAbstractSimplicialComplex_coordSubcomplex_of_le hA,
-      PreAbstractSimplicialComplex.isPure_map_iff _ (Pi.linearIndependent_single_one _ ℝ).injective]
-    exact hk
+  have hpure := (AbstractSimplicialComplex.isPure_coordSubcomplex_iff hA).2 hk
   rw [subcomplexOver_def, PreAbstractSimplicialComplex.pseudomanifoldBoundary_map
       (Vertex.equivVertices r.complex).symm.injective,
     PreAbstractSimplicialComplex.mem_map_equiv_symm_iff,
@@ -306,10 +303,7 @@ theorem forall_mem_pseudomanifoldBoundary_subcomplexOver_iff {P : Type*} [Preord
   have hDS : D ⊆ S.space := iUnion₂_subset fun ρ hρ =>
     Geometry.SimplicialComplex.convexHull_subset_space
       (PreAbstractSimplicialComplex.pseudomanifoldBoundary_le _ _ hρ)
-  have hpure : S.IsPure d := by
-    rw [AbstractSimplicialComplex.toPreAbstractSimplicialComplex_coordSubcomplex_of_le hAs,
-      PreAbstractSimplicialComplex.isPure_map_iff _ hf]
-    exact hd
+  have hpure : S.IsPure d := (AbstractSimplicialComplex.isPure_coordSubcomplex_iff hAs).2 hd
   -- A face of `S` lies in the boundary subcomplex of `S` exactly when its closed simplex lies in
   -- `D`, and in some `coordSubcomplex (A u)` with `u < s` exactly when its closed simplex lies
   -- in `U`.

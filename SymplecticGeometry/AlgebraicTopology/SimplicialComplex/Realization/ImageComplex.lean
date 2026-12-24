@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.ImageComplex
 public import TauCeti.AlgebraicTopology.SimplicialComplex.VertexScheme
+public import TauCeti.AlgebraicTopology.SimplicialComplex.Pure
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pure
 
 /-!
@@ -183,6 +184,15 @@ theorem toPreAbstractSimplicialComplex_coordSubcomplex_of_le [DecidableEq (ι �
     (K.coordSubcomplex M).toPreAbstractSimplicialComplex =
       M.map fun v => Pi.single v (1 : ℝ) := by
   rw [toPreAbstractSimplicialComplex_coordSubcomplex, inf_eq_right.2 hM]
+
+/-- For a precomplex `M` below `K`, the coordinate subcomplex spanned by `M` is pure of
+dimension `k` exactly when `M` is. -/
+theorem isPure_coordSubcomplex_iff {M : PreAbstractSimplicialComplex ι}
+    (hM : M ≤ K.toPreAbstractSimplicialComplex) {k : ℕ} :
+    (K.coordSubcomplex M).IsPure k ↔ M.IsPure k := by
+  classical
+  rw [toPreAbstractSimplicialComplex_coordSubcomplex_of_le hM,
+    PreAbstractSimplicialComplex.isPure_map_iff _ (Pi.single_left_injective (one_ne_zero (α := ℝ)))]
 
 /-- The simplices of the coordinate subcomplex of `K` spanned by `M` are the images of the faces
 of `K` that are faces of `M` under `v ↦ Pi.single v 1`. -/

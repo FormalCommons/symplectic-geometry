@@ -274,9 +274,7 @@ theorem space_stratumComplex_eq_image_preimage_Iic (s : X.Idx) :
 /-- The stratum complex of `s` is pure of dimension `X.dim s`: each of its simplices lies in one
 with `X.dim s + 1` vertices. -/
 theorem isPure_stratumComplex (s : X.Idx) : (X.stratumComplex s).IsPure (X.dim s) := by
-  classical
-  rw [toPreAbstractSimplicialComplex_stratumComplex,
-    PreAbstractSimplicialComplex.isPure_map_iff _ (Pi.linearIndependent_single_one _ ℝ).injective]
+  rw [stratumComplex_def, AbstractSimplicialComplex.isPure_coordSubcomplex_iff (X.subcomplex_le s)]
   exact (X.isPseudomanifold s).isPure
 
 /-- A simplex of the stratum complex of `s` lies in its boundary subcomplex, as a pseudomanifold
