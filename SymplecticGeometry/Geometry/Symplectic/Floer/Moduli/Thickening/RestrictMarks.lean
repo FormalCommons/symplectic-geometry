@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.GromovTopology
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.InjectiveContraction
+import SymplecticGeometry.Topology.Sets.VietorisTopology
 
 /-!
 # Keeping and adding extra marks on marked thickened trajectories
@@ -41,14 +42,14 @@ These definitions and statements follow `Floer.MarkedTrajectory.restrictMarks`,
 On classes, the point of the marked domain of any representative gives a map
 `SymplecticGeometry.Floer.markedThickenedModuli.markedDomain` to the space of stable curves. The
 compact set of the graph of a class lies over it (`markedThickenedModuli.proj_fst_of_mem_graph`),
-so it is continuous (`markedThickenedModuli.continuous_markedDomain`). The labels `pos` of a class
-are locally constant, since the topology is induced by the pair of these labels, in a finite
-discrete space, and the graph (`markedThickenedModuli.isLocallyConstant_graph_fst`). Keeping the
+so it is continuous (`markedThickenedModuli.continuous_markedDomain`, by
+`TopologicalSpace.NonemptyCompacts.continuous_of_forall_mem_eq`). Keeping the
 extra marks `e i` is well defined on the classes of `markedThickenedModuli.restrictMarksSet e`,
 those whose labels `pos` lie in the range of `e` and whose kept marks are stable, and gives
-`markedThickenedModuli.restrictMarks`. That set is open: the stability is read off the point of
-the marked domain, and the condition on `pos` is open since `pos` is locally constant
-(`markedThickenedModuli.isOpen_restrictMarksSet`). The map is continuous
+`markedThickenedModuli.restrictMarks`. That set is open
+(`markedThickenedModuli.isOpen_restrictMarksSet`): the stability is read off the point of the
+marked domain, and the condition on `pos` is open since `pos` is locally constant
+(`markedThickenedModuli.isLocallyConstant_graph_fst`). The map is continuous
 (`markedThickenedModuli.continuous_restrictMarks`): its labels are determined by those of the class
 through the injective map of composing with `e`, and its compact set is the image of that of the
 class under forgetting marks.
@@ -86,8 +87,6 @@ set and to the graph.
   marked thickened trajectory with fewer marks of one whose marked domain is that tree.
 * `SymplecticGeometry.Floer.markedThickenedModuli.continuous_markedDomain`: the point of the
   marked domain is continuous.
-* `SymplecticGeometry.Floer.markedThickenedModuli.isLocallyConstant_graph_fst`: the labels `pos`
-  of a class are locally constant.
 * `SymplecticGeometry.Floer.markedThickenedModuli.isOpen_restrictMarksSet`: the classes on which
   the marks can be kept form an open set.
 * `SymplecticGeometry.Floer.markedThickenedModuli.continuous_restrictMarks`: keeping only some
@@ -361,19 +360,6 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {m r' : ℕ}
 
-/-- **The labels `pos` are locally constant** on the classes of marked thickened trajectories:
-they are the first component of `graph`, which is continuous with values in a finite discrete
-space. -/
-theorem isLocallyConstant_graph_fst :
-    IsLocallyConstant fun c : markedThickenedModuli σ p q β h 𝔰 A r' ↦ (graph c).1 :=
-  (IsLocallyConstant.iff_continuous _).2 (continuous_fst.comp continuous_graph)
-
-/-- A class of marked thickened trajectories with `r'` extra marks has at least three marks
-(`MarkedPreTrajectory.three_le_card`). -/
-theorem three_le_card (c : markedThickenedModuli σ p q β h 𝔰 A r') :
-    3 ≤ Fintype.card (Fin 2 ⊕ Fin r') := by
-  induction c using ind with | h x => exact x.toMarkedPreTrajectory.three_le_card
-
 /-- **The point of the marked domain** of a class of marked thickened trajectories with `r'` extra
 marks: the point in the space of stable curves of the marked domain of any of its marked
 thickened trajectories (`markedDomain_mk`), which does not depend on the choice
@@ -415,19 +401,9 @@ theorem continuous_markedDomain :
       (markedDomain : markedThickenedModuli σ p q β h 𝔰 A r' → Moduli (Fin 2 ⊕ Fin r')) := by
   rcases isEmpty_or_nonempty (markedThickenedModuli σ p q β h 𝔰 A r') with _ | ⟨⟨c₀⟩⟩
   · exact continuous_of_discreteTopology
-  refine continuous_def.2 fun U hU ↦ ?_
-  have h₃ := c₀.three_le_card
-  have hV : IsOpen (Prod.fst ⁻¹' (proj h₃ ⁻¹' U) :
-      Set (Moduli (Option (Fin 2 ⊕ Fin r')) ×
-        (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × ((α : A) → α.val.2.E))) :=
-    (hU.preimage (continuous_proj h₃)).preimage continuous_fst
-  convert (TopologicalSpace.NonemptyCompacts.isOpen_subsets_of_isOpen hV).preimage
-    (continuous_snd.comp continuous_graph) using 1
-  ext c
-  refine ⟨fun hc y hy ↦ ?_, fun hc ↦ ?_⟩
-  · simpa [proj_fst_of_mem_graph hy] using hc
-  · obtain ⟨y, hy⟩ := (graph c).2.nonempty
-    simpa [proj_fst_of_mem_graph hy] using hc hy
+  exact TopologicalSpace.NonemptyCompacts.continuous_of_forall_mem_eq
+    (continuous_snd.comp continuous_graph) ((continuous_proj c₀.three_le_card).comp continuous_fst)
+    fun _ _ hy ↦ proj_fst_of_mem_graph hy
 
 /-! ### Keeping only some of the extra marks on classes -/
 
