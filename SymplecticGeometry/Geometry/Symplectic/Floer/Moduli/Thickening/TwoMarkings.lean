@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.RestrictMarks
 import Mathlib.Topology.Sequences
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Stability
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.TwoMarkings
 import SymplecticGeometry.Logic.Embedding.Cover
 
 /-!
@@ -33,13 +35,31 @@ marks outside the range of `markLabelEmbedding e` forgotten has the point of the
 domain of each of its representatives (`markedThickenedModuli.nonempty_iso_forget_markedDomain`);
 likewise for `e'` and `c₂` (`markedThickenedModuli.exists_strictMono_tendsto_markedDomain`).
 
+Then the two limits have the same image in `thickenedModuli`
+(`markedThickenedModuli.forgetMarks_eq_forgetMarks_of_tendsto`). Convergence of classes gives
+convergence of the graphs of the marked pre-trajectories
+(`MarkedThickenedTrajectory.tendsto_graph_toMarkedPreTrajectory_of_tendsto_mk`). So the
+comparison of the two limits for pre-trajectories applies, with the special points on trivial
+components given by stability (`ThickenedTrajectory.IsStable.two_lt_encard_specialPoints`): it
+gives an arrow of their pre-trajectories that carries two marks coming from the same mark of the
+common limit curve to each other
+(`MarkedPreTrajectory.exists_hom_toPreTrajectory_apply_marking_point_inr`). The labels `pos` are
+locally constant, so those of the two limits are eventually those of the classes with fewer
+marks, and through `e` and `e'` both are the labels of the merged classes: the arrow carries each
+extra mark of a datum on the first limit to the same mark on the second. The vectors `e` of both
+limits are limits of the vectors of the merged classes, which depend continuously on the class
+(`markedThickenedModuli.continuous_obsVector`), so they agree, and the arrow is one of
+thickened trajectories (`MarkedThickenedTrajectory.toThickenedTrajectoryHom`).
+
 These statements and proofs are those of
 `Floer.markedModuli.exists_strictMono_restrictMarks_eq_and_eq`,
 `Floer.markedModuli.forget_eq_markedDomain`, `Floer.markedModuli.toModuli_forget_eq_markedDomain`,
 `Floer.markedModuli.nonempty_iso_forget_markedDomain` and
 `Floer.markedModuli.exists_strictMono_tendsto_markedDomain` in
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.TwoMarkings`, for classes of marked
-thickened trajectories in place of classes of marked trajectories.
+thickened trajectories in place of classes of marked trajectories. The proof of
+`markedThickenedModuli.forgetMarks_eq_forgetMarks_of_tendsto` adapts that of
+`Floer.MarkedTrajectory.forgetMarks_mk_eq_forgetMarks_mk` in the same file.
 
 ## Main results
 
@@ -53,12 +73,15 @@ thickened trajectories in place of classes of marked trajectories.
   the marked domain of the limit of the classes with the marks along `e` kept.
 * `SymplecticGeometry.Floer.markedThickenedModuli.exists_strictMono_tendsto_markedDomain`: the
   common limit curve of two marked limits, along a subsequence.
+* `SymplecticGeometry.Floer.markedThickenedModuli.forgetMarks_eq_forgetMarks_of_tendsto`: two
+  marked limits of one sequence of merged classes have the same image in `thickenedModuli`.
 
 ## References
 
 * [J. Pardon, *Contact homology and virtual fundamental cycles*][Pardon2019], Lemma 2.26: the
   idea of its proof of putting the added marks of two markings of one domain together, here for
-  a sequence of domains, after passing to a subsequence along which the embeddings are fixed.
+  a sequence of domains, after passing to a subsequence along which the embeddings are fixed;
+  and the end of that proof, which compares the two limits and finds them isomorphic.
 -/
 
 public section
@@ -190,6 +213,66 @@ theorem exists_strictMono_tendsto_markedDomain {e : Fin r' ↪ Fin k} {e' : Fin 
   exact ⟨ψ, C, hC, hψ, hw,
     toModuli_forget_eq_markedDomain (fun ν ↦ hd (ψ ν)) hC hw (h₁.comp hψ.tendsto_atTop),
     toModuli_forget_eq_markedDomain (fun ν ↦ hd' (ψ ν)) hC hw (h₂.comp hψ.tendsto_atTop)⟩
+
+/-- **Two marked thickened limits of one sequence have the same thickened class.** Let `d ν` be
+classes of marked thickened trajectories with `k` extra marks in `restrictMarksSet e` and
+`restrictMarksSet e'`, for `e : Fin r' ↪ Fin k` and `e' : Fin s ↪ Fin k`, such that keeping their
+marks along `e` gives classes that tend to `c₁` and keeping them along `e'` gives classes that tend
+to `c₂`. Then forgetting the extra marks of `c₁` and of `c₂` gives the same point of
+`thickenedModuli`. -/
+theorem forgetMarks_eq_forgetMarks_of_tendsto {e : Fin r' ↪ Fin k} {e' : Fin s ↪ Fin k}
+    {d : ℕ → markedThickenedModuli σ p q β h 𝔰 A k} (hd : ∀ ν, d ν ∈ restrictMarksSet e)
+    (hd' : ∀ ν, d ν ∈ restrictMarksSet e') {c₁ : markedThickenedModuli σ p q β h 𝔰 A r'}
+    {c₂ : markedThickenedModuli σ p q β h 𝔰 A s}
+    (h₁ : Tendsto (fun ν ↦ restrictMarks ⟨d ν, hd ν⟩) atTop (𝓝 c₁))
+    (h₂ : Tendsto (fun ν ↦ restrictMarks ⟨d ν, hd' ν⟩) atTop (𝓝 c₂)) :
+    thickenedModuli.forgetMarks r' c₁ = thickenedModuli.forgetMarks s c₂ := by
+  -- The common limit curve `C` of the marked domains, along a subsequence `ψ`.
+  obtain ⟨ψ, C, hC, hψ, hdC, -, -⟩ := exists_strictMono_tendsto_markedDomain d hd hd' h₁ h₂
+  -- The vectors `e`: both are limits of the vectors of the `d ν`.
+  have he : obsVector c₁ = obsVector c₂ := by
+    have h₁' := (continuous_obsVector.tendsto _).comp h₁
+    have h₂' := (continuous_obsVector.tendsto _).comp h₂
+    simp only [Function.comp_def, obsVector_restrictMarks] at h₁' h₂'
+    exact tendsto_nhds_unique h₁' h₂'
+  induction c₁ using ind with | h x₁ => ?_
+  induction c₂ using ind with | h x₂ => ?_
+  rw [obsVector_mk, obsVector_mk] at he
+  obtain ⟨f₁⟩ := nonempty_iso_forget_markedDomain (fun ν ↦ hd (ψ ν)) hC hdC
+    (h₁.comp hψ.tendsto_atTop)
+  obtain ⟨f₂⟩ := nonempty_iso_forget_markedDomain (fun ν ↦ hd' (ψ ν)) hC hdC
+    (h₂.comp hψ.tendsto_atTop)
+  -- Representatives `ys ν` of the classes `d ν`.
+  obtain ⟨ys, rfl⟩ : ∃ ys : ℕ → MarkedThickenedTrajectory σ p q β h 𝔰 A k,
+      (fun ν ↦ mk (ys ν)) = d :=
+    ⟨fun ν ↦ (mk_surjective (d ν)).choose, funext fun ν ↦ (mk_surjective (d ν)).choose_spec⟩
+  have hk₁ := fun ν ↦ mk_mem_restrictMarksSet_iff.1 (hd ν)
+  have hk₂ := fun ν ↦ mk_mem_restrictMarksSet_iff.1 (hd' ν)
+  simp only [restrictMarks_mk] at h₁ h₂
+  replace h₁ := h₁.comp hψ.tendsto_atTop
+  replace h₂ := h₂.comp hψ.tendsto_atTop
+  simp only [Function.comp_def, markedDomain_mk] at h₁ h₂ hdC
+  -- The arrow of pre-trajectories, which carries the marks of `x₁` and `x₂` that come from the
+  -- same mark of `C` to each other.
+  obtain ⟨F, hF⟩ := MarkedPreTrajectory.exists_hom_toPreTrajectory_apply_marking_point_inr
+    (ys := fun ν ↦ (ys (ψ ν)).toMarkedPreTrajectory) (fun ν ↦ (hk₁ (ψ ν)).2)
+    (fun ν ↦ (hk₂ (ψ ν)).2)
+    (MarkedThickenedTrajectory.tendsto_graph_toMarkedPreTrajectory_of_tendsto_mk h₁)
+    (MarkedThickenedTrajectory.tendsto_graph_toMarkedPreTrajectory_of_tendsto_mk h₂) hdC f₁ f₂
+    (fun _ ↦ x₁.isStable.two_lt_encard_specialPoints)
+    (fun _ ↦ x₂.isStable.two_lt_encard_specialPoints)
+  -- The labels: they are locally constant, so eventually those of `x₁` and `x₂`, and both are
+  -- those of the `ys ν` through `e` and `e'`.
+  obtain ⟨ν, hν₁, hν₂⟩ := ((h₁.eventually (isLocallyConstant_graph_fst.eventually_eq _)).and
+    (h₂.eventually (isLocallyConstant_graph_fst.eventually_eq _))).exists
+  simp only [graph_mk] at hν₁ hν₂
+  have hpos : e ∘ x₁.pos = e' ∘ x₂.pos := by
+    rw [← hν₁, ← hν₂, MarkedThickenedTrajectory.comp_pos_restrictMarks,
+      MarkedThickenedTrajectory.comp_pos_restrictMarks]
+  rw [thickenedModuli.forgetMarks_mk, thickenedModuli.forgetMarks_mk]
+  exact ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _
+    (MarkedThickenedTrajectory.toThickenedTrajectoryHom F
+      (fun α k ↦ hF _ _ (congrFun hpos ⟨α, k⟩)) he)
 
 end markedThickenedModuli
 

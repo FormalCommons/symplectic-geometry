@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.InhomogeneousPerturbation
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DeligneMumford
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 
 /-!
 # The regular locus of the thickened spaces: the pullback perturbation term and the frozen term
@@ -93,6 +94,26 @@ theorem isPointwiseTerm_complexAntilinearPart_pullback (e : α.E) :
       (α.chart.perturbationForms_le_smoothRelativeForms (α.perturbation e).property) φ z
         y₀).of_le (by simp)
 
+/-- The pointwise terms of `Datum.pullbackPerturbation`, written with the continuous operator
+`complexAntilinearPartContinuousLinearMap`, are the antilinear parts of the pullbacks. -/
+private theorem complexAntilinearPartContinuousLinearMap_pullbackₗ_apply (z : Σ i, X i) (y : M)
+    (e : α.E) :
+    ((complexAntilinearPartContinuousLinearMap (V := ℂ) (W := F)
+        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X z.1)).toEndomorphism z.2)
+        (J.toEndomorphism y)).toLinearMap ∘ₗ LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ
+      α.chart.pullbackₗ φ (fun _ ↦ y) z ∘ₗ (α.chart.perturbationForms I M).subtype ∘ₗ
+        α.perturbation) e = LinearMap.toContinuousLinearMap
+      (complexAntilinearPart
+        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X z.1)).almostComplexStructureAt
+          z.2).toLinearMap
+        (J.almostComplexStructureAt y).toLinearMap
+        (α.chart.pullback (α.perturbation e).val φ (fun _ ↦ y) z)) := by
+  refine (J.complexAntilinearPartContinuousLinearMap_toEndomorphism_apply _ z.2 y _).trans ?_
+  congr 2
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    LinearMap.coe_toContinuousLinearMap]
+  exact (LinearMap.comp_apply _ _ e).trans (α.chart.pullbackₗ_apply φ _ z _)
+
 /-- **The perturbation term of a datum along an isomorphism** `φ` from a marked curve to a fibre
 of its chart, with parameters in the obstruction space `α.E`: its value at a map `u`, a point `z`
 and a vector `e` is the antilinear part, for the complex structure of the component of `z` and for
@@ -100,18 +121,17 @@ and a vector `e` is the antilinear part, for the complex structure of the compon
 (`Datum.pullbackPerturbation_toFun_apply`). It is the perturbation term of the pointwise terms of
 `Datum.isPointwiseTerm_complexAntilinearPart_pullback`, which are linear in `e`
 (`Perturbation.ofPointwiseLinear`), as the composite of the perturbation, `CurveChart.pullbackₗ` at
-the constant map and the antilinear part. -/
+the constant map and the antilinear part (`TauCeti.complexAntilinearPartContinuousLinearMap`). -/
 def pullbackPerturbation : Perturbation X α.E J :=
   Perturbation.ofPointwiseLinear (T := fun z y ↦
-    LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X z.1)).almostComplexStructureAt
-          z.2).toLinearMap
-        (J.almostComplexStructureAt y).toLinearMap ∘ₗ α.chart.pullbackₗ φ (fun _ ↦ y) z ∘ₗ
-          (α.chart.perturbationForms I M).subtype ∘ₗ α.perturbation)
+    (complexAntilinearPartContinuousLinearMap (V := ℂ) (W := F)
+        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X z.1)).toEndomorphism z.2)
+        (J.toEndomorphism y)).toLinearMap ∘ₗ LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ
+      α.chart.pullbackₗ φ (fun _ ↦ y) z ∘ₗ (α.chart.perturbationForms I M).subtype ∘ₗ
+        α.perturbation)
     fun e ↦ by
-      simpa only [LinearMap.comp_apply, CurveChart.pullbackₗ_apply, Submodule.subtype_apply,
-        LinearEquiv.coe_toLinearMap] using
-        α.isPointwiseTerm_complexAntilinearPart_pullback J φ e
+      convert α.isPointwiseTerm_complexAntilinearPart_pullback J φ e using 3 with z y
+      exact α.complexAntilinearPartContinuousLinearMap_pullbackₗ_apply J φ z y e
 
 /-- The value of the perturbation term of a datum along `φ`: the antilinear part, for the complex
 structure of the component of `z` and for `J (u z)`, of the pullback of the perturbation of `e`
@@ -124,10 +144,9 @@ theorem pullbackPerturbation_toFun_apply (u : (Σ i, X i) → M) (z : Σ i, X i)
           z.2).toLinearMap
         (J.almostComplexStructureAt (u z)).toLinearMap
         (α.chart.pullback (α.perturbation e).val φ u z)) := by
-  rw [pullbackPerturbation, Perturbation.ofPointwiseLinear_toFun_apply]
-  simp only [LinearMap.comp_apply, Submodule.subtype_apply, CurveChart.pullbackₗ_apply,
-    LinearEquiv.coe_toLinearMap]
-  rw [← α.chart.pullback_eq_pullback_const (α.perturbation e).val φ u z]
+  rw [pullbackPerturbation, Perturbation.ofPointwiseLinear_toFun_apply,
+    α.chart.pullback_eq_pullback_const (α.perturbation e).val φ u z]
+  exact α.complexAntilinearPartContinuousLinearMap_pullbackₗ_apply J φ z (u z) e
 
 end Datum
 
