@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Prod
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
-import SymplecticGeometry.AlgebraicTopology.ChainModel.StratumDim
 
 /-!
 # Products of generators of the chains of MF-sets
@@ -22,12 +21,11 @@ cross product of chains.
 
 The strata of codimension one of a product cell are the strata `(s, ⊤)` with `s` of codimension
 one in the first factor and `(⊤, t)` with `t` of codimension one in the second
-(`SymplecticGeometry.PLCell.prod_dim_top_eq_dim_add_one_iff`), since the dimension of the strata
-is strictly monotone. The face of a product of generators at a stratum `(s, t)` is the product of
-their faces at `s` and at `t` (`SymplecticGeometry.MFSet.Generator.faceAt_prod`), since the face
-identification of `Y.prod Y'` is `PLCell.faceProdIso` followed by the product of the face
-identifications; at `(s, ⊤)` and at `(⊤, t)` it is the product of a face of one generator with
-the other generator.
+(`SymplecticGeometry.PLCell.prod_dim_top_eq_dim_add_one_iff`). The face of a product of
+generators at a stratum `(s, t)` is the product of their faces at `s` and at `t`
+(`SymplecticGeometry.MFSet.Generator.faceAt_prod`), since the face identification of `Y.prod Y'`
+is `PLCell.faceProdIso` followed by the product of the face identifications; at `(s, ⊤)` and at
+`(⊤, t)` it is the product of a face of one generator with the other generator.
 
 The transport of orientations `SymplecticGeometry.MFSet.faceOrientationEquiv` of `Y.prod Y'` at
 `(s, t)` is the product of those of `Y` at `s` and of `Y'` at `t`, read through the product
@@ -44,8 +42,6 @@ the cell of `Y'.faceIdx j ⊤` in the first case and `z` to that of `Y.faceIdx i
 
 ## Main results
 
-* `SymplecticGeometry.PLCell.prod_dim_top_eq_dim_add_one_iff`: the strata of codimension one of a
-  product cell.
 * `SymplecticGeometry.MFSet.Generator.faceAt_prod`,
   `SymplecticGeometry.MFSet.Generator.faceAt_prod_left`,
   `SymplecticGeometry.MFSet.Generator.faceAt_prod_right`: the faces of a product of generators.
@@ -69,30 +65,6 @@ open CategoryTheory TensorProduct
 namespace SymplecticGeometry
 
 universe u v w
-
-namespace PLCell
-
-/-- A stratum `(s, t)` of a product of cells has codimension one exactly when either `s` has
-codimension one and `t` is the greatest stratum, or `s` is the greatest stratum and `t` has
-codimension one. -/
-theorem prod_dim_top_eq_dim_add_one_iff {A B : PLCell.{u}} (s : A.Idx) (t : B.Idx) :
-    (A.prod B).dim ⊤ = (A.prod B).dim ((s, t) : (A.prod B).Idx) + 1 ↔
-      (A.dim ⊤ = A.dim s + 1 ∧ t = ⊤) ∨ (s = ⊤ ∧ B.dim ⊤ = B.dim t + 1) := by
-  simp only [prod_dim, fst_top_prod, snd_top_prod]
-  have hs := A.dim_strictMono.monotone (le_top : s ≤ ⊤)
-  have ht := B.dim_strictMono.monotone (le_top : t ≤ ⊤)
-  constructor
-  · intro h
-    rcases (le_top : s ≤ ⊤).eq_or_lt with rfl | hs'
-    · exact Or.inr ⟨rfl, by omega⟩
-    · have := A.dim_strictMono hs'
-      refine Or.inl ⟨by omega, ?_⟩
-      by_contra ht'
-      have := B.dim_strictMono (lt_top_iff_ne_top.mpr ht')
-      omega
-  · rintro (⟨h, rfl⟩ | ⟨rfl, h⟩) <;> omega
-
-end PLCell
 
 namespace MFSet
 
@@ -200,21 +172,22 @@ theorem faceOrientationEquiv_prod_orientationProd_tmul (i : Y.ι) (j : Y'.ι)
         (Y.cell i).orientationProd (Y'.cell j) s t (z ⊗ₜ w) := by
     refine (PLCell.faceOrientationEquiv_faceProdIso_orientationEquiv_symm_orientationProd_tmul
       _ _ s t ⊤ ⊤ z' w').trans ?_
-    erw [LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
-    rfl
-  have e (A : MFSet.{u}) (k : A.ι) (r : (A.cell k).Idx) (x : (A.cell k).orientation r) :
-      A.faceOrientationEquiv k r x = (A.faceIso k r).orientationEquiv (OrderIso.map_top _)
-        (((A.cell k).faceOrientationEquiv r ⊤).symm x) := by
-    rw [faceOrientationEquiv_def]
-    rfl
-  refine ((e _ _ _ _).trans
+    exact congrArg₂ (fun a b => (Y.cell i).orientationProd (Y'.cell j) s t (a ⊗ₜ b))
+      (LinearEquiv.apply_symm_apply _ z) (LinearEquiv.apply_symm_apply _ w)
+  refine ((faceOrientationEquiv_apply _ _ _).trans
     (congrArg _ ((LinearEquiv.symm_apply_eq _).mpr h.symm))).trans ?_
   rw [PLCell.Iso.orientationEquiv_congr (prod_faceIso Y Y' (i, j) (s, t)) _ (OrderIso.map_top _),
     PLCell.Iso.orientationEquiv_comp _ _ (OrderIso.map_top _) (OrderIso.map_top _),
     LinearEquiv.trans_apply]
-  erw [LinearEquiv.apply_symm_apply]
+  -- `rw [LinearEquiv.apply_symm_apply]` fails here: the inverse is applied to a product
+  -- orientation, which lies in the orientation module of `(⊤, ⊤)` rather than `⊤`, and the
+  -- equivalence is stated at `(i, j).1` rather than `i`. Both agree only by definition
+  -- (`PLCell.prod_top`), so `rw` sees an ill-typed goal, and `congrArg` cancels the pair instead.
+  refine (congrArg (PLCell.Iso.orientationEquiv (PLCell.Iso.prod (Y.faceIso i s) (Y'.faceIso j t))
+    (OrderIso.map_top _)) (LinearEquiv.apply_symm_apply _ _)).trans ?_
   exact (PLCell.Iso.orientationEquiv_prod_orientationProd_tmul (Y.faceIso i s)
-    (Y'.faceIso j t) (OrderIso.map_top _) (OrderIso.map_top _) z' w').trans (by rw [e, e])
+    (Y'.faceIso j t) (OrderIso.map_top _) (OrderIso.map_top _) z' w').trans
+    (by rw [faceOrientationEquiv_apply, faceOrientationEquiv_apply])
 
 /-- The **face coefficient** of the product of MF-sets at a stratum `(s, ⊤)` of the cell of
 `(i, j)`, with `s` of codimension one: on the product orientation `z ⊗ w`, it is the product

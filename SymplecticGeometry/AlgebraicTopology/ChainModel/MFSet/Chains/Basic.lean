@@ -188,6 +188,16 @@ theorem faceOrientationEquiv_def (i : Y.ι) (t : (Y.cell i).Idx) :
         ((Y.faceIso i t).orientationEquiv (Y.faceIso i t).idxIso.map_top) :=
   (rfl)
 
+/-- `SymplecticGeometry.MFSet.faceOrientationEquiv` evaluated: the inverse of the transport of
+orientations from the face of `Y.cell i` at `t`, then the transport of orientations along the face
+identification `Y.faceIso i t`. -/
+theorem faceOrientationEquiv_apply (i : Y.ι) (t : (Y.cell i).Idx)
+    (z : (Y.cell i).orientation t) :
+    Y.faceOrientationEquiv i t z = (Y.faceIso i t).orientationEquiv
+      (Y.faceIso i t).idxIso.map_top (((Y.cell i).faceOrientationEquiv t ⊤).symm z) := by
+  rw [faceOrientationEquiv_def]
+  exact LinearEquiv.trans_apply _
+
 /-- The **coefficient of the face** of `Y.cell i` at a stratum `s` of codimension one: the
 isomorphism from the orientation module of the greatest stratum of `Y.cell i` to that of
 `Y.cell (Y.faceIdx i s)` that is the incidence map `PLCell.incidence` from `⊤` to `s`, followed
