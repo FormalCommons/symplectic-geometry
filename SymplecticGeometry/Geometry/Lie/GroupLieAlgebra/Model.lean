@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Lie.Adjoint.Basic
 public import TauCeti.Geometry.Lie.Tangent.LeftInvariantDerivation
 public import TauCeti.Topology.Algebra.Lie.Bracket
+import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Topology.Algebra.Module.FiniteDimension
 
 /-!
@@ -74,8 +75,10 @@ identity with `E`. -/
 theorem bracketL_apply (v w : E) :
     bracketL I G v w = tangentSpaceCastModel I (1 : G)
       ⁅((tangentSpaceCastModel I (1 : G)).symm v : GroupLieAlgebra I G),
-        (tangentSpaceCastModel I (1 : G)).symm w⁆ :=
-  lieL_apply (𝕜 := ℝ) (L := GroupLieAlgebra I G) (M := GroupLieAlgebra I G) v w
+        (tangentSpaceCastModel I (1 : G)).symm w⁆ := by
+  rw [tangentSpaceCastModel_symm_apply, tangentSpaceCastModel_symm_apply,
+    tangentSpaceCastModel_apply, bracketL_def]
+  exact lieL_apply (𝕜 := ℝ) (L := GroupLieAlgebra I G) (M := GroupLieAlgebra I G) v w
 
 /-- On elements of `GroupLieAlgebra I G`, the bracket on the model space is the Lie bracket. -/
 theorem bracketL_apply_eq_lie (a b : GroupLieAlgebra I G) :
