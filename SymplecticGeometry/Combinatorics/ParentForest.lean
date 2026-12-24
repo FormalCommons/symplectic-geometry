@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 import Mathlib.Data.Set.Finite.Basic
+public import Mathlib.SetTheory.Cardinal.Finite
 public import TauCeti.Combinatorics.DepthFirstForest.Basic
 import TauCeti.Order.WellFounded.Basic
 
@@ -22,10 +23,18 @@ no cycles of parents, then every vertex has a root among its ancestors.
 The proof applies Tau Ceti's `WellFounded.exists_mem_forall_not_rel` to the finite set of
 ancestors of the vertex.
 
+Under the same hypotheses, following the parent map from a vertex, as the iterates of
+`fun o ↦ o.bind parent` on `some v`, reaches `none` within `Nat.card V` steps: the vertices met on
+the way are pairwise distinct, since a repetition would be a cycle of parents.
+
 ## Main results
 
 * `TauCeti.exists_isAncestor_parent_eq_none`: on a finite type, under a well-founded child
   relation, every vertex has an ancestor without a parent.
+* `TauCeti.transGen_of_iterate_bind_eq_some`: a vertex reached from `w` by following the parent map
+  for at least one step is related to `w` by the transitive closure of the child relation.
+* `TauCeti.iterate_bind_parent_eq_none`: on a finite type, under a well-founded child relation,
+  following the parent map from any vertex reaches `none` within `Nat.card V` steps.
 -/
 
 public section
@@ -45,6 +54,50 @@ theorem exists_isAncestor_parent_eq_none [Finite V] {parent : V → Option V}
   cases hp : parent r with
   | none => rfl
   | some j => exact absurd hp (hmin j (IsAncestor.head hp hr))
+
+/-- If following `parent` for `m + 1` steps from `w` leads to `w'`, then `w` is related to `w'` by
+the transitive closure of the relation "`i` is a child of `j`". -/
+theorem transGen_of_iterate_bind_eq_some {parent : V → Option V} {w w' : V} (m : ℕ)
+    (h : (fun o : Option V ↦ o.bind parent)^[m + 1] (some w) = some w') :
+    Relation.TransGen (fun i j ↦ parent i = some j) w w' := by
+  induction m generalizing w with
+  | zero => exact .single h
+  | succ m ih =>
+    rw [Function.iterate_succ_apply] at h
+    cases hp : parent w with
+    | none =>
+      rw [Option.bind_some, hp, Function.iterate_fixed rfl] at h
+      exact absurd h nofun
+    | some u =>
+      rw [Option.bind_some, hp] at h
+      exact .head hp (ih h)
+
+/-- **Following the parent map reaches a root in finitely many steps.** On a finite type, if the
+relation "`i` is a child of `j`" given by `parent` is well founded, then following `parent` from
+any vertex `v` for `n ≥ Nat.card V` steps gives `none`. -/
+theorem iterate_bind_parent_eq_none [Finite V] {parent : V → Option V}
+    (h : WellFounded fun i j ↦ parent i = some j) (v : V) {n : ℕ} (hn : Nat.card V ≤ n) :
+    (fun o : Option V ↦ o.bind parent)^[n] (some v) = none := by
+  set f := fun o : Option V ↦ o.bind parent
+  by_contra hne
+  -- The first `Nat.card V + 1` iterates are all vertices.
+  have hsome (k : Fin (Nat.card V + 1)) : (f^[k] (some v)).isSome := by
+    refine Option.isSome_iff_ne_none.2 fun hk ↦ hne ?_
+    rw [← Nat.sub_add_cancel ((Nat.lt_succ_iff.1 k.is_lt).trans hn), Function.iterate_add_apply,
+      hk, Function.iterate_fixed rfl]
+  -- They are pairwise distinct, since a repetition would be a cycle of parents.
+  have hinj :
+      Function.Injective fun k : Fin (Nat.card V + 1) ↦ (f^[k] (some v)).get (hsome k) := by
+    refine Function.Injective.of_lt_imp_ne fun i j hij heq ↦ ?_
+    obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_lt (Fin.lt_def.1 hij)
+    have hj : f^[m + 1] (some ((f^[i] (some v)).get (hsome i))) =
+        some ((f^[i] (some v)).get (hsome i)) := by
+      rw [Option.some_get, ← Function.iterate_add_apply, add_comm, ← add_assoc, ← hm,
+        ← Option.some_get (hsome j), ← Option.some_get (hsome i)]
+      exact congrArg some heq.symm
+    exact h.transGen.irrefl.irrefl _ (transGen_of_iterate_bind_eq_some m hj)
+  have := Nat.card_le_card_of_injective _ hinj
+  simp at this
 
 end TauCeti
 

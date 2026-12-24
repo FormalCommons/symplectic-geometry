@@ -63,6 +63,9 @@ In the namespace `TauCeti.SmoothTwoForm`:
 * `BubbleTreeSpheres.sphere_infty_eq_of_parent_eq_some`: in a `BubbleTreeSpheres`, the sphere of
   a level at `∞` is the sphere of its parent at the point where the level is found, if the parent
   is attached to its children there and the level keeps its mass up to the gap;
+* `BubbleTreeSpheres.isAttached_sphere`: so the spheres of a `BubbleTreeSpheres` that is
+  `BubbleTreeLevels.IsBalanced` are attached when every level is attached to its children at each
+  of its bubbling points;
 * `IsNondegenerate.exists_pos_forall_isAttached_sphere_parametric`: so the spheres of a
   `BubbleTreeSpheres` for the property `IsConvergentRoot c₀` that is `BubbleTreeLevels.IsBalanced`
   with a mass gap below that threshold are attached
@@ -178,6 +181,25 @@ theorem BubbleTreeSpheres.sphere_infty_eq_of_parent_eq_some
   rw [T.sphere_infty, T.sphere_coe, ContinuousLinearEquiv.apply_symm_apply]
   refine (isAttachedChild_def.1 hatt hl ?_).symm
   rwa [← T.mass_eq_of_parent_eq_some hab]
+
+/-- **The spheres of a balanced family of levels are attached, if every level is attached to its
+children.** Let `T` be a `BubbleTreeSpheres` for a property `P` of the roots that is
+`BubbleTreeLevels.IsBalanced` for the mass gap `η`, and suppose that every level `b` of `T` is
+attached, for `η`, to its children at each of its bubbling points (`IsAttachedChild`). Then the
+spheres of `T` are attached (`SymplecticGeometry.Floer.BubbleLevelTree.IsAttached`): for levels
+`a` and `b` with `T.parent a = some b`, the sphere of `a` at `∞` is the sphere of `b` at the point
+`T.w a`, read in the complex coordinate.
+
+This is `BubbleTreeSpheres.sphere_infty_eq_of_parent_eq_some` at every parent/child pair, with the
+unit condition of `BubbleTreeLevels.IsBalanced`. -/
+theorem BubbleTreeSpheres.isAttached_sphere
+    {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {m η : ℝ}
+    (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m) (hT : T.IsBalanced η)
+    (hatt : ∀ b, ∀ z ∈ T.Z b,
+      IsAttachedChild ω Ks Kt J₀ e η u (T.s b) (T.ε b) (T.ε' b) (T.s' b) (T.v b) (T.m' b) z) :
+    T.IsAttached T.sphere :=
+  SymplecticGeometry.Floer.BubbleLevelTree.isAttached_iff.2 fun a b hab ↦
+    T.sphere_infty_eq_of_parent_eq_some hab (hatt b _ (T.mapsTo_w b hab)) (hT.unit a).2
 
 end Tree
 
@@ -610,10 +632,8 @@ theorem IsNondegenerate.exists_pos_forall_isAttached_sphere_parametric
   obtain ⟨δ₀, hδ₀, hatt⟩ :=
     hω.exists_pos_forall_isAttachedChild_parametric (J₀ := J₀) he he_inj hC hD hF
   exact ⟨δ₀, hδ₀, fun p p₀ u Ω η c₀ s₀ ε₀ w₀ m hη hp hpC hΩ hΩD hc₀ hu hfl hint T hT ↦
-    SymplecticGeometry.Floer.BubbleLevelTree.isAttached_iff.2 fun a b hab ↦
-      T.sphere_infty_eq_of_parent_eq_some hab
-        (hatt hη hp hpC hΩ hΩD hc₀ hu hfl hint (T.isBubbleLevel b) (T.prop b) _ (T.mapsTo_w b hab))
-        (hT.unit a).2⟩
+    T.isAttached_sphere hT fun b ↦
+      hatt hη hp hpC hΩ hΩD hc₀ hu hfl hint (T.isBubbleLevel b) (T.prop b)⟩
 
 end TauCeti.SmoothTwoForm
 

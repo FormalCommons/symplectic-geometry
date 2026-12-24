@@ -69,9 +69,9 @@ theorem restrict_eq_restrict_of_space_inter_subset (hKL : K.restrict L.space = L
 vertices of `K`. -/
 theorem vertices_toPreAbstractSimplicialComplex_restrictConvexHull_subset :
     PreAbstractSimplicialComplex.vertices (K.restrictConvexHull B).toPreAbstractSimplicialComplex ⊆
-      K.vertices := fun _ hv =>
-  vertices_mono restrictConvexHull_le
-    (mem_vertices.2 (PreAbstractSimplicialComplex.mem_vertices.1 hv))
+      K.vertices := by
+  rw [vertices_toPreAbstractSimplicialComplex]
+  exact vertices_mono restrictConvexHull_le
 
 end Restrict
 
