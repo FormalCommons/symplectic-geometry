@@ -683,6 +683,34 @@ theorem markTermLinearMap_apply (u : x.domain.punctured → M)
     (y : M) (e : α.val.2.E) : x.markTermLinearMap w α u s z y e = x.markTerm w α e u s z y :=
   (rfl)
 
+/-- The mark term (`ThickenedTrajectory.markTerm`) of a datum at a point `z` of its segment, for a
+target point `y`, followed by a continuous linear map `T` out of the tangent space at `y`, as a
+linear map of the vector of the obstruction space, with values in the continuous linear maps
+on `ℂ`, the model of the tangent spaces of the domain. -/
+def compMarkTermLinearMap {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {y : M}
+    (T : TangentSpace I y →L[ℝ] F) (u : x.domain.punctured → M)
+    (s : x.domain.punctured → Fin n → ℝ)
+    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :
+    α.val.2.E →ₗ[ℝ] ℂ →L[ℝ] F :=
+  (ContinuousLinearMap.compL ℝ ℂ E F T).toLinearMap ∘ₗ x.markTermLinearMap w α u s z y
+
+@[simp]
+theorem compMarkTermLinearMap_apply {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {y : M} (T : TangentSpace I y →L[ℝ] F) (u : x.domain.punctured → M)
+    (s : x.domain.punctured → Fin n → ℝ)
+    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
+    (e : α.val.2.E) :
+    x.compMarkTermLinearMap w α T u s z e = (T ∘L x.markTerm w α e u s z y : ℂ →L[ℝ] F) :=
+  (rfl)
+
+theorem compMarkTermLinearMap_def {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {y : M} (T : TangentSpace I y →L[ℝ] F) (u : x.domain.punctured → M)
+    (s : x.domain.punctured → Fin n → ℝ)
+    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :
+    x.compMarkTermLinearMap w α T u s z =
+      (ContinuousLinearMap.compL ℝ ℂ E F T).toLinearMap ∘ₗ x.markTermLinearMap w α u s z y :=
+  (rfl)
+
 /-- **The regular term of a datum on a cylinder**, for a vector `e`, a map `u` and a simplex
 coordinate `s` on the punctured domain, on the cylinder `i` at the point of coordinates `p`: the
 frozen term `ThickeningDatum.cylinderPerturbation` at the fixed isomorphism `x.φ α`, plus the
