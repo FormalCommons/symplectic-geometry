@@ -184,16 +184,7 @@ theorem sphereFiniteSum_apply (z : OnePoint ℂ)
         ha z + x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦
           (x.markTermIn w α (x.e α) z' (x.u (x.domain.spherePoint ha z))
             (x.markVelocity α Q.1)).toLinearMap) a z) := by
-  rw [sphereFiniteSum, LinearMap.sum_apply]
-  refine Finset.sum_congr rfl fun α _ ↦ ?_
-  rw [LinearMap.add_apply]
-  simp only [LinearMap.comp_apply, LinearMap.snd_apply, LinearMap.proj_apply,
-    ThickeningDatum.spherePerturbationLinearMap_apply, LinearMap.fst_apply,
-    TrajectoryDomain.segmentSphereTermLinearMap_apply]
-  refine congrArg (_ + ·) (congrArg (fun f ↦ TrajectoryDomain.segmentSphereTerm _ f a z)
-    (funext fun z' ↦ ?_))
-  simp only [LinearMap.pi_apply, LinearMap.comp_apply, ContinuousLinearMap.coeLM_apply,
-    ContinuousLinearMap.coe_coe]
+  simp [sphereFiniteSum, LinearMap.pi]
 
 /-- **The term of finite rank of the sphere derivative at a frozen structure**, on the sphere `a`
 at the point `z`: the antilinear part, for the structure of the Riemann sphere at `z` and for
