@@ -103,13 +103,10 @@ theorem length_eq_of_chain_of_chain {k' : ℕ} {x' : Fin (k' + 1) → M} {z' : F
     (hz' : ∀ j : Fin k', z' j ∈ φ.unstableSet (x' j.castSucc) ∩ φ.stableSet (x' j.succ))
     (hw' : ∀ i, f (w i) = c i ∧ ∃ j t, φ t (z' j) = w i) :
     k = k' := by
-  have hanti := fun y ↦ antitone_apply_of_strictAnti (hstrict y)
-  have hrest : ∀ y, (∀ t, f (φ t y) = f y) → ∀ t, φ t y = y := fun y hy t ↦
-    apply_eq_self_of_forall_apply_eq_of_strictAnti (hstrict y) hy t
   -- `l ↦ f (x l)` and `l ↦ f (x' l)` are strictly antitone, with the same range.
   obtain ⟨h, -⟩ := Fin.exists_eq_cast_of_strictMono_of_range_eq
-    (strictAnti_apply_of_chain hf hanti hrest hxne hz).dual_right
-    (strictAnti_apply_of_chain hf hanti hrest hx'ne hz').dual_right (by
+    (strictAnti_apply_of_chain_of_strictAnti hf hstrict hxne hz).dual_right
+    (strictAnti_apply_of_chain_of_strictAnti hf hstrict hx'ne hz').dual_right (by
       rw [range_comp, range_comp, range_comp' f x, range_comp' f x',
         range_eq_of_chain_of_chain hf hstrict hdense hx0 hxk hxc hxne hz hw hx'0 hx'k hx'c hx'ne
           hz' hw'])
@@ -127,13 +124,10 @@ theorem eq_of_chain_of_chain {x' : Fin (k + 1) → M} {z' : Fin k → M}
     (hz' : ∀ j : Fin k, z' j ∈ φ.unstableSet (x' j.castSucc) ∩ φ.stableSet (x' j.succ))
     (hw' : ∀ i, f (w i) = c i ∧ ∃ j t, φ t (z' j) = w i) :
     x = x' := by
-  have hanti := fun y ↦ antitone_apply_of_strictAnti (hstrict y)
-  have hrest : ∀ y, (∀ t, f (φ t y) = f y) → ∀ t, φ t y = y := fun y hy t ↦
-    apply_eq_self_of_forall_apply_eq_of_strictAnti (hstrict y) hy t
   -- `l ↦ f (x l)` and `l ↦ f (x' l)` are strictly antitone, with the same range.
   obtain ⟨_, h⟩ := Fin.exists_eq_cast_of_strictMono_of_range_eq
-    (strictAnti_apply_of_chain hf hanti hrest hxne hz).dual_right
-    (strictAnti_apply_of_chain hf hanti hrest hx'ne hz').dual_right (by
+    (strictAnti_apply_of_chain_of_strictAnti hf hstrict hxne hz).dual_right
+    (strictAnti_apply_of_chain_of_strictAnti hf hstrict hx'ne hz').dual_right (by
       rw [range_comp, range_comp, range_comp' f x, range_comp' f x',
         range_eq_of_chain_of_chain hf hstrict hdense hx0 hxk hxc hxne hz hw hx'0 hx'k hx'c hx'ne
           hz' hw'])

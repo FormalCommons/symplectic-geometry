@@ -79,7 +79,7 @@ cylinder counterpart of `differentiableAt_sectionInChart_sphereFrozen`
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], Definition 10.3.2.
-* M. P. do Carmo, *Riemannian Geometry*, Birkhauser, 1992, Ch. 2, Proposition 2.2.
+* [M. P. do Carmo, *Riemannian Geometry*, Birkhäuser, 1992][doCarmo1992], Ch. 2, Proposition 2.2.
 -/
 
 public noncomputable section
