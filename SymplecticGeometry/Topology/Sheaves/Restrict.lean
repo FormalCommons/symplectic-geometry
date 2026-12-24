@@ -1319,6 +1319,33 @@ theorem isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app (F : 
 
 end Stalks
 
+section Pullback
+
+variable {C : Type v} [Category.{u} C] {FC : C → C → Type*} {CC : C → Type u}
+  [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)] [ConcreteCategory.{u} C FC] [Limits.HasColimits C]
+  [Limits.HasLimits C] [Limits.PreservesLimits (forget C)]
+  [Limits.PreservesFilteredColimits (forget C)] [(forget C).ReflectsIsomorphisms]
+
+/-- For the inclusion `ι : s → X` of an open subset, the restriction to `s` of the unit
+`F ⟶ ι_* ι^* F` of the pullback, followed by `IsOpen.sheafRestrictPushforwardIso`, is natural in
+the sheaf `F`. -/
+@[reassoc]
+theorem sheafRestrict_map_unit_comp_sheafRestrictPushforwardIso_hom_naturality
+    {F F' : X.Sheaf C} (φ : F ⟶ F') :
+    (⟨s, hs⟩ : Opens X).sheafRestrict.map φ ≫
+        (⟨s, hs⟩ : Opens X).sheafRestrict.map ((TopCat.Sheaf.pullbackPushforwardAdjunction C
+          (TopCat.ofHom (ContinuousMap.subtypeVal s))).unit.app F') ≫
+        (hs.sheafRestrictPushforwardIso ((TopCat.Sheaf.pullback C
+          (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj F')).hom =
+      ((⟨s, hs⟩ : Opens X).sheafRestrict.map ((TopCat.Sheaf.pullbackPushforwardAdjunction C
+          (TopCat.ofHom (ContinuousMap.subtypeVal s))).unit.app F) ≫
+        (hs.sheafRestrictPushforwardIso ((TopCat.Sheaf.pullback C
+          (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj F)).hom) ≫
+        (TopCat.Sheaf.pullback C (TopCat.ofHom (ContinuousMap.subtypeVal s))).map φ :=
+  Opens.sheafRestrict_map_unit_comp_sheafRestrictPushforwardIso_hom_naturality ⟨s, hs⟩ φ
+
+end Pullback
+
 variable {V : Opens X} (h : s ⊆ V)
 
 /-- For an open subset `s` of `X` and an open `V ⊇ s`, restricting to `V` the pushforward of a

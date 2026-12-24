@@ -48,7 +48,7 @@ is differentiable because each of its values at a fixed vector is
 
 ## References
 
-* M. P. do Carmo, *Riemannian Geometry*, Birkhauser, 1992, Ch. 2, Proposition 2.2.
+* [M. P. do Carmo, *Riemannian Geometry*, Birkhäuser, 1992][doCarmo1992], Ch. 2, Proposition 2.2.
 -/
 
 public section

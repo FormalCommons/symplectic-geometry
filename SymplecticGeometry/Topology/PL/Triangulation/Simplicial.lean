@@ -53,6 +53,7 @@ public section
 noncomputable section
 
 open AbstractSimplicialComplex Set
+open Geometry.SimplicialComplex (Vertex)
 
 namespace SymplecticGeometry
 
