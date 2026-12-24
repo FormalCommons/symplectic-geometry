@@ -144,12 +144,11 @@ def relChainsProd :
 /-- The tensor product of the projections to the relative chains of two pairs is an
 epimorphism. -/
 instance epi_relChainsπ_tensorHom_relChainsπ :
-    Epi (Y.relChainsπ P R ⊗ₘ Y'.relChainsπ P' R) := by
-  -- Elaborated against the goal, this term times out unifying `⊗ₘ` with
-  -- `HomologicalComplex.tensorHom` of the maps of the short complexes.
-  have h := (Y.relChainsShortComplex_shortExact P R).epi_tensorHom_g
+    Epi (Y.relChainsπ P R ⊗ₘ Y'.relChainsπ P' R) :=
+  -- Without `S` and `S'` given, unifying the goal with `?S.g ⊗ₘ ?S'.g` times out.
+  ShortComplex.ShortExact.epi_tensorHom_g (S := Y.relChainsShortComplex P R)
+    (S' := Y'.relChainsShortComplex P' R) (Y.relChainsShortComplex_shortExact P R)
     (Y'.relChainsShortComplex_shortExact P' R)
-  exact h
 
 /-- The relative cross product is **induced by the cross product** on the cokernels: it sends
 `[a] ⊗ [b]` to `[a × b]`. -/
@@ -157,14 +156,11 @@ instance epi_relChainsπ_tensorHom_relChainsπ :
 theorem relChainsπ_tensorHom_relChainsπ_relChainsProd :
     (Y.relChainsπ P R ⊗ₘ Y'.relChainsπ P' R) ≫ relChainsProd Y Y' P P' R =
       chainsProd Y Y' P.fst P'.fst R ≫
-        (Y.prod Y').relChainsπ (TopPair.ofSubset (P.prodSubspace P')) R := by
-  -- As in `epi_relChainsπ_tensorHom_relChainsπ`, the term is elaborated before
-  -- it is compared with the goal.
-  have h := (Y.relChainsShortComplex_shortExact P R).tensorHom_g_g_descTensor
+        (Y.prod Y').relChainsπ (TopPair.ofSubset (P.prodSubspace P')) R :=
+  (Y.relChainsShortComplex_shortExact P R).tensorHom_g_g_descTensor
     (Y'.relChainsShortComplex_shortExact P' R) _
     (chainsPairMap_whiskerRight_chainsProd_relChainsπ Y Y' P P' R)
     (whiskerLeft_chainsPairMap_chainsProd_relChainsπ Y Y' P P' R)
-  exact h
 
 variable {Y Y' P P'}
 
