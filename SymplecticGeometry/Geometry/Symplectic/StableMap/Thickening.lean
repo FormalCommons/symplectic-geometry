@@ -1266,30 +1266,14 @@ variable (u : SmoothNodalMap I M g n β) (p : P) (hu : ∀ z, delbar (Jfam p) u.
 
 /-- The thickened map with vector `0` extends the presented map with vector `0` of its
 presentations. -/
+@[simp]
 theorem ofDelbarEqZero_toPresentedMap :
     (ofDelbarEqZero u p hu A hT m' hm₁ hm₂ b φ).toPresentedMap =
       PresentedMap.ofDelbarEqZero u p hu A fun α ↦ ⟨m' α, hm₁ α, b α, φ α⟩ :=
   (rfl)
 
 @[simp]
-theorem ofDelbarEqZero_toSmoothNodalMap :
-    (ofDelbarEqZero u p hu A hT m' hm₁ hm₂ b φ).toSmoothNodalMap = u :=
-  (rfl)
-
-theorem ofDelbarEqZero_curve : (ofDelbarEqZero u p hu A hT m' hm₁ hm₂ b φ).curve = u.curve :=
-  (rfl)
-
-@[simp]
 theorem ofDelbarEqZero_u : (ofDelbarEqZero u p hu A hT m' hm₁ hm₂ b φ).u = u.u :=
-  (rfl)
-
-@[simp]
-theorem ofDelbarEqZero_p : (ofDelbarEqZero u p hu A hT m' hm₁ hm₂ b φ).p = p :=
-  (rfl)
-
-/-- The vectors of the thickened map with vector `0` vanish. -/
-@[simp]
-theorem ofDelbarEqZero_e (α : A) : (ofDelbarEqZero u p hu A hT m' hm₁ hm₂ b φ).e α = 0 :=
   (rfl)
 
 /-- The presentation of the curve at a datum `α` is the one given by `m' α`, `b α` and
@@ -1334,30 +1318,14 @@ variable (x : StableMap Jfam g n β) (A : Finset (Datum I M g n))
 
 /-- The thickened map of a stable map extends the presented map of the stable map with its
 presentations. -/
+@[simp]
 theorem ofStableMap_toPresentedMap :
     (ofStableMap x A hT m' hm₁ hm₂ b φ).toPresentedMap =
       PresentedMap.ofStableMap x A fun α ↦ ⟨m' α, hm₁ α, b α, φ α⟩ :=
   (rfl)
 
 @[simp]
-theorem ofStableMap_toSmoothNodalMap :
-    (ofStableMap x A hT m' hm₁ hm₂ b φ).toSmoothNodalMap = x.toSmoothNodalMap :=
-  (rfl)
-
-theorem ofStableMap_curve : (ofStableMap x A hT m' hm₁ hm₂ b φ).curve = x.curve :=
-  (rfl)
-
-@[simp]
 theorem ofStableMap_u : (ofStableMap x A hT m' hm₁ hm₂ b φ).u = x.u :=
-  (rfl)
-
-@[simp]
-theorem ofStableMap_p : (ofStableMap x A hT m' hm₁ hm₂ b φ).p = x.p :=
-  (rfl)
-
-/-- The vectors of the thickened map of a stable map vanish. -/
-@[simp]
-theorem ofStableMap_e (α : A) : (ofStableMap x A hT m' hm₁ hm₂ b φ).e α = 0 :=
   (rfl)
 
 /-- The presentation of the curve at a datum `α` is the one given by `m' α`, `b α` and
