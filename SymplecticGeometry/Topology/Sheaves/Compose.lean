@@ -91,6 +91,10 @@ with `TopCat.Sheaf.pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom
 * `TopCat.Presheaf.stalkFunctor_map_sheafComposeIhomTensorIso_hom_app_hom_comp`: on stalks, the
   isomorphism `Hom(L ⊗ L', F) ≅ Hom(L', Hom(L, F))` of
   `CategoryTheory.Sheaf.sheafComposeIhomTensorIso` is internal currying at the stalk `F_x`.
+* `TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafComposeIhomTensorIso_hom_apply_pre`: for
+  a morphism `u : L ⊗ L' ⟶ N` out of the monoidal product, the precomposition
+  `Hom(N, F) ⟶ Hom(L ⊗ L', F)` with `u` followed by that currying sends, on stalks, a linear map
+  `g : N ⟶ F_x` to `l' ↦ (l ↦ g (u (l ⊗ l')))`.
 * `TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafComposeIhomTensorIso_hom_apply`: for a
   linear equivalence `e : L ⊗ L' ≃ M`, the twist `Hom(M, F) ≅ Hom(L ⊗ L', F)` by `e` followed by
   that currying sends, on stalks, a linear map `g : M ⟶ F_x` to `l' ↦ (l ↦ g (e (l ⊗ l')))`.
@@ -338,6 +342,33 @@ variable {k : Type u} [CommRing k] {L L' M : Type u} [AddCommGroup L] [Module k 
   [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom (ModuleCat.of k L'))]
   [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom (ModuleCat.of k M))]
 
+/-- For a morphism `u : L ⊗ L' ⟶ N` out of the monoidal product of `k`-modules and a sheaf `F` of
+`k`-modules, take the precomposition `Hom(N, F) ⟶ Hom(L ⊗ L', F)` with `u`, followed by the
+currying `Hom(L ⊗ L', F) ≅ Hom(L', Hom(L, F))` of `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`.
+Read the stalks of `Hom(N, F)` and of `Hom(L', Hom(L, F))` at `x` as `Hom(N, F_x)` and
+`Hom(L', Hom(L, F_x))` through `stalkCompIso`. Then the stalk map at `x` of the composite sends a
+linear map `g : N ⟶ F_x` to the map `l' ↦ (l ↦ g (u (l ⊗ l')))`. -/
+theorem stalkCompIso_hom_stalkFunctor_map_sheafComposeIhomTensorIso_hom_apply_pre
+    {N : ModuleCat.{u} k} [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom N)]
+    (u : ModuleCat.of k L ⊗ ModuleCat.of k L' ⟶ N) (F : X.Sheaf (ModuleCat.{u} k))
+    (s : ↑(stalk (F.presheaf ⋙ ihom N) x)) (l : L) (l' : L') :
+    ((stalkCompIso (ihom (ModuleCat.of k L)) x F.presheaf).hom
+        (((stalkCompIso (ihom (ModuleCat.of k L')) x
+            ((sheafCompose _ (ihom (ModuleCat.of k L))).obj F).obj).hom
+          ((stalkFunctor _ x).map
+            ((CategoryTheory.Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k L)
+              (ModuleCat.of k L')).hom.app F).hom
+            ((stalkFunctor _ x).map
+              ((sheafCompose_map _ (MonoidalClosed.pre u)).app F).hom s))).hom l')).hom l =
+      ((stalkCompIso (ihom N) x F.presheaf).hom s).hom (u.hom (l ⊗ₜ l')) := by
+  have hB := fun z ↦ ConcreteCategory.congr_hom
+    (stalkFunctor_map_sheafComposeIhomTensorIso_hom_app_hom_comp (ModuleCat.of k L)
+      (ModuleCat.of k L') F (x := x)) z
+  simp only [ConcreteCategory.comp_apply] at hB
+  refine (congrArg (fun φ ↦ ModuleCat.Hom.hom (ModuleCat.Hom.hom φ l') l) (hB _)).trans ?_
+  rw [MonoidalClosed.ihomCurryIso_hom, ModuleCat.ihomCurry_hom_apply_hom_apply]
+  exact stalkCompIso_hom_stalkFunctor_map_sheafCompose_map_pre_app_hom_apply x _ u F s (l ⊗ₜ l')
+
 /-- For a linear equivalence `e : L ⊗ L' ≃ M` of `k`-modules and a sheaf `F` of `k`-modules, take
 the twist `Hom(M, F) ≅ Hom(L ⊗ L', F)` by precomposition with `e`, followed by the currying
 `Hom(L ⊗ L', F) ≅ Hom(L', Hom(L, F))` of `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`. Read
@@ -357,22 +388,11 @@ theorem stalkCompIso_hom_stalkFunctor_map_sheafComposeIhomTensorIso_hom_apply
               ((sheafComposeMapIso _ (MonoidalClosed.internalHom.mapIso
                 e.toModuleIso.op)).hom.app F).hom s))).hom l')).hom l =
       ((stalkCompIso (ihom (ModuleCat.of k M)) x F.presheaf).hom s).hom (e (l ⊗ₜ l')) := by
-  -- the instance for `ihom (L ⊗ L')`, for the module `L ⊗[k] L'` that `e` starts from
-  have : PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom (ModuleCat.of k (TensorProduct k L L'))) :=
-    MonoidalClosed.preservesColimitsOfShape_ihom_tensor (ModuleCat.of k L) (ModuleCat.of k L')
-  have hB := fun z ↦ ConcreteCategory.congr_hom
-    (stalkFunctor_map_sheafComposeIhomTensorIso_hom_app_hom_comp (ModuleCat.of k L)
-      (ModuleCat.of k L') F (x := x)) z
-  simp only [ConcreteCategory.comp_apply] at hB
-  -- `hB` gives the goal up to `ModuleCat.ihom_map_hom_apply`, at an element of the stalk of
-  -- `F ⋙ ihom (L ⊗ L')`. The goal has an element of the stalk of
-  -- `F ⋙ ihom (ModuleCat.of k (L ⊗[k] L'))`, the same object once `ModuleCat.of` and the
-  -- monoidal structure are unfolded.
-  refine (congrArg (fun φ ↦ ModuleCat.Hom.hom (ModuleCat.Hom.hom φ l') l) (hB _)).trans ?_
-  rw [MonoidalClosed.ihomCurryIso_hom, ModuleCat.ihomCurry_hom_apply_hom_apply,
-    sheafComposeMapIso_hom]
-  exact stalkCompIso_hom_stalkFunctor_map_sheafCompose_map_pre_app_hom_apply x _
-    e.toModuleIso.hom F s (l ⊗ₜ l')
+  -- the twist by `e` is the precomposition with `e`, read as a morphism out of the monoidal
+  -- product, once `ModuleCat.of` and the monoidal structure are unfolded
+  rw [sheafComposeMapIso_hom]
+  exact stalkCompIso_hom_stalkFunctor_map_sheafComposeIhomTensorIso_hom_apply_pre x
+    (e.toModuleIso.hom : ModuleCat.of k L ⊗ ModuleCat.of k L' ⟶ ModuleCat.of k M) F s l l'
 
 end IhomTensorEquiv
 

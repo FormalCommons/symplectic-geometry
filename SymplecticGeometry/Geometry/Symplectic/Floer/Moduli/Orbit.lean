@@ -240,8 +240,8 @@ theorem sphericalCapClass_mk_vadd
         SphericalCapClass.mk area chern D := by
   rw [coe_hurewiczSphericalHom_eq_ofHomotopyGroup, SphericalCapClass.ofHomotopyGroup_vadd_mk]
 
-variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} [ChartedSpace H M] {X : ℝ → (x : M) → TangentSpace I x}
+variable {E HM : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace HM]
+  {I : ModelWithCorners ℝ E HM} [ChartedSpace HM M] {X : ℝ → (x : M) → TangentSpace I x}
 
 /-- The **disc classes** of a contractible `1`-periodic orbit `x`: the pairs `(D, h)` of a raw cap
 `D` of the loop of `x` and a spherical class `h`, modulo `(a +ᵥ D, h - [a]) ∼ (D, h)` for

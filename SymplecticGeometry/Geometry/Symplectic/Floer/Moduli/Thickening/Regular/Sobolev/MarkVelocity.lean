@@ -33,7 +33,7 @@ those values. It is the Floer counterpart of `StableMap.ThickenedMap.extraMarks`
 * `Floer.ThickenedTrajectory.Variation.markVelocity_eq`: along a variation `v`, the velocity of
   the extra marks `Variation.markVelocity v α`, which `Variation.hasMFDerivAt_markDirection`
   shows is the velocity of their motion, is `markVelocity x α` of the variation of `v.u` at the
-  extra marks and of `deriv v.c 0`.
+  extra marks and of `deriv v.χ 0`.
 
 ## References
 
@@ -90,7 +90,7 @@ values of `x.u` at the extra marks and directions `ċ` of the starting points of
 the tuple whose `k`-th entry is `ThickenedTrajectory.markDirectionL α k` applied to the vector of
 `vs` at the `k`-th extra mark and to the derivative of the simplex coordinate in the starting
 points (`TrajectoryDomain.simplexCoordDeriv`), at that mark, applied to `ċ`. Applied to the
-variation of `v.u` at the extra marks and to `deriv v.c 0`, for a variation `v`, it gives
+variation of `v.u` at the extra marks and to `deriv v.χ 0`, for a variation `v`, it gives
 `Variation.markVelocity v α`, the velocity of the extra marks along `v`
 (`Variation.markVelocity_eq`). The vectors `vs` are read in `E`, which is each tangent space of
 `M` by definition, so that the maps built from this one have an operator norm. -/
@@ -114,12 +114,12 @@ variable {x} in
 /-- **The velocity of the marks along a variation.** Along a variation `v` of `x`, the velocity of
 the extra marks of a datum `α` (`Variation.markVelocity v α`, the velocity at `0` of their motion
 by `Variation.hasMFDerivAt_markDirection`) is the linear map `markVelocity x α` applied to the
-variation of `v.u` at the extra marks and to `deriv v.c 0`. -/
+variation of `v.u` at the extra marks and to `deriv v.χ 0`. -/
 theorem Variation.markVelocity_eq (v : x.Variation) (α : A) :
-    v.markVelocity α = x.markVelocity α (fun z ↦ v.mapVariation z, deriv v.c 0) := by
+    v.markVelocity α = x.markVelocity α (fun z ↦ v.mapVariation z, deriv v.χ 0) := by
   funext k
   rw [v.markVelocity_apply, (v.hasDerivAt_displacement_simplexCoordDeriv _).deriv]
-  exact (x.markVelocity_apply α (fun z ↦ v.mapVariation z) (deriv v.c 0) k).symm
+  exact (x.markVelocity_apply α (fun z ↦ v.mapVariation z) (deriv v.χ 0) k).symm
 
 end ThickenedTrajectory
 
