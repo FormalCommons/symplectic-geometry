@@ -12,6 +12,7 @@ public import SymplecticGeometry.Topology.Algebra.Module.Trace
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 import SymplecticGeometry.LinearAlgebra.Symplectic.CompatibleTangent.Basic
 import TauCeti.Geometry.Manifold.Riemannian.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # The Kähler form and the metric of the space of compatible complex structures
@@ -173,9 +174,8 @@ trace two-form at `J` on `â` and `b̂`. -/
 theorem compatibleSpaceForm_eval₂ (J : 𝒥) (a b : TangentSpace 𝓘(ℝ, ω.compatibleModel) J) :
     ω.compatibleSpaceForm.eval₂ J a b =
       (ContinuousLinearMap.traceTwoForm V).eval₂ (ω.compatibleCLM J) (dι[ω] J a) (dι[ω] J b) := by
-  rw [compatibleSpaceForm_def, SmoothForm.eval₂_mpullback,
-  mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
-    mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
+  rw [compatibleSpaceForm_def, SmoothForm.eval₂_mpullback, mvfderiv_eq_mfderiv_apply,
+    mvfderiv_eq_mfderiv_apply]
 
 /-- **The Kähler form.** At `J`, on tangent vectors with ambient readings `â` and `b̂`, the form
 is `Ω_J(a, b) = ½ tr(â J b̂)`. -/
