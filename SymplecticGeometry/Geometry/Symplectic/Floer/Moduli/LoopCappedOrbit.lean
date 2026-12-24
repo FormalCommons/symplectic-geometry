@@ -117,6 +117,12 @@ a smooth based cap `u` of its loop, centred at `x 0`, and a smooth curve `ℓ` f
 glued smooth cylinder `TauCeti.rectangleTrans u (fun q ↦ ℓ q.1)`, run backwards. Its disc class is
 the class of `u`, since moving the centre along the constant loops of a path keeps the disc class
 (`SymplecticGeometry.Floer.DiscClass.ofCylinderClass_mk_toHomotopyConst_trans`).
+Through this capping the index of `x` in the constant frame `R.frame c` is the index of the cap
+`u` (`SymplecticGeometry.Floer.LoopCappedOrbit.cylinderConleyZehnderIndex_rectangleTrans`), so
+the two gradings agree on it; both change by the same amount under a torus class `h`, which
+`toDiscCappedOrbit` sends to `-h`, and so the comparison preserves the grading
+(`SymplecticGeometry.Floer.LoopCappedOrbit.grading_toDiscCappedOrbit`), with `-chernHomologyHom`
+as the Chern homomorphism of the disc-capped orbits.
 
 ## Main definitions
 
@@ -173,6 +179,9 @@ the class of `u`, since moving the centre along the constant loops of a path kee
 * `SymplecticGeometry.Floer.LoopCappedOrbit.exists_toDiscCappedOrbit_eq_of_isSmoothBasedCap`: on a
   class of constant loops, a capping whose disc class is that of a smooth based cap and whose
   reverse has an explicit smooth representative.
+* `SymplecticGeometry.Floer.LoopCappedOrbit.grading_toDiscCappedOrbit`: on a class of constant
+  loops, the comparison preserves the grading, with `-chernHomologyHom` as the Chern
+  homomorphism of the disc-capped orbits.
 
 ## References
 
@@ -1036,6 +1045,116 @@ theorem exists_grading_changeReference {R' : ReferenceLoops I ω}
     hv.exists_isCylinderFrame hω.isNondegenerate (R'.isSymplecticFrame c) (R'.frame_zero c)
   have h := grading_changeReference hX hω hH hv hwv hδ hχ
   exact ⟨-_, fun p ↦ by rw [h p]; ring⟩
+
+/-- **The index through a based cap followed by a curve to the reference loop.** Let `c` contain
+a constant loop, `x` a solution of `c`, `u` a smooth based cap of its loop, centred at `x 0`, and
+`ℓ` a smooth curve from `x 0` at `s = 0` to `R.point c 0` at `s = 1`, and let `hsm` say that the
+cap followed by the constant loops along `ℓ` is a smooth cylinder from the loop of `x` to
+`R.point c`, as `exists_toDiscCappedOrbit_eq_of_isSmoothBasedCap` shows it is. Then the
+Conley–Zehnder index of `x` through this cylinder, in the frame `R.frame c`, is the index
+`SymplecticGeometry.Floer.DiscCappedOrbit.rawCapConleyZehnderIndex` of the raw cap of `u`. -/
+theorem cylinderConleyZehnderIndex_rectangleTrans (hc : c.ContainsConst)
+    (x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
+      ZerothHomotopy.mk (periodicSolutionLoop x) = c}) {u : ℝ × ℝ → M}
+    (hu : TauCeti.Floer.IsSmoothBasedCap I (orbitLoop (⟨x.val.val,
+      mem_contractiblePeriodicSolutions_of_mk_eq hc x.property⟩ :
+        contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)) u)
+    {ℓ : ℝ → M} (hℓ : ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) ℓ) (hℓ₀ : ℓ 0 = x.val.val 0)
+    (hℓ₁ : ℓ 1 = R.point c 0)
+    (hsm : IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop x.val t)
+      (fun t : ℝ ↦ R.point c t) (rectangleTrans u fun q ↦ ℓ q.1)) :
+    cylinderConleyZehnderIndex R hX hω hH x.val hsm =
+      DiscCappedOrbit.rawCapConleyZehnderIndex hX hω hH
+        ⟨x.val.val, mem_contractiblePeriodicSolutions_of_mk_eq hc x.property⟩
+        hu.homotopyClass := by
+  have hcap : IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop x.val t)
+      (fun _ ↦ x.val.val 0) u :=
+    (funext fun t ↦ (rectangleTrans_apply_zero u _ t).symm.trans (hsm.apply_zero t) :
+      (fun t ↦ u (0, t)) = fun t : ℝ ↦ periodicSolutionLoop x.val t) ▸ hu.isSmoothCylinder
+  have hv : IsSmoothCylinder I (fun _ ↦ x.val.val 0) (fun _ ↦ R.point c 0) (ℓ ∘ Prod.fst) :=
+    IsSmoothCylinder.mk (hℓ.comp contDiff_fst.contMDiff) (fun _ ↦ hℓ₀) (fun _ _ ↦ hℓ₁)
+      fun _ _ ↦ rfl
+  have huv (t : ℝ) : u (1, t) = (ℓ ∘ Prod.fst) (0, t) :=
+    (hu.apply_one_eq_apply_zero (TauCeti.Floer.isSmoothBasedCap_refl _) t).trans hℓ₀.symm
+  have hΦ : Continuous fun q : unitInterval ×
+      TangentSpace I (periodicSolutionLoop x.val ((0 : ℝ) : AddCircle (1 : ℝ))) ↦
+        (⟨periodicSolutionLoop x.val ((q.1 : ℝ) : AddCircle (1 : ℝ)),
+          linearizedFlowAlong (hX.of_le ENat.LEInfty.out)
+            (hasMFDerivAt_periodicSolutionLoop_coe x.val) q.1 q.2⟩ : TangentBundle I M) :=
+    (continuous_linearizedFlowAlong (hX.of_le ENat.LEInfty.out)
+      (hasMFDerivAt_periodicSolutionLoop_coe x.val)).comp
+        (continuous_subtypeVal.prodMap continuous_id)
+  have hΦσ := fun t : unitInterval ↦ SmoothTwoForm.eval₂_linearizedFlowAlong hω.isClosed
+    (fun t ↦ hω.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (-H t))
+    (fun t ↦ (hH t).neg) (hX.of_le ENat.LEInfty.out)
+    (hasMFDerivAt_periodicSolutionLoop_coe x.val) t
+  have hφ : SmoothTwoForm.IsSymplecticFrame ω
+      (imInnerSymplecticForm (EuclideanSpace ℂ (Fin (finrank ℝ E / 2))))
+      (fun _ : unitInterval ↦ R.point c 0) (R.frame c) :=
+    (funext fun t ↦ R.point_apply_eq_of_const c hc _ :
+      (fun t : unitInterval ↦ R.point c (t : ℝ)) = fun _ ↦ R.point c 0) ▸ R.isSymplecticFrame c
+  -- The reference loop is `fun t ↦ R.point c t`, equal but not syntactically equal to the
+  -- constant loop that the lemma on the cap followed by a curve takes; once it is replaced by
+  -- the constant loop, the two indices are the same term up to proofs.
+  have key : ∀ {γ₀ : ℝ → M} (_ : γ₀ = fun _ ↦ R.point c 0)
+      (hs : IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop x.val t) γ₀
+        (rectangleTrans u (ℓ ∘ Prod.fst)))
+      (hφ' : SmoothTwoForm.IsSymplecticFrame ω
+        (imInnerSymplecticForm (EuclideanSpace ℂ (Fin (finrank ℝ E / 2))))
+        (fun t : unitInterval ↦ γ₀ t) (R.frame c)),
+      hs.conleyZehnderIndex hω.isNondegenerate hφ' (R.frame_zero c) hΦ hΦσ =
+        (hcap.trans hv huv).conleyZehnderIndex hω.isNondegenerate hφ
+          (fun v ↦ (R.frame_apply_eq_of_const c hc 1 v).symm) hΦ hΦσ := by
+    rintro _ rfl hs hφ'
+    rfl
+  rw [cylinderConleyZehnderIndex_def, DiscCappedOrbit.rawCapConleyZehnderIndex_def,
+    TauCeti.Floer.RawCap.conleyZehnderIndex_homotopyClass]
+  refine (key (funext fun t ↦ R.point_apply_eq_of_const c hc t) hsm
+    (R.isSymplecticFrame c)).trans
+      (hcap.conleyZehnderIndex_trans_eq_isSmoothBasedCap_conleyZehnderIndex
+        hω.isNondegenerate hu hv huv hφ (R.frame_apply_eq_of_const c hc) hΦ hΦσ _ _ fun t v ↦ ?_)
+  -- `v` lies in the tangent space at `periodicSolutionLoop x 0`, while the linearized flow of the
+  -- orbit loop is stated at `x 0`, so its value lemma only matches up to that equality of points.
+  rw [linearizedFlowAlong_apply]
+  erw [orbitLinearizedFlow_apply]
+  exact congrArg (fun p : M ↦ mfderiv I I (timeDependentFlowOf _ 0 t) p v)
+    (periodicSolutionLoop_coe x.val 0)
+
+/-- **The comparison with the disc-capped orbits preserves the grading.** If `c` contains a
+constant loop, the grading of a capped solution `p` of `c` is the grading
+`SymplecticGeometry.Floer.DiscCappedOrbit.grading` of the disc-capped orbit
+`toDiscCappedOrbit hc p`, taken with the Chern homomorphism `-chernHomologyHom`, for any complex
+model `G`; on Hurewicz classes of spheres it is Tau Ceti's first Chern number
+(`TauCeti.SmoothTwoForm.IsNondegenerate.chernHomologyHom_hurewiczIntHom`).
+
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), on the class of
+constant loops the gradings of the capped solutions agree with those of the disc-capped orbits. -/
+theorem grading_toDiscCappedOrbit (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G]
+    [FiniteDimensional ℂ G] [Fact (finrank ℝ E = 2 * finrank ℂ G)] (hc : c.ContainsConst)
+    (p : LoopCappedOrbit R H c) :
+    grading hX hω hH p =
+      DiscCappedOrbit.grading hX hω hH (-hω.isNondegenerate.chernHomologyHom G)
+        (fun y a ↦ by
+          rw [AddMonoidHom.neg_apply, hω.isNondegenerate.chernHomologyHom_hurewiczIntHom G,
+            neg_neg])
+        (toDiscCappedOrbit hc p) := by
+  obtain ⟨x, β⟩ := p
+  -- A capping `β₀` from a smooth based cap `u` and a smooth curve `ℓ`, and `h` with
+  -- `h +ᵥ (x, β₀) = (x, β)`.
+  obtain ⟨u, hu⟩ := TauCeti.Floer.exists_isSmoothBasedCap_orbitLoop hX
+    (⟨x.val.val, mem_contractiblePeriodicSolutions_of_mk_eq hc x.property⟩ :
+      contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
+  obtain ⟨ℓ, hℓ, hℓ₀, hℓ₁⟩ := exists_contMDiff_curve_point (R := R) x
+  obtain ⟨β₀, hβ₀, hsm, w, hw, hwβ⟩ :=
+    exists_toDiscCappedOrbit_eq_of_isSmoothBasedCap hc x hu hℓ (hℓ₀ 0 le_rfl) (hℓ₁ 1 le_rfl)
+  obtain ⟨h, hh⟩ : AddAction.orbitRel (torusClasses c) (LoopCappedOrbit R H c) ⟨x, β⟩ ⟨x, β₀⟩ :=
+    addOrbitRel_iff.2 rfl
+  rw [← hh, grading_vadd hX hω hH G, toDiscCappedOrbit_vadd, hβ₀, Sigma.vadd_mk,
+    DiscCappedOrbit.grading_vadd, grading_mk hX hω hH x β₀ hsm (fun s t _ ↦ hw s t) hwβ,
+    cylinderConleyZehnderIndex_rectangleTrans hX hω hH hc x hu hℓ (hℓ₀ 0 le_rfl)
+      (hℓ₁ 1 le_rfl) hsm, DiscClass.mk_def, DiscCappedOrbit.grading_mk]
+  simp only [ZeroMemClass.coe_zero, map_zero, mul_zero, add_zero, AddSubgroup.coe_neg,
+    AddSubgroup.coe_inclusion, map_neg, AddMonoidHom.neg_apply, neg_neg]
 
 end SymplecticGeometry.Floer.LoopCappedOrbit
 
