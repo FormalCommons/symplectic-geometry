@@ -90,8 +90,8 @@ coefficientwise (`PreAbstractSimplicialComplex.relativeTopCyclesAddEquiv`).
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1, and §8.7.2
-  for products of cells
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1, including
+  products of cells
 -/
 
 public section

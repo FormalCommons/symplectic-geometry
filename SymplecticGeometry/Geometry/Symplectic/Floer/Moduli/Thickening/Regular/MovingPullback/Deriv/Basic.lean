@@ -204,8 +204,7 @@ theorem hasDerivAt_markTerm_e {γ : ℝ → M} (hγ : MDifferentiableAt 𝓘(ℝ
       ((trivializationAt E (TangentSpace I) (γ 0)).continuousLinearMapAt ℝ (γ τ) ∘L
           x.markTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ) :
         ℂ →L[ℝ] E))
-      (x.markTermIn w α (x.e α) z (γ 0) (ContinuousLinearMap.pi (fun j ↦
-        x.markDirectionL α j ∘L fderiv ℝ (v.displacement (x.extraMarkPoint α j)) 0) 1) :
+      (x.markTermIn w α (x.e α) z (γ 0) (v.markVelocity α) :
           ℂ →L[ℝ] E) 0 ∧
     ((trivializationAt E (TangentSpace I) (γ 0)).continuousLinearMapAt ℝ (γ 0) ∘L
         x.markTerm w α (v.e 0 α) (v.u 0) (x.domain.simplexCoord (v.flowLine 0)) z (γ 0) :
@@ -226,7 +225,7 @@ theorem hasDerivAt_markTerm_e {γ : ℝ → M} (hγ : MDifferentiableAt 𝓘(ℝ
     (fun f ↦ (v.hasDerivAt_markTerm w α f hγ z).congr_of_eventuallyEq
       (Eventually.of_forall fun τ ↦ x.compMarkTermLinearMap_apply w α _ _ _ z f)) hL0
     ((continuous_apply α).comp v.contDiff_e.continuous).continuousAt
-  rw [Function.comp_apply, v.e_zero, (v.hasMFDerivAt_markDirection α).mfderiv] at hd
+  rw [Function.comp_apply, v.e_zero, v.mfderiv_markDirection_apply_one α] at hd
   refine ⟨hd.congr_of_eventuallyEq
     (Eventually.of_forall fun τ ↦ (x.compMarkTermLinearMap_apply w α _ _ _ z _).symm), ?_⟩
   rw [hm0]
