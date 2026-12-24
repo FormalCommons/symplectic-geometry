@@ -200,18 +200,6 @@ theorem orientationEquiv_faceCoeff (f : Y ⟶ Z) (i : Y.ι) (s : (Y.cell i).Idx)
 
 end Hom
 
-/-- The inclusions of the summands of two equal generators differ by the transport of
-orientations along the isomorphism `eqToHom` of their cells. -/
-theorem intChainsLof_eq_of_eq {n : ℕ} {g g' : Y.Generator X n} (h : g = g')
-    (z : (Y.cell g.idx).orientation ⊤) :
-    Y.intChainsLof g z =
-      Y.intChainsLof g'
-        (PLCell.Iso.orientationEquiv (eqToHom (congrArg (fun g => Y.cell g.idx) h))
-          (PLCell.Iso.idxIso _).map_top z) := by
-  subst h
-  simp
-
-
 /-- The face of the image under a morphism of MF-sets `f` of a generator `g`, at the image of a
 stratum `s` of codimension one, with its coefficient, is the image under `f` of the face of `g` at
 `s`, with its coefficient transported along the isomorphism of cells of `f` at the face index. -/

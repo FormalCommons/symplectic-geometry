@@ -95,6 +95,7 @@ morphisms of MF-sets in `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.C
 * `SymplecticGeometry.MFSet.intChainsLof_eq_of_idx_eq`: the inclusions of the summands of two
   equal generators differ by the transport of orientations along the isomorphism `eqToHom` of
   their cells.
+* `SymplecticGeometry.MFSet.intChainsLof_eq_of_eq`: the same, for generators given as equal.
 * `SymplecticGeometry.MFSet.Generator.face_face_map_apply`,
   `SymplecticGeometry.MFSet.orientationEquiv_faceCoeff_faceCoeff`,
   `SymplecticGeometry.MFSet.intChainsLof_face_face`: a face of a face of a generator is a face of
@@ -449,6 +450,17 @@ theorem intChainsLof_eq_of_idx_eq {n : ℕ} {g g' : Y.Generator X n} (hidx : g.i
   obtain rfl := Generator.ext hidx hmap
   simp
 
+/-- The inclusions of the summands of two equal generators differ by the transport of
+orientations along the isomorphism `eqToHom` of their cells. -/
+theorem intChainsLof_eq_of_eq {n : ℕ} {g g' : Y.Generator X n} (h : g = g')
+    (z : (Y.cell g.idx).orientation ⊤) :
+    Y.intChainsLof g z =
+      Y.intChainsLof g'
+        (PLCell.Iso.orientationEquiv (eqToHom (congrArg (fun g => Y.cell g.idx) h))
+          (PLCell.Iso.idxIso _).map_top z) := by
+  subst h
+  simp
+
 /-- The transport of orientations `SymplecticGeometry.MFSet.faceOrientationEquiv` at the greatest
 stratum of `Y.cell i`, followed by the transport along the isomorphism `eqToHom` of cells along
 `SymplecticGeometry.MFSet.faceIdx_top`, is the identity. -/
@@ -472,9 +484,7 @@ generator on `z`. -/
 theorem intChainsLof_faceAt_top {n : ℕ} (g : Y.Generator X n) (ht : (Y.cell g.idx).dim ⊤ = n)
     (z : (Y.cell g.idx).orientation ⊤) :
     Y.intChainsLof (g.faceAt ⊤ ht) (Y.faceOrientationEquiv g.idx ⊤ z) = Y.intChainsLof g z :=
-  (intChainsLof_eq_of_idx_eq (Y.faceIdx_top g.idx)
-    (fun x => (Generator.faceAt_map_apply g ⊤ ht x).trans
-      (congrArg g.map (inv_faceIso_top_apply_coe g.idx x))) _).trans
+  (intChainsLof_eq_of_eq (Generator.faceAt_top g ht) _).trans
     (congrArg _ (orientationEquiv_eqToHom_faceOrientationEquiv_top g.idx z))
 
 /-! ### Faces of faces -/

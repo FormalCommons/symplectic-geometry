@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
-public import TauCeti.Geometry.Symplectic.Floer.Chart
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
 import Mathlib.Algebra.Field.Periodic
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
@@ -20,20 +19,7 @@ import TauCeti.Geometry.Symplectic.Floer.Tameness
 Let `σ : Floer.JHSimplex ω n` be a family of Floer data over the `n`-simplex on a compact manifold
 `M`. The simplex is compact, so the estimates that Tau Ceti proves for one almost complex structure
 or one Hamiltonian, or for a compact family of them, hold with one constant for all the data of
-`σ`. This file proves three of them, after two regularity statements that the uses of these
-bounds share:
-
-* `Floer.JHSimplex.contDiffOn_almostComplexInChartAt_J_comp`: for a map `g` into the simplex that
-  is `Cᵏ` on a set `S` of a normed space, the structures `σ.J (g q)`, read in the chart at any
-  point of `M`, are `Cᵏ` jointly in `q ∈ S` and the point of the chart, from
-  `TauCeti.Floer.contDiffOn_almostComplexInChartAt_comp_of_contDiffOn` applied to the smooth
-  extension of `σ.J` given by `Floer.JHSimplex.exists_contDiffOn_J`; it needs no compactness;
-* `Floer.JHSimplex.contDiffOn_hamiltonianVectorFieldInChartAt_neg_H_comp`: likewise, for such
-  `g` and a time `τ : Q → ℝ` that is `Cᵏ` on `S`, the Hamiltonian vector fields of
-  `-σ.H (g q) (τ q)`, read in the chart at any point of `M`, are `Cᵏ` jointly in `q ∈ S` and the
-  point of the chart, from `contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffOn` (in the
-  namespace `TauCeti.SmoothTwoForm.IsNondegenerate`) applied to the smooth extension of `σ.H`
-  given by `Floer.JHSimplex.contMDiffOn_extend_H`; it needs no compactness either;
+`σ`. This file proves three of them:
 
 * `Floer.JHSimplex.exists_pos_forall_mul_norm_mvfderiv_sq_le`: for a `C¹` map `e : M → F` into a
   normed space there is `c > 0` with `c ‖d e v‖² ≤ ω(v, J v)` for the structure `J` of every point
@@ -87,54 +73,6 @@ namespace SymplecticGeometry.Floer.JHSimplex
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M]
   [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
-
-/-- **Joint regularity of the structures of a family over the simplex along a map.** If
-`g : Q → orderPolytope (Fin n)` is `Cᵏ` on a set `S` of a normed space `Q`, then the structures
-`σ.J (g q)`, as one family over `q ∈ S` and read in the chart at any `α`, are `Cᵏ` on
-`S × (extChartAt I α).target`. -/
-theorem contDiffOn_almostComplexInChartAt_J_comp (σ : JHSimplex ω n) {Q : Type*}
-    [NormedAddCommGroup Q] [NormedSpace ℝ Q] {g : Q → orderPolytope (Fin n)} {S : Set Q}
-    {k : ℕ∞} (hg : ContDiffOn ℝ k (fun q ↦ (g q : Fin n → ℝ)) S) (α : M) :
-    ContDiffOn ℝ k (Floer.almostComplexInChartAt I α
-      fun q x ↦ (σ.J (g q)).almostComplexStructureAt x) (S ×ˢ (extChartAt I α).target) := by
-  obtain ⟨J', hJ'σ, hJ'⟩ := σ.exists_contDiffOn_J
-  have hJ : (fun q x ↦ (σ.J (g q)).almostComplexStructureAt x) =
-      fun q ↦ (J' (g q)).almostComplexStructureAt :=
-    funext fun q ↦ by rw [← hJ'σ]
-  rw [hJ]
-  exact Floer.contDiffOn_almostComplexInChartAt_comp_of_contDiffOn
-    (J := fun y ↦ (J' y).almostComplexStructureAt) ((hJ' α).of_le (by exact_mod_cast le_top)) hg
-    (fun _ hq ↦ hq.1) fun q hq ↦ ⟨(g q.1).property, hq.2⟩
-
-/-- **Joint regularity of the Hamiltonian vector fields of a family over the simplex along a
-map.** If `g : Q → orderPolytope (Fin n)` and `τ : Q → ℝ` are `Cᵏ` on a set `S` of a normed space
-`Q`, then the Hamiltonian vector fields of `-σ.H (g q) (τ q)`, as one family over `q ∈ S` and read
-in the chart at any `α`, are `Cᵏ` on `S × (extChartAt I α).target`. -/
-theorem contDiffOn_hamiltonianVectorFieldInChartAt_neg_H_comp (σ : JHSimplex ω n) {Q : Type*}
-    [NormedAddCommGroup Q] [NormedSpace ℝ Q] {g : Q → orderPolytope (Fin n)} {τ : Q → ℝ}
-    {S : Set Q} {k : ℕ∞} (hg : ContDiffOn ℝ k (fun q ↦ (g q : Fin n → ℝ)) S)
-    (hτ : ContDiffOn ℝ k τ S) (α : M) :
-    ContDiffOn ℝ k (ω.hamiltonianVectorFieldInChartAt α fun q ↦ -σ.H (g q) (τ q))
-      (S ×ˢ (extChartAt I α).target) := by
-  -- The Hamiltonians, extended by `0` off the simplex, as one family over the simplex and time.
-  set K : (Fin n → ℝ) × ℝ → M → ℝ := fun b y ↦ -Function.extend Subtype.val σ.H 0 b.1 b.2 y
-    with hK_def
-  have hK : ContMDiffOn (𝓘(ℝ, (Fin n → ℝ) × ℝ).prod I) 𝓘(ℝ) ((⊤ : ℕ∞) + 1) (uncurry K)
-      ((orderPolytope (Fin n) ×ˢ univ) ×ˢ univ) :=
-    (σ.contMDiffOn_extend_H (k := (⊤ : ℕ∞) + 1) (by exact_mod_cast le_top)
-      (contDiff_fst.contMDiff.comp contMDiff_fst).contMDiffOn
-      (contDiff_snd.contMDiff.comp contMDiff_fst).contMDiffOn contMDiff_snd.contMDiffOn
-      fun _ (hr : _ ∈ (orderPolytope (Fin n) ×ˢ univ) ×ˢ univ) ↦ hr.1.1).neg
-  have hKg : (fun q ↦ -σ.H (g q) (τ q)) = fun q ↦ K ((g q : Fin n → ℝ), τ q) :=
-    funext fun q ↦ funext fun y ↦ by
-      rw [hK_def]
-      dsimp only
-      rw [Subtype.val_injective.extend_apply σ.H 0 (g q), Pi.neg_apply]
-  rw [hKg]
-  exact SmoothTwoForm.contDiffOn_hamiltonianVectorFieldInChartAt_comp_of_contDiffOn
-    ((σ.isNondegenerate.contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffOn hK α).of_le
-      (by exact_mod_cast le_top)) (hg.prodMk hτ)
-    (fun _ hq ↦ hq.1) fun q hq ↦ ⟨⟨(g q.1).property, mem_univ _⟩, hq.2⟩
 
 variable [CompactSpace M]
 

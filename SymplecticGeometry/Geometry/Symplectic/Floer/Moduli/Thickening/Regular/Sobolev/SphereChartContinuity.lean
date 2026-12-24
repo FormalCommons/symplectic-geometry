@@ -163,16 +163,10 @@ private theorem continuousAt_sectionInChart_segmentSphereTerm (α : A) :
     (v.isSmoothFamily_sphere.contMDiff_apply_left ⟨⟨a, ha⟩, z⟩).mdifferentiableAt (by simp)
   -- The family of linear maps `f ↦ T (γ τ) ∘ markTerm f`, continuous at `0` on each vector.
   let c : ℝ → α.val.2.E →ₗ[ℝ] ℂ →L[ℝ] E := fun τ ↦
-    (ContinuousLinearMap.compL ℝ ℂ E E (T (γ τ))).toLinearMap ∘ₗ
-      x.markTermLinearMap w α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) pz (γ τ)
-  -- `c τ f` is `T (γ τ)` after the mark term of `f`, which `simp` does not see through the
-  -- tangent spaces.
-  have hc (τ : ℝ) (f : α.val.2.E) : c τ f =
-      T (γ τ) ∘L x.markTerm w α f (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) pz (γ τ) :=
-    congrArg (fun g ↦ T (γ τ) ∘L g) (x.markTermLinearMap_apply w α _ _ pz _ f)
+    x.compMarkTermLinearMap w α (T (γ τ)) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) pz
   refine (ContinuousAt.linearMap_apply (L := c)
     (fun f ↦ by
-      simp only [hc]
+      simp only [c, compMarkTermLinearMap_apply]
       exact (v.hasDerivAt_markTerm w α f hγd pz).continuousAt)
     ((continuous_apply α).comp v.contDiff_e.continuous).continuousAt).congr ?_
   filter_upwards [StableMap.sectionInChart_eventuallyEq_continuousLinearMapAt_comp_self
@@ -183,7 +177,7 @@ private theorem continuousAt_sectionInChart_segmentSphereTerm (α : A) :
         (fun z' ↦ (x.markTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z'
           (v.u τ (x.domain.spherePoint p.1.prop p.2))).toLinearMap) p.1.val p.2))
     (z := ⟨⟨a, ha⟩, z⟩) hγd.continuousAt] with τ hτ
-  rw [hτ, hc, TrajectoryDomain.segmentSphereTerm_of_mem _ hvs]
+  rw [hτ, compMarkTermLinearMap_apply, TrajectoryDomain.segmentSphereTerm_of_mem _ hvs]
   rfl
 
 /-- **The differential plus the regular terms on a sphere is continuous in a chart along a

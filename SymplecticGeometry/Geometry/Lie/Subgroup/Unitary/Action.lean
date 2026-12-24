@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Lie.FundamentalVectorField
 public import TauCeti.Geometry.Lie.Subgroup.Unitary.UnitaryGroup
+import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 
 /-!
 # The linear action of the unitary group
@@ -81,9 +82,7 @@ theorem fundamentalVectorField_unitary
   rw [fundamentalVectorField_eq_mfderiv_mulVec
       (fun g v ↦ by simp [Submonoid.smul_def])
       ((Unitary.contMDiff_val 1).mdifferentiableAt (by simp)),
-    coe_unitaryLieAlgebraEquiv_apply]
-  -- `tangentSpaceCastModel` is the identity of the model space.
-  rfl
+    coe_unitaryLieAlgebraEquiv_apply, tangentSpaceCastModel_apply]
 
 end TauCeti.Lie
 
