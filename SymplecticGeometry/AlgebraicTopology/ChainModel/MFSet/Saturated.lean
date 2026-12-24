@@ -202,14 +202,13 @@ theorem isCollared_attachCells_cell {α : Type u} {C : α → PLCell.{u}}
     exact (hC a).face ⊤
 
 /-- The filtered colimit of a filtered diagram of MF-sets whose cells are collared has collared
-cells: each of its indices is the image of an index of a term of the diagram. -/
+cells: its cell at an index is the cell of a term of the diagram at a representative of that
+index. -/
 theorem isCollared_filteredColimit_cell {J : Type u} [Category J] [IsFiltered J]
     {F : J ⥤ MFSet.{u}} (hF : ∀ j i, ((F.obj j).cell i).IsCollared)
     (x : (filteredColimit F).ι) : ((filteredColimit F).cell x).IsCollared := by
-  obtain ⟨j, hj⟩ := exists_forall_mem_range_filteredColimitι_map fun _ : Unit => x
-  obtain ⟨i, hi⟩ := hj ()
-  rw [← hi]
-  exact ((filteredColimitι F j).isCollared_cell_map_iff i).mpr (hF j i)
+  rw [filteredColimit_cell]
+  exact hF _ _
 
 /-! ### Embedding an MF-set into a saturated one -/
 
