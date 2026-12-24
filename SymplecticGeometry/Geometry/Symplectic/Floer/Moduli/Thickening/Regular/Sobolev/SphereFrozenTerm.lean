@@ -232,8 +232,7 @@ theorem sphereFrozenTerm_tangentHom (e : ∀ α : A, α.val.2.E) (y : OnePoint �
             y.2).toLinearMap
         (α.val.2.spherePerturbation (x.start_lt_stop α) (x.marking α) (e α) (x.φ α)
           (fun _ ↦ y.2) ha y.1)) := by
-  simp only [sphereFrozenTerm_def, Submodule.coe_sum, DomainDependentHomSection.tangentHom_sum,
-    map_sum]
+  rw [sphereFrozenTerm_def, Submodule.coe_sum, DomainDependentHomSection.tangentHom_sum, map_sum]
   simp only [ThickeningDatum.sphereTerm_tangentHom]
 
 /-- Along any map `u` on the punctured domain, the sum over the data of the antilinear parts, for

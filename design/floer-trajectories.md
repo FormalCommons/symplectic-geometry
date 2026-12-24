@@ -404,8 +404,8 @@ against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
     normalization for a $C^2$-small Morse function on the constant classes;
   - `Floer.LoopCappedOrbit.changeReference`: for two choices `R`, `R'`, a
     bijection that commutes with `torusClasses c`, adds a constant to the
-    action and an even constant to the grading. `FloerTrajectory.lean` has
-    the lemma that it preserves `Floer.cappedTrajectoryModuli`
+    action and an even constant to the grading. `CappedTrajectoryModuli.lean`
+    has the lemma that it preserves `Floer.cappedTrajectoryModuli`
     (`Floer.cappedTrajectoryModuli_changeReference`);
   - for the class `c` of the constant loops of a component, the comparison
     `Floer.LoopCappedOrbit.toDiscCappedOrbit` with the merged
@@ -577,7 +577,8 @@ of the grading, which is read through the comparison.
   `LoopCappedOrbit R _ c`, `Floer.cappedTrajectoryModuli σ p q` is the space of
   type $(\sigma,x,y,\beta)$ with $\bar y+\beta=\bar x$, and
   `Floer.cappedTrajectoryModuli_vadd` says that it does not change when `h`
-  acts on both ends. The milestone line of `4CBV7` names `D7YBY@5`.
+  acts on both ends; both are in `CappedTrajectoryModuli.lean`. The
+  milestone line of `4CBV7` names `D7YBY@5`.
 - `Thickening/`, `GromovTopology.lean`, `Hausdorff.lean`, `Limit/` and
   `Compactness.lean` take the new index: their statements are about the
   spaces of type $(\sigma,x,y,\beta)$, and the capped spaces inherit them.
