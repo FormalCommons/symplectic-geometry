@@ -117,6 +117,9 @@ In the namespace `Flow`:
   trajectory contains the orbit of each of its points that `φ` moves, so two records with the same
   point on a level, lying on a trajectory from `q₁` to `q₂`, agree on every level between `f q₂`
   and `f q₁`.
+* `brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet_of_mem`: the points of a broken
+  trajectory on the levels between `f q₂` and `f q₁` lie on a trajectory from `q₁` to `q₂` as soon
+  as one of them does.
 * `mem_Icc_of_apply_brokenTrajectoryLevelPoint_ne`,
   `exists_apply_flow_eq_brokenTrajectoryLevelPoint`,
   `exists_brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet`: a point that `φ` moves
@@ -477,6 +480,27 @@ theorem exists_brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet
       (mem_Icc_of_apply_brokenTrajectoryLevelPoint_ne hf hstrict hw hmove)⟩⟩
   rw [← ht]
   exact isInvariant_unstableSet_inter_stableSet φ _ _ t (hz j)
+
+/-- **A broken trajectory follows each of its trajectories between their ends.** If the point on
+the level `a` of a recorded broken trajectory from `p` to `r`, on levels dense between `f r` and
+`f p`, lies on a trajectory from `q₁` to `q₂ ≠ q₁`, then so does its point on every level `b`
+strictly between `f q₂` and `f q₁`. -/
+theorem brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet_of_mem
+    (hdense : Ioo (f r) (f p) ⊆ closure (range c)) (hw : w ∈ φ.brokenTrajectoryRecords f p r c)
+    {q₁ q₂ : M} (hq : q₁ ≠ q₂)
+    (hm : φ.brokenTrajectoryLevelPoint f p r c w a ∈ φ.unstableSet q₁ ∩ φ.stableSet q₂) {b : ℝ}
+    (hb : b ∈ Ioo (f q₂) (f q₁)) :
+    φ.brokenTrajectoryLevelPoint f p r c w b ∈
+      φ.unstableSet q₁ ∩ φ.stableSet q₂ ∩ f ⁻¹' {b} := by
+  have hmove : ∃ s, φ s (φ.brokenTrajectoryLevelPoint f p r c w a) ≠
+      φ.brokenTrajectoryLevelPoint f p r c w a := by
+    by_contra! hfix
+    exact hq ((eq_of_mem_unstableSet hfix hm.1).symm.trans (eq_of_mem_stableSet hfix hm.2))
+  obtain ⟨t, rfl⟩ := exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
+    (hf.comp (φ.continuous_eval_const _)) hf.continuousAt hf.continuousAt hm
+    ⟨hb.1, hb.2⟩
+  rw [brokenTrajectoryLevelPoint_apply_flow hf hstrict hdense hw hmove]
+  exact ⟨isInvariant_unstableSet_inter_stableSet φ _ _ t hm, rfl⟩
 
 /-- **Records with the same point on a trajectory agree along it.** Two records of broken
 trajectories from `p` to `r`, on levels dense between `f r` and `f p`, with the same point on the
