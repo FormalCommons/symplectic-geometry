@@ -9,7 +9,9 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Retriangulati
 public import SymplecticGeometry.Topology.PL.Triangulation.Prod
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Global
 public import Mathlib.Geometry.Convex.ConvexSpace.PathConnectedSpaceStdSimplex
+public import SymplecticGeometry.Topology.PL.Triangulation.Collar
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoFace
+import SymplecticGeometry.Topology.PL.Triangulation.Local
 
 /-!
 # Collared cells
@@ -46,6 +48,18 @@ coordinates (`SymplecticGeometry.PLCell.BoundaryCollar.exists_isPLOn_leftInverse
 general fact for injective piecewise-linear maps
 (`SymplecticGeometry.OrderedTriangulation.IsPLMap.exists_isPLOn_leftInverse`).
 
+A collar `c` gives a map `X × Δ¹ → X` that pushes points along the collar, away from the
+boundary (`SymplecticGeometry.PLCell.BoundaryCollar.push`): at the time `u` it sends `c (y, b)` to
+`c (y, max b (u / 4 + b / 2))` (`SymplecticGeometry.collarPushParam`) and fixes the points off
+the image of `c`. It is the identity at `u = 0`, injective at each time, and maps the image of
+`c` into itself. It is piecewise linear
+(`SymplecticGeometry.PLCell.BoundaryCollar.isPLMap_push`): it is read through the collar on the
+open image of `∂X × [0, 1)`, and is the first projection off the closed image of
+`∂X × [0, 1/2]`, as the push of a parameter `b ≥ 1/2` is `b`; the two descriptions glue by
+`SymplecticGeometry.OrderedTriangulation.isPLMap_of_forall_exists_isPLMap_comp`. This is the
+second coordinate of the collar of the boundary of a product of cells on the side where the
+first factor is in its boundary, built by rounding the corner.
+
 A cell is **collared** (`SymplecticGeometry.PLCell.IsCollared`) when the boundary of each of its
 faces has a collar. This is the conclusion of the collaring theorem of PL topology
 [RourkeSanderson1972, Chapter 2], asked as a hypothesis: Pardon [Pardon2016, §8.7] asks the cells
@@ -73,6 +87,7 @@ uses it to extend triangulations from the boundary of a cell over the cell. Here
 * `SymplecticGeometry.PLCell.BoundaryCollar`: collars of the boundary of a cell.
 * `SymplecticGeometry.PLCell.BoundaryCollar.map`: the collar carried along an isomorphism.
 * `SymplecticGeometry.PLCell.BoundaryCollar.ofIsEmpty`: the collar of an empty boundary.
+* `SymplecticGeometry.PLCell.BoundaryCollar.push`: the push along a collar.
 * `SymplecticGeometry.PLCell.IsCollared`: collared cells.
 
 ## Main results
@@ -87,6 +102,13 @@ uses it to extend triangulations from the boundary of a cell over the cell. Here
   closed image.
 * `SymplecticGeometry.PLCell.BoundaryCollar.exists_isPLOn_leftInverse`: the inverse of a collar
   on its image is piecewise linear in barycentric coordinates.
+* `SymplecticGeometry.PLCell.BoundaryCollar.isPLMap_push`,
+  `SymplecticGeometry.PLCell.BoundaryCollar.push_single_zero`,
+  `SymplecticGeometry.PLCell.BoundaryCollar.push_injective`,
+  `SymplecticGeometry.PLCell.BoundaryCollar.push_mem_range`,
+  `SymplecticGeometry.PLCell.BoundaryCollar.push_of_notMem_range`: the push along a collar is
+  piecewise linear, the identity at time `0`, injective at each time, maps the image of the
+  collar into itself and fixes the points off it.
 * `SymplecticGeometry.PLCell.IsCollared.of_iso`, `SymplecticGeometry.PLCell.Iso.isCollared_iff`:
   collared cells are closed under isomorphisms.
 * `SymplecticGeometry.PLCell.IsCollared.face`: the faces of a collared cell are collared.
@@ -388,6 +410,122 @@ def ofIsEmpty [IsEmpty X.boundary] : X.BoundaryCollar where
   injective' p := isEmptyElim p.1
   isCollar' := ⟨IsOpenEmbedding.of_isEmpty _, fun x => isEmptyElim x⟩
 
+
+/-! ### Pushing along a collar -/
+
+/-- The **push along a collar** `c` of the boundary of a cell `X`: the map `X × Δ¹ → X` that,
+at the time `u`, sends `c (y, b)` to `c (y, b')`, where `b'` is the parameter
+`max b (u / 4 + b / 2)` (`SymplecticGeometry.collarPushParam`, parameters read in the unit
+interval through `Convexity.StdSimplex.homeomorphI`), and fixes the points off the image
+of `c`. -/
+def push (c : X.BoundaryCollar) (p : X × Convexity.StdSimplex ℝ (Fin 2)) : X :=
+  Function.extend c (fun q => c (q.1, collarPushParam (q.2, p.2))) id p.1
+
+/-- The push along a collar extends `c (y, b) ↦ c (y, b')` by the identity off the image
+of `c`. -/
+theorem push_def (c : X.BoundaryCollar) (p : X × Convexity.StdSimplex ℝ (Fin 2)) :
+    c.push p = Function.extend c (fun q => c (q.1, collarPushParam (q.2, p.2))) id p.1 :=
+  (rfl)
+
+/-- The push along a collar sends `c (y, b)` at the time `u` to `c (y, b')`, where `b'` is
+the push `SymplecticGeometry.collarPushParam (b, u)` of the collar parameter. -/
+@[simp]
+theorem push_apply (c : X.BoundaryCollar) (q : X.boundary × Convexity.StdSimplex ℝ (Fin 2))
+    (u : Convexity.StdSimplex ℝ (Fin 2)) :
+    c.push (c q, u) = c (q.1, collarPushParam (q.2, u)) :=
+  c.injective.extend_apply _ _ q
+
+/-- The push along a collar fixes the points off the image of the collar. -/
+theorem push_of_notMem_range (c : X.BoundaryCollar) {x : X} (hx : x ∉ range c)
+    (u : Convexity.StdSimplex ℝ (Fin 2)) : c.push (x, u) = x :=
+  Function.extend_apply' _ _ _ fun ⟨q, hq⟩ => hx ⟨q, hq⟩
+
+/-- The push along a collar maps the image of the collar into itself. -/
+theorem push_mem_range (c : X.BoundaryCollar) {x : X} (hx : x ∈ range c)
+    (u : Convexity.StdSimplex ℝ (Fin 2)) : c.push (x, u) ∈ range c := by
+  obtain ⟨q, rfl⟩ := hx
+  rw [push_apply]
+  exact mem_range_self _
+
+/-- At the time `0`, the push along a collar is the identity. -/
+@[simp]
+theorem push_single_zero (c : X.BoundaryCollar) (x : X) :
+    c.push (x, Convexity.StdSimplex.single 0) = x := by
+  by_cases hx : x ∈ range c
+  · obtain ⟨q, rfl⟩ := hx
+    rw [push_apply, collarPushParam_single_zero]
+  · exact c.push_of_notMem_range hx _
+
+/-- At each time, the push along a collar is injective. -/
+theorem push_injective (c : X.BoundaryCollar) (u : Convexity.StdSimplex ℝ (Fin 2)) :
+    Function.Injective fun x => c.push (x, u) := by
+  intro x x' h
+  dsimp only at h
+  by_cases hx : x ∈ range c <;> by_cases hx' : x' ∈ range c
+  · obtain ⟨q, rfl⟩ := hx
+    obtain ⟨q', rfl⟩ := hx'
+    rw [push_apply, push_apply] at h
+    obtain ⟨h₁, h₂⟩ := Prod.mk.inj (c.injective h)
+    exact congrArg c (Prod.ext h₁ (collarPushParam_injective u h₂))
+  · rw [c.push_of_notMem_range hx'] at h
+    exact absurd (h ▸ c.push_mem_range hx u) hx'
+  · rw [c.push_of_notMem_range hx] at h
+    exact absurd (h.symm ▸ c.push_mem_range hx' u) hx
+  · rwa [c.push_of_notMem_range hx, c.push_of_notMem_range hx'] at h
+
+/-- **The push along a collar is piecewise linear** from the product of the triangulation of
+`X` with that of `Δ¹` to the triangulation of `X`. On the image of `∂X × [0, 1)`, which is
+open, it is read through the collar by the piecewise-linear map
+`((y, b), u) ↦ c (y, b')`; off the image of `∂X × [0, 1/2]`, which is closed, it is the first
+projection, since the push of a parameter `b ≥ 1/2` is `b`. These two open sets cover
+`X × Δ¹`, and `SymplecticGeometry.OrderedTriangulation.isPLMap_of_forall_exists_isPLMap_comp`
+glues the two descriptions. -/
+theorem isPLMap_push (c : X.BoundaryCollar) :
+    (X.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).IsPLMap X.triangulation
+      c.push := by
+  have := (X.boundaryTriangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).compactSpace
+  have := X.triangulation.t2Space
+  -- The image of `∂X × [0, 1)`, open, and that of `∂X × [0, 1/2]`, closed.
+  set W := range fun p : X.boundary × Ico (0 : ℝ) 1 =>
+    c (p.1, Convexity.StdSimplex.homeomorphI.symm (inclusion Ico_subset_Icc_self p.2))
+  have hW : IsOpen W := c.isCollar.isOpenEmbedding.isOpen_range
+  set K := c '' {q | (Convexity.StdSimplex.homeomorphI q.2 : ℝ) ≤ 1 / 2}
+  have hK : IsClosed K := ((isClosed_le (continuous_subtypeVal.comp
+    (Convexity.StdSimplex.homeomorphI.continuous.comp continuous_snd))
+    continuous_const).isCompact.image c.continuous).isClosed
+  refine OrderedTriangulation.isPLMap_of_forall_exists_isPLMap_comp fun x => ?_
+  by_cases hx : x.1 ∈ W
+  · refine ⟨W ×ˢ univ, hW.prod isOpen_univ, ⟨hx, mem_univ _⟩, _, inferInstance,
+      (X.boundaryTriangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).prod
+        (OrderedTriangulation.stdSimplex (Fin 2)),
+      Prod.map c id, fun p => c (p.1.1, collarPushParam (p.1.2, p.2)),
+      c.isPLMap.prodMap (OrderedTriangulation.isPLMap_id _),
+      c.injective.prodMap Function.injective_id, ?_, ?_, fun p _ => c.push_apply p.1 p.2⟩
+    · rintro ⟨_, u⟩ ⟨⟨p, rfl⟩, -⟩
+      exact ⟨((p.1, _), u), rfl⟩
+    · refine c.isPLMap.comp (OrderedTriangulation.IsPLMap.prodMk
+        ((OrderedTriangulation.isPLMap_fst _ _).comp (OrderedTriangulation.isPLMap_fst _ _)) ?_)
+      exact isPLMap_collarPushParam.comp
+        (((OrderedTriangulation.isPLMap_snd _ _).comp
+          (OrderedTriangulation.isPLMap_fst _ _)).prodMk (OrderedTriangulation.isPLMap_snd _ _))
+  · have hxK : x.1 ∉ K := by
+      rintro ⟨q, hq, hqx⟩
+      have hv : (Convexity.StdSimplex.homeomorphI q.2 : ℝ) ∈ Ico 0 1 :=
+        ⟨(Convexity.StdSimplex.homeomorphI q.2).property.1, hq.trans_lt (by norm_num)⟩
+      refine hx ⟨(q.1, ⟨_, hv⟩), ?_⟩
+      have hq2 : inclusion Ico_subset_Icc_self ⟨_, hv⟩ = Convexity.StdSimplex.homeomorphI q.2 :=
+        Subtype.ext (coe_inclusion _ _)
+      simp only [hq2, Homeomorph.symm_apply_apply, Prod.mk.eta, hqx]
+    refine ⟨Kᶜ ×ˢ univ, hK.isOpen_compl.prod isOpen_univ, ⟨hxK, mem_univ _⟩, _, inferInstance,
+      X.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2)), id, Prod.fst,
+      OrderedTriangulation.isPLMap_id _, Function.injective_id, fun p _ => ⟨p, rfl⟩,
+      OrderedTriangulation.isPLMap_fst _ _, fun ⟨y, u⟩ hp => ?_⟩
+    by_cases hy : y ∈ range c
+    · obtain ⟨q, rfl⟩ := hy
+      have hq : 1 / 2 ≤ (Convexity.StdSimplex.homeomorphI q.2 : ℝ) :=
+        le_of_lt (not_le.mp fun h => hp.1 ⟨q, h, rfl⟩)
+      rw [id, push_apply, collarPushParam_of_le hq]
+    · exact c.push_of_notMem_range hy u
 end BoundaryCollar
 
 variable {X} in

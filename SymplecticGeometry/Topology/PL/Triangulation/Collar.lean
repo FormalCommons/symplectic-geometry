@@ -7,6 +7,8 @@ module
 
 public import TauCeti.Topology.PL.Map
 public import Mathlib.Topology.Homeomorph.Defs
+public import Mathlib.Geometry.Convex.ConvexSpace.PathConnectedSpaceStdSimplex
+public import SymplecticGeometry.Topology.PL.Triangulation.Prod
 import TauCeti.Analysis.Convex.Polyhedron.Basic
 
 /-!
@@ -32,6 +34,16 @@ trapezoid `{(a, b) | 0 ≤ a ≤ 1/2, a ≤ b ≤ 1}`
 rectangle are `(b, 0) ↦ (0, b)`, `(1, u) ↦ (u, 1)` and `(0, u) ↦ (u, u)`
 (`SymplecticGeometry.cornerRounding_mk_zero`, `SymplecticGeometry.cornerRounding_one_mk`,
 `SymplecticGeometry.cornerRounding_zero_mk`). These are what the gluing of two collars uses.
+
+Along the side of the corner where one collar runs at depth `u / 4`, the other collar is pushed
+inwards: its parameter `b` becomes `max b (u / 4 + b / 2)`, the second coordinate of
+`cornerRounding (b, u / 4)`. On the standard `1`-simplex `Δ¹`, parametrized by the unit interval
+through `Convexity.StdSimplex.homeomorphI`, this is `SymplecticGeometry.collarPushParam`. For a
+fixed time `u` it is strictly increasing in `b`
+(`SymplecticGeometry.collarPushParam_injective`), the identity at `u = 0`
+(`SymplecticGeometry.collarPushParam_single_zero`) and for `b ≥ 1/2`
+(`SymplecticGeometry.collarPushParam_of_le`), and it is piecewise linear from the product
+triangulation of `Δ¹ × Δ¹` to that of `Δ¹` (`SymplecticGeometry.isPLMap_collarPushParam`).
 
 Tau Ceti's `TauCeti.quadrantFoldHomeomorph`, `(a, b, z) ↦ (min a b, a - b, z)`, is a corner fold
 of another shape. It is a homeomorphism of `ℝ × (ℝ × E)` for an arbitrary topological space `E`,
@@ -203,6 +215,126 @@ theorem image_cornerRounding_Icc_prod_Icc :
     rcases h3 with h3 | h3 <;> linarith
   · rintro ⟨h1, h2, h3, h4⟩
     exact ⟨⟨⟨by linarith, by linarith⟩, Or.inl h4⟩, h1, h2⟩
+
+/-! ### Pushing the parameter of a collar -/
+
+open Convexity AbstractSimplicialComplex
+
+/-- The **push of a collar parameter** by a time `u`: the point of the standard `1`-simplex `Δ¹`
+with parameter `max b (u / 4 + b / 2)`, the second coordinate of `cornerRounding (b, u / 4)`,
+where `b` and `u` are the parameters of the two given points of `Δ¹` in the unit interval
+(`Convexity.StdSimplex.homeomorphI`). For a fixed time it is a strictly increasing map of
+`[0, 1]` into itself, the identity at time `0` and on `[1/2, 1]`. -/
+noncomputable def collarPushParam (p : StdSimplex ℝ (Fin 2) × StdSimplex ℝ (Fin 2)) :
+    StdSimplex ℝ (Fin 2) :=
+  StdSimplex.homeomorphI.symm ⟨max (StdSimplex.homeomorphI p.1 : ℝ)
+      ((StdSimplex.homeomorphI p.2 : ℝ) / 4 + (StdSimplex.homeomorphI p.1 : ℝ) / 2), by
+    obtain ⟨hb₀, hb₁⟩ := (StdSimplex.homeomorphI p.1).property
+    obtain ⟨-, hu₁⟩ := (StdSimplex.homeomorphI p.2).property
+    exact ⟨le_max_of_le_left hb₀, max_le hb₁ (by linarith)⟩⟩
+
+/-- The parameter of the push of a collar parameter `b` by a time `u` is
+`max b (u / 4 + b / 2)`. -/
+theorem coe_homeomorphI_collarPushParam (p : StdSimplex ℝ (Fin 2) × StdSimplex ℝ (Fin 2)) :
+    (StdSimplex.homeomorphI (collarPushParam p) : ℝ) =
+      max (StdSimplex.homeomorphI p.1 : ℝ)
+        ((StdSimplex.homeomorphI p.2 : ℝ) / 4 + (StdSimplex.homeomorphI p.1 : ℝ) / 2) := by
+  rw [collarPushParam, Homeomorph.apply_symm_apply]
+
+/-- The push of a collar parameter `b ≥ 1/2` is `b`, at every time. -/
+theorem collarPushParam_of_le {p : StdSimplex ℝ (Fin 2) × StdSimplex ℝ (Fin 2)}
+    (hp : 1 / 2 ≤ (StdSimplex.homeomorphI p.1 : ℝ)) : collarPushParam p = p.1 := by
+  refine StdSimplex.homeomorphI.injective (Subtype.ext ?_)
+  rw [coe_homeomorphI_collarPushParam, max_eq_left]
+  linarith [(StdSimplex.homeomorphI p.2).property.2]
+
+/-- At time `0`, the push of a collar parameter is the identity. -/
+@[simp]
+theorem collarPushParam_single_zero (b : StdSimplex ℝ (Fin 2)) :
+    collarPushParam (b, StdSimplex.single 0) = b := by
+  refine StdSimplex.homeomorphI.injective (Subtype.ext ?_)
+  rw [coe_homeomorphI_collarPushParam, StdSimplex.homeomorphI_single_zero, max_eq_left]
+  simp only [Set.Icc.coe_zero]
+  linarith [(StdSimplex.homeomorphI b).property.1]
+
+/-- For a fixed time, the push of a collar parameter is strictly increasing in the
+parameter. -/
+theorem collarPushParam_lt_collarPushParam {b b' : StdSimplex ℝ (Fin 2)}
+    (h : (StdSimplex.homeomorphI b : ℝ) < StdSimplex.homeomorphI b') (u : StdSimplex ℝ (Fin 2)) :
+    (StdSimplex.homeomorphI (collarPushParam (b, u)) : ℝ) <
+      StdSimplex.homeomorphI (collarPushParam (b', u)) := by
+  simp only [coe_homeomorphI_collarPushParam]
+  exact max_lt_max h (by linarith)
+
+/-- For a fixed time, the push of a collar parameter is injective in the parameter. -/
+theorem collarPushParam_injective (u : StdSimplex ℝ (Fin 2)) :
+    Function.Injective fun b => collarPushParam (b, u) := by
+  intro b b' h
+  refine StdSimplex.homeomorphI.injective (Subtype.ext ?_)
+  by_contra hne
+  rcases lt_or_gt_of_ne hne with hlt | hlt
+  · exact (collarPushParam_lt_collarPushParam hlt u).ne
+      (congrArg (fun x => (StdSimplex.homeomorphI x : ℝ)) h)
+  · exact (collarPushParam_lt_collarPushParam hlt u).ne'
+      (congrArg (fun x => (StdSimplex.homeomorphI x : ℝ)) h)
+
+/-- The push of a collar parameter is piecewise linear from the product of two standard
+`1`-simplices to the standard `1`-simplex: in barycentric coordinates it is an affine map
+composed with the corner-rounding map, which is piecewise linear (`isPLOn_cornerRounding`). -/
+theorem isPLMap_collarPushParam :
+    ((OrderedTriangulation.stdSimplex (Fin 2)).prod
+      (OrderedTriangulation.stdSimplex (Fin 2))).IsPLMap
+      (OrderedTriangulation.stdSimplex (Fin 2)) collarPushParam := by
+  have h (y : Realization ((OrderedTriangulation.stdSimplex (Fin 2)).prod
+      (OrderedTriangulation.stdSimplex (Fin 2))).K) :=
+    OrderedTriangulation.symm_prod_e_val_eq_marginals (OrderedTriangulation.stdSimplex (Fin 2))
+      (OrderedTriangulation.stdSimplex (Fin 2)) y
+  simp only [ContinuousLinearMap.prod_apply, Prod.mk.injEq,
+    OrderedTriangulation.coe_stdSimplex_e_symm_apply] at h
+  -- The parameters of the two factors, and the corner-rounding map, in coordinates.
+  let L : (Fin 2 ×ₗ Fin 2 → ℝ) →L[ℝ] ℝ × ℝ :=
+    ((ContinuousLinearMap.proj 1).comp
+      (FunOnFinite.continuousLinearMap ℝ ℝ fun p : Fin 2 ×ₗ Fin 2 => (ofLex p).1)).prod
+      (((ContinuousLinearMap.proj 1).comp (FunOnFinite.continuousLinearMap ℝ ℝ
+        fun p : Fin 2 ×ₗ Fin 2 => (ofLex p).2)).smulRight (1 / 4 : ℝ))
+  -- The affine map `r ↦ (1 - r, r)` onto the line of `Δ¹`.
+  let B : ℝ →ᴬ[ℝ] (Fin 2 → ℝ) :=
+    (ContinuousLinearMap.pi fun i : Fin 2 =>
+        if i = 1 then ContinuousLinearMap.id ℝ ℝ
+        else -ContinuousLinearMap.id ℝ ℝ).toContinuousAffineMap +
+      ContinuousAffineMap.const ℝ ℝ ((fun i => if i = 1 then 0 else 1 : Fin 2 → ℝ))
+  refine OrderedTriangulation.isPLMap_of_locally fun y => ⟨univ, isOpen_univ, mem_univ _,
+    B ∘ Prod.snd ∘ cornerRounding ∘ L, ?_, fun y' _ => ?_⟩
+  · refine (isPLOn_continuousAffineMap B univ).comp ?_ fun _ _ => mem_univ _
+    refine ((isPLOn_continuousAffineMap (ContinuousLinearMap.snd ℝ ℝ ℝ).toContinuousAffineMap
+      univ).comp isPLOn_cornerRounding fun _ _ => mem_univ _).comp
+      (isPLOn_continuousAffineMap L.toContinuousAffineMap _) fun _ _ => mem_univ _
+  · obtain ⟨h₁, h₂⟩ := h y'
+    set q := ((OrderedTriangulation.stdSimplex (Fin 2)).prod
+      (OrderedTriangulation.stdSimplex (Fin 2))).e y'
+    have hL : L y'.val = ((StdSimplex.homeomorphI q.1 : ℝ),
+        (StdSimplex.homeomorphI q.2 : ℝ) / 4) := by
+      rw [ContinuousLinearMap.prod_apply, ContinuousLinearMap.smulRight_apply,
+        ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
+        ContinuousLinearMap.proj_apply, ContinuousLinearMap.proj_apply,
+        StdSimplex.homeomorphI_apply_coe, StdSimplex.homeomorphI_apply_coe, smul_eq_mul,
+        congrFun h₁ (1 : Fin 2), congrFun h₂ (1 : Fin 2)]
+      exact Prod.ext rfl (div_eq_mul_one_div _ _).symm
+    -- The two weights of the push, which sum to one.
+    have hw₁ : (collarPushParam q).weights 1 = max (StdSimplex.homeomorphI q.1 : ℝ)
+        ((StdSimplex.homeomorphI q.2 : ℝ) / 4 + (StdSimplex.homeomorphI q.1 : ℝ) / 2) := by
+      rw [← StdSimplex.homeomorphI_apply_coe, coe_homeomorphI_collarPushParam]
+    have hw : (collarPushParam q).weights 0 + (collarPushParam q).weights 1 = 1 := by
+      have h := (collarPushParam q).total
+      rwa [Finsupp.sum_fintype _ _ (fun _ => rfl), Fin.sum_univ_two] at h
+    refine Eq.trans ?_ (congrArg DFunLike.coe
+      (OrderedTriangulation.coe_stdSimplex_e_symm_apply (collarPushParam q))).symm
+    refine funext fun i : Fin 2 => ?_
+    simp only [Function.comp_apply, hL, cornerRounding_apply]
+    fin_cases i
+    · simp [B]
+      linarith
+    · simp [B, hw₁]
 
 end SymplecticGeometry
 
