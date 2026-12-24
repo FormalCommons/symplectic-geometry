@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Sets.OpenCover
-public import SymplecticGeometry.Topology.Sheaves.Restrict
+public import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
 public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 
 /-!

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainRecords
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLimits
 import SymplecticGeometry.Dynamics.Flow.OrbitLimit
 import SymplecticGeometry.Order.Filter.Frequently
 import TauCeti.Dynamics.Flow.Lyapunov
@@ -38,7 +39,11 @@ the chain, as long as the time to `m a` exceeds the time between them; it stops
   `Flow.mem_orbit_or_le_of_tendsto_of_mem_stableSet`, where the other alternative contradicts the
   position of `L`.
 
-Backward time is symmetric, with `Flow.mem_orbit_or_le_of_tendsto_of_mem_unstableSet`.
+Each forward step is stated once for an arbitrary flow, and the steps through a box and past an
+end of the chain for any continuous function antitone along its orbits. The backward steps are
+these forward steps for the reversed flow `Flow.reverse` and `-f`, which exchanges stable and
+unstable sets (`Flow.stableSet_reverse`), as
+`Flow.mem_orbit_or_le_of_tendsto_of_mem_unstableSet` is derived from its forward form.
 
 ## Main results
 
@@ -82,24 +87,6 @@ private theorem forward_split {Q : Prop} {z w : κ → α} {t u : κ → ℝ}
   refine ⟨by linarith [not_le.1 hlt], ?_⟩
   rw [hwa, ← Flow.map_add, sub_add_cancel, hta.2]
 
-/-- A step backward along a chain: either the times `t a + u a` from the previous point `w a` to
-`m a` are nonnegative, or along a finer filter `m a` lies at the nonpositive time `t a + u a`
-from `w a`. -/
-private theorem backward_split {Q : Prop} {z w : κ → α} {t u : κ → ℝ}
-    (hw : ∀ᶠ a in l, z a = φ (u a) (w a)) (ht : ∀ᶠ a in l, t a ≤ 0 ∧ φ (t a) (z a) = m a)
-    (hle : (∀ᶠ a in l, 0 ≤ t a + u a ∧ φ (t a + u a) (w a) = m a) → Q)
-    (hnext : ∀ l' ≤ l, l'.NeBot →
-      (∀ᶠ a in l', t a + u a ≤ 0 ∧ φ (t a + u a) (w a) = m a) → Q) : Q := by
-  have key : ∀ᶠ a in l, φ (t a + u a) (w a) = m a := by
-    filter_upwards [hw, ht] with a hwa hta
-    rw [Flow.map_add, ← hwa, hta.2]
-  by_cases h : ∀ᶠ a in l, 0 ≤ t a + u a
-  · exact hle (h.and key)
-  obtain ⟨l', hl', hne, hlt⟩ := (not_eventually.1 h).exists_le_eventually
-  refine hnext l' hl' hne ?_
-  filter_upwards [key.filter_mono hl', hlt] with a hka hlt
-  exact ⟨(not_le.1 hlt).le, hka⟩
-
 variable [T2Space α]
 
 /-- Going forward from `z a` to `w a = φ T (z a)`: if the limits of points at nonnegative times
@@ -118,20 +105,40 @@ private theorem forward_gap {z w : κ → α} {z₀ : α} {T : ℝ} (hz : Tendst
     ((ht.and hle).mono fun a h ↦ abs_le.2 ⟨by linarith [h.1.1, h.2], h.2⟩)
     ((hm.mono_left hl').congr' (ht.mono fun a h ↦ h.2.symm))
 
+omit [T2Space α] in
+/-- Backward steps for `φ` are forward steps for `φ.reverse`: if the limits of points at
+nonnegative times after `z a` under the reversed flow lie in `S`, so do the limits of points at
+nonpositive times from `z a` under `φ`. -/
+private theorem nonpos_of_forward_reverse {z : κ → α}
+    (h : ∀ l' ≤ l, l'.NeBot → ∀ t : κ → ℝ,
+      (∀ᶠ a in l', 0 ≤ t a ∧ φ.reverse (t a) (z a) = m a) → m₀ ∈ S) :
+    ∀ l' ≤ l, l'.NeBot → ∀ t : κ → ℝ,
+      (∀ᶠ a in l', t a ≤ 0 ∧ φ (t a) (z a) = m a) → m₀ ∈ S :=
+  fun l' hl' hne t ht ↦ h l' hl' hne (fun a ↦ -t a)
+    (ht.mono fun a h ↦ ⟨neg_nonneg.2 h.1, by rw [Flow.reverse_apply, neg_neg, h.2]⟩)
+
+omit [T2Space α] in
+/-- The converse of `nonpos_of_forward_reverse`. -/
+private theorem forward_reverse_of_nonpos {z : κ → α}
+    (h : ∀ l' ≤ l, l'.NeBot → ∀ t : κ → ℝ,
+      (∀ᶠ a in l', t a ≤ 0 ∧ φ (t a) (z a) = m a) → m₀ ∈ S) :
+    ∀ l' ≤ l, l'.NeBot → ∀ t : κ → ℝ,
+      (∀ᶠ a in l', 0 ≤ t a ∧ φ.reverse (t a) (z a) = m a) → m₀ ∈ S :=
+  fun l' hl' hne t ht ↦ h l' hl' hne (fun a ↦ -t a)
+    (ht.mono fun a h ↦ ⟨neg_nonpos.2 h.1, by rw [← Flow.reverse_apply, h.2]⟩)
+
 /-- Going backward from `z a = φ T (w a)` to `w a`: if the limits of points at nonpositive times
-from `w a` lie in `S`, so do those from `z a`, provided the orbit of `w₀ = lim w` lies in `S`. -/
-private theorem backward_gap {z w : κ → α} {w₀ : α} {T : ℝ} (hw : Tendsto w l (𝓝 w₀))
-    (hw₀ : φ.orbit w₀ ⊆ S) (hz : ∀ a, z a = φ T (w a)) (hm : Tendsto m l (𝓝 m₀))
+from `w a` lie in `S`, so do those from `z a`, provided the orbit of `z₀ = lim z` lies in `S`.
+This is `forward_gap` for the reversed flow. -/
+private theorem backward_gap {z w : κ → α} {z₀ : α} {T : ℝ} (hz : Tendsto z l (𝓝 z₀))
+    (hz₀ : φ.orbit z₀ ⊆ S) (hw : ∀ a, z a = φ T (w a)) (hm : Tendsto m l (𝓝 m₀))
     (hnext : ∀ l' ≤ l, l'.NeBot → ∀ t : κ → ℝ,
       (∀ᶠ a in l', t a ≤ 0 ∧ φ (t a) (w a) = m a) → m₀ ∈ S) :
     ∀ l' ≤ l, l'.NeBot → ∀ t : κ → ℝ,
-      (∀ᶠ a in l', t a ≤ 0 ∧ φ (t a) (z a) = m a) → m₀ ∈ S := by
-  intro l' hl' hne t ht
-  refine backward_split (u := fun _ ↦ T) (Eventually.of_forall hz) ht (fun hle ↦ hw₀ ?_)
-    fun l'' hl'' hne' ht' ↦ hnext l'' (hl''.trans hl') hne' _ ht'
-  exact Flow.mem_orbit_of_tendsto_of_abs_le (hw.mono_left hl') (C := T)
-    ((ht.and hle).mono fun a h ↦ abs_le.2 ⟨by linarith [h.1.1, h.2.1], by linarith [h.1.1]⟩)
-    ((hm.mono_left hl').congr' (hle.mono fun a h ↦ h.2.symm))
+      (∀ᶠ a in l', t a ≤ 0 ∧ φ (t a) (z a) = m a) → m₀ ∈ S :=
+  nonpos_of_forward_reverse (forward_gap (φ := φ.reverse) hz (by rwa [Flow.orbit_reverse])
+    (fun a ↦ by rw [hw, Flow.reverse_apply, ← Flow.map_add, neg_add_cancel, Flow.map_zero_apply])
+    hm (forward_reverse_of_nonpos hnext))
 
 omit [T2Space α] in
 /-- If the limits of points at nonnegative times after `z a`, and those at nonpositive times,
@@ -155,6 +162,77 @@ private theorem mem_of_frequently {z : κ → α}
   filter_upwards [ht.filter_mono hl'', hlt] with a hta hlt
   exact ⟨(not_le.1 hlt).le, hta⟩
 
+/-- Going forward through a piece from `z a` to `w a`, for a function `f` that is antitone along
+the orbits of `φ`, on a level `L` that is not the value of `f` at `p`. Where the parameter `τ a`
+is nonzero, `w a = φ (T a) (z a)`; where it is `0`, `z a` lies in the stable set of `p`, as does
+`z₀ = lim z` if `τ₀ = lim τ` is `0`. If the limits of points `m a` at times in `[0, T a]` after
+`z a` lie in `S`, and so do those at nonnegative times after `w a`, then so do those at
+nonnegative times after `z a`, provided the orbit of `z₀` lies in `S`. -/
+private theorem forward_piece {f : α → ℝ} (hf : Continuous f)
+    (hanti : ∀ y, Antitone fun t ↦ f (φ t y)) {z w : κ → α} {z₀ p : α} {τ T : κ → ℝ} {τ₀ L : ℝ}
+    (hz : Tendsto z l (𝓝 z₀)) (hτ : Tendsto τ l (𝓝 τ₀)) (hm : Tendsto m l (𝓝 m₀))
+    (hfm₀ : f m₀ = L) (hfm : ∀ a, f (m a) = L) (hp : f p ≠ L) (hz₀ : φ.orbit z₀ ⊆ S)
+    (hzero : ∀ a, τ a = 0 → z a ∈ φ.stableSet p) (hzero₀ : τ₀ = 0 → z₀ ∈ φ.stableSet p)
+    (hflow : ∀ a, τ a ≠ 0 → w a = φ (T a) (z a))
+    (hbox : ∀ l' ≤ l, l'.NeBot → ∀ s : κ → ℝ,
+      (∀ᶠ a in l', τ a ≠ 0 ∧ 0 ≤ s a ∧ s a ≤ T a ∧ φ (s a) (z a) = m a) → m₀ ∈ S)
+    (hnext : ∀ l' ≤ l, l'.NeBot → ∀ t : κ → ℝ,
+      (∀ᶠ a in l', 0 ≤ t a ∧ φ (t a) (w a) = m a) → m₀ ∈ S) :
+    ∀ l' ≤ l, l'.NeBot → ∀ t : κ → ℝ,
+      (∀ᶠ a in l', 0 ≤ t a ∧ φ (t a) (z a) = m a) → m₀ ∈ S := by
+  intro l' hl' hne t ht
+  by_cases h0 : ∀ᶠ a in l', τ a ≠ 0
+  · exact forward_split (h0.mono hflow) ht
+      (fun hle ↦ hbox l' hl' hne t ((h0.and (ht.and hle)).mono fun a h ↦
+        ⟨h.1, h.2.1.1, h.2.2, h.2.1.2⟩))
+      fun l'' hl'' hne' ht' ↦ hnext l'' (hl''.trans hl') hne' _ ht'
+  obtain ⟨l'', hl'', hne', hz'⟩ := (not_eventually.1 h0).exists_le_eventually
+  have hzτ : ∀ᶠ a in l'', τ a = 0 := hz'.mono fun _ ↦ not_not.1
+  have ht' := ht.filter_mono hl''
+  replace hl'' := hl''.trans hl'
+  have hτ₀ : τ₀ = 0 := tendsto_nhds_unique (hτ.mono_left hl'')
+    (tendsto_const_nhds.congr' (hzτ.mono fun _ ha ↦ ha.symm))
+  obtain ⟨a, ha, hta⟩ := (hzτ.and ht').exists
+  have hle : f p ≤ L := by
+    rw [← hfm a, ← hta.2]
+    exact Flow.le_of_mem_stableSet_of_antitone (Flow.isInvariant_stableSet _ _ (t a) (hzero a ha))
+      hf.continuousAt (hanti _)
+  rcases Flow.mem_orbit_or_le_of_tendsto_of_mem_stableSet hf hanti (hz.mono_left hl'')
+    (hzero₀ hτ₀) (ht'.mono fun a h ↦ h.1)
+    ((hm.mono_left hl'').congr' (ht'.mono fun a h ↦ h.2.symm)) with h | h
+  · exact hz₀ h
+  · exact absurd (le_antisymm hle (hfm₀ ▸ h)) hp
+
+/-- Going forward after the end `z a` of a chain, for a function `f` that is antitone along the
+orbits of `φ`, on a level `L` above the value of `f` at `p` if `b` and at `q` otherwise. If `b`,
+each `z a` lies in the unstable set of `p`; otherwise `z₀ = lim z` lies in the stable set of
+`q`. Then the limits of points `m a` at nonnegative times after `z a` lie on the orbit of `z₀`,
+so in `S` if that orbit lies in `S`. -/
+private theorem forward_end {f : α → ℝ} (hf : Continuous f)
+    (hanti : ∀ y, Antitone fun t ↦ f (φ t y)) {z : κ → α} {z₀ p q : α} {b : Bool} {L : ℝ}
+    (hz : Tendsto z l (𝓝 z₀)) (hm : Tendsto m l (𝓝 m₀)) (hfm₀ : f m₀ = L)
+    (hfm : ∀ a, f (m a) = L) (hL : f (cond b p q) < L)
+    (hb : b = true → ∀ a, z a ∈ φ.unstableSet p) (hq : b = false → z₀ ∈ φ.stableSet q)
+    (hz₀ : φ.orbit z₀ ⊆ S) :
+    ∀ l' ≤ l, l'.NeBot → ∀ t : κ → ℝ,
+      (∀ᶠ a in l', 0 ≤ t a ∧ φ (t a) (z a) = m a) → m₀ ∈ S := by
+  intro l' hl' hne t ht
+  cases b with
+  | false =>
+    rcases Flow.mem_orbit_or_le_of_tendsto_of_mem_stableSet hf hanti (hz.mono_left hl') (hq rfl)
+      (ht.mono fun a h ↦ h.1) ((hm.mono_left hl').congr' (ht.mono fun a h ↦ h.2.symm))
+      with h | h
+    · exact hz₀ h
+    · simp only [Bool.cond_false] at hL
+      linarith
+  | true =>
+    obtain ⟨a, hta⟩ := ht.exists
+    have := Flow.le_of_mem_unstableSet_of_antitone
+      (Flow.isInvariant_unstableSet _ _ (t a) (hb rfl a)) hf.continuousAt (hanti _)
+    rw [hta.2, hfm a] at this
+    simp only [Bool.cond_true] at hL
+    linarith
+
 end Flow
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -172,17 +250,6 @@ variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (D : BoxChainData g hf) {n 
 section Steps
 
 variable {D}
-
-omit [CompactSpace M] [T2Space M] in
-/-- If the parameter of box `j` is not eventually nonzero along `l`, then it is eventually `0`
-along a nontrivial filter finer than `l`, and the parameter of the limit chain is `0`. -/
-private theorem exists_le_param_eq_zero (hc : Tendsto c l (𝓝 c₀)) {j : Fin (n + 1)}
-    (h : ¬∀ᶠ a in l, (c a).2.1 j ≠ 0) :
-    ∃ l' ≤ l, l'.NeBot ∧ (∀ᶠ a in l', (c a).2.1 j = 0) ∧ c₀.2.1 j = 0 := by
-  obtain ⟨l', hl', hne, hz'⟩ := (not_eventually.1 h).exists_le_eventually
-  have hz : ∀ᶠ a in l', (c a).2.1 j = 0 := hz'.mono fun _ ↦ not_not.1
-  exact ⟨l', hl', hne, hz, tendsto_nhds_unique ((hc.snd_nhds.fst_nhds.apply_nhds j).mono_left hl')
-    (tendsto_const_nhds.congr' (hz.mono fun _ ha ↦ ha.symm))⟩
 
 /-- Inside box `j`, between the entrance point and the exit point of pieces of positive
 parameter: the limit lies on the orbit of the limit entrance or exit point. -/
@@ -235,33 +302,16 @@ private theorem forward_box (j : Fin (n + 1)) (hc : Tendsto c l (𝓝 c₀))
         m₀ ∈ D.chainOrbits c₀) :
     ∀ l' ≤ l, l'.NeBot → ∀ t : κ → ℝ,
       (∀ᶠ a in l', 0 ≤ t a ∧ negGradientFlow g hf (t a) ((c a).2.2 j).1 = m a) →
-        m₀ ∈ D.chainOrbits c₀ := by
-  intro l' hl' hne t ht
-  by_cases h0 : ∀ᶠ a in l', (c a).2.1 j ≠ 0
-  · refine forward_split (u := fun a ↦ -Real.log ((c a).2.1 j)) (w := fun a ↦ ((c a).2.2 j).2)
-      (h0.mono hflow) ht (fun hle ↦ ?_) fun l'' hl'' hne' ht' ↦
-        hnext l'' (hl''.trans hl') hne' _ ht'
-    exact mem_chainOrbits_of_mem_box j (hc.mono_left hl') (hm.mono_left hl') hfm₀ hcrit hLcrit
-      hzero₀ (s := t) ((h0.and (ht.and hle)).mono fun a h ↦
-        ⟨h.1, hflow a h.1, h.2.1.1, h.2.2, h.2.1.2⟩)
-  · obtain ⟨l'', hl'', hne', hz, hτ₀⟩ := exists_le_param_eq_zero (hc.mono_left hl') h0
-    have ht' := ht.filter_mono hl''
-    replace hl'' := hl''.trans hl'
-    obtain ⟨a, ha, hta⟩ := (hz.and ht').exists
-    have hle : f (D.c (j + 1)) ≤ L := by
-      rw [← hfm a, ← hta.2]
-      exact Flow.le_of_mem_stableSet_of_antitone
-        (Flow.isInvariant_stableSet _ _ (t a) (hzero a ha)) hf.continuous.continuousAt
-        (antitone_negGradientFlow g hf _)
-    rcases Flow.mem_orbit_or_le_of_tendsto_of_mem_stableSet hf.continuous
-      (antitone_negGradientFlow g hf) ((hc.snd_nhds.snd_nhds.apply_nhds j).fst_nhds.mono_left hl'')
-      (hzero₀ hτ₀).1
-      (ht'.mono fun a h ↦ h.1) ((hm.mono_left hl'').congr' (ht'.mono fun a h ↦ h.2.symm))
-      with h | h
-    · exact D.orbit_entrance_subset_chainOrbits c₀ j h
-    · exact absurd (le_antisymm hle (hfm₀ ▸ h)) (hLcrit _ hcrit)
+        m₀ ∈ D.chainOrbits c₀ :=
+  forward_piece hf.continuous (antitone_negGradientFlow g hf)
+    (hc.snd_nhds.snd_nhds.apply_nhds j).fst_nhds (hc.snd_nhds.fst_nhds.apply_nhds j) hm hfm₀ hfm
+    (hLcrit _ hcrit) (D.orbit_entrance_subset_chainOrbits c₀ j) hzero (fun h ↦ (hzero₀ h).1)
+    hflow (fun _ hl' _ _ hs ↦ mem_chainOrbits_of_mem_box j (hc.mono_left hl')
+      (hm.mono_left hl') hfm₀ hcrit hLcrit hzero₀
+      (hs.mono fun a h ↦ ⟨h.1, hflow a h.1, h.2.1, h.2.2.1, h.2.2.2⟩)) hnext
 
-/-- Backward through box `j`: from the exit point back to the entrance point. -/
+/-- Backward through box `j`: from the exit point back to the entrance point. This is
+`forward_piece` for the reversed flow and `-f`, as `forward_box` is for the flow and `f`. -/
 private theorem backward_box (j : Fin (n + 1)) (hc : Tendsto c l (𝓝 c₀))
     (hm : Tendsto m l (𝓝 m₀)) (hfm₀ : f m₀ = L) (hfm : ∀ a, f (m a) = L)
     (hcrit : D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
@@ -278,30 +328,21 @@ private theorem backward_box (j : Fin (n + 1)) (hc : Tendsto c l (𝓝 c₀))
     ∀ l' ≤ l, l'.NeBot → ∀ t : κ → ℝ,
       (∀ᶠ a in l', t a ≤ 0 ∧ negGradientFlow g hf (t a) ((c a).2.2 j).2 = m a) →
         m₀ ∈ D.chainOrbits c₀ := by
-  intro l' hl' hne t ht
-  by_cases h0 : ∀ᶠ a in l', (c a).2.1 j ≠ 0
-  · refine backward_split (u := fun a ↦ -Real.log ((c a).2.1 j)) (w := fun a ↦ ((c a).2.2 j).1)
-      (h0.mono hflow) ht (fun hle ↦ ?_) fun l'' hl'' hne' ht' ↦
-        hnext l'' (hl''.trans hl') hne' _ ht'
-    exact mem_chainOrbits_of_mem_box j (hc.mono_left hl') (hm.mono_left hl') hfm₀ hcrit hLcrit
-      hzero₀ ((h0.and (ht.and hle)).mono fun a h ↦
-        ⟨h.1, hflow a h.1, h.2.2.1, by linarith [h.2.1.1], h.2.2.2⟩)
-  · obtain ⟨l'', hl'', hne', hz, hτ₀⟩ := exists_le_param_eq_zero (hc.mono_left hl') h0
-    have ht' := ht.filter_mono hl''
-    replace hl'' := hl''.trans hl'
-    obtain ⟨a, ha, hta⟩ := (hz.and ht').exists
-    have hle : L ≤ f (D.c (j + 1)) := by
-      rw [← hfm a, ← hta.2]
-      exact Flow.le_of_mem_unstableSet_of_antitone
-        (Flow.isInvariant_unstableSet _ _ (t a) (hzero a ha)) hf.continuous.continuousAt
-        (antitone_negGradientFlow g hf _)
-    rcases Flow.mem_orbit_or_le_of_tendsto_of_mem_unstableSet hf.continuous
-      (antitone_negGradientFlow g hf) ((hc.snd_nhds.snd_nhds.apply_nhds j).snd_nhds.mono_left hl'')
-      (hzero₀ hτ₀).2
-      (ht'.mono fun a h ↦ h.1) ((hm.mono_left hl'').congr' (ht'.mono fun a h ↦ h.2.symm))
-      with h | h
-    · exact D.orbit_exit_subset_chainOrbits c₀ j h
-    · exact absurd (le_antisymm (hfm₀ ▸ h) hle) (hLcrit _ hcrit)
+  refine nonpos_of_forward_reverse (forward_piece (f := -f) (L := -L) (p := D.c (j + 1))
+    hf.continuous.neg
+    (fun y ↦ Flow.antitone_reverse_neg (antitone_negGradientFlow g hf y))
+    (hc.snd_nhds.snd_nhds.apply_nhds j).snd_nhds (hc.snd_nhds.fst_nhds.apply_nhds j) hm
+    (by simp [hfm₀]) (by simp [hfm]) (by simpa using hLcrit _ hcrit)
+    (by simpa only [Flow.orbit_reverse] using D.orbit_exit_subset_chainOrbits c₀ j)
+    (by simpa only [Flow.stableSet_reverse] using hzero)
+    (by simpa only [Flow.stableSet_reverse] using fun h ↦ (hzero₀ h).2)
+    (T := fun a ↦ -Real.log ((c a).2.1 j)) (fun a h ↦ ?_) (fun _ hl' _ s hs ↦ ?_)
+    (forward_reverse_of_nonpos hnext))
+  · rw [Flow.reverse_apply, hflow a h, ← Flow.map_add, neg_add_cancel, Flow.map_zero_apply]
+  refine mem_chainOrbits_of_mem_box j (hc.mono_left hl') (hm.mono_left hl') hfm₀ hcrit hLcrit
+    hzero₀ (s := fun a ↦ -Real.log ((c a).2.1 j) - s a) (hs.mono fun a h ↦
+      ⟨h.1, hflow a h.1, by linarith [h.2.2.1], by linarith [h.2.1], ?_⟩)
+  rw [← h.2.2.2, Flow.reverse_apply, hflow a h.1, ← Flow.map_add, sub_eq_neg_add]
 
 /-- Forward after the last exit point. -/
 private theorem forward_last (hc : Tendsto c l (𝓝 c₀)) (hm : Tendsto m l (𝓝 m₀))
@@ -312,28 +353,13 @@ private theorem forward_last (hc : Tendsto c l (𝓝 c₀)) (hm : Tendsto m l (�
     (hye : be = false → (c₀.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).stableSet ye) :
     ∀ l' ≤ l, l'.NeBot → ∀ t : κ → ℝ,
       (∀ᶠ a in l', 0 ≤ t a ∧ negGradientFlow g hf (t a) ((c a).2.2 (Fin.last n)).2 = m a) →
-        m₀ ∈ D.chainOrbits c₀ := by
-  intro l' hl' hne t ht
-  cases be with
-  | false =>
-    rcases Flow.mem_orbit_or_le_of_tendsto_of_mem_stableSet hf.continuous
-      (antitone_negGradientFlow g hf) ((hc.snd_nhds.snd_nhds.apply_nhds _).snd_nhds.mono_left hl')
-      (hye rfl)
-      (ht.mono fun a h ↦ h.1) ((hm.mono_left hl').congr' (ht.mono fun a h ↦ h.2.symm))
-      with h | h
-    · exact D.orbit_exit_subset_chainOrbits c₀ _ h
-    · simp only [Bool.cond_false] at hL
-      linarith
-  | true =>
-    obtain ⟨a, hta⟩ := ht.exists
-    have := Flow.le_of_mem_unstableSet_of_antitone
-      (Flow.isInvariant_unstableSet _ _ (t a) (hbe rfl a)) hf.continuous.continuousAt
-      (antitone_negGradientFlow g hf _)
-    rw [hta.2, hfm a] at this
-    simp only [Bool.cond_true] at hL
-    linarith
+        m₀ ∈ D.chainOrbits c₀ :=
+  forward_end hf.continuous (antitone_negGradientFlow g hf)
+    (hc.snd_nhds.snd_nhds.apply_nhds _).snd_nhds hm hfm₀ hfm hL hbe hye
+    (D.orbit_exit_subset_chainOrbits c₀ _)
 
-/-- Backward before the first point. -/
+/-- Backward before the first point. This is `forward_end` for the reversed flow and `-f`, as
+`forward_last` is for the flow and `f`. -/
 private theorem backward_fst (hc : Tendsto c l (𝓝 c₀)) (hm : Tendsto m l (𝓝 m₀))
     (hfm₀ : f m₀ = L) (hfm : ∀ a, f (m a) = L) {bs : Bool} {xs : M}
     (hL : L < f (cond bs (D.c 1) xs))
@@ -341,25 +367,14 @@ private theorem backward_fst (hc : Tendsto c l (𝓝 c₀)) (hm : Tendsto m l (�
     (hxs : bs = false → c₀.1 ∈ (negGradientFlow g hf).unstableSet xs) :
     ∀ l' ≤ l, l'.NeBot → ∀ t : κ → ℝ,
       (∀ᶠ a in l', t a ≤ 0 ∧ negGradientFlow g hf (t a) (c a).1 = m a) →
-        m₀ ∈ D.chainOrbits c₀ := by
-  intro l' hl' hne t ht
-  cases bs with
-  | false =>
-    rcases Flow.mem_orbit_or_le_of_tendsto_of_mem_unstableSet hf.continuous
-      (antitone_negGradientFlow g hf) (hc.fst_nhds.mono_left hl') (hxs rfl)
-      (ht.mono fun a h ↦ h.1) ((hm.mono_left hl').congr' (ht.mono fun a h ↦ h.2.symm))
-      with h | h
-    · exact D.orbit_fst_subset_chainOrbits c₀ h
-    · simp only [Bool.cond_false] at hL
-      linarith
-  | true =>
-    obtain ⟨a, hta⟩ := ht.exists
-    have := Flow.le_of_mem_stableSet_of_antitone
-      (Flow.isInvariant_stableSet _ _ (t a) (hbs rfl a)) hf.continuous.continuousAt
-      (antitone_negGradientFlow g hf _)
-    rw [hta.2, hfm a] at this
-    simp only [Bool.cond_true] at hL
-    linarith
+        m₀ ∈ D.chainOrbits c₀ :=
+  nonpos_of_forward_reverse (forward_end (f := -f) (L := -L) (p := D.c 1) (q := xs)
+    hf.continuous.neg
+    (fun y ↦ Flow.antitone_reverse_neg (antitone_negGradientFlow g hf y)) hc.fst_nhds hm
+    (by simp [hfm₀]) (by simp [hfm]) (neg_lt_neg hL)
+    (by simpa only [Flow.unstableSet_reverse] using hbs)
+    (by simpa only [Flow.stableSet_reverse] using hxs)
+    (by simpa only [Flow.orbit_reverse] using D.orbit_fst_subset_chainOrbits c₀))
 
 end Steps
 
@@ -402,8 +417,8 @@ theorem mem_chainOrbits_of_tendsto_of_snd_eq [l.NeBot] (hc : Tendsto c l (𝓝 c
       ((c a).2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).unstableSet (D.c (n + 1)) :=
     fun h a ↦ by simpa using (hzero a (Fin.last n) (hbe h a)).2
   have hbs' : bs = true → ∀ a, (c a).1 ∈ (negGradientFlow g hf).stableSet (D.c 1) := fun h a ↦
-    (Flow.apply_mem_stableSet_iff _ (D.T 0)).1
-      ((hcT a).entrance_zero ▸ by simpa using (hzero a 0 (hbs h a)).1)
+    ((hcT a).entrance_zero_mem_iff (Flow.isInvariant_stableSet _ _)).1
+      (by simpa using (hzero a 0 (hbs h a)).1)
   -- Forward: from the last exit point back to the first point.
   have hF : ∀ j : Fin (n + 1),
       (∀ l' ≤ l, l'.NeBot → ∀ t : κ → ℝ,
@@ -437,13 +452,14 @@ theorem mem_chainOrbits_of_tendsto_of_snd_eq [l.NeBot] (hc : Tendsto c l (𝓝 c
     intro j
     induction j using Fin.induction with
     | zero =>
-      have h := backward_gap hc.fst_nhds (D.orbit_fst_subset_chainOrbits c₀)
-        (fun a ↦ (hcT a).entrance_zero) hm₀ hBfst
+      have h := backward_gap (hc.snd_nhds.snd_nhds.apply_nhds 0).fst_nhds
+        (D.orbit_entrance_subset_chainOrbits c₀ 0) (fun a ↦ (hcT a).entrance_zero) hm₀ hBfst
       exact ⟨h, backward_box _ hc hm₀ hfm₀ hfm (hcrit _) hLcrit (fun a h ↦ (hzero a _ h).2)
         (hzero₀ _) (hflow · _) h⟩
     | succ j ih =>
-      have h := backward_gap (hc.snd_nhds.snd_nhds.apply_nhds j.castSucc).snd_nhds
-        (D.orbit_exit_subset_chainOrbits c₀ j.castSucc) (fun a ↦ (hcT a).entrance_succ j) hm₀ ih.2
+      have h := backward_gap (hc.snd_nhds.snd_nhds.apply_nhds j.succ).fst_nhds
+        (D.orbit_entrance_subset_chainOrbits c₀ j.succ) (fun a ↦ (hcT a).entrance_succ j) hm₀
+        ih.2
       exact ⟨h, backward_box _ hc hm₀ hfm₀ hfm (hcrit _) hLcrit (fun a h ↦ (hzero a _ h).2)
         (hzero₀ _) (hflow · _) h⟩
   -- Each `m a` lies on the orbit of a point of `c a`; one kind of point occurs frequently.
