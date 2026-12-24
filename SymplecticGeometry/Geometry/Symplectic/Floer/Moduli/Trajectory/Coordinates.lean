@@ -70,6 +70,15 @@ read off as a map on the glued curve.
   `SymplecticGeometry.Floer.TrajectoryDomain.continuous_prod_alongCylinders`, the same for a
   family of curves read along the cylinders that depends on a parameter.
 
+## Implementation notes
+
+The points `cylinderPoint` and `spherePoint` are kept as they are by `simp`: the lemmas about
+them, such as `cylinderCoord_cylinderPoint`, are stated on them, so `coe_cylinderPoint` and
+`coe_spherePoint`, which give their values in the glued curve, are not simp lemmas. The maps into
+the punctured domain of a clutching that restrict a map of glued curves, in
+`Trajectory/Concat.lean` and `Trajectory/AttachTree.lean`, are not points of this kind: their
+`coe_*` lemmas are simp lemmas.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
