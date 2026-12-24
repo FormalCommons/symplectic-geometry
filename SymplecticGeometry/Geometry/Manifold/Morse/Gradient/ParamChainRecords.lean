@@ -450,6 +450,30 @@ theorem exists_mem_chainOrbits_apply_eq {c : Chains M n}
   · exact absurd hfm (hvc _ ((forall_negGradientFlow_eq_self_iff g hf).1 (hxrest l)))
   · exact ⟨_, D.isInvariant_chainOrbits hcrit t (hzc j), hfm⟩
 
+/-- **A chain meets every level between its ends at most once.** Under the hypotheses of
+`BoxChainData.exists_brokenTrajectory_chainOrbits`, from `p` to `r`, two points of
+`BoxChainData.chainOrbits c` on a level `v` that is not a critical value of `f` are equal. -/
+theorem eq_of_mem_chainOrbits_of_apply_eq {c : Chains M n}
+    (hT : ∀ j : Fin n, (c.2.2 j).1 = negGradientFlow g hf (D.T j)
+      (chainEnd c.1 fun l : Fin j ↦ c.2.2 (Fin.castLE j.isLt.le l)))
+    (hcrit : ∀ j : Fin n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
+    (hpiece : ∀ j : Fin n, (∃ t, negGradientFlow g hf t (c.2.2 j).1 = (c.2.2 j).2) ∨
+      (c.2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) ∧
+        (c.2.2 j).2 ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
+    {p r : M} (hp : c.1 ∈ (negGradientFlow g hf).unstableSet p)
+    (hr : chainEnd c.1 c.2.2 ∈ (negGradientFlow g hf).stableSet r) {v : ℝ}
+    (hvc : ∀ m ∈ criticalPoints 𝓘(ℝ, E) f, f m ≠ v) {m m' : M} (hm : m ∈ D.chainOrbits c)
+    (hm' : m' ∈ D.chainOrbits c) (hfm : f m = v) (hfm' : f m' = v) :
+    m = m' := by
+  obtain ⟨k, x, z, -, -, -, hxne, hz, -, hcov⟩ :=
+    D.exists_brokenTrajectory_chainOrbits hT hcrit hpiece hp hr
+  -- A point of the orbits on the level `v` is not a rest point, so it lies on a component.
+  have hon : ∀ q ∈ D.chainOrbits c, f q = v → ∃ j t, negGradientFlow g hf t (z j) = q :=
+    fun q hq hfq ↦ (hcov q hq).resolve_left fun hrest ↦
+      hvc q ((forall_negGradientFlow_eq_self_iff g hf).1 hrest) hfq
+  exact Flow.eq_of_value_eq_of_chain hf.continuous (fun _ ↦ strictAnti_negGradientFlow g hf)
+    hxne hz (Or.inr (hon m hm hfm)) (Or.inr (hon m' hm' hfm')) (hfm.trans hfm'.symm)
+
 /-- **Points of a chain on the levels record a broken trajectory.** Under the hypotheses of
 `BoxChainData.exists_brokenTrajectory_chainOrbits`, from `p` to `r ≠ p`, let no level of `lv`
 strictly between `f r` and `f p` be a critical value of `f`. Then every family of points of
@@ -684,6 +708,31 @@ theorem mem_chainOrbits_replaceEnds {bs be : Bool} {c : Chains M (n + 1)}
     · simpa [h, ht] using D.negGradientFlow_exit_mem_chainOrbits (D.replaceEnds bs be c) j t
   · exact h ▸ D.c_mem_chainOrbits _ j
 
+/-- **The orbits of a chain of `BoxChainData.pieceChains` between its ends.** Let `c` be a chain
+of `BoxChainData.pieceChains` whose pieces of box parameter `0` enter in the stable set and leave
+in the unstable set of the critical point of their box, with box parameter `0` at the first box if
+`bs` and at the last box if `be`. Put `xs' = D.c 1` if `bs` and `xs' = xs` otherwise, and
+`ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise. Then a point of
+`BoxChainData.chainOrbits c` whose value lies strictly between `f ye'` and `f xs'` lies in the
+orbits of `D.replaceEnds bs be c`. -/
+theorem mem_chainOrbits_replaceEnds_of_mem_pieceChains
+    {P : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)} {I : Set ℝ}
+    {c : Chains M (n + 1)} (hc : c ∈ D.pieceChains P I (n + 1))
+    (hzero : ∀ i : Fin (n + 1), c.2.1 i = 0 →
+      (c.2.2 i).1 ∈ (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
+        (c.2.2 i).2 ∈ (negGradientFlow g hf).unstableSet (D.c (i + 1)))
+    {bs be : Bool} (hbs : bs = true → c.2.1 0 = 0) (hbe : be = true → c.2.1 (Fin.last n) = 0)
+    {xs ye m : M} (hm : m ∈ D.chainOrbits c)
+    (hfm : f m ∈ Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))) :
+    m ∈ D.chainOrbits (D.replaceEnds bs be c) := by
+  have hent : bs = true → (c.2.2 0).1 ∈ (negGradientFlow g hf).stableSet (D.c 1) := fun h ↦ by
+    simpa using (hzero 0 (hbs h)).1
+  refine D.mem_chainOrbits_replaceEnds (fun h ↦ (Flow.apply_mem_stableSet_iff _ (D.T 0)).1
+      (D.entrance_zero_eq_negGradientFlow_of_mem_pieceChains hc ▸ hent h)) hent
+    (fun h ↦ by simpa using (hzero (Fin.last n) (hbe h)).2) hm (fun h ↦ ?_) (fun h ↦ ?_)
+  · simpa [h] using hfm.2
+  · simpa [h] using hfm.1
+
 section ReadsFlow
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
@@ -765,11 +814,6 @@ theorem chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains (hΦ : D.R
         (cond be (D.c (n + 1)) ye) := by
   have hcrit₁ : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit 0
   have hcritₙ : D.c (n + 1) ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit (Fin.last n)
-  have hent : bs = true → (c.2.2 0).1 ∈ (negGradientFlow g hf).stableSet (D.c 1) := fun h ↦ by
-    simpa using (hzero 0 (hbs h)).1
-  have hfst : bs = true → c.1 ∈ (negGradientFlow g hf).stableSet (D.c 1) := fun h ↦
-    (Flow.apply_mem_stableSet_iff _ (D.T 0)).1
-      (D.entrance_zero_eq_negGradientFlow_of_mem_pieceChains hc ▸ hent h)
   have hĉT := D.entrance_replaceEnds_eq_negGradientFlow hc hcrit₁ bs be
   have hĉpiece :=
     D.exists_negGradientFlow_eq_or_mem_replaceEnds hΦ hcrit₁ hcritₙ hseg hzero hbs hbe
@@ -782,13 +826,8 @@ theorem chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains (hΦ : D.R
   obtain ⟨hmem, hfw⟩ := D.chainLevelPoints_spec (a := f (cond be (D.c (n + 1)) ye))
     (b := f (cond bs (D.c 1) xs)) (i := i)
     ⟨m, D.chainOrbits_replaceEnds_subset hcrit₁ hcritₙ bs be c hm, hfm⟩
-  have hlt := i.property
-  simp only [mem_preimage, mem_Ioo] at hlt
-  refine ⟨D.mem_chainOrbits_replaceEnds hfst hent (fun h ↦ ?_) hmem (fun h ↦ ?_) (fun h ↦ ?_),
-    hfw⟩
-  · simpa using (hzero (Fin.last n) (hbe h)).2
-  · simpa [hfw, h] using hlt.2
-  · simpa [hfw, h] using hlt.1
+  exact ⟨D.mem_chainOrbits_replaceEnds_of_mem_pieceChains hc hzero hbs hbe hmem
+    (by rw [hfw]; exact i.property), hfw⟩
 
 end ReadsFlow
 
