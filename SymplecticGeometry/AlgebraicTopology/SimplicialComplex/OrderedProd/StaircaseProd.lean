@@ -75,6 +75,9 @@ operator commutes with the relabellings of the vertices along `linearExtensionEq
   (`TauCeti.IntervalDiagram.staircaseSum_apply_staircaseFlag`).
 * `SymplecticGeometry.staircaseProdFinset_singleton_right`: the product of a nonempty set `s`
   with a single vertex `b` is the indicator of the copy `a ↦ (a, b)` of `s`.
+* `SymplecticGeometry.staircaseProd_single_singleton_right`: the product of `f` with the
+  indicator of a singleton `{b}` is `f` pushed forward along `a ↦ (a, b)`, when `f` is supported
+  on nonempty sets.
 * `SymplecticGeometry.staircaseProd_mapDomain_map`: the product commutes with relabelling the
   vertices along strictly increasing embeddings `φ` and `ψ`, the vertices of `α ×ₗ β` being
   relabelled along `(a, b) ↦ (φ a, ψ b)`. Term by term this is
@@ -534,6 +537,21 @@ theorem staircaseProdFinset_singleton_right {s : Finset α} (hs : s.Nonempty) (b
   · rw [hρ, ← hFS, hF, Finsupp.single_eq_same]
   · rw [Finsupp.single_eq_of_ne hρ]
     exact Finsupp.notMem_support_iff.mp fun h => hρ (hsupp ρ h)
+
+/-- The signed staircase product of `f : Finset α →₀ ℤ`, supported on nonempty sets, with the
+indicator of a singleton `{b}` of `β` is `f` pushed forward along `a ↦ (a, b)`. -/
+theorem staircaseProd_single_singleton_right {f : Finset α →₀ ℤ}
+    (hf : ∀ s ∈ f.support, s.Nonempty) (b : β) :
+    staircaseProd f (Finsupp.single {b} 1) =
+      Finsupp.mapDomain (Finset.map ((Function.Embedding.sectL α b).trans toLex.toEmbedding))
+        f := by
+  conv_lhs => rw [← f.sum_single]
+  conv_rhs => rw [← f.sum_single, Finsupp.mapDomain_sum]
+  rw [Finsupp.sum, Finsupp.sum, map_sum, LinearMap.sum_apply]
+  refine sum_congr rfl fun s hs ↦ ?_
+  rw [staircaseProd_single_single, mul_one, staircaseProdFinset_singleton_right (hf s hs),
+    Finsupp.smul_single, smul_eq_mul, mul_one, Finsupp.mapDomain_single, Finset.map_eq_image]
+  simp [Function.comp_def]
 
 
 /-! ### Relabelling the vertices along strictly increasing maps -/
