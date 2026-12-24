@@ -8,10 +8,9 @@ module
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LoopC1Dist
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Basic
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Tendsto
 import TauCeti.Analysis.Calculus.FDeriv.Prod
-import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 
 /-!
 # Covariant derivatives along the coordinate lines under `C¹` convergence of loops
@@ -54,20 +53,10 @@ namespace SymplecticGeometry.Floer
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
-  [IsManifold I ∞ M] [T2Space M] (cov : _root_.CovariantDerivative I E (TangentSpace I : M → Type _))
+  [IsManifold I ∞ M] [T2Space M]
+  (cov : _root_.CovariantDerivative I E (TangentSpace I : M → Type _))
   [ContMDiffCovariantDerivative cov 0] {u : ℝ × ℝ → M} {ξ : ∀ z, TangentSpace I (u z)}
   {γ : ℝ → M} {η : ∀ t, TangentSpace I (γ t)} {l : Filter ℝ}
-
-/-- The derivative of a `C¹` curve read in the extended chart at one of its points `x t₀` is
-continuous at `t₀`. -/
-private theorem continuousAt_deriv_extChartAt_comp {N E' H' : Type*} [NormedAddCommGroup E']
-    [NormedSpace ℝ E'] [TopologicalSpace H'] {J : ModelWithCorners ℝ E' H'} [TopologicalSpace N]
-    [ChartedSpace H' N] [IsManifold J 1 N] {x : ℝ → N} (hx : ContMDiff 𝓘(ℝ) J 1 x) (t₀ : ℝ) :
-    ContinuousAt (deriv (extChartAt J (x t₀) ∘ x)) t₀ := by
-  have hO : IsOpen (x ⁻¹' (extChartAt J (x t₀)).source) :=
-    (isOpen_extChartAt_source _).preimage hx.continuous
-  exact ((hx.contDiffOn_extChartAt_comp _).continuousOn_deriv_of_isOpen hO le_rfl).continuousAt
-    (hO.mem_nhds (mem_extChartAt_source _))
 
 /-- **Covariant derivatives along the second coordinate lines pass to `C¹` limits of loops.**
 Let `cov` be a continuous connection on `TM`, `z ↦ (u z, ξ z)` a `C¹` cylinder in `TM` and
@@ -90,7 +79,7 @@ theorem TendstoLoopC1.tendsto_alongCurve_snd
   have hIcc : Set.Icc (t₀ - ρ) (t₀ + ρ) ∈ 𝓝 t₀ := Icc_mem_nhds (by linarith) (by linarith)
   have hsrc' : ∀ᶠ p in l ×ˢ 𝓝 t₀, U p ∈ φ.source := mem_prod_iff_right.2 ⟨_, hIcc, hsrc⟩
   have hd := tendsto_fderiv_apply_of_tendstoUniformlyOn_loopC1Dist hIcc hconv
-    (continuousAt_deriv_extChartAt_comp hX t₀) (0, 1)
+    (hX.continuousAt_deriv_extChartAt_comp t₀) (0, 1)
   rw [one_smul] at hd
   refine cov.tendsto_alongCurve_of_tendsto_deriv (c := fun p t ↦ U (p.1, t)) (τ := Prod.snd)
     (c₀ := X) (Eventually.of_forall fun p ↦ (hU.mdifferentiable one_ne_zero _).comp p.2
@@ -125,7 +114,7 @@ theorem TendstoLoopC1.tendsto_alongCurve_fst
   have hIcc : Set.Icc (t₀ - ρ) (t₀ + ρ) ∈ 𝓝 t₀ := Icc_mem_nhds (by linarith) (by linarith)
   have hsrc' : ∀ᶠ p in l ×ˢ 𝓝 t₀, U p ∈ φ.source := mem_prod_iff_right.2 ⟨_, hIcc, hsrc⟩
   have hd := tendsto_fderiv_apply_of_tendstoUniformlyOn_loopC1Dist hIcc hconv
-    (continuousAt_deriv_extChartAt_comp hX t₀) (1, 0)
+    (hX.continuousAt_deriv_extChartAt_comp t₀) (1, 0)
   rw [zero_smul, ← deriv_const (0 : ℝ) (φ (X t₀))] at hd
   have hlim := cov.tendsto_alongCurve_of_tendsto_deriv (c := fun p s ↦ U (s, p.2)) (τ := Prod.fst)
     (c₀ := fun _ ↦ X t₀) (τ₀ := 0) (Eventually.of_forall fun p ↦

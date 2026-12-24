@@ -137,6 +137,8 @@ and `TangentBundle.mem_chart_source_iff`.
   `w • deriv m`, by `MDifferentiableAt.mfderiv_apply_eq_smul_deriv_of_eventuallyEq_slice`, which
   combines it with Tau Ceti's `DifferentiableAt.fderiv_restrictScalars_eq_smul_deriv`.
   The slice of the inverse chart is continuous (`continuousAt_extChartAt_symm_slice`).
+* `ContMDiff.continuousAt_deriv_extChartAt_comp`: the derivative of a `C¹` curve, read in the
+  extended chart at its point at `t₀`, is continuous at `t₀`.
 
 ## References
 
@@ -670,5 +672,19 @@ theorem MDifferentiableAt.mfderiv_apply_eq_smul_deriv_of_eventuallyEq_slice [J'.
     hm.fderiv_restrictScalars_eq_smul_deriv 𝕜]
 
 end Slice
+
+section CurveDeriv
+
+/-- The derivative of a `C¹` curve read in the extended chart at one of its points `γ t₀` is
+continuous at `t₀`. -/
+theorem ContMDiff.continuousAt_deriv_extChartAt_comp [IsManifold I 1 M] {γ : 𝕜 → M}
+    (hγ : ContMDiff 𝓘(𝕜) I 1 γ) (t₀ : 𝕜) :
+    ContinuousAt (deriv (extChartAt I (γ t₀) ∘ γ)) t₀ := by
+  have hO : IsOpen (γ ⁻¹' (extChartAt I (γ t₀)).source) :=
+    (isOpen_extChartAt_source _).preimage hγ.continuous
+  exact ((hγ.contDiffOn_extChartAt_comp _).continuousOn_deriv_of_isOpen hO le_rfl).continuousAt
+    (hO.mem_nhds (mem_extChartAt_source _))
+
+end CurveDeriv
 
 end
