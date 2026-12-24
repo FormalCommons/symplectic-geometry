@@ -163,16 +163,17 @@ private theorem continuousAt_sectionInChart_segmentSphereTerm (α : A) :
     (v.isSmoothFamily_sphere.contMDiff_apply_left ⟨⟨a, ha⟩, z⟩).mdifferentiableAt (by simp)
   -- The family of linear maps `f ↦ T (γ τ) ∘ markTerm f`, continuous at `0` on each vector.
   let c : ℝ → α.val.2.E →ₗ[ℝ] ℂ →L[ℝ] E := fun τ ↦
-    { toFun := fun f ↦ T (γ τ) ∘L
-        x.markTerm w α f (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) pz (γ τ)
-      map_add' := fun f f' ↦ ContinuousLinearMap.ext fun u ↦ by
-        rw [markTerm_add]
-        exact map_add (T (γ τ)) _ _
-      map_smul' := fun r f ↦ ContinuousLinearMap.ext fun u ↦ by
-        rw [markTerm_smul]
-        exact map_smul (T (γ τ)) r _ }
+    (ContinuousLinearMap.compL ℝ ℂ E E (T (γ τ))).toLinearMap ∘ₗ
+      x.markTermLinearMap w α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) pz (γ τ)
+  -- `c τ f` is `T (γ τ)` after the mark term of `f`, which `simp` does not see through the
+  -- tangent spaces.
+  have hc (τ : ℝ) (f : α.val.2.E) : c τ f =
+      T (γ τ) ∘L x.markTerm w α f (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) pz (γ τ) :=
+    congrArg (fun g ↦ T (γ τ) ∘L g) (x.markTermLinearMap_apply w α _ _ pz _ f)
   refine (ContinuousAt.linearMap_apply (L := c)
-    (fun f ↦ (v.hasDerivAt_markTerm w α f hγd pz).continuousAt)
+    (fun f ↦ by
+      simp only [hc]
+      exact (v.hasDerivAt_markTerm w α f hγd pz).continuousAt)
     ((continuous_apply α).comp v.contDiff_e.continuous).continuousAt).congr ?_
   filter_upwards [StableMap.sectionInChart_eventuallyEq_continuousLinearMapAt_comp_self
     (I := I) (C := fun _ : {a // a ∉ range x.domain.cylinders} ↦ OnePoint ℂ)
@@ -182,9 +183,7 @@ private theorem continuousAt_sectionInChart_segmentSphereTerm (α : A) :
         (fun z' ↦ (x.markTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z'
           (v.u τ (x.domain.spherePoint p.1.prop p.2))).toLinearMap) p.1.val p.2))
     (z := ⟨⟨a, ha⟩, z⟩) hγd.continuousAt] with τ hτ
-  rw [hτ]
-  simp only [c, LinearMap.coe_mk, AddHom.coe_mk,
-    TrajectoryDomain.segmentSphereTerm_of_mem _ hvs]
+  rw [hτ, hc, TrajectoryDomain.segmentSphereTerm_of_mem _ hvs]
   rfl
 
 /-- **The differential plus the regular terms on a sphere is continuous in a chart along a

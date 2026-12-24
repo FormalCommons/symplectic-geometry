@@ -8,8 +8,9 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MarkTerm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.FirstOrder
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.SimplexCoordDeriv
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereFrozenDeriv
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SimplexCoordDeriv
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereFrozenTerm
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereMarkDeriv
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 
@@ -22,9 +23,11 @@ On a sphere `a` of a thickened Floer trajectory `x`, freeze the structure at
 `a` is the linearized operator of the frozen inhomogeneous term plus a term of finite rank, which
 depends on the variation only through its values at the extra marks of the data, the velocity of
 the starting points of the flow lines and the velocity of the vectors of the obstruction spaces.
-This file defines that term; it is the Floer counterpart of `StableMap.ThickenedMap.extraMarks`,
-`StableMap.ThickenedMap.markVelocity` and `StableMap.ThickenedMap.splittingTerm`, whose
-definitions and proofs it follows.
+This file defines that term and proves the splitting; it is the Floer counterpart of
+`StableMap.ThickenedMap.extraMarks`, `StableMap.ThickenedMap.markVelocity`,
+`StableMap.ThickenedMap.splittingTerm` and
+`StableMap.ThickenedMap.linearization_regPerturbation_eq`, whose definitions and proofs it
+follows.
 
 ## Main definitions and results
 
@@ -45,6 +48,15 @@ definitions and proofs it follows.
   `x.e α` in the direction `markVelocity x α (vs, ċ)`; its smoothness on the sphere
   (`contMDiff_sphereFiniteTerm`) and the complex antilinearity of its values
   (`isComplexAntilinear_sphereFiniteTerm`).
+* `Floer.ThickenedTrajectory.Variation.sectionDeriv_sphereOperatorOfTerms_regSphereTerm_eq`:
+  along a variation `v`, the derivative at `τ = 0` of the thickened operator on `a` with the
+  structure frozen at `J_a` and the regular terms moving is
+  `inhomogeneousLinearizedCauchyRiemannOperator` of the frozen term `x.sphereFrozenTerm ha x.e`,
+  read through `fiberEquiv`, plus `sphereFiniteTerm` of the variation of `v.u` at the extra
+  marks, of `deriv v.c 0` and of `deriv v.e 0`. The operator splits into the frozen operator,
+  whose derivative is `ThickenedTrajectory.sectionDeriv_sphereFrozen_eq`, and the antilinear
+  parts of the mark terms, whose derivative is `Variation.sectionDeriv_sphereMarkTerms`; the
+  chart readings of both are differentiable, so `StableMap.sectionDeriv_add` applies.
 
 The smoothness of the reading of the mark term on the sphere is
 `ThickenedTrajectory.contMDiff_segmentSphereTerm_markTermIn_tangentBundle`, in
@@ -262,6 +274,76 @@ theorem isComplexAntilinear_sphereFiniteTerm (z : OnePoint ℂ)
   rw [sphereFiniteTerm_apply, LinearMap.coe_toContinuousLinearMap]
   exact isComplexAntilinear_complexAntilinearPart (AlmostComplexStructure.square_neg _)
     (AlmostComplexStructure.square_neg _) _
+
+/-! ### The sphere derivative at a frozen structure -/
+
+variable {x w ha} in
+open scoped ContDiff in
+/-- **The sphere derivative at a frozen structure.** Let `v` be a variation of a thickened
+trajectory `x`, `a` a sphere of its domain, `J_a` the structure of the flow line at the point of
+attachment of `a`, `f` a smooth map that agrees with `x.u` on the sphere, and `ξ` the section of
+`J_a.pullbackComplexStructure f` whose reading through `fiberEquiv` is the variation of `v.u` on
+the sphere. At the point `z` of `a`, the derivative at `τ = 0` (`StableMap.sectionDeriv`, on the
+sphere components) of the thickened operator on `a` with the flow lines of `x`, so with the
+structure `J_a` fixed, and with the regular terms of the vectors `v.e τ` at the map `v.u τ` and
+the simplex coordinate of the flow lines `v.flowLine τ`, is the linearized operator at `f` of the
+inhomogeneous equation of the frozen term `x.sphereFrozenTerm ha x.e`, applied to `ξ` and read
+through `fiberEquiv`, plus the finite term `x.sphereFiniteTerm w ha z` of the variation of `v.u`
+at the extra marks, of `deriv v.c 0` and of `deriv v.e 0`. -/
+theorem Variation.sectionDeriv_sphereOperatorOfTerms_regSphereTerm_eq (v : x.Variation)
+    {f : C^∞⟮𝓘(ℝ, ℂ), OnePoint ℂ; I, M⟯} (hf : ∀ y, f y = x.u (x.domain.spherePoint ha y))
+    {ξ : ∀ y, ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+      (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure f).Fiber y}
+    (hξ : ∀ y, ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+      (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
+        f).fiberEquiv y (ξ y) =
+      StableMap.variation I (C := fun _ : {a // a ∉ range x.domain.cylinders} ↦ OnePoint ℂ)
+        (fun τ z' ↦ v.u τ (x.domain.spherePoint z'.1.prop z'.2)) ⟨⟨a, ha⟩, y⟩)
+    (z : OnePoint ℂ) (ζ : TangentSpace 𝓘(ℝ, ℂ) z) :
+    StableMap.sectionDeriv (I := I) (C := fun _ : {a // a ∉ range x.domain.cylinders} ↦ OnePoint ℂ)
+      (fun τ z' ↦ v.u τ (x.domain.spherePoint z'.1.prop z'.2))
+      (fun τ z' ↦ x.domain.sphereOperatorOfTerms σ (v.u τ) x.flowLine z'.1.prop z'.2
+        fun α ↦ x.regSphereTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ))
+          z'.1.prop z'.2)
+      ⟨⟨a, ha⟩, z⟩ ζ =
+      HAdd.hAdd (α := TangentSpace I (x.u (x.domain.spherePoint ha z)))
+        (β := TangentSpace I (x.u (x.domain.spherePoint ha z)))
+        (((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+          (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
+            f).fiberEquiv z
+          (inhomogeneousLinearizedCauchyRiemannOperator f
+            (σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+              (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1))
+            (x.sphereFrozenTerm ha x.e) ξ z ζ))
+        (x.sphereFiniteTerm w ha z
+          ((fun z' ↦ (mfderiv 𝓘(ℝ) I (fun τ ↦ v.u τ z') 0 : ℝ →L[ℝ] E) 1, deriv v.c 0),
+            deriv v.e 0) ζ) := by
+  have hu : ContinuousAt (fun τ ↦ v.u τ (x.domain.spherePoint ha z)) 0 :=
+    (v.contMDiff_u_apply (x.domain.spherePoint ha z)).continuous.continuousAt
+  -- At the point, the operator is the frozen operator plus the antilinear parts of the mark
+  -- terms, whose derivatives are `sectionDeriv_sphereFrozen_eq` and `sectionDeriv_sphereMarkTerms`.
+  have hsplit := StableMap.sectionDeriv_add (I := I)
+    (u := fun τ (z' : Σ _ : {a // a ∉ range x.domain.cylinders}, OnePoint ℂ) ↦
+      v.u τ (x.domain.spherePoint z'.1.prop z'.2)) (z := ⟨⟨a, ha⟩, z⟩) hu
+    (differentiableAt_sectionInChart_sphereFrozen ha v z)
+    (v.hasDerivAt_sectionInChart_sphereMarkTerms w ha z).differentiableAt
+  refine (congrArg (fun L ↦ L ζ) ((StableMap.sectionDeriv_congr_of_eventuallyEq
+    (Filter.Eventually.of_forall fun τ ↦ ?_)).trans hsplit)).trans ?_
+  · simp only [TrajectoryDomain.sphereOperatorOfTerms_def, regSphereTerm_def, map_add,
+      Finset.sum_add_distrib, add_assoc]
+  rw [add_apply, sectionDeriv_sphereFrozen_eq ha v hf hξ z ζ,
+    v.sectionDeriv_sphereMarkTerms w ha z]
+  simp only [v.pi_markDirectionL_comp_fderiv_displacement_apply_one]
+  refine (add_assoc _ _ _).trans (congrArg (HAdd.hAdd _) ?_)
+  rw [sphereFiniteTerm_apply]
+  -- Over `ℂ →ₗ[ℝ] E`, which the tangent spaces of the statement unfold to, the antilinear part
+  -- of a sum of terms is the sum of their antilinear parts.
+  have key (Φ : (ℂ →ₗ[ℝ] E) →ₗ[ℝ] ℂ →ₗ[ℝ] E) (P S : A → ℂ →ₗ[ℝ] E) (ζ' : ℂ) :
+      ∑ d, Φ (P d) ζ' + LinearMap.toContinuousLinearMap (∑ d, Φ (S d)) ζ' =
+        LinearMap.toContinuousLinearMap (Φ (∑ d, (P d + S d))) ζ' := by
+    simp only [map_sum, map_add, Finset.sum_add_distrib, sum_apply, add_apply,
+      LinearMap.coe_toContinuousLinearMap']
+  exact key _ _ _ ζ
 
 end ThickenedTrajectory
 

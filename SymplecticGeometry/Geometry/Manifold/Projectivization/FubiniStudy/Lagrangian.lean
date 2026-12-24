@@ -17,6 +17,7 @@ import SymplecticGeometry.Geometry.Symplectic.Lagrangian.Submersion
 import TauCeti.Algebra.AddCircle
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import TauCeti.Analysis.SpecialFunctions.Complex.Exp.RealParameter
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Lagrangian submanifolds of `ℂPⁿ`
@@ -208,9 +209,8 @@ theorem mfderiv_cliffordTorusLift_comp_coe_apply (t : Fin n → ℝ)
     simp only [ContinuousLinearMap.pi_apply, ContinuousLinearMap.smulRight_apply,
       Complex.real_smul, hℓ]
     ring
-  rw [← TauCeti.Manifold.mfderiv_subtype_val_comp_apply, hval, mfderiv_eq_fderiv, hd.fderiv, hz]
-  -- The identifications `NormedSpace.fromTangentSpace` of tangent spaces of normed spaces with
-  -- the spaces are the identity.
+  rw [← TauCeti.Manifold.mfderiv_subtype_val_comp_apply, hval, mfderiv_eq_fderiv_apply, hd.fderiv,
+    hz]
   exact hcalc a
 
 /-- The Clifford torus is injective. -/
