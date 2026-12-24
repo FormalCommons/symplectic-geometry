@@ -80,10 +80,10 @@ The main example is the negative gradient flow of a function in the box chart at
   the set of points whose forward orbit stays near `c`, uniformly over a compact set of times.
 * `Flow.eventually_forall_comp_comp_symm_mem_of_nonpos`: the same for the set of points whose
   backward orbit stays near `c`.
-* `Flow.exists_semiflow_prod_of_isCompl`: a flow fixing `c`, read through `q` on `Eₛ × Eᵤ`, is a
-  semiflow on every small box, continuous in time and point together for `|t| ≤ 1`, whose
-  time-`s` maps, `|s| ≤ 1`, keep both axes, and which is the flow read on `Eₛ × Eᵤ` at every
-  time at which it stays in the box.
+* `Flow.exists_prod_comp_comp_symm_of_isCompl`: a flow fixing `c`, read through `q` on
+  `Eₛ × Eᵤ`, is on every small box the identity at time `0` with the group law across signs,
+  continuous in time and point together for `|t| ≤ 1`; its time-`s` maps, `|s| ≤ 1`, keep both
+  axes, and it is the flow read on `Eₛ × Eᵤ` at every time at which it stays in the box.
 
 ## References
 
@@ -237,7 +237,7 @@ section Splitting
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
   {M : Type*} [TopologicalSpace M]
-/-- **A flow read on a splitting of a chart is a semiflow on every small box.** Let `φ` be a flow
+/-- **A flow read on a splitting of a chart.** Let `φ` be a flow
 on `M` fixing `c`, `q` a partial homeomorphism from `M` to a finite-dimensional real normed space
 `V` with `c` in its source and `q c = 0`, and `Eₛ`, `Eᵤ` complementary subspaces of `V` such that
 near `0`, for every `t ∈ [-1, 1]`, the time-`t` map `q ∘ φ t ∘ q.symm` maps the points of `Eₛ`
@@ -252,7 +252,7 @@ the box `closedBall 0 r ×ˢ closedBall 0 r`, for every small enough `r > 0`:
 * for every real `t` and every `x` in the box with `Φ t x` in the box, `φ t` keeps
   `q.symm (x.1 + x.2)` in the source of `q`, and `(Φ t x).1 + (Φ t x).2` is the image of
   `x.1 + x.2` under the time-`t` map read through `q`. -/
-theorem exists_semiflow_prod_of_isCompl (φ : Flow ℝ M) {c : M}
+theorem exists_prod_comp_comp_symm_of_isCompl (φ : Flow ℝ M) {c : M}
     (hφc : ∀ s, φ s c = c) {q : OpenPartialHomeomorph M V} (hcq : c ∈ q.source) (hqc : q c = 0)
     {Eₛ Eᵤ : Submodule ℝ V} (hE : IsCompl Eₛ Eᵤ)
     (hs : ∀ᶠ z in 𝓝 0, ∀ t ∈ Icc (-1 : ℝ) 1, z ∈ Eₛ → (q ∘ φ t ∘ q.symm) z ∈ Eₛ)

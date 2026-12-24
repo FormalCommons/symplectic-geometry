@@ -37,7 +37,7 @@ is shared with the regular terms of the regular locus:
   the cylinder at the point `Complex.cylinderExp (s, t)`, composed with the differential of these
   coordinates (`OnePoint.cylinderExpDeriv`); so it is zero unless `a ≤ i < b`.
 
-Both readings are additive in the family and vanish for the zero family.
+Both readings are additive and homogeneous in the family, and vanish for the zero family.
 
 Write `D.segmentMap a b h u c` (`SymplecticGeometry.Floer.TrajectoryDomain.segmentMap`) for the map
 `u` read on the normalization of the segment, with the value `c` at the points outside the
@@ -66,6 +66,9 @@ Each term agrees with the pullback along `segmentMap`
 `SymplecticGeometry.Floer.ThickeningDatum.spherePerturbation_of_mem`), vanishes off the segment
 and for `e = 0`, and a sum of terms over finitely many data is the sum over those whose segment
 contains the cylinder (`SymplecticGeometry.Floer.ThickeningDatum.sum_cylinderPerturbation`).
+Each term is additive and homogeneous in `e`
+(`SymplecticGeometry.Floer.ThickeningDatum.cylinderPerturbation_add`,
+`SymplecticGeometry.Floer.ThickeningDatum.cylinderPerturbation_smul`, and the same for spheres).
 The terms are invariant under the group of the chart: replacing `e` by
 `α.ρ (α.permEquiv γ) e` and `φ` by an isomorphism, from the segment with any marking, that acts as
 `φ` followed by `α.chart.fibreIso γ b₀` does not change them
@@ -195,6 +198,12 @@ theorem segmentCylinderTerm_add (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
       D.segmentCylinderTerm h f i p + D.segmentCylinderTerm h g i p := by
   rw [segmentCylinderTerm_def, segmentCylinderTerm_def, segmentCylinderTerm_def,
     segmentSphereTerm_add, LinearMap.add_comp]
+
+/-- The reading on a cylinder is homogeneous in the family. -/
+theorem segmentCylinderTerm_smul (c : ℝ) (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
+    D.segmentCylinderTerm h (fun z ↦ c • f z) i p = c • D.segmentCylinderTerm h f i p := by
+  rw [segmentCylinderTerm_def, segmentCylinderTerm_def, segmentSphereTerm_smul,
+    LinearMap.smul_comp]
 
 end TrajectoryDomain
 
@@ -344,6 +353,23 @@ theorem spherePerturbation_zero (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (�
     α.spherePerturbation h m 0 φ u hv z = 0 := by
   simp only [spherePerturbation_def, map_zero, ZeroMemClass.coe_zero, CurveChart.pullback_zero,
     TrajectoryDomain.segmentSphereTerm_zero]
+
+/-- The perturbation term on a cylinder is additive in the vector. -/
+theorem cylinderPerturbation_add (e e' : α.E)
+    (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) (u : D.punctured → M)
+    (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
+    α.cylinderPerturbation h m (e + e') φ u i p =
+      α.cylinderPerturbation h m e φ u i p + α.cylinderPerturbation h m e' φ u i p := by
+  simp only [cylinderPerturbation_def, map_add, Submodule.coe_add, CurveChart.pullback_add]
+  exact TrajectoryDomain.segmentCylinderTerm_add _ _ _ _
+
+/-- The perturbation term on a cylinder is homogeneous in the vector. -/
+theorem cylinderPerturbation_smul (c : ℝ) (e : α.E)
+    (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) (u : D.punctured → M)
+    (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
+    α.cylinderPerturbation h m (c • e) φ u i p = c • α.cylinderPerturbation h m e φ u i p := by
+  simp only [cylinderPerturbation_def, map_smul, Submodule.coe_smul, CurveChart.pullback_smul]
+  exact TrajectoryDomain.segmentCylinderTerm_smul _ _ _ _
 
 /-- The perturbation term on a sphere is additive in the vector. -/
 theorem spherePerturbation_add (e e' : α.E)
