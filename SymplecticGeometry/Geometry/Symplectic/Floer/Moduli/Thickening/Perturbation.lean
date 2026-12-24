@@ -37,9 +37,10 @@ is shared with the regular terms of the regular locus:
   the cylinder at the point `Complex.cylinderExp (s, t)`, composed with the differential of these
   coordinates (`OnePoint.cylinderExpDeriv`); so it is zero unless `a ≤ i < b`.
 
-Both readings are additive and homogeneous in the family, and vanish for the zero family; the
-reading on a sphere is bundled as a linear map of the family
-(`SymplecticGeometry.Floer.TrajectoryDomain.segmentSphereTermLinearMap`).
+Both readings are additive and homogeneous in the family, and vanish for the zero family; each
+is bundled as a linear map of the family
+(`SymplecticGeometry.Floer.TrajectoryDomain.segmentSphereTermLinearMap`,
+`SymplecticGeometry.Floer.TrajectoryDomain.segmentCylinderTermLinearMap`).
 A family that vanishes near a point `z₀` of a cylinder is read on it as zero for `s` eventually
 along any filter along which the coordinates `Complex.cylinderExp (s, t)` tend to `z₀`
 (`SymplecticGeometry.Floer.TrajectoryDomain.eventually_segmentCylinderTerm_eq_zero`); so a family
@@ -260,6 +261,22 @@ theorem segmentCylinderTerm_smul (c : ℝ) (i : Fin (D.length + 1)) (p : ℝ × 
     D.segmentCylinderTerm h (fun z ↦ c • f z) i p = c • D.segmentCylinderTerm h f i p := by
   rw [segmentCylinderTerm_def, segmentCylinderTerm_def, segmentSphereTerm_smul,
     LinearMap.smul_comp]
+
+variable (h) in
+/-- The reading on the cylinder `i` of `D` at the point with coordinates `p`
+(`segmentCylinderTerm`), as a linear map of the family (`segmentCylinderTerm_add`,
+`segmentCylinderTerm_smul`). -/
+def segmentCylinderTermLinearMap (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
+    (∀ z : Σ _ : (D.segment a b h).V, OnePoint ℂ, TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] W) →ₗ[ℝ]
+      (ℝ × ℝ) →ₗ[ℝ] W where
+  toFun f := D.segmentCylinderTerm h f i p
+  map_add' f g := segmentCylinderTerm_add f g i p
+  map_smul' c f := segmentCylinderTerm_smul f c i p
+
+@[simp]
+theorem segmentCylinderTermLinearMap_apply (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
+    D.segmentCylinderTermLinearMap h i p f = D.segmentCylinderTerm h f i p :=
+  (rfl)
 
 /-- **A family vanishing near a point of a cylinder is read as zero along a filter of
 coordinates converging to it.** Let `f j` be a family of linear maps on the segment for each index

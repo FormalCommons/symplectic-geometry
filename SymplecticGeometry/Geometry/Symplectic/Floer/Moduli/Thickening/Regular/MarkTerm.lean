@@ -85,7 +85,10 @@ many values: `u` at the point and at the extra marks, `s` at the extra marks. Fo
   along `w α` (`CurveChart.pullbackIsoDeriv`) in that direction, composed with the differential
   of `x.φ α` at `z`. It is the value at that direction of the mark term in a direction,
   `Floer.ThickenedTrajectory.markTermIn x w α e z y`, continuous and linear in the direction
-  (`markTerm_eq_markTermIn`).
+  (`markTerm_eq_markTermIn`). Like the perturbation itself, it vanishes near each node and mark of
+  the segment, at every target point
+  (`Floer.ThickenedTrajectory.eventually_markTermIn_eq_zero_of_notMem_punctured`), by
+  `SymplecticGeometry.CurveChart.eventually_pullbackIsoDeriv_eq_zero`.
 * `Floer.ThickenedTrajectory.regCylinderTerm` and `Floer.ThickenedTrajectory.regSphereTerm`: the
   frozen terms at the fixed `x.φ α` plus the mark term, read on the components of the domain
   as the frozen terms are (`Floer.TrajectoryDomain.segmentCylinderTerm`,
@@ -582,6 +585,33 @@ theorem markTermIn_apply (e : α.val.2.E)
       (α.val.2.chart.pullbackIsoDeriv (α.val.2.perturbation e).val (w α) (x.φ α z) y d).comp
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z) :=
   (rfl)
+
+open scoped Topology in
+/-- **The mark term in a direction vanishes near the punctures.** Near a point `z₀` of the
+normalization of the segment of `α` whose class is not in the punctured domain of the segment,
+the mark term of `e` in a direction is zero at every target point: `z₀` is a node or a mark of
+the segment (`TrajectoryDomain.mem_nodeSet_or_eq_mk_marking_point_of_notMem_punctured`), so its
+image under `x.φ α` is a node or a mark of the fibre, near which the perturbation vanishes
+(`CurveChart.perturbationForms_le_relativeFormsVanishingNear`), and with it its derivative in the
+marks (`CurveChart.eventually_pullbackIsoDeriv_eq_zero`). -/
+theorem eventually_markTermIn_eq_zero_of_notMem_punctured (e : α.val.2.E)
+    {z₀ : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ}
+    (hz₀ : Quotient.mk _ z₀ ∉
+      (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).punctured) :
+    ∀ᶠ z in 𝓝 z₀, ∀ y : M, x.markTermIn w α e z y = 0 := by
+  have hc := α.val.2.chart.continuous_pointOf (x.φ α)
+  have h0 := (CurveChart.eventually_pullbackIsoDeriv_eq_zero (w := w α)
+    (α.val.2.chart.perturbationForms_le_relativeFormsVanishingNear
+      (α.val.2.perturbation e).property)).filter_mono (nhds_le_nhdsSet
+        (α.val.2.chart.fibreHomeomorph_mk_mem_nodes_union_markSet (x.φ α)
+          ((x.domain.segment (x.start α) (x.stop α)
+            (x.start_lt_stop α)).mem_nodeSet_or_eq_mk_marking_point_of_notMem_punctured
+              hz₀ |>.imp_right fun ⟨l, hl⟩ ↦ ⟨l, by rw [hl, x.marking_point_inl α]⟩)))
+  rw [← CurveChart.pointOf_def] at h0
+  filter_upwards [hc.continuousAt.preimage_mem_nhds h0] with z hz y
+  refine ContinuousLinearMap.ext fun d ↦ ?_
+  rw [markTermIn_apply, hz (x.φ α z) (CurveChart.pointOf_def ..).symm y]
+  exact ContinuousLinearMap.zero_comp _
 
 /-- The mark term is the mark term in the direction of the motion of the extra marks
 (`ThickenedTrajectory.markDirection`). -/

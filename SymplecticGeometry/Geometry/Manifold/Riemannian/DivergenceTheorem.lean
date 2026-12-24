@@ -37,8 +37,8 @@ supported field `g X`.
 
 ## References
 
-* J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Graduate Texts in Mathematics 176,
-  Springer, 2018, Chapter 2 (the divergence theorem).
+* [J. M. Lee, *Introduction to Riemannian Manifolds*][Lee2018], 2nd ed., Graduate Texts in
+  Mathematics 176, Springer, 2018, Chapter 2 (the divergence theorem).
 -/
 
 public section
