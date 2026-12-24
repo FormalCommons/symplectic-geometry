@@ -57,8 +57,13 @@ stable with the kept marks it is the identity
 (`StableCurve.TreeCurve.forget_fiberHomeomorph_of_isStable_reindex`). As graphs are compact, the
 image of the closure is the closure of the image, so forgetting marks, times the identity of the
 target, carries the graph onto the graph with fewer marks
-(`MarkedPreTrajectory.graph_restrictMarks`). None of this uses the Floer equations; the marked
-Floer trajectories of `SymplecticGeometry.Floer.MarkedTrajectory` keep and add marks through it.
+(`MarkedPreTrajectory.graph_restrictMarks`). The markings of two marked pre-trajectories
+with isomorphic pre-trajectories merge, through the isomorphism of domains, into one marking of
+the domain of the first with which it stays stable
+(`MarkedPreTrajectory.exists_extendMarks_of_iso`, from
+`TauCeti.NodalGluing.Marking.exists_reindex_sumMap_eq_and_eq`). None of this uses the Floer
+equations; the marked Floer trajectories of `SymplecticGeometry.Floer.MarkedTrajectory` keep
+and add marks through it.
 
 Every trajectory domain has extra marks with which it is stable, and they can be made to pass
 through any finite set of points of its normalization that are neither flag points nor marks of
@@ -124,6 +129,9 @@ tree of spheres of the domain): three new marks on every component are enough.
 * `SymplecticGeometry.Floer.MarkedPreTrajectory.exists_restrictMarks_eq`: a marked pre-trajectory
   whose marked domain is isomorphic to a stable tree with more marks, with those forgotten, is the
   marked pre-trajectory with fewer marks of one whose marked domain has the point of that tree.
+* `SymplecticGeometry.Floer.MarkedPreTrajectory.exists_extendMarks_of_iso`: the markings of two
+  marked pre-trajectories with isomorphic pre-trajectories merge into one marking of the domain
+  of the first.
 
 ## References
 
@@ -940,6 +948,50 @@ theorem exists_restrictMarks_eq (y : MarkedPreTrajectory σ γx γy β m)
     restrictMarks_extendMarks hPy hPC _, ?_⟩
   simp only [markedDomain_extendMarks]
   exact ((TreeCurve.nonempty_iso_iff_toModuli_eq hC hPC).1 ⟨g⟩).symm
+
+/-- **Two markings of one pre-trajectory merge into one.** Let `x` and `x'` be marked
+pre-trajectories with `r` and `s` extra marks and `f` an isomorphism from the pre-trajectory of
+`x'` to that of `x`. Then there are embeddings `e : Fin r ↪ Fin k` and `e' : Fin s ↪ Fin k`, whose
+ranges cover `Fin k`, and a marking `R` of the domain of `x` labelled by `Fin 2 ⊕ Fin k`, with
+which the domain is stable, whose relabelling along `markLabelEmbedding e` is the marking of `x`,
+and whose relabelling along `markLabelEmbedding e'` is the marking of `x'` carried over by the
+isomorphism of domains of `f`. The marked domain of `x.extendMarks R hRe hst` stays stable when
+only the marks of the range of `markLabelEmbedding e'` are kept; with only those of the range of
+`markLabelEmbedding e`, it is the marked domain of `x`
+(`reindex_markedDomain_extendMarks`). -/
+theorem exists_extendMarks_of_iso {s : ℕ} (x : MarkedPreTrajectory σ γx γy β r)
+    (x' : MarkedPreTrajectory σ γx γy β s) (f : x'.toPreTrajectory ⟶ x.toPreTrajectory) :
+    ∃ (k : ℕ) (e : Fin r ↪ Fin k) (e' : Fin s ↪ Fin k)
+      (R : Marking x.domain.data (Fin 2 ⊕ Fin k))
+      (hRe : R.reindex (markLabelEmbedding e) = x.marking)
+      (hst : (x.domain.toTreeCurve.withMarking R).IsStable),
+      (∀ l, PreTrajectory.Iso.domainIso f (x'.marking.point l) =
+        (R.reindex (markLabelEmbedding e')).point l) ∧
+      ((x.extendMarks R hRe hst).markedDomain.reindex (markLabelEmbedding e')).IsStable ∧
+      ∀ t, (∃ i, e i = t) ∨ ∃ j, e' j = t := by
+  -- The extra marks of `R` are the points of the domain of `x` that carry an extra mark of `x` or
+  -- an extra mark of `x'` carried over by the isomorphism of domains `F`; an extra mark of `x` and
+  -- one of `x'` may sit at the same point, so `k` can be less than `r + s`.
+  set F := PreTrajectory.Iso.domainIso f
+  have hP (l : Fin 2) :
+      x.marking.point (.inl l) = (x'.marking.map F.toIso).point (.inl l) := by
+    rw [Marking.point_map, AuxiliaryIso.coe_toIso, x'.marking_point_inl, x.marking_point_inl]
+    exact (TreeCurve.Iso.apply_point _ l).symm
+  obtain ⟨k, e, e', R, hRe, hRe', he⟩ := x.marking.exists_reindex_sumMap_eq_and_eq _ hP
+  replace hRe : R.reindex (markLabelEmbedding e) = x.marking := hRe
+  have hRe'' (l) : F (x'.marking.point l) = (R.reindex (markLabelEmbedding e')).point l := by
+    rw [markLabelEmbedding, hRe', Marking.point_map, AuxiliaryIso.coe_toIso]
+  -- The domain with all these marks is stable, since it is with fewer of them.
+  have hst : (x.domain.toTreeCurve.withMarking R).IsStable := by
+    refine TreeCurve.IsStable.of_reindex (e := markLabelEmbedding e) ?_
+    rw [TreeCurve.reindex_withMarking, hRe]
+    exact x.isStable_markedDomain
+  refine ⟨k, e, e', R, hRe, hst, hRe'', ?_, he⟩
+  -- The domain with the marks `e' j` is isomorphic to the marked domain of `x'`.
+  rw [markedDomain_extendMarks, TreeCurve.reindex_withMarking]
+  exact (TreeCurve.Iso.mk' (C := x'.markedDomain)
+    (C' := x.domain.toTreeCurve.withMarking (R.reindex (markLabelEmbedding e'))) F.toIso
+    fun l ↦ by rw [AuxiliaryIso.coe_toIso]; exact hRe'' l).isStable_iff.1 x'.isStable_markedDomain
 
 end MarkedPreTrajectory
 

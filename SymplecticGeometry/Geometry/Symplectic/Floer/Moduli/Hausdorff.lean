@@ -82,8 +82,9 @@ Two classes with the same trajectory, with `r` and `s` extra marks, both come fr
 keeping some of its extra marks, and each of its extra marks is kept in one of the two
 (`markedModuli.exists_restrictMarks_eq_and_eq`). It is built on the domain of one representative,
 with the extra marks of the other carried over by the isomorphism of trajectories
-(`TauCeti.NodalGluing.Marking.map`) and the two sets of marks merged; since two such marks may
-sit at the same point, it can have fewer than `r + s` extra marks. Both this proof and that of
+(`TauCeti.NodalGluing.Marking.map`) and the two sets of marks merged
+(`MarkedPreTrajectory.exists_extendMarks_of_iso`); since two such marks may sit at the same
+point, it can have fewer than `r + s` extra marks. Both this proof and that of
 `MarkedTrajectory.exists_restrictMarks_eq` add marks to a marked trajectory: a marking of its
 domain that relabels to its marks, and with which the domain is stable, gives a marked trajectory
 with more extra marks (`MarkedTrajectory.extendMarks`), from which keeping the old marks gives
@@ -596,31 +597,10 @@ theorem exists_restrictMarks_eq_and_nonempty_iso (x : MarkedTrajectory σ γx γ
       (hz' : (z.markedDomain.reindex (markLabelEmbedding e')).IsStable),
       z.restrictMarks e hz = x ∧ Nonempty (x' ⟶ z.restrictMarks e' hz') ∧
         ∀ t, (∃ i, e i = t) ∨ ∃ j, e' j = t := by
-  -- `z` has the trajectory of `x`. Its extra marks are the points of the domain of `x` that carry
-  -- an extra mark of `x` or an extra mark of `x'` carried over by the isomorphism of domains `F`;
-  -- an extra mark of `x` and one of `x'` may sit at the same point, so `k` can be less than
-  -- `r + s`.
-  set F := PreTrajectory.Iso.domainIso f.hom
-  have hP (l : Fin 2) :
-      x.marking.point (.inl l) = (x'.marking.map F.toIso).point (.inl l) := by
-    rw [Marking.point_map, AuxiliaryIso.coe_toIso, x'.marking_point_inl, x.marking_point_inl]
-    exact (TreeCurve.Iso.apply_point _ l).symm
-  obtain ⟨k, e, e', R, hRe, hRe', he⟩ := x.marking.exists_reindex_sumMap_eq_and_eq _ hP
-  replace hRe : R.reindex (markLabelEmbedding e) = x.marking := hRe
-  have hRe'' (l) : F (x'.marking.point l) = (R.reindex (markLabelEmbedding e')).point l := by
-    rw [markLabelEmbedding, hRe', Marking.point_map, AuxiliaryIso.coe_toIso]
-  -- The domain with all these marks is stable, since it is with fewer of them.
-  have hst : (x.domain.toTreeCurve.withMarking R).IsStable := by
-    refine TreeCurve.IsStable.of_reindex (e := markLabelEmbedding e) ?_
-    rw [TreeCurve.reindex_withMarking, hRe]
-    exact x.isStable_markedDomain
-  -- The domain with the marks `e' j` is isomorphic to the marked domain of `x'`.
-  have hz' : ((x.extendMarks R hRe hst).markedDomain.reindex (markLabelEmbedding e')).IsStable := by
-    rw [toMarkedPreTrajectory_extendMarks, MarkedPreTrajectory.markedDomain_extendMarks,
-      TreeCurve.reindex_withMarking]
-    exact (TreeCurve.Iso.mk' (C := x'.markedDomain)
-      (C' := x.domain.toTreeCurve.withMarking (R.reindex (markLabelEmbedding e'))) F.toIso
-      fun l ↦ by rw [AuxiliaryIso.coe_toIso]; exact hRe'' l).isStable_iff.1 x'.isStable_markedDomain
+  -- `z` has the trajectory of `x`, with the merged marks (`exists_extendMarks_of_iso`).
+  obtain ⟨k, e, e', R, hRe, hst, hRe'', hz', he⟩ :=
+    x.toMarkedPreTrajectory.exists_extendMarks_of_iso x'.toMarkedPreTrajectory f.hom
+  rw [← toMarkedPreTrajectory_extendMarks] at hz'
   have hz : ((x.extendMarks R hRe hst).markedDomain.reindex (markLabelEmbedding e)).IsStable := by
     rw [toMarkedPreTrajectory_extendMarks]
     exact MarkedPreTrajectory.isStable_reindex_markedDomain_extendMarks hRe hst
