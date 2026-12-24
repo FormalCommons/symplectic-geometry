@@ -203,10 +203,8 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
         (α.val.chart.pullbackIsoDeriv (α.val.perturbation f).val (w α) (x.φ α z) (u 0 z) v) := by
     rintro _ rfl v
     rw [hGa]
-    -- `antilinearPartComp` is continuous, since `F` is finite-dimensional.
     exact congrArg (fun L ↦ L v)
-      ((LinearMap.toContinuousLinearMap (x.antilinearPartComp α z (u 0 z)) :
-        (ℂ →L[ℝ] F) →L[ℝ] ℂ →L[ℝ] F).hasMFDerivAt.comp _ (CurveChart.hasMFDerivAt_pullback_iso
+      ((x.antilinearPartComp α z (u 0 z)).hasMFDerivAt.comp _ (CurveChart.hasMFDerivAt_pullback_iso
           (w := w α) (α.val.chart.perturbationForms_le_smoothRelativeForms
             (α.val.perturbation f).property) (x.φ α z) (u 0 z))).mfderiv
   refine congrArg _ ((key _ hy0 _).trans ((congrArg
