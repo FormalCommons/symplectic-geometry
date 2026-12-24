@@ -447,6 +447,20 @@ theorem markedDomain_restrictMarks
 
 variable [CompactSpace M] [T2Space M]
 
+open Filter in
+/-- **The forgotten marked domains converge.** If keeping the marks along `e` of classes `d i`
+whose kept marks are stable gives classes that tend to `c`, then the marked domains of the `d i`,
+with the marks outside the range of `markLabelEmbedding e` forgotten, tend to the marked domain of
+`c`. -/
+theorem tendsto_forget_markedDomain {ι : Type*} {l : Filter ι} {d : ι → markedModuli σ γx γy β r}
+    (hd : ∀ i, d i ∈ restrictMarksSet e) {c : markedModuli σ γx γy β m}
+    (hc : Tendsto (fun i ↦ restrictMarks ⟨d i, hd i⟩) l (𝓝 c)) :
+    Tendsto (fun i ↦ StableCurve.forget (markLabelEmbedding e) c.three_le_card
+      (markedDomain (d i))) l (𝓝 (markedDomain c)) :=
+  -- Keeping marks is forgetting them on the marked domains, which depend continuously on the class.
+  ((continuous_markedDomain.tendsto c).comp hc).congr fun i ↦
+    markedDomain_restrictMarks ⟨d i, hd i⟩
+
 /-- **The graph of a class with fewer marks.** On the classes whose kept marks are stable,
 forgetting marks on the universal curves along `(markLabelEmbedding e).optionMap`, times the
 identity of `M × S¹ × Δⁿ`, carries the graph of a class onto the graph of the class with only the

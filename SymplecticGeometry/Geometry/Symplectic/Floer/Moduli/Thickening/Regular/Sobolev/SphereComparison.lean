@@ -31,10 +31,11 @@ line.
   `z` of the sphere `a`, linear in `((vs, ċ), ė)`, the values `vs` of a variation at the extra
   marks, the directions `ċ` of the starting points of the flow lines and the directions `ė` of
   the vectors of the obstruction spaces: `x.sphereFiniteTerm w ha z` plus
-  `½ • (J̇ ∘L L₀ ∘L j)`, for `J̇` the derivative of the structure of the flow line in the direction
-  `ċ i` (`JHSimplex.flowStructureDeriv`), `L₀ = x.sphereDiffRegTerms w ha z` and `j` the
-  structure of the Riemann sphere at `z`. It is smooth on the sphere
-  (`contMDiff_sphereSplittingTerm`) and its values are complex antilinear
+  `x.sphereStructureTerm w ha (ċ i) z`, the term `½ • (J̇ ∘L L₀ ∘L j)` for `J̇` the derivative of
+  the structure of the flow line in the direction `ċ i` (`JHSimplex.flowStructureDeriv`),
+  `L₀ = x.sphereDiffRegTerms w ha z` and `j` the structure of the Riemann sphere at `z`, which is
+  linear in `ċ i` (`sphereStructureTerm_add`, `sphereStructureTerm_smul`). It is smooth on the
+  sphere (`contMDiff_sphereSplittingTerm`) and its values are complex antilinear
   (`isComplexAntilinear_sphereSplittingTerm`).
 * `Floer.ThickenedTrajectory.sphereLinearization_eq_add`: along a variation `v`, the sphere
   linearization at `z` is `inhomogeneousLinearizedCauchyRiemannOperator f J_a` of the frozen term,
@@ -53,7 +54,8 @@ line.
 
 ## Proof
 
-The sphere linearization is the derivative at the frozen structure plus `½ • (J̇ ∘L L₀ ∘L j)`
+The sphere linearization is the derivative at the frozen structure plus
+`x.sphereStructureTerm w ha (deriv v.c 0 i) z`
 (`Variation.sphereLinearization_eq_sectionDeriv_add`), and the derivative at the frozen structure
 is the inhomogeneous linearized operator plus `sphereFiniteTerm`
 (`Variation.sectionDeriv_sphereOperatorOfTerms_regSphereTerm_eq`). The map `x.u` solves the
@@ -123,13 +125,11 @@ def sphereSplittingTerm (z : OnePoint ℂ) :
     (x.sphereFiniteTerm w ha z Q)
     (x.sphereStructureTerm w ha (Q.1.2 (x.domain.attachedIndex a)) z)
   map_add' Q Q' := by
-    simp only [sphereStructureTerm_def, map_add, Prod.fst_add, Prod.snd_add, Pi.add_apply,
-      ContinuousLinearMap.add_comp, smul_add]
+    simp only [map_add, Prod.fst_add, Prod.snd_add, Pi.add_apply, sphereStructureTerm_add]
     abel
   map_smul' t Q := by
-    simp only [sphereStructureTerm_def, map_smul, Prod.smul_fst, Prod.smul_snd, Pi.smul_apply,
-      ContinuousLinearMap.smul_comp, RingHom.id_apply]
-    rw [smul_comm (2⁻¹ : ℝ) t]
+    simp only [map_smul, Prod.smul_fst, Prod.smul_snd, Pi.smul_apply, sphereStructureTerm_smul,
+      RingHom.id_apply]
     exact (smul_add t _ _).symm
 
 /-- The value of the term of finite rank on a sphere: the finite term at the frozen structure

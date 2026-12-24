@@ -60,9 +60,9 @@ class under forgetting marks.
 These follow `Floer.markedModuli.markedDomain`, `Floer.markedModuli.proj_fst_of_mem_graph`,
 `Floer.markedModuli.continuous_markedDomain`, `Floer.markedModuli.restrictMarksSet`,
 `Floer.markedModuli.restrictMarks`, `Floer.markedModuli.markedDomain_restrictMarks`,
-`Floer.markedModuli.graph_restrictMarks`, `Floer.markedModuli.isOpen_restrictMarksSet` and
-`Floer.markedModuli.continuous_restrictMarks`, also in that file, with the labels `pos` added to the
-set and to the graph.
+`Floer.markedModuli.tendsto_forget_markedDomain`, `Floer.markedModuli.graph_restrictMarks`,
+`Floer.markedModuli.isOpen_restrictMarksSet` and `Floer.markedModuli.continuous_restrictMarks`,
+also in that file, with the labels `pos` added to the set and to the graph.
 
 On `restrictMarksSet e`, the topology is induced by the class with fewer marks together with the
 point of the marked domain (`markedThickenedModuli.isInducing_restrictMarks_markedDomain`). The
@@ -566,6 +566,21 @@ theorem markedDomain_restrictMarks
   -- `markLabelEmbedding e` by definition (`MarkedPreTrajectory.markedDomain_restrictMarks`); a
   -- rewrite cannot change it, since the stability proof depends on it.
   exact (TreeCurve.toModuli_reindex _ _ x.isStable_markedDomain _).symm
+
+open Filter Topology in
+/-- **The forgotten marked domains converge.** If keeping the marks along `e` of classes `d i` in
+`restrictMarksSet e` gives classes that tend to `χ`, then the marked domains of the `d i`, with
+the marks outside the range of `markLabelEmbedding e` forgotten, tend to the marked domain of
+`χ`. -/
+theorem tendsto_forget_markedDomain {ι : Type*} {l : Filter ι}
+    {d : ι → markedThickenedModuli σ p q β h 𝔰 A r'} (hd : ∀ i, d i ∈ restrictMarksSet e)
+    {χ : markedThickenedModuli σ p q β h 𝔰 A m}
+    (hχ : Tendsto (fun i ↦ restrictMarks ⟨d i, hd i⟩) l (𝓝 χ)) :
+    Tendsto (fun i ↦ StableCurve.forget (markLabelEmbedding e) χ.three_le_card
+      (markedDomain (d i))) l (𝓝 (markedDomain χ)) :=
+  -- Keeping marks is forgetting them on the marked domains, which depend continuously on the class.
+  ((continuous_markedDomain.tendsto χ).comp hχ).congr fun i ↦
+    markedDomain_restrictMarks ⟨d i, hd i⟩
 
 /-- **The labels of the class with fewer marks**, sent by `e`, are the labels of the class
 (`MarkedThickenedTrajectory.comp_pos_restrictMarks`). -/

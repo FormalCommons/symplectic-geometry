@@ -150,10 +150,8 @@ theorem toModuli_forget_eq_markedDomain {ι : Type*} {l : Filter ι} [l.NeBot]
     (hdc : Tendsto (fun i ↦ restrictMarks ⟨d i, hd i⟩) l (𝓝 χ)) :
     (C.forget (markLabelEmbedding e)).toModuli (C.isStable_forget _ χ.three_le_card) =
       markedDomain χ :=
-  -- Keeping marks is forgetting them on the marked domains, which depend continuously on the class.
   TreeCurve.toModuli_forget_eq_of_tendsto hC hdC χ.three_le_card
-    (((continuous_markedDomain.tendsto χ).comp hdc).congr fun i ↦
-      markedDomain_restrictMarks ⟨d i, hd i⟩)
+    (tendsto_forget_markedDomain hd hdc)
 
 /-- **The forgotten limit is isomorphic to the marked domain of the limit.** Under the
 hypotheses of `toModuli_forget_eq_markedDomain`, for the class `mk x` of a marked thickened
@@ -189,13 +187,10 @@ theorem exists_strictMono_tendsto_markedDomain {e : Fin r' ↪ Fin k} {e' : Fin 
         markedDomain c₁ ∧
       (C.forget (markLabelEmbedding e')).toModuli (C.isStable_forget _ c₂.three_le_card) =
         markedDomain c₂ :=
-  -- Keeping marks is forgetting them on the marked domains, which depend continuously on the class.
   TreeCurve.exists_strictMono_tendsto_toModuli_of_tendsto_forget _ c₁.three_le_card
     c₂.three_le_card
-    (((continuous_markedDomain.tendsto c₁).comp h₁).congr fun ν ↦
-      markedDomain_restrictMarks ⟨d ν, hd ν⟩)
-    (((continuous_markedDomain.tendsto c₂).comp h₂).congr fun ν ↦
-      markedDomain_restrictMarks ⟨d ν, hd' ν⟩)
+    (tendsto_forget_markedDomain hd h₁)
+    (tendsto_forget_markedDomain hd' h₂)
 
 /-- **Two marked thickened limits of one sequence have the same thickened class.** Let `d ν` be
 classes of marked thickened trajectories with `k` extra marks in `restrictMarksSet e` and
