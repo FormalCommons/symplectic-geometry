@@ -76,6 +76,7 @@ public section
 noncomputable section
 
 open Set
+open Geometry.SimplicialComplex (Vertex)
 
 namespace SymplecticGeometry
 
@@ -184,8 +185,10 @@ theorem subcomplex_top :
 variable (X) in
 /-- The triangulation of a cell, with the subcomplexes of its strata, as a PL triangulation of the
 cell. The body is exposed so that its triangulation and subcomplexes are those of `X` by
-definition. -/
-@[expose]
+definition, and it is `instance_reducible`, so that `simp` sees the vertex type of
+`(refl X).triangulation` as that of `X.triangulation` and closes goals such as
+`(refl X).subcomplex s = X.subcomplex s`. -/
+@[expose, instance_reducible]
 def refl : X.PLTriangulation where
   triangulation := X.triangulation
   isPLMap_id := OrderedTriangulation.isPLMap_id _
@@ -221,17 +224,25 @@ variable {X}
 /-- A retriangulation `r` of the triangulation of a cell `X`, as a PL triangulation of `X`: the
 ordered triangulation that `r` gives, with the stratum subcomplexes of `r`. The body is exposed so
 that its triangulation and subcomplexes are `r.toOrderedTriangulation` and `stratumSubcomplex r` by
-definition. -/
-@[expose]
+definition. The vertex type of the triangulation is given as `Vertex r.complex`, the type that
+`stratumSubcomplex r` lives on, and the definition is `instance_reducible`, so that `simp` can
+close goals such as `(ofRetriangulation r).subcomplex s = stratumSubcomplex r s`. -/
+@[expose, instance_reducible]
 def ofRetriangulation (r : X.triangulation.Retriangulation) : X.PLTriangulation where
-  triangulation := r.toOrderedTriangulation
+  triangulation := { r.toOrderedTriangulation with ι := Vertex r.complex }
   isPLMap_id := r.isPLMap_id_symm
   subcomplex := stratumSubcomplex r
   subcomplex_le := stratumSubcomplex_le r
   stratum_le_iff x s := by
-    rw [X.stratum_le_iff x s, stratumSubcomplex_eq_subcomplexOver,
-      OrderedTriangulation.Retriangulation.mem_realizationPolyhedron_subcomplexOver_iff_e_symm_mem,
-      Homeomorph.apply_symm_apply]
+    have h : X.stratum x ≤ s ↔ r.toOrderedTriangulation.e.symm x ∈
+        AbstractSimplicialComplex.realizationPolyhedron r.toOrderedTriangulation.K
+          (stratumSubcomplex r s) := by
+      rw [X.stratum_le_iff x s, stratumSubcomplex_eq_subcomplexOver,
+        r.mem_realizationPolyhedron_subcomplexOver_iff_e_symm_mem,
+        Homeomorph.apply_symm_apply]
+    -- The goal states `h` for the triangulation of `ofRetriangulation r`, whose fields `K` and
+    -- `e` are those of `r.toOrderedTriangulation` by definition.
+    exact h
 
 variable (r : X.triangulation.Retriangulation)
 
