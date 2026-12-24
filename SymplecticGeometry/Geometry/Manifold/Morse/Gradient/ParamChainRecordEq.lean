@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainRecords
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLimits
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainRestPoints
 import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Unique
 
@@ -20,7 +21,8 @@ strictly between `f ye'` and `f xs'` record broken trajectories from `xs'` to `y
 (`BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains`). This file shows
 that when the two records agree, on levels that are dense in `Ioo (f ye') (f xs')` and none of
 which is a critical value of `f`, the two chains run along the same broken trajectory, and they
-break at the same boxes.
+break at the same boxes. Chains that run along the same broken trajectory and break at the same
+boxes then run along the same orbits, piece by piece.
 
 ## Main results
 
@@ -33,12 +35,28 @@ break at the same boxes.
   values of `f` at the critical points of the boxes strictly decrease, and lie strictly below
   `f xs` and above `f ye` at the ends that are not broken, then `c` and `c'` have box
   parameter `0` at the same boxes.
+* `SymplecticGeometry.BoxChainData.exists_exit_mem_unstableSet_inter_stableSet` and
+  `SymplecticGeometry.BoxChainData.exists_entrance_zero_mem_unstableSet_inter_stableSet`: chains
+  with box parameter `0` at the same boxes leave each box, and enter box `0` if `bs` is false,
+  with the same limits in both directions of time.
+* `SymplecticGeometry.BoxChainData.exists_negGradientFlow_eq_of_orbit_eq`: if `c` and `c'`
+  have box parameter `0` at the same boxes and run along broken trajectories with the same rest
+  points and components on the same orbits, then times `t` move the points of `c` onto those of
+  `c'` under the negative gradient flow, as `BoxChainData.Chains.flowMove` moves them, except at
+  the replaced ends.
 
 The first follows from the uniqueness of a broken trajectory with a given record on dense
 levels (`Flow.length_eq_of_chain_of_chain`, `Flow.eq_of_chain_of_chain`,
-`Flow.orbit_eq_of_chain_of_chain`). For the last, the rest points of the broken trajectory are
-`xs'`, `ye'` and the critical points of the boxes of parameter `0`
+`Flow.orbit_eq_of_chain_of_chain`). For the boxes of parameter `0`, the rest points of the broken
+trajectory are `xs'`, `ye'` and the critical points of the boxes of parameter `0`
 (`BoxChainData.range_eq_of_brokenTrajectory_replaceEnds`), for either chain.
+
+In `BoxChainData.exists_negGradientFlow_eq_of_orbit_eq`, each exit point, and the entrance point
+into box `0`, lies in an unstable and a stable set that only the boxes of parameter `0` determine
+(`BoxChainData.exit_mem_stableSet_of_lt`, `BoxChainData.exit_mem_unstableSet_of_le` and their
+companions), and two points with the same limits on the two broken trajectories lie on one orbit
+(`Flow.mem_orbit_of_chain_of_orbit_eq`). The entrance points into the later boxes follow, as both
+chains follow the flow.
 
 ## References
 
@@ -104,18 +122,13 @@ theorem exists_brokenTrajectory_orbit_eq_of_chainLevelPoints_eq (hΦ : D.ReadsFl
         ∀ m ∈ D.chainOrbits (D.replaceEnds bs be c'), (∀ t, negGradientFlow g hf t m = m) ∨
           ∃ j t, negGradientFlow g hf t (z' j) = m) ∧
       ∀ j, (negGradientFlow g hf).orbit (z j) = (negGradientFlow g hf).orbit (z' j) := by
-  have hcrit₁ : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit 0
-  have hcritₙ : D.c (n + 1) ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit (Fin.last n)
   have hstrict := fun y ↦ strictAnti_negGradientFlow (x := y) g hf
   -- The broken trajectories along the orbits of the two chains with replaced ends.
-  obtain ⟨hĉT, hĉpiece, hĉp, hĉr⟩ :=
-    hrun.replaceEnds_spec hΦ (D.followsFlow_of_mem_pieceChains hc) hcrit₁ hcritₙ
-  obtain ⟨hĉT', hĉpiece', hĉp', hĉr'⟩ :=
-    hrun'.replaceEnds_spec hΦ (D.followsFlow_of_mem_pieceChains hc') hcrit₁ hcritₙ
-  obtain ⟨k, x, z, hx0, hxl, hxc, hxne, hz, hzc, hcov⟩ :=
-    D.exists_brokenTrajectory_chainOrbits hĉT (fun j ↦ hcrit j) hĉpiece hĉp hĉr
+  obtain ⟨k, x, z, hx0, hxl, hxc, hxne, hz, hzc, hcov⟩ := D.exists_brokenTrajectory_chainOrbits
+    (hrun.replaceEnds_spec hΦ (D.followsFlow_of_mem_pieceChains hc) hcrit)
   obtain ⟨k', x', z', hx0', hxl', hxc', hxne', hz', hzc', hcov'⟩ :=
-    D.exists_brokenTrajectory_chainOrbits hĉT' (fun j ↦ hcrit j) hĉpiece' hĉp' hĉr'
+    D.exists_brokenTrajectory_chainOrbits
+      (hrun'.replaceEnds_spec hΦ (D.followsFlow_of_mem_pieceChains hc') hcrit)
   -- The common record is a point of a component of each broken trajectory on each level: it
   -- lies on the orbits of each chain with replaced ends, and on no rest point.
   have hw : ∀ i, f (D.chainLevelPoints c lv _ _ i) = lv i ∧
@@ -206,6 +219,190 @@ theorem param_eq_zero_iff_of_chainLevelPoints_eq (hΦ : D.ReadsFlow)
         exact hrun'.param_last_eq_zero rfl
     · exact hinj h1 ▸ hj
   exact ⟨key hrun' hr, key hrun hr.symm⟩
+
+/-- **Two chains that break at the same boxes leave each box with the same limits.** Let `c` and
+`c'` be chains through `n + 1` boxes that follow the flow (`BoxChainData.FollowsFlow`), which run
+along broken trajectories between the same ends (`BoxChainData.RunsAlongBroken` with the same
+`bs`, `be`, `xs`, `ye`), and which have box parameter `0` at the same boxes. Then their exit points
+from a box `j`, other than the last box if `be`, lie in the same unstable set and the same stable
+set of the negative gradient flow. -/
+theorem exists_exit_mem_unstableSet_inter_stableSet (hΦ : D.ReadsFlow)
+    {c c' : Chains M (n + 1)} (hfol : D.FollowsFlow c) (hfol' : D.FollowsFlow c')
+    {bs be : Bool} {xs ye : M} (hrun : D.RunsAlongBroken c bs be xs ye)
+    (hrun' : D.RunsAlongBroken c' bs be xs ye) (hparam : ∀ i, c.2.1 i = 0 ↔ c'.2.1 i = 0)
+    {j : Fin (n + 1)} (hj : ¬(be = true ∧ j = Fin.last n)) :
+    ∃ a b, (c.2.2 j).2 ∈ (negGradientFlow g hf).unstableSet a ∩
+        (negGradientFlow g hf).stableSet b ∧
+      (c'.2.2 j).2 ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b := by
+  have hflow := exists_negGradientFlow_fst_eq_snd_of_mem_segmentPieces hΦ
+    hrun.exists_mem_segmentPieces
+  have hflow' := exists_negGradientFlow_fst_eq_snd_of_mem_segmentPieces hΦ
+    hrun'.exists_mem_segmentPieces
+  have hzero := hrun.mem_stableSet_unstableSet
+  have hzero' := hrun'.mem_stableSet_unstableSet
+  -- The unstable set is that of the last box `i ≤ j` of parameter `0`, or of the first end.
+  have hu : ∃ a, (c.2.2 j).2 ∈ (negGradientFlow g hf).unstableSet a ∧
+      (c'.2.2 j).2 ∈ (negGradientFlow g hf).unstableSet a := by
+    by_cases h : ∃ i, i ≤ j ∧ c.2.1 i = 0
+    · obtain ⟨i, ⟨hij, hi⟩, hmax⟩ := wellFounded_gt.has_min {i | i ≤ j ∧ c.2.1 i = 0} h
+      have hne : ∀ l, i < l → l ≤ j → c.2.1 l ≠ 0 := fun l hil hlj h0 ↦ hmax l ⟨hlj, h0⟩ hil
+      exact ⟨_, exit_mem_unstableSet_of_le hfol hflow hzero hij hi hne,
+        exit_mem_unstableSet_of_le hfol' hflow' hzero' hij ((hparam i).1 hi)
+          fun l hil hlj h0 ↦ hne l hil hlj ((hparam l).2 h0)⟩
+    · push Not at h
+      exact ⟨_, exit_mem_unstableSet_first hfol hflow hrun.param_zero_eq_zero
+        hrun.fst_mem_unstableSet h, exit_mem_unstableSet_first hfol' hflow'
+          hrun'.param_zero_eq_zero hrun'.fst_mem_unstableSet
+          fun l hl h0 ↦ h l hl ((hparam l).2 h0)⟩
+  -- The stable set is that of the first box `i > j` of parameter `0`, or of the last end.
+  have hs : ∃ b, (c.2.2 j).2 ∈ (negGradientFlow g hf).stableSet b ∧
+      (c'.2.2 j).2 ∈ (negGradientFlow g hf).stableSet b := by
+    have hj' : be = true → j ≠ Fin.last n := fun hb hl ↦ hj ⟨hb, hl⟩
+    by_cases h : ∃ i, j < i ∧ c.2.1 i = 0
+    · obtain ⟨i, ⟨hji, hi⟩, hmin⟩ := wellFounded_lt.has_min {i | j < i ∧ c.2.1 i = 0} h
+      have hne : ∀ l, j < l → l < i → c.2.1 l ≠ 0 := fun l hjl hli h0 ↦ hmin l ⟨hjl, h0⟩ hli
+      exact ⟨_, exit_mem_stableSet_of_lt hfol hflow hzero hji hi hne,
+        exit_mem_stableSet_of_lt hfol' hflow' hzero' hji ((hparam i).1 hi)
+          fun l hjl hli h0 ↦ hne l hjl hli ((hparam l).2 h0)⟩
+    · push Not at h
+      exact ⟨_, exit_mem_stableSet_last hfol hflow hrun.param_last_eq_zero
+        hrun.exit_last_mem_stableSet h hj', exit_mem_stableSet_last hfol' hflow'
+          hrun'.param_last_eq_zero hrun'.exit_last_mem_stableSet
+          (fun l hl h0 ↦ h l hl ((hparam l).2 h0)) hj'⟩
+  obtain ⟨a, hua, hua'⟩ := hu
+  obtain ⟨b, hsb, hsb'⟩ := hs
+  exact ⟨a, b, ⟨hua, hsb⟩, hua', hsb'⟩
+
+/-- **Two chains that break at the same boxes enter the first box with the same limits.** Let `c`
+and `c'` be chains through `n + 1` boxes that follow the flow (`BoxChainData.FollowsFlow`), which
+run along broken trajectories between the same ends (`BoxChainData.RunsAlongBroken` with the same
+`bs`, `be`, `xs`, `ye`), and which have box parameter `0` at the same boxes. If `bs` is false, then
+their entrance points into box `0` lie in the same unstable set and the same stable set of the
+negative gradient flow. -/
+theorem exists_entrance_zero_mem_unstableSet_inter_stableSet (hΦ : D.ReadsFlow)
+    {c c' : Chains M (n + 1)} (hfol : D.FollowsFlow c) (hfol' : D.FollowsFlow c')
+    {bs be : Bool} {xs ye : M} (hrun : D.RunsAlongBroken c bs be xs ye)
+    (hrun' : D.RunsAlongBroken c' bs be xs ye) (hparam : ∀ i, c.2.1 i = 0 ↔ c'.2.1 i = 0)
+    (hb : bs = false) :
+    ∃ a b, (c.2.2 0).1 ∈ (negGradientFlow g hf).unstableSet a ∩
+        (negGradientFlow g hf).stableSet b ∧
+      (c'.2.2 0).1 ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b := by
+  have hflow := exists_negGradientFlow_fst_eq_snd_of_mem_segmentPieces hΦ
+    hrun.exists_mem_segmentPieces
+  have hflow' := exists_negGradientFlow_fst_eq_snd_of_mem_segmentPieces hΦ
+    hrun'.exists_mem_segmentPieces
+  have hj : bs = true → (0 : Fin (n + 1)) ≠ 0 := fun h ↦ absurd (hb ▸ h) Bool.false_ne_true
+  -- The stable set is that of the first box of parameter `0`, or of the last end.
+  have hs : ∃ b, (c.2.2 0).1 ∈ (negGradientFlow g hf).stableSet b ∧
+      (c'.2.2 0).1 ∈ (negGradientFlow g hf).stableSet b := by
+    by_cases h : ∃ i, c.2.1 i = 0
+    · obtain ⟨i, hi, hmin⟩ := wellFounded_lt.has_min {i | c.2.1 i = 0} h
+      have hne : ∀ l, 0 ≤ l → l < i → c.2.1 l ≠ 0 := fun l _ hli h0 ↦ hmin l h0 hli
+      exact ⟨_, entrance_mem_stableSet_of_le hfol hflow hrun.mem_stableSet_unstableSet
+        (Fin.zero_le i) hi hne, entrance_mem_stableSet_of_le hfol' hflow'
+          hrun'.mem_stableSet_unstableSet (Fin.zero_le i) ((hparam i).1 hi)
+          fun l h0l hli h0 ↦ hne l h0l hli ((hparam l).2 h0)⟩
+    · push Not at h
+      exact ⟨_, entrance_mem_stableSet_last hfol hflow hrun.param_last_eq_zero
+        hrun.exit_last_mem_stableSet fun l _ ↦ h l, entrance_mem_stableSet_last hfol' hflow'
+          hrun'.param_last_eq_zero hrun'.exit_last_mem_stableSet
+          fun l _ h0 ↦ h l ((hparam l).2 h0)⟩
+  -- The unstable set is that of the first end.
+  obtain ⟨b, hsb, hsb'⟩ := hs
+  exact ⟨_, b, ⟨entrance_mem_unstableSet_first hfol hflow hrun.param_zero_eq_zero
+    hrun.fst_mem_unstableSet (fun l hl ↦ absurd hl (Fin.not_lt_zero l)) hj, hsb⟩,
+    entrance_mem_unstableSet_first hfol' hflow' hrun'.param_zero_eq_zero
+      hrun'.fst_mem_unstableSet (fun l hl ↦ absurd hl (Fin.not_lt_zero l)) hj, hsb'⟩
+
+/-- **Two chains along the same broken trajectory run along the same orbits, piece by piece.** Let
+`c` and `c'` be chains through `n + 1` boxes that follow the flow (`BoxChainData.FollowsFlow`),
+which run along broken trajectories between the same ends (`BoxChainData.RunsAlongBroken` with
+the same `bs`, `be`, `xs`, `ye`), and which have box parameter `0` at the same boxes. Let
+`x 0, …, x k` be points, consecutive ones distinct, and let the points `z j` and `z' j` on the same
+orbits both join `x j` to `x (j + 1)`, such that every point of the orbits of
+`D.replaceEnds bs be c` is a rest point or on the orbit of some `z j`, and every point of the
+orbits of `D.replaceEnds bs be c'` is a rest point or on the orbit of some `z' j`. Then there are
+times `t` that move the points of `c` onto those of `c'` as `BoxChainData.Chains.flowMove` moves
+them: the entrance point into box `j` by `t j`, except into box `0` if `bs`, the exit point from
+box `j` by `t (j + 1)`, except from the last box if `be`, and the first point by `t 0` if `bs` is
+false. At the two exceptions, where the ends are replaced, both chains enter box `0` in the stable
+set of `D.c 1` and leave the last box in the unstable set of `D.c (n + 1)`
+(`BoxChainData.RunsAlongBroken.entrance_zero_mem_stableSet`,
+`BoxChainData.RunsAlongBroken.exit_last_mem_unstableSet`). -/
+theorem exists_negGradientFlow_eq_of_orbit_eq (hΦ : D.ReadsFlow)
+    {c c' : Chains M (n + 1)} (hfol : D.FollowsFlow c) (hfol' : D.FollowsFlow c')
+    {bs be : Bool} {xs ye : M} (hrun : D.RunsAlongBroken c bs be xs ye)
+    (hrun' : D.RunsAlongBroken c' bs be xs ye) (hparam : ∀ i, c.2.1 i = 0 ↔ c'.2.1 i = 0)
+    {k : ℕ} {x : Fin (k + 1) → M} {z z' : Fin k → M} (hxne : ∀ j : Fin k, x j.castSucc ≠ x j.succ)
+    (hz : ∀ j : Fin k, z j ∈ (negGradientFlow g hf).unstableSet (x j.castSucc) ∩
+      (negGradientFlow g hf).stableSet (x j.succ))
+    (hcov : ∀ m ∈ D.chainOrbits (D.replaceEnds bs be c), (∀ t, negGradientFlow g hf t m = m) ∨
+      ∃ j t, negGradientFlow g hf t (z j) = m)
+    (hz' : ∀ j : Fin k, z' j ∈ (negGradientFlow g hf).unstableSet (x j.castSucc) ∩
+      (negGradientFlow g hf).stableSet (x j.succ))
+    (hcov' : ∀ m ∈ D.chainOrbits (D.replaceEnds bs be c'), (∀ t, negGradientFlow g hf t m = m) ∨
+      ∃ j t, negGradientFlow g hf t (z' j) = m)
+    (horb : ∀ j, (negGradientFlow g hf).orbit (z j) = (negGradientFlow g hf).orbit (z' j)) :
+    ∃ t : ℕ → ℝ, (bs = false → c'.1 = negGradientFlow g hf (t 0) c.1) ∧
+      (∀ j : Fin (n + 1), ¬(bs = true ∧ j = 0) →
+        (c'.2.2 j).1 = negGradientFlow g hf (t j) (c.2.2 j).1) ∧
+      ∀ j : Fin (n + 1), ¬(be = true ∧ j = Fin.last n) →
+        (c'.2.2 j).2 = negGradientFlow g hf (t (j + 1)) (c.2.2 j).2 := by
+  set φ := negGradientFlow g hf with hφ
+  -- Two points, of `c` and of `c'`, with the same limits, lie on one orbit.
+  have horbit : ∀ {p p' a b : M}, p ∈ D.chainOrbits (D.replaceEnds bs be c) →
+      p' ∈ D.chainOrbits (D.replaceEnds bs be c') → p ∈ φ.unstableSet a ∩ φ.stableSet b →
+      p' ∈ φ.unstableSet a ∩ φ.stableSet b → ∃ s, φ s p = p' := fun hp hp' hpab hp'ab ↦
+    (Flow.mem_orbit_iff φ).1 (Flow.mem_orbit_of_chain_of_orbit_eq hf.continuous
+      (fun y ↦ strictAnti_negGradientFlow g hf) hxne hz hz' horb (hcov _ hp) (hcov' _ hp')
+      hpab hp'ab)
+  -- The times: that of the entrance point into box `0`, then those of the exit points.
+  have htime : ∀ m : ℕ, ∃ s : ℝ, (m = 0 → bs = false → (c'.2.2 0).1 = φ s (c.2.2 0).1) ∧
+      ∀ j : Fin (n + 1), (j : ℕ) + 1 = m → ¬(be = true ∧ j = Fin.last n) →
+        (c'.2.2 j).2 = φ s (c.2.2 j).2 := by
+    rintro (_ | m)
+    · cases hb : bs with
+      | true => exact ⟨0, fun _ h ↦ absurd h (by decide), fun j h ↦ absurd h (by omega)⟩
+      | false =>
+        obtain ⟨a, b, hab, hab'⟩ :=
+          D.exists_entrance_zero_mem_unstableSet_inter_stableSet hΦ hfol hfol' hrun hrun' hparam hb
+        obtain ⟨s, hs⟩ := horbit
+          (by simpa [hb] using
+            D.negGradientFlow_entrance_mem_chainOrbits (D.replaceEnds bs be c) 0 0)
+          (by simpa [hb] using
+            D.negGradientFlow_entrance_mem_chainOrbits (D.replaceEnds bs be c') 0 0) hab hab'
+        exact ⟨s, fun _ _ ↦ hs.symm, fun j h ↦ absurd h (by omega)⟩
+    · by_cases hm : ∃ j : Fin (n + 1), (j : ℕ) = m ∧ ¬(be = true ∧ j = Fin.last n)
+      · obtain ⟨j₀, rfl, hj₀⟩ := hm
+        obtain ⟨a, b, hab, hab'⟩ :=
+          D.exists_exit_mem_unstableSet_inter_stableSet hΦ hfol hfol' hrun hrun' hparam hj₀
+        obtain ⟨s, hs⟩ := horbit
+          (by simpa [hj₀] using
+            D.negGradientFlow_exit_mem_chainOrbits (D.replaceEnds bs be c) j₀ 0)
+          (by simpa [hj₀] using
+            D.negGradientFlow_exit_mem_chainOrbits (D.replaceEnds bs be c') j₀ 0) hab hab'
+        refine ⟨s, fun h ↦ absurd h (Nat.succ_ne_zero _), fun j hj _ ↦ ?_⟩
+        obtain rfl : j = j₀ := Fin.ext (by omega)
+        exact hs.symm
+      · exact ⟨0, fun h ↦ absurd h (Nat.succ_ne_zero m),
+          fun j hj hjl ↦ absurd ⟨j, by omega, hjl⟩ hm⟩
+  choose t ht0 ht using htime
+  -- Entrance points follow from the exit points before them, as both chains follow the flow.
+  have hent : ∀ j : Fin (n + 1), ¬(bs = true ∧ j = 0) →
+      (c'.2.2 j).1 = φ (t j) (c.2.2 j).1 := by
+    intro j hj
+    induction j using Fin.cases with
+    | zero => exact ht0 0 rfl (by simpa using hj)
+    | succ j =>
+      have hjl : ¬(be = true ∧ j.castSucc = Fin.last n) := fun h ↦
+        Fin.castSucc_ne_last j h.2
+      rw [hfol'.entrance_succ, hfol.entrance_succ, ht (j.succ : ℕ) j.castSucc (by simp) hjl,
+        ← hφ, ← Flow.map_add, ← Flow.map_add, add_comm]
+  refine ⟨t, fun hb ↦ ?_, hent, fun j hj ↦ ht _ j rfl hj⟩
+  have h0 := hent 0 (by simp [hb])
+  rw [hfol'.entrance_zero, hfol.entrance_zero, ← hφ, ← Flow.map_add, add_comm (t _),
+    Flow.map_add, Fin.val_zero] at h0
+  rw [← φ.map_neg_apply_map (D.T 0) c'.1, h0, φ.map_neg_apply_map]
 
 end BoxChainData
 
