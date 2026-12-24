@@ -233,7 +233,8 @@ def toUnfolding : c.Unfolding b₀ where
   contMDiff_base := R.contMDiffOn_base.comp_contMDiff (contMDiff_const.prodMk
     R.contMDiff_normalizationLift_comp_val) R.mem_inter_newMarkPositions
   iso x := R.iso x.val (R.mem_unfoldingU_iff.1 x.property).1 (R.mem_unfoldingU_iff.1 x.property).2
-  fibreHomeomorph_iso_center z := by
+  pointOf_iso_center z := by
+    refine (c.pointOf_def _ z).trans ?_
     refine (R.fibreHomeomorph_iso _ _ _ z).trans ?_
     dsimp only
     rw [c.normalizationLift_comp_point_comp_inr]
