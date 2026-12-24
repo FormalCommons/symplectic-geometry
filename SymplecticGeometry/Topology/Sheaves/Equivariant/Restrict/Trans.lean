@@ -58,13 +58,15 @@ theorem sheafRestrictInvariantPushforwardIso_trans :
               (Opens.relativeOpen h)).hom) ≫
         (invariantPushforwardNestedRestrictIso e hq h).hom =
       (e.sheafRestrictInvariantPushforwardIso q hq U').hom := by
+  -- move the isomorphisms on the base and upstairs to the right, then compare on sections
   rw [← Category.assoc, ← Iso.eq_comp_inv, ← Iso.app_inv, Iso.inv_comp_eq, Iso.app_hom]
   ext D s
   obtain ⟨D⟩ := D
   -- the restriction of `F` to `q⁻¹ U`, restricted again to the preimage of `relativeOpen h`
   set M := (e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).restrict _
     (mapsTo_map_obj_of_apply_eq _ (restrictPreimage_restrictAction_apply q hq U)
-      (Opens.relativeOpen h)) with hM
+      (Opens.relativeOpen h))
+  -- sections over `D` of the sheaf on `U'` are compared as sections upstairs
   have inj : Function.Injective fun x ↦
       (M.invariantPushforwardObjEquiv
         ((Opens.relativeOpen h).ofHomRestrictPreimage (U.ofHomRestrictPreimage q))
@@ -81,15 +83,19 @@ theorem sheafRestrictInvariantPushforwardIso_trans :
       ((M.invariantPushforwardObjEquiv _ _ _).injective (Subtype.ext hxy))
   apply inj
   dsimp only
+  -- the right side: the descriptions on sections of the three isomorphisms
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
     ModuleCat.hom_comp, LinearMap.comp_apply]
-  rw [
-    coe_invariantPushforwardObjEquiv_invariantPushforwardNestedRestrictIso_inv_app_apply,
+  rw [coe_invariantPushforwardObjEquiv_invariantPushforwardNestedRestrictIso_inv_app_apply,
     coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardIso_hom_app_apply,
     Opens.nestedRestrictionIso_hom_app_hom_app]
+  -- the left side: the functor of `relativeSheafEquivalence h` is the pushforward along
+  -- `(relativeOpenIso h).hom` only up to unfolding (`relativeSheafEquivalence_functor`), so the
+  -- components and their composites are matched by `erw`
   have hL := ConcreteCategory.congr_hom
     (Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom (Opens.relativeOpenIso h).hom
-      ((Opens.relativeOpen h).sheafRestrict.map (e.sheafRestrictInvariantPushforwardIso q hq U).hom ≫
+      ((Opens.relativeOpen h).sheafRestrict.map
+          (e.sheafRestrictInvariantPushforwardIso q hq U).hom ≫
         ((e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).sheafRestrictInvariantPushforwardIso
           (U.ofHomRestrictPreimage q) (restrictPreimage_restrictAction_apply q hq U)
           (Opens.relativeOpen h)).hom) D) s
@@ -98,17 +104,23 @@ theorem sheafRestrictInvariantPushforwardIso_trans :
     ConcreteCategory.comp_apply]
   rw [coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardIso_hom_app_apply,
     Opens.eqToHom_sheafRestrict_obj_obj_obj'_apply]
+  -- the restriction to `relativeOpen h` of the isomorphism for `U` is that isomorphism over the
+  -- image of an open, which is a section of the restriction only up to unfolding
+  -- `Opens.sheafRestrict`
   erw [Opens.sheafRestrict_map_hom_app,
     coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardIso_hom_app_apply]
   simp only [Opens.eqToHom_sheafRestrict_obj_obj_obj'_apply]
   erw [Sheaf.pushforwardObjObjIso_hom_def, coe_invariantPushforwardObjEquiv_map_apply]
   rw [NatTrans.naturality_apply]
-  -- the open of `X` over which `s` is a section of the invariant pushforward
+  -- the open of `X` over which `s` is a section of the invariant pushforward, and `s` as a
+  -- section of `F` over its preimage
   set A : Opens X := U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj
     ((Opens.relativeOpen h).isOpenEmbedding_ofHomVal.isOpenMap.functor.obj
-      ((Opens.map (Opens.relativeOpenIso h).hom).obj D)) with hA
+      ((Opens.map (Opens.relativeOpenIso h).hom).obj D))
   set t : F.obj.obj (op ((Opens.map q).obj A)) :=
-    (e.invariantPushforwardObjEquiv q hq A s).val with ht
+    (e.invariantPushforwardObjEquiv q hq A s).val
+  -- the images of `t` under the units along the two sides of the square of inclusions into `Y`
+  -- correspond under `pullbackCompIsoOfComm`
   have key := Sheaf.pullbackCompIsoOfComm_hom_app_hom_app_pullbackPushforwardUnit_app_apply
     (A := ModuleCat.{u} k) (Opens.preimageRelativeOpenIso_hom_comp_ofHom_subtypeVal q h).symm F
     ((Opens.map q).obj A) t
@@ -124,9 +136,42 @@ theorem sheafRestrictInvariantPushforwardIso_trans :
   have key' := congrArg (((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
     (Opens.preimageRelativeOpenIso_hom_comp_ofHom_subtypeVal q h).symm).inv.app F).hom.app _) key
   rw [hinv] at key'
+  -- the opens over which the units are taken in the goal are those of `key'` only up to
+  -- unfolding `Opens.map` of composites, so the rewrites below are `erw`s
   erw [key']
-  trace_state
-  sorry
+  -- move the restrictions on the left inside the inverse of `pullbackCompIsoOfComm`
+  erw [← NatTrans.naturality_apply ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
+    (Opens.preimageRelativeOpenIso_hom_comp_ofHom_subtypeVal q h).symm).inv.app F).hom]
+  erw [← NatTrans.naturality_apply ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
+    (Opens.preimageRelativeOpenIso_hom_comp_ofHom_subtypeVal q h).symm).inv.app F).hom]
+  refine congrArg (((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
+    (Opens.preimageRelativeOpenIso_hom_comp_ofHom_subtypeVal q h).symm).inv.app F).hom.app _) ?_
+  -- move the restrictions on the right past the units, by naturality in the open set
+  erw [NatTrans.naturality_apply (Sheaf.pullbackPushforwardUnit
+    (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U' : Set Y))) F)]
+  erw [NatTrans.naturality_apply (Sheaf.pullbackPushforwardUnit
+      (Opens.preimageRelativeOpenIso q h).hom ((Sheaf.pullback (ModuleCat.{u} k)
+        (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U' : Set Y)))).obj F)),
+    NatTrans.naturality_apply (Sheaf.pullbackPushforwardUnit
+      (Opens.preimageRelativeOpenIso q h).hom ((Sheaf.pullback (ModuleCat.{u} k)
+        (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U' : Set Y)))).obj F)),
+    NatTrans.naturality_apply (Sheaf.pullbackPushforwardUnit
+      (Opens.preimageRelativeOpenIso q h).hom ((Sheaf.pullback (ModuleCat.{u} k)
+        (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U' : Set Y)))).obj F))]
+  -- both sides are now restrictions of the image of `t` under the two units: compare the
+  -- composites, whose restriction maps are merged into one on each side
+  simp only [← ConcreteCategory.comp_apply]
+  erw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
+    ← ConcreteCategory.comp_apply]
+  simp only [Category.assoc]
+  congr 1
+  congr 1
+  erw [← Functor.map_comp, ← Functor.map_comp]
+  conv_rhs => rw [← Functor.map_comp_assoc, ← Functor.map_comp_assoc]
+  rw [Presheaf.pushforward_obj_map]
+  erw [← Functor.map_comp]
+  -- the two merged restrictions are morphisms between the same opens, hence equal
+  exact rfl
 
 end EquivariantStructure
 
