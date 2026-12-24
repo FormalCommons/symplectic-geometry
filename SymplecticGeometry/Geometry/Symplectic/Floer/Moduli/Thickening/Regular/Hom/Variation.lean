@@ -32,6 +32,8 @@ curves carries smooth families to smooth families (`StableMap.IsSmoothFamily.com
   `Variation.map_c`: its maps, vectors and points of the simplex.
 * `Variation.cylinderShift_vadd_flowLine_map`: its flow lines are those of `v`, translated by the
   translation of `f` on each cylinder.
+* `Variation.mapVariation_map`: its variation of the map at the image under `f` of a point is
+  that of `v` at that point.
 * `Variation.cylinderVariation_map`: its variation of the map at `(s + cylinderShift f i, t)` on
   the cylinder `i` is that of `v` at `(s, t)`.
 
@@ -195,7 +197,18 @@ theorem cylinderShift_vadd_flowLine_map (τ : ℝ) (i : Fin (x.domain.length + 1
     simplexFlow_simplexFlow _ _ (v.mem_orderPolytope τ _), PreTrajectory.Iso.cylinderShift_inv]
   simp [simplexFlow_zero (v.mem_orderPolytope τ i)]
 
-/-- **The variation of the map of a variation carried along `f`** at the point
+/-- **The variation of the map of a variation carried along `f`** at the image under `f` of a
+point of the punctured domain of `x` is that of the variation at that point. -/
+@[simp]
+theorem mapVariation_map (w : x.domain.punctured) :
+    (v.map f).mapVariation (TrajectoryDomain.puncturedHomeomorph f.val.hom.domainIso w) =
+      v.mapVariation w := by
+  rw [mapVariation_apply, mapVariation_apply]
+  congr 1
+  funext τ
+  exact map_u_puncturedHomeomorph f v τ w
+
+/-- **The variation of the map of a variation carried along `f` on a cylinder** at the point
 `(s + cylinderShift f i, t)` of the cylinder `i` of `y` is that of the variation at the point
 `(s, t)` of the cylinder `i` of `x`. -/
 @[simp]
@@ -204,10 +217,8 @@ theorem cylinderVariation_map (i : Fin (x.domain.length + 1)) (s t : ℝ) :
         (TrajectoryDomain.cylinderIndexEquiv f.val.hom.domainIso i)
         (s + f.val.hom.cylinderShift i, t) =
       v.cylinderVariation i (s, t) := by
-  rw [cylinderVariation_apply, cylinderVariation_apply]
-  congr 1
-  funext τ
-  exact map_u_cylinderPoint f v τ i s t
+  rw [cylinderVariation_def, cylinderVariation_def,
+    ← PreTrajectory.Iso.puncturedHomeomorph_cylinderPoint f.val.hom i (s, t), mapVariation_map]
 
 end Variation
 
