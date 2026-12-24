@@ -828,45 +828,13 @@ theorem chainsLof_apply {n : ℕ} (g : Y.Generator X n) (x : R ⊗[ℤ] (Y.cell 
     chainsLof R g x = (Y.chainsXIso X R n).inv ((Y.intChainsLof g).baseChange R x) := by
   rw [chainsLof_def, LinearMap.comp_apply]
 
-/-- The inclusion of the summand of a generator over `R` sends `r ⊗ z` to the element
-`r ⊗ SymplecticGeometry.MFSet.intChainsLof g z` of the extension of scalars.
-
-This is not a `simp` lemma: the `simp` normal form of an element of the summand of a generator is
-`chainsLof R g x`, and `SymplecticGeometry.MFSet.tmul_intChainsLof` sends the form that `simp` gives
-to the right-hand side back to it. -/
+/-- The inclusion of the summand of a generator over `R` sends `r ⊗ z` to the image of
+`r ⊗ SymplecticGeometry.MFSet.intChainsLof g z` under the inverse of
+`SymplecticGeometry.MFSet.chainsXIso`. -/
 theorem chainsLof_tmul {n : ℕ} (g : Y.Generator X n) (r : R)
     (z : (Y.cell g.idx).orientation ⊤) :
-    chainsLof R g (r ⊗ₜ z) =
-      (r ⊗ₜ[ℤ, algebraMap ℤ R] Y.intChainsLof g z : (Y.chains X R).X n) := by
-  rw [chainsLof_apply, LinearMap.baseChange_tmul, chainsXIso_def]
-  exact ModuleCat.extendScalarsAlgebraMapIso_inv_tmul (ModuleCat.of ℤ (Y.intChains X n)) r
-    (Y.intChainsLof g z)
-
-/-- The element `r ⊗ SymplecticGeometry.MFSet.intChainsLof g z` of the extension of scalars along
-`algebraMap ℤ R` is the image of `r ⊗ z` in the summand of `g`, stated in the form that `simp`
-gives to the right-hand side of `SymplecticGeometry.MFSet.chainsLof_tmul`, so that `simp` sends it
-back to `chainsLof`.
-
-Mathlib's `simp` lemma `algebraMap_int_eq` holds by `rfl`, so `simp` replaces `algebraMap ℤ R` by
-`Int.castRingHom R` in the type of the left factor of the tensor product but not in its instance
-arguments, which keep `algebraMap ℤ R`; the left-hand side below is that form, written out. The
-element of the summand is under `no_index` because `simp` also rewrites the index of the generator
-in its type, as `SymplecticGeometry.MFSet.Generator.pushforward_idx` does. -/
-@[simp]
-theorem tmul_intChainsLof {n : ℕ} (g : Y.Generator X n) (r : R)
-    (z : (Y.cell g.idx).orientation ⊤) :
-    @TensorProduct.tmul ℤ _ ((ModuleCat.restrictScalars (Int.castRingHom R)).obj (.of R R))
-        ((Y.intChainComplex X).X n)
-        (@AddCommGroup.toAddCommMonoid
-          ((ModuleCat.restrictScalars (algebraMap ℤ R)).obj (.of R R)) _)
-        _
-        (@Module.compHom R ℤ ((ModuleCat.restrictScalars (algebraMap ℤ R)).obj (.of R R)) _
-          (@AddCommGroup.toAddCommMonoid
-            ((ModuleCat.restrictScalars (algebraMap ℤ R)).obj (.of R R)) _)
-          (ModuleCat.of R R).isModule _ (algebraMap ℤ R))
-        _ r (no_index (Y.intChainsLof g z)) =
-      chainsLof R g (r ⊗ₜ z) :=
-  (chainsLof_tmul g r z).symm
+    chainsLof R g (r ⊗ₜ z) = (Y.chainsXIso X R n).inv (r ⊗ₜ Y.intChainsLof g z) := by
+  rw [chainsLof_apply, LinearMap.baseChange_tmul]
 
 /-- Two morphisms out of the chains over `R` of degree `n` agree when they agree on the summand of
 every generator. -/
@@ -900,15 +868,13 @@ theorem chains_d_chainsLof {n : ℕ} (g : Y.Generator X (n + 1))
     -- `map_add`; `exact` unifies up to that unfolding.
     exact Finset.sum_congr rfl fun s _ => by rw [map_add]; exact (map_add _ _ _).symm
   | tmul r z =>
-    rw [chainsLof_apply, LinearMap.baseChange_tmul, chains_d_chainsXIso_inv,
-      LinearMap.baseChange_tmul, intDifferential_intChainsLof, finsum_eq_sum_of_fintype,
-      TensorProduct.tmul_sum, map_sum]
+    rw [chainsLof_tmul, chains_d_chainsXIso_inv, LinearMap.baseChange_tmul,
+      intDifferential_intChainsLof, finsum_eq_sum_of_fintype, TensorProduct.tmul_sum, map_sum]
     -- The face `g.face s _` has index `Y.faceIdx g.idx s` by definition, which is what lets
-    -- `chainsLof_apply` at that face match the summand typed over `Y.faceIdx g.idx s`.
+    -- `chainsLof_tmul` at that face match the summand typed over `Y.faceIdx g.idx s`.
     exact Finset.sum_congr rfl fun s _ =>
-      ((chainsLof_apply (R := R) (g.face s.val s.property) _).trans
-        (congrArg _ (by
-          rw [LinearMap.baseChange_tmul]; exact LinearMap.baseChange_tmul _ _ _))).symm
+      ((congrArg _ (LinearMap.baseChange_tmul _ _ _)).trans
+        (chainsLof_tmul (R := R) (g.face s.val s.property) _ _)).symm
 
 /-- The differential of the chains over `R` on the summand of a generator `g`: it sends `r ⊗ z`
 to the sum, over the strata `s` of codimension one of the cell of `g`, of the images of
@@ -939,9 +905,8 @@ theorem chainsLof_eq_of_idx_eq {n : ℕ} {g g' : Y.Generator X n} (hidx : g.idx 
       (PLCell.Iso.orientationEquiv (eqToHom (congrArg Y.cell hidx) : Y.cell g.idx ⟶ _)
         (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R :=
   TensorProduct.AlgebraTensorModule.ext fun r z => by
-    rw [LinearMap.comp_apply, LinearMap.baseChange_tmul, chainsLof_apply, chainsLof_apply,
-      LinearMap.baseChange_tmul, LinearMap.baseChange_tmul, LinearEquiv.coe_toLinearMap,
-      Y.intChainsLof_eq_of_idx_eq hidx hmap z]
+    rw [LinearMap.comp_apply, LinearMap.baseChange_tmul, chainsLof_tmul, chainsLof_tmul,
+      LinearEquiv.coe_toLinearMap, Y.intChainsLof_eq_of_idx_eq hidx hmap z]
 
 end Chains
 
