@@ -19,6 +19,8 @@ import TauCeti.Analysis.Normed.Operator.Prod
   `B` on `𝕜 × 𝕜` with `B (0, 1) (1, 0) = B (1, 0) (0, 1)` is determined by its values
   `B (1, 0) (1, 0)`, `B (1, 0) (0, 1)` and `B (0, 1) (0, 1)`; it is Tau Ceti's
   `ContinuousLinearMap.apply_mk_eq_smul_add_smul` applied in both arguments.
+* `ContinuousLinearMap.compL_flip_apply`: the flip of `ContinuousLinearMap.compL` at `g`, applied
+  to `f`, is `f ∘L g`.
 * `ContinuousOn.clm_bilinearComp`: the pullback `(v, w) ↦ B x (L₁ x v) (L₂ x w)` of a family of
   continuous bilinear maps along two families of continuous linear maps, all continuous on a set
   of parameters in any topological space, is continuous on it. `Continuous.clm_bilinearComp` is
@@ -62,6 +64,19 @@ theorem apply_mk_apply_mk_eq_smul_add_smul_add_smul {B : 𝕜 × 𝕜 →L[𝕜]
   module
 
 end Prod
+
+section CompL
+
+variable {𝕜 E F G : Type*} [NontriviallyNormedField 𝕜] [SeminormedAddCommGroup E]
+  [NormedSpace 𝕜 E] [SeminormedAddCommGroup F] [NormedSpace 𝕜 F] [SeminormedAddCommGroup G]
+  [NormedSpace 𝕜 G]
+
+/-- The flip of `ContinuousLinearMap.compL` at `g`, applied to `f`, is the composite `f ∘L g`. -/
+theorem compL_flip_apply (g : E →L[𝕜] F) (f : F →L[𝕜] G) :
+    (compL 𝕜 E F G).flip g f = f.comp g := by
+  simp
+
+end CompL
 
 end ContinuousLinearMap
 

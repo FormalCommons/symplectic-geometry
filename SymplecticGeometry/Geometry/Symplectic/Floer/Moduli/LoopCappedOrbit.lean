@@ -115,28 +115,34 @@ the sphere it closes up to.
 To compare quantities of the two sides, each solution of such a class gets one capping built from
 a smooth based cap `u` of its loop, centred at `x 0`, and a smooth curve `ℓ` from `x 0` to
 `m` (`SymplecticGeometry.Floer.LoopCappedOrbit.exists_contMDiff_curve_point`): the class of the
-glued smooth cylinder `TauCeti.rectangleTrans u (fun q ↦ ℓ q.1)`, run backwards. Its disc class is
-the class of `u`, since moving the centre along the constant loops of a path keeps the disc class
-(`SymplecticGeometry.Floer.DiscClass.ofCylinderClass_mk_toHomotopyConst_trans`).
+glued smooth cylinder `TauCeti.rectangleTrans u (fun q ↦ ℓ q.1)`, run backwards. Read from the
+constant loop at `m`, it is the capping `TauCeti.Floer.IsSmoothBasedCap.orbitCylinderClass` of `u`
+along the reverse of `ℓ`, whose disc class is the class of `u`, since moving the centre along the
+constant loops of a path keeps the disc class
+(`SymplecticGeometry.Floer.DiscClass.ofCylinderClass_orbitCylinderClass`).
 Through this capping the index of `x` in the constant frame `R.frame c` is the index of the cap
 `u` (`SymplecticGeometry.Floer.LoopCappedOrbit.cylinderConleyZehnderIndex_rectangleTrans`), so
 the two gradings agree on it; both change by the same amount under a torus class `h`, which
 `toDiscCappedOrbit` sends to `-h`, and so the comparison preserves the grading
 (`SymplecticGeometry.Floer.LoopCappedOrbit.grading_toDiscCappedOrbit`), with `-chernHomologyHom`
 as the Chern homomorphism of the disc-capped orbits.
+The normalization of the grading for small multiples of a Morse function on such a class
+(`SymplecticGeometry.Floer.LoopCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex`)
+is read through this comparison from
+`SymplecticGeometry.Floer.DiscCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex`.
 
 On a compact boundaryless manifold with a closed `ω`, the comparison keeps the action
 (`SymplecticGeometry.Floer.LoopCappedOrbit.action_toDiscCappedOrbit`), the disc-capped orbits
 being given the action of `ω` with the area `-closedFormHomologyPeriod ω` of spherical classes.
 Both sides move by the same amount under a change of capping, so one capping per solution `x`
-suffices: the cylinder of the constant loops along a path from `m` to `x 0`, which has area `0`
+suffices, the same as above (`TauCeti.Floer.IsSmoothBasedCap.orbitCylinderClass`): the cylinder of
+the constant loops along a path from `m` to `x 0`, which has area `0`
 (`SymplecticGeometry.CylinderClass.area_mk_toHomotopyConst`), followed by a smooth based cap of
 `x` run backwards (`TauCeti.Floer.exists_isSmoothBasedCap_orbitLoop`,
 `TauCeti.Floer.IsSmoothBasedCap.orbitHomotopy`). Its disc class is that of
-the cap (`SymplecticGeometry.Floer.DiscClass.ofCylinderClass_mk_toHomotopyConst_trans`,
-`SymplecticGeometry.Floer.DiscClass.ofCylinderClass_mk_orbitHomotopy`), on which
+the cap (`SymplecticGeometry.Floer.DiscClass.ofCylinderClass_orbitCylinderClass`), on which
 `SymplecticGeometry.Floer.DiscCappedOrbit.action_mk_disc` computes the action, and its area is
-the integral of `ω` over the cap (`SymplecticGeometry.CylinderClass.area_mk_orbitHomotopy`).
+the integral of `ω` over the cap (`SymplecticGeometry.CylinderClass.area_orbitCylinderClass`).
 
 ## Main definitions
 
@@ -196,6 +202,11 @@ the integral of `ω` over the cap (`SymplecticGeometry.CylinderClass.area_mk_orb
 * `SymplecticGeometry.Floer.LoopCappedOrbit.grading_toDiscCappedOrbit`: on a class of constant
   loops, the comparison preserves the grading, with `-chernHomologyHom` as the Chern
   homomorphism of the disc-capped orbits.
+* `SymplecticGeometry.Floer.LoopCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex`:
+  for small multiples `ε f` of a Morse function, on a class of constant loops, a solution capped
+  by a class whose disc class is that of the constant disc
+  (`SymplecticGeometry.Floer.LoopCappedOrbit.exists_toDiscCappedOrbit_eq_const`) has grading its
+  Morse index.
 * `SymplecticGeometry.Floer.LoopCappedOrbit.action_toDiscCappedOrbit`: for a closed `ω` on a
   compact manifold, the comparison with the disc-capped orbits keeps the action.
 
@@ -208,7 +219,8 @@ the integral of `ω` over the cap (`SymplecticGeometry.CylinderClass.area_mk_orb
   over the capping)
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], §10.2 (the grading of capped orbits and its change
-  `2 ⟨c₁(TM), h⟩` under a class `h`)
+  `2 ⟨c₁(TM), h⟩` under a class `h`), §10.5 (the Hamiltonian `ε H₀` for a Morse function `H₀`,
+  whose generators are graded by the Morse index)
 -/
 
 public section
@@ -658,25 +670,13 @@ theorem exists_toDiscCappedOrbit_eq_of_isSmoothBasedCap
       ∃ w : ContinuousMap.Homotopy (periodicSolutionLoop x.val) (R.point c),
         (∀ (s : unitInterval) (t : ℝ), w (s, t) = rectangleTrans u (fun q ↦ ℓ q.1) (s, t)) ∧
           CylinderClass.mk w = β.symm := by
-  let x' : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 :=
-    ⟨x.val.val, mem_contractiblePeriodicSolutions_of_mk_eq hc x.property⟩
   have hpt := R.point_eq_const hc
-  -- The cap run backwards, as a cylinder from the constant loop at `x 0` to the loop of `x`.
-  let wcap : ContinuousMap.Homotopy (ContinuousMap.const (AddCircle (1 : ℝ)) (x.val.val 0))
-      (periodicSolutionLoop x.val) :=
-    (hu.freeHomotopy.toAddCircleHomotopy 1).cast (Path.toAddCircle_refl _)
-      (toAddCircle_orbitLoop x')
-  have hwcap (s t : unitInterval) : wcap (s, ((t : ℝ) : AddCircle (1 : ℝ))) = u (1 - s, t) := by
-    simpa [wcap] using hu.freeHomotopy.toAddCircleHomotopy_apply_mul (p := 1) s t
   -- The cap itself, as a cylinder from the loop of `x` to the constant loop, agrees with `u` on
-  -- `[0, 1] × ℝ`, since `u` is periodic in `t`.
-  have hu' (s : unitInterval) (t : ℝ) : wcap.symm (s, t) = u (s, t) := by
-    have hper : Function.Periodic (fun r ↦ u (s, r)) 1 := fun r ↦ hu.apply_add_one (s, r)
-    have h := hwcap (unitInterval.symm s)
-      ⟨Int.fract t, Int.fract_nonneg t, (Int.fract_lt_one t).le⟩
-    rw [ContinuousMap.Homotopy.symm_apply, ← AddCircle.coe_fract t, h, unitInterval.coe_symm_eq,
-      sub_sub_cancel]
-    simpa using hper.sub_int_mul_eq (x := t) ⌊t⌋
+  -- `[0, 1] × ℝ`.
+  have hu' (s : unitInterval) (t : ℝ) :
+      (Floer.IsSmoothBasedCap.orbitHomotopy hu).symm (s, t) = u (s, t) := by
+    rw [ContinuousMap.Homotopy.symm_apply, Floer.IsSmoothBasedCap.orbitHomotopy_apply,
+      unitInterval.coe_symm_eq, sub_sub_cancel]
   -- The cylinder of constant loops along `ℓ`, ending at the reference loop.
   let p : Path (x.val.val 0) (R.point c 0) :=
     ⟨⟨fun s ↦ ℓ s, hℓ.continuous.comp continuous_subtypeVal⟩, hℓ₀, hℓ₁⟩
@@ -711,8 +711,24 @@ theorem exists_toDiscCappedOrbit_eq_of_isSmoothBasedCap
   refine Sigma.ext rfl (heq_of_eq ?_)
   rw [hWβ, CylinderClass.trans_symm_rev, ← CylinderClass.trans_assoc,
     hℓ' hpt, ← CylinderClass.mk_symm, ContinuousMap.Homotopy.symm_symm,
-    DiscClass.ofCylinderClass_mk_toHomotopyConst_trans,
-    DiscClass.ofCylinderClass_mk_of_isSmoothBasedCap hu wcap hwcap]
+    ← Floer.IsSmoothBasedCap.orbitCylinderClass_def hu p.symm,
+    DiscClass.ofCylinderClass_orbitCylinderClass]
+
+/-- **The capping by the constant disc.** If `c` contains a constant loop and a solution `x` of
+`c` stays at `x 0`, some capping of `x` goes to the disc-capped orbit of `x` with the class
+`SymplecticGeometry.Floer.DiscClass.const` of the constant disc at `x 0`. -/
+theorem exists_toDiscCappedOrbit_eq_const
+    (x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
+      ZerothHomotopy.mk (periodicSolutionLoop x) = c})
+    (hx : ∀ t, x.val.val t = x.val.val 0) :
+    ∃ β : CylinderClass (R.point c) (periodicSolutionLoop x.val),
+      toDiscCappedOrbit hc ⟨x, β⟩ =
+        ⟨⟨x.val.val, mem_contractiblePeriodicSolutions_of_mk_eq hc x.property⟩,
+          DiscClass.const hx⟩ := by
+  obtain ⟨ℓ, hℓ, hℓ₀, hℓ₁⟩ := exists_contMDiff_curve_point (R := R) x
+  obtain ⟨β, hβ, -⟩ := exists_toDiscCappedOrbit_eq_of_isSmoothBasedCap hc x
+    (TauCeti.Floer.isSmoothBasedCap_orbitLoop_const hx) hℓ (hℓ₀ 0 le_rfl) (hℓ₁ 1 le_rfl)
+  exact ⟨β, by rw [hβ, DiscClass.const_def]⟩
 
 end toDiscCappedOrbit
 
@@ -868,16 +884,8 @@ theorem action_toDiscCappedOrbit (hω : ω ∈ closedForms I M 2)
   -- The capping `γ₀` that runs along the constant loops of `ℓ` and then along the cap.
   set γ₀ : CylinderClass (ContinuousMap.const (AddCircle (1 : ℝ)) m)
       (periodicSolutionLoop x.val) :=
-    (CylinderClass.mk ℓ.toHomotopyConst).trans
-      (CylinderClass.mk (Floer.IsSmoothBasedCap.orbitHomotopy hu))
+    Floer.IsSmoothBasedCap.orbitCylinderClass hu ℓ
   set γ := (CylinderClass.ofEq (R.point_eq_const hc).symm).trans β
-  have hD : DiscClass.ofCylinderClass γ₀ = DiscClass.mk hu.homotopyClass := by
-    rw [DiscClass.ofCylinderClass_mk_toHomotopyConst_trans,
-      DiscClass.ofCylinderClass_mk_orbitHomotopy]
-  have harea₀ : CylinderClass.area ⟨ω, hω⟩ γ₀ =
-      rectangleIntegral ω.val (u ∘ Prod.map (fun s ↦ 1 - s) id) (0, 0) (1, 1) := by
-    rw [CylinderClass.area_trans _ contMDiff_const contMDiff_const hxs,
-      CylinderClass.area_mk_toHomotopyConst, CylinderClass.area_mk_orbitHomotopy, zero_add]
   have harea : CylinderClass.area ⟨ω, hω⟩ β = CylinderClass.area ⟨ω, hω⟩ γ₀ +
       closedFormHomologyPeriod ⟨ω, hω⟩ ((γ -ᵥ γ₀ : torusClasses _) :
         ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
@@ -885,12 +893,14 @@ theorem action_toDiscCappedOrbit (hω : ω ∈ closedForms I M 2)
     rw [← CylinderClass.area_vadd _ contMDiff_const hxs, CylinderClass.vsub_vadd,
       CylinderClass.area_trans _ contMDiff_const (R.contMDiff_point_coe c) hxs,
       CylinderClass.area_ofEq, zero_add]
-  rw [← CylinderClass.vsub_vadd γ γ₀, DiscClass.ofCylinderClass_vadd, hD]
+  rw [← CylinderClass.vsub_vadd γ γ₀, DiscClass.ofCylinderClass_vadd,
+    DiscClass.ofCylinderClass_orbitCylinderClass]
   refine Eq.trans ?_ (DiscCappedOrbit.action_vadd _ _ _ _ _ _ _).symm
   refine Eq.trans ?_ (congrArg (· + _) (DiscCappedOrbit.action_mk_disc _ _ _ _ hu).symm)
   have hint : ∫ t in (0 : ℝ)..1, H t (u (0, t)) = ∫ t in (0 : ℝ)..1, H t (x.val.val t) := by
     simp only [Floer.IsSmoothBasedCap.apply_zero_eq_orbit hu, x']
-  rw [action_eq_sub_area hX hω, harea, harea₀, hint, AddSubgroup.coe_inclusion]
+  rw [action_eq_sub_area hX hω, harea, CylinderClass.area_orbitCylinderClass, hint,
+    AddSubgroup.coe_inclusion]
   refine Eq.trans ?_ (congrArg (_ + ·) (AddMonoidHom.neg_apply _ _).symm)
   -- The period on the left is applied to a class of `singularHomologyFunctor`, and on the right
   -- to the same class read in `homology 2`; the two groups agree by definition
@@ -1238,6 +1248,50 @@ theorem grading_toDiscCappedOrbit (G : Type*) [NormedAddCommGroup G] [NormedSpac
       (hℓ₁ 1 le_rfl) hsm, DiscClass.mk_def, DiscCappedOrbit.grading_mk]
   simp only [ZeroMemClass.coe_zero, map_zero, mul_zero, add_zero, AddSubgroup.coe_neg,
     AddSubgroup.coe_inclusion, map_neg, AddMonoidHom.neg_apply, neg_neg]
+
+/-- **The normalization of the grading on a class of constant loops.** Let `ω` be a symplectic
+form on a compact boundaryless manifold `M`, `f` a Morse function on `M` and `c` a class that
+contains a constant loop. There is `ε₀ > 0` such that for `0 < ε ≤ ε₀` and the Hamiltonian
+`H t = ε f`, every solution `x` of `c` for `X_{H_t} = ω.hamiltonianVectorField (-H_t)` stays at a
+critical point `x 0` of `f`, and every capping of `x` that goes to the constant disc at `x 0`
+under `toDiscCappedOrbit` (one exists, by
+`SymplecticGeometry.Floer.LoopCappedOrbit.exists_toDiscCappedOrbit_eq_const`) gives a capped
+solution of grading the Morse index `ind_{x 0}(f)`. This is
+`SymplecticGeometry.Floer.DiscCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex`
+read through `SymplecticGeometry.Floer.LoopCappedOrbit.grading_toDiscCappedOrbit`; as there, the
+bound `ε₀` is for the multiples of the one Morse function `f`.
+
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the
+normalization of the grading. -/
+theorem exists_pos_forall_grading_const_eq_manifoldMorseIndex [CompactSpace M]
+    (hc : c.ContainsConst) {f : M → ℝ} (hf : IsMorse I f) :
+    ∃ ε₀ > (0 : ℝ), ∀ ε, 0 < ε → ε ≤ ε₀ →
+      ∀ {H : ℝ → M → ℝ}
+        (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent ((⊤ : ℕ∞) : WithTop ℕ∞)
+          (fun p : ℝ × M ↦ (⟨p.2, ω.hamiltonianVectorField (-H p.1) p.2⟩ : TangentBundle I M)))
+        (hH : ∀ t, ContMDiff I 𝓘(ℝ) 2 (H t)), (∀ t, H t = ε • f) →
+        ∀ x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
+          ZerothHomotopy.mk (periodicSolutionLoop x) = c},
+          ∃ hx : ∀ t, x.val.val t = x.val.val 0, x.val.val 0 ∈ criticalPoints I f ∧
+            ∀ β : CylinderClass (R.point c) (periodicSolutionLoop x.val),
+              toDiscCappedOrbit hc ⟨x, β⟩ =
+                  ⟨⟨x.val.val, mem_contractiblePeriodicSolutions_of_mk_eq hc x.property⟩,
+                    DiscClass.const hx⟩ →
+                grading hX hω hH (⟨x, β⟩ : LoopCappedOrbit R H c) =
+                  manifoldMorseIndex I f (x.val.val 0) := by
+  let G := EuclideanSpace ℂ (Fin (finrank ℝ E / 2))
+  have : Fact (finrank ℝ E = 2 * finrank ℂ G) :=
+    ⟨hω.isNondegenerate.two_mul_finrank_euclideanSpace
+      (ZerothHomotopy.containsConst_iff.1 hc).choose⟩
+  obtain ⟨ε₀, hε₀, hD⟩ := DiscCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex hω
+    (-hω.isNondegenerate.chernHomologyHom G)
+    (fun y a ↦ by
+      rw [AddMonoidHom.neg_apply, hω.isNondegenerate.chernHomologyHom_hurewiczIntHom G, neg_neg])
+    hf
+  refine ⟨ε₀, hε₀, fun ε hε hεle H hX hH hHε x ↦ ?_⟩
+  obtain ⟨hx, hcrit, hgr⟩ := hD ε hε hεle hX hH hHε
+    ⟨x.val.val, mem_contractiblePeriodicSolutions_of_mk_eq hc x.property⟩
+  exact ⟨hx, hcrit, fun β hβ ↦ by rw [grading_toDiscCappedOrbit hX hω hH G hc, hβ, hgr]⟩
 
 end SymplecticGeometry.Floer.LoopCappedOrbit
 

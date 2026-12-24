@@ -74,15 +74,14 @@ namespace NegGradientBoxChart
 variable {g} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {c : M} (B : NegGradientBoxChart g hf c)
 
 /-- **The time maps in a box chart keep the stable subspace near `0`.** Let `B` be a box chart
-at a critical point `c`, and `ι = (tangentSpaceCastModel 𝓘(ℝ, E) c).symm`. For every compact
-set `K` of times, the time-`t` maps `ι ∘ B.q ∘ φ t ∘ B.q.symm ∘ ι⁻¹`, `t ∈ K`, of the negative
-gradient flow `φ` map the points of `B.stable` near `0` into `B.stable`. -/
+at a critical point `c`. For every compact set `K` of times, the time-`t` maps
+`B.tangentChart ∘ φ t ∘ B.tangentChart.symm`, `t ∈ K`, of the negative gradient flow `φ`, read
+in the tangent space at `c`, map the points of `B.stable` near `0` into `B.stable`. -/
 theorem eventually_forall_mem_stable (hc : c ∈ criticalPoints 𝓘(ℝ, E) f) {K : Set ℝ}
     (hK : IsCompact K) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ᶠ v in 𝓝 (0 : TangentSpace 𝓘(ℝ, E) c), ∀ t ∈ K, v ∈ B.stable →
-      (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((B.q ∘ negGradientFlow g hf t ∘ B.q.symm)
-        (tangentSpaceCastModel 𝓘(ℝ, E) c v)) ∈ B.stable := by
+      (B.tangentChart ∘ negGradientFlow g hf t ∘ B.tangentChart.symm) v ∈ B.stable := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨ρ, hρ, r, hr, hPq⟩ := B.exists_negGradientFlow_mem_iff
   have h := (negGradientFlow g hf).eventually_forall_comp_comp_symm_mem (A := range B.P)
@@ -91,19 +90,19 @@ theorem eventually_forall_mem_stable (hc : c ∈ criticalPoints 𝓘(ℝ, E) f) 
   have hκ : Tendsto (tangentSpaceCastModel 𝓘(ℝ, E) c) (𝓝 0) (𝓝 0) :=
     (tangentSpaceCastModel 𝓘(ℝ, E) c).continuous.tendsto' 0 0 (map_zero _)
   filter_upwards [hκ.eventually h] with v hv t ht hvs
-  rw [B.mem_stable_iff, ContinuousLinearEquiv.apply_symm_apply]
+  rw [comp_apply, comp_apply, tangentChart_symm_apply, tangentChart_apply, B.mem_stable_iff,
+    ContinuousLinearEquiv.apply_symm_apply]
   exact hv t ht (B.mem_stable_iff.1 hvs)
 
 /-- **The time maps in a box chart keep the unstable subspace near `0`.** Let `B` be a box chart
-at a critical point `c`, and `ι = (tangentSpaceCastModel 𝓘(ℝ, E) c).symm`. For every compact
-set `K` of times, the time-`t` maps `ι ∘ B.q ∘ φ t ∘ B.q.symm ∘ ι⁻¹`, `t ∈ K`, of the negative
-gradient flow `φ` map the points of `B.unstable` near `0` into `B.unstable`. -/
+at a critical point `c`. For every compact set `K` of times, the time-`t` maps
+`B.tangentChart ∘ φ t ∘ B.tangentChart.symm`, `t ∈ K`, of the negative gradient flow `φ`, read
+in the tangent space at `c`, map the points of `B.unstable` near `0` into `B.unstable`. -/
 theorem eventually_forall_mem_unstable (hc : c ∈ criticalPoints 𝓘(ℝ, E) f) {K : Set ℝ}
     (hK : IsCompact K) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ᶠ v in 𝓝 (0 : TangentSpace 𝓘(ℝ, E) c), ∀ t ∈ K, v ∈ B.unstable →
-      (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((B.q ∘ negGradientFlow g hf t ∘ B.q.symm)
-        (tangentSpaceCastModel 𝓘(ℝ, E) c v)) ∈ B.unstable := by
+      (B.tangentChart ∘ negGradientFlow g hf t ∘ B.tangentChart.symm) v ∈ B.unstable := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨ρ, hρ, r, hr, hPq⟩ := B.exists_negGradientFlow_mem_iff
   have h := (negGradientFlow g hf).eventually_forall_comp_comp_symm_mem_of_nonpos
@@ -112,7 +111,8 @@ theorem eventually_forall_mem_unstable (hc : c ∈ criticalPoints 𝓘(ℝ, E) f
   have hκ : Tendsto (tangentSpaceCastModel 𝓘(ℝ, E) c) (𝓝 0) (𝓝 0) :=
     (tangentSpaceCastModel 𝓘(ℝ, E) c).continuous.tendsto' 0 0 (map_zero _)
   filter_upwards [hκ.eventually h] with v hv t ht hvu
-  rw [B.mem_unstable_iff, ContinuousLinearEquiv.apply_symm_apply]
+  rw [comp_apply, comp_apply, tangentChart_symm_apply, tangentChart_apply, B.mem_unstable_iff,
+    ContinuousLinearEquiv.apply_symm_apply]
   exact hv t ht (B.mem_unstable_iff.1 hvu)
 
 /-- **A map that agrees with the flow in a box chart keeps the unstable axis.** Let `B` be a box
@@ -134,7 +134,7 @@ theorem exists_forall_fst_apply_zero_left (hc : c ∈ criticalPoints 𝓘(ℝ, E
   refine ⟨ε / 2, half_pos hε, fun r hr s hs F hF y hy ↦ ?_⟩
   have hr0 : 0 ≤ r := (norm_nonneg _).trans (mem_closedBall_zero_iff.1 hy)
   have hsum := hF (0, y) ⟨mem_closedBall_self hr0, hy⟩
-  rw [addL_eq_iff, read_def, addL_apply, ← eq_sub_iff_add_eq, ZeroMemClass.coe_zero,
+  rw [addL_eq_q_iff, ← tangentChart_symm_add, ← eq_sub_iff_add_eq, ZeroMemClass.coe_zero,
     zero_add] at hsum
   have hmem : ((F (0, y)).1 : TangentSpace 𝓘(ℝ, E) c) ∈ B.unstable := by
     rw [hsum]
@@ -197,20 +197,11 @@ theorem exists_isBoxRead (hc : c ∈ criticalPoints 𝓘(ℝ, E) f) :
     ∃ Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable, ∀ᶠ δ in 𝓝[>] 0,
       (negGradientFlow g hf).IsBoxRead B.tangentChart Φ δ := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hq (t : ℝ) (z : TangentSpace 𝓘(ℝ, E) c) :
-      (B.tangentChart ∘ negGradientFlow g hf t ∘ B.tangentChart.symm) z =
-        (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((B.q ∘ negGradientFlow g hf t ∘ B.q.symm)
-          (tangentSpaceCastModel 𝓘(ℝ, E) c z)) := by
-    simp
   exact (negGradientFlow g hf).exists_prod_comp_comp_symm_of_isCompl
     (negGradientFlow_eq_self g hf hc) (q := B.tangentChart) (by simpa using B.mem_source)
     (by simp [B.apply_self]) B.isCompl_stable_unstable
-    ((B.eventually_forall_mem_stable hc isCompact_Icc).mono fun z hz t ht hzs ↦ by
-      rw [hq]
-      exact hz t ht hzs)
-    ((B.eventually_forall_mem_unstable hc isCompact_Icc).mono fun z hz t ht hzu ↦ by
-      rw [hq]
-      exact hz t ht hzu)
+    (B.eventually_forall_mem_stable hc isCompact_Icc)
+    (B.eventually_forall_mem_unstable hc isCompact_Icc)
 
 end NegGradientBoxChart
 

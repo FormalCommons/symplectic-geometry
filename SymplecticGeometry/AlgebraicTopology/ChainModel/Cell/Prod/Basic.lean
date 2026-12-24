@@ -33,7 +33,7 @@ each stratum into a stratum (`SymplecticGeometry.PLCell.prod_stratum`). The symm
 `OrderIso.prodComm` and `OrderIso.prodAssoc` on the indices of the strata.
 
 The face of a product of cells at `(s, t)` is isomorphic to the product of the faces at `s` and
-at `t` (`SymplecticGeometry.PLCell.faceProdIso`; see Pardon [Pardon2016, §8.7.2]): the closed
+at `t` (`SymplecticGeometry.PLCell.faceProdIso`; see Pardon [Pardon2016, §8.7.1]): the closed
 stratum of `(s, t)` is the product of the closed strata
 (`SymplecticGeometry.PLCell.prod_preimage_Iic`), the union of the closed strata below it is
 `∂X_s × Y_t ∪ X_s × ∂Y_t` (`SymplecticGeometry.PLCell.prod_preimage_Iio`), and in barycentric
@@ -70,7 +70,7 @@ triangulations of `X` and of `Y` to the subcomplexes of `s` and of `t`).
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1–8.7.2
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1
 -/
 
 public section

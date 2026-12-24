@@ -172,6 +172,12 @@ Chern number, a quotient of these classes; this file builds the classes with the
   (`TauCeti.Floer.IsSmoothBasedCap.apply_zero_eq_orbit`).
 * `SymplecticGeometry.Floer.DiscClass.ofCylinderClass_mk_toHomotopyConst_trans`: moving the
   constant loop of a class of cylinders along a path keeps its disc class.
+* `TauCeti.Floer.IsSmoothBasedCap.orbitCylinderClass`,
+  `SymplecticGeometry.Floer.DiscClass.ofCylinderClass_orbitCylinderClass`,
+  `SymplecticGeometry.CylinderClass.area_orbitCylinderClass`: the class of cylinders from the
+  constant loop at a point `m` to the loop of `x` that runs along a path from `m` to `x 0` and
+  then along a smooth based cap run backwards; it has the disc class of the cap, and its area is
+  the integral over the cap run backwards.
 * `SymplecticGeometry.Floer.DiscClass.toOrbitCapClass_vadd`: the comparison turns the translation
   by `h` into Tau Ceti's translation by minus the class of `h`.
 * `SymplecticGeometry.Floer.DiscCappedOrbit.finite_quotient`: on a compact manifold, a
@@ -621,6 +627,57 @@ theorem ofCylinderClass_mk_toHomotopyConst_trans {m' : M} (ℓ : Path m m')
   rw [hK, RawCap.transportAlong_trans,
     RawCap.transportAlong_id_of_forall_apply_eq _ fun _ _ ↦ by
       rw [Path.constLoopsHomotopy_apply, Path.constLoopsHomotopy_apply]]
+
+/-- **The capping of an orbit along a path and a smooth based cap.** For a path `ℓ` from `m` to
+the centre `x 0` and a smooth based cap `u` of the loop of `x`, the class of cylinders from the
+constant map at `m` to the loop of `x` that runs through the constant loops at the points of `ℓ`
+(`Path.toHomotopyConst`) and then through the cap run backwards
+(`TauCeti.Floer.IsSmoothBasedCap.orbitHomotopy`). -/
+def _root_.TauCeti.Floer.IsSmoothBasedCap.orbitCylinderClass {u : ℝ × ℝ → M}
+    (hu : IsSmoothBasedCap I (orbitLoop x) u) (ℓ : Path m (x.val 0)) :
+    CylinderClass (ContinuousMap.const (AddCircle (1 : ℝ)) m)
+      (periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩) :=
+  (CylinderClass.mk ℓ.toHomotopyConst).trans
+    (CylinderClass.mk (IsSmoothBasedCap.orbitHomotopy hu))
+
+theorem _root_.TauCeti.Floer.IsSmoothBasedCap.orbitCylinderClass_def {u : ℝ × ℝ → M}
+    (hu : IsSmoothBasedCap I (orbitLoop x) u) (ℓ : Path m (x.val 0)) :
+    IsSmoothBasedCap.orbitCylinderClass hu ℓ =
+      (CylinderClass.mk ℓ.toHomotopyConst).trans
+        (CylinderClass.mk (IsSmoothBasedCap.orbitHomotopy hu)) :=
+  (rfl)
+
+/-- The capping of `x` along a path and a smooth based cap `u` has the disc class of the raw cap
+of `u`: moving the centre along the path keeps the disc class. -/
+@[simp]
+theorem ofCylinderClass_orbitCylinderClass {u : ℝ × ℝ → M}
+    (hu : IsSmoothBasedCap I (orbitLoop x) u) (ℓ : Path m (x.val 0)) :
+    ofCylinderClass (IsSmoothBasedCap.orbitCylinderClass hu ℓ) = mk hu.homotopyClass := by
+  rw [IsSmoothBasedCap.orbitCylinderClass_def, ofCylinderClass_mk_toHomotopyConst_trans,
+    ofCylinderClass_mk_orbitHomotopy]
+
+/-- **The area of the capping along a path and a smooth based cap.** For a closed two-form `σ`,
+the capping of `x` along a path and a smooth based cap `u` has as area the integral of `σ` over
+`(s, t) ↦ u (1 - s, t)` on the unit square: the cylinder of constant loops along the path has area
+`0`. -/
+theorem _root_.SymplecticGeometry.CylinderClass.area_orbitCylinderClass [FiniteDimensional ℝ E]
+    [IsManifold I ((⊤ : ℕ∞) : WithTop ℕ∞) M] [T2Space M] [SigmaCompactSpace M]
+    [BoundarylessManifold I M]
+    (σ : closedForms I M 2) {u : ℝ × ℝ → M} (hu : IsSmoothBasedCap I (orbitLoop x) u)
+    (ℓ : Path m (x.val 0)) :
+    CylinderClass.area σ (IsSmoothBasedCap.orbitCylinderClass hu ℓ) =
+      rectangleIntegral σ.val.val (u ∘ Prod.map (fun s ↦ 1 - s) id) (0, 0) (1, 1) := by
+  -- The loop of `x` is smooth, as the side `s = 0` of the cap.
+  have hx : ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) fun t : ℝ ↦
+      periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩ t := by
+    convert (IsSmoothBasedCap.isSmoothCylinder hu).contMDiff.comp
+      ((contDiff_const (c := (0 : ℝ))).prodMk contDiff_id).contMDiff using 1
+    funext t
+    rw [periodicSolutionLoop_coe, Function.comp_apply, id_eq,
+      IsSmoothBasedCap.apply_zero_eq_orbit hu]
+  rw [IsSmoothBasedCap.orbitCylinderClass_def,
+    CylinderClass.area_trans σ contMDiff_const contMDiff_const hx,
+    CylinderClass.area_mk_toHomotopyConst, CylinderClass.area_mk_orbitHomotopy, zero_add]
 
 end ofCylinderClass
 

@@ -84,7 +84,9 @@ As in `Trajectory/AttachTree/Basic.lean`, in `simp` normal form a point sent by
 under `attachTreesInlMap` or `attachTreesInrMap`: `coe_attachTreesInlPunctured` and
 `coe_attachTreesInrPunctured` are simp lemmas. The simp lemmas
 `attachTreesInlMap_mem_punctured_iff` and `attachTreesInrMap_mem_punctured` then say when such an
-image lies in the punctured domain of the attached domain.
+image lies in the punctured domain of the attached domain. Likewise the simp lemma
+`range_attachTreesInrPunctured` turns membership in the range of `attachTreesInrPunctured` into
+membership of the underlying point in the range of `attachTreesInrMap`.
 
 ## References
 
@@ -590,9 +592,9 @@ theorem attachTreesInrMap_mem_punctured (a : Fin n) (b : GluedCurve (T a).data) 
 
 /-- **The glued curve of `T a` in the punctured domain of the attached domain**, the
 corestriction of `attachTreesInrMap` (`attachTreesInrMap_mem_punctured`). -/
-def attachTreesInrPunctured (a : Fin n) (b : GluedCurve (T a).data) :
-    (D.attachTrees P T).punctured :=
-  ⟨D.attachTreesInrMap P T a b, D.attachTreesInrMap_mem_punctured P T a b⟩
+def attachTreesInrPunctured (a : Fin n) :
+    GluedCurve (T a).data → (D.attachTrees P T).punctured :=
+  codRestrict (D.attachTreesInrMap P T a) _ (D.attachTreesInrMap_mem_punctured P T a)
 
 /-- The map from the glued curve of `T a` to the punctured domain acts as `attachTreesInrMap`. -/
 @[simp]
@@ -601,10 +603,18 @@ theorem coe_attachTreesInrPunctured (a : Fin n) (b : GluedCurve (T a).data) :
       D.attachTreesInrMap P T a b :=
   (rfl)
 
+/-- The image of the glued curve of `T a` in the punctured domain is the preimage of the image of
+`attachTreesInrMap`. -/
+@[simp]
+theorem range_attachTreesInrPunctured (a : Fin n) :
+    range (D.attachTreesInrPunctured P T a) =
+      Subtype.val ⁻¹' range (D.attachTreesInrMap P T a) :=
+  range_codRestrict _
+
 /-- The map from the glued curve of `T a` to the punctured domain is injective. -/
 theorem attachTreesInrPunctured_injective (a : Fin n) :
     Function.Injective (D.attachTreesInrPunctured P T a) :=
-  fun _ _ h ↦ D.attachTreesInrMap_injective P T a (congrArg Subtype.val h)
+  (D.attachTreesInrMap_injective P T a).codRestrict _
 
 /-- The map from the glued curve of `T a` to the punctured domain is a topological embedding. -/
 theorem isEmbedding_attachTreesInrPunctured (a : Fin n) :
@@ -747,8 +757,8 @@ attached domain. -/
 theorem disjoint_range_attachTreesInrPunctured {a b : Fin n} (hab : a ≠ b) :
     Disjoint (range (D.attachTreesInrPunctured P T a))
       (range (D.attachTreesInrPunctured P T b)) := by
-  rw [← disjoint_image_iff Subtype.val_injective, ← range_comp, ← range_comp]
-  exact D.disjoint_range_attachTreesInrMap P T hab
+  rw [range_attachTreesInrPunctured, range_attachTreesInrPunctured]
+  exact (D.disjoint_range_attachTreesInrMap P T hab).preimage _
 
 end TrajectoryDomain
 
