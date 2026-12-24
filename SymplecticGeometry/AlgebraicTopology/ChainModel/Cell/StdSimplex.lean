@@ -325,9 +325,12 @@ instance : Unique (simplex.{u} 0).Idx :=
   uniqueOfSubsingleton ⊤
 
 /-- The standard `n`-simplex is triangulated by the full complex on `ULift (Fin (n + 1))`. As a
-`dsimp` lemma, it rewrites `(simplex n).triangulation`, so that the
-`OrderedTriangulation.stdSimplex_*` lemmas apply to it. -/
-@[simp]
+`dsimp` lemma, `simp only [simplex_triangulation]` rewrites `(simplex n).triangulation`, so that
+the `OrderedTriangulation.stdSimplex_*` lemmas apply to it.
+
+It is not a `simp` lemma: `simp` would also rewrite `(simplex n).triangulation.ι` in implicit
+type arguments, after which the general lemmas stated for `X.triangulation`, such as
+`PLCell.Iso.faceOrderIso_apply_val`, no longer match when `X` is a standard simplex. -/
 theorem simplex_triangulation (n : ℕ) :
     (simplex.{u} n).triangulation = OrderedTriangulation.stdSimplex (ULift.{u} (Fin (n + 1))) :=
   -- A bare `rfl`, not `(rfl)`: only then is this a `dsimp` lemma.
