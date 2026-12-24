@@ -106,7 +106,9 @@ and seen in the glued curve is its image under `attachTreeInlMap` or `attachTree
 and `spherePoint` stay as they are, since their API is stated on them (`coe_cylinderPoint` and
 `coe_spherePoint` in `Trajectory/Coordinates.lean` are not simp lemmas). Likewise the simp lemma
 `range_attachTreeInrPunctured` turns membership in the range of `attachTreeInrPunctured` into
-membership of the underlying point in the range of `attachTreeInrMap`.
+membership of the underlying point in the range of `attachTreeInrMap`, and the simp lemma
+`range_attachTreeInlPunctured` does the same for `attachTreeInlPunctured`, with the image of
+`D.punctured` under `attachTreeInlMap`.
 
 ## References
 
@@ -443,6 +445,20 @@ theorem attachTreeInlPunctured_injective : Function.Injective (D.attachTreeInlPu
 theorem continuous_attachTreeInlPunctured : Continuous (D.attachTreeInlPunctured hz T) :=
   (D.isEmbedding_attachTreeInlPunctured hz T).continuous
 
+/-- The image of the punctured domain of `D` in that of the attached domain is the preimage of
+the image of `D.punctured` under `attachTreeInlMap`. -/
+-- The two implicit type arguments of `range` are `no_index`, as in
+-- `attachTreeInrMap_mem_punctured` below.
+@[simp]
+theorem range_attachTreeInlPunctured :
+    @range (no_index _) (no_index _) (D.attachTreeInlPunctured hz T) =
+      Subtype.val ⁻¹' (D.attachTreeInlMap hz T '' D.punctured) :=
+  MapsTo.range_restrict _ _ _ _
+
+example (x : (D.attachTree hz T).punctured) :
+    x ∈ range (D.attachTreeInlPunctured hz T) ↔ x.val ∈ D.attachTreeInlMap hz T '' D.punctured := by
+  simp only [range_attachTreeInlPunctured, mem_preimage]
+
 /-- **The map of punctured domains is compatible with `cylinderPoint`.** The point of the
 cylinder `i` of `D` with coordinates `(s, t)` goes to the point of the cylinder `i` of the
 attached domain with the same coordinates. -/
@@ -566,10 +582,17 @@ theorem attachTreeInrPunctured_injective : Function.Injective (D.attachTreeInrPu
 
 /-- The image of the glued curve of `T` in the punctured domain is the preimage of the image of
 `attachTreeInrMap`. -/
+-- The two implicit type arguments of `range` are `no_index`, as in
+-- `attachTreeInrMap_mem_punctured`.
 @[simp]
 theorem range_attachTreeInrPunctured :
-    range (D.attachTreeInrPunctured hz T) = Subtype.val ⁻¹' range (D.attachTreeInrMap hz T) :=
+    @range (no_index _) (no_index _) (D.attachTreeInrPunctured hz T) =
+      Subtype.val ⁻¹' range (D.attachTreeInrMap hz T) :=
   range_codRestrict _
+
+example (x : (D.attachTree hz T).punctured) :
+    x ∈ range (D.attachTreeInrPunctured hz T) ↔ x.val ∈ range (D.attachTreeInrMap hz T) := by
+  simp only [range_attachTreeInrPunctured, mem_preimage]
 
 /-- The map from the glued curve of `T` to the punctured domain is a topological embedding. -/
 theorem isEmbedding_attachTreeInrPunctured :
@@ -594,10 +617,7 @@ theorem attachTreeInrPunctured_mk (w : T.V) (y : OnePoint ℂ) :
 the glued curve of `T`. -/
 theorem range_attachTreeInlPunctured_union_range_attachTreeInrPunctured :
     range (D.attachTreeInlPunctured hz T) ∪ range (D.attachTreeInrPunctured hz T) = univ := by
-  -- The types are given: a bare `rw [MapsTo.range_restrict]` does not match.
-  have h₁ : range (D.attachTreeInlPunctured hz T) =
-      Subtype.val ⁻¹' (D.attachTreeInlMap hz T '' D.punctured) := MapsTo.range_restrict _ _ _ _
-  rw [h₁, range_attachTreeInrPunctured, ← preimage_union]
+  rw [range_attachTreeInlPunctured, range_attachTreeInrPunctured, ← preimage_union]
   refine preimage_val_eq_univ_of_subset fun x hx ↦ ?_
   obtain ⟨a, rfl⟩ | h :=
     (D.range_attachTreeInlMap_union_range_attachTreeInrMap hz T).ge (mem_univ x)
