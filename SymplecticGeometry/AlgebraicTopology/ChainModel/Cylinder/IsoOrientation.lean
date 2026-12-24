@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoProd
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
+import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 
 /-!
 # Naturality of the orientation modules of `s × Δ¹` in isomorphisms of cells
@@ -121,25 +122,13 @@ theorem orientationCylinderProd_orientationEquiv_cylinder {s : X.Idx} {t : Y.Idx
       (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (hdY.trans hYX)).hom).mp inferInstance
   rw [orientationEquivSingularHomology_orientationEquiv _ hp hdX (hdY.trans hYX),
     Iso.inv_hom_id_apply, orientationEquivSingularHomology_orientationCylinderProd]
-  -- The degrees of the strata of `Y` and of `X` agree only propositionally: split the change of
-  -- degree, and generalize the degree of `Y`.
-  have hsplit : ∀ (n : ℕ) (hn : Y.cylinder.dim (CylinderIdx.interval t) = n),
-      (((Y.prod (simplex.{u} 1)).closedStratumPair ((t, ⊤) : (Y.prod (simplex.{u} 1)).Idx)
-          ).singularHomologyCongrDegreeIso (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
-            (hdY.trans hn)).hom.hom
-        ((Y.prod (simplex.{u} 1)).orientationEquivSingularHomology
-          ((t, ⊤) : (Y.prod (simplex.{u} 1)).Idx)
-          (Y.orientationCylinderProd t ((cylinder f e he).orientationEquiv hc w))) =
-      (TopPair.singularHomologyMap (Y.cylinderProdClosedStratumPairHom t)
-          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) n).hom
-        (((Y.cylinder.closedStratumPair (CylinderIdx.interval t)).singularHomologyCongrDegreeIso
-          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) hn).hom.hom
-          (Y.cylinder.orientationEquivSingularHomology (CylinderIdx.interval t)
-            ((cylinder f e he).orientationEquiv hc w))) := by
-    rintro _ rfl
-    simpa using Y.orientationEquivSingularHomology_orientationCylinderProd t
-      ((cylinder f e he).orientationEquiv hc w)
-  rw [hsplit _ hYX, orientationEquivSingularHomology_orientationEquiv _ hc rfl hYX,
+  -- Split the change of degree at the degree of `interval t` in the cylinder on `Y`, and move
+  -- its second step past the comparison of the cylinder with the product.
+  rw [← TopPair.singularHomologyCongrDegreeIso_trans _ _ hdY hYX, Iso.trans_hom,
+    ModuleCat.comp_apply,
+    orientationEquivSingularHomology_orientationCylinderProd,
+    TopPair.singularHomologyMap_comp_singularHomologyCongrDegreeIso_hom_apply,
+    orientationEquivSingularHomology_orientationEquiv _ hc rfl hYX,
     Iso.inv_hom_id_apply, TopPair.singularHomologyCongrDegreeIso_hom, eqToHom_refl,
     ModuleCat.hom_id, LinearMap.id_apply, ← LinearMap.comp_apply, ← ModuleCat.hom_comp,
     ← TopPair.singularHomologyMap_comp,

@@ -84,6 +84,11 @@ the coefficients satisfy `c_(F,E) = (-1)^(dim E · dim F) c_(E,F)`, the orientat
 being the image of that of `E × F`. Tau Ceti has this sign only for local orientations of
 positive-dimensional spaces (`TauCeti.LocalOrientation.coe_map_prodComm_prod`).
 
+The cross identification is also read as an isomorphism in `ModuleCat k` whose source is the
+monoidal product of `k ⊗ o_E` and `k ⊗ o_F` (`TauCeti.baseChangeOrientationModuleCrossIso`), so
+that its precomposition lands in the internal hom out of that monoidal product, where the currying
+of internal homs starts.
+
 The three laws are also stated for the inverse of the cross identification, which splits
 `k ⊗ o_(E × F)` into two factors
 (`TauCeti.baseChangeOrientationModuleCrossEquiv_symm_trans_congr`, with the special cases
@@ -112,6 +117,8 @@ The three laws are also stated for the inverse of the cross identification, whic
 * `TauCeti.baseChangeOrientationModuleCrossEquiv_symm_trans_congr`,
   `TauCeti.baseChangeOrientationModuleCrossEquiv_symm_assoc`,
   `TauCeti.baseChangeOrientationModuleCrossEquiv_symm_comm`: the same for its inverse.
+* `TauCeti.baseChangeOrientationModuleCrossIso`: the cross identification as an isomorphism of
+  `ModuleCat k` out of the monoidal product.
 
 ## References
 
@@ -741,6 +748,35 @@ theorem baseChangeOrientationModuleCrossEquiv_symm_comm :
   simp only [LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply,
     LinearEquiv.smulOfUnit_apply] at h ⊢
   rw [h, map_smul, LinearEquiv.symm_apply_apply]
+
+variable (k E F) in
+/-- **The cross identification of orientation lines as an isomorphism of `k`-modules out of the
+monoidal product**: `TauCeti.baseChangeOrientationModuleCrossEquiv k E F`, read as an isomorphism
+`(k ⊗ o_E) ⊗ (k ⊗ o_F) ≅ k ⊗ o_(E × F)` in `ModuleCat k` whose source is the monoidal product of
+the two factors. Its precomposition `MonoidalClosed.pre` therefore lands in `ihom` of that
+monoidal product, where the currying of internal homs starts. -/
+def baseChangeOrientationModuleCrossIso :
+    ModuleCat.of k (k ⊗[ℤ] orientationModule E) ⊗ ModuleCat.of k (k ⊗[ℤ] orientationModule F) ≅
+      ModuleCat.of k (k ⊗[ℤ] orientationModule (E × F)) :=
+  (baseChangeOrientationModuleCrossEquiv k E F).toModuleIso
+
+variable (k E F) in
+/-- The forward map of `baseChangeOrientationModuleCrossIso` is the cross identification
+`TauCeti.baseChangeOrientationModuleCrossEquiv`. -/
+@[simp]
+theorem baseChangeOrientationModuleCrossIso_hom_hom :
+    (baseChangeOrientationModuleCrossIso k E F).hom.hom =
+      (baseChangeOrientationModuleCrossEquiv k E F).toLinearMap :=
+  (rfl)
+
+variable (k E F) in
+/-- The inverse map of `baseChangeOrientationModuleCrossIso` is the inverse of the cross
+identification `TauCeti.baseChangeOrientationModuleCrossEquiv`. -/
+@[simp]
+theorem baseChangeOrientationModuleCrossIso_inv_hom :
+    (baseChangeOrientationModuleCrossIso k E F).inv.hom =
+      (baseChangeOrientationModuleCrossEquiv k E F).symm.toLinearMap :=
+  (rfl)
 
 end TauCeti
 
