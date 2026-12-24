@@ -439,7 +439,7 @@ theorem sectionLinearization_thickenedSection_eq_zero_of_not_mdifferentiableAt
     (hs : ¬MDifferentiableAt IB (IB.prod 𝓘(ℝ, F)) (fun b' ↦ TotalSpace.mk' F b' (s b')) p.1) :
     TauCeti.sectionLinearization (F := F) (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) Prod.fst
       (thickenedSection s I) p = 0 := by
-  rw [TauCeti.sectionLinearization_def, mvfderiv, mfderiv_zero_of_not_mdifferentiableAt
+  rw [TauCeti.sectionLinearization_def, mvfderiv_zero_of_not_mdifferentiableAt
     (mt (mdifferentiableAt_trivializationAt_thickenedSection_iff hb).1 hs)]
   simp
 
