@@ -30,6 +30,11 @@ orientation `J.orientation`, and so orients `M`
 * `TauCeti.SmoothAlmostComplexStructure.orientation_ofComplexManifold_eq`: on a complex manifold
   of complex dimension `r + 1`, the complex orientation of its almost complex structure is the
   canonical orientation `SymplecticGeometry.complexManifoldOrientationOfFinrank`.
+* `SymplecticGeometry.orientation_eq_orientationAt_complexCurveOrientation`: on a complex curve,
+  a real tangent frame `(e, J e)`, for its almost complex structure `J`, induces the orientation
+  `SymplecticGeometry.complexCurveOrientation`. This is Tau Ceti's
+  `SmoothAlmostComplexStructure.orientation_eq_orientationAt_of_apply_one_eq_ofComplexManifold`
+  for any model `E` of complex dimension one, written with `complexCurveOrientation`.
 
 ## Proof
 
@@ -123,5 +128,29 @@ theorem orientation_ofComplexManifold_eq {r : ℕ} (hE : finrank ℂ E = r + 1)
 end ComplexManifold
 
 end TauCeti.SmoothAlmostComplexStructure
+
+namespace SymplecticGeometry
+
+open TauCeti
+open scoped ComplexManifold
+
+variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+  [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
+
+/-- **A complex curve is oriented by its complex frames.** On a complex curve `M`, with
+`finrank ℂ E = 1`, a real frame `(b 0, b 1)` of the tangent plane at `c` with
+`b 1 = J (b 0)`, for the almost complex structure `J` of `M`, induces the orientation
+`complexCurveOrientation` at `c`. -/
+theorem orientation_eq_orientationAt_complexCurveOrientation (h : finrank ℂ E = 1) (c : M)
+    (b : Basis (Fin 2) ℝ (TangentSpace 𝓘(ℝ, E) c))
+    (hb : b 1 = SmoothAlmostComplexStructure.ofComplexManifold E M c (b 0)) :
+    b.orientation = (complexCurveOrientation E M h).orientationAt c := by
+  rw [orientationAt_complexCurveOrientation]
+  -- The tangent plane `TangentSpace 𝓘(ℝ, E) c` is `E` itself, with its complex structure.
+  let b' : Basis (Fin 2) ℝ E := b
+  exact b'.orientation_eq_complexOrientation_of_apply_one_eq_I_smul h
+    (hb.trans (SmoothAlmostComplexStructure.ofComplexManifold_apply_tangentSpace c (b 0)))
+
+end SymplecticGeometry
 
 end
