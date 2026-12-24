@@ -47,6 +47,13 @@ derivatives depend smoothly on `q`.
   derivative `J̇ = σ.flowStructureDeriv s₀ q c₀ ċ` anticommutes with the structure `J` at `c₀`,
   `J̇ ∘L J = -(J ∘L J̇)`, since `J ∘L J = -1` on the whole simplex
   (`HasFDerivWithinAt.mul_apply_add_apply_mul_eq_zero`).
+* `Floer.JHSimplex.eventually_flowStructureDeriv_eq_zero_atTop`,
+  `Floer.JHSimplex.eventually_flowStructureDeriv_eq_zero_atBot`: at the starting point of a flow
+  line `ℓ`, the derivative is `0` for `s₀` (respectively `-s₀`) large, in every direction and at
+  every `q`. The structure of `σ` is constant near each vertex, and for such `s₀` the lines
+  through all points of the simplex near `ℓ 0` are at time `s₀` near the end (respectively start)
+  vertex of `ℓ` (`Floer.SimplexFlowLine.eventually_eventually_curveThrough_atTop`), so the map is
+  constant near `ℓ 0` within the simplex.
 * `Floer.JHSimplex.contMDiff_flowStructureDeriv`: for fixed `s₀`, `c₀` and `ċ`, the derivatives
   `σ.flowStructureDeriv s₀ q c₀ ċ` are smooth in `q`, as a section of the bundle of endomorphisms
   of `TM`; `Floer.JHSimplex.contMDiff_flowStructureDeriv_tangentBundle` gives the same as a
@@ -139,6 +146,41 @@ theorem hasFDerivWithinAt_flowStructure (σ : JHSimplex ω n) (s₀ : ℝ) (q : 
     HasFDerivWithinAt (σ.flowStructure s₀ q) (σ.flowStructureDeriv s₀ q c₀)
       (orderPolytope (Fin n)) c₀ :=
   ((σ.contDiffOn_flowStructure s₀ q).differentiableOn (by simp) c₀ hc₀).hasFDerivWithinAt
+
+/-- **The derivative of the structure along the flow lines vanishes near `+∞`.** For a flow line
+`ℓ` and `s₀` large, the derivative `σ.flowStructureDeriv s₀ q (ℓ 0)` is `0` in every direction,
+for every `q`: the lines through the points of the simplex near `ℓ 0` are at time `s₀` where the
+structure of `σ` is that of the end vertex of `ℓ`. -/
+theorem eventually_flowStructureDeriv_eq_zero_atTop (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n) :
+    ∀ᶠ s₀ in Filter.atTop, ∀ q : M, σ.flowStructureDeriv s₀ q (ℓ 0) = 0 := by
+  filter_upwards [ℓ.eventually_eventually_curveThrough_atTop (σ.eventually_J_eq ℓ.endVertex)]
+    with s₀ hs q
+  -- The structure maps the tangent space at `q`, which is `E` only by definition; the type of
+  -- the constant is given so that `fderivWithin_const_apply` applies.
+  have h : σ.flowStructure s₀ q =ᶠ[𝓝[orderPolytope (Fin n)] (ℓ 0)]
+      fun _ ↦ show E →L[ℝ] E from (σ.vertexJ ℓ.endVertex).toEndomorphism q := by
+    filter_upwards [hs, self_mem_nhdsWithin] with c hc hcP
+    rw [flowStructure_of_mem σ s₀ q hcP, ← SimplexFlowLine.curveThrough_of_mem s₀ hcP, hc,
+      vertexJ_def]
+  rw [flowStructureDeriv_def, h.fderivWithin_eq_of_mem (ℓ.apply_mem_orderPolytope 0),
+    fderivWithin_const_apply]
+
+/-- **The derivative of the structure along the flow lines vanishes near `-∞`.** For a flow line
+`ℓ` and `-s₀` large, the derivative `σ.flowStructureDeriv s₀ q (ℓ 0)` is `0` in every direction,
+for every `q`. -/
+theorem eventually_flowStructureDeriv_eq_zero_atBot (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n) :
+    ∀ᶠ s₀ in Filter.atBot, ∀ q : M, σ.flowStructureDeriv s₀ q (ℓ 0) = 0 := by
+  filter_upwards [ℓ.eventually_eventually_curveThrough_atBot (σ.eventually_J_eq ℓ.startVertex)]
+    with s₀ hs q
+  -- The structure maps the tangent space at `q`, which is `E` only by definition; the type of
+  -- the constant is given so that `fderivWithin_const_apply` applies.
+  have h : σ.flowStructure s₀ q =ᶠ[𝓝[orderPolytope (Fin n)] (ℓ 0)]
+      fun _ ↦ show E →L[ℝ] E from (σ.vertexJ ℓ.startVertex).toEndomorphism q := by
+    filter_upwards [hs, self_mem_nhdsWithin] with c hc hcP
+    rw [flowStructure_of_mem σ s₀ q hcP, ← SimplexFlowLine.curveThrough_of_mem s₀ hcP, hc,
+      vertexJ_def]
+  rw [flowStructureDeriv_def, h.fderivWithin_eq_of_mem (ℓ.apply_mem_orderPolytope 0),
+    fderivWithin_const_apply]
 
 /-- **The derivative of the structure along the flow lines anticommutes with it.** At a point
 `c₀` of the simplex and for every direction `ċ`, the derivative
