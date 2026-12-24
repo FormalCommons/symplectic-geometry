@@ -63,6 +63,11 @@ private lemmas `apply_flow_mem_Ioo`, `apply_flow_mem_Ioo_ends`, `apply_notMem_Io
 Ceti's
 `TauCeti/Geometry/Manifold/Morse/Stable/LevelPath.lean`, with the explicit disjunction in place
 of its predicate `OnChain`.
+`Flow.exists_chain_snoc_or_eq` follows the private lemma `exists_chain_of_mem_unstableSet` of
+Tau Ceti's `TauCeti/Geometry/Manifold/Morse/Stable/CellPath.lean`, for any flow whose only
+trajectory from a point back to itself is that point, with rest points of the flow in place of
+critical points of `f`, and with the end `r` of the last trajectory given rather than obtained as
+its limit.
 
 ## Main declarations
 
@@ -73,7 +78,7 @@ In the namespace `Flow`:
 * `antitone_apply_of_chain`, `strictAnti_apply_of_chain`, `value_apply_one_mem_Ioo_of_chain`,
   `value_apply_flow_mem_Ioo_of_chain`, `value_apply_flow_mem_Icc_of_chain`,
   `eq_of_value_apply_flow_mem_Ioo_of_chain`, `value_notMem_Ioo_of_chain`, `value_mem_Icc_of_chain`,
-  `chain_snoc`: chains joined by trajectories.
+  `chain_snoc`, `exists_chain_snoc_or_eq`: chains joined by trajectories.
 * `eq_of_value_eq_of_chain`, `exists_value_eq_of_chain`: a broken trajectory meets each level
   between the levels of its ends in exactly one point.
 * `eq_of_value_eq_of_chain_of_mem_stableSet_of_mem_unstableSet`: a broken trajectory, with a
@@ -404,6 +409,44 @@ theorem chain_snoc {k : ℕ} {x : Fin (k + 1) → M} {z : Fin k → M} {y : M}
   | cast j =>
     simp only [Fin.succ_castSucc, Fin.snoc_castSucc]
     first | exact hxne j | exact hz j
+
+/-- **Ending a broken trajectory at a rest point.** Let `φ` be a flow on a Hausdorff space whose
+only trajectory from a point back to itself is that point. Given a chain of rest points `x`
+joined by trajectories through the points `z j`, and a point `y` on a trajectory from its last
+point `x k` to a point `r`, there is a chain of rest points from `x 0` to `r`, consecutive ones
+distinct, joined by trajectories through points of `insert y (range z)`, such that every point on
+the orbit of some `z j` or of `y` is a rest point or on the orbit of one of the new components.
+If `x k = r`, then `y = r` and the chain is unchanged; otherwise `r` is added by
+`Flow.chain_snoc`. -/
+theorem exists_chain_snoc_or_eq [T2Space M]
+    (hhom : ∀ {a b : M}, b ∈ φ.unstableSet a ∩ φ.stableSet a → b = a) {k : ℕ}
+    {x : Fin (k + 1) → M} {z : Fin k → M} {y : M} (hxrest : ∀ j t, φ t (x j) = x j)
+    (hxne : ∀ j : Fin k, x j.castSucc ≠ x j.succ)
+    (hz : ∀ j : Fin k, z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ))
+    (hy : y ∈ φ.unstableSet (x (Fin.last k)) ∩ φ.stableSet r) :
+    ∃ (k' : ℕ) (x' : Fin (k' + 1) → M) (z' : Fin k' → M), x' 0 = x 0 ∧ x' (Fin.last k') = r ∧
+      (∀ j t, φ t (x' j) = x' j) ∧ (∀ j : Fin k', x' j.castSucc ≠ x' j.succ) ∧
+      (∀ j : Fin k', z' j ∈ φ.unstableSet (x' j.castSucc) ∩ φ.stableSet (x' j.succ)) ∧
+      range z' ⊆ insert y (range z) ∧
+      ∀ m, ((∃ j t, φ t (z j) = m) ∨ ∃ t, φ t y = m) →
+        (∀ t, φ t m = m) ∨ ∃ j t, φ t (z' j) = m := by
+  have hr := fixed_of_mem_stableSet hy.2
+  by_cases hxr : x (Fin.last k) = r
+  · -- `y` joins `r` to itself, so it is `r`.
+    have hyr : y = r := hhom ⟨hxr ▸ hy.1, hy.2⟩
+    refine ⟨k, x, z, rfl, hxr, hxrest, hxne, hz, subset_insert _ _, fun m hm ↦ ?_⟩
+    rcases hm with h | ⟨t, rfl⟩
+    · exact Or.inr h
+    · exact Or.inl fun t' ↦ by rw [hyr, hr, hr]
+  · obtain ⟨hxne', hz'⟩ := chain_snoc hxne hz hxr hy
+    refine ⟨k + 1, Fin.snoc x r, Fin.snoc z y, Fin.snoc_apply_zero .., Fin.snoc_last _ _,
+      fun j ↦ ?_, hxne', hz', (Fin.range_snoc z y).subset, fun m hm ↦ Or.inr ?_⟩
+    · induction j using Fin.lastCases with
+      | last => simpa only [Fin.snoc_last] using hr
+      | cast j => simpa only [Fin.snoc_castSucc] using hxrest j
+    rcases hm with ⟨j, h⟩ | h
+    · exact ⟨j.castSucc, by simpa only [Fin.snoc_castSucc] using h⟩
+    · exact ⟨Fin.last k, by simpa only [Fin.snoc_last] using h⟩
 
 /-- **The function decreases along a broken trajectory.** If `f` is continuous and antitone along
 the orbits, and there is a broken trajectory from `p` to `r`, recorded on any levels, then
