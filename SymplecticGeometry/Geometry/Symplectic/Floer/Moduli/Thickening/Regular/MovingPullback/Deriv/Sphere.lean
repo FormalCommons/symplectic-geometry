@@ -8,12 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Linearization
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Basic
 import SymplecticGeometry.Analysis.Calculus.Deriv.Add
-import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
-import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Deriv.Basic
-import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
-import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereMarkDeriv
 
 /-!
 # The derivative of the moving terms on a sphere along a variation
@@ -53,12 +49,10 @@ its terms vanish; on a sphere of the segment the regular term is the frozen term
 term (`regSphereTerm_of_mem`), and the moving term minus these, read in the trivialization at
 `γ 0`, vanishes at `τ = 0` and has derivative zero there
 (`Variation.hasDerivAt_movingPullback_sub`, with the identity of `ℂ`).
-The trivialization carries the structure at `γ τ` of the flow line at `τ` to that structure read
-in the chart (`TauCeti.Floer.isComplexLinear_continuousLinearMapAt_almostComplexInChartAt`), which
-is continuous in `τ` (`Floer.JHSimplex.contDiffOn_almostComplexInChartAt_J_comp`). So the
-difference of the two readings is a family of linear maps, continuous at `0`, applied to a family
-that vanishes at `0` with derivative zero, and has derivative zero
-(`HasFDerivWithinAt.clm_apply_of_eq_zero`), so the two readings have the same derivative
+So the difference of the two readings is the chart reading of a sum of antilinear parts, for the
+structure of the flow line at `τ`, of terms that vanish at `0` with derivative zero, and has
+derivative zero (`Floer.JHSimplex.hasDerivAt_sectionInChart_sum_complexAntilinearPart`, for the
+moving point of the simplex at the attachment); the two readings then have the same derivative
 (`HasDerivAt.deriv_eq_deriv_of_sub`).
 
 The proof adapts `SymplecticGeometry.StableMap.ThickenedMap.sectionDeriv_movingPullback_eq`, in
@@ -152,95 +146,65 @@ theorem sectionDeriv_movingSphereOperator {a : x.domain.V} (ha : a ∉ range x.d
     (v.contMDiff_u_apply (x.domain.spherePoint ha z)).continuous.continuousAt
   set T : ∀ q : M, TangentSpace I q →L[ℝ] E :=
     fun q ↦ (trivializationAt E (TangentSpace I) (γ 0)).continuousLinearMapAt ℝ q
-  set j : ℂ →ₗ[ℝ] ℂ :=
-    ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
-      z).toLinearMap
-  -- The point of the simplex whose structure the sphere carries, and that structure at `γ τ`
-  -- read in the chart at `γ 0`.
+  -- The point of the simplex whose structure the sphere carries.
   set g : ℝ → orderPolytope (Fin n) := fun τ ↦ (v.flowLine τ (x.domain.attachedIndex a)).curve
     (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
-  set Jc : ℝ → E →L[ℝ] E := fun τ ↦ TauCeti.Floer.almostComplexInChartAt I (γ 0)
-    (fun q y ↦ (σ.J (g q)).almostComplexStructureAt y) (τ, extChartAt I (γ 0) (γ τ))
-  have hJc : ContinuousAt Jc 0 := by
-    have hg : ContDiffOn ℝ (⊤ : ℕ∞) (fun q ↦ (g q : Fin n → ℝ)) univ := by
-      simp only [g, SimplexFlowLine.coe_curve_apply]
-      exact ((v.contDiff_flowLine_apply _).comp (contDiff_id.prodMk contDiff_const)).contDiffOn
-    have h := (σ.contDiffOn_almostComplexInChartAt_J_comp hg (γ 0)).continuousOn.continuousAt
-      (prod_mem_nhds (univ_mem (f := 𝓝 (0 : ℝ))) ((isOpen_extChartAt_target (γ 0)).mem_nhds
-        (mem_extChartAt_target (γ 0))))
-    exact h.comp (x := (0 : ℝ)) (continuousAt_id.prodMk ((continuousAt_extChartAt (γ 0)).comp hγ))
-  -- The antilinear part for `j` and `Jc τ`, as a family of operators continuous at `0`.
-  set K : ℝ → (ℂ →L[ℝ] E) →L[ℝ] ℂ →L[ℝ] E := fun τ ↦
-    complexAntilinearPartContinuousLinearMap (LinearMap.toContinuousLinearMap j) (Jc τ)
-  have hK : ContinuousAt K 0 := continuousAt_const.complexAntilinearPartContinuousLinearMap hJc
-  -- The moving term of each datum minus its regular term, read in the trivialization at `γ 0`:
-  -- it vanishes at `0` with derivative zero, and so does their sum `D`.
-  set Dα : A → ℝ → ℂ →L[ℝ] E := fun α τ ↦ T (γ τ) ∘L LinearMap.toContinuousLinearMap
-    (x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦ x.movingPullback w α (v.e τ α)
-        (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z' (γ τ)) a z -
-      x.regSphereTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) ha z)
-  have hDα (α : A) : HasDerivAt (Dα α) 0 0 ∧ Dα α 0 = 0 := by
+  have hg : Continuous fun τ ↦ (g τ : Fin n → ℝ) := by
+    simp only [g, SimplexFlowLine.coe_curve_apply]
+    exact (v.contDiff_flowLine_apply _).continuous.comp (continuous_id.prodMk continuous_const)
+  -- The moving term of each datum minus its regular term, on the spheres of the domain.
+  let t : A → ∀ τ (w' : Σ _ : {a // a ∉ range x.domain.cylinders}, OnePoint ℂ),
+      TangentSpace 𝓘(ℝ, ℂ) w'.2 →ₗ[ℝ]
+        TangentSpace I (v.u τ (x.domain.spherePoint w'.1.prop w'.2)) := fun α τ w' ↦
+    x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦ x.movingPullback w α (v.e τ α)
+        (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z'
+        (v.u τ (x.domain.spherePoint w'.1.prop w'.2))) w'.1.val w'.2 -
+      x.regSphereTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) w'.1.prop w'.2
+  -- At `z`, read in the trivialization at `γ 0`, it vanishes at `0` with derivative zero.
+  have hDα (α : A) :
+      HasDerivAt (fun τ ↦ T (γ τ) ∘L LinearMap.toContinuousLinearMap (t α τ ⟨⟨a, ha⟩, z⟩))
+        (LinearMap.toContinuousLinearMap
+          (0 : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (γ 0)) : ℂ →L[ℝ] E) 0 ∧
+      T (γ 0) ∘L LinearMap.toContinuousLinearMap (t α 0 ⟨⟨a, ha⟩, z⟩) = 0 := by
     by_cases hvs : a ∈ x.domain.segmentSet (x.start α) (x.stop α)
     · obtain ⟨hd, h0⟩ := v.hasDerivAt_movingPullback_sub w α
         ((v.contMDiff_u_apply (x.domain.spherePoint ha z)).mdifferentiableAt (by simp))
         ⟨(⟨a, hvs⟩ : x.domain.segmentSet (x.start α) (x.stop α)), z⟩ (.id ℝ ℂ)
-      simp only [Dα, TrajectoryDomain.segmentSphereTerm_of_mem _ hvs,
+      simp only [t, TrajectoryDomain.segmentSphereTerm_of_mem _ hvs,
         regSphereTerm_of_mem (hvs := hvs), ThickeningDatum.spherePerturbation_def]
-      -- On a sphere the fixed linear map is the identity of `ℂ`, the tangent space at `z`.
-      exact ⟨hd.congr_of_eventuallyEq (Eventually.of_forall fun τ ↦
-        (ContinuousLinearMap.comp_id _).symm), (ContinuousLinearMap.comp_id _).symm.trans h0⟩
-    · simp only [Dα, TrajectoryDomain.segmentSphereTerm_of_notMem _ hvs,
+      -- On a sphere the fixed linear map is the identity of `ℂ`, the tangent space at `z`;
+      -- `LinearMap.toContinuousLinearMap 0` is `0`.
+      exact ⟨(hd.congr_of_eventuallyEq (Eventually.of_forall fun τ ↦
+        (ContinuousLinearMap.comp_id _).symm)).congr_deriv (ContinuousLinearMap.ext fun _ ↦ rfl),
+        (ContinuousLinearMap.comp_id _).symm.trans h0⟩
+    · simp only [t, TrajectoryDomain.segmentSphereTerm_of_notMem _ hvs,
         regSphereTerm_of_notMem (hvs := hvs), sub_zero]
       -- `LinearMap.toContinuousLinearMap 0` is `0`, which `simp` does not see through the
       -- tangent spaces.
-      refine ⟨(hasDerivAt_const (0 : ℝ) (0 : ℂ →L[ℝ] E)).congr_of_eventuallyEq
-        (Eventually.of_forall fun τ ↦ ?_), ?_⟩ <;>
+      refine ⟨((hasDerivAt_const (0 : ℝ) (0 : ℂ →L[ℝ] E)).congr_of_eventuallyEq
+        (Eventually.of_forall fun τ ↦ ?_)).congr_deriv (ContinuousLinearMap.ext fun _ ↦ rfl),
+        ?_⟩ <;>
       exact ContinuousLinearMap.ext fun _ ↦
         (ContinuousLinearMap.comp_apply _ _ _).trans (map_zero _)
-  set D : ℝ → ℂ →L[ℝ] E := fun τ ↦ ∑ α : A, Dα α τ
-  have hD : HasDerivAt D 0 0 := by
-    have h := HasDerivAt.fun_sum (u := Finset.univ) fun α _ ↦ (hDα α).1
-    rwa [Finset.sum_const_zero] at h
-  have hD0 : D 0 = 0 := Finset.sum_eq_zero fun α _ ↦ (hDα α).2
-  have hKD : HasDerivAt (fun τ ↦ K τ (D τ)) 0 0 := by
-    have h := hasFDerivWithinAt_univ.1
-      (hD.hasFDerivAt.hasFDerivWithinAt.clm_apply_of_eq_zero hK.continuousWithinAt hD0)
-    simpa using h.hasDerivAt
+  -- The antilinear parts of these differences have derivative zero at `0`.
+  have hKD := σ.hasDerivAt_sectionInChart_sum_complexAntilinearPart
+    (V := {a // a ∉ range x.domain.cylinders})
+    (u := fun τ w' ↦ v.u τ (x.domain.spherePoint w'.1.prop w'.2)) (p := ⟨⟨a, ha⟩, z⟩) hγ hg t
+    (fun _ ↦ 0) (fun α ↦ (hDα α).1) (fun α ↦ (hDα α).2)
   rw [sphereLinearization_def, StableMap.sectionDeriv_eq_deriv_self hγ,
     StableMap.sectionDeriv_eq_deriv_self hγ]
-  refine HasDerivAt.deriv_eq_deriv_of_sub (hKD.congr_of_eventuallyEq ?_)
-  filter_upwards [hγ.preimage_mem_nhds ((chartAt E (γ 0)).open_source.mem_nhds
-    (mem_chart_source E (γ 0)))] with τ hτ
-  rw [StableMap.sectionInChart_def, StableMap.sectionInChart_def,
-    ← TangentBundle.continuousLinearMapAt_trivializationAt hτ, movingSphereOperator_def,
-    sphereOperator_def]
-  have hτ' : γ τ ∈ (extChartAt I (γ 0)).source := by rwa [extChartAt_source]
-  -- The trivialization carries the structure at `γ τ` to `Jc τ`, so it carries antilinear parts
-  -- to antilinear parts.
-  have hG := TauCeti.Floer.isComplexLinear_continuousLinearMapAt_almostComplexInChartAt
-    (J := fun q y ↦ (σ.J (g q)).almostComplexStructureAt y) hτ' τ
-  have hα (L : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (γ τ)) (u : TangentSpace 𝓘(ℝ, ℂ) z) :
-      T (γ τ) (complexAntilinearPart j ((σ.J (g τ)).almostComplexStructureAt (γ τ)).toLinearMap
-        L u) = K τ (T (γ τ) ∘L LinearMap.toContinuousLinearMap L) u :=
-    -- The coercions of `LinearMap.toContinuousLinearMap j` and of `T (γ τ) ∘L _` to linear maps
-    -- are `j` and the composite of linear maps.
-    ((LinearMap.congr_fun (hG.complexAntilinearPart_comp (J := j) L) u).symm).trans
-      (complexAntilinearPartContinuousLinearMap_apply_apply (LinearMap.toContinuousLinearMap j)
-        (Jc τ) (T (γ τ) ∘L LinearMap.toContinuousLinearMap L) u).symm
-  refine ContinuousLinearMap.ext fun (u : TangentSpace 𝓘(ℝ, ℂ) z) ↦ ?_
-  -- The Cauchy–Riemann sections cancel.
-  have hsub := congrArg (fun L ↦ T (γ τ) (L u)) (x.domain.sphereOperatorOfTerms_sub σ (v.u τ)
-    (v.flowLine τ) ha z
-    (fun α ↦ x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦ x.movingPullback w α
-      (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z' (γ τ)) a z)
-    (fun α ↦ x.regSphereTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) ha z))
-  -- The difference of the composites applied to `u` is `T (γ τ)` of the difference applied to
-  -- `u`; `rw` with `ContinuousLinearMap.comp_sub` fails on the tangent spaces of the two sides.
-  refine (map_sub (T (γ τ)) _ _).symm.trans (hsub.trans ?_)
-  simp only [LinearMap.coe_toContinuousLinearMap', LinearMap.sum_apply]
-  simp only [D, Dα, map_sum]
-  refine Eq.trans ?_ (map_sum (ContinuousLinearMap.apply ℝ E (E' := ℂ) u) _ Finset.univ).symm
-  exact Finset.sum_congr rfl fun α _ ↦ hα _ u
+  refine HasDerivAt.deriv_eq_deriv_of_sub
+    ((hKD.congr_deriv (?_ : _ = (0 : ℂ →L[ℝ] E))).congr_of_eventuallyEq
+      (Eventually.of_forall fun τ ↦ ?_))
+  · simp only [map_zero]
+    -- Each term is zero; the tangent spaces hide the instances of `ℂ →L[ℝ] E` from `simp`.
+    exact ContinuousLinearMap.ext fun y ↦
+      (LinearMap.sum_apply _ _ _).trans (Finset.sum_eq_zero fun _ _ ↦ rfl)
+  -- The Cauchy–Riemann sections cancel in the difference of the two operators.
+  simp only [StableMap.sectionInChart_def]
+  rw [movingSphereOperator_def, sphereOperator_def]
+  exact (ContinuousLinearMap.comp_sub _ _ _).symm.trans (congrArg (ContinuousLinearMap.comp _)
+    (x.domain.sphereOperatorOfTerms_sub σ (v.u τ) (v.flowLine τ) ha z _ _))
 
 end Variation
 

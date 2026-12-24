@@ -423,7 +423,8 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_mem
       closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k) :=
     ⟨mem_closedBall_zero_iff.2 hhv.le, mem_closedBall_zero_iff.2 hv.le⟩
   have H₁ := eventually_forall_flow_mem_of_mem_ball_of_continuousOn (Φ := D.Φ k)
-    ⟨mem_ball_zero_iff.2 hhv, mem_ball_zero_iff.2 hv⟩ (hΦk.map_zero _ he₀) hΦk.continuousOn
+    ⟨mem_ball_zero_iff.2 hhv, mem_ball_zero_iff.2 hv⟩ (hΦk.map_zero _ he₀)
+    hΦk.continuousOn_Icc_zero_one
   -- The last piece, along the disc `succDisc μ Γ' pr` on `(x₀, τ, p)`.
   obtain ⟨-, -, hq, -⟩ := (D.updateBox (k + 1) ρ₂ r' T).mem_pieceChains_snoc.1 hx
   simp only [Function.update_self] at hq
@@ -443,7 +444,7 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_mem
           (0 : (D.B (k + 1)).unstable)) ∈ closedBall 0 r' ×ˢ closedBall 0 r' :=
         ⟨ball_subset_closedBall h0, mem_closedBall_self hr'.le⟩
       filter_upwards [eventually_forall_flow_mem_of_mem_ball_of_continuousOn (Φ := D.Φ (k + 1))
-        ⟨h0, mem_ball_self hr'⟩ (hΦk₁.map_zero _ hy₀) hΦk₁.continuousOn] with t ht
+        ⟨h0, mem_ball_self hr'⟩ (hΦk₁.map_zero _ hy₀) hΦk₁.continuousOn_Icc_zero_one] with t ht
       intro _ z₁ hz₁ he
       rw [(D.updateBox (k + 1) ρ₂ r' T).boxPieces_of_nonpos le_rfl] at hq
       obtain ⟨_, -, -, hq⟩ := hq
