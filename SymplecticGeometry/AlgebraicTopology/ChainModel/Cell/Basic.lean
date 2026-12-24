@@ -79,6 +79,12 @@ Products of cells, their symmetry and associator, and the faces of products are 
 
 ## Main results
 
+* `SymplecticGeometry.OrderedTriangulation.preimage_Iic_of_stratum_le_iff`,
+  `SymplecticGeometry.OrderedTriangulation.le_of_stratum_le_iff`,
+  `SymplecticGeometry.OrderedTriangulation.eq_top_of_stratum_le_iff`, and their neighbours: the
+  facts about cells that follow from their fields `subcomplex_le` and `stratum_le_iff` alone,
+  stated for any map to a preorder and any family of subcomplexes with these properties, so that
+  PL triangulations of a cell share them.
 * `SymplecticGeometry.PLCell.isStratification`: the strata of a cell form a stratification in
   the sense of `TauCeti.IsStratification`.
 * `SymplecticGeometry.PLCell.stratum_surjective`: every stratum of a cell is nonempty.
@@ -105,6 +111,91 @@ open Set
 namespace SymplecticGeometry
 
 universe u
+
+/-! ### Subcomplexes that triangulate the closed strata of a map
+
+The lemmas of this section hold for any map `stratum : M → I` to a preorder and any family `L` of
+subcomplexes of the complex of an ordered triangulation `t` of `M` such that `stratum x ≤ s`
+exactly when `t.e.symm x` lies in the polyhedron of `L s`. Cells (`SymplecticGeometry.PLCell`)
+and PL triangulations of a cell (`SymplecticGeometry.PLCell.PLTriangulation`) both have fields of
+this form, and their lemmas of the same kind are these. -/
+
+namespace OrderedTriangulation
+
+section StratumLeIff
+
+variable {M : Type*} [TopologicalSpace M] (t : OrderedTriangulation M) {I : Type*} [Preorder I]
+  {stratum : M → I} {L : I → PreAbstractSimplicialComplex t.ι}
+
+/-- If `stratum x ≤ s` exactly when `t.e.symm x` lies in the polyhedron of `L s`, then the closed
+stratum of `s` is the image under `t.e` of the polyhedron of `L s`. -/
+theorem preimage_Iic_of_stratum_le_iff
+    (h : ∀ x s, stratum x ≤ s ↔
+      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
+    (s : I) :
+    stratum ⁻¹' Iic s = t.e '' AbstractSimplicialComplex.realizationPolyhedron t.K (L s) := by
+  rw [t.e.image_eq_preimage_symm]
+  exact Set.ext fun x => h x s
+
+/-- If `stratum x ≤ s` exactly when `t.e.symm x` lies in the polyhedron of `L s`, then
+`stratum x ≤ s` exactly when the support of the barycentric coordinates of `t.e.symm x` is a face
+of `L s`. -/
+theorem stratum_le_iff_support_mem_of_stratum_le_iff
+    (h : ∀ x s, stratum x ≤ s ↔
+      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
+    (x : M) (s : I) : stratum x ≤ s ↔ (t.e.symm x).val.support ∈ L s :=
+  (h x s).trans AbstractSimplicialComplex.mem_realizationPolyhedron
+
+/-- If `stratum x ≤ s` exactly when `t.e.symm x` lies in the polyhedron of `L s`, then every face
+`σ` of `t.K` is the support of the barycentric coordinates of `t.e.symm x` for some point `x`,
+and `stratum x ≤ s` exactly when `σ` is a face of `L s`. -/
+theorem exists_support_eq_of_stratum_le_iff
+    (h : ∀ x s, stratum x ≤ s ↔
+      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
+    {σ : Finset t.ι} (hσ : σ ∈ t.K.toPreAbstractSimplicialComplex) :
+    ∃ x : M, (t.e.symm x).val.support = σ ∧ ∀ s, stratum x ≤ s ↔ σ ∈ L s := by
+  obtain ⟨y, hy⟩ := AbstractSimplicialComplex.exists_support_eq hσ
+  have hx : (t.e.symm (t.e y)).val.support = σ := by rw [Homeomorph.symm_apply_apply, hy]
+  exact ⟨t.e y, hx, fun s => hx ▸ t.stratum_le_iff_support_mem_of_stratum_le_iff h _ s⟩
+
+/-- If each `L s` is a subcomplex of `t.K` and `stratum x ≤ s` exactly when `t.e.symm x` lies in
+the polyhedron of `L s`, then `σ` is a face of `L s` exactly when it is a face of `t.K` and every
+point `x` whose barycentric coordinates `t.e.symm x` have support `σ` has `stratum x ≤ s`. -/
+theorem mem_iff_of_stratum_le_iff (hL : ∀ s, L s ≤ t.K.toPreAbstractSimplicialComplex)
+    (h : ∀ x s, stratum x ≤ s ↔
+      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
+    {σ : Finset t.ι} {s : I} :
+    σ ∈ L s ↔ σ ∈ t.K.toPreAbstractSimplicialComplex ∧
+      ∀ x : M, (t.e.symm x).val.support = σ → stratum x ≤ s := by
+  refine ⟨fun hσ => ⟨hL s hσ, fun x hx =>
+    (t.stratum_le_iff_support_mem_of_stratum_le_iff h x s).mpr (hx ▸ hσ)⟩, fun ⟨hσ, hs⟩ => ?_⟩
+  obtain ⟨x, hx, hxs⟩ := t.exists_support_eq_of_stratum_le_iff h hσ
+  exact (hxs s).mp (hs x hx)
+
+/-- If each `L s` is a subcomplex of `t.K` and `stratum x ≤ s` exactly when `t.e.symm x` lies in
+the polyhedron of `L s`, then `L` is monotone. -/
+theorem le_of_stratum_le_iff (hL : ∀ s, L s ≤ t.K.toPreAbstractSimplicialComplex)
+    (h : ∀ x s, stratum x ≤ s ↔
+      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
+    {s s' : I} (hss' : s ≤ s') : L s ≤ L s' := by
+  intro σ hσ
+  obtain ⟨x, -, hx⟩ := t.exists_support_eq_of_stratum_le_iff h (hL s hσ)
+  exact (hx s').mp (((hx s).mpr hσ).trans hss')
+
+/-- If each `L s` is a subcomplex of `t.K` and `stratum x ≤ s` exactly when `t.e.symm x` lies in
+the polyhedron of `L s`, then `L ⊤` is the whole of `t.K`. -/
+theorem eq_top_of_stratum_le_iff [OrderTop I]
+    (hL : ∀ s, L s ≤ t.K.toPreAbstractSimplicialComplex)
+    (h : ∀ x s, stratum x ≤ s ↔
+      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s)) :
+    L ⊤ = t.K.toPreAbstractSimplicialComplex := by
+  refine le_antisymm (hL ⊤) fun σ hσ => ?_
+  obtain ⟨x, -, hx⟩ := t.exists_support_eq_of_stratum_le_iff h hσ
+  exact (hx ⊤).mp le_top
+
+end StratumLeIff
+
+end OrderedTriangulation
 
 /-- A **cell**: a space `carrier` with an ordered triangulation and a stratification
 `stratum : carrier → Idx` by a finite poset `Idx` with a greatest element, such that
@@ -178,7 +269,7 @@ theorem preimage_Iic (s : X.Idx) :
     X.stratum ⁻¹' Iic s =
       X.triangulation.e '' AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K
         (X.subcomplex s) :=
-  by rw [X.triangulation.e.image_eq_preimage_symm]; exact Set.ext fun x => X.stratum_le_iff x s
+  X.triangulation.preimage_Iic_of_stratum_le_iff X.stratum_le_iff s
 
 /-- The closed strata of a cell are closed. -/
 theorem isClosed_preimage_Iic (s : X.Idx) : IsClosed (X.stratum ⁻¹' Iic s) := by
@@ -201,7 +292,7 @@ theorem e_symm_mem_realizationPolyhedron_subcomplex_top (x : X) :
 coordinates is a face of the subcomplex of `s`. -/
 theorem stratum_le_iff_support_mem (x : X) (s : X.Idx) :
     X.stratum x ≤ s ↔ (X.triangulation.e.symm x).val.support ∈ X.subcomplex s :=
-  (X.stratum_le_iff x s).trans AbstractSimplicialComplex.mem_realizationPolyhedron
+  X.triangulation.stratum_le_iff_support_mem_of_stratum_le_iff X.stratum_le_iff x s
 
 /-- The barycentric coordinates of each point of a cell are supported on a face of the
 subcomplex of the point's own stratum. -/
@@ -248,17 +339,12 @@ is a face of the subcomplex of `s`. -/
 theorem exists_support_eq {σ : Finset X.triangulation.ι}
     (hσ : σ ∈ X.triangulation.K.toPreAbstractSimplicialComplex) :
     ∃ x : X, (X.triangulation.e.symm x).val.support = σ ∧
-      ∀ s, X.stratum x ≤ s ↔ σ ∈ X.subcomplex s := by
-  obtain ⟨y, hy⟩ := AbstractSimplicialComplex.exists_support_eq hσ
-  have hx : (X.triangulation.e.symm (X.triangulation.e y)).val.support = σ := by
-    rw [Homeomorph.symm_apply_apply, hy]
-  exact ⟨X.triangulation.e y, hx, fun s => hx ▸ X.stratum_le_iff_support_mem _ s⟩
+      ∀ s, X.stratum x ≤ s ↔ σ ∈ X.subcomplex s :=
+  X.triangulation.exists_support_eq_of_stratum_le_iff X.stratum_le_iff hσ
 
 /-- The subcomplexes of the strata of a cell are monotone in the stratum. -/
-theorem subcomplex_mono {s t : X.Idx} (hst : s ≤ t) : X.subcomplex s ≤ X.subcomplex t := by
-  intro σ hσ
-  obtain ⟨x, -, hx⟩ := X.exists_support_eq (X.subcomplex_le s hσ)
-  exact (hx t).mp (((hx s).mpr hσ).trans hst)
+theorem subcomplex_mono {s t : X.Idx} (hst : s ≤ t) : X.subcomplex s ≤ X.subcomplex t :=
+  X.triangulation.le_of_stratum_le_iff X.subcomplex_le X.stratum_le_iff hst
 
 /-- The subcomplex of `t` lies in the boundary subcomplex of the subcomplex of `s`, for
 `t < s`. -/
@@ -268,10 +354,8 @@ theorem subcomplex_le_pseudomanifoldBoundary {t s : X.Idx} (hts : t < s) :
 
 /-- The subcomplex of the greatest stratum of a cell is the whole triangulating complex. -/
 theorem subcomplex_top :
-    X.subcomplex ⊤ = X.triangulation.K.toPreAbstractSimplicialComplex := by
-  refine le_antisymm (X.subcomplex_le ⊤) fun σ hσ => ?_
-  obtain ⟨x, -, hx⟩ := X.exists_support_eq hσ
-  exact (hx ⊤).mp le_top
+    X.subcomplex ⊤ = X.triangulation.K.toPreAbstractSimplicialComplex :=
+  X.triangulation.eq_top_of_stratum_le_iff X.subcomplex_le X.stratum_le_iff
 
 /-- Every closed stratum of a cell is nonempty. -/
 theorem nonempty_preimage_Iic (s : X.Idx) : (X.stratum ⁻¹' Iic s).Nonempty := by
