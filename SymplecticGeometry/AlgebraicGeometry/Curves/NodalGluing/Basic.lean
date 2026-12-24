@@ -59,6 +59,8 @@ none of them a flag point or a mark, carries new marks labelled through `Sum.inr
 forgets (`TauCeti.NodalGluing.Marking.reindex_inl_sumElim`). In particular a finite set of such
 points, numbered by `Fin r`, becomes a set of new marks
 (`TauCeti.NodalGluing.Marking.exists_reindex_inl_eq_and_range_eq`).
+The flag point of a branch lies on the component of that branch
+(`TauCeti.NodalGluing.fst_flagPoint_false`, `TauCeti.NodalGluing.fst_flagPoint_true`).
 It also records that a mark is never a flag point
 (`TauCeti.NodalGluing.Marking.point_ne_flagPoint`), which points of the normalization are glued
 to a flag point (`TauCeti.NodalGluing.mk_eq_mk_flagPoint_iff`), that two points form a flag pair
@@ -104,6 +106,34 @@ theorem FlagPairData.ext {d' : FlagPairData ι Flag X} (h : ∀ p, flagPoint d p
   congr
   · exact funext fun f ↦ eq_of_heq (h₁' f)
   · exact funext fun f ↦ eq_of_heq (h₂' f)
+
+/-! ### The components of the flag points -/
+
+/-- The first point of a flag pair lies on its first component. -/
+@[simp]
+theorem fst_fstPoint (d : FlagPairData ι Flag X) (f : Flag) : (fstPoint d f).1 = d.fst f := by
+  rw [fstPoint_def]
+
+/-- The second point of a flag pair lies on its second component. -/
+@[simp]
+theorem fst_sndPoint (d : FlagPairData ι Flag X) (f : Flag) : (sndPoint d f).1 = d.snd f := by
+  rw [sndPoint_def]
+
+/-- The flag point selected by `false` lies on the first component of its flag pair. -/
+theorem fst_flagPoint_false (d : FlagPairData ι Flag X) (f : Flag) :
+    (flagPoint d (f, false)).1 = d.fst f := by
+  rw [flagPoint_false, fst_fstPoint]
+
+/-- The flag point selected by `true` lies on the second component of its flag pair. -/
+theorem fst_flagPoint_true (d : FlagPairData ι Flag X) (f : Flag) :
+    (flagPoint d (f, true)).1 = d.snd f := by
+  rw [flagPoint_true, fst_sndPoint]
+
+/-- Both flag points of a flag pair lie on components of a set `S` exactly when its first and its
+second component are in `S`. -/
+theorem forall_fst_flagPoint_mem_iff {S : Set ι} {f : Flag} :
+    (∀ c, (flagPoint d (f, c)).1 ∈ S) ↔ d.fst f ∈ S ∧ d.snd f ∈ S := by
+  rw [Bool.forall_bool, fst_flagPoint_false, fst_flagPoint_true]
 
 namespace FlagPairData
 

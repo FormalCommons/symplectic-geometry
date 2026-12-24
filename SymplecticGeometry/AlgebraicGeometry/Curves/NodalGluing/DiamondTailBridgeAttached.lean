@@ -218,10 +218,10 @@ def contractTailBridgeFlagEquiv :
           hv₂.flagPoint_fst_eq_iff hv₂.fst_flags_zero_ne_fst_flags_one hk
         fin_cases k
         · have h := (htail' (none, false)).mpr rfl
-          rw [flagPoint_false, fstPoint_def] at h
+          rw [fst_flagPoint_false] at h
           exact (hg.1 h).elim
         · have h := (htail' (none, true)).mpr rfl
-          rw [flagPoint_true, sndPoint_def] at h
+          rw [fst_flagPoint_true] at h
           exact (hg.2 h).elim
       · exact ⟨⟨⟨f, fun h ↦ hg.1 (Subtype.ext (by simpa using h)),
           fun h ↦ hg.2 (Subtype.ext (by simpa using h))⟩,
