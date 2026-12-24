@@ -35,8 +35,11 @@ a given compact set, which is `{0}` at an end with a box.
 * `SymplecticGeometry.BoxChainData.exists_homeomorph_brokenEndChains`: for a trajectory broken
   at `k` critical points, with a box at each of its critical points but a start that is a
   maximum and an end that is a minimum, a homeomorphism from `[0, a] ^ k × S × K` onto the
-  chains of its ends, whose box parameters are the corner coordinates with a `0` put at each end
-  with a box. At a maximum, the base set is a compact slice through a stable vector, from
+  chains of its ends, which is the chart `P` of the induction
+  (`SymplecticGeometry.BoxChainData.IsGluingTower`, which it returns) with a `0` put in the box
+  parameters at each end with a box; at the corner `0` and the parameter of the stable
+  vector `y₀` of the base set, it takes the chain broken along the trajectory. At a maximum,
+  the base set is a compact neighbourhood of a stable vector in a slice through it, from
   `SymplecticGeometry.BoxChainData.exists_isCompact_forall_read_mem_unstableSet`, and the chains
   start in the unstable set of the maximum
   (`SymplecticGeometry.BoxChainData.IsGluingTower.fst_mem_unstableSet`); at a minimum, `K` is a
@@ -82,6 +85,7 @@ def brokenEndChains {n : ℕ} (G : Set (Chains M (n + 1))) (bs be : Bool) (a : �
     (be = true → c.2.1 (Fin.last n) = 0) ∧ (D.B n).readUnstable (c.2.2 (Fin.last n)).2 ∈ K}
 
 /-- Membership in `BoxChainData.brokenEndChains`, by definition. -/
+@[simp]
 theorem mem_brokenEndChains_iff {n : ℕ} {G : Set (Chains M (n + 1))} {bs be : Bool} {a : ℝ}
     {K : Set (D.B n).unstable} {c : Chains M (n + 1)} :
     c ∈ D.brokenEndChains G bs be a K ↔ c ∈ closure G ∧ c.2.1 ∈ univ.pi (fun _ ↦ Icc 0 a) ∧
@@ -148,24 +152,40 @@ of `BoxChainData.exists_isParamChart_of_brokenChain` for `n + 1` boxes, and let 
 `bs` and `be` say whether the first box sits at the start and the last box at the end of the
 trajectory, with `n + 1 = bs.toNat + k + be.toNat`, so that the trajectory breaks at the `k`
 critical points of the other boxes.
-* Let `y₀ ≠ 0` be a stable vector of box `0` with `‖y₀‖ < r 0`. If `bs` is false, the start
-  `xs` is a nondegenerate critical point of index `finrank ℝ E`, a maximum, the chart of box `0`
-  reads `(y₀, 0)`, and the point read from `(y₀, 0)` lies in the unstable set of `xs`.
-* If `be` is false, the end `ye` is a nondegenerate critical point of index `0`, a minimum, and
-  the point `x n` lies in the unstable set of the critical point `c (n + 1)` of the last box,
-  with forward orbit tending to `ye`, inside a ball of radius `ρ n > 0` on which box `n` reads
-  that unstable set in `ker P`.
+* Let `y₀ ≠ 0` be a stable vector of box `0` with `‖y₀‖ < r 0`, and `H₀` a subspace of the
+  stable space of box `0`. If `bs` is false, the start `xs` is a nondegenerate critical point of
+  index `finrank ℝ E`, a maximum, the chart of box `0` reads `(y₀, 0)`, and the point read from
+  `(y₀, 0)` lies in the unstable set of `xs`.
+* Let `H₁` be a subspace of the unstable space of box `n`. If `be` is false, the end `ye` is a
+  nondegenerate critical point of index `0`, a minimum, and the point `x n` lies in the unstable
+  set of the critical point `c (n + 1)` of the last box, with forward orbit tending to `ye`,
+  inside a ball of radius `ρ n > 0` on which box `n` reads that unstable set in `ker P`.
 
-Then there are new entrance radii `ρ₀'`, radii `r'` and transition times `T'`, discs `Γ'`, a set
-`G` of chains through the first `n + 1` boxes, `a > 0` and compact sets `S` and `K` such that,
-for the data `D'` of `D` with these fields, every chain of `D'.brokenEndChains G bs be a K`
-starts in the unstable set of `xs` if `bs` is false and leaves the last box in the stable set of
-`ye` if `be` is false, and there is a homeomorphism `e` from `[0, a] ^ k × S × K` onto that set
-whose box parameters at `(τ, s)` are `τ` with a `0` put first if `bs` and last if `be`
-(`Fin.padEnds`). At each break where this box parameter is positive, the piece of `e (τ, s)` is a
-piece of the box of box time `-Real.log` of it, along the disc of `Γ'`, and the parameter
-vanishes exactly when that piece is broken at the critical point of its box. When `be` is true,
-`K = {0}`. -/
+Then there are an entrance radius `ρ₁ ∈ (0, ρ₀ 0]` of box `0`, new entrance radii `ρ₀'`, radii
+`r'`, transition times `T'` and discs `Γ'`, a compact set `S₀` of stable vectors of box `0`
+containing `y₀`, and a chart `P` of a set `G` of chains with parameters in `S`, such that:
+* `P` is the chart of the induction over the boxes for the data of `D` with entrance radius
+  `ρ₁` at box `0`, over the base set `S₀`, along the points `x j`, with exit points `w j`, cube
+  size `b`, and the fields `ρ₀'`, `r'`, `T'` (`BoxChainData.IsGluingTower`);
+* `S₀ = {y₀}` if `bs` is true, and `S₀` is a neighbourhood of `y₀` in the slice `y₀ + H₀` if
+  `bs` is false;
+* for `y ∈ S₀`, the parameter `ι y` lies in `S`, and for `‖v‖ ≤ r' n` the chain `P (0, ι y, v)`
+  is broken along the trajectory, as in `BoxChainData.exists_isParamChart_of_brokenChain`;
+* `0 < a ≤ b`, and `K` is a compact subset of the closed ball of radius `r' n`, equal to `{0}`
+  if `be` is true, and if `be` is false equal to the intersection of the slice `z₀ + H₁` with a
+  closed ball about `z₀` of positive radius, for an exit vector `z₀` of box `n` whose point lies
+  on the orbit through `x n`.
+
+For the data `D'` of `D` with the fields `ρ₀'`, `r'`, `T'`, every chain of
+`D'.brokenEndChains G bs be a K` starts in the unstable set of `xs` if `bs` is false and leaves
+the last box in the stable set of `ye` if `be` is false, and there is a homeomorphism `e` from
+`[0, a] ^ k × (S × K)` onto that set, with `e (τ, s, v) = P (τ', s, v)` for the box parameters
+`τ'` given by `τ` with a `0` put first if `bs` and last if `be` (`Fin.padEnds`). These are the
+box parameters of `e (τ, s, v)`. At each break where such a parameter is positive, the piece of
+`e (τ, s, v)` is a piece of the box of box time `-Real.log` of it, along the disc of `Γ'`, and
+the parameter vanishes exactly when that piece is broken at the critical point of its box. In
+particular the broken chain `P (0, ι y₀, v₀)`, with `v₀ = 0` if `be` and `v₀ = z₀` otherwise,
+is the value of `e` at `(0, ι y₀, v₀)`. -/
 theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs be : Bool)
     {n k : ℕ} (hk : n + 1 = bs.toNat + k + be.toNat)
     (hc : ∀ j ≤ n, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (j + 1)) = 0)
@@ -223,55 +243,78 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
         (D.B n).q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (n + 1)) →
           (D.B n).P w = 0)
     (H₁ : Submodule ℝ (D.B n).unstable) :
-    ∃ ρ₀' r' T' : ℕ → ℝ,
-      ∃ Γ' : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable →
-        (D.B j).stable,
-      ∃ (G : Set (Chains M (n + 1))) (a : ℝ) (Y : Type u) (_ : TopologicalSpace Y) (S : Set Y)
-        (K : Set (D.B n).unstable), 0 < a ∧ IsCompact S ∧ IsCompact K ∧
-        (be = true → K = {0}) ∧
-        (∀ c ∈ ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).brokenEndChains G bs
+    ∃ (ρ₁ : ℝ) (ρ₀' r' T' : ℕ → ℝ)
+      (Γ' : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable →
+        (D.B j).stable)
+      (w : ℕ → M) (S₀ : Set (D.B 0).stable) (Y : Type u) (_ : TopologicalSpace Y) (S : Set Y)
+      (ι : (D.B 0).stable → Y) (b : ℝ) (G : Set (Chains M (n + 1)))
+      (P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1))
+      (X : Type u) (_ : TopologicalSpace X) (A : Set X) (m : (Fin (n + 1) → ℝ) × Y → X)
+      (μ : Chains M (n + 1) → X) (γ : X → (D.B n).unstable → (D.B n).stable)
+      (h : X → ℝ → (D.B n).unstable → (D.B n).stable) (T₀ a : ℝ) (K : Set (D.B n).unstable),
+      0 < ρ₁ ∧ ρ₁ ≤ D.ρ₀ 0 ∧
+      ({ D with ρ₀ := Function.update D.ρ₀ 0 ρ₁ } : BoxChainData g hf).IsGluingTower x S₀ w ρ₀'
+        r' T' Γ' n b S G P A m μ γ h T₀ ∧
+      IsCompact S₀ ∧ y₀ ∈ S₀ ∧ (bs = true → S₀ = {y₀}) ∧
+      (bs = false → S₀ ⊆ {y | y - y₀ ∈ H₀} ∧ S₀ ∈ 𝓝[{y | y - y₀ ∈ H₀}] y₀) ∧
+      (∀ y ∈ S₀, ι y ∈ S ∧ ∀ v ∈ closedBall (0 : (D.B n).unstable) (r' n),
+        (P (0, ι y, v)).1 = negGradientFlow g hf (-D.T 0) ((D.B 0).read (y, 0)) ∧
+        ((P (0, ι y, v)).2.2 0).1 = (D.B 0).read (y, 0) ∧
+        (∀ j : Fin n, ((P (0, ι y, v)).2.2 j.castSucc).2 = w j) ∧
+        ((P (0, ι y, v)).2.2 (Fin.last n)).2 = (D.B n).read (0, v)) ∧
+      0 < a ∧ a ≤ b ∧ IsCompact S ∧ IsCompact K ∧ K ⊆ closedBall 0 (r' n) ∧
+      (be = true → K = {0}) ∧
+      (be = false → ∃ (z₀ : (D.B n).unstable) (t ε : ℝ),
+        (D.B n).read (0, z₀) = negGradientFlow g hf t (x n) ∧ 0 < ε ∧
+        K = {v | v - z₀ ∈ H₁} ∩ closedBall z₀ ε) ∧
+      (∀ c ∈ ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).brokenEndChains G bs
+          be a K,
+        (bs = false → c.1 ∈ (negGradientFlow g hf).unstableSet xs) ∧
+        (be = false → (c.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).stableSet ye)) ∧
+      ∃ e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) ≃ₜ
+          ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).brokenEndChains G bs
             be a K,
-          (bs = false → c.1 ∈ (negGradientFlow g hf).unstableSet xs) ∧
-          (be = false → (c.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).stableSet ye)) ∧
-        ∃ e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) ≃ₜ
-            ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).brokenEndChains G bs
-              be a K,
-          ∀ q, (e q : Chains M (n + 1)).2.1 = Fin.padEnds (Nat.le.intro hk.symm) q.val.1 ∧
-            (∀ i : Fin (n + 1), 0 < Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i →
-              (e q : Chains M (n + 1)).2.2 i ∈
-                ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).segmentPieces i
-                (Γ' i (e q : Chains M (n + 1)).1
-                  (fun l : Fin i ↦
-                    Fin.padEnds (Nat.le.intro hk.symm) q.val.1 (Fin.castLE i.isLt.le l))
-                  (fun l : Fin i ↦ (e q : Chains M (n + 1)).2.2 (Fin.castLE i.isLt.le l))
-                  (Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i))
-                univ (-Real.log (Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i))) ∧
-            ∀ i : Fin (n + 1), Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i = 0 ↔
-              ((e q : Chains M (n + 1)).2.2 i).1 ∈
-                  (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
-                ((e q : Chains M (n + 1)).2.2 i).2 ∈
-                  (negGradientFlow g hf).unstableSet (D.c (i + 1)) := by
+        ∀ q, (e q : Chains M (n + 1)) = P (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) ∧
+          (e q : Chains M (n + 1)).2.1 = Fin.padEnds (Nat.le.intro hk.symm) q.val.1 ∧
+          (∀ i : Fin (n + 1), 0 < Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i →
+            (e q : Chains M (n + 1)).2.2 i ∈
+              ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).segmentPieces i
+              (Γ' i (e q : Chains M (n + 1)).1
+                (fun l : Fin i ↦
+                  Fin.padEnds (Nat.le.intro hk.symm) q.val.1 (Fin.castLE i.isLt.le l))
+                (fun l : Fin i ↦ (e q : Chains M (n + 1)).2.2 (Fin.castLE i.isLt.le l))
+                (Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i))
+              univ (-Real.log (Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i))) ∧
+          ∀ i : Fin (n + 1), Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i = 0 ↔
+            ((e q : Chains M (n + 1)).2.2 i).1 ∈
+                (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
+              ((e q : Chains M (n + 1)).2.2 i).2 ∈
+                (negGradientFlow g hf).unstableSet (D.c (i + 1)) := by
   -- The base set: `{y₀}` at a start with a box, a slice through `y₀` at a maximum.
-  obtain ⟨S₀, hS₀c, hS₀0, hS₀r, ρs, hρs, hS₀U⟩ : ∃ S₀ : Set (D.B 0).stable, IsCompact S₀ ∧
-      (0 : (D.B 0).stable) ∉ S₀ ∧ S₀ ⊆ closedBall 0 (D.r 0) ∧ ∃ ρs > 0, bs = false →
-        ∀ y ∈ S₀, ∀ w : (D.B 0).unstable, ‖w‖ ≤ ρs →
-          (D.B 0).read (y, w) ∈ (negGradientFlow g hf).unstableSet xs := by
+  obtain ⟨S₀, hS₀c, hy₀S₀, hS₀t, hS₀f, hS₀0, hS₀r, ρs, hρs, hS₀U⟩ :
+      ∃ S₀ : Set (D.B 0).stable, IsCompact S₀ ∧ y₀ ∈ S₀ ∧ (bs = true → S₀ = {y₀}) ∧
+        (bs = false → S₀ ⊆ {y | y - y₀ ∈ H₀} ∧ S₀ ∈ 𝓝[{y | y - y₀ ∈ H₀}] y₀) ∧
+        (0 : (D.B 0).stable) ∉ S₀ ∧ S₀ ⊆ closedBall 0 (D.r 0) ∧ ∃ ρs > 0, bs = false →
+          ∀ y ∈ S₀, ∀ w : (D.B 0).unstable, ‖w‖ ≤ ρs →
+            (D.B 0).read (y, w) ∈ (negGradientFlow g hf).unstableSet xs := by
     cases bs with
     | true =>
-      exact ⟨{y₀}, isCompact_singleton, by simpa [eq_comm] using hy₀,
-        by simpa using hy₀r.le, 1, one_pos, fun h ↦ absurd h (by decide)⟩
+      exact ⟨{y₀}, isCompact_singleton, rfl, fun _ ↦ rfl, fun h ↦ absurd h (by decide),
+        by simpa [eq_comm] using hy₀, by simpa using hy₀r.le, 1, one_pos,
+        fun h ↦ absurd h (by decide)⟩
     | false =>
       obtain ⟨hxsnd, hxsi, hy₀t, hy₀u⟩ := hxs rfl
-      obtain ⟨S₀, hS₀c, -, -, hS₀0, hS₀r, ρs, hρs, hU₀⟩ :=
+      obtain ⟨S₀, hS₀c, hS₀H, hS₀n, hS₀0, hS₀r, ρs, hρs, hU₀⟩ :=
         D.exists_isCompact_forall_read_mem_unstableSet hxsnd hxsi hy₀ hy₀r hy₀t hy₀u H₀
-      exact ⟨S₀, hS₀c, hS₀0, hS₀r, ρs, hρs, fun _ ↦ hU₀⟩
+      exact ⟨S₀, hS₀c, mem_of_mem_nhdsWithin (by simp) hS₀n, fun h ↦ absurd h (by decide),
+        fun _ ↦ ⟨hS₀H, hS₀n⟩, hS₀0, hS₀r, ρs, hρs, fun _ ↦ hU₀⟩
   -- The data with the entrance radius of box `0` at most `ρs`.
   set D₁ : BoxChainData g hf := { D with ρ₀ := Function.update D.ρ₀ 0 (min (D.ρ₀ 0) ρs) }
   have hρ₁ : D₁.ρ₀ 0 = min (D.ρ₀ 0) ρs := Function.update_self 0 (min (D.ρ₀ 0) ρs) D.ρ₀
   have hΓ₁ : Γ 0 = D₁.baseDisc :=
     hΓ.trans (D.baseDisc_eq_of_T_eq (ρ₀ := D₁.ρ₀) (r := D.r) rfl).symm
   obtain ⟨ρ₀', r', T', -, hpos, -, -, Γ', hΓ', w, Y, _, S', ι, a, G, P, X, _, A, m, μ, γ,
-      h, T₀, ht, -⟩ :=
+      h, T₀, ht, hbr⟩ :=
     D₁.exists_isParamChart_of_brokenChain hMS n hc hnd hind hind' hρ hρ' hρq hU hρq' hS' hcc
       (D₁.readsFlow_def.2 (D.readsFlow_def.1 hΦ))
       hr hread hSs hUu hΦ₀ hΦs hΦ₁ hκ hθ hθσ hσ (hρ₁ ▸ lt_min hρ₀ hρs)
@@ -279,8 +322,11 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
       hΓ₁
   have hg := ht.isGluingChart
   -- The last free coordinates: `{0}` at an end with a box, a slice at a minimum.
-  obtain ⟨K, δ, hδ, hKc, hKr, hK0, hKs⟩ : ∃ (K : Set (D.B n).unstable) (δ : ℝ), 0 < δ ∧
+  obtain ⟨K, δ, hδ, hKc, hKr, hK0, hKz, hKs⟩ : ∃ (K : Set (D.B n).unstable) (δ : ℝ), 0 < δ ∧
       IsCompact K ∧ K ⊆ closedBall 0 (r' n) ∧ (be = true → K = {0}) ∧
+      (be = false → ∃ (z₀ : (D.B n).unstable) (t ε : ℝ),
+        (D.B n).read (0, z₀) = negGradientFlow g hf t (x n) ∧ 0 < ε ∧
+        K = {v | v - z₀ ∈ H₁} ∩ closedBall z₀ ε) ∧
       (be = false → ∀ τ ∈ univ.pi (fun _ : Fin (n + 1) ↦ Icc 0 a), τ (Fin.last n) < δ →
         ∀ y ∈ S', ∀ v ∈ K,
           ((P (τ, y, v)).2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).stableSet ye) := by
@@ -288,18 +334,28 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
     | true =>
       exact ⟨{0}, 1, one_pos, isCompact_singleton,
         singleton_subset_iff.2 (mem_closedBall_self (hpos n le_rfl).le), fun _ ↦ rfl,
-        fun h ↦ absurd h (by decide)⟩
+        fun h ↦ absurd h (by decide), fun h ↦ absurd h (by decide)⟩
     | false =>
       obtain ⟨hyend, hyei, hxn, hxn', hρn, hUn⟩ := hye rfl
-      obtain ⟨z₀, -, hz₀, -, -, hz₀t⟩ := (D.B n).exists_unstableEquivKer_tendsto_negGradientFlow
-        hρn hUn hxn hxn' (hpos n le_rfl)
-      rw [← NegGradientBoxChart.read_zero_left] at hz₀t
-      obtain ⟨ε', -, δ, hδ, hKc, -, hKs⟩ :=
+      obtain ⟨z₀, t, hz₀, -, hz₀x, hz₀t⟩ :=
+        (D.B n).exists_unstableEquivKer_tendsto_negGradientFlow hρn hUn hxn hxn' (hpos n le_rfl)
+      rw [← NegGradientBoxChart.read_zero_left] at hz₀t hz₀x
+      obtain ⟨ε, hε, δ, hδ, -, -, hKs⟩ :=
         ht.exists_isCompact_forall_snd_last_mem_stableSet hyend hyei hz₀
           (Flow.mem_stableSet.2 hz₀t) H₁
-      exact ⟨_ ∩ closedBall 0 (r' n), δ, hδ, hKc.inter_right isClosed_closedBall,
-        inter_subset_right, fun h ↦ absurd h (by decide),
-        fun _ τ hτ hτδ y hy v hv ↦ hKs τ hτ hτδ y hy v hv.1⟩
+      -- Shrink the ball about `z₀` into the closed ball of radius `r' n`.
+      set ε' := min ε (r' n - ‖z₀‖)
+      have hε' : 0 < ε' := lt_min hε (sub_pos.2 hz₀)
+      have hH₁ : IsClosed {v : (D.B n).unstable | v - z₀ ∈ H₁} :=
+        H₁.isClosed_of_finiteDimensional.preimage (continuous_sub_right z₀)
+      refine ⟨{v | v - z₀ ∈ H₁} ∩ closedBall z₀ ε', δ, hδ,
+        (isCompact_closedBall z₀ ε').inter_left hH₁,
+        inter_subset_right.trans (closedBall_subset_closedBall' ?_),
+        fun h ↦ absurd h (by decide), fun _ ↦ ⟨z₀, t, ε', hz₀x, hε', rfl⟩,
+        fun _ τ hτ hτδ y hy v hv ↦
+          hKs τ hτ hτδ y hy v ⟨hv.1, closedBall_subset_closedBall (min_le_left _ _) hv.2⟩⟩
+      rw [dist_zero_right]
+      linarith [min_le_right ε (r' n - ‖z₀‖)]
   -- The cube of the end chains.
   set a' := min a (min (δ / 2) (Real.exp (-T₀)))
   have ha' : 0 < a' :=
@@ -310,19 +366,20 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
   have himg := hg.brokenEndChains_eq_image bs be ha'a ha'T hKr
   obtain ⟨e, he⟩ := hg.isParamChart.exists_homeomorph_padEnds bs be hk ha'.le ha'a
     hg.isParamChart.isCompact subset_rfl hKc hKr
-  refine ⟨ρ₀', r', T', Γ', G, a', Y, inferInstance, S', K, ha', hg.isParamChart.isCompact, hKc,
-    hK0, fun c hc ↦ ?_, e.trans (Homeomorph.setCongr himg.symm), fun q ↦ ?_⟩
-  · rw [himg] at hc
-    obtain ⟨⟨τ, y, v⟩, ⟨hτ, -, -, hy, hv⟩, rfl⟩ := hc
-    have hτa : τ ∈ univ.pi (fun _ : Fin (n + 1) ↦ Icc 0 a) :=
-      fun i _ ↦ Icc_subset_Icc_right ha'a (hτ i (mem_univ i))
-    refine ⟨fun hbs ↦ ?_, fun hbe ↦
-      hKs hbe τ hτa ((hτ _ (mem_univ _)).2.trans_lt ha'δ) y hy v hv⟩
-    exact ht.fst_mem_unstableSet hρs.le (hρ₁.trans_le (min_le_right _ _)) (hS₀U hbs)
-      (hΓ'.trans hΓ₁)
-      _ ⟨hτa, hy, hKr hv⟩
-  · obtain ⟨-, h₁, h₂, h₃⟩ := he q
-    exact ⟨h₁, h₂, h₃⟩
+  refine ⟨min (D.ρ₀ 0) ρs, ρ₀', r', T', Γ', w, S₀, Y, inferInstance, S', ι, a, G, P, X,
+    inferInstance, A, m, μ, γ, h, T₀, a', K, lt_min hρ₀ hρs, min_le_left _ _, ht, hS₀c, hy₀S₀,
+    hS₀t, hS₀f, hbr, ha', ha'a, hg.isParamChart.isCompact, hKc, hKr, hK0, hKz, fun c hc ↦ ?_,
+    e.trans (Homeomorph.setCongr himg.symm), he⟩
+  rw [himg] at hc
+  obtain ⟨⟨τ, y, v⟩, ⟨hτ, -, -, hy, hv⟩, rfl⟩ := hc
+  have hτa : τ ∈ univ.pi (fun _ : Fin (n + 1) ↦ Icc 0 a) :=
+    fun i _ ↦ Icc_subset_Icc_right ha'a (hτ i (mem_univ i))
+  refine ⟨fun hbs ↦ ?_, fun hbe ↦
+    hKs hbe τ hτa ((hτ _ (mem_univ _)).2.trans_lt ha'δ) y hy v hv⟩
+  exact ht.fst_mem_unstableSet hρs.le (hρ₁.trans_le (min_le_right _ _)) (hS₀U hbs)
+    (hΓ'.trans hΓ₁)
+    _ ⟨hτa, hy, hKr hv⟩
+
 end BoxChainData
 
 end SymplecticGeometry
