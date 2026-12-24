@@ -89,8 +89,10 @@ when it is so read into or on `Remodel Φ M`
 derivatives of composites follow from Tau Ceti's
 `Diffeomorph.mdifferentiableAt_diffeomorph_comp_iff`,
 `Diffeomorph.mfderiv_diffeomorph_comp`, `IsLocalDiffeomorphAt.mdifferentiableAt_comp_iff` and
-`IsLocalDiffeomorphAt.mfderiv_comp`. Likewise, for `m ≤ n`, a map into or out of `M` is `C^m`
-exactly when it is so read into or on `Remodel Φ M`
+`IsLocalDiffeomorphAt.mfderiv_comp`. The identity of `M` is `C^n` both ways
+(`SymplecticGeometry.contMDiff_remodelHomeomorph`,
+`SymplecticGeometry.contMDiff_remodelHomeomorph_symm`), and, for `m ≤ n`, a map into or out of
+`M` is `C^m` exactly when it is so read into or on `Remodel Φ M`
 (`SymplecticGeometry.contMDiff_remodelHomeomorph_comp_iff`,
 `SymplecticGeometry.contMDiff_comp_remodelHomeomorph_symm_iff`), by Mathlib's
 `Diffeomorph.contMDiff_diffeomorph_comp_iff` and `Diffeomorph.contMDiff_comp_diffeomorph_iff`;
