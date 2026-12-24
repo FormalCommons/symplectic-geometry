@@ -18,6 +18,8 @@ Supplements to `Mathlib/Data/Finsupp/Basic.lean`.
   is the pushforward of `g` filtered by `p ∘ f`.
 * `Finsupp.domCongr_finsetCongr`: renaming a function on finite sets along the equivalence
   `Equiv.finsetCongr e` is the pushforward along the image map `Finset.map e.toEmbedding`.
+* `Finsupp.comapDomain_equiv`: the pullback along an equivalence is the pushforward along its
+  inverse.
 -/
 
 public section
@@ -46,6 +48,14 @@ theorem domCongr_finsetCongr (e : α ≃ β) (x : Finset α →₀ M) :
     Finsupp.domCongr (Equiv.finsetCongr e) x = mapDomain (Finset.map e.toEmbedding) x := by
   rw [Finsupp.domCongr_apply, equivMapDomain_eq_mapDomain]
   exact congrArg (mapDomain · x) (funext e.finsetCongr_apply)
+
+/-- The pullback of a finitely supported function along an equivalence `e` is its pushforward
+along `e.symm`. -/
+@[simp]
+theorem comapDomain_equiv (e : α ≃ β) (l : β →₀ M) :
+    comapDomain e l e.injective.injOn = mapDomain e.symm l := by
+  ext a
+  rw [comapDomain_apply, ← equivMapDomain_eq_mapDomain, equivMapDomain_apply, Equiv.symm_symm]
 
 end Finsupp
 

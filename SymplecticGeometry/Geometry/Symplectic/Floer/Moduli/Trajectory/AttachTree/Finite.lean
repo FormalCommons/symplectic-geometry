@@ -71,10 +71,20 @@ The API does not mention the order of the gluing:
   `range_attachTreesInlPunctured_union_iUnion_range_attachTreesInrPunctured`: the covering.
 * `attachTreesInlMap_eq_attachTreesInrMap_iff`,
   `range_attachTreesInlMap_inter_range_attachTreesInrMap`,
-  `range_attachTreesInlPunctured_inter_range_attachTreesInrPunctured` and
-  `disjoint_range_attachTreesInrMap`: where the images meet.
+  `range_attachTreesInlPunctured_inter_range_attachTreesInrPunctured`,
+  `disjoint_range_attachTreesInrMap` and `disjoint_range_attachTreesInrPunctured`: where the
+  images meet.
 
 All names above are in the namespace `SymplecticGeometry.Floer.TrajectoryDomain`.
+
+## Implementation notes
+
+As in `Trajectory/AttachTree/Basic.lean`, in `simp` normal form a point sent by
+`attachTreesInlPunctured` or `attachTreesInrPunctured` and seen in the glued curve is its image
+under `attachTreesInlMap` or `attachTreesInrMap`: `coe_attachTreesInlPunctured` and
+`coe_attachTreesInrPunctured` are simp lemmas. The simp lemmas
+`attachTreesInlMap_mem_punctured_iff` and `attachTreesInrMap_mem_punctured` then say when such an
+image lies in the punctured domain of the attached domain.
 
 ## References
 
@@ -420,6 +430,7 @@ theorem continuous_attachTreesInlMap : Continuous (D.attachTreesInlMap P T) :=
 
 /-- A point of the glued curve of `D` lies in the punctured domain of `D` exactly when its image
 lies in that of the attached domain. -/
+@[simp]
 theorem attachTreesInlMap_mem_punctured_iff {y : GluedCurve D.data} :
     D.attachTreesInlMap P T y ∈ (D.attachTrees P T).punctured ↔ y ∈ D.punctured := by
   induction n generalizing D with
@@ -427,24 +438,36 @@ theorem attachTreesInlMap_mem_punctured_iff {y : GluedCurve D.data} :
   | succ n ih =>
     exact (ih _ (P.tail (T 0)) (Fin.tail T)).trans (D.attachTreeInlMap_mem_punctured_iff _ _)
 
-/-- **The punctured domain of `D` in that of the attached domain**, the restriction of
-`attachTreesInlMap`. -/
-def attachTreesInlPunctured (y : D.punctured) : (D.attachTrees P T).punctured :=
-  ⟨D.attachTreesInlMap P T y, (D.attachTreesInlMap_mem_punctured_iff P T).2 y.property⟩
+example {y : GluedCurve D.data} (hy : y ∈ D.punctured) :
+    D.attachTreesInlMap P T y ∈ (D.attachTrees P T).punctured := by
+  simpa using hy
 
+/-- **The punctured domain of `D` in that of the attached domain**, the restriction of
+`attachTreesInlMap` (`attachTreesInlMap_mem_punctured_iff`). -/
+def attachTreesInlPunctured : D.punctured → (D.attachTrees P T).punctured :=
+  MapsTo.restrict (D.attachTreesInlMap P T) _ _ fun _ ↦
+    (D.attachTreesInlMap_mem_punctured_iff P T).2
+
+/-- The map of punctured domains acts as `attachTreesInlMap`. -/
+@[simp]
 theorem coe_attachTreesInlPunctured (y : D.punctured) :
     (D.attachTreesInlPunctured P T y : GluedCurve (D.attachTrees P T).data) =
       D.attachTreesInlMap P T y :=
   (rfl)
 
+/-- The map of punctured domains is a topological embedding. -/
+theorem isEmbedding_attachTreesInlPunctured :
+    Topology.IsEmbedding (D.attachTreesInlPunctured P T) :=
+  (D.isEmbedding_attachTreesInlMap P T).restrict _
+
 /-- The map of punctured domains is injective. -/
 theorem attachTreesInlPunctured_injective : Function.Injective (D.attachTreesInlPunctured P T) :=
-  fun _ _ h ↦ Subtype.ext (D.attachTreesInlMap_injective P T (congrArg Subtype.val h))
+  (D.isEmbedding_attachTreesInlPunctured P T).injective
 
 /-- The map of punctured domains is continuous. -/
-@[fun_prop]
+@[continuity, fun_prop]
 theorem continuous_attachTreesInlPunctured : Continuous (D.attachTreesInlPunctured P T) :=
-  ((D.isEmbedding_attachTreesInlMap P T).continuous.comp continuous_subtypeVal).subtype_mk _
+  (D.isEmbedding_attachTreesInlPunctured P T).continuous
 
 /-- **The map of punctured domains is compatible with `cylinderPoint`.** -/
 @[simp]
@@ -566,11 +589,13 @@ theorem attachTreesInrMap_mem_punctured (a : Fin n) (b : GluedCurve (T a).data) 
     | succ c => exact ih _ (P.tail (T 0)) (Fin.tail T) c b
 
 /-- **The glued curve of `T a` in the punctured domain of the attached domain**, the
-corestriction of `attachTreesInrMap`. -/
+corestriction of `attachTreesInrMap` (`attachTreesInrMap_mem_punctured`). -/
 def attachTreesInrPunctured (a : Fin n) (b : GluedCurve (T a).data) :
     (D.attachTrees P T).punctured :=
   ⟨D.attachTreesInrMap P T a b, D.attachTreesInrMap_mem_punctured P T a b⟩
 
+/-- The map from the glued curve of `T a` to the punctured domain acts as `attachTreesInrMap`. -/
+@[simp]
 theorem coe_attachTreesInrPunctured (a : Fin n) (b : GluedCurve (T a).data) :
     (D.attachTreesInrPunctured P T a b : GluedCurve (D.attachTrees P T).data) =
       D.attachTreesInrMap P T a b :=
@@ -716,6 +741,14 @@ theorem range_attachTreesInlPunctured_inter_range_attachTreesInrPunctured (a : F
     exact mem_singleton _
   · rintro _ rfl
     exact ⟨mem_range_self _, _, D.attachTreesInrPunctured_mk_marking_point_none P T a⟩
+
+/-- **The glued curves of two different trees are disjoint** in the punctured domain of the
+attached domain. -/
+theorem disjoint_range_attachTreesInrPunctured {a b : Fin n} (hab : a ≠ b) :
+    Disjoint (range (D.attachTreesInrPunctured P T a))
+      (range (D.attachTreesInrPunctured P T b)) := by
+  rw [← disjoint_image_iff Subtype.val_injective, ← range_comp, ← range_comp]
+  exact D.disjoint_range_attachTreesInrMap P T hab
 
 end TrajectoryDomain
 

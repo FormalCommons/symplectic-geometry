@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Prod
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
+import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
 
 /-!
 # Products of generators of the chains of MF-sets
@@ -36,6 +37,14 @@ coefficient of `z` times `w`, and at `(⊤, t)` it is `(-1) ^ m` times `z` times
 `w`, where `m` is the dimension of the greatest stratum of the first cell, with `w` transported to
 the cell of `Y'.faceIdx j ⊤` in the first case and `z` to that of `Y.faceIdx i ⊤` in the second.
 
+Splitting the sum over the strata of codimension one of the product cell into these two kinds
+(`SymplecticGeometry.PLCell.finsum_codimOne_prod`), and taking the transported orientation back
+to the generator by `SymplecticGeometry.MFSet.intChainsLof_faceAt_top`, gives the Leibniz rule
+for the differential of a product of generators of degrees `p` and `q` [Pardon2016, §8.7]: the
+faces of the first factor with the second, plus `(-1) ^ p` times the first factor with the faces
+of the second. As `p + q` is not `n + 1` by definition, the product is read in degree `n + 1`
+through `SymplecticGeometry.MFSet.Generator.cast`.
+
 ## Main definitions
 
 * `SymplecticGeometry.MFSet.Generator.prod`: the product of generators.
@@ -49,6 +58,8 @@ the cell of `Y'.faceIdx j ⊤` in the first case and `z` to that of `Y.faceIdx i
   orientations of the product of MF-sets on product orientations.
 * `SymplecticGeometry.MFSet.faceCoeff_prod_left`, `SymplecticGeometry.MFSet.faceCoeff_prod_right`:
   the face coefficients of the product of MF-sets on product orientations.
+* `SymplecticGeometry.MFSet.intDifferential_intChainsLof_cast_prod`: the Leibniz rule for the
+  differential of a product of generators.
 
 ## References
 
@@ -228,6 +239,125 @@ theorem faceCoeff_prod_right (i : Y.ι) (j : Y'.ι) (t : (Y'.cell j).Idx)
     ((⊤, t) : ((Y.cell i).prod (Y'.cell j)).Idx)) _ _).trans (congrArg _ ?_)
   refine (faceOrientationEquiv_prod_orientationProd_tmul _ _ _ _ _ _).trans ?_
   rw [faceCoeff_def, LinearEquiv.trans_apply]
+
+/-- The transport of orientations along the isomorphism `eqToHom` of cells of the product of
+MF-sets along an equality `(i, j) = (i', j')` sends the product orientation `z ⊗ w` to the
+product orientation of the transports of `z` and `w` along the isomorphisms `eqToHom` of cells of
+`Y` and of `Y'`. -/
+theorem orientationEquiv_eqToHom_prod_orientationProd_tmul {i i' : Y.ι} {j j' : Y'.ι}
+    (hi : i = i') (hj : j = j') (z : (Y.cell i).orientation ⊤) (w : (Y'.cell j).orientation ⊤) :
+    PLCell.Iso.orientationEquiv
+        (eqToHom (congrArg (Y.prod Y').cell (Prod.ext hi hj : (i, j) = (i', j'))))
+        (PLCell.Iso.idxIso _).map_top ((Y.cell i).orientationProd (Y'.cell j) ⊤ ⊤ (z ⊗ₜ w)) =
+      (Y.cell i').orientationProd (Y'.cell j') ⊤ ⊤
+        (PLCell.Iso.orientationEquiv (eqToHom (congrArg Y.cell hi))
+            (PLCell.Iso.idxIso _).map_top z ⊗ₜ
+          PLCell.Iso.orientationEquiv (eqToHom (congrArg Y'.cell hj))
+            (PLCell.Iso.idxIso _).map_top w) := by
+  subst hi hj
+  simp only [eqToHom_refl, PLCell.Iso.orientationEquiv_id]
+  -- `simp` does not close this: the identity is on the orientation module of `⊤`, and the product
+  -- orientation lies in that of `(⊤, ⊤)`, which agree only by definition (`PLCell.prod_top`).
+  exact LinearEquiv.refl_apply _
+
+-- The differential sums over the strata of codimension one of the cells.
+attribute [local instance] PLCell.fintypeCodimOne
+
+/-- The term of the differential of the product of generators `g` and `g'` at a stratum `(s, ⊤)`
+of the product cell, with `s` of codimension one: the product of the face of `g` at `s` with `g'`,
+on the product orientation of the face coefficient of `z` and of `w`. -/
+private theorem intChainsLof_faceAt_prod_left {p q n : ℕ} (g : Y.Generator X p)
+    (g' : Y'.Generator X' q) (h : p + q = n + 1)
+    (s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1})
+    (hu : ((Y.cell g.idx).prod (Y'.cell g'.idx)).dim ⊤ =
+      ((Y.cell g.idx).prod (Y'.cell g'.idx)).dim ((s.val, ⊤) : (Y.cell g.idx).Idx × _) + 1)
+    (z : (Y.cell g.idx).orientation ⊤) (w : (Y'.cell g'.idx).orientation ⊤) :
+    (Y.prod Y').intChainsLof (((g.prod g').cast h).face ((s.val, ⊤) : _ × _) hu)
+        ((Y.prod Y').faceCoeff (g.idx, g'.idx) ((s.val, ⊤) : _ × _) hu
+          ((Y.cell g.idx).orientationProd (Y'.cell g'.idx) ⊤ ⊤ (z ⊗ₜ w))) =
+      (Y.prod Y').intChainsLof
+        (((g.faceAt s.val (g.dim_eq_sub_one_of_codimOne s.property)).prod g').cast
+          (g.sub_one_add_eq_of_codimOne s.property h))
+        ((Y.cell (Y.faceIdx g.idx s.val)).orientationProd (Y'.cell g'.idx) ⊤ ⊤
+          (Y.faceCoeff g.idx s.val s.property z ⊗ₜ w)) := by
+  have hs := g.dim_eq_sub_one_of_codimOne s.property
+  have he : ((g.prod g').cast h).face ((s.val, ⊤) : _ × _) hu =
+      ((g.faceAt s.val hs).prod g').cast (g.sub_one_add_eq_of_codimOne s.property h) := by
+    rw [Generator.face_eq_faceAt, Generator.faceAt_cast, ← Generator.cast_faceAt _ _
+      (congrArg₂ (· + ·) hs g'.dim_top), Generator.faceAt_prod g g' s.val ⊤ hs g'.dim_top,
+      Generator.faceAt_top]
+  rw [faceCoeff_prod_left _ _ _ s.property]
+  refine (intChainsLof_eq_of_eq he _).trans ?_
+  refine (congrArg _ (orientationEquiv_eqToHom_prod_orientationProd_tmul
+    (i := Y.faceIdx g.idx s.val) rfl (Y'.faceIdx_top g'.idx) _ _)).trans ?_
+  simp
+
+/-- The term of the differential of the product of generators `g` and `g'` at a stratum `(⊤, t)`
+of the product cell, with `t` of codimension one: `(-1) ^ p` times the product of `g` with the
+face of `g'` at `t`, on the product orientation of `z` and of the face coefficient of `w`. -/
+private theorem intChainsLof_faceAt_prod_right {p q n : ℕ} (g : Y.Generator X p)
+    (g' : Y'.Generator X' q) (h : p + q = n + 1)
+    (t : {t : (Y'.cell g'.idx).Idx // (Y'.cell g'.idx).dim ⊤ = (Y'.cell g'.idx).dim t + 1})
+    (hu : ((Y.cell g.idx).prod (Y'.cell g'.idx)).dim ⊤ =
+      ((Y.cell g.idx).prod (Y'.cell g'.idx)).dim ((⊤, t.val) : _ × (Y'.cell g'.idx).Idx) + 1)
+    (z : (Y.cell g.idx).orientation ⊤) (w : (Y'.cell g'.idx).orientation ⊤) :
+    (Y.prod Y').intChainsLof (((g.prod g').cast h).face ((⊤, t.val) : _ × _) hu)
+        ((Y.prod Y').faceCoeff (g.idx, g'.idx) ((⊤, t.val) : _ × _) hu
+          ((Y.cell g.idx).orientationProd (Y'.cell g'.idx) ⊤ ⊤ (z ⊗ₜ w))) =
+      (-1 : ℤ) ^ p • (Y.prod Y').intChainsLof
+        ((g.prod (g'.faceAt t.val (g'.dim_eq_sub_one_of_codimOne t.property))).cast
+          (g'.add_sub_one_eq_of_codimOne t.property h))
+        ((Y.cell g.idx).orientationProd (Y'.cell (Y'.faceIdx g'.idx t.val)) ⊤ ⊤
+          (z ⊗ₜ Y'.faceCoeff g'.idx t.val t.property w)) := by
+  have ht := g'.dim_eq_sub_one_of_codimOne t.property
+  have he : ((g.prod g').cast h).face ((⊤, t.val) : _ × _) hu =
+      (g.prod (g'.faceAt t.val ht)).cast (g'.add_sub_one_eq_of_codimOne t.property h) := by
+    rw [Generator.face_eq_faceAt, Generator.faceAt_cast, ← Generator.cast_faceAt _ _
+      (congrArg₂ (· + ·) g.dim_top ht), Generator.faceAt_prod g g' ⊤ t.val g.dim_top ht,
+      Generator.faceAt_top]
+  have hp : (-1 : ℤ) ^ (Y.cell g.idx).dim ⊤ = (-1) ^ p := by rw [g.dim_top]
+  rw [faceCoeff_prod_right _ _ _ t.property, hp]
+  refine (LinearMap.map_smul _ _ _).trans
+    (congrArg _ ((intChainsLof_eq_of_eq he _).trans ?_))
+  refine (congrArg _ (orientationEquiv_eqToHom_prod_orientationProd_tmul
+    (j := Y'.faceIdx g'.idx t.val) (Y.faceIdx_top g.idx) rfl _ _)).trans ?_
+  simp
+
+/-- The **Leibniz rule** for the differential of a product of generators: for generators `g` of
+degree `p` of the chains of `Y` on `X` and `g'` of degree `q` of the chains of `Y'` on `X'`, with
+`p + q = n + 1`, the differential of the product of generators, read in degree `n + 1`, on the
+product orientation `z ⊗ w` is the sum over the strata `s` of codimension one of the cell of `g`
+of the products of the faces of `g` at `s` with `g'`, on the product orientations of the face
+coefficients of `z` and of `w`, plus `(-1) ^ p` times the sum over the strata `t` of codimension
+one of the cell of `g'` of the products of `g` with the faces of `g'` at `t`, on the product
+orientations of `z` and of the face coefficients of `w`. A sum is empty when its factor has
+degree zero. -/
+theorem intDifferential_intChainsLof_cast_prod {p q n : ℕ} (g : Y.Generator X p)
+    (g' : Y'.Generator X' q) (h : p + q = n + 1) (z : (Y.cell g.idx).orientation ⊤)
+    (w : (Y'.cell g'.idx).orientation ⊤) :
+    (Y.prod Y').intDifferential (X × X') n
+        ((Y.prod Y').intChainsLof ((g.prod g').cast h)
+          ((Y.cell g.idx).orientationProd (Y'.cell g'.idx) ⊤ ⊤ (z ⊗ₜ w))) =
+      ∑ᶠ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
+          (Y.prod Y').intChainsLof
+            (((g.faceAt s.val (g.dim_eq_sub_one_of_codimOne s.property)).prod g').cast
+              (g.sub_one_add_eq_of_codimOne s.property h))
+            ((Y.cell (Y.faceIdx g.idx s.val)).orientationProd (Y'.cell g'.idx) ⊤ ⊤
+              (Y.faceCoeff g.idx s.val s.property z ⊗ₜ w)) +
+        (-1 : ℤ) ^ p •
+          ∑ᶠ t : {t : (Y'.cell g'.idx).Idx // (Y'.cell g'.idx).dim ⊤ = (Y'.cell g'.idx).dim t + 1},
+            (Y.prod Y').intChainsLof
+              ((g.prod (g'.faceAt t.val (g'.dim_eq_sub_one_of_codimOne t.property))).cast
+                (g'.add_sub_one_eq_of_codimOne t.property h))
+              ((Y.cell g.idx).orientationProd (Y'.cell (Y'.faceIdx g'.idx t.val)) ⊤ ⊤
+                (z ⊗ₜ Y'.faceCoeff g'.idx t.val t.property w)) := by
+  refine (intDifferential_intChainsLof _ _).trans
+    ((PLCell.finsum_codimOne_prod (X := Y.cell g.idx) (Y := Y'.cell g'.idx) _).trans ?_)
+  -- `HasFiniteSupport` is the finiteness of the support, which holds as the strata are finite.
+  rw [smul_finsum' _ (Set.toFinite _)]
+  exact congrArg₂ (· + ·)
+    (finsum_congr fun s => intChainsLof_faceAt_prod_left g g' h s _ z w)
+    (finsum_congr fun t => intChainsLof_faceAt_prod_right g g' h t _ z w)
 
 end MFSet
 

@@ -172,13 +172,8 @@ theorem sectionLinearization_movingCylinderOperator (i : Fin (x.domain.length + 
           ContinuousLinearMap.ext fun _ ↦ rfl),
         (ContinuousLinearMap.ext fun _ ↦ rfl).trans h0⟩
     · simp only [t, TrajectoryDomain.segmentCylinderTerm_of_notMem _ hi,
-        regCylinderTerm_of_notMem (hi := hi), sub_zero]
-      -- `LinearMap.toContinuousLinearMap 0` is `0`, which `simp` does not see through the
-      -- tangent spaces.
-      refine ⟨(hasDerivAt_const (0 : ℝ) (0 : (ℝ × ℝ) →L[ℝ] E)).congr_of_eventuallyEq
-        (Eventually.of_forall fun τ ↦ ?_), ?_⟩ <;>
-      exact ContinuousLinearMap.ext fun _ ↦
-        (ContinuousLinearMap.comp_apply _ _ _).trans (map_zero _)
+        regCylinderTerm_of_notMem (hi := hi), sub_zero, map_zero, ContinuousLinearMap.comp_zero,
+        hasDerivAt_const, and_self]
   -- With the structure of the flow line at `γ τ` as `Φ τ`, the shared lemma gives the reading of
   -- the difference of the two operators derivative zero.
   have h := hasDerivAt_trivializationAt_sum_apply_add_apply hγ

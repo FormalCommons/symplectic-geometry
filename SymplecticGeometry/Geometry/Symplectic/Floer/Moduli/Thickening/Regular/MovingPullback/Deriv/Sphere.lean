@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Basic
 import SymplecticGeometry.Analysis.Calculus.Deriv.Add
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Deriv.Basic
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereMarkDeriv
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.SphereAntilinearDeriv
 
 /-!
 # The derivative of the moving terms on a sphere along a variation
@@ -51,8 +51,9 @@ term (`regSphereTerm_of_mem`), and the moving term minus these, read in the triv
 (`Variation.hasDerivAt_movingPullback_sub`, with the identity of `ℂ`).
 So the difference of the two readings is the chart reading of a sum of antilinear parts, for the
 structure of the flow line at `τ`, of terms that vanish at `0` with derivative zero, and has
-derivative zero (`Floer.JHSimplex.hasDerivAt_sectionInChart_sum_complexAntilinearPart`, for the
-moving point of the simplex at the attachment); the two readings then have the same derivative
+derivative zero (`Floer.JHSimplex.hasDerivAt_sectionInChart_sum_complexAntilinearPart`, in
+`Thickening/Regular/SphereAntilinearDeriv.lean`, for the moving point of the simplex at the
+attachment); the two readings then have the same derivative
 (`HasDerivAt.deriv_eq_deriv_of_sub`).
 
 The proof adapts `SymplecticGeometry.StableMap.ThickenedMap.sectionDeriv_movingPullback_eq`, in
@@ -172,20 +173,16 @@ theorem sectionDeriv_movingSphereOperator {a : x.domain.V} (ha : a ∉ range x.d
         ⟨(⟨a, hvs⟩ : x.domain.segmentSet (x.start α) (x.stop α)), z⟩ (.id ℝ ℂ)
       simp only [t, TrajectoryDomain.segmentSphereTerm_of_mem _ hvs,
         regSphereTerm_of_mem (hvs := hvs), ThickeningDatum.spherePerturbation_def]
-      -- On a sphere the fixed linear map is the identity of `ℂ`, the tangent space at `z`;
-      -- `LinearMap.toContinuousLinearMap 0` is `0`.
+      -- On a sphere the fixed linear map is the identity of `ℂ`, the tangent space at `z`.
       exact ⟨(hd.congr_of_eventuallyEq (Eventually.of_forall fun τ ↦
-        (ContinuousLinearMap.comp_id _).symm)).congr_deriv (ContinuousLinearMap.ext fun _ ↦ rfl),
+        (ContinuousLinearMap.comp_id _).symm)).congr_deriv (map_zero _).symm,
         (ContinuousLinearMap.comp_id _).symm.trans h0⟩
     · simp only [t, TrajectoryDomain.segmentSphereTerm_of_notMem _ hvs,
-        regSphereTerm_of_notMem (hvs := hvs), sub_zero]
-      -- `LinearMap.toContinuousLinearMap 0` is `0`, which `simp` does not see through the
-      -- tangent spaces.
-      refine ⟨((hasDerivAt_const (0 : ℝ) (0 : ℂ →L[ℝ] E)).congr_of_eventuallyEq
-        (Eventually.of_forall fun τ ↦ ?_)).congr_deriv (ContinuousLinearMap.ext fun _ ↦ rfl),
-        ?_⟩ <;>
-      exact ContinuousLinearMap.ext fun _ ↦
-        (ContinuousLinearMap.comp_apply _ _ _).trans (map_zero _)
+        regSphereTerm_of_notMem (hvs := hvs), sub_zero, map_zero, ContinuousLinearMap.comp_zero,
+        and_true]
+      -- The derivative is the zero map between the tangent spaces, which is that of `ℂ →L[ℝ] E`,
+      -- their model spaces, by definition.
+      exact hasDerivAt_const (0 : ℝ) (0 : ℂ →L[ℝ] E)
   -- The antilinear parts of these differences have derivative zero at `0`.
   have hKD := σ.hasDerivAt_sectionInChart_sum_complexAntilinearPart
     (V := {a // a ∉ range x.domain.cylinders})

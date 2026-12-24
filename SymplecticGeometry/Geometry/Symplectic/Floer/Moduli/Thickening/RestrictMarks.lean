@@ -83,6 +83,17 @@ These follow the proofs of `Floer.markedModuli.isInducing_restrictMarks_markedDo
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Hausdorff`, with the labels `pos` and the
 point `x.e` of the obstruction spaces added.
 
+Two classes with the same image in `thickenedModuli` merge: both are obtained, by keeping marks,
+from one class with more marks (`markedThickenedModuli.exists_restrictMarks_eq_and_eq`, from
+`MarkedThickenedTrajectory.exists_restrictMarks_eq_and_nonempty_iso`). The merged marked
+thickened trajectory is built on the domain of one representative, with the marks of the other
+carried over by the isomorphism of domains and the two families merged
+(`TauCeti.NodalGluing.Marking.exists_reindex_sumMap_eq_and_eq`). Its labels `pos` lie in the
+ranges of both embeddings: the isomorphism carries the mark of each extra mark of a datum in one
+representative to that of the other, and the merged marks are pairwise distinct. These proofs
+adapt `Floer.MarkedTrajectory.exists_restrictMarks_eq_and_nonempty_iso` and
+`Floer.markedModuli.exists_restrictMarks_eq_and_eq`, also in that file.
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.MarkedThickenedTrajectory.restrictMarks`: the marked thickened
@@ -119,6 +130,12 @@ point `x.e` of the obstruction spaces added.
   the topology is induced by the class with fewer marks and the point of the marked domain.
 * `SymplecticGeometry.Floer.markedThickenedModuli.isOpenMap_restrictMarks`: keeping only some
   extra marks is an open map there.
+* `SymplecticGeometry.Floer.MarkedThickenedTrajectory.exists_restrictMarks_eq_and_nonempty_iso`:
+  two marked thickened trajectories with isomorphic thickened trajectories are both obtained, up
+  to isomorphism, from one with more marks by keeping some of its extra marks.
+* `SymplecticGeometry.Floer.markedThickenedModuli.exists_restrictMarks_eq_and_eq`: two classes with
+  the same image in the thickened space are both obtained from one class by keeping some of its
+  extra marks.
 
 ## References
 
@@ -126,9 +143,11 @@ point `x.e` of the obstruction spaces added.
   forgetting of some of the added marks where the remaining ones keep the domain stable, which
   this file gives for one marked thickened trajectory, and the step of its proof where this
   forgetting is continuous on the open set where it is defined, which this file gives for classes
-  of marked thickened trajectories; and the steps of its proof where the graphs with all the
+  of marked thickened trajectories; the steps of its proof where the graphs with all the
   added marks converge and where the added marks are followed into nearby trajectories, which
-  this file gives as the openness of keeping some of the extra marks.
+  this file gives as the openness of keeping some of the extra marks; and the idea of its proof
+  of putting the added marks of two markings of one domain together, which this file gives for
+  classes of marked thickened trajectories.
 -/
 
 public noncomputable section
@@ -372,6 +391,70 @@ theorem exists_restrictMarks_eq {e : Fin m ↪ Fin r'} (y : MarkedThickenedTraje
   rw [hext] at hx hxC
   exact ⟨y.extendMarks P hPy hst, range_pos_extendMarks_subset hPy hst, hx,
     restrictMarks_extendMarks hPy hst _ _, hxC⟩
+
+/-- **Two markings of one thickened trajectory merge into one.** For marked thickened
+trajectories `x` and `x'` with `r'` and `s` extra marks and an isomorphism `f` of their thickened
+trajectories, there are embeddings `e : Fin r' ↪ Fin k` and `e' : Fin s ↪ Fin k` whose ranges
+cover `Fin k`, and a marked thickened trajectory `z` with `k` extra marks whose labels `pos` lie
+in both ranges, such that keeping the extra marks `e i` of `z` gives `x` and keeping the extra
+marks `e' j` gives a marked thickened trajectory isomorphic to `x'`. -/
+theorem exists_restrictMarks_eq_and_nonempty_iso {s : ℕ}
+    (x : MarkedThickenedTrajectory σ p q β h 𝔰 A r')
+    (x' : MarkedThickenedTrajectory σ p q β h 𝔰 A s)
+    (f : x'.toThickenedTrajectory ⟶ x.toThickenedTrajectory) :
+    ∃ (k : ℕ) (e : Fin r' ↪ Fin k) (e' : Fin s ↪ Fin k)
+      (z : MarkedThickenedTrajectory σ p q β h 𝔰 A k) (hpos : range z.pos ⊆ range e)
+      (hz : (z.toMarkedPreTrajectory.markedDomain.reindex (markLabelEmbedding e)).IsStable)
+      (hpos' : range z.pos ⊆ range e')
+      (hz' : (z.toMarkedPreTrajectory.markedDomain.reindex (markLabelEmbedding e')).IsStable),
+      z.restrictMarks e hpos hz = x ∧ Nonempty (x' ⟶ z.restrictMarks e' hpos' hz') ∧
+        ∀ t, (∃ i, e i = t) ∨ ∃ j, e' j = t := by
+  -- `z` has the thickened trajectory of `x`. Its extra marks are the points of the domain of `x`
+  -- that carry an extra mark of `x` or an extra mark of `x'` carried over by the isomorphism of
+  -- domains `F`.
+  set F := PreTrajectory.Iso.domainIso f.val.hom
+  have hP (l : Fin 2) :
+      x.marks.point (.inl l) = (x'.marks.map F.toIso).point (.inl l) := by
+    rw [Marking.point_map, AuxiliaryIso.coe_toIso, x'.marks_point_inl, x.marks_point_inl]
+    exact (TreeCurve.Iso.apply_point _ l).symm
+  obtain ⟨k, e, e', R, hRe, hRe', he⟩ := x.marks.exists_reindex_sumMap_eq_and_eq _ hP
+  replace hRe : R.reindex (markLabelEmbedding e) = x.marks := hRe
+  have hRe'' (l) : F (x'.marks.point l) = (R.reindex (markLabelEmbedding e')).point l := by
+    rw [markLabelEmbedding, hRe', Marking.point_map, AuxiliaryIso.coe_toIso]
+  -- The domain with all these marks is stable, since it is with fewer of them.
+  have hst : (x.domain.toTreeCurve.withMarking R).IsStable := by
+    refine TreeCurve.IsStable.of_reindex (e := markLabelEmbedding e) ?_
+    rw [TreeCurve.reindex_withMarking, hRe]
+    exact x.isStable_markedDomain
+  -- The domain with the marks `e' j` is isomorphic to the marked domain of `x'`.
+  have hz' : ((x.extendMarks R hRe hst).toMarkedPreTrajectory.markedDomain.reindex
+      (markLabelEmbedding e')).IsStable := by
+    rw [toMarkedPreTrajectory_extendMarks, MarkedPreTrajectory.markedDomain_extendMarks,
+      TreeCurve.reindex_withMarking]
+    exact (TreeCurve.Iso.mk' (C := x'.toMarkedPreTrajectory.markedDomain)
+      (C' := x.domain.toTreeCurve.withMarking (R.reindex (markLabelEmbedding e'))) F.toIso
+      fun l ↦ by rw [AuxiliaryIso.coe_toIso]; exact hRe'' l).isStable_iff.1 x'.isStable_markedDomain
+  have hz : ((x.extendMarks R hRe hst).toMarkedPreTrajectory.markedDomain.reindex
+      (markLabelEmbedding e)).IsStable := by
+    rw [toMarkedPreTrajectory_extendMarks]
+    exact MarkedPreTrajectory.isStable_reindex_markedDomain_extendMarks hRe hst
+  -- The mark of `x` of the label `pos ⟨α, i⟩` and the mark of `x'` of the same datum carried over
+  -- by `F` are the same point of the domain, so they have the same label in `R`.
+  have hpos (a : Σ α : A, Fin α.val.2.r) : e (x.pos a) = e' (x'.pos a) := by
+    obtain ⟨α, i⟩ := a
+    refine Sum.inr_injective (R.point_injective ?_)
+    have h₁ := Marking.point_reindex R (markLabelEmbedding e) (.inr (x.pos ⟨α, i⟩))
+    have h₂ := Marking.point_reindex R (markLabelEmbedding e') (.inr (x'.pos ⟨α, i⟩))
+    simp only [markLabelEmbedding, Function.Embedding.coe_sumMap, Sum.map_inr] at h₁ h₂
+    rw [← h₁, ← h₂, hRe, ← hRe'', x.marks_point_inr_pos, x'.marks_point_inr_pos,
+      (ThickenedTrajectory.Iso.keepsThickening f).domainIso_segmentIncl_marking_point_inr]
+  have hpos' : range (x.extendMarks R hRe hst).pos ⊆ range e' := by
+    rintro _ ⟨a, rfl⟩
+    exact ⟨x'.pos a, (hpos a).symm⟩
+  refine ⟨_, e, e', x.extendMarks R hRe hst, range_pos_extendMarks_subset hRe hst, hz, hpos', hz',
+    restrictMarks_extendMarks hRe hst _ _,
+    ⟨⟨⟨f⟩, mem_isoSubgroupoid_arrows_iff.2 ⟨fun j ↦ ?_⟩⟩⟩, he⟩
+  exact hRe'' (.inr j)
 
 end MarkedThickenedTrajectory
 
@@ -766,6 +849,34 @@ theorem isOpenMap_restrictMarks :
   · simpa only [restrictMarks_mk, hzy] using hdV
   · simpa only [markedDomain_mk, hzC] using hwW
   · simp only [restrictMarks_mk, hzy]
+
+/-! ### Merging two markings of one thickened trajectory -/
+
+/-- **Two markings of one thickened trajectory merge into one.** Two classes `c` and `c'` of
+marked thickened trajectories with `r'` and `s` extra marks and the same image in
+`thickenedModuli` are the classes with fewer marks of one class `d` with some number `k` of extra
+marks, kept along embeddings `e : Fin r' ↪ Fin k` and `e' : Fin s ↪ Fin k` whose ranges cover
+`Fin k` (`MarkedThickenedTrajectory.exists_restrictMarks_eq_and_nonempty_iso`). -/
+theorem exists_restrictMarks_eq_and_eq {s : ℕ} (c : markedThickenedModuli σ p q β h 𝔰 A r')
+    (c' : markedThickenedModuli σ p q β h 𝔰 A s)
+    (hc : thickenedModuli.forgetMarks r' c = thickenedModuli.forgetMarks s c') :
+    ∃ (k : ℕ) (e : Fin r' ↪ Fin k) (e' : Fin s ↪ Fin k)
+      (d : markedThickenedModuli σ p q β h 𝔰 A k)
+      (hd : d ∈ restrictMarksSet e) (hd' : d ∈ restrictMarksSet e'),
+      restrictMarks ⟨d, hd⟩ = c ∧ restrictMarks ⟨d, hd'⟩ = c' ∧
+        ∀ t, (∃ i, e i = t) ∨ ∃ j, e' j = t := by
+  induction c using ind with | h x => ?_
+  induction c' using ind with | h x' => ?_
+  rw [thickenedModuli.forgetMarks_mk, thickenedModuli.forgetMarks_mk,
+    ObjectProperty.IsoClasses.mk_eq_mk_iff] at hc
+  obtain ⟨f⟩ := hc
+  obtain ⟨k, e, e', z, hpos, hz, hpos', hz', hzx, ⟨g⟩, he⟩ :=
+    MarkedThickenedTrajectory.exists_restrictMarks_eq_and_nonempty_iso x x' (inv f)
+  refine ⟨k, e, e', mk z, mk_mem_restrictMarksSet hpos hz, mk_mem_restrictMarksSet hpos' hz', ?_,
+    ?_, he⟩
+  · rw [restrictMarks_mk, hzx]
+  · rw [restrictMarks_mk]
+    exact (mk_eq_mk_of_hom g).symm
 
 end markedThickenedModuli
 
