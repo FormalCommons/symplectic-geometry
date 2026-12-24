@@ -15,7 +15,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineVaria
 
 Let `v` be a variation of a thickened Floer trajectory `x`. On the cylinder `i`, the Floer equation
 uses the Hamiltonian vector field of `σ.flowLineHamiltonian (v.flowLine τ i)`, which moves with
-the parameter `τ` of the variation, since the flow line of the cylinder starts at `v.c τ i`. This
+the parameter `τ` of the variation, since the flow line of the cylinder starts at `v.χ τ i`. This
 file computes the derivative of this vector field in `τ` at `τ = 0`, and shows that it vanishes
 near both ends of the cylinder. It is the Hamiltonian counterpart of
 `Floer.ThickenedTrajectory.Variation.hasDerivAt_toEndomorphism_J_flowLine`, in the sibling file
@@ -26,9 +26,9 @@ near both ends of the cylinder. It is the Hamiltonian counterpart of
 * `Floer.ThickenedTrajectory.Variation.hasDerivAt_hamiltonianVectorField_flowLine`: at a point `y`
   of `M`, the Hamiltonian vector field at `y` of the Hamiltonian along the flow line of the
   cylinder `i` at `(s₀, t)` has derivative
-  `σ.flowHamiltonianVectorFieldDeriv s₀ t y (x.flowLine i 0) (deriv v.c 0 i)` at `τ = 0`. It is
+  `σ.flowHamiltonianVectorFieldDeriv s₀ t y (x.flowLine i 0) (deriv v.χ 0 i)` at `τ = 0`. It is
   the chain rule, `Floer.JHSimplex.hasFDerivWithinAt_flowHamiltonianVectorField` composed with
-  `τ ↦ v.c τ i`, which stays in the simplex. `deriv_hamiltonianVectorField_flowLine` gives the
+  `τ ↦ v.χ τ i`, which stays in the simplex. `deriv_hamiltonianVectorField_flowLine` gives the
   derivative itself.
 * `Floer.ThickenedTrajectory.Variation.eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atTop`,
   `Floer.ThickenedTrajectory.Variation.eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atBot`:
@@ -41,7 +41,7 @@ near both ends of the cylinder. It is the Hamiltonian counterpart of
 * `Floer.ThickenedTrajectory.Variation.contMDiff_hamiltonianVectorField_flowLine`: the same
   Hamiltonian vector field, as a section of the tangent bundle of `M` over `ℝ × M`, is smooth
   jointly in `τ` and the point `y` of `M`. It is
-  `Floer.JHSimplex.contMDiffOn_flowHamiltonianVectorField` composed with `(τ, y) ↦ (v.c τ i, y)`.
+  `Floer.JHSimplex.contMDiffOn_flowHamiltonianVectorField` composed with `(τ, y) ↦ (v.χ τ i, y)`.
   It is the Hamiltonian counterpart of
   `Floer.ThickenedTrajectory.Variation.contMDiffAt_inCoordinates_toEndomorphism_J_flowLine`.
 
@@ -77,40 +77,40 @@ variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
 
 /-- Along a variation, the Hamiltonian vector field at a point `y` of `M` of the Hamiltonian along
 the flow line of a cylinder at `(s₀, t)` is the Hamiltonian vector field along the flow lines of
-the simplex at the starting point `v.c τ i`. -/
+the simplex at the starting point `v.χ τ i`. -/
 theorem hamiltonianVectorField_flowLine_eq_flowHamiltonianVectorField (τ : ℝ)
     (i : Fin (x.domain.length + 1)) (s₀ t : ℝ) (y : M) :
     ω.hamiltonianVectorField (σ.flowLineHamiltonian (v.flowLine τ i) (s₀, t)) y =
-      σ.flowHamiltonianVectorField s₀ t y (v.c τ i) := by
+      σ.flowHamiltonianVectorField s₀ t y (v.χ τ i) := by
   rw [JHSimplex.flowHamiltonianVectorField_of_mem σ s₀ t y (v.mem_orderPolytope τ i),
     flowLine_def]
 
 /-- **The derivative of the Hamiltonian vector field of a flow line along a variation.** At a
 point `y` of `M`, the Hamiltonian vector field at `y` of the Hamiltonian along the flow line of the
 cylinder `i` at `(s₀, t)` has derivative
-`σ.flowHamiltonianVectorFieldDeriv s₀ t y (x.flowLine i 0) (deriv v.c 0 i)` at `τ = 0`. -/
+`σ.flowHamiltonianVectorFieldDeriv s₀ t y (x.flowLine i 0) (deriv v.χ 0 i)` at `τ = 0`. -/
 theorem hasDerivAt_hamiltonianVectorField_flowLine (i : Fin (x.domain.length + 1)) (s₀ t : ℝ)
     (y : M) :
     HasDerivAt
       (fun τ ↦ ω.hamiltonianVectorField (σ.flowLineHamiltonian (v.flowLine τ i) (s₀, t)) y)
-      (σ.flowHamiltonianVectorFieldDeriv s₀ t y (x.flowLine i 0) (deriv v.c 0 i)) 0 := by
-  have hcτ : HasDerivAt (fun τ ↦ v.c τ i) (deriv v.c 0 i) 0 :=
-    hasDerivAt_pi.1 ((v.contDiff_c.differentiable (by simp)).differentiableAt.hasDerivAt) i
+      (σ.flowHamiltonianVectorFieldDeriv s₀ t y (x.flowLine i 0) (deriv v.χ 0 i)) 0 := by
+  have hcτ : HasDerivAt (fun τ ↦ v.χ τ i) (deriv v.χ 0 i) 0 :=
+    hasDerivAt_pi.1 ((v.contDiff_χ.differentiable (by simp)).differentiableAt.hasDerivAt) i
   have hF := σ.hasFDerivWithinAt_flowHamiltonianVectorField s₀ t y (v.mem_orderPolytope 0 i)
   have h := (hF.comp_hasDerivWithinAt 0 hcτ.hasDerivWithinAt
     fun τ _ ↦ v.mem_orderPolytope τ i).hasDerivAt Filter.univ_mem
-  rw [show v.c 0 i = x.flowLine i 0 by rw [v.c_zero]] at h
+  rw [show v.χ 0 i = x.flowLine i 0 by rw [v.χ_zero]] at h
   exact h.congr_of_eventuallyEq (Eventually.of_forall fun τ ↦
     v.hamiltonianVectorField_flowLine_eq_flowHamiltonianVectorField τ i s₀ t y)
 
 /-- The derivative at `τ = 0` of the Hamiltonian vector field at `y` of the Hamiltonian along the
 flow line of the cylinder `i` of a variation at `(s₀, t)` is
-`σ.flowHamiltonianVectorFieldDeriv s₀ t y (x.flowLine i 0) (deriv v.c 0 i)`. -/
+`σ.flowHamiltonianVectorFieldDeriv s₀ t y (x.flowLine i 0) (deriv v.χ 0 i)`. -/
 theorem deriv_hamiltonianVectorField_flowLine (i : Fin (x.domain.length + 1)) (s₀ t : ℝ)
     (y : M) :
     deriv (fun τ ↦ ω.hamiltonianVectorField (σ.flowLineHamiltonian (v.flowLine τ i) (s₀, t)) y)
         0 =
-      σ.flowHamiltonianVectorFieldDeriv s₀ t y (x.flowLine i 0) (deriv v.c 0 i) :=
+      σ.flowHamiltonianVectorFieldDeriv s₀ t y (x.flowLine i 0) (deriv v.χ 0 i) :=
   (v.hasDerivAt_hamiltonianVectorField_flowLine i s₀ t y).deriv
 
 /-- **The derivative of the Hamiltonian vector field of a flow line along a variation vanishes
@@ -120,7 +120,7 @@ the Hamiltonian along the flow line of the cylinder `i` at `(s₀, t)` is `0`, f
 theorem eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atTop
     (i : Fin (x.domain.length + 1)) :
     ∀ᶠ s₀ in atTop, ∀ t y,
-      σ.flowHamiltonianVectorFieldDeriv s₀ t y (x.flowLine i 0) (deriv v.c 0 i) = 0 := by
+      σ.flowHamiltonianVectorFieldDeriv s₀ t y (x.flowLine i 0) (deriv v.χ 0 i) = 0 := by
   filter_upwards [σ.eventually_hasFDerivAt_hamiltonianVectorField_flowLineHamiltonian_atTop
     (ℓ := fun τ ↦ v.flowLine τ i) (τ₀ := 0)
     (v.contDiff_flowLine_apply_zero i).continuous.continuousAt
@@ -138,7 +138,7 @@ the Hamiltonian along the flow line of the cylinder `i` at `(s₀, t)` is `0`, f
 theorem eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atBot
     (i : Fin (x.domain.length + 1)) :
     ∀ᶠ s₀ in atBot, ∀ t y,
-      σ.flowHamiltonianVectorFieldDeriv s₀ t y (x.flowLine i 0) (deriv v.c 0 i) = 0 := by
+      σ.flowHamiltonianVectorFieldDeriv s₀ t y (x.flowLine i 0) (deriv v.χ 0 i) = 0 := by
   filter_upwards [σ.eventually_hasFDerivAt_hamiltonianVectorField_flowLineHamiltonian_atBot
     (ℓ := fun τ ↦ v.flowLine τ i) (τ₀ := 0)
     (v.contDiff_flowLine_apply_zero i).continuous.continuousAt
@@ -158,8 +158,8 @@ theorem contMDiff_hamiltonianVectorField_flowLine (i : Fin (x.domain.length + 1)
       (⟨p.2, ω.hamiltonianVectorField (σ.flowLineHamiltonian (v.flowLine p.1 i) (s₀, t)) p.2⟩ :
         TangentBundle I M) := by
   have hc : ContMDiff (𝓘(ℝ).prod I) (𝓘(ℝ, Fin n → ℝ).prod I) (⊤ : ℕ∞)
-      fun p : ℝ × M ↦ (v.c p.1 i, p.2) :=
-    ((contDiff_pi.1 v.contDiff_c i).contMDiff.comp contMDiff_fst).prodMk contMDiff_snd
+      fun p : ℝ × M ↦ (v.χ p.1 i, p.2) :=
+    ((contDiff_pi.1 v.contDiff_χ i).contMDiff.comp contMDiff_fst).prodMk contMDiff_snd
   refine ((σ.contMDiffOn_flowHamiltonianVectorField s₀ t).comp_contMDiff hc
     fun p ↦ ⟨v.mem_orderPolytope p.1 i, mem_univ _⟩).congr fun p ↦ ?_
   rw [Function.comp_apply, v.hamiltonianVectorField_flowLine_eq_flowHamiltonianVectorField]

@@ -1462,7 +1462,7 @@ solutions of the linear equation.
   perturbations and of the simplex flow (`IsAdmissibleWeight`, below).
 - **The parameters.** The directions of the flow lines are the vectors
   `ċ i : Fin n → ℝ` that keep the coordinates of `x.flowLine i 0` equal
-  to `0` and to `1` (the face of `Variation.c`), and the directions of
+  to `0` and to `1` (the face of `Variation.χ`), and the directions of
   the vectors are `ė : ∀ α : A, α.val.2.E`; both are finite-dimensional.
   The domain is the closed subspace, of finite codimension, of
   $\prod_i$ `W1p F p` $\times\prod_a$ `SobolevSection (𝒜 a) volume p 1`
@@ -1498,7 +1498,7 @@ solutions of the linear equation.
     `x.flowLine i`, applied to `v.cylinderVariation i` at `z`, plus
     `x.cylinderZeroOrder w cov i z (v.cylinderVariation i z)` plus
     `x.cylinderFiniteTerm w i z` of the variation at the extra marks,
-    `deriv v.c 0 i` and `deriv v.e 0`. It is built on
+    `deriv v.χ 0 i` and `deriv v.e 0`. It is built on
     `TauCeti.SmoothTwoForm.floerLinearization_sub_floerLinearization`,
     since the Floer operator of `x.u` does not vanish, and its
     estimate in a chart is

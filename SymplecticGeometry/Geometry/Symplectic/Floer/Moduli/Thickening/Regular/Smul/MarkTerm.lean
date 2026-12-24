@@ -296,15 +296,15 @@ theorem smul_markTerm (e : α.val.2.E) (u : x.domain.punctured → M)
 unfoldings `(w α).smul (α.val.2.permEquiv.symm (γ α))` at the vector `α.val.2.ρ (γ α) e` is that
 of `x` for `w` at `e`, for every map `u` and simplex coordinate `s`. -/
 theorem smul_regCylinderTerm (e : α.val.2.E) (u : x.domain.punctured → M)
-    (s : x.domain.punctured → Fin n → ℝ) (i : Fin (x.domain.length + 1)) (p : ℝ × ℝ) :
+    (s : x.domain.punctured → Fin n → ℝ) (i : Fin (x.domain.length + 1)) (a : ℝ × ℝ) :
     (γ • x).regCylinderTerm (fun α ↦ (w α).smul (α.val.2.permEquiv.symm (γ α))) α
-        (α.val.2.ρ (γ α) e) u s i p =
-      x.regCylinderTerm w α e u s i p := by
-  refine ((γ • x).regCylinderTerm_def _ α _ u s i p).trans ?_
+        (α.val.2.ρ (γ α) e) u s i a =
+      x.regCylinderTerm w α e u s i a := by
+  refine ((γ • x).regCylinderTerm_def _ α _ u s i a).trans ?_
   rw [x.regCylinderTerm_def]
   -- the frozen terms agree by `cylinderPerturbation_smul`, the mark terms by `smul_markTerm`
-  exact congrArg₂ (· + ·) (cylinderPerturbation_smul γ x α e u i p)
-    (congrArg (fun T ↦ x.domain.segmentCylinderTerm (x.start_lt_stop α) T i p)
+  exact congrArg₂ (· + ·) (cylinderPerturbation_smul γ x α e u i a)
+    (congrArg (fun T ↦ x.domain.segmentCylinderTerm (x.start_lt_stop α) T i a)
       (funext fun z ↦ congrArg ContinuousLinearMap.toLinearMap (smul_markTerm γ x α w e u s z _)))
 
 /-- **The regular terms on a sphere under the action of the groups of the data.** For a family

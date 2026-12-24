@@ -169,23 +169,23 @@ theorem regSphereTerm_comp_puncturedHomeomorph (f : x ⟶ y)
 thickened trajectories, with homeomorphism of punctured domains `ι`, a family `w` of unfoldings at
 the points `y.b α`, transported along `Iso.b_eq` to the points `x.b α`, a datum `α`, a vector `e`
 of its obstruction space, a map `u` and a simplex coordinate `s` on the punctured domain of `y`,
-the regular term of `x` for `u ∘ ι` and `s ∘ ι` on the cylinder `i` of `x` at a point `p` is the
+the regular term of `x` for `u ∘ ι` and `s ∘ ι` on the cylinder `i` of `x` at a point `a` is the
 regular term of `y` for `u` and `s` on the cylinder of `y` of the same index at
-`(p.1 + cylinderShift f i, p.2)`: on each cylinder, `f` is the translation by `cylinderShift f i`
+`(a.1 + cylinderShift f i, a.2)`: on each cylinder, `f` is the translation by `cylinderShift f i`
 in the first coordinate. -/
 theorem regCylinderTerm_comp_puncturedHomeomorph (f : x ⟶ y)
     (w : ∀ α : A, α.val.2.chart.Unfolding (y.b α)) (α : A) (e : α.val.2.E)
     (u : y.domain.punctured → M) (s : y.domain.punctured → Fin n → ℝ)
-    (i : Fin (x.domain.length + 1)) (p : ℝ × ℝ) :
+    (i : Fin (x.domain.length + 1)) (a : ℝ × ℝ) :
     x.regCylinderTerm (fun α ↦ Iso.b_eq f α ▸ w α) α e
         (u ∘ TrajectoryDomain.puncturedHomeomorph (PreTrajectory.Iso.domainIso f.val.hom))
-        (s ∘ TrajectoryDomain.puncturedHomeomorph (PreTrajectory.Iso.domainIso f.val.hom)) i p =
+        (s ∘ TrajectoryDomain.puncturedHomeomorph (PreTrajectory.Iso.domainIso f.val.hom)) i a =
       y.regCylinderTerm w α e u s
         (TrajectoryDomain.cylinderIndexEquiv (PreTrajectory.Iso.domainIso f.val.hom) i)
-        (p.1 + PreTrajectory.Iso.cylinderShift f.val.hom i, p.2) := by
+        (a.1 + PreTrajectory.Iso.cylinderShift f.val.hom i, a.2) := by
   set ε := PreTrajectory.Iso.domainIso f.val.hom
   rw [regCylinderTerm_def, regCylinderTerm_def,
-    cylinderPerturbation_comp_puncturedHomeomorph f α e u i p]
+    cylinderPerturbation_comp_puncturedHomeomorph f α e u i a]
   congr 1
   by_cases hi : x.domain.cylinders i ∈ x.domain.segmentSet (x.start α) (x.stop α)
   · have hi' := (Iso.cylinders_mem_segmentSet_iff f α i).2 hi
@@ -198,7 +198,7 @@ theorem regCylinderTerm_comp_puncturedHomeomorph (f : x ⟶ y)
     -- the points of the segment of `y` and the target points agree only propositionally
     exact y.markTerm_apply_congr w α e u s ((Iso.markingIso_mk f α ⟨_, hi⟩ _).trans
       (Sigma.ext (Subtype.ext (TrajectoryDomain.vertexEquiv_cylinders ε i))
-        (heq_of_eq (PreTrajectory.Iso.componentDiffeomorph_cylinders_cylinderExp f.val.hom i p))))
+        (heq_of_eq (PreTrajectory.Iso.componentDiffeomorph_cylinders_cylinderExp f.val.hom i a))))
       (by rw [Function.comp_apply, PreTrajectory.Iso.puncturedHomeomorph_cylinderPoint]) _
   · have hi' := mt (Iso.cylinders_mem_segmentSet_iff f α i).1 hi
     rw [TrajectoryDomain.segmentCylinderTerm_of_notMem _ hi,

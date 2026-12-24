@@ -81,9 +81,9 @@ variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
 /-- **The motion of the structure and the Hamiltonian on a cylinder of a variation.** At the point
 of coordinates `z` of the cylinder `i`, with `q = x.u (cylinderPoint i z)`, the vector
 `J̇ (∂ₜ u - X_H(q) + S (0, 1)) - J_q Ẋ` of `T_q M`, where
-`J̇ = σ.flowStructureDeriv z.1 q (x.flowLine i 0) (deriv v.c 0 i)` is the derivative of the
+`J̇ = σ.flowStructureDeriv z.1 q (x.flowLine i 0) (deriv v.χ 0 i)` is the derivative of the
 structure at `q` along the variation, `Ẋ` the derivative
-`σ.flowHamiltonianVectorFieldDeriv z.1 z.2 q (x.flowLine i 0) (deriv v.c 0 i)` of the Hamiltonian
+`σ.flowHamiltonianVectorFieldDeriv z.1 z.2 q (x.flowLine i 0) (deriv v.χ 0 i)` of the Hamiltonian
 vector field at `q`, `J_q` and `X_H` the structure and the Hamiltonian vector field of
 `x.flowLine i` at `z`, `∂ₜ u` the velocity of `t ↦ x.u (cylinderPoint i (z.1, t))` at `z.2`, and
 `S` the sum of the regular terms of `x` at `z`. -/
@@ -92,20 +92,20 @@ def cylinderStructureTerm (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
   -- `J̇` is valued in `E` and `J_q` in the tangent space, which `-` does not identify by
   -- itself, so the type of the difference is given.
   HSub.hSub (α := TangentSpace I (x.u (x.domain.cylinderPoint i z)))
-    (σ.flowStructureDeriv z.1 (x.u (x.domain.cylinderPoint i z)) (x.flowLine i 0) (deriv v.c 0 i)
+    (σ.flowStructureDeriv z.1 (x.u (x.domain.cylinderPoint i z)) (x.flowLine i 0) (deriv v.χ 0 i)
       (curveVelocity I (fun t ↦ x.u (x.domain.cylinderPoint i (z.1, t))) z.2 -
         ω.hamiltonianVectorField (σ.flowLineHamiltonian (x.flowLine i) z)
           (x.u (x.domain.cylinderPoint i z)) +
         (∑ α, x.regCylinderTerm w α (x.e α) x.u (x.domain.simplexCoord x.flowLine) i z) (0, 1)))
     ((σ.J ((x.flowLine i).curve z.1)).toEndomorphism (x.u (x.domain.cylinderPoint i z))
       (σ.flowHamiltonianVectorFieldDeriv z.1 z.2 (x.u (x.domain.cylinderPoint i z))
-        (x.flowLine i 0) (deriv v.c 0 i)))
+        (x.flowLine i 0) (deriv v.χ 0 i)))
 
 theorem cylinderStructureTerm_def (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
     v.cylinderStructureTerm w i z =
       HSub.hSub (α := TangentSpace I (x.u (x.domain.cylinderPoint i z)))
         (σ.flowStructureDeriv z.1 (x.u (x.domain.cylinderPoint i z)) (x.flowLine i 0)
-          (deriv v.c 0 i)
+          (deriv v.χ 0 i)
           (curveVelocity I (fun t ↦ x.u (x.domain.cylinderPoint i (z.1, t))) z.2 -
             ω.hamiltonianVectorField (σ.flowLineHamiltonian (x.flowLine i) z)
               (x.u (x.domain.cylinderPoint i z)) +
@@ -113,16 +113,16 @@ theorem cylinderStructureTerm_def (i : Fin (x.domain.length + 1)) (z : ℝ × �
               (0, 1)))
         ((σ.J ((x.flowLine i).curve z.1)).toEndomorphism (x.u (x.domain.cylinderPoint i z))
           (σ.flowHamiltonianVectorFieldDeriv z.1 z.2 (x.u (x.domain.cylinderPoint i z))
-            (x.flowLine i 0) (deriv v.c 0 i))) :=
+            (x.flowLine i 0) (deriv v.χ 0 i))) :=
   (rfl)
 
 /-- The motion of the structure and the Hamiltonian on a cylinder vanishes at every point where
 both the derivative of the structure and that of the Hamiltonian vector field vanish. -/
 theorem cylinderStructureTerm_eq_zero {i : Fin (x.domain.length + 1)} {z : ℝ × ℝ}
     (hJ : σ.flowStructureDeriv z.1 (x.u (x.domain.cylinderPoint i z)) (x.flowLine i 0)
-      (deriv v.c 0 i) = 0)
+      (deriv v.χ 0 i) = 0)
     (hX : σ.flowHamiltonianVectorFieldDeriv z.1 z.2 (x.u (x.domain.cylinderPoint i z))
-      (x.flowLine i 0) (deriv v.c 0 i) = 0) :
+      (x.flowLine i 0) (deriv v.χ 0 i) = 0) :
     v.cylinderStructureTerm w i z = 0 := by
   rw [cylinderStructureTerm_def, hJ, hX]
   -- The zero vectors of `E` and of the tangent space agree only by definition, so `rw` cannot

@@ -26,7 +26,7 @@ structure:
 * `Floer.ThickenedTrajectory.sphereStructureTerm`: for a direction `ċ` of the starting points, the
   term `½ • (J̇ ∘L L₀ ∘L j)` at `z`, where `J̇ = σ.flowStructureDeriv s₀ q (x.flowLine i 0) ċ` is
   the derivative of the structure at `q = x.u (x.domain.spherePoint ha z)`
-  (`Variation.deriv_toEndomorphism_J_flowLine` for `ċ = deriv v.c 0 i`), `L₀` is the differential
+  (`Variation.deriv_toEndomorphism_J_flowLine` for `ċ = deriv v.χ 0 i`), `L₀` is the differential
   at `z` of `x.u` on the sphere plus the regular terms of `x`
   (`ThickenedTrajectory.sphereDiffRegTerms`), and `j` is the structure of the sphere at `z`. It
   is linear in `ċ`, as `J̇` is (`ThickenedTrajectory.sphereStructureTerm_add`,
@@ -34,7 +34,7 @@ structure:
 * `Floer.ThickenedTrajectory.Variation.sphereLinearization_eq_sectionDeriv_add`: the sphere
   linearization is `StableMap.sectionDeriv` of
   `τ ↦ x.domain.sphereOperatorOfTerms σ (v.u τ) x.flowLine ha z (regular terms at τ)`, plus
-  `x.sphereStructureTerm w ha (deriv v.c 0 i) z`;
+  `x.sphereStructureTerm w ha (deriv v.χ 0 i) z`;
 * `Floer.ThickenedTrajectory.isComplexAntilinear_sphereStructureTerm`: for any `ċ`, that
   term is complex antilinear from `j` to the structure of `x` at `q`, since `J̇` anticommutes with
   that structure (`JHSimplex.flowStructureDeriv_comp_toEndomorphism`) and `L₀` is complex linear
@@ -289,7 +289,7 @@ cylinder `i` at the time `s₀`. Then `x.sphereLinearization w v ha z` is the de
 (`StableMap.sectionDeriv`) of the family
 `τ ↦ x.domain.sphereOperatorOfTerms σ (v.u τ) x.flowLine ha z` of the regular terms of `v.e τ`,
 `v.u τ` and `v.flowLine τ`, whose structure is that of `x`, plus the term
-`x.sphereStructureTerm w ha (deriv v.c 0 i) z` from the motion of the structure, whose `J̇` is the
+`x.sphereStructureTerm w ha (deriv v.χ 0 i) z` from the motion of the structure, whose `J̇` is the
 derivative at `τ = 0` of the structure `σ.J ((v.flowLine τ i).curve s₀)`. -/
 theorem sphereLinearization_eq_sectionDeriv_add (z : OnePoint ℂ) :
     x.sphereLinearization w v ha z =
@@ -303,7 +303,7 @@ theorem sphereLinearization_eq_sectionDeriv_add (z : OnePoint ℂ) :
             fun α ↦ x.regSphereTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ))
               z'.1.prop z'.2)
           ⟨⟨a, ha⟩, z⟩)
-        (x.sphereStructureTerm w ha (deriv v.c 0 (x.domain.attachedIndex a)) z) := by
+        (x.sphereStructureTerm w ha (deriv v.χ 0 (x.domain.attachedIndex a)) z) := by
   set i := x.domain.attachedIndex a
   set s₀ := (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
   set jz := (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z
@@ -333,7 +333,7 @@ theorem sphereLinearization_eq_sectionDeriv_add (z : OnePoint ℂ) :
         (σ.J ((v.flowLine τ i).curve s₀)).toEndomorphism (v.u 0 (x.domain.spherePoint ha z)))
           (id 0) (mfderiv 𝓘(ℝ) 𝓘(ℝ) id 0 (1 : ℝ)) =
         σ.flowStructureDeriv s₀ (x.u (x.domain.spherePoint ha z)) (x.flowLine i 0)
-          (deriv v.c 0 i) := by
+          (deriv v.χ 0 i) := by
       refine ((v.hasDerivAt_toEndomorphism_J_flowLine i s₀
         (v.u 0 (x.domain.spherePoint ha z))).hasFDerivAt.mfderiv_apply _).trans ?_
       rw [mfderiv_id]
@@ -341,7 +341,7 @@ theorem sphereLinearization_eq_sectionDeriv_add (z : OnePoint ℂ) :
       -- The identifications of the tangent spaces of `ℝ` and of `E →L[ℝ] E` with these spaces are
       -- identities, so the left side is `1 • J̇`.
       exact one_smul ℝ (σ.flowStructureDeriv s₀ (x.u (x.domain.spherePoint ha z)) (x.flowLine i 0)
-        (deriv v.c 0 i))
+        (deriv v.χ 0 i))
     have hL : (mfderiv 𝓘(ℝ, ℂ) I (fun y ↦ v.u 0 (x.domain.spherePoint ha y)) z +
         ∑ α : A, LinearMap.toContinuousLinearMap (x.regSphereTerm w α (v.e 0 α) (v.u 0)
           (x.domain.simplexCoord (v.flowLine 0)) ha z) : ℂ →L[ℝ] E) =

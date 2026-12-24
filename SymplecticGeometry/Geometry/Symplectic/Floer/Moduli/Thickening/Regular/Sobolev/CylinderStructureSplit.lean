@@ -127,7 +127,7 @@ theorem hasDerivAt_trivializationAt_cylinderOperator_sub (i : Fin (x.domain.leng
     (v.contMDiffAt_inCoordinates_toEndomorphism_J_flowLine i z.1 (γ 0) 0
       (mem_extChartAt_source _)).mdifferentiableAt (by simp)
   have hK : HasDerivAt (fun τ ↦ ΦJ (τ, γ τ) - ΦJ (0, γ τ))
-      (σ.flowStructureDeriv z.1 (γ 0) (x.flowLine i 0) (deriv v.c 0 i)) 0 := by
+      (σ.flowStructureDeriv z.1 (γ 0) (x.flowLine i 0) (deriv v.χ 0 i)) 0 := by
     refine hΦJ.hasDerivAt_comp_prodMk_sub hγ ?_
     simp only [ΦJ, inCoordinates_tangentSpace_self]
     exact v.hasDerivAt_toEndomorphism_J_flowLine i z.1 (γ 0)
@@ -137,7 +137,7 @@ theorem hasDerivAt_trivializationAt_cylinderOperator_sub (i : Fin (x.domain.leng
     ((contMDiffAt_totalSpace_iff.1 ((v.contMDiff_hamiltonianVectorField_flowLine i z.1 z.2)
       (0, γ 0))).2).mdifferentiableAt (by simp)
   have hY : HasDerivAt (fun τ ↦ ΦX (τ, γ τ) - ΦX (0, γ τ))
-      (σ.flowHamiltonianVectorFieldDeriv z.1 z.2 (γ 0) (x.flowLine i 0) (deriv v.c 0 i)) 0 := by
+      (σ.flowHamiltonianVectorFieldDeriv z.1 z.2 (γ 0) (x.flowLine i 0) (deriv v.χ 0 i)) 0 := by
     refine hΦX.hasDerivAt_comp_prodMk_sub hγ ?_
     simp only [ΦX, e, TangentBundle.trivializationAt_apply_self_snd]
     exact v.hasDerivAt_hamiltonianVectorField_flowLine i z.1 z.2 (γ 0)
@@ -190,14 +190,14 @@ theorem hasDerivAt_trivializationAt_cylinderOperator_sub (i : Fin (x.domain.leng
     simp only [Kc, Yc, ΦJ, ΦX, Wc, J0c, sub_apply, ← e.continuousLinearMapAt_apply_of_mem ℝ hτ]
   -- The zero-value product rule for each of the two products.
   have hP₁ : HasDerivAt (fun τ ↦ Kc τ (Wc τ))
-      (σ.flowStructureDeriv z.1 (γ 0) (x.flowLine i 0) (deriv v.c 0 i) (Wc 0)) 0 := by
+      (σ.flowStructureDeriv z.1 (γ 0) (x.flowLine i 0) (deriv v.χ 0 i) (Wc 0)) 0 := by
     have hc : ContinuousAt (fun τ ↦ ContinuousLinearMap.apply ℝ E (Wc τ)) 0 :=
       (ContinuousLinearMap.apply ℝ E).continuous.continuousAt.comp hW
     have h := hasFDerivWithinAt_univ.1 (HasFDerivWithinAt.clm_apply_of_eq_zero (s := univ)
       hc.continuousWithinAt hK.hasFDerivAt.hasFDerivWithinAt (sub_self _))
     exact h.hasDerivAt.congr_deriv (by simp)
   have hP₂ : HasDerivAt (fun τ ↦ J0c τ (Yc τ))
-      (J0c 0 (σ.flowHamiltonianVectorFieldDeriv z.1 z.2 (γ 0) (x.flowLine i 0) (deriv v.c 0 i)))
+      (J0c 0 (σ.flowHamiltonianVectorFieldDeriv z.1 z.2 (γ 0) (x.flowLine i 0) (deriv v.χ 0 i)))
       0 := by
     have h := hasFDerivWithinAt_univ.1 (HasFDerivWithinAt.clm_apply_of_eq_zero (s := univ)
       hJ0.continuousWithinAt hY.hasFDerivAt.hasFDerivWithinAt (sub_self _))

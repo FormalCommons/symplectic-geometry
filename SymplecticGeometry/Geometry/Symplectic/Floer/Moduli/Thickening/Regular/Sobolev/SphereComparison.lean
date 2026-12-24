@@ -41,7 +41,7 @@ line.
   linearization at `z` is `inhomogeneousLinearizedCauchyRiemannOperator f J_a` of the frozen term,
   applied to the section `ξ` of `J_a.pullbackComplexStructure f` that reads the variation of
   `v.u`, read through `fiberEquiv`, plus `sphereSplittingTerm` of the variation of `v.u` at the
-  extra marks, of `deriv v.c 0` and of `deriv v.e 0`.
+  extra marks, of `deriv v.χ 0` and of `deriv v.e 0`.
 * `Floer.ThickenedTrajectory.isRealCauchyRiemannOperator_sphereFrozenTerm` and
   `Floer.ThickenedTrajectory.contMDiffCovariantDerivativeOn_sphereFrozenTerm`: that operator is a
   real Cauchy–Riemann operator, and sends smooth sections to smooth one-forms.
@@ -55,7 +55,7 @@ line.
 ## Proof
 
 The sphere linearization is the derivative at the frozen structure plus
-`x.sphereStructureTerm w ha (deriv v.c 0 i) z`
+`x.sphereStructureTerm w ha (deriv v.χ 0 i) z`
 (`Variation.sphereLinearization_eq_sectionDeriv_add`), and the derivative at the frozen structure
 is the inhomogeneous linearized operator plus `sphereFiniteTerm`
 (`Variation.sectionDeriv_sphereOperatorOfTerms_regSphereTerm_eq`). The map `x.u` solves the
@@ -196,7 +196,7 @@ sphere, and `ξ` the section of `J_a.pullbackComplexStructure f` whose reading t
 `x.sphereLinearization w v ha z` of the thickened operator is the linearized operator at `f` of
 the inhomogeneous equation of the frozen term `x.sphereFrozenTerm ha x.e`, applied to `ξ` and
 read through `fiberEquiv`, plus the term of finite rank `x.sphereSplittingTerm w ha z` of the
-variation of `v.u` at the extra marks, of `deriv v.c 0` and of `deriv v.e 0`. That operator is a
+variation of `v.u` at the extra marks, of `deriv v.χ 0` and of `deriv v.e 0`. That operator is a
 smooth real Cauchy–Riemann operator (`isRealCauchyRiemannOperator_sphereFrozenTerm`,
 `contMDiffCovariantDerivativeOn_sphereFrozenTerm`), and the values of the term of finite rank
 are smooth `(0,1)`-forms (`contMDiff_sphereSplittingTerm`,
@@ -222,7 +222,7 @@ theorem sphereLinearization_eq_add (v : x.Variation)
               (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1))
             (x.sphereFrozenTerm ha x.e) ξ z ζ))
         (x.sphereSplittingTerm w ha z
-          ((fun z' ↦ v.mapVariation z', deriv v.c 0), deriv v.e 0) ζ) := by
+          ((fun z' ↦ v.mapVariation z', deriv v.χ 0), deriv v.e 0) ζ) := by
   rw [v.sphereLinearization_eq_sectionDeriv_add, sphereSplittingTerm_apply]
   -- The sums of continuous linear maps of both sides are evaluated at `ζ` by definition; their
   -- summands are typed with different targets, `E` and the tangent space of `M`, which

@@ -29,7 +29,7 @@ curves carries smooth families to smooth families (`StableMap.IsSmoothFamily.com
 * `Floer.ThickenedTrajectory.Variation.map f v`: the variation of `y` carried from the variation
   `v` of `x` along `f : x ⟶ y`.
 * `Variation.map_u_puncturedHomeomorph`, `Variation.map_u_cylinderPoint`, `Variation.map_e`,
-  `Variation.map_c`: its maps, vectors and points of the simplex.
+  `Variation.map_χ`: its maps, vectors and points of the simplex.
 * `Variation.cylinderShift_vadd_flowLine_map`: its flow lines are those of `v`, translated by the
   translation of `f` on each cylinder.
 * `Variation.mapVariation_map`: its variation of the map at the image under `f` of a point is
@@ -99,13 +99,13 @@ def map (f : x ⟶ y) (v : x.Variation) : y.Variation where
   e := v.e
   contDiff_e := v.contDiff_e
   e_zero := by rw [v.e_zero, e_eq_of_hom f]
-  c τ j := simplexFlow n ((inv f.val.hom).cylinderShift j)
-    (v.c τ (TrajectoryDomain.cylinderIndexEquiv (inv f.val.hom).domainIso j))
-  contDiff_c := contDiff_pi.2 fun j ↦ contDiffOn_univ.1 <|
-    contDiffOn_simplexFlow_comp contDiffOn_const (contDiff_pi.1 v.contDiff_c _).contDiffOn
+  χ τ j := simplexFlow n ((inv f.val.hom).cylinderShift j)
+    (v.χ τ (TrajectoryDomain.cylinderIndexEquiv (inv f.val.hom).domainIso j))
+  contDiff_χ := contDiff_pi.2 fun j ↦ contDiffOn_univ.1 <|
+    contDiffOn_simplexFlow_comp contDiffOn_const (contDiff_pi.1 v.contDiff_χ _).contDiffOn
       fun τ _ ↦ v.mem_orderPolytope τ _
-  c_zero := funext fun j ↦ by
-    rw [v.c_zero, ← PreTrajectory.Iso.cylinderShift_vadd_flowLine (inv f.val.hom) j,
+  χ_zero := funext fun j ↦ by
+    rw [v.χ_zero, ← PreTrajectory.Iso.cylinderShift_vadd_flowLine (inv f.val.hom) j,
       SimplexFlowLine.vadd_apply_zero, SimplexFlowLine.apply_eq_simplexFlow]
   mem_orderPolytope τ j := simplexFlow_mem_orderPolytope _ (v.mem_orderPolytope τ _)
   startVertex_through τ j := by
@@ -171,9 +171,9 @@ theorem map_e (τ : ℝ) : (v.map f).e τ = v.e τ :=
 /-- The point at time `0` on the cylinder `j` of a variation carried along `f` is that of the
 variation on the corresponding cylinder of `x`, moved by the flow on the simplex for the time by
 which the inverse of `f` translates the cylinder `j`. -/
-theorem map_c (τ : ℝ) (j : Fin (y.domain.length + 1)) :
-    (v.map f).c τ j = simplexFlow n ((inv f.val.hom).cylinderShift j)
-      (v.c τ (TrajectoryDomain.cylinderIndexEquiv (inv f.val.hom).domainIso j)) :=
+theorem map_χ (τ : ℝ) (j : Fin (y.domain.length + 1)) :
+    (v.map f).χ τ j = simplexFlow n ((inv f.val.hom).cylinderShift j)
+      (v.χ τ (TrajectoryDomain.cylinderIndexEquiv (inv f.val.hom).domainIso j)) :=
   (rfl)
 
 /-- **The flow lines of a variation carried along `f` are translated**: the flow line of the
@@ -186,7 +186,7 @@ theorem cylinderShift_vadd_flowLine_map (τ : ℝ) (i : Fin (x.domain.length + 1
         (TrajectoryDomain.cylinderIndexEquiv f.val.hom.domainIso i) =
       v.flowLine τ i := by
   rw [SimplexFlowLine.ext_apply_zero_iff, SimplexFlowLine.vadd_apply_zero,
-    SimplexFlowLine.apply_eq_simplexFlow, flowLine_apply_zero, flowLine_apply_zero, map_c,
+    SimplexFlowLine.apply_eq_simplexFlow, flowLine_apply_zero, flowLine_apply_zero, map_χ,
     simplexFlow_simplexFlow _ _ (v.mem_orderPolytope τ _), PreTrajectory.Iso.cylinderShift_inv]
   simp [simplexFlow_zero (v.mem_orderPolytope τ i)]
 
