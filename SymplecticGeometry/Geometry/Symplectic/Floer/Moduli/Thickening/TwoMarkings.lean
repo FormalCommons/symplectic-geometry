@@ -35,9 +35,8 @@ likewise for `e'` and `c₂` (`markedThickenedModuli.exists_strictMono_tendsto_m
 
 Then the two limits have the same image in `thickenedModuli`
 (`markedThickenedModuli.forgetMarks_eq_forgetMarks_of_tendsto`). Convergence of classes gives
-convergence of the graphs (`MarkedThickenedTrajectory.tendsto_graph_of_tendsto_mk`), hence of
-the graphs of the marked pre-trajectories, which are their images with the factor of the
-obstruction spaces dropped (`MarkedThickenedTrajectory.graph_map_fst_snd_fst`). So the
+convergence of the graphs of the marked pre-trajectories
+(`MarkedThickenedTrajectory.tendsto_graph_toMarkedPreTrajectory_of_tendsto_mk`). So the
 comparison of the two limits for pre-trajectories applies, with the special points on trivial
 components given by stability (`ThickenedTrajectory.IsStable.two_lt_encard_specialPoints`): it
 gives an arrow of their pre-trajectories that carries two marks coming from the same mark of the
@@ -46,8 +45,8 @@ common limit curve to each other
 locally constant, so those of the two limits are eventually those of the classes with fewer
 marks, and through `e` and `e'` both are the labels of the merged classes: the arrow carries each
 extra mark of a datum on the first limit to the same mark on the second. The vectors `e` of both
-limits are limits of the vectors of the merged classes
-(`MarkedThickenedTrajectory.coe_graph_map_snd_snd`), so they agree, and the arrow is one of
+limits are limits of the vectors of the merged classes, which depend continuously on the class
+(`markedThickenedModuli.continuous_obsVector`), so they agree, and the arrow is one of
 thickened trajectories (`MarkedThickenedTrajectory.toThickenedTrajectoryHom`).
 
 These statements and proofs are those of
@@ -58,9 +57,7 @@ These statements and proofs are those of
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.TwoMarkings`, for classes of marked
 thickened trajectories in place of classes of marked trajectories. The proof of
 `markedThickenedModuli.forgetMarks_eq_forgetMarks_of_tendsto` adapts that of
-`Floer.MarkedTrajectory.forgetMarks_mk_eq_forgetMarks_mk` in the same file, and
-`MarkedThickenedTrajectory.tendsto_graph_of_tendsto_mk` is
-`Floer.MarkedTrajectory.tendsto_graph_of_tendsto_mk` for marked thickened trajectories.
+`Floer.MarkedTrajectory.forgetMarks_mk_eq_forgetMarks_mk` in the same file.
 
 ## Main results
 
@@ -76,9 +73,6 @@ thickened trajectories in place of classes of marked trajectories. The proof of
   common limit curve of two marked limits, along a subsequence.
 * `SymplecticGeometry.Floer.markedThickenedModuli.forgetMarks_eq_forgetMarks_of_tendsto`: two
   marked limits of one sequence of merged classes have the same image in `thickenedModuli`.
-* `SymplecticGeometry.Floer.MarkedThickenedTrajectory.tendsto_graph_of_tendsto_mk`,
-  `MarkedThickenedTrajectory.tendsto_graph_toMarkedPreTrajectory_of_tendsto_mk`:
-  converging classes have converging graphs, and converging graphs of marked pre-trajectories.
 
 ## References
 
@@ -231,69 +225,6 @@ theorem exists_strictMono_tendsto_markedDomain {e : Fin r' ↪ Fin k} {e' : Fin 
     toModuli_forget_eq_markedDomain (fun ν ↦ hd (ψ ν)) hC hw (h₁.comp hψ.tendsto_atTop),
     toModuli_forget_eq_markedDomain (fun ν ↦ hd' (ψ ν)) hC hw (h₂.comp hψ.tendsto_atTop)⟩
 
-end markedThickenedModuli
-
-namespace MarkedThickenedTrajectory
-
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
-  {h : TrajectoryActionLT hω harea σ p q}
-  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
-  {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
-
-/-- Dropping the factor of the obstruction spaces carries the graph of a marked thickened
-trajectory onto the graph of its marked pre-trajectory. -/
-theorem graph_map_fst_snd_fst (x : MarkedThickenedTrajectory σ p q β h 𝔰 A r') :
-    x.graph.map (fun c ↦ (c.1, c.2.1)) (by fun_prop) = x.toMarkedPreTrajectory.graph := by
-  ext c
-  rw [TopologicalSpace.NonemptyCompacts.coe_map, coe_graph, Set.image_image, Set.image_id']
-
-/-- Keeping only the factor of the obstruction spaces carries the graph of a marked thickened
-trajectory onto the point `e`. -/
-theorem coe_graph_map_snd_snd (x : MarkedThickenedTrajectory σ p q β h 𝔰 A r') :
-    (x.graph.map (fun c ↦ c.2.2) (by fun_prop) : Set ((α : A) → α.val.2.E)) = {x.e} := by
-  rw [TopologicalSpace.NonemptyCompacts.coe_map, coe_graph, Set.image_image]
-  exact x.toMarkedPreTrajectory.graph.nonempty.image_const _
-
-variable {ι : Type*} {l : Filter ι}
-
-/-- **Converging classes have converging graphs.** If the classes of the marked thickened
-trajectories `xs i` tend to the class of `x` in `markedThickenedModuli`, then the graphs of the
-`xs i` tend to the graph of `x`. -/
-theorem tendsto_graph_of_tendsto_mk {xs : ι → MarkedThickenedTrajectory σ p q β h 𝔰 A r'}
-    {x : MarkedThickenedTrajectory σ p q β h 𝔰 A r'}
-    (hx : Tendsto (fun i ↦ Groupoid.IsoClasses.mk (xs i)) l (𝓝 (Groupoid.IsoClasses.mk x))) :
-    Tendsto (fun i ↦ (xs i).graph) l (𝓝 x.graph) := by
-  simpa only [Function.comp_def, markedThickenedModuli.graph_mk] using
-    (continuous_snd.tendsto _).comp ((markedThickenedModuli.continuous_graph.tendsto _).comp hx)
-
-/-- **Converging classes have converging graphs of marked pre-trajectories.** If the classes of
-the marked thickened trajectories `xs i` tend to the class of `x` in `markedThickenedModuli`, then
-the graphs of the marked pre-trajectories of the `xs i` tend to that of `x`
-(`graph_map_fst_snd_fst`). -/
-theorem tendsto_graph_toMarkedPreTrajectory_of_tendsto_mk
-    {xs : ι → MarkedThickenedTrajectory σ p q β h 𝔰 A r'}
-    {x : MarkedThickenedTrajectory σ p q β h 𝔰 A r'}
-    (hx : Tendsto (fun i ↦ Groupoid.IsoClasses.mk (xs i)) l (𝓝 (Groupoid.IsoClasses.mk x))) :
-    Tendsto (fun i ↦ (xs i).toMarkedPreTrajectory.graph) l (𝓝 x.toMarkedPreTrajectory.graph) := by
-  simpa only [Function.comp_def, graph_map_fst_snd_fst] using
-    ((continuous_fst.prodMk (continuous_fst.comp continuous_snd)).nonemptyCompacts_map.tendsto
-      _).comp (tendsto_graph_of_tendsto_mk hx)
-
-end MarkedThickenedTrajectory
-
-namespace markedThickenedModuli
-
-open Groupoid.IsoClasses
-
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
-  {h : TrajectoryActionLT hω harea σ p q}
-  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
-  {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' s k : ℕ}
-
 /-- **Two marked thickened limits of one sequence have the same thickened class.** Let `d ν` be
 classes of marked thickened trajectories with `k` extra marks in `restrictMarksSet e` and
 `restrictMarksSet e'`, for `e : Fin r' ↪ Fin k` and `e' : Fin s ↪ Fin k`, such that keeping their
@@ -309,8 +240,15 @@ theorem forgetMarks_eq_forgetMarks_of_tendsto {e : Fin r' ↪ Fin k} {e' : Fin s
     thickenedModuli.forgetMarks r' c₁ = thickenedModuli.forgetMarks s c₂ := by
   -- The common limit curve `C` of the marked domains, along a subsequence `ψ`.
   obtain ⟨ψ, C, hC, hψ, hdC, -, -⟩ := exists_strictMono_tendsto_markedDomain d hd hd' h₁ h₂
+  -- The vectors `e`: both are limits of the vectors of the `d ν`.
+  have he : obsVector c₁ = obsVector c₂ := by
+    have h₁' := (continuous_obsVector.tendsto _).comp h₁
+    have h₂' := (continuous_obsVector.tendsto _).comp h₂
+    simp only [Function.comp_def, obsVector_restrictMarks] at h₁' h₂'
+    exact tendsto_nhds_unique h₁' h₂'
   induction c₁ using ind with | h x₁ => ?_
   induction c₂ using ind with | h x₂ => ?_
+  rw [obsVector_mk, obsVector_mk] at he
   obtain ⟨f₁⟩ := nonempty_iso_forget_markedDomain (fun ν ↦ hd (ψ ν)) hC hdC
     (h₁.comp hψ.tendsto_atTop)
   obtain ⟨f₂⟩ := nonempty_iso_forget_markedDomain (fun ν ↦ hd' (ψ ν)) hC hdC
@@ -342,25 +280,6 @@ theorem forgetMarks_eq_forgetMarks_of_tendsto {e : Fin r' ↪ Fin k} {e' : Fin s
   have hpos : e ∘ x₁.pos = e' ∘ x₂.pos := by
     rw [← hν₁, ← hν₂, MarkedThickenedTrajectory.comp_pos_restrictMarks,
       MarkedThickenedTrajectory.comp_pos_restrictMarks]
-  -- The vectors `e`: both are limits of the vectors of the `ys ν`.
-  have he : x₁.e = x₂.e := by
-    have hlim {m : ℕ} {e₀ : Fin m ↪ Fin k} {x : MarkedThickenedTrajectory σ p q β h 𝔰 A m}
-        (hk : ∀ ν, Set.range (ys ν).pos ⊆ Set.range e₀ ∧
-          ((ys ν).toMarkedPreTrajectory.markedDomain.reindex (markLabelEmbedding e₀)).IsStable)
-        (hx : Tendsto (fun ν ↦ mk ((ys (ψ ν)).restrictMarks e₀ (hk (ψ ν)).1 (hk (ψ ν)).2))
-          atTop (𝓝 (mk x))) :
-        Tendsto (fun ν ↦ (ys (ψ ν)).graph.map (fun c ↦ c.2.2) (by fun_prop)) atTop
-          (𝓝 (x.graph.map (fun c ↦ c.2.2) (by fun_prop))) := by
-      refine ((continuous_snd.comp continuous_snd).nonemptyCompacts_map.tendsto _).comp
-        (MarkedThickenedTrajectory.tendsto_graph_of_tendsto_mk hx) |>.congr fun ν ↦ ?_
-      refine SetLike.coe_injective ?_
-      exact (MarkedThickenedTrajectory.coe_graph_map_snd_snd _).trans <|
-        (congrArg (fun y : ThickenedTrajectory σ p q β h 𝔰 A ↦ ({y.e} : Set ((α : A) → α.val.2.E)))
-          (MarkedThickenedTrajectory.toThickenedTrajectory_restrictMarks _ _)).trans
-        (MarkedThickenedTrajectory.coe_graph_map_snd_snd _).symm
-    have := congrArg SetLike.coe (tendsto_nhds_unique (hlim hk₁ h₁) (hlim hk₂ h₂))
-    simpa only [MarkedThickenedTrajectory.coe_graph_map_snd_snd, Set.singleton_eq_singleton_iff]
-      using this
   rw [thickenedModuli.forgetMarks_mk, thickenedModuli.forgetMarks_mk]
   exact ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _
     (MarkedThickenedTrajectory.toThickenedTrajectoryHom F
