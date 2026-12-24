@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.SplitSliceTrans
 import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 
@@ -16,7 +16,7 @@ Let `𝒜` be an implicit atlas with boundary and `I ⊆ J ⊆ K`. For `I ⊆ J`
 `Φ^C_IJ = regLocusSliceNormalOrientationIso`, of type
 `Hom(k ⊗ o(E_(J∖I)), i^* o_(X_J^reg)) ≅ ψ_IJ^* o_(X_I^reg)`,
 is a sheaf isomorphism on the slice `C_IJ` of `X_J^reg` over `X_I^reg`
-(`SliceNormalOrientation.lean`). This file proves that the comparisons compose: on `C_IK`,
+(`SliceNormalOrientation/Basic.lean`). This file proves that the comparisons compose: on `C_IK`,
 `Φ^C_IK` is the comparison `Φ^C_JK` restricted along the inclusion `ι : C_IK → C_JK`, inside the
 twist by `k ⊗ o(E_(J∖I))`, followed by the pullback of `Φ^C_IJ` along the restriction
 `g : C_IK → C_IJ` of the footprint map `ψ_JK`, after the splitting
@@ -27,7 +27,7 @@ The proof combines the slice isomorphism of `s_(K∖I)` in two steps through `C_
 `sliceOrientationSheafIso_regLocusSlice_trans_hom_eq` (`SplitSliceTrans.lean`), with the reading
 of its first step as the restriction of the slice isomorphism of `C_JK`,
 `regLocusSliceSplitFstHom_comp_pullbackCompIsoOfEq_hom_app`, and with
-`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comp` for the cocycle
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq` for the cocycle
 `ψ_IJ ∘ g = ψ_IK` of the footprint maps
 (`regLocusSliceFootprint_comp_regLocusSliceFootprintRestrict`).
 
@@ -141,49 +141,6 @@ theorem regLocusSliceNormalOrientationIso_trans_hom_eq :
   have eS := 𝒜.sliceOrientationSheafIso_regLocusSlice_trans_hom_eq hIJ hJK k hE
   have eF := 𝒜.regLocusSliceSplitFstHom_comp_pullbackCompIsoOfEq_hom_app hIJ hJK k
   dsimp only at eS eF
-  -- the comparisons along `g` and `ψ_IK`, against the pullback along `g` of that along `ψ_IJ`:
-  -- `orientationSheafPullbackIsoOfIsLocalHomeomorph_comp`, once `ψ_IK` is written as `ψ_IJ ∘ g`
-  have eT : letI := 𝒜.regLocusChartedSpace I
-      letI := 𝒜.regLocusChartedSpace J
-      letI := 𝒜.regLocusChartedSpace K
-      letI := (𝒜.isNormalCoordinate_regLocusSlice hIJ).chartedSpace
-      letI := (𝒜.isNormalCoordinate_regLocusSlice (hIJ.trans hJK)).chartedSpace
-      ∀ (ψ : C(𝒜.regLocusSlice (hIJ.trans hJK), 𝒜.regLocus I)) (hψ : IsLocalHomeomorph ψ)
-        (e : (𝒜.regLocusSliceFootprint hIJ).comp (𝒜.regLocusSliceFootprintRestrict hIJ hJK) = ψ),
-        (orientationSheafPullbackIsoOfIsLocalHomeomorph k
-            (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
-            (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
-            (𝒜.regLocusSliceFootprintRestrict hIJ hJK)
-            (𝒜.isLocalHomeomorph_regLocusSliceFootprintRestrict hIJ hJK)).hom ≫
-          (orientationSheafPullbackIsoOfIsLocalHomeomorph k
-            (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
-            (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)) ψ hψ).inv =
-        (TopCat.Sheaf.pullback (ModuleCat.{w} k)
-            (TopCat.ofHom (𝒜.regLocusSliceFootprintRestrict hIJ hJK))).map
-            (orientationSheafPullbackIsoOfIsLocalHomeomorph k
-              (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
-              (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
-              (𝒜.regLocusSliceFootprint hIJ)
-              (𝒜.isLocalHomeomorph_regLocusSliceFootprint hIJ)).inv ≫
-          (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-            (f := TopCat.ofHom (𝒜.regLocusSliceFootprintRestrict hIJ hJK))
-            (g := TopCat.ofHom (𝒜.regLocusSliceFootprint hIJ)) (h := TopCat.ofHom ψ)
-            (by rw [← e]; rfl)).hom.app
-            (orientationSheaf k (𝒜.regLocus I)
-              (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I))) := by
-    rintro _ _ rfl
-    let := 𝒜.regLocusChartedSpace I
-    let := 𝒜.regLocusChartedSpace J
-    let := 𝒜.regLocusChartedSpace K
-    let := (𝒜.isNormalCoordinate_regLocusSlice hIJ).chartedSpace
-    let := (𝒜.isNormalCoordinate_regLocusSlice (hIJ.trans hJK)).chartedSpace
-    rw [orientationSheafPullbackIsoOfIsLocalHomeomorph_comp k
-      (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
-      (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
-      (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)) _ _
-      (𝒜.isLocalHomeomorph_regLocusSliceFootprintRestrict hIJ hJK)
-      (𝒜.isLocalHomeomorph_regLocusSliceFootprint hIJ)]
-    simp
   rw [regLocusSliceNormalOrientationIso_hom, eS, regLocusSliceNormalOrientationIso_hom,
     regLocusSliceNormalOrientationIso_hom]
   -- `refine` with `Category.assoc`, not `simp`: the target of the twist by
@@ -200,8 +157,15 @@ theorem regLocusSliceNormalOrientationIso_trans_hom_eq :
     -- `C_JK`
     congr 1
     rw [reassoc_of% eF, Functor.map_comp_assoc]
-  · rw [Functor.map_comp_assoc,
-      eT _ _ (𝒜.regLocusSliceFootprint_comp_regLocusSliceFootprintRestrict hIJ hJK)]
+  · -- the charted structures in which the comparisons along `g`, `ψ_IJ` and `ψ_IK` are stated
+    let := 𝒜.regLocusChartedSpace I
+    let := 𝒜.regLocusChartedSpace J
+    let := 𝒜.regLocusChartedSpace K
+    let := (𝒜.isNormalCoordinate_regLocusSlice hIJ).chartedSpace
+    let := (𝒜.isNormalCoordinate_regLocusSlice (hIJ.trans hJK)).chartedSpace
+    rw [Functor.map_comp_assoc,
+      orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq k _ _ _
+        (e := 𝒜.regLocusSliceFootprint_comp_regLocusSliceFootprintRestrict hIJ hJK)]
 
 end TauCeti.ImplicitAtlasWithBoundary
 
