@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
