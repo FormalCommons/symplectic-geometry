@@ -96,7 +96,7 @@ theorem exists_retriangulation_map_stratumSubcomplex_eq :
     (fun x => ?_) (stratumSubcomplex_le r) (ofRetriangulation r).stratum_le_iff
     (fun s => r'.subcomplexOver_le _) (fun x s => ?_)⟩
   · have := PLHomeomorph.e_symm_ofVertexEquiv_apply_val g hg x
-    rwa [hgT, coe_toPLHomeomorph, id] at this
+    rwa [hgT, T.coe_toPLHomeomorph, id] at this
   · rw [Retriangulation.mem_realizationPolyhedron_subcomplexOver_iff_e_symm_mem,
       Homeomorph.apply_symm_apply, T.stratum_le_iff]
 
@@ -185,7 +185,7 @@ theorem isoToPLCell_toPLHomeomorph : T.isoToPLCell.toPLHomeomorph = T.toPLHomeom
 itself. -/
 @[simp]
 theorem isoToPLCell_apply (x : X) : T.isoToPLCell x = x := by
-  rw [← Iso.coe_toPLHomeomorph, isoToPLCell_toPLHomeomorph, coe_toPLHomeomorph, id]
+  rw [← Iso.coe_toPLHomeomorph, isoToPLCell_toPLHomeomorph, T.coe_toPLHomeomorph, id]
 
 /-- The inverse of the isomorphism from `X` to the cell triangulated by a PL triangulation maps a
 point to itself. -/
