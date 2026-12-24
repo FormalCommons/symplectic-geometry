@@ -49,7 +49,13 @@ The first step, read on `C_IK` and moved to `C_JK`, is named
 `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceSplitFstHom`, which keeps the statement of the
 main theorem small enough to check; `regLocusSliceSplitFstHom_def` unfolds it, and
 `sheafCompose_map_comp_pullbackCompIsoOfEq_eq_regLocusSliceSplitFstHom` says how it arises from the
-first step of the split coordinate.
+first step of the split coordinate. Followed by the identification of `ψ_JK⁻¹(C_IJ) → C_JK` after
+`C_IK ≃ ψ_JK⁻¹(C_IJ)` with the inclusion `ι : C_IK → C_JK`, it is the pullback along `ι` of the
+slice isomorphism of `s_(K ∖ J)` on `C_JK`, up to identifications of pullbacks and the twist moved
+past `ι^*`: `regLocusSliceSplitFstHom_comp_pullbackCompIsoOfEq_hom_app`. This needs no hypothesis
+on dimensions. Its proof merges `j^*` and `g₂^*` into `ι^*`, moves the twist past the pullbacks
+with `TopCat.Sheaf.pullbackSheafComposeIso_hom_app_of_comp_eq`, and is left with a coherence of
+the identifications of pullbacks, by `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp`.
 
 ## References
 
@@ -359,6 +365,158 @@ theorem sheafCompose_map_comp_pullbackCompIsoOfEq_eq_regLocusSliceSplitFstHom
   rw [reassoc_of% e₁]
   -- `rfl`: the two sides differ only in objects `(F ⋙ G).obj X` against `G.obj (F.obj X)`
   rfl
+
+/-- The coherence behind `regLocusSliceSplitFstHom_comp_pullbackCompIsoOfEq_hom_app`, with the
+spaces and maps of `regLocusSliceSplitFstHom` made variables, so that the equations between the
+maps can be substituted. For maps `ψ₁ : C ⟶ P`, `i₂ : P ⟶ C₁`, `i₁ : C₁ ⟶ Y`, `j : C ⟶ W`,
+`g₁ : W ⟶ C₁`, `g₂ : W ⟶ D`, `iD : D ⟶ Y`, `ψ₂ : C ⟶ Q`, `i' : Q ⟶ D` and `ι : C ⟶ D` with
+`ψ₁ ≫ i₂ = j ≫ g₁`, `ψ₂ ≫ i' = j ≫ g₂ = ι`, and the composites to `Y` all equal to `iC`, and
+a morphism `S : Hom(L, iD^* F) ⟶ O`, the composite of the shape of `regLocusSliceSplitFstHom`,
+followed by the identification `ψ₂^* i'^* ≅ ι^*`, is the twist of the identification
+`iC^* F ≅ ι^* iD^* F`, then the twist moved past `ι^*`, and `ι^*` of `S`. -/
+private theorem sheafCompose_map_comp_pullbackCompIsoOfEq_hom_app_of_comp_eq
+    {L : ModuleCat.{w} k} [Limits.PreservesFilteredColimits (ihom L)]
+    {C P C₁ Y W D Q : TopCat.{w}} {ψ₁ : C ⟶ P} {i₂ : P ⟶ C₁} {i₁ : C₁ ⟶ Y} {iC : C ⟶ Y}
+    {j : C ⟶ W} {g₁ : W ⟶ C₁} {g₂ : W ⟶ D} {iD : D ⟶ Y} {iW : W ⟶ Y} {ψ₂ : C ⟶ Q}
+    {i' : Q ⟶ D} {ι : C ⟶ D}
+    (h₀ : ψ₁ ≫ i₂ ≫ i₁ = iC) (h₁ : ψ₁ ≫ i₂ = j ≫ g₁) (w₁ : g₁ ≫ i₁ = iW) (w₂ : g₂ ≫ iD = iW)
+    (h₂ : ψ₂ ≫ i' = j ≫ g₂) (h₃ : ψ₂ ≫ i' = ι) (e : ι ≫ iD = iC)
+    (F : Y.Sheaf (ModuleCat.{w} k)) (O : D.Sheaf (ModuleCat.{w} k))
+    (S : (sheafCompose _ (ihom L)).obj ((TopCat.Sheaf.pullback (ModuleCat.{w} k) iD).obj F) ⟶ O) :
+    (sheafCompose _ (ihom L)).map
+        ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) h₀).inv.app F ≫
+        (TopCat.Sheaf.pullback (ModuleCat.{w} k) ψ₁).map
+          ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (rfl : i₂ ≫ i₁ = _)).inv.app F)) ≫
+      (TopCat.Sheaf.pullbackSheafComposeIso (ihom L) ψ₁).inv.app
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) i₂).obj
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k) i₁).obj F)) ≫
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k) ψ₁).map
+        ((TopCat.Sheaf.pullbackSheafComposeIso (ihom L) i₂).inv.app
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k) i₁).obj F)) ≫
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) h₁).hom.app
+        ((sheafCompose _ (ihom L)).obj ((TopCat.Sheaf.pullback (ModuleCat.{w} k) i₁).obj F)) ≫
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (rfl : j ≫ g₁ = _)).inv.app
+        ((sheafCompose _ (ihom L)).obj ((TopCat.Sheaf.pullback (ModuleCat.{w} k) i₁).obj F)) ≫
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k) j).map
+        ((TopCat.Sheaf.pullbackSheafComposeIso (ihom L) g₁).hom.app
+            ((TopCat.Sheaf.pullback (ModuleCat.{w} k) i₁).obj F) ≫
+          (sheafCompose _ (ihom L)).map
+            ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) w₁).hom.app F ≫
+              (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) w₂).inv.app F) ≫
+          (TopCat.Sheaf.pullbackSheafComposeIso (ihom L) g₂).inv.app
+            ((TopCat.Sheaf.pullback (ModuleCat.{w} k) iD).obj F) ≫
+          (TopCat.Sheaf.pullback (ModuleCat.{w} k) g₂).map S) ≫
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (rfl : j ≫ g₂ = _)).hom.app O ≫
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) h₂).inv.app O ≫
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) h₃).hom.app O =
+    (sheafCompose _ (ihom L)).map
+        ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) e).inv.app F) ≫
+      (TopCat.Sheaf.pullbackSheafComposeIso (ihom L) ι).inv.app
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) iD).obj F) ≫
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k) ι).map S := by
+  -- the identification `ψ₂^* i'^* ≅ ι^*` after its inverse for `j ≫ g₂` is the identity once
+  -- `ι = j ≫ g₂` is substituted
+  obtain rfl : ι = j ≫ g₂ := h₃.symm.trans h₂
+  subst e w₂
+  -- the comparison along a composite, solved for the identification of pullbacks
+  have hP : ∀ {X₁ X₂ X₃ : TopCat.{w}} {f : X₁ ⟶ X₂} {g : X₂ ⟶ X₃} {h : X₁ ⟶ X₃} (e : f ≫ g = h)
+      (G : X₃.Sheaf (ModuleCat.{w} k)),
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) e).hom.app
+          ((sheafCompose _ (ihom L)).obj G) ≫
+        (TopCat.Sheaf.pullbackSheafComposeIso (ihom L) h).hom.app G =
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k) f).map
+          ((TopCat.Sheaf.pullbackSheafComposeIso (ihom L) g).hom.app G) ≫
+        (TopCat.Sheaf.pullbackSheafComposeIso (ihom L) f).hom.app
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k) g).obj G) ≫
+        (sheafCompose _ (ihom L)).map
+          ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) e).hom.app G) := fun e G ↦ by
+    rw [← cancel_epi ((TopCat.Sheaf.pullbackCompIsoOfEq _ e).inv.app _),
+      Iso.inv_hom_id_app_assoc, TopCat.Sheaf.pullbackSheafComposeIso_hom_app_of_comp_eq_assoc,
+      ← Functor.map_comp, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id, Category.comp_id]
+  simp only [Functor.map_comp, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
+  -- move `S` to the end on the left, and cancel it
+  have hn :=
+    (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (rfl : j ≫ g₂ = _)).hom.naturality S
+  simp only [Functor.comp_map] at hn
+  rw [hn]
+  simp only [← Category.assoc]
+  congr 1
+  -- move the twist past the pullbacks to the end, where it cancels
+  simp only [Category.assoc]
+  rw [← cancel_mono ((TopCat.Sheaf.pullbackSheafComposeIso (ihom L) (j ≫ g₂)).hom.app _)]
+  simp only [Category.assoc, Iso.inv_hom_id_app]
+  rw [hP]
+  simp only [← Functor.map_comp_assoc, Iso.inv_hom_id_app, Functor.comp_obj, Category.comp_id]
+  have hj := fun {P₁ P₂ P₃} (u : P₁ ⟶ P₂) (v : _ ⟶ P₃) ↦
+    NatTrans.naturality_assoc (TopCat.Sheaf.pullbackSheafComposeIso (ihom L) j).hom u v
+  simp only [Functor.comp_map] at hj
+  simp only [Functor.map_comp, Category.assoc, hj]
+  rw [TopCat.Sheaf.pullbackSheafComposeIso_hom_app_of_comp_eq_assoc, reassoc_of% (hP h₁)]
+  simp only [← Functor.map_comp_assoc, Iso.inv_hom_id_app, Functor.comp_obj, Category.id_comp,
+    CategoryTheory.Functor.map_id, Iso.inv_hom_id_app_assoc, ← Functor.map_comp]
+  congr 1
+  -- what is left is a coherence of the identifications of pullbacks of `F`, by
+  -- `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp` for `ψ₁, i₂, i₁`, for `j, g₁, i₁` and for
+  -- `j, g₂, iD`
+  have e₁ : (j ≫ g₁) ≫ i₁ = (j ≫ g₂) ≫ iD := by rw [Category.assoc, w₁, Category.assoc]
+  have ha := TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (A := ModuleCat.{w} k) rfl h₀ h₁ e₁ F
+  have hb := TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (A := ModuleCat.{w} k) w₁
+    (Category.assoc j g₂ iD).symm rfl e₁ F
+  have hc := TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (A := ModuleCat.{w} k)
+    (rfl : g₂ ≫ iD = _) (Category.assoc j g₂ iD).symm rfl rfl F
+  rw [← cancel_mono ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+    (rfl : (j ≫ g₂) ≫ iD = _)).hom.app F), Iso.inv_hom_id_app]
+  simp only [Category.assoc]
+  rw [← hc]
+  simp only [← Functor.map_comp_assoc, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
+  rw [hb, Iso.inv_hom_id_app_assoc, ← ha]
+  simp only [← Functor.map_comp_assoc, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id,
+    Category.id_comp]
+
+/-- **The first step of the slice isomorphism of `C_IK`, as the restriction of the slice
+isomorphism of `C_JK`.** With the notation of `regLocusSliceSplitFstHom`, let
+`ι : C_IK → C_JK` be the inclusion, so that `ψ₂` followed by the inclusion of `ψ_JK⁻¹(C_IJ)` in
+`C_JK` is `ι`. Then `regLocusSliceSplitFstHom`, followed by the identification
+`ψ₂^* (ψ_JK⁻¹(C_IJ) → C_JK)^* ≅ ι^*`, is the identification `i^* ≅ ι^* (C_JK → X_K^reg)^*` of
+pullbacks of `o_(X_K^reg)` inside the twist by `Λ₁ = k ⊗ o(E_(K ∖ J))`, then the twist moved past
+`ι^*`, and last `ι^*` of the slice isomorphism of `s_(K ∖ J)` on `C_JK`. -/
+theorem regLocusSliceSplitFstHom_comp_pullbackCompIsoOfEq_hom_app :
+    letI := 𝒜.regLocusChartedSpace K
+    let ι := ContinuousMap.inclusion (𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK)
+    let Λ₁ := ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : ↥(K \ J)) → E α))
+    let oK := orientationSheaf k (𝒜.regLocus K)
+      (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim K))
+    letI := (𝒜.isNormalCoordinate_regLocusSlice hJK).chartedSpace
+    𝒜.regLocusSliceSplitFstHom hIJ hJK k ≫
+        (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+          (𝒜.ofHom_regLocusSlicePreimageHomeomorph_comp_subtypeVal hIJ hJK)).hom.app
+          (orientationSheaf k (𝒜.regLocusSlice hJK)
+            (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim J))) =
+      (sheafCompose _ (ihom Λ₁)).map
+          ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom ι)
+            (g := TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hJK)))
+            (h := TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (hIJ.trans hJK))))
+            rfl).inv.app oK) ≫
+        (TopCat.Sheaf.pullbackSheafComposeIso (ihom Λ₁) (TopCat.ofHom ι)).inv.app
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hJK)))).obj oK) ≫
+        (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom ι)).map
+          ((𝒜.isNormalCoordinate_regLocusSlice hJK).sliceOrientationSheafIso k).hom := by
+  let := 𝒜.regLocusChartedSpace K
+  let h := 𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK
+  let := (𝒜.isNormalCoordinate_regLocusSlice hJK).chartedSpace
+  rw [regLocusSliceSplitFstHom_def]
+  exact sheafCompose_map_comp_pullbackCompIsoOfEq_hom_app_of_comp_eq k
+    h.ofHom_sndSliceHomeomorph_symm_comp_subtypeVal
+    (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
+      𝒜.regLocusSplitTraceToFstSlice_comp_regLocusSliceToRegLocusSplitTrace hIJ hJK])
+    (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
+      𝒜.subtypeVal_comp_regLocusSplitTraceToFstSlice hIJ hJK])
+    (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
+      𝒜.subtypeVal_comp_regLocusSplitTraceToRegLocusSlice hIJ hJK])
+    (by rw [𝒜.ofHom_regLocusSlicePreimageHomeomorph_comp_subtypeVal, ← TopCat.ofHom_comp,
+      𝒜.regLocusSplitTraceToRegLocusSlice_comp_regLocusSliceToRegLocusSplitTrace])
+    (𝒜.ofHom_regLocusSlicePreimageHomeomorph_comp_subtypeVal hIJ hJK) rfl _ _ _
 
 /-- The slice isomorphism of `s_(K ∖ I)` on `C_IK`, up to the second step on `ψ_JK⁻¹(C_IJ)`:
 `sliceOrientationSheafIso_regLocusSlice_trans_hom_eq` with its last steps the slice isomorphism of
