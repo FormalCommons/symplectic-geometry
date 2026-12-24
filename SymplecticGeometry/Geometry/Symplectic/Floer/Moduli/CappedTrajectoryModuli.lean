@@ -61,16 +61,16 @@ Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`),
 spaces of type `(σ, p, q)`, as sets without their Gromov topology. -/
 abbrev cappedTrajectoryModuli (σ : JHSimplex ω n) (p : LoopCappedOrbit R (σ.vertexH 0) c)
     (q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c) : Type 1 :=
-  trajectoryModuli σ p.fst.val q.fst.val (q.snd.symm.trans p.snd)
+  trajectoryModuli σ p.solution q.solution (q.snd.symm.trans p.snd)
 
 /-- The moduli space with capped ends `(σ, p, q)` is the moduli space of type `(σ, x, y, β)` for
 every class `β` of cylinders from the loop of `y` to that of `x` with `ȳ.trans β = x̄`, where
 `p = (x, x̄)` and `q = (y, ȳ)`. -/
 theorem cappedTrajectoryModuli_eq (σ : JHSimplex ω n) (p : LoopCappedOrbit R (σ.vertexH 0) c)
     (q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c)
-    {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+    {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
     (hβ : q.snd.trans β = p.snd) :
-    cappedTrajectoryModuli σ p q = trajectoryModuli σ p.fst.val q.fst.val β := by
+    cappedTrajectoryModuli σ p q = trajectoryModuli σ p.solution q.solution β := by
   rw [cappedTrajectoryModuli, ← hβ, CylinderClass.symm_trans_trans]
 
 /-- **The moduli space with capped ends is invariant under the torus classes**: a torus class `h`

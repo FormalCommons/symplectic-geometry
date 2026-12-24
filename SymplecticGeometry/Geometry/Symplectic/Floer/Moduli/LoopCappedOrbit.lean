@@ -277,6 +277,29 @@ namespace LoopCappedOrbit
 
 variable {R : ReferenceLoops I ω} {H : ℝ → M → ℝ} {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)}
 
+/-- The one-periodic solution of a capped solution, forgetting that its loop lies in `c`.
+
+It is exposed so that, in other files, `periodicSolutionLoop p.solution` is definitionally the
+loop that the type of the capping `p.snd` names: statements such as `q.snd.trans β = p.snd`, for
+`β` a class of cylinders between the loops of `q.solution` and `p.solution`, then need no cast. -/
+@[expose]
+def solution (p : LoopCappedOrbit R H c) :
+    periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 :=
+  p.fst.val
+
+/-- The solution of a capped solution is the value of its first component. -/
+theorem solution_def (p : LoopCappedOrbit R H c) : p.solution = p.fst.val :=
+  (rfl)
+
+/-- The solution of `(x, β)` is `x`. -/
+@[simp]
+theorem solution_mk
+    (x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
+      ZerothHomotopy.mk (periodicSolutionLoop x) = c})
+    (β : CylinderClass (R.point c) (periodicSolutionLoop x.val)) :
+    (⟨x, β⟩ : LoopCappedOrbit R H c).solution = x.val :=
+  (rfl)
+
 /-- A torus class `h` of `c` acts on a capped solution `(x, x̄)` by `(x, x̄ - h)`: the capping is
 translated by `-h`, read as a torus class of the reference loop of `c`. -/
 instance : VAdd (torusClasses c) (LoopCappedOrbit R H c) where
@@ -300,6 +323,12 @@ theorem vadd_mk (h : torusClasses c)
       ZerothHomotopy.mk (periodicSolutionLoop x) = c})
     (β : CylinderClass (R.point c) (periodicSolutionLoop x.val)) :
     h +ᵥ (⟨x, β⟩ : LoopCappedOrbit R H c) = ⟨x, -R.torusClassesEquiv c h +ᵥ β⟩ :=
+  (rfl)
+
+/-- Translating a capped solution by a torus class does not change its solution. -/
+@[simp]
+theorem solution_vadd (h : torusClasses c) (p : LoopCappedOrbit R H c) :
+    (h +ᵥ p).solution = p.solution :=
   (rfl)
 
 /-- Translating a capped solution by a torus class `h` changes its capping by `-h`: the
@@ -492,6 +521,12 @@ theorem changeReference_apply_fst (δ : CylinderClass (R'.point c) (R.point c))
     (p : LoopCappedOrbit R H c) : (changeReference δ p).fst = p.fst :=
   (rfl)
 
+/-- The change of reference loops keeps the solution. -/
+@[simp]
+theorem changeReference_apply_solution (δ : CylinderClass (R'.point c) (R.point c))
+    (p : LoopCappedOrbit R H c) : (changeReference δ p).solution = p.solution :=
+  (rfl)
+
 /-- The change of reference loops along `δ` keeps the solution of `p` and puts `δ` in front of
 its capping. -/
 theorem changeReference_apply (δ : CylinderClass (R'.point c) (R.point c))
@@ -570,7 +605,7 @@ cylinders from the constant loop at `m` along that equality of loops
 (`SymplecticGeometry.CylinderClass.ofEq`), gives a disc class of `x`
 (`SymplecticGeometry.Floer.DiscClass.ofCylinderClass`). -/
 def toDiscCappedOrbit (p : LoopCappedOrbit R H c) : DiscCappedOrbit ω H :=
-  ⟨⟨p.fst.val.val, mem_contractiblePeriodicSolutions_of_mk_eq hc p.fst.property⟩,
+  ⟨⟨p.solution.val, mem_contractiblePeriodicSolutions_of_mk_eq hc p.fst.property⟩,
     DiscClass.ofCylinderClass ((CylinderClass.ofEq (R.point_eq_const hc).symm).trans p.snd)⟩
 
 /-- The disc-capped orbit of `(x, β)` is the contractible solution `x` with the disc class of
@@ -588,13 +623,13 @@ theorem toDiscCappedOrbit_mk
 /-- The disc-capped orbit of a capped solution has the same solution. -/
 @[simp]
 theorem coe_toDiscCappedOrbit_fst (p : LoopCappedOrbit R H c) :
-    ((toDiscCappedOrbit hc p).fst : ℝ → M) = p.fst.val.val :=
+    ((toDiscCappedOrbit hc p).fst : ℝ → M) = p.solution.val :=
   (rfl)
 
 /-- The disc-capped orbit of a capped solution has that solution, as a `1`-periodic solution. -/
 @[simp]
 theorem solution_toDiscCappedOrbit (p : LoopCappedOrbit R H c) :
-    (toDiscCappedOrbit hc p).solution = p.fst.val :=
+    (toDiscCappedOrbit hc p).solution = p.solution :=
   Subtype.ext (by rw [DiscCappedOrbit.coe_solution, coe_toDiscCappedOrbit_fst])
 
 /-- **The comparison with the disc-capped orbits is injective.** -/
@@ -765,7 +800,7 @@ the capped periodic solutions. -/
 def action (p : LoopCappedOrbit R H c) : ℝ :=
   cylinderAction ω.val (fun t ↦ -H t)
     ((CylinderClass.exists_isSmoothCylinder (R.contMDiff_point_coe c)
-      (contMDiff_periodicSolutionLoop_coe hX p.fst.val) p.snd).choose ∘
+      (contMDiff_periodicSolutionLoop_coe hX p.solution) p.snd).choose ∘
         Prod.map (fun s ↦ 1 - s) id)
 
 /-- The action is defined on the smooth cylinder chosen by
@@ -773,7 +808,7 @@ def action (p : LoopCappedOrbit R H c) : ℝ :=
 theorem action_def (p : LoopCappedOrbit R H c) :
     action hX p = cylinderAction ω.val (fun t ↦ -H t)
       ((CylinderClass.exists_isSmoothCylinder (R.contMDiff_point_coe c)
-        (contMDiff_periodicSolutionLoop_coe hX p.fst.val) p.snd).choose ∘
+        (contMDiff_periodicSolutionLoop_coe hX p.solution) p.snd).choose ∘
           Prod.map (fun s ↦ 1 - s) id) :=
   (rfl)
 
@@ -784,14 +819,14 @@ the reference loop of `c` to the loop of `x`. -/
 theorem action_eq_sub_area [SigmaCompactSpace M] (hω : ω ∈ closedForms I M 2)
     (p : LoopCappedOrbit R H c) :
     action hX p =
-      (∫ t in (0 : ℝ)..1, H t (p.fst.val.val t)) - CylinderClass.area ⟨ω, hω⟩ p.snd := by
+      (∫ t in (0 : ℝ)..1, H t (p.solution.val t)) - CylinderClass.area ⟨ω, hω⟩ p.snd := by
   obtain ⟨w₀, hu₀, hw₀, hw₀p⟩ := (CylinderClass.exists_isSmoothCylinder (R.contMDiff_point_coe c)
-    (contMDiff_periodicSolutionLoop_coe hX p.fst.val) p.snd).choose_spec
+    (contMDiff_periodicSolutionLoop_coe hX p.solution) p.snd).choose_spec
   set u₀ := (CylinderClass.exists_isSmoothCylinder (R.contMDiff_point_coe c)
-    (contMDiff_periodicSolutionLoop_coe hX p.fst.val) p.snd).choose
+    (contMDiff_periodicSolutionLoop_coe hX p.solution) p.snd).choose
   -- The final edge of `u₀` is the solution on `[0, 1]`.
   have hint :
-      ∫ t in (0 : ℝ)..1, (-H t) (u₀ (1, t)) = -∫ t in (0 : ℝ)..1, H t (p.fst.val.val t) := by
+      ∫ t in (0 : ℝ)..1, (-H t) (u₀ (1, t)) = -∫ t in (0 : ℝ)..1, H t (p.solution.val t) := by
     simp only [Pi.neg_apply, intervalIntegral.integral_neg]
     refine congrArg Neg.neg (intervalIntegral.integral_congr fun t ht ↦ ?_)
     rw [Set.uIcc_of_le zero_le_one] at ht
@@ -807,11 +842,11 @@ reference loop of `c` to the loop of `x` (`TauCeti.IsSmoothCylinder`) that restr
 cylinder `w` of class `x̄`. -/
 theorem action_eq [SigmaCompactSpace M] (hω : ω ∈ closedForms I M 2) (p : LoopCappedOrbit R H c)
     {u : ℝ × ℝ → M}
-    {w : ContinuousMap.Homotopy (R.point c) (periodicSolutionLoop p.fst.val)}
+    {w : ContinuousMap.Homotopy (R.point c) (periodicSolutionLoop p.solution)}
     (hu : IsSmoothCylinder I (fun t : ℝ ↦ R.point c t)
-      (fun t : ℝ ↦ periodicSolutionLoop p.fst.val t) u)
+      (fun t : ℝ ↦ periodicSolutionLoop p.solution t) u)
     (hw : ∀ (s : unitInterval) (t : ℝ), w (s, t) = u (s, t)) (hwp : CylinderClass.mk w = p.snd) :
-    action hX p = (∫ t in (0 : ℝ)..1, H t (p.fst.val.val t)) -
+    action hX p = (∫ t in (0 : ℝ)..1, H t (p.solution.val t)) -
       rectangleIntegral ω.val u (0, 0) (1, 1) := by
   rw [action_eq_sub_area hX hω, CylinderClass.area_eq ⟨ω, hω⟩ hu hw hwp]
 
@@ -830,12 +865,12 @@ theorem action_vadd [SigmaCompactSpace M] (hω : ω ∈ closedForms I M 2) (h : 
         (ModuleCat.of ℤ ℤ)).obj (TopCat.of M)) = h := by
     rw [← neg_vsub_eq_vsub_rev, AddSubgroup.coe_neg, coe_vadd_snd_vsub_snd, neg_neg]
   have harea := CylinderClass.area_vadd ⟨ω, hω⟩ (R.contMDiff_point_coe c)
-    (contMDiff_periodicSolutionLoop_coe hX p.fst.val) (p.snd -ᵥ (h +ᵥ p).snd) (h +ᵥ p).snd
+    (contMDiff_periodicSolutionLoop_coe hX p.solution) (p.snd -ᵥ (h +ᵥ p).snd) (h +ᵥ p).snd
   rw [vsub_vadd, hcls] at harea
   rw [action_eq_sub_area hX hω, action_eq_sub_area hX hω, harea]
   -- `h` does not move the solution.
-  have hint : ∫ t in (0 : ℝ)..1, H t ((h +ᵥ p).fst.val.val t) =
-      ∫ t in (0 : ℝ)..1, H t (p.fst.val.val t) := by
+  have hint : ∫ t in (0 : ℝ)..1, H t ((h +ᵥ p).solution.val t) =
+      ∫ t in (0 : ℝ)..1, H t (p.solution.val t) := by
     rw [vadd_fst]
   rw [hint]
   ring
@@ -1028,8 +1063,8 @@ choice (`SymplecticGeometry.Floer.LoopCappedOrbit.grading_mk`).
 Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the grading of
 the capped solutions. -/
 def grading (p : LoopCappedOrbit R H c) : ℤ :=
-  ((finrank ℝ E / 2 : ℕ) : ℤ) - round (cylinderConleyZehnderIndex R hX hω hH p.fst.val
-    (CylinderClass.exists_isSmoothCylinder (contMDiff_periodicSolutionLoop_coe hX p.fst.val)
+  ((finrank ℝ E / 2 : ℕ) : ℤ) - round (cylinderConleyZehnderIndex R hX hω hH p.solution
+    (CylinderClass.exists_isSmoothCylinder (contMDiff_periodicSolutionLoop_coe hX p.solution)
       (R.contMDiff_point_coe c) p.snd.symm).choose_spec.choose_spec.1)
 
 /-- **The grading on any smooth representative.** If `u` is a smooth cylinder from the loop of a

@@ -172,7 +172,7 @@ namespace MarkedThickenedTrajectory
 
 variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
-  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
   {h : TrajectoryActionLT σ p q}
   {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {m r' : ℕ}
@@ -378,7 +378,7 @@ theorem exists_restrictMarks_eq {e : Fin m ↪ Fin r'} (y : MarkedThickenedTraje
   have hm := congr_arg_heq MarkedPreTrajectory.marking hxy
   rw [MarkedPreTrajectory.marking_restrictMarks] at hm
   have hPy : P.reindex (markLabelEmbedding e) = y.marks := eq_of_heq hm
-  have hext : (⟨y.toPreTrajectory, P, hP, hst⟩ : MarkedPreTrajectory σ p.fst.val q.fst.val β r') =
+  have hext : (⟨y.toPreTrajectory, P, hP, hst⟩ : MarkedPreTrajectory σ p.solution q.solution β r') =
       (y.extendMarks P hPy hst).toMarkedPreTrajectory := by
     rw [toMarkedPreTrajectory_extendMarks]
     refine MarkedPreTrajectory.ext ?_ ?_
@@ -442,7 +442,7 @@ open Groupoid.IsoClasses
 
 variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
-  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
   {h : TrajectoryActionLT σ p q}
   {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {m r' : ℕ}
