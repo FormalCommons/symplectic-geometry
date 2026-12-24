@@ -96,7 +96,10 @@ theorem sheafRestrictInvariantPushforwardIso_trans :
   erw [hL]
   erw [ConcreteCategory.comp_apply, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
     ConcreteCategory.comp_apply]
-  rw [coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardIso_hom_app_apply]
+  rw [coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardIso_hom_app_apply,
+    Opens.eqToHom_sheafRestrict_obj_obj_obj'_apply]
+  erw [Opens.sheafRestrict_map_hom_app,
+    coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardIso_hom_app_apply]
   trace_state
   sorry
 
