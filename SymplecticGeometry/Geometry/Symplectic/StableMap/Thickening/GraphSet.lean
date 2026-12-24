@@ -200,7 +200,7 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
     t.fibreMap ⟨(⟨⟨_, hpos _ p.property.1⟩, hsO _ p.property.1⟩, p.val.2.2 α'), p.property.2⟩)
   have hΨ : Continuous Ψ :=
     (continuous_fst.comp (continuous_snd.comp continuous_subtypeVal)).prodMk
-      (thickened.continuous_fibreMap_b_toPresented α' t
+      (thickened.continuous_fibreMap_b_toPresented α' t (thickened.continuous_b_toPresented α')
         (ζ := fun c' ↦ σ ((c'.toPresented _).b α'))
         (hσc.comp (thickened.continuous_b_toPresented α').continuousOn
           fun c' (hc' : c' ∈ O) ↦ hc'.1) hpos hsO)
