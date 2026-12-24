@@ -35,6 +35,9 @@ scalar Leibniz rule `CovariantDerivative.alongCurve_smul` to each term, and coll
   `r ↦ F (c r) (γ r)` at `t` is `cov (F (c t))` in the direction of the velocity of `γ`, plus
   `F (deriv c t)` at `γ t`. It combines the product rule above with Tau Ceti's
   `CovariantDerivative.alongCurve_pullback`.
+* `CovariantDerivative.differentiableAt_sectionCoord_linearMap_apply_apply`: for such `F`, `γ`
+  and `c`, the coordinate reading of `r ↦ F (c r) (γ r)` is differentiable at `t`, which
+  `CovariantDerivative.alongCurve_add` asks of a summand.
 
 ## References
 

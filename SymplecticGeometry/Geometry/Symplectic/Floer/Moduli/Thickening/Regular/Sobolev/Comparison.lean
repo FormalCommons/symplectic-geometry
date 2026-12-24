@@ -247,7 +247,7 @@ theorem cylinderLinearization_eq_floerLinearization_add (v : x.Variation)
           (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (v.cylinderVariation i) z +
         x.cylinderFrozenDeriv i z cov (v.cylinderVariation i z) +
         x.cylinderFiniteTerm w i z ((fun p ↦ v.mapVariation p, deriv v.c 0), deriv v.e 0) := by
-  set γ : ℝ → M := fun τ ↦ v.u τ (x.domain.cylinderPoint i z) with hγ_def
+  set γ : ℝ → M := fun τ ↦ v.u τ (x.domain.cylinderPoint i z)
   have hγ : MDifferentiableAt 𝓘(ℝ) I γ 0 :=
     (v.contMDiff_u_apply (x.domain.cylinderPoint i z)).mdifferentiableAt (by simp)
   have hbase : γ 0 ∈ (trivializationAt E (TangentSpace I) (γ 0)).baseSet :=
@@ -256,13 +256,13 @@ theorem cylinderLinearization_eq_floerLinearization_add (v : x.Variation)
   set Fl : ∀ τ, TangentSpace I (γ τ) := fun τ ↦
     ω.floerOperator (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
       (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-      (fun z' ↦ v.u τ (x.domain.cylinderPoint i z')) z with hFl_def
+      (fun z' ↦ v.u τ (x.domain.cylinderPoint i z')) z
   set P : ∀ τ, TangentSpace I (γ τ) := fun τ ↦
     (∑ α : A, α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) (v.e τ α)
         (x.φ α) (v.u τ) i z) (1, 0) +
       (σ.J ((x.flowLine i).curve z.1)).toEndomorphism (γ τ)
         ((∑ α : A, α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α)
-          (v.e τ α) (x.φ α) (v.u τ) i z) (0, 1)) with hP_def
+          (v.e τ α) (x.φ α) (v.u τ) i z) (0, 1))
   set Mk : ∀ τ, TangentSpace I (γ τ) := fun τ ↦
     (∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
         (x.markTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z'
@@ -270,7 +270,7 @@ theorem cylinderLinearization_eq_floerLinearization_add (v : x.Variation)
       (σ.J ((x.flowLine i).curve z.1)).toEndomorphism (γ τ)
         ((∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
           (x.markTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z'
-            (γ τ)).toLinearMap) i z) (0, 1)) with hMk_def
+            (γ τ)).toLinearMap) i z) (0, 1))
   have hsplit : (fun τ ↦ x.domain.cylinderOperatorOfTerms σ (v.u τ) x.flowLine i z fun α ↦
       x.regCylinderTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) i z) =
       fun τ ↦ (Fl τ + P τ) + Mk τ := by
@@ -307,8 +307,8 @@ theorem cylinderLinearization_eq_floerLinearization_add (v : x.Variation)
     differentiableAt_sectionCoord γ Fl hFl hbase
   have hPeq : P = fun τ ↦ x.cylinderFrozenField i z (v.e τ) (γ τ) := by
     funext τ
-    simp only [P, γ, cylinderFrozenField_apply, ThickeningDatum.cylinderPerturbation_eq_const _ _ _ _
-      (v.u τ)]
+    simp only [P, γ, cylinderFrozenField_apply,
+      ThickeningDatum.cylinderPerturbation_eq_const _ _ _ _ (v.u τ)]
   have hPc : DifferentiableAt ℝ (sectionCoord ℝ (F := E) γ P (γ 0)) 0 := by
     rw [hPeq]
     exact CovariantDerivative.differentiableAt_sectionCoord_linearMap_apply_apply _
@@ -340,7 +340,8 @@ theorem cylinderLinearization_eq_floerLinearization_add (v : x.Variation)
   have hd := toTriv _ hFrozenc
   simp only [← congrFun hsplit] at hd
   rw [v.cylinderLinearization_eq_sectionLinearization_add w i z hd, hsplit,
-    sectionLinearization_add hγ.continuousAt (toTriv _ hFPc) hMkd.differentiableAt.mdifferentiableAt]
+    sectionLinearization_add hγ.continuousAt (toTriv _ hFPc)
+      hMkd.differentiableAt.mdifferentiableAt]
   -- The sum of the two linearizations is applied to the unit vector of the tangent space of `ℝ`,
   -- which `rw` does not identify with `1 : ℝ`.
   erw [add_apply]

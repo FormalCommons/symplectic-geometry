@@ -1160,8 +1160,8 @@ instead takes the `sectionCoord` derivative of the whole left side of
 `cylinderOperatorOfTerms_eq_zero`, which is zero at `x`; the derivative of a
 section at a zero needs no connection, so this operator is intrinsic.
 How it relates to Tau Ceti's `floerLinearization` (that operator plus
-terms of order zero, from `floerLinearization_sub_floerLinearization`,
-the derivative of the perturbation in `u` and the direction of `ℓ`) is
+terms of order zero, from the derivative of the perturbation in `u` and
+the direction of `ℓ`) is
 in *The comparison with weighted Sobolev spaces*, below.
 
 - **Variations.** `Floer.ThickenedTrajectory.Variation x`
@@ -1478,12 +1478,11 @@ solutions of the linear equation.
 **Files**, all in `Thickening/Regular/Sobolev/`:
 
 - `Comparison.lean`. For a torsion-free connection `cov` on `M`:
-  - `x.cylinderZeroOrder w cov i z : E →L[ℝ] E`: the sum of
-    `cov.difference` applied to the Floer operator of `x.u` on the cylinder,
-    which is minus the sum of the regular terms
-    (`cylinderOperatorOfTerms_regCylinderTerm_eq_zero`), and of the covariant derivative
-    in the target point of those terms, the structure applied to the
-    second one included;
+  - the term of order zero is `x.cylinderFrozenDeriv i z cov`
+    (`Sobolev/CylinderFrozenDeriv.lean`), the covariant derivative in the
+    target point of the frozen perturbation terms, the structure applied to
+    the second one included; the mark terms vanish at `x`, and no term in
+    `cov.difference` is needed;
   - `x.cylinderFiniteTerm w i z`, a linear map from the vectors at the
     extra marks, the directions `ċ` and the directions `ė` to `E`: the
     derivative of `x.cylinderOperator w` at fixed `x.u` along
@@ -1496,13 +1495,12 @@ solutions of the linear equation.
     variation `v`, `x.cylinderLinearization w v i z` is Tau Ceti's
     `ω.floerLinearization cov` for the structure and the Hamiltonian of
     `x.flowLine i`, applied to `v.cylinderVariation i` at `z`, plus
-    `x.cylinderZeroOrder w cov i z (v.cylinderVariation i z)` plus
+    `x.cylinderFrozenDeriv i z cov (v.cylinderVariation i z)` plus
     `x.cylinderFiniteTerm w i z` of the variation at the extra marks,
-    `deriv v.c 0 i` and `deriv v.e 0`. It is built on
-    `TauCeti.SmoothTwoForm.floerLinearization_sub_floerLinearization`,
-    since the Floer operator of `x.u` does not vanish, and its
-    estimate in a chart is
-    `TauCeti.SymplecticForm.norm_floerLinearization_sub_floerLinearization_le`;
+    `deriv v.c 0` and `deriv v.e 0`. The Floer operator plus the frozen
+    perturbation terms vanishes at `x`, so its linearization is its
+    covariant derivative, which `TauCeti.SmoothTwoForm.alongCurve_floerOperator`
+    splits;
   - `x.exists_norm_cylinderFiniteTerm_le_exp`: there are `C` and
     `λ > 0` with `‖x.cylinderFiniteTerm w i z‖ ≤ C * exp (-λ * |z.1|)`;
     the part from the flow line vanishes for `|s|` large, since the
@@ -1532,8 +1530,8 @@ solutions of the linear equation.
   $\Phi^{-1}(D+Z)\Phi$, with `D` the covariant linearization and `Z` the
   term of order zero of `Comparison.lean`, from
   `floerLinearization_apply_apply`; it does not depend on `cov`
-  (`floerLinearization_sub_floerLinearization` and the definition of
-  `cylinderZeroOrder`); its principal part is $\partial_s+i\partial_t$,
+  (`cylinderLinearization_eq_floerLinearization_add`, whose left side does
+  not); its principal part is $\partial_s+i\partial_t$,
   it has period one in `t`, and it tends at `±∞` to the stationary fields
   $\partial_s+i(\partial_t-T^\pm_t)$ of loops `Φ.limitLoop ±`,
   infinitesimally symplectic, whose return maps are conjugate to the
