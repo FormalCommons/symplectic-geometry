@@ -10,7 +10,7 @@ public import Mathlib.Topology.Sheaves.Stalks
 public import TauCeti.CategoryTheory.Sites.LocallyConstant.Module
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.ConstantSheaf
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module.Stalks
-import SymplecticGeometry.Topology.Sheaves.Restrict
+import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
 
 /-!
 # Stalk maps of morphisms of locally constant sheaves

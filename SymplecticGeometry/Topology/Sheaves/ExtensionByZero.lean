@@ -10,7 +10,7 @@ public import Mathlib.Topology.Sheaves.KPresheaf
 public import Mathlib.Topology.Sheaves.Functors
 public import SymplecticGeometry.Topology.Category.TopCat.OnePoint
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
-public import SymplecticGeometry.Topology.Sheaves.Restrict
+public import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
 import SymplecticGeometry.Topology.Sheaves.Pushforward
 import SymplecticGeometry.Topology.Sheaves.KSheaf.OfPresheaf
 import SymplecticGeometry.Topology.Sheaves.Stalks
@@ -80,7 +80,7 @@ pushforward to the range followed by extension by zero from it
 (`Topology.IsOpenEmbedding.extendByZeroIsoPushforwardCompExtendByZero`), the naive pullback
 followed by the pushforward to the range is restriction to the range
 (`Topology.IsOpenEmbedding.sheafPullbackCompPushforwardIso` from
-`SymplecticGeometry/Topology/Sheaves/Restrict.lean`), and the pushforward along the homeomorphism
+`Topology/Sheaves/Restrict/Basic.lean`), and the pushforward along the homeomorphism
 `X ≅ f(X)` is an equivalence (the instance `TopCat.Sheaf.isEquivalence_pushforward_of_isIso`),
 so Mathlib's `CategoryTheory.Adjunction.restrictFullyFaithful` applies. The counit is that
 of the range after these identifications (`Topology.IsOpenEmbedding.extendByZeroAdjunction_counit`).

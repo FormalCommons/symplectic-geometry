@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Energy
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.TrivialComponent
 import Mathlib.Algebra.BigOperators.Ring.Nat
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Degree
 import SymplecticGeometry.Combinatorics.Graph.Serre.Tree
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
@@ -88,8 +89,6 @@ theorem IsStable.natCard_notMem_range_cylinders_le (hx : x.IsStable) :
   classical
   set C := range x.domain.cylinders
   set Γ := serreGraph x.domain.data
-  -- The darts of `serreGraph` are the branches `Flag × Bool` by definition.
-  have : Finite Γ.E := inferInstanceAs (Finite (x.domain.Flag × Bool))
   -- Every sphere component has a dart, and a trivial one has three.
   have hdeg (v : x.domain.V) (hv : v ∈ Finset.univ.filter (· ∉ C)) :
       3 ≤ Nat.card {e // Γ.src e = v} + 2 * if ¬ x.IsTrivialComponent v then 1 else 0 := by
