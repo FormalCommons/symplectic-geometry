@@ -149,7 +149,9 @@ theorem pushforwardObjObjIso_hom_sheafRestrictInvariantPushforwardToPushforward_
   have hnat := (Sheaf.pullbackPushforwardUnit
     (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y))) F).naturality
     (homOfLE (by rintro _ ⟨w, hw, rfl⟩; exact ⟨_, hw, rfl⟩) :
-      ((Opens.map q).obj U).isOpenEmbedding_ofHomVal.isOpenMap.functor.obj
+      -- `f` named: `IsOpen.isOpenEmbedding_subtypeVal` is about `Subtype.val`, not a `TopCat` map
+      (IsOpenMap.functor (f := ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))
+          ((Opens.map q).obj U).isOpen.isOpenEmbedding_subtypeVal.isOpenMap).obj
         ((Opens.map (U.ofHomRestrictPreimage q)).obj V) ⟶
       (Opens.map q).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)).op
   rw [Sheaf.pullbackPushforwardUnit_def] at hnat ⊢
