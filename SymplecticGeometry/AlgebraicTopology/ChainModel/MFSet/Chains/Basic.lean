@@ -65,6 +65,8 @@ morphisms of MF-sets in `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.C
 * `SymplecticGeometry.MFSet.Generator`: a generator of the chains of degree `n`.
 * `SymplecticGeometry.MFSet.Generator.face`: the face of a generator at a stratum of codimension
   one.
+* `SymplecticGeometry.MFSet.Generator.cast`: a generator read in another degree along an equality
+  of degrees.
 * `SymplecticGeometry.MFSet.faceCoeff`: the coefficient of a face, an isomorphism of orientation
   modules.
 * `SymplecticGeometry.MFSet.intChains`: the `ℤ`-module of chains of degree `n`, the direct sum of
@@ -86,6 +88,8 @@ morphisms of MF-sets in `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.C
   their maps agree through the isomorphism `eqToHom` of cells along that equality.
 * `SymplecticGeometry.MFSet.Generator.faceAt_top`: the face of a generator at the greatest stratum
   of its cell is the generator.
+* `SymplecticGeometry.MFSet.intChainsLof_faceAt_top`: the same, for the chains, on the transport
+  of orientations `SymplecticGeometry.MFSet.faceOrientationEquiv` at the greatest stratum.
 * `SymplecticGeometry.MFSet.intDifferential_intChainsLof`: the differential on the summand of a
   generator is the sum of the summands of its faces through their coefficients.
 * `SymplecticGeometry.MFSet.intChainsLof_eq_of_idx_eq`: the inclusions of the summands of two
@@ -155,6 +159,33 @@ theorem ext {n : ℕ} {g g' : Y.Generator X n} (hidx : g.idx = g'.idx)
   obtain rfl : i = i' := hidx
   obtain rfl : σ = σ' := ContinuousMap.ext fun x => by simpa using hmap x
   rfl
+
+/-- A generator of degree `m`, read as a generator of degree `n` along an equality `m = n`: it has
+the same index and the same map.
+
+The body is exposed and `implicit_reducible`, so that the index of the cast generator is that of
+the generator when implicit arguments are unified, as for the summand of its chains. -/
+@[expose, implicit_reducible]
+def cast {m n : ℕ} (h : m = n) (g : Y.Generator X m) : Y.Generator X n where
+  idx := g.idx
+  dim_top := g.dim_top.trans h
+  map := g.map
+
+/-- The index of a cast generator is the index of the generator. -/
+@[simp]
+theorem cast_idx {m n : ℕ} (h : m = n) (g : Y.Generator X m) : (g.cast h).idx = g.idx :=
+  (rfl)
+
+/-- The map of a cast generator is the map of the generator. -/
+@[simp]
+theorem cast_map_apply {m n : ℕ} (h : m = n) (g : Y.Generator X m) (x : Y.cell g.idx) :
+    (g.cast h).map x = g.map x :=
+  (rfl)
+
+/-- Casting a generator along `rfl` does not change it. -/
+@[simp]
+theorem cast_rfl {n : ℕ} (g : Y.Generator X n) : g.cast rfl = g :=
+  (rfl)
 
 end Generator
 
@@ -229,6 +260,15 @@ theorem faceCoeff_apply (i : Y.ι) (s : (Y.cell i).Idx)
   rw [faceCoeff_def, faceOrientationEquiv_def]
   exact (LinearEquiv.trans_apply _).trans (LinearEquiv.trans_apply _)
 
+/-- The inverse of the face identification of `Y` at the greatest stratum of `Y.cell i`, followed
+by the inclusion of the face, is the isomorphism `eqToHom` of cells along
+`SymplecticGeometry.MFSet.faceIdx_top`, by the first axiom of an MF-set. -/
+theorem inv_faceIso_top_apply_coe (i : Y.ι) (y : Y.cell (Y.faceIdx i ⊤)) :
+    (inv (Y.faceIso i ⊤) y).val =
+      ConcreteCategory.hom (eqToHom (congrArg Y.cell (Y.faceIdx_top i))) y := by
+  rw [Y.faceIso_top, IsIso.inv_comp, inv_eqToHom, ConcreteCategory.comp_apply,
+    PLCell.inv_faceTopIso_apply_coe]
+
 namespace Generator
 
 /-- The **face** of a generator `g` at a stratum `t` of dimension `n` of its cell: the generator
@@ -261,15 +301,23 @@ theorem faceAt_map_apply {m n : ℕ} (g : Y.Generator X m) (t : (Y.cell g.idx).I
 first axiom of an MF-set (`SymplecticGeometry.MFSet.faceIso_top`). -/
 @[simp]
 theorem faceAt_top {n : ℕ} (g : Y.Generator X n) (ht : (Y.cell g.idx).dim ⊤ = n) :
-    g.faceAt ⊤ ht = g := by
-  -- `x` lies in the cell of `(g.faceAt ⊤ ht).idx`, which is `Y.faceIdx g.idx ⊤` by definition:
-  -- the rewrites are done for a point of the latter.
-  have h (y : Y.cell (Y.faceIdx g.idx ⊤)) : (inv (Y.faceIso g.idx ⊤) y).val =
-      ConcreteCategory.hom (eqToHom (congrArg Y.cell (Y.faceIdx_top g.idx))) y := by
-    rw [Y.faceIso_top, IsIso.inv_comp, inv_eqToHom, ConcreteCategory.comp_apply,
-      PLCell.inv_faceTopIso_apply_coe]
-  exact Generator.ext ((faceAt_idx g ⊤ ht).trans (Y.faceIdx_top g.idx)) fun x =>
-    (faceAt_map_apply g ⊤ ht x).trans (congrArg g.map (h x))
+    g.faceAt ⊤ ht = g :=
+  -- `x` lies in the cell of `(g.faceAt ⊤ ht).idx`, which is `Y.faceIdx g.idx ⊤` by definition.
+  Generator.ext ((faceAt_idx g ⊤ ht).trans (Y.faceIdx_top g.idx)) fun x =>
+    (faceAt_map_apply g ⊤ ht x).trans (congrArg g.map (inv_faceIso_top_apply_coe g.idx x))
+
+/-- The face of a cast generator is the face of the generator. -/
+@[simp]
+theorem faceAt_cast {m m' n : ℕ} (h : m = m') (g : Y.Generator X m) (t : (Y.cell g.idx).Idx)
+    (ht : (Y.cell g.idx).dim t = n) : (g.cast h).faceAt t ht = g.faceAt t ht :=
+  (rfl)
+
+/-- A cast of the face of a generator at `t` is its face at `t` in the other degree. -/
+@[simp]
+theorem cast_faceAt {m n n' : ℕ} (g : Y.Generator X m) (t : (Y.cell g.idx).Idx)
+    (ht : (Y.cell g.idx).dim t = n) (h : n = n') :
+    (g.faceAt t ht).cast h = g.faceAt t (ht.trans h) :=
+  (rfl)
 
 /-- The **face** of a generator `g` of degree `n + 1` at a stratum `s` of codimension one of its
 cell: its face `SymplecticGeometry.MFSet.Generator.faceAt` at `s`, a generator of degree `n`. -/
@@ -375,6 +423,34 @@ theorem intChainsLof_eq_of_idx_eq {n : ℕ} {g g' : Y.Generator X n} (hidx : g.i
           (PLCell.Iso.idxIso _).map_top z) := by
   obtain rfl := Generator.ext hidx hmap
   simp
+
+/-- The transport of orientations `SymplecticGeometry.MFSet.faceOrientationEquiv` at the greatest
+stratum of `Y.cell i`, followed by the transport along the isomorphism `eqToHom` of cells along
+`SymplecticGeometry.MFSet.faceIdx_top`, is the identity. -/
+@[simp]
+theorem orientationEquiv_eqToHom_faceOrientationEquiv_top (i : Y.ι)
+    (z : (Y.cell i).orientation ⊤) :
+    PLCell.Iso.orientationEquiv (eqToHom (congrArg Y.cell (Y.faceIdx_top i)))
+        (PLCell.Iso.idxIso _).map_top (Y.faceOrientationEquiv i ⊤ z) = z := by
+  have he : Y.faceIso i ⊤ ≫ eqToHom (congrArg Y.cell (Y.faceIdx_top i)) =
+      (Y.cell i).faceTopIso := by
+    simp
+  rw [faceOrientationEquiv_apply, PLCell.Iso.orientationEquiv_comp_apply]
+  refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr he _
+    ((Y.cell i).faceTopIso_idxIso_apply ⊤)) _).trans ?_
+  refine (LinearEquiv.congr_fun (PLCell.orientationEquiv_faceTopIso (Y.cell i) ⊤) _).trans ?_
+  exact LinearEquiv.apply_symm_apply _ z
+
+/-- The face of a generator at the greatest stratum of its cell, on the transport of an
+orientation `z` by `SymplecticGeometry.MFSet.faceOrientationEquiv`, gives the same chain as the
+generator on `z`. -/
+theorem intChainsLof_faceAt_top {n : ℕ} (g : Y.Generator X n) (ht : (Y.cell g.idx).dim ⊤ = n)
+    (z : (Y.cell g.idx).orientation ⊤) :
+    Y.intChainsLof (g.faceAt ⊤ ht) (Y.faceOrientationEquiv g.idx ⊤ z) = Y.intChainsLof g z :=
+  (intChainsLof_eq_of_idx_eq (Y.faceIdx_top g.idx)
+    (fun x => (Generator.faceAt_map_apply g ⊤ ht x).trans
+      (congrArg g.map (inv_faceIso_top_apply_coe g.idx x))) _).trans
+    (congrArg _ (orientationEquiv_eqToHom_faceOrientationEquiv_top g.idx z))
 
 /-! ### Faces of faces -/
 
