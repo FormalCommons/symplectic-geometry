@@ -50,6 +50,11 @@ finite sets, where no complex and no dimension is fixed.
   function of a relative top cycle of dimension `k` is supported on faces with `k + 1` elements.
 * `PreAbstractSimplicialComplex.filter_toFinsetFinsupp_of_mem_relativeTopCycles`: restricting
   the function of a relative top cycle to the faces of `K` changes nothing.
+* `PreAbstractSimplicialComplex.toFinsetFinsupp_cast_relativeTopCycles`: a change of degree of
+  the relative top cycles by `LinearEquiv.cast` keeps the function of a chain.
+* `PreAbstractSimplicialComplex.toFinsetFinsupp_relativeTopCyclesTopEquiv_apply`: the relative
+  top cycle of the full complex on a finite type that corresponds to `n : ℤ` is `n` on the set
+  of all vertices.
 
 ## References
 
@@ -297,6 +302,27 @@ theorem filter_toFinsetFinsupp_of_mem_relativeTopCycles [LinearOrder ι]
     (toFinsetFinsupp ℤ k z).filter (· ∈ K) = toFinsetFinsupp ℤ k z :=
   (Finsupp.filter_eq_self_iff _ _).mpr fun _ hσ ↦
     (mem_and_card_of_mem_support_of_mem_relativeTopCycles hz (Finsupp.mem_support_iff.mpr hσ)).1
+
+open TauCeti.OrderedSimplicialChain in
+/-- The change of degree `LinearEquiv.cast` between the relative top cycles of `K` in two equal
+degrees keeps the function on finite sets of a chain: `toFinsetFinsupp_cast` for the submodule of
+relative top cycles. -/
+theorem toFinsetFinsupp_cast_relativeTopCycles [LinearOrder ι]
+    {K : PreAbstractSimplicialComplex ι} {R : Type*} [Ring R] {m n : ℕ} (h : m = n)
+    (z : K.relativeTopCycles R m) :
+    toFinsetFinsupp R n
+        (LinearEquiv.cast (R := R) (M := fun n => K.relativeTopCycles R n) h z).val =
+      toFinsetFinsupp R m z.val := by
+  subst h
+  rfl
+
+open TauCeti.OrderedSimplicialChain in
+/-- As a function on finite sets, the image of `n` under
+`PreAbstractSimplicialComplex.relativeTopCyclesTopEquiv` is `n` on the set of all vertices. -/
+theorem toFinsetFinsupp_relativeTopCyclesTopEquiv_apply [LinearOrder ι] [Fintype ι] {k : ℕ}
+    (h : Fintype.card ι = k + 1) (n : ℤ) :
+    toFinsetFinsupp ℤ k (relativeTopCyclesTopEquiv h n).val = Finsupp.single univ n := by
+  rw [coe_relativeTopCyclesTopEquiv_apply, toFinsetFinsupp_single, topCell_val_val]
 
 end PreAbstractSimplicialComplex
 
