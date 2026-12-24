@@ -7,8 +7,9 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.CrossRatio
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Basic
+import Mathlib.Topology.Sequences
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Clutch
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NormalizedCoords
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Data.Fin.Tuple.Injective
@@ -67,6 +68,9 @@ ratios are `w`. Together with the reconstruction of a stable tree from its cross
   is the vector of cross ratios of a stable tree of spheres.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_toModuli_eq`: the same, for points of
   `Moduli L` and `TreeCurve.toModuli`.
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_strictMono_tendsto_toModuli_of_tendsto_forget`:
+  a sequence of points of `Moduli L` whose images under two maps forgetting marks converge has a
+  subsequence that tends to the point of a stable tree, which forgets to the two limits.
 * `SymplecticGeometry.StableCurve.TreeCurve.reprTree`: a chosen stable tree over each point of
   `Moduli L`.
 * `SymplecticGeometry.StableCurve.TreeCurve.nonempty_iso_iff_toModuli_eq`: two stable trees of
@@ -454,6 +458,33 @@ theorem exists_toModuli_eq (w : Moduli L) :
     ∃ (C : TreeCurve L) (hC : C.IsStable), C.toModuli hC = w := by
   obtain ⟨C, hC, hCw⟩ := exists_crossRatios_eq w.property
   exact ⟨C, hC, Subtype.ext ((C.coe_toModuli hC).trans hCw)⟩
+
+/-- **A common limit tree for two forgetful limits.** Let `D ν` be points of `Moduli L`, and let
+`e₁ : L₁ ↪ L` and `e₂ : L₂ ↪ L` be embeddings of labels, each with at least three labels in its
+domain. If forgetting the marks of `D ν` outside the range of `e₁` gives points that tend to `w₁`,
+and forgetting those outside the range of `e₂` gives points that tend to `w₂`, then along a
+strictly monotone `ψ` the points `D (ψ ν)` tend to the point of a stable tree `C`, and the trees
+`C.forget e₁` and `C.forget e₂` have the points `w₁` and `w₂`. -/
+theorem exists_strictMono_tendsto_toModuli_of_tendsto_forget {L₁ L₂ : Type*} [Fintype L₁]
+    [Fintype L₂] (D : ℕ → Moduli L) {e₁ : L₁ ↪ L} {e₂ : L₂ ↪ L} (h₁ : 3 ≤ Fintype.card L₁)
+    (h₂ : 3 ≤ Fintype.card L₂) {w₁ : Moduli L₁} {w₂ : Moduli L₂}
+    (hw₁ : Tendsto (fun ν ↦ StableCurve.forget e₁ h₁ (D ν)) atTop (𝓝 w₁))
+    (hw₂ : Tendsto (fun ν ↦ StableCurve.forget e₂ h₂ (D ν)) atTop (𝓝 w₂)) :
+    ∃ (ψ : ℕ → ℕ) (C : TreeCurve L) (hC : C.IsStable), StrictMono ψ ∧
+      Tendsto (fun ν ↦ D (ψ ν)) atTop (𝓝 (C.toModuli hC)) ∧
+      (C.forget e₁).toModuli (C.isStable_forget e₁ h₁) = w₁ ∧
+      (C.forget e₂).toModuli (C.isStable_forget e₂ h₂) = w₂ := by
+  -- The space of stable curves is compact and metrizable, so `D` has a convergent subsequence,
+  -- whose limit is the point of a stable tree; forgetting marks is continuous on that space.
+  obtain ⟨w, ψ, hψ, hw⟩ := CompactSpace.tendsto_subseq D
+  obtain ⟨C, hC, rfl⟩ := exists_toModuli_eq w
+  refine ⟨ψ, C, hC, hψ, hw, ?_, ?_⟩
+  · rw [← C.toModuli_forget _ hC h₁]
+    exact tendsto_nhds_unique (((continuous_forget e₁ h₁).tendsto _).comp hw)
+      (hw₁.comp hψ.tendsto_atTop)
+  · rw [← C.toModuli_forget _ hC h₂]
+    exact tendsto_nhds_unique (((continuous_forget e₂ h₂).tendsto _).comp hw)
+      (hw₂.comp hψ.tendsto_atTop)
 
 /-- **A stable tree over a point of `Moduli L`.** A stable tree of spheres with marks labelled by
 `L` whose point of `Moduli L` is `w`, chosen once and for all (`exists_toModuli_eq`). It is
