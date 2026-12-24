@@ -123,8 +123,7 @@ theorem simplicial_faceOrientationEquiv_stdSimplexOrientation :
   rw [hy, Finsupp.mapDomain_single]
   refine (congrArg (Finsupp.single · (1 : ℤ))
     (Finset.map_univ_equiv (PLCell.simplexFaceVertexIso V).toEquiv)).trans ?_
-  exact (PLCell.toFinsetFinsupp_stdSimplexOrientation (ι := ULift.{u} (Fin (V.val.card - 1 + 1)))
-    ⊤).symm
+  exact (PLCell.toFinsetFinsupp_stdSimplexOrientation_simplex ⊤).symm
 
 end FaceOrientation
 
@@ -418,19 +417,13 @@ def simplicialChainsXIso (n : ℕ) :
   inv := singularToSimplicialChains X R n
   hom_inv_id := chains_hom_ext fun g => TensorProduct.AlgebraTensorModule.ext fun r z => by
     obtain ⟨k, rfl⟩ := PLCell.exists_zsmul_stdSimplexOrientation_eq z
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, ModuleCat.hom_comp, LinearMap.comp_apply,
-      simplicialChainsToSingular_chainsLof_tmul, LinearEquiv.map_smul,
-      PLCell.stdSimplexOrientationEquiv_symm_stdSimplexOrientation, smul_eq_mul, mul_one,
-      map_zsmul, singularToSimplicialChains_simplexChain, ← simplicialGeneratorEquiv_symm_apply,
-      chainsLof_tmul_stdSimplexOrientation_of_eq R
-        ((simplicialGeneratorEquiv X n).symm_apply_apply g),
-      ModuleCat.hom_id, LinearMap.id_apply, TensorProduct.tmul_smul, map_zsmul]
-  inv_hom_id := ModuleCat.hom_ext (singularChains_linearMap_ext fun σ => by
-    rw [ModuleCat.hom_comp, LinearMap.comp_apply, singularToSimplicialChains_simplexChain,
-      simplicialChainsToSingular_chainsLof_tmul,
+    simp only [ModuleCat.hom_comp, ModuleCat.hom_id, LinearMap.comp_apply, LinearMap.id_apply,
+      simplicialChainsToSingular_chainsLof_tmul, map_zsmul,
       PLCell.stdSimplexOrientationEquiv_symm_stdSimplexOrientation, one_smul,
-      ← simplicialGeneratorEquiv_symm_apply, Equiv.apply_symm_apply, ModuleCat.hom_id,
-      LinearMap.id_apply])
+      singularToSimplicialChains_simplexChain, TensorProduct.tmul_smul]
+    rw [← simplicialGeneratorEquiv_symm_apply, chainsLof_tmul_stdSimplexOrientation_of_eq R
+      ((simplicialGeneratorEquiv X n).symm_apply_apply g)]
+  inv_hom_id := ModuleCat.hom_ext (singularChains_linearMap_ext fun σ => by simp)
 
 attribute [local instance] PLCell.fintypeCodimOne in
 /-- The map from the singular chains to the chains of the standard simplicial MF-set commutes

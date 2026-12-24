@@ -132,9 +132,15 @@ which carry no norm, so it does not compose with families valued in the normed s
 `E →L[𝕜] E'`. `inTangentCoordinatesL` is the same map typed on the model spaces
 (`inTangentCoordinatesL_eq_inCoordinates`), with its value at each vector
 (`inTangentCoordinatesL_apply`). Applied to the members of a family, it gives
-Mathlib's `inTangentCoordinates` (`inTangentCoordinatesL_eq_inTangentCoordinates`). Read on the
-source at its own base point, it is followed only by the trivialization on the target
-(`inTangentCoordinatesL_self_apply`), by Tau Ceti's `TauCeti.Manifold.symmL_trivializationAt_self`.
+Mathlib's `inTangentCoordinates` (`inTangentCoordinatesL_eq_inTangentCoordinates`).
+
+Mathlib's `ContinuousLinearMap.inCoordinates` of a map from a tangent space to the fibre of any
+vector bundle, read on the source at its own base point, is the map followed only by the
+trivialization on the target (`ContinuousLinearMap.inCoordinates_tangentSpace_source_self`), by
+Tau Ceti's `TauCeti.Manifold.symmL_trivializationAt_self`. Its case of a tangent bundle as target
+gives the same for `inTangentCoordinatesL` (`inTangentCoordinatesL_self_apply`). Tau Ceti's
+`TauCeti.Manifold.inCoordinates_tangentSpace_self` treats maps between tangent spaces read at
+their own base points on both sides, where the map is unchanged.
 -/
 
 public section
@@ -571,6 +577,30 @@ theorem continuousAt_tangentCoordChange_mfderiv_apply {F : Type*} [NormedAddComm
 
 end RestrictScalars
 
+section InCoordinatesSelf
+
+variable {B F' : Type*} [TopologicalSpace B] [NormedAddCommGroup F'] [NormedSpace 𝕜 F']
+  {W : B → Type*} [∀ y, AddCommMonoid (W y)] [∀ y, Module 𝕜 (W y)]
+  [TopologicalSpace (Bundle.TotalSpace F' W)] [∀ y, TopologicalSpace (W y)] [FiberBundle F' W]
+  [VectorBundle 𝕜 F' W]
+
+/-- A linear map from a tangent space `T_x M` to a fibre `W y` of a vector bundle, read on the
+source in the canonical trivialization at `x` itself and on the target in the trivialization at
+`y₀`, is the map followed by the trivialization at `y₀`: over its own base point, the inverse of
+the canonical trivialization is the identity. -/
+theorem _root_.ContinuousLinearMap.inCoordinates_tangentSpace_source_self (x : M) (y₀ y : B)
+    (ϕ : TangentSpace I x →L[𝕜] W y) :
+    ContinuousLinearMap.inCoordinates E (TangentSpace I) F' W x x y₀ y ϕ =
+      (trivializationAt F' W y₀).continuousLinearMapAt 𝕜 y ∘L ϕ := by
+  ext v
+  simp only [ContinuousLinearMap.inCoordinates, ContinuousLinearMap.comp_apply,
+    TauCeti.Manifold.symmL_trivializationAt_self]
+  -- The right side has the tangent space at `x` as its middle space, so `simp` does not rewrite
+  -- it with `comp_apply`.
+  exact (ContinuousLinearMap.comp_apply ..).symm
+
+end InCoordinatesSelf
+
 section InCoordinatesL
 
 variable {E' H' M' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] [TopologicalSpace H']
@@ -619,8 +649,12 @@ trivialization at `y₀` on the target. -/
 theorem inTangentCoordinatesL_self_apply (x : M) (y₀ y : M') (ϕ : E →L[𝕜] E') (v : E) :
     inTangentCoordinatesL I I' x x y₀ y ϕ v =
       (trivializationAt E' (TangentSpace I') y₀).continuousLinearMapAt 𝕜 y (ϕ v) := by
-  rw [inTangentCoordinatesL_apply]
-  exact congrArg _ (congrArg ϕ (TauCeti.Manifold.symmL_trivializationAt_self x v))
+  rw [inTangentCoordinatesL_eq_inCoordinates]
+  -- The composite has the tangent space at `x` as its middle space, so `comp_apply` is given `ϕ`
+  -- typed through it.
+  exact (DFunLike.congr_fun (ContinuousLinearMap.inCoordinates_tangentSpace_source_self I
+    (W := TangentSpace I') x y₀ y ϕ) v).trans
+    (ContinuousLinearMap.comp_apply _ (ϕ : TangentSpace I x →L[𝕜] TangentSpace I' y) v)
 
 end InCoordinatesL
 

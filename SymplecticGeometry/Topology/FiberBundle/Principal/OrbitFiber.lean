@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Algebra.Group.Action.Opposite
 public import TauCeti.Topology.FiberBundle.MapFiber
+public import SymplecticGeometry.Topology.FiberBundle.Pullback
 
 /-!
 # The fibres of the orbit projection of a commutative group action
