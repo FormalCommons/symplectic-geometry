@@ -878,10 +878,7 @@ the disc `x̄` that the cap sweeps from its centre to `x`
 
 The action functional of Floer theory is the case `σ = ω` of a closed `ω`, with
 `hσ := SmoothForm.isSmoothForm_of_leInfty ω 1`; for another closed form `σ` the function
-obeys the same recapping law but takes other values.
-
-Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the action of
-the capped orbits. -/
+obeys the same recapping law but takes other values. -/
 def action (p : DiscCappedOrbit ω H) : ℝ :=
   InducedAddTorsor.lift (A := Additive (π_ 2 M (p.1.val 0))) (hurewiczSphericalHom _ 1)
     (area.comp (sphericalClasses M 1).subtype)
@@ -1107,10 +1104,7 @@ capped orbit of `x` with the class of the constant disc at `p` has grading the M
 `ind_p(f)`.
 
 The bound `ε₀` depends on `f`: the statement is for the multiples `ε f` of one Morse function, not
-for all Morse functions that are small in `C²` with one bound.
-
-Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the
-normalization of the grading. -/
+for all Morse functions that are small in `C²` with one bound. -/
 theorem exists_pos_forall_grading_const_eq_manifoldMorseIndex [CompactSpace M] {f : M → ℝ}
     (hf : IsMorse I f) :
     ∃ ε₀ > (0 : ℝ), ∀ ε, 0 < ε → ε ≤ ε₀ →

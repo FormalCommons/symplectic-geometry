@@ -35,6 +35,8 @@ coproduct of the empty family, is initial.
   morphism out of the coproduct restricts to the given ones, and is determined by them.
 * `SymplecticGeometry.MFSet.isColimitSigmaCofan`: the cofan of the inclusions is a colimit, and
   the instance `SymplecticGeometry.MFSet.instHasCoproducts`.
+* `SymplecticGeometry.MFSet.sigmaι_sigmaMap`: the coproduct of morphisms restricts to each of
+  them on the summands.
 * `SymplecticGeometry.MFSet.sigmaMap_injective`: a coproduct of morphisms injective on indices is
   injective on indices.
 * `SymplecticGeometry.MFSet.isInitialOfIsEmpty`: an MF-set without indices is initial, with
@@ -191,6 +193,13 @@ theorem sigmaMap_iso (g : ∀ a, Y a ⟶ Z a) (i : (sigma Y).ι) :
     (sigmaMap g).iso i =
       (g i.1).iso i.2 ≫ eqToHom (congrArg (sigma Z).cell (sigmaMap_map g i).symm) :=
   congrArg (_ ≫ ·) (eqToHom_refl _ _).symm
+
+/-- The coproduct of a family of morphisms restricts on the summand of `a` to `g a`, followed by
+the inclusion of the summand of `a`. -/
+@[reassoc (attr := simp)]
+theorem sigmaι_sigmaMap (g : ∀ a, Y a ⟶ Z a) (a : α) :
+    sigmaι Y a ≫ sigmaMap g = g a ≫ sigmaι Z a :=
+  sigmaι_sigmaDesc (fun a => g a ≫ sigmaι Z a) a
 
 /-- The coproduct of morphisms of MF-sets that are injective on indices is injective on
 indices. -/

@@ -54,7 +54,10 @@ total space. Finally, reading linear maps in coordinates commutes with addition,
 subtraction and sends zero to zero (`ContinuousLinearMap.inCoordinates_add`,
 `ContinuousLinearMap.inCoordinates_neg`, `ContinuousLinearMap.inCoordinates_sub`,
 `ContinuousLinearMap.inCoordinates_zero`), as Tau Ceti's `ContinuousLinearMap.inCoordinates_smul`
-does with scalar multiplication.
+does with scalar multiplication. For fixed base points, reading in coordinates is itself a
+continuous linear map `(V x →L[𝕜] W y) →L[𝕜] F →L[𝕜] F'`
+(`ContinuousLinearMap.inCoordinatesL`), built from Mathlib's `ContinuousLinearMap.precomp` and
+`ContinuousLinearMap.postcomp`.
 -/
 
 public section
@@ -281,6 +284,31 @@ omit [∀ x, IsTopologicalAddGroup (W x)] in
 theorem ContinuousLinearMap.inCoordinates_zero {x₀ x : B} {y₀ y : B'} :
     inCoordinates F V F' W x₀ x y₀ y (0 : V x →L[𝕜] W y) = 0 := by
   simp only [inCoordinates, comp_zero, zero_comp]
+
+section Bundled
+
+variable (F V F' W) [∀ x, ContinuousConstSMul 𝕜 (W x)]
+
+/-- Reading continuous linear maps `V x →L[𝕜] W y` in the trivializations at `x₀` and `y₀`, as a
+continuous linear map to `F →L[𝕜] F'`: precomposition with the inverse of the trivialization at
+`x₀` over `x`, followed by postcomposition with the trivialization at `y₀` over `y`. -/
+noncomputable def ContinuousLinearMap.inCoordinatesL (x₀ x : B) (y₀ y : B') :
+    (V x →L[𝕜] W y) →L[𝕜] F →L[𝕜] F' :=
+  postcomp F ((trivializationAt F' W y₀).continuousLinearMapAt 𝕜 y) ∘L
+    precomp (W y) ((trivializationAt F V x₀).symmL 𝕜 x)
+
+theorem ContinuousLinearMap.inCoordinatesL_def (x₀ x : B) (y₀ y : B') :
+    inCoordinatesL F V F' W x₀ x y₀ y =
+      postcomp F ((trivializationAt F' W y₀).continuousLinearMapAt 𝕜 y) ∘L
+        precomp (W y) ((trivializationAt F V x₀).symmL 𝕜 x) :=
+  (rfl)
+
+@[simp]
+theorem ContinuousLinearMap.inCoordinatesL_apply (x₀ x : B) (y₀ y : B') (ϕ : V x →L[𝕜] W y) :
+    inCoordinatesL F V F' W x₀ x y₀ y ϕ = inCoordinates F V F' W x₀ x y₀ y ϕ :=
+  (rfl)
+
+end Bundled
 
 end Sub
 

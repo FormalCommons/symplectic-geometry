@@ -50,6 +50,11 @@ file defines that hypothesis and proves its basic properties.
 * `SymplecticGeometry.BoxChainData.HasChainExitGraphs.exists_mem_nhds_norm_sub_lt_of_le_exp`:
   the same with no hypothesis on the exit graphs, when the last box parameter is at most
   `e ^ (-T₀)`.
+* `SymplecticGeometry.BoxChainData.HasChainExitGraphs.exists_forall_snd_last_mem`: conversely,
+  when the last box parameter is small and `v` is near `z`, the last exit point of `P (τ, y, v)`
+  is near the point read from `(0, z)`: the exit graphs become flat as the last box parameter
+  tends to `0`, uniformly over the compact set of members, and the reading of box `k` is
+  continuous on its closed box.
 
 ## References
 
@@ -314,6 +319,52 @@ theorem HasChainExitGraphs.exists_mem_nhds_norm_sub_lt_of_le_exp {X Y : Type*}
     (T := (univ.pi fun _ ↦ Icc 0 a) ∩ {τ | τ (Fin.last k) ≤ Real.exp (-T₀)}) inter_subset_left
     (fun τ hτ y hy ↦ hE.mapsTo_closedBall_of_le_exp hτ.1 hτ.2 hy) hz hε
   exact ⟨U, hU, fun τ hτ hτT ↦ hUv τ ⟨hτ, hτT⟩⟩
+
+variable {D} in
+/-- **The last exit stays near the broken chain.** Along a parametrization of chains with exit
+graphs (`BoxChainData.HasChainExitGraphs`), let the chart of box `k` read its closed box of
+radius `r k`, let `‖z₀‖ < r k`, and let `U` be a neighbourhood of the point that box `k` reads
+from `(0, z₀)`. Then there are `ε > 0` and `δ > 0` such that for `τ ∈ [0, a] ^ (k + 1)` with last
+box parameter `τ k < δ`, `y ∈ S` and `‖v - z₀‖ ≤ ε`, the last exit point of `P (τ, y, v)` lies
+in `U`. -/
+theorem HasChainExitGraphs.exists_forall_snd_last_mem {X Y : Type*}
+    [TopologicalSpace X] [TopologicalSpace Y] {k : ℕ} {a : ℝ} {S : Set Y}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)} {A : Set X}
+    {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
+    {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
+    {T₀ : ℝ} (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀)
+    (hread : MapsTo (D.B k).addL
+      (closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k))
+      (D.B k).q.target)
+    {z₀ : (D.B k).unstable} (hz₀ : ‖z₀‖ < D.r k) {U : Set M}
+    (hU : U ∈ nhds ((D.B k).read (0, z₀))) :
+    ∃ ε > 0, ∃ δ > 0, ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), τ (Fin.last k) < δ →
+      ∀ y ∈ S, ∀ v : (D.B k).unstable, ‖v - z₀‖ ≤ ε →
+        ((P (τ, y, v)).2.2 (Fin.last k)).2 ∈ U := by
+  have hr : 0 < D.r k := (norm_nonneg _).trans_lt hz₀
+  -- The reading of box `k` is continuous at `(0, z₀)`, an interior point of its closed box.
+  have hc : ContinuousAt (D.B k).read (0, z₀) :=
+    ((D.B k).continuousOn_read hread).continuousAt (prod_mem_nhds (closedBall_mem_nhds _ hr)
+      (closedBall_mem_nhds_of_mem (mem_ball_zero_iff.2 hz₀)))
+  obtain ⟨η, hη, hball⟩ := Metric.mem_nhds_iff.1 (hc.preimage_mem_nhds hU)
+  -- The exit graphs have norm at most `η / 2` once the last box parameter is below `δ`.
+  obtain ⟨δ, hδ, hδh⟩ := mem_nhdsGE_iff_exists_Ico_subset.1
+    (hE.isBoxExitGraphs.eventuallyFlatOn.eventually_norm_le (half_pos hη))
+  refine ⟨min (η / 2) ((D.r k - ‖z₀‖) / 2), lt_min (half_pos hη) (half_pos (sub_pos.2 hz₀)), δ,
+    hδ, fun τ hτ hτδ y hy v hv ↦ ?_⟩
+  have hv₁ : ‖v - z₀‖ ≤ η / 2 := hv.trans (min_le_left _ _)
+  have hv₂ : ‖v - z₀‖ ≤ (D.r k - ‖z₀‖) / 2 := hv.trans (min_le_right _ _)
+  have hvr : v ∈ closedBall 0 (D.r k) := by
+    rw [mem_closedBall_zero_iff]
+    calc ‖v‖ = ‖(v - z₀) + z₀‖ := by rw [sub_add_cancel]
+      _ ≤ ‖v - z₀‖ + ‖z₀‖ := norm_add_le _ _
+      _ ≤ D.r k := by linarith [norm_nonneg z₀]
+  have hhv : ‖h (m (τ, y)) (τ (Fin.last k)) v‖ ≤ η / 2 :=
+    hδh ⟨(hτ _ (mem_univ _)).1, hτδ⟩ _ (hE.mapsTo ⟨hτ, hy⟩) v hvr
+  rw [hE.read_exit τ hτ y hy v hvr]
+  refine hball ?_
+  rw [mem_ball, Prod.dist_eq, max_lt_iff, dist_zero_right, dist_eq_norm]
+  exact ⟨hhv.trans_lt (half_lt_self hη), hv₁.trans_lt (half_lt_self hη)⟩
 
 end BoxChainData
 
