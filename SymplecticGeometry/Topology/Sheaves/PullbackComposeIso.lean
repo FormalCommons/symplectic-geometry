@@ -147,14 +147,14 @@ theorem pullbackSheafComposeIso_inv_app_comp_sheafComposeIhomTensorIso_hom_app
     [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
     [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G] (F : Y.Sheaf A) :
     (pullbackSheafComposeIso G f).inv.app F ≫
-        (pullback A f).map ((sheafCompose_map _ η).app F ≫
-          (CategoryTheory.Sheaf.sheafComposeIhomTensorIso L₁ L₂).hom.app F) =
+        (pullback A f).map ((sheafCompose_map _ η).app F) ≫
+          (pullback A f).map ((CategoryTheory.Sheaf.sheafComposeIhomTensorIso L₁ L₂).hom.app F) =
       (sheafCompose_map _ η).app ((pullback A f).obj F) ≫
         (CategoryTheory.Sheaf.sheafComposeIhomTensorIso L₁ L₂).hom.app ((pullback A f).obj F) ≫
           (sheafCompose _ (ihom L₂)).map ((pullbackSheafComposeIso (ihom L₁) f).inv.app F) ≫
             (pullbackSheafComposeIso (ihom L₂) f).inv.app ((sheafCompose _ (ihom L₁)).obj F) := by
   rw [← cancel_epi ((pullbackSheafComposeIso G f).hom.app F), Iso.hom_inv_id_app_assoc]
-  simp only [pullbackSheafComposeIso_hom, Functor.map_comp]
+  simp only [pullbackSheafComposeIso_hom]
   rw [← pullbackSheafComposeComparison_naturality_app_assoc,
     pullbackSheafComposeComparison_ihom_tensor_app_assoc]
   congr 2
