@@ -6,9 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
+public import SymplecticGeometry.Topology.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
+import TauCeti.Topology.FiberBundle.Pullback
 
 /-!
 # Domain-dependent hom sections along a moving base point
@@ -30,6 +32,22 @@ bundle of `M`:
 
 The fibre maps of a finite sum of sections are the sums of their fibre maps
 (`TauCeti.DomainDependentHomSection.tangentHom_sum`).
+
+The sum and the other additive operations come from Mathlib's
+`ContMDiffSection.instAddCommGroup`, which needs multiplication by a real scalar to be
+continuous on the fibres `(ContMDiffMap.snd *ᵖ TangentSpace I) q` of the vertical tangent
+bundle, for the action of their module structure. Without other instances this is found through
+Tau Ceti's `Bundle.Pullback.instContinuousSMul`. Once Tau Ceti's `Bundle.Pullback.instSMul` of
+`TauCeti/Topology/FiberBundle/Pullback.lean` is in scope, as it is in every file that imports
+`TauCeti.Topology.FiberBundle.MapFiber` (for example through
+`SymplecticGeometry/Topology/FiberBundle/Trivialization.lean`), instance search takes that
+action instead of the module's, the two agree only after their instances are unfolded, and the
+search fails. This file therefore imports `SymplecticGeometry/Topology/VectorBundle/Pullback.lean`
+publicly, whose `Bundle.Pullback.instContinuousConstSMul` gives the continuity for the module's
+action directly; the two examples after `tangentHom_sum` check the additive structure with Tau
+Ceti's action in scope. A lower priority for Tau Ceti's `Bundle.Pullback.instSMul`, or its
+definition through the module structure where the fibres have one, would remove the conflict in
+Tau Ceti itself.
 
 It also builds such a section from a map of total spaces:
 
@@ -87,6 +105,12 @@ theorem tangentHom_sum {κ : Type*} (s : Finset κ) (A : κ → DomainDependentH
     (q : P × M) : (∑ k ∈ s, A k).tangentHom q = ∑ k ∈ s, (A k).tangentHom q :=
   map_sum (AddMonoidHom.mk' (fun B : DomainDependentHomSection I M IP P n ↦ B.tangentHom q)
     fun B B' ↦ tangentHom_add B B' q) A s
+
+/- The additive structure of the sections is found with Tau Ceti's scalar action
+`Bundle.Pullback.instSMul` on the fibres of pull-backs in scope, which this file imports. -/
+noncomputable example : AddCommGroup (DomainDependentHomSection I M IP P n) := inferInstance
+
+noncomputable example : AddCommMonoid (DomainDependentHomSection I M IP P n) := inferInstance
 
 /-- A `Cⁿ` section `A` over `P × M` of the bundle of linear maps `T_x P → T_y M`, read along a
 moving base point `b p` of `P × M` and composed on the domain side with linear maps
