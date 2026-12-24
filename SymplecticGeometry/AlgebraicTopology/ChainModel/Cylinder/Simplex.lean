@@ -271,6 +271,16 @@ theorem snd_cylinderSimplexFaceIso_apply (p : ((simplex.{u} n).face V).cylinder)
   rw [cylinderSimplexFaceIso_def, Iso.snd_cylinder_apply]
 
 @[simp]
+theorem fst_inv_cylinderSimplexFaceIso_apply (p : (simplex.{u} (V.val.card - 1)).cylinder) :
+    (inv (cylinderSimplexFaceIso n V) p).1 = inv (simplexFaceIso n V) p.1 := by
+  rw [cylinderSimplexFaceIso_def, Iso.fst_inv_cylinder_apply]
+
+@[simp]
+theorem snd_inv_cylinderSimplexFaceIso_apply (p : (simplex.{u} (V.val.card - 1)).cylinder) :
+    (inv (cylinderSimplexFaceIso n V) p).2 = p.2 := by
+  rw [cylinderSimplexFaceIso_def, Iso.snd_inv_cylinder_apply]
+
+@[simp]
 theorem cylinderSimplexFaceIso_idxIso_interval (s : ((simplex.{u} n).face V).Idx) :
     (cylinderSimplexFaceIso n V).idxIso (interval s) =
       interval ((simplexFaceIso n V).idxIso s) := by
@@ -282,15 +292,18 @@ theorem cylinderSimplexFaceIso_idxIso_atZero (s : ((simplex.{u} n).face V).Idx) 
   rw [cylinderSimplexFaceIso_def, Iso.cylinder_idxIso_atZero]
 
 /-- The map of indices of the cylinder of `simplexFaceIso n V` sends the stratum `σ × {1}` to
-`σ' × {1}`, where `σ'` is the image of `σ` under `simplexFaceVertexIso V`
-(`Iso.faceOrderIso_apply_val`). -/
+`σ' × {1}`, where `σ'` is the image of `σ` under `simplexFaceVertexIso V`. The face `σ'` is
+written with its set of vertices, so that `simp` computes them; it is
+`Iso.faceOrderIso (simplexFaceIso n V) _ _ σ`. -/
 @[simp]
 theorem cylinderSimplexFaceIso_idxIso_atOne
     (σ : Face ((simplex.{u} n).face V).triangulation.K) :
     (cylinderSimplexFaceIso n V).idxIso (atOne σ) =
-      atOne (Iso.faceOrderIso (simplexFaceIso n V) (simplexFaceVertexIso V).toEquiv
-        (simplex_e_symm_simplexFaceIso_val V) σ) := by
+      atOne ⟨σ.val.map (simplexFaceVertexIso V).toEquiv.toEmbedding,
+        Iso.faceOrderIso_apply_val (simplexFaceIso n V) (simplexFaceVertexIso V).toEquiv
+          (simplex_e_symm_simplexFaceIso_val V) σ ▸ (Iso.faceOrderIso _ _ _ σ).property⟩ := by
   rw [cylinderSimplexFaceIso_def, Iso.cylinder_idxIso_atOne]
+  exact congrArg atOne (Subtype.ext (Iso.faceOrderIso_apply_val _ _ _ σ))
 
 /-- The image of a face `σ` of the triangulation of the face of the standard simplex at `V`
 under `simplexFaceVertexIso V`, read through the increasing enumeration of `V`, is the image of
@@ -301,9 +314,8 @@ theorem map_simplexEnum_faceOrderIso_simplexFaceIso
     (Iso.faceOrderIso (simplexFaceIso n V) (simplexFaceVertexIso V).toEquiv
         (simplex_e_symm_simplexFaceIso_val V) σ).val.map (simplexEnum V).toEmbedding =
       σ.val.map ((simplex.{u} n).faceVertexEmb V) := by
-  rw [Iso.faceOrderIso_apply_val, Finset.map_map]
-  exact congrArg (Finset.map · σ.val)
-    (Function.Embedding.ext (simplexEnum_simplexFaceVertexIso V))
+  rw [Iso.faceOrderIso_apply_val, Finset.map_map,
+    toEmbedding_simplexFaceVertexIso_trans_simplexEnum]
 
 @[simp]
 theorem cylinderSimplexFaceIso_idxIso_symm_interval (s : (simplex.{u} (V.val.card - 1)).Idx) :
@@ -317,16 +329,24 @@ theorem cylinderSimplexFaceIso_idxIso_symm_atZero (s : (simplex.{u} (V.val.card 
       atZero ((simplexFaceIso n V).idxIso.symm s) := by
   rw [cylinderSimplexFaceIso_def, Iso.cylinder_idxIso_symm_atZero]
 
+/-- The inverse of the map of indices of the cylinder of `simplexFaceIso n V` sends the stratum
+`τ × {1}` to `τ' × {1}`, where `τ'` is the image of `τ` under the inverse of
+`simplexFaceVertexIso V`. The face `τ'` is written with its set of vertices, so that `simp`
+computes them; it is `(Iso.faceOrderIso (simplexFaceIso n V) _ _).symm τ`. -/
 @[simp]
 theorem cylinderSimplexFaceIso_idxIso_symm_atOne
     (τ : Face (simplex.{u} (V.val.card - 1)).triangulation.K) :
     (cylinderSimplexFaceIso n V).idxIso.symm (atOne τ) =
-      atOne ((Iso.faceOrderIso (simplexFaceIso n V) (simplexFaceVertexIso V).toEquiv
-        (simplex_e_symm_simplexFaceIso_val V)).symm τ) := by
+      atOne ⟨τ.val.map (simplexFaceVertexIso V).toEquiv.symm.toEmbedding,
+        Iso.faceOrderIso_symm_apply_val (simplexFaceIso n V) (simplexFaceVertexIso V).toEquiv
+          (simplex_e_symm_simplexFaceIso_val V) τ ▸
+          ((Iso.faceOrderIso _ _ _).symm τ).property⟩ := by
   rw [cylinderSimplexFaceIso_def, Iso.cylinder_idxIso_symm_atOne]
+  exact congrArg atOne (Subtype.ext (Iso.faceOrderIso_symm_apply_val _ _ _ τ))
 
-/-! `simp` computes the coordinates of the image of a point under `cylinderSimplexFaceIso n V`,
-and the weights of the first one. -/
+/-! `simp` computes the coordinates of the image of a point under `cylinderSimplexFaceIso n V`
+and under its inverse, the weights of the first one, and the vertices of the image of a stratum
+`σ × {1}` and of its preimage. -/
 
 example (p : ((simplex.{u} n).face V).cylinder) (i : ULift.{u} (Fin (V.val.card - 1 + 1))) :
     Convexity.StdSimplex.weights (cylinderSimplexFaceIso n V p).1 i =
@@ -335,6 +355,26 @@ example (p : ((simplex.{u} n).face V).cylinder) (i : ULift.{u} (Fin (V.val.card 
 
 example (p : ((simplex.{u} n).face V).cylinder) : (cylinderSimplexFaceIso n V p).2 = p.2 := by
   simp
+
+example (p : (simplex.{u} (V.val.card - 1)).cylinder) :
+    (inv (cylinderSimplexFaceIso n V) p).2 = p.2 := by
+  simp
+
+example (p : (simplex.{u} (V.val.card - 1)).cylinder) :
+    (inv (cylinderSimplexFaceIso n V) p).1.val = Convexity.StdSimplex.map (simplexEnum V) p.1 := by
+  simp
+
+example (σ : Face ((simplex.{u} n).face V).triangulation.K)
+    (τ : Face (simplex.{u} (V.val.card - 1)).triangulation.K) :
+    (cylinderSimplexFaceIso n V).idxIso (atOne σ) = atOne τ ↔
+      τ.val = σ.val.map (simplexFaceVertexIso V).toEquiv.toEmbedding := by
+  simp [Subtype.ext_iff, eq_comm]
+
+example (τ : Face (simplex.{u} (V.val.card - 1)).triangulation.K)
+    (σ : Face ((simplex.{u} n).face V).triangulation.K) :
+    (cylinderSimplexFaceIso n V).idxIso.symm (atOne τ) = atOne σ ↔
+      σ.val = τ.val.map (simplexFaceVertexIso V).toEquiv.symm.toEmbedding := by
+  simp [Subtype.ext_iff, eq_comm]
 
 end PLCell
 
