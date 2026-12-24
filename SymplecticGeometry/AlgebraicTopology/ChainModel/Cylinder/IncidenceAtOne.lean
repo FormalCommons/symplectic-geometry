@@ -86,7 +86,6 @@ private theorem card_eq_of_cylinder_dim_interval_top_eq {σ : Face X.triangulati
   have := (X.triangulation.K.isRelLowerSet_faces.prop_of_mem σ.property).card_pos
   omega
 
-open Classical in
 /-- **The incidence map of the cylinder at `σ × {1}`, on vertices.** For a top simplex `σ` of the
 triangulation of `X` and an orientation `z` of `X`, the incidence map of `X.cylinder` from
 `interval ⊤` to `atOne σ` sends the orientation `z ⊠ [0, 1]`
@@ -103,6 +102,7 @@ theorem toFinsetFinsupp_incidence_orientationCylinderInterval_atOne
         (X.cylinder.incidence hlt hdim (X.orientationCylinderInterval ⊤ z)).val =
       Finsupp.single (σ.val.image fun a => toLex (a, (1 : Fin 2)))
         ((-1 : ℤ) ^ X.dim ⊤ * toFinsetFinsupp ℤ (X.dim ⊤) z.val σ.val) := by
+  classical
   have hσ := card_eq_of_cylinder_dim_interval_top_eq hdim
   set f := toFinsetFinsupp ℤ (X.dim ⊤) z.val
   -- The part of `f` on the simplex `σ` is its coefficient there.
