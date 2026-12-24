@@ -665,10 +665,9 @@ theorem isSmoothCylinder_rectangleTrans
     IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop x.val t) (fun t : ℝ ↦ R.point c t)
       (rectangleTrans u fun q ↦ ℓ q.1) :=
   (Floer.IsSmoothBasedCap.isSmoothCylinder_periodicSolutionLoop hu).trans
-    (IsSmoothCylinder.mk (hℓ.comp contDiff_fst.contMDiff) (fun _ ↦ hℓ₀)
-      (fun t _ ↦ by rw [hℓ₁, R.point_apply_eq_of_const c hc (t : AddCircle (1 : ℝ))])
-      fun _ _ ↦ rfl)
-    fun t ↦ (hu.apply_one_eq_apply_zero (TauCeti.Floer.isSmoothBasedCap_refl _) t).trans hℓ₀.symm
+    (isSmoothCylinder_comp_fst hℓ (fun _ ↦ hℓ₀)
+      fun t _ ↦ by rw [hℓ₁, R.point_apply_eq_of_const c hc (t : AddCircle (1 : ℝ))])
+    fun t ↦ (hu.apply_one_eq t).trans hℓ₀.symm
 
 /-- **A capping from a smooth based cap and a continuous curve.** Let `x` be a solution of `c`,
 `u` a smooth based cap of its loop (`TauCeti.Floer.IsSmoothBasedCap`), centred at `x 0`, and `ℓ` a
@@ -1165,10 +1164,9 @@ theorem cylinderConleyZehnderIndex_rectangleTrans (hc : c.ContainsConst)
       (fun _ ↦ x.val.val 0) u :=
     Floer.IsSmoothBasedCap.isSmoothCylinder_periodicSolutionLoop hu
   have hv : IsSmoothCylinder I (fun _ ↦ x.val.val 0) (fun _ ↦ R.point c 0) (ℓ ∘ Prod.fst) :=
-    IsSmoothCylinder.mk (hℓ.comp contDiff_fst.contMDiff) (fun _ ↦ hℓ₀) (fun _ _ ↦ hℓ₁)
-      fun _ _ ↦ rfl
+    isSmoothCylinder_comp_fst hℓ (fun _ ↦ hℓ₀) fun _ _ ↦ hℓ₁
   have huv (t : ℝ) : u (1, t) = (ℓ ∘ Prod.fst) (0, t) :=
-    (hu.apply_one_eq_apply_zero (TauCeti.Floer.isSmoothBasedCap_refl _) t).trans hℓ₀.symm
+    (hu.apply_one_eq t).trans hℓ₀.symm
   have hΦ : Continuous fun q : unitInterval ×
       TangentSpace I (periodicSolutionLoop x.val ((0 : ℝ) : AddCircle (1 : ℝ))) ↦
         (⟨periodicSolutionLoop x.val ((q.1 : ℝ) : AddCircle (1 : ℝ)),
