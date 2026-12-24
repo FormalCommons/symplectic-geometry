@@ -62,6 +62,8 @@ of its ancestors (`TauCeti.exists_isAncestor_parent_eq_none`,
   root's sphere is not a node point.
 * `SymplecticGeometry.Floer.BubbleLevelTree.isTree_serreGraph_nodeData`: the components and
   nodes form a tree.
+* `SymplecticGeometry.Floer.BubbleLevelTree.specialPoints_treeCurve`: the special points of the
+  sphere of a level are its point `∞` and the points `w` of its children.
 * `SymplecticGeometry.Floer.BubbleLevelTree.lift_mk`,
   `SymplecticGeometry.Floer.BubbleLevelTree.continuous_lift`: that map reads as the given map on
   the sphere of each level, and is continuous when they are.
@@ -287,6 +289,33 @@ sphere. -/
 theorem marking_point_treeCurve (l : Option Empty) :
     T.treeCurve.marking.point l = ⟨T.root, ∞⟩ :=
   (rfl)
+
+/-- **The special points of the sphere of a level `a`** in the tree of spheres of a rooted tree of
+levels are its point `∞`, which is the point of the node to its parent or, at the root, the mark,
+and the points `w b` of the children `b` of `a`, the points of their nodes. -/
+theorem specialPoints_treeCurve (a : T.ι) :
+    T.treeCurve.marking.specialPoints a =
+      insert ∞ ((fun b ↦ ((equivRealProdCLM.symm (T.w b) : ℂ) : OnePoint ℂ)) ''
+        {b | T.parent b = some a}) := by
+  ext z
+  rw [Marking.mem_specialPoints_iff, mem_flagPointSet]
+  simp only [mem_insert_iff, mem_image, mem_ofPred_eq]
+  constructor
+  · rintro (⟨f, h | h⟩ | ⟨-, h⟩)
+    · rw [fstPoint_def, Sigma.mk.injEq, nodeData_fstPt, heq_eq_eq] at h
+      exact .inr ⟨f.val, nodeData_fst_eq_iff.1 h.1.symm, h.2.symm⟩
+    · rw [sndPoint_def, Sigma.mk.injEq, nodeData_sndPt, heq_eq_eq] at h
+      exact .inl h.2
+    · rw [Sigma.mk.injEq, heq_eq_eq] at h
+      exact .inl h.2.symm
+  · rintro (rfl | ⟨b, hb, rfl⟩)
+    · by_cases ha : a = T.root
+      · exact .inr ⟨none, by rw [ha]⟩
+      · refine .inl ⟨⟨a, ha⟩, .inr ?_⟩
+        rw [sndPoint_def, nodeData_snd, nodeData_sndPt]
+    · have hb' : b ≠ T.root := fun h ↦ by simp [h] at hb
+      refine .inl ⟨⟨b, hb'⟩, .inl ?_⟩
+      rw [fstPoint_def, nodeData_fstPt, nodeData_fst_eq_iff.2 hb]
 
 end BubbleLevelTree
 
