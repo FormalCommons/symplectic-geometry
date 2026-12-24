@@ -78,6 +78,15 @@ theorem flowLineHamiltonian_apply (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n
     (y : M) : σ.flowLineHamiltonian ℓ z y = -σ.H (ℓ.curve z.1) z.2 y := by
   simp only [flowLineHamiltonian_def, Pi.neg_apply]
 
+/-- Along the flow line through a point `c` of the simplex, the Hamiltonian at `(s, t)` is minus
+that of the family at `Floer.SimplexFlowLine.curveThrough s c`, the point that the flow reaches
+from `c` at time `s`. -/
+theorem flowLineHamiltonian_through (σ : JHSimplex ω n) (s t : ℝ) {c : Fin n → ℝ}
+    (hc : c ∈ orderPolytope (Fin n)) :
+    σ.flowLineHamiltonian (SimplexFlowLine.through c hc) (s, t) =
+      -σ.H (SimplexFlowLine.curveThrough s c) t := by
+  rw [flowLineHamiltonian_def, SimplexFlowLine.curveThrough_of_mem s hc]
+
 /-- The Hamiltonian along a flow line has period `1` in time. -/
 theorem flowLineHamiltonian_add_one (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n) (s t : ℝ) :
     σ.flowLineHamiltonian ℓ (s, t + 1) = σ.flowLineHamiltonian ℓ (s, t) := by
