@@ -47,7 +47,8 @@ value (`Floer.hasDerivAt_simplexFlowCoord_right`); this derivative tends to `0` 
 * `Floer.flowOf_simplexFlowField`: on the simplex, the maximal flow of `Floer.simplexFlowField n`
   is `Floer.simplexFlow n`.
 * `Floer.continuousOn_simplexFlow`, `Floer.contDiffOn_simplexFlow`: the flow is jointly
-  continuous and smooth on `ℝ` times the simplex.
+  continuous and smooth on `ℝ` times the simplex; `Floer.contDiffOn_simplexFlow_apply`: at a
+  fixed time, it is smooth on the simplex.
 
 ## References
 
@@ -406,6 +407,12 @@ theorem contDiffOn_simplexFlow (n : ℕ) (k : ℕ∞) :
   rw [← contMDiffOn_iff_contDiffOn, modelWithCornersSelf_prod, ← chartedSpaceSelf_prod]
   exact (h.of_le (by exact_mod_cast le_top)).congr
     fun p hp ↦ (flowOf_simplexFlowField p.1 hp.2).symm
+
+/-- At a fixed time `s`, the flow on the simplex is smooth in the point of the simplex. -/
+theorem contDiffOn_simplexFlow_apply (n : ℕ) (k : ℕ∞) (s : ℝ) :
+    ContDiffOn ℝ k (simplexFlow n s) (orderPolytope (Fin n)) :=
+  (contDiffOn_simplexFlow n k).comp (contDiffOn_const.prodMk contDiffOn_id)
+    fun _ hx ↦ ⟨mem_univ s, hx⟩
 
 /-- The flow on the simplex is jointly continuous in the time and the point of the simplex. -/
 theorem continuousOn_simplexFlow (n : ℕ) :
