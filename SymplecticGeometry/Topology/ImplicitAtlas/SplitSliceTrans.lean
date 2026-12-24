@@ -164,13 +164,11 @@ noncomputable def regLocusSliceSplitFstHom :
           ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom g₁)
               (g := TopCat.ofHom (ContinuousMap.subtypeVal h.fstSlice))
               (h := TopCat.ofHom (ContinuousMap.subtypeVal W) ≫ TopCat.ofHom f)
-              (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
-                𝒜.subtypeVal_comp_regLocusSplitTraceToFstSlice hIJ hJK])).hom.app oK ≫
+              (𝒜.ofHom_regLocusSplitTraceToFstSlice_comp_subtypeVal hIJ hJK)).hom.app oK ≫
             (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom g₂)
               (g := TopCat.ofHom (ContinuousMap.subtypeVal C₂))
               (h := TopCat.ofHom (ContinuousMap.subtypeVal W) ≫ TopCat.ofHom f)
-              (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
-                𝒜.subtypeVal_comp_regLocusSplitTraceToRegLocusSlice hIJ hJK])).inv.app
+              (𝒜.ofHom_regLocusSplitTraceToRegLocusSlice_comp_subtypeVal hIJ hJK)).inv.app
               oK) ≫
         (TopCat.Sheaf.pullbackSheafComposeIso (ihom Λ₁) (TopCat.ofHom g₂)).inv.app
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
@@ -237,13 +235,11 @@ theorem regLocusSliceSplitFstHom_def :
               ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom g₁)
                   (g := TopCat.ofHom (ContinuousMap.subtypeVal h.fstSlice))
                   (h := TopCat.ofHom (ContinuousMap.subtypeVal W) ≫ TopCat.ofHom f)
-                  (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
-                    𝒜.subtypeVal_comp_regLocusSplitTraceToFstSlice hIJ hJK])).hom.app oK ≫
+                  (𝒜.ofHom_regLocusSplitTraceToFstSlice_comp_subtypeVal hIJ hJK)).hom.app oK ≫
                 (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom g₂)
                   (g := TopCat.ofHom (ContinuousMap.subtypeVal C₂))
                   (h := TopCat.ofHom (ContinuousMap.subtypeVal W) ≫ TopCat.ofHom f)
-                  (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
-                    𝒜.subtypeVal_comp_regLocusSplitTraceToRegLocusSlice hIJ hJK])).inv.app
+                  (𝒜.ofHom_regLocusSplitTraceToRegLocusSlice_comp_subtypeVal hIJ hJK)).inv.app
                   oK) ≫
             (TopCat.Sheaf.pullbackSheafComposeIso (ihom Λ₁) (TopCat.ofHom g₂)).inv.app
               ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
@@ -486,10 +482,8 @@ theorem regLocusSliceSplitFstHom_comp_pullbackCompIsoOfEq_hom_app :
     h.ofHom_sndSliceHomeomorph_symm_comp_subtypeVal
     (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
       𝒜.regLocusSplitTraceToFstSlice_comp_regLocusSliceToRegLocusSplitTrace hIJ hJK])
-    (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
-      𝒜.subtypeVal_comp_regLocusSplitTraceToFstSlice hIJ hJK])
-    (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
-      𝒜.subtypeVal_comp_regLocusSplitTraceToRegLocusSlice hIJ hJK])
+    (𝒜.ofHom_regLocusSplitTraceToFstSlice_comp_subtypeVal hIJ hJK)
+    (𝒜.ofHom_regLocusSplitTraceToRegLocusSlice_comp_subtypeVal hIJ hJK)
     (by rw [𝒜.ofHom_regLocusSlicePreimageHomeomorph_comp_subtypeVal, ← TopCat.ofHom_comp,
       𝒜.regLocusSplitTraceToRegLocusSlice_comp_regLocusSliceToRegLocusSplitTrace])
     (𝒜.ofHom_regLocusSlicePreimageHomeomorph_comp_subtypeVal hIJ hJK) rfl _ _ _

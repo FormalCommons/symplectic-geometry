@@ -53,7 +53,7 @@ cubical cross product.
 * [S. Eilenberg and J. A. Zilber, *On products of complexes*][EilenbergZilber1953],
   Amer. J. Math. 75 (1953).
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.2
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 3.B (the relative cross product).
 -/
 
