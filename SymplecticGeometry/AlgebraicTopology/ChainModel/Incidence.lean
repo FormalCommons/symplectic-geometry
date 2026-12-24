@@ -72,6 +72,8 @@ and of their chains without fixing a sign.
   `SymplecticGeometry.PLCell.incidence_apply`: the incidence map is the restricted boundary.
 * `SymplecticGeometry.PLCell.stdSimplex_incidence`: for faces `V ⊂ W` of a standard simplex with
   `W = insert v V`, it sends the cell of `W` to `(-1) ^ #{j ∈ W | j < v}` times the cell of `V`.
+  `SymplecticGeometry.PLCell.stdSimplex_incidence_stdSimplexOrientation` states this with the
+  standard generators `SymplecticGeometry.PLCell.stdSimplexOrientation`.
 * `SymplecticGeometry.PLCell.sum_filter_flagFaceSum_toFinsetFinsupp`: for a family of strata
   below `s`, the parts of `∂z` on their subcomplexes add up to its part on their union, since
   each face of `∂z` lies on exactly one stratum of codimension one in `s`.
@@ -608,6 +610,20 @@ theorem stdSimplex_incidence {V W : (stdSimplex ι).Idx} (hVW : V < W)
     · exact hv ((mem_simplex.mp hρV).2 (mem_erase.mpr ⟨hwv.symm, hvW⟩))
   · rfl
 
+/-- For faces `V ⊂ W` of the standard simplex with `W = insert v V`, the incidence map sends the
+standard generator of the orientation module of `W` to `(-1) ^ #{j ∈ W | j < v}` times that of
+`V`. -/
+theorem stdSimplex_incidence_stdSimplexOrientation {V W : (stdSimplex ι).Idx} (hVW : V < W)
+    (hdim : (stdSimplex ι).dim W = (stdSimplex ι).dim V + 1) {v : ι} (hv : v ∉ V.val)
+    (hW : W.val = insert v V.val) :
+    (stdSimplex ι).incidence hVW hdim (stdSimplexOrientation W) =
+      (-1 : ℤ) ^ #{j ∈ W.val | j < v} • stdSimplexOrientation V := by
+  have hW' : stdSimplexOrientation W = ⟨_, (stdSimplex_orientation W).ge
+      (Submodule.mem_span_singleton_self _)⟩ := Subtype.ext (coe_stdSimplexOrientation W)
+  refine Subtype.ext ?_
+  rw [hW', Submodule.coe_smul, coe_stdSimplexOrientation]
+  exact stdSimplex_incidence hVW hdim hv hW
+
 /-- In the standard simplex, if `W = insert a (insert b V)` with `a ≠ b` not in `V`, the faces
 strictly between `V` and `W` are `insert a V` and `insert b V`. -/
 theorem stdSimplex_mem_Ioo_iff {V W t : (stdSimplex ι).Idx} {a b : ι}
@@ -634,22 +650,17 @@ example {V W : (stdSimplex ι).Idx} {a b : ι} (hab : a ≠ b) (ha : a ∉ V.val
   have h₁ : Va ∈ Set.Ioo V W := (stdSimplex_mem_Ioo_iff hab ha hb hW).mpr (Or.inl rfl)
   have h₂ : Vb ∈ Set.Ioo V W := (stdSimplex_mem_Ioo_iff hab ha hb hW).mpr (Or.inr rfl)
   have hne : Va ≠ Vb := fun h => haVb (h ▸ mem_insert_self a V.val)
-  -- The generator of the orientation module of a face, with coefficient `1` on its top cell.
-  let g : ∀ U : (stdSimplex ι).Idx, (stdSimplex ι).orientation U := fun U =>
-    ⟨_, (stdSimplex_orientation U).ge (Submodule.mem_span_singleton_self _)⟩
-  have e : ∀ {U U' : (stdSimplex ι).Idx} (hUU' : U < U') (hd) {v : ι}
-      (_ : v ∉ U.val) (_ : U'.val = insert v U.val),
-      (stdSimplex ι).incidence hUU' hd (g U') = (-1 : ℤ) ^ #{j ∈ U'.val | j < v} • g U :=
-    fun hUU' hd _ hv hU' => Subtype.ext (by
-      rw [Submodule.coe_smul]
-      exact stdSimplex_incidence hUU' hd hv hU')
   have key := incidence_comp_incidence_eq_neg hdim h₁ h₂ hne
-    (fun t ht => ((stdSimplex_mem_Ioo_iff hab ha hb hW).mp ht).imp Subtype.ext Subtype.ext) (g W)
-  rw [e h₁.2 _ hbVa (hW.trans (insert_comm a b V.val)), map_zsmul, e h₁.1 _ ha rfl,
-    e h₂.2 _ haVb hW, map_zsmul, e h₂.1 _ hb rfl, smul_smul, smul_smul, ← neg_smul] at key
-  refine smul_left_injective ℤ (fun h => ?_) key
-  have := congrArg (fun x : (stdSimplex ι).orientation V => x.val) h
-  simp [g] at this
+    (fun t ht => ((stdSimplex_mem_Ioo_iff hab ha hb hW).mp ht).imp Subtype.ext Subtype.ext)
+    (stdSimplexOrientation W)
+  rw [stdSimplex_incidence_stdSimplexOrientation h₁.2 _ hbVa (hW.trans (insert_comm a b V.val)),
+    map_zsmul, stdSimplex_incidence_stdSimplexOrientation h₁.1 _ ha rfl,
+    stdSimplex_incidence_stdSimplexOrientation h₂.2 _ haVb hW, map_zsmul,
+    stdSimplex_incidence_stdSimplexOrientation h₂.1 _ hb rfl, smul_smul, smul_smul,
+    ← neg_smul] at key
+  have hne0 : stdSimplexOrientation V ≠ 0 := fun h =>
+    one_ne_zero (zsmul_stdSimplexOrientation_eq_zero_iff.mp ((one_smul ℤ _).trans h))
+  exact smul_left_injective ℤ hne0 key
 
 end StdSimplex
 
