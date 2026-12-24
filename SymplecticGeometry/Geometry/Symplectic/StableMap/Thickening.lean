@@ -334,6 +334,13 @@ variable (u : SmoothNodalMap I M g n β) (p : P) (hu : ∀ z, delbar (Jfam p) u.
 theorem ofDelbarEqZero_toSmoothNodalMap : (ofDelbarEqZero u p hu A d).toSmoothNodalMap = u :=
   (rfl)
 
+theorem ofDelbarEqZero_curve : (ofDelbarEqZero u p hu A d).curve = u.curve :=
+  (rfl)
+
+@[simp]
+theorem ofDelbarEqZero_u : (ofDelbarEqZero u p hu A d).u = u.u :=
+  (rfl)
+
 @[simp]
 theorem ofDelbarEqZero_p : (ofDelbarEqZero u p hu A d).p = p :=
   (rfl)
@@ -367,6 +374,13 @@ variable (x : StableMap Jfam g n β) (A : Finset (Datum I M g n))
 
 @[simp]
 theorem ofStableMap_toSmoothNodalMap : (ofStableMap x A d).toSmoothNodalMap = x.toSmoothNodalMap :=
+  (rfl)
+
+theorem ofStableMap_curve : (ofStableMap x A d).curve = x.curve :=
+  (rfl)
+
+@[simp]
+theorem ofStableMap_u : (ofStableMap x A d).u = x.u :=
   (rfl)
 
 @[simp]
@@ -1250,6 +1264,13 @@ variable (u : SmoothNodalMap I M g n β) (p : P) (hu : ∀ z, delbar (Jfam p) u.
   (b : ∀ α : A, α.val.chart.B)
   (φ : ∀ α : A, AuxiliaryIso 𝓘(ℂ) ∞ (m' α) (α.val.chart.fibre (b α)).marking)
 
+/-- The thickened map with vector `0` extends the presented map with vector `0` of its
+presentations. -/
+theorem ofDelbarEqZero_toPresentedMap :
+    (ofDelbarEqZero u p hu A hT m' hm₁ hm₂ b φ).toPresentedMap =
+      PresentedMap.ofDelbarEqZero u p hu A fun α ↦ ⟨m' α, hm₁ α, b α, φ α⟩ :=
+  (rfl)
+
 @[simp]
 theorem ofDelbarEqZero_toSmoothNodalMap :
     (ofDelbarEqZero u p hu A hT m' hm₁ hm₂ b φ).toSmoothNodalMap = u :=
@@ -1310,6 +1331,13 @@ variable (x : StableMap Jfam g n β) (A : Finset (Datum I M g n))
   (hm₂ : ∀ α, Set.range (fun k ↦ (m' α).point (.inr k)) = transversePoints x.u α.val.divisor)
   (b : ∀ α : A, α.val.chart.B)
   (φ : ∀ α : A, AuxiliaryIso 𝓘(ℂ) ∞ (m' α) (α.val.chart.fibre (b α)).marking)
+
+/-- The thickened map of a stable map extends the presented map of the stable map with its
+presentations. -/
+theorem ofStableMap_toPresentedMap :
+    (ofStableMap x A hT m' hm₁ hm₂ b φ).toPresentedMap =
+      PresentedMap.ofStableMap x A fun α ↦ ⟨m' α, hm₁ α, b α, φ α⟩ :=
+  (rfl)
 
 @[simp]
 theorem ofStableMap_toSmoothNodalMap :
