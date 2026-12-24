@@ -193,6 +193,7 @@ theorem hasDerivAt_sectionInChart_sphereMarkTerms (z : OnePoint ℂ) :
           (fun k ↦ by rw [v.flowLine_zero]) z' (γ 0)
       have hL0 : L 0 = 0 := by
         ext f u
+        -- the value of the composite at `u`, typed by the tangent spaces, which `rw` needs
         change T (γ 0) (x.markTerm w α f (v.u 0) (x.domain.simplexCoord (v.flowLine 0)) z'
           (γ 0) u) = 0
         rw [hm0]
@@ -213,6 +214,7 @@ theorem hasDerivAt_sectionInChart_sphereMarkTerms (z : OnePoint ℂ) :
           exact ContinuousLinearMap.ext fun _ ↦ rfl
       · simp only [Dα, TrajectoryDomain.segmentSphereTerm_of_mem _ hvs]
         refine ContinuousLinearMap.ext fun u ↦ ?_
+        -- the value of the composite at `u`, typed by the tangent spaces, which `rw` needs
         change T (γ 0) (x.markTerm w α (v.e 0 α) (v.u 0) (x.domain.simplexCoord (v.flowLine 0))
           z' (γ 0) u) = 0
         rw [hm0]
