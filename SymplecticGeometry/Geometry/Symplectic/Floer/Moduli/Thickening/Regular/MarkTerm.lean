@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.ChartDisplacement
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.ExtraMark
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIsoDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Periodic
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackTangentBundle
 
 /-!
 # The regular locus of thickened Floer trajectories: the mark corrections and the regular terms
@@ -92,6 +93,11 @@ many values: `u` at the point and at the extra marks, `s` at the extra marks. Fo
   `(s, t) ↦ e^{2π(s + i t)}`. They vanish off the
   segment of `α`, and on it are the frozen term plus the mark term (`regCylinderTerm_of_mem`,
   `regSphereTerm_of_mem`).
+
+The reading on a sphere of the mark term in a direction is smooth in the tangent vector and the
+target point together (`contMDiff_segmentSphereTerm_markTermIn_tangentBundle`). On the segment
+this is `SymplecticGeometry.CurveChart.contMDiff_pullbackIsoDeriv_comp_mfderiv_tangentBundle`,
+which states it once for the charts of stable curves, and off the segment the reading vanishes.
 
 Where `u` and `s` agree with `x.u` and the simplex coordinate of `x` at the extra marks,
 both displacements vanish (`chartDisplacement_self`), so the mark terms vanish
@@ -802,6 +808,33 @@ theorem sphereOperatorOfTerms_regSphereTerm_eq_zero {v : x.domain.V}
       (fun α ↦ x.regSphereTerm w α (x.e α) x.u (x.domain.simplexCoord x.flowLine) hv z) = 0 := by
   simp only [regSphereTerm_self]
   exact x.sphereOperatorOfTerms_eq_zero v hv z
+
+/-- **The reading of a mark term on a sphere is smooth in the point and the target point.** On a
+component `a` of the domain of `x`, the map that sends a tangent vector `v` at `z` and a point
+`q` of `M` to the value on `v` of the reading on `a` (`TrajectoryDomain.segmentSphereTerm`) of
+the mark terms `ThickenedTrajectory.markTermIn x w α e · q d` is smooth from `T(OnePoint ℂ) × M`
+to `TM`. -/
+theorem contMDiff_segmentSphereTerm_markTermIn_tangentBundle (e : α.val.2.E)
+    (d : Fin α.val.2.r → ℂ) (a : x.domain.V) :
+    ContMDiff (𝓘(ℝ, ℂ).tangent.prod I) I.tangent (⊤ : ℕ∞)
+      fun p : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ) × M ↦
+        (⟨p.2, x.domain.segmentSphereTerm (x.start_lt_stop α)
+          (fun z' ↦ (x.markTermIn w α e z' p.2 d).toLinearMap) a p.1.proj p.1.snd⟩ :
+            TangentBundle I M) := by
+  by_cases hvs : a ∈ x.domain.segmentSet (x.start α) (x.stop α)
+  · refine (α.val.2.chart.contMDiff_pullbackIsoDeriv_comp_mfderiv_tangentBundle
+      (α.val.2.chart.perturbationForms_le_smoothRelativeForms (α.val.2.perturbation e).property)
+      (α.val.2.chart.perturbationForms_le_relativeFormsVanishingNear_nodes
+        (α.val.2.perturbation e).property) (w α) (x.φ α) ⟨a, hvs⟩ d).congr fun p ↦ ?_
+    rw [TrajectoryDomain.segmentSphereTerm_of_mem _ hvs, ContinuousLinearMap.coe_coe,
+      markTermIn_apply]
+    -- The two sides print alike and differ only in implicit instance arguments, which `rw` does
+    -- not identify.
+    with_reducible_and_instances rfl
+  · refine ((Bundle.contMDiff_zeroSection ℝ (TangentSpace I)).comp contMDiff_snd).congr
+      fun p ↦ ?_
+    rw [TrajectoryDomain.segmentSphereTerm_of_notMem _ hvs]
+    simp only [Function.comp_apply, Bundle.zeroSection, LinearMap.zero_apply]
 
 end ThickenedTrajectory
 

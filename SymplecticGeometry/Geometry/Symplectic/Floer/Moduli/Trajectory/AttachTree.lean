@@ -49,16 +49,16 @@ two glued curves cover the new one and meet only at the new node, by
 image of the class of `z` by `TauCeti.NodalGluing.range_inlClutchMap_inter_range_inrClutchMap`.
 So the punctured domain of `D` and the glued curve of `T` cover the new punctured domain, and
 their images meet only at the image of the class of `z`, which follows from
-`attachTreeMap_eq_attachTreeInrMap_iff`.
+`attachTreeInlMap_eq_attachTreeInrMap_iff`.
 
 ## Main definitions
 
 * `SymplecticGeometry.Floer.TrajectoryDomain.attachTreeCurve`: the tree of spheres obtained by
   gluing `T` to `D` at the point `z` of `v`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.attachTree`: the same, as a trajectory domain.
-* `SymplecticGeometry.Floer.TrajectoryDomain.attachTreeMap`: the inclusion of the glued curve of
+* `SymplecticGeometry.Floer.TrajectoryDomain.attachTreeInlMap`: the inclusion of the glued curve of
   `D` into that of `D.attachTree hz T`, and
-  `SymplecticGeometry.Floer.TrajectoryDomain.attachTreePunctured`: its restriction to the
+  `SymplecticGeometry.Floer.TrajectoryDomain.attachTreeInlPunctured`: its restriction to the
   punctured domains.
 * `SymplecticGeometry.Floer.TrajectoryDomain.attachTreeInrMap`: the inclusion of the glued curve
   of `T` into that of `D.attachTree hz T`, and
@@ -79,21 +79,30 @@ their images meet only at the image of the class of `z`, which follows from
   `SymplecticGeometry.Floer.TrajectoryDomain.attachmentPoint_attachTree_inr_of_notMem_range`: the
   components of `T` are not cylinders, and are attached to the cylinder of `v`, at `z` if `v` is
   a cylinder and at the point of attachment of `v` otherwise.
-* `SymplecticGeometry.Floer.TrajectoryDomain.attachTreeMap_mk_eq_mk_marking_point_none`: the
+* `SymplecticGeometry.Floer.TrajectoryDomain.attachTreeInlMap_mk_eq_mk_marking_point_none`: the
   point `z` of `v` is glued to the mark of `T`.
-* `SymplecticGeometry.Floer.TrajectoryDomain.attachTreePunctured_cylinderPoint` and
-  `SymplecticGeometry.Floer.TrajectoryDomain.attachTreePunctured_spherePoint`: the map of
+* `SymplecticGeometry.Floer.TrajectoryDomain.attachTreeInlPunctured_cylinderPoint` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.attachTreeInlPunctured_spherePoint`: the map of
   punctured domains is compatible with `cylinderPoint` and `spherePoint`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.attachTreeInrMap_mk_marking_point_none` and
   `SymplecticGeometry.Floer.TrajectoryDomain.attachTreeInrPunctured_mk`: the mark of `T` goes to
   the image of the class of `z`, and the map from the glued curve of `T` is compatible with
   `spherePoint`.
-* `SymplecticGeometry.Floer.TrajectoryDomain.range_attachTreeMap_union_range_attachTreeInrMap`,
-  `SymplecticGeometry.Floer.TrajectoryDomain.attachTreeMap_eq_attachTreeInrMap_iff` and the
-  lemmas `range_attachTreePunctured_union_range_attachTreeInrPunctured` and
-  `range_attachTreePunctured_inter_range_attachTreeInrPunctured` (in the same namespace): the two
+* `SymplecticGeometry.Floer.TrajectoryDomain.range_attachTreeInlMap_union_range_attachTreeInrMap`,
+  `SymplecticGeometry.Floer.TrajectoryDomain.attachTreeInlMap_eq_attachTreeInrMap_iff` and the
+  lemmas `range_attachTreeInlPunctured_union_range_attachTreeInrPunctured` and
+  `range_attachTreeInlPunctured_inter_range_attachTreeInrPunctured` (in the same namespace): the two
   pieces cover the glued curve and the punctured domain of the new domain, and meet only at the
   image of the class of `z`.
+
+## Implementation notes
+
+In `simp` normal form, a point sent by `attachTreeInlPunctured` or `attachTreeInrPunctured`
+and seen in the glued curve is its image under `attachTreeInlMap` or `attachTreeInrMap`:
+`coe_attachTreeInlPunctured` and `coe_attachTreeInrPunctured` are simp lemmas, as are the
+`coe_*` lemmas of the restricted maps of `Trajectory/Concat.lean`. The points `cylinderPoint`
+and `spherePoint` stay as they are, since their API is stated on them (`coe_cylinderPoint` and
+`coe_spherePoint` in `Trajectory/Coordinates.lean` are not simp lemmas).
 
 ## References
 
@@ -321,101 +330,126 @@ theorem attachmentPoint_attachTree_inr_of_notMem_range (hv : v ∉ range D.cylin
 /-- **The glued curve of `D` in the attached domain**: Tau Ceti's inclusion
 `TauCeti.NodalGluing.inlClutchMap` of the first curve into a clutching, which sends the class of
 a point of a component `u` of `D` to the class of the same point of `.inl u`
-(`attachTreeMap_mk`). -/
-def attachTreeMap : GluedCurve D.data → GluedCurve (D.attachTree hz T).data :=
+(`attachTreeInlMap_mk`). -/
+def attachTreeInlMap : GluedCurve D.data → GluedCurve (D.attachTree hz T).data :=
   inlClutchMap (X := fun _ ↦ OnePoint ℂ) T.data (D.markAt v z hz).marking T.marking
 
-theorem attachTreeMap_def : D.attachTreeMap hz T =
+theorem attachTreeInlMap_def : D.attachTreeInlMap hz T =
     inlClutchMap (X := fun _ ↦ OnePoint ℂ) T.data (D.markAt v z hz).marking T.marking :=
   (rfl)
 
 /-- The inclusion of the glued curve of `D` sends the class of the point `y` of `u` to the class
 of the point `y` of `.inl u`. -/
 @[simp]
-theorem attachTreeMap_mk (u : D.V) (y : OnePoint ℂ) :
-    D.attachTreeMap hz T (Quotient.mk _ ⟨u, y⟩) =
+theorem attachTreeInlMap_mk (u : D.V) (y : OnePoint ℂ) :
+    D.attachTreeInlMap hz T (Quotient.mk _ ⟨u, y⟩) =
       Quotient.mk _ ⟨(.inl u : (D.attachTree hz T).V), y⟩ := by
-  rw [attachTreeMap_def, inlClutchMap_mk]
+  rw [attachTreeInlMap_def, inlClutchMap_mk]
   -- The two sides agree once `Sigma.map` is unfolded.
   rfl
 
 /-- The inclusion of the glued curve of `D` into that of the attached domain is injective. -/
-theorem attachTreeMap_injective : Function.Injective (D.attachTreeMap hz T) :=
+theorem attachTreeInlMap_injective : Function.Injective (D.attachTreeInlMap hz T) :=
   inlClutchMap_injective
 
 /-- The inclusion of the glued curve of `D` into that of the attached domain is a topological
 embedding. -/
-theorem isEmbedding_attachTreeMap : Topology.IsEmbedding (D.attachTreeMap hz T) :=
+theorem isEmbedding_attachTreeInlMap : Topology.IsEmbedding (D.attachTreeInlMap hz T) :=
   isEmbedding_inlClutchMap
+
+/-- The inclusion of the glued curve of `D` into that of the attached domain is continuous. -/
+@[continuity, fun_prop]
+theorem continuous_attachTreeInlMap : Continuous (D.attachTreeInlMap hz T) :=
+  continuous_inlClutchMap
+
+example : Continuous (D.attachTreeInlMap hz T) := by
+  fun_prop
 
 /-- **The tree is glued at the point `z` of `v`.** The image of the class of `z` is the class of
 the mark of `T`. -/
-theorem attachTreeMap_mk_eq_mk_marking_point_none :
-    D.attachTreeMap hz T (Quotient.mk _ ⟨v, z⟩) =
+theorem attachTreeInlMap_mk_eq_mk_marking_point_none :
+    D.attachTreeInlMap hz T (Quotient.mk _ ⟨v, z⟩) =
       Quotient.mk _ ⟨(.inr (T.marking.point none).1 : (D.attachTree hz T).V),
         (T.marking.point none).2⟩ := by
   have h := inlClutchMap_mk_point_none (X := fun _ ↦ OnePoint ℂ) (d₂ := T.data)
     (m₁ := (D.markAt v z hz).marking) (m₂ := T.marking)
   rw [TreeCurve.marking_point_markAt_none] at h
-  rw [attachTreeMap_def, h, ← mk_sigmaMap_inr_point_none_clutch]
+  rw [attachTreeInlMap_def, h, ← mk_sigmaMap_inr_point_none_clutch]
   -- The two sides agree once `Sigma.map` is unfolded.
   rfl
 
 /-- **The punctured domain of `D` is the part of the punctured domain of the attached domain in
 the image of `D`.** A point of the glued curve of `D` lies in the punctured domain of `D` exactly
 when its image lies in that of the attached domain. -/
-theorem attachTreeMap_mem_punctured_iff {y : GluedCurve D.data} :
-    D.attachTreeMap hz T y ∈ (D.attachTree hz T).punctured ↔ y ∈ D.punctured := by
+-- The two implicit type arguments of `Membership.mem` are `no_index`, as in
+-- `attachTreeInrMap_mem_punctured` below.
+@[simp]
+theorem attachTreeInlMap_mem_punctured_iff {y : GluedCurve D.data} :
+    @Membership.mem (no_index _) (no_index _) _ (D.attachTree hz T).punctured
+      (D.attachTreeInlMap hz T y) ↔ y ∈ D.punctured := by
   have hl : (D.attachTree hz T).length + 1 = D.length + 1 := by rw [length_attachTree]
   rw [mem_punctured_iff, mem_punctured_iff]
   refine ⟨fun h j ↦ ?_, fun h i ↦ ?_⟩
   · have hj := h (Fin.cast hl.symm j)
-    rwa [cylinders_attachTree, Fin.cast_cast, Fin.cast_eq_self, ← attachTreeMap_mk,
-      ← attachTreeMap_mk, (D.attachTreeMap_injective hz T).ne_iff,
-      (D.attachTreeMap_injective hz T).ne_iff] at hj
-  · rw [cylinders_attachTree, ← attachTreeMap_mk, ← attachTreeMap_mk,
-      (D.attachTreeMap_injective hz T).ne_iff, (D.attachTreeMap_injective hz T).ne_iff]
+    rwa [cylinders_attachTree, Fin.cast_cast, Fin.cast_eq_self, ← attachTreeInlMap_mk,
+      ← attachTreeInlMap_mk, (D.attachTreeInlMap_injective hz T).ne_iff,
+      (D.attachTreeInlMap_injective hz T).ne_iff] at hj
+  · rw [cylinders_attachTree, ← attachTreeInlMap_mk, ← attachTreeInlMap_mk,
+      (D.attachTreeInlMap_injective hz T).ne_iff, (D.attachTreeInlMap_injective hz T).ne_iff]
     exact h _
 
-/-- **The punctured domain of `D` in that of the attached domain**, the restriction of
-`attachTreeMap`. -/
-def attachTreePunctured (y : D.punctured) : (D.attachTree hz T).punctured :=
-  ⟨D.attachTreeMap hz T y, (D.attachTreeMap_mem_punctured_iff hz T).2 y.property⟩
+example {y : GluedCurve D.data} (hy : y ∈ D.punctured) :
+    D.attachTreeInlMap hz T y ∈ (D.attachTree hz T).punctured := by
+  simpa using hy
 
-theorem coe_attachTreePunctured (y : D.punctured) :
-    (D.attachTreePunctured hz T y : GluedCurve (D.attachTree hz T).data) =
-      D.attachTreeMap hz T y :=
+/-- **The punctured domain of `D` in that of the attached domain**, the restriction of
+`attachTreeInlMap` (`attachTreeInlMap_mem_punctured_iff`). -/
+def attachTreeInlPunctured : D.punctured → (D.attachTree hz T).punctured :=
+  MapsTo.restrict (D.attachTreeInlMap hz T) _ _ fun _ ↦
+    (D.attachTreeInlMap_mem_punctured_iff hz T).2
+
+/-- The map of punctured domains acts as `attachTreeInlMap`. -/
+@[simp]
+theorem coe_attachTreeInlPunctured (y : D.punctured) :
+    (D.attachTreeInlPunctured hz T y : GluedCurve (D.attachTree hz T).data) =
+      D.attachTreeInlMap hz T y :=
   (rfl)
 
+/-- The map of punctured domains is a topological embedding. -/
+theorem isEmbedding_attachTreeInlPunctured :
+    Topology.IsEmbedding (D.attachTreeInlPunctured hz T) :=
+  (D.isEmbedding_attachTreeInlMap hz T).restrict _
+
 /-- The map of punctured domains is injective. -/
-theorem attachTreePunctured_injective : Function.Injective (D.attachTreePunctured hz T) :=
-  fun _ _ h ↦ Subtype.ext (D.attachTreeMap_injective hz T (congrArg Subtype.val h))
+theorem attachTreeInlPunctured_injective : Function.Injective (D.attachTreeInlPunctured hz T) :=
+  (D.isEmbedding_attachTreeInlPunctured hz T).injective
 
 /-- The map of punctured domains is continuous. -/
-@[fun_prop]
-theorem continuous_attachTreePunctured : Continuous (D.attachTreePunctured hz T) :=
-  ((D.isEmbedding_attachTreeMap hz T).continuous.comp continuous_subtypeVal).subtype_mk _
+@[continuity, fun_prop]
+theorem continuous_attachTreeInlPunctured : Continuous (D.attachTreeInlPunctured hz T) :=
+  (D.isEmbedding_attachTreeInlPunctured hz T).continuous
 
 /-- **The map of punctured domains is compatible with `cylinderPoint`.** The point of the
 cylinder `i` of `D` with coordinates `(s, t)` goes to the point of the cylinder `i` of the
 attached domain with the same coordinates. -/
 @[simp]
-theorem attachTreePunctured_cylinderPoint (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
-    D.attachTreePunctured hz T (D.cylinderPoint i p) =
+theorem attachTreeInlPunctured_cylinderPoint (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
+    D.attachTreeInlPunctured hz T (D.cylinderPoint i p) =
       (D.attachTree hz T).cylinderPoint (Fin.cast (by rw [length_attachTree]) i) p := by
   ext1
-  rw [coe_attachTreePunctured, coe_cylinderPoint, coe_cylinderPoint, attachTreeMap_mk,
+  rw [coe_attachTreeInlPunctured, coe_cylinderPoint, coe_cylinderPoint, attachTreeInlMap_mk,
     cylinders_attachTree, Fin.cast_cast, Fin.cast_eq_self]
 
 /-- **The map of punctured domains is compatible with `spherePoint`.** The point `y` of a
 component `u` of `D` that is not a cylinder goes to the point `y` of `.inl u`. -/
 @[simp]
-theorem attachTreePunctured_spherePoint {u : D.V} (hu : u ∉ range D.cylinders) (y : OnePoint ℂ) :
-    D.attachTreePunctured hz T (D.spherePoint hu y) =
+theorem attachTreeInlPunctured_spherePoint {u : D.V} (hu : u ∉ range D.cylinders)
+    (y : OnePoint ℂ) :
+    D.attachTreeInlPunctured hz T (D.spherePoint hu y) =
       (D.attachTree hz T).spherePoint
         (mt (D.inl_mem_range_cylinders_attachTree_iff hz T).1 hu) y := by
   ext1
-  rw [coe_attachTreePunctured, coe_spherePoint, coe_spherePoint, attachTreeMap_mk]
+  rw [coe_attachTreeInlPunctured, coe_spherePoint, coe_spherePoint, attachTreeInlMap_mk]
 
 /-! ### The glued curve of `T` in the attached domain -/
 
@@ -458,28 +492,28 @@ theorem continuous_attachTreeInrMap : Continuous (D.attachTreeInrMap hz T) :=
 sends the class of its mark to the image of the class of `z` under the inclusion of `D`. -/
 theorem attachTreeInrMap_mk_marking_point_none :
     D.attachTreeInrMap hz T (Quotient.mk _ (T.marking.point none)) =
-      D.attachTreeMap hz T (Quotient.mk _ ⟨v, z⟩) := by
-  rw [attachTreeMap_mk_eq_mk_marking_point_none, ← attachTreeInrMap_mk]
+      D.attachTreeInlMap hz T (Quotient.mk _ ⟨v, z⟩) := by
+  rw [attachTreeInlMap_mk_eq_mk_marking_point_none, ← attachTreeInrMap_mk]
 
 /-- **The glued curve of the attached domain** is covered by those of `D` and of `T`. -/
-theorem range_attachTreeMap_union_range_attachTreeInrMap :
-    range (D.attachTreeMap hz T) ∪ range (D.attachTreeInrMap hz T) = univ :=
+theorem range_attachTreeInlMap_union_range_attachTreeInrMap :
+    range (D.attachTreeInlMap hz T) ∪ range (D.attachTreeInrMap hz T) = univ :=
   range_inlClutchMap_union_range_inrClutchMap
 
 /-- **The glued curves of `D` and of `T` meet only at the new node**: a point of `D` and a point
 of `T` have the same image in the attached domain exactly when they are the point `z` of `v` and
 the mark of `T`. -/
-theorem attachTreeMap_eq_attachTreeInrMap_iff (a : GluedCurve D.data) (b : GluedCurve T.data) :
-    D.attachTreeMap hz T a = D.attachTreeInrMap hz T b ↔
+theorem attachTreeInlMap_eq_attachTreeInrMap_iff (a : GluedCurve D.data) (b : GluedCurve T.data) :
+    D.attachTreeInlMap hz T a = D.attachTreeInrMap hz T b ↔
       a = Quotient.mk _ ⟨v, z⟩ ∧ b = Quotient.mk _ (T.marking.point none) := by
   have h := inlClutchMap_eq_inrClutchMap_iff (X := fun _ ↦ OnePoint ℂ)
     (m₁ := (D.markAt v z hz).marking) (m₂ := T.marking) a b
   rwa [TreeCurve.marking_point_markAt_none] at h
 
 /-- **The glued curves of `D` and of `T` meet exactly at the image of the class of `z`.** -/
-theorem range_attachTreeMap_inter_range_attachTreeInrMap :
-    range (D.attachTreeMap hz T) ∩ range (D.attachTreeInrMap hz T) =
-      {D.attachTreeMap hz T (Quotient.mk _ ⟨v, z⟩)} := by
+theorem range_attachTreeInlMap_inter_range_attachTreeInrMap :
+    range (D.attachTreeInlMap hz T) ∩ range (D.attachTreeInrMap hz T) =
+      {D.attachTreeInlMap hz T (Quotient.mk _ ⟨v, z⟩)} := by
   rw [← attachTreeInrMap_mk_marking_point_none, attachTreeInrMap_def, inrClutchMap_mk_point_none]
   exact range_inlClutchMap_inter_range_inrClutchMap
 
@@ -502,9 +536,11 @@ example (b : GluedCurve T.data) :
 
 /-- **The glued curve of `T` in the punctured domain of the attached domain**, the corestriction
 of `attachTreeInrMap` (`attachTreeInrMap_mem_punctured`). -/
-def attachTreeInrPunctured (b : GluedCurve T.data) : (D.attachTree hz T).punctured :=
-  ⟨D.attachTreeInrMap hz T b, D.attachTreeInrMap_mem_punctured hz T b⟩
+def attachTreeInrPunctured : GluedCurve T.data → (D.attachTree hz T).punctured :=
+  codRestrict (D.attachTreeInrMap hz T) _ (D.attachTreeInrMap_mem_punctured hz T)
 
+/-- The map from the glued curve of `T` to the punctured domain acts as `attachTreeInrMap`. -/
+@[simp]
 theorem coe_attachTreeInrPunctured (b : GluedCurve T.data) :
     (D.attachTreeInrPunctured hz T b : GluedCurve (D.attachTree hz T).data) =
       D.attachTreeInrMap hz T b :=
@@ -512,7 +548,7 @@ theorem coe_attachTreeInrPunctured (b : GluedCurve T.data) :
 
 /-- The map from the glued curve of `T` to the punctured domain is injective. -/
 theorem attachTreeInrPunctured_injective : Function.Injective (D.attachTreeInrPunctured hz T) :=
-  fun _ _ h ↦ D.attachTreeInrMap_injective hz T (congrArg Subtype.val h)
+  (D.attachTreeInrMap_injective hz T).codRestrict _
 
 /-- The map from the glued curve of `T` to the punctured domain is a topological embedding. -/
 theorem isEmbedding_attachTreeInrPunctured :
@@ -522,7 +558,7 @@ theorem isEmbedding_attachTreeInrPunctured :
 /-- The map from the glued curve of `T` to the punctured domain is continuous. -/
 @[continuity, fun_prop]
 theorem continuous_attachTreeInrPunctured : Continuous (D.attachTreeInrPunctured hz T) :=
-  (D.continuous_attachTreeInrMap hz T).subtype_mk _
+  (D.continuous_attachTreeInrMap hz T).codRestrict _
 
 /-- **The map from the glued curve of `T` is compatible with `spherePoint`.** The point `y` of a
 component `w` of `T` goes to the point `y` of `.inr w`, which is not a cylinder. -/
@@ -535,21 +571,27 @@ theorem attachTreeInrPunctured_mk (w : T.V) (y : OnePoint ℂ) :
 
 /-- **The punctured domain of the attached domain** is covered by the punctured domain of `D` and
 the glued curve of `T`. -/
-theorem range_attachTreePunctured_union_range_attachTreeInrPunctured :
-    range (D.attachTreePunctured hz T) ∪ range (D.attachTreeInrPunctured hz T) = univ := by
-  refine eq_univ_of_forall fun ⟨x, hx⟩ ↦ ?_
-  obtain ⟨a, rfl⟩ | ⟨b, rfl⟩ := (D.range_attachTreeMap_union_range_attachTreeInrMap hz T ▸
-    mem_univ x : x ∈ range (D.attachTreeMap hz T) ∪ range (D.attachTreeInrMap hz T))
-  exacts [.inl ⟨⟨a, (D.attachTreeMap_mem_punctured_iff hz T).1 hx⟩, rfl⟩, .inr ⟨b, rfl⟩]
+theorem range_attachTreeInlPunctured_union_range_attachTreeInrPunctured :
+    range (D.attachTreeInlPunctured hz T) ∪ range (D.attachTreeInrPunctured hz T) = univ := by
+  -- The types are given: a bare `rw [MapsTo.range_restrict]` does not match.
+  have h₁ : range (D.attachTreeInlPunctured hz T) =
+      Subtype.val ⁻¹' (D.attachTreeInlMap hz T '' D.punctured) := MapsTo.range_restrict _ _ _ _
+  have h₂ : range (D.attachTreeInrPunctured hz T) =
+      Subtype.val ⁻¹' range (D.attachTreeInrMap hz T) := range_codRestrict _
+  rw [h₁, h₂, ← preimage_union]
+  refine preimage_val_eq_univ_of_subset fun x hx ↦ ?_
+  obtain ⟨a, rfl⟩ | h :=
+    (D.range_attachTreeInlMap_union_range_attachTreeInrMap hz T).ge (mem_univ x)
+  exacts [.inl ⟨a, (D.attachTreeInlMap_mem_punctured_iff hz T).1 hx, rfl⟩, .inr h]
 
 /-- **The punctured domain of `D` and the glued curve of `T` meet exactly at the image of the
 class of `z`** in the punctured domain of the attached domain. -/
-theorem range_attachTreePunctured_inter_range_attachTreeInrPunctured :
-    range (D.attachTreePunctured hz T) ∩ range (D.attachTreeInrPunctured hz T) =
-      {D.attachTreePunctured hz T ⟨_, D.mk_mem_punctured_of_notMem_specialPoints hz⟩} := by
+theorem range_attachTreeInlPunctured_inter_range_attachTreeInrPunctured :
+    range (D.attachTreeInlPunctured hz T) ∩ range (D.attachTreeInrPunctured hz T) =
+      {D.attachTreeInlPunctured hz T ⟨_, D.mk_mem_punctured_of_notMem_specialPoints hz⟩} := by
   refine Subset.antisymm ?_ ?_
   · rintro _ ⟨⟨⟨a, ha⟩, rfl⟩, b, hb⟩
-    obtain ⟨rfl, -⟩ := (D.attachTreeMap_eq_attachTreeInrMap_iff hz T a b).1
+    obtain ⟨rfl, -⟩ := (D.attachTreeInlMap_eq_attachTreeInrMap_iff hz T a b).1
       (congrArg Subtype.val hb).symm
     exact mem_singleton _
   · rintro _ rfl

@@ -9,7 +9,16 @@ public import Mathlib.Analysis.Normed.Module.FiniteDimension
 import TauCeti.Analysis.Normed.Operator.MethodOfContinuity
 
 /-!
-# Lower bounds for injective linear maps and their families
+# Families of linear maps on a finite-dimensional space
+
+This file collects facts about families of linear maps out of a finite-dimensional normed space
+over a complete field: their continuity, and lower bounds for injective ones.
+
+A family `L t` of linear maps out of such a space that is continuous at `x` on each vector,
+applied to a family `e t` of vectors continuous at `x`, is continuous at `x`. The family need not
+be given as continuous linear maps: `ContinuousAt.linearMap_apply` turns it into one, makes it
+continuous at `x` by Mathlib's `continuousAt_clm_apply`, and applies it by
+`ContinuousAt.clm_apply`.
 
 An injective linear map out of a finite-dimensional normed space over a complete field is
 antilipschitz (`LinearMap.injective_iff_antilipschitz`), so `‖v‖ ≤ C * ‖f v‖` for some `C > 0`.
@@ -21,6 +30,8 @@ independent at every point of `K`, this bounds the coordinates in the frame unif
 
 ## Main results
 
+* `ContinuousAt.linearMap_apply`: `t ↦ L t (e t)` is continuous at `x` if each `t ↦ L t f` and
+  `e` are.
 * `LinearMap.exists_norm_le_mul_norm_apply`: an injective linear map `f` out of a
   finite-dimensional space satisfies `‖v‖ ≤ C * ‖f v‖` for some `C > 0`.
 * `IsCompact.exists_norm_le_mul_norm_apply_of_continuousOn`: there is `C > 0` with
@@ -50,6 +61,17 @@ variable {𝕜 E F X : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜
   [NormedAddCommGroup E] [NormedSpace 𝕜 E] [FiniteDimensional 𝕜 E]
   [NormedAddCommGroup F] [NormedSpace 𝕜 F] [TopologicalSpace X]
   {K : Set X} {L : X → E →L[𝕜] F}
+
+/-- **A family of linear maps on a finite-dimensional space, applied to a family of vectors, is
+continuous.** Let `L t` be linear maps out of a finite-dimensional space such that `t ↦ L t f` is
+continuous at `x` for every vector `f`, and let `e` be continuous at `x`. Then `t ↦ L t (e t)` is
+continuous at `x`. -/
+theorem ContinuousAt.linearMap_apply {L : X → E →ₗ[𝕜] F} {e : X → E} {x : X}
+    (hL : ∀ f, ContinuousAt (fun t ↦ L t f) x) (he : ContinuousAt e x) :
+    ContinuousAt (fun t ↦ L t (e t)) x := by
+  have hc : ContinuousAt (fun t ↦ LinearMap.toContinuousLinearMap (L t)) x :=
+    continuousAt_clm_apply.2 fun f ↦ by simpa only [LinearMap.coe_toContinuousLinearMap'] using hL f
+  simpa only [LinearMap.coe_toContinuousLinearMap'] using hc.clm_apply he
 
 namespace LinearMap
 
