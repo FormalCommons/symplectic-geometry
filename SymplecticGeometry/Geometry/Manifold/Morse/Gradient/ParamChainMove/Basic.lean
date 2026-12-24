@@ -341,7 +341,7 @@ private theorem HasChainExitGraphs.exists_update_negGradientFlow_eq_of_nonneg_au
     (by
       rw [hE.read_exit _ hτ'' y hy v'' hv'', hm τ hτ _ (Ioc_subset_Icc_self hbt) y hy,
         Function.update_self, hexp, ← hΦeq, ← D.readsFlow_def.1 hΦ k _ _ ht hseg,
-        ← Flow.map_add, neg_add_cancel, Flow.map_zero_apply])
+        Flow.map_neg_apply_map])
   rw [Function.update_self, hexp, Function.update_idem, Function.update_eq_self] at key
   rw [← key, Chains.flowMove_flowMove, ← Pi.single_add, neg_add_cancel, Pi.single_zero,
     Chains.flowMove_zero]
