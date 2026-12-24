@@ -151,6 +151,8 @@ plumbing vanishes, while its denominator does not, since the cross ratio of `C` 
   coordinates with respect to triples of labels that see the components of the tree.
 * `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels.natCard_coordIndex`: the chart has
   `Fintype.card L - 3` coordinates.
+* `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels.natCard_stratumIndex`: of these, all but
+  one for each flag of the tree are stratum coordinates.
 * `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels.crossRatios_coordQuad_ne_infty`,
   `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels.crossRatios_coordQuad_node`: at `C` every
   chosen cross ratio is finite, and that of a node vanishes.
@@ -700,6 +702,15 @@ theorem natCard_coordIndex [Fintype L] : Nat.card l.CoordIndex = Fintype.card L 
   rw [Nat.card_congr (CoordIndex.equivSum l), Nat.card_sum, StratumIndex]
   simp only [Nat.card_eq_fintype_card, Fintype.card_fin, Fintype.card_sum,
     Fintype.card_prod, Fintype.card_bool] at hsplit htree ⊢
+  omega
+
+/-- **The cross-ratio chart has `card L - 3 - #nodes` stratum coordinates**: the coordinates
+counted by `natCard_coordIndex` other than the node coordinates, one for each flag of `C`. -/
+theorem natCard_stratumIndex [Fintype L] :
+    Nat.card l.StratumIndex = Fintype.card L - 3 - Fintype.card C.Flag := by
+  have h := l.natCard_coordIndex
+  rw [Nat.card_congr (CoordIndex.equivSum l), Nat.card_sum,
+    Nat.card_eq_fintype_card (α := C.Flag)] at h
   omega
 
 /-- **The coordinates of the cross-ratio chart, counted**: an equivalence of the index type of
