@@ -66,7 +66,10 @@ compatibility with the differentials, summand by summand, are adapted from Tau C
 chains. So is the naturality of these morphisms of complexes,
 `SymplecticGeometry.MFSet.intChainComplexCross_comp_intChainComplexMap` and
 `SymplecticGeometry.MFSet.chainsProd_comp_chainsMap`, adapted from `cubicalCrossProduct_naturality`
-in the same file.
+in the same file. The reduction of the associativity of these morphisms of complexes,
+`SymplecticGeometry.MFSet.intChainComplexCross_assoc` and
+`SymplecticGeometry.MFSet.chainsProd_assoc`, to the summands of degrees `(p, q, r)` is adapted from
+Tau Ceti's `truncLE'TensorHom_assoc` (`TauCeti/Algebra/Homology/Monoidal/TruncLE.lean`).
 
 ## Main definitions
 
@@ -103,8 +106,10 @@ in the same file.
   `SymplecticGeometry.MFSet.chainsProd_comp_chainsMap`: naturality of the cross product, over `ℤ`
   and over `R`, in continuous maps of the two spaces; a map of only one space is the case where the
   other map is the identity.
-* `SymplecticGeometry.MFSet.intChainsCross_assoc`, `SymplecticGeometry.MFSet.chainsCross_assoc`,
-  `SymplecticGeometry.MFSet.chainsProd_assoc`: associativity of the cross product, over `ℤ` and
+* `SymplecticGeometry.MFSet.intChainsCross_assoc`,
+  `SymplecticGeometry.MFSet.intChainComplexCross_assoc`,
+  `SymplecticGeometry.MFSet.chainsCross_assoc`, `SymplecticGeometry.MFSet.chainsProd_assoc`:
+  associativity of the cross product, over `ℤ` and
   over `R`, after pushing forward along the associators of MF-sets and of spaces.
 * `SymplecticGeometry.MFSet.intChains_tensor_tensor_hom_ext`,
   `SymplecticGeometry.MFSet.chains_tensor_tensor_hom_ext`: linear maps out of an iterated tensor
@@ -834,16 +839,58 @@ theorem intChainsCross_assoc {p q r m k n : ℕ} (hm : p + q = m) (hn : m + r = 
   refine congrArg
     ((Y.prod (Y'.prod Y'')).intChainsLof ((g.prod ((g'.prod g'').cast hk)).cast hn')) ?_
   -- The isomorphism of cells of `prodAssoc` at the index of the generator is `PLCell.prodAssoc`
-  -- (`prodAssoc_hom_iso`), and the strata `⊤` of the product cells are `((⊤, ⊤), ⊤)` and
-  -- `(⊤, (⊤, ⊤))` (`PLCell.prod_top`), both by definition.
+  -- (`prodAssoc_hom_iso`), so the two transports of orientations agree
+  -- (`PLCell.Iso.orientationEquiv_congr`).
   have e : PLCell.Iso.orientationEquiv
         ((prodAssoc Y Y' Y'').hom.iso (((((g.prod g').cast hm).prod g'').cast hn).idx))
         (PLCell.Iso.idxIso _).map_top =
       PLCell.Iso.orientationEquiv
         (PLCell.prodAssoc (Y.cell g.idx) (Y'.cell g'.idx) (Y''.cell g''.idx))
-        (PLCell.prodAssoc_idxIso_apply_mk ⊤ ⊤ ⊤) := rfl
+        (PLCell.prodAssoc_idxIso_apply_mk ⊤ ⊤ ⊤) :=
+    PLCell.Iso.orientationEquiv_congr (prodAssoc_hom_iso Y Y' Y'' _) _ _
   rw [e]
   exact PLCell.orientationEquiv_prodAssoc_orientationProd_tmul ⊤ ⊤ ⊤ z w v
+
+section Complex
+
+-- As for `SymplecticGeometry.MFSet.intChainComplexCross`, the MF-sets have indices in `Type` and
+-- the spaces are in `Type`.
+variable {Y Y' Y'' : MFSet.{0}} {X X' X'' : Type} [TopologicalSpace X] [TopologicalSpace X']
+  [TopologicalSpace X'']
+
+variable (Y Y' Y'' X X' X'') in
+open HomologicalComplex in
+/-- **Associativity of the cross product** of complexes of chains of MF-sets over `ℤ`, with no
+homotopy: the cross product of the chains of `Y`, `Y'` and `Y''` taken first on the first two
+factors, then pushed forward along the associator `MFSet.prodAssoc` of MF-sets and the associator
+`Homeomorph.prodAssoc` of spaces, is the cross product taken first on the last two factors, after
+the associator of the tensor product of complexes [Pardon2016, §8.7]. -/
+@[reassoc]
+theorem intChainComplexCross_assoc :
+    (intChainComplexCross Y Y' X X' ▷ Y''.intChainComplex X'') ≫
+        intChainComplexCross (Y.prod Y') Y'' (X × X') X'' ≫
+        intChainComplexPushforward ((X × X') × X'') (prodAssoc Y Y' Y'').hom ≫
+          (Y.prod (Y'.prod Y'')).intChainComplexMap
+            (Homeomorph.prodAssoc X X' X'').toContinuousMap =
+      (α_ _ _ _).hom ≫ (Y.intChainComplex X ◁ intChainComplexCross Y' Y'' X' X'') ≫
+        intChainComplexCross Y (Y'.prod Y'') X (X' × X'') := by
+  ext n : 1
+  refine mapBifunctor₁₂.hom_ext fun p q r h => ?_
+  have h' : p + q + r = n := h
+  rw [mapBifunctor₁₂.ι_eq_whiskerRight _ _ _ p q r (p + q) n rfl h']
+  simp only [comp_f, Category.assoc, ι_whiskerRight_assoc, ιTensorObj_intChainComplexCross_f_assoc]
+  rw [ι_ι_associator_hom_assoc _ _ _ p q r (p + q) (q + r) n rfl rfl h' (by omega),
+    ι_whiskerLeft_assoc, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc]
+  -- `erw`: as in `SymplecticGeometry.MFSet.chainsProd_assoc`, the summands of two factors are
+  -- reached here through the monoidal structure of `ModuleCat`, which agrees with the domain of
+  -- `ιTensorObj_intChainComplexCross_f` only after unfolding.
+  erw [ιTensorObj_intChainComplexCross_f, ιTensorObj_intChainComplexCross_f,
+    ιTensorObj_intChainComplexCross_f]
+  rw [intChainComplexPushforward_f, intChainComplexMap_f]
+  exact ModuleCat.hom_ext (intChainsCross_assoc (Y := Y) (Y' := Y') (Y'' := Y'') (X := X)
+    (X' := X') (X'' := X'') rfl h' rfl (by omega))
+
+end Complex
 
 section Ring
 
@@ -924,6 +971,7 @@ homotopy: the cross product of the chains of `Y`, `Y'` and `Y''` taken first on 
 factors, then pushed forward along the associator `MFSet.prodAssoc` of MF-sets and the associator
 `Homeomorph.prodAssoc` of spaces, is the cross product taken first on the last two factors, after
 the associator of the tensor product of complexes [Pardon2016, §8.7]. -/
+@[reassoc]
 theorem chainsProd_assoc :
     (chainsProd Y Y' X X' R ▷ Y''.chains X'' R) ≫ chainsProd (Y.prod Y') Y'' (X × X') X'' R ≫
         chainsPushforward ((X × X') × X'') R (prodAssoc Y Y' Y'').hom ≫
