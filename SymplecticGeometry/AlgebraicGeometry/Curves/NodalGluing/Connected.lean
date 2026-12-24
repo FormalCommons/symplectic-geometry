@@ -94,7 +94,6 @@ finitely many flag pairs. This is the converse of Tau Ceti's
 `TauCeti.NodalGluing.natCard_add_one_of_isTree`. -/
 theorem isTree_serreGraph_of_connected_of_natCard_add_one (hconn : (serreGraph d).Connected)
     [Finite Flag] (h : Nat.card Flag + 1 = Nat.card ι) : (serreGraph d).IsTree := by
-  have : Finite (serreGraph d).E := inferInstanceAs (Finite (Flag × Bool))
   -- The darts of the Serre graph are the pairs of a flag pair and a branch.
   have hE : Nat.card (Flag × Bool) = 2 * Nat.card (serreGraph d).GeomEdge :=
     (serreGraph d).card_E_eq_two_mul_card_geomEdge
