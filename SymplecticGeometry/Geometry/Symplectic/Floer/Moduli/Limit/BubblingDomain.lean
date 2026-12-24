@@ -41,8 +41,8 @@ points of coordinates `(s, t)` are none of them. The domain is therefore
   only at the image of its mark, and the images of two trees are disjoint.
 
 A map on the punctured domain is glued from a map on the punctured domain of the chain and maps on
-the glued curves of the trees that agree at the marks (`TrajectoryDomain.chainAttachTreesLift`),
-which is `attachTreesLift` read through the order of the points.
+the glued curves of the trees (`TrajectoryDomain.chainAttachTreesLift`); it reads as them when they
+agree at the marks, and it is `attachTreesLift` read through the order of the points.
 
 ## Main definitions
 
@@ -413,58 +413,65 @@ private theorem chainAttachTreesLift_aux
   rw [chainAttachPoints_point, ← hst]
 
 /-- **A map on the punctured domain of the domain of a bubbling limit**, glued from a map `f` on
-the punctured domain of the chain and maps `g x` on the glued curves of the trees `T x`, where
-`g x` takes at the mark of `T x` the value of `f` at the point `cylinderPoint x.1 (s, t)` of
-coordinates `x.2 = (s, t)`. It is `attachTreesLift`, with the trees indexed by their points. -/
-def chainAttachTreesLift
-    (hfg : ∀ x {s t : ℝ}, ((s, t) : ℝ × AddCircle (1 : ℝ)) = x.2.val →
-      g x (Quotient.mk _ ((T x).marking.point none)) =
-        f ((chain k).cylinderPoint (Fin.cast (by rw [length_chain]) x.1) (s, t))) :
-    (chainAttachTrees Z T).punctured → M :=
+the punctured domain of the chain and maps `g x` on the glued curves of the trees `T x`. It is
+`attachTreesLift`, with the trees indexed by their points. When `g x` takes at the mark of `T x`
+the value of `f` at the point `cylinderPoint x.1 (s, t)` of coordinates `x.2 = (s, t)`, it reads
+as `f` and as the maps `g x` on the pieces. -/
+def chainAttachTreesLift : (chainAttachTrees Z T).punctured → M :=
   (chain k).attachTreesLift (chainAttachPoints Z) (chainTrees Z T) f
-    (fun a ↦ g ((Fintype.equivFin _).symm a)) (chainAttachTreesLift_aux Z T f g hfg)
-
-variable (hfg : ∀ x {s t : ℝ}, ((s, t) : ℝ × AddCircle (1 : ℝ)) = x.2.val →
-  g x (Quotient.mk _ ((T x).marking.point none)) =
-    f ((chain k).cylinderPoint (Fin.cast (by rw [length_chain]) x.1) (s, t)))
+    (fun a ↦ g ((Fintype.equivFin _).symm a))
 
 /-- The glued map is `attachTreesLift` of the chain, with the trees in the order of the points of
 attachment. -/
-private theorem chainAttachTreesLift_def : chainAttachTreesLift Z T f g hfg =
+private theorem chainAttachTreesLift_def : chainAttachTreesLift Z T f g =
     (chain k).attachTreesLift (chainAttachPoints Z) (chainTrees Z T) f
-      (fun a ↦ g ((Fintype.equivFin _).symm a)) (chainAttachTreesLift_aux Z T f g hfg) :=
+      (fun a ↦ g ((Fintype.equivFin _).symm a)) :=
   (rfl)
 
-/-- **The glued map reads as `f` on the punctured domain of the chain.** -/
-@[simp]
-theorem chainAttachTreesLift_attachTreesInlPunctured (y : (chain k).punctured) :
-    chainAttachTreesLift Z T f g hfg
-      ((chain k).attachTreesInlPunctured (chainAttachPoints Z) (chainTrees Z T) y) = f y := by
-  rw [chainAttachTreesLift_def, attachTreesLift_attachTreesInlPunctured]
+variable {Z T f g} (hfg : ∀ x {s t : ℝ}, ((s, t) : ℝ × AddCircle (1 : ℝ)) = x.2.val →
+  g x (Quotient.mk _ ((T x).marking.point none)) =
+    f ((chain k).cylinderPoint (Fin.cast (by rw [length_chain]) x.1) (s, t)))
 
-/-- **The glued map reads as `g x` on the glued curve of the tree `T x`.** -/
-@[simp]
+include hfg in
+/-- **The glued map reads as `f` on the punctured domain of the chain**, when every `g x` takes at
+the mark of `T x` the value of `f` at the point of coordinates `x.2`. -/
+theorem chainAttachTreesLift_attachTreesInlPunctured (y : (chain k).punctured) :
+    chainAttachTreesLift Z T f g
+      ((chain k).attachTreesInlPunctured (chainAttachPoints Z) (chainTrees Z T) y) = f y := by
+  rw [chainAttachTreesLift_def,
+    attachTreesLift_attachTreesInlPunctured (chainAttachTreesLift_aux Z T f g hfg)]
+
+include hfg in
+/-- **The glued map reads as `g x` on the glued curve of the tree `T x`**, when every `g x` takes
+at the mark of `T x` the value of `f` at the point of coordinates `x.2`. -/
 theorem chainAttachTreesLift_chainAttachTreesInrPunctured (x : (i : Fin (k + 1)) × Z i)
     (b : GluedCurve (T x).data) :
-    chainAttachTreesLift Z T f g hfg (chainAttachTreesInrPunctured Z T x b) = g x b :=
+    chainAttachTreesLift Z T f g (chainAttachTreesInrPunctured Z T x b) = g x b :=
   chainAttachTreesInrPunctured_induction Z T
-    (fun _ x F ↦ ∀ b, chainAttachTreesLift Z T f g hfg (F b) = g x b)
-    (fun a b ↦ by rw [chainAttachTreesLift_def, attachTreesLift_attachTreesInrPunctured]) x b
+    (fun _ x F ↦ ∀ b, chainAttachTreesLift Z T f g (F b) = g x b)
+    (fun a b ↦ by
+      rw [chainAttachTreesLift_def,
+        attachTreesLift_attachTreesInrPunctured (chainAttachTreesLift_aux Z T f g hfg)]) x b
 
-/-- **The glued map is continuous** when `f` and every `g x` are. -/
+include hfg in
+/-- **The glued map is continuous** when `f` and every `g x` are, and every `g x` takes at the
+mark of `T x` the value of `f` at the point of coordinates `x.2`. -/
 theorem continuous_chainAttachTreesLift [TopologicalSpace M] (hf : Continuous f)
-    (hg : ∀ x, Continuous (g x)) : Continuous (chainAttachTreesLift Z T f g hfg) := by
+    (hg : ∀ x, Continuous (g x)) : Continuous (chainAttachTreesLift Z T f g) := by
   rw [chainAttachTreesLift_def]
-  exact (chain k).continuous_attachTreesLift _ _ _ _ _ hf fun _ ↦ hg _
+  exact continuous_attachTreesLift (chainAttachTreesLift_aux Z T f g hfg) hf fun _ ↦ hg _
 
+include hfg in
 /-- **The glued map is the only map that reads as `f` on the punctured domain of the chain and as
-`g x` on the glued curve of every tree `T x`.** -/
+`g x` on the glued curve of every tree `T x`**, when every `g x` takes at the mark of `T x` the
+value of `f` at the point of coordinates `x.2`. -/
 theorem chainAttachTreesLift_unique {u : (chainAttachTrees Z T).punctured → M}
     (hl : ∀ y, u ((chain k).attachTreesInlPunctured (chainAttachPoints Z) (chainTrees Z T) y) =
       f y)
     (hr : ∀ x b, u (chainAttachTreesInrPunctured Z T x b) = g x b) :
-    u = chainAttachTreesLift Z T f g hfg :=
-  ext_chainAttachTrees Z T (by simp [hl]) (by simp [hr])
+    u = chainAttachTreesLift Z T f g :=
+  ext_chainAttachTrees Z T (by simp [hl, chainAttachTreesLift_attachTreesInlPunctured hfg])
+    (by simp [hr, chainAttachTreesLift_chainAttachTreesInrPunctured hfg])
 
 end TrajectoryDomain
 

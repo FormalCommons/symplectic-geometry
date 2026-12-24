@@ -95,21 +95,6 @@ public section
 open Set TauCeti
 open scoped Manifold ContDiff
 
-namespace TauCeti
-
-variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-
-/-- **The cylinder of constant loops along a smooth curve.** For a smooth curve `ℓ : ℝ → M`, the
-map `(s, t) ↦ ℓ s` is a smooth cylinder from a loop `γ₀` that is constant at `ℓ 0` to a loop `γ₁`
-that is constant at `ℓ 1` on `[0, 1]`. -/
-theorem isSmoothCylinder_comp_fst {ℓ : ℝ → M} (hℓ : ContMDiff 𝓘(ℝ) I ∞ ℓ) {γ₀ γ₁ : ℝ → M}
-    (h₀ : ∀ t, ℓ 0 = γ₀ t) (h₁ : ∀ t ∈ Icc (0 : ℝ) 1, ℓ 1 = γ₁ t) :
-    IsSmoothCylinder I γ₀ γ₁ (ℓ ∘ Prod.fst) :=
-  IsSmoothCylinder.mk (hℓ.comp contDiff_fst.contMDiff) h₀ h₁ fun _ _ ↦ rfl
-
-end TauCeti
-
 namespace ContinuousMap.Homotopy
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]

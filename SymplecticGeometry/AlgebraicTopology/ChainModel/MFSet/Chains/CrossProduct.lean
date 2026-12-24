@@ -11,7 +11,9 @@ public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 public import TauCeti.Algebra.Homology.Monoidal.Tensor.Differential
 public import Mathlib.LinearAlgebra.DirectSum.TensorProduct
 import TauCeti.LinearAlgebra.TensorProduct.Tower
+import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Prod
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
 
 /-!
 # The cross product of chains of MF-sets
@@ -41,6 +43,14 @@ Mathlib's `TensorProduct.AlgebraTensorModule.distribBaseChange`. It sends
 `[g, r ⊗ z] ⊗ [g', s ⊗ w]` to the product of generators `g.prod g'` at `r * s` times the product
 orientation of `z` and `w`. Its Leibniz rule is that over `ℤ`, on the elements `1 ⊗ x`, which
 span the chains over `R` (`SymplecticGeometry.MFSet.chains_tensor_hom_ext`).
+
+The cross product is natural in morphisms of MF-sets: for `f : Y ⟶ Z` and `f' : Y' ⟶ Z'`, the
+image of a product of generators under `MFSet.prodMap f f'` is the product of their images
+(`SymplecticGeometry.MFSet.Generator.pushforward_prod`), and the transport of orientations along
+the product of two isomorphisms of cells sends a product orientation to the product of the
+transports (`PLCell.Iso.orientationEquiv_prod_orientationProd_tmul`), so pushing forward along
+`MFSet.prodMap f f'` after the cross product is the cross product after pushing forward along `f`
+and `f'`, over `ℤ` and, by base change, over `R`.
 
 The construction of `SymplecticGeometry.MFSet.intChainComplexCross` and of
 `SymplecticGeometry.MFSet.chainsProd` by `HomologicalComplex.mapBifunctorDesc`, and their
@@ -72,6 +82,12 @@ chains.
 * `SymplecticGeometry.MFSet.ιTensorObj_chainsProd_f`,
   `SymplecticGeometry.MFSet.chainsProd_f_ιTensorObj_chainsLof_tmul`: the morphism of complexes
   over `R` on the summand of degrees `(p, q)`, and on two generators.
+* `SymplecticGeometry.MFSet.intChainsPushforward_comp_intChainsCross`,
+  `SymplecticGeometry.MFSet.intChainComplexCross_comp_intChainComplexPushforward`: naturality of
+  the cross product over `ℤ` in morphisms of MF-sets.
+* `SymplecticGeometry.MFSet.chainsPushforward_f_comp_chainsCross`,
+  `SymplecticGeometry.MFSet.chainsProd_comp_chainsPushforward`: naturality of the cross product
+  over `R` in morphisms of MF-sets.
 
 ## References
 
@@ -92,6 +108,22 @@ universe u v w
 namespace MFSet
 
 variable {Y Y' : MFSet.{u}} {X : Type v} {X' : Type w} [TopologicalSpace X] [TopologicalSpace X']
+
+/-- The image of a product of generators under the product `MFSet.prodMap f f'` of morphisms of
+MF-sets is the product of their images under `f` and `f'`. -/
+@[simp]
+theorem Generator.pushforward_prod {Z Z' : MFSet.{u}} {m n : ℕ} (f : Y ⟶ Z) (f' : Y' ⟶ Z')
+    (g : Y.Generator X m) (g' : Y'.Generator X' n) :
+    (g.prod g').pushforward (prodMap f f') = (g.pushforward f).prod (g'.pushforward f') :=
+  -- The cells of both indices are the product of the cells of `f.map g.idx` and `f'.map g'.idx`,
+  -- and the inverse of a product of isomorphisms of cells is the product of the inverses.
+  Generator.ext rfl fun x =>
+    (congrArg (g.prod g').map (ConcreteCategory.congr_hom
+      (PLCell.Iso.inv_prod (f.iso g.idx) (f'.iso g'.idx)) x)).trans
+      ((congrArg (g.prod g').map (PLCell.Iso.hom_prod_apply _ _ x)).trans
+        (congrArg ((g.pushforward f).prod (g'.pushforward f')).map
+          ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans
+            (ConcreteCategory.id_apply x))).symm)
 
 /-- Two linear maps out of the tensor product of the chains of degree `p` of `Y` and of degree `q`
 of `Y'` agree when they agree on the tensor products of elements of the summands of generators. -/
@@ -244,6 +276,34 @@ theorem intDifferential_comp_intChainsCross_zero_right {p n : ℕ} (h : p + 1 + 
     intDifferential_intChainsLof_cast_prod, intChainsCross_intDifferential_tmul,
     finsum_codimOne_eq_zero g', smul_zero, add_zero]
 
+/-- **Naturality of the cross product in morphisms of MF-sets**: the cross product of chains
+followed by the map of chains induced by the product `MFSet.prodMap f f'` is the cross product of
+the images under the maps of chains induced by `f` and by `f'`. -/
+theorem intChainsPushforward_comp_intChainsCross {Z Z' : MFSet.{u}} (f : Y ⟶ Z) (f' : Y' ⟶ Z')
+    (p q n : ℕ) (h : p + q = n) :
+    intChainsPushforward (prodMap f f') n ∘ₗ intChainsCross Y Y' X X' p q n h =
+      intChainsCross Z Z' X X' p q n h ∘ₗ
+        TensorProduct.map (intChainsPushforward f p) (intChainsPushforward f' q) := by
+  refine intChains_tensor_hom_ext fun g z g' w => ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, TensorProduct.map_tmul, intChainsCross_tmul,
+    intChainsPushforward_intChainsLof, intChainsPushforward_intChainsLof, intChainsCross_tmul]
+  -- `rw` cannot reach the left side, whose orientation lies in the module of the product cell only
+  -- up to unfolding; the generators of the two sides agree by `Generator.pushforward_prod`.
+  refine (intChainsPushforward_intChainsLof _ _ _).trans <|
+    (intChainsLof_eq_of_eq
+      (congrArg (Generator.cast h) (Generator.pushforward_prod f f' g g')) _).trans
+      (congrArg _ ?_)
+  -- The isomorphism of cells of `prodMap f f'` is the product of those of `f` and `f'`.
+  have he : ((prodMap f f').iso (g.idx, g'.idx) ≫
+      eqToHom rfl :
+        (Y.prod Y').cell (g.idx, g'.idx) ⟶ (Z.prod Z').cell (f.map g.idx, f'.map g'.idx)) =
+      (f.iso g.idx).prod (f'.iso g'.idx) :=
+    (congrArg _ (eqToHom_refl _ _)).trans (Category.comp_id _)
+  exact ((PLCell.Iso.orientationEquiv_comp_apply _ _ _ _ _).trans
+    (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr he _ (OrderIso.map_top _)) _)).trans
+    (PLCell.Iso.orientationEquiv_prod_orientationProd_tmul _ _ (OrderIso.map_top _)
+      (OrderIso.map_top _) z w)
+
 section Complex
 
 /-! ### The cross product as a morphism of complexes
@@ -323,6 +383,22 @@ theorem intChainComplexCross_f_ιTensorObj_tmul {p q n : ℕ} (h : p + q = n) (g
         ((Y.cell g.idx).orientationProd (Y'.cell g'.idx) ⊤ ⊤ (z ⊗ₜ w)) :=
   (congrArg (fun φ => φ.hom (Y.intChainsLof g z ⊗ₜ Y'.intChainsLof g' w))
     (ιTensorObj_intChainComplexCross_f p q n h)).trans (intChainsCross_tmul h g g' z w)
+
+/-- **Naturality of the cross product of complexes in morphisms of MF-sets**: the cross product
+followed by the map of complexes induced by `MFSet.prodMap f f'` is the tensor product of the maps
+of complexes induced by `f` and by `f'` followed by the cross product. -/
+theorem intChainComplexCross_comp_intChainComplexPushforward {Z Z' : MFSet.{0}} (f : Y ⟶ Z)
+    (f' : Y' ⟶ Z') :
+    intChainComplexCross Y Y' X X' ≫ intChainComplexPushforward (X × X') (prodMap f f') =
+      (intChainComplexPushforward X f ⊗ₘ intChainComplexPushforward X' f') ≫
+        intChainComplexCross Z Z' X X' := by
+  ext n : 1
+  refine HomologicalComplex.mapBifunctor.hom_ext fun p q h => ?_
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f,
+    ιTensorObj_intChainComplexCross_f_assoc, HomologicalComplex.ι_tensorHom_f_assoc,
+    ιTensorObj_intChainComplexCross_f, intChainComplexPushforward_f, intChainComplexPushforward_f,
+    intChainComplexPushforward_f]
+  exact ModuleCat.hom_ext (intChainsPushforward_comp_intChainsCross f f' p q n h)
 
 end Complex
 
@@ -460,6 +536,24 @@ theorem chains_d_comp_chainsCross_zero_right {p n : ℕ} (h : p + 1 + 0 = n + 1)
     intDifferential_comp_intChainsCross_zero_right h, LinearMap.comp_apply,
     LinearMap.rTensor_tmul]
 
+/-- **Naturality of the cross product over `R` in morphisms of MF-sets**: the cross product of
+chains over `R` followed by the map of chains induced by `MFSet.prodMap f f'` is the cross product
+of the images under the maps of chains induced by `f` and by `f'`. -/
+theorem chainsPushforward_f_comp_chainsCross {Z Z' : MFSet.{u}} (f : Y ⟶ Z) (f' : Y' ⟶ Z')
+    (p q n : ℕ) (h : p + q = n) :
+    ((chainsPushforward (X × X') R (prodMap f f')).f n).hom ∘ₗ
+        chainsCross Y Y' X X' R p q n h =
+      chainsCross Z Z' X X' R p q n h ∘ₗ
+        TensorProduct.map ((chainsPushforward X R f).f p).hom
+          ((chainsPushforward X' R f').f q).hom := by
+  refine chains_tensor_hom_ext fun a b => ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, TensorProduct.map_tmul, chainsCross_tmul_tmul,
+    chainsPushforward_f_chainsXIso_inv, chainsPushforward_f_chainsXIso_inv,
+    chainsPushforward_f_chainsXIso_inv, LinearMap.baseChange_tmul, LinearMap.baseChange_tmul,
+    LinearMap.baseChange_tmul, chainsCross_tmul_tmul,
+    ← LinearMap.comp_apply (intChainsPushforward (prodMap f f') n),
+    intChainsPushforward_comp_intChainsCross, LinearMap.comp_apply, TensorProduct.map_tmul]
+
 section Complex
 
 /-! As for `SymplecticGeometry.MFSet.intChainComplexCross`, Mathlib's monoidal structure on
@@ -539,6 +633,18 @@ theorem chainsProd_f_ιTensorObj_chainsLof_tmul {p q n : ℕ} (h : p + q = n)
         ((r * s) ⊗ₜ (Y.cell g.idx).orientationProd (Y'.cell g'.idx) ⊤ ⊤ (z ⊗ₜ w)) :=
   (congrArg (fun φ => φ.hom (chainsLof R g (r ⊗ₜ z) ⊗ₜ chainsLof R g' (s ⊗ₜ w)))
     (ιTensorObj_chainsProd_f p q n h)).trans (chainsCross_chainsLof_tmul h g g' r s z w)
+
+/-- **Naturality of the cross product of complexes over `R` in morphisms of MF-sets**: the cross
+product followed by the map of complexes induced by `MFSet.prodMap f f'` is the tensor product of
+the maps of complexes induced by `f` and by `f'` followed by the cross product. -/
+theorem chainsProd_comp_chainsPushforward {Z Z' : MFSet.{0}} (f : Y ⟶ Z) (f' : Y' ⟶ Z') :
+    chainsProd Y Y' X X' R ≫ chainsPushforward (X × X') R (prodMap f f') =
+      (chainsPushforward X R f ⊗ₘ chainsPushforward X' R f') ≫ chainsProd Z Z' X X' R := by
+  ext n : 1
+  refine HomologicalComplex.mapBifunctor.hom_ext fun p q h => ?_
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ιTensorObj_chainsProd_f_assoc,
+    HomologicalComplex.ι_tensorHom_f_assoc, ιTensorObj_chainsProd_f]
+  exact ModuleCat.hom_ext (chainsPushforward_f_comp_chainsCross f f' p q n h)
 
 end Complex
 
