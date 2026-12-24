@@ -12,7 +12,7 @@ public import Mathlib.Topology.Constructions.SumProd
 import Mathlib.Topology.Semicontinuity.Hemicontinuity
 
 /-!
-# Open maps: a criterion, and lifting convergent sequences
+# Open maps: criteria, and lifting convergent sequences
 
 Let `f : X → Y` be an open map that is continuous at a point `c` with a countable neighbourhood
 base. A sequence `x` in `Y` tends to `f c` exactly when, for large `ν`, it is the image under `f` of
@@ -31,6 +31,13 @@ points of `Y` near `f x` to points of `X` whose image under `g` is near `g x`
 `p : Z → W` and a continuous map `q : Y → W`: `p` sends neighbourhoods of `g x`, cut down to a set
 `T`, to neighbourhoods of `q (f x)`, and every `y : Y` and `z ∈ T` with `p z = q y` are the images
 of one point of `X`.
+
+Let `Y` carry the final topology of a family of maps `f i : X i → Y`. If any two points of the
+`X i` with the same image come from one point by maps that are defined, continuous and open on
+open sets, and compatible with the `f i`, then every `f i` is open
+(`IsOpenMap.of_isOpen_iff_of_exists_restrict`). This is the argument shared by
+`SymplecticGeometry.Floer.isOpenMap_forgetMarks` and
+`SymplecticGeometry.Floer.thickenedModuli.isOpenMap_forgetMarks`.
 -/
 
 public section
@@ -78,5 +85,36 @@ theorem IsOpenMap.of_isInducing_prodMk_of_exists_lift {Z W : Type*} [Topological
     fun y ⟨z, ⟨hzs, hzT⟩, hzy⟩ ↦ by
       obtain ⟨x', rfl, rfl⟩ := hlift y z hzT hzy
       exact ⟨x', hzs, rfl⟩
+
+/-- **Open maps into a final topology, by common refinements.** Let `Y` carry the final topology
+of maps `f i : X i → Y`, so that `U` is open exactly when every `f i ⁻¹' U` is open. Let there be
+maps `ρ i k e : S i k e → X i` on open sets `S i k e ⊆ X k`, indexed by `e : E i k`, that are
+continuous and open, with `f i (ρ i k e x) = f k x`. If any two points `c : X i` and `c' : X j`
+with `f i c = f j c'` are the images `ρ i k e d` and `ρ j k e' d` of one point `d : X k`, then
+every `f i` is an open map. -/
+theorem IsOpenMap.of_isOpen_iff_of_exists_restrict {ι : Type*} {X : ι → Type*}
+    [∀ i, TopologicalSpace (X i)] {E : ι → ι → Type*} {f : ∀ i, X i → Y}
+    {S : ∀ i k, E i k → Set (X k)} {ρ : ∀ i k (e : E i k), S i k e → X i}
+    (hY : ∀ U : Set Y, IsOpen U ↔ ∀ i, IsOpen (f i ⁻¹' U))
+    (hS : ∀ i k e, IsOpen (S i k e)) (hρ : ∀ i k e, Continuous (ρ i k e))
+    (hρ' : ∀ i k e, IsOpenMap (ρ i k e)) (hfρ : ∀ i k e x, f i (ρ i k e x) = f k x)
+    (hmerge : ∀ i j (c : X i) (c' : X j), f i c = f j c' →
+      ∃ (k : ι) (e : E i k) (e' : E j k) (d : X k) (hd : d ∈ S i k e) (hd' : d ∈ S j k e'),
+        ρ i k e ⟨d, hd⟩ = c ∧ ρ j k e' ⟨d, hd'⟩ = c')
+    (i : ι) : IsOpenMap (f i) := by
+  intro U hU
+  refine (hY _).2 fun j ↦ isOpen_iff_mem_nhds.2 ?_
+  rintro c' ⟨c, hcU, hcc'⟩
+  obtain ⟨k, e, e', d, hd, hd', hdc, hdc'⟩ := hmerge i j c c' hcc'
+  -- The points of `S i k e` that `ρ i k e` sends into `U` form an open set of `X k` around `d`.
+  have hT : IsOpen (Subtype.val '' (ρ i k e ⁻¹' U)) :=
+    (hS i k e).isOpenMap_subtypeVal _ ((hρ i k e).isOpen_preimage U hU)
+  have hdT : (⟨d, hd'⟩ : S j k e') ∈ Subtype.val ⁻¹' (Subtype.val '' (ρ i k e ⁻¹' U)) :=
+    ⟨⟨d, hd⟩, by rwa [Set.mem_preimage, hdc], rfl⟩
+  have h := (hρ' j k e').image_mem_nhds ((hT.preimage continuous_subtypeVal).mem_nhds hdT)
+  rw [hdc'] at h
+  refine mem_of_superset h ?_
+  rintro _ ⟨d', ⟨d'', hd''U, hd''⟩, rfl⟩
+  exact ⟨_, hd''U, by rw [hfρ, hfρ, hd'']⟩
 
 end
