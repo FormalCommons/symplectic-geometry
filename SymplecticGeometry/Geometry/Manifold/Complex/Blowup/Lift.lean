@@ -15,6 +15,7 @@ import TauCeti.Analysis.Calculus.IteratedDeriv.Leibniz
 import TauCeti.Analysis.Calculus.FDeriv.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
+import TauCeti.Topology.ContinuousOn.Extension
 
 /-!
 # Lifts of holomorphic maps fixing the origin and of curves through it to the model blowup
@@ -496,13 +497,10 @@ order at every point, a continuous map `ũ : U → BlowupModel n` lying over `u`
 theorem curveLift_eq_of_blowdown_comp {U : Set ℂ} (hU : IsOpen U) (hu : AnalyticOnNhd ℂ u U)
     (hfin : ∀ t ∈ U, analyticOrderAt u t ≠ ⊤) {ũ : U → BlowupModel n} (hũ : Continuous ũ)
     (hũu : ∀ t, (ũ t).blowdown = u t) (t : U) : ũ t = curveLift u t := by
-  classical
-  let v : ℂ → BlowupModel n := fun s => if hs : s ∈ U then ũ ⟨s, hs⟩ else curveLift u s
-  have hv : U.domRestrict v = ũ := funext fun s => by simp [v]
-  have h := eqOn_curveLift_of_blowdown_comp hU hu hfin (ũ := v)
-    (continuousOn_iff_continuous_domRestrict.2 (hv.symm ▸ hũ)) (fun s hs => by simp [v, hs, hũu])
-    t.property
-  simpa [v] using h
+  have h := eqOn_curveLift_of_blowdown_comp hU hu hfin
+    (ũ := Function.extend Subtype.val ũ (curveLift u)) (hũ.continuousOn_extend_subtypeVal _)
+    (fun s hs => by rw [Function.extend_val_apply hs, hũu]) t.property
+  rwa [Function.extend_val_apply t.property] at h
 
 open TauCeti in
 /-- The real derivative of the lift of a curve off the zeros of the curve. At `t` with `u` complex
