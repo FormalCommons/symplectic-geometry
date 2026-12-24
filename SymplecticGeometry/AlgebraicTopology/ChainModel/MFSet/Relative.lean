@@ -92,7 +92,7 @@ variable {Y : MFSet.{u}} {X X' : Type v} [TopologicalSpace X] [TopologicalSpace 
 
 namespace Generator
 
-/-- The generator on `X` whose image under a continuous map `f : X → X'` is a generator `g` on
+/-- A generator on `X` whose image under a continuous map `f : X → X'` is a generator `g` on
 `X'`, given that the map of `g` factors through `f`: it has the index of `g`, and its map is a
 chosen factorization, which is unique when `f` is injective. -/
 @[expose, reducible]
