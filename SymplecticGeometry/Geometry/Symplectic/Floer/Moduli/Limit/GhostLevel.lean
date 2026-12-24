@@ -147,8 +147,9 @@ levels of the data, each with its mass, its place in the tree and the child at e
 bubbling points, such that:
 
 * `L` is `BubbleTreeLevels.IsBalanced` for `η`: the masses of the bubbling points of each level
-  lie between `η` and its mass minus `η`, and the mass of each level is the area of its map plus
-  the masses of its bubbling points;
+  lie between `η` and its mass minus `η`, the mass of each level is the area of its map plus
+  the masses of its bubbling points, and the normalisation of each level is positive and at
+  least its mass minus `η`;
 * `m` is the sum of the areas of the maps of all the levels;
 * each level whose map is constant has at least two bubbling points, so that its sphere, with the
   point at infinity, has at least three special points. -/
@@ -192,8 +193,9 @@ property of the roots of `IsNondegenerate.exists_pos_forall_isNeckRootProperty_p
 tends to `c₀`), the root `(s, ε, w₀)` and the mass `m`, such that:
 
 * `T` is `BubbleTreeLevels.IsBalanced` for `η`: the masses of the bubbling points of each level
-  lie between `η` and the mass of the level minus `η`, and the mass of each level is the area of
-  its map plus the masses of its bubbling points;
+  lie between `η` and the mass of the level minus `η`, the mass of each level is the area of
+  its map plus the masses of its bubbling points, and the normalisation of each level is
+  positive and at least its mass minus `η`;
 * each level whose map is constant has at least two bubbling points.
 
 So there are finitely many levels of the data, each with such a root and a mass, with their

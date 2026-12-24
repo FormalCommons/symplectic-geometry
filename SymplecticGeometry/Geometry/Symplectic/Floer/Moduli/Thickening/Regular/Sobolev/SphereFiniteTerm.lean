@@ -42,7 +42,7 @@ follows. The extra marks `ThickenedTrajectory.extraMarks` and the linear map
   structure frozen at `J_a` and the regular terms moving is
   `inhomogeneousLinearizedCauchyRiemannOperator` of the frozen term `x.sphereFrozenTerm ha x.e`,
   read through `fiberEquiv`, plus `sphereFiniteTerm` of the variation of `v.u` at the extra
-  marks, of `deriv v.c 0` and of `deriv v.e 0`. The operator splits into the frozen operator,
+  marks, of `deriv v.χ 0` and of `deriv v.e 0`. The operator splits into the frozen operator,
   whose derivative is `ThickenedTrajectory.sectionDeriv_sphereFrozen_eq`, and the antilinear
   parts of the mark terms, whose derivative is `Variation.sectionDeriv_sphereMarkTerms`; the
   chart readings of both are differentiable, so `StableMap.sectionDeriv_add` applies.
@@ -222,7 +222,7 @@ structure `J_a` fixed, and with the regular terms of the vectors `v.e τ` at the
 the simplex coordinate of the flow lines `v.flowLine τ`, is the linearized operator at `f` of the
 inhomogeneous equation of the frozen term `x.sphereFrozenTerm ha x.e`, applied to `ξ` and read
 through `fiberEquiv`, plus the finite term `x.sphereFiniteTerm w ha z` of the variation of `v.u`
-at the extra marks, of `deriv v.c 0` and of `deriv v.e 0`. -/
+at the extra marks, of `deriv v.χ 0` and of `deriv v.e 0`. -/
 theorem Variation.sectionDeriv_sphereOperatorOfTerms_regSphereTerm_eq (v : x.Variation)
     {f : C^∞⟮𝓘(ℝ, ℂ), OnePoint ℂ; I, M⟯} (hf : ∀ y, f y = x.u (x.domain.spherePoint ha y))
     {ξ : ∀ y, ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
@@ -249,7 +249,7 @@ theorem Variation.sectionDeriv_sphereOperatorOfTerms_regSphereTerm_eq (v : x.Var
               (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1))
             (x.sphereFrozenTerm ha x.e) ξ z ζ))
         (x.sphereFiniteTerm w ha z
-          ((fun z' ↦ v.mapVariation z', deriv v.c 0), deriv v.e 0) ζ) := by
+          ((fun z' ↦ v.mapVariation z', deriv v.χ 0), deriv v.e 0) ζ) := by
   have hu : ContinuousAt (fun τ ↦ v.u τ (x.domain.spherePoint ha z)) 0 :=
     (v.contMDiff_u_apply (x.domain.spherePoint ha z)).continuous.continuousAt
   -- At the point, the operator is the frozen operator plus the antilinear parts of the mark

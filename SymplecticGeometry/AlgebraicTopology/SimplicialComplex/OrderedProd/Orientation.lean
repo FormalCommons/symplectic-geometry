@@ -45,6 +45,8 @@ staircase product.
 
 * `PreAbstractSimplicialComplex.filter_mem_orderedProdLex_staircaseProd`: restricting `f ⊠ g` to
   the faces of the product is restricting `f` and `g` to the faces of `K` and `L`.
+* `PreAbstractSimplicialComplex.filter_flagFaceSum_staircaseProd`: the boundary formula of the
+  signed staircase product, restricted to the faces of the product.
 * `PreAbstractSimplicialComplex.mem_relativeTopCycles_orderedProdLex`: a chain of the product
   whose function on finite sets is the signed staircase product of those of relative top cycles
   of `K` and `L` is a relative top cycle of the product; in dimension `0` this needs no special
@@ -194,6 +196,19 @@ theorem filter_mem_orderedProdLex_staircaseProd [DecidablePred (· ∈ K.ordered
     h0 (f' := f.filter (· ∉ K)) (g' := g.filter (· ∉ L)) (.inl hneg), add_zero]
   exact (Finsupp.filter_eq_self_iff _ _).mpr fun ρ hρ ↦
     mem_orderedProdLex_of_mem_support_staircaseProd hpos hpos' (Finsupp.mem_support_iff.mpr hρ)
+
+/-- The boundary formula of the signed staircase product, restricted to the faces of
+`K.orderedProdLex L`: if every set in the support of `f` has `k + 1` elements, the restriction of
+`∂ (f ⊠ g)` to the faces of the product is `∂ f ⊠ g + (-1) ^ k • (f ⊠ ∂ g)` with each factor
+restricted to the faces of `K` or of `L`. Here `⊠` is `staircaseProd` and `∂` is the face operator
+`flagFaceSum`. -/
+theorem filter_flagFaceSum_staircaseProd [DecidablePred (· ∈ K.orderedProdLex L)]
+    [DecidablePred (· ∈ K)] [DecidablePred (· ∈ L)] (hf : ∀ s ∈ f.support, #s = k + 1) :
+    (flagFaceSum (staircaseProd f g)).filter (· ∈ K.orderedProdLex L) =
+      staircaseProd ((flagFaceSum f).filter (· ∈ K)) (g.filter (· ∈ L)) +
+        (-1 : ℤ) ^ k • staircaseProd (f.filter (· ∈ K)) ((flagFaceSum g).filter (· ∈ L)) := by
+  rw [flagFaceSum_staircaseProd hf, Finsupp.filter_add, Finsupp.filter_smul,
+    filter_mem_orderedProdLex_staircaseProd, filter_mem_orderedProdLex_staircaseProd]
 
 /-- If the faces of `K` and `L` have at most `k + 1` and `l + 1` vertices, and `f` and `g` are
 units at the faces of `K` and `L` with `k + 1` and `l + 1` vertices, then the signed staircase

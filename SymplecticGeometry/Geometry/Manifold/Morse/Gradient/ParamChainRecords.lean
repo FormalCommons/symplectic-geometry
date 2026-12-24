@@ -5,8 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerModel.Basic
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainInduction
 import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Basic
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
 
 /-!
 # The gluing through several boxes: the points of a chain on given levels
@@ -43,6 +44,19 @@ points where the piece breaks there, as `Flow.chain_snoc` prolongs a chain.
   `chainOrbits` lies on that level, the value is that point.
 * `SymplecticGeometry.BoxChainData.exists_brokenTrajectory_chainOrbits`: the broken trajectory,
   in the sense of `Flow.brokenTrajectoryRecords`, that a chain runs along.
+* `SymplecticGeometry.BoxChainData.chainLevelPoints_eq_of_mem_orbit`: when the chain runs along
+  a broken trajectory through the points `D.c 1, …, D.c (n + 1)` of its boxes, with a half-orbit
+  into `D.c 1` before it and one out of `D.c (n + 1)` after it, the value at a level that is not
+  the value of one of these points is the point of these orbits on that level. Inside, this is
+  `Flow.eq_of_value_eq_of_chain_of_mem_stableSet_of_mem_unstableSet`, which says that such a
+  broken trajectory with its two half-orbits meets the level at most once;
+  `SymplecticGeometry.BoxChainData.chainLevelPoints_eq_of_mem_pieceChains` is the same for a
+  chain of `BoxChainData.pieceChains`, whose entrance points follow from its exit points.
+* `SymplecticGeometry.BoxChainData.IsGluingTower.chainLevelPoints_eq_of_mem_orbit`: for the chart
+  `P` of the induction along a broken trajectory (`BoxChainData.IsGluingTower`), at the chain
+  `P (0, s, v₀)` broken along the trajectory, the value of the chain at a level is the point of
+  the broken trajectory on that level. This chain is the value of the homeomorphism of
+  `BoxChainData.exists_homeomorph_brokenEndChains` at `(0, ι y₀, v₀)`.
 
 ## References
 
@@ -361,6 +375,176 @@ theorem exists_brokenTrajectory_chainOrbits {c : Chains M n}
   · exact Or.inl h
   · exact hcov' m (Or.inl h)
   · exact hcov' m (Or.inr h)
+
+/-- **The point of a chain on a level, along a broken trajectory.** Let the first point of a chain
+`c` through `n + 1` boxes and its entrance point into box `0` lie on the orbit of a point `z₀`
+that tends to `D.c 1` in forward time; for `j < n`, its exit point from box `j` and its entrance
+point into box `j + 1` on the orbit of `x j`, which runs from `D.c (j + 1)` to
+`D.c (j + 2) ≠ D.c (j + 1)`; and its last exit point on the orbit of a point `zₙ` that comes from
+`D.c (n + 1)` in backward time. Then on a level `lv i` that is none of the values
+`f (D.c (j + 1))`, `j ≤ n`, the point of the chain at `i` is the point `m` of any of these orbits
+on that level. -/
+theorem chainLevelPoints_eq_of_mem_orbit {c : Chains M (n + 1)} {z₀ zₙ : M} {x : ℕ → M}
+    (hfst : c.1 ∈ (negGradientFlow g hf).orbit z₀)
+    (hent₀ : (c.2.2 0).1 ∈ (negGradientFlow g hf).orbit z₀)
+    (hent : ∀ j : Fin n, (c.2.2 j.succ).1 ∈ (negGradientFlow g hf).orbit (x j))
+    (hexit : ∀ j : Fin n, (c.2.2 j.castSucc).2 ∈ (negGradientFlow g hf).orbit (x j))
+    (hlast : (c.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).orbit zₙ)
+    (hz₀ : z₀ ∈ (negGradientFlow g hf).stableSet (D.c 1))
+    (hx : ∀ j < n, x j ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) ∩
+      (negGradientFlow g hf).stableSet (D.c (j + 1 + 1)))
+    (hzₙ : zₙ ∈ (negGradientFlow g hf).unstableSet (D.c (n + 1)))
+    (hcc : ∀ j < n, D.c (j + 1) ≠ D.c (j + 1 + 1))
+    (hlv : ∀ j ≤ n, lv i ≠ f (D.c (j + 1))) {m : M}
+    (hm : m ∈ (negGradientFlow g hf).orbit z₀ ∨ (∃ j < n, m ∈ (negGradientFlow g hf).orbit (x j)) ∨
+      m ∈ (negGradientFlow g hf).orbit zₙ)
+    (hfm : f m = lv i) :
+    D.chainLevelPoints c lv a b i = m := by
+  set φ := negGradientFlow g hf
+  -- The broken trajectory through `D.c 1, …, D.c (n + 1)` along the orbits of the `x j`.
+  have hxc : ∀ j : Fin n, x j ∈ φ.unstableSet (D.c (j.castSucc + 1)) ∩
+      φ.stableSet (D.c (j.succ + 1)) := fun j ↦ by simpa using hx j j.isLt
+  have hxne : ∀ j : Fin n, D.c (j.castSucc + 1) ≠ D.c (j.succ + 1) := fun j ↦ by
+    simpa using hcc j j.isLt
+  -- The three kinds of points: on the orbit of `z₀`, on the broken trajectory, on that of `zₙ`.
+  let Q : M → Prop := fun p ↦ p ∈ φ.orbit z₀ ∨
+    ((∃ l : Fin (n + 1), D.c (l + 1) = p) ∨ ∃ (j : Fin n) (t : ℝ), φ t (x j) = p) ∨
+    p ∈ φ.orbit zₙ
+  -- Every point of the chain's orbits on the level is of one of the three kinds.
+  have hclass : ∀ p ∈ D.chainOrbits c, f p = lv i → Q p := by
+    intro p hp hfp
+    rcases D.mem_chainOrbits_iff.1 hp with ⟨t, rfl⟩ | ⟨j, ⟨t, rfl⟩ | ⟨t, rfl⟩ | rfl⟩
+    · exact Or.inl (Flow.isInvariant_orbit _ _ t hfst)
+    · induction j using Fin.cases with
+      | zero => exact Or.inl (Flow.isInvariant_orbit _ _ t hent₀)
+      | succ j =>
+        obtain ⟨s, hs⟩ := (Flow.mem_orbit_iff _).1 (Flow.isInvariant_orbit _ _ t (hent j))
+        exact Or.inr (Or.inl (Or.inr ⟨j, s, hs⟩))
+    · induction j using Fin.lastCases with
+      | last => exact Or.inr (Or.inr (Flow.isInvariant_orbit _ _ t hlast))
+      | cast j =>
+        obtain ⟨s, hs⟩ := (Flow.mem_orbit_iff _).1 (Flow.isInvariant_orbit _ _ t (hexit j))
+        exact Or.inr (Or.inl (Or.inr ⟨j, s, hs⟩))
+    · exact (hlv j (by omega) hfp.symm).elim
+  have hQm : Q m := by
+    rcases hm with hm | ⟨j, hj, hm⟩ | hm
+    · exact Or.inl hm
+    · obtain ⟨t, ht⟩ := (Flow.mem_orbit_iff _).1 hm
+      exact Or.inr (Or.inl (Or.inr ⟨⟨j, hj⟩, t, ht⟩))
+    · exact Or.inr (Or.inr hm)
+  have hmc : m ∈ D.chainOrbits c := by
+    rcases hm with hm | ⟨j, hj, hm⟩ | hm
+    · obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1 ((φ.orbit_eq_iff.2 hent₀) ▸ hm)
+      exact D.negGradientFlow_entrance_mem_chainOrbits c _ t
+    · obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1 ((φ.orbit_eq_iff.2 (hexit ⟨j, hj⟩)) ▸ hm)
+      exact D.negGradientFlow_exit_mem_chainOrbits c _ t
+    · obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1 ((φ.orbit_eq_iff.2 hlast) ▸ hm)
+      exact D.negGradientFlow_exit_mem_chainOrbits c _ t
+  refine D.chainLevelPoints_eq hmc hfm fun m' hm' hfm' ↦ ?_
+  exact (Flow.eq_of_value_eq_of_chain_of_mem_stableSet_of_mem_unstableSet
+    (x := fun l : Fin (n + 1) ↦ D.c (l + 1)) hf.continuous
+    (fun _ ↦ strictAnti_negGradientFlow g hf) hxne hxc (by simpa using hz₀) (by simpa using hzₙ)
+    hQm (hclass m' hm' hfm') (fun l e ↦ hlv l (by omega) (hfm ▸ e).symm)
+    (hfm.trans hfm'.symm)).symm
+
+/-- **The point on a level of a chain along a broken trajectory.** Let `c` be a chain through
+`n + 1` boxes along any piece sets (`BoxChainData.pieceChains`), so that each entrance point is the
+image under the flow of the previous exit point. Let its first point and its entrance point into
+box `0` lie on the orbit of a point `z₀` that tends to `D.c 1` in forward time, its exit point
+from box `j < n` on the orbit of `x j`, which runs from `D.c (j + 1)` to
+`D.c (j + 2) ≠ D.c (j + 1)`, and its last exit point on the orbit of a point `zₙ` that comes from
+`D.c (n + 1)` in backward time. Then on a level `lv i` that is none of the values
+`f (D.c (j + 1))`, `j ≤ n`, the point of the chain at `i` is the point `m` of any of these orbits
+on that level. -/
+theorem chainLevelPoints_eq_of_mem_pieceChains
+    {P : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)} {I : Set ℝ}
+    {c : Chains M (n + 1)} (hc : c ∈ D.pieceChains P I (n + 1)) {z₀ zₙ : M} {x : ℕ → M}
+    (hfst : c.1 ∈ (negGradientFlow g hf).orbit z₀)
+    (hent₀ : (c.2.2 0).1 ∈ (negGradientFlow g hf).orbit z₀)
+    (hexit : ∀ j : Fin n, (c.2.2 j.castSucc).2 ∈ (negGradientFlow g hf).orbit (x j))
+    (hlast : (c.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).orbit zₙ)
+    (hz₀ : z₀ ∈ (negGradientFlow g hf).stableSet (D.c 1))
+    (hx : ∀ j < n, x j ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) ∩
+      (negGradientFlow g hf).stableSet (D.c (j + 1 + 1)))
+    (hzₙ : zₙ ∈ (negGradientFlow g hf).unstableSet (D.c (n + 1)))
+    (hcc : ∀ j < n, D.c (j + 1) ≠ D.c (j + 1 + 1))
+    (hlv : ∀ j ≤ n, lv i ≠ f (D.c (j + 1))) {m : M}
+    (hm : m ∈ (negGradientFlow g hf).orbit z₀ ∨ (∃ j < n, m ∈ (negGradientFlow g hf).orbit (x j)) ∨
+      m ∈ (negGradientFlow g hf).orbit zₙ)
+    (hfm : f m = lv i) :
+    D.chainLevelPoints c lv a b i = m := by
+  refine D.chainLevelPoints_eq_of_mem_orbit hfst hent₀ (fun j ↦ ?_) hexit hlast hz₀ hx hzₙ hcc
+    hlv hm hfm
+  -- The entrance point into box `j + 1` is the image under the flow of the exit point of box `j`.
+  rw [(D.mem_pieceChains_iff.1 hc j.succ).2.2]
+  refine Flow.isInvariant_orbit _ _ _ ?_
+  convert hexit j using 1
+  exact chainEnd_succ c.1 _
+
+section GluingTower
+
+open Filter Metric Topology
+
+variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+  {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable}
+  {x : ℕ → M} {S₀ : Set (D.B 0).stable} {w : ℕ → M} {ρ₀ r T : ℕ → ℝ} {a₀ : ℝ} {Y : Type _}
+  [TopologicalSpace Y] {S : Set Y} {G : Set (Chains M (n + 1))}
+  {P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1)} {X : Type _}
+  [TopologicalSpace X] {A : Set X} {m : (Fin (n + 1) → ℝ) × Y → X} {μ : Chains M (n + 1) → X}
+  {γ : X → (D.B n).unstable → (D.B n).stable} {h : X → ℝ → (D.B n).unstable → (D.B n).stable}
+  {T₀ : ℝ}
+
+/-- **At the broken chain, the points on the levels are those of the broken trajectory.** Let `P`
+be the chart through `n + 1` boxes of the induction along the points `x j`
+(`BoxChainData.IsGluingTower`), and `P (0, s, v₀)` a chain broken along the trajectory, as
+`BoxChainData.exists_isParamChart_of_brokenChain` gives it for a stable vector `y₀` of box `0`:
+its first point on the orbit of `(D.B 0).read (y₀, 0)`, which it enters box `0` at, its exit
+point from box `j < n` the exit point `w j` of the induction, and its last exit point
+`(D.B n).read (0, v₀)`. Let `(D.B 0).read (y₀, 0)` tend to `D.c 1` in forward time, `x j` run from
+`D.c (j + 1)` to `D.c (j + 2) ≠ D.c (j + 1)` for `j < n`, and `(D.B n).read (0, v₀)` come from
+`D.c (n + 1)` in backward time. Then on a level `lv i` that is none of the values `f (D.c (j + 1))`,
+`j ≤ n`, the point of `P (0, s, v₀)` at `i` is the point `p` on that level of the orbit of
+`(D.B 0).read (y₀, 0)`, of one of the orbits of the points `x j`, `j < n`, or of the orbit of
+`(D.B n).read (0, v₀)`.
+
+The chain `P (0, s, v₀)` is the value at `(0, s, v₀)` of the homeomorphism of
+`BoxChainData.exists_homeomorph_brokenEndChains` (by `Fin.padEnds_zero`). -/
+theorem IsGluingTower.chainLevelPoints_eq_of_mem_orbit
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀) {y₀ : (D.B 0).stable} {s : Y}
+    {v₀ : (D.B n).unstable} (hs : s ∈ S) (hv₀r : v₀ ∈ closedBall 0 (r n)) {t : ℝ}
+    (hfst : (P (0, s, v₀)).1 = negGradientFlow g hf t ((D.B 0).read (y₀, 0)))
+    (hent₀ : ((P (0, s, v₀)).2.2 0).1 = (D.B 0).read (y₀, 0))
+    (hexit : ∀ j : Fin n, ((P (0, s, v₀)).2.2 j.castSucc).2 = w j)
+    (hlast : ((P (0, s, v₀)).2.2 (Fin.last n)).2 = (D.B n).read (0, v₀))
+    (hy₀ : (D.B 0).read (y₀, 0) ∈ (negGradientFlow g hf).stableSet (D.c 1))
+    (hx : ∀ j < n, x j ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (j + 1)))
+    (hx' : ∀ j < n, Tendsto (fun t ↦ negGradientFlow g hf t (x j)) atTop (𝓝 (D.c (j + 1 + 1))))
+    (hcc : ∀ j < n, D.c (j + 1) ≠ D.c (j + 1 + 1))
+    (hv₀ : (D.B n).read (0, v₀) ∈ (negGradientFlow g hf).unstableSet (D.c (n + 1)))
+    (hlv : ∀ j ≤ n, lv i ≠ f (D.c (j + 1))) {p : M}
+    (hp : p ∈ (negGradientFlow g hf).orbit ((D.B 0).read (y₀, 0)) ∨
+      (∃ j < n, p ∈ (negGradientFlow g hf).orbit (x j)) ∨
+      p ∈ (negGradientFlow g hf).orbit ((D.B n).read (0, v₀)))
+    (hfp : f p = lv i) :
+    D.chainLevelPoints (P (0, s, v₀)) lv a b i = p := by
+  have hq : ((0 : Fin (n + 1) → ℝ), s, v₀) ∈
+      (univ.pi fun _ ↦ Icc 0 a₀) ×ˢ (S ×ˢ closedBall 0 (r n)) :=
+    ⟨fun _ _ ↦ ⟨le_rfl, ht.isGluingChart.isParamChart.pos.le⟩, hs, hv₀r⟩
+  have hc := ht.isGluingChart.isParamChart.mem_paramChains _ hq
+  -- The data with the fields of the tower has the critical points `D.c` of `D`, so its points of
+  -- the chain on the levels are those of `D`.
+  exact BoxChainData.chainLevelPoints_eq_of_mem_pieceChains
+    ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf) hc
+    (z₀ := (D.B 0).read (y₀, 0)) (zₙ := (D.B n).read (0, v₀)) (x := x)
+    ((Flow.mem_orbit_iff _).2 ⟨t, hfst.symm⟩) (hent₀ ▸ Flow.mem_orbit_self _ _)
+    (fun j ↦ by
+      obtain ⟨t, ht'⟩ := ht.exists_eq_negGradientFlow j.isLt
+      rw [hexit j, ht']
+      exact Flow.isInvariant_orbit _ _ t (Flow.mem_orbit_self _ _))
+    (hlast ▸ Flow.mem_orbit_self _ _) hy₀ (fun j hj ↦ ⟨hx j hj, Flow.mem_stableSet.2 (hx' j hj)⟩)
+    hv₀ hcc hlv hp hfp
+
+end GluingTower
 
 end BoxChainData
 

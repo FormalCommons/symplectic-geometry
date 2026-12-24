@@ -77,13 +77,11 @@ theorem incidence_cylinder_orientationCylinderInterval (hts : t < s)
   classical
   refine Subtype.ext (toFinsetFinsupp_injective ?_)
   rw [toFinsetFinsupp_incidence, toFinsetFinsupp_orientationCylinderInterval,
-    toFinsetFinsupp_orientationCylinderInterval, toFinsetFinsupp_incidence,
-    flagFaceSum_staircaseProd fun σ hσ ↦
-      (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z hσ).2,
-    Finsupp.filter_add, Finsupp.filter_smul]
+    toFinsetFinsupp_orientationCylinderInterval, toFinsetFinsupp_incidence]
   -- The subcomplex of `interval t` is the staircase product by definition, and the vertex type of
   -- the cylinder is `X.triangulation.ι ×ₗ Fin 2` by definition, but neither syntactically.
-  erw [filter_mem_orderedProdLex_staircaseProd, filter_mem_orderedProdLex_staircaseProd]
+  erw [filter_flagFaceSum_staircaseProd fun σ hσ ↦
+    (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z hσ).2]
   rw [filter_toFinsetFinsupp_orientation_eq_zero (t := t) (by omega) z, map_zero,
     LinearMap.zero_apply, smul_zero, add_zero]
   exact congrArg _ <|

@@ -109,6 +109,10 @@ closed strata and their inclusions, so the naturality of connecting morphisms of
   vertices is strictly increasing on each face of the subcomplex of the stratum, the transport
   along `e` is
   `Finsupp.mapDomain (Finset.map φ)` on functions on finite sets of vertices.
+* `PLCell.Iso.toFinsetFinsupp_faceOrientationEquiv_orientationEquiv_symm_apply`: for an
+  isomorphism from a face of `X` realized by a strictly increasing map of vertices, the transport
+  back along it, read in `X` through the face, is `Finsupp.mapDomain (Finset.map ψ)` for a map of
+  vertices `ψ` that completes the map of vertices to the inclusion of the face.
 * `PLCell.Iso.toFinsetFinsupp_orientationEquiv_apply_of_subcomplex_eq_simplex`: at strata whose
   subcomplexes are single vertices, the transport along `e` keeps the coefficient of the vertex.
   No map of vertices needs to realize `e`: the closed strata are points
@@ -354,6 +358,30 @@ theorem toFinsetFinsupp_orientationEquiv_apply {s : X.Idx} {t : Y.Idx}
     LinearEquiv.coe_ofEq_apply]
 
 end VertexMap
+
+/-- **Transport from a face along a map of vertices.** Let `e` be an isomorphism from the face of
+`X` at `r` to `Y`, realized by a strictly increasing map of vertices `φ`, and let `ψ` be a map of
+vertices of `Y` into `X` such that `φ` followed by `ψ` is the inclusion of the vertices of the
+face. For `e.idxIso u = t` and an orientation `y` of `t`, the transport of `y` back along `e`,
+read in `X` by `PLCell.faceOrientationEquiv`, moves on functions on finite sets of vertices the
+coefficient of each face `σ` to the face `σ.map ψ`. -/
+theorem toFinsetFinsupp_faceOrientationEquiv_orientationEquiv_symm_apply {r : X.Idx}
+    (e : X.face r ⟶ Y) {φ : (X.face r).triangulation.ι ↪ Y.triangulation.ι}
+    (hφ : ∀ x, (Y.triangulation.e.symm (e x)).val =
+      Finsupp.mapDomain φ ((X.face r).triangulation.e.symm x).val)
+    (hmono : StrictMono φ) {ψ : Y.triangulation.ι ↪ X.triangulation.ι}
+    (hψ : φ.trans ψ = X.faceVertexEmb r) {u : (X.face r).Idx} {t : Y.Idx}
+    (h : e.idxIso u = t) (y : Y.orientation t) :
+    OrderedSimplicialChain.toFinsetFinsupp ℤ (X.dim u.val)
+        (X.faceOrientationEquiv r u ((e.orientationEquiv h).symm y)).val =
+      Finsupp.mapDomain (Finset.map ψ)
+        (OrderedSimplicialChain.toFinsetFinsupp ℤ (Y.dim t) y.val) := by
+  have he := toFinsetFinsupp_orientationEquiv_apply e hφ (fun _ _ ↦ hmono.strictMonoOn _) h
+    ((e.orientationEquiv h).symm y)
+  rw [LinearEquiv.apply_symm_apply] at he
+  rw [toFinsetFinsupp_faceOrientationEquiv, he, ← Finsupp.mapDomain_comp]
+  refine congrArg (Finsupp.mapDomain · _) (funext fun σ ↦ ?_)
+  rw [Function.comp_apply, Finset.map_map, hψ]
 
 /-! ### Strata of dimension zero -/
 
