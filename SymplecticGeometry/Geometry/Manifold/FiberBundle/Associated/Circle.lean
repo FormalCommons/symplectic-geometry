@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import TauCeti.Geometry.Manifold.FiberBundle.Associated.Basic
+public import SymplecticGeometry.Topology.FiberBundle.Pullback
 
 /-!
 # Associated bundles of principal circle bundles

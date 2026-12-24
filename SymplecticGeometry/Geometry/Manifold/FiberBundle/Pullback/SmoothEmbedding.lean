@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.FiberBundle.Pullback.Basic
+public import SymplecticGeometry.Topology.FiberBundle.Pullback
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 
 /-!
