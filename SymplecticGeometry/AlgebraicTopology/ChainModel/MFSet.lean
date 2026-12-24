@@ -8,7 +8,6 @@ module
 public import Mathlib.CategoryTheory.EqToHom
 public import Mathlib.CategoryTheory.Filtered.Basic
 public import Mathlib.CategoryTheory.Limits.Cones
-public import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
 public import Mathlib.CategoryTheory.Limits.Types.ColimitTypeFiltered
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex
@@ -105,8 +104,6 @@ application of these chain models.
   second as a rewriting rule.
 * `SymplecticGeometry.MFSet.Hom.ext`: morphisms are equal when their maps of indices and their
   isomorphisms of cells agree, up to the cast along the equality of indices.
-* `SymplecticGeometry.MFSet.isInitialOfIsEmpty`: an MF-set without indices is initial, with
-  `SymplecticGeometry.MFSet.homOfIsEmpty` as its morphism to any MF-set.
 * `SymplecticGeometry.MFSet.Hom.faceIso_comp_iso`: the compatibility of a morphism with the face
   identifications, which `SymplecticGeometry.MFSet.Hom.comp` inherits from its factors.
 * `SymplecticGeometry.MFSet.cellMap_comp`, `SymplecticGeometry.MFSet.faceIso_comp_cellMap`: the
@@ -304,23 +301,6 @@ theorem comp_map (f : Y ⟶ Z) (g : Z ⟶ W) (i : Y.ι) : (f ≫ g).map i = g.ma
 theorem comp_iso (f : Y ⟶ Z) (g : Z ⟶ W) (i : Y.ι) :
     (f ≫ g).iso i = (f.iso i ≫ g.iso (f.map i) : Y.cell i ⟶ W.cell (g.map (f.map i))) :=
   (rfl)
-
-/-! ### MF-sets without indices -/
-
-/-- The morphism from an MF-set without indices to any MF-set. -/
-def homOfIsEmpty (X Y : MFSet.{u}) [IsEmpty X.ι] : X ⟶ Y where
-  map := isEmptyElim
-  iso := isEmptyElim
-  map_faceIdx := isEmptyElim
-  faceIso_comp_iso := isEmptyElim
-
-/-- Two morphisms from an MF-set without indices are equal. -/
-theorem hom_ext_of_isEmpty {X Y : MFSet.{u}} [IsEmpty X.ι] (f g : X ⟶ Y) : f = g :=
-  hom_ext isEmptyElim isEmptyElim
-
-/-- An MF-set without indices is initial. -/
-def isInitialOfIsEmpty (X : MFSet.{u}) [IsEmpty X.ι] : Limits.IsInitial X :=
-  Limits.IsInitial.ofUniqueHom (fun Y => homOfIsEmpty X Y) fun _ _ => hom_ext_of_isEmpty _ _
 
 /-! ### Comparison of cells in a filtered diagram -/
 
