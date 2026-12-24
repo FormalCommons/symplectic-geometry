@@ -35,8 +35,8 @@ orientations `PLCell.orientationProd`. With the incidence maps of product cells
 (`PLCell.incidence_orientationProd_tmul_left`, `PLCell.incidence_orientationProd_tmul_right`),
 this gives the face coefficients of `Y.prod Y'`: at `(s, ⊤)` the coefficient of `z ⊗ w` is the
 coefficient of `z` times `w`, and at `(⊤, t)` it is `(-1) ^ m` times `z` times the coefficient of
-`w`, where `m` is the dimension of the first cell, with `w` transported to the cell of
-`Y'.faceIdx j ⊤` in the first case and `z` to that of `Y.faceIdx i ⊤` in the second.
+`w`, where `m` is the dimension of the greatest stratum of the first cell, with `w` transported to
+the cell of `Y'.faceIdx j ⊤` in the first case and `z` to that of `Y.faceIdx i ⊤` in the second.
 
 ## Main definitions
 
@@ -105,9 +105,10 @@ namespace Generator
 MF-sets `Y.prod Y'` on `X × X'` with index `(g.idx, g'.idx)`, whose map sends a point `(x, x')` of
 the product cell to `(g.map x, g'.map x')`.
 
-The body is exposed so that the cell of its index is the product cell by definition, as the
-orientation module of a product of generators is read through `PLCell.orientationProd`. -/
-@[expose]
+The body is exposed and `implicit_reducible`, as for `SymplecticGeometry.MFSet.prod`, so that the
+cell of its index is the product cell when implicit arguments are unified, as when the orientation
+module of a product of generators is read through `PLCell.orientationProd`. -/
+@[expose, implicit_reducible]
 def prod {m n : ℕ} (g : Y.Generator X m) (g' : Y'.Generator X' n) :
     (Y.prod Y').Generator (X × X') (m + n) where
   idx := (g.idx, g'.idx)
@@ -236,7 +237,8 @@ theorem faceCoeff_prod_left (i : Y.ι) (j : Y'.ι) (s : (Y.cell i).Idx)
 /-- The **face coefficient** of the product of MF-sets at a stratum `(⊤, t)` of the cell of
 `(i, j)`, with `t` of codimension one: on the product orientation `z ⊗ w`, it is `(-1) ^ m`
 times the product orientation of `z`, transported to the cell of `Y.faceIdx i ⊤`, and of the face
-coefficient of `Y'` at `t` applied to `w`, where `m` is the dimension of the cell of `i`. -/
+coefficient of `Y'` at `t` applied to `w`, where `m` is the dimension of the greatest stratum of
+the cell of `i`. -/
 theorem faceCoeff_prod_right (i : Y.ι) (j : Y'.ι) (t : (Y'.cell j).Idx)
     (ht : (Y'.cell j).dim ⊤ = (Y'.cell j).dim t + 1) (z : (Y.cell i).orientation ⊤)
     (w : (Y'.cell j).orientation ⊤) :
