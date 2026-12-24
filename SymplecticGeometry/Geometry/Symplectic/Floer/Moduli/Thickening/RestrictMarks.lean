@@ -65,21 +65,23 @@ set and to the graph.
 
 On `restrictMarksSet e`, the topology is induced by the class with fewer marks together with the
 point of the marked domain (`markedThickenedModuli.isInducing_restrictMarks_markedDomain`). The
-labels `pos` of a class are `e` composed with those of the class with fewer marks, and the vector
-`e` of the obstruction spaces is that of the class with fewer marks, so both follow it. What is
+labels `pos` of a class are `e` composed with those of the class with fewer marks, and the point
+`x.e` of the obstruction spaces of a representative `x` is that of the class with fewer marks, so
+both follow it. What is
 left is the compact set of the marked pre-trajectory, which lies in the compact product of the
 universal curve and `M × S¹ × Δⁿ`; there forgetting marks is injective over the point of the
 marked domain, which is what `TopologicalSpace.NonemptyCompacts.tendsto_of_tendsto_map_of_injOn`
 asks for. That lemma needs a compact space, which the factor of the obstruction spaces is not, so
-the vector is taken off before it is applied and put back after
+that point is taken off before it is applied and put back after
 (`Continuous.nonemptyCompacts_map'`). Keeping only the extra marks `e i` is then an open map on
 `restrictMarksSet e` (`markedThickenedModuli.isOpenMap_restrictMarks`): a nearby class with
 fewer marks gets back the forgotten marks from a stable tree near the marked domain
 (`MarkedThickenedTrajectory.exists_restrictMarks_eq`).
 
 These follow the proofs of `Floer.markedModuli.isInducing_restrictMarks_markedDomain` and
-`Floer.markedModuli.isOpenMap_restrictMarks` in the same file, with the labels `pos` and the
-vector `e` added.
+`Floer.markedModuli.isOpenMap_restrictMarks`, also in
+`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Hausdorff`, with the labels `pos` and the
+point `x.e` of the obstruction spaces added.
 
 ## Main definitions
 
@@ -584,8 +586,9 @@ theorem continuous_restrictMarks :
 
 open Topology
 
-/-- All points of the compact set of the graph of a class have the same last component, the vector
-`e` of the obstruction spaces of any representative (`MarkedThickenedTrajectory.coe_graph`). -/
+/-- All points of the compact set of the graph of a class have the same last component, the point
+`x.e` of the obstruction spaces of any representative `x`
+(`MarkedThickenedTrajectory.coe_graph`). -/
 private theorem snd_snd_eq_of_mem_graph {c : markedThickenedModuli σ p q β h 𝔰 A r'}
     {y y' : Moduli (Option (Fin 2 ⊕ Fin r')) ×
       (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × ((α : A) → α.val.2.E)}
@@ -621,14 +624,15 @@ kept and to the point of its marked domain.
 The map is continuous (`continuous_restrictMarks`, `continuous_markedDomain`). Conversely, the
 labels `pos` of a class are `e` composed with those of the class with fewer marks
 (`comp_graph_fst_restrictMarks`), so they converge with it. The compact set of the graph of a
-class is that of its marked pre-trajectory times the vector `e` of the obstruction spaces, which
-is that of the class with fewer marks. The compact sets of the marked pre-trajectories lie in the
-compact space of the product of the universal curve and `M × S¹ × Δⁿ`, over the points of the
-marked domains (`proj_fst_of_mem_graph`), and forgetting marks, times the identity, carries them
-onto those with fewer marks (`graph_snd_restrictMarks`); this map is injective over a point where
-the kept marks are stable (`StableCurve.TreeCurve.injOn_forget_of_isStable_reindex`), so they
-converge (`TopologicalSpace.NonemptyCompacts.tendsto_of_tendsto_map_of_injOn`), and so do the
-compact sets of the graphs with the vectors added. -/
+class is that of its marked pre-trajectory times the point `x.e` of the obstruction spaces of a
+representative `x`, which is that of the class with fewer marks. The compact sets of the marked
+pre-trajectories lie in the compact space of the product of the universal curve and
+`M × S¹ × Δⁿ`, over the points of the marked domains (`proj_fst_of_mem_graph`), and forgetting
+marks, times the identity, carries them onto those with fewer marks (`graph_snd_restrictMarks`);
+this map is injective over a point where the kept marks are stable
+(`StableCurve.TreeCurve.injOn_forget_of_isStable_reindex`), so they converge
+(`TopologicalSpace.NonemptyCompacts.tendsto_of_tendsto_map_of_injOn`), and so do the compact sets
+of the graphs with the points of the obstruction spaces added. -/
 theorem isInducing_restrictMarks_markedDomain :
     IsInducing fun c : restrictMarksSet (σ := σ) (p := p) (q := q) (β := β) (h := h) (𝔰 := 𝔰)
         (A := A) e ↦
