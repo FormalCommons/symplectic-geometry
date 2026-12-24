@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtZero
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceInterval
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceInterval.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Simplex
 import SymplecticGeometry.Data.Finset.Sort
 

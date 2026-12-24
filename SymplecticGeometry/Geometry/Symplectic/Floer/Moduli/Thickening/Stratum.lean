@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.AtlasInd
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Generators
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.PreTrajectory
 import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Trans
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.AttachedSphere
 
 /-!
 # Pre-trajectories broken at least as a stratum
@@ -70,6 +71,12 @@ separately.
   satisfies `q.snd.trans β = p.snd`. Its cappings telescope along the cylinders
   (`CylinderClass.vsub_trans_chain`) to the class condition of `β`
   (`Floer.PreTrajectory.val_vsub_chain_cylinderClass`).
+* `Floer.PreTrajectory.Capping.ofTransEq` and `Floer.PreTrajectory.nonempty_capping_iff`:
+  conversely, if `q.snd.trans β = p.snd`, the classes carried from `q` along the cylinders, each
+  translated by minus the class of the spheres attached to it, a torus class of the loop at the
+  start of the cylinder (`Floer.PreTrajectory.coe_attachedSphereClass_mem_torusClasses`) and so
+  of the reference loop, form a capping; so a
+  pre-trajectory has a capping exactly when `q.snd.trans β = p.snd`.
 * `Floer.PreTrajectory.IsBrokenAtLeast x 𝔰`: the pre-trajectory `x` is broken at least as `𝔰`,
   with `Floer.PreTrajectory.isBrokenAtLeast_iff` in terms of the cut points `Stratum.cut i`, and
   `Floer.PreTrajectory.IsBrokenAtLeast.capping`, its capping.
@@ -220,6 +227,27 @@ private theorem cast_snd_eq {v : Fin (n + 1)} {o : LoopCappedOrbit R (σ.vertexH
   exact CylinderClass.cast_rfl _
 
 omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
+/-- If a family `d` of classes of cylinders from the reference loop of `c` to the loops at the
+punctures changes along each cylinder `i` by its class `x.cylinderClass i` and then by minus the
+class of the spheres attached to it, then the class at the last puncture is the class at the
+puncture `0` followed by `β`: both differ from the latter followed by the classes of the
+cylinders by minus the classes of all the attached spheres
+(`PreTrajectory.val_vsub_chain_cylinderClass`). -/
+private theorem cast_last_eq_trans
+    {d : ∀ j : Fin (x.domain.length + 2), CylinderClass (R.point c) (x.loop j)}
+    (hstep : ∀ i : Fin (x.domain.length + 1),
+      (d i.succ -ᵥ (d i.castSucc).trans (x.cylinderClass i)).val =
+        -(x.attachedSphereClass i).val) :
+    (d (Fin.last _)).cast rfl x.loop_last = ((d 0).cast rfl x.loop_zero).trans β := by
+  refine (CylinderClass.vsub_left_cancel_iff (β := ((d 0).cast rfl x.loop_zero).trans
+    ((CylinderClass.chain x.loop x.cylinderClass).cast x.loop_zero x.loop_last))).1
+    (Subtype.ext ?_)
+  rw [CylinderClass.coe_trans_vsub_trans, x.val_vsub_chain_cylinderClass,
+    ← CylinderClass.cast_trans, CylinderClass.coe_cast_vsub_cast, CylinderClass.vsub_trans_chain,
+    AddSubmonoidClass.coe_finsetSum, AddSubmonoidClass.coe_finsetSum, ← Finset.sum_neg_distrib]
+  exact Finset.sum_congr rfl fun i _ ↦ hstep i
+
+omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
 /-- **A capping of a pre-trajectory forces its class**: if a pre-trajectory `x` of type
 `(σ, p.solution, q.solution, β)` has a capping, then the capping of `q` followed by `β` is the
 capping of `p`. Along the cylinders, the cappings of the capping differ from `q.snd` followed by
@@ -242,15 +270,110 @@ theorem trans_eq (o : x.Capping) : q.snd.trans β = p.snd := by
   have hq : (d 0).cast rfl x.loop_zero = q.snd := by
     simp only [d, CylinderClass.cast_cast]
     exact cast_snd_eq o.orbit_zero _
-  refine (CylinderClass.vsub_left_cancel_iff (β := q.snd.trans
-    ((CylinderClass.chain x.loop x.cylinderClass).cast x.loop_zero x.loop_last))).1
-    (Subtype.ext ?_)
-  rw [CylinderClass.coe_trans_vsub_trans, x.val_vsub_chain_cylinderClass, ← hp, ← hq,
-    ← CylinderClass.cast_trans, CylinderClass.coe_cast_vsub_cast, CylinderClass.vsub_trans_chain,
-    AddSubmonoidClass.coe_finsetSum, AddSubmonoidClass.coe_finsetSum, ← Finset.sum_neg_distrib]
-  exact Finset.sum_congr rfl fun i _ ↦ (hstep i).symm
+  rw [← hp, ← hq]
+  exact (cast_last_eq_trans hstep).symm
+
+/-! ### Building the capping from the class condition -/
+
+omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
+/-- Minus the class of the spheres attached to the cylinder `i` is a torus class of every loop `r`
+from which there is a class of cylinders to the loop at the start of that cylinder. -/
+private theorem neg_coe_attachedSphereClass_mem_torusClasses (i : Fin (x.domain.length + 1))
+    {r : C(AddCircle (1 : ℝ), M)} (d : CylinderClass r (x.loop i.castSucc)) :
+    -↑(x.attachedSphereClass i) ∈ torusClasses (ZerothHomotopy.mk r) := by
+  rw [torusClasses_congr (CylinderClass.nonempty_iff.1 ⟨d⟩)]
+  exact neg_mem (x.coe_attachedSphereClass_mem_torusClasses i)
+
+variable (x) in
+/-- The classes of cylinders from the reference loop of `c` to the loops at the punctures that
+are carried from `q` along the cylinders: `q.snd` at the puncture `0`, and at the end of the
+cylinder `i` the class at its start followed by `x.cylinderClass i`, translated by minus the
+class of the spheres attached to the cylinder. -/
+private noncomputable def caps :
+    ∀ j : Fin (x.domain.length + 2), CylinderClass (R.point c) (x.loop j) :=
+  Fin.induction (q.snd.cast rfl x.loop_zero.symm) fun i d ↦
+    (⟨_, neg_coe_attachedSphereClass_mem_torusClasses i d⟩ :
+      torusClasses (ZerothHomotopy.mk (R.point c))) +ᵥ d.trans (x.cylinderClass i)
+
+omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
+private theorem caps_zero : caps x 0 = q.snd.cast rfl x.loop_zero.symm :=
+  Fin.induction_zero _ _
+
+omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
+private theorem caps_succ (i : Fin (x.domain.length + 1)) :
+    caps x i.succ = (⟨_, neg_coe_attachedSphereClass_mem_torusClasses i (caps x i.castSucc)⟩ :
+      torusClasses (ZerothHomotopy.mk (R.point c))) +ᵥ
+        (caps x i.castSucc).trans (x.cylinderClass i) :=
+  Fin.induction_succ _ _ _
+
+omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
+private theorem cast_caps_zero : (caps x 0).cast rfl x.loop_zero = q.snd := by
+  rw [caps_zero, CylinderClass.cast_cast]
+  exact CylinderClass.cast_rfl _
+
+omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
+private theorem coe_caps_succ_vsub (i : Fin (x.domain.length + 1)) :
+    (caps x i.succ -ᵥ (caps x i.castSucc).trans (x.cylinderClass i) :
+      torusClasses (ZerothHomotopy.mk (R.point c))).val = -(x.attachedSphereClass i).val := by
+  rw [caps_succ, CylinderClass.vadd_vsub]
+
+omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
+/-- If `q.snd.trans β = p.snd`, the class carried to the last puncture is the capping of `p`
+(`cast_last_eq_trans`). -/
+private theorem cast_caps_last (h : q.snd.trans β = p.snd) :
+    (caps x (Fin.last _)).cast rfl x.loop_last = p.snd := by
+  rw [cast_last_eq_trans coe_caps_succ_vsub, cast_caps_zero, h]
+
+omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
+/-- The loop at each puncture lies in `c`: the carried class joins it to the reference loop. -/
+private theorem mk_periodicSolutionLoop_orbit (j : Fin (x.domain.length + 2)) :
+    ZerothHomotopy.mk (periodicSolutionLoop (x.orbit j).2) = c := by
+  rw [← x.loop_def]
+  exact (CylinderClass.nonempty_iff.1 ⟨caps x j⟩).symm.trans (R.mk_point c)
+
+omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
+/-- A vertex with a periodic solution equal to `⟨v, o.solution⟩`, capped by a class that is the
+capping of `o` up to transport, is `⟨v, o⟩`. -/
+private theorem sigma_mk_eq_of_cast_eq
+    {a : Σ v : Fin (n + 1), periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH v t)) 1}
+    (ha : ZerothHomotopy.mk (periodicSolutionLoop a.2) = c)
+    {d : CylinderClass (R.point c) (periodicSolutionLoop a.2)} {v : Fin (n + 1)}
+    {o : LoopCappedOrbit R (σ.vertexH v) c} (hao : a = ⟨v, o.solution⟩) {h}
+    (hd : d.cast rfl h = o.snd) :
+    (⟨a.1, ⟨a.2, ha⟩, d⟩ : Σ v : Fin (n + 1), LoopCappedOrbit R (σ.vertexH v) c) = ⟨v, o⟩ := by
+  subst hao
+  rw [CylinderClass.cast_rfl] at hd
+  subst hd
+  rfl
+
+variable (x) in
+/-- **The capping of a pre-trajectory whose class is right**: if the capping of `q` followed by
+`β` is the capping of `p`, the pre-trajectory `x` has a capping. At the puncture `j` it caps the
+orbit `x.orbit j` by `q.snd` followed by the classes of the first `j` cylinders, translated by
+minus the classes of the spheres attached to them. -/
+noncomputable def ofTransEq (h : q.snd.trans β = p.snd) : x.Capping where
+  orbit j := ⟨(x.orbit j).1, ⟨(x.orbit j).2, mk_periodicSolutionLoop_orbit j⟩,
+    (caps x j).cast rfl (x.loop_def j)⟩
+  sigmaSolution_orbit j := sigmaSolution_mk _ _
+  orbit_zero := sigma_mk_eq_of_cast_eq _ x.orbit_zero (h := (x.loop_def 0).symm.trans x.loop_zero)
+    (by rw [CylinderClass.cast_cast]; exact cast_caps_zero)
+  orbit_last := sigma_mk_eq_of_cast_eq _ x.orbit_last (h := (x.loop_def _).symm.trans x.loop_last)
+    (by rw [CylinderClass.cast_cast]; exact cast_caps_last h)
+  val_vsub_trans_cylinderClass i := by
+    rw [← coe_caps_succ_vsub i, ← CylinderClass.coe_cast_vsub_cast rfl (x.loop_def i.succ),
+      CylinderClass.cast_trans rfl (x.loop_def i.castSucc) (x.loop_def i.succ)]
 
 end Capping
+
+omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
+/-- **A pre-trajectory has a capping exactly when its class is right**: a pre-trajectory `x` of
+type `(σ, p.solution, q.solution, β)` has a capping by classes of cylinders, carrying the capping
+of `q` along its cylinders to that of `p`, exactly when the capping of `q` followed by `β` is the
+capping of `p`. So the capping condition of `IsBrokenAtLeast` is the condition on the class of
+the trajectories of the triple, and with `isBrokenAtLeast_top_iff`, a pre-trajectory is broken
+at least as the top stratum exactly when `q.snd.trans β = p.snd`. -/
+theorem nonempty_capping_iff : Nonempty x.Capping ↔ q.snd.trans β = p.snd :=
+  ⟨fun ⟨o⟩ ↦ o.trans_eq, fun h ↦ ⟨Capping.ofTransEq x h⟩⟩
 
 /-- A pre-trajectory `x` of type `(σ, p.solution, q.solution, β)` is **broken at least as** a
 stratum `𝔰` of the triple of `p` and `q` when its flow lines lie in the face of the simplex

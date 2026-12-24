@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtOne
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtZero
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceInterval
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceInterval.Basic
 
 /-!
 # The ends of the face of the cylinder at `s × Δ¹`
