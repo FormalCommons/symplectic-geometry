@@ -753,10 +753,9 @@ theorem
   rw [← cancel_mono ((TopCat.Sheaf.pullbackSheafComposeIso
     (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) (TopCat.ofHom φ)).hom.app _)]
   simp only [Category.assoc, Iso.inv_hom_id_app, Functor.comp_obj, Category.comp_id]
-  have hn := fun {X Y} (u : X ⟶ Y) ↦ (TopCat.Sheaf.pullbackSheafComposeIso
-    (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) (TopCat.ofHom φ)).hom.naturality u
-  simp only [Functor.comp_map] at hn
-  rw [hn, reassoc_of% hn, reassoc_of% hn,
+  rw [TopCat.Sheaf.pullbackSheafComposeIso_hom_naturality,
+    TopCat.Sheaf.pullbackSheafComposeIso_hom_naturality_assoc,
+    TopCat.Sheaf.pullbackSheafComposeIso_hom_naturality_assoc,
     TopCat.Sheaf.pullbackSheafComposeIso_hom_app_of_comp_eq_assoc
       (h := TopCat.ofHom ((f.restrictPreimage C).comp φ))]
   simp only [← Functor.map_comp]
@@ -1008,10 +1007,7 @@ theorem pullback_map_sliceOrientationSheafIso_comp_of_interior_eq
   rw [← cancel_mono ((TopCat.Sheaf.pullbackSheafComposeIso
     (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) (TopCat.ofHom φ₁)).hom.app _)]
   simp only [Category.assoc, Iso.inv_hom_id_app, Functor.comp_obj, Category.comp_id]
-  have hn := fun {X Y} (u : X ⟶ Y) ↦ (TopCat.Sheaf.pullbackSheafComposeIso
-    (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) (TopCat.ofHom φ₁)).hom.naturality u
-  simp only [Functor.comp_map] at hn
-  rw [hn]
+  rw [TopCat.Sheaf.pullbackSheafComposeIso_hom_naturality]
   simp only [← Functor.map_comp]
   congr 1
   rw [← NatTrans.naturality_assoc, Iso.hom_inv_id_app, Category.comp_id, Functor.comp_map]

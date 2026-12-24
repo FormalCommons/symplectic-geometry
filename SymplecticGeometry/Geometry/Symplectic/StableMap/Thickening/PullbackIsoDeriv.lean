@@ -45,7 +45,7 @@ applies it to the perturbation of a thickening datum.
   (`CurveChart.contMDiffAt_inTangentCoordinatesL_comp_pullbackIsoDeriv_of_notMem`), by Tau
   Ceti's `TauCeti.Manifold.contMDiffAt_mvfderiv_of_contMDiffAt_uncurry`, the derivative at a fixed
   point of a jointly smooth family, applied to the joint smoothness of the pullback with `(z, q)`
-  as the parameter (`CurveChart.contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp`). When
+  as the parameter (`CurveChart.contMDiffAt_inTangentCoordinatesL_pullback_iso`). When
   the form also vanishes near the nodes, the derivative vanishes near a flag point, so it is smooth
   jointly at every `z₀` (`CurveChart.contMDiffAt_inTangentCoordinatesL_comp_pullbackIsoDeriv`).
   At a fixed point, where the derivative is zero if the point is a flag point, it is smooth in `q`
@@ -264,7 +264,7 @@ value `q`, read on the source in the trivialization of the tangent bundle of the
 `(z, q)` at `(z₀, q₁)` for every `q₁` in the chart source at `q₀`.
 
 This follows from the joint smoothness in the marks, the point and the target point,
-`CurveChart.contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp`, by Tau Ceti's
+`CurveChart.contMDiffAt_inTangentCoordinatesL_pullback_iso`, by Tau Ceti's
 `TauCeti.Manifold.contMDiffAt_mvfderiv_of_contMDiffAt_uncurry` with `(z, q)` as the parameter. -/
 theorem contMDiffAt_inTangentCoordinatesL_comp_pullbackIsoDeriv_of_notMem
     (hη : η ∈ c.family.smoothRelativeForms I M)
@@ -283,15 +283,10 @@ theorem contMDiffAt_inTangentCoordinatesL_comp_pullbackIsoDeriv_of_notMem
     L p (LinearMap.toContinuousLinearMap
       (c.pullback η (w.iso y) (fun _ ↦ p.2) p.1 : ℂ →ₗ[ℝ] TangentSpace I p.2))
   have hG : ContMDiffAt ((𝓘(ℝ, ℂ).prod I).prod (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)))
-      𝓘(ℝ, ℂ →L[ℝ] F) ∞ (Function.uncurry G) ((z₀, q₁), y₀) := by
-    refine ((c.contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp hη w hz₀ y₀ hq₁).comp
-      ((z₀, q₁), y₀) (contMDiffAt_snd.prodMk contMDiffAt_fst)).congr_of_eventuallyEq
-      (.of_forall fun ⟨p, y⟩ ↦ ContinuousLinearMap.ext fun u ↦ ?_)
-    simp only [Function.uncurry_apply_pair, G, L, inTangentCoordinatesL_apply,
-      Function.comp_apply, ContinuousLinearMap.comp_apply]
-    -- The inner composite has the tangent space at `z` as its middle space, so `simp` does not
-    -- rewrite it with `comp_apply`.
-    exact congrArg _ (ContinuousLinearMap.comp_apply ..).symm
+      𝓘(ℝ, ℂ →L[ℝ] F) ∞ (Function.uncurry G) ((z₀, q₁), y₀) :=
+    -- `Function.uncurry G` is the joint reading along `((z, q), y) ↦ (y, z, q)`.
+    (c.contMDiffAt_inTangentCoordinatesL_pullback_iso hη w hz₀ y₀ hq₁).comp
+      ((z₀, q₁), y₀) (contMDiffAt_snd.prodMk contMDiffAt_fst)
   refine (TauCeti.Manifold.contMDiffAt_mvfderiv_of_contMDiffAt_uncurry hG
     (by simp)).congr_of_eventuallyEq (.of_forall fun p ↦ ?_)
   -- `G p` is the pullback followed by the fixed continuous linear map `L p` of `ℂ →L[ℝ] F`.

@@ -89,8 +89,8 @@ The instance for Tau Ceti's action is `Bundle.Pullback.instIsModuleTopologySMul`
 a module then sees all three instances of that file. A `module` file sees
 `instContinuousConstSMul`, and, with Tau Ceti's `Bundle.Pullback.instSMul` in scope,
 `instIsModuleTopologySMul` and `instContinuousConstSMulSMul`, only if it imports
-`SymplecticGeometry.Topology.FiberBundle.Pullback`, directly or through
-`SymplecticGeometry.Topology.FiberBundle.Trivialization`, which imports it publicly.
+`SymplecticGeometry.Topology.FiberBundle.Pullback`, directly or through a file that imports it
+publicly, such as `SymplecticGeometry.Topology.FiberBundle.Trivialization`.
 
 `Bundle.Pullback.castEquiv f h χ` carries a continuous linear equivalence `χ : F ≃L[R] E a` to
 the fibre `(f *ᵖ E) b` along an equation `h : a = f b`, as for a frame of `E` at a point read
