@@ -10,9 +10,8 @@ public import Mathlib.Logic.Embedding.Basic
 public import Mathlib.Order.Monotone.Defs
 import Mathlib.Basic.Finite.Prod
 import Mathlib.Basic.Finite.Sigma
-import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Data.Fintype.Sum
-import Mathlib.Order.Filter.Cofinite
+import SymplecticGeometry.Data.Fintype.Pigeonhole
 
 /-!
 # Pairs of embeddings into `Fin k` whose ranges cover it
@@ -34,8 +33,6 @@ the number of merged extra marks and `e`, `e'` say which of them each sequence k
 -/
 
 public section
-
-open Filter
 
 namespace Function.Embedding
 
@@ -63,9 +60,7 @@ theorem exists_strictMono_of_forall_exists_cover {r s : ℕ}
       simpa using Fintype.card_le_of_surjective _ hsurj
     exact ⟨⟨⟨k, by omega⟩, e, e'⟩, hP, he⟩
   choose F hF hFcov using hT
-  obtain ⟨t, ht⟩ := Finite.exists_infinite_fiber F
-  obtain ⟨φ, hφ, hφt⟩ := extraction_of_frequently_atTop (P := fun ν ↦ F ν = t)
-    (Nat.frequently_atTop_iff_infinite.2 (Set.infinite_coe_iff.1 ht))
+  obtain ⟨t, φ, hφ, hφt⟩ := Finite.exists_strictMono_forall_eq F
   exact ⟨φ, t.1, t.2.1, t.2.2, hφ, Nat.lt_succ_iff.1 t.1.isLt, hφt 0 ▸ hFcov (φ 0),
     fun ν ↦ hφt ν ▸ hF (φ ν)⟩
 
