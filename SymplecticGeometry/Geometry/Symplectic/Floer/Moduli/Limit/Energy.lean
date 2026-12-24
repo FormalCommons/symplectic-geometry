@@ -217,6 +217,13 @@ theorem cylinderEnergy_le_energy (i : Fin (x.domain.length + 1)) :
     (Finset.single_le_sum (fun j _ ↦ x.cylinderEnergy_nonneg j) (Finset.mem_univ i))
     (finsum_nonneg fun v ↦ finsum_nonneg fun hv ↦ x.sphereEnergy_nonneg hv)
 
+/-- **The energies of the spheres add up to at most the energy of the trajectory**, since the
+energies of the cylinders are nonnegative. -/
+theorem sum_sphereEnergy_le_energy :
+    ∑ v, ∑ᶠ (hv : v ∉ range x.domain.cylinders), x.sphereEnergy hv ≤ x.energy := by
+  rw [energy_def, finsum_eq_sum_of_fintype]
+  exact le_add_of_nonneg_left (Finset.sum_nonneg fun i _ ↦ x.cylinderEnergy_nonneg i)
+
 /-- **The energy of a sphere is at most the energy of the trajectory**, since the energies of the
 cylinders and of the other spheres are nonnegative. -/
 theorem sphereEnergy_le_energy {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) :
@@ -225,8 +232,7 @@ theorem sphereEnergy_le_energy {v : x.domain.V} (hv : v ∉ range x.domain.cylin
   have hnn (v' : x.domain.V) :
       0 ≤ ∑ᶠ (hv' : v' ∉ range x.domain.cylinders), x.sphereEnergy hv' :=
     finsum_nonneg fun hv' ↦ x.sphereEnergy_nonneg hv'
-  rw [energy_def, finsum_eq_sum_of_fintype]
-  refine le_add_of_nonneg_of_le (Finset.sum_nonneg fun i _ ↦ x.cylinderEnergy_nonneg i) ?_
+  refine le_trans ?_ x.sum_sphereEnergy_le_energy
   calc x.sphereEnergy hv = ∑ᶠ (hv' : v ∉ range x.domain.cylinders), x.sphereEnergy hv' := by
         rw [finsum_eq_dif, dite_eq_left hv]
     _ ≤ _ := Finset.single_le_sum (fun v' _ ↦ hnn v') (Finset.mem_univ v)
