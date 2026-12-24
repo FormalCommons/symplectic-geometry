@@ -165,21 +165,17 @@ theorem intChainsMap_comp (f : C(X, X')) (f' : C(X', X'')) (n : ℕ) :
     -- The image of `g` under `f'.comp f` is its image under `f` and then `f'`, by definition.
     rfl
 
+-- The differential sums over the strata of codimension one of a cell; this makes them a `Fintype`.
+attribute [local instance] PLCell.fintypeCodimOne in
 /-- The maps of chains induced by a continuous map commute with the differential, since taking
 the faces of a generator commutes with its image under the map. -/
 theorem intDifferential_comp_intChainsMap (f : C(X, X')) (n : ℕ) :
     Y.intDifferential X' n ∘ₗ Y.intChainsMap f (n + 1) =
       Y.intChainsMap f n ∘ₗ Y.intDifferential X n := by
   refine intChains_hom_ext (M := Y.intChains X' n) fun g => LinearMap.ext fun z => ?_
-  -- The strata of a cell are finitely many, so the strata of codimension one form a finite type.
-  let := Fintype.ofFinite
-    {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1}
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
     intChainsMap_intChainsLof]
   refine (intDifferential_intChainsLof (g.postcomp f) z).trans ?_
-  -- Instance search does not unfold `postcomp`, so the strata of the image need their own.
-  let := Fintype.ofFinite {s : (Y.cell (g.postcomp f).idx).Idx //
-    (Y.cell (g.postcomp f).idx).dim ⊤ = (Y.cell (g.postcomp f).idx).dim s + 1}
   rw [intDifferential_intChainsLof, finsum_eq_sum_of_fintype, finsum_eq_sum_of_fintype, map_sum]
   -- The faces of the image of `g` are the images of the faces of `g` (`face_postcomp`), with the
   -- same coefficients, since the image has the index of `g`.
