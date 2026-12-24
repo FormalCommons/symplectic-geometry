@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Datum
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DeligneMumford
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 
 /-!
@@ -46,9 +47,10 @@ function of the position `y` of the marks, the point `z` of the normalization of
   only by the `eqToHom` of an equality of base points (`CurveChart.unfolding_eventuallyEq`,
   `CurveChart.pullback_comp_eqToHom`).
 * Smoothness, for a smooth relative form `η`.
-  `SymplecticGeometry.CurveChart.contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp`: off
+  `SymplecticGeometry.CurveChart.contMDiffAt_inTangentCoordinatesL_pullback_iso`: off
   the flag points, the pullback, read on the source in the trivialization of the tangent bundle
-  of the normalization at `z₀` and on the target in a trivialization of `TM`, is smooth jointly
+  of the normalization at `z₀` and on the target in a trivialization of `TM`
+  (`SymplecticGeometry.inTangentCoordinatesL`), is smooth jointly
   in `(y, z, q)`. Near each point `η` is the restriction of a smooth section of `Hom(TY, TM)`
   over `Y × M`, and the pullback is that section, along a moving point of `Y × M`, composed with
   the differential of the lift along `w.iso y`, which is smooth in tangent coordinates
@@ -223,8 +225,9 @@ For a point `z₀` of the normalization of the curve over `b`, not a flag point,
 `η` at `z` along the arrow `w.iso y` of an unfolding, for the constant map
 with value `q`, read on the source in the trivialization of the tangent bundle of the
 normalization at `z₀` and on the target in the trivialization of the tangent bundle of `M` at
-`q₀`, is smooth in `(y, z, q)` at `(y₀, z₀, q₁)` for every `q₁` in the chart source at `q₀`. -/
-theorem contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp
+`q₀` (`inTangentCoordinatesL`), is smooth in `(y, z, q)` at `(y₀, z₀, q₁)` for every `q₁` in the
+chart source at `q₀`. -/
+theorem contMDiffAt_inTangentCoordinatesL_pullback_iso
     (hη : η ∈ c.family.smoothRelativeForms I M) (w : c.Unfolding b)
     {z₀ : Σ i, (c.fibre b).X i} (hz : z₀ ∉ flagPointSet (c.fibre b).data) (y₀ : w.U)
     {q₀ q₁ : M} (hq₁ : q₁ ∈ (chartAt H q₀).source) :
@@ -232,11 +235,9 @@ theorem contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp
       ((ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)).prod (𝓘(ℝ, ℂ).prod I))
       𝓘(ℝ, ℂ →L[ℝ] F) ∞
       (fun p : w.U × (Σ i, (c.fibre b).X i) × M ↦
-        (trivializationAt F (TangentSpace I) q₀).continuousLinearMapAt ℝ p.2.2 ∘L
-          LinearMap.toContinuousLinearMap
-            (c.pullback η (w.iso p.1) (fun _ ↦ p.2.2) p.2.1 :
-              ℂ →ₗ[ℝ] TangentSpace I p.2.2) ∘L
-          (trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) z₀).symmL ℝ p.2.1)
+        inTangentCoordinatesL 𝓘(ℝ, ℂ) I z₀ p.2.1 q₀ p.2.2
+          (LinearMap.toContinuousLinearMap
+            (c.pullback η (w.iso p.1) (fun _ ↦ p.2.2) p.2.1 : ℂ →ₗ[ℝ] TangentSpace I p.2.2)))
       (y₀, z₀, q₁) := by
   set IU := ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)
   set p₀ : w.U × (Σ i, (c.fibre b).X i) × M := (y₀, z₀, q₁)
@@ -291,8 +292,9 @@ theorem contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp
     refine (CurveChart.pullback_apply ..).trans ?_
     rw [← AuxiliaryIso.coe_toIso (w.iso y)]
     exact (hy _).trans (congrArg (A.tangentHom (L (y, z, q), q)) hV)
-  -- Both sides are the trivialization at `q₀` applied to `hP`'s two sides, through the
-  -- compositions of continuous linear maps.
+  rw [inTangentCoordinatesL_apply]
+  -- Both sides are the trivialization at `q₀` applied to `hP`'s two sides, the right one through
+  -- the compositions of continuous linear maps.
   exact congrArg _ hP
 
 /-- **The pullback along an unfolding is smooth in the marks and the target point.** For every
@@ -301,9 +303,9 @@ point `z` of the normalization of the curve over `b`, the pullback of `η` at `z
 tangent bundle of `M` at `q₀`, is smooth in `(y, q)` on `w.U × (chartAt H q₀).source`.
 
 At a flag point the pullback is zero for every `y` (`CurveChart.pullback_eq_zero_of_mem`).
-Elsewhere this is `CurveChart.contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp` at the
+Elsewhere this is `CurveChart.contMDiffAt_inTangentCoordinatesL_pullback_iso` at the
 point `z`, where the source change, the inverse of the trivialization at `z` over `z` itself, is
-the identity. -/
+the identity (`inTangentCoordinatesL_self_apply`). -/
 theorem contMDiffOn_continuousLinearMapAt_comp_pullback_iso
     (hη : η ∈ c.family.smoothRelativeForms I M) (w : c.Unfolding b) (q₀ : M) :
     ContMDiffOn (M' := ℂ →L[ℝ] F) ((ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)).prod I)
@@ -325,11 +327,14 @@ theorem contMDiffOn_continuousLinearMapAt_comp_pullback_iso
   rintro ⟨y₀, q₁⟩ ⟨-, hq₁⟩
   -- The joint statement at the point `z`, along `(y, q) ↦ (y, z, q)`, where the source change is
   -- the identity.
-  have h := (c.contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp hη w hz y₀ hq₁).comp
+  have h := (c.contMDiffAt_inTangentCoordinatesL_pullback_iso hη w hz y₀ hq₁).comp
     (y₀, q₁) (contMDiffAt_fst.prodMk (contMDiffAt_const.prodMk contMDiffAt_snd))
   refine (h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun p ↦ ?_)).contMDiffWithinAt
   ext v
-  exact congrArg _ (Manifold.symmL_trivializationAt_self (I := 𝓘(ℝ, ℂ)) z v).symm
+  rw [Function.comp_apply, inTangentCoordinatesL_self_apply]
+  -- The composite has the tangent space at `q` as its middle space, so `rw` does not rewrite it
+  -- with `comp_apply`.
+  exact ContinuousLinearMap.comp_apply ..
 
 /-- **The pullback along an unfolding is smooth in the marks.** For every point `z` of the
 normalization of the curve over `b` and every `q : M`, the pullback of `η` at
