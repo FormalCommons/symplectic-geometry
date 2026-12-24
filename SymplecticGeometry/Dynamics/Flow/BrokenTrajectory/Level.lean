@@ -183,7 +183,7 @@ private theorem mem_chain_apply_flow (hf : Continuous f)
 /-- **The points of a broken trajectory lie on every other broken trajectory with the same
 record**, for a record on levels dense between the levels of its ends. A rest point `x (j + 1)` of
 the first chain is the limit of the orbit of `z j`, which is an orbit of the second chain. -/
-private theorem mem_chain_of_mem_chain (hf : Continuous f)
+theorem mem_chain_of_mem_chain (hf : Continuous f)
     (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y))
     (hdense : Ioo (f r) (f p) ⊆ closure (range c)) (hx0 : x 0 = p) (hxk : x (Fin.last k) = r)
     (hxne : ∀ j : Fin k, x j.castSucc ≠ x j.succ)
