@@ -30,7 +30,9 @@ up to isomorphism of cells, generate the chains, and the pseudomanifold conditio
 orientation modules, the incidence signs and the fundamental chains. Nothing here is specific to
 circle actions. Pardon [Pardon2016, §8.7.1] asks the closed strata to be PL manifolds with
 boundary; the pseudomanifold conditions are weaker (see
-`SymplecticGeometry/AlgebraicTopology/SimplicialComplex/Pseudomanifold.lean`).
+`SymplecticGeometry/AlgebraicTopology/SimplicialComplex/Pseudomanifold.lean`), so this class of
+cells is wider than Pardon's (`ERRATA.md`, *Cells of MF-sets are wider than Pardon's PL manifolds
+with cells*).
 
 The **face** `SymplecticGeometry.PLCell.face X s` of a cell `X` at a stratum `s` is the closed
 stratum `X.stratum ⁻¹' Iic s`, triangulated by the restriction of the triangulation of `X` to the
