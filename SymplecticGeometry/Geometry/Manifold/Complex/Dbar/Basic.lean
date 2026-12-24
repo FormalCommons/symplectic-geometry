@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
@@ -403,7 +404,7 @@ theorem exists_eventually_norm_dbarFunction_sq_le
     dbarFunction_ofComplexManifold_comp_apply_of_mdifferentiableAt hχd
       (hxd.differentiableAt (by simp))]
   have hv := hxB v
-  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply] at hv
+  rw [mvfderiv_eq_mfderiv_apply] at hv
   -- `w` is `dχ_x v`, seen in `E` rather than in the tangent space at `χ x`.
   set w : E := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) χ x v
   calc _ ≤ (‖fderiv ℝ h (χ x)‖ * ‖w‖) ^ 2 := by
