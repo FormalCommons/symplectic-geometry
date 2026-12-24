@@ -54,6 +54,10 @@ could not fill a neighbourhood of it in the corner model once `k ≥ 2`.
 * `SymplecticGeometry.BoxChainData.chainEnd`: the last point of a chain.
 * `SymplecticGeometry.BoxChainData.Chains`: the type `M × (Fin n → ℝ) × (Fin n → M × M)` of
   chains through `n` boxes with their box parameters.
+* `SymplecticGeometry.BoxChainData.Chains.flowMove`: a chain moved along the orbits of a flow,
+  its entrance point into each box `j` and the exit point before it by the time `t j`, with its
+  box parameters changed to match; the identity for `t = 0` (`Chains.flowMove_zero`), and two
+  moves compose by adding their times (`Chains.flowMove_flowMove`).
 * `SymplecticGeometry.BoxChainData.ReadsFlow`: each `Φ j` reads the flow forward in box `j`,
   through the point `SymplecticGeometry.NegGradientBoxChart.read` that the box chart reads.
 * `SymplecticGeometry.BoxChainData.exitGraph`: the exit disc of a box, in box coordinates.
@@ -240,6 +244,62 @@ variable (M) in
 parameters `τ j`, and the entrance and exit points of its pieces. The chains of
 `BoxChainData.paramChains` are sets of these. -/
 abbrev Chains (n : ℕ) : Type _ := M × (Fin n → ℝ) × (Fin n → M × M)
+
+namespace Chains
+
+section flowMove
+
+omit [CompactSpace M] [T2Space M]
+
+variable {n : ℕ}
+
+/-- **A chain moved along its orbits.** For a flow `φ` and times `t j`, the chain `c` with each
+entrance point `(c.2.2 j).1` moved by `φ (t j)`, each exit point `(c.2.2 j).2` moved by
+`φ (t (j + 1))`, and each box parameter `c.2.1 j` multiplied by `exp (t j - t (j + 1))`; the first
+point stays. So the exit point of piece `j` and the entrance point of piece `j + 1` are moved by
+the same time. -/
+noncomputable def flowMove (φ : Flow ℝ M) (t : ℕ → ℝ) (c : Chains M n) : Chains M n :=
+  (c.1, fun j : Fin n ↦ c.2.1 j * Real.exp (t j - t ((j : ℕ) + 1)),
+    fun j : Fin n ↦ (φ (t j) (c.2.2 j).1, φ (t ((j : ℕ) + 1)) (c.2.2 j).2))
+
+theorem flowMove_def (φ : Flow ℝ M) (t : ℕ → ℝ) (c : Chains M n) :
+    c.flowMove φ t = (c.1, fun j : Fin n ↦ c.2.1 j * Real.exp (t j - t ((j : ℕ) + 1)),
+      fun j : Fin n ↦ (φ (t j) (c.2.2 j).1, φ (t ((j : ℕ) + 1)) (c.2.2 j).2)) :=
+  (rfl)
+
+@[simp]
+theorem flowMove_fst (φ : Flow ℝ M) (t : ℕ → ℝ) (c : Chains M n) :
+    (c.flowMove φ t).1 = c.1 :=
+  (rfl)
+
+@[simp]
+theorem flowMove_snd_fst (φ : Flow ℝ M) (t : ℕ → ℝ) (c : Chains M n) :
+    (c.flowMove φ t).2.1 = fun j : Fin n ↦ c.2.1 j * Real.exp (t j - t ((j : ℕ) + 1)) :=
+  (rfl)
+
+@[simp]
+theorem flowMove_snd_snd (φ : Flow ℝ M) (t : ℕ → ℝ) (c : Chains M n) :
+    (c.flowMove φ t).2.2 =
+      fun j : Fin n ↦ (φ (t j) (c.2.2 j).1, φ (t ((j : ℕ) + 1)) (c.2.2 j).2) :=
+  (rfl)
+
+/-- The move by the times `0` is the identity. -/
+@[simp]
+theorem flowMove_zero (φ : Flow ℝ M) (c : Chains M n) : c.flowMove φ 0 = c := by
+  simp only [flowMove_def, Pi.zero_apply, sub_self, Real.exp_zero, mul_one, Flow.map_zero_apply]
+
+/-- The move by the times `t` followed by the move by the times `t'` is the move by `t + t'`. -/
+theorem flowMove_flowMove (φ : Flow ℝ M) (t t' : ℕ → ℝ) (c : Chains M n) :
+    (c.flowMove φ t).flowMove φ t' = c.flowMove φ (t + t') := by
+  simp only [flowMove_def, Pi.add_apply, Prod.mk.injEq, true_and]
+  refine ⟨funext fun j ↦ ?_, funext fun j ↦ ?_⟩
+  · rw [mul_assoc, ← Real.exp_add]
+    ring_nf
+  · rw [add_comm (t j), add_comm (t _), Flow.map_add, Flow.map_add]
+
+end flowMove
+
+end Chains
 
 /-- The exit disc of box `j` in box coordinates: the graph of `η j` over the ball of radius
 `ρ₀' j` of the stable factor. -/
