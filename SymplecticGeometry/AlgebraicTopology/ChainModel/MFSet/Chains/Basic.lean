@@ -84,6 +84,8 @@ morphisms of MF-sets in `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.C
 
 * `SymplecticGeometry.MFSet.Generator.ext`: generators are equal when their indices agree and
   their maps agree through the isomorphism `eqToHom` of cells along that equality.
+* `SymplecticGeometry.MFSet.Generator.faceAt_top`: the face of a generator at the greatest stratum
+  of its cell is the generator.
 * `SymplecticGeometry.MFSet.intDifferential_intChainsLof`: the differential on the summand of a
   generator is the sum of the summands of its faces through their coefficients.
 * `SymplecticGeometry.MFSet.intChainsLof_eq_of_idx_eq`: the inclusions of the summands of two
@@ -244,6 +246,20 @@ theorem faceAt_map_apply {m n : ℕ} (g : Y.Generator X m) (t : (Y.cell g.idx).I
     (ht : (Y.cell g.idx).dim t = n) (x : Y.cell (Y.faceIdx g.idx t)) :
     (g.faceAt t ht).map x = g.map (inv (Y.faceIso g.idx t) x).val :=
   (rfl)
+
+/-- The face of a generator at the greatest stratum of its cell is the generator itself, by the
+first axiom of an MF-set (`SymplecticGeometry.MFSet.faceIso_top`). -/
+@[simp]
+theorem faceAt_top {n : ℕ} (g : Y.Generator X n) (ht : (Y.cell g.idx).dim ⊤ = n) :
+    g.faceAt ⊤ ht = g := by
+  -- `x` lies in the cell of `(g.faceAt ⊤ ht).idx`, which is `Y.faceIdx g.idx ⊤` by definition:
+  -- the rewrites are done for a point of the latter.
+  have h (y : Y.cell (Y.faceIdx g.idx ⊤)) : (inv (Y.faceIso g.idx ⊤) y).val =
+      ConcreteCategory.hom (eqToHom (congrArg Y.cell (Y.faceIdx_top g.idx))) y := by
+    rw [Y.faceIso_top, IsIso.inv_comp, inv_eqToHom, ConcreteCategory.comp_apply,
+      PLCell.inv_faceTopIso_apply_coe]
+  exact Generator.ext ((faceAt_idx g ⊤ ht).trans (Y.faceIdx_top g.idx)) fun x =>
+    (faceAt_map_apply g ⊤ ht x).trans (congrArg g.map (h x))
 
 /-- The **face** of a generator `g` of degree `n + 1` at a stratum `s` of codimension one of its
 cell: its face `SymplecticGeometry.MFSet.Generator.faceAt` at `s`, a generator of degree `n`. -/
