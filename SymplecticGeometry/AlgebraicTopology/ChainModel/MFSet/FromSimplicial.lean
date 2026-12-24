@@ -105,6 +105,7 @@ private def Stage.toHom (d : Stage Y n) :
   map i := (d.data i.val.down i.property).1
   iso i := (d.data i.val.down i.property).2
   map_faceIdx i s := (d.rel _ i.property s _ rfl _).1
+  -- The face indices and identifications of `simplicial` are those of `FaceRel` by definition.
   faceIso_comp_iso i s := by
     obtain ⟨_, h⟩ := d.rel _ i.property s _ rfl
       (lt_of_le_of_lt (PLCell.simplex_card_sub_one_le s) i.property)
