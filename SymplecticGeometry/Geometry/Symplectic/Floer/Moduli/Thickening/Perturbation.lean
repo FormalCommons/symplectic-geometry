@@ -78,6 +78,11 @@ The terms are invariant under the group of the chart: replacing `e` by
 `φ` followed by `α.chart.fibreIso γ b₀` does not change them
 (`SymplecticGeometry.Floer.ThickeningDatum.cylinderPerturbation_eq_of_coe_eq_trans_fibreIso`,
 `SymplecticGeometry.Floer.ThickeningDatum.spherePerturbation_eq_of_coe_eq_trans_fibreIso`).
+As functions of `e`, the terms are bundled as linear maps, on spheres also followed by a
+continuous linear map
+(`SymplecticGeometry.Floer.ThickeningDatum.cylinderPerturbationLinearMap`,
+`SymplecticGeometry.Floer.ThickeningDatum.spherePerturbationLinearMap`,
+`SymplecticGeometry.Floer.ThickeningDatum.compSpherePerturbationLinearMap`).
 
 ## References
 
@@ -448,6 +453,71 @@ theorem spherePerturbation_eq_of_coe_eq_trans_fibreIso
       α.spherePerturbation h m e φ u hv z := by
   rw [spherePerturbation_def, spherePerturbation_def, CurveChart.pullback_congr _ _ hψ]
   simp only [pullback_perturbation_trans_fibreIso]
+
+variable (m) in
+/-- The perturbation term of a datum on the cylinder `i`, at the point with coordinates `p`, as a
+linear map of the vector of the obstruction space (`cylinderPerturbation_add`,
+`cylinderPerturbation_smul`). -/
+def cylinderPerturbationLinearMap
+    (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) (u : D.punctured → M)
+    (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
+    α.E →ₗ[ℝ] (ℝ × ℝ) →ₗ[ℝ] TangentSpace I (u (D.cylinderPoint i p)) where
+  toFun e := α.cylinderPerturbation h m e φ u i p
+  map_add' e e' := α.cylinderPerturbation_add h e e' φ u i p
+  map_smul' c e := α.cylinderPerturbation_smul h c e φ u i p
+
+@[simp]
+theorem cylinderPerturbationLinearMap_apply
+    (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) (u : D.punctured → M)
+    (i : Fin (D.length + 1)) (p : ℝ × ℝ) (e : α.E) :
+    α.cylinderPerturbationLinearMap h m φ u i p e = α.cylinderPerturbation h m e φ u i p :=
+  (rfl)
+
+variable (m) in
+/-- The perturbation term of a datum on a component `v` of `D` that is not a cylinder, at the
+point `z`, as a linear map of the vector of the obstruction space (`spherePerturbation_add`,
+`spherePerturbation_smul`). -/
+def spherePerturbationLinearMap
+    (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) (u : D.punctured → M)
+    {v : D.V} (hv : v ∉ range D.cylinders) (z : OnePoint ℂ) :
+    α.E →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (u (D.spherePoint hv z)) where
+  toFun e := α.spherePerturbation h m e φ u hv z
+  map_add' e e' := α.spherePerturbation_add h e e' φ u hv z
+  map_smul' c e := α.spherePerturbation_smul h c e φ u hv z
+
+@[simp]
+theorem spherePerturbationLinearMap_apply
+    (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) (u : D.punctured → M)
+    {v : D.V} (hv : v ∉ range D.cylinders) (z : OnePoint ℂ) (e : α.E) :
+    α.spherePerturbationLinearMap h m φ u hv z e = α.spherePerturbation h m e φ u hv z :=
+  (rfl)
+
+variable (m) in
+/-- The perturbation term of a datum on a component `v` of `D` that is not a cylinder, at the
+point `z`, made continuous and followed by a continuous linear map `T` out of the tangent space
+of `M` at `u (D.spherePoint hv z)`, as a linear map of the vector of the obstruction space, with
+values in the continuous linear maps on `ℂ`, the model of the tangent spaces of the sphere. -/
+def compSpherePerturbationLinearMap {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+    (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) (u : D.punctured → M)
+    {v : D.V} (hv : v ∉ range D.cylinders) (z : OnePoint ℂ)
+    (T : TangentSpace I (u (D.spherePoint hv z)) →L[ℝ] G) : α.E →ₗ[ℝ] ℂ →L[ℝ] G where
+  toFun e := T ∘L LinearMap.toContinuousLinearMap (α.spherePerturbation h m e φ u hv z)
+  map_add' e e' := ContinuousLinearMap.ext fun w ↦ by
+    rw [spherePerturbation_add]
+    exact map_add T _ _
+  map_smul' c e := ContinuousLinearMap.ext fun w ↦ by
+    rw [spherePerturbation_smul]
+    exact map_smul T c _
+
+@[simp]
+theorem compSpherePerturbationLinearMap_apply {G : Type*} [NormedAddCommGroup G]
+    [NormedSpace ℝ G] (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking)
+    (u : D.punctured → M) {v : D.V} (hv : v ∉ range D.cylinders) (z : OnePoint ℂ)
+    (T : TangentSpace I (u (D.spherePoint hv z)) →L[ℝ] G) (e : α.E) :
+    α.compSpherePerturbationLinearMap h m φ u hv z T e =
+      (T ∘L LinearMap.toContinuousLinearMap (α.spherePerturbation h m e φ u hv z) :
+        ℂ →L[ℝ] G) :=
+  (rfl)
 
 /-- **The sum of the perturbation terms on a cylinder.** For finitely many data `α j`, each
 attached to the segment between its punctures `a j < b j`, the sum of their terms on the cylinder

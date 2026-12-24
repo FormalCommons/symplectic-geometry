@@ -31,6 +31,10 @@ linearization with a real Cauchy–Riemann operator that the motion of the marks
 
 ## Main results
 
+* `Floer.ThickenedTrajectory.Variation.hasDerivAt_trivializationAt_segmentSphereTerm`: the mark
+  term of one datum, read on the sphere in the trivialization at the value of `v.u 0`, vanishes
+  at `0` and has there the derivative given by its mark term in the direction of the motion of
+  the marks.
 * `Floer.ThickenedTrajectory.Variation.hasDerivAt_sectionInChart_sphereMarkTerms`: the chart
   reading of the family of mark terms has at `0` the derivative described above, read at the
   value `v.u 0` of the map at the point; in particular it is differentiable at `0`, which
@@ -93,6 +97,46 @@ namespace Variation
 variable (v : x.Variation) (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)) {a : x.domain.V}
   (ha : a ∉ range x.domain.cylinders)
 
+/-- **The derivative of the mark term of one datum on a sphere, read in a trivialization.** Let
+`v` be a variation of `x`, `α` a datum, `a` a sphere of the domain and `z` a point of it, and
+`γ τ` the value of `v.u τ` at that point. Read on `a` for the target point `γ τ`, and composed
+with the trivialization of the tangent bundle of `M` at `γ 0`, the mark term of `v.e τ α` along
+`v` has at `τ = 0` the derivative given by the mark term of `x.e α` at `γ 0`, read on `a`, in the
+direction of the velocity at `0` of the motion of the extra marks of `α`; and it vanishes at
+`τ = 0`. -/
+theorem hasDerivAt_trivializationAt_segmentSphereTerm (z : OnePoint ℂ) (α : A) :
+    HasDerivAt (fun τ ↦ (trivializationAt E (TangentSpace I)
+        (v.u 0 (x.domain.spherePoint ha z))).continuousLinearMapAt ℝ
+          (v.u τ (x.domain.spherePoint ha z)) ∘L LinearMap.toContinuousLinearMap
+        (x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦ (x.markTerm w α (v.e τ α)
+          (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z'
+            (v.u τ (x.domain.spherePoint ha z))).toLinearMap) a z))
+      (LinearMap.toContinuousLinearMap (x.domain.segmentSphereTerm (x.start_lt_stop α)
+        (fun z' ↦ (x.markTermIn w α (x.e α) z' (v.u 0 (x.domain.spherePoint ha z))
+          (v.markVelocity α)).toLinearMap) a z) : ℂ →L[ℝ] E) 0 ∧
+    (trivializationAt E (TangentSpace I)
+        (v.u 0 (x.domain.spherePoint ha z))).continuousLinearMapAt ℝ
+          (v.u 0 (x.domain.spherePoint ha z)) ∘L LinearMap.toContinuousLinearMap
+        (x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦ (x.markTerm w α (v.e 0 α)
+          (v.u 0) (x.domain.simplexCoord (v.flowLine 0)) z'
+            (v.u 0 (x.domain.spherePoint ha z))).toLinearMap) a z) = 0 := by
+  have hγ : MDifferentiableAt 𝓘(ℝ) I (fun τ ↦ v.u τ (x.domain.spherePoint ha z)) 0 :=
+    (v.contMDiff_u_apply (x.domain.spherePoint ha z)).mdifferentiableAt (by simp)
+  by_cases hvs : a ∈ x.domain.segmentSet (x.start α) (x.stop α)
+  · obtain ⟨hd, h0⟩ := v.hasDerivAt_markTerm_e w α hγ
+      ⟨(⟨a, hvs⟩ : x.domain.segmentSet (x.start α) (x.stop α)), z⟩
+    simp only [TrajectoryDomain.segmentSphereTerm_of_mem _ hvs]
+    -- `LinearMap.toContinuousLinearMap` of the linear map of a continuous linear map is that
+    -- map, which `simp` does not see through the tangent spaces.
+    exact ⟨(hd.congr_deriv (ContinuousLinearMap.ext fun _ ↦ rfl)).congr_of_eventuallyEq
+      (Eventually.of_forall fun τ ↦ ContinuousLinearMap.ext fun _ ↦ rfl),
+      (ContinuousLinearMap.ext fun _ ↦ rfl).trans h0⟩
+  · simp only [TrajectoryDomain.segmentSphereTerm_of_notMem _ hvs, map_zero,
+      ContinuousLinearMap.comp_zero, and_true]
+    -- The derivative is the zero map between the tangent spaces, which is that of `ℂ →L[ℝ] E`,
+    -- their model spaces, by definition.
+    exact hasDerivAt_const (0 : ℝ) (0 : ℂ →L[ℝ] E)
+
 /-- **The derivative of the chart reading of the mark terms on a sphere.** Let `v` be a variation
 of `x`, `a` a sphere of its domain and `J_a` the structure of the flow line at the point of
 attachment of `a`. At the point `z` of `a`, the reading in the chart of `M` at `v.u 0` of the
@@ -128,34 +172,7 @@ theorem hasDerivAt_sectionInChart_sphereMarkTerms (z : OnePoint ℂ) :
   set γ : ℝ → M := fun τ ↦ v.u τ (x.domain.spherePoint ha z)
   have hγ : MDifferentiableAt 𝓘(ℝ) I γ 0 :=
     (v.contMDiff_u_apply (x.domain.spherePoint ha z)).mdifferentiableAt (by simp)
-  set T : ∀ q : M, TangentSpace I q →L[ℝ] E :=
-    fun q ↦ (trivializationAt E (TangentSpace I) (γ 0)).continuousLinearMapAt ℝ q
-  -- The mark term of each datum read on `a`, in the trivialization at `γ 0`, vanishes at `0`
-  -- with the derivative given by the mark term in the direction `v.markVelocity α`.
-  have hDα (α : A) :
-      HasDerivAt (fun τ ↦ T (γ τ) ∘L LinearMap.toContinuousLinearMap
-        (x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦ (x.markTerm w α (v.e τ α)
-          (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z' (γ τ)).toLinearMap) a z))
-        (LinearMap.toContinuousLinearMap (x.domain.segmentSphereTerm (x.start_lt_stop α)
-          (fun z' ↦ (x.markTermIn w α (x.e α) z' (γ 0) (v.markVelocity α)).toLinearMap) a z) :
-            ℂ →L[ℝ] E) 0 ∧
-      T (γ 0) ∘L LinearMap.toContinuousLinearMap
-        (x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦ (x.markTerm w α (v.e 0 α)
-          (v.u 0) (x.domain.simplexCoord (v.flowLine 0)) z' (γ 0)).toLinearMap) a z) = 0 := by
-    by_cases hvs : a ∈ x.domain.segmentSet (x.start α) (x.stop α)
-    · obtain ⟨hd, h0⟩ := v.hasDerivAt_markTerm_e w α hγ
-        ⟨(⟨a, hvs⟩ : x.domain.segmentSet (x.start α) (x.stop α)), z⟩
-      simp only [TrajectoryDomain.segmentSphereTerm_of_mem _ hvs]
-      -- `LinearMap.toContinuousLinearMap` of the linear map of a continuous linear map is that
-      -- map, which `simp` does not see through the tangent spaces.
-      exact ⟨(hd.congr_deriv (ContinuousLinearMap.ext fun _ ↦ rfl)).congr_of_eventuallyEq
-        (Eventually.of_forall fun τ ↦ ContinuousLinearMap.ext fun _ ↦ rfl),
-        (ContinuousLinearMap.ext fun _ ↦ rfl).trans h0⟩
-    · simp only [TrajectoryDomain.segmentSphereTerm_of_notMem _ hvs, map_zero,
-        ContinuousLinearMap.comp_zero, and_true]
-      -- The derivative is the zero map between the tangent spaces, which is that of `ℂ →L[ℝ] E`,
-      -- their model spaces, by definition.
-      exact hasDerivAt_const (0 : ℝ) (0 : ℂ →L[ℝ] E)
+  have hDα := v.hasDerivAt_trivializationAt_segmentSphereTerm w ha z
   exact σ.hasDerivAt_sectionInChart_sum_complexAntilinearPart
     (V := {a // a ∉ range x.domain.cylinders})
     (u := fun τ w' ↦ v.u τ (x.domain.spherePoint w'.1.prop w'.2)) (p := ⟨⟨a, ha⟩, z⟩)

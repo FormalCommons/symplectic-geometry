@@ -35,8 +35,8 @@ them for stable maps, whose constructions this file follows:
   inhomogeneous terms `ThickeningDatum.sphereTerm`, so this is
   `StableMap.Perturbation.isPointwiseTerm_tangentHom`;
 * `ThickeningDatum.spherePullbackPerturbation`: the perturbation term with parameters in `α.E`
-  that they give, linear in `e` (`ThickeningDatum.spherePerturbation_add`,
-  `ThickeningDatum.spherePerturbation_smul`), by `StableMap.Perturbation.ofPointwiseLinear`;
+  that they give, linear in `e` (`ThickeningDatum.spherePerturbationLinearMap`), by
+  `StableMap.Perturbation.ofPointwiseLinear`;
 * `Floer.ThickenedTrajectory.sphereFrozenPerturbation`: the sum over the data of `x` of these
   terms, each read on its own vector;
 * `ThickenedTrajectory.delbar_add_sphereFrozenPerturbation_toFun`: `∂bar_J` plus that term is
@@ -110,10 +110,11 @@ def spherePullbackPerturbation :
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
           z.2).toLinearMap
         (J.almostComplexStructureAt y).toLinearMap ∘ₗ
-      { toFun := fun e ↦ α.spherePerturbation h m e φ (fun _ ↦ y) z.1.prop z.2
-        map_add' := fun e e' ↦ α.spherePerturbation_add h e e' φ _ z.1.prop z.2
-        map_smul' := fun c e ↦ α.spherePerturbation_smul h c e φ _ z.1.prop z.2 })
-    fun e ↦ α.isPointwiseTerm_complexAntilinearPart_spherePerturbation h m J φ e
+      α.spherePerturbationLinearMap h m φ (fun _ ↦ y) z.1.prop z.2)
+    fun e ↦ by
+      simp only [LinearMap.comp_apply, spherePerturbationLinearMap_apply,
+        LinearEquiv.coe_toLinearMap]
+      exact α.isPointwiseTerm_complexAntilinearPart_spherePerturbation h m J φ e
 
 /-- The value of the perturbation term of a datum on the spheres: the antilinear part, for `J` at
 `u z`, of the perturbation term of `e` at the constant map with value `u z`. -/
@@ -128,7 +129,7 @@ theorem spherePullbackPerturbation_toFun_apply
         (J.almostComplexStructureAt (u z)).toLinearMap
         (α.spherePerturbation h m e φ (fun _ ↦ u z) z.1.prop z.2)) := by
   rw [spherePullbackPerturbation, StableMap.Perturbation.ofPointwiseLinear_toFun_apply]
-  simp only [LinearMap.comp_apply, LinearMap.coe_mk, AddHom.coe_mk, LinearEquiv.coe_toLinearMap]
+  simp only [LinearMap.comp_apply, spherePerturbationLinearMap_apply, LinearEquiv.coe_toLinearMap]
 
 end ThickeningDatum
 
