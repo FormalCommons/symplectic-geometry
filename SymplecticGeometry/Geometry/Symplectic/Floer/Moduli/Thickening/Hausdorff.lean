@@ -5,9 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.RestrictMarks
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.GromovTopology
 import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.MarkedLift
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.RestrictMarks
 import SymplecticGeometry.Topology.Maps.Open
 
 /-!
