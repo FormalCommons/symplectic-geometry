@@ -73,15 +73,7 @@ theorem eq_of_mem_chainOrbits_of_apply_eq_of_mem_pieceChains (hΦ : D.ReadsFlow)
     {P : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)} {I : Set ℝ}
     {c : Chains M (n + 1)} (hc : c ∈ D.pieceChains P I (n + 1))
     (hcrit : ∀ j : Fin (n + 1), D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
-    (hseg : ∀ i : Fin (n + 1), c.2.1 i ≠ 0 → ∃ (γ' : (D.B i).unstable → (D.B i).stable)
-      (X : Set ((D.B i).stable × (D.B i).unstable)) (t : ℝ), 0 ≤ t ∧
-        c.2.2 i ∈ D.segmentPieces i γ' X t)
-    (hzero : ∀ i : Fin (n + 1), c.2.1 i = 0 →
-      (c.2.2 i).1 ∈ (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
-        (c.2.2 i).2 ∈ (negGradientFlow g hf).unstableSet (D.c (i + 1)))
-    {bs be : Bool} (hbs : bs = true → c.2.1 0 = 0) (hbe : be = true → c.2.1 (Fin.last n) = 0)
-    {xs ye : M} (hxs : bs = false → c.1 ∈ (negGradientFlow g hf).unstableSet xs)
-    (hye : be = false → (c.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).stableSet ye)
+    {bs be : Bool} {xs ye : M} (hrun : D.RunsAlongBroken c bs be xs ye)
     {v : ℝ} (hv : v ∈ Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)))
     (hvc : ∀ m ∈ criticalPoints 𝓘(ℝ, E) f, f m ≠ v) {m m' : M} (hm : m ∈ D.chainOrbits c)
     (hm' : m' ∈ D.chainOrbits c) (hfm : f m = v) (hfm' : f m' = v) :
@@ -92,11 +84,12 @@ theorem eq_of_mem_chainOrbits_of_apply_eq_of_mem_pieceChains (hΦ : D.ReadsFlow)
   -- broken trajectory from `xs'` to `ye'`.
   exact D.eq_of_mem_chainOrbits_of_apply_eq
     (D.followsFlow_replaceEnds (D.followsFlow_of_mem_pieceChains hc) hcrit₁ bs be) (fun j ↦ hcrit j)
-    (D.exists_negGradientFlow_eq_or_mem_replaceEnds hΦ hcrit₁ hcritₙ hseg hzero hbs hbe)
-    (D.fst_replaceEnds_mem_unstableSet hcrit₁ be hxs)
-    (D.chainEnd_replaceEnds_mem_stableSet hcritₙ bs hye) hvc
-    (D.mem_chainOrbits_replaceEnds_of_mem_pieceChains hc hzero hbs hbe hm (by rwa [hfm]))
-    (D.mem_chainOrbits_replaceEnds_of_mem_pieceChains hc hzero hbs hbe hm' (by rwa [hfm'])) hfm hfm'
+    (D.exists_negGradientFlow_eq_or_mem_replaceEnds hΦ hcrit₁ hcritₙ hrun.exists_mem_segmentPieces
+      hrun.mem_stableSet_unstableSet hrun.param_zero_eq_zero hrun.param_last_eq_zero)
+    (D.fst_replaceEnds_mem_unstableSet hcrit₁ be hrun.fst_mem_unstableSet)
+    (D.chainEnd_replaceEnds_mem_stableSet hcritₙ bs hrun.exit_last_mem_stableSet) hvc
+    (D.mem_chainOrbits_replaceEnds_of_mem_pieceChains hc hrun hm (by rwa [hfm]))
+    (D.mem_chainOrbits_replaceEnds_of_mem_pieceChains hc hrun hm' (by rwa [hfm'])) hfm hfm'
 
 /-- **A family on the orbits of a chain on the levels is its record.** Let `c` be a chain through
 `n + 1` boxes under the hypotheses of
@@ -109,15 +102,7 @@ theorem chainLevelPoints_eq_of_forall_mem_chainOrbits (hΦ : D.ReadsFlow)
     {P : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)} {I : Set ℝ}
     {c : Chains M (n + 1)} (hc : c ∈ D.pieceChains P I (n + 1))
     (hcrit : ∀ j : Fin (n + 1), D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
-    (hseg : ∀ i : Fin (n + 1), c.2.1 i ≠ 0 → ∃ (γ' : (D.B i).unstable → (D.B i).stable)
-      (X : Set ((D.B i).stable × (D.B i).unstable)) (t : ℝ), 0 ≤ t ∧
-        c.2.2 i ∈ D.segmentPieces i γ' X t)
-    (hzero : ∀ i : Fin (n + 1), c.2.1 i = 0 →
-      (c.2.2 i).1 ∈ (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
-        (c.2.2 i).2 ∈ (negGradientFlow g hf).unstableSet (D.c (i + 1)))
-    {bs be : Bool} (hbs : bs = true → c.2.1 0 = 0) (hbe : be = true → c.2.1 (Fin.last n) = 0)
-    {xs ye : M} (hxs : bs = false → c.1 ∈ (negGradientFlow g hf).unstableSet xs)
-    (hye : be = false → (c.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).stableSet ye)
+    {bs be : Bool} {xs ye : M} (hrun : D.RunsAlongBroken c bs be xs ye)
     {ι : Type*} {lv : ι → ℝ}
     (hlv : ∀ i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)),
       ∀ m ∈ criticalPoints 𝓘(ℝ, E) f, f m ≠ lv i)
@@ -125,7 +110,7 @@ theorem chainLevelPoints_eq_of_forall_mem_chainOrbits (hΦ : D.ReadsFlow)
     (hu : ∀ i, f (u i) = lv i) (huc : ∀ i, u i ∈ D.chainOrbits c) :
     D.chainLevelPoints c lv (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) = u :=
   funext fun i ↦ D.chainLevelPoints_eq (huc i) (hu i) fun _ hm' hfm' ↦
-    D.eq_of_mem_chainOrbits_of_apply_eq_of_mem_pieceChains hΦ hc hcrit hseg hzero hbs hbe hxs hye
+    D.eq_of_mem_chainOrbits_of_apply_eq_of_mem_pieceChains hΦ hc hcrit hrun
       i.property (hlv i) hm' (huc i) hfm' (hu i)
 
 /-- **A broken trajectory along the orbits of a chain is its record.** Let `c` be a chain through
@@ -139,15 +124,7 @@ theorem chainLevelPoints_eq_of_mem_brokenTrajectorySpace (hΦ : D.ReadsFlow)
     {P : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)} {I : Set ℝ}
     {c : Chains M (n + 1)} (hc : c ∈ D.pieceChains P I (n + 1))
     (hcrit : ∀ j : Fin (n + 1), D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
-    (hseg : ∀ i : Fin (n + 1), c.2.1 i ≠ 0 → ∃ (γ' : (D.B i).unstable → (D.B i).stable)
-      (X : Set ((D.B i).stable × (D.B i).unstable)) (t : ℝ), 0 ≤ t ∧
-        c.2.2 i ∈ D.segmentPieces i γ' X t)
-    (hzero : ∀ i : Fin (n + 1), c.2.1 i = 0 →
-      (c.2.2 i).1 ∈ (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
-        (c.2.2 i).2 ∈ (negGradientFlow g hf).unstableSet (D.c (i + 1)))
-    {bs be : Bool} (hbs : bs = true → c.2.1 0 = 0) (hbe : be = true → c.2.1 (Fin.last n) = 0)
-    {xs ye : M} (hxs : bs = false → c.1 ∈ (negGradientFlow g hf).unstableSet xs)
-    (hye : be = false → (c.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).stableSet ye)
+    {bs be : Bool} {xs ye : M} (hrun : D.RunsAlongBroken c bs be xs ye)
     {ι : Type*} {lv : ι → ℝ}
     (hlv : ∀ i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)),
       ∀ m ∈ criticalPoints 𝓘(ℝ, E) f, f m ≠ lv i)
@@ -156,7 +133,7 @@ theorem chainLevelPoints_eq_of_mem_brokenTrajectorySpace (hΦ : D.ReadsFlow)
       (cond be (D.c (n + 1)) ye))
     (huc : ∀ i, u i ∈ D.chainOrbits c) :
     D.chainLevelPoints c lv (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) = u :=
-  D.chainLevelPoints_eq_of_forall_mem_chainOrbits hΦ hc hcrit hseg hzero hbs hbe hxs hye hlv
+  D.chainLevelPoints_eq_of_forall_mem_chainOrbits hΦ hc hcrit hrun hlv
     (Flow.value_apply_eq_of_mem_brokenTrajectoryRecords (Flow.mem_brokenTrajectorySpace.1 hu).2)
     huc
 
