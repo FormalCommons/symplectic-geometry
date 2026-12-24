@@ -202,29 +202,21 @@ theorem range_eq_of_brokenTrajectory (hc : D.FollowsFlow c)
   · exact hK i hi (hexit i)
 
 /-- **The rest points of the broken trajectory of a chain with replaced ends.** Let `c` be a chain
-through `n + 1` boxes along any piece sets (`BoxChainData.pieceChains`), under the hypotheses of
-`BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains` that concern its
-pieces and its last end: its boxes sit at critical points, its pieces of nonzero box parameter are
-pieces of their boxes, its pieces of box parameter `0` break at the critical point of their box,
-it is broken at its first box only if that box has parameter `0` (`bs`), and it ends in the stable
-set of `ye` unless it is broken at its last box (`be`). Put `xs' = cond bs (D.c 1) xs` and
-`ye' = cond be (D.c (n + 1)) ye`. Let `x 0 = xs', …, x k = ye'` be the rest points and `z j` the
-components of a broken trajectory along the orbits of `D.replaceEnds bs be c`, as given by
-`BoxChainData.exists_brokenTrajectory_chainOrbits`. Then the rest points `x j` are exactly `xs'`,
-`ye'` and the critical points `D.c (i + 1)` of the boxes `i` of parameter `0`. -/
+through `n + 1` boxes along any piece sets (`BoxChainData.pieceChains`), whose boxes sit at
+critical points, and which runs along a broken trajectory between its ends
+(`BoxChainData.RunsAlongBroken`), as in
+`BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains`. Put
+`xs' = cond bs (D.c 1) xs` and `ye' = cond be (D.c (n + 1)) ye`. Let `x 0 = xs', …, x k = ye'` be
+the rest points and `z j` the components of a broken trajectory along the orbits of
+`D.replaceEnds bs be c`, as given by `BoxChainData.exists_brokenTrajectory_chainOrbits`. Then the
+rest points `x j` are exactly `xs'`, `ye'` and the critical points `D.c (i + 1)` of the boxes `i`
+of parameter `0`. -/
 theorem range_eq_of_brokenTrajectory_replaceEnds [RiemannianBundle
       (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] (hΦ : D.ReadsFlow)
     {P : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)} {I : Set ℝ}
     (hc : c ∈ D.pieceChains P I (n + 1))
     (hcrit : ∀ j : Fin (n + 1), D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
-    (hseg : ∀ i : Fin (n + 1), c.2.1 i ≠ 0 → ∃ (γ' : (D.B i).unstable → (D.B i).stable)
-      (X : Set ((D.B i).stable × (D.B i).unstable)) (t : ℝ), 0 ≤ t ∧
-        c.2.2 i ∈ D.segmentPieces i γ' X t)
-    (hzero : ∀ i : Fin (n + 1), c.2.1 i = 0 →
-      (c.2.2 i).1 ∈ (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
-        (c.2.2 i).2 ∈ (negGradientFlow g hf).unstableSet (D.c (i + 1)))
-    {bs be : Bool} (hbs : bs = true → c.2.1 0 = 0) (hbe : be = true → c.2.1 (Fin.last n) = 0)
-    {xs ye : M} (hye : be = false → (c.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).stableSet ye)
+    {bs be : Bool} {xs ye : M} (hrun : D.RunsAlongBroken c bs be xs ye)
     {k : ℕ} {x : Fin (k + 1) → M} {z : Fin k → M} (hx0 : x 0 = cond bs (D.c 1) xs)
     (hxl : x (Fin.last k) = cond be (D.c (n + 1)) ye)
     (hxne : ∀ j : Fin k, x j.castSucc ≠ x j.succ)
@@ -237,14 +229,14 @@ theorem range_eq_of_brokenTrajectory_replaceEnds [RiemannianBundle
       {m | ∃ i, c.2.1 i = 0 ∧ m = D.c (i + 1)} := by
   have hcrit₁ : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit 0
   have hcritₙ : D.c (n + 1) ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit (Fin.last n)
-  have hye' := D.chainEnd_replaceEnds_mem_stableSet hcritₙ bs hye
+  have hye' := D.chainEnd_replaceEnds_mem_stableSet hcritₙ bs hrun.exit_last_mem_stableSet
   rw [chainEnd_succ] at hye'
   simpa using D.range_eq_of_brokenTrajectory (D.followsFlow_replaceEnds
     (D.followsFlow_of_mem_pieceChains hc) hcrit₁ bs be) hcrit
-    (fun i hi ↦ D.exists_negGradientFlow_fst_eq_snd_replaceEnds hΦ hseg hbs hbe
-      (D.params_replaceEnds bs be c ▸ hi))
-    (fun i hi ↦ D.fst_mem_stableSet_and_snd_mem_unstableSet_replaceEnds hcrit₁ hcritₙ hzero bs be
-      (D.params_replaceEnds bs be c ▸ hi))
+    (fun i hi ↦ D.exists_negGradientFlow_fst_eq_snd_replaceEnds hΦ hrun.exists_mem_segmentPieces
+      hrun.param_zero_eq_zero hrun.param_last_eq_zero (D.params_replaceEnds bs be c ▸ hi))
+    (fun i hi ↦ D.fst_mem_stableSet_and_snd_mem_unstableSet_replaceEnds hcrit₁ hcritₙ
+      hrun.mem_stableSet_unstableSet bs be (D.params_replaceEnds bs be c ▸ hi))
     hye' hx0 hxl hxne hz hzc hcov
 
 end BoxChainData
