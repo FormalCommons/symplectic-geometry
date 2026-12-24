@@ -157,7 +157,6 @@ theorem IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_entrance_eq
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀) {y₀ : (D.B 0).stable} {s : Y}
     {v₀ : (D.B n).unstable} (hs : s ∈ S) (hv₀r : v₀ ∈ closedBall 0 (r n)) {t : ℝ}
     (hfst : (P (0, s, v₀)).1 = negGradientFlow g hf t ((D.B 0).read (y₀, 0)))
-    (hent₀ : ((P (0, s, v₀)).2.2 0).1 = (D.B 0).read (y₀, 0))
     (hexit : ∀ j : Fin n, ((P (0, s, v₀)).2.2 j.castSucc).2 = w j)
     (hlast : ((P (0, s, v₀)).2.2 (Fin.last n)).2 = (D.B n).read (0, v₀))
     (hy₀ : (D.B 0).read (y₀, 0) ∈ (negGradientFlow g hf).stableSet (D.c 1))
@@ -177,18 +176,21 @@ theorem IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_entrance_eq
       ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv)
       (D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p)) (f ((P (0, s, v₀)).2.2 j).1) =
         ((P (0, s, v₀)).2.2 j).1 := by
-  refine IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq D ht hs hv₀r hfst hent₀
+  refine IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq D ht hs hv₀r hfst
     hexit hlast hy₀ hx hx' hcc hv₀ hcrit hp hq hdense hlv hu ?_ he
-  rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨j', rfl⟩
-  · exact Or.inl (hent₀ ▸ Flow.mem_orbit_self _ _)
-  -- The chain follows the flow from the exit point of box `j'` to the entrance point of the next.
-  refine Or.inr (Or.inl ⟨j', j'.isLt, ?_⟩)
+  -- The chain follows the flow: from its first point to the entrance point into box `0`, and from
+  -- the exit point of each box to the entrance point of the next.
   have hq₀ : ((0 : Fin (n + 1) → ℝ), s, v₀) ∈
       (univ.pi fun _ ↦ Icc 0 a₀) ×ˢ (S ×ˢ closedBall 0 (r n)) :=
     ⟨fun _ _ ↦ ⟨le_rfl, ht.isGluingChart.isParamChart.pos.le⟩, hs, hv₀r⟩
-  rw [(BoxChainData.followsFlow_of_mem_pieceChains
+  have hT := BoxChainData.followsFlow_of_mem_pieceChains
     ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf)
-    (ht.isGluingChart.isParamChart.mem_paramChains _ hq₀)).entrance_succ j', hexit j']
+    (ht.isGluingChart.isParamChart.mem_paramChains _ hq₀)
+  rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨j', rfl⟩
+  · exact Or.inl ((hT.entrance_zero_mem_iff (Flow.isInvariant_orbit _ _)).2
+      (hfst ▸ Flow.mem_orbit _ _ _))
+  refine Or.inr (Or.inl ⟨j', j'.isLt, ?_⟩)
+  rw [hT.entrance_succ j', hexit j']
   exact Flow.isInvariant_orbit _ _ _ (ht.mem_orbit j'.isLt)
 
 /-- **The broken chain records a broken trajectory through its exit points.** Under the
@@ -199,7 +201,6 @@ theorem IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_exit_eq
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀) {y₀ : (D.B 0).stable} {s : Y}
     {v₀ : (D.B n).unstable} (hs : s ∈ S) (hv₀r : v₀ ∈ closedBall 0 (r n)) {t : ℝ}
     (hfst : (P (0, s, v₀)).1 = negGradientFlow g hf t ((D.B 0).read (y₀, 0)))
-    (hent₀ : ((P (0, s, v₀)).2.2 0).1 = (D.B 0).read (y₀, 0))
     (hexit : ∀ j : Fin n, ((P (0, s, v₀)).2.2 j.castSucc).2 = w j)
     (hlast : ((P (0, s, v₀)).2.2 (Fin.last n)).2 = (D.B n).read (0, v₀))
     (hy₀ : (D.B 0).read (y₀, 0) ∈ (negGradientFlow g hf).stableSet (D.c 1))
@@ -219,7 +220,7 @@ theorem IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_exit_eq
       ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv)
       (D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p)) (f ((P (0, s, v₀)).2.2 j).2) =
         ((P (0, s, v₀)).2.2 j).2 := by
-  refine IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq D ht hs hv₀r hfst hent₀
+  refine IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq D ht hs hv₀r hfst
     hexit hlast hy₀ hx hx' hcc hv₀ hcrit hp hq hdense hlv hu ?_ ho
   rcases Fin.eq_castSucc_or_eq_last j with ⟨j', rfl⟩ | rfl
   · exact Or.inr (Or.inl ⟨j', j'.isLt, hexit j' ▸ ht.mem_orbit j'.isLt⟩)
@@ -285,7 +286,6 @@ theorem IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀) {y₀ : (D.B 0).stable} {s : Y}
     {v₀ : (D.B n).unstable} (hs : s ∈ S) (hv₀r : v₀ ∈ closedBall 0 (r n)) {t : ℝ}
     (hfst : (P (0, s, v₀)).1 = negGradientFlow g hf t ((D.B 0).read (y₀, 0)))
-    (hent₀ : ((P (0, s, v₀)).2.2 0).1 = (D.B 0).read (y₀, 0))
     (hexit : ∀ j : Fin n, ((P (0, s, v₀)).2.2 j.castSucc).2 = w j)
     (hlast : ((P (0, s, v₀)).2.2 (Fin.last n)).2 = (D.B n).read (0, v₀))
     (hy₀ : (D.B 0).read (y₀, 0) ∈ (negGradientFlow g hf).stableSet (D.c 1))
@@ -322,10 +322,10 @@ theorem IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq
   have hrec := (Flow.mem_brokenTrajectorySpace.1 hu).2
   have hdense' := subset_closure_range_domRestrict_preimage isOpen_Ioo hdense
   have heorb := IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_entrance_eq D ht hs hv₀r
-    hfst hent₀ hexit hlast hy₀ hx hx' hcc hv₀ hcrit hp hq hdense hlv hu j
+    hfst hexit hlast hy₀ hx hx' hcc hv₀ hcrit hp hq hdense hlv hu j
     ⟨ho.trans (hoc.trans hce), he⟩
   have hoorb := IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_exit_eq D ht hs hv₀r
-    hfst hent₀ hexit hlast hy₀ hx hx' hcc hv₀ hcrit hp hq hdense hlv hu j
+    hfst hexit hlast hy₀ hx hx' hcc hv₀ hcrit hp hq hdense hlv hu j
     ⟨ho, (hoc.trans hce).trans he⟩
   rcases lt_trichotomy (f q') (f (D.c (j + 1))) with hlt | heq | hgt
   · -- Below `D.c (j + 1)`, the exit point runs from `D.c (j + 1)` past the level of `q'`.
@@ -344,7 +344,7 @@ theorem IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq
         (Flow.apply_notMem_Ioo_of_brokenTrajectoryLevelPoint_eq hf.continuous hstrict hdense' hrec
           hfix hq' hne hm.1)
   · rw [← hq', heq]
-    exact IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq D ht hs hv₀r hfst hent₀
+    exact IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq D ht hs hv₀r hfst
       hexit hlast hy₀ hx hx' hcc hv₀ hcrit hp hq hdense hlv hu
       (Or.inr (Or.inr (Or.inr ⟨j, by omega, rfl⟩))) ⟨ho.trans hoc, hce.trans he⟩
   · -- Above `D.c (j + 1)`, the entrance point runs into `D.c (j + 1)` from above the level of
