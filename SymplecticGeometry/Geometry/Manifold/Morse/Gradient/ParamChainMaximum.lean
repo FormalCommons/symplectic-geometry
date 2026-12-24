@@ -207,12 +207,8 @@ theorem fst_mem_unstableSet (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G 
       (P q).1 ∈ (negGradientFlow g hf).unstableSet c := by
   intro q hq
   -- Box `0` of the data of the chart is that of `D`, so its entrance disc is the base disc.
-  have hΓ' : Γ 0 = ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).baseDisc := by
-    rw [hΓ]
-    funext x₀ τ p t u
-    rw [baseDisc_apply, baseDisc_apply]
-    -- The transition time of box `0` of the data `{ D with … }` is `T 0` by definition.
-    exact congrArg (fun s ↦ (D.B 0).readStable (negGradientFlow g hf s x₀)) ht.T_zero.symm
+  have hΓ' : Γ 0 = ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).baseDisc :=
+    hΓ.trans (D.baseDisc_eq_of_T_eq ht.T_zero).symm
   exact
     ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).fst_mem_unstableSet_of_mem_paramChains
       hρ (ht.ρ₀_zero.trans_le hρ₀) hSU hΓ' (ht.isGluingChart.isParamChart.mem_paramChains q hq)
