@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Bas
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineVariation
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
 public import TauCeti.Geometry.Manifold.MFDeriv.FamilyVariation
+import TauCeti.Geometry.Manifold.MFDeriv.Parametric.Basic
 
 /-!
 # Variations of a thickened Floer trajectory
@@ -52,6 +53,10 @@ exponential weight at the ends; the library asks instead for smooth variations t
 * `Floer.ThickenedTrajectory.Variation.contMDiff_u_apply` and
   `Floer.ThickenedTrajectory.Variation.contDiff_simplexCoord_flowLine_apply`: at each point of the
   punctured domain, the map and the simplex coordinate are smooth in `τ`.
+* `Floer.ThickenedTrajectory.Variation.contMDiff_curveVelocity_cylinder`: along a smooth curve in
+  the coordinates of a cylinder, the velocity of the maps `u τ`, in particular `∂ₛ u_τ` and
+  `∂ₜ u_τ`, is smooth in `τ` as a point of the tangent bundle, by Tau Ceti's
+  `ContMDiffAt.contMDiffAt_curveVelocity_snd_slice`.
 * `Floer.ThickenedTrajectory.Variation.continuousAt_inCoordinates_toEndomorphism_J_flowLine`: at a
   point of a cylinder, the structure of the flow line at `τ`, at the point of `u τ`, is continuous
   in `τ` when read in tangent coordinates, from
@@ -279,6 +284,21 @@ theorem contMDiff_u_apply (z : x.domain.punctured) :
     ⟨i, p, rfl⟩ | ⟨w, hw, y, rfl⟩
   · exact (v.contMDiff_cylinder i).comp (contMDiff_id.prodMk contMDiff_const)
   · exact v.isSmoothFamily_sphere.contMDiff_apply_left ⟨⟨w, hw⟩, y⟩
+
+/-- **The velocities of a variation along a curve of a cylinder are smooth in the parameter.**
+Let `v` be a variation of `x`, `i` a cylinder of its domain and `c` a smooth curve in the
+coordinates of the cylinder. At every `s`, the velocity at `s` of the curve
+`r ↦ v.u τ (x.domain.cylinderPoint i (c r))`, as a point of the tangent bundle of `M`, is smooth
+in `τ`. For `c r = (r, t)` and `c r = (s, r)` these are the velocities `∂ₛ u_τ` and `∂ₜ u_τ` of
+the maps of the variation in the two coordinates of the cylinder. -/
+theorem contMDiff_curveVelocity_cylinder (i : Fin (x.domain.length + 1))
+    {c : ℝ → ℝ × ℝ} (hc : ContDiff ℝ (⊤ : ℕ∞) c) (s : ℝ) :
+    ContMDiff 𝓘(ℝ) I.tangent (⊤ : ℕ∞) fun τ ↦ TotalSpace.mk' E
+      (v.u τ (x.domain.cylinderPoint i (c s)))
+      (Manifold.curveVelocity I (fun r ↦ v.u τ (x.domain.cylinderPoint i (c r))) s) := fun τ ↦
+  ((v.contMDiff_cylinder i).comp (contDiff_fst.contMDiff.prodMk
+    (hc.comp contDiff_snd).contMDiff)).contMDiffAt.contMDiffAt_curveVelocity_snd_slice
+    (f := fun τ r ↦ v.u τ (x.domain.cylinderPoint i (c r))) (t := s) (by simp)
 
 /-- **The simplex coordinate along a variation is smooth in the parameter at each point**: for
 every point `z` of the punctured domain, `τ ↦ simplexCoord (flowLine v τ) z` is smooth, as it is

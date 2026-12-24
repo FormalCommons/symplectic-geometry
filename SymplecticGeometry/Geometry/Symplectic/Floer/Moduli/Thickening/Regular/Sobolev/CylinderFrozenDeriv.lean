@@ -13,7 +13,6 @@ import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderFrozenTerm
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.FlowHamiltonianDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.LinearMap
-import TauCeti.Geometry.Manifold.MFDeriv.Parametric.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongCurve.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 
@@ -52,15 +51,11 @@ The file also shows that the frozen cylinder operator is differentiable along a 
 cylinder counterpart of `differentiableAt_sectionInChart_sphereFrozen`
 (`Sobolev/SphereFrozenDeriv.lean`):
 
-* `ThickenedTrajectory.Variation.contMDiff_curveVelocity_cylinder`: the velocities of the maps of
-  a variation along a smooth curve in the coordinates of a cylinder, in particular `∂ₛ u_τ` and
-  `∂ₜ u_τ`, are smooth in `τ` as points of the tangent bundle, by Tau Ceti's
-  `ContMDiffAt.contMDiffAt_curveVelocity_snd_slice`;
 * `Variation.differentiableAt_trivializationAt_cylinderOperatorOfTerms_cylinderPerturbation`:
   the operator `TrajectoryDomain.cylinderOperatorOfTerms` of `v.u τ` with the perturbation terms
   of `v.e τ`, for the structure and the Hamiltonian of `x.flowLine i`, read in the trivialization
   of the tangent bundle at `v.u 0` of the point, is differentiable at `τ = 0`. Its Floer part is
-  `C¹` in `τ` by the velocity lemma, by
+  `C¹` in `τ` by `Variation.contMDiff_curveVelocity_cylinder` (`Regular/Variation.lean`), by
   `Floer.ThickenedTrajectory.Variation.contMDiff_hamiltonianVectorField_flowLine` and by
   `ContMDiffAt.clm_bundle_apply`; its perturbation part is the linear family
   `x.cylinderFrozenField i z` applied to `v.e τ`, differentiable by
@@ -213,21 +208,6 @@ theorem alongCurve_cylinderFrozen_variation (i : Fin (x.domain.length + 1)) (z :
     Variation.cylinderVariation_apply, v.e_zero, v.u_zero]
 
 namespace Variation
-
-/-- **The velocities of a variation along a curve of a cylinder are smooth in the parameter.**
-Let `v` be a variation of `x`, `i` a cylinder of its domain and `c` a smooth curve in the
-coordinates of the cylinder. At every `s`, the velocity at `s` of the curve
-`r ↦ v.u τ (x.domain.cylinderPoint i (c r))`, as a point of the tangent bundle of `M`, is smooth
-in `τ`. For `c r = (r, t)` and `c r = (s, r)` these are the velocities `∂ₛ u_τ` and `∂ₜ u_τ` of
-the maps of the variation in the two coordinates of the cylinder. -/
-theorem contMDiff_curveVelocity_cylinder (v : x.Variation) (i : Fin (x.domain.length + 1))
-    {c : ℝ → ℝ × ℝ} (hc : ContDiff ℝ (⊤ : ℕ∞) c) (s : ℝ) :
-    ContMDiff 𝓘(ℝ) I.tangent (⊤ : ℕ∞) fun τ ↦ TotalSpace.mk' E
-      (v.u τ (x.domain.cylinderPoint i (c s)))
-      (curveVelocity I (fun r ↦ v.u τ (x.domain.cylinderPoint i (c r))) s) := fun τ ↦
-  ((v.contMDiff_cylinder i).comp (contDiff_fst.contMDiff.prodMk
-    (hc.comp contDiff_snd).contMDiff)).contMDiffAt.contMDiffAt_curveVelocity_snd_slice
-    (f := fun τ r ↦ v.u τ (x.domain.cylinderPoint i (c r))) (t := s) (by simp)
 
 /-- **Differentiability of the cylinder operator with the perturbation terms at a frozen
 structure.** Let `v` be a variation of `x`, `i` a cylinder of its domain, `z` a point of it and
