@@ -418,21 +418,6 @@ private theorem sheafCompose_map_comp_pullbackCompIsoOfEq_hom_app_of_comp_eq
   -- `ι = j ≫ g₂` is substituted
   obtain rfl : ι = j ≫ g₂ := h₃.symm.trans h₂
   subst e w₂
-  -- the comparison along a composite, solved for the identification of pullbacks
-  have hP : ∀ {X₁ X₂ X₃ : TopCat.{w}} {f : X₁ ⟶ X₂} {g : X₂ ⟶ X₃} {h : X₁ ⟶ X₃} (e : f ≫ g = h)
-      (G : X₃.Sheaf (ModuleCat.{w} k)),
-      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) e).hom.app
-          ((sheafCompose _ (ihom L)).obj G) ≫
-        (TopCat.Sheaf.pullbackSheafComposeIso (ihom L) h).hom.app G =
-      (TopCat.Sheaf.pullback (ModuleCat.{w} k) f).map
-          ((TopCat.Sheaf.pullbackSheafComposeIso (ihom L) g).hom.app G) ≫
-        (TopCat.Sheaf.pullbackSheafComposeIso (ihom L) f).hom.app
-          ((TopCat.Sheaf.pullback (ModuleCat.{w} k) g).obj G) ≫
-        (sheafCompose _ (ihom L)).map
-          ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) e).hom.app G) := fun e G ↦ by
-    rw [← cancel_epi ((TopCat.Sheaf.pullbackCompIsoOfEq _ e).inv.app _),
-      Iso.inv_hom_id_app_assoc, TopCat.Sheaf.pullbackSheafComposeIso_hom_app_of_comp_eq_assoc,
-      ← Functor.map_comp, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id, Category.comp_id]
   simp only [Functor.map_comp, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
   -- move `S` to the end on the left, and cancel it
   have hn :=
@@ -445,13 +430,14 @@ private theorem sheafCompose_map_comp_pullbackCompIsoOfEq_hom_app_of_comp_eq
   simp only [Category.assoc]
   rw [← cancel_mono ((TopCat.Sheaf.pullbackSheafComposeIso (ihom L) (j ≫ g₂)).hom.app _)]
   simp only [Category.assoc, Iso.inv_hom_id_app]
-  rw [hP]
+  rw [TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app]
   simp only [← Functor.map_comp_assoc, Iso.inv_hom_id_app, Functor.comp_obj, Category.comp_id]
   have hj := fun {P₁ P₂ P₃} (u : P₁ ⟶ P₂) (v : _ ⟶ P₃) ↦
     NatTrans.naturality_assoc (TopCat.Sheaf.pullbackSheafComposeIso (ihom L) j).hom u v
   simp only [Functor.comp_map] at hj
   simp only [Functor.map_comp, Category.assoc, hj]
-  rw [TopCat.Sheaf.pullbackSheafComposeIso_hom_app_of_comp_eq_assoc, reassoc_of% (hP h₁)]
+  rw [TopCat.Sheaf.pullbackSheafComposeIso_hom_app_of_comp_eq_assoc,
+    TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app_assoc _ h₁]
   simp only [← Functor.map_comp_assoc, Iso.inv_hom_id_app, Functor.comp_obj, Category.id_comp,
     CategoryTheory.Functor.map_id, Iso.inv_hom_id_app_assoc, ← Functor.map_comp]
   congr 1
