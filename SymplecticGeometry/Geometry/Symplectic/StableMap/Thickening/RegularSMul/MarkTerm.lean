@@ -158,7 +158,7 @@ theorem mfderiv_mapPosition_inv_fibreIso_smul_markDirection (ys : Fin α.val.r �
   simp only [Function.comp_apply, Equiv.trans_apply, Equiv.symm_apply_apply]
   -- `Equiv.symm_apply_apply` cannot rewrite the label of the point of the derivative of `ε`,
   -- through which the vector is typed, so the derivatives are compared as maps `ℂ →L[ℝ] ℂ`.
-  exact ε.toIso.realMFDeriv_congr_apply (by rw [Equiv.symm_apply_apply]) _
+  exact ε.toIso.realMFDeriv_congr_point_apply (by rw [Equiv.symm_apply_apply]) _
 
 /-- **The mark terms under the action of the groups of the data.** For a family `γ` of elements
 of the groups of the data and a family `w` of unfoldings at the points `x.b α`, the mark term of
