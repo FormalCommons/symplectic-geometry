@@ -410,7 +410,6 @@ def ofIsEmpty [IsEmpty X.boundary] : X.BoundaryCollar where
   injective' p := isEmptyElim p.1
   isCollar' := ⟨IsOpenEmbedding.of_isEmpty _, fun x => isEmptyElim x⟩
 
-
 /-! ### Pushing along a collar -/
 
 /-- The **push along a collar** `c` of the boundary of a cell `X`: the map `X × Δ¹ → X` that,
