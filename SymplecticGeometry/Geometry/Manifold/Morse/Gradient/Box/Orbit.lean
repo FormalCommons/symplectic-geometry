@@ -35,7 +35,9 @@ or reaches `c` as a vector of the unstable or the stable subspace of `B`, as sma
   the orbit of every nearby point crosses the affine slice `y₀ + H₀` of stable vectors, for a
   complement `H₀` of `ℝ ∙ d`, at a small time that depends continuously on the point and is the
   only small time at which it lies on that slice; the flow for that time keeps the point in the
-  source of the chart.
+  source of the chart. So the orbit of every point near `B.read (y₀, 0)` reaches, in a small
+  time, a point near it whose stable coordinate lies on the slice and is as close to `y₀` as
+  wanted.
 
 In the gluing through several boxes, the first vector is where the chains leave a box and the
 second where they enter the next one.
@@ -68,6 +70,9 @@ second where they enter the next one.
   at which the orbit of a point near `B.read (y₀, 0)` crosses the slice `y₀ + H₀` of stable
   vectors, from `Flow.exists_continuousOn_apply_flow_mem_of_isCompl` applied to the stable
   coordinate minus `y₀`.
+* `SymplecticGeometry.NegGradientBoxChart.eventually_exists_negGradientFlow_readStable_mem`: the
+  orbit of every point near `B.read (y₀, 0)` reaches, in a small time, a point near it in the
+  source of the chart whose stable coordinate lies in a given neighbourhood of `y₀` in the slice.
 
 ## References
 
@@ -414,6 +419,51 @@ theorem exists_continuousOn_readStable_flow_mem_iff {y₀ : B.stable}
       ⟨(ht₀ p hp.1).2.2 s hs, fun h ↦ h ▸ (ht₀ p hp.1).2.1⟩⟩⟩
   rw [mem_preimage, ht₀e, Flow.map_zero_apply]
   exact B.read_mem_source hy₀t
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- **Orbits near an entrance point reach the slice near it.** Let `y₀` be a stable vector with
+`B.addL (y₀, 0)` in the target of `B.q`, `e = B.read (y₀, 0)`, and `d ≠ 0` the velocity at time
+`0` of the stable coordinate along the orbit of `e` under the negative gradient flow `φ`, and let
+`H₀` be a complement of the line `ℝ ∙ d`. Then for every `ε > 0`, every neighbourhood `U` of `e`
+and every neighbourhood `V` of `y₀` in the slice `y₀ + H₀`, every point `x` near `e` has a time
+`σ` with `|σ| < ε` such that `φ σ x` lies in `U` and in the source of `B.q`, and its stable
+coordinate lies in `V`. -/
+theorem eventually_exists_negGradientFlow_readStable_mem {y₀ : B.stable}
+    (hy₀t : B.addL (y₀, 0) ∈ B.q.target)
+    (hd : deriv (fun t ↦ B.readStable (negGradientFlow g hf t (B.read (y₀, 0)))) 0 ≠ 0)
+    {H₀ : Submodule ℝ B.stable}
+    (hH₀ : IsCompl (ℝ ∙ deriv (fun t ↦ B.readStable (negGradientFlow g hf t (B.read (y₀, 0)))) 0)
+      H₀)
+    {ε : ℝ} (hε : 0 < ε) {U : Set M} (hU : U ∈ 𝓝 (B.read (y₀, 0))) {V : Set B.stable}
+    (hV : V ∈ 𝓝[{y | y - y₀ ∈ H₀}] y₀) :
+    ∀ᶠ x in 𝓝 (B.read (y₀, 0)), ∃ σ : ℝ, |σ| < ε ∧ negGradientFlow g hf σ x ∈ U ∧
+      negGradientFlow g hf σ x ∈ B.q.source ∧ B.readStable (negGradientFlow g hf σ x) ∈ V := by
+  obtain ⟨ε₁, -, U₁, hU₁, heU₁, t₀, ht₀e, ht₀U, ht₀⟩ :=
+    B.exists_continuousOn_readStable_flow_mem_iff hy₀t hd hH₀
+  set e := B.read (y₀, 0)
+  have hU₁e : U₁ ∈ 𝓝 e := hU₁.mem_nhds heU₁
+  have ht₀c : ContinuousAt t₀ e := ht₀U.continuousAt hU₁e
+  -- The flow for the time `t₀` moves the points near `e` continuously, and fixes `e`.
+  have hF : Tendsto (fun x ↦ negGradientFlow g hf (t₀ x) x) (𝓝 e) (𝓝 e) := by
+    have h := ((negGradientFlow g hf).cont'.continuousAt (x := (t₀ e, e))).tendsto.comp
+      (ht₀c.tendsto.prodMk_nhds tendsto_id)
+    rwa [Function.uncurry_apply_pair, ht₀e, Flow.map_zero_apply] at h
+  -- The stable coordinate of the moved point tends to `y₀` within the slice.
+  have hR : Tendsto (fun x ↦ B.readStable (negGradientFlow g hf (t₀ x) x)) (𝓝 e)
+      (𝓝[{y | y - y₀ ∈ H₀}] y₀) := by
+    refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
+    · have h := ((B.continuousOn_readStable.continuousAt
+        (B.q.open_source.mem_nhds (B.read_mem_source hy₀t))).tendsto).comp hF
+      rwa [B.readStable_read hy₀t] at h
+    · filter_upwards [hU₁e] with x hx
+      exact ((ht₀ x hx).2.2 _ (ht₀ x hx).1).2 rfl
+  -- The time `t₀` is small near `e`.
+  have hσ : ∀ᶠ x in 𝓝 e, |t₀ x| < ε := by
+    have h : Tendsto (fun x ↦ |t₀ x|) (𝓝 e) (𝓝 0) := by
+      simpa [ht₀e] using ht₀c.tendsto.abs
+    exact h.eventually_lt_const hε
+  filter_upwards [hU₁e, hσ, hF hU, hR hV] with x hx hxσ hxU hxV
+  exact ⟨t₀ x, hxσ, hxU, (ht₀ x hx).2.1, hxV⟩
 
 end NegGradientBoxChart
 
