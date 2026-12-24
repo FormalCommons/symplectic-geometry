@@ -49,6 +49,10 @@ variation of `x` is a covariant one, which depends on the connection. This file 
   (`ThickeningDatum.eventually_cylinderPerturbation_eq_zero_atTop`);
 * `ThickenedTrajectory.cylinderFrozenDeriv`: the covariant derivative, for a connection `cov`, of
   the field at the vectors `x.e` at the point `x.u (x.domain.cylinderPoint i z)`;
+* `ThickenedTrajectory.eventually_cylinderFrozenDeriv_eq_zero_atTop`,
+  `ThickenedTrajectory.eventually_cylinderFrozenDeriv_eq_zero_atBot`: for every connection, the
+  covariant derivative is zero at `(s, t)` for `s` large and for `s` small enough, since the field
+  is (`CovariantDerivative.zero`);
 * `ThickenedTrajectory.continuous_cylinderFrozenDeriv_apply`: for a continuous connection,
   `z ↦ x.cylinderFrozenDeriv i z cov (ξ z)` is continuous into `TM` along any section `ξ` that
   is continuous into `TM`, by `CovariantDerivative.continuous_family_apply` applied to the joint
@@ -262,6 +266,22 @@ theorem cylinderFrozenDeriv_def (cov : CovariantDerivative I E (fun y : M ↦ Ta
     x.cylinderFrozenDeriv i z cov =
       cov (x.cylinderFrozenField i z x.e) (x.u (x.domain.cylinderPoint i z)) :=
   (rfl)
+
+/-- **The covariant derivative of the frozen perturbation field vanishes near `+∞`**, for every
+connection: so does the field (`eventually_cylinderFrozenField_eq_zero_atTop`). -/
+theorem eventually_cylinderFrozenDeriv_eq_zero_atTop
+    (cov : CovariantDerivative I E (fun y : M ↦ TangentSpace I y)) :
+    ∀ᶠ s in atTop, ∀ t, x.cylinderFrozenDeriv i (s, t) cov = 0 := by
+  filter_upwards [x.eventually_cylinderFrozenField_eq_zero_atTop i] with s hs t
+  rw [cylinderFrozenDeriv_def, hs t, LinearMap.zero_apply, cov.zero, Pi.zero_apply]
+
+/-- **The covariant derivative of the frozen perturbation field vanishes near `-∞`**, for every
+connection: so does the field (`eventually_cylinderFrozenField_eq_zero_atBot`). -/
+theorem eventually_cylinderFrozenDeriv_eq_zero_atBot
+    (cov : CovariantDerivative I E (fun y : M ↦ TangentSpace I y)) :
+    ∀ᶠ s in atBot, ∀ t, x.cylinderFrozenDeriv i (s, t) cov = 0 := by
+  filter_upwards [x.eventually_cylinderFrozenField_eq_zero_atBot i] with s hs t
+  rw [cylinderFrozenDeriv_def, hs t, LinearMap.zero_apply, cov.zero, Pi.zero_apply]
 
 /-- The frozen perturbation field on a cylinder has period one in `t`: so do the perturbation
 terms of the data (`ThickeningDatum.cylinderPerturbation_add_one`), and the structure of the flow
