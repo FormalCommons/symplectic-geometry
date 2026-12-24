@@ -37,10 +37,10 @@ follows.
   `M` at the values of `x.u` at the extra marks and directions `ċ` of the starting points of the
   flow lines to the tuple whose `k`-th entry is `x.markDirectionL α k` of the vector at the `k`-th
   extra mark and of `x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0)` of `ċ` at that mark.
-* `Floer.ThickenedTrajectory.Variation.pi_markDirectionL_comp_fderiv_displacement_apply_one`:
-  along a variation `v`, the velocity of the motion of the extra marks that
-  `Variation.hasMFDerivAt_markDirection` computes is `markVelocity` of the variation of `v.u` at
-  the extra marks and of `deriv v.c 0`.
+* `Floer.ThickenedTrajectory.Variation.markVelocity_eq`: along a variation `v`, the velocity of
+  the extra marks `Variation.markVelocity v α`, which `Variation.hasMFDerivAt_markDirection`
+  shows is the velocity of their motion, is `markVelocity x α` of the variation of `v.u` at the
+  extra marks and of `deriv v.c 0`.
 * `Floer.ThickenedTrajectory.sphereFiniteTerm x w ha z`: the term of finite rank at the point `z`
   of the sphere `a`, linear in `((vs, ċ), ė)`: the antilinear part, for the structure of the
   Riemann sphere and for `J_a`, of the sum over the data `α` of the perturbation term of `ė α` at
@@ -125,9 +125,10 @@ theorem extraMarkPoint_mem_extraMarks (α : A) (k : Fin α.val.2.r) :
 values of `x.u` at the extra marks and directions `ċ` of the starting points of the flow lines:
 the tuple whose `k`-th entry is `ThickenedTrajectory.markDirectionL α k` applied to the vector of
 `vs` at the `k`-th extra mark and to the derivative of the simplex coordinate in the starting
-points (`TrajectoryDomain.simplexCoordDeriv`), at that mark, applied to `ċ`. Along a variation,
-this is the velocity of the motion of the extra marks
-(`Variation.pi_markDirectionL_comp_fderiv_displacement_apply_one`). -/
+points (`TrajectoryDomain.simplexCoordDeriv`), at that mark, applied to `ċ`. Applied to the
+variation of `v.u` at the extra marks and to `deriv v.c 0`, for a variation `v`, it gives
+`Variation.markVelocity v α`, the velocity of the extra marks along `v`
+(`Variation.markVelocity_eq`). -/
 def markVelocity (α : A) :
     ((∀ z : x.extraMarks, TangentSpace I (x.u z)) × (Fin (x.domain.length + 1) → Fin n → ℝ))
       →ₗ[ℝ] Fin α.val.2.r → ℂ :=
@@ -147,17 +148,14 @@ theorem markVelocity_apply (α : A)
   (rfl)
 
 variable {x} in
-/-- **The velocity of the marks along a variation.** Along a variation `v` of `x`, the velocity at
-`0` of the motion of the extra marks of a datum `α` (`Variation.hasMFDerivAt_markDirection`) is
-`markVelocity x α` of the variation of `v.u` at the extra marks and of `deriv v.c 0`. -/
-theorem Variation.pi_markDirectionL_comp_fderiv_displacement_apply_one (v : x.Variation)
-    (α : A) :
-    ContinuousLinearMap.pi (fun j ↦ x.markDirectionL α j ∘L
-        fderiv ℝ (v.displacement (x.extraMarkPoint α j)) 0) 1 =
-      x.markVelocity α (fun z ↦ v.mapVariation z, deriv v.c 0) := by
+/-- **The velocity of the marks along a variation.** Along a variation `v` of `x`, the velocity of
+the extra marks of a datum `α` (`Variation.markVelocity v α`, the velocity at `0` of their motion
+by `Variation.hasMFDerivAt_markDirection`) is the linear map `markVelocity x α` applied to the
+variation of `v.u` at the extra marks and to `deriv v.c 0`. -/
+theorem Variation.markVelocity_eq (v : x.Variation) (α : A) :
+    v.markVelocity α = x.markVelocity α (fun z ↦ v.mapVariation z, deriv v.c 0) := by
   funext k
-  rw [ContinuousLinearMap.pi_apply, ContinuousLinearMap.comp_apply, fderiv_apply_one_eq_deriv,
-    (v.hasDerivAt_displacement_simplexCoordDeriv _).deriv]
+  rw [v.markVelocity_apply, (v.hasDerivAt_displacement_simplexCoordDeriv _).deriv]
   exact (x.markVelocity_apply α (fun z ↦ v.mapVariation z) (deriv v.c 0) k).symm
 
 /-! ### The finite term on a sphere -/
@@ -330,7 +328,7 @@ theorem Variation.sectionDeriv_sphereOperatorOfTerms_regSphereTerm_eq (v : x.Var
       Finset.sum_add_distrib, add_assoc]
   rw [add_apply, sectionDeriv_sphereFrozen_eq ha v hf hξ z ζ,
     v.sectionDeriv_sphereMarkTerms w ha z]
-  simp only [v.pi_markDirectionL_comp_fderiv_displacement_apply_one]
+  simp only [v.markVelocity_eq]
   refine (add_assoc _ _ _).trans (congrArg (HAdd.hAdd _) ?_)
   rw [sphereFiniteTerm_apply]
   -- Over `ℂ →ₗ[ℝ] E`, which the tangent spaces of the statement unfold to, the antilinear part

@@ -56,7 +56,7 @@ and the map of the inclusions of subcomplexes to the inclusion of pairs
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1–8.7.2
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 2.1 (the long exact sequence of a
   triple) and Theorem 2.27 (simplicial and singular homology of pairs agree, compatibly with
   their long exact sequences).
