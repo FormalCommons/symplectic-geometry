@@ -9,8 +9,11 @@ public import SymplecticGeometry.Dynamics.LambdaLemma.BoxFlow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Orbit
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBase
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Succ
+import SymplecticGeometry.Analysis.SpecialFunctions.Exp
+import SymplecticGeometry.Data.Fin.Tuple.Snoc
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TransportedTangent
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainPartner
 
 /-!
 # The gluing through several boxes: the step at one box and the induction over the boxes
@@ -69,6 +72,16 @@ by the step.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.exists_eq_of_mem_paramChains_zero`: at box `0`,
   every chain through box `0` with box parameter in `[0, a]` whose entrance point has its stable
   reading in the base set is a value of the chart, broken ones included.
+* `SymplecticGeometry.BoxChainData.IsGluingTower.exists_eq_negGradientFlow_of_mem_paramChains`:
+  every chain near the broken chain, with small box parameters, has a partner among the values
+  of a chart of the induction: the chain with each entrance point into the boxes `1, …, k` and
+  the exit point before it moved along their orbit by a small time, and the box parameters
+  changed to match. It is proved by induction on the tower: the partner of the first `k + 1`
+  pieces, from the chart before the step, is carried through box `k + 1` by
+  `BoxChainData.IsSuccChart.exists_eq_negGradientFlow_snoc_of_snd_last_eq`, with the member
+  condition from `BoxChainData.IsGluingTower.exists_forall_mem_of_mem_paramChains` and the bound
+  on the exit coordinate from
+  `BoxChainData.HasChainExitGraphs.exists_mem_nhds_norm_sub_lt_of_le_exp`.
 
 ## Main definitions
 
@@ -396,7 +409,8 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
   obtain ⟨C, hC, pr, hpr, Hs⟩ := Hs hlt hPT hTz rfl
   have hread'' := hread'.mono (prod_mono (closedBall_subset_closedBall hr'.2)
     (closedBall_subset_closedBall hr'.2)) subset_rfl
-  obtain ⟨δ₁', hδ₁', δ₂', hδ₂', Hs⟩ := Hs r' hr'.2 hread'' hbox.isBoxSemiflow hbox.continuousOn
+  obtain ⟨δ₁', hδ₁', δ₂', hδ₂', Hs⟩ := Hs r' hr'.2 hread'' hbox.isBoxSemiflow
+    hbox.continuousOn_Icc_zero_one
     (fun y hy ↦ hSs y (hy.trans hr'.2)) (fun y hy ↦ hUu y (hy.trans hr'.2)) hR
   -- The entrance radius `ρ₂`, strictly below `r'`, so that the entrance disc leaves room in the
   -- box of radius `r'`.
@@ -728,6 +742,167 @@ theorem exists_eq_of_mem_paramChains_zero {G : Set (Chains M (0 + 1))}
   cases ht with
   | zero _ hcov => exact hcov c hc h0
 
+/-- **Every chain near the broken chain has a partner among the values of the chart.** For a
+chart `P` of the induction through the first `k + 1` boxes over the set `S₀` of stable vectors of
+box `0`, whose steps start from the exit points `w j`, and for `ε > 0`, there are `δ > 0`, sets
+`N j` of points, for `1 ≤ j ≤ k` a neighbourhood of the point `φ (T j) (w (j - 1))` at which the
+orbit of `w (j - 1)` enters box `j` (`φ` the negative gradient flow), and sets `V j`, for `j < k` a
+neighbourhood of `w j`, with the following property. Let `c` be a chain through the first `k + 1`
+boxes, for the data with the fields `ρ₀`, `r`, `T` and the discs `Γ` of the chart, with box
+parameters in `[0, a]` and below `δ`, whose piece `j` enters box `j` at a point of `N j` for
+`1 ≤ j ≤ k` and leaves box `j` at a point of `V j` for `j < k`, and whose entrance point into
+box `0` has its stable reading in `S₀`. Then there are times `t j`, with `|t j| < ε`, `t 0 = 0`
+and `t j = 0` for `j > k`, such that the chain with the same first point, the box parameters
+`c.2.1 j * exp (t j - t (j + 1))` and the pieces `(φ (t j) (c.2.2 j).1, φ (t (j + 1)) (c.2.2 j).2)`
+is `P (τ', y, v)` for its box parameters `τ'`, which lie in `[0, a]`, some `y ∈ S` and `‖v‖ ≤ r k`:
+the entrance point of each box `j ≥ 1` and the exit point of the box before it are moved along
+their common orbit by the time `t j`. -/
+theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) {ε : ℝ} (hε : 0 < ε) :
+    ∃ δ > (0 : ℝ), ∃ N : ℕ → Set M,
+      (∀ j < k, N (j + 1) ∈ 𝓝 (negGradientFlow g hf (T (j + 1)) (w j))) ∧
+      ∃ V : ℕ → Set M, (∀ j < k, V j ∈ 𝓝 (w j)) ∧
+      ∀ c ∈ ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).paramChains Γ (Icc 0 a)
+          (k + 1),
+        (∀ j, c.2.1 j < δ) → (∀ j : Fin (k + 1), 0 < (j : ℕ) → (c.2.2 j).1 ∈ N j) →
+        (∀ j : Fin (k + 1), (j : ℕ) < k → (c.2.2 j).2 ∈ V j) →
+        (D.B 0).readStable (c.2.2 0).1 ∈ S₀ →
+        ∃ t : ℕ → ℝ, t 0 = 0 ∧ (∀ j, k < j → t j = 0) ∧ (∀ j, |t j| < ε) ∧
+          (fun j : Fin (k + 1) ↦ c.2.1 j * Real.exp (t j - t ((j : ℕ) + 1))) ∈
+            univ.pi (fun _ ↦ Icc 0 a) ∧
+          ∃ y ∈ S, ∃ v ∈ closedBall (0 : (D.B k).unstable) (r k),
+            P (fun j : Fin (k + 1) ↦ c.2.1 j * Real.exp (t j - t ((j : ℕ) + 1)), y, v) =
+              (c.1, fun j : Fin (k + 1) ↦ c.2.1 j * Real.exp (t j - t ((j : ℕ) + 1)),
+                fun j : Fin (k + 1) ↦ (negGradientFlow g hf (t j) (c.2.2 j).1,
+                  negGradientFlow g hf (t ((j : ℕ) + 1)) (c.2.2 j).2)) := by
+  induction ht with
+  | zero hgc hcov =>
+    refine ⟨1, one_pos, fun _ ↦ univ, fun j hj ↦ absurd hj (Nat.not_lt_zero _), fun _ ↦ univ,
+      fun j hj ↦ absurd hj (Nat.not_lt_zero _), fun c hc _ _ _ h0 ↦ ?_⟩
+    obtain ⟨⟨τ, y, v⟩, ⟨hτ, hy, hv⟩, rfl⟩ := hcov c hc h0
+    have h1 := hgc.isParamChart.snd_fst _ ⟨hτ, hy, hv⟩
+    refine ⟨0, rfl, fun _ _ ↦ rfl, fun _ ↦ by simpa using hε, ?_, y, hy, v, hv, ?_⟩ <;>
+      simp only [Pi.zero_apply, sub_self, Real.exp_zero, mul_one, Flow.map_zero_apply, h1]
+    · exact hτ
+    · exact Prod.ext rfl (Prod.ext h1 rfl)
+  | @succ w ρ₀ r T Γ k a Y _ S G P X _ A m μ γ h T₀ W _ _ _ z pr H ρ₂ r' T' δ₁' τ₁ a' T₁ ε' G' Γ'
+      h₁ P' ν hprev hz hzx hs hρ₂ hρ₂r hr' ha' ha'a hε' hδ₁' hπ hπ0 hK hbox hread ih =>
+    have ht' := IsGluingTower.succ hprev hz hzx hs hρ₂ hρ₂r hr' ha' ha'a hε' hδ₁' hπ hπ0 hK hbox
+      hread
+    have hgc := hprev.isGluingChart
+    obtain ⟨δ, hδ, N, hN, V, hV, hpart⟩ := ih
+    obtain ⟨N', hN', hmem⟩ := ht'.exists_forall_mem_of_mem_paramChains
+    -- The partner at box `k + 1`, from that of the first `k + 1` pieces.
+    obtain ⟨ε₀, hε₀, a₀, ha₀, U, hU, hnext⟩ :=
+      hs.exists_eq_negGradientFlow_snoc_of_snd_last_eq hgc.isParamChart hgc.hasChainExitGraphs
+        hgc.isDeterminedByLastEntrance hgc.isIndependentOfExitAtBrokenLast hρ₂.le hρ₂r ha' ha'a
+        (hΦ.of_le ht'.r_le) hgc.isBoxFlow hgc.ρ₀_le_r hgc.mapsTo_disc hgc.le_one hgc.update_last
+        hgc.mapsTo_addL hbox hread hz hε' hπ (hπ0 ▸ H.zero_mem) hK hε
+    -- Exit points of box `k` near that of the broken chain have exit coordinate near `z`.
+    obtain ⟨Vk, hVk, hVkv⟩ := hgc.hasChainExitGraphs.exists_mem_nhds_norm_sub_lt_of_le_exp
+      hgc.mapsTo_addL (mem_closedBall_zero_iff.2 hz.le) hε₀
+    -- The bound on the box parameters, so that the moved parameters stay below `δ`, `a₀`, `a'`
+    -- and `exp (-T₀)`.
+    set C := min δ (min a₀ (min a' (Real.exp (-T₀))))
+    have hC0 : 0 < C := lt_min hδ (lt_min ha₀ (lt_min ha' (Real.exp_pos _)))
+    have hCδ : C ≤ δ := min_le_left _ _
+    have hCa₀ : C ≤ a₀ := (min_le_right _ _).trans (min_le_left _ _)
+    have hCa' : C ≤ a' := (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
+    have hCT : C ≤ Real.exp (-T₀) :=
+      (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
+    have hexp : 0 < Real.exp (2 * ε) := Real.exp_pos _
+    have hsub : ∀ {u v : ℝ}, |u| < ε → |v| < ε → u - v ≤ 2 * ε := fun {u v} hu hv ↦ by
+      linarith [le_abs_self u, neg_abs_le v]
+    have hδ'C : C / Real.exp (2 * ε) ≤ C :=
+      div_le_self hC0.le (Real.one_le_exp (by positivity))
+    refine ⟨C / Real.exp (2 * ε), div_pos hC0 hexp,
+      fun j ↦ N' j ∩ Function.update N (k + 1) U j, fun j hj ↦ inter_mem (hN' j hj) ?_,
+      Function.update V k Vk, fun j hj ↦ ?_, ?_⟩
+    · rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
+      · rw [Function.update_of_ne (by omega : j + 1 ≠ k + 1),
+          Function.update_of_ne (by omega : j + 1 ≠ k + 1), Function.update_of_ne hj.ne]
+        exact hN j hj
+      · rwa [Function.update_self, Function.update_self, Function.update_self]
+    · rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
+      · rw [Function.update_of_ne hj.ne, Function.update_of_ne hj.ne]
+        exact hV j hj
+      · rw [Function.update_self, Function.update_self, ← NegGradientBoxChart.read_zero_left]
+        exact hVk
+    rintro ⟨x₀, τc, pc⟩ hc hcδ hcN hcV h0
+    obtain ⟨τ, b, rfl⟩ : ∃ τ b, τc = Fin.snoc τ b :=
+      ⟨Fin.init τc, τc (Fin.last _), (Fin.snoc_init_self τc).symm⟩
+    obtain ⟨p, q, rfl⟩ : ∃ p q, pc = Fin.snoc p q :=
+      ⟨Fin.init pc, pc (Fin.last _), (Fin.snoc_init_self pc).symm⟩
+    dsimp only at hcδ hcN hcV h0 ⊢
+    rw [← Fin.castSucc_zero, Fin.snoc_castSucc] at h0
+    -- The first `k + 1` pieces form a chain of the data before the step, which has a partner.
+    have hpre := ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf)
+      |>.mem_paramChains_of_snoc_mem_paramChains_updateBox (Γ := Γ) hc
+    have hτ0 : ∀ j, 0 ≤ τ j := fun j ↦ (param_mem_of_mem_pieceChains _ hpre j).1
+    have hτδ : ∀ j, τ j < C / Real.exp (2 * ε) := fun j ↦ by
+      simpa only [Fin.snoc_castSucc] using hcδ j.castSucc
+    obtain ⟨t, ht0, htk, htε, -, y, hy, v, hv, hPv⟩ :=
+      hpart (x₀, τ, p) (pieceChains_mono _ (Icc_subset_Icc_right ha'a) _ hpre)
+        (fun j ↦ (hτδ j).trans_le (hδ'C.trans hCδ))
+        (fun j hj ↦ by
+          have := (hcN j.castSucc hj).2
+          rwa [Fin.snoc_castSucc, Fin.val_castSucc,
+            Function.update_of_ne (by omega : (j : ℕ) ≠ k + 1)] at this)
+        (fun j hj ↦ by
+          have := hcV j.castSucc (by simp only [Fin.val_castSucc]; omega)
+          rwa [Fin.snoc_castSucc, Fin.val_castSucc, Function.update_of_ne hj.ne] at this)
+        h0
+    dsimp only at hPv
+    -- The member of the chain for the step's exit graphs lies in the step's set of members.
+    have hμ := hmem _ hc (fun j hj ↦ (hcN j hj).1) (by
+      dsimp only; rwa [← Fin.castSucc_zero, Fin.snoc_castSucc])
+    simp only [Fin.snoc_castSucc, Fin.init_snoc, Fin.snoc_last] at hμ
+    have hτ' : ∀ j : Fin (k + 1), τ j * Real.exp (t j - t ((j : ℕ) + 1)) < C :=
+      fun j ↦ Real.mul_exp_sub_lt_of_lt_div_exp (hτ0 j) (hτδ j) (hsub (htε _) (htε _))
+    have hτ'a : (fun j : Fin (k + 1) ↦ τ j * Real.exp (t j - t ((j : ℕ) + 1))) ∈
+        univ.pi fun _ ↦ Icc 0 a' := fun j _ ↦
+      ⟨mul_nonneg (hτ0 j) (Real.exp_pos _).le, ((hτ' j).trans_le hCa').le⟩
+    -- The partner of the first `k + 1` pieces has the same last exit point as the chain.
+    have hend : negGradientFlow g hf (t ((Fin.last k : ℕ) + 1)) (p (Fin.last k)).2 =
+        (p (Fin.last k)).2 := by
+      rw [htk _ (by simp), Flow.map_zero_apply]
+    have hpk : (p (Fin.last k)).2 ∈ Vk := by
+      have := hcV (Fin.last k).castSucc (by simp)
+      rwa [Fin.snoc_castSucc, Fin.val_castSucc, Fin.val_last, Function.update_self] at this
+    have hvz : ‖v - z‖ < ε₀ := hVkv _ (fun j _ ↦ ⟨(hτ'a j trivial).1,
+        (hτ'a j trivial).2.trans ha'a⟩)
+      ((hτ' _).le.trans hCT) y hy v hv (by rw [hPv]; dsimp only; rwa [hend])
+    obtain ⟨tn, htn, -, -, -, s, hs', v', hv', heq⟩ :=
+      hnext hc hμ
+        (lt_of_lt_of_le (by simpa only [Fin.snoc_last] using hcδ (Fin.last _))
+          (hδ'C.trans hCa₀))
+        (by simpa only [Fin.snoc_last, Fin.val_last, Function.update_self] using
+          (hcN (Fin.last _) (by simp)).2)
+        hτ'a ((hτ' _).trans_le hCa₀) y hy v hvz hPv hend
+    -- The times of the partner: those of the first pieces, and `tn` at box `k + 1`.
+    have htε' : ∀ j, |Function.update t (k + 1) tn j| < ε := fun j ↦ by
+      rw [Function.update_apply]
+      split_ifs
+      exacts [htn, htε j]
+    refine ⟨Function.update t (k + 1) tn, by rw [Function.update_of_ne (by omega), ht0],
+      fun j hj ↦ by rw [Function.update_of_ne (by omega), htk j (by omega)], htε',
+      fun j _ ↦ ⟨mul_nonneg (param_mem_of_mem_pieceChains _ hc j).1 (Real.exp_pos _).le,
+        (Real.mul_exp_sub_lt_of_lt_div_exp (param_mem_of_mem_pieceChains _ hc j).1 (hcδ j)
+          (hsub (htε' _) (htε' _))).le.trans hCa'⟩, (y, s), ⟨hy, hs'⟩, v',
+      by rwa [Function.update_self], ?_⟩
+    -- Reindex the moved parameters and pieces as those of the first `k + 1` pieces, with the
+    -- last of them moved by `tn`, followed by the last piece.
+    have hτeq := Fin.apply_update_eq_snoc_update
+      (fun j u u' ↦ (Fin.snoc τ b : Fin (k + 2) → ℝ) j * Real.exp (u - u')) t tn
+    have hpeq := Fin.apply_update_eq_snoc_update
+      (fun j u u' ↦ (negGradientFlow g hf u ((Fin.snoc p q : Fin (k + 2) → M × M) j).1,
+        negGradientFlow g hf u' ((Fin.snoc p q : Fin (k + 2) → M × M) j).2)) t tn
+    simp only [Fin.snoc_castSucc, Fin.snoc_last, htk (k + 2) (by omega), sub_zero,
+      Flow.map_zero_apply] at hτeq hpeq
+    simp only [Fin.val_last, htk (k + 1) (by omega), sub_zero, Flow.map_zero_apply, mul_assoc,
+      ← Real.exp_add, ← sub_eq_add_neg] at heq
+    rw [hτeq, hpeq, heq]
+
 end IsGluingTower
 
 /-- **The gluing through the first `n + 1` boxes.** Let the critical points `c 1, …, c (n + 1)`
@@ -765,7 +940,10 @@ enters box `0` there, its piece `j < n` leaves box `j` at `w j`, and its last pi
 `n` at the point read from `(0, v)`. By
 `BoxChainData.IsGluingTower.exists_forall_mem_of_mem_paramChains`, the member map of `P` sends
 into its set of members every chain of `D'` near the broken chain whose entrance point into box
-`0` has its stable reading in `S`. -/
+`0` has its stable reading in `S`, and by
+`BoxChainData.IsGluingTower.exists_eq_negGradientFlow_of_mem_paramChains`, such a chain with small
+box parameters, its entrance points and the exit points before them moved along their orbits by
+small times, is a value of `P` at box parameters in the cube of the tower. -/
 theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n : ℕ)
     (hc : ∀ j ≤ n, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (j + 1)) = 0)
     (hnd : ∀ j < n, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1 + 1)))
@@ -830,7 +1008,7 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
   induction n with
   | zero =>
     obtain ⟨T, hT, P, h, hP, hE, hbr, hcov⟩ := D.exists_isParamChart_zero hΦ (hread 0 le_rfl)
-      hΦ₀.isBoxSemiflow hΦ₀.continuousOn hΦs hΦ₁ hκ hθ hθσ hσ hρ₀ hρ₀r (hSs 0 le_rfl)
+      hΦ₀.isBoxSemiflow hΦ₀.continuousOn_Icc_zero_one hΦs hΦ₁ hκ hθ hθσ hσ hρ₀ hρ₀r (hSs 0 le_rfl)
       (hUu 0 le_rfl) hSc hS0 hSr hΓ
     refine ⟨D.ρ₀, D.r, D.T, fun _ _ ↦ ⟨rfl, rfl, rfl⟩,
       fun j hj ↦ (Nat.le_zero.1 hj).symm ▸ hρ₀.trans_le hρ₀r, fun _ ↦ le_rfl,
@@ -897,8 +1075,7 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
     rw [hpiece]
     induction j using Fin.lastCases with
     | last =>
-      rw [f₄, NegGradientBoxChart.read_eq_symm_add, map_zero, Submodule.coe_zero, zero_add,
-        Fin.val_last, Function.update_self]
+      rw [f₄, NegGradientBoxChart.read_zero_left, Fin.val_last, Function.update_self]
     | cast i =>
       rw [f₃ i, Fin.val_castSucc, Function.update_of_ne i.isLt.ne]
 

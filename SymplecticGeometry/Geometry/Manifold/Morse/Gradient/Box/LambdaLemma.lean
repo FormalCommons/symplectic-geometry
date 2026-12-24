@@ -95,16 +95,18 @@ Then there is `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` such that:
   restriction of `ι ∘ exp A ∘ ι⁻¹` to `Eᵤ`, with `m + ε (1 + L) ≤ ‖T⁻¹‖₊⁻¹` and
   `k L + ε ≤ m L`, such that on every small box the time-`s` maps of `Φ` satisfy
   `SymplecticGeometry.FlowBoxEstimates` with slope bound `L`, and `Φ 1` satisfies
-  `SymplecticGeometry.SlabBoxEstimates` with `k`, `ε` and `T`: with `IsBoxFlow.isBoxSemiflow` and
-  `IsBoxFlow.continuousOn` on the small boxes of the clause above, these give the hypotheses of
+  `SymplecticGeometry.SlabBoxEstimates` with `k`, `ε` and `T`: with
+  `IsBoxLocalFlow.isBoxSemiflow` and `IsBoxLocalFlow.continuousOn_Icc_zero_one` on the small
+  boxes of the clause above, these give the hypotheses of
   `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`;
 * likewise, for the reversed flow `t ↦ Φ (-t)` and every `σ > 0`, there are a slope bound
   `L ≥ σ` and constants `k < 1 < m` and `ε`, chosen independently of those above, satisfying the
   same inequalities with the factors exchanged and with `T` replaced by the restriction `S` of
   `ι ∘ exp (-A) ∘ ι⁻¹` to `Eₛ`, such that on every small box the `Prod.swap` conjugates of the
   time-`s` maps of `t ↦ Φ (-t)` and of `Φ (-1)` satisfy the box and slab estimates: with
-  `IsBoxFlow.isBoxSemiflow_neg` and `IsBoxFlow.continuousOn_apply_neg` on the small boxes of the
-  third clause above, these give the hypotheses of `exists_forall_flow_neg_lipschitzOnWith`. -/
+  `IsBoxLocalFlow.isBoxSemiflow_neg` and `IsBoxLocalFlow.continuousOn_apply_neg` on the small
+  boxes of the third clause above, these give the hypotheses of
+  `exists_forall_flow_neg_lipschitzOnWith`. -/
 theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M}
     (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
@@ -154,7 +156,7 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
     obtain ⟨r₁, hr₁, hflow⟩ := exists_boxEstimates_comp_negGradientFlow_comp_symm g hf hc hind B 1
       one_pos
     filter_upwards [hΦ, Ioo_mem_nhdsGT hr₁] with δ h hδ₁
-    exact h.isBoxFlow ⟨1, hflow δ hδ₁.2.le Φ (fun s hs ↦ h.addL_apply s (hpos s hs))
+    exact ⟨h.toIsBoxLocalFlow, 1, hflow δ hδ₁.2.le Φ (fun s hs ↦ h.addL_apply s (hpos s hs))
       (fun s hs ↦ h.fst_apply_zero_left s (hpos s hs))
       (fun s hs ↦ h.snd_apply_zero_right s (hpos s hs))⟩
   · obtain ⟨k, m, ε, L, hk, hm, hσL, hmL, hL, r₀, hr₀, hslab⟩ := hest σ
@@ -230,8 +232,8 @@ theorem exists_forall_flow_lipschitzOnWith_comp_negGradientFlow_comp_symm
   · obtain ⟨k, m, ε, L, T, -, hk, hm, hσL, hmL, hL, hev⟩ := hfwd σ hσ
     exact ⟨L, hσL, (hflow.and hev).mono fun δ ⟨hΦ, hΦs, hΦ₁⟩ ρ₀ hρ₀ hρ₀δ τ hτ ↦
       exists_forall_flow_lipschitzOnWith hΦ.isBoxSemiflow
-        (fun x hx ↦ hΦ.continuousOn.uncurry_right (f := Φ) x hx) hΦs hΦ₁ hk hm hmL hL hρ₀ hρ₀δ
-        hτ⟩
+        (fun x hx ↦ hΦ.continuousOn_Icc_zero_one.uncurry_right (f := Φ) x hx) hΦs hΦ₁ hk hm hmL hL
+        hρ₀ hρ₀δ hτ⟩
   · obtain ⟨k, m, ε, L, S, -, hk, hm, hσL, hmL, hL, hev⟩ := hbwd σ hσ
     exact ⟨L, hσL, (hflow.and hev).mono fun δ ⟨hΦ, hΦs, hΦ₁⟩ ρ₀ hρ₀ hρ₀δ τ hτ ↦
       exists_forall_flow_neg_lipschitzOnWith hΦ.isBoxSemiflow_neg
