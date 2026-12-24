@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeAttac
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Attachment
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Energy
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData
+import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 
 /-!
 # The sphere limit with its attached trees of spheres, along one subsequence
@@ -102,9 +103,9 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 readings `y ↦ w_k (c y)` of smooth spheres `w_k`, pseudoholomorphic for the structures
 `σ.J (φ (p k))` with `p k ∈ C` and `p k → p₀`, in a map `c` that is the restriction to `ℂ` of a
 Möbius transformation, converging off `Z` to `v`, the reading of a continuous sphere `w₀`, there
-is `δ₀ > 0` such that, along any subsequence and for every gap `η < δ₀`, every balanced
-`BubbleTreeSpheres` at a bubbling point `z ∈ Z ∩ V` of mass `m z` has each sphere attached to its
-parent, and its root attached to `w₀`. -/
+is, for every structure `J₀` on `M`, a `δ₀ > 0` such that, along any subsequence and for every gap
+`η < δ₀`, every balanced `BubbleTreeSpheres` for `J₀` at a bubbling point `z ∈ Z ∩ V` of mass
+`m z` has each sphere attached to its parent, and its root attached to `w₀`. -/
 private theorem exists_pos_forall_sphere_infty_eq_of_reading (σ : JHSimplex ω n)
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {U C : Set (Fin (n + 1) → ℝ)} {φ : (Fin (n + 1) → ℝ) → orderPolytope (Fin n)} (hU : IsOpen U)
@@ -175,8 +176,9 @@ every point `z` of `Z` in `V` carries a `TauCeti.SmoothTwoForm.BubbleTreeSpheres
 readings of the `w_{χ k}`, for the zero Hamiltonians, the structure `σ.J b₀`, the root at `z` with
 centres `0` and scales `1` and the mass `m z`, such that:
 
-* `T` is `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsBalanced` for `η`, so that the energies of its
-  spheres sum to `m z` (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.eq_sum_energy`);
+* `T` is `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsBalanced` for `η`; as for every
+  `BubbleTreeSpheres`, the energies of its spheres sum to `m z`
+  (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.eq_sum_energy`);
 * each level of `T` whose map is constant has at least two bubbling points;
 * for levels `a` and `b` with `T.parent a = some b`, the sphere of `a` at `∞` is the sphere of `b`
   at the point `T.w a` where `a` is found, read in `ℂ`;
@@ -267,5 +269,185 @@ theorem exists_pos_forall_le_exists_strictMono_bubbleTreeSpheres_onePoint
     exact ⟨T, hTb, hT2, hatt' hχ (hηδ.trans_le (min_le_right _ _)) hz hzV T hTb⟩
 
 end SymplecticGeometry.Floer.JHSimplex
+
+namespace SymplecticGeometry.Floer.Trajectory
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] {M : Type}
+  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] [CompactSpace M]
+  {ω : SmoothTwoForm I M} {n : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+
+open scoped Classical in
+/-- **The limit of the sphere components of trajectories, with its attached trees of spheres,
+along one subsequence.** Let `σ` be a family of Floer data over the `n`-simplex on a compact
+boundaryless manifold `M`, and `e : M → F` an injective `C¹` map into a normed space. There is a
+threshold `δ > 0` with the following property.
+
+Let `x_k` be Floer trajectories of types `(σ, γx k, γy k, β k)` with energies `Trajectory.energy` at
+most `E₀`, `v_k` components of their domains that are not cylinders, and `g_k` diffeomorphisms of
+the Riemann sphere that are pseudoholomorphic for its complex structure; write
+`w_k = x_k.sphereMap hv_k ∘ g_k`, `b_k` for the point of the simplex at the point of attachment of
+`v_k`, and `D_s` for the Euclidean disc `|z| < s` in the real coordinates
+`Complex.equivRealProdCLM`. Then there are a point `b₀` of the simplex, a radius `r ∈ (1, 2)`,
+finite sets `Z ⊆ D_2` and `Z' ⊆ D_2` of bubbling points, none on the circles `|z| = r` and
+`|z| = r⁻¹` respectively, maps `v₀`, `v₀'`, `C¹` with integrable energy densities off `Z` and `Z'`
+on `D_2`, masses `m`, `m'`, at least `δ` at the points of `Z` in `D_r` and of `Z'` in `D_{r⁻¹}`,
+and a smooth sphere `w₀`, pseudoholomorphic for the complex structure of the Riemann sphere and
+`σ.J b₀`, whose readings in the affine chart and in the chart `invChart.symm` at `∞` are `v₀` off
+`Z` and `v₀'` off `Z'` on `D_2`, and there is `η₁ > 0`, such that for every gap `η` with
+`0 < η ≤ η₁` there is one subsequence `ψ` along which:
+
+* `b_k → b₀`;
+* off `Z`, the affine readings of the `w_k` converge to `v₀` in the sense of
+  `SymplecticGeometry.TendstoLocallyC1On`, and their energy densities converge locally uniformly
+  to that of `v₀`; likewise in the chart at `∞`, off `Z'`, with `v₀'`;
+* every point `z` of `Z` in `D_r` carries the mass `m z`: for small `ε > 0`, the energies of the
+  affine readings over `ball z ε` converge to `m z` plus the energy of `v₀` over the punctured
+  ball; likewise at the points of `Z'` in `D_{r⁻¹}`, with `m'` and `v₀'`;
+* the energies `Trajectory.sphereEnergy` of the `v_k` converge to the energy of `w₀` plus the
+  masses of the points of `Z` in `D_r` and of `Z'` in `D_{r⁻¹}`;
+* every point `z` of `Z` in `D_r` carries a `TauCeti.SmoothTwoForm.BubbleTreeSpheres` `T` of the
+  affine readings of the `w_k`, for the zero Hamiltonians, the structure `σ.J b₀`, the root at `z`
+  with centres `0` and scales `1` and the mass `m z`, that is
+  `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsBalanced` for `η`, whose spheres have energies summing
+  to `m z` (as for every such family), whose levels with a constant map have at least two
+  bubbling points, whose spheres take at `∞` the value of the sphere of their parent at the
+  point where they are found, and whose root sphere takes at `∞` the value `w₀ z`; likewise at
+  every point `z` of `Z'` in `D_{r⁻¹}`, for the readings at `∞` and the masses `m'`, with the
+  value `w₀ (invChart.symm z)`.
+
+This puts together `exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset` and
+`Floer.JHSimplex.exists_pos_forall_le_exists_strictMono_bubbleTreeSpheres_onePoint`. -/
+theorem exists_pos_forall_exists_le_exists_strictMono_bubbleTreeSpheres_sphereMap
+    (σ : JHSimplex ω n) {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
+    ∃ δ > 0, ∀ ⦃γx : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1⦄
+      ⦃γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1⦄
+      ⦃β : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop (γx k))⦄
+      ⦃x : ∀ k, Trajectory σ (γx k) (γy k) (β k)⦄
+      ⦃v : ∀ k, (x k).domain.V⦄ (hv : ∀ k, v k ∉ range (x k).domain.cylinders)
+      ⦃g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄ ⦃E₀ : ℝ⦄,
+      (∀ k, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (g k)) →
+      (∀ k, (x k).energy ≤ E₀) →
+      ∃ (b₀ : orderPolytope (Fin n)) (r : ℝ) (Z Z' : Finset (ℝ × ℝ)) (v₀ v₀' : ℝ × ℝ → M)
+        (m m' : ℝ × ℝ → ℝ) (w₀ : OnePoint ℂ → M),
+        1 < r ∧ r < 2 ∧
+        ↑Z ⊆ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 ∧
+        ↑Z' ⊆ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 ∧
+        (∀ z ∈ Z, ‖equivRealProdCLM.symm z‖ ≠ r) ∧ (∀ z ∈ Z', ‖equivRealProdCLM.symm z‖ ≠ r⁻¹) ∧
+        -- The limit sphere and its readings.
+        ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w₀ ∧
+        IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+          (σ.J b₀) w₀ ∧
+        (∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z,
+          w₀ (equivRealProdCLM.symm y) = v₀ y) ∧
+        (∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z',
+          w₀ (invChart.symm (equivRealProdCLM.symm y)) = v₀' y) ∧
+        ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 v₀ (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∧
+        IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀)
+          (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∧
+        ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 v₀' (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z') ∧
+        IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀')
+          (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z') ∧
+        (∀ z ∈ Z, z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r → δ ≤ m z) ∧
+        (∀ z ∈ Z', z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹ → δ ≤ m' z) ∧
+        ∃ η₁ > 0, ∀ ⦃η : ℝ⦄, 0 < η → η ≤ η₁ → ∃ ψ : ℕ → ℕ, StrictMono ψ ∧
+          Tendsto (fun k ↦ ((x (ψ k)).flowLine ((x (ψ k)).domain.attachedIndex (v (ψ k)))).curve
+            (OnePoint.cylinderCoord ((x (ψ k)).domain.attachmentPoint (v (ψ k)))).1) atTop
+            (𝓝 b₀) ∧
+          -- The convergence off the bubbling points.
+          TendstoLocallyC1On I e
+            (fun k y ↦ (x (ψ k)).sphereMap (hv (ψ k)) (g (ψ k) (equivRealProdCLM.symm y))) v₀
+            atTop (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∧
+          TendstoLocallyUniformlyOn
+            (fun k ↦ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+              (fun y ↦ (x (ψ k)).sphereMap (hv (ψ k)) (g (ψ k) (equivRealProdCLM.symm y))))
+            (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀) atTop
+            (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∧
+          TendstoLocallyC1On I e
+            (fun k y ↦ (x (ψ k)).sphereMap (hv (ψ k))
+              (g (ψ k) (invChart.symm (equivRealProdCLM.symm y)))) v₀'
+            atTop (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z') ∧
+          TendstoLocallyUniformlyOn
+            (fun k ↦ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+              (fun y ↦ (x (ψ k)).sphereMap (hv (ψ k))
+                (g (ψ k) (invChart.symm (equivRealProdCLM.symm y)))))
+            (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀') atTop
+            (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z') ∧
+          -- The masses and the energy.
+          (∀ z ∈ Z, z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r →
+            ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
+                ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+                  (fun y ↦ (x (ψ k)).sphereMap (hv (ψ k)) (g (ψ k) (equivRealProdCLM.symm y))) y)
+              atTop (𝓝 (m z + ∫ y in ball z ε \ {z},
+                ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀ y))) ∧
+          (∀ z ∈ Z', z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹ →
+            ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
+                ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+                  (fun y ↦ (x (ψ k)).sphereMap (hv (ψ k))
+                    (g (ψ k) (invChart.symm (equivRealProdCLM.symm y)))) y)
+              atTop (𝓝 (m' z + ∫ y in ball z ε \ {z},
+                ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀' y))) ∧
+          Tendsto (fun k ↦ (x (ψ k)).sphereEnergy (hv (ψ k))) atTop
+            (𝓝 (ω.energy (σ.J b₀)
+                (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+                (complexCurveOrientation ℂ (OnePoint ℂ)) w₀ +
+              ((∑ z ∈ Z with z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r, m z) +
+                ∑ z ∈ Z' with z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹, m' z))) ∧
+          -- The trees of spheres at the bubbling points, attached.
+          (∀ z ∈ Z, z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r →
+            ∃ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J b₀) e
+                (fun k y ↦ (x (ψ k)).sphereMap (hv (ψ k)) (g (ψ k) (equivRealProdCLM.symm y)))
+                (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m z),
+              T.IsBalanced η ∧ (∀ j, (∀ y y', T.v j y = T.v j y') → 2 ≤ (T.Z j).card) ∧
+              (∀ ⦃a b : T.ι⦄, T.parent a = Option.some b →
+                T.sphere a ∞ = T.sphere b (equivRealProdCLM.symm (T.w a))) ∧
+              T.sphere T.root ∞ = w₀ (equivRealProdCLM.symm z)) ∧
+          (∀ z ∈ Z', z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹ →
+            ∃ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J b₀) e
+                (fun k y ↦ (x (ψ k)).sphereMap (hv (ψ k))
+                  (g (ψ k) (invChart.symm (equivRealProdCLM.symm y))))
+                (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m' z),
+              T.IsBalanced η ∧ (∀ j, (∀ y y', T.v j y = T.v j y') → 2 ≤ (T.Z j).card) ∧
+              (∀ ⦃a b : T.ι⦄, T.parent a = Option.some b →
+                T.sphere a ∞ = T.sphere b (equivRealProdCLM.symm (T.w a))) ∧
+              T.sphere T.root ∞ = w₀ (invChart.symm (equivRealProdCLM.symm z))) := by
+  obtain ⟨δ, hδ, H⟩ :=
+    exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset σ he he_inj
+  refine ⟨δ, hδ, fun γx γy β x v hv g E₀ hg hE ↦ ?_⟩
+  obtain ⟨ψ, b₀, r, Z, Z', v₀, v₀', m, m', w₀, hψ, hb, hr1, hr2, hZ, hZ', hZr, hZr', hw₀C, hw₀hol,
+      hw₀, hw₀', hv₀, hconv, hint, hdens, hv₀', hconv', hint', hdens', hm, hm', hlim⟩ :=
+    H hv hg hE
+  -- The spheres along `ψ`, and the bubbling points in `D_r` and `D_{r⁻¹}`.
+  obtain ⟨hw, hhol, hD, hD', hvint, hvint'⟩ :=
+    contMDiff_isPseudoholomorphic_integrableOn_sphereMap_comp (fun k ↦ hv (ψ k))
+      (fun k ↦ hg (ψ k)) hr1 hr2 hint hint'
+  have hr' : r⁻¹ ≤ 2 := (inv_le_one_of_one_le₀ hr1.le).trans one_le_two
+  have hsub : equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r ⊆ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 :=
+    preimage_mono (ball_subset_ball hr2.le)
+  have hsub' : equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹ ⊆
+      equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 :=
+    preimage_mono (ball_subset_ball hr')
+  obtain ⟨η₁, hη₁, htree⟩ :=
+    σ.exists_pos_forall_le_exists_strictMono_bubbleTreeSpheres_onePoint he he_inj hb hw hhol hD
+      hD' hvint hvint' (fun z hz hzr ↦ (hm z hz hzr).2) (fun z hz hzr ↦ (hm' z hz hzr).2)
+      (fun z hz hzr ↦ hδ.trans_le (hm z hz hzr).1) (fun z hz hzr ↦ hδ.trans_le (hm' z hz hzr).1)
+      hw₀C.continuous
+      (fun y hy ↦ hconv.tendsto_apply y (sdiff_subset_sdiff_left hsub hy))
+      (fun y hy ↦ hconv'.tendsto_apply y (sdiff_subset_sdiff_left hsub' hy))
+      (fun y hy ↦ hw₀ y (sdiff_subset_sdiff_left hsub hy))
+      (fun y hy ↦ hw₀' y (sdiff_subset_sdiff_left hsub' hy))
+  refine ⟨b₀, r, Z, Z', v₀, v₀', m, m', w₀, hr1, hr2, hZ, hZ', hZr, hZr', hw₀C, hw₀hol, hw₀, hw₀',
+    hv₀, hint, hv₀', hint', fun z hz hzr ↦ (hm z hz hzr).1, fun z hz hzr ↦ (hm' z hz hzr).1, η₁,
+    hη₁, fun η hη hηη₁ ↦ ?_⟩
+  obtain ⟨χ, hχ, hT, hT'⟩ := htree hη hηη₁
+  have hχt := hχ.tendsto_atTop
+  exact ⟨ψ ∘ χ, hψ.comp hχ, hb.comp hχt, hconv.comp_tendsto hχt,
+    hdens.comp_tendsto hχt, hconv'.comp_tendsto hχt,
+    hdens'.comp_tendsto hχt,
+    fun z hz hzr ↦ (hm z hz hzr).2.mono fun _ h ↦ h.comp hχt,
+    fun z hz hzr ↦ (hm' z hz hzr).2.mono fun _ h ↦ h.comp hχt, hlim.comp hχt, hT, hT'⟩
+
+end SymplecticGeometry.Floer.Trajectory
 
 end
