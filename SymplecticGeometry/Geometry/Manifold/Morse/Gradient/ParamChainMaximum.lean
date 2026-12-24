@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBase
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
+import SymplecticGeometry.Geometry.Manifold.Flow.TransverseSlice
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
 
 /-!
 # The base set of the gluing at a start that is a maximum
@@ -19,6 +21,15 @@ the point where the given orbit from `x` enters box `0`. The unstable set of a m
 (`SymplecticGeometry.isOpen_unstableSet_negGradientFlow_of_manifoldMorseIndex_eq_finrank`), so `S`
 can be chosen such that the chains of this chart all start on orbits from `x`. This file proves
 both steps.
+
+The chart at box `0` only covers chains whose entrance point into box `0` has its stable
+coordinate in the slice `y₀ + H₀`, where `H₀` is a complement of the direction `d` in which the
+flow moves that coordinate at the entrance point `e`. A chain near the given one need not enter
+box `0` on that slice; its partner is the chain whose entrance point into box `0` is moved along
+its orbit by the small time at which the orbit crosses the slice. This file proves that this time
+exists, depends continuously on the entrance point and is unique among small times, from
+`Flow.exists_continuousOn_apply_flow_mem_of_isCompl` (`Flow/TransverseSlice.lean`) applied to the
+shifted stable coordinate `readStable - y₀`.
 
 ## Main results
 
@@ -33,6 +44,11 @@ both steps.
 * `SymplecticGeometry.BoxChainData.IsParamChart.fst_mem_unstableSet`: so do all the chains of a
   chart at box `0` whose member map is the stable coordinate of the entrance point, such as the
   chart of `BoxChainData.exists_isParamChart_zero`.
+* `SymplecticGeometry.BoxChainData.exists_continuousOn_readStable_flowMove_mem_iff`: the time
+  `t₀` of the partner at box `0`. For every chain `c` whose entrance point into box `0` lies in a
+  neighbourhood `U` of `e`, and all times `t` with `|t 0| < ε`, the chain moved by
+  `BoxChainData.Chains.flowMove` with the times `t` enters box `0` on the slice `y₀ + H₀` exactly
+  when `t 0` is `t₀` of the entrance point of `c`.
 
 ## References
 
@@ -170,6 +186,63 @@ theorem IsParamChart.fst_mem_unstableSet {x : M} {S : Set (D.B 0).stable} {ρ : 
   refine D.fst_mem_unstableSet_of_mem_paramChains hρ hρ₀ hSU hΓ (hP.mem_paramChains _ hq) ?_
   rw [hE.apply_eq τ hq.1 y hq.2.1 v hq.2.2]
   exact hq.2.1
+
+end BoxChainData
+
+namespace BoxChainData
+
+variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (D : BoxChainData g hf)
+
+open TauCeti.Manifold
+
+/-- **The partner at box `0` of a chain from a maximum.** Let `y₀` be a stable vector of box `0`
+with `(D.B 0).addL (y₀, 0)` in the target of the chart, `e` the point read from `(y₀, 0)`, and
+`d` the velocity at time `0` of the stable coordinate along the orbit of `e` under the negative
+gradient flow `φ`. Let `d ≠ 0`, and let `H₀` be a complement of the line `ℝ ∙ d` in the stable
+space. Then there are `ε > 0`, an open neighbourhood `U` of `e` and a time `t₀ : M → ℝ`,
+continuous on `U`, with `t₀ e = 0`, such that for every chain `c` through `k + 1` boxes whose
+entrance point `p` into box `0` lies in `U`, `|t₀ p| < ε`, and for all times `t` with
+`|t 0| < ε`, the chain `c.flowMove φ t` (`BoxChainData.Chains.flowMove`) enters box `0` at a
+point whose stable coordinate lies in `y₀ + H₀` if and only if `t 0 = t₀ p`. The times `t j` for
+`j > 0` play no role. -/
+theorem exists_continuousOn_readStable_flowMove_mem_iff {y₀ : (D.B 0).stable}
+    (hy₀t : (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target)
+    (hd : deriv (fun t ↦ (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0 ≠
+      0)
+    {H₀ : Submodule ℝ (D.B 0).stable}
+    (hH₀ : IsCompl (ℝ ∙ deriv (fun t ↦
+      (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0) H₀) :
+    ∃ ε > (0 : ℝ), ∃ U : Set M, IsOpen U ∧ (D.B 0).read (y₀, 0) ∈ U ∧ ∃ t₀ : M → ℝ,
+      t₀ ((D.B 0).read (y₀, 0)) = 0 ∧ ContinuousOn t₀ U ∧
+      ∀ {k : ℕ} (c : Chains M (k + 1)), (c.2.2 0).1 ∈ U → |t₀ (c.2.2 0).1| < ε ∧
+        ∀ t : ℕ → ℝ, |t 0| < ε →
+          ((D.B 0).readStable ((c.flowMove (negGradientFlow g hf) t).2.2 0).1 - y₀ ∈ H₀ ↔
+            t 0 = t₀ (c.2.2 0).1) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  set e := (D.B 0).read (y₀, 0)
+  -- The shifted stable coordinate `π = readStable - y₀` is `C¹` near `e` and vanishes at `e`.
+  have hπ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, (D.B 0).stable) 1 (fun p ↦ (D.B 0).readStable p - y₀) e := by
+    have h := ((D.B 0).stableEquivRange.symm.contDiff.contMDiff.contMDiffAt.comp e
+      (((D.B 0).contMDiffOn_stableEquivRange_readStable.of_le one_le_two).contMDiffAt
+        ((D.B 0).q.open_source.mem_nhds ((D.B 0).read_mem_source hy₀t))))
+    simp only [Function.comp_def, ContinuousLinearEquiv.symm_apply_apply] at h
+    exact h.sub contMDiffAt_const
+  have hπe : (D.B 0).readStable e - y₀ = 0 := by
+    rw [(D.B 0).readStable_read hy₀t, sub_self]
+  -- Its derivative along `-∇f` is the velocity `d` of the stable coordinate along the orbit.
+  have hderiv : mvfderiv 𝓘(ℝ, E) (fun p ↦ (D.B 0).readStable p - y₀) e
+      (-mgradient 𝓘(ℝ, E) f e) =
+      deriv (fun t ↦ (D.B 0).readStable (negGradientFlow g hf t e)) 0 := by
+    rw [mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow g hf
+      (hπ.mdifferentiableAt one_ne_zero), deriv_sub_const]
+  obtain ⟨ε, hε, U, hU, heU, t₀, ht₀e, ht₀U, ht₀⟩ :=
+    Flow.exists_continuousOn_apply_flow_mem_of_isCompl (Manifold.contMDiff_neg_mgradient_one hf)
+      (flowOf_neg_mgradient_eq_negGradientFlow g hf) hπ (hπe ▸ H₀.zero_mem) (hderiv ▸ hd)
+      (hderiv ▸ hH₀)
+  refine ⟨ε, hε, U, hU, heU, t₀, ht₀e, ht₀U, fun c hc ↦ ⟨(ht₀ _ hc).1, fun t ht ↦ ?_⟩⟩
+  -- The move changes the entrance point into box `0` by the flow for the time `t 0`.
+  simp only [Chains.flowMove_snd_snd, Fin.val_zero]
+  exact ⟨(ht₀ _ hc).2.2 _ ht, fun h ↦ h ▸ (ht₀ _ hc).2.1⟩
 
 end BoxChainData
 
