@@ -335,9 +335,6 @@ variable (u : SmoothNodalMap I M g n β) (p : P) (hu : ∀ z, delbar (Jfam p) u.
 theorem ofDelbarEqZero_toSmoothNodalMap : (ofDelbarEqZero u p hu A d).toSmoothNodalMap = u :=
   (rfl)
 
-theorem ofDelbarEqZero_curve : (ofDelbarEqZero u p hu A d).curve = u.curve :=
-  (rfl)
-
 @[simp]
 theorem ofDelbarEqZero_u : (ofDelbarEqZero u p hu A d).u = u.u :=
   (rfl)
@@ -348,7 +345,7 @@ theorem ofDelbarEqZero_p : (ofDelbarEqZero u p hu A d).p = p :=
 
 /-- The vectors of the presented map with vector `0` vanish. -/
 @[simp]
-theorem ofDelbarEqZero_e (α : A) : (ofDelbarEqZero u p hu A d).e α = 0 :=
+theorem ofDelbarEqZero_e : (ofDelbarEqZero u p hu A d).e = 0 :=
   (rfl)
 
 /-- The presentation of the curve at a datum `α` is `d α`. -/
@@ -377,9 +374,6 @@ variable (x : StableMap Jfam g n β) (A : Finset (Datum I M g n))
 theorem ofStableMap_toSmoothNodalMap : (ofStableMap x A d).toSmoothNodalMap = x.toSmoothNodalMap :=
   (rfl)
 
-theorem ofStableMap_curve : (ofStableMap x A d).curve = x.curve :=
-  (rfl)
-
 @[simp]
 theorem ofStableMap_u : (ofStableMap x A d).u = x.u :=
   (rfl)
@@ -390,7 +384,7 @@ theorem ofStableMap_p : (ofStableMap x A d).p = x.p :=
 
 /-- The vectors of the presented map of a stable map vanish. -/
 @[simp]
-theorem ofStableMap_e (α : A) : (ofStableMap x A d).e α = 0 :=
+theorem ofStableMap_e : (ofStableMap x A d).e = 0 :=
   (rfl)
 
 /-- The presentation of the curve at a datum `α` is `d α`. -/

@@ -353,8 +353,8 @@ theorem pullback_map_sliceOrientationSheafIso_fstSlice_comp
     (𝒜.isLocalHomeomorph_regLocusSplitTraceToFstSlice hIJ hJK) rfl rfl
   have e₃ := 𝒜.pullback_map_sliceOrientationSheafIso_fstSlice_comp_eqToHom hIJ hJK k hE
   -- move `ψ₁^* i₂^*` of the slice isomorphism to `j^* g₁^*`
-  rw [← Functor.comp_map, NatTrans.naturality_assoc, NatTrans.naturality_assoc, Functor.comp_map,
-    ← Functor.map_comp]
+  rw [TopCat.Sheaf.pullbackCompIsoOfEq_hom_naturality_assoc,
+    TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc, ← Functor.map_comp]
   -- what is left is a comparison under `j^*`: `g₁^*` of the slice isomorphism, read for the charts
   -- of `s_(K ∖ J)`, followed by the comparisons on `W`, is the comparison on `W`
   congr 3

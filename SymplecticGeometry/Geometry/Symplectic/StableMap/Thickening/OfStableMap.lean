@@ -93,14 +93,14 @@ theorem extend_ofStableMap {A' : Finset (Datum I M g n)} (h : A' ⊆ A) :
     (funext fun γ ↦ ?_) (fun γ ↦ ?_) <;>
     by_cases hγ : γ.val ∈ A'
   -- `rw` cannot find the extension in these goals, whose hypotheses on it match the stated
-  -- ones only up to `PresentedMap.ofStableMap_curve` and `ofStableMap_u`, so its projection
+  -- ones only up to the curve of `x`, by definition, and `ofStableMap_u`, so its projection
   -- lemmas are applied with `Eq.trans` and `HEq.trans`.
   · refine (extend_e_of_mem _ _ _ _ _ _ _ _ γ hγ).trans ?_
     simp
   · refine (extend_e_of_notMem _ _ _ _ _ _ _ _ γ hγ).trans ?_
     simp
   -- At the data, both presentations are given by `m'`, `b` and `φ`; they are over the curves of
-  -- the two thickened maps, both that of `x` by definition (`PresentedMap.ofStableMap_curve`).
+  -- the two thickened maps, both that of `x` by definition.
   · exact heq_of_eq ((extend_presentation_of_mem _ _ _ _ _ _ _ _ γ hγ).trans
       ((ofStableMap_presentation ..).trans (ofStableMap_presentation ..).symm))
   · exact heq_of_eq ((extend_presentation_of_notMem _ _ _ _ _ _ _ _ γ hγ).trans
