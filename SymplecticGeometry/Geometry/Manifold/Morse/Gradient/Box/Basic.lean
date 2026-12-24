@@ -99,9 +99,10 @@ The construction has two steps.
   (`NegGradientBoxChart.readStable_read`), vanishes at the critical point
   (`NegGradientBoxChart.readStable_self`), and is continuous on the source of the chart
   (`NegGradientBoxChart.continuousOn_readStable`), and `C²` there
-  (`NegGradientBoxChart.contMDiffOn_readStable`), also when read in the range of `P`
-  (`NegGradientBoxChart.contMDiffOn_stableEquivRange_readStable`); a point of the source whose
-  chart value lies in the range of `P` is read as its stable coordinate paired with `0`
+  (`NegGradientBoxChart.contMDiffOn_readStable`); read in the range of `P`, it is the range
+  component of the chart value (`NegGradientBoxChart.stableEquivRange_readStable_eq_fst`); a
+  point of the source whose chart value lies in the range of `P` is read as its stable
+  coordinate paired with `0`
   (`NegGradientBoxChart.read_readStable_zero`), with chart value `B.addL` of that pair
   (`NegGradientBoxChart.addL_readStable_zero`).
 * `SymplecticGeometry.NegGradientBoxChart.readUnstable`: the unstable coordinate of a point of
@@ -904,21 +905,20 @@ theorem continuousOn_readStable :
     fun _ ↦ LinearMap.mem_range_self _ _)).comp_continuousOn
     B.q.continuousOn
 
-/-- The stable coordinate of a box chart, read in the range of `P`, is `C²` on the source of the
-chart `B.q`: there it is `P` applied to the chart value. -/
-theorem contMDiffOn_stableEquivRange_readStable :
-    ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, LinearMap.range (B.P : E →ₗ[ℝ] E)) 2
-      (fun x ↦ B.stableEquivRange (B.readStable x)) B.q.source := by
-  simp only [stableEquivRange_readStable]
-  exact (B.P.codRestrict _ fun _ ↦ LinearMap.mem_range_self _ _).contDiff.contMDiff.comp_contMDiffOn
-    (contMDiffOn_of_mem_maximalAtlas B.mem_maximalAtlas)
+/-- Read in the range of `P`, the stable coordinate of `x` is the range component of the chart
+value of `x` in the splitting `B.rangeProdKerEquiv` of the model space. -/
+theorem stableEquivRange_readStable_eq_fst (x : M) :
+    B.stableEquivRange (B.readStable x) = (B.rangeProdKerEquiv.symm (B.q x)).1 := by
+  rw [stableEquivRange_readStable, rangeProdKerEquiv_symm_apply]
 
-/-- The stable coordinate of a box chart is `C²` on the source of the chart `B.q`. -/
+/-- The stable coordinate of a box chart is `C²` on the source of the chart `B.q`: there it is
+the range component of the chart value, read back in the stable subspace. -/
 theorem contMDiffOn_readStable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] :
-    ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, B.stable) 2 B.readStable B.q.source := by
-  simpa only [Function.comp_def, ContinuousLinearEquiv.symm_apply_apply] using
-    B.stableEquivRange.symm.contDiff.contMDiff.comp_contMDiffOn
-      B.contMDiffOn_stableEquivRange_readStable
+    ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, B.stable) 2 B.readStable B.q.source :=
+  ((B.stableEquivRange.symm.contDiff.comp (contDiff_fst.comp
+    B.rangeProdKerEquiv.symm.contDiff)).contMDiff.comp_contMDiffOn
+    (contMDiffOn_of_mem_maximalAtlas B.mem_maximalAtlas)).congr fun x _ ↦
+    B.stableEquivRange.eq_symm_apply.2 (B.stableEquivRange_readStable_eq_fst x)
 
 /-- The unstable coordinate of a point `x` of `M` in a box chart: the vector of the unstable
 subspace at the critical point whose reading in the model space is the part `B.q x - P (B.q x)`

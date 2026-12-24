@@ -259,15 +259,22 @@ theorem chainsMap_f (f : C(X, X')) (n : ℕ) :
       (ModuleCat.extendScalars (algebraMap ℤ R)).map (ModuleCat.ofHom (Y.intChainsMap f n)) :=
   (rfl)
 
+/-- The map of chains over `R` induced by a continuous map `f`, read through
+`SymplecticGeometry.MFSet.chainsXIso`, is the base change of the map of chains over `ℤ`. -/
+theorem chainsMap_f_chainsXIso_inv (f : C(X, X')) (n : ℕ) (x : R ⊗[ℤ] Y.intChains X n) :
+    ((chainsMap R f).f n).hom ((Y.chainsXIso X R n).inv x) =
+      (Y.chainsXIso X' R n).inv ((Y.intChainsMap f n).baseChange R x) := by
+  rw [chainsMap_f]
+  exact extendScalars_map_chainsXIso_inv _ x
+
 variable (R) in
 /-- The map of chains over `R` induced by a continuous map `f` sends the summand of a generator
 `g` identically to the summand of its image under `f`. -/
 theorem chainsMap_f_chainsLof (f : C(X, X')) {n : ℕ} (g : Y.Generator X n) :
     ((chainsMap R f).f n).hom ∘ₗ chainsLof R g = chainsLof R (g.postcomp f) := by
   refine TensorProduct.AlgebraTensorModule.ext fun r z => ?_
-  rw [LinearMap.comp_apply, chainsLof_tmul, chainsLof_tmul, chainsMap_f]
-  exact (ModuleCat.ExtendScalars.map_tmul _ _ r _).trans
-    (congrArg (r ⊗ₜ[ℤ, algebraMap ℤ R] ·) (intChainsMap_intChainsLof f g z))
+  rw [LinearMap.comp_apply, chainsLof_tmul, chainsLof_tmul, chainsMap_f_chainsXIso_inv,
+    LinearMap.baseChange_tmul, intChainsMap_intChainsLof]
 
 variable (R) in
 /-- The map of chains over `R` induced by a continuous map `f` sends an element of the summand of
@@ -277,14 +284,6 @@ theorem chainsMap_f_chainsLof_apply (f : C(X, X')) {n : ℕ} (g : Y.Generator X 
     (x : R ⊗[ℤ] (Y.cell g.idx).orientation ⊤) :
     ((chainsMap R f).f n).hom (chainsLof R g x) = chainsLof R (g.postcomp f) x :=
   LinearMap.congr_fun (chainsMap_f_chainsLof R f g) x
-
-/-- The map of chains over `R` induced by a continuous map `f`, read through
-`SymplecticGeometry.MFSet.chainsXIso`, is the base change of the map of chains over `ℤ`. -/
-theorem chainsMap_f_chainsXIso_inv (f : C(X, X')) (n : ℕ) (x : R ⊗[ℤ] Y.intChains X n) :
-    ((chainsMap R f).f n).hom ((Y.chainsXIso X R n).inv x) =
-      (Y.chainsXIso X' R n).inv ((Y.intChainsMap f n).baseChange R x) := by
-  rw [chainsMap_f]
-  exact extendScalars_map_chainsXIso_inv _ x
 
 variable (R) in
 /-- The map of chains over `R` induced by the identity is the identity. -/

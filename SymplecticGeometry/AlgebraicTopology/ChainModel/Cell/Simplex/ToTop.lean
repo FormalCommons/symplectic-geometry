@@ -43,6 +43,8 @@ corresponding singular simplex [Pardon2016, §8.7].
   the barycentric coordinates.
 * `SymplecticGeometry.PLCell.simplexHomeomorphToTop_inv_simplexFaceIso_simplexFacet`: the
   inclusion of the face opposite to `i` is Mathlib's face map `toTop.map (δ i)`.
+* `SymplecticGeometry.PLCell.down_simplexHomeomorphToTop_inv_simplexFaceIso_simplexFacet`: the
+  same on the points of `Convexity.StdSimplex`, as the push-forward along `Fin.succAbove i`.
 
 ## References
 
@@ -135,6 +137,27 @@ theorem simplexHomeomorphToTop_inv_simplexFaceIso_simplexFacet (i : Fin (n + 2))
   refine congrArg (Convexity.StdSimplex.map · _) (funext fun j => ?_)
   rw [simplexEnum_simplexFacet, Fin.cast_cast, Fin.cast_eq_self]
   exact (SimplexCategory.δ_apply i j.down).symm
+
+/-- The codimension-one faces of the standard simplex, on the points of Mathlib's
+`Convexity.StdSimplex`: for `i : Fin (n + 2)`, the inclusion of the face opposite to `i`, read on
+`PLCell.simplex n` through the inverse of `simplexFaceIso`, is the push-forward of the weights along
+`Fin.succAbove i` under the homeomorphisms `simplexHomeomorphToTop`, as in the singular
+simplicial set `TopCat.toSSet` (`TopCat.toSSetObjEquiv_δ_apply`). -/
+theorem down_simplexHomeomorphToTop_inv_simplexFaceIso_simplexFacet (i : Fin (n + 2))
+    (x : simplex.{u} ((simplexFacet.{u} i).val.card - 1)) :
+    (simplexHomeomorphToTop (n + 1) (inv (simplexFaceIso (n + 1) (simplexFacet i)) x).val).down =
+      Convexity.StdSimplex.map i.succAbove (simplexHomeomorphToTop n
+        (eqToHom (congrArg simplex.{u} (card_simplexFacet_sub_one i)) x)).down := by
+  have h := congrArg ULift.down (simplexHomeomorphToTop_inv_simplexFaceIso_simplexFacet i
+    (eqToHom (congrArg simplex.{u} (card_simplexFacet_sub_one i)) x))
+  -- The two casts along the number of vertices of the face cancel.
+  have hx : ConcreteCategory.hom (eqToHom (congrArg simplex.{u}
+      (card_simplexFacet_sub_one i).symm))
+        (ConcreteCategory.hom (eqToHom (congrArg simplex.{u}
+          (card_simplexFacet_sub_one i))) x) = x := by
+    rw [← ConcreteCategory.comp_apply, eqToHom_trans, eqToHom_refl, ConcreteCategory.id_apply]
+  rw [hx, SimplexCategory.toTop_map_down] at h
+  exact h.trans (congrArg (Convexity.StdSimplex.map · _) (funext (SimplexCategory.δ_apply i)))
 
 end PLCell
 
