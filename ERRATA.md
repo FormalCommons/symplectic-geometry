@@ -3107,6 +3107,54 @@ Palais1960.
 
 **Sources not read:** BourgeoisEliashbergHoferWysockiZehnder2003, GinzburgGurel2016.
 
+### Cells of MF-sets are wider than Pardon's PL manifolds with cells
+
+- **Kind:** `difference`.
+- **Where:** [Pardon2016], §8.7.1: the definitions of a PL manifold with
+  cells, of an MF-set and of a saturated MF-set, and Lemma 8.7.4; these are
+  the chain models that the design of `320JQ` *Circle actions and homology
+  groups*, statement `649FC@1`, uses (`design/circle-implicit-atlases.md`,
+  Decision 3).
+- **Difference:** Pardon's cells are compact orientable PL manifolds with
+  boundary, stratified so that each closed stratum is a connected
+  orientable PL submanifold with boundary whose interior is the open
+  stratum. The library's cells, `SymplecticGeometry.PLCell`, are
+  triangulated compact spaces whose closed strata are subcomplexes that
+  only satisfy the conditions of
+  `PreAbstractSimplicialComplex.IsPseudomanifold`: pure, each facet of
+  codimension one in one or two top simplices, the top simplices joined
+  through such facets, and a coherent orientation, with the boundary of a
+  stratum the union of the strata below it. Nothing is asked of links. A
+  triangulated PL manifold with cells meets these conditions, but so does,
+  for example, the suspension of a triangulated torus with one stratum,
+  which is not a manifold. The design keeps only the properties that
+  Pardon's proofs of Lemmas 8.7.4 and 8.7.6 use, since Tau Ceti has no
+  products of combinatorial manifolds. So the class of cells is wider
+  than Pardon's. As a consequence, the library's saturation cannot be
+  compared with Pardon's. `SymplecticGeometry.MFSet.IsSaturated` asks
+  for a filler of every `PLCell` whose proper faces are cells of the
+  MF-set; by
+  `MFSet.IsSaturated.exists_nonempty_iso_of_subsingleton`, an MF-set that
+  is saturated in this sense has a cell isomorphic to every `PLCell` with
+  one stratum, such as the suspended torus above. So it is none of
+  Pardon's MF-sets, and none of Pardon's saturated MF-sets is saturated in
+  the library's sense. Lemma 8.7.4 as the library will state it,
+  `MFSet.homologyIsoSingular` (planned in #24323), thus covers none of the
+  MF-sets that Pardon's lemma covers. The same holds for the saturated
+  $S^1$-MF-sets of the design (`CircleMFSet.IsSaturated`, planned), whose
+  bases are of the wider class, and Lemma 8.7.6. The milestones are not
+  affected. They are stated with $\mathbb H(\mathcal X)$ of the library's
+  resolution, whose models (`FlowChainModel`, planned) are saturated in
+  the library's sense, and the library is to prove these lemmas for that
+  saturation. The extension step, Proposition 8.7.11, needs saturated
+  models, and `MFSet.exists_saturated_embedding` (planned) gives them, as
+  the embedding into a saturated MF-set does in Pardon's proof. So the
+  groups are defined, and the milestones keep their hypotheses and
+  conclusions, although the library's models are not Pardon's.
+- **Compared with:** [Pardon2016], arXiv 1309.2370v6 (its TeX source),
+  §8.7.1.
+- **Issue:** #24945.
+
 ### Flow modules ask for the commutation identities of their maps
 
 - **Kind:** `difference`.
