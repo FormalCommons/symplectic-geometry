@@ -262,26 +262,21 @@ theorem deriv_comp_readStable_negGradientFlow_ne_zero_of_mem_stableSet {ρ : ℝ
     fun hcrit ↦ hxc (Flow.eq_of_mem_stableSet (negGradientFlow_eq_self g hf hcrit) hxS)
   have hPu : B.P u = u := B.P_deriv_comp_negGradientFlow hS hx hxρ hxS
   -- The stable coordinate is a continuous linear map `Λ` of the chart value.
-  set Λ : E →L[ℝ] B.stable := B.stableEquivRange.symm.toContinuousLinearMap ∘L
-    B.P.codRestrict (LinearMap.range (B.P : E →ₗ[ℝ] E)) (LinearMap.mem_range_self _)
-  have hΛq (p : M) : B.readStable p = Λ (B.q p) :=
-    B.stableEquivRange.injective (Subtype.ext (by
-      simp only [stableEquivRange_readStable, Λ, ContinuousLinearMap.comp_apply,
-        ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.apply_symm_apply,
-        ContinuousLinearMap.coe_codRestrict_apply]))
+  set Λ : E →L[ℝ] B.stable :=
+    ContinuousLinearMap.fst ℝ _ _ ∘L B.addLEquiv.symm.toContinuousLinearMap
+  have hΛq (p : M) : B.readStable p = Λ (B.q p) := by
+    rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_fst',
+      ContinuousLinearEquiv.coe_coe, addLEquiv_symm_q]
   have hΛ : HasDerivAt (fun t ↦ B.readStable (φ t x)) (Λ u) 0 := by
     simp only [hΛq]
     rw [hasDerivAt_iff_hasFDerivAt]
+    -- `convert`: a direct `comp_hasDerivAt` does not unify the instances on `B.stable`.
     convert (Λ.hasFDerivAt (x := B.q (φ 0 x))).comp (0 : ℝ) hγ.hasFDerivAt using 1
     exacts [rfl, (Λ.comp_toSpanSingleton u).symm]
   rw [hΛ.deriv]
-  intro h0
-  refine hu ?_
-  have h1 := congrArg (fun v ↦ (B.stableEquivRange v : E)) h0
-  simp only [Λ, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
-    ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearMap.coe_codRestrict_apply, map_zero,
-    ZeroMemClass.coe_zero] at h1
-  rwa [hPu] at h1
+  intro h0; apply hu
+  simpa [Λ, hPu] using congrArg
+    (fun v : B.stable ↦ tangentSpaceCastModel 𝓘(ℝ, E) c (v : TangentSpace 𝓘(ℝ, E) c)) h0
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- **The unstable coordinate moves along an orbit in the unstable set.** Let every point `w` of
