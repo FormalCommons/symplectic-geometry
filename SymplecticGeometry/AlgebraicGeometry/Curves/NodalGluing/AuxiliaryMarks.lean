@@ -39,7 +39,9 @@ merge.
 * `TauCeti.NodalGluing.AuxiliaryIso.reindexPerm`: the identity of a curve, as the arrow from a
   marking to the same marking with its auxiliary labels permuted by `π`, whose permutation is `π`.
   Putting its inverse before an arrow does not change the map of the arrow
-  (`TauCeti.NodalGluing.AuxiliaryIso.coe_reindexPerm_symm_trans`).
+  (`TauCeti.NodalGluing.AuxiliaryIso.coe_reindexPerm_symm_trans`). Two arrows that agree, between
+  markings that are equal, are equal as arrows between these markings
+  (`TauCeti.NodalGluing.AuxiliaryIso.heq_of_apply_eq`).
 * `TauCeti.NodalGluing.AuxiliaryIso.ofMap`: an isomorphism of nodal curves, as the arrow from a
   marking to the marking carried along it (`TauCeti.NodalGluing.Marking.map`); it permutes no
   label.
@@ -399,6 +401,15 @@ acts as `φ`. -/
 theorem coe_reindexPerm_symm_trans {m' : Marking d' (N ⊕ R)} (φ : AuxiliaryIso I n m m') :
     ⇑((reindexPerm I n m π).symm.trans φ) = ⇑φ :=
   funext fun x ↦ (trans_apply _ _ x).trans (congrArg φ (reindexPerm_symm_apply m π x))
+
+/-- **Arrows between equal markings that agree are equal**: two arrows `e : m₁ ⟶ m₁'` and
+`e' : m₂ ⟶ m₂'` between markings of the same curves, with `m₁ = m₂` and `m₁' = m₂'`, that agree
+at every point are heterogeneously equal. -/
+theorem heq_of_apply_eq {m₁ m₂ : Marking d (N ⊕ R)} {m₁' m₂' : Marking d' (N ⊕ R)}
+    {e : AuxiliaryIso I n m₁ m₁'} {e' : AuxiliaryIso I n m₂ m₂'} (h : m₁ = m₂) (h' : m₁' = m₂')
+    (he : ∀ x, e x = e' x) : e ≍ e' := by
+  subst h h'
+  exact heq_of_eq (ext he)
 
 end AuxiliaryIso
 

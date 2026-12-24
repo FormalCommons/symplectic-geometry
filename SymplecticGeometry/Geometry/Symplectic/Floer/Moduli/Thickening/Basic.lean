@@ -60,7 +60,8 @@ vanish off the segment of `α`.
   coordinate read in the face `e`, the value of `Floer.TrajectoryDomain.faceMap` at its map and
   simplex coordinate (`Floer.PreTrajectory.domain_faceMap`); an isomorphism of pre-trajectories
   intertwines it (`Floer.PreTrajectory.Iso.faceMap_puncturedHomeomorph`).
-* `Floer.ThickenedTrajectory σ p q β h 𝔰 I`: the thickened trajectories.
+* `Floer.ThickenedTrajectory σ p q β h 𝔰 I`: the thickened trajectories, equal when their
+  fields are (`Floer.ThickenedTrajectory.ext`).
 * `Floer.ThickenedTrajectory.markedSegment x α`: the segment of `α` with the marks of
   `marking α`, a tree curve with marks `Fin 2 ⊕ Fin r`; forgetting the extra marks gives the
   segment back (`Floer.ThickenedTrajectory.reindex_inl_markedSegment`).
@@ -404,6 +405,25 @@ variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {h} {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
   (x : ThickenedTrajectory σ p q β h 𝔰 A)
+
+/-- **Equality of thickened trajectories**: two thickened trajectories are equal when they have
+the same pre-trajectory, punctures, markings, vectors, points of the bases and isomorphisms
+`φ α`. The punctures, the markings and the isomorphisms have types that depend on the other
+fields, so these are heterogeneous equalities. -/
+theorem ext {x y : ThickenedTrajectory σ p q β h 𝔰 A}
+    (hpre : x.toPreTrajectory = y.toPreTrajectory) (hstart : x.start ≍ y.start)
+    (hstop : x.stop ≍ y.stop) (hmarking : x.marking ≍ y.marking) (he : x.e = y.e)
+    (hb : x.b = y.b) (hφ : ∀ α, x.φ α ≍ y.φ α) : x = y := by
+  obtain ⟨⟩ := x
+  obtain ⟨⟩ := y
+  cases hpre
+  cases hstart
+  cases hstop
+  cases hmarking
+  cases he
+  cases hb
+  obtain rfl := funext fun α ↦ eq_of_heq (hφ α)
+  rfl
 
 /-! #### The marked segments -/
 
