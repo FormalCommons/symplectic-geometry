@@ -182,6 +182,13 @@ theorem segmentSphereTerm_add (v : D.V) (z : OnePoint ℂ) :
   · simp only [segmentSphereTerm_of_mem _ hv]
   · simp only [segmentSphereTerm_of_notMem _ hv, add_zero]
 
+/-- The reading on a sphere is homogeneous in the family. -/
+theorem segmentSphereTerm_smul (c : ℝ) (v : D.V) (z : OnePoint ℂ) :
+    D.segmentSphereTerm h (fun z ↦ c • f z) v z = c • D.segmentSphereTerm h f v z := by
+  by_cases hv : v ∈ D.segmentSet a b
+  · simp only [segmentSphereTerm_of_mem _ hv]
+  · simp only [segmentSphereTerm_of_notMem _ hv, smul_zero]
+
 /-- The reading on a cylinder is additive in the family. -/
 theorem segmentCylinderTerm_add (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
     D.segmentCylinderTerm h (fun z ↦ f z + g z) i p =
@@ -337,6 +344,23 @@ theorem spherePerturbation_zero (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (�
     α.spherePerturbation h m 0 φ u hv z = 0 := by
   simp only [spherePerturbation_def, map_zero, ZeroMemClass.coe_zero, CurveChart.pullback_zero,
     TrajectoryDomain.segmentSphereTerm_zero]
+
+/-- The perturbation term on a sphere is additive in the vector. -/
+theorem spherePerturbation_add (e e' : α.E)
+    (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) (u : D.punctured → M)
+    {v : D.V} (hv : v ∉ range D.cylinders) (z : OnePoint ℂ) :
+    α.spherePerturbation h m (e + e') φ u hv z =
+      α.spherePerturbation h m e φ u hv z + α.spherePerturbation h m e' φ u hv z := by
+  simp only [spherePerturbation_def, map_add, Submodule.coe_add, CurveChart.pullback_add]
+  exact TrajectoryDomain.segmentSphereTerm_add _ _ _ _
+
+/-- The perturbation term on a sphere is homogeneous in the vector. -/
+theorem spherePerturbation_smul (c : ℝ) (e : α.E)
+    (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) (u : D.punctured → M)
+    {v : D.V} (hv : v ∉ range D.cylinders) (z : OnePoint ℂ) :
+    α.spherePerturbation h m (c • e) φ u hv z = c • α.spherePerturbation h m e φ u hv z := by
+  simp only [spherePerturbation_def, map_smul, Submodule.coe_smul, CurveChart.pullback_smul]
+  exact TrajectoryDomain.segmentSphereTerm_smul _ _ _ _
 
 /-- **The perturbation term on a cylinder is invariant under the group of the chart**: for `γ` in
 the group of the chart and an isomorphism `ψ` from the segment, with any marking `m'`, to the

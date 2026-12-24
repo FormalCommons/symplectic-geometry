@@ -106,8 +106,7 @@ from `P.toComplexOnVertices` to `P'.toComplexOnVertices`. -/
 def toComplexOnVerticesMap (f : ι → κ) (h : P.map f ≤ P') :
     SimplicialMap P.toComplexOnVertices.toPreAbstractSimplicialComplex
       P'.toComplexOnVertices.toPreAbstractSimplicialComplex where
-  toFun v := ⟨f v, mem_vertices.mpr <|
-    h (singleton_mem_map_iff.mpr ⟨v, mem_vertices.mp v.property, rfl⟩)⟩
+  toFun v := ⟨f v, vertices_mono h (mem_vertices_map_iff.mpr ⟨v, v.property, rfl⟩)⟩
   map_face' σ hσ := by
     classical
     rw [AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex,
