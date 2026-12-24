@@ -28,6 +28,9 @@ the orders, and `ι` and `κ` may lie in different universes.
 
 * `SymplecticGeometry.OrderedTriangulation.PLHomeomorph.coe_stdSimplexCongr`: it pushes the
   weights forward along `e`.
+* `SymplecticGeometry.OrderedTriangulation.PLHomeomorph.stdSimplexCongr_eq_ofVertexEquiv`: it is
+  the piecewise-linear homeomorphism `OrderedTriangulation.PLHomeomorph.ofVertexEquiv` of the
+  equivalence of vertices `e`.
 
 ## References
 
@@ -64,6 +67,18 @@ along `e`. -/
 theorem coe_stdSimplexCongr (e : ι ≃ κ) :
     ⇑(stdSimplexCongr e) = Convexity.StdSimplex.map (R := ℝ) e := by
   rw [stdSimplexCongr, coe_mk, Equiv.coe_stdSimplexHomeomorph]
+
+/-- The piecewise-linear homeomorphism `stdSimplexCongr e` is the one that the equivalence `e` of
+vertices gives, since `e` carries the full complex on `ι` onto the full complex on `κ`. -/
+theorem stdSimplexCongr_eq_ofVertexEquiv (e : ι ≃ κ)
+    (hK : (OrderedTriangulation.stdSimplex ι).K.toPreAbstractSimplicialComplex.map
+        e.toEmbedding = (OrderedTriangulation.stdSimplex κ).K.toPreAbstractSimplicialComplex) :
+    stdSimplexCongr e = ofVertexEquiv e hK := by
+  refine ext fun x => ?_
+  refine (OrderedTriangulation.stdSimplex κ).e.symm.injective (Subtype.ext ?_)
+  rw [e_symm_ofVertexEquiv_apply_val, OrderedTriangulation.coe_stdSimplex_e_symm_apply,
+    OrderedTriangulation.coe_stdSimplex_e_symm_apply, coe_stdSimplexCongr,
+    Convexity.StdSimplex.weights_map]
 
 end OrderedTriangulation.PLHomeomorph
 
