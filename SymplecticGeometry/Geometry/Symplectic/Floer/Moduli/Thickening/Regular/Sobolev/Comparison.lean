@@ -32,7 +32,7 @@ vectors of the obstruction spaces.
 
 * `Floer.ThickenedTrajectory.cylinderFiniteTerm`: the term of finite rank, a continuous linear
   map, the sum of `cylinderStructureL` (`Sobolev/CylinderStructureTerm.lean`), of the frozen
-  perturbation field `cylinderFrozenField` and of `cylinderMarkL`
+  perturbation field at the point, `cylinderFrozenFieldL`, and of `cylinderMarkL`
   (`Sobolev/CylinderMarkDeriv.lean`).
 * `Floer.ThickenedTrajectory.cylinderLinearization_eq_floerLinearization_add`: the cylinder
   linearization is `floerLinearization cov` applied to `v.cylinderVariation i`, plus the term of
@@ -106,11 +106,7 @@ def cylinderFiniteTerm (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
   (x.cylinderStructureL w i z).comp
       ((ContinuousLinearMap.proj i).comp
         ((ContinuousLinearMap.snd ℝ _ _).comp (ContinuousLinearMap.fst ℝ _ _))) +
-    -- The field is valued in the tangent spaces, which are `E` only by definition, so the type of
-    -- its value at `y` is given.
-    (LinearMap.toContinuousLinearMap (show (∀ α : A, α.val.2.E) →ₗ[ℝ] E from
-      LinearMap.proj (φ := fun y : M ↦ TangentSpace I y) (x.u (x.domain.cylinderPoint i z)) ∘ₗ
-        x.cylinderFrozenField i z)).comp (ContinuousLinearMap.snd ℝ _ _) +
+    (x.cylinderFrozenFieldL i z).comp (ContinuousLinearMap.snd ℝ _ _) +
     (x.cylinderMarkL w i z).comp (ContinuousLinearMap.fst ℝ _ _)
 
 /-- The value of the term of finite rank on a cylinder at `((vs, ċ), ė)`. -/
@@ -118,10 +114,7 @@ def cylinderFiniteTerm (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
 theorem cylinderFiniteTerm_apply (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ)
     (Q : ((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) :
     x.cylinderFiniteTerm w i z Q =
-      -- The frozen field is valued in the tangent space, which `+` does not identify with `E` by
-      -- itself, so the type of the first sum is given.
-      HAdd.hAdd (α := E) (β := E) (x.cylinderStructureL w i z (Q.1.2 i))
-          (x.cylinderFrozenField i z Q.2 (x.u (x.domain.cylinderPoint i z))) +
+      x.cylinderStructureL w i z (Q.1.2 i) + x.cylinderFrozenFieldL i z Q.2 +
         x.cylinderMarkL w i z Q.1 :=
   (rfl)
 
@@ -295,7 +288,7 @@ theorem cylinderLinearization_eq_floerLinearization_add (v : x.Variation)
       (v.floerPart_add_frozenPart_zero w i z),
     CovariantDerivative.alongCurve_add cov γ _ _ hFlc hPc, (v.floerPart_spec i z cov htor).2,
     v.alongCurve_frozenPart i z cov, v.sectionLinearization_markPart w i z,
-    cylinderFiniteTerm_apply,
+    cylinderFiniteTerm_apply, cylinderFrozenFieldL_apply,
     ← v.cylinderStructureTerm_def]
   abel
 
