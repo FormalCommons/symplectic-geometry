@@ -63,6 +63,8 @@ The step itself, `SymplecticGeometry.BoxChainData.IsParamChart.exists_succ`, is 
   through the first `k + 1` boxes.
 * `SymplecticGeometry.BoxChainData.IsParamChart`: a parametrization of a set of chains by a
   corner cube.
+* `SymplecticGeometry.BoxChainData.IsPadEndsChart`: a map to chains that is a chart `P` with
+  zeros put at the ends of its box parameters, read piece by piece.
 * `SymplecticGeometry.BoxChainData.IsDeterminedByLastEntrance`: the first point and the first
   `k` pieces of a value of `P` are determined by `y`, the first `k` box parameters and the
   entrance point of the last piece.
@@ -597,6 +599,69 @@ theorem IsParamChart.mem_segmentPieces_of_pos {Y : Type*} [TopologicalSpace Y] {
   rw [hP.snd_fst_apply τ hτ y hy v hv, D.boxPieces_of_pos hi] at h
   exact h
 
+variable (Γ) in
+/-- **A map is a chart `P` with zeros put at the ends of its box parameters.** Let `P` map points
+`(τ, y, v)`, with `τ : Fin (n + 1) → ℝ`, to chains through `n + 1` boxes, let the booleans `bs`
+and `be` satisfy `n + 1 = bs.toNat + k + be.toNat`, and let `Q` be a set of points `(τ, y, v)`
+with `τ : Fin k → ℝ`. A map `e` from `Q` to a set of chains has this property if, for every
+`(τ, y, v) ∈ Q`, with `τ'` the box parameters given by `τ` with a `0` put first if `bs` and last
+if `be` (`Fin.padEnds`):
+* `e (τ, y, v) = P (τ', y, v)`, and the box parameters of this chain are `τ'`;
+* at each index `i` with `0 < τ' i`, the piece `i` of `e (τ, y, v)` is a piece of box `i` of box
+  time `-Real.log (τ' i)` (`BoxChainData.segmentPieces`), along the entrance disc that `Γ i`
+  gives on the chain through the first `i` boxes, with free exit;
+* `τ' i = 0` exactly when the piece `i` of `e (τ, y, v)` enters on the stable set and leaves on
+  the unstable set of the critical point `c (i + 1)`. -/
+def IsPadEndsChart {Y : Type*} {n : ℕ}
+    (P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1)) {bs be : Bool} {k : ℕ}
+    (hk : n + 1 = bs.toNat + k + be.toNat) {Q : Set ((Fin k → ℝ) × Y × (D.B n).unstable)}
+    {C : Set (Chains M (n + 1))} (e : Q → C) : Prop :=
+  ∀ q, (e q : Chains M (n + 1)) = P (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) ∧
+    (e q : Chains M (n + 1)).2.1 = Fin.padEnds (Nat.le.intro hk.symm) q.val.1 ∧
+    (∀ i : Fin (n + 1), 0 < Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i →
+      (e q : Chains M (n + 1)).2.2 i ∈ D.segmentPieces i
+        (Γ i (e q : Chains M (n + 1)).1
+          (fun l : Fin i ↦ Fin.padEnds (Nat.le.intro hk.symm) q.val.1 (Fin.castLE i.isLt.le l))
+          (fun l : Fin i ↦ (e q : Chains M (n + 1)).2.2 (Fin.castLE i.isLt.le l))
+          (Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i))
+        univ (-Real.log (Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i))) ∧
+    ∀ i : Fin (n + 1), Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i = 0 ↔
+      ((e q : Chains M (n + 1)).2.2 i).1 ∈ (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
+        ((e q : Chains M (n + 1)).2.2 i).2 ∈ (negGradientFlow g hf).unstableSet (D.c (i + 1))
+
+variable {D} in
+theorem isPadEndsChart_def {Y : Type*} {n : ℕ}
+    {P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1)} {bs be : Bool} {k : ℕ}
+    {hk : n + 1 = bs.toNat + k + be.toNat} {Q : Set ((Fin k → ℝ) × Y × (D.B n).unstable)}
+    {C : Set (Chains M (n + 1))} {e : Q → C} :
+    D.IsPadEndsChart Γ P hk e ↔
+      ∀ q, (e q : Chains M (n + 1)) = P (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) ∧
+        (e q : Chains M (n + 1)).2.1 = Fin.padEnds (Nat.le.intro hk.symm) q.val.1 ∧
+        (∀ i : Fin (n + 1), 0 < Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i →
+          (e q : Chains M (n + 1)).2.2 i ∈ D.segmentPieces i
+            (Γ i (e q : Chains M (n + 1)).1
+              (fun l : Fin i ↦
+                Fin.padEnds (Nat.le.intro hk.symm) q.val.1 (Fin.castLE i.isLt.le l))
+              (fun l : Fin i ↦ (e q : Chains M (n + 1)).2.2 (Fin.castLE i.isLt.le l))
+              (Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i))
+            univ (-Real.log (Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i))) ∧
+        ∀ i : Fin (n + 1), Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i = 0 ↔
+          ((e q : Chains M (n + 1)).2.2 i).1 ∈ (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
+            ((e q : Chains M (n + 1)).2.2 i).2 ∈
+              (negGradientFlow g hf).unstableSet (D.c (i + 1)) :=
+  Iff.rfl
+
+variable {D} in
+/-- Whether a map is a chart `P` with zeros put at the ends of its box parameters depends only on
+the chains that it gives, not on the set of chains that it lands in. -/
+theorem IsPadEndsChart.congr {Y : Type*} {n : ℕ}
+    {P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1)} {bs be : Bool} {k : ℕ}
+    {hk : n + 1 = bs.toNat + k + be.toNat} {Q : Set ((Fin k → ℝ) × Y × (D.B n).unstable)}
+    {C C' : Set (Chains M (n + 1))} {e : Q → C} {e' : Q → C'} (he : D.IsPadEndsChart Γ P hk e)
+    (h : ∀ q, (e' q : Chains M (n + 1)) = e q) : D.IsPadEndsChart Γ P hk e' := by
+  rw [isPadEndsChart_def] at he ⊢
+  simpa only [h] using he
+
 variable {D} in
 /-- **A parametrization restricted to the face of the ends of a trajectory.** Let `P` be a
 parametrization of chains through `n + 1` boxes by the cube
@@ -612,7 +677,8 @@ homeomorphism `e` from `[0, a'] ^ k × S₀ × K` onto `P '' F`: the box paramet
 are `τ` with a `0` put first if `bs` and last if `be`. At each index `i` where these box
 parameters are positive, the piece `i` of `e (τ, y, v)` is a piece of box time `-Real.log` of
 that parameter, and the parameter vanishes exactly when that piece enters on the stable set and
-leaves on the unstable set of the critical point `c (i + 1)`. -/
+leaves on the unstable set of the critical point `c (i + 1)`: `e` has the properties that
+`BoxChainData.IsPadEndsChart` names. -/
 theorem IsParamChart.exists_homeomorph_padEnds {Y : Type*} [TopologicalSpace Y] {n : ℕ} {a : ℝ}
     {S : Set Y} {G : Set (Chains M (n + 1))}
     {P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1)}
@@ -623,21 +689,7 @@ theorem IsParamChart.exists_homeomorph_padEnds {Y : Type*} [TopologicalSpace Y] 
     ∃ e : ((univ.pi fun _ : Fin k ↦ Icc 0 a') ×ˢ (S₀ ×ˢ K) : Set _) ≃ₜ
         P '' {q | q.1 ∈ univ.pi (fun _ ↦ Icc 0 a') ∧ (bs = true → q.1 0 = 0) ∧
           (be = true → q.1 (Fin.last n) = 0) ∧ q.2.1 ∈ S₀ ∧ q.2.2 ∈ K},
-      ∀ q, (e q : Chains M (n + 1)) =
-          P (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) ∧
-        (e q : Chains M (n + 1)).2.1 = Fin.padEnds (Nat.le.intro hk.symm) q.val.1 ∧
-        (∀ i : Fin (n + 1), 0 < Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i →
-          (e q : Chains M (n + 1)).2.2 i ∈ D.segmentPieces i
-            (Γ i (e q : Chains M (n + 1)).1
-              (fun l : Fin i ↦
-                Fin.padEnds (Nat.le.intro hk.symm) q.val.1 (Fin.castLE i.isLt.le l))
-              (fun l : Fin i ↦ (e q : Chains M (n + 1)).2.2 (Fin.castLE i.isLt.le l))
-              (Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i))
-            univ (-Real.log (Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i))) ∧
-        ∀ i : Fin (n + 1), Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i = 0 ↔
-          ((e q : Chains M (n + 1)).2.2 i).1 ∈ (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
-            ((e q : Chains M (n + 1)).2.2 i).2 ∈
-              (negGradientFlow g hf).unstableSet (D.c (i + 1)) := by
+      D.IsPadEndsChart Γ P hk e := by
   set Q := (univ.pi fun _ : Fin k ↦ Icc 0 a') ×ˢ (S₀ ×ˢ K)
   set ι : (Fin k → ℝ) × Y × (D.B n).unstable → (Fin (n + 1) → ℝ) × Y × (D.B n).unstable :=
     Prod.map (Fin.padEnds (Nat.le.intro hk.symm)) id
@@ -664,7 +716,8 @@ theorem IsParamChart.exists_homeomorph_padEnds {Y : Type*} [TopologicalSpace Y] 
     simp only [mem_prod, mem_ofPred_eq, and_assoc]
   have hQc : IsCompact Q :=
     (isCompact_univ_pi fun _ ↦ isCompact_Icc).prod (hS₀.prod hK)
-  refine ⟨(hQc.imageHomeomorph hcont hinj).trans (Homeomorph.setCongr himage), fun q ↦ ?_⟩
+  refine ⟨(hQc.imageHomeomorph hcont hinj).trans (Homeomorph.setCongr himage),
+    isPadEndsChart_def.2 fun q ↦ ?_⟩
   have he : ((hQc.imageHomeomorph hcont hinj).trans (Homeomorph.setCongr himage) q :
       Chains M (n + 1)) = P (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) := by
     simp only [Homeomorph.trans_apply, Homeomorph.setCongr_apply,
