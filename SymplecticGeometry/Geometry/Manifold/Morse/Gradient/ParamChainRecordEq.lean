@@ -24,9 +24,6 @@ break at the same boxes.
 
 ## Main results
 
-* `SymplecticGeometry.BoxChainData.chainLevelPoints_mem_chainOrbits_replaceEnds`: the point of
-  the record of `c` on a level between `f ye'` and `f xs'` that is not a critical value lies on
-  the orbits of `D.replaceEnds bs be c`.
 * `SymplecticGeometry.BoxChainData.exists_brokenTrajectory_orbit_eq_of_chainLevelPoints_eq`: if
   the records of `c` and `c'` agree, the broken trajectories along the orbits of
   `D.replaceEnds bs be c` and of `D.replaceEnds bs be c'`, as
@@ -37,7 +34,7 @@ break at the same boxes.
   `f xs` and above `f ye` at the ends that are not broken, then `c` and `c'` have box
   parameter `0` at the same boxes.
 
-The first two follow from the uniqueness of a broken trajectory with a given record on dense
+The first follows from the uniqueness of a broken trajectory with a given record on dense
 levels (`Flow.length_eq_of_chain_of_chain`, `Flow.eq_of_chain_of_chain`,
 `Flow.orbit_eq_of_chain_of_chain`). For the last, the rest points of the broken trajectory are
 `xs'`, `ye'` and the critical points of the boxes of parameter `0`
@@ -67,32 +64,6 @@ namespace BoxChainData
 
 variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (D : BoxChainData g hf) {n : ℕ} {ι : Type*}
   {lv : ι → ℝ}
-
-/-- **The record of a chain lies on the orbits of the chain with replaced ends.** Let `c` be a
-chain through `n + 1` boxes along any piece sets (`BoxChainData.pieceChains`), whose boxes sit at
-critical points, and which runs along a broken trajectory between its ends
-(`BoxChainData.RunsAlongBroken`): `xs' = D.c 1` if `bs` and `xs' = xs` otherwise, and
-`ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise. On a level `lv i` strictly between `f ye'`
-and `f xs'` that is not a critical value of `f`, the point of `c` lies on the orbits of
-`D.replaceEnds bs be c` and on the level `lv i`. -/
-theorem chainLevelPoints_mem_chainOrbits_replaceEnds (hΦ : D.ReadsFlow)
-    {P : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)} {I : Set ℝ}
-    {c : Chains M (n + 1)} (hc : c ∈ D.pieceChains P I (n + 1))
-    (hcrit : ∀ j : Fin (n + 1), D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
-    {bs be : Bool} {xs ye : M} (hrun : D.RunsAlongBroken c bs be xs ye)
-    {i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))}
-    (hi : ∀ m ∈ criticalPoints 𝓘(ℝ, E) f, f m ≠ lv i) :
-    D.chainLevelPoints c lv (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i ∈
-        D.chainOrbits (D.replaceEnds bs be c) ∧
-      f (D.chainLevelPoints c lv (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i) =
-        lv i := by
-  obtain ⟨hmem, hfw⟩ := D.chainLevelPoints_spec (a := f (cond be (D.c (n + 1)) ye))
-    (b := f (cond bs (D.c 1) xs)) (i := i)
-    (D.exists_mem_chainOrbits_apply_eq_of_mem_pieceChains hΦ hc hcrit hrun
-      (Ioo_subset_Icc_self i.property) hi)
-  exact ⟨D.mem_chainOrbits_replaceEnds_of_mem_pieceChains hc
-    hrun.entrance_zero_mem_stableSet hrun.exit_last_mem_unstableSet hmem
-    (by rw [hfw]; exact i.property), hfw⟩
 
 /-- **Two chains with the same record run along the same broken trajectory.** Let `c` and `c'`
 be chains through `n + 1` boxes along any piece sets (`BoxChainData.pieceChains`), whose boxes sit
@@ -137,22 +108,14 @@ theorem exists_brokenTrajectory_orbit_eq_of_chainLevelPoints_eq (hΦ : D.ReadsFl
   have hcritₙ : D.c (n + 1) ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit (Fin.last n)
   have hstrict := fun y ↦ strictAnti_negGradientFlow (x := y) g hf
   -- The broken trajectories along the orbits of the two chains with replaced ends.
-  obtain ⟨k, x, z, hx0, hxl, hxc, hxne, hz, hzc, hcov⟩ := D.exists_brokenTrajectory_chainOrbits
-    (D.followsFlow_replaceEnds (D.followsFlow_of_mem_pieceChains hc) hcrit₁ bs be)
-    (fun j ↦ hcrit j)
-    (D.exists_negGradientFlow_eq_or_mem_replaceEnds hΦ hcrit₁ hcritₙ hrun.exists_mem_segmentPieces
-      hrun.mem_stableSet_unstableSet hrun.param_zero_eq_zero hrun.param_last_eq_zero)
-    (D.fst_replaceEnds_mem_unstableSet hcrit₁ be hrun.fst_mem_unstableSet)
-    (D.chainEnd_replaceEnds_mem_stableSet hcritₙ bs hrun.exit_last_mem_stableSet)
+  obtain ⟨hĉT, hĉpiece, hĉp, hĉr⟩ :=
+    hrun.replaceEnds_spec hΦ (D.followsFlow_of_mem_pieceChains hc) hcrit₁ hcritₙ
+  obtain ⟨hĉT', hĉpiece', hĉp', hĉr'⟩ :=
+    hrun'.replaceEnds_spec hΦ (D.followsFlow_of_mem_pieceChains hc') hcrit₁ hcritₙ
+  obtain ⟨k, x, z, hx0, hxl, hxc, hxne, hz, hzc, hcov⟩ :=
+    D.exists_brokenTrajectory_chainOrbits hĉT (fun j ↦ hcrit j) hĉpiece hĉp hĉr
   obtain ⟨k', x', z', hx0', hxl', hxc', hxne', hz', hzc', hcov'⟩ :=
-    D.exists_brokenTrajectory_chainOrbits
-      (D.followsFlow_replaceEnds (D.followsFlow_of_mem_pieceChains hc') hcrit₁ bs be)
-      (fun j ↦ hcrit j)
-      (D.exists_negGradientFlow_eq_or_mem_replaceEnds hΦ hcrit₁ hcritₙ
-        hrun'.exists_mem_segmentPieces hrun'.mem_stableSet_unstableSet hrun'.param_zero_eq_zero
-        hrun'.param_last_eq_zero)
-      (D.fst_replaceEnds_mem_unstableSet hcrit₁ be hrun'.fst_mem_unstableSet)
-      (D.chainEnd_replaceEnds_mem_stableSet hcritₙ bs hrun'.exit_last_mem_stableSet)
+    D.exists_brokenTrajectory_chainOrbits hĉT' (fun j ↦ hcrit j) hĉpiece' hĉp' hĉr'
   -- The common record is a point of a component of each broken trajectory on each level: it
   -- lies on the orbits of each chain with replaced ends, and on no rest point.
   have hw : ∀ i, f (D.chainLevelPoints c lv _ _ i) = lv i ∧
