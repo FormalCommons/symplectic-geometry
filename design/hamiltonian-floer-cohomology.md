@@ -1366,7 +1366,8 @@ $\bar b$ at $+\infty$ has index
 $\mu(\bar b)-\mu(\bar a)=\operatorname{gr}(\bar a)-\operatorname{gr}(\bar b)$.
 
 **The weight.** On `ζ = exp κ • η` the operator is shifted by
-`-deriv κ s`, which moves the limit loops to `Φ.limitLoop ± ∓ δ • I`.
+`-deriv κ s`, which moves the limit loops to `Φ.limitLoopAtBot + δ • I` and
+`Φ.limitLoopAtTop - δ • I`.
 `IsAdmissibleWeight` asks those loops to be nondegenerate for every weight
 `δ' ∈ Icc 0 δ`, not only for `δ`. So the operators of the weights
 `t • κ`, `t ∈ [0, 1]`, form a continuous family, in the `L^∞` norm of the
@@ -1431,7 +1432,7 @@ of `ċ` and `ė`, `ContinuousLinearMap.index_restrict`
 - `Frame.lean`:
   `Floer.ThickenedTrajectory.CylinderFrame.conleyZehnderIndex_limitLoop_sub`:
   the Conley–Zehnder index (`(imInnerSymplecticForm F).conleyZehnderIndex`)
-  of the path `dysonSeriesLeft` of the limit loop `Φ.limitLoop` at
+  of the path `dysonSeriesLeft` of the limit loop `Φ.limitLoopAtTop` at
   $+\infty$ minus that of the limit loop at $-\infty$ is
   $\operatorname{gr}(\bar a_i)-\operatorname{gr}(\bar a_i+\beta_i)$.
   The route: on the cylinder cut at $|s|=R'$, where the frame is unitary
