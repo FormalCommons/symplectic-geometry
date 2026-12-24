@@ -43,7 +43,7 @@ follows the one in the target point alone,
 
 For the derivative in the marks, the composite read through the trivializations at `z₀` and `q₀`
 is the product of the derivative read through the trivialization at `φ z₀`, smooth by
-`CurveChart.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp`, and of the
+`CurveChart.contMDiffAt_inTangentCoordinatesL_comp_pullbackIsoDeriv`, and of the
 differential of `φ` in tangent coordinates, smooth by Mathlib's `ContMDiffAt.mfderiv`; the tangent
 vector is read through the inclusion of the tangent bundle of the component into that of the curve
 (`TauCeti.contMDiff_sigmaMk_tangentBundle`). The mark terms of a thickened stable map are the
@@ -205,14 +205,15 @@ theorem contMDiff_pullbackIsoDeriv_comp_mfderiv_tangentBundle
   have h1 : ContMDiffAt (𝓘(ℝ, ℂ).tangent.prod I) 𝓘(ℝ, ℂ →L[ℝ] F) ∞
       (fun p ↦ T.continuousLinearMapAt ℝ p.2 ∘L c.pullbackIsoDeriv η w (φ (zf p)) p.2 d ∘L
         Tw.symmL ℝ (φ (zf p))) (v₀, q₀) := by
-    refine (((c.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp w hη hη' (φ z₀)
+    refine (((c.contMDiffAt_inTangentCoordinatesL_comp_pullbackIsoDeriv w hη hη' (φ z₀)
       (mem_chart_source H q₀)).clm_apply (contMDiffAt_const (c := d))).comp (v₀, q₀)
       (((hφ.comp hzf) (v₀, q₀)).prodMk contMDiffAt_snd)).congr_of_eventuallyEq
       (.of_forall fun p ↦ ?_)
-    simp only [Function.comp_apply]
-    -- `ContinuousLinearMap.inCoordinates` is unfolded by `exact`.
-    exact (ContinuousLinearMap.inCoordinatesL_apply ℂ (TangentSpace 𝓘(ℝ, ℂ)) F (TangentSpace I)
-      (φ z₀) (φ (zf p)) q₀ p.2 _).symm
+    ext u
+    simp only [Function.comp_apply, ContinuousLinearMap.comp_apply, inTangentCoordinatesL_apply]
+    -- The inner composite has the tangent space at `φ z` as its middle space, so `simp` does not
+    -- rewrite it with `comp_apply`.
+    exact congrArg _ (ContinuousLinearMap.comp_apply ..)
   -- The differential of `φ`, read through `Tz` on the source and `Tw` on the target.
   have h2 := ContMDiffAt.mfderiv (x₀ := (v₀, q₀)) (fun _ ↦ φ) zf
     (hφ.comp contMDiff_snd).contMDiffAt (hzf _) (by simp)
