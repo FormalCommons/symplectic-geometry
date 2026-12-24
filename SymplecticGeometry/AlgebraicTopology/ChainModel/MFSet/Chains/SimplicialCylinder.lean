@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Orientati
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.SimplicialCylinder
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.IncidenceAtZero
+import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.SimplexFace
 
 /-!
 # The prism of a generator in the chains of the MF-set of simplices and their cylinders
@@ -121,6 +122,24 @@ theorem face_prism_atZero_top {n : ℕ} (g : simplicial.{u}.Generator X n)
       inv_cylinderFaceAtZeroIso_apply_coe, fst_cylinderAtZero, simplicialCylinderι₀_iso,
       IsIso.inv_id, CategoryTheory.id_apply, simplicialCylinder_faceIso_zero]
     -- The two sides differ only in the cell, equal by definition, in which `x` is read.
+    rfl
+
+/-- The face of the prism of a generator `g` of degree `n + 1` at the stratum `V × Δ¹` of the
+cylinder, for a stratum `V` of codimension one of its simplex, is the prism of the face of `g`
+at `V`. -/
+theorem face_prism_interval {n : ℕ} (g : simplicial.{u}.Generator X (n + 1))
+    (V : (simplex.{u} g.idx.down).Idx)
+    (hV : (simplicial.{u}.cell g.idx).dim ⊤ = (simplicial.{u}.cell g.idx).dim V + 1) :
+    g.prism.face (interval V) (cylinder_dim_interval_eq_add_one hV) = (g.face V hV).prism :=
+  -- Both prisms have the index `cyl (V.card - 1)`, by definition. As in `face_prism_atZero_top`,
+  -- `x` lies in the cell of either index, so the goal is rewritten with `erw`.
+  Generator.ext rfl fun x => by
+    erw [eqToHom_refl, CategoryTheory.id_apply, face_map_apply, prism_map_apply, prism_map_apply,
+      face_map_apply _ _ hV, simplicialCylinder_faceIso_cyl_interval,
+      cylinderFaceIntervalSimplexIso_def, IsIso.inv_comp, CategoryTheory.comp_apply,
+      inv_cylinderFaceIntervalIso_apply_coe, fst_inv_cylinderSimplexFaceIso_apply,
+      simplicial_faceIso]
+    -- The two sides differ only in how the first projection of `x` is written.
     rfl
 
 end Generator
