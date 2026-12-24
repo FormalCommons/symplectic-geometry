@@ -32,24 +32,23 @@ points of coordinates `(s, t)` are none of them. The domain is therefore
 * its components are the cylinders and the components of the trees
   (`TrajectoryDomain.chainAttachTreesEquiv`); the components of `T ⟨i, (s, t)⟩` are not cylinders,
   and are attached to the cylinder `i` at the point of coordinates `(s, t)`;
-* the punctured domain of the chain and the glued curve of each tree map into its punctured
-  domain, continuously and injectively, compatibly with `cylinderPoint` and `spherePoint`;
+* the glued curve of each tree maps into its punctured domain, continuously and injectively,
+  compatibly with `spherePoint`; the punctured domain of the chain maps into it by
+  `attachTreesInlPunctured`, whose general API applies as it is, since `chainAttachTrees` is an
+  `abbrev`;
 * the mark of `T ⟨i, (s, t)⟩` goes to the point `cylinderPoint i (s, t)`;
 * the images of these maps cover the punctured domain; the image of the chain meets that of a tree
   only at the image of its mark, and the images of two trees are disjoint.
 
 ## Main definitions
 
-* `SymplecticGeometry.Floer.TrajectoryDomain.chainCylindersEquiv`: the components of the chain
-  are its cylinders.
 * `SymplecticGeometry.Floer.TrajectoryDomain.chainAttachPoints`: the points of coordinates in `Z i`
   on the cylinders `i` of the chain, as points of attachment.
 * `SymplecticGeometry.Floer.TrajectoryDomain.chainAttachTrees`: the chain with the trees glued at
   them.
 * `SymplecticGeometry.Floer.TrajectoryDomain.chainAttachTreesEquiv`: its components.
-* `SymplecticGeometry.Floer.TrajectoryDomain.chainAttachTreesInlPunctured`,
-  `SymplecticGeometry.Floer.TrajectoryDomain.chainAttachTreesInrPunctured`: the punctured domain
-  of the chain and the glued curves of the trees in its punctured domain.
+* `SymplecticGeometry.Floer.TrajectoryDomain.chainAttachTreesInrPunctured`: the glued curves of
+  the trees in its punctured domain.
 
 ## Main results
 
@@ -57,12 +56,11 @@ points of coordinates `(s, t)` are none of them. The domain is therefore
   `chainAttachTreesEquiv_inr_notMem_range_cylinders`,
   `attachedIndex_chainAttachTreesEquiv_inr`, `attachmentPoint_chainAttachTreesEquiv_inr`: the
   cylinders, and where the trees are attached.
-* `chainAttachTreesInlPunctured_cylinderPoint`, `chainAttachTreesInrPunctured_mk`: the maps are
-  compatible with `cylinderPoint` and `spherePoint`.
+* `chainAttachTreesInrPunctured_mk`: the maps of the trees are compatible with `spherePoint`.
 * `chainAttachTreesInrPunctured_mk_marking_point_none`: the mark of the tree glued at
   `⟨i, (s, t)⟩` goes to `cylinderPoint i (s, t)`.
-* `range_chainAttachTreesInlPunctured_union_iUnion_range_chainAttachTreesInrPunctured`,
-  `range_chainAttachTreesInlPunctured_inter_range_chainAttachTreesInrPunctured`,
+* `range_attachTreesInlPunctured_union_iUnion_range_chainAttachTreesInrPunctured`,
+  `range_attachTreesInlPunctured_inter_range_chainAttachTreesInrPunctured`,
   `disjoint_range_chainAttachTreesInrPunctured`: the covering, and where the images meet.
 
 All names above are in the namespace `SymplecticGeometry.Floer.TrajectoryDomain`.
@@ -84,32 +82,7 @@ namespace SymplecticGeometry.Floer
 
 namespace TrajectoryDomain
 
-/-- **A domain all of whose components are cylinders has no other special points than `0` and
-`∞`**: a point other than `0` and `∞` of a component is neither a node point nor a mark. -/
-theorem notMem_specialPoints_of_surjective_cylinders (D : TrajectoryDomain)
-    (hD : Function.Surjective D.cylinders) {v : D.V} {z : OnePoint ℂ}
-    (h0 : z ≠ ((0 : ℂ) : OnePoint ℂ)) (hinf : z ≠ ∞) : z ∉ D.marking.specialPoints v := by
-  intro h
-  rcases Marking.mem_specialPoints_iff.1 h with h | ⟨l, hl⟩
-  · rw [flagPointSet_eq_range] at h
-    obtain ⟨e, he⟩ := h
-    have h := D.snd_flagPoint_eq_zero_or_eq_infty (e := e) (hD _) (hD _)
-    rw [he] at h
-    exact h.elim h0 hinf
-  · match l with
-    | 0 => exact h0 (congrArg Sigma.snd ((D.marking_point_zero).symm.trans hl)).symm
-    | 1 => exact hinf (congrArg Sigma.snd ((D.marking_point_one).symm.trans hl)).symm
-
 /-! ### The points of attachment on the chain -/
-
-/-- **The cylinders of the chain**, indexed by `Fin (k + 1)`: all components of `chain k` are
-cylinders (`cylinders_chain_bijective`). -/
-def chainCylindersEquiv (k : ℕ) : Fin (k + 1) ≃ (chain k).V :=
-  (finCongr (by rw [length_chain])).trans (Equiv.ofBijective _ (cylinders_chain_bijective k))
-
-theorem chainCylindersEquiv_apply (k : ℕ) (i : Fin (k + 1)) :
-    chainCylindersEquiv k i = (chain k).cylinders (Fin.cast (by rw [length_chain]) i) :=
-  (rfl)
 
 variable {k : ℕ} (Z : Fin (k + 1) → Finset (ℝ × AddCircle (1 : ℝ)))
 
@@ -133,9 +106,7 @@ def chainAttachPoints : (chain k).AttachPoints (Fintype.card ((i : Fin (k + 1)) 
       rintro ⟨i, p, hp⟩ ⟨j, q, hq⟩ h
       obtain ⟨h1, h2⟩ := Sigma.mk.inj_iff.1 h
       obtain rfl := (chainCylindersEquiv k).injective h1
-      have h3 := congrArg OnePoint.cylinderCoord (eq_of_heq h2)
-      simp only [OnePoint.cylinderCoord_coe, Complex.cylinderCoord_cylinderExp] at h3
-      subst h3
+      obtain rfl := Complex.cylinderExp_injective (OnePoint.coe_injective (eq_of_heq h2))
       rfl
     exact (Fintype.equivFin _).symm.injective (key _ _ h)
 
@@ -229,8 +200,16 @@ theorem attachedCylinder_chainAttachTreesEquiv_inr (x : (i : Fin (k + 1)) × Z i
   rw [chainAttachTreesEquiv_inr_symm]
   refine ((chain k).attachedCylinder_attachTrees_inr (chainAttachPoints Z) (chainTrees Z T) a
     w).trans ?_
-  rw [chainAttachPoints_point, chainCylindersEquiv_apply, attachedCylinder_cylinders]
-  rfl
+  rw [chainAttachPoints_point, chainCylindersEquiv_apply, attachedCylinder_cylinders,
+    chainAttachTreesEquiv, Equiv.trans_apply, Equiv.sumCongr_apply, Sum.map_inl,
+    chainCylindersEquiv_apply]
+
+/-- **The cylinder `i` of the chain is its own cylinder** in the domain of a bubbling limit. -/
+@[simp]
+theorem attachedCylinder_chainAttachTreesEquiv_inl (i : Fin (k + 1)) :
+    (chainAttachTrees Z T).attachedCylinder (chainAttachTreesEquiv Z T (.inl i)) =
+      chainAttachTreesEquiv Z T (.inl i) := by
+  rw [← cylinders_chainAttachTrees, attachedCylinder_cylinders]
 
 /-- **The tree glued at `⟨i, p⟩` is attached at the point of coordinates `p`** of the
 cylinder `i`. -/
@@ -242,34 +221,6 @@ theorem attachmentPoint_chainAttachTreesEquiv_inr (x : (i : Fin (k + 1)) × Z i)
   rw [chainAttachTreesEquiv_inr_symm]
   exact (chain k).attachmentPoint_attachTrees_inr_of_mem_range (chainAttachPoints Z)
     (chainTrees Z T) a ((cylinders_chain_bijective k).2 _) w
-
-/-! ### The punctured domain of the chain -/
-
-/-- **The punctured domain of the chain in that of the domain of a bubbling limit.** -/
-def chainAttachTreesInlPunctured : (chain k).punctured → (chainAttachTrees Z T).punctured :=
-  (chain k).attachTreesInlPunctured (chainAttachPoints Z) (chainTrees Z T)
-
-theorem chainAttachTreesInlPunctured_def : chainAttachTreesInlPunctured Z T =
-    (chain k).attachTreesInlPunctured (chainAttachPoints Z)
-      (chainTrees Z T) :=
-  (rfl)
-
-/-- The map of punctured domains from the chain is injective. -/
-theorem chainAttachTreesInlPunctured_injective :
-    Function.Injective (chainAttachTreesInlPunctured Z T) :=
-  (chain k).attachTreesInlPunctured_injective _ _
-
-/-- The map of punctured domains from the chain is continuous. -/
-@[fun_prop]
-theorem continuous_chainAttachTreesInlPunctured : Continuous (chainAttachTreesInlPunctured Z T) :=
-  (chain k).continuous_attachTreesInlPunctured _ _
-
-/-- **The map of punctured domains from the chain is compatible with `cylinderPoint`.** -/
-@[simp]
-theorem chainAttachTreesInlPunctured_cylinderPoint (i : Fin (k + 1)) (p : ℝ × ℝ) :
-    chainAttachTreesInlPunctured Z T ((chain k).cylinderPoint (Fin.cast (by rw [length_chain]) i) p)
-      = (chainAttachTrees Z T).cylinderPoint (Fin.cast (by rw [length_chainAttachTrees]) i) p := by
-  rw [chainAttachTreesInlPunctured_def, attachTreesInlPunctured_cylinderPoint, Fin.cast_cast]
 
 /-! ### The glued curves of the trees -/
 
@@ -349,14 +300,16 @@ coordinates `x.2` of the cylinder `x.1`, under the map from the chain. -/
 private theorem chainAttachTreesInrPunctured_mk_marking_point_none_aux
     (x : (i : Fin (k + 1)) × Z i) :
     chainAttachTreesInrPunctured Z T x (Quotient.mk _ ((T x).marking.point none)) =
-      chainAttachTreesInlPunctured Z T ⟨Quotient.mk _ ⟨chainCylindersEquiv k x.1,
-        ((Complex.cylinderExp x.2.val : ℂ) : OnePoint ℂ)⟩,
-        (chain k).mk_coe_mem_punctured _ (Complex.cylinderExp_ne_zero _)⟩ :=
+      (chain k).attachTreesInlPunctured (chainAttachPoints Z) (chainTrees Z T)
+        ⟨Quotient.mk _ ⟨chainCylindersEquiv k x.1,
+          ((Complex.cylinderExp x.2.val : ℂ) : OnePoint ℂ)⟩,
+          (chain k).mk_coe_mem_punctured _ (Complex.cylinderExp_ne_zero _)⟩ :=
   chainAttachTreesInrPunctured_induction Z T
     (fun _ x f ↦ f (Quotient.mk _ ((T x).marking.point none)) =
-      chainAttachTreesInlPunctured Z T ⟨Quotient.mk _ ⟨chainCylindersEquiv k x.1,
-        ((Complex.cylinderExp x.2.val : ℂ) : OnePoint ℂ)⟩,
-        (chain k).mk_coe_mem_punctured _ (Complex.cylinderExp_ne_zero _)⟩)
+      (chain k).attachTreesInlPunctured (chainAttachPoints Z) (chainTrees Z T)
+        ⟨Quotient.mk _ ⟨chainCylindersEquiv k x.1,
+          ((Complex.cylinderExp x.2.val : ℂ) : OnePoint ℂ)⟩,
+          (chain k).mk_coe_mem_punctured _ (Complex.cylinderExp_ne_zero _)⟩)
     (fun a ↦ (chain k).attachTreesInrPunctured_mk_marking_point_none (chainAttachPoints Z)
       (chainTrees Z T) a) x
 
@@ -366,8 +319,10 @@ theorem chainAttachTreesInrPunctured_mk_marking_point_none (x : (i : Fin (k + 1)
     chainAttachTreesInrPunctured Z T x (Quotient.mk _ ((T x).marking.point none)) =
       (chainAttachTrees Z T).cylinderPoint (Fin.cast (by rw [length_chainAttachTrees]) x.1)
         (s, t) := by
-  rw [chainAttachTreesInrPunctured_mk_marking_point_none_aux,
-    ← chainAttachTreesInlPunctured_cylinderPoint]
+  have h := (chain k).attachTreesInlPunctured_cylinderPoint (chainAttachPoints Z)
+    (chainTrees Z T) (Fin.cast (by rw [length_chain]) x.1) (s, t)
+  rw [Fin.cast_cast] at h
+  rw [chainAttachTreesInrPunctured_mk_marking_point_none_aux, ← h]
   congr 1
   ext1
   rw [coe_cylinderPoint, ← hst, chainCylindersEquiv_apply]
@@ -376,9 +331,9 @@ theorem chainAttachTreesInrPunctured_mk_marking_point_none (x : (i : Fin (k + 1)
 
 /-- **The punctured domain of the domain of a bubbling limit** is covered by the punctured domain
 of the chain and the glued curves of the trees. -/
-theorem range_chainAttachTreesInlPunctured_union_iUnion_range_chainAttachTreesInrPunctured :
-    range (chainAttachTreesInlPunctured Z T) ∪ ⋃ x, range (chainAttachTreesInrPunctured Z T x) =
-      univ := by
+theorem range_attachTreesInlPunctured_union_iUnion_range_chainAttachTreesInrPunctured :
+    range ((chain k).attachTreesInlPunctured (chainAttachPoints Z) (chainTrees Z T)) ∪
+      ⋃ x, range (chainAttachTreesInrPunctured Z T x) = univ := by
   simp_rw [range_chainAttachTreesInrPunctured]
   rw [(Fintype.equivFin _).surjective.iUnion_comp
     (fun a ↦ range ((chain k).attachTreesInrPunctured (chainAttachPoints Z)
@@ -387,13 +342,15 @@ theorem range_chainAttachTreesInlPunctured_union_iUnion_range_chainAttachTreesIn
 
 /-- **The punctured domain of the chain and the glued curve of a tree meet only at the image of
 the mark of the tree.** -/
-theorem range_chainAttachTreesInlPunctured_inter_range_chainAttachTreesInrPunctured
+theorem range_attachTreesInlPunctured_inter_range_chainAttachTreesInrPunctured
     (x : (i : Fin (k + 1)) × Z i) :
-    range (chainAttachTreesInlPunctured Z T) ∩ range (chainAttachTreesInrPunctured Z T x) =
+    range ((chain k).attachTreesInlPunctured (chainAttachPoints Z) (chainTrees Z T)) ∩
+      range (chainAttachTreesInrPunctured Z T x) =
       {chainAttachTreesInrPunctured Z T x (Quotient.mk _ ((T x).marking.point none))} :=
   chainAttachTreesInrPunctured_induction Z T
-    (fun _ x f ↦ range (chainAttachTreesInlPunctured Z T) ∩ range f =
-      {f (Quotient.mk _ ((T x).marking.point none))})
+    (fun _ x f ↦
+      range ((chain k).attachTreesInlPunctured (chainAttachPoints Z) (chainTrees Z T)) ∩
+        range f = {f (Quotient.mk _ ((T x).marking.point none))})
     (fun a ↦ ((chain k).range_attachTreesInlPunctured_inter_range_attachTreesInrPunctured
       (chainAttachPoints Z) (chainTrees Z T) a).trans (congrArg _
         ((chain k).attachTreesInrPunctured_mk_marking_point_none (chainAttachPoints Z)
