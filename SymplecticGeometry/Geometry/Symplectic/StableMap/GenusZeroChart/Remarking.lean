@@ -43,6 +43,10 @@ with its marks, `remarkMove` is the identity (`StableCurve.remarkMove_markSectio
 * `SymplecticGeometry.StableCurve.genusZeroRemarkPair r`: a pair of a point of the base and a
   tuple of points of the smooth locus of the chart, read in `Moduli (Fin 2 ⊕ Fin r)` and
   `curveSmoothLocus (Fin 2 ⊕ Fin r)`.
+* `SymplecticGeometry.StableCurve.genusZeroRemarkTreeIso`: an isomorphism from `genusZeroTree b`
+  with its auxiliary marks moved onto `genusZeroTree` of the new base point.
+* `SymplecticGeometry.StableCurve.genusZeroRemarkIso`: the arrow from the curve over `b` with
+  auxiliary marks at `x` to the curve over the new base point.
 * `SymplecticGeometry.StableCurve.genusZeroRemarking r b₀`: a remarking of the genus-zero chart
   at `b₀`.
 
@@ -143,36 +147,6 @@ theorem mem_newMarkPositions_genusZeroChart_iff
     ((remodelHomeomorph _ _).symm.injective.of_comp_iff y).symm
     (forall₂_congr fun _ _ ↦ not_congr (Subtype.ext_iff.trans
       (Eq.congr_right (coe_markSectionSmoothLocus _ _)))))
-
-/-- The total space of the genus-zero chart lies over `b` exactly when its point of
-`Moduli (Option (Fin 2 ⊕ Fin r))` lies over `b` read in `Moduli (Fin 2 ⊕ Fin r)`. -/
-theorem genusZeroChart_proj_eq_iff {w : (genusZeroChart r).X} {b : (genusZeroChart r).B} :
-    (genusZeroChart r).family.proj w = b ↔
-      proj Fact.out w =
-        (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) (Moduli (Fin 2 ⊕ Fin r))).symm b := by
-  rw [genusZeroChart_family, genusZeroNodalCurveFamily_proj]
-  exact ((remodelHomeomorph _ (Moduli (Fin 2 ⊕ Fin r))).eq_symm_apply).symm
-
-/-- The inclusion of the smooth locus of the genus-zero chart is the inclusion of
-`curveSmoothLocus (Fin 2 ⊕ Fin r)`. -/
-theorem genusZeroChart_incl_apply (y : (genusZeroChart r).Y) :
-    (genusZeroChart r).family.incl y =
-      ((remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r)
-        (curveSmoothLocus (Fin 2 ⊕ Fin r))).symm y :
-        Moduli (Option (Fin 2 ⊕ Fin r))) := by
-  rw [genusZeroChart_family, genusZeroNodalCurveFamily_incl]
-  -- `curveSmoothLocus` is reducibly the subtype that the right side is written with.
-  rfl
-
-/-- A point of the smooth locus of the genus-zero chart lies over `b` exactly when its point of
-`curveSmoothLocus (Fin 2 ⊕ Fin r)` lies over `b` read in `Moduli (Fin 2 ⊕ Fin r)`. -/
-theorem genusZeroChart_proj_incl_eq_iff {y : (genusZeroChart r).Y} {b : (genusZeroChart r).B} :
-    (genusZeroChart r).family.proj ((genusZeroChart r).family.incl y) = b ↔
-      proj Fact.out ((remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r)
-          (curveSmoothLocus (Fin 2 ⊕ Fin r))).symm y : Moduli (Option (Fin 2 ⊕ Fin r))) =
-        (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) (Moduli (Fin 2 ⊕ Fin r))).symm b := by
-  rw [genusZeroChart_family, genusZeroNodalCurveFamily_proj, genusZeroNodalCurveFamily_incl]
-  exact ((remodelHomeomorph _ (Moduli (Fin 2 ⊕ Fin r))).eq_symm_apply).symm
 
 /-- At a point `b` with its own auxiliary marks, the pair reads as the point with the values of
 the sections of the marks `inr j` of `Moduli (Fin 2 ⊕ Fin r)`. -/
@@ -365,7 +339,7 @@ def genusZeroRemarking (b₀ : (genusZeroChart r).B) : (genusZeroChart r).Remark
       have hw : proj Fact.out (fiberHomeomorph (isStable_genusZeroTree b) (Quotient.mk _ z) :
           Moduli (Option (Fin 2 ⊕ Fin r))) = (genusZeroRemarkPair r
             (b, (genusZeroChart r).normalizationLift b ∘ x)).1 :=
-        (show proj Fact.out _ = _ from (fiberHomeomorph _ (Quotient.mk _ z)).property).trans hb
+        (fiberHomeomorph _ (Quotient.mk _ z)).property.trans hb
       refine (coe_fibreHomeomorph_genusZeroRemarkIso hx hC' z).trans ?_
       refine Eq.trans ?_ (congrArg (remarkMove Fact.out (genusZeroRemarkPair r
         (b, (genusZeroChart r).normalizationLift b ∘ x)))
