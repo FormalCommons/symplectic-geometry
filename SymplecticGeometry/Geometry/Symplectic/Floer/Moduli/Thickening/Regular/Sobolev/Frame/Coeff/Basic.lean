@@ -177,6 +177,24 @@ theorem zeroOrderCoeff_apply (z : ℝ × ℝ) (a : F) :
           (x.cylinderFrozenDeriv i z cov (Φ z a))) :=
   (rfl)
 
+/-- **The coefficient of order zero has period one in `t`**, since the frame, the map, the
+structure and the Hamiltonian of the flow line, and the frozen perturbation field have period
+one. -/
+@[simp]
+theorem zeroOrderCoeff_add_one (s t : ℝ) :
+    Φ.zeroOrderCoeff cov (s, t + 1) = Φ.zeroOrderCoeff cov (s, t) := by
+  have hL : Φ.toEquiv (s, t + 1) = Φ.toEquiv (s, t) :=
+    ContinuousLinearEquiv.ext <| funext fun v ↦ by simp only [toEquiv_apply, apply_add_one]
+  refine ContinuousLinearMap.ext fun v ↦ ?_
+  have hD := SmoothTwoForm.floerLinearization_mk_add_period ω cov
+    (J := fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y) (Ks := fun _ _ ↦ 0)
+    (Kt := σ.flowLineHamiltonian (x.flowLine i)) (u := fun z' ↦ x.u (x.domain.cylinderPoint i z'))
+    (ξ := fun w ↦ Φ w v) (T := 1) (fun s t ↦ by rw [x.domain.cylinderPoint_add_one])
+    (fun s t ↦ by rw [apply_add_one]) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+    (fun s t ↦ σ.flowLineHamiltonian_add_one _ s t) s t
+  rw [zeroOrderCoeff_apply, zeroOrderCoeff_apply, hL, hD, cylinderFrozenDeriv_add_one,
+    apply_add_one, x.domain.cylinderPoint_add_one i s t]
+
 /-- **The coefficient field of a cylinder frame for a connection.** For a connection `cov` on
 `TM`, with `D` Tau Ceti's covariant linearization of the Floer operator for the structure and
 the Hamiltonian of the flow line `x.flowLine i`, along the cylinder, and `Z` the covariant
@@ -287,22 +305,12 @@ theorem apply_frameCoeffOf_jet {ζ : ℝ × ℝ → F} {z : ℝ × ℝ} (hζ : D
   rw [StripSobolev.jet_apply, ← hs.deriv, ← ht.deriv]
   exact Φ.apply_frameCoeffOf cov hs.differentiableAt ht.differentiableAt
 
-/-- **The coefficient field has period one in `t`**, since the frame, the map, the structure and
-the Hamiltonian of the flow line, and the frozen perturbation field have period one. -/
+/-- **The coefficient field has period one in `t`**, since its coefficient of order zero has
+(`CylinderFrame.zeroOrderCoeff_add_one`). -/
 @[simp]
 theorem frameCoeffOf_add_one (s t : ℝ) :
     Φ.frameCoeffOf cov (s, t + 1) = Φ.frameCoeffOf cov (s, t) := by
-  have hL : Φ.toEquiv (s, t + 1) = Φ.toEquiv (s, t) :=
-    ContinuousLinearEquiv.ext <| funext fun v ↦ by simp only [toEquiv_apply, apply_add_one]
-  refine ContinuousLinearMap.ext fun v ↦ ?_
-  have hD := SmoothTwoForm.floerLinearization_mk_add_period ω cov
-    (J := fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y) (Ks := fun _ _ ↦ 0)
-    (Kt := σ.flowLineHamiltonian (x.flowLine i)) (u := fun z' ↦ x.u (x.domain.cylinderPoint i z'))
-    (ξ := fun w ↦ Φ w v.1) (T := 1) (fun s t ↦ by rw [x.domain.cylinderPoint_add_one])
-    (fun s t ↦ by rw [apply_add_one]) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
-    (fun s t ↦ σ.flowLineHamiltonian_add_one _ s t) s t
-  rw [frameCoeffOf_apply, frameCoeffOf_apply, hL, hD, cylinderFrozenDeriv_add_one, apply_add_one,
-    x.domain.cylinderPoint_add_one i s t]
+  rw [frameCoeffOf_def, frameCoeffOf_def, zeroOrderCoeff_add_one]
 
 /-! ### The coefficient field for a chosen torsion-free connection -/
 
