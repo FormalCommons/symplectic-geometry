@@ -391,16 +391,10 @@ noncomputable def pushforwardCompSheafRestrictIsoRestrictPreimage :
   Functor.sheafPushforwardContinuousComp' (F := U.isOpenEmbedding_ofHomVal.functor)
     (G := Opens.map f)
     (NatIso.ofComponents (fun V ↦ eqToIso (by
-      ext x
+      ext1
       simp only [Functor.comp_obj, IsOpenMap.coe_functor_obj, Opens.map_coe]
-      constructor
-      · rintro ⟨v, hv, hvx⟩
-        refine ⟨⟨x, ?_⟩, ?_, rfl⟩
-        · exact (congrArg (· ∈ U) hvx).mp v.property
-        · convert hv using 0
-          exact iff_of_eq (congrArg (· ∈ V) (Subtype.ext hvx.symm))
-      · rintro ⟨y, hy, rfl⟩
-        exact ⟨_, hy, rfl⟩)) (by intros; rfl)) A _ _ _ ≪≫
+      exact (Set.image_val_preimage_restrictPreimage (f := f) (t := (U : Set Y))
+        (u := (V : Set U))).symm)) (by intros; rfl)) A _ _ _ ≪≫
     (Functor.sheafPushforwardContinuousComp _ _ A _ _ _).symm
 
 /-- On an open `V` of `U`, the isomorphism `pushforwardCompSheafRestrictIsoRestrictPreimage` at a
