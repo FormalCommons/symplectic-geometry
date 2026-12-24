@@ -146,7 +146,9 @@ complexes of `R`-modules, and these maps commute with those induced by continuou
 * `SymplecticGeometry.MFSet.chainsPushforward_f_chainsLof`,
   `SymplecticGeometry.MFSet.chainsPushforward_id`,
   `SymplecticGeometry.MFSet.chainsPushforward_comp`: the map of chains over `R` induced by a
-  morphism of MF-sets on the summand of a generator, and its functoriality.
+  morphism of MF-sets on the summand of a generator, and its functoriality; on elements, see
+  `SymplecticGeometry.MFSet.chainsPushforward_f_chainsLof_apply` and
+  `SymplecticGeometry.MFSet.chainsPushforward_f_tmul_intChainsLof`.
 * `SymplecticGeometry.MFSet.chainsMap_comp_chainsPushforward`: the maps of chains induced by
   morphisms of MF-sets are natural in continuous maps of the space.
 
@@ -249,6 +251,18 @@ theorem faceCoeff_def (i : Y.ι) (s : (Y.cell i).Idx)
       ((Y.cell i).incidence (lt_top_iff_ne_top.mpr (by rintro rfl; omega)) hs).trans
         (Y.faceOrientationEquiv i s) :=
   (rfl)
+
+/-- `SymplecticGeometry.MFSet.faceCoeff` evaluated: the incidence map from `⊤` to `s`, then the
+inverse of the transport of orientations from the face of `Y.cell i` at `s`, then the transport
+of orientations along the face identification `Y.faceIso i s`. -/
+theorem faceCoeff_apply (i : Y.ι) (s : (Y.cell i).Idx)
+    (hs : (Y.cell i).dim ⊤ = (Y.cell i).dim s + 1) (hsl : s < ⊤)
+    (z : (Y.cell i).orientation ⊤) :
+    Y.faceCoeff i s hs z = PLCell.Iso.orientationEquiv (Y.faceIso i s)
+      (Y.faceIso i s).idxIso.map_top
+      (((Y.cell i).faceOrientationEquiv s ⊤).symm ((Y.cell i).incidence hsl hs z)) := by
+  rw [faceCoeff_def, faceOrientationEquiv_def]
+  exact (LinearEquiv.trans_apply _).trans (LinearEquiv.trans_apply _)
 
 namespace Generator
 
@@ -1095,19 +1109,8 @@ theorem orientationEquiv_faceCoeff (f : Y ⟶ Z) (i : Y.ι) (s : (Y.cell i).Idx)
         (PLCell.Iso.orientationEquiv (f.iso i) (PLCell.Iso.idxIso _).map_top z) := by
   have hsl : s < ⊤ := lt_top_iff_ne_top.mpr (by rintro rfl; omega)
   have hsl' : (f.iso i).idxIso s < ⊤ := lt_top_iff_ne_top.mpr (by rintro h; rw [h] at hs'; omega)
-  have h₁ : Y.faceCoeff i s hs z = PLCell.Iso.orientationEquiv (Y.faceIso i s)
-      (Y.faceIso i s).idxIso.map_top
-      (((Y.cell i).faceOrientationEquiv s ⊤).symm ((Y.cell i).incidence hsl hs z)) := by
-    rw [faceCoeff_def, faceOrientationEquiv_def]
-    exact (LinearEquiv.trans_apply _).trans (LinearEquiv.trans_apply _)
-  have h₂ : ∀ w, Z.faceCoeff (f.map i) ((f.iso i).idxIso s) hs' w =
-      PLCell.Iso.orientationEquiv (Z.faceIso (f.map i) ((f.iso i).idxIso s))
-        (Z.faceIso (f.map i) ((f.iso i).idxIso s)).idxIso.map_top
-        (((Z.cell (f.map i)).faceOrientationEquiv ((f.iso i).idxIso s) ⊤).symm
-          ((Z.cell (f.map i)).incidence hsl' hs' w)) := fun w => by
-    rw [faceCoeff_def, faceOrientationEquiv_def]
-    exact (LinearEquiv.trans_apply _).trans (LinearEquiv.trans_apply _)
-  rw [h₁, h₂, PLCell.Iso.orientationEquiv_comp_apply,
+  rw [faceCoeff_apply _ _ _ hsl, faceCoeff_apply _ _ _ hsl',
+    PLCell.Iso.orientationEquiv_comp_apply,
     PLCell.Iso.orientationEquiv_comp_apply,
     ← PLCell.Iso.orientationEquiv_incidence (f.iso i) rfl (PLCell.Iso.idxIso _).map_top hsl hs
       hsl' hs']
@@ -1234,14 +1237,7 @@ theorem intDifferential_comp_intChainsPushforward (f : Y ⟶ Z) (n : ℕ) :
   let e : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} ≃
       {s : (Z.cell (f.map g.idx)).Idx //
         (Z.cell (f.map g.idx)).dim ⊤ = (Z.cell (f.map g.idx)).dim s + 1} :=
-    { toFun s := ⟨(f.iso g.idx).idxIso s.val, by rw [htop, hdim]; exact s.property⟩
-      invFun t := ⟨(f.iso g.idx).idxIso.symm t.val, by
-        have := hdim ((f.iso g.idx).idxIso.symm t.val)
-        rw [OrderIso.apply_symm_apply] at this
-        have := t.property
-        omega⟩
-      left_inv s := Subtype.ext ((f.iso g.idx).idxIso.symm_apply_apply s.val)
-      right_inv t := Subtype.ext ((f.iso g.idx).idxIso.apply_symm_apply t.val) }
+    (f.iso g.idx).idxIso.toEquiv.subtypeEquiv fun s => by rw [OrderIso.coe_toEquiv, htop, hdim]
   refine (finsum_comp_equiv e).symm.trans (finsum_congr fun s => ?_)
   have h1 := intChainsLof_face_pushforward f g s.val s.property (s' := (e s).val) rfl
     (e s).property z
@@ -1386,6 +1382,22 @@ theorem chainsPushforward_f_chainsLof_apply (f : Y ⟶ Z) {n : ℕ} (g : Y.Gener
         ((PLCell.Iso.orientationEquiv (f.iso g.idx)
           (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R x) :=
   LinearMap.congr_fun (chainsPushforward_f_chainsLof R f g) x
+
+variable (R) in
+/-- The map of chains over `R` induced by a morphism of MF-sets `f` sends `r ⊗ z`, for `z` in
+the summand over `ℤ` of a generator `g`, to `r ⊗ z'`, where `z'` is the transport of `z` along
+`f.iso g.idx`, in the summand of the image of `g` under `f`. -/
+@[simp]
+theorem chainsPushforward_f_tmul_intChainsLof (f : Y ⟶ Z) {n : ℕ} (g : Y.Generator X n) (r : R)
+    (z : (Y.cell g.idx).orientation ⊤) :
+    ((chainsPushforward X R f).f n).hom
+        (r ⊗ₜ[ℤ, algebraMap ℤ R] Y.intChainsLof g z : (Y.chains X R).X n) =
+      (r ⊗ₜ[ℤ, algebraMap ℤ R] Z.intChainsLof (g.pushforward f)
+        (PLCell.Iso.orientationEquiv (f.iso g.idx) (PLCell.Iso.idxIso _).map_top z) :
+          (Z.chains X R).X n) := by
+  rw [← chainsLof_tmul, ← chainsLof_tmul, chainsPushforward_f_chainsLof_apply,
+    LinearMap.baseChange_tmul]
+  rfl
 
 variable (Y X R) in
 /-- The map of chains over `R` induced by the identity of an MF-set is the identity. -/
