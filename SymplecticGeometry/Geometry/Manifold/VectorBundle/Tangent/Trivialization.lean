@@ -113,10 +113,9 @@ end TangentBundle
 
 namespace SymplecticGeometry
 
-open Filter
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {I : ModelWithCorners ℝ E E}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold I 1 M]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I 1 M]
 
 /-- **The derivative of `t (1, 0) + Φ (t (0, 1))`, read in a trivialization.** Let `γ` be a curve
 in `M` continuous at `0`, `Φ τ` an endomorphism of the tangent space at `γ τ` whose expression in
