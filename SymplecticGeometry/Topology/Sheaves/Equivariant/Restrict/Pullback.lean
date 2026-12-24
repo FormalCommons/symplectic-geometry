@@ -25,20 +25,24 @@ The restriction to `W` of `p^* F'` and the pullback along `p_W` of the restricti
 equivariant (`IsHom.restrict_pullbackCompIsoOfComm_hom_app` with `Z = W'`, and its inverse). It
 thus induces an isomorphism of the sheaves of invariant sections of the pushforwards of both
 along the restriction `W ⟶ U` of `p ≫ q` (`invariantPushforwardRestrictPullbackIso`), a map that
-is `p_W` followed by the restriction `W' ⟶ U` of `q`.
+is `p_W` followed by the restriction `W' ⟶ U` of `q`. On sections it is that identification
+(`coe_invariantPushforwardObjEquiv_invariantPushforwardRestrictPullbackIso_hom_app_apply`).
 
-When `π` is onto and `p` is a surjective open map whose fibres are orbits of the kernel of `π`,
-so is `p_W` (Mathlib's `Set.restrictPreimage_surjective` and `IsOpenMap.restrictPreimage`, and
-`TopCat.exists_restrictAction_eq_of_restrictPreimage_apply_eq`), and
-`invariantPushforwardPullbackCompIso` restricts to `U`
-(`sheafRestrict_mapIso_invariantPushforwardPullbackCompIso_trans`): read through
+The morphism `toInvariantPushforwardPullbackComp` restricts to `U`
+(`sheafRestrict_map_toInvariantPushforwardPullbackComp_comp`): read through
 `sheafRestrictInvariantPushforwardIso` on both sides, and followed by
-`invariantPushforwardRestrictPullbackIso`, the restriction to `U` of the isomorphism for `p` and
-`q` is the isomorphism for `p_W` and `W' ⟶ U`. As in
+`invariantPushforwardRestrictPullbackIso`, the restriction to `U` of the morphism for `p` and `q`
+is the morphism for `p_W` and `W' ⟶ U`. As in
 `toInvariantPushforwardPullbackComp_comp_toInvariantPushforwardPullbackComp`, both sides are
 compared on sections, where they send an invariant section of `F'` to its image under the units
 of the pullbacks along the two sides of the square
 (`TopCat.Sheaf.pullbackCompIsoOfComm_hom_app_hom_app_pullbackPushforwardUnit_app_apply`).
+
+When `π` is onto and `p` is a surjective open map whose fibres are orbits of the kernel of `π`,
+so is `p_W` (Mathlib's `Set.restrictPreimage_surjective` and `IsOpenMap.restrictPreimage`, and
+`TopCat.exists_restrictAction_eq_of_restrictPreimage_apply_eq`), and the same holds for
+`invariantPushforwardPullbackCompIso`, whose forward map is that morphism
+(`sheafRestrict_mapIso_invariantPushforwardPullbackCompIso_trans`).
 -/
 
 public section
@@ -101,14 +105,113 @@ theorem invariantPushforwardRestrictPullbackIso_inv :
           (mapsTo_map_obj_of_apply_eq q hq U)) :=
   invariantPushforwardMapIso_inv _ _ _ _
 
+/-- On sections over an open `V` of `U`, read through `invariantPushforwardObjEquiv` on both
+sides, `invariantPushforwardRestrictPullbackIso` is the identification
+`TopCat.Sheaf.pullbackCompIsoOfComm` of the restriction of `p^* F'` to `(p ≫ q)⁻¹ U` with the
+pullback along `(p ≫ q)⁻¹ U ⟶ q⁻¹ U` of the restriction of `F'` to `q⁻¹ U`. -/
+theorem coe_invariantPushforwardObjEquiv_invariantPushforwardRestrictPullbackIso_hom_app_apply
+    (V : Opens U)
+    (s : (invariantPushforward (((e'.comap π).pullback p hp).restrict _
+        (mapsTo_map_obj_of_apply_eq _ (comp_apply_eq_comp_apply π p q hp hq) U))
+        (U.ofHomRestrictPreimage (p ≫ q))
+        (restrictPreimage_restrictAction_apply _ (comp_apply_eq_comp_apply π p q hp hq)
+          U)).obj.obj (op V)) :
+    (((((e'.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).comap π).pullback _
+        (restrictPreimage_restrictAction_comp_apply hp _
+          (mapsTo_map_obj_of_apply_eq q hq U))).invariantPushforwardObjEquiv
+        (((Opens.map q).obj U).ofHomRestrictPreimage p ≫ U.ofHomRestrictPreimage q)
+        (comp_apply_eq_comp_apply π _ _
+          (restrictPreimage_restrictAction_comp_apply hp _ (mapsTo_map_obj_of_apply_eq q hq U))
+          (restrictPreimage_restrictAction_apply q hq U)) V)
+        ((invariantPushforwardRestrictPullbackIso hp hq U e').hom.hom.app (op V) s)).val =
+      ((Sheaf.pullbackCompIsoOfComm _
+          (ofHom_subtypeVal_comp p (Set.mapsTo_preimage p ((Opens.map q).obj U : Set Y')))).hom.app
+          F').hom.app (op ((Opens.map (U.ofHomRestrictPreimage (p ≫ q))).obj V))
+        ((((e'.comap π).pullback p hp).restrict _
+          (mapsTo_map_obj_of_apply_eq _ (comp_apply_eq_comp_apply π p q hp hq)
+            U)).invariantPushforwardObjEquiv (U.ofHomRestrictPreimage (p ≫ q))
+          (restrictPreimage_restrictAction_apply _ (comp_apply_eq_comp_apply π p q hp hq) U) V
+          s).val := by
+  rw [invariantPushforwardRestrictPullbackIso_hom]
+  exact coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply
+    (U.ofHomRestrictPreimage (p ≫ q)) _
+    (IsHom.restrict_pullbackCompIsoOfComm_hom_app hp e' _ (mapsTo_map_obj_of_apply_eq q hq U)) V _
+
+/-- Restricting `toInvariantPushforwardPullbackComp` to an open `U` of `X`: read through
+`sheafRestrictInvariantPushforwardIso` on both sides, and followed on the left by
+`invariantPushforwardRestrictPullbackIso`, the restriction to `U` of the morphism for `p` and `q`
+is the morphism for their restrictions `(p ≫ q)⁻¹ U ⟶ q⁻¹ U` and `q⁻¹ U ⟶ U`, with the restricted
+actions and the restriction of `F'` to `q⁻¹ U`. -/
+@[reassoc]
+theorem sheafRestrict_map_toInvariantPushforwardPullbackComp_comp :
+    U.sheafRestrict.map (toInvariantPushforwardPullbackComp e' π p hp q hq) ≫
+        (((e'.comap π).pullback p hp).sheafRestrictInvariantPushforwardIso (p ≫ q)
+          (comp_apply_eq_comp_apply π p q hp hq) U).hom ≫
+        (invariantPushforwardRestrictPullbackIso hp hq U e').hom =
+      (e'.sheafRestrictInvariantPushforwardIso q hq U).hom ≫
+        toInvariantPushforwardPullbackComp (e'.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)) π
+          (((Opens.map q).obj U).ofHomRestrictPreimage p)
+          (restrictPreimage_restrictAction_comp_apply hp _ (mapsTo_map_obj_of_apply_eq q hq U))
+          (U.ofHomRestrictPreimage q) (restrictPreimage_restrictAction_apply q hq U) := by
+  -- on sections, both sides send an invariant section `t` of `F'` to its image under the units of
+  -- the pullbacks along the two sides of the square `i_W ≫ p = p_W ≫ i_W'`
+  refine Sheaf.hom_ext (NatTrans.ext (funext fun ⟨V⟩ ↦ ConcreteCategory.ext_apply fun s ↦ ?_))
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
+  -- the middle objects of the composite on the right agree only up to unfolding `Opens.map`, so
+  -- `rw` cannot split it; `refine` unifies them
+  refine (ConcreteCategory.comp_apply _ _ s).trans
+    (Eq.trans ?_ (ConcreteCategory.comp_apply _ _ s).symm)
+  apply ((((e'.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).comap π).pullback _
+    (restrictPreimage_restrictAction_comp_apply hp _
+      (mapsTo_map_obj_of_apply_eq q hq U))).invariantPushforwardObjEquiv
+    (((Opens.map q).obj U).ofHomRestrictPreimage p ≫ U.ofHomRestrictPreimage q)
+    (comp_apply_eq_comp_apply π _ _
+      (restrictPreimage_restrictAction_comp_apply hp _ (mapsTo_map_obj_of_apply_eq q hq U))
+      (restrictPreimage_restrictAction_apply q hq U)) V).injective
+  refine Subtype.ext ?_
+  rw [ConcreteCategory.comp_apply,
+    coe_invariantPushforwardObjEquiv_invariantPushforwardRestrictPullbackIso_hom_app_apply,
+    coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardIso_hom_app_apply,
+    Opens.eqToHom_sheafRestrict_obj_obj_obj'_apply, Opens.sheafRestrict_map_hom_app]
+  -- `s`, a section of the restriction to `U`, is a section of `q_* F'` over the image of `V`
+  -- only up to unfolding `Opens.sheafRestrict`, so `rw` cannot use the section lemma here
+  refine (congrArg _ (congrArg _ (congrArg _
+    (coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullbackComp_hom_app_apply e' π p hp q
+      hq (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V) s)))).trans ?_
+  -- the restriction of `p` starts at `(p ≫ q)⁻¹ U` in the statement and at `p⁻¹ (q⁻¹ U)` in the
+  -- pullback, which agree only up to unfolding `Opens.map`; `refine` unifies them
+  refine Eq.trans ?_
+    (coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullbackComp_hom_app_apply
+      (e'.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)) π _ _ (U.ofHomRestrictPreimage q) _ V
+      _).symm
+  rw [coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardIso_hom_app_apply,
+    Opens.eqToHom_sheafRestrict_obj_obj_obj'_apply]
+  generalize (e'.invariantPushforwardObjEquiv q hq _ s :
+    F'.obj.obj (op ((Opens.map q).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)))) = t
+  -- move the restriction to the preimage of `V` out on both sides, by naturality in the open set
+  rw [NatTrans.naturality_apply]
+  -- the source of `pullbackCompIsoOfComm` is a composite of functors, which the restriction map
+  -- on the left shows applied, so `rw` does not match it
+  refine (NatTrans.naturality_apply ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
+    (ofHom_subtypeVal_comp p (Set.mapsTo_preimage p ((Opens.map q).obj U : Set Y')))).hom.app
+      F').hom (homOfLE (Opens.map_restrictPreimage_obj_le (p ≫ q) U V)).op _).trans ?_
+  -- the images of `t` under the units along the two sides of the square
+  refine (congrArg _
+    (Sheaf.pullbackCompIsoOfComm_hom_app_hom_app_pullbackPushforwardUnit_app_apply
+      (ofHom_subtypeVal_comp p (Set.mapsTo_preimage p ((Opens.map q).obj U : Set Y'))) F'
+      ((Opens.map q).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)) t)).trans ?_
+  -- both sides restrict that image along a morphism of opens, and two morphisms of opens agree
+  -- by proof irrelevance
+  refine (ConcreteCategory.comp_apply _ _ _).symm.trans
+    (ConcreteCategory.congr_hom ?_ _)
+  exact (Functor.map_comp _ _ _).symm
+
 /-- Restricting `invariantPushforwardPullbackCompIso` to an open `U` of `X`: read through
 `sheafRestrictInvariantPushforwardIso` on both sides, and followed on the left by
 `invariantPushforwardRestrictPullbackIso`, the restriction to `U` of the isomorphism for `p` and
 `q` is the isomorphism for their restrictions `(p ≫ q)⁻¹ U ⟶ q⁻¹ U` and `q⁻¹ U ⟶ U`, with the
-restricted actions and the restriction of `F'` to `q⁻¹ U`. On sections, both sides send an
-invariant section of `F'` to its image under the units of the pullbacks along the two sides of
-the square `i_W ≫ p = p_W ≫ i_W'`. The hypotheses for the restriction of `p` follow from those
-for `p`. -/
+restricted actions and the restriction of `F'` to `q⁻¹ U`. The hypotheses for the restriction of
+`p` follow from those for `p`. -/
 theorem sheafRestrict_mapIso_invariantPushforwardPullbackCompIso_trans
     (hπ : Function.Surjective π) (hopen : IsOpenMap p) (hsurj : Function.Surjective p)
     (horb : ∀ y z, p y = p z → ∃ g : G, π g = 1 ∧ ρ g y = z) :
@@ -125,72 +228,9 @@ theorem sheafRestrict_mapIso_invariantPushforwardPullbackCompIso_trans
           (IsOpenMap.restrictPreimage hopen _) (Set.restrictPreimage_surjective _ hsurj)
           (exists_restrictAction_eq_of_restrictPreimage_apply_eq _ _ horb) := by
   ext1
-  refine Sheaf.hom_ext (NatTrans.ext (funext fun ⟨V⟩ ↦ ?_))
-  ext s
-  apply ((((e'.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).comap π).pullback _
-    (restrictPreimage_restrictAction_comp_apply hp _
-      (mapsTo_map_obj_of_apply_eq q hq U))).invariantPushforwardObjEquiv
-    (((Opens.map q).obj U).ofHomRestrictPreimage p ≫ U.ofHomRestrictPreimage q)
-    (comp_apply_eq_comp_apply π _ _
-      (restrictPreimage_restrictAction_comp_apply hp _ (mapsTo_map_obj_of_apply_eq q hq U))
-      (restrictPreimage_restrictAction_apply q hq U)) V).injective
-  refine Subtype.ext ?_
-  rw [Iso.trans_hom, Iso.trans_hom, Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom,
-    ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
-    NatTrans.comp_app_apply, NatTrans.comp_app_apply]
-  -- `ext` states the right side with `ModuleCat.Hom.hom`, which `rw` does not see as the
-  -- `ConcreteCategory.hom` of `NatTrans.comp_app_apply` and of the section lemma
-  erw [NatTrans.comp_app_apply,
-    coe_invariantPushforwardObjEquiv_invariantPushforwardPullbackCompIso_hom_app_apply]
-  rw [invariantPushforwardRestrictPullbackIso_hom,
-    coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardIso_hom_app_apply]
-  refine (coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply
-    (U.ofHomRestrictPreimage (p ≫ q)) _
-    (IsHom.restrict_pullbackCompIsoOfComm_hom_app hp e' _ (mapsTo_map_obj_of_apply_eq q hq U)) V
-    _).trans ?_
-  refine Eq.trans (congrArg _
-    (coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardIso_hom_app_apply
-      ((e'.comap π).pullback p hp) (p ≫ q) (comp_apply_eq_comp_apply π p q hp hq) U V _)) ?_
-  rw [Opens.eqToHom_sheafRestrict_obj_obj_obj'_apply]
-  have hA : ((((e'.comap π).pullback p hp).invariantPushforwardObjEquiv (p ≫ q)
-      (comp_apply_eq_comp_apply π p q hp hq) (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V))
-      ((U.sheafRestrict.mapIso (invariantPushforwardPullbackCompIso e' π p hp q hq hπ hopen hsurj
-        horb)).hom.hom.app (op V) s) :
-        ((Sheaf.pullback _ p).obj F').obj.obj (op ((Opens.map (p ≫ q)).obj
-          (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)))) =
-      (Sheaf.pullbackPushforwardUnit p F').app
-        (op ((Opens.map q).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)))
-        (e'.invariantPushforwardObjEquiv q hq _
-          (eqToHom (U.sheafRestrict_obj_obj_obj' (e'.invariantPushforward q hq) V) s)) :=
-    coe_invariantPushforwardObjEquiv_invariantPushforwardPullbackCompIso_hom_app_apply e' π p
-      hp q hq hπ hopen hsurj horb _ _
-  rw [hA]
-  generalize (e'.invariantPushforwardObjEquiv q hq _
-    (eqToHom (U.sheafRestrict_obj_obj_obj' (e'.invariantPushforward q hq) V) s) :
-      F'.obj.obj (op ((Opens.map q).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)))) = t
-  have hn := ConcreteCategory.congr_hom (((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
-    (ofHom_subtypeVal_comp p (Set.mapsTo_preimage p ((Opens.map q).obj U : Set Y')))).hom.app
-      F').hom.naturality (homOfLE (Opens.map_restrictPreimage_obj_le (p ≫ q) U V)).op)
-    ((Sheaf.pullbackPushforwardUnit (ofHom (ContinuousMap.subtypeVal ((Opens.map (p ≫ q)).obj U :
-      Set Y))) ((Sheaf.pullback _ p).obj F')).app _ ((Sheaf.pullbackPushforwardUnit p F').app _ t))
-  refine (ConcreteCategory.comp_apply _ _ _).symm.trans (hn.trans
-    ((ConcreteCategory.comp_apply _ _ _).trans ?_))
-  refine (congrArg (ConcreteCategory.hom (C := ModuleCat.{u} k) _)
-    (Sheaf.pullbackCompIsoOfComm_hom_app_hom_app_pullbackPushforwardUnit_app_apply
-      (ofHom_subtypeVal_comp p (Set.mapsTo_preimage p ((Opens.map q).obj U : Set Y'))) F'
-      ((Opens.map q).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)) t)).trans ?_
-  have hu := ConcreteCategory.congr_hom ((Sheaf.pullbackPushforwardUnit
-    (((Opens.map q).obj U).ofHomRestrictPreimage p)
-    ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y')))).obj
-      F')).naturality (homOfLE (Opens.map_restrictPreimage_obj_le q U V)).op)
-    ((Sheaf.pullbackPushforwardUnit (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U :
-      Set Y'))) F').app _ t)
-  refine Eq.trans ?_ ((ConcreteCategory.comp_apply _ _ _).symm.trans
-    (hu.trans (ConcreteCategory.comp_apply _ _ _))).symm
-  refine (ConcreteCategory.comp_apply _ _ _).symm.trans ?_
-  refine ConcreteCategory.congr_hom ?_ _
-  -- morphisms between two opens are equal by proof irrelevance
-  exact (Functor.map_comp _ _ _).symm
+  simp only [Iso.trans_hom, Functor.mapIso_hom, invariantPushforwardPullbackCompIso_hom]
+  exact (sheafRestrict_map_toInvariantPushforwardPullbackComp_comp hp hq U e').trans
+    (congrArg _ (invariantPushforwardPullbackCompIso_hom _ _ _ _ _ _ _ _ _ _).symm)
 
 end EquivariantStructure
 
