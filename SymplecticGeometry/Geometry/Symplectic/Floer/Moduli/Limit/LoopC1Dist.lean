@@ -9,7 +9,6 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
 public import Mathlib.Topology.UniformSpace.UniformConvergence
 public import TauCeti.Geometry.Manifold.MFDeriv.Curve
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import TauCeti.Analysis.Calculus.FDeriv.Prod
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
@@ -316,16 +315,7 @@ theorem tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist {I : ModelWithCor
     tendsto_of_tendstoUniformlyOn_loopC1Dist hρ hx.continuous.continuousAt hsrc hconv
   set e := extChartAt I (x t₀)
   have hIcc : Set.Icc (t₀ - ρ) (t₀ + ρ) ∈ 𝓝 t₀ := Icc_mem_nhds (by linarith) (by linarith)
-  -- The distance tends to `0` jointly in `s` and `t → t₀`.
-  have hd : Tendsto (fun p : ℝ × ℝ ↦ loopC1Dist e u x p.1 p.2) (l ×ˢ 𝓝 t₀) (𝓝 0) :=
-    tendsto_loopC1Dist_prod_nhds hIcc hconv
   have hsrc' : ∀ᶠ p in l ×ˢ 𝓝 t₀, u p ∈ e.source := mem_prod_iff_right.2 ⟨_, hIcc, hsrc⟩
-  -- The loop read in the chart is `C¹` near `t₀`.
-  have hO : IsOpen (x ⁻¹' e.source) := (isOpen_extChartAt_source _).preimage hx.continuous
-  have ht₀ : x ⁻¹' e.source ∈ 𝓝 t₀ := hO.mem_nhds (mem_extChartAt_source _)
-  have hex : ContDiffOn ℝ 1 (e ∘ x) (x ⁻¹' e.source) := hx.contDiffOn_extChartAt_comp _
-  have hsnd : Tendsto (fun p : ℝ × ℝ ↦ p.2) (l ×ˢ 𝓝 t₀) (𝓝 t₀) := tendsto_snd
-  have hxd := ((hex.continuousOn_deriv_of_isOpen hO le_rfl).continuousAt ht₀).tendsto.comp hsnd
   simp only [curveVelocity_apply]
   refine tendsto_tangentBundle_mfderiv_of_tendsto_fderiv_extChartAt_comp
     (Q := fun (p : ℝ × ℝ) t ↦ u (p.1, t)) (z := Prod.snd) hx.continuous.continuousAt
@@ -333,14 +323,11 @@ theorem tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist {I : ModelWithCor
       (hu.continuous.comp (continuous_const.prodMk continuous_id :
         Continuous fun t : ℝ ↦ (p.1, t))).continuousAt) hbase 1 ?_
   simp only [fderiv_apply_one_eq_deriv]
-  -- The derivatives along `t` converge.
-  have hder : Tendsto (fun p : ℝ × ℝ ↦ fderiv ℝ (e ∘ u) p (0, 1)) (l ×ˢ 𝓝 t₀)
-      (𝓝 (deriv (e ∘ x) t₀)) := by
-    have h0 : Tendsto (fun p : ℝ × ℝ ↦ fderiv ℝ (e ∘ u) p (0, 1) - deriv (e ∘ x) p.2)
-        (l ×ˢ 𝓝 t₀) (𝓝 0) :=
-      tendsto_zero_iff_norm_tendsto_zero.2 (squeeze_zero (fun _ ↦ norm_nonneg _)
-        (fun p ↦ norm_fderiv_apply_sub_deriv_le_loopC1Dist p.1 p.2) hd)
-    simpa using h0.add hxd
+  -- The derivatives along `t` converge, since `(e ∘ x)'` is continuous at `t₀`.
+  have hder := tendsto_fderiv_apply_of_tendstoUniformlyOn_loopC1Dist hIcc hconv
+    (((hx t₀).contDiffAt_extChartAt_comp (mem_extChartAt_source _)).continuousAt_deriv
+      one_ne_zero) (0, 1)
+  rw [one_smul] at hder
   refine hder.congr' ?_
   filter_upwards [hsrc'] with ⟨s, t⟩ hp
   have hdiff : DifferentiableAt ℝ (e ∘ u) (s, t) :=
