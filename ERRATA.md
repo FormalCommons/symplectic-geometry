@@ -3178,16 +3178,19 @@ Palais1960.
   with a continuous map $g:N\to(ES^1)_\mathcal Y$, whose total cell is the
   product $N\times S^1$ with the map $(n,u)\mapsto u\cdot g(n)$: always a
   trivial bundle, with the section $g$. `CircleMFSet.IsSaturated`
-  (planned) asks only for these. So an $S^1$-MF-set that is saturated in
-  Pardon's sense is in general not an $S^1$-MF-set of the library, apart
-  from the wider class of bases that the entry *Cells of MF-sets are wider
-  than Pardon's PL manifolds with cells* records; and over each base the
-  library's saturation asks only for the trivial bundle, where Pardon's
+  (planned) asks only for these. So no $S^1$-MF-set that is saturated in
+  Pardon's sense is an $S^1$-MF-set of the library, since it has
+  nontrivial cells such as the one above. This difference is besides the wider
+  class of bases that the entry *Cells of MF-sets are wider than Pardon's
+  PL manifolds with cells* records: over each base the library's
+  saturation asks only for the trivial bundle, where Pardon's
   asks for every bundle pulled back from $(BS^1)_\mathcal Y$. The design
-  takes trivial bundles because they are closed under the operations that
-  Pardon's proof of Lemma 8.7.10 uses (faces, products with cells,
-  cylinders, products of two circle cells), because a bundle over a
-  simplex is trivial, and because the base of a product is then a product
+  takes trivial bundles because they are closed under what Pardon's §8.7
+  uses (faces and cylinders in the proof of Lemma 8.7.10; products with
+  cells and products of two circle cells in the products of
+  Definition 8.7.8 and in §§8.7.2–8.7.3), because a bundle over a simplex,
+  which that proof uses over PL maps $\Delta^n\to(BS^1)_\mathcal Y$, is
+  trivial, and because the base of a product is then a product
   of cells and the model circle, with no quotient to triangulate. The
   milestones are not affected, for the reason that the entry on cells
   gives: $\mathbb H(\mathcal X)$ is defined with the library's resolution,
