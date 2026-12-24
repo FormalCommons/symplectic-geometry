@@ -61,6 +61,7 @@ namespace SymplecticGeometry
 namespace PLCell
 
 open OrderedTriangulation.Retriangulation
+open Geometry.SimplicialComplex (Vertex)
 
 variable {X : PLCell.{u}} {s : X.Idx}
 
