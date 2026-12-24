@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
 import SymplecticGeometry.CategoryTheory.Endomorphism
-import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreIso
 
 /-!
 # The action of the symmetric groups on thickened trajectories
@@ -45,14 +44,10 @@ The perturbed equations still hold, since the perturbation terms do not change: 
   functor `ThickenedTrajectory.smulFunctor γ`), and fully faithful
   (`ThickenedTrajectory.fullyFaithfulSmulFunctor`), with inverse
   `ThickenedTrajectory.homOfSmulHom`.
-* The `MulAction` instance: the action laws hold as equalities, since the relabellings of the
-  markings compose (`TauCeti.NodalGluing.Marking.reindex_eq_iff`), `permEquiv` and the
-  representations `ρ` are multiplicative, and the arrows `fibreIso` are the identity for `1` and
-  multiplicative up to the transport along the action laws on the base
-  (`SymplecticGeometry.CurveChart.fibreIso_one_comp_eqToHom`,
-  `SymplecticGeometry.CurveChart.fibreIso_mul_comp_eqToHom`). The isomorphisms `φ α` are compared
-  pointwise (`ThickenedTrajectory.smul_φ_apply`,
-  `TauCeti.NodalGluing.AuxiliaryIso.heq_of_apply_eq`).
+* The `MulAction` instance: the action laws hold as equalities. The markings satisfy them since
+  their relabellings compose (`TauCeti.NodalGluing.Marking.reindex_eq_iff`), and the vectors
+  since the representations `ρ` are multiplicative; these fields fix the points `b α` and the
+  isomorphisms `φ α` (`ThickenedTrajectory.ext`).
 * Since the functor `smulFunctor γ` is full and faithful, the action keeps the finiteness and the
   triviality of automorphism groups (`ThickenedTrajectory.finite_aut_smul_iff`,
   `ThickenedTrajectory.subsingleton_aut_smul_iff`, from
@@ -64,8 +59,7 @@ The construction follows the action of the groups of the data on thickened stabl
 `SymplecticGeometry.StableMap.ThickenedMap.smulHom` and
 `SymplecticGeometry.StableMap.ThickenedMap.homOfSmulHom`, whose proofs these follow; there the
 group acts through the isomorphisms `φ α`, here it relabels the marks. Both actions are
-`MulAction`s, and the proof of the laws follows the `MulAction` instance on
-`SymplecticGeometry.CurveChart.Presentation`.
+`MulAction`s.
 
 ## References
 
@@ -228,16 +222,6 @@ theorem smul_φ (α : A) :
       ((x.φ α).trans (α.val.2.chart.fibreIso (α.val.2.permEquiv.symm (γ α)) (x.b α))) :=
   (rfl)
 
-/-- The isomorphism `φ α` of `γ • x` sends a point `z` of the segment to the image of `x.φ α z`
-under the matching `fibreIso`. -/
-theorem smul_φ_apply (α : A)
-    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :
-    (γ • x).φ α z =
-      ((x.φ α).trans (α.val.2.chart.fibreIso (α.val.2.permEquiv.symm (γ α)) (x.b α))) z :=
-  -- The isomorphism of `γ • x` is the expanded one (`smul_φ`); its source marking is that of
-  -- `γ • x`, so `rw [smul_φ]` cannot rewrite it at the point `z` of the segment of `x`.
-  congrFun (AuxiliaryIso.coe_reindexPerm_symm_trans (x.marking α) (γ α) _) z
-
 /-- **The perturbation term on a cylinder under the action.** For any vector `e` and any map `u`,
 the term of the datum `α` on a cylinder for the marking and the isomorphism of `γ • x` at the
 vector `α.val.2.ρ (γ α) e` is the term for the marking and the isomorphism of `x` at `e`. -/
@@ -265,59 +249,17 @@ theorem spherePerturbation_smul (α : A) (e : α.val.2.E) (u : x.domain.puncture
 
 end Fields
 
-/-- **The action of `Γ_A` on thickened trajectories is a `MulAction`.** The markings, the vectors
-and the points of the bases satisfy the laws since relabelling is functorial and `ρ` and
-`permEquiv` are multiplicative; the isomorphisms `φ α` satisfy them since the arrows `fibreIso`
-are the identity for `1` and multiplicative, up to the transport along the laws on the base
-(`CurveChart.fibreIso_one_comp_eqToHom`, `CurveChart.fibreIso_mul_comp_eqToHom`). -/
+/-- **The action of `Γ_A` on thickened trajectories is a `MulAction`.** The markings satisfy the
+laws since relabelling is functorial, and the vectors since `ρ` is multiplicative; by
+`ThickenedTrajectory.ext`, these fields fix the rest. -/
 instance : MulAction ((α : A) → Equiv.Perm (Fin α.val.2.r))
     (ThickenedTrajectory σ p q β h 𝔰 A) where
-  one_smul x := by
-    have hm : ((1 : (α : A) → Equiv.Perm (Fin α.val.2.r)) • x).marking = x.marking :=
-      funext fun α ↦ Marking.reindex_eq_iff.2 fun l ↦ by cases l <;> simp [Equiv.Perm.one_def]
-    refine ext (smul_toPreTrajectory _ x) (heq_of_eq (funext (smul_start _ x)))
-      (heq_of_eq (funext (smul_stop _ x))) (heq_of_eq hm) (funext fun α ↦ by simp)
-      (funext fun α ↦ by simp) fun α ↦ ?_
-    have key : ∀ g (_ : g = 1) (hg : g • x.b α = x.b α),
-        α.val.2.chart.fibreIso g (x.b α) ≫ eqToHom (congrArg α.val.2.chart.fibre hg) =
-          𝟙 _ := by
-      rintro _ rfl _
-      exact CurveChart.fibreIso_one_comp_eqToHom _ _
-    have hb : α.val.2.permEquiv.symm ((1 : (α : A) → Equiv.Perm (Fin α.val.2.r)) α) •
-        x.b α = x.b α := by simp
-    rw [smul_φ]
-    refine (AuxiliaryMarkedCurve.trans_eqToHom_heq (congrArg α.val.2.chart.fibre hb) _).symm.trans
-      (AuxiliaryIso.heq_of_apply_eq (congrFun hm α) rfl fun z ↦ ?_)
-    rw [AuxiliaryIso.trans_assoc, AuxiliaryIso.trans_assoc, ← AuxiliaryMarkedCurve.comp_def,
-      key _ (by simp) hb, AuxiliaryMarkedCurve.id_def, AuxiliaryIso.trans_refl,
-      AuxiliaryIso.coe_reindexPerm_symm_trans]
-  mul_smul γ δ x := by
-    have hm : ((γ * δ) • x).marking = (γ • δ • x).marking :=
-      funext fun α ↦ Marking.reindex_eq_iff.2 fun l ↦ by cases l <;> simp [Equiv.Perm.mul_def]
-    refine ext (smul_toPreTrajectory _ x) (heq_of_eq (funext (smul_start _ x)))
-      (heq_of_eq (funext (smul_stop _ x))) (heq_of_eq hm) (funext fun α ↦ by simp)
-      (funext fun α ↦ by simp [mul_smul]) fun α ↦ ?_
-    have key : ∀ g (_ : g = α.val.2.permEquiv.symm (γ α) * α.val.2.permEquiv.symm (δ α))
-        (hg : g • x.b α = α.val.2.permEquiv.symm (γ α) • α.val.2.permEquiv.symm (δ α) • x.b α),
-        α.val.2.chart.fibreIso g (x.b α) ≫ eqToHom (congrArg α.val.2.chart.fibre hg) =
-          α.val.2.chart.fibreIso (α.val.2.permEquiv.symm (δ α)) (x.b α) ≫
-            α.val.2.chart.fibreIso (α.val.2.permEquiv.symm (γ α))
-              (α.val.2.permEquiv.symm (δ α) • x.b α) := by
-      rintro _ rfl _
-      exact CurveChart.fibreIso_mul_comp_eqToHom _ _ _ _
-    have hb : α.val.2.permEquiv.symm ((γ * δ) α) • x.b α =
-        α.val.2.permEquiv.symm (γ α) • α.val.2.permEquiv.symm (δ α) • x.b α := by
-      simp [mul_smul]
-    rw [smul_φ]
-    -- The targets are the markings of the fibres over `(γ • δ • x).b α` and over its expanded
-    -- form (`smul_b`), which occurs in the types of these markings, so `rw` cannot prove this.
-    refine (AuxiliaryMarkedCurve.trans_eqToHom_heq (congrArg α.val.2.chart.fibre hb) _).symm.trans
-      (AuxiliaryIso.heq_of_apply_eq (congrFun hm α) rfl fun z ↦ ?_)
-    conv_lhs => rw [AuxiliaryIso.trans_assoc, AuxiliaryIso.trans_assoc,
-      ← AuxiliaryMarkedCurve.comp_def, key _ (by simp) hb, AuxiliaryMarkedCurve.comp_def]
-    simp only [AuxiliaryIso.trans_apply, AuxiliaryIso.reindexPerm_symm_apply]
-    exact ((smul_φ_apply γ (δ • x) α z).trans ((AuxiliaryIso.trans_apply _ _ _).trans
-      (congrArg _ ((smul_φ_apply δ x α z).trans (AuxiliaryIso.trans_apply _ _ _))))).symm
+  one_smul x := ext rfl HEq.rfl HEq.rfl
+    (heq_of_eq (funext fun α ↦ Marking.reindex_eq_iff.2 fun l ↦ by
+      cases l <;> simp [Equiv.Perm.one_def])) (funext fun α ↦ by simp)
+  mul_smul γ δ x := ext rfl HEq.rfl HEq.rfl
+    (heq_of_eq (funext fun α ↦ Marking.reindex_eq_iff.2 fun l ↦ by
+      cases l <;> simp [Equiv.Perm.mul_def])) (funext fun α ↦ by simp)
 
 /-! ### The action on arrows -/
 
