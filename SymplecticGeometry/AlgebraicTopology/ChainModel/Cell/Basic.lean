@@ -81,7 +81,7 @@ Products of cells, their symmetry and associator, and the faces of products are 
 
 * `SymplecticGeometry.OrderedTriangulation.preimage_Iic_of_stratum_le_iff`,
   `SymplecticGeometry.OrderedTriangulation.le_of_stratum_le_iff`,
-  `SymplecticGeometry.OrderedTriangulation.eq_top_of_stratum_le_iff`, and their neighbours: the
+  `SymplecticGeometry.OrderedTriangulation.apply_top_of_stratum_le_iff`, and their neighbours: the
   facts about cells that follow from their fields `subcomplex_le` and `stratum_le_iff` alone,
   stated for any map to a preorder and any family of subcomplexes with these properties, so that
   PL triangulations of a cell share them.
@@ -184,7 +184,7 @@ theorem le_of_stratum_le_iff (hL : ∀ s, L s ≤ t.K.toPreAbstractSimplicialCom
 
 /-- If each `L s` is a subcomplex of `t.K` and `stratum x ≤ s` exactly when `t.e.symm x` lies in
 the polyhedron of `L s`, then `L ⊤` is the whole of `t.K`. -/
-theorem eq_top_of_stratum_le_iff [OrderTop I]
+theorem apply_top_of_stratum_le_iff [OrderTop I]
     (hL : ∀ s, L s ≤ t.K.toPreAbstractSimplicialComplex)
     (h : ∀ x s, stratum x ≤ s ↔
       t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s)) :
@@ -355,7 +355,7 @@ theorem subcomplex_le_pseudomanifoldBoundary {t s : X.Idx} (hts : t < s) :
 /-- The subcomplex of the greatest stratum of a cell is the whole triangulating complex. -/
 theorem subcomplex_top :
     X.subcomplex ⊤ = X.triangulation.K.toPreAbstractSimplicialComplex :=
-  X.triangulation.eq_top_of_stratum_le_iff X.subcomplex_le X.stratum_le_iff
+  X.triangulation.apply_top_of_stratum_le_iff X.subcomplex_le X.stratum_le_iff
 
 /-- Every closed stratum of a cell is nonempty. -/
 theorem nonempty_preimage_Iic (s : X.Idx) : (X.stratum ⁻¹' Iic s).Nonempty := by

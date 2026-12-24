@@ -176,7 +176,7 @@ theorem subcomplex_mono {s t : X.Idx} (hst : s ≤ t) : T.subcomplex s ≤ T.sub
 complex. -/
 theorem subcomplex_top :
     T.subcomplex ⊤ = T.triangulation.K.toPreAbstractSimplicialComplex :=
-  T.triangulation.eq_top_of_stratum_le_iff T.subcomplex_le T.stratum_le_iff
+  T.triangulation.apply_top_of_stratum_le_iff T.subcomplex_le T.stratum_le_iff
 
 /-! ### The triangulation of the cell -/
 
