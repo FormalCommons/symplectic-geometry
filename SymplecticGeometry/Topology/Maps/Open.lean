@@ -32,10 +32,10 @@ points of `Y` near `f x` to points of `X` whose image under `g` is near `g x`
 `T`, to neighbourhoods of `q (f x)`, and every `y : Y` and `z ∈ T` with `p z = q y` are the images
 of one point of `X`.
 
-Let `Y` carry the final topology of a family of maps `f i : X i → Y`. If any two points of the
-`X i` with the same image come from one point by maps that are defined, continuous and open on
-open sets, and compatible with the `f i`, then every `f i` is open
-(`IsOpenMap.of_isOpen_iff_of_exists_restrict`). This is the argument shared by
+Let the topology of `Y` be finer than the final topology of a family of maps `f i : X i → Y`. If
+any two points of the `X i` with the same image come from one point by maps that are defined,
+continuous and open on open sets, and compatible with the `f i`, then every `f i` is open
+(`IsOpenMap.of_le_iSup_coinduced_of_exists_restrict`). This is the argument shared by
 `SymplecticGeometry.Floer.isOpenMap_forgetMarks` and
 `SymplecticGeometry.Floer.thickenedModuli.isOpenMap_forgetMarks`.
 -/
@@ -44,7 +44,7 @@ public section
 
 open Filter Topology
 
-variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+variable {X Y : Type*} [TopologicalSpace X] [tY : TopologicalSpace Y]
 
 /-- **Sequential lifting along an open map.** Let `f` be an open map that is continuous at `c`,
 where `c` has a countable neighbourhood base. A sequence `x` tends to `f c` exactly when there is
@@ -86,16 +86,16 @@ theorem IsOpenMap.of_isInducing_prodMk_of_exists_lift {Z W : Type*} [Topological
       obtain ⟨x', rfl, rfl⟩ := hlift y z hzT hzy
       exact ⟨x', hzs, rfl⟩
 
-/-- **Open maps into a final topology, by common refinements.** Let `Y` carry the final topology
-of maps `f i : X i → Y`, so that `U` is open exactly when every `f i ⁻¹' U` is open. Let there be
-maps `ρ i k e : S i k e → X i` on open sets `S i k e ⊆ X k`, indexed by `e : E i k`, that are
-continuous and open, with `f i (ρ i k e x) = f k x`. If any two points `c : X i` and `c' : X j`
-with `f i c = f j c'` are the images `ρ i k e d` and `ρ j k e' d` of one point `d : X k`, then
-every `f i` is an open map. -/
-theorem IsOpenMap.of_isOpen_iff_of_exists_restrict {ι : Type*} {X : ι → Type*}
+/-- **Open maps into a final topology, by common refinements.** Let the topology of `Y` be finer
+than the final topology of maps `f i : X i → Y`, so that `U` is open as soon as every `f i ⁻¹' U`
+is open. Let there be maps `ρ i k e : S i k e → X i` on open sets `S i k e ⊆ X k`, indexed by
+`e : E i k`, that are continuous and open, with `f i (ρ i k e x) = f k x`. If any two points
+`c : X i` and `c' : X j` with `f i c = f j c'` are the images `ρ i k e d` and `ρ j k e' d` of one
+point `d : X k`, then every `f i` is an open map. -/
+theorem IsOpenMap.of_le_iSup_coinduced_of_exists_restrict {ι : Type*} {X : ι → Type*}
     [∀ i, TopologicalSpace (X i)] {E : ι → ι → Type*} {f : ∀ i, X i → Y}
     {S : ∀ i k, E i k → Set (X k)} {ρ : ∀ i k (e : E i k), S i k e → X i}
-    (hY : ∀ U : Set Y, IsOpen U ↔ ∀ i, IsOpen (f i ⁻¹' U))
+    (hY : tY ≤ ⨆ i, TopologicalSpace.coinduced (f i) inferInstance)
     (hS : ∀ i k e, IsOpen (S i k e)) (hρ : ∀ i k e, Continuous (ρ i k e))
     (hρ' : ∀ i k e, IsOpenMap (ρ i k e)) (hfρ : ∀ i k e x, f i (ρ i k e x) = f k x)
     (hmerge : ∀ i j (c : X i) (c' : X j), f i c = f j c' →
@@ -103,7 +103,7 @@ theorem IsOpenMap.of_isOpen_iff_of_exists_restrict {ι : Type*} {X : ι → Type
         ρ i k e ⟨d, hd⟩ = c ∧ ρ j k e' ⟨d, hd'⟩ = c')
     (i : ι) : IsOpenMap (f i) := by
   intro U hU
-  refine (hY _).2 fun j ↦ isOpen_iff_mem_nhds.2 ?_
+  refine hY _ (isOpen_iSup_iff.2 fun j ↦ isOpen_coinduced.2 (isOpen_iff_mem_nhds.2 ?_))
   rintro c' ⟨c, hcU, hcc'⟩
   obtain ⟨k, e, e', d, hd, hd', hdc, hdc'⟩ := hmerge i j c c' hcc'
   -- The points of `S i k e` that `ρ i k e` sends into `U` form an open set of `X k` around `d`.

@@ -32,10 +32,10 @@ on an open set around `d` (`markedThickenedModuli.isOpen_restrictMarksSet`,
 `markedThickenedModuli.continuous_restrictMarks`), and keeping those of `c'` is open there
 (`markedThickenedModuli.isOpenMap_restrictMarks`), so the image of `U` contains a neighbourhood of
 the image of `c'`. As for the moduli space of trajectories, this argument is an instance of
-`IsOpenMap.of_isOpen_iff_of_exists_restrict`. Since every class of the thickened space comes from a
-marked class (`thickenedModuli.exists_forgetMarks_eq`), forgetting the marks on the disjoint union
-over `r'` of the spaces of marked classes is a continuous open surjection, which carries the
-countable base over (`thickenedModuli.secondCountableTopology`).
+`IsOpenMap.of_le_iSup_coinduced_of_exists_restrict`. Since every class of the thickened space comes
+from a marked class (`thickenedModuli.exists_forgetMarks_eq`), forgetting the marks on the
+disjoint union over `r'` of the spaces of marked classes is a continuous open surjection, which
+carries the countable base over (`thickenedModuli.secondCountableTopology`).
 
 A sequence of classes tends to `forgetMarks r' c` exactly when, for large `ν`, it comes from
 marked classes that tend to `c` (`thickenedModuli.tendsto_nhds_iff_exists_marks`), by the lifting
@@ -119,16 +119,16 @@ marks (`markedThickenedModuli.exists_restrictMarks_eq_and_eq`); keeping the mark
 continuous near `d` and keeping those of `c'` is open
 (`markedThickenedModuli.continuous_restrictMarks`, `markedThickenedModuli.isOpenMap_restrictMarks`),
 so the image of `U` contains a neighbourhood of the image of `c'`. This is
-`IsOpenMap.of_isOpen_iff_of_exists_restrict` for the maps `forgetMarks r'`.
+`IsOpenMap.of_le_iSup_coinduced_of_exists_restrict` for the maps `forgetMarks r'`.
 
 Milestone: *The space of Floer trajectories is Hausdorff* (`F4NH9`, `T14QM@1`), the clause that
 the maps forgetting the marks are open, for the thickened spaces. -/
 theorem isOpenMap_forgetMarks (r' : ℕ) :
     IsOpenMap (forgetMarks r' : markedThickenedModuli σ p q β h 𝔰 A r' →
       thickenedModuli σ p q β h 𝔰 A) :=
-  IsOpenMap.of_isOpen_iff_of_exists_restrict (E := fun r k ↦ Fin r ↪ Fin k)
+  IsOpenMap.of_le_iSup_coinduced_of_exists_restrict (E := fun r k ↦ Fin r ↪ Fin k)
     (S := fun _ _ e ↦ markedThickenedModuli.restrictMarksSet e)
-    (ρ := fun _ _ _ ↦ markedThickenedModuli.restrictMarks) (fun _ ↦ isOpen_thickenedModuli_iff)
+    (ρ := fun _ _ _ ↦ markedThickenedModuli.restrictMarks) thickenedModuli.topologicalSpace_def.le
     (fun _ _ _ ↦ markedThickenedModuli.isOpen_restrictMarksSet)
     (fun _ _ _ ↦ markedThickenedModuli.continuous_restrictMarks)
     (fun _ _ _ ↦ markedThickenedModuli.isOpenMap_restrictMarks)

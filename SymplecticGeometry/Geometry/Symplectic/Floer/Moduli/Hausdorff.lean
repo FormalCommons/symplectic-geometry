@@ -104,7 +104,8 @@ class `c'` with `s` extra marks have the same trajectory as some `c ∈ U`. Merg
 one class `d`. The classes near `d` that give a class in `U` when their marks are kept as in `c`
 form an open set, since keeping marks is continuous; keeping the marks of `c'` on it is open and
 lands in the preimage of the image of `U`. This argument is pure topology, and is stated once, for
-any family of maps that define a final topology, as `IsOpenMap.of_isOpen_iff_of_exists_restrict`.
+any family of maps that define a final topology, as
+`IsOpenMap.of_le_iSup_coinduced_of_exists_restrict`.
 Forgetting the marks on the disjoint union over `r` of the spaces of marked trajectories is then
 continuous, open and onto, so the countable bases of these spaces give one of the space of
 trajectories (`trajectoryModuli.secondCountableTopology`).
@@ -695,15 +696,15 @@ extra marks has the same trajectory as `c ∈ U`, both come from one class `d` b
 its marks (`markedModuli.exists_restrictMarks_eq_and_eq`); keeping the marks of `c` is continuous
 near `d` and keeping those of `c'` is open (`markedModuli.continuous_restrictMarks`,
 `markedModuli.isOpenMap_restrictMarks`), so the image of `U` contains a neighbourhood of `c'`.
-This is `IsOpenMap.of_isOpen_iff_of_exists_restrict` for the maps `forgetMarks r`.
+This is `IsOpenMap.of_le_iSup_coinduced_of_exists_restrict` for the maps `forgetMarks r`.
 
 Milestone: *The space of Floer trajectories is Hausdorff* (`F4NH9`, `T14QM@1`), the clause that
 the maps forgetting the marks are open. -/
 theorem isOpenMap_forgetMarks (r : ℕ) :
     IsOpenMap (forgetMarks r : markedModuli σ γx γy β r → trajectoryModuli σ γx γy β) :=
-  IsOpenMap.of_isOpen_iff_of_exists_restrict (E := fun r k ↦ Fin r ↪ Fin k)
+  IsOpenMap.of_le_iSup_coinduced_of_exists_restrict (E := fun r k ↦ Fin r ↪ Fin k)
     (S := fun _ _ e ↦ markedModuli.restrictMarksSet e)
-    (ρ := fun _ _ _ ↦ markedModuli.restrictMarks) (fun _ ↦ isOpen_trajectoryModuli_iff)
+    (ρ := fun _ _ _ ↦ markedModuli.restrictMarks) trajectoryModuli.topologicalSpace_def.le
     (fun _ _ _ ↦ markedModuli.isOpen_restrictMarksSet)
     (fun _ _ _ ↦ markedModuli.continuous_restrictMarks)
     (fun _ _ _ ↦ markedModuli.isOpenMap_restrictMarks)
