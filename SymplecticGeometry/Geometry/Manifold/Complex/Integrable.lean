@@ -233,10 +233,10 @@ theorem mfderiv_trans_apply_eq_of_fderiv_apply_eq {G G' : Type*} [NormedAddCommG
   intro y hy v
   have hd (u : TangentSpace I y) : mfderiv I 𝓘(ℝ, G') (ψ.trans Θ) y u =
       fderiv ℝ Θ (ψ y) (mfderiv I 𝓘(ℝ, G) ψ y u) := by
-    rw [ψ.mfderiv_trans Θ (by simp) hy, mfderiv_eq_fderiv]
-    -- `NormedSpace.fromTangentSpace` is the identity of `G` and of `G'`, and the tangent spaces at
-    -- `Θ (ψ y)` and at `(ψ.trans Θ) y` are the same type, so the two sides agree by definition.
-    rfl
+    rw [ψ.mfderiv_trans Θ (by simp) hy]
+    -- `exact`, not `rw`: the chain rule lands in the tangent space at `Θ (ψ y)`, the goal in the
+    -- one at `(ψ.trans Θ) y`, the same type only up to unfolding.
+    exact mfderiv_eq_fderiv_apply _ _ _
   rw [PartialDiffeomorph.trans_source] at hy
   rw [hd, hd, hψ y hy.1 v]
   exact hΘ _ hy.2 _

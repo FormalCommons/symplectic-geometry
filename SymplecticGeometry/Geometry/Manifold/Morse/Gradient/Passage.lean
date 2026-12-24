@@ -267,7 +267,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
   filter_upwards [hflow, hev, hchart, hsum, hlev, hcorr] with δ hbox ⟨hΦs, hΦ₁⟩ hδ hδsum hδlev
     hδcorr ρ₀ hρ₀ hρ₀δ X _ Q γ hγ hγr hγc
   have hΦ := hbox.isBoxSemiflow
-  have hcont := hbox.continuousOn
+  have hcont := hbox.continuousOn_Icc_zero_one
   obtain ⟨T₀, hT₀, -, h, -, -, -, h0, -, -, hE⟩ :=
     exists_continuousOn_pairs_and_graph_eq_exits hΦ hcont hΦs hΦ₁ hk hm hmL hL hρ₀ hρ₀δ hγ hγr hγc
   have h0ρ₀ : (0 : B.unstable) ∈ closedBall 0 ρ₀ := mem_closedBall_self hρ₀.le

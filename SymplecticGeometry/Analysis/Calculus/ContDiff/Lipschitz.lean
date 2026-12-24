@@ -85,7 +85,7 @@ theorem ContDiffOn.exists_lipschitzOnWith_snd_of_apply_zero_eq_zero [ProperSpace
     have hyR : ‖y‖ < R := (mem_closedBall_zero_iff.1 hy).trans_lt hrR
     have hmem : ((0 : E), y) ∈ ball (0 : E × F) R := by simpa using hyR
     have hzero : (fderiv ℝ f (0, y)).comp (.inr ℝ E F) = 0 := by
-      refine (hslice _ hmem).unique ((hasFDerivAt_const (0 : G) y).congr_of_eventuallyEq ?_)
+      refine (hslice _ hmem).unique (hasFDerivAt_zero_of_eventually_const (0 : G) ?_)
       filter_upwards [isOpen_ball.mem_nhds (mem_ball_zero_iff.2 hyR)] with z hz
       exact hf0 z (mem_ball_zero_iff.1 hz)
     have hcont : ContinuousAt (fun p ↦ (fderiv ℝ f p).comp (.inr ℝ E F)) (0, y) :=

@@ -971,7 +971,7 @@ final theorem does not use them.
      hypotheses, and `hflow`: `IsBoxFlow (D.Φ (j + 1)) δ` for every small
      enough `δ > 0`, a hypothesis of its own, apart from the box estimates
      below. No continuity hypothesis on `Φ` is taken: the `continuousOn`
-     fields of `IsBoxFlow` give it, through `hflow` and, at box 0, `hΦ₀`;
+     field of `IsBoxFlow` gives it, through `hflow` and, at box 0, `hΦ₀`;
    - the broken trajectory: a point of the orbit from `c (j + 1)` to
      `c (j + 2)`, for each `j`. The induction picks on it the exit vector
      `z j` of box `j`, close enough to `c (j + 1)` for `hzδ` and `hzρ`,
