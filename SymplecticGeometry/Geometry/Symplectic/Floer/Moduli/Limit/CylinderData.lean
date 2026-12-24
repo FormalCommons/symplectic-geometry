@@ -63,7 +63,8 @@ one family of parameters then carries the data of every cylinder of every trajec
   `TauCeti.SmoothTwoForm.contDiffOn_hamiltonianVectorFieldInChartAt_zero` for the `ds` part, are
   the regularity hypotheses of the parametric compactness theorem on `U × ℝ²`. The flow is smooth
   on `ℝ` times the simplex (`Floer.contDiffOn_simplexFlow`), so the data are those of `σ` along a
-  `Cᵏ` map into the simplex, as in `Floer.JHSimplex.exists_pos_forall_le_energy`. The structures
+  `Cᵏ` map into the simplex, as in
+  `Floer.JHSimplex.exists_pos_isSphereEnergyQuantum`. The structures
   then follow from `Floer.JHSimplex.contDiffOn_almostComplexInChartAt_J_comp`, and the vector
   fields from `Floer.JHSimplex.contDiffOn_hamiltonianVectorFieldInChartAt_neg_H_comp`, whose
   time is the coordinate `t` of the domain point. Both read the smooth extensions of `σ.J` and
