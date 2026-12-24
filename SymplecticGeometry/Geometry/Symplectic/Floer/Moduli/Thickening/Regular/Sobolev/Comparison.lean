@@ -230,6 +230,148 @@ theorem cylinderFiniteTerm_apply (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ
 
 variable {x}
 
+/-! ### The comparison -/
+
+namespace Variation
+
+variable (v : x.Variation) (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ)
+
+/-- The Floer part of the family with the frozen structure and Hamiltonian. -/
+private def floerPart : ∀ τ, TangentSpace I (v.u τ (x.domain.cylinderPoint i z)) := fun τ ↦
+  ω.floerOperator (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
+    (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
+    (fun z' ↦ v.u τ (x.domain.cylinderPoint i z')) z
+
+/-- The frozen perturbation part of the family with the frozen structure and Hamiltonian. -/
+private def frozenPart : ∀ τ, TangentSpace I (v.u τ (x.domain.cylinderPoint i z)) := fun τ ↦
+  (∑ α : A, α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) (v.e τ α)
+      (x.φ α) (v.u τ) i z) (1, 0) +
+    (σ.J ((x.flowLine i).curve z.1)).toEndomorphism (v.u τ (x.domain.cylinderPoint i z))
+      ((∑ α : A, α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α)
+        (v.e τ α) (x.φ α) (v.u τ) i z) (0, 1))
+
+/-- The mark part of the family with the frozen structure and Hamiltonian. -/
+private def markPart : ∀ τ, TangentSpace I (v.u τ (x.domain.cylinderPoint i z)) := fun τ ↦
+  (∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
+      (x.markTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z'
+        (v.u τ (x.domain.cylinderPoint i z))).toLinearMap) i z) (1, 0) +
+    (σ.J ((x.flowLine i).curve z.1)).toEndomorphism (v.u τ (x.domain.cylinderPoint i z))
+      ((∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
+        (x.markTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z'
+          (v.u τ (x.domain.cylinderPoint i z))).toLinearMap) i z) (0, 1))
+
+/-- The family with the frozen structure and Hamiltonian is the sum of its three parts. -/
+private theorem cylinderOperatorOfTerms_eq_parts :
+    (fun τ ↦ x.domain.cylinderOperatorOfTerms σ (v.u τ) x.flowLine i z fun α ↦
+      x.regCylinderTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) i z) =
+      fun τ ↦ (v.floerPart i z τ + v.frozenPart i z τ) + v.markPart w i z τ := by
+  funext τ
+  simp only [TrajectoryDomain.cylinderOperatorOfTerms_def, regCylinderTerm_def,
+    Finset.sum_add_distrib, LinearMap.add_apply, map_add, floerPart, frozenPart, markPart]
+  abel
+
+/-- The family of maps on the cylinder is `C²` at `(0, z)`. -/
+private theorem contMDiffAt_uncurry_cylinder :
+    ContMDiffAt 𝓘(ℝ, ℝ × (ℝ × ℝ)) I 2
+      (Function.uncurry fun a z' ↦ v.u a (x.domain.cylinderPoint i z')) (0, z) := by
+  rw [modelWithCornersSelf_prod, ← chartedSpaceSelf_prod]
+  exact ((v.contMDiff_cylinder i) (0, z)).of_le (m := 2) (WithTop.coe_le_coe.2 le_top)
+
+include v in
+/-- The vector field of the Hamiltonian of the flow line is differentiable. -/
+private theorem mdifferentiableAt_hamiltonianVectorField_flowLineHamiltonian (y : M) :
+    MDifferentiableAt I I.tangent (fun y : M ↦
+      (⟨y, ω.hamiltonianVectorField (σ.flowLineHamiltonian (x.flowLine i) z) y⟩ :
+        TangentBundle I M)) y := by
+  have h := ((v.contMDiff_hamiltonianVectorField_flowLine i z.1 z.2).comp
+    ((contMDiff_const (c := (0 : ℝ))).prodMk contMDiff_id) y).mdifferentiableAt (by simp)
+  simpa only [Function.comp_def, v.flowLine_zero, id, Prod.mk.eta] using h
+
+/-- The Floer part has a differentiable coordinate reading at `0`, and its covariant derivative
+there is the covariant Floer linearization on the cylinder variation. -/
+private theorem floerPart_spec
+    (cov : CovariantDerivative I E (fun y : M ↦ TangentSpace I y)) (htor : cov.IsTorsionFree) :
+    DifferentiableAt ℝ (sectionCoord ℝ (F := E) (fun τ ↦ v.u τ (x.domain.cylinderPoint i z))
+        (v.floerPart i z) (v.u 0 (x.domain.cylinderPoint i z))) 0 ∧
+      CovariantDerivative.alongCurve cov (fun τ ↦ v.u τ (x.domain.cylinderPoint i z))
+          (v.floerPart i z) 0 =
+        ω.floerLinearization cov (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
+          (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
+          (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (v.cylinderVariation i) z := by
+  have hKs : MDifferentiableAt I I.tangent (fun y : M ↦
+      (⟨y, ω.hamiltonianVectorField (fun _ ↦ (0 : ℝ)) y⟩ : TangentBundle I M))
+      (v.u 0 (x.domain.cylinderPoint i z)) := by
+    simp only [SmoothTwoForm.hamiltonianVectorField_const, Pi.zero_apply]
+    exact mdifferentiableAt_zeroSection ℝ (TangentSpace I : M → Type)
+  have hξ : (fun w ↦ curveVelocity I (fun a ↦ v.u a (x.domain.cylinderPoint i w)) 0) =
+      v.cylinderVariation i :=
+    funext fun w ↦ (v.cylinderVariation_apply i w).symm
+  have hu := v.contMDiffAt_uncurry_cylinder i z
+  have hJ := (σ.J ((x.flowLine i).curve z.1)).mdifferentiableAt_toEndomorphism
+    (v.u 0 (x.domain.cylinderPoint i z))
+  have hKt := v.mdifferentiableAt_hamiltonianVectorField_flowLineHamiltonian i z
+    (v.u 0 (x.domain.cylinderPoint i z))
+  unfold floerPart
+  refine ⟨differentiableAt_sectionCoord _ _ (ω.mdifferentiableAt_floerOperator _ _ _ hu hJ hKs hKt)
+    (FiberBundle.mem_baseSet_trivializationAt' _), ?_⟩
+  rw [ω.alongCurve_floerOperator cov htor _ _ _ hu hJ hKs hKt, hξ, v.u_zero]
+
+/-- The frozen perturbation part has a differentiable coordinate reading at `0`. -/
+private theorem differentiableAt_sectionCoord_frozenPart :
+    DifferentiableAt ℝ (sectionCoord ℝ (F := E) (fun τ ↦ v.u τ (x.domain.cylinderPoint i z))
+      (v.frozenPart i z) (v.u 0 (x.domain.cylinderPoint i z))) 0 := by
+  have h : v.frozenPart i z =
+      fun τ ↦ x.cylinderFrozenField i z (v.e τ) (v.u τ (x.domain.cylinderPoint i z)) := by
+    funext τ
+    simp only [frozenPart, cylinderFrozenField_apply,
+      ThickeningDatum.cylinderPerturbation_eq_const _ _ _ _ (v.u τ)]
+  rw [h]
+  exact CovariantDerivative.differentiableAt_sectionCoord_linearMap_apply_apply _
+    (fun e ↦ x.mdifferentiableAt_cylinderFrozenField i z e _)
+    ((v.contMDiff_u_apply (x.domain.cylinderPoint i z)).mdifferentiableAt (by simp))
+    ((v.contDiff_e.differentiable (by simp)) 0)
+
+/-- The covariant derivative of the frozen perturbation part
+(`alongCurve_cylinderFrozen_variation`). -/
+private theorem alongCurve_frozenPart
+    (cov : CovariantDerivative I E (fun y : M ↦ TangentSpace I y)) :
+    CovariantDerivative.alongCurve cov (fun τ ↦ v.u τ (x.domain.cylinderPoint i z))
+        (v.frozenPart i z) 0 =
+      x.cylinderFrozenDeriv i z cov (v.cylinderVariation i z) +
+        x.cylinderFrozenField i z (deriv v.e 0) (x.u (x.domain.cylinderPoint i z)) := by
+  unfold frozenPart
+  exact x.alongCurve_cylinderFrozen_variation i z v cov
+
+/-- The linearization of the mark part (`sectionLinearization_cylinderMarkTerms`). -/
+private theorem sectionLinearization_markPart :
+    sectionLinearization 𝓘(ℝ) (F := E) (E := fun y : M ↦ TangentSpace I y)
+        (fun τ ↦ v.u τ (x.domain.cylinderPoint i z)) (v.markPart w i z) 0 (1 : ℝ) =
+      x.cylinderMarkL w i z (fun p ↦ v.mapVariation p, deriv v.c 0) := by
+  unfold markPart
+  simp only [v.sectionLinearization_cylinderMarkTerms w i z, cylinderMarkL_apply, v.markVelocity_eq]
+  -- The two sides differ only in the type of the sum: the tangent space at the point of `v.u 0`
+  -- on the left, at that of `x.u` on the right, both `E`.
+  rfl
+
+/-- The marks do not move at `x`, so the mark part vanishes at `0`. -/
+private theorem markPart_zero : v.markPart w i z 0 = 0 := by
+  have hm0 (α : A) z' (y : M) :
+      x.markTerm w α (v.e 0 α) (v.u 0) (x.domain.simplexCoord (v.flowLine 0)) z' y = 0 := by
+    rw [v.u_zero, v.flowLine_zero, markTerm_self]
+  simp only [markPart, hm0, ContinuousLinearMap.toLinearMap_zero,
+    TrajectoryDomain.segmentCylinderTerm_zero, Finset.sum_const_zero, LinearMap.zero_apply,
+    map_zero, add_zero]
+
+include w in
+/-- The Floer part plus the frozen perturbation part vanishes at `0`. -/
+private theorem floerPart_add_frozenPart_zero : v.floerPart i z 0 + v.frozenPart i z 0 = 0 := by
+  have h := congrFun (v.cylinderOperatorOfTerms_eq_parts w i z) 0
+  rw [v.markPart_zero, add_zero, v.flowLine_zero, v.u_zero, v.e_zero,
+    x.cylinderOperatorOfTerms_regCylinderTerm_eq_zero w i z] at h
+  exact h.symm
+
+end Variation
+
 /-- **The cylinder linearization is the covariant Floer linearization plus a term of order zero
 and a term of finite rank.** Let `v` be a variation of `x`, `i` a cylinder of its domain, `z` a
 point of it, and `cov` a torsion-free connection on `M`. Then `x.cylinderLinearization w v i z` is
@@ -252,50 +394,6 @@ theorem cylinderLinearization_eq_floerLinearization_add (v : x.Variation)
     (v.contMDiff_u_apply (x.domain.cylinderPoint i z)).mdifferentiableAt (by simp)
   have hbase : γ 0 ∈ (trivializationAt E (TangentSpace I) (γ 0)).baseSet :=
     FiberBundle.mem_baseSet_trivializationAt' (γ 0)
-  -- The three parts of the family with the frozen structure and Hamiltonian.
-  set Fl : ∀ τ, TangentSpace I (γ τ) := fun τ ↦
-    ω.floerOperator (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
-      (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-      (fun z' ↦ v.u τ (x.domain.cylinderPoint i z')) z
-  set P : ∀ τ, TangentSpace I (γ τ) := fun τ ↦
-    (∑ α : A, α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) (v.e τ α)
-        (x.φ α) (v.u τ) i z) (1, 0) +
-      (σ.J ((x.flowLine i).curve z.1)).toEndomorphism (γ τ)
-        ((∑ α : A, α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α)
-          (v.e τ α) (x.φ α) (v.u τ) i z) (0, 1))
-  set Mk : ∀ τ, TangentSpace I (γ τ) := fun τ ↦
-    (∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
-        (x.markTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z'
-          (γ τ)).toLinearMap) i z) (1, 0) +
-      (σ.J ((x.flowLine i).curve z.1)).toEndomorphism (γ τ)
-        ((∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
-          (x.markTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z'
-            (γ τ)).toLinearMap) i z) (0, 1))
-  have hsplit : (fun τ ↦ x.domain.cylinderOperatorOfTerms σ (v.u τ) x.flowLine i z fun α ↦
-      x.regCylinderTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) i z) =
-      fun τ ↦ (Fl τ + P τ) + Mk τ := by
-    funext τ
-    simp only [TrajectoryDomain.cylinderOperatorOfTerms_def, regCylinderTerm_def,
-      Finset.sum_add_distrib, LinearMap.add_apply, map_add, Fl, P, Mk, γ]
-    abel
-  -- The Floer part is differentiable along `γ`.
-  have hu : ContMDiffAt 𝓘(ℝ, ℝ × (ℝ × ℝ)) I 2
-      (Function.uncurry fun a z' ↦ v.u a (x.domain.cylinderPoint i z')) (0, z) := by
-    rw [modelWithCornersSelf_prod, ← chartedSpaceSelf_prod]
-    exact ((v.contMDiff_cylinder i) (0, z)).of_le (m := 2) (WithTop.coe_le_coe.2 le_top)
-  have hJ := (σ.J ((x.flowLine i).curve z.1)).mdifferentiableAt_toEndomorphism (γ 0)
-  have hKs : MDifferentiableAt I I.tangent (fun y : M ↦
-      (⟨y, ω.hamiltonianVectorField (fun _ ↦ (0 : ℝ)) y⟩ : TangentBundle I M)) (γ 0) := by
-    simp only [SmoothTwoForm.hamiltonianVectorField_const, Pi.zero_apply]
-    exact mdifferentiableAt_zeroSection ℝ (TangentSpace I : M → Type)
-  have hKt : MDifferentiableAt I I.tangent (fun y : M ↦
-      (⟨y, ω.hamiltonianVectorField (σ.flowLineHamiltonian (x.flowLine i) z) y⟩ :
-        TangentBundle I M)) (γ 0) := by
-    have h := ((v.contMDiff_hamiltonianVectorField_flowLine i z.1 z.2).comp
-      ((contMDiff_const (c := (0 : ℝ))).prodMk contMDiff_id) (γ 0)).mdifferentiableAt (by simp)
-    simpa only [Function.comp_def, v.flowLine_zero, id, Prod.mk.eta] using h
-  have hFl : MDifferentiableAt 𝓘(ℝ) I.tangent (fun τ ↦ TotalSpace.mk' E (γ τ) (Fl τ)) 0 :=
-    ω.mdifferentiableAt_floerOperator _ _ _ hu hJ hKs hKt
   -- Differentiability of the three parts, read in the trivialization at `γ 0`.
   have toTriv (V : ∀ τ, TangentSpace I (γ τ))
       (hV : DifferentiableAt ℝ (sectionCoord ℝ (F := E) γ V (γ 0)) 0) :
@@ -303,59 +401,32 @@ theorem cylinderLinearization_eq_floerLinearization_add (v : x.Variation)
         (fun τ ↦ (trivializationAt E (TangentSpace I) (γ 0) ⟨γ τ, V τ⟩).2) 0 :=
     ((mdifferentiableAt_totalSpace_iff _ _).1
       ((differentiableAt_sectionCoord_iff γ V hγ hbase).1 hV)).2
-  have hFlc : DifferentiableAt ℝ (sectionCoord ℝ (F := E) γ Fl (γ 0)) 0 :=
-    differentiableAt_sectionCoord γ Fl hFl hbase
-  have hPeq : P = fun τ ↦ x.cylinderFrozenField i z (v.e τ) (γ τ) := by
-    funext τ
-    simp only [P, γ, cylinderFrozenField_apply,
-      ThickeningDatum.cylinderPerturbation_eq_const _ _ _ _ (v.u τ)]
-  have hPc : DifferentiableAt ℝ (sectionCoord ℝ (F := E) γ P (γ 0)) 0 := by
-    rw [hPeq]
-    exact CovariantDerivative.differentiableAt_sectionCoord_linearMap_apply_apply _
-      (fun e ↦ x.mdifferentiableAt_cylinderFrozenField i z e _) hγ
-      ((v.contDiff_e.differentiable (by simp)) 0)
-  have hFPc : DifferentiableAt ℝ (sectionCoord ℝ (F := E) γ (fun τ ↦ Fl τ + P τ) (γ 0)) 0 := by
+  have hFlc := (v.floerPart_spec i z cov htor).1
+  have hPc := v.differentiableAt_sectionCoord_frozenPart i z
+  have hFPc : DifferentiableAt ℝ (sectionCoord ℝ (F := E) γ
+      (fun τ ↦ v.floerPart i z τ + v.frozenPart i z τ) (γ 0)) 0 := by
     rw [sectionCoord_fun_add]
     exact hFlc.add hPc
-  have hMkd := v.hasDerivAt_trivializationAt_cylinderMarkTerms w i z
-  have hMkc : DifferentiableAt ℝ (sectionCoord ℝ (F := E) γ Mk (γ 0)) 0 :=
-    (differentiableAt_sectionCoord_iff γ Mk hγ hbase).2
-      ((mdifferentiableAt_totalSpace_iff _ _).2 ⟨hγ, hMkd.differentiableAt.mdifferentiableAt⟩)
-  have hFrozenc : DifferentiableAt ℝ
-      (sectionCoord ℝ (F := E) γ (fun τ ↦ (Fl τ + P τ) + Mk τ) (γ 0)) 0 := by
-    rw [sectionCoord_fun_add]
-    exact hFPc.add hMkc
-  -- The marks do not move at `x`, so the mark part vanishes at `τ = 0`; so does the family.
-  have hMk0 : Mk 0 = 0 := by
-    have hm0 (α : A) z' (y : M) :
-        x.markTerm w α (v.e 0 α) (v.u 0) (x.domain.simplexCoord (v.flowLine 0)) z' y = 0 := by
-      rw [v.u_zero, v.flowLine_zero, markTerm_self]
-    simp only [Mk, hm0, ContinuousLinearMap.toLinearMap_zero,
-      TrajectoryDomain.segmentCylinderTerm_zero, Finset.sum_const_zero, LinearMap.zero_apply,
-      map_zero, add_zero]
-  have hF0 : (Fl 0 + P 0) + Mk 0 = 0 := by
-    rw [← congrFun hsplit 0, v.flowLine_zero, v.u_zero, v.e_zero]
-    exact x.cylinderOperatorOfTerms_regCylinderTerm_eq_zero w i z
-  rw [hMk0, add_zero] at hF0
-  have hd := toTriv _ hFrozenc
-  simp only [← congrFun hsplit] at hd
-  rw [v.cylinderLinearization_eq_sectionLinearization_add w i z hd, hsplit,
-    sectionLinearization_add hγ.continuousAt (toTriv _ hFPc)
-      hMkd.differentiableAt.mdifferentiableAt]
+  have hMkd : MDifferentiableAt 𝓘(ℝ) 𝓘(ℝ, E)
+      (fun τ ↦ (trivializationAt E (TangentSpace I) (γ 0) ⟨γ τ, v.markPart w i z τ⟩).2) 0 :=
+    (v.hasDerivAt_trivializationAt_cylinderMarkTerms w i z).differentiableAt.mdifferentiableAt
+  have hMkc : DifferentiableAt ℝ (sectionCoord ℝ (F := E) γ (v.markPart w i z) (γ 0)) 0 :=
+    (differentiableAt_sectionCoord_iff γ _ hγ hbase).2
+      ((mdifferentiableAt_totalSpace_iff _ _).2 ⟨hγ, hMkd⟩)
+  have hd := toTriv _ (by rw [sectionCoord_fun_add]; exact hFPc.add hMkc)
+  simp only [← congrFun (v.cylinderOperatorOfTerms_eq_parts w i z)] at hd
+  -- The linearization of the frozen family splits along its parts.
+  rw [v.cylinderLinearization_eq_sectionLinearization_add w i z hd,
+    v.cylinderOperatorOfTerms_eq_parts w i z,
+    sectionLinearization_add hγ.continuousAt (toTriv _ hFPc) hMkd]
   -- The sum of the two linearizations is applied to the unit vector of the tangent space of `ℝ`,
   -- which `rw` does not identify with `1 : ℝ`.
   erw [add_apply]
-  rw [CovariantDerivative.sectionLinearization_one_eq_alongCurve cov hγ.continuousAt hF0,
-    CovariantDerivative.alongCurve_add cov γ Fl P hFlc hPc,
-    ω.alongCurve_floerOperator cov htor _ _ _ hu hJ hKs hKt,
-    x.alongCurve_cylinderFrozen_variation i z v cov, v.sectionLinearization_cylinderMarkTerms w i z]
-  -- Collect the terms: the velocity field of the family is the cylinder variation, and the
-  -- velocity of the marks is `markVelocity` of the variation at the extra marks.
-  have hξ : (fun w ↦ curveVelocity I (fun a ↦ v.u a (x.domain.cylinderPoint i w)) 0) =
-      v.cylinderVariation i :=
-    funext fun w ↦ (v.cylinderVariation_apply i w).symm
-  simp only [v.markVelocity_eq]
-  rw [hξ, v.u_zero, cylinderFiniteTerm_apply, cylinderMarkL_apply,
+  rw [CovariantDerivative.sectionLinearization_one_eq_alongCurve cov hγ.continuousAt
+      (v.floerPart_add_frozenPart_zero w i z),
+    CovariantDerivative.alongCurve_add cov γ _ _ hFlc hPc, (v.floerPart_spec i z cov htor).2,
+    v.alongCurve_frozenPart i z cov, v.sectionLinearization_markPart w i z,
+    cylinderFiniteTerm_apply,
     ← v.cylinderStructureTerm_eq_cylinderStructureL]
   abel
 
