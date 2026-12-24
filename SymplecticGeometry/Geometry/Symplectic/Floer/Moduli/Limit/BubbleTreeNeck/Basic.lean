@@ -80,7 +80,8 @@ All in the namespace `TauCeti.SmoothTwoForm`:
   every level of the data whose root has a property `P` that the root of the tree has and that
   passes from a level to its children (`IsBubbleRootProperty`). The proof is
   `IsBubbleTree.isBubbleTreeWith_of_imp`, in
-  which the unit condition of a child tree is the mass gap that the annulus bound needs;
+  which the unit condition of a child tree is the mass gap that the annulus bound needs, with
+  `IsBubbleRootProperty.isSmallNeck` at each level;
 * `IsBubbleTree.isBubbleTreeNeck_of_tendsto`: the case of trees with eventually positive root
   scales `εₙ → ε₀` and `sₙ + εₙ w₀ → c₀`, with the hypotheses only at the levels whose composed
   scales tend to `0` and whose composed centres tend to `c₀`, such as for maps defined only near
@@ -681,6 +682,30 @@ structure IsBubbleRootProperty (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × 
         (fun w ↦ u n (s n + ε n • s' n + (ε n * ε' n) • w)))
       (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) atTop (↑Z)ᶜ
 
+/-- **The neck below a level whose root has a property kept by the tree.** Let `P` be a property
+of the roots with the level hypotheses of `IsBubbleRootProperty`, and suppose moreover that, at
+every level `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` of the data whose root has `P`, with
+composed scales `κₙ = εₙ ε'ₙ` and composed centres `cₙ = sₙ + εₙ s'ₙ`, the energy densities of
+the `uₙ` are, for large `R`, eventually integrable on the balls of radius `R κₙ` about `cₙ`
+(`hlocR`). Then for `η < δ`, at a level whose root has `P`, the neck between the level and its
+children at each bubbling point `z ∈ Z` has the bounds of `IsSmallNeck`, with threshold `δ`. -/
+theorem IsBubbleRootProperty.isSmallNeck {η δ : ℝ}
+    {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} (hP : IsBubbleRootProperty ω Ks Kt J₀ e u P)
+    (hηδ : η < δ)
+    (hlocR : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
+      ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
+      IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a → P s ε w₀ →
+      ∀ᶠ R in atTop, ∀ᶠ n in atTop,
+        IntegrableOn (ω.floerEnergyDensity (Ks n) (Kt n) (u n))
+          (ball (s n + ε n • s' n) (ε n * ε' n * R)))
+    (hlevel : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a) (hPl : P s ε w₀)
+    {z : ℝ × ℝ} (hz : z ∈ Z) :
+    IsSmallNeck ω Ks Kt J₀ e η δ u s ε ε' s' v m' z := by
+  have hPc := hP.child hlevel hPl z hz
+  exact hlevel.isSmallNeck_of_tendstoLocallyUniformlyOn hz (hlevel.eventually_mul_pos (hP.pos hPl))
+    hηδ (hP.loc hlevel hPl z hz)
+    fun _ _ _ _ _ _ _ hc ↦ ⟨hc.eventually_mul_pos (hP.pos hPc), hlocR hc hPc, hP.dens hc hPc⟩
+
 /-- **A neck of vanishing energy at a root.** For a root `(sₙ, εₙ, w₀)` at which a mass `m`
 concentrates, this records that, for every level `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` at
 that root whose normalisation `a` has `m ≤ a + η`, the neck between the rescaling and the level,
@@ -751,11 +776,7 @@ theorem IsBubbleTree.isBubbleTreeNeck_of_imp {η δ m : ℝ}
           (ball (s n + ε n • s' n) (ε n * ε' n * R))) :
     IsBubbleTreeNeck ω Ks Kt J₀ e η δ u s ε w₀ m := by
   refine h.isBubbleTreeWith_of_imp P hPr (fun _ _ _ _ _ _ _ _ _ _ hl hPl ↦ hP.child hl hPl)
-    fun _ _ _ _ _ _ _ _ _ _ hlevel hPl z hz ↦ ?_
-  have hκ := hlevel.eventually_mul_pos (hP.pos hPl)
-  have hPc := hP.child hlevel hPl z hz
-  exact hlevel.isSmallNeck_of_tendstoLocallyUniformlyOn hz hκ hηδ (hP.loc hlevel hPl z hz)
-    fun _ _ _ _ _ _ _ hc ↦ ⟨hc.eventually_mul_pos (hP.pos hPc), hlocR hc hPc, hP.dens hc hPc⟩
+    fun _ _ _ _ _ _ _ _ _ _ hlevel hPl _ hz ↦ hP.isSmallNeck hηδ hlocR hlevel hPl hz
 
 /-- **The necks of a bubble tree, from hypotheses at the levels about one point.** Let a bubble
 tree with mass gap `η < δ` have a root that is an `IsConvergentRoot` for `c₀`: eventually positive
@@ -867,6 +888,30 @@ theorem eventually_integrableOn_floerEnergyDensity_ball_add_smul_and_ae_nonneg
   exact eventually_integrableOn_floerEnergyDensity_and_ae_nonneg_of_subset hω hJt hfl hint
     (fun _ ↦ measurableSet_ball)
     ((TauCeti.eventually_ball_add_smul_subset_ball hρ hκ hc z r).mono fun _ hn ↦ hn.trans hρU)
+
+/-- **The energy densities on the balls about the centres of a level with a convergent root.**
+Let the maps `uₙ` eventually solve the Floer equation for data `K_{s,n}`, `K_{t,n}` and structures
+`Jₙ` on a neighbourhood `U` of a point `c₀`, with `Jₙ(y, x)` tamed by `ω` for all `y ∈ U` and all
+`x`, and with energy densities integrable on `U`. Let `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a`
+be a level whose root is an `IsConvergentRoot` for `c₀`. Then for every `R`, the energy densities
+are eventually integrable on the balls of radius `R κₙ` about the composed centres
+`cₙ = sₙ + εₙ s'ₙ`, with the composed scales `κₙ = εₙ ε'ₙ`: these are the hypotheses `hlocR` of
+`IsBubbleTree.isBubbleTreeNeck_of_imp` and `IsBubbleRootProperty.isSmallNeck` for the property
+`IsConvergentRoot c₀`. -/
+theorem IsBubbleLevel.eventually_integrableOn_floerEnergyDensity_ball_of_isConvergentRoot
+    {J : ℕ → ℝ × ℝ → (x : M) → AlmostComplexStructure (TangentSpace I x)}
+    (hω : ω.IsNondegenerate) {c₀ : ℝ × ℝ} {U : Set (ℝ × ℝ)} (hU : U ∈ 𝓝 c₀)
+    (hJt : ∀ᶠ n in atTop, ∀ y ∈ U, ∀ x, (hω.symplecticFormAt x).Tames (J n y x))
+    (hfl : ∀ᶠ n in atTop, ∀ y ∈ U, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      (J n y (u n y)) (ω.perturbedMFDeriv (Ks n) (Kt n) (u n) y).toLinearMap)
+    (hint : ∀ᶠ n in atTop, IntegrableOn (ω.floerEnergyDensity (Ks n) (Kt n) (u n)) U)
+    (h : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a) (hr : IsConvergentRoot c₀ s ε w₀)
+    (R : ℝ) :
+    ∀ᶠ n in atTop, IntegrableOn (ω.floerEnergyDensity (Ks n) (Kt n) (u n))
+      (ball (s n + ε n • s' n) (ε n * ε' n * R)) := by
+  have hκc := h.tendsto_mul_scale_and_tendsto_add_smul hr
+  simpa using (eventually_integrableOn_floerEnergyDensity_ball_add_smul_and_ae_nonneg hω hU hJt
+    hfl hint hκc.2 (tendsto_nhds_of_tendsto_nhdsWithin hκc.1) 0 R).mono fun _ hn ↦ hn.1
 
 /-- **The energy densities on small balls about converging centres, at converging scales.** Let
 the maps `uₙ` eventually solve the Floer equation for data `K_{s,n}`, `K_{t,n}` and structures

@@ -49,8 +49,8 @@ family, with values in `ℂ`:
 
 * [S. K. Donaldson, *Symplectic submanifolds and almost-complex geometry*][Donaldson1996]
 * [D. Auroux, *A remark about Donaldson's construction of symplectic submanifolds*][Auroux2002]
-* J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Springer GTM 176 (2018): total
-  covariant derivatives (Chapter 4).
+* [J. M. Lee, *Introduction to Riemannian Manifolds*][Lee2018], 2nd ed., Springer GTM 176 (2018):
+  total covariant derivatives (Chapter 4).
 -/
 
 public section
