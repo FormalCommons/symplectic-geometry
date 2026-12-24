@@ -30,6 +30,9 @@ continuous, by Mathlib's `Topology.IsOpenEmbedding.functor_isContinuous`, as an 
 form. As for `Opens.map`, the instance is stated for an open of `TopCat.of T` over a bare type
 `T`, and instance search then finds it for an open of any space.
 
+Last, two morphisms of sheaves on an empty space are equal, since a sheaf takes a terminal value
+on the empty open set.
+
 ## Main declarations
 
 * `TopologicalSpace.Opens.isContinuous_map_of_source_target`: for `f : TopCat.of S ⟶ TopCat.of T`,
@@ -44,6 +47,7 @@ form. As for `Opens.map`, the instance is stated for an open of `TopCat.of T` ov
   that `Opens.sheafRestrict` uses, is an open embedding.
 * `TopologicalSpace.Opens.isContinuous_functor_isOpenEmbedding_ofHomVal`: its image functor is
   continuous for the Grothendieck topologies of open covers.
+* `TopCat.Sheaf.hom_ext_of_isEmpty`: two morphisms of sheaves on an empty space are equal.
 -/
 
 public section
@@ -118,5 +122,16 @@ instance isContinuous_functor_isOpenEmbedding_ofHomVal (U : Opens T) :
   (isOpenEmbedding_ofHomVal (X := TopCat.of T) U).functor_isContinuous
 
 end TopologicalSpace.Opens
+
+namespace TopCat.Sheaf
+
+/-- Two morphisms of sheaves on an empty space are equal: the only open set is `⊥`, on which a
+sheaf takes a terminal value (`TopCat.Sheaf.isTerminalOfEqEmpty`). -/
+theorem hom_ext_of_isEmpty {C : Type*} [Category C] {X : TopCat} [IsEmpty X] {F G : X.Sheaf C}
+    (f g : F ⟶ G) : f = g := by
+  ext U : 3
+  exact (G.isTerminalOfEqEmpty (Subsingleton.elim U.unop ⊥)).hom_ext _ _
+
+end TopCat.Sheaf
 
 end
