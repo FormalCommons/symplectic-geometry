@@ -21,7 +21,9 @@ On a finite type, if the relation "`i` is a child of `j`" is well founded, that 
 no cycles of parents, then every vertex has a root among its ancestors.
 
 The proof applies Tau Ceti's `WellFounded.exists_mem_forall_not_rel` to the finite set of
-ancestors of the vertex.
+ancestors of the vertex. Dually, under the same well-foundedness, on any type, every vertex has
+among its descendants a leaf, a vertex that is no vertex's parent: a minimal element of the set of
+its descendants for the child relation (Mathlib's `WellFounded.has_min`).
 
 Under the same hypotheses, following the parent map from a vertex, as the iterates of
 `fun o ↦ o.bind parent` on `some v`, reaches `none` within `Nat.card V` steps: the vertices met on
@@ -31,6 +33,8 @@ the way are pairwise distinct, since a repetition would be a cycle of parents.
 
 * `TauCeti.exists_isAncestor_parent_eq_none`: on a finite type, under a well-founded child
   relation, every vertex has an ancestor without a parent.
+* `TauCeti.exists_isAncestor_forall_parent_ne`: under a well-founded child relation, every vertex
+  has a descendant that is no vertex's parent.
 * `TauCeti.transGen_of_iterate_bind_eq_some`: a vertex reached from `w` by following the parent map
   for at least one step is related to `w` by the transitive closure of the child relation.
 * `TauCeti.iterate_bind_parent_eq_none`: on a finite type, under a well-founded child relation,
@@ -54,6 +58,15 @@ theorem exists_isAncestor_parent_eq_none [Finite V] {parent : V → Option V}
   cases hp : parent r with
   | none => rfl
   | some j => exact absurd hp (hmin j (IsAncestor.head hp hr))
+
+/-- **Every vertex has a leaf below it.** If the relation "`i` is a child of `j`" given by `parent`
+is well founded, then every vertex `v` is an ancestor of some `w` that is the parent of no
+vertex. -/
+theorem exists_isAncestor_forall_parent_ne {parent : V → Option V}
+    (h : WellFounded fun i j ↦ parent i = some j) (v : V) :
+    ∃ w, IsAncestor parent v w ∧ ∀ u, parent u ≠ some w := by
+  obtain ⟨w, hw, hmin⟩ := h.has_min {w | IsAncestor parent v w} ⟨v, .rfl⟩
+  exact ⟨w, hw, fun u hu ↦ hmin u (IsAncestor.tail hw hu) hu⟩
 
 /-- If following `parent` for `m + 1` steps from `w` leads to `w'`, then `w` is related to `w'` by
 the transitive closure of the relation "`i` is a child of `j`". -/
