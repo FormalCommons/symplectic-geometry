@@ -26,8 +26,10 @@ restricts to isomorphisms of faces `PLCell.Iso.face f s`; these are compatible w
 `PLCell.faceFaceIso` by `PLCell.Iso.face_face`. So `f` gives a morphism of MF-sets
 `SymplecticGeometry.MFSet.facesMap f : faces C ⟶ faces C'`, which keeps the strata other than `⊤`
 and so restricts to `SymplecticGeometry.MFSet.boundaryMap f : boundary C ⟶ boundary C'`. Both
-respect identities and composites, so they are isomorphisms, and they commute with the inclusions
-of the boundaries.
+respect identities and composites, so they are the maps of functors
+`SymplecticGeometry.MFSet.facesFunctor` and `SymplecticGeometry.MFSet.boundaryFunctor` on the
+groupoid of cells; in particular they are isomorphisms. The inclusions of the boundaries form a
+natural transformation `SymplecticGeometry.MFSet.boundaryFunctorι` between these functors.
 
 For a family of cells `C : α → PLCell` and morphisms `b a : boundary (C a) ⟶ Y`, the MF-set
 `SymplecticGeometry.MFSet.attachCells b` attaches each `C a` to `Y` along `b a`: it is the
@@ -51,9 +53,11 @@ rather than with the internals of `SymplecticGeometry.MFSet.pushout`.
 * `SymplecticGeometry.MFSet.faces`: the MF-set of faces of a cell.
 * `SymplecticGeometry.MFSet.boundary`, `SymplecticGeometry.MFSet.boundaryι`: the boundary of a
   cell, the MF-set of its proper faces, and its inclusion into the faces.
-* `SymplecticGeometry.MFSet.facesMap`, `SymplecticGeometry.MFSet.facesIso`,
-  `SymplecticGeometry.MFSet.boundaryMap`, `SymplecticGeometry.MFSet.boundaryIso`: the morphisms
-  and isomorphisms of faces and of boundaries given by an isomorphism of cells.
+* `SymplecticGeometry.MFSet.facesMap`, `SymplecticGeometry.MFSet.boundaryMap`: the morphisms of
+  faces and of boundaries given by an isomorphism of cells.
+* `SymplecticGeometry.MFSet.facesFunctor`, `SymplecticGeometry.MFSet.boundaryFunctor`,
+  `SymplecticGeometry.MFSet.boundaryFunctorι`: faces and boundaries as functors on the groupoid
+  of cells, and the inclusions of the boundaries as a natural transformation between them.
 * `SymplecticGeometry.MFSet.attachCells`, `SymplecticGeometry.MFSet.toAttachCells`,
   `SymplecticGeometry.MFSet.facesToAttachCells`, `SymplecticGeometry.MFSet.attachCellsIdx`: the
   MF-set obtained by attaching a family of cells along morphisms from their boundaries, the
@@ -64,7 +68,8 @@ rather than with the internals of `SymplecticGeometry.MFSet.pushout`.
 
 * `SymplecticGeometry.MFSet.facesMap_id`, `SymplecticGeometry.MFSet.facesMap_comp`,
   `SymplecticGeometry.MFSet.boundaryMap_id`, `SymplecticGeometry.MFSet.boundaryMap_comp`,
-  `SymplecticGeometry.MFSet.boundaryMap_comp_boundaryι`: faces and boundaries are functorial in
+  `SymplecticGeometry.MFSet.boundaryMap_comp_boundaryι`, `SymplecticGeometry.MFSet.facesMap_inv`,
+  `SymplecticGeometry.MFSet.boundaryMap_inv`: faces and boundaries are functorial in
   isomorphisms of cells, compatibly with the inclusions of the boundaries.
 * `SymplecticGeometry.MFSet.toAttachCells_injective`,
   `SymplecticGeometry.MFSet.attachCellsIdx_injective`,
@@ -235,22 +240,25 @@ theorem facesMap_comp (f : C ⟶ C') (g : C' ⟶ C'') :
     -- The ends of the remaining `eqToHom` are the same face of `C''`, written in two ways.
     exact (_ ≫= _ ≫= eqToHom_refl _ _).trans (_ ≫= Category.comp_id _)
 
-/-- The isomorphism of MF-sets of faces given by an isomorphism of cells `f : C ⟶ C'`, with
-inverse given by `inv f`. -/
-@[expose]
-def facesIso (f : C ⟶ C') : faces C ≅ faces C' where
-  hom := facesMap f
-  inv := facesMap (inv f)
-  hom_inv_id := by rw [← facesMap_comp, IsIso.hom_inv_id, facesMap_id]
-  inv_hom_id := by rw [← facesMap_comp, IsIso.inv_hom_id, facesMap_id]
+/-- **Faces of cells, as a functor** on the groupoid of cells: it sends a cell `C` to its MF-set of
+faces `SymplecticGeometry.MFSet.faces C`, and an isomorphism of cells `f` to
+`SymplecticGeometry.MFSet.facesMap f`.
+
+It is reducible, like `SymplecticGeometry.MFSet.facesMap`, so that the lemmas about
+`SymplecticGeometry.MFSet.facesMap` apply to `facesFunctor.map f`. -/
+@[expose, reducible, simps]
+def facesFunctor : PLCell.{u} ⥤ MFSet.{u} where
+  obj := faces
+  map := facesMap
+  map_id := facesMap_id
+  map_comp := facesMap_comp
+
+instance (f : C ⟶ C') : IsIso (facesMap f) :=
+  facesFunctor.map_isIso f
 
 @[simp]
-theorem facesIso_hom (f : C ⟶ C') : (facesIso f).hom = facesMap f :=
-  (rfl)
-
-@[simp]
-theorem facesIso_inv (f : C ⟶ C') : (facesIso f).inv = facesMap (inv f) :=
-  (rfl)
+theorem facesMap_inv (f : C ⟶ C') : facesMap (inv f) = inv (facesMap f) :=
+  facesFunctor.map_inv f
 
 /-- The morphism of boundaries given by an isomorphism of cells `f : C ⟶ C'`: the restriction of
 `SymplecticGeometry.MFSet.facesMap f` to the strata other than `⊤`. -/
@@ -271,16 +279,6 @@ theorem boundaryMap_iso (f : C ⟶ C') (s : (boundary C).ι) :
     (boundaryMap f).iso s = PLCell.Iso.face f s.val :=
   (rfl)
 
-/-- The morphisms of boundaries and of faces given by an isomorphism of cells commute with the
-inclusions of the boundaries into the faces. -/
-@[reassoc (attr := simp)]
-theorem boundaryMap_comp_boundaryι (f : C ⟶ C') :
-    boundaryMap f ≫ boundaryι C' = boundaryι C ≫ facesMap f :=
-  hom_ext (fun _ => rfl) fun s => by
-    simp only [comp_iso, Category.comp_id, Category.id_comp]
-    -- The ends of the remaining `eqToHom` are the same face of `C'`, written in two ways.
-    exact (_ ≫= eqToHom_refl _ _).trans (Category.comp_id _)
-
 @[simp]
 theorem boundaryMap_id (C : PLCell.{u}) : boundaryMap (𝟙 C) = 𝟙 (boundary C) :=
   hom_ext (fun s => Subtype.ext (by simp)) fun s => by
@@ -296,22 +294,43 @@ theorem boundaryMap_comp (f : C ⟶ C') (g : C' ⟶ C'') :
     -- The ends of the remaining `eqToHom` are the same face of `C''`, written in two ways.
     exact (_ ≫= _ ≫= eqToHom_refl _ _).trans (_ ≫= Category.comp_id _)
 
-/-- The isomorphism of boundaries given by an isomorphism of cells `f : C ⟶ C'`, with inverse
-given by `inv f`. -/
-@[expose]
-def boundaryIso (f : C ⟶ C') : boundary C ≅ boundary C' where
-  hom := boundaryMap f
-  inv := boundaryMap (inv f)
-  hom_inv_id := by rw [← boundaryMap_comp, IsIso.hom_inv_id, boundaryMap_id]
-  inv_hom_id := by rw [← boundaryMap_comp, IsIso.inv_hom_id, boundaryMap_id]
+/-- **Boundaries of cells, as a functor** on the groupoid of cells: it sends a cell `C` to its
+boundary `SymplecticGeometry.MFSet.boundary C`, and an isomorphism of cells `f` to
+`SymplecticGeometry.MFSet.boundaryMap f`.
+
+It is reducible, like `SymplecticGeometry.MFSet.boundaryMap`, so that the lemmas about
+`SymplecticGeometry.MFSet.boundaryMap` apply to `boundaryFunctor.map f`. -/
+@[expose, reducible, simps]
+def boundaryFunctor : PLCell.{u} ⥤ MFSet.{u} where
+  obj := boundary
+  map := boundaryMap
+  map_id := boundaryMap_id
+  map_comp := boundaryMap_comp
+
+instance (f : C ⟶ C') : IsIso (boundaryMap f) :=
+  boundaryFunctor.map_isIso f
 
 @[simp]
-theorem boundaryIso_hom (f : C ⟶ C') : (boundaryIso f).hom = boundaryMap f :=
-  (rfl)
+theorem boundaryMap_inv (f : C ⟶ C') : boundaryMap (inv f) = inv (boundaryMap f) :=
+  boundaryFunctor.map_inv f
 
-@[simp]
-theorem boundaryIso_inv (f : C ⟶ C') : (boundaryIso f).inv = boundaryMap (inv f) :=
-  (rfl)
+/-- The morphisms of boundaries and of faces given by an isomorphism of cells commute with the
+inclusions of the boundaries into the faces. -/
+@[reassoc (attr := simp)]
+theorem boundaryMap_comp_boundaryι (f : C ⟶ C') :
+    boundaryMap f ≫ boundaryι C' = boundaryι C ≫ facesMap f :=
+  hom_ext (fun _ => rfl) fun s => by
+    simp only [comp_iso, Category.comp_id, Category.id_comp]
+    -- The ends of the remaining `eqToHom` are the same face of `C'`, written in two ways.
+    exact (_ ≫= eqToHom_refl _ _).trans (Category.comp_id _)
+
+/-- The inclusions `SymplecticGeometry.MFSet.boundaryι C` of the boundaries of cells into their
+faces, as a natural transformation from `SymplecticGeometry.MFSet.boundaryFunctor` to
+`SymplecticGeometry.MFSet.facesFunctor`. -/
+@[expose, simps app]
+def boundaryFunctorι : boundaryFunctor.{u} ⟶ facesFunctor where
+  app := boundaryι
+  naturality _ _ f := boundaryMap_comp_boundaryι f
 
 end Iso
 

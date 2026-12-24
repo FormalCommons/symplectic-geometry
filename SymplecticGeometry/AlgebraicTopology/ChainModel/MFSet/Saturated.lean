@@ -99,8 +99,7 @@ theorem exists_extension_of_iso {C C' : PLCell.{u}} (f : C ⟶ C')
     (b : boundary C ⟶ Y) : ∃ g : faces C ⟶ Y, boundaryι C ≫ g = b := by
   obtain ⟨g, hg⟩ := h (boundaryMap (inv f) ≫ b)
   refine ⟨facesMap f ≫ g, ?_⟩
-  rw [← boundaryMap_comp_boundaryι_assoc, hg, ← Category.assoc, ← boundaryMap_comp,
-    IsIso.hom_inv_id, boundaryMap_id, Category.id_comp]
+  simp [← boundaryMap_comp_boundaryι_assoc, hg]
 
 /-- Saturation can be tested on a family of cells `R` that contains every cell up to
 isomorphism: `Y` is saturated if and only if every morphism `boundary (R s) ⟶ Y` extends over
