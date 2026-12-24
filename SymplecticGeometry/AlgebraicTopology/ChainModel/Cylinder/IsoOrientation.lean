@@ -9,9 +9,10 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Orientati
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoProd
+import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
 
 /-!
-# The comparison of `s × Δ¹` with `(s, ⊤)` is natural in isomorphisms of cells
+# Naturality of the orientation modules of `s × Δ¹` in isomorphisms of cells
 
 Let `X` be a cell and `s` a stratum of `X`. The map `PLCell.orientationCylinderProd s` compares
 the orientation module of the stratum `interval s` of the cylinder `X.cylinder` with that of the
@@ -28,11 +29,23 @@ homology, where `orientationCylinderProd s` is the map of the map of pairs
 pairs of closed strata agree on points
 (`PLCell.Iso.closedStratumPairHom_cylinder_comp_cylinderProdClosedStratumPairHom`).
 
+The last section deduces that the isomorphism `PLCell.orientationCylinderInterval s`, from the
+orientation module of `s` to that of `interval s`, is natural in the same isomorphisms. Its
+composite with `orientationCylinderProd s` is the product orientation with the standard generator
+of `simplex 1` (`PLCell.orientationCylinderProd_orientationCylinderInterval`), which is natural
+in `f.prod (𝟙 (simplex 1))` (`PLCell.Iso.orientationEquiv_prod_orientationProd_tmul`, with
+`PLCell.Iso.orientationEquiv_id` for the factor `simplex 1`); and `orientationCylinderProd t` is
+injective.
+
 ## Main results
 
 * `SymplecticGeometry.PLCell.Iso.orientationCylinderProd_orientationEquiv_cylinder`: the
   naturality of `orientationCylinderProd` under isomorphisms of cells realized by equivalences of
   vertices.
+* `SymplecticGeometry.PLCell.Iso.orientationEquiv_cylinder_orientationCylinderInterval`: the
+  naturality of `orientationCylinderInterval` under the same isomorphisms, on elements;
+  `SymplecticGeometry.PLCell.Iso.orientationEquiv_cylinder_comp_orientationCylinderInterval`:
+  the same, as an equality of linear maps.
 
 ## References
 
@@ -132,6 +145,39 @@ theorem orientationCylinderProd_orientationEquiv_cylinder {s : X.Idx} {t : Y.Idx
     ← TopPair.singularHomologyMap_comp,
     closedStratumPairHom_cylinder_comp_cylinderProdClosedStratumPairHom f e he hc hp,
     TopPair.singularHomologyMap_comp, ModuleCat.hom_comp, LinearMap.comp_apply]
+
+/-! ### Naturality of the orientation module of `s × Δ¹` -/
+
+/-- **The orientation module of `s × Δ¹` is natural in isomorphisms of cells**, on elements. Let
+`f : X ⟶ Y` be an isomorphism of cells realized by an equivalence `e` of the vertices of the
+triangulations, and let `f.idxIso s = t`. For an orientation `z` of `s`, transporting
+`PLCell.orientationCylinderInterval s z` along the cylinder `PLCell.Iso.cylinder f e he` gives
+`PLCell.orientationCylinderInterval t` of the transport of `z` along `f`. No sign appears. -/
+theorem orientationEquiv_cylinder_orientationCylinderInterval {s : X.Idx} {t : Y.Idx}
+    (h : f.idxIso s = t) (z : X.orientation s) :
+    (cylinder f e he).orientationEquiv (by rw [cylinder_idxIso_interval, h])
+        (X.orientationCylinderInterval s z) =
+      Y.orientationCylinderInterval t (f.orientationEquiv h z) := by
+  apply Y.orientationCylinderProd_injective t
+  rw [orientationCylinderProd_orientationEquiv_cylinder f e he h,
+    orientationCylinderProd_orientationCylinderInterval,
+    orientationCylinderProd_orientationCylinderInterval,
+    Iso.orientationEquiv_prod_orientationProd_tmul f (𝟙 (simplex.{u} 1)) h (OrderIso.map_top _),
+    orientationEquiv_id, LinearEquiv.refl_apply]
+
+/-- **The orientation module of `s × Δ¹` is natural in isomorphisms of cells.** For an isomorphism
+of cells `f : X ⟶ Y` realized by an equivalence `e` of vertices, with `f.idxIso s = t`, the
+isomorphism `PLCell.orientationCylinderInterval s` followed by the transport along the cylinder
+`PLCell.Iso.cylinder f e he` is the transport along `f` followed by
+`PLCell.orientationCylinderInterval t`. -/
+theorem orientationEquiv_cylinder_comp_orientationCylinderInterval {s : X.Idx} {t : Y.Idx}
+    (h : f.idxIso s = t) :
+    ((cylinder f e he).orientationEquiv
+        (s := CylinderIdx.interval s) (t := CylinderIdx.interval t)
+        (by rw [cylinder_idxIso_interval, h])).toLinearMap ∘ₗ
+        (X.orientationCylinderInterval s).toLinearMap =
+      (Y.orientationCylinderInterval t).toLinearMap ∘ₗ (f.orientationEquiv h).toLinearMap :=
+  LinearMap.ext fun z ↦ orientationEquiv_cylinder_orientationCylinderInterval f e he h z
 
 end Iso
 
