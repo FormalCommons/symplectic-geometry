@@ -16,9 +16,10 @@ frame of `u^* TM`. Applying Tau Ceti's covariant linearization
 `u` gives, at a point `z`, a map `a ↦ D (w ↦ Φ w a) z` from `F` to `T_{u z} M`. This file shows
 that it is `ℝ`-linear when the coordinate readings of the fields `w ↦ Φ w a` are differentiable
 along the two coordinate lines through `z`
-(`TauCeti.SmoothTwoForm.isLinearMap_floerLinearization_apply`). This is the zeroth-order term
-of the linearized operator read in the frame, as in Tau Ceti's
-`TauCeti.SmoothTwoForm.floerLinearization_apply_apply`.
+(`TauCeti.SmoothTwoForm.isLinearMap_floerLinearization_apply`). When `Φ z` is invertible,
+composing this map with `(Φ z)⁻¹` gives the zeroth-order term `S` of the linearized operator
+read in the frame, as in Tau Ceti's `TauCeti.SmoothTwoForm.floerLinearization_apply_apply`; the
+linearity shown here is what makes such a zeroth-order term a linear map.
 
 The proof applies Tau Ceti's `TauCeti.SmoothTwoForm.floerLinearization_add` and
 `TauCeti.SmoothTwoForm.floerLinearization_smul` to the fields `w ↦ Φ w a`.
