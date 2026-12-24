@@ -10,7 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Torsor
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Smooth
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
-public import SymplecticGeometry.Geometry.Manifold.SmoothSingular.Period
+public import SymplecticGeometry.Geometry.Manifold.SmoothSingular.SingularHomologyPeriod
 public import TauCeti.Geometry.Manifold.SmoothSingular.Period
 import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.Basic
 import SymplecticGeometry.Geometry.Manifold.SmoothSingular.Rectangle

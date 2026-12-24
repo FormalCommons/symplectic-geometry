@@ -529,7 +529,7 @@ and action laws on both sides force this map on the groups.
   coordinates.
 - **Area.** `action_vadd` adds `TauCeti.closedFormSingularHomologyPeriod ω' h`, the
   period on $H_2(M;\mathbb Z)$ of `ω` as a closed form `ω'`
-  (`Geometry/Manifold/SmoothSingular/Period.lean`). On the push-forward of
+  (`Geometry/Manifold/SmoothSingular/SingularHomologyPeriod.lean`). On the push-forward of
   the parameter torus along a smooth map it is the integral over the torus,
   `TauCeti.closedFormHomologyPeriod_singularHomologyMap_addCircleProdFundamentalClass`
   (`Geometry/Manifold/SmoothSingular/Torus.lean`). The action is Tau Ceti's

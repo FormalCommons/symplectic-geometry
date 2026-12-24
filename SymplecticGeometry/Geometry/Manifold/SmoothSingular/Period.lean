@@ -11,6 +11,7 @@ public import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Sphere
 public import TauCeti.Geometry.Manifold.Morse.CWModel
 public import TauCeti.Geometry.Manifold.SmoothSingular.Period
+public import SymplecticGeometry.Geometry.Manifold.SmoothSingular.SingularHomologyPeriod
 import SymplecticGeometry.AlgebraicTopology.Homotopy.LoopSpace.DoubleLoop
 import SymplecticGeometry.Geometry.Manifold.SmoothSingular.Rectangle
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder.Reflection
@@ -20,16 +21,9 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder.Reflectio
 
 This file adds to Tau Ceti's `TauCeti.closedFormHomologyPeriod`, the periods
 `H_p(M; ℤ) →+ ℝ` of a closed smooth real `p`-form `φ`, a statement about their size and their
-values on the Hurewicz classes of spheres, and the same periods as an additive map on `H_p(M; ℤ)`
-written as the group of `AlgebraicTopology.singularHomologyFunctor`, where Tau Ceti's Hurewicz,
-spherical and torus classes lie.
-
-## Main definitions
-
-* `TauCeti.closedFormSingularHomologyPeriod`: the period `closedFormHomologyPeriod φ`, as an
-  additive map on the group of the singular homology functor, so that `map_zero`, `map_neg` and
-  `map_sum` rewrite on classes of that group
-  (`TauCeti.closedFormSingularHomologyPeriod_apply`).
+values on the Hurewicz classes of spheres, also for the same periods as the additive map
+`TauCeti.closedFormSingularHomologyPeriod` on the group of the singular homology functor, where
+Tau Ceti's Hurewicz classes lie.
 
 ## Main results
 
@@ -68,34 +62,6 @@ open CategoryTheory Set
 open scoped Manifold ContDiff Topology Topology.Homotopy
 
 namespace TauCeti
-
-section Singular
-
-variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
-  [ChartedSpace H M] [T2Space M] [SigmaCompactSpace M] [IsManifold I ∞ M] {p : ℕ}
-
-/-- The **period of a closed form on integral singular homology**, as an additive map on
-`H_p(M; ℤ)` written as the group
-`((singularHomologyFunctor (ModuleCat ℤ) p).obj (ModuleCat.of ℤ ℤ)).obj (TopCat.of M)` of the
-singular homology functor, in which Tau Ceti's Hurewicz and spherical classes lie. It is
-`TauCeti.closedFormHomologyPeriod φ`, whose domain is the homology of `singularChains ℤ`, the
-same group, by the definition of the singular homology functor. -/
-noncomputable def closedFormSingularHomologyPeriod (φ : closedForms I M p) :
-    ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) p).obj
-      (ModuleCat.of ℤ ℤ)).obj (TopCat.of M) →+ ℝ :=
-  closedFormHomologyPeriod φ
-
-/-- The period `closedFormSingularHomologyPeriod φ` on a class of the group of the singular
-homology functor is `TauCeti.closedFormHomologyPeriod φ` on that class, read in the homology of
-`singularChains ℤ`. -/
-theorem closedFormSingularHomologyPeriod_apply (φ : closedForms I M p)
-    (c : ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) p).obj
-      (ModuleCat.of ℤ ℤ)).obj (TopCat.of M)) :
-    closedFormSingularHomologyPeriod φ c = closedFormHomologyPeriod φ c :=
-  (rfl)
-
-end Singular
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
