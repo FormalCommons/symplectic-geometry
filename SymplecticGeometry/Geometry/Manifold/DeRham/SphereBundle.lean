@@ -452,6 +452,9 @@ theorem _root_.TauCeti.MapFiber.Atlas.RestrictsTo.hasFiberIntegralOne
     MapFiber.Atlas.IsContMDiff.hasFiberIntegralAt_def.2 fun _ hb ↦ by
       rw [MapFiber.Atlas.IsContMDiff.fiberInclusionIntegral_def,
         hτ.mpullback_fiberInclusionMap_eq hA, complexCurveOrientation_def]
+      -- Unfolded: Tau Ceti's `OnePoint.integralTopForm_fubiniStudyForm` is stated with
+      -- `complexManifoldOrientation ℂ (OnePoint ℂ)` reindexed to `Fin 2`, which is
+      -- `complexCurveOrientation` by definition.
       exact OnePoint.integralTopForm_fubiniStudyForm
 
 end FiberIntegralOne
