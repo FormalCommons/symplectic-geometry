@@ -31,10 +31,11 @@ from one class `d` by keeping some of its extra marks
 on an open set around `d` (`markedThickenedModuli.isOpen_restrictMarksSet`,
 `markedThickenedModuli.continuous_restrictMarks`), and keeping those of `c'` is open there
 (`markedThickenedModuli.isOpenMap_restrictMarks`), so the image of `U` contains a neighbourhood of
-the image of `c'`. Since every class of the thickened space comes from a marked class
-(`thickenedModuli.exists_forgetMarks_eq`), forgetting the marks on the disjoint union over `r'`
-of the spaces of marked classes is a continuous open surjection, which carries the countable base
-over (`thickenedModuli.secondCountableTopology`).
+the image of `c'`. As for the moduli space of trajectories, this argument is an instance of
+`IsOpenMap.of_le_iSup_coinduced_of_exists_restrict`. Since every class of the thickened space comes
+from a marked class (`thickenedModuli.exists_forgetMarks_eq`), forgetting the marks on the
+disjoint union over `r'` of the spaces of marked classes is a continuous open surjection, which
+carries the countable base over (`thickenedModuli.secondCountableTopology`).
 
 A sequence of classes tends to `forgetMarks r' c` exactly when, for large `ν`, it comes from
 marked classes that tend to `c` (`thickenedModuli.tendsto_nhds_iff_exists_marks`), by the lifting
@@ -43,8 +44,8 @@ Since the labels `pos` are locally constant
 (`markedThickenedModuli.isLocallyConstant_graph_fst`), the lifts can be taken with eventually the
 labels of `c` (`thickenedModuli.exists_marks_of_tendsto_nhds`).
 
-The proofs follow those of `SymplecticGeometry.Floer.markedModuli.instSecondCountableTopology`,
-`SymplecticGeometry.Floer.isOpenMap_forgetMarks`,
+The other proofs follow those of
+`SymplecticGeometry.Floer.markedModuli.instSecondCountableTopology`,
 `SymplecticGeometry.Floer.trajectoryModuli.secondCountableTopology` and
 `SymplecticGeometry.Floer.tendsto_nhds_iff_exists_marks`, with the operations on marks of
 marked thickened trajectories in place of those of marked trajectories.
@@ -110,37 +111,25 @@ has the same thickened trajectory as `c ∈ U`, both come from one class `d` by 
 marks (`markedThickenedModuli.exists_restrictMarks_eq_and_eq`); keeping the marks of `c` is
 continuous near `d` and keeping those of `c'` is open
 (`markedThickenedModuli.continuous_restrictMarks`, `markedThickenedModuli.isOpenMap_restrictMarks`),
-so the image of `U` contains a neighbourhood of the image of `c'`.
+so the image of `U` contains a neighbourhood of the image of `c'`. This is
+`IsOpenMap.of_le_iSup_coinduced_of_exists_restrict` for the maps `forgetMarks r'`.
 
 Milestone: *The space of Floer trajectories is Hausdorff* (`F4NH9`, `T14QM@1`), the clause that
 the maps forgetting the marks are open, for the thickened spaces. -/
 theorem isOpenMap_forgetMarks (r' : ℕ) :
     IsOpenMap (forgetMarks r' : markedThickenedModuli σ p q β h 𝔰 A r' →
-      thickenedModuli σ p q β h 𝔰 A) := by
-  intro U hU
-  refine isOpen_thickenedModuli_iff.2 fun s ↦ isOpen_iff_mem_nhds.2 ?_
-  rintro c' ⟨c, hcU, hcc'⟩
-  obtain ⟨k, e, e', d, hd, hd', hdc, hdc', -⟩ :=
-    markedThickenedModuli.exists_restrictMarks_eq_and_eq c c' hcc'
-  -- The classes with `k` extra marks in `restrictMarksSet e` that give a class in `U` when their
-  -- marks along `e` are kept form an open set, since `restrictMarksSet e` is open.
-  have hT : IsOpen (Subtype.val '' (markedThickenedModuli.restrictMarks ⁻¹' U :
-      Set (markedThickenedModuli.restrictMarksSet (σ := σ) (p := p) (q := q) (β := β) (h := h)
-        (𝔰 := 𝔰) (A := A) e))) :=
-    markedThickenedModuli.isOpen_restrictMarksSet.isOpenMap_subtypeVal _
-      (markedThickenedModuli.continuous_restrictMarks.isOpen_preimage U hU)
-  have hdT : (⟨d, hd'⟩ : markedThickenedModuli.restrictMarksSet e') ∈ Subtype.val ⁻¹'
-      (Subtype.val '' (markedThickenedModuli.restrictMarks ⁻¹' U :
-        Set (markedThickenedModuli.restrictMarksSet (σ := σ) (p := p) (q := q) (β := β) (h := h)
-          (𝔰 := 𝔰) (A := A) e))) :=
-    ⟨⟨d, hd⟩, by rwa [mem_preimage, hdc], rfl⟩
-  have h := markedThickenedModuli.isOpenMap_restrictMarks.image_mem_nhds
-    ((hT.preimage continuous_subtypeVal).mem_nhds hdT)
-  rw [hdc'] at h
-  refine mem_of_superset h ?_
-  rintro _ ⟨d', ⟨d'', hd''U, hd''⟩, rfl⟩
-  refine ⟨_, hd''U, ?_⟩
-  rw [forgetMarks_restrictMarks, forgetMarks_restrictMarks, hd'']
+      thickenedModuli σ p q β h 𝔰 A) :=
+  IsOpenMap.of_le_iSup_coinduced_of_exists_restrict (E := fun r k ↦ Fin r ↪ Fin k)
+    (S := fun _ _ e ↦ markedThickenedModuli.restrictMarksSet e)
+    (ρ := fun _ _ _ ↦ markedThickenedModuli.restrictMarks) thickenedModuli.topologicalSpace_def.le
+    (fun _ _ _ ↦ markedThickenedModuli.isOpen_restrictMarksSet)
+    (fun _ _ _ ↦ markedThickenedModuli.continuous_restrictMarks)
+    (fun _ _ _ ↦ markedThickenedModuli.isOpenMap_restrictMarks)
+    (fun _ _ _ ↦ forgetMarks_restrictMarks)
+    (fun _ _ c c' h ↦ by
+      obtain ⟨k, e, e', d, hd, hd', hdc, hdc', -⟩ :=
+        markedThickenedModuli.exists_restrictMarks_eq_and_eq c c' h
+      exact ⟨k, e, e', d, hd, hd', hdc, hdc'⟩) r'
 
 /-- **The thickened space has a countable base**, for compact Hausdorff `M`. Forgetting the marks,
 on the disjoint union over `r'` of the spaces of classes of marked thickened trajectories, is
