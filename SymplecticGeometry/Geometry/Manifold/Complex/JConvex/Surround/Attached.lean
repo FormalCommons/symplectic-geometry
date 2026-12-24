@@ -15,7 +15,6 @@ import SymplecticGeometry.Analysis.Calculus.FDeriv.Ray
 import SymplecticGeometry.Topology.MetricSpace.Tube
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Analysis.InnerProductSpace.Calculus
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Discs attached J-orthogonally to a domain

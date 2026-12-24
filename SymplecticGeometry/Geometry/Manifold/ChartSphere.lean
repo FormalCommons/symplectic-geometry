@@ -21,7 +21,6 @@ import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # A chart-translated family of small spheres
@@ -356,9 +355,8 @@ theorem mfderiv_chartSphereFamily_fst_apply [IsManifold I 1 M]
           y v)) := by
     rw [mfderiv_comp_apply y hT (hgm.comp y hc), mfderiv_comp_apply y hgm hc,
       ← mvfderiv_eq_mfderiv_apply g, TauCeti.mvfderiv_eq_fderiv_apply, hg.fderiv,
-      mvfderiv_eq_mfderiv_apply]
+      ← mvfderiv_eq_mfderiv_apply Subtype.val, IsSMulApply.smul_apply]
     simp only [Function.comp_apply]
-    exact congrArg _ (IsSMulApply.smul_apply _ _ _)
   -- The slice is this composition by definition of `chartSphereFamily`; `rw` cannot see through
   -- it, since the type of the derivative depends on the function.
   exact key
