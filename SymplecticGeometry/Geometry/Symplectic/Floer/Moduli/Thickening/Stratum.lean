@@ -227,6 +227,27 @@ private theorem cast_snd_eq {v : Fin (n + 1)} {o : LoopCappedOrbit R (σ.vertexH
   exact CylinderClass.cast_rfl _
 
 omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
+/-- If a family `d` of classes of cylinders from the reference loop of `c` to the loops at the
+punctures changes along each cylinder `i` by its class `x.cylinderClass i` and then by minus the
+class of the spheres attached to it, then the class at the last puncture is the class at the
+puncture `0` followed by `β`: both differ from the latter followed by the classes of the
+cylinders by minus the classes of all the attached spheres
+(`PreTrajectory.val_vsub_chain_cylinderClass`). -/
+private theorem cast_last_eq_trans
+    {d : ∀ j : Fin (x.domain.length + 2), CylinderClass (R.point c) (x.loop j)}
+    (hstep : ∀ i : Fin (x.domain.length + 1),
+      (d i.succ -ᵥ (d i.castSucc).trans (x.cylinderClass i)).val =
+        -(x.attachedSphereClass i).val) :
+    (d (Fin.last _)).cast rfl x.loop_last = ((d 0).cast rfl x.loop_zero).trans β := by
+  refine (CylinderClass.vsub_left_cancel_iff (β := ((d 0).cast rfl x.loop_zero).trans
+    ((CylinderClass.chain x.loop x.cylinderClass).cast x.loop_zero x.loop_last))).1
+    (Subtype.ext ?_)
+  rw [CylinderClass.coe_trans_vsub_trans, x.val_vsub_chain_cylinderClass,
+    ← CylinderClass.cast_trans, CylinderClass.coe_cast_vsub_cast, CylinderClass.vsub_trans_chain,
+    AddSubmonoidClass.coe_finsetSum, AddSubmonoidClass.coe_finsetSum, ← Finset.sum_neg_distrib]
+  exact Finset.sum_congr rfl fun i _ ↦ hstep i
+
+omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
 /-- **A capping of a pre-trajectory forces its class**: if a pre-trajectory `x` of type
 `(σ, p.solution, q.solution, β)` has a capping, then the capping of `q` followed by `β` is the
 capping of `p`. Along the cylinders, the cappings of the capping differ from `q.snd` followed by
@@ -249,13 +270,8 @@ theorem trans_eq (o : x.Capping) : q.snd.trans β = p.snd := by
   have hq : (d 0).cast rfl x.loop_zero = q.snd := by
     simp only [d, CylinderClass.cast_cast]
     exact cast_snd_eq o.orbit_zero _
-  refine (CylinderClass.vsub_left_cancel_iff (β := q.snd.trans
-    ((CylinderClass.chain x.loop x.cylinderClass).cast x.loop_zero x.loop_last))).1
-    (Subtype.ext ?_)
-  rw [CylinderClass.coe_trans_vsub_trans, x.val_vsub_chain_cylinderClass, ← hp, ← hq,
-    ← CylinderClass.cast_trans, CylinderClass.coe_cast_vsub_cast, CylinderClass.vsub_trans_chain,
-    AddSubmonoidClass.coe_finsetSum, AddSubmonoidClass.coe_finsetSum, ← Finset.sum_neg_distrib]
-  exact Finset.sum_congr rfl fun i _ ↦ (hstep i).symm
+  rw [← hp, ← hq]
+  exact (cast_last_eq_trans hstep).symm
 
 /-! ### Building the capping from the class condition -/
 
@@ -302,18 +318,11 @@ private theorem coe_caps_succ_vsub (i : Fin (x.domain.length + 1)) :
   rw [caps_succ, CylinderClass.vadd_vsub]
 
 omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
-/-- If `q.snd.trans β = p.snd`, the class carried to the last puncture is the capping of `p`:
-both differ from `q.snd` followed by the classes of the cylinders by minus the classes of all the
-attached spheres. -/
+/-- If `q.snd.trans β = p.snd`, the class carried to the last puncture is the capping of `p`
+(`cast_last_eq_trans`). -/
 private theorem cast_caps_last (h : q.snd.trans β = p.snd) :
     (caps x (Fin.last _)).cast rfl x.loop_last = p.snd := by
-  refine (CylinderClass.vsub_left_cancel_iff (β := q.snd.trans
-    ((CylinderClass.chain x.loop x.cylinderClass).cast x.loop_zero x.loop_last))).1
-    (Subtype.ext ?_)
-  rw [← h, CylinderClass.coe_trans_vsub_trans, x.val_vsub_chain_cylinderClass, ← cast_caps_zero,
-    ← CylinderClass.cast_trans, CylinderClass.coe_cast_vsub_cast, CylinderClass.vsub_trans_chain,
-    AddSubmonoidClass.coe_finsetSum, AddSubmonoidClass.coe_finsetSum, ← Finset.sum_neg_distrib]
-  exact Finset.sum_congr rfl fun i _ ↦ coe_caps_succ_vsub i
+  rw [cast_last_eq_trans coe_caps_succ_vsub, cast_caps_zero, h]
 
 omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
 /-- The loop at each puncture lies in `c`: the carried class joins it to the reference loop. -/
