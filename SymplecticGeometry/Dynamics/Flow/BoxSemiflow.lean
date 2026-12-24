@@ -44,9 +44,8 @@ the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
   and backward in time over `[0, 1]`, and
   `SymplecticGeometry.IsBoxLocalFlow.continuousOn_apply_neg`: at each point of the box,
   `s ↦ Φ (-s) q` is continuous on `[0, 1]`.
-* `SymplecticGeometry.IsBoxLocalFlow.snd_apply_neg_eq_zero`,
-  `SymplecticGeometry.IsBoxLocalFlow.fst_apply_neg_eq_zero`: its time-`(-s)` maps, `0 < s ≤ 1`,
-  keep both axes.
+* `SymplecticGeometry.IsBoxLocalFlow.fst_apply_neg_eq_zero`: its time-`(-s)` maps, `0 < s ≤ 1`,
+  keep the unstable axis.
 * `SymplecticGeometry.IsBoxSemiflow.swap`: a semiflow on the box, conjugated by `Prod.swap`, is
   a semiflow on the box of `Eᵤ × Eₛ`.
 * `SymplecticGeometry.IsBoxSemiflow.forall_mem_Icc_of_step`: induction along the semiflow in
@@ -461,13 +460,6 @@ theorem continuousOn_neg (hΦ : IsBoxLocalFlow Φ r) :
   hΦ.continuousOn.comp (continuous_fst.neg.prodMk continuous_snd).continuousOn
     fun p hp ↦ ⟨by simp only [Pi.neg_apply, mem_Icc]; constructor <;> linarith [hp.1.1, hp.1.2],
       hp.2⟩
-
-/-- The time-`(-s)` maps of a flow on the box, `0 < s ≤ 1`, keep the stable axis `y = 0`. -/
-theorem snd_apply_neg_eq_zero (hΦ : IsBoxLocalFlow Φ r) :
-    ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      q.2 = 0 → (Φ (-s) q).2 = 0 := fun s hs ⟨x, y⟩ hq hy ↦ by
-  dsimp only at hy; subst hy
-  exact hΦ.snd_apply_zero_right (-s) ⟨neg_le_neg hs.2, by linarith [hs.1]⟩ x hq.1
 
 /-- The time-`(-s)` maps of a flow on the box, `0 < s ≤ 1`, keep the unstable axis `x = 0`. -/
 theorem fst_apply_neg_eq_zero (hΦ : IsBoxLocalFlow Φ r) :

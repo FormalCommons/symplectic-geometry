@@ -687,9 +687,9 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos
 
 /-- **The orbit in the last box moved back for a short time, at a positive parameter,
 uniformly over a compact set.** Let `D` read the flow in its boxes, let the chart of box `j`
-read its box of radius `r j`, let `Φ j` be a semiflow on that box with the group law across
-signs, let `K` be a compact subset of the open box of radius `r j`, and let
-`(s, y) ↦ Φ j (-s) y` be continuous within `[0, 1] ×ˢ K` at each point `(0, y)`, `y ∈ K`.
+read its box of radius `r j`, let `Φ j` be a flow on that box over the times `[-1, 1]`
+(`SymplecticGeometry.IsBoxLocalFlow`), and let `K` be a compact subset of the open box of
+radius `r j`.
 
 Then one neighbourhood of `0` serves every chain: for every time `t ≤ 0` close enough to `0`,
 the conclusion of
@@ -699,18 +699,12 @@ every chain `(x₀, snoc τ b, snoc p q)` of
 `(Γ j x₀ τ p b w, w)`, `‖w‖ ≤ ρ₀ j`, that box `j` reads as `q.1` lies in `K`. -/
 theorem eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos_of_isCompact
     (hΦ : D.ReadsFlow) {j : ℕ}
-    (hΦj : IsBoxSemiflow (D.Φ j) (D.r j))
-    (hadd : ∀ s s' : ℝ, ∀ y ∈ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
-      closedBall (0 : (D.B j).unstable) (D.r j),
-      D.Φ j s' y ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) →
-        D.Φ j (s + s') y = D.Φ j s (D.Φ j s' y))
+    (hΦj : IsBoxLocalFlow (D.Φ j) (D.r j))
     (hread : MapsTo (D.B j).addL
       (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
       (D.B j).q.target)
     {K : Set ((D.B j).stable × (D.B j).unstable)} (hK : IsCompact K)
     (hKr : K ⊆ ball (0 : (D.B j).stable) (D.r j) ×ˢ ball 0 (D.r j))
-    (hcont : ∀ y ∈ K, ContinuousWithinAt
-      (fun s : ℝ × ((D.B j).stable × (D.B j).unstable) ↦ D.Φ j (-s.1) s.2) (Icc 0 1 ×ˢ K) (0, y))
     (I : Set ℝ) :
     ∀ᶠ t in 𝓝 (0 : ℝ), t ≤ 0 →
       ∀ (x₀ : M) (τ : Fin j → ℝ) (p : Fin j → M × M) (b : ℝ) (q : M × M),
@@ -726,7 +720,9 @@ theorem eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos_of_isCompac
   have hKb : K ⊆ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall 0 (D.r j) :=
     hKr.trans (prod_mono ball_subset_closedBall ball_subset_closedBall)
   filter_upwards [eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact hK hKr
-    (fun y hy ↦ hΦj.map_zero y (hKb hy)) (fun y hy a b ↦ hadd a b y (hKb hy)) hcont]
+    (fun y hy ↦ hΦj.map_zero y (hKb hy)) (fun y hy a b ↦ hΦj.map_add a b y (hKb hy))
+    (fun y hy ↦
+      hΦj.continuousOn_neg.mono (prod_mono subset_rfl hKb) _ ⟨⟨le_rfl, zero_le_one⟩, hy⟩)]
     with t ht ht0 x₀ τ p b q hx hb hK y hy hyq u hu
   obtain ⟨-, -, hq, -⟩ := D.mem_pieceChains_snoc.1 hx
   rw [D.boxPieces_of_pos hb] at hq
@@ -778,27 +774,18 @@ theorem eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos (hΦ : D.Re
   obtain ⟨-, -, hq, -⟩ := D.mem_pieceChains_snoc.1 hx
   rw [D.boxPieces_of_pos hb] at hq
   obtain ⟨w₀, hw₀, -, -, hq⟩ := D.mem_segmentPieces.1 hq
-  set y₀ : (D.B j).stable × (D.B j).unstable := (Γ j x₀ τ p b w₀, w₀)
-  -- Over a single point, joint continuity at `(0, y₀)` is continuity of its backward orbit.
-  have hc : ∀ y ∈ ({y₀} : Set ((D.B j).stable × (D.B j).unstable)), ContinuousWithinAt
-      (fun s : ℝ × ((D.B j).stable × (D.B j).unstable) ↦ D.Φ j (-s.1) s.2)
-      (Icc 0 1 ×ˢ {y₀}) (0, y) := by
-    rintro y rfl
-    exact (hΦj.continuousOn_apply_neg (hbox w₀ hw₀) 0
-      ⟨le_rfl, zero_le_one⟩).prod_singleton_right
   filter_upwards [eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos_of_isCompact hΦ
-    hΦj.isBoxSemiflow hΦj.map_add hread isCompact_singleton
-    (singleton_subset_iff.2 (hroom w₀ hw₀)) hc I] with t ht ht0
+    hΦj.toIsBoxLocalFlow hread isCompact_singleton (singleton_subset_iff.2 (hroom w₀ hw₀)) I]
+    with t ht ht0
   -- Box `j` reads only the point `y₀` of the entrance disc as `q.1`.
   refine ht ht0 x₀ τ p b q hx hb fun w hw hwq ↦ ?_
   rw [hq] at hwq
   exact (D.B j).injOn_read hread (hbox w hw) (hbox w₀ hw₀) hwq
 
 /-- **The orbit in the last box moved back for a short time, at the parameter `0`, uniformly
-over a compact set.** Let `Φ j` be a semiflow on the box of radius `r j` with the group law
-across signs, whose time-`(-s)` maps, `0 < s ≤ 1`, keep the stable axis on the box, let the
-chart of box `j` read that box, let `K` be a compact subset of the open box of radius `r j`, and
-let `(s, y) ↦ Φ j (-s) y` be continuous within `[0, 1] ×ˢ K` at each point `(0, y)`, `y ∈ K`.
+over a compact set.** Let `Φ j` be a flow on the box of radius `r j` over the times `[-1, 1]`
+(`SymplecticGeometry.IsBoxLocalFlow`), let the chart of box `j` read that box, and let `K` be
+a compact subset of the open box of radius `r j`.
 
 Then one neighbourhood of `0` serves every chain: for every time `t ≤ 0` close enough to `0`,
 the conclusion of `BoxChainData.eventually_exists_flow_eq_of_read_eq_of_zero` at `t` holds for
@@ -806,20 +793,12 @@ every chain `(x₀, snoc τ 0, snoc p q)` of
 `D.paramChains Γ I (j + 1)` whose point `(Γ j x₀ τ p 0 0, 0)` of the entrance disc lies in
 `K`. -/
 theorem eventually_exists_flow_eq_of_read_eq_of_zero_of_isCompact {j : ℕ}
-    (hΦj : IsBoxSemiflow (D.Φ j) (D.r j))
-    (hadd : ∀ s s' : ℝ, ∀ y ∈ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
-      closedBall (0 : (D.B j).unstable) (D.r j),
-      D.Φ j s' y ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) →
-        D.Φ j (s + s') y = D.Φ j s (D.Φ j s' y))
-    (hax : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ y ∈ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
-      closedBall (0 : (D.B j).unstable) (D.r j), y.2 = 0 → (D.Φ j (-s) y).2 = 0)
+    (hΦj : IsBoxLocalFlow (D.Φ j) (D.r j))
     (hread : MapsTo (D.B j).addL
       (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
       (D.B j).q.target)
     {K : Set ((D.B j).stable × (D.B j).unstable)} (hK : IsCompact K)
     (hKr : K ⊆ ball (0 : (D.B j).stable) (D.r j) ×ˢ ball 0 (D.r j))
-    (hcont : ∀ y ∈ K, ContinuousWithinAt
-      (fun s : ℝ × ((D.B j).stable × (D.B j).unstable) ↦ D.Φ j (-s.1) s.2) (Icc 0 1 ×ˢ K) (0, y))
     (I : Set ℝ) :
     ∀ᶠ t in 𝓝 (0 : ℝ), t ≤ 0 →
       ∀ (x₀ : M) (τ : Fin j → ℝ) (p : Fin j → M × M) (q : M × M),
@@ -834,8 +813,10 @@ theorem eventually_exists_flow_eq_of_read_eq_of_zero_of_isCompact {j : ℕ}
   have hKb : K ⊆ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall 0 (D.r j) :=
     hKr.trans (prod_mono ball_subset_closedBall ball_subset_closedBall)
   filter_upwards [eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact hK hKr
-    (fun y hy ↦ hΦj.map_zero y (hKb hy)) (fun y hy a b ↦ hadd a b y (hKb hy))
-    hcont, Ioi_mem_nhds (by norm_num : (-1 : ℝ) < 0)] with t ht ht1 ht0 x₀ τ p q hx hxK
+    (fun y hy ↦ hΦj.map_zero y (hKb hy)) (fun y hy a b ↦ hΦj.map_add a b y (hKb hy))
+    (fun y hy ↦
+      hΦj.continuousOn_neg.mono (prod_mono subset_rfl hKb) _ ⟨⟨le_rfl, zero_le_one⟩, hy⟩),
+    Ioi_mem_nhds (by norm_num : (-1 : ℝ) < 0)] with t ht ht1 ht0 x₀ τ p q hx hxK
   obtain ⟨-, -, hq, -⟩ := D.mem_pieceChains_snoc.1 hx
   rw [D.boxPieces_of_nonpos le_rfl] at hq
   obtain ⟨-, -, -, rfl⟩ := hq
@@ -849,10 +830,8 @@ theorem eventually_exists_flow_eq_of_read_eq_of_zero_of_isCompact {j : ℕ}
       closedBall (0 : (D.B j).unstable) (D.r j) from ⟨hz₁, ball_subset_closedBall (hKr hxK).2⟩)
     hy₀K hzq]
   -- Going back from the stable axis for a short time stays on it.
-  have h₂ : (D.Φ j t (Γ j x₀ τ p 0 0, 0)).2 = 0 := by
-    rcases ht0.lt_or_eq with h | rfl
-    · simpa using hax (-t) ⟨neg_pos.2 h, by linarith [mem_Ioi.1 ht1]⟩ _ hy₀K rfl
-    · rw [hΦj.map_zero _ hy₀K]
+  have h₂ : (D.Φ j t (Γ j x₀ τ p 0 0, 0)).2 = 0 :=
+    hΦj.snd_apply_zero_right t ⟨(mem_Ioi.1 ht1).le, ht0.trans zero_le_one⟩ _ hy₀K.1
   refine ⟨_, htK.1, ?_⟩
   rw [show ((D.Φ j t (Γ j x₀ τ p 0 0, 0)).1, (0 : (D.B j).unstable)) =
     D.Φ j t (Γ j x₀ τ p 0 0, 0) from Prod.ext rfl h₂.symm]
@@ -885,19 +864,8 @@ theorem eventually_exists_flow_eq_of_read_eq_of_zero {j : ℕ}
         ∃ z₂ ∈ closedBall (0 : (D.B j).stable) (D.r j),
           (∀ u ∈ Icc 0 (-t), D.Φ j u (z₂, 0) ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) ∧
           D.Φ j (-t) (z₂, 0) = (z₁, 0) := by
-  have hy₀K : (Γ j x₀ τ p 0 0, (0 : (D.B j).unstable)) ∈
-      closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j) :=
-    ⟨ball_subset_closedBall hroom.1, ball_subset_closedBall hroom.2⟩
-  set y₀ : (D.B j).stable × (D.B j).unstable := (Γ j x₀ τ p 0 0, 0)
-  -- Over a single point, joint continuity at `(0, y₀)` is continuity of its backward orbit.
-  have hc : ∀ y ∈ ({y₀} : Set ((D.B j).stable × (D.B j).unstable)), ContinuousWithinAt
-      (fun s : ℝ × ((D.B j).stable × (D.B j).unstable) ↦ D.Φ j (-s.1) s.2)
-      (Icc 0 1 ×ˢ {y₀}) (0, y) := by
-    rintro y rfl
-    exact (hΦj.continuousOn_apply_neg hy₀K 0 ⟨le_rfl, zero_le_one⟩).prod_singleton_right
-  filter_upwards [eventually_exists_flow_eq_of_read_eq_of_zero_of_isCompact hΦj.isBoxSemiflow
-    hΦj.map_add hΦj.snd_apply_neg_eq_zero hread isCompact_singleton (singleton_subset_iff.2 hroom)
-    hc I] with t ht ht0
+  filter_upwards [eventually_exists_flow_eq_of_read_eq_of_zero_of_isCompact hΦj.toIsBoxLocalFlow
+    hread isCompact_singleton (singleton_subset_iff.2 hroom) I] with t ht ht0
   exact ht ht0 x₀ τ p q hx rfl
 
 /-- **Moving the last entrance point of a chain of the step's output back, for all short
