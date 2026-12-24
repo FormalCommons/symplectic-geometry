@@ -306,7 +306,9 @@ choices.
   is `OrderedTriangulation.IsPLMap` for the product triangulation
   (`OrderedTriangulation.prod` with the standard $1$-simplex), injective,
   with $c(x,0)=x$, with $c(\partial F\times(0,1])$ in the open top stratum
-  of $F$, and whose image is a neighbourhood of $\partial F$ in $F$. This
+  of $F$, and whose restriction to $\partial F\times[0,1)$ is an open
+  embedding (`TauCeti.IsCollar`), so that its image is a neighbourhood of
+  $\partial F$ in $F$. This
   is the PL collaring theorem (Rourke–Sanderson, Chapter 2) taken as a
   hypothesis: a triangulated PL manifold with cells is collared, while the
   cone above is not (its cone point has no neighbourhood of the form
