@@ -156,19 +156,16 @@ theorem hasFDerivWithinAt_simplexCoordThrough (z : D.punctured)
         ((fderivWithin ℝ (simplexFlow n s) (orderPolytope (Fin n)) (c₀ i)).comp
           (ContinuousLinearMap.proj i)) (univ.pi fun _ ↦ orderPolytope (Fin n)) c₀ := by
     have hd : DifferentiableOn ℝ (simplexFlow n s) (orderPolytope (Fin n)) :=
-      (contDiffOn_simplexFlow_comp (k := 1) (τ := fun _ ↦ s) contDiffOn_const contDiffOn_id
-        (mapsTo_id _)).differentiableOn one_ne_zero
+      (contDiffOn_simplexFlow_apply n 1 s).differentiableOn one_ne_zero
     exact (hd (c₀ i) (hc₀ i)).hasFDerivWithinAt.comp c₀ (hasFDerivWithinAt_apply i _ _)
       fun c hc ↦ hc i (mem_univ i)
   have h : HasFDerivWithinAt (fun c : Fin (D.length + 1) → Fin n → ℝ ↦
       D.alongCylinders (fun i s ↦ simplexFlow n s (c i)) z) (D.simplexCoordDeriv c₀ z)
       (univ.pi fun _ ↦ orderPolytope (Fin n)) c₀ := by
-    rcases D.exists_cylinderPoint_eq_or_exists_spherePoint_eq z with
-      ⟨i, p, rfl⟩ | ⟨w, hw, y, rfl⟩
-    · simp only [alongCylinders_cylinderPoint, simplexCoordDeriv_def]
-      exact key i p.1
-    · simp only [alongCylinders_spherePoint, simplexCoordDeriv_def]
-      exact key _ _
+    -- the index and the time of `z` do not depend on the family read along the cylinders
+    simp only [simplexCoordDeriv_def, D.alongCylinders_eq_apply (X := Fin n → ℝ),
+      D.alongCylinders_eq_apply (X := (Fin (D.length + 1) → Fin n → ℝ) →L[ℝ] Fin n → ℝ)]
+    exact key _ _
   exact h.congr (fun c hc ↦ D.simplexCoordThrough_eq_alongCylinders z fun i ↦ hc i (mem_univ i))
     (D.simplexCoordThrough_eq_alongCylinders z hc₀)
 

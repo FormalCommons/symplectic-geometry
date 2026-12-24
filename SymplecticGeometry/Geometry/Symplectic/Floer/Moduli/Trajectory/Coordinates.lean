@@ -62,6 +62,11 @@ read off as a map on the glued curve.
 * `SymplecticGeometry.Floer.TrajectoryDomain.alongCylinders_cylinderPoint` and
   `SymplecticGeometry.Floer.TrajectoryDomain.alongCylinders_spherePoint`: the same values at
   `cylinderPoint i (s, t)` and at `spherePoint`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.alongCylinders_eq_apply`: at every point, the value
+  of a family of curves read along the cylinders is `c i s` for an index `i` and a time `s` that
+  do not depend on the family; and
+  `SymplecticGeometry.Floer.TrajectoryDomain.apply_alongCylinders`: a function of such a family is
+  the family of its values read along the cylinders.
 * `SymplecticGeometry.Floer.TrajectoryDomain.continuousOn_alongCylinders`: a family of continuous
   curves read along the cylinders is continuous on the punctured domain.
 * `SymplecticGeometry.Floer.TrajectoryDomain.continuous_prod_punctured`: for a locally compact
@@ -69,6 +74,15 @@ read off as a map on the glued curve.
   each cylinder, and in `y` and the point of each component that is not a cylinder; and
   `SymplecticGeometry.Floer.TrajectoryDomain.continuous_prod_alongCylinders`, the same for a
   family of curves read along the cylinders that depends on a parameter.
+
+## Implementation notes
+
+The points `cylinderPoint` and `spherePoint` are kept as they are by `simp`: the lemmas about
+them, such as `cylinderCoord_cylinderPoint`, are stated on them, so `coe_cylinderPoint` and
+`coe_spherePoint`, which give their values in the glued curve, are not simp lemmas. The maps into
+the punctured domain of a clutching that restrict a map of glued curves, in
+`Trajectory/Concat.lean` and `Trajectory/AttachTree.lean`, are not points of this kind: their
+`coe_*` lemmas are simp lemmas.
 
 ## References
 
@@ -559,6 +573,27 @@ theorem alongCylinders_spherePoint (c : Fin (D.length + 1) → ℝ → X) {v : D
   rw [coe_spherePoint, D.alongCylinders_mk_of_mem_punctured c
       (D.mk_mem_punctured_of_notMem_range hv z),
     D.sigmaAlongCylinders_of_notMem_range c (x := ⟨v, z⟩) hv]
+
+/-- **A family of curves read along the cylinders, through its index and time.** At every point
+`y` of the glued curve, the value of `alongCylinders c` is `c i s`, where the index
+`i = alongCylinders (fun i _ ↦ i) y` and the time `s = alongCylinders (fun _ s ↦ s) y` do not
+depend on the family `c`. On the punctured domain they are the index of the attached cylinder and
+the first coordinate of `cylinderCoord`; off it they are `0` and `0`. -/
+theorem alongCylinders_eq_apply (c : Fin (D.length + 1) → ℝ → X) (y : GluedCurve D.data) :
+    D.alongCylinders c y =
+      c (D.alongCylinders (fun i _ ↦ i) y) (D.alongCylinders (fun _ s ↦ s) y) := by
+  induction y using Quotient.inductionOn with
+  | h x =>
+    simp only [alongCylinders_mk, sigmaAlongCylinders_def]
+    split_ifs <;> rfl
+
+/-- **A function of a family of curves read along the cylinders.** Applying a function `f` to
+the values of `alongCylinders c` is reading the family of curves `f ∘ c i` along the cylinders, at
+every point of the glued curve. -/
+theorem apply_alongCylinders {Y : Type*} (f : X → Y) (c : Fin (D.length + 1) → ℝ → X)
+    (y : GluedCurve D.data) :
+    f (D.alongCylinders c y) = D.alongCylinders (fun i s ↦ f (c i s)) y := by
+  rw [D.alongCylinders_eq_apply c, D.alongCylinders_eq_apply (fun i s ↦ f (c i s))]
 
 /-- **A continuous family of curves read along the cylinders, with a parameter.** For a locally
 compact space `Y` and curves `c y i : ℝ → X` that depend jointly continuously on `(y, s)`, the map
