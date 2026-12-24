@@ -97,7 +97,8 @@ private theorem regZeroSetSliceNormalOrientationIso_trans_hom_eq_aux
               ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom ι)
                 (g := TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hJK)))
                 (h := TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (hIJ.trans hJK))))
-                rfl).inv.app oK) ≫
+                ((TopCat.ofHom_comp _ _).symm.trans
+                  (congrArg TopCat.ofHom (ContinuousMap.subtypeVal_comp_inclusion _)))).inv.app oK) ≫
             (TopCat.Sheaf.pullbackSheafComposeIso (ihom Λ₁) (TopCat.ofHom ι)).inv.app
               ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
                 (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hJK)))).obj oK) ≫
@@ -133,7 +134,9 @@ private theorem regZeroSetSliceNormalOrientationIso_trans_hom_eq_aux
                   (g := TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice hJK)))
                   (h := TopCat.ofHom
                     (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice (hIJ.trans hJK))))
-                  rfl).inv.app (𝒜.regZeroSetOrientationSheaf k K)) ≫
+                  ((TopCat.ofHom_comp _ _).symm.trans
+                    (congrArg TopCat.ofHom (ContinuousMap.subtypeVal_comp_inclusion _)))).inv.app
+                    (𝒜.regZeroSetOrientationSheaf k K)) ≫
               (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : ↥(K \ J)) → E α)))) (TopCat.ofHom j)).inv.app
                 ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
                   (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice hJK)))).obj
@@ -171,6 +174,9 @@ private theorem regZeroSetSliceNormalOrientationIso_trans_hom_eq_aux
   rw [NatTrans.naturality_assoc, NatTrans.naturality_assoc]
   refine whisker_eq _ (whisker_eq _ ?_)
   simp only [Functor.comp_map, Functor.map_comp, Category.assoc]
+  repeat rw [TopCat.Sheaf.pullbackSheafComposeIso_inv_naturality_assoc]
+  dsimp only [regZeroSetOrientationSheaf, Functor.comp_obj]
+  simp only [Functor.map_comp, Category.assoc]
   repeat rw [TopCat.Sheaf.pullbackSheafComposeIso_inv_naturality_assoc]
   trace_state
   sorry
