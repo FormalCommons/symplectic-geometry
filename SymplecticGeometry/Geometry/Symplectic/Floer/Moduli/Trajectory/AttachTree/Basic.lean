@@ -104,7 +104,9 @@ and seen in the glued curve is its image under `attachTreeInlMap` or `attachTree
 `coe_attachTreeInlPunctured` and `coe_attachTreeInrPunctured` are simp lemmas, as are the
 `coe_*` lemmas of the restricted maps of `Trajectory/Concat.lean`. The points `cylinderPoint`
 and `spherePoint` stay as they are, since their API is stated on them (`coe_cylinderPoint` and
-`coe_spherePoint` in `Trajectory/Coordinates.lean` are not simp lemmas).
+`coe_spherePoint` in `Trajectory/Coordinates.lean` are not simp lemmas). Likewise the simp lemma
+`range_attachTreeInrPunctured` turns membership in the range of `attachTreeInrPunctured` into
+membership of the underlying point in the range of `attachTreeInrMap`.
 
 ## References
 
@@ -562,6 +564,13 @@ theorem coe_attachTreeInrPunctured (b : GluedCurve T.data) :
 theorem attachTreeInrPunctured_injective : Function.Injective (D.attachTreeInrPunctured hz T) :=
   (D.attachTreeInrMap_injective hz T).codRestrict _
 
+/-- The image of the glued curve of `T` in the punctured domain is the preimage of the image of
+`attachTreeInrMap`. -/
+@[simp]
+theorem range_attachTreeInrPunctured :
+    range (D.attachTreeInrPunctured hz T) = Subtype.val ⁻¹' range (D.attachTreeInrMap hz T) :=
+  range_codRestrict _
+
 /-- The map from the glued curve of `T` to the punctured domain is a topological embedding. -/
 theorem isEmbedding_attachTreeInrPunctured :
     Topology.IsEmbedding (D.attachTreeInrPunctured hz T) :=
@@ -588,9 +597,7 @@ theorem range_attachTreeInlPunctured_union_range_attachTreeInrPunctured :
   -- The types are given: a bare `rw [MapsTo.range_restrict]` does not match.
   have h₁ : range (D.attachTreeInlPunctured hz T) =
       Subtype.val ⁻¹' (D.attachTreeInlMap hz T '' D.punctured) := MapsTo.range_restrict _ _ _ _
-  have h₂ : range (D.attachTreeInrPunctured hz T) =
-      Subtype.val ⁻¹' range (D.attachTreeInrMap hz T) := range_codRestrict _
-  rw [h₁, h₂, ← preimage_union]
+  rw [h₁, range_attachTreeInrPunctured, ← preimage_union]
   refine preimage_val_eq_univ_of_subset fun x hx ↦ ?_
   obtain ⟨a, rfl⟩ | h :=
     (D.range_attachTreeInlMap_union_range_attachTreeInrMap hz T).ge (mem_univ x)

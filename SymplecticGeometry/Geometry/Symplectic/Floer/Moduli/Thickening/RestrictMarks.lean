@@ -88,7 +88,8 @@ from one class with more marks (`markedThickenedModuli.exists_restrictMarks_eq_a
 `MarkedThickenedTrajectory.exists_restrictMarks_eq_and_nonempty_iso`). The merged marked
 thickened trajectory is built on the domain of one representative, with the marks of the other
 carried over by the isomorphism of domains and the two families merged
-(`TauCeti.NodalGluing.Marking.exists_reindex_sumMap_eq_and_eq`). Its labels `pos` lie in the
+(`MarkedPreTrajectory.exists_extendMarks_of_iso`, from
+`TauCeti.NodalGluing.Marking.exists_reindex_sumMap_eq_and_eq`). Its labels `pos` lie in the
 ranges of both embeddings: the isomorphism carries the mark of each extra mark of a datum in one
 representative to that of the other, and the merged marks are pairwise distinct. These proofs
 adapt `Floer.MarkedTrajectory.exists_restrictMarks_eq_and_nonempty_iso` and
@@ -409,37 +410,16 @@ theorem exists_restrictMarks_eq_and_nonempty_iso {s : ℕ}
       (hz' : (z.toMarkedPreTrajectory.markedDomain.reindex (markLabelEmbedding e')).IsStable),
       z.restrictMarks e hpos hz = x ∧ Nonempty (x' ⟶ z.restrictMarks e' hpos' hz') ∧
         ∀ t, (∃ i, e i = t) ∨ ∃ j, e' j = t := by
-  -- `z` has the thickened trajectory of `x`. Its extra marks are the points of the domain of `x`
-  -- that carry an extra mark of `x` or an extra mark of `x'` carried over by the isomorphism of
-  -- domains `F`.
-  set F := PreTrajectory.Iso.domainIso f.val.hom
-  have hP (l : Fin 2) :
-      x.marks.point (.inl l) = (x'.marks.map F.toIso).point (.inl l) := by
-    rw [Marking.point_map, AuxiliaryIso.coe_toIso, x'.marks_point_inl, x.marks_point_inl]
-    exact (TreeCurve.Iso.apply_point _ l).symm
-  obtain ⟨k, e, e', R, hRe, hRe', he⟩ := x.marks.exists_reindex_sumMap_eq_and_eq _ hP
-  replace hRe : R.reindex (markLabelEmbedding e) = x.marks := hRe
-  have hRe'' (l) : F (x'.marks.point l) = (R.reindex (markLabelEmbedding e')).point l := by
-    rw [markLabelEmbedding, hRe', Marking.point_map, AuxiliaryIso.coe_toIso]
-  -- The domain with all these marks is stable, since it is with fewer of them.
-  have hst : (x.domain.toTreeCurve.withMarking R).IsStable := by
-    refine TreeCurve.IsStable.of_reindex (e := markLabelEmbedding e) ?_
-    rw [TreeCurve.reindex_withMarking, hRe]
-    exact x.isStable_markedDomain
-  -- The domain with the marks `e' j` is isomorphic to the marked domain of `x'`.
-  have hz' : ((x.extendMarks R hRe hst).toMarkedPreTrajectory.markedDomain.reindex
-      (markLabelEmbedding e')).IsStable := by
-    rw [toMarkedPreTrajectory_extendMarks, MarkedPreTrajectory.markedDomain_extendMarks,
-      TreeCurve.reindex_withMarking]
-    exact (TreeCurve.Iso.mk' (C := x'.toMarkedPreTrajectory.markedDomain)
-      (C' := x.domain.toTreeCurve.withMarking (R.reindex (markLabelEmbedding e'))) F.toIso
-      fun l ↦ by rw [AuxiliaryIso.coe_toIso]; exact hRe'' l).isStable_iff.1 x'.isStable_markedDomain
+  -- `z` has the thickened trajectory of `x`, with the merged marks (`exists_extendMarks_of_iso`).
+  obtain ⟨k, e, e', R, hRe, hst, hRe'', hz', he⟩ :=
+    x.toMarkedPreTrajectory.exists_extendMarks_of_iso x'.toMarkedPreTrajectory f.val.hom
+  rw [← toMarkedPreTrajectory_extendMarks] at hz'
   have hz : ((x.extendMarks R hRe hst).toMarkedPreTrajectory.markedDomain.reindex
       (markLabelEmbedding e)).IsStable := by
     rw [toMarkedPreTrajectory_extendMarks]
     exact MarkedPreTrajectory.isStable_reindex_markedDomain_extendMarks hRe hst
   -- The mark of `x` of the label `pos ⟨α, i⟩` and the mark of `x'` of the same datum carried over
-  -- by `F` are the same point of the domain, so they have the same label in `R`.
+  -- by the isomorphism of domains of `f` are one point, so they have the same label in `R`.
   have hpos (a : Σ α : A, Fin α.val.2.r) : e (x.pos a) = e' (x'.pos a) := by
     obtain ⟨α, i⟩ := a
     refine Sum.inr_injective (R.point_injective ?_)
