@@ -8,7 +8,9 @@ module
 public import Mathlib.CategoryTheory.ObjectProperty.ClosedUnderIsomorphisms
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Attach
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Collar
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.SimplicialCylinder
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Collar
+import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Collar
 
 /-!
 # MF-sets with collared cells
@@ -26,7 +28,8 @@ It holds for the MF-set `SymplecticGeometry.MFSet.faces C` of the faces of a cel
 isomorphic to `C`; and then also for the boundary `SymplecticGeometry.MFSet.boundary C`, which
 maps to it. Attaching collared cells keeps it, and so do filtered colimits, whose cells are cells
 of terms of the diagram. The standard simplicial MF-set has it, since its cells are standard
-simplices.
+simplices, and so does `SymplecticGeometry.MFSet.simplicialCylinder`, whose cells are standard
+simplices and their cylinders.
 
 ## Main definitions
 
@@ -45,6 +48,8 @@ simplices.
   filtered colimits, keep the cells collared.
 * `SymplecticGeometry.MFSet.hasCollaredCells_simplicial`: the cells of the standard simplicial
   MF-set are collared.
+* `SymplecticGeometry.MFSet.hasCollaredCells_simplicialCylinder`: the cells of the MF-set of
+  standard simplices and their cylinders are collared.
 
 ## References
 
@@ -130,6 +135,14 @@ theorem hasCollaredCells_filteredColimit {J : Type u} [Category J] [IsFiltered J
 theorem hasCollaredCells_simplicial : simplicial.{u}.HasCollaredCells := fun n => by
   rw [simplicial_cell]
   exact PLCell.isCollared_simplex n.down
+
+/-- The MF-set `simplicialCylinder` has collared cells: its cells are the standard simplices and
+their cylinders. -/
+theorem hasCollaredCells_simplicialCylinder : simplicialCylinder.{u}.HasCollaredCells :=
+  hasCollaredCells_iff.mpr fun
+  | .zero n => by rw [simplicialCylinder_cell_zero]; exact PLCell.isCollared_simplex n
+  | .one n => by rw [simplicialCylinder_cell_one]; exact PLCell.isCollared_simplex n
+  | .cyl n => by rw [simplicialCylinder_cell_cyl]; exact PLCell.isCollared_cylinder_simplex n
 
 end MFSet
 

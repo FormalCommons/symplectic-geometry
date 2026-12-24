@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Collar
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Orientation
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StdSimplex
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Homology
@@ -35,8 +36,11 @@ complexes (`PLCell.cylinderProdSimplicialMap`); its map of pairs of polyhedra, r
 of closed strata, is a map of pairs `PLCell.cylinderProdClosedStratumPairHom s`, which sends
 `(x, τ)` to `(x, τ')`, where `τ'` has the weights of `τ` pushed forward along `ULift.up`
 (`PLCell.coe_cylinderProdClosedStratumPairHom_fst_apply`; this rests on
-`OrderedTriangulation.prod_e_symm_val_of_mapDomain`). Under the identifications of the orientation
-modules with singular homology, `orientationCylinderProd s` is the map induced by this map of pairs
+`OrderedTriangulation.prod_e_symm_val_of_mapDomain`). On points it is the inverse of the
+piecewise-linear homeomorphism `PLCell.prodSimplexOnePLHomeomorphCylinder` from `X.prod (simplex 1)`
+to the cylinder (`PLCell.coe_cylinderProdClosedStratumPairHom_fst_apply_eq_symm`). Under the
+identifications of the orientation modules with singular homology, `orientationCylinderProd s` is
+the map induced by this map of pairs
 (`PLCell.orientationEquivSingularHomology_orientationCylinderProd`).
 
 ## Main definitions
@@ -59,6 +63,8 @@ modules with singular homology, `orientationCylinderProd s` is the map induced b
 * `SymplecticGeometry.PLCell.orientationCylinderProd_injective`: the induced map is injective.
 * `SymplecticGeometry.PLCell.orientationCylinderProd_orientationCylinderInterval`: its value on
   `orientationCylinderInterval s z` is `orientationProd s ⊤ (z ⊗ stdSimplexOrientation ⊤)`.
+* `SymplecticGeometry.PLCell.coe_cylinderProdClosedStratumPairHom_fst_apply_eq_symm`: on points,
+  `cylinderProdClosedStratumPairHom s` is the inverse of `prodSimplexOnePLHomeomorphCylinder`.
 * `SymplecticGeometry.PLCell.orientationEquivSingularHomology_orientationCylinderProd`: in
   singular homology, `orientationCylinderProd s` is the map of
   `cylinderProdClosedStratumPairHom s`.
@@ -340,6 +346,15 @@ theorem coe_cylinderProdClosedStratumPairHom_fst_apply (s : X.Idx)
     realizationPolyhedronPairIsoOfDimEq_hom_fst_apply, Homeomorph.symm_apply_apply,
     coe_realizationPolyhedronPairMap_fst_apply, SimplicialMap.realizationMap_val,
     coe_cylinderProdSimplicialMap, realizationPolyhedronPairIso_inv_fst_apply]
+
+/-- The map of pairs `PLCell.cylinderProdClosedStratumPairHom s` is, on points, the inverse of the
+piecewise-linear homeomorphism `PLCell.prodSimplexOnePLHomeomorphCylinder` from `X.prod (simplex 1)`
+to the cylinder. -/
+theorem coe_cylinderProdClosedStratumPairHom_fst_apply_eq_symm (s : X.Idx)
+    (p : (X.cylinder.closedStratumPair (CylinderIdx.interval s)).fst) :
+    (TopPair.Hom.fst (X.cylinderProdClosedStratumPairHom s) p).val =
+      X.prodSimplexOnePLHomeomorphCylinder.symm p.val := by
+  rw [prodSimplexOnePLHomeomorphCylinder_symm_apply, coe_cylinderProdClosedStratumPairHom_fst_apply]
 
 /-- **The comparison of `s × Δ¹` with `(s, ⊤)` in singular homology.** Under the
 identifications of the orientation modules with relative singular homology, the map
