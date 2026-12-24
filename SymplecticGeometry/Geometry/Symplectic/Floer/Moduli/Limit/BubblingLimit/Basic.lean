@@ -449,6 +449,19 @@ theorem exists_componentEquiv_inr_eq {v : L.domain.V} (hv : v ∉ range L.domain
   · exact absurd (L.componentEquiv_inl_mem_range_cylinders i) hv
   · exact ⟨p, rfl⟩
 
+/-- **A sum over the components of the domain of a bubbling limit that are not cylinders** is
+the sum over the trees and their levels, through `componentEquiv`. -/
+theorem finsum_notMem_range_cylinders {A : Type*} [AddCommMonoid A]
+    (f : ∀ v : L.domain.V, v ∉ range L.domain.cylinders → A) :
+    ∑ᶠ (v) (hv : v ∉ range L.domain.cylinders), f v hv =
+      ∑ x, ∑ a, f _ (L.componentEquiv_inr_notMem_range_cylinders x a) := by
+  simp only [finsum_eq_sum_of_fintype, finsum_eq_dif]
+  rw [← L.componentEquiv.sum_comp, Fintype.sum_sum_type, Fintype.sum_sigma,
+    Finset.sum_eq_zero fun i _ ↦
+      dite_eq_right (not_not.2 (L.componentEquiv_inl_mem_range_cylinders i)), zero_add]
+  exact Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun a _ ↦
+    dite_eq_left (L.componentEquiv_inr_notMem_range_cylinders x a)
+
 /-- **The classes of the spheres of a bubbling limit, over its domain**: the sum, over the
 components of the domain that are not cylinders, of the spherical classes of the map of the limit
 on them is the sum, over the trees and their levels, of the spherical classes of the spheres. -/
@@ -457,12 +470,8 @@ theorem finsum_sphericalClass_map_spherePoint :
         sphericalClass ⟨fun z ↦ L.map (L.domain.spherePoint hv z),
           L.continuous_map.comp (L.domain.continuous_spherePoint hv)⟩) =
       ∑ x, ∑ a, sphericalClass ⟨L.sphere x a, (L.contMDiff_sphere x a).continuous⟩ := by
-  simp only [finsum_eq_sum_of_fintype, finsum_eq_dif]
-  rw [← L.componentEquiv.sum_comp, Fintype.sum_sum_type, Fintype.sum_sigma,
-    Finset.sum_eq_zero fun i _ ↦
-      dite_eq_right (not_not.2 (L.componentEquiv_inl_mem_range_cylinders i)), zero_add]
+  rw [finsum_notMem_range_cylinders]
   refine Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun a _ ↦ ?_
-  rw [dite_eq_left (L.componentEquiv_inr_notMem_range_cylinders x a)]
   congr 1
   ext z
   exact L.map_spherePoint x a z
@@ -552,21 +561,40 @@ theorem coe_sphereMap_toPreTrajectory (x : (i : Fin (L.k + 1)) × L.Z i) (a : (L
   funext fun z ↦ (PreTrajectory.sphereMap_apply L.toPreTrajectory
     (L.componentEquiv_inr_notMem_range_cylinders x a) z).trans (L.map_spherePoint x a z)
 
+/-- **The point of attachment of a sphere of the pre-trajectory of a bubbling limit**: for the
+component of the level `a` of the tree at `x = ⟨i, (s, t)⟩`, the curve of the flow line of the
+cylinder to which it is attached, at the first coordinate of its point of attachment, is
+`(L.flowLine i).curve s`. -/
+theorem curve_flowLine_attachedIndex_componentEquiv_inr (x : (i : Fin (L.k + 1)) × L.Z i)
+    (a : (L.tree x).ι) :
+    (L.toPreTrajectory.flowLine
+        (L.toPreTrajectory.domain.attachedIndex (L.componentEquiv (.inr ⟨x, a⟩)))).curve
+        (OnePoint.cylinderCoord
+          (L.toPreTrajectory.domain.attachmentPoint (L.componentEquiv (.inr ⟨x, a⟩)))).1 =
+      (L.flowLine x.1).curve x.2.val.1 := by
+  dsimp only [toPreTrajectory]
+  simp_rw [TrajectoryDomain.attachedIndex_chainAttachTreesEquiv_inr, Fin.cast_cast,
+    Fin.cast_eq_self, cylinderCoord_attachmentPoint_componentEquiv_inr]
+
 /-- **The Floer trajectory of a bubbling limit**, of type `(σ, γx, γy, β)`: the pre-trajectory
 `toPreTrajectory`, whose cylinders solve the Floer equation since the maps of the levels do, and
 whose spheres are pseudoholomorphic for the structure `J_{ℓ i s}` at their point of attachment
 `(s, t) ∈ Z i` on the cylinder `i`, since the spheres of the trees are. -/
-def toTrajectory : Trajectory σ γx γy β where
+-- Exposed so that the domain of the trajectory is seen to be `L.domain`, as for
+-- `toPreTrajectory`: without this, the statements on its components in other files do not
+-- typecheck.
+@[expose] def toTrajectory : Trajectory σ γx γy β where
   toPreTrajectory := L.toPreTrajectory
   floerOperator_cylinder i z := by
     rw [← PreTrajectory.cylinderMap_def, cylinderMap_toPreTrajectory, flowLine_toPreTrajectory]
     exact L.floerOperator_cylinderMap _ z
   isPseudoholomorphic_sphere v hv := by
     obtain ⟨⟨x, a⟩, rfl⟩ := L.exists_componentEquiv_inr_eq hv
-    dsimp only [toPreTrajectory]
-    simp_rw [TrajectoryDomain.attachedIndex_chainAttachTreesEquiv_inr, Fin.cast_cast,
-      Fin.cast_eq_self, cylinderCoord_attachmentPoint_componentEquiv_inr, map_spherePoint]
-    exact L.isPseudoholomorphic_sphere x a
+    rw [curve_flowLine_attachedIndex_componentEquiv_inr]
+    convert L.isPseudoholomorphic_sphere x a using 1
+    rw [← L.coe_sphereMap_toPreTrajectory x a]
+    -- `sphereMap_apply` is used as a term, as in `coe_sphereMap_toPreTrajectory`
+    exact funext fun z ↦ (PreTrajectory.sphereMap_apply L.toPreTrajectory hv z).symm
 
 /-- The pre-trajectory underlying the trajectory of a bubbling limit is `toPreTrajectory`. -/
 @[simp]
