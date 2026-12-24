@@ -82,7 +82,7 @@ trivialization at a zero is Tau Ceti's `TauCeti.sectionLinearization_eq_symmL_co
   families differ by `½` of the difference of the two structures, which vanishes at `t = 0`,
   composed with `L` and `j`, so Tau Ceti's zero-value product rule
   `HasFDerivWithinAt.clm_apply_of_eq_zero` leaves only the derivative of that difference, a
-  partial derivative by `MDifferentiableAt.hasMFDerivAt_comp_prodMk`. When `Jp p` squares to
+  partial derivative by `MDifferentiableAt.hasMFDerivAt_comp_prodMk_sub`. When `Jp p` squares to
   `-1`, `J̇` anticommutes with `Jp (y 0)` (`HasMFDerivAt.apply_mul_eq_neg_mul_apply`).
 
 ## Antilinear parts of terms that vanish
@@ -570,22 +570,14 @@ theorem sectionDeriv_eq_sectionDeriv_add_smul_mfderiv_comp
     rw [h₁, h₂, h₄, h₅, hA, h₃]
     -- `K t` unfolds to the conjugates of the two structures by `τ`, through `inCoordinates`.
     exact halg _ _ (τ.symmL_continuousLinearMapAt h₆) _ _ _ _
-  have hJ₂ : MDifferentiableAt I 𝓘(ℝ, E' →L[ℝ] E') (fun q ↦ Φ (y 0, q)) q₀ :=
-    hJ.comp q₀ (mdifferentiableAt_const.prodMk mdifferentiableAt_id)
-  -- The derivative of `K` at `0` is the partial derivative of `Φ` in the parameter.
-  -- The two partial derivatives of `Φ` along `t ↦ (y t, u t z)`, as maps `ℝ →L[ℝ] E' →L[ℝ] E'`
-  -- rather than into tangent spaces, so that the operations on them are those of `E' →L[ℝ] E'`.
+  -- The derivative of `K` at `0` is the partial derivative of `Φ` in the parameter: those in
+  -- the point cancel. It is taken as a map `ℝ →L[ℝ] E' →L[ℝ] E'` rather than into tangent spaces,
+  -- so that the operations on it are those of `E' →L[ℝ] E'`.
   set Dp : ℝ →L[ℝ] E' →L[ℝ] E' :=
     (mfderiv IP 𝓘(ℝ, E' →L[ℝ] E') (fun p ↦ Φ (p, q₀)) (y 0)).comp (mfderiv 𝓘(ℝ) IP y 0)
-  set Dq : ℝ →L[ℝ] E' →L[ℝ] E' :=
-    (mfderiv I 𝓘(ℝ, E' →L[ℝ] E') (fun q ↦ Φ (y 0, q)) q₀).comp (mfderiv 𝓘(ℝ) I (fun t ↦ u t z) 0)
-  have hK : HasFDerivAt K Dp 0 := by
-    have h₁ : HasFDerivAt (fun t ↦ Φ (y t, u t z)) (Dp + Dq) 0 :=
-      hasMFDerivAt_iff_hasFDerivAt.1
-        (hJ.hasMFDerivAt_comp_prodMk hy.hasMFDerivAt hu.hasMFDerivAt)
-    have h₂ : HasFDerivAt (fun t ↦ Φ (y 0, u t z)) Dq 0 :=
-      hasMFDerivAt_iff_hasFDerivAt.1 (hJ₂.hasMFDerivAt.comp (0 : ℝ) hu.hasMFDerivAt)
-    exact (h₁.sub h₂).congr_fderiv (add_sub_cancel_right _ _)
+  have hK : HasFDerivAt K Dp 0 :=
+    hasMFDerivAt_iff_hasFDerivAt.1
+      (hJ.hasMFDerivAt_comp_prodMk_sub hy.hasMFDerivAt hu.hasMFDerivAt)
   have hK0 : K 0 = 0 := sub_self _
   -- The zero-value product rule: the motion of `A` drops out since `K 0 = 0`.
   set c : ℝ → (E' →L[ℝ] E') →L[ℝ] ℂ →L[ℝ] E' := fun t ↦
