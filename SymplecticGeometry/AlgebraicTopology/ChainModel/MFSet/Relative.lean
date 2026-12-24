@@ -95,7 +95,7 @@ namespace Generator
 /-- A generator on `X` whose image under a continuous map `f : X → X'` is a generator `g` on
 `X'`, given that the map of `g` factors through `f`: it has the index of `g`, and its map is a
 chosen factorization, which is unique when `f` is injective. -/
-@[expose, reducible]
+@[expose]
 def preimage {n : ℕ} {f : C(X, X')} (g : Y.Generator X' n) (hg : g.map ∈ Set.range f.comp) :
     Y.Generator X n where
   idx := g.idx
@@ -118,8 +118,9 @@ theorem apply_preimage_map_apply {n : ℕ} {f : C(X, X')} (g : Y.Generator X' n)
 @[simp]
 theorem postcomp_preimage {n : ℕ} {f : C(X, X')} (g : Y.Generator X' n)
     (hg : g.map ∈ Set.range f.comp) : (g.preimage hg).postcomp f = g :=
-  Generator.ext rfl fun x =>
-    (apply_preimage_map_apply g hg x).trans (by simp)
+  Generator.ext ((postcomp_idx f _).trans (preimage_idx g hg)) fun x =>
+    (apply_preimage_map_apply g hg x).trans <| congrArg g.map <|
+      ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (id_apply x)).symm
 
 /-- The generator on `X` whose image under an injective map `f` is the image of a generator `g`
 is `g`. -/
@@ -127,8 +128,9 @@ is `g`. -/
 theorem preimage_postcomp {n : ℕ} {f : C(X, X')} (hf : Function.Injective f)
     (g : Y.Generator X n) (hg : (g.postcomp f).map ∈ Set.range f.comp) :
     (g.postcomp f).preimage hg = g :=
-  Generator.ext rfl fun x =>
-    (DFunLike.congr_fun ((ContinuousMap.cancel_left hf).mp hg.choose_spec) x).trans (by simp)
+  Generator.ext ((preimage_idx _ hg).trans (postcomp_idx f g)) fun x =>
+    (hf (apply_preimage_map_apply _ hg x)).trans <| congrArg g.map <|
+      ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (id_apply x)).symm
 
 end Generator
 
@@ -148,8 +150,11 @@ theorem intChainsRetraction_intChainsLof {f : C(X, X')} {n : ℕ} (g : Y.Generat
     (hg : g.map ∈ Set.range f.comp) (z : (Y.cell g.idx).orientation ⊤) :
     intChainsRetraction f n (Y.intChainsLof g z) = Y.intChainsLof (g.preimage hg) z := by
   classical
-  rw [intChainsRetraction, intChainsLof_def, DirectSum.toModule_lof, dite_eq_left hg,
-    intChainsLof_def]
+  rw [intChainsRetraction, intChainsLof_def, DirectSum.toModule_lof]
+  -- `rw [dite_eq_left hg]` fails: the type of the branch depends on `hg` through the
+  -- non-reducible `Generator.preimage`, so the motive is not type-correct for `rw`.
+  exact DFunLike.congr_fun (dite_eq_left (α := (Y.cell g.idx).orientation ⊤ →ₗ[ℤ] Y.intChains X n)
+    (t := fun hg => Y.intChainsLof (g.preimage hg)) hg) z
 
 /-- The retraction vanishes on the summand of a generator whose map does not factor through
 `f`. -/
@@ -158,8 +163,10 @@ theorem intChainsRetraction_intChainsLof_of_notMem {f : C(X, X')} {n : ℕ} (g :
     (hg : g.map ∉ Set.range f.comp) (z : (Y.cell g.idx).orientation ⊤) :
     intChainsRetraction f n (Y.intChainsLof g z) = 0 := by
   classical
-  rw [intChainsRetraction, intChainsLof_def, DirectSum.toModule_lof, dite_eq_right hg,
-    LinearMap.zero_apply]
+  rw [intChainsRetraction, intChainsLof_def, DirectSum.toModule_lof]
+  -- `rw [dite_eq_right hg]` fails: the type of the branch depends on `hg` through the
+  -- non-reducible `Generator.preimage`, so the motive is not type-correct for `rw`.
+  exact (LinearMap.congr_fun (dite_eq_right hg) z).trans (by simp)
 
 /-- The retraction is a left inverse of the map of chains induced by an injective map. -/
 theorem intChainsRetraction_comp_intChainsMap {f : C(X, X')} (hf : Function.Injective f)
@@ -170,7 +177,10 @@ theorem intChainsRetraction_comp_intChainsMap {f : C(X, X')} (hf : Function.Inje
       intChainsRetraction_intChainsLof _ hg, LinearMap.id_comp]
     -- The generator `(g.postcomp f).preimage hg` is `g` (`preimage_postcomp`), with the same
     -- index, so the summands agree.
-    exact (intChainsLof_eq_of_eq (Generator.preimage_postcomp hf g hg) z).trans (by simp)
+    exact (intChainsLof_eq_of_eq (Generator.preimage_postcomp hf g hg) z).trans <|
+      congrArg (Y.intChainsLof g) <| DFunLike.congr_fun
+        ((PLCell.Iso.orientationEquiv_congr (eqToHom_refl _ _) _ (OrderIso.map_top _)).trans
+          (PLCell.Iso.orientationEquiv_id _ _)) z
 
 /-- The map of chains over `ℤ` induced by an injective map is injective. -/
 theorem intChainsMap_injective {f : C(X, X')} (hf : Function.Injective f) (n : ℕ) :
