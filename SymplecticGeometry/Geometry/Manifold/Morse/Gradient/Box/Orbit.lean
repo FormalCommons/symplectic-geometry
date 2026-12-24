@@ -268,11 +268,11 @@ theorem deriv_comp_readStable_negGradientFlow_ne_zero_of_mem_stableSet {ρ : ℝ
     rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_fst',
       ContinuousLinearEquiv.coe_coe, addLEquiv_symm_q]
   have hΛ : HasDerivAt (fun t ↦ B.readStable (φ t x)) (Λ u) 0 := by
-    simp only [hΛq]
-    rw [hasDerivAt_iff_hasFDerivAt]
-    -- `convert`: a direct `comp_hasDerivAt` does not unify the instances on `B.stable`.
-    convert (Λ.hasFDerivAt (x := B.q (φ 0 x))).comp (0 : ℝ) hγ.hasFDerivAt using 1
-    exacts [rfl, (Λ.comp_toSpanSingleton u).symm]
+    -- `HasFDerivAt.comp_hasDerivAt` needs a normed codomain, and without a `RiemannianBundle`
+    -- instance `B.stable` has none; `HasFDerivAt.comp` needs only a topological vector space.
+    simpa only [hΛq, Function.comp_def, ContinuousLinearMap.comp_apply,
+      ContinuousLinearMap.toSpanSingleton_apply, one_smul] using
+      ((Λ.hasFDerivAt (x := B.q (φ 0 x))).comp (0 : ℝ) hγ.hasFDerivAt).hasDerivAt
   rw [hΛ.deriv]
   intro h0; apply hu
   simpa [Λ, hPu] using congrArg
