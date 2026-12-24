@@ -21,7 +21,7 @@ isomorphism of its cell with `C` that respects the given face identifications. T
 definition of a saturated MF-set [Pardon2016, §8.7.1], with Pardon's PL manifolds with cells read
 as the cells `PLCell` of this library. In particular every morphism from the boundary of a
 standard simplex, or of a cylinder `PLCell.cylinder`, to a saturated MF-set extends over its
-faces; these are the cells that Pardon's proof of his Lemma 8.7.4 asks for.
+faces; these are the cells that Pardon's proof of his Lemma 8.7.7 asks for.
 
 The extension property for a cell depends on the cell only up to isomorphism, through
 `SymplecticGeometry.MFSet.facesMap` and `SymplecticGeometry.MFSet.boundaryMap`, so saturation can
@@ -56,7 +56,8 @@ has an index.
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7, proof of
+  Lemma 8.7.7 (numbered as in arXiv:1309.2370v6)
 -/
 
 public section

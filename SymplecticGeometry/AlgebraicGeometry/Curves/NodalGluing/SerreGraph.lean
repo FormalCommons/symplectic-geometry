@@ -53,19 +53,19 @@ theorem serreGraph_eq_or_eq_rev_of_fst_eq {e e' : (serreGraph d).E} (h : e.1 = e
 
 /-- The half-edge `(f, false)` of the Serre graph starts at the first component of the node `f`. -/
 theorem serreGraph_src_false (f : Flag) : (serreGraph d).src (f, false) = d.fst f := by
-  rw [serreGraph_src, flagPoint_false, fstPoint_def]
+  rw [serreGraph_src, fst_flagPoint_false]
 
 /-- The half-edge `(f, true)` of the Serre graph starts at the second component of the node `f`. -/
 theorem serreGraph_src_true (f : Flag) : (serreGraph d).src (f, true) = d.snd f := by
-  rw [serreGraph_src, flagPoint_true, sndPoint_def]
+  rw [serreGraph_src, fst_flagPoint_true]
 
 /-- The half-edge `(f, false)` of the Serre graph ends at the second component of the node `f`. -/
 theorem serreGraph_tgt_false (f : Flag) : (serreGraph d).tgt (f, false) = d.snd f := by
-  rw [serreGraph_tgt, Bool.not_false, flagPoint_true, sndPoint_def]
+  rw [serreGraph_tgt, Bool.not_false, fst_flagPoint_true]
 
 /-- The half-edge `(f, true)` of the Serre graph ends at the first component of the node `f`. -/
 theorem serreGraph_tgt_true (f : Flag) : (serreGraph d).tgt (f, true) = d.fst f := by
-  rw [serreGraph_tgt, Bool.not_true, flagPoint_false, fstPoint_def]
+  rw [serreGraph_tgt, Bool.not_true, fst_flagPoint_false]
 
 /-- Equality of the half-edges of the Serre graph is decidable when equality of nodes is. -/
 instance [DecidableEq Flag] : DecidableEq (serreGraph d).E :=
