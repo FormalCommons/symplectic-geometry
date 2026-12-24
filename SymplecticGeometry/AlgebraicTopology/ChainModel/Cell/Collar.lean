@@ -145,6 +145,16 @@ theorem isPLMap_boundary_val :
   X.triangulation.isPLMap_restrict_val X.pseudomanifoldBoundary_top_le
     (X.boundary_def.trans (X.preimage_Iio ⊤))
 
+variable {X} in
+/-- A map into the boundary of a cell is piecewise linear into the boundary triangulation exactly
+when its composite with the inclusion of the boundary is piecewise linear into the triangulation
+of the cell. -/
+theorem isPLMap_boundaryTriangulation_iff {N : Type*} [TopologicalSpace N]
+    {r : OrderedTriangulation N} {f : N → X.boundary} :
+    r.IsPLMap X.boundaryTriangulation f ↔ r.IsPLMap X.triangulation (Subtype.val ∘ f) :=
+  X.triangulation.isPLMap_restrict_right_iff X.pseudomanifoldBoundary_top_le
+    (X.boundary_def.trans (X.preimage_Iio ⊤))
+
 /-- A cell with one stratum has empty boundary. -/
 instance isEmpty_boundary [Subsingleton X.Idx] : IsEmpty X.boundary :=
   ⟨fun x => mem_boundary_iff.mp x.property (Subsingleton.elim _ _)⟩
