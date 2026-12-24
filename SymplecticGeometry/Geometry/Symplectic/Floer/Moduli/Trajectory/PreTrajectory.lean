@@ -188,6 +188,18 @@ theorem simplexCoord_spherePoint (ℓ : Fin (D.length + 1) → SimplexFlowLine n
   dsimp only
   rw [alongCylinders_spherePoint]
 
+/-- **The simplex coordinate through the explicit flow.** The simplex coordinate given by flow
+lines `ℓ` is the family of curves `s ↦ simplexFlow n s (ℓ i 0)` read along the cylinders. -/
+theorem simplexCoord_eq_alongCylinders_simplexFlow (ℓ : Fin (D.length + 1) → SimplexFlowLine n)
+    (z : D.punctured) :
+    D.simplexCoord ℓ z = D.alongCylinders (fun i s ↦ simplexFlow n s (ℓ i 0)) z := by
+  rcases D.exists_cylinderPoint_eq_or_exists_spherePoint_eq z with
+    ⟨i, p, rfl⟩ | ⟨w, hw, y, rfl⟩
+  · rw [simplexCoord_cylinderPoint, alongCylinders_cylinderPoint, SimplexFlowLine.coe_curve_apply,
+      SimplexFlowLine.apply_eq_simplexFlow]
+  · rw [simplexCoord_spherePoint, alongCylinders_spherePoint, SimplexFlowLine.coe_curve_apply,
+      SimplexFlowLine.apply_eq_simplexFlow]
+
 /-- **The simplex coordinate given by flow lines with a parameter.** For a locally compact space
 `Y` and flow lines `ℓ y i` whose points `ℓ y i s` depend jointly continuously on `(y, s)`, the
 simplex coordinate `(y, z) ↦ simplexCoord (ℓ y) z` is continuous on `Y × C°`. -/

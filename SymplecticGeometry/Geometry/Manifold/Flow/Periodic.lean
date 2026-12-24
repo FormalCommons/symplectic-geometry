@@ -6,12 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Homotopy.AddCircle
+public import SymplecticGeometry.Topology.Homotopy.ZerothHomotopy
 public import TauCeti.Geometry.Manifold.Flow.Periodic
 public import TauCeti.Geometry.Manifold.Flow.TimeDependent.Path
 public import TauCeti.Topology.Homotopy.AddCircle
 import TauCeti.Geometry.Manifold.Flow.TimeDependent.Regularity
-import TauCeti.Topology.Homotopy.Homotopic.With
-import TauCeti.Topology.PathComponent
 
 /-!
 # Periodic solutions are fixed by the flow over one period
@@ -184,12 +183,11 @@ omit [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] in
 the free loop space that contains a constant loop, then `γ` is contractible. -/
 theorem mem_contractiblePeriodicSolutions_of_mk_eq {γ : periodicSolutions X T}
     {c : ZerothHomotopy C(AddCircle T, M)}
-    (hc : ∃ m : M, ZerothHomotopy.mk (ContinuousMap.const (AddCircle T) m) = c)
+    (hc : c.ContainsConst)
     (h : ZerothHomotopy.mk (periodicSolutionLoop γ) = c) :
     γ.val ∈ contractiblePeriodicSolutions X T :=
-  let ⟨m, hm⟩ := hc
   (mem_contractiblePeriodicSolutions_iff_nullhomotopic γ).2
-    ⟨m, ContinuousMap.homotopic_iff_joined.2 (ZerothHomotopy.mk_eq_mk_iff.1 (h.trans hm.symm))⟩
+    (ZerothHomotopy.containsConst_mk_iff.1 (h ▸ hc))
 
 section Path
 
