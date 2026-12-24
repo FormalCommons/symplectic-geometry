@@ -12,6 +12,7 @@ import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Trapping
 import TauCeti.Dynamics.Flow.Lyapunov
 import TauCeti.Dynamics.Flow.OrbitType
 import TauCeti.Dynamics.Flow.LevelCrossing
+import TauCeti.Topology.Compactness.Compact
 import TauCeti.Topology.Order.OrderClosed
 
 /-!
@@ -148,6 +149,8 @@ In the namespace `Flow`:
 * `continuousOn_brokenTrajectoryLevelPoint_level`: on a fixed level, it is continuous in the
   record.
 * `continuous_brokenTrajectoryLevelPoint`: for a fixed record, it is continuous in the level.
+* `eventually_forall_brokenTrajectoryLevelPoint_mem`: for such a flow, records near a record `w₀`
+  have their points on a compact set of levels in any open set that contains those of `w₀`.
 * `eventually_brokenTrajectoryLevelPoint_eq_imp`,
   `eventually_brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet`,
   `eventually_eq_of_forall_brokenTrajectoryLevelPoint_eq`: for finitely many rest points on a
@@ -1187,6 +1190,22 @@ theorem continuous_brokenTrajectoryLevelPoint (hdense : Ioo (f r) (f p) ⊆ clos
     Continuous (φ.brokenTrajectoryLevelPoint f p r c w) :=
   (continuousOn_brokenTrajectoryLevelPoint hf hstrict hisol hdense).comp_continuous
     (continuous_const.prodMk continuous_id) fun _ ↦ ⟨hw, mem_univ _⟩
+
+/-- **Records near a recorded broken trajectory stay close to it on a compact set of levels.** For
+a flow on a compact Hausdorff space whose rest points are isolated, let `w₀` be a record of a
+broken trajectory from `p` to `r` on levels dense between `f r` and `f p`, `L` a compact set of
+levels and `W` an open set that contains the point of `w₀` on each level of `L`. Then every record
+`w` near `w₀` has its point on each level of `L` in `W`. -/
+theorem eventually_forall_brokenTrajectoryLevelPoint_mem
+    (hdense : Ioo (f r) (f p) ⊆ closure (range c)) {w₀ : ι → M}
+    (hw₀ : w₀ ∈ φ.brokenTrajectoryRecords f p r c) {L : Set ℝ} (hL : IsCompact L) {W : Set M}
+    (hW : IsOpen W) (hmem : ∀ b ∈ L, φ.brokenTrajectoryLevelPoint f p r c w₀ b ∈ W) :
+    ∀ᶠ w in 𝓝[φ.brokenTrajectoryRecords f p r c] w₀,
+      ∀ b ∈ L, φ.brokenTrajectoryLevelPoint f p r c w b ∈ W :=
+  hL.eventually_forall_mem_of_tendsto_prod_nhds hW (fun b _ ↦ by
+    simpa only [nhdsWithin_prod_eq, nhdsWithin_univ] using
+      continuousOn_brokenTrajectoryLevelPoint hf hstrict hisol hdense (w₀, b)
+        ⟨hw₀, mem_univ b⟩ |>.tendsto) hmem
 
 end Continuity
 
