@@ -23,11 +23,19 @@ the product of MF-sets [Pardon2016, §8.7]. On the summand of degrees `(p, q)` i
 `SymplecticGeometry.MFSet.intChainsCross`, which sends `[g, z] ⊗ [g', w]` to the product of
 generators `g.prod g'` with the product orientation of `z` and `w` (`PLCell.orientationProd`).
 
-That it commutes with the differentials is the Leibniz rule
-`SymplecticGeometry.MFSet.intDifferential_intChainsLof_cast_prod`: the differential of the tensor
+The Leibniz rule for `SymplecticGeometry.MFSet.intChainsCross`, degree by degree
+(`SymplecticGeometry.MFSet.intDifferential_comp_intChainsCross` and its cases where a degree is
+zero), follows from the Leibniz rule on generators
+`SymplecticGeometry.MFSet.intDifferential_intChainsLof_cast_prod`. The differential of the tensor
 product of complexes indexed by `ComplexShape.down ℕ` is `d ⊗ 1 + (-1) ^ p • 1 ⊗ d` on the summand
 of degrees `(p, q)` (`ComplexShape.ε_down_ℕ`), which is the sign of that rule, so the map on
 generators needs no sign.
+
+The construction of `SymplecticGeometry.MFSet.intChainComplexCross` by
+`HomologicalComplex.mapBifunctorDesc`, and its compatibility with the differentials, summand by
+summand, are adapted from Tau Ceti's `cubicalCrossProduct` and its proof
+(`TauCeti/AlgebraicTopology/Singular/Cubical/CrossProduct/Complex.lean`), for normalized cubical
+chains.
 
 ## Main definitions
 
@@ -37,6 +45,8 @@ generators needs no sign.
 ## Main results
 
 * `SymplecticGeometry.MFSet.intChainsCross_tmul`: the cross product of two generators.
+* `SymplecticGeometry.MFSet.intDifferential_comp_intChainsCross`: the Leibniz rule for the cross
+  product of chains.
 * `SymplecticGeometry.MFSet.ιTensorObj_intChainComplexCross_f`,
   `SymplecticGeometry.MFSet.intChainComplexCross_f_ιTensorObj_tmul`: the morphism of complexes on
   the summand of degrees `(p, q)`, and on two generators.
@@ -55,15 +65,15 @@ open CategoryTheory MonoidalCategory TensorProduct
 
 namespace SymplecticGeometry
 
-universe u v
+universe u v w
 
 namespace MFSet
 
-variable {Y Y' : MFSet.{u}} {X X' : Type v} [TopologicalSpace X] [TopologicalSpace X']
+variable {Y Y' : MFSet.{u}} {X : Type v} {X' : Type w} [TopologicalSpace X] [TopologicalSpace X']
 
 /-- Two linear maps out of the tensor product of the chains of degree `p` of `Y` and of degree `q`
 of `Y'` agree when they agree on the tensor products of elements of the summands of generators. -/
-theorem intChains_tensor_hom_ext {M : Type*} [AddCommGroup M] [Module ℤ M] {p q : ℕ}
+theorem intChains_tensor_hom_ext {M : Type*} [AddCommMonoid M] [Module ℤ M] {p q : ℕ}
     {f f' : Y.intChains X p ⊗[ℤ] Y'.intChains X' q →ₗ[ℤ] M}
     (h : ∀ (g : Y.Generator X p) (z : (Y.cell g.idx).orientation ⊤) (g' : Y'.Generator X' q)
       (w : (Y'.cell g'.idx).orientation ⊤),
@@ -81,6 +91,7 @@ theorem intChains_tensor_hom_ext {M : Type*} [AddCommGroup M] [Module ℤ M] {p 
     | add y y' hy hy' => rw [tmul_add, map_add, map_add, hy, hy']
     | of g' w => simpa [intChainsLof_def, DirectSum.lof_eq_of] using h g z g' w
 
+variable (Y Y' X X') in
 open scoped Classical in
 /-- The **cross product** of chains of degree `p` of `Y` on `X` and of degree `q` of `Y'` on `X'`,
 with values in the chains of degree `n = p + q` of `Y.prod Y'` on `X × X'`: it sends `[g, z] ⊗
@@ -94,11 +105,12 @@ def intChainsCross (p q n : ℕ) (h : p + q = n) :
     (TensorProduct.directSum ℤ ℤ (fun g : Y.Generator X p => (Y.cell g.idx).orientation ⊤)
       (fun g' : Y'.Generator X' q => (Y'.cell g'.idx).orientation ⊤)).toLinearMap
 
+variable (Y Y' X X') in
 open scoped Classical in
 /-- `SymplecticGeometry.MFSet.intChainsCross` is the sum, over the pairs of generators, of the
 products of generators at the product orientations, read through `TensorProduct.directSum`. -/
 theorem intChainsCross_def (p q n : ℕ) (h : p + q = n) :
-    intChainsCross (Y := Y) (Y' := Y') (X := X) (X' := X') p q n h =
+    intChainsCross Y Y' X X' p q n h =
       DirectSum.toModule ℤ _ _ (fun gg : Y.Generator X p × Y'.Generator X' q =>
           (Y.prod Y').intChainsLof ((gg.1.prod gg.2).cast h) ∘ₗ
             ((Y.cell gg.1.idx).orientationProd (Y'.cell gg.2.idx) ⊤ ⊤).toLinearMap) ∘ₗ
@@ -112,7 +124,7 @@ in degree `n`, at the product orientation of `z` and `w`. -/
 theorem intChainsCross_tmul {p q n : ℕ} (h : p + q = n) (g : Y.Generator X p)
     (g' : Y'.Generator X' q) (z : (Y.cell g.idx).orientation ⊤)
     (w : (Y'.cell g'.idx).orientation ⊤) :
-    intChainsCross p q n h (Y.intChainsLof g z ⊗ₜ Y'.intChainsLof g' w) =
+    intChainsCross _ _ _ _ p q n h (Y.intChainsLof g z ⊗ₜ Y'.intChainsLof g' w) =
       (Y.prod Y').intChainsLof ((g.prod g').cast h)
         ((Y.cell g.idx).orientationProd (Y'.cell g'.idx) ⊤ ⊤ (z ⊗ₜ w)) := by
   classical
@@ -128,7 +140,8 @@ rule `SymplecticGeometry.MFSet.intDifferential_intChainsLof_cast_prod`. -/
 private theorem intChainsCross_intDifferential_tmul {p q n : ℕ} (h : p + q = n)
     (g : Y.Generator X (p + 1)) (g' : Y'.Generator X' q) (z : (Y.cell g.idx).orientation ⊤)
     (w : (Y'.cell g'.idx).orientation ⊤) :
-    intChainsCross p q n h (Y.intDifferential X p (Y.intChainsLof g z) ⊗ₜ Y'.intChainsLof g' w) =
+    intChainsCross _ _ _ _ p q n h
+        (Y.intDifferential X p (Y.intChainsLof g z) ⊗ₜ Y'.intChainsLof g' w) =
       ∑ᶠ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
         (Y.prod Y').intChainsLof
           (((g.faceAt s.val (g.dim_eq_sub_one_of_codimOne s.property)).prod g').cast
@@ -148,7 +161,8 @@ sign. -/
 private theorem intChainsCross_tmul_intDifferential {p q n : ℕ} (h : p + q = n)
     (g : Y.Generator X p) (g' : Y'.Generator X' (q + 1)) (z : (Y.cell g.idx).orientation ⊤)
     (w : (Y'.cell g'.idx).orientation ⊤) :
-    intChainsCross p q n h (Y.intChainsLof g z ⊗ₜ Y'.intDifferential X' q (Y'.intChainsLof g' w)) =
+    intChainsCross _ _ _ _ p q n h
+        (Y.intChainsLof g z ⊗ₜ Y'.intDifferential X' q (Y'.intChainsLof g' w)) =
       ∑ᶠ t : {t : (Y'.cell g'.idx).Idx // (Y'.cell g'.idx).dim ⊤ = (Y'.cell g'.idx).dim t + 1},
         (Y.prod Y').intChainsLof
           ((g.prod (g'.faceAt t.val (g'.dim_eq_sub_one_of_codimOne t.property))).cast
@@ -170,6 +184,44 @@ private theorem finsum_codimOne_eq_zero {M : Type*} [AddCommMonoid M] (g : Y.Gen
     ⟨fun s => by have := g.dim_top; have := s.property; omega⟩
   finsum_of_isEmpty f
 
+/-- The **Leibniz rule** for the cross product of chains: on chains of degrees `p + 1` and `q + 1`,
+the differential of the cross product is the cross product with the differential of the first
+factor, plus `(-1) ^ (p + 1)` times the cross product with the differential of the second. -/
+theorem intDifferential_comp_intChainsCross {p q n : ℕ} (h : p + 1 + (q + 1) = n + 1) :
+    (Y.prod Y').intDifferential (X × X') n ∘ₗ intChainsCross Y Y' X X' (p + 1) (q + 1) (n + 1) h =
+      intChainsCross Y Y' X X' p (q + 1) n (by omega) ∘ₗ
+          (Y.intDifferential X p).rTensor (Y'.intChains X' (q + 1)) +
+        (-1 : ℤ) ^ (p + 1) •
+          intChainsCross Y Y' X X' (p + 1) q n (by omega) ∘ₗ
+            (Y'.intDifferential X' q).lTensor (Y.intChains X (p + 1)) := by
+  refine intChains_tensor_hom_ext fun g z g' w => ?_
+  rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.comp_apply, LinearMap.comp_apply,
+    LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearMap.lTensor_tmul, intChainsCross_tmul,
+    intDifferential_intChainsLof_cast_prod, intChainsCross_intDifferential_tmul,
+    intChainsCross_tmul_intDifferential]
+
+/-- The Leibniz rule for the cross product of chains of degrees `0` and `q + 1`: the differential
+of the cross product is the cross product with the differential of the second factor. -/
+theorem intDifferential_comp_intChainsCross_zero_left {q n : ℕ} (h : 0 + (q + 1) = n + 1) :
+    (Y.prod Y').intDifferential (X × X') n ∘ₗ intChainsCross Y Y' X X' 0 (q + 1) (n + 1) h =
+      intChainsCross Y Y' X X' 0 q n (by omega) ∘ₗ
+        (Y'.intDifferential X' q).lTensor (Y.intChains X 0) := by
+  refine intChains_tensor_hom_ext fun g z g' w => ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.lTensor_tmul, intChainsCross_tmul,
+    intDifferential_intChainsLof_cast_prod, intChainsCross_tmul_intDifferential,
+    finsum_codimOne_eq_zero g, zero_add, pow_zero, one_smul]
+
+/-- The Leibniz rule for the cross product of chains of degrees `p + 1` and `0`: the differential
+of the cross product is the cross product with the differential of the first factor. -/
+theorem intDifferential_comp_intChainsCross_zero_right {p n : ℕ} (h : p + 1 + 0 = n + 1) :
+    (Y.prod Y').intDifferential (X × X') n ∘ₗ intChainsCross Y Y' X X' (p + 1) 0 (n + 1) h =
+      intChainsCross Y Y' X X' p 0 n (by omega) ∘ₗ
+        (Y.intDifferential X p).rTensor (Y'.intChains X' 0) := by
+  refine intChains_tensor_hom_ext fun g z g' w => ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.rTensor_tmul, intChainsCross_tmul,
+    intDifferential_intChainsLof_cast_prod, intChainsCross_intDifferential_tmul,
+    finsum_codimOne_eq_zero g', smul_zero, add_zero]
+
 section Complex
 
 /-! ### The cross product as a morphism of complexes
@@ -187,7 +239,7 @@ chains of `Y.prod Y'` on `X × X'`: on the summand of degrees `(p, q)` it is
 def intChainComplexCross :
     Y.intChainComplex X ⊗ Y'.intChainComplex X' ⟶ (Y.prod Y').intChainComplex (X × X') where
   f n := HomologicalComplex.mapBifunctorDesc fun p q h =>
-    ModuleCat.ofHom (intChainsCross (Y := Y) (Y' := Y') (X := X) (X' := X') p q n h)
+    ModuleCat.ofHom (intChainsCross Y Y' X X' p q n h)
   comm' := by
     rintro _ n rfl
     refine HomologicalComplex.mapBifunctor.hom_ext fun p q h => ?_
@@ -198,7 +250,8 @@ def intChainComplexCross :
       HomologicalComplex.mapBifunctor.d_eq _ _ _ _ _ _
     -- `erw`: the summands of the tensor product are modules of `Y.intChainComplex X`, which are the
     -- chains `intChains` only by definition (`intChainComplex_X`), so `rw` sees an ill-typed goal;
-    -- the same holds below. After `ModuleCat.hom_ext`, `change` states each goal on the chains.
+    -- for the same reason `ModuleCat.hom_comp` and `ModuleCat.hom_whiskerLeft` cannot rewrite the
+    -- goals below; `exact` closes them by the Leibniz rule, as those two lemmas are `rfl`.
     erw [HomologicalComplex.ι_mapBifunctorDesc_assoc]
     rw [← Category.assoc, hd, Preadditive.comp_add, Preadditive.add_comp]
     have h' : p + q = n + 1 := h
@@ -206,50 +259,30 @@ def intChainComplexCross :
     · omega
     · obtain rfl : q = n := by omega
       rw [ChainComplex.ιTensorObj_D₁_zero, Limits.zero_comp, zero_add,
-        ChainComplex.ιTensorObj_D₂_succ, Preadditive.zsmul_comp, Category.assoc]
+        ChainComplex.ιTensorObj_D₂_succ, Preadditive.zsmul_comp, Category.assoc, pow_zero,
+        one_smul]
       erw [HomologicalComplex.ι_mapBifunctorDesc]
-      simp only [intChainComplex_d]
-      refine ModuleCat.hom_ext (intChains_tensor_hom_ext fun g z g' w => ?_)
-      change (Y.prod Y').intDifferential (X × X') q
-          (intChainsCross 0 (q + 1) (q + 1) h' (Y.intChainsLof g z ⊗ₜ Y'.intChainsLof g' w)) =
-        (-1 : ℤ) ^ 0 • intChainsCross 0 q q (zero_add q)
-          (Y.intChainsLof g z ⊗ₜ Y'.intDifferential X' q (Y'.intChainsLof g' w))
-      rw [intChainsCross_tmul, intDifferential_intChainsLof_cast_prod,
-        intChainsCross_tmul_intDifferential, finsum_codimOne_eq_zero g, zero_add]
+      rw [intChainComplex_d, intChainComplex_d]
+      exact ModuleCat.hom_ext (intDifferential_comp_intChainsCross_zero_left h')
     · obtain rfl : p = n := by omega
       rw [ChainComplex.ιTensorObj_D₂_zero, Limits.zero_comp, add_zero,
         ChainComplex.ιTensorObj_D₁_succ, Category.assoc]
       erw [HomologicalComplex.ι_mapBifunctorDesc]
-      simp only [intChainComplex_d]
-      refine ModuleCat.hom_ext (intChains_tensor_hom_ext fun g z g' w => ?_)
-      change (Y.prod Y').intDifferential (X × X') p
-          (intChainsCross (p + 1) 0 (p + 1) h' (Y.intChainsLof g z ⊗ₜ Y'.intChainsLof g' w)) =
-        intChainsCross p 0 p (add_zero p)
-          (Y.intDifferential X p (Y.intChainsLof g z) ⊗ₜ Y'.intChainsLof g' w)
-      rw [intChainsCross_tmul, intDifferential_intChainsLof_cast_prod,
-        intChainsCross_intDifferential_tmul, finsum_codimOne_eq_zero g', smul_zero, add_zero]
+      rw [intChainComplex_d, intChainComplex_d]
+      exact ModuleCat.hom_ext (intDifferential_comp_intChainsCross_zero_right h')
     · rw [ChainComplex.ιTensorObj_D₁_succ, ChainComplex.ιTensorObj_D₂_succ, Category.assoc,
         Preadditive.zsmul_comp, Category.assoc]
       erw [HomologicalComplex.ι_mapBifunctorDesc, HomologicalComplex.ι_mapBifunctorDesc]
-      simp only [intChainComplex_d]
-      refine ModuleCat.hom_ext (intChains_tensor_hom_ext fun g z g' w => ?_)
-      change (Y.prod Y').intDifferential (X × X') n
-          (intChainsCross (p + 1) (q + 1) (n + 1) h'
-            (Y.intChainsLof g z ⊗ₜ Y'.intChainsLof g' w)) =
-        intChainsCross p (q + 1) n (by omega)
-            (Y.intDifferential X p (Y.intChainsLof g z) ⊗ₜ Y'.intChainsLof g' w) +
-          (-1 : ℤ) ^ (p + 1) • intChainsCross (p + 1) q n (by omega)
-            (Y.intChainsLof g z ⊗ₜ Y'.intDifferential X' q (Y'.intChainsLof g' w))
-      rw [intChainsCross_tmul, intDifferential_intChainsLof_cast_prod,
-        intChainsCross_intDifferential_tmul, intChainsCross_tmul_intDifferential]
+      rw [intChainComplex_d, intChainComplex_d, intChainComplex_d]
+      exact ModuleCat.hom_ext (intDifferential_comp_intChainsCross h')
 
 /-- On the summand of degrees `(p, q)` of the tensor product, the cross product of complexes is
 the cross product of chains `SymplecticGeometry.MFSet.intChainsCross`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem ιTensorObj_intChainComplexCross_f (p q n : ℕ) (h : p + q = n) :
     HomologicalComplex.ιTensorObj (Y.intChainComplex X) (Y'.intChainComplex X') p q n h ≫
         (intChainComplexCross Y Y' X X').f n =
-      ModuleCat.ofHom (intChainsCross p q n h) := by
+      ModuleCat.ofHom (intChainsCross Y Y' X X' p q n h) := by
   rw [intChainComplexCross]
   exact HomologicalComplex.ι_mapBifunctorDesc (K₁ := Y.intChainComplex X)
     (K₂ := Y'.intChainComplex X') (F := curriedTensor _) (c := ComplexShape.down ℕ) _ _ _ _
@@ -257,6 +290,7 @@ theorem ιTensorObj_intChainComplexCross_f (p q n : ℕ) (h : p + q = n) :
 /-- The cross product of complexes sends the element `[g, z] ⊗ [g', w]` of the summand of degrees
 `(p, q)` of the tensor product to the product of generators `g.prod g'`, read in degree `n`, at
 the product orientation of `z` and `w`. -/
+@[simp]
 theorem intChainComplexCross_f_ιTensorObj_tmul {p q n : ℕ} (h : p + q = n) (g : Y.Generator X p)
     (g' : Y'.Generator X' q) (z : (Y.cell g.idx).orientation ⊤)
     (w : (Y'.cell g'.idx).orientation ⊤) :
