@@ -709,7 +709,8 @@ theorem chainsLof_def {n : ℕ} (g : Y.Generator X n) :
 This is not a `simp` lemma: the `simp` normal form of an element of the summand of a generator is
 `chainsLof R g x`. Mathlib's `simp` lemma `algebraMap_int_eq` would rewrite `algebraMap ℤ R` on
 the right-hand side, in the instances of the tensor product too, after which no lemma stated with
-`algebraMap ℤ R` applies to it. -/
+`algebraMap ℤ R` applies to it; `SymplecticGeometry.MFSet.tmul_intChainsLof` sends that form back to
+`chainsLof`. -/
 theorem chainsLof_tmul {n : ℕ} (g : Y.Generator X n) (r : R)
     (z : (Y.cell g.idx).orientation ⊤) :
     chainsLof R g (r ⊗ₜ z) =
