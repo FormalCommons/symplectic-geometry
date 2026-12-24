@@ -12,6 +12,7 @@ import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Deriv.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderFrozenTerm
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.FlowHamiltonianDeriv
+import SymplecticGeometry.Topology.VectorBundle.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Parametric.Basic
 
 /-!
@@ -91,19 +92,13 @@ private theorem continuousAt_curveVelocity :
       (v.u 0 (x.domain.cylinderPoint i z))).continuousLinearMapAt ℝ
         (v.u τ (x.domain.cylinderPoint i z))
         (curveVelocity I (fun t ↦ v.u τ (x.domain.cylinderPoint i (z.1, t))) z.2)) 0 := by
-  set γ : ℝ → M := fun τ ↦ v.u τ (x.domain.cylinderPoint i z)
-  set e := trivializationAt E (TangentSpace I) (γ 0)
-  have hγ : Continuous γ := (v.contMDiff_u_apply _).continuous
   have hf : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I 1
       (fun p : ℝ × ℝ ↦ v.u p.1 (x.domain.cylinderPoint i (z.1, p.2))) (0, z.2) :=
     ((v.contMDiff_cylinder i).comp (contDiff_fst.contMDiff.prodMk
       (contDiff_const.prodMk contDiff_snd).contMDiff)).contMDiffAt.of_le (m := 1) (by simp)
-  have hV := hf.contMDiffAt_curveVelocity_snd_slice
-    (f := fun τ t ↦ v.u τ (x.domain.cylinderPoint i (z.1, t))) (m := 0) (by norm_num)
-  refine ((FiberBundle.continuousAt_totalSpace _ _).1 hV.continuousAt).2.congr ?_
-  filter_upwards [hγ.continuousAt.preimage_mem_nhds (e.open_baseSet.mem_nhds
-    (FiberBundle.mem_baseSet_trivializationAt' (γ 0)))] with τ hτ
-  exact (e.continuousLinearMapAt_apply_of_mem (R := ℝ) hτ _).symm
+  exact (hf.contMDiffAt_curveVelocity_snd_slice
+    (f := fun τ t ↦ v.u τ (x.domain.cylinderPoint i (z.1, t))) (m := 0)
+    (by norm_num)).continuousAt.continuousLinearMapAt_trivializationAt
 
 /-- The Hamiltonian vector field of the flow line of the cylinder `i` at `τ`, at the point
 `v.u τ (cylinderPoint i z)` and read in the trivialization at `v.u 0 (cylinderPoint i z)`, is
@@ -114,17 +109,12 @@ private theorem continuousAt_hamiltonianVectorField :
         (v.u τ (x.domain.cylinderPoint i z))
         (ω.hamiltonianVectorField (σ.flowLineHamiltonian (v.flowLine τ i) z)
           (v.u τ (x.domain.cylinderPoint i z)))) 0 := by
-  set γ : ℝ → M := fun τ ↦ v.u τ (x.domain.cylinderPoint i z)
-  set e := trivializationAt E (TangentSpace I) (γ 0)
-  have hγ : Continuous γ := (v.contMDiff_u_apply _).continuous
-  have hX : Continuous fun τ ↦ (⟨γ τ, ω.hamiltonianVectorField
-      (σ.flowLineHamiltonian (v.flowLine τ i) z) (γ τ)⟩ : TangentBundle I M) :=
+  have hX : Continuous fun τ ↦ (⟨v.u τ (x.domain.cylinderPoint i z), ω.hamiltonianVectorField
+      (σ.flowLineHamiltonian (v.flowLine τ i) z) (v.u τ (x.domain.cylinderPoint i z))⟩ :
+        TangentBundle I M) :=
     (v.contMDiff_hamiltonianVectorField_flowLine i z.1 z.2).continuous.comp
-      (continuous_id.prodMk hγ)
-  refine ((FiberBundle.continuousAt_totalSpace _ _).1 (hX.continuousAt (x := 0))).2.congr ?_
-  filter_upwards [hγ.continuousAt.preimage_mem_nhds (e.open_baseSet.mem_nhds
-    (FiberBundle.mem_baseSet_trivializationAt' (γ 0)))] with τ hτ
-  exact (e.continuousLinearMapAt_apply_of_mem (R := ℝ) hτ _).symm
+      (continuous_id.prodMk (v.contMDiff_u_apply _).continuous)
+  exact hX.continuousAt.continuousLinearMapAt_trivializationAt
 
 /-- The perturbation term of a datum on the cylinder `i` along a variation, on the vector
 `(0, 1)` and read in the trivialization at `v.u 0 (cylinderPoint i z)`, is continuous at `0`. -/
@@ -147,10 +137,7 @@ private theorem continuousAt_cylinderPerturbation (α : A) :
         (x.marking α) f (x.φ α) (fun _ ↦ γ τ) i z (0, 1)⟩ : TangentBundle I M) :=
       (α.val.2.contMDiff_cylinderPerturbation_tangentBundle (x.start_lt_stop α) (x.marking α) f
         (x.φ α) i z (0, 1)).continuous.comp hγ
-    refine ((FiberBundle.continuousAt_totalSpace _ _).1 (hf.continuousAt (x := 0))).2.congr ?_
-    filter_upwards [hγ.continuousAt.preimage_mem_nhds (e.open_baseSet.mem_nhds
-      (FiberBundle.mem_baseSet_trivializationAt' (γ 0)))] with τ hτ
-    exact (e.continuousLinearMapAt_apply_of_mem (R := ℝ) hτ _).symm
+    exact hf.continuousAt.continuousLinearMapAt_trivializationAt
   -- The family of linear maps `f ↦ G f (γ τ)`, continuous at `0` on each vector.
   let c : ℝ → α.val.2.E →ₗ[ℝ] E := fun τ ↦
     { toFun := fun f ↦ G f (γ τ)
