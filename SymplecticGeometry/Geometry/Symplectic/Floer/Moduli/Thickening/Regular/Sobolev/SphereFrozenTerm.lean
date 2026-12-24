@@ -213,6 +213,13 @@ def sphereFrozenTerm (e : ∀ α : A, α.val.2.E) :
     (σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
       (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)) (e α) (x.φ α) ha
 
+/-- The frozen inhomogeneous term on a sphere is the sum over the data of their terms
+`ThickeningDatum.sphereTerm`, all for the structure `J_a`. -/
+theorem sphereFrozenTerm_def (e : ∀ α : A, α.val.2.E) :
+    x.sphereFrozenTerm ha e = ∑ α : A, α.val.2.sphereTerm (x.start_lt_stop α) (x.marking α)
+      (σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)) (e α) (x.φ α) ha := (rfl)
+
 /-- The value of the frozen inhomogeneous term on a sphere at `(y, q)`: the sum over the data of
 the antilinear parts, for `J_a` at `q`, of the perturbation terms at the constant map with value
 `q`, at `y`. -/
@@ -227,7 +234,7 @@ theorem sphereFrozenTerm_tangentHom (e : ∀ α : A, α.val.2.E) (y : OnePoint �
             y.2).toLinearMap
         (α.val.2.spherePerturbation (x.start_lt_stop α) (x.marking α) (e α) (x.φ α)
           (fun _ ↦ y.2) ha y.1)) := by
-  rw [sphereFrozenTerm, Submodule.coe_sum, DomainDependentHomSection.tangentHom_sum, map_sum]
+  rw [sphereFrozenTerm_def, Submodule.coe_sum, DomainDependentHomSection.tangentHom_sum, map_sum]
   simp only [ThickeningDatum.sphereTerm_tangentHom]
 
 /-- Along any map `u` on the punctured domain, the sum over the data of the antilinear parts, for
