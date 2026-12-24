@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.SmoothSingular.CylinderClass
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
 public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
+import SymplecticGeometry.Geometry.Manifold.Orientation.ComplexStructure
 import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Energy.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Curvature
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderC1Ends
@@ -177,9 +178,8 @@ theorem sphereEnergy_def {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) 
 /-- The energy of a sphere is nonnegative, since its almost complex structure is tamed by `ω`. -/
 theorem sphereEnergy_nonneg {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) :
     0 ≤ x.sphereEnergy hv := by
-  rw [sphereEnergy_def, complexCurveOrientation_def]
-  exact (σ.tames _).energy_nonneg
-    (SmoothAlmostComplexStructure.orientation_eq_orientationAt_of_apply_one_eq_ofComplexManifold _)
+  rw [sphereEnergy_def]
+  exact (σ.tames _).energy_nonneg (orientation_eq_orientationAt_complexCurveOrientation _)
 
 /-- **The energy of a sphere is the area of its class.** On a closed manifold, let `area` be a
 homomorphism on `H₂(M; ℤ)` whose value on the Hurewicz class of every element of `π₂(M, y)` is the
