@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLine
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Mul
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 

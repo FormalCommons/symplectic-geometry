@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Datum
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIsoDeriv
+import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import SymplecticGeometry.Geometry.Symplectic.StableMap.NormalizationLift
@@ -209,9 +210,14 @@ theorem contMDiff_pullbackIsoDeriv_comp_mfderiv_tangentBundle
       (((hφ.comp hzf) (v₀, q₀)).prodMk contMDiffAt_snd)).congr_of_eventuallyEq
       (.of_forall fun p ↦ ?_)
     simp only [Function.comp_apply, ContinuousLinearMap.comp_apply]
-    -- `flip_apply` and `compL_apply` do not fire on the semilinear forms here; both sides agree
-    -- by unfolding `compL` and `flip`.
-    rfl
+    -- `simp` cannot rewrite the flip of `compL` here, since `Tw.symmL` is typed by tangent
+    -- spaces; `compL_flip_apply` gives the equation in a form that `exact` accepts.
+    have hR (g : ℂ →L[ℝ] ℂ) (T : F →L[ℝ] F) (Q : ℂ →L[ℝ] F) :
+        (ContinuousLinearMap.compL ℝ ℂ ℂ F).flip g (ContinuousLinearMap.compL ℝ ℂ F F T Q) =
+          T ∘L Q ∘L g := by
+      rw [ContinuousLinearMap.compL_flip_apply, ContinuousLinearMap.compL_apply,
+        ContinuousLinearMap.comp_assoc]
+    exact (hR _ _ _).symm
   -- The differential of `φ`, read through `Tz` on the source and `Tw` on the target.
   have h2 := ContMDiffAt.mfderiv (x₀ := (v₀, q₀)) (fun _ ↦ φ) zf
     (hφ.comp contMDiff_snd).contMDiffAt (hzf _) (by simp)
