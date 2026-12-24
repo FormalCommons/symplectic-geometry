@@ -23,6 +23,10 @@ as the cells `PLCell` of this library. In particular every morphism from the bou
 standard simplex, or of a cylinder `PLCell.cylinder`, to a saturated MF-set extends over its
 faces; these are the cells that Pardon's proof of his Lemma 8.7.4 asks for.
 
+The extension property for a cell depends on the cell only up to isomorphism, through
+`SymplecticGeometry.MFSet.facesMap` and `SymplecticGeometry.MFSet.boundaryMap`, so saturation can
+be tested on any family of cells that contains every cell up to isomorphism.
+
 Saturation passes to retracts, so `IsSaturated` is an `ObjectProperty` of MF-sets that is
 stable under retracts, hence closed under isomorphisms; and a saturated MF-set has a cell
 isomorphic to each cell with a single stratum, such as the standard `0`-simplex; in particular it
@@ -36,6 +40,10 @@ has an index.
 
 * `SymplecticGeometry.MFSet.IsSaturated.exists_extension`: in a saturated MF-set, a morphism from
   the boundary of a cell extends over the faces of the cell.
+* `SymplecticGeometry.MFSet.exists_extension_of_iso`,
+  `SymplecticGeometry.MFSet.isSaturated_iff_of_forall_nonempty_iso`: the extension property is
+  invariant under isomorphism of cells, and saturation is tested on a family of cells that
+  represents every cell up to isomorphism.
 * `SymplecticGeometry.MFSet.IsSaturated.of_retract`: a retract of a saturated MF-set is
   saturated. The instance `CategoryTheory.ObjectProperty.IsStableUnderRetracts` that it gives
   makes Mathlib's `CategoryTheory.ObjectProperty.prop_of_iso` and
@@ -81,6 +89,29 @@ theorem isSaturated_iff :
 theorem IsSaturated.exists_extension (hY : Y.IsSaturated) {C : PLCell.{u}}
     (b : boundary C ⟶ Y) : ∃ f : faces C ⟶ Y, boundaryι C ≫ f = b :=
   hY C b
+
+/-- Extending morphisms from the boundary over the faces is invariant under isomorphism of cells:
+if every morphism `boundary C' ⟶ Y` extends over `faces C'`, and `f : C ⟶ C'` is an isomorphism
+of cells, then every morphism `boundary C ⟶ Y` extends over `faces C`. The extension of `b` is
+that of `boundaryMap (inv f) ≫ b`, composed with `facesMap f`. -/
+theorem exists_extension_of_iso {C C' : PLCell.{u}} (f : C ⟶ C')
+    (h : ∀ b : boundary C' ⟶ Y, ∃ g : faces C' ⟶ Y, boundaryι C' ≫ g = b)
+    (b : boundary C ⟶ Y) : ∃ g : faces C ⟶ Y, boundaryι C ≫ g = b := by
+  obtain ⟨g, hg⟩ := h (boundaryMap (inv f) ≫ b)
+  refine ⟨facesMap f ≫ g, ?_⟩
+  rw [← boundaryMap_comp_boundaryι_assoc, hg, ← Category.assoc, ← boundaryMap_comp,
+    IsIso.hom_inv_id, boundaryMap_id, Category.id_comp]
+
+/-- Saturation can be tested on a family of cells `R` that contains every cell up to
+isomorphism: `Y` is saturated if and only if every morphism `boundary (R s) ⟶ Y` extends over
+`faces (R s)`. -/
+theorem isSaturated_iff_of_forall_nonempty_iso {σ : Sort*} (R : σ → PLCell.{u})
+    (hR : ∀ C : PLCell.{u}, ∃ s, Nonempty (C ≅ R s)) :
+    Y.IsSaturated ↔
+      ∀ (s : σ) (b : boundary (R s) ⟶ Y), ∃ g : faces (R s) ⟶ Y, boundaryι (R s) ≫ g = b := by
+  refine ⟨fun hY s b => hY.exists_extension b, fun h C b => ?_⟩
+  obtain ⟨s, ⟨e⟩⟩ := hR C
+  exact exists_extension_of_iso e.hom (h s) b
 
 /-- A retract of a saturated MF-set is saturated: a morphism from a boundary to the retract is
 extended through the saturated MF-set and brought back by the retraction. -/
