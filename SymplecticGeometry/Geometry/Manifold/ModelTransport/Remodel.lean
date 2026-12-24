@@ -469,8 +469,11 @@ theorem hasMFDerivAt_remodelHomeomorph_symm
   rw [hp]
   convert hc using 1
   ext v
-  -- `y` is the point `(remodelHomeomorph Φ M).symm x` of both identifications.
-  exact (tangentSpaceCastModel I y).apply_symm_apply _
+  -- What is left is the cast at `(remodelHomeomorph Φ M).symm x`, which is `y`, after the inverse
+  -- cast at `y`: both send each vector to itself.
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+    ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearMap.id_apply, id_eq]
+  rw [tangentSpaceCastModel_apply, tangentSpaceCastModel_symm_apply]
 
 /-- When `Φ` reads as `e` in coordinates, the derivative of the identity `M → Remodel Φ M` is `e`
 at every point. -/
