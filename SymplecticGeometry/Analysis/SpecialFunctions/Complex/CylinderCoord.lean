@@ -33,7 +33,7 @@ of Floer trajectories.
 ## Main results
 
 * `Complex.cylinderExp_cylinderCoord`, `Complex.cylinderCoord_cylinderExp`: the two maps are
-  inverse to each other on `ℂ \ {0}`.
+  inverse to each other on `ℂ \ {0}`; in particular `Complex.cylinderExp_injective`.
 * `Complex.cylinderExp_add`, `Complex.cylinderCoord_mul`: they exchange addition on the
   cylinder and multiplication on `ℂ \ {0}`.
 * `OnePoint.cylinderCoord_coe_mul`: on the Riemann sphere, the dilation by `a ≠ 0` adds
@@ -179,6 +179,10 @@ theorem cylinderCoord_cylinderExp (p : ℝ × AddCircle (1 : ℝ)) :
   · apply AddCircle.injective_toCircle one_ne_zero
     rw [toCircle_cylinderCoord_snd, cylinderExp_def, arg_ofReal_mul (Real.exp_pos _),
       Circle.exp_arg]
+
+/-- The map `(s, t) ↦ exp (2π (s + i t))` from the cylinder to `ℂ` is injective. -/
+theorem cylinderExp_injective : Function.Injective cylinderExp :=
+  Function.LeftInverse.injective cylinderCoord_cylinderExp
 
 /-- The cylindrical coordinates of `exp (2π (s + i t))` are `(s, [t])`. -/
 @[simp]

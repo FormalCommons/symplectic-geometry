@@ -28,7 +28,7 @@ So the signed staircase sum `TauCeti.IntervalDiagram.staircaseSum` is graded com
 to `T × S`, the signed staircase sum of `σ` and `τ` is `(-1) ^ (p * q)` times that of `τ` and `σ`.
 This is the graded commutativity of the Eilenberg–Zilber shuffle product of simplices
 [EilenbergZilber1953], in the form used for the triangulation of a product of simplices by
-lattice paths in Pardon's construction (§8.7.2, Appendix A.7).
+lattice paths in Pardon's construction (§8.7.3, Appendix A.7).
 
 ## Main results
 
@@ -44,7 +44,7 @@ lattice paths in Pardon's construction (§8.7.2, Appendix A.7).
 * [S. Eilenberg and J. A. Zilber, *On products of complexes*][EilenbergZilber1953],
   Amer. J. Math. 75 (1953).
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], §8.7.2 and Appendix A.7.
+  pseudo-holomorphic curves*][Pardon2016], §8.7.3 and Appendix A.7.
 -/
 
 public section

@@ -123,25 +123,21 @@ theorem hasDerivAt_sectionInChart_sphereMarkTerms (z : OnePoint ℂ) :
             (v.u 0 (x.domain.spherePoint ha z))).toLinearMap
         (x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦
           (x.markTermIn w α (x.e α) z' (v.u 0 (x.domain.spherePoint ha z))
-            (ContinuousLinearMap.pi (fun j ↦ x.markDirectionL α j ∘L
-              fderiv ℝ (v.displacement (x.extraMarkPoint α j)) 0) 1)).toLinearMap) a z)) :
+            (v.markVelocity α)).toLinearMap) a z)) :
         ℂ →L[ℝ] E) 0 := by
   set γ : ℝ → M := fun τ ↦ v.u τ (x.domain.spherePoint ha z)
   have hγ : MDifferentiableAt 𝓘(ℝ) I γ 0 :=
     (v.contMDiff_u_apply (x.domain.spherePoint ha z)).mdifferentiableAt (by simp)
   set T : ∀ q : M, TangentSpace I q →L[ℝ] E :=
     fun q ↦ (trivializationAt E (TangentSpace I) (γ 0)).continuousLinearMapAt ℝ q
-  -- The velocity of the motion of the marks of each datum.
-  set m' : ∀ α : A, Fin α.val.2.r → ℂ := fun α ↦ ContinuousLinearMap.pi (fun j ↦
-    x.markDirectionL α j ∘L fderiv ℝ (v.displacement (x.extraMarkPoint α j)) 0) 1
   -- The mark term of each datum read on `a`, in the trivialization at `γ 0`, vanishes at `0`
-  -- with the derivative given by the mark term in the direction `m' α`.
+  -- with the derivative given by the mark term in the direction `v.markVelocity α`.
   have hDα (α : A) :
       HasDerivAt (fun τ ↦ T (γ τ) ∘L LinearMap.toContinuousLinearMap
         (x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦ (x.markTerm w α (v.e τ α)
           (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z' (γ τ)).toLinearMap) a z))
         (LinearMap.toContinuousLinearMap (x.domain.segmentSphereTerm (x.start_lt_stop α)
-          (fun z' ↦ (x.markTermIn w α (x.e α) z' (γ 0) (m' α)).toLinearMap) a z) :
+          (fun z' ↦ (x.markTermIn w α (x.e α) z' (γ 0) (v.markVelocity α)).toLinearMap) a z) :
             ℂ →L[ℝ] E) 0 ∧
       T (γ 0) ∘L LinearMap.toContinuousLinearMap
         (x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦ (x.markTerm w α (v.e 0 α)
@@ -168,7 +164,7 @@ theorem hasDerivAt_sectionInChart_sphereMarkTerms (z : OnePoint ℂ) :
       (x.markTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z'
         (v.u τ (x.domain.spherePoint w'.1.prop w'.2))).toLinearMap) w'.1.val w'.2)
     (fun α ↦ x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦
-      (x.markTermIn w α (x.e α) z' (γ 0) (m' α)).toLinearMap) a z)
+      (x.markTermIn w α (x.e α) z' (γ 0) (v.markVelocity α)).toLinearMap) a z)
     (fun α ↦ (hDα α).1) (fun α ↦ (hDα α).2)
 
 /-- **The derivative of the mark terms on a sphere at a frozen structure.** Let `v` be a
@@ -201,8 +197,7 @@ theorem sectionDeriv_sphereMarkTerms (z : OnePoint ℂ) :
             (x.u (x.domain.spherePoint ha z))).toLinearMap
         (x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦
           (x.markTermIn w α (x.e α) z' (x.u (x.domain.spherePoint ha z))
-            (ContinuousLinearMap.pi (fun j ↦ x.markDirectionL α j ∘L
-              fderiv ℝ (v.displacement (x.extraMarkPoint α j)) 0) 1)).toLinearMap) a z)) := by
+            (v.markVelocity α)).toLinearMap) a z)) := by
   rw [StableMap.sectionDeriv_eq_deriv_self
     (v.contMDiff_u_apply (x.domain.spherePoint ha z)).continuous.continuousAt,
     (v.hasDerivAt_sectionInChart_sphereMarkTerms w ha z).deriv]

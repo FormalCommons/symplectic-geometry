@@ -49,10 +49,12 @@ is the first-order part of the moving term of [Pardon2016], §10 and Appendix C.
 * `Floer.ThickenedTrajectory.Variation.exists_contMDiffAt_followedMarks_eq_markCorrection`: the
   `k`-th followed mark is a path, smooth near `0`, starting at the extra mark, whose velocity at
   `0` is the mark correction of that of the displacement.
+* `Floer.ThickenedTrajectory.Variation.markVelocity`: the velocity of the extra marks of a datum
+  along a variation, entry by entry `Floer.ThickenedTrajectory.markDirectionL` (the differential
+  of `x.φ α` after the mark correction) of the velocity of the displacement at the mark.
 * `Floer.ThickenedTrajectory.Variation.hasMFDerivAt_markDirection`: the derivative at `0` of
-  `τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))`, entry by entry
-  `Floer.ThickenedTrajectory.markDirectionL` (the differential of `x.φ α` after the mark
-  correction) of the velocity of the displacement.
+  `τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))` sends `1` to
+  `Variation.markVelocity` (`Floer.ThickenedTrajectory.Variation.mfderiv_markDirection_apply_one`).
 * `Floer.ThickenedTrajectory.Variation.exists_hasMFDerivAt_mapPosition_followedMarks`: carried to
   the fibre over `x.b α` by `x.φ α`, the followed marks have at `0` the velocity of
   `τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))`. As `x.φ α` keeps every
@@ -315,23 +317,52 @@ theorem exists_contMDiffAt_followedMarks_eq_markCorrection (k : Fin α.val.2.r) 
 
 /-! ### The motion of the marks -/
 
+/-- **The velocity of the extra marks of a datum along a variation**: the tuple whose `j`-th
+entry is `ThickenedTrajectory.markDirectionL α j` (the mark correction followed by the
+differential of `x.φ α` at the `j`-th extra mark) applied to the velocity at `0` of the
+displacement of the variation at that mark (`Variation.displacement`). It is the velocity at `0`
+of the motion of the marks (`Variation.hasMFDerivAt_markDirection`). -/
+noncomputable def markVelocity : Fin α.val.2.r → ℂ :=
+  fun j ↦ x.markDirectionL α j (deriv (v.displacement (x.extraMarkPoint α j)) 0)
+
+theorem markVelocity_def :
+    v.markVelocity α =
+      fun j ↦ x.markDirectionL α j (deriv (v.displacement (x.extraMarkPoint α j)) 0) :=
+  (rfl)
+
+theorem markVelocity_apply (j : Fin α.val.2.r) :
+    v.markVelocity α j = x.markDirectionL α j (deriv (v.displacement (x.extraMarkPoint α j)) 0) :=
+  (rfl)
+
 /-- **The motion of the marks along a variation.** The motion of the marks of a datum `α`
 (`ThickenedTrajectory.markDirection`) of `v.u τ` and of the simplex coordinate of
-`v.flowLine τ` has at `τ = 0` the derivative whose `j`-th entry is
-`ThickenedTrajectory.markDirectionL α j` (the mark correction followed by the differential of
-`x.φ α` at the `j`-th extra mark) after the derivative at `0` of the displacement of the variation
-at that mark (`Variation.displacement`). -/
+`v.flowLine τ` has at `τ = 0` the derivative that sends `1` to the velocity of the extra marks
+`Variation.markVelocity v α`, whose `j`-th entry is `ThickenedTrajectory.markDirectionL α j`
+(the mark correction followed by the differential of `x.φ α` at the `j`-th extra mark) after the
+velocity at `0` of the displacement of the variation at that mark (`Variation.displacement`). -/
 theorem hasMFDerivAt_markDirection :
     HasMFDerivAt 𝓘(ℝ) 𝓘(ℝ, Fin α.val.2.r → ℂ)
       (fun τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))) 0
-      (ContinuousLinearMap.pi fun j ↦
-        x.markDirectionL α j ∘L fderiv ℝ (v.displacement (x.extraMarkPoint α j)) 0) :=
-  hasMFDerivAt_iff_hasFDerivAt.2 (hasFDerivAt_pi.2 fun j ↦
-    ((x.markDirectionL α j).hasFDerivAt.comp (0 : ℝ)
-      ((v.contDiff_displacement _).differentiable (by simp) 0).hasFDerivAt).congr_of_eventuallyEq
+      (ContinuousLinearMap.toSpanSingleton ℝ (v.markVelocity α)) := by
+  have h : HasDerivAt (fun τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)))
+      (v.markVelocity α) 0 := hasDerivAt_pi.2 fun j ↦ by
+    rw [markVelocity_apply]
+    exact ((x.markDirectionL α j).hasFDerivAt.comp_hasDerivAt (0 : ℝ)
+      ((v.contDiff_displacement _).differentiable (by simp) 0).hasDerivAt).congr_of_eventuallyEq
         (.of_forall fun τ ↦ by
           beta_reduce
-          rw [x.markDirection_apply_eq_markDirectionL, Function.comp_apply, displacement_def]))
+          rw [x.markDirection_apply_eq_markDirectionL, Function.comp_apply, displacement_def])
+  exact hasMFDerivAt_iff_hasFDerivAt.2 h.hasFDerivAt
+
+/-- **The velocity of the motion of the marks along a variation.** The motion of the marks of a
+datum `α` (`ThickenedTrajectory.markDirection`) of `v.u τ` and of the simplex coordinate of
+`v.flowLine τ` has at `τ = 0`, on the unit vector, the derivative `Variation.markVelocity v α`. -/
+theorem mfderiv_markDirection_apply_one :
+    mfderiv 𝓘(ℝ) 𝓘(ℝ, Fin α.val.2.r → ℂ)
+      (fun τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))) 0 1 =
+      v.markVelocity α := by
+  rw [(v.hasMFDerivAt_markDirection α).mfderiv]
+  exact ContinuousLinearMap.toSpanSingleton_apply_one (R₁ := ℝ) (x := v.markVelocity α)
 
 /-- **The followed marks, carried to the fibre, move as `markDirection` says.** There is a tuple
 `ζ τ` of points of the normalization of the segment of a datum `α`, starting at the extra marks,
@@ -368,8 +399,16 @@ theorem exists_hasMFDerivAt_mapPosition_followedMarks :
     exact ⟨ζ, hζ0, hζs.self_of_nhds.mdifferentiableAt (by simp), hζf, hζd⟩
   · have hp : (x.φ α).perm.symm j = j := by
       rw [x.perm_φ_eq_one, Equiv.Perm.one_def, Equiv.refl_symm, Equiv.refl_apply]
-    rw [(v.hasMFDerivAt_markDirection α).mfderiv, ContinuousLinearMap.pi_apply,
-      ContinuousLinearMap.comp_apply, hp, markDirectionL_apply, mfderiv_eq_fderiv']
+    have hb (a : ℝ) : mfderiv 𝓘(ℝ) 𝓘(ℝ, Fin α.val.2.r → ℂ)
+        (fun τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))) 0 a j =
+          x.markDirectionL α j (fderiv ℝ (v.displacement (x.extraMarkPoint α j)) 0 a) := by
+      rw [(v.hasMFDerivAt_markDirection α).mfderiv]
+      refine (congrFun (ContinuousLinearMap.toSpanSingleton_apply (x := v.markVelocity α)
+        (r := a)) j).trans ?_
+      rw [Pi.smul_apply, markVelocity_apply, ← map_smul, ← fderiv_apply_one_eq_deriv, ← map_smul,
+        smul_eq_mul, mul_one]
+    refine (hb b).trans ?_
+    rw [hp, markDirectionL_apply, mfderiv_eq_fderiv']
     -- The two sides agree once the tangent spaces of `ℝ` and of `E × (Fin n → ℝ)` are unfolded
     -- to these spaces.
     rfl

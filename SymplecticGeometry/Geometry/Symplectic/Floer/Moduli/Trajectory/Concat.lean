@@ -85,7 +85,8 @@ cylinders.
   disjoint union of their images.
 * `SymplecticGeometry.Floer.TrajectoryDomain.length_chain`,
   `SymplecticGeometry.Floer.TrajectoryDomain.cylinders_chain_bijective`: the chain of `k + 1`
-  cylinders has length `k`, and each of its components is a cylinder.
+  cylinders has length `k`, and each of its components is a cylinder; so its components are
+  indexed by `Fin (k + 1)` (`SymplecticGeometry.Floer.TrajectoryDomain.chainCylindersEquiv`).
 
 ## Implementation notes
 
@@ -674,6 +675,15 @@ theorem cylinders_chain_bijective (k : ℕ) : Function.Bijective (chain k).cylin
       exact ⟨_, cylinders_concat_castAdd _ _ i⟩
     · exact ⟨_, (cylinders_concat_natAdd _ _ 0).trans
         (congrArg _ (Subsingleton.elim (α := single.V) _ _))⟩
+
+/-- **The cylinders of the chain**, indexed by `Fin (k + 1)`: all components of `chain k` are
+cylinders (`cylinders_chain_bijective`). -/
+def chainCylindersEquiv (k : ℕ) : Fin (k + 1) ≃ (chain k).V :=
+  (finCongr (by rw [length_chain])).trans (Equiv.ofBijective _ (cylinders_chain_bijective k))
+
+theorem chainCylindersEquiv_apply (k : ℕ) (i : Fin (k + 1)) :
+    chainCylindersEquiv k i = (chain k).cylinders (Fin.cast (by rw [length_chain]) i) :=
+  (rfl)
 
 end TrajectoryDomain
 
