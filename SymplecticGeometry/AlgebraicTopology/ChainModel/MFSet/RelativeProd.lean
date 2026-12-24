@@ -5,10 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Algebra.Homology.Monoidal.Homology.Connecting
 public import SymplecticGeometry.Topology.Category.TopPair
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Relative
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.CrossProduct
+import SymplecticGeometry.Algebra.Homology.Monoidal.DescTensor
 
 /-!
 # The relative cross product of chains of MF-sets
@@ -31,11 +31,9 @@ The cross product carries the chains on `A` tensored with those on `X'` into the
 `A × X'`, and the chains on `X` tensored with those on `A'` into the chains on `X × A'`, by its
 naturality in continuous maps (`SymplecticGeometry.MFSet.chainsProd_comp_chainsMap`); both vanish
 in the relative chains of the product pair. The inclusions of the chains of the subspaces split
-in each degree (`SymplecticGeometry.MFSet.isSplitMono_chainsPairMap_f`), so tensoring the short
-exact sequence of a pair with a complex, on either side, keeps it short exact (Tau Ceti's
-`HomologicalComplex.shortExact_tensorRightShortComplex` and
-`HomologicalComplex.shortExact_tensorLeftShortComplex`). The cross product therefore descends in
-the first variable and then in the second.
+in each degree (`SymplecticGeometry.MFSet.isSplitMono_chainsPairMap_f`), so the cross product
+descends along the tensor product of the two projections
+(`CategoryTheory.ShortComplex.ShortExact.descTensor`).
 
 The relative cross product commutes with the maps of relative chains induced by maps of pairs
 (`SymplecticGeometry.MFSet.relChainsProd_comp_relChainsMap`), through the product of the maps of
@@ -54,9 +52,6 @@ both pairs, from `TopCat.shufflePair_naturality`.
 
 ## Main results
 
-* `SymplecticGeometry.MFSet.shortExact_tensorRightShortComplex_relChainsShortComplex`,
-  `SymplecticGeometry.MFSet.shortExact_tensorLeftShortComplex_relChainsShortComplex`: the short
-  exact sequence of a pair stays short exact when tensored with a complex.
 * `SymplecticGeometry.MFSet.relChainsπ_tensorHom_relChainsπ_relChainsProd`: the relative cross
   product is induced by `SymplecticGeometry.MFSet.chainsProd` on the cokernels.
 * `SymplecticGeometry.MFSet.relChainsProd_comp_relChainsMap`: naturality in maps of pairs.
@@ -81,7 +76,7 @@ universe t
 
 namespace MFSet
 
-/-! ### Tensor products of the short exact sequences of pairs -/
+/-! ### The short exact sequences of pairs -/
 
 section ShortExact
 
@@ -92,22 +87,6 @@ degree. -/
 instance isSplitMono_relChainsShortComplex_f_f (n : ℕ) :
     IsSplitMono ((Y.relChainsShortComplex P R).f.f n) :=
   inferInstanceAs (IsSplitMono ((Y.chainsPairMap P R).f n))
-
-/-- Tensoring the short exact sequence of chains of a pair on the right with a complex keeps it
-short exact. -/
-theorem shortExact_tensorRightShortComplex_relChainsShortComplex
-    (K : ChainComplex (ModuleCat.{t} R) ℕ) :
-    (HomologicalComplex.tensorRightShortComplex K (Y.relChainsShortComplex P R)).ShortExact :=
-  HomologicalComplex.shortExact_tensorRightShortComplex _ _
-    (Y.relChainsShortComplex_shortExact P R)
-
-/-- Tensoring the short exact sequence of chains of a pair on the left with a complex keeps it
-short exact. -/
-theorem shortExact_tensorLeftShortComplex_relChainsShortComplex
-    (K : ChainComplex (ModuleCat.{t} R) ℕ) :
-    (HomologicalComplex.tensorLeftShortComplex K (Y.relChainsShortComplex P R)).ShortExact :=
-  HomologicalComplex.shortExact_tensorLeftShortComplex _
-    (Y.relChainsShortComplex_shortExact P R)
 
 end ShortExact
 
@@ -149,32 +128,6 @@ private theorem whiskerLeft_chainsPairMap_chainsProd_relChainsπ :
   exact ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) h.symm)).trans
     ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) hπ).trans Limits.comp_zero))
 
-/-- The cross product descended in the first variable: the map from the relative chains of `P`
-tensored with the chains on `X'` to the relative chains of the product pair. -/
-private def relChainsProdLeft :
-    Y.relChains P R ⊗ Y'.chains P'.fst R ⟶
-      (Y.prod Y').relChains (TopPair.ofSubset (P.prodSubspace P')) R :=
-  have hS := Y.shortExact_tensorRightShortComplex_relChainsShortComplex P R (Y'.chains P'.fst R)
-  have := hS.epi_g
-  hS.exact.gIsCokernel.desc
-    (CokernelCofork.ofπ _ (chainsPairMap_whiskerRight_chainsProd_relChainsπ Y Y' P P' R))
-
-private theorem relChainsπ_whiskerRight_relChainsProdLeft :
-    Y.relChainsπ P R ▷ Y'.chains P'.fst R ≫ relChainsProdLeft Y Y' P P' R =
-      chainsProd Y Y' P.fst P'.fst R ≫
-        (Y.prod Y').relChainsπ (TopPair.ofSubset (P.prodSubspace P')) R :=
-  have hS := Y.shortExact_tensorRightShortComplex_relChainsShortComplex P R (Y'.chains P'.fst R)
-  have := hS.epi_g
-  hS.exact.gIsCokernel.fac _ WalkingParallelPair.one
-
-private theorem whiskerLeft_chainsPairMap_relChainsProdLeft :
-    Y.relChains P R ◁ Y'.chainsPairMap P' R ≫ relChainsProdLeft Y Y' P P' R = 0 := by
-  have : Epi (Y.relChainsπ P R ▷ Y'.chains P'.snd R) :=
-    (Y.shortExact_tensorRightShortComplex_relChainsShortComplex P R (Y'.chains P'.snd R)).epi_g
-  refine (cancel_epi (Y.relChainsπ P R ▷ Y'.chains P'.snd R)).1 ?_
-  rw [← whisker_exchange_assoc, relChainsπ_whiskerRight_relChainsProdLeft,
-    whiskerLeft_chainsPairMap_chainsProd_relChainsπ, Limits.comp_zero]
-
 /-- The **relative cross product** of chains of MF-sets over a commutative ring `R`, for pairs
 `P = (X, A)` and `P' = (X', A')`: the morphism of complexes from the tensor product of the
 relative chains of `Y` on `P` and of `Y'` on `P'` to the relative chains of `Y.prod Y'` on the
@@ -184,21 +137,18 @@ product pair `(X × X', A × X' ∪ X × A')`, induced by the cross product
 def relChainsProd :
     Y.relChains P R ⊗ Y'.relChains P' R ⟶
       (Y.prod Y').relChains (TopPair.ofSubset (P.prodSubspace P')) R :=
-  have hS := Y'.shortExact_tensorLeftShortComplex_relChainsShortComplex P' R (Y.relChains P R)
-  have := hS.epi_g
-  hS.exact.gIsCokernel.desc
-    (CokernelCofork.ofπ _ (whiskerLeft_chainsPairMap_relChainsProdLeft Y Y' P P' R))
+  (Y.relChainsShortComplex_shortExact P R).descTensor (Y'.relChainsShortComplex_shortExact P' R)
+    _ (chainsPairMap_whiskerRight_chainsProd_relChainsπ Y Y' P P' R)
+    (whiskerLeft_chainsPairMap_chainsProd_relChainsπ Y Y' P P' R)
 
 /-- The tensor product of the projections to the relative chains of two pairs is an
 epimorphism. -/
 instance epi_relChainsπ_tensorHom_relChainsπ :
-    Epi (Y.relChainsπ P R ⊗ₘ Y'.relChainsπ P' R) := by
-  have h₁ : Epi (Y.relChainsπ P R ▷ Y'.chains P'.fst R) :=
-    (Y.shortExact_tensorRightShortComplex_relChainsShortComplex P R (Y'.chains P'.fst R)).epi_g
-  have h₂ : Epi (Y.relChains P R ◁ Y'.relChainsπ P' R) :=
-    (Y'.shortExact_tensorLeftShortComplex_relChainsShortComplex P' R (Y.relChains P R)).epi_g
-  rw [tensorHom_def]
-  exact epi_comp' h₁ h₂
+    Epi (Y.relChainsπ P R ⊗ₘ Y'.relChainsπ P' R) :=
+  -- Without `S` and `S'` given, unifying the goal with `?S.g ⊗ₘ ?S'.g` times out.
+  ShortComplex.ShortExact.epi_tensorHom_g (S := Y.relChainsShortComplex P R)
+    (S' := Y'.relChainsShortComplex P' R) (Y.relChainsShortComplex_shortExact P R)
+    (Y'.relChainsShortComplex_shortExact P' R)
 
 /-- The relative cross product is **induced by the cross product** on the cokernels: it sends
 `[a] ⊗ [b]` to `[a × b]`. -/
@@ -206,14 +156,11 @@ instance epi_relChainsπ_tensorHom_relChainsπ :
 theorem relChainsπ_tensorHom_relChainsπ_relChainsProd :
     (Y.relChainsπ P R ⊗ₘ Y'.relChainsπ P' R) ≫ relChainsProd Y Y' P P' R =
       chainsProd Y Y' P.fst P'.fst R ≫
-        (Y.prod Y').relChainsπ (TopPair.ofSubset (P.prodSubspace P')) R := by
-  have hS := Y'.shortExact_tensorLeftShortComplex_relChainsShortComplex P' R (Y.relChains P R)
-  have := hS.epi_g
-  rw [tensorHom_def, Category.assoc]
-  -- `erw`: the second map of `HomologicalComplex.tensorLeftShortComplex` is
-  -- `HomologicalComplex.tensorHom (𝟙 _) π'`, which is the whiskering `_ ◁ π'` only after unfolding.
-  erw [hS.exact.gIsCokernel.fac _ WalkingParallelPair.one]
-  exact relChainsπ_whiskerRight_relChainsProdLeft Y Y' P P' R
+        (Y.prod Y').relChainsπ (TopPair.ofSubset (P.prodSubspace P')) R :=
+  (Y.relChainsShortComplex_shortExact P R).tensorHom_g_g_descTensor
+    (Y'.relChainsShortComplex_shortExact P' R) _
+    (chainsPairMap_whiskerRight_chainsProd_relChainsπ Y Y' P P' R)
+    (whiskerLeft_chainsPairMap_chainsProd_relChainsπ Y Y' P P' R)
 
 variable {Y Y' P P'}
 

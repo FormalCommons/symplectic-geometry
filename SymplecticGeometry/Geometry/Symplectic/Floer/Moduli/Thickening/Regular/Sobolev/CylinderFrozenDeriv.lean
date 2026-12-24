@@ -47,6 +47,11 @@ variation of `x` is a covariant one, which depends on the connection. This file 
   applied to `v.cylinderVariation i z`, plus the field for `deriv v.e 0` at the point of `x.u`,
   by the product rule `CovariantDerivative.alongCurve_linearMap_apply_apply` for the linear
   family of fields `x.cylinderFrozenField i z`.
+* `ThickenedTrajectory.differentiableAt_sectionCoord_cylinderFrozen_variation`: along `v`, the
+  coordinate reading of the same term in the trivialization at the point of `x.u` is
+  differentiable at `τ = 0`, by
+  `CovariantDerivative.differentiableAt_sectionCoord_linearMap_apply_apply` for the same linear
+  family.
 
 This is the part of the comparison of the thickened linearization on a cylinder with Tau Ceti's
 `TauCeti.SmoothTwoForm.floerLinearization` that comes from the perturbation terms of the data.
@@ -61,10 +66,9 @@ cylinder counterpart of `differentiableAt_sectionInChart_sphereFrozen`
   of the tangent bundle at `v.u 0` of the point, is differentiable at `τ = 0`. Its Floer part is
   `C¹` in `τ` by `Variation.contMDiff_curveVelocity_cylinder` (`Regular/Variation.lean`), by
   `Floer.ThickenedTrajectory.Variation.contMDiff_hamiltonianVectorField_flowLine` and by
-  `ContMDiffAt.clm_bundle_apply`; its perturbation part is the linear family
-  `x.cylinderFrozenField i z` applied to `v.e τ`, differentiable by
-  `CovariantDerivative.differentiableAt_sectionCoord_linearMap_apply_apply`. Inside the base set
-  the reading is linear (Tau Ceti's `TauCeti.Manifold.sectionCoord`), so the reading of the sum is
+  `ContMDiffAt.clm_bundle_apply`; its perturbation part by
+  `differentiableAt_sectionCoord_cylinderFrozen_variation`. Inside the base set the reading is
+  linear (Tau Ceti's `TauCeti.Manifold.sectionCoord`), so the reading of the sum is
   differentiable.
 
 ## References
@@ -125,6 +129,19 @@ theorem cylinderFrozenField_apply (e : ∀ α : A, α.val.2.E) (y : M) :
           ((∑ α : A, α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) (e α)
             (x.φ α) (fun _ ↦ y) i z) (0, 1)) := by
   simp [cylinderFrozenField]
+
+/-- The frozen perturbation field on a cylinder, at the value of a map `u` at the point of the
+cylinder, is the sum of the perturbation terms at `u` itself: they depend on the map only through
+that value. -/
+theorem cylinderFrozenField_apply_cylinderPoint (e : ∀ α : A, α.val.2.E)
+    (u : x.domain.punctured → M) :
+    x.cylinderFrozenField i z e (u (x.domain.cylinderPoint i z)) =
+      (∑ α : A, α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) (e α) (x.φ α)
+          u i z) (1, 0) +
+        (σ.J ((x.flowLine i).curve z.1)).toEndomorphism (u (x.domain.cylinderPoint i z))
+          ((∑ α : A, α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) (e α)
+            (x.φ α) u i z) (0, 1)) := by
+  simp only [cylinderFrozenField_apply, ThickeningDatum.cylinderPerturbation_eq_const _ _ _ _ u]
 
 /-- **The frozen perturbation field on a cylinder is smooth**, as a section of the tangent
 bundle of `M`. -/
@@ -217,13 +234,34 @@ theorem alongCurve_cylinderFrozen_variation (i : Fin (x.domain.length + 1)) (z :
             (v.e τ α) (x.φ α) (v.u τ) i z) (0, 1))) =
       fun τ ↦ x.cylinderFrozenField i z (v.e τ) (v.u τ (x.domain.cylinderPoint i z)) := by
     funext τ
-    simp only [cylinderFrozenField_apply, ThickeningDatum.cylinderPerturbation_eq_const _ _ _ _
-      (v.u τ)]
+    rw [cylinderFrozenField_apply_cylinderPoint]
   rw [hfun, CovariantDerivative.alongCurve_linearMap_apply_apply cov (x.cylinderFrozenField i z)
     (fun e ↦ x.mdifferentiableAt_cylinderFrozenField i z e _)
     ((v.contMDiff_u_apply (x.domain.cylinderPoint i z) 0).mdifferentiableAt (by simp))
     ((v.contDiff_e.differentiable (by simp)) 0), cylinderFrozenDeriv_def,
     Variation.cylinderVariation_apply, v.e_zero, v.u_zero]
+
+/-- **Differentiability of the frozen perturbation term on a cylinder along a variation.** Let
+`v` be a variation of a thickened trajectory `x` and `J_x` the structure of `x.flowLine i` at
+`z.1`. Along the curve `γ τ = v.u τ (x.domain.cylinderPoint i z)`, the fibre coordinate, in the
+trivialization of the tangent bundle of `M` at `γ 0`, of `P_τ (1, 0) + J_x (P_τ (0, 1))`, `P_τ`
+the sum over the data of the perturbation terms of the vectors `v.e τ α` at the map `v.u τ`, is
+differentiable at `τ = 0`. -/
+theorem differentiableAt_sectionCoord_cylinderFrozen_variation (i : Fin (x.domain.length + 1))
+    (z : ℝ × ℝ) (v : x.Variation) :
+    DifferentiableAt ℝ (sectionCoord ℝ (F := E) (fun τ ↦ v.u τ (x.domain.cylinderPoint i z))
+      (fun τ ↦
+        (∑ α : A, α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) (v.e τ α)
+            (x.φ α) (v.u τ) i z) (1, 0) +
+          (σ.J ((x.flowLine i).curve z.1)).toEndomorphism (v.u τ (x.domain.cylinderPoint i z))
+            ((∑ α : A, α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α)
+              (v.e τ α) (x.φ α) (v.u τ) i z) (0, 1)))
+      (v.u 0 (x.domain.cylinderPoint i z))) 0 := by
+  simp only [← cylinderFrozenField_apply_cylinderPoint]
+  exact CovariantDerivative.differentiableAt_sectionCoord_linearMap_apply_apply _
+    (fun e ↦ x.mdifferentiableAt_cylinderFrozenField i z e _)
+    ((v.contMDiff_u_apply (x.domain.cylinderPoint i z)).mdifferentiableAt (by simp))
+    ((v.contDiff_e.differentiable (by simp)) 0)
 
 namespace Variation
 
@@ -270,12 +308,8 @@ theorem differentiableAt_trivializationAt_cylinderOperatorOfTerms_cylinderPertur
         (hX.of_le (by simp)))
   have hF₀ := differentiableAt_sectionCoord (x := γ 0) _ _
     (((hS.of_le (by simp)).add_sectionAlong hJ).mdifferentiableAt (by simp)) hx
-  -- The frozen perturbation field of `v.e τ` along `γ`: a family of linear maps of the vectors,
-  -- differentiable on each vector, applied to the differentiable curve `v.e`.
-  set F := x.cylinderFrozenField i z
-  have hP := CovariantDerivative.differentiableAt_sectionCoord_linearMap_apply_apply F
-    (fun e ↦ x.mdifferentiableAt_cylinderFrozenField i z e _) hγ
-    ((v.contDiff_e.differentiable (by simp)) 0)
+  -- The frozen perturbation terms of `v.e τ` along `γ`.
+  have hP := differentiableAt_sectionCoord_cylinderFrozen_variation i z v
   refine (hF₀.add hP).congr_of_eventuallyEq ?_
   filter_upwards [hγ.continuousAt.preimage_mem_nhds (e.open_baseSet.mem_nhds hx)] with τ hτ
   have hτ' : γ τ ∈ e.baseSet := hτ
@@ -284,7 +318,7 @@ theorem differentiableAt_trivializationAt_cylinderOperatorOfTerms_cylinderPertur
   rw [← e.continuousLinearMapAt_apply_of_mem ℝ hτ', ← map_add]
   congr 1
   simp only [TrajectoryDomain.cylinderOperatorOfTerms_def, SmoothTwoForm.floerOperator_def,
-    SmoothTwoForm.hamiltonianVectorField_const, F, cylinderFrozenField_apply,
+    SmoothTwoForm.hamiltonianVectorField_const,
     ThickeningDatum.cylinderPerturbation_eq_const _ _ _ _ (v.u τ), Pi.zero_apply, sub_zero, γ]
   abel
 
