@@ -8,6 +8,7 @@ module
 public import TauCeti.Topology.Circle.Loop
 public import TauCeti.Topology.Homotopy.AddCircle
 import SymplecticGeometry.Topology.Homotopy.Path
+import TauCeti.Algebra.Order.Floor.Ring
 
 /-!
 # Loops and maps from `AddCircle p`
@@ -35,7 +36,9 @@ This file adds the inverse construction and the behaviour of `toLoop` under comp
   this closes it up to a single map out of `AddCircle p × Y`, as Tau Ceti's
   `GenLoop.exists_unitAddCircle_apply_eq` does for generalized loops. The descent adapts the
   descent along `AddCircle.ofUnitInterval` in the proof of Tau Ceti's
-  `ContinuousMap.nullhomotopic_iff_homotopic_refl`.
+  `ContinuousMap.nullhomotopic_iff_homotopic_refl`. At period `1`, when `G` agrees on `I × Y`
+  with a map of period one in `t`, the descent is that map at every real `t`
+  (`ContinuousMap.liftAddCircle_one_apply_coe_of_periodic`).
 * `AddCircle.homotopic_id_of_apply_coe_eq`: for a continuous `ρ : ℝ → ℝ` fixing `0` and
   `1`, a circle map `[t] ↦ [ρ (fract t)]` of `AddCircle 1` is homotopic to the identity, by the
   straight-line homotopy from `s` to `ρ s` on `[0, 1]`, closed up to the circle.
@@ -135,6 +138,19 @@ theorem liftAddCircle_apply_ofUnitInterval (G : C(I × Y, X)) (hG : ∀ y, G (0,
 theorem liftAddCircle_one_apply_coe (G : C(I × Y, X)) (hG : ∀ y, G (0, y) = G (1, y)) (t : I)
     (y : Y) : G.liftAddCircle 1 hG (((t : ℝ) : AddCircle (1 : ℝ)), y) = G (t, y) := by
   simpa using G.liftAddCircle_apply_mul (p := 1) hG t y
+
+/-- At period `1`, if `G` agrees on `I × Y` with a map `g` of period one in its first variable,
+then `G.liftAddCircle 1 hG` sends `(t, y)` to `g t y` for every `t : ℝ`, not only for
+`t ∈ [0, 1]`. -/
+theorem liftAddCircle_one_apply_coe_of_periodic (G : C(I × Y, X))
+    (hG : ∀ y, G (0, y) = G (1, y)) {g : ℝ → Y → X} (hg : ∀ t y, g (t + 1) y = g t y)
+    (hGg : ∀ (t : I) y, G (t, y) = g t y) (t : ℝ) (y : Y) :
+    G.liftAddCircle 1 hG ((t : AddCircle (1 : ℝ)), y) = g t y := by
+  have h := G.liftAddCircle_one_apply_coe hG
+    ⟨Int.fract t, Int.fract_nonneg t, (Int.fract_lt_one t).le⟩ y
+  rw [AddCircle.coe_fract] at h
+  rw [h, hGg]
+  exact Function.Periodic.apply_fract (f := fun t ↦ g t y) (fun t ↦ hg t y) t
 
 end ContinuousMap
 
