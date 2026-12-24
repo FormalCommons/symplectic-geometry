@@ -378,25 +378,7 @@ lemma sheafRestrictPushforwardIso_inv_hom_app (G : (TopCat.of U).Sheaf A) (V : O
 
 section RestrictPreimage
 
-variable {X Y : TopCat.{u}} (f : X ⟶ Y) (U : Opens Y)
-
-/-- The restriction `f⁻¹(U) → U` of a continuous map `f : X ⟶ Y` to the preimage of an open
-`U` of `Y`, as a morphism of `TopCat`: `TopCat.ofHom` of Mathlib's
-`ContinuousMap.restrictPreimage`. It is reducible, as `Opens.ofHomVal` is, so that it unifies with
-that term where it is written out. -/
-abbrev ofHomRestrictPreimage : TopCat.of ((Opens.map f).obj U) ⟶ TopCat.of U :=
-  TopCat.ofHom (f.hom.restrictPreimage U)
-
-lemma ofHomRestrictPreimage_def :
-    U.ofHomRestrictPreimage f = TopCat.ofHom (f.hom.restrictPreimage U) :=
-  (rfl)
-
-/-- The restriction `f⁻¹(U) → U` of `f` sends a point `x` of `f⁻¹(U)` to `f x`. -/
-lemma coe_ofHomRestrictPreimage_apply (x : (Opens.map f).obj U) :
-    (U.ofHomRestrictPreimage f x : Y) = f x :=
-  (rfl)
-
-variable (A : Type v) [Category.{w} A]
+variable {X Y : TopCat.{u}} (f : X ⟶ Y) (U : Opens Y) (A : Type v) [Category.{w} A]
 
 /-- For a continuous map `f : X ⟶ Y` and an open `U ⊆ Y`, pushing a sheaf forward along `f` and
 restricting it to `U` is the same as restricting it to `f⁻¹(U)` and pushing it forward along the
