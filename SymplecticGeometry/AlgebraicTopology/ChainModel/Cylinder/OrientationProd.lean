@@ -208,16 +208,10 @@ increasing order. -/
 theorem orientationCylinderProd_orientationCylinderInterval (s : X.Idx) (z : X.orientation s) :
     X.orientationCylinderProd s (X.orientationCylinderInterval s z) =
       X.orientationProd (simplex.{u} 1) s ⊤ (z ⊗ₜ stdSimplexOrientation ⊤) := by
-  -- `simplex 1` is `stdSimplex (ULift (Fin 2))` by definition (`simplex_eq_stdSimplex`), but
-  -- rewriting with that equation changes the type of `⊤`; so the lemma for `stdSimplex` is
-  -- applied to the cell `simplex 1` directly.
-  have hstd : toFinsetFinsupp ℤ ((simplex.{u} 1).dim ⊤)
-      (stdSimplexOrientation (⊤ : (simplex.{u} 1).Idx)).val =
-        Finsupp.single (Finset.univ : Finset (ULift.{u} (Fin 2))) 1 :=
-    toFinsetFinsupp_stdSimplexOrientation _
   refine Subtype.ext <| toFinsetFinsupp_injective ?_
   rw [toFinsetFinsupp_orientationCylinderProd_apply, toFinsetFinsupp_orientationCylinderInterval,
-    toFinsetFinsupp_orientationProd_tmul, hstd]
+    toFinsetFinsupp_orientationProd_tmul,
+    toFinsetFinsupp_stdSimplexOrientation_simplex, coe_top_simplex]
   -- `cylinderProdVertex` is the product of the identity with `ULift.up` by definition, so
   -- `staircaseProd_mapDomain_map` is matched by unification.
   refine (staircaseProd_mapDomain_map (φ := Function.Embedding.refl X.triangulation.ι)

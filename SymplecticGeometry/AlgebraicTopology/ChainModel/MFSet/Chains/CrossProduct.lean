@@ -428,6 +428,7 @@ theorem intChainComplexCross_f_ιTensorObj_tmul {p q n : ℕ} (h : p + q = n) (g
 /-- **Naturality of the cross product of complexes in morphisms of MF-sets**: the cross product
 followed by the map of complexes induced by `MFSet.prodMap f f'` is the tensor product of the maps
 of complexes induced by `f` and by `f'` followed by the cross product. -/
+@[reassoc]
 theorem intChainComplexCross_comp_intChainComplexPushforward {Z Z' : MFSet.{0}} (f : Y ⟶ Z)
     (f' : Y' ⟶ Z') :
     intChainComplexCross Y Y' X X' ≫ intChainComplexPushforward (X × X') (prodMap f f') =
@@ -709,6 +710,7 @@ theorem chainsProd_f_ιTensorObj_chainsLof_tmul {p q n : ℕ} (h : p + q = n)
 /-- **Naturality of the cross product of complexes over `R` in morphisms of MF-sets**: the cross
 product followed by the map of complexes induced by `MFSet.prodMap f f'` is the tensor product of
 the maps of complexes induced by `f` and by `f'` followed by the cross product. -/
+@[reassoc]
 theorem chainsProd_comp_chainsPushforward {Z Z' : MFSet.{0}} (f : Y ⟶ Z) (f' : Y' ⟶ Z') :
     chainsProd Y Y' X X' R ≫ chainsPushforward (X × X') R (prodMap f f') =
       (chainsPushforward X R f ⊗ₘ chainsPushforward X' R f') ≫ chainsProd Z Z' X X' R := by
