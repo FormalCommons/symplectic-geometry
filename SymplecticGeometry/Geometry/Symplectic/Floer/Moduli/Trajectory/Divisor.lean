@@ -19,6 +19,7 @@ import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Data.Set.Image
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Constructions
 import TauCeti.Analysis.Calculus.TangentCone.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # The local models of the divisors of Floer thickening data
@@ -648,7 +649,7 @@ private theorem injective_fderiv_transition (c c' : DivisorChart I D p) :
     Function.Injective (fderiv ℝ (c.chart.symm ≫ₕ c'.chart) 0) := by
   have h := (c.mdifferentiable.symm.trans c'.mdifferentiable).mfderiv_injective
     (zero_mem_transition_source c c')
-  rwa [mfderiv_eq_fderiv] at h
+  rwa [mfderiv_eq_fderiv'] at h
 
 /-- The derivative at `0` of the transition between two charts at `p` carries the positive
 tangent cone at `0` of a model set of the first chart into that of the corresponding set of the

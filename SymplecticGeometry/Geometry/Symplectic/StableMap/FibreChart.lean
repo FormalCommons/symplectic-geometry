@@ -901,8 +901,10 @@ private theorem contMDiffAt_homOfChart {m₀ : M} {S : B × ℂ → M → ℂ �
   simp only [ContinuousLinearMap.inCoordinates, inTangentCoordinates, Function.comp_apply,
     ContinuousLinearMap.comp_apply, homOfChart_of_mem hq, ContinuousLinearEquiv.coe_coe, hcc,
     TangentBundle.continuousLinearMapAt_model_space, ContinuousLinearMap.one_def, id]
-  -- The right side composes maps into the tangent spaces of `ℂ`, which are `ℂ` only by
-  -- definition, so `ContinuousLinearMap.comp_apply` does not rewrite it.
+  rw [mvfderiv_eq_mfderiv]
+  -- The two sides now differ only by the identity of `ℂ` composed on the left and by the
+  -- coercions of `ContMDiffMap.fst` and `ContMDiffMap.snd`. The maps go into tangent spaces of
+  -- `ℂ`, a synonym of `ℂ`, so `ContinuousLinearMap.id_comp` and `comp_apply` do not rewrite them.
   rfl
 
 /-- **A relative form given in a chart is smooth.** Let `σ` be a partial diffeomorphism from
