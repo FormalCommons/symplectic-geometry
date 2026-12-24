@@ -32,7 +32,7 @@ range and the kernel of `P`. The time-`t` maps `q ∘ φ t ∘ q.symm` of the fl
 operators `exp (t • A)` are read in the tangent space at `c` through `ι`.
 
 This file shows that the time-`s` maps of the negative gradient flow, read on `Eₛ × Eᵤ` as by
-`SymplecticGeometry.exists_semiflow_prod_comp_negGradientFlow_comp_symm`, satisfy on every small
+`SymplecticGeometry.NegGradientBoxChart.exists_isFlowRead`, satisfy on every small
 box the conditions `SymplecticGeometry.FlowBoxEstimates` on the time-`s` maps, `0 < s ≤ 1`,
 that the continuous-time λ-lemmas `SymplecticGeometry.exists_forall_flow_lipschitzOnWith` and
 `SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith` take, the latter for the reversed
@@ -269,7 +269,7 @@ the time-`s` map `q ∘ φ s ∘ q.symm` read through `B.addL`, `B.addL (Φ s p)
 and keep both axes of the box, `Φ` satisfies `SymplecticGeometry.FlowBoxEstimates` on the box
 of radius `r` with slope bound `S`, the condition on the time-`s` maps of
 `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`. The map `Φ` of
-`SymplecticGeometry.exists_semiflow_prod_comp_negGradientFlow_comp_symm` satisfies these
+`SymplecticGeometry.NegGradientBoxChart.exists_isFlowRead` satisfies these
 hypotheses on every small enough box. -/
 theorem exists_boxEstimates_comp_negGradientFlow_comp_symm
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M}
