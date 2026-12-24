@@ -97,6 +97,9 @@ manifold `M` they are then finitely many
   level, it is continuous on the space of broken trajectories.
 * `SymplecticGeometry.continuous_brokenTrajectoryLevelPoint_negGradientFlow`: for a fixed broken
   trajectory, it is continuous in the level.
+* `SymplecticGeometry.eventually_forall_brokenTrajectoryLevelPoint_negGradientFlow_mem`: near a
+  broken trajectory `w₀`, the points of broken trajectories on a compact set of levels lie in any
+  open set that contains those of `w₀`.
 * `SymplecticGeometry.brokenTrajectoryLevelPoint_negGradientFlow_eq_flow_transitTime`:
   a finite transit time from the level `a` to a level `b ≤ a` carries the point on the level `a`
   to the point on the level `b`.
@@ -292,6 +295,28 @@ theorem continuous_brokenTrajectoryLevelPoint_negGradientFlow
       ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w) :=
   (continuousOn_brokenTrajectoryLevelPoint_negGradientFlow g hf hisol hdense).comp_continuous
     (continuous_const.prodMk continuous_id) fun _ ↦ ⟨hw, mem_univ _⟩
+
+/-- **Broken trajectories of the negative gradient flow near a broken trajectory stay close to it
+on a compact set of levels.** Let the critical points of `f` be isolated, and `w₀` a point of the
+space of broken trajectories from `x` to `y` on levels `c` dense between `f y` and `f x`. If an
+open set `W` contains the point of `w₀` on each level of a compact set `L`, then every broken
+trajectory `w` near `w₀` has its point on each level of `L` in `W`. -/
+theorem eventually_forall_brokenTrajectoryLevelPoint_negGradientFlow_mem
+    (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
+    (hdense : Ioo (f y) (f x) ⊆ closure (range c)) {w₀ : c ⁻¹' Ioo (f y) (f x) → M}
+    (hw₀ : w₀ ∈ (negGradientFlow g hf).brokenTrajectorySpace f c x y) {L : Set ℝ}
+    (hL : IsCompact L) {W : Set M} (hW : IsOpen W)
+    (hmem : ∀ b ∈ L, (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+      ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w₀ b ∈ W) :
+    ∀ᶠ w in 𝓝[(negGradientFlow g hf).brokenTrajectorySpace f c x y] w₀,
+      ∀ b ∈ L, (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+        ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w b ∈ W :=
+  Filter.Eventually.filter_mono (nhdsWithin_mono _ (Flow.brokenTrajectorySpace_subset x y))
+    (Flow.eventually_forall_brokenTrajectoryLevelPoint_mem (hf.continuous (n := 2))
+      (fun _ ↦ strictAnti_negGradientFlow g hf)
+      (forall_eventually_forall_negGradientFlow_eq_self_imp_eq g hf hisol)
+      (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense)
+      (Flow.brokenTrajectorySpace_subset x y hw₀) hL hW hmem)
 
 /-! ### Transit times past a critical point -/
 
