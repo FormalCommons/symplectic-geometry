@@ -81,6 +81,15 @@ theorem mem_toComplexOnVertices_iff {P : PreAbstractSimplicialComplex ι} {σ : 
     toComplexOnVertices_toPreAbstractSimplicialComplex]
   exact mem_restrict_iff_map _ _ σ
 
+/-- The faces of `P.toComplexOnVertices` are the sets of vertices whose images in `ι` are faces
+of `P`. This is `mem_toComplexOnVertices_iff` with `Finset.image Subtype.val` in place of the map
+along the embedding of the vertices. -/
+theorem mem_toComplexOnVertices_iff_image_mem [DecidableEq ι] {P : PreAbstractSimplicialComplex ι}
+    {σ : Finset P.vertices} : σ ∈ P.toComplexOnVertices ↔ σ.image Subtype.val ∈ P := by
+  rw [← AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex,
+    toComplexOnVertices_toPreAbstractSimplicialComplex]
+  exact mem_restrict_iff _ _ σ
+
 /-- Relabeling the faces of `P.toComplexOnVertices` into `ι` gives back `P`. -/
 theorem map_val_toComplexOnVertices [DecidableEq ι] (P : PreAbstractSimplicialComplex ι) :
     P.toComplexOnVertices.toPreAbstractSimplicialComplex.map (Subtype.val : P.vertices → ι) = P :=
@@ -132,9 +141,7 @@ def verticesInclusion :
     SimplicialMap P.toComplexOnVertices.toPreAbstractSimplicialComplex
       K.toPreAbstractSimplicialComplex where
   toFun := Subtype.val
-  map_face' σ hσ := hP (by
-    rw [← Function.Embedding.coe_subtype (· ∈ P.vertices), ← Finset.map_eq_image]
-    exact mem_toComplexOnVertices_iff.mp hσ)
+  map_face' _ hσ := hP (mem_toComplexOnVertices_iff_image_mem.mp hσ)
 
 /-- The inclusion of the vertices of `P ≤ K` is `Subtype.val`. -/
 @[simp]

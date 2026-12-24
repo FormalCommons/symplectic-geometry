@@ -161,9 +161,9 @@ def restrictProdSimplicialMap (hf : StrictMono f) (hg : StrictMono g)
       (fun τ h => hK τ (by rwa [Finset.map_eq_image]))
       (fun τ h => hL τ (by rwa [Finset.map_eq_image])) ?_
     -- Read back through `Prod.map f g`, the split vertices of `σ` are its vertices.
-    have h := mem_toComplexOnVertices_iff.mp hσ
-    simpa only [Finset.map_eq_image, Function.Embedding.coe_subtype, Finset.image_image,
-      Function.comp_def, prodMap_restrictProdVertexEmb, toLex_ofLex] using h
+    have h := mem_toComplexOnVertices_iff_image_mem.mp hσ
+    simpa only [Finset.image_image, Function.comp_def, prodMap_restrictProdVertexEmb,
+      toLex_ofLex] using h
 
 /-- The simplicial map `restrictProdSimplicialMap` is the splitting of vertices
 `restrictProdVertexEmb`. -/
