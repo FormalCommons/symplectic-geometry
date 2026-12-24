@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Torsor
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Smooth
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
+public import SymplecticGeometry.Geometry.Manifold.SmoothSingular.SingularHomologyPeriod
 public import TauCeti.Geometry.Manifold.SmoothSingular.Period
 import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.Basic
 import SymplecticGeometry.Geometry.Manifold.SmoothSingular.Rectangle
@@ -35,8 +36,10 @@ The same holds for classes of cylinders: for classes `β β' : SymplecticGeometr
 represented by restrictions of smooth cylinders `u u'` from `x` (`TauCeti.IsSmoothCylinder`), in
 the form that `SymplecticGeometry.CylinderClass.exists_isSmoothCylinder` gives them, the period of
 `σ` on the torus class `β -ᵥ β'` is the difference of the rectangle integrals of `u` and `u'`
-(`SymplecticGeometry.CylinderClass.closedFormHomologyPeriod_vsub`). In particular two smooth
-representatives of one class have the same rectangle integral
+(`SymplecticGeometry.CylinderClass.closedFormSingularHomologyPeriod_vsub`), for the period
+`TauCeti.closedFormSingularHomologyPeriod σ` on the group of the singular homology functor, where
+the torus classes lie. In particular two smooth representatives of one class have the same
+rectangle integral
 (`SymplecticGeometry.CylinderClass.rectangleIntegral_eq_of_mk_eq`).
 
 This makes the **area** `SymplecticGeometry.CylinderClass.area σ β` of a class of cylinders
@@ -161,19 +164,18 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 smooth cylinders `u u'` from `t ↦ x t` to `t ↦ y t` (`TauCeti.IsSmoothCylinder`):
 `w (s, t) = u (s, t)` and `w' (s, t) = u' (s, t)` for `s ∈ [0, 1]` and `t : ℝ`. Then the period
 of a closed two-form `σ` on the torus class `β -ᵥ β'` is
-`∫_{[0,1]²} u^* σ - ∫_{[0,1]²} u'^* σ`. -/
-theorem closedFormHomologyPeriod_vsub (σ : closedForms I M 2)
+`∫_{[0,1]²} u^* σ - ∫_{[0,1]²} u'^* σ`, for the period `TauCeti.closedFormSingularHomologyPeriod σ`
+on the group of the singular homology functor. -/
+theorem closedFormSingularHomologyPeriod_vsub (σ : closedForms I M 2)
     (hu : IsSmoothCylinder I (fun t : ℝ ↦ x t) (fun t : ℝ ↦ y t) u)
     (hw : ∀ (s : unitInterval) (t : ℝ), w (s, t) = u (s, t)) (hwβ : mk w = β)
     (hu' : IsSmoothCylinder I (fun t : ℝ ↦ x t) (fun t : ℝ ↦ y t) u')
     (hw' : ∀ (s : unitInterval) (t : ℝ), w' (s, t) = u' (s, t)) (hwβ' : mk w' = β') :
-    closedFormHomologyPeriod σ ((β -ᵥ β' : torusClasses (ZerothHomotopy.mk x)) :
-        ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
-          (ModuleCat.of ℤ ℤ)).obj (TopCat.of M)) =
+    closedFormSingularHomologyPeriod σ (β -ᵥ β' : torusClasses (ZerothHomotopy.mk x)) =
       rectangleIntegral σ.val.val u (0, 0) (1, 1) -
         rectangleIntegral σ.val.val u' (0, 0) (1, 1) := by
   subst hwβ hwβ'
-  rw [coe_mk_vsub_mk]
+  rw [coe_mk_vsub_mk, closedFormSingularHomologyPeriod_apply]
   exact w.closedFormHomologyPeriod_cylinderHomologyClass σ w' hu.contMDiff hu'.contMDiff
     (fun t ↦ (hu.apply_zero t).trans (hu'.apply_zero t).symm) (fun s t _ ↦ hw s t)
     (fun s t _ ↦ hw' s t)
@@ -188,13 +190,8 @@ theorem rectangleIntegral_eq_of_mk_eq (σ : closedForms I M 2)
     (hu' : IsSmoothCylinder I (fun t : ℝ ↦ x t) (fun t : ℝ ↦ y t) u')
     (hw' : ∀ (s : unitInterval) (t : ℝ), w' (s, t) = u' (s, t)) (h : mk w = mk w') :
     rectangleIntegral σ.val.val u (0, 0) (1, 1) = rectangleIntegral σ.val.val u' (0, 0) (1, 1) := by
-  have hper := closedFormHomologyPeriod_vsub σ hu hw h hu' hw' rfl
-  rw [vsub_self, ZeroMemClass.coe_zero] at hper
-  -- The zero of `hper` is that of the group of `singularHomologyFunctor`, and the period is
-  -- stated on `homology 2`; the two groups agree by definition
-  -- (`TauCeti.singularHomologyFunctor_obj_obj`), so `map_zero` applies only up to that
-  -- identification and cannot be rewritten with.
-  exact sub_eq_zero.1 (hper.symm.trans (map_zero _))
+  have hper := closedFormSingularHomologyPeriod_vsub σ hu hw h hu' hw' rfl
+  rwa [vsub_self, ZeroMemClass.coe_zero, map_zero, eq_comm, sub_eq_zero] at hper
 
 section Area
 
@@ -300,16 +297,14 @@ theorem area_refl (σ : closedForms I M 2) (x : C(AddCircle (1 : ℝ), M)) :
 /-- **A torus class adds its period to the area.** For a closed two-form `σ`, loops `x y` whose
 periodic extensions to `ℝ` are smooth, a class `β` of cylinders from `x` to `y` and a torus class
 `h` of `x`, the area of `h +ᵥ β` is the area of `β` plus the period
-`TauCeti.closedFormHomologyPeriod σ h` of `σ` on `h`, with sign `+`. -/
+`TauCeti.closedFormSingularHomologyPeriod σ h` of `σ` on `h`, with sign `+`. -/
 theorem area_vadd (σ : closedForms I M 2) (hx : ContMDiff 𝓘(ℝ) I ∞ fun t : ℝ ↦ x t)
     (hy : ContMDiff 𝓘(ℝ) I ∞ fun t : ℝ ↦ y t) (h : torusClasses (ZerothHomotopy.mk x))
     (β : CylinderClass x y) :
-    area σ (h +ᵥ β) = area σ β + closedFormHomologyPeriod σ (h :
-      ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
-        (ModuleCat.of ℤ ℤ)).obj (TopCat.of M)) := by
+    area σ (h +ᵥ β) = area σ β + closedFormSingularHomologyPeriod σ h := by
   obtain ⟨u, w, hu, hw, hwβ⟩ := exists_isSmoothCylinder hx hy β
   obtain ⟨u', w', hu', hw', hwβ'⟩ := exists_isSmoothCylinder hx hy (h +ᵥ β)
-  have hper := closedFormHomologyPeriod_vsub σ hu' hw' hwβ' hu hw hwβ
+  have hper := closedFormSingularHomologyPeriod_vsub σ hu' hw' hwβ' hu hw hwβ
   rw [vadd_vsub] at hper
   rw [area_eq σ hu' hw' hwβ', area_eq σ hu hw hwβ, hper]
   ring
