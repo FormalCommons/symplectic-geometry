@@ -481,6 +481,29 @@ theorem simplexFaceIso_top_comp_eqToHom (n : ℕ) :
   rw [← h]
   exact congrArg _ (ULift.ext (Fin.ext rfl))
 
+/-- The increasing enumeration of the image `U` of a stratum `W` of the face of the standard
+simplex at `V` under `simplexFaceIso n V`, followed by the increasing enumeration of `V`, is the
+increasing enumeration of `W`, read through the cast of vertices along `U.card = W.card`. -/
+theorem simplexEnum_simplexEnum_of_simplexFaceIso_idxIso_eq (V : (simplex.{u} n).Idx)
+    (W : ((simplex.{u} n).face V).Idx) {U : (simplex.{u} (V.val.card - 1)).Idx}
+    (hU : (simplexFaceIso n V).idxIso W = U) (i : ULift.{u} (Fin (W.val.val.card - 1 + 1))) :
+    simplexEnum V (simplexEnum U
+        ⟨Fin.cast (by rw [← hU, card_coe_simplexFaceIso_idxIso_apply]) i.down⟩) =
+      simplexEnum W.val i := by
+  subst hU
+  -- The composite is increasing with values in `W`, so it is the enumeration of `W`.
+  have hc : W.val.val.card - 1 + 1 = ((simplexFaceIso n V).idxIso W).val.card - 1 + 1 := by
+    rw [card_coe_simplexFaceIso_idxIso_apply]
+  have h := simplexEnum_unique W.val
+    (f := fun j =>
+      simplexEnum V (simplexEnum ((simplexFaceIso n V).idxIso W) ⟨Fin.cast hc j.down⟩))
+    (fun j => by
+      have hj := simplexEnum_mem ((simplexFaceIso n V).idxIso W) ⟨Fin.cast hc j.down⟩
+      exact Finset.mem_preimage.mp
+        ((congrArg (_ ∈ ·) (coe_simplexFaceIso_idxIso_apply V W)).mp hj))
+    ((simplexEnum V).strictMono.comp ((simplexEnum _).strictMono.comp
+      fun _ _ hij => Fin.cast_strictMono hc hij))
+  exact congrFun h i
 
 /-- The identifications of the faces of standard simplices with standard simplices are compatible
 with faces of faces: for `W ⊆ V`, the face at `W` of the isomorphism `simplexFaceIso n V`,
@@ -498,21 +521,8 @@ theorem simplexFaceIso_face_comp_simplexFaceIso (V : (simplex.{u} n).Idx)
   rw [comp_apply, comp_apply,
     weights_eqToHom_simplex_apply (congrArg (· - 1) (card_coe_simplexFaceIso_idxIso_apply V W)),
     weights_simplexFaceIso_apply, Iso.face_apply_coe, weights_simplexFaceIso_apply, comp_apply,
-    weights_simplexFaceIso_apply, faceFaceIso_apply_coe]
-  -- The enumeration of the image of `W`, read through the enumeration of `V`, is increasing with
-  -- values in `W`, so it is the enumeration of `W`, up to the cast.
-  have hc : W.val.val.card - 1 + 1 = ((simplexFaceIso n V).idxIso W).val.card - 1 + 1 := by
-    rw [card_coe_simplexFaceIso_idxIso_apply]
-  have h := simplexEnum_unique W.val
-    (f := fun j =>
-      simplexEnum V (simplexEnum ((simplexFaceIso n V).idxIso W) ⟨Fin.cast hc j.down⟩))
-    (fun j => by
-      have hj := simplexEnum_mem ((simplexFaceIso n V).idxIso W) ⟨Fin.cast hc j.down⟩
-      exact Finset.mem_preimage.mp
-        ((congrArg (_ ∈ ·) (coe_simplexFaceIso_idxIso_apply V W)).mp hj))
-    ((simplexEnum V).strictMono.comp ((simplexEnum _).strictMono.comp
-      fun _ _ hij => Fin.cast_strictMono hc hij))
-  rw [← h]
+    weights_simplexFaceIso_apply, faceFaceIso_apply_coe,
+    simplexEnum_simplexEnum_of_simplexFaceIso_idxIso_eq V W rfl]
 
 /-- The vertices of the face of the standard simplex at `V` are, in order, the vertices of the
 standard simplex of dimension `V.card - 1`: a vertex goes to its position in the increasing
