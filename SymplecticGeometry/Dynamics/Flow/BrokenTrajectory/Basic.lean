@@ -9,6 +9,7 @@ public import TauCeti.Dynamics.Flow.Stable
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import TauCeti.Data.Fin.Basic
 import TauCeti.Dynamics.Flow.LevelCrossing
+import TauCeti.Dynamics.Flow.Lyapunov
 
 /-!
 # Records of broken trajectories of a flow with a strict Lyapunov function
@@ -75,6 +76,9 @@ In the namespace `Flow`:
   `chain_snoc`: chains joined by trajectories.
 * `eq_of_value_eq_of_chain`, `exists_value_eq_of_chain`: a broken trajectory meets each level
   between the levels of its ends in exactly one point.
+* `eq_of_value_eq_of_chain_of_mem_stableSet_of_mem_unstableSet`: a broken trajectory, with a
+  half-orbit into its first point and one out of its last point, meets each level other than the
+  levels of the points of the chain at most once.
 * `value_apply_flow_mem_Ioo_ends_of_chain`, `mem_of_forall_apply_flow_mem_of_chain`: the orbits of
   a broken trajectory lie strictly between the levels of its ends, and the recorded points on the
   levels that a piece of an orbit crosses lie on that piece.
@@ -297,6 +301,51 @@ theorem eq_of_value_eq_of_chain [T1Space M] (hf : Continuous f)
       (h ▸ value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j t)
     rw [(strictAnti_apply_flow_of_mem_unstableSet_inter_stableSet hstrict (hxne j)
       (hz j)).injective h]
+
+/-- **A broken trajectory with a half-orbit at each end meets a level at most once.** Let `f` be
+continuous on a `T₁` space and decrease strictly along the orbit of each point that `φ` moves.
+Let consecutive points `x j ≠ x (j + 1)` of a chain be joined by the orbits of the points `z j`,
+let `z₀` tend to `x 0` in forward time, and let `zₙ` come from `x k` in backward time. Then two
+points on the orbit of `z₀`, on the chain or one of the orbits of the `z j`, or on the orbit of
+`zₙ`, with the same value of `f`, are equal, if that value is none of the values `f (x l)`. -/
+theorem eq_of_value_eq_of_chain_of_mem_stableSet_of_mem_unstableSet [T1Space M]
+    (hf : Continuous f) (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y)) {k : ℕ}
+    {x : Fin (k + 1) → M} {z : Fin k → M} (hxne : ∀ j : Fin k, x j.castSucc ≠ x j.succ)
+    (hz : ∀ j : Fin k, z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ))
+    {z₀ zₙ : M} (hz₀ : z₀ ∈ φ.stableSet (x 0)) (hzₙ : zₙ ∈ φ.unstableSet (x (Fin.last k)))
+    {m m' : M}
+    (hm : m ∈ φ.orbit z₀ ∨ ((∃ l, x l = m) ∨ ∃ j t, φ t (z j) = m) ∨ m ∈ φ.orbit zₙ)
+    (hm' : m' ∈ φ.orbit z₀ ∨ ((∃ l, x l = m') ∨ ∃ j t, φ t (z j) = m') ∨ m' ∈ φ.orbit zₙ)
+    (hx : ∀ l, f (x l) ≠ f m) (h : f m = f m') : m = m' := by
+  have hanti := fun y ↦ antitone_apply_of_strictAnti (hstrict y)
+  have hlow : f (x (Fin.last k)) ≤ f (x 0) := antitone_apply_of_chain hf hanti hz (Fin.zero_le _)
+  -- Each of the three kinds of points meets the level `f m` in its own range of values.
+  have hband : ∀ p, f p = f m →
+      (p ∈ φ.orbit z₀ → f (x 0) < f m) ∧
+      (((∃ l, x l = p) ∨ ∃ j t, φ t (z j) = p) → f m ∈ Icc (f (x (Fin.last k))) (f (x 0))) ∧
+      (p ∈ φ.orbit zₙ → f m < f (x (Fin.last k))) := by
+    intro p hp
+    refine ⟨fun h ↦ ?_, fun h ↦ hp ▸ value_mem_Icc_of_chain hf hanti hz h, fun h ↦ ?_⟩
+    · obtain ⟨t, rfl⟩ := (mem_orbit_iff _).1 h
+      rw [← hp]
+      exact (le_of_mem_stableSet_of_antitone ((apply_mem_stableSet_iff φ t).2 hz₀)
+        hf.continuousAt (hanti _)).lt_of_ne fun e ↦ hx 0 (e.trans hp)
+    · obtain ⟨t, rfl⟩ := (mem_orbit_iff _).1 h
+      rw [← hp]
+      exact (le_of_mem_unstableSet_of_antitone ((apply_mem_unstableSet_iff φ t).2 hzₙ)
+        hf.continuousAt (hanti _)).lt_of_ne fun e ↦ hx _ (hp ▸ e).symm
+  obtain ⟨hA, hB, hC⟩ := hband m rfl
+  obtain ⟨hA', hB', hC'⟩ := hband m' h.symm
+  rcases hm with hm | hm | hm <;> rcases hm' with hm' | hm' | hm'
+  · exact eq_of_mem_orbit_of_apply_eq_of_strictAnti (hstrict z₀) hm hm' h
+  · exact ((hA hm).trans_le (hB' hm').2).false.elim
+  · exact ((hA hm).trans ((hC' hm').trans_le hlow)).false.elim
+  · exact ((hA' hm').trans_le (hB hm).2).false.elim
+  · exact eq_of_value_eq_of_chain hf hstrict hxne hz hm hm' h
+  · exact ((hC' hm').trans_le (hB hm).1).false.elim
+  · exact ((hA' hm').trans ((hC hm).trans_le hlow)).false.elim
+  · exact ((hC hm).trans_le (hB' hm').1).false.elim
+  · exact eq_of_mem_orbit_of_apply_eq_of_strictAnti (hstrict zₙ) hm hm' h
 
 /-- **The recorded points on the levels that an orbit crosses during a time interval lie on that
 piece of the orbit.** Let `w` record the broken trajectory through the chain `x` of rest points,
