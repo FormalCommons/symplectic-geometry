@@ -51,7 +51,7 @@ chart of `α` under the continuous map of the transition (`CurveChart.Transition
 `thickened.continuous_fibreMap_b_toPresented`), so it depends continuously on the point
 (`TopologicalSpace.Compacts.continuousAt_of_coe_eq_image_of_continuousWithinAt`), and at `x₀` it
 is the graph of `d₀` (`CurveChart.Transition.fibreHomeomorph_iso_center`). The construction of
-the arrow at `x₀` is that of `thickened.exists_transition_newMarkingIso`, with a continued
+the arrow at `x₀` is that of `PresentedMap.exists_transition_newMarkingIso`, with a continued
 position of new marks in place of the points over a divisor, and the continuity of the graph
 follows the proof of `thickened.continuousAt_extend`, with which it shares
 `thickened.continuous_fibreMap_b_toPresented`.
@@ -163,7 +163,7 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
   have hm : x₀.newMarking α' h₀ = d₀.marking := Marking.ext fun l ↦ by
     rcases l with a | k
     · exact (x₀.newMarking_point_inl α' h₀ a).trans (d₀.marking_point_inl a).symm
-    · rw [ThickenedMap.newMarking_point_inr]
+    · rw [PresentedMap.newMarking_point_inr]
       exact ((x₀.eq_newMarkPoint_iff α' h₀).mpr (hy₀ k)).symm
   let ι : AuxiliaryIso 𝓘(ℂ) ∞ (x₀.newMarking α' h₀) d₀.marking :=
     { toIso := Iso.refl 𝓘(ℂ) ∞ _
