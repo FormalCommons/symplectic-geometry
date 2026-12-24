@@ -136,21 +136,22 @@ omit [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] in
 interval, is Tau Ceti's `TauCeti.orbitLoop` of it. -/
 theorem toLoop_periodicSolutionLoop_apply_eq_orbitLoop (γ : contractiblePeriodicSolutions X 1)
     (t : unitInterval) :
-    (periodicSolutionLoop ⟨γ.val, contractiblePeriodicSolutions_subset γ.property⟩).toLoop t =
+    (periodicSolutionLoop (Set.inclusion contractiblePeriodicSolutions_subset γ)).toLoop t =
       orbitLoop γ t := by
   rw [periodicSolutionLoop_def, Function.Periodic.toLoop_toAddCircle_apply,
-    Function.Periodic.loop_apply, zero_add, mul_one, orbitLoop_apply]
+    Function.Periodic.loop_apply, zero_add, mul_one, orbitLoop_apply, Set.coe_inclusion]
 
 omit [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] in
 /-- Tau Ceti's loop `TauCeti.orbitLoop` of a contractible `1`-periodic solution, read on the circle
 `AddCircle 1`, is the loop `TauCeti.periodicSolutionLoop` of the solution. -/
 theorem toAddCircle_orbitLoop (γ : contractiblePeriodicSolutions X 1) :
     (orbitLoop γ).toAddCircle 1 =
-      periodicSolutionLoop ⟨γ.val, contractiblePeriodicSolutions_subset γ.property⟩ := by
+      periodicSolutionLoop (Set.inclusion contractiblePeriodicSolutions_subset γ) := by
   ext θ
   obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval θ
   rw [AddCircle.ofUnitInterval_apply, Path.toAddCircle_apply_mul, periodicSolutionLoop_coe,
-    mul_one, orbitLoop_apply]
+    mul_one, orbitLoop_apply,
+    Set.coe_inclusion contractiblePeriodicSolutions_subset]
 
 omit [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] in
 /-- **The loop of a contractible periodic solution is null-homotopic**: for a contractible
@@ -158,13 +159,13 @@ omit [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] in
 homotopic to a constant loop. -/
 theorem nullhomotopic_periodicSolutionLoop (γ : contractiblePeriodicSolutions X T) :
     (periodicSolutionLoop
-      ⟨γ.val, contractiblePeriodicSolutions_subset γ.property⟩).Nullhomotopic := by
+      (Set.inclusion contractiblePeriodicSolutions_subset γ)).Nullhomotopic := by
   obtain ⟨g, hg, hgγ⟩ := (mem_contractiblePeriodicSolutions.1 γ.property).2
   have hg' :
-      g = periodicSolutionLoop ⟨γ.val, contractiblePeriodicSolutions_subset γ.property⟩ := by
+      g = periodicSolutionLoop (Set.inclusion contractiblePeriodicSolutions_subset γ) := by
     ext θ
     obtain ⟨t, rfl⟩ := QuotientAddGroup.mk_surjective θ
-    rw [hgγ, periodicSolutionLoop_coe]
+    rw [hgγ, periodicSolutionLoop_coe, Set.coe_inclusion contractiblePeriodicSolutions_subset]
   exact hg' ▸ hg
 
 omit [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] in
