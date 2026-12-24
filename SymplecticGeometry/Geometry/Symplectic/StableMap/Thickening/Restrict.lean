@@ -461,13 +461,14 @@ theorem exists_restrict_eq_of_isIsomorphic [DecidableEq (Datum I M g n)] (hAB : 
     have hzγ : z.presentation ⟨γ, hγ⟩ =
         ⟨m ⟨γ, hγ⟩ (hnA γ), hm₁ ⟨γ, hγ⟩ (hnA γ), _, φ ⟨γ, hγ⟩ (hnA γ)⟩ :=
       extend_presentation_of_notMem Finset.subset_union_left x _ m hm₁ hm₂ _ φ ⟨γ, hγ⟩ (hnA γ)
-    rw [hzγ, CurveChart.Presentation.chartPoint_apply]
+    rw [hzγ, CurveChart.Presentation.chartPoint_apply, CurveChart.pointOf_def]
     refine (congrArg (fun q ↦ (γ.val.chart.fibreHomeomorph _ (Quotient.mk _ q) : γ.val.chart.X))
       hφ.symm).trans ?_
     -- The presentation of `z` is over the curve of `z`, which is that of `x` only up to unfolding
     -- `extend`, so `chartPoint_apply` is stated for it over the curve of `x`.
-    exact (CurveChart.Presentation.chartPoint_apply (C := x.curve)
-      ⟨m ⟨γ, hγ⟩ (hnA γ), hm₁ ⟨γ, hγ⟩ (hnA γ), _, φ ⟨γ, hγ⟩ (hnA γ)⟩ w).symm
+    exact ((CurveChart.Presentation.chartPoint_apply (C := x.curve)
+      ⟨m ⟨γ, hγ⟩ (hnA γ), hm₁ ⟨γ, hγ⟩ (hnA γ), _, φ ⟨γ, hγ⟩ (hnA γ)⟩ w).trans
+        (CurveChart.pointOf_def _ _ _)).symm
   refine ⟨z, hzA, hzB, restrict_extend .., ⟨homMkOfAuxiliaryIso ?_ ?_ e hu
     fun γ w ↦ (hf γ w).trans (chartPoint_restrict Finset.subset_union_right z hzB γ w).symm⟩⟩
   · rw [restrict_p, hz, extend_p, ← restrict_p A.empty_subset x (fun α _ ↦ congrFun hx α),

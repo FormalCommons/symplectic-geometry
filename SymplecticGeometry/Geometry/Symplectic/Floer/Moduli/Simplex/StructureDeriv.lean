@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLine
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Congr
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Mul
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
@@ -155,15 +156,12 @@ theorem eventually_flowStructureDeriv_eq_zero_atTop (σ : JHSimplex ω n) (ℓ :
     ∀ᶠ s₀ in Filter.atTop, ∀ q : M, σ.flowStructureDeriv s₀ q (ℓ 0) = 0 := by
   filter_upwards [ℓ.eventually_eventually_curveThrough_atTop (σ.eventually_J_eq ℓ.endVertex)]
     with s₀ hs q
-  -- The structure maps the tangent space at `q`, which is `E` only by definition; the type of
-  -- the constant is given so that `fderivWithin_const_apply` applies.
   have h : σ.flowStructure s₀ q =ᶠ[𝓝[orderPolytope (Fin n)] (ℓ 0)]
-      fun _ ↦ show E →L[ℝ] E from (σ.vertexJ ℓ.endVertex).toEndomorphism q := by
+      fun _ ↦ (σ.vertexJ ℓ.endVertex).toEndomorphism q := by
     filter_upwards [hs, self_mem_nhdsWithin] with c hc hcP
     rw [flowStructure_of_mem σ s₀ q hcP, ← SimplexFlowLine.curveThrough_of_mem s₀ hcP, hc,
       vertexJ_def]
-  rw [flowStructureDeriv_def, h.fderivWithin_eq_of_mem (ℓ.apply_mem_orderPolytope 0),
-    fderivWithin_const_apply]
+  rw [flowStructureDeriv_def, h.fderivWithin_eq_zero_of_mem (ℓ.apply_mem_orderPolytope 0)]
 
 /-- **The derivative of the structure along the flow lines vanishes near `-∞`.** For a flow line
 `ℓ` and `-s₀` large, the derivative `σ.flowStructureDeriv s₀ q (ℓ 0)` is `0` in every direction,
@@ -172,15 +170,12 @@ theorem eventually_flowStructureDeriv_eq_zero_atBot (σ : JHSimplex ω n) (ℓ :
     ∀ᶠ s₀ in Filter.atBot, ∀ q : M, σ.flowStructureDeriv s₀ q (ℓ 0) = 0 := by
   filter_upwards [ℓ.eventually_eventually_curveThrough_atBot (σ.eventually_J_eq ℓ.startVertex)]
     with s₀ hs q
-  -- The structure maps the tangent space at `q`, which is `E` only by definition; the type of
-  -- the constant is given so that `fderivWithin_const_apply` applies.
   have h : σ.flowStructure s₀ q =ᶠ[𝓝[orderPolytope (Fin n)] (ℓ 0)]
-      fun _ ↦ show E →L[ℝ] E from (σ.vertexJ ℓ.startVertex).toEndomorphism q := by
+      fun _ ↦ (σ.vertexJ ℓ.startVertex).toEndomorphism q := by
     filter_upwards [hs, self_mem_nhdsWithin] with c hc hcP
     rw [flowStructure_of_mem σ s₀ q hcP, ← SimplexFlowLine.curveThrough_of_mem s₀ hcP, hc,
       vertexJ_def]
-  rw [flowStructureDeriv_def, h.fderivWithin_eq_of_mem (ℓ.apply_mem_orderPolytope 0),
-    fderivWithin_const_apply]
+  rw [flowStructureDeriv_def, h.fderivWithin_eq_zero_of_mem (ℓ.apply_mem_orderPolytope 0)]
 
 /-- **The derivative of the structure along the flow lines anticommutes with it.** At a point
 `c₀` of the simplex and for every direction `ċ`, the derivative

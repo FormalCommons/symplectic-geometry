@@ -24,8 +24,8 @@ derivative is `e / (cos² (π y / 2) + e² sin² (π y / 2))`. This tends to `0`
 such `y`, and as `s → -∞` for `y ∈ (0, 1)` (`Floer.hasDerivAt_simplexFlowCoord_right`,
 `Floer.tendsto_deriv_simplexFlowCoord_atTop`, `Floer.tendsto_deriv_simplexFlowCoord_atBot`, in
 `Simplex.Flow`). A family of lines with fixed vertices has the same coordinates equal to `0` and
-to `1` near each parameter (`Floer.SimplexFlowLine.startVertex_eq_startVertex_iff`,
-`Floer.SimplexFlowLine.endVertex_eq_endVertex_iff`, in `Simplex.FlowLine`), and those
+to `1` near each parameter (`Floer.SimplexFlowLine.eventually_apply_eq_zero`,
+`Floer.SimplexFlowLine.eventually_apply_eq_one`, in `Simplex.FlowLine`), and those
 coordinates do not move. The other coordinates lie in `(0, 1)`, where the chain rule applies. So
 the derivative in the parameter of the point at time `s` of the line tends to `0` as `s → ±∞`.
 
@@ -34,7 +34,8 @@ every direction of the simplex, needs no fixed vertices:
 `Floer.JHSimplex.eventually_flowStructureDeriv_eq_zero_atTop` (in `Simplex.StructureDeriv`),
 `Floer.JHSimplex.eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atTop` (in
 `Simplex.HamiltonianDeriv`) and their versions at `-∞`, which rest on
-`Floer.SimplexFlowLine.eventually_eventually_curveThrough_atTop` and its version at `-∞`.
+`Floer.SimplexFlowLine.eventually_eventually_curveThrough_atTop`, its version at `-∞`, and
+`Filter.EventuallyEq.fderivWithin_eq_zero_of_mem`.
 
 The smoothness of the curves in the parameter and the time is `Floer.contDiffOn_simplexFlow_comp`,
 and that of the Floer data along them is
@@ -60,7 +61,7 @@ the instance `Subsingleton (Floer.SimplexFlowLine 0)`, both in `Simplex.FlowLine
 
 public section
 
-open Filter Set TauCeti Real
+open Filter Set
 open scoped Topology
 
 namespace SymplecticGeometry
@@ -70,31 +71,6 @@ namespace Floer
 namespace SimplexFlowLine
 
 variable {n : ℕ}
-
-/-! ### Families of flow lines with fixed vertices -/
-
-section Family
-
-variable {X : Type*} [TopologicalSpace X] {ℓ : X → SimplexFlowLine n} {τ₀ : X}
-
-/-- In a family of flow lines whose end vertex is that at `τ₀` near `τ₀`, a coordinate equal to
-`1` at `τ₀` is `1` on every line near `τ₀`, at every time. -/
-theorem eventually_apply_eq_one (he : ∀ᶠ τ in 𝓝 τ₀, (ℓ τ).endVertex = (ℓ τ₀).endVertex)
-    {k : Fin n} (hk : ℓ τ₀ 0 k = 1) : ∀ᶠ τ in 𝓝 τ₀, ∀ s, ℓ τ s k = 1 := by
-  filter_upwards [he] with τ hτ s
-  rwa [apply_eq_one_iff, endVertex_eq_endVertex_iff.1 hτ]
-
-/-- In a family of flow lines whose start vertex is that at `τ₀` near `τ₀`, a coordinate equal
-to `0` at `τ₀` is `0` on every line near `τ₀`, at every time. -/
-theorem eventually_apply_eq_zero (hs : ∀ᶠ τ in 𝓝 τ₀, (ℓ τ).startVertex = (ℓ τ₀).startVertex)
-    {k : Fin n} (hk : ℓ τ₀ 0 k = 0) : ∀ᶠ τ in 𝓝 τ₀, ∀ s, ℓ τ s k = 0 := by
-  have h0 (τ : X) : 0 ≤ ℓ τ 0 k := ((ℓ τ).apply_mem_Icc 0 k).1
-  filter_upwards [hs] with τ hτ s
-  have h := startVertex_eq_startVertex_iff.1 hτ k
-  rw [(h0 τ).lt_iff_ne', (h0 τ₀).lt_iff_ne', ne_eq, ne_eq, not_iff_not] at h
-  rw [apply_eq_zero_iff, h, hk]
-
-end Family
 
 /-! ### The derivative of a family of flow lines in the parameter -/
 

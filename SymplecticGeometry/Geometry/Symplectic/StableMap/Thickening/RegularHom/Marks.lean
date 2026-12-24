@@ -105,8 +105,9 @@ theorem symm_trans_markingIso_trans_φ (f : x ⟶ y) (α : A) :
       obtain ⟨z, rfl⟩ := EquivLike.surjective (x.presentation α).φ w
       rw [Iso.gluedCurveHomeomorph_mk, AuxiliaryIso.coe_toIso, AuxiliaryIso.trans_apply,
         AuxiliaryIso.symm_apply_apply, AuxiliaryIso.trans_apply,
-            ← CurveChart.Presentation.chartPoint_apply,
-        ← CurveChart.Presentation.chartPoint_apply, coe_markingIso, chartPoint_map_hom_apply]
+        ← CurveChart.pointOf_def, ← CurveChart.pointOf_def,
+        ← CurveChart.Presentation.chartPoint_apply, ← CurveChart.Presentation.chartPoint_apply,
+        coe_markingIso, chartPoint_map_hom_apply]
   exact h
 
 /-- **An arrow of thickened maps intertwines the isomorphisms to the fibres**, up to the equality of
