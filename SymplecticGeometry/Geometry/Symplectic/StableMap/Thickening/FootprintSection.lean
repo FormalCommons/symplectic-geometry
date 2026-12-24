@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Footpr
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.SliceRegularity
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintHomeomorph
+import TauCeti.Topology.ContinuousOn.Extension
 import TauCeti.Topology.Maps.LocalSections
 import SymplecticGeometry.Topology.Sets.VietorisTopology
 import SymplecticGeometry.Topology.Maps.Strict
@@ -574,14 +575,10 @@ theorem thickened.continuousAt_extend
         (fun q : M × ((a : A) → a.val.chart.X) ↦ q.2 α)
         ((continuous_apply α).comp continuous_snd)
   -- `Ψ` extended to all pairs.
-  let Ψ' (c : thickened Jfam g n β A) (q : M × ((a : A) → a.val.chart.X)) :
-      M × ((γ : B) → γ.val.chart.X) :=
-    if hp : (c, q) ∈ S then Ψ ⟨(c, q), hp⟩ else Classical.choice
-      ((d.val.toPresented B).nonempty_prod_pi)
-  have hΨ' : ContinuousOn (Function.uncurry Ψ') S :=
-    continuousOn_iff_continuous_domRestrict.mpr (hΨ.congr fun p ↦
-      by simp only [Set.domRestrict_apply, Function.uncurry_def, Ψ', Prod.mk.eta, p.property,
-        ↓reduceDIte])
+  let Ψ' := Function.curry (Function.extend Subtype.val Ψ fun _ ↦
+    Classical.choice ((d.val.toPresented B).nonempty_prod_pi))
+  have hΨ' : ContinuousOn (Function.uncurry Ψ') S := by
+    simpa only [Ψ', Function.uncurry_curry] using hΨ.continuousOn_extend_subtypeVal _
   have h₂ : ContinuousAt (fun c ↦ (graph Jfam β B (s c).val).2.1) c₀ := by
     have hS : ∀ᶠ c in 𝓝 c₀, ∀ q ∈ (graph Jfam β A c).2.1, (c, q) ∈ S := by
       filter_upwards [hOn] with c hc q hq
@@ -601,7 +598,7 @@ theorem thickened.continuousAt_extend
     have hq' : q ∈ (graph Jfam β A c).2.1 := hgc ▸ hq
     have hH : (c, q) ∈ S :=
       ⟨hc, PresentedMap.proj_eq_b_of_mem _ α ((thickened.chartImage_toPresented c).symm ▸ hq')⟩
-    rw [show Ψ' c q = Ψ ⟨(c, q), hH⟩ from dite_eq_left hH]
+    simp only [Ψ', Function.curry_apply, Function.extend_val_apply hH]
     refine ⟨rfl, fun a ↦ by simp only [Ψ, a.property, ↓reduceDIte], fun γ hγ hp hO' hq₁ ↦ ?_⟩
     simp only [Ψ, hγ, ↓reduceDIte]
     -- The two positions of new marks agree: `((c.toPresented A).presentation α).b` is the base
