@@ -506,6 +506,29 @@ end TauCeti.ImplicitAtlasWithBoundary
 
 namespace TauCeti.ImplicitAtlasWithBoundary
 
+variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
+
+/-- The footprint map `Z_I → V_I` is invariant under the action of `Γ_I` on `Z_I`. -/
+theorem regZeroSetFootprint_restrictAction (I : Finset A) (g : (α : I) → Γ α)
+    (x : TopCat.of (𝒜.regZeroSet I)) :
+    ofHom (𝒜.regZeroSetFootprint I)
+        (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
+          (𝒜.mapsTo_regLocusAct_regZeroSet I) g x) =
+      ofHom (𝒜.regZeroSetFootprint I) x := by
+  rw [ConcreteCategory.hom_ofHom, ← 𝒜.regZeroSetFootprint_regLocusAct I g x]
+  exact congrArg _
+    (Subtype.ext (restrictAction_apply_coe (Y := TopCat.of (𝒜.regLocus I)) _ _ _ g x))
+
+end TauCeti.ImplicitAtlasWithBoundary
+
+namespace TauCeti.ImplicitAtlasWithBoundary
+
 variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
   {E : A → Type w} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
   [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
@@ -558,17 +581,6 @@ theorem regZeroSetOrientationEquivariantStructure_def (I : Finset A) :
         (𝒜.mapsTo_regLocusAct_regZeroSet I)).twist
           ((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k) :=
   (rfl)
-
-/-- The footprint map `Z_I → V_I` is invariant under the action of `Γ_I` on `Z_I`. -/
-theorem regZeroSetFootprint_restrictAction (I : Finset A) (g : (α : I) → Γ α)
-    (x : TopCat.of (𝒜.regZeroSet I)) :
-    ofHom (𝒜.regZeroSetFootprint I)
-        (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
-          (𝒜.mapsTo_regLocusAct_regZeroSet I) g x) =
-      ofHom (𝒜.regZeroSetFootprint I) x := by
-  rw [ConcreteCategory.hom_ofHom, ← 𝒜.regZeroSetFootprint_regLocusAct I g x]
-  exact congrArg _
-    (Subtype.ext (restrictAction_apply_coe (Y := TopCat.of (𝒜.regLocus I)) _ _ _ g x))
 
 /-- **The orientation sheaf of the chart at `I`**, the sheaf `𝓛_I` of `k`-modules on the regular
 footprint `V_I ⊆ X`: the sheaf of `Γ_I`-invariant sections of the pushforward, along the footprint
