@@ -288,6 +288,11 @@ theorem zsmul_stdSimplexOrientation_eq_zero_iff {V : (stdSimplex ι).Idx} {k : �
   rwa [Submodule.coe_smul, coe_stdSimplexOrientation, Finsupp.smul_single_one,
     Submodule.coe_zero, Finsupp.single_eq_zero] at h'
 
+/-- The standard generator of the orientation module of the face `V` of the standard simplex is
+not zero. -/
+theorem stdSimplexOrientation_ne_zero (V : (stdSimplex ι).Idx) : stdSimplexOrientation V ≠ 0 :=
+  fun h ↦ one_ne_zero (zsmul_stdSimplexOrientation_eq_zero_iff.mp ((one_smul ℤ _).trans h))
+
 /-- The orientation module of the face `V` of the standard simplex is free of rank one on the
 standard generator: `k` goes to `k` times `PLCell.stdSimplexOrientation V`. -/
 def stdSimplexOrientationEquiv (V : (stdSimplex ι).Idx) :
@@ -302,6 +307,11 @@ generator. -/
 theorem stdSimplexOrientationEquiv_apply (V : (stdSimplex ι).Idx) (k : ℤ) :
     stdSimplexOrientationEquiv V k = k • stdSimplexOrientation V :=
   (rfl)
+
+/-- The inverse of `PLCell.stdSimplexOrientationEquiv V` sends the standard generator to `1`. -/
+theorem stdSimplexOrientationEquiv_symm_stdSimplexOrientation (V : (stdSimplex ι).Idx) :
+    (stdSimplexOrientationEquiv V).symm (stdSimplexOrientation V) = 1 := by
+  rw [LinearEquiv.symm_apply_eq, stdSimplexOrientationEquiv_apply, one_smul]
 
 end StdSimplex
 

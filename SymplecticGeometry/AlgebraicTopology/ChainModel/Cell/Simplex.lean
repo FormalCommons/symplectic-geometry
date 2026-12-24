@@ -55,6 +55,8 @@ This is what makes the standard simplices with their faces an MF-set [Pardon2016
   vertices of the standard simplex.
 * `SymplecticGeometry.PLCell.simplexFaceIso`: the face of the standard simplex at `V` is the
   standard simplex of dimension `V.card - 1`.
+* `SymplecticGeometry.PLCell.simplexFaceVertexIso`: the order isomorphism of vertices that
+  realizes `simplexFaceIso` (`SymplecticGeometry.PLCell.simplex_e_symm_simplexFaceIso_val`).
 
 ## Main results
 
@@ -469,6 +471,50 @@ theorem simplexFaceIso_face_comp_simplexFaceIso (V : (simplex.{u} n).Idx)
     ((simplexEnum V).strictMono.comp ((simplexEnum _).strictMono.comp
       fun _ _ hij => Fin.cast_strictMono hc hij))
   rw [← h]
+
+/-- The vertices of the face of the standard simplex at `V` are, in order, the vertices of the
+standard simplex of dimension `V.card - 1`: a vertex goes to its position in the increasing
+enumeration of `V`. -/
+def simplexFaceVertexIso (V : (simplex.{u} n).Idx) :
+    ((simplex.{u} n).face V).triangulation.ι ≃o ULift.{u} (Fin (V.val.card - 1 + 1)) :=
+  (Set.orderIsoOfEq _ _ (by rw [simplex_subcomplex,
+      PreAbstractSimplicialComplex.vertices_simplex])).trans
+    (ULift.orderIso.trans (V.val.orderIsoOfFin (simplex_idx_card_eq V))).symm
+
+/-- The increasing enumeration of `V` sends the position of a vertex of the face at `V` back to
+that vertex. -/
+@[simp]
+theorem simplexEnum_simplexFaceVertexIso (V : (simplex.{u} n).Idx)
+    (w : ((simplex.{u} n).face V).triangulation.ι) :
+    simplexEnum V (simplexFaceVertexIso V w) = (simplex.{u} n).faceVertexEmb V w := by
+  have hw : Subtype.val (p := (· ∈ ((simplex.{u} n).subcomplex V).vertices)) w ∈ V.val := by
+    simpa only [simplex_subcomplex, PreAbstractSimplicialComplex.mem_vertices_simplex_iff]
+      using w.property
+  rw [← coe_orderIsoOfFin_simplexEnum, faceVertexEmb_apply]
+  -- `simplexFaceVertexIso V w` is the inverse of the enumeration at `w`, by definition.
+  exact congrArg Subtype.val
+    ((ULift.orderIso.{u}.trans (V.val.orderIsoOfFin (simplex_idx_card_eq V))).apply_symm_apply
+      ⟨_, hw⟩)
+
+/-- The isomorphism `simplexFaceIso n V` is the realization of the map of vertices
+`simplexFaceVertexIso V`: the barycentric coordinates of the image of a point are those of the
+point, pushed forward along `simplexFaceVertexIso V`. -/
+theorem simplex_e_symm_simplexFaceIso_val (V : (simplex.{u} n).Idx)
+    (x : (simplex.{u} n).face V) :
+    ((simplex.{u} (V.val.card - 1)).triangulation.e.symm (simplexFaceIso n V x)).val =
+      Finsupp.mapDomain (simplexFaceVertexIso V).toEquiv.toEmbedding
+        (((simplex.{u} n).face V).triangulation.e.symm x).val := by
+  -- The triangulation of `simplex m` is `OrderedTriangulation.stdSimplex` by definition.
+  have he (m : ℕ) (y : simplex.{u} m) :
+      ((simplex.{u} m).triangulation.e.symm y).val = Convexity.StdSimplex.weights y :=
+    OrderedTriangulation.coe_stdSimplex_e_symm_apply y
+  ext i
+  obtain ⟨w, rfl⟩ := (simplexFaceVertexIso V).toEquiv.surjective i
+  rw [Equiv.coe_toEmbedding, Finsupp.mapDomain_apply_of_injective
+      (simplexFaceVertexIso V).toEquiv.injective,
+    ← Finsupp.mapDomain_apply_of_injective ((simplex.{u} n).faceVertexEmb V).injective,
+    face_e_symm_val, he, he, weights_simplexFaceIso_apply, OrderIso.coe_toEquiv,
+    simplexEnum_simplexFaceVertexIso]
 
 end PLCell
 

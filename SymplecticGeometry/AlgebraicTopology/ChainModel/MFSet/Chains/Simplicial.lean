@@ -21,10 +21,11 @@ order. This file shows that the face coefficients `SymplecticGeometry.MFSet.face
 The transport of orientations `SymplecticGeometry.MFSet.faceOrientationEquiv` of `simplicial` at a
 face `V` sends the standard generator of `V` to the standard generator of the simplex of dimension
 `V.card - 1` (`SymplecticGeometry.MFSet.simplicial_faceOrientationEquiv_stdSimplexOrientation`):
-on functions on finite sets of vertices, it is the transport along the map of vertices that lists
-the vertices of `V` in increasing order, which `PLCell.simplexFaceIso` realizes. The sign then
+on functions on finite sets of vertices, it is the transport along the map of vertices
+`SymplecticGeometry.PLCell.simplexFaceVertexIso V`, which realizes `PLCell.simplexFaceIso`
+(`SymplecticGeometry.PLCell.simplex_e_symm_simplexFaceIso_val`). The sign then
 comes from the incidence map of the standard simplex
-(`SymplecticGeometry.PLCell.stdSimplex_incidence_stdSimplexOrientation`), which gives
+(`SymplecticGeometry.PLCell.stdSimplex_incidence`), which gives
 `(-1) ^ #{j | j < v} = (-1) ^ v`.
 
 ## Main results
@@ -59,59 +60,6 @@ section FaceOrientation
 
 variable {n : ℕ} (V : (PLCell.simplex.{u} n).Idx)
 
-/-- The vertices of the face of the standard simplex at `V` are the elements of `V`. -/
-private theorem mem_vertices_face_iff (a : ULift.{u} (Fin (n + 1))) :
-    a ∈ ((PLCell.simplex.{u} n).subcomplex V).vertices ↔ a ∈ V.val := by
-  rw [PLCell.simplex_subcomplex]
-  exact PreAbstractSimplicialComplex.mem_vertices_simplex_iff
-
-/-- The bijection from the vertices of the face of the standard simplex at `V` to those of the
-standard simplex of dimension `V.card - 1` that lists the vertices of `V` in increasing order. -/
-private def faceVertexEquiv :
-    ((PLCell.simplex.{u} n).face V).triangulation.ι ≃ ULift.{u} (Fin (V.val.card - 1 + 1)) where
-  toFun w := (ULift.orderIso.trans (V.val.orderIsoOfFin (PLCell.simplex_idx_card_eq V))).symm
-    ⟨w.val, (mem_vertices_face_iff V _).mp w.property⟩
-  invFun i := ⟨(ULift.orderIso.trans (V.val.orderIsoOfFin (PLCell.simplex_idx_card_eq V)) i).val,
-    (mem_vertices_face_iff V _).mpr
-      (ULift.orderIso.trans (V.val.orderIsoOfFin (PLCell.simplex_idx_card_eq V)) i).property⟩
-  left_inv w := Subtype.ext (by dsimp only; rw [OrderIso.apply_symm_apply])
-  right_inv i := by simp only [Subtype.coe_eta, OrderIso.symm_apply_apply]
-
-private theorem faceVertexEquiv_apply (w : ((PLCell.simplex.{u} n).face V).triangulation.ι) :
-    faceVertexEquiv V w =
-      (ULift.orderIso.trans (V.val.orderIsoOfFin (PLCell.simplex_idx_card_eq V))).symm
-        ⟨w.val, (mem_vertices_face_iff V _).mp w.property⟩ := by
-  simp only [faceVertexEquiv]
-  rfl
-
-private theorem simplexEnum_faceVertexEquiv
-    (w : ((PLCell.simplex.{u} n).face V).triangulation.ι) :
-    PLCell.simplexEnum V (faceVertexEquiv V w) = (PLCell.simplex.{u} n).faceVertexEmb V w := by
-  rw [← PLCell.coe_orderIsoOfFin_simplexEnum, PLCell.faceVertexEmb_apply, faceVertexEquiv_apply,
-    OrderIso.apply_symm_apply]
-
-private theorem strictMono_faceVertexEquiv : StrictMono (faceVertexEquiv V) := fun a b h ↦ by
-  have h' := PLCell.strictMono_faceVertexEmb h
-  rw [PLCell.faceVertexEmb_apply, PLCell.faceVertexEmb_apply] at h'
-  rwa [faceVertexEquiv_apply, faceVertexEquiv_apply, OrderIso.lt_iff_lt, Subtype.mk_lt_mk]
-
-/-- `PLCell.simplexFaceIso n V` is realized by the map of vertices `faceVertexEquiv V`. -/
-private theorem simplexFaceIso_e_symm_val (x : (PLCell.simplex.{u} n).face V) :
-    ((PLCell.simplex.{u} (V.val.card - 1)).triangulation.e.symm
-        (PLCell.simplexFaceIso n V x)).val =
-      Finsupp.mapDomain (faceVertexEquiv V).toEmbedding
-        (((PLCell.simplex.{u} n).face V).triangulation.e.symm x).val := by
-  -- The triangulation of `PLCell.simplex m` is `OrderedTriangulation.stdSimplex` by definition.
-  have he (m : ℕ) (y : PLCell.simplex.{u} m) :
-      ((PLCell.simplex.{u} m).triangulation.e.symm y).val = Convexity.StdSimplex.weights y :=
-    OrderedTriangulation.coe_stdSimplex_e_symm_apply y
-  ext i
-  obtain ⟨w, rfl⟩ := (faceVertexEquiv V).surjective i
-  rw [Equiv.coe_toEmbedding, Finsupp.mapDomain_apply_of_injective (faceVertexEquiv V).injective,
-    ← Finsupp.mapDomain_apply_of_injective ((PLCell.simplex.{u} n).faceVertexEmb V).injective,
-    PLCell.face_e_symm_val, he, he, PLCell.weights_simplexFaceIso_apply,
-    simplexEnum_faceVertexEquiv]
-
 /-- **The transport of orientations of the standard simplicial MF-set keeps the standard
 generators.** At a face `V` of the standard `n`-simplex, the transport of orientations
 `MFSet.faceOrientationEquiv` sends the standard generator of the orientation module of `V` to the
@@ -134,16 +82,21 @@ theorem simplicial_faceOrientationEquiv_stdSimplexOrientation :
     congr 1
     ext a
     simp only [Finset.mem_map, Finset.mem_univ, true_and]
-    refine ⟨fun ha ↦ ⟨⟨a, (mem_vertices_face_iff V a).mpr ha⟩, PLCell.faceVertexEmb_apply _⟩, ?_⟩
-    rintro ⟨w, rfl⟩
-    rw [PLCell.faceVertexEmb_apply]
-    exact (mem_vertices_face_iff V _).mp w.property
+    refine ⟨fun ha ↦ ?_, ?_⟩
+    · obtain ⟨i, rfl⟩ := (Set.ext_iff.mp (PLCell.range_simplexEnum V) a).mpr ha
+      refine ⟨(PLCell.simplexFaceVertexIso V).symm i, ?_⟩
+      rw [← PLCell.simplexEnum_simplexFaceVertexIso, OrderIso.apply_symm_apply]
+    · rintro ⟨w, rfl⟩
+      rw [← PLCell.simplexEnum_simplexFaceVertexIso]
+      exact PLCell.simplexEnum_mem V _
   refine Subtype.ext (toFinsetFinsupp_injective ?_)
   rw [faceOrientationEquiv_apply]
-  refine (PLCell.Iso.toFinsetFinsupp_orientationEquiv_apply _ (simplexFaceIso_e_symm_val V)
-    (fun _ _ ↦ (strictMono_faceVertexEquiv V).strictMonoOn _) _ y).trans ?_
+  refine (PLCell.Iso.toFinsetFinsupp_orientationEquiv_apply _
+    (PLCell.simplex_e_symm_simplexFaceIso_val V)
+    (fun _ _ ↦ (PLCell.simplexFaceVertexIso V).strictMono.strictMonoOn _) _ y).trans ?_
   rw [hy, Finsupp.mapDomain_single]
-  refine (congrArg (Finsupp.single · (1 : ℤ)) (Finset.map_univ_equiv (faceVertexEquiv V))).trans ?_
+  refine (congrArg (Finsupp.single · (1 : ℤ))
+    (Finset.map_univ_equiv (PLCell.simplexFaceVertexIso V).toEquiv)).trans ?_
   exact (PLCell.toFinsetFinsupp_stdSimplexOrientation (ι := ULift.{u} (Fin (V.val.card - 1 + 1)))
     ⊤).symm
 
@@ -173,7 +126,7 @@ theorem simplicial_faceCoeff_stdSimplexOrientation {n : ℕ} {V : (PLCell.simple
     exact ⟨fun h ↦ ⟨j.down, h, rfl⟩, fun ⟨_, hk, hkj⟩ ↦ hkj ▸ hk⟩
   rw [faceCoeff_def, LinearEquiv.trans_apply]
   refine (congrArg (simplicial.faceOrientationEquiv ⟨n⟩ V)
-    (PLCell.stdSimplex_incidence_stdSimplexOrientation _ hdim hv hW)).trans ?_
+    (PLCell.stdSimplex_incidence _ hdim hv hW)).trans ?_
   rw [map_zsmul, simplicial_faceOrientationEquiv_stdSimplexOrientation, hcard]
 
 /-- The transport of orientations along the isomorphism `eqToHom` between cells of the standard
