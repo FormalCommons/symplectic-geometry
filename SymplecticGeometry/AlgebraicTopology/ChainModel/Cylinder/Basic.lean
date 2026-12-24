@@ -228,13 +228,13 @@ theorem top_eq_interval : (⊤ : X.CylinderIdx) = interval ⊤ :=
 /-- Every stratum of the cylinder lies in `⊤ × Δ¹`: `le_top` in the form that `simp` reaches
 after `top_eq_interval`. -/
 @[simp]
-theorem le_interval_top (a : X.CylinderIdx) : a ≤ interval ⊤ :=
+theorem le_interval_top {a : X.CylinderIdx} : a ≤ interval ⊤ :=
   le_top
 
 /-- No stratum of the cylinder is strictly greater than `⊤ × Δ¹`: `not_top_lt` in the form that
 `simp` reaches after `top_eq_interval`. -/
 @[simp]
-theorem not_interval_top_lt (a : X.CylinderIdx) : ¬interval ⊤ < a :=
+theorem not_interval_top_lt {a : X.CylinderIdx} : ¬interval ⊤ < a :=
   not_top_lt
 
 /-- A stratum of the cylinder is not strictly below `⊤ × Δ¹` exactly when it is `⊤ × Δ¹`:
