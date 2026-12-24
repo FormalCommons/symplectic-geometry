@@ -117,9 +117,9 @@ degree pass the connecting morphism of the triple of `Y` by
   isomorphism from a face of `X` realized by a strictly increasing map of vertices, the transport
   back along it, read in `X` through the face, is `Finsupp.mapDomain (Finset.map ψ)` for a map of
   vertices `ψ` that completes the map of vertices to the inclusion of the face.
-* `SymplecticGeometry.PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation_top`:
+* `SymplecticGeometry.PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation`:
   the transport along the isomorphism of standard simplices of an order isomorphism of vertices
-  keeps the standard generator of the top stratum.
+  sends the standard generator of a stratum to the standard generator of its image.
 * `PLCell.Iso.toFinsetFinsupp_orientationEquiv_apply_of_subcomplex_eq_simplex`: at strata whose
   subcomplexes are single vertices, the transport along `e` keeps the coefficient of the vertex.
   No map of vertices needs to realize `e`: the closed strata are points
@@ -373,18 +373,19 @@ variable {ι κ : Type u} [LinearOrder ι] [Fintype ι] [Nonempty ι] [LinearOrd
 
 /-- The transport of orientation modules along the isomorphism of standard simplices
 `PLCell.stdSimplexCongr e` of an order isomorphism `e` of vertex types sends the standard
-generator of the top stratum to the standard generator of the top stratum. -/
-theorem orientationEquiv_stdSimplexCongr_stdSimplexOrientation_top (e : ι ≃o κ) :
-    (stdSimplexCongr e.toEquiv).orientationEquiv (OrderIso.map_top _)
-        (stdSimplexOrientation (⊤ : (stdSimplex ι).Idx)) =
-      stdSimplexOrientation (⊤ : (stdSimplex κ).Idx) := by
+generator of a stratum `V` to the standard generator of its image `W`. -/
+theorem orientationEquiv_stdSimplexCongr_stdSimplexOrientation (e : ι ≃o κ)
+    {V : (stdSimplex ι).Idx} {W : (stdSimplex κ).Idx}
+    (h : (stdSimplexCongr e.toEquiv).idxIso V = W) :
+    (stdSimplexCongr e.toEquiv).orientationEquiv h (stdSimplexOrientation V) =
+      stdSimplexOrientation W := by
+  subst h
   refine Subtype.ext (OrderedSimplicialChain.toFinsetFinsupp_injective ?_)
   refine (toFinsetFinsupp_orientationEquiv_apply _ (φ := e.toEquiv.toEmbedding)
     (e_symm_stdSimplexCongr_apply_val e.toEquiv)
     (fun _ _ ↦ e.strictMono.strictMonoOn _) _ _).trans ?_
   rw [toFinsetFinsupp_stdSimplexOrientation, toFinsetFinsupp_stdSimplexOrientation,
-    Finsupp.mapDomain_single, coe_top_stdSimplex, coe_top_stdSimplex]
-  exact congrArg (Finsupp.single · 1) (Finset.map_univ_equiv e.toEquiv)
+    Finsupp.mapDomain_single, coe_coe_stdSimplexCongr_idxIso_apply]
 
 end StdSimplexCongr
 

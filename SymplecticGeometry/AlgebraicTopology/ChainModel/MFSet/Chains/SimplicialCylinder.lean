@@ -43,7 +43,7 @@ of `Δᵏ`, and only the set of all vertices gives a stratum of codimension one
 from `⊤ × Δ¹` to `σ × {1}` (`PLCell.orientationEquiv_cylinderFaceAtOneIso_incidence_atOne`), read
 on the standard simplex through `PLCell.cylinderFaceAtOneSimplexIso`, an increasing relabelling of
 vertices that keeps the standard generator
-(`PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation_top`).
+(`PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation`).
 
 ## Main definitions
 
@@ -140,7 +140,6 @@ theorem face_prism_atZero_top {n : ℕ} (g : simplicial.{u}.Generator X n)
     -- The two sides differ only in the cell, equal by definition, in which `x` is read.
     rfl
 
-
 /-- The face of the prism of a generator `g` at the end `1`, the stratum `σ × {1}` for the set `σ`
 of all vertices of the standard simplex, is the face at the greatest stratum of the image of `g`
 under the inclusion `simplicialCylinderι₁` of the end `1`. -/
@@ -161,6 +160,7 @@ theorem face_prism_atOne_univ {n : ℕ} (g : simplicial.{u}.Generator X n)
       CategoryTheory.id_apply, simplicialCylinder_faceIso_one, coe_inv_simplexFaceIso_apply]
     -- The two sides differ only in the cell, equal by definition, in which `x` is read.
     rfl
+
 end Generator
 
 open Generator
@@ -221,14 +221,14 @@ theorem faceCoeff_cyl_atOne_univ (k : ℕ)
         (simplicial_faceOrientationEquiv_stdSimplexOrientation (n := k) ⊤)
   -- The two sides are not type-correct at the transparency of `rw`, so the steps are terms. The
   -- vertices of the face `univ` form a nonempty type by `instNonemptyCoeSortFace`, which instance
-  -- search does not find through the anonymous constructor.
+  -- search does not find through the anonymous constructor, so it is put in context.
+  have := AbstractSimplicialComplex.instNonemptyCoeSortFace _ ⟨_, hV⟩
   refine (LinearEquiv.map_smul _ _ _).trans ?_
   refine (congrArg₂ (fun (a : ℤ) w => a • w) rfl
-    (@Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation_top _ _ _ _
-      (AbstractSimplicialComplex.instNonemptyCoeSortFace _ ⟨_, hV⟩) _ _ _
+    (Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation
       (ULift.orderIso.{u}.trans
         ((⟨_, hV⟩ : TauCeti.SetLike.Face (simplex.{u} k).triangulation.K).val.orderIsoOfFin
-          (card_face_simplex_eq _))).symm)).trans ?_
+          (card_face_simplex_eq _))).symm (OrderIso.map_top _))).trans ?_
   obtain ⟨c, rfl⟩ := exists_zsmul_stdSimplexOrientation_eq (V := (⊤ : (simplex.{u} k).Idx)) z
   refine Eq.trans ?_ (congrArg ((-1 : ℤ) ^ k • ·)
     (((simplicialCylinder.faceOrientationEquiv (one k) ⊤).map_smul c _).trans

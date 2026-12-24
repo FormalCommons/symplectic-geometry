@@ -155,6 +155,7 @@ theorem weights_cylinderFaceAtOneSimplexIso_apply (σ : Face (simplex.{u} n).tri
 /-- The inverse of the isomorphism from the face of the cylinder on the standard simplex at
 `σ × {1}` to a standard simplex sends a point `y` to a point `(x, 1)` where `x` is `y` with its
 weights pushed forward along the increasing enumeration of `σ`. -/
+@[simp]
 theorem fst_inv_cylinderFaceAtOneSimplexIso_apply (σ : Face (simplex.{u} n).triangulation.K)
     (y : simplex.{u} (σ.val.card - 1)) :
     (inv (cylinderFaceAtOneSimplexIso σ) y).val.1 =
