@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Family
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Vertical
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
@@ -277,7 +278,7 @@ theorem mextDeriv_sliceAlong_apply {α : ℝ → SmoothForm I M ℝ 1} (hα : Is
   have hdg : ∀ u : TangentSpace I x, mfderiv I (𝓘(ℝ, ℝ).prod I) g x u =
       ((mvfderiv I σ x u, u) : TangentSpace (𝓘(ℝ, ℝ).prod I) (g x)) := fun u ↦ by
     rw [Manifold.mfderiv_graph_swap_apply (hσ.mdifferentiableAt (by simp)),
-      mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
+      mvfderiv_eq_mfderiv_apply]
   -- Naturality of `d` and Leibniz' rule.
   have hd : mextDeriv (hα.sliceAlong σ hσ).val x ![v, w] =
       (SmoothForm.mpullback g hg (mextDerivₗ _ 1 Λ)).val x ![v, w] -
