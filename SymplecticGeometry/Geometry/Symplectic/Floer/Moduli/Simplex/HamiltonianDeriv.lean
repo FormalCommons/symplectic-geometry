@@ -106,9 +106,8 @@ theorem contDiffOn_flowHamiltonianVectorField (σ : JHSimplex ω n) (s₀ t : �
       g c = (SimplexFlowLine.through c hc).curve s₀ :=
     dite_eq_left hc
   have hg : ContDiffOn ℝ (⊤ : ℕ∞) (fun c ↦ (g c : Fin n → ℝ)) (orderPolytope (Fin n)) :=
-    (contDiffOn_simplexFlow_comp (τ := fun _ ↦ s₀) contDiffOn_const contDiffOn_id
-      (mapsTo_id _)).congr fun c hc ↦ by
-        rw [hg_of_mem c hc, SimplexFlowLine.coe_curve_apply, SimplexFlowLine.through_apply, id_eq]
+    (contDiffOn_simplexFlow_apply n ⊤ s₀).congr fun c hc ↦ by
+      rw [hg_of_mem c hc, SimplexFlowLine.coe_curve_apply, SimplexFlowLine.through_apply]
   -- Their vector fields, read in the chart at `q`, are smooth on the simplex times the chart; take
   -- them at the centre of the chart.
   refine ((σ.contDiffOn_hamiltonianVectorFieldInChartAt_neg_H_comp hg

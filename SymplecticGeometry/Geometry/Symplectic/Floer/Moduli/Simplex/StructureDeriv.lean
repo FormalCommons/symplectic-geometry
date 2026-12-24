@@ -104,7 +104,7 @@ theorem contDiffOn_flowStructure (σ : JHSimplex ω n) (s₀ : ℝ) (q : M) :
   -- the centre of the chart.
   have h := Floer.contDiffOn_almostComplexInChartAt_comp_of_contDiffOn
     (J := fun y ↦ (J' y).almostComplexStructureAt) (hJ' q)
-    (contDiffOn_simplexFlow_comp (τ := fun _ ↦ s₀) contDiffOn_const contDiffOn_id (mapsTo_id _))
+    (contDiffOn_simplexFlow_apply n ⊤ s₀)
     (S := orderPolytope (Fin n) ×ˢ {extChartAt I q q}) (fun _ hp ↦ hp.1)
     fun p hp ↦ ⟨simplexFlow_mem_orderPolytope s₀ hp.1, by
       rw [show p.2 = extChartAt I q q from hp.2]; exact mem_extChartAt_target q⟩
