@@ -58,13 +58,14 @@ then spanned by the stratum subcomplexes of `r` below `s`, since this condition 
 family of subcomplexes of the triangulation to the subcomplexes of `r` over them
 (`OrderedTriangulation.Retriangulation.forall_mem_pseudomanifoldBoundary_subcomplexOver_iff`).
 
-These are the pseudomanifold axioms of a cell. With them, a retriangulation `r` is a PL
-triangulation of `X` (`SymplecticGeometry.PLCell.PLTriangulation.ofRetriangulation`, in
-`ChainModel/Cell/PLTriangulation/Basic.lean`), and triangulates the cell
-`(SymplecticGeometry.PLCell.PLTriangulation.ofRetriangulation r).toPLCell`
+A retriangulation `r` is a PL triangulation of `X`
+(`SymplecticGeometry.PLCell.PLTriangulation.ofRetriangulation`, in
+`ChainModel/Cell/PLTriangulation/Basic.lean`). The facts above give the pseudomanifold axioms of
+the cell that every PL triangulation triangulates
 (`SymplecticGeometry.PLCell.PLTriangulation.toPLCell`, in
-`ChainModel/Cell/PLTriangulation/ToPLCell.lean`) with the underlying space, strata and dimensions
-of `X`, the ordered triangulation that `r` gives, and the stratum subcomplexes of `r`.
+`ChainModel/Cell/PLTriangulation/ToPLCell.lean`). For `ofRetriangulation r`, that cell has the
+underlying space, strata and dimensions of `X`, the ordered triangulation that `r` gives, and the
+stratum subcomplexes of `r`.
 
 The face of `X` at `s` has its own coordinate space `(X.face s).triangulation.ι → ℝ`, indexed by
 the vertices of the subcomplex of `s`. Restricting coordinates along the inclusion of these

@@ -42,7 +42,7 @@ that of the chain of `z`
 the map of pairs of `K` sends that class to the class of `z`
 (`PLCell.orientationEquivSingularHomology_stratumComplexChain`). The transport of `z` to that
 cell has the same class
-(`Retriangulation.orientationEquivSingularHomology_isoToPLCell_orientationEquiv`),
+(`PLTriangulation.orientationEquivSingularHomology_isoToPLCell_orientationEquiv`),
 so it is the image of `w`, and its fundamental chain is read on finite sets through
 `PreAbstractSimplicialComplex.toFinsetFinsupp_relativeTopCyclesMap_apply`.
 
@@ -190,7 +190,7 @@ theorem toFinsetFinsupp_fundamentalChain_eq_mapDomain_subdivisionChain
       (ofRetriangulation r).toPLCell.orientationEquivSingularHomology s
         ((ofRetriangulation r).isoToPLCell.orientationEquiv (t := s) (by simp) z) := by
     rw [r.orientationEquivSingularHomology_stratumOrientationMap,
-      r.orientationEquivSingularHomology_isoToPLCell_orientationEquiv,
+      (ofRetriangulation r).orientationEquivSingularHomology_isoToPLCell_orientationEquiv,
       orientationEquivSingularHomology_stratumComplexChain,
       ← realizationPolyhedronPairHom_comp_subdivisionPairHom h hL ψ hψ,
       TopPair.singularHomologyMap_comp, ModuleCat.hom_comp, LinearMap.comp_apply,

@@ -74,8 +74,9 @@ So the fundamental chain of `z` for `r` has the coefficient of `{v}` in `z` on t
 * `OrderedTriangulation.Retriangulation.boundary_fundamentalChain`: its boundary is the sum of
   the fundamental chains for `r` of the images of `z` under the incidence maps of `X` to the
   strata of codimension one.
-* `Retriangulation.orientationEquivSingularHomology_isoToPLCell_orientationEquiv`:
-  the transport of `z` to the cell that `r` triangulates has the singular class of `z`.
+* `PLCell.PLTriangulation.orientationEquivSingularHomology_isoToPLCell_orientationEquiv`:
+  for any PL triangulation `T` of `X`, the transport of `z` to the cell `T.toPLCell` has the
+  singular class of `z`; this applies to `T = ofRetriangulation r`.
 * `OrderedTriangulation.Retriangulation.d_singularChainComplexπ_fundamentalSingularChainOn`,
   `OrderedTriangulation.Retriangulation.homologyπ_fundamentalSingularChainOn`: that singular
   chain is a relative cycle of `X.closedStratumPair s`, whose class is
@@ -103,6 +104,36 @@ noncomputable section
 open CategoryTheory TauCeti TauCeti.OrderedSimplicialChain
 
 namespace SymplecticGeometry
+
+namespace PLCell.PLTriangulation
+
+universe u
+
+variable {X : PLCell.{u}} (T : X.PLTriangulation)
+
+/-- The map of pairs of closed strata induced by the isomorphism from `X` to the cell triangulated
+by a PL triangulation `T` is the identity. -/
+@[simp]
+theorem closedStratumPairHom_isoToPLCell (s : X.Idx) (h : T.isoToPLCell.idxIso s = s) :
+    T.isoToPLCell.closedStratumPairHom h = 𝟙 (X.closedStratumPair s) := by
+  refine TopPair.ofInclusion_hom_ext fun x ↦ ?_
+  rw [Iso.closedStratumPairHom_fst_apply, isoToPLCell_apply, TopPair.Hom.fst_id, TopCat.id_app]
+
+/-- The transport of `z : X.orientation s` along `T.isoToPLCell` to the orientation module of `s`
+in `T.toPLCell` has the same class as `z` in the singular homology of `X.closedStratumPair s`. -/
+theorem orientationEquivSingularHomology_isoToPLCell_orientationEquiv (s : X.Idx)
+    (z : X.orientation s) :
+    T.toPLCell.orientationEquivSingularHomology s
+        (T.isoToPLCell.orientationEquiv (t := s) (by simp) z) =
+      X.orientationEquivSingularHomology s z := by
+  have h := Iso.orientationEquivSingularHomology_orientationEquiv T.isoToPLCell
+    (t := s) (by simp) rfl rfl z
+  rw [closedStratumPairHom_isoToPLCell, TopPair.singularHomologyMap_id] at h
+  simp only [TopPair.singularHomologyCongrDegreeIso_refl, Iso.refl_hom, Iso.refl_inv,
+    ModuleCat.hom_id, LinearMap.id_apply] at h
+  exact h
+
+end PLCell.PLTriangulation
 
 namespace OrderedTriangulation.Retriangulation
 
@@ -171,16 +202,6 @@ theorem boundary_fundamentalChain {s : X.Idx} {n : ℕ} (hn : X.dim s = n + 1)
 
 /-! ### The singular class of the fundamental chain for a retriangulation -/
 
-/-- The map of pairs of closed strata induced by the isomorphism from `X` to the cell triangulated
-by a retriangulation is the identity. -/
-@[simp]
-theorem closedStratumPairHom_isoToPLCell (s : X.Idx)
-    (h : (ofRetriangulation r).isoToPLCell.idxIso s = s) :
-    (ofRetriangulation r).isoToPLCell.closedStratumPairHom h = 𝟙 (X.closedStratumPair s) := by
-  refine TopPair.ofInclusion_hom_ext fun x ↦ ?_
-  rw [Iso.closedStratumPairHom_fst_apply, PLTriangulation.isoToPLCell_apply,
-    TopPair.Hom.fst_id, TopCat.id_app]
-
 /-- The **fundamental singular chain of `s` for `r` in its closed stratum**: the singular chain of
 the closed stratum `X.stratum ⁻¹' Iic s`, with coefficients in `ULift ℤ`, whose singular simplices
 are the affine singular simplices of the cells of the fundamental chain of `z` for `r`
@@ -236,21 +257,6 @@ theorem d_singularChainComplexπ_fundamentalSingularChainOn (s : X.Idx) (z : X.o
   PLCell.d_singularChainComplexπ_fundamentalSingularChainOn (X := (ofRetriangulation r).toPLCell) s
     _ j
 
-/-- The transport of `z : X.orientation s` along `(ofRetriangulation r).isoToPLCell` to the
-orientation module of `s` in `(ofRetriangulation r).toPLCell` has the same class as `z` in the
-singular homology of `X.closedStratumPair s`. -/
-theorem orientationEquivSingularHomology_isoToPLCell_orientationEquiv (s : X.Idx)
-    (z : X.orientation s) :
-    (ofRetriangulation r).toPLCell.orientationEquivSingularHomology s
-        ((ofRetriangulation r).isoToPLCell.orientationEquiv (t := s) (by simp) z) =
-      X.orientationEquivSingularHomology s z := by
-  have h := Iso.orientationEquivSingularHomology_orientationEquiv (ofRetriangulation r).isoToPLCell
-    (t := s) (by simp) rfl rfl z
-  rw [closedStratumPairHom_isoToPLCell, TopPair.singularHomologyMap_id] at h
-  simp only [TopPair.singularHomologyCongrDegreeIso_refl, Iso.refl_hom, Iso.refl_inv,
-    ModuleCat.hom_id, LinearMap.id_apply] at h
-  exact h
-
 /-- **The fundamental chain for a retriangulation represents the orientation class.**
 The class in the singular homology of `X.closedStratumPair s` of the relative cycle given by the
 fundamental singular chain of `z` for `r` in the closed stratum of `s` is the image of `z` under
@@ -266,7 +272,8 @@ theorem homologyπ_fundamentalSingularChainOn (s : X.Idx) (z : X.orientation s) 
       X.orientationEquivSingularHomology s z := by
   have h := PLCell.homologyπ_fundamentalSingularChainOn (X := (ofRetriangulation r).toPLCell) s
     ((ofRetriangulation r).isoToPLCell.orientationEquiv (t := s) (by simp) z)
-  exact h.trans (r.orientationEquivSingularHomology_isoToPLCell_orientationEquiv s z)
+  exact h.trans
+    ((ofRetriangulation r).orientationEquivSingularHomology_isoToPLCell_orientationEquiv s z)
 
 /-- The fundamental singular chain of `s` for `r` and the fundamental singular chain of `s`, both
 in the closed stratum of `s`, are **homologous relative to the strata below `s`**: as relative

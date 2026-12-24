@@ -26,7 +26,7 @@ to the trivial retriangulation `default`, for which the complex of the simplices
 stratum of `s` is `K`
 (`SymplecticGeometry.PLCell.default_complex_restrictConvexHull_space_stratumComplex`). It moves back
 from the cell triangulated by `default` to `X` by
-`Retriangulation.orientationEquivSingularHomology_isoToPLCell_orientationEquiv`.
+`PLTriangulation.orientationEquivSingularHomology_isoToPLCell_orientationEquiv`.
 What remains is to see that the image of the chain in the orientation module of `s` in that cell is
 the transport of `z`: both are compared as functions on finite sets of vertices, through
 `SymplecticGeometry.PLCell.toFinsetFinsupp_stratumComplexChain_apply` and
@@ -158,8 +158,8 @@ private theorem orientationEquivSingularHomology_eq_of_eq
   have h₁ := orientationEquivSingularHomology_stratumOrientationMap
     (default : X.triangulation.Retriangulation) s c
   rw [stratumOrientationMap_default_eq f hf hfm z c hc] at h₁
-  exact (orientationEquivSingularHomology_isoToPLCell_orientationEquiv
-    (default : X.triangulation.Retriangulation) s z).symm.trans h₁
+  exact (PLTriangulation.orientationEquivSingularHomology_isoToPLCell_orientationEquiv
+    (ofRetriangulation (default : X.triangulation.Retriangulation)) s z).symm.trans h₁
 
 variable (s)
 
