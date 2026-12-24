@@ -252,6 +252,23 @@ theorem weights_stdSimplex_e_apply (y : Realization (stdSimplex ι).K) :
     ((stdSimplex ι).e y).weights = (y.val : ι →₀ ℝ) := by
   rw [← coe_stdSimplex_e_symm_apply, Homeomorph.symm_apply_apply]
 
+/-- An equivalence `e : ι ≃ κ` of vertex types carries the triangulating complex of
+`OrderedTriangulation.stdSimplex ι` onto that of `OrderedTriangulation.stdSimplex κ`: both are the
+full complexes, whose faces are the nonempty finite sets of vertices. -/
+theorem stdSimplex_K_map_equiv {κ : Type v} [LinearOrder κ] [Fintype κ] [Nonempty κ] (e : ι ≃ κ) :
+    (stdSimplex ι).K.toPreAbstractSimplicialComplex.map e.toEmbedding =
+      (stdSimplex κ).K.toPreAbstractSimplicialComplex := by
+  ext s
+  simp only [stdSimplex_K, AbstractSimplicialComplex.top_toPreAbstractSimplicialComplex]
+  constructor
+  · rintro ⟨t, ht, rfl⟩
+    exact ht.image _
+  · intro hs
+    refine ⟨s.image e.symm, hs.image _, ?_⟩
+    -- `simp only`, not `rw`: the image under `map` is a `fun` applied to a set, which `rw` does
+    -- not beta-reduce.
+    simp only [Equiv.coe_toEmbedding, Finset.image_image, e.self_comp_symm, Finset.image_id]
+
 end StdSimplex
 
 variable {M : Type u} {N : Type v} {P : Type w} [TopologicalSpace M] [TopologicalSpace N]
