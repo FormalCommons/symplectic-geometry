@@ -119,10 +119,9 @@ def toComplexOnVerticesMap (f : ι → κ) (h : P.map f ≤ P') :
   map_face' σ hσ := by
     classical
     rw [AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex,
-      mem_toComplexOnVertices_iff]
-    refine h (mem_map_iff.mpr ⟨_, mem_toComplexOnVertices_iff.mp hσ, ?_⟩)
-    simp only [Finset.map_eq_image, Finset.image_image, Function.Embedding.coe_subtype]
-    rfl
+      mem_toComplexOnVertices_iff_image_mem]
+    refine h (mem_map_iff.mpr ⟨_, mem_toComplexOnVertices_iff_image_mem.mp hσ, ?_⟩)
+    simp only [Finset.image_image, Function.comp_def]
 
 /-- The simplicial map `toComplexOnVerticesMap f h` is `f` on each vertex. -/
 @[simp]
