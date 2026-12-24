@@ -130,21 +130,14 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
   {I : ModelWithCorners ℝ E E} {M : Type} [TopologicalSpace M] [ChartedSpace E M]
   [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
   [I.Boundaryless] [CompactSpace M] [T2Space M] {hω : ω.IsSymplectic}
-  {area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
-    (TopCat.of M) →+ ℝ}
-  {harea : ∀ y a, area (hurewiczIntHom M y 1 a) =
-    sphereIntegralHom y (SmoothForm.isSmoothForm_of_leInfty ω 1)
-      ((SmoothForm.isClosed_def ω).1 hω.isClosed) a}
-  {chern : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
-    (TopCat.of M) →+ ℤ}
-  {hc : ∀ y a, chern (hurewiczIntHom M y 1 a) = hω.isNondegenerate.firstChernHom y a}
+  {R : ReferenceLoops I ω} {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)}
 
 namespace ThickenedTrajectory
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
-  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
+  {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
+  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {h} {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
   (x : ThickenedTrajectory σ p q β h 𝔰 A) (α : A)
 
@@ -199,20 +192,20 @@ theorem cylinderMarkCorrection_eq_normalCorrection_apply
   (rfl)
 
 variable {p' : M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin α.val.fst.val.k)}
-  (c : DivisorChart I α.val.2.divisor p')
-  (hsrc : x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i y) ∈ c.chart.source)
+  (χ : DivisorChart I α.val.2.divisor p')
+  (hsrc : x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i y) ∈ χ.chart.source)
 
-/-- The correction of an extra mark on a cylinder, through any chart `c` of the divisor whose
-source contains the value of the map at the mark: minus the inverse of the `normalEquiv` of `c`
+/-- The correction of an extra mark on a cylinder, through any chart `χ` of the divisor whose
+source contains the value of the map at the mark: minus the inverse of the `normalEquiv` of `χ`
 applied to the normal coordinates of the displacement read through the face. -/
 theorem cylinderMarkCorrection_apply
     (d : TangentSpace I (x.u (x.domain.cylinderPoint i y)) × (Fin n → ℝ)) :
     x.cylinderMarkCorrection hk hy d =
       -((x.isTransverseAt_cylinder_extraMark hk).normalEquiv
-        (x.faceMap_cylinderPoint_mem_divisor hy) c hsrc (by simp)).symm
-        (c.normalDeriv _ (x.markDisplacement α (x.domain.cylinderPoint i y) d)) := by
+        (x.faceMap_cylinderPoint_mem_divisor hy) χ hsrc (by simp)).symm
+        (χ.normalDeriv _ (x.markDisplacement α (x.domain.cylinderPoint i y) d)) := by
   rw [x.cylinderMarkCorrection_eq_normalCorrection_apply hk hy]
-  exact (x.isTransverseAt_cylinder_extraMark hk).normalCorrection_apply _ _ _ c hsrc _
+  exact (x.isTransverseAt_cylinder_extraMark hk).normalCorrection_apply _ _ _ χ hsrc _
 
 /-- The correction of an extra mark on a cylinder keeps the normal coordinates of the divisor to
 first order against the displacement read through the face. -/
@@ -255,14 +248,14 @@ theorem cylinderMarkCorrection_eq_of_mfderiv_eq {x' : ThickenedTrajectory σ p q
     (d : TangentSpace I (x.u (x.domain.cylinderPoint i y)) × (Fin n → ℝ)) :
     (x.cylinderMarkCorrection hk hy d : ℝ × ℝ) = x'.cylinderMarkCorrection hk' hy' d := by
   refine x'.eq_cylinderMarkCorrection_of_preservesNormalAt hk' hy'
-    (preservesNormalAt_def.2 fun _ c hsrc ↦ ?_)
+    (preservesNormalAt_def.2 fun _ χ hsrc ↦ ?_)
   -- the type is given so that the derivative is stated at the model of `M × S¹ × ℝᵏ`, as in `hmf`;
   -- `PreservesNormalAt` gives it through the dimension of the divisor
   have h0 : mfderiv 𝓘(ℝ, ℝ × ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
         (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i z)) y
         (x.cylinderMarkCorrection hk hy d) +
-      x.markDisplacement α (x.domain.cylinderPoint i y) d ∈ (c.normalDeriv _).ker :=
-    preservesNormalAt_def.1 (x.preservesNormalAt_cylinderMarkCorrection hk hy d) _ c
+      x.markDisplacement α (x.domain.cylinderPoint i y) d ∈ (χ.normalDeriv _).ker :=
+    preservesNormalAt_def.1 (x.preservesNormalAt_cylinderMarkCorrection hk hy d) _ χ
       (hval ▸ hsrc)
   rw [hmf] at h0
   obtain ⟨v, w⟩ := d
@@ -308,13 +301,13 @@ theorem sphereMarkCorrection_eq_normalCorrection_apply
   (rfl)
 
 variable {p' : M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin α.val.fst.val.k)}
-  (c : DivisorChart I α.val.2.divisor p')
+  (χ : DivisorChart I α.val.2.divisor p')
   (hsrc : x.faceMap α.val.fst.val.e (x.domain.spherePoint hv
     (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
-      ((x.marking α).point (.inr k))).2) ∈ c.chart.source)
+      ((x.marking α).point (.inr k))).2) ∈ χ.chart.source)
 
-/-- The correction of an extra mark on a sphere, through any chart `c` of the divisor whose
-source contains the value of the map at the mark: minus the inverse of the `normalEquiv` of `c`
+/-- The correction of an extra mark on a sphere, through any chart `χ` of the divisor whose
+source contains the value of the map at the mark: minus the inverse of the `normalEquiv` of `χ`
 applied to the normal coordinates of the displacement read through the face. -/
 theorem sphereMarkCorrection_apply
     (d : TangentSpace I (x.u (x.domain.spherePoint hv
@@ -322,10 +315,10 @@ theorem sphereMarkCorrection_apply
           ((x.marking α).point (.inr k))).2)) × (Fin n → ℝ)) :
     x.sphereMarkCorrection hv d =
       -((x.isTransverseAt_sphere_extraMark hv).normalEquiv
-        (x.faceMap_spherePoint_mem_divisor hv) c hsrc Complex.finrank_real_complex).symm
-        (c.normalDeriv _ (x.markDisplacement α _ d)) := by
+        (x.faceMap_spherePoint_mem_divisor hv) χ hsrc Complex.finrank_real_complex).symm
+        (χ.normalDeriv _ (x.markDisplacement α _ d)) := by
   rw [x.sphereMarkCorrection_eq_normalCorrection_apply hv]
-  exact (x.isTransverseAt_sphere_extraMark hv).normalCorrection_apply _ _ _ c hsrc _
+  exact (x.isTransverseAt_sphere_extraMark hv).normalCorrection_apply _ _ _ χ hsrc _
 
 /-- The correction of an extra mark on a sphere keeps the normal coordinates of the divisor to
 first order against the displacement read through the face. -/
@@ -473,10 +466,10 @@ namespace ThickenedTrajectory
 
 open scoped TauCeti.ComplexManifold
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
-  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
+  {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
+  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {h} {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
   (x : ThickenedTrajectory σ p q β h 𝔰 A) (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)) (α : A)
 
