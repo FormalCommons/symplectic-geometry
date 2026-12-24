@@ -269,6 +269,9 @@ local homology of `φ⁻¹` (`TauCeti.localHomologyIsoOfIsLocalHomeomorph_hom_co
 * `pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom`:
   with corners, for a homeomorphism `φ`, the transport along `φ`, read on the pullback along
   `φ⁻¹`, is `orientationSheafPullbackIsoOfIsLocalHomeomorph` for `φ⁻¹`.
+* `stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPullbackIsoOfIsLocalHomeomorph_symm`:
+  with corners, for a homeomorphism `φ`, the stalk map of the isomorphism for `φ⁻¹` is the
+  stalk isomorphism `orientationSheafStalkIsoOfIsHomeomorph` of the transport along `φ`.
 * `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_unit_app`: the
   composition law on the images of sections under the units.
 * `pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app_congr`:
@@ -1323,6 +1326,26 @@ theorem pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIso
   refine (whisker_eq _ (TauCeti.localHomologyIsoOfIsLocalHomeomorph_hom_continuousMap
     (ModuleCat.of k k) φ.symm.toContinuousMap φ.symm.isOpenEmbedding y.val _)).trans ?_
   exact TauCeti.localHomologyMap_comp_localHomologyMap_symm _ φ _ _ _
+
+/-- On stalks, the isomorphism `(φ⁻¹)^* 𝔬_M ≅ 𝔬_N` of
+`orientationSheafPullbackIsoOfIsLocalHomeomorph` for the inverse of a homeomorphism `φ : M ≃ₜ N`
+is the stalk isomorphism of the transport along `φ`: at a point `y` of `N`, after
+`TopCat.Sheaf.stalkPullbackIso`, its stalk map is `orientationSheafStalkIsoOfIsHomeomorph` of `φ`
+at `φ⁻¹ y`, followed by the identification of the stalks of `𝔬_N` at `φ (φ⁻¹ y)` and at `y`. -/
+theorem
+    stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPullbackIsoOfIsLocalHomeomorph_symm
+    (φ : M ≃ₜ N) (y : N) :
+    (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom φ.symm.toContinuousMap)
+        (orientationSheaf k M I) y).hom ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of N) y).map
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I φ.symm.toContinuousMap
+          φ.symm.isLocalHomeomorph).hom.hom =
+      (orientationSheafStalkIsoOfIsHomeomorph k I I' φ.toContinuousMap φ.isHomeomorph
+          (φ.symm y)).hom ≫
+        eqToHom (congrArg (orientationSheaf k N I').presheaf.stalk (φ.apply_symm_apply y)) := by
+  rw [← pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom]
+  exact stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPushforwardIsoOfIsHomeomorph
+    k I I' φ y
 
 /-- `homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom` on sections: for a
 homeomorphism `f : M → N` and an open set `U` of `N`, the unit of the pullback adjunction along

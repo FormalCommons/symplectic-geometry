@@ -251,11 +251,11 @@ theorem coe_curveThrough_of_mem (s : ℝ) {x : Fin n → ℝ} (hx : x ∈ orderP
     (curveThrough s x : Fin n → ℝ) = simplexFlow n s x := by
   rw [curveThrough_of_mem s hx, coe_curve_apply, through_apply]
 
-/-- The point at time `s` of the flow line through `x` is smooth in `x` on the simplex. -/
+/-- The point at time `s` of the flow line through `x` is smooth in `x` on the simplex, since the
+flow at a fixed time is (`contDiffOn_simplexFlow_apply`). -/
 theorem contDiffOn_coe_curveThrough (s : ℝ) {k : ℕ∞} :
     ContDiffOn ℝ k (fun x ↦ (curveThrough s x : Fin n → ℝ)) (orderPolytope (Fin n)) :=
-  (contDiffOn_simplexFlow_comp (τ := fun _ ↦ s) contDiffOn_const contDiffOn_id
-    (mapsTo_id _)).congr fun _ hx ↦ coe_curveThrough_of_mem s hx
+  (contDiffOn_simplexFlow_apply n k s).congr fun _ hx ↦ coe_curveThrough_of_mem s hx
 
 /-! #### Translations -/
 
