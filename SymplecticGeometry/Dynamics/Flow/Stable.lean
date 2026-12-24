@@ -26,6 +26,11 @@ In a Hausdorff space, the orbit of a point `x ≠ p` of the stable set of `p` ne
 (`Flow.apply_ne_of_mem_stableSet`): `p` is a rest point (`Flow.fixed_of_mem_stableSet`), so
 flowing back from it gives `p` again.
 
+In a T1 space, a rest point in `Wᵘ(a) ∩ Wˢ(b)` forces `a = b`
+(`Flow.eq_of_mem_unstableSet_inter_stableSet_of_forall_eq`): its orbit is constant, so both of
+its limits are the point itself (Tau Ceti's `Flow.eq_of_mem_unstableSet` and
+`Flow.eq_of_mem_stableSet`).
+
 Each point of the stable set of `p` is the image, under the flow at minus some natural number
 `n`, of a point of the stable set in a given neighbourhood of `p`
 (`Flow.stableSet_subset_iUnion_image_inter`), since its orbit at the times `n` tends to `p`.
@@ -63,6 +68,12 @@ the stable set of `p` under a flow of `ℝ` never passes through `p`. -/
 theorem apply_ne_of_mem_stableSet [T2Space α] {φ : Flow ℝ α} {p x : α}
     (hx : x ∈ stableSet φ p) (hxp : x ≠ p) (t : ℝ) : φ t x ≠ p := fun h ↦ hxp <| by
   rw [← φ.map_neg_apply_map t x, h, fixed_of_mem_stableSet hx]
+
+/-- **A rest point on an orbit from `a` to `b` forces `a = b`.** In a T1 space, if a point `x`
+fixed by every time map of a flow `φ` of `ℝ` lies in `Wᵘ(a) ∩ Wˢ(b)`, then `a = b`. -/
+theorem eq_of_mem_unstableSet_inter_stableSet_of_forall_eq [T1Space α] {φ : Flow ℝ α}
+    {a b x : α} (hx : ∀ t, φ t x = x) (h : x ∈ unstableSet φ a ∩ stableSet φ b) : a = b :=
+  (eq_of_mem_unstableSet hx h.1).symm.trans (eq_of_mem_stableSet hx h.2)
 
 /-- **Stable sets are swept out from a neighbourhood of their point.** Let `φ` be a flow of `ℝ`
 and `O` a neighbourhood of `p`. Every point of the stable set of `p` is `φ (-n) y` for some

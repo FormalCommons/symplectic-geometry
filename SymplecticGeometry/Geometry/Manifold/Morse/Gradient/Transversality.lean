@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
 import Mathlib.Analysis.LocallyConvex.HahnBanach
+import SymplecticGeometry.Dynamics.Flow.Stable
 import SymplecticGeometry.Geometry.Manifold.Flow.TangentCone
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Basic
 import TauCeti.Dynamics.Flow.Stable
@@ -139,7 +140,7 @@ theorem mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow
     mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f z ≠ 0 := fun h0 ↦ by
   have hfix : ∀ t, negGradientFlow g hf t z = z :=
     negGradientFlow_eq_self g hf (mem_criticalPoints_iff_mfderiv_eq_zero.2 h0)
-  exact hab ((Flow.eq_of_mem_unstableSet hfix hz.1).symm.trans (Flow.eq_of_mem_stableSet hfix hz.2))
+  exact hab (Flow.eq_of_mem_unstableSet_inter_stableSet_of_forall_eq hfix hz)
 
 /-- **Levels are transverse to connecting trajectories.** At a point `z` of `W^u(a) ∩ W^s(b)`
 with `a ≠ b`, the tangent space of `W^u(a) ∩ W^s(b)` and the kernel of `df_z`, the tangent space of
