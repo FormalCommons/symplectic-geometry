@@ -71,6 +71,9 @@ the positions in `V` of the vertices of `σ`
   `SymplecticGeometry.PLCell.cylinderSimplexFaceIso_idxIso_atOne`,
   `SymplecticGeometry.PLCell.map_simplexEnum_faceOrderIso_simplexFaceIso`: the maps of points
   and of indices of `cylinderSimplexFaceIso n V`.
+* `SymplecticGeometry.PLCell.weights_fst_eqToHom_cylinder_simplex_apply`: the isomorphism
+  `eqToHom` between the cylinders on standard simplices of equal dimensions keeps the weights of
+  the first coordinate, read through the cast of vertices.
 
 ## References
 
@@ -232,6 +235,17 @@ theorem cylinderFaceAtOneSimplexIso_face_comp_simplexFaceIso
     fun _ _ hab => (σ.val.orderEmbOfFin _).strictMono (ULift.down_lt.mpr
       ((simplexEnum W).strictMono (ULift.up_lt.mpr (Fin.cast_strictMono hc hab))))
   rw [← h]
+
+/-! ### Cylinders on standard simplices of equal dimensions -/
+
+/-- The isomorphism `eqToHom` between the cylinders on standard simplices of equal dimensions
+keeps the weights of the first coordinate, read through the cast of vertices. -/
+theorem weights_fst_eqToHom_cylinder_simplex_apply {m k : ℕ} (h : m = k)
+    (p : (simplex.{u} m).cylinder) (i : ULift.{u} (Fin (k + 1))) :
+    Convexity.StdSimplex.weights (eqToHom (congrArg (fun j => (simplex.{u} j).cylinder) h) p).1 i =
+      Convexity.StdSimplex.weights (p.1 : Convexity.StdSimplex ℝ (ULift.{u} (Fin (m + 1))))
+        ⟨Fin.cast (congrArg (· + 1) h.symm) i.down⟩ := by
+  rw [fst_eqToHom_cylinder_apply (congrArg simplex.{u} h), weights_eqToHom_simplex_apply h]
 
 /-! ### The cylinder of the identification of a face of the standard simplex -/
 
