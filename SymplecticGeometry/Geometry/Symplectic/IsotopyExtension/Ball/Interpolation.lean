@@ -236,7 +236,7 @@ private theorem exists_contMDiffOn_mpullback_eq_of_path [FiniteDimensional ℝ E
     have hcomp : (fun z ↦ ψ t (j₀ (P t z))) = (fun z ↦ ψ t (j₀ z)) ∘ P t := rfl
     ext m₀ m₁
     rw [hcomp, mpullback_comp_at (P t).differentiableAt.mdifferentiableAt
-      (by rw [map_zero]; exact hψj t), mpullback_apply_pair, mfderiv_eq_fderiv, (P t).fderiv,
+      (by rw [map_zero]; exact hψj t), mpullback_apply_pair, mfderiv_eq_fderiv', (P t).fderiv,
       map_zero]
     exact (hPF t m₀ m₁).trans (hω₀ _ _).symm
   · -- `d (k 1)_0 = d (ψ 1 ∘ j₀)_0 ∘ B = d (j₁)_0`.
