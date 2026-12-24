@@ -205,13 +205,14 @@ theorem
   have hlim := hroot hηr hχ hz
   have hTz := hTχ z hz
   have hsphz := hsph hη hηa hχ hrχ z hz hTz
-  -- The shifted cylinders are smooth solutions of the Floer equation for the data at the
-  -- parameters `r_{χ k}`, with energy densities integrable on balls.
+  -- The Hamiltonians of the shifted cylinders are those of the data at the parameters `r_{χ k}`.
   have hK : (fun k ↦ σ.cylinderKt φ (r (χ k))) = fun k w ↦
       σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2) :=
     funext fun k ↦ hKt (χ k)
   rw [← hK] at hTz hlim hsphz ⊢
-  -- Every level whose root is an `IsConvergentRoot` for `z` is attached to its children.
+  -- Every level whose root is an `IsConvergentRoot` for `z` is attached to its children, since
+  -- the shifted cylinders are smooth solutions of the Floer equation for the data at the
+  -- parameters `r_{χ k}`, with energy densities integrable on balls.
   have hattz := hatt z (p := fun k ↦ r (χ k)) (Ω := ball 0 S) (c₀ := z)
     (hηc.trans (hδcz z hz)) hrχ (.of_forall fun k ↦ hrC (χ k)) isOpen_ball
     ball_subset_closedBall (hS hz)
