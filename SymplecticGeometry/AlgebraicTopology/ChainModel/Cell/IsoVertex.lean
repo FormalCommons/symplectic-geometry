@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Basic
+import SymplecticGeometry.Topology.Homeomorph.SubtypeUniv
+import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Relabel.Basic
 
 /-!
 # Isomorphisms of cells realized by a map of vertices
@@ -28,6 +30,12 @@ is an order isomorphism of the faces of the triangulating complexes
 of a cell into those of the face of the cell realizes `SymplecticGeometry.PLCell.faceFaceIso`, so
 it is a bijection (`SymplecticGeometry.PLCell.faceFaceVertexEquiv`).
 
+Conversely, an equivalence of vertices `g` and an order isomorphism of strata `h` such that `g`
+maps a finite set of vertices into the subcomplex of `h s` exactly when the set lies in the
+subcomplex of `s` give an isomorphism of cells (`SymplecticGeometry.PLCell.Iso.ofVertexEquiv`),
+which `g` realizes. Its homeomorphism is built from Tau Ceti's
+`PreAbstractSimplicialComplex.realizationRelabelingHomeomorph`.
+
 These facts concern only the cells and their triangulations, not orientations or homology.
 
 ## Main definitions
@@ -39,6 +47,8 @@ These facts concern only the cells and their triangulations, not orientations or
   cells.
 * `SymplecticGeometry.PLCell.faceFaceVertexEquiv`: the bijection of the vertices of a face of
   a face of a cell with those of the face of the cell at the same stratum.
+* `SymplecticGeometry.PLCell.Iso.ofVertexEquiv`: the isomorphism of cells given by an
+  equivalence of vertices and an order isomorphism of strata that match the subcomplexes.
 
 ## Main results
 
@@ -252,6 +262,75 @@ theorem faceOrderIso_carrier (x : X) :
   exact (support_e_symm_apply_eq_map (φ := e.toEmbedding) f he x).symm
 
 end FaceOrderIso
+
+section OfVertexEquiv
+
+variable (g : X.triangulation.ι ≃ Y.triangulation.ι) (h : X.Idx ≃o Y.Idx)
+  (hg : ∀ s σ, σ.map g.toEmbedding ∈ Y.subcomplex (h s) ↔ σ ∈ X.subcomplex s)
+
+include hg
+
+/-- If an equivalence of vertices `g` matches the subcomplexes of the strata along an order
+isomorphism `h`, it maps the triangulating complex of `X` onto that of `Y`. -/
+theorem map_triangulation_K_eq_of_vertexEquiv :
+    X.triangulation.K.toPreAbstractSimplicialComplex.map g.toEmbedding =
+      Y.triangulation.K.toPreAbstractSimplicialComplex := by
+  refine SetLike.ext fun σ => ?_
+  obtain ⟨τ, rfl⟩ : ∃ τ, τ.map g.toEmbedding = σ :=
+    ⟨σ.map g.symm.toEmbedding, by simp [Finset.map_map]⟩
+  rw [← Y.subcomplex_top, ← h.map_top, hg, X.subcomplex_top, Finset.map_eq_image]
+  exact PreAbstractSimplicialComplex.image_mem_map_iff g.injective
+
+/-- The homeomorphism of `ofVertexEquiv`: through the triangulations, it pushes barycentric
+coordinates forward along `g`. -/
+private noncomputable def vertexEquivHomeomorph : X ≃ₜ Y :=
+  X.triangulation.e.symm.trans
+    ((X.triangulation.K.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph
+      (R := Y.triangulation.K.toPreAbstractSimplicialComplex) g.toEmbedding
+      (map_triangulation_K_eq_of_vertexEquiv g h hg) rfl le_rfl).trans
+    ((Homeomorph.subtypeUnivEquiv (support_mem _)).trans Y.triangulation.e))
+
+private theorem e_symm_vertexEquivHomeomorph_apply_val (x : X) :
+    (Y.triangulation.e.symm (vertexEquivHomeomorph g h hg x)).val =
+      Finsupp.mapDomain g (X.triangulation.e.symm x).val := by
+  simp only [vertexEquivHomeomorph, Homeomorph.trans_apply, Homeomorph.symm_apply_apply,
+    Homeomorph.subtypeUnivEquiv_apply]
+  exact PreAbstractSimplicialComplex.realizationRelabelingHomeomorph_val _ _ _ _ _ _
+
+/-- The isomorphism of cells given by an equivalence of vertices `g` and an order isomorphism
+of strata `h` such that `g` maps a finite set of vertices into the subcomplex of `h s` exactly
+when the set lies in the subcomplex of `s`: in barycentric coordinates it pushes the weights
+forward along `g` (`SymplecticGeometry.PLCell.Iso.e_symm_ofVertexEquiv_apply_val`). -/
+noncomputable def ofVertexEquiv : X ⟶ Y where
+  toPLHomeomorph :=
+    { toHomeomorph := vertexEquivHomeomorph g h hg
+      isPLMap := OrderedTriangulation.isPLMap_of_mapDomain g fun y => by
+        rw [e_symm_vertexEquivHomeomorph_apply_val, Homeomorph.symm_apply_apply] }
+  idxIso := h
+  stratum_apply' x := by
+    refine eq_of_forall_ge_iff fun t => ?_
+    obtain ⟨s, rfl⟩ := h.surjective t
+    rw [h.le_iff_le, Y.stratum_le_iff_support_mem, X.stratum_le_iff_support_mem, ← hg s]
+    -- The point of the piecewise-linear homeomorphism is that of `vertexEquivHomeomorph`.
+    change (Y.triangulation.e.symm (vertexEquivHomeomorph g h hg x)).val.support ∈ _ ↔ _
+    rw [e_symm_vertexEquivHomeomorph_apply_val,
+      Finsupp.mapDomain_support_of_injective g.injective, Finset.map_eq_image,
+      Equiv.coe_toEmbedding]
+
+/-- The isomorphism of cells `ofVertexEquiv g h hg` pushes barycentric coordinates forward
+along `g`. -/
+theorem e_symm_ofVertexEquiv_apply_val (x : X) :
+    (Y.triangulation.e.symm (ofVertexEquiv g h hg x)).val =
+      Finsupp.mapDomain g (X.triangulation.e.symm x).val :=
+  -- The point of `ofVertexEquiv g h hg x` is that of `vertexEquivHomeomorph` by definition.
+  e_symm_vertexEquivHomeomorph_apply_val g h hg x
+
+/-- The order isomorphism of strata of `ofVertexEquiv g h hg` is `h`. -/
+@[simp]
+theorem idxIso_ofVertexEquiv : Iso.idxIso (ofVertexEquiv g h hg) = h :=
+  (rfl)
+
+end OfVertexEquiv
 
 end Iso
 
