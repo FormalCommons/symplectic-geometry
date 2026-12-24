@@ -617,7 +617,7 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
   isomorphisms of cells; the differential sums over the codimension-one
   faces, through the face identifications of `Y` and the incidence signs
   `PLCell.incidence`; relative chains; the cross product
-  `MFSet.chains_prod` (in `ChainModel/MFSet/Chains/CrossProduct.lean`),
+  `MFSet.chainsProd` (in `ChainModel/MFSet/Chains/CrossProduct.lean`),
   and its associativity and symmetry, stated after
   pushing forward along the associator and the symmetry of MF-sets, built
   from `PLCell.prodAssoc`, `PLCell.prodComm` and the transport of
