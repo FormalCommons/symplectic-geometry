@@ -20,10 +20,11 @@ Tau Ceti's `TauCeti.DomainDependentHomSection I M IP P n` are `Cⁿ` sections ov
 along a moving point of `P × M`, with the value read in a fixed trivialization of the tangent
 bundle of `M`:
 
-* `TauCeti.DomainDependentHomSection.contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp`:
+* `TauCeti.DomainDependentHomSection.contMDiffAt_inCoordinates_tangentHom_comp`:
   for `b : N → P × M` that is `Cⁿ` at `p₀`, a moving point `zf : N → Q` and linear maps
-  `D p : T_{zf p} Q → T_{(b p).1} P` that are `Cⁿ` at `p₀` in tangent coordinates, the map
-  `p ↦ T_{q₀}((b p).2) ∘ A (b p) ∘ D p ∘ S(zf p)` is `Cⁿ` at `p₀`, where `T_{q₀}` is the
+  `D p : T_{zf p} Q → T_{(b p).1} P` that are `Cⁿ` at `p₀` in tangent coordinates, the reading
+  `ContinuousLinearMap.inCoordinates` of `A (b p) ∘ D p`, which is
+  `p ↦ T_{q₀}((b p).2) ∘ A (b p) ∘ D p ∘ S(zf p)`, is `Cⁿ` at `p₀`, where `T_{q₀}` is the
   trivialization at `q₀`, `S` is the inverse of the trivialization of `TQ` at `zf p₀`, and
   `(b p₀).2` lies in the chart source at `q₀`.
 * `TauCeti.DomainDependentHomSection.contMDiffOn_continuousLinearMapAt_comp_tangentHom`: its
@@ -108,12 +109,12 @@ noncomputable example : AddCommMonoid (DomainDependentHomSection I M IP P n) := 
 /-- A `Cⁿ` section `A` over `P × M` of the bundle of linear maps `T_x P → T_y M`, read along a
 moving base point `b p` of `P × M` and composed on the domain side with linear maps
 `D p : T_{zf p} Q → T_{(b p).1} P` from the tangent spaces along a moving point `zf p` of `Q`, is
-`Cⁿ` at `p₀` when `b` and `D` are, `D` in tangent coordinates. The value at `p` is read on the
-source in the trivialization of the tangent bundle of `Q` at `zf p₀`, and on the target in the
-trivialization of the tangent bundle of `M` at `q₀`, which is the derivative of the extended chart
-at `q₀` on its source (`TangentBundle.continuousLinearMapAt_trivializationAt`); `(b p₀).2` lies in
-that source. -/
-theorem contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp
+`Cⁿ` at `p₀` when `b` and `D` are, `D` in tangent coordinates. The value `A (b p) ∘ D p` is read
+with `ContinuousLinearMap.inCoordinates`: on the source in the trivialization of the tangent
+bundle of `Q` at `zf p₀`, and on the target in the trivialization of the tangent bundle of `M` at
+`q₀`, which is the derivative of the extended chart at `q₀` on its source
+(`TangentBundle.continuousLinearMapAt_trivializationAt`); `(b p₀).2` lies in that source. -/
+theorem contMDiffAt_inCoordinates_tangentHom_comp
     (A : DomainDependentHomSection I M IP P n) {b : N → P × M} {zf : N → Q}
     {D : ∀ p, TangentSpace IQ (zf p) →L[ℝ] TangentSpace IP (b p).1} {p₀ : N} {q₀ : M}
     (hb : ContMDiffAt IN (IP.prod I) n b p₀)
@@ -121,9 +122,8 @@ theorem contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp
       (inTangentCoordinates IQ IP zf (fun p ↦ (b p).1) D p₀) p₀)
     (hq : (b p₀).2 ∈ (chartAt H q₀).source) :
     ContMDiffAt (M' := EQ →L[ℝ] E) IN 𝓘(ℝ, EQ →L[ℝ] E) n
-      (fun p ↦ ((trivializationAt E (TangentSpace I) q₀).continuousLinearMapAt ℝ (b p).2).comp
-        ((A.tangentHom (b p)).comp ((D p).comp
-          ((trivializationAt EQ (TangentSpace IQ) (zf p₀)).symmL ℝ (zf p))))) p₀ := by
+      (fun p ↦ ContinuousLinearMap.inCoordinates EQ (TangentSpace IQ) E (TangentSpace I)
+        (zf p₀) (zf p) q₀ (b p).2 (A.tangentHom (b p) ∘L D p)) p₀ := by
   set Tx := trivializationAt EP (TangentSpace IP) (b p₀).1
   -- The reading of `A` at `b p` in the coordinates at `((b p₀).1, q₀)`, after `D p` in tangent
   -- coordinates.
@@ -146,7 +146,7 @@ theorem contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp
 point `x` of `P` and read in the trivialization of the tangent bundle of `M` at `y₀`, is `Cⁿ` on
 the chart source at `y₀`. On that set the trivialization is the derivative of the extended chart
 at `y₀` (`TangentBundle.continuousLinearMapAt_trivializationAt`). It is the case `b = (x, ·)`,
-`zf = x`, `D = id` of `contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp`, where the inverse
+`zf = x`, `D = id` of `contMDiffAt_inCoordinates_tangentHom_comp`, where the inverse
 of the trivialization at `x`, taken over `x` itself, is the identity
 (`ContinuousLinearMap.inCoordinates_tangentSpace_source_self`). -/
 theorem contMDiffOn_continuousLinearMapAt_comp_tangentHom
@@ -160,16 +160,13 @@ theorem contMDiffOn_continuousLinearMapAt_comp_tangentHom
       (fun y : M ↦ (x, y).1) (fun _ ↦ ContinuousLinearMap.id ℝ (TangentSpace IP x)) y) y := by
     simp +unfoldPartialApp only [inTangentCoordinates]
     exact contMDiffAt_const
-  have h := A.contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp
+  have h := A.contMDiffAt_inCoordinates_tangentHom_comp
     (contMDiffAt_const.prodMk contMDiffAt_id) hD hy
   refine (h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun y' ↦ ?_)).contMDiffWithinAt
   -- The source change, the inverse of the trivialization at `x` taken over `x`, is the identity.
-  have h' := ContinuousLinearMap.inCoordinates_tangentSpace_source_self (I := IP) (F' := E) x y₀ y'
-    (A.tangentHom (x, y'))
-  rw [ContinuousLinearMap.inCoordinates] at h'
   dsimp only [id]
-  simp only [ContinuousLinearMap.id_comp]
-  exact h'.symm
+  rw [ContinuousLinearMap.comp_id]
+  exact (ContinuousLinearMap.inCoordinates_tangentSpace_source_self IP x y₀ y' _).symm
 
 section OfTotalSpace
 
