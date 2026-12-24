@@ -99,21 +99,22 @@ theorem deriv_simplexCoord_flowLine (z : x.domain.punctured) :
 
 /-- **The velocity of the displacement of a variation.** At a point `z` of the punctured domain,
 the displacement `v.displacement z` has velocity at `0` the pair of the velocity of
-`τ ↦ v.u τ z`, read as a vector of `E`, and
+`τ ↦ v.u τ z` (`Variation.mapVariation`), read as a vector of `E`, and
 `x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) z (deriv v.c 0)`. -/
 theorem hasDerivAt_displacement_simplexCoordDeriv (z : x.domain.punctured) :
     HasDerivAt (v.displacement z)
-      ((mfderiv 𝓘(ℝ) I (fun τ ↦ v.u τ z) 0 : ℝ →L[ℝ] E) 1,
+      (v.mapVariation z,
         x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) z (deriv v.c 0)) 0 := by
   rw [← v.deriv_simplexCoord_flowLine]
   exact v.hasDerivAt_displacement z
 
 /-- The velocity at `0` of the displacement of a variation at `z`, as a derivative of a map
-between manifolds, is the pair of the velocity of `τ ↦ v.u τ z`, read as a vector of `E`, and
+between manifolds, is the pair of the variation of `v.u` at `z` (`Variation.mapVariation`), read
+as a vector of `E`, and
 `x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) z (deriv v.c 0)`. -/
 theorem mfderiv_displacement_apply_one (z : x.domain.punctured) :
     mfderiv 𝓘(ℝ) 𝓘(ℝ, E × (Fin n → ℝ)) (v.displacement z) 0 1 =
-      ((mfderiv 𝓘(ℝ) I (fun τ ↦ v.u τ z) 0 : ℝ →L[ℝ] E) 1,
+      (v.mapVariation z,
         x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) z (deriv v.c 0)) := by
   rw [mfderiv_eq_fderiv, (v.hasDerivAt_displacement_simplexCoordDeriv z).hasFDerivAt.fderiv]
   simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
