@@ -270,10 +270,8 @@ theorem pullback_map_sliceOrientationSheafIso_fstSlice_comp
     letI := (𝒜.isNormalCoordinate_regLocusSlice hJK).chartedSpace
     letI := (𝒜.isNormalCoordinate_fstSlice_regLocusSplitTrace hIJ hJK).chartedSpace
     letI := (𝒜.isNormalCoordinate_regLocusSlice_regLocusSplitTrace hIJ hJK).chartedSpace
-    have hψ₁ : TopCat.ofHom ψ₁ ≫ TopCat.ofHom i₂ = TopCat.ofHom j ≫ TopCat.ofHom g₁ := by
-      dsimp only [ψ₁, i₂, g₁, j]
-      rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
-        𝒜.regLocusSplitTraceToFstSlice_comp_regLocusSliceToRegLocusSplitTrace hIJ hJK]
+    have hψ₁ : TopCat.ofHom ψ₁ ≫ TopCat.ofHom i₂ = TopCat.ofHom j ≫ TopCat.ofHom g₁ :=
+      (𝒜.ofHom_regLocusSliceToRegLocusSplitTrace_comp_regLocusSplitTraceToFstSlice hIJ hJK).symm
     (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom ψ₁)).map
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom i₂)).map
           (h.isNormalCoordinate_fstSlice.sliceOrientationSheafIso k).hom) ≫
@@ -434,11 +432,8 @@ theorem pullback_map_sliceOrientationSheafIso_sndSlice_comp
         ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom ψ₁)
             (g := TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice))
             (h := TopCat.ofHom j ≫ TopCat.ofHom g₁)
-            (by
-              dsimp only [ψ₁, g₁, j]
-              rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
-                𝒜.regLocusSplitTraceToFstSlice_comp_regLocusSliceToRegLocusSplitTrace hIJ hJK]
-            )).hom.app
+            (𝒜.ofHom_regLocusSliceToRegLocusSplitTrace_comp_regLocusSplitTraceToFstSlice
+              hIJ hJK).symm).hom.app
             (orientationSheaf k h.fstSlice
               (𝓘(ℝ, ((α : ↥(J \ I)) → E α)).prod
                 (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)))) ≫
@@ -467,12 +462,8 @@ theorem pullback_map_sliceOrientationSheafIso_sndSlice_comp
             (g := TopCat.ofHom (ContinuousMap.subtypeVal
               (𝒜.regLocusSliceFootprint hJK ⁻¹' 𝒜.regLocusSlice hIJ)))
             (h := TopCat.ofHom j ≫ TopCat.ofHom g₂)
-            (by
-              dsimp only [ψ₁, ψ₂, g₁, g₂, j]
-              rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
-                ← 𝒜.restrictPreimage_comp_regLocusSliceFootprintSplitTraceHomeomorph hIJ hJK,
-                ← 𝒜.subtypeVal_comp_regLocusSliceFootprintSplitTraceHomeomorph hIJ hJK]
-              rfl)).inv.app
+            (𝒜.ofHom_regLocusSliceToRegLocusSplitTrace_comp_regLocusSplitTraceToRegLocusSlice
+              hIJ hJK).symm).inv.app
             (orientationSheaf k (𝒜.regLocusSlice hJK)
               (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim J)))) ≫
       (TopCat.Sheaf.pullbackSheafComposeIso
