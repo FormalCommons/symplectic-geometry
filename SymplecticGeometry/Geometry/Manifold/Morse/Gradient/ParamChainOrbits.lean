@@ -12,7 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainReco
 
 A chain `c` of `SymplecticGeometry.BoxChainData.pieceChains` whose pieces either stay on one orbit
 or break at the critical point of their box runs along a broken trajectory between its ends `xs'`
-and `ye'` (`BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains`). This
+and `ye'` (`BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_runsAlongBroken`). This
 file shows that this broken trajectory is determined by the orbits of the chain: on a level
 strictly between `f ye'` and `f xs'` that is not a critical value, the orbits of the chain have at
 most one point. So a broken trajectory from `xs'` to `ye'` whose points all lie on these orbits is
@@ -31,7 +31,7 @@ the record `SymplecticGeometry.BoxChainData.chainLevelPoints` of the chain.
   points lie in `BoxChainData.chainOrbits c`.
 
 The first moves both points into the orbits of the chain with its broken ends replaced
-(`SymplecticGeometry.BoxChainData.mem_chainOrbits_replaceEnds_of_mem_pieceChains`), which runs
+(`SymplecticGeometry.BoxChainData.mem_chainOrbits_replaceEnds_of_followsFlow`), which runs
 along a broken trajectory from `xs'` to `ye'`, and two points of those orbits on such a level are
 equal (`SymplecticGeometry.BoxChainData.eq_of_mem_chainOrbits_of_apply_eq`).
 
@@ -61,7 +61,7 @@ variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (D : BoxChainData g hf) {n 
 
 /-- **The orbits of a chain meet a level between its ends at most once.** Let `c` be a chain
 through `n + 1` boxes along any piece sets (`BoxChainData.pieceChains`), under the hypotheses of
-`BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains`: its boxes sit at
+`BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_runsAlongBroken`: its boxes sit at
 critical points, its pieces of nonzero box parameter are pieces of their boxes, its pieces of box
 parameter `0` break at the critical point of their box, and it starts in the unstable set of `xs`
 unless it is broken at its first box (`bs`) and ends in the stable set of `ye` unless it is broken
@@ -80,16 +80,16 @@ theorem eq_of_mem_chainOrbits_of_apply_eq_of_mem_pieceChains (hΦ : D.ReadsFlow)
     m = m' := by
   -- Both points lie on the orbits of the chain with its broken ends replaced, which runs along a
   -- broken trajectory from `xs'` to `ye'`.
-  exact D.eq_of_mem_chainOrbits_of_apply_eq
-    (hrun.replaceEnds_spec hΦ (D.followsFlow_of_mem_pieceChains hc) hcrit) hvc
-    (D.mem_chainOrbits_replaceEnds_of_mem_pieceChains hc hrun.entrance_zero_mem_stableSet
+  have hT := D.followsFlow_of_mem_pieceChains hc
+  exact D.eq_of_mem_chainOrbits_of_apply_eq (hrun.replaceEnds_spec hΦ hT hcrit) hvc
+    (D.mem_chainOrbits_replaceEnds_of_followsFlow hT hrun.entrance_zero_mem_stableSet
       hrun.exit_last_mem_unstableSet hm (by rwa [hfm]))
-    (D.mem_chainOrbits_replaceEnds_of_mem_pieceChains hc hrun.entrance_zero_mem_stableSet
+    (D.mem_chainOrbits_replaceEnds_of_followsFlow hT hrun.entrance_zero_mem_stableSet
       hrun.exit_last_mem_unstableSet hm' (by rwa [hfm'])) hfm hfm'
 
 /-- **A family on the orbits of a chain on the levels is its record.** Let `c` be a chain through
 `n + 1` boxes under the hypotheses of
-`BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains`, between its ends
+`BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_runsAlongBroken`, between its ends
 `xs'` (`D.c 1` if `bs`, `xs` otherwise) and `ye'` (`D.c (n + 1)` if `be`, `ye` otherwise), with no
 level of `lv` strictly between `f ye'` and `f xs'` a critical value of `f`. If `u` is a family of
 points of `BoxChainData.chainOrbits c` indexed by these levels, with `u i` on the level `lv i`,
@@ -111,7 +111,7 @@ theorem chainLevelPoints_eq_of_forall_mem_chainOrbits (hΦ : D.ReadsFlow)
 
 /-- **A broken trajectory along the orbits of a chain is its record.** Let `c` be a chain through
 `n + 1` boxes under the hypotheses of
-`BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains`, between its ends
+`BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_runsAlongBroken`, between its ends
 `xs'` (`D.c 1` if `bs`, `xs` otherwise) and `ye'` (`D.c (n + 1)` if `be`, `ye` otherwise), with no
 level of `lv` strictly between `f ye'` and `f xs'` a critical value of `f`. If `u` is a point of the
 space of broken trajectories from `xs'` to `ye'` whose points all lie in
