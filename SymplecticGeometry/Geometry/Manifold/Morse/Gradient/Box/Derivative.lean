@@ -56,14 +56,14 @@ the step of the λ-lemma that follows tangent spaces, for the negative gradient 
   the derivative of the time-`t` map, `t ≥ 0`, along an orbit segment in the open box keeps
   graphs of linear maps of norm at most `L`. Both it and the next result for the stable axis
   apply `NegGradientBoxChart.mapsConeGraphs_of_forall_hasFDerivAt`, which chains the steps.
-* `NegGradientBoxChart.mapsConeGraphs_of_flowBoxEstimates_of_snd_eq_zero`: when the readings of
-  the orbit segment also lie on the stable axis `y = 0`, the derivative keeps graphs of linear maps
-  of norm at most `R`, for every `R ≥ L`, by
+* `NegGradientBoxChart.mapsConeGraphs_of_flowBoxEstimates_of_readUnstable_eq_zero`: when
+  the readings of the orbit segment also lie on the stable axis `y = 0`, the derivative keeps graphs
+  of linear maps of norm at most `R`, for every `R ≥ L`, by
   `SymplecticGeometry.BoxEstimates.mapsConeGraphs_of_hasFDerivAt_of_snd_eq_zero`.
 * `SymplecticGeometry.NegGradientBoxChart.exists_forall_mapsConeGraphs`:
   for every `σ > 0` there is such a slope bound `L ≥ σ` that works on every small box.
-* `SymplecticGeometry.NegGradientBoxChart.exists_forall_mapsConeGraphs_of_snd_eq_zero`: the same
-  for orbit segments on the stable axis, with every slope bound `R ≥ L`.
+* `SymplecticGeometry.NegGradientBoxChart.exists_forall_mapsConeGraphs_of_readUnstable_eq_zero`:
+  the same for orbit segments on the stable axis, with every slope bound `R ≥ L`.
 
 ## References
 
@@ -247,7 +247,7 @@ and on its stable axis: their unstable coordinate `B.readUnstable (φ u (B.read 
 the derivative at `B.addL x` of the time map `q ∘ φ t ∘ q.symm`, read in `B.stable × B.unstable`,
 maps the graph of every linear map `τ : B.unstable →L[ℝ] B.stable` with `‖τ‖₊ ≤ R` onto the graph
 of a linear map `τ'` with `‖τ'‖₊ ≤ R`. -/
-theorem mapsConeGraphs_of_flowBoxEstimates_of_snd_eq_zero
+theorem mapsConeGraphs_of_flowBoxEstimates_of_readUnstable_eq_zero
     {Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable} {δ : ℝ} {L R : ℝ≥0} (hLR : L ≤ R)
     {t : ℝ} (ht : 0 ≤ t) {x : B.stable × B.unstable} (hxq : B.addL x ∈ B.q.target) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -322,7 +322,7 @@ coordinate `B.readUnstable (φ u (B.read x)) = 0`, the derivative at `B.addL x` 
 `q ∘ φ t ∘ q.symm`, read in `B.stable × B.unstable`, maps the graph of every linear map
 `τ : B.unstable →L[ℝ] B.stable` with `‖τ‖₊ ≤ R` onto the graph of a linear map `τ'` with
 `‖τ'‖₊ ≤ R`. -/
-theorem exists_forall_mapsConeGraphs_of_snd_eq_zero
+theorem exists_forall_mapsConeGraphs_of_readUnstable_eq_zero
     (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
     (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c)
     (hind' : manifoldMorseIndex 𝓘(ℝ, E) f c < Module.finrank ℝ E) :
@@ -342,7 +342,7 @@ theorem exists_forall_mapsConeGraphs_of_snd_eq_zero
   obtain ⟨_, _, _, L, _, _, _, _, hσL, _, _, hev⟩ := hfwd σ hσ
   refine ⟨L, hσL, ?_⟩
   filter_upwards [hsum, hev] with δ hδ hδ' R hLR t ht x hxq hxt
-  exact B.mapsConeGraphs_of_flowBoxEstimates_of_snd_eq_zero hLR ht hxq
+  exact B.mapsConeGraphs_of_flowBoxEstimates_of_readUnstable_eq_zero hLR ht hxq
     (fun s hs ↦ hδ s ⟨by linarith [hs.1], hs.2⟩) hδ'.2.1 hxt
 
 end NegGradientBoxChart
