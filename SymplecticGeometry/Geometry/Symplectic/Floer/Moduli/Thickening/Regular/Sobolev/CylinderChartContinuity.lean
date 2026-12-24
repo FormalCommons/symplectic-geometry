@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
 public import TauCeti.Geometry.Manifold.MFDeriv.Curve
 import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Deriv.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderFrozenTerm
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderMarkDeriv
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.FlowHamiltonianDeriv

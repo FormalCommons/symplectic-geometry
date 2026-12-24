@@ -529,14 +529,10 @@ values in the continuous linear maps on `ℂ`, the model of the tangent spaces o
 def compSpherePerturbationLinearMap {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) (u : D.punctured → M)
     {v : D.V} (hv : v ∉ range D.cylinders) (z : OnePoint ℂ)
-    (T : TangentSpace I (u (D.spherePoint hv z)) →L[ℝ] G) : α.E →ₗ[ℝ] ℂ →L[ℝ] G where
-  toFun e := T ∘L LinearMap.toContinuousLinearMap (α.spherePerturbation h m e φ u hv z)
-  map_add' e e' := ContinuousLinearMap.ext fun w ↦ by
-    rw [spherePerturbation_add]
-    exact map_add T _ _
-  map_smul' c e := ContinuousLinearMap.ext fun w ↦ by
-    rw [spherePerturbation_smul]
-    exact map_smul T c _
+    (T : TangentSpace I (u (D.spherePoint hv z)) →L[ℝ] G) : α.E →ₗ[ℝ] ℂ →L[ℝ] G :=
+  (ContinuousLinearMap.compL ℝ ℂ F G T).toLinearMap ∘ₗ
+    (LinearMap.toContinuousLinearMap : (ℂ →ₗ[ℝ] F) ≃ₗ[ℝ] (ℂ →L[ℝ] F)).toLinearMap ∘ₗ
+    (α.spherePerturbationLinearMap h m φ u hv z : α.E →ₗ[ℝ] ℂ →ₗ[ℝ] F)
 
 @[simp]
 theorem compSpherePerturbationLinearMap_apply {G : Type*} [NormedAddCommGroup G]
