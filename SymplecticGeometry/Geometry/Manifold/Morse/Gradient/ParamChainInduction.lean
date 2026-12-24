@@ -77,8 +77,9 @@ by the step.
   every chain near the broken chain, with small box parameters, has a partner among the values
   of a chart of the induction: the chain with each entrance point into the boxes `1, …, k` and
   the exit point before it moved along their orbit by a small time, and the box parameters
-  changed to match. It is proved by induction on the tower: the partner of the first `k + 1`
-  pieces, from the chart before the step, is carried through box `k + 1` by
+  changed to match (`SymplecticGeometry.BoxChainData.Chains.flowMove`). It is proved by
+  induction on the tower: the partner of the first `k + 1` pieces, from the chart before the
+  step, is carried through box `k + 1` by
   `BoxChainData.IsSuccChart.exists_eq_negGradientFlow_snoc_of_snd_last_eq`, with the member
   condition from `BoxChainData.IsGluingTower.exists_forall_mem_of_mem_paramChains` and the bound
   on the exit coordinate from
@@ -788,7 +789,6 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
           ∃ y ∈ S, ∃ v ∈ closedBall (0 : (D.B k).unstable) (r k),
             P ((c.flowMove (negGradientFlow g hf) t).2.1, y, v) =
               c.flowMove (negGradientFlow g hf) t := by
-  simp only [Chains.flowMove_def]
   induction ht with
   | zero hgc hcov =>
     refine ⟨1, one_pos, fun _ ↦ univ, fun j hj ↦ absurd hj (Nat.not_lt_zero _), fun _ ↦ univ,
@@ -796,11 +796,11 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
     obtain ⟨⟨τ, y, v⟩, ⟨hτ, hy, hv⟩, rfl⟩ := hcov c hc h0
     have h1 := hgc.isParamChart.snd_fst _ ⟨hτ, hy, hv⟩
     refine ⟨0, rfl, fun _ _ ↦ rfl, fun _ ↦ by simpa using hε, ?_, y, hy, v, hv, ?_⟩ <;>
-      simp only [Pi.zero_apply, sub_self, Real.exp_zero, mul_one, Flow.map_zero_apply, h1]
-    · exact hτ
-    · exact Prod.ext rfl (Prod.ext h1 rfl)
+      rw [Chains.flowMove_zero, h1]
+    exact hτ
   | @succ w ρ₀ r T Γ k a Y _ S G P X _ A m μ γ h T₀ W _ _ _ z pr H ρ₂ r' T' δ₁' τ₁ a' T₁ ε' G' Γ'
       h₁ P' ν hprev hz hzx hs hρ₂ hρ₂r hr' ha' ha'a hε' hδ₁' hπ hπ0 hK hw hbox hread ih =>
+    simp only [Chains.flowMove_def] at ih ⊢
     have ht' := IsGluingTower.succ hprev hz hzx hs hρ₂ hρ₂r hr' ha' ha'a hε' hδ₁' hπ hπ0 hK hw
       hbox hread
     have hgc := hprev.isGluingChart
