@@ -28,7 +28,8 @@ These isomorphisms are compatible with faces of faces
 (`SymplecticGeometry.PLCell.cylinderFaceAtZeroIso_face`): for `t ≤ s`, the face at `atZero t` of
 the face of the cylinder at `atZero s` is identified with `X.face t` in the same way through the
 face of the cylinder at `atZero t` and through the face of `X` at `s`. This is one of the faces of
-`X × [0, 1]` in Pardon's description of the faces of a cylinder [Pardon2016, §8.7.2].
+`X × [0, 1]` in Pardon's description of the faces of a cylinder [Pardon2016, §8.7.1, in the
+proof of Lemma 8.7.7].
 
 ## Main definitions
 
@@ -47,7 +48,8 @@ face of the cylinder at `atZero t` and through the face of `X` at `s`. This is o
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.2
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1
+  and the proof of Lemma 8.7.7 (numbered as in arXiv:1309.2370v6)
 -/
 
 public section

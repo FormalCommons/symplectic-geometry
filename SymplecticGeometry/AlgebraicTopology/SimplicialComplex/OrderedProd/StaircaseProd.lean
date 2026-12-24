@@ -97,7 +97,7 @@ operator commutes with the relabellings of the vertices along `linearExtensionEq
 * [S. Eilenberg and J. A. Zilber, *On products of complexes*][EilenbergZilber1953],
   Amer. J. Math. 75 (1953).
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], §8.7.2 and Appendix A.7.
+  pseudo-holomorphic curves*][Pardon2016], §8.7.3 and Appendix A.7.
 -/
 
 public section

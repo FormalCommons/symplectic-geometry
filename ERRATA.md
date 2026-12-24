@@ -4072,19 +4072,19 @@ Palais1960.
   $\tilde Z\to Z$ and $\mathbb H(\mathcal X)$ from singular chains, as
   [Pardon2016, §7] does. The design of *Flow category diagrams*
   (`design/flow-category-diagrams.md`, Decision 9) states these milestones
-  for Pardon's second construction [Pardon2016, §8.7.4–8.7.5]. There, each
+  for Pardon's second construction [Pardon2016, §8.7.2–8.7.4]. There, each
   simplex of `SymplecticGeometry.FlowCategoryDiagram.resolution` also
   carries flow modules of MF-sets and $S^1$-MF-sets
   (`SymplecticGeometry.FlowChainModel`, from *Circle actions on implicit
   atlases*), and the augmented complexes use the chains of these models in
   place of singular chains. The reason is that the localization of *Circle
   actions and homology groups* needs these models, and Pardon proves it
-  only for the groups of §8.7.5. Pardon expects the two constructions to
+  only for the groups of §8.7.4. Pardon expects the two constructions to
   give canonically isomorphic groups, but does not prove it (the remark
-  at the end of §8.7.5). The library does not prove it either, so its
-  $\mathbb H(\mathcal X)$ is Pardon's group of §8.7.5. The four milestones,
+  at the end of §8.7.4). The library does not prove it either, so its
+  $\mathbb H(\mathcal X)$ is Pardon's group of §8.7.4. The four milestones,
   their hypotheses and their conclusions are otherwise the plan's.
-- **Compared with:** [Pardon2016], arXiv 1309.2370v6, §7 and §8.7.4–8.7.5.
+- **Compared with:** [Pardon2016], arXiv 1309.2370v6, §7 and §8.7.2–8.7.4.
 - **Issue:** #17336.
 
 ### Transverse counts are maps of semisimplicial sets
