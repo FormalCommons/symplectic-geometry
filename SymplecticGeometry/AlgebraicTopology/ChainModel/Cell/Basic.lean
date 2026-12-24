@@ -85,6 +85,9 @@ Products of cells, their symmetry and associator, and the faces of products are 
   facts about cells that follow from their fields `subcomplex_le` and `stratum_le_iff` alone,
   stated for any map to a preorder and any family of subcomplexes with these properties, so that
   PL triangulations of a cell share them.
+* `SymplecticGeometry.OrderedTriangulation.map_eq_of_stratum_le_iff`: two such families for the
+  same map, in two triangulations, correspond under a bijection of vertices that induces the
+  identity.
 * `SymplecticGeometry.PLCell.isStratification`: the strata of a cell form a stratification in
   the sense of `TauCeti.IsStratification`.
 * `SymplecticGeometry.PLCell.stratum_surjective`: every stratum of a cell is nonempty.
@@ -192,6 +195,35 @@ theorem apply_top_of_stratum_le_iff [OrderTop I]
   refine le_antisymm (hL ⊤) fun σ hσ => ?_
   obtain ⟨x, -, hx⟩ := t.exists_support_eq_of_stratum_le_iff h hσ
   exact (hx ⊤).mp le_top
+
+variable {t} {t' : OrderedTriangulation M} {L' : I → PreAbstractSimplicialComplex t'.ι} in
+/-- Let `t` and `t'` be ordered triangulations of `M` and `g` a bijection of their vertices that
+carries the faces of `t.K` onto those of `t'.K` and pushes the barycentric coordinates of each
+point in `t` forward to its coordinates in `t'`. If the families `L` and `L'` of subcomplexes of
+`t.K` and `t'.K` both triangulate the closed strata of the same map `stratum`, then `g` carries
+each `L s` onto `L' s`. -/
+theorem map_eq_of_stratum_le_iff (g : t.ι ≃ t'.ι)
+    (hg : t.K.toPreAbstractSimplicialComplex.map g = t'.K.toPreAbstractSimplicialComplex)
+    (hx : ∀ x, (t'.e.symm x).val = Finsupp.mapDomain g (t.e.symm x).val)
+    (hL : ∀ s, L s ≤ t.K.toPreAbstractSimplicialComplex)
+    (h : ∀ x s, stratum x ≤ s ↔
+      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
+    (hL' : ∀ s, L' s ≤ t'.K.toPreAbstractSimplicialComplex)
+    (h' : ∀ x s, stratum x ≤ s ↔
+      t'.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t'.K (L' s))
+    (s : I) : (L s).map g = L' s := by
+  classical
+  have hsupp (x : M) : (t'.e.symm x).val.support = (t.e.symm x).val.support.map g.toEmbedding := by
+    rw [hx, Finsupp.mapDomain_support_of_injective g.injective, Finset.map_eq_image,
+      Equiv.coe_toEmbedding]
+  refine SetLike.ext fun σ => ?_
+  rw [← g.symm_symm, PreAbstractSimplicialComplex.mem_map_equiv_symm_iff,
+    t.mem_iff_of_stratum_le_iff hL h, t'.mem_iff_of_stratum_le_iff hL' h', ← hg, ← g.symm_symm,
+    PreAbstractSimplicialComplex.mem_map_equiv_symm_iff]
+  refine and_congr_right fun _ => forall_congr' fun x => imp_congr_left ?_
+  rw [hsupp]
+  generalize (t.e.symm x).val.support = τ
+  constructor <;> rintro rfl <;> simp [Finset.map_map]
 
 end StratumLeIff
 
