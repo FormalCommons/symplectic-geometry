@@ -58,12 +58,14 @@ then spanned by the stratum subcomplexes of `r` below `s`, since this condition 
 family of subcomplexes of the triangulation to the subcomplexes of `r` over them
 (`OrderedTriangulation.Retriangulation.forall_mem_pseudomanifoldBoundary_subcomplexOver_iff`).
 
-These are the axioms of a cell: a retriangulation `r` triangulates a cell
-(`SymplecticGeometry.OrderedTriangulation.Retriangulation.toPLCell`) with the underlying space,
-strata and dimensions of `X`, the ordered triangulation that `r` gives, and the stratum subcomplexes
-of `r`. The identity of the underlying space is an isomorphism of cells from `X` to it
-(`SymplecticGeometry.OrderedTriangulation.Retriangulation.isoToPLCell`), since it is piecewise
-linear in both directions.
+A retriangulation `r` is a PL triangulation of `X`
+(`SymplecticGeometry.PLCell.PLTriangulation.ofRetriangulation`, in
+`ChainModel/Cell/PLTriangulation/Basic.lean`). The facts above give the pseudomanifold axioms of
+the cell that every PL triangulation triangulates
+(`SymplecticGeometry.PLCell.PLTriangulation.toPLCell`, in
+`ChainModel/Cell/PLTriangulation/ToPLCell.lean`). For `ofRetriangulation r`, that cell has the
+underlying space, strata and dimensions of `X`, the ordered triangulation that `r` gives, and the
+stratum subcomplexes of `r`.
 
 The face of `X` at `s` has its own coordinate space `(X.face s).triangulation.ι → ℝ`, indexed by
 the vertices of the subcomplex of `s`. Restricting coordinates along the inclusion of these
@@ -93,10 +95,6 @@ applied to the trivial retriangulation.
   coordinate complex.
 * `SymplecticGeometry.PLCell.stratumSubcomplex`: the simplices of a retriangulation lying in a
   closed stratum, as a subcomplex of its vertex scheme.
-* `SymplecticGeometry.OrderedTriangulation.Retriangulation.toPLCell`: the cell triangulated by a
-  retriangulation.
-* `SymplecticGeometry.OrderedTriangulation.Retriangulation.isoToPLCell`: the isomorphism of
-  cells, whose map is the identity, from a cell to the cell triangulated by a retriangulation.
 * `SymplecticGeometry.PLCell.faceComplex`: the complex induced by a retriangulation on a face,
   in the coordinates of the face.
 * `SymplecticGeometry.PLCell.mapExtendByZero`: a complex on a face, carried into the coordinates
@@ -166,7 +164,7 @@ simplex, whose vertices lie in the stratum and whose interior does not.
 
 public section
 
-open CategoryTheory Set
+open Set
 
 namespace SymplecticGeometry
 
@@ -731,98 +729,6 @@ namespace OrderedTriangulation.Retriangulation
 open PLCell
 
 variable {X : PLCell.{u}}
-
-/-! ### The cell triangulated by a retriangulation -/
-
-/-- The **cell triangulated by a retriangulation** `r` of the triangulation of a cell
-`X`: the underlying space, strata, order of the strata and dimensions of `X`, triangulated by `r`
-(`OrderedTriangulation.Retriangulation.toOrderedTriangulation`), with the stratum subcomplex of `r`
-at `s` as the subcomplex of `s`. The definition is exposed and reducible, so that the underlying
-space and the index poset are those of `X`, and the vertices those of `r` (`Vertex r.complex`), by
-definition and also for instance search and `simp`. -/
-@[expose, reducible]
-noncomputable def toPLCell (r : X.triangulation.Retriangulation) : PLCell.{u} where
-  carrier := X
-  triangulation := r.toOrderedTriangulation
-  Idx := X.Idx
-  stratum := X.stratum
-  -- The vertex type and complex of `r.toOrderedTriangulation` are `Vertex r.complex` and
-  -- `Vertex.vertexScheme r.complex` by definition, so the fields below are stated for these.
-  subcomplex := stratumSubcomplex r
-  subcomplex_le := stratumSubcomplex_le r
-  stratum_le_iff x s := by
-    rw [X.stratum_le_iff x s, stratumSubcomplex_eq_subcomplexOver,
-      OrderedTriangulation.Retriangulation.mem_realizationPolyhedron_subcomplexOver_iff_e_symm_mem,
-      Homeomorph.apply_symm_apply]
-  closure_preimage_singleton := X.closure_preimage_singleton
-  dim := X.dim
-  isPseudomanifold := isPseudomanifold_stratumSubcomplex r
-  mem_pseudomanifoldBoundary_iff s _ := mem_pseudomanifoldBoundary_stratumSubcomplex_iff r s
-
-section ToPLCell
-
-variable (r : X.triangulation.Retriangulation)
-
-/-- The cell triangulated by a retriangulation `r` is triangulated by `r`. -/
-theorem toPLCell_triangulation :
-    r.toPLCell.triangulation = r.toOrderedTriangulation :=
-  (rfl)
-
-/-- A point of the cell triangulated by a retriangulation of `X` has its stratum
-in `X`. -/
-@[simp]
-theorem toPLCell_stratum (x : r.toPLCell) : r.toPLCell.stratum x = X.stratum x :=
-  (rfl)
-
-/-- The subcomplex of `s` of the cell triangulated by a retriangulation `r` is the
-stratum subcomplex of `r` at `s`. -/
-@[simp]
-theorem toPLCell_subcomplex (s : r.toPLCell.Idx) :
-    r.toPLCell.subcomplex s = stratumSubcomplex r s :=
-  (rfl)
-
-/-- The strata of the cell triangulated by a retriangulation of `X` have their
-dimensions in `X`. -/
-@[simp]
-theorem toPLCell_dim (s : r.toPLCell.Idx) : r.toPLCell.dim s = X.dim s :=
-  (rfl)
-
-/-- The isomorphism of cells from `X` to the cell triangulated by a retriangulation
-`r`: the identity of the underlying space, as the inverse of
-`OrderedTriangulation.Retriangulation.toPLHomeomorph`, and the identity of the strata. -/
-noncomputable def isoToPLCell : X ⟶ r.toPLCell where
-  toPLHomeomorph := r.toPLHomeomorph.symm
-  idxIso := OrderIso.refl X.Idx
-  stratum_apply' x := by simp
-
-/-- The piecewise-linear homeomorphism underlying the isomorphism from `X` to the cell
-triangulated by a retriangulation `r` is the inverse of the identity of the underlying
-space from `r` to the triangulation of `X`. -/
-@[simp]
-theorem isoToPLCell_toPLHomeomorph :
-    r.isoToPLCell.toPLHomeomorph = r.toPLHomeomorph.symm :=
-  (rfl)
-
-/-- The isomorphism from `X` to the cell triangulated by a retriangulation maps a point
-to itself. -/
-@[simp]
-theorem isoToPLCell_apply (x : X) : r.isoToPLCell x = x := by
-  rw [← Iso.coe_toPLHomeomorph, isoToPLCell_toPLHomeomorph,
-    OrderedTriangulation.Retriangulation.coe_toPLHomeomorph_symm, id]
-
-/-- The inverse of the isomorphism from `X` to the cell triangulated by a
-retriangulation maps a point to itself. -/
-@[simp]
-theorem inv_isoToPLCell_apply (x : X) : inv r.isoToPLCell x = x := by
-  simpa using IsIso.hom_inv_id_apply r.isoToPLCell x
-
-/-- The isomorphism from `X` to the cell triangulated by a retriangulation maps the
-stratum of index `s` to that of index `s`. -/
-@[simp]
-theorem isoToPLCell_idxIso : r.isoToPLCell.idxIso = OrderIso.refl X.Idx :=
-  (rfl)
-
-end ToPLCell
 
 /-- The **retriangulation induced on a face** by a retriangulation `r`: the complex `X.faceComplex r
 s`, with its vertices ordered as their extensions by zero are ordered among the vertices of `r`. -/
