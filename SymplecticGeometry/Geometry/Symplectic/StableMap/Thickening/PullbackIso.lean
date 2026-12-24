@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Datum
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DeligneMumford
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
+import SymplecticGeometry.Topology.VectorBundle.Coordinates
 
 /-!
 # The pullback of a relative form along an unfolding of a chart
@@ -56,7 +57,7 @@ function of the position `y` of the marks, the point `z` of the normalization of
   the differential of the lift along `w.iso y`, which is smooth in tangent coordinates
   (`CurveChart.Unfolding.contMDiffAt_prod_inTangentCoordinates_mfderiv_normalizationLift_iso`);
   such a composite is smooth by
-  `TauCeti.DomainDependentHomSection.contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp`.
+  `TauCeti.DomainDependentHomSection.contMDiffAt_inCoordinates_tangentHom_comp`.
   The proof follows the one in the target point alone,
   `SymplecticGeometry.CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback`. At a fixed
   point it gives smoothness in `(y, q)` at every point, flag points included, where the
@@ -266,7 +267,7 @@ theorem contMDiffAt_inTangentCoordinatesL_pullback_iso
       (inTangentCoordinates 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
         (fun p ↦ p.2.1) L D₀ p₀) p₀ :=
     (w.contMDiffAt_prod_inTangentCoordinates_mfderiv_normalizationLift_iso hz y₀).comp p₀ hπ
-  have hR := DomainDependentHomSection.contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp A
+  have hR := DomainDependentHomSection.contMDiffAt_inCoordinates_tangentHom_comp A
     (IQ := 𝓘(ℝ, ℂ)) (zf := fun p ↦ p.2.1) (b := fun p ↦ (L p, p.2.2)) (D := D₀)
     (hL.prodMk contMDiffAt_snd.snd) hD hq₁
   have hflag : ∀ᶠ p : w.U × (Σ i, (c.fibre b).X i) × M in 𝓝 p₀,
@@ -292,9 +293,7 @@ theorem contMDiffAt_inTangentCoordinatesL_pullback_iso
     refine (CurveChart.pullback_apply ..).trans ?_
     rw [← AuxiliaryIso.coe_toIso (w.iso y)]
     exact (hy _).trans (congrArg (A.tangentHom (L (y, z, q), q)) hV)
-  rw [inTangentCoordinatesL_apply]
-  -- Both sides are the trivialization at `q₀` applied to `hP`'s two sides, the right one through
-  -- the compositions of continuous linear maps.
+  rw [inTangentCoordinatesL_apply, ContinuousLinearMap.inCoordinates_apply]
   exact congrArg _ hP
 
 /-- **The pullback along an unfolding is smooth in the marks and the target point.** For every
