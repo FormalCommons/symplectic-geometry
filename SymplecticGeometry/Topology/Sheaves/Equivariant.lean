@@ -694,6 +694,11 @@ def invariantPushforwardIsoOfEq {p₁ p₂ : Y ⟶ X} (hp₁ : ∀ g y, p₁ (ρ
     e.invariantPushforward p₁ hp₁ ≅ e.invariantPushforward p₂ hp₂ :=
   eqToIso (by subst h; rfl)
 
+theorem invariantPushforwardIsoOfEq_def {p₁ p₂ : Y ⟶ X} (hp₁ : ∀ g y, p₁ (ρ g y) = p₁ y)
+    (hp₂ : ∀ g y, p₂ (ρ g y) = p₂ y) (h : p₁ = p₂) :
+    e.invariantPushforwardIsoOfEq hp₁ hp₂ h = eqToIso (by subst h; rfl) :=
+  (rfl)
+
 /-- The inverse of `invariantPushforwardIsoOfEq` for `p₁ = p₂` is the isomorphism for
 `p₂ = p₁`. -/
 @[simp]
@@ -702,7 +707,7 @@ theorem invariantPushforwardIsoOfEq_symm {p₁ p₂ : Y ⟶ X} (hp₁ : ∀ g y,
     (e.invariantPushforwardIsoOfEq hp₁ hp₂ h).symm = e.invariantPushforwardIsoOfEq hp₂ hp₁ h.symm :=
   by
   subst h
-  rfl
+  simp [invariantPushforwardIsoOfEq_def]
 
 /-- Read in `invariantSubmodule`, the isomorphism `invariantPushforwardIsoOfEq` for `p₁ = p₂` maps
 an invariant section over `U` to the same section of `F`, restricted along the equality
@@ -717,7 +722,7 @@ theorem coe_invariantPushforwardObjEquiv_invariantPushforwardIsoOfEq_hom_app_app
       F.obj.map (eqToHom (by rw [h]))
         ((e.invariantPushforwardObjEquiv p₁ hp₁ U) s : F.obj.obj (op ((Opens.map p₁).obj U))) := by
   subst h
-  simp [invariantPushforwardIsoOfEq]
+  simp [invariantPushforwardIsoOfEq_def]
 
 /-- For the trivial action and its trivial equivariant structure, the sheaf of invariant sections
 of `p_* F` is `p_* F` itself. -/
