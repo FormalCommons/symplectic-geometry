@@ -717,8 +717,8 @@ second action or grading of a cap: the action is read off Tau Ceti's
   `grading_eq_sub_grading_toCappedOrbit`, which tie the two definitions above
   to Tau Ceti's on the capped orbits that Tau Ceti has.
 
-Together with `Simplex/Basic.lean` this gives the *orbits* clause of `4CBV7`: the
-generators over the vertex `(J_i, H_i)` of a simplex are `DiscCappedOrbit H_i`.
+With `Simplex/Basic.lean`, `Generators.lean` gives the *orbits* clause of `4CBV7`:
+the generators over the vertex `(J_i, H_i)` of a simplex are `LoopCappedOrbit R H_i c`.
 Issues: one for `DiscClass` and `DiscCappedOrbit` with the action of $\pi$; one
 for the action, the grading and the normalization.
 

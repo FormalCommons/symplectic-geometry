@@ -432,9 +432,9 @@ variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
 
 /-- A class of marked thickened trajectories with `r'` extra marks has at least three marks
 (`MarkedPreTrajectory.three_le_card`). -/
-theorem three_le_card (c : markedThickenedModuli σ p q β h 𝔰 A r') :
+theorem three_le_card (χ : markedThickenedModuli σ p q β h 𝔰 A r') :
     3 ≤ Fintype.card (Fin 2 ⊕ Fin r') := by
-  induction c using Groupoid.IsoClasses.ind with
+  induction χ using Groupoid.IsoClasses.ind with
   | h x => exact x.toMarkedPreTrajectory.three_le_card
 
 end markedThickenedModuli
@@ -498,12 +498,12 @@ theorem coe_graph :
           x.toMarkedPreTrajectory.graph :=
   TopologicalSpace.NonemptyCompacts.coe_map _ _
 
-/-- **The points of the graph.** A point `(c, y, v)` lies in the graph of a marked thickened
-trajectory exactly when `(c, y)` lies in the graph of its marked pre-trajectory and `v = e`. -/
+/-- **The points of the graph.** A point `(χ, y, v)` lies in the graph of a marked thickened
+trajectory exactly when `(χ, y)` lies in the graph of its marked pre-trajectory and `v = e`. -/
 @[simp]
-theorem mem_graph_iff {c : StableCurve.Moduli (Option (Fin 2 ⊕ Fin r'))}
+theorem mem_graph_iff {χ : StableCurve.Moduli (Option (Fin 2 ⊕ Fin r'))}
     {y : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)} {v : (α : A) → α.val.2.E} :
-    (c, y, v) ∈ x.graph ↔ (c, y) ∈ x.toMarkedPreTrajectory.graph ∧ v = x.e := by
+    (χ, y, v) ∈ x.graph ↔ (χ, y) ∈ x.toMarkedPreTrajectory.graph ∧ v = x.e := by
   rw [← SetLike.mem_coe, coe_graph]
   constructor
   · rintro ⟨⟨c', y'⟩, hc, he⟩
@@ -511,7 +511,7 @@ theorem mem_graph_iff {c : StableCurve.Moduli (Option (Fin 2 ⊕ Fin r'))}
     obtain ⟨rfl, rfl, rfl⟩ := he
     exact ⟨hc, rfl⟩
   · rintro ⟨hc, rfl⟩
-    exact ⟨(c, y), hc, rfl⟩
+    exact ⟨(χ, y), hc, rfl⟩
 
 namespace Iso
 
@@ -887,11 +887,11 @@ theorem obsVector_mk (x : MarkedThickenedTrajectory σ p q β h 𝔰 A r') :
 
 /-- Every point of the compact set of the graph of a class has the vectors of the obstruction
 spaces of the class as its last component. -/
-theorem snd_snd_eq_obsVector_of_mem_graph {c : markedThickenedModuli σ p q β h 𝔰 A r'}
+theorem snd_snd_eq_obsVector_of_mem_graph {χ : markedThickenedModuli σ p q β h 𝔰 A r'}
     {z : StableCurve.Moduli (Option (Fin 2 ⊕ Fin r')) ×
       (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × ((α : A) → α.val.2.E)}
-    (hz : z ∈ (graph c).2) : z.2.2 = obsVector c := by
-  induction c using ind with | h x => ?_
+    (hz : z ∈ (graph χ).2) : z.2.2 = obsVector χ := by
+  induction χ using ind with | h x => ?_
   obtain ⟨d, y, v⟩ := z
   rw [graph_mk, MarkedThickenedTrajectory.mem_graph_iff] at hz
   rw [obsVector_mk, hz.2]
@@ -899,9 +899,9 @@ theorem snd_snd_eq_obsVector_of_mem_graph {c : markedThickenedModuli σ p q β h
 /-- **The compact set of the graph of a class** is its projection to the universal curve and
 `M × S¹ × Δⁿ`, with the vectors of the obstruction spaces of the class added to each point
 (`snd_snd_eq_obsVector_of_mem_graph`). -/
-theorem graph_snd_eq_map_obsVector (c : markedThickenedModuli σ p q β h 𝔰 A r') :
-    (graph c).2 = ((graph c).2.map (fun z ↦ (z.1, z.2.1)) (by fun_prop)).map
-      (fun z ↦ (z.1, z.2, obsVector c)) (by fun_prop) := by
+theorem graph_snd_eq_map_obsVector (χ : markedThickenedModuli σ p q β h 𝔰 A r') :
+    (graph χ).2 = ((graph χ).2.map (fun z ↦ (z.1, z.2.1)) (by fun_prop)).map
+      (fun z ↦ (z.1, z.2, obsVector χ)) (by fun_prop) := by
   refine TopologicalSpace.NonemptyCompacts.ext ?_
   rw [TopologicalSpace.NonemptyCompacts.coe_map, TopologicalSpace.NonemptyCompacts.coe_map,
     image_image]
@@ -918,16 +918,16 @@ theorem continuous_obsVector :
     (continuous_snd.comp continuous_graph) (continuous_snd.comp continuous_snd)
     fun _ _ hz ↦ snd_snd_eq_obsVector_of_mem_graph hz
 
-/-- **The graph of `γ • c`**: its labels are those of `c` composed with `γ⁻¹` on the extra marks
-of each datum, and its compact set is that of `c` moved by the representation `ρ (γ α)` on the
+/-- **The graph of `γ • χ`**: its labels are those of `χ` composed with `γ⁻¹` on the extra marks
+of each datum, and its compact set is that of `χ` moved by the representation `ρ (γ α)` on the
 obstruction space of each datum `α` (`MarkedThickenedTrajectory.graph_smul`). -/
 theorem graph_smul (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (c : markedThickenedModuli σ p q β h 𝔰 A r') :
-    graph (γ • c) = ((fun l ↦ (graph c).1 ⟨l.1, (γ l.1).symm l.2⟩),
-      (graph c).2.map (Prod.map id (Prod.map id
+    (χ : markedThickenedModuli σ p q β h 𝔰 A r') :
+    graph (γ • χ) = ((fun l ↦ (graph χ).1 ⟨l.1, (γ l.1).symm l.2⟩),
+      (graph χ).2.map (Prod.map id (Prod.map id
         ((Representation.externalPi fun α : A ↦ α.val.2.ρ).toContinuousLinearEquiv γ)))
         (by fun_prop)) := by
-  induction c using ind with
+  induction χ using ind with
   | h x =>
     rw [smul_mk, graph_mk, graph_mk, MarkedThickenedTrajectory.graph_smul]
     exact Prod.ext (funext (MarkedThickenedTrajectory.smul_pos γ x)) rfl

@@ -46,11 +46,7 @@ Chern number, a quotient of these classes; this file builds the classes with the
   spherical class is kept. It descends through `SymplecticGeometry.InducedAddTorsor.lift`, since
   carrying a cap along `F` moves a glued sphere by base-point change along the seam of `F`
   (`TauCeti.Floer.RawCap.transportAlong_vadd`), which keeps its Hurewicz class
-  (`SymplecticGeometry.hurewiczSphericalHom_homotopyGroupTransport`). For a cylinder
-  `w : ℝ × ℝ → M` whose loops converge to those of `x` and `y` at the two ends,
-  `SymplecticGeometry.Floer.DiscClass.transportCylinder` is the transport along the free homotopy
-  that `w` traces, Tau Ceti's `TauCeti.asymptoticLoopHomotopy`; a stationary cylinder gives the
-  identity.
+  (`SymplecticGeometry.hurewiczSphericalHom_homotopyGroupTransport`).
 * **Classes of cylinders from a constant loop.** For a point `m`,
   `SymplecticGeometry.Floer.DiscClass.ofCylinderClass` sends the class of a cylinder `w` from the
   constant map at `m` to the loop `TauCeti.periodicSolutionLoop` of `x`, in the sense of
@@ -128,8 +124,6 @@ Chern number, a quotient of these classes; this file builds the classes with the
   orbit.
 * `SymplecticGeometry.Floer.DiscClass.transportAlong`: transport of disc classes along a free
   homotopy of loops.
-* `SymplecticGeometry.Floer.DiscClass.transportCylinder`: transport of disc classes along a
-  cylinder with asymptotic loops.
 * `SymplecticGeometry.Floer.DiscClass.ofCylinderClass`: the disc class of a class of cylinders
   from a constant loop.
 * `SymplecticGeometry.Floer.DiscClass.toOrbitCapClass`: the map to Tau Ceti's cap classes.
@@ -149,11 +143,8 @@ Chern number, a quotient of these classes; this file builds the classes with the
   class by the Hurewicz class of the sphere.
 * `SymplecticGeometry.Floer.DiscClass.exists_vadd_mk`: every disc class is a translate of the class
   of a raw cap.
-* `SymplecticGeometry.Floer.DiscClass.transportAlong_vadd`,
-  `SymplecticGeometry.Floer.DiscClass.transportCylinder_vadd`: transport commutes with the action
+* `SymplecticGeometry.Floer.DiscClass.transportAlong_vadd`: transport commutes with the action
   of the spherical classes.
-* `SymplecticGeometry.Floer.DiscClass.transportCylinder_of_forall_eq`: a stationary cylinder
-  carries every disc class to itself.
 * `SymplecticGeometry.Floer.DiscClass.ofCylinderClass_vadd`,
   `SymplecticGeometry.Floer.DiscClass.ofCylinderClass_injective`,
   `SymplecticGeometry.Floer.DiscClass.ofCylinderClass_bijective`,
@@ -362,48 +353,6 @@ theorem transportAlong_trans (F : ContinuousMap.HomotopyWith (orbitLoop x).toCon
   obtain ⟨h, D, rfl⟩ := exists_vadd_mk q
   rw [transportAlong_vadd, transportAlong_vadd, transportAlong_vadd, transportAlong_mk,
     transportAlong_mk, transportAlong_mk, RawCap.transportAlong_trans]
-
-variable {w : ℝ × ℝ → M} (hw : Continuous w) (hloop : ∀ s, w (s, 0) = w (s, 1))
-  (h₀ : ∀ t : unitInterval, Filter.Tendsto w (Filter.atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 (orbitLoop x t)))
-  (h₁ : ∀ t : unitInterval, Filter.Tendsto w (Filter.atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 (orbitLoop y t)))
-
-/-- **Carrying a disc class along a cylinder.** Let `w : ℝ × ℝ → M` be a continuous cylinder,
-`w (s, 0) = w (s, 1)`, whose loops `t ↦ w (s, t)` converge, jointly with `t`, to the loop of `x`
-as `s → -∞` and to the loop of `y` as `s → +∞`. The pair `(D, h)`, which stands for the disc
-class `D - h`, goes to the pair `(D', h)`, where `D'` is the raw cap `D` carried along the free
-homotopy of loops that `w` traces (`TauCeti.asymptoticLoopHomotopy`): the spherical class `h` is
-kept. -/
-def transportCylinder (q : DiscClass x) : DiscClass y :=
-  transportAlong (asymptoticLoopHomotopy hw hloop h₀ h₁) q
-
-theorem transportCylinder_def (q : DiscClass x) :
-    transportCylinder hw hloop h₀ h₁ q = transportAlong (asymptoticLoopHomotopy hw hloop h₀ h₁) q :=
-  (rfl)
-
-/-- Carrying the disc class of a raw cap along a cylinder gives the disc class of the raw cap
-carried along the free homotopy of loops that the cylinder traces. -/
-@[simp]
-theorem transportCylinder_mk (D : RawCap (orbitLoop x)) :
-    transportCylinder hw hloop h₀ h₁ (mk D) =
-      mk (RawCap.transportAlong (asymptoticLoopHomotopy hw hloop h₀ h₁) D) := by
-  rw [transportCylinder_def, transportAlong_mk]
-
-/-- **Carrying disc classes along a cylinder commutes with the action of the spherical
-classes.** -/
-@[simp]
-theorem transportCylinder_vadd (h : sphericalClasses M 1) (q : DiscClass x) :
-    transportCylinder hw hloop h₀ h₁ (h +ᵥ q) = h +ᵥ transportCylinder hw hloop h₀ h₁ q := by
-  rw [transportCylinder_def, transportCylinder_def, transportAlong_vadd]
-
-/-- **A stationary cylinder carries every disc class to itself**: if `w (s, t) = x t` for all `s`
-and `t`, carrying a disc class of `x` along `w` is the identity. -/
-theorem transportCylinder_of_forall_eq (h₁ : ∀ t : unitInterval,
-      Filter.Tendsto w (Filter.atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 (orbitLoop x t)))
-    (hx : ∀ s (t : unitInterval), w (s, t) = x.val t) (q : DiscClass x) :
-    transportCylinder hw hloop h₀ h₁ q = q := by
-  rw [transportCylinder_def,
-    asymptoticLoopHomotopy_eq_refl hw hloop h₀ h₁ fun s t ↦ by rw [hx, orbitLoop_apply],
-    transportAlong_refl]
 
 end transportAlong
 

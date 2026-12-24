@@ -1091,14 +1091,14 @@ theorem range_toTrajectoryModuli :
 /-- **For no data, the thickened space is the space of classes of stable trajectories broken at
 least as `𝔰`**: the map to the moduli space of trajectories is a bijection onto these classes. -/
 def equivOfEqEmpty : thickenedModuli σ p q β h 𝔰 ∅ ≃
-    {c : trajectoryModuli σ p.fst.val q.fst.val β //
-      ∃ y hy, y.toPreTrajectory.IsBrokenAtLeast 𝔰 ∧ mk y hy = c} :=
+    {χ : trajectoryModuli σ p.fst.val q.fst.val β //
+      ∃ y hy, y.toPreTrajectory.IsBrokenAtLeast 𝔰 ∧ mk y hy = χ} :=
   (Equiv.ofInjective _ toTrajectoryModuli_injective).trans
-    (Equiv.subtypeEquivRight fun c ↦ by rw [range_toTrajectoryModuli, mem_ofPred_eq])
+    (Equiv.subtypeEquivRight fun χ ↦ by rw [range_toTrajectoryModuli, mem_ofPred_eq])
 
 @[simp]
-theorem coe_equivOfEqEmpty (c : thickenedModuli σ p q β h 𝔰 ∅) :
-    (equivOfEqEmpty c : trajectoryModuli σ p.fst.val q.fst.val β) = toTrajectoryModuli c := by
+theorem coe_equivOfEqEmpty (χ : thickenedModuli σ p q β h 𝔰 ∅) :
+    (equivOfEqEmpty χ : trajectoryModuli σ p.fst.val q.fst.val β) = toTrajectoryModuli χ := by
   rw [equivOfEqEmpty, Equiv.trans_apply, Equiv.subtypeEquivRight_apply_coe, Equiv.ofInjective_apply]
 
 end thickenedModuli

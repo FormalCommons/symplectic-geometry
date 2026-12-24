@@ -158,34 +158,34 @@ instance secondCountableTopology : SecondCountableTopology (thickenedModuli σ p
       isOpenMap_sigma.2 fun r' ↦ isOpenMap_forgetMarks r'⟩
 
 /-- **The sequential criterion for convergence in a thickened space**, for compact Hausdorff `M`.
-Let `c` be a class of marked thickened trajectories with `r'` extra marks. A sequence `x ν` of
-classes of thickened trajectories tends to `forgetMarks r' c` exactly when there are classes
+Let `χ` be a class of marked thickened trajectories with `r'` extra marks. A sequence `x ν` of
+classes of thickened trajectories tends to `forgetMarks r' χ` exactly when there are classes
 `d ν` of marked thickened trajectories with `r'` extra marks, with `forgetMarks r' (d ν) = x ν`
-for large `ν`, that tend to `c`. The labels `pos` of such `d ν` are eventually those of `c`
+for large `ν`, that tend to `χ`. The labels `pos` of such `d ν` are eventually those of `χ`
 (`exists_marks_of_tendsto_nhds`).
 
 Milestone: *The space of Floer trajectories is Hausdorff* (`F4NH9`, `T14QM@1`), the clause that
 characterizes the convergent sequences, for the thickened spaces. -/
-theorem tendsto_nhds_iff_exists_marks {r' : ℕ} {c : markedThickenedModuli σ p q β h 𝔰 A r'}
+theorem tendsto_nhds_iff_exists_marks {r' : ℕ} {χ : markedThickenedModuli σ p q β h 𝔰 A r'}
     {x : ℕ → thickenedModuli σ p q β h 𝔰 A} :
-    Tendsto x atTop (𝓝 (forgetMarks r' c)) ↔ ∃ d : ℕ → markedThickenedModuli σ p q β h 𝔰 A r',
-      (∀ᶠ ν in atTop, forgetMarks r' (d ν) = x ν) ∧ Tendsto d atTop (𝓝 c) :=
+    Tendsto x atTop (𝓝 (forgetMarks r' χ)) ↔ ∃ d : ℕ → markedThickenedModuli σ p q β h 𝔰 A r',
+      (∀ᶠ ν in atTop, forgetMarks r' (d ν) = x ν) ∧ Tendsto d atTop (𝓝 χ) :=
   (isOpenMap_forgetMarks r').tendsto_nhds_iff_exists_lift (continuous_forgetMarks r').continuousAt
 
 /-- **Lifts of a convergent sequence keep the labels of the limit**, for compact Hausdorff `M`. If
-a sequence `x ν` of classes of thickened trajectories tends to `forgetMarks r' c`, there are
-classes `d ν` of marked thickened trajectories with `r'` extra marks that tend to `c`, with
-`forgetMarks r' (d ν) = x ν` and with the labels `pos` of `c`, the first component of
+a sequence `x ν` of classes of thickened trajectories tends to `forgetMarks r' χ`, there are
+classes `d ν` of marked thickened trajectories with `r'` extra marks that tend to `χ`, with
+`forgetMarks r' (d ν) = x ν` and with the labels `pos` of `χ`, the first component of
 `markedThickenedModuli.graph`, for large `ν`: these labels are locally constant
 (`markedThickenedModuli.isLocallyConstant_graph_fst`). -/
-theorem exists_marks_of_tendsto_nhds {r' : ℕ} {c : markedThickenedModuli σ p q β h 𝔰 A r'}
-    {x : ℕ → thickenedModuli σ p q β h 𝔰 A} (hx : Tendsto x atTop (𝓝 (forgetMarks r' c))) :
+theorem exists_marks_of_tendsto_nhds {r' : ℕ} {χ : markedThickenedModuli σ p q β h 𝔰 A r'}
+    {x : ℕ → thickenedModuli σ p q β h 𝔰 A} (hx : Tendsto x atTop (𝓝 (forgetMarks r' χ))) :
     ∃ d : ℕ → markedThickenedModuli σ p q β h 𝔰 A r',
       (∀ᶠ ν in atTop, forgetMarks r' (d ν) = x ν ∧
-        (markedThickenedModuli.graph (d ν)).1 = (markedThickenedModuli.graph c).1) ∧
-      Tendsto d atTop (𝓝 c) := by
+        (markedThickenedModuli.graph (d ν)).1 = (markedThickenedModuli.graph χ).1) ∧
+      Tendsto d atTop (𝓝 χ) := by
   obtain ⟨d, hdx, hd⟩ := tendsto_nhds_iff_exists_marks.1 hx
-  have hpos := hd.eventually (markedThickenedModuli.isLocallyConstant_graph_fst.eventually_eq c)
+  have hpos := hd.eventually (markedThickenedModuli.isLocallyConstant_graph_fst.eventually_eq χ)
   exact ⟨d, hdx.and hpos, hd⟩
 
 end thickenedModuli

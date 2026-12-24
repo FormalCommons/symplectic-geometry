@@ -466,11 +466,11 @@ theorem markedDomain_mk (x : MarkedThickenedTrajectory σ p q β h 𝔰 A r') :
 universal curve to the space of stable curves sends the first component of every point of the
 compact set of the graph to it (`MarkedPreTrajectory.image_fst_graph`,
 `MarkedPreTrajectory.proj_toCurve`). -/
-theorem proj_fst_of_mem_graph {c : markedThickenedModuli σ p q β h 𝔰 A r'}
+theorem proj_fst_of_mem_graph {χ : markedThickenedModuli σ p q β h 𝔰 A r'}
     {y : Moduli (Option (Fin 2 ⊕ Fin r')) ×
       (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × ((α : A) → α.val.2.E)}
-    (hy : y ∈ (graph c).2) : proj c.three_le_card y.1 = markedDomain c := by
-  induction c using ind with | h x => ?_
+    (hy : y ∈ (graph χ).2) : proj χ.three_le_card y.1 = markedDomain χ := by
+  induction χ using ind with | h x => ?_
   rw [graph_mk, ← SetLike.mem_coe, MarkedThickenedTrajectory.coe_graph] at hy
   obtain ⟨y', hy', rfl⟩ := hy
   obtain ⟨z, hz⟩ : y'.1 ∈ range x.toMarkedPreTrajectory.toCurve :=
@@ -529,9 +529,9 @@ theorem mk_mem_restrictMarksSet_iff {x : MarkedThickenedTrajectory σ p q β h �
 /-- **Keeping only some of the extra marks on classes**: on the classes whose kept marks are
 stable and contain the marks of the data, the class of the marked thickened trajectory with only
 the extra marks `e i` kept, for any representative (`restrictMarks_mk`). -/
-def restrictMarks (c : restrictMarksSet (σ := σ) (p := p) (q := q) (β := β) (h := h) (𝔰 := 𝔰)
+def restrictMarks (χ : restrictMarksSet (σ := σ) (p := p) (q := q) (β := β) (h := h) (𝔰 := 𝔰)
     (A := A) e) : markedThickenedModuli σ p q β h 𝔰 A m :=
-  mk (c.property.choose.restrictMarks e c.property.choose_spec.2.1 c.property.choose_spec.2.2)
+  mk (χ.property.choose.restrictMarks e χ.property.choose_spec.2.1 χ.property.choose_spec.2.2)
 
 /-- Keeping only some extra marks of a class is keeping them on any of its marked thickened
 trajectories. -/
@@ -546,21 +546,21 @@ theorem restrictMarks_mk {x : MarkedThickenedTrajectory σ p q β h 𝔰 A r'}
 /-- **Keeping some extra marks commutes with forgetting all of them.** -/
 @[simp]
 theorem _root_.SymplecticGeometry.Floer.thickenedModuli.forgetMarks_restrictMarks
-    (c : restrictMarksSet (σ := σ) (p := p) (q := q) (β := β) (h := h) (𝔰 := 𝔰) (A := A) e) :
-    thickenedModuli.forgetMarks m (restrictMarks c) = thickenedModuli.forgetMarks r' c := by
-  obtain ⟨c, hc⟩ := c
-  induction c using ind with | h x => ?_
+    (χ : restrictMarksSet (σ := σ) (p := p) (q := q) (β := β) (h := h) (𝔰 := 𝔰) (A := A) e) :
+    thickenedModuli.forgetMarks m (restrictMarks χ) = thickenedModuli.forgetMarks r' χ := by
+  obtain ⟨χ, hc⟩ := χ
+  induction χ using ind with | h x => ?_
   simp
 
 /-- **The point of the marked domain of the class with fewer marks** is the point of the marked
 domain of the class with the other marks forgotten (`StableCurve.TreeCurve.toModuli_reindex`). -/
 theorem markedDomain_restrictMarks
-    (c : restrictMarksSet (σ := σ) (p := p) (q := q) (β := β) (h := h) (𝔰 := 𝔰) (A := A) e) :
-    markedDomain (restrictMarks c) = StableCurve.forget (markLabelEmbedding e)
-      (restrictMarks c).three_le_card
-        (markedDomain (c : markedThickenedModuli σ p q β h 𝔰 A r')) := by
-  obtain ⟨c, hc⟩ := c
-  induction c using ind with | h x => ?_
+    (χ : restrictMarksSet (σ := σ) (p := p) (q := q) (β := β) (h := h) (𝔰 := 𝔰) (A := A) e) :
+    markedDomain (restrictMarks χ) = StableCurve.forget (markLabelEmbedding e)
+      (restrictMarks χ).three_le_card
+        (markedDomain (χ : markedThickenedModuli σ p q β h 𝔰 A r')) := by
+  obtain ⟨χ, hc⟩ := χ
+  induction χ using ind with | h x => ?_
   rw [restrictMarks_mk, markedDomain_mk, markedDomain_mk]
   -- The marked domain of `x.restrictMarks e _ _` is that of `x` reindexed along
   -- `markLabelEmbedding e` by definition (`MarkedPreTrajectory.markedDomain_restrictMarks`); a
@@ -570,10 +570,10 @@ theorem markedDomain_restrictMarks
 /-- **The labels of the class with fewer marks**, sent by `e`, are the labels of the class
 (`MarkedThickenedTrajectory.comp_pos_restrictMarks`). -/
 theorem comp_graph_fst_restrictMarks
-    (c : restrictMarksSet (σ := σ) (p := p) (q := q) (β := β) (h := h) (𝔰 := 𝔰) (A := A) e) :
-    e ∘ (graph (restrictMarks c)).1 = (graph (c : markedThickenedModuli σ p q β h 𝔰 A r')).1 := by
-  obtain ⟨c, hc⟩ := c
-  induction c using ind with | h x => ?_
+    (χ : restrictMarksSet (σ := σ) (p := p) (q := q) (β := β) (h := h) (𝔰 := 𝔰) (A := A) e) :
+    e ∘ (graph (restrictMarks χ)).1 = (graph (χ : markedThickenedModuli σ p q β h 𝔰 A r')).1 := by
+  obtain ⟨χ, hc⟩ := χ
+  induction χ using ind with | h x => ?_
   rw [restrictMarks_mk, graph_mk, graph_mk]
   exact MarkedThickenedTrajectory.comp_pos_restrictMarks (mk_mem_restrictMarksSet_iff.1 hc).1
     (mk_mem_restrictMarksSet_iff.1 hc).2
@@ -583,14 +583,14 @@ forgetting marks on the universal curves along `(markLabelEmbedding e).optionMap
 identity of the other factors, carries the compact set of the graph of a class onto that of the
 class with only the extra marks `e i` kept (`MarkedThickenedTrajectory.graph_restrictMarks`). -/
 theorem graph_snd_restrictMarks
-    (c : restrictMarksSet (σ := σ) (p := p) (q := q) (β := β) (h := h) (𝔰 := 𝔰) (A := A) e) :
-    (graph (restrictMarks c)).2 = (graph (c : markedThickenedModuli σ p q β h 𝔰 A r')).2.map
+    (χ : restrictMarksSet (σ := σ) (p := p) (q := q) (β := β) (h := h) (𝔰 := 𝔰) (A := A) e) :
+    (graph (restrictMarks χ)).2 = (graph (χ : markedThickenedModuli σ p q β h 𝔰 A r')).2.map
       (Prod.map (StableCurve.forget (markLabelEmbedding e).optionMap
         (Fintype.three_le_card_option_fin_two_sum (Fin m))) id)
       ((continuous_forget _ (Fintype.three_le_card_option_fin_two_sum (Fin m))).prodMap
         continuous_id) := by
-  obtain ⟨c, hc⟩ := c
-  induction c using ind with | h x => ?_
+  obtain ⟨χ, hc⟩ := χ
+  induction χ using ind with | h x => ?_
   rw [restrictMarks_mk, graph_mk, graph_mk]
   exact MarkedThickenedTrajectory.graph_restrictMarks (mk_mem_restrictMarksSet_iff.1 hc).1
     (mk_mem_restrictMarksSet_iff.1 hc).2
@@ -600,10 +600,10 @@ keeps the thickened trajectory of a representative
 (`MarkedThickenedTrajectory.toThickenedTrajectory_restrictMarks`). -/
 @[simp]
 theorem obsVector_restrictMarks
-    (c : restrictMarksSet (σ := σ) (p := p) (q := q) (β := β) (h := h) (𝔰 := 𝔰) (A := A) e) :
-    obsVector (restrictMarks c) = obsVector (c : markedThickenedModuli σ p q β h 𝔰 A r') := by
-  obtain ⟨c, hc⟩ := c
-  induction c using ind with | h x => ?_
+    (χ : restrictMarksSet (σ := σ) (p := p) (q := q) (β := β) (h := h) (𝔰 := 𝔰) (A := A) e) :
+    obsVector (restrictMarks χ) = obsVector (χ : markedThickenedModuli σ p q β h 𝔰 A r') := by
+  obtain ⟨χ, hc⟩ := χ
+  induction χ using ind with | h x => ?_
   rw [restrictMarks_mk, obsVector_mk, obsVector_mk]
   exact congrArg ThickenedTrajectory.e
     (MarkedThickenedTrajectory.toThickenedTrajectory_restrictMarks _ _)
@@ -797,20 +797,20 @@ theorem isOpenMap_restrictMarks :
 
 /-! ### Merging two markings of one thickened trajectory -/
 
-/-- **Two markings of one thickened trajectory merge into one.** Two classes `c` and `c'` of
+/-- **Two markings of one thickened trajectory merge into one.** Two classes `χ` and `c'` of
 marked thickened trajectories with `r'` and `s` extra marks and the same image in
 `thickenedModuli` are the classes with fewer marks of one class `d` with some number `k` of extra
 marks, kept along embeddings `e : Fin r' ↪ Fin k` and `e' : Fin s ↪ Fin k` whose ranges cover
 `Fin k` (`MarkedThickenedTrajectory.exists_restrictMarks_eq_and_nonempty_iso`). -/
-theorem exists_restrictMarks_eq_and_eq {s : ℕ} (c : markedThickenedModuli σ p q β h 𝔰 A r')
+theorem exists_restrictMarks_eq_and_eq {s : ℕ} (χ : markedThickenedModuli σ p q β h 𝔰 A r')
     (c' : markedThickenedModuli σ p q β h 𝔰 A s)
-    (hc : thickenedModuli.forgetMarks r' c = thickenedModuli.forgetMarks s c') :
+    (hc : thickenedModuli.forgetMarks r' χ = thickenedModuli.forgetMarks s c') :
     ∃ (k : ℕ) (e : Fin r' ↪ Fin k) (e' : Fin s ↪ Fin k)
       (d : markedThickenedModuli σ p q β h 𝔰 A k)
       (hd : d ∈ restrictMarksSet e) (hd' : d ∈ restrictMarksSet e'),
-      restrictMarks ⟨d, hd⟩ = c ∧ restrictMarks ⟨d, hd'⟩ = c' ∧
+      restrictMarks ⟨d, hd⟩ = χ ∧ restrictMarks ⟨d, hd'⟩ = c' ∧
         ∀ t, (∃ i, e i = t) ∨ ∃ j, e' j = t := by
-  induction c using ind with | h x => ?_
+  induction χ using ind with | h x => ?_
   induction c' using ind with | h x' => ?_
   rw [thickenedModuli.forgetMarks_mk, thickenedModuli.forgetMarks_mk,
     ObjectProperty.IsoClasses.mk_eq_mk_iff] at hc

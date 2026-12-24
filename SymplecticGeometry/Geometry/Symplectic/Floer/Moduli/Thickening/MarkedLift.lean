@@ -94,9 +94,9 @@ namespace thickenedModuli
 
 /-- **Every class of the thickened space is in the range of forgetting the marks** of the classes
 of marked thickened trajectories with some number `r'` of extra marks. -/
-theorem exists_forgetMarks_eq (c : thickenedModuli σ p q β h 𝔰 A) :
-    ∃ (r' : ℕ) (d : markedThickenedModuli σ p q β h 𝔰 A r'), forgetMarks r' d = c := by
-  induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
+theorem exists_forgetMarks_eq (χ : thickenedModuli σ p q β h 𝔰 A) :
+    ∃ (r' : ℕ) (d : markedThickenedModuli σ p q β h 𝔰 A r'), forgetMarks r' d = χ := by
+  induction χ using ObjectProperty.IsoClasses.ind with | h x hx => ?_
   obtain ⟨r', y, rfl⟩ := MarkedThickenedTrajectory.exists_toThickenedTrajectory_eq hx
   exact ⟨r', Groupoid.IsoClasses.mk y, forgetMarks_mk y⟩
 

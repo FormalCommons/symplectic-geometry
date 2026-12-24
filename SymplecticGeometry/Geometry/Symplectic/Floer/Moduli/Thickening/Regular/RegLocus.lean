@@ -124,9 +124,9 @@ stable thickened trajectory `x` regular for the unfoldings `w`, the thickened tr
 is regular for the unfoldings `(w α).smul (α.val.2.permEquiv.symm (γ α))` at the points
 `(γ • x).b α`. This is the form of the field `TauCeti.ImplicitAtlas.Core.act_mem_regLocus`. -/
 theorem act_mem_regLocus (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    {c : thickenedModuli σ p q β h 𝔰 A} (hc : c ∈ regLocus σ p q β h 𝔰 A) :
-    γ • c ∈ regLocus σ p q β h 𝔰 A := by
-  induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
+    {χ : thickenedModuli σ p q β h 𝔰 A} (hc : χ ∈ regLocus σ p q β h 𝔰 A) :
+    γ • χ ∈ regLocus σ p q β h 𝔰 A := by
+  induction χ using ObjectProperty.IsoClasses.ind with | h x hx => ?_
   rw [smul_mk, mk_mem_regLocus_iff]
   obtain ⟨hs, w, hw⟩ := (mk_mem_regLocus_iff x hx).1 hc
   exact ⟨(ThickenedTrajectory.subsingleton_aut_smul_iff γ x).2 hs,
