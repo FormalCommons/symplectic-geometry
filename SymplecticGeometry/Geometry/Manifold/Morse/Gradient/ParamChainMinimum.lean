@@ -175,12 +175,12 @@ through the first `k + 1` boxes, let `z₀ ≠ 0` be an unstable vector of box `
 whose point `x₀` read from `(0, z₀)` lies in the unstable set of the critical point `c (k + 1)` of
 box `k`, inside a ball of radius `ρ` on which the box reads that unstable set in `ker P`, and let
 `H` be a complement in `ker P` of the line spanned by the velocity at time `0` of the unstable
-coordinate `e (readUnstable (φ t x₀) - z₀)` (`e` the identification `unstableEquivKer` of the
+coordinate `ι (readUnstable (φ t x₀) - z₀)` (`ι` the identification `unstableEquivKer` of the
 unstable subspace with `ker P`, `φ` the negative gradient flow). Then there are `ε > 0`, the sets
 `N j` of `BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow`, and a
 neighbourhood `N'` of `x₀` with the following property. Let `q` and `q'` be points of the cube of
 the chart, with last box parameters at most `e ^ (-T₀)` and last free coordinates `v` with
-`e (v - z₀) ∈ H`, such that the piece `j` of `P q` enters box `j` at a point of `N j` for
+`ι (v - z₀) ∈ H`, such that the piece `j` of `P q` enters box `j` at a point of `N j` for
 `1 ≤ j ≤ k` and leaves box `k` at a point of `N'`, and let `t j` be times with `|t j| < ε`,
 `t 0 = 0` and `t j = 0` for `j > k + 1`. If `P q'` is the chain `P q` moved by these times,
 `(P q).flowMove φ t` (`BoxChainData.Chains.flowMove`), then `q' = q`.
@@ -189,7 +189,7 @@ Unlike `BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow`
 point may move along its orbit, by the time `t (k + 1)`. The unstable coordinate of the last
 exit point of a chain of the chart is its last free coordinate
 (`BoxChainData.HasChainExitGraphs.readUnstable_snd_last`), so the orbit of the last exit point
-of `P q` meets the slice `e (readUnstable · - z₀) ∈ H` at the times `0` and `t (k + 1)`, and the
+of `P q` meets the slice `ι (readUnstable · - z₀) ∈ H` at the times `0` and `t (k + 1)`, and the
 uniqueness clause of `Flow.exists_continuousOn_apply_flow_mem_of_isCompl`, with the
 transversality of `NegGradientBoxChart.contMDiffAt_readUnstable_and_isCompl_span_mvfderiv`,
 makes `t (k + 1)` vanish. -/
@@ -220,7 +220,7 @@ theorem exists_forall_eq_of_apply_eq_negGradientFlow_of_mem_unstableSet
   have hz : (D.B k).addL (0, z₀) ∈ (D.B k).q.target :=
     hgc.mapsTo_addL ⟨mem_closedBall_self ((norm_nonneg z₀).trans hz₀.le),
       mem_closedBall_zero_iff.2 hz₀.le⟩
-  -- Near the point read from `(0, z₀)`, the orbits meet the slice `e (readUnstable · - z₀) ∈ H`
+  -- Near the point read from `(0, z₀)`, the orbits meet the slice `ι (readUnstable · - z₀) ∈ H`
   -- at most once in a small time.
   obtain ⟨ε₁, hε₁, U, hUo, hxU, τ, -, -, hτ⟩ := by
     let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
