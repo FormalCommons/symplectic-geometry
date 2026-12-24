@@ -241,6 +241,8 @@ theorem curveThrough_def (s : ℝ) (x : Fin n → ℝ) :
       if hx : x ∈ orderPolytope (Fin n) then (through x hx).curve s else Classical.arbitrary _ :=
   (rfl)
 
+/-- On the simplex, `curveThrough s x` is the point at time `s` of the flow line through `x`. -/
+@[simp]
 theorem curveThrough_of_mem (s : ℝ) {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n)) :
     curveThrough s x = (through x hx).curve s := by
   rw [curveThrough_def, dite_eq_left_of_eq_true (eq_true hx)]
