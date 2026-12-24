@@ -353,8 +353,7 @@ private theorem exists_contDiffOn_normalVector_covector
       (v : Fin k → TangentSpace 𝓘(ℝ, E) p) :
       mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) Φ.symm Φ.target φ (Φ p)
         (fun i ↦ mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ p (v i)) = φ p v := by
-    simpa only [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
-    NormedSpace.fromTangentSpace_apply] using
+    simpa only [mvfderiv_eq_mfderiv_apply] using
       Φ.mpullbackWithin_symm_apply_mvfderiv (by simp) φ hp v
   -- The slice point over `s`, and the tangent image of `Y` there, read in `Φ`.
   set z : F → E := fun s ↦ L (s, 0)
