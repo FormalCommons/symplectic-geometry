@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.Riemannian.DerivativeBound
 import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
@@ -191,7 +192,7 @@ theorem Bundle.ContinuousRiemannianMetric.exists_pos_eventually_norm_mvfderiv_ex
   have hv : ‖v‖ ^ 2 = g.inner y v v := (real_inner_self_eq_norm_sq v).symm
   rw [← hv, ← mul_pow]
   gcongr
-  rwa [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
+  rwa [mvfderiv_eq_mfderiv_apply]
 
 namespace Bundle.ContinuousRiemannianMetric
 

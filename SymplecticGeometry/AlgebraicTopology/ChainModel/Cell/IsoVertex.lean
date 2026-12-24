@@ -1,0 +1,242 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Basic
+
+/-!
+# Isomorphisms of cells realized by a map of vertices
+
+An isomorphism of cells `e : X ⟶ Y` (`SymplecticGeometry.PLCell.Iso`) is a piecewise-linear
+homeomorphism that keeps the strata; it need not be simplicial for the triangulations. This file
+treats the case where a map of vertices `φ : X.triangulation.ι ↪ Y.triangulation.ι` realizes `e`
+through the triangulations: the barycentric coordinates of `e x` are those of `x` pushed forward
+along `φ`. Then the barycentric support of `e x` is the image under `φ` of that of `x`, so `φ`
+maps faces of the triangulating complex of `X` to faces of that of `Y`, and a finite set of
+vertices lies in the subcomplex of a stratum `s`, or in its boundary subcomplex, exactly when its
+image lies in that of `e.idxIso s`. So `φ` is a simplicial map
+(`SymplecticGeometry.PLCell.Iso.vertexSimplicialMap`) that maps these subcomplexes into each
+other.
+
+When the map of vertices is an equivalence `e'`, its inverse realizes the inverse of `e`, the
+composite of two such equivalences realizes the composite of the isomorphisms, and `σ ↦ e' '' σ`
+is an order isomorphism of the faces of the triangulating complexes
+(`SymplecticGeometry.PLCell.Iso.faceOrderIso`).
+
+These facts concern only the cells and their triangulations, not orientations or homology.
+
+## Main definitions
+
+* `SymplecticGeometry.PLCell.Iso.vertexSimplicialMap`: a map of vertices that realizes an
+  isomorphism of cells, as a simplicial map of the triangulating complexes.
+* `SymplecticGeometry.PLCell.Iso.faceOrderIso`: the order isomorphism of the faces of the
+  triangulating complexes given by an equivalence of vertices that realizes an isomorphism of
+  cells.
+
+## Main results
+
+* `SymplecticGeometry.PLCell.Iso.support_e_symm_apply_eq_map`: the barycentric support of `e x`
+  is the image under `φ` of that of `x`.
+* `SymplecticGeometry.PLCell.Iso.map_mem_subcomplex_iff`,
+  `SymplecticGeometry.PLCell.Iso.map_mem_pseudomanifoldBoundary_iff`: `φ` matches the
+  subcomplexes of the strata, and their boundary subcomplexes.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1–8.7.2
+-/
+
+public section
+
+universe u
+
+open TauCeti.SetLike CategoryTheory
+
+namespace SymplecticGeometry
+
+namespace PLCell
+
+variable {X Y Z : PLCell.{u}}
+
+namespace Iso
+
+section VertexMap
+
+open PreAbstractSimplicialComplex AbstractSimplicialComplex
+
+variable (e : X ⟶ Y) {φ : X.triangulation.ι ↪ Y.triangulation.ι}
+  (hφ : ∀ x, (Y.triangulation.e.symm (e x)).val =
+    Finsupp.mapDomain φ (X.triangulation.e.symm x).val)
+
+include hφ
+
+/-- If a map of vertices `φ` realizes `e`, the barycentric support of `e x` is the image under
+`φ` of the barycentric support of `x`. -/
+theorem support_e_symm_apply_eq_map (x : X) :
+    (Y.triangulation.e.symm (e x)).val.support =
+      (X.triangulation.e.symm x).val.support.map φ := by
+  rw [hφ, Finsupp.mapDomain_support_of_injective φ.injective, Finset.map_eq_image]
+
+/-- If a map of vertices `φ` realizes `e`, a finite set of vertices `σ` of `X` is a face of the
+triangulating complex of `X` when its image `σ.map φ` is a face of that of `Y`. -/
+theorem mem_of_map_mem {σ : Finset X.triangulation.ι}
+    (hσ : σ.map φ ∈ Y.triangulation.K.toPreAbstractSimplicialComplex) :
+    σ ∈ X.triangulation.K.toPreAbstractSimplicialComplex := by
+  obtain ⟨y, hy, -⟩ := Y.exists_support_eq hσ
+  have hmap := support_e_symm_apply_eq_map e hφ (inv e y)
+  rw [IsIso.inv_hom_id_apply, hy, Finset.map_inj] at hmap
+  rw [hmap]
+  exact support_mem _ _
+
+/-- If a map of vertices `φ` realizes `e`, it maps a finite set of vertices `σ` of `X` into the
+subcomplex of `t = e.idxIso s` exactly when `σ` lies in the subcomplex of `s`. -/
+theorem map_mem_subcomplex_iff {σ : Finset X.triangulation.ι} {s : X.Idx} {t : Y.Idx}
+    (h : e.idxIso s = t) :
+    σ.map φ ∈ Y.subcomplex t ↔ σ ∈ X.subcomplex s := by
+  have key (hσ : σ ∈ X.triangulation.K.toPreAbstractSimplicialComplex) :
+      σ.map φ ∈ Y.subcomplex t ↔ σ ∈ X.subcomplex s := by
+    obtain ⟨x, hx, -⟩ := X.exists_support_eq hσ
+    rw [← hx, ← support_e_symm_apply_eq_map e hφ,
+      ← Y.stratum_le_iff_support_mem, ← X.stratum_le_iff_support_mem,
+      stratum_apply, ← h, OrderIso.le_iff_le]
+  exact ⟨fun hm ↦ (key (mem_of_map_mem e hφ (Y.subcomplex_le t hm))).mp hm,
+    fun hm ↦ (key (X.subcomplex_le s hm)).mpr hm⟩
+
+/-- If a map of vertices `φ` realizes `e`, it maps a finite set of vertices `σ` of `X` into the
+boundary subcomplex of the subcomplex of `t = e.idxIso s` exactly when `σ` lies in the boundary
+subcomplex of the subcomplex of `s`. -/
+theorem map_mem_pseudomanifoldBoundary_iff {σ : Finset X.triangulation.ι} {s : X.Idx}
+    {t : Y.Idx} (h : e.idxIso s = t) :
+    σ.map φ ∈ (Y.subcomplex t).pseudomanifoldBoundary (Y.dim t) ↔
+      σ ∈ (X.subcomplex s).pseudomanifoldBoundary (X.dim s) := by
+  rw [Y.mem_pseudomanifoldBoundary_iff, X.mem_pseudomanifoldBoundary_iff]
+  constructor
+  · rintro ⟨u, hu, hσ⟩
+    refine ⟨e.idxIso.symm u, ?_,
+      (map_mem_subcomplex_iff e hφ (e.idxIso.apply_symm_apply u)).mp hσ⟩
+    rwa [OrderIso.symm_apply_lt, h]
+  · rintro ⟨u, hu, hσ⟩
+    exact ⟨e.idxIso u, h ▸ e.idxIso.lt_iff_lt.mpr hu, (map_mem_subcomplex_iff e hφ rfl).mpr hσ⟩
+
+/-- A map of vertices that realizes `e`, as a simplicial map of the triangulating complexes. -/
+def vertexSimplicialMap :
+    SimplicialMap X.triangulation.K.toPreAbstractSimplicialComplex
+      Y.triangulation.K.toPreAbstractSimplicialComplex where
+  toFun := φ
+  map_face' σ hσ := by
+    obtain ⟨x, hx, -⟩ := X.exists_support_eq hσ
+    rw [← hx, ← Finset.map_eq_image, ← support_e_symm_apply_eq_map e hφ]
+    exact support_mem _ _
+
+/-- The simplicial map `vertexSimplicialMap e hφ` acts on vertices as `φ`. -/
+@[simp]
+theorem coe_vertexSimplicialMap : ⇑(vertexSimplicialMap e hφ) = φ :=
+  (rfl)
+
+/-- The simplicial map of a map of vertices that realizes `e` maps the subcomplex of `s` into the
+subcomplex of `t = e.idxIso s`. -/
+theorem map_subcomplex_le_subcomplex {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t) :
+    (X.subcomplex s).map (vertexSimplicialMap e hφ) ≤ Y.subcomplex t := by
+  rintro _ ⟨σ, hσ, rfl⟩
+  dsimp only
+  rw [coe_vertexSimplicialMap, ← Finset.map_eq_image]
+  exact (map_mem_subcomplex_iff e hφ h).mpr hσ
+
+/-- The simplicial map of a map of vertices that realizes `e` maps the boundary subcomplex of the
+subcomplex of `s` into that of `t = e.idxIso s`, both taken in a degree `n` equal to the
+dimensions of the strata. -/
+theorem map_pseudomanifoldBoundary_le_pseudomanifoldBoundary {s : X.Idx} {t : Y.Idx}
+    (h : e.idxIso s = t) {n : ℕ} (hs : X.dim s = n) (ht : Y.dim t = n) :
+    ((X.subcomplex s).pseudomanifoldBoundary n).map (vertexSimplicialMap e hφ) ≤
+      (Y.subcomplex t).pseudomanifoldBoundary n := by
+  rintro _ ⟨σ, hσ, rfl⟩
+  dsimp only
+  rw [coe_vertexSimplicialMap, ← Finset.map_eq_image]
+  have hiff := map_mem_pseudomanifoldBoundary_iff e hφ (σ := σ) h
+  rw [hs, ht] at hiff
+  exact hiff.mpr hσ
+
+end VertexMap
+
+open AbstractSimplicialComplex
+
+section FaceOrderIso
+
+variable (f : X ⟶ Y) (e : X.triangulation.ι ≃ Y.triangulation.ι)
+  (he : ∀ x, (Y.triangulation.e.symm (f x)).val =
+    Finsupp.mapDomain e (X.triangulation.e.symm x).val)
+
+include he
+
+/-- If an equivalence of vertices `e` realizes an isomorphism of cells `f`, its inverse realizes
+the inverse of `f`. -/
+theorem e_symm_inv_apply_val (y : Y) :
+    (X.triangulation.e.symm (inv f y)).val =
+      Finsupp.mapDomain e.symm (Y.triangulation.e.symm y).val := by
+  conv_rhs => rw [← IsIso.inv_hom_id_apply f y, he, ← Finsupp.mapDomain_comp, e.symm_comp_self,
+    Finsupp.mapDomain_id]
+
+/-- If equivalences of vertices `e` and `e'` realize isomorphisms of cells `f` and `g`, their
+composite realizes the composite `f ≫ g`. -/
+theorem e_symm_comp_apply_val (g : Y ⟶ Z) (e' : Y.triangulation.ι ≃ Z.triangulation.ι)
+    (he' : ∀ y, (Z.triangulation.e.symm (g y)).val =
+      Finsupp.mapDomain e' (Y.triangulation.e.symm y).val) (x : X) :
+    (Z.triangulation.e.symm ((f ≫ g) x)).val =
+      Finsupp.mapDomain (e.trans e') (X.triangulation.e.symm x).val := by
+  rw [ConcreteCategory.comp_apply, he', he, ← Finsupp.mapDomain_comp, Equiv.coe_trans]
+
+/-- If an equivalence of vertices `e` realizes an isomorphism of cells `f`, it maps a finite set
+of vertices of `X` to a face of the triangulating complex of `Y` exactly when the set is a face of
+that of `X`. -/
+theorem map_mem_triangulation_K_iff {σ : Finset X.triangulation.ι} :
+    σ.map e.toEmbedding ∈ Y.triangulation.K.toPreAbstractSimplicialComplex ↔
+      σ ∈ X.triangulation.K.toPreAbstractSimplicialComplex := by
+  rw [← X.subcomplex_top, ← Y.subcomplex_top]
+  exact map_mem_subcomplex_iff (φ := e.toEmbedding) f he (map_top _)
+
+/-- The order isomorphism `σ ↦ e '' σ` of the faces of the triangulating complexes of `X` and
+`Y`, for an equivalence of vertices `e` that realizes an isomorphism of cells `f`. -/
+def faceOrderIso : Face X.triangulation.K ≃o Face Y.triangulation.K where
+  toEquiv := e.finsetCongr.subtypeEquiv fun _ => (map_mem_triangulation_K_iff f e he).symm
+  map_rel_iff' {σ τ} := by
+    rw [face_le_iff, face_le_iff]
+    exact Finset.map_subset_map
+
+@[simp]
+theorem faceOrderIso_apply_val (σ : Face X.triangulation.K) :
+    (faceOrderIso f e he σ).val = σ.val.map e.toEmbedding :=
+  (rfl)
+
+@[simp]
+theorem faceOrderIso_symm_apply_val (τ : Face Y.triangulation.K) :
+    ((faceOrderIso f e he).symm τ).val = τ.val.map e.symm.toEmbedding :=
+  (rfl)
+
+/-- The order isomorphism of faces given by `e` maps a face of the triangulating complex of `X`
+into the subcomplex of `f.idxIso s` exactly when the face lies in the subcomplex of `s`. -/
+theorem faceOrderIso_mem_subcomplex_iff (σ : Face X.triangulation.K) (s : X.Idx) :
+    (faceOrderIso f e he σ).val ∈ Y.subcomplex (f.idxIso s) ↔ σ.val ∈ X.subcomplex s := by
+  rw [faceOrderIso_apply_val]
+  exact map_mem_subcomplex_iff (φ := e.toEmbedding) f he rfl
+
+/-- The order isomorphism of faces given by `e` sends the carrier of the barycentric coordinates
+of a point `x` to the carrier of those of `f x`. -/
+theorem faceOrderIso_carrier (x : X) :
+    faceOrderIso f e he (AbstractSimplicialComplex.carrier _ (X.triangulation.e.symm x)) =
+      AbstractSimplicialComplex.carrier _ (Y.triangulation.e.symm (f x)) := by
+  rw [Subtype.ext_iff, faceOrderIso_apply_val, carrier_val, carrier_val]
+  exact (support_e_symm_apply_eq_map (φ := e.toEmbedding) f he x).symm
+
+end FaceOrderIso
+
+end Iso
+
+end PLCell
+
+end SymplecticGeometry
+
+end

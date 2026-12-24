@@ -17,6 +17,7 @@ import SymplecticGeometry.Analysis.Convex.Mul
 import SymplecticGeometry.Geometry.Manifold.Riemannian.PullbackPartialDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Existence
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.Riemannian.Basic
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 
@@ -452,9 +453,7 @@ theorem IsGradientLikeAt.of_isLocalDiffeomorphAt [T2Space M]
       refine pullback_mem_gradientLikeCondition _
         (inner_mem_gradientLikeCondition_of_le g' hc.le le_rfl (hg' (Ψ b) hcb)) ?_ fun v ↦ ?_
       · exact (hloc.isInvertible_mfderiv (by simp)).injective (by rw [hinv, hXb, hΦΨ])
-      · rw [← hfb.mvfderiv_eq, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
-      NormedSpace.fromTangentSpace_apply, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
-      NormedSpace.fromTangentSpace_apply,
+      · rw [← hfb.mvfderiv_eq, mvfderiv_eq_mfderiv_apply, mvfderiv_eq_mfderiv_apply,
           hloc.mfderiv_comp (by simp), ContinuousLinearMap.comp_apply, hinv, hΦΨ]
   exact (isGradientLikeAt_def f X (Φ y)).2 ⟨K, hK, G, c, hc, fun x hx ↦
     (inner_mem_gradientLikeCondition_iff G hc.le x).1 (hG x hx)⟩

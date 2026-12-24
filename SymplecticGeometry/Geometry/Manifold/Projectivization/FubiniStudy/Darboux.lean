@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Kahler
 import TauCeti.Analysis.Matrix.OrthogonalRows
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.LinearAlgebra.Matrix.DotProduct
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
@@ -303,8 +304,7 @@ theorem isConstPullbackOn_fubiniStudyDarbouxChart (j : Fin (n + 1)) :
   have hn : (∞ : WithTop ℕ∞) ≠ 0 := by simp
   have hinv : (fubiniStudyDarbouxChart n j).symm (fubiniStudyDarbouxChart n j x) = x :=
     (fubiniStudyDarbouxChart n j).left_inv hx
-  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
-  mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
+  rw [mvfderiv_eq_mfderiv_apply, mvfderiv_eq_mfderiv_apply,
     ← eval₂_fubiniStudyForm_mfderiv_darbouxChart_symm j
       ((fubiniStudyDarbouxChart n j).map_source hx),
     hinv]
