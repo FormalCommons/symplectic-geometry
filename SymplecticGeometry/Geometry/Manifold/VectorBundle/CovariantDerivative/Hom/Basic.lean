@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Hom
+import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
 
 /-!
@@ -79,11 +80,7 @@ theorem contMDiff_hom_of_le {A : Π x : M, V x →L[ℝ] W x}
   refine contMDiffOn_univ.1 (TauCeti.Manifold.contMDiffOn_hom_of_forall_contMDiff hn le_rfl
     fun s hs ↦ contMDiffOn_univ.2 ?_)
   have hX' : CMDiff n (T% X) := hX.of_le hn
-  have hn1 : n + 1 ≤ ∞ := by
-    cases n using WithTop.recTopCoe with
-    | top => exact absurd hn (WithTop.not_top_le_coe _)
-    | coe k => exact_mod_cast le_top
-  have hs' : CMDiff (n + 1) (T% s) := hs.of_le hn1
+  have hs' : CMDiff (n + 1) (T% s) := hs.of_le ENat.LEInfty.out
   have hAs := hA.clm_bundle_apply hs'
   have hWs := covW.contMDiff_apply hX' (by simpa using hAs)
   have hVs := covV.contMDiff_apply hX' hs'

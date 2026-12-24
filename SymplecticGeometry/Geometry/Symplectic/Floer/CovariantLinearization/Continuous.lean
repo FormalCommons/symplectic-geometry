@@ -8,8 +8,8 @@ module
 public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Continuous
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Family
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Hom
-import TauCeti.Geometry.Manifold.VectorField.Constant
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Hom.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.Parametric.Basic
 import TauCeti.Topology.VectorBundle.Section
 
 /-!
@@ -81,14 +81,9 @@ theorem continuous_floerLinearization_tangentBundle (ω : SmoothTwoForm I M)
   have hgraph : Continuous fun z : ℝ × ℝ ↦ (z, u z) := continuous_id.prodMk hu.continuous
   -- The velocity `∂_t u` of the second coordinate lines, as a map into the tangent bundle.
   have hvel : Continuous fun z ↦
-      (⟨u z, curveVelocity I (fun t ↦ u (z.1, t)) z.2⟩ : TangentBundle I M) := by
-    have h := (hu.continuous_tangentMap le_rfl).comp
-      (contMDiff_tangentBundle_mk_const ((0, 1) : ℝ × ℝ) (n := 0)).continuous
-    refine h.congr fun z ↦ ?_
-    have hz : MDifferentiableAt 𝓘(ℝ, ℝ × ℝ) I (fun p : ℝ × ℝ ↦ (fun s t ↦ u (s, t)) p.1 p.2)
-        (z.1, z.2) := (hu z).mdifferentiableAt one_ne_zero
-    simp only [Function.comp_apply, tangentMap]
-    rw [curveVelocity_eq_mfderiv_snd (f := fun s t ↦ u (s, t)) hz]
+      (⟨u z, curveVelocity I (fun t ↦ u (z.1, t)) z.2⟩ : TangentBundle I M) :=
+    continuous_iff_continuousAt.2 fun z ↦ ((hu z).contMDiffAt_curveVelocity_snd
+      (f := fun s t ↦ u (s, t)) (m := 0) (by simp)).continuousAt
   -- The terms `∇_ξ X_K` and `∇_ξ J`.
   have hXs : Continuous fun z ↦ (⟨u z, cov (ω.hamiltonianVectorField (Ks z)) (u z) (ξ z)⟩ :
       TangentBundle I M) :=
