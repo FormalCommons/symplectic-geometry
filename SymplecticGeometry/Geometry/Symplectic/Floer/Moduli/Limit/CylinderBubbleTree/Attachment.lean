@@ -35,12 +35,12 @@ In the namespace `SymplecticGeometry.Floer.Trajectory`:
   `0 < η ≤ η₁` and `η < δ ≤ δ₀` there is one subsequence along which every `z ∈ Z` carries an
   attached bubble tree of mass `m z` with gap `η` and neck energy below `δ`, together with the
   root-neck bounds at `z`.
-* `exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_tendsto_cylinderMap`:
-  if moreover the shifted cylinders converge to `v` at the points `y` with
-  `(y.1, Int.fract y.2) ∉ Z`, there is `η₁ > 0` such that for every gap `0 < η ≤ η₁` there is one
-  subsequence along which every `z ∈ Z` carries an attached bubble tree of mass `m z` with gap
-  `η`, and every level at `z` whose unit disc keeps the mass up to `η`, such as its root, is
-  attached to `v`: `Tendsto v (𝓝[≠] z) (𝓝 q')` for its limit `q'` at infinity.
+* `exists_pos_forall_lt_forall_strictMono_tendsto_nhdsNE_of_isBubbleLevel_cylinderMap`:
+  if the shifted cylinders converge to `v` at the points `y` with `(y.1, Int.fract y.2) ∉ Z`,
+  there is `δ > 0` such that for every gap `η < δ`, along every subsequence and at every `z ∈ Z`,
+  every level of the identity rescaling whose unit disc keeps the mass `m z` up to `η`, such as
+  the root of a tree, is attached to `v`: `Tendsto v (𝓝[≠] z) (𝓝 q')` for its limit `q'` at
+  infinity.
 
 The sphere form of the attachment of a child level, `V'' ∞ = V z`, for the spheres of
 `TauCeti.SmoothTwoForm.IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint`, is
@@ -66,12 +66,13 @@ library's `IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTre
 once their Hamiltonians are written as `σ.cylinderKt φ r_k`, the parametric theorem applies to them
 on the open ball, with root centres `0`, root scales `1` and `c₀ = z`.
 
-For the attachment of a root to `v`, the threshold of the trees is taken also below that of the
-library's `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_zero_one`
+For the attachment of a level to `v`, the threshold is that of the library's
+`IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_zero_one`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeAttachment.lean`) for the
-same data, with the gap at most half of it. That theorem applies to the root as a level of the
-identity rescaling (centres `0`, scales `1`), whose limit off `z` is `v`, and takes the
-root-neck bounds as they are. It gives the limit of `v` at `z` from the neck estimates, with no
+same data. That theorem applies to a level of the identity rescaling (centres `0`, scales `1`),
+whose limit off `z` is `v`, and takes the root-neck bounds of
+`eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap`, which hold along every
+subsequence, as they are. It gives the limit of `v` at `z` from the neck estimates, with no
 removal of singularities. The points `y ≠ z` near `z` do not lie over `Z`
 (`(y.1, Int.fract y.2) ∉ Z`), by `SymplecticGeometry.eventually_nhdsNE_fract_snd_notMem`.
 
@@ -214,39 +215,35 @@ theorem
       (x (χ k)).isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt φ (i (χ k)) (hr' (χ k)) y)
     (IsConvergentRoot.zero_one z)
 
-/-- **The root of each bubble tree is attached to the limit cylinder.** Under the hypotheses of
-`exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_annulus_cylinderMap`,
-write `u_k (s, t) = x_k.cylinderMap i_k (c_k + s, t)`, and suppose moreover that the `u_k`
+/-- **The levels at a bubbling point that keep its mass are attached to the limit cylinder.**
+Under the hypotheses of
+`exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_cylinderMap`, write
+`u_k (s, t) = x_k.cylinderMap i_k (c_k + s, t)`, and suppose moreover that the `u_k`
 converge to `v` at every point `y` with `(y.1, Int.fract y.2) ∉ Z`, as
 `exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMap_subseq_off_finset`
-provides. There is `η₁ > 0` such that for every gap `0 < η ≤ η₁` there is one subsequence `χ`
-along which, at every `z ∈ Z`:
-
-* there is a bubble tree of mass `m z` with mass gap `η` whose levels are attached
-  (`TauCeti.SmoothTwoForm.IsAttachedBubbleTree`), for the rescalings `w ↦ u_{χ k}(0 + 1 • w)`,
-  the energies of the data `0`, `K_{χ k} dt`, and the structure `σ.J (ℓ (z.1))`;
-* every level at `z` of these rescalings, with limit `q'` at infinity, whose unit disc carries an
-  energy `a` with `m z ≤ a + η`, such as the root of that tree, is attached to `v`: `v y → q'` as
-  `y → z`, `y ≠ z`. This also says that `v` extends continuously over `z`.
+provides. There is `δ > 0` such that for every gap `η < δ`, every subsequence `χ` and every
+`z ∈ Z`, every level at `z` of the rescalings `w ↦ u_{χ k}(0 + 1 • w)`, for the energies of the
+data `0`, `K_{χ k} dt` and the structure `σ.J (ℓ (z.1))`, with limit `q'` at infinity, whose unit
+disc carries an energy `a` with `m z ≤ a + η`, such as the root of a bubble tree of mass `m z`
+with gap `η`, is attached to `v`: `v y → q'` as `y → z`, `y ≠ z`. This also says that `v`
+extends continuously over `z`.
 
 In terms of the sphere `V'` of such a level, as in
 `TauCeti.SmoothTwoForm.IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint`, which has
-`V' ∞ = q'`, the second point says that `v y → V' ∞` as `y → z`.
+`V' ∞ = q'`, this says that `v y → V' ∞` as `y → z`.
 
-The attachment of the root applies the library's
+The attachment applies the library's
 `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_zero_one` to the root-neck
 bounds of `eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap`. No limit of `v` at
 `z` is assumed, since `v` is only known off the points over `Z`: that limit comes from the neck
 estimates. -/
-theorem
-    exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_tendsto_cylinderMap
+theorem exists_pos_forall_lt_forall_strictMono_tendsto_nhdsNE_of_isBubbleLevel_cylinderMap
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1} {β
         : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop γx)} {x : (k : ℕ) →
         Trajectory σ γx (γy k) (β k)}
     {i : (k : ℕ) → Fin ((x k).domain.length + 1)} {c : ℕ → ℝ} {ℓ : SimplexFlowLine n}
     {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {m : ℝ × ℝ → ℝ}
-    (hℓ : Tendsto (fun k ↦ (x k).flowLine (i k) (c k)) atTop (𝓝 (ℓ 0)))
     (hZ : (Z : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1) (hvper : ∀ s t, v (s, t + 1) = v (s, t))
     (hvint : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v)
       (univ ×ˢ Ico 0 1))
@@ -256,16 +253,9 @@ theorem
           (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2)) y) atTop
       (𝓝 (m z + ∫ y in ball z ε \ {z},
         ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v y)))
-    (hm₀ : ∀ z ∈ Z, 0 < m z)
     (hv : ∀ y ∈ {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z},
       Tendsto (fun k ↦ (x k).cylinderMap (i k) (c k + y.1, y.2)) atTop (𝓝 (v y))) :
-    ∃ η₁ > 0, ∀ ⦃η : ℝ⦄, 0 < η → η ≤ η₁ →
-      ∃ χ : ℕ → ℕ, StrictMono χ ∧ ∀ z ∈ Z,
-      SmoothTwoForm.IsAttachedBubbleTree ω (fun _ _ _ ↦ 0)
-        (fun k w ↦ σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2))
-        (σ.J (ℓ.curve z.1)) e η
-        (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2)) (fun _ ↦ 0)
-        (fun _ ↦ 1) z (m z) ∧
+    ∃ δ > 0, ∀ ⦃η : ℝ⦄, η < δ → ∀ ⦃χ : ℕ → ℕ⦄, StrictMono χ → ∀ ⦃z : ℝ × ℝ⦄, z ∈ Z →
       ∀ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄ ⦃Z' : Finset (ℝ × ℝ)⦄ ⦃v' : ℝ × ℝ → M⦄ ⦃q' : M⦄
         ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
         SmoothTwoForm.IsBubbleLevel ω (fun _ _ _ ↦ 0)
@@ -274,47 +264,38 @@ theorem
           (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2)) (fun _ ↦ 0)
           (fun _ ↦ 1) z ε' s' Z' v' q' m' a →
         m z ≤ a + η → Tendsto v (𝓝[≠] z) (𝓝 q') := by
-  -- The parametrization, the parameters and the uniform data, as in the proof of the theorem
-  -- above.
+  -- A parametrization of the simplex, parameters of the shifted cylinders in a compact set `C`,
+  -- and data uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`.
   obtain ⟨C, φ, r, S, _, _, _, hC, hrC, hr', hKt, hS, hF⟩ :=
     exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall (x := x) he i c Z
-  have hu (k : ℕ) : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞)
-      (fun w : ℝ × ℝ ↦ (x k).cylinderMap (i k) (c k + w.1, w.2)) :=
-    (x k).contMDiff_cylinderMap (i k) |>.comp
-      ((contDiff_const.add contDiff_fst).prodMk contDiff_snd).contMDiff
-  -- The threshold for the attachment of a root level to the limit of the shifted cylinders, and
-  -- the trees with neck energy below it and below the threshold of the child levels.
-  obtain ⟨δr, hδr, hroot⟩ :=
+  -- The threshold for the attachment of a level of the identity rescaling to its limit off `z`.
+  obtain ⟨δ, hδ, hroot⟩ :=
     σ.isNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_zero_one
       (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
-  obtain ⟨δ₀, hδ₀, η₁, hη₁, htree⟩ :=
-    exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_annulus_cylinderMap
-      he he_inj hℓ hZ hvper hvint hm hm₀
-  have hδ : 0 < min δ₀ δr := lt_min hδ₀ hδr
-  refine ⟨min η₁ (min δ₀ δr / 2), lt_min hη₁ (half_pos hδ), fun η hη hηη₁ ↦ ?_⟩
-  obtain ⟨χ, hχ, hT⟩ := htree hη (hηη₁.trans (min_le_left _ _))
-    ((hηη₁.trans (min_le_right _ _)).trans_lt (half_lt_self hδ)) (min_le_left _ _)
-  refine ⟨χ, hχ, fun z hz ↦ ⟨(hT z hz).1, fun ε' s' Z' v' q' m' a hlev hmη ↦ ?_⟩⟩
-  obtain ⟨hout, hann, hin⟩ := (hT z hz).2 hlev
-  -- Near `z`, the points other than `z` do not lie over `Z`, since `Z` is finite.
-  have hZz := eventually_nhdsNE_fract_snd_notMem Z z
+  refine ⟨δ, hδ, fun η hηδ χ hχ z hz ε' s' Z' v' q' m' a hlev hmη ↦ ?_⟩
+  -- The root-neck bounds hold along every subsequence.
+  obtain ⟨hout, hann, hin⟩ :=
+    eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap he.continuous he_inj hZ
+      hvper hvint hm hχ hz hlev
   -- The Hamiltonians of the shifted cylinders are those of the data at the parameters `r_{χ k}`.
   have hK : (fun k ↦ σ.cylinderKt φ (r (χ k))) = fun k w ↦
       σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2) :=
     funext fun k ↦ hKt (χ k)
   have hlev' := hlev
   rw [← hK] at hlev'
-  -- The root is attached to the identity rescaling, of centres `0` and scales `1`, whose limit off
-  -- `z` is `v`.
-  refine hroot (p := fun k ↦ r (χ k)) hlev' (min_le_right _ _) (.of_forall fun k ↦ hrC (χ k))
+  -- The level is attached to the identity rescaling, of centres `0` and scales `1`, whose limit
+  -- off `z` is `v`.
+  refine hroot (p := fun k ↦ r (χ k)) hlev' le_rfl (.of_forall fun k ↦ hrC (χ k))
     isOpen_ball ball_subset_closedBall (hS hz)
-    (.of_forall fun k ↦ ((hu (χ k)).of_le (by simp)).contMDiffOn)
+    (.of_forall fun k ↦
+      (((x (χ k)).contMDiff_cylinderMap_comp_add (i (χ k)) (c (χ k))).of_le (by simp)).contMDiffOn)
     (.of_forall fun k y _ ↦
       (x (χ k)).isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt φ (i (χ k)) (hr' (χ k)) y)
-    (by simpa only [hKt] using hout) (by simpa only [hKt] using hann hmη)
+    (by simpa only [hKt] using hout) (by simpa only [hKt] using hann hmη hηδ)
     (by simpa only [hKt] using hin) ?_
-  -- Off `z`, the shifted cylinders converge to `v`.
-  filter_upwards [hZz] with y hy
+  -- Near `z`, the points other than `z` do not lie over `Z`, and there the shifted cylinders
+  -- converge to `v`.
+  filter_upwards [eventually_nhdsNE_fract_snd_notMem Z z] with y hy
   simpa only [comp_def] using ((he.continuous.tendsto _).comp (hv _ hy)).comp hχ.tendsto_atTop
 
 end SymplecticGeometry.Floer.Trajectory
