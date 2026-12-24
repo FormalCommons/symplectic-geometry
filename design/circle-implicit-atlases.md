@@ -277,8 +277,8 @@ choices.
   `Realization K ≃ₜ M`. It is stratified by finitely many subcomplexes of
   `K`, the closed strata, with a unique maximal one; each is the closure
   of its open stratum, and its boundary is the union of the closed strata
-  below it. Of Pardon's PL manifold condition the design asks what his
-  proofs use: each closed stratum of dimension $k$ is pure
+  below it. In place of Pardon's PL manifold condition, a cell asks these
+  pseudomanifold conditions: each closed stratum of dimension $k$ is pure
   (`PreAbstractSimplicialComplex.IsPure`), every $(k-1)$-simplex lies in
   one or two $k$-simplices, those in one making up its boundary, any two
   $k$-simplices are joined through $(k-1)$-simplices, and the $k$-simplices
@@ -286,10 +286,93 @@ choices.
   stratum, free of rank one, the incidence signs and the relation between
   them that makes $d^2=0$, and the fundamental chains of Pardon's proof of
   Lemma 8.7.7; the vertex order makes the simplices singular simplices.
+  They do not give the compatible triangulations of that proof; the next
+  point adds what does.
+- **Collared strata.** Pardon's proof of Lemma 8.7.7 first triangulates
+  every cell of the saturated MF-set, by induction on dimension, so that
+  closed strata are subcomplexes and face identifications are simplicial;
+  its inductive step extends a triangulation given on the boundary of a
+  cell over the cell. For pseudomanifolds this fails (#25507). The cone
+  $M$ on a triangulated torus with an open disk removed, stratified by its
+  interior and its boundary torus, satisfies the conditions above, but its
+  cone point lies inside the boundary torus and its link there is not a
+  disk, so it is a vertex of every triangulation of $M$. Saturation asks
+  for a copy of $M$ over every PL homeomorphism of a torus cell onto
+  $\partial M$, and no triangulation of the torus cell has every point as
+  a vertex. So the design adds the predicate `PLCell.IsCollared X`: for
+  each stratum `s`, the boundary $\partial F$ of the face $F$ = `X.face s`
+  (the union of its proper closed strata, triangulated by their
+  subcomplexes) has a collar, a map $c:\partial F\times\Delta^1\to F$ that
+  is `OrderedTriangulation.IsPLMap` for the product triangulation
+  (`OrderedTriangulation.prod` with the standard $1$-simplex), injective,
+  with $c(x,0)=x$, with $c(\partial F\times(0,1])$ in the open top stratum
+  of $F$, and whose image is a neighbourhood of $\partial F$ in $F$. This
+  is the PL collaring theorem (Rourke–Sanderson, Chapter 2) taken as a
+  hypothesis: a triangulated PL manifold with cells is collared, while the
+  cone above is not (its cone point has no neighbourhood of the form
+  $\partial M\times[0,1)$), nor is the disk with two boundary points
+  identified. It is a predicate, not a field of `PLCell`, so the existing
+  cell files do not change. It is asked of every cell of a saturated
+  MF-set, and saturation provides only collared fillers (see
+  `MFSet.IsSaturated` under *Files*). It holds and passes on as the proofs
+  need:
+  - *Faces and isomorphisms.* A face of `X.face s` is a face of `X`, so
+    the faces of a collared cell are collared, and a collar is carried
+    along an isomorphism of cells, in particular to the cell of a
+    compatible retriangulation (`PLCell.IsCompatible.toPLCell`).
+  - *Cells with one stratum*, the model circle among them, are collared,
+    since their boundary is empty; so
+    `MFSet.IsSaturated.exists_nonempty_iso_of_subsingleton` keeps its
+    statement.
+  - *Simplices.* For a face $F$ of a standard simplex, with barycenter $b$,
+    the collar is affine on each simplex of the ordered product
+    triangulation of $\partial F\times\Delta^1$ and sends the vertex
+    $(v,t)$ to $(1-t/2)v+(t/2)b$; on the prism over a facet of $F$ it is a
+    homeomorphism onto the frustum between that facet and its homothetic
+    copy towards $b$.
+  - *Products.* The closed strata of `X.prod Y` are the products
+    $S\times T$ of closed strata, and
+    $\partial(S\times T)=\partial S\times T\cup S\times\partial T$.
+    Collars $c_S,c_T$ give one by rounding the corner. Let $h$ be the
+    homeomorphism from $[0,1]\times[0,1/2]$ onto the trapezoid
+    $\{(a,b):0\le a\le 1/2,\ a\le b\le 1\}$ that is affine on the two
+    triangles cut by the diagonal through $(0,0)$ and sends the corners
+    $(0,0),(1,0),(0,1/2),(1,1/2)$ to $(0,0),(0,1),(1/2,1/2),(1/2,1)$. For
+    $x\in\partial S$ and $u\in[0,1/2]$, the collar sends $((x,c_T(y,b)),u)$
+    to $(c_S(x,a'),c_T(y,b'))$, where $(a',b')=h(b,u)$, and $((x,t),u)$ to
+    $(c_S(x,u),t)$ for $t$ off the image of $c_T$; symmetrically for
+    $y\in\partial T$. The pieces agree where they meet (at $b=1$, and at
+    the corner, where both give $(c_S(x,u),c_T(y,u))$), so the map is PL
+    by `OrderedTriangulation.isPLMap_of_locally`; its image is the set
+    where the smaller of the two collar coordinates is at most $1/2$, and
+    rescaling $[0,1/2]$ to $[0,1]$ gives the collar.
+  - *Cylinders.* The closed strata of `X.cylinder` are the
+    $S\times\Delta^1$, the $S\times\{0\}$ and the simplices of the top end;
+    refining the top end does not change the boundary of a closed stratum
+    as a set, so the cylinder of a collared cell is collared by the
+    points above.
+  - *Extension of triangulations*, `PLCell.IsCollared.exists_retriangulation`:
+    for a collared cell `X` and a retriangulation of $\partial X$ that is PL
+    for the triangulation of `X` and has the proper closed strata as
+    subcomplexes, there is a retriangulation of `X`, compatible with its
+    strata, that restricts to it on $\partial X$. Subdivide the
+    triangulation of `X` so that the images of the collar and of
+    $\partial X\times\{1\}$ are subcomplexes
+    (`OrderedTriangulation.Retriangulation.exists_isSubdivision_forall_restrictConvexHull_eq`);
+    take a common subdivision $L$ of the restriction of that subdivision to
+    $c(\partial X\times\{1\})$ and of the image of the given one
+    (`OrderedTriangulation.Retriangulation.exists_isSubdivision_isSubdivision`);
+    extend $L$ over the closure of the complement of the collar (Tau Ceti's
+    `Geometry.SimplicialComplex.IsSubdivision.exists_finite_extension`);
+    and triangulate $\partial X\times\Delta^1$ with the given triangulation
+    at $0$ and $L$ at $1$, coning off each prism over its triangulated
+    boundary in order of dimension, and carry it along $c$. This is the
+    inductive step of Pardon's proof.
 - **Why not `TauCeti.PLStructure`.** A `PLStructure` asks that the
   triangulating complex be a combinatorial manifold: every vertex link is
-  a combinatorial sphere or ball. Pardon's proofs never use links, and
-  Tau Ceti does not show that this condition passes to products: it has
+  a combinatorial sphere or ball. Pardon's proofs use the manifold
+  condition only through collars, which the point above asks for
+  directly, and Tau Ceti does not show that this condition passes to products: it has
   joins of combinatorial spheres and balls
   (`SimplicialComplex/Join/Combinatorial.lean`), but no product of
   `PLStructure`s. The conditions above are checked directly on the
@@ -308,7 +391,9 @@ choices.
   a subcomplex come from Tau Ceti's theorems on geometric complexes (*What
   there is*), applied to the realization of `K` in `ι → ℝ`, where
   barycentric coordinates live. These are the triangulations that
-  Pardon's proof of Lemma 8.7.7 uses.
+  Pardon's proof of Lemma 8.7.7 uses; for the cells of a saturated
+  MF-set, the extension of triangulations over collared cells makes them
+  compatible with all face identifications at once.
 - **Products, and where strict associativity lives.** The product of
   cells `M` and `M'` is `M × M'`, triangulated by
   `AbstractSimplicialComplex.orderedProdLex` on `ι ×ₗ ι'` through
@@ -414,7 +499,7 @@ records.
 | `Topology/ImplicitAtlas/Circle/VirtualComplex.lean` | equivariant partial and total virtual complexes, comparison maps, the equivariant trace and its square with $s_*$ |
 | `Topology/ImplicitAtlas/Circle/Localization.lean` | purity, the calculation, the vanishing of the class, dimension zero |
 | `Topology/PL/Triangulation/Basic.lean` | triangulated compact spaces with ordered vertices: PL maps in barycentric coordinates, the model circle, retriangulations; products and their associators, and the subtraction of the circle, are in `Topology/PL/Triangulation/Prod.lean` |
-| `AlgebraicTopology/ChainModel/Cell/Basic.lean` | cells: strata and their pseudomanifold conditions, orientation modules and incidence signs, faces, cylinders, the model circle, fundamental chains; products of cells, their symmetry and associator, and the faces of products are in `AlgebraicTopology/ChainModel/Cell/Prod/Basic.lean` |
+| `AlgebraicTopology/ChainModel/Cell/Basic.lean` | cells: strata and their pseudomanifold conditions, orientation modules and incidence signs, faces, cylinders, the model circle, fundamental chains; collared cells and the extension of triangulations over them are in `AlgebraicTopology/ChainModel/Cell/Collar.lean`; products of cells, their symmetry and associator, and the faces of products are in `AlgebraicTopology/ChainModel/Cell/Prod/Basic.lean` |
 | `AlgebraicTopology/ChainModel/MFSet.lean` | MF-sets, their products, chains $C^\mathcal Y_\bullet$, saturation, comparison with singular homology (Lemma 8.7.7) |
 | `AlgebraicTopology/ChainModel/CircleMFSet.lean` | $S^1$-cells, $S^1$-MF-sets, their products (including two equivariant factors), equivariant chains, saturation, comparison with equivariant homology and the transfer (Lemma 8.7.10) |
 | `AlgebraicTopology/FlowCategory/ChainModel.lean` | flow modules of MF-sets and $S^1$-MF-sets over a flow category diagram, and their construction by induction (Proposition 8.7.11) |
@@ -602,6 +687,16 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
   its strata, whose boundary is the sum of those of its codimension-one
   faces with the incidence signs.
 
+### `AlgebraicTopology/ChainModel/Cell/Collar.lean`
+
+- `PLCell.IsCollared`, as in Decision 3; collared cells are closed under
+  faces and isomorphisms of cells; cells with one stratum, the model
+  circle and the standard simplices are collared; the product of two
+  collared cells and the cylinder of a collared cell are collared (in
+  `ChainModel/Cell/Prod/Collar.lean`).
+- `PLCell.IsCollared.exists_retriangulation`: the extension of a
+  retriangulation of the boundary over a collared cell, as in Decision 3.
+
 ### `AlgebraicTopology/ChainModel/MFSet.lean`
 
 - `MFSet`: an index set with a `PLCell` for each index and
@@ -622,9 +717,17 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
   pushing forward along the associator and the symmetry of MF-sets, built
   from `PLCell.prodAssoc`, `PLCell.prodComm` and the transport of
   orientations of `ChainModel/IsoOrientation/Prod.lean`.
-- `MFSet.IsSaturated` (in `ChainModel/MFSet/Saturated.lean`),
-  `MFSet.exists_saturated_embedding`, and `MFSet.homologyIsoSingular` (Pardon, Lemma 8.7.7), canonical: it does
-  not depend on the morphism from the simplicial MF-set.
+- `MFSet.IsSaturated` (in `ChainModel/MFSet/Saturated.lean`): every cell
+  of `Y` is collared (`PLCell.IsCollared`), and every morphism from the
+  boundary of a collared cell into `Y` extends over its faces;
+  `MFSet.exists_saturated_embedding`, for an MF-set whose cells are
+  collared, such as the standard simplicial one; and
+  `MFSet.homologyIsoSingular` (Pardon, Lemma 8.7.7), canonical: it does
+  not depend on the morphism from the simplicial MF-set. Its proof
+  follows Pardon's, with the compatible triangulations built by
+  induction on dimension from `PLCell.IsCollared.exists_retriangulation`
+  (the standard triangulation on the image of the simplicial MF-set),
+  and the cylinders of collared cells as the fillers it asks for.
 
 ### `AlgebraicTopology/ChainModel/CircleMFSet.lean`
 
@@ -650,9 +753,10 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
   equivariant chains into equivariant chains of one degree higher, whose
   associativity is stated after pushing forward along the associators of
   $S^1$-MF-sets, with the circle shears $(u,v)\mapsto(u+v,v)$.
-- `CircleMFSet.IsSaturated` (contractible $(ES^1)_\mathcal Y$, and every
-  `CircleCell` into $(ES^1)_\mathcal Y$ whose faces are in $\mathcal Y$
-  occurs), `exists_saturated_embedding` (through
+- `CircleMFSet.IsSaturated` (contractible $(ES^1)_\mathcal Y$, collared
+  bases, and every `CircleCell` over a collared base into
+  $(ES^1)_\mathcal Y$ whose faces are in $\mathcal Y$ occurs; total cells
+  are then collared, as products with the model circle), `exists_saturated_embedding` (through
   `TauCeti.MilnorTotalSpace`, as in Decision 3), the standard simplicial
   $S^1$-MF-set of Decision 3, and `CircleMFSet.homologyIso` (Pardon, Lemma
   8.7.10): the isomorphism with $H^{S^1}_\bullet$ of `Circle/Chains/Basic.lean`,
@@ -747,8 +851,9 @@ any atlas, as in the plan; the plan's part 2 is Pardon's
 $\pi_*[X]^{\rm vir}=0$ in degree $d$, where the class lives. Pardon's chain
 model (Dress's) is replaced by Decision 1. Decision 3 keeps his MF-sets and
 $S^1$-MF-sets, takes as cells triangulated compact spaces whose strata
-have only the pseudomanifold properties that his proofs of Lemmas 8.7.7
-and 8.7.10 use, takes only trivial circle bundles as $S^1$-cells, and puts
+are pseudomanifolds, asks of the cells of saturated MF-sets only that the
+boundaries of their closed strata be collared, which is how his proofs of
+Lemmas 8.7.7 and 8.7.10 use the manifold condition, takes only trivial circle bundles as $S^1$-cells, and puts
 no PL structure on the universal spaces; the plan allows another
 strictly associative model in place of the adapted ones. The wider class
 of cells makes saturation, and Lemmas 8.7.7 and 8.7.10 as the library
@@ -801,8 +906,9 @@ by the building issues of the other parts named.
    Blocked by 7 and part 68 (`VirtualClass/`).
 9. **Triangulated spaces.** `Topology/PL/Triangulation/Basic.lean`. No
    blockers.
-10. **Cells.** `AlgebraicTopology/ChainModel/Cell/Basic.lean`.
-    Blocked by 9.
+10. **Cells.** `AlgebraicTopology/ChainModel/Cell/Basic.lean`; then
+    collared cells, `AlgebraicTopology/ChainModel/Cell/Collar.lean`, which
+    the saturation of 11 and Lemma 8.7.7 need. Blocked by 9.
 11. **MF-sets.** `AlgebraicTopology/ChainModel/MFSet.lean`. Blocked by 10.
 12. **$S^1$-MF-sets.** `AlgebraicTopology/ChainModel/CircleMFSet.lean`.
     Blocked by 3 and 11.
