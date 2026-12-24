@@ -44,7 +44,7 @@ the two partial derivatives
 `CurveChart.pullbackIsoDeriv` (`CurveChart.hasMFDerivAt_pullback_iso`), and both chart readings are
 differentiable (`SymplecticGeometry.StableMap.differentiableAt_sectionInChart_of_eventuallyEq`). For
 a family `e t`, both terms are linear in the vector (`ThickenedMap.movingPullbackLinearMap`,
-`CurveChart.pullbackₗ`), and so are their chart readings (`StableMap.sectionInChartₗ`); they agree
+`CurveChart.pullbackₗ`), and so are their chart readings (`StableMap.sectionInChartL`); they agree
 at `t = 0` (`ThickenedMap.movingPullback_u`). The product rule for a path of linear maps on the
 finite-dimensional obstruction space (`HasDerivAt.linearMap_apply`) reduces the derivative to the
 one at the fixed vector `e 0`. This is the motion of the extra marks to first order in Pardon's
@@ -251,7 +251,7 @@ theorem hasDerivAt_sectionInChart_movingPullback (hu : IsSmoothFamily I u) (h0 :
   -- vector of the obstruction space: the moving pullback and the frozen pullback after the
   -- perturbation, followed by the antilinear part and the derivative of the chart.
   let T : ∀ t, (TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I (u t z)) →ₗ[ℝ] ℂ →L[ℝ] F :=
-    fun t ↦ (sectionInChartₗ (u 0 z) u z t).toLinearMap ∘ₗ
+    fun t ↦ (sectionInChartL (u 0 z) u z t).toLinearMap ∘ₗ
       LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ
       complexAntilinearPart
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
@@ -268,7 +268,7 @@ theorem hasDerivAt_sectionInChart_movingPullback (hu : IsSmoothFamily I u) (h0 :
         ((Jfam x.p).almostComplexStructureAt (u t z)).toLinearMap
         (x.movingPullback w α f (u t) z))) z := by
     funext t
-    rw [← sectionInChartₗ_apply]
+    rw [← sectionInChartL_apply]
     simp only [Lm, T, LinearMap.comp_apply, ContinuousLinearMap.coe_coe,
       LinearEquiv.coe_toLinearMap, movingPullbackLinearMap_apply]
   have hLf (f : α.val.E) : (fun t ↦ Lf t f) = sectionInChart (u 0 z) u
@@ -278,7 +278,7 @@ theorem hasDerivAt_sectionInChart_movingPullback (hu : IsSmoothFamily I u) (h0 :
         ((Jfam x.p).almostComplexStructureAt (u t z)).toLinearMap
         (α.val.chart.pullback (α.val.perturbation f).val (x.presentation α).φ (u t) z))) z := by
     funext t
-    rw [← sectionInChartₗ_apply]
+    rw [← sectionInChartL_apply]
     simp only [Lf, T, LinearMap.comp_apply, ContinuousLinearMap.coe_coe,
       LinearEquiv.coe_toLinearMap, Submodule.subtype_apply, CurveChart.pullbackₗ_apply]
   -- The readings along `e` are those linear maps applied to `e t`.

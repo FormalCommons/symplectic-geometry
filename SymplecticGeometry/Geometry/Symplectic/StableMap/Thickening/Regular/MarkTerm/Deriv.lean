@@ -173,12 +173,12 @@ theorem hasDerivAt_sectionInChart_markTerm (hu : IsSmoothFamily I u) (h0 : u 0 =
           (x.presentation α).φ.perm.symm) 0 1) (e 0)) 0 := by
   set ys : ℝ → Fin α.val.r → M := fun t k ↦ u t ((x.presentation α).marking.point (.inr k))
   -- The chart readings at time `t`, as a linear map of the vector of the obstruction space: the
-  -- mark terms followed by the bundled chart reading `sectionInChartₗ` at `u 0 z`.
+  -- mark terms followed by the bundled chart reading `sectionInChartL` at `u 0 z`.
   set L : ℝ → α.val.E →ₗ[ℝ] ℂ →L[ℝ] F := fun t ↦
-    (sectionInChartₗ (u 0 z) u z t).toLinearMap ∘ₗ x.markTerm w α z (u t z) (ys t)
+    (sectionInChartL (u 0 z) u z t).toLinearMap ∘ₗ x.markTerm w α z (u t z) (ys t)
   have hLapp (t : ℝ) (f : α.val.E) : L t f =
       sectionInChart (u 0 z) u (fun t z ↦ x.markTerm w α z (u t z) (ys t) f) z t := by
-    rw [← sectionInChartₗ_apply]
+    rw [← sectionInChartL_apply]
     simp only [L, LinearMap.comp_apply, ContinuousLinearMap.coe_coe]
   -- The right side, as a linear map of the vector of the obstruction space.
   set Λ : α.val.E →ₗ[ℝ] ℂ →L[ℝ] F := x.markTermIn w α z (u 0 z) (mfderiv 𝓘(ℝ)
