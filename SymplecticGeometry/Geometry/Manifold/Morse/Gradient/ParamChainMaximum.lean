@@ -154,8 +154,9 @@ theorem fst_mem_unstableSet_of_mem_paramChains {x : M} {S : Set (D.B 0).stable} 
     (hΓ : Γ 0 = D.baseDisc) {I : Set ℝ} {k : ℕ} {c : Chains M (k + 1)}
     (hc : c ∈ D.paramChains Γ I (k + 1)) (hcS : (D.B 0).readStable (c.2.2 0).1 ∈ S) :
     c.1 ∈ (negGradientFlow g hf).unstableSet x := by
-  obtain ⟨-, hpiece, hentr⟩ := D.mem_pieceChains_iff.1 hc 0
-  simp only [Fin.val_zero, chainEnd_zero, hΓ] at hpiece hentr
+  obtain ⟨-, hpiece, -⟩ := D.mem_pieceChains_iff.1 hc 0
+  simp only [Fin.val_zero, hΓ] at hpiece
+  have hentr := (D.followsFlow_of_mem_pieceChains hc).entrance_zero
   -- The entrance disc is constant, equal to the stable coordinate `y` of the entrance point.
   have hdisc : ∀ τ p t, D.baseDisc c.1 τ p t = fun _ ↦ (D.B 0).readStable (c.2.2 0).1 :=
     fun τ p t ↦ funext fun u ↦ by rw [baseDisc_apply, ← hentr]
