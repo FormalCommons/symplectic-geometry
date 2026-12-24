@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeCurve
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic
+public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 import TauCeti.MeasureTheory.Integral.EnergyConcentration
 import TauCeti.MeasureTheory.Measure.Lebesgue.Complex
 import TauCeti.Topology.Algebra.Order.Field
@@ -130,7 +131,7 @@ open Complex (equivRealProdCLM
   preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_subset
   setIntegral_preimage_equivRealProdCLM_symm)
 
-open SymplecticGeometry (IsConvergentRoot)
+open SymplecticGeometry (IsConvergentRoot complexCurveOrientation)
 
 namespace TauCeti.SmoothTwoForm
 
@@ -612,9 +613,7 @@ structure BubbleTreeSpheres (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × ℝ
   /-- The mass is the sum of the energies of the spheres. -/
   eq_sum_energy : m = ∑ i, ω.energy J₀
     (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-    ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-      (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex)))
-    (sphere i)
+    (complexCurveOrientation ℂ (OnePoint ℂ)) (sphere i)
 
 attribute [simp] BubbleTreeSpheres.sphere_coe BubbleTreeSpheres.sphere_infty
 
@@ -625,9 +624,7 @@ theorem BubbleTreeSpheres.energy_sphere {P : (ℕ → ℝ × ℝ) → (ℕ → �
     {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {m : ℝ} (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m)
     (i : T.ι) :
     ω.energy J₀ (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-          (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex)))
-        (T.sphere i) =
+        (complexCurveOrientation ℂ (OnePoint ℂ)) (T.sphere i) =
       ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (T.v i) y := by
   simp only [floerEnergyDensity_zero]
   exact energy_eq_integral_eval₂_of_forall_eq (T.contMDiff_sphere i)

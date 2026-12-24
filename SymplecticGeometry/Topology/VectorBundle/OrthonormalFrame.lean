@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.VectorBundle.OrthonormalFrame.Principal
+public import SymplecticGeometry.Topology.FiberBundle.Pullback
 import Mathlib.Topology.VectorBundle.FiniteDimensional
 
 /-!

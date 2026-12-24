@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Chain
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Torsor
 
 /-!
@@ -22,6 +23,13 @@ that action meets the concatenation `SymplecticGeometry.CylinderClass.trans` of 
   putting `δ` in front, the torus class being read for `x'` in place of `x`.
 * `SymplecticGeometry.CylinderClass.vadd_trans`: the translation commutes with putting a class
   after.
+* `SymplecticGeometry.CylinderClass.trans_vsub_trans`: putting one class after two classes from
+  `x` to `y` keeps their difference.
+* `SymplecticGeometry.CylinderClass.coe_cast_vsub_cast`: transporting two classes along the same
+  equalities of loops keeps their difference, as a homology class.
+* `SymplecticGeometry.CylinderClass.vsub_trans_chain`: for classes `d j` from one loop to each
+  loop of a chain, the difference of the last one with the first one followed by the
+  concatenation along the chain is the sum of the differences at the steps of the chain.
 * `SymplecticGeometry.CylinderClass.trans_symm_trans_trans` and
   `SymplecticGeometry.CylinderClass.vadd_symm_trans_vadd`: the class `β.symm.trans β'` from the
   end of `β` to the end of `β'`, for two classes `β`, `β'` from the same loop, does not change
@@ -94,6 +102,57 @@ class `h` of `x` and classes `β` from `x` to `y` and `β'` from `x` to `z`,
 theorem vadd_symm_trans_vadd (h : torusClasses (ZerothHomotopy.mk x)) (β : CylinderClass x y)
     (β' : CylinderClass x z) : (h +ᵥ β).symm.trans (h +ᵥ β') = β.symm.trans β' := by
   rw [vadd_def, vadd_def, trans_symm_trans_trans]
+
+/-- **Concatenating after keeps differences**: for classes `β β'` of cylinders from `x` to `y`
+and a class `γ` from `y` to `z`, the difference of `β.trans γ` and `β'.trans γ` is `β -ᵥ β'`. -/
+@[simp]
+theorem trans_vsub_trans (β β' : CylinderClass x y) (γ : CylinderClass y z) :
+    (β.trans γ -ᵥ β'.trans γ : torusClasses (ZerothHomotopy.mk x)) = β -ᵥ β' := by
+  conv_lhs => rw [← vsub_vadd β β', vadd_trans]
+  exact vadd_vsub _ _
+
+/-- **Transport keeps differences**: transporting two classes `β β'` of cylinders from `x` to `y`
+along the same equalities `x = x'` and `y = y'` keeps their difference, as a homology class. -/
+@[simp]
+theorem coe_cast_vsub_cast {y' : C(AddCircle (1 : ℝ), X)} (hx : x = x') (hy : y = y')
+    (β β' : CylinderClass x y) :
+    (↑(β.cast hx hy -ᵥ β'.cast hx hy : torusClasses (ZerothHomotopy.mk x')) :
+      ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
+        (ModuleCat.of ℤ ℤ)).obj (TopCat.of X)) =
+      ↑(β -ᵥ β' : torusClasses (ZerothHomotopy.mk x)) := by
+  subst hx hy
+  simp only [cast_rfl]
+
+/-- **Differences telescope along a chain.** For loops `f 0, …, f k`, classes `c i` of cylinders
+from `f i` to `f (i + 1)`, and classes `d j` from one loop `r` to each `f j`, the difference of
+`d k` with `d 0` followed by the concatenation `chain f c` is the sum over `i < k` of the
+differences of `d (i + 1)` with `d i` followed by `c i`. -/
+theorem vsub_trans_chain {r : C(AddCircle (1 : ℝ), X)} {k : ℕ}
+    (f : Fin (k + 1) → C(AddCircle (1 : ℝ), X))
+    (c : ∀ i : Fin k, CylinderClass (f i.castSucc) (f i.succ))
+    (d : ∀ j, CylinderClass r (f j)) :
+    (d (Fin.last k) -ᵥ (d 0).trans (chain f c) : torusClasses (ZerothHomotopy.mk r)) =
+      ∑ i, (d i.succ -ᵥ (d i.castSucc).trans (c i)) := by
+  induction k with
+  | zero =>
+    rw [chain_zero, trans_refl, Fin.sum_univ_zero]
+    exact vsub_self _
+  | succ k ih =>
+    -- `chain_succ` splits off the last class; the remaining chain starts at `f (Fin.castSucc 0)`,
+    -- which is `f 0` only up to unfolding, so the steps are stated as a `calc`.
+    calc d (Fin.last (k + 1)) -ᵥ (d 0).trans (chain f c)
+        = d (Fin.last k).succ -ᵥ ((d (Fin.castSucc 0)).trans
+            (chain (fun j ↦ f j.castSucc) fun i ↦ c i.castSucc)).trans (c (Fin.last k)) :=
+          congrArg (d _ -ᵥ ·) ((congrArg _ (chain_succ f c)).trans (trans_assoc _ _ _).symm)
+      _ = (d (Fin.last k).succ -ᵥ (d (Fin.last k).castSucc).trans (c (Fin.last k))) +
+            (d (Fin.last k).castSucc -ᵥ (d (Fin.castSucc 0)).trans
+              (chain (fun j ↦ f j.castSucc) fun i ↦ c i.castSucc)) := by
+          rw [← trans_vsub_trans _ _ (c (Fin.last k)), vsub_add_vsub_cancel]
+      _ = ∑ i, (d i.succ -ᵥ (d i.castSucc).trans (c i)) := by
+          rw [ih (fun j ↦ f j.castSucc) (fun i ↦ c i.castSucc) fun j ↦ d j.castSucc,
+            Fin.sum_univ_castSucc, add_comm]
+          -- the summands agree up to `Fin.succ_castSucc`, which holds by unfolding `Fin`
+          rfl
 
 end SymplecticGeometry.CylinderClass
 
