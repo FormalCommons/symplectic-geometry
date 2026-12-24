@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.ContMDiff
 import TauCeti.Analysis.Calculus.IntervalIntegral.ParametricPrimitive
 import TauCeti.GroupTheory.QuotientGroup.LiftPeriodic
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # The Kempf–Ness function
@@ -463,7 +464,7 @@ theorem hasDerivAt_kempfNessFunction_comp (h : IsComplexifiedAction C J)
   have hΦ := hasDerivAt_comp_curve
     ((contMDiff_kempfNessFunction C μ p hμ.toIsMomentMap.contMDiff_of_neg).mdifferentiableAt
       (x := c s₀) (by simp)) (hasMFDerivAt_curveVelocity hc)
-  rwa [mvfderiv, ContinuousLinearMap.comp_apply, mfderiv_kempfNessFunction C μ p h hμ hg] at hΦ
+  rwa [mvfderiv_eq_mfderiv_apply, mfderiv_kempfNessFunction C μ p h hμ hg] at hΦ
 
 /-- **The derivative of the Kempf–Ness function along a curve with left-trivialized derivative.**
 Let the action of `Gc` be a complexified action, let `-μ` be an equivariant moment map for `σ`,

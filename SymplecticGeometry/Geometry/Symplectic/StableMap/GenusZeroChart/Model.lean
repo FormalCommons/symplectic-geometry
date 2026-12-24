@@ -41,6 +41,10 @@ to these models with `NodalCurveFamily.remodel`, which gives a family of nodal c
   on `CurveChartModel 0 2 r`.
 * `SymplecticGeometry.GenusZeroSmoothLocus r`: `curveSmoothLocus (Fin 2 ⊕ Fin r)`, as a smooth
   manifold modelled on `ModelProd (CurveChartModel 0 2 r) ℂ`, for `1 ≤ r`.
+* `SymplecticGeometry.genusZeroBaseHomeomorph r`,
+  `SymplecticGeometry.genusZeroSmoothLocusHomeomorph r`: the identities of
+  `Moduli (Fin 2 ⊕ Fin r)` and `curveSmoothLocus (Fin 2 ⊕ Fin r)`, as homeomorphisms onto
+  `GenusZeroBase r` and `GenusZeroSmoothLocus r`; both are smooth, with smooth inverses.
 * `SymplecticGeometry.genusZeroNodalCurveFamily r`: the universal curve over
   `Moduli (Fin 2 ⊕ Fin r)` as a family of nodal curves over `GenusZeroBase r` with smooth locus
   `GenusZeroSmoothLocus r`, for `1 ≤ r`.
@@ -59,7 +63,9 @@ to these models with `NodalCurveFamily.remodel`, which gives a family of nodal c
 * `SymplecticGeometry.genusZeroNodalCurveFamily_proj`,
   `SymplecticGeometry.genusZeroNodalCurveFamily_incl`,
   `SymplecticGeometry.genusZeroNodalCurveFamily_nodes`: the projection of the family is `proj`,
-  its smooth locus is included by `Subtype.val`, and its nodes are the points of the node locus.
+  its smooth locus is included by `Subtype.val`, and its nodes are the points of the node locus;
+  `genusZeroNodalCurveFamily_proj_apply` and `genusZeroNodalCurveFamily_incl_apply` are the
+  pointwise `simp` forms of the first two.
 
 ## References
 
@@ -155,7 +161,79 @@ abbrev GenusZeroSmoothLocus (r : ℕ) : Type :=
 
 open scoped Moduli
 
+variable (r) in
+/-- The identity of `Moduli (Fin 2 ⊕ Fin r)`, as a homeomorphism onto its re-modelled copy
+`GenusZeroBase r`. -/
+def genusZeroBaseHomeomorph : Moduli (Fin 2 ⊕ Fin r) ≃ₜ GenusZeroBase r :=
+  remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _
+
+variable (r) in
+theorem genusZeroBaseHomeomorph_def :
+    genusZeroBaseHomeomorph r = remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _ :=
+  (rfl)
+
+variable (r) in
+/-- The identity of `curveSmoothLocus (Fin 2 ⊕ Fin r)`, as a homeomorphism onto its re-modelled
+copy `GenusZeroSmoothLocus r`. -/
+def genusZeroSmoothLocusHomeomorph : curveSmoothLocus (Fin 2 ⊕ Fin r) ≃ₜ GenusZeroSmoothLocus r :=
+  remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r) _
+
+variable (r) in
+theorem genusZeroSmoothLocusHomeomorph_def :
+    genusZeroSmoothLocusHomeomorph r =
+      remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r) _ :=
+  (rfl)
+
 variable {r : ℕ}
+
+/-- `genusZeroBaseHomeomorph r` commutes with an action on `Moduli (Fin 2 ⊕ Fin r)`. -/
+@[simp]
+theorem genusZeroBaseHomeomorph_smul {α : Type*} [SMul α (Moduli (Fin 2 ⊕ Fin r))] (a : α)
+    (x : Moduli (Fin 2 ⊕ Fin r)) :
+    genusZeroBaseHomeomorph r (a • x) = a • genusZeroBaseHomeomorph r x := by
+  rw [genusZeroBaseHomeomorph_def, remodelHomeomorph_smul]
+
+/-- The inverse of `genusZeroBaseHomeomorph r` commutes with an action on
+`Moduli (Fin 2 ⊕ Fin r)`. -/
+@[simp]
+theorem genusZeroBaseHomeomorph_symm_smul {α : Type*} [SMul α (Moduli (Fin 2 ⊕ Fin r))] (a : α)
+    (x : GenusZeroBase r) :
+    (genusZeroBaseHomeomorph r).symm (a • x) = a • (genusZeroBaseHomeomorph r).symm x := by
+  rw [genusZeroBaseHomeomorph_def, remodelHomeomorph_symm_smul]
+
+/-- `genusZeroSmoothLocusHomeomorph r` commutes with an action on
+`curveSmoothLocus (Fin 2 ⊕ Fin r)`. -/
+@[simp]
+theorem genusZeroSmoothLocusHomeomorph_smul {α : Type*}
+    [SMul α (curveSmoothLocus (Fin 2 ⊕ Fin r))] (a : α) (y : curveSmoothLocus (Fin 2 ⊕ Fin r)) :
+    genusZeroSmoothLocusHomeomorph r (a • y) = a • genusZeroSmoothLocusHomeomorph r y := by
+  rw [genusZeroSmoothLocusHomeomorph_def, remodelHomeomorph_smul]
+
+/-- The inverse of `genusZeroSmoothLocusHomeomorph r` commutes with an action on
+`curveSmoothLocus (Fin 2 ⊕ Fin r)`. -/
+@[simp]
+theorem genusZeroSmoothLocusHomeomorph_symm_smul {α : Type*}
+    [SMul α (curveSmoothLocus (Fin 2 ⊕ Fin r))] (a : α) (y : GenusZeroSmoothLocus r) :
+    (genusZeroSmoothLocusHomeomorph r).symm (a • y) =
+      a • (genusZeroSmoothLocusHomeomorph r).symm y := by
+  rw [genusZeroSmoothLocusHomeomorph_def, remodelHomeomorph_symm_smul]
+
+/-- `genusZeroBaseHomeomorph r` is smooth, from the model of `Moduli (Fin 2 ⊕ Fin r)` to
+`CurveChartModel 0 2 r`. -/
+theorem contMDiff_genusZeroBaseHomeomorph :
+    ContMDiff 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6)))
+      𝓘(ℝ, CurveChartModel 0 2 r) ∞ (genusZeroBaseHomeomorph r) := by
+  rw [genusZeroBaseHomeomorph_def, ← coe_remodelDiffeomorph]
+  exact (remodelDiffeomorph _ _).contMDiff
+
+/-- The inverse of `genusZeroBaseHomeomorph r` is smooth, from `CurveChartModel 0 2 r` to the
+model of `Moduli (Fin 2 ⊕ Fin r)`. -/
+theorem contMDiff_genusZeroBaseHomeomorph_symm :
+    ContMDiff 𝓘(ℝ, CurveChartModel 0 2 r)
+      𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))) ∞
+      (genusZeroBaseHomeomorph r).symm := by
+  rw [genusZeroBaseHomeomorph_def, ← coe_remodelDiffeomorph_symm]
+  exact (remodelDiffeomorph _ _).symm.contMDiff
 
 /-! ### Smooth maps on the base -/
 
@@ -164,37 +242,53 @@ relabelling `forgetHomeomorph σ h`, read on `GenusZeroBase r`, is smooth. -/
 theorem contMDiff_genusZeroBase_forgetHomeomorph (σ : Fin 2 ⊕ Fin r ≃ Fin 2 ⊕ Fin r)
     (h : 3 ≤ Fintype.card (Fin 2 ⊕ Fin r)) :
     ContMDiff 𝓘(ℝ, CurveChartModel 0 2 r) 𝓘(ℝ, CurveChartModel 0 2 r) ∞
-      (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _ ∘ forgetHomeomorph σ h ∘
-        (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _).symm) :=
-  (contMDiff_remodelHomeomorph_comp_iff le_rfl).2
-    ((contMDiff_comp_remodelHomeomorph_symm_iff le_rfl).2 (contMDiff_forgetHomeomorph σ h))
+      (genusZeroBaseHomeomorph r ∘ forgetHomeomorph σ h ∘ (genusZeroBaseHomeomorph r).symm) :=
+  contMDiff_genusZeroBaseHomeomorph.comp
+    ((contMDiff_forgetHomeomorph σ h).comp contMDiff_genusZeroBaseHomeomorph_symm)
 
 /-! ### Smooth maps on the smooth locus -/
 
 variable [hr : Fact (3 ≤ Fintype.card (Fin 2 ⊕ Fin r))]
+
+/-- `genusZeroSmoothLocusHomeomorph r` is smooth, from the model of
+`curveSmoothLocus (Fin 2 ⊕ Fin r)` to `ModelProd (CurveChartModel 0 2 r) ℂ`. -/
+theorem contMDiff_genusZeroSmoothLocusHomeomorph :
+    ContMDiff
+      (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ))
+      (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ)) ∞ (genusZeroSmoothLocusHomeomorph r) := by
+  rw [genusZeroSmoothLocusHomeomorph_def, ← coe_remodelDiffeomorph]
+  exact (remodelDiffeomorph _ _).contMDiff
+
+/-- The inverse of `genusZeroSmoothLocusHomeomorph r` is smooth, from
+`ModelProd (CurveChartModel 0 2 r) ℂ` to the model of `curveSmoothLocus (Fin 2 ⊕ Fin r)`. -/
+theorem contMDiff_genusZeroSmoothLocusHomeomorph_symm :
+    ContMDiff (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
+      (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ)) ∞
+      (genusZeroSmoothLocusHomeomorph r).symm := by
+  rw [genusZeroSmoothLocusHomeomorph_def, ← coe_remodelDiffeomorph_symm]
+  exact (remodelDiffeomorph _ _).symm.contMDiff
 
 /-- **The sections of the marks are smooth.** For a label `i`, the section
 `markSectionSmoothLocus i`, read from `GenusZeroBase r` to `GenusZeroSmoothLocus r`, is
 smooth. -/
 theorem contMDiff_genusZeroSmoothLocus_markSection (i : Fin 2 ⊕ Fin r) :
     ContMDiff 𝓘(ℝ, CurveChartModel 0 2 r) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ)) ∞
-      (remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r) _ ∘ markSectionSmoothLocus i ∘
-        (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _).symm) :=
-  (contMDiff_remodelHomeomorph_comp_iff le_rfl).2
-    ((contMDiff_comp_remodelHomeomorph_symm_iff le_rfl).2
-      (contMDiff_markSection_curveSmoothLocus i))
+      (genusZeroSmoothLocusHomeomorph r ∘ markSectionSmoothLocus i ∘
+        (genusZeroBaseHomeomorph r).symm) :=
+  contMDiff_genusZeroSmoothLocusHomeomorph.comp
+    ((contMDiff_markSection_curveSmoothLocus i).comp contMDiff_genusZeroBaseHomeomorph_symm)
 
 /-- **The projection is smooth.** The inclusion of the smooth locus into
 `Moduli (Option (Fin 2 ⊕ Fin r))` followed by the projection `proj` to `Moduli (Fin 2 ⊕ Fin r)`,
 read from `GenusZeroSmoothLocus r` to `GenusZeroBase r`, is smooth. -/
 theorem contMDiff_genusZeroSmoothLocus_proj :
     ContMDiff (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, CurveChartModel 0 2 r) ∞
-      (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _ ∘ proj hr.out ∘
+      (genusZeroBaseHomeomorph r ∘ proj hr.out ∘
         ((↑) : curveSmoothLocus (Fin 2 ⊕ Fin r) → Moduli (Option (Fin 2 ⊕ Fin r))) ∘
-        (remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r) _).symm) :=
-  (contMDiff_remodelHomeomorph_comp_iff le_rfl).2
-    ((contMDiff_comp_remodelHomeomorph_symm_iff le_rfl).2
-      (isSubmersion_proj_curveSmoothLocus _).contMDiff)
+        (genusZeroSmoothLocusHomeomorph r).symm) :=
+  contMDiff_genusZeroBaseHomeomorph.comp
+    ((isSubmersion_proj_curveSmoothLocus _).contMDiff.comp
+      contMDiff_genusZeroSmoothLocusHomeomorph_symm)
 
 /-! ### Differentiability of maps into the smooth locus -/
 
@@ -207,10 +301,11 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {G : Type*} [Top
 theorem mdifferentiableAt_genusZeroSmoothLocus_comp_iff
     {f : N → curveSmoothLocus (Fin 2 ⊕ Fin r)} {x : N} :
     MDifferentiableAt J (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
-        (remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r) _ ∘ f) x ↔
+        (genusZeroSmoothLocusHomeomorph r ∘ f) x ↔
       MDifferentiableAt J
-        (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ)) f x :=
-  mdifferentiableAt_remodelHomeomorph_comp_iff (by simp)
+        (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ)) f x := by
+  rw [genusZeroSmoothLocusHomeomorph_def]
+  exact mdifferentiableAt_remodelHomeomorph_comp_iff (by simp)
 
 /-! ### The universal curve over the model of a curve chart -/
 
@@ -234,21 +329,35 @@ theorem genusZeroNodalCurveFamily_def :
 
 variable (r) in
 /-- The projection of `genusZeroNodalCurveFamily r` is `proj`, read in `GenusZeroBase r`. -/
-@[simp]
 theorem genusZeroNodalCurveFamily_proj :
-    (genusZeroNodalCurveFamily r).proj =
-      remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _ ∘ proj hr.out := by
-  rw [genusZeroNodalCurveFamily_def, NodalCurveFamily.remodel_proj, nodalCurveFamily_proj]
+    (genusZeroNodalCurveFamily r).proj = genusZeroBaseHomeomorph r ∘ proj hr.out := by
+  rw [genusZeroNodalCurveFamily_def, NodalCurveFamily.remodel_proj, nodalCurveFamily_proj,
+    genusZeroBaseHomeomorph_def]
+
+/-- The projection of `genusZeroNodalCurveFamily r` sends a point `w` to `proj w`, read in
+`GenusZeroBase r`. -/
+@[simp]
+theorem genusZeroNodalCurveFamily_proj_apply (w : Moduli (Option (Fin 2 ⊕ Fin r))) :
+    (genusZeroNodalCurveFamily r).proj w = genusZeroBaseHomeomorph r (proj hr.out w) := by
+  rw [genusZeroNodalCurveFamily_proj, Function.comp_apply]
 
 variable (r) in
 /-- The smooth locus `GenusZeroSmoothLocus r` of `genusZeroNodalCurveFamily r` is included in
 `Moduli (Option (Fin 2 ⊕ Fin r))` by `Subtype.val`. -/
-@[simp]
 theorem genusZeroNodalCurveFamily_incl :
     (genusZeroNodalCurveFamily r).incl =
       ((↑) : curveSmoothLocus (Fin 2 ⊕ Fin r) → Moduli (Option (Fin 2 ⊕ Fin r))) ∘
-        (remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r) _).symm := by
-  rw [genusZeroNodalCurveFamily_def, NodalCurveFamily.remodel_incl, nodalCurveFamily_incl]
+        (genusZeroSmoothLocusHomeomorph r).symm := by
+  rw [genusZeroNodalCurveFamily_def, NodalCurveFamily.remodel_incl, nodalCurveFamily_incl,
+    genusZeroSmoothLocusHomeomorph_def]
+
+/-- The inclusion of the smooth locus of `genusZeroNodalCurveFamily r` sends a point `y` to its
+point of `curveSmoothLocus (Fin 2 ⊕ Fin r)`, as a point of `Moduli (Option (Fin 2 ⊕ Fin r))`. -/
+@[simp]
+theorem genusZeroNodalCurveFamily_incl_apply (y : GenusZeroSmoothLocus r) :
+    (genusZeroNodalCurveFamily r).incl y =
+      ((genusZeroSmoothLocusHomeomorph r).symm y : Moduli (Option (Fin 2 ⊕ Fin r))) := by
+  rw [genusZeroNodalCurveFamily_incl, Function.comp_apply]
 
 variable (r) in
 /-- The smooth locus of `genusZeroNodalCurveFamily r` is the complement of the node locus. -/
@@ -270,9 +379,8 @@ theorem genusZeroNodalCurveFamily_nodes :
 @[simp]
 theorem genusZeroNodalCurveFamily_fibre (b : GenusZeroBase r) :
     (genusZeroNodalCurveFamily r).fibre b =
-      (nodalCurveFamily (Fin 2 ⊕ Fin r)).fibre
-        ((remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _).symm b) := by
-  rw [genusZeroNodalCurveFamily_def, NodalCurveFamily.remodel_fibre]
+      (nodalCurveFamily (Fin 2 ⊕ Fin r)).fibre ((genusZeroBaseHomeomorph r).symm b) := by
+  rw [genusZeroNodalCurveFamily_def, NodalCurveFamily.remodel_fibre, genusZeroBaseHomeomorph_def]
 
 end SymplecticGeometry
 

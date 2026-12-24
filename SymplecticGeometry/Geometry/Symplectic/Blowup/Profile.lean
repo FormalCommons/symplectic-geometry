@@ -964,7 +964,7 @@ theorem exists_mextDeriv_eq_correctionForm_sub {l ε : ℝ} {h₀ h₁ : ℝ →
     rw [mextDerivₗ_apply, mextDeriv_congr_of_eventuallyEq hf]
     rw [mextDeriv_ofFunction]
     ext v
-    simp [mvfderiv]
+    simp [mvfderiv_const]
   ext v
   simp [hd]
 
