@@ -76,7 +76,8 @@ These are the facts behind the orientation induced on a subdivision in the proof
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7, proof of
+  Lemma 8.7.7 (numbered as in arXiv:1309.2370v6)
 -/
 
 public section
