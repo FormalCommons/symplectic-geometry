@@ -480,12 +480,10 @@ theorem regLocusSliceSplitFstHom_comp_pullbackCompIsoOfEq_hom_app :
   rw [regLocusSliceSplitFstHom_def]
   exact sheafCompose_map_comp_pullbackCompIsoOfEq_hom_app_of_comp_eq k
     h.ofHom_sndSliceHomeomorph_symm_comp_subtypeVal
-    (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
-      𝒜.regLocusSplitTraceToFstSlice_comp_regLocusSliceToRegLocusSplitTrace hIJ hJK])
+    (𝒜.ofHom_regLocusSliceToRegLocusSplitTrace_comp_regLocusSplitTraceToFstSlice hIJ hJK).symm
     (𝒜.ofHom_regLocusSplitTraceToFstSlice_comp_subtypeVal hIJ hJK)
     (𝒜.ofHom_regLocusSplitTraceToRegLocusSlice_comp_subtypeVal hIJ hJK)
-    (by rw [𝒜.ofHom_regLocusSlicePreimageHomeomorph_comp_subtypeVal, ← TopCat.ofHom_comp,
-      𝒜.regLocusSplitTraceToRegLocusSlice_comp_regLocusSliceToRegLocusSplitTrace])
+    (𝒜.ofHom_regLocusSliceToRegLocusSplitTrace_comp_regLocusSplitTraceToRegLocusSlice hIJ hJK).symm
     (𝒜.ofHom_regLocusSlicePreimageHomeomorph_comp_subtypeVal hIJ hJK) rfl _ _ _
 
 /-- The slice isomorphism of `s_(K ∖ I)` on `C_IK`, up to the second step on `ψ_JK⁻¹(C_IJ)`:
