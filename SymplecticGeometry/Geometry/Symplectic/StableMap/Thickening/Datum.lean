@@ -297,8 +297,7 @@ theorem pointOf_mem_nodes_union_markSet {m : Marking d (Fin n ⊕ Fin r)} {b : c
       ∃ l, Quotient.mk (gluedRelSetoid d) z = Quotient.mk _ (m.point (.inl l))) :
     c.pointOf φ z ∈ c.family.nodes ∪ c.markSet := by
   obtain hn | ⟨l, hl⟩ := hz
-  · exact Or.inl ((c.pointOf_mem_nodes_iff φ z).2
-      ((AuxiliaryIso.apply_mem_flagPointSet_iff φ z).2 (mk_mem_nodeSet_iff.1 hn)))
+  · exact Or.inl ((c.pointOf_mem_nodes_iff φ z).2 (mk_mem_nodeSet_iff.1 hn))
   · rw [(c.pointOf_eq_pointOf_iff φ).2 hl, pointOf_point_inl]
     exact Or.inr (c.incl_markSection_mem_markSet _ _)
 
