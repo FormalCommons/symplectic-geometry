@@ -210,7 +210,7 @@ theorem inv_smul_eq_grayVectorField {α : SmoothForm (𝓘(ℝ, ℝ).prod I) (�
     rw [mlieDerivForm_apply_eq_mextDeriv_add (f := fun _ ↦ (0 : ℝ)) hZker
       ((mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) α).contMDiff.mdifferentiableAt
         (by simp)) hZ] at h'
-    have h0 : mvfderiv I (fun _ : M ↦ (0 : ℝ)) y w = 0 := by simp [mvfderiv]
+    have h0 : mvfderiv I (fun _ : M ↦ (0 : ℝ)) y w = 0 := by simp [mvfderiv_const]
     rw [h0, add_zero] at h'
     rw [ContinuousAlternatingMap.vecCons_smul, smul_eq_mul]
     field_simp
