@@ -233,7 +233,7 @@ theorem IsSubdivision.exists_mem_cofacets_convexHull_subset (h : L.IsSubdivision
     (hτρ : convexHull ℝ (τ : Set E) ⊆ convexHull ℝ (ρ : Set E)) (ht : t ∈ L.cofacets k τ) :
     ∃ σ ∈ K.cofacets k ρ, convexHull ℝ (t : Set E) ⊆ convexHull ℝ (σ : Set E) := by
   obtain ⟨ht, -, hτt⟩ := mem_cofacets.1 ht
-  obtain ⟨σ, hσ, hσk, htσ⟩ := h.exists_convexHull_subset_card_eq hK ht
+  obtain ⟨σ, hσ, hσk, htσ⟩ := h.exists_card_eq_convexHull_subset_convexHull hK ht
   -- A point of the open simplex of `τ` lies in the convex hulls of `ρ` and of `σ`, so `ρ ⊆ σ`.
   have hx := L.centroid_mem_intrinsicInterior_convexHull hτ
   have hρσ : ρ ⊆ σ := subset_of_mem_intrinsicInterior_of_convexHull_subset hτ hρ hσ
@@ -277,7 +277,7 @@ theorem IsSubdivision.exists_cofacets_eq_setOf_convexHull_subset (h : L.IsSubdiv
       L.cofacets k τ = {t ∈ L.faces | t.card = σ.card ∧ τ ⊆ t ∧
         convexHull ℝ (t : Set E) ⊆ convexHull ℝ (σ : Set E)} := by
   classical
-  obtain ⟨σ, hσ, hσk, hτσ⟩ := h.exists_convexHull_subset_card_eq hK hτ
+  obtain ⟨σ, hσ, hσk, hτσ⟩ := h.exists_card_eq_convexHull_subset_convexHull hK hτ
   refine ⟨σ, hσ, hσk, hτσ, ?_⟩
   -- A point of the open simplex of `τ` lies in the open simplex of `σ`, so `σ` is the only
   -- `k`-simplex of `K` whose convex hull contains that of a cofacet of `τ`.
@@ -288,7 +288,7 @@ theorem IsSubdivision.exists_cofacets_eq_setOf_convexHull_subset (h : L.IsSubdiv
   ext t
   rw [mem_cofacets]
   refine ⟨fun ⟨ht, htk, hτt⟩ => ?_, fun ⟨ht, htk, hτt, _⟩ => ⟨ht, htk.trans hσk, hτt⟩⟩
-  obtain ⟨σ', hσ', hσ'k, htσ'⟩ := h.exists_convexHull_subset_card_eq hK ht
+  obtain ⟨σ', hσ', hσ'k, htσ'⟩ := h.exists_card_eq_convexHull_subset_convexHull hK ht
   obtain rfl : σ = σ' := Finset.eq_of_subset_of_card_le
     (subset_of_mem_intrinsicInterior_of_mem_convexHull hσ hσ' hxσ
       (htσ' (convexHull_mono (Finset.coe_subset.2 hτt) (intrinsicInterior_subset hx))))

@@ -70,6 +70,8 @@ could not fill a neighbourhood of it in the corner model once `k ≥ 2`.
 * `SymplecticGeometry.BoxChainData.pieceChains`: the chains through `k` boxes along a family of
   sets of pieces, with parameters in `I`, without conditions at their two ends, and
   `SymplecticGeometry.BoxChainData.closedChains`: those whose last piece lies in a second family.
+* `SymplecticGeometry.BoxChainData.FollowsFlow`: each entrance point of a chain is the image
+  under the flow of the last point before it, the link between the boxes of `pieceChains`.
 * `SymplecticGeometry.BoxChainData.linkedChains`: the chains whose pieces are orbit segments of
   box times in `I`, with free exits.
 * `SymplecticGeometry.BoxChainData.gluedChains`: those whose last piece ends on the exit disc,
@@ -78,6 +80,9 @@ could not fill a neighbourhood of it in the corner model once `k ≥ 2`.
 ## Main results
 
 * `SymplecticGeometry.BoxChainData.mem_pieceChains_iff`: membership in the chains, box by box.
+* `SymplecticGeometry.BoxChainData.followsFlow_succ_iff`: a chain follows the flow when it enters
+  box `0` at the image of its first point and box `j + 1` at the image of its exit point from
+  box `j`.
 * `SymplecticGeometry.BoxChainData.mem_pieceChains_snoc`,
   `SymplecticGeometry.BoxChainData.mem_closedChains_snoc`,
   `SymplecticGeometry.BoxChainData.mem_gluedChains_snoc`: the step from `k` to `k + 1` boxes.
@@ -474,17 +479,68 @@ theorem mem_pieceChains_iff {I : Set ℝ} :
     -- `Fin.castSucc (Fin.castLE _ i) = Fin.castLE _ i`, which hold by definition.
     exact Iff.rfl
 
+/-- **A chain follows the flow between its boxes** if each of its entrance points is the image
+under `negGradientFlow g hf (T j)` of the last point of the chain through the boxes before it:
+the condition that `BoxChainData.pieceChains` puts between consecutive boxes, without its
+conditions on the parameters and on the pieces. -/
+def FollowsFlow {k : ℕ} (x : Chains M k) : Prop :=
+  ∀ j : Fin k, (x.2.2 j).1 = negGradientFlow g hf (D.T j)
+    (chainEnd x.1 fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i))
+
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
-/-- The first entrance point of a chain of `BoxChainData.pieceChains` is the image of its first
-point under the flow for the time `D.T 0`. -/
-theorem entrance_zero_eq_negGradientFlow_of_mem_pieceChains {I : Set ℝ} {k : ℕ}
-    {x : Chains M (k + 1)} (hx : x ∈ D.pieceChains P I (k + 1)) :
-    (x.2.2 0).1 = negGradientFlow g hf (D.T 0) x.1 := by
-  have h0 := (D.mem_pieceChains_iff.1 hx 0).2.2
-  -- Give the chain through no box the type `Fin 0 → M × M`, which `chainEnd_zero` matches.
-  change (x.2.2 0).1 = negGradientFlow g hf (D.T 0)
-    (chainEnd x.1 fun i : Fin 0 ↦ x.2.2 (Fin.castLE (by omega) i)) at h0
-  rwa [chainEnd_zero] at h0
+theorem followsFlow_def {k : ℕ} {x : Chains M k} :
+    D.FollowsFlow x ↔ ∀ j : Fin k, (x.2.2 j).1 = negGradientFlow g hf (D.T j)
+      (chainEnd x.1 fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i)) :=
+  Iff.rfl
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- A chain through no box follows the flow. -/
+@[simp]
+theorem followsFlow_zero (x : Chains M 0) : D.FollowsFlow x :=
+  fun j ↦ j.elim0
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- **A chain through `k + 1` boxes follows the flow** exactly when it enters box `0` at the
+image of its first point under `negGradientFlow g hf (T 0)`, and box `j + 1` at the image of its
+exit point from box `j` under `negGradientFlow g hf (T (j + 1))`. -/
+theorem followsFlow_succ_iff {k : ℕ} {x : Chains M (k + 1)} :
+    D.FollowsFlow x ↔ (x.2.2 0).1 = negGradientFlow g hf (D.T 0) x.1 ∧
+      ∀ j : Fin k, (x.2.2 j.succ).1 = negGradientFlow g hf (D.T (j + 1)) (x.2.2 j.castSucc).2 := by
+  rw [followsFlow_def, Fin.forall_fin_succ]
+  -- `chainEnd` on `Fin ↑0` and on `Fin ↑j.succ` reduces to the first point and to the exit point
+  -- of box `j`, and `Fin.castLE _ (Fin.last j) = j.castSucc`, by definition.
+  exact Iff.rfl
+
+variable {D} in
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- The entrance point into box `0` of a chain that follows the flow is the image of its first
+point under `negGradientFlow g hf (T 0)`. -/
+theorem FollowsFlow.entrance_zero {k : ℕ} {x : Chains M (k + 1)} (h : D.FollowsFlow x) :
+    (x.2.2 0).1 = negGradientFlow g hf (D.T 0) x.1 :=
+  (D.followsFlow_succ_iff.1 h).1
+
+variable {D} in
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- The entrance point into box `j + 1` of a chain that follows the flow is the image of its exit
+point from box `j` under `negGradientFlow g hf (T (j + 1))`. -/
+theorem FollowsFlow.entrance_succ {k : ℕ} {x : Chains M (k + 1)} (h : D.FollowsFlow x)
+    (j : Fin k) :
+    (x.2.2 j.succ).1 = negGradientFlow g hf (D.T (j + 1)) (x.2.2 j.castSucc).2 :=
+  (D.followsFlow_succ_iff.1 h).2 j
+
+variable {D} in
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- The chain through the first `k` boxes of a chain through `k + 1` boxes that follows the flow
+follows the flow. -/
+theorem FollowsFlow.init {k : ℕ} {x : Chains M (k + 1)} (h : D.FollowsFlow x) :
+    D.FollowsFlow (x.1, Fin.init x.2.1, Fin.init x.2.2) :=
+  fun j ↦ h j.castSucc
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- The chains of `BoxChainData.pieceChains` follow the flow. -/
+theorem followsFlow_of_mem_pieceChains {I : Set ℝ} {k : ℕ} {x : Chains M k}
+    (hx : x ∈ D.pieceChains P I k) : D.FollowsFlow x :=
+  fun j ↦ (D.mem_pieceChains_iff.1 hx j).2.2
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- The chains are monotone in the set of parameters. -/

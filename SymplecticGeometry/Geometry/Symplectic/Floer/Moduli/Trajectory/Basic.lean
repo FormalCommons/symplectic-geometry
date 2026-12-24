@@ -53,7 +53,8 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
   is between the component of `x⁻` and the cylinder `j`, the cylinder `j` is between the cylinder
   `i` and the component of `x⁺`, and the two are at distance `j - i`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.exists_cylinders_eq_of_isBetween`: a component
-  between two cylinders is a cylinder between them.
+  between two cylinders is a cylinder between them, so the cylinders form a convex set of the dual
+  tree (`SymplecticGeometry.Floer.TrajectoryDomain.isConvex_range_cylinders`).
 * `SymplecticGeometry.Floer.TrajectoryDomain.cylinders_injective`,
   `SymplecticGeometry.Floer.TrajectoryDomain.cylinders_zero` and
   `SymplecticGeometry.Floer.TrajectoryDomain.cylinders_last`: the cylinders are distinct, the first
@@ -67,7 +68,9 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
   `SymplecticGeometry.Floer.TrajectoryDomain.specialPoints_of_surjective_cylinders`).
 * `SymplecticGeometry.Floer.TrajectoryDomain.marking_point_zero` and
   `SymplecticGeometry.Floer.TrajectoryDomain.marking_point_one`: `x⁻` is the point `0` of the first
-  cylinder and `x⁺` the point `∞` of the last.
+  cylinder and `x⁺` the point `∞` of the last. So a component that is not a cylinder carries no
+  mark, and has at most as many special points as darts of the dual tree issuing from it
+  (`SymplecticGeometry.Floer.TrajectoryDomain.encard_specialPoints_le_degree`).
 * `SymplecticGeometry.Floer.TrajectoryDomain.card_range_cylinders`: there are `length + 1`
   cylinders.
 * `SymplecticGeometry.Floer.TrajectoryDomain.mk_eq_mk_cylinders_zero_iff` and
@@ -227,6 +230,16 @@ theorem exists_cylinders_eq_of_isBetween {i j : Fin (D.length + 1)} (hij : i ≤
   refine ⟨⟨k, hk⟩, Fin.le_def.2 ?_, Fin.le_def.2 ?_, ?_, hkv⟩
   all_goals lia
 
+/-- The cylinders of a trajectory domain form a convex set of its dual tree. -/
+theorem isConvex_range_cylinders : (serreGraph D.data).IsConvex (range D.cylinders) := by
+  refine D.isTree.isAcyclic.isConvex_iff_forall_isBetween.2 ?_
+  rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ v hv
+  rcases le_total i j with hij | hij
+  · obtain ⟨k, -, -, -, hk⟩ := D.exists_cylinders_eq_of_isBetween hij hv
+    exact ⟨k, hk⟩
+  · obtain ⟨k, -, -, -, hk⟩ := D.exists_cylinders_eq_of_isBetween hij hv.symm
+    exact ⟨k, hk⟩
+
 /-- Distinct indices give distinct cylinders. -/
 theorem cylinders_injective : Function.Injective D.cylinders := fun i j h ↦
   Fin.ext <| by rw [← D.dist_cylinders i, ← D.dist_cylinders j, h]
@@ -305,6 +318,16 @@ theorem marking_point_zero : D.marking.point 0 = ⟨D.cylinders 0, ((0 : ℂ) : 
 /-- The mark `x⁺` is the point `∞` of the last cylinder. -/
 theorem marking_point_one : D.marking.point 1 = ⟨D.cylinders (Fin.last D.length), ∞⟩ :=
   Sigma.ext D.cylinders_last.symm (heq_of_eq D.snd_marking_point_one)
+
+/-- **The special points of a sphere component are node points.** A component `v` that is not a
+cylinder has at most as many special points as darts of the dual tree issuing from it, since the
+marks lie on cylinders. -/
+theorem encard_specialPoints_le_degree {v : D.V} (hv : v ∉ range D.cylinders) :
+    (D.marking.specialPoints v).encard ≤ (serreGraph D.data).degree v :=
+  Marking.encard_specialPoints_le_degree fun l h ↦ hv <| by
+    match l with
+    | 0 => exact ⟨0, by rw [← h, D.marking_point_zero]⟩
+    | 1 => exact ⟨Fin.last _, by rw [← h, D.marking_point_one]⟩
 
 /-- There are `length + 1` cylinders. -/
 theorem card_range_cylinders : Nat.card (range D.cylinders) = D.length + 1 := by
