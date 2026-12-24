@@ -51,8 +51,10 @@ exit point: the result is again a chain of the step's output, whatever the param
   and the entrance point of box `k + 1` by a small time: the result is a value of `P'` with
   slice parameter in `H`, whose first pieces are `P (τ''', y'', v''')` with `v'''` near `v''`.
 
-Both results state the move at the passage from box `k` to box `k + 1` by a time `t` as
-`BoxChainData.Chains.flowMove` at the times `Pi.single (k + 1) t` (`CornerModel/Basic.lean`).
+`BoxChainData.IsSuccChart.exists_eq_negGradientFlow_snoc_of_mem_nhds` and
+`BoxChainData.IsSuccChart.exists_eq_negGradientFlow_snoc_of_snd_last_eq` state the move at the
+passage from box `k` to box `k + 1` by a time `t` as `BoxChainData.Chains.flowMove` at the times
+`Pi.single (k + 1) t` (`CornerModel/Basic.lean`).
 
 The time `t` is a hitting time of the slice `H`, small by
 `Flow.eventually_exists_abs_lt_apply_flow_mem_of_isCompl` (`Flow/TransverseSlice.lean`), applied
