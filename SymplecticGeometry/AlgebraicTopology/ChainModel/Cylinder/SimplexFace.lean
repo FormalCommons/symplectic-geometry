@@ -412,9 +412,10 @@ theorem cylinderFaceIntervalSimplexIso_face_comp_atOne
   subst hm
   rw [Finset.orderEmbOfFin_map_of_strictMonoOn fun _ _ _ _ h => (simplexEnum V).strictMono h,
     RelEmbedding.coe_toEmbedding]
-  -- The two sides differ only by casts of the position between equal lengths, which keep its
-  -- value.
-  rfl
+  -- The two sides apply the increasing enumeration of one set at two proofs of its cardinality,
+  -- to positions with the same value, so they agree by `Finset.orderEmbOfFin_eq_orderEmbOfFin_iff`.
+  exact congrArg (fun v => x.val.val.1.weights (simplexEnum V v))
+    (Finset.orderEmbOfFin_eq_orderEmbOfFin_iff.mpr (by simp))
 
 /-! `simp` computes the weights of the images of points under `cylinderFaceAtZeroSimplexIso V` and
 `cylinderFaceIntervalSimplexIso V`, and the second coordinate of the latter. -/

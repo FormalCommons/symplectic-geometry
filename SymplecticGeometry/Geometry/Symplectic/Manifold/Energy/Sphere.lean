@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
 public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Energy.Sphere.FromTauCeti
+import SymplecticGeometry.Geometry.Manifold.Orientation.ComplexStructure
 import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 import TauCeti.Geometry.Manifold.Algebra.SMul.Basic
 import TauCeti.Geometry.Symplectic.Manifold.Energy.Surface
@@ -54,7 +55,8 @@ frames `(e, i e)` of the sphere are positive for the orientation of its complex 
 public section
 
 open scoped Manifold ContDiff TauCeti.ComplexManifold
-open SymplecticGeometry (complexCurveOrientation complexCurveOrientation_def)
+open SymplecticGeometry (complexCurveOrientation complexCurveOrientation_def
+  orientation_eq_orientationAt_complexCurveOrientation)
 
 namespace TauCeti.SmoothTwoForm
 
@@ -91,10 +93,8 @@ theorem energy_comp_smul (g : GL (Fin 2) ℂ) :
         (complexCurveOrientation ℂ (OnePoint ℂ)) (fun x ↦ u (g • x)) =
       form.energy J (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
         (complexCurveOrientation ℂ (OnePoint ℂ)) u := by
-  rw [complexCurveOrientation_def]
-  have ho :=
-    SmoothAlmostComplexStructure.orientation_eq_orientationAt_of_apply_one_eq_ofComplexManifold
-      (N := OnePoint ℂ) ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex)
+  have ho := orientation_eq_orientationAt_complexCurveOrientation (M := OnePoint ℂ)
+    (Module.finrank_self ℂ)
   have hΦ : ⇑(Diffeomorph.constSmul 𝓘(ℝ, ℂ) ∞ g) = (g • · : OnePoint ℂ → _) :=
     funext (Diffeomorph.constSmul_apply g)
   have h := energy_comp_diffeomorph (form := form) (J := J) (u := u) ho ho
