@@ -216,9 +216,8 @@ noncomputable def cylinderFaceIntervalIso :
         id Subtype.val (fun _ ↦ faceVertexEmb_apply _) (fun _ ↦ rfl) strictMono_faceVertexEmb
         strictMono_id (fun σ ↦ (mem_face_triangulation_K_iff σ).mpr)
         (fun σ h ↦ by
-          rwa [Finset.map_refl, ← AbstractSimplicialComplex.top_toPreAbstractSimplicialComplex,
-            AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex,
-            ← OrderedTriangulation.stdSimplex_K] at h)
+          simpa [OrderedTriangulation.stdSimplex_K,
+            TauCeti.AbstractSimplicialComplex.mem_top_iff] using h)
         (fun _ ↦ face_e_symm_val _)
         (fun _ ↦ (congrArg (Finsupp.mapDomain · _) (Function.Embedding.coe_refl _)).trans
           Finsupp.mapDomain_id) }
@@ -275,9 +274,8 @@ theorem cylinder_e_symm_cylinderFaceIntervalIso_val
     strictMono_id
     (fun σ ↦ (mem_face_triangulation_K_iff σ).mpr)
     (fun σ h ↦ by
-      rwa [Finset.map_refl, ← AbstractSimplicialComplex.top_toPreAbstractSimplicialComplex,
-        AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex,
-        ← OrderedTriangulation.stdSimplex_K] at h)
+      simpa [OrderedTriangulation.stdSimplex_K, TauCeti.AbstractSimplicialComplex.mem_top_iff]
+        using h)
     (fun _ ↦ face_e_symm_val _)
     (fun _ ↦ (congrArg (Finsupp.mapDomain · _) (Function.Embedding.coe_refl _)).trans
       Finsupp.mapDomain_id) x
