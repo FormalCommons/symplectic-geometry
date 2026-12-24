@@ -28,6 +28,7 @@ Supplementary API for Mathlib's abstract simplicial complexes.
 * `PreAbstractSimplicialComplex.mem_sup`, `PreAbstractSimplicialComplex.mem_sSup`,
   `PreAbstractSimplicialComplex.mem_iSup`, `PreAbstractSimplicialComplex.mem_iSup₂`: a face of a
   supremum of precomplexes, in Mathlib's complete lattice, is a face of one of them.
+* `PreAbstractSimplicialComplex.vertices_bot`: the void precomplex has no vertices.
 * `PreAbstractSimplicialComplex.mem_vertices_map_iff`, `PreAbstractSimplicialComplex.vertices_map`:
   the vertices of the image `K.map f` are the images under `f` of the vertices of `K`; this is Tau
   Ceti's `PreAbstractSimplicialComplex.singleton_mem_map_iff` stated with `vertices`.
@@ -194,6 +195,11 @@ def vertices (P : PreAbstractSimplicialComplex ι) : Set ι :=
 theorem mem_vertices {P : PreAbstractSimplicialComplex ι} {v : ι} :
     v ∈ P.vertices ↔ ({v} : Finset ι) ∈ P :=
   Iff.rfl
+
+/-- The void precomplex has no vertices. -/
+@[simp]
+theorem vertices_bot : (⊥ : PreAbstractSimplicialComplex ι).vertices = ∅ :=
+  Set.eq_empty_of_forall_notMem fun _ ↦ mem_vertices.not.mpr notMem_bot
 
 /-- A precomplex with fewer faces has fewer vertices. -/
 theorem vertices_mono {P Q : PreAbstractSimplicialComplex ι} (h : P ≤ Q) :

@@ -97,6 +97,11 @@ The construction has two steps.
   chart value lies in the range of `P` is read as its stable coordinate paired with `0`
   (`NegGradientBoxChart.read_readStable_zero`), with chart value `B.addL` of that pair
   (`NegGradientBoxChart.addL_readStable_zero`).
+* `SymplecticGeometry.NegGradientBoxChart.readUnstable`: the unstable coordinate of a point of
+  `M`, `B.q x - P (B.q x)` read back in `B.unstable`; it recovers the unstable part of a point
+  read by the chart (`NegGradientBoxChart.readUnstable_read`), and is continuous on the source of
+  the chart (`NegGradientBoxChart.continuousOn_readUnstable`); with the stable coordinate it reads
+  every point of the source back (`NegGradientBoxChart.read_readStable_readUnstable`).
 * `SymplecticGeometry.NegGradientBoxChart.eventually_negGradientFlow_mem_box_of_tendsto`: a
   forward orbit that converges to the critical point eventually lies in the source of the chart,
   in the stable set read as the range of `P`, and in the open box of every radius, where the
@@ -856,6 +861,68 @@ theorem contMDiffOn_stableEquivRange_readStable :
   simp only [stableEquivRange_readStable]
   exact (B.P.codRestrict _ fun _ ↦ LinearMap.mem_range_self _ _).contDiff.contMDiff.comp_contMDiffOn
     (contMDiffOn_of_mem_maximalAtlas B.mem_maximalAtlas)
+
+/-- The unstable coordinate of a point `x` of `M` in a box chart: the vector of the unstable
+subspace at the critical point whose reading in the model space is the part `B.q x - P (B.q x)`
+of the chart value of `x` in the kernel of `P`. -/
+noncomputable def readUnstable (x : M) :
+    B.unstable :=
+  B.unstableEquivKer.symm ⟨B.q x - B.P (B.q x),
+    ContinuousLinearMap.IsIdempotentElem.sub_apply_mem_ker B.isIdempotentElem_P _⟩
+
+theorem readUnstable_def (x : M) :
+    B.readUnstable x = B.unstableEquivKer.symm ⟨B.q x - B.P (B.q x),
+      ContinuousLinearMap.IsIdempotentElem.sub_apply_mem_ker B.isIdempotentElem_P _⟩ := (rfl)
+
+/-- The unstable coordinate of `x` in a box chart, as a vector of the tangent space at the
+critical point, is `B.q x - P (B.q x)` read in that tangent space. -/
+@[simp]
+theorem coe_readUnstable (x : M) :
+    (B.readUnstable x : TangentSpace 𝓘(ℝ, E) c) =
+      (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (B.q x - B.P (B.q x)) := by
+  rw [readUnstable_def, coe_unstableEquivKer_symm_apply]
+
+/-- The image of the unstable coordinate of `x` in the kernel of `P` is the part
+`B.q x - P (B.q x)` of the chart value of `x`. -/
+@[simp]
+theorem unstableEquivKer_readUnstable (x : M) :
+    B.unstableEquivKer (B.readUnstable x) = ⟨B.q x - B.P (B.q x),
+      ContinuousLinearMap.IsIdempotentElem.sub_apply_mem_ker B.isIdempotentElem_P _⟩ := by
+  rw [readUnstable_def, ContinuousLinearEquiv.apply_symm_apply]
+
+/-- The inverse of `B.addLEquiv` splits the chart value of `x` into the stable and the unstable
+coordinates of `x`. -/
+theorem addLEquiv_symm_q (x : M) :
+    B.addLEquiv.symm (B.q x) = (B.readStable x, B.readUnstable x) := by
+  rw [addLEquiv_symm_apply, readStable_def, readUnstable_def]
+
+/-- A point `x` of the source of a box chart is the point that the chart reads as the pair of its
+stable and unstable coordinates. -/
+theorem read_readStable_readUnstable {x : M} (hx : x ∈ B.q.source) :
+    B.read (B.readStable x, B.readUnstable x) = x :=
+  B.read_eq_of_addL_eq_apply hx (by rw [← addLEquiv_symm_q, addL_addLEquiv_symm])
+
+/-- **The unstable coordinate inverts the reading of a box chart**: the point `B.read y` has
+unstable coordinate `y.2`, for every `y` whose sum `B.addL y` lies in the target of the chart
+`B.q`. -/
+theorem readUnstable_read {y : B.stable × B.unstable} (hy : B.addL y ∈ B.q.target) :
+    B.readUnstable (B.read y) = y.2 := by
+  have h := congrArg Prod.snd (B.addLEquiv_symm_q (B.read y))
+  rw [B.apply_read hy, addLEquiv_symm_addL] at h
+  exact h.symm
+
+/-- The critical point has unstable coordinate `0` in a box chart. -/
+@[simp]
+theorem readUnstable_self : B.readUnstable c = 0 := by
+  ext
+  simp [B.apply_self]
+
+/-- The unstable coordinate of a box chart is continuous on the source of the chart `B.q`. -/
+theorem continuousOn_readUnstable :
+    ContinuousOn B.readUnstable B.q.source :=
+  (B.unstableEquivKer.symm.continuous.comp ((continuous_id.sub B.P.continuous).subtype_mk
+    fun _ ↦ ContinuousLinearMap.IsIdempotentElem.sub_apply_mem_ker
+      B.isIdempotentElem_P _)).comp_continuousOn B.q.continuousOn
 
 /-- **An orbit converging to the critical point eventually reads in every open box.** Let the
 forward orbit of `x` under the negative gradient flow `φ` converge to the critical point `c` of

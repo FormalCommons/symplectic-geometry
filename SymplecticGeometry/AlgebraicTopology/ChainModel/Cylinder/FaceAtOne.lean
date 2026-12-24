@@ -118,9 +118,8 @@ private def cylinderFaceAtOneSimplicialMapSymm :
   toFun := (cylinderFaceAtOneVertexEquiv σ).symm
   map_face' W hW := by
     have hne : W.Nonempty := TauCeti.AbstractSimplicialComplex.mem_top_iff.mp hW
-    rw [← subcomplex_top]
-    refine (mem_face_subcomplex_iff ⊤ _).mpr ?_
-    rw [coe_top_face, cylinder_subcomplex_atOne, PreAbstractSimplicialComplex.mem_map_iff]
+    refine (mem_face_triangulation_K_iff _).mpr ?_
+    rw [cylinder_subcomplex_atOne, PreAbstractSimplicialComplex.mem_map_iff]
     refine ⟨W.map (Function.Embedding.subtype _), PreAbstractSimplicialComplex.mem_simplex.mpr
       ⟨hne.map, fun _ ha => Finset.property_of_mem_map_subtype _ ha⟩, ?_⟩
     -- Both sides are the image of `W` under `a ↦ (a, 1)`.
