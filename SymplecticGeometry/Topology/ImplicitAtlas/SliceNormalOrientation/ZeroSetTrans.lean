@@ -161,8 +161,8 @@ private theorem regZeroSetSliceNormalOrientationIso_trans_hom_eq_aux
               (𝒜.regZeroSetOrientationSheaf k I) := by
   dsimp only
   intro eC
-  rw [regZeroSetSliceNormalOrientationIso_def]
-  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom, Category.assoc]
+  simp only [regZeroSetSliceNormalOrientationIso_def, Iso.trans_hom, Functor.mapIso_hom,
+    Iso.app_hom, Iso.symm_hom, Category.assoc]
   rw [eC]
   simp only [Functor.map_comp, Category.assoc]
   rw [TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_sheafComposeIhomTensorIso_hom_app_assoc,
@@ -170,6 +170,8 @@ private theorem regZeroSetSliceNormalOrientationIso_trans_hom_eq_aux
   dsimp only [Functor.comp_obj]
   rw [NatTrans.naturality_assoc, NatTrans.naturality_assoc]
   refine whisker_eq _ (whisker_eq _ ?_)
+  simp only [Functor.comp_map, Functor.map_comp, Category.assoc]
+  repeat rw [TopCat.Sheaf.pullbackSheafComposeIso_inv_naturality_assoc]
   trace_state
   sorry
 
