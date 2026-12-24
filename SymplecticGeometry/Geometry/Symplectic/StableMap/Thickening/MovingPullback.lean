@@ -37,7 +37,10 @@ instances of it:
   the same cases from the bundled pullback `SymplecticGeometry.CurveChart.pullbackₗ`, sends `η`
   to it (`CurveChart.Unfolding.movingPullbackₗ_apply`), so its linearity
   (`CurveChart.Unfolding.movingPullback_add`, `CurveChart.Unfolding.movingPullback_smul`,
-  `CurveChart.Unfolding.movingPullback_sum`) is that of the bundled map. It is equal to the
+  `CurveChart.Unfolding.movingPullback_sum`) is that of the bundled map. After a linear map `P`
+  into the perturbation forms, such as the perturbation of a thickening datum, it is
+  `CurveChart.Unfolding.perturbationMovingPullbackₗ`, the moving counterpart of
+  `SymplecticGeometry.CurveChart.perturbationPullbackₗ`. It is equal to the
   pullback along `φ` when the followed marks are the auxiliary marks
   (`CurveChart.Unfolding.movingPullback_of_followedMarks_eq`), and, when `D` follows the marks,
   the pullback along the arrow of `w` at the image of the followed marks composed with the
@@ -214,6 +217,35 @@ theorem movingPullbackₗ_apply (u : (Σ i, X i) → M) (z : Σ i, X i) :
     w.movingPullbackₗ φ hS D u z η = w.movingPullback η φ hS D u z := by
   rw [movingPullbackₗ_def, movingPullback_def]
   split_ifs <;> exact c.pullbackₗ_apply _ _ _ η
+
+section Perturbation
+
+variable [IsManifold I ∞ M] {V : Type*} [AddCommGroup V] [Module ℝ V]
+  (P : V →ₗ[ℝ] c.perturbationForms I M)
+
+/-- **The moving pullback of a linear family of perturbation forms**: for a real linear map `P`
+from `V` to the perturbation forms of the chart, such as the perturbation of a thickening datum,
+the real linear map that sends `v` to the moving pullback of `P v`, for a map `u` and at a point
+`z`. It is `P` followed by the bundled moving pullback `CurveChart.Unfolding.movingPullbackₗ`,
+as `CurveChart.perturbationPullbackₗ` is `P` followed by the bundled pullback. -/
+def perturbationMovingPullbackₗ (u : (Σ i, X i) → M) (z : Σ i, X i) :
+    V →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I (u z) :=
+  w.movingPullbackₗ φ hS D u z ∘ₗ (c.perturbationForms I M).subtype ∘ₗ P
+
+theorem perturbationMovingPullbackₗ_def (u : (Σ i, X i) → M) (z : Σ i, X i) :
+    w.perturbationMovingPullbackₗ φ hS D P u z =
+      w.movingPullbackₗ φ hS D u z ∘ₗ (c.perturbationForms I M).subtype ∘ₗ P :=
+  (rfl)
+
+/-- The moving pullback of a linear family of perturbation forms, at `v`, is the moving pullback
+of `P v`. -/
+@[simp]
+theorem perturbationMovingPullbackₗ_apply (u : (Σ i, X i) → M) (z : Σ i, X i) (v : V) :
+    w.perturbationMovingPullbackₗ φ hS D P u z v = w.movingPullback (P v).val φ hS D u z := by
+  rw [perturbationMovingPullbackₗ_def, LinearMap.comp_apply, LinearMap.comp_apply,
+    Submodule.subtype_apply, movingPullbackₗ_apply]
+
+end Perturbation
 
 /-- The moving pullback of the zero form is zero. -/
 @[simp]

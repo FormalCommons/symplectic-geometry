@@ -111,27 +111,6 @@ open TauCeti PreAbstractSimplicialComplex
 
 variable (X : PLCell.{u})
 
-/-- A point lies in a closed stratum below `s` exactly when it corresponds, under the
-triangulation homeomorphism, to a point of the polyhedron of the boundary subcomplex of the
-subcomplex of `s`. -/
-theorem stratum_lt_iff (x : X) (s : X.Idx) :
-    X.stratum x < s ↔
-      X.triangulation.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron
-        X.triangulation.K ((X.subcomplex s).pseudomanifoldBoundary (X.dim s)) := by
-  rw [AbstractSimplicialComplex.mem_realizationPolyhedron, X.mem_pseudomanifoldBoundary_iff]
-  exact ⟨fun h ↦ ⟨_, h, X.support_e_symm_mem_subcomplex_stratum x⟩,
-    fun ⟨t, ht, hx⟩ ↦ ((X.stratum_le_iff_support_mem x t).mpr hx).trans_lt ht⟩
-
-/-- The union of the closed strata below `s` is the image, under the triangulation homeomorphism,
-of the polyhedron of the boundary subcomplex of the subcomplex of `s`. -/
-theorem preimage_Iio (s : X.Idx) :
-    X.stratum ⁻¹' Iio s =
-      X.triangulation.e '' AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K
-        ((X.subcomplex s).pseudomanifoldBoundary (X.dim s)) :=
-  Set.ext fun x =>
-    ((X.stratum_lt_iff x s).trans AbstractSimplicialComplex.mem_realizationPolyhedron).trans
-      X.triangulation.mem_image_e_realizationPolyhedron.symm
-
 /-- The pair formed by the closed stratum `X.stratum ⁻¹' Iic s` and the union
 `X.stratum ⁻¹' Iio s` of the closed strata below `s` (the preimage of
 `Set.biUnion_Iic_eq_Iio`). -/

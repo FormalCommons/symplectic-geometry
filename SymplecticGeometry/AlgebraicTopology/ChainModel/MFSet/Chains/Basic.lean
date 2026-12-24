@@ -14,6 +14,7 @@ public import Mathlib.Topology.ContinuousMap.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Incidence
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.StratumDim
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face.Basic
 public import TauCeti.Algebra.Category.ModuleCat.ChangeOfRings
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Face
@@ -197,21 +198,6 @@ theorem cast_rfl {n : ℕ} (g : Y.Generator X n) : g.cast rfl = g :=
   (rfl)
 
 end Generator
-
-/-- The face identification of `Y` at a stratum `s` of `Y.cell i` sends the greatest stratum of
-the face at `s` to the greatest stratum of `Y.cell (Y.faceIdx i s)`, so the latter has the
-dimension of `s`. -/
-@[simp]
-theorem dim_top_faceIdx (i : Y.ι) (s : (Y.cell i).Idx) :
-    (Y.cell (Y.faceIdx i s)).dim ⊤ = (Y.cell i).dim s := by
-  rw [← (Y.faceIso i s).idxIso.map_top, PLCell.Iso.dim_idxIso, PLCell.face_dim,
-    PLCell.coe_top_face]
-
-/-- The face identification of `Y` at a stratum `s` of `Y.cell i` preserves the dimension of the
-strata of the face at `s`. -/
-theorem dim_idxIso_faceIso (i : Y.ι) (s : (Y.cell i).Idx) (u : ((Y.cell i).face s).Idx) :
-    (Y.cell (Y.faceIdx i s)).dim ((Y.faceIso i s).idxIso u) = (Y.cell i).dim u.val := by
-  rw [PLCell.Iso.dim_idxIso, PLCell.face_dim]
 
 /-- The transport of orientations from a stratum `t` of `Y.cell i` to the greatest stratum of
 `Y.cell (Y.faceIdx i t)`: the inverse of `PLCell.faceOrientationEquiv` at the greatest stratum of

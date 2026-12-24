@@ -306,7 +306,9 @@ choices.
   is `OrderedTriangulation.IsPLMap` for the product triangulation
   (`OrderedTriangulation.prod` with the standard $1$-simplex), injective,
   with $c(x,0)=x$, with $c(\partial F\times(0,1])$ in the open top stratum
-  of $F$, and whose image is a neighbourhood of $\partial F$ in $F$. This
+  of $F$, and whose restriction to $\partial F\times[0,1)$ is an open
+  embedding (`TauCeti.IsCollar`), so that its image is a neighbourhood of
+  $\partial F$ in $F$. This
   is the PL collaring theorem (Rourke–Sanderson, Chapter 2) taken as a
   hypothesis: a triangulated PL manifold with cells is collared, while the
   cone above is not (its cone point has no neighbourhood of the form
@@ -751,12 +753,171 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
   `MFSet.exists_saturated_embedding`, for an MF-set whose cells are
   collared, such as the standard simplicial one; and
   `MFSet.homologyIsoSingular` (Pardon, Lemma 8.7.7), canonical: it does
-  not depend on the morphism from the simplicial MF-set. Its proof
-  follows Pardon's, with the compatible triangulations built by
-  induction on dimension from
-  `PLCell.IsCollared.exists_triangulation_extending`
-  (the standard triangulation on the image of the simplicial MF-set),
-  and the cylinders of collared cells as the fillers it asks for.
+  not depend on the morphism from the simplicial MF-set. Its core, that
+  the pushforward `MFSet.chainsPushforward` along a morphism
+  `f : MFSet.simplicial ⟶ Y` into a saturated `Y` is a quasi-isomorphism,
+  follows the route below.
+
+#### Route: the pushforward from the simplicial MF-set is a quasi-isomorphism
+
+Pardon's proof of Lemma 8.7.7 triangulates every cell of `Y` so that the
+face identifications are simplicial and the image of `f` carries the
+standard simplices. It then builds a chain map `T` back to the simplicial
+chains with `f_* ∘ T` homotopic to the identity, by cylinders over the
+triangulated cells folded back into `Y`, and `T ∘ f_*` equal to the
+identity. The library's triangulations are `OrderedTriangulation`s, whose
+vertices carry one linear order, and the simplices of a fundamental chain
+and the faces at the end `1` of a cylinder are read in that order. Then
+`T ∘ f_* = 𝟙` cannot be had. Let $c$ be a $2$-cell of `Y` filled by
+saturation over the boundary of the standard $2$-simplex with vertices
+$A,B,C$, where each of its three edges goes to `f.map 1`, sending
+$A,B$, then $B,C$, then $C,A$ to the vertices $0,1$ of the standard
+$1$-simplex. If the triangulations are the standard ones on the image of
+`f`, each edge of $c$ is a single simplex, so the order of the triangulation
+of $c$ would need $A<B<C<A$. So the route subdivides first. Barycentric
+subdivision gives every vertex a rank, the dimension of the simplex whose
+barycenter it is. Vertices of one simplex have distinct ranks, and a
+simplicial isomorphism keeps them. Ordering the vertices by decreasing rank,
+ties broken arbitrarily, makes every face identification preserve the order
+on each simplex. On the image of `f` the map `T ∘ f_*` is then Tau Ceti's
+singular barycentric subdivision `TauCeti.singularSubdivision`, which is
+homotopic to the identity (`TauCeti.singularSubdivisionHomotopy`), so `f_*`
+is a homotopy equivalence. Decreasing rank puts the barycenter of the
+largest face first, as `TauCeti.BarycentricSubdivision.vertex` does.
+
+The steps, in building order:
+
+1. **Subdivided cells**, `ChainModel/Cell/Subdivision.lean`.
+   `PLCell.subdivision X`: the cell with the space and strata of `X`,
+   triangulated by the barycentric subdivision of its triangulation with
+   the vertices ordered by decreasing rank. It is built as the compatible
+   retriangulation (`PLCell.IsCompatible.toPLCell`) whose complex is the
+   barycentric subdivision of `X.triangulation.K.coordComplex`, so that
+   the pseudomanifold conditions come from
+   `PLCell.IsCompatible.isPseudomanifold_stratumSubcomplex`. The
+   abstract complex and the homeomorphism of realizations are Tau Ceti's
+   (`TauCeti.PreAbstractSimplicialComplex.barycentricSubdivision`,
+   `AbstractSimplicialComplex.orderedBarycentricSubdivisionRealizationHomeomorph`,
+   which is affine on each simplex). API: the isomorphism
+   `PLCell.subdivisionIso X : X ⟶ X.subdivision`, the identity on points
+   (`PLCell.IsCompatible.isoToPLCell`); an isomorphism of cells realized
+   by an equivalence of vertices gives one of the subdivisions,
+   `PLCell.Iso.subdivision`, realized by the equivalence of faces, which
+   is strictly monotone on every face of the subdivision; and the
+   fundamental singular chain (`PLCell.fundamentalSingularChain`) of the
+   top stratum of `(PLCell.simplex n).subdivision`, with the standard
+   orientation and read in Mathlib's topological simplex through
+   `PLCell.simplexHomeomorphToTop`, is `TauCeti.singularSubdivisionX`
+   of the identity simplex. Both sides are chain maps when applied to
+   singular simplices, and they agree in degree `0`, so a sign that the
+   orientation conventions could give is forced to be `1`. No blockers.
+2. **Compatible triangulations of an MF-set**,
+   `ChainModel/MFSet/Triangulation.lean`. `MFSet.Triangulation Y`: for
+   each index `i` a PL triangulation of `Y.cell i` (Decision 3), as a
+   cell `cell i` with an isomorphism `Y.cell i ⟶ cell i` whose map is the
+   identity. For each `i` and stratum `s`, the face identification
+   `Y.faceIso i s`, conjugated by these isomorphisms, is realized by an
+   equivalence of vertices, as `PLCell.Iso.cylinder` asks. The
+   predicate `MFSet.Triangulation.IsOrdered` asks that each of these
+   equivalences be strictly monotone on every face of the triangulation.
+   `MFSet.Triangulation.subdivision`, which applies step 1 to every cell,
+   is ordered. `MFSet.IsSaturated.exists_triangulation`: for `Y`
+   saturated and `f : MFSet.simplicial ⟶ Y`, a triangulation of `Y` for
+   which `f.iso n`, followed by the isomorphism of `f.map n`, is realized
+   by an increasing equivalence from the vertices of `PLCell.simplex n`
+   (`f.map` is injective, since the cells of `MFSet.simplicial` have
+   distinct dimensions). Its proof is the induction on dimension of
+   `ChainModel/MFSet/Extension.lean`. On the image of `f` the
+   triangulation is the standard one. For any other index `i`, the
+   triangulations already chosen on the proper faces, carried along
+   `Y.faceIso i s`, agree where two faces meet by the axioms of an
+   MF-set. Together they form a PL triangulation of `∂(Y.cell i)`, which
+   `PLCell.IsCollared.exists_triangulation_extending` extends over the
+   cell. Blocked by step 1 and the collar building issue (#25516).
+3. **The cylinder MF-set of an ordered triangulation**,
+   `ChainModel/MFSet/TriangulationCylinder.lean`.
+   `MFSet.triangulationCylinder τ hτ`, for `τ : Y.Triangulation` ordered.
+   Its indices are those of `Y` at the end `0`, a cylinder
+   `(τ.cell i).cylinder` for each index `i` of `Y`, and the standard
+   simplices `PLCell.simplex n` at the end `1`. On the copy of `Y` the
+   faces are those of `Y`. On the simplices they are those of
+   `MFSet.simplicial`. On the cylinder of `i`, the face at `atZero s` is
+   `Y.faceIdx i s` at the end `0`, through `PLCell.cylinderFaceAtZeroIso`
+   and the isomorphism of `τ`. The face at `interval s` is the cylinder of
+   `Y.faceIdx i s`, through the cylinder (`PLCell.Iso.cylinder`) of the
+   conjugated face identification. The face at `atOne σ` is the simplex
+   of dimension `σ.card - 1`, through `PLCell.cylinderFaceAtOneIso` and
+   the increasing identification of `stdSimplex σ` with
+   `PLCell.simplex (σ.card - 1)`. Monotonicity on faces is what makes
+   the last two kinds compatible. The inclusions
+   `MFSet.triangulationCylinderι₀ : Y ⟶ _` and
+   `MFSet.triangulationCylinderι₁ : MFSet.simplicial ⟶ _` are injective on
+   indices with disjoint ranges, so the morphism from their coproduct
+   (`MFSet.sigma`, `MFSet.sigmaDesc`) is injective on indices. The axioms
+   and the API follow `ChainModel/MFSet/SimplicialCylinder.lean`, whose
+   MF-set is the case of `MFSet.simplicial` with its standard
+   triangulation. That file need not be rewritten on top of this one.
+   Blocked by step 2.
+4. **The retraction**, in the same file or next to it.
+   `MFSet.IsSaturated.exists_triangulationCylinder_retraction`: for `Y`
+   saturated and `τ` as step 2 gives it for `f`, after
+   `MFSet.Triangulation.subdivision`, there is
+   `h : MFSet.triangulationCylinder τ hτ ⟶ Y` with
+   `MFSet.triangulationCylinderι₀ ≫ h = 𝟙 Y` and
+   `MFSet.triangulationCylinderι₁ ≫ h = f`. It is the extension property
+   of saturated MF-sets along morphisms injective on indices (#25484),
+   applied to the morphism from the coproduct of `Y` and
+   `MFSet.simplicial` to `Y` given by `𝟙 Y` and `f`. The cylinders are
+   collared because the cells of `Y` are, the isomorphisms of `τ` carry
+   collars, and the cylinder of a collared cell is collared (Decision 3).
+   These are the cylinders of the cell isomorphic to `Y.cell i` that
+   carries the new triangulation, not `(Y.cell i).cylinder`. Blocked by
+   step 3, #25484 and the collar building issue.
+5. **The map to simplicial chains and the homotopy**,
+   `ChainModel/MFSet/Chains/Triangulation.lean`.
+   `MFSet.Triangulation.chainsToSimplicial τ hτ :
+   Y.chains X R ⟶ MFSet.simplicial.chains X R`. It sends the summand of
+   a generator `(i, σ)` to the pushforward along `σ` of the fundamental
+   singular chain of the top stratum of `τ.cell i`, with the orientation
+   carried by `PLCell.Iso.orientationEquiv`, read as a chain of
+   `MFSet.simplicial`: each of its simplices is a generator of index its
+   dimension. It is a chain map by `PLCell.d_fundamentalSingularChain` and
+   by a new lemma: an isomorphism of cells realized by an equivalence of
+   vertices that is strictly monotone on every face carries fundamental
+   singular chains to fundamental singular chains. The homotopy: in
+   degree `n`, the generator `(i, σ)` goes to the generator of the
+   cylinder of `i` with the map `σ` composed with the first projection and
+   the orientation `PLCell.orientationCylinderInterval`. Its boundary,
+   by `PLCell.incidence_cylinder_orientationCylinderInterval` (faces
+   `interval t`) and `PLCell.orientationEquiv_cylinderFaceAtOneIso_incidence_atOne`
+   (faces `atOne σ`), together with the incidence at the face
+   `atZero ⊤`, which `Cylinder/` does not have yet and this step adds
+   beside `Cylinder/IncidenceAtOne.lean`, gives a homotopy between the
+   pushforwards along `MFSet.triangulationCylinderι₀` and along
+   `MFSet.triangulationCylinderι₁` after `chainsToSimplicial`, up to the
+   signs of the incidence maps. Blocked by step 3.
+6. **The composite on the simplicial MF-set**, in the same file.
+   For `τ` the subdivision of a triangulation that is standard on the
+   image of `f`, `chainsPushforward f ≫ chainsToSimplicial τ hτ` is,
+   through `MFSet.simplicialChainsIso`, the map
+   `TauCeti.singularSubdivisionChainMap`, by step 1 and the transport of
+   fundamental chains along `f.iso n`. Since `MFSet.simplicialChainsIso`
+   takes the MF-set, the space and the ring in one universe, so does this
+   step. Blocked by steps 1, 2 and 5.
+7. **The quasi-isomorphism**, `ChainModel/MFSet/Chains/QuasiIso.lean`.
+   `MFSet.IsSaturated.quasiIso_chainsPushforward`: for `Y` saturated and
+   `f : MFSet.simplicial ⟶ Y`, `QuasiIso (MFSet.chainsPushforward X R f)`.
+   Pushing the homotopy of step 5 forward along the retraction `h` of
+   step 4, and using `MFSet.chainsPushforward_comp`, gives
+   `chainsToSimplicial τ hτ ≫ chainsPushforward f` homotopic to the
+   identity. Step 6 and `TauCeti.singularSubdivisionHomotopy` give the
+   other composite homotopic to the identity, so the two maps form a
+   `HomotopyEquiv` and `HomotopyEquiv.quasiIso_hom` concludes. Blocked by
+   steps 4 and 6.
+
+The cylinders between two morphisms from `MFSet.simplicial` of #25275,
+#25294 and #25295 do not enter this route. They give the independence of
+the choice of `f` in `MFSet.homologyIsoSingular`.
 
 ### `AlgebraicTopology/ChainModel/CircleMFSet.lean`
 

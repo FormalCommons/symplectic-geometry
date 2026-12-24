@@ -26,7 +26,9 @@ compactness of orbits are in `SymplecticGeometry/Dynamics/Flow/StrictLyapunov/Br
 * A function that strictly decreases along the orbit of each point that `φ` moves,
   `hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ g (φ t y)`, satisfies both hypotheses,
   each orbit by the hypothesis for that orbit
-  (`Flow.antitone_apply_of_strictAnti`, `Flow.apply_eq_self_of_forall_apply_eq_of_strictAnti`).
+  (`Flow.antitone_apply_of_strictAnti`, `Flow.apply_eq_self_of_forall_apply_eq_of_strictAnti`),
+  and takes each value at most once on an orbit
+  (`Flow.eq_of_mem_orbit_of_apply_eq_of_strictAnti`).
 * Along an orbit from `a` to `b`, that is through a point `y` of `Wᵘ(a) ∩ Wˢ(b)`, a function
   antitone along the orbit of `y` and continuous at `a` and `b` takes values in `[g b, g a]`
   (`Flow.mem_Icc_of_mem_unstableSet_inter_stableSet_of_antitone`).
@@ -101,6 +103,19 @@ theorem apply_eq_self_of_forall_apply_eq_of_strictAnti {y : α}
     (hy : ∀ t, g (φ t y) = g y) (t : ℝ) : φ t y = y := by
   by_contra hne
   exact zero_ne_one ((hstrict ⟨t, hne⟩).injective (by simp only [hy]))
+
+/-- **A function strictly decreasing off the rest points takes each value at most once on an
+orbit.** If `g` strictly decreases along the orbit of `z` whenever `φ` moves `z`, then two points
+of the orbit of `z` with the same value of `g` are equal. -/
+theorem eq_of_mem_orbit_of_apply_eq_of_strictAnti {z p q : α}
+    (hstrict : (∃ t, φ t z ≠ z) → StrictAnti fun t ↦ g (φ t z)) (hp : p ∈ φ.orbit z)
+    (hq : q ∈ φ.orbit z) (h : g p = g q) : p = q := by
+  obtain ⟨s, rfl⟩ := (mem_orbit_iff _).1 hp
+  obtain ⟨t, rfl⟩ := (mem_orbit_iff _).1 hq
+  by_cases hmove : ∃ u, φ u z ≠ z
+  · rw [(hstrict hmove).injective h]
+  · push Not at hmove
+    rw [hmove s, hmove t]
 
 end Strict
 
