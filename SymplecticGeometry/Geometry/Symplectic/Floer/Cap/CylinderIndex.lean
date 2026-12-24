@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Floer.Cap.ConleyZehnder
 public import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder.Cylinder
+import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.CylinderTrans
 
 /-!
 # The Conley–Zehnder index of a smooth based cap read through a cylinder
@@ -30,6 +31,14 @@ the models, which does not change the index through the cylinder
 (`TauCeti.IsSmoothCylinder.conleyZehnderIndex_trans`). Equivalently, the change of frame between
 two constant reference frames is a constant loop, of Maslov index zero.
 
+The same holds when the cap is followed by the cylinder `(s, t) ↦ ℓ s` swept by a smooth curve `ℓ`
+from the centre `x` to another point `m`, read in a constant frame along the constant loop at `m`
+(`TauCeti.IsSmoothCylinder.conleyZehnderIndex_trans_eq_isSmoothBasedCap_conleyZehnderIndex`).
+A frame of that cylinder extending the reference frame can be made independent of `t`, by
+freezing it at its values on the edge `t = 0`. The index through the concatenation is then the
+index through the cap in the constant frame that it gives at the centre
+(`TauCeti.IsSmoothCylinder.conleyZehnderIndex_trans_of_isCylinderFrame`).
+
 ## Main results
 
 * `TauCeti.Floer.IsSmoothBasedCap.isSmoothCylinder`: a smooth based cap is a smooth cylinder to
@@ -37,6 +46,8 @@ two constant reference frames is a constant loop, of Maslov index zero.
 * `TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_isSmoothBasedCap_conleyZehnderIndex`: through a
   smooth based cap, read as a cylinder, the index in a constant reference frame is the index of
   the cap.
+* `TauCeti.IsSmoothCylinder.conleyZehnderIndex_trans_eq_isSmoothBasedCap_conleyZehnderIndex`:
+  the same through the cap followed by the cylinder swept by a smooth curve from its centre.
 
 ## References
 
@@ -127,6 +138,47 @@ theorem IsSmoothCylinder.conleyZehnderIndex_eq_isSmoothBasedCap_conleyZehnderInd
   refine (hu.conleyZehnderIndex_eq h _ _ hχc hΦ hΦσ).trans
     (Eq.trans ?_ (hcap.conleyZehnderIndex_eq h hχ hχ₀ hΨ hΨσ).symm)
   exact frameConleyZehnderIndex_reparam _ _ _ continuous_id rfl rfl _ _ _ (fun _ _ ↦ rfl) hΦΨ
+
+/-- **The index through a based cap followed by a curve is the index of the cap.** Let `σ` be
+fiberwise nondegenerate and `u` a smooth based cap of a loop `γ` at `x` that is also a smooth
+cylinder from a loop `γ'` to the constant loop at `x`. Let `ℓ` be a curve such that
+`(s, t) ↦ ℓ s` is a smooth cylinder from the constant loop at `x` to the constant loop at `m`, as
+it is when `ℓ` is smooth with `ℓ 0 = x` and `ℓ 1 = m`, and let `φ₀` be a constant symplectic frame
+along the constant loop at `m`. Then the Conley–Zehnder index of a family `Φ` along `γ'` through
+the concatenation `rectangleTrans u (ℓ ∘ Prod.fst)` in the reference frame `φ₀` is the index of
+the cap `u` of a family `Ψ` along `γ` with the same values as `Φ`. -/
+theorem IsSmoothCylinder.conleyZehnderIndex_trans_eq_isSmoothBasedCap_conleyZehnderIndex
+    [T2Space M] [SigmaCompactSpace M] [FiniteDimensional ℝ W]
+    (h : σ.IsNondegenerate) {x m : M} {γ : Ω M x} {γ' : ℝ → M} {u : ℝ × ℝ → M} {ℓ : ℝ → M}
+    (hu : IsSmoothCylinder I γ' (fun _ ↦ x) u) (hcap : Floer.IsSmoothBasedCap I γ u)
+    (hv : IsSmoothCylinder I (fun _ ↦ x) (fun _ ↦ m) (ℓ ∘ Prod.fst))
+    (huv : ∀ t, u (1, t) = (ℓ ∘ Prod.fst) (0, t))
+    {φ₀ : unitInterval → W ≃L[ℝ] TangentSpace I m}
+    (hφ₀ : IsSymplecticFrame σ ω₀ (fun _ : unitInterval ↦ m) φ₀)
+    (hφ₀c : ∀ t v, φ₀ t v = φ₀ 0 v)
+    {Φ : ∀ t : unitInterval, TangentSpace I (γ' 0) ≃L[ℝ] TangentSpace I (γ' t)}
+    (hΦ : Continuous fun q : unitInterval × TangentSpace I (γ' 0) ↦
+      (⟨γ' q.1, Φ q.1 q.2⟩ : TangentBundle I M))
+    (hΦσ : ∀ (t : unitInterval) u v, σ.eval₂ (γ' t) (Φ t u) (Φ t v) = σ.eval₂ (γ' 0) u v)
+    {Ψ : ∀ t, TangentSpace I (γ 0) ≃L[ℝ] TangentSpace I (γ t)}
+    (hΨ : Continuous fun q : unitInterval × TangentSpace I (γ 0) ↦
+      (⟨γ q.1, Ψ q.1 q.2⟩ : TangentBundle I M))
+    (hΨσ : ∀ t u v, σ.eval₂ (γ t) (Ψ t u) (Ψ t v) = σ.eval₂ (γ 0) u v)
+    (hΦΨ : ∀ t v, Φ t v = Ψ t v) :
+    (hu.trans hv huv).conleyZehnderIndex h hφ₀ (fun v ↦ (hφ₀c 1 v).symm) hΦ hΦσ =
+      hcap.conleyZehnderIndex h hΨ hΨσ := by
+  -- A frame of the cylinder swept by `ℓ` extending `φ₀`, frozen at its value on the edge `t = 0`.
+  obtain ⟨χ', hχ'⟩ := hv.exists_isCylinderFrame h hφ₀ (fun v ↦ (hφ₀c 1 v).symm)
+  -- Neither the cylinder nor `φ₀` depends on `t`, so the frozen frame is still a frame of the
+  -- cylinder extending `φ₀`, and it is constant along the edge `s = 0`.
+  have hχ : IsCylinderFrame σ ω₀ (γ₀ := fun _ ↦ m) (ℓ ∘ Prod.fst) φ₀ fun z ↦ χ' (z.1, 0) :=
+    { isSymplecticFrame := hχ'.isSymplecticFrame.comp
+        (g := fun z : unitInterval × unitInterval ↦ (z.1, 0)) (by fun_prop)
+      seam := fun _ v ↦ (ContinuousLinearEquiv.refl_apply _ _ _).symm
+      apply_one := fun t v ↦ (hχ'.apply_one 0 v).trans (hφ₀c t v).symm }
+  rw [hu.conleyZehnderIndex_trans_of_isCylinderFrame h hv huv hφ₀ _ hχ hΦ hΦσ]
+  exact hu.conleyZehnderIndex_eq_isSmoothBasedCap_conleyZehnderIndex h hcap
+    (hχ.isSymplecticFrame_apply_zero hv) (fun _ _ ↦ rfl) hΦ hΦσ hΨ hΨσ hΦΨ
 
 end TauCeti
 
