@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Orbit
 
 /-!
