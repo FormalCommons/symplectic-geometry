@@ -6,9 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtOne
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso
 
 /-!
-# The end at `1` of the cylinder on a standard simplex
+# The cylinder on a standard simplex
 
 For a face `σ` of the triangulation of the standard `n`-simplex `PLCell.simplex n`, this file
 identifies the face of the cylinder `(PLCell.simplex n).cylinder` at `CylinderIdx.atOne σ` with
@@ -38,10 +39,23 @@ follows from the formula for the weights and the uniqueness of increasing enumer
 depend on choices, the cylinder on a simplex has a simplex at each end [Pardon2016, §8.7, proof of
 Lemma 8.7.7]; this file gives the end at `1`.
 
+The faces of the cylinder at the strata `interval V` are cylinders on the faces of the standard
+simplex. To compare them with cylinders on smaller standard simplices, the file also gives the
+cylinder of the identification `SymplecticGeometry.PLCell.simplexFaceIso n V`,
+`SymplecticGeometry.PLCell.cylinderSimplexFaceIso n V`: it is
+`SymplecticGeometry.PLCell.Iso.cylinder` of `simplexFaceIso n V`, which the order isomorphism of
+vertices `SymplecticGeometry.PLCell.simplexFaceVertexIso V` realizes, so it sends `(x, t)` to
+`(simplexFaceIso n V x, t)`, the strata `interval s` and `atZero s` to those at the image of
+`s`, and `atOne σ` to `atOne` of the image of `σ` under `simplexFaceVertexIso V`, that is, of
+the positions in `V` of the vertices of `σ`
+(`SymplecticGeometry.PLCell.map_simplexEnum_faceOrderIso_simplexFaceIso`).
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.cylinderFaceAtOneSimplexIso`: the face of the cylinder on the
   standard `n`-simplex at `σ × {1}` is the standard simplex of dimension `σ.card - 1`.
+* `SymplecticGeometry.PLCell.cylinderSimplexFaceIso`: the cylinder of the identification of the
+  face of the standard `n`-simplex at `V` with the standard simplex of dimension `V.card - 1`.
 
 ## Main results
 
@@ -53,6 +67,10 @@ Lemma 8.7.7]; this file gives the end at `1`.
   greatest face, the identification is the identity on barycentric coordinates.
 * `SymplecticGeometry.PLCell.cylinderFaceAtOneSimplexIso_face_comp_simplexFaceIso`: the
   compatibility with faces.
+* `SymplecticGeometry.PLCell.cylinderSimplexFaceIso_apply`,
+  `SymplecticGeometry.PLCell.cylinderSimplexFaceIso_idxIso_atOne`,
+  `SymplecticGeometry.PLCell.map_simplexEnum_faceOrderIso_simplexFaceIso`: the maps of points
+  and of indices of `cylinderSimplexFaceIso n V`.
 
 ## References
 
@@ -214,6 +232,109 @@ theorem cylinderFaceAtOneSimplexIso_face_comp_simplexFaceIso
     fun _ _ hab => (σ.val.orderEmbOfFin _).strictMono (ULift.down_lt.mpr
       ((simplexEnum W).strictMono (ULift.up_lt.mpr (Fin.cast_strictMono hc hab))))
   rw [← h]
+
+/-! ### The cylinder of the identification of a face of the standard simplex -/
+
+/-- **The cylinder of the identification of a face of the standard simplex**: the isomorphism
+`(x, t) ↦ (simplexFaceIso n V x, t)` from the cylinder of the face of the standard `n`-simplex
+at `V` to the cylinder of the standard simplex of dimension `V.card - 1`. It is the cylinder
+`Iso.cylinder` of `simplexFaceIso n V`, realized by the order isomorphism of vertices
+`simplexFaceVertexIso V`. -/
+def cylinderSimplexFaceIso (n : ℕ) (V : (simplex.{u} n).Idx) :
+    ((simplex.{u} n).face V).cylinder ⟶ (simplex.{u} (V.val.card - 1)).cylinder :=
+  Iso.cylinder (simplexFaceIso n V) (simplexFaceVertexIso V).toEquiv
+    (simplex_e_symm_simplexFaceIso_val V)
+
+/-- `cylinderSimplexFaceIso n V` is the cylinder of `simplexFaceIso n V`, realized by
+`simplexFaceVertexIso V`. -/
+theorem cylinderSimplexFaceIso_def (n : ℕ) (V : (simplex.{u} n).Idx) :
+    cylinderSimplexFaceIso n V =
+      Iso.cylinder (simplexFaceIso n V) (simplexFaceVertexIso V).toEquiv
+        (simplex_e_symm_simplexFaceIso_val V) :=
+  (rfl)
+
+variable (V : (simplex.{u} n).Idx)
+
+/-- The cylinder of `simplexFaceIso n V` sends `(x, t)` to `(simplexFaceIso n V x, t)`. -/
+theorem cylinderSimplexFaceIso_apply (p : ((simplex.{u} n).face V).cylinder) :
+    cylinderSimplexFaceIso n V p = (simplexFaceIso n V p.1, p.2) := by
+  rw [cylinderSimplexFaceIso_def, Iso.cylinder_apply]
+
+@[simp]
+theorem fst_cylinderSimplexFaceIso_apply (p : ((simplex.{u} n).face V).cylinder) :
+    (cylinderSimplexFaceIso n V p).1 = simplexFaceIso n V p.1 := by
+  rw [cylinderSimplexFaceIso_def, Iso.fst_cylinder_apply]
+
+@[simp]
+theorem snd_cylinderSimplexFaceIso_apply (p : ((simplex.{u} n).face V).cylinder) :
+    (cylinderSimplexFaceIso n V p).2 = p.2 := by
+  rw [cylinderSimplexFaceIso_def, Iso.snd_cylinder_apply]
+
+@[simp]
+theorem cylinderSimplexFaceIso_idxIso_interval (s : ((simplex.{u} n).face V).Idx) :
+    (cylinderSimplexFaceIso n V).idxIso (interval s) =
+      interval ((simplexFaceIso n V).idxIso s) := by
+  rw [cylinderSimplexFaceIso_def, Iso.cylinder_idxIso_interval]
+
+@[simp]
+theorem cylinderSimplexFaceIso_idxIso_atZero (s : ((simplex.{u} n).face V).Idx) :
+    (cylinderSimplexFaceIso n V).idxIso (atZero s) = atZero ((simplexFaceIso n V).idxIso s) := by
+  rw [cylinderSimplexFaceIso_def, Iso.cylinder_idxIso_atZero]
+
+/-- The map of indices of the cylinder of `simplexFaceIso n V` sends the stratum `σ × {1}` to
+`σ' × {1}`, where `σ'` is the image of `σ` under `simplexFaceVertexIso V`
+(`Iso.faceOrderIso_apply_val`). -/
+@[simp]
+theorem cylinderSimplexFaceIso_idxIso_atOne
+    (σ : Face ((simplex.{u} n).face V).triangulation.K) :
+    (cylinderSimplexFaceIso n V).idxIso (atOne σ) =
+      atOne (Iso.faceOrderIso (simplexFaceIso n V) (simplexFaceVertexIso V).toEquiv
+        (simplex_e_symm_simplexFaceIso_val V) σ) := by
+  rw [cylinderSimplexFaceIso_def, Iso.cylinder_idxIso_atOne]
+
+/-- The image of a face `σ` of the triangulation of the face of the standard simplex at `V`
+under `simplexFaceVertexIso V`, read through the increasing enumeration of `V`, is the image of
+`σ` among the vertices of the standard `n`-simplex: the face `σ'` of
+`cylinderSimplexFaceIso_idxIso_atOne` consists of the positions in `V` of the vertices of `σ`. -/
+theorem map_simplexEnum_faceOrderIso_simplexFaceIso
+    (σ : Face ((simplex.{u} n).face V).triangulation.K) :
+    (Iso.faceOrderIso (simplexFaceIso n V) (simplexFaceVertexIso V).toEquiv
+        (simplex_e_symm_simplexFaceIso_val V) σ).val.map (simplexEnum V).toEmbedding =
+      σ.val.map ((simplex.{u} n).faceVertexEmb V) := by
+  rw [Iso.faceOrderIso_apply_val, Finset.map_map]
+  exact congrArg (Finset.map · σ.val)
+    (Function.Embedding.ext (simplexEnum_simplexFaceVertexIso V))
+
+@[simp]
+theorem cylinderSimplexFaceIso_idxIso_symm_interval (s : (simplex.{u} (V.val.card - 1)).Idx) :
+    (cylinderSimplexFaceIso n V).idxIso.symm (interval s) =
+      interval ((simplexFaceIso n V).idxIso.symm s) := by
+  rw [cylinderSimplexFaceIso_def, Iso.cylinder_idxIso_symm_interval]
+
+@[simp]
+theorem cylinderSimplexFaceIso_idxIso_symm_atZero (s : (simplex.{u} (V.val.card - 1)).Idx) :
+    (cylinderSimplexFaceIso n V).idxIso.symm (atZero s) =
+      atZero ((simplexFaceIso n V).idxIso.symm s) := by
+  rw [cylinderSimplexFaceIso_def, Iso.cylinder_idxIso_symm_atZero]
+
+@[simp]
+theorem cylinderSimplexFaceIso_idxIso_symm_atOne
+    (τ : Face (simplex.{u} (V.val.card - 1)).triangulation.K) :
+    (cylinderSimplexFaceIso n V).idxIso.symm (atOne τ) =
+      atOne ((Iso.faceOrderIso (simplexFaceIso n V) (simplexFaceVertexIso V).toEquiv
+        (simplex_e_symm_simplexFaceIso_val V)).symm τ) := by
+  rw [cylinderSimplexFaceIso_def, Iso.cylinder_idxIso_symm_atOne]
+
+/-! `simp` computes the coordinates of the image of a point under `cylinderSimplexFaceIso n V`,
+and the weights of the first one. -/
+
+example (p : ((simplex.{u} n).face V).cylinder) (i : ULift.{u} (Fin (V.val.card - 1 + 1))) :
+    Convexity.StdSimplex.weights (cylinderSimplexFaceIso n V p).1 i =
+      Convexity.StdSimplex.weights p.1.val (simplexEnum V i) := by
+  simp
+
+example (p : ((simplex.{u} n).face V).cylinder) : (cylinderSimplexFaceIso n V p).2 = p.2 := by
+  simp
 
 end PLCell
 
