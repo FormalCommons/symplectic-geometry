@@ -102,7 +102,6 @@ theorem IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀) {y₀ : (D.B 0).stable} {s : Y}
     {v₀ : (D.B n).unstable} (hs : s ∈ S) (hv₀r : v₀ ∈ closedBall 0 (r n)) {t : ℝ}
     (hfst : (P (0, s, v₀)).1 = negGradientFlow g hf t ((D.B 0).read (y₀, 0)))
-    (hent₀ : ((P (0, s, v₀)).2.2 0).1 = (D.B 0).read (y₀, 0))
     (hexit : ∀ j : Fin n, ((P (0, s, v₀)).2.2 j.castSucc).2 = w j)
     (hlast : ((P (0, s, v₀)).2.2 (Fin.last n)).2 = (D.B n).read (0, v₀))
     (hy₀ : (D.B 0).read (y₀, 0) ∈ (negGradientFlow g hf).stableSet (D.c 1))
@@ -133,7 +132,7 @@ theorem IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq
     (fun j ↦ by simpa using hcc j j.isLt) (by simpa using hy₀)
     (fun j ↦ by simpa using And.intro (hx j j.isLt) (Flow.mem_stableSet.2 (hx' j j.isLt)))
     (by simpa using hv₀) (by simpa using hp) (by simpa using hq) (fun i y hy hfy ↦ ?_) ?_ hfz
-  · refine IsGluingTower.chainLevelPoints_eq_of_mem_orbit D ht hs hv₀r hfst hent₀ hexit hlast hy₀ hx
+  · refine IsGluingTower.chainLevelPoints_eq_of_mem_orbit D ht hs hv₀r hfst hexit hlast hy₀ hx
       hx' hcc hv₀ (fun j hj e ↦ hlv i _ (hcrit j hj) e.symm) ?_ hfy
     rcases hy with hy | ⟨j, hy⟩ | hy
     exacts [Or.inl hy, Or.inr (Or.inl ⟨j, j.isLt, hy⟩), Or.inr (Or.inr hy)]
@@ -154,7 +153,6 @@ theorem IsGluingTower.brokenTrajectoryTransitTime_chainLevelPoints_entrance_exit
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀) {y₀ : (D.B 0).stable} {s : Y}
     {v₀ : (D.B n).unstable} (hs : s ∈ S) (hv₀r : v₀ ∈ closedBall 0 (r n)) {t : ℝ}
     (hfst : (P (0, s, v₀)).1 = negGradientFlow g hf t ((D.B 0).read (y₀, 0)))
-    (hent₀ : ((P (0, s, v₀)).2.2 0).1 = (D.B 0).read (y₀, 0))
     (hexit : ∀ j : Fin n, ((P (0, s, v₀)).2.2 j.castSucc).2 = w j)
     (hlast : ((P (0, s, v₀)).2.2 (Fin.last n)).2 = (D.B n).read (0, v₀))
     (hy₀ : (D.B 0).read (y₀, 0) ∈ (negGradientFlow g hf).stableSet (D.c 1))
@@ -188,7 +186,7 @@ theorem IsGluingTower.brokenTrajectoryTransitTime_chainLevelPoints_entrance_exit
     (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense)
     (Flow.mem_brokenTrajectorySpace.1 hu).2 ⟨ho.trans (hoc.trans hce), he⟩
     (hoc.trans hce)).2 ⟨f (D.c (j + 1)), ⟨hoc, hce⟩, ?_⟩
-  rw [IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq D ht hs hv₀r hfst hent₀ hexit
+  rw [IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq D ht hs hv₀r hfst hexit
     hlast hy₀ hx hx' hcc hv₀ hcrit hp hq hdense hlv hu (Or.inr (Or.inr (Or.inr ⟨j, by omega, rfl⟩)))
     ⟨ho.trans hoc, hce.trans he⟩]
   exact (forall_negGradientFlow_eq_self_iff g hf).2 (hcrit j (by omega))
@@ -205,7 +203,6 @@ theorem IsGluingTower.brokenTrajectoryTransitTime_chainLevelPoints_exit_entrance
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀) {y₀ : (D.B 0).stable} {s : Y}
     {v₀ : (D.B n).unstable} (hs : s ∈ S) (hv₀r : v₀ ∈ closedBall 0 (r n)) {t : ℝ}
     (hfst : (P (0, s, v₀)).1 = negGradientFlow g hf t ((D.B 0).read (y₀, 0)))
-    (hent₀ : ((P (0, s, v₀)).2.2 0).1 = (D.B 0).read (y₀, 0))
     (hexit : ∀ j : Fin n, ((P (0, s, v₀)).2.2 j.castSucc).2 = w j)
     (hlast : ((P (0, s, v₀)).2.2 (Fin.last n)).2 = (D.B n).read (0, v₀))
     (hy₀ : (D.B 0).read (y₀, 0) ∈ (negGradientFlow g hf).stableSet (D.c 1))
@@ -239,7 +236,7 @@ theorem IsGluingTower.brokenTrajectoryTransitTime_chainLevelPoints_exit_entrance
     exact Flow.isInvariant_unstableSet_inter_stableSet φ _ _ t'
       ⟨hx j j.isLt, Flow.mem_stableSet.2 (hx' j j.isLt)⟩
   rw [← hτe, Flow.brokenTrajectoryTransitTime_def,
-    IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq D ht hs hv₀r hfst hent₀ hexit
+    IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq D ht hs hv₀r hfst hexit
       hlast hy₀ hx hx' hcc hv₀ hcrit hp hq hdense hlv hu (Or.inr (Or.inl ⟨j, j.isLt, hox⟩)) ho]
   exact Flow.exitTime_preimage_Ici_apply_flow hmove hτ
 
