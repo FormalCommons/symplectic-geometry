@@ -19,9 +19,11 @@ complete real space `E`, and `γ` a solution defined for all time, with lineariz
 `m + 1 ≤ n`, the vector `Φ(t) v` is `C^m` in the tangent bundle jointly in the time `t` and the
 vector `v` (`TauCeti.contMDiff_totalSpaceMk_linearizedFlowAlong_prod`), the smooth counterpart of
 Tau Ceti's `TauCeti.continuous_linearizedFlowAlong`, and so in particular in `t` for each fixed
-`v` (`TauCeti.contMDiff_totalSpaceMk_linearizedFlowAlong`). The proof adapts the proof of that
-lemma: it applies Tau Ceti's `TauCeti.contMDiffAt_totalSpaceMk_mfderiv_timeDependentFlowOf_prod`
-and moves the base point from `φ_{0,t}(γ 0)` to `γ t`.
+`v` (`TauCeti.contMDiff_totalSpaceMk_linearizedFlowAlong`). The proof of
+`TauCeti.contMDiff_totalSpaceMk_linearizedFlowAlong_prod` adapts that of Tau Ceti's
+`TauCeti.continuous_linearizedFlowAlong`: it applies Tau Ceti's
+`TauCeti.contMDiffAt_totalSpaceMk_mfderiv_timeDependentFlowOf_prod` and moves the base point from
+`φ_{0,t}(γ 0)` to `γ t`.
 
 A frame along `γ` is a family `ψ t : F → T_(γ t) M`, and it is written relative to the linearized
 flow as `ψ t = Φ(t) ∘ Ψ t` with `Ψ t = Φ(t)⁻¹ ∘ ψ t : F → T_(γ 0) M = E`. When `E` and `F` are
