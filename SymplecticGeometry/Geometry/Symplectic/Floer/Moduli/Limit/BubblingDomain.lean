@@ -358,15 +358,8 @@ theorem disjoint_range_chainAttachTreesInrPunctured {x y : (i : Fin (k + 1)) × 
     (hxy : x ≠ y) :
     Disjoint (range (chainAttachTreesInrPunctured Z T x))
       (range (chainAttachTreesInrPunctured Z T y)) := by
-  rw [range_chainAttachTreesInrPunctured, range_chainAttachTreesInrPunctured,
-    ← disjoint_image_iff Subtype.val_injective, ← range_comp, ← range_comp]
-  have h (a) : Subtype.val ∘ (chain k).attachTreesInrPunctured (chainAttachPoints Z)
-      (chainTrees Z T) a =
-      (chain k).attachTreesInrMap (chainAttachPoints Z) (chainTrees Z T) a :=
-    funext fun b ↦
-      (chain k).coe_attachTreesInrPunctured (chainAttachPoints Z) (chainTrees Z T) a b
-  rw [h, h]
-  exact (chain k).disjoint_range_attachTreesInrMap _ _
+  rw [range_chainAttachTreesInrPunctured, range_chainAttachTreesInrPunctured]
+  exact (chain k).disjoint_range_attachTreesInrPunctured _ _
     ((Fintype.equivFin _).injective.ne hxy)
 
 end TrajectoryDomain
