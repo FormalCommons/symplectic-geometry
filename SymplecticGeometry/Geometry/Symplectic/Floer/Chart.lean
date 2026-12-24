@@ -19,7 +19,8 @@ and Hamiltonian vector fields in the charts of a manifold `M`
 (`TauCeti.Floer.almostComplexInChartAt`, `TauCeti.SmoothTwoForm.hamiltonianVectorFieldInChartAt`)
 and proves their regularity. Its statements ask for regularity on the whole space of parameters,
 or at every point of a set of parameters. This file gives the versions for data that are regular
-only within a set of parameters, such as a family over a closed simplex.
+only within a set of parameters, such as a family over a closed simplex, and versions at a single
+point for families over a normed space of parameters, in the tangent coordinates of `M`.
 
 ## Main results
 
@@ -35,15 +36,17 @@ only within a set of parameters, such as a family over a closed simplex.
   structure read in the chart. Tau Ceti makes the same rewrite inside the proof of
   `isComplexLinearMap_perturbedMFDeriv_iff_fderiv_extChartAt_comp_stdComplexLineImag_sub`, in
   the namespace `TauCeti.SmoothTwoForm`.
+* `TauCeti.Floer.almostComplexInChartAt_extChartAt`: at a point of the source of the chart at `α`,
+  the family read in the chart is the structure read in the tangent coordinates at `α`. The
+  continuity statement below and the two statements on smoothness and differentiability after it
+  rest on it.
 * `TauCeti.Floer.continuousAt_inCoordinates_of_continuousWithinAt_almostComplexInChartAt`: if
   the family read in the chart at `γ x₀` is continuous within a set of parameters times the chart
   target, then along maps `c` into the parameters and `γ` into `M`, continuous at `x₀`, the
   structure `J (c x)` at `γ x`, read in the tangent coordinates at `γ x₀`, is continuous at
   `x₀`. It is the counterpart for almost complex structures of Tau Ceti's
   `TauCeti.SmoothTwoForm.continuousWithinAt_hamiltonianVectorField_of_continuousOn_inChartAt`,
-  whose proof it follows. Both rest on `TauCeti.Floer.almostComplexInChartAt_extChartAt`: at a
-  point of the source of the chart, the family read in the chart is the structure read in the
-  tangent coordinates.
+  whose proof it follows.
 * `TauCeti.Floer.contMDiffAt_inCoordinates_of_contDiffAt_almostComplexInChartAt`,
   `TauCeti.Floer.mdifferentiableAt_inCoordinates_of_differentiableAt_almostComplexInChartAt`: if
   the family over a normed space of parameters, read in the chart at `α`, is `Cⁿ` (differentiable)
