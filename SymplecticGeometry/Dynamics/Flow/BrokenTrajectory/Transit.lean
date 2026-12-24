@@ -153,11 +153,11 @@ theorem brokenTrajectoryTransitTime_eq_ofReal_sub_levelCrossingTime
 
 /-- **The transit time is infinite exactly when the broken trajectory rests between the levels.**
 For a record of a broken trajectory from `p` to `r` on levels dense between `f r` and `f p`, a level
-`a` between `f r` and `f p` and a level `b < a`, the transit time from the level `a` to the level
+`a` between `f r` and `f p` and a level `b ≤ a`, the transit time from the level `a` to the level
 `b` is `∞` exactly when the point of the broken trajectory on some level in `[b, a]` is a rest
 point. -/
 theorem brokenTrajectoryTransitTime_eq_top_iff (hdense : Ioo (f r) (f p) ⊆ closure (range c))
-    (hw : w ∈ φ.brokenTrajectoryRecords f p r c) (ha : a ∈ Icc (f r) (f p)) (hba : b < a) :
+    (hw : w ∈ φ.brokenTrajectoryRecords f p r c) (ha : a ∈ Icc (f r) (f p)) (hba : b ≤ a) :
     φ.brokenTrajectoryTransitTime f p r c w a b = ∞ ↔
       ∃ d ∈ Icc b a, ∀ t, φ t (φ.brokenTrajectoryLevelPoint f p r c w d) =
         φ.brokenTrajectoryLevelPoint f p r c w d := by
@@ -170,7 +170,7 @@ theorem brokenTrajectoryTransitTime_eq_top_iff (hdense : Ioo (f r) (f p) ⊆ clo
     by_cases hmove : ∃ s, φ s m ≠ m
     swap
     · push Not at hmove
-      exact ⟨a, right_mem_Icc.2 hba.le, hm ▸ hmove⟩
+      exact ⟨a, right_mem_Icc.2 hba, hm ▸ hmove⟩
     -- The forward orbit of `m` stays above the level `b`, and ends at a rest point of the chain.
     obtain ⟨k, x, z, hx0, hxk, hxc, hxne, hz, hrec⟩ := mem_brokenTrajectoryRecords.1 hw
     rcases exists_brokenTrajectoryLevelPoint_eq (a := a) hf hstrict hdense hx0 hxk hxc hxne hz
@@ -195,7 +195,7 @@ theorem brokenTrajectoryTransitTime_eq_top_iff (hdense : Ioo (f r) (f p) ⊆ clo
       hf.comp (φ.continuous_eval_const _)
     obtain ⟨s, -, hs⟩ := intermediate_value_Icc' ht hcont.continuousOn
       ⟨hlt.le.trans hd.1, by rw [φ.map_zero_apply, hfm]; exact hd.2⟩
-    have hmove : ∃ s, φ s m ≠ m := ⟨t, fun h ↦ by rw [h, hfm] at hlt; exact hlt.not_gt hba⟩
+    have hmove : ∃ s, φ s m ≠ m := ⟨t, fun h ↦ by rw [h, hfm] at hlt; exact hlt.not_ge hba⟩
     have hq := brokenTrajectoryLevelPoint_apply_flow hf hstrict hdense hw (hm.symm ▸ hmove) s
     rw [hm] at hq
     rw [show f (φ s m) = d from hs] at hq
