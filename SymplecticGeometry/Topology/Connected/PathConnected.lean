@@ -6,12 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Connected.PathConnected
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Topology.MetricSpace.Thickening
 import TauCeti.Topology.Path.Extend.Basic
 import TauCeti.Topology.UnitInterval
 
 /-!
-# Extending maps into a path-connected set across a band
+# Paths to the limit of a curve, and extending maps across a band
 
 `IsPathConnected.exists_continuous_eventuallyEq_nhdsSet_ends`: a map from the plane into a
 topological space, continuous on an open set `V` containing the two ends `{±1} × [-1, 1]` of the
@@ -23,6 +24,9 @@ as in Milnor's handle decompositions. The map is built in three pieces: near eac
 given map, precomposed with a map that clamps the coordinates and shrinks the second coordinate
 to `0`; in the middle it follows a path in `S` joining the two values so reached.
 
+`joined_of_tendsto_atBot`: every value of a continuous curve `f : ℝ → X` that converges to `y`
+as `s → -∞` is joined to `y` by a path, which follows `f` reparametrized by a logarithm.
+
 ## References
 
 * [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
@@ -31,7 +35,34 @@ to `0`; in the middle it follows a path in `S` joining the two values so reached
 
 public section
 
-open Set Topology
+open Set Topology Filter
+
+/-- **A curve is joined to its limit at `-∞`.** If a continuous curve `f : ℝ → X` converges to
+`y` as `s → -∞`, then each value `f s` is joined to `y` by a path. -/
+theorem joined_of_tendsto_atBot {X : Type*} [TopologicalSpace X] {f : ℝ → X} {y : X}
+    (hf : Continuous f) (hy : Tendsto f atBot (𝓝 y)) (s : ℝ) : Joined (f s) y := by
+  -- The curve `r ↦ f (s + log r)` on `(0, ∞)`, extended by `y` on `(-∞, 0]`.
+  let g : ℝ → X := fun r ↦ if r ≤ 0 then y else f (s + Real.log r)
+  have hg : Continuous g := by
+    refine continuous_iff_continuousAt.2 fun r ↦ ?_
+    rcases lt_trichotomy r 0 with hr | rfl | hr
+    · refine (continuousAt_const (y := y)).congr ?_
+      filter_upwards [Iio_mem_nhds hr] with x hx
+      simp [g, (mem_Iio.1 hx).le]
+    · refine continuousAt_iff_continuous_left'_right'.2 ⟨?_, ?_⟩
+      · refine tendsto_const_nhds.congr' ?_
+        filter_upwards [self_mem_nhdsWithin] with x hx
+        simp [g, (mem_Iio.1 hx).le]
+      · have h := hy.comp (tendsto_atBot_add_const_left _ s Real.tendsto_log_nhdsGT_zero)
+        refine (by simpa [g] using h : Tendsto _ _ (𝓝 (g 0))).congr' ?_
+        filter_upwards [self_mem_nhdsWithin] with x hx
+        simp [g, not_le.2 (mem_Ioi.1 hx)]
+    · have h : ContinuousAt (fun x ↦ f (s + Real.log x)) r :=
+        hf.continuousAt.comp (continuousAt_const.add (Real.continuousAt_log hr.ne'))
+      refine h.congr ?_
+      filter_upwards [Ioi_mem_nhds hr] with x hx
+      simp [g, not_le.2 (mem_Ioi.1 hx)]
+  simpa [g, not_le.2 one_pos] using (PathConnectedSpace.joined (1 : ℝ) 0).map hg
 
 /-- The strips `1 - 2δ ≤ |s| ≤ 1 + δ`, `|t| ≤ 1 + δ` lie in the `ε`-thickening of the two ends
 `{±1} × [-1, 1]` of the square, for `3δ ≤ ε`. -/

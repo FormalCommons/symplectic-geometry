@@ -41,7 +41,8 @@ proof of Lemma 8.7.7].
 ## Main results
 
 * `SymplecticGeometry.PLCell.face_e_symm_cylinderFaceAtZeroIso_val`: in barycentric coordinates,
-  the isomorphism is the realization of `cylinderFaceAtZeroVertexEmb`.
+  the isomorphism is the realization of `cylinderFaceAtZeroVertexEmb`, which is strictly
+  increasing (`SymplecticGeometry.PLCell.strictMono_cylinderFaceAtZeroVertexEmb`).
 * `SymplecticGeometry.PLCell.cylinderFaceAtZeroIso_face`: the compatibility of these
   isomorphisms with `SymplecticGeometry.PLCell.faceFaceIso`.
 
@@ -93,6 +94,20 @@ theorem cylinderFaceAtZeroVertexEmb_apply_coe {s : X.Idx}
     (v : (X.cylinder.face (atZero s : X.CylinderIdx)).triangulation.ι) :
     (X.cylinderFaceAtZeroVertexEmb s v).val = (ofLex v.val).1 :=
   (rfl)
+
+/-- The map of vertices `(a, 0) ↦ a` from the face of the cylinder at `atZero s` to the face of
+`X` at `s` is strictly increasing: the vertices of the face of the cylinder are ordered
+lexicographically, and their second coordinates are all `0`. -/
+theorem strictMono_cylinderFaceAtZeroVertexEmb (s : X.Idx) :
+    StrictMono (X.cylinderFaceAtZeroVertexEmb s) := by
+  intro v w h
+  have hvw : v.val < w.val := Subtype.coe_lt_coe.mpr h
+  rw [Prod.Lex.lt_iff,
+    (singleton_mem_cylinder_subcomplex_atZero_iff.mp (mem_vertices.mp v.property)).2,
+    (singleton_mem_cylinder_subcomplex_atZero_iff.mp (mem_vertices.mp w.property)).2] at hvw
+  refine Subtype.coe_lt_coe.mp ?_
+  rw [cylinderFaceAtZeroVertexEmb_apply_coe, cylinderFaceAtZeroVertexEmb_apply_coe]
+  exact hvw.resolve_right fun h' ↦ lt_irrefl _ h'.2
 
 /-- The map of vertices from the face of the cylinder at `atZero s` to the face of `X` at `s`,
 followed by the inclusion of the vertices of the face of `X`, is the inclusion of the vertices of
