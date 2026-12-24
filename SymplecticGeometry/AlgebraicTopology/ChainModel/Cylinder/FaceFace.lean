@@ -14,7 +14,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceInter
 
 The face of the cylinder `X.cylinder` at `CylinderIdx.interval s` is the cylinder of the face
 `X.face s` (`SymplecticGeometry.PLCell.cylinderFaceIntervalIso`). Its faces at the ends, the
-strata `t × {0}` for `t ≤ s` and `τ × {1}` for a face `τ` of the subcomplex of `s`, are then
+strata `t × {0}` for `t ≤ s` and `σ × {1}` for a face `σ` of the subcomplex of `s`, are then
 identified with known cells in two ways: as faces of `X.cylinder`, through
 `SymplecticGeometry.PLCell.faceFaceIso` and the identifications of the faces of `X.cylinder` at
 its ends, or as faces of `(X.face s).cylinder`, through the face of `cylinderFaceIntervalIso`
@@ -23,9 +23,10 @@ its ends, or as faces of `(X.face s).cylinder`, through the face of `cylinderFac
 
 * at `t × {0}`, both identify the face with `X.face t`, the second way followed by
   `faceFaceIso` of `X`;
-* at `τ × {1}`, both identify the face with a standard simplex, on the copy
-  `τ.map (X.faceVertexEmb s)` of `τ` in the vertices of `X` for the first way, and on `τ` for the
-  second, followed by `SymplecticGeometry.PLCell.stdSimplexCongr` along `Finset.equivMap`.
+* at `σ × {1}`, both identify the face with a standard simplex: on the vertices of `σ` for the
+  first way, and on those of the face `SymplecticGeometry.PLCell.facePreimage σ` of `X.face s`
+  for the second, followed by `SymplecticGeometry.PLCell.stdSimplexCongr` along the bijection
+  of their vertices given by `SymplecticGeometry.PLCell.faceVertexEmb` (`Finset.equivMap`).
 
 With `SymplecticGeometry.PLCell.faceFaceIso_comp_cylinderFaceIntervalIso` for the strata
 `t × Δ¹`, this covers every face of the face of the cylinder at `s × Δ¹`, as in Pardon's
