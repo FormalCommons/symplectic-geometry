@@ -12,6 +12,8 @@ import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Geomet
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.PolyhedronMap
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.IsPseudomanifold
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pure
+import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Restrict
+import TauCeti.Analysis.Convex.SimplicialComplex.Relative
 
 /-!
 # The subcomplex of a retriangulation over a subcomplex
@@ -25,8 +27,9 @@ of their own (`OrderedTriangulation.Retriangulation.Vertex`): the **subcomplex o
 `OrderedTriangulation.Retriangulation.subcomplexOver r A`. It grows with `A`, and is the whole
 vertex scheme over `t.K`.
 
-When these simplices of `r` subdivide `t.K.coordSubcomplex A`, the subcomplex of `r` over `A`
-is a triangulation of the polyhedron of `A` by `r`:
+These simplices of `r` subdivide `t.K.coordSubcomplex A`, since `r` subdivides the coordinate
+complex of `t` (`Geometry.SimplicialComplex.IsSubdivision.restrictConvexHull`). So the subcomplex
+of `r` over `A` is a triangulation of the polyhedron of `A` by `r`:
 
 * its polyhedron in the realization of `r.toOrderedTriangulation` is the set of points that
   correspond, in `M`, to points of the polyhedron of `A`;
@@ -49,14 +52,13 @@ subcomplex `SymplecticGeometry.PLCell.stratumSubcomplex r s`.
 ## Main results
 
 * `OrderedTriangulation.Retriangulation.mem_subcomplexOver_iff`: its faces.
-* `OrderedTriangulation.Retriangulation.mem_realizationPolyhedron_subcomplexOver_iff`: when the
-  simplices of `r` over `A` subdivide the coordinate subcomplex of `A`, a point of the realization
-  of the vertex scheme of `r` lies in the polyhedron of the subcomplex over `A` exactly when its
-  image in the coordinate space lies in the coordinate subcomplex of `A`.
+* `OrderedTriangulation.Retriangulation.mem_realizationPolyhedron_subcomplexOver_iff`: a point of
+  the realization of the vertex scheme of `r` lies in the polyhedron of the subcomplex over `A`
+  exactly when its image in the coordinate space lies in the coordinate subcomplex of `A`.
 * `OrderedTriangulation.Retriangulation.mem_realizationPolyhedron_subcomplexOver_iff_e_symm_mem`:
   the same, read in `M`: the point corresponds to a point of the polyhedron of `A`.
-* `OrderedTriangulation.Retriangulation.isPseudomanifold_subcomplexOver_iff`: under the same
-  hypothesis, the subcomplex over `A` is a pseudomanifold of dimension `k` exactly when `A` is.
+* `OrderedTriangulation.Retriangulation.isPseudomanifold_subcomplexOver_iff`: the subcomplex
+  over a subcomplex `A` of `t.K` is a pseudomanifold of dimension `k` exactly when `A` is.
 
 ## References
 
@@ -106,15 +108,6 @@ theorem subcomplexOver_def [DecidableEq (Vertex r.complex)] :
   -- same family of faces.
   simp only [subcomplexOver]
   congr!
-
-/-- The vertices of the simplices of `r` whose closed simplices lie in a set `B` are vertices
-of `r`. -/
-theorem vertices_restrictConvexHull_subset (B : Set (t.ι → ℝ)) :
-    PreAbstractSimplicialComplex.vertices
-        (r.complex.restrictConvexHull B).toPreAbstractSimplicialComplex ⊆ r.complex.vertices :=
-  fun _ hv =>
-  Geometry.SimplicialComplex.vertices_mono Geometry.SimplicialComplex.restrictConvexHull_le
-    (Geometry.SimplicialComplex.mem_vertices.2 (PreAbstractSimplicialComplex.mem_vertices.1 hv))
 
 variable {r A} in
 /-- A finite set of vertices of `r` is a face of the subcomplex of `r` over `A` exactly when, as a
@@ -167,14 +160,11 @@ theorem subcomplexOver_toPreAbstractSimplicialComplex :
 
 variable {r A}
 
-/-- When the simplices of `r` lying in the underlying space of the coordinate subcomplex of `A`
-subdivide it, a point of the realization of the vertex scheme on the vertices of `r` lies in the
-polyhedron of the subcomplex of `r` over `A` exactly when its image in the coordinate space,
-through the realization of Tau Ceti's vertex scheme of `r.complex`
-(`Vertex.realizationHomeomorph`), lies in the coordinate subcomplex of `A`. -/
+/-- A point of the realization of the vertex scheme on the vertices of `r` lies in the polyhedron
+of the subcomplex of `r` over `A` exactly when its image in the coordinate space, through the
+realization of Tau Ceti's vertex scheme of `r.complex` (`Vertex.realizationHomeomorph`), lies in
+the coordinate subcomplex of `A`. -/
 theorem mem_realizationPolyhedron_subcomplexOver_iff
-    (h : (r.complex.restrictConvexHull (t.K.coordSubcomplex A).space).IsSubdivision
-      (t.K.coordSubcomplex A))
     (y : Realization (Vertex.vertexScheme r.complex)) :
     y ∈ realizationPolyhedron (Vertex.vertexScheme r.complex) (r.subcomplexOver A) ↔
       r.complex.realizationToAmbient (Vertex.realizationHomeomorph r.complex y) ∈
@@ -188,38 +178,27 @@ theorem mem_realizationPolyhedron_subcomplexOver_iff
     PreAbstractSimplicialComplex.map_map, Vertex.coe_toVertexScheme, Equiv.self_comp_symm,
     PreAbstractSimplicialComplex.map_id,
     Geometry.SimplicialComplex.mem_realizationPolyhedron_restrict_iff
-      Geometry.SimplicialComplex.restrictConvexHull_le, h.space_eq]
+      Geometry.SimplicialComplex.restrictConvexHull_le,
+    (r.isSubdivision.restrictConvexHull (t.K.coordSubcomplex_le A)).space_eq]
 
-/-- When the simplices of `r` lying in the underlying space of the coordinate subcomplex of `A`
-subdivide it, a point `y` of the realization of `r.toOrderedTriangulation` lies in the polyhedron
-of the subcomplex of `r` over `A` exactly when the point of `M` that it represents lies in the
-image under `t.e` of the polyhedron of `A`, that is, when `t.e.symm` sends it into that
-polyhedron. -/
+/-- A point `y` of the realization of `r.toOrderedTriangulation` lies in the polyhedron of the
+subcomplex of `r` over `A` exactly when `t.e.symm` sends the point of `M` that it represents
+into the polyhedron of `A`, that is, when that point lies in the image under `t.e` of the
+polyhedron of `A`. -/
 theorem mem_realizationPolyhedron_subcomplexOver_iff_e_symm_mem
-    (h : (r.complex.restrictConvexHull (t.K.coordSubcomplex A).space).IsSubdivision
-      (t.K.coordSubcomplex A))
     (y : Realization r.toOrderedTriangulation.K) :
     y ∈ realizationPolyhedron r.toOrderedTriangulation.K (r.subcomplexOver A) ↔
       t.e.symm (r.toOrderedTriangulation.e y) ∈ t.K.realizationPolyhedron A := by
-  have hy : r.toOrderedTriangulation.e y =
-      r.homeomorph (Vertex.realizationHomeomorph r.complex y) := by
-    rw [toOrderedTriangulation_e]
-    -- The realizations of `r.toOrderedTriangulation.K` and of `Vertex.vertexScheme r.complex` are
-    -- the same type by definition, which `rw` cannot see through.
-    exact Homeomorph.trans_apply _ _ y
-  rw [hy, ← AbstractSimplicialComplex.coe_mem_space_coordSubcomplex_iff,
-    coe_e_symm_homeomorph_apply]
-  exact mem_realizationPolyhedron_subcomplexOver_iff h y
+  rw [toOrderedTriangulation_e_apply,
+    ← AbstractSimplicialComplex.coe_mem_space_coordSubcomplex_iff, coe_e_symm_homeomorph_apply]
+  exact mem_realizationPolyhedron_subcomplexOver_iff y
 
-/-- **The subcomplex over `A` is a pseudomanifold exactly when `A` is.** Let `A` be a subcomplex
-of `t.K` whose coordinate subcomplex is subdivided by the simplices of `r` lying in its underlying
-space. Then the subcomplex of `r` over `A`, on the vertices of `r` with the order that `r` gives
+/-- **The subcomplex over `A` is a pseudomanifold exactly when `A` is.** For a subcomplex `A`
+of `t.K`, the subcomplex of `r` over `A`, on the vertices of `r` with the order that `r` gives
 them, is a pseudomanifold of dimension `k` exactly when `A` is, for the order of the vertices
 of `t`. -/
 theorem isPseudomanifold_subcomplexOver_iff (hA : A ≤ t.K.toPreAbstractSimplicialComplex)
-    (h : (r.complex.restrictConvexHull (t.K.coordSubcomplex A).space).IsSubdivision
-      (t.K.coordSubcomplex A)) {k : ℕ} :
-    (r.subcomplexOver A).IsPseudomanifold k ↔ A.IsPseudomanifold k := by
+    {k : ℕ} : (r.subcomplexOver A).IsPseudomanifold k ↔ A.IsPseudomanifold k := by
   classical
   -- The coordinate space is normed with the sup norm, which needs a `Fintype` instance.
   have := Fintype.ofFinite t.ι
@@ -229,12 +208,14 @@ theorem isPseudomanifold_subcomplexOver_iff (hA : A ≤ t.K.toPreAbstractSimplic
   let : LinearOrder (t.K.coordSubcomplex A).vertices := IsWellOrder.linearOrder WellOrderingRel
   let : LinearOrder (r.complex.restrictConvexHull (t.K.coordSubcomplex A).space).vertices :=
     IsWellOrder.linearOrder WellOrderingRel
+  have h := r.isSubdivision.restrictConvexHull (t.K.coordSubcomplex_le A)
+  open Geometry.SimplicialComplex in
   rw [subcomplexOver_def, PreAbstractSimplicialComplex.isPseudomanifold_map_iff
       (Vertex.equivVertices r.complex).symm.injective,
     ← PreAbstractSimplicialComplex.isPseudomanifold_iff_of_map_eq_map Subtype.val_injective
       Subtype.val_injective ((Geometry.SimplicialComplex.map_val_vertexScheme _).trans
         (PreAbstractSimplicialComplex.map_val_restrict_of_vertices_subset
-          (r.vertices_restrictConvexHull_subset _)).symm),
+          vertices_toPreAbstractSimplicialComplex_restrictConvexHull_subset).symm),
     h.isPseudomanifold_vertexScheme_iff
       (r.finite_faces.subset Geometry.SimplicialComplex.restrictConvexHull_le)]
   exact PreAbstractSimplicialComplex.isPseudomanifold_iff_of_map_eq_map Subtype.val_injective

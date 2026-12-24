@@ -424,21 +424,23 @@ exactly when its image in the coordinate space, through the realization of Tau C
 scheme of `r.complex` (`Vertex.realizationHomeomorph`), lies in the stratum complex of `s`, that
 is, in the closed stratum of `s` in barycentric coordinates. -/
 theorem IsCompatible.mem_realizationPolyhedron_stratumSubcomplex_iff
-    {r : X.triangulation.Retriangulation} (hr : X.IsCompatible r) (s : X.Idx)
+    {r : X.triangulation.Retriangulation} (_hr : X.IsCompatible r) (s : X.Idx)
     (y : AbstractSimplicialComplex.Realization (Vertex.vertexScheme r.complex)) :
     y ∈ AbstractSimplicialComplex.realizationPolyhedron (Vertex.vertexScheme r.complex)
         (stratumSubcomplex r s) ↔
       r.complex.realizationToAmbient (Vertex.realizationHomeomorph r.complex y) ∈
         (X.stratumComplex s).space :=
-  OrderedTriangulation.Retriangulation.mem_realizationPolyhedron_subcomplexOver_iff (hr s) y
+  -- Every retriangulation satisfies the compatibility hypothesis, which this proof does not use.
+  OrderedTriangulation.Retriangulation.mem_realizationPolyhedron_subcomplexOver_iff y
 
 /-- **The stratum subcomplexes are pseudomanifolds.** For a retriangulation `r` compatible with
 the strata, the stratum subcomplex of `r` at `s`, on the vertices of `r` with the order that `r`
 gives them, is a pseudomanifold of dimension `X.dim s`, the dimension of the stratum. -/
 theorem IsCompatible.isPseudomanifold_stratumSubcomplex {r : X.triangulation.Retriangulation}
-    (hr : X.IsCompatible r) (s : X.Idx) : (stratumSubcomplex r s).IsPseudomanifold (X.dim s) :=
-  (OrderedTriangulation.Retriangulation.isPseudomanifold_subcomplexOver_iff (X.subcomplex_le s)
-    (hr s)).2 (X.isPseudomanifold s)
+    (_hr : X.IsCompatible r) (s : X.Idx) : (stratumSubcomplex r s).IsPseudomanifold (X.dim s) :=
+  -- Every retriangulation satisfies the compatibility hypothesis, which this proof does not use.
+  (OrderedTriangulation.Retriangulation.isPseudomanifold_subcomplexOver_iff
+    (X.subcomplex_le s)).2 (X.isPseudomanifold s)
 
 /-- For a retriangulation `r` compatible with the strata, a finite set of vertices of `r` lies in
 the boundary subcomplex of the stratum subcomplex of `r` at `s`, as a pseudomanifold of dimension
@@ -467,7 +469,7 @@ theorem IsCompatible.mem_pseudomanifoldBoundary_stratumSubcomplex_iff
       (Vertex.equivVertices r.complex).symm.injective,
     PreAbstractSimplicialComplex.mem_map_equiv_symm_iff,
     PreAbstractSimplicialComplex.pseudomanifoldBoundary_restrict
-      (r.vertices_restrictConvexHull_subset _),
+      Geometry.SimplicialComplex.vertices_toPreAbstractSimplicialComplex_restrictConvexHull_subset,
     PreAbstractSimplicialComplex.mem_restrict_iff_map, Finset.map_map,
     Vertex.equivVertices_toEmbedding_trans_subtype]
   refine ((hr s).mem_pseudomanifoldBoundary_iff hLf (isPure_stratumComplex s) hσL).trans ?_
@@ -522,8 +524,8 @@ noncomputable def IsCompatible.toPLCell {r : X.triangulation.Retriangulation}
   subcomplex_le := stratumSubcomplex_le r
   stratum_le_iff x s := by
     rw [X.stratum_le_iff x s, stratumSubcomplex_eq_subcomplexOver,
-      OrderedTriangulation.Retriangulation.mem_realizationPolyhedron_subcomplexOver_iff_e_symm_mem
-        (hr s), Homeomorph.apply_symm_apply]
+      OrderedTriangulation.Retriangulation.mem_realizationPolyhedron_subcomplexOver_iff_e_symm_mem,
+      Homeomorph.apply_symm_apply]
   closure_preimage_singleton := X.closure_preimage_singleton
   dim := X.dim
   isPseudomanifold := hr.isPseudomanifold_stratumSubcomplex

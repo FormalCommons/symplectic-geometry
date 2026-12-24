@@ -175,6 +175,17 @@ theorem toOrderedTriangulation_eq_ofSpaceEq (r : s.Retriangulation) :
 theorem toOrderedTriangulation_e (r : s.Retriangulation) :
     r.toOrderedTriangulation.e = (Vertex.realizationHomeomorph r.complex).trans r.homeomorph :=
   s.ofSpaceEq_e r.finite_faces r.space_complex
+
+/-- The triangulation homeomorphism of `r.toOrderedTriangulation` sends a point `y` to the image
+under `r.homeomorph` of its relabelling along `Retriangulation.Vertex.realizationHomeomorph`. -/
+theorem toOrderedTriangulation_e_apply (r : s.Retriangulation)
+    (y : Realization r.toOrderedTriangulation.K) :
+    r.toOrderedTriangulation.e y = r.homeomorph (Vertex.realizationHomeomorph r.complex y) := by
+  rw [toOrderedTriangulation_e]
+  -- The realizations of `r.toOrderedTriangulation.K` and of `Vertex.vertexScheme r.complex` are
+  -- the same type by definition, which `rw` cannot see through.
+  exact Homeomorph.trans_apply _ _ y
+
 /-- Relabelled along `Retriangulation.Vertex.realizationHomeomorph`, the inverse of the
 triangulation homeomorphism of `r.toOrderedTriangulation` is the inverse of `r.homeomorph`. -/
 theorem realizationHomeomorph_toOrderedTriangulation_e_symm (r : s.Retriangulation) (x : M) :
