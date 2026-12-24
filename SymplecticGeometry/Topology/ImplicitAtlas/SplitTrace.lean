@@ -231,6 +231,20 @@ theorem subtypeVal_comp_regLocusSplitTraceToFstSlice :
         (ContinuousMap.subtypeVal (𝒜.regLocusSplitTrace hIJ hJK)) :=
   ContinuousMap.ext (𝒜.coe_regLocusSplitTraceToFstSlice_apply hIJ hJK)
 
+open CategoryTheory in
+/-- `subtypeVal_comp_regLocusSplitTraceToFstSlice` as an equality of morphisms of topological
+spaces. -/
+theorem ofHom_regLocusSplitTraceToFstSlice_comp_subtypeVal :
+    letI := 𝒜.regLocusChartedSpace K
+    TopCat.ofHom (𝒜.regLocusSplitTraceToFstSlice hIJ hJK) ≫
+        TopCat.ofHom (ContinuousMap.subtypeVal
+          (𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK).fstSlice) =
+      TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSplitTrace hIJ hJK)) ≫
+        TopCat.ofHom
+          (ContinuousMap.subtypeVal (𝒜.regLocusSplitDomain hIJ hJK : Set (𝒜.regLocus K))) := by
+  let := 𝒜.regLocusChartedSpace K
+  rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp, subtypeVal_comp_regLocusSplitTraceToFstSlice]
+
 /-- The map from the common trace to the first slice is an open embedding. -/
 theorem isOpenEmbedding_regLocusSplitTraceToFstSlice :
     IsOpenEmbedding (𝒜.regLocusSplitTraceToFstSlice hIJ hJK) := by
@@ -286,6 +300,17 @@ theorem subtypeVal_comp_regLocusSplitTraceToRegLocusSlice :
       (ContinuousMap.subtypeVal (𝒜.regLocusSplitDomain hIJ hJK : Set (𝒜.regLocus K))).comp
         (ContinuousMap.subtypeVal (𝒜.regLocusSplitTrace hIJ hJK)) :=
   ContinuousMap.ext (𝒜.coe_regLocusSplitTraceToRegLocusSlice_apply hIJ hJK)
+
+open CategoryTheory in
+/-- `subtypeVal_comp_regLocusSplitTraceToRegLocusSlice` as an equality of morphisms of topological
+spaces. -/
+theorem ofHom_regLocusSplitTraceToRegLocusSlice_comp_subtypeVal :
+    TopCat.ofHom (𝒜.regLocusSplitTraceToRegLocusSlice hIJ hJK) ≫
+        TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hJK)) =
+      TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSplitTrace hIJ hJK)) ≫
+        TopCat.ofHom
+          (ContinuousMap.subtypeVal (𝒜.regLocusSplitDomain hIJ hJK : Set (𝒜.regLocus K))) := by
+  rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp, subtypeVal_comp_regLocusSplitTraceToRegLocusSlice]
 
 /-- The map from the common trace to `C_JK` is an open embedding. -/
 theorem isOpenEmbedding_regLocusSplitTraceToRegLocusSlice :
