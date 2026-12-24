@@ -36,9 +36,23 @@ proves them from `LinearEquiv.piFinsetSdiff_symm_apply`. The lemmas
 `LinearEquiv.piFinsetSdiffSdiff` at an index of `J ∖ I` and of `K ∖ J`. No other lemma evaluates
 that inverse, so these two are `@[simp]`, like Tau Ceti's pair; `simp` discharges their membership
 hypothesis from the context.
+
+The lemma `LinearMap.coe_pi` gives the coercion of `LinearMap.pi f` to a function, unapplied, as
+`ContinuousLinearMap.coe_pi'` does for continuous linear maps. It lets `simp` rewrite
+`LinearMap.pi f` where it stands as an argument, where `LinearMap.pi_apply` cannot fire.
 -/
 
 public section
+
+namespace LinearMap
+
+/-- The coercion of `LinearMap.pi f` to a function sends `c` to the family `fun i ↦ f i c`. -/
+theorem coe_pi {R : Type*} [Semiring R] {M₂ : Type*} [AddCommMonoid M₂] [Module R M₂]
+    {ι : Type*} {φ : ι → Type*} [∀ i, AddCommMonoid (φ i)] [∀ i, Module R (φ i)]
+    (f : ∀ i, M₂ →ₗ[R] φ i) : ⇑(LinearMap.pi f) = fun c i ↦ f i c :=
+  (rfl)
+
+end LinearMap
 
 namespace LinearEquiv
 

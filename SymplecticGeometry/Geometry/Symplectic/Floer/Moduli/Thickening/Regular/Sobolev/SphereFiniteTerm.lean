@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.So
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereMarkDeriv
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
+import SymplecticGeometry.LinearAlgebra.Pi
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 
 /-!
@@ -184,7 +185,7 @@ theorem sphereFiniteSum_apply (z : OnePoint ℂ)
         ha z + x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦
           (x.markTermIn w α (x.e α) z' (x.u (x.domain.spherePoint ha z))
             (x.markVelocity α Q.1)).toLinearMap) a z) := by
-  simp [sphereFiniteSum, LinearMap.pi]
+  simp [sphereFiniteSum, LinearMap.coe_pi]
 
 /-- **The term of finite rank of the sphere derivative at a frozen structure**, on the sphere `a`
 at the point `z`: the antilinear part, for the structure of the Riemann sphere at `z` and for
