@@ -61,7 +61,7 @@ unstable sets (`Flow.stableSet_reverse`), as
   `BoxChainData.exists_homeomorph_brokenEndChains`, the points of `e q` on the regular levels
   between the ends depend continuously on `q`. A cluster point of these points at `q` lies on the
   orbits of `e q` by `BoxChainData.mem_chainOrbits_of_tendsto`, and those orbits meet such a level
-  only once (`BoxChainData.eq_of_mem_chainOrbits_of_apply_eq_of_mem_pieceChains`); since `M` is
+  only once (`BoxChainData.eq_of_mem_chainOrbits_of_apply_eq_of_runsAlongBroken`); since `M` is
   compact, this gives the continuity.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.continuous_chainLevelPoints_brokenTrajectorySpace`:
   the same map, as a map into `Flow.brokenTrajectorySpace`.
@@ -607,7 +607,8 @@ theorem IsGluingTower.continuous_chainLevelPoints
       (tendsto_const_nhds.congr fun p ↦ ((hspec p i).2).symm)
   -- The orbits of `e q` meet the level `lv i` in one point only.
   exact (D.chainLevelPoints_eq (hD _ ▸ hmem) hfm₀ fun m' hm' hfm' ↦
-    D'.eq_of_mem_chainOrbits_of_apply_eq_of_mem_pieceChains hΦ' (hpc q) hcrit' (hrun q)
+    D'.eq_of_mem_chainOrbits_of_apply_eq_of_runsAlongBroken hΦ'
+      (D'.followsFlow_of_mem_pieceChains (hpc q)) hcrit' (hrun q)
       i.property (hlv i) (hD _ ▸ hm') hmem hfm' hfm₀).symm
 
 /-- **The broken trajectories of the chains of the ends depend continuously on the cube.** Under
