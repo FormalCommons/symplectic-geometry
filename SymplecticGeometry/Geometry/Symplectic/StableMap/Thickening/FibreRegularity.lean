@@ -60,9 +60,10 @@ For the topology of presented maps, from `PresentedMap.continuousAt_graphPoint`:
   sequence. For points of the thickened space, these compose with the continuity of
   `thickened.toPresented` (`thickened.continuous_toPresented`).
 
-The `γ`-coordinates are holomorphic, since the isomorphism `x.φ γ` of a representative is. For a
-chart `c` of stable curves, an isomorphism `φ` from a marked curve to the fibre of `c` over
-`b` and a partial diffeomorphism `σ` from `B × ℂ` to the smooth locus over the base, let
+The `γ`-coordinates are holomorphic, since `x.φ γ`, the isomorphism of the presented map `x` to
+the fibre over `x.b γ`, is. For a chart `c` of stable curves, an isomorphism `φ` from a marked
+curve to the fibre of `c` over `b` and a partial diffeomorphism `σ` from `B × ℂ` to the smooth
+locus over the base, let
 `ψ z = (σ.symm (c.normalizationLift b (φ z))).2`; with `c = γ.val.chart`, `b = x.b γ` and
 `φ = x.φ γ` this is `v_γ` read on the normalization of `x`. Where `φ z` is not a flag point and
 its lift lies in the target of `σ`, `ψ` is smooth at `z`, with differential that of
@@ -1040,10 +1041,7 @@ coordinates `G` of `x` along `σ α` read in charts (`PresentedMap.graphCoordInC
 and their differential at `w'` is complex linear, from the fibre structure read in `σ α` at
 `(x.b α, w')` to the skew structure of the data read in charts
 (`SymplecticGeometry.StableMap.skewStructureInCharts`) at the parameter `x.chartParameter b₀` and
-the point `G w'`. The point `w` is `ψ_α z` for a point `z` of the normalization
-(`PresentedMap.exists_eq_snd_symm_normalizationLift`), every `w'` near it is `ψ_α z'` with `z'`
-its image under the local inverse of `ψ_α`, near `z`, and the hypotheses at `z` still hold at
-`z'`. -/
+the point `G w'`. -/
 theorem eventually_contDiffAt_and_isComplexLinear_fderiv_graphCoordInCharts
     [FiniteDimensional ℝ F] (x : PresentedMap Jfam β A) {α : A}
     {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
@@ -1064,6 +1062,9 @@ theorem eventually_contDiffAt_and_isComplexLinear_fderiv_graphCoordInCharts
         (skewStructureInCharts Jfam σ b₀ y₀ (x.chartParameter b₀)
           (x.graphCoordInCharts α (σ α) R y₀ w')).toLinearMap
         (fderiv ℝ (x.graphCoordInCharts α (σ α) R y₀) w').toLinearMap := by
+  -- The point `w` is `ψ_α z` for a point `z` of the normalization. Every `w'` near `w` is
+  -- `ψ_α z'`, with `z'` its image under the local inverse of `ψ_α` near `z`, and the hypotheses
+  -- at `z` still hold at `z'`.
   obtain ⟨z, hz, hzσ, hzu, rfl⟩ := x.exists_eq_snd_symm_normalizationLift (hσ α) hw hγ hu
   have hψ := CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLift_comp (hσ α) (x.φ α)
     (hz α) (hzσ α)

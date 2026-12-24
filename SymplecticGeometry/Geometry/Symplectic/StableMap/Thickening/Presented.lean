@@ -22,8 +22,11 @@ map extends its presented map. This file gives a presented map its graph
 (`SymplecticGeometry.StableMap.PresentedMap.graph`), with values in
 `P × TopologicalSpace.Compacts (M × ((α : A) → α.val.chart.X)) × ((α : A) → α.val.E)`, and
 gives the presented maps the topology induced by the graph, without a quotient by isomorphisms.
-In it, the image in the charts and the point `b α` of the base of each chart depend continuously
-on the map (`SymplecticGeometry.StableMap.PresentedMap.continuous_chartImage`,
+In it, the parameter, the vectors, the image in the charts and the point `b α` of the base of
+each chart depend continuously on the map
+(`SymplecticGeometry.StableMap.PresentedMap.continuous_p`,
+`SymplecticGeometry.StableMap.PresentedMap.continuous_e`,
+`SymplecticGeometry.StableMap.PresentedMap.continuous_chartImage`,
 `SymplecticGeometry.StableMap.PresentedMap.continuous_b`).
 
 The space of compact subsets of `M × ((α : A) → α.val.chart.X)` is first countable when `M` is
