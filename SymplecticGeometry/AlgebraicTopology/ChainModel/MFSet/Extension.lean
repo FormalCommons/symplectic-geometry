@@ -16,10 +16,12 @@ import SymplecticGeometry.AlgebraicTopology.ChainModel.StratumDim
 
 Let `Z` be an MF-set, `T` a set of its indices closed under taking faces, and `K` a set of indices
 whose faces at the strata other than the greatest all lie in `T`. Then `T ∪ K` is closed under
-taking faces too (`SymplecticGeometry.MFSet.faceIdx_mem_union`). If `Y` is saturated, every
+taking faces too (`SymplecticGeometry.MFSet.faceIdx_mem_union`). If `Y` is saturated and the
+cells of the members of `K` are collared (`SymplecticGeometry.PLCell.IsCollared`), every
 morphism to `Y` from the sub-MF-set of `Z` on `T` extends to the sub-MF-set on `T ∪ K`
 (`SymplecticGeometry.MFSet.IsSaturated.exists_restrict_union_extension`). This is the step of the
-induction in Pardon's proof of his Lemma 8.7.7 [Pardon2016, §8.7], for an arbitrary `Z`.
+induction in Pardon's proof of his Lemma 8.7.7 [Pardon2016, §8.7], for an arbitrary `Z`; the
+cells must be collared, since saturation provides fillers only for collared cells.
 
 For `k ∈ K` outside `T`, the morphism `boundaryι (Z.cell k) ≫ Z.facesHom k` from the boundary of
 the cell of `k` has its indices in `T`, so composing its lift with the given morphism gives a
@@ -32,16 +34,17 @@ These values are assembled into a morphism by `SymplecticGeometry.MFSet.homMk`, 
 compatibility with the faces only at the strata other than the greatest.
 
 Iterating this step gives the extension along a morphism `ψ : A ⟶ Z` that is injective on
-indices (`SymplecticGeometry.MFSet.IsSaturated.exists_comp_eq_of_injective`). Through
-`SymplecticGeometry.MFSet.isoRestrictRange`, a morphism
-`g : A ⟶ Y` is a morphism from the sub-MF-set of `Z` on the range of `ψ`. Adding at step `n` the
-indices of dimension `n`, whose proper faces have smaller dimension, extends it stage by stage,
-and the stages agree, so they form one morphism from `Z`. For an `A` without indices, this
-gives a morphism from every MF-set `Z` to `Y`
+indices, for a `Z` whose cells are collared
+(`SymplecticGeometry.MFSet.IsSaturated.exists_comp_eq_of_injective`). Through
+`SymplecticGeometry.MFSet.isoRestrictRange`, a morphism `g : A ⟶ Y` is a morphism from the
+sub-MF-set of `Z` on the range of `ψ`. Adding at step `n` the indices of dimension `n`, whose
+proper faces have smaller dimension, extends it stage by stage, and the stages agree, so they
+form one morphism from `Z`. For an `A` without indices, this gives a morphism from every
+MF-set `Z` with collared cells to `Y`
 (`SymplecticGeometry.MFSet.IsSaturated.nonempty_hom`); with `Z` the standard simplicial MF-set,
-that is `SymplecticGeometry.MFSet.IsSaturated.nonempty_simplicial_hom`. For `g = 𝟙 Y`, this gives a
-retraction of `ψ`
-(`SymplecticGeometry.MFSet.IsSaturated.isSplitMono_of_injective`).
+whose cells are standard simplices, that is
+`SymplecticGeometry.MFSet.IsSaturated.nonempty_simplicial_hom`. For `g = 𝟙 Y`, this gives a
+retraction of `ψ` (`SymplecticGeometry.MFSet.IsSaturated.isSplitMono_of_injective`).
 Pardon uses this retraction to fold an MF-set of cylinders back into `Y` in his proof of
 Lemma 8.7.7 [Pardon2016, §8.7].
 
@@ -50,13 +53,14 @@ Lemma 8.7.7 [Pardon2016, §8.7].
 * `SymplecticGeometry.MFSet.faceIdx_mem_union`: adding to a set of indices closed under faces
   indices whose proper faces lie in it gives a set closed under faces.
 * `SymplecticGeometry.MFSet.IsSaturated.exists_restrict_union_extension`: into a saturated
-  MF-set, a morphism from the sub-MF-set on `T` extends to the sub-MF-set on `T ∪ K`.
+  MF-set, a morphism from the sub-MF-set on `T` extends to the sub-MF-set on `T ∪ K`, when the
+  cells of the members of `K` are collared.
 * `SymplecticGeometry.MFSet.IsSaturated.exists_comp_eq_of_injective`: into a saturated MF-set,
-  morphisms extend along morphisms injective on indices.
+  morphisms extend along morphisms injective on indices into an MF-set with collared cells.
 * `SymplecticGeometry.MFSet.IsSaturated.isSplitMono_of_injective`: a morphism out of a saturated
-  MF-set that is injective on indices has a retraction.
-* `SymplecticGeometry.MFSet.IsSaturated.nonempty_hom`: every MF-set has a morphism to a saturated
-  MF-set.
+  MF-set into an MF-set with collared cells that is injective on indices has a retraction.
+* `SymplecticGeometry.MFSet.IsSaturated.nonempty_hom`: every MF-set with collared cells has a
+  morphism to a saturated MF-set.
 
 ## References
 
@@ -161,16 +165,16 @@ private theorem extData_rel (f : Z.restrict T hT ⟶ Y) (e : ∀ k ∈ K, faces 
 
 /-- **Into a saturated MF-set, a morphism extends over indices whose proper faces are in its
 domain.** Let `T` be a set of indices of `Z` closed under taking faces, and `K` a set of indices
-whose faces at the strata other than the greatest lie in `T`. Every morphism `f` to a saturated
-MF-set `Y` from the sub-MF-set of `Z` on `T` is the restriction of a morphism from the sub-MF-set
-on `T ∪ K`. This is the step of the induction in Pardon's proof of his Lemma 8.7.7
-[Pardon2016, §8.7], for the saturation `SymplecticGeometry.MFSet.IsSaturated` of this library,
-which is not Pardon's. -/
+whose faces at the strata other than the greatest lie in `T`, and whose cells are collared. Every
+morphism `f` to a saturated MF-set `Y` from the sub-MF-set of `Z` on `T` is the restriction of a
+morphism from the sub-MF-set on `T ∪ K`. This is the step of the induction in Pardon's proof of
+his Lemma 8.7.7 [Pardon2016, §8.7], for the saturation `SymplecticGeometry.MFSet.IsSaturated` of
+this library, which is not Pardon's, and which provides fillers only for collared cells. -/
 theorem IsSaturated.exists_restrict_union_extension (hY : Y.IsSaturated)
-    (f : Z.restrict T hT ⟶ Y) :
+    (hKc : ∀ k ∈ K, (Z.cell k).IsCollared) (f : Z.restrict T hT ⟶ Y) :
     ∃ g : Z.restrict (T ∪ K) (faceIdx_mem_union hT hK) ⟶ Y,
       restrictLift (restrictι Z T hT) (fun i => Or.inl i.property) ≫ g = f := by
-  choose e he using fun k (hk : k ∈ K) => hY.exists_extension (boundaryHom hT hK f hk)
+  choose e he using fun k (hk : k ∈ K) => hY.exists_extension (hKc k hk) (boundaryHom hT hK f hk)
   refine ⟨homMk (extData hT hK f e) fun i s hs => extData_rel hT hK f e he i s hs, ?_⟩
   refine hom_ext_sigma fun i => ?_
   rw [comp_iso, restrictLift_iso, restrictι_iso, Category.id_comp]
@@ -212,32 +216,34 @@ private theorem faceIdx_mem_stageSet : ∀ n, ∀ i ∈ stageSet ψ n, ∀ s, Z.
   | 0 => faceIdx_mem_range_map ψ
   | n + 1 => faceIdx_mem_union (faceIdx_mem_stageSet n) (faceIdx_mem_stageSet_of_ne_top ψ n)
 
-variable {ψ} (hψ : Function.Injective ψ.map) (hY : Y.IsSaturated) (g : A ⟶ Y)
+variable {ψ} (hψ : Function.Injective ψ.map) (hY : Y.IsSaturated)
+  (hZ : ∀ k, (Z.cell k).IsCollared) (g : A ⟶ Y)
 
 /-- The morphisms from the sub-MF-sets on `stageSet ψ n`, chosen by induction on `n`, starting
 from `g`. -/
 private def stages : (n : ℕ) → Z.restrict (stageSet ψ n) (faceIdx_mem_stageSet ψ n) ⟶ Y
   | 0 => (isoRestrictRange ψ hψ).inv ≫ g
   | n + 1 => (hY.exists_restrict_union_extension (faceIdx_mem_stageSet ψ n)
-      (faceIdx_mem_stageSet_of_ne_top ψ n) (stages n)).choose
+      (faceIdx_mem_stageSet_of_ne_top ψ n) (fun k _ => hZ k) (stages n)).choose
 
 /-- The stage `n + 1` extends the stage `n`. -/
 private theorem stages_succ (n : ℕ) :
     restrictLift (restrictι _ _ _) (fun i => Set.subset_union_left i.property) ≫
-      stages hψ hY g (n + 1) = stages hψ hY g n :=
+      stages hψ hY hZ g (n + 1) = stages hψ hY hZ g n :=
   (hY.exists_restrict_union_extension (faceIdx_mem_stageSet ψ n)
-    (faceIdx_mem_stageSet_of_ne_top ψ n) (stages hψ hY g n)).choose_spec
+    (faceIdx_mem_stageSet_of_ne_top ψ n) (fun k _ => hZ k) (stages hψ hY hZ g n)).choose_spec
 
 /-- The stages agree: on the indices of a stage, a later stage has its data. -/
 private theorem stages_data {m n : ℕ} (hmn : m ≤ n) {i : Z.ι} (hi : i ∈ stageSet ψ m) :
-    (⟨(stages hψ hY g n).map ⟨i, stageSet_mono ψ hmn hi⟩,
-        (stages hψ hY g n).iso ⟨i, stageSet_mono ψ hmn hi⟩⟩ :
+    (⟨(stages hψ hY hZ g n).map ⟨i, stageSet_mono ψ hmn hi⟩,
+        (stages hψ hY hZ g n).iso ⟨i, stageSet_mono ψ hmn hi⟩⟩ :
       Σ y : Y.ι, Z.cell i ⟶ Y.cell y) =
-      ⟨(stages hψ hY g m).map ⟨i, hi⟩, (stages hψ hY g m).iso ⟨i, hi⟩⟩ := by
+      ⟨(stages hψ hY hZ g m).map ⟨i, hi⟩, (stages hψ hY hZ g m).iso ⟨i, hi⟩⟩ := by
   induction n, hmn using Nat.le_induction with
   | base => rfl
   | succ n hmn ih =>
-    exact (restrict_data_eq_of_comp _ (stages_succ hψ hY g n) ⟨i, stageSet_mono ψ hmn hi⟩).trans ih
+    exact (restrict_data_eq_of_comp _ (stages_succ hψ hY hZ g n)
+      ⟨i, stageSet_mono ψ hmn hi⟩).trans ih
 
 /-- Every index `k` lies in the stage `dim k + 1`. -/
 private theorem mem_stageSet_succ_dim (k : Z.ι) : k ∈ stageSet ψ ((Z.cell k).dim ⊤ + 1) :=
@@ -245,69 +251,75 @@ private theorem mem_stageSet_succ_dim (k : Z.ι) : k ∈ stageSet ψ ((Z.cell k)
 
 /-- The data of the extension at `k`: those of the stage `dim k + 1`. -/
 private def extensionData (k : Z.ι) : Σ y : Y.ι, Z.cell k ⟶ Y.cell y :=
-  ⟨(stages hψ hY g _).map ⟨k, mem_stageSet_succ_dim k⟩,
-    (stages hψ hY g _).iso ⟨k, mem_stageSet_succ_dim k⟩⟩
+  ⟨(stages hψ hY hZ g _).map ⟨k, mem_stageSet_succ_dim k⟩,
+    (stages hψ hY hZ g _).iso ⟨k, mem_stageSet_succ_dim k⟩⟩
 
 /-- The data of the extension at an index of any stage are those of that stage. -/
 private theorem extensionData_eq {n : ℕ} {i : Z.ι} (hi : i ∈ stageSet ψ n) :
-    extensionData hψ hY g i = ⟨(stages hψ hY g n).map ⟨i, hi⟩, (stages hψ hY g n).iso ⟨i, hi⟩⟩ :=
-  (stages_data hψ hY g (le_max_left _ n) (mem_stageSet_succ_dim i)).symm.trans
-    (stages_data hψ hY g (le_max_right _ n) hi)
+    extensionData hψ hY hZ g i =
+      ⟨(stages hψ hY hZ g n).map ⟨i, hi⟩, (stages hψ hY hZ g n).iso ⟨i, hi⟩⟩ :=
+  (stages_data hψ hY hZ g (le_max_left _ n) (mem_stageSet_succ_dim i)).symm.trans
+    (stages_data hψ hY hZ g (le_max_right _ n) hi)
 
 /-- The extension, assembled from the stages. -/
 private def extension : Z ⟶ Y :=
-  homMk (extensionData hψ hY g) fun x s _ => by
+  homMk (extensionData hψ hY hZ g) fun x s _ => by
     have hx := mem_stageSet_succ_dim (ψ := ψ) x
-    rw [extensionData_eq hψ hY g (faceIdx_mem_stageSet ψ _ x hx s), extensionData_eq hψ hY g hx]
+    rw [extensionData_eq hψ hY hZ g (faceIdx_mem_stageSet ψ _ x hx s),
+      extensionData_eq hψ hY hZ g hx]
     -- The face indices and identifications of a sub-MF-set are those of `Z` by definition.
-    exact ⟨(stages hψ hY g _).map_faceIdx ⟨x, hx⟩ s, (stages hψ hY g _).faceIso_comp_iso ⟨x, hx⟩ s⟩
+    exact ⟨(stages hψ hY hZ g _).map_faceIdx ⟨x, hx⟩ s,
+      (stages hψ hY hZ g _).faceIso_comp_iso ⟨x, hx⟩ s⟩
 
 /-- The extension restricts to each stage. -/
 private theorem restrictι_extension (n : ℕ) :
-    Z.restrictι (stageSet ψ n) (faceIdx_mem_stageSet ψ n) ≫ extension hψ hY g =
-      stages hψ hY g n := by
+    Z.restrictι (stageSet ψ n) (faceIdx_mem_stageSet ψ n) ≫ extension hψ hY hZ g =
+      stages hψ hY hZ g n := by
   refine hom_ext_sigma fun i => ?_
   rw [comp_iso, restrictι_iso, Category.id_comp]
   -- The index of `i` under the inclusion is `i.val` by definition.
-  exact (homMk_sigma _ _ _).trans (extensionData_eq hψ hY g i.property)
+  exact (homMk_sigma _ _ _).trans (extensionData_eq hψ hY hZ g i.property)
 
 /-- **Into a saturated MF-set, morphisms extend along morphisms injective on indices.** If `Y` is
-saturated and `ψ : A ⟶ Z` is injective on indices, every morphism `g : A ⟶ Y` is `ψ ≫ h` for some
-`h : Z ⟶ Y`. Unlike `SymplecticGeometry.MFSet.exists_comp_eq_of_injective`, which factors a
-morphism into `Z` through `ψ`, this extends a morphism out of `A` along `ψ`. Pardon uses this
+saturated, the cells of `Z` are collared and `ψ : A ⟶ Z` is injective on indices, every
+morphism `g : A ⟶ Y` is `ψ ≫ h` for some `h : Z ⟶ Y`. Unlike
+`SymplecticGeometry.MFSet.exists_comp_eq_of_injective`, which factors a morphism into `Z` through
+`ψ`, this extends a morphism out of `A` along `ψ`. Pardon uses this
 extension property, for his notion of saturation, in his proof of Lemma 8.7.7 [Pardon2016, §8.7];
 here it is stated for the saturation `SymplecticGeometry.MFSet.IsSaturated` of this library,
-which is not Pardon's. -/
-theorem IsSaturated.exists_comp_eq_of_injective (hY : Y.IsSaturated) (ψ : A ⟶ Z)
-    (hψ : Function.Injective ψ.map) (g : A ⟶ Y) : ∃ h : Z ⟶ Y, ψ ≫ h = g := by
-  refine ⟨extension hψ hY g, ?_⟩
-  have h0 := restrictι_extension hψ hY g 0
+which is not Pardon's, and so for a `Z` whose cells are collared. -/
+theorem IsSaturated.exists_comp_eq_of_injective (hY : Y.IsSaturated)
+    (hZ : ∀ k, (Z.cell k).IsCollared) (ψ : A ⟶ Z) (hψ : Function.Injective ψ.map) (g : A ⟶ Y) :
+    ∃ h : Z ⟶ Y, ψ ≫ h = g := by
+  refine ⟨extension hψ hY hZ g, ?_⟩
+  have h0 := restrictι_extension hψ hY hZ g 0
   -- The stage `0` lives on the range of `ψ`, by the definitions of `stageSet` and `stages`.
-  change Z.restrictι (Set.range ψ.map) (faceIdx_mem_range_map ψ) ≫ extension hψ hY g =
+  change Z.restrictι (Set.range ψ.map) (faceIdx_mem_range_map ψ) ≫ extension hψ hY hZ g =
     (isoRestrictRange ψ hψ).inv ≫ g at h0
-  calc ψ ≫ extension hψ hY g
-      = (isoRestrictRange ψ hψ).hom ≫ Z.restrictι _ _ ≫ extension hψ hY g := by
+  calc ψ ≫ extension hψ hY hZ g
+      = (isoRestrictRange ψ hψ).hom ≫ Z.restrictι _ _ ≫ extension hψ hY hZ g := by
         rw [isoRestrictRange_hom, restrictLift_restrictι_assoc]
     _ = g := by rw [h0, Iso.hom_inv_id_assoc]
 
 end Injective
 
 /-- **A morphism out of a saturated MF-set that is injective on indices has a retraction.** If
-`Y` is saturated and `ψ : Y ⟶ Z` is injective on indices, there is `r : Z ⟶ Y` with
-`ψ ≫ r = 𝟙 Y`. This is the retraction of Pardon's proof of his Lemma 8.7.7 [Pardon2016, §8.7],
-for the saturation of this library. -/
-theorem IsSaturated.isSplitMono_of_injective {Y Z : MFSet.{u}} (hY : Y.IsSaturated) (ψ : Y ⟶ Z)
-    (hψ : Function.Injective ψ.map) : IsSplitMono ψ :=
-  let ⟨h, e⟩ := hY.exists_comp_eq_of_injective ψ hψ (𝟙 Y)
+`Y` is saturated, the cells of `Z` are collared and `ψ : Y ⟶ Z` is injective on indices, there
+is `r : Z ⟶ Y` with `ψ ≫ r = 𝟙 Y`. This is the retraction of Pardon's proof of his
+Lemma 8.7.7 [Pardon2016, §8.7], for the saturation of this library. -/
+theorem IsSaturated.isSplitMono_of_injective {Y Z : MFSet.{u}} (hY : Y.IsSaturated)
+    (hZ : ∀ k, (Z.cell k).IsCollared) (ψ : Y ⟶ Z) (hψ : Function.Injective ψ.map) :
+    IsSplitMono ψ :=
+  let ⟨h, e⟩ := hY.exists_comp_eq_of_injective hZ ψ hψ (𝟙 Y)
   IsSplitMono.mk' ⟨h, e⟩
 
-/-- **Every MF-set has a morphism to a saturated MF-set.** If `Y` is saturated, there is a
-morphism `Z ⟶ Y` for every MF-set `Z`: the inclusion of the sub-MF-set of `Z` on no index is
-injective on indices, and the morphism from that sub-MF-set to `Y`
-(`SymplecticGeometry.MFSet.homOfIsEmpty`) extends along it. -/
-theorem IsSaturated.nonempty_hom {Y : MFSet.{u}} (hY : Y.IsSaturated) (Z : MFSet.{u}) :
-    Nonempty (Z ⟶ Y) :=
-  ⟨(hY.exists_comp_eq_of_injective (Z.restrictι ∅ fun _ hi => hi.elim)
+/-- **Every MF-set with collared cells has a morphism to a saturated MF-set.** If `Y` is
+saturated, there is a morphism `Z ⟶ Y` for every MF-set `Z` whose cells are collared: the
+inclusion of the sub-MF-set of `Z` on no index is injective on indices, and the morphism from
+that sub-MF-set to `Y` (`SymplecticGeometry.MFSet.homOfIsEmpty`) extends along it. -/
+theorem IsSaturated.nonempty_hom {Y : MFSet.{u}} (hY : Y.IsSaturated) {Z : MFSet.{u}}
+    (hZ : ∀ k, (Z.cell k).IsCollared) : Nonempty (Z ⟶ Y) :=
+  ⟨(hY.exists_comp_eq_of_injective hZ (Z.restrictι ∅ fun _ hi => hi.elim)
     (restrictι_injective _ _ _) (homOfIsEmpty _ Y)).choose⟩
 
 end MFSet

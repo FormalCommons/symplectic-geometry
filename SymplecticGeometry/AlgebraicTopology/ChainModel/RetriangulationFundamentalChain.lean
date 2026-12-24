@@ -301,7 +301,7 @@ theorem toFinsetFinsupp_fundamentalChain_default (s : X.Idx) (z : X.orientation 
 
 /-! ### Strata of dimension zero -/
 
-open OrderedTriangulation.Retriangulation (Vertex) in
+open Geometry.SimplicialComplex (Vertex) in
 /-- **The fundamental chain for a compatible retriangulation at a stratum of dimension zero.** Let
 `s` be a stratum of dimension `0` whose subcomplex has the face `{v}`, so that it is the single
 vertex `v`, and let `w` be the vertex of `r` at the point `Pi.single v 1`. Such a vertex exists,
