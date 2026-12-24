@@ -35,6 +35,10 @@ the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
   box.
 * `SymplecticGeometry.IsBoxLocalFlow.mono`: the same for a flow on the box over the times
   `[-1, 1]`.
+* `SymplecticGeometry.IsBoxLocalFlow.isBoxSemiflow`,
+  `SymplecticGeometry.IsBoxLocalFlow.isBoxSemiflow_neg`: a flow on the box over the times
+  `[-1, 1]`, such as a flow read through a chart (`Flow.IsBoxRead`), is a semiflow on the box,
+  forward and backward in time.
 * `SymplecticGeometry.IsBoxSemiflow.swap`: a semiflow on the box, conjugated by `Prod.swap`, is
   a semiflow on the box of `Eᵤ × Eₛ`.
 * `SymplecticGeometry.IsBoxSemiflow.forall_mem_Icc_of_step`: induction along the semiflow in
@@ -65,10 +69,6 @@ the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
   times at a point `x` of the open box satisfy the hypothesis of the previous lemma, and
   `SymplecticGeometry.eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact` is
   the same with one time bound for all points of a compact set inside the open box.
-* `SymplecticGeometry.isBoxSemiflow_and_isBoxSemiflow_neg`: if `Φ 0` is the identity on the box
-  and the group law holds on the box for all real times, as for a flow read through a chart
-  (`Flow.exists_prod_comp_comp_symm_of_isCompl`), then both `Φ` and the reversed `t ↦ Φ (-t)`
-  are semiflows on the box.
 
 ## References
 
@@ -392,18 +392,6 @@ theorem eventually_forall_flow_mem_and_flow_neg_flow_eq_of_mem_ball {x : Eₛ ×
   rw [mem_singleton_iff.1 hy]
   exact hcont.prod_singleton_right
 
-/-- If `Φ 0` is the identity on the box `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ` and
-`Φ (a + b) x = Φ a (Φ b x)` for all real times `a`, `b` and every point `x` of the box such that
-`Φ b x` lies in the box, then `Φ` and the reversed `t ↦ Φ (-t)` are both semiflows on the box. -/
-theorem isBoxSemiflow_and_isBoxSemiflow_neg
-    (h₀ : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x)
-    (hadd : ∀ a b : ℝ, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x)) :
-    IsBoxSemiflow Φ r ∧ IsBoxSemiflow (fun t ↦ Φ (-t)) r :=
-  ⟨⟨h₀, fun a _ b _ ↦ hadd a b⟩,
-    ⟨fun x hx ↦ by simpa using h₀ x hx, fun a _ b _ x hx hb ↦ by
-      simpa only [neg_add] using hadd (-a) (-b) x hx hb⟩⟩
-
 /-- **A flow on the box over the times `[-1, 1]`.** On the box `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ`,
 `Φ 0` is the identity; `Φ (a + b) x = Φ a (Φ b x)` for all real `a`, `b` and every point `x` of
 the box such that `Φ b x` lies in the box; `(t, x) ↦ Φ t x` is continuous on `[-1, 1]` times the
@@ -423,8 +411,23 @@ structure IsBoxLocalFlow (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ) (r : ℝ) 
   /-- The time-`s` maps, `s ∈ [-1, 1]`, keep the stable axis `y = 0`. -/
   snd_apply_zero_right : ∀ s ∈ Icc (-1 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r, (Φ s (x, 0)).2 = 0
 
+namespace IsBoxLocalFlow
+
+/-- A flow on the box over the times `[-1, 1]` is a semiflow on the box
+(`SymplecticGeometry.IsBoxSemiflow`): the group law for times `≥ 0` is a case of the group law
+for all real times. -/
+theorem isBoxSemiflow (hΦ : IsBoxLocalFlow Φ r) : IsBoxSemiflow Φ r :=
+  ⟨hΦ.map_zero, fun a _ b _ ↦ hΦ.map_add a b⟩
+
+/-- A flow on the box over the times `[-1, 1]`, run backward in time, is a semiflow on the box
+(`SymplecticGeometry.IsBoxSemiflow`): the group law for times `≤ 0` is a case of the group law
+for all real times. -/
+theorem isBoxSemiflow_neg (hΦ : IsBoxLocalFlow Φ r) : IsBoxSemiflow (fun t ↦ Φ (-t)) r :=
+  ⟨fun x hx ↦ by simpa using hΦ.map_zero x hx, fun a _ b _ x hx hb ↦ by
+    simpa only [neg_add] using hΦ.map_add (-a) (-b) x hx hb⟩
+
 /-- A flow on a box over the times `[-1, 1]` is one on every smaller box. -/
-theorem IsBoxLocalFlow.mono {r' : ℝ} (hΦ : IsBoxLocalFlow Φ r) (hr : r' ≤ r) :
+theorem mono {r' : ℝ} (hΦ : IsBoxLocalFlow Φ r) (hr : r' ≤ r) :
     IsBoxLocalFlow Φ r' :=
   have hsub : closedBall (0 : Eₛ) r' ×ˢ closedBall (0 : Eᵤ) r' ⊆
       closedBall 0 r ×ˢ closedBall 0 r :=
@@ -436,6 +439,8 @@ theorem IsBoxLocalFlow.mono {r' : ℝ} (hΦ : IsBoxLocalFlow Φ r) (hr : r' ≤ 
       hΦ.fst_apply_zero_left s hs y (closedBall_subset_closedBall hr hy)
     snd_apply_zero_right := fun s hs x hx ↦
       hΦ.snd_apply_zero_right s hs x (closedBall_subset_closedBall hr hx) }
+
+end IsBoxLocalFlow
 
 end SymplecticGeometry
 

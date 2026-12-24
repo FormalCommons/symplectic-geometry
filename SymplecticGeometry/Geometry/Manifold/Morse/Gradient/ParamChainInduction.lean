@@ -396,7 +396,8 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
   obtain ⟨C, hC, pr, hpr, Hs⟩ := Hs hlt hPT hTz rfl
   have hread'' := hread'.mono (prod_mono (closedBall_subset_closedBall hr'.2)
     (closedBall_subset_closedBall hr'.2)) subset_rfl
-  obtain ⟨δ₁', hδ₁', δ₂', hδ₂', Hs⟩ := Hs r' hr'.2 hread'' hbox.isBoxSemiflow hbox.continuousOn
+  obtain ⟨δ₁', hδ₁', δ₂', hδ₂', Hs⟩ := Hs r' hr'.2 hread'' hbox.isBoxSemiflow
+    hbox.continuousOn_Icc_zero_one
     (fun y hy ↦ hSs y (hy.trans hr'.2)) (fun y hy ↦ hUu y (hy.trans hr'.2)) hR
   -- The entrance radius `ρ₂`, strictly below `r'`, so that the entrance disc leaves room in the
   -- box of radius `r'`.
@@ -830,7 +831,7 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
   induction n with
   | zero =>
     obtain ⟨T, hT, P, h, hP, hE, hbr, hcov⟩ := D.exists_isParamChart_zero hΦ (hread 0 le_rfl)
-      hΦ₀.isBoxSemiflow hΦ₀.continuousOn hΦs hΦ₁ hκ hθ hθσ hσ hρ₀ hρ₀r (hSs 0 le_rfl)
+      hΦ₀.isBoxSemiflow hΦ₀.continuousOn_Icc_zero_one hΦs hΦ₁ hκ hθ hθσ hσ hρ₀ hρ₀r (hSs 0 le_rfl)
       (hUu 0 le_rfl) hSc hS0 hSr hΓ
     refine ⟨D.ρ₀, D.r, D.T, fun _ _ ↦ ⟨rfl, rfl, rfl⟩,
       fun j hj ↦ (Nat.le_zero.1 hj).symm ▸ hρ₀.trans_le hρ₀r, fun _ ↦ le_rfl,
