@@ -36,8 +36,9 @@ increasing order. Where there is no such `σ`, the coefficient is `0`.
 There is at most one such `σ`, by `Geometry.SimplicialComplex.eq_of_convexHull_subset_of_card_eq`,
 so the coefficient is given by this formula for every such `σ`. When `L` subdivides `K` and `K`
 is pure of dimension `n + 1`, there is one for every `t`
-(`Geometry.SimplicialComplex.IsSubdivision.exists_convexHull_subset_card_eq`), so the new chain
-has unit coefficients when `c` does: this is the first condition of a coherent orientation.
+(`Geometry.SimplicialComplex.IsSubdivision.exists_card_eq_convexHull_subset_convexHull`), so the
+new chain has unit coefficients when `c` does: this is the first condition of a coherent
+orientation.
 
 The boundary of the new chain is read off that of `c` at an `n`-simplex `τ` of `L` whose convex
 hull lies in that of an `n`-simplex `ρ` of `K`. The cofacets of `τ` in `L` correspond one to one
@@ -479,7 +480,7 @@ theorem isUnit_subdivisionChain_apply (h : L.IsSubdivision K) (hK : K.IsPure (n 
       (n + 1)) :
     IsUnit (subdivisionChain K L hL c t) := by
   obtain ⟨σ, hσ, hσn, htσ⟩ :=
-    h.exists_convexHull_subset_card_eq hK (map_subtype_mem_faces_of_realizationCell t)
+    h.exists_card_eq_convexHull_subset_convexHull hK (map_subtype_mem_faces_of_realizationCell t)
   obtain ⟨σ', rfl⟩ := exists_realizationCell_map_subtype_eq hσ hσn
   rw [subdivisionChain_apply_of_convexHull_subset hL c t σ' htσ]
   exact (hc _).mul (Units.isUnit _)
