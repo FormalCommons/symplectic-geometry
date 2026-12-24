@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import Mathlib.Topology.LocallyConstant.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Constancy
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Topology.LocallyConstant.ConnectedComponents
 
 /-!
@@ -82,8 +83,8 @@ theorem mfderiv_of_notMem_tsupport (h : x ∉ tsupport f) : mfderiv I J f x = 0 
 
 /-- A function on a manifold with values in a normed space has zero differential `mvfderiv` at
 every point outside its topological support. -/
-theorem mvfderiv_of_notMem_tsupport {g : M → F} (h : x ∉ tsupport g) : mvfderiv I g x = 0 := by
-  simp [mvfderiv, mfderiv_of_notMem_tsupport h]
+theorem mvfderiv_of_notMem_tsupport {g : M → F} (h : x ∉ tsupport g) : mvfderiv I g x = 0 :=
+  (notMem_tsupport_iff_eventuallyEq.1 h).mvfderiv_eq.trans (mvfderiv_const _)
 
 end tsupport
 

@@ -177,7 +177,7 @@ theorem exists_norm_mvfderiv_le_of_apply_discBundlePolar_eq_mul [CompactSpace B]
     linarith
   by_cases hd : MDifferentiableAt I 𝓘(ℝ) h (Ψ (discBundlePolar Q k p))
   swap
-  · rw [mvfderiv, mfderiv_zero_of_not_mdifferentiableAt hd, ContinuousLinearMap.comp_zero]
+  · rw [mvfderiv_zero_of_not_mdifferentiableAt hd]
     exact ContinuousLinearMap.opNorm_zero.trans_le (by positivity)
   have hpQ := mem_polarQuotientOpens.1 (hband hp₃)
   have hgp : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I
