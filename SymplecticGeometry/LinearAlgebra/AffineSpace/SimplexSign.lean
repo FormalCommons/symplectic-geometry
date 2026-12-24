@@ -68,7 +68,7 @@ some `q i` lies outside the affine span of `p`.
   of finsets of a linear order in increasing order.
 
 These are the facts behind the orientation induced on a subdivision in the proof of
-[Pardon2016], Lemma 8.7.4. The proof of the exchange across a facet uses Tau Ceti's
+[Pardon2016], Lemma 8.7.7. The proof of the exchange across a facet uses Tau Ceti's
 `AffineBasis.det_toMatrix_update`, and reads off the side of the facet from Mathlib's
 `Affine.Simplex.sSameSide_affineSpan_faceOpposite_point_left_iff` and
 `Affine.Simplex.sOppSide_affineSpan_faceOpposite_point_left_iff`.

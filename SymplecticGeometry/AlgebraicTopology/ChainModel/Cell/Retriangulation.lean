@@ -35,7 +35,7 @@ The retriangulation `r` is **compatible with the strata** (`SymplecticGeometry.P
 when, for every stratum `s`, the simplices of `r` whose closed simplices lie in the closed stratum
 of `s` subdivide the stratum complex of `s`; in particular each closed stratum is a union of
 closed simplices of `r`. These are the triangulations of cells that the proof of Pardon's
-Lemma 8.7.4 uses to build fundamental chains. Nothing here is specific to circle actions.
+Lemma 8.7.7 uses to build fundamental chains. Nothing here is specific to circle actions.
 
 The trivial retriangulation is compatible, compatibility passes to subdivisions (by Tau Ceti's
 `Geometry.SimplicialComplex.IsSubdivision.restrictConvexHull`), and so a compatible
@@ -180,7 +180,8 @@ simplex, whose vertices lie in the stratum and whose interior does not.
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), §8.7, proof of Lemma 8.7.4][Pardon2016]
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), §8.7, proof of Lemma 8.7.7][Pardon2016]
+  (numbered as in arXiv:1309.2370v6)
 * [C. P. Rourke, B. J. Sanderson,
   *Introduction to Piecewise-Linear Topology*][RourkeSanderson1972], Chapter 2
 -/

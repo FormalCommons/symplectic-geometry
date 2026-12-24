@@ -33,7 +33,7 @@ realizations that commutes with the comparison maps into `E`, such as the homeom
 `Geometry.SimplicialComplex.IsSubdivision.vertexSchemeRealizationHomeomorph` through
 `|L| = |K|` when `K` is finite too. Such a map sends the polyhedron of the pseudomanifold boundary
 of `L` into that of `K`, so it is a map of pairs. This is the invariance of the relative
-fundamental class under subdivision that Pardon's proof of Lemma 8.7.4 relies on, for an
+fundamental class under subdivision that Pardon's proof of Lemma 8.7.7 relies on, for an
 arbitrary finite subdivision.
 
 The carrier vertex map `λ` of the subdivision is a simplicial approximation of `ψ`
@@ -78,7 +78,7 @@ with the chain map of the carrier vertex map
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7, proof of
-  Lemma 8.7.4.
+  Lemma 8.7.7 (numbered as in arXiv:1309.2370v6).
 * [J. R. Munkres, *Elements of Algebraic Topology*][Munkres1984], §17.
 -/
 
