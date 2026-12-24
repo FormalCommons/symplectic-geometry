@@ -3130,9 +3130,10 @@ Palais1960.
   which is not a manifold. The design keeps only the properties that
   Pardon's proofs of Lemmas 8.7.4 and 8.7.6 use, since Tau Ceti has no
   products of combinatorial manifolds. So the class of cells is wider
-  than Pardon's. As a consequence, the library's saturation cannot be compared with
-  Pardon's. `SymplecticGeometry.MFSet.IsSaturated` asks for a filler of
-  every `PLCell` whose proper faces are cells of the MF-set; by
+  than Pardon's. As a consequence, the library's saturation cannot be
+  compared with Pardon's. `SymplecticGeometry.MFSet.IsSaturated` asks
+  for a filler of every `PLCell` whose proper faces are cells of the
+  MF-set; by
   `MFSet.IsSaturated.exists_nonempty_iso_of_subsingleton`, an MF-set that
   is saturated in this sense has a cell isomorphic to every `PLCell` with
   one stratum, such as the suspended torus above. So it is none of
@@ -3142,11 +3143,14 @@ Palais1960.
   MF-sets that Pardon's lemma covers. The same holds for the saturated
   $S^1$-MF-sets of the design (`CircleMFSet.IsSaturated`, planned), whose
   bases are of the wider class, and Lemma 8.7.6. The milestones are not
-  affected: the design applies these lemmas only to MF-sets that it makes
-  saturated itself, by `MFSet.exists_saturated_embedding` (planned), and
-  Pardon's proof of Theorem 8.7.13 likewise uses saturated MF-sets only
-  through such embeddings. So the milestones stated with these models
-  keep their hypotheses and conclusions.
+  affected. They are stated with $\mathbb H(\mathcal X)$ of the library's
+  resolution, whose models (`FlowChainModel`, planned) are saturated in
+  the library's sense, and the library is to prove these lemmas for that
+  saturation. The extension step, Proposition 8.7.11, needs saturated
+  models, and `MFSet.exists_saturated_embedding` (planned) gives them, as
+  the embedding into a saturated MF-set does in Pardon's proof. So the
+  groups are defined, and the milestones keep their hypotheses and
+  conclusions, although the library's models are not Pardon's.
 - **Compared with:** [Pardon2016], arXiv 1309.2370v6 (its TeX source),
   §8.7.1.
 - **Issue:** #24945.
