@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Saturated
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Extension
-import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Sigma
 
 /-!
 # A morphism from the standard simplicial MF-set into a saturated MF-set
@@ -19,11 +18,9 @@ Lemma 8.7.7 [Pardon2016, §8.7]. Such a morphism is an index of `Y` for each `n`
 isomorphism from the standard `n`-simplex to its cell, compatible with the face identifications
 (`SymplecticGeometry.MFSet.simplicialHomMk`).
 
-It is a case of the extension of morphisms into a saturated MF-set along morphisms injective on
-indices (`SymplecticGeometry.MFSet.IsSaturated.exists_comp_eq_of_injective`): the inclusion of
-the sub-MF-set of `SymplecticGeometry.MFSet.simplicial` on no index is injective on indices, and
-the morphism from that sub-MF-set to `Y` (`SymplecticGeometry.MFSet.homOfIsEmpty`) extends along
-it.
+It is the case `Z := SymplecticGeometry.MFSet.simplicial` of
+`SymplecticGeometry.MFSet.IsSaturated.nonempty_hom`, by which every MF-set `Z` has a morphism to
+a saturated MF-set.
 
 ## Main results
 
@@ -58,10 +55,7 @@ Lemma 8.7.7 [Pardon2016, §8.7], here for the saturation `SymplecticGeometry.MFS
 of this library, which is not Pardon's. -/
 theorem IsSaturated.nonempty_simplicial_hom (hY : Y.IsSaturated) :
     Nonempty (simplicial.{u} ⟶ Y) :=
-  let hS : ∀ i ∈ (∅ : Set simplicial.{u}.ι), ∀ s, simplicial.faceIdx i s ∈ (∅ : Set _) :=
-    fun _ hi => hi.elim
-  ⟨(hY.exists_comp_eq_of_injective (simplicial.restrictι ∅ hS) (restrictι_injective _ _ _)
-    (homOfIsEmpty _ Y)).choose⟩
+  hY.nonempty_hom _
 
 end MFSet
 
