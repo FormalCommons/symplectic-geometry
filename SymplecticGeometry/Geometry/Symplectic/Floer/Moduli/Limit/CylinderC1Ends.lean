@@ -20,9 +20,9 @@ limit orbit, to the loop of the orbit at the positive end of the cylinder as `s 
 (`SymplecticGeometry.Floer.Trajectory.tendstoLoopC1_cylinderMap_atTop`) and to that of the orbit at
 its negative end as `s → -∞`
 (`SymplecticGeometry.Floer.Trajectory.tendstoLoopC1_cylinderMap_atBot`). These are the end
-hypotheses `hconv₁` and `hconv₀` of the energy identity
-`DiscCappedOrbit.integral_floerEnergyDensity_eq_action_sub_action_of_loopC1Dist`
-(in the namespace `SymplecticGeometry.Floer`).
+hypotheses `hconv₁` and `hconv₀` of the energy identity through classes of cylinders,
+`TauCeti.SmoothTwoForm.IsNondegenerate.integral_floerEnergyDensity_eq_area_ofAsymptotic`
+(`Limit/CylinderClassEnergy.lean`).
 
 Near each end, `u` is a Floer half-cylinder for the data `(σ.vertexJ v, -σ.vertexH v)` of the
 vertex `v` of the end (`Limit/TrajectoryEnds.lean`). Both theorems apply
