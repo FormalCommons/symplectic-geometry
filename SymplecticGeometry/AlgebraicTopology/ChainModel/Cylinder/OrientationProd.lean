@@ -293,10 +293,10 @@ theorem prod_simplex_e_symm_val (x : X) (τ : Convexity.StdSimplex ℝ (Fin 2)) 
   · rw [OrderedTriangulation.coe_stdSimplex_e_symm_apply]
     exact (OrderedTriangulation.coe_stdSimplex_e_symm_apply (ι := ULift.{u} (Fin 2)) _).trans
       (Convexity.StdSimplex.weights_map _ _)
-  · -- `cylinderProdVertex` is `(a, i) ↦ (a, ULift.up i)` on lexicographic pairs by definition.
-    congr 1
-    funext p
-    exact (congrArg toLex (ofLex_cylinderProdVertex p)).symm
+  · -- The functions agree by `ofLex_cylinderProdVertex`; the triangulation of the cylinder is
+    -- the staircase product by definition, which the `rfl` uses.
+    exact congrArg₂ Finsupp.mapDomain
+      (funext fun p => (congrArg toLex (ofLex_cylinderProdVertex p)).symm) rfl
 
 variable (X) in
 /-- The map of pairs of closed strata from the stratum `interval s` of the cylinder `X.cylinder`

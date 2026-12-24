@@ -50,8 +50,6 @@ namespace SymplecticGeometry
 
 namespace PLCell
 
-open PreAbstractSimplicialComplex AbstractSimplicialComplex
-
 universe u
 
 variable {X Y : PLCell.{u}}
