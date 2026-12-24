@@ -30,10 +30,9 @@ defines these sets, with the universal curve read through a chart of curves
   of the curve of `x` by `Fin n ⊕ Fin ℓ` that extends the marks of `x`, a point `b` of the base
   of `c`, and an arrow `φ` from the curve so marked to the fibre of `c` over `b`, with its points
   in the chart (`SymplecticGeometry.CurveChart.Presentation.chartPoint`). The arrows of
-  `TauCeti.NodalGluing.AuxiliaryIso` may permute the `ℓ` extra marks.
-* `SymplecticGeometry.StableMap.GraphDatum.IsRigid`: the curve marked by such a datum has no
-  automorphism other than the identity that fixes each of its marks, the extra ones one by one
-  (`TauCeti.NodalGluing.AuxiliaryAut.ordered`). This is Pardon's condition on the extra marks.
+  `TauCeti.NodalGluing.AuxiliaryIso` may permute the `ℓ` extra marks. Such a datum is rigid
+  (`SymplecticGeometry.CurveChart.Presentation.IsRigid`) when the curve so marked has no
+  automorphism but the identity that fixes each mark: Pardon's condition on the extra marks.
 * `SymplecticGeometry.StableMap.GraphDatum.graph`: the parameter of `x` together with the image of
   the normalization of its curve under `z ↦ (x.u z, point of φ z in c.X)`, a point of
   `P × TopologicalSpace.Compacts (M × c.X)`.
@@ -46,7 +45,7 @@ defines these sets, with the universal curve read through a chart of curves
 
 * `SymplecticGeometry.StableMap.GraphDatum.graph_transport`: carrying a datum along an arrow of
   stable maps (`SymplecticGeometry.StableMap.GraphDatum.transport`) does not change its graph,
-  and `SymplecticGeometry.StableMap.GraphDatum.isRigid_transport_iff`: nor whether it is rigid.
+  and `SymplecticGeometry.CurveChart.Presentation.isRigid_map_iff`: nor whether it is rigid.
   Hence `SymplecticGeometry.StableMap.mk_mem_graphSet_iff`: the class of `x` lies in
   `graphSet Jfam β c N` exactly when `x` itself has a datum in `c` whose graph lies in `N`.
 * `SymplecticGeometry.StableMap.mk_mem_graphSet_of_mem_nhds`: the class of `x` lies in each set
@@ -65,10 +64,10 @@ permutations of the extra marks, and an arrow `φ` of a datum may permute them. 
 change the sets: relabelling the extra marks of a datum along the permutation of `φ`
 (`SymplecticGeometry.CurveChart.Presentation.relabel`) gives a datum whose arrow fixes every label,
 with the same graph (`SymplecticGeometry.StableMap.GraphDatum.graph_relabel`), and which is rigid
-exactly when the first is (`SymplecticGeometry.StableMap.GraphDatum.isRigid_relabel_iff`). So a
-rigid datum gives a rigid datum with ordered extra marks, as Pardon asks, and the same graph. The
-graph lies in the total space of one chart, not in the universal curve; that these sets, for rigid
-data, form a base of neighbourhoods of the Gromov topology is a theorem of its own.
+exactly when the first is (`SymplecticGeometry.CurveChart.Presentation.isRigid_relabel_iff`).
+So a rigid datum gives a rigid datum with ordered extra marks, as Pardon asks, and the same graph.
+The graph lies in the total space of one chart, not in the universal curve; that these sets, for
+rigid data, form a base of neighbourhoods of the Gromov topology is a theorem of its own.
 
 The points in the chart come from `SymplecticGeometry.CurveChart.pointOf`, as for thickened maps.
 The compact part of the graph, and the proof that an arrow of stable maps does not change it,
@@ -106,19 +105,7 @@ abbrev GraphDatum (x : StableMap Jfam g n β) (c : CurveChart g n ℓ) : Type :=
 
 namespace GraphDatum
 
-variable {x y : StableMap Jfam g n β} {c : CurveChart g n ℓ}
-
-/-- **Pardon's condition on the extra marks**: the curve of the stable map, marked by the datum,
-has no automorphism other than the identity that fixes each of its marks, the extra marks one by
-one. -/
-def IsRigid (d : GraphDatum x c) : Prop :=
-  Subsingleton (AuxiliaryAut.ordered 𝓘(ℂ) ∞ d.marking)
-
-theorem isRigid_def (d : GraphDatum x c) :
-    d.IsRigid ↔ Subsingleton (AuxiliaryAut.ordered 𝓘(ℂ) ∞ d.marking) :=
-  Iff.rfl
-
-variable (d : GraphDatum x c)
+variable {x y : StableMap Jfam g n β} {c : CurveChart g n ℓ} (d : GraphDatum x c)
 
 /-- **The graph of a stable map with Pardon's data**: its parameter, together with the image of
 the normalization of its curve under the map and the point in the chart,
@@ -145,7 +132,8 @@ theorem mem_snd_graph_iff {q : M × c.X} :
 
 Relabelling the extra marks of a datum along the permutation of its arrow
 (`SymplecticGeometry.CurveChart.Presentation.relabel`) gives a datum whose arrow fixes every
-label. Neither the graph (`graph_relabel`) nor rigidity (`isRigid_relabel_iff`) changes, so data
+label. Neither the graph (`graph_relabel`) nor rigidity
+(`SymplecticGeometry.CurveChart.Presentation.isRigid_relabel_iff`) changes, so data
 whose arrows permute the extra marks give no other sets than those whose arrows fix them. -/
 
 /-- **Relabelling a datum does not change its graph.** -/
@@ -154,18 +142,11 @@ theorem graph_relabel : graph d.relabel = d.graph := by
   refine Prod.ext ((fst_graph d.relabel).trans d.fst_graph.symm) (TopologicalSpace.Compacts.ext ?_)
   rw [coe_snd_graph, coe_snd_graph, CurveChart.Presentation.chartPoint_relabel]
 
-/-- **Relabelling a datum does not change whether it is rigid**: the relabelling arrow
-identifies the automorphisms that fix every mark. -/
-@[simp]
-theorem isRigid_relabel_iff : IsRigid d.relabel ↔ d.IsRigid := by
-  rw [isRigid_def, isRigid_def, CurveChart.Presentation.marking_relabel]
-  exact (AuxiliaryIso.reindexPerm 𝓘(ℂ) ∞ d.marking d.φ.perm).subsingleton_ordered_congr.symm
-
 /-! ### Carrying a datum along an arrow of stable maps -/
 
 /-- **A datum carried along an arrow of stable maps** `f : x ⟶ y`: the presentation carried
 along the isomorphism of curves of `f` (`SymplecticGeometry.CurveChart.Presentation.map`). -/
-noncomputable def transport (f : x ⟶ y) : GraphDatum y c :=
+noncomputable abbrev transport (f : x ⟶ y) : GraphDatum y c :=
   d.map ((homToElements f).hom : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking)
 
 variable (f : x ⟶ y)
@@ -186,13 +167,6 @@ theorem graph_transport : (d.transport f).graph = d.graph := by
   simp only [Function.comp_apply, e, SmoothNodalMap.u_map_hom_apply,
     CurveChart.Presentation.chartPoint_map_apply]
 
-/-- **Carrying a datum along an arrow of stable maps does not change whether it is rigid**:
-conjugation by the isomorphism of curves identifies the automorphisms that fix every mark. -/
-@[simp]
-theorem isRigid_transport_iff : (d.transport f).IsRigid ↔ d.IsRigid := by
-  rw [isRigid_def, isRigid_def, transport_def, CurveChart.Presentation.marking_map]
-  exact (AuxiliaryIso.ofMap _ d.marking).subsingleton_ordered_congr.symm
-
 end GraphDatum
 
 /-! ### Pardon's neighbourhood sets -/
@@ -203,7 +177,7 @@ marks and a set `N` of pairs of a parameter and a compact subset of `M × c.X`, 
 moduli space of stable maps that have a representative with a datum in the chart `c`
 (`SymplecticGeometry.StableMap.GraphDatum`) whose graph lies in `N`. Around the class of a stable
 map `x`, Pardon's sets are those where `N` is a neighbourhood of the graph of a rigid datum of
-`x` (`SymplecticGeometry.StableMap.GraphDatum.IsRigid`). -/
+`x` (`SymplecticGeometry.CurveChart.Presentation.IsRigid`). -/
 def graphSet (c : CurveChart g n ℓ) (N : Set (P × TopologicalSpace.Compacts (M × c.X))) :
     Set (moduli Jfam g n β) :=
   {y | ∃ (x : StableMap Jfam g n β) (d : GraphDatum x c),
@@ -272,7 +246,7 @@ theorem IsUnfoldingCover.exists_graphDatum_isRigid {𝒰 : ∀ r, Set (CurveChar
   -- More marks that leave no automorphism, and a chart through the curve with all the marks.
   obtain ⟨s, m'', hm'', hC', hrig⟩ := hC.exists_reindex_eq_and_subsingleton_ordered
   obtain ⟨c, hc, b, ⟨φ⟩⟩ := h𝒰.exists_auxiliaryIso hC'
-  refine ⟨r + s, c, hc, ⟨m'', fun i ↦ ?_, b, φ⟩, hrig⟩
+  refine ⟨r + s, c, hc, ⟨m'', fun i ↦ ?_, b, φ⟩, (CurveChart.Presentation.isRigid_def _).2 hrig⟩
   rw [← hm' i]
   simpa [Marking.point_reindex] using congrArg (Marking.point · (.inl i)) hm''
 

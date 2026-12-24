@@ -27,6 +27,8 @@ any `TauCeti.NodalGluing.AuxiliaryMarkedCurve` with `n` ordered marks, such as t
 * `SymplecticGeometry.CurveChart.Presentation.chartPoint`: the point of the total space of `c`
   that a presentation assigns to a point of the normalization of `C`, the point given by `φ`
   (`SymplecticGeometry.CurveChart.pointOf`).
+* `SymplecticGeometry.CurveChart.Presentation.IsRigid`: the curve marked by the presentation has
+  no automorphism but the identity that fixes each mark, the extra marks one by one.
 * `SymplecticGeometry.CurveChart.Presentation.relabel`: the presentation whose extra marks are
   relabelled along the permutation of `φ`, so that its arrow fixes every label.
 * `SymplecticGeometry.CurveChart.Presentation.map`: a presentation of `C` carried to a presentation
@@ -40,6 +42,9 @@ any `TauCeti.NodalGluing.AuxiliaryMarkedCurve` with `n` ordered marks, such as t
 * `SymplecticGeometry.CurveChart.Presentation.chartPoint_relabel`: relabelling does not change the
   points in the chart, and `SymplecticGeometry.CurveChart.Presentation.chartPoint_map_apply`:
   carrying a presentation along `e : C ≅ C'` moves them along `e`.
+* `SymplecticGeometry.CurveChart.Presentation.isRigid_relabel_iff` and
+  `SymplecticGeometry.CurveChart.Presentation.isRigid_map_iff`: neither relabelling nor carrying
+  a presentation along an isomorphism of curves changes whether it is rigid.
 
 `SymplecticGeometry.StableMap.GraphDatum x c` (`StableMap/GraphNeighbourhood.lean`) is
 `c.Presentation x.curve`.
@@ -103,6 +108,16 @@ it. -/
 theorem continuous_chartPoint : Continuous d.chartPoint :=
   d.chartPoint_def ▸ c.continuous_pointOf d.φ
 
+/-! ### Rigidity -/
+
+/-- **A rigid presentation**: the curve, marked by the presentation, has no automorphism other
+than the identity that fixes each of its marks, the extra marks one by one. -/
+def IsRigid : Prop :=
+  Subsingleton (AuxiliaryAut.ordered 𝓘(ℂ) ∞ d.marking)
+
+theorem isRigid_def : d.IsRigid ↔ Subsingleton (AuxiliaryAut.ordered 𝓘(ℂ) ∞ d.marking) :=
+  Iff.rfl
+
 /-! ### Relabelling the extra marks -/
 
 /-- **A presentation relabelled along the permutation of its arrow**: the extra mark `j` gets the
@@ -144,6 +159,13 @@ theorem chartPoint_relabel : d.relabel.chartPoint = d.chartPoint := by
   -- it up to unfolding `relabel`.
   exact (c.pointOf_trans _ d.φ w).trans
     (congrArg (c.pointOf d.φ) (AuxiliaryIso.reindexPerm_symm_apply d.marking d.φ.perm w))
+
+/-- **Relabelling a presentation does not change whether it is rigid**: the relabelling arrow
+identifies the automorphisms that fix every mark. -/
+@[simp]
+theorem isRigid_relabel_iff : d.relabel.IsRigid ↔ d.IsRigid := by
+  rw [isRigid_def, isRigid_def, marking_relabel]
+  exact (AuxiliaryIso.reindexPerm 𝓘(ℂ) ∞ d.marking d.φ.perm).subsingleton_ordered_congr.symm
 
 /-! ### Carrying a presentation along an isomorphism of curves -/
 
@@ -188,6 +210,13 @@ theorem chartPoint_map_apply (w : Σ i, C.X i) : (d.map e).chartPoint (e w) = d.
     (congrArg (c.pointOf d.φ) ?_)
   rw [← AuxiliaryIso.coe_toIso e, ← AuxiliaryIso.coe_ofMap _ d.marking,
     AuxiliaryIso.symm_apply_apply]
+
+/-- **Carrying a presentation along an isomorphism of curves does not change whether it is
+rigid**: conjugation by the isomorphism identifies the automorphisms that fix every mark. -/
+@[simp]
+theorem isRigid_map_iff : (d.map e).IsRigid ↔ d.IsRigid := by
+  rw [isRigid_def, isRigid_def, marking_map]
+  exact (AuxiliaryIso.ofMap _ d.marking).subsingleton_ordered_congr.symm
 
 end Presentation
 
