@@ -247,10 +247,7 @@ theorem isHom_regZeroSetSliceOrientationIso_hom {I J : Finset A} (h : I ⊆ J) :
       (𝒜.mapsTo_regLocusAct_regZeroSet J)).pullback _ hw)
     (Representation.orientationSplittingKoszul ρ k h).symm.toIntertwiningMap
   rw [EquivariantStructure.restrict_def] at hU
-  have hE : (Representation.orientationSplittingKoszulIso ρ k h).hom = ModuleCat.ofHom
-      (Representation.orientationSplittingKoszul ρ k h).symm.toIntertwiningMap.toLinearMap :=
-    ModuleCat.hom_ext (LinearMap.ext fun _ ↦ by simp [← Representation.Equiv.coe_invFun])
-  rw [hE]
+  rw [Representation.orientationSplittingKoszulIso_hom]
   refine hU.comp ((EquivariantStructure.isHom_twist_sheafComposeIhomTensorIso_hom_app _ _ _).comp
     (hN.comp hT))
 

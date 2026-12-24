@@ -35,8 +35,8 @@ through `J ⊆ K` and then `I ⊆ J`.
   agreement of the two ways as natural transformations
   `ihom L_K ⟶ ihom Λ₁ ⋙ ihom Λ₂ ⋙ ihom L_I`, up to the associator of functors.
 * `Representation.orientationSplittingKoszul_sheafCompose_comp_sheafComposeIhomTensorIso_hom_eq`:
-  the same for sheaves of `k`-modules on a site, with `sheafComposeMapIso` and
-  `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`.
+  the same for sheaves of `k`-modules on a site, with `sheafCompose_map` of
+  `CategoryTheory.MonoidalClosed.pre` and `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`.
 
 Both follow from the coherence of precomposition and currying with the associator,
 `CategoryTheory.MonoidalClosed.pre_comp_ihomCurryNatIso_hom_comp_whiskerRight_eq` and its sheaf

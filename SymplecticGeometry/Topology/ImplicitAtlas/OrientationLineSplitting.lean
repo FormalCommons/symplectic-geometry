@@ -238,6 +238,20 @@ def orientationSplittingKoszulIso (h : I ⊆ J) :
       ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : J, E α)) :=
   (orientationSplittingKoszul ρ k h).toLinearEquiv.symm.toModuleIso
 
+/-- `orientationSplittingKoszulIso` is the isomorphism of `k`-modules given by the inverse of the
+linear equivalence underlying `orientationSplittingKoszul`. -/
+theorem orientationSplittingKoszulIso_def (h : I ⊆ J) :
+    orientationSplittingKoszulIso ρ k h =
+      (orientationSplittingKoszul ρ k h).toLinearEquiv.symm.toModuleIso :=
+  (rfl)
+
+/-- The forward map of `orientationSplittingKoszulIso`, as a morphism of `ModuleCat k`, is the
+linear map underlying the inverse of the Koszul-signed splitting `orientationSplittingKoszul`. -/
+theorem orientationSplittingKoszulIso_hom (h : I ⊆ J) :
+    (orientationSplittingKoszulIso ρ k h).hom =
+      ModuleCat.ofHom (orientationSplittingKoszul ρ k h).symm.toIntertwiningMap.toLinearMap :=
+  (rfl)
+
 /-- The forward map of `orientationSplittingKoszulIso` is the inverse of the Koszul-signed
 splitting `orientationSplittingKoszul`. -/
 @[simp]
