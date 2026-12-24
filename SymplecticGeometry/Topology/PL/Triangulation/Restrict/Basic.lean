@@ -232,15 +232,14 @@ inverse of the homeomorphism does. -/
 @[simp]
 theorem coe_restrict_symm_apply (f : PLHomeomorph s t) (h : ∀ x, f x ∈ C ↔ x ∈ A) (y : C) :
     ((f.restrict hP hA hR hC h).symm y : M) = f.symm y := by
-  rw [← coe_toHomeomorph, symm_toHomeomorph, restrict_toHomeomorph,
-    Homeomorph.subtype_symm_apply_coe, coe_toHomeomorph_symm]
+  simp [← coe_toHomeomorph_symm]
 
 /-- The inverse of the restriction of a piecewise-linear homeomorphism `f` is the restriction of
 the inverse of `f`. -/
 theorem restrict_symm (f : PLHomeomorph s t) (h : ∀ x, f x ∈ C ↔ x ∈ A) :
     (f.restrict hP hA hR hC h).symm =
-      f.symm.restrict hR hC hP hA fun y => by rw [← h, apply_symm_apply] :=
-  ext fun y => Subtype.ext <| by rw [coe_restrict_symm_apply, coe_restrict_apply]
+      f.symm.restrict hR hC hP hA fun y => by rw [← h, apply_symm_apply] := by
+  ext; simp
 
 end PLHomeomorph
 
