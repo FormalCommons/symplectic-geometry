@@ -80,9 +80,11 @@ it that is pure of dimension `0`.
   subdivision inside the convex hull of a `k`-simplex of the subdivided complex lies in a face
   with `k + 1` vertices inside it.
 * `Geometry.SimplicialComplex.IsSubdivision.convexHull_subset_biUnion_card_eq`: the convex hull
-  of such a `k`-simplex is covered by the faces of the subdivision with `k + 1` vertices inside it;
-  `Geometry.SimplicialComplex.IsSubdivision.exists_card_eq_and_convexHull_subset`: in particular,
-  there is such a face.
+  of such a `k`-simplex is covered by the faces of the subdivision with `k + 1` vertices inside it.
+* `Geometry.SimplicialComplex.IsSubdivision.exists_card_eq_convexHull_subset`: in particular, one
+  of these faces lies inside it.
+* `Geometry.SimplicialComplex.IsSubdivision.finite_faces`: a complex with a finite subdivision is
+  finite.
 * `Geometry.SimplicialComplex.isPure_restrictConvexHull_convexHull`: the faces of a complex inside
   the convex hull of one of its `k`-simplices form a pure complex of dimension `k`.
 * `Geometry.SimplicialComplex.map_val_vertexScheme`: relabeling the faces of the vertex scheme
@@ -209,6 +211,19 @@ theorem IsSubdivision.exists_convexHull_subset_card_eq (h : L.IsSubdivision K)
   exact ⟨t', ht', hcard, hst.trans (convexHull_mono htt')⟩
 
 end Field
+
+section LinearOrderedField
+
+variable {𝕜 E : Type*} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] [AddCommGroup E]
+  [Module 𝕜 E] {K L : SimplicialComplex 𝕜 E}
+
+/-- A complex with a subdivision that has finitely many faces has finitely many faces: its
+vertices are vertices of the subdivision. -/
+theorem IsSubdivision.finite_faces (h : L.IsSubdivision K) (hL : L.faces.Finite) :
+    K.faces.Finite :=
+  finite_faces_of_finite_vertices ((finite_vertices hL).subset h.vertices_subset)
+
+end LinearOrderedField
 
 section Real
 
@@ -391,8 +406,8 @@ theorem IsSubdivision.convexHull_subset_biUnion_card_eq (h : L.IsSubdivision K)
 
 /-- **A `k`-simplex contains a `k`-simplex of a subdivision.** Let `L` be a locally finite
 subdivision of `K`, and `σ` a face of `K` with `k + 1` vertices. Some face of `L` with `k + 1`
-vertices has its convex hull in that of `σ`. -/
-theorem IsSubdivision.exists_card_eq_and_convexHull_subset (h : L.IsSubdivision K)
+vertices has its convex hull inside that of `σ`. -/
+theorem IsSubdivision.exists_card_eq_convexHull_subset (h : L.IsSubdivision K)
     (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E)) (hσ : σ ∈ K.faces)
     (hσk : σ.card = k + 1) :
     ∃ t ∈ L.faces, t.card = k + 1 ∧ convexHull ℝ (t : Set E) ⊆ convexHull ℝ (σ : Set E) := by

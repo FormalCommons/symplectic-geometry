@@ -213,7 +213,7 @@ theorem IsSubdivision.exists_facetAdj_of_facetAdj (h : L.IsSubdivision K)
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 :=
     Nat.exists_eq_add_one.2 (hρk ▸ (K.nonempty_of_mem_faces hρ).card_pos)
   -- A `(k - 1)`-simplex `τ` of `L` inside the convex hull of `ρ`.
-  obtain ⟨τ, hτ, hτk, hτρ⟩ := h.exists_card_eq_and_convexHull_subset hL hρ hρk
+  obtain ⟨τ, hτ, hτk, hτρ⟩ := h.exists_card_eq_convexHull_subset hL hρ hρk
   -- It has a cofacet inside the convex hull of each `k`-simplex of `K` containing `ρ`.
   have hcof (s : Finset E) (hs : s ∈ K.faces) (hsk : s.card = j + 1 + 1) (hρs : ρ ⊆ s) :
       ∃ t ∈ L.faces, t.card = j + 1 + 1 ∧ τ ⊆ t ∧
@@ -316,8 +316,8 @@ theorem IsSubdivision.reflTransGen_facetAdj_of_forall_subdivision (h : L.IsSubdi
     (hσ : σ ∈ K.faces) (hσk : σ.card = k + 1) (hσ' : σ' ∈ K.faces) (hσ'k : σ'.card = k + 1) :
     Relation.ReflTransGen (K.FacetAdj k) σ σ' := by
   -- Two `k`-simplices `t₁`, `t₂` of `L` inside the convex hulls of `σ` and `σ'`.
-  obtain ⟨t₁, ht₁, ht₁k, ht₁σ⟩ := h.exists_card_eq_and_convexHull_subset hL hσ hσk
-  obtain ⟨t₂, ht₂, ht₂k, ht₂σ'⟩ := h.exists_card_eq_and_convexHull_subset hL hσ' hσ'k
+  obtain ⟨t₁, ht₁, ht₁k, ht₁σ⟩ := h.exists_card_eq_convexHull_subset hL hσ hσk
+  obtain ⟨t₂, ht₂, ht₂k, ht₂σ'⟩ := h.exists_card_eq_convexHull_subset hL hσ' hσ'k
   -- Follow a chain from `t₁` to `t₂` in `L`: every `k`-simplex of `K` whose convex hull contains
   -- that of a member of the chain is joined to `σ`.
   suffices H : ∀ t, Relation.ReflTransGen (L.FacetAdj k) t₁ t → ∀ s ∈ K.faces, s.card = k + 1 →
