@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.ChartDisplacement
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MovingPullback.Basic
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIsoDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
+import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 
@@ -204,8 +205,10 @@ theorem markTermIn_apply (z : Σ i, x.curve.X i) (y : M) (d : Fin α.val.r → �
   simp only [markTermIn_def, LinearMap.compr₂_apply, LinearMap.flip_apply, LinearMap.comp_apply,
     ContinuousLinearMap.coeLM_apply, CurveChart.pullbackIsoDerivₗ_apply, Submodule.coe_inclusion,
     LinearEquiv.coe_toLinearMap, ContinuousLinearMap.coe_coe]
-  -- `LinearMap.comp_apply` misses the last composition: its middle space is typed in two ways.
-  rfl
+  -- `simp` cannot rewrite the flip of `compL` at the differential of `x.φ α`, which is typed by
+  -- tangent spaces; `compL_flip_apply` closes the goal by `exact`.
+  exact congrArg (fun f : ℂ →ₗ[ℝ] F ↦ LinearMap.toContinuousLinearMap (complexAntilinearPart _ _ f))
+    (congrArg ContinuousLinearMap.toLinearMap (ContinuousLinearMap.compL_flip_apply _ _))
 
 variable [FiniteDimensional ℝ F]
 
@@ -322,9 +325,20 @@ theorem isMultipointTerm_markTerm (e : α.val.E) :
     ext v
     simp only [LinearMap.flip_apply, LinearMap.comp_apply, CurveChart.pullbackIsoDerivₗ_apply,
       Submodule.coe_inclusion]
-    -- Both sides compose the same maps; `ContinuousLinearMap.flip_apply` does not fire, since
-    -- the differential of `x.φ α` is typed by tangent spaces rather than by `ℂ →L[ℝ] ℂ`.
-    rfl
+    -- Both sides compose the same maps. `simp` cannot rewrite them, since the differential of
+    -- `x.φ α` is typed by tangent spaces, but pointwise forms of `compL_flip_apply` close the goal.
+    have hL (g : ℂ →L[ℝ] ℂ) (Q : ℂ →L[ℝ] F) (v : ℂ) :
+        (ContinuousLinearMap.compL ℝ ℂ ℂ F).flip g Q v = Q (g v) := by
+      rw [ContinuousLinearMap.compL_flip_apply, ContinuousLinearMap.comp_apply]
+    have hR (g : ℂ →L[ℝ] ℂ) (T : F →L[ℝ] F) (P : (Fin α.val.r → ℂ) →L[ℝ] ℂ →L[ℝ] F)
+        (d : Fin α.val.r → ℂ) (v : ℂ) :
+        (ContinuousLinearMap.compL ℝ ℂ ℂ F).flip g ((ContinuousLinearMap.compL ℝ ℂ F F T ∘L P) d)
+          v = T (P d (g v)) := by
+      simp
+    exact (congrArg _ (hL _ _ v)).trans (hR (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z)
+      ((trivializationAt F (TangentSpace I) y₀).continuousLinearMapAt ℝ p.1)
+      (α.val.chart.pullbackIsoDeriv (α.val.perturbation e).val (w α) (x.φ α z) p.1)
+      (x.markDirection α p.2 ∘ (x.φ α).perm.symm) v).symm
 
 /-- **The mark term** of a thickened map `x`, for unfoldings `w` of the charts at the points
 `x.b α`, with parameters `(α : A) → α.val.E` and for the structure `Jfam x.p`: the sum over the
