@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.CrossProduct
 public import TauCeti.Algebra.Homology.Monoidal.Tensor.Symmetry
+import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Symmetric
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
 
 /-!
@@ -134,6 +135,7 @@ of MF-sets and by the swap of the spaces is the signed interchange of the tensor
 complexes (`HomologicalComplex.tensorBraiding`), which is `(-1) ^ (p * q)` times the exchange of
 the factors on the summand of degrees `(p, q)`, followed by the cross product in the other
 order. -/
+@[reassoc]
 theorem intChainComplexCross_comm :
     intChainComplexCross Y Y' X X' ≫ intChainComplexPushforward (X × X') (prodComm Y Y').hom ≫
         (Y'.prod Y).intChainComplexMap ContinuousMap.prodSwap =
@@ -147,12 +149,16 @@ theorem intChainComplexCross_comm :
     ComplexShape.val_σ_down_ℕ, Preadditive.zsmul_comp, Category.assoc,
     ιTensorObj_intChainComplexCross_f,
     intChainComplexPushforward_f, intChainComplexMap_f]
-  -- `exact`: the modules of the complexes of chains over `ℤ` are the chains `intChains` only by
-  -- definition (`intChainComplex_X`), so `rw` with `ModuleCat.hom_comp` sees an ill-typed goal, as
-  -- in `intChainComplexCross_comp_intChainComplexPushforward`; `exact` unfolds the composites and
-  -- the braiding of `ModuleCat`, which is `TensorProduct.comm` by definition
-  -- (`ModuleCat.MonoidalCategory.braiding_hom_apply` is `rfl`).
-  exact ModuleCat.hom_ext (intChainsCross_comm h)
+  -- The modules of the complexes of chains over `ℤ` are the chains `intChains` only by
+  -- definition (`intChainComplex_X`), so the goal is not type-correct at reducible transparency
+  -- and `rw` with `ModuleCat.hom_comp` fails on it, as in
+  -- `intChainComplexCross_comp_intChainComplexPushforward`. We rewrite the braiding by
+  -- `ModuleCat.MonoidalCategory.braiding_hom_hom` inside a term, and `exact` then identifies it
+  -- with the goal through `ModuleCat.hom_comp` and `ModuleCat.hom_zsmul`, which are `rfl`.
+  exact ModuleCat.hom_ext ((intChainsCross_comm h).trans
+    (congrArg (fun f => (-1 : ℤ) ^ (p * q) • (Y'.intChainsCross Y X' X q p n _ ∘ₗ f))
+      (ModuleCat.MonoidalCategory.braiding_hom_hom ((Y.intChainComplex X).X p)
+        ((Y'.intChainComplex X').X q)).symm))
 
 end Complex
 
@@ -195,6 +201,7 @@ induced by the symmetry `MFSet.prodComm` of the product of MF-sets and by the sw
 the signed interchange of the tensor product of complexes (`HomologicalComplex.tensorBraiding`),
 which is `(-1) ^ (p * q)` times the exchange of the factors on the summand of degrees `(p, q)`,
 followed by the cross product in the other order. -/
+@[reassoc]
 theorem chainsProd_comm :
     chainsProd Y Y' X X' R ≫ chainsPushforward (X × X') R (prodComm Y Y').hom ≫
         chainsMap R ContinuousMap.prodSwap =
@@ -209,15 +216,12 @@ theorem chainsProd_comm :
   refine ModuleCat.hom_ext ?_
   rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_zsmul, ModuleCat.hom_comp,
     ModuleCat.hom_ofHom, ModuleCat.hom_ofHom, LinearMap.comp_assoc,
-    show (β_ ((Y.chains X R).X p) ((Y'.chains X' R).X q)).hom.hom =
-        (TensorProduct.comm R _ _).toLinearMap from
-      TensorProduct.ext' fun a b => ModuleCat.MonoidalCategory.braiding_hom_apply a b]
+    ModuleCat.MonoidalCategory.braiding_hom_hom]
   exact chainsCross_comm h
 
 end Complex
 
 end Ring
-
 
 end MFSet
 
