@@ -84,13 +84,7 @@ theorem sum_min_max_sub_sum_filter_lt {s : Finset α} {f : α → K} (hf : ∀ a
   have h (a : α) (ha : a ∈ s) : min (f a) (max 0 (τ - ∑ b ∈ s with a < b, f b)) =
       F {b ∈ s | a < b} - F {b ∈ s | a ≤ b} := by
     have hle : {b ∈ s | a ≤ b} = insert a {b ∈ s | a < b} := by
-      ext b
-      simp only [mem_filter, mem_insert, le_iff_eq_or_lt]
-      constructor
-      · rintro ⟨hb, rfl | h⟩
-        exacts [Or.inl rfl, Or.inr ⟨hb, h⟩]
-      · rintro (rfl | ⟨hb, h⟩)
-        exacts [⟨ha, Or.inl rfl⟩, ⟨hb, Or.inr h⟩]
+      simp_rw [le_iff_eq_or_lt, filter_or, filter_eq, ha, ite_true, insert_eq]
     simp only [F, hle, sum_insert (by simp : a ∉ {b ∈ s | a < b})]
     have := hf a ha
     simp only [min_def, max_def]
@@ -114,10 +108,9 @@ theorem min_max_sub_sum_filter_lt_eq_of_lt {s : Finset α} {f : α → K} (hf : 
   -- The mass strictly above `u` contains `f v` and the mass strictly above `v`.
   have hsub : f v + ∑ b ∈ s with v < b, f b ≤ ∑ b ∈ s with u < b, f b := by
     rw [← sum_insert (by simp : v ∉ {b ∈ s | v < b})]
-    refine sum_le_sum_of_subset_of_nonneg (fun b hb => ?_) fun b hb _ => hf b (mem_filter.mp hb).1
-    rcases mem_insert.mp hb with rfl | hb
-    exacts [mem_filter.mpr ⟨hv, huv⟩,
-      mem_filter.mpr ⟨(mem_filter.mp hb).1, huv.trans (mem_filter.mp hb).2⟩]
+    exact sum_le_sum_of_subset_of_nonneg
+      (insert_subset (mem_filter.mpr ⟨hv, huv⟩) (monotone_filter_right s fun _ _ => huv.trans))
+      fun b hb _ => hf b (mem_filter.mp hb).1
   exact min_eq_left (by rw [max_eq_right (by linarith [hf v hv])]; linarith)
 
 end GreedyFilling
