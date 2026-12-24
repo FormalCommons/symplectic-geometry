@@ -554,7 +554,7 @@ open CategoryTheory in
 morphisms of topological spaces: `j = regLocusSliceToRegLocusSplitTrace` followed by
 `g₁ = regLocusSplitTraceToFstSlice` is the inverse of `IsNormalCoordinate.sndSliceHomeomorph` of
 the split normal coordinate of `C_IK`, followed by the inclusion of the second slice. -/
-theorem ofHom_regLocusSplitTraceToFstSlice_comp_regLocusSliceToRegLocusSplitTrace :
+theorem ofHom_regLocusSliceToRegLocusSplitTrace_comp_regLocusSplitTraceToFstSlice :
     letI := 𝒜.regLocusChartedSpace K
     TopCat.ofHom (𝒜.regLocusSliceToRegLocusSplitTrace hIJ hJK) ≫
         TopCat.ofHom (𝒜.regLocusSplitTraceToFstSlice hIJ hJK) =
@@ -571,7 +571,7 @@ open CategoryTheory in
 morphisms of topological spaces, with the inclusion of `C_IK` in `C_JK` written as
 `regLocusSlicePreimageHomeomorph` followed by the inclusion of `ψ_JK⁻¹(C_IJ)`
 (`ofHom_regLocusSlicePreimageHomeomorph_comp_subtypeVal`). -/
-theorem ofHom_regLocusSplitTraceToRegLocusSlice_comp_regLocusSliceToRegLocusSplitTrace :
+theorem ofHom_regLocusSliceToRegLocusSplitTrace_comp_regLocusSplitTraceToRegLocusSlice :
     TopCat.ofHom (𝒜.regLocusSliceToRegLocusSplitTrace hIJ hJK) ≫
         TopCat.ofHom (𝒜.regLocusSplitTraceToRegLocusSlice hIJ hJK) =
       TopCat.ofHom (𝒜.regLocusSlicePreimageHomeomorph hIJ hJK).toContinuousMap ≫
