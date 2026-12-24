@@ -87,6 +87,16 @@ cylinders.
   `SymplecticGeometry.Floer.TrajectoryDomain.cylinders_chain_bijective`: the chain of `k + 1`
   cylinders has length `k`, and each of its components is a cylinder.
 
+## Implementation notes
+
+In `simp` normal form, a point of the punctured domain of `D₁` or of `D₂`, sent by
+`concatInlPunctured` or `concatInrPunctured` and seen in the glued curve, is its image under
+`concatInlMap` or `concatInrMap`: `coe_concatInlPunctured` and `coe_concatInrPunctured` are
+simp lemmas, as are the `coe_*` lemmas of the restricted maps of `Trajectory/AttachTree.lean`.
+The points `cylinderPoint` and `spherePoint` stay as they are, since their API is stated on
+them (`coe_cylinderPoint` and `coe_spherePoint` in `Trajectory/Coordinates.lean` are not simp
+lemmas).
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -605,11 +615,17 @@ theorem continuous_concatInrPunctured : Continuous (D₁.concatInrPunctured D₂
 /-- **The punctured domain of a concatenation** is covered by those of the two pieces. -/
 theorem range_concatInlPunctured_union_range_concatInrPunctured :
     range (D₁.concatInlPunctured D₂) ∪ range (D₁.concatInrPunctured D₂) = univ := by
-  refine eq_univ_of_forall fun ⟨x, hx⟩ ↦ ?_
-  obtain ⟨a, rfl⟩ | ⟨b, rfl⟩ := (D₁.range_concatInlMap_union_range_concatInrMap D₂ ▸ mem_univ x :
-    x ∈ range (D₁.concatInlMap D₂) ∪ range (D₁.concatInrMap D₂))
-  exacts [.inl ⟨⟨a, (D₁.concatInlMap_mem_punctured_iff D₂).1 hx⟩, rfl⟩,
-    .inr ⟨⟨b, (D₁.concatInrMap_mem_punctured_iff D₂).1 hx⟩, rfl⟩]
+  -- The types are given: a bare `rw [MapsTo.range_restrict]` does not match.
+  have h₁ : range (D₁.concatInlPunctured D₂) =
+      Subtype.val ⁻¹' (D₁.concatInlMap D₂ '' D₁.punctured) := MapsTo.range_restrict _ _ _ _
+  have h₂ : range (D₁.concatInrPunctured D₂) =
+      Subtype.val ⁻¹' (D₁.concatInrMap D₂ '' D₂.punctured) := MapsTo.range_restrict _ _ _ _
+  rw [h₁, h₂, ← preimage_union]
+  refine preimage_val_eq_univ_of_subset fun x hx ↦ ?_
+  obtain ⟨a, rfl⟩ | ⟨b, rfl⟩ :=
+    (D₁.range_concatInlMap_union_range_concatInrMap D₂).ge (mem_univ x)
+  exacts [.inl ⟨a, (D₁.concatInlMap_mem_punctured_iff D₂).1 hx, rfl⟩,
+    .inr ⟨b, (D₁.concatInrMap_mem_punctured_iff D₂).1 hx, rfl⟩]
 
 /-- **The punctured domains of the two pieces do not meet** in the concatenation: they meet only
 at the new node, which glues the marks `x⁺` of `D₁` and `x⁻` of `D₂`, and these lie in neither. -/

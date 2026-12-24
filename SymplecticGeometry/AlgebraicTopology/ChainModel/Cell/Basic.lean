@@ -152,6 +152,17 @@ namespace PLCell
 
 attribute [instance] topologicalSpace partialOrder finite orderTop
 
+/-- The strata of codimension one of a cell form a finite type, since a cell has finitely many
+strata.
+
+This is a `def`, to be made a local instance where it is needed, as `Fintype.ofFinite` is: the
+strata of some cells, such as the standard simplices, already have a `Fintype` instance, which this
+one does not agree with definitionally. -/
+@[instance_reducible]
+noncomputable def fintypeCodimOne (C : PLCell.{u}) :
+    Fintype {s : C.Idx // C.dim ⊤ = C.dim s + 1} :=
+  Fintype.ofFinite _
+
 instance : CoeSort PLCell.{u} (Type u) :=
   ⟨carrier⟩
 

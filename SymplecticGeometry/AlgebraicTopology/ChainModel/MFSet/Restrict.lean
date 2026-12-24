@@ -16,16 +16,29 @@ MF-set of its own, `SymplecticGeometry.MFSet.restrict Y S hS`: its indices are t
 `SymplecticGeometry.MFSet.restrictι Y S hS` into `Y` is the identity on cells, and is injective
 on indices.
 
+A morphism into `Y` whose indices lie in `S` is a morphism into the sub-MF-set
+(`SymplecticGeometry.MFSet.restrictLift`). The range of the map of indices of any morphism
+`ψ : X ⟶ Y` contains the face indices of its members, and when `ψ` is injective on indices, `X`
+is isomorphic to the sub-MF-set on that range (`SymplecticGeometry.MFSet.isoRestrictRange`). So a
+morphism into `Y` whose indices lie in the range of `ψ` factors through `ψ`
+(`SymplecticGeometry.MFSet.exists_comp_eq_of_injective`).
+
 ## Main definitions
 
 * `SymplecticGeometry.MFSet.restrict`: the sub-MF-set on a set of indices closed under taking
   faces.
 * `SymplecticGeometry.MFSet.restrictι`: its inclusion.
+* `SymplecticGeometry.MFSet.restrictLift`: a morphism with indices in `S`, as a morphism into the
+  sub-MF-set on `S`.
+* `SymplecticGeometry.MFSet.isoRestrictRange`: a morphism injective on indices is an isomorphism
+  onto the sub-MF-set on its range.
 
 ## Main results
 
 * `SymplecticGeometry.MFSet.restrictι_injective`: the inclusion of a sub-MF-set is injective on
   indices.
+* `SymplecticGeometry.MFSet.exists_comp_eq_of_injective`: a morphism whose indices lie in the
+  range of a morphism injective on indices factors through it.
 
 ## References
 
@@ -100,6 +113,66 @@ theorem restrictι_iso (i : (Y.restrict S hS).ι) : (Y.restrictι S hS).iso i = 
 /-- The inclusion of a sub-MF-set is injective on indices. -/
 theorem restrictι_injective : Function.Injective (Y.restrictι S hS).map :=
   Subtype.val_injective
+
+variable {Y S hS} {X : MFSet.{u}}
+
+/-- A morphism of MF-sets whose indices lie in `S`, as a morphism into the sub-MF-set on `S`: the
+same maps of indices and isomorphisms of cells. -/
+@[expose, reducible]
+def restrictLift (φ : X ⟶ Y) (h : ∀ x, φ.map x ∈ S) : X ⟶ Y.restrict S hS where
+  map x := ⟨φ.map x, h x⟩
+  iso x := φ.iso x
+  map_faceIdx x s := Subtype.ext (φ.map_faceIdx x s)
+  faceIso_comp_iso x s := φ.faceIso_comp_iso x s
+
+@[simp]
+theorem restrictLift_map_coe (φ : X ⟶ Y) (h : ∀ x, φ.map x ∈ S) (x : X.ι) :
+    ((restrictLift (hS := hS) φ h).map x).val = φ.map x :=
+  (rfl)
+
+@[simp]
+theorem restrictLift_iso (φ : X ⟶ Y) (h : ∀ x, φ.map x ∈ S) (x : X.ι) :
+    (restrictLift (hS := hS) φ h).iso x = φ.iso x :=
+  (rfl)
+
+/-- The morphism into a sub-MF-set, followed by the inclusion, is the morphism it comes from. -/
+@[reassoc (attr := simp)]
+theorem restrictLift_restrictι (φ : X ⟶ Y) (h : ∀ x, φ.map x ∈ S) :
+    restrictLift (hS := hS) φ h ≫ Y.restrictι S hS = φ :=
+  hom_ext (fun _ => rfl) fun x => by
+    rw [comp_iso, restrictι_iso, Category.comp_id]
+    exact (congrArg _ (eqToHom_refl _ _)).trans (Category.comp_id _)
+
+/-- The range of the map of indices of a morphism of MF-sets contains the face indices of its
+members. -/
+theorem faceIdx_mem_range_map (ψ : X ⟶ Y) :
+    ∀ i ∈ Set.range ψ.map, ∀ s, Y.faceIdx i s ∈ Set.range ψ.map := by
+  rintro _ ⟨x, rfl⟩ s
+  refine ⟨X.faceIdx x ((inv (ψ.iso x)).idxIso s), ?_⟩
+  rw [ψ.map_faceIdx, ← OrderIso.trans_apply, ← PLCell.comp_idxIso, IsIso.inv_hom_id,
+    PLCell.id_idxIso, OrderIso.refl_apply]
+
+/-- A morphism of MF-sets that is injective on indices is an isomorphism onto the sub-MF-set on
+the range of its map of indices. -/
+def isoRestrictRange (ψ : X ⟶ Y) (hψ : Function.Injective ψ.map) :
+    X ≅ Y.restrict (Set.range ψ.map) (faceIdx_mem_range_map ψ) :=
+  isoOfEquiv (restrictLift ψ Set.mem_range_self) (Equiv.ofInjective ψ.map hψ) fun _ => rfl
+
+@[simp]
+theorem isoRestrictRange_hom (ψ : X ⟶ Y) (hψ : Function.Injective ψ.map) :
+    (isoRestrictRange ψ hψ).hom = restrictLift ψ Set.mem_range_self :=
+  isoOfEquiv_hom _ _ _
+
+/-- A morphism of MF-sets `φ : X ⟶ Y` whose indices lie in the range of the map of indices of a
+morphism `ψ : W ⟶ Y` that is injective on indices factors through `ψ`. -/
+theorem exists_comp_eq_of_injective {W : MFSet.{u}} (ψ : W ⟶ Y) (hψ : Function.Injective ψ.map)
+    (φ : X ⟶ Y) (h : ∀ x, φ.map x ∈ Set.range ψ.map) : ∃ g : X ⟶ W, g ≫ ψ = φ :=
+  ⟨restrictLift φ h ≫ (isoRestrictRange ψ hψ).inv, by
+    calc (restrictLift φ h ≫ (isoRestrictRange ψ hψ).inv) ≫ ψ
+        = (restrictLift φ h ≫ (isoRestrictRange ψ hψ).inv) ≫
+            ((isoRestrictRange ψ hψ).hom ≫ Y.restrictι _ _) := by
+          rw [isoRestrictRange_hom, restrictLift_restrictι]
+      _ = φ := by rw [Category.assoc, Iso.inv_hom_id_assoc, restrictLift_restrictι]⟩
 
 end MFSet
 
