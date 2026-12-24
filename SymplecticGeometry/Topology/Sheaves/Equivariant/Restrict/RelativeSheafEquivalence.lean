@@ -38,6 +38,9 @@ those of that isomorphism.
 * `coe_invariantPushforwardObjEquiv_invariantPushforwardRelativeOpenIso_hom_app_apply`:
   on sections, through `EquivariantStructure.invariantPushforwardObjEquiv` on both sides, it
   restricts an invariant section along `p⁻¹ ((relativeOpenIso h).hom⁻¹ D) = q⁻¹ D`.
+  Its inverse on sections,
+  `coe_invariantPushforwardObjEquiv_invariantPushforwardRelativeOpenIso_inv_app_apply`, restricts
+  back along the same equality.
 -/
 
 public section
@@ -118,6 +121,47 @@ theorem
   -- `relativeSheafEquivalence_functor`
   e.coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIso_hom_app_apply p hp hq hpq
     D s
+
+/-- On sections over an open `D` of `V`, read through `invariantPushforwardObjEquiv` on both
+sides, the inverse of `invariantPushforwardRelativeOpenIso` takes an invariant section of `F`
+over `q⁻¹ D` to its restriction along the equality of that open with
+`p⁻¹ ((relativeOpenIso h).hom⁻¹ D)`, read as a section over `D` of the image under the functor
+through `TopCat.Sheaf.pushforwardObjObjIso`. -/
+theorem
+    coe_invariantPushforwardObjEquiv_invariantPushforwardRelativeOpenIso_inv_app_apply
+    (hpq : p ≫ (Opens.relativeOpenIso h).hom = q) (D : Opens V)
+    (t : (e.invariantPushforward q hq).obj.obj (op D)) :
+    (e.invariantPushforwardObjEquiv p hp ((Opens.map (Opens.relativeOpenIso h).hom).obj D)
+        ((Sheaf.pushforwardObjObjIso (Opens.relativeOpenIso h).hom (e.invariantPushforward p hp)
+          D).hom ((e.invariantPushforwardRelativeOpenIso h hp hq hpq).inv.hom.app (op D) t)) :
+        F.obj.obj (op ((Opens.map p).obj ((Opens.map (Opens.relativeOpenIso h).hom).obj D)))) =
+      F.obj.map (eqToHom (by rw [← Opens.map_comp_obj, hpq]))
+        (e.invariantPushforwardObjEquiv q hq D t : F.obj.obj (op ((Opens.map q).obj D))) := by
+  have key :=
+    e.coe_invariantPushforwardObjEquiv_invariantPushforwardRelativeOpenIso_hom_app_apply h hp hq
+      hpq D ((Sheaf.pushforwardObjObjIso (Opens.relativeOpenIso h).hom
+        (e.invariantPushforward p hp) D).hom
+          ((e.invariantPushforwardRelativeOpenIso h hp hq hpq).inv.hom.app (op D) t))
+  have ht : (e.invariantPushforwardRelativeOpenIso h hp hq hpq).hom.hom.app (op D)
+      ((Sheaf.pushforwardObjObjIso (Opens.relativeOpenIso h).hom (e.invariantPushforward p hp)
+        D).inv ((Sheaf.pushforwardObjObjIso (Opens.relativeOpenIso h).hom
+          (e.invariantPushforward p hp) D).hom
+            ((e.invariantPushforwardRelativeOpenIso h hp hq hpq).inv.hom.app (op D) t))) = t := by
+    -- `pushforwardObjObjIso` is the identity, and the functor of `relativeSheafEquivalence h`
+    -- is the pushforward only up to unfolding (`relativeSheafEquivalence_functor`), so the
+    -- iso lemmas cannot be rewritten with here
+    have h₁ := ConcreteCategory.congr_hom
+      (congrArg (fun φ ↦ φ.hom.app (op D))
+        (e.invariantPushforwardRelativeOpenIso h hp hq hpq).inv_hom_id) t
+    simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+      ConcreteCategory.comp_apply, ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app,
+      ConcreteCategory.id_apply] at h₁
+    refine (congrArg _ ?_).trans h₁
+    exact Iso.hom_inv_id_apply
+      (Sheaf.pushforwardObjObjIso (Opens.relativeOpenIso h).hom (e.invariantPushforward p hp) D) _
+  rw [ht] at key
+  rw [key]
+  simp
 
 end EquivariantStructure
 
