@@ -19,7 +19,9 @@ compact sets `G : X → NonemptyCompacts β` with `G x = F x '' K` for `x ∈ S`
 for the Vietoris topology (`TopologicalSpace.NonemptyCompacts.continuousOn_of_coe_eq_image`).
 The proof restricts to the subtypes `S` and `K` and applies Mathlib's
 `Continuous.nonemptyCompacts_map'` to the constant family `⊤ : NonemptyCompacts K`. When `β` is
-an emetric space, the Vietoris topology is the topology of the Hausdorff distance.
+an emetric space, the Vietoris topology is the topology of the Hausdorff distance. A map `f` is
+continuous when a continuous family of nonempty compact sets `K x` lies over `f x` through a
+continuous map (`TopologicalSpace.NonemptyCompacts.continuous_of_forall_mem_eq`).
 
 A pointwise form holds for compact sets that move, under a map continuous only near them: if
 `K : X → Compacts α` is continuous at `x₀` and `F` is continuous, as a function of two
@@ -97,6 +99,21 @@ theorem continuousOn_of_coe_eq_image {F : X → α → β} {K : Set α} {S : Set
   ext x : 1
   apply NonemptyCompacts.ext
   simp [hG x x.property, ← image_eq_range]
+
+/-- **A map is continuous if a continuous family of compact sets lies over it.** Let
+`K : X → NonemptyCompacts Y` be continuous and `p : Y → B` continuous. If `p` sends every point
+of `K x` to `f x`, then `f` is continuous: `f x` lies in an open set `U` exactly when `K x` lies
+in the open set `p ⁻¹' U`. -/
+theorem continuous_of_forall_mem_eq {Y B : Type*} [TopologicalSpace Y] [TopologicalSpace B]
+    {K : X → NonemptyCompacts Y} (hK : Continuous K) {p : Y → B} (hp : Continuous p)
+    {f : X → B} (hf : ∀ x, ∀ y ∈ K x, p y = f x) : Continuous f := by
+  refine continuous_def.2 fun U hU ↦ ?_
+  convert (isOpen_subsets_of_isOpen (hU.preimage hp)).preimage hK using 1
+  ext x
+  refine ⟨fun hx y hy ↦ ?_, fun hx ↦ ?_⟩
+  · simpa [hf x y hy] using hx
+  · obtain ⟨y, hy⟩ := (K x).nonempty
+    simpa [hf x y hy] using hx hy
 
 section Hausdorff
 
