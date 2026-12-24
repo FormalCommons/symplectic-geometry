@@ -238,6 +238,7 @@ theorem attachmentPoint_chainAttachTreesEquiv_inr (x : (i : Fin (k + 1)) × Z i)
 
 /-- **The special points of the cylinder `i`** of the domain of a bubbling limit are its points
 `0` and `∞` and the points `e^{2π(s + i t)}` for `(s, t) ∈ Z i`, at which the trees are glued. -/
+@[simp]
 theorem specialPoints_chainAttachTreesEquiv_inl (i : Fin (k + 1)) :
     (chainAttachTrees Z T).marking.specialPoints (chainAttachTreesEquiv Z T (.inl i)) =
       {((0 : ℂ) : OnePoint ℂ), ∞} ∪
@@ -258,6 +259,7 @@ theorem specialPoints_chainAttachTreesEquiv_inl (i : Fin (k + 1)) :
 
 /-- **The special points of a component of the tree glued at `x`** in the domain of a bubbling
 limit are its special points in `T x`: the mark of `T x` becomes a point of a node. -/
+@[simp]
 theorem specialPoints_chainAttachTreesEquiv_inr (x : (i : Fin (k + 1)) × Z i) (w : (T x).V) :
     (chainAttachTrees Z T).marking.specialPoints (chainAttachTreesEquiv Z T (.inr ⟨x, w⟩)) =
       (T x).marking.specialPoints w := by

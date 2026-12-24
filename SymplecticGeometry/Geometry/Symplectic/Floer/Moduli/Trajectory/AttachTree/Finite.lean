@@ -392,6 +392,7 @@ theorem attachmentPoint_attachTrees_inr_of_notMem_range (a : Fin n)
 
 /-- **The special points of a component of `D` in the attached domain** are its special points in
 `D` and the points of attachment that lie on it. -/
+@[simp]
 theorem specialPoints_attachTrees_inl (u : D.V) :
     (D.attachTrees P T).marking.specialPoints (D.attachTreesEquiv P T (.inl u)) =
       D.marking.specialPoints u ∪ Sigma.mk (β := fun _ ↦ OnePoint ℂ) u ⁻¹' range P.point := by
@@ -412,6 +413,7 @@ theorem specialPoints_attachTrees_inl (u : D.V) :
 
 /-- **The special points of a component of the tree `T a` in the attached domain** are its
 special points in `T a`: the mark of `T a` becomes a point of a node. -/
+@[simp]
 theorem specialPoints_attachTrees_inr (a : Fin n) (w : (T a).V) :
     (D.attachTrees P T).marking.specialPoints (D.attachTreesEquiv P T (.inr ⟨a, w⟩)) =
       (T a).marking.specialPoints w := by
