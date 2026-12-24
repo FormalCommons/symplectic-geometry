@@ -721,8 +721,8 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
 - `PLCell.IsCollared`, as in Decision 3; collared cells are closed under
   faces and isomorphisms of cells; cells with one stratum, the model
   circle and the standard simplices are collared; the product of two
-  collared cells and the cylinder of a collared cell are collared (in
-  `ChainModel/Cell/Prod/Collar.lean`).
+  collared cells is collared (in `ChainModel/Cell/Prod/Collar.lean`), and
+  so is the cylinder of a collared cell (in `ChainModel/Cylinder/Collar.lean`).
 - `PLCell.IsCollared.exists_triangulation_extending`: the extension of a
   PL triangulation of the boundary over a collared cell, as in Decision 3.
 
