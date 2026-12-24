@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Energy
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.TrivialComponent
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.Combinatorics.Graph.Serre.Tree
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
 
@@ -23,15 +22,19 @@ The count has two halves.
 * **Energy.** A sphere component that is not trivial (`PreTrajectory.IsTrivialComponent`), that
   is, on which `u` is not constant, has energy at least the quantum `ħ` of
   `SymplecticGeometry.Floer.JHSimplex.exists_pos_forall_le_energy`, and the energies of the sphere
-  components add up to at most the energy of the trajectory. So at most `E₀ / ħ` sphere components
-  are not trivial (`SymplecticGeometry.Floer.Trajectory.natCard_mul_le_energy`).
-* **Stability.** The cylinders form a convex set of the dual tree of the domain, so the darts that
-  issue from the sphere components number at most twice the sphere components
-  (`TauCeti.SerreGraph.IsTree.card_src_notMem_le`). The special points of a sphere component are
-  its node points (`SymplecticGeometry.Floer.TrajectoryDomain.encard_specialPoints_le`), so a
-  trivial one, which has at least three special points on a stable trajectory
-  (`SymplecticGeometry.Floer.Trajectory.IsStable.two_lt_encard_specialPoints`), has at least three
-  darts, and every sphere component has at least one. Hence there are at most twice as many sphere
+  components add up to at most the energy of the trajectory
+  (`SymplecticGeometry.Floer.Trajectory.sum_sphereEnergy_le_energy`). So at most `E₀ / ħ` sphere
+  components are not trivial (`SymplecticGeometry.Floer.Trajectory.natCard_mul_le_energy`).
+* **Stability.** The cylinders form a convex set of the dual tree of the domain
+  (`SymplecticGeometry.Floer.TrajectoryDomain.isConvex_range_cylinders`), so the darts that issue
+  from the sphere components number at most twice the sphere components
+  (`TauCeti.SerreGraph.IsTree.card_src_notMem_le`). A sphere component has no more special points
+  than its degree in the dual tree
+  (`SymplecticGeometry.Floer.TrajectoryDomain.encard_specialPoints_le_degree`), so a trivial one,
+  which has at least three special points on a stable trajectory
+  (`SymplecticGeometry.Floer.Trajectory.IsStable.two_lt_encard_specialPoints`), has degree at least
+  three, and every sphere component has degree at least one, the tree being connected
+  (`TauCeti.SerreGraph.Preconnected.degree_ne_zero`). Hence there are at most twice as many sphere
   components as non-trivial ones
   (`SymplecticGeometry.Floer.Trajectory.IsStable.natCard_notMem_range_cylinders_le`).
 
@@ -58,40 +61,6 @@ open Set TauCeti NodalGluing SymplecticGeometry.StableCurve
 
 namespace SymplecticGeometry.Floer
 
-namespace TrajectoryDomain
-
-variable (D : TrajectoryDomain)
-
-/-- **The special points of a sphere component are node points.** On a component `v` of a
-trajectory domain that is not a cylinder, there are at most as many special points as branches
-whose flag point lies on `v`, that is, as darts of the dual tree issuing from `v`: the marks lie on
-cylinders. -/
-theorem encard_specialPoints_le {v : D.V} (hv : v ∉ range D.cylinders) :
-    (D.marking.specialPoints v).encard ≤
-      {e : D.Flag × Bool | (flagPoint D.data e).1 = v}.encard := by
-  refine (encard_le_encard fun z hz ↦ ?_).trans
-    (encard_image_le (fun e ↦ (flagPoint D.data e).2) _)
-  obtain ⟨p, hp, rfl⟩ := (Marking.mem_specialPoints_iff_exists_specialPoint _).1 hz
-  rcases p with e | l
-  · exact ⟨e, by simpa using hp, by simp⟩
-  · refine (hv ?_).elim
-    rw [Marking.specialPoint_inr] at hp
-    match l with
-    | 0 => exact ⟨0, by rw [← hp, D.marking_point_zero]⟩
-    | 1 => exact ⟨Fin.last _, by rw [← hp, D.marking_point_one]⟩
-
-/-- The cylinders of a trajectory domain form a convex set of its dual tree. -/
-theorem isConvex_range_cylinders : (serreGraph D.data).IsConvex (range D.cylinders) := by
-  refine D.isTree.isAcyclic.isConvex_iff_forall_isBetween.2 ?_
-  rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ v hv
-  rcases le_total i j with hij | hij
-  · obtain ⟨k, -, -, -, hk⟩ := D.exists_cylinders_eq_of_isBetween hij hv
-    exact ⟨k, hk⟩
-  · obtain ⟨k, -, -, -, hk⟩ := D.exists_cylinders_eq_of_isBetween hij hv.symm
-    exact ⟨k, hk⟩
-
-end TrajectoryDomain
-
 namespace Trajectory
 
 open scoped Manifold TauCeti.ComplexManifold
@@ -114,8 +83,11 @@ theorem IsStable.natCard_notMem_range_cylinders_le (hx : x.IsStable) :
       2 * Nat.card {v // v ∉ range x.domain.cylinders ∧ ¬ x.IsTrivialComponent v} := by
   classical
   set C := range x.domain.cylinders
+  -- The degree of a component in the dual tree, as a natural number.
   let deg (v : x.domain.V) : ℕ :=
     (Finset.univ.filter fun e : x.domain.Flag × Bool ↦ (flagPoint x.domain.data e).1 = v).card
+  have hdeg_eq (v : x.domain.V) : (serreGraph x.domain.data).degree v = deg v := by
+    rw [serreGraph_degree, ← Finset.coe_filter_univ, Set.encard_coe_eq_coe_finsetCard]
   -- Every sphere component has a dart, and a trivial one has three.
   have hdeg (v : x.domain.V) (hv : v ∈ Finset.univ.filter (· ∉ C)) :
       3 ≤ deg v + 2 * if ¬ x.IsTrivialComponent v then 1 else 0 := by
@@ -123,21 +95,25 @@ theorem IsStable.natCard_notMem_range_cylinders_le (hx : x.IsStable) :
     split_ifs with htriv
     · have h2 := (IsStable.two_lt_encard_specialPoints x hx htriv).trans_le
         ((x.domain.toTreeCurve.specialPoints_markingSumEmpty v).symm ▸
-          x.domain.encard_specialPoints_le hvC)
-      rw [← Finset.coe_filter_univ, Set.encard_coe_eq_coe_finsetCard] at h2
+          x.domain.encard_specialPoints_le_degree hvC)
+      rw [hdeg_eq] at h2
       have : 2 < deg v := by exact_mod_cast h2
       omega
-    · obtain ⟨g, hg, -⟩ := x.domain.isTree.exists_dist_tgt_add_one_eq
-        (c := x.domain.cylinders 0) fun h ↦ hvC ⟨0, h.symm⟩
-      have : 0 < deg v := Finset.card_pos.2 ⟨g, Finset.mem_filter.2 ⟨Finset.mem_univ _, hg⟩⟩
+    · have h1 := ((SerreGraph.connected_iff _).1 x.domain.isTree.connected).2.degree_ne_zero
+        (b := x.domain.cylinders 0) fun h ↦ hvC ⟨0, h⟩
+      rw [hdeg_eq] at h1
+      have : deg v ≠ 0 := by exact_mod_cast h1
       omega
   have hsum := Finset.sum_le_sum hdeg
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, smul_eq_mul,
     Finset.sum_boole, Nat.cast_id, Finset.filter_filter] at hsum
   -- The darts issuing from the sphere components number at most twice the sphere components.
-  have hcount : Nat.card {e : x.domain.Flag × Bool // (flagPoint x.domain.data e).1 ∉ C} ≤
+  -- The darts of `serreGraph` are the branches `Flag × Bool` by definition; the statement names
+  -- that type to count with its `Fintype` instance.
+  have hcount : Nat.card {e : x.domain.Flag × Bool // (serreGraph x.domain.data).src e ∉ C} ≤
       2 * Nat.card {v : x.domain.V // v ∉ C} :=
-    x.domain.isTree.card_src_notMem_le x.domain.isConvex_range_cylinders ⟨_, mem_range_self 0⟩
+    x.domain.isTree.card_src_notMem_le x.domain.isConvex_range_cylinders
+  simp only [serreGraph_src] at hcount
   have hfib : (Finset.univ.filter fun e : x.domain.Flag × Bool ↦
       (flagPoint x.domain.data e).1 ∉ C).card = ∑ v ∈ Finset.univ.filter (· ∉ C), deg v := by
     rw [Finset.card_eq_sum_card_fiberwise (f := fun e ↦ (flagPoint x.domain.data e).1)
@@ -175,9 +151,7 @@ theorem natCard_mul_le_energy {ħ : ℝ}
   calc (K.card : ℝ) * ħ = ∑ _ ∈ K, ħ := by rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ ∑ v ∈ K, g v := Finset.sum_le_sum hK
     _ ≤ ∑ v, g v := Finset.sum_le_univ_sum_of_nonneg hg
-    _ ≤ x.energy := by
-      rw [energy_def, ← finsum_eq_sum_of_fintype]
-      exact le_add_of_nonneg_left (Finset.sum_nonneg fun i _ ↦ x.cylinderEnergy_nonneg i)
+    _ ≤ x.energy := x.sum_sphereEnergy_le_energy
 
 /-- **A bound on the number of sphere components of stable trajectories of bounded energy.** Let
 `ω` be a closed two-form on a compact boundaryless Hausdorff manifold `M`, `σ` a family of Floer
