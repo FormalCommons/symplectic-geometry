@@ -42,7 +42,8 @@ restriction to the whole complex is piecewise-linearly homeomorphic to `s`.
 
 ## Main results
 
-* `OrderedTriangulation.mem_restrict_K_iff`: the faces of the restricted complex.
+* `OrderedTriangulation.mem_restrict_K_iff`, `OrderedTriangulation.mem_restrict_K_iff_image_mem`:
+  the faces of the restricted complex.
 * `OrderedTriangulation.restrict_e_symm_val`: the barycentric coordinates of a point of `A` for
   the restriction are those for `s`.
 * `OrderedTriangulation.isPLMap_restrict_val`: the inclusion `A → M` is piecewise linear.
@@ -77,8 +78,10 @@ whose barycentric coordinates are supported on a face of `P`, this is the ordere
 of `A` whose vertices are the vertices `v` of `P` (those with `{v} ∈ P`), ordered as in `s`,
 whose complex is `P` on these vertices, and whose homeomorphism is the identification of the
 realization of that complex with the polyhedron of `P` in the realization of `s.K`, followed by
-`s.e`. The body is exposed so that the vertex type and the complex are these by definition. -/
-@[expose] def restrict (s : OrderedTriangulation M) (P : PreAbstractSimplicialComplex s.ι)
+`s.e`. The body is exposed so that the vertex type and the complex are these by definition, and
+the definition is reducible so that `simp` and `rw` see its vertex type as `P.vertices`. -/
+@[expose, reducible]
+def restrict (s : OrderedTriangulation M) (P : PreAbstractSimplicialComplex s.ι)
     (hP : P ≤ s.K.toPreAbstractSimplicialComplex) (A : Set M)
     (hA : A = s.e '' realizationPolyhedron s.K P) : OrderedTriangulation A :=
   { ι := P.vertices
@@ -101,6 +104,12 @@ theorem mem_image_e_realizationPolyhedron {x : M} :
 theorem mem_restrict_K_iff (σ : Finset P.vertices) :
     σ ∈ (s.restrict P hP A hA).K ↔ σ.map (Function.Embedding.subtype _) ∈ P :=
   PreAbstractSimplicialComplex.mem_toComplexOnVertices_iff
+
+/-- A face of the restriction of `s` to `P` is a set of vertices of `P` whose image in the
+vertices of `s` is a face of `P`. -/
+theorem mem_restrict_K_iff_image_mem [DecidableEq s.ι] (σ : Finset P.vertices) :
+    σ ∈ (s.restrict P hP A hA).K ↔ σ.image Subtype.val ∈ P := by
+  rw [mem_restrict_K_iff, Finset.map_eq_image, Function.Embedding.coe_subtype]
 
 /-- The triangulation homeomorphism of the restriction of `s` to `P` sends a point `y` to the
 image under `s.e` of the point of the polyhedron of `P` that corresponds to `y`. -/
