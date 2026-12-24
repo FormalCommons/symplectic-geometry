@@ -189,7 +189,6 @@ theorem isoToPLCell_apply (x : X) : T.isoToPLCell x = x := by
 
 /-- The inverse of the isomorphism from `X` to the cell triangulated by a PL triangulation maps a
 point to itself. -/
-@[simp]
 theorem inv_isoToPLCell_apply (x : X) : inv T.isoToPLCell x = x := by
   simpa using IsIso.hom_inv_id_apply T.isoToPLCell x
 
