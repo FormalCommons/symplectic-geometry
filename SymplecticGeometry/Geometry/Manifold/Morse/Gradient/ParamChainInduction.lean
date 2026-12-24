@@ -77,8 +77,9 @@ by the step.
   every chain near the broken chain, with small box parameters, has a partner among the values
   of a chart of the induction: the chain with each entrance point into the boxes `1, …, k` and
   the exit point before it moved along their orbit by a small time, and the box parameters
-  changed to match. It is proved by induction on the tower: the partner of the first `k + 1`
-  pieces, from the chart before the step, is carried through box `k + 1` by
+  changed to match (`SymplecticGeometry.BoxChainData.Chains.flowMove`). It is proved by
+  induction on the tower: the partner of the first `k + 1` pieces, from the chart before the
+  step, is carried through box `k + 1` by
   `BoxChainData.IsSuccChart.exists_eq_negGradientFlow_snoc_of_snd_last_eq`, with the member
   condition from `BoxChainData.IsGluingTower.exists_forall_mem_of_mem_paramChains` and the bound
   on the exit coordinate from
@@ -767,8 +768,9 @@ boxes, for the data with the fields `ρ₀`, `r`, `T` and the discs `Γ` of the 
 parameters in `[0, a]` and below `δ`, whose piece `j` enters box `j` at a point of `N j` for
 `1 ≤ j ≤ k` and leaves box `j` at a point of `V j` for `j < k`, and whose entrance point into
 box `0` has its stable reading in `S₀`. Then there are times `t j`, with `|t j| < ε`, `t 0 = 0`
-and `t j = 0` for `j > k`, such that the chain with the same first point, the box parameters
-`c.2.1 j * exp (t j - t (j + 1))` and the pieces `(φ (t j) (c.2.2 j).1, φ (t (j + 1)) (c.2.2 j).2)`
+and `t j = 0` for `j > k`, such that the chain `c.flowMove φ t`
+(`BoxChainData.Chains.flowMove`), with the same first point, the box parameters
+`c.2.1 j * exp (t j - t (j + 1))` and the pieces `(φ (t j) (c.2.2 j).1, φ (t (j + 1)) (c.2.2 j).2)`,
 is `P (τ', y, v)` for its box parameters `τ'`, which lie in `[0, a]`, some `y ∈ S` and `‖v‖ ≤ r k`:
 the entrance point of each box `j ≥ 1` and the exit point of the box before it are moved along
 their common orbit by the time `t j`. -/
@@ -783,13 +785,10 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
         (∀ j : Fin (k + 1), (j : ℕ) < k → (c.2.2 j).2 ∈ V j) →
         (D.B 0).readStable (c.2.2 0).1 ∈ S₀ →
         ∃ t : ℕ → ℝ, t 0 = 0 ∧ (∀ j, k < j → t j = 0) ∧ (∀ j, |t j| < ε) ∧
-          (fun j : Fin (k + 1) ↦ c.2.1 j * Real.exp (t j - t ((j : ℕ) + 1))) ∈
-            univ.pi (fun _ ↦ Icc 0 a) ∧
+          (c.flowMove (negGradientFlow g hf) t).2.1 ∈ univ.pi (fun _ ↦ Icc 0 a) ∧
           ∃ y ∈ S, ∃ v ∈ closedBall (0 : (D.B k).unstable) (r k),
-            P (fun j : Fin (k + 1) ↦ c.2.1 j * Real.exp (t j - t ((j : ℕ) + 1)), y, v) =
-              (c.1, fun j : Fin (k + 1) ↦ c.2.1 j * Real.exp (t j - t ((j : ℕ) + 1)),
-                fun j : Fin (k + 1) ↦ (negGradientFlow g hf (t j) (c.2.2 j).1,
-                  negGradientFlow g hf (t ((j : ℕ) + 1)) (c.2.2 j).2)) := by
+            P ((c.flowMove (negGradientFlow g hf) t).2.1, y, v) =
+              c.flowMove (negGradientFlow g hf) t := by
   induction ht with
   | zero hgc hcov =>
     refine ⟨1, one_pos, fun _ ↦ univ, fun j hj ↦ absurd hj (Nat.not_lt_zero _), fun _ ↦ univ,
@@ -797,11 +796,11 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
     obtain ⟨⟨τ, y, v⟩, ⟨hτ, hy, hv⟩, rfl⟩ := hcov c hc h0
     have h1 := hgc.isParamChart.snd_fst _ ⟨hτ, hy, hv⟩
     refine ⟨0, rfl, fun _ _ ↦ rfl, fun _ ↦ by simpa using hε, ?_, y, hy, v, hv, ?_⟩ <;>
-      simp only [Pi.zero_apply, sub_self, Real.exp_zero, mul_one, Flow.map_zero_apply, h1]
-    · exact hτ
-    · exact Prod.ext rfl (Prod.ext h1 rfl)
+      rw [Chains.flowMove_zero, h1]
+    exact hτ
   | @succ w ρ₀ r T Γ k a Y _ S G P X _ A m μ γ h T₀ W _ _ _ z pr H ρ₂ r' T' δ₁' τ₁ a' T₁ ε' G' Γ'
       h₁ P' ν hprev hz hzx hs hρ₂ hρ₂r hr' ha' ha'a hε' hδ₁' hπ hπ0 hK hw hbox hread ih =>
+    simp only [Chains.flowMove_def] at ih ⊢
     have ht' := IsGluingTower.succ hprev hz hzx hs hρ₂ hρ₂r hr' ha' ha'a hε' hδ₁' hπ hπ0 hK hw
       hbox hread
     have hgc := hprev.isGluingChart
@@ -925,8 +924,9 @@ induction through the first `k + 1` boxes, whose steps start from the exit point
 flow), with the following property. Let `c` be a chain through the first `k + 1` boxes whose
 member is `m (c.2.1, y)` for some `y ∈ S`, and whose piece `j` enters box `j` at a point of `N j`
 for `1 ≤ j ≤ k`. Let `t j` be times with `|t j| < ε` and `t j = 0` for `j > k`, and let `c'` be the
-chain with the same first point, the box parameters `c.2.1 j * exp (t j - t (j + 1))` and the
-pieces `(φ (t j) (c.2.2 j).1, φ (t (j + 1)) (c.2.2 j).2)`. If the member of `c'` is
+chain `c.flowMove φ t` (`BoxChainData.Chains.flowMove`), with the same first point, the box
+parameters `c.2.1 j * exp (t j - t (j + 1))` and the pieces
+`(φ (t j) (c.2.2 j).1, φ (t (j + 1)) (c.2.2 j).2)`. If the member of `c'` is
 `m (c'.2.1, y')` for some `y' ∈ S`, then `t j = 0` for every `j ≥ 1`.
 
 The members of a chart of the induction record the slice coordinates of the entrance points into
@@ -941,11 +941,10 @@ theorem exists_forall_eq_zero_of_apply_eq
       ∀ c : Chains M (k + 1), ∀ y ∈ S, μ c = m (c.2.1, y) →
         (∀ j : Fin (k + 1), 0 < (j : ℕ) → (c.2.2 j).1 ∈ N j) →
         ∀ t : ℕ → ℝ, (∀ j, k < j → t j = 0) → (∀ j, |t j| < ε) → ∀ y' ∈ S,
-        μ (c.1, fun j : Fin (k + 1) ↦ c.2.1 j * Real.exp (t j - t ((j : ℕ) + 1)),
-            fun j : Fin (k + 1) ↦ (negGradientFlow g hf (t j) (c.2.2 j).1,
-              negGradientFlow g hf (t ((j : ℕ) + 1)) (c.2.2 j).2)) =
-          m (fun j : Fin (k + 1) ↦ c.2.1 j * Real.exp (t j - t ((j : ℕ) + 1)), y') →
+        μ (c.flowMove (negGradientFlow g hf) t) =
+          m ((c.flowMove (negGradientFlow g hf) t).2.1, y') →
         ∀ j, 0 < j → t j = 0 := by
+  simp only [Chains.flowMove_def]
   induction ht with
   | zero =>
     exact ⟨1, one_pos, fun _ ↦ univ, fun j hj ↦ absurd hj (Nat.not_lt_zero _),
@@ -1000,8 +999,9 @@ for `1 ≤ j ≤ k` a neighbourhood of the point `φ (T j) (w (j - 1))` at which
 and `q'` be points of the cube `[0, a] ^ (k + 1) × S × closedBall 0 (r k)` of the chart, such that
 the piece `j` of `P q` enters box `j` at a point of `N j` for `1 ≤ j ≤ k`, and let `t j` be times
 with `|t j| < ε`, `t 0 = 0` and `t j = 0` for `j > k`. If `P q'` is the chain `P q` moved by these
-times, with the same first point, the box parameters `(P q).2.1 j * exp (t j - t (j + 1))` and the
-pieces `(φ (t j) ((P q).2.2 j).1, φ (t (j + 1)) ((P q).2.2 j).2)`, then `q' = q`.
+times, `(P q).flowMove φ t` (`BoxChainData.Chains.flowMove`), with the same first point, the box
+parameters `(P q).2.1 j * exp (t j - t (j + 1))` and the pieces
+`(φ (t j) ((P q).2.2 j).1, φ (t (j + 1)) ((P q).2.2 j).2)`, then `q' = q`.
 
 So the partner that `BoxChainData.IsGluingTower.exists_eq_negGradientFlow_of_mem_paramChains`
 gives to a chain near the broken chain is unique for small times: it is one point of the cube. -/
@@ -1013,10 +1013,7 @@ theorem exists_forall_eq_of_apply_eq_negGradientFlow
       ∀ q' ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
         (∀ j : Fin (k + 1), 0 < (j : ℕ) → ((P q).2.2 j).1 ∈ N j) →
         ∀ t : ℕ → ℝ, t 0 = 0 → (∀ j, k < j → t j = 0) → (∀ j, |t j| < ε) →
-        P q' = ((P q).1, fun j : Fin (k + 1) ↦ (P q).2.1 j * Real.exp (t j - t ((j : ℕ) + 1)),
-            fun j : Fin (k + 1) ↦ (negGradientFlow g hf (t j) ((P q).2.2 j).1,
-              negGradientFlow g hf (t ((j : ℕ) + 1)) ((P q).2.2 j).2)) →
-        q' = q := by
+        P q' = (P q).flowMove (negGradientFlow g hf) t → q' = q := by
   obtain ⟨ε, hε, N, hN, huniq⟩ := ht.exists_forall_eq_zero_of_apply_eq
   have hgc := ht.isGluingChart
   refine ⟨ε, hε, N, hN, fun q hq q' hq' hqN t ht0 htk htε hPq ↦ ?_⟩
@@ -1028,11 +1025,11 @@ theorem exists_forall_eq_of_apply_eq_negGradientFlow
   rw [hPq] at hμ' hτ'
   rw [← hτ'] at hμ'
   -- All the times vanish, so the move is the identity.
-  have h0 : ∀ j, t j = 0 := fun j ↦ by
+  have h0 : t = 0 := funext fun j ↦ by
     rcases Nat.eq_zero_or_pos j with rfl | hj
     · exact ht0
     · exact huniq (P q) q.2.1 hq.2.1 hμ hqN t htk htε q'.2.1 hq'.2.1 hμ' j hj
-  simp only [h0, sub_self, Real.exp_zero, mul_one, Flow.map_zero_apply] at hPq
+  rw [h0, Chains.flowMove_zero] at hPq
   exact hgc.isParamChart.injOn hq' hq hPq
 
 end IsGluingTower
