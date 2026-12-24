@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.MayerVietoris.Relati
 public import TauCeti.AlgebraicTopology.Singular.AlexanderWhitney.RelativeCup
 public import TauCeti.AlgebraicTopology.Singular.ModuleChains.CrossProduct
 import SymplecticGeometry.Algebra.Homology.Homotopy.DescCokernel
+import SymplecticGeometry.Algebra.Homology.Monoidal.DescTensor
 import SymplecticGeometry.Algebra.Homology.Monoidal.Abelian
 import SymplecticGeometry.AlgebraicTopology.Singular.AlexanderWhitney.RelativeCup
 
@@ -81,7 +82,8 @@ The proof of the coefficient naturality adapts that of
 (`TauCeti/AlgebraicTopology/Singular/CrossProduct.lean`) to pairs, through the characterization
 of `TopCat.shufflePair` as in `TopCat.shufflePair_naturality`.
 
-The two-step descent of the shuffle map to the small chains follows the construction of
+The shuffle map descends to the small chains along the tensor product of the two quotient maps
+(`CategoryTheory.ShortComplex.ShortExact.descTensor`), as in the construction of
 `TopCat.shufflePair` (Tau Ceti's `TauCeti/AlgebraicTopology/Singular/Kunneth/Pair.lean`), whose
 two private identities between the projections of tensor products are restated here
 as `TopCat.singularChainComplexπ_tensorHom_singularChainComplexπ_eq_comp` and
@@ -441,26 +443,6 @@ private theorem shuffle_cokernel_condition_small_fst :
   rw [reassoc_of% h, chainComplexMap_comp_smallSingularSubcomplexπ _ (i := 0)
     (by rintro _ ⟨z, rfl⟩; exact z.1.property) (R ⊗ S), comp_zero]
 
-/-- The shuffle map `C(X, A; R) ⊗ C(Y; S) ⟶ C(X × Y; A × Y + X × B; R ⊗ S)` into the small chains,
-induced by the shuffle map. -/
-def shuffleSmallPairFst :
-    (TopPair.ofSubset A).singularChainComplex R ⊗ (toSSet.obj Y).chainComplex S ⟶
-      ((X ⊗ Y).smallSingularSubcomplex ![fst X Y ⁻¹' A, snd X Y ⁻¹' B]).pair.chainComplex
-        (R ⊗ S) :=
-  have hS := shortExact_tensorRightShortComplex_singularChainComplexShortComplex X Y A R S
-  hS.gIsCokernel.desc
-    (CokernelCofork.ofπ _ (shuffle_cokernel_condition_small_fst X Y A B R S))
-
-/-- On `C(X; R) ⊗ C(Y; S)`, the map `shuffleSmallPairFst` is the shuffle map followed by the
-projection to the small chains. -/
-@[reassoc]
-theorem singularChainComplexπ_tensorHom_id_shuffleSmallPairFst :
-    (TopPair.singularChainComplexπOfSubset R A ⊗ₘ 𝟙 ((toSSet.obj Y).chainComplex S)) ≫
-        shuffleSmallPairFst X Y A B R S =
-      shuffle X Y R S ≫ smallSingularSubcomplexπ ![fst X Y ⁻¹' A, snd X Y ⁻¹' B] (R ⊗ S) :=
-  have hS := shortExact_tensorRightShortComplex_singularChainComplexShortComplex X Y A R S
-  hS.gIsCokernel.fac _ WalkingParallelPair.one
-
 /-- The shuffle map carries `C(X; R) ⊗ C(B; S)` into the small chains of `X × B`. -/
 private theorem shuffle_cokernel_condition_small_snd :
     (𝟙 ((toSSet.obj X).chainComplex R) ⊗ₘ
@@ -471,21 +453,6 @@ private theorem shuffle_cokernel_condition_small_snd :
   rw [reassoc_of% h, chainComplexMap_comp_smallSingularSubcomplexπ _ (i := 1)
     (by rintro _ ⟨z, rfl⟩; exact z.2.property) (R ⊗ S), comp_zero]
 
-/-- The small-chain shuffle map of `(X, A)` and `Y` vanishes on `C(X, A; R) ⊗ C(B; S)`. -/
-private theorem shuffleSmallPairFst_cokernel_condition :
-    (𝟙 ((TopPair.ofSubset A).singularChainComplex R) ⊗ₘ
-        SSet.chainComplexMap (toSSet.map (TopPair.ιOfSubset B)) S) ≫
-      shuffleSmallPairFst X Y A B R S = 0 := by
-  have : Epi (TopPair.singularChainComplexπOfSubset R A ⊗ₘ
-      𝟙 ((toSSet.obj (TopPair.ofSubset B).snd).chainComplex S)) :=
-    (shortExact_tensorRightShortComplex_singularChainComplexShortComplex X
-      (TopPair.ofSubset B).snd A R S).epi_g
-  refine (cancel_epi (TopPair.singularChainComplexπOfSubset R A ⊗ₘ
-      𝟙 ((toSSet.obj (TopPair.ofSubset B).snd).chainComplex S))).1 ?_
-  rw [singularChainComplexπ_tensorHom_id_comp_id_tensorHom_chainComplexMap_assoc,
-    singularChainComplexπ_tensorHom_id_shuffleSmallPairFst,
-    shuffle_cokernel_condition_small_snd, comp_zero]
-
 /-- **The shuffle map into the small chains** `C(X, A; R) ⊗ C(Y, B; S) ⟶ C(X × Y; A × Y + X × B)`,
 induced by the shuffle map; followed by the map to `C(X × Y, A × Y ∪ X × B)` it is
 `TopCat.shufflePair`. -/
@@ -493,19 +460,10 @@ def shuffleSmallPair :
     (TopPair.ofSubset A).singularChainComplex R ⊗ (TopPair.ofSubset B).singularChainComplex S ⟶
       ((X ⊗ Y).smallSingularSubcomplex ![fst X Y ⁻¹' A, snd X Y ⁻¹' B]).pair.chainComplex
         (R ⊗ S) :=
-  have hS := shortExact_tensorLeftShortComplex_singularChainComplexShortComplex X Y A B R S
-  hS.gIsCokernel.desc
-    (CokernelCofork.ofπ _ (shuffleSmallPairFst_cokernel_condition X Y A B R S))
-
-/-- On `C(X, A; R) ⊗ C(Y; S)`, the small-chain shuffle map of the pairs is
-`shuffleSmallPairFst`. -/
-@[reassoc]
-theorem id_tensorHom_singularChainComplexπ_shuffleSmallPair :
-    (𝟙 ((TopPair.ofSubset A).singularChainComplex R) ⊗ₘ
-        TopPair.singularChainComplexπOfSubset S B) ≫ shuffleSmallPair X Y A B R S =
-      shuffleSmallPairFst X Y A B R S :=
-  have hS := shortExact_tensorLeftShortComplex_singularChainComplexShortComplex X Y A B R S
-  hS.gIsCokernel.fac _ WalkingParallelPair.one
+  ((TopPair.ofSubset A).shortExact_singularChainComplexShortComplex R).descTensor
+    ((TopPair.ofSubset B).shortExact_singularChainComplexShortComplex S) _
+    (shuffle_cokernel_condition_small_fst X Y A B R S)
+    (shuffle_cokernel_condition_small_snd X Y A B R S)
 
 /-- On `C(X; R) ⊗ C(Y; S)`, the small-chain shuffle map of the pairs is the shuffle map followed by
 the projection to the small chains. -/
@@ -513,10 +471,12 @@ the projection to the small chains. -/
 theorem singularChainComplexπ_tensorHom_singularChainComplexπ_shuffleSmallPair :
     (TopPair.singularChainComplexπOfSubset R A ⊗ₘ TopPair.singularChainComplexπOfSubset S B) ≫
         shuffleSmallPair X Y A B R S =
-      shuffle X Y R S ≫ smallSingularSubcomplexπ ![fst X Y ⁻¹' A, snd X Y ⁻¹' B] (R ⊗ S) := by
-  rw [singularChainComplexπ_tensorHom_singularChainComplexπ_eq_comp, Category.assoc,
-    id_tensorHom_singularChainComplexπ_shuffleSmallPair,
-    singularChainComplexπ_tensorHom_id_shuffleSmallPairFst]
+      shuffle X Y R S ≫ smallSingularSubcomplexπ ![fst X Y ⁻¹' A, snd X Y ⁻¹' B] (R ⊗ S) :=
+  ShortComplex.ShortExact.tensorHom_g_g_descTensor
+    ((TopPair.ofSubset A).shortExact_singularChainComplexShortComplex R)
+    ((TopPair.ofSubset B).shortExact_singularChainComplexShortComplex S) _
+    (shuffle_cokernel_condition_small_fst X Y A B R S)
+    (shuffle_cokernel_condition_small_snd X Y A B R S)
 
 /-- The small-chain shuffle map followed by the map to the relative chains of the union is the
 shuffle map of the pairs. -/
