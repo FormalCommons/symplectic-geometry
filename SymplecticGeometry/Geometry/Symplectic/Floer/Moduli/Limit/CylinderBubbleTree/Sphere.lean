@@ -78,8 +78,6 @@ public section
 open Filter Function MeasureTheory Metric Set Topology TauCeti
 open scoped Manifold OnePoint
 
-open Complex (equivRealProdCLM)
-
 namespace SymplecticGeometry.Floer.Trajectory
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -109,9 +107,10 @@ point `y` with `(y.1, Int.fract y.2) ∉ Z`. There is `η₁ > 0` such that for 
   `1` and point `z`, the mass `m z` and roots that are `SymplecticGeometry.IsConvergentRoot` for
   `z`, so that the energies of its spheres sum to `m z`. It is
   `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsBalanced` for `η`, each of its levels whose map is
-  constant has at least two bubbling points, the sphere of each level `a` with parent `b` has at
-  `∞` the value of the sphere of `b` at the point `T.w a` where `a` is found, and `v y` tends to
-  the sphere of the root at `∞` as `y → z`, `y ≠ z`. -/
+  constant has at least two bubbling points, its spheres are attached
+  (`SymplecticGeometry.Floer.BubbleLevelTree.IsAttached`: the sphere of each level `a` with parent
+  `b` has at `∞` the value of the sphere of `b` at the point `T.w a` where `a` is found), and
+  `v y` tends to the sphere of the root at `∞` as `y → z`, `y ≠ z`. -/
 theorem
     exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_spheres_cylinderMap
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
@@ -154,8 +153,7 @@ theorem
           (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m z),
         T.IsBalanced η ∧
         T.IsStable ∧
-        (∀ ⦃a b : T.ι⦄, T.parent a = some b →
-          T.sphere a ∞ = T.sphere b (equivRealProdCLM.symm (T.w a))) ∧
+        T.IsAttached T.sphere ∧
         Tendsto v (𝓝[≠] z) (𝓝 (T.sphere T.root ∞)) := by
   -- A parametrization of the simplex, parameters of the shifted cylinders in a compact set `C`,
   -- and data uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`.
@@ -220,7 +218,7 @@ theorem
     (fun _ _ _ _ _ _ _ _ _ _ hl hP z' _ ↦ hl.isConvergentRoot hP z')
     (fun _ _ _ _ _ _ _ _ _ _ hl hP ↦ hattz hl hP), hlim, ?_⟩
   obtain ⟨T, hbal, htwo⟩ := hsphz
-  refine ⟨T, hbal, htwo, fun a b hab ↦ ?_, ?_⟩
+  refine ⟨T, hbal, htwo, BubbleLevelTree.isAttached_iff.2 fun a b hab ↦ ?_, ?_⟩
   · exact T.sphere_infty_eq_of_parent_eq_some hab
       (hattz (T.isBubbleLevel b) (T.prop b) _ (T.mapsTo_w b hab)) (hbal.unit a).2
   · -- The root of `T` is a level of the identity rescaling that keeps the mass `m z` up to `η`.
