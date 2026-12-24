@@ -90,8 +90,8 @@ theorem extend_ofStableMap {A' : Finset (Datum I M g n)} (h : A' ⊆ A) :
         (fun γ _ ↦ φ γ) =
       ofStableMap x A hT m' hm₁ hm₂ b φ := by
   refine ext ((extend_toSmoothNodalMap ..).trans (ofStableMap_toSmoothNodalMap ..).symm)
-    ((extend_p ..).trans (ofStableMap_p ..).symm) (funext fun γ ↦ ?_) (fun γ ↦ ?_)
-    (funext fun γ ↦ ?_) (fun γ ↦ ?_) <;> by_cases hγ : γ.val ∈ A'
+    ((extend_p ..).trans (ofStableMap_p ..).symm) (funext fun γ ↦ ?_) (fun γ ↦ ?_) <;>
+    by_cases hγ : γ.val ∈ A'
   -- `rw` cannot find the extension in these goals, whose hypotheses on it match the stated
   -- ones only up to `ofStableMap_curve` and `ofStableMap_u`, so its projection lemmas are
   -- applied with `Eq.trans` and `HEq.trans`.
@@ -99,18 +99,12 @@ theorem extend_ofStableMap {A' : Finset (Datum I M g n)} (h : A' ⊆ A) :
     rw [ofStableMap_e, ofStableMap_e]
   · refine (extend_e_of_notMem _ _ _ _ _ _ _ _ γ hγ).trans ?_
     rw [ofStableMap_e]
-  · refine heq_of_eq ((extend_marking_of_mem _ _ _ _ _ _ _ _ γ hγ).trans ?_)
-    rw [ofStableMap_marking, ofStableMap_marking]
-  · refine heq_of_eq ((extend_marking_of_notMem _ _ _ _ _ _ _ _ γ hγ).trans ?_)
-    rw [ofStableMap_marking]
-  · refine (extend_b_of_mem _ _ _ _ _ _ _ _ γ hγ).trans ?_
-    rw [ofStableMap_b, ofStableMap_b]
-  · refine (extend_b_of_notMem _ _ _ _ _ _ _ _ γ hγ).trans ?_
-    rw [ofStableMap_b]
-  · refine (extend_φ_of_mem _ _ _ _ _ _ _ _ γ hγ).trans (heq_of_eq ?_)
-    rw [ofStableMap_φ, ofStableMap_φ]
-  · refine (extend_φ_of_notMem _ _ _ _ _ _ _ _ γ hγ).trans (heq_of_eq ?_)
-    rw [ofStableMap_φ]
+  -- At the data, both presentations are given by `m'`, `b` and `φ`; they are over the curves of
+  -- the two thickened maps, both that of `x` by definition (`ofStableMap_curve`).
+  · exact heq_of_eq ((extend_presentation_of_mem _ _ _ _ _ _ _ _ γ hγ).trans
+      ((ofStableMap_presentation ..).trans (ofStableMap_presentation ..).symm))
+  · exact heq_of_eq ((extend_presentation_of_notMem _ _ _ _ _ _ _ _ γ hγ).trans
+      (ofStableMap_presentation ..).symm)
 
 /-- **Extending the thickened map of a stable map for no data**, by markings, points and
 isomorphisms at the data of `A`, gives the thickened map of `x` for `A`: the case `A' = ∅` of

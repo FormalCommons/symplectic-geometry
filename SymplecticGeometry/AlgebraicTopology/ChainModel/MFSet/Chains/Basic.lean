@@ -786,15 +786,15 @@ theorem chainsXIso_def (n : ℕ) :
 
 /-- The extension of scalars to `R` of a `ℤ`-linear map `φ` between modules of chains over `ℤ`,
 read through `SymplecticGeometry.MFSet.chainsXIso`, is the base change of `φ` to `R`. -/
-theorem extendScalars_map_chainsXIso_inv {X' : Type v} [TopologicalSpace X'] {m n : ℕ}
-    (φ : Y.intChains X m →ₗ[ℤ] Y.intChains X' n) (x : R ⊗[ℤ] Y.intChains X m) :
+theorem extendScalars_map_chainsXIso_inv {Z : MFSet.{u}} {X' : Type v} [TopologicalSpace X']
+    {m n : ℕ} (φ : Y.intChains X m →ₗ[ℤ] Z.intChains X' n) (x : R ⊗[ℤ] Y.intChains X m) :
     ((ModuleCat.extendScalars (algebraMap ℤ R)).map (ModuleCat.ofHom φ)).hom
         ((Y.chainsXIso X R m).inv x) =
-      (Y.chainsXIso X' R n).inv (φ.baseChange R x) := by
+      (Z.chainsXIso X' R n).inv (φ.baseChange R x) := by
   rw [chainsXIso_def, chainsXIso_def]
   exact (LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
     (ModuleCat.extendScalarsAlgebraMapIso_inv_naturality (S := R)
-      (ModuleCat.ofHom φ : ModuleCat.of ℤ (Y.intChains X m) ⟶ ModuleCat.of ℤ (Y.intChains X' n))))
+      (ModuleCat.ofHom φ : ModuleCat.of ℤ (Y.intChains X m) ⟶ ModuleCat.of ℤ (Z.intChains X' n))))
     x).symm
 
 /-- The differential of the chains over `R`, read through `SymplecticGeometry.MFSet.chainsXIso`,

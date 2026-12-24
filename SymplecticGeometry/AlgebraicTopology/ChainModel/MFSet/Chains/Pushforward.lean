@@ -51,6 +51,8 @@ complexes of `R`-modules, and these maps commute with those induced by continuou
   `SymplecticGeometry.MFSet.chainsPushforward_comp`: the map of chains over `R` induced by a
   morphism of MF-sets on the summand of a generator, and its functoriality; on elements, see
   `SymplecticGeometry.MFSet.chainsPushforward_f_chainsLof_apply`.
+* `SymplecticGeometry.MFSet.chainsPushforward_f_chainsXIso_inv`: the map of chains over `R`
+  induced by a morphism of MF-sets is the base change of the map over `ℤ`.
 * `SymplecticGeometry.MFSet.chainsMap_comp_chainsPushforward`: the maps of chains induced by
   morphisms of MF-sets are natural in continuous maps of the space.
 
@@ -443,6 +445,14 @@ theorem chainsPushforward_f_chainsLof_apply (f : Y ⟶ Z) {n : ℕ} (g : Y.Gener
         ((PLCell.Iso.orientationEquiv (f.iso g.idx)
           (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R x) :=
   LinearMap.congr_fun (chainsPushforward_f_chainsLof R f g) x
+
+/-- The map of chains over `R` induced by a morphism of MF-sets `f`, read through
+`SymplecticGeometry.MFSet.chainsXIso`, is the base change of the map of chains over `ℤ`. -/
+theorem chainsPushforward_f_chainsXIso_inv (f : Y ⟶ Z) (n : ℕ) (x : R ⊗[ℤ] Y.intChains X n) :
+    ((chainsPushforward X R f).f n).hom ((Y.chainsXIso X R n).inv x) =
+      (Z.chainsXIso X R n).inv ((intChainsPushforward f n).baseChange R x) := by
+  rw [chainsPushforward_f]
+  exact extendScalars_map_chainsXIso_inv _ x
 
 variable (Y X R) in
 /-- The map of chains over `R` induced by the identity of an MF-set is the identity. -/
