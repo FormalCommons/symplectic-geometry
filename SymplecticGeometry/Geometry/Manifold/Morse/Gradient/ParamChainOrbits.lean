@@ -81,9 +81,7 @@ theorem eq_of_mem_chainOrbits_of_apply_eq_of_mem_pieceChains (hΦ : D.ReadsFlow)
   -- Both points lie on the orbits of the chain with its broken ends replaced, which runs along a
   -- broken trajectory from `xs'` to `ye'`.
   have hT := D.followsFlow_of_mem_pieceChains hc
-  obtain ⟨hĉT, hĉpiece, hĉp, hĉr⟩ := hrun.replaceEnds_spec hΦ hT
-    (by simpa using hcrit 0) (by simpa using hcrit (Fin.last n))
-  exact D.eq_of_mem_chainOrbits_of_apply_eq hĉT (fun j ↦ hcrit j) hĉpiece hĉp hĉr hvc
+  exact D.eq_of_mem_chainOrbits_of_apply_eq (hrun.replaceEnds_spec hΦ hT hcrit) hvc
     (D.mem_chainOrbits_replaceEnds_of_followsFlow hT hrun.entrance_zero_mem_stableSet
       hrun.exit_last_mem_unstableSet hm (by rwa [hfm]))
     (D.mem_chainOrbits_replaceEnds_of_followsFlow hT hrun.entrance_zero_mem_stableSet
