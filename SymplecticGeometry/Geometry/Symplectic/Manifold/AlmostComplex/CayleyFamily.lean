@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Symplectic.Floer.Chart
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Cayley.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Chart
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Tames
 import SymplecticGeometry.Topology.VectorBundle.Cayley
 import TauCeti.Algebra.Algebra.NatCast
@@ -62,18 +63,18 @@ expressions of `η z` are smooth on every chart target, so `η z` is a smooth se
 `TauCeti.ContMDiffAlmostComplexStructure.cayleyParam` gives the structure; off `S` the family is
 `J₀`.
 
-Pointwise, the square of a smooth almost complex structure in the ring of endomorphisms of a
-tangent space is `-1` (`TauCeti.SmoothAlmostComplexStructure.toEndomorphism_mul_self`), and the
-Cayley parametrization inverts the Cayley coordinate at every point where `J₀ + J` is invertible
-(`TauCeti.SmoothAlmostComplexStructure.cayleyParam_cayleyCoord_toEndomorphism`). These are the
-pointwise forms of Tau Ceti's `TauCeti.ContMDiffAlmostComplexStructure.toEndomorphism_mul_self`
-and `TauCeti.ContMDiffAlmostComplexStructure.cayleyParam_cayleyCoord`, with the same proofs.
+Pointwise, the Cayley parametrization inverts the Cayley coordinate at every point where
+`J₀ + J` is invertible
+(`TauCeti.SmoothAlmostComplexStructure.cayleyParam_cayleyCoord_toEndomorphism`), by the identity
+`J x * J x = -1` (`TauCeti.SmoothAlmostComplexStructure.toEndomorphism_mul_self`, in
+`SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Basic`). This is the pointwise form
+of Tau Ceti's `TauCeti.ContMDiffAlmostComplexStructure.cayleyParam_cayleyCoord`, with the same
+proof.
 
 ## Main results
 
-* `TauCeti.SmoothAlmostComplexStructure.toEndomorphism_mul_self`,
-  `TauCeti.SmoothAlmostComplexStructure.cayleyParam_cayleyCoord_toEndomorphism`: `J x * J x = -1`,
-  and the Cayley parametrization relative to `J₀ x` of the Cayley coordinate of `J x` is `J x`.
+* `TauCeti.SmoothAlmostComplexStructure.cayleyParam_cayleyCoord_toEndomorphism`: the Cayley
+  parametrization relative to `J₀ x` of the Cayley coordinate of `J x` is `J x`.
 * `TauCeti.Floer.contDiffOn_inCoordinates_cayleyCoord`: the Cayley coordinate of a family that is
   smooth in the charts of `M` is smooth in the same charts, wherever `J₀ + J z` is invertible.
 * `TauCeti.Floer.contDiffOn_almostComplexInChartAt_of_cayleyParam`: conversely, a family whose
@@ -114,15 +115,6 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [IsManifold I (⊤ : ℕ∞) M]
 
 namespace SmoothAlmostComplexStructure
-
-omit [FiniteDimensional ℝ E] in
-/-- The defining identity `J² = -1` of a smooth almost complex structure, as a product in the ring
-of endomorphisms of the tangent space at `x`. -/
-@[simp]
-theorem toEndomorphism_mul_self (J : SmoothAlmostComplexStructure I M) (x : M) :
-    J.toEndomorphism x * J.toEndomorphism x = -1 := by
-  rw [ContinuousLinearMap.mul_def, ContinuousLinearMap.one_def]
-  exact J.square_neg x
 
 omit [FiniteDimensional ℝ E] in
 /-- **The Cayley parametrization inverts the Cayley coordinate, pointwise.** If

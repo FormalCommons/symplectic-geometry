@@ -19,7 +19,7 @@ homeomorphism is the product of those of `f` and `g`
 (`SymplecticGeometry.OrderedTriangulation.PLHomeomorph.prod`), and its map of the indices of
 the strata is `OrderIso.prodCongr`, so it sends the stratum of `(s, t)` to that of
 `(f s, g t)`. The product is compatible with identities, inverses and composition, and the
-simp lemmas give the coordinates of the image of a point and of an index.
+simp lemmas give the image of a point as a pair and the coordinates of the image of an index.
 
 The isomorphisms `SymplecticGeometry.PLCell.faceProdIso` between faces of products and products
 of faces are compatible with the identifications of faces of cells, with products of
@@ -53,11 +53,14 @@ needs [Pardon2016, §8.7.1].
 * `SymplecticGeometry.PLCell.Iso.prod_face_comp_faceProdIso`: naturality of `faceProdIso` in
   isomorphisms of cells.
 * `SymplecticGeometry.PLCell.prodComm_face_comp_faceProdIso`,
-  `SymplecticGeometry.PLCell.prodAssoc_face_comp_faceProdIso`: faces of the symmetry and of the
-  associator, read through `faceProdIso`, are the symmetry and the associator of the faces.
+  `SymplecticGeometry.PLCell.prodAssoc_face_comp_faceProdIso`,
+  `SymplecticGeometry.PLCell.inv_prodAssoc_face_comp_faceProdIso`: faces of the symmetry, of the
+  associator and of its inverse, read through `faceProdIso`, are the symmetry, the associator and
+  its inverse on the faces.
 * `SymplecticGeometry.PLCell.prod_prod_comp_prodAssoc`,
-  `SymplecticGeometry.PLCell.prod_comp_prodComm`: naturality of the associator and of the
-  symmetry in isomorphisms of cells.
+  `SymplecticGeometry.PLCell.prod_prod_comp_inv_prodAssoc`,
+  `SymplecticGeometry.PLCell.prod_comp_prodComm`: naturality of the associator, of its inverse and
+  of the symmetry in isomorphisms of cells.
 * `SymplecticGeometry.PLCell.prodComm_comp_prodComm`: the symmetry is its own inverse.
 * `SymplecticGeometry.PLCell.prodAssoc_pentagon`,
   `SymplecticGeometry.PLCell.prodComm_hexagon_forward`,
@@ -107,12 +110,13 @@ theorem prod_toPLHomeomorph (f : X ⟶ X') (g : Y ⟶ Y') :
 -- `prod_idxIso` is not `@[simp]`: after it, Mathlib's simp lemmas on `OrderIso.prodCongr` do not
 -- apply at `(X.prod Y).Idx`, as for `prodComm_idxIso` in `Cell/Prod/Basic.lean`. `coe_prod` is not
 -- `@[simp]` either: `simp` rewrites the inner `f.prod g p` first, and the outer map is then left
--- facing `Prod.map f g p`, so `IsIso.hom_inv_id_apply` no longer applies. The `@[simp]` lemmas
--- below give the coordinates of the images instead, and `inv_prod`, `prod_comp` and `prod_id`
+-- facing `Prod.map f g p`, so `IsIso.hom_inv_id_apply` no longer applies. The `@[simp]` lemma
+-- `hom_prod_apply` gives the image of a point instead, and `inv_prod`, `prod_comp` and `prod_id`
 -- bring inverses, composites and identities of products to products of inverses, of composites and
--- of identities. Since `inv_prod` fires before `IsIso.hom_inv_id_apply` can, the round trips
--- through a product and its inverse close by `prod_inv_apply_prod_apply`,
--- `prod_apply_prod_inv_apply` and their `∘` forms, stated with the product of the inverses.
+-- of identities. With `hom_prod_apply`, `simp` proves `prod_apply_mk`, `fst_prod_apply`,
+-- `snd_prod_apply`, and the round trips `prod_inv_apply_prod_apply` and
+-- `prod_apply_prod_inv_apply` through a product and the product of the inverses, so these are not
+-- `@[simp]`; they stay for use by name. The `∘` forms of the round trips are `@[simp]`.
 
 theorem prod_idxIso (f : X ⟶ X') (g : Y ⟶ Y') :
     (f.prod g).idxIso = f.idxIso.prodCongr g.idxIso :=
@@ -124,21 +128,25 @@ theorem coe_prod (f : X ⟶ X') (g : Y ⟶ Y') : ⇑(f.prod g) = Prod.map f g :=
 
 /-- The product of isomorphisms of cells at a pair: `f.prod g (x, y) = (f x, g y)`, the analogue of
 `Equiv.prodCongr_apply`. -/
-@[simp]
 theorem prod_apply_mk (f : X ⟶ X') (g : Y ⟶ Y') (x : X) (y : Y) :
     f.prod g (x, y) = (f x, g y) := by
   rw [coe_prod]
   exact Prod.map_apply f g x y
 
-@[simp]
 theorem fst_prod_apply (f : X ⟶ X') (g : Y ⟶ Y') (p : X.prod Y) : (f.prod g p).1 = f p.1 := by
   rw [coe_prod]
   exact Prod.map_fst f g p
 
-@[simp]
 theorem snd_prod_apply (f : X ⟶ X') (g : Y ⟶ Y') (p : X.prod Y) : (f.prod g p).2 = g p.2 := by
   rw [coe_prod]
   exact Prod.map_snd f g p
+
+/-- The product of isomorphisms of cells `f : X ⟶ X'` and `g : Y ⟶ Y'` sends `p` to
+`(f p.1, g p.2)`, the analogue of `ContinuousAffineEquiv.prodCongr_apply`. -/
+@[simp]
+theorem hom_prod_apply (f : X ⟶ X') (g : Y ⟶ Y') (p : X.prod Y) :
+    f.prod g p = (f p.1, g p.2) :=
+  Prod.ext (fst_prod_apply f g p) (snd_prod_apply f g p)
 
 @[simp]
 theorem fst_prod_idxIso_apply (f : X ⟶ X') (g : Y ⟶ Y') (s : (X.prod Y).Idx) :
@@ -169,7 +177,6 @@ theorem inv_prod (f : X ⟶ X') (g : Y ⟶ Y') :
 
 /-- The product of the inverses `Iso.prod (inv f) (inv g)` maps the image of `p` under
 `Iso.prod f g` back to `p`. -/
-@[simp]
 theorem prod_inv_apply_prod_apply (f : X ⟶ X') (g : Y ⟶ Y') (p : X.prod Y) :
     Iso.prod (inv f) (inv g) (Iso.prod f g p) = p :=
   Prod.ext ((fst_prod_apply _ _ _).trans <| (congrArg _ (fst_prod_apply f g p)).trans <|
@@ -179,7 +186,6 @@ theorem prod_inv_apply_prod_apply (f : X ⟶ X') (g : Y ⟶ Y') (p : X.prod Y) :
 
 /-- The product `Iso.prod f g` maps the image of `q` under the product of the inverses
 `Iso.prod (inv f) (inv g)` back to `q`. -/
-@[simp]
 theorem prod_apply_prod_inv_apply (f : X ⟶ X') (g : Y ⟶ Y') (q : X'.prod Y') :
     Iso.prod f g (Iso.prod (inv f) (inv g) q) = q :=
   Prod.ext ((fst_prod_apply _ _ _).trans <| (congrArg _ (fst_prod_apply _ _ q)).trans <|
@@ -330,6 +336,27 @@ theorem prodAssoc_face_comp_faceProdIso (s : X.Idx) (t : Y.Idx) (r : Z.Idx) :
     Prod.ext (Subtype.ext ?_) (Prod.ext (Subtype.ext ?_) (Subtype.ext ?_))
   all_goals simp
 
+/-- The face of the inverse of the associator `prodAssoc X Y Z` at `(s, (t, r))`, read through
+`faceProdIso` twice on both sides (and the isomorphism `eqToHom` between the faces of
+`(X.prod Y).prod Z` at `(inv (prodAssoc X Y Z)).idxIso (s, (t, r))` and at `((s, t), r)`), is the
+inverse of the associator of the faces. -/
+@[reassoc]
+theorem inv_prodAssoc_face_comp_faceProdIso (s : X.Idx) (t : Y.Idx) (r : Z.Idx) :
+    (inv (prodAssoc X Y Z)).face ((s, ((t, r) : (Y.prod Z).Idx)) : (X.prod (Y.prod Z)).Idx) ≫
+        eqToHom (congrArg ((X.prod Y).prod Z).face
+          ((DFunLike.congr_fun (inv_idxIso (prodAssoc X Y Z)) _).trans
+            (prodAssoc_idxIso_symm_apply_mk s t r))) ≫
+        faceProdIso (X.prod Y) Z ((s, t) : (X.prod Y).Idx) r ≫
+        Iso.prod (faceProdIso X Y s t) (𝟙 (Z.face r)) =
+      faceProdIso X (Y.prod Z) s ((t, r) : (Y.prod Z).Idx) ≫
+        Iso.prod (𝟙 (X.face s)) (faceProdIso Y Z t r) ≫
+        inv (prodAssoc (X.face s) (Y.face t) (Z.face r)) := by
+  refine ConcreteCategory.hom_ext _ _ fun p =>
+    Prod.ext (Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)) (Subtype.ext ?_)
+  all_goals simp [eqToHom_face_apply_coe
+    ((DFunLike.congr_fun (inv_idxIso (prodAssoc X Y Z)) _).trans
+      (prodAssoc_idxIso_symm_apply_mk s t r))]
+
 end FaceProd
 
 /-! ### Naturality, pentagon and hexagons of the symmetry and the associator -/
@@ -340,23 +367,20 @@ open CategoryTheory
 
 variable {X X' Y Y' Z Z' : PLCell.{u}}
 
-/-- The product of isomorphisms of cells `f : X ⟶ X'` and `g : Y ⟶ Y'`, as a morphism of the
-groupoid of cells, sends `p` to `(f p.1, g p.2)`. This is `Iso.fst_prod_apply` and
-`Iso.snd_prod_apply` with the points of the product and of its factors read through
-`ConcreteCategory.hom`, so that `simp` can compute the points of composites of products in the
-groupoid. -/
-@[simp]
-theorem Iso.hom_prod_apply (f : X ⟶ X') (g : Y ⟶ Y') (p : X.prod Y) :
-    ConcreteCategory.hom (C := PLCell) (X := X.prod Y) (Y := X'.prod Y') (Iso.prod f g) p =
-      (f p.1, g p.2) :=
-  Prod.ext (Iso.fst_prod_apply f g p) (Iso.snd_prod_apply f g p)
-
 /-- **Naturality of the associator** of cells in isomorphisms of cells: for `f : X ⟶ X'`,
 `g : Y ⟶ Y'` and `h : Z ⟶ Z'`, `((f × g) × h) ≫ α = α ≫ (f × (g × h))`. -/
 @[reassoc]
 theorem prod_prod_comp_prodAssoc (f : X ⟶ X') (g : Y ⟶ Y') (h : Z ⟶ Z') :
     Iso.prod (Iso.prod f g) h ≫ prodAssoc X' Y' Z' =
       prodAssoc X Y Z ≫ Iso.prod f (Iso.prod g h) :=
+  ConcreteCategory.hom_ext _ _ fun p => by simp
+
+/-- Naturality of the inverse of the associator of cells in isomorphisms of cells: for
+`f : X ⟶ X'`, `g : Y ⟶ Y'` and `h : Z ⟶ Z'`, `(f × (g × h)) ≫ α⁻¹ = α⁻¹ ≫ ((f × g) × h)`. -/
+@[reassoc]
+theorem prod_prod_comp_inv_prodAssoc (f : X ⟶ X') (g : Y ⟶ Y') (h : Z ⟶ Z') :
+    Iso.prod f (Iso.prod g h) ≫ inv (prodAssoc X' Y' Z') =
+      inv (prodAssoc X Y Z) ≫ Iso.prod (Iso.prod f g) h :=
   ConcreteCategory.hom_ext _ _ fun p => by simp
 
 /-- **Naturality of the symmetry** of cells in isomorphisms of cells: for `f : X ⟶ X'` and

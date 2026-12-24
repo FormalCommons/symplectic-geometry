@@ -320,29 +320,29 @@ theorem regLocusSplitTraceToRegLocusSlice_mem_interior_iff (y : 𝒜.regLocusSpl
 /-- **The second step of the split coordinate on the common trace.** For `I ⊆ J ⊆ K`, write `h`
 for the split normal coordinate `L ∘ s_(K ∖ I)` of `C_IK`. With the first slice charted by
 `h.isNormalCoordinate_fstSlice.chartedSpace` and the common trace by
-`isNormalCoordinate_fstSlice_regLocusSplitTrace`, the second component of `L ∘ s_(K ∖ I)` on the
-common trace is a normal coordinate of the preimage of the second slice `h.sndSlice` under
-`regLocusSplitTraceToFstSlice`, for the model `𝓘(ℝ, E_(J ∖ I)).prod` of that of `X_I^reg` and the
-model of `X_I^reg`. -/
+`isNormalCoordinate_fstSlice_regLocusSplitTrace`, the second component `ν` of `L ∘ s_(K ∖ I)` on
+the first slice, composed with `g₁ = regLocusSplitTraceToFstSlice`, is a normal coordinate of
+`g₁⁻¹(h.sndSlice)`, for the model `𝓘(ℝ, E_(J ∖ I)).prod` of that of `X_I^reg` and the model of
+`X_I^reg`. It has the form `ν ∘ g₁` that `IsNormalCoordinate.comp` gives. -/
 theorem isNormalCoordinate_sndSlice_regLocusSplitTrace :
     letI := 𝒜.regLocusChartedSpace K
+    let h := 𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK
     letI := (𝒜.isNormalCoordinate_fstSlice_regLocusSplitTrace hIJ hJK).chartedSpace
     IsNormalCoordinate
       (𝓘(ℝ, ((α : ↥(J \ I)) → E α)).prod (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)))
       (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
-      (fun y : 𝒜.regLocusSplitTrace hIJ hJK ↦
-        (LinearEquiv.piFinsetSdiffSdiff ℝ E hIJ hJK
-          (kuranishiSdiff 𝒜.kuranishi I K
-            (((y : 𝒜.regLocusSplitDomain hIJ hJK) : 𝒜.regLocus K) : T K))).2)
-      (𝒜.regLocusSplitTraceToFstSlice hIJ hJK ⁻¹'
-        (𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK).sndSlice) := by
+      ((fun x : h.fstSlice ↦
+          (LinearEquiv.piFinsetSdiffSdiff ℝ E hIJ hJK
+            (kuranishiSdiff 𝒜.kuranishi I K ((x : 𝒜.regLocus K) : T K))).2) ∘
+        𝒜.regLocusSplitTraceToFstSlice hIJ hJK)
+      (𝒜.regLocusSplitTraceToFstSlice hIJ hJK ⁻¹' h.sndSlice) := by
   let := 𝒜.regLocusChartedSpace K
   let h := 𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK
   let := h.isNormalCoordinate_fstSlice.chartedSpace
   let := (𝒜.isNormalCoordinate_fstSlice_regLocusSplitTrace hIJ hJK).chartedSpace
-  simpa only [Function.comp_def, coe_regLocusSplitTraceToFstSlice_apply] using
-    h.isNormalCoordinate_sndSlice.comp (𝒜.isLocalHomeomorph_regLocusSplitTraceToFstSlice hIJ hJK)
-      (𝒜.regLocusSplitTraceToFstSlice_mem_interior_iff hIJ hJK)
+  exact h.isNormalCoordinate_sndSlice.comp
+    (𝒜.isLocalHomeomorph_regLocusSplitTraceToFstSlice hIJ hJK)
+    (𝒜.regLocusSplitTraceToFstSlice_mem_interior_iff hIJ hJK)
 
 /-- **`s_(J ∖ I) ∘ ψ_JK` on the common trace.** For `I ⊆ J ⊆ K`, with `C_JK` charted by
 `isNormalCoordinate_regLocusSlice hJK` and the common trace by
@@ -370,16 +370,20 @@ theorem isNormalCoordinate_regLocusSliceFootprint_regLocusSplitTrace :
 
 /-- **The two second-step normal coordinates have the same function.** For `I ⊆ J ⊆ K`, the
 function `s_(J ∖ I) ∘ ψ_JK ∘ g₂` of `isNormalCoordinate_regLocusSliceFootprint_regLocusSplitTrace`
-is the function of `isNormalCoordinate_sndSlice_regLocusSplitTrace`, the component along
-`E_(J ∖ I)` of `s_(K ∖ I)` on the common trace (`kuranishiSdiff_regLocusSliceFootprint_eq_snd`). -/
+is the function `ν ∘ g₁` of `isNormalCoordinate_sndSlice_regLocusSplitTrace`, the component along
+`E_(J ∖ I)` of `s_(K ∖ I)` on the first slice composed with `g₁ = regLocusSplitTraceToFstSlice`
+(`kuranishiSdiff_regLocusSliceFootprint_eq_snd`). -/
 theorem kuranishiSdiff_regLocusSliceFootprint_comp_regLocusSplitTraceToRegLocusSlice :
+    letI := 𝒜.regLocusChartedSpace K
     (fun y : 𝒜.regLocusSplitTrace hIJ hJK ↦ kuranishiSdiff 𝒜.kuranishi I J
         (𝒜.regLocusSliceFootprint hJK (𝒜.regLocusSplitTraceToRegLocusSlice hIJ hJK y) : T J)) =
-      fun y : 𝒜.regLocusSplitTrace hIJ hJK ↦ (LinearEquiv.piFinsetSdiffSdiff ℝ E hIJ hJK
-        (kuranishiSdiff 𝒜.kuranishi I K
-          (((y : 𝒜.regLocusSplitDomain hIJ hJK) : 𝒜.regLocus K) : T K))).2 :=
+      (fun x : (𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK).fstSlice ↦
+          (LinearEquiv.piFinsetSdiffSdiff ℝ E hIJ hJK
+            (kuranishiSdiff 𝒜.kuranishi I K ((x : 𝒜.regLocus K) : T K))).2) ∘
+        𝒜.regLocusSplitTraceToFstSlice hIJ hJK :=
   funext fun y ↦ by
-    rw [kuranishiSdiff_regLocusSliceFootprint_eq_snd, coe_regLocusSplitTraceToRegLocusSlice_apply]
+    rw [kuranishiSdiff_regLocusSliceFootprint_eq_snd, coe_regLocusSplitTraceToRegLocusSlice_apply,
+      Function.comp_apply, coe_regLocusSplitTraceToFstSlice_apply]
 
 /-- The preimage of the second slice of the split normal coordinate of `C_IK` under the map to
 the first slice is the set of points of the common trace that lie in `C_IK`. -/

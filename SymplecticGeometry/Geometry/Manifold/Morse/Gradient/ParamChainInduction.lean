@@ -60,6 +60,12 @@ by the step.
   steps between them that produced it come with what
   `BoxChainData.IsSuccChart.exists_eq_negGradientFlow_snoc_of_mem_nhds` asks of them, apart from
   the reading of the flow, which follows from that of `D`; so that lemma applies at every box.
+* `SymplecticGeometry.BoxChainData.IsGluingTower.exists_forall_mem_of_mem_paramChains`:
+  there are neighbourhoods of the points at which the steps of the induction enter the boxes
+  `1, …, k` such that the member map of a chart of the induction sends into its set of members
+  every chain whose entrance points into these boxes lie in them and whose entrance point into
+  box `0` has its stable reading in the base set; `HasChainExitGraphs.apply_eq` gives this
+  only on the values of the chart.
 
 ## Main definitions
 
@@ -497,46 +503,56 @@ structure IsGluingChart
 
 variable (D) in
 /-- **The charts of the induction through the boxes, each the step from the one before.** For a
-broken trajectory with points `x j`, `D.IsGluingTower x ρ₀ r T Γ k a S G P A m μ γ h T₀` says
-that the chart `P` through the first `k + 1` boxes, for the data `D` with entrance radii `ρ₀`,
-radii `r` and transition times `T`, is reached from the chart of `D` at box `0` by steps through
-the boxes `1, …, k`:
-* at box `0`, it is a chart of `D` with the properties of `BoxChainData.IsGluingChart`;
+broken trajectory with points `x j`, `D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀`
+says that the chart `P` through the first `k + 1` boxes, for the data `D` with entrance radii
+`ρ₀`, radii `r` and transition times `T`, is reached from the chart of `D` at box `0` by steps
+through the boxes `1, …, k`, where the step through box `j + 1` starts from the exit point `w j`
+of box `j`:
+* at box `0`, it is a chart of `D` over a set `S₀` of stable vectors of box `0` with the
+  properties of `BoxChainData.IsGluingChart`, with members in `S₀`, the member map `m` the
+  projection to the stable vector and the member map `μ` the stable reading of the entrance
+  point into box `0`;
 * from a chart through the first `k + 1` boxes, an exit vector `z` of box `k` with `‖z‖ < r k`
-  whose point lies on the orbit through `x k`, and a step from that chart through box `k + 1`
+  whose point lies on the orbit through `x k`, recorded as `w k`, and a step from that chart
+  through box `k + 1`
   (`BoxChainData.IsSuccChart`), with entrance radius `ρ₂ ∈ (0, r')`, radius `r' ≤ D.r (k + 1)`
   and transition time `T'` at box `k + 1`, `0 < a' ≤ a`, `ε' > 0` and the parameters
-  `S × (closedBall 0 δ₁' ∩ H)` for a subspace `H` of a finite-dimensional slice space, such
-  that the flow of box `k + 1` is a flow on its box of radius `r'` forward and backward in time,
-  the chart of box `k + 1` reads that box, and the slice coordinate `pr ∘ readStable` of box
-  `k + 1` is `C¹` at the entrance point `x₁` of the orbit of `z` into box `k + 1`, with value
-  in `H` there and its derivative along `-∇f` spanning a line complementary to `H`, the chart
-  `P'` of the step is the chart through the first `k + 2` boxes, with the discs `Γ` updated at
-  box `k + 1` by the discs of the step, the parameters, cube size, members, discs and exit
-  graphs of the step, and the fields `ρ₀`, `r`, `T` updated at box `k + 1` by `ρ₂`, `r'`, `T'`.
+  `S × (closedBall 0 δ₁' ∩ H)`, `δ₁' > 0`, for a subspace `H` of a finite-dimensional slice
+  space, such that the flow of box `k + 1` is a flow on its box of radius `r'` forward and
+  backward in time, the chart of box `k + 1` reads that box, and the slice coordinate
+  `pr ∘ readStable` of box `k + 1` is `C¹` at the entrance point `x₁` of the orbit of `z` into
+  box `k + 1`, vanishes there, and has its derivative along `-∇f` spanning a line complementary
+  to `H`, the chart `P'` of the step is the chart through the first `k + 2` boxes, with the
+  discs `Γ` updated at box `k + 1` by the discs of the step, the parameters, cube size,
+  members, discs and exit graphs of the step, and the fields `ρ₀`, `r`, `T` updated at box
+  `k + 1` by `ρ₂`, `r'`, `T'`.
 
 So the charts at the levels below `k` and the steps between them are those that produced `P`, and
 each step provides the hypotheses of
 `BoxChainData.IsSuccChart.exists_eq_negGradientFlow_snoc_of_mem_nhds` on its chart, its step and
 its box `k + 1`, except the reading of the flow by the updated data. -/
-inductive IsGluingTower (x : ℕ → M) : ∀ (_ _ _ : ℕ → ℝ)
+inductive IsGluingTower (x : ℕ → M) (S₀ : Set (D.B 0).stable) : ∀ (_ : ℕ → M) (_ _ _ : ℕ → ℝ)
     (_ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable)
     (k : ℕ) (_ : ℝ) {Y : Type u} [TopologicalSpace Y] (_ : Set Y) (_ : Set (Chains M (k + 1)))
     (_ : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)) {X : Type u}
     [TopologicalSpace X] (_ : Set X) (_ : (Fin (k + 1) → ℝ) × Y → X) (_ : Chains M (k + 1) → X)
     (_ : X → (D.B k).unstable → (D.B k).stable) (_ : X → ℝ → (D.B k).unstable → (D.B k).stable)
     (_ : ℝ), Prop
-  /-- At box `0`, a chart of `D` with the properties of `BoxChainData.IsGluingChart`. -/
-  | zero {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable}
-      {a : ℝ} {Y : Type u} [TopologicalSpace Y] {S : Set Y} {G : Set (Chains M (0 + 1))}
-      {P : (Fin (0 + 1) → ℝ) × Y × (D.B 0).unstable → Chains M (0 + 1)} {X : Type u}
-      [TopologicalSpace X] {A : Set X} {m : (Fin (0 + 1) → ℝ) × Y → X}
-      {μ : Chains M (0 + 1) → X} {γ : X → (D.B 0).unstable → (D.B 0).stable}
-      {h : X → ℝ → (D.B 0).unstable → (D.B 0).stable} {T₀ : ℝ}
-      (hgc : D.IsGluingChart Γ 0 a S G P A m μ γ h T₀) :
-      IsGluingTower x D.ρ₀ D.r D.T Γ 0 a S G P A m μ γ h T₀
+  /-- At box `0`, a chart of `D` over the set `S₀` of stable vectors of box `0` with the
+  properties of `BoxChainData.IsGluingChart`, whose members are the stable readings of the
+  entrance points of the chains into box `0`. -/
+  | zero {w : ℕ → M}
+      {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable}
+      {a : ℝ} {G : Set (Chains M (0 + 1))}
+      {P : (Fin (0 + 1) → ℝ) × (D.B 0).stable × (D.B 0).unstable → Chains M (0 + 1)}
+      {γ : (D.B 0).stable → (D.B 0).unstable → (D.B 0).stable}
+      {h : (D.B 0).stable → ℝ → (D.B 0).unstable → (D.B 0).stable} {T₀ : ℝ}
+      (hgc : D.IsGluingChart Γ 0 a S₀ G P S₀ (fun q ↦ q.2)
+        (fun c ↦ (D.B 0).readStable (c.2.2 0).1) γ h T₀) :
+      IsGluingTower x S₀ w D.ρ₀ D.r D.T Γ 0 a S₀ G P S₀ (fun q ↦ q.2)
+        (fun c ↦ (D.B 0).readStable (c.2.2 0).1) γ h T₀
   /-- The step through box `k + 1` from a chart through the first `k + 1` boxes. -/
-  | succ {ρ₀ r T : ℕ → ℝ}
+  | succ {w : ℕ → M} {ρ₀ r T : ℕ → ℝ}
       {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable}
       {k : ℕ} {a : ℝ} {Y : Type u} [TopologicalSpace Y] {S : Set Y} {G : Set (Chains M (k + 1))}
       {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)} {X : Type u}
@@ -550,17 +566,17 @@ inductive IsGluingTower (x : ℕ → M) : ∀ (_ _ _ : ℕ → ℝ)
       {h₁ : ℝ × X × W → ℝ → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
       {P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Chains M (k + 2)}
       {ν : ℝ → X → W → (D.B (k + 1)).unstable → (D.B k).unstable}
-      (hprev : IsGluingTower x ρ₀ r T Γ k a S G P A m μ γ h T₀) (hz : ‖z‖ < r k)
+      (hprev : IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) (hz : ‖z‖ < r k)
       (hzx : ∃ t : ℝ,
         (D.B k).q.symm ((D.B k).unstableEquivKer z) = negGradientFlow g hf t (x k))
       (hs : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsSuccChart Γ k ρ₂ r' T'
         z S P A m μ h pr (S ×ˢ (closedBall 0 δ₁' ∩ H)) G' δ₁' τ₁ a' T₁ Γ' h₁ P' ε' ν)
       (hρ₂ : 0 < ρ₂) (hρ₂r : ρ₂ < r') (hr' : r' ≤ D.r (k + 1)) (ha' : 0 < a') (ha'a : a' ≤ a)
-      (hε' : 0 < ε')
+      (hε' : 0 < ε') (hδ₁' : 0 < δ₁')
       (hπ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, W) 1 (fun y ↦ pr ((D.B (k + 1)).readStable y))
         (negGradientFlow g hf T' ((D.B k).q.symm ((D.B k).unstableEquivKer z))))
-      (hπH : pr ((D.B (k + 1)).readStable
-        (negGradientFlow g hf T' ((D.B k).q.symm ((D.B k).unstableEquivKer z)))) ∈ H)
+      (hπ0 : pr ((D.B (k + 1)).readStable
+        (negGradientFlow g hf T' ((D.B k).q.symm ((D.B k).unstableEquivKer z)))) = 0)
       (hK : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
         IsCompl (ℝ ∙ mvfderiv 𝓘(ℝ, E) (fun y ↦ pr ((D.B (k + 1)).readStable y))
           (negGradientFlow g hf T' ((D.B k).q.symm ((D.B k).unstableEquivKer z)))
@@ -569,7 +585,8 @@ inductive IsGluingTower (x : ℕ → M) : ∀ (_ _ _ : ℕ → ℝ)
       (hbox : IsBoxFlow (D.Φ (k + 1)) r')
       (hread : MapsTo (D.B (k + 1)).addL (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ
         closedBall (0 : (D.B (k + 1)).unstable) r') (D.B (k + 1)).q.target) :
-      IsGluingTower x (Function.update ρ₀ (k + 1) ρ₂) (Function.update r (k + 1) r')
+      IsGluingTower x S₀ (Function.update w k ((D.B k).q.symm ((D.B k).unstableEquivKer z)))
+        (Function.update ρ₀ (k + 1) ρ₂) (Function.update r (k + 1) r')
         (Function.update T (k + 1) T')
         (Function.update Γ (k + 1)
           ((({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).updateBox (k + 1) ρ₂ r'
@@ -582,7 +599,8 @@ inductive IsGluingTower (x : ℕ → M) : ∀ (_ _ _ : ℕ → ℝ)
 
 namespace IsGluingTower
 
-variable {x : ℕ → M} {ρ₀ r T : ℕ → ℝ} {k : ℕ} {a : ℝ} {Y : Type u} [TopologicalSpace Y]
+variable {x : ℕ → M} {S₀ : Set (D.B 0).stable} {w : ℕ → M} {ρ₀ r T : ℕ → ℝ} {k : ℕ} {a : ℝ}
+  {Y : Type u} [TopologicalSpace Y]
   {S : Set Y} {G : Set (Chains M (k + 1))}
   {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)} {X : Type u}
   [TopologicalSpace X] {A : Set X} {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
@@ -590,23 +608,23 @@ variable {x : ℕ → M} {ρ₀ r T : ℕ → ℝ} {k : ℕ} {a : ℝ} {Y : Type
   {T₀ : ℝ}
 
 /-- The radii of the charts of the induction are at most those of `D`. -/
-theorem r_le (ht : D.IsGluingTower x ρ₀ r T Γ k a S G P A m μ γ h T₀) (j : ℕ) :
+theorem r_le (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) (j : ℕ) :
     r j ≤ D.r j := by
   induction ht generalizing j with
   | zero => exact le_rfl
-  | succ _ _ _ _ _ _ hr' _ _ _ _ _ _ _ _ ih =>
+  | succ _ _ _ _ _ _ hr' _ _ _ _ _ _ _ _ _ ih =>
     rw [Function.update_apply]
     split_ifs with hj
     · exact hj ▸ hr'
     · exact ih j
 
 /-- Each chart of the induction has the properties of `BoxChainData.IsGluingChart`. -/
-theorem isGluingChart (ht : D.IsGluingTower x ρ₀ r T Γ k a S G P A m μ γ h T₀) :
+theorem isGluingChart (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) :
     ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsGluingChart Γ k a S G P A m μ γ
       h T₀ := by
   induction ht with
   | zero hgc => exact hgc
-  | succ _ _ _ hs _ hρ₂r _ _ ha'a _ _ _ _ hbox hread ih =>
+  | succ _ _ _ hs _ hρ₂r _ _ ha'a _ _ _ _ _ hbox hread ih =>
     refine ⟨hs.isParamChart, hs.hasChainExitGraphs, hs.isDeterminedByLastEntrance,
       hs.isIndependentOfExitAtBrokenLast, ha'a.trans ih.le_one, fun τ _ s _ y _ ↦ ?_, ?_, ?_, ?_,
       ?_⟩
@@ -616,6 +634,72 @@ theorem isGluingChart (ht : D.IsGluingTower x ρ₀ r T Γ k a S G P A m μ γ h
     · simpa only [Function.update_self] using hρ₂r.le
     · simpa only [Function.update_self] using hbox
     · simpa only [Function.update_self] using hread
+
+/-- The exit points `w j` of the boxes `j < k` from which the steps of the induction start lie on
+the orbits through the points `x j` of the broken trajectory. -/
+theorem exists_eq_negGradientFlow (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀)
+    {j : ℕ} (hj : j < k) : ∃ t : ℝ, w j = negGradientFlow g hf t (x j) := by
+  induction ht with
+  | zero => exact absurd hj (Nat.not_lt_zero _)
+  | succ _ _ hzx _ _ _ _ _ _ _ _ _ _ _ _ _ ih =>
+    rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
+    · rw [Function.update_of_ne hj.ne]
+      exact ih hj
+    · rwa [Function.update_self]
+
+/-- **Chains near the broken chain have their members in the set of members.** For a chart of
+the induction through the first `k + 1` boxes over the set `S₀` of stable vectors of box `0`,
+whose steps start from the exit points `w j`, there are sets `N j` of points, for `1 ≤ j ≤ k` a
+neighbourhood of the point `φ (T j) (w (j - 1))`, `φ` the negative gradient flow, at which the
+orbit of `w (j - 1)` enters box `j`, such that the member map `μ` sends into the set `A` of
+members every chain through the first `k + 1` boxes, for the data with the fields `ρ₀`, `r`, `T`
+and the discs `Γ` of the chart and with box parameters in `[0, a]`, whose piece `j` enters box `j`
+at a point of `N j` for `1 ≤ j ≤ k` and whose entrance point into box `0` has its stable reading
+in `S₀`.
+
+So the member condition of `BoxChainData.HasChainExitGraphs`, which
+`BoxChainData.HasChainExitGraphs.apply_eq` gives only on the values of the chart, holds for all
+chains near the broken chain. -/
+theorem exists_forall_mem_of_mem_paramChains
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) :
+    ∃ N : ℕ → Set M, (∀ j < k, N (j + 1) ∈ 𝓝 (negGradientFlow g hf (T (j + 1)) (w j))) ∧
+      ∀ c ∈ ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).paramChains Γ (Icc 0 a)
+          (k + 1),
+        (∀ j : Fin (k + 1), 0 < (j : ℕ) → (c.2.2 j).1 ∈ N j) →
+        (D.B 0).readStable (c.2.2 0).1 ∈ S₀ → μ c ∈ A := by
+  induction ht with
+  | zero => exact ⟨fun _ ↦ univ, fun j hj ↦ absurd hj (Nat.not_lt_zero _), fun _ _ _ h0 ↦ h0⟩
+  | @succ w ρ₀ r T Γ k a Y _ S G P X _ A m μ γ h T₀ W _ _ _ z pr H ρ₂ r' T' δ₁' τ₁ a' T₁ ε' G' Γ'
+      h₁ P' ν _ _ _ hs _ _ _ _ ha'a _ hδ₁' hπ hπ0 _ _ _ ih =>
+    obtain ⟨N, hN, hmem⟩ := ih
+    refine ⟨Function.update N (k + 1)
+      ((fun y ↦ pr ((D.B (k + 1)).readStable y)) ⁻¹' closedBall 0 δ₁'), fun j hj ↦ ?_,
+      fun c hc hcN h0 ↦ ?_⟩
+    · rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
+      · rw [Function.update_of_ne (by omega : j + 1 ≠ k + 1),
+          Function.update_of_ne (by omega : j + 1 ≠ k + 1), Function.update_of_ne hj.ne]
+        exact hN j hj
+      · rw [Function.update_self, Function.update_self, Function.update_self]
+        refine hπ.continuousAt.preimage_mem_nhds ?_
+        rw [hπ0]
+        exact closedBall_mem_nhds _ hδ₁'
+    -- At box `k + 1` the members are the parameter of box `k`, which lies in
+    -- `[0, a'] ⊆ [0, τ₁]`, the member of the first `k + 1` pieces, a chain of the data before
+    -- the step, and the slice coordinate of the entrance point into box `k + 1`, which is
+    -- continuous at `φ (T (k + 1)) (w k)` and vanishes there.
+    -- The first `k + 1` pieces form a chain of the data before the step.
+    have hτ : ∀ j, c.2.1 j ∈ Icc 0 a' := param_mem_of_mem_pieceChains _ hc
+    have hpre' := mem_paramChains_of_snoc_mem_paramChains_updateBox
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf) (Γ := Γ)
+      (x₀ := c.1) (b := c.2.1 (Fin.last _)) (q := c.2.2 (Fin.last _))
+      (by rwa [Fin.snoc_init_self, Fin.snoc_init_self])
+    refine ⟨⟨(hτ _).1, (hτ _).2.trans hs.le_τ₁⟩,
+      hmem _ (pieceChains_mono _ (Icc_subset_Icc_right ha'a) _ hpre') (fun j hj ↦ ?_) ?_, ?_⟩
+    · have := hcN j.castSucc hj
+      rwa [Function.update_of_ne (by simp only [Fin.val_castSucc]; omega)] at this
+    · simpa only [Fin.init, Fin.castSucc_zero] using h0
+    · have := hcN (Fin.last (k + 1)) (by simp)
+      rwa [Fin.val_last, Function.update_self] at this
 
 end IsGluingTower
 
@@ -636,19 +720,25 @@ chosen.
 Then there are new entrance radii `ρ₀'`, radii `r'` and transition times `T'`, equal to those of
 `D` at box `0` and at the boxes after `n`, with `0 < r' j` for `j ≤ n`, `r' j ≤ r j` for all `j`
 and `ρ₀' j ∈ (0, r' j]` for `1 ≤ j ≤ n`, discs `Γ'`, a type `Y` of parameters in the universe of
-`E` with a compact set `S'`, a map `ι` from the stable vectors of box `0` to `Y`, a map `P` and
-exit graphs such that `P` is the chart of the induction through the first `n + 1` boxes for the
-data `D'` of `D` with these fields (`BoxChainData.IsGluingTower`): it is reached from a chart of
-`D` at box `0` by steps through the boxes `1, …, n`, each from an exit vector of the box before
-on the orbit through `x j`. In particular `P` has the properties of `BoxChainData.IsGluingChart`
+`E` with a compact set `S'`, a map `ι` from the stable vectors of box `0` to `Y`, points `w j`,
+a map `P` and exit graphs such that `P` is the chart of the induction through the first `n + 1`
+boxes for the data `D'` of `D` with these fields, over the base set `S`
+(`BoxChainData.IsGluingTower`): it is reached from a chart of `D` at box `0` by steps through
+the boxes `1, …, n`, the step through box `j + 1` from the point `w j` of an exit vector of box
+`j`, which lies on the orbit through `x j`
+(`BoxChainData.IsGluingTower.exists_eq_negGradientFlow`). In particular `P` has the properties
+of `BoxChainData.IsGluingChart`
 (`BoxChainData.IsGluingTower.isGluingChart`), and each of these steps gives the hypotheses of
 `BoxChainData.IsSuccChart.exists_eq_negGradientFlow_snoc_of_mem_nhds` on its chart, the step and
 its new box, but the reading of the flow by the updated data, which follows from
 `BoxChainData.ReadsFlow.of_le` and `BoxChainData.IsGluingTower.r_le`. For `y ∈ S` and
 `‖v‖ ≤ r' n`, `ι y ∈ S'` and the chain `P (0, ι y, v)` is broken along the given trajectory: it
 starts at the point that the transition into box `0` carries to the point read from `(y, 0)` and
-enters box `0` there, its piece `j < n` leaves box `j` at a point of the orbit through `x j`, and
-its last piece leaves box `n` at the point read from `(0, v)`. -/
+enters box `0` there, its piece `j < n` leaves box `j` at `w j`, and its last piece leaves box
+`n` at the point read from `(0, v)`. By
+`BoxChainData.IsGluingTower.exists_forall_mem_of_mem_paramChains`, the member map of `P` sends
+into its set of members every chain of `D'` near the broken chain whose entrance point into box
+`0` has its stable reading in `S`. -/
 theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n : ℕ)
     (hc : ∀ j ≤ n, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (j + 1)) = 0)
     (hnd : ∀ j < n, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1 + 1)))
@@ -697,18 +787,17 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
       (∀ j, 0 < j → j ≤ n → ρ₀' j ∈ Ioc 0 (r' j)) ∧
       ∃ Γ' : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable →
         (D.B j).stable,
-      ∃ (Y : Type u) (_ : TopologicalSpace Y) (S' : Set Y) (ι : (D.B 0).stable → Y) (a : ℝ)
-        (G : Set (Chains M (n + 1)))
+      ∃ (w : ℕ → M) (Y : Type u) (_ : TopologicalSpace Y) (S' : Set Y) (ι : (D.B 0).stable → Y)
+        (a : ℝ) (G : Set (Chains M (n + 1)))
         (P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1))
         (X : Type u) (_ : TopologicalSpace X) (A : Set X) (m : (Fin (n + 1) → ℝ) × Y → X)
         (μ : Chains M (n + 1) → X) (γ : X → (D.B n).unstable → (D.B n).stable)
         (h : X → ℝ → (D.B n).unstable → (D.B n).stable) (T₀ : ℝ),
-        D.IsGluingTower x ρ₀' r' T' Γ' n a S' G P A m μ γ h T₀ ∧
+        D.IsGluingTower x S w ρ₀' r' T' Γ' n a S' G P A m μ γ h T₀ ∧
         (∀ y ∈ S, ι y ∈ S' ∧ ∀ v ∈ closedBall (0 : (D.B n).unstable) (r' n),
           (P (0, ι y, v)).1 = negGradientFlow g hf (-D.T 0) ((D.B 0).read (y, 0)) ∧
           ((P (0, ι y, v)).2.2 0).1 = (D.B 0).read (y, 0) ∧
-          (∀ j : Fin n, ∃ t : ℝ,
-            ((P (0, ι y, v)).2.2 j.castSucc).2 = negGradientFlow g hf t (x j)) ∧
+          (∀ j : Fin n, ((P (0, ι y, v)).2.2 j.castSucc).2 = w j) ∧
           ((P (0, ι y, v)).2.2 (Fin.last n)).2 = (D.B n).read (0, v)) := by
   induction n with
   | zero =>
@@ -717,7 +806,7 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
       (hUu 0 le_rfl) hSc hS0 hSr hΓ
     refine ⟨D.ρ₀, D.r, D.T, fun _ _ ↦ ⟨rfl, rfl, rfl⟩,
       fun j hj ↦ (Nat.le_zero.1 hj).symm ▸ hρ₀.trans_le hρ₀r, fun _ ↦ le_rfl,
-      fun j hj hj' ↦ absurd hj' (by omega), Γ, _, _, S, id, _, _, P, _, _, _, _, _, _, _, _,
+      fun j hj hj' ↦ absurd hj' (by omega), Γ, x, _, _, S, id, _, _, P, _, _, _, _, _, _, _, _,
       .zero ⟨hP, hE, D.isDeterminedByLastEntrance_zero hP.mem_paramChains,
         D.isIndependentOfExitAtBrokenLast_zero hbr, Real.exp_le_one_iff.2 (neg_nonpos.2 hT),
         fun _ _ _ _ _ _ ↦ rfl, fun _ hp _ _ ↦ hSr hp, hρ₀r, hΦ₀, hread 0 le_rfl⟩,
@@ -726,8 +815,8 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
     exact ⟨rfl, rfl, fun j ↦ j.elim0, rfl⟩
   | succ k ih =>
     -- The induction through the boxes `0, …, k`, from the families restricted to `j < k`.
-    obtain ⟨ρ₀k, rk, Tk, hagree, hpos, hle, hρ₀k, Γk, Y, _, S', ι, a, G, P, X, _, A, m, μ, γ, h,
-      T₀, ht, hbr⟩ :=
+    obtain ⟨ρ₀k, rk, Tk, hagree, hpos, hle, hρ₀k, Γk, wk, Y, _, S', ι, a, G, P, X, _, A, m, μ, γ,
+      h, T₀, ht, hbr⟩ :=
       ih (fun j _ ↦ hc j (by omega)) (fun j _ ↦ hnd j (by omega)) (fun j _ ↦ hind j (by omega))
         (fun j _ ↦ hind' j (by omega)) (fun j _ ↦ hρ j (by omega)) (fun j _ ↦ hρ' j (by omega))
         (fun j _ ↦ hρq j (by omega)) (fun j _ ↦ hU j (by omega)) (fun j _ ↦ hρq' j (by omega))
@@ -742,8 +831,8 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
         (fun w hw ↦ (hU k (by omega) w hw).1) (hx k (by omega)) (hx' k (by omega))
         (hpos k (by omega))
     -- The step at box `k + 1`, applied to the data with the boxes `1, …, k` already changed.
-    obtain ⟨ρ₂, r'', T, C, hC, pr, -, H, -, ⟨hπ, hx₁, -, hK⟩, δ₁', hδ₁', τ₁, -, a', ha', T₁, Γ', h₁,
-      P', ε', hε', ν, hρ₂, -, hr''le, hbox, hread₁, hs, -, -⟩ :=
+    obtain ⟨ρ₂, r'', T, C, hC, pr, ⟨_, hpr⟩, H, -, ⟨hπ, -, -, hK⟩, δ₁', hδ₁', τ₁, -, a', ha', T₁,
+      Γ', h₁, P', ε', hε', ν, hρ₂, -, hr''le, hbox, hread₁, hs, -, -⟩ :=
       IsParamChart.exists_succ_of_brokenChain (D := { D with ρ₀ := ρ₀k, r := rk, T := Tk }) hMS
         (hc k (by omega)) (hc (k + 1) le_rfl) (hnd k (by omega)) (hind k (by omega))
         (hind' k (by omega)) (hρ' k (by omega)) (hρq k (by omega)) (hU k (by omega))
@@ -758,8 +847,9 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
       update_fields (T := T) hagree hpos hle hρ₀k hρ₂ (hr''le.trans_eq hk1)
     refine ⟨Function.update ρ₀k (k + 1) ρ₂, Function.update rk (k + 1) r'',
       Function.update Tk (k + 1) T, hf₁, hf₂, hf₃, hf₄,
-      _, _, _, _, fun y ↦ (ι y, 0), _, _, P', _, _, _, _, _, _, _, _,
-      .succ ht hzr ⟨t₀, hzx⟩ hs hρ₂.1 hρ₂.2 (hr''le.trans_eq hk1) ha'.1 ha'.2 hε' hπ hx₁ hK hbox
+      _, _, _, _, _, fun y ↦ (ι y, 0), _, _, P', _, _, _, _, _, _, _, _,
+      .succ ht hzr ⟨t₀, hzx⟩ hs hρ₂.1 hρ₂.2 (hr''le.trans_eq hk1) ha'.1 ha'.2 hε' hδ₁' hπ
+        ((D.B (k + 1)).apply_readStable_eq_zero_of_forall_eq_projectionOnto hC hpr) hK hbox
         hread₁, fun y hy ↦ ?_⟩
     -- The broken chain at `τ = 0`: its first `k + 1` pieces are those of `P (0, ι y, z)`.
     obtain ⟨hyS, hyv⟩ := hbr y hy
@@ -774,14 +864,14 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
       hs.hasChainExitGraphs.snd_last_eq_read_zero (τ := 0) (fun _ _ ↦ ⟨le_rfl, ha'.1.le⟩)
         (Pi.zero_apply _)
         ⟨hyS, mem_closedBall_self hδ₁'.le, H.zero_mem⟩ hv⟩
-    -- Piece `j ≤ k` leaves box `j` on the orbit through `x j`; for `j = k`, at the point of `z`.
+    -- Piece `j ≤ k` leaves box `j` at `w j`; for `j = k`, at the point of `z`.
     rw [hpiece]
     induction j using Fin.lastCases with
     | last =>
-      refine ⟨t₀, ?_⟩
-      rw [f₄, NegGradientBoxChart.read_eq_symm_add, map_zero, Submodule.coe_zero, zero_add, hzx,
-        Fin.val_last]
-    | cast i => exact f₃ i
+      rw [f₄, NegGradientBoxChart.read_eq_symm_add, map_zero, Submodule.coe_zero, zero_add,
+        Fin.val_last, Function.update_self]
+    | cast i =>
+      rw [f₃ i, Fin.val_castSucc, Function.update_of_ne i.isLt.ne]
 
 end BoxChainData
 
