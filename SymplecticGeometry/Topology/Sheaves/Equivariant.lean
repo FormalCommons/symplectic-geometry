@@ -725,6 +725,17 @@ theorem invariantPushforwardIsoOfEq_refl (hp : ∀ g y, p (ρ g y) = p y) :
     e.invariantPushforwardIsoOfEq hp hp rfl = Iso.refl _ := by
   simp [invariantPushforwardIsoOfEq_def]
 
+/-- Composing `invariantPushforwardIsoOfEq` for `p₁ = p₂` with the isomorphism for `p₂ = p₃`
+gives the isomorphism for `p₁ = p₃`. -/
+@[reassoc (attr := simp)]
+theorem invariantPushforwardIsoOfEq_hom_comp_hom {p₁ p₂ p₃ : Y ⟶ X}
+    (hp₁ : ∀ g y, p₁ (ρ g y) = p₁ y) (hp₂ : ∀ g y, p₂ (ρ g y) = p₂ y)
+    (hp₃ : ∀ g y, p₃ (ρ g y) = p₃ y) (h : p₁ = p₂) (h' : p₂ = p₃) :
+    (e.invariantPushforwardIsoOfEq hp₁ hp₂ h).hom ≫ (e.invariantPushforwardIsoOfEq hp₂ hp₃ h').hom =
+      (e.invariantPushforwardIsoOfEq hp₁ hp₃ (h.trans h')).hom := by
+  subst h h'
+  simp
+
 /-- Read in `invariantSubmodule`, the isomorphism `invariantPushforwardIsoOfEq` for `p₁ = p₂` maps
 an invariant section over `U` to the same section of `F`, restricted along the equality
 `p₂⁻¹ U = p₁⁻¹ U`. -/
