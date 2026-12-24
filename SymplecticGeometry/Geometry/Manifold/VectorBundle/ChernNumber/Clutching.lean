@@ -18,6 +18,7 @@ import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
 import SymplecticGeometry.Topology.VectorBundle.DetBundle.Frame
 import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.Radial
 import SymplecticGeometry.Data.Set.Pairwise.Index
+import TauCeti.Topology.ContinuousOn.Extension
 
 /-!
 # The disc clutching formula for the first Chern number
@@ -549,14 +550,12 @@ private theorem sum_maslovIndex_boundaryCircle_discComplement_eq_zero [CompactSp
     ∑ i, maslovIndex (ContinuousMap.mk (fun ζ ↦ P ⟨(φ i).boundaryCircle ζ,
       boundaryCircle_mem_discComplement φ hφ i ζ⟩)
         (hP.comp ((φ i).boundaryCircle.continuous.subtype_mk _))).toBasedLoop = 0 := by
-  classical
-  let u : M → ℂ := fun x ↦ if h : x ∈ discComplement φ then (maslovPhase (P ⟨x, h⟩) : ℂ) else 0
-  have hu (y : discComplement φ) : u y = maslovPhase (P y) :=
-    dite_eq_left_of_eq_true (eq_true y.prop)
+  let u : M → ℂ := Function.extend Subtype.val (fun y ↦ (maslovPhase (P y) : ℂ)) 0
+  have hu (y : discComplement φ) : u y = maslovPhase (P y) := Function.extend_val_apply y.prop
   simp only [maslovIndex_def]
   refine sum_degree_boundary_eq_zero hn φ hφ (u := u) ?_ (fun x hx ↦ ?_) _ fun i t ↦ ?_
-  · refine continuousOn_iff_continuous_domRestrict.2 ?_
-    exact (continuous_subtypeVal.comp (continuous_maslovPhase.comp hP)).congr fun y ↦ (hu y).symm
+  · exact Continuous.continuousOn_extend_subtypeVal
+      (continuous_subtypeVal.comp (continuous_maslovPhase.comp hP)) _
   · rw [show x = ((⟨x, hx⟩ : discComplement φ) : M) from rfl, hu]
     exact Circle.coe_ne_zero _
   · rw [CoordinateDisc.boundaryLoop_def, ContinuousMap.toBasedLoop_apply,
