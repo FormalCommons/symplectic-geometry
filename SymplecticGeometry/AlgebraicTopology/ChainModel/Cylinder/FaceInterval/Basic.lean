@@ -194,10 +194,8 @@ theorem cylinderFaceIntervalVertexEmb_trans_faceVertexEmb :
         (((X.faceVertexEmb s).prodMap (Function.Embedding.refl (Fin 2))).congr toLex toLex) =
       X.cylinder.faceVertexEmb (interval s : X.CylinderIdx) :=
   Function.Embedding.ext fun v ↦
-    (congrArg toLex (Prod.ext
-      ((faceVertexEmb_apply _).trans (cylinderFaceIntervalVertexEmb_apply_fst_coe v))
-      (cylinderFaceIntervalVertexEmb_apply_snd v))).trans
-        (faceVertexEmb_apply v).symm
+    (DFunLike.congr_fun (OrderedTriangulation.restrictProdVertexEmb_trans_congr_prodMap _ _ _ _ _ _
+      _ _) v).trans (faceVertexEmb_apply v).symm
 
 /-- The map of vertices of `cylinderFaceIntervalIso` is strictly increasing: both orders are
 lexicographic, and the vertices of `X.face s` carry the order of the vertices of `X`. -/

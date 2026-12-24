@@ -852,9 +852,10 @@ the integrability statement uses `IsIntegrable` from *Nijenhuis tensor*'s
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*, third
   edition][McDuffSalamon2017], §2.5 (the Cayley transform, Sévennec's proof of Proposition 2.5.13),
   Example 4.3.6 and Exercise 4.3.7.
-* J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Springer GTM
-  176, 2018, Chapters 5 and 7, for the conventions of the connection and the
-  curvature (not in the plan's `references.bib`; cited in full).
+* [J. M. Lee, *Introduction to Riemannian Manifolds*][Lee2018], 2nd ed.,
+  Springer GTM 176, 2018, Chapters 5 and 7, for the conventions of the
+  connection and the curvature (not in the plan's `references.bib`; cited in
+  full).
 * C. L. Siegel, *Symplectic geometry*, Amer. J. Math. 65 (1943), 1–86, for
   the metric on $\mathcal S_n$ (not in the plan's `references.bib`; cited in
   full).
