@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Homeomorph
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Iso
 public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.SliceOfSlice
 public import SymplecticGeometry.Topology.Sheaves.BaseChange
@@ -81,7 +82,15 @@ the stalk isomorphism of the first slice attaches to `l₁ ↦ f (c (l₁ ⊗ l�
 * The transport along `φ`, `SymplecticGeometry.orientationSheafPushforwardIsoOfIsHomeomorph`
   (`stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom`).
 
-On stalks at a point of `C` in the manifold interior of `T`, these steps follow the stalk
+The last two steps together are the isomorphism
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for `ψ`
+(`pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom`, of
+`OrientationSheaf/LocalHomeomorph.lean`), so that
+`SymplecticGeometry.IsNormalCoordinate.twoStepSliceOrientationSheafIso_hom_eq` writes the
+morphism of `twoStepSliceOrientationSheafIso` as `twoStepSliceFstIso`, the pulled back slice
+isomorphism of the second step, and that isomorphism.
+
+On stalks at a point of `C` in the manifold interior of `T`, the steps above follow the stalk
 isomorphisms of
 `SymplecticGeometry.IsNormalCoordinate.orientationSheafStalkEquiv_eq_fstSlice_sndSlice`
 (`OrientationSheaf/Slice/TransStalk.lean`), in the order `F₁`, `F₂`, slice. So
@@ -346,6 +355,34 @@ theorem twoStepSliceOrientationSheafIso_hom :
         (orientationSheafPushforwardIsoOfIsHomeomorph k I₂ I₂
           h.sndSliceHomeomorph.toContinuousMap h.sndSliceHomeomorph.isHomeomorph).hom :=
   (rfl)
+
+/-- The morphism of `twoStepSliceOrientationSheafIso` with its last two steps merged: the first
+step `twoStepSliceFstIso`, the pulled back slice isomorphism of the second step, and the
+isomorphism `ψ^* (orientationSheaf k C₂ I₂) ≅ orientationSheaf k C I₂` of
+`orientationSheafPullbackIsoOfIsLocalHomeomorph` for `ψ = φ⁻¹`. The identification of `ψ^*` with
+the pushforward along `φ`, followed by the transport along `φ`, is that isomorphism
+(`pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom`). -/
+theorem twoStepSliceOrientationSheafIso_hom_eq :
+    letI := h.chartedSpace
+    letI := h.isNormalCoordinate_fstSlice.chartedSpace
+    letI := h.isNormalCoordinate_sndSlice.chartedSpace
+    (h.twoStepSliceOrientationSheafIso k).hom =
+      (h.twoStepSliceFstIso k).hom ≫
+        (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+          (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).map
+          (h.isNormalCoordinate_sndSlice.sliceOrientationSheafIso k).hom ≫
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₂ I₂
+          h.sndSliceHomeomorph.symm.toContinuousMap
+          h.sndSliceHomeomorph.symm.isLocalHomeomorph).hom := by
+  let := h.chartedSpace
+  let := h.isNormalCoordinate_fstSlice.chartedSpace
+  let := h.isNormalCoordinate_sndSlice.chartedSpace
+  rw [twoStepSliceOrientationSheafIso_hom]
+  -- `exact`: the pullback along `ψ` in `twoStepSliceOrientationSheafIso` is the one along the
+  -- inverse of `TopCat.isoOfHomeo φ`, which is `TopCat.ofHom ψ` only by unfolding
+  exact whisker_eq _ (whisker_eq _
+    (pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom
+      k I₂ I₂ h.sndSliceHomeomorph))
 
 omit [FiniteDimensional ℝ E] [T2Space T] [FiniteDimensional ℝ E₂] [NormedSpace ℝ F₁]
   [FiniteDimensional ℝ F₁] [NormedSpace ℝ F₂] [FiniteDimensional ℝ F₂] in

@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Basic
 public import SymplecticGeometry.Topology.Homotopy.AsymptoticCylinderClass
+public import SymplecticGeometry.Topology.Homotopy.ZerothHomotopy
 import TauCeti.Topology.MappingSpace.HomotopyGroup
 
 /-!
@@ -248,9 +249,9 @@ theorem torusClasses_const_le_sphericalClasses (m : X) :
 class `c` of loops that contains a constant loop, `torusClasses c` lies in
 `TauCeti.sphericalClasses X 1`. -/
 theorem torusClasses_le_sphericalClasses_of_const {c : ZerothHomotopy C(AddCircle (1 : ℝ), X)}
-    (hc : ∃ m : X, ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m) = c) :
+    (hc : c.ContainsConst) :
     torusClasses c ≤ sphericalClasses X 1 :=
-  let ⟨m, hm⟩ := hc
+  let ⟨m, hm⟩ := ZerothHomotopy.containsConst_iff.1 hc
   hm ▸ torusClasses_const_le_sphericalClasses m
 
 /-- **On a path-connected space there is a cylinder from a constant loop to any null-homotopic
