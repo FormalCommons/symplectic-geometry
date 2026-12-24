@@ -165,8 +165,7 @@ theorem read_eq_negGradientFlow_read_of_nonpos (hΦ : D.ReadsFlow) {j : ℕ} {t 
     {w : (D.B j).stable × (D.B j).unstable}
     (hseg : ∀ u ∈ Icc 0 (-t), D.Φ j u w ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) :
     (D.B j).read w = negGradientFlow g hf t ((D.B j).read (D.Φ j (-t) w)) := by
-  rw [← D.readsFlow_def.1 hΦ j _ _ (neg_nonneg.2 ht) hseg, ← Flow.map_add, add_neg_cancel,
-    Flow.map_zero_apply]
+  rw [← D.readsFlow_def.1 hΦ j _ _ (neg_nonneg.2 ht) hseg, Flow.map_apply_map_neg]
 
 /-- **The forward flow of a box keeps its stable axis, read on the manifold.** If `Φ j` is a
 semiflow on box `j` whose time-`s` maps, `0 < s ≤ 1`, keep the stable axis, and `Φ` reads the

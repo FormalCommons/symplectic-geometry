@@ -23,6 +23,7 @@ import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 import Mathlib.Algebra.Category.ModuleCat.Limits
 import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
 import SymplecticGeometry.Topology.Sheaves.Presheaf
+import TauCeti.Algebra.Category.ModuleCat.Invariants
 
 /-!
 # Equivariant sheaves, invariant sections of a pushforward, pullbacks, and twists by a line
@@ -84,8 +85,8 @@ is the tensor product of `F` with the dual of `L`, sectionwise, by Mathlib's `du
   (`EquivariantStructure.isLimitInvariantPushforwardCone`), the form in which Tau Ceti's
   comparison `TauCeti.Topology.isIso_limit_post_sheafToPresheaf_comp_cechCohomology` of the Čech
   cohomology of invariants with the invariants of Čech cohomology applies to it. For invariant
-  maps with `p ≫ f = q`, a pushforward along `f` that preserves these limits takes the invariant
-  sections of `p_* F` to those of `q_* F`
+  maps with `p ≫ f = q`, the pushforward along `f`, which preserves these limits, takes the
+  invariant sections of `p_* F` to those of `q_* F`
   (`EquivariantStructure.invariantPushforwardPushforwardIso`), restricting sections along
   `p⁻¹ (f⁻¹ D) = q⁻¹ D`; its inverse restricts them back along the same equality
   (`coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIso_inv_app_apply`).
@@ -801,13 +802,13 @@ section PushforwardIso
 variable {Z : TopCat.{u}} {f : X ⟶ Z} {q : Y ⟶ Z}
 
 /-- For `G`-invariant maps `p : Y ⟶ X` and `q : Y ⟶ Z` and a continuous map `f : X ⟶ Z` with
-`p ≫ f = q`, whose pushforward preserves limits over `SingleObj G`, the pushforward along `f` of
-the sheaf of invariant sections of `p_* F` is the sheaf of invariant sections of `q_* F`. On
-sections over an open `D` of `Z`, it restricts along `p⁻¹ (f⁻¹ D) = q⁻¹ D`
+`p ≫ f = q`, the pushforward along `f` of the sheaf of invariant sections of `p_* F` is the sheaf
+of invariant sections of `q_* F`, since pushforward preserves limits
+(`TopCat.Sheaf.preservesLimitsOfShape_pushforward`). On sections over an open `D` of `Z`, it
+restricts along `p⁻¹ (f⁻¹ D) = q⁻¹ D`
 (`coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIso_hom_app_apply`). -/
 noncomputable def invariantPushforwardPushforwardIso (hp : ∀ g y, p (ρ g y) = p y)
-    (hq : ∀ g y, q (ρ g y) = q y) (hpq : p ≫ f = q)
-    [Limits.PreservesLimitsOfShape (SingleObj G) (Sheaf.pushforward (ModuleCat.{u} k) f)] :
+    (hq : ∀ g y, q (ρ g y) = q y) (hpq : p ≫ f = q) :
     (Sheaf.pushforward _ f).obj (e.invariantPushforward p hp) ≅ e.invariantPushforward q hq :=
   Limits.IsLimit.conePointsIsoOfNatIso
     (Limits.isLimitOfPreserves (Sheaf.pushforward _ f) (e.isLimitInvariantPushforwardCone p hp))
@@ -821,8 +822,7 @@ invariant sections into `q_* F`, is the pushforward along `f` of the inclusion i
 followed by the identification `TopCat.Sheaf.pushforwardCompIsoOfEq` of `f_* p_* F` with
 `q_* F`. -/
 theorem invariantPushforwardPushforwardIso_hom_comp_invariantPushforwardι
-    (hp : ∀ g y, p (ρ g y) = p y) (hq : ∀ g y, q (ρ g y) = q y) (hpq : p ≫ f = q)
-    [Limits.PreservesLimitsOfShape (SingleObj G) (Sheaf.pushforward (ModuleCat.{u} k) f)] :
+    (hp : ∀ g y, p (ρ g y) = p y) (hq : ∀ g y, q (ρ g y) = q y) (hpq : p ≫ f = q) :
     (e.invariantPushforwardPushforwardIso p hp hq hpq).hom ≫ e.invariantPushforwardι q hq =
       (Sheaf.pushforward _ f).map (e.invariantPushforwardι p hp) ≫
         (Sheaf.pushforwardCompIsoOfEq _ hpq).hom.app F :=
@@ -835,7 +835,6 @@ read as a section over `D` of the pushforward along `f` through
 `q⁻¹ D`. -/
 theorem coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIso_hom_app_apply
     (hp : ∀ g y, p (ρ g y) = p y) (hq : ∀ g y, q (ρ g y) = q y) (hpq : p ≫ f = q)
-    [Limits.PreservesLimitsOfShape (SingleObj G) (Sheaf.pushforward (ModuleCat.{u} k) f)]
     (D : Opens Z) (s : (e.invariantPushforward p hp).obj.obj (op ((Opens.map f).obj D))) :
     (e.invariantPushforwardObjEquiv q hq D
         ((e.invariantPushforwardPushforwardIso p hp hq hpq).hom.hom.app (op D)
