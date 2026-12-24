@@ -22,9 +22,8 @@ into the cells of a family at equal indices.
 An isomorphism of cells `f : X ⟶ Y` maps the closed stratum of `s` onto that of `f.idxIso s`, so
 it restricts to an isomorphism of faces `PLCell.Iso.face f s : X.face s ⟶ Y.face (f.idxIso s)`.
 Its map of points is that of `f`, and its map of indices is that of `f`, restricted to
-`Set.Iic s`. The restriction is piecewise linear by `PLCell.isPLMap_face_iff`, since its
-composite with the inclusion of the face of `Y` is the composite of `f` with the inclusion of the
-face of `X`.
+`Set.Iic s`. Its piecewise-linear homeomorphism is that of `f`, restricted to the closed strata
+by `OrderedTriangulation.PLHomeomorph.restrict`.
 
 Faces of isomorphisms are compatible with identities, inverses and composites
 (`PLCell.Iso.face_id`, `PLCell.Iso.face_inv`, `PLCell.Iso.face_comp`), with the face of the
@@ -115,24 +114,26 @@ variable {X Y Z : PLCell.{u}}
 `f` to an isomorphism from the face of `X` at `s` to the face of `Y` at `f.idxIso s`. Its map of
 points is that of `f`, and its map of indices is that of `f`, restricted to `Set.Iic s`. -/
 def face (f : X ⟶ Y) (s : X.Idx) : X.face s ⟶ Y.face (Iso.idxIso f s) where
-  toPLHomeomorph :=
-    { toHomeomorph := f.toPLHomeomorph.toHomeomorph.subtype fun x => by
-        rw [OrderedTriangulation.PLHomeomorph.coe_toHomeomorph, coe_toPLHomeomorph, mem_preimage,
-          mem_preimage, mem_Iic, mem_Iic, stratum_apply, OrderIso.le_iff_le]
-      -- The composite with the inclusion of the face of `Y` is `f` on the face of `X`.
-      isPLMap := isPLMap_face_iff.mpr <| f.isPLMap.comp isPLMap_face_val }
+  toPLHomeomorph := f.toPLHomeomorph.restrict (X.subcomplex_le s) (X.preimage_Iic s)
+    (Y.subcomplex_le _) (Y.preimage_Iic _) fun x => by
+      rw [coe_toPLHomeomorph, mem_preimage, mem_preimage, mem_Iic, mem_Iic, stratum_apply,
+        OrderIso.le_iff_le]
   idxIso :=
     { toFun t := ⟨f.idxIso t.val, f.idxIso.monotone t.property⟩
       invFun t := ⟨f.idxIso.symm t.val, f.idxIso.symm_apply_le.mpr t.property⟩
       left_inv t := Subtype.ext (f.idxIso.symm_apply_apply t.val)
       right_inv t := Subtype.ext (f.idxIso.apply_symm_apply t.val)
       map_rel_iff' := f.idxIso.le_iff_le }
-  stratum_apply' x := Subtype.ext (f.stratum_apply x.val)
+  -- The stratum of a point of a face is the stratum of the point in the cell.
+  stratum_apply' x := Subtype.ext <|
+    (congrArg Y.stratum ((OrderedTriangulation.PLHomeomorph.coe_restrict_apply _ _ _ _ _ _ x).trans
+      (congrFun (coe_toPLHomeomorph f) x.val))).trans (f.stratum_apply x.val)
 
 /-- The face of an isomorphism of cells maps a point to its image under the isomorphism. -/
 @[simp]
-theorem face_apply_coe (f : X ⟶ Y) (s : X.Idx) (x : X.face s) : (face f s x).val = f x.val :=
-  (rfl)
+theorem face_apply_coe (f : X ⟶ Y) (s : X.Idx) (x : X.face s) : (face f s x).val = f x.val := by
+  rw [← coe_toPLHomeomorph, ← coe_toPLHomeomorph]
+  exact OrderedTriangulation.PLHomeomorph.coe_restrict_apply _ _ _ _ _ _ x
 
 /-- The inverse of the face of an isomorphism of cells maps a point to its image under the
 inverse of the isomorphism. -/

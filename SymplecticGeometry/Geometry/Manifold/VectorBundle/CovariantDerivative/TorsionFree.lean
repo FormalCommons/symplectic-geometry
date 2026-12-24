@@ -15,6 +15,8 @@ import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
 The tangent bundle of a σ-compact Hausdorff smooth manifold modelled on a finite-dimensional
 real space carries a smooth torsion-free covariant derivative
 (`CovariantDerivative.exists_contMDiffCovariantDerivative_isTorsionFree`).
+`CovariantDerivative.torsionFreeConnection I M` is one such covariant derivative, chosen once and
+for all, with the lemmas that it is smooth and torsion-free.
 
 The proof takes the Levi-Civita connection of a smooth Riemannian metric: Tau Ceti's
 `TauCeti.nonempty_contMDiffRiemannianMetric` gives the metric, which is strong since the model
@@ -53,6 +55,21 @@ theorem exists_contMDiffCovariantDerivative_isTorsionFree :
   obtain ⟨cov, hcov, -, htor⟩ := g.toNondegenerateMetric.exists_leviCivitaConnection
     le_rfl (by simp) g.toNondegenerateMetric.isStrong
   exact ⟨cov, hcov, htor⟩
+
+variable (I M) in
+/-- A smooth torsion-free covariant derivative on the tangent bundle of `M`, chosen by
+`CovariantDerivative.exists_contMDiffCovariantDerivative_isTorsionFree`. -/
+noncomputable def torsionFreeConnection : CovariantDerivative I E (fun x : M ↦ TangentSpace I x) :=
+  exists_contMDiffCovariantDerivative_isTorsionFree.choose
+
+/-- The chosen torsion-free connection is smooth. -/
+theorem contMDiffCovariantDerivative_torsionFreeConnection :
+    ContMDiffCovariantDerivative (torsionFreeConnection I M) ∞ :=
+  exists_contMDiffCovariantDerivative_isTorsionFree.choose_spec.1
+
+/-- The chosen torsion-free connection is torsion-free. -/
+theorem isTorsionFree_torsionFreeConnection : (torsionFreeConnection I M).IsTorsionFree :=
+  exists_contMDiffCovariantDerivative_isTorsionFree.choose_spec.2
 
 end CovariantDerivative
 
