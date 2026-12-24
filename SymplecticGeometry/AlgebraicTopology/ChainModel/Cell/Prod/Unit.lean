@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoProd
 
 /-!
