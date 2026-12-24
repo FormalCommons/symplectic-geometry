@@ -10,8 +10,6 @@ public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
 public import Mathlib.Topology.UniformSpace.UniformConvergence
 public import TauCeti.Geometry.Manifold.MFDeriv.Curve
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
-import Mathlib.Analysis.Calculus.Deriv.Shift
-import Mathlib.Analysis.Calculus.FDeriv.Add
 import TauCeti.Analysis.Calculus.FDeriv.Prod
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Symplectic.JHolomorphic.Line
@@ -34,15 +32,10 @@ the form in which the convergence at the ends of a Floer trajectory is stated.
   nonnegative, and bounds the distance of the values and that of the derivatives.
 * `norm_fderiv_apply_sub_deriv_le_loopC1Dist`: it bounds the distance between the derivatives
   along `t`, `∂_t (φ ∘ u) (s, t)` and `(φ ∘ x)'(t)`.
-* `eventually_norm_sub_le_and_norm_fderiv_apply_sub_le`: uniform convergence of the distance to `0`
-  makes both of these distances eventually small, uniformly in `t`.
 * `tendstoUniformlyOn_loopC1Dist_iff`: the distance tends to `0` uniformly on `S` if and only if
   the values `φ (u (s, t))` and the derivatives `d(φ ∘ u)(s, t)` converge uniformly on `S`;
   `tendsto_loopC1Dist_prod_nhds`: if `S` is a neighbourhood of `t₀`, the distance then tends to
   `0` jointly as `s` runs along the filter and `t → t₀`.
-* `loopC1Dist_add_one`: for a cylinder and a loop of period one in `t`, the distance has period
-  one in `t`, and `tendstoUniformlyOn_loopC1Dist_Icc_add_one` carries its uniform convergence
-  to `0` from `[a, b]` over to `[a + 1, b + 1]`.
 * `loopC1Dist_comp_neg_fst`: reflecting the cylinder in `s` reflects the distance.
 * `TendstoLoopC1`: the loops `u (s, ·)` converge to `x` in `C¹` in the extended charts at the
   points of `x`, as `s` runs along a filter; `tendstoLoopC1_iff` unfolds it, and
@@ -109,20 +102,6 @@ theorem norm_fderiv_apply_sub_deriv_le_loopC1Dist (s t : ℝ) :
   exact ((fderiv ℝ (φ ∘ u) (s, t)).norm_apply_stdComplexLineImag_sub_le _).trans
     (norm_fderiv_sub_le_loopC1Dist s t)
 
-/-- If the `C¹` distance through `φ` between `u (s, ·)` and `x` tends to `0` along `l`, uniformly
-on `S`, then for every `ε > 0`, for `s` far out along `l`, the distances
-`‖φ (u (s, t)) - φ (x t)‖` and `‖∂_t (φ ∘ u) (s, t) - (φ ∘ x)'(t)‖` are at most `ε` for all
-`t ∈ S`. -/
-theorem eventually_norm_sub_le_and_norm_fderiv_apply_sub_le {l : Filter ℝ} {S : Set ℝ}
-    (h : TendstoUniformlyOn (loopC1Dist φ u x) 0 l S) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ s in l, ∀ t ∈ S, ‖φ (u (s, t)) - φ (x t)‖ ≤ ε ∧
-      ‖fderiv ℝ (φ ∘ u) (s, t) (0, 1) - deriv (φ ∘ x) t‖ ≤ ε := by
-  filter_upwards [Metric.tendstoUniformlyOn_iff.1 h ε hε] with s hs t ht
-  have h := hs t ht
-  rw [Pi.zero_apply, dist_zero_left, Real.norm_of_nonneg (loopC1Dist_nonneg s t)] at h
-  exact ⟨(norm_sub_le_loopC1Dist s t).trans h.le,
-    (norm_fderiv_apply_sub_deriv_le_loopC1Dist s t).trans h.le⟩
-
 /-- The `C¹` distance through `φ` between `u (s, ·)` and `x` tends to `0` along `l`, uniformly on
 `S`, if and only if, along `l` and uniformly on `S`, the values `φ (u (s, t))` converge to
 `φ (x t)` and the derivatives `d(φ ∘ u)(s, t)` converge to `dt ⊗ (φ ∘ x)'(t)`. -/
@@ -156,35 +135,6 @@ theorem tendsto_loopC1Dist_prod_nhds {l : Filter ℝ} {S : Set ℝ} {t₀ : ℝ}
     (h : TendstoUniformlyOn (loopC1Dist φ u x) 0 l S) :
     Tendsto (fun p : ℝ × ℝ ↦ loopC1Dist φ u x p.1 p.2) (l ×ˢ 𝓝 t₀) (𝓝 0) :=
   (tendsto_prod_principal_iff.2 h).mono_left (prod_mono le_rfl (le_principal_iff.2 hS))
-
-/-- If the cylinder `u` and the loop `x` have period one in `t`, then so has the `C¹` distance
-between them, read through any `φ`. -/
-theorem loopC1Dist_add_one (hu : ∀ s t, u (s, t + 1) = u (s, t)) (hx : ∀ t, x (t + 1) = x t)
-    (s t : ℝ) : loopC1Dist φ u x s (t + 1) = loopC1Dist φ u x s t := by
-  have hu' : (fun z : ℝ × ℝ ↦ (φ ∘ u) (z + (0, 1))) = φ ∘ u := by
-    funext ⟨r, t⟩
-    simp [Prod.mk_add_mk, hu]
-  have hx' : (fun t ↦ (φ ∘ x) (t + 1)) = φ ∘ x := by
-    funext t
-    simp [hx]
-  have hd : fderiv ℝ (φ ∘ u) ((s, t) + (0, 1)) = fderiv ℝ (φ ∘ u) (s, t) := by
-    rw [← fderiv_comp_add_right, hu']
-  have hd' : deriv (φ ∘ x) (t + 1) = deriv (φ ∘ x) t := by
-    rw [← deriv_comp_add_const, hx']
-  rw [loopC1Dist_def, loopC1Dist_def, hu, hx, hd', ← hd]
-  simp
-
-/-- If the cylinder `u` and the loop `x` have period one in `t`, then the `C¹` distance between
-them tends to `0` uniformly on `[a + 1, b + 1]` as soon as it does on `[a, b]`. -/
-theorem tendstoUniformlyOn_loopC1Dist_Icc_add_one (hu : ∀ s t, u (s, t + 1) = u (s, t))
-    (hx : ∀ t, x (t + 1) = x t) {l : Filter ℝ} {a b : ℝ}
-    (h : TendstoUniformlyOn (loopC1Dist φ u x) 0 l (Set.Icc a b)) :
-    TendstoUniformlyOn (loopC1Dist φ u x) 0 l (Set.Icc (a + 1) (b + 1)) := by
-  have hF : (fun s ↦ loopC1Dist φ u x s ∘ (· - 1)) = loopC1Dist φ u x := by
-    funext s t
-    simpa using (loopC1Dist_add_one (φ := φ) hu hx s (t - 1)).symm
-  have := h.comp (· - 1)
-  rwa [hF, Pi.zero_comp, Set.preimage_sub_const_Icc] at this
 
 /-- Reflecting the cylinder in `s` reflects the `C¹` distance: the distance between the cylinder
 `(s, t) ↦ u (-s, t)` and `x` at `(s, t)` is that between `u` and `x` at `(-s, t)`. -/
