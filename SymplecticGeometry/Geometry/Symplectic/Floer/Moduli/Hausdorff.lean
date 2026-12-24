@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Data.Fintype.Option
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.GromovTopology
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ExtraMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Open
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.InjectiveContraction
@@ -93,7 +92,7 @@ back the first one (`MarkedTrajectory.restrictMarks_extendMarks`).
 Every stable trajectory is the trajectory of a marked one
 (`MarkedTrajectory.exists_toTrajectory_eq`): three new marks on every component of its domain,
 away from the nodes and the marks `x⁻`, `x⁺`, make the domain stable
-(`TauCeti.NodalGluing.Marking.exists_reindex_inl_eq_le_encard_specialPoints`). So every class of
+(`StableCurve.TreeCurve.exists_marking_isStable_subset_range`). So every class of
 stable trajectories is in the range of `forgetMarks r` for some `r` (`exists_forgetMarks_eq`),
 without any compactness of `M`.
 
@@ -368,18 +367,8 @@ theorem continuous_markedDomain :
     Continuous (markedDomain : markedModuli σ γx γy β r → Moduli (Fin 2 ⊕ Fin r)) := by
   rcases isEmpty_or_nonempty (markedModuli σ γx γy β r) with _ | ⟨⟨c₀⟩⟩
   · exact continuous_of_discreteTopology
-  refine continuous_def.2 fun U hU ↦ ?_
-  have h₃ := c₀.three_le_card
-  have hV : IsOpen (Prod.fst ⁻¹' (proj h₃ ⁻¹' U) :
-      Set (Moduli (Option (Fin 2 ⊕ Fin r)) × (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)))) :=
-    (hU.preimage (continuous_proj h₃)).preimage continuous_fst
-  convert (TopologicalSpace.NonemptyCompacts.isOpen_subsets_of_isOpen hV).preimage
-    continuous_graph using 1
-  ext c
-  refine ⟨fun hc y hy ↦ ?_, fun hc ↦ ?_⟩
-  · simpa [proj_fst_of_mem_graph hy] using hc
-  · obtain ⟨y, hy⟩ := (graph c).nonempty
-    simpa [proj_fst_of_mem_graph hy] using hc hy
+  exact TopologicalSpace.NonemptyCompacts.continuous_of_forall_mem_eq continuous_graph
+    ((continuous_proj c₀.three_le_card).comp continuous_fst) fun _ _ hy ↦ proj_fst_of_mem_graph hy
 
 end markedModuli
 
@@ -693,10 +682,9 @@ trajectory with some number `r` of extra marks: three new marks on every compone
 away from its special points, make the domain stable. -/
 theorem exists_toTrajectory_eq {x : Trajectory σ γx γy β} (hx : x.IsStable) :
     ∃ (r : ℕ) (y : MarkedTrajectory σ γx γy β r), y.toTrajectory = x := by
-  obtain ⟨r, m, hm, h3⟩ := x.domain.marking.exists_reindex_inl_eq_le_encard_specialPoints 3
-  refine ⟨r, ⟨x, m, fun l ↦ ?_, (TreeCurve.isStable_iff_forall_two_lt_encard _).2 fun v ↦
-    lt_of_lt_of_le (by norm_num) (h3 v), hx⟩, rfl⟩
-  rw [← hm, Marking.point_reindex, Function.Embedding.inl_apply]
+  obtain ⟨r, m, hm, -, hst⟩ :=
+    x.domain.exists_marking_isStable_subset_range finite_empty fun _ h ↦ h.elim
+  exact ⟨r, ⟨x, m, hm, hst, hx⟩, rfl⟩
 
 end MarkedTrajectory
 

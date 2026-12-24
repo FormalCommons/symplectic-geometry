@@ -24,6 +24,7 @@ import SymplecticGeometry.Analysis.Complex.Wirtinger.Comp
 import SymplecticGeometry.Analysis.Complex.Wirtinger.VanishingOnReal
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
 /-!
@@ -266,7 +267,7 @@ theorem exists_partialDiffeomorph_trans_modelDisc
   · rw [PartialDiffeomorph.trans_target]
     exact inter_subset_left
   · rw [PartialDiffeomorph.mfderiv_trans Ψ Φ₀ (by simp) (hsrc' (mem_range_self x)),
-      mfderiv_eq_fderiv, hΨ, hd, hfix]
+      mfderiv_eq_fderiv', hΨ, hd, hfix]
     exact ContinuousLinearMap.comp_id _
 
 /-- **Gluing local corrections along the core.** Let the open sets `U i` of `ℂᵏ × ℂᵐ` cover the
