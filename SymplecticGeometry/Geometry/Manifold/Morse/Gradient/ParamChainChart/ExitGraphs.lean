@@ -42,6 +42,9 @@ file defines that hypothesis and proves its basic properties.
 * `SymplecticGeometry.BoxChainData.HasChainExitGraphs.readUnstable_snd_last`: when the chart of
   box `k` reads its closed box and the exit graphs stay in it, the last exit point of
   `P (τ, y, v)` has unstable coordinate `v` in box `k`.
+* `SymplecticGeometry.BoxChainData.HasChainExitGraphs.readUnstable_snd_last_of_le_exp`: the
+  same with no hypothesis on the exit graphs, when the last box parameter is at most
+  `e ^ (-T₀)`.
 * `SymplecticGeometry.BoxChainData.HasChainExitGraphs.exists_mem_nhds_norm_sub_lt_of_mapsTo`:
   so, over a set of parameters where the exit graphs stay in the closed box, a value of `P` whose
   last exit point is near the point read from `(0, z)` has `v` near `z`.
@@ -235,6 +238,27 @@ theorem HasChainExitGraphs.readUnstable_snd_last {X Y : Type*} [TopologicalSpace
     {v : (D.B k).unstable} (hv : v ∈ closedBall 0 (D.r k)) :
     (D.B k).readUnstable ((P (τ, y, v)).2.2 (Fin.last k)).2 = v := by
   rw [hE.read_exit τ hτ y hy v hv, (D.B k).readUnstable_read (hread ⟨hhr hv, hv⟩)]
+
+variable {D} in
+/-- **The unstable coordinate of the last exit**, at a small last box parameter. Along a
+parametrization of chains with exit graphs (`BoxChainData.HasChainExitGraphs`), let the chart of
+box `k` read its closed box of radius `r k`, and let `τ ∈ [0, a] ^ (k + 1)` have last box
+parameter `τ k ≤ e ^ (-T₀)` and `y ∈ S`. Then for `‖v‖ ≤ r k`, the last exit point of
+`P (τ, y, v)` has unstable coordinate `v` in box `k`. -/
+theorem HasChainExitGraphs.readUnstable_snd_last_of_le_exp {X Y : Type*} [TopologicalSpace X]
+    [TopologicalSpace Y] {k : ℕ} {a : ℝ} {S : Set Y}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)} {A : Set X}
+    {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
+    {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
+    {T₀ : ℝ} (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀)
+    (hread : MapsTo (D.B k).addL
+      (closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k))
+      (D.B k).q.target)
+    {τ : Fin (k + 1) → ℝ} (hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a)
+    (hτT : τ (Fin.last k) ≤ Real.exp (-T₀)) {y : Y} (hy : y ∈ S) {v : (D.B k).unstable}
+    (hv : v ∈ closedBall 0 (D.r k)) :
+    (D.B k).readUnstable ((P (τ, y, v)).2.2 (Fin.last k)).2 = v :=
+  hE.readUnstable_snd_last hread hτ hy (hE.mapsTo_closedBall_of_le_exp hτ hτT hy) hv
 
 variable {D} in
 /-- **The unstable coordinate of the last exit is read near the broken chain.** Along a
