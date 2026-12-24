@@ -314,6 +314,24 @@ theorem chainsLof_tmul_stdSimplexOrientation_of_eq {g g' : simplicial.{u}.Genera
   subst h
   rfl
 
+/-- The generator of the singular simplex of a generator `g` of the chains of the standard
+simplicial MF-set is `g`. -/
+@[simp]
+theorem simplicialGenerator_simplicialGeneratorEquiv (g : simplicial.{u}.Generator X n) :
+    simplicialGenerator (simplicialGeneratorEquiv X n g) = g :=
+  (simplicialGeneratorEquiv X n).symm_apply_apply g
+
+/-- The summand of the generator of the singular simplex of a generator `g` of the chains of the
+standard simplicial MF-set is the summand of `g`, on the standard generators of the orientation
+modules. -/
+@[simp]
+theorem chainsLof_simplicialGenerator_simplicialGeneratorEquiv
+    (g : simplicial.{u}.Generator X n) (r : R) :
+    chainsLof R (simplicialGenerator (simplicialGeneratorEquiv X n g))
+        (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) =
+      chainsLof R g (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) :=
+  chainsLof_tmul_stdSimplexOrientation_of_eq R (simplicialGenerator_simplicialGeneratorEquiv g) r
+
 /-- The summands of two generators of the chains of the standard simplicial MF-set with equal
 indices, whose maps agree through the isomorphism `eqToHom` of cells, agree on multiples of the
 standard generators of the orientation modules. -/
@@ -443,12 +461,7 @@ def simplicialChainsXIso (n : ℕ) :
   inv := singularToSimplicialChains X R n
   hom_inv_id := chains_hom_ext fun g => TensorProduct.AlgebraTensorModule.ext fun r z => by
     obtain ⟨k, rfl⟩ := PLCell.exists_zsmul_stdSimplexOrientation_eq z
-    simp only [ModuleCat.hom_comp, ModuleCat.hom_id, LinearMap.comp_apply, LinearMap.id_apply,
-      simplicialChainsToSingular_chainsLof_tmul, map_zsmul,
-      PLCell.stdSimplexOrientationEquiv_symm_stdSimplexOrientation, one_smul,
-      singularToSimplicialChains_simplexChain, TensorProduct.tmul_smul]
-    rw [← simplicialGeneratorEquiv_symm_apply, chainsLof_tmul_stdSimplexOrientation_of_eq R
-      ((simplicialGeneratorEquiv X n).symm_apply_apply g)]
+    simp [TensorProduct.tmul_smul]
   inv_hom_id := ModuleCat.hom_ext (singularChains_linearMap_ext fun σ => by simp)
 
 attribute [local instance] PLCell.fintypeCodimOne in
