@@ -375,7 +375,7 @@ theorem toInvariantPushforwardPullbackComp_comp_invariantPushforwardMap {φ : F'
     toInvariantPushforwardPullbackComp_comp_invariantPushforwardι_assoc,
     invariantPushforwardMap_comp_invariantPushforwardι_assoc]
   congr 1
-  rw [← (Sheaf.pushforwardComp _ p q).inv.naturality, Functor.comp_map, ← Functor.map_comp_assoc,
+  rw [← Sheaf.pushforwardComp_inv_naturality, ← Functor.map_comp_assoc,
     Adjunction.unit_naturality, Functor.map_comp_assoc]
 
 /-- `invariantPushforwardPullbackCompIso` is natural in the equivariant sheaf: for an equivariant
