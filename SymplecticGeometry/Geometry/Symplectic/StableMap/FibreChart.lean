@@ -11,6 +11,7 @@ import SymplecticGeometry.Analysis.Complex.Beltrami.Parametric
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.Submersion.FiberChart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
@@ -573,8 +574,9 @@ theorem exists_fibreCoordinate [I.Boundaryless] [FiniteDimensional ℝ E] [IsMan
     rw [mfderiv_comp_of_eq (he' hw).mdifferentiableAt
       (mdifferentiableAt_snd.comp _ (σ.symm.mdifferentiableAt (by simp) hy)) hl,
       mfderiv_comp _ mdifferentiableAt_snd (σ.symm.mdifferentiableAt (by simp) hy),
-      mfderiv_snd, mfderiv_eq_fderiv, hl]
-    -- The tangent spaces of `ℂ` are `ℂ`, and `fromTangentSpace` is the identity.
+      mfderiv_snd, mfderiv_eq_fderiv', hl]
+    -- `mfderiv_snd` gives the projection onto the second factor of the product of the tangent
+    -- spaces of `B` and `ℂ`, which are `E` and `ℂ` by the definition of `TangentSpace`.
     rfl
   refine ⟨U, e ∘ Prod.snd ∘ σ.symm, fun w ↦ σ (b₀, e.symm w),
     σ.toOpenPartialHomeomorph.isOpen_inter_preimage_symm (isOpen_univ.prod e.open_source),
