@@ -64,7 +64,9 @@ dimension this adds no simplex of the dimension of the orientation.
 ## Main results
 
 * `PreAbstractSimplicialComplex.facetAdj_of_card_inter_eq`: two `k`-simplices whose
-  intersection is nonempty and has `k` vertices are adjacent.
+  intersection is nonempty and has `k` vertices are adjacent;
+  `PreAbstractSimplicialComplex.eq_or_facetAdj_of_le_card_inter`: if it has at least `k`
+  vertices, they are equal or adjacent.
 * `PreAbstractSimplicialComplex.isPseudomanifold_simplex`,
   `PreAbstractSimplicialComplex.pseudomanifoldBoundary_simplex`: a simplex on `k + 1` vertices is
   a pseudomanifold of dimension `k`, whose boundary is `simplexBoundary V`; so is the full
@@ -247,6 +249,18 @@ theorem facetAdj_of_card_inter_eq [DecidableEq ι] {σ σ' : Finset ι} (hσ : �
   facetAdj_iff.mpr ⟨σ ∩ σ', (K.isRelLowerSet_faces hσ).2 Finset.inter_subset_left hne, hcard,
     mem_cofacets.mpr ⟨hσ, hσk, Finset.inter_subset_left⟩,
     mem_cofacets.mpr ⟨hσ', hσ'k, Finset.inter_subset_right⟩⟩
+
+variable {K k} in
+/-- Two `k`-simplices of `K` whose intersection is nonempty and has at least `k` vertices are
+equal or adjacent: the intersection has `k` vertices, or it is all of both. -/
+theorem eq_or_facetAdj_of_le_card_inter [DecidableEq ι] {σ σ' : Finset ι} (hσ : σ ∈ K)
+    (hσ' : σ' ∈ K) (hσk : σ.card = k + 1) (hσ'k : σ'.card = k + 1) (hne : (σ ∩ σ').Nonempty)
+    (hk : k ≤ (σ ∩ σ').card) : σ = σ' ∨ K.FacetAdj k σ σ' := by
+  by_cases hcard : (σ ∩ σ').card = k
+  · exact .inr (facetAdj_of_card_inter_eq hσ hσ' hσk hσ'k hne hcard)
+  · have h₁ : σ ∩ σ' = σ := Finset.eq_of_subset_of_card_le Finset.inter_subset_left (by omega)
+    have h₂ : σ ∩ σ' = σ' := Finset.eq_of_subset_of_card_le Finset.inter_subset_right (by omega)
+    exact .inl (h₁.symm.trans h₂)
 
 section Map
 
