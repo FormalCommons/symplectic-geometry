@@ -423,18 +423,18 @@ private theorem crossCoeff_mul_crossCoeff {m n r mn nr N : ℕ} (hmn : m + n = m
   rw [hmap] at h
   simpa only [crossCoeff, smul_eq_mul] using h
 
-/-- The coefficients of the cross product are graded commutative: the coefficient of `u_F × u_E`
-in the generator selected by the image of `Ω` under `E × F ≃ F × E` is `(-1)^(m n)` times that of
-`u_E × u_F` in the generator selected by `Ω`, where `u_E` and `u_F` are the generators selected by
-`ωE` and `ωF`. -/
+/-- The coefficients of the cross product are graded commutative: the coefficient of `u_E × u_F`
+in the generator selected by `Ω` is `(-1)^(m n)` times that of `u_F × u_E` in the generator
+selected by the image of `Ω` under `E × F ≃ F × E`, where `u_E` and `u_F` are the generators
+selected by `ωE` and `ωF`. -/
 private theorem crossCoeff_comm {m n N : ℕ} (h : m + n = N) (h' : n + m = N)
     (ωE : Orientation ℝ E (Fin m)) (hE : finrank ℝ E = m)
     (ωF : Orientation ℝ F (Fin n)) (hF : finrank ℝ F = n)
     (Ω : Orientation ℝ (E × F) (Fin N)) (hEF : finrank ℝ (E × F) = N)
     (hFE : finrank ℝ (F × E) = N) :
-    crossCoeff k h' ωF hF ωE hE
-        (Ω.map _ (ContinuousLinearEquiv.prodComm ℝ E F).toLinearEquiv) hFE =
-      (((-1 : kˣ) ^ (m * n) : kˣ) : k) * crossCoeff k h ωE hE ωF hF Ω hEF := by
+    crossCoeff k h ωE hE ωF hF Ω hEF =
+      (((-1 : kˣ) ^ (m * n) : kˣ) : k) * crossCoeff k h' ωF hF ωE hE
+        (Ω.map _ (ContinuousLinearEquiv.prodComm ℝ E F).toLinearEquiv) hFE := by
   have key := ConcreteCategory.congr_hom
     (singularHomologyComplZeroPairCross_mul_comm (E := E) (F := F)
       (λ_ (𝟙_ (ModuleCat.{w} k))).hom (by rw [braiding_leftUnitor, unitors_equal]) m n N h h')
@@ -454,8 +454,8 @@ private theorem crossCoeff_comm {m n N : ℕ} (h : m + n = N) (h' : n + m = N)
   simp only [ConcreteCategory.comp_apply] at hmap
   rw [map_smul, map_zsmul, map_smul, hmap, Iso.inv_hom_id_apply, Iso.inv_hom_id_apply] at hk
   simp only [smul_eq_mul, mul_one, zsmul_eq_mul] at hk
-  rw [hk, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one, Int.cast_pow, Int.cast_neg,
-    Int.cast_one, ← mul_assoc, ← mul_pow, neg_one_mul, neg_neg, one_pow, one_mul]
+  push_cast at hk ⊢
+  exact hk
 
 variable (k E F) in
 /-- The cross identification sends the product of the generators selected by `ωE` and `ωF` to
@@ -708,13 +708,8 @@ theorem baseChangeOrientationModuleCrossEquiv_tmul_comm (x : k ⊗[ℤ] orientat
   simp only [finCongr_refl, Orientation.reindex_refl, Equiv.refl_apply] at hr
   rw [← LinearEquiv.mapOrientation_apply] at hr
   rw [ContinuousLinearEquiv.prodComm_toLinearEquiv] at hc
-  have hu : (((-1 : kˣ) ^ (finrank ℝ E * finrank ℝ F) : kˣ) : k) ^ 2 = 1 := by
-    rw [← Units.val_pow_eq_pow_val, ← pow_mul, mul_comm, pow_mul, neg_one_sq, one_pow,
-      Units.val_one]
   rw [hr, hc]
-  linear_combination (-(Orientation.baseChangeOrientationModuleEquiv k ωE x *
-    Orientation.baseChangeOrientationModuleEquiv k ωF y *
-      crossCoeff k finrank_prod.symm ωE rfl ωF rfl Ω rfl)) * hu
+  ring
 
 variable (k) in
 /-- **Graded commutativity of the cross identification of orientation lines**, as linear
@@ -743,10 +738,9 @@ theorem baseChangeOrientationModuleCrossEquiv_symm_comm :
   ext x
   have h := LinearEquiv.congr_fun (baseChangeOrientationModuleCrossEquiv_comm k (E := E) (F := F))
     ((baseChangeOrientationModuleCrossEquiv k E F).symm x)
-  rw [LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply] at h
-  rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, LinearEquiv.trans_apply, h,
-    LinearEquiv.trans_apply, LinearEquiv.trans_apply, LinearEquiv.smulOfUnit_apply,
-    LinearEquiv.smulOfUnit_apply, map_smul, LinearEquiv.symm_apply_apply]
+  simp only [LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply,
+    LinearEquiv.smulOfUnit_apply] at h ⊢
+  rw [h, map_smul, LinearEquiv.symm_apply_apply]
 
 end TauCeti
 
