@@ -25,7 +25,10 @@ fixed vector `w` of `ℝ × ℝ` its value on `w` is a smooth section of `TM` in
 On the segment of the datum the term is the pullback of the perturbation at the point
 `Complex.cylinderExp z` of the cylinder, on the tangent vector `OnePoint.cylinderExpDeriv z w`, so
 this is `SymplecticGeometry.CurveChart.contMDiff_pullback_tangentBundle` restricted to a fixed
-tangent vector; off the segment the term vanishes. The proof follows that of
+tangent vector; off the segment the term vanishes. Both cases are handled at once by
+`SymplecticGeometry.Floer.TrajectoryDomain.contMDiff_segmentSphereTerm_tangentBundle`, applied
+at the sphere `D.cylinders i` and composed with the constant tangent vector. The proof follows
+that of
 `SymplecticGeometry.Floer.ThickeningDatum.contMDiff_spherePerturbation_tangentBundle`, the
 counterpart on the spheres.
 
@@ -37,7 +40,7 @@ counterpart on the spheres.
 
 public section
 
-open Bundle TauCeti TauCeti.NodalGluing
+open TauCeti TauCeti.NodalGluing
 open scoped Manifold TauCeti.ComplexManifold
 
 namespace SymplecticGeometry
@@ -71,19 +74,17 @@ theorem contMDiff_cylinderPerturbation_tangentBundle (e : α.E)
     (z w : ℝ × ℝ) :
     ContMDiff I I.tangent (⊤ : ℕ∞) fun y : M ↦
       (⟨y, α.cylinderPerturbation h m e φ (fun _ ↦ y) i z w⟩ : TangentBundle I M) := by
-  by_cases hi : D.cylinders i ∈ D.segmentSet a b
-  · refine ((α.chart.contMDiff_pullback_tangentBundle
-      (α.chart.perturbationForms_le_smoothRelativeForms (α.perturbation e).property)
-      (α.chart.perturbationForms_le_relativeFormsVanishingNear_nodes (α.perturbation e).property)
-      φ (⟨D.cylinders i, hi⟩ : D.segmentSet a b)).comp
-        ((contMDiff_const (c := (⟨((Complex.cylinderExp (z.1, (z.2 : AddCircle (1 : ℝ))) : ℂ) :
-          OnePoint ℂ), OnePoint.cylinderExpDeriv z w⟩ : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ)))).prodMk
-            contMDiff_id)).congr fun y ↦ ?_
-    rw [cylinderPerturbation_def, TrajectoryDomain.segmentCylinderTerm_of_mem _ hi]
-    simp only [Function.comp_apply, LinearMap.comp_apply, ContinuousLinearMap.coe_coe, id_eq]
-  · refine (contMDiff_zeroSection ℝ (TangentSpace I)).congr fun y ↦ ?_
-    rw [cylinderPerturbation_of_notMem _ _ _ _ _ hi]
-    simp only [zeroSection, LinearMap.zero_apply]
+  refine ((TrajectoryDomain.contMDiff_segmentSphereTerm_tangentBundle
+      (fun q ↦ α.chart.pullback (α.perturbation e).val φ fun _ ↦ q)
+      (α.chart.contMDiff_pullback_tangentBundle
+        (α.chart.perturbationForms_le_smoothRelativeForms (α.perturbation e).property)
+        (α.chart.perturbationForms_le_relativeFormsVanishingNear_nodes (α.perturbation e).property)
+        φ) (D.cylinders i)).comp
+      ((contMDiff_const (c := (⟨((Complex.cylinderExp (z.1, (z.2 : AddCircle (1 : ℝ))) : ℂ) :
+        OnePoint ℂ), OnePoint.cylinderExpDeriv z w⟩ : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ)))).prodMk
+          contMDiff_id)).congr fun y ↦ ?_
+  rw [cylinderPerturbation_def, TrajectoryDomain.segmentCylinderTerm_def]
+  simp only [Function.comp_apply, LinearMap.comp_apply, ContinuousLinearMap.coe_coe, id_eq]
 
 end ThickeningDatum
 
