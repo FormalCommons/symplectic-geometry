@@ -52,7 +52,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory MonoidalCategory MonoidalClosed Module TauCeti
+open CategoryTheory MonoidalCategory MonoidalClosed TauCeti
 open scoped TensorProduct
 
 universe u v w

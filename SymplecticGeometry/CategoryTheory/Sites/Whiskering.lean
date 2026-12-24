@@ -48,6 +48,10 @@ the two ways of currying agree up to the associator of `A`.
 * `CategoryTheory.Sheaf.sheafComposeIhomTensorIso_trans_isoWhiskerRight_trans_associator`:
   `sheafComposeIhomTensorIso` is coherent with the associator of `A`, for three objects, as
   internal currying is (`MonoidalClosed.ihomCurry_comp_ihom_map_ihomCurry`).
+* `CategoryTheory.Sheaf.sheafCompose_map_pre_app_comp_sheafComposeIhomTensorIso_hom_app_eq`: for
+  two ways of writing an object as a triple tensor product, by morphisms that agree up to the
+  associator, precomposition followed by currying twice gives the same morphism of sheaves, as
+  `MonoidalClosed.pre_app_comp_ihomCurry_comp_ihom_map_eq` says on sections.
 -/
 
 public section

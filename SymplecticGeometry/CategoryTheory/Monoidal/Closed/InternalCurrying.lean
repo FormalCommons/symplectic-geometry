@@ -42,6 +42,11 @@ naturality in `x` and `y` together, along a tensor product of morphisms `f ⊗ g
 * `CategoryTheory.MonoidalClosed.pre_whiskerRight_app_comp_ihomCurryIso_hom`: naturality of
   `ihomCurryIso x y z` in `x`; and `CategoryTheory.MonoidalClosed.pre_tensorHom_app_comp_ihomCurry`,
   naturality of `ihomCurry x y z` along `f ⊗ g`.
+* `CategoryTheory.MonoidalClosed.pre_app_comp_ihomCurry_comp_ihom_map_eq`,
+  `CategoryTheory.MonoidalClosed.pre_comp_ihomCurryNatIso_hom_comp_whiskerRight_eq`: for two ways
+  of writing an object as a triple tensor product, by morphisms that agree up to the associator,
+  precomposition followed by currying twice gives the same map to `ihom x ⋙ ihom y ⋙ ihom z`, on
+  components and as natural transformations.
 
 The proofs of naturality in `z`, in `x` and along `f ⊗ g` uncurry twice, as Tau Ceti's
 `CategoryTheory.MonoidalClosed.pre_whiskerLeft_app_comp_ihomCurryIso_hom`, the naturality in
