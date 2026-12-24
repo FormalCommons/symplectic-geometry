@@ -15,6 +15,8 @@ public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
 public import SymplecticGeometry.CategoryTheory.IsoClasses
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.LoopCappedOrbit
+import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Trans
 import SymplecticGeometry.CategoryTheory.Conj
 import SymplecticGeometry.CategoryTheory.InducedCategory
 
@@ -64,6 +66,13 @@ whose isotropy group defines stability, and the symmetries of a trivial cylinder
 * `SymplecticGeometry.Floer.trajectoryModuli`: the isomorphism classes of stable trajectories,
   an abbreviation for `CategoryTheory.ObjectProperty.IsoClasses`, whose API (`mk`, `ind`,
   `lift`, `mk_eq_mk_iff`) it uses.
+* `SymplecticGeometry.Floer.cappedTrajectoryModuli`: the moduli space with capped ends `(σ, p, q)`,
+  for solutions `p = (x, x̄)` and `q = (y, ȳ)` of one class `c` of loops capped from its reference
+  loop (`SymplecticGeometry.Floer.LoopCappedOrbit`): the space `trajectoryModuli σ x y β` with
+  `ȳ.trans β = x̄` (`SymplecticGeometry.Floer.cappedTrajectoryModuli_eq`). It depends only on
+  `(σ, x, y, β)`, so it does not change when a torus class of `c` acts on both ends
+  (`SymplecticGeometry.Floer.cappedTrajectoryModuli_vadd`), nor under a change of reference loops
+  applied to both ends (`SymplecticGeometry.Floer.cappedTrajectoryModuli_changeReference`).
 
 ## Main results
 
@@ -372,13 +381,64 @@ trajectories (`CategoryTheory.ObjectProperty.IsoClasses` of `Trajectory.IsStable
 of that construction. It lives in `Type 1`, since a trajectory carries the types of components
 and nodes of its domain.
 
-Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the
-stable trajectories up to isomorphism, as a set without its Gromov topology. -/
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the
+stable trajectories of type `(σ, x, y, β)` up to isomorphism, as a set without its Gromov
+topology. -/
 abbrev trajectoryModuli (σ : JHSimplex ω n)
     (γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1)
     (γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1)
     (β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)) : Type 1 :=
   ObjectProperty.IsoClasses (Trajectory.IsStable : ObjectProperty (Trajectory σ γx γy β))
+
+/-! #### The moduli space with capped ends -/
+
+section Capped
+
+variable {R : ReferenceLoops I ω} {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)}
+
+/-- **The moduli space of Floer trajectories with capped ends** `(σ, p, q)`, for reference loops
+`R`, a class `c` of loops and solutions `p = (x, x̄)` at the vertex `0` and `q = (y, ȳ)` at the
+vertex `n` of `σ`, both of the class `c` and capped from its reference loop `R.point c`: the
+moduli space `trajectoryModuli σ x y β` of the one class of cylinders `β` from the loop of `y` to
+that of `x` with `ȳ.trans β = x̄`, namely `β = ȳ.symm.trans x̄`
+(`SymplecticGeometry.Floer.cappedTrajectoryModuli_eq`).
+
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the moduli
+spaces of type `(σ, p, q)`, as sets without their Gromov topology. -/
+abbrev cappedTrajectoryModuli (σ : JHSimplex ω n) (p : LoopCappedOrbit R (σ.vertexH 0) c)
+    (q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c) : Type 1 :=
+  trajectoryModuli σ p.fst.val q.fst.val (q.snd.symm.trans p.snd)
+
+/-- The moduli space with capped ends `(σ, p, q)` is the moduli space of type `(σ, x, y, β)` for
+every class `β` of cylinders from the loop of `y` to that of `x` with `ȳ.trans β = x̄`, where
+`p = (x, x̄)` and `q = (y, ȳ)`. -/
+theorem cappedTrajectoryModuli_eq (σ : JHSimplex ω n) (p : LoopCappedOrbit R (σ.vertexH 0) c)
+    (q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c)
+    {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+    (hβ : q.snd.trans β = p.snd) :
+    cappedTrajectoryModuli σ p q = trajectoryModuli σ p.fst.val q.fst.val β := by
+  rw [cappedTrajectoryModuli, ← hβ, CylinderClass.symm_trans_trans]
+
+/-- **The moduli space with capped ends is invariant under the torus classes**: a torus class `h`
+of `c`, acting on both ends, does not change it. -/
+theorem cappedTrajectoryModuli_vadd (σ : JHSimplex ω n) (h : torusClasses c)
+    (p : LoopCappedOrbit R (σ.vertexH 0) c) (q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c) :
+    cappedTrajectoryModuli σ (h +ᵥ p) (h +ᵥ q) = cappedTrajectoryModuli σ p q := by
+  rw [cappedTrajectoryModuli, LoopCappedOrbit.vadd_snd, LoopCappedOrbit.vadd_snd,
+    CylinderClass.vadd_symm_trans_vadd]
+
+/-- **The moduli space with capped ends does not depend on the reference loops**: the change of
+reference loops `LoopCappedOrbit.changeReference δ` from `R` to `R'`, applied to both ends, does
+not change it. -/
+theorem cappedTrajectoryModuli_changeReference {R' : ReferenceLoops I ω} (σ : JHSimplex ω n)
+    (δ : CylinderClass (R'.point c) (R.point c)) (p : LoopCappedOrbit R (σ.vertexH 0) c)
+    (q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c) :
+    cappedTrajectoryModuli σ (LoopCappedOrbit.changeReference δ p)
+      (LoopCappedOrbit.changeReference δ q) = cappedTrajectoryModuli σ p q := by
+  rw [cappedTrajectoryModuli, LoopCappedOrbit.changeReference_apply,
+    LoopCappedOrbit.changeReference_apply, CylinderClass.trans_symm_trans_trans]
+
+end Capped
 
 end Trajectory
 

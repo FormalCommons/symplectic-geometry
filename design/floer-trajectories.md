@@ -404,9 +404,9 @@ against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
     normalization for a $C^2$-small Morse function on the constant classes;
   - `Floer.LoopCappedOrbit.changeReference`: for two choices `R`, `R'`, a
     bijection that commutes with `torusClasses c`, adds a constant to the
-    action and an even constant to the grading. The refactor of
-    `Generators.lean` adds the lemma that it preserves
-    `Floer.trajectoryModuli`;
+    action and an even constant to the grading. `FloerTrajectory.lean` has
+    the lemma that it preserves `Floer.cappedTrajectoryModuli`
+    (`Floer.cappedTrajectoryModuli_changeReference`);
   - for the class `c` of the constant loops of a component, the comparison
     `Floer.LoopCappedOrbit.toDiscCappedOrbit` with the merged
     `DiscCappedOrbit` of `Orbit.lean`, taken with `-chernHomologyHom` and
@@ -574,9 +574,9 @@ of the grading, which is read through the comparison.
   `β : CylinderClass y x`; the intermediate limits $\gamma_i$ are periodic
   solutions without cappings, and the classes $\beta_i$ of the cylinders,
   with their trees of spheres, add up to $\beta$. For capped `p`, `q` in
-  `LoopCappedOrbit R _ c`, `Floer.trajectoryModuli σ p q` is the space of
+  `LoopCappedOrbit R _ c`, `Floer.cappedTrajectoryModuli σ p q` is the space of
   type $(\sigma,x,y,\beta)$ with $\bar y+\beta=\bar x$, and
-  `Floer.trajectoryModuli_vadd` says that it does not change when `h`
+  `Floer.cappedTrajectoryModuli_vadd` says that it does not change when `h`
   acts on both ends. The milestone line of `4CBV7` names `D7YBY@5`.
 - `Thickening/`, `GromovTopology.lean`, `Hausdorff.lean`, `Limit/` and
   `Compactness.lean` take the new index: their statements are about the
@@ -1838,7 +1838,7 @@ Imports `Hausdorff.lean`, `Limit/`, and `Module.lean`, the files under
   $|\partial H/\partial x_j|$).
 - `Floer.exists_subseq_eq_tendsto`: for $q_\nu$ with $a(q_\nu)$ bounded above
   and $x_\nu\in\overline{\mathcal M}(\sigma,p,q_\nu)$, a subsequence has all
-  $q_\nu$ equal to one $q$ and converges in `trajectoryModuli σ p q`.
+  $q_\nu$ equal to one $q$ and converges in `cappedTrajectoryModuli σ p q`.
 - `Floer.trajectoryModuli.compactSpace` (instance), from the previous
   theorem and second countability (`Hausdorff.lean`), which make
   sequential compactness enough.
