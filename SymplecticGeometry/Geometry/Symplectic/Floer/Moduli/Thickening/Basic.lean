@@ -60,7 +60,8 @@ vanish off the segment of `α`.
   coordinate read in the face `e`, the value of `Floer.TrajectoryDomain.faceMap` at its map and
   simplex coordinate (`Floer.PreTrajectory.domain_faceMap`); an isomorphism of pre-trajectories
   intertwines it (`Floer.PreTrajectory.Iso.faceMap_puncturedHomeomorph`).
-* `Floer.ThickenedTrajectory σ p q β h 𝔰 I`: the thickened trajectories.
+* `Floer.ThickenedTrajectory σ p q β h 𝔰 I`: the thickened trajectories, equal when their
+  pre-trajectories, punctures, markings and vectors are (`Floer.ThickenedTrajectory.ext`).
 * `Floer.ThickenedTrajectory.markedSegment x α`: the segment of `α` with the marks of
   `marking α`, a tree curve with marks `Fin 2 ⊕ Fin r`; forgetting the extra marks gives the
   segment back (`Floer.ThickenedTrajectory.reindex_inl_markedSegment`).
@@ -404,6 +405,29 @@ variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {h} {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
   (x : ThickenedTrajectory σ p q β h 𝔰 A)
+
+/-- **Equality of thickened trajectories**: two thickened trajectories are equal when they have
+the same pre-trajectory, punctures, markings and vectors. The punctures and the markings have
+types that depend on the other fields, so these are heterogeneous equalities. The points `b α`
+and the isomorphisms `φ α` need no hypothesis: since `φ α` keeps every label (`perm_φ_eq_one`),
+the marking fixes them (`CurveChart.sigma_mk_eq_of_perm_eq`). -/
+@[ext]
+theorem ext {x y : ThickenedTrajectory σ p q β h 𝔰 A}
+    (hpre : x.toPreTrajectory = y.toPreTrajectory) (hstart : x.start ≍ y.start)
+    (hstop : x.stop ≍ y.stop) (hmarking : x.marking ≍ y.marking) (he : x.e = y.e) : x = y := by
+  have hx := x.perm_φ_eq_one
+  have hy := y.perm_φ_eq_one
+  revert hx hy
+  obtain ⟨⟩ := x
+  obtain ⟨⟩ := y
+  cases hpre; cases hstart; cases hstop; cases hmarking; cases he
+  intro hx hy
+  have hs := fun α ↦ CurveChart.sigma_mk_eq_of_perm_eq α.val.2.permEquiv.toMonoidHom
+    α.val.2.permEquiv.injective α.val.2.perm_fibreIso ((hx α).trans (hy α).symm)
+  congr
+  · exact funext fun α ↦ congrArg Sigma.fst (hs α)
+  · exact Function.hfunext rfl fun α _ hα ↦ by cases hα; exact (Sigma.mk.inj_iff.mp (hs α)).2
+  all_goals exact proof_irrel_heq _ _
 
 /-! #### The marked segments -/
 
