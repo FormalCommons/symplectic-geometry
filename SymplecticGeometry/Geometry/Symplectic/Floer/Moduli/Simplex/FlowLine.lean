@@ -67,7 +67,9 @@ these drops add up to `1` in every coordinate.
   `Floer.SimplexFlowLine.eventually_eventually_curveThrough_atBot`: for `s` (respectively `-s`)
   large, the lines through all points of the simplex near `ℓ 0` are at time `s` in a given
   neighbourhood of the end (respectively start) vertex of `ℓ`, though their own vertices may
-  differ from those of `ℓ`.
+  differ from those of `ℓ`. So a function that is, near `ℓ 0`, constant at the points whose
+  lines are at time `s` near that vertex has derivative `0` within the simplex at `ℓ 0`
+  (`Floer.SimplexFlowLine.fderivWithin_eq_zero_of_eventually_curveThrough`).
 * `Floer.SimplexFlowLine.existsUnique_vadd_eq`: two non-constant flow lines with the same end
   vertices and the same ratios differ by exactly one translation.
 * `Floer.SimplexFlowLine.exists_startVertex_eq_endVertex_eq_ratio_eq`: for `b < a`, any ratios in
@@ -374,6 +376,25 @@ theorem endVertex_eq_endVertex_iff {ℓ₁ ℓ₂ : SimplexFlowLine n} :
   rw [val_endVertex ℓ₁ 0, val_endVertex ℓ₂ 0]
   exact congrArg Finset.card (Finset.filter_congr fun k _ ↦ h k)
 
+/-- In a family of flow lines whose end vertex is that at `τ₀` near `τ₀`, a coordinate equal to
+`1` at `τ₀` is `1` on every line near `τ₀`, at every time. -/
+theorem eventually_apply_eq_one {X : Type*} [TopologicalSpace X] {ℓ : X → SimplexFlowLine n}
+    {τ₀ : X} (he : ∀ᶠ τ in 𝓝 τ₀, (ℓ τ).endVertex = (ℓ τ₀).endVertex) {k : Fin n}
+    (hk : ℓ τ₀ 0 k = 1) : ∀ᶠ τ in 𝓝 τ₀, ∀ s, ℓ τ s k = 1 := by
+  filter_upwards [he] with τ hτ s
+  rwa [apply_eq_one_iff, endVertex_eq_endVertex_iff.1 hτ]
+
+/-- In a family of flow lines whose start vertex is that at `τ₀` near `τ₀`, a coordinate equal
+to `0` at `τ₀` is `0` on every line near `τ₀`, at every time. -/
+theorem eventually_apply_eq_zero {X : Type*} [TopologicalSpace X] {ℓ : X → SimplexFlowLine n}
+    {τ₀ : X} (hs : ∀ᶠ τ in 𝓝 τ₀, (ℓ τ).startVertex = (ℓ τ₀).startVertex) {k : Fin n}
+    (hk : ℓ τ₀ 0 k = 0) : ∀ᶠ τ in 𝓝 τ₀, ∀ s, ℓ τ s k = 0 := by
+  have h0 (τ : X) : 0 ≤ ℓ τ 0 k := ((ℓ τ).apply_mem_Icc 0 k).1
+  filter_upwards [hs] with τ hτ s
+  have h := startVertex_eq_startVertex_iff.1 hτ k
+  rw [(h0 τ).lt_iff_ne', (h0 τ₀).lt_iff_ne', ne_eq, ne_eq, not_iff_not] at h
+  rw [apply_eq_zero_iff, h, hk]
+
 /-- Each point of a flow line has a positive barycentric coordinate (`simplexCoordsToBary`) at the
 start vertex of the line. -/
 theorem simplexCoordsToBary_startVertex_pos (ℓ : SimplexFlowLine n) (s : ℝ) :
@@ -451,6 +472,20 @@ theorem eventually_eventually_curveThrough_atBot (ℓ : SimplexFlowLine n)
   obtain ⟨U, hUp, hU, hmem⟩ := eventually_nhds_iff.1 hp
   filter_upwards [ℓ.tendsto_curve_atBot.eventually (hU.mem_nhds hmem)] with s hs
   exact ((ℓ.tendsto_curveThrough s).eventually (hU.mem_nhds hs)).mono fun c hc ↦ hUp _ hc
+
+/-- **A function of the flow lines near a vertex has derivative zero.** Let `f` take the value
+`y` at each point `c` of the simplex whose flow line is, at time `s`, at a point with the property
+`p`. If the lines through all points of the simplex near `ℓ 0` are at such points at time `s`,
+then `f` is constant near `ℓ 0` within the simplex, and its derivative there is `0`. -/
+theorem fderivWithin_eq_zero_of_eventually_curveThrough {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] (ℓ : SimplexFlowLine n) {s : ℝ} {p : orderPolytope (Fin n) → Prop}
+    (hp : ∀ᶠ c in 𝓝[orderPolytope (Fin n)] (ℓ 0), p (curveThrough s c))
+    {f : (Fin n → ℝ) → F} {y : F}
+    (hf : ∀ c ∈ orderPolytope (Fin n), p (curveThrough s c) → f c = y) :
+    fderivWithin ℝ f (orderPolytope (Fin n)) (ℓ 0) = 0 := by
+  have h : f =ᶠ[𝓝[orderPolytope (Fin n)] (ℓ 0)] fun _ ↦ y := by
+    filter_upwards [hp, self_mem_nhdsWithin] with c hc hcP using hf c hcP hc
+  rw [h.fderivWithin_eq_of_mem (ℓ.apply_mem_orderPolytope 0), fderivWithin_const_apply]
 
 /-- A flow line ends at a vertex no larger than the one it starts from. -/
 theorem endVertex_le_startVertex (ℓ : SimplexFlowLine n) : ℓ.endVertex ≤ ℓ.startVertex := by
