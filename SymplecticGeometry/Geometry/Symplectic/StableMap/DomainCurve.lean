@@ -697,6 +697,27 @@ theorem pointOf_trans {ι' Flag' : Type*} {X' : ι' → Type*} [∀ i, Topologic
     (w : Σ i, X' i) : c.pointOf (ψ.trans φ) w = c.pointOf φ (ψ w) := by
   rw [pointOf_def, pointOf_def, AuxiliaryIso.trans_apply]
 
+/-- The point of the total space given by an arrow `φ` to the curve over `b` at `w` is a node of
+the family exactly when `φ w` is a flag point of the curve over `b`. -/
+@[simp]
+theorem pointOf_mem_nodes_iff (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (w : Σ i, X i) :
+    c.pointOf φ w ∈ c.family.nodes ↔ φ w ∈ flagPointSet (c.fibre b).data := by
+  rw [pointOf_def, fibreHomeomorph_mk_mem_nodes_iff]
+
+/-- The point of the total space given by an arrow `φ` to the curve over `b` at `w` lies in the
+smooth locus of the family exactly when `φ w` is not a flag point of the curve over `b`. -/
+@[simp]
+theorem pointOf_mem_smoothLocus_iff (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
+    (w : Σ i, X i) :
+    c.pointOf φ w ∈ c.family.smoothLocus ↔ φ w ∉ flagPointSet (c.fibre b).data := by
+  rw [pointOf_def, fibreHomeomorph_mk_mem_smoothLocus_iff]
+
+/-- The point of the total space given by an arrow `φ` to the curve over `b` at the `l`-th ordered
+mark of the source is the value at `b` of the section of the `l`-th ordered mark of the chart. -/
+theorem pointOf_point_inl (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (l : Fin n) :
+    c.pointOf φ (m.point (.inl l)) = c.family.incl (c.markSection (.inl l) b) := by
+  rw [pointOf_def, AuxiliaryIso.apply_inl, c.incl_markSection]
+
 end PointOf
 
 /-- The base of a chart is Hausdorff: it is the image of the Hausdorff total space under the
@@ -995,6 +1016,16 @@ theorem incl_normalizationLift (b : c.B) {z : Σ i, (c.fibre b).X i}
     (hz : z ∉ flagPointSet (c.fibre b).data) :
     c.family.incl (c.normalizationLift b z) = c.fibreHomeomorph b (Quotient.mk _ z) :=
   (c.normalizationLift_spec b hz).1
+
+/-- Off the points that an arrow `φ` to the curve over `b` sends to flag points, the lift of the
+normalization at `φ w`, followed by the inclusion of the smooth locus, is the point of the total
+space given by `φ` at `w`. -/
+theorem incl_normalizationLift_eq_pointOf {ι Flag : Type*} {X : ι → Type*}
+    [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace ℂ (X i)] {d : FlagPairData ι Flag X}
+    {m : Marking d (Fin n ⊕ Fin r)} {b : c.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
+    {w : Σ i, X i} (hw : φ w ∉ flagPointSet (c.fibre b).data) :
+    c.family.incl (c.normalizationLift b (φ w)) = c.pointOf φ w :=
+  (c.incl_normalizationLift b hw).trans (c.pointOf_def φ w).symm
 
 /-- **The lift of the normalization is real differentiable off the flag points.** -/
 theorem mdifferentiableAt_normalizationLift (b : c.B) {z : Σ i, (c.fibre b).X i}

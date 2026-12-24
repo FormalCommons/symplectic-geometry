@@ -411,8 +411,8 @@ theorem exists_continuousAt_toThickenedMap
     refine Prod.ext (congrFun (toThickenedMap_u ..) w) (funext fun γ ↦ ?_)
     obtain rfl : γ = ⟨δ, Finset.mem_singleton_self δ⟩ := Subsingleton.elim _ _
     refine (chartPoint_toThickenedMap_mk ..).trans ?_
-    rw [CurveChart.pointOf_trans, CurveChart.pointOf_def]
-    refine ((t.fibreHomeomorph_iso_eq_fibreMap ⟨_, hOt y hyO⟩
+    rw [CurveChart.pointOf_trans]
+    refine ((t.pointOf_iso_eq_fibreMap ⟨_, hOt y hyO⟩
       (y.newMarkingIso γ₀ (hpos y hyO) w)).trans (congrArg t.fibreMap (Subtype.ext
         (a2 := ⟨(⟨_, hOt y hyO⟩, (y.presentation γ₀).chartPoint w),
             (y.presentation γ₀).proj_chartPoint w⟩)

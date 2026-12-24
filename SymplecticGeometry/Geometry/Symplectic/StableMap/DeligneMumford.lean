@@ -183,6 +183,13 @@ theorem fibreMap_def (p : w.U × (Σ i, (c.fibre b).X i)) :
     w.fibreMap p = (c.fibreHomeomorph (w.base p.1) (Quotient.mk _ ((w.iso p.1).toIso p.2)) : c.X) :=
   (rfl)
 
+/-- The map of an unfolding at `(x, z)` is the point of the total space given by the arrow
+`w.iso x` at `z`. -/
+theorem fibreMap_eq_pointOf (p : w.U × (Σ i, (c.fibre b).X i)) :
+    w.fibreMap p = c.pointOf (w.iso p.1) p.2 := by
+  rw [fibreMap_def, AuxiliaryIso.coe_toIso]
+  exact (c.pointOf_def (w.iso p.1) p.2).symm
+
 /-- **The map of an unfolding is continuous**, flag points included. -/
 theorem continuous_fibreMap : Continuous w.fibreMap := by
   rw [show w.fibreMap = _ from funext w.fibreMap_def]

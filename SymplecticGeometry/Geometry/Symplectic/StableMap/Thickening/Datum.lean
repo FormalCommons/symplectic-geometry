@@ -271,7 +271,7 @@ theorem eventually_pullback_eq_zero {η : c.family.RelativeForms I M}
   ext v
   exact (pullback_apply ..).trans (LinearMap.congr_fun
     (hz (c.normalizationLift b (φ z), u z)
-      ((c.incl_normalizationLift b hφz).trans (c.pointOf_def φ z).symm)) _)
+      (c.incl_normalizationLift_eq_pointOf φ hφz)) _)
 
 variable {c} in
 /-- **The pullback vanishes where the form vanishes nearby.** If `η` vanishes near a set `S` of
@@ -296,13 +296,10 @@ theorem pointOf_mem_nodes_union_markSet {m : Marking d (Fin n ⊕ Fin r)} {b : c
     (hz : Quotient.mk (gluedRelSetoid d) z ∈ nodeSet d ∨
       ∃ l, Quotient.mk (gluedRelSetoid d) z = Quotient.mk _ (m.point (.inl l))) :
     c.pointOf φ z ∈ c.family.nodes ∪ c.markSet := by
-  rw [pointOf_def]
   obtain hn | ⟨l, hl⟩ := hz
-  · refine Or.inl ((c.fibreHomeomorph_mem_nodes_iff b _).2 ?_)
-    rw [← AuxiliaryIso.coe_toIso, ← Iso.gluedCurveHomeomorph_mk,
-      Iso.gluedCurveHomeomorph_mem_nodeSet_iff]
-    exact hn
-  · rw [(Marking.mk_eq_mk_point_iff _ _ _).1 hl, AuxiliaryIso.apply_inl, ← c.incl_markSection]
+  · exact Or.inl ((c.pointOf_mem_nodes_iff φ z).2
+      ((AuxiliaryIso.apply_mem_flagPointSet_iff φ z).2 (mk_mem_nodeSet_iff.1 hn)))
+  · rw [(c.pointOf_eq_pointOf_iff φ).2 hl, pointOf_point_inl]
     exact Or.inr (c.incl_markSection_mem_markSet _ _)
 
 /-- **The pullback through the differential of the lift along `φ`**: off the points that `φ`
@@ -448,9 +445,9 @@ theorem pullback_trans_eq_of_fibreHomeomorph (η : c.family.RelativeForms I M)
     {m m' : Marking d (Fin n ⊕ Fin r)} {b b' : c.B} {m₁ : Marking (c.fibre b).data (Fin n ⊕ Fin r)}
     (ψ : AuxiliaryIso 𝓘(ℂ) ∞ m m₁) (f : AuxiliaryIso 𝓘(ℂ) ∞ m₁ (c.fibre b').marking)
     (φ : AuxiliaryIso 𝓘(ℂ) ∞ m' (c.fibre b).marking) (hψ : ∀ z, ψ z = φ z)
-    (hf : ∀ z, (c.fibreHomeomorph b' (Quotient.mk _ (f z)) : c.X) =
-      c.fibreHomeomorph b (Quotient.mk _ z))
+    (hf : ∀ z, c.pointOf f z = c.fibreHomeomorph b (Quotient.mk _ z))
     (u : (Σ i, X i) → M) : c.pullback η (ψ.trans f) u = c.pullback η φ u := by
+  replace hf := fun z ↦ (c.pointOf_def f z).symm.trans (hf z)
   obtain rfl : b' = b := c.eq_of_fibreHomeomorph _ hf
   have hf' := c.toIso_eq_refl_of_fibreHomeomorph f hf
   refine c.pullback_congr η (funext fun z ↦ ?_) u

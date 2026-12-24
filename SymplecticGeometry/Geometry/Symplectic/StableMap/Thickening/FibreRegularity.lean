@@ -824,13 +824,13 @@ theorem graphCoordInCharts_comp_eventuallyEq (x : PresentedMap Jfam β A) (α : 
     rw [graphCoord_def, hy]
     refine x.graphPoint_eq_of_mem α (x.mk_mem_chartImage z') ?_
     dsimp only
-    rw [(x.presentation α).chartPoint_apply, α.val.chart.incl_normalizationLift (x.presentation α).b
-        (hz' α).1]
+    rw [(x.presentation α).chartPoint_apply,
+      α.val.chart.incl_normalizationLift_eq_pointOf _ (hz' α).1]
   rw [graphCoordInCharts_apply, hW, uInChart_apply]
   refine Prod.ext (funext fun γ ↦ ?_) rfl
   dsimp only
   rw [fibreCoordinates_apply, (x.presentation γ).chartPoint_apply,
-    ← γ.val.chart.incl_normalizationLift (x.presentation γ).b (hz' γ).1]
+    ← γ.val.chart.incl_normalizationLift_eq_pointOf _ (hz' γ).1]
   exact hR γ _ (hz' γ).2
 
 /-- **The graph coordinates in charts are `(v, u')` after the local inverse of `ψ_α`.** With the
@@ -1070,7 +1070,7 @@ theorem exists_eq_snd_symm_normalizationLift (x : PresentedMap Jfam β A) {α : 
       γ.val.chart.family.incl
           (γ.val.chart.normalizationLift (x.presentation γ).b ((x.presentation γ).φ z)) =
       (x.presentation γ).chartPoint z := fun γ ↦ by
-    rw [γ.val.chart.incl_normalizationLift (x.presentation γ).b (hzγ γ),
+    rw [γ.val.chart.incl_normalizationLift_eq_pointOf _ (hzγ γ),
         (x.presentation γ).chartPoint_apply]
   have hLα : α.val.chart.normalizationLift (x.presentation α).b ((x.presentation α).φ z) = σ α
       ((x.presentation α).b, w) :=
