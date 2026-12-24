@@ -111,7 +111,7 @@ theorem exists_nnnorm_le_forall_prodMk_mem_map_fderiv_comp_negGradientFlow
       (∀ u ∈ Icc 0 t, negGradientFlow g hf u (B'.read y) ∈ B'.q.source ∧
         B'.addLEquiv.symm (B'.q (negGradientFlow g hf u (B'.read y))) ∈
           ball (0 : B'.stable) δ ×ˢ ball (0 : B'.unstable) δ ∧
-        (B'.addLEquiv.symm (B'.q (negGradientFlow g hf u (B'.read y)))).2 = 0) →
+        B'.readUnstable (negGradientFlow g hf u (B'.read y)) = 0) →
       ContinuousLinearMap.MapsConeGraphs
         (((B'.addLEquiv.symm : E →L[ℝ] B'.stable × B'.unstable).comp
           (fderiv ℝ (B'.q ∘ negGradientFlow g hf t ∘ B'.q.symm) (B'.addL y))).comp B'.addL) R)
@@ -151,8 +151,11 @@ theorem exists_nnnorm_le_forall_prodMk_mem_map_fderiv_comp_negGradientFlow
     have hflow : φ u (B'.read y₀) = φ (u + T₀) x₀ := by
       rw [B'.read_def, hy₀, B'.q.left_inv hs₀, ← Flow.map_add]
     obtain ⟨hsu, -, hru⟩ := hT₀ (u + T₀) hut
+    have hsplit := B'.addLEquiv_symm_q (φ (u + T₀) x₀)
+    rw [← haddL _ hut, B'.addLEquiv_symm_addL] at hsplit
     rw [hflow, ← haddL _ hut, B'.addLEquiv_symm_addL]
-    exact ⟨hsu, ⟨mem_ball_zero_iff.2 hru, mem_ball_zero_iff.2 (by simpa using hδ)⟩, rfl⟩
+    exact ⟨hsu, ⟨mem_ball_zero_iff.2 hru, mem_ball_zero_iff.2 (by simpa using hδ)⟩,
+      (congrArg Prod.snd hsplit).symm⟩
   -- The chain rule: the derivative at time `T` is `G` after the derivative at time `T₀`.
   have hchain : fderiv ℝ (B'.q ∘ φ T ∘ B.q.symm) z₁ =
       G.comp (fderiv ℝ (B'.q ∘ φ T₀ ∘ B.q.symm) z₁) := by

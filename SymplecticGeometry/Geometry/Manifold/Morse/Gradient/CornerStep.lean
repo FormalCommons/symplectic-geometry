@@ -644,10 +644,10 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
   have hread : ∀ τ p s v, B'.read (eS (Γ τ p s (eU v)), v) =
       B'.q.symm ((Γ τ p s (eU v) : E) + eU v) := fun τ p s v ↦ by
     rw [NegGradientBoxChart.read_eq_symm_add, heS', ContinuousLinearEquiv.apply_symm_apply, heU']
-  -- The exit coordinate at box `c` of a disc point: the unstable component of the point that
-  -- `B.q` reads at time `-T` before it.
+  -- The exit coordinate at box `c` of a disc point: the unstable coordinate in `B` of the point
+  -- that the flow reaches at time `-T` before it.
   set ν : ℝ → X → V.comap (LinearMap.inl ℝ _ _) → B'.unstable → B.unstable := fun τ p s v ↦
-    (B.addLEquiv.symm (B.q (φ (-T) (B'.read (eS (Γ τ p s (eU v)), v))))).2
+    B.readUnstable (φ (-T) (B'.read (eS (Γ τ p s (eU v)), v)))
   -- Where `φ T` carries an exit `B.read (h p τ v', v')`, with `B.addL (h p τ v', v')` in the
   -- target of `B.q`, to a disc point, the flow goes back to that exit and `ν` is `v'` there.
   have hνeq : ∀ τ p s v (v' : B.unstable), B.addL (h p τ v', v') ∈ B.q.target →
@@ -658,7 +658,7 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
       rw [hread, ← hφ, Flow.map_neg_apply_map]
     refine ⟨hback, ?_⟩
     dsimp only [ν]
-    rw [hback, B.apply_read hvt, NegGradientBoxChart.addLEquiv_symm_addL]
+    rw [hback, B.readUnstable_read hvt]
   have hν : ∀ τ ∈ Icc 0 τ₀, ∀ p ∈ Q, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁,
       ∀ v ∈ closedBall (0 : B'.unstable) δ₂,
       (Γ τ p s (eU v) : E) + eU v ∈ B'.q.target ∧
@@ -682,8 +682,8 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
           B'.unstable ↦ (eU x.2.2 : E)).continuousOn)
         fun x hx ↦ (hν _ hx.1.1 _ hx.1.2 _ hx.2.1 _ hx.2.2).1
     have h2 := (φ.continuous_toFun (-T)).comp_continuousOn h1
-    exact (continuous_snd.comp B.addLEquiv.symm.continuous).comp_continuousOn
-      (B.q.continuousOn.comp h2 fun x hx ↦ (hν _ hx.1.1 _ hx.1.2 _ hx.2.1 _ hx.2.2).2.1)
+    exact B.continuousOn_readUnstable.comp h2 fun x hx ↦
+      (hν _ hx.1.1 _ hx.1.2 _ hx.2.1 _ hx.2.2).2.1
   refine ⟨τ₀, hτ₀, ρ₁, hρ₁, δ₁, hδ₁, δ₂, hδ₂,
     fun τ p s v ↦ eS (Γ τ p s (eU v)), ν,
     fun τ hτ p hp s hs ↦ (eS.lipschitzWith.comp_lipschitzOnWith
