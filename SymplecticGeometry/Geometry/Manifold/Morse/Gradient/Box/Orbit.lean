@@ -415,6 +415,68 @@ theorem exists_continuousOn_readStable_flow_mem_iff {y₀ : B.stable}
   rw [mem_preimage, ht₀e, Flow.map_zero_apply]
   exact B.read_mem_source hy₀t
 
+/-- **Two points of one orbit on the slice `y₀ + H₀` near `B.read (y₀, 0)` are equal.** Under
+the hypotheses of `NegGradientBoxChart.exists_continuousOn_readStable_flow_mem_iff`, the point
+`B.read (y₀, 0)` has a neighbourhood `W` such that, if `p` and `φ s p` both lie in `W` and both
+have their stable coordinate in the slice `y₀ + H₀`, then `s = 0`, for the negative gradient
+flow `φ`. The time `s` is not assumed small: near a point that is not critical, an orbit cannot
+leave `W` and come back (`SymplecticGeometry.exists_mem_nhds_forall_abs_lt_of_negGradientFlow_mem`).
+-/
+theorem exists_mem_nhds_forall_eq_zero_of_readStable_mem {y₀ : B.stable}
+    (hy₀t : B.addL (y₀, 0) ∈ B.q.target)
+    (hd : deriv (fun t ↦ B.readStable (negGradientFlow g hf t (B.read (y₀, 0)))) 0 ≠ 0)
+    {H₀ : Submodule ℝ B.stable}
+    (hH₀ : IsCompl (ℝ ∙ deriv (fun t ↦ B.readStable (negGradientFlow g hf t (B.read (y₀, 0)))) 0)
+      H₀) :
+    ∃ W ∈ 𝓝 (B.read (y₀, 0)), ∀ p ∈ W, ∀ s, negGradientFlow g hf s p ∈ W →
+      B.readStable p - y₀ ∈ H₀ → B.readStable (negGradientFlow g hf s p) - y₀ ∈ H₀ → s = 0 := by
+  obtain ⟨ε, hε, U, hU, heU, t₀, -, -, ht₀⟩ :=
+    B.exists_continuousOn_readStable_flow_mem_iff hy₀t hd hH₀
+  -- The point read from `(y₀, 0)` is not critical, since its stable coordinate moves.
+  have hcrit : B.read (y₀, 0) ∉ criticalPoints 𝓘(ℝ, E) f := fun hc ↦ hd (by
+    simp only [negGradientFlow_eq_self g hf hc, deriv_const'])
+  obtain ⟨V, hV, hVε⟩ := exists_mem_nhds_forall_abs_lt_of_negGradientFlow_mem (g := g) hf hcrit hε
+  refine ⟨U ∩ V, inter_mem (hU.mem_nhds heU) hV, fun p hp s hs hp0 hps ↦ ?_⟩
+  -- Both `0` and `s` are small times at which the orbit of `p` meets the slice.
+  have h0 := ((ht₀ p hp.1).2.2 0 (by rwa [abs_zero])).1 (by rwa [Flow.map_zero_apply])
+  exact (((ht₀ p hp.1).2.2 s (hVε p hp.2 s hs.2)).1 hps).trans h0.symm
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- **Two points of one orbit on the slice `ι (v - z₀) ∈ H` near `B.read (0, z₀)` are equal.**
+Under the hypotheses of `NegGradientBoxChart.contMDiffAt_readUnstable_and_isCompl_span_mvfderiv`,
+with `ι` the identification `unstableEquivKer`, the point `B.read (0, z₀)` has a neighbourhood
+`W` such that, if `p` and `φ s p` both lie in `W` and both have their unstable coordinate `v` in
+the slice `ι (v - z₀) ∈ H`, then `s = 0`, for the negative gradient flow `φ`. The time `s` is not
+assumed small. -/
+theorem exists_mem_nhds_forall_eq_zero_of_unstableEquivKer_mem {ρ : ℝ}
+    (hU : ∀ w ∈ closedBall (0 : E) ρ,
+      B.q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) c → B.P w = 0)
+    {z₀ : B.unstable} (hz : B.addL (0, z₀) ∈ B.q.target)
+    (hzρ : ‖(B.unstableEquivKer z₀ : E)‖ < ρ) (hz₀ : z₀ ≠ 0)
+    (hzU : B.read (0, z₀) ∈ Flow.unstableSet (negGradientFlow g hf) c)
+    {H : Submodule ℝ (LinearMap.ker (B.P : E →ₗ[ℝ] E))}
+    (hH : IsCompl (ℝ ∙ deriv (fun t ↦ B.unstableEquivKer
+      (B.readUnstable (negGradientFlow g hf t (B.read (0, z₀))) - z₀)) 0) H) :
+    ∃ W ∈ 𝓝 (B.read (0, z₀)), ∀ p ∈ W, ∀ s, negGradientFlow g hf s p ∈ W →
+      B.unstableEquivKer (B.readUnstable p - z₀) ∈ H →
+      B.unstableEquivKer (B.readUnstable (negGradientFlow g hf s p) - z₀) ∈ H → s = 0 := by
+  obtain ⟨ε, hε, U, hUo, hxU, hτ⟩ := by
+    let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    obtain ⟨hπ, hπ0, hw, hK⟩ :=
+      B.contMDiffAt_readUnstable_and_isCompl_span_mvfderiv hU hz hzρ hz₀ hzU hH
+    exact Flow.exists_forall_eq_zero_of_apply_flow_mem_of_isCompl
+      (Manifold.contMDiff_neg_mgradient_one hf) (flowOf_neg_mgradient_eq_negGradientFlow g hf) hπ
+      hπ0 hw hK
+  -- The point read from `(0, z₀)` is not critical: in the unstable set of `c`, it would be `c`,
+  -- whose unstable coordinate is `0 ≠ z₀`.
+  have hcrit : B.read (0, z₀) ∉ criticalPoints 𝓘(ℝ, E) f := fun hc ↦ hz₀ (by
+    have h := B.readUnstable_read hz
+    rwa [Flow.eq_of_mem_unstableSet (negGradientFlow_eq_self g hf hc) hzU, B.readUnstable_self,
+      eq_comm] at h)
+  obtain ⟨V, hV, hVε⟩ := exists_mem_nhds_forall_abs_lt_of_negGradientFlow_mem (g := g) hf hcrit hε
+  exact ⟨U ∩ V, inter_mem (hUo.mem_nhds hxU) hV, fun p hp s hs hpH hpsH ↦
+    hτ p hp.1 hpH s (hVε p hp.2 s hs.2) hpsH⟩
+
 end NegGradientBoxChart
 
 end SymplecticGeometry
