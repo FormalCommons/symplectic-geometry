@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeCurve
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingDomain
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
@@ -66,6 +67,16 @@ agrees with the map of the level, and `TrajectoryDomain.chainAttachTreesLift` gl
 with the map `TrajectoryDomain.cylinderLift` of the levels on the chain into a continuous map
 (`continuous_map`).
 
+The data assemble into a Floer trajectory of type `(σ, γx, γy, β)`,
+`SymplecticGeometry.Floer.BubblingLimit.toTrajectory`, on the domain of the limit with the map
+`map`. Its cylinder `i` carries the flow line of the level `i`, and its punctures the periodic
+solutions of the levels. Since the map reads as the maps of the levels and the spheres of the
+trees, the conditions of `PreTrajectory` and `Trajectory` follow from the fields of the structure;
+the class condition holds because the components of the domain that are not cylinders are the
+levels of the trees (`finsum_sphericalClass_map_spherePoint`), and because a chain of classes does
+not change when it is reindexed along `length_domain`
+(`SymplecticGeometry.CylinderClass.cast_chain_eq_of_finCast`).
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.BubblingLimit`: the data of a bubbling limit of type
@@ -77,6 +88,9 @@ with the map `TrajectoryDomain.cylinderLift` of the levels on the chain into a c
 * `SymplecticGeometry.Floer.BubblingLimit.treeMap`: the map of a tree of spheres on its glued
   curve.
 * `SymplecticGeometry.Floer.BubblingLimit.map`: the map of the limit on its punctured domain.
+* `SymplecticGeometry.Floer.BubblingLimit.toPreTrajectory`,
+  `SymplecticGeometry.Floer.BubblingLimit.toTrajectory`: the pre-trajectory and the Floer
+  trajectory of type `(σ, γx, γy, β)` of the limit.
 
 ## Main results
 
@@ -95,6 +109,12 @@ with the map `TrajectoryDomain.cylinderLift` of the levels on the chain into a c
 * `SymplecticGeometry.Floer.BubblingLimit.map_cylinderPoint`,
   `SymplecticGeometry.Floer.BubblingLimit.map_spherePoint`: it reads as the map of each level along
   `cylinderPoint` and as the sphere of each level of the trees along `spherePoint`.
+* `SymplecticGeometry.Floer.BubblingLimit.domain_toPreTrajectory`,
+  `SymplecticGeometry.Floer.BubblingLimit.flowLine_toPreTrajectory`,
+  `SymplecticGeometry.Floer.BubblingLimit.orbit_toPreTrajectory`,
+  `SymplecticGeometry.Floer.BubblingLimit.cylinderMap_toPreTrajectory`,
+  `SymplecticGeometry.Floer.BubblingLimit.coe_sphereMap_toPreTrajectory`: the domain, flow lines,
+  periodic solutions, cylinder maps and sphere maps of the trajectory are those of the limit.
 
 ## References
 
@@ -411,6 +431,173 @@ theorem map_spherePoint (x : (i : Fin (L.k + 1)) × L.Z i) (a : (L.tree x).ι) (
       L.sphere x a z := by
   rw [← TrajectoryDomain.chainAttachTreesInrPunctured_mk, map_chainAttachTreesInrPunctured,
     treeMap_mk]
+
+/-! ### The trajectory of a bubbling limit -/
+
+/-- The map of a bubbling limit reads on the cylinder `i` of its domain as the map of the level
+`Fin.cast _ i`: `map_cylinderPoint` with the cylinder indexed by the domain. -/
+theorem map_cylinderPoint_cast (i : Fin (L.domain.length + 1)) (p : ℝ × ℝ) :
+    L.map (L.domain.cylinderPoint i p) = L.cylinderMap (Fin.cast (by rw [length_domain]) i) p := by
+  have h := L.map_cylinderPoint (Fin.cast (by rw [length_domain]) i) p
+  rwa [Fin.cast_cast, Fin.cast_eq_self] at h
+
+/-- **A component of the domain of a bubbling limit that is not a cylinder is a level of a
+tree.** -/
+theorem exists_componentEquiv_inr_eq {v : L.domain.V} (hv : v ∉ range L.domain.cylinders) :
+    ∃ p, L.componentEquiv (.inr p) = v := by
+  obtain ⟨i | p, rfl⟩ := L.componentEquiv.surjective v
+  · exact absurd (L.componentEquiv_inl_mem_range_cylinders i) hv
+  · exact ⟨p, rfl⟩
+
+/-- **The classes of the spheres of a bubbling limit, over its domain**: the sum, over the
+components of the domain that are not cylinders, of the spherical classes of the map of the limit
+on them is the sum, over the trees and their levels, of the spherical classes of the spheres. -/
+theorem finsum_sphericalClass_map_spherePoint :
+    (∑ᶠ (v) (hv : v ∉ range L.domain.cylinders),
+        sphericalClass ⟨fun z ↦ L.map (L.domain.spherePoint hv z),
+          L.continuous_map.comp (L.domain.continuous_spherePoint hv)⟩) =
+      ∑ x, ∑ a, sphericalClass ⟨L.sphere x a, (L.contMDiff_sphere x a).continuous⟩ := by
+  simp only [finsum_eq_sum_of_fintype, finsum_eq_dif]
+  rw [← L.componentEquiv.sum_comp, Fintype.sum_sum_type, Fintype.sum_sigma,
+    Finset.sum_eq_zero fun i _ ↦
+      dite_eq_right (not_not.2 (L.componentEquiv_inl_mem_range_cylinders i)), zero_add]
+  refine Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun a _ ↦ ?_
+  rw [dite_eq_left (L.componentEquiv_inr_notMem_range_cylinders x a)]
+  congr 1
+  ext z
+  exact L.map_spherePoint x a z
+
+/-- **The pre-trajectory of a bubbling limit**: the map `L.map` on the domain of the limit, with
+the flow line of the level `i` on the cylinder `i` and the periodic solutions `γ j` of the levels
+at the punctures. -/
+@[expose] def toPreTrajectory : PreTrajectory σ γx γy β where
+  domain := L.domain
+  flowLine i := L.flowLine (Fin.cast (by rw [length_domain]) i)
+  orbit j := L.orbit (Fin.cast (by rw [length_domain]) j)
+  orbit_zero := by simpa using L.orbit_zero
+  orbit_last := by simpa using L.orbit_last
+  fst_orbit_castSucc i := by
+    simpa using L.fst_orbit_castSucc (Fin.cast (by rw [length_domain]) i)
+  fst_orbit_succ i := by simpa using L.fst_orbit_succ (Fin.cast (by rw [length_domain]) i)
+  u := L.map
+  continuous_u := L.continuous_map
+  contMDiff_cylinder i := by
+    simp_rw [map_cylinderPoint_cast]
+    exact L.contMDiff_cylinderMap _
+  contMDiff_sphere v hv := by
+    obtain ⟨⟨x, a⟩, rfl⟩ := L.exists_componentEquiv_inr_eq hv
+    simp_rw [map_spherePoint]
+    exact L.contMDiff_sphere x a
+  tendsto_atBot i t := by
+    simp_rw [map_cylinderPoint_cast]
+    exact L.tendsto_atBot _ t
+  tendsto_atTop i t := by
+    simp_rw [map_cylinderPoint_cast]
+    exact L.tendsto_atTop _ t
+  vsub_chain_ofAsymptotic := by
+    rw [finsum_sphericalClass_map_spherePoint, ← L.val_vsub_chain_cylinderClass]
+    congr 2
+    refine CylinderClass.cast_chain_eq_of_finCast (congrArg (· + 1) L.length_domain)
+      (f := fun j ↦ periodicSolutionLoop (L.orbit j).2) (c := L.cylinderClass) (fun _ ↦ rfl)
+      (fun i ↦ ?_) _ _ _ _
+    rw [CylinderClass.cast_rfl, cylinderClass_def]
+    exact CylinderClass.ofAsymptotic_congr _ _ _ _ (L.map_cylinderPoint_cast i)
+
+/-- The domain of the pre-trajectory of a bubbling limit is the domain of the limit. -/
+@[simp]
+theorem domain_toPreTrajectory : L.toPreTrajectory.domain = L.domain :=
+  (rfl)
+
+/-- The flow line of the cylinder `i` of the pre-trajectory of a bubbling limit is that of the
+level `Fin.cast _ i`. -/
+@[simp]
+theorem flowLine_toPreTrajectory (i : Fin (L.toPreTrajectory.domain.length + 1)) :
+    L.toPreTrajectory.flowLine i =
+      L.flowLine (Fin.cast (by rw [domain_toPreTrajectory, length_domain]) i) :=
+  (rfl)
+
+/-- The periodic solution at the puncture `j` of the pre-trajectory of a bubbling limit is the
+periodic solution `γ (Fin.cast _ j)` of the limit. -/
+@[simp]
+theorem orbit_toPreTrajectory (j : Fin (L.toPreTrajectory.domain.length + 2)) :
+    L.toPreTrajectory.orbit j =
+      L.orbit (Fin.cast (by rw [domain_toPreTrajectory, length_domain]) j) :=
+  (rfl)
+
+/-- The map of the pre-trajectory of a bubbling limit is the map of the limit. -/
+@[simp]
+theorem u_toPreTrajectory : L.toPreTrajectory.u = L.map :=
+  (rfl)
+
+/-- **The cylinder maps of the pre-trajectory of a bubbling limit are the maps of the levels**:
+the map of the cylinder `i` is the map of the level `Fin.cast _ i`. -/
+@[simp]
+theorem cylinderMap_toPreTrajectory (i : Fin (L.toPreTrajectory.domain.length + 1)) :
+    L.toPreTrajectory.cylinderMap i =
+      L.cylinderMap (Fin.cast (by rw [domain_toPreTrajectory, length_domain]) i) := by
+  ext p
+  rw [PreTrajectory.cylinderMap_apply, u_toPreTrajectory]
+  exact L.map_cylinderPoint_cast i p
+
+/-- **The sphere maps of the pre-trajectory of a bubbling limit are the spheres of the trees**:
+the map of the component of the level `a` of the tree at `x` is the sphere `L.sphere x a`. -/
+@[simp]
+theorem coe_sphereMap_toPreTrajectory (x : (i : Fin (L.k + 1)) × L.Z i) (a : (L.tree x).ι) :
+    ⇑(L.toPreTrajectory.sphereMap (L.componentEquiv_inr_notMem_range_cylinders x a)) =
+      L.sphere x a :=
+  -- `sphereMap_apply` is used as a term: `rw` cannot see through the domain of
+  -- `L.toPreTrajectory`, which is `L.domain` only up to unfolding
+  funext fun z ↦ (PreTrajectory.sphereMap_apply L.toPreTrajectory
+    (L.componentEquiv_inr_notMem_range_cylinders x a) z).trans (L.map_spherePoint x a z)
+
+/-- The component of the level `a` of the tree at `x` is attached to a cylinder of the
+pre-trajectory of a bubbling limit whose flow line is that of the level `x.1`. -/
+private theorem flowLine_attachedIndex_toPreTrajectory (x : (i : Fin (L.k + 1)) × L.Z i)
+    (a : (L.tree x).ι) :
+    L.toPreTrajectory.flowLine
+        (L.toPreTrajectory.domain.attachedIndex (L.componentEquiv (.inr ⟨x, a⟩))) =
+      L.flowLine x.1 := by
+  have h : Fin.cast (by rw [length_domain])
+      (L.domain.attachedIndex (L.componentEquiv (.inr ⟨x, a⟩))) = x.1 := by
+    rw [TrajectoryDomain.attachedIndex_chainAttachTreesEquiv_inr, Fin.cast_cast, Fin.cast_eq_self]
+  rw [flowLine_toPreTrajectory]
+  exact congrArg L.flowLine h
+
+/-- The point of attachment of the component of the level `a` of the tree at `x = ⟨i, p⟩` has the
+cylindrical coordinates `p`, in the domain of the pre-trajectory of a bubbling limit. -/
+private theorem cylinderCoord_attachmentPoint_toPreTrajectory (x : (i : Fin (L.k + 1)) × L.Z i)
+    (a : (L.tree x).ι) :
+    OnePoint.cylinderCoord
+        (L.toPreTrajectory.domain.attachmentPoint (L.componentEquiv (.inr ⟨x, a⟩))) = x.2.val :=
+  L.cylinderCoord_attachmentPoint_componentEquiv_inr x a
+
+/-- The map of the pre-trajectory of a bubbling limit on the component of the level `a` of the
+tree at `x` is the sphere `L.sphere x a`. -/
+private theorem u_spherePoint_toPreTrajectory (x : (i : Fin (L.k + 1)) × L.Z i)
+    (a : (L.tree x).ι) (z : OnePoint ℂ) :
+    L.toPreTrajectory.u (L.toPreTrajectory.domain.spherePoint
+      (L.componentEquiv_inr_notMem_range_cylinders x a) z) = L.sphere x a z :=
+  L.map_spherePoint x a z
+
+/-- **The Floer trajectory of a bubbling limit**, of type `(σ, γx, γy, β)`: the pre-trajectory
+`toPreTrajectory`, whose cylinders solve the Floer equation since the maps of the levels do, and
+whose spheres are pseudoholomorphic for the structure `J_{ℓ i s}` at their point of attachment
+`(s, t) ∈ Z i` on the cylinder `i`, since the spheres of the trees are. -/
+@[expose] def toTrajectory : Trajectory σ γx γy β where
+  toPreTrajectory := L.toPreTrajectory
+  floerOperator_cylinder i z := by
+    rw [← PreTrajectory.cylinderMap_def, cylinderMap_toPreTrajectory, flowLine_toPreTrajectory]
+    exact L.floerOperator_cylinderMap _ z
+  isPseudoholomorphic_sphere v hv := by
+    obtain ⟨⟨x, a⟩, rfl⟩ := L.exists_componentEquiv_inr_eq hv
+    simp_rw [flowLine_attachedIndex_toPreTrajectory, cylinderCoord_attachmentPoint_toPreTrajectory,
+      u_spherePoint_toPreTrajectory]
+    exact L.isPseudoholomorphic_sphere x a
+
+/-- The pre-trajectory underlying the trajectory of a bubbling limit is `toPreTrajectory`. -/
+@[simp]
+theorem toPreTrajectory_toTrajectory : L.toTrajectory.toPreTrajectory = L.toPreTrajectory :=
+  (rfl)
 
 end BubblingLimit
 
