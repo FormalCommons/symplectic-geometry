@@ -11,19 +11,22 @@ import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Order.Filter.Cofinite
 
 /-!
-# Maps to `Option` on finite types of bounded cardinality, along a subsequence
+# Constant subsequences of sequences in a finite type
 
-A finite type `α` with a map `p : α → Option α`, such as the parent map of a forest
-(`TauCeti.IsAncestor`), is determined up to isomorphism by a number `k = Nat.card α` and a map
-`Fin k → Option (Fin k)`. When `k` is bounded, there are finitely many of these, so in a sequence
-of such types one of them occurs infinitely often, that is along a subsequence.
+A sequence in a finite type is constant along a subsequence
+(`Finite.exists_strictMono_forall_eq`): Mathlib's `Finite.exists_infinite_fiber` gives a value
+that the sequence takes infinitely often, and `extraction_of_frequently_atTop` the subsequence of
+the indices where it takes it.
 
-The proof follows `Function.Embedding.exists_strictMono_of_forall_exists_cover`: Mathlib's
-`Finite.exists_infinite_fiber` gives the type that occurs infinitely often, and
-`extraction_of_frequently_atTop` the subsequence.
+As an application, a finite type `α` with a map `p : α → Option α`, such as the parent map of a
+forest (`TauCeti.IsAncestor`), is determined up to isomorphism by a number `k = Nat.card α` and a
+map `Fin k → Option (Fin k)`. When `k` is bounded, there are finitely many of these, so in a
+sequence of such types one of them occurs along a subsequence.
 
 ## Main results
 
+* `Finite.exists_strictMono_forall_eq`: a sequence in a finite type is constant along a
+  subsequence.
 * `Finite.exists_strictMono_forall_map_eq_optionMap`: along a subsequence, a sequence of finite
   types of bounded cardinality with maps to their `Option` are all isomorphic to one
   `Fin k` with a map `Fin k → Option (Fin k)`.
@@ -34,6 +37,16 @@ public section
 open Filter
 
 namespace Finite
+
+/-- **Constant subsequence.** A sequence `F : ℕ → T` in a finite type is constant along a
+subsequence: there are a value `t` and a strictly monotone `φ : ℕ → ℕ` with `F (φ ν) = t` for
+every `ν`. -/
+theorem exists_strictMono_forall_eq {T : Type*} [Finite T] (F : ℕ → T) :
+    ∃ (t : T) (φ : ℕ → ℕ), StrictMono φ ∧ ∀ ν, F (φ ν) = t := by
+  obtain ⟨t, ht⟩ := Finite.exists_infinite_fiber F
+  obtain ⟨φ, hφ, hφt⟩ := extraction_of_frequently_atTop (P := fun ν ↦ F ν = t)
+    (Nat.frequently_atTop_iff_infinite.2 (Set.infinite_coe_iff.1 ht))
+  exact ⟨t, φ, hφ, hφt⟩
 
 /-- **One isomorphism type along a subsequence.** Let `α ν` be finite types, with at most `N`
 elements each, and `p ν : α ν → Option (α ν)` maps. Then there are a strictly monotone
@@ -52,9 +65,7 @@ theorem exists_strictMono_forall_map_eq_optionMap {α : ℕ → Type*} [∀ ν, 
     subst h
     refine ⟨(Finite.equivFin (α ν)).symm, fun a ↦ ?_⟩
     simp [F, Option.map_map]
-  obtain ⟨t, ht⟩ := Finite.exists_infinite_fiber F
-  obtain ⟨φ, hφ, hφt⟩ := extraction_of_frequently_atTop (P := fun ν ↦ F ν = t)
-    (Nat.frequently_atTop_iff_infinite.2 (Set.infinite_coe_iff.1 ht))
+  obtain ⟨t, φ, hφ, hφt⟩ := exists_strictMono_forall_eq F
   choose e he using fun ν ↦ hF (φ ν) t (hφt ν)
   exact ⟨φ, t.1, t.2, e, hφ, Nat.lt_succ_iff.1 t.1.isLt, he⟩
 
