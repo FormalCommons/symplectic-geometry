@@ -20,7 +20,8 @@ image of its entrance point at that time, and a piece of parameter `0` enters in
 and leaves in the unstable set of the critical point of the box. This file shows that a limit of
 points of the orbits `BoxChainData.chainOrbits (c a)` on a level `L` that is not a critical value
 of `f`, strictly between the values at the ends of the chains, lies in
-`BoxChainData.chainOrbits c₀` (`SymplecticGeometry.BoxChainData.mem_chainOrbits_of_tendsto`).
+`BoxChainData.chainOrbits c₀`. The proof uses of the pieces of positive parameter only the
+relation between their entrance and exit points.
 
 The point `m a` lies on the orbit of one of the points of `c a`: its first point, an entrance
 point or an exit point. Along a finer filter the kind of point is fixed, and the time from that
@@ -41,8 +42,11 @@ Backward time is symmetric, with `Flow.mem_orbit_or_le_of_tendsto_of_mem_unstabl
 
 ## Main results
 
-* `SymplecticGeometry.BoxChainData.mem_chainOrbits_of_tendsto`: the limit lies on the orbits of
-  the limit chain.
+* `SymplecticGeometry.BoxChainData.mem_chainOrbits_of_tendsto_of_snd_eq`: the limit lies on the
+  orbits of the limit chain, when each exit point of positive parameter `τ` is the image of its
+  entrance point at time `-Real.log τ`.
+* `SymplecticGeometry.BoxChainData.mem_chainOrbits_of_tendsto`: the same for pieces of
+  `BoxChainData.segmentPieces`, in boxes whose maps read the flow.
 
 ## References
 
