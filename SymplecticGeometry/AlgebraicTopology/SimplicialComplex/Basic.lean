@@ -28,6 +28,8 @@ Supplementary API for Mathlib's abstract simplicial complexes.
 * `PreAbstractSimplicialComplex.mem_sup`, `PreAbstractSimplicialComplex.mem_sSup`,
   `PreAbstractSimplicialComplex.mem_iSup`, `PreAbstractSimplicialComplex.mem_iSup₂`: a face of a
   supremum of precomplexes, in Mathlib's complete lattice, is a face of one of them.
+* `PreAbstractSimplicialComplex.mem_top`: the faces of the full precomplex are the nonempty
+  finite sets.
 * `PreAbstractSimplicialComplex.vertices_bot`, `PreAbstractSimplicialComplex.vertices_top`: the
   void precomplex has no vertices, and every element of `ι` is a vertex of the full one.
 * `PreAbstractSimplicialComplex.mem_vertices_map_iff`, `PreAbstractSimplicialComplex.vertices_map`:
@@ -202,15 +204,16 @@ theorem mem_vertices {P : PreAbstractSimplicialComplex ι} {v : ι} :
 theorem vertices_bot : (⊥ : PreAbstractSimplicialComplex ι).vertices = ∅ :=
   Set.eq_empty_of_forall_notMem fun _ ↦ mem_vertices.not.mpr notMem_bot
 
+/-- The faces of the full precomplex are the nonempty finite sets. -/
+@[simp]
+theorem mem_top {σ : Finset ι} : σ ∈ (⊤ : PreAbstractSimplicialComplex ι) ↔ σ.Nonempty :=
+  Iff.rfl
+
 /-- Every element of `ι` is a vertex of the full precomplex, whose faces are all nonempty finite
 sets. -/
 @[simp]
 theorem vertices_top : (⊤ : PreAbstractSimplicialComplex ι).vertices = Set.univ :=
-  Set.eq_univ_of_forall fun v ↦ mem_vertices.mpr <| by
-    rw [← AbstractSimplicialComplex.top_toPreAbstractSimplicialComplex,
-      AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex,
-      TauCeti.AbstractSimplicialComplex.mem_top_iff]
-    exact Finset.singleton_nonempty v
+  Set.eq_univ_of_forall fun _ ↦ by simp
 
 /-- A precomplex with fewer faces has fewer vertices. -/
 theorem vertices_mono {P Q : PreAbstractSimplicialComplex ι} (h : P ≤ Q) :

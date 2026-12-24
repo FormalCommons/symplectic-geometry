@@ -7,10 +7,10 @@ module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import SymplecticGeometry.Analysis.Convex.OrderPolytope
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Flow
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Analysis.SpecialFunctions.Trigonometric.Arctan
 import SymplecticGeometry.MeasureTheory.Integral.IntegralEqImproper
 import TauCeti.Analysis.ODE.Regularity
@@ -50,6 +50,8 @@ these drops add up to `1` in every coordinate.
 * `Floer.SimplexFlowLine n`, the line `Floer.SimplexFlowLine.through x hx` through a point of the
   simplex, the line as a continuous curve `Floer.SimplexFlowLine.curve ℓ` in
   `orderPolytope (Fin n)`, and the action `AddAction ℝ (Floer.SimplexFlowLine n)` of translations;
+* `Floer.SimplexFlowLine.curveThrough s x`, the point at time `s` of the line through `x` as a
+  point of the simplex, smooth in `x` (`Floer.SimplexFlowLine.contDiffOn_coe_curveThrough`);
 * `Floer.SimplexFlowLine.startVertex ℓ` and `Floer.SimplexFlowLine.endVertex ℓ`;
 * `Floer.SimplexFlowLine.ratio ℓ j`, the ratio of a flow line at the place between the
   coordinates `j` and `j + 1`.
@@ -225,6 +227,35 @@ theorem coe_equivOrderPolytope_apply (ℓ : SimplexFlowLine n) :
 theorem equivOrderPolytope_symm_apply (x : orderPolytope (Fin n)) :
     equivOrderPolytope.symm x = through x x.property :=
   (rfl)
+
+open Classical in
+/-- The point at time `s` of the flow line through `x`, as a point of the simplex, for `x` in the
+simplex; for `x` off the simplex it is an arbitrary point of the simplex. As a function of `x`, it
+is smooth on the simplex (`contDiffOn_coe_curveThrough`). -/
+noncomputable def curveThrough (s : ℝ) (x : Fin n → ℝ) : orderPolytope (Fin n) :=
+  if hx : x ∈ orderPolytope (Fin n) then (through x hx).curve s else Classical.arbitrary _
+
+open Classical in
+theorem curveThrough_def (s : ℝ) (x : Fin n → ℝ) :
+    curveThrough s x =
+      if hx : x ∈ orderPolytope (Fin n) then (through x hx).curve s else Classical.arbitrary _ :=
+  (rfl)
+
+/-- On the simplex, `curveThrough s x` is the point at time `s` of the flow line through `x`. -/
+@[simp]
+theorem curveThrough_of_mem (s : ℝ) {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n)) :
+    curveThrough s x = (through x hx).curve s := by
+  rw [curveThrough_def, dite_eq_left_of_eq_true (eq_true hx)]
+
+theorem coe_curveThrough_of_mem (s : ℝ) {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n)) :
+    (curveThrough s x : Fin n → ℝ) = simplexFlow n s x := by
+  rw [curveThrough_of_mem s hx, coe_curve_apply, through_apply]
+
+/-- The point at time `s` of the flow line through `x` is smooth in `x` on the simplex, since the
+flow at a fixed time is (`contDiffOn_simplexFlow_apply`). -/
+theorem contDiffOn_coe_curveThrough (s : ℝ) {k : ℕ∞} :
+    ContDiffOn ℝ k (fun x ↦ (curveThrough s x : Fin n → ℝ)) (orderPolytope (Fin n)) :=
+  (contDiffOn_simplexFlow_apply n k s).congr fun _ hx ↦ coe_curveThrough_of_mem s hx
 
 /-! #### Translations -/
 
