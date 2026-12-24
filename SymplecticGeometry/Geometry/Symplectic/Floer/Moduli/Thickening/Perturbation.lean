@@ -37,7 +37,9 @@ is shared with the regular terms of the regular locus:
   the cylinder at the point `Complex.cylinderExp (s, t)`, composed with the differential of these
   coordinates (`OnePoint.cylinderExpDeriv`); so it is zero unless `a ≤ i < b`.
 
-Both readings are additive and homogeneous in the family, and vanish for the zero family.
+Both readings are additive and homogeneous in the family, and vanish for the zero family; the
+reading on a sphere is bundled as a linear map of the family
+(`SymplecticGeometry.Floer.TrajectoryDomain.segmentSphereTermLinearMap`).
 
 Write `D.segmentMap a b h u c` (`SymplecticGeometry.Floer.TrajectoryDomain.segmentMap`) for the map
 `u` read on the normalization of the segment, with the value `c` at the points outside the
@@ -203,6 +205,21 @@ theorem segmentSphereTerm_smul (c : ℝ) (v : D.V) (z : OnePoint ℂ) :
   by_cases hv : v ∈ D.segmentSet a b
   · simp only [segmentSphereTerm_of_mem _ hv]
   · simp only [segmentSphereTerm_of_notMem _ hv, smul_zero]
+
+variable (h) in
+/-- The reading on a component `v` of `D` at the point `z` (`segmentSphereTerm`), as a linear map
+of the family (`segmentSphereTerm_add`, `segmentSphereTerm_smul`). -/
+def segmentSphereTermLinearMap (v : D.V) (z : OnePoint ℂ) :
+    (∀ z : Σ _ : (D.segment a b h).V, OnePoint ℂ, TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] W) →ₗ[ℝ]
+      TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] W where
+  toFun f := D.segmentSphereTerm h f v z
+  map_add' f g := segmentSphereTerm_add f g v z
+  map_smul' c f := segmentSphereTerm_smul f c v z
+
+@[simp]
+theorem segmentSphereTermLinearMap_apply (v : D.V) (z : OnePoint ℂ) :
+    D.segmentSphereTermLinearMap h v z f = D.segmentSphereTerm h f v z :=
+  (rfl)
 
 /-- The reading on a cylinder is additive in the family. -/
 theorem segmentCylinderTerm_add (i : Fin (D.length + 1)) (p : ℝ × ℝ) :

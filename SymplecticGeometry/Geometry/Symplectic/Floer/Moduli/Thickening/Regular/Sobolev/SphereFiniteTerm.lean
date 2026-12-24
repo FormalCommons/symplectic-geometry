@@ -176,22 +176,12 @@ def sphereFiniteTerm (z : OnePoint ℂ) :
         (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).toEndomorphism
           (x.u (x.domain.spherePoint ha z)))).toLinearMap ∘ₗ
     LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ
-    ({ toFun := fun Q ↦ ∑ α : A, (α.val.2.spherePerturbation (x.start_lt_stop α) (x.marking α)
-           (Q.2 α) (x.φ α) x.u ha z + x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦
-             (x.markTermIn w α (x.e α) z' (x.u (x.domain.spherePoint ha z))
-               (x.markVelocity α Q.1)).toLinearMap) a z)
-       map_add' := fun Q Q' ↦ by
-         rw [← Finset.sum_add_distrib]
-         refine Finset.sum_congr rfl fun α _ ↦ ?_
-         rw [Prod.snd_add, Pi.add_apply, ThickeningDatum.spherePerturbation_add, Prod.fst_add,
-           map_add, add_add_add_comm, ← TrajectoryDomain.segmentSphereTerm_add]
-         simp only [map_add, ContinuousLinearMap.toLinearMap_add]
-       map_smul' := fun t Q ↦ by
-         rw [RingHom.id_apply, Finset.smul_sum]
-         refine Finset.sum_congr rfl fun α _ ↦ ?_
-         rw [Prod.smul_snd, Pi.smul_apply, ThickeningDatum.spherePerturbation_smul, Prod.smul_fst,
-           map_smul, smul_add, ← TrajectoryDomain.segmentSphereTerm_smul]
-         simp only [map_smul, ContinuousLinearMap.toLinearMap_smul] } :
+    (∑ α : A, (α.val.2.spherePerturbationLinearMap (x.start_lt_stop α) (x.marking α) (x.φ α) x.u
+        ha z ∘ₗ LinearMap.proj α ∘ₗ LinearMap.snd ℝ _ _ +
+      (x.domain.segmentSphereTermLinearMap (x.start_lt_stop α) a z ∘ₗ
+          LinearMap.pi fun z' ↦ ContinuousLinearMap.coeLM ℝ ∘ₗ
+            (x.markTermIn w α (x.e α) z' (x.u (x.domain.spherePoint ha z))).toLinearMap) ∘ₗ
+        x.markVelocity α ∘ₗ LinearMap.fst ℝ _ _) :
       _ →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)))
 
 /-- The value of the finite term on a sphere: the antilinear part, for the structure of the
@@ -211,9 +201,22 @@ theorem sphereFiniteTerm_apply (z : OnePoint ℂ)
       (∑ α : A, (α.val.2.spherePerturbation (x.start_lt_stop α) (x.marking α) (Q.2 α) (x.φ α) x.u
         ha z + x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦
           (x.markTermIn w α (x.e α) z' (x.u (x.domain.spherePoint ha z))
-            (x.markVelocity α Q.1)).toLinearMap) a z))) :=
-  SmoothAlmostComplexStructure.complexAntilinearPartContinuousLinearMap_toEndomorphism_apply
-    _ _ z _ _
+            (x.markVelocity α Q.1)).toLinearMap) a z))) := by
+  -- Unfold the definition, without generating its equation lemma, which is slow here.
+  delta sphereFiniteTerm
+  refine (SmoothAlmostComplexStructure.complexAntilinearPartContinuousLinearMap_toEndomorphism_apply
+    _ _ z _ _).trans
+    (congrArg (fun L ↦ LinearMap.toContinuousLinearMap (complexAntilinearPart _ _ L)) ?_)
+  refine (LinearMap.coe_toContinuousLinearMap _).trans ((LinearMap.sum_apply _ _ _).trans
+    (Finset.sum_congr rfl fun α _ ↦ ?_))
+  rw [LinearMap.add_apply]
+  simp only [LinearMap.comp_apply, LinearMap.snd_apply, LinearMap.proj_apply,
+    ThickeningDatum.spherePerturbationLinearMap_apply, LinearMap.fst_apply,
+    TrajectoryDomain.segmentSphereTermLinearMap_apply]
+  refine congrArg (_ + ·) (congrArg (fun f ↦ TrajectoryDomain.segmentSphereTerm _ f a z)
+    (funext fun z' ↦ ?_))
+  simp only [LinearMap.pi_apply, LinearMap.comp_apply, ContinuousLinearMap.coeLM_apply,
+    ContinuousLinearMap.coe_coe]
 
 /-- **The finite term is smooth on the sphere.** For fixed `Q = ((vs, ċ), ė)`, the map
 `v ↦ (x.u (spherePoint ha z), sphereFiniteTerm x w ha z Q v)` from the tangent bundle of the
