@@ -5,9 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Dynamics.Flow.BoxSemiflow
+public import SymplecticGeometry.Dynamics.Flow.Chart
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
-import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 
 /-!
@@ -33,15 +32,6 @@ keep `B.stable` and `B.unstable` near `0`, uniformly for times in a compact set
 `Flow.eventually_forall_comp_comp_symm_mem` and
 `Flow.eventually_forall_comp_comp_symm_mem_of_nonpos`.
 
-## Main definitions
-
-* `SymplecticGeometry.NegGradientBoxChart.IsFlowRead B Φ δ`: `Φ` is the negative gradient flow
-  read through `B.addL` on the box of radius `δ`: the identity at time `0`, the group law across
-  signs, continuity for `|t| ≤ 1`, both axes kept, and agreement with the flow read in the chart.
-  It extends `SymplecticGeometry.IsBoxLocalFlow`, so that such a `Φ` whose time-`s` maps have
-  the box estimates is a flow on the box forward and backward in time
-  (`SymplecticGeometry.IsBoxFlow`, which extends the same structure).
-
 ## Main results
 
 * `SymplecticGeometry.NegGradientBoxChart.eventually_forall_mem_stable` and
@@ -49,8 +39,16 @@ keep `B.stable` and `B.unstable` near `0`, uniformly for times in a compact set
   box chart keep the stable and the unstable subspace near `0`.
 * `SymplecticGeometry.NegGradientBoxChart.exists_forall_fst_apply_zero_left`: on every small box,
   a map agreeing with a time map in the box chart sends the unstable axis into itself.
-* `SymplecticGeometry.NegGradientBoxChart.exists_isFlowRead`: the negative gradient flow is read
-  on every small box of the box chart by one map `Φ`.
+* `SymplecticGeometry.NegGradientBoxChart.exists_isBoxRead`: the negative gradient flow is read
+  through the chart `B.tangentChart` (`B.q` followed by `ι`) on every small box of the box chart
+  by one map `Φ` (`Flow.IsBoxRead`). Since `Flow.IsBoxRead` extends
+  `SymplecticGeometry.IsBoxLocalFlow`, such a `Φ` whose time-`s` maps have the box estimates is a
+  flow on the box forward and backward in time (`SymplecticGeometry.IsBoxFlow`, which extends the
+  same structure).
+* `SymplecticGeometry.NegGradientBoxChart.addL_apply_of_isBoxRead` and
+  `SymplecticGeometry.NegGradientBoxChart.mem_source_and_addL_apply_of_isBoxRead`: the read
+  clauses of a map `Φ` through which any flow on `M` is read through `B.tangentChart`, written
+  through `B.addL` and `B.read`.
 
 ## References
 
@@ -146,43 +144,33 @@ theorem exists_forall_fst_apply_zero_left (hc : c ∈ criticalPoints 𝓘(ℝ, E
   exact Subtype.ext (Submodule.disjoint_def.1 B.isCompl_stable_unstable.disjoint _
     (F (0, y)).1.property hmem)
 
-/-- **The negative gradient flow read on a box of a box chart.** Let `B` be a box chart at a
-critical point `c` (`SymplecticGeometry.NegGradientBoxChart`), with chart `q = B.q`, and `φ` the
-negative gradient flow. Then `B.IsFlowRead Φ δ` says that `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ`, for
-`Eₛ = B.stable` and `Eᵤ = B.unstable`, is `φ` read through `B.addL` on the box
-`closedBall 0 δ ×ˢ closedBall 0 δ`: `Φ 0` is the identity there; `Φ (a + b) x = Φ a (Φ b x)` for
-all real `a`, `b` whenever `Φ b x` lies in the box; `(t, x) ↦ Φ t x` is continuous on `[-1, 1]`
-times the box; for `s ∈ [-1, 1]`, `Φ s` maps the points of the box on each axis into that axis,
-and `B.addL (Φ s x) = q (φ s (B.read x))`; and at every real time `t` at which `Φ t x` lies in
-the box, `φ t` keeps `B.read x` in the source of `q`, and `B.addL (Φ t x) = q (φ t (B.read x))`.
-The first five of these clauses are those of `SymplecticGeometry.IsBoxLocalFlow`, which it
-extends. -/
-structure IsFlowRead [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
-    (Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable) (δ : ℝ) : Prop
-    extends IsBoxLocalFlow Φ δ where
-  /-- The time-`s` maps, `s ∈ [-1, 1]`, are those of the flow read through `B.addL`. -/
-  addL_apply : ∀ s ∈ Icc (-1 : ℝ) 1,
-    ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
-      B.addL (Φ s x) = B.q (negGradientFlow g hf s (B.read x))
-  /-- At every time at which `Φ` keeps a point in the box, the flow stays in the source of the
-  chart and `Φ` is the flow read through `B.addL`. -/
-  mem_source_and_addL_apply : ∀ t : ℝ,
-    ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
-      Φ t x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ →
-      negGradientFlow g hf t (B.read x) ∈ B.q.source ∧
-        B.addL (Φ t x) = B.q (negGradientFlow g hf t (B.read x))
+/-- If a flow `φ` on `M` is read as `Φ` through `B.tangentChart` on the box of radius `δ`
+(`Flow.IsBoxRead`), then for `s ∈ [-1, 1]` and `x` in the box,
+`B.addL (Φ s x) = B.q (φ s (B.read x))`. -/
+theorem addL_apply_of_isBoxRead [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    {φ : Flow ℝ M}
+    {Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable} {δ : ℝ}
+    (h : φ.IsBoxRead B.tangentChart Φ δ) :
+    ∀ s ∈ Icc (-1 : ℝ) 1, ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
+      B.addL (Φ s x) = B.q (φ s (B.read x)) := fun s hs x hx ↦ by
+  rw [addL_eq_q_iff, h.read_apply s hs x hx, comp_apply, comp_apply, tangentChart_symm_add]
 
-/-- The negative gradient flow read on a box is read on every smaller box. -/
-theorem IsFlowRead.mono [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
-    {B : NegGradientBoxChart g hf c} {Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable}
-    {δ : ℝ} (h : B.IsFlowRead Φ δ) {δ' : ℝ} (hδ : δ' ≤ δ) : B.IsFlowRead Φ δ' :=
-  have hsub : closedBall (0 : B.stable) δ' ×ˢ closedBall (0 : B.unstable) δ' ⊆
-      closedBall 0 δ ×ˢ closedBall 0 δ :=
-    prod_mono (closedBall_subset_closedBall hδ) (closedBall_subset_closedBall hδ)
-  { toIsBoxLocalFlow := h.toIsBoxLocalFlow.mono hδ
-    addL_apply := fun s hs x hx ↦ h.addL_apply s hs x (hsub hx)
-    mem_source_and_addL_apply := fun t x hx hxt ↦
-      h.mem_source_and_addL_apply t x (hsub hx) (hsub hxt) }
+/-- If a flow `φ` on `M` is read as `Φ` through `B.tangentChart` on the box of radius `δ`
+(`Flow.IsBoxRead`), then at every real time `t` at which `Φ t x` lies in the box, for `x` in
+the box, `φ t` keeps `B.read x` in the source of `B.q`, and
+`B.addL (Φ t x) = B.q (φ t (B.read x))`. -/
+theorem mem_source_and_addL_apply_of_isBoxRead
+    [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {φ : Flow ℝ M}
+    {Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable} {δ : ℝ}
+    (h : φ.IsBoxRead B.tangentChart Φ δ) :
+    ∀ t : ℝ, ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
+      Φ t x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ →
+      φ t (B.read x) ∈ B.q.source ∧ B.addL (Φ t x) = B.q (φ t (B.read x)) :=
+  fun t x hx hxt ↦ by
+  obtain ⟨hmem, heq⟩ := h.mem_source_and_read_apply t x hx hxt
+  rw [tangentChart_symm_add, tangentChart_source] at hmem
+  rw [comp_apply, comp_apply, tangentChart_symm_add] at heq
+  exact ⟨hmem, B.addL_eq_q_iff.2 heq⟩
 
 /-- **The negative gradient flow in a box chart is read on every small box.** Let `c` be a
 critical point of a `C²` function `f`, and `B` a box chart at `c`
@@ -193,48 +181,36 @@ exactly when `B.P z = 0`. Let `ι = (tangentSpaceCastModel 𝓘(ℝ, E) c).symm`
 in the tangent space at `c`, which has the norm of the metric at `c`, and let `Eₛ = B.stable` and
 `Eᵤ = B.unstable` be the images under `ι` of the range and the kernel of `B.P`.
 
-Then there is `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` that is `φ` read through `B.addL` on the box
-`closedBall 0 δ ×ˢ closedBall 0 δ` for every small enough `δ > 0`
-(`SymplecticGeometry.NegGradientBoxChart.IsFlowRead`). Since `SymplecticGeometry.IsBoxFlow`
+Then there is `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` that is `φ` read through the chart
+`B.tangentChart = ι ∘ q` on the box `closedBall 0 δ ×ˢ closedBall 0 δ` for every small enough
+`δ > 0` (`Flow.IsBoxRead`); `SymplecticGeometry.NegGradientBoxChart.addL_apply_of_isBoxRead` and
+`SymplecticGeometry.NegGradientBoxChart.mem_source_and_addL_apply_of_isBoxRead` restate its read
+clauses as `B.addL (Φ t x) = q (φ t (B.read x))`. Since `SymplecticGeometry.IsBoxFlow`
 extends `SymplecticGeometry.IsBoxLocalFlow`, `Φ` is then a flow on each such box
 forward and backward in time as soon as its time-`s` maps have the box estimates; this gives the
 hypotheses on the flow of `exists_forall_flow_lipschitzOnWith` and
 `exists_forall_flow_neg_lipschitzOnWith`. The axis clauses give, for `0 < |s| ≤ 1`, the axis
 fields `fst_apply_zero_left` and `snd_apply_zero_right` of the `BoxEstimates` that those theorems
 take for `Φ s`, and for `Φ (-s)` of its `Prod.swap` conjugate. -/
-theorem exists_isFlowRead (hc : c ∈ criticalPoints 𝓘(ℝ, E) f) :
+theorem exists_isBoxRead (hc : c ∈ criticalPoints 𝓘(ℝ, E) f) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∃ Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable, ∀ᶠ δ in 𝓝[>] 0,
-      B.IsFlowRead Φ δ := by
+      (negGradientFlow g hf).IsBoxRead B.tangentChart Φ δ := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  set φ := negGradientFlow g hf
-  -- The tangent space at `c` is `E` with the norm of `g` at `c`; read `q` there through `ι`.
-  let ι : E ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c := (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
-  let q' := B.q.transHomeomorph ι.toHomeomorph
-  have hq' (t : ℝ) (z : TangentSpace 𝓘(ℝ, E) c) :
-      (q' ∘ φ t ∘ q'.symm) z = ι ((B.q ∘ φ t ∘ B.q.symm) (ι.symm z)) := by
-    simp [q', ContinuousLinearEquiv.coe_toHomeomorph]
-  obtain ⟨Φ, hΦ⟩ := φ.exists_prod_comp_comp_symm_of_isCompl (negGradientFlow_eq_self g hf hc)
-    (q := q') (by simpa [q'] using B.mem_source)
-    (by simp [q', B.apply_self, ContinuousLinearEquiv.coe_toHomeomorph]) B.isCompl_stable_unstable
+  have hq (t : ℝ) (z : TangentSpace 𝓘(ℝ, E) c) :
+      (B.tangentChart ∘ negGradientFlow g hf t ∘ B.tangentChart.symm) z =
+        (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((B.q ∘ negGradientFlow g hf t ∘ B.q.symm)
+          (tangentSpaceCastModel 𝓘(ℝ, E) c z)) := by
+    simp
+  exact (negGradientFlow g hf).exists_prod_comp_comp_symm_of_isCompl
+    (negGradientFlow_eq_self g hf hc) (q := B.tangentChart) (by simpa using B.mem_source)
+    (by simp [B.apply_self]) B.isCompl_stable_unstable
     ((B.eventually_forall_mem_stable hc isCompact_Icc).mono fun z hz t ht hzs ↦ by
-      rw [hq', ContinuousLinearEquiv.symm_symm]
+      rw [hq]
       exact hz t ht hzs)
     ((B.eventually_forall_mem_unstable hc isCompact_Icc).mono fun z hz t ht hzu ↦ by
-      rw [hq', ContinuousLinearEquiv.symm_symm]
+      rw [hq]
       exact hz t ht hzu)
-  -- Both identities of `hΦ` read `Φ` through `q'`; restate them through `B.addL` and `B.read`.
-  have hread {t : ℝ} {x : B.stable × B.unstable}
-      (h : ((Φ t x).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ t x).2 = (q' ∘ φ t ∘ q'.symm) (x.1 + x.2)) :
-      B.addL (Φ t x) = B.q (φ t (B.read x)) := by
-    rw [addL_eq_iff, h, hq']
-    simp [ι, read_def, addL_apply]
-  refine ⟨Φ, hΦ.mono fun δ h ↦
-    { toIsBoxLocalFlow := h.toIsBoxLocalFlow
-      addL_apply := fun s hs x hx ↦ hread (h.read_apply s hs x hx)
-      mem_source_and_addL_apply := fun t x hx hxt ↦ ?_ }⟩
-  obtain ⟨hmem, heq⟩ := h.mem_source_and_read_apply t x hx hxt
-  exact ⟨by simpa [q', ι, read_def, addL_apply] using hmem, hread heq⟩
 
 end NegGradientBoxChart
 

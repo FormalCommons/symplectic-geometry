@@ -166,14 +166,9 @@ theorem hasDerivAt_trivializationAt_cylinderMarkTerms :
         rfl
       · refine ContinuousLinearMap.ext fun Y ↦ ?_
         exact congrArg (fun L : ℂ →L[ℝ] E ↦ L (OnePoint.cylinderExpDeriv z Y)) h0
-    · simp only [Dα, D'α, TrajectoryDomain.segmentCylinderTerm_of_notMem _ hi]
-      -- `LinearMap.toContinuousLinearMap 0` is `0`, which `simp` does not see through the
-      -- tangent spaces.
-      have h0 : ∀ τ, T (γ τ) ∘L LinearMap.toContinuousLinearMap
-          (0 : (ℝ × ℝ) →ₗ[ℝ] TangentSpace I (γ τ)) = 0 := fun τ ↦
-        ContinuousLinearMap.ext fun _ ↦ (ContinuousLinearMap.comp_apply _ _ _).trans (map_zero _)
-      exact ⟨((hasDerivAt_const (0 : ℝ) (0 : (ℝ × ℝ) →L[ℝ] E)).congr_of_eventuallyEq
-        (Eventually.of_forall h0)).congr_deriv (map_zero _).symm, h0 0⟩
+    · simp only [Dα, D'α, TrajectoryDomain.segmentCylinderTerm_of_notMem _ hi, map_zero,
+        ContinuousLinearMap.comp_zero, and_true]
+      exact hasDerivAt_const _ _
   refine (hasDerivAt_trivializationAt_sum_apply_add_apply hγ.continuousAt
     (fun τ ↦ J.toEndomorphism (γ τ)) hJc _ D'α (fun α ↦ (hDα α).1)
     (fun α ↦ (hDα α).2)).congr_deriv ?_

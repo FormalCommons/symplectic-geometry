@@ -216,23 +216,18 @@ theorem hasDerivAt_markTerm_e {γ : ℝ → M} (hγ : MDifferentiableAt 𝓘(ℝ
     rw [v.u_zero, v.flowLine_zero, markTerm_self]
   -- The reading of the mark term at a time `τ`, as a linear map of the vector.
   let L : ℝ → α.val.2.E →ₗ[ℝ] ℂ →L[ℝ] E := fun τ ↦
-    (ContinuousLinearMap.compL ℝ ℂ E E (T (γ τ))).toLinearMap ∘ₗ
-      x.markTermLinearMap w α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ)
-  -- `L τ f` is `T (γ τ)` after `markTermLinearMap` at `f`, which `simp` does not see through
-  -- the tangent spaces.
-  have hL (τ : ℝ) (f : α.val.2.E) : L τ f =
-      T (γ τ) ∘L x.markTerm w α f (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ) :=
-    congrArg (fun g ↦ T (γ τ) ∘L g) (x.markTermLinearMap_apply w α _ _ z _ f)
+    x.compMarkTermLinearMap w α (T (γ τ)) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z
   have hL0 : L 0 = 0 := by
     ext f : 1
-    rw [hL, hm0]
+    simp only [L, compMarkTermLinearMap_apply, hm0, LinearMap.zero_apply]
     exact ContinuousLinearMap.comp_zero _
   have hd := ContinuousAt.hasDerivAt_linearMap_apply_of_eq_zero (L := L)
     (fun f ↦ (v.hasDerivAt_markTerm w α f hγ z).congr_of_eventuallyEq
-      (Eventually.of_forall fun τ ↦ hL τ f)) hL0
+      (Eventually.of_forall fun τ ↦ x.compMarkTermLinearMap_apply w α _ _ _ z f)) hL0
     ((continuous_apply α).comp v.contDiff_e.continuous).continuousAt
   rw [Function.comp_apply, v.e_zero, v.mfderiv_markDirection_apply_one α] at hd
-  refine ⟨hd.congr_of_eventuallyEq (Eventually.of_forall fun τ ↦ (hL τ _).symm), ?_⟩
+  refine ⟨hd.congr_of_eventuallyEq
+    (Eventually.of_forall fun τ ↦ (x.compMarkTermLinearMap_apply w α _ _ _ z _).symm), ?_⟩
   rw [hm0]
   exact ContinuousLinearMap.comp_zero _
 
@@ -408,7 +403,7 @@ theorem hasDerivAt_movingPullback_sub {F : Type*} [NormedAddCommGroup F] [Normed
       fun q ↦ (trivializationAt E (TangentSpace I) (γ 0)).continuousLinearMapAt ℝ q
     -- The readings of the three terms at time `τ`, as linear maps of the vector. For `Lm` and
     -- `Lf` the linearity is checked on each tangent vector, through the linearity of `T (γ τ)`;
-    -- `Lk` composes `markTermLinearMap` with `T (γ τ)`.
+    -- `Lk` is `compMarkTermLinearMap` at `T (γ τ)`.
     let Lm : ℝ → α.val.2.E →ₗ[ℝ] ℂ →L[ℝ] E := fun τ ↦
       { toFun := fun f ↦ T (γ τ) ∘L LinearMap.toContinuousLinearMap
           (x.movingPullback w α f (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ))
@@ -428,14 +423,11 @@ theorem hasDerivAt_movingPullback_sub {F : Type*} [NormedAddCommGroup F] [Normed
           rw [map_smul, Submodule.coe_smul, CurveChart.pullback_smul]
           exact map_smul (T (γ τ)) a _ }
     let Lk : ℝ → α.val.2.E →ₗ[ℝ] ℂ →L[ℝ] E := fun τ ↦
-      (ContinuousLinearMap.compL ℝ ℂ E E (T (γ τ))).toLinearMap ∘ₗ
-        x.markTermLinearMap w α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ)
+      x.compMarkTermLinearMap w α (T (γ τ)) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z
     have hL (τ : ℝ) (f : α.val.2.E) : (Lm τ - (Lf τ + Lk τ)) f =
         Lm τ f - (Lf τ f + (T (γ τ) ∘L
           x.markTerm w α f (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ) : ℂ →L[ℝ] E)) :=
-      -- As above, `Lk τ f` is `T (γ τ)` after the mark term of `f`.
-      congrArg (fun g ↦ Lm τ f - (Lf τ f + (T (γ τ) ∘L g : ℂ →L[ℝ] E)))
-        (x.markTermLinearMap_apply w α _ _ z _ f)
+      congrArg (fun g ↦ Lm τ f - (Lf τ f + g)) (x.compMarkTermLinearMap_apply w α _ _ _ z f)
     have hL0 : Lm 0 - (Lf 0 + Lk 0) = 0 := by
       ext f : 1
       rw [hL]
