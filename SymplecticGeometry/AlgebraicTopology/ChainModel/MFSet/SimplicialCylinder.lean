@@ -126,22 +126,14 @@ def faceIso : (i : SimplicialCylinderIdx.{u}) → (s : i.cell.Idx) →
   | cyl _, atOne σ => cylinderFaceAtOneSimplexIso σ
   | cyl _, interval V => cylinderFaceIntervalSimplexIso V
 
-/-- The face identification at a stratum, moved along an equality of strata. -/
-private theorem faceIso_eq_of_eq {i : SimplicialCylinderIdx.{u}} {s s' : i.cell.Idx}
-    (h : s = s') :
-    faceIso i s = eqToHom (congrArg i.cell.face h) ≫ faceIso i s' ≫
-      eqToHom (congrArg (fun s => (faceIdx i s).cell) h.symm) := by
-  subst h
-  simp
-
 /-- The face of the cell of an index at its greatest stratum has that index. -/
-theorem faceIdx_top (i : SimplicialCylinderIdx.{u}) : faceIdx i ⊤ = i := by
+private theorem faceIdx_top (i : SimplicialCylinderIdx.{u}) : faceIdx i ⊤ = i := by
   rcases i with n | n | n <;>
     exact congrArg _ ((simplex_dim ⊤).symm.trans simplex_dim_top)
 
 /-- At the greatest stratum, the face identification is `PLCell.faceTopIso`, followed by the cast
 along `faceIdx_top`. -/
-theorem faceIso_top (i : SimplicialCylinderIdx.{u}) :
+private theorem faceIso_top (i : SimplicialCylinderIdx.{u}) :
     faceIso i ⊤ = i.cell.faceTopIso ≫ eqToHom (congrArg cell (faceIdx_top i).symm) := by
   rcases i with n | n | n
   · exact (comp_eqToHom_iff _ _ _).mp (simplexFaceIso_top_comp_eqToHom n)
@@ -150,7 +142,7 @@ theorem faceIso_top (i : SimplicialCylinderIdx.{u}) :
 
 /-- The face index, at the image of a stratum `t` of the face at `s`, of the face index at `s` is
 the face index at `t`. -/
-theorem faceIdx_faceIdx (i : SimplicialCylinderIdx.{u}) (s : i.cell.Idx)
+private theorem faceIdx_faceIdx (i : SimplicialCylinderIdx.{u}) (s : i.cell.Idx)
     (t : (i.cell.face s).Idx) :
     faceIdx (faceIdx i s) ((faceIso i s).idxIso t) = faceIdx i t.val := by
   rcases i with n | n | n
@@ -182,7 +174,7 @@ theorem faceIdx_faceIdx (i : SimplicialCylinderIdx.{u}) (s : i.cell.Idx)
 /-- The face identifications are strictly transitive: the face at `t` of the identification at
 `s`, followed by the identification at the image of `t` and the cast along `faceIdx_faceIdx`, is
 `PLCell.faceFaceIso` followed by the identification at `t`. -/
-theorem faceIso_faceIso (i : SimplicialCylinderIdx.{u}) (s : i.cell.Idx)
+private theorem faceIso_faceIso (i : SimplicialCylinderIdx.{u}) (s : i.cell.Idx)
     (t : (i.cell.face s).Idx) :
     (faceIso i s).face t ≫ faceIso (faceIdx i s) ((faceIso i s).idxIso t) ≫
         eqToHom (congrArg cell (faceIdx_faceIdx i s t)) =
@@ -197,7 +189,8 @@ theorem faceIso_faceIso (i : SimplicialCylinderIdx.{u}) (s : i.cell.Idx)
     have L := cylinderFaceIntervalSimplexIso_face_comp_interval ⟨interval W, hc⟩
       (W := ⟨W, interval_le_interval_iff.mp hc⟩) rfl
     rw [eqToHom_refl, Category.id_comp] at L
-    refine (congrArg (fun g => _ ≫ g ≫ _) (faceIso_eq_of_eq h)).trans ?_
+    refine (congrArg (fun g => _ ≫ g ≫ _)
+      ((comp_eqToHom_iff _ _ _).mp (eqToHom_naturality (faceIso _) h))).trans ?_
     simp only [Category.assoc, eqToHom_trans]
     exact L
   · have h := cylinderFaceIntervalSimplexIso_idxIso_atZero
@@ -205,13 +198,15 @@ theorem faceIso_faceIso (i : SimplicialCylinderIdx.{u}) (s : i.cell.Idx)
     have L := cylinderFaceIntervalSimplexIso_face_comp_atZero ⟨atZero W, hc⟩
       (W := ⟨W, atZero_le_interval_iff.mp hc⟩) rfl
     rw [eqToHom_refl, Category.id_comp] at L
-    refine (congrArg (fun g => _ ≫ g ≫ _) (faceIso_eq_of_eq h)).trans ?_
+    refine (congrArg (fun g => _ ≫ g ≫ _)
+      ((comp_eqToHom_iff _ _ _).mp (eqToHom_naturality (faceIso _) h))).trans ?_
     simp only [Category.assoc, eqToHom_trans]
     exact L
   · have h := cylinderFaceIntervalSimplexIso_idxIso_atOne (V := V) (t := ⟨atOne τ, hc⟩) rfl
     have L := cylinderFaceIntervalSimplexIso_face_comp_atOne _ rfl h
     rw [eqToHom_refl, Category.id_comp] at L
-    refine (congrArg (fun g => _ ≫ g ≫ _) (faceIso_eq_of_eq h)).trans ?_
+    refine (congrArg (fun g => _ ≫ g ≫ _)
+      ((comp_eqToHom_iff _ _ _).mp (eqToHom_naturality (faceIso _) h))).trans ?_
     simp only [Category.assoc, eqToHom_trans]
     exact L
   · exact absurd hc not_interval_le_atZero
@@ -246,10 +241,10 @@ def simplicialCylinder : MFSet.{u} where
   cell := SimplicialCylinderIdx.cell
   faceIdx := SimplicialCylinderIdx.faceIdx
   faceIso := SimplicialCylinderIdx.faceIso
-  faceIdx_top := SimplicialCylinderIdx.faceIdx_top
-  faceIso_top := SimplicialCylinderIdx.faceIso_top
-  faceIdx_faceIdx := SimplicialCylinderIdx.faceIdx_faceIdx
-  faceIso_faceIso := SimplicialCylinderIdx.faceIso_faceIso
+  faceIdx_top := by exact SimplicialCylinderIdx.faceIdx_top
+  faceIso_top := by exact SimplicialCylinderIdx.faceIso_top
+  faceIdx_faceIdx := by exact SimplicialCylinderIdx.faceIdx_faceIdx
+  faceIso_faceIso := by exact SimplicialCylinderIdx.faceIso_faceIso
 
 /-- The indices of `simplicialCylinder` are `SimplicialCylinderIdx`. -/
 @[simp]
