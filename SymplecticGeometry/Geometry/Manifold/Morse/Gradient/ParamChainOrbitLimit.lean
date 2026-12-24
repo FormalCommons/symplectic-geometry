@@ -542,30 +542,24 @@ variable {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ
 /-- **The points of the chains of the ends on the levels depend continuously on the cube.** Let
 `P` be the chart through `n + 1` boxes of the induction (`BoxChainData.IsGluingTower`), for the
 data `D'` of `D` with the fields `ρ₀`, `r` and `T`, where the maps `Φ j` of `D` read the flow in
-their boxes and the boxes sit at critical points. Let `e` be a continuous map from
-`[0, a] ^ k × (S × K)`, with `a` at most the size of the cube and `K` in the closed ball of radius
-`r n`, to the chains of the ends `D'.brokenEndChains G bs be a K`, with the properties that
-`BoxChainData.exists_homeomorph_brokenEndChains` gives its homeomorphism, and let these chains
-start in the unstable set of `xs` when `bs` is false and leave the last box in the stable set of
-`ye` when `be` is false. Put `xs' = D.c 1` if `bs` and `xs' = xs` otherwise,
-`ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise. If no level of `lv` strictly between
-`f ye'` and `f xs'` is a critical value of `f`, then the points of the chain `e q` on these levels
-depend continuously on `q`.
+their boxes and the boxes sit at critical points. Let `e` be a continuous chart of the chains of
+the ends `D'.brokenEndChains G bs be a K` (`BoxChainData.IsBrokenEndChainsChart`), for the size
+`a₀` of the cube: its chains start in the unstable set of `xs` when `bs` is false and leave the
+last box in the stable set of `ye` when `be` is false. Put `xs' = D.c 1` if `bs` and `xs' = xs`
+otherwise, `ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise. If no level of `lv` strictly
+between `f ye'` and `f xs'` is a critical value of `f`, then the points of the chain `e q` on these
+levels depend continuously on `q`.
 
 When `xs' ≠ ye'`, these points lie in the space of broken trajectories from `xs'` to `ye'`
 (`BoxChainData.IsGluingTower.chainLevelPoints_mem_brokenTrajectorySpace`), so that the map is
 continuous into that space. -/
 theorem IsGluingTower.continuous_chainLevelPoints
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) (hΦ : D.ReadsFlow)
-    (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) (ha : a ≤ a₀)
-    (hK : K ⊆ closedBall 0 (r n)) {xs ye : M}
-    (hends : ∀ c ∈ ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs
-        be a K,
-      (bs = false → c.1 ∈ (negGradientFlow g hf).unstableSet xs) ∧
-      (be = false → (c.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).stableSet ye))
+    (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {xs ye : M}
     {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
       ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
-    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsPadEndsChart Γ P hk e)
+    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
+      a₀ xs ye e)
     (hec : Continuous e) {ι : Type*} {lv : ι → ℝ}
     (hlv : ∀ i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)),
       ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i) :
@@ -575,12 +569,12 @@ theorem IsGluingTower.continuous_chainLevelPoints
   have hΦ' : D'.ReadsFlow := hΦ.of_le ht.r_le
   have hcrit' : ∀ j : Fin (n + 1), D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f :=
     fun j ↦ hcrit j (by omega)
-  have hpc := ht.mem_paramChains_of_isPadEndsChart ha hK he
-  have hrun := fun p ↦ he.runsAlongBroken (ha.trans ht.isGluingChart.le_one) hends p
+  have hpc := fun p ↦ (ht.mem_paramChains_and_runsAlongBroken he p).1
+  have hrun := fun p ↦ (ht.mem_paramChains_and_runsAlongBroken he p).2
   -- The box parameters of the chains of the ends lie in `[0, a] ⊆ [0, 1]`.
   have hτ : ∀ p i, (e p : Chains M (n + 1)).2.1 i ∈ Icc (0 : ℝ) 1 := fun p i ↦
     have h := ((mem_brokenEndChains_iff _).1 (e p).property).2.1 i (mem_univ i)
-    ⟨h.1, h.2.trans (ha.trans ht.isGluingChart.le_one)⟩
+    ⟨h.1, h.2.trans (he.le_size.trans ht.isGluingChart.le_one)⟩
   -- The orbits of a chain do not depend on the fields `ρ₀`, `r` and `T` of the data.
   have hD : ∀ c : Chains M (n + 1), D'.chainOrbits c = D.chainOrbits c := fun c ↦ by
     rw [chainOrbits_def, chainOrbits_def]
@@ -603,7 +597,7 @@ theorem IsGluingTower.continuous_chainLevelPoints
     D'.mem_chainOrbits_of_tendsto hΦ'
       (((continuous_subtypeVal.comp hec).tendsto q).mono_left hU) hcrit'
       (fun p ↦ D'.followsFlow_of_mem_pieceChains (hpc p))
-      hτ (fun p ↦ he.exists_mem_segmentPieces_of_ne_zero p)
+      hτ (fun p ↦ he.isPadEndsChart.exists_mem_segmentPieces_of_ne_zero p)
       (fun p ↦ (hrun p).mem_stableSet_unstableSet) (hrun q).mem_stableSet_unstableSet
       (fun h p ↦ (hrun p).param_zero_eq_zero h) (fun h p ↦ (hrun p).param_last_eq_zero h)
       (hrun q).fst_mem_unstableSet (hrun q).exit_last_mem_stableSet i.property (hlv i)
@@ -623,26 +617,21 @@ broken trajectories from `xs'` to `ye'`
 (`BoxChainData.IsGluingTower.chainLevelPoints_mem_brokenTrajectorySpace`). -/
 theorem IsGluingTower.continuous_chainLevelPoints_brokenTrajectorySpace
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) (hΦ : D.ReadsFlow)
-    (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) (ha : a ≤ a₀)
-    (hK : K ⊆ closedBall 0 (r n)) {xs ye : M}
-    (hends : ∀ c ∈ ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs
-        be a K,
-      (bs = false → c.1 ∈ (negGradientFlow g hf).unstableSet xs) ∧
-      (be = false → (c.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).stableSet ye))
+    (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {xs ye : M}
     {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
       ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
-    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsPadEndsChart Γ P hk e)
+    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
+      a₀ xs ye e)
     (hec : Continuous e) (hne : cond bs (D.c 1) xs ≠ cond be (D.c (n + 1)) ye) {ι : Type*}
     {lv : ι → ℝ}
     (hlv : ∀ i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)),
       ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i) :
     Continuous fun q ↦ (⟨D.chainLevelPoints (e q : Chains M (n + 1)) lv
       (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)),
-        IsGluingTower.chainLevelPoints_mem_brokenTrajectorySpace D ht hΦ hcrit hk ha hK hends e he
-          hne hlv q⟩ :
+        IsGluingTower.chainLevelPoints_mem_brokenTrajectorySpace D ht hΦ hcrit he hne hlv q⟩ :
       (negGradientFlow g hf).brokenTrajectorySpace f lv (cond bs (D.c 1) xs)
         (cond be (D.c (n + 1)) ye)) :=
-  (IsGluingTower.continuous_chainLevelPoints D ht hΦ hcrit ha hK hends he hec hlv).subtype_mk _
+  (IsGluingTower.continuous_chainLevelPoints D ht hΦ hcrit he hec hlv).subtype_mk _
 
 end GluingTower
 
