@@ -5,12 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LoopC1Dist
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
-public import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Basic
-public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
-public import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder
-public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.UnitaryLoopFrame
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import TauCeti.Topology.FiberBundle.Separation
 
 /-!
 # Frames along the cylinders of a thickened Floer trajectory
@@ -21,19 +20,15 @@ of `x` are read in a frame. This file defines these frames.
 
 ## Main definitions
 
-* `SymplecticGeometry.IsUnitaryLoopFrame ω J γ ψ`: a smooth `1`-periodic family of invertible
-  linear maps `ψ t : F → T_(γ t) M`, from a complex inner product space `F`, carrying `Complex.I`
-  to `J` and `Im ⟪·, ·⟫` to `ω`: a loop of unitary frames along `γ`.
-* `SymplecticGeometry.TendstoFrameLoop I u Φ l γ ψ`: a family of linear maps
-  `Φ z : F → T_(u z) M` along `u : ℝ × ℝ → M` tends, along `l` in the first variable, to the
-  family `ψ t : F → T_(γ t) M` along `γ`, together with its first derivatives, locally uniformly
-  in the second variable, read in the charts of the tangent bundle at the points of `γ` (Tau Ceti's
-  `TauCeti.Manifold.sectionCoord`).
 * `SymplecticGeometry.Floer.ThickenedTrajectory.CylinderFrame x i F`: a frame along the cylinder
-  `i` of `x`, a smooth family of invertible real-linear maps `Φ z : F → T_(x.u z) M` of period
-  one in `t`, carrying `Complex.I` to the structure of the flow line `x.flowLine i`, carrying
-  `Im ⟪·, ·⟫` to `ω` near both ends, and tending at both ends to loops of unitary frames along
-  the periodic orbits of the ends.
+  `i` of `x`, a smooth family of invertible real-linear maps `Φ z : F → T_(x.cylinderMap i z) M`
+  of period one in `t`, carrying `Complex.I` to the structure of the flow line `x.flowLine i`,
+  carrying `Im ⟪·, ·⟫` to `ω` near both ends, and tending at both ends to loops of unitary frames
+  (`SymplecticGeometry.IsUnitaryLoopFrame`) along the periodic orbits of the ends. The
+  convergence at an end is that of the points `(x.cylinderMap i z, Φ z v)` of the tangent bundle,
+  for each `v`, in `C¹` in the charts of the tangent bundle
+  (`SymplecticGeometry.Floer.TendstoLoopC1` for the model `I.tangent`); it includes the
+  convergence of the base points to the orbit.
 * `CylinderFrame.limitFrameAtBot` and `CylinderFrame.limitFrameAtTop`: these loops of unitary
   frames.
 
@@ -44,8 +39,10 @@ of `x` are read in a frame. This file defines these frames.
   symplectic frame, in the sense of Tau Ceti's `TauCeti.SmoothTwoForm.IsSymplecticFrame`, on
   `R ≤ |s|`.
 * `CylinderFrame.isUnitaryLoopFrame_limitFrameAtBot`,
-  `CylinderFrame.tendstoFrameLoop_limitFrameAtBot` and their versions at `+∞`: the limits are
+  `CylinderFrame.tendstoLoopC1_limitFrameAtBot` and their versions at `+∞`: the limits are
   loops of unitary frames, and the frame tends to them.
+* `CylinderFrame.limitFrameAtBot_eq`, `CylinderFrame.limitFrameAtTop_eq`: the limits are the
+  only continuous loops to which the frame tends.
 * `CylinderFrame.finrank_real_eq`: a frame exists only when `dim_ℝ T M = 2 dim_ℂ F`.
 
 The condition near the ends asks for some `R` and holds for every larger one, so it can be
@@ -63,78 +60,14 @@ conditions at the ends are propositions, a frame is determined by its values (`C
 
 public noncomputable section
 
-open TauCeti TauCeti.Manifold Filter
-open scoped Manifold Topology
+open TauCeti Filter
+open scoped Manifold
 
 namespace SymplecticGeometry
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {I : ModelWithCorners ℝ E E} {M : Type} [TopologicalSpace M] [ChartedSpace E M]
   [IsManifold I (⊤ : ℕ∞) M]
-
-section LoopFrame
-
-variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
-
-/-- **A loop of unitary frames** along a map `γ : ℝ → M`, for a two-form `ω` and an almost
-complex structure `J`: a family of invertible real-linear maps `ψ t : F → T_(γ t) M`, from a
-complex inner product space `F`, of period one, smooth into the tangent bundle on each vector,
-carrying multiplication by `Complex.I` to `J` and the symplectic form `Im ⟪·, ·⟫` of `F` to `ω`. -/
-structure IsUnitaryLoopFrame (ω : SmoothTwoForm I M) (J : SmoothAlmostComplexStructure I M)
-    (γ : ℝ → M) (ψ : ℝ → F →L[ℝ] E) : Prop where
-  /-- The frame is invertible at every time. -/
-  isInvertible (t : ℝ) : (ψ t).IsInvertible
-  /-- The frame has period one. -/
-  periodic : Function.Periodic ψ 1
-  /-- The frame is smooth into the tangent bundle on each vector. -/
-  contMDiff (v : F) :
-    ContMDiff 𝓘(ℝ, ℝ) I.tangent (⊤ : ℕ∞) fun t ↦ (⟨γ t, ψ t v⟩ : TangentBundle I M)
-  /-- The frame carries multiplication by `Complex.I` to `J`. -/
-  apply_I_smul (t : ℝ) (v : F) : ψ t (Complex.I • v) = J (γ t) (ψ t v)
-  /-- The frame carries `Im ⟪·, ·⟫` to `ω`. -/
-  isSymplecticFrame : SmoothTwoForm.IsSymplecticFrame ω (imInnerSymplecticForm F) γ
-    fun t ↦ (isInvertible t).toContinuousLinearEquiv
-
-end LoopFrame
-
-section Tendsto
-
-variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-
-variable (I) in
-/-- **A family of frames along a map of the plane tends to a loop of frames at an end.** For
-`u : ℝ × ℝ → M` and linear maps `Φ z : F → T_(u z) M`, a filter `l` on `ℝ` (`atTop` or `atBot`),
-and linear maps `ψ t : F → T_(γ t) M` along `γ : ℝ → M`: for every time `t₀` and vector `v`, the
-difference of the readings of `Φ (s, t) v` and of `ψ t v` in the chart of the tangent bundle at
-`γ t₀` (`TauCeti.Manifold.sectionCoord`) tends to zero, together with its derivative, as `s`
-tends along `l` and `t` tends to `t₀`. When `Φ` and `ψ` have period one in `t`, the convergence
-is uniform in `t`, by compactness of the circle. -/
-def TendstoFrameLoop (u : ℝ × ℝ → M) (Φ : ℝ × ℝ → F →L[ℝ] E) (l : Filter ℝ) (γ : ℝ → M)
-    (ψ : ℝ → F →L[ℝ] E) : Prop :=
-  ∀ (t₀ : ℝ) (v : F),
-    Tendsto (fun z ↦
-        sectionCoord ℝ (F := E) (V := TangentSpace I) u (fun z ↦ Φ z v) (γ t₀) z -
-          sectionCoord ℝ (F := E) (V := TangentSpace I) γ (fun t ↦ ψ t v) (γ t₀) z.2)
-        (l ×ˢ 𝓝 t₀) (𝓝 0) ∧
-      Tendsto (fderiv ℝ fun z ↦
-          sectionCoord ℝ (F := E) (V := TangentSpace I) u (fun z ↦ Φ z v) (γ t₀) z -
-            sectionCoord ℝ (F := E) (V := TangentSpace I) γ (fun t ↦ ψ t v) (γ t₀) z.2)
-        (l ×ˢ 𝓝 t₀) (𝓝 0)
-
-theorem tendstoFrameLoop_iff {u : ℝ × ℝ → M} {Φ : ℝ × ℝ → F →L[ℝ] E} {l : Filter ℝ}
-    {γ : ℝ → M} {ψ : ℝ → F →L[ℝ] E} :
-    TendstoFrameLoop I u Φ l γ ψ ↔ ∀ (t₀ : ℝ) (v : F),
-      Tendsto (fun z ↦
-          sectionCoord ℝ (F := E) (V := TangentSpace I) u (fun z ↦ Φ z v) (γ t₀) z -
-            sectionCoord ℝ (F := E) (V := TangentSpace I) γ (fun t ↦ ψ t v) (γ t₀) z.2)
-          (l ×ˢ 𝓝 t₀) (𝓝 0) ∧
-        Tendsto (fderiv ℝ fun z ↦
-            sectionCoord ℝ (F := E) (V := TangentSpace I) u (fun z ↦ Φ z v) (γ t₀) z -
-              sectionCoord ℝ (F := E) (V := TangentSpace I) γ (fun t ↦ ψ t v) (γ t₀) z.2)
-          (l ×ˢ 𝓝 t₀) (𝓝 0) :=
-  Iff.rfl
-
-end Tendsto
 
 namespace Floer
 
@@ -154,8 +87,8 @@ variable (x : ThickenedTrajectory σ p q β h 𝔰 A) (i : Fin (x.domain.length 
   (F : Type*) [NormedAddCommGroup F] [InnerProductSpace ℂ F]
 
 /-- **A frame along a cylinder of a thickened trajectory**, read in a complex inner product space
-`F`: a family of invertible real-linear maps `Φ (s, t) : F → T_y M`, for `y` the value of `x.u` at
-the point `(s, t)` of the cylinder `i`, which
+`F`: a family of invertible real-linear maps `Φ z : F → T_(x.cylinderMap i z) M`, for `z = (s, t)`,
+which
 
 * is smooth as a map into the tangent bundle on each vector,
 * has period one in `t`,
@@ -163,9 +96,10 @@ the point `(s, t)` of the cylinder `i`, which
   `x.flowLine i` at the time `s`,
 * carries the symplectic form `Im ⟪·, ·⟫` of `F` to `ω` for `R ≤ |s|`, for some `R`, in the
   sense of Tau Ceti's `TauCeti.SmoothTwoForm.IsSymplecticFrame`,
-* tends at `-∞` and at `+∞`, in the sense of `TendstoFrameLoop`, to loops of unitary frames
-  (`IsUnitaryLoopFrame`) along the periodic orbits at the two ends of the cylinder, for the
-  almost complex structures of their vertices.
+* tends at `-∞` and at `+∞` to loops `ψ` of unitary frames (`IsUnitaryLoopFrame`) along the
+  periodic orbits `γ` at the two ends of the cylinder, for the almost complex structures of their
+  vertices: for each `v`, the points `(x.cylinderMap i z, Φ z v)` of the tangent bundle converge
+  to the loop `t ↦ (γ t, ψ t v)` in `C¹` in the charts of the tangent bundle (`TendstoLoopC1`).
 
 Such a frame forces `dim_ℝ T M = 2 dim_ℂ F` (`CylinderFrame.finrank_real_eq`). -/
 structure CylinderFrame where
@@ -173,62 +107,74 @@ structure CylinderFrame where
   toFun : ℝ × ℝ → F →L[ℝ] E
   isInvertible' (z : ℝ × ℝ) : (toFun z).IsInvertible
   contMDiff' (v : F) : ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞)
-    fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), toFun z v⟩ : TangentBundle I M)
+    fun z ↦ (⟨x.cylinderMap i z, toFun z v⟩ : TangentBundle I M)
   apply_add_one' (s t : ℝ) : toFun (s, t + 1) = toFun (s, t)
   apply_I_smul' (z : ℝ × ℝ) (v : F) : toFun z (Complex.I • v) =
-    σ.J ((x.flowLine i).curve z.1) (x.u (x.domain.cylinderPoint i z)) (toFun z v)
+    σ.J ((x.flowLine i).curve z.1) (x.cylinderMap i z) (toFun z v)
   exists_isSymplecticFrame' : ∃ R : ℝ, SmoothTwoForm.IsSymplecticFrame ω
-    (imInnerSymplecticForm F) (fun z : {z : ℝ × ℝ // R ≤ |z.1|} ↦
-      x.u (x.domain.cylinderPoint i z)) fun z ↦ (isInvertible' z).toContinuousLinearEquiv
+    (imInnerSymplecticForm F) (fun z : {z : ℝ × ℝ // R ≤ |z.1|} ↦ x.cylinderMap i z)
+    fun z ↦ (isInvertible' z).toContinuousLinearEquiv
   exists_tendsto_atBot' : ∃ ψ : ℝ → F →L[ℝ] E,
     IsUnitaryLoopFrame ω (σ.vertexJ (x.orbit i.castSucc).1) (x.orbit i.castSucc).2.val ψ ∧
-      TendstoFrameLoop I (fun z ↦ x.u (x.domain.cylinderPoint i z)) toFun atBot
-        (x.orbit i.castSucc).2.val ψ
+      ∀ v : F, TendstoLoopC1 I.tangent
+        (fun z ↦ (⟨x.cylinderMap i z, toFun z v⟩ : TangentBundle I M))
+        (fun t ↦ ⟨(x.orbit i.castSucc).2.val t, ψ t v⟩) atBot
   exists_tendsto_atTop' : ∃ ψ : ℝ → F →L[ℝ] E,
     IsUnitaryLoopFrame ω (σ.vertexJ (x.orbit i.succ).1) (x.orbit i.succ).2.val ψ ∧
-      TendstoFrameLoop I (fun z ↦ x.u (x.domain.cylinderPoint i z)) toFun atTop
-        (x.orbit i.succ).2.val ψ
+      ∀ v : F, TendstoLoopC1 I.tangent
+        (fun z ↦ (⟨x.cylinderMap i z, toFun z v⟩ : TangentBundle I M))
+        (fun t ↦ ⟨(x.orbit i.succ).2.val t, ψ t v⟩) atTop
 
 namespace CylinderFrame
 
 variable {x i F}
 
-instance : CoeFun (x.CylinderFrame i F) fun _ ↦ ℝ × ℝ → F →L[ℝ] E :=
-  ⟨CylinderFrame.toFun⟩
+instance : FunLike (x.CylinderFrame i F) (ℝ × ℝ) (F →L[ℝ] E) where
+  coe := toFun
+  coe_injective Φ Ψ h := by
+    cases Φ
+    cases Ψ
+    congr
 
 variable (Φ : x.CylinderFrame i F)
 
 @[simp]
 theorem toFun_eq_coe : Φ.toFun = ⇑Φ :=
-  (rfl)
+  rfl
+
+@[simp]
+theorem coe_mk (f : ℝ × ℝ → F →L[ℝ] E) (h₁ h₂ h₃ h₄ h₅ h₆ h₇) :
+    ⇑(⟨f, h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩ : x.CylinderFrame i F) = f :=
+  rfl
 
 /-- A frame along a cylinder is determined by its values. -/
 @[ext]
-theorem ext {Φ Ψ : x.CylinderFrame i F} (h : ∀ z, Φ z = Ψ z) : Φ = Ψ := by
-  obtain ⟨Φ, _⟩ := Φ
-  obtain ⟨Ψ, _⟩ := Ψ
-  obtain rfl : Φ = Ψ := funext h
-  rfl
+theorem ext {Φ Ψ : x.CylinderFrame i F} (h : ∀ z, Φ z = Ψ z) : Φ = Ψ :=
+  DFunLike.ext _ _ h
 
 /-- A frame is invertible at every point. -/
-theorem isInvertible (z : ℝ × ℝ) : (Φ z).IsInvertible :=
-  Φ.isInvertible' z
+theorem isInvertible (z : ℝ × ℝ) : (Φ z).IsInvertible := by
+  rw [← toFun_eq_coe]
+  exact Φ.isInvertible' z
 
 /-- A frame is smooth as a map into the tangent bundle on each vector. -/
 theorem contMDiff (v : F) : ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞)
-    fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), Φ z v⟩ : TangentBundle I M) :=
-  Φ.contMDiff' v
+    fun z ↦ (⟨x.cylinderMap i z, Φ z v⟩ : TangentBundle I M) := by
+  rw [← toFun_eq_coe]
+  exact Φ.contMDiff' v
 
 /-- A frame has period one in `t`. -/
 @[simp]
-theorem apply_add_one (s t : ℝ) : Φ (s, t + 1) = Φ (s, t) :=
-  Φ.apply_add_one' s t
+theorem apply_add_one (s t : ℝ) : Φ (s, t + 1) = Φ (s, t) := by
+  rw [← toFun_eq_coe]
+  exact Φ.apply_add_one' s t
 
 /-- A frame carries multiplication by `Complex.I` to the almost complex structure of the flow
 line of the cylinder. -/
 theorem apply_I_smul (z : ℝ × ℝ) (v : F) : Φ z (Complex.I • v) =
-    σ.J ((x.flowLine i).curve z.1) (x.u (x.domain.cylinderPoint i z)) (Φ z v) :=
-  Φ.apply_I_smul' z v
+    σ.J ((x.flowLine i).curve z.1) (x.cylinderMap i z) (Φ z v) := by
+  rw [← toFun_eq_coe]
+  exact Φ.apply_I_smul' z v
 
 /-- The value of a frame at a point, as a continuous linear equivalence. -/
 def toEquiv (z : ℝ × ℝ) : F ≃L[ℝ] E :=
@@ -246,10 +192,10 @@ theorem toEquiv_apply (z : ℝ × ℝ) (v : F) : Φ.toEquiv z v = Φ z v :=
 `Im ⟪·, ·⟫` to `ω`, as a symplectic frame along the map. -/
 theorem eventually_isSymplecticFrame : ∀ᶠ R in atTop,
     SmoothTwoForm.IsSymplecticFrame ω (imInnerSymplecticForm F)
-      (fun z : {z : ℝ × ℝ // R ≤ |z.1|} ↦ x.u (x.domain.cylinderPoint i z))
-      fun z ↦ Φ.toEquiv z := by
+      (fun z : {z : ℝ × ℝ // R ≤ |z.1|} ↦ x.cylinderMap i z) fun z ↦ Φ.toEquiv z := by
   obtain ⟨R₀, hR₀⟩ := Φ.exists_isSymplecticFrame'
   filter_upwards [eventually_ge_atTop R₀] with R hR
+  -- `Φ.toEquiv z` is the field's equivalence: `⇑Φ` unfolds to `Φ.toFun`.
   exact hR₀.comp (g := fun z : {z : ℝ × ℝ // R ≤ |z.1|} ↦ ⟨z.val, hR.trans z.property⟩)
     (continuous_subtypeVal.subtype_mk _)
 
@@ -285,17 +231,51 @@ theorem isUnitaryLoopFrame_limitFrameAtTop :
       Φ.limitFrameAtTop :=
   Φ.exists_tendsto_atTop'.choose_spec.1
 
-/-- A frame tends at `-∞` to its limit loop of frames, in `C¹` and uniformly in `t`. -/
-theorem tendstoFrameLoop_limitFrameAtBot :
-    TendstoFrameLoop I (fun z ↦ x.u (x.domain.cylinderPoint i z)) Φ atBot
-      (x.orbit i.castSucc).2.val Φ.limitFrameAtBot :=
-  Φ.exists_tendsto_atBot'.choose_spec.2
+/-- A frame tends at `-∞` to its limit loop of frames: on each vector, in `C¹` in the charts of
+the tangent bundle, locally uniformly in `t`. -/
+theorem tendstoLoopC1_limitFrameAtBot (v : F) :
+    TendstoLoopC1 I.tangent (fun z ↦ (⟨x.cylinderMap i z, Φ z v⟩ : TangentBundle I M))
+      (fun t ↦ ⟨(x.orbit i.castSucc).2.val t, Φ.limitFrameAtBot t v⟩) atBot := by
+  rw [← toFun_eq_coe]
+  exact Φ.exists_tendsto_atBot'.choose_spec.2 v
 
-/-- A frame tends at `+∞` to its limit loop of frames, in `C¹` and uniformly in `t`. -/
-theorem tendstoFrameLoop_limitFrameAtTop :
-    TendstoFrameLoop I (fun z ↦ x.u (x.domain.cylinderPoint i z)) Φ atTop
-      (x.orbit i.succ).2.val Φ.limitFrameAtTop :=
-  Φ.exists_tendsto_atTop'.choose_spec.2
+/-- A frame tends at `+∞` to its limit loop of frames: on each vector, in `C¹` in the charts of
+the tangent bundle, locally uniformly in `t`. -/
+theorem tendstoLoopC1_limitFrameAtTop (v : F) :
+    TendstoLoopC1 I.tangent (fun z ↦ (⟨x.cylinderMap i z, Φ z v⟩ : TangentBundle I M))
+      (fun t ↦ ⟨(x.orbit i.succ).2.val t, Φ.limitFrameAtTop t v⟩) atTop := by
+  rw [← toFun_eq_coe]
+  exact Φ.exists_tendsto_atTop'.choose_spec.2 v
+
+/-- **The limit of a frame at `-∞` is unique**: it is every family `ψ` along the orbit at that
+end, continuous into the tangent bundle on each vector, to which the frame tends. A loop of
+unitary frames is such a family (`IsUnitaryLoopFrame.continuous`). -/
+theorem limitFrameAtBot_eq {ψ : ℝ → F →L[ℝ] E}
+    (hψ : ∀ v : F, Continuous fun t ↦
+      (⟨(x.orbit i.castSucc).2.val t, ψ t v⟩ : TangentBundle I M))
+    (h : ∀ v : F, TendstoLoopC1 I.tangent
+      (fun z ↦ (⟨x.cylinderMap i z, Φ z v⟩ : TangentBundle I M))
+      (fun t ↦ ⟨(x.orbit i.castSucc).2.val t, ψ t v⟩) atBot) :
+    Φ.limitFrameAtBot = ψ := by
+  funext t
+  ext v
+  exact Bundle.TotalSpace.mk_inj.1 (congrFun ((Φ.tendstoLoopC1_limitFrameAtBot v).unique (h v)
+    (Φ.isUnitaryLoopFrame_limitFrameAtBot.continuous v) (hψ v)) t)
+
+/-- **The limit of a frame at `+∞` is unique**: it is every family `ψ` along the orbit at that
+end, continuous into the tangent bundle on each vector, to which the frame tends. A loop of
+unitary frames is such a family (`IsUnitaryLoopFrame.continuous`). -/
+theorem limitFrameAtTop_eq {ψ : ℝ → F →L[ℝ] E}
+    (hψ : ∀ v : F, Continuous fun t ↦
+      (⟨(x.orbit i.succ).2.val t, ψ t v⟩ : TangentBundle I M))
+    (h : ∀ v : F, TendstoLoopC1 I.tangent
+      (fun z ↦ (⟨x.cylinderMap i z, Φ z v⟩ : TangentBundle I M))
+      (fun t ↦ ⟨(x.orbit i.succ).2.val t, ψ t v⟩) atTop) :
+    Φ.limitFrameAtTop = ψ := by
+  funext t
+  ext v
+  exact Bundle.TotalSpace.mk_inj.1 (congrFun ((Φ.tendstoLoopC1_limitFrameAtTop v).unique (h v)
+    (Φ.isUnitaryLoopFrame_limitFrameAtTop.continuous v) (hψ v)) t)
 
 end CylinderFrame
 

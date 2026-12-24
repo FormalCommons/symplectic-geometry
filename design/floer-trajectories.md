@@ -1527,7 +1527,7 @@ solutions of the linear equation.
   of a vertex and compatible with `ω` (`eventually_J_eq`, `compatible`),
   and asymptotic at `±∞` to loops of unitary frames
   along the orbits of the ends, uniformly in `t` with the first
-  derivatives (read through Tau Ceti's `sectionCoord`). API:
+  derivatives (`Floer.TendstoLoopC1` in the charts of the tangent bundle). API:
   `frameCoeff Φ`, the coefficient field on jets of
   $\Phi^{-1}(D+Z)\Phi$, with `D` the covariant linearization and `Z` the
   term of order zero of `Comparison.lean`, from
