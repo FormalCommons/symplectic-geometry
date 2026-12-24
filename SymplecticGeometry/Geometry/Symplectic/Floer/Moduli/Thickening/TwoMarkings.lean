@@ -53,10 +53,10 @@ thickened trajectories (`MarkedThickenedTrajectory.toThickenedTrajectoryHom`).
 
 These statements and proofs are those of
 `Floer.markedModuli.exists_strictMono_restrictMarks_eq_and_eq`,
-`Floer.markedModuli.forget_eq_markedDomain`, `Floer.markedModuli.toModuli_forget_eq_markedDomain`,
+`Floer.markedModuli.toModuli_forget_eq_markedDomain`,
 `Floer.markedModuli.nonempty_iso_forget_markedDomain` and
-`Floer.markedModuli.exists_strictMono_tendsto_markedDomain` (whose shared step is on the space of
-stable curves) in
+`Floer.markedModuli.exists_strictMono_tendsto_markedDomain` (whose shared steps are on the space
+of stable curves) in
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.TwoMarkings`, for classes of marked
 thickened trajectories in place of classes of marked trajectories. The proof of
 `markedThickenedModuli.forgetMarks_eq_forgetMarks_of_tendsto` adapts that of
@@ -67,8 +67,7 @@ thickened trajectories in place of classes of marked trajectories. The proof of
 * `SymplecticGeometry.Floer.markedThickenedModuli.exists_strictMono_restrictMarks_eq_and_eq`: two
   sequences of classes with the same images in `thickenedModuli` merge, along a subsequence, into
   one sequence of classes with fixed embeddings of the kept marks.
-* `SymplecticGeometry.Floer.markedThickenedModuli.forget_eq_markedDomain`,
-  `SymplecticGeometry.Floer.markedThickenedModuli.toModuli_forget_eq_markedDomain`,
+* `SymplecticGeometry.Floer.markedThickenedModuli.toModuli_forget_eq_markedDomain`,
   `SymplecticGeometry.Floer.markedThickenedModuli.nonempty_iso_forget_markedDomain`: a limit of
   the marked domains, with the marks outside the range of `markLabelEmbedding e` forgotten, is
   the marked domain of the limit of the classes with the marks along `e` kept.
@@ -138,24 +137,11 @@ theorem exists_strictMono_restrictMarks_eq_and_eq (χ : ℕ → markedThickenedM
 variable {m k : ℕ} {e : Fin m ↪ Fin k}
 
 /-- **The forgotten limit of the marked domains.** Let `d i` be classes of marked thickened
-trajectories with `k` extra marks in `restrictMarksSet e`, whose marked domains tend to a point
-`w` of the space of stable curves, and such that keeping their marks along `e` gives classes that
-tend to `χ` for the Gromov topology. Then forgetting the marks of `w` outside the range of
-`markLabelEmbedding e` gives the point of the marked domain of `χ`. -/
-theorem forget_eq_markedDomain {ι : Type*} {l : Filter ι} [l.NeBot]
-    {d : ι → markedThickenedModuli σ p q β h 𝔰 A k} (hd : ∀ i, d i ∈ restrictMarksSet e)
-    {w : Moduli (Fin 2 ⊕ Fin k)} (hdw : Tendsto (fun i ↦ markedDomain (d i)) l (𝓝 w))
-    {χ : markedThickenedModuli σ p q β h 𝔰 A m}
-    (hdc : Tendsto (fun i ↦ restrictMarks ⟨d i, hd i⟩) l (𝓝 χ)) :
-    StableCurve.forget (markLabelEmbedding e) χ.three_le_card w = markedDomain χ := by
-  refine tendsto_nhds_unique ?_ ((continuous_markedDomain.tendsto χ).comp hdc)
-  refine (((continuous_forget _ χ.three_le_card).tendsto _).comp hdw).congr fun i ↦ ?_
-  exact (markedDomain_restrictMarks ⟨d i, hd i⟩).symm
-
-/-- **The forgotten limit of the marked domains, for a tree.** Under the hypotheses of
-`forget_eq_markedDomain`, with the limit `w` the point of a stable tree `C`: the tree `C`, with
-the marks outside the range of `markLabelEmbedding e` forgotten and the unstable components
-contracted, has the point of the marked domain of `χ`. -/
+trajectories with `k` extra marks in `restrictMarksSet e`, whose marked domains tend to the point
+of a stable tree `C`, and such that keeping their marks along `e` gives classes that tend to `χ`
+for the Gromov topology. Then the tree `C`, with the marks outside the range of
+`markLabelEmbedding e` forgotten and the unstable components contracted, has the point of the
+marked domain of `χ`. -/
 theorem toModuli_forget_eq_markedDomain {ι : Type*} {l : Filter ι} [l.NeBot]
     {d : ι → markedThickenedModuli σ p q β h 𝔰 A k} (hd : ∀ i, d i ∈ restrictMarksSet e)
     {C : TreeCurve (Fin 2 ⊕ Fin k)} (hC : C.IsStable)
@@ -163,8 +149,11 @@ theorem toModuli_forget_eq_markedDomain {ι : Type*} {l : Filter ι} [l.NeBot]
     {χ : markedThickenedModuli σ p q β h 𝔰 A m}
     (hdc : Tendsto (fun i ↦ restrictMarks ⟨d i, hd i⟩) l (𝓝 χ)) :
     (C.forget (markLabelEmbedding e)).toModuli (C.isStable_forget _ χ.three_le_card) =
-      markedDomain χ := by
-  rw [← C.toModuli_forget _ hC χ.three_le_card, forget_eq_markedDomain hd hdC hdc]
+      markedDomain χ :=
+  -- Keeping marks is forgetting them on the marked domains, which depend continuously on the class.
+  TreeCurve.toModuli_forget_eq_of_tendsto hC hdC χ.three_le_card
+    (((continuous_markedDomain.tendsto χ).comp hdc).congr fun i ↦
+      markedDomain_restrictMarks ⟨d i, hd i⟩)
 
 /-- **The forgotten limit is isomorphic to the marked domain of the limit.** Under the
 hypotheses of `toModuli_forget_eq_markedDomain`, for the class `mk x` of a marked thickened
