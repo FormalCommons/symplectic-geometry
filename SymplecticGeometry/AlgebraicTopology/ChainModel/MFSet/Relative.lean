@@ -62,6 +62,8 @@ The presentation as a cokernel follows that of the relative singular chains in T
   injective map is injective in each degree.
 * `SymplecticGeometry.MFSet.relChainsShortComplex_shortExact`: the short exact sequence of the
   chains of a pair.
+* `SymplecticGeometry.MFSet.chainsMap_relChainsπ_eq_zero_of_fac`: the map of chains induced by a
+  map that factors through the subspace of a pair vanishes in the relative chains.
 * `SymplecticGeometry.MFSet.relChainsMap_id`, `SymplecticGeometry.MFSet.relChainsMap_comp`,
   `SymplecticGeometry.MFSet.relChainsPushforward_id`,
   `SymplecticGeometry.MFSet.relChainsPushforward_comp`,
@@ -260,6 +262,13 @@ the relative chains vanishes. -/
 @[reassoc (attr := simp)]
 theorem chainsPairMap_relChainsπ : Y.chainsPairMap P R ≫ Y.relChainsπ P R = 0 :=
   cokernel.condition _
+
+/-- The map of chains induced by a continuous map into the space of a pair that factors through
+the subspace vanishes after the projection to the relative chains. -/
+theorem chainsMap_relChainsπ_eq_zero_of_fac {Z : Type v} [TopologicalSpace Z] {f : C(Z, P.fst)}
+    (g : C(Z, P.snd)) (hg : P.map.hom.comp g = f) :
+    chainsMap (Y := Y) R f ≫ Y.relChainsπ P R = 0 := by
+  rw [← hg, chainsMap_comp, Category.assoc, chainsPairMap_relChainsπ, comp_zero]
 
 /-- The projection to the relative chains is a cokernel of the map of chains induced by the
 inclusion of the pair. -/

@@ -34,7 +34,7 @@ line.
   `x.sphereStructureTerm w ha (ċ i) z`, the term `½ • (J̇ ∘L L₀ ∘L j)` for `J̇` the derivative of
   the structure of the flow line in the direction `ċ i` (`JHSimplex.flowStructureDeriv`),
   `L₀ = x.sphereDiffRegTerms w ha z` and `j` the structure of the Riemann sphere at `z`, which is
-  linear in `ċ i` (`sphereStructureTerm_add`, `sphereStructureTerm_smul`). It is smooth on the
+  linear in `ċ i` (`sphereStructureTermₗ`). It is smooth on the
   sphere (`contMDiff_sphereSplittingTerm`) and its values are complex antilinear
   (`isComplexAntilinear_sphereSplittingTerm`).
 * `Floer.ThickenedTrajectory.sphereLinearization_eq_add`: along a variation `v`, the sphere
@@ -118,19 +118,9 @@ Riemann sphere at `z`. -/
 def sphereSplittingTerm (z : OnePoint ℂ) :
     (((∀ z : x.extraMarks, TangentSpace I (x.u z)) × (Fin (x.domain.length + 1) → Fin n → ℝ)) ×
       (∀ α : A, α.val.2.E)) →ₗ[ℝ]
-      TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)) where
-  toFun Q := HAdd.hAdd
-    (α := TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)))
-    (β := TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)))
-    (x.sphereFiniteTerm w ha z Q)
-    (x.sphereStructureTerm w ha (Q.1.2 (x.domain.attachedIndex a)) z)
-  map_add' Q Q' := by
-    simp only [map_add, Prod.fst_add, Prod.snd_add, Pi.add_apply, sphereStructureTerm_add]
-    abel
-  map_smul' t Q := by
-    simp only [map_smul, Prod.smul_fst, Prod.smul_snd, Pi.smul_apply, sphereStructureTerm_smul,
-      RingHom.id_apply]
-    exact (smul_add t _ _).symm
+      TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)) :=
+  x.sphereFiniteTerm w ha z + x.sphereStructureTermₗ w ha z ∘ₗ
+    LinearMap.proj (x.domain.attachedIndex a) ∘ₗ LinearMap.snd ℝ _ _ ∘ₗ LinearMap.fst ℝ _ _
 
 /-- The value of the term of finite rank on a sphere: the finite term at the frozen structure
 plus `x.sphereStructureTerm w ha (ċ i) z`, the term `½ • (J̇ ∘L L₀ ∘L j)` for the derivative `J̇` of
@@ -143,8 +133,10 @@ theorem sphereSplittingTerm_apply (z : OnePoint ℂ)
       (α := TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)))
       (β := TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)))
       (x.sphereFiniteTerm w ha z Q)
-      (x.sphereStructureTerm w ha (Q.1.2 (x.domain.attachedIndex a)) z) :=
-  (rfl)
+      (x.sphereStructureTerm w ha (Q.1.2 (x.domain.attachedIndex a)) z) := by
+  rw [sphereSplittingTerm, LinearMap.add_apply, LinearMap.comp_apply, LinearMap.comp_apply,
+    LinearMap.comp_apply, LinearMap.fst_apply, LinearMap.snd_apply, LinearMap.proj_apply,
+    sphereStructureTermₗ_apply]
 
 /-- **The term of finite rank is smooth on the sphere.** For fixed `Q = ((vs, ċ), ė)`, the map
 `v ↦ (x.u (spherePoint ha z), sphereSplittingTerm x w ha z Q v)` from the tangent bundle of the
