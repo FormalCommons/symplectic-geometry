@@ -9,8 +9,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
 public import TauCeti.Geometry.Manifold.MFDeriv.Curve
 import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Deriv.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderFrozenTerm
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderMarkDeriv
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.FlowHamiltonianDeriv
 import SymplecticGeometry.Topology.VectorBundle.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Parametric.Basic
@@ -38,11 +38,12 @@ in `Floer.ThickenedTrajectory.Variation`), term by term:
   (`Floer.ThickenedTrajectory.Variation.contMDiff_hamiltonianVectorField_flowLine`);
 * the perturbation term of each datum, which depends on the map only through its value at the
   point (`Floer.ThickeningDatum.cylinderPerturbation_eq_const`), is smooth in that value
-  (`Floer.ThickeningDatum.contMDiff_cylinderPerturbation_tangentBundle`) and linear in the vector,
-  which moves smoothly (`Floer.ThickenedTrajectory.Variation.contDiff_e`), so that
+  (`Floer.ThickeningDatum.contMDiff_cylinderPerturbation_tangentBundle`) and linear in the vector
+  (`Floer.ThickeningDatum.cylinderPerturbationLinearMap`), which moves smoothly
+  (`Floer.ThickenedTrajectory.Variation.contDiff_e`), so that
   `ContinuousAt.linearMap_apply` applies;
-* the mark term of each datum, which vanishes off the segment of the datum and on it has a
-  derivative at `0` (`Floer.ThickenedTrajectory.Variation.hasDerivAt_markTerm_e`).
+* the mark term of each datum, which has a derivative at `0`
+  (`Floer.ThickenedTrajectory.Variation.hasDerivAt_trivializationAt_segmentCylinderTerm`).
 
 It is the counterpart on the cylinders of `Sobolev/SphereChartContinuity.lean`, whose proof it
 follows.
@@ -139,48 +140,18 @@ private theorem continuousAt_cylinderPerturbation (α : A) :
         (x.φ α) i z (0, 1)).continuous.comp hγ
     exact hf.continuousAt.continuousLinearMapAt_trivializationAt
   -- The family of linear maps `f ↦ G f (γ τ)`, continuous at `0` on each vector.
-  let c : ℝ → α.val.2.E →ₗ[ℝ] E := fun τ ↦
-    { toFun := fun f ↦ G f (γ τ)
-      map_add' := fun f f' ↦ by
-        simp only [G]
-        rw [ThickeningDatum.cylinderPerturbation_add, LinearMap.add_apply]
-        exact map_add (T (γ τ)) _ _
-      map_smul' := fun r f ↦ by
-        simp only [G]
-        rw [ThickeningDatum.cylinderPerturbation_smul, LinearMap.smul_apply]
-        exact map_smul (T (γ τ)) r _ }
-  refine (ContinuousAt.linearMap_apply (L := c) hG
+  let c : ℝ → α.val.2.E →ₗ[ℝ] E := fun τ ↦ (T (γ τ)).toLinearMap ∘ₗ
+    (α.val.2.cylinderPerturbationLinearMap (x.start_lt_stop α) (x.marking α) (x.φ α)
+      (fun _ ↦ γ τ) i z).flip (0, 1)
+  refine (ContinuousAt.linearMap_apply (L := c) (fun f ↦ (hG f).congr (Eventually.of_forall
+    fun τ ↦ by simp only [c, G, LinearMap.comp_apply, LinearMap.flip_apply,
+      ContinuousLinearMap.coe_coe, ThickeningDatum.cylinderPerturbationLinearMap_apply]))
     ((continuous_apply α).comp v.contDiff_e.continuous).continuousAt).congr
     (Eventually.of_forall fun τ ↦ ?_)
   -- The term at `v.u τ` is that at the constant map with value `γ τ`.
-  simp only [c, G, LinearMap.coe_mk, AddHom.coe_mk, Function.comp_apply]
+  simp only [c, LinearMap.comp_apply, LinearMap.flip_apply, ContinuousLinearMap.coe_coe,
+    ThickeningDatum.cylinderPerturbationLinearMap_apply, Function.comp_apply]
   rw [ThickeningDatum.cylinderPerturbation_eq_const _ _ _ _ (v.u τ)]
-
-/-- The mark term of a datum read on the cylinder `i` along a variation, on the vector `(0, 1)`
-and read in the trivialization at `v.u 0 (cylinderPoint i z)`, is continuous at `0`. -/
-private theorem continuousAt_segmentCylinderTerm (α : A) :
-    ContinuousAt (fun τ ↦ (trivializationAt E (TangentSpace I)
-      (v.u 0 (x.domain.cylinderPoint i z))).continuousLinearMapAt ℝ
-        (v.u τ (x.domain.cylinderPoint i z))
-        (x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
-          (x.markTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z'
-            (v.u τ (x.domain.cylinderPoint i z))).toLinearMap) i z (0, 1))) 0 := by
-  set γ : ℝ → M := fun τ ↦ v.u τ (x.domain.cylinderPoint i z)
-  by_cases hi : x.domain.cylinders i ∈ x.domain.segmentSet (x.start α) (x.stop α)
-  · have hγ : MDifferentiableAt 𝓘(ℝ) I γ 0 :=
-      (v.contMDiff_u_apply (x.domain.cylinderPoint i z)).mdifferentiableAt (by simp)
-    refine ((v.hasDerivAt_markTerm_e w α hγ
-      ⟨(⟨x.domain.cylinders i, hi⟩ : x.domain.segmentSet (x.start α) (x.stop α)),
-        ((Complex.cylinderExp (z.1, (z.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩).1.continuousAt
-      |>.clm_apply (continuousAt_const (y := OnePoint.cylinderExpDeriv z (0, 1)))).congr
-      (Eventually.of_forall fun τ ↦ ?_)
-    simp only [TrajectoryDomain.segmentCylinderTerm_of_mem _ hi]
-    -- The composite of continuous linear maps applied to `(0, 1)` is that of the linear maps,
-    -- which `simp` does not see through the tangent spaces.
-    rfl
-  · simp only [TrajectoryDomain.segmentCylinderTerm_of_notMem _ hi, LinearMap.zero_apply,
-      map_zero]
-    exact continuousAt_const
 
 /-- **Continuity in tangent coordinates of the Floer vector on a cylinder along a variation.**
 Let `v` be a variation of a thickened trajectory `x`, `i` a cylinder of its domain, `z` a point of
@@ -203,7 +174,9 @@ theorem continuousAt_trivializationAt_curveVelocity_sub_hamiltonianVectorField_a
   have hγ : ContinuousAt (fun τ ↦ v.u τ (x.domain.cylinderPoint i z)) 0 :=
     (v.contMDiff_u_apply _).continuous.continuousAt
   have hS := tendsto_finsetSum (Finset.univ : Finset A) fun α _ ↦
-    (continuousAt_cylinderPerturbation v i z α).add (continuousAt_segmentCylinderTerm v w i z α)
+    (continuousAt_cylinderPerturbation v i z α).add
+      ((v.hasDerivAt_trivializationAt_segmentCylinderTerm w i z α).1.continuousAt.clm_apply
+        (continuousAt_const (y := ((0, 1) : ℝ × ℝ))))
   refine (((continuousAt_curveVelocity v i z).sub
     (continuousAt_hamiltonianVectorField v i z)).add hS).congr ?_
   filter_upwards [hγ.preimage_mem_nhds ((trivializationAt E (TangentSpace I)
@@ -212,7 +185,7 @@ theorem continuousAt_trivializationAt_curveVelocity_sub_hamiltonianVectorField_a
   simp only [Pi.add_apply, Pi.sub_apply]
   rw [← Trivialization.continuousLinearMapAt_apply_of_mem (R := ℝ) _ hτ]
   simp only [map_add, map_sub, LinearMap.coe_sum, Finset.sum_apply, map_sum, regCylinderTerm_def,
-    LinearMap.add_apply]
+    LinearMap.add_apply, ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap']
 
 end ThickenedTrajectory.Variation
 
