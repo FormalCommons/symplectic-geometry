@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
+public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 import Mathlib.Algebra.Field.Periodic
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
@@ -158,9 +159,7 @@ theorem exists_pos_forall_le_energy (hω : ω.IsClosed) (σ : JHSimplex ω n) :
           (σ.J b) u →
         (¬ ∀ z z', u z = u z') →
           ħ ≤ ω.energy (σ.J b) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-            ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-              (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex)))
-            u := by
+            (complexCurveOrientation ℂ (OnePoint ℂ)) u := by
   obtain ⟨J', hJ'σ, hJ'⟩ := σ.exists_contDiffOn_J
   obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφU, hφC⟩ := exists_contDiffOn_mapsTo_surjOn_orderPolytope n
   -- On `U`, the family `J' ∘ φ` takes the values of `σ.J`, so it is tamed by `ω` there.
@@ -178,7 +177,7 @@ theorem exists_pos_forall_le_energy (hω : ω.IsClosed) (σ : JHSimplex ω n) :
     rw [hJφ p (hCU hp)]
     exact congrArg σ.J (Subtype.ext hpb.symm)
   rw [hb] at hhol ⊢
-  rw [SmoothTwoForm.energy_eq_sphereIntegral hω hu hhol]
+  rw [complexCurveOrientation_def, SmoothTwoForm.energy_eq_sphereIntegral hω hu hhol]
   exact h hp u hu hhol hnc
 
 end Energy

@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Surface
+public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereCompactness
@@ -99,6 +100,7 @@ public section
 
 open Complex Filter Function Metric OnePoint Set Topology TauCeti
 open scoped Manifold TauCeti.ComplexManifold
+open SymplecticGeometry (complexCurveOrientation)
 
 namespace TauCeti.SmoothTwoForm
 
@@ -314,12 +316,9 @@ theorem tendsto_energy_onePoint_of_tendstoLocallyUniformlyOn
           ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v' y))) :
     Tendsto (fun k ↦ ω.energy (J k)
         (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-          (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex)))
-        (w k)) atTop
+        (complexCurveOrientation ℂ (OnePoint ℂ)) (w k)) atTop
       (𝓝 (ω.energy J₀ (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-          ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-            (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex))) w₀ +
+          (complexCurveOrientation ℂ (OnePoint ℂ)) w₀ +
         ((∑ z ∈ Z with z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r, m z) +
           ∑ z ∈ Z' with z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹, m' z))) := by
   have hr0 : 0 < r := (inv_pos.2 two_pos).trans hr1
@@ -514,9 +513,7 @@ theorem exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset (σ : JHSimpl
               ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀' y))) ∧
         Tendsto (fun k ↦ (x (ψ k)).sphereEnergy (hv (ψ k))) atTop
           (𝓝 (ω.energy (σ.J b₀) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-              ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-                (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex)))
-              w₀ +
+              (complexCurveOrientation ℂ (OnePoint ℂ)) w₀ +
             ((∑ z ∈ Z with z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r, m z) +
               ∑ z ∈ Z' with z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹, m' z))) := by
   obtain ⟨δ, hδ, H⟩ := σ.exists_pos_forall_tendsto_onePoint_subseq_off_finset he he_inj
@@ -528,6 +525,7 @@ theorem exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset (σ : JHSimpl
   have ho :=
     SmoothAlmostComplexStructure.orientation_eq_orientationAt_of_apply_one_eq_ofComplexManifold
       (N := OnePoint ℂ) ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex)
+  rw [← complexCurveOrientation_def (M := OnePoint ℂ) (Module.finrank_self ℂ)] at ho
   have hwE (k : ℕ) := (x k).sphereEnergy_def (hv k) ▸
     ω.energy_comp_diffeomorph ho ho (g k) (by simp) (isPseudoholomorphic_iff.1 (hg k))
   obtain ⟨ψ, b₀, r, Z, Z', v₀, v₀', m, m', W, hψ, hb, hr1, hr2, hZ, hZ', hZr, hZr', hv₀, hconv,
