@@ -81,6 +81,8 @@ morphisms of MF-sets in `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.C
 * `SymplecticGeometry.MFSet.chains`: the complex of chains with coefficients in a commutative
   ring `R`.
 * `SymplecticGeometry.MFSet.chainsLof`: the inclusion over `R` of the summand of a generator.
+* `SymplecticGeometry.MFSet.chainsXIso`: the module of chains over `R` of degree `n` as `R ⊗[ℤ]`
+  the module of chains over `ℤ`.
 
 ## Main results
 
@@ -110,6 +112,8 @@ morphisms of MF-sets in `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.C
 * `SymplecticGeometry.MFSet.chains_d_chainsLof`,
   `SymplecticGeometry.MFSet.chains_d_chainsLof_tmul`: the differential of the chains over `R` on
   the summand of a generator.
+* `SymplecticGeometry.MFSet.chains_d_chainsXIso_inv`: the differential of the chains over `R` is
+  the base change of the differential over `ℤ`.
 * `SymplecticGeometry.MFSet.chainsLof_eq_of_idx_eq`: the inclusions over `R` of the summands of
   two equal generators differ by the base change of the transport of orientations.
 
@@ -763,6 +767,31 @@ theorem chains_d (i j : ℕ) :
       (ModuleCat.extendScalars (algebraMap ℤ R)).map ((Y.intChainComplex X).d i j) :=
   (rfl)
 
+variable (Y X R) in
+/-- The module of chains over `R` in degree `n` is `R ⊗[ℤ]` the module of chains over `ℤ`, with
+the algebra structure of `R`: Tau Ceti's `ModuleCat.extendScalarsAlgebraMapIso`, with its source
+written as the module of the complex `SymplecticGeometry.MFSet.chains`, so that linear maps out of
+and into the chains over `R` can be built from it without unfolding that complex. -/
+def chainsXIso (n : ℕ) : (Y.chains X R).X n ≅ ModuleCat.of R (R ⊗[ℤ] Y.intChains X n) :=
+  ModuleCat.extendScalarsAlgebraMapIso (ModuleCat.of ℤ (Y.intChains X n))
+
+variable (Y X R) in
+/-- `SymplecticGeometry.MFSet.chainsXIso` unfolded. -/
+theorem chainsXIso_def (n : ℕ) :
+    Y.chainsXIso X R n = ModuleCat.extendScalarsAlgebraMapIso (ModuleCat.of ℤ (Y.intChains X n)) :=
+  (rfl)
+
+/-- The differential of the chains over `R`, read through `SymplecticGeometry.MFSet.chainsXIso`,
+is the base change of the differential over `ℤ`. -/
+theorem chains_d_chainsXIso_inv (n : ℕ) (x : R ⊗[ℤ] Y.intChains X (n + 1)) :
+    ((Y.chains X R).d (n + 1) n).hom ((Y.chainsXIso X R (n + 1)).inv x) =
+      (Y.chainsXIso X R n).inv ((Y.intDifferential X n).baseChange R x) := by
+  rw [chains_d, intChainComplex_d, chainsXIso_def, chainsXIso_def]
+  exact (LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
+    (ModuleCat.extendScalarsAlgebraMapIso_inv_naturality (S := R)
+      (ModuleCat.ofHom (Y.intDifferential X n) :
+        ModuleCat.of ℤ (Y.intChains X (n + 1)) ⟶ ModuleCat.of ℤ (Y.intChains X n)))) x).symm
+
 variable (R) in
 /-- The inclusion of the summand of a generator `g` into the chains over `R` of its degree: the
 base change to `R` of `SymplecticGeometry.MFSet.intChainsLof`, an `R`-linear map from
@@ -780,6 +809,13 @@ theorem chainsLof_def {n : ℕ} (g : Y.Generator X n) :
     chainsLof R g =
       (ModuleCat.extendScalarsAlgebraMapIso (ModuleCat.of ℤ (Y.intChains X n))).inv.hom ∘ₗ
         (Y.intChainsLof g).baseChange R :=
+  (rfl)
+
+/-- The inclusion of the summand of a generator over `R` is the base change of
+`SymplecticGeometry.MFSet.intChainsLof`, read in the chains over `R` through
+`SymplecticGeometry.MFSet.chainsXIso`. -/
+theorem chainsLof_apply {n : ℕ} (g : Y.Generator X n) (x : R ⊗[ℤ] (Y.cell g.idx).orientation ⊤) :
+    chainsLof R g x = (Y.chainsXIso X R n).inv ((Y.intChainsLof g).baseChange R x) :=
   (rfl)
 
 /-- The inclusion of the summand of a generator over `R` sends `r ⊗ z` to the element

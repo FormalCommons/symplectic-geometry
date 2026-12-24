@@ -13,7 +13,7 @@ public import Mathlib.LinearAlgebra.DirectSum.TensorProduct
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Prod
 
 /-!
-# The cross product of integer chains of MF-sets
+# The cross product of chains of MF-sets
 
 For MF-sets `Y` and `Y'` and spaces `X` and `X'`, the cross product of chains over `ℤ` is the
 morphism of complexes `SymplecticGeometry.MFSet.intChainComplexCross` from the tensor product
@@ -31,9 +31,20 @@ product of complexes indexed by `ComplexShape.down ℕ` is `d ⊗ 1 + (-1) ^ p �
 of degrees `(p, q)` (`ComplexShape.ε_down_ℕ`), which is the sign of that rule, so the map on
 generators needs no sign.
 
-The construction of `SymplecticGeometry.MFSet.intChainComplexCross` by
-`HomologicalComplex.mapBifunctorDesc`, and its compatibility with the differentials, summand by
-summand, are adapted from Tau Ceti's `cubicalCrossProduct` and its proof
+For a commutative ring `R`, the cross product of chains over `R` is the morphism of complexes
+`SymplecticGeometry.MFSet.chains_prod` from `Y.chains X R ⊗ Y'.chains X' R` to
+`(Y.prod Y').chains (X × X') R`. The chains over `R` are those over `ℤ` with their scalars extended
+to `R`, and on the summand of degrees `(p, q)` it is the base change
+`SymplecticGeometry.MFSet.chainsCross` of `SymplecticGeometry.MFSet.intChainsCross`, through
+Mathlib's `TensorProduct.AlgebraTensorModule.distribBaseChange`. It sends
+`[g, r ⊗ z] ⊗ [g', s ⊗ w]` to the product of generators `g.prod g'` at `r * s` times the product
+orientation of `z` and `w`. Its Leibniz rule is that over `ℤ`, on the elements `1 ⊗ x`, which
+span the chains over `R` (`SymplecticGeometry.MFSet.chains_tensor_hom_ext`).
+
+The construction of `SymplecticGeometry.MFSet.intChainComplexCross` and of
+`SymplecticGeometry.MFSet.chains_prod` by `HomologicalComplex.mapBifunctorDesc`, and their
+compatibility with the differentials, summand by summand, are adapted from Tau Ceti's
+`cubicalCrossProduct` and its proof
 (`TauCeti/AlgebraicTopology/Singular/Cubical/CrossProduct/Complex.lean`), for normalized cubical
 chains.
 
@@ -41,6 +52,9 @@ chains.
 
 * `SymplecticGeometry.MFSet.intChainsCross`: the cross product of chains of degrees `p` and `q`.
 * `SymplecticGeometry.MFSet.intChainComplexCross`: the cross product as a morphism of complexes.
+* `SymplecticGeometry.MFSet.chainsCross`: the cross product of chains over a commutative ring `R`
+  of degrees `p` and `q`.
+* `SymplecticGeometry.MFSet.chains_prod`: the cross product over `R` as a morphism of complexes.
 
 ## Main results
 
@@ -50,6 +64,13 @@ chains.
 * `SymplecticGeometry.MFSet.ιTensorObj_intChainComplexCross_f`,
   `SymplecticGeometry.MFSet.intChainComplexCross_f_ιTensorObj_tmul`: the morphism of complexes on
   the summand of degrees `(p, q)`, and on two generators.
+* `SymplecticGeometry.MFSet.chainsCross_tmul_tmul`,
+  `SymplecticGeometry.MFSet.chainsCross_chainsLof_tmul`: the cross product over `R` on pure
+  tensors and on two generators.
+* `SymplecticGeometry.MFSet.chains_d_comp_chainsCross`: the Leibniz rule over `R`.
+* `SymplecticGeometry.MFSet.ιTensorObj_chains_prod_f`,
+  `SymplecticGeometry.MFSet.chains_prod_f_ιTensorObj_chainsLof_tmul`: the morphism of complexes
+  over `R` on the summand of degrees `(p, q)`, and on two generators.
 
 ## References
 
@@ -303,6 +324,226 @@ theorem intChainComplexCross_f_ιTensorObj_tmul {p q n : ℕ} (h : p + q = n) (g
     (ιTensorObj_intChainComplexCross_f p q n h)).trans (intChainsCross_tmul h g g' z w)
 
 end Complex
+
+section Ring
+
+/-! ### The cross product over a commutative ring
+
+For a commutative ring `R`, the chains over `R` are those over `ℤ` with their scalars extended to
+`R`, so the cross product over `R` is the base change of the cross product over `ℤ`, read through
+the identification `TensorProduct.AlgebraTensorModule.distribBaseChange` of the base change of a
+tensor product with the tensor product of the base changes. Mathlib's monoidal structure on the
+extension of scalars, `ModuleCat.extendScalars`, needs both rings in one universe, which `ℤ` and
+`R` need not be, so it is not used here. The Leibniz rule over `R` follows from the one over `ℤ`
+on the elements `1 ⊗ x`, which span the chains over `R`. -/
+
+universe t
+
+variable {R : Type t} [CommRing R]
+
+/-- Two `R`-linear maps out of the tensor product over `R` of the chains of degree `p` of `Y` and
+of degree `q` of `Y'` agree when they agree on the tensor products of the elements `1 ⊗ a` and
+`1 ⊗ b`, for chains `a` and `b` over `ℤ`. -/
+theorem chains_tensor_hom_ext {M : Type*} [AddCommGroup M] [Module R M] {p q : ℕ}
+    {f f' : (Y.chains X R).X p ⊗[R] (Y'.chains X' R).X q →ₗ[R] M}
+    (h : ∀ (a : Y.intChains X p) (b : Y'.intChains X' q),
+      f ((Y.chainsXIso X R p).inv (1 ⊗ₜ a) ⊗ₜ (Y'.chainsXIso X' R q).inv (1 ⊗ₜ b)) =
+        f' ((Y.chainsXIso X R p).inv (1 ⊗ₜ a) ⊗ₜ (Y'.chainsXIso X' R q).inv (1 ⊗ₜ b))) :
+    f = f' := by
+  refine TensorProduct.ext' fun x y => ?_
+  obtain ⟨x, rfl⟩ : ∃ x', (Y.chainsXIso X R p).inv x' = x :=
+    ⟨_, Iso.hom_inv_id_apply (Y.chainsXIso X R p) x⟩
+  obtain ⟨y, rfl⟩ : ∃ y', (Y'.chainsXIso X' R q).inv y' = y :=
+    ⟨_, Iso.hom_inv_id_apply (Y'.chainsXIso X' R q) y⟩
+  induction x using TensorProduct.inductionOn with
+  | add x x' hx hx' => rw [map_add, add_tmul, map_add, map_add, hx, hx']
+  | tmul r a =>
+    induction y using TensorProduct.inductionOn with
+    | add y y' hy hy' => rw [map_add, tmul_add, map_add, map_add, hy, hy']
+    | tmul s b =>
+      rw [← mul_one r, ← smul_eq_mul, ← smul_tmul', ← mul_one s, ← smul_eq_mul, ← smul_tmul',
+        map_smul, map_smul, tmul_smul, ← smul_tmul', map_smul, map_smul, map_smul, map_smul, h]
+
+variable (Y Y' X X' R) in
+/-- The **cross product** of chains over `R` of degree `p` of `Y` on `X` and of degree `q` of `Y'`
+on `X'`, with values in the chains over `R` of degree `n = p + q` of `Y.prod Y'` on `X × X'`: the
+base change of `SymplecticGeometry.MFSet.intChainsCross`, which sends `(r ⊗ a) ⊗ (s ⊗ b)` to
+`(r * s) ⊗ (a × b)`. -/
+def chainsCross (p q n : ℕ) (h : p + q = n) :
+    (Y.chains X R).X p ⊗[R] (Y'.chains X' R).X q →ₗ[R] ((Y.prod Y').chains (X × X') R).X n :=
+  ((Y.prod Y').chainsXIso (X × X') R n).inv.hom ∘ₗ
+    (intChainsCross Y Y' X X' p q n h).baseChange R ∘ₗ
+    (TensorProduct.AlgebraTensorModule.distribBaseChange ℤ R (Y.intChains X p)
+      (Y'.intChains X' q)).symm.toLinearMap ∘ₗ
+    TensorProduct.map (Y.chainsXIso X R p).hom.hom (Y'.chainsXIso X' R q).hom.hom
+
+section Complex
+
+/-! As for `SymplecticGeometry.MFSet.intChainComplexCross`, Mathlib's monoidal structure on
+`ModuleCat.{t} R` needs the modules in the universe of `R`, so here the MF-sets have indices in
+`Type` and the spaces are in `Type`. -/
+
+variable {Y Y' : MFSet.{0}} {X X' : Type} [TopologicalSpace X] [TopologicalSpace X'] {R : Type t}
+  [CommRing R]
+
+variable (Y Y' X X' R) in
+/-- `SymplecticGeometry.MFSet.chainsCross` unfolded. -/
+theorem chainsCross_def (p q n : ℕ) (h : p + q = n) :
+    chainsCross Y Y' X X' R p q n h =
+      ((Y.prod Y').chainsXIso (X × X') R n).inv.hom ∘ₗ
+        (intChainsCross Y Y' X X' p q n h).baseChange R ∘ₗ
+        (TensorProduct.AlgebraTensorModule.distribBaseChange ℤ R (Y.intChains X p)
+          (Y'.intChains X' q)).symm.toLinearMap ∘ₗ
+        TensorProduct.map (Y.chainsXIso X R p).hom.hom (Y'.chainsXIso X' R q).hom.hom :=
+  (rfl)
+
+/-- The cross product over `R` sends `(r ⊗ a) ⊗ (s ⊗ b)` to `(r * s) ⊗ (a × b)`, where `a × b` is
+the cross product over `ℤ`. -/
+theorem chainsCross_tmul_tmul {p q n : ℕ} (h : p + q = n) (r s : R) (a : Y.intChains X p)
+    (b : Y'.intChains X' q) :
+    chainsCross Y Y' X X' R p q n h
+        ((Y.chainsXIso X R p).inv (r ⊗ₜ a) ⊗ₜ (Y'.chainsXIso X' R q).inv (s ⊗ₜ b)) =
+      ((Y.prod Y').chainsXIso (X × X') R n).inv
+        ((r * s) ⊗ₜ intChainsCross Y Y' X X' p q n h (a ⊗ₜ b)) := by
+  rw [chainsCross_def, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
+    TensorProduct.map_tmul, Iso.inv_hom_id_apply, Iso.inv_hom_id_apply,
+    LinearEquiv.coe_toLinearMap, TensorProduct.AlgebraTensorModule.distribBaseChange_symm_tmul,
+    LinearMap.baseChange_tmul]
+
+/-- The cross product over `R` of `[g, r ⊗ z]` and `[g', s ⊗ w]` is the product of generators
+`g.prod g'`, read in degree `n`, at `r * s` times the product orientation of `z` and `w`. -/
+theorem chainsCross_chainsLof_tmul {p q n : ℕ} (h : p + q = n) (g : Y.Generator X p)
+    (g' : Y'.Generator X' q) (r s : R) (z : (Y.cell g.idx).orientation ⊤)
+    (w : (Y'.cell g'.idx).orientation ⊤) :
+    chainsCross Y Y' X X' R p q n h (chainsLof R g (r ⊗ₜ z) ⊗ₜ chainsLof R g' (s ⊗ₜ w)) =
+      chainsLof R ((g.prod g').cast h)
+        ((r * s) ⊗ₜ (Y.cell g.idx).orientationProd (Y'.cell g'.idx) ⊤ ⊤ (z ⊗ₜ w)) := by
+  rw [chainsLof_apply, chainsLof_apply, LinearMap.baseChange_tmul, LinearMap.baseChange_tmul,
+    chainsCross_tmul_tmul, intChainsCross_tmul]
+  -- The summand of `(g.prod g').cast h` is the orientation module of the product of cells only
+  -- up to unfolding, which `rw` cannot see under `chainsLof`; `exact` unifies up to it.
+  exact ((chainsLof_apply _ _).trans (congrArg _ (LinearMap.baseChange_tmul _ _ _))).symm
+
+/-- The **Leibniz rule** for the cross product of chains over `R`, on chains of degrees `p + 1`
+and `q + 1`: the base change of `SymplecticGeometry.MFSet.intDifferential_comp_intChainsCross`. -/
+theorem chains_d_comp_chainsCross {p q n : ℕ} (h : p + 1 + (q + 1) = n + 1) :
+    (((Y.prod Y').chains (X × X') R).d (n + 1) n).hom ∘ₗ
+        chainsCross Y Y' X X' R (p + 1) (q + 1) (n + 1) h =
+      chainsCross Y Y' X X' R p (q + 1) n (by omega) ∘ₗ
+          ((Y.chains X R).d (p + 1) p).hom.rTensor ((Y'.chains X' R).X (q + 1)) +
+        (-1 : ℤ) ^ (p + 1) •
+          chainsCross Y Y' X X' R (p + 1) q n (by omega) ∘ₗ
+            ((Y'.chains X' R).d (q + 1) q).hom.lTensor ((Y.chains X R).X (p + 1)) := by
+  refine chains_tensor_hom_ext fun a b => ?_
+  rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.comp_apply, LinearMap.comp_apply,
+    LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearMap.lTensor_tmul, chainsCross_tmul_tmul,
+    chains_d_chainsXIso_inv, LinearMap.baseChange_tmul, chains_d_chainsXIso_inv,
+    LinearMap.baseChange_tmul, chainsCross_tmul_tmul, chains_d_chainsXIso_inv,
+    LinearMap.baseChange_tmul, chainsCross_tmul_tmul, mul_one,
+    ← LinearMap.comp_apply ((Y.prod Y').intDifferential (X × X') n),
+    intDifferential_comp_intChainsCross h, LinearMap.add_apply, LinearMap.smul_apply,
+    LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearMap.lTensor_tmul,
+    tmul_add, map_add, tmul_smul, map_zsmul]
+
+/-- The Leibniz rule for the cross product of chains over `R` of degrees `0` and `q + 1`. -/
+theorem chains_d_comp_chainsCross_zero_left {q n : ℕ} (h : 0 + (q + 1) = n + 1) :
+    (((Y.prod Y').chains (X × X') R).d (n + 1) n).hom ∘ₗ
+        chainsCross Y Y' X X' R 0 (q + 1) (n + 1) h =
+      chainsCross Y Y' X X' R 0 q n (by omega) ∘ₗ
+        ((Y'.chains X' R).d (q + 1) q).hom.lTensor ((Y.chains X R).X 0) := by
+  refine chains_tensor_hom_ext fun a b => ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.lTensor_tmul, chainsCross_tmul_tmul,
+    chains_d_chainsXIso_inv, LinearMap.baseChange_tmul, chains_d_chainsXIso_inv,
+    LinearMap.baseChange_tmul, chainsCross_tmul_tmul, mul_one,
+    ← LinearMap.comp_apply ((Y.prod Y').intDifferential (X × X') n),
+    intDifferential_comp_intChainsCross_zero_left h, LinearMap.comp_apply,
+    LinearMap.lTensor_tmul]
+
+/-- The Leibniz rule for the cross product of chains over `R` of degrees `p + 1` and `0`. -/
+theorem chains_d_comp_chainsCross_zero_right {p n : ℕ} (h : p + 1 + 0 = n + 1) :
+    (((Y.prod Y').chains (X × X') R).d (n + 1) n).hom ∘ₗ
+        chainsCross Y Y' X X' R (p + 1) 0 (n + 1) h =
+      chainsCross Y Y' X X' R p 0 n (by omega) ∘ₗ
+        ((Y.chains X R).d (p + 1) p).hom.rTensor ((Y'.chains X' R).X 0) := by
+  refine chains_tensor_hom_ext fun a b => ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.rTensor_tmul, chainsCross_tmul_tmul,
+    chains_d_chainsXIso_inv, LinearMap.baseChange_tmul, chains_d_chainsXIso_inv,
+    LinearMap.baseChange_tmul, chainsCross_tmul_tmul, mul_one,
+    ← LinearMap.comp_apply ((Y.prod Y').intDifferential (X × X') n),
+    intDifferential_comp_intChainsCross_zero_right h, LinearMap.comp_apply,
+    LinearMap.rTensor_tmul]
+
+variable (Y Y' X X' R) in
+/-- The **cross product** of chains of MF-sets over a commutative ring `R`, as a morphism of
+complexes from the tensor product of the complexes of chains of `Y` on `X` and of `Y'` on `X'` to
+the complex of chains of `Y.prod Y'` on `X × X'`: on the summand of degrees `(p, q)` it is
+`SymplecticGeometry.MFSet.chainsCross`, the base change of the cross product over `ℤ`. -/
+def chains_prod : Y.chains X R ⊗ Y'.chains X' R ⟶ (Y.prod Y').chains (X × X') R where
+  f n := HomologicalComplex.mapBifunctorDesc fun p q h =>
+    ModuleCat.ofHom (chainsCross Y Y' X X' R p q n h)
+  comm' := by
+    rintro _ n rfl
+    refine HomologicalComplex.mapBifunctor.hom_ext fun p q h => ?_
+    have hd : (Y.chains X R ⊗ Y'.chains X' R).d (n + 1) n =
+        HomologicalComplex.mapBifunctor.D₁ _ _ (curriedTensor _) (ComplexShape.down ℕ) (n + 1) n +
+          HomologicalComplex.mapBifunctor.D₂ _ _ (curriedTensor _) (ComplexShape.down ℕ)
+            (n + 1) n :=
+      HomologicalComplex.mapBifunctor.d_eq _ _ _ _ _ _
+    -- `erw`: the modules of `(Y.prod Y').chains (X × X') R` are extensions of scalars whose module
+    -- structures agree with those `rw` infers only after unfolding `chains`, so `rw` sees an
+    -- ill-typed goal; `exact` closes the goals below by the Leibniz rule, as
+    -- `ModuleCat.hom_comp`, `ModuleCat.hom_whiskerLeft` and `ModuleCat.hom_whiskerRight` are
+    -- `rfl`.
+    erw [HomologicalComplex.ι_mapBifunctorDesc_assoc]
+    rw [← Category.assoc, hd, Preadditive.comp_add, Preadditive.add_comp]
+    have h' : p + q = n + 1 := h
+    rcases p with _ | p <;> rcases q with _ | q
+    · omega
+    · obtain rfl : q = n := by omega
+      rw [ChainComplex.ιTensorObj_D₁_zero, Limits.zero_comp, zero_add,
+        ChainComplex.ιTensorObj_D₂_succ, Preadditive.zsmul_comp, Category.assoc, pow_zero,
+        one_smul]
+      erw [HomologicalComplex.ι_mapBifunctorDesc]
+      exact ModuleCat.hom_ext (chains_d_comp_chainsCross_zero_left h')
+    · obtain rfl : p = n := by omega
+      rw [ChainComplex.ιTensorObj_D₂_zero, Limits.zero_comp, add_zero,
+        ChainComplex.ιTensorObj_D₁_succ, Category.assoc]
+      erw [HomologicalComplex.ι_mapBifunctorDesc]
+      exact ModuleCat.hom_ext (chains_d_comp_chainsCross_zero_right h')
+    · rw [ChainComplex.ιTensorObj_D₁_succ, ChainComplex.ιTensorObj_D₂_succ, Category.assoc,
+        Preadditive.zsmul_comp, Category.assoc]
+      erw [HomologicalComplex.ι_mapBifunctorDesc, HomologicalComplex.ι_mapBifunctorDesc]
+      exact ModuleCat.hom_ext (chains_d_comp_chainsCross h')
+
+/-- On the summand of degrees `(p, q)` of the tensor product, the cross product of complexes over
+`R` is the cross product of chains `SymplecticGeometry.MFSet.chainsCross`. -/
+@[reassoc (attr := simp)]
+theorem ιTensorObj_chains_prod_f (p q n : ℕ) (h : p + q = n) :
+    HomologicalComplex.ιTensorObj (Y.chains X R) (Y'.chains X' R) p q n h ≫
+        (chains_prod Y Y' X X' R).f n =
+      ModuleCat.ofHom (chainsCross Y Y' X X' R p q n h) := by
+  rw [chains_prod]
+  exact HomologicalComplex.ι_mapBifunctorDesc (K₁ := Y.chains X R)
+    (K₂ := Y'.chains X' R) (F := curriedTensor _) (c := ComplexShape.down ℕ) _ _ _ _
+
+/-- The cross product of complexes over `R` sends the element `[g, r ⊗ z] ⊗ [g', s ⊗ w]` of the
+summand of degrees `(p, q)` of the tensor product to the product of generators `g.prod g'`, read
+in degree `n`, at `r * s` times the product orientation of `z` and `w`. -/
+@[simp]
+theorem chains_prod_f_ιTensorObj_chainsLof_tmul {p q n : ℕ} (h : p + q = n)
+    (g : Y.Generator X p) (g' : Y'.Generator X' q) (r s : R) (z : (Y.cell g.idx).orientation ⊤)
+    (w : (Y'.cell g'.idx).orientation ⊤) :
+    ((chains_prod Y Y' X X' R).f n).hom
+        ((HomologicalComplex.ιTensorObj (Y.chains X R) (Y'.chains X' R) p q n h).hom
+          (chainsLof R g (r ⊗ₜ z) ⊗ₜ chainsLof R g' (s ⊗ₜ w))) =
+      chainsLof R ((g.prod g').cast h)
+        ((r * s) ⊗ₜ (Y.cell g.idx).orientationProd (Y'.cell g'.idx) ⊤ ⊤ (z ⊗ₜ w)) :=
+  (congrArg (fun φ => φ.hom (chainsLof R g (r ⊗ₜ z) ⊗ₜ chainsLof R g' (s ⊗ₜ w)))
+    (ιTensorObj_chains_prod_f p q n h)).trans (chainsCross_chainsLof_tmul h g g' r s z w)
+
+end Complex
+
+end Ring
 
 end MFSet
 
