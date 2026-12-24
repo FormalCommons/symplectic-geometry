@@ -9,7 +9,6 @@ public import Mathlib.Analysis.SpecialFunctions.Log.ERealExp
 public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Transit
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
-import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import TauCeti.Topology.Closure
 
 /-!
@@ -422,40 +421,13 @@ theorem brokenTrajectoryLevelPoint_negGradientFlow_mem_stableSet {a : ℝ} {q : 
     (hqc : q ∈ criticalPoints 𝓘(ℝ, E) f) (ha : a ∈ Icc (f y) (f x)) (hq : f q ∈ Ioo b a)
     (honly : ∀ q' ∈ criticalPoints 𝓘(ℝ, E) f, f q' ∈ Icc b a → f q' = f q) :
     (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
-      ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w a ∈ (negGradientFlow g hf).stableSet q := by
-  have hdense' := subset_closure_range_domRestrict_preimage isOpen_Ioo hdense
-  have hw' := (Flow.mem_brokenTrajectorySpace.1 hw).2
-  have hfa := apply_brokenTrajectoryLevelPoint_negGradientFlow g hf hw ha
-  -- The point on the level `a` is not critical, since `f q < a`.
-  have hmove : ∃ s, negGradientFlow g hf s ((negGradientFlow g hf).brokenTrajectoryLevelPoint
-      f x y ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w a) ≠
-      (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
-        ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w a := by
-    by_contra! hfix
-    have h := honly _ ((forall_negGradientFlow_eq_self_iff g hf).1 hfix)
-      (by rw [hfa]; exact right_mem_Icc.2 (hq.1.trans hq.2).le)
-    rw [hfa] at h
-    exact hq.2.ne' h
-  obtain ⟨q₁, q₂, hne, -, hq₂, -, hL₂, hm, -⟩ :=
-    Flow.exists_brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet
-      (hf.continuous (n := 2)) (fun _ ↦ strictAnti_negGradientFlow g hf) hdense' hw' hmove
-  have hlt := Flow.mem_Ioo_of_mem_unstableSet_inter_stableSet
-    (fun _ ↦ strictAnti_negGradientFlow g hf) (hf.continuous (n := 2)).continuousAt
-    (hf.continuous (n := 2)).continuousAt hne hm
-  rw [hfa] at hlt
-  -- `w` rests at `q`, so `f q` is not strictly between `f q₂` and `f q₁`.
-  have hle : f q ≤ f q₂ := by
-    by_contra! h
-    have hs := (Flow.brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet_of_mem
-      (hf.continuous (n := 2)) (fun _ ↦ strictAnti_negGradientFlow g hf) hdense' hw' hne hm
-      ⟨h, hq.2.trans hlt.2⟩).1.2
-    rw [hwq] at hs
-    rw [Flow.eq_of_mem_stableSet ((forall_negGradientFlow_eq_self_iff g hf).2 hqc) hs] at h
-    exact h.false
-  have h₂ : f q₂ = f q :=
-    honly q₂ ((forall_negGradientFlow_eq_self_iff g hf).1 hq₂) ⟨hq.1.le.trans hle, hlt.1.le⟩
-  have hq₂q : q₂ = q := by rw [← hL₂, h₂, hwq]
-  exact hq₂q ▸ hm.2
+      ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w a ∈ (negGradientFlow g hf).stableSet q :=
+  Flow.brokenTrajectoryLevelPoint_mem_stableSet_of_eq (hf.continuous (n := 2))
+    (fun _ ↦ strictAnti_negGradientFlow g hf)
+    (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense)
+    (Flow.mem_brokenTrajectorySpace.1 hw).2 ((forall_negGradientFlow_eq_self_iff g hf).2 hqc) hwq
+    ha hq.2 fun q' hq' h ↦ h.1.ne'
+      (honly q' ((forall_negGradientFlow_eq_self_iff g hf).1 hq') ⟨hq.1.le.trans h.1.le, h.2⟩)
 
 /-- **Below a critical point at which it breaks, a broken trajectory of the negative gradient flow
 comes from that point.** Let `q` be a critical point of `f` and `b < f q` a level between `f y`
@@ -471,40 +443,13 @@ theorem brokenTrajectoryLevelPoint_negGradientFlow_mem_unstableSet {a : ℝ} {q 
     (hqc : q ∈ criticalPoints 𝓘(ℝ, E) f) (hb : b ∈ Icc (f y) (f x)) (hq : f q ∈ Ioo b a)
     (honly : ∀ q' ∈ criticalPoints 𝓘(ℝ, E) f, f q' ∈ Icc b a → f q' = f q) :
     (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
-      ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w b ∈ (negGradientFlow g hf).unstableSet q := by
-  have hdense' := subset_closure_range_domRestrict_preimage isOpen_Ioo hdense
-  have hw' := (Flow.mem_brokenTrajectorySpace.1 hw).2
-  have hfb := apply_brokenTrajectoryLevelPoint_negGradientFlow g hf hw hb
-  -- The point on the level `b` is not critical, since `b < f q`.
-  have hmove : ∃ s, negGradientFlow g hf s ((negGradientFlow g hf).brokenTrajectoryLevelPoint
-      f x y ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w b) ≠
-      (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
-        ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w b := by
-    by_contra! hfix
-    have h := honly _ ((forall_negGradientFlow_eq_self_iff g hf).1 hfix)
-      (by rw [hfb]; exact left_mem_Icc.2 (hq.1.trans hq.2).le)
-    rw [hfb] at h
-    exact hq.1.ne h
-  obtain ⟨q₁, q₂, hne, hq₁, -, hL₁, -, hm, -⟩ :=
-    Flow.exists_brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet
-      (hf.continuous (n := 2)) (fun _ ↦ strictAnti_negGradientFlow g hf) hdense' hw' hmove
-  have hlt := Flow.mem_Ioo_of_mem_unstableSet_inter_stableSet
-    (fun _ ↦ strictAnti_negGradientFlow g hf) (hf.continuous (n := 2)).continuousAt
-    (hf.continuous (n := 2)).continuousAt hne hm
-  rw [hfb] at hlt
-  -- `w` rests at `q`, so `f q` is not strictly between `f q₂` and `f q₁`.
-  have hle : f q₁ ≤ f q := by
-    by_contra! h
-    have hu := (Flow.brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet_of_mem
-      (hf.continuous (n := 2)) (fun _ ↦ strictAnti_negGradientFlow g hf) hdense' hw' hne hm
-      ⟨hlt.1.trans hq.1, h⟩).1.1
-    rw [hwq] at hu
-    rw [Flow.eq_of_mem_unstableSet ((forall_negGradientFlow_eq_self_iff g hf).2 hqc) hu] at h
-    exact h.false
-  have h₁ : f q₁ = f q :=
-    honly q₁ ((forall_negGradientFlow_eq_self_iff g hf).1 hq₁) ⟨hlt.2.le, hle.trans hq.2.le⟩
-  have hq₁q : q₁ = q := by rw [← hL₁, h₁, hwq]
-  exact hq₁q ▸ hm.1
+      ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w b ∈ (negGradientFlow g hf).unstableSet q :=
+  Flow.brokenTrajectoryLevelPoint_mem_unstableSet_of_eq (hf.continuous (n := 2))
+    (fun _ ↦ strictAnti_negGradientFlow g hf)
+    (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense)
+    (Flow.mem_brokenTrajectorySpace.1 hw).2 ((forall_negGradientFlow_eq_self_iff g hf).2 hqc) hwq
+    hb hq.1 fun q' hq' h ↦ h.2.ne
+      (honly q' ((forall_negGradientFlow_eq_self_iff g hf).1 hq') ⟨h.1, h.2.le.trans hq.2.le⟩)
 
 /-- **Near a broken trajectory of the negative gradient flow through a critical point, the factor
 `e^{-T}` of the transit time past that point tends to `0`.** Let the critical points of `f` be
