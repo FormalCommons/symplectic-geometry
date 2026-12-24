@@ -74,8 +74,7 @@ the open `U` of `X`, followed by the restriction of the unit `F ⟶ i_* i^* F` o
 pushforward along `q⁻¹ U → U` of `i^* F`. -/
 noncomputable def sheafRestrictInvariantPushforwardToPushforward :
     U.sheafRestrict.obj (e.invariantPushforward q hq) ⟶
-      (Sheaf.pushforward _ (ofHom (q.hom.restrictPreimage U) :
-        TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)).obj
+      (Sheaf.pushforward _ (U.ofHomRestrictPreimage q)).obj
           ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
             F) :=
   U.sheafRestrict.map (e.invariantPushforwardι q hq) ≫
@@ -97,8 +96,7 @@ an invariant section of `F` over `q⁻¹ V` to its image under the unit `F ⟶ i
 to the preimage of `V` in `q⁻¹ U`. -/
 theorem pushforwardObjObjIso_hom_sheafRestrictInvariantPushforwardToPushforward_hom_app_apply
     (V : Opens U) (s : (U.sheafRestrict.obj (e.invariantPushforward q hq)).obj.obj (op V)) :
-    (Sheaf.pushforwardObjObjIso (ofHom (q.hom.restrictPreimage U) :
-        TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
+    (Sheaf.pushforwardObjObjIso (U.ofHomRestrictPreimage q)
         ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
           F) V).hom
         ((e.sheafRestrictInvariantPushforwardToPushforward q hq U).hom.app (op V) s) =
@@ -116,7 +114,7 @@ theorem pushforwardObjObjIso_hom_sheafRestrictInvariantPushforwardToPushforward_
   refine ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))).trans ?_
   refine (whisker_eq _ (whisker_eq _
     (Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom
-      (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U) _
+      (U.ofHomRestrictPreimage q) _
         V))).trans ?_
   rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
     Opens.sheafRestrictPushforwardIso_hom_hom_app,
@@ -130,8 +128,7 @@ theorem pushforwardObjObjIso_hom_sheafRestrictInvariantPushforwardToPushforward_
     (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y))) F).naturality
     (homOfLE (by rintro _ ⟨w, hw, rfl⟩; exact ⟨_, hw, rfl⟩) :
       ((Opens.map q).obj U).isOpenEmbedding_ofHomVal.isOpenMap.functor.obj
-        ((Opens.map (ofHom (q.hom.restrictPreimage U) :
-          TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)).obj V) ⟶
+        ((Opens.map (U.ofHomRestrictPreimage q)).obj V) ⟶
       (Opens.map q).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)).op
   rw [Sheaf.pullbackPushforwardUnit_def] at hnat ⊢
   refine whisker_eq _ ?_
@@ -155,13 +152,12 @@ theorem map_pullbackPushforwardUnit_app_mem_invariantSubmodule (V : Opens U)
         ((Sheaf.pullbackPushforwardUnit _ F).app (op ((Opens.map q).obj
           (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V))) t) :
         ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
-          F).obj.obj (op ((Opens.map (ofHom (q.hom.restrictPreimage U) :
-            TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)).obj V))) ∈
+          F).obj.obj (op ((Opens.map (U.ofHomRestrictPreimage q)).obj V))) ∈
       (e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).invariantSubmodule
-        (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
+        (U.ofHomRestrictPreimage q)
         (restrictPreimage_restrictAction_apply q hq U) V := by
   refine (mem_invariantSubmodule_iff_iso_inv _
-    (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U) _ V _).2
+    (U.ofHomRestrictPreimage q) _ V _).2
     fun g ↦ ?_
   have hu := ConcreteCategory.congr_hom
     (pullbackPushforwardUnit_app_comp_pullback_iso_inv_app e _
@@ -187,15 +183,14 @@ theorem mem_invariantSubmodule_of_map_pullbackPushforwardUnit_app_mem (V : Opens
         ((Sheaf.pullbackPushforwardUnit _ F).app (op ((Opens.map q).obj
           (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V))) t) :
         ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
-          F).obj.obj (op ((Opens.map (ofHom (q.hom.restrictPreimage U) :
-            TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)).obj V))) ∈
+          F).obj.obj (op ((Opens.map (U.ofHomRestrictPreimage q)).obj V))) ∈
       (e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).invariantSubmodule
-        (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
+        (U.ofHomRestrictPreimage q)
         (restrictPreimage_restrictAction_apply q hq U) V) :
     t ∈ e.invariantSubmodule q hq (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V) := by
   refine (mem_invariantSubmodule_iff_iso_inv e q hq _ t).2 fun g ↦ ?_
   have h := (mem_invariantSubmodule_iff_iso_inv _
-    (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U) _ V _).1
+    (U.ofHomRestrictPreimage q) _ V _).1
       ht g
   have hu := ConcreteCategory.congr_hom
     (pullbackPushforwardUnit_app_comp_pullback_iso_inv_app e _
@@ -206,8 +201,7 @@ theorem mem_invariantSubmodule_of_map_pullbackPushforwardUnit_app_mem (V : Opens
   have hsub : (((Opens.map (actionHom ρ g)).obj ((Opens.map q).obj
       (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)) : Opens Y) : Set Y) ⊆
       ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)) ''
-        ((Opens.map (ofHom (q.hom.restrictPreimage U) :
-          TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)).obj V : Set _) :=
+        ((Opens.map (U.ofHomRestrictPreimage q)).obj V : Set _) :=
     fun y hy ↦ (Set.image_val_preimage_restrictPreimage ..).symm ▸
       (show q y ∈ Subtype.val '' (V : Set U) from (hq g y) ▸ hy)
   apply Sheaf.injective_pullbackPushforwardUnit_app_comp_map F hsub
@@ -215,7 +209,7 @@ theorem mem_invariantSubmodule_of_map_pullbackPushforwardUnit_app_mem (V : Opens
   have h' := congrArg (((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal
     ((Opens.map q).obj U : Set Y)))).obj F).presheaf.map (eqToHom (congrArg op
       (map_actionHom_obj_map_obj
-        (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
+        (U.ofHomRestrictPreimage q)
         (restrictPreimage_restrictAction_apply q hq U) g V)))) h
   refine Eq.trans ?_ (h'.trans ?_)
   · simp only [← ConcreteCategory.comp_apply]
@@ -237,31 +231,31 @@ fixes it, for the action on the pushforward along `q⁻¹ U → U` of the restri
 theorem sheafRestrictInvariantPushforwardToPushforward_hom_comp_pushforwardAction (g : G) :
     (e.sheafRestrictInvariantPushforwardToPushforward q hq U).hom ≫
         (e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).pushforwardAction
-          (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
+          (U.ofHomRestrictPreimage q)
           (restrictPreimage_restrictAction_apply q hq U) g =
       (e.sheafRestrictInvariantPushforwardToPushforward q hq U).hom := by
   ext ⟨V⟩ s
   -- the section is the image under the inclusion of an invariant section
   have hs : (e.sheafRestrictInvariantPushforwardToPushforward q hq U).hom.app (op V) s =
       ((e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).invariantPushforwardι
-        (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
+        (U.ofHomRestrictPreimage q)
         (restrictPreimage_restrictAction_apply q hq U)).hom.app (op V)
         (((e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).invariantPushforwardObjEquiv
-          (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
+          (U.ofHomRestrictPreimage q)
           (restrictPreimage_restrictAction_apply q hq U) V).symm
           ⟨_, map_pullbackPushforwardUnit_app_mem_invariantSubmodule e q hq U V
             (e.invariantPushforwardObjEquiv q hq _
               (eqToHom (U.sheafRestrict_obj_obj_obj' (e.invariantPushforward q hq) V) s)).property⟩)
       := by
     apply (ConcreteCategory.bijective_of_isIso (Sheaf.pushforwardObjObjIso
-      (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U) _
+      (U.ofHomRestrictPreimage q) _
         V).hom).injective
     rw [pushforwardObjObjIso_hom_sheafRestrictInvariantPushforwardToPushforward_hom_app_apply]
     refine Eq.symm ?_
     exact
       pushforwardObjObjIso_hom_invariantPushforwardι_hom_app_invariantPushforwardObjEquiv_symm_apply
         (e := e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U))
-        (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
+        (U.ofHomRestrictPreimage q)
         (restrictPreimage_restrictAction_apply q hq U) V ⟨_, _⟩
   rw [NatTrans.comp_app_apply, hs, ← NatTrans.comp_app_apply, invariantPushforwardι_hom_comp]
 
@@ -272,7 +266,7 @@ sections. -/
 noncomputable def sheafRestrictInvariantPushforwardHom :
     U.sheafRestrict.obj (e.invariantPushforward q hq) ⟶
       (e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).invariantPushforward
-        (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
+        (U.ofHomRestrictPreimage q)
         (restrictPreimage_restrictAction_apply q hq U) :=
   Sheaf.fixedPointsLift (e.sheafRestrictInvariantPushforwardToPushforward q hq U)
     (e.sheafRestrictInvariantPushforwardToPushforward_hom_comp_pushforwardAction q hq U)
@@ -289,7 +283,7 @@ is `sheafRestrictInvariantPushforwardToPushforward`. -/
 theorem sheafRestrictInvariantPushforwardHom_comp_invariantPushforwardι :
     e.sheafRestrictInvariantPushforwardHom q hq U ≫
         (e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).invariantPushforwardι
-          (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
+          (U.ofHomRestrictPreimage q)
           (restrictPreimage_restrictAction_apply q hq U) =
       e.sheafRestrictInvariantPushforwardToPushforward q hq U := by
   rw [sheafRestrictInvariantPushforwardHom_def, invariantPushforwardι_def]
@@ -302,12 +296,11 @@ preimage of `V` in `q⁻¹ U`. -/
 theorem coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardHom_hom_app_apply
     (V : Opens U) (s : (U.sheafRestrict.obj (e.invariantPushforward q hq)).obj.obj (op V)) :
     (((e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).invariantPushforwardObjEquiv
-        (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
+        (U.ofHomRestrictPreimage q)
         (restrictPreimage_restrictAction_apply q hq U) V)
         ((e.sheafRestrictInvariantPushforwardHom q hq U).hom.app (op V) s) :
         ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
-          F).obj.obj (op ((Opens.map (ofHom (q.hom.restrictPreimage U) :
-            TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)).obj V))) =
+          F).obj.obj (op ((Opens.map (U.ofHomRestrictPreimage q)).obj V))) =
       ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
           F).presheaf.map (homOfLE (Opens.map_restrictPreimage_obj_le q U V)).op
         ((Sheaf.pullbackPushforwardUnit _ F).app (op ((Opens.map q).obj
@@ -323,9 +316,6 @@ theorem coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardHom_ho
 /-- `sheafRestrictInvariantPushforwardHom` is bijective on sections. -/
 theorem sheafRestrictInvariantPushforwardHom_hom_app_bijective (V : Opens U) :
     Function.Bijective ((e.sheafRestrictInvariantPushforwardHom q hq U).hom.app (op V)) := by
-  have hid (s : (U.sheafRestrict.obj (e.invariantPushforward q hq)).obj.obj (op V)) :
-      eqToHom (U.sheafRestrict_obj_obj_obj' (e.invariantPushforward q hq) V) s = s :=
-    (ConcreteCategory.congr_hom (eqToHom_refl _ _) s).trans (ConcreteCategory.id_apply s)
   have hb := Sheaf.bijective_pullbackPushforwardUnit_app_comp_map
     (f := ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y))) F
     (((Opens.map q).obj U).isOpenEmbedding.comp (Opens.isOpenEmbedding _))
@@ -336,25 +326,27 @@ theorem sheafRestrictInvariantPushforwardHom_hom_app_bijective (V : Opens U) :
       e q hq U V a
     have hb' := coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardHom_hom_app_apply
       e q hq U V b
-    rw [h, hb', hid, hid, ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply] at ha
+    rw [h, hb', Opens.eqToHom_sheafRestrict_obj_obj_obj'_apply,
+      Opens.eqToHom_sheafRestrict_obj_obj_obj'_apply, ← ConcreteCategory.comp_apply,
+      ← ConcreteCategory.comp_apply] at ha
     exact (e.invariantPushforwardObjEquiv q hq _).injective (Subtype.ext (hb.injective ha.symm))
   obtain ⟨t, ht⟩ := hb.surjective
     (((e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).invariantPushforwardObjEquiv
-      (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
+      (U.ofHomRestrictPreimage q)
       (restrictPreimage_restrictAction_apply q hq U) V) u)
   rw [ConcreteCategory.comp_apply] at ht
   have htm := mem_invariantSubmodule_of_map_pullbackPushforwardUnit_app_mem e q hq U V
     (ht ▸ Submodule.coe_mem _)
   refine ⟨(e.invariantPushforwardObjEquiv q hq _).symm ⟨t, htm⟩,
     ((e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).invariantPushforwardObjEquiv
-      (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
+      (U.ofHomRestrictPreimage q)
       (restrictPreimage_restrictAction_apply q hq U) V).injective
       (Subtype.ext ?_)⟩
   refine (coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardHom_hom_app_apply e q
     hq U V _).trans ?_
   -- `erw`: the section is read in the restriction to `U` on one side and in the invariant
   -- pushforward on the other, which agree only by unfolding `Opens.sheafRestrict`
-  erw [hid, LinearEquiv.apply_symm_apply]
+  erw [Opens.eqToHom_sheafRestrict_obj_obj_obj'_apply, LinearEquiv.apply_symm_apply]
   exact ht
 
 /-- The restriction to an open `U` of `X` of the sheaf of invariant sections of `q_* F` is the
@@ -367,7 +359,7 @@ the equivariant counterpart of
 noncomputable def sheafRestrictInvariantPushforwardIso :
     U.sheafRestrict.obj (e.invariantPushforward q hq) ≅
       (e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).invariantPushforward
-        (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
+        (U.ofHomRestrictPreimage q)
         (restrictPreimage_restrictAction_apply q hq U) :=
   have : IsIso (e.sheafRestrictInvariantPushforwardHom q hq U) :=
     Sheaf.isIso_of_bijective_app _ fun V ↦
@@ -388,12 +380,11 @@ preimage of `V` in `q⁻¹ U`. -/
 theorem coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardIso_hom_app_apply
     (V : Opens U) (s : (U.sheafRestrict.obj (e.invariantPushforward q hq)).obj.obj (op V)) :
     (((e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).invariantPushforwardObjEquiv
-        (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
+        (U.ofHomRestrictPreimage q)
         (restrictPreimage_restrictAction_apply q hq U) V)
         ((e.sheafRestrictInvariantPushforwardIso q hq U).hom.hom.app (op V) s) :
         ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
-          F).obj.obj (op ((Opens.map (ofHom (q.hom.restrictPreimage U) :
-            TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)).obj V))) =
+          F).obj.obj (op ((Opens.map (U.ofHomRestrictPreimage q)).obj V))) =
       ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
           F).presheaf.map (homOfLE (Opens.map_restrictPreimage_obj_le q U V)).op
         ((Sheaf.pullbackPushforwardUnit _ F).app (op ((Opens.map q).obj
