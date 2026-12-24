@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Trans
 public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSetSliceTrans
-import SymplecticGeometry.Topology.Sheaves.PullbackComposeIso
+import SymplecticGeometry.Topology.Sheaves.Compose
 
 /-!
 # The composition law of the slice comparison on `W_IK`, for `I ⊆ J ⊆ K`
@@ -32,8 +32,7 @@ The proof is at the level of sheaves: it pulls that law back along the inclusion
 and matches the identifications of iterated pullbacks with
 `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp` and the twists moved past pullbacks with the
 coherence lemmas of `TopCat.Sheaf.pullbackSheafComposeIso` in
-`SymplecticGeometry.Topology.Sheaves.Compose` and
-`SymplecticGeometry.Topology.Sheaves.PullbackComposeIso`.
+`SymplecticGeometry.Topology.Sheaves.Compose`.
 It is first proved for a variable natural transformation into `Hom(Λ₁ ⊗ Λ₂, -)` in place of the
 splitting followed by the cross identification, whose composite with the currying is well typed
 only up to unfolding.
@@ -69,22 +68,13 @@ variable (k : Type w) [CommRing k]
 
 /-- A step of `regZeroSetSliceNormalOrientationIso_trans_hom_eq_aux`: an equation of maps of
 `TopCat` between the slices and their regular zeros. -/
-private theorem trans_hι : TopCat.ofHom
-    (ContinuousMap.inclusion (𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK)) ≫
-      TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hJK)) =
-    TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (hIJ.trans hJK))) :=
-  (TopCat.ofHom_comp _ _).symm.trans
-    (congrArg TopCat.ofHom (ContinuousMap.subtypeVal_comp_inclusion _))
-
-/-- A step of `regZeroSetSliceNormalOrientationIso_trans_hom_eq_aux`: an equation of maps of
-`TopCat` between the slices and their regular zeros. -/
 private theorem trans_p₁ : (TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)) ≫
     TopCat.ofHom
       (ContinuousMap.inclusion (𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK))) ≫
       TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hJK)) =
     TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)) ≫
       TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (hIJ.trans hJK))) := by
-  rw [Category.assoc, (𝒜.trans_hι hIJ hJK)]
+  rw [Category.assoc, TopCat.ofHom_inclusion_comp_ofHom_subtypeVal]
 
 /-- A step of `regZeroSetSliceNormalOrientationIso_trans_hom_eq_aux`: an equation of maps of
 `TopCat` between the slices and their regular zeros. -/
@@ -95,7 +85,7 @@ private theorem trans_w₄ : TopCat.ofHom
     TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)) ≫
       TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (hIJ.trans hJK))) := by
   rw [← Category.assoc, ← 𝒜.ofHom_regZeroSetSliceInclusion_comp_inclusion hIJ hJK,
-    Category.assoc, (𝒜.trans_hι hIJ hJK)]
+    Category.assoc, TopCat.ofHom_inclusion_comp_ofHom_subtypeVal]
 
 /-- A step of `regZeroSetSliceNormalOrientationIso_trans_hom_eq_aux`: an equation of maps of
 `TopCat` between the slices and their regular zeros. -/
@@ -160,6 +150,197 @@ private theorem trans_hw : TopCat.ofHom (𝒜.regZeroSetSliceFootprintRestrict h
   rw [← Category.assoc, 𝒜.ofHom_regZeroSetSliceFootprintRestrict_comp_regZeroSetSliceInclusion,
     Category.assoc, 𝒜.ofHom_regLocusSliceFootprintRestrict_comp]
 
+/-- A step of `regZeroSetSliceNormalOrientationIso_trans_hom_eq_aux`: for a sheaf `F` on
+`X_K^reg`, the two identifications of pullbacks of `F` to `W_IK` that the composition law produces,
+one through `C_IK` and one through `W_JK`, agree. Both are composites of the canonical
+isomorphisms `TopCat.Sheaf.pullbackCompIsoOfEq` between pullbacks along maps equal to the
+inclusion `W_IK → X_K^reg`. -/
+private theorem trans_pullbackCompIsoOfEq_regLocus_K
+    (F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of (𝒜.regLocus K))) :
+    (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+        (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp (hIJ.trans hJK))).hom.app F ≫
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+        (f := TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)))
+        (g := TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (hIJ.trans hJK))))
+        rfl).inv.app F ≫
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+        (TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)))).map
+          ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+            (TopCat.ofHom_inclusion_comp_ofHom_subtypeVal
+              (𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK))).inv.app F) ≫
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+        (f := TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)))
+        (g := TopCat.ofHom (ContinuousMap.inclusion (𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK)))
+        rfl).hom.app ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hJK)))).obj F) =
+    (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+        (TopCat.ofHom_inclusion_comp_ofHom_subtypeVal
+          (𝒜.regZeroSetSlice_subset_regZeroSetSlice hIJ hJK))).inv.app
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet K)))).obj F) ≫
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom
+        (ContinuousMap.inclusion (𝒜.regZeroSetSlice_subset_regZeroSetSlice hIJ hJK)))).map
+          ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+            (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp hJK)).hom.app F ≫
+          (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+            (f := TopCat.ofHom (𝒜.regZeroSetSliceInclusion hJK))
+            (g := TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hJK))) rfl).inv.app F) ≫
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+        (𝒜.ofHom_regZeroSetSliceInclusion_comp_inclusion hIJ hJK).symm).hom.app
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hJK)))).obj F) := by
+  have hι := TopCat.ofHom_inclusion_comp_ofHom_subtypeVal
+    (𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK)
+  have p₁ := 𝒜.trans_p₁ hIJ hJK
+  rw [← cancel_mono ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) p₁).hom.app _)]
+  simp only [Category.assoc]
+  rw [← TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (w := hι) (w' := rfl)]
+  simp only [← Functor.map_comp_assoc, Iso.inv_hom_id_app]
+  simp only [CategoryTheory.Functor.map_id, Category.id_comp, Iso.inv_hom_id_app,
+    Category.comp_id]
+  have w₄ := 𝒜.trans_w₄ hIJ hJK
+  rw [← TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (w := rfl) (w' := w₄)]
+  simp only [← Functor.map_comp_assoc, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
+  rw [TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp
+      (e := TopCat.ofHom_inclusion_comp_ofHom_subtypeVal _)
+      (e' := 𝒜.ofHom_subtypeVal_regZeroSetSlice_comp (hIJ.trans hJK)),
+    Iso.inv_hom_id_app_assoc]
+
+/-- A step of `regZeroSetSliceNormalOrientationIso_trans_hom_eq_aux`: for a sheaf `F` on
+`X_J^reg`, the two identifications of pullbacks of `F` to `W_IK` that the composition law produces,
+one through `C_IK` and `C_IJ` and one through `W_JK`, `Z_J` and `W_IJ`, agree. Both are composites
+of the canonical isomorphisms `TopCat.Sheaf.pullbackCompIsoOfEq` between pullbacks along maps
+equal to `W_IK → X_J^reg`. -/
+private theorem trans_pullbackCompIsoOfEq_regLocus_J
+    (F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of (𝒜.regLocus J))) :
+    (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+        (f := TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)))
+        (g := TopCat.ofHom (ContinuousMap.inclusion (𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK)))
+        rfl).inv.app
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (𝒜.regLocusSliceFootprint hJK))).obj
+          F) ≫
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+        (TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)))).map
+          ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+            (f := TopCat.ofHom
+              (ContinuousMap.inclusion (𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK)))
+            (g := TopCat.ofHom (𝒜.regLocusSliceFootprint hJK)) rfl).hom.app F ≫
+          (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+            (𝒜.ofHom_regLocusSliceFootprintRestrict_comp_subtypeVal hIJ hJK)).inv.app F) ≫
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+        (f := TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)))
+        (g := TopCat.ofHom (𝒜.regLocusSliceFootprintRestrict hIJ hJK)) rfl).hom.app
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hIJ)))).obj F) =
+    (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+        (𝒜.ofHom_regZeroSetSliceInclusion_comp_inclusion hIJ hJK).symm).inv.app
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (𝒜.regLocusSliceFootprint hJK))).obj
+          F) ≫
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom
+        (ContinuousMap.inclusion (𝒜.regZeroSetSlice_subset_regZeroSetSlice hIJ hJK)))).map
+          ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+            (f := TopCat.ofHom (𝒜.regZeroSetSliceInclusion hJK))
+            (g := TopCat.ofHom (𝒜.regLocusSliceFootprint hJK)) rfl).hom.app F ≫
+          (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+            (𝒜.ofHom_regZeroSetSliceFootprint_comp hJK)).inv.app F) ≫
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+        (f := TopCat.ofHom
+          (ContinuousMap.inclusion (𝒜.regZeroSetSlice_subset_regZeroSetSlice hIJ hJK)))
+        (g := TopCat.ofHom (𝒜.regZeroSetSliceFootprint hJK)) rfl).hom.app
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet J)))).obj F) ≫
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+        (𝒜.ofHom_inclusion_comp_regZeroSetSliceFootprint hIJ hJK).symm).inv.app
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet J)))).obj F) ≫
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+        (TopCat.ofHom (𝒜.regZeroSetSliceFootprintRestrict hIJ hJK))).map
+          ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+            (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp hIJ)).hom.app F ≫
+          (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+            (f := TopCat.ofHom (𝒜.regZeroSetSliceInclusion hIJ))
+            (g := TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hIJ))) rfl).inv.app F) ≫
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+        (𝒜.ofHom_regZeroSetSliceFootprintRestrict_comp_regZeroSetSliceInclusion hIJ hJK)).hom.app
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hIJ)))).obj F) := by
+  have w₁ := 𝒜.trans_w₁ hIJ hJK
+  have w₂ := 𝒜.trans_w₂ hIJ hJK
+  rw [← cancel_mono ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+    (f := TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)) ≫
+      TopCat.ofHom (𝒜.regLocusSliceFootprintRestrict hIJ hJK))
+    (g := TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hIJ))) rfl).hom.app _)]
+  simp only [Category.assoc]
+  rw [← TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp
+      (w := 𝒜.ofHom_regLocusSliceFootprintRestrict_comp_subtypeVal hIJ hJK) (w' := w₁),
+    ← TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (w := rfl) (w' := w₂)]
+  simp only [← Functor.map_comp_assoc, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
+  have hm₁ := (Category.assoc _ _ _).trans w₁
+  rw [TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (e := rfl) (e' := hm₁),
+    Iso.inv_hom_id_app_assoc]
+  have hm₂ := 𝒜.trans_hm₂ hIJ hJK
+  rw [TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp
+      (e := (𝒜.ofHom_inclusion_comp_regZeroSetSliceFootprint hIJ hJK).symm) (e' := hm₂),
+    Iso.inv_hom_id_app_assoc]
+  have w₃ := 𝒜.trans_w₃ hIJ hJK
+  rw [← TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp
+    (w := 𝒜.ofHom_regZeroSetSliceFootprint_comp hJK) (w' := w₃)]
+  simp only [← Functor.map_comp_assoc, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
+  rw [TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp
+      (e := (𝒜.ofHom_regZeroSetSliceInclusion_comp_inclusion hIJ hJK).symm) (e' := hm₁),
+    Iso.inv_hom_id_app_assoc]
+
+/-- A step of `regZeroSetSliceNormalOrientationIso_trans_hom_eq_aux`: for a sheaf `F` on
+`X_I^reg`, the two identifications of pullbacks of `F` to `W_IK` that the composition law produces,
+one through `C_IK` and `C_IJ` and one through `W_IJ` and `Z_I`, agree. Both are composites of the
+canonical isomorphisms `TopCat.Sheaf.pullbackCompIsoOfEq` between pullbacks along maps equal to
+`W_IK → X_I^reg`. -/
+private theorem trans_pullbackCompIsoOfEq_regLocus_I
+    (F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of (𝒜.regLocus I))) :
+    (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+        (f := TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)))
+        (g := TopCat.ofHom (𝒜.regLocusSliceFootprintRestrict hIJ hJK)) rfl).inv.app
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (𝒜.regLocusSliceFootprint hIJ))).obj
+          F) ≫
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+        (TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)))).map
+          ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+            (𝒜.ofHom_regLocusSliceFootprintRestrict_comp hIJ hJK)).hom.app F) ≫
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+        (f := TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)))
+        (g := TopCat.ofHom (𝒜.regLocusSliceFootprint (hIJ.trans hJK))) rfl).hom.app F ≫
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+        (𝒜.ofHom_regZeroSetSliceFootprint_comp (hIJ.trans hJK))).inv.app F =
+    (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+        (𝒜.ofHom_regZeroSetSliceFootprintRestrict_comp_regZeroSetSliceInclusion hIJ hJK)).inv.app
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (𝒜.regLocusSliceFootprint hIJ))).obj
+          F) ≫
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+        (TopCat.ofHom (𝒜.regZeroSetSliceFootprintRestrict hIJ hJK))).map
+          ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+            (f := TopCat.ofHom (𝒜.regZeroSetSliceInclusion hIJ))
+            (g := TopCat.ofHom (𝒜.regLocusSliceFootprint hIJ)) rfl).hom.app F ≫
+          (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+            (𝒜.ofHom_regZeroSetSliceFootprint_comp hIJ)).inv.app F) ≫
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+        (𝒜.ofHom_regZeroSetSliceFootprintRestrict_comp hIJ hJK)).hom.app
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))).obj F) := by
+  have hm := 𝒜.trans_hm hIJ hJK
+  rw [← cancel_mono ((TopCat.Sheaf.pullbackCompIsoOfEq _
+    (𝒜.ofHom_regZeroSetSliceFootprint_comp (hIJ.trans hJK))).hom.app _)]
+  simp only [Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
+  rw [TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (e := rfl) (e' := hm)]
+  have hw := 𝒜.trans_hw hIJ hJK
+  rw [← TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp
+      (w := 𝒜.ofHom_regZeroSetSliceFootprint_comp hIJ)
+      (w' := hw), Functor.map_comp_assoc]
+  simp only [← Functor.map_comp_assoc, Iso.inv_hom_id_app, Category.comp_id,
+    Iso.inv_hom_id_app_assoc]
+  rw [TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp
+      (e := 𝒜.ofHom_regZeroSetSliceFootprintRestrict_comp_regZeroSetSliceInclusion hIJ hJK)
+      (e' := hm), Iso.inv_hom_id_app_assoc]
+
 /-- The composition law of `regZeroSetSliceNormalOrientationIso_trans_hom_eq`, for any natural
 transformation `η` into `Hom(Λ₁ ⊗ Λ₂, -)` in place of the precomposition with the splitting
 followed by the twist by the cross identification: if the slice comparison on `C_IK` is `η`, then
@@ -194,9 +375,7 @@ private theorem regZeroSetSliceNormalOrientationIso_trans_hom_eq_aux
               ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom ι)
                 (g := TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hJK)))
                 (h := TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (hIJ.trans hJK))))
-                ((TopCat.ofHom_comp _ _).symm.trans
-                  (congrArg TopCat.ofHom
-                    (ContinuousMap.subtypeVal_comp_inclusion _)))).inv.app oK) ≫
+                (TopCat.ofHom_inclusion_comp_ofHom_subtypeVal _)).inv.app oK) ≫
             (TopCat.Sheaf.pullbackSheafComposeIso (ihom Λ₁) (TopCat.ofHom ι)).inv.app
               ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
                 (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hJK)))).obj oK) ≫
@@ -232,8 +411,7 @@ private theorem regZeroSetSliceNormalOrientationIso_trans_hom_eq_aux
                   (g := TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice hJK)))
                   (h := TopCat.ofHom
                     (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice (hIJ.trans hJK))))
-                  ((TopCat.ofHom_comp _ _).symm.trans
-                    (congrArg TopCat.ofHom (ContinuousMap.subtypeVal_comp_inclusion _)))).inv.app
+                  (TopCat.ofHom_inclusion_comp_ofHom_subtypeVal _)).inv.app
                     (𝒜.regZeroSetOrientationSheaf k K)) ≫
               (TopCat.Sheaf.pullbackSheafComposeIso (ihom Λ₁) (TopCat.ofHom j)).inv.app
                 ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
@@ -295,71 +473,15 @@ private theorem regZeroSetSliceNormalOrientationIso_trans_hom_eq_aux
       ← TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc]
     simp only [← Functor.map_comp_assoc]
     congr 1
-    · -- the identifications of pullbacks of `o_(X_K^reg)` agree: both are canonical isomorphisms
-      -- between pullbacks along maps equal to `W_IK → X_K^reg`
+    · -- the identifications of pullbacks of `o_(X_K^reg)`
       congr 1
-      have hι := 𝒜.trans_hι hIJ hJK
-      have p₁ := 𝒜.trans_p₁ hIJ hJK
-      rw [← cancel_mono ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) p₁).hom.app _)]
-      simp only [Category.assoc]
-      rw [← TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (w := hι) (w' := rfl)]
-      simp only [← Functor.map_comp_assoc, Iso.inv_hom_id_app]
-      simp only [CategoryTheory.Functor.map_id, Category.id_comp, Iso.inv_hom_id_app,
-        Category.comp_id]
-      have w₄ := 𝒜.trans_w₄ hIJ hJK
-      rw [← TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (w := rfl) (w' := w₄)]
-      simp only [← Functor.map_comp_assoc, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
-      rw [TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp
-          (e := (TopCat.ofHom_comp _ _).symm.trans
-            (congrArg TopCat.ofHom (ContinuousMap.subtypeVal_comp_inclusion _)))
-          (e' := 𝒜.ofHom_subtypeVal_regZeroSetSlice_comp (hIJ.trans hJK)),
-        Iso.inv_hom_id_app_assoc]
+      exact 𝒜.trans_pullbackCompIsoOfEq_regLocus_K hIJ hJK k _
     congr 2
-    -- the identifications of pullbacks of `o_(X_J^reg)` agree: both are canonical isomorphisms
-    -- between pullbacks along maps equal to `W_IK → X_J^reg`
-    have w₁ := 𝒜.trans_w₁ hIJ hJK
-    have w₂ := 𝒜.trans_w₂ hIJ hJK
-    rw [← cancel_mono ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-      (f := TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)) ≫
-        TopCat.ofHom (𝒜.regLocusSliceFootprintRestrict hIJ hJK))
-      (g := TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hIJ))) rfl).hom.app _)]
-    simp only [Category.assoc]
-    rw [← TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp
-        (w := 𝒜.ofHom_regLocusSliceFootprintRestrict_comp_subtypeVal hIJ hJK) (w' := w₁),
-      ← TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (w := rfl) (w' := w₂)]
-    simp only [← Functor.map_comp_assoc, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
-    have hm₁ := (Category.assoc _ _ _).trans w₁
-    rw [TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (e := rfl) (e' := hm₁),
-      Iso.inv_hom_id_app_assoc]
-    have hm₂ := 𝒜.trans_hm₂ hIJ hJK
-    rw [TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp
-        (e := (𝒜.ofHom_inclusion_comp_regZeroSetSliceFootprint hIJ hJK).symm) (e' := hm₂),
-      Iso.inv_hom_id_app_assoc]
-    have w₃ := 𝒜.trans_w₃ hIJ hJK
-    rw [← TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp
-      (w := 𝒜.ofHom_regZeroSetSliceFootprint_comp hJK) (w' := w₃)]
-    simp only [← Functor.map_comp_assoc, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
-    rw [TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp
-        (e := (𝒜.ofHom_regZeroSetSliceInclusion_comp_inclusion hIJ hJK).symm) (e' := hm₁),
-      Iso.inv_hom_id_app_assoc]
+    -- the identifications of pullbacks of `o_(X_J^reg)`
+    exact 𝒜.trans_pullbackCompIsoOfEq_regLocus_J hIJ hJK k _
   congr 2
-  -- the identifications of pullbacks of `o_(X_I^reg)` agree: both are canonical isomorphisms
-  -- between pullbacks along maps equal to `W_IK → X_I^reg`
-  have hm := 𝒜.trans_hm hIJ hJK
-  rw [← cancel_mono ((TopCat.Sheaf.pullbackCompIsoOfEq _
-    (𝒜.ofHom_regZeroSetSliceFootprint_comp (hIJ.trans hJK))).hom.app _)]
-  simp only [Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
-  rw [TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (e := rfl) (e' := hm)]
-  have hw := 𝒜.trans_hw hIJ hJK
-  rw [← TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp
-      (w := 𝒜.ofHom_regZeroSetSliceFootprint_comp hIJ)
-      (w' := hw), Functor.map_comp_assoc]
-  simp only [← Functor.map_comp_assoc, Iso.inv_hom_id_app, Category.comp_id,
-    Iso.inv_hom_id_app_assoc]
-  rw [TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp
-      (e := 𝒜.ofHom_regZeroSetSliceFootprintRestrict_comp_regZeroSetSliceInclusion hIJ hJK)
-      (e' := hm), Iso.inv_hom_id_app_assoc]
-
+  -- the identifications of pullbacks of `o_(X_I^reg)`
+  exact 𝒜.trans_pullbackCompIsoOfEq_regLocus_I hIJ hJK k _
 
 /-- **The composition law of the slice comparison on `W_IK`.** Let `I ⊆ J ⊆ K`, `W = W_IK`,
 `j : W → W_JK` the inclusion, `q : W → W_IJ` the restriction `regZeroSetSliceFootprintRestrict`

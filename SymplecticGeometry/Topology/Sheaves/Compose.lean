@@ -137,6 +137,16 @@ with `TopCat.Sheaf.pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom
 * `TopCat.Sheaf.pullbackSheafComposeComparison_app_id`: the comparison along `𝟙 X`, read through
   `TopCat.Sheaf.pullbackIdIso`, with its form for the isomorphism,
   `TopCat.Sheaf.pullbackSheafComposeIso_hom_app_id`.
+* The same coherences for the inverse of `TopCat.Sheaf.pullbackSheafComposeIso`, the form used
+  by composites that move a twist from outside a pullback to inside it: its naturality in `G`,
+  `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullback_map_sheafCompose_map_app`, and in
+  the sheaf, `TopCat.Sheaf.pullbackSheafComposeIso_inv_naturality`; its compatibility with the
+  currying of twists after a natural transformation `G ⟶ Hom(L₁ ⊗ L₂, -)`,
+  `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_sheafComposeIhomTensorIso_hom_app`; and its
+  form along a composite `f ≫ g = h`,
+  `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app`, with that
+  form solved for its first two morphisms,
+  `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullback_map_inv_app`.
 -/
 
 public section
@@ -658,6 +668,40 @@ theorem pullbackSheafComposeComparison_naturality {G G' : A ⥤ B} (η : G ⟶ G
         Functor.whiskerLeft (pullback A f) (sheafCompose_map _ η) :=
   NatTrans.ext (funext fun F ↦ pullbackSheafComposeComparison_naturality_app f η F)
 
+/-- The inverse `G ∘ f^* F ≅ f^* (G ∘ F)` of `pullbackSheafComposeIso` is natural in the functor
+`G`: for `η : G ⟶ G'`, the inverse for `G` followed by the pullback of `η` at `F` is `η` at
+`f^* F` followed by the inverse for `G'`. -/
+@[reassoc]
+theorem pullbackSheafComposeIso_inv_app_comp_pullback_map_sheafCompose_map_app {G G' : A ⥤ B}
+    (η : G ⟶ G') [(Opens.grothendieckTopology X).HasSheafCompose G]
+    [(Opens.grothendieckTopology Y).HasSheafCompose G]
+    [(Opens.grothendieckTopology X).HasSheafCompose G']
+    [(Opens.grothendieckTopology Y).HasSheafCompose G']
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G]
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G']
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G'] (F : Y.Sheaf A) :
+    (pullbackSheafComposeIso G f).inv.app F ≫ (pullback B f).map ((sheafCompose_map _ η).app F) =
+      (sheafCompose_map _ η).app ((pullback A f).obj F) ≫
+        (pullbackSheafComposeIso G' f).inv.app F := by
+  rw [← cancel_epi ((pullbackSheafComposeIso G f).hom.app F), Iso.hom_inv_id_app_assoc,
+    pullbackSheafComposeIso_hom, ← pullbackSheafComposeComparison_naturality_app_assoc f η F,
+    ← pullbackSheafComposeIso_hom, Iso.hom_inv_id_app]
+  exact (Category.comp_id _).symm
+
+/-- The inverse `G ∘ f^* F ≅ f^* (G ∘ F)` of `pullbackSheafComposeIso` is natural in the sheaf
+`F`, written with the composite functors unfolded, the form in which `rw` finds it in composites
+of pullbacks. -/
+@[reassoc]
+theorem pullbackSheafComposeIso_inv_naturality (G : A ⥤ B)
+    [(Opens.grothendieckTopology X).HasSheafCompose G]
+    [(Opens.grothendieckTopology Y).HasSheafCompose G]
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G] {F F' : Y.Sheaf A} (φ : F ⟶ F') :
+    (pullbackSheafComposeIso G f).inv.app F ≫ (pullback B f).map ((sheafCompose _ G).map φ) =
+      (sheafCompose _ G).map ((pullback A f).map φ) ≫ (pullbackSheafComposeIso G f).inv.app F' :=
+  ((pullbackSheafComposeIso G f).inv.naturality φ).symm
+
 /-- The comparison morphism for a composite functor `G ⋙ G'` is the comparison for `G'` at `G ∘ F`
 followed by `G'` applied to the comparison for `G`, once both ends are read through
 `CategoryTheory.sheafComposeCompIso`, which identifies `(G ⋙ G') ∘ F` with `G' ∘ (G ∘ F)`. -/
@@ -759,6 +803,43 @@ theorem pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app
     pullbackSheafComposeIso_hom_app_of_comp_eq_assoc, ← Functor.map_comp, Iso.inv_hom_id_app,
     CategoryTheory.Functor.map_id, Category.comp_id]
 
+/-- The inverse `G ∘ h^* F ≅ h^* (G ∘ F)` of `pullbackSheafComposeIso` along a composite
+`h = f ≫ g`: the inverse along `f` at `g^* F`, then the pullback by `f` of the inverse along `g`,
+then the identification `f^* g^* (G ∘ F) ≅ h^* (G ∘ F)`, is `G` applied to the identification
+`f^* g^* F ≅ h^* F` followed by the inverse along `h`. -/
+@[reassoc]
+theorem pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G]
+    [∀ z : Z, PreservesColimitsOfShape (OpenNhds z)ᵒᵖ G] (F : Z.Sheaf A) :
+    (pullbackSheafComposeIso G f).inv.app ((pullback A g).obj F) ≫
+        (pullback B f).map ((pullbackSheafComposeIso G g).inv.app F) ≫
+          (pullbackCompIsoOfEq B e).hom.app ((sheafCompose _ G).obj F) =
+      (sheafCompose _ G).map ((pullbackCompIsoOfEq A e).hom.app F) ≫
+        (pullbackSheafComposeIso G h).inv.app F := by
+  rw [← cancel_mono ((pullbackSheafComposeIso G h).hom.app F), Category.assoc, Category.assoc,
+    pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app, ← Functor.map_comp_assoc,
+    Iso.inv_hom_id_app]
+  simp [-pullbackSheafComposeIso_hom]
+
+/-- `pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app` solved for its first two
+morphisms: the inverse along `f` at `g^* F` followed by the pullback by `f` of the inverse along
+`g` is `G` applied to the identification `f^* g^* F ≅ h^* F`, then the inverse along `h`, then the
+identification `h^* (G ∘ F) ≅ f^* g^* (G ∘ F)`. -/
+@[reassoc]
+theorem pullbackSheafComposeIso_inv_app_comp_pullback_map_inv_app
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G]
+    [∀ z : Z, PreservesColimitsOfShape (OpenNhds z)ᵒᵖ G] (F : Z.Sheaf A) :
+    (pullbackSheafComposeIso G f).inv.app ((pullback A g).obj F) ≫
+        (pullback B f).map ((pullbackSheafComposeIso G g).inv.app F) =
+      (sheafCompose _ G).map ((pullbackCompIsoOfEq A e).hom.app F) ≫
+        (pullbackSheafComposeIso G h).inv.app F ≫
+          (pullbackCompIsoOfEq B e).inv.app ((sheafCompose _ G).obj F) := by
+  rw [← pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app_assoc G e,
+    Iso.hom_inv_id_app]
+  simp [-pullbackSheafComposeIso_hom]
+
 /-- The comparison morphism `(𝟙 X)^* (G ∘ F) ⟶ G ∘ (𝟙 X)^* F` along the identity of `X`, followed
 by `G` applied to the isomorphism `(𝟙 X)^* F ≅ F` of Tau Ceti's `TopCat.Sheaf.pullbackIdIso`, is
 that isomorphism for `B` at `G ∘ F`. -/
@@ -824,6 +905,39 @@ theorem pullbackSheafComposeComparison_ihom_tensor_app (F : Y.Sheaf A) :
     NatTrans.comp_app, sheafComposeMapIso_hom]
   rw [← pullbackSheafComposeComparison_naturality_app_assoc,
     pullbackSheafComposeComparison_comp_app, Functor.map_comp, Category.assoc]
+
+/-- The form of `pullbackSheafComposeComparison_ihom_tensor_app` for the inverses of
+`pullbackSheafComposeIso`, with a natural transformation `η : G ⟶ Hom(L₁ ⊗ L₂, -)` into the twist
+in front: at `F`, the inverse for `G`, then the pullback of `η` and of the currying
+`Hom(L₁ ⊗ L₂, -) ≅ Hom(L₂, Hom(L₁, -))` of `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`, is
+`η` and the currying at `f^* F`, then `Hom(L₂, -)` of the inverse for `Hom(L₁, -)`, then the
+inverse for `Hom(L₂, -)`. The twist `Hom(L₁ ⊗ L₂, -)` itself need not preserve the colimits that
+define stalks. -/
+@[reassoc]
+theorem pullbackSheafComposeIso_inv_app_comp_sheafComposeIhomTensorIso_hom_app
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom L₁)]
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ (ihom L₁)]
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom L₂)]
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ (ihom L₂)]
+    {G : A ⥤ A} (η : G ⟶ ihom (L₁ ⊗ L₂)) [(Opens.grothendieckTopology X).HasSheafCompose G]
+    [(Opens.grothendieckTopology Y).HasSheafCompose G]
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G] (F : Y.Sheaf A) :
+    (pullbackSheafComposeIso G f).inv.app F ≫
+        (pullback A f).map ((sheafCompose_map _ η).app F) ≫
+          (pullback A f).map ((CategoryTheory.Sheaf.sheafComposeIhomTensorIso L₁ L₂).hom.app F) =
+      (sheafCompose_map _ η).app ((pullback A f).obj F) ≫
+        (CategoryTheory.Sheaf.sheafComposeIhomTensorIso L₁ L₂).hom.app ((pullback A f).obj F) ≫
+          (sheafCompose _ (ihom L₂)).map ((pullbackSheafComposeIso (ihom L₁) f).inv.app F) ≫
+            (pullbackSheafComposeIso (ihom L₂) f).inv.app ((sheafCompose _ (ihom L₁)).obj F) := by
+  rw [← cancel_epi ((pullbackSheafComposeIso G f).hom.app F), Iso.hom_inv_id_app_assoc]
+  simp only [pullbackSheafComposeIso_hom]
+  rw [← pullbackSheafComposeComparison_naturality_app_assoc,
+    pullbackSheafComposeComparison_ihom_tensor_app_assoc]
+  congr 2
+  rw [← pullbackSheafComposeIso_hom, ← pullbackSheafComposeIso_hom, ← Functor.map_comp_assoc,
+    Iso.hom_inv_id_app]
+  simp [-pullbackSheafComposeIso_hom]
 
 end PullbackIhomTensor
 
