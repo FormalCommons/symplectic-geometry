@@ -75,13 +75,19 @@ is the tensor product of `F` with the dual of `L`, sectionwise, by Mathlib's `du
   `EquivariantStructure.invariantPushforwardObjEquiv`, with the submodule
   `EquivariantStructure.invariantSubmodule` of the sections of `F` over `p⁻¹ U` that every `g`
   fixes (`EquivariantStructure.mem_invariantSubmodule_iff`), and through it its restriction maps
-  are those of `F` (`EquivariantStructure.coe_invariantPushforwardObjEquiv_map_apply`). For the
-  trivial action it is `p_* F` (`EquivariantStructure.invariantPushforwardTrivialIso`).
+  are those of `F` (`EquivariantStructure.coe_invariantPushforwardObjEquiv_map_apply`). For
+  equal maps `p₁ = p₂` the two sheaves are isomorphic
+  (`EquivariantStructure.invariantPushforwardIsoOfEq`). For the trivial action it is `p_* F`
+  (`EquivariantStructure.invariantPushforwardTrivialIso`).
   The sheaf of invariant sections, with its inclusion `EquivariantStructure.invariantPushforwardι`
   (`EquivariantStructure.invariantPushforwardCone`), is a limit of the action of `G` on `p_* F`
   (`EquivariantStructure.isLimitInvariantPushforwardCone`), the form in which Tau Ceti's
   comparison `TauCeti.Topology.isIso_limit_post_sheafToPresheaf_comp_cechCohomology` of the Čech
-  cohomology of invariants with the invariants of Čech cohomology applies to it.
+  cohomology of invariants with the invariants of Čech cohomology applies to it. For invariant
+  maps with `p ≫ f = q`, a pushforward along `f` that preserves these limits takes the invariant
+  sections of `p_* F` to those of `q_* F`
+  (`EquivariantStructure.invariantPushforwardPushforwardIso`), restricting sections along
+  `p⁻¹ (f⁻¹ D) = q⁻¹ D`.
 * `SymplecticGeometry.EquivariantStructure.pullbackAction`: for a map `f` with
   `f ∘ σ(g) = ρ(g) ∘ f`, the morphism `f^* F ⟶ σ(g)_* f^* F` by which `g` acts on the pullback,
   characterized on the images of sections of `F` under the unit
@@ -447,6 +453,31 @@ theorem pushforwardAction_mul (hp : ∀ g y, p (ρ g y) = p y) (g h : G) :
     Presheaf.pushforward_obj_map, ← Functor.map_comp_assoc, ← Functor.map_comp_assoc]
   exact congrArg (· ≫ _) (congrArg F.obj.map (Subsingleton.elim _ _))
 
+/-- The action commutes with pushing forward further: for continuous maps `f : X ⟶ Z` and
+`q : Y ⟶ Z` with `p ≫ f = q`, the identification `TopCat.Sheaf.pushforwardCompIsoOfEq` of
+`f_* p_* F` with `q_* F` takes the pushforward along `f` of the action of `g` on `p_* F` to the
+action of `g` on `q_* F`. -/
+theorem pushforward_map_pushforwardAction_comp_pushforwardCompIsoOfEq_hom_app
+    (hp : ∀ g y, p (ρ g y) = p y) {Z : TopCat.{u}} {f : X ⟶ Z} {q : Y ⟶ Z}
+    (hq : ∀ g y, q (ρ g y) = q y) (hpq : p ≫ f = q) (g : G) :
+    (Sheaf.pushforward _ f).map (ObjectProperty.homMk (e.pushforwardAction p hp g)) ≫
+        (Sheaf.pushforwardCompIsoOfEq _ hpq).hom.app F =
+      (Sheaf.pushforwardCompIsoOfEq _ hpq).hom.app F ≫
+        ObjectProperty.homMk (e.pushforwardAction q hq g) := by
+  ext ⟨W⟩ : 3
+  rw [← cancel_mono (Sheaf.pushforwardObjObjIso q F W).hom,
+    ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
+    NatTrans.comp_app, NatTrans.comp_app, Category.assoc, Category.assoc,
+    Sheaf.pushforwardCompIsoOfEq_hom_app_hom_app_comp_pushforwardObjObjIso_hom,
+    Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom_assoc, ObjectProperty.homMk_hom,
+    ObjectProperty.homMk_hom, pushforwardAction_app, pushforwardAction_app]
+  simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id,
+    Sheaf.pushforwardCompIsoOfEq_hom_app_hom_app_comp_pushforwardObjObjIso_hom_assoc]
+  rw [← (e.iso g).hom.naturality, Presheaf.pushforward_obj_map, ← F.obj.map_comp_assoc,
+    ← F.obj.map_comp_assoc]
+  -- two restrictions of `F` between the same opens agree
+  exact congrArg (_ ≫ _ ≫ F.obj.map · ≫ _) (Subsingleton.elim _ _)
+
 /-- The action of `G` on the sheaf `p_* F`, as a monoid hom to its endomorphisms. Through
 `CategoryTheory.SingleObj.functor`, it is a functor `SingleObj G ⥤ X.Sheaf (ModuleCat k)`. -/
 def pushforwardActionHom (hp : ∀ g y, p (ρ g y) = p y) :
@@ -459,9 +490,15 @@ def pushforwardActionHom (hp : ∀ g y, p (ρ g y) = p y) :
     ext1
     exact ObjectProperty.hom_ext _ (e.pushforwardAction_mul p hp g h)
 
-@[simp]
 theorem pushforwardActionHom_apply_asHom_hom (hp : ∀ g y, p (ρ g y) = p y) (g : G) :
     (e.pushforwardActionHom p hp g).asHom.hom = e.pushforwardAction p hp g :=
+  (rfl)
+
+/-- The endomorphism by which `g` acts on `p_* F`, read in the category of sheaves, is the
+morphism of sheaves with underlying morphism `pushforwardAction p hp g`. -/
+@[simp]
+theorem pushforwardActionHom_apply_asHom (hp : ∀ g y, p (ρ g y) = p y) (g : G) :
+    (e.pushforwardActionHom p hp g).asHom = ObjectProperty.homMk (e.pushforwardAction p hp g) :=
   (rfl)
 
 /-- The sheaf on `X` of the `G`-invariant sections of the pushforward `p_* F` of a
@@ -684,6 +721,71 @@ theorem invariantPushforward_map_invariantPushforwardObjEquiv_symm_apply
   ext1
   rw [coe_invariantPushforwardObjEquiv_map_apply, LinearEquiv.apply_symm_apply]
 
+/-- For equal maps `p₁ = p₂`, the sheaves of invariant sections of the pushforwards of `F` along
+them are isomorphic, by `eqToIso`. On sections it restricts along `p₂⁻¹ U = p₁⁻¹ U`
+(`coe_invariantPushforwardObjEquiv_invariantPushforwardIsoOfEq_hom_app_apply`). -/
+def invariantPushforwardIsoOfEq {p₁ p₂ : Y ⟶ X} (hp₁ : ∀ g y, p₁ (ρ g y) = p₁ y)
+    (hp₂ : ∀ g y, p₂ (ρ g y) = p₂ y) (h : p₁ = p₂) :
+    e.invariantPushforward p₁ hp₁ ≅ e.invariantPushforward p₂ hp₂ :=
+  eqToIso (by subst h; rfl)
+
+theorem invariantPushforwardIsoOfEq_def {p₁ p₂ : Y ⟶ X} (hp₁ : ∀ g y, p₁ (ρ g y) = p₁ y)
+    (hp₂ : ∀ g y, p₂ (ρ g y) = p₂ y) (h : p₁ = p₂) :
+    e.invariantPushforwardIsoOfEq hp₁ hp₂ h = eqToIso (by subst h; rfl) :=
+  (rfl)
+
+/-- The inverse of `invariantPushforwardIsoOfEq` for `p₁ = p₂` is the isomorphism for
+`p₂ = p₁`. -/
+@[simp]
+theorem invariantPushforwardIsoOfEq_symm {p₁ p₂ : Y ⟶ X} (hp₁ : ∀ g y, p₁ (ρ g y) = p₁ y)
+    (hp₂ : ∀ g y, p₂ (ρ g y) = p₂ y) (h : p₁ = p₂) :
+    (e.invariantPushforwardIsoOfEq hp₁ hp₂ h).symm =
+      e.invariantPushforwardIsoOfEq hp₂ hp₁ h.symm := by
+  subst h
+  simp [invariantPushforwardIsoOfEq_def]
+
+/-- The inverse of `invariantPushforwardIsoOfEq` for `p₁ = p₂` is the forward morphism of the
+isomorphism for `p₂ = p₁`. -/
+@[simp]
+theorem invariantPushforwardIsoOfEq_inv {p₁ p₂ : Y ⟶ X} (hp₁ : ∀ g y, p₁ (ρ g y) = p₁ y)
+    (hp₂ : ∀ g y, p₂ (ρ g y) = p₂ y) (h : p₁ = p₂) :
+    (e.invariantPushforwardIsoOfEq hp₁ hp₂ h).inv =
+      (e.invariantPushforwardIsoOfEq hp₂ hp₁ h.symm).hom := by
+  subst h
+  simp [invariantPushforwardIsoOfEq_def]
+
+/-- For the equality `rfl : p = p`, `invariantPushforwardIsoOfEq` is the identity isomorphism. -/
+@[simp]
+theorem invariantPushforwardIsoOfEq_refl (hp : ∀ g y, p (ρ g y) = p y) :
+    e.invariantPushforwardIsoOfEq hp hp rfl = Iso.refl _ := by
+  simp [invariantPushforwardIsoOfEq_def]
+
+/-- Composing `invariantPushforwardIsoOfEq` for `p₁ = p₂` with the isomorphism for `p₂ = p₃`
+gives the isomorphism for `p₁ = p₃`. -/
+@[reassoc (attr := simp)]
+theorem invariantPushforwardIsoOfEq_hom_comp_hom {p₁ p₂ p₃ : Y ⟶ X}
+    (hp₁ : ∀ g y, p₁ (ρ g y) = p₁ y) (hp₂ : ∀ g y, p₂ (ρ g y) = p₂ y)
+    (hp₃ : ∀ g y, p₃ (ρ g y) = p₃ y) (h : p₁ = p₂) (h' : p₂ = p₃) :
+    (e.invariantPushforwardIsoOfEq hp₁ hp₂ h).hom ≫ (e.invariantPushforwardIsoOfEq hp₂ hp₃ h').hom =
+      (e.invariantPushforwardIsoOfEq hp₁ hp₃ (h.trans h')).hom := by
+  subst h h'
+  simp
+
+/-- Read in `invariantSubmodule`, the isomorphism `invariantPushforwardIsoOfEq` for `p₁ = p₂` maps
+an invariant section over `U` to the same section of `F`, restricted along the equality
+`p₂⁻¹ U = p₁⁻¹ U`. -/
+@[simp]
+theorem coe_invariantPushforwardObjEquiv_invariantPushforwardIsoOfEq_hom_app_apply
+    {p₁ p₂ : Y ⟶ X} (hp₁ : ∀ g y, p₁ (ρ g y) = p₁ y) (hp₂ : ∀ g y, p₂ (ρ g y) = p₂ y)
+    (h : p₁ = p₂) (U : Opens X) (s : (e.invariantPushforward p₁ hp₁).obj.obj (op U)) :
+    ((e.invariantPushforwardObjEquiv p₂ hp₂ U)
+        ((e.invariantPushforwardIsoOfEq hp₁ hp₂ h).hom.hom.app (op U) s) :
+        F.obj.obj (op ((Opens.map p₂).obj U))) =
+      F.obj.map (eqToHom (by rw [h]))
+        ((e.invariantPushforwardObjEquiv p₁ hp₁ U) s : F.obj.obj (op ((Opens.map p₁).obj U))) := by
+  subst h
+  simp
+
 /-- For the trivial action and its trivial equivariant structure, the sheaf of invariant sections
 of `p_* F` is `p_* F` itself. -/
 def invariantPushforwardTrivialIso (hρ : ∀ g, ρ g = 1) :
@@ -692,6 +794,65 @@ def invariantPushforwardTrivialIso (hρ : ∀ g, ρ g = 1) :
   Sheaf.fixedPointsIsoSelf _ _ fun g ↦
     (trivial ρ F hρ).pushforwardAction_eq_id p _ g (map_actionHom_obj_of_eq_one ρ (hρ g))
       (trivial_iso_hom_app hρ g)
+
+section PushforwardIso
+
+variable {Z : TopCat.{u}} {f : X ⟶ Z} {q : Y ⟶ Z}
+
+/-- For `G`-invariant maps `p : Y ⟶ X` and `q : Y ⟶ Z` and a continuous map `f : X ⟶ Z` with
+`p ≫ f = q`, whose pushforward preserves limits over `SingleObj G`, the pushforward along `f` of
+the sheaf of invariant sections of `p_* F` is the sheaf of invariant sections of `q_* F`. On
+sections over an open `D` of `Z`, it restricts along `p⁻¹ (f⁻¹ D) = q⁻¹ D`
+(`coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIso_hom_app_apply`). -/
+noncomputable def invariantPushforwardPushforwardIso (hp : ∀ g y, p (ρ g y) = p y)
+    (hq : ∀ g y, q (ρ g y) = q y) (hpq : p ≫ f = q)
+    [Limits.PreservesLimitsOfShape (SingleObj G) (Sheaf.pushforward (ModuleCat.{u} k) f)] :
+    (Sheaf.pushforward _ f).obj (e.invariantPushforward p hp) ≅ e.invariantPushforward q hq :=
+  Limits.IsLimit.conePointsIsoOfNatIso
+    (Limits.isLimitOfPreserves (Sheaf.pushforward _ f) (e.isLimitInvariantPushforwardCone p hp))
+    (e.isLimitInvariantPushforwardCone q hq)
+    (NatIso.ofComponents (fun _ ↦ (Sheaf.pushforwardCompIsoOfEq _ hpq).app F) fun g ↦ by
+      simp only [Functor.comp_map, SingleObj.functor_map, pushforwardActionHom_apply_asHom]
+      exact e.pushforward_map_pushforwardAction_comp_pushforwardCompIsoOfEq_hom_app p hp hq hpq g)
+
+/-- The isomorphism `invariantPushforwardPushforwardIso`, followed by the inclusion of the
+invariant sections into `q_* F`, is the pushforward along `f` of the inclusion into `p_* F`,
+followed by the identification `TopCat.Sheaf.pushforwardCompIsoOfEq` of `f_* p_* F` with
+`q_* F`. -/
+theorem invariantPushforwardPushforwardIso_hom_comp_invariantPushforwardι
+    (hp : ∀ g y, p (ρ g y) = p y) (hq : ∀ g y, q (ρ g y) = q y) (hpq : p ≫ f = q)
+    [Limits.PreservesLimitsOfShape (SingleObj G) (Sheaf.pushforward (ModuleCat.{u} k) f)] :
+    (e.invariantPushforwardPushforwardIso p hp hq hpq).hom ≫ e.invariantPushforwardι q hq =
+      (Sheaf.pushforward _ f).map (e.invariantPushforwardι p hp) ≫
+        (Sheaf.pushforwardCompIsoOfEq _ hpq).hom.app F :=
+  Limits.IsLimit.conePointsIsoOfNatIso_hom_comp _ _ _ (SingleObj.star G)
+
+/-- On sections over an open `D` of `Z`, read through `invariantPushforwardObjEquiv` on both
+sides, `invariantPushforwardPushforwardIso` takes an invariant section of `F` over `p⁻¹ (f⁻¹ D)`,
+read as a section over `D` of the pushforward along `f` through
+`TopCat.Sheaf.pushforwardObjObjIso`, to its restriction along the equality of that open with
+`q⁻¹ D`. -/
+theorem coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIso_hom_app_apply
+    (hp : ∀ g y, p (ρ g y) = p y) (hq : ∀ g y, q (ρ g y) = q y) (hpq : p ≫ f = q)
+    [Limits.PreservesLimitsOfShape (SingleObj G) (Sheaf.pushforward (ModuleCat.{u} k) f)]
+    (D : Opens Z) (s : (e.invariantPushforward p hp).obj.obj (op ((Opens.map f).obj D))) :
+    (e.invariantPushforwardObjEquiv q hq D
+        ((e.invariantPushforwardPushforwardIso p hp hq hpq).hom.hom.app (op D)
+          ((Sheaf.pushforwardObjObjIso f (e.invariantPushforward p hp) D).inv s)) :
+        F.obj.obj (op ((Opens.map q).obj D))) =
+      F.obj.map (eqToHom (by rw [← Opens.map_comp_obj, hpq]))
+        (e.invariantPushforwardObjEquiv p hp ((Opens.map f).obj D) s :
+          F.obj.obj (op ((Opens.map p).obj ((Opens.map f).obj D)))) := by
+  have key := congrArg (fun φ ↦ φ.hom.app (op D) ≫ (Sheaf.pushforwardObjObjIso q F D).hom)
+    (e.invariantPushforwardPushforwardIso_hom_comp_invariantPushforwardι p hp hq hpq)
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc,
+    Sheaf.pushforwardCompIsoOfEq_hom_app_hom_app_comp_pushforwardObjObjIso_hom,
+    Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom_assoc] at key
+  rw [← Iso.inv_comp_eq] at key
+  rw [coe_invariantPushforwardObjEquiv_apply, coe_invariantPushforwardObjEquiv_apply]
+  simpa only [ConcreteCategory.comp_apply] using ConcreteCategory.congr_hom key s
+
+end PushforwardIso
 
 end Invariants
 

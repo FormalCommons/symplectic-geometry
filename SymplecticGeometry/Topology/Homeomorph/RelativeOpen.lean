@@ -40,7 +40,10 @@ keeps each point of `Y`.
 * `TopologicalSpace.Opens.preimageRelativeOpenIso_hom_comp_ofHom_subtypeVal`: the square of
   inclusions into `Y`, followed by the isomorphism on one side.
 * `TopologicalSpace.Opens.ofHomRestrictPreimage_comp_relativeOpenIso_hom`: the isomorphism lies
-  over Tau Ceti's `TopologicalSpace.Opens.relativeOpenIso h`.
+  over Tau Ceti's `TopologicalSpace.Opens.relativeOpenIso h`. In the form
+  `preimageRelativeOpenIso_hom_comp_ofHomRestrictPreimage_comp_relativeOpenIso_inv`: the
+  isomorphism, followed by the restriction `q⁻¹(U') → U'` of `q` and the inverse of
+  `relativeOpenIso h`, is the restriction of `q⁻¹(U) → U` to the preimage of the relative open.
 * `TopologicalSpace.Opens.preimageRelativeOpenIso_hom_restrictAction`: for an action of a group
   by homeomorphisms of `Y` under which `W` and `W'` are invariant, the isomorphism is
   equivariant for the restricted actions.
@@ -160,6 +163,15 @@ theorem ofHomRestrictPreimage_comp_relativeOpenIso_hom :
   rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply]
   exact (congrArg Subtype.val (relativeOpenIso_hom_apply h _)).trans
     (congrArg q (coe_preimageRelativeOpenIso_hom_apply q h w)).symm
+
+/-- The restriction of `q⁻¹(U) → U` to the preimage of the open `U'` of `U` is
+`preimageRelativeOpenIso` followed by the restriction `q⁻¹(U') → U'` of `q` and the inverse of
+Tau Ceti's `relativeOpenIso h`. -/
+theorem preimageRelativeOpenIso_hom_comp_ofHomRestrictPreimage_comp_relativeOpenIso_inv :
+    (preimageRelativeOpenIso q h).hom ≫ U'.ofHomRestrictPreimage q ≫ (relativeOpenIso h).inv =
+      (relativeOpen h).ofHomRestrictPreimage (U.ofHomRestrictPreimage q) := by
+  rw [← Category.assoc, ← ofHomRestrictPreimage_comp_relativeOpenIso_hom, Category.assoc,
+    Iso.hom_inv_id, Category.comp_id]
 
 /-- `preimageRelativeOpenIso` is equivariant for the actions that an action `ρ` of `G` by
 homeomorphisms of `Y`, under which `q⁻¹(U)` and `q⁻¹(U')` are invariant, restricts to: on the
