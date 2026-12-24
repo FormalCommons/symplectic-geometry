@@ -47,9 +47,11 @@ compact subset of the product of the universal curve, `M × S¹ × Δⁿ` and th
 see the labels `pos`, so a class of marked thickened trajectories is sent to the pair of its labels
 `pos` and its graph (`markedThickenedModuli.graph`): isomorphic marked thickened trajectories have
 the same graph and the same labels (`MarkedThickenedTrajectory.Iso.graph_eq`,
-`MarkedThickenedTrajectory.Iso.pos_eq`). The topology on `Floer.markedThickenedModuli` is induced
-by this pair from the product of the discrete topology on the labels, a finite set, and the
-Vietoris topology on nonempty compact sets. The pair determines the class
+`MarkedThickenedTrajectory.Iso.pos_eq`). A class has at least three marks
+(`markedThickenedModuli.three_le_card`). The topology on `Floer.markedThickenedModuli` is induced
+by the pair from the product of the discrete topology on the labels, a finite set, and the
+Vietoris topology on nonempty compact sets, so the labels `pos` of a class are locally constant
+(`markedThickenedModuli.isLocallyConstant_graph_fst`). The pair determines the class
 (`markedThickenedModuli.graph_injective`): marked thickened trajectories with the same labels and
 the same graph have isomorphic marked domains, by an isomorphism that intertwines their maps `w`
 (`MarkedPreTrajectory.exists_markedDomainIso_of_graph_eq`), and with the same labels `pos` such
@@ -72,7 +74,8 @@ instance `ContinuousConstSMul` follow `SymplecticGeometry.StableMap.graph_smul` 
 `SymplecticGeometry.StableMap.thickened.instContinuousConstSMul`.
 
 The construction follows that of `Floer.MarkedTrajectory`, `Floer.MarkedTrajectory.Iso`,
-`Floer.MarkedTrajectory.Iso.instSubsingleton`, `Floer.markedModuli` and `Floer.forgetMarks` in
+`Floer.MarkedTrajectory.Iso.instSubsingleton`, `Floer.markedModuli`,
+`Floer.markedModuli.three_le_card` and `Floer.forgetMarks` in
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.GromovTopology`, with the groupoid of
 thickened trajectories in place of that of trajectories. The graphs and the topologies follow
 `Floer.markedModuli.graph`, `Floer.markedModuli.graph_mk`, `Floer.markedModuli.isInducing_graph`,
@@ -130,6 +133,8 @@ class. The proof that the pair determines the class follows
   marked thickened trajectories with the same labels `pos` and the same graph are isomorphic, so a
   class is determined by its pair; the pair is an embedding
   (`markedThickenedModuli.isEmbedding_graph`) and the space of classes is Hausdorff.
+* `SymplecticGeometry.Floer.markedThickenedModuli.isLocallyConstant_graph_fst`: the labels `pos`
+  of a class are locally constant.
 * `SymplecticGeometry.Floer.isOpen_thickenedModuli_iff`,
   `SymplecticGeometry.Floer.continuous_thickenedModuli_iff` and
   `SymplecticGeometry.Floer.thickenedModuli.continuous_forgetMarks`: a set of classes of thickened
@@ -415,6 +420,24 @@ abbrev markedThickenedModuli (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.v
     (𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h))
     (A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)) (r' : ℕ) : Type 1 :=
   Groupoid.IsoClasses (MarkedThickenedTrajectory σ p q β h 𝔰 A r')
+
+namespace markedThickenedModuli
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
+  {h : TrajectoryActionLT hω harea σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+  {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
+
+/-- A class of marked thickened trajectories with `r'` extra marks has at least three marks
+(`MarkedPreTrajectory.three_le_card`). -/
+theorem three_le_card (c : markedThickenedModuli σ p q β h 𝔰 A r') :
+    3 ≤ Fintype.card (Fin 2 ⊕ Fin r') := by
+  induction c using Groupoid.IsoClasses.ind with
+  | h x => exact x.toMarkedPreTrajectory.three_le_card
+
+end markedThickenedModuli
 
 namespace thickenedModuli
 
@@ -808,6 +831,13 @@ theorem isInducing_graph :
 @[fun_prop]
 theorem continuous_graph : Continuous (graph : markedThickenedModuli σ p q β h 𝔰 A r' → _) :=
   isInducing_graph.continuous
+
+/-- **The labels `pos` are locally constant** on the classes of marked thickened trajectories:
+they are the first component of `graph`, which is continuous with values in a finite discrete
+space. -/
+theorem isLocallyConstant_graph_fst :
+    IsLocallyConstant fun c : markedThickenedModuli σ p q β h 𝔰 A r' ↦ (graph c).1 :=
+  (IsLocallyConstant.iff_continuous _).2 (continuous_fst.comp continuous_graph)
 
 /-- For compact Hausdorff `M`, the graph is a topological embedding of the classes of marked
 thickened trajectories into the product of the labels `pos` and the nonempty compact subsets of
