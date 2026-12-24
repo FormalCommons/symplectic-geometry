@@ -17,18 +17,17 @@ This file has the moving term of a thickened map, in which the extra marks move 
 shows that near the map of a thickened map the extra marks can be followed along a smooth family
 of maps. It continues `Thickening/Regular/Basic.lean`, towards the regular locus of the thickened
 spaces of stable maps ([Pardon2016], Definition 9.2.5).
+The isomorphisms `(x.presentation α).φ` are held fixed in the frozen term. In Pardon's definition
+the extra marks, and with them `φ α`, move with the map ([Pardon2016], §9.1 and Definition 9.2.5);
+the moving term follows them, for unfoldings `w α` of the charts at the points
+`(x.presentation α).b` (`SymplecticGeometry.CurveChart.Unfolding`):
 
-The isomorphisms `x.φ α` are held fixed in the frozen term. In Pardon's definition the extra
-marks, and with them `φ α`, move with the map ([Pardon2016], §9.1 and Definition 9.2.5); the
-moving term follows them, for unfoldings `w α` of the charts at the points `x.b α`
-(`SymplecticGeometry.CurveChart.Unfolding`):
-
-* `SymplecticGeometry.StableMap.ThickenedMap.markNbhd x w α k`: an open neighbourhood of the
-  `k`-th extra mark of `α`, with no other extra mark in its closure, such that tuples of points of
-  these neighbourhoods are carried by `x.φ α` into the open set of `w α`
+* `SymplecticGeometry.StableMap.ThickenedMap.markNbhd x w α k`: an open neighbourhood of the `k`-th
+  extra mark of `α`, with no other extra mark in its closure, such that tuples of points of these
+  neighbourhoods are carried by `(x.presentation α).φ` into the open set of `w α`
   (`TauCeti.NodalGluing.AuxiliaryIso.mapPosition`). It is the neighbourhood
-  `SymplecticGeometry.CurveChart.Unfolding.markNbhd` of `w α` for `x.φ α`, which Floer
-  trajectories share.
+  `SymplecticGeometry.CurveChart.Unfolding.markNbhd` of `w α` for `(x.presentation α).φ`, which
+  Floer trajectories share.
 * `SymplecticGeometry.StableMap.ThickenedMap.FollowsMarks x w α u`: each of these neighbourhoods
   has exactly one point that `u` sends into the divisor of `α`, in the sense of
   `SymplecticGeometry.CurveChart.Unfolding.FollowsMarks`; these points are the followed marks
@@ -38,24 +37,23 @@ moving term follows them, for unfoldings `w α` of the charts at the points `x.b
   that `x.u` sends into the divisor
   (`SymplecticGeometry.CurveChart.Unfolding.followsMarks_of_forall_mem_markNbhd`).
 * `SymplecticGeometry.StableMap.ThickenedMap.movingPullback x w α e u`: for a map `u` that follows
-  the marks, the pullback of the perturbation of `e` along `x.φ α`, read with the extra marks
-  moved to the followed marks, followed by the arrow of `w α` to a curve of the chart
+  the marks, the pullback of the perturbation of `e` along `(x.presentation α).φ`, read with the
+  extra marks moved to the followed marks, followed by the arrow of `w α` to a curve of the chart
   (`SymplecticGeometry.CurveChart.Unfolding.movingIso`); for any other map, the pullback along
-  `x.φ α`. It is the moving pullback `SymplecticGeometry.CurveChart.Unfolding.movingPullback`,
-  which Floer trajectories share, for the map `u` and the points that `u` sends into the divisor,
-  so its API applies to it. It is linear in the vector `e`
-  (`SymplecticGeometry.StableMap.ThickenedMap.movingPullback_add`,
-  `SymplecticGeometry.StableMap.ThickenedMap.movingPullback_smul`), and for a map that follows
-  the marks it is the pullback along the arrow of the unfolding at `x.φ α z`, for the constant map
-  with value `u z`, composed with the differential of `x.φ α`
-  (`SymplecticGeometry.CurveChart.Unfolding.movingPullback_eq_comp_of_followsMarks`). At
-  `u = x.u` it is the pullback along `x.φ α`
-  (`SymplecticGeometry.StableMap.ThickenedMap.movingPullback_u`), since the followed marks are
-  the extra marks
-  (`SymplecticGeometry.CurveChart.Unfolding.movingPullback_of_followedMarks_eq`). The frozen
-  pullback along `x.φ α` is, for every map, the pullback along the arrow of the unfolding at the
-  present position of the marks, after the differential of `x.φ α`
-  (`SymplecticGeometry.CurveChart.Unfolding.pullback_eq_comp_iso_center`).
+  `(x.presentation α).φ`. It is the moving pullback
+  `SymplecticGeometry.CurveChart.Unfolding.movingPullback`, which Floer trajectories share, for the
+  map `u` and the points that `u` sends into the divisor, so its API applies to it. It is linear in
+  the vector `e` (`SymplecticGeometry.StableMap.ThickenedMap.movingPullback_add`,
+  `SymplecticGeometry.StableMap.ThickenedMap.movingPullback_smul`), and for a map that follows the
+  marks it is the pullback along the arrow of the unfolding at `(x.presentation α).φ z`, for the
+  constant map with value `u z`, composed with the differential of `(x.presentation α).φ`
+  (`SymplecticGeometry.CurveChart.Unfolding.movingPullback_eq_comp_of_followsMarks`). At `u = x.u`
+  it is the pullback along `(x.presentation α).φ`
+  (`SymplecticGeometry.StableMap.ThickenedMap.movingPullback_u`), since the followed marks are the
+  extra marks (`SymplecticGeometry.CurveChart.Unfolding.movingPullback_of_followedMarks_eq`). The
+  frozen pullback along `(x.presentation α).φ` is, for every map, the pullback along the arrow of
+  the unfolding at the present position of the marks, after the differential of
+  `(x.presentation α).φ` (`SymplecticGeometry.CurveChart.Unfolding.pullback_eq_comp_iso_center`).
 
 The moving term is a plain function of the map, not a perturbation term: it has the meaning of
 Pardon's term only near `x.u`. Near `x.u` the marks can be followed: along a smooth family `u`
@@ -105,30 +103,31 @@ variable {P : Type} {Jfam : P → SmoothAlmostComplexStructure I M} {β : second
 
 section MovingPullback
 
-variable (w : ∀ α : A, α.val.chart.Unfolding (x.b α)) (α : A)
+variable (w : ∀ α : A, α.val.chart.Unfolding (x.presentation α).b) (α : A)
 
-/-- **The neighbourhoods of the extra marks** of a datum `α` in which the moving term looks for
-the points that a map sends into the divisor of `α`: those of the unfolding `w α` for `x.φ α`
-(`CurveChart.Unfolding.markNbhd`), with no condition on their closures. The `k`-th is an open
-set that contains the `k`-th extra mark of `x` and no other extra mark in its closure, and a
-tuple with its `k`-th point in the `k`-th set, for each `k`, is carried by `x.φ α` into the open
-set of `w α`. -/
+/-- **The neighbourhoods of the extra marks** of a datum `α` in which the moving term looks for the
+points that a map sends into the divisor of `α`: those of the unfolding `w α` for
+`(x.presentation α).φ` (`CurveChart.Unfolding.markNbhd`), with no condition on their closures. The
+`k`-th is an open set that contains the `k`-th extra mark of `x` and no other extra mark in its
+closure, and a tuple with its `k`-th point in the `k`-th set, for each `k`, is carried by
+`(x.presentation α).φ` into the open set of `w α`. -/
 abbrev markNbhd (k : Fin α.val.r) : Set (Σ i, x.curve.X i) :=
-  (w α).markNbhd (x.φ α) (fun _ ↦ Filter.univ_mem) k
+  (w α).markNbhd (x.presentation α).φ (fun _ ↦ Filter.univ_mem) k
 
 /-- **A map follows the extra marks** of a datum `α`: for each `k`, exactly one point of the
 `k`-th neighbourhood `x.markNbhd w α k` is sent into the divisor of `α`
 (`CurveChart.Unfolding.FollowsMarks`). Its followed marks are
 `CurveChart.Unfolding.followedMarks`. -/
 abbrev FollowsMarks (u : (Σ i, x.curve.X i) → M) : Prop :=
-  (w α).FollowsMarks (x.φ α) (fun _ ↦ Filter.univ_mem) (transversePoints u α.val.divisor)
+  (w α).FollowsMarks (x.presentation α).φ (fun _ ↦ Filter.univ_mem)
+      (transversePoints u α.val.divisor)
 
 /-- **The only point of the closure of a neighbourhood of an extra mark that the map of `x` sends
 into the divisor is the mark**, since the extra marks are all the points that `x.u` sends into
 the divisor. -/
 theorem eq_marking_point_inr_of_mem_closure_markNbhd {k : Fin α.val.r} {z : Σ i, x.curve.X i}
     (hz : z ∈ closure (x.markNbhd w α k)) (hu : z ∈ transversePoints x.u α.val.divisor) :
-    z = (x.marking α).point (.inr k) :=
+    z = (x.presentation α).marking.point (.inr k) :=
   (w α).eq_point_inr_of_mem_closure_markNbhd _ _ hz
     ((x.range_marking_point_inr α).symm ▸ hu).choose_spec.symm
 
@@ -140,23 +139,24 @@ theorem followsMarks_u : x.FollowsMarks w α x.u :=
       x.eq_marking_point_inr_of_mem_closure_markNbhd w α (subset_closure hz)
 
 /-- The followed marks of the map of a thickened map are its extra marks. -/
-theorem followedMarks_u : followedMarks (x.followsMarks_u w α) = (x.marking α).point ∘ Sum.inr :=
+theorem followedMarks_u : followedMarks (x.followsMarks_u w α) = (x.presentation α).marking.point ∘
+    Sum.inr :=
   (w α).followedMarks_of_forall_mem_markNbhd _ _
     (x.marking_point_inr_mem_transversePoints α) fun _ _ hz ↦
       x.eq_marking_point_inr_of_mem_closure_markNbhd w α (subset_closure hz)
 
 /-- **The moving term** of a datum `α` of a thickened map `x`, for unfoldings `w` of the charts at
-the points `x.b α` ([Pardon2016], Definition 9.2.5): the moving pullback
-`CurveChart.Unfolding.movingPullback` of the perturbation of `e`, for the map `u`, along `x.φ α`
-and with the points that `u` sends into the divisor of `α` as the followed set. For a map `u`
-that follows the extra marks of `α` (`ThickenedMap.FollowsMarks`), it is the pullback along the
-arrow from the curve with its extra marks moved to the points of `u⁻¹(D_α)` near them, to a
-curve of the chart (`CurveChart.Unfolding.movingIso`); for any other map it is the pullback along
-the fixed isomorphism `x.φ α`, as in the frozen term. At `u = x.u` it is the pullback along
-`x.φ α` (`ThickenedMap.movingPullback_u`). -/
+the points `(x.presentation α).b` ([Pardon2016], Definition 9.2.5): the moving pullback
+`CurveChart.Unfolding.movingPullback` of the perturbation of `e`, for the map `u`, along
+`(x.presentation α).φ` and with the points that `u` sends into the divisor of `α` as the followed
+set. For a map `u` that follows the extra marks of `α` (`ThickenedMap.FollowsMarks`), it is the
+pullback along the arrow from the curve with its extra marks moved to the points of `u⁻¹(D_α)` near
+them, to a curve of the chart (`CurveChart.Unfolding.movingIso`); for any other map it is the
+pullback along the fixed isomorphism `(x.presentation α).φ`, as in the frozen term. At `u = x.u` it
+is the pullback along `(x.presentation α).φ` (`ThickenedMap.movingPullback_u`). -/
 abbrev movingPullback (e : α.val.E) (u : (Σ i, x.curve.X i) → M) :
     (z : Σ i, x.curve.X i) → TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I (u z) :=
-  (w α).movingPullback (α.val.perturbation e).val (x.φ α) (fun _ ↦ Filter.univ_mem)
+  (w α).movingPullback (α.val.perturbation e).val (x.presentation α).φ (fun _ ↦ Filter.univ_mem)
     (transversePoints u α.val.divisor) u
 
 /-- The moving term of the zero vector is zero. -/
@@ -180,16 +180,18 @@ theorem movingPullback_smul (t : ℝ) (e : α.val.E) (u : (Σ i, x.curve.X i) �
 
 /-- **At the map of a thickened map, the moving term is the frozen one**: the followed marks are
 the extra marks, which the unfolding leaves where they are, so the moving term is the pullback
-along `x.φ α`. -/
+along `(x.presentation α).φ`. -/
 theorem movingPullback_u (e : α.val.E) :
-    x.movingPullback w α e x.u = α.val.chart.pullback (α.val.perturbation e).val (x.φ α) x.u :=
+    x.movingPullback w α e x.u = α.val.chart.pullback (α.val.perturbation e).val
+        (x.presentation α).φ x.u :=
   CurveChart.Unfolding.movingPullback_of_followedMarks_eq _ (x.followsMarks_u w α)
     (x.followedMarks_u w α) x.u
 
 /-- The image under `x.u` of the `k`-th extra mark of `α` is the image of a point of the
 parametrization of the divisor of `α` that `Divisor.exists_parametrization` chooses. -/
 theorem u_marking_inr_mem_range (k : Fin α.val.r) :
-    ∃ y, α.val.divisor.exists_parametrization.choose.ι y = x.u ((x.marking α).point (.inr k)) := by
+    ∃ y, α.val.divisor.exists_parametrization.choose.ι y = x.u
+        ((x.presentation α).marking.point (.inr k)) := by
   rw [← Set.mem_range, α.val.divisor.exists_parametrization.choose_spec.1]
   exact x.u_marking_inr_mem_carrier α k
 
@@ -199,7 +201,8 @@ variable {x α} in
 that image: if the `k`-th extra mark of `x` and the `k'`-th one of `y` have the same image in
 `M`, the two chosen points agree, since the parametrization is injective. -/
 theorem choose_u_marking_inr_mem_range_eq {y : ThickenedMap Jfam β A} {k k' : Fin α.val.r}
-    (h : x.u ((x.marking α).point (.inr k)) = y.u ((y.marking α).point (.inr k'))) :
+    (h : x.u ((x.presentation α).marking.point (.inr k)) = y.u
+        ((y.presentation α).marking.point (.inr k'))) :
     (x.u_marking_inr_mem_range α k).choose = (y.u_marking_inr_mem_range α k').choose :=
   α.val.divisor.exists_parametrization.choose.ι.isEmbedding.injective <| by
     rw [(x.u_marking_inr_mem_range α k).choose_spec, (y.u_marking_inr_mem_range α k').choose_spec,
@@ -215,11 +218,11 @@ divisor by `u t`, for `t` near `0`. Its derivative at `0`, carried by the differ
 at `x_k`, plus the derivative at `0` of `t ↦ u t x_k`, is tangent to the divisor. -/
 theorem exists_contMDiffAt_continuation_mem_markNbhd (hu : IsSmoothFamily I u) (h0 : u 0 = x.u)
     (k : Fin α.val.r) :
-    ∃ ζ : ℝ → Σ i, x.curve.X i, ζ 0 = (x.marking α).point (.inr k) ∧
+    ∃ ζ : ℝ → Σ i, x.curve.X i, ζ 0 = (x.presentation α).marking.point (.inr k) ∧
       (∀ᶠ t in 𝓝 0, ContMDiffAt 𝓘(ℝ) 𝓘(ℝ, ℂ) ∞ ζ t) ∧
-      (∀ v : ℝ, mfderiv 𝓘(ℝ, ℂ) I (u 0) ((x.marking α).point (.inr k))
+      (∀ v : ℝ, mfderiv 𝓘(ℝ, ℂ) I (u 0) ((x.presentation α).marking.point (.inr k))
           (mfderiv 𝓘(ℝ) 𝓘(ℝ, ℂ) ζ 0 v) +
-          mfderiv 𝓘(ℝ) I (fun t ↦ u t ((x.marking α).point (.inr k))) 0 v ∈
+          mfderiv 𝓘(ℝ) I (fun t ↦ u t ((x.presentation α).marking.point (.inr k))) 0 v ∈
         (mfderiv α.val.divisor.exists_parametrization.choose.J I
           α.val.divisor.exists_parametrization.choose.ι
           (x.u_marking_inr_mem_range α k).choose).range) ∧
@@ -227,7 +230,7 @@ theorem exists_contMDiffAt_continuation_mem_markNbhd (hu : IsSmoothFamily I u) (
   set D := α.val.divisor
   set p := D.exists_parametrization.choose
   have hp : Set.range p.ι = D.carrier := D.exists_parametrization.choose_spec.1
-  set m := (x.marking α).point (.inr k)
+  set m := (x.presentation α).marking.point (.inr k)
   set y₀ := (x.u_marking_inr_mem_range α k).choose
   have hy₀ : p.ι y₀ = x.u m := (x.u_marking_inr_mem_range α k).choose_spec
   -- The intersection point `m` of `x.u` with the divisor continues along the family, by the
@@ -311,7 +314,7 @@ the divisor, and `u t` is close to `x.u` uniformly there by joint continuity, so
 divisor too. These continuations are then the followed marks, by
 `CurveChart.Unfolding.exists_continuousAt_followedMarks_eq`. -/
 theorem exists_continuousAt_followedMarks_eq (hu : IsSmoothFamily I u) (h0 : u 0 = x.u) :
-    ∃ ζ : ℝ → Fin α.val.r → Σ i, x.curve.X i, ζ 0 = (x.marking α).point ∘ Sum.inr ∧
+    ∃ ζ : ℝ → Fin α.val.r → Σ i, x.curve.X i, ζ 0 = (x.presentation α).marking.point ∘ Sum.inr ∧
       ContinuousAt ζ 0 ∧ ∀ᶠ t in 𝓝 0, ∃ h : x.FollowsMarks w α (u t), followedMarks h = ζ t :=
   (w α).exists_continuousAt_followedMarks_eq _ _ fun k ↦
     let ⟨ζ, hζ0, hζs, _, hζ⟩ := x.exists_contMDiffAt_continuation_mem_markNbhd w α hu h0 k

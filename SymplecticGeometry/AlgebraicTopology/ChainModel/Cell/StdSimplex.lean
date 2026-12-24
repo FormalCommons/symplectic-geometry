@@ -31,6 +31,11 @@ vertices `e`, hence piecewise linear (`OrderedTriangulation.isPLMap_of_mapDomain
 takes the image under `e`. The isomorphism need not keep the orders of `ι` and `κ`; an order
 isomorphism `e : ι ≃o κ` gives one through `e.toEquiv`.
 
+The faces of the triangulation of `stdSimplex ι`, the full complex on `ι`, are the nonempty
+subsets of `ι`, as are its strata; `SymplecticGeometry.PLCell.stdSimplexIdxOrderIso ι` is the
+order isomorphism between the two that keeps the set of vertices. Its top element is the set of
+all vertices, the greatest face of the triangulation.
+
 The standard `n`-simplex `SymplecticGeometry.PLCell.simplex n : PLCell.{u}` is the case
 `ι = ULift.{u} (Fin (n + 1))`, in every universe `u`; its lemmas restate those of
 `stdSimplex` with `ULift (Fin (n + 1))` as vertices, and `simplex_dim_top` says that its top stratum
@@ -40,6 +45,8 @@ in `SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Simplex/Basic.lean`.
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.stdSimplex ι`: the standard simplex on `ι`, stratified by its faces.
+* `SymplecticGeometry.PLCell.stdSimplexIdxOrderIso ι`: the faces of the triangulation of the
+  standard simplex are its strata.
 * `SymplecticGeometry.PLCell.stdSimplexCongr e`: the isomorphism of standard simplices along an
   equivalence of vertex types.
 * `SymplecticGeometry.PLCell.simplex n`: the standard `n`-simplex, in any universe.
@@ -170,6 +177,52 @@ its weights is `V`. -/
 theorem stdSimplex_stratum_eq_iff {x : stdSimplex ι} {V : (stdSimplex ι).Idx} :
     (stdSimplex ι).stratum x = V ↔ (Convexity.StdSimplex.weights x).support = V.val :=
   (stdSimplex_stratum x).symm ▸ Subtype.ext_iff
+
+/-! ### The faces of the triangulation -/
+
+variable (ι) in
+/-- The faces of the triangulation of the standard simplex on `ι`, the full complex on `ι`
+(`OrderedTriangulation.stdSimplex_K`), are its nonempty sets of vertices, and so are its strata:
+the order isomorphism between the two that keeps the set of vertices. The faces are stated for
+`OrderedTriangulation.stdSimplex ι`, the form to which `simp` rewrites the triangulation of
+`stdSimplex ι` (`stdSimplex_triangulation`); faces of `(stdSimplex ι).triangulation.K` are
+accepted too. -/
+def stdSimplexIdxOrderIso :
+    @TauCeti.SetLike.Face ι _ _ (OrderedTriangulation.stdSimplex ι).K ≃o (stdSimplex ι).Idx where
+  toEquiv := Equiv.subtypeEquivRight fun σ =>
+    (Iff.of_eq (congrArg (σ ∈ ·) (OrderedTriangulation.stdSimplex_K ι))).trans
+      TauCeti.AbstractSimplicialComplex.mem_top_iff
+  -- Both orders are inclusion of the underlying sets of vertices.
+  map_rel_iff' := Iff.rfl
+
+/-- The stratum of the standard simplex that corresponds to a face of its triangulation has the
+same set of vertices. -/
+@[simp]
+theorem coe_stdSimplexIdxOrderIso_apply
+    (σ : @TauCeti.SetLike.Face ι _ _ (OrderedTriangulation.stdSimplex ι).K) :
+    (stdSimplexIdxOrderIso ι σ).val = σ.val :=
+  (rfl)
+
+/-- The face of the triangulation of the standard simplex that corresponds to a stratum has the
+same set of vertices. -/
+@[simp]
+theorem coe_stdSimplexIdxOrderIso_symm_apply (V : (stdSimplex ι).Idx) :
+    ((stdSimplexIdxOrderIso ι).symm V).val = V.val :=
+  (rfl)
+
+variable (ι) in
+/-- The greatest face of the triangulation of the standard simplex on `ι`, the face that
+corresponds to the top stratum, is the set of all vertices. -/
+theorem coe_stdSimplexIdxOrderIso_symm_top :
+    ((stdSimplexIdxOrderIso ι).symm ⊤).val = (Finset.univ : Finset ι) := by
+  rw [coe_stdSimplexIdxOrderIso_symm_apply, coe_top_stdSimplex]
+
+/-- Every face of the triangulation of the standard simplex lies in the set of all vertices, the
+face that corresponds to the top stratum. -/
+theorem le_stdSimplexIdxOrderIso_symm_top
+    (σ : @TauCeti.SetLike.Face ι _ _ (OrderedTriangulation.stdSimplex ι).K) :
+    σ ≤ (stdSimplexIdxOrderIso ι).symm ⊤ :=
+  (stdSimplexIdxOrderIso ι).le_symm_apply.mpr le_top
 
 /-! ### Isomorphisms along equivalences of vertex types -/
 
@@ -317,6 +370,13 @@ theorem simplex_card_sub_one_lt {n : ℕ} {V : (simplex.{u} n).Idx} (hV : V ≠ 
   rw [Fintype.card_ulift, Fintype.card_fin] at this
   have := V.property.card_pos
   omega
+
+/-- The face of the triangulation of the standard `n`-simplex that corresponds to the top stratum,
+the set of all vertices, has `n + 1` vertices. -/
+theorem card_coe_stdSimplexIdxOrderIso_symm_top_sub_one {n : ℕ} :
+    ((stdSimplexIdxOrderIso _).symm (⊤ : (simplex.{u} n).Idx)).val.card - 1 = n := by
+  rw [coe_stdSimplexIdxOrderIso_symm_apply]
+  exact simplex_dim_top
 
 /-- The stratum of a point of the standard simplex is the support of its weights. -/
 theorem simplex_stratum {n : ℕ} (x : simplex.{u} n) :

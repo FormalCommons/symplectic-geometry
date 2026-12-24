@@ -33,6 +33,10 @@ cylinders of `Sobolev/SphereMarkDeriv.lean`.
 
 ## Main results
 
+* `Floer.ThickenedTrajectory.Variation.hasDerivAt_trivializationAt_segmentCylinderTerm`: the
+  mark term of one datum, read on the cylinder in the trivialization at `γ 0`, as a continuous
+  linear map on `ℝ × ℝ`, vanishes at `0` and has there the derivative given by its mark term in
+  the direction of the motion of the marks.
 * `Floer.ThickenedTrajectory.Variation.hasDerivAt_trivializationAt_cylinderMarkTerms`: the fibre
   coordinate of the family in the trivialization of the tangent bundle of `M` at `γ 0` has at `0`
   the derivative described above, read at `γ 0`; in particular it is differentiable at `0`, which
@@ -99,6 +103,58 @@ namespace Variation
 variable (v : x.Variation) (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
   (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ)
 
+/-- **The derivative of the mark term of one datum on a cylinder, read in a trivialization.** Let
+`v` be a variation of `x`, `α` a datum, `i` a cylinder of the domain and `z` a point of it, and
+`γ τ` the value of `v.u τ` at that point. Read on the cylinder for the target point `γ τ`, and
+composed with the trivialization of the tangent bundle of `M` at `γ 0`, the mark term of
+`v.e τ α` along `v` has at `τ = 0` the derivative given by the mark term of `x.e α` at `γ 0`,
+read on the cylinder, in the direction of the velocity at `0` of the motion of the extra marks of
+`α`; and it vanishes at `τ = 0`. -/
+theorem hasDerivAt_trivializationAt_segmentCylinderTerm (α : A) :
+    HasDerivAt (fun τ ↦ (trivializationAt E (TangentSpace I)
+        (v.u 0 (x.domain.cylinderPoint i z))).continuousLinearMapAt ℝ
+          (v.u τ (x.domain.cylinderPoint i z)) ∘L LinearMap.toContinuousLinearMap
+        (x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦ (x.markTerm w α (v.e τ α)
+          (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z'
+            (v.u τ (x.domain.cylinderPoint i z))).toLinearMap) i z))
+      (LinearMap.toContinuousLinearMap (x.domain.segmentCylinderTerm (x.start_lt_stop α)
+        (fun z' ↦ (x.markTermIn w α (x.e α) z' (v.u 0 (x.domain.cylinderPoint i z))
+          (v.markVelocity α)).toLinearMap) i z) :
+        (ℝ × ℝ) →L[ℝ] TangentSpace I (v.u 0 (x.domain.cylinderPoint i z))) 0 ∧
+    (trivializationAt E (TangentSpace I)
+        (v.u 0 (x.domain.cylinderPoint i z))).continuousLinearMapAt ℝ
+          (v.u 0 (x.domain.cylinderPoint i z)) ∘L LinearMap.toContinuousLinearMap
+        (x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦ (x.markTerm w α (v.e 0 α)
+          (v.u 0) (x.domain.simplexCoord (v.flowLine 0)) z'
+            (v.u 0 (x.domain.cylinderPoint i z))).toLinearMap) i z) = 0 := by
+  set γ : ℝ → M := fun τ ↦ v.u τ (x.domain.cylinderPoint i z)
+  have hγ : MDifferentiableAt 𝓘(ℝ) I γ 0 :=
+    (v.contMDiff_u_apply (x.domain.cylinderPoint i z)).mdifferentiableAt (by simp)
+  by_cases hi : x.domain.cylinders i ∈ x.domain.segmentSet (x.start α) (x.stop α)
+  · obtain ⟨hd, h0⟩ := v.hasDerivAt_markTerm_e w α hγ
+      ⟨(⟨x.domain.cylinders i, hi⟩ : x.domain.segmentSet (x.start α) (x.stop α)),
+        ((Complex.cylinderExp (z.1, (z.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩
+    -- `OnePoint.cylinderExpDeriv z` lands in the tangent space of `OnePoint ℂ` at the point,
+    -- which is `ℂ`; the `show` gives it the type that the composition asks for.
+    have hd' := hd.clm_comp (hasDerivAt_const (0 : ℝ)
+      (show (ℝ × ℝ) →L[ℝ] ℂ from OnePoint.cylinderExpDeriv z))
+    simp only [TrajectoryDomain.segmentCylinderTerm_of_mem _ hi]
+    refine ⟨(hd'.congr_deriv ?_).congr_of_eventuallyEq (Eventually.of_forall fun τ ↦ ?_), ?_⟩
+    · refine ContinuousLinearMap.ext fun Y ↦ ?_
+      simp only [ContinuousLinearMap.comp_zero, add_zero]
+      -- The composite of continuous linear maps applied to `Y` is that of the linear maps,
+      -- which `simp` does not see through the tangent spaces.
+      rfl
+    · refine ContinuousLinearMap.ext fun Y ↦ ?_
+      -- The composite of continuous linear maps applied to `Y` is that of the linear maps,
+      -- which `simp` does not see through the tangent spaces.
+      rfl
+    · refine ContinuousLinearMap.ext fun Y ↦ ?_
+      exact congrArg (fun L : ℂ →L[ℝ] E ↦ L (OnePoint.cylinderExpDeriv z Y)) h0
+  · simp only [TrajectoryDomain.segmentCylinderTerm_of_notMem _ hi, map_zero,
+      ContinuousLinearMap.comp_zero, and_true]
+    exact hasDerivAt_const _ _
+
 /-- **The derivative of the mark terms on a cylinder, read in a trivialization.** Let `v` be a
 variation of `x`, `i` a cylinder of its domain and `z` a point of it, `γ τ` the value of `v.u τ` at
 that point, and `J` the structure of the flow line `x.flowLine i` at `z.1`. Let `T τ` be the sum
@@ -128,8 +184,6 @@ theorem hasDerivAt_trivializationAt_cylinderMarkTerms :
   set γ : ℝ → M := fun τ ↦ v.u τ (x.domain.cylinderPoint i z)
   have hγ : MDifferentiableAt 𝓘(ℝ) I γ 0 :=
     (v.contMDiff_u_apply (x.domain.cylinderPoint i z)).mdifferentiableAt (by simp)
-  set e := trivializationAt E (TangentSpace I) (γ 0)
-  set T : ∀ q : M, TangentSpace I q →L[ℝ] E := fun q ↦ e.continuousLinearMapAt ℝ q
   set J := σ.J ((x.flowLine i).curve z.1)
   -- The structure at `γ τ`, read in the tangent coordinates at `γ 0`, is continuous at `0`.
   have hJc : ContinuousAt (fun τ ↦ ContinuousLinearMap.inCoordinates E (TangentSpace I) E
@@ -138,37 +192,10 @@ theorem hasDerivAt_trivializationAt_cylinderMarkTerms :
   -- The mark terms of each datum read on the cylinder, in the trivialization at `γ 0`: they
   -- vanish at `0`, with the derivative given by the mark terms at `γ 0` in the direction
   -- `v.markVelocity α`.
-  set Dα : A → ℝ → (ℝ × ℝ) →L[ℝ] E := fun α τ ↦ T (γ τ) ∘L LinearMap.toContinuousLinearMap
-    (x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦ (x.markTerm w α (v.e τ α)
-      (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z' (γ τ)).toLinearMap) i z)
   set D'α : A → (ℝ × ℝ) →L[ℝ] TangentSpace I (γ 0) := fun α ↦ LinearMap.toContinuousLinearMap
     (x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
       (x.markTermIn w α (x.e α) z' (γ 0) (v.markVelocity α)).toLinearMap) i z)
-  have hDα (α : A) : HasDerivAt (Dα α) (D'α α) 0 ∧ Dα α 0 = 0 := by
-    by_cases hi : x.domain.cylinders i ∈ x.domain.segmentSet (x.start α) (x.stop α)
-    · obtain ⟨hd, h0⟩ := v.hasDerivAt_markTerm_e w α hγ
-        ⟨(⟨x.domain.cylinders i, hi⟩ : x.domain.segmentSet (x.start α) (x.stop α)),
-          ((Complex.cylinderExp (z.1, (z.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩
-      -- `OnePoint.cylinderExpDeriv z` lands in the tangent space of `OnePoint ℂ` at the point,
-      -- which is `ℂ`; the `show` gives it the type that the composition asks for.
-      have hd' := hd.clm_comp (hasDerivAt_const (0 : ℝ)
-        (show (ℝ × ℝ) →L[ℝ] ℂ from OnePoint.cylinderExpDeriv z))
-      simp only [Dα, D'α, TrajectoryDomain.segmentCylinderTerm_of_mem _ hi]
-      refine ⟨(hd'.congr_deriv ?_).congr_of_eventuallyEq (Eventually.of_forall fun τ ↦ ?_), ?_⟩
-      · refine ContinuousLinearMap.ext fun Y ↦ ?_
-        simp only [ContinuousLinearMap.comp_zero, add_zero]
-        -- The composite of continuous linear maps applied to `Y` is that of the linear maps,
-        -- which `simp` does not see through the tangent spaces.
-        rfl
-      · refine ContinuousLinearMap.ext fun Y ↦ ?_
-        -- The composite of continuous linear maps applied to `Y` is that of the linear maps,
-        -- which `simp` does not see through the tangent spaces.
-        rfl
-      · refine ContinuousLinearMap.ext fun Y ↦ ?_
-        exact congrArg (fun L : ℂ →L[ℝ] E ↦ L (OnePoint.cylinderExpDeriv z Y)) h0
-    · simp only [Dα, D'α, TrajectoryDomain.segmentCylinderTerm_of_notMem _ hi, map_zero,
-        ContinuousLinearMap.comp_zero, and_true]
-      exact hasDerivAt_const _ _
+  have hDα := v.hasDerivAt_trivializationAt_segmentCylinderTerm w i z
   refine (hasDerivAt_trivializationAt_sum_apply_add_apply hγ.continuousAt
     (fun τ ↦ J.toEndomorphism (γ τ)) hJc _ D'α (fun α ↦ (hDα α).1)
     (fun α ↦ (hDα α).2)).congr_deriv ?_

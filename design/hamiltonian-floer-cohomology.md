@@ -1034,7 +1034,7 @@ final theorem does not use them.
    `D'.IsGluingChart Γ' n a S G P …` (which bundles
    `D'.IsParamChart Γ' n a S G P` and `D'.HasChainExitGraphs n a S P …`);
    the broken chain at `τ = 0`; and that `D'` agrees with `D` but for
-   `ρ₀`, `r` and `T` at the boxes `1, …, n`.
+   `ρ₀`, `r` and `T` at the boxes `1, …, n`, and `Γ'` with `Γ` at box `0`.
    The field `a ≤ Real.exp (-T₀)` is not added to `HasChainExitGraphs`:
    the base chart has `a = Real.exp (-T)` and the step gives
    `a' ≤ Real.exp (-T₁)`, so the `min` in `a'` costs nothing.
