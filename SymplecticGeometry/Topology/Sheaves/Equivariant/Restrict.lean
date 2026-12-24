@@ -488,7 +488,7 @@ theorem sheafRestrictInvariantPushforwardHom_comp_invariantPushforwardMap {φ : 
     ((e₂.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).invariantPushforwardι
       (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
       (restrictPreimage_restrictAction_apply q hq U))
-    (instMonoSheafModuleCatInvariantPushforwardι _ _ _)]
+    (mono_invariantPushforwardι _ _ _)]
   simp only [Category.assoc, invariantPushforwardMap_comp_invariantPushforwardι]
   exact (sheafRestrictInvariantPushforwardHom_comp_invariantPushforwardι_assoc e₁ q hq U _).trans
     ((sheafRestrictInvariantPushforwardToPushforward_comp_pushforward_map q hq U hφ).trans
