@@ -134,7 +134,7 @@ theorem chartRead_fiberTransport_normalizationLift (x₀ : PresentedMap Jfam β 
   rw [PartialDiffeomorph.fiberTransport_def,
     (α.val.chart.apply_mk_snd_symm_normalizationLift hσ hzf hzσ).2]
   exact x₀.chartRead_eq_of_chartPoint_eq α
-    (by rw [α.val.chart.incl_normalizationLift (x₀.presentation α).b hzf,
+    (by rw [α.val.chart.incl_normalizationLift_eq_pointOf _ hzf,
         CurveChart.Presentation.chartPoint_apply])
 
 /-- **Disjoint neighbourhoods in the chart of points off the nodes and the marks.** For finitely
@@ -206,7 +206,7 @@ theorem φ_newMarkPoint (k : Fin r') :
 @[simp]
 theorem chartPoint_newMarkPoint (k : Fin r') :
     (x.presentation α).chartPoint (x.newMarkPoint α hy k) = α.val.chart.family.incl (y k) := by
-  rw [CurveChart.Presentation.chartPoint_apply, φ_newMarkPoint,
+  rw [CurveChart.Presentation.chartPoint_apply, CurveChart.pointOf_def, φ_newMarkPoint,
       CurveChart.fibreHomeomorph_mk_fibrePoint]
 
 /-- **The points over new marks can replace the extra marks of a datum**: they are pairwise
@@ -294,7 +294,7 @@ in the total space of the chart of `α` of `x.newMarkingIso α hy z` is
 theorem fibreHomeomorph_mk_newMarkingIso (z : Σ i, x.curve.X i) :
     (α.val.chart.fibreHomeomorph (x.presentation α).b (Quotient.mk _ (x.newMarkingIso α hy z)) :
       α.val.chart.X) = (x.presentation α).chartPoint z := by
-  rw [coe_newMarkingIso, CurveChart.Presentation.chartPoint_apply]
+  rw [coe_newMarkingIso, CurveChart.Presentation.chartPoint_apply, CurveChart.pointOf_def]
 
 end NewMarks
 
@@ -443,7 +443,7 @@ theorem exists_transverse_continuation_chartPoint
   have hz₀Z : z₀ ∈ Z := ⟨hz₀, hzσ⟩
   have hLZ : ∀ z ∈ Z, α.val.chart.family.incl (L z) = (x₀.presentation α).chartPoint z :=
       fun z hz ↦ by
-    rw [hL, α.val.chart.incl_normalizationLift (x₀.presentation α).b hz.1,
+    rw [hL, α.val.chart.incl_normalizationLift_eq_pointOf _ hz.1,
         CurveChart.Presentation.chartPoint_apply]
   -- The continuation on the normalization of `x₀`, over the presented maps whose base lies in
   -- `V`.
