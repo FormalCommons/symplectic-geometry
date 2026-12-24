@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Datum
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIsoDeriv
 import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
+import SymplecticGeometry.Topology.VectorBundle.Coordinates
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import SymplecticGeometry.Geometry.Symplectic.StableMap.NormalizationLift
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
@@ -173,16 +174,9 @@ theorem contMDiff_pullback_tangentBundle (hη : η ∈ c.family.smoothRelativeFo
   have hq' : q ∈ (trivializationAt F (TangentSpace I) q₀).baseSet := by
     rwa [TangentBundle.trivializationAt_baseSet]
   rw [← Trivialization.continuousLinearMapAt_apply_of_mem (R := ℝ) _ hq']
-  -- The right side is `inTangentCoordinatesL` at the same points, applied to `A.tangentHom` after
-  -- the differential of `L`; both sides are then the trivialization at `q₀` applied to the two
-  -- sides of `hvec`, the right one through the composition of continuous linear maps.
-  refine (congrArg ((trivializationAt F (TangentSpace I) q₀).continuousLinearMapAt ℝ q)
-    ((CurveChart.pullback_apply ..).trans
-      ((hy _).trans (congrArg _ (hV.trans hvec.symm))))).trans ?_
-  exact (inTangentCoordinatesL_apply 𝓘(ℝ, ℂ) I z₀ v.proj q₀ q _ _).symm.trans
-    (DFunLike.congr_fun (inTangentCoordinatesL_eq_inCoordinates 𝓘(ℝ, ℂ) I z₀ v.proj q₀ q
-      (A.tangentHom (L v.proj, q) ∘L
-        mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) L v.proj)) _)
+  rw [ContinuousLinearMap.inCoordinates_apply]
+  exact congrArg _ ((CurveChart.pullback_apply ..).trans
+    ((hy _).trans (congrArg _ (hV.trans hvec.symm))))
 
 /-- **The derivative in the marks of the pullback, after the differential of `φ`, is smooth
 jointly in the point of the curve and the target point.** Let `η` be smooth and vanish near the

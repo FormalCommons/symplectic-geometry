@@ -124,7 +124,6 @@ theorem contMDiffAt_inCoordinates_tangentHom_comp
     ContMDiffAt (M' := EQ →L[ℝ] E) IN 𝓘(ℝ, EQ →L[ℝ] E) n
       (fun p ↦ ContinuousLinearMap.inCoordinates EQ (TangentSpace IQ) E (TangentSpace I)
         (zf p₀) (zf p) q₀ (b p).2 (A.tangentHom (b p) ∘L D p)) p₀ := by
-  set Tx := trivializationAt EP (TangentSpace IP) (b p₀).1
   -- The reading of `A` at `b p` in the coordinates at `((b p₀).1, q₀)`, after `D p` in tangent
   -- coordinates.
   have h := (((A.contMDiffOn_inCoordinates (b p₀).1 q₀).contMDiffAt
@@ -133,14 +132,11 @@ theorem contMDiffAt_inCoordinates_tangentHom_comp
   refine h.congr_of_eventuallyEq ?_
   have hb₁ : ContinuousAt (fun p ↦ (b p).1) p₀ := continuousAt_fst.comp hb.continuousAt
   filter_upwards [hb₁.preimage_mem_nhds (chart_source_mem_nhds HP (b p₀).1)] with p hp
+  have hx : (b p).1 ∈ (trivializationAt EP (TangentSpace IP) (b p₀).1).baseSet := by
+    rwa [TangentBundle.trivializationAt_baseSet]
+  rw [ContinuousLinearMap.inCoordinates_comp (z₀ := q₀) (A.tangentHom (b p)) (D p) hx]
   ext v
-  have hx : (b p).1 ∈ Tx.baseSet := by rwa [TangentBundle.trivializationAt_baseSet]
-  set w := (trivializationAt EQ (TangentSpace IQ) (zf p₀)).symmL ℝ (zf p) v
-  have hT : Tx.symmL ℝ (b p).1 (Tx.continuousLinearMapAt ℝ (b p).1 (D p w)) = D p w :=
-    Tx.symmL_continuousLinearMapAt (R := ℝ) hx (D p w)
-  -- Both sides are the trivialization at `q₀` applied to `A (b p) (D p w)`; the right side is
-  -- that by the definitions of `inCoordinates` and `inTangentCoordinates`.
-  exact congrArg _ ((tangentHom_apply A (b p) _).trans (congrArg (A (b p)) hT.symm))
+  exact congrArg _ (tangentHom_apply A (b p) _)
 
 /-- A `Cⁿ` section `A` over `P × M` of the bundle of linear maps `T_x P → T_y M`, at a fixed
 point `x` of `P` and read in the trivialization of the tangent bundle of `M` at `y₀`, is `Cⁿ` on

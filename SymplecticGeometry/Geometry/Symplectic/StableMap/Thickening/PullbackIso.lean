@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Datum
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DeligneMumford
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
+import SymplecticGeometry.Topology.VectorBundle.Coordinates
 
 /-!
 # The pullback of a relative form along an unfolding of a chart
@@ -292,13 +293,8 @@ theorem contMDiffAt_inTangentCoordinatesL_pullback_iso
     refine (CurveChart.pullback_apply ..).trans ?_
     rw [← AuxiliaryIso.coe_toIso (w.iso y)]
     exact (hy _).trans (congrArg (A.tangentHom (L (y, z, q), q)) hV)
-  -- The right side is `inTangentCoordinatesL` at the same points, applied to `A.tangentHom` after
-  -- `D₀`; both sides are then the trivialization at `q₀` applied to `hP`'s two sides, the right
-  -- one through the composition of continuous linear maps.
-  refine (inTangentCoordinatesL_apply ..).trans ((congrArg _ hP).trans ?_)
-  exact (inTangentCoordinatesL_apply 𝓘(ℝ, ℂ) I z₀ z q₀ q _ v).symm.trans
-    (DFunLike.congr_fun (inTangentCoordinatesL_eq_inCoordinates 𝓘(ℝ, ℂ) I z₀ z q₀ q
-      (A.tangentHom (L (y, z, q), q) ∘L D₀ (y, z, q))) v)
+  rw [inTangentCoordinatesL_apply, ContinuousLinearMap.inCoordinates_apply]
+  exact congrArg _ hP
 
 /-- **The pullback along an unfolding is smooth in the marks and the target point.** For every
 point `z` of the normalization of the curve over `b`, the pullback of `η` at `z` along the arrow
