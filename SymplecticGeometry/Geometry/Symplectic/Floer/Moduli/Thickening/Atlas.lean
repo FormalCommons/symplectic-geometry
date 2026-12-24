@@ -233,16 +233,23 @@ theorem kuranishi_act (α : A) (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
     kuranishi A α (act γ c) = α.val.2.ρ (γ α) (kuranishi A α c) := by
   rw [act_apply, kuranishi_smul]
 
+/-- The Kuranishi map of an index `α` of `A` at the class obtained by forgetting the marks of a
+class of marked thickened trajectories is the coordinate `α` of the vectors of the obstruction
+spaces of that class. -/
+@[simp]
+theorem kuranishi_forgetMarks (α : A) {r' : ℕ} (c : markedThickenedModuli σ p q β h 𝔰 A r') :
+    kuranishi A α (forgetMarks r' c) = markedThickenedModuli.obsVector c α := by
+  induction c using Groupoid.IsoClasses.ind with | h x => ?_
+  rw [forgetMarks_mk, kuranishi_mk, markedThickenedModuli.obsVector_mk]
+
 /-- **The graph of a class of marked thickened trajectories lies over its Kuranishi values**: the
 coordinate `α` of the last component of every point of its graph is the Kuranishi map of `α` at
-the class obtained by forgetting the marks. -/
+the class obtained by forgetting the marks (`kuranishi_forgetMarks`,
+`markedThickenedModuli.snd_snd_eq_obsVector_of_mem_graph`). -/
 theorem snd_snd_eq_kuranishi_of_mem_graph (α : A) {r' : ℕ}
     {c : markedThickenedModuli σ p q β h 𝔰 A r'} {z} (hz : z ∈ (markedThickenedModuli.graph c).2) :
     z.2.2 α = kuranishi A α (forgetMarks r' c) := by
-  induction c using Groupoid.IsoClasses.ind with | h x => ?_
-  obtain ⟨d, y, v⟩ := z
-  rw [markedThickenedModuli.graph_mk, MarkedThickenedTrajectory.mem_graph_iff] at hz
-  rw [forgetMarks_mk, kuranishi_mk, hz.2]
+  rw [kuranishi_forgetMarks, markedThickenedModuli.snd_snd_eq_obsVector_of_mem_graph hz]
 
 /-- **The Kuranishi maps are continuous** for the Gromov topology: on the classes of marked
 thickened trajectories, the Kuranishi map of `α` is the coordinate `α` of the last component of
