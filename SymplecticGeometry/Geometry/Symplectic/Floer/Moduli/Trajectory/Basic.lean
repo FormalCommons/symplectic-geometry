@@ -63,7 +63,8 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
 * `SymplecticGeometry.Floer.TrajectoryDomain.zero_mem_specialPoints_cylinders` and
   `SymplecticGeometry.Floer.TrajectoryDomain.infty_mem_specialPoints_cylinders`: `0` and `∞` are
   special points of every cylinder; when all components are cylinders, they are the only ones
-  (`SymplecticGeometry.Floer.TrajectoryDomain.notMem_specialPoints_of_surjective_cylinders`).
+  (`SymplecticGeometry.Floer.TrajectoryDomain.notMem_specialPoints_of_surjective_cylinders`,
+  `SymplecticGeometry.Floer.TrajectoryDomain.specialPoints_of_surjective_cylinders`).
 * `SymplecticGeometry.Floer.TrajectoryDomain.marking_point_zero` and
   `SymplecticGeometry.Floer.TrajectoryDomain.marking_point_one`: `x⁻` is the point `0` of the first
   cylinder and `x⁺` the point `∞` of the last.
@@ -931,6 +932,18 @@ theorem notMem_specialPoints_of_surjective_cylinders (hD : Function.Surjective D
   · match l with
     | 0 => exact h0 (congrArg Sigma.snd ((D.marking_point_zero).symm.trans hl)).symm
     | 1 => exact hinf (congrArg Sigma.snd ((D.marking_point_one).symm.trans hl)).symm
+
+/-- **The special points of a domain all of whose components are cylinders** are the points `0`
+and `∞` of each component. -/
+theorem specialPoints_of_surjective_cylinders (hD : Function.Surjective D.cylinders) (v : D.V) :
+    D.marking.specialPoints v = {((0 : ℂ) : OnePoint ℂ), ∞} := by
+  obtain ⟨i, rfl⟩ := hD v
+  refine Subset.antisymm (fun z hz ↦ ?_) (insert_subset_iff.2
+    ⟨D.zero_mem_specialPoints_cylinders i,
+      singleton_subset_iff.2 (D.infty_mem_specialPoints_cylinders i)⟩)
+  by_contra h
+  simp only [mem_insert_iff, mem_singleton_iff, not_or] at h
+  exact D.notMem_specialPoints_of_surjective_cylinders hD h.1 h.2 hz
 
 /-- **The two sides of a node of the punctured domain are attached to the same cylinder.** If the
 class of a flag point `p` lies in the punctured domain, the components of `p` and of the other flag

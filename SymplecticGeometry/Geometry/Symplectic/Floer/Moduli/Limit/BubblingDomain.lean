@@ -37,6 +37,9 @@ points of coordinates `(s, t)` are none of them. The domain is therefore
   compatibly with `spherePoint`; the punctured domain of the chain maps into it by
   `attachTreesInlPunctured`, whose general API applies as it is, since `chainAttachTrees` is an
   `abbrev`;
+* the special points of the cylinder `i` are `0`, `∞` and the points of coordinates in `Z i`,
+  and those of a component of a tree are its special points in that tree
+  (`specialPoints_chainAttachTreesEquiv_inl`, `specialPoints_chainAttachTreesEquiv_inr`);
 * the mark of `T ⟨i, (s, t)⟩` goes to the point `cylinderPoint i (s, t)`;
 * the images of these maps cover the punctured domain; the image of the chain meets that of a tree
   only at the image of its mark, and the images of two trees are disjoint.
@@ -63,6 +66,8 @@ agree at the marks, and it is `attachTreesLift` read through the order of the po
   `chainAttachTreesEquiv_inr_notMem_range_cylinders`,
   `attachedIndex_chainAttachTreesEquiv_inr`, `attachmentPoint_chainAttachTreesEquiv_inr`: the
   cylinders, and where the trees are attached.
+* `specialPoints_chainAttachTreesEquiv_inl`, `specialPoints_chainAttachTreesEquiv_inr`: the
+  special points of the components.
 * `chainAttachTreesInrPunctured_mk`: the maps of the trees are compatible with `spherePoint`.
 * `chainAttachTreesInrPunctured_mk_marking_point_none`: the mark of the tree glued at
   `⟨i, (s, t)⟩` goes to `cylinderPoint i (s, t)`.
@@ -228,6 +233,39 @@ theorem attachmentPoint_chainAttachTreesEquiv_inr (x : (i : Fin (k + 1)) × Z i)
   rw [chainAttachTreesEquiv_inr_symm]
   exact (chain k).attachmentPoint_attachTrees_inr_of_mem_range (chainAttachPoints Z)
     (chainTrees Z T) a ((cylinders_chain_bijective k).2 _) w
+
+/-! ### The special points -/
+
+/-- **The special points of the cylinder `i`** of the domain of a bubbling limit are its points
+`0` and `∞` and the points `e^{2π(s + i t)}` for `(s, t) ∈ Z i`, at which the trees are glued. -/
+@[simp]
+theorem specialPoints_chainAttachTreesEquiv_inl (i : Fin (k + 1)) :
+    (chainAttachTrees Z T).marking.specialPoints (chainAttachTreesEquiv Z T (.inl i)) =
+      {((0 : ℂ) : OnePoint ℂ), ∞} ∪
+        (fun p ↦ ((Complex.cylinderExp p : ℂ) : OnePoint ℂ)) ''
+          (Z i : Set (ℝ × AddCircle (1 : ℝ))) := by
+  rw [chainAttachTreesEquiv, Equiv.trans_apply, Equiv.sumCongr_apply, Sum.map_inl,
+    specialPoints_attachTrees_inl,
+    (chain k).specialPoints_of_surjective_cylinders (cylinders_chain_bijective k).2]
+  congr 1
+  ext z
+  simp only [mem_preimage, mem_range, chainAttachPoints_point, Sigma.mk.injEq, heq_eq_eq,
+    EmbeddingLike.apply_eq_iff_eq, mem_image, Finset.mem_coe]
+  constructor
+  · rintro ⟨a, h, rfl⟩
+    exact ⟨_, h ▸ ((Fintype.equivFin _).symm a).2.property, rfl⟩
+  · rintro ⟨p, hp, rfl⟩
+    exact ⟨Fintype.equivFin _ ⟨i, p, hp⟩, by rw [Equiv.symm_apply_apply]; exact ⟨rfl, rfl⟩⟩
+
+/-- **The special points of a component of the tree glued at `x`** in the domain of a bubbling
+limit are its special points in `T x`: the mark of `T x` becomes a point of a node. -/
+@[simp]
+theorem specialPoints_chainAttachTreesEquiv_inr (x : (i : Fin (k + 1)) × Z i) (w : (T x).V) :
+    (chainAttachTrees Z T).marking.specialPoints (chainAttachTreesEquiv Z T (.inr ⟨x, w⟩)) =
+      (T x).marking.specialPoints w := by
+  obtain ⟨a, rfl⟩ := (Fintype.equivFin _).symm.surjective x
+  rw [chainAttachTreesEquiv_inr_symm]
+  exact (chain k).specialPoints_attachTrees_inr (chainAttachPoints Z) (chainTrees Z T) a w
 
 /-! ### The glued curves of the trees -/
 
