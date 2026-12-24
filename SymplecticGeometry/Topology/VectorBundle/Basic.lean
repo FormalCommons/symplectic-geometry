@@ -23,6 +23,9 @@ Mathlib's `Mathlib/Topology/VectorBundle/Basic.lean` and Tau Ceti's
   open set (Mathlib's `Bundle.Trivialization.restrOpen`) is linear.
 * `Bundle.Trivialization.inverse_symmL`: for a linear trivialization `e` and a point `b` of its
   base set, the inverse of `e⁻¹_b : F → E b` is `e_b`.
+* `ContinuousAt.continuousLinearMapAt_trivializationAt`: a map into the total space of a vector
+  bundle that is continuous at `x₀` has, in the trivialization at the base point of its value at
+  `x₀`, a fibre coordinate continuous at `x₀`.
 * `Bundle.zeroSection_def`: Mathlib's zero section `Bundle.zeroSection F E` sends `x` to
   `⟨x, 0⟩`, which Mathlib's `zeroSection_proj` and `zeroSection_snd` state only componentwise.
 -/
@@ -76,5 +79,29 @@ theorem inverse_symmL (e : Trivialization F (π F E)) [e.IsLinear R] {b : B}
 end Normed
 
 end Bundle.Trivialization
+
+section ContinuousAt
+
+open Bundle Filter
+
+variable {R X B F : Type*} {E : B → Type*} [NontriviallyNormedField R] [NormedAddCommGroup F]
+  [NormedSpace R F] [TopologicalSpace X] [TopologicalSpace B] [∀ b, AddCommMonoid (E b)]
+  [∀ b, Module R (E b)] [∀ b, TopologicalSpace (E b)] [TopologicalSpace (TotalSpace F E)]
+  [FiberBundle F E] [VectorBundle R F E]
+
+/-- If a map `f` into the total space of a vector bundle is continuous at `x₀`, then its fibre
+coordinate, read by the linear map at `(f x).proj` of the trivialization at `(f x₀).proj`, is
+continuous at `x₀`. -/
+theorem ContinuousAt.continuousLinearMapAt_trivializationAt {f : X → TotalSpace F E} {x₀ : X}
+    (hf : ContinuousAt f x₀) :
+    ContinuousAt (fun x ↦ (trivializationAt F E (f x₀).proj).continuousLinearMapAt R
+      (f x).proj (f x).snd) x₀ := by
+  have h := (FiberBundle.continuousAt_totalSpace _ _).1 hf
+  refine h.2.congr ?_
+  filter_upwards [h.1.preimage_mem_nhds ((trivializationAt F E (f x₀).proj).open_baseSet.mem_nhds
+    (FiberBundle.mem_baseSet_trivializationAt' _))] with x hx
+  exact ((trivializationAt F E (f x₀).proj).continuousLinearMapAt_apply_of_mem (R := R) hx _).symm
+
+end ContinuousAt
 
 end

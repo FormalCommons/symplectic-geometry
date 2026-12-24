@@ -410,7 +410,7 @@ against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
   - for the class `c` of the constant loops of a component, the comparison
     `Floer.LoopCappedOrbit.toDiscCappedOrbit` with the merged
     `DiscCappedOrbit` of `Orbit.lean`, taken with `-chernHomologyHom` and
-    `-closedFormHomologyPeriod ω'` as its Chern and area homomorphisms:
+    `-closedFormSingularHomologyPeriod ω'` as its Chern and area homomorphisms:
     injective, equivariant along `h ↦ -h` on
     `torusClasses c ≤ sphericalClasses M 1`, preserving action and grading,
     and bijective when `M` is path connected; see *Chern numbers and areas
@@ -486,7 +486,7 @@ takes no area or Chern homomorphism as an argument, unlike `Orbit.lean`.
 The convention: in the laws $a(hp)=a(p)+\langle\omega,h\rangle$ and
 $\operatorname{gr}(hp)=\operatorname{gr}(p)+2\langle c_1,h\rangle$ of
 `D7YBY@5`, the pairings on $H_2(M;\mathbb Z)$ are
-`closedFormHomologyPeriod ω'` and `chernHomologyHom`, and the torsor is the
+`closedFormSingularHomologyPeriod ω'` and `chernHomologyHom`, and the torsor is the
 one of `CylinderClass/Torsor.lean`, with the plan's orientation of cylinders.
 Tau Ceti's numbers of spheres, `firstChernHom` and `sphereIntegralHom`, are
 minus these pairings on Hurewicz classes. So the sign change sits only in the
@@ -527,9 +527,9 @@ and action laws on both sides force this map on the groups.
   `freeLoopTorusClassHom_homeomorphEquiv_toHomotopyGroup`, with
   `TauCeti.torusClutchingNumber_comp_squareSwap` for the order of the
   coordinates.
-- **Area.** `action_vadd` adds `TauCeti.closedFormHomologyPeriod ω' h`, the
+- **Area.** `action_vadd` adds `TauCeti.closedFormSingularHomologyPeriod ω' h`, the
   period on $H_2(M;\mathbb Z)$ of `ω` as a closed form `ω'`
-  (`Geometry/Manifold/SmoothSingular/Period.lean`). On the push-forward of
+  (`Geometry/Manifold/SmoothSingular/SingularHomologyPeriod.lean`). On the push-forward of
   the parameter torus along a smooth map it is the integral over the torus,
   `TauCeti.closedFormHomologyPeriod_singularHomologyMap_addCircleProdFundamentalClass`
   (`Geometry/Manifold/SmoothSingular/Torus.lean`). The action is Tau Ceti's
@@ -543,12 +543,12 @@ and action laws on both sides force this map on the groups.
   ordered triangulation of a smooth square are, with
   `TauCeti.closedFormHomologyPeriod_homologyMap_ι_homologyπ`, or through
   the torus lemma above, and fixes its sign there. For `toDiscCappedOrbit`,
-  `closedFormHomologyPeriod_hurewiczIntHom` (on the Hurewicz class of a
+  `closedFormSingularHomologyPeriod_hurewiczIntHom` (on the Hurewicz class of a
   sphere the period is minus Tau Ceti's `sphereIntegralHom`, the same sign
   as for the Chern number, since Tau Ceti identifies both homomorphisms on
   Hurewicz classes through the same square; the issue checks this sign in
   Lean) makes
-  `-closedFormHomologyPeriod ω'` satisfy the hypothesis `harea` of
+  `-closedFormSingularHomologyPeriod ω'` satisfy the hypothesis `harea` of
   `DiscCappedOrbit.action`; Tau Ceti
   `9417c6f053b8` has it only for the area form of the sphere, in private
   lemmas of `Geometry/Manifold/SmoothSingular/FundamentalClass.lean`.
@@ -1769,7 +1769,8 @@ continuous `w` and a graph map, and then apply it twice (to `trajectoryModuli` a
 - `Floer.trajectoryModuli.t2Space` (instance), in `Separation.lean`, which
   imports `TwoMarkings.lean`;
 - `Floer.thickenedModuli.isOpenMap_forgetMarks`, `.secondCountableTopology`,
-  `.tendsto_nhds_iff_exists_marks`, `.t2Space`.
+  `.tendsto_nhds_iff_exists_marks`, in `Thickening/Hausdorff.lean`, and
+  `.t2Space`.
 
 Together these are `F4NH9`; the docstring of `t2Space` carries its
 milestone line, and those of the other theorems say which clause they
