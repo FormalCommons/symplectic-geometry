@@ -351,26 +351,48 @@ choices.
     refining the top end does not change the boundary of a closed stratum
     as a set, so the cylinder of a collared cell is collared by the
     points above.
-  - *Extension of triangulations*, `PLCell.IsCollared.exists_retriangulation`:
-    for a collared cell `X` and a retriangulation of $\partial X$ that is PL
-    for the triangulation of `X` and has the proper closed strata as
-    subcomplexes, there is a retriangulation of `X`, compatible with its
-    strata, that restricts to it on $\partial X$. Subdivide the
-    triangulation of `X` so that the images of the collar and of
-    $\partial X\times\{1\}$ are subcomplexes
-    (these are finite unions of convex cells in barycentric coordinates,
-    since `c` is PL, so
-    `OrderedTriangulation.Retriangulation.exists_isSubdivision_forall_restrictConvexHull_eq`
-    applies to those cells);
-    take a common subdivision $L$ of the restriction of that subdivision to
-    $c(\partial X\times\{1\})$ and of the image of the given one
-    (`OrderedTriangulation.Retriangulation.exists_isSubdivision_isSubdivision`);
-    extend $L$ over the closure of the complement of the collar (Tau Ceti's
-    `Geometry.SimplicialComplex.IsSubdivision.exists_finite_extension`);
-    and triangulate $\partial X\times\Delta^1$ with the given triangulation
-    at $0$ and $L$ at $1$, coning off each prism over its triangulated
-    boundary in order of dimension, and carry it along $c$. This is the
-    inductive step of Pardon's proof.
+  - *Extension of triangulations*,
+    `PLCell.IsCollared.exists_triangulation_extending`. The compatible
+    triangulations of Pardon's proof are PL triangulations of a cell, not
+    `OrderedTriangulation.Retriangulation`s: the latter are linear
+    subdivisions in the cell's barycentric coordinates, and a face
+    identification, an arbitrary PL homeomorphism (`PLCell.Iso`), is
+    simplicial onto one of them only if it is affine on each simplex of
+    the smaller cell's triangulation, which no single triangulation
+    arranges for all the face identifications that saturation supplies. A
+    PL triangulation of `X` is a cell with the same space and strata
+    together with an isomorphism from `X` whose map is the identity: an
+    `OrderedTriangulation` of the space for which the identity is a
+    `OrderedTriangulation.PLHomeomorph` from that of `X`, with the closed
+    strata as subcomplexes. The lemma: for a collared cell `X` and a PL
+    triangulation $T$ of $\partial X$ (the union of the proper closed
+    strata) with those strata as subcomplexes, there is a PL triangulation
+    of `X` that has $\partial X$ as a subcomplex and restricts to $T$ on
+    it. Let $c$ be the collar of $\partial X$. Read in the coordinates of
+    $T\times\Delta^1$ and of `X`, $c$ is PL, so it is affine on each
+    simplex of a finite subdivision $P$ of $T\times\Delta^1$
+    (`TauCeti.IsPLOn.exists_isSubdivision_eqOn`), and, being injective,
+    sends each simplex of $P$ onto a simplex: so $c$ is simplicial from
+    $P$ onto a geometric complex $c(P)$. Subdivide the triangulation of `X`
+    so that each of these finitely many simplices is a union of simplices
+    (Tau Ceti's
+    `Geometry.SimplicialComplex.exists_isSubdivision_convexHull_subset_of_inter_nonempty`);
+    then the image of $c$ and the closure $Q$ of its complement are
+    subcomplexes, meeting in $c(\partial X\times\{1\})$. Take a common
+    subdivision $\tilde L$ of the restrictions of $c(P)$ and of that
+    subdivision to $c(\partial X\times\{1\})$
+    (`Geometry.SimplicialComplex.exists_finite_isSubdivision_isSubdivision`),
+    extend $\tilde L$ over $Q$
+    (`Geometry.SimplicialComplex.IsSubdivision.exists_finite_extension`),
+    and let $L$ be its pullback along $c(\cdot,1)$, a subdivision of the
+    top of $P$. Triangulate $\partial X\times\Delta^1$ with $T$ at $0$ and
+    $L$ at $1$ by coning off the prisms $\sigma\times\Delta^1$, $\sigma$ in
+    $T$, in order of dimension
+    (`Geometry.SimplicialComplex.exists_subdivision_extending`). This
+    complex, mapped by $c$, and the triangulation of $Q$ agree on
+    $c(\partial X\times\{1\})$, where $c$ is simplicial from $L$ onto
+    $\tilde L$; glued there they give the PL triangulation of `X`. This is
+    the inductive step of Pardon's proof.
 - **Why not `TauCeti.PLStructure`.** A `PLStructure` asks that the
   triangulating complex be a combinatorial manifold: every vertex link is
   a combinatorial sphere or ball. Pardon's proofs use the manifold
@@ -395,9 +417,11 @@ choices.
   a subcomplex come from Tau Ceti's theorems on geometric complexes (*What
   there is*), applied to the realization of `K` in `ι → ℝ`, where
   barycentric coordinates live. These are the triangulations that
-  Pardon's proof of Lemma 8.7.7 uses; for the cells of a saturated
-  MF-set, the extension of triangulations over collared cells makes them
-  compatible with all face identifications at once.
+  Pardon's proof of Lemma 8.7.7 uses, and they are wider than the
+  library's linear `OrderedTriangulation.Retriangulation`s; for the cells
+  of a saturated MF-set, the extension of triangulations over collared
+  cells builds them, by induction on dimension, so that all face
+  identifications are simplicial.
 - **Products, and where strict associativity lives.** The product of
   cells `M` and `M'` is `M × M'`, triangulated by
   `AbstractSimplicialComplex.orderedProdLex` on `ι ×ₗ ι'` through
@@ -698,8 +722,8 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
   circle and the standard simplices are collared; the product of two
   collared cells and the cylinder of a collared cell are collared (in
   `ChainModel/Cell/Prod/Collar.lean`).
-- `PLCell.IsCollared.exists_retriangulation`: the extension of a
-  retriangulation of the boundary over a collared cell, as in Decision 3.
+- `PLCell.IsCollared.exists_triangulation_extending`: the extension of a
+  PL triangulation of the boundary over a collared cell, as in Decision 3.
 
 ### `AlgebraicTopology/ChainModel/MFSet.lean`
 
@@ -729,7 +753,8 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
   `MFSet.homologyIsoSingular` (Pardon, Lemma 8.7.7), canonical: it does
   not depend on the morphism from the simplicial MF-set. Its proof
   follows Pardon's, with the compatible triangulations built by
-  induction on dimension from `PLCell.IsCollared.exists_retriangulation`
+  induction on dimension from
+  `PLCell.IsCollared.exists_triangulation_extending`
   (the standard triangulation on the image of the simplicial MF-set),
   and the cylinders of collared cells as the fillers it asks for.
 
