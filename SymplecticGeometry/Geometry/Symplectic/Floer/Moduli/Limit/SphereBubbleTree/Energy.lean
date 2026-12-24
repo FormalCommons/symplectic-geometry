@@ -59,7 +59,7 @@ The readings solve the Floer equation for the data `σ.J (φ p)`, `0`, `0` of
 are uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`. The trees are
 those of `exists_pos_forall_le_exists_strictMono_isBubbleTree_onePoint` along that subsequence.
 To the tree at each point applies the library's
-`IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_parametric`
+`IsNondegenerate.exists_pos_forall_exists_isStable_of_isBubbleTree_parametric`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/GhostLevel.lean`), on the domain
 `ball 0 S` that holds the bubbling points, with root centres `0`, root scales `1`, `w₀ = c₀ = z`.
 Its hypotheses at the root are:
@@ -135,13 +135,13 @@ private theorem exists_pos_forall_exists_bubbleTreeSpheres_of_reading (σ : JHSi
       ∃ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e
           (fun k y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (IsConvergentRoot z) (fun _ ↦ 0)
           (fun _ ↦ 1) z (m z),
-        T.IsBalanced η ∧ ∀ j, (∀ y y', T.v j y = T.v j y') → 2 ≤ (T.Z j).card := by
+        T.IsBalanced η ∧ T.IsStable := by
   -- Data uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`.
   obtain ⟨S, c₀, B, -, hS, hF⟩ :=
     σ.exists_pos_subset_ball_isUniformFloerData_J_comp_closedBall hU hCU hφ he Z
   -- The thresholds of the sum over a tree and of the neck at the root.
   obtain ⟨δa, hδa, hsum⟩ :=
-    σ.isNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_parametric
+    σ.isNondegenerate.exists_pos_forall_exists_isStable_of_isBubbleTree_parametric
       (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
   obtain ⟨δb, hδb, hneck⟩ :=
     σ.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_onePoint (b := φ ∘ p) he
@@ -222,7 +222,7 @@ theorem exists_pos_forall_le_exists_strictMono_isBubbleTree_and_eq_sum_energy_on
         ∃ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J b₀) e
             (fun k y ↦ w (χ k) (equivRealProdCLM.symm y)) (IsConvergentRoot z) (fun _ ↦ 0)
             (fun _ ↦ 1) z (m z),
-          T.IsBalanced η ∧ ∀ j, (∀ y y', T.v j y = T.v j y') → 2 ≤ (T.Z j).card) ∧
+          T.IsBalanced η ∧ T.IsStable) ∧
       (∀ z ∈ Z', z ∈ V' →
         SmoothTwoForm.IsBubbleTree ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J b₀) e η
           (fun k y ↦ w (χ k) (invChart.symm (equivRealProdCLM.symm y))) (fun _ ↦ 0)
@@ -230,7 +230,7 @@ theorem exists_pos_forall_le_exists_strictMono_isBubbleTree_and_eq_sum_energy_on
         ∃ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J b₀) e
             (fun k y ↦ w (χ k) (invChart.symm (equivRealProdCLM.symm y))) (IsConvergentRoot z)
             (fun _ ↦ 0) (fun _ ↦ 1) z (m' z),
-          T.IsBalanced η ∧ ∀ j, (∀ y y', T.v j y = T.v j y') → 2 ≤ (T.Z j).card) := by
+          T.IsBalanced η ∧ T.IsStable) := by
   -- A parametrization of the simplex, smooth on an open set and onto from a compact subset, and
   -- parameters of the structures, converging along a subsequence `ψ₀`.
   obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ :=
@@ -329,7 +329,7 @@ theorem exists_pos_forall_le_exists_strictMono_isBubbleTree_and_eq_sum_energy_sp
         ∃ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J b₀) e
             (fun k y ↦ (x (χ k)).sphereMap (hv (χ k)) (g (χ k) (equivRealProdCLM.symm y)))
             (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m z),
-          T.IsBalanced η ∧ ∀ j, (∀ y y', T.v j y = T.v j y') → 2 ≤ (T.Z j).card) ∧
+          T.IsBalanced η ∧ T.IsStable) ∧
       (∀ z ∈ Z', z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹ →
         SmoothTwoForm.IsBubbleTree ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J b₀) e η
           (fun k y ↦ (x (χ k)).sphereMap (hv (χ k))
@@ -339,7 +339,7 @@ theorem exists_pos_forall_le_exists_strictMono_isBubbleTree_and_eq_sum_energy_sp
             (fun k y ↦ (x (χ k)).sphereMap (hv (χ k))
               (g (χ k) (invChart.symm (equivRealProdCLM.symm y))))
             (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m' z),
-          T.IsBalanced η ∧ ∀ j, (∀ y y', T.v j y = T.v j y') → 2 ≤ (T.Z j).card) := by
+          T.IsBalanced η ∧ T.IsStable) := by
   obtain ⟨hw, hhol, hD, hD', hvint, hvint'⟩ :=
     contMDiff_isPseudoholomorphic_integrableOn_sphereMap_comp hv hg hr1 hr2 hint hint'
   exact σ.exists_pos_forall_le_exists_strictMono_isBubbleTree_and_eq_sum_energy_onePoint he he_inj
