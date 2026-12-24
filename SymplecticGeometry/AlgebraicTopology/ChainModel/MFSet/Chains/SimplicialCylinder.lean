@@ -266,9 +266,9 @@ theorem intChainsLof_face_prism_atZero_top {n : ℕ} (g : simplicial.{u}.Generat
 
 /-- **The face of the prism at the end `1`.** Let `g` be a generator of degree `n` of the standard
 simplicial MF-set, and `σ` a face of the triangulation of its simplex such that `σ × {1}` is a
-stratum of codimension one of the cylinder; then `σ` is the set of all vertices. The face of the
-prism of `g` at `σ × {1}`, on the coefficient of that face applied to the orientation
-`z × [0, 1]` of the prism, is `(-1) ^ n` times the image of `g` under the inclusion
+stratum of codimension one of the cylinder (the proof shows that `σ` is then the set of all
+vertices). The face of the prism of `g` at `σ × {1}`, on the coefficient of that face applied to
+the orientation `z × [0, 1]` of the prism, is `(-1) ^ n` times the image of `g` under the inclusion
 `simplicialCylinderι₁` of the end `1`, on `z`. -/
 theorem intChainsLof_face_prism_atOne {n : ℕ} (g : simplicial.{u}.Generator X n)
     (σ : TauCeti.SetLike.Face (simplex.{u} g.idx.down).triangulation.K)
