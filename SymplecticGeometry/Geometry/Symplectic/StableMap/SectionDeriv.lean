@@ -7,9 +7,14 @@ module
 
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
+public import TauCeti.LinearAlgebra.Complex.LinearPart
+import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Trivialization
+import SymplecticGeometry.Topology.FiberBundle.Basic
+import SymplecticGeometry.Topology.VectorBundle.Coordinates
+import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
@@ -80,10 +85,28 @@ trivialization at a zero is Tau Ceti's `TauCeti.sectionLinearization_eq_symmL_co
   partial derivative by `MDifferentiableAt.hasMFDerivAt_comp_prodMk`. When `Jp p` squares to
   `-1`, `J̇` anticommutes with `Jp (y 0)` (`HasMFDerivAt.apply_mul_eq_neg_mul_apply`).
 
+## Antilinear parts of terms that vanish
+
+* `SymplecticGeometry.StableMap.hasDerivAt_sectionInChart_sum_complexAntilinearPart`: for a
+  family `J t w` of endomorphisms of the tangent spaces of `M` along `u t w`, continuous at `0`
+  in tangent coordinates at `z`, and finitely many families of terms whose readings at `z` in the
+  trivialization at `u 0 z` vanish at `0`, the chart reading at `u 0 z` of the sum of the
+  antilinear parts `½ (L + J t w ∘ L ∘ j w)` of the terms has at `0` the derivative given by the
+  antilinear parts, for `J 0 z`, of their derivatives: the motion of `J` does not enter. The
+  trivialization carries `J t z` to its expression in tangent coordinates
+  (`ContinuousLinearMap.inCoordinates_apply_trivializationAt`), and the antilinear part becomes
+  an operator continuous at `0` (`TauCeti.complexAntilinearPartContinuousLinearMap`) applied to
+  a sum that vanishes at `0` (`HasFDerivWithinAt.clm_apply_of_eq_zero`). It is the sphere
+  counterpart of `SymplecticGeometry.hasDerivAt_trivializationAt_sum_apply_add_apply`, and
+  serves for the extra terms that a thickened operator ([Pardon2016], §10 and Appendix C) adds to
+  the Cauchy–Riemann section on the spheres of a Floer trajectory.
+
 ## References
 
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
   Appendix A.3.
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], §10 and Appendix C, for the thickened operator.
 -/
 
 public section
@@ -602,6 +625,103 @@ theorem sectionDeriv_eq_sectionDeriv_add_smul_mfderiv_comp
   exact hderiv.trans (congrArg (fun X ↦ deriv (sectionInChart q₀ u s₀ z) 0 + X) hextra)
 
 end Parameter
+
+/-- **The derivative of a sum of antilinear parts at a zero.** Let `t ↦ u t z` be continuous at
+`0`, `j w` an endomorphism of the tangent space of the normalization at `w`, and `J t w` an
+endomorphism of the tangent space of `M` at `u t w` whose expression at `z` in the tangent
+coordinates at `u 0 z` is continuous at `0`. Let `L k t w` be finitely many families of maps from
+the tangent space at `w` to that of `M` at `u t w`, such that at `z`, read in the trivialization of
+the tangent bundle of `M` at `u 0 z`, each `L k t z` vanishes at `t = 0` and has there the
+derivative `S k`. Then the chart reading at `u 0 z` of the family of sums over `k` of the
+antilinear parts `½ (L k t w + J t w ∘ L k t w ∘ j w)` has at `0` the derivative: the sum of the
+antilinear parts of the `S k` for `j z` and `J 0 z`. Since the terms vanish at `0`, the motion of
+`J` does not enter. -/
+theorem hasDerivAt_sectionInChart_sum_complexAntilinearPart {κ : Type*} [Fintype κ]
+    (hu : ContinuousAt (fun t ↦ u t z) 0)
+    (j : ∀ w : Σ i, C i, TangentSpace 𝓘(ℝ, ℂ) w.2 →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) w.2)
+    (J : ∀ t w, TangentSpace I (u t w) →L[ℝ] TangentSpace I (u t w))
+    (hJ : ContinuousAt (fun t ↦ ContinuousLinearMap.inCoordinates E' (TangentSpace I) E'
+      (TangentSpace I) (u 0 z) (u t z) (u 0 z) (u t z) (J t z)) 0)
+    (L : κ → ∀ t w, TangentSpace 𝓘(ℝ, ℂ) w.2 →ₗ[ℝ] TangentSpace I (u t w))
+    (S : κ → TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I (u 0 z))
+    (hL : ∀ k, HasDerivAt (fun t ↦
+      ((trivializationAt E' (TangentSpace I) (u 0 z)).continuousLinearMapAt ℝ (u t z) ∘L
+        LinearMap.toContinuousLinearMap (L k t z) : ℂ →L[ℝ] E'))
+      (LinearMap.toContinuousLinearMap (S k) : ℂ →L[ℝ] E') 0)
+    (hL0 : ∀ k, ((trivializationAt E' (TangentSpace I) (u 0 z)).continuousLinearMapAt ℝ (u 0 z) ∘L
+        LinearMap.toContinuousLinearMap (L k 0 z) : ℂ →L[ℝ] E') = 0) :
+    HasDerivAt (sectionInChart (u 0 z) u (fun t w ↦ LinearMap.toContinuousLinearMap
+        (∑ k, complexAntilinearPart (j w) (J t w).toLinearMap (L k t w))) z)
+      (LinearMap.toContinuousLinearMap
+        (∑ k, complexAntilinearPart (j z) (J 0 z).toLinearMap (S k)) : ℂ →L[ℝ] E') 0 := by
+  set e := trivializationAt E' (TangentSpace I) (u 0 z)
+  set T : ∀ q : M, TangentSpace I q →L[ℝ] E' := fun q ↦ e.continuousLinearMapAt ℝ q
+  -- The structure read in the tangent coordinates at `u 0 z`.
+  set Jc : ℝ → E' →L[ℝ] E' := fun t ↦ ContinuousLinearMap.inCoordinates E' (TangentSpace I) E'
+    (TangentSpace I) (u 0 z) (u t z) (u 0 z) (u t z) (J t z)
+  set jc : ℂ →L[ℝ] ℂ := LinearMap.toContinuousLinearMap (j z)
+  -- The antilinear part for `jc` and `Jc t`, as a family of operators continuous at `0`.
+  set K : ℝ → (ℂ →L[ℝ] E') →L[ℝ] ℂ →L[ℝ] E' := fun t ↦
+    complexAntilinearPartContinuousLinearMap jc (Jc t)
+  have hK : ContinuousAt K 0 := continuousAt_const.complexAntilinearPartContinuousLinearMap hJ
+  -- The sum of the terms read in the trivialization at `u 0 z`.
+  set D : ℝ → ℂ →L[ℝ] E' := fun t ↦ ∑ k, T (u t z) ∘L LinearMap.toContinuousLinearMap (L k t z)
+  have hD : HasDerivAt D (∑ k, (LinearMap.toContinuousLinearMap (S k) : ℂ →L[ℝ] E')) 0 :=
+    HasDerivAt.fun_sum (u := Finset.univ) fun k _ ↦ hL k
+  have hD0 : D 0 = 0 := Finset.sum_eq_zero fun k _ ↦ hL0 k
+  have hKD : HasDerivAt (fun t ↦ K t (D t))
+      (K 0 (∑ k, (LinearMap.toContinuousLinearMap (S k) : ℂ →L[ℝ] E'))) 0 := by
+    have h := hasFDerivWithinAt_univ.1
+      (hD.hasFDerivAt.hasFDerivWithinAt.clm_apply_of_eq_zero hK.continuousWithinAt hD0)
+    simpa using h.hasDerivAt
+  -- On the base set, the trivialization carries the antilinear part for `J t z` to that for
+  -- `Jc t`.
+  have hα (t : ℝ) (ht : u t z ∈ e.baseSet)
+      (F : TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I (u t z)) (y : TangentSpace 𝓘(ℝ, ℂ) z.2) :
+      T (u t z) (complexAntilinearPart (j z) (J t z).toLinearMap F y) =
+        K t (T (u t z) ∘L LinearMap.toContinuousLinearMap F) y := by
+    have hc (v : TangentSpace I (u t z)) : Jc t (T (u t z) v) = T (u t z) (J t z v) := by
+      have h := ContinuousLinearMap.inCoordinates_apply_trivializationAt ht ht (J t z) v
+      rw [← e.continuousLinearMapAt_apply_of_mem ℝ ht, ← e.continuousLinearMapAt_apply_of_mem ℝ ht]
+        at h
+      exact h
+    refine Eq.trans ?_ ((complexAntilinearPartContinuousLinearMap_apply_apply jc (Jc t)
+      (T (u t z) ∘L LinearMap.toContinuousLinearMap F) y).trans
+      (complexAntilinearPart_apply _ _ _ y)).symm
+    rw [complexAntilinearPart_apply, map_smul, map_add, ContinuousLinearMap.coe_coe, ← hc]
+    -- `T (u t z) ∘L LinearMap.toContinuousLinearMap F` sends `y` to `T (u t z) (F y)`; the
+    -- tangent spaces, which are `ℂ` and `E'`, hide this from `simp` and `rw`.
+    rfl
+  refine (hKD.congr_deriv ?_).congr_of_eventuallyEq ?_
+  · -- At `u 0 z`, the trivialization at `u 0 z` is the identity.
+    have hT (v : TangentSpace I (u 0 z)) : T (u 0 z) v = v :=
+      continuousLinearMapAt_trivializationAt_self (u 0 z) v
+    refine ContinuousLinearMap.ext fun (y : TangentSpace 𝓘(ℝ, ℂ) z.2) ↦ ?_
+    have key (k : κ) : K 0 (LinearMap.toContinuousLinearMap (S k)) y =
+        complexAntilinearPart (j z) (J 0 z).toLinearMap (S k) y := by
+      have e1 : (LinearMap.toContinuousLinearMap (S k) : ℂ →L[ℝ] E') =
+          T (u 0 z) ∘L LinearMap.toContinuousLinearMap (S k) :=
+        ContinuousLinearMap.ext fun y ↦ (hT _).symm
+      rw [e1]
+      exact (hα 0 (FiberBundle.mem_baseSet_trivializationAt' (u 0 z)) (S k) y).symm.trans (hT _)
+    rw [map_sum]
+    refine (map_sum (ContinuousLinearMap.apply ℝ E' (E' := ℂ) y) _ Finset.univ).trans ?_
+    refine (Finset.sum_congr rfl fun k _ ↦ key k).trans ?_
+    -- `LinearMap.toContinuousLinearMap F y` is `F y`, and the sum is read on tangent spaces.
+    exact (LinearMap.sum_apply _ _ _).symm
+  · filter_upwards [sectionInChart_eventuallyEq_continuousLinearMapAt_comp_self (s := fun t w ↦
+      LinearMap.toContinuousLinearMap
+        (∑ k, complexAntilinearPart (j w) (J t w).toLinearMap (L k t w))) hu,
+      hu.eventually_mem_baseSet_trivializationAt E' (TangentSpace I)] with t h ht
+    rw [h]
+    refine ContinuousLinearMap.ext fun (y : TangentSpace 𝓘(ℝ, ℂ) z.2) ↦ ?_
+    refine (ContinuousLinearMap.comp_apply _ _ _).trans ?_
+    simp only [D, map_sum]
+    refine Eq.trans ?_ (map_sum (ContinuousLinearMap.apply ℝ E' (E' := ℂ) y) _ Finset.univ).symm
+    refine (congrArg (T (u t z))
+      (map_sum (ContinuousLinearMap.apply ℝ E' (E' := ℂ) y) _ Finset.univ)).trans ?_
+    refine (map_sum (T (u t z)) _ _).trans ?_
+    exact Finset.sum_congr rfl fun k _ ↦ hα t ht _ y
 
 end SectionDeriv
 
