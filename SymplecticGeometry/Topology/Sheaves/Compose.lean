@@ -872,6 +872,8 @@ theorem pullbackCompIsoOfEq_inv_app_comp_pullback_map_pullbackSheafComposeIso_ho
           (pullbackSheafComposeIso G f).inv.app ((pullback A g).obj F) := by
   rw [← cancel_mono ((pullbackSheafComposeIso G f).hom.app _), Category.assoc, Category.assoc,
     Category.assoc, Iso.inv_hom_id_app, pullbackSheafComposeIso_hom_app_of_comp_eq]
+  -- `erw`: the identity left over is at `(pullback A f ⋙ sheafCompose _ G).obj (g^* F)`, which
+  -- `Category.comp_id` matches only after unfolding `Functor.comp_obj`
   erw [Category.comp_id]
 
 /-- The comparison morphism `(𝟙 X)^* (G ∘ F) ⟶ G ∘ (𝟙 X)^* F` along the identity of `X`, followed

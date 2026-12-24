@@ -240,6 +240,9 @@ theorem regZeroSetSliceOrientationIso_trans_hom_eq :
           _).symm.toLinearMap) ≫
       (internalHom.mapIso (baseChangeOrientationModuleCrossEquiv k ((α : ↥(K \ J)) → E α)
         ((α : ↥(J \ I)) → E α)).toModuleIso.op).hom) _ _ _ (hN.trans ?_) hC
+  -- the composite law gives the precomposition and the twist by the cross identification as two
+  -- steps, `hΦ` as one twist by their composite: `sheafCompose_comp` does not apply, since the
+  -- target of `pre` and the source of the twist agree only by unfolding `ihom`
   rfl
 
 end TauCeti.ImplicitAtlasWithBoundary
