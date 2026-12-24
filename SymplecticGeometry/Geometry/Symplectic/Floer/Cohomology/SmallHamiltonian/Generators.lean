@@ -39,7 +39,8 @@ and describes the generators of the Floer complex of `H` for small `ε`:
   solution whose loop lies in `c` is then a constant solution. So for small `ε > 0` the capped
   solutions of `c` are empty when `c` contains no constant loop, and, when `c` contains the
   constant loops at the points of a path component `M₀` of `M`, they are `Crit(f|_{M₀}) × Γ_c`,
-  for the group `Γ_c = torusClasses c`.
+  for the group `Γ_c = torusClasses c`, since the constant loops at two points lie in one class
+  exactly when the points are joined by a path (`ZerothHomotopy.mk_const_eq_mk_const_iff`).
 * **Grading.** For a symplectic `ω` and small `ε > 0`, the capped orbit of `(x, h)` has grading
   `ind_x(f) + 2 c₁(h)`, for `c₁ = chernHomologyHom`, from the normalization
   `SymplecticGeometry.Floer.DiscCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex`
@@ -80,8 +81,12 @@ In the namespace `SymplecticGeometry.Floer.SmallHamiltonian`:
   (contractible) `1`-periodic orbits are the constant loops at the critical points.
 * `exists_pos_forall_isEmpty`: for small `ε > 0` a class of loops without constant loops has no
   capped solutions.
-* `cappedOrbit_injective`, `exists_pos_forall_bijective_cappedOrbit`: the capped solutions of a
-  class `c` are `Crit(f|_{M₀}) × Γ_c` for small `ε > 0`.
+* `cappedOrbit_injective`, `exists_pos_forall_bijective_cappedOrbit`: for small `ε > 0`, the
+  capped solutions of a class `c` are the pairs of a critical point whose constant loop lies in
+  `c` and a torus class of `c`.
+* `exists_pos_forall_bijective_cappedOrbit_pathComponent`: for small `ε > 0`, the capped
+  solutions of a class `c` that holds the constant loops at the points of a path component `M₀`
+  are `Crit(f|_{M₀}) × Γ_c`.
 * `exists_pos_forall_grading_cappedOrbit`: the capped orbit of `(x, h)` has grading
   `ind_x(f) + 2 c₁(h)`.
 
@@ -342,9 +347,9 @@ There is `ε₀ > 0` such that for `0 < ε ≤ ε₀` and `H t = ε f`, for any 
 class `c` of loops, the map sending a critical point `x` of `f` whose constant loop lies in `c`
 and a torus class `h` of `c` to the capped orbit
 `SymplecticGeometry.Floer.SmallHamiltonian.cappedOrbit` of `(x, h)` is a bijection onto the capped
-solutions `LoopCappedOrbit R H c`. When `c` contains the constant loops at the points of a path
-component `M₀` of `M`, these critical points are those of `f` that lie in `M₀`; when `c`
-contains no constant loop, there are none. -/
+solutions `LoopCappedOrbit R H c`. When `c` contains no constant loop, there are no such
+critical points; `exists_pos_forall_bijective_cappedOrbit_pathComponent` describes them when `c`
+is the class of a constant loop. -/
 theorem exists_pos_forall_bijective_cappedOrbit (hω : ω.IsNondegenerate)
     (hf : ContMDiff I 𝓘(ℝ) 2 f) :
     ∃ ε₀ > (0 : ℝ), ∀ ε (hε : 0 < ε), ε ≤ ε₀ → ∀ {Ham : ℝ → M → ℝ} (hHε : ∀ t, Ham t = ε • f)
@@ -364,6 +369,34 @@ theorem exists_pos_forall_bijective_cappedOrbit (hω : ω.IsNondegenerate)
   rw [← hh]
   dsimp only
   rw [vadd_cappedOrbit, add_zero]
+
+/-- **The capped solutions of a small multiple of a function in the class of constant loops of
+a path component.** Let `ω` be a nondegenerate two-form on a compact boundaryless manifold `M`
+and `f` a `C²` function. There is `ε₀ > 0` such that for `0 < ε ≤ ε₀` and `H t = ε f`, for any
+reference loops `R` and any point `m` of `M`, the map sending a critical point `x` of `f` in the
+path component of `m` and a torus class `h` of the class `c` of the constant loop at `m` to the
+capped orbit `SymplecticGeometry.Floer.SmallHamiltonian.cappedOrbit` of `(x, h)` is a bijection
+onto the capped solutions `LoopCappedOrbit R H c`. -/
+theorem exists_pos_forall_bijective_cappedOrbit_pathComponent (hω : ω.IsNondegenerate)
+    (hf : ContMDiff I 𝓘(ℝ) 2 f) :
+    ∃ ε₀ > (0 : ℝ), ∀ ε (hε : 0 < ε), ε ≤ ε₀ → ∀ {Ham : ℝ → M → ℝ} (hHε : ∀ t, Ham t = ε • f)
+      (R : ReferenceLoops I ω) (m : M),
+      Function.Bijective fun p : {x : criticalPoints I f // (x : M) ∈ pathComponent m} ×
+            torusClasses (ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m)) ↦
+        cappedOrbit R hω hε.ne' hHε
+          ⟨p.1.val, ZerothHomotopy.mk_const_eq_mk_const_iff.2
+            (mem_pathComponent_iff.1 p.1.property).symm⟩
+          p.2 := by
+  obtain ⟨ε₀, hε₀, hbij⟩ := exists_pos_forall_bijective_cappedOrbit hω hf
+  refine ⟨ε₀, hε₀, fun ε hε hεle Ham hHε R m ↦ ?_⟩
+  let e : {x : criticalPoints I f // (x : M) ∈ pathComponent m} ≃
+      {x : criticalPoints I f //
+        ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) (x : M)) =
+          ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m)} :=
+    Equiv.subtypeEquivRight fun _ ↦ mem_pathComponent_iff.trans
+      ⟨fun h ↦ ZerothHomotopy.mk_const_eq_mk_const_iff.2 h.symm,
+        fun h ↦ (ZerothHomotopy.mk_const_eq_mk_const_iff.1 h).symm⟩
+  exact (hbij ε hε hεle hHε R _).comp (e.prodCongr (Equiv.refl _)).bijective
 
 end CappedOrbit
 

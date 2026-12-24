@@ -31,6 +31,8 @@ so exactly one class contains a constant map.
 
 * `ZerothHomotopy.containsConst_mk_iff`: the class of `f` contains a constant map exactly when `f`
   is null-homotopic.
+* `ZerothHomotopy.mk_const_eq_mk_const_iff`: for a nonempty `Y`, the constant maps at `x` and `y`
+  lie in one path component of `C(Y, X)` exactly when `x` and `y` are joined by a path in `X`.
 * `ZerothHomotopy.ContainsConst.eq`, `ZerothHomotopy.containsConst_iff_eq_mk_const`,
   `ZerothHomotopy.existsUnique_containsConst`: on a path-connected space, the classes of the
   constant maps are one class, and it is the only one that contains a constant map.
@@ -65,6 +67,15 @@ theorem containsConst_mk_iff [LocallyCompactPair Y X] {f : C(Y, X)} :
     (mk f).ContainsConst ↔ f.Nullhomotopic := by
   simp only [containsConst_iff, mk_eq_mk_iff, ← homotopic_iff_joined, Nullhomotopic]
   exact exists_congr fun _ ↦ ⟨fun h ↦ h.symm, fun h ↦ h.symm⟩
+
+/-- For a nonempty `Y`, the constant maps at `x` and `y` lie in one path component of `C(Y, X)`
+exactly when `x` and `y` are joined by a path in `X`. -/
+theorem mk_const_eq_mk_const_iff [Nonempty Y] {x y : X} :
+    mk (const Y x) = mk (const Y y) ↔ Joined x y := by
+  rw [mk_eq_mk_iff]
+  refine ⟨fun h ↦ ?_, fun h ↦ h.map continuous_const'⟩
+  obtain ⟨y₀⟩ := ‹Nonempty Y›
+  simpa using h.map (continuous_eval_const y₀)
 
 /-- **On a path-connected space, the constant maps form one class**: two path components of
 `C(Y, X)` that contain a constant map are equal. -/
