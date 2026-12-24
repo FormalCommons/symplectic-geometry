@@ -5,7 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoVertex
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Basic
+import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoVertex
 
 /-!
 # A small family of cells representing every cell
