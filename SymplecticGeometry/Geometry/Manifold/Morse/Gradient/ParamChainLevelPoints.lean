@@ -56,6 +56,12 @@ one to the other (`Flow.exitTime_preimage_Ici_apply_flow`).
   `BoxChainData.IsGluingTower.IsBrokenChain.exit_last_mem_orbit`: the entrance and exit
   points of the broken chain lie on the orbits of `(D.B 0).read (y₀, 0)`, of the points `x j` and
   of `(D.B n).read (0, v₀)`.
+* `BoxChainData.IsGluingTower.IsBrokenChain.entrance_mem_stableSet`,
+  `BoxChainData.IsGluingTower.IsBrokenChain.exit_mem_unstableSet`,
+  `BoxChainData.IsGluingTower.IsBrokenChain.c_le_entrance`,
+  `BoxChainData.IsGluingTower.IsBrokenChain.exit_le_c`: the broken chain enters each box on the
+  stable set of its critical point and leaves it on the unstable set, so the level of that
+  critical point lies between those of the exit and entrance points.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq`:
   the point on the level of `z` of the broken trajectory recorded by the broken chain is `z`, for
   every point `z` of the orbits of the broken chain or critical point of its boxes with
@@ -216,6 +222,34 @@ theorem exit_last_mem_orbit :
     ((P (0, s, v₀)).2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).orbit ((D.B n).read (0, v₀)) :=
   hb.exit_last_eq ▸ Flow.mem_orbit_self _ _
 
+/-- The broken chain enters each box `j ≤ n` on the stable set of its critical point
+`D.c (j + 1)`. -/
+theorem entrance_mem_stableSet (j : Fin (n + 1)) :
+    ((P (0, s, v₀)).2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) :=
+  ((ht.isGluingChart.isParamChart.eq_zero_iff 0
+    (fun _ _ ↦ ⟨le_rfl, ht.isGluingChart.isParamChart.pos.le⟩) s hb.s_mem v₀
+      hb.v₀_mem_closedBall j).1 rfl).1
+
+/-- The broken chain leaves each box `j ≤ n` on the unstable set of its critical point
+`D.c (j + 1)`. -/
+theorem exit_mem_unstableSet (j : Fin (n + 1)) :
+    ((P (0, s, v₀)).2.2 j).2 ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) :=
+  ((ht.isGluingChart.isParamChart.eq_zero_iff 0
+    (fun _ _ ↦ ⟨le_rfl, ht.isGluingChart.isParamChart.pos.le⟩) s hb.s_mem v₀
+      hb.v₀_mem_closedBall j).1 rfl).2
+
+/-- The level of the critical point `D.c (j + 1)` of box `j ≤ n` is at most that of the entrance
+point of the broken chain into that box. -/
+theorem c_le_entrance (j : Fin (n + 1)) : f (D.c (j + 1)) ≤ f ((P (0, s, v₀)).2.2 j).1 :=
+  Flow.le_of_mem_stableSet_of_antitone (hb.entrance_mem_stableSet j)
+    hf.continuous.continuousAt (antitone_negGradientFlow g hf _)
+
+/-- The level of the exit point of the broken chain from box `j ≤ n` is at most that of the
+critical point `D.c (j + 1)` of that box. -/
+theorem exit_le_c (j : Fin (n + 1)) : f ((P (0, s, v₀)).2.2 j).2 ≤ f (D.c (j + 1)) :=
+  Flow.le_of_mem_unstableSet_of_antitone (hb.exit_mem_unstableSet j)
+    hf.continuous.continuousAt (antitone_negGradientFlow g hf _)
+
 end IsGluingTower.IsBrokenChain
 
 variable {D}
@@ -314,15 +348,8 @@ theorem IsGluingTower.brokenTrajectoryTransitTime_chainLevelPoints_entrance_exit
       ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv)
       (D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p)) (f ((P (0, s, v₀)).2.2 j).1)
       (f ((P (0, s, v₀)).2.2 j).2) = ⊤ := by
-  -- Piece `j` of the chain at parameter `0` enters on the stable set of `D.c (j + 1)` and leaves
-  -- on its unstable set.
-  obtain ⟨hes, hos⟩ := (ht.isGluingChart.isParamChart.eq_zero_iff 0
-    (fun _ _ ↦ ⟨le_rfl, ht.isGluingChart.isParamChart.pos.le⟩) s hb.s_mem v₀
-      hb.v₀_mem_closedBall j).1 rfl
-  have hce := Flow.le_of_mem_stableSet_of_antitone hes hf.continuous.continuousAt
-    (antitone_negGradientFlow g hf _)
-  have hoc := Flow.le_of_mem_unstableSet_of_antitone hos hf.continuous.continuousAt
-    (antitone_negGradientFlow g hf _)
+  have hce := hb.c_le_entrance j
+  have hoc := hb.exit_le_c j
   refine (Flow.brokenTrajectoryTransitTime_eq_top_iff hf.continuous
     (fun _ ↦ strictAnti_negGradientFlow g hf)
     (subset_closure_range_domRestrict_preimage isOpen_Ioo hb.dense)
@@ -352,15 +379,10 @@ theorem IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq
   set φ := negGradientFlow g hf
   have hu := hb.mem_brokenTrajectorySpace
   have hdense := hb.dense
-  -- Piece `j` of the chain at parameter `0` enters on the stable set of `D.c (j + 1)` and leaves
-  -- on its unstable set.
-  obtain ⟨hes, hos⟩ := (ht.isGluingChart.isParamChart.eq_zero_iff 0
-    (fun _ _ ↦ ⟨le_rfl, ht.isGluingChart.isParamChart.pos.le⟩) s hb.s_mem v₀
-      hb.v₀_mem_closedBall j).1 rfl
-  have hce := Flow.le_of_mem_stableSet_of_antitone hes hf.continuous.continuousAt
-    (antitone_negGradientFlow g hf _)
-  have hoc := Flow.le_of_mem_unstableSet_of_antitone hos hf.continuous.continuousAt
-    (antitone_negGradientFlow g hf _)
+  have hes := hb.entrance_mem_stableSet j
+  have hos := hb.exit_mem_unstableSet j
+  have hce := hb.c_le_entrance j
+  have hoc := hb.exit_le_c j
   have hfix : ∀ t, φ t q' = q' := (forall_negGradientFlow_eq_self_iff g hf).2 hq'c
   have hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y) :=
     fun _ ↦ strictAnti_negGradientFlow g hf
@@ -425,16 +447,15 @@ theorem IsGluingTower.brokenTrajectoryTransitTime_chainLevelPoints_exit_entrance
       (f ((P (0, s, v₀)).2.2 j.succ).1) = ENNReal.ofReal τ := by
   set φ := negGradientFlow g hf
   -- The exit point from box `j` lies on the orbit of `x j`, which the flow moves.
-  obtain ⟨t', ht'⟩ := ht.exists_eq_negGradientFlow j.isLt
+  obtain ⟨t', ht'⟩ := (Flow.mem_orbit_iff _).1 (hb.exit_castSucc_mem_orbit j)
   have hmove : StrictAnti fun t ↦ f (φ t ((P (0, s, v₀)).2.2 j.castSucc).2) := by
     refine strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf
       (hb.c_ne j j.isLt) ?_
-    rw [hb.exit_eq j, ht']
+    rw [← ht']
     exact Flow.isInvariant_unstableSet_inter_stableSet φ _ _ t'
       ⟨hb.x_mem_unstableSet j j.isLt, Flow.mem_stableSet.2 (hb.tendsto_x j j.isLt)⟩
   rw [← hτe, Flow.brokenTrajectoryTransitTime_def,
-    IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq hb
-      (Or.inr (Or.inl ⟨j, j.isLt, hb.exit_castSucc_mem_orbit j⟩)) ho]
+    IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_exit_eq hb j.castSucc ho]
   exact Flow.exitTime_preimage_Ici_apply_flow hmove τ
 
 end BoxChainData
