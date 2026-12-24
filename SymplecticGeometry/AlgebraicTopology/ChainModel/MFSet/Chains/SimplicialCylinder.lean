@@ -34,6 +34,17 @@ that of the incidence of the cylinder from `⊤ × Δ¹` to `⊤ × {0}`
 `∂(z × I) = ∂z × I + (-1) ^ n (z × 1 - z × 0)` of a prism, which Pardon uses in the proof of
 [Pardon2016, Lemma 8.7.7].
 
+The face of the prism at the end `1` is the image of `g` under the inclusion
+`SymplecticGeometry.MFSet.simplicialCylinderι₁` of the end `1`, with the sign `(-1) ^ n`
+(`SymplecticGeometry.MFSet.intChainsLof_face_prism_atOne`): the term `z × 1` of the same
+boundary. The strata `σ × {1}` of the cylinder are indexed by the faces `σ` of the triangulation
+of `Δᵏ`, and only the set of all vertices gives a stratum of codimension one
+(`PLCell.coe_eq_univ_of_card_face_simplex_eq`). The sign comes from the incidence of the cylinder
+from `⊤ × Δ¹` to `σ × {1}` (`PLCell.orientationEquiv_cylinderFaceAtOneIso_incidence_atOne`), read
+on the standard simplex through `PLCell.cylinderFaceAtOneSimplexIso`, an increasing relabelling of
+vertices that keeps the standard generator
+(`PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation_top`).
+
 ## Main definitions
 
 * `SymplecticGeometry.MFSet.Generator.prism`: the prism of a generator of `simplicial`.
@@ -48,6 +59,9 @@ that of the incidence of the cylinder from `⊤ × Δ¹` to `⊤ × {0}`
 * `SymplecticGeometry.MFSet.faceCoeff_cyl_atZero_top`: the coefficient of that face.
 * `SymplecticGeometry.MFSet.intChainsLof_face_prism_atZero_top`: the face of the prism at the
   end `0`, with its coefficient, as a chain.
+* `SymplecticGeometry.MFSet.Generator.face_prism_atOne_univ`,
+  `SymplecticGeometry.MFSet.faceCoeff_cyl_atOne_univ`,
+  `SymplecticGeometry.MFSet.intChainsLof_face_prism_atOne`: the same at the end `1`.
 
 ## References
 
