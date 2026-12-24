@@ -245,8 +245,8 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
                     ∀ p (hp : p ∈ Q),
                       (G ⟨(0, p), left_mem_Icc.2 (Real.exp_pos _).le, hp⟩ : ℝ × X) = (0, p)) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  obtain ⟨Φ, hsum, hchart, hfwd, -⟩ := exists_flowBoxEstimates_comp_negGradientFlow_comp_symm g
-    hf hc hind hind' B
+  obtain ⟨Φ, hsum, hchart, hflow, hfwd, -⟩ := exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
+    g hf hc hind hind' B
   -- The points of `Φ` in a small box are those of the flow on `M`, read back through the chart.
   replace hchart : ∀ᶠ δ in 𝓝[>] 0, ∀ t : ℝ,
       ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
@@ -264,7 +264,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
     B.eventually_exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs
       hc.mem_criticalPoints
   have hcorr := B.eventually_exists_continuousOn_sub_and_abs_le_of_mem_boxGluingPairs
-  filter_upwards [hev, hchart, hsum, hlev, hcorr] with δ ⟨hbox, hΦs, hΦ₁⟩ hδ hδsum hδlev
+  filter_upwards [hflow, hev, hchart, hsum, hlev, hcorr] with δ hbox ⟨hΦs, hΦ₁⟩ hδ hδsum hδlev
     hδcorr ρ₀ hρ₀ hρ₀δ X _ Q γ hγ hγr hγc
   have hΦ := hbox.isBoxSemiflow
   have hcont := hbox.continuousOn
