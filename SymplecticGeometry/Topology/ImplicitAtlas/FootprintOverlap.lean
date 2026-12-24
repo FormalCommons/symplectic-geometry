@@ -45,7 +45,8 @@ Since `φ_J` takes its values in `V_J`, the preimage of `V_I ∩ V_J` in `Z_J` i
   `invariantPushforwardPullbackCompIso`: `surjective_regZeroSetOverlapFootprint`,
   `isOpenMap_regZeroSetOverlapFootprint` and
   `exists_restrictAction_eq_of_regZeroSetOverlapFootprint_eq`. The surjectivity of the
-  restriction `Finset.restrict₂MonoidHom Γ h : Γ_J →* Γ_I` is `Finset.surjective_restrict₂`.
+  restriction `Finset.restrict₂MonoidHom Γ h : Γ_J →* Γ_I` is
+  `Finset.surjective_restrict₂MonoidHom`, in `SymplecticGeometry.Algebra.Group.Pi.Finset`.
 
 ## References
 
@@ -152,21 +153,6 @@ theorem isOpenMap_regZeroSetSliceFootprint {I J : Finset A} (h : I ⊆ J) :
   refine ⟨x, by rw [Set.mem_preimage, hxc]; exact hc, Subtype.ext ?_⟩
   rw [coe_regZeroSetSliceFootprint_apply, hxc]
   exact hcy
-
-/-- Two points of `Z_I` with the same footprint differ by an element of `Γ_I`, by the axiom that
-the fibres of the footprint maps are orbits. -/
-theorem exists_restrictAction_eq_of_regZeroSetFootprint_eq {I : Finset A}
-    {x y : 𝒜.regZeroSet I} (hxy : 𝒜.regZeroSetFootprint I x = 𝒜.regZeroSetFootprint I y) :
-    ∃ g : (α : I) → Γ α, restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I)
-      (𝒜.regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I) g x = y := by
-  have hxy' := congrArg Subtype.val hxy
-  rw [ImplicitAtlas.Core.coe_regZeroSetFootprint_apply,
-    ImplicitAtlas.Core.coe_regZeroSetFootprint_apply] at hxy'
-  obtain ⟨g, -, hg⟩ := (𝒜.footprintMap_eq_footprintMap_iff (Finset.empty_subset I) _ _).1
-    (𝒜.baseHomeomorph.injective hxy')
-  refine ⟨g, Subtype.ext (Subtype.ext ?_)⟩
-  rw [restrictAction_apply_coe, ImplicitAtlas.Core.coe_regLocusAct_apply]
-  exact hg
 
 /-- For `I ⊆ J`, every point of `Z_I` whose footprint lies in `V_J` is a value of the footprint
 map `ψ_IJ : W_IJ → Z_I`. -/
