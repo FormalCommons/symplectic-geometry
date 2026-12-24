@@ -209,8 +209,15 @@ def simplicialGenerator (σ : (TopCat.toSSet.obj X) _⦋n⦌) : simplicial.{u}.G
   map := (X.toSSetObjEquiv _ σ).comp
     ((PLCell.simplexHomeomorphToTop n).trans Homeomorph.ulift).toContinuousMap
 
+/-- The generator of a singular `n`-simplex has the index `n`. -/
+@[simp]
+theorem simplicialGenerator_idx (σ : (TopCat.toSSet.obj X) _⦋n⦌) :
+    (simplicialGenerator σ).idx = ⟨n⟩ :=
+  (rfl)
+
 /-- The map of the generator of a singular simplex `σ` is `σ`, read through the homeomorphism
 with Mathlib's topological simplex. -/
+@[simp]
 theorem simplicialGenerator_map_apply (σ : (TopCat.toSSet.obj X) _⦋n⦌)
     (x : PLCell.simplex.{u} n) :
     (simplicialGenerator σ).map x =
@@ -237,12 +244,34 @@ def simplicialGeneratorEquiv :
 
 /-- The inverse of `SymplecticGeometry.MFSet.simplicialGeneratorEquiv` sends a singular simplex
 to its generator. -/
+@[simp]
 theorem simplicialGeneratorEquiv_symm_apply (σ : (TopCat.toSSet.obj X) _⦋n⦌) :
     (simplicialGeneratorEquiv X n).symm σ = simplicialGenerator σ :=
   (rfl)
 
+/-- `SymplecticGeometry.MFSet.simplicialGeneratorEquiv` sends a generator `g` to the singular
+simplex whose value at a point `x` of Mathlib's topological simplex is the value of the map of `g`
+at the point of the standard simplex that corresponds to `x`, through the inverse of
+`PLCell.simplexHomeomorphToTop` and the isomorphism `eqToHom` of cells along
+`SymplecticGeometry.MFSet.simplicial_generator_idx`. -/
+theorem simplicialGeneratorEquiv_apply (g : simplicial.{u}.Generator X n)
+    (x : Convexity.StdSimplex ℝ (Fin (n + 1))) :
+    X.toSSetObjEquiv _ (simplicialGeneratorEquiv X n g) x =
+      g.map (ConcreteCategory.hom
+        (eqToHom (congrArg simplicial.cell (simplicial_generator_idx g).symm))
+        ((PLCell.simplexHomeomorphToTop n).symm ⟨x⟩)) := by
+  (rfl)
+
+/-- `SymplecticGeometry.MFSet.simplicialGeneratorEquiv` sends the generator of a singular simplex
+to the simplex. -/
+@[simp]
+theorem simplicialGeneratorEquiv_simplicialGenerator (σ : (TopCat.toSSet.obj X) _⦋n⦌) :
+    simplicialGeneratorEquiv X n (simplicialGenerator σ) = σ :=
+  (simplicialGeneratorEquiv X n).apply_symm_apply σ
+
 /-- The image of the generator of a singular simplex under a continuous map is the generator of
 the image of the simplex. -/
+@[simp]
 theorem simplicialGenerator_postcomp {Y : TopCat.{u}} (f : X ⟶ Y)
     (σ : (TopCat.toSSet.obj X) _⦋n⦌) :
     (simplicialGenerator σ).postcomp f.hom =
@@ -350,6 +379,7 @@ def simplicialChainsToSingular (n : ℕ) :
 /-- The map from the chains of the standard simplicial MF-set to the singular chains sends
 `r ⊗ k • e` in the summand of a generator `g`, where `e` is the standard generator, to `k` times
 the singular simplex of `g` with coefficient `r`. -/
+@[simp]
 theorem simplicialChainsToSingular_chainsLof_tmul (g : simplicial.{u}.Generator X n) (r : R)
     (z : (simplicial.cell g.idx).orientation ⊤) :
     (simplicialChainsToSingular X R n).hom (chainsLof R g (r ⊗ₜ z)) =
@@ -370,6 +400,7 @@ def singularToSimplicialChains (n : ℕ) :
 /-- The map from the singular chains to the chains of the standard simplicial MF-set sends a
 singular simplex with coefficient `r` to `r` times the standard generator in the summand of its
 generator. -/
+@[simp]
 theorem singularToSimplicialChains_simplexChain (σ : (TopCat.toSSet.obj X) _⦋n⦌) (r : R) :
     (singularToSimplicialChains X R n).hom (simplexChain σ r) =
       chainsLof R (simplicialGenerator σ) (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) :=
@@ -443,19 +474,20 @@ its orientation module goes to the simplex with coefficient `1`.
 The MF-set, the space and the ring are in one universe `u`, the one of Tau Ceti's
 `TauCeti.singularChains`: then the chains `MFSet.chains`, in `ModuleCat.{max u u u} R`, and the
 singular chains are complexes in the same category, with no `ULift`. -/
-@[expose]
 def simplicialChainsIso : simplicial.{u}.chains X R ≅ (singularChains R).obj X :=
   (HomologicalComplex.Hom.isoOfComponents (fun n => (simplicialChainsXIso X R n).symm)
     (by rintro _ n rfl; exact singularToSimplicialChains_comp_d R n)).symm
 
 /-- The component in degree `n` of the isomorphism of the chains of the standard simplicial
 MF-set with the singular chains. -/
+@[simp]
 theorem simplicialChainsIso_hom_f (n : ℕ) :
     (simplicialChainsIso X R).hom.f n = simplicialChainsToSingular X R n :=
   (rfl)
 
 /-- The component in degree `n` of the inverse of the isomorphism of the chains of the standard
 simplicial MF-set with the singular chains. -/
+@[simp]
 theorem simplicialChainsIso_inv_f (n : ℕ) :
     (simplicialChainsIso X R).inv.f n = singularToSimplicialChains X R n :=
   (rfl)
@@ -489,6 +521,21 @@ theorem chainsMap_comp_simplicialChainsIso_hom {Y : TopCat.{u}} (f : X ⟶ Y) :
 def simplicialChainsNatIso : chainsFunctor simplicial.{u} R ≅ singularChains R :=
   NatIso.ofComponents (fun X => simplicialChainsIso X R)
     fun f => chainsMap_comp_simplicialChainsIso_hom R f
+
+/-- The component at a space `X` of the natural isomorphism of the chains of the standard
+simplicial MF-set with the singular chains is `SymplecticGeometry.MFSet.simplicialChainsIso`. -/
+@[simp]
+theorem simplicialChainsNatIso_hom_app (X : TopCat.{u}) :
+    (simplicialChainsNatIso R).hom.app X = (simplicialChainsIso X R).hom :=
+  (rfl)
+
+/-- The component at a space `X` of the inverse of the natural isomorphism of the chains of the
+standard simplicial MF-set with the singular chains is the inverse of
+`SymplecticGeometry.MFSet.simplicialChainsIso`. -/
+@[simp]
+theorem simplicialChainsNatIso_inv_app (X : TopCat.{u}) :
+    (simplicialChainsNatIso R).inv.app X = (simplicialChainsIso X R).inv :=
+  (rfl)
 
 end Singular
 
