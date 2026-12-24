@@ -116,7 +116,11 @@ for every `A` (`ThickenedMap.finite_aut_ofStableMap`): it is trivial when `A` is
 `x` only its smooth nodal map, its parameter and the vanishing of its `∂bar`: it is the case of
 a stable map of `SymplecticGeometry.StableMap.ThickenedMap.ofDelbarEqZero`, which builds the
 thickened map with vector `0` from these, as for a presented map whose perturbation terms vanish
-(`SymplecticGeometry.StableMap.PresentedMap.delbar_eq_zero_of_perturbation_eq_zero`).
+(`SymplecticGeometry.StableMap.PresentedMap.delbar_eq_zero_of_perturbation_eq_zero`). Both
+extend the presented maps `SymplecticGeometry.StableMap.PresentedMap.ofStableMap` and
+`SymplecticGeometry.StableMap.PresentedMap.ofDelbarEqZero`, with vector `0` and any presentations
+of the curve in the charts of the data, which need no transversality; the thickened equation is
+proved there, once.
 
 The perturbations take values in all real linear maps from the tangent spaces of the fibres to
 `TM`, not only in the antilinear ones. So a datum does not depend on an almost complex structure
@@ -303,6 +307,98 @@ theorem delbar_eq_zero_of_perturbation_eq_zero (x : PresentedMap Jfam β A)
   simp only [hx, ZeroMemClass.coe_zero, CurveChart.pullback_zero, map_zero,
     Finset.sum_const_zero, add_zero] at h
   exact ContinuousLinearMap.coe_injective h
+
+/-- **The presented map with vector `0`** of a smooth nodal map `u` whose `∂bar` vanishes for the
+structure at a parameter `p` (`hu`), for a finite set `A` of data: the parameter `p`, the curve
+and the map of `u`, the vector `0` at each datum, and a presentation `d α` of the curve in the
+chart of each datum `α`. The thickened equation is `hu`, since the perturbation of `0`
+vanishes. -/
+-- Exposed, as `ThickenedMap.restrict` is, so that the curve of the presented map is that of `u`
+-- in the types of its fields.
+@[expose] def ofDelbarEqZero (u : SmoothNodalMap I M g n β) (p : P)
+    (hu : ∀ z, delbar (Jfam p) u.u z = 0) (A : Finset (Datum I M g n))
+    (d : ∀ α : A, α.val.chart.Presentation u.curve) : PresentedMap Jfam β A where
+  toSmoothNodalMap := u
+  p := p
+  e _ := 0
+  presentation := d
+  delbar_add_sum_eq_zero z := by
+    simp only [map_zero, ZeroMemClass.coe_zero, CurveChart.pullback_zero, Finset.sum_const_zero,
+      add_zero, hu z, ContinuousLinearMap.toLinearMap_zero]
+
+section OfDelbarEqZero
+
+variable (u : SmoothNodalMap I M g n β) (p : P) (hu : ∀ z, delbar (Jfam p) u.u z = 0)
+  (A : Finset (Datum I M g n)) (d : ∀ α : A, α.val.chart.Presentation u.curve)
+
+@[simp]
+theorem ofDelbarEqZero_toSmoothNodalMap : (ofDelbarEqZero u p hu A d).toSmoothNodalMap = u :=
+  (rfl)
+
+theorem ofDelbarEqZero_curve : (ofDelbarEqZero u p hu A d).curve = u.curve :=
+  (rfl)
+
+@[simp]
+theorem ofDelbarEqZero_u : (ofDelbarEqZero u p hu A d).u = u.u :=
+  (rfl)
+
+@[simp]
+theorem ofDelbarEqZero_p : (ofDelbarEqZero u p hu A d).p = p :=
+  (rfl)
+
+/-- The vectors of the presented map with vector `0` vanish. -/
+@[simp]
+theorem ofDelbarEqZero_e (α : A) : (ofDelbarEqZero u p hu A d).e α = 0 :=
+  (rfl)
+
+/-- The presentation of the curve at a datum `α` is `d α`. -/
+@[simp]
+theorem ofDelbarEqZero_presentation (α : A) : (ofDelbarEqZero u p hu A d).presentation α = d α :=
+  (rfl)
+
+end OfDelbarEqZero
+
+/-- **The presented map of a stable map** `x` with a presentation `d α` of its curve in the chart
+of each datum `α` of a finite set `A`: the parameter, the curve and the map of `x`, these
+presentations, and the vector `0` at each datum. It is `ofDelbarEqZero` for the smooth nodal map
+and the parameter of `x`: the thickened equation is the pseudoholomorphy of `x`. -/
+-- Exposed, as `ofDelbarEqZero` is, so that the curve of the presented map is that of `x` in the
+-- types of its fields.
+@[expose] def ofStableMap (x : StableMap Jfam g n β) (A : Finset (Datum I M g n))
+    (d : ∀ α : A, α.val.chart.Presentation x.curve) : PresentedMap Jfam β A :=
+  ofDelbarEqZero x.toSmoothNodalMap x.p x.isPrestableMap.delbar_eq_zero A d
+
+section OfStableMap
+
+variable (x : StableMap Jfam g n β) (A : Finset (Datum I M g n))
+  (d : ∀ α : A, α.val.chart.Presentation x.curve)
+
+@[simp]
+theorem ofStableMap_toSmoothNodalMap : (ofStableMap x A d).toSmoothNodalMap = x.toSmoothNodalMap :=
+  (rfl)
+
+theorem ofStableMap_curve : (ofStableMap x A d).curve = x.curve :=
+  (rfl)
+
+@[simp]
+theorem ofStableMap_u : (ofStableMap x A d).u = x.u :=
+  (rfl)
+
+@[simp]
+theorem ofStableMap_p : (ofStableMap x A d).p = x.p :=
+  (rfl)
+
+/-- The vectors of the presented map of a stable map vanish. -/
+@[simp]
+theorem ofStableMap_e (α : A) : (ofStableMap x A d).e α = 0 :=
+  (rfl)
+
+/-- The presentation of the curve at a datum `α` is `d α`. -/
+@[simp]
+theorem ofStableMap_presentation (α : A) : (ofStableMap x A d).presentation α = d α :=
+  (rfl)
+
+end OfStableMap
 
 end PresentedMap
 
@@ -1132,7 +1228,7 @@ transversally (`hT`): the parameter `p`, the curve and the map of `u`, the vecto
 datum, and at each datum `α` of `A` a marking `m' α` of the curve by the marks of `u` and the
 points that `u` sends into the divisor of `α` (`hm₁`, `hm₂`), a point `b α` of the base of the
 chart of `α`, and an isomorphism `φ α` from the curve marked by `m' α` to the fibre over `b α`.
-The thickened equation is `hu`, since the perturbation of `0` vanishes. -/
+It extends the presented map `PresentedMap.ofDelbarEqZero` of these presentations. -/
 -- Exposed, as `ThickenedMap.restrict` is, so that the curve of the thickened map is that of `u`
 -- in the types of its fields.
 @[expose] def ofDelbarEqZero (u : SmoothNodalMap I M g n β) (p : P)
@@ -1144,15 +1240,9 @@ The thickened equation is `hu`, since the perturbation of `0` vanishes. -/
     (b : ∀ α : A, α.val.chart.B)
     (φ : ∀ α : A, AuxiliaryIso 𝓘(ℂ) ∞ (m' α) (α.val.chart.fibre (b α)).marking) :
     ThickenedMap Jfam β A where
-  toSmoothNodalMap := u
-  p := p
-  e _ := 0
+  toPresentedMap := PresentedMap.ofDelbarEqZero u p hu A fun α ↦ ⟨m' α, hm₁ α, b α, φ α⟩
   isTransverse := hT
-  presentation α := ⟨m' α, hm₁ α, b α, φ α⟩
   range_marking_point_inr := hm₂
-  delbar_add_sum_eq_zero z := by
-    simp only [map_zero, ZeroMemClass.coe_zero, CurveChart.pullback_zero, Finset.sum_const_zero,
-      add_zero, hu z, ContinuousLinearMap.toLinearMap_zero]
 
 section OfDelbarEqZero
 
@@ -1163,6 +1253,13 @@ variable (u : SmoothNodalMap I M g n β) (p : P) (hu : ∀ z, delbar (Jfam p) u.
   (hm₂ : ∀ α, Set.range (fun k ↦ (m' α).point (.inr k)) = transversePoints u.u α.val.divisor)
   (b : ∀ α : A, α.val.chart.B)
   (φ : ∀ α : A, AuxiliaryIso 𝓘(ℂ) ∞ (m' α) (α.val.chart.fibre (b α)).marking)
+
+/-- The thickened map with vector `0` extends the presented map with vector `0` of its
+presentations. -/
+theorem ofDelbarEqZero_toPresentedMap :
+    (ofDelbarEqZero u p hu A hT m' hm₁ hm₂ b φ).toPresentedMap =
+      PresentedMap.ofDelbarEqZero u p hu A fun α ↦ ⟨m' α, hm₁ α, b α, φ α⟩ :=
+  (rfl)
 
 @[simp]
 theorem ofDelbarEqZero_toSmoothNodalMap :
@@ -1199,8 +1296,8 @@ meets transversally (`hT`): the parameter, the curve and the map of `x`, the vec
 datum, and at each datum `α` of `A` a marking `m' α` of the curve by the marks of `x` and the
 points that `x` sends into the divisor of `α` (`hm₁`, `hm₂`), a point `b α` of the base of the
 chart of `α`, and an isomorphism `φ α` from the curve marked by `m' α` to the fibre over `b α`.
-It is `ofDelbarEqZero` for the smooth nodal map and the parameter of `x`: the thickened equation
-is the pseudoholomorphy of `x`, since the perturbation of `0` vanishes. -/
+It extends the presented map `PresentedMap.ofStableMap` of these presentations, so it is
+`ofDelbarEqZero` for the smooth nodal map and the parameter of `x`. -/
 -- Exposed, as `ThickenedMap.restrict` is, so that the curve of the thickened map is that of `x`
 -- in the types of its fields, and its restrictions are thickened maps of `x` by `rfl`.
 @[expose] def ofStableMap (x : StableMap Jfam g n β) (A : Finset (Datum I M g n))
@@ -1210,8 +1307,10 @@ is the pseudoholomorphy of `x`, since the perturbation of `0` vanishes. -/
     (hm₂ : ∀ α, Set.range (fun k ↦ (m' α).point (.inr k)) = transversePoints x.u α.val.divisor)
     (b : ∀ α : A, α.val.chart.B)
     (φ : ∀ α : A, AuxiliaryIso 𝓘(ℂ) ∞ (m' α) (α.val.chart.fibre (b α)).marking) :
-    ThickenedMap Jfam β A :=
-  ofDelbarEqZero x.toSmoothNodalMap x.p x.isPrestableMap.delbar_eq_zero A hT m' hm₁ hm₂ b φ
+    ThickenedMap Jfam β A where
+  toPresentedMap := PresentedMap.ofStableMap x A fun α ↦ ⟨m' α, hm₁ α, b α, φ α⟩
+  isTransverse := hT
+  range_marking_point_inr := hm₂
 
 section OfStableMap
 
@@ -1222,6 +1321,13 @@ variable (x : StableMap Jfam g n β) (A : Finset (Datum I M g n))
   (hm₂ : ∀ α, Set.range (fun k ↦ (m' α).point (.inr k)) = transversePoints x.u α.val.divisor)
   (b : ∀ α : A, α.val.chart.B)
   (φ : ∀ α : A, AuxiliaryIso 𝓘(ℂ) ∞ (m' α) (α.val.chart.fibre (b α)).marking)
+
+/-- The thickened map of a stable map extends the presented map of the stable map with its
+presentations. -/
+theorem ofStableMap_toPresentedMap :
+    (ofStableMap x A hT m' hm₁ hm₂ b φ).toPresentedMap =
+      PresentedMap.ofStableMap x A fun α ↦ ⟨m' α, hm₁ α, b α, φ α⟩ :=
+  (rfl)
 
 @[simp]
 theorem ofStableMap_toSmoothNodalMap :
