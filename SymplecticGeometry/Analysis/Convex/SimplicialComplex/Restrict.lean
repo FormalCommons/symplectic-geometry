@@ -13,9 +13,10 @@ import TauCeti.Analysis.Convex.SimplicialComplex.Carrier
 /-!
 # Restrictions of geometric simplicial complexes to subcomplexes and images
 
-Two facts about Tau Ceti's `Geometry.SimplicialComplex.restrictConvexHull`, the simplices of a
-geometric complex whose closed simplices lie in a given set, that Mathlib and Tau Ceti do not
-state.
+Facts about Tau Ceti's `Geometry.SimplicialComplex.restrictConvexHull`, the simplices of a
+geometric complex whose closed simplices lie in a given set, and its
+`Geometry.SimplicialComplex.restrict`, the simplices whose vertices lie in a given set, that
+Mathlib and Tau Ceti do not state.
 
 ## Main results
 
@@ -24,6 +25,9 @@ state.
   restricted to the image of `B`, is the image of the restriction to `B`.
 * `Geometry.SimplicialComplex.restrictConvexHull_space_of_le`: restricting a complex to the
   underlying space of a subcomplex gives that subcomplex back.
+* `Geometry.SimplicialComplex.restrict_eq_restrict_of_space_inter_subset`: a complex that
+  restricts to `L` on `|L|` restricts as `L` does on every set whose points in the complex
+  lie in `|L|`.
 -/
 
 public section
@@ -31,6 +35,25 @@ public section
 open Set
 
 namespace Geometry.SimplicialComplex
+
+section Restrict
+
+variable {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
+  {K L : SimplicialComplex 𝕜 E} {B : Set E}
+
+/-- If `K` restricts to `L` on `|L|`, then on every set `B` with `|K| ∩ B ⊆ |L|` it restricts
+as `L` does. -/
+theorem restrict_eq_restrict_of_space_inter_subset (hKL : K.restrict L.space = L)
+    (hB : K.space ∩ B ⊆ L.space) : K.restrict B = L.restrict B := by
+  ext s
+  simp only [mem_restrict_faces]
+  refine ⟨fun ⟨hs, hsB⟩ => ⟨?_, hsB⟩, fun ⟨hs, hsB⟩ => ⟨?_, hsB⟩⟩
+  · rw [← hKL]
+    exact mem_restrict_faces.2 ⟨hs, fun x hx => hB ⟨K.subset_space hs hx, hsB hx⟩⟩
+  · rw [← hKL] at hs
+    exact (mem_restrict_faces.1 hs).1
+
+end Restrict
 
 section Map
 
