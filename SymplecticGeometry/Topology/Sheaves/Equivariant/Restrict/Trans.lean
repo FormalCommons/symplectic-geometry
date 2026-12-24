@@ -100,6 +100,10 @@ theorem sheafRestrictInvariantPushforwardIso_trans :
     Opens.eqToHom_sheafRestrict_obj_obj_obj'_apply]
   erw [Opens.sheafRestrict_map_hom_app,
     coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardIso_hom_app_apply]
+  simp only [Opens.eqToHom_sheafRestrict_obj_obj_obj'_apply]
+  erw [Sheaf.pushforwardObjObjIso_hom_def, coe_invariantPushforwardObjEquiv_map_apply]
+  erw [CategoryTheory.id_apply]
+  rw [NatTrans.naturality_apply]
   trace_state
   sorry
 
