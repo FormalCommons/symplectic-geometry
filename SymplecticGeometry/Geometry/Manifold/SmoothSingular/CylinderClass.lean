@@ -14,7 +14,6 @@ public import SymplecticGeometry.Geometry.Manifold.SmoothSingular.SingularHomolo
 public import TauCeti.Geometry.Manifold.SmoothSingular.Period
 import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.Basic
 import SymplecticGeometry.Geometry.Manifold.SmoothSingular.Rectangle
-import SymplecticGeometry.Geometry.Symplectic.Floer.Cap.Cylinder
 import SymplecticGeometry.Topology.Homotopy.AddCircle
 import TauCeti.Geometry.Manifold.SmoothApprox.Basic
 import TauCeti.Topology.Homotopy.Homotopic.Homotopy
