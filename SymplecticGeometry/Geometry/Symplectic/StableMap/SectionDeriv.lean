@@ -44,7 +44,9 @@ the unit tangent vector of `ℝ` at `0`. Its properties:
   (`TauCeti.sectionLinearization_add`, `TauCeti.sectionLinearization_smul`, from
   `SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization`), since the reading of
   the family in a chart is its fibre coordinate in the preferred trivialization
-  (`SymplecticGeometry.StableMap.trivializationAt_snd_eventuallyEq_sectionInChart`);
+  (`SymplecticGeometry.StableMap.trivializationAt_snd_eventuallyEq_sectionInChart`). The reading
+  itself is linear in the family at each time, as the continuous linear map
+  `SymplecticGeometry.StableMap.sectionInChartₗ` applied to `s t z`;
 * `SymplecticGeometry.StableMap.sectionDeriv_congr_of_eventuallyEq`: it depends only on the
   germ of the family at `t = 0`;
 * `SymplecticGeometry.StableMap.isComplexAntilinear_sectionDeriv`: at a zero, if the `s t z` are
@@ -153,23 +155,42 @@ theorem sectionInChart_apply (y : M) (u : ℝ → (Σ i, C i) → M)
     sectionInChart y u s z t v = mfderiv I 𝓘(ℝ, E') (extChartAt I y) (u t z) (s t z v) :=
   (rfl)
 
+/-- The chart reading of a family of sections at the point `z` and the time `t`, as a continuous
+linear map of the section: a map `T_z C →L[ℝ] T_{u t z} M` followed by the derivative at `u t z`
+of the extended chart of `M` at `y`. Applied to `s t z`, it is `sectionInChart y u s z t`
+(`StableMap.sectionInChartₗ_apply`). -/
+def sectionInChartₗ (y : M) (u : ℝ → (Σ i, C i) → M) (z : Σ i, C i) (t : ℝ) :
+    (TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u t z)) →L[ℝ] ℂ →L[ℝ] E' :=
+  ContinuousLinearMap.compL ℝ ℂ E' E' (mfderiv I 𝓘(ℝ, E') (extChartAt I y) (u t z))
+
+omit [IsManifold I 1 M] in
+theorem sectionInChartₗ_def (y : M) (u : ℝ → (Σ i, C i) → M) (z : Σ i, C i) (t : ℝ) :
+    sectionInChartₗ (I := I) y u z t =
+      ContinuousLinearMap.compL ℝ ℂ E' E' (mfderiv I 𝓘(ℝ, E') (extChartAt I y) (u t z)) :=
+  (rfl)
+
+omit [IsManifold I 1 M] in
+/-- The bundled chart reading applied to `s t z` is the chart reading of the family `s`. -/
+@[simp]
+theorem sectionInChartₗ_apply (y : M) (u : ℝ → (Σ i, C i) → M)
+    (s : ∀ t z, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u t z)) (z : Σ i, C i) (t : ℝ) :
+    sectionInChartₗ y u z t (s t z) = sectionInChart y u s z t :=
+  (rfl)
+
 omit [IsManifold I 1 M] in
 /-- The chart reading of a sum of families is the sum of their chart readings. -/
 theorem sectionInChart_add (y : M) (u : ℝ → (Σ i, C i) → M)
     (s s' : ∀ t z, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u t z)) (z : Σ i, C i) :
     sectionInChart y u (fun t z ↦ s t z + s' t z) z =
-      fun t ↦ sectionInChart y u s z t + sectionInChart y u s' z t := by
-  funext t
-  exact ContinuousLinearMap.comp_add _ _ _
+      fun t ↦ sectionInChart y u s z t + sectionInChart y u s' z t :=
+  funext fun t ↦ map_add (sectionInChartₗ y u z t) (s t z) (s' t z)
 
 omit [IsManifold I 1 M] in
 /-- The chart reading of a real multiple of a family is that multiple of its chart reading. -/
 theorem sectionInChart_smul (y : M) (u : ℝ → (Σ i, C i) → M)
     (s : ∀ t z, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u t z)) (c : ℝ) (z : Σ i, C i) :
-    sectionInChart y u (fun t z ↦ c • s t z) z = fun t ↦ c • sectionInChart y u s z t := by
-  funext t
-  ext v
-  exact map_smul (mfderiv I 𝓘(ℝ, E') (extChartAt I y) (u t z)) c (s t z v)
+    sectionInChart y u (fun t z ↦ c • s t z) z = fun t ↦ c • sectionInChart y u s z t :=
+  funext fun t ↦ map_smul (sectionInChartₗ y u z t) c (s t z)
 
 omit [IsManifold I 1 M] in
 /-- The chart reading of a finite sum of families is the sum of their chart readings. -/
@@ -177,7 +198,7 @@ theorem sectionInChart_sum {κ : Type*} (S : Finset κ) (y : M) (u : ℝ → (Σ
     (s : κ → ∀ t z, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u t z)) (z : Σ i, C i) :
     sectionInChart y u (fun t z ↦ ∑ k ∈ S, s k t z) z =
       fun t ↦ ∑ k ∈ S, sectionInChart y u (s k) z t :=
-  funext fun _ ↦ map_sum (ContinuousLinearMap.compL ℝ ℂ E' E' (mfderiv I _ _ _)) _ S
+  funext fun t ↦ map_sum (sectionInChartₗ y u z t) (fun k ↦ s k t z) S
 
 /-- The **derivative at `t = 0` of a family of sections** `s t z : T_z C →L[ℝ] T_{u t z} M` over
 the normalization, at the point `z`: a map `T_z C →L[ℝ] T_{u 0 z} M`. It is Tau Ceti's
