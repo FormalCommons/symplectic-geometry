@@ -19,7 +19,7 @@ the parameter `τ` of the variation, since the flow line of the cylinder starts 
 file computes the derivative of this vector field in `τ` at `τ = 0`, and shows that it vanishes
 near both ends of the cylinder. It is the Hamiltonian counterpart of
 `Floer.ThickenedTrajectory.Variation.hasDerivAt_toEndomorphism_J_flowLine`, in the sibling file
-`SphereStructureDeriv`, and its proofs follow those of that file.
+`FlowStructureDeriv`, and its proofs follow those of that file.
 
 ## Main results
 
