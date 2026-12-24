@@ -236,7 +236,7 @@ the hypothesis `hflow`), and that box `k + 1` has, for every slope bound `σ > 0
 with slope bound `S₁ ≥ σ` such that on every small enough box `Φ (k + 1)` has the box estimates
 for the slope bound `S₁` and its time-one map the slab estimates (the hypothesis `hest`). These
 are the separate clauses of `exists_flowBoxEstimates_comp_negGradientFlow_comp_symm`; the backward
-clauses of `IsBoxFlow` are those that `NegGradientBoxChart.exists_isFlowRead`
+clauses of `IsBoxFlow` are those that `NegGradientBoxChart.exists_isBoxRead`
 gives, and do not follow from `BoxChainData.ReadsFlow`, which reads the flow only forward.
 
 Write `x₀` for the point of the exit vector `z`. Then there are an entrance radius
