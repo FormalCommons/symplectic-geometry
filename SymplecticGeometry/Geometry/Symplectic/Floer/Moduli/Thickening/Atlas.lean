@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Res
 public import SymplecticGeometry.Topology.Homeomorph.SMul
 public import TauCeti.Topology.ImplicitAtlas.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.Basic
-import SymplecticGeometry.Topology.Sets.VietorisTopology
 
 /-!
 # The Kuranishi and footprint maps of the thickened spaces of Floer trajectories
@@ -32,7 +31,8 @@ graphs by relabelling the extra marks and by the representations of the data
 action as a homomorphism to the homeomorphisms of the thickened space (`act_mk`), has the type of
 the field `act` of `TauCeti.ImplicitAtlas.Core`. The Kuranishi maps are continuous
 (`continuous_kuranishi`): on the classes of marked thickened trajectories, the Kuranishi map of
-`α` reads the vector `e α` off the graph.
+`α` is the coordinate `α` of the vector of the obstruction spaces
+(`SymplecticGeometry.Floer.markedThickenedModuli.obsVector`, `kuranishi_forgetMarks`).
 
 For `A ⊆ B`, the footprint map `SymplecticGeometry.Floer.thickenedModuli.footprintMap h`
 ([Pardon2016], Definition 9.2.4, in the setting of Definition 10.3.2) goes from the zero set
@@ -252,9 +252,9 @@ theorem snd_snd_eq_kuranishi_of_mem_graph (α : A) {r' : ℕ}
   rw [kuranishi_forgetMarks, markedThickenedModuli.snd_snd_eq_obsVector_of_mem_graph hz]
 
 /-- **The Kuranishi maps are continuous** for the Gromov topology: on the classes of marked
-thickened trajectories, the Kuranishi map of `α` is the coordinate `α` of the last component of
-every point of the graph (`snd_snd_eq_kuranishi_of_mem_graph`), and the graph depends
-continuously on the class. This is the form of the field
+thickened trajectories, the Kuranishi map of `α` is the coordinate `α` of the vector of the
+obstruction spaces of the class (`kuranishi_forgetMarks`), which depends continuously on the
+class (`markedThickenedModuli.continuous_obsVector`). This is the form of the field
 `TauCeti.ImplicitAtlas.Core.continuous_kuranishi`.
 
 Milestone: *Gromov topology on the space of Floer trajectories* (`96N76`, `4YYDM@2`), the
@@ -263,10 +263,8 @@ continuity of the Kuranishi maps. -/
 theorem continuous_kuranishi (α : A) :
     Continuous (kuranishi (σ := σ) (p := p) (q := q) (β := β) (h := h) A α) :=
   continuous_thickenedModuli_iff.2 fun _ ↦
-    TopologicalSpace.NonemptyCompacts.continuous_of_forall_mem_eq
-      (continuous_snd.comp markedThickenedModuli.continuous_graph)
-      ((continuous_apply α).comp (continuous_snd.comp continuous_snd))
-      fun _ _ hz ↦ snd_snd_eq_kuranishi_of_mem_graph α hz
+    ((continuous_apply α).comp markedThickenedModuli.continuous_obsVector).congr fun _ ↦
+      (kuranishi_forgetMarks α _).symm
 
 /-! ### The footprint maps -/
 
