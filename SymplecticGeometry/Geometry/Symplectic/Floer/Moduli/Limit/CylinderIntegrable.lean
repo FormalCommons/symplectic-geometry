@@ -18,8 +18,10 @@ Let `x` be a Floer trajectory over a family `σ` of Floer data on the simplex, o
 `x.cylinderMap i`, for the Hamiltonian along its flow line, is integrable on the strip
 `ℝ × [0, 1]` (`SymplecticGeometry.Floer.Trajectory.integrableOn_floerEnergyDensity_cylinderMap`).
 So the energy `SymplecticGeometry.Floer.Trajectory.cylinderEnergy` of the cylinder is the integral
-of an integrable function, the hypothesis `hE` of the energy identity
-`DiscCappedOrbit.integral_floerEnergyDensity_eq_action_sub_action_of_loopC1Dist`.
+of an integrable function, the hypothesis `hE` of the energy identity through classes
+of cylinders,
+`TauCeti.SmoothTwoForm.IsNondegenerate.integral_floerEnergyDensity_eq_area_ofAsymptotic`
+(`Limit/CylinderClassEnergy.lean`).
 
 **The proof.** Near each end of the cylinder, the map is a Floer half-cylinder for the data of a
 vertex of the simplex, and its loops converge to the orbit of that vertex
