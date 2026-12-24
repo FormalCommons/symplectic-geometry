@@ -24,11 +24,12 @@ parameter `τ k * Real.exp (-s)`.
 The forward moves need the orbit of the exit point `(h (m (τ, y)) (τ k) v, v)` to stay in the box
 of radius `r k` for the time `s`. All these exit points lie in the closed box of a radius
 `ρ < r k`: `‖v‖ ≤ ρ` since `v` is near `z₀`, and the stable part has norm at most `ρ` for small
-`τ k`, by the flatness of the exit graphs. One time bound for the orbits of all the points of that
-compact box then comes from `SymplecticGeometry.eventually_forall_mem_forall_flow_mem_of_isCompact`.
-This follows the proof of
+`τ k`, by the flatness of the exit graphs, and one time bound serves the orbits of all the points
+of that compact box: both come from
+`BoxChainData.HasChainExitGraphs.exists_forall_norm_le_and_eventually_forall_flow_mem`
+(`ParamChainMove/Basic.lean`), which the proof of
 `BoxChainData.IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonneg`
-(`ParamChainMove/Succ/Uniform.lean`), which does the same for the moves of the step's output.
+(`ParamChainMove/Succ/Uniform.lean`) uses in the same way for the moves of the step's output.
 The bound `δ` is chosen against `Real.exp η`, so that the moved parameter stays in `[0, a]` and
 below `Real.exp (-T₀)`.
 
@@ -97,24 +98,13 @@ theorem IsGluingChart.exists_forall_update_negGradientFlow_eq_of_abs_lt (hΦ : D
   have hE := hgc.hasChainExitGraphs
   have hP := hgc.isParamChart
   have hΦk := hgc.isBoxFlow
-  -- The exit points near `z₀` lie in the closed box of radius `ρ < r k`.
+  -- The exit points near `z₀` with a small last box parameter lie in the closed box of radius
+  -- `ρ < r k`, and one time bound keeps the orbits of all its points in the box.
   set ρ := (‖z₀‖ + D.r k) / 2 with hρ_def
   have hρ0 : 0 < ρ := by linarith [norm_nonneg z₀]
   have hρr : ρ < D.r k := by linarith
-  have hKbox : closedBall (0 : (D.B k).stable) ρ ×ˢ closedBall (0 : (D.B k).unstable) ρ ⊆
-      closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k) :=
-    prod_mono (closedBall_subset_closedBall hρr.le) (closedBall_subset_closedBall hρr.le)
-  -- The stable part of the exit point is small for a small last box parameter.
-  obtain ⟨a₂, ha₂, ha₂s⟩ := mem_nhdsGE_iff_exists_Ico_subset.1
-    (hE.isBoxExitGraphs.eventuallyFlatOn.eventually_norm_le hρ0)
-  -- One time bound for the orbits of all the points of the box of radius `ρ`.
-  obtain ⟨η, hη, hηt⟩ := Metric.eventually_nhds_iff_ball.1
-    (eventually_forall_mem_forall_flow_mem_of_isCompact (Φ := D.Φ k)
-      ((isCompact_closedBall _ _).prod (isCompact_closedBall _ _))
-      (prod_mono (closedBall_subset_ball hρr) (closedBall_subset_ball hρr))
-      (fun q hq ↦ hΦk.map_zero q (hKbox hq))
-      (fun q hq ↦ (hΦk.continuousOn_Icc_zero_one _ ⟨⟨le_rfl, zero_le_one⟩, hKbox hq⟩).mono
-        (prod_mono subset_rfl hKbox)))
+  obtain ⟨a₂, ha₂, ha₂s, hηt⟩ := hE.exists_forall_norm_le_and_eventually_forall_flow_mem hΦk hz₀
+  obtain ⟨η, hη, hηt⟩ := Metric.eventually_nhds_iff_ball.1 hηt
   -- A bound on positive parameters that keeps them in `[0, a]` after a factor `Real.exp η`.
   obtain ⟨δ₁, hδ₁, hδ₁a⟩ : ∃ δ₁ > (0 : ℝ), ∀ b, 0 < b → b ≤ a → b < δ₁ →
       b * Real.exp η ≤ a := by
@@ -162,7 +152,7 @@ theorem IsGluingChart.exists_forall_update_negGradientFlow_eq_of_abs_lt (hΦ : D
   · rcases le_total 0 s with hs0 | hs0
     · -- Forward, the exit point lies in the box of radius `ρ`, whose orbits stay in the box.
       have hhρ : ‖h (m (τ, y)) (τ (Fin.last k)) v‖ ≤ ρ :=
-        ha₂s ⟨hτk.1, hτδ.trans_le (min_le_left _ _)⟩ _ (hE.mapsTo ⟨hτ, hy⟩) v hv
+        ha₂s τ hτ (hτδ.trans_le (min_le_left _ _)) y hy v hv
       obtain ⟨v'', hv'', -, hmove⟩ :=
         hgc.isDeterminedByLastEntrance.exists_update_negGradientFlow_eq_of_nonneg hΦ hE hP
           hΦk.isBoxSemiflow hgc.ρ₀_le_r hgc.mapsTo_disc hgc.le_one hgc.update_last hτ h0
