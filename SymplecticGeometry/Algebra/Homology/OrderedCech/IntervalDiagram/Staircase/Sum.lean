@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase.Basic
+public import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Basic
 import Mathlib.Tactic.LinearCombination
 import TauCeti.Algebra.BigOperators.Finset.OffDiagonal
 import TauCeti.Data.Finset.Basic
@@ -57,6 +58,13 @@ the face operator commutes with the relabelling to `S ×ₗ T` on functions supp
   the function `Finsupp.single s n`.
 * `TauCeti.IntervalDiagram.flagFaceSum_single_pair`: the faces of an edge `{a, b}` with `a < b`
   are `{b} - {a}`.
+* `TauCeti.IntervalDiagram.flagFaceSum_single_univ_fin_two`: the boundary of the interval `univ`
+  of `Fin 2` is `[1] - [0]`; its parts on the simplices on `{0}` and on `{1}` are `-[0]` and `[1]`
+  (`TauCeti.IntervalDiagram.filter_mem_simplex_zero_flagFaceSum_single_univ_fin_two`,
+  `TauCeti.IntervalDiagram.filter_mem_simplex_one_flagFaceSum_single_univ_fin_two`).
+* `PreAbstractSimplicialComplex.filter_single_mem_simplex_of_not_subset`: a function on finite
+  sets supported at a set `s` restricts to `0` on the simplex on `t` when `s` is not a subset of
+  `t`; so the interval `univ` of `Fin 2` itself restricts to `0` on either end.
 * `TauCeti.IntervalDiagram.flagFaceSum_flagFaceSum`: the face operator squares to zero. The
   faces `(s.erase v).erase w` and `(s.erase w).erase v` agree and come with opposite signs
   (`Finset.neg_one_pow_card_filter_lt_mul_erase`), so they cancel in pairs by Tau Ceti's
@@ -128,6 +136,14 @@ open Finset
 
 universe u w₁ w₂
 
+/-- A function on finite sets supported at `s` restricts to `0` on the simplex on `t` when `s` is
+not a subset of `t`, since `s` is then not a face of that simplex. -/
+theorem PreAbstractSimplicialComplex.filter_single_mem_simplex_of_not_subset {ι M : Type*}
+    [Zero M] {s t : Finset ι} [DecidablePred (· ∈ PreAbstractSimplicialComplex.simplex t)]
+    (h : ¬ s ⊆ t) (m : M) :
+    (Finsupp.single s m).filter (· ∈ PreAbstractSimplicialComplex.simplex t) = 0 :=
+  Finsupp.filter_single_of_neg _ fun hs ↦ h (PreAbstractSimplicialComplex.mem_simplex.mp hs).2
+
 namespace TauCeti
 
 namespace IntervalDiagram
@@ -192,6 +208,33 @@ lemma flagFaceSum_single_apply_erase {s : Finset α} (hs : 2 ≤ #s) {v : α} (h
     rw [smul_apply, Finsupp.single_eq_of_ne fun h => hwv ((erase_inj s hw).mp h.symm),
       smul_zero]
   · exact fun h => absurd hv h
+
+/-- The faces of the edge `univ = {0, 1}` of `Fin 2`, the interval `[0, 1]`: its boundary is
+`[1] - [0]`. -/
+lemma flagFaceSum_single_univ_fin_two :
+    flagFaceSum (Finsupp.single (univ : Finset (Fin 2)) 1) =
+      Finsupp.single {1} 1 - Finsupp.single {0} 1 := by
+  rw [univ_fin2, flagFaceSum_single_pair Fin.zero_lt_one]
+
+/-- The part of the boundary `[1] - [0]` of the interval `univ = {0, 1}` of `Fin 2` on the
+simplex on the vertex `0` is `-[0]`. -/
+lemma filter_mem_simplex_zero_flagFaceSum_single_univ_fin_two
+    [DecidablePred (· ∈ PreAbstractSimplicialComplex.simplex {(0 : Fin 2)})] :
+    (flagFaceSum (Finsupp.single (univ : Finset (Fin 2)) 1)).filter
+        (· ∈ PreAbstractSimplicialComplex.simplex {(0 : Fin 2)}) =
+      -Finsupp.single {0} 1 := by
+  rw [flagFaceSum_single_univ_fin_two, Finsupp.filter_sub,
+    Finsupp.filter_single_of_neg _ (by simp), Finsupp.filter_single_of_pos _ (by simp), zero_sub]
+
+/-- The part of the boundary `[1] - [0]` of the interval `univ = {0, 1}` of `Fin 2` on the
+simplex on the vertex `1` is `[1]`. -/
+lemma filter_mem_simplex_one_flagFaceSum_single_univ_fin_two
+    [DecidablePred (· ∈ PreAbstractSimplicialComplex.simplex {(1 : Fin 2)})] :
+    (flagFaceSum (Finsupp.single (univ : Finset (Fin 2)) 1)).filter
+        (· ∈ PreAbstractSimplicialComplex.simplex {(1 : Fin 2)}) =
+      Finsupp.single {1} 1 := by
+  rw [flagFaceSum_single_univ_fin_two, Finsupp.filter_sub,
+    Finsupp.filter_single_of_pos _ (by simp), Finsupp.filter_single_of_neg _ (by simp), sub_zero]
 
 /-- The face operator applied to `f` vanishes at each set that lies in no set of the support of
 `f`. -/
