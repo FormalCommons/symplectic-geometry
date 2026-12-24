@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Struct
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Linearization
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereChartContinuity
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereRegularDeriv
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereStructureDeriv
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.FlowStructureDeriv
 
 /-!
 # The sphere linearization: the frozen structure and the motion of the structure
