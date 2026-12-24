@@ -509,9 +509,8 @@ private theorem sliceOrientationSheafIso_regLocusSlice_trans_hom_eq_aux
             _).symm.toLinearMap))).app
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
             (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (hIJ.trans hJK))))).obj oK) ≫
-        (sheafComposeMapIso _ (internalHom.mapIso
-          (baseChangeOrientationModuleCrossEquiv k ((α : ↥(K \ J)) → E α)
-            ((α : ↥(J \ I)) → E α)).toModuleIso.op)).hom.app oC ≫
+        (sheafCompose_map _ (MonoidalClosed.pre (baseChangeOrientationModuleCrossIso k
+          ((α : ↥(K \ J)) → E α) ((α : ↥(J \ I)) → E α)).hom)).app oC ≫
         (Sheaf.sheafComposeIhomTensorIso Λ₁ Λ₂).hom.app oC ≫
         (sheafCompose _ (ihom Λ₂)).map (𝒜.regLocusSliceSplitFstHom hIJ hJK k) ≫
         (TopCat.Sheaf.pullbackSheafComposeIso (ihom Λ₂) (TopCat.ofHom ψ₂)).inv.app
@@ -569,10 +568,7 @@ private theorem sliceOrientationSheafIso_regLocusSlice_trans_hom_eq_aux
   rw [e₀, e₃]
   simp only [Category.assoc]
   rw [reassoc_of% e₂, ← e₆, Functor.map_comp_assoc, reassoc_of% e₅]
-  -- `erw`: the target of the twist by `baseChangeOrientationModuleCrossEquiv` is the twist by
-  -- `ModuleCat.of` of a tensor product, the source of `sheafComposeIhomTensorIso` the twist by the
-  -- monoidal tensor product; they agree only by unfolding
-  erw [Category.assoc, Category.assoc]
+  simp only [Functor.map_comp, Category.assoc, Functor.comp_obj]
 
 /-- **The slice isomorphism of `s_(K ∖ I)` on `C_IK`, in two steps through `C_JK`.** Let
 `I ⊆ J ⊆ K`, `C = C_IK` with its charts of `isNormalCoordinate_regLocusSlice`, `h` the split normal
@@ -585,7 +581,8 @@ the first slice of `h` and `C_JK` have the same dimension (`hE`), the slice isom
 `s_(K ∖ I)` on `C` is the composite of
 
 * the precomposition with the inverse of the identification `k ⊗ o(E_(K ∖ I)) ≅ k ⊗ o(E_(K ∖ J) ×
-  E_(J ∖ I))` along `L`, then the twist by `baseChangeOrientationModuleCrossEquiv` and the currying
+  E_(J ∖ I))` along `L`, then the precomposition with `baseChangeOrientationModuleCrossIso`, which
+  lands in the twist by the monoidal product `Λ₁ ⊗ Λ₂`, and the currying
   `sheafComposeIhomTensorIso`, as in `IsNormalCoordinate.twoStepSliceFstIso`;
 * inside the twist by `Λ₂`, the first step through `C_JK`, `regLocusSliceSplitFstHom`, followed by
   the identification `ψ₂^* (ψ_JK⁻¹(C_IJ) → C_JK)^* ≅ ι^*`, `ι^*` of the inverse of the comparison of
@@ -617,9 +614,8 @@ theorem sliceOrientationSheafIso_regLocusSlice_trans_hom_eq
       (sheafCompose_map _ (MonoidalClosed.pre (ModuleCat.ofHom
           ((LinearEquiv.piFinsetSdiffSdiff ℝ E hIJ hJK).orientationModuleEquiv.baseChange ℤ k _
             _).symm.toLinearMap))).app oC ≫
-        (sheafComposeMapIso _ (internalHom.mapIso
-          (baseChangeOrientationModuleCrossEquiv k ((α : ↥(K \ J)) → E α)
-            ((α : ↥(J \ I)) → E α)).toModuleIso.op)).hom.app oC ≫
+        (sheafCompose_map _ (MonoidalClosed.pre (baseChangeOrientationModuleCrossIso k
+          ((α : ↥(K \ J)) → E α) ((α : ↥(J \ I)) → E α)).hom)).app oC ≫
         (Sheaf.sheafComposeIhomTensorIso Λ₁ Λ₂).hom.app oC ≫
         (sheafCompose _ (ihom Λ₂)).map
           (𝒜.regLocusSliceSplitFstHom hIJ hJK k ≫
@@ -673,11 +669,7 @@ theorem sliceOrientationSheafIso_regLocusSlice_trans_hom_eq
   dsimp only at aux eO eF
   rw [aux, eO, eF]
   simp only [Iso.inv_hom_id_app_assoc]
-  -- `congr 1` three times: the target of the twist by `baseChangeOrientationModuleCrossEquiv` and
-  -- the source of `sheafComposeIhomTensorIso` agree only by unfolding (see the end of the proof of
-  -- `sliceOrientationSheafIso_regLocusSlice_trans_hom_eq_aux`), so no rewrite applies before
-  -- these first three morphisms are taken off
-  congr 1; congr 1; congr 1
+  congr 3
   -- what is left is `X⁻¹ ≫ X = 𝟙` inside the twist by `Λ₂`, for the identification `X` of the
   -- pullbacks in `pullback_regLocusSliceFootprintRestrict_map_sliceOrientationSheafIso_comp`
   rw [← Functor.map_comp_assoc]
