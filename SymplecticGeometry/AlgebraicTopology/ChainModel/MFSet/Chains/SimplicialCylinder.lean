@@ -246,15 +246,18 @@ codimension one of the standard simplex, on the orientation `z × [0, 1]` of the
 `w × [0, 1]`, where `w` is the image of `z` under the incidence map of the simplex from `⊤` to
 `V`, read in the face at `V` and transported to the standard simplex of dimension `V.card - 1`
 along `PLCell.simplexFaceIso`. There is no sign. -/
-theorem faceCoeff_cyl_interval (k : ℕ) (V : (simplex.{u} k).Idx) (hVlt : V < ⊤)
+theorem faceCoeff_cyl_interval (k : ℕ) (V : (simplex.{u} k).Idx)
     (hV : (simplex.{u} k).dim ⊤ = (simplex.{u} k).dim V + 1)
     (z : (simplex.{u} k).orientation ⊤) :
     simplicialCylinder.faceCoeff (cyl k) (interval V) (cylinder_dim_interval_eq_add_one hV)
         ((simplex.{u} k).orientationCylinderInterval ⊤ z) =
       (simplex.{u} (V.val.card - 1)).orientationCylinderInterval ⊤
-        ((simplexFaceIso k V).orientationEquiv (OrderIso.map_top _)
-          (((simplex.{u} k).faceOrientationEquiv V ⊤).symm
-            ((simplex.{u} k).incidence hVlt hV z))) := by
+        (simplicial.faceCoeff ⟨k⟩ V hV z) := by
+  have hVlt : V < ⊤ := lt_top_iff_ne_top.mpr (by rintro rfl; omega)
+  have hsimp : simplicial.faceCoeff ⟨k⟩ V hV z = (simplexFaceIso k V).orientationEquiv
+      (OrderIso.map_top _) (((simplex.{u} k).faceOrientationEquiv V ⊤).symm
+        ((simplex.{u} k).incidence hVlt hV z)) :=
+    faceCoeff_apply (Y := simplicial.{u}) ⟨k⟩ V hV hVlt z
   have hsl : (interval V : (simplex.{u} k).CylinderIdx) < interval ⊤ :=
     interval_lt_interval_iff.mpr hVlt
   have hS : (cylinderSimplexFaceIso k V).idxIso (interval ⊤) =
@@ -283,6 +286,32 @@ theorem faceCoeff_cyl_interval (k : ℕ) (V : (simplex.{u} k).Idx) (hVlt : V < �
     Iso.orientationEquiv_congr (cylinderSimplexFaceIso_def k V) hS
       (by rw [Iso.cylinder_idxIso_interval, OrderIso.map_top]),
     Iso.orientationEquiv_cylinder_orientationCylinderInterval _ _ _ (OrderIso.map_top _)]
+  exact congrArg _ hsimp.symm
+
+/-- **The face of the prism along the interval.** For a generator `g` of degree `n + 1` of the
+standard simplicial MF-set and a stratum `V` of codimension one of its simplex, the face of the
+prism of `g` at the stratum `V × Δ¹` of the cylinder, on the coefficient of that face applied to
+the orientation `z × [0, 1]` of the prism, is the image under the prism map of the face of `g` at
+`V`, on the coefficient of that face applied to `z`. There is no sign. -/
+theorem intChainsLof_face_prism_interval {n : ℕ} (g : simplicial.{u}.Generator X (n + 1))
+    (V : (simplex.{u} g.idx.down).Idx)
+    (hV : (simplicial.{u}.cell g.idx).dim ⊤ = (simplicial.{u}.cell g.idx).dim V + 1)
+    (z : (simplicial.{u}.cell g.idx).orientation ⊤) :
+    simplicialCylinder.intChainsLof
+        (g.prism.face (interval V) (cylinder_dim_interval_eq_add_one hV))
+        (simplicialCylinder.faceCoeff g.prism.idx (interval V)
+          (cylinder_dim_interval_eq_add_one hV)
+          ((simplex.{u} g.idx.down).orientationCylinderInterval ⊤ z)) =
+      intChainsPrism X n
+        (simplicial.intChainsLof (g.face V hV) (simplicial.faceCoeff g.idx V hV z)) := by
+  -- The goal is not type-correct at the transparency of `rw`, as in the face at the end `0`; so
+  -- the steps are terms.
+  refine (intChainsLof_eq_of_eq (face_prism_interval g V hV) _).trans
+    ((congrArg _ ?_).trans (intChainsPrism_intChainsLof _ _).symm)
+  refine (LinearEquiv.congr_fun (Iso.orientationEquiv_congr (eqToHom_refl _ _) _
+    (Iso.idxIso _).map_top) _).trans ((LinearEquiv.congr_fun (Iso.orientationEquiv_id _ _) _).trans
+      ?_)
+  exact faceCoeff_cyl_interval g.idx.down V hV z
 
 end MFSet
 
