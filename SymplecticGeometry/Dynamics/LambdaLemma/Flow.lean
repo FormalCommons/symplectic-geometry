@@ -402,11 +402,13 @@ private theorem forall_flow_neg_mem_Icc_one_of_fst_eq_zero
     rcases hs.1.eq_or_lt with h | h
     · subst h
       simp [hΦ.map_zero x hx, hx0]
-    refine ⟨hΦ.fst_apply_neg_eq_zero s ⟨h, hs.2⟩ x hx hx0, ?_⟩
+    have hfst : (Φ (-s) x).1 = 0 := by
+      rw [show x = (0, x.2) from Prod.ext hx0 rfl]
+      exact hΦ.fst_apply_zero_left (-s) ⟨by linarith [hs.2], by linarith⟩ x.2 hx.2
+    refine ⟨hfst, ?_⟩
     have hback : Φ s (Φ (-s) x) = x := by
       rw [← hΦ.map_add s (-s) x hx hsK, add_neg_cancel, hΦ.map_zero x hx]
-    simpa [hback] using
-      hexp s ⟨h, hs.2⟩ _ hsK (hΦ.fst_apply_neg_eq_zero s ⟨h, hs.2⟩ x hx hx0)
+    simpa [hback] using hexp s ⟨h, hs.2⟩ _ hsK hfst
   suffices hall : Icc (0 : ℝ) 1 ⊆ (fun s ↦ Φ (-s) x) ⁻¹' K from
     fun s hs ↦ ⟨hall hs, hin s hs (hall hs)⟩
   have hK : IsClosed K := isClosed_closedBall.prod isClosed_closedBall
