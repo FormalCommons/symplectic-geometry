@@ -34,6 +34,8 @@ scheme `Geometry.SimplicialComplex.vertexScheme` and its realization onto it.
 
 * `Geometry.SimplicialComplex.Vertex.mem_vertexScheme_iff`: the faces of the relabelled vertex
   scheme are the finite sets of vertices whose points span a simplex of `L`.
+* `Geometry.SimplicialComplex.Vertex.exists_map_val_eq_of_mem_faces`: every simplex of `L` is
+  the set of points of a finite set of vertices.
 
 ## References
 
@@ -134,6 +136,15 @@ theorem mem_vertexScheme_iff {σ : Finset (Vertex L)} :
     AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex,
     SimplicialComplex.mem_vertexScheme_iff, Finset.map_map,
     equivVertices_toEmbedding_trans_subtype]
+
+variable {L} in
+/-- Every simplex of `L` is the set of points of a finite set of vertices of `L`. -/
+theorem exists_map_val_eq_of_mem_faces {t : Finset E} (ht : t ∈ L.faces) :
+    ∃ σ : Finset (Vertex L), σ.map ⟨Vertex.val, val_injective⟩ = t := by
+  obtain ⟨ρ, -, rfl⟩ := mem_faces_iff_exists_mem_vertexScheme.1 ht
+  refine ⟨ρ.map (equivVertices L).symm.toEmbedding, ?_⟩
+  rw [Finset.map_map, ← equivVertices_toEmbedding_trans_subtype, ← Function.Embedding.trans_assoc]
+  exact congrArg (Finset.map · ρ) (Function.Embedding.ext fun v => by simp)
 
 open Classical in
 /-- The relabelling `equivVertices`, as a simplicial map from the vertex scheme on `Vertex L` to

@@ -335,7 +335,7 @@ theorem brokenTrajectoryTransitTime_negGradientFlow_eq_top_iff {a : ℝ} {q : M}
   rw [Flow.brokenTrajectoryTransitTime_eq_top_iff (hf.continuous (n := 2))
     (fun _ ↦ strictAnti_negGradientFlow g hf)
     (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense)
-    (Flow.mem_brokenTrajectorySpace.1 hw).2 ha (hq.1.trans hq.2)]
+    (Flow.mem_brokenTrajectorySpace.1 hw).2 ha (hq.1.trans hq.2).le]
   refine ⟨fun ⟨d, hd, hfix⟩ ↦ ?_, fun h ↦ ⟨f q, Ioo_subset_Icc_self hq,
     (forall_negGradientFlow_eq_self_iff g hf).2 h⟩⟩
   have hcrit := (forall_negGradientFlow_eq_self_iff g hf).1 hfix
@@ -493,7 +493,7 @@ theorem brokenTrajectoryTransitTime_negGradientFlow_ne_top {a : ℝ}
   rw [Ne, Flow.brokenTrajectoryTransitTime_eq_top_iff (hf.continuous (n := 2))
     (fun _ ↦ strictAnti_negGradientFlow g hf)
     (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense)
-    (Flow.mem_brokenTrajectorySpace.1 hw).2 ha hba]
+    (Flow.mem_brokenTrajectorySpace.1 hw).2 ha hba.le]
   rintro ⟨d, hd, hfix⟩
   refine hnone _ ((forall_negGradientFlow_eq_self_iff g hf).1 hfix) ?_
   rwa [apply_brokenTrajectoryLevelPoint_negGradientFlow g hf hw
