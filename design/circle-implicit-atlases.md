@@ -750,8 +750,9 @@ have only the pseudomanifold properties that his proofs of Lemmas 8.7.4
 and 8.7.6 use, takes only trivial circle bundles as $S^1$-cells, and puts
 no PL structure on the universal spaces; the plan allows another
 strictly associative model in place of the adapted ones. The wider class
-of cells makes saturation ask more than Pardon's, which `ERRATA.md` records
-(*Cells of MF-sets are oriented pseudomanifolds, not PL manifolds*).
+of cells makes saturation, and Lemmas 8.7.4 and 8.7.6 as the library
+states them, not comparable with Pardon's, which `ERRATA.md` records
+(*Cells of MF-sets are wider than Pardon's PL manifolds with cells*).
 
 ## What it uses
 
