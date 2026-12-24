@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.GraphNeighbourhood
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Stabilization
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintMap
 import SymplecticGeometry.Topology.Sets.VietorisTopology
 
 /-!
@@ -21,6 +22,15 @@ whose perturbation vanishes. Such a datum is `Datum.ofPerturbationForms ∅ h c 
 no perturbation forms. Its chart is `c` and its obstruction space is `c.Γ → Fin 0 → ℝ`, a space
 with one point. No new datum is defined.
 
+Conversely, a presented map `y` over data whose perturbations all vanish solves the unperturbed
+equation, so a marking by the points that its map sends into the divisor of a datum `δ`, a point
+of the base of the chart of `δ` and an isomorphism to the fibre there make it a thickened map over
+`{δ}` with vector `0`, `PresentedMap.toThickenedMap`. This is how Pardon covers the moduli
+space by the footprints of thickened spaces ([Pardon2016], §9.2), here for presented maps rather
+than stable maps (`SymplecticGeometry.StableMap.ThickenedMap.ofStableMap`): no finiteness of the
+isotropy group is assumed, and the automorphism group of the result is finite since its set of
+data is not empty (`SymplecticGeometry.StableMap.ThickenedMap.finite_aut`).
+
 ## Main definitions
 
 * `SymplecticGeometry.StableMap.chartGraphHomeomorph h c`: the homeomorphism from
@@ -34,11 +44,18 @@ with one point. No new datum is defined.
   `d`, and the vector `0`. Its equation is the pseudoholomorphy of `x`, as for
   `SymplecticGeometry.StableMap.ThickenedMap.ofStableMap`; here `h` comes from the stability of
   the fibres of `c` (`IsStableDomainCurve.two_lt_two_mul_add_add`).
+* `SymplecticGeometry.StableMap.PresentedMap.toThickenedMap`: the thickened map over `{δ}` with
+  the smooth nodal map and the parameter of a presented map whose data have vanishing
+  perturbations, a given marking, point of the base and isomorphism, and the vector `0`.
 
 ## Main results
 
 * `SymplecticGeometry.StableMap.GraphDatum.graph_toPresentedMap`: the graph of
   `d.toPresentedMap` is the image of the graph of `d` under `chartGraphHomeomorph`.
+* `SymplecticGeometry.StableMap.PresentedMap.thickenedEmptyEquiv_footprintMap_toThickenedMap`:
+  the footprint of `y.toThickenedMap …` is the class of every stable map with the smooth nodal
+  map and the parameter of `y`; for `y = d.toPresentedMap`, whose smooth nodal map and
+  parameter are those of `x`, this is the class of `x`.
 
 ## References
 
@@ -49,7 +66,7 @@ with one point. No new datum is defined.
 public noncomputable section
 
 open scoped Manifold ContDiff
-open TauCeti TauCeti.NodalGluing TopologicalSpace
+open CategoryTheory TauCeti TauCeti.NodalGluing TopologicalSpace
 
 namespace SymplecticGeometry
 
@@ -196,6 +213,130 @@ theorem graph_toPresentedMap [TopologicalSpace P] :
   exact d.chartPoint_toPresentedMap_mk w
 
 end GraphDatum
+
+/-! ### From a presented map to a thickened map for one datum -/
+
+namespace PresentedMap
+
+variable {A : Finset (Datum I M g n)}
+
+/-- A presented map over data whose perturbations all vanish has vanishing `∂bar`: its thickened
+equation has no perturbation term. -/
+theorem delbar_eq_zero_of_perturbation_eq_zero (y : PresentedMap Jfam β A)
+    (hA : ∀ α : A, α.val.perturbation = 0) (z : Σ i, y.curve.X i) :
+    (delbar (Jfam y.p) y.u z : TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I (y.u z)) = 0 := by
+  simpa [hA] using y.delbar_add_sum_eq_zero z
+
+/-- **The thickened map for one datum of a presented map** `y` over data whose perturbations
+vanish: for a datum `δ` whose divisor `y.u` meets transversally (`hT`), a marking `m'` of the
+curve by the marks of `y` and the points that `y.u` sends into the divisor of `δ` (`hm₁`,
+`hm₂`), a point `b` of the base of the chart of `δ` and an isomorphism `φ` from the curve marked
+by `m'` to the fibre over `b`, the thickened map over `{δ}` with the smooth nodal map and the
+parameter of `y`, these marking, point and isomorphism, and the vector `0`. Its thickened equation
+is that of `y`, whose perturbation term vanishes. -/
+-- Exposed, as `ThickenedMap.ofStableMap` is, so that the curve of the thickened map is that of
+-- `y` in the types of its fields.
+@[expose] def toThickenedMap (y : PresentedMap Jfam β A) (hA : ∀ α : A, α.val.perturbation = 0)
+    (δ : Datum I M g n) (hT : IsTransverse y.curve.marking y.u δ.divisor)
+    (m' : Marking y.curve.data (Fin n ⊕ Fin δ.r))
+    (hm₁ : ∀ i, m'.point (.inl i) = y.curve.marking.point (.inl i))
+    (hm₂ : Set.range (fun k ↦ m'.point (.inr k)) = transversePoints y.u δ.divisor)
+    (b : δ.chart.B) (φ : AuxiliaryIso 𝓘(ℂ) ∞ m' (δ.chart.fibre b).marking) :
+    ThickenedMap Jfam β {δ} where
+  toSmoothNodalMap := y.toSmoothNodalMap
+  p := y.p
+  e _ := 0
+  isTransverse γ := by
+    obtain ⟨_, hγ⟩ := γ
+    obtain rfl := Finset.mem_singleton.mp hγ
+    exact hT
+  marking γ := by
+    obtain ⟨_, hγ⟩ := γ
+    obtain rfl := Finset.mem_singleton.mp hγ
+    exact m'
+  marking_point_inl γ i := by
+    obtain ⟨_, hγ⟩ := γ
+    obtain rfl := Finset.mem_singleton.mp hγ
+    exact hm₁ i
+  range_marking_point_inr γ := by
+    obtain ⟨_, hγ⟩ := γ
+    obtain rfl := Finset.mem_singleton.mp hγ
+    exact hm₂
+  b γ := by
+    obtain ⟨_, hγ⟩ := γ
+    obtain rfl := Finset.mem_singleton.mp hγ
+    exact b
+  φ γ := by
+    obtain ⟨_, hγ⟩ := γ
+    obtain rfl := Finset.mem_singleton.mp hγ
+    exact φ
+  delbar_add_sum_eq_zero z := by
+    simp only [map_zero, ZeroMemClass.coe_zero, CurveChart.pullback_zero, Finset.sum_const_zero,
+      add_zero, y.delbar_eq_zero_of_perturbation_eq_zero hA z]
+
+variable {A : Finset (Datum I M g n)} (y : PresentedMap Jfam β A)
+  (hA : ∀ α : A, α.val.perturbation = 0) (δ : Datum I M g n)
+  (hT : IsTransverse y.curve.marking y.u δ.divisor)
+  (m' : Marking y.curve.data (Fin n ⊕ Fin δ.r))
+  (hm₁ : ∀ i, m'.point (.inl i) = y.curve.marking.point (.inl i))
+  (hm₂ : Set.range (fun k ↦ m'.point (.inr k)) = transversePoints y.u δ.divisor)
+  (b : δ.chart.B) (φ : AuxiliaryIso 𝓘(ℂ) ∞ m' (δ.chart.fibre b).marking)
+
+@[simp]
+theorem toThickenedMap_toSmoothNodalMap :
+    (y.toThickenedMap hA δ hT m' hm₁ hm₂ b φ).toSmoothNodalMap = y.toSmoothNodalMap :=
+  (rfl)
+
+@[simp]
+theorem toThickenedMap_p : (y.toThickenedMap hA δ hT m' hm₁ hm₂ b φ).p = y.p :=
+  (rfl)
+
+/-- The vector of the thickened map for one datum of a presented map vanishes. -/
+@[simp]
+theorem toThickenedMap_e : (y.toThickenedMap hA δ hT m' hm₁ hm₂ b φ).e = 0 :=
+  (rfl)
+
+/-- The marking of `y.toThickenedMap …` at its datum is `m'`. -/
+@[simp]
+theorem toThickenedMap_marking_mk :
+    (y.toThickenedMap hA δ hT m' hm₁ hm₂ b φ).marking ⟨δ, Finset.mem_singleton_self δ⟩ = m' :=
+  (rfl)
+
+/-- The point of the base of `y.toThickenedMap …` at its datum is `b`. -/
+@[simp]
+theorem toThickenedMap_b_mk :
+    (y.toThickenedMap hA δ hT m' hm₁ hm₂ b φ).b ⟨δ, Finset.mem_singleton_self δ⟩ = b :=
+  (rfl)
+
+/-- The isomorphism of `y.toThickenedMap …` at its datum is `φ`. -/
+@[simp]
+theorem toThickenedMap_φ_mk :
+    (y.toThickenedMap hA δ hT m' hm₁ hm₂ b φ).φ ⟨δ, Finset.mem_singleton_self δ⟩ = φ :=
+  (rfl)
+
+/-- **The class of the thickened map for one datum of a presented map is in the zero set** of
+every `A'`: its vector vanishes. -/
+theorem toThickenedMap_mem_kuranishiZeroSet (A' : Finset (Datum I M g n)) :
+    ObjectProperty.IsoClasses.mk (y.toThickenedMap hA δ hT m' hm₁ hm₂ b φ)
+        (ThickenedMap.finite_aut _ (Finset.singleton_nonempty δ)) ∈
+      kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A' {δ} :=
+  mk_mem_kuranishiZeroSet_iff.mpr fun _ _ ↦ rfl
+
+/-- **The footprint of the thickened map for one datum of a presented map** `y` is the class of
+every stable map `x` with the smooth nodal map and the parameter of `y`: the footprint map of
+`∅ ⊆ {δ}` sends the class of `y.toThickenedMap …` to the point of the thickened space of no data
+that `thickenedEmptyEquiv` identifies with the class of `x` in the moduli set. -/
+theorem thickenedEmptyEquiv_footprintMap_toThickenedMap (x : StableMap Jfam g n β)
+    (hx : x.toSmoothNodalMap = y.toSmoothNodalMap) (hp : x.p = y.p) :
+    thickenedEmptyEquiv Jfam g n β (footprintMap (Finset.empty_subset {δ})
+        ⟨ObjectProperty.IsoClasses.mk _ (ThickenedMap.finite_aut _ (Finset.singleton_nonempty δ)),
+          y.toThickenedMap_mem_kuranishiZeroSet hA δ hT m' hm₁ hm₂ b φ ∅⟩) =
+      Groupoid.IsoClasses.mk x := by
+  rw [footprintMap_mk, thickenedEmptyEquiv_mk]
+  congr 1
+  exact StableMap.ext (by simp [hx]) (by simp [hp])
+
+end PresentedMap
 
 end StableMap
 
