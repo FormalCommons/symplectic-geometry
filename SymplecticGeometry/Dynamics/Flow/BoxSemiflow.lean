@@ -65,7 +65,9 @@ the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
 * `SymplecticGeometry.eventually_forall_mem_forall_flow_mem_of_isCompact`: one time bound that
   works for all points of a compact set `K` inside the open box, for `Φ` jointly continuous within
   `[0, 1] × K` at the points of `{0} × K`, by the tube lemma; the pointwise lemma above is the
-  case of a singleton `K`.
+  case of a singleton `K`, and
+  `SymplecticGeometry.IsBoxLocalFlow.eventually_forall_mem_forall_flow_mem_of_isCompact` is the
+  same for a flow on the box over the times `[-1, 1]`.
 * `SymplecticGeometry.forall_flow_mem_and_flow_neg_flow_eq_of_forall_flow_mem`: under the group
   law across signs at `x`, if the orbit of `x` over `[t, 0]` lies in the box, then `Φ (-t)`
   carries `Φ t x` back to `x`, and `Φ t x` has its orbit in the box over `[0, T - t]` whenever
@@ -436,6 +438,22 @@ theorem continuousOn_apply_neg (hΦ : IsBoxLocalFlow Φ r) {q : Eₛ × Eᵤ}
     (hq : q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
     ContinuousOn (fun s ↦ Φ (-s) q) (Icc 0 1) :=
   hΦ.continuousOn_neg.comp (by fun_prop) fun _ hs ↦ mk_mem_prod hs hq
+
+/-- **Short orbit segments from a compact subset of the open box stay in the box, uniformly,
+under a flow on the box.** Let `Φ` be a flow on the box of radius `r` over the times `[-1, 1]`
+and `K` a compact subset of the open box. Then for every time `t` close enough to `0`, the orbit
+segment over `[0, t]` of every point of `K` lies in the closed box. This is
+`SymplecticGeometry.eventually_forall_mem_forall_flow_mem_of_isCompact`, with its hypotheses
+supplied by the flow. -/
+theorem eventually_forall_mem_forall_flow_mem_of_isCompact (hΦ : IsBoxLocalFlow Φ r)
+    {K : Set (Eₛ × Eᵤ)} (hK : IsCompact K) (hKr : K ⊆ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r) :
+    ∀ᶠ t in 𝓝 (0 : ℝ), ∀ q ∈ K, ∀ u ∈ Icc 0 t,
+      Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
+  have hKb : K ⊆ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
+    hKr.trans (prod_mono ball_subset_closedBall ball_subset_closedBall)
+  exact SymplecticGeometry.eventually_forall_mem_forall_flow_mem_of_isCompact hK hKr
+    (fun q hq ↦ hΦ.map_zero q (hKb hq)) fun q hq ↦
+      hΦ.continuousOn_Icc_zero_one.mono (prod_mono subset_rfl hKb) _ ⟨⟨le_rfl, zero_le_one⟩, hq⟩
 
 /-- **Moving the points of a compact subset of the open box back for a short time, uniformly,
 under a flow on the box.** Let `Φ` be a flow on the box of radius `r` over the times `[-1, 1]`

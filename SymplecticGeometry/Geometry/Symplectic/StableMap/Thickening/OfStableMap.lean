@@ -72,7 +72,7 @@ variable (x : StableMap Jfam g n β) (A : Finset (Datum I M g n))
 thickened map of `x` for `A'`, with the markings, points and isomorphisms of the data of `A'`. -/
 theorem restrict_ofStableMap {A' : Finset (Datum I M g n)} (h : A' ⊆ A) :
     (ofStableMap x A hT m' hm₁ hm₂ b φ).restrict h
-        (fun α _ ↦ ofStableMap_e x A hT m' hm₁ hm₂ b φ α) =
+        (fun α _ ↦ by simp) =
       ofStableMap x A' (fun α ↦ hT ⟨α, h α.property⟩) (fun α ↦ m' ⟨α, h α.property⟩)
         (fun α ↦ hm₁ ⟨α, h α.property⟩) (fun α ↦ hm₂ ⟨α, h α.property⟩)
         (fun α ↦ b ⟨α, h α.property⟩) (fun α ↦ φ ⟨α, h α.property⟩) :=
@@ -89,18 +89,18 @@ theorem extend_ofStableMap {A' : Finset (Datum I M g n)} (h : A' ⊆ A) :
         (fun γ _ ↦ hT γ) (fun γ _ ↦ m' γ) (fun γ _ ↦ hm₁ γ) (fun γ _ ↦ hm₂ γ) (fun γ _ ↦ b γ)
         (fun γ _ ↦ φ γ) =
       ofStableMap x A hT m' hm₁ hm₂ b φ := by
-  refine ext ((extend_toSmoothNodalMap ..).trans (ofStableMap_toSmoothNodalMap ..).symm)
-    ((extend_p ..).trans (ofStableMap_p ..).symm) (funext fun γ ↦ ?_) (fun γ ↦ ?_) <;>
+  refine ext ((extend_toSmoothNodalMap ..).trans (by simp)) ((extend_p ..).trans (by simp))
+    (funext fun γ ↦ ?_) (fun γ ↦ ?_) <;>
     by_cases hγ : γ.val ∈ A'
   -- `rw` cannot find the extension in these goals, whose hypotheses on it match the stated
-  -- ones only up to `ofStableMap_curve` and `ofStableMap_u`, so its projection lemmas are
-  -- applied with `Eq.trans` and `HEq.trans`.
+  -- ones only up to `PresentedMap.ofStableMap_curve` and `ofStableMap_u`, so its projection
+  -- lemmas are applied with `Eq.trans` and `HEq.trans`.
   · refine (extend_e_of_mem _ _ _ _ _ _ _ _ γ hγ).trans ?_
-    rw [ofStableMap_e, ofStableMap_e]
+    simp
   · refine (extend_e_of_notMem _ _ _ _ _ _ _ _ γ hγ).trans ?_
-    rw [ofStableMap_e]
+    simp
   -- At the data, both presentations are given by `m'`, `b` and `φ`; they are over the curves of
-  -- the two thickened maps, both that of `x` by definition (`ofStableMap_curve`).
+  -- the two thickened maps, both that of `x` by definition (`PresentedMap.ofStableMap_curve`).
   · exact heq_of_eq ((extend_presentation_of_mem _ _ _ _ _ _ _ _ γ hγ).trans
       ((ofStableMap_presentation ..).trans (ofStableMap_presentation ..).symm))
   · exact heq_of_eq ((extend_presentation_of_notMem _ _ _ _ _ _ _ _ γ hγ).trans
@@ -122,14 +122,14 @@ thickened map of `x` for no data. -/
 @[simp]
 theorem restrict_empty_ofStableMap :
     (ofStableMap x A hT m' hm₁ hm₂ b φ).restrict (Finset.empty_subset _)
-        (fun α _ ↦ ofStableMap_e x A hT m' hm₁ hm₂ b φ α) = x.toThickenedMap := by
+        (fun α _ ↦ by simp) = x.toThickenedMap := by
   rw [restrict_ofStableMap, ofStableMap_empty]
 
 /-- **The stable map of the thickened map of a stable map** is that stable map: the restriction of
 `ofStableMap x …` to the empty set of data, at which its vectors vanish, has the stable map `x`. -/
 theorem ofStableMap_toStableMap :
     ((ofStableMap x A hT m' hm₁ hm₂ b φ).restrict (Finset.empty_subset _)
-      fun α _ ↦ ofStableMap_e x A hT m' hm₁ hm₂ b φ α).toStableMap
+      fun α _ ↦ by simp).toStableMap
         (finite_aut_restrict _ _ (finite_aut_ofStableMap x A hT m' hm₁ hm₂ b φ)) = x := by
   simp only [restrict_empty_ofStableMap, toThickenedMap_toStableMap]
 
@@ -139,7 +139,7 @@ theorem ofStableMap_mem_kuranishiZeroSet (A' : Finset (Datum I M g n)) :
     ObjectProperty.IsoClasses.mk (ofStableMap x A hT m' hm₁ hm₂ b φ)
         (finite_aut_ofStableMap x A hT m' hm₁ hm₂ b φ) ∈
       kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A' A :=
-  mk_mem_kuranishiZeroSet_iff.mpr fun α _ ↦ ofStableMap_e x A hT m' hm₁ hm₂ b φ α
+  mk_mem_kuranishiZeroSet_iff.mpr fun α _ ↦ by simp
 
 /-- **The footprint of the thickened map of a stable map** `x` is the class of `x`: the footprint
 map of `∅ ⊆ A` sends the class of `ofStableMap x …` to the point of the thickened space of no

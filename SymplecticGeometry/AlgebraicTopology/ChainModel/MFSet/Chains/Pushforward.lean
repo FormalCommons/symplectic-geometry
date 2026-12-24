@@ -418,6 +418,14 @@ theorem chainsPushforward_f (f : Y ⟶ Z) (n : ℕ) :
         (ModuleCat.ofHom (intChainsPushforward (X := X) f n)) :=
   (rfl)
 
+/-- The map of chains over `R` induced by a morphism of MF-sets `f`, read through
+`SymplecticGeometry.MFSet.chainsXIso`, is the base change of the map of chains over `ℤ`. -/
+theorem chainsPushforward_f_chainsXIso_inv (f : Y ⟶ Z) (n : ℕ) (x : R ⊗[ℤ] Y.intChains X n) :
+    ((chainsPushforward X R f).f n).hom ((Y.chainsXIso X R n).inv x) =
+      (Z.chainsXIso X R n).inv ((intChainsPushforward f n).baseChange R x) := by
+  rw [chainsPushforward_f]
+  exact extendScalars_map_chainsXIso_inv _ x
+
 variable (R) in
 /-- The map of chains over `R` induced by a morphism of MF-sets `f` sends the summand of a
 generator `g` to the summand of its image under `f`, through the base change of the transport of
@@ -429,9 +437,8 @@ theorem chainsPushforward_f_chainsLof (f : Y ⟶ Z) {n : ℕ} (g : Y.Generator X
           (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R := by
   refine TensorProduct.AlgebraTensorModule.ext fun r z => ?_
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.baseChange_tmul, chainsLof_tmul,
-    chainsLof_tmul, chainsPushforward_f]
-  exact (ModuleCat.ExtendScalars.map_tmul _ _ r _).trans
-    (congrArg (r ⊗ₜ[ℤ, algebraMap ℤ R] ·) (intChainsPushforward_intChainsLof f g z))
+    chainsLof_tmul, chainsPushforward_f_chainsXIso_inv, LinearMap.baseChange_tmul,
+    LinearEquiv.coe_toLinearMap, intChainsPushforward_intChainsLof]
 
 variable (R) in
 /-- The map of chains over `R` induced by a morphism of MF-sets `f` sends an element of the
@@ -445,14 +452,6 @@ theorem chainsPushforward_f_chainsLof_apply (f : Y ⟶ Z) {n : ℕ} (g : Y.Gener
         ((PLCell.Iso.orientationEquiv (f.iso g.idx)
           (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R x) :=
   LinearMap.congr_fun (chainsPushforward_f_chainsLof R f g) x
-
-/-- The map of chains over `R` induced by a morphism of MF-sets `f`, read through
-`SymplecticGeometry.MFSet.chainsXIso`, is the base change of the map of chains over `ℤ`. -/
-theorem chainsPushforward_f_chainsXIso_inv (f : Y ⟶ Z) (n : ℕ) (x : R ⊗[ℤ] Y.intChains X n) :
-    ((chainsPushforward X R f).f n).hom ((Y.chainsXIso X R n).inv x) =
-      (Z.chainsXIso X R n).inv ((intChainsPushforward f n).baseChange R x) := by
-  rw [chainsPushforward_f]
-  exact extendScalars_map_chainsXIso_inv _ x
 
 variable (Y X R) in
 /-- The map of chains over `R` induced by the identity of an MF-set is the identity. -/

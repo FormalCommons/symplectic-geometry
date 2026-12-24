@@ -63,9 +63,9 @@ vertical tangent bundle of `P × M`, read through `Bundle.Pullback.contMDiff_lif
 The additive structure of these sections needs `Bundle.Pullback.instContinuousConstSMul` of
 `SymplecticGeometry/Topology/FiberBundle/Pullback.lean` once Tau Ceti's
 `Bundle.Pullback.instSMul` is in scope. The import of
-`SymplecticGeometry.Topology.FiberBundle.Trivialization`, through which that action reaches the
-library, is there only so that the two examples after `tangentHom_sum` test this case; without
-it they would pass without testing anything.
+`SymplecticGeometry.Topology.FiberBundle.Trivialization`, one of the files through which that
+action reaches the library, is there only so that the two examples after `tangentHom_sum` test
+this case; without it they would pass without testing anything.
 
 ## References
 

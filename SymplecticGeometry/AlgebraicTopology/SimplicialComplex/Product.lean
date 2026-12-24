@@ -59,6 +59,14 @@ simplicial maps.
   maps of vertices `f` and `g` along which faces of the factors pull back, faces of the staircase
   product pull back along `Prod.map f g`; `image_prodMap_mem_orderedProd_iff` and
   `image_prodMap_mem_orderedProdLex_iff` are the two-sided versions.
+* `PreAbstractSimplicialComplex.image_prodMap_mem_orderedProdLex`: for monotone maps of vertices
+  `f` and `g`, a face of the staircase product on `α ×ₗ β` whose two projections push forward to
+  faces is carried to a face along `(a, b) ↦ (f a, g b)`.
+
+The proof of `PreAbstractSimplicialComplex.image_prodMap_mem_orderedProdLex` follows the face
+condition of Tau Ceti's `PreAbstractSimplicialComplex.SimplicialMap.orderedProdMap`, with the
+face condition assumed only for the projections of this face and the vertices relabelled
+through `toLex`.
 
 The proof of `PreAbstractSimplicialComplex.map_orderedProd_swap` follows that of Tau Ceti's
 `PreAbstractSimplicialComplex.map_join_swap`, with the staircase product in place of the join.
@@ -249,6 +257,33 @@ theorem image_prodMap_mem_orderedProdLex_iff (hf : StrictMono f) (hg : StrictMon
   simp [Finset.image_image, Function.comp_def]
 
 end PullBack
+
+/-! ### Pushing faces forward along monotone maps of vertices -/
+
+section PushForward
+
+variable {α β γ δ : Type*} [Preorder α] [Preorder β] [Preorder γ] [Preorder δ] [DecidableEq α]
+  [DecidableEq β] [DecidableEq γ] [DecidableEq δ] {K : PreAbstractSimplicialComplex α}
+  {L : PreAbstractSimplicialComplex β} {K' : PreAbstractSimplicialComplex γ}
+  {L' : PreAbstractSimplicialComplex δ} {f : α → γ} {g : β → δ}
+
+/-- Let `f` and `g` be monotone maps of vertices, and `σ` a face of `K.orderedProdLex L` whose
+projections, pushed forward along `f` and `g`, are faces of `K'` and `L'`. Then the image of `σ`
+under `(a, b) ↦ (f a, g b)`, read through `ofLex` and `toLex`, is a face of
+`K'.orderedProdLex L'`. -/
+theorem image_prodMap_mem_orderedProdLex (hf : Monotone f) (hg : Monotone g)
+    {σ : Finset (α ×ₗ β)} (hσ : σ ∈ K.orderedProdLex L)
+    (h₁ : σ.image (fun p => f (ofLex p).1) ∈ K') (h₂ : σ.image (fun p => g (ofLex p).2) ∈ L') :
+    σ.image (fun p => toLex (f (ofLex p).1, g (ofLex p).2)) ∈ K'.orderedProdLex L' := by
+  rw [mem_orderedProdLex_iff, mem_orderedProd_iff] at hσ ⊢
+  refine ⟨?_, ?_, ?_⟩
+  · simpa [Finset.image_image, Function.comp_def] using h₁
+  · simpa [Finset.image_image, Function.comp_def] using h₂
+  · -- `Prod.map f g` is monotone, so it carries the chain `σ` to a chain.
+    simpa [Finset.image_image, Function.comp_def, Set.image_image, Prod.map_def] using
+      (hf.prodMap hg).isChain_image hσ.2.2
+
+end PushForward
 
 end PreAbstractSimplicialComplex
 
