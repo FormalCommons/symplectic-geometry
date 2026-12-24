@@ -130,7 +130,7 @@ triangulation of `X` to that of `T`. -/
 theorem face_toPLHomeomorph :
     (T.face s).toPLHomeomorph = T.toPLHomeomorph.restrict (X.subcomplex_le s) (X.preimage_Iic s)
       (T.subcomplex_le s) (T.preimage_Iic s) (fun x => by simp) :=
-  DFunLike.coe_injective <| (coe_toPLHomeomorph _).trans <|
+  DFunLike.coe_injective <| (T.face s).coe_toPLHomeomorph.trans <|
     funext fun x => Subtype.ext <|
       ((OrderedTriangulation.PLHomeomorph.coe_restrict_apply (x := x) ..).trans
         (congrFun T.coe_toPLHomeomorph x.val)).symm
@@ -153,7 +153,8 @@ variable (X) in
 the face. -/
 @[simp]
 theorem refl_face : (refl X).face s = refl (X.face s) :=
-  ext <| ((refl X).face_triangulation s).trans (X.face_triangulation (s := s)).symm
+  OrderedTriangulation.StratifiedPLTriangulation.ext <|
+    ((refl X).face_triangulation s).trans (X.face_triangulation (s := s)).symm
 
 /-- The identity of `X`, as a piecewise-linear homeomorphism from the triangulation of `X` to
 that of `T`, read through the inclusion of the face at the greatest stratum: the isomorphism
@@ -166,7 +167,8 @@ theorem faceTopIso_trans_toPLHomeomorph :
   DFunLike.coe_injective <| funext fun x => by
     refine (OrderedTriangulation.PLHomeomorph.trans_apply _ _ x).trans
       (Eq.trans ?_ (OrderedTriangulation.PLHomeomorph.trans_apply _ _ x).symm)
-    simp only [Iso.coe_toPLHomeomorph, coe_faceTopIso, coe_toPLHomeomorph, id]
+    simp only [Iso.coe_toPLHomeomorph, coe_faceTopIso,
+      OrderedTriangulation.StratifiedPLTriangulation.coe_toPLHomeomorph, id]
     -- `simp` does not rewrite the last map, whose domain is `T.toPLCell.face ⊤` rather than
     -- `T.face ⊤`; the two are equal by the definition of `face`.
     exact ((congrFun (Iso.coe_toPLHomeomorph T.toPLCell.faceTopIso) x).trans
