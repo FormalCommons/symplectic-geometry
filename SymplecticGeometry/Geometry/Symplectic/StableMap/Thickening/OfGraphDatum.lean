@@ -8,6 +8,11 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.GraphNeighbourhood
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Stabilization
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintMap
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Presented
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
+public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Family
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintHomeomorph
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintSection
 import SymplecticGeometry.Topology.Sets.VietorisTopology
 
 /-!
@@ -58,6 +63,14 @@ data is not empty (`SymplecticGeometry.StableMap.ThickenedMap.finite_aut`).
   the footprint of `y.toThickenedMap …` is the class of every stable map with the smooth nodal
   map and the parameter of `y`; for `y = d.toPresentedMap`, whose smooth nodal map and
   parameter are those of `x`, this is the class of `x`.
+* `SymplecticGeometry.StableMap.PresentedMap.exists_continuousAt_toThickenedMap`: when the
+  perturbations of the data of `A` vanish, the presented maps near one whose map meets the
+  divisor of `δ` transversally have thickened maps over `{δ}` whose classes in the zero set
+  depend continuously on the presented map at that point. Their fields come from a transition
+  from the chart of a datum of `A` to that of `δ`
+  (`SymplecticGeometry.StableMap.PresentedMap.exists_transition_newMarkingIso`), and the
+  continuity of their images in the chart of `δ` follows the proof of
+  `SymplecticGeometry.StableMap.thickened.continuousAt_extend`.
 
 ## References
 
@@ -100,16 +113,16 @@ def chartGraphHomeomorph [TopologicalSpace P] (h : 2 < 2 * g + n + ℓ) (c : Cur
           ({Datum.ofPerturbationForms (∅ : Divisor I M) h c Fin.elim0} :
             Finset (Datum I M g n)) ↦ γ.val.E).symm
 
-variable [TopologicalSpace P] (h : 2 < 2 * g + n + ℓ) (c : CurveChart g n ℓ)
+variable (h : 2 < 2 * g + n + ℓ) (c : CurveChart g n ℓ)
 
 @[simp]
-theorem fst_chartGraphHomeomorph (q : P × Compacts (M × c.X)) :
+theorem fst_chartGraphHomeomorph [TopologicalSpace P] (q : P × Compacts (M × c.X)) :
     (chartGraphHomeomorph (I := I) h c q).1 = q.1 :=
   (rfl)
 
 /-- The compact part of the image of `q` under `chartGraphHomeomorph` is the image of that of `q`
 under `(m, y) ↦ (m, Y)`, where `Y` is the family whose value at the one datum is `y`. -/
-theorem coe_fst_snd_chartGraphHomeomorph (q : P × Compacts (M × c.X)) :
+theorem coe_fst_snd_chartGraphHomeomorph [TopologicalSpace P] (q : P × Compacts (M × c.X)) :
     ((chartGraphHomeomorph (I := I) h c q).2.1 : Set (M × ((γ :
         ({Datum.ofPerturbationForms (∅ : Divisor I M) h c Fin.elim0} :
           Finset (Datum I M g n))) → γ.val.chart.X))) =
@@ -117,8 +130,6 @@ theorem coe_fst_snd_chartGraphHomeomorph (q : P × Compacts (M × c.X)) :
   have hq := (Homeomorph.prodUnique (Compacts (M × c.X)) (c.Γ → Fin 0 → ℝ)).apply_symm_apply q.2
   rw [Homeomorph.coe_prodUnique] at hq
   simp [chartGraphHomeomorph, Prod.map, hq]
-
-omit [TopologicalSpace P]
 
 variable {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
 
@@ -277,6 +288,14 @@ theorem toThickenedMap_φ_mk :
     (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).φ ⟨δ, Finset.mem_singleton_self δ⟩ = φ :=
   (rfl)
 
+/-- The point that `y.toThickenedMap …` assigns to `z` in the chart of its datum is the point of
+the fibre over `b` that `φ` gives to `z`. -/
+@[simp]
+theorem chartPoint_toThickenedMap_mk (z : Σ i, y.curve.X i) :
+    (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).chartPoint ⟨δ, Finset.mem_singleton_self δ⟩ z =
+      δ.chart.fibreHomeomorph b (Quotient.mk _ (φ z)) :=
+  (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).chartPoint_def _ z
+
 /-- **The class of the thickened map for one datum of a presented map is in the zero set** of
 every `A'`: its vector vanishes. -/
 theorem toThickenedMap_mem_kuranishiZeroSet (A' : Finset (Datum I M g n)) :
@@ -299,6 +318,136 @@ theorem thickenedEmptyEquiv_footprintMap_toThickenedMap (x : StableMap Jfam g n 
   rw [footprintMap_mk, thickenedEmptyEquiv_mk]
   congr 1
   exact StableMap.ext (by simp [hx]) (by simp [hp])
+
+variable [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimensional ℝ F]
+  [I.Boundaryless] [TopologicalSpace.PseudoMetrizableSpace M] [T2Space M]
+
+open scoped Topology TauCeti.ComplexManifold in
+/-- **The thickened map for one datum of a presented map depends continuously on it.** Let `Jfam`
+be the frozen family of a smooth family of almost complex structures, let `A` be a set of data
+whose perturbations all vanish, `γ₀ ∈ A`, and let `δ` be a datum whose chart lies in a family `𝒰`
+of charts with transitions. Let `y₀` be a presented map over `A` whose map meets the divisor of
+`δ` transversally, at the distinct points `z₀ k`, and let `ψ₀` be an isomorphism from the curve of
+`y₀`, marked by its marks and the `z₀ k` (the marking `m₀`), to a fibre of the chart of `δ`.
+
+Then there are an open set `O` of presented maps containing `y₀` and a map `s` from the presented
+maps over `A` to the zero set of the Kuranishi map of `δ`, continuous at `y₀`, such that for
+every `y ∈ O`, `s y` is the class of a thickened map `y.toThickenedMap …` over `{δ}`. -/
+theorem exists_continuousAt_toThickenedMap
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    {A : Finset (Datum I M g n)} (hA : ∀ α : A, α.val.perturbation = 0) (γ₀ : A)
+    (y₀ : PresentedMap Jfam β A) (δ : Datum I M g n)
+    (hT : IsTransverse y₀.curve.marking y₀.u δ.divisor) {z₀ : Fin δ.r → Σ i, y₀.curve.X i}
+    (hz₀ : Function.Injective z₀) (hz₀D : Set.range z₀ = transversePoints y₀.u δ.divisor)
+    {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : HasTransitions 𝒰) (hδ : δ.chart ∈ 𝒰 δ.r)
+    {b'₀ : δ.chart.B} {m₀ : Marking y₀.curve.data (Fin n ⊕ Fin δ.r)}
+    (hm₀l : ∀ a, m₀.point (.inl a) = y₀.curve.marking.point (.inl a))
+    (hm₀r : ∀ k, m₀.point (.inr k) = z₀ k)
+    (ψ₀ : AuxiliaryIso 𝓘(ℂ) ∞ m₀ (δ.chart.fibre b'₀).marking) :
+    ∃ O : Set (PresentedMap Jfam β A), IsOpen O ∧ y₀ ∈ O ∧
+      ∃ s : PresentedMap Jfam β A →
+          kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ {δ},
+        ContinuousAt s y₀ ∧ ∀ y ∈ O,
+          ∃ (hy : ∀ α : A, α.val.perturbation (y.e α) = 0)
+            (hT : IsTransverse y.curve.marking y.u δ.divisor)
+            (m' : Marking y.curve.data (Fin n ⊕ Fin δ.r))
+            (hm₁ : ∀ i, m'.point (.inl i) = y.curve.marking.point (.inl i))
+            (hm₂ : Set.range (fun k ↦ m'.point (.inr k)) = transversePoints y.u δ.divisor)
+            (b : δ.chart.B) (φ : AuxiliaryIso 𝓘(ℂ) ∞ m' (δ.chart.fibre b).marking),
+            (s y).val = ObjectProperty.IsoClasses.mk (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ)
+              (ThickenedMap.finite_aut _ (Finset.singleton_nonempty δ)) := by
+  obtain ⟨O, hO, hy₀O, ζ, hζc, -, _, _, t, -, -, _, -, -, hcl⟩ :=
+    exists_transition_newMarkingIso hJ γ₀ y₀ δ hT hz₀ hz₀D h𝒰 hδ hm₀l hm₀r ψ₀
+  choose hTO hiff hpos hOt _ using hcl
+  have hy (y : PresentedMap Jfam β A) (α : A) : α.val.perturbation (y.e α) = 0 := by
+    rw [hA α, LinearMap.zero_apply]
+  -- The extra points of the marking by the points over the new marks `ζ · y` are the points that
+  -- `y.u` sends into the divisor of `δ`.
+  have hm₂ (y : PresentedMap Jfam β A) (hyO : y ∈ O) :=
+    y.range_newMarking_point_inr γ₀ (hpos y hyO) (hiff y hyO)
+  -- The thickened map over `{δ}` of a presented map of `O`.
+  let Y (y : PresentedMap Jfam β A) (hyO : y ∈ O) : ThickenedMap Jfam β {δ} :=
+    y.toThickenedMap (hy y) δ (hTO y hyO) (y.newMarking γ₀ (hpos y hyO))
+      (y.newMarking_point_inl γ₀ (hpos y hyO)) (hm₂ y hyO) (t.base ⟨_, hOt y hyO⟩)
+      ((y.newMarkingIso γ₀ (hpos y hyO)).trans (t.iso ⟨_, hOt y hyO⟩))
+  let S' (y : PresentedMap Jfam β A) (hyO : y ∈ O) :
+      kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ {δ} :=
+    ⟨_, y.toThickenedMap_mem_kuranishiZeroSet (hy y) δ (hTO y hyO) _
+      (y.newMarking_point_inl γ₀ (hpos y hyO)) (hm₂ y hyO) (t.base ⟨_, hOt y hyO⟩)
+      ((y.newMarkingIso γ₀ (hpos y hyO)).trans (t.iso ⟨_, hOt y hyO⟩)) ∅⟩
+  classical
+  let s : PresentedMap Jfam β A →
+      kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ {δ} :=
+    fun y ↦ if hyO : y ∈ O then S' y hyO else S' y₀ hy₀O
+  have hs (y : PresentedMap Jfam β A) (hyO : y ∈ O) : s y = S' y hyO := dite_eq_left hyO
+  refine ⟨O, hO, hy₀O, s, ?_, fun y hyO ↦ ⟨hy y, hTO y hyO, _,
+    y.newMarking_point_inl γ₀ (hpos y hyO), hm₂ y hyO, _, _, by rw [hs y hyO]⟩⟩
+  have hOn : O ∈ 𝓝 y₀ := hO.mem_nhds hy₀O
+  have hgraph : ∀ᶠ y in 𝓝 y₀, ∃ hyO : y ∈ O,
+      StableMap.graph Jfam β {δ} (s y).val = (Y y hyO).toPresentedMap.graph := by
+    filter_upwards [hOn] with y hyO
+    exact ⟨hyO, by rw [hs y hyO, StableMap.graph_mk]⟩
+  rw [Topology.IsInducing.subtypeVal.continuousAt_iff,
+    (isEmbedding_graph (Finset.singleton_nonempty δ).ne_empty).isInducing.continuousAt_iff]
+  -- The parameter of `s y` is that of `y`.
+  have h₁ : ContinuousAt (fun y ↦ (StableMap.graph Jfam β {δ} (s y).val).1) y₀ := by
+    refine continuous_p.continuousAt.congr ?_
+    filter_upwards [hgraph] with y ⟨hyO, hyg⟩
+    rw [hyg, PresentedMap.fst_graph]
+    exact (toThickenedMap_p ..).symm
+  -- The vector of `s y` vanishes.
+  have h₃ : ContinuousAt (fun y ↦ (StableMap.graph Jfam β {δ} (s y).val).2.2) y₀ := by
+    refine ContinuousAt.congr (f := fun _ ↦ 0) continuousAt_const ?_
+    filter_upwards [hgraph] with y ⟨hyO, hyg⟩
+    rw [hyg, PresentedMap.snd_snd_graph]
+    exact (toThickenedMap_e ..).symm
+  -- The image in the chart of `δ` of `s y` is the image of that of `y` under a map `Ψ'` that
+  -- reads the coordinate at `γ₀` through the map of the transition `t`, and that is continuous
+  -- on the set `S` of pairs `(y, q)` with `y ∈ O` and `q` over `y.b γ₀`.
+  let S : Set (PresentedMap Jfam β A × (M × ((a : A) → a.val.chart.X))) :=
+    {p | p.1 ∈ O ∧ γ₀.val.chart.family.proj (p.2.2 γ₀) = p.1.b γ₀}
+  let Ψ : S → M × ((γ : ({δ} : Finset (Datum I M g n))) → γ.val.chart.X) := fun p ↦
+    (p.val.2.1, (Homeomorph.piUnique fun γ : ({δ} : Finset (Datum I M g n)) ↦ γ.val.chart.X).symm
+      (t.fibreMap ⟨(⟨⟨_, hpos _ p.property.1⟩, hOt _ p.property.1⟩, p.val.2.2 γ₀), p.property.2⟩))
+  have hΨ : Continuous Ψ :=
+    (continuous_fst.comp (continuous_snd.comp continuous_subtypeVal)).prodMk
+      ((Homeomorph.continuous _).comp (thickened.continuous_fibreMap_b_toPresented γ₀ t
+        (continuous_b γ₀) (continuousOn_pi.mpr hζc) hpos hOt))
+  let Ψ' (y : PresentedMap Jfam β A) (q : M × ((a : A) → a.val.chart.X)) :
+      M × ((γ : ({δ} : Finset (Datum I M g n))) → γ.val.chart.X) :=
+    if hp : (y, q) ∈ S then Ψ ⟨(y, q), hp⟩ else
+      Classical.choice (Y y₀ hy₀O).toPresentedMap.nonempty_prod_pi
+  have hΨ' : ContinuousOn (Function.uncurry Ψ') S :=
+    continuousOn_iff_continuous_domRestrict.mpr (hΨ.congr fun p ↦
+      by simp only [Set.domRestrict_apply, Function.uncurry_def, Ψ', Prod.mk.eta, p.property,
+        ↓reduceDIte])
+  have hS : ∀ᶠ y in 𝓝 y₀, ∀ q ∈ y.chartImage, (y, q) ∈ S := by
+    filter_upwards [hOn] with y hyO q hq
+    exact ⟨hyO, y.proj_eq_b_of_mem γ₀ hq⟩
+  have h₂ : ContinuousAt (fun y ↦ (StableMap.graph Jfam β {δ} (s y).val).2.1) y₀ := by
+    refine TopologicalSpace.Compacts.continuousAt_of_coe_eq_image_of_continuousWithinAt
+      continuous_chartImage.continuousAt hS
+      (fun q hq ↦ hΨ'.continuousWithinAt (hS.self_of_nhds q hq)) ?_
+    filter_upwards [hgraph, hS] with y ⟨hyO, hyg⟩ hyS
+    rw [hyg, PresentedMap.fst_snd_graph, PresentedMap.coe_chartImage,
+      PresentedMap.coe_chartImage, ← Set.range_comp]
+    refine congrArg Set.range (funext fun (w : Σ i, y.curve.X i) ↦ ?_)
+    have hH := hyS _ (y.mk_mem_chartImage w)
+    -- The curve of `Y y hyO` is that of `y` by definition, so `w` is a point of both.
+    change _ = Ψ' y (y.u w, fun α ↦ y.chartPoint α w)
+    rw [show Ψ' y _ = Ψ ⟨_, hH⟩ from dite_eq_left hH]
+    refine Prod.ext (congrFun (toThickenedMap_u ..) w) (funext fun γ ↦ ?_)
+    obtain rfl : γ = ⟨δ, Finset.mem_singleton_self δ⟩ := Subsingleton.elim _ _
+    refine (chartPoint_toThickenedMap_mk ..).trans ?_
+    rw [AuxiliaryIso.trans_apply]
+    refine ((t.fibreHomeomorph_iso_eq_fibreMap ⟨_, hOt y hyO⟩
+      (y.newMarkingIso γ₀ (hpos y hyO) w)).trans (congrArg t.fibreMap (Subtype.ext
+        (a2 := ⟨(⟨_, hOt y hyO⟩, y.chartPoint γ₀ w), y.proj_chartPoint γ₀ w⟩)
+        (Prod.ext rfl (y.fibreHomeomorph_mk_newMarkingIso γ₀ _ w))))).trans ?_
+    -- `⟨δ, _⟩` is the default point of `{δ}`, at which `Homeomorph.piUnique` evaluates.
+    exact ((Homeomorph.piUnique fun γ : ({δ} : Finset (Datum I M g n)) ↦
+      γ.val.chart.X).apply_symm_apply _).symm
+  exact h₁.prodMk (h₂.prodMk h₃)
 
 end PresentedMap
 

@@ -17,7 +17,9 @@ Let `P` be a parametrization of chains through the first `k + 1` boxes
 (`SymplecticGeometry.BoxChainData.HasChainExitGraphs`). This file moves the last exit point of a
 value `P (τ, y, v)` along its orbit, and finds the moved chain again as a value of `P`. When
 `0 < τ k`, the last box parameter is multiplied by `Real.exp (-t)`; when the last box is broken,
-`τ k = 0`, that parameter stays `0` and only `v` changes.
+`τ k = 0`, that parameter stays `0` and only `v` changes. The moved chain is the move
+`SymplecticGeometry.BoxChainData.Chains.flowMove` of the value by the times `Pi.single (k + 1) t`
+(`SymplecticGeometry.BoxChainData.Chains.flowMove_single_last`).
 
 When `0 < τ k`, both last pieces have the same positive parameter and the same exit point, so
 they have the same entrance point, whatever their entrance discs
@@ -198,11 +200,9 @@ private theorem HasChainExitGraphs.update_negGradientFlow_eq_of_read_eq
     (hv'' : v'' ∈ closedBall 0 (D.r k))
     (hread : (D.B k).read (h (m (τ, y)) (τ (Fin.last k) * Real.exp (-t)) v'', v'') =
       negGradientFlow g hf t ((P (τ, y, v)).2.2 (Fin.last k)).2) :
-    ((P (τ, y, v)).1, Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)),
-      Function.update (P (τ, y, v)).2.2 (Fin.last k)
-        (((P (τ, y, v)).2.2 (Fin.last k)).1,
-          negGradientFlow g hf t ((P (τ, y, v)).2.2 (Fin.last k)).2)) =
+    (P (τ, y, v)).flowMove (negGradientFlow g hf) (Pi.single (k + 1) t) =
       P (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)), y, v'') := by
+  rw [Chains.flowMove_single_last, hP.snd_fst_apply τ hτ y hy v hv]
   set b := τ (Fin.last k) * Real.exp (-t)
   set τ'' := Function.update τ (Fin.last k) b
   have hbt : 0 < b := mul_pos hb (Real.exp_pos _)
@@ -276,10 +276,7 @@ private theorem HasChainExitGraphs.exists_update_negGradientFlow_eq_of_nonpos_au
         closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k)) ∧
       D.Φ k (-t) (h (m (τ, y)) (τ (Fin.last k) * Real.exp (-t)) v'', v'') =
         (h (m (τ, y)) (τ (Fin.last k)) v, v) ∧
-      ((P (τ, y, v)).1, Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)),
-        Function.update (P (τ, y, v)).2.2 (Fin.last k)
-          (((P (τ, y, v)).2.2 (Fin.last k)).1,
-            negGradientFlow g hf t ((P (τ, y, v)).2.2 (Fin.last k)).2)) =
+      (P (τ, y, v)).flowMove (negGradientFlow g hf) (Pi.single (k + 1) t) =
         P (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)), y, v'') := by
   obtain ⟨v'', hv'', hseg, hΦeq⟩ := hE.isBoxExitGraphs.exists_flow_eq_of_mul_exp hΦk hρr hγr
     hE.nonneg (hE.mapsTo (mk_mem_prod hτ hy)) hb (neg_nonneg.2 ht) htT hv
@@ -322,10 +319,7 @@ private theorem HasChainExitGraphs.exists_update_negGradientFlow_eq_of_nonneg_au
     ∃ v'' ∈ closedBall (0 : (D.B k).unstable) (D.r k),
       D.Φ k t (h (m (τ, y)) (τ (Fin.last k)) v, v) =
         (h (m (τ, y)) (τ (Fin.last k) * Real.exp (-t)) v'', v'') ∧
-      ((P (τ, y, v)).1, Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)),
-        Function.update (P (τ, y, v)).2.2 (Fin.last k)
-          (((P (τ, y, v)).2.2 (Fin.last k)).1,
-            negGradientFlow g hf t ((P (τ, y, v)).2.2 (Fin.last k)).2)) =
+      (P (τ, y, v)).flowMove (negGradientFlow g hf) (Pi.single (k + 1) t) =
         P (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)), y, v'') := by
   obtain ⟨v'', hv'', hΦeq⟩ := hE.isBoxExitGraphs.exists_flow_eq hΦk hρr hγr hE.nonneg
     (hE.mapsTo (mk_mem_prod hτ hy)) ⟨hb, hτT⟩ ht hv hseg
@@ -349,10 +343,8 @@ private theorem HasChainExitGraphs.exists_update_negGradientFlow_eq_of_nonneg_au
         Function.update_self, hexp, ← hΦeq, ← D.readsFlow_def.1 hΦ k _ _ ht hseg,
         ← Flow.map_add, neg_add_cancel, Flow.map_zero_apply])
   rw [Function.update_self, hexp, Function.update_idem, Function.update_eq_self] at key
-  rw [← key]
-  simp only [Function.update_self, Function.update_idem, ← Flow.map_add, add_neg_cancel,
-    Flow.map_zero_apply, Prod.mk.eta, Function.update_eq_self]
-  exact Prod.ext rfl (Prod.ext (hP.snd_fst_apply _ hτ'' y hy v'' hv'').symm rfl)
+  rw [← key, Chains.flowMove_flowMove, ← Pi.single_add, neg_add_cancel, Pi.single_zero,
+    Chains.flowMove_zero]
 
 variable {D} in
 /-- **Moving the last exit of a chain of a parametrization back along its orbit, with earlier
@@ -391,10 +383,7 @@ theorem IsDeterminedByLastEntrance.exists_update_negGradientFlow_eq_of_nonpos
         closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k)) ∧
       D.Φ k (-t) (h (m (τ, y)) (τ (Fin.last k) * Real.exp (-t)) v'', v'') =
         (h (m (τ, y)) (τ (Fin.last k)) v, v) ∧
-      ((P (τ, y, v)).1, Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)),
-        Function.update (P (τ, y, v)).2.2 (Fin.last k)
-          (((P (τ, y, v)).2.2 (Fin.last k)).1,
-            negGradientFlow g hf t ((P (τ, y, v)).2.2 (Fin.last k)).2)) =
+      (P (τ, y, v)).flowMove (negGradientFlow g hf) (Pi.single (k + 1) t) =
         P (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)), y, v'') :=
   hE.exists_update_negGradientFlow_eq_of_nonpos_aux hΦ hP hΦk hρr hγr ha₁ hm hτ hb hy
     (fun τ₁ h₁ e₁ τ₂ h₂ e₂ ↦ (D.isDeterminedByLastEntrance_def k a S P).1 hdet τ₁ h₁ τ₂ h₂
@@ -432,10 +421,7 @@ theorem IsDeterminedByLastEntrance.exists_update_negGradientFlow_eq_of_nonneg
     ∃ v'' ∈ closedBall (0 : (D.B k).unstable) (D.r k),
       D.Φ k t (h (m (τ, y)) (τ (Fin.last k)) v, v) =
         (h (m (τ, y)) (τ (Fin.last k) * Real.exp (-t)) v'', v'') ∧
-      ((P (τ, y, v)).1, Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)),
-        Function.update (P (τ, y, v)).2.2 (Fin.last k)
-          (((P (τ, y, v)).2.2 (Fin.last k)).1,
-            negGradientFlow g hf t ((P (τ, y, v)).2.2 (Fin.last k)).2)) =
+      (P (τ, y, v)).flowMove (negGradientFlow g hf) (Pi.single (k + 1) t) =
         P (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)), y, v'') :=
   hE.exists_update_negGradientFlow_eq_of_nonneg_aux hΦ hP hΦk hρr hγr ha₁ hm hτ hb hτT hy
     (fun τ₁ h₁ e₁ τ₂ h₂ e₂ ↦ (D.isDeterminedByLastEntrance_def k a S P).1 hdet τ₁ h₁ τ₂ h₂
@@ -478,10 +464,7 @@ theorem HasChainExitGraphs.exists_update_negGradientFlow_eq_of_nonpos (hΦ : D.R
         closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k)) ∧
       D.Φ k (-t) (h (m (τ, y)) (τ (Fin.last k) * Real.exp (-t)) v'', v'') =
         (h (m (τ, y)) (τ (Fin.last k)) v, v) ∧
-      ((P (τ, y, v)).1, Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)),
-        Function.update (P (τ, y, v)).2.2 (Fin.last k)
-          (((P (τ, y, v)).2.2 (Fin.last k)).1,
-            negGradientFlow g hf t ((P (τ, y, v)).2.2 (Fin.last k)).2)) =
+      (P (τ, y, v)).flowMove (negGradientFlow g hf) (Pi.single (k + 1) t) =
         P (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)), y, v'') :=
   hE.exists_update_negGradientFlow_eq_of_nonpos_aux hΦ hP hΦk hρr hγr ha₁ hm
     (fun i _ ↦ Ioc_subset_Icc_self (hτ i trivial)) (hτ _ trivial).1 hy
@@ -519,10 +502,7 @@ theorem HasChainExitGraphs.exists_update_negGradientFlow_eq_of_nonneg (hΦ : D.R
     ∃ v'' ∈ closedBall (0 : (D.B k).unstable) (D.r k),
       D.Φ k t (h (m (τ, y)) (τ (Fin.last k)) v, v) =
         (h (m (τ, y)) (τ (Fin.last k) * Real.exp (-t)) v'', v'') ∧
-      ((P (τ, y, v)).1, Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)),
-        Function.update (P (τ, y, v)).2.2 (Fin.last k)
-          (((P (τ, y, v)).2.2 (Fin.last k)).1,
-            negGradientFlow g hf t ((P (τ, y, v)).2.2 (Fin.last k)).2)) =
+      (P (τ, y, v)).flowMove (negGradientFlow g hf) (Pi.single (k + 1) t) =
         P (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)), y, v'') :=
   hE.exists_update_negGradientFlow_eq_of_nonneg_aux hΦ hP hΦk hρr hγr ha₁ hm
     (fun i _ ↦ Ioc_subset_Icc_self (hτ i trivial)) (hτ _ trivial).1 hτT hy
@@ -548,10 +528,9 @@ private theorem IsIndependentOfExitAtBrokenLast.update_negGradientFlow_eq_of_rea
     {y : Y} (hy : y ∈ S) {v : (D.B k).unstable} (hv : v ∈ closedBall 0 (D.r k)) {t : ℝ}
     {v'' : (D.B k).unstable} (hv'' : v'' ∈ closedBall 0 (D.r k))
     (hread : (D.B k).read (0, v'') = negGradientFlow g hf t ((D.B k).read (0, v))) :
-    ((P (τ, y, v)).1, τ,
-      Function.update (P (τ, y, v)).2.2 (Fin.last k)
-        (((P (τ, y, v)).2.2 (Fin.last k)).1,
-          negGradientFlow g hf t ((P (τ, y, v)).2.2 (Fin.last k)).2)) = P (τ, y, v'') := by
+    (P (τ, y, v)).flowMove (negGradientFlow g hf) (Pi.single (k + 1) t) = P (τ, y, v'') := by
+  rw [Chains.flowMove_single_last, hP.snd_fst_apply τ hτ y hy v hv, hb, zero_mul,
+    Function.update_eq_self_iff.2 hb.symm]
   set x := P (τ, y, v)
   set x'' := P (τ, y, v'')
   obtain ⟨h₁, hinit⟩ :=
@@ -598,10 +577,7 @@ theorem IsIndependentOfExitAtBrokenLast.exists_update_negGradientFlow_eq_of_nonn
     (ht : 0 ≤ t)
     (hseg : ∀ u ∈ Icc 0 t, D.Φ k u (0, v) ∈ closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k)) :
     ∃ v'' ∈ closedBall (0 : (D.B k).unstable) (D.r k), D.Φ k t (0, v) = (0, v'') ∧
-      ((P (τ, y, v)).1, τ,
-        Function.update (P (τ, y, v)).2.2 (Fin.last k)
-          (((P (τ, y, v)).2.2 (Fin.last k)).1,
-            negGradientFlow g hf t ((P (τ, y, v)).2.2 (Fin.last k)).2)) = P (τ, y, v'') := by
+      (P (τ, y, v)).flowMove (negGradientFlow g hf) (Pi.single (k + 1) t) = P (τ, y, v'') := by
   have hr : 0 ≤ D.r k := (norm_nonneg v).trans (mem_closedBall_zero_iff.1 hv)
   have h0v : ((0 : (D.B k).stable), v) ∈ closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k) :=
     ⟨mem_closedBall_self hr, hv⟩
@@ -637,10 +613,7 @@ theorem IsIndependentOfExitAtBrokenLast.exists_update_negGradientFlow_eq_of_nonp
     ∃ v'' : (D.B k).unstable, ‖v''‖ ≤ ‖v‖ ∧
       (∀ u ∈ Icc 0 (-t), D.Φ k u (0, v'') ∈ closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k)) ∧
       D.Φ k (-t) (0, v'') = (0, v) ∧
-      ((P (τ, y, v)).1, τ,
-        Function.update (P (τ, y, v)).2.2 (Fin.last k)
-          (((P (τ, y, v)).2.2 (Fin.last k)).1,
-            negGradientFlow g hf t ((P (τ, y, v)).2.2 (Fin.last k)).2)) = P (τ, y, v'') := by
+      (P (τ, y, v)).flowMove (negGradientFlow g hf) (Pi.single (k + 1) t) = P (τ, y, v'') := by
   obtain ⟨v'', hv'', hseg, hΦeq⟩ := exists_forall_flow_mem_and_flow_eq_of_norm_lt
     hΦk.toIsBoxLocalFlow (fun s hs q hq _ ↦ hΦk.norm_snd_le_norm_snd_apply s hs q hq) hv
     (neg_nonneg.2 ht)
@@ -902,14 +875,16 @@ that of radius `r (k + 1)`, and let the chart of box `k + 1` read its whole box.
 `τ ∈ [0, a] ^ (k + 1)`, `y ∈ S` and `0 < b ≤ 1`, and let `t` be a time with `b * Real.exp t ≤ 1`
 in `I`.
 
-Suppose that the first point and the first `k + 1` pieces, with the exit point of box `k` moved
-by the flow for the time `t` and the parameter of box `k` changed to `s₀ ∈ [0, a] ∩ I`, are
-`P (τ'', y, v'')`, `τ''` being `τ` with that parameter, where `v'' = ν s₀ (m (τ'', y)) s u` with
+Write `s₀ = τ k * Real.exp (-t)`, and suppose that `s₀ ∈ [0, a] ∩ I` and that the move
+`Chains.flowMove (negGradientFlow g hf) (Pi.single (k + 1) t)` of `(x₀, τ, p)`, which moves the
+exit point of box `k` by the flow for the time `t` and changes the parameter of box `k` to `s₀`,
+is `P (τ'', y, v'')`, `τ''` being `τ` with that parameter, where `v'' = ν s₀ (m (τ'', y)) s u` with
 `(s₀, m (τ'', y), s) ∈ Q` and `‖u‖ ≤ ρ₀ (k + 1)`; and that the orbit of `Φ (k + 1)` from every
 point of box `k + 1` read as `negGradientFlow g hf t q.1`, with stable part of norm at most
 `r (k + 1)` and unstable part of norm at most `ρ₀ (k + 1)`, stays in the box over the new box
-time `-Real.log b - t`. Then moving the entrance point of box `k + 1` by the flow for the time
-`t` as well, and the parameter of box `k + 1` to `b * Real.exp t`, gives again a chain of
+time `-Real.log b - t`. Then the same move of `(x₀, snoc τ b, snoc p q)`, which also moves the
+entrance point of box `k + 1` by the flow for the time `t` and changes the parameter of box
+`k + 1` to `b * Real.exp t` (`Chains.flowMove_single_snoc`), gives again a chain of
 `D.paramChains Γ I (k + 2)`: the moved entrance point is read from
 `(Γ' s₀ (m (τ'', y)) s u, u)`, a point of the disc that `succDisc`
 gives on `P (τ'', y, v'')` (`BoxChainData.succDisc_eq`). -/
@@ -940,25 +915,28 @@ theorem HasChainExitGraphs.snoc_negGradientFlow_mem_paramChains_of_eq (hΦ : D.R
     (hx : (x₀, (Fin.snoc τ b : Fin (k + 2) → ℝ), (Fin.snoc p q : Fin (k + 2) → M × M)) ∈
       D.paramChains Γ I (k + 2))
     (hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a) {y : Y} (hy : y ∈ S) (hb : 0 < b) (hb₁ : b ≤ 1) {t : ℝ}
-    (hbt₁ : b * Real.exp t ≤ 1) (hbtI : b * Real.exp t ∈ I) {s₀ : ℝ} (hs₀ : s₀ ∈ Icc 0 a)
-    (hs₀I : s₀ ∈ I) {v'' : (D.B k).unstable} (hv'' : v'' ∈ closedBall 0 (D.r k))
-    (hPeq : (x₀, Function.update τ (Fin.last k) s₀,
-        Function.update p (Fin.last k)
-          ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2)) =
-      P (Function.update τ (Fin.last k) s₀, y, v''))
+    (hbt₁ : b * Real.exp t ≤ 1) (hbtI : b * Real.exp t ∈ I)
+    (hs₀ : τ (Fin.last k) * Real.exp (-t) ∈ Icc 0 a) (hs₀I : τ (Fin.last k) * Real.exp (-t) ∈ I)
+    {v'' : (D.B k).unstable} (hv'' : v'' ∈ closedBall 0 (D.r k))
+    (hPeq : Chains.flowMove (negGradientFlow g hf) (Pi.single (k + 1) t)
+        ((x₀, τ, p) : Chains M (k + 1)) =
+      P (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)), y, v''))
     (hcov : ∃ s : W, ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
-      (s₀, m (Function.update τ (Fin.last k) s₀, y), s) ∈ Q ∧
-        ν s₀ (m (Function.update τ (Fin.last k) s₀, y)) s u = v'')
+      (τ (Fin.last k) * Real.exp (-t),
+          m (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)), y), s) ∈ Q ∧
+        ν (τ (Fin.last k) * Real.exp (-t))
+          (m (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)), y)) s u = v'')
     (hseg : ∀ w ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
       ∀ z₁ ∈ closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)),
         (D.B (k + 1)).read (z₁, w) = negGradientFlow g hf t q.1 →
         ∀ u ∈ Icc 0 (-Real.log b - t),
           D.Φ (k + 1) u (z₁, w) ∈ closedBall 0 (D.r (k + 1)) ×ˢ closedBall 0 (D.r (k + 1))) :
-    (x₀, (Fin.snoc (Function.update τ (Fin.last k) s₀) (b * Real.exp t) : Fin (k + 2) → ℝ),
-      (Fin.snoc (Function.update p (Fin.last k)
-          ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2))
-        (negGradientFlow g hf t q.1, q.2) : Fin (k + 2) → M × M)) ∈
-      D.paramChains Γ I (k + 2) := by
+    Chains.flowMove (negGradientFlow g hf) (Pi.single (k + 1) t)
+        ((x₀, Fin.snoc τ b, Fin.snoc p q) : Chains M (k + 2)) ∈ D.paramChains Γ I (k + 2) := by
+  rw [Chains.flowMove_single_snoc]
+  rw [Chains.flowMove_single_last] at hPeq
+  dsimp only at hPeq
+  set s₀ := τ (Fin.last k) * Real.exp (-t)
   set τ'' := Function.update τ (Fin.last k) s₀ with hτ''_def
   set p'' := Function.update p (Fin.last k)
     ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2) with hp''_def

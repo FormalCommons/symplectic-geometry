@@ -10,6 +10,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereChartContinuity
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereRegularDeriv
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.FlowStructureDeriv
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereFrozenTerm
+import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 
 /-!
 # The sphere linearization: the frozen structure and the motion of the structure
@@ -33,7 +35,11 @@ structure:
   term is complex antilinear from `j` to the structure of `x` at `q`, since `J̇` anticommutes with
   that structure (`JHSimplex.flowStructureDeriv_comp_toEndomorphism`) and `L₀` is complex linear
   (`ThickenedTrajectory.isComplexLinear_sphereDiffRegTerms`), its antilinear part being the
-  thickened operator of `x`, which vanishes (`ThickenedTrajectory.sphereOperator_self`).
+  thickened operator of `x`, which vanishes (`ThickenedTrajectory.sphereOperator_self`);
+* `Floer.ThickenedTrajectory.contMDiff_sphereDiffRegTerms_tangentBundle` and
+  `Floer.ThickenedTrajectory.contMDiff_smul_flowStructureDeriv_comp_tangentBundle`: `L₀` and the
+  term `½ • (J̇ ∘L L₀ ∘L j)`, for any direction of the starting points in place of
+  `deriv v.c 0 i`, are smooth on the sphere, as maps from its tangent bundle to that of `M`.
 
 ## Proof
 
@@ -46,6 +52,13 @@ second it is frozen at `τ = 0`. Its hypotheses are
 `ThickenedTrajectory.continuousAt_sectionInChart_mfderiv_add_regSphereTerm` and
 `Variation.differentiableAt_sectionInChart_sphereOperatorOfTerms_regSphereTerm`.
 
+At `x`, the regular terms are the perturbation terms (`ThickenedTrajectory.regSphereTerm_self`),
+so the smoothness of `L₀` is that of the differential of the map of the sphere
+(`ContMDiff.contMDiff_tangentMap`) plus that of the perturbation terms
+(`ThickeningDatum.contMDiff_spherePerturbation_tangentBundle`). The smoothness of the term from
+the motion of the structure then follows from that of `J̇` in the point of `M`
+(`JHSimplex.contMDiff_flowStructureDeriv_tangentBundle`) and of the structure of the sphere.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -54,7 +67,7 @@ second it is frozen at `τ = 0`. Its hypotheses are
 
 public noncomputable section
 
-open AlgebraicTopology HomotopyGroup Set TauCeti
+open AlgebraicTopology HomotopyGroup Set Bundle TauCeti
 open scoped Manifold Topology TauCeti.ComplexManifold
 
 namespace SymplecticGeometry
@@ -124,6 +137,66 @@ theorem isComplexLinear_sphereDiffRegTerms (z : OnePoint ℂ) :
   -- Both sides are `½ (L v + J (L (j v)))`, by the operations on continuous linear maps.
   rw [complexAntilinearPart_apply]
   exact congrArg (fun T ↦ T v) h0
+
+/-- **The differential plus the regular terms of `x` is smooth on a sphere.** The map
+`v ↦ (x.u (spherePoint ha z), x.sphereDiffRegTerms w ha z v)` from the tangent bundle of the
+Riemann sphere to that of `M`, with `z` the base point of `v`, is smooth. -/
+theorem contMDiff_sphereDiffRegTerms_tangentBundle :
+    ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent (⊤ : ℕ∞) fun v : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ) ↦
+      (⟨x.u (x.domain.spherePoint ha v.proj), x.sphereDiffRegTerms w ha v.proj v.snd⟩ :
+        TangentBundle I M) := by
+  -- At `x`, the regular terms are the perturbation terms (`regSphereTerm_self`), which are smooth
+  -- jointly in the point and the target point.
+  have hT : ContMDiff (𝓘(ℝ, ℂ).tangent.prod I) I.tangent (⊤ : ℕ∞)
+      fun p : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ) × M ↦
+        (⟨p.2, ∑ α : A, α.val.2.spherePerturbation (x.start_lt_stop α) (x.marking α) (x.e α)
+          (x.φ α) (fun _ ↦ p.2) ha p.1.proj p.1.snd⟩ : TangentBundle I M) :=
+    ContMDiff.sum_sectionAlong Finset.univ _ contMDiff_snd fun α _ ↦
+      α.val.2.contMDiff_spherePerturbation_tangentBundle (x.start_lt_stop α) (x.marking α)
+        (x.e α) (x.φ α) ha
+  have hu : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) fun y ↦ x.u (x.domain.spherePoint ha y) := by
+    simpa only [← PreTrajectory.sphereMap_apply] using x.contMDiff_sphereMap ha
+  refine ((hu.contMDiff_tangentMap (m := (⊤ : ℕ∞)) (by simp)).add_sectionAlong
+    (hT.comp (contMDiff_id.prodMk (hu.comp (contMDiff_proj (TangentSpace 𝓘(ℝ, ℂ))))))).congr
+      fun v ↦ ?_
+  simp only [sphereDiffRegTerms_def, regSphereTerm_self, Function.comp_apply, id_eq, add_apply,
+    sum_apply, LinearMap.coe_toContinuousLinearMap']
+  congr 2
+  refine Finset.sum_congr rfl fun α _ ↦ ?_
+  rw [ThickeningDatum.spherePerturbation_eq_const _ _ _ _ x.u]
+
+/-- **The term from the motion of the structure is smooth on a sphere.** For a direction `ċ` of
+the starting points, the map that sends a tangent vector `v` at `z` of the Riemann sphere to
+`½ • (J̇ ∘L L₀ ∘L j) v`, at `q = x.u (spherePoint ha z)`, is smooth from the tangent bundle of
+the Riemann sphere to that of `M`. Here `J̇ = σ.flowStructureDeriv s₀ q (x.flowLine i 0) ċ` is the
+derivative of the structure along the flow line `i` to which `a` is attached, at its time of
+attachment `s₀`, `L₀` is `x.sphereDiffRegTerms w ha z` and `j` is the structure of the Riemann
+sphere at `z`. -/
+theorem contMDiff_smul_flowStructureDeriv_comp_tangentBundle (ċ : Fin n → ℝ) :
+    ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent (⊤ : ℕ∞) fun v : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ) ↦
+      (⟨x.u (x.domain.spherePoint ha v.proj),
+        ((2⁻¹ : ℝ) • (σ.flowStructureDeriv (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
+            (x.u (x.domain.spherePoint ha v.proj)) (x.flowLine (x.domain.attachedIndex a) 0) ċ ∘L
+          x.sphereDiffRegTerms w ha v.proj ∘L
+          (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism
+            v.proj)) v.snd⟩ : TangentBundle I M) := by
+  -- The structure of the Riemann sphere, applied to the tangent vectors, is smooth on its
+  -- tangent bundle.
+  have hj : ContMDiff 𝓘(ℝ, ℂ).tangent 𝓘(ℝ, ℂ).tangent (⊤ : ℕ∞)
+      fun v : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ) ↦
+        (⟨v.proj, (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism
+          v.proj v.snd⟩ : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ)) :=
+    (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).contMDiff_apply contMDiff_id
+  refine ((contMDiff_const (c := (2⁻¹ : ℝ))).smul_totalSpace
+    ((σ.contMDiff_flowStructureDeriv_tangentBundle
+      (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
+      (x.flowLine (x.domain.attachedIndex a) 0) ċ).comp
+        ((x.contMDiff_sphereDiffRegTerms_tangentBundle w ha).comp hj))).congr fun v ↦ ?_
+  simp only [Function.comp_apply, smul_apply, ContinuousLinearMap.comp_apply]
+  -- The inner composition of the statement elaborates with target the model `E` rather than the
+  -- tangent space of `M`, so `ContinuousLinearMap.comp_apply` does not rewrite it; it holds by
+  -- definition.
+  rfl
 
 namespace Variation
 
