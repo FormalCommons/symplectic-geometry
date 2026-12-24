@@ -685,7 +685,7 @@ open TauCeti.OrderedSimplicialChain RealizationCell in
 `n`-simplex of `K` cancel: if `t ≠ t'` are `(n + 1)`-simplices of `L` containing `τ`, and the
 convex hull of `t` lies in that of an `(n + 1)`-simplex `σ` of `K`, their signs against `σ`,
 weighted by their boundary coefficients at `τ`, add up to `0`. -/
-private theorem simplexSign_mul_boundaryCell_add_eq_zero (h : L.IsSubdivision K)
+theorem simplexSign_mul_boundaryCell_add_eq_zero (h : L.IsSubdivision K)
     (hK : K.IsPure (n + 1))
     {τ : RealizationCell (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex)
       n}

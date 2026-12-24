@@ -267,16 +267,12 @@ intrinsic. -/
 theorem cylinderLinearization_eq_sectionLinearization_add (i : Fin (x.domain.length + 1))
     (z : ℝ × ℝ) :
     x.cylinderLinearization w v i z =
-      -- The linearization is typed on the tangent space at the point of `v.u 0`, the term on that
-      -- at the point of `x.u`; both are `E`, and the type of the sum is given.
-      HAdd.hAdd (α := TangentSpace I (x.u (x.domain.cylinderPoint i z)))
-        (β := TangentSpace I (x.u (x.domain.cylinderPoint i z)))
-        (sectionLinearization 𝓘(ℝ) (F := E) (E := fun y : M ↦ TangentSpace I y)
+      sectionLinearization 𝓘(ℝ) (F := E) (E := fun y : M ↦ TangentSpace I y)
           (fun τ ↦ v.u τ (x.domain.cylinderPoint i z))
           (fun τ ↦ x.domain.cylinderOperatorOfTerms σ (v.u τ) x.flowLine i z fun α ↦
             x.regCylinderTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) i z)
-          0 (1 : ℝ))
-        (v.cylinderStructureTerm w i z) := by
+          0 (1 : ℝ) +
+        v.cylinderStructureTerm w i z := by
   have hγ : ContinuousAt (fun τ ↦ v.u τ (x.domain.cylinderPoint i z)) 0 :=
     (v.contMDiff_u_apply (x.domain.cylinderPoint i z)).continuous.continuousAt
   have hd := (v.differentiableAt_trivializationAt_cylinderOperatorOfTerms_regCylinderTerm w i z

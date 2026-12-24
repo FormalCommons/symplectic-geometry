@@ -53,6 +53,9 @@ theorem integralTopForm_smul_fubiniStudyForm {f : OnePoint ℂ → ℝ} (hf : Co
   have hc : IsCompact (_root_.tsupport (α := ℂ [⋀^Fin 2]→L[ℝ] ℝ) fubiniStudyForm.val) :=
     (isClosed_tsupport _).isCompact
   have hφ := (fubiniStudyForm.isSmoothForm.integrableTopForm hc Complex.basisOneI).fun_smul hf
+  -- Unfold: Tau Ceti's `OnePoint.integralTopForm_eq_integral_apply_coe` is stated with
+  -- `complexManifoldOrientation ℂ (OnePoint ℂ)` reindexed to `Fin 2`, which is
+  -- `complexCurveOrientation` by definition.
   rw [complexCurveOrientation_def, integralTopForm_eq_integral_apply_coe hφ]
   refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun z ↦ ?_)
   -- On the tangent vectors `(1, i)` the form is the Fubini–Study density.
