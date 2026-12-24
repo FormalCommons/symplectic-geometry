@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoVertex
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoStratumDim
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.SingularIncidence
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopCyclesMap
@@ -87,8 +88,6 @@ closed strata and their inclusions, so the naturality of connecting morphisms of
 
 * `SymplecticGeometry.PLCell.Iso.orientationEquiv`: the transport of the orientation module of a
   stratum along an isomorphism of cells.
-* `SymplecticGeometry.PLCell.Iso.vertexSimplicialMap`: a map of vertices that realizes an
-  isomorphism of cells, as a simplicial map of the triangulating complexes.
 * `SymplecticGeometry.PLCell.Iso.lowerStrataTripleHom`: the map of triples of strata induced by an
   isomorphism of cells.
 
@@ -101,11 +100,6 @@ closed strata and their inclusions, so the naturality of connecting morphisms of
   `SymplecticGeometry.PLCell.Iso.orientationEquiv_comp`,
   `SymplecticGeometry.PLCell.Iso.orientationEquiv_inv`: the transport along the identity is the
   identity, along a composite it is the composite, and along the inverse it is the inverse.
-* `SymplecticGeometry.PLCell.Iso.map_mem_subcomplex_iff`,
-  `SymplecticGeometry.PLCell.Iso.map_mem_pseudomanifoldBoundary_iff`: a map of vertices that
-  realizes `e` maps a finite set of vertices into the subcomplex of `e.idxIso s`, respectively its
-  boundary subcomplex, exactly when the set lies in the subcomplex of `s`, respectively its
-  boundary subcomplex.
 * `SymplecticGeometry.PLCell.Iso.orientationEquiv_apply_eq_relativeTopCyclesMap_of_comp`: the
   transport along `e` is the map of relative top cycles of any simplicial map of the triangulating
   complexes whose map of pairs of polyhedra is the map of pairs of closed strata of `e`.
@@ -311,96 +305,6 @@ variable (e : X ⟶ Y) {φ : X.triangulation.ι ↪ Y.triangulation.ι}
 
 include hφ
 
-/-- If a map of vertices `φ` realizes `e`, the barycentric support of `e x` is the image under
-`φ` of the barycentric support of `x`. -/
-theorem support_e_symm_apply_eq_map (x : X) :
-    (Y.triangulation.e.symm (e x)).val.support =
-      (X.triangulation.e.symm x).val.support.map φ := by
-  rw [hφ, Finsupp.mapDomain_support_of_injective φ.injective, Finset.map_eq_image]
-
-/-- If a map of vertices `φ` realizes `e`, a finite set of vertices `σ` of `X` is a face of the
-triangulating complex of `X` when its image `σ.map φ` is a face of that of `Y`. -/
-theorem mem_of_map_mem {σ : Finset X.triangulation.ι}
-    (hσ : σ.map φ ∈ Y.triangulation.K.toPreAbstractSimplicialComplex) :
-    σ ∈ X.triangulation.K.toPreAbstractSimplicialComplex := by
-  obtain ⟨y, hy, -⟩ := Y.exists_support_eq hσ
-  have hmap := support_e_symm_apply_eq_map e hφ (inv e y)
-  rw [IsIso.inv_hom_id_apply, hy, Finset.map_inj] at hmap
-  rw [hmap]
-  exact support_mem _ _
-
-/-- If a map of vertices `φ` realizes `e`, it maps a finite set of vertices `σ` of `X` into the
-subcomplex of `t = e.idxIso s` exactly when `σ` lies in the subcomplex of `s`. -/
-theorem map_mem_subcomplex_iff {σ : Finset X.triangulation.ι} {s : X.Idx} {t : Y.Idx}
-    (h : e.idxIso s = t) :
-    σ.map φ ∈ Y.subcomplex t ↔ σ ∈ X.subcomplex s := by
-  have key (hσ : σ ∈ X.triangulation.K.toPreAbstractSimplicialComplex) :
-      σ.map φ ∈ Y.subcomplex t ↔ σ ∈ X.subcomplex s := by
-    obtain ⟨x, hx, -⟩ := X.exists_support_eq hσ
-    rw [← hx, ← support_e_symm_apply_eq_map e hφ,
-      ← Y.stratum_le_iff_support_mem, ← X.stratum_le_iff_support_mem,
-      stratum_apply, ← h, OrderIso.le_iff_le]
-  exact ⟨fun hm ↦ (key (mem_of_map_mem e hφ (Y.subcomplex_le t hm))).mp hm,
-    fun hm ↦ (key (X.subcomplex_le s hm)).mpr hm⟩
-
-/-- If a map of vertices `φ` realizes `e`, it maps a finite set of vertices `σ` of `X` into the
-boundary subcomplex of the subcomplex of `t = e.idxIso s` exactly when `σ` lies in the boundary
-subcomplex of the subcomplex of `s`. -/
-theorem map_mem_pseudomanifoldBoundary_iff {σ : Finset X.triangulation.ι} {s : X.Idx}
-    {t : Y.Idx} (h : e.idxIso s = t) :
-    σ.map φ ∈ (Y.subcomplex t).pseudomanifoldBoundary (Y.dim t) ↔
-      σ ∈ (X.subcomplex s).pseudomanifoldBoundary (X.dim s) := by
-  have key (hσ : σ ∈ X.triangulation.K.toPreAbstractSimplicialComplex) :
-      σ.map φ ∈ (Y.subcomplex t).pseudomanifoldBoundary (Y.dim t) ↔
-        σ ∈ (X.subcomplex s).pseudomanifoldBoundary (X.dim s) := by
-    obtain ⟨x, hx, -⟩ := X.exists_support_eq hσ
-    rw [← hx, ← support_e_symm_apply_eq_map e hφ,
-      ← AbstractSimplicialComplex.mem_realizationPolyhedron, ← Y.stratum_lt_iff,
-      ← AbstractSimplicialComplex.mem_realizationPolyhedron, ← X.stratum_lt_iff,
-      stratum_apply, ← h, OrderIso.lt_iff_lt]
-  refine ⟨fun hm ↦ (key (mem_of_map_mem e hφ (Y.subcomplex_le t ?_))).mp hm,
-    fun hm ↦ (key (X.subcomplex_le s ?_)).mpr hm⟩
-  · exact (Y.subcomplex t).pseudomanifoldBoundary_le (k := _) hm
-  · exact (X.subcomplex s).pseudomanifoldBoundary_le (k := _) hm
-
-/-- A map of vertices that realizes `e`, as a simplicial map of the triangulating complexes. -/
-def vertexSimplicialMap :
-    SimplicialMap X.triangulation.K.toPreAbstractSimplicialComplex
-      Y.triangulation.K.toPreAbstractSimplicialComplex where
-  toFun := φ
-  map_face' σ hσ := by
-    obtain ⟨x, hx, -⟩ := X.exists_support_eq hσ
-    rw [← hx, ← Finset.map_eq_image, ← support_e_symm_apply_eq_map e hφ]
-    exact support_mem _ _
-
-/-- The simplicial map `vertexSimplicialMap e hφ` acts on vertices as `φ`. -/
-@[simp]
-theorem coe_vertexSimplicialMap : ⇑(vertexSimplicialMap e hφ) = φ :=
-  (rfl)
-
-/-- The simplicial map of a map of vertices that realizes `e` maps the subcomplex of `s` into the
-subcomplex of `t = e.idxIso s`. -/
-theorem map_subcomplex_le_subcomplex {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t) :
-    (X.subcomplex s).map (vertexSimplicialMap e hφ) ≤ Y.subcomplex t := by
-  rintro _ ⟨σ, hσ, rfl⟩
-  dsimp only
-  rw [coe_vertexSimplicialMap, ← Finset.map_eq_image]
-  exact (map_mem_subcomplex_iff e hφ h).mpr hσ
-
-/-- The simplicial map of a map of vertices that realizes `e` maps the boundary subcomplex of the
-subcomplex of `s` into that of `t = e.idxIso s`, both taken in a degree `n` equal to the
-dimensions of the strata. -/
-theorem map_pseudomanifoldBoundary_le_pseudomanifoldBoundary {s : X.Idx} {t : Y.Idx}
-    (h : e.idxIso s = t) {n : ℕ} (hs : X.dim s = n) (ht : Y.dim t = n) :
-    ((X.subcomplex s).pseudomanifoldBoundary n).map (vertexSimplicialMap e hφ) ≤
-      (Y.subcomplex t).pseudomanifoldBoundary n := by
-  rintro _ ⟨σ, hσ, rfl⟩
-  dsimp only
-  rw [coe_vertexSimplicialMap, ← Finset.map_eq_image]
-  have hiff := map_mem_pseudomanifoldBoundary_iff e hφ (σ := σ) h
-  rw [hs, ht] at hiff
-  exact hiff.mpr hσ
-
 /-- Under the identifications of the pairs of closed strata with pairs of polyhedra, the map of
 pairs of `e` is the map of pairs of polyhedra of the simplicial map given by `φ`. -/
 private theorem realizationPolyhedronPairIso_hom_comp_closedStratumPairHom {s : X.Idx}
@@ -444,8 +348,9 @@ theorem toFinsetFinsupp_orientationEquiv_apply {s : X.Idx} {t : Y.Idx}
         (OrderedSimplicialChain.toFinsetFinsupp ℤ (X.dim s) z.val) := by
   have ht : Y.dim t = X.dim s := by rw [← h, dim_idxIso]
   rw [orientationEquiv_apply_eq_relativeTopCyclesMap e hφ h ht, toFinsetFinsupp_val_ofEq_cast ht]
-  refine (toFinsetFinsupp_relativeTopCyclesMap_apply hmono _ _ _).trans ?_
-  rw [funext fun σ ↦ (Finset.map_eq_image φ σ).symm,
+  refine (toFinsetFinsupp_relativeTopCyclesMap_apply (f := vertexSimplicialMap e hφ)
+    (by rwa [coe_vertexSimplicialMap]) _ _ _).trans ?_
+  rw [coe_vertexSimplicialMap, funext fun σ ↦ (Finset.map_eq_image φ σ).symm,
     LinearEquiv.coe_ofEq_apply]
 
 end VertexMap

@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Symplectic.CompatibleSpace.Curvature
 import SymplecticGeometry.Analysis.CStarAlgebra.Matrix
 import SymplecticGeometry.Geometry.Symplectic.CompatibleSpace.LeviCivita
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # The Siegel upper half space and the Kähler manifold of compatible complex structures
@@ -178,8 +179,7 @@ theorem mvfderiv_compatibleCLM_mfderiv_compatibleDiffeomorph (Z : TauCeti.Siegel
   have hc := (SymplecticForm.contMDiff_compatibleCLM («ω» := stdForm (Fin g)) (n := 1)
     (compatibleDiffeomorph g Z)).mdifferentiableAt one_ne_zero
   have hf := ((compatibleDiffeomorph g).contMDiff Z).mdifferentiableAt (by simp)
-  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
-  ← mfderiv_comp_apply Z hc hf, h.mfderiv]
+  rw [mvfderiv_eq_mfderiv_apply, ← mfderiv_comp_apply Z hc hf, h.mfderiv]
   have hdZ : Matrix.ofUpperEntriesCLM (R := ℂ) (p := g) ℝ dZ = Matrix.ofUpperEntries dZ := by
     rw [Matrix.coe_ofUpperEntriesCLM]
   rw [← hdZ]
