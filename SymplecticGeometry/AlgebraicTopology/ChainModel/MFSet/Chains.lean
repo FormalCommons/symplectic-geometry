@@ -223,12 +223,8 @@ namespace Generator
 
 /-- The **face** of a generator `g` at a stratum `t` of dimension `n` of its cell: the generator
 of degree `n` with index `Y.faceIdx g.idx t`, whose map is that of `g` on the face at `t`, read
-through the inverse of the face identification `Y.faceIso g.idx t`.
-
-It is reducible so that the summand of the face, the orientation module of the cell of
-`Y.faceIdx g.idx t`, is seen as the summand of the face wherever that summand is the type of an
-argument. -/
-@[expose, reducible]
+through the inverse of the face identification `Y.faceIso g.idx t`. -/
+@[expose]
 def faceAt {m n : ℕ} (g : Y.Generator X m) (t : (Y.cell g.idx).Idx)
     (ht : (Y.cell g.idx).dim t = n) : Y.Generator X n where
   idx := Y.faceIdx g.idx t
@@ -252,12 +248,8 @@ theorem faceAt_map_apply {m n : ℕ} (g : Y.Generator X m) (t : (Y.cell g.idx).I
   (rfl)
 
 /-- The **face** of a generator `g` of degree `n + 1` at a stratum `s` of codimension one of its
-cell: its face `SymplecticGeometry.MFSet.Generator.faceAt` at `s`, a generator of degree `n`.
-
-It is reducible for the same reason as `SymplecticGeometry.MFSet.Generator.faceAt`: the images
-of the coefficients of the faces, which land in the orientation modules of the cells of
-`Y.faceIdx g.idx s`, are then seen as elements of the summands of the faces. -/
-@[expose, reducible]
+cell: its face `SymplecticGeometry.MFSet.Generator.faceAt` at `s`, a generator of degree `n`. -/
+@[expose]
 def face {n : ℕ} (g : Y.Generator X (n + 1)) (s : (Y.cell g.idx).Idx)
     (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) : Y.Generator X n :=
   g.faceAt s (by have := g.dim_top; omega)
@@ -762,7 +754,12 @@ theorem chains_d_chainsLof {n : ℕ} (g : Y.Generator X (n + 1))
   rw [finsum_eq_sum_of_fintype]
   -- Both sides are additive in `x`, so it suffices to compute them on `r ⊗ z`.
   induction x using TensorProduct.inductionOn with
-  | add x y hx hy => simp only [map_add, hx, hy, Finset.sum_add_distrib]
+  | add x y hx hy =>
+    rw [map_add, map_add, hx, hy, ← Finset.sum_add_distrib]
+    -- The sum of the two base changes is taken over the summand of `Y.faceIdx g.idx s`, which is
+    -- that of the face only after unfolding `Generator.face`, so `rw` cannot find the second
+    -- `map_add`; `exact` unifies up to that unfolding.
+    exact Finset.sum_congr rfl fun s _ => by rw [map_add]; exact (map_add _ _ _).symm
   | tmul r z =>
     simp only [LinearMap.baseChange_tmul, LinearEquiv.coe_toLinearMap]
     -- The extension of scalars of the differential over `ℤ` is its base change.
@@ -789,14 +786,19 @@ to the sum, over the strata `s` of codimension one of the cell of `g`, of the im
 `r ⊗ c z` in the summands of the faces of `g` at `s`, where `c` is the coefficient
 `SymplecticGeometry.MFSet.faceCoeff` of the face.
 
-This is not a `simp` lemma: `simp` proves it from
-`SymplecticGeometry.MFSet.chains_d_chainsLof`, which holds for every element of the summand. -/
+This is `SymplecticGeometry.MFSet.chains_d_chainsLof` at a pure tensor, and a `simp` lemma of its
+own: after that lemma and `LinearMap.baseChange_tmul`, the term `r ⊗ c z` is typed over the
+orientation module of the cell of `Y.faceIdx g.idx s`, which is the summand of the face only after
+unfolding `SymplecticGeometry.MFSet.Generator.face`, so `simp` does not reach this form.
+Its priority is high so that `simp` tries it before the general lemma on a pure tensor. -/
+@[simp high]
 theorem chains_d_chainsLof_tmul {n : ℕ} (g : Y.Generator X (n + 1)) (r : R)
     (z : (Y.cell g.idx).orientation ⊤) :
     ((Y.chains X R).d (n + 1) n).hom (chainsLof R g (r ⊗ₜ z)) =
       ∑ᶠ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
-        chainsLof R (g.face s.val s.property) (r ⊗ₜ Y.faceCoeff g.idx s.val s.property z) := by
-  simp only [chains_d_chainsLof, LinearMap.baseChange_tmul, LinearEquiv.coe_toLinearMap]
+        chainsLof R (g.face s.val s.property) (r ⊗ₜ Y.faceCoeff g.idx s.val s.property z) :=
+  (chains_d_chainsLof g (r ⊗ₜ z)).trans
+    (finsum_congr fun _ => congrArg (chainsLof R _) (LinearMap.baseChange_tmul _ r z))
 
 /-- The inclusions over `R` of the summands of two generators `g` and `g'` with equal indices,
 whose maps agree through the isomorphism `eqToHom` of cells along that equality, differ by the
