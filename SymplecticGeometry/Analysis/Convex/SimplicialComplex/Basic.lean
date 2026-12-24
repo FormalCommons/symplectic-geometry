@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Convex.SimplicialComplex.Basic
 public import Mathlib.Topology.LocallyFinite
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 public import SymplecticGeometry.Analysis.Convex.OpenSimplex
 import SymplecticGeometry.LinearAlgebra.AffineSpace.Independent
 import TauCeti.Analysis.Convex.Extreme
@@ -20,6 +21,8 @@ Facts about Mathlib's `Geometry.SimplicialComplex` that Mathlib and Tau Ceti do 
 
 ## Main results
 
+* `Geometry.SimplicialComplex.vertices_toPreAbstractSimplicialComplex`: the vertices of the
+  precomplex of faces of a complex are the vertices of the complex.
 * `Geometry.SimplicialComplex.finite_vertices`: a complex with finitely many simplices has
   finitely many vertices.
 * `Geometry.SimplicialComplex.finite_faces_of_finite_vertices`: conversely, a complex with
@@ -71,6 +74,13 @@ section Ring
 
 variable {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
   {K L : SimplicialComplex 𝕜 E} {σ τ : Finset E} {k : ℕ} {x : E}
+
+/-- The vertices of the precomplex of faces of a geometric simplicial complex `K` are the
+vertices of `K`. -/
+@[simp]
+theorem vertices_toPreAbstractSimplicialComplex :
+    K.toPreAbstractSimplicialComplex.vertices = K.vertices :=
+  Set.ext fun _ => PreAbstractSimplicialComplex.mem_vertices.trans mem_vertices.symm
 
 /-- A geometric simplicial complex with finitely many simplices has finitely many vertices. -/
 theorem finite_vertices (hK : K.faces.Finite) : K.vertices.Finite := by
