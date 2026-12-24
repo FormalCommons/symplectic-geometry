@@ -490,11 +490,8 @@ theorem fst_mfderiv_cotangentCoord (x : CotangentBundle (𝓡 n) (𝕊 n))
   have hcomp : (fun z ↦ (cotangentCoord (n := n) z).1) =
       ((↑) : (𝕊 n) → 𝔼 n) ∘ TotalSpace.proj :=
     funext fun z ↦ by simp [cotangentCoord_fst]
-  rw [hcomp, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
-  NormedSpace.fromTangentSpace_apply] at hfst
-  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
-  ← hproj, hfst, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
-  NormedSpace.fromTangentSpace_apply]
+  rw [hcomp, mvfderiv_eq_mfderiv_apply] at hfst
+  rw [mvfderiv_eq_mfderiv_apply, ← hproj, hfst, mvfderiv_eq_mfderiv_apply]
 
 /-- The differential of `cotangentCoord` followed by Tau Ceti's identification
 `TauCeti.cotangentInnerEquiv` is that identification applied to the differential of
@@ -908,7 +905,7 @@ theorem mvfderiv_cotangentNorm {x : CotangentBundle (𝓡 n) (𝕊 n)} (hx : cot
       ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_snd', coe_innerSL_apply,
       nsmul_eq_mul, Nat.cast_ofNat, smul_eq_mul, cotangentNorm_def]
     field_simp
-  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
+  rw [mvfderiv_eq_mfderiv_apply]
   conv_lhs => rw [hcomp]
   rw [hg.mfderiv_comp_cotangentCoord_apply]
   exact key _
@@ -938,8 +935,7 @@ theorem mvfderiv_comp_cotangentNorm_sq {k : ℝ → ℝ} (hk : ContDiff ℝ 1 k)
     ring
   have h := hg.mfderiv_comp_cotangentCoord_apply w
   rw [← hcomp] at h
-  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply, h,
-  cotangentNorm_def]
+  rw [mvfderiv_eq_mfderiv_apply, h, cotangentNorm_def]
   exact key _
 
 /-- Off the zero section, the velocity of the orbit `t ↦ geodesicFlow t z` at a covector with

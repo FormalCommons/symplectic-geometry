@@ -275,8 +275,7 @@ theorem vertices_coordSubcomplex_of_le (hM : M ≤ K.toPreAbstractSimplicialComp
   ext x
   rw [Geometry.SimplicialComplex.mem_vertices, PreAbstractSimplicialComplex.mem_faces,
     toPreAbstractSimplicialComplex_coordSubcomplex_of_le hM,
-    PreAbstractSimplicialComplex.singleton_mem_map_iff, Set.mem_image]
-  simp only [PreAbstractSimplicialComplex.mem_vertices]
+    ← PreAbstractSimplicialComplex.mem_vertices, PreAbstractSimplicialComplex.vertices_map]
 
 /-- For a precomplex `M` below `K`, the bijection `v ↦ Pi.single v 1` from the vertices of `M`
 onto the vertices of the coordinate subcomplex spanned by `M`. -/

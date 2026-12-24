@@ -5,7 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoFace
 
 /-!
 # The face of the cylinder at `s × Δ¹`
@@ -34,6 +35,13 @@ cells.
   `X.cylinder` at `interval s`, as vertices of `(X.face s).cylinder`.
 * `SymplecticGeometry.PLCell.cylinderFaceIntervalIso`: the isomorphism of cells from the face of
   `X.cylinder` at `interval s` to `(X.face s).cylinder`.
+
+## Main results
+
+* `SymplecticGeometry.PLCell.faceFaceIso_comp_cylinderFaceIntervalIso`: for `t ≤ s`, the
+  isomorphisms `cylinderFaceIntervalIso` at `s` and at `t` agree on the face of the face at
+  `interval s` at `interval t`, through `faceFaceIso` of `X.cylinder` on one side and the
+  cylinder `cylinderFaceFaceIso` of `faceFaceIso` of `X` on the other.
 
 ## References
 
@@ -413,6 +421,41 @@ theorem cylinderFaceIntervalIso_idxIso_symm_apply_atOne (τ : Face (X.face s).tr
   (rfl)
 
 end Iso
+
+/-! ### Faces of faces -/
+
+section FaceFace
+
+variable (X) {s t : X.Idx} (ht : t ≤ s)
+
+/-- Faces of faces at intervals: for `t ≤ s`, the isomorphism `faceFaceIso` of `X.cylinder` from
+the face at `interval t` of the face at `interval s` to the face at `interval t`, followed by
+`cylinderFaceIntervalIso X t`, is the face of `cylinderFaceIntervalIso X s` at `interval t`,
+followed by `cylinderFaceIntervalIso` of `X.face s` at `t` and by the cylinder
+`cylinderFaceFaceIso X s t` of `faceFaceIso X s t` (after the isomorphism `eqToHom` between the
+faces of `(X.face s).cylinder` at the image of `interval t` under the map of indices of
+`cylinderFaceIntervalIso X s` and at `interval t`). -/
+@[reassoc]
+theorem faceFaceIso_comp_cylinderFaceIntervalIso :
+    X.cylinder.faceFaceIso (interval s : X.CylinderIdx)
+        ⟨interval t, interval_le_interval_iff.mpr ht⟩ ≫ cylinderFaceIntervalIso X t =
+      (cylinderFaceIntervalIso X s).face ⟨interval t, interval_le_interval_iff.mpr ht⟩ ≫
+        eqToHom (congrArg (X.face s).cylinder.face
+          (cylinderFaceIntervalIso_idxIso_apply_interval (interval_le_interval_iff.mpr ht))) ≫
+        cylinderFaceIntervalIso (X.face s) ⟨t, ht⟩ ≫ X.cylinderFaceFaceIso s ⟨t, ht⟩ := by
+  -- `simp` does not find the indices of the faces in these lemmas by unification, so they are
+  -- given.
+  refine ConcreteCategory.hom_ext _ _ fun p => Prod.ext (Subtype.ext ?_) ?_ <;>
+    simp [faceFaceIso_apply_coe X.cylinder (interval s) ⟨interval t, _⟩ p,
+      fst_cylinderFaceFaceIso_apply_coe X s ⟨t, ht⟩, snd_cylinderFaceFaceIso_apply X s ⟨t, ht⟩,
+      cylinderFaceIntervalIso_apply_fst_coe (X := X.face s) (s := ⟨t, ht⟩),
+      cylinderFaceIntervalIso_apply_snd (X := X.face s) (s := ⟨t, ht⟩),
+      eqToHom_face_apply_coe (X := (X.face s).cylinder)
+        (cylinderFaceIntervalIso_idxIso_apply_interval (interval_le_interval_iff.mpr ht)),
+      Iso.face_apply_coe (cylinderFaceIntervalIso X s)
+        ⟨interval t, interval_le_interval_iff.mpr ht⟩ p]
+
+end FaceFace
 
 end PLCell
 
