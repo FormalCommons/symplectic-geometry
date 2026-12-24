@@ -18,7 +18,7 @@ stratum `𝔰` of their triple `Floer.trajectoryTriple hω σ p q h` keeps some 
 `σ`, `Stratum.vertices`, and cuts the triple at pairs of a vertex `v` and a generator over `v`,
 its cut pairs `Stratum.cuts`. Through `Floer.orbitGeneratorsSigmaEquiv`, such a pair is a pair
 of a vertex `v` and a capped solution of `σ.vertexH v`. The orbits `PreTrajectory.orbit j` at the
-punctures of a pre-trajectory of type `(σ, p.fst.val, q.fst.val, β)` are periodic solutions
+punctures of a pre-trajectory of type `(σ, p.solution, q.solution, β)` are periodic solutions
 without cappings; `Floer.sigmaSolution` forgets the capping of a capped solution.
 
 The generators of the triple are capped by classes of cylinders from the reference loop of `c`, so
@@ -102,7 +102,7 @@ variable {E H M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimens
   {R : ReferenceLoops I ω} {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)}
   {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
-  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
 
 variable (σ) in
 /-- The pair of a vertex `v` of `σ` and the periodic solution of a capped solution of
@@ -110,13 +110,13 @@ variable (σ) in
 with a periodic solution, the type of the orbits of a pre-trajectory. -/
 noncomputable def sigmaSolution (o : Σ v : Fin (n + 1), LoopCappedOrbit R (σ.vertexH v) c) :
     Σ v : Fin (n + 1), periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH v t)) 1 :=
-  ⟨o.1, o.2.fst.val⟩
+  ⟨o.1, o.2.solution⟩
 
 omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
 /-- `sigmaSolution` keeps the vertex and takes the periodic solution of the capped solution. -/
 @[simp]
 theorem sigmaSolution_mk (v : Fin (n + 1)) (o : LoopCappedOrbit R (σ.vertexH v) c) :
-    sigmaSolution σ ⟨v, o⟩ = ⟨v, o.fst.val⟩ :=
+    sigmaSolution σ ⟨v, o⟩ = ⟨v, o.solution⟩ :=
   (rfl)
 
 namespace PreTrajectory
@@ -131,14 +131,14 @@ theorem loop_eq_periodicSolutionLoop
     (x : PreTrajectory σ γx γy β') {j : Fin (x.domain.length + 2)}
     {o : Σ v : Fin (n + 1), LoopCappedOrbit R (σ.vertexH v) c}
     (ho : sigmaSolution σ o = x.orbit j) :
-    x.loop j = periodicSolutionLoop o.2.fst.val := by
+    x.loop j = periodicSolutionLoop o.2.solution := by
   obtain ⟨v, o⟩ := o
   rw [loop_def, ← ho, sigmaSolution_mk]
 
-variable (x : PreTrajectory σ p.fst.val q.fst.val β)
+variable (x : PreTrajectory σ p.solution q.solution β)
 
 /-- **A capping of a pre-trajectory by classes of cylinders**, for a pre-trajectory `x` of type
-`(σ, p.fst.val, q.fst.val, β)`: capped solutions `orbit j` of the class `c` at its punctures,
+`(σ, p.solution, q.solution, β)`: capped solutions `orbit j` of the class `c` at its punctures,
 each with the vertex of its Hamiltonian, such that
 
 * the solution of `orbit j`, with its vertex, is the orbit `x.orbit j` (`sigmaSolution`);
@@ -206,7 +206,7 @@ instance instSubsingleton : Subsingleton x.Capping where
 
 end Capping
 
-/-- A pre-trajectory `x` of type `(σ, p.fst.val, q.fst.val, β)` is **broken at least as** a
+/-- A pre-trajectory `x` of type `(σ, p.solution, q.solution, β)` is **broken at least as** a
 stratum `𝔰` of the triple of `p` and `q` when its flow lines lie in the face of the simplex
 spanned by the vertices of `𝔰`, it has a capping `x.Capping` by classes of cylinders, which
 carries the cappings from `q` to `p`, and every cut pair of `𝔰`, read through
@@ -216,7 +216,7 @@ capped solution of the capping at some puncture. The capping is unique
 
 It does not ask for the cut pairs at punctures in their order: on different vertices the order
 is forced by `antitone_fst_orbit`, on one vertex it is not. -/
-structure IsBrokenAtLeast {h} (x : PreTrajectory σ p.fst.val q.fst.val β)
+structure IsBrokenAtLeast {h} (x : PreTrajectory σ p.solution q.solution β)
     (𝔰 : Stratum (trajectoryTriple hω σ p q h)) : Prop where
   /-- Every point of every flow line has barycentric coordinate `0` at each vertex that `𝔰` does
   not keep. -/

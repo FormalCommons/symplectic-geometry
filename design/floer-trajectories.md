@@ -1504,11 +1504,10 @@ solutions of the linear equation.
     perturbation terms vanishes at `x`, so its linearization is its
     covariant derivative, which `TauCeti.SmoothTwoForm.alongCurve_floerOperator`
     splits;
-  - `x.exists_norm_cylinderFiniteTerm_le_exp`: there are `C` and
-    `λ > 0` with `‖x.cylinderFiniteTerm w i z‖ ≤ C * exp (-λ * |z.1|)`;
-    the part from the flow line vanishes for `|s|` large, since the
-    structure and the Hamiltonian are constant there along the families
-    of `Simplex/FlowLineVariation.lean`.
+  - the operator norm of `x.cylinderFiniteTerm w i z` depends on the
+    chart that `ChartedSpace E M` picks at `x.u (cylinderPoint i z)`, and
+    rescaling those charts along a sequence of points makes it unbounded,
+    so its decay is stated in a frame, in `FiniteTermDecay.lean`.
 - `SphereComparison.lean`: `x.sphereLinearization_eq_add`, on each
   sphere the derivative at the fixed structure `J_a` is a smooth real
   Cauchy–Riemann operator on `(J_a).pullbackComplexStructure (x.u on a)`
@@ -1557,6 +1556,29 @@ solutions of the linear equation.
   unitary for `ω` there. The frames converge at the ends because `∂ₛu`
   decays exponentially there (`ExponentialDecay/Manifold.lean`, in a Darboux
   chart around each orbit).
+- `FiniteTermDecay.lean`, importing `Comparison.lean` and `Frame.lean`:
+  `Φ.exists_norm_inverse_comp_cylinderFiniteTerm_le_exp w` for
+  `Φ : x.CylinderFrame i F`: there are `C` and `λ > 0` with
+  `‖(Φ z).inverse ∘L x.cylinderFiniteTerm w i z‖ ≤ C * Real.exp (-λ * |z.1|)`
+  for all `z`, `ContinuousLinearMap.inverse` being a true inverse since
+  `Φ z` is invertible. Both `Φ z` and the value of the finite term are
+  read in the chart at `x.u (cylinderPoint i z)`, so the composite does
+  not depend on the charts of `M`; its domain is read in the charts at
+  the finitely many values at the extra marks, which changes the norm
+  only by a constant. The frame is chosen over a metric on `TM`, such as
+  that of the tame structure, because `Weighted.lean` puts exactly
+  $e^{\kappa}\Phi^{-1}$ of the finite term into `sobolevL`, so the bound
+  is used as it stands. Proof: on `|z.1| ≤ R` by continuity of
+  `z ↦ (Φ z).inverse ∘L x.cylinderFiniteTerm w i z` and period one in
+  `t`; for `R ≤ |z.1|` the frame is unitary for `ω` and the structure
+  compatible, so `‖(Φ z).inverse v‖` is the length of `v` in the metric
+  $\omega(\cdot,J\cdot)$, and the part from the flow line vanishes for
+  `|s|` large, since the structure and the Hamiltonian are constant there
+  along the families of `Simplex/FlowLineVariation.lean`
+  (`Variation.eventually_cylinderStructureTerm_eq_zero_atTop` and
+  `_atBot`), while the frozen-field and mark parts decay, or vanish,
+  with the perturbation forms near the punctures; the docstring says
+  which.
 - `Decay.lean`: linear exponential decay in a frame. If `ζ` is smooth,
   tends to zero at `+∞` uniformly in `t`, and the operator of
   `frameCoeff Φ` on `ζ` is at most `C exp (-λ s)`, then for every
@@ -1570,16 +1592,19 @@ solutions of the linear equation.
   `TauCeti.Geometry.Symplectic.Floer.ExponentialDecay` proves decay for
   the nonlinear equation by an action argument, which does not apply
   here.
-- `Weighted.lean`: `Floer.ThickenedTrajectory.IsAdmissibleWeight Φ κ δ`:
+- `Weighted.lean`: `Floer.ThickenedTrajectory.IsAdmissibleWeight w Φ κ δ`:
   `0 < δ`, `κ` as above; for every `δ' ∈ Icc 0 δ` the loops
   `S = Φ.limitLoop ± ∓ δ' • Complex.I` have
   `LinearMap.det (1 - dysonSeriesLeft S 1) ≠ 0`, that is, return maps
   with no eigenvalue one;
-  and `δ` is less than the rate `λ` of
-  `exists_norm_cylinderFiniteTerm_le_exp`; the spheres are compact and
-  need no rate. `exists_isAdmissibleWeight`: every `δ > 0` small enough is
-  admissible, since the return maps depend continuously on `δ'` and are
-  nondegenerate at `δ' = 0`. Then `x.sobolevDomain Φ 𝒜 κ p`,
+  and the finite term read in the frames decays faster than
+  $e^{-\delta|s|}$: there are `C` and `λ > δ` with
+  `‖(Φ i z).inverse ∘L x.cylinderFiniteTerm w i z‖ ≤ C * Real.exp (-λ * |z.1|)`
+  for every `i` and `z`; the spheres are compact and need no rate.
+  `exists_isAdmissibleWeight`: every `δ > 0` small enough is admissible,
+  since the return maps depend continuously on `δ'` and are nondegenerate
+  at `δ' = 0`, and by `exists_norm_inverse_comp_cylinderFiniteTerm_le_exp`
+  on each of the finitely many cylinders. Then `x.sobolevDomain Φ 𝒜 κ p`,
   `isClosed_sobolevDomain`, the codomain
   $\prod_i$ `Lp F p stripMeasure` $\times\prod_a$
   `zeroOneSobolevSections (𝒜 a) volume p 0`, and
@@ -1636,10 +1661,11 @@ Issues of the comparison, in build order:
 3. `Sobolev/Frame.lean`. Waits for 1.
 4. `Sobolev/FrameExists.lean`. Waits for 3; split again if it is large.
 5. `Sobolev/Decay.lean`. Waits for 3.
-6. `Sobolev/Weighted.lean`. Waits for 2 and 5.
+6. `Sobolev/Weighted.lean`. Waits for 2, 5 and 9.
 7. `Sobolev/Fredholm.lean`. Waits for 6.
 8. `Sobolev/Regularity.lean`. Waits for 7 and for issue 8 of the regular
    locus (`Regular/RegLocus.lean`).
+9. `Sobolev/FiniteTermDecay.lean`. Waits for 3.
 
 ### `GromovTopology.lean`: the Gromov topology
 
