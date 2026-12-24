@@ -46,7 +46,7 @@ The construction, by descent along the projections tensored with a complex, is a
 Ceti's `TauCeti.cubicalCrossProductPair` and `TopCat.shufflePair`
 (`TauCeti/AlgebraicTopology/Singular/Cubical/Kunneth/Pair.lean`,
 `TauCeti/AlgebraicTopology/Singular/Kunneth/Pair.lean`), and so is the proof of its naturality in
-both pairs, from `TauCeti.cubicalCrossProductPair_naturality`.
+both pairs, from `TopCat.shufflePair_naturality`.
 
 ## Main definitions
 
@@ -125,17 +125,10 @@ private theorem chainsPairMap_whiskerRight_chainsProd_relChainsπ :
   have h := chainsProd_comp_chainsMap (Y := Y) (Y' := Y') (R := R) P.map.hom
     (ContinuousMap.id P'.fst)
   rw [chainsMap_id, tensorHom_id] at h
-  have hc : P.map.hom.prodMap (ContinuousMap.id P'.fst) =
-      (TopPair.ofSubset (P.prodSubspace P')).map.hom.comp (P.prodSubspaceInl P').hom :=
-    ContinuousMap.ext fun x => (P.coe_prodSubspaceInl_apply P' x).symm
-  have hc' : chainsMap (Y := Y.prod Y') R (P.map.hom.prodMap (ContinuousMap.id P'.fst)) =
-      chainsMap R (P.prodSubspaceInl P').hom ≫
-        (Y.prod Y').chainsPairMap (TopPair.ofSubset (P.prodSubspace P')) R :=
-    (congrArg (chainsMap R) hc).trans (chainsMap_comp R _ _)
-  have hπ : chainsMap (Y := Y.prod Y') R (P.map.hom.prodMap (ContinuousMap.id P'.fst)) ≫
-      (Y.prod Y').relChainsπ (TopPair.ofSubset (P.prodSubspace P')) R = 0 :=
-    (congrArg (· ≫ _) hc').trans ((Category.assoc _ _ _).trans
-      ((congrArg (_ ≫ ·) ((Y.prod Y').chainsPairMap_relChainsπ _ R)).trans Limits.comp_zero))
+  -- Without the explicit `f`, unifying the two readings of the product space times out.
+  have hπ := chainsMap_relChainsπ_eq_zero_of_fac (Y.prod Y') (TopPair.ofSubset (P.prodSubspace P'))
+    R (f := P.map.hom.prodMap (ContinuousMap.id P'.fst)) (P.prodSubspaceInl P').hom
+    (congrArg TopCat.Hom.hom (P.prodSubspaceInl_comp_map P'))
   -- The products of spaces are read both as `TopCat` products and as products of types, which
   -- agree only up to unfolding, so these steps are terms rather than rewrites.
   exact ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) h.symm)).trans
@@ -149,19 +142,10 @@ private theorem whiskerLeft_chainsPairMap_chainsProd_relChainsπ :
   have h := chainsProd_comp_chainsMap (Y := Y) (Y' := Y') (R := R) (ContinuousMap.id P.fst)
     P'.map.hom
   rw [chainsMap_id, id_tensorHom] at h
-  have hc : (ContinuousMap.id P.fst).prodMap P'.map.hom =
-      (TopPair.ofSubset (P.prodSubspace P')).map.hom.comp (P.prodSubspaceInr P').hom :=
-    ContinuousMap.ext fun x => (P.coe_prodSubspaceInr_apply P' x).symm
-  have hc' : chainsMap (Y := Y.prod Y') R ((ContinuousMap.id P.fst).prodMap P'.map.hom) =
-      chainsMap R (P.prodSubspaceInr P').hom ≫
-        (Y.prod Y').chainsPairMap (TopPair.ofSubset (P.prodSubspace P')) R :=
-    (congrArg (chainsMap R) hc).trans (chainsMap_comp R _ _)
-  have hπ : chainsMap (Y := Y.prod Y') R ((ContinuousMap.id P.fst).prodMap P'.map.hom) ≫
-      (Y.prod Y').relChainsπ (TopPair.ofSubset (P.prodSubspace P')) R = 0 :=
-    (congrArg (· ≫ _) hc').trans ((Category.assoc _ _ _).trans
-      ((congrArg (_ ≫ ·) ((Y.prod Y').chainsPairMap_relChainsπ _ R)).trans Limits.comp_zero))
-  -- The products of spaces are read both as `TopCat` products and as products of types, which
-  -- agree only up to unfolding, so these steps are terms rather than rewrites.
+  have hπ := chainsMap_relChainsπ_eq_zero_of_fac (Y.prod Y') (TopPair.ofSubset (P.prodSubspace P'))
+    R (f := (ContinuousMap.id P.fst).prodMap P'.map.hom) (P.prodSubspaceInr P').hom
+    (congrArg TopCat.Hom.hom (P.prodSubspaceInr_comp_map P'))
+  -- As in `chainsPairMap_whiskerRight_chainsProd_relChainsπ`, these steps are terms.
   exact ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) h.symm)).trans
     ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) hπ).trans Limits.comp_zero))
 
@@ -234,18 +218,18 @@ theorem relChainsπ_tensorHom_relChainsπ_relChainsProd :
 variable {Y Y' P P'}
 
 /-- **Naturality of the relative cross product in maps of pairs**: for maps of pairs
-`f : (X, A) ⟶ (Z, B)` and `f' : (X', A') ⟶ (Z', B')`, the tensor product of the induced
-maps of relative chains followed by the relative cross product is the relative cross product
-followed by the map induced by the map of product pairs
-`(X × X', A × X' ∪ X × A') ⟶ (Z × Z', B × Z' ∪ Z × B')` given by the product of the maps of the
-spaces. -/
+`f : (X, A) ⟶ (Z, B)` and `f' : (X', A') ⟶ (Z', B')`, the relative cross product followed by the
+map induced by the map of product pairs `(X × X', A × X' ∪ X × A') ⟶ (Z × Z', B × Z' ∪ Z × B')`
+given by the product of the maps of the spaces is the tensor product of the induced maps of
+relative chains followed by the relative cross product. -/
 @[reassoc]
 theorem relChainsProd_comp_relChainsMap {Q Q' : TopPair.{0}} (f : P ⟶ Q) (f' : P' ⟶ Q') :
-    (Y.relChainsMap R f ⊗ₘ Y'.relChainsMap R f') ≫ relChainsProd Y Y' Q Q' R =
-      relChainsProd Y Y' P P' R ≫ (Y.prod Y').relChainsMap R
+    relChainsProd Y Y' P P' R ≫ (Y.prod Y').relChainsMap R
         (TopPair.ofSubsetMap (TopPair.Hom.fst f ⊗ₘ TopPair.Hom.fst f')
           (TopCat.mapsTo_tensorHom_preimage_union _ _ (TopPair.mapsTo_range_map f)
-            (TopPair.mapsTo_range_map f'))) := by
+            (TopPair.mapsTo_range_map f'))) =
+      (Y.relChainsMap R f ⊗ₘ Y'.relChainsMap R f') ≫ relChainsProd Y Y' Q Q' R := by
+  symm
   refine (cancel_epi (Y.relChainsπ P R ⊗ₘ Y'.relChainsπ P' R)).1 ?_
   have hc : chainsMap (Y := Y.prod Y') R (TopPair.Hom.fst (TopPair.ofSubsetMap
         (TopPair.Hom.fst f ⊗ₘ TopPair.Hom.fst f') (TopCat.mapsTo_tensorHom_preimage_union _ _
@@ -264,13 +248,15 @@ theorem relChainsProd_comp_relChainsMap {Q Q' : TopPair.{0}} (f : P ⟶ Q) (f' :
       (Category.assoc _ _ _).symm
 
 /-- **Naturality of the relative cross product in morphisms of MF-sets**: for `f : Y ⟶ Z` and
-`f' : Y' ⟶ Z'`, the tensor product of the induced maps of relative chains followed by the relative
-cross product is the relative cross product followed by the map induced by
-`MFSet.prodMap f f'`. -/
+`f' : Y' ⟶ Z'`, the relative cross product followed by the map induced by `MFSet.prodMap f f'` is
+the tensor product of the induced maps of relative chains followed by the relative cross
+product. -/
+@[reassoc]
 theorem relChainsProd_comp_relChainsPushforward {Z Z' : MFSet.{0}} (f : Y ⟶ Z) (f' : Y' ⟶ Z') :
-    (relChainsPushforward P R f ⊗ₘ relChainsPushforward P' R f') ≫ relChainsProd Z Z' P P' R =
-      relChainsProd Y Y' P P' R ≫
-        relChainsPushforward (TopPair.ofSubset (P.prodSubspace P')) R (prodMap f f') := by
+    relChainsProd Y Y' P P' R ≫
+        relChainsPushforward (TopPair.ofSubset (P.prodSubspace P')) R (prodMap f f') =
+      (relChainsPushforward P R f ⊗ₘ relChainsPushforward P' R f') ≫ relChainsProd Z Z' P P' R := by
+  symm
   refine (cancel_epi (Y.relChainsπ P R ⊗ₘ Y'.relChainsπ P' R)).1 ?_
   rw [tensorHom_comp_tensorHom_assoc, relChainsπ_relChainsPushforward,
     relChainsπ_relChainsPushforward, ← tensorHom_comp_tensorHom_assoc,
