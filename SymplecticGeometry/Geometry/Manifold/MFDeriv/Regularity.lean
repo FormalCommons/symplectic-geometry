@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorField.Regularity
+import TauCeti.Geometry.Manifold.DifferentialForm.DegreeOne
 
 /-!
 # Regularity of a differential applied to a field along a map
@@ -29,7 +30,11 @@ Along the identity, for a vector field on `M`, the `C^m` statement is Mathlib's
 * `ContMDiffAt.continuousAt_mvfderiv_apply`: its case `m = 0`, with continuity as conclusion;
 * `MDifferentiableAt.mvfderiv_apply`: if `f` is `C^n` at `g p` with `2 ≤ n` and
   `q ↦ ⟨g q, V q⟩` is differentiable at `p`, then so is `q ↦ df_{g q} (V q)`. This extends
-  `TauCeti.mdifferentiableAt_mvfderiv_apply` from vector fields to fields along a map.
+  `TauCeti.mdifferentiableAt_mvfderiv_apply` from vector fields to fields along a map;
+* `ContMDiffAt.continuousAt_mvfderiv_uncurry_apply`: for a family `G : N → M → F` jointly `C¹`
+  at `(p, g p)` and a field `V` along `g` continuous at `p`, `q ↦ d(G q)_{g q} (V q)` is
+  continuous at `p`. It applies Tau Ceti's `ContMDiffAt.contMDiffAt_totalSpaceMk_mvfderiv_uncurry`
+  along the graph of `g`.
 -/
 
 public section
@@ -70,5 +75,34 @@ theorem MDifferentiableAt.mvfderiv_apply (hf : ContMDiffAt I 𝓘(𝕜, F) n f (
     MDifferentiableAt J 𝓘(𝕜, F) (fun q ↦ mvfderiv I f (g q) (V q)) p :=
   ((ContMDiffAt.contMDiffAt_mvfderiv_apply (p := (⟨g p, V p⟩ : TangentBundle I M)) (m := 1) hf
     (by simpa [one_add_one_eq_two] using hn)).mdifferentiableAt one_ne_zero).comp p hV
+
+section Family
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+  {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners ℝ E' H'}
+  {N : Type*} [TopologicalSpace N] [ChartedSpace H' N] [IsManifold J 1 N]
+  {G : N → M → F} {g : N → M} {V : ∀ q : N, TangentSpace I (g q)} {p : N}
+
+/-- If the family `G : N → M → F` is jointly `C¹` at `(p, g p)`, and the field `V` along `g` is
+continuous at `p`, as a map into the tangent bundle, then `q ↦ d(G q)_{g q} (V q)` is continuous
+at `p`. -/
+theorem ContMDiffAt.continuousAt_mvfderiv_uncurry_apply
+    (hG : ContMDiffAt (J.prod I) 𝓘(ℝ, F) 1 (Function.uncurry G) (p, g p))
+    (hV : ContinuousAt (fun q ↦ (⟨g q, V q⟩ : TangentBundle I M)) p) :
+    ContinuousAt (fun q ↦ mvfderiv I (G q) (g q) (V q)) p := by
+  have hgraph : ContinuousAt (fun q ↦ (q, g q)) p :=
+    continuousAt_id.prodMk ((FiberBundle.continuous_proj E _).continuousAt.comp hV)
+  have hd : ContinuousAt (fun q ↦ Bundle.TotalSpace.mk' (E →L[ℝ] F)
+      (E := fun y : M ↦ TangentSpace I y →L[ℝ] F) (g q) (mvfderiv I (G q) (g q))) p :=
+    ContinuousAt.comp (f := fun q ↦ (q, g q))
+      (hG.contMDiffAt_totalSpaceMk_mvfderiv_uncurry (n := 0)).continuousAt hgraph
+  exact (Bundle.Trivial.isInducing_toProd M F).continuous.continuousAt.comp
+    (ContinuousAt.clm_bundle_apply (b := g) (v := V) hd hV) |>.snd
+
+end Family
 
 end
