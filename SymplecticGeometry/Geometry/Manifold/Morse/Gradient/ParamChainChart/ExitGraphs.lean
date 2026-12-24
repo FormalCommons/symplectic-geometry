@@ -30,6 +30,10 @@ file defines that hypothesis and proves its basic properties.
   update of the radii and the transition time of a later box.
 * `SymplecticGeometry.BoxChainData.HasChainExitGraphs.mono`: exit graphs over a set of slices
   `S` are exit graphs over any `S₀ ⊆ S`.
+* `SymplecticGeometry.BoxChainData.HasChainExitGraphs.mono_cube`: exit graphs over the cube
+  `[0, a] ^ (k + 1)` are exit graphs over any smaller cube.
+* `SymplecticGeometry.BoxChainData.HasChainExitGraphs.mapsTo_closedBall`: over a cube of side
+  at most `e ^ (-T₀)`, the exit graphs stay in the closed box.
 * `SymplecticGeometry.BoxChainData.HasChainExitGraphs.snd_last_eq_read_zero`: when the last box
   parameter vanishes, the last exit point of `P (τ, y, v)` is the point read from `(0, v)`.
 * `SymplecticGeometry.BoxChainData.HasChainExitGraphs.readUnstable_snd_last`: when the chart of
@@ -37,6 +41,8 @@ file defines that hypothesis and proves its basic properties.
   `P (τ, y, v)` has unstable coordinate `v` in box `k`.
 * `SymplecticGeometry.BoxChainData.HasChainExitGraphs.exists_mem_nhds_norm_sub_lt`: so a value of
   `P` whose last exit point is near the point read from `(0, z)` has `v` near `z`.
+* `SymplecticGeometry.BoxChainData.HasChainExitGraphs.exists_mem_nhds_norm_sub_lt_min_exp`: the
+  same with no hypothesis on the exit graphs, over the cube of side `min a (e ^ (-T₀))`.
 
 ## References
 
@@ -127,6 +133,41 @@ theorem HasChainExitGraphs.mono {X Y : Type*} [TopologicalSpace X] [TopologicalS
   apply_eq := fun τ hτ y hy ↦ hE.apply_eq τ hτ y (hS hy)
 
 variable {D} in
+/-- Exit graphs along a parametrization of chains over the cube `[0, a] ^ (k + 1)`
+(`BoxChainData.HasChainExitGraphs`) are exit graphs along it over any smaller cube
+`[0, a₁] ^ (k + 1)` with `a₁ ≤ a`, with the same compact set, member maps, discs, graphs and
+bound. -/
+theorem HasChainExitGraphs.mono_cube {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+    {k : ℕ} {a : ℝ} {S : Set Y} {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
+    {A : Set X} {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
+    {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
+    {T₀ : ℝ} (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀) {a₁ : ℝ} (ha : a₁ ≤ a) :
+    D.HasChainExitGraphs k a₁ S P A m μ γ h T₀ :=
+  have hsub : (univ.pi fun _ : Fin (k + 1) ↦ Icc 0 a₁) ⊆ univ.pi fun _ ↦ Icc 0 a :=
+    pi_mono fun _ _ ↦ Icc_subset_Icc_right ha
+  { isCompact := hE.isCompact
+    nonneg := hE.nonneg
+    isBoxExitGraphs := hE.isBoxExitGraphs
+    continuousOn := hE.continuousOn.mono (prod_mono hsub subset_rfl)
+    mapsTo := hE.mapsTo.mono_left (prod_mono hsub subset_rfl)
+    read_exit := fun τ hτ ↦ hE.read_exit τ (hsub hτ)
+    apply_eq := fun τ hτ ↦ hE.apply_eq τ (hsub hτ) }
+
+variable {D} in
+/-- Along a parametrization of chains with exit graphs (`BoxChainData.HasChainExitGraphs`) over
+a cube `[0, a] ^ (k + 1)` with `a ≤ e ^ (-T₀)`, the exit graphs of box `k` over `A` at the
+parameters of `[0, a]` map the closed ball of radius `r k` of the unstable subspace into that of
+the stable subspace (`SymplecticGeometry.IsBoxExitGraphs.mapsTo_closedBall`). -/
+theorem HasChainExitGraphs.mapsTo_closedBall {X Y : Type*} [TopologicalSpace X]
+    [TopologicalSpace Y] {k : ℕ} {a : ℝ} {S : Set Y}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)} {A : Set X}
+    {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
+    {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
+    {T₀ : ℝ} (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀) (ha : a ≤ Real.exp (-T₀)) :
+    ∀ p ∈ A, ∀ t ∈ Icc 0 a, MapsTo (h p t) (closedBall 0 (D.r k)) (closedBall 0 (D.r k)) :=
+  fun _ hp _ ht ↦ hE.isBoxExitGraphs.mapsTo_closedBall hE.nonneg ⟨ht.1, ht.2.trans ha⟩ hp
+
+variable {D} in
 /-- **The last exit at a broken last box.** Along a parametrization of chains with exit graphs
 (`BoxChainData.HasChainExitGraphs`), if `τ ∈ [0, a] ^ (k + 1)` has last box parameter
 `τ k = 0`, then the chain `P (τ, y, v)` leaves box `k` at the point read from `(0, v)`: the exit
@@ -193,6 +234,30 @@ theorem HasChainExitGraphs.exists_mem_nhds_norm_sub_lt {X Y : Type*} [Topologica
   rw [mem_preimage, hE.readUnstable_snd_last hread hhr hτ hy hv, (D.B k).readUnstable_read hz0,
     mem_ball, dist_eq_norm] at hU
   exact hU
+
+variable {D} in
+/-- **The unstable coordinate of the last exit is read near the broken chain**, with no
+hypothesis on the exit graphs. Along a parametrization of chains with exit graphs
+(`BoxChainData.HasChainExitGraphs`), let the chart of box `k` read its closed box of radius
+`r k`, and let `‖z‖ ≤ r k` and `ε > 0`. Then some neighbourhood of the point that box `k` reads
+from `(0, z)` contains the last exit point of `P (τ, y, v)`, for
+`τ ∈ [0, min a (e ^ (-T₀))] ^ (k + 1)`, `y ∈ S` and `‖v‖ ≤ r k`, only when `‖v - z‖ < ε`. -/
+theorem HasChainExitGraphs.exists_mem_nhds_norm_sub_lt_min_exp {X Y : Type*}
+    [TopologicalSpace X] [TopologicalSpace Y] {k : ℕ} {a : ℝ} {S : Set Y}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)} {A : Set X}
+    {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
+    {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
+    {T₀ : ℝ} (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀)
+    (hread : MapsTo (D.B k).addL
+      (closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k))
+      (D.B k).q.target)
+    {z : (D.B k).unstable} (hz : z ∈ closedBall 0 (D.r k)) {ε : ℝ} (hε : 0 < ε) :
+    ∃ U ∈ nhds ((D.B k).read (0, z)),
+      ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 (min a (Real.exp (-T₀)))), ∀ y ∈ S,
+        ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k), ((P (τ, y, v)).2.2 (Fin.last k)).2 ∈ U →
+          ‖v - z‖ < ε :=
+  have hE₁ := hE.mono_cube (min_le_left a _)
+  hE₁.exists_mem_nhds_norm_sub_lt hread (hE₁.mapsTo_closedBall (min_le_right _ _)) hz hε
 
 end BoxChainData
 
