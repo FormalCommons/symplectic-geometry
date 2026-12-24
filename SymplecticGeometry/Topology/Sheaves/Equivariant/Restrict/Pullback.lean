@@ -52,14 +52,13 @@ by definition. -/
 noncomputable def invariantPushforwardRestrictPullbackIso :
     invariantPushforward (((e'.comap π).pullback p hp).restrict _
         (mapsTo_map_obj_of_apply_eq _ (comp_apply_eq_comp_apply π p q hp hq) U))
-        (ofHom ((p ≫ q).hom.restrictPreimage U) :
-          TopCat.of ((Opens.map (p ≫ q)).obj U) ⟶ TopCat.of U)
+        (U.ofHomRestrictPreimage (p ≫ q))
         (restrictPreimage_restrictAction_apply _ (comp_apply_eq_comp_apply π p q hp hq) U) ≅
       invariantPushforward (((e'.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).comap π).pullback _
           (restrictPreimage_restrictAction_comp_apply hp _ (mapsTo_map_obj_of_apply_eq q hq U)))
-        ((ofHom (p.hom.restrictPreimage ((Opens.map q).obj U)) :
+        ((((Opens.map q).obj U).ofHomRestrictPreimage p :
           TopCat.of ((Opens.map (p ≫ q)).obj U) ⟶ TopCat.of ((Opens.map q).obj U)) ≫
-          (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U))
+          U.ofHomRestrictPreimage q)
         (comp_apply_eq_comp_apply π _ _
           (restrictPreimage_restrictAction_comp_apply hp _ (mapsTo_map_obj_of_apply_eq q hq U))
           (restrictPreimage_restrictAction_apply q hq U)) :=
