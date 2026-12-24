@@ -12,14 +12,14 @@ import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.RegularHom.Pu
 
 /-!
 # The mark term under an arrow of thickened maps
-
 Let `f : x ⟶ y` be an arrow of thickened maps, with underlying isomorphism of curves
 `ε = (ThickenedMap.homToElements f).hom`, and let `w` be a family of unfoldings at the base points
-`y.b α`, transported along the equalities `x.b α = y.b α` (`ThickenedMap.b_eq_of_hom`) to a family
-at the points `x.b α`. This file shows that the mark terms of `x` and `y`
-(`ThickenedMap.markTerm`, `ThickenedMap.markPerturbation`) are related by `ε`, a step towards the
-invariance of the regular locus of the thickened spaces under isomorphisms of thickened maps
-([Pardon2016], Definitions 9.2.3 and 9.2.5).
+`(y.presentation α).b`, transported along the equalities
+`(x.presentation α).b = (y.presentation α).b` (`ThickenedMap.b_eq_of_hom`) to a family at the points
+`(x.presentation α).b`. This file shows that the mark terms of `x` and `y` (`ThickenedMap.markTerm`,
+`ThickenedMap.markPerturbation`) are related by `ε`, a step towards the invariance of the regular
+locus of the thickened spaces under isomorphisms of thickened maps ([Pardon2016], Definitions 9.2.3
+and 9.2.5).
 
 ## Main results
 
@@ -63,37 +63,39 @@ variable {P : Type} {Jfam : P → SmoothAlmostComplexStructure I M} {β : second
 
 /-- **The mark terms of a datum under an arrow of thickened maps.** For an arrow `f : x ⟶ y` of
 thickened maps with underlying isomorphism of curves `ε`, a family `w` of unfoldings at the points
-`y.b α`, transported along `x.b α = y.b α` to the points `x.b α`, and a map `v` from the
-normalization of the curve of `y`, the mark term of `x` for `α` at `z`, at the value of `v ∘ ε`
-at `z` and its values at the extra marks of `x`, is the mark term of `y` for `α` at `ε z`, at the
-value of `v` at `ε z` and its values at the extra marks of `y`, composed with the real derivative
-of `ε` at `z`. -/
-theorem markTerm_comp_hom (f : x ⟶ y) (w : ∀ α : A, α.val.chart.Unfolding (y.b α)) (α : A)
+`(y.presentation α).b`, transported along `(x.presentation α).b = (y.presentation α).b` to the
+points `(x.presentation α).b`, and a map `v` from the normalization of the curve of `y`, the mark
+term of `x` for `α` at `z`, at the value of `v ∘ ε` at `z` and its values at the extra marks of `x`,
+is the mark term of `y` for `α` at `ε z`, at the value of `v` at `ε z` and its values at the extra
+marks of `y`, composed with the real derivative of `ε` at `z`. -/
+theorem markTerm_comp_hom (f : x ⟶ y) (w : ∀ α : A, α.val.chart.Unfolding (y.presentation α).b)
+    (α : A)
     (v : (Σ i, y.curve.X i) → M) (z : Σ i, x.curve.X i) (e : α.val.E) :
     x.markTerm (fun α ↦ (b_eq_of_hom f α).symm ▸ w α) α z (v ((homToElements f).hom.toIso z))
-        (fun k ↦ v ((homToElements f).hom.toIso ((x.marking α).point (.inr k)))) e =
+        (fun k ↦ v ((homToElements f).hom.toIso ((x.presentation α).marking.point (.inr k)))) e =
       (y.markTerm w α ((homToElements f).hom.toIso z) (v ((homToElements f).hom.toIso z))
-        (fun k ↦ v ((y.marking α).point (.inr k))) e).comp
+        (fun k ↦ v ((y.presentation α).marking.point (.inr k))) e).comp
           ((homToElements f).hom.toIso.realMFDeriv z) := by
   have hu : y.u ∘ DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking)
       (homToElements f).hom = x.u :=
     AuxiliaryMarkedCurve.val_comp_hom (homToElements f)
   -- The values of `v ∘ ε` at the extra marks of `x` are those of `v` at the extra marks of `y`,
   -- reindexed by the permutation of the extra marks that `ε` induces.
-  have hys : (fun k ↦ v ((homToElements f).hom.toIso ((x.marking α).point (.inr k)))) =
-      (fun k ↦ v ((y.marking α).point (.inr k))) ∘ (markingIso _ hu α).perm := funext fun k ↦ by
+  have hys : (fun k ↦ v ((homToElements f).hom.toIso ((x.presentation α).marking.point (.inr k)))) =
+      (fun k ↦ v ((y.presentation α).marking.point (.inr k))) ∘ (markingIso _ hu α).perm := funext
+          fun k ↦ by
     rw [AuxiliaryIso.coe_toIso, apply_marking_point_inr _ hu α k, Function.comp_apply]
   rw [hys, markTerm_def, markTerm_def, markDirection_comp_perm_symm_hom f α,
     markTermIn_hom f w α]
 
 /-- **The mark term under an arrow of thickened maps.** For an arrow `f : x ⟶ y` of thickened maps
-with underlying isomorphism of curves `ε` and a family `w` of unfoldings at the points `y.b α`,
-transported along `x.b α = y.b α` to the points `x.b α`, the mark term of `x` at `v ∘ ε`, `z` and
-`e` is the mark term of `y` at `v`, `ε z` and `e`, composed with the real derivative of `ε` at
-`z`. This is the hypothesis on the perturbation terms of
-`SymplecticGeometry.StableMap.isRegularAt_comp_iso_iff`. -/
+with underlying isomorphism of curves `ε` and a family `w` of unfoldings at the points
+`(y.presentation α).b`, transported along `(x.presentation α).b = (y.presentation α).b` to the
+points `(x.presentation α).b`, the mark term of `x` at `v ∘ ε`, `z` and `e` is the mark term of `y`
+at `v`, `ε z` and `e`, composed with the real derivative of `ε` at `z`. This is the hypothesis on
+the perturbation terms of `SymplecticGeometry.StableMap.isRegularAt_comp_iso_iff`. -/
 theorem markPerturbation_toFun_comp_hom [T2Space M] (f : x ⟶ y)
-    (w : ∀ α : A, α.val.chart.Unfolding (y.b α))
+    (w : ∀ α : A, α.val.chart.Unfolding (y.presentation α).b)
     (v : (Σ i, y.curve.X i) → M) (z : Σ i, x.curve.X i) (e : (α : A) → α.val.E) :
     (x.markPerturbation fun α ↦ (b_eq_of_hom f α).symm ▸ w α).toFun
         (v ∘ (homToElements f).hom.toIso) z e =

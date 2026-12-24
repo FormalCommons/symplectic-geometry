@@ -3616,6 +3616,12 @@ Palais1960.
   is stated for a family `𝒰` with `IsUnfoldingCover 𝒰` and
   `HasTransitions 𝒰`, since its route reads a nearby stable map in the
   chart of a datum through the given one, and needs that chart in `𝒰`.
+  So `SymplecticGeometry.StableMap.nhds_hasBasis_graph`, which states
+  that the source's sets form a base of the library's topology, takes
+  these two hypotheses on `𝒰`, and indexes the base by the charts of
+  `𝒰` with unfoldings; it reads the universal curve through such a chart
+  `c`, and compares graphs in the Vietoris topology on the compact
+  subsets of `M × c.X` in place of the Hausdorff distance.
   The source defines the topology on the unthickened space by that base,
   so it needs no such comparison and no such family.
 - **Compared with:** [Pardon2016], read in the arXiv e-print of
@@ -3623,7 +3629,7 @@ Palais1960.
   universality of the Deligne–Mumford family with the account of
   [RobbinSalamon2006], §§5–6 and §13, in the design and in adamtopaz's
   review comment on #22038, not read for this entry.
-- **Issue:** #21934, #22026, #22335, #24550.
+- **Issue:** #21934, #22026, #22335, #24550, #21832.
 
 ### The Gromov–Witten class is a functional on Čech cohomology
 

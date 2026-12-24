@@ -29,9 +29,9 @@ it, and the conditions that tie them together:
   satisfy the vertex conditions of `PreTrajectory` (`orbit_zero`, `orbit_last`,
   `fst_orbit_castSucc`, `fst_orbit_succ`);
 * for each level `i`, a finite set `Z i` of coordinates `(s, t) ∈ ℝ × ℝ/ℤ` of points of the
-  cylinder, and at each `x = ⟨i, p⟩` with `p ∈ Z i` a finite rooted tree of levels `ι x`, with a
-  parent map and the bubbling point `w x a ∈ ℝ × ℝ` of each level `a` on the plane of its parent,
-  as `SymplecticGeometry.Floer.bubbleTreeCurve` takes them;
+  cylinder, and at each `x = ⟨i, p⟩` with `p ∈ Z i` a rooted tree of levels `tree x`, a
+  `SymplecticGeometry.Floer.BubbleLevelTree 0`: its levels, its parent map and the bubbling point
+  of each level on the plane of its parent;
 * one smooth sphere `sphere x a : OnePoint ℂ → M` for each level `a` of the tree at `x`,
   pseudoholomorphic for the almost complex structure of `σ` at the point of the flow line of the
   level `i` with the coordinate `s` of `p`. A child's sphere takes at `∞` the value of its
@@ -53,17 +53,16 @@ it, and the conditions that tie them together:
 
 The domain of the limit, `SymplecticGeometry.Floer.BubblingLimit.domain`, is
 `SymplecticGeometry.Floer.TrajectoryDomain.chainAttachTrees` of the sets `Z i` and of the trees of
-spheres `SymplecticGeometry.Floer.BubblingLimit.tree x` of the levels. It has `k + 1` cylinders
-(`length_domain`), and its components are the levels of the chain and the levels of the trees
-(`componentEquiv`); the level `a` of the tree at `⟨i, p⟩` is attached to the cylinder `i` at the
-point of coordinates `p`.
+spheres `SymplecticGeometry.Floer.BubbleLevelTree.treeCurve` of the trees `tree x`. It has
+`k + 1` cylinders (`length_domain`), and its components are the levels of the chain and the
+levels of the trees (`componentEquiv`); the level `a` of the tree at `⟨i, p⟩` is attached to the
+cylinder `i` at the point of coordinates `p`.
 
 ## Main definitions
 
 * `SymplecticGeometry.Floer.BubblingLimit`: the data of a bubbling limit of type
   `(σ, γx, γy, β)`.
 * `SymplecticGeometry.Floer.BubblingLimit.cylinderClass`: the class of cylinders of a level.
-* `SymplecticGeometry.Floer.BubblingLimit.tree`: the tree of spheres at a point of attachment.
 * `SymplecticGeometry.Floer.BubblingLimit.domain`: the domain of the limit.
 * `SymplecticGeometry.Floer.BubblingLimit.componentEquiv`: its components, as the levels of the
   chain and of the trees.
@@ -74,11 +73,11 @@ point of coordinates `p`.
   of the levels and of the spheres.
 * `SymplecticGeometry.Floer.BubblingLimit.length_domain`: the domain has `k + 1` cylinders.
 * `SymplecticGeometry.Floer.BubblingLimit.cylinders_domain`,
-  `SymplecticGeometry.Floer.BubblingLimit.attachedIndex_componentEquiv_inr`,
-  `SymplecticGeometry.Floer.BubblingLimit.attachedCylinder_componentEquiv_inr`,
-  `SymplecticGeometry.Floer.BubblingLimit.attachmentPoint_componentEquiv_inr` and their
-  neighbours: the lemmas of `TrajectoryDomain.chainAttachTrees` on cylinders and points of
-  attachment, restated for `domain` and `componentEquiv` so that `simp` finds them.
+  `SymplecticGeometry.Floer.BubblingLimit.componentEquiv_inl_mem_range_cylinders`,
+  `SymplecticGeometry.Floer.BubblingLimit.componentEquiv_inr_notMem_range_cylinders`: the
+  cylinders of the domain are the levels of the chain. The `@[simp]` lemmas of
+  `TrajectoryDomain.chainAttachTrees` on the cylinders and points of attachment of its
+  components apply to `domain` and `componentEquiv` as they are.
 * `SymplecticGeometry.Floer.BubblingLimit.cylinderCoord_attachmentPoint_componentEquiv_inr`: the
   level `a` of the tree at `⟨i, p⟩` is attached to its cylinder at the point of coordinates `p`.
 
@@ -117,14 +116,15 @@ of `γx`. It consists of
   `γ 0 = γy` at the vertex `n`, `γ (k + 1) = γx` at the vertex `0`, and the vertices of `γ i` and
   `γ (i + 1)` the start and end vertices of `ℓ i`;
 * for each level `i`, a finite set `Z i` of coordinates `p = (s, t)` of points of the cylinder, and
-  at each `x = ⟨i, p⟩` a finite type `ι x` of levels of a tree, with a root, a parent map whose
-  only level without a parent is the root and under which "`a` is a child of `b`" is well
-  founded, and the point `w x a ∈ ℝ × ℝ` of the plane of its parent at which each level `a` is
-  found, distinct for distinct children of one level, and set to `0` for the root;
+  at each `x = ⟨i, p⟩` a rooted tree of levels `tree x : BubbleLevelTree 0`: a finite type of
+  levels with a root, a parent map whose only level without a parent is the root and under which
+  "`a` is a child of `b`" is well founded, and the point `w a ∈ ℝ × ℝ` of the plane of its
+  parent at which each level `a` is found, distinct for distinct children of one level, and
+  set to `0` for the root;
 * for each level `a` of the tree at `x = ⟨i, p⟩`, a smooth sphere `sphere x a : OnePoint ℂ → M`,
   pseudoholomorphic for the structure `J_{ℓ i s}` with `s` the first coordinate of `p`, such that
   the sphere of a child `a` of `b` takes at `∞` the value of the sphere of `b` at the point
-  `w x a`, read in `ℂ` through `Complex.equivRealProdCLM`, and the sphere of the root takes at `∞`
+  `w a`, read in `ℂ` through `Complex.equivRealProdCLM`, and the sphere of the root takes at `∞`
   the value of `u i` at `p`;
 
 such that
@@ -170,31 +170,21 @@ structure BubblingLimit (σ : JHSimplex ω n)
       (𝓝 ((periodicSolutionLoop (orbit i.succ).2).toLoop t))
   /-- The coordinates of the points of attachment of the trees on each level. -/
   Z : Fin (k + 1) → Finset (ℝ × AddCircle (1 : ℝ))
-  /-- The levels of the tree at each point of attachment. -/
-  ι : ((i : Fin (k + 1)) × Z i) → Type
-  [fintype (x : (i : Fin (k + 1)) × Z i) : Fintype (ι x)]
-  /-- The root of each tree. -/
-  root (x : (i : Fin (k + 1)) × Z i) : ι x
-  /-- The parent of a level of a tree: `none` for the root. -/
-  parent (x : (i : Fin (k + 1)) × Z i) : ι x → Option (ι x)
-  parent_eq_none_iff (x : (i : Fin (k + 1)) × Z i) (a : ι x) : parent x a = none ↔ a = root x
-  wellFounded_parent (x : (i : Fin (k + 1)) × Z i) : WellFounded fun a b ↦ parent x a = some b
-  /-- The bubbling point of a level of a tree, on the plane of its parent. -/
-  w (x : (i : Fin (k + 1)) × Z i) : ι x → ℝ × ℝ
-  /-- The root has no parent, so no bubbling point; its value of `w` is fixed at `0`. -/
-  w_root (x : (i : Fin (k + 1)) × Z i) : w x (root x) = 0
-  injOn_w (x : (i : Fin (k + 1)) × Z i) (b : ι x) : InjOn (w x) {a | parent x a = some b}
+  /-- The rooted tree of levels at each point of attachment. -/
+  tree (x : (i : Fin (k + 1)) × Z i) : BubbleLevelTree 0
   /-- The sphere of a level of a tree. -/
-  sphere (x : (i : Fin (k + 1)) × Z i) : ι x → OnePoint ℂ → M
-  contMDiff_sphere (x : (i : Fin (k + 1)) × Z i) (a : ι x) :
+  sphere (x : (i : Fin (k + 1)) × Z i) : (tree x).ι → OnePoint ℂ → M
+  contMDiff_sphere (x : (i : Fin (k + 1)) × Z i) (a : (tree x).ι) :
     ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (sphere x a)
-  isPseudoholomorphic_sphere (x : (i : Fin (k + 1)) × Z i) (a : ι x) :
+  isPseudoholomorphic_sphere (x : (i : Fin (k + 1)) × Z i) (a : (tree x).ι) :
     IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
       (σ.J ((flowLine x.1).curve x.2.val.1)) (sphere x a)
-  sphere_infty_of_parent_eq_some (x : (i : Fin (k + 1)) × Z i) {a b : ι x} :
-    parent x a = some b → sphere x a ∞ = sphere x b (equivRealProdCLM.symm (w x a) : ℂ)
+  sphere_infty_of_parent_eq_some (x : (i : Fin (k + 1)) × Z i) {a b : (tree x).ι} :
+    (tree x).parent a = some b →
+      sphere x a ∞ = sphere x b (equivRealProdCLM.symm ((tree x).w a) : ℂ)
   sphere_root_infty (x : (i : Fin (k + 1)) × Z i) (t : ℝ) :
-    (t : AddCircle (1 : ℝ)) = x.2.val.2 → sphere x (root x) ∞ = cylinderMap x.1 (x.2.val.1, t)
+    (t : AddCircle (1 : ℝ)) = x.2.val.2 →
+      sphere x (tree x).root ∞ = cylinderMap x.1 (x.2.val.1, t)
   vsub_chain_ofAsymptotic :
     (β -ᵥ (CylinderClass.chain (fun j ↦ periodicSolutionLoop (orbit j).2) fun i ↦
         CylinderClass.ofAsymptotic (contMDiff_cylinderMap i).continuous
@@ -203,16 +193,13 @@ structure BubblingLimit (σ : JHSimplex ω n)
         (congrArg (fun o ↦ periodicSolutionLoop o.2) orbit_zero)
         (congrArg (fun o ↦ periodicSolutionLoop o.2) orbit_last)).val =
       -(∑ x, ∑ a, sphericalClass ⟨sphere x a, (contMDiff_sphere x a).continuous⟩).val
-  two_le_natCard_of_sphere_eq (x : (i : Fin (k + 1)) × Z i) (a : ι x) :
-    (∀ z z', sphere x a z = sphere x a z') → 2 ≤ Nat.card {b // parent x b = some a}
+  two_le_natCard_of_sphere_eq (x : (i : Fin (k + 1)) × Z i) (a : (tree x).ι) :
+    (∀ z z', sphere x a z = sphere x a z') → 2 ≤ Nat.card {b // (tree x).parent b = some a}
   nonempty_of_cylinderMap_eq (i : Fin (k + 1)) :
     (∀ s s', flowLine i s = flowLine i s') →
       (∀ s s' t, cylinderMap i (s, t) = cylinderMap i (s', t)) → (Z i).Nonempty
 
 namespace BubblingLimit
-
-attribute [instance] fintype
-attribute [simp] w_root
 
 variable {σ : JHSimplex ω n}
   {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
@@ -254,88 +241,49 @@ theorem val_vsub_chain_cylinderClass :
 
 /-! ### The domain -/
 
-/-- **The tree of spheres at the point of attachment `x`**: the tree
-`SymplecticGeometry.Floer.bubbleTreeCurve` of the root, the parent map and the bubbling points of
-the levels `L.ι x`, with one sphere for each level and its mark at `∞` of the root's sphere. It
-is reducible, as `bubbleTreeCurve` is, so that its components are seen to be the levels. -/
-abbrev tree (x : (i : Fin (L.k + 1)) × L.Z i) : StableCurve.TreeCurve (Option Empty) :=
-  letI := Classical.decEq (L.ι x)
-  bubbleTreeCurve (L.root x) (L.parent x) (L.w x) (L.parent_eq_none_iff x) (L.injOn_w x)
-    (L.wellFounded_parent x)
-
-/-- **The domain of a bubbling limit**: the chain of `k + 1` cylinders with the tree of spheres
-`L.tree ⟨i, p⟩` glued by its mark to the point of coordinates `p ∈ Z i` of the cylinder `i`. -/
+/-- **The domain of a bubbling limit**: the chain of `k + 1` cylinders with the tree of
+spheres `(L.tree ⟨i, p⟩).treeCurve` glued by its mark to the point of coordinates `p ∈ Z i` of
+the cylinder `i`. -/
 abbrev domain : TrajectoryDomain :=
-  TrajectoryDomain.chainAttachTrees L.Z L.tree
+  TrajectoryDomain.chainAttachTrees L.Z fun x ↦ (L.tree x).treeCurve
 
 /-- **The domain of a bubbling limit has `k + 1` cylinders.** -/
 theorem length_domain : L.domain.length = L.k :=
-  TrajectoryDomain.length_chainAttachTrees L.Z L.tree
+  TrajectoryDomain.length_chainAttachTrees _ _
 
 /-- **The components of the domain of a bubbling limit** are the levels `i : Fin (k + 1)` of the
-chain and the levels of the trees: the components of the tree at `x` are its levels `L.ι x`. -/
-abbrev componentEquiv : Fin (L.k + 1) ⊕ (Σ x : (i : Fin (L.k + 1)) × L.Z i, L.ι x) ≃ L.domain.V :=
-  TrajectoryDomain.chainAttachTreesEquiv L.Z L.tree
+chain and the levels of the trees: the components of the tree at `x` are its levels
+`(L.tree x).ι`. -/
+abbrev componentEquiv :
+    Fin (L.k + 1) ⊕ (Σ x : (i : Fin (L.k + 1)) × L.Z i, (L.tree x).ι) ≃ L.domain.V :=
+  TrajectoryDomain.chainAttachTreesEquiv L.Z (fun x ↦ (L.tree x).treeCurve)
 
 /-- **The cylinders of the domain of a bubbling limit are the levels of the chain**: the
 cylinder `i` of the domain is the level `i`. -/
 theorem cylinders_domain (i : Fin (L.k + 1)) :
     L.domain.cylinders (Fin.cast (by rw [length_domain]) i) = L.componentEquiv (.inl i) :=
-  TrajectoryDomain.cylinders_chainAttachTrees L.Z L.tree i
+  TrajectoryDomain.cylinders_chainAttachTrees _ _ i
 
 /-- A level of the chain is a cylinder of the domain of a bubbling limit. -/
 theorem componentEquiv_inl_mem_range_cylinders (i : Fin (L.k + 1)) :
     L.componentEquiv (.inl i) ∈ range L.domain.cylinders :=
-  TrajectoryDomain.chainAttachTreesEquiv_inl_mem_range_cylinders L.Z L.tree i
+  TrajectoryDomain.chainAttachTreesEquiv_inl_mem_range_cylinders _ _ i
 
 /-- **A level of a tree is not a cylinder** of the domain of a bubbling limit. -/
 theorem componentEquiv_inr_notMem_range_cylinders (x : (i : Fin (L.k + 1)) × L.Z i)
-    (a : L.ι x) : L.componentEquiv (.inr ⟨x, a⟩) ∉ range L.domain.cylinders :=
-  TrajectoryDomain.chainAttachTreesEquiv_inr_notMem_range_cylinders L.Z L.tree x a
-
-/-- The level `i` of the chain is the cylinder of index `i` of the domain. -/
-@[simp]
-theorem attachedIndex_componentEquiv_inl (i : Fin (L.k + 1)) :
-    L.domain.attachedIndex (L.componentEquiv (.inl i)) = Fin.cast (by rw [length_domain]) i :=
-  TrajectoryDomain.attachedIndex_chainAttachTreesEquiv_inl L.Z L.tree i
-
-/-- **A level of the tree at `⟨i, p⟩` is attached to the cylinder of index `i`.** -/
-@[simp]
-theorem attachedIndex_componentEquiv_inr (x : (i : Fin (L.k + 1)) × L.Z i) (a : L.ι x) :
-    L.domain.attachedIndex (L.componentEquiv (.inr ⟨x, a⟩)) =
-      Fin.cast (by rw [length_domain]) x.1 :=
-  TrajectoryDomain.attachedIndex_chainAttachTreesEquiv_inr L.Z L.tree x a
-
-/-- The level `i` of the chain is its own cylinder in the domain. -/
-@[simp]
-theorem attachedCylinder_componentEquiv_inl (i : Fin (L.k + 1)) :
-    L.domain.attachedCylinder (L.componentEquiv (.inl i)) = L.componentEquiv (.inl i) :=
-  TrajectoryDomain.attachedCylinder_chainAttachTreesEquiv_inl L.Z L.tree i
-
-/-- **A level of the tree at `⟨i, p⟩` is attached to the level `i` of the chain**, as a
-component. -/
-@[simp]
-theorem attachedCylinder_componentEquiv_inr (x : (i : Fin (L.k + 1)) × L.Z i) (a : L.ι x) :
-    L.domain.attachedCylinder (L.componentEquiv (.inr ⟨x, a⟩)) = L.componentEquiv (.inl x.1) :=
-  TrajectoryDomain.attachedCylinder_chainAttachTreesEquiv_inr L.Z L.tree x a
-
-/-- **A level of the tree at `⟨i, p⟩` is attached at the point `e^{2π(s + i t)}`** of the
-cylinder `i`, for `p = (s, t)`. -/
-@[simp]
-theorem attachmentPoint_componentEquiv_inr (x : (i : Fin (L.k + 1)) × L.Z i) (a : L.ι x) :
-    L.domain.attachmentPoint (L.componentEquiv (.inr ⟨x, a⟩)) =
-      ((Complex.cylinderExp x.2.val : ℂ) : OnePoint ℂ) :=
-  TrajectoryDomain.attachmentPoint_chainAttachTreesEquiv_inr L.Z L.tree x a
+    (a : (L.tree x).ι) : L.componentEquiv (.inr ⟨x, a⟩) ∉ range L.domain.cylinders :=
+  TrajectoryDomain.chainAttachTreesEquiv_inr_notMem_range_cylinders _
+    (fun x ↦ (L.tree x).treeCurve) x a
 
 /-- **A level of the tree at `⟨i, p⟩` is attached at the point of coordinates `p`** of the
 cylinder `i`: the cylindrical coordinates of its point of attachment are `p`. So the structure
 `J_{ℓ i s}` of the field `isPseudoholomorphic_sphere`, with `s` the first coordinate of `p`, is
 the one at which `Trajectory` asks the sphere of that component to be pseudoholomorphic. -/
 theorem cylinderCoord_attachmentPoint_componentEquiv_inr (x : (i : Fin (L.k + 1)) × L.Z i)
-    (a : L.ι x) :
+    (a : (L.tree x).ι) :
     OnePoint.cylinderCoord (L.domain.attachmentPoint (L.componentEquiv (.inr ⟨x, a⟩))) =
       x.2.val := by
-  rw [attachmentPoint_componentEquiv_inr, OnePoint.cylinderCoord_coe,
+  rw [TrajectoryDomain.attachmentPoint_chainAttachTreesEquiv_inr, OnePoint.cylinderCoord_coe,
     Complex.cylinderCoord_cylinderExp]
 
 end BubblingLimit

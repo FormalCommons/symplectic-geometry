@@ -21,33 +21,33 @@ part along a smooth family `t ↦ (u t, e t)` through `x.u`, with `e` differenti
 * `SymplecticGeometry.StableMap.ThickenedMap.sectionDeriv_movingPullback`: at every point `z`, the
   derivative at `t = 0` of the antilinear part, for `Jfam x.p` at `u t z`, of the moving term of
   `e t` at `u t` is the derivative of the antilinear part of the frozen pullback, along the fixed
-  isomorphism `x.φ α`, plus the mark term of `e 0` at `z` and `u 0 z`
-  (`SymplecticGeometry.StableMap.ThickenedMap.markTermIn`) in the direction `D` of the derivative
-  at `0` of the motion of the marks `t ↦ x.markDirection α (fun k ↦ u t x_k) ∘ (x.φ α).perm.symm`:
-  the antilinear part of the derivative in the marks of the pullback of the perturbation of
-  `e 0` (`SymplecticGeometry.CurveChart.pullbackIsoDeriv`) at `x.φ α z`, along `D`, composed
-  with the differential of `x.φ α` at `z`.
+  isomorphism `(x.presentation α).φ`, plus the mark term of `e 0` at `z` and `u 0 z`
+  (`SymplecticGeometry.StableMap.ThickenedMap.markTermIn`) in the direction `D` of the derivative at
+  `0` of the motion of the marks
+  `t ↦ x.markDirection α (fun k ↦ u t x_k) ∘ (x.presentation α).φ.perm.symm`: the antilinear part of
+  the derivative in the marks of the pullback of the perturbation of `e 0`
+  (`SymplecticGeometry.CurveChart.pullbackIsoDeriv`) at `(x.presentation α).φ z`, along `D`,
+  composed with the differential of `(x.presentation α).φ` at `z`.
 * `SymplecticGeometry.StableMap.ThickenedMap.hasDerivAt_sectionInChart_movingPullback`: the same,
   read in the chart of `M` at `u 0 z`, as a derivative that exists.
-
 For a fixed vector `f`, near `t = 0` the map `u t` follows the marks
 (`ThickenedMap.eventually_followsMarks`), and the moving term at `z` is `G (y t) (u t z)`, where
 `y t` is the image in the fibre of the followed marks and `G y q` the antilinear part of the
 pullback along the arrow of the unfolding at `y`, for the constant map with value `q`, after the
-differential of `x.φ α`, with `y` a path in the open set of the unfolding that has derivative `D`
-at `0` (`CurveChart.Unfolding.exists_hasMFDerivAt_movingPullback_eq_comp`, from
-`ThickenedMap.exists_hasMFDerivAt_mapPosition_followedMarks`). The frozen term is `G` at the
-centre of the unfolding (`CurveChart.Unfolding.pullback_eq_comp_iso_center`), and `G` is smooth
-jointly (`CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback_iso`), so the
-derivative splits into the two partial derivatives
+differential of `(x.presentation α).φ`, with `y` a path in the open set of the unfolding that has
+derivative `D` at `0` (`CurveChart.Unfolding.exists_hasMFDerivAt_movingPullback_eq_comp`, from
+`ThickenedMap.exists_hasMFDerivAt_mapPosition_followedMarks`). The frozen term is `G` at the centre
+of the unfolding (`CurveChart.Unfolding.pullback_eq_comp_iso_center`), and `G` is smooth jointly
+(`CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback_iso`), so the derivative splits into
+the two partial derivatives
 (`SymplecticGeometry.StableMap.sectionDeriv_eq_sectionDeriv_add_mfderiv`); the one in `y` is
 `CurveChart.pullbackIsoDeriv` (`CurveChart.hasMFDerivAt_pullback_iso`), and both chart readings are
-differentiable (`SymplecticGeometry.StableMap.differentiableAt_sectionInChart_of_eventuallyEq`).
-For a family `e t`, both terms are linear in the vector and agree at `t = 0`
+differentiable (`SymplecticGeometry.StableMap.differentiableAt_sectionInChart_of_eventuallyEq`). For
+a family `e t`, both terms are linear in the vector and agree at `t = 0`
 (`ThickenedMap.movingPullback_u`). The product rule for a path of linear maps on the
-finite-dimensional obstruction space (`HasDerivAt.linearMap_apply`) reduces the
-derivative to the one at the fixed vector `e 0`. This is the motion of the extra marks to first
-order in Pardon's definition of the regular locus ([Pardon2016], §9.1 and Definition 9.2.5).
+finite-dimensional obstruction space (`HasDerivAt.linearMap_apply`) reduces the derivative to the
+one at the fixed vector `e 0`. This is the motion of the extra marks to first order in Pardon's
+definition of the regular locus ([Pardon2016], §9.1 and Definition 9.2.5).
 
 ## References
 
@@ -73,7 +73,8 @@ namespace ThickenedMap
 
 variable {P : Type} {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
   {A : Finset (Datum I M g n)} {x : ThickenedMap Jfam β A}
-  {w : ∀ α : A, α.val.chart.Unfolding (x.b α)} {α : A} [FiniteDimensional ℝ F] [T2Space M]
+  {w : ∀ α : A, α.val.chart.Unfolding (x.presentation α).b} {α : A} [FiniteDimensional ℝ F]
+      [T2Space M]
   {u : ℝ → (Σ i, x.curve.X i) → M}
 
 /-- The derivative of the moving term of `α` along a smooth family through `x.u`, for a fixed
@@ -92,7 +93,7 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
           z.2).toLinearMap
         ((Jfam x.p).almostComplexStructureAt (u t z)).toLinearMap
-        (α.val.chart.pullback (α.val.perturbation f).val (x.φ α) (u t) z))) z) 0 ∧
+        (α.val.chart.pullback (α.val.perturbation f).val (x.presentation α).φ (u t) z))) z) 0 ∧
     sectionDeriv u (fun t z ↦ LinearMap.toContinuousLinearMap
       (complexAntilinearPart
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
@@ -104,10 +105,10 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
           ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
             (x.curve.X z.1)).almostComplexStructureAt z.2).toLinearMap
           ((Jfam x.p).almostComplexStructureAt (u t z)).toLinearMap
-          (α.val.chart.pullback (α.val.perturbation f).val (x.φ α) (u t) z))) z +
+          (α.val.chart.pullback (α.val.perturbation f).val (x.presentation α).φ (u t) z))) z +
       x.markTermIn w α z (u 0 z) (mfderiv 𝓘(ℝ) 𝓘(ℝ, Fin α.val.r → ℂ)
-        (fun t ↦ x.markDirection α (fun k ↦ u t ((x.marking α).point (.inr k))) ∘
-          (x.φ α).perm.symm) 0 1) f := by
+        (fun t ↦ x.markDirection α (fun k ↦ u t ((x.presentation α).marking.point (.inr k))) ∘
+          (x.presentation α).φ.perm.symm) 0 1) f := by
   classical
   obtain ⟨ζ, hζ0, hζf, hζd⟩ :=
     exists_hasMFDerivAt_mapPosition_followedMarks (x := x) (w := w) (α := α) hu h0
@@ -122,9 +123,9 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
       ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
         z.2).toLinearMap
       ((Jfam x.p).almostComplexStructureAt q).toLinearMap
-      (α.val.chart.pullback (α.val.perturbation f).val ((w α).iso p) (fun _ ↦ q) (x.φ α z) ∘ₗ
-        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z :
-          TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) (x.φ α z))))
+      (α.val.chart.pullback (α.val.perturbation f).val ((w α).iso p) (fun _ ↦ q)
+          ((x.presentation α).φ z) ∘ₗ (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.presentation α).φ z :
+          TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) ((x.presentation α).φ z))))
   have hG : MDifferentiableAt ((ModelWithCorners.pi fun _ : Fin α.val.r ↦ 𝓘(ℝ, ℂ)).prod I)
       𝓘(ℝ, ℂ →L[ℝ] F)
       (fun p : (w α).U × M ↦
@@ -134,15 +135,17 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
       ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
         z.2).toLinearMap contMDiffOn_snd (trivializationAt F (TangentSpace I) (u 0 z))
       (L := fun p : (w α).U × M ↦
-        α.val.chart.pullback (α.val.perturbation f).val ((w α).iso p.1) (fun _ ↦ p.2) (x.φ α z) ∘ₗ
-        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z :
-          TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) (x.φ α z)))
+        α.val.chart.pullback (α.val.perturbation f).val ((w α).iso p.1) (fun _ ↦ p.2)
+            ((x.presentation α).φ z) ∘ₗ
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.presentation α).φ z :
+          TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) ((x.presentation α).φ z)))
       (fun _ hp ↦ by simpa using hp.2)
       -- The reading of the pullback after `dφ` is the reading of the pullback, after `dφ`.
       (((α.val.chart.contMDiffOn_continuousLinearMapAt_comp_pullback_iso
         (α.val.chart.perturbationForms_le_smoothRelativeForms (α.val.perturbation f).property)
         (w α) (u 0 z)).clm_comp
-        (contMDiffOn_const (M' := ℂ →L[ℝ] ℂ) (c := mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z))).congr
+        (contMDiffOn_const (M' := ℂ →L[ℝ] ℂ)
+            (c := mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.presentation α).φ z))).congr
           fun p _ ↦ by ext v; rfl)
     exact (h.contMDiffAt (prod_mem_nhds Filter.univ_mem ((chartAt H (u 0 z)).open_source.mem_nhds
       (mem_chart_source H (u 0 z))))).mdifferentiableAt (by simp)
@@ -161,10 +164,12 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
       ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
         z.2).toLinearMap
       ((Jfam x.p).almostComplexStructureAt (u t z)).toLinearMap
-      (α.val.chart.pullback (α.val.perturbation f).val (x.φ α) (u t) z))) t z = G (y 0) (u t z) :=
+      (α.val.chart.pullback (α.val.perturbation f).val (x.presentation α).φ (u t) z))) t z = G (y 0)
+          (u t z) :=
     .of_forall fun t ↦ by
       rw [hy0]
-      simp only [(w α).pullback_eq_comp_iso_center (α.val.perturbation f).val (x.φ α) (u t) z]
+      simp only [(w α).pullback_eq_comp_iso_center (α.val.perturbation f).val (x.presentation α).φ
+          (u t) z]
       -- The two sides are the body of `G` at the centre.
       rfl
   refine ⟨differentiableAt_sectionInChart_of_eventuallyEq G hG hy hu' hs,
@@ -173,20 +178,21 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
           (x.curve.X z.1)).almostComplexStructureAt z.2).toLinearMap
         ((Jfam x.p).almostComplexStructureAt (u t z)).toLinearMap
-        (α.val.chart.pullback (α.val.perturbation f).val (x.φ α) (u t) z))) G hG
+        (α.val.chart.pullback (α.val.perturbation f).val (x.presentation α).φ (u t) z))) G hG
           mdifferentiableAt_const hu' hs₀, ?_⟩
   rw [sectionDeriv_eq_sectionDeriv_add_mfderiv (s₀ := fun t z ↦ LinearMap.toContinuousLinearMap
     (complexAntilinearPart
       ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
         z.2).toLinearMap
       ((Jfam x.p).almostComplexStructureAt (u t z)).toLinearMap
-      (α.val.chart.pullback (α.val.perturbation f).val (x.φ α) (u t) z))) G hG hy hu' hs hs₀]
+      (α.val.chart.pullback (α.val.perturbation f).val (x.presentation α).φ (u t) z))) G hG hy hu'
+          hs hs₀]
   -- The moving term at `u 0 z` is a fixed continuous linear map of the pullback, which is
   -- differentiable in the position with derivative `CurveChart.pullbackIsoDeriv` at the centre.
   have hGa : (fun p ↦ G p (u 0 z)) = fun p : (w α).U ↦ x.antilinearPartComp α z (u 0 z)
       (LinearMap.toContinuousLinearMap
-        (α.val.chart.pullback (α.val.perturbation f).val ((w α).iso p) (fun _ ↦ u 0 z) (x.φ α z) :
-          ℂ →ₗ[ℝ] TangentSpace I (u 0 z))) := by
+        (α.val.chart.pullback (α.val.perturbation f).val ((w α).iso p) (fun _ ↦ u 0 z)
+            ((x.presentation α).φ z) : ℂ →ₗ[ℝ] TangentSpace I (u 0 z))) := by
     funext p
     rw [antilinearPartComp_apply]
     -- The two sides differ by the coercions of a composite and of `toContinuousLinearMap`.
@@ -200,27 +206,29 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
       mfderiv (M' := ℂ →L[ℝ] F) (ModelWithCorners.pi fun _ : Fin α.val.r ↦ 𝓘(ℝ, ℂ))
         𝓘(ℝ, ℂ →L[ℝ] F) (fun p ↦ G p (u 0 z)) c' v =
       x.antilinearPartComp α z (u 0 z)
-        (α.val.chart.pullbackIsoDeriv (α.val.perturbation f).val (w α) (x.φ α z) (u 0 z) v) := by
+        (α.val.chart.pullbackIsoDeriv (α.val.perturbation f).val (w α) ((x.presentation α).φ z)
+            (u 0 z) v) := by
     rintro _ rfl v
     rw [hGa]
     exact congrArg (fun L ↦ L v)
       ((x.antilinearPartComp α z (u 0 z)).hasMFDerivAt.comp _ (CurveChart.hasMFDerivAt_pullback_iso
           (w := w α) (α.val.chart.perturbationForms_le_smoothRelativeForms
-            (α.val.perturbation f).property) (x.φ α z) (u 0 z))).mfderiv
+            (α.val.perturbation f).property) ((x.presentation α).φ z) (u 0 z))).mfderiv
   refine congrArg _ ((key _ hy0 _).trans ((congrArg
     (fun v ↦ x.antilinearPartComp α z (u 0 z)
-      (α.val.chart.pullbackIsoDeriv (α.val.perturbation f).val (w α) (x.φ α z) (u 0 z) v))
+      (α.val.chart.pullbackIsoDeriv (α.val.perturbation f).val (w α) ((x.presentation α).φ z)
+          (u 0 z) v))
       hyv).trans (markTermIn_apply_eq_antilinearPartComp ..).symm))
 
-/-- **The moving term of a datum along a smooth family, read in a chart, has a derivative.** Let
-`u` be a smooth family of maps from the normalization (`StableMap.IsSmoothFamily`) with
-`u 0 = x.u`, and `e` a family of vectors of the obstruction space of `α`, differentiable at `0`.
-At every point `z`, the reading in the extended chart of `M` at `u 0 z` of the antilinear part,
-for the complex structure of the curve at `z` and for `Jfam x.p` at `u t z`, of the moving term
-of `e t` at `u t` has, at `t = 0`, the derivative (`StableMap.sectionDeriv`) of the antilinear
-part of the frozen pullback of `e t` along `x.φ α` plus the mark term of `e 0` at `z` and `u 0 z`
+/-- **The moving term of a datum along a smooth family, read in a chart, has a derivative.** Let `u`
+be a smooth family of maps from the normalization (`StableMap.IsSmoothFamily`) with `u 0 = x.u`, and
+`e` a family of vectors of the obstruction space of `α`, differentiable at `0`. At every point `z`,
+the reading in the extended chart of `M` at `u 0 z` of the antilinear part, for the complex
+structure of the curve at `z` and for `Jfam x.p` at `u t z`, of the moving term of `e t` at `u t`
+has, at `t = 0`, the derivative (`StableMap.sectionDeriv`) of the antilinear part of the frozen
+pullback of `e t` along `(x.presentation α).φ` plus the mark term of `e 0` at `z` and `u 0 z`
 (`ThickenedMap.markTermIn`) in the direction of the derivative at `0` of the motion of the marks
-`t ↦ x.markDirection α (fun k ↦ u t x_k) ∘ (x.φ α).perm.symm`. -/
+`t ↦ x.markDirection α (fun k ↦ u t x_k) ∘ (x.presentation α).φ.perm.symm`. -/
 theorem hasDerivAt_sectionInChart_movingPullback (hu : IsSmoothFamily I u) (h0 : u 0 = x.u)
     {e : ℝ → α.val.E} (he : DifferentiableAt ℝ e 0) (z : Σ i, x.curve.X i) :
     HasDerivAt (sectionInChart (u 0 z) u (fun t z ↦ LinearMap.toContinuousLinearMap
@@ -234,10 +242,10 @@ theorem hasDerivAt_sectionInChart_movingPullback (hu : IsSmoothFamily I u) (h0 :
           ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
             (x.curve.X z.1)).almostComplexStructureAt z.2).toLinearMap
           ((Jfam x.p).almostComplexStructureAt (u t z)).toLinearMap
-          (α.val.chart.pullback (α.val.perturbation (e t)).val (x.φ α) (u t) z))) z +
+          (α.val.chart.pullback (α.val.perturbation (e t)).val (x.presentation α).φ (u t) z))) z +
       x.markTermIn w α z (u 0 z) (mfderiv 𝓘(ℝ) 𝓘(ℝ, Fin α.val.r → ℂ)
-        (fun t ↦ x.markDirection α (fun k ↦ u t ((x.marking α).point (.inr k))) ∘
-          (x.φ α).perm.symm) 0 1) (e 0)) 0 := by
+        (fun t ↦ x.markDirection α (fun k ↦ u t ((x.presentation α).marking.point (.inr k))) ∘
+          (x.presentation α).φ.perm.symm) 0 1) (e 0)) 0 := by
   -- The chart readings of the moving and the frozen terms at time `t`, as linear maps of the
   -- vector of the obstruction space: the moving pullback and the frozen pullback after the
   -- perturbation, followed by the antilinear part and the derivative of the chart.
@@ -252,10 +260,10 @@ theorem hasDerivAt_sectionInChart_movingPullback (hu : IsSmoothFamily I u) (h0 :
   let P : α.val.E →ₗ[ℝ] α.val.chart.family.RelativeForms I M :=
     (α.val.chart.perturbationForms I M).subtype ∘ₗ α.val.perturbation
   let Lm : ℝ → α.val.E →ₗ[ℝ] ℂ →L[ℝ] F := fun t ↦
-    T t ∘ₗ (w α).movingPullbackₗ (x.φ α) (fun _ ↦ Filter.univ_mem)
+    T t ∘ₗ (w α).movingPullbackₗ (x.presentation α).φ (fun _ ↦ Filter.univ_mem)
       (transversePoints (u t) α.val.divisor) (u t) z ∘ₗ P
   let Lf : ℝ → α.val.E →ₗ[ℝ] ℂ →L[ℝ] F := fun t ↦
-    T t ∘ₗ α.val.chart.pullbackₗ (x.φ α) (u t) z ∘ₗ P
+    T t ∘ₗ α.val.chart.pullbackₗ (x.presentation α).φ (u t) z ∘ₗ P
   have hLm (f : α.val.E) : (fun t ↦ Lm t f) = sectionInChart (u 0 z) u
       (fun t z ↦ LinearMap.toContinuousLinearMap (complexAntilinearPart
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
@@ -273,7 +281,7 @@ theorem hasDerivAt_sectionInChart_movingPullback (hu : IsSmoothFamily I u) (h0 :
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
           z.2).toLinearMap
         ((Jfam x.p).almostComplexStructureAt (u t z)).toLinearMap
-        (α.val.chart.pullback (α.val.perturbation f).val (x.φ α) (u t) z))) z := by
+        (α.val.chart.pullback (α.val.perturbation f).val (x.presentation α).φ (u t) z))) z := by
     funext t
     simp only [Lf, T, P, LinearMap.comp_apply, Submodule.subtype_apply,
       CurveChart.pullbackₗ_apply, sectionInChart_def]
@@ -295,7 +303,7 @@ theorem hasDerivAt_sectionInChart_movingPullback (hu : IsSmoothFamily I u) (h0 :
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
           z.2).toLinearMap
         ((Jfam x.p).almostComplexStructureAt (u t z)).toLinearMap
-        (α.val.chart.pullback (α.val.perturbation (e t)).val (x.φ α) (u t) z))) z =
+        (α.val.chart.pullback (α.val.perturbation (e t)).val (x.presentation α).φ (u t) z))) z =
           fun t ↦ Lf t (e t) := by
     funext t
     exact (sectionInChart_def _ _ _ _ _).trans
@@ -310,7 +318,7 @@ theorem hasDerivAt_sectionInChart_movingPullback (hu : IsSmoothFamily I u) (h0 :
   have hL0 : Lm 0 = Lf 0 := by
     have hmu (f : α.val.E) :
         x.movingPullback w α f (u 0) =
-          α.val.chart.pullback (α.val.perturbation f).val (x.φ α) (u 0) := by
+          α.val.chart.pullback (α.val.perturbation f).val (x.presentation α).φ (u 0) := by
       rw [h0]
       exact x.movingPullback_u w α f
     ext f : 1
@@ -327,12 +335,13 @@ theorem hasDerivAt_sectionInChart_movingPullback (hu : IsSmoothFamily I u) (h0 :
 /-- **The derivative of the moving term of a datum along a smooth family.** Let `u` be a smooth
 family of maps from the normalization (`StableMap.IsSmoothFamily`) with `u 0 = x.u`, and `e` a
 family of vectors of the obstruction space of `α`, differentiable at `0`. Then at every point `z`,
-the derivative at `t = 0` of the antilinear part, for the complex structure of the curve at `z`
-and for `Jfam x.p` at `u t z`, of the moving term of `e t` at `u t` is the derivative of the
-antilinear part of the frozen pullback of `e t` along `x.φ α`, plus the mark term of `e 0` at `z`
-and `u 0 z` (`ThickenedMap.markTermIn`) in the direction `D`. Here `D` is the derivative at
-`0` of the motion of the marks `t ↦ x.markDirection α (fun k ↦ u t x_k) ∘ (x.φ α).perm.symm`,
-which is also the derivative of the followed marks carried to the fibre
+the derivative at `t = 0` of the antilinear part, for the complex structure of the curve at `z` and
+for `Jfam x.p` at `u t z`, of the moving term of `e t` at `u t` is the derivative of the antilinear
+part of the frozen pullback of `e t` along `(x.presentation α).φ`, plus the mark term of `e 0` at
+`z` and `u 0 z` (`ThickenedMap.markTermIn`) in the direction `D`. Here `D` is the derivative at `0`
+of the motion of the marks
+`t ↦ x.markDirection α (fun k ↦ u t x_k) ∘ (x.presentation α).φ.perm.symm`, which is also the
+derivative of the followed marks carried to the fibre
 (`ThickenedMap.exists_hasMFDerivAt_mapPosition_followedMarks`). -/
 theorem sectionDeriv_movingPullback (hu : IsSmoothFamily I u) (h0 : u 0 = x.u)
     {e : ℝ → α.val.E} (he : DifferentiableAt ℝ e 0) (z : Σ i, x.curve.X i) :
@@ -347,10 +356,10 @@ theorem sectionDeriv_movingPullback (hu : IsSmoothFamily I u) (h0 : u 0 = x.u)
           ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
             (x.curve.X z.1)).almostComplexStructureAt z.2).toLinearMap
           ((Jfam x.p).almostComplexStructureAt (u t z)).toLinearMap
-          (α.val.chart.pullback (α.val.perturbation (e t)).val (x.φ α) (u t) z))) z +
+          (α.val.chart.pullback (α.val.perturbation (e t)).val (x.presentation α).φ (u t) z))) z +
       x.markTermIn w α z (u 0 z) (mfderiv 𝓘(ℝ) 𝓘(ℝ, Fin α.val.r → ℂ)
-        (fun t ↦ x.markDirection α (fun k ↦ u t ((x.marking α).point (.inr k))) ∘
-          (x.φ α).perm.symm) 0 1) (e 0) := by
+        (fun t ↦ x.markDirection α (fun k ↦ u t ((x.presentation α).marking.point (.inr k))) ∘
+          (x.presentation α).φ.perm.symm) 0 1) (e 0) := by
   rw [sectionDeriv_eq_deriv_self (hu.continuous z).continuousAt]
   exact (hasDerivAt_sectionInChart_movingPullback hu h0 he z).deriv
 

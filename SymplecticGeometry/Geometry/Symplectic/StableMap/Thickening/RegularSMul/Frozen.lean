@@ -9,21 +9,20 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regula
 
 /-!
 # The frozen perturbation term under the action of the groups of the data
-
 A family `γ : (α : A) → α.val.Γ` of elements of the groups of the data acts on thickened maps:
-`γ • x` has the curve, map, parameter and markings of `x`, and its isomorphism `φ α` is that of
-`x` followed by the isomorphism of fibres `α.val.chart.fibreIso (γ α) (x.b α)`. This file shows
-that the frozen perturbation term of `γ • x` is that of `x` read through the inverse of the
+`γ • x` has the curve, map, parameter and markings of `x`, and its isomorphism `φ α` is that of `x`
+followed by the isomorphism of fibres `α.val.chart.fibreIso (γ α) (x.presentation α).b`. This file
+shows that the frozen perturbation term of `γ • x` is that of `x` read through the inverse of the
 continuous linear equivalence
 `(Representation.externalPi fun α ↦ α.val.ρ).toContinuousLinearEquiv γ` by which `γ` acts on the
-obstruction spaces (Tau Ceti's external product of the representations of the data), which
-applies `α.val.ρ (γ α)⁻¹` on the factor of each datum `α`. This is a step towards the
-invariance of the regular locus of the thickened spaces under the action of the groups of the
-data ([Pardon2016], Definitions 9.2.4 and 9.2.5).
+obstruction spaces (Tau Ceti's external product of the representations of the data), which applies
+`α.val.ρ (γ α)⁻¹` on the factor of each datum `α`. This is a step towards the invariance of the
+regular locus of the thickened spaces under the action of the groups of the data ([Pardon2016],
+Definitions 9.2.4 and 9.2.5).
 
 * `SymplecticGeometry.StableMap.ThickenedMap.smul_frozenPerturbation`: the frozen term of `γ • x`
   is the frozen term of `x` composed with the inverse of that equivalence. Each summand is a
-  pullback along `x.φ α` followed by `fibreIso`; writing
+  pullback along `(x.presentation α).φ` followed by `fibreIso`; writing
   `e α` as `α.val.ρ (γ α) (α.val.ρ (γ α)⁻¹ (e α))`, the invariance of the pullback
   (`SymplecticGeometry.StableMap.Datum.pullback_perturbation_trans_fibreIso`) removes `fibreIso`.
 * `SymplecticGeometry.StableMap.ThickenedMap.frozenPerturbation_eq_smul_comp`: the converse
@@ -70,7 +69,7 @@ theorem smul_frozenPerturbation (γ : (α : A) → α.val.Γ) (x : ThickenedMap 
   rw [Perturbation.toFun_comp, ContinuousLinearMap.comp_apply, frozenPerturbation_toFun_apply,
     frozenPerturbation_toFun_apply]
   refine Finset.sum_congr rfl fun α _ ↦ ?_
-  rw [smul_φ, ← (α.val.ρ).self_inv_apply (γ α) (e α),
+  rw [smul_presentation, CurveChart.Presentation.φ_smul, ← (α.val.ρ).self_inv_apply (γ α) (e α),
     Datum.pullback_perturbation_trans_fibreIso,
     ContinuousLinearEquiv.coe_coe, Representation.toContinuousLinearEquiv_symm_apply,
     Representation.externalPi_apply, Pi.inv_apply, smul_p]
