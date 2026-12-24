@@ -227,21 +227,26 @@ theorem cylinderFaceAtOneSimplexIso_face_comp_simplexFaceIso
   -- The enumeration of `σ`, which is increasing, carries the image of `t` onto `τ`.
   set W := (cylinderFaceAtOneSimplexIso σ).idxIso t
   set e : ULift.{u} (Fin (σ.val.card - 1 + 1)) ↪o ULift.{u} (Fin (n + 1)) :=
-    ULift.orderIso.toOrderEmbedding.trans (σ.val.orderEmbOfFin (card_face_simplex_eq σ))
+    simplexEnum ⟨σ.val, by
+      simpa only [coe_stdSimplexIdxOrderIso_apply] using
+        (stdSimplexIdxOrderIso (ULift.{u} (Fin (n + 1))) σ).property⟩
   have hm : W.val.map e.toEmbedding = τ.val := by
     refine Finset.eq_of_subset_of_card_le (fun v hv => ?_) ?_
     · obtain ⟨j, hj, rfl⟩ := Finset.mem_map.mp hv
-      exact (mem_coe_cylinderFaceAtOneSimplexIso_idxIso_apply_iff ht).mp hj
+      simpa only [e, RelEmbedding.coe_toEmbedding, simplexEnum_apply] using
+        (mem_coe_cylinderFaceAtOneSimplexIso_idxIso_apply_iff ht).mp hj
     · rw [Finset.card_map, card_coe_cylinderFaceAtOneSimplexIso_idxIso_apply ht]
   obtain ⟨τ, hτ⟩ := τ
   dsimp only at hm
   subst hm
   rw [Finset.orderEmbOfFin_map_of_strictMonoOn fun _ _ _ _ h => e.strictMono h]
-  simp only [e, RelEmbedding.coe_toEmbedding, RelEmbedding.trans_apply,
-    OrderIso.coe_toOrderEmbedding, ULift.orderIso_apply, simplexEnum_apply]
-  -- The two sides differ only by casts of the position between equal lengths, which keep its
-  -- value.
-  rfl
+  simp only [e, RelEmbedding.coe_toEmbedding, simplexEnum_apply]
+  -- The two enumerations of the image of `t` differ only in their proofs of its cardinality, so
+  -- they agree as maps by `Finset.orderEmbOfFin_eq_orderEmbOfFin_iff`.
+  refine congrArg (fun v => ((simplex.{u} n).triangulation.e.symm x.val.val.1).val
+    (σ.val.orderEmbOfFin (card_face_simplex_eq σ) (ULift.down v)))
+    (Finset.orderEmbOfFin_eq_orderEmbOfFin_iff.mpr ?_)
+  simp
 
 /-! ### Cylinders on standard simplices of equal dimensions -/
 
