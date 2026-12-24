@@ -55,6 +55,11 @@ follow those of that file.
 * `Floer.JHSimplex.hasFDerivWithinAt_flowHamiltonianVectorField`: at a point `c₀` of the simplex,
   the map has derivative `σ.flowHamiltonianVectorFieldDeriv s₀ t q c₀` within the simplex. The
   simplex is convex with nonempty interior, so this derivative is unique (`uniqueDiffOn_convex`).
+* `Floer.JHSimplex.eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atTop`,
+  `Floer.JHSimplex.eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atBot`: at the starting
+  point of a flow line `ℓ`, the derivative is `0` for `s₀` (respectively `-s₀`) large, in every
+  direction and for every `t` and `q`, as for `Floer.JHSimplex.flowStructureDeriv`: the
+  Hamiltonian of `σ` is constant near each vertex.
 
 ## References
 
@@ -65,7 +70,7 @@ follow those of that file.
 public section
 
 open Function Set TauCeti
-open scoped Manifold
+open scoped Manifold Topology
 
 namespace SymplecticGeometry.Floer.JHSimplex
 
@@ -184,6 +189,46 @@ theorem hasFDerivWithinAt_flowHamiltonianVectorField (σ : JHSimplex ω n) (s₀
       (σ.flowHamiltonianVectorFieldDeriv s₀ t q c₀) (orderPolytope (Fin n)) c₀ :=
   ((σ.contDiffOn_flowHamiltonianVectorField s₀ t q).differentiableOn (by simp) c₀
     hc₀).hasFDerivWithinAt
+
+/-- **The derivative of the Hamiltonian vector field along the flow lines vanishes near `+∞`.**
+For a flow line `ℓ` and `s₀` large, the derivative `σ.flowHamiltonianVectorFieldDeriv s₀ t q (ℓ 0)`
+is `0` in every direction, for every `t` and `q`: the lines through the points of the simplex near
+`ℓ 0` are at time `s₀` where the Hamiltonian of `σ` is that of the end vertex of `ℓ`. -/
+theorem eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atTop (σ : JHSimplex ω n)
+    (ℓ : SimplexFlowLine n) :
+    ∀ᶠ s₀ in Filter.atTop, ∀ (t : ℝ) (q : M),
+      σ.flowHamiltonianVectorFieldDeriv s₀ t q (ℓ 0) = 0 := by
+  filter_upwards [ℓ.eventually_eventually_curveThrough_atTop (σ.eventually_H_eq ℓ.endVertex)]
+    with s₀ hs t q
+  -- The vector field is valued in the tangent space at `q`, which is `E` only by definition;
+  -- the type of the constant is given so that `fderivWithin_const_apply` applies.
+  have h : σ.flowHamiltonianVectorField s₀ t q =ᶠ[𝓝[orderPolytope (Fin n)] (ℓ 0)]
+      fun _ ↦ show E from ω.hamiltonianVectorField (-σ.vertexH ℓ.endVertex t) q := by
+    filter_upwards [hs, self_mem_nhdsWithin] with c hc hcP
+    rw [flowHamiltonianVectorField_of_mem σ s₀ t q hcP, flowLineHamiltonian_through, hc,
+      vertexH_def]
+  rw [flowHamiltonianVectorFieldDeriv_def,
+    h.fderivWithin_eq_of_mem (ℓ.apply_mem_orderPolytope 0), fderivWithin_const_apply]
+
+/-- **The derivative of the Hamiltonian vector field along the flow lines vanishes near `-∞`.**
+For a flow line `ℓ` and `-s₀` large, the derivative
+`σ.flowHamiltonianVectorFieldDeriv s₀ t q (ℓ 0)` is `0` in every direction, for every `t` and `q`.
+-/
+theorem eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atBot (σ : JHSimplex ω n)
+    (ℓ : SimplexFlowLine n) :
+    ∀ᶠ s₀ in Filter.atBot, ∀ (t : ℝ) (q : M),
+      σ.flowHamiltonianVectorFieldDeriv s₀ t q (ℓ 0) = 0 := by
+  filter_upwards [ℓ.eventually_eventually_curveThrough_atBot (σ.eventually_H_eq ℓ.startVertex)]
+    with s₀ hs t q
+  -- The vector field is valued in the tangent space at `q`, which is `E` only by definition;
+  -- the type of the constant is given so that `fderivWithin_const_apply` applies.
+  have h : σ.flowHamiltonianVectorField s₀ t q =ᶠ[𝓝[orderPolytope (Fin n)] (ℓ 0)]
+      fun _ ↦ show E from ω.hamiltonianVectorField (-σ.vertexH ℓ.startVertex t) q := by
+    filter_upwards [hs, self_mem_nhdsWithin] with c hc hcP
+    rw [flowHamiltonianVectorField_of_mem σ s₀ t q hcP, flowLineHamiltonian_through, hc,
+      vertexH_def]
+  rw [flowHamiltonianVectorFieldDeriv_def,
+    h.fderivWithin_eq_of_mem (ℓ.apply_mem_orderPolytope 0), fderivWithin_const_apply]
 
 end SymplecticGeometry.Floer.JHSimplex
 

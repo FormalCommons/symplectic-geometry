@@ -128,7 +128,6 @@ public noncomputable section
 
 open Filter Set TauCeti NodalGluing
 open scoped Manifold Topology OnePoint TauCeti.ComplexManifold
-open Complex (equivRealProdCLM)
 
 namespace SymplecticGeometry.Floer
 
@@ -214,9 +213,7 @@ structure BubblingLimit (σ : JHSimplex ω n)
   isPseudoholomorphic_sphere (x : (i : Fin (k + 1)) × Z i) (a : (tree x).ι) :
     IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
       (σ.J ((flowLine x.1).curve x.2.val.1)) (sphere x a)
-  sphere_infty_of_parent_eq_some (x : (i : Fin (k + 1)) × Z i) {a b : (tree x).ι} :
-    (tree x).parent a = some b →
-      sphere x a ∞ = sphere x b (equivRealProdCLM.symm ((tree x).w a) : ℂ)
+  isAttached_sphere (x : (i : Fin (k + 1)) × Z i) : (tree x).IsAttached (sphere x)
   sphere_root_infty (x : (i : Fin (k + 1)) × Z i) (t : ℝ) :
     (t : AddCircle (1 : ℝ)) = x.2.val.2 →
       sphere x (tree x).root ∞ = cylinderMap x.1 (x.2.val.1, t)
@@ -325,12 +322,12 @@ theorem cylinderCoord_attachmentPoint_componentEquiv_inr (x : (i : Fin (L.k + 1)
 
 /-- **The map of the tree of spheres at `x`** on its glued curve: the sphere `L.sphere x a` on
 the component of the level `a`. It is `BubbleLevelTree.lift` of the spheres, which agree at the
-nodes by the field `sphere_infty_of_parent_eq_some`. -/
+nodes by the field `isAttached_sphere`. -/
 def treeMap (x : (i : Fin (L.k + 1)) × L.Z i) : GluedCurve (L.tree x).treeCurve.data → M :=
-  (L.tree x).lift (L.sphere x) (L.sphere_infty_of_parent_eq_some x)
+  (L.tree x).lift (L.sphere x) (L.isAttached_sphere x)
 
 theorem treeMap_def (x : (i : Fin (L.k + 1)) × L.Z i) :
-    L.treeMap x = (L.tree x).lift (L.sphere x) (L.sphere_infty_of_parent_eq_some x) :=
+    L.treeMap x = (L.tree x).lift (L.sphere x) (L.isAttached_sphere x) :=
   (rfl)
 
 /-- **The map of a tree of spheres reads as the sphere of each level.** -/
