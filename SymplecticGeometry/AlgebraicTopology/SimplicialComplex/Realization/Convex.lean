@@ -8,7 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.LinearExtension
 public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
 public import Mathlib.Analysis.Convex.Hull
-import Mathlib.LinearAlgebra.AffineSpace.Combination
+import TauCeti.LinearAlgebra.AffineSpace.AffineMap
 
 /-!
 # Linear extensions over a realization and convex sets
@@ -54,11 +54,9 @@ theorem apply_linearExtension {F : Type*} [AddCommGroup F] [Module ℝ F] {p : �
     subset_convexHull ℝ _ (Set.mem_image_of_mem p hi)
   rw [hg (linearExtension_mem_of_convex (convex_convexHull ℝ _) p x hp), linearExtension_apply,
     linearExtension_apply, Finsupp.linearCombination_apply, Finsupp.sum,
-    Finsupp.linearCombination_apply, Finsupp.sum,
-    ← S.affineCombination_eq_linear_combination _ _ hw,
-    S.map_affineCombination _ _ hw, S.affineCombination_eq_linear_combination _ _ hw]
+    Finsupp.linearCombination_apply, Finsupp.sum, g.map_sum_smul_of_sum_eq_one S p hw]
   exact Finset.sum_congr rfl fun i hi => by
-    rw [Function.comp_apply, Function.comp_apply, hg (hp i hi)]
+    rw [Function.comp_apply, hg (hp i hi)]
 
 end AbstractSimplicialComplex
 
