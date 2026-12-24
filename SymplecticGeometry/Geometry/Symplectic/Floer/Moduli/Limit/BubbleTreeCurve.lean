@@ -43,13 +43,15 @@ of its ancestors (`TauCeti.exists_isAncestor_parent_eq_none`,
 ## Main definitions
 
 * `SymplecticGeometry.Floer.BubbleLevelTree`: a rooted tree of bubble levels.
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsAttached`: maps on the spheres of the levels in
+  which each child's sphere takes at `∞` the value of its parent's sphere at its point `w`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.recenter`: the same tree with its root pinned to
   another point.
 * `SymplecticGeometry.Floer.BubbleLevelTree.nodeData`: the nodes of its tree of spheres.
 * `SymplecticGeometry.Floer.BubbleLevelTree.treeCurve`: its tree of spheres, with its mark at
   `∞` of the root's sphere.
 * `SymplecticGeometry.Floer.BubbleLevelTree.lift`: the map on that tree of spheres given by maps
-  on the spheres of the levels that agree at the nodes.
+  on the spheres of the levels that are attached.
 
 ## Main results
 
@@ -62,8 +64,8 @@ of its ancestors (`TauCeti.exists_isAncestor_parent_eq_none`,
   parent `j` joins the point `w i` of the sphere of `j` to the point `∞` of the sphere of `i`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.notMem_flagPointSet_nodeData`: the point `∞` of the
   root's sphere is not a node point.
-* `SymplecticGeometry.Floer.BubbleLevelTree.forall_infty_eq_recenter_iff`: maps on the spheres
-  of the levels that agree at the nodes do so for the tree pinned at another point too.
+* `SymplecticGeometry.Floer.BubbleLevelTree.isAttached_recenter_iff`: maps on the spheres of
+  the levels that are attached are so for the tree pinned at another point too.
 * `SymplecticGeometry.Floer.BubbleLevelTree.isTree_serreGraph_nodeData`: the components and
   nodes form a tree.
 * `SymplecticGeometry.Floer.BubbleLevelTree.specialPoints_treeCurve`: the special points of the
@@ -231,6 +233,39 @@ theorem isTree_serreGraph_nodeData : (serreGraph T.nodeData).IsTree := by
   have : 0 < Fintype.card T.ι := Fintype.card_pos_iff.2 ⟨T.root⟩
   omega
 
+section IsAttached
+
+variable {M : Type*}
+
+/-- **Maps on the spheres of the levels that are attached at the nodes**: a family of maps
+`u a : OnePoint ℂ → M`, one on the sphere of each level `a`, in which the sphere of each level
+`a` with parent `b` takes at `∞` the value of the sphere of `b` at the point `w a`, read in `ℂ`
+through `Complex.equivRealProdCLM`. These are the families that define a map on the tree of
+spheres (`lift`). -/
+def IsAttached (u : T.ι → OnePoint ℂ → M) : Prop :=
+  ∀ ⦃a b : T.ι⦄, T.parent a = some b → u a ∞ = u b (equivRealProdCLM.symm (T.w a) : ℂ)
+
+variable {T}
+
+theorem isAttached_iff {u : T.ι → OnePoint ℂ → M} :
+    T.IsAttached u ↔
+      ∀ ⦃a b : T.ι⦄, T.parent a = some b → u a ∞ = u b (equivRealProdCLM.symm (T.w a) : ℂ) :=
+  Iff.rfl
+
+/-- In an attached family of maps, the sphere of a level `a` with parent `b` takes at `∞` the
+value of the sphere of `b` at the point `w a`. -/
+theorem IsAttached.apply_infty {u : T.ι → OnePoint ℂ → M} (hu : T.IsAttached u) {a b : T.ι}
+    (h : T.parent a = some b) : u a ∞ = u b (equivRealProdCLM.symm (T.w a) : ℂ) :=
+  isAttached_iff.1 hu h
+
+variable (T)
+
+/-- Constant maps, all with the same value, are attached. -/
+theorem isAttached_const (m : M) : T.IsAttached fun _ _ ↦ m :=
+  isAttached_iff.2 fun _ _ _ ↦ rfl
+
+end IsAttached
+
 section recenter
 
 open Classical in
@@ -290,21 +325,15 @@ open Classical in
 theorem recenter_recenter (w₂ : ℝ × ℝ) : (T.recenter w₁).recenter w₂ = T.recenter w₂ :=
   BubbleLevelTree.ext rfl .rfl .rfl <| heq_of_eq <| Function.update_idem (f := T.w) _ _
 
-/-- **Pinning the root does not change how spheres are attached**: maps `u a` on the spheres of
-the levels in which each child's sphere takes at `∞` the value of its parent's sphere at the point
-`w` of the child, the hypothesis of `lift`, are such maps for `T.recenter w₁` exactly when they are
-for `T`. -/
-theorem forall_infty_eq_recenter_iff {M : Type*} {u : T.ι → OnePoint ℂ → M} :
-    (∀ {a b : (T.recenter w₁).ι}, (T.recenter w₁).parent a = some b →
-        u a ∞ = u b (equivRealProdCLM.symm ((T.recenter w₁).w a) : ℂ)) ↔
-      ∀ {a b : T.ι}, T.parent a = some b → u a ∞ = u b (equivRealProdCLM.symm (T.w a) : ℂ) := by
-  constructor
-  · intro hu a b h
-    rw [← T.recenter_w_of_parent_eq_some w₁ h]
-    exact hu h
-  · intro hu a b h
-    rw [T.recenter_w_of_parent_eq_some w₁ h]
-    exact hu h
+/-- **Pinning the root does not change how spheres are attached**: maps on the spheres of the
+levels are attached (`IsAttached`) for `T.recenter w₁` exactly when they are for `T`, since the
+root, the only level whose point `w` changes, has no parent. -/
+@[simp]
+theorem isAttached_recenter_iff {M : Type*} {u : T.ι → OnePoint ℂ → M} :
+    (T.recenter w₁).IsAttached u ↔ T.IsAttached u := by
+  rw [isAttached_iff, isAttached_iff, recenter_parent]
+  refine forall₂_congr fun a b ↦ forall_congr' fun h ↦ ?_
+  rw [T.recenter_w_of_parent_eq_some w₁ h]
 
 end recenter
 
@@ -313,35 +342,29 @@ section lift
 variable {M : Type*}
 
 /-- **A map on the tree of spheres of a rooted tree of levels**, given one map `u a` on the
-sphere of each level `a`, such that the sphere of each child takes at `∞` the value of its
-parent's sphere at the point `w` of the child: the map `u a` on the component of `a`
-(`lift_mk`). It descends from the disjoint union of the spheres through
+sphere of each level `a`, attached at the nodes (`IsAttached`): the map `u a` on the component
+of `a` (`lift_mk`). It descends from the disjoint union of the spheres through
 `TauCeti.NodalGluing.GluedCurve.lift`, since the maps agree at the two points of every node. -/
-def lift (u : T.ι → OnePoint ℂ → M)
-    (hu : ∀ {a b}, T.parent a = some b → u a ∞ = u b (equivRealProdCLM.symm (T.w a) : ℂ)) :
-    GluedCurve T.nodeData → M :=
+def lift (u : T.ι → OnePoint ℂ → M) (hu : T.IsAttached u) : GluedCurve T.nodeData → M :=
   GluedCurve.lift _ (fun y ↦ u y.1 y.2) fun f ↦ by
     simp only [fstPoint_def, sndPoint_def, nodeData_fstPt, nodeData_snd, nodeData_sndPt]
-    exact (hu (nodeData_fst_eq_iff.1 rfl)).symm
+    exact (hu.apply_infty (nodeData_fst_eq_iff.1 rfl)).symm
 
-theorem lift_def (u : T.ι → OnePoint ℂ → M)
-    (hu : ∀ {a b}, T.parent a = some b → u a ∞ = u b (equivRealProdCLM.symm (T.w a) : ℂ)) :
+theorem lift_def (u : T.ι → OnePoint ℂ → M) (hu : T.IsAttached u) :
     T.lift u hu =
       GluedCurve.lift _ (fun y ↦ u y.1 y.2) fun f ↦ by
         simp only [fstPoint_def, sndPoint_def, nodeData_fstPt, nodeData_snd, nodeData_sndPt]
-        exact (hu (nodeData_fst_eq_iff.1 rfl)).symm :=
+        exact (hu.apply_infty (nodeData_fst_eq_iff.1 rfl)).symm :=
   (rfl)
 
 /-- **The map on a tree of spheres reads as `u a` on the sphere of the level `a`.** -/
 @[simp]
-theorem lift_mk (u : T.ι → OnePoint ℂ → M)
-    (hu : ∀ {a b}, T.parent a = some b → u a ∞ = u b (equivRealProdCLM.symm (T.w a) : ℂ))
-    (a : T.ι) (z : OnePoint ℂ) : T.lift u hu (Quotient.mk _ ⟨a, z⟩) = u a z :=
+theorem lift_mk (u : T.ι → OnePoint ℂ → M) (hu : T.IsAttached u) (a : T.ι) (z : OnePoint ℂ) :
+    T.lift u hu (Quotient.mk _ ⟨a, z⟩) = u a z :=
   GluedCurve.lift_mk _ _ _ _
 
 /-- **The map on a tree of spheres is continuous** when every `u a` is. -/
-theorem continuous_lift [TopologicalSpace M] {u : T.ι → OnePoint ℂ → M}
-    (hu : ∀ {a b}, T.parent a = some b → u a ∞ = u b (equivRealProdCLM.symm (T.w a) : ℂ))
+theorem continuous_lift [TopologicalSpace M] {u : T.ι → OnePoint ℂ → M} (hu : T.IsAttached u)
     (hc : ∀ a, Continuous (u a)) : Continuous (T.lift u hu) :=
   GluedCurve.continuous_lift _ _ _ (continuous_sigma hc)
 

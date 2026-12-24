@@ -115,10 +115,14 @@ flow line `i` to which `a` is attached, at its time of attachment `s₀` and at
 `q = x.u (spherePoint ha z)`, `L₀ = x.sphereDiffRegTerms w ha z` and `j` is the structure of the
 Riemann sphere at `z`. -/
 def sphereSplittingTerm (z : OnePoint ℂ) :
-    (((∀ z : x.extraMarks, TangentSpace I (x.u z)) × (Fin (x.domain.length + 1) → Fin n → ℝ)) ×
+    (((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) ×
       (∀ α : A, α.val.2.E)) →ₗ[ℝ]
       TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)) :=
-  x.sphereFiniteTerm w ha z + (x.sphereStructureTerm w ha z).toLinearMap ∘ₗ
+  -- `sphereFiniteTerm` is typed into `ℂ →L[ℝ] E`, which is the space of maps between the tangent
+  -- spaces only by definition, so its type is given.
+  ((x.sphereFiniteTerm w ha z).toLinearMap :
+      _ →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z))) +
+    (x.sphereStructureTerm w ha z).toLinearMap ∘ₗ
     LinearMap.proj (x.domain.attachedIndex a) ∘ₗ LinearMap.snd ℝ _ _ ∘ₗ LinearMap.fst ℝ _ _
 
 /-- The value of the term of finite rank on a sphere: the finite term at the frozen structure
@@ -127,20 +131,23 @@ the structure in the direction `ċ i` of the starting point of the flow line to 
 attached. -/
 @[simp]
 theorem sphereSplittingTerm_apply (z : OnePoint ℂ)
-    (Q : ((∀ z : x.extraMarks, TangentSpace I (x.u z)) ×
+    (Q : ((x.extraMarks → E) ×
       (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) :
     x.sphereSplittingTerm w ha z Q =
-      x.sphereFiniteTerm w ha z Q +
-        x.sphereStructureTerm w ha z (Q.1.2 (x.domain.attachedIndex a)) := by
-  rw [sphereSplittingTerm, LinearMap.add_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-    LinearMap.comp_apply, LinearMap.fst_apply, LinearMap.snd_apply, LinearMap.proj_apply,
-    ContinuousLinearMap.coe_coe]
+      -- `sphereFiniteTerm` is valued in `ℂ →L[ℝ] E`, which `+` does not identify with the space
+      -- of maps between the tangent spaces by itself, so the type of the sum is given.
+      HAdd.hAdd
+        (α := TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)))
+        (β := TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)))
+        (x.sphereFiniteTerm w ha z Q)
+        (x.sphereStructureTerm w ha z (Q.1.2 (x.domain.attachedIndex a))) :=
+  (rfl)
 
 /-- **The term of finite rank is smooth on the sphere.** For fixed `Q = ((vs, ċ), ė)`, the map
 `v ↦ (x.u (spherePoint ha z), sphereSplittingTerm x w ha z Q v)` from the tangent bundle of the
 Riemann sphere to that of `M`, with `z` the base point of `v`, is smooth. -/
 theorem contMDiff_sphereSplittingTerm
-    (Q : ((∀ z : x.extraMarks, TangentSpace I (x.u z)) ×
+    (Q : ((x.extraMarks → E) ×
       (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) :
     ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent (⊤ : ℕ∞) fun v : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ) ↦
       (⟨x.u (x.domain.spherePoint ha v.proj), x.sphereSplittingTerm w ha v.proj Q v.snd⟩ :
@@ -148,12 +155,15 @@ theorem contMDiff_sphereSplittingTerm
   ((x.contMDiff_sphereFiniteTerm w ha Q).add_sectionAlong
     (x.contMDiff_sphereStructureTerm_tangentBundle w ha
       (Q.1.2 (x.domain.attachedIndex a)))).congr fun v ↦ by
-    rw [sphereSplittingTerm_apply, add_apply]
+    rw [sphereSplittingTerm_apply]
+    -- `sphereFiniteTerm` is typed into `ℂ →L[ℝ] E`, which `rw` does not identify with the maps
+    -- between the tangent spaces, so the sum is applied by unification.
+    exact congrArg (Bundle.TotalSpace.mk _) (add_apply _ _ v.snd)
 
 /-- **The values of the term of finite rank are complex antilinear**, for the structure of the
 Riemann sphere at `z` and for `J_a` at `x.u (spherePoint ha z)`. -/
 theorem isComplexAntilinear_sphereSplittingTerm (z : OnePoint ℂ)
-    (Q : ((∀ z : x.extraMarks, TangentSpace I (x.u z)) ×
+    (Q : ((x.extraMarks → E) ×
       (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) :
     IsComplexAntilinear
       ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
@@ -162,7 +172,9 @@ theorem isComplexAntilinear_sphereSplittingTerm (z : OnePoint ℂ)
         (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
           (x.u (x.domain.spherePoint ha z))).toLinearMap
       (x.sphereSplittingTerm w ha z Q).toLinearMap := by
-  rw [sphereSplittingTerm_apply, ContinuousLinearMap.toLinearMap_add]
+  rw [sphereSplittingTerm_apply]
+  -- As above, `ContinuousLinearMap.toLinearMap_add` is applied by unification.
+  refine (congrArg (IsComplexAntilinear _ _) (ContinuousLinearMap.toLinearMap_add _ _)).mpr ?_
   refine IsComplexAntilinear.add (x.isComplexAntilinear_sphereFiniteTerm w ha z Q) ?_
   simpa only [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap] using
     x.isComplexAntilinear_sphereStructureTerm w ha z (Q.1.2 (x.domain.attachedIndex a))
@@ -264,7 +276,7 @@ the sphere `a`, the linear map that sends `Q = ((vs, ċ), ė)` to the smooth one
 `J_a.pullbackComplexStructure f` (`SmoothAlmostComplexStructure.pullbackFormSectionₗ`). -/
 def sphereSplittingForm
     {f : C^∞⟮𝓘(ℝ, ℂ), OnePoint ℂ; I, M⟯} (hf : ∀ y, f y = x.u (x.domain.spherePoint ha y)) :
-    (((∀ z : x.extraMarks, TangentSpace I (x.u z)) × (Fin (x.domain.length + 1) → Fin n → ℝ)) ×
+    (((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) ×
       (∀ α : A, α.val.2.E)) →ₗ[ℝ]
       Cₛ^∞⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] G, fun y : OnePoint ℂ ↦ TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ]
         ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
@@ -279,7 +291,7 @@ def sphereSplittingForm
 `sphereSplittingTerm`. -/
 theorem fiberEquiv_sphereSplittingForm_apply
     {f : C^∞⟮𝓘(ℝ, ℂ), OnePoint ℂ; I, M⟯} (hf : ∀ y, f y = x.u (x.domain.spherePoint ha y))
-    (Q : ((∀ z : x.extraMarks, TangentSpace I (x.u z)) ×
+    (Q : ((x.extraMarks → E) ×
       (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E))
     (y : OnePoint ℂ) (ζ : TangentSpace 𝓘(ℝ, ℂ) y) :
     ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
@@ -293,7 +305,7 @@ theorem fiberEquiv_sphereSplittingForm_apply
 sphere. -/
 theorem isZeroOneForm_sphereSplittingForm
     {f : C^∞⟮𝓘(ℝ, ℂ), OnePoint ℂ; I, M⟯} (hf : ∀ y, f y = x.u (x.domain.spherePoint ha y))
-    (Q : ((∀ z : x.extraMarks, TangentSpace I (x.u z)) ×
+    (Q : ((x.extraMarks → E) ×
       (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E))
     (y : OnePoint ℂ) :
     (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).IsZeroOneForm

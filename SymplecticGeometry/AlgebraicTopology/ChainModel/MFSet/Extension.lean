@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Restrict
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Saturated
+import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Sigma
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.StratumDim
 import SymplecticGeometry.AlgebraicTopology.ChainModel.StratumDim
 
@@ -18,10 +19,7 @@ whose faces at the strata other than the greatest all lie in `T`. Then `T ∪ K`
 taking faces too (`SymplecticGeometry.MFSet.faceIdx_mem_union`). If `Y` is saturated, every
 morphism to `Y` from the sub-MF-set of `Z` on `T` extends to the sub-MF-set on `T ∪ K`
 (`SymplecticGeometry.MFSet.IsSaturated.exists_restrict_union_extension`). This is the step of the
-induction in Pardon's proof of his Lemma 8.7.7 [Pardon2016, §8.7], for an arbitrary `Z`; the case
-of the standard simplicial MF-set is
-`SymplecticGeometry.MFSet.IsSaturated.exists_simplicial_restrict_lt_succ`, whose proof this
-follows.
+induction in Pardon's proof of his Lemma 8.7.7 [Pardon2016, §8.7], for an arbitrary `Z`.
 
 For `k ∈ K` outside `T`, the morphism `boundaryι (Z.cell k) ≫ Z.facesHom k` from the boundary of
 the cell of `k` has its indices in `T`, so composing its lift with the given morphism gives a
@@ -38,9 +36,11 @@ indices (`SymplecticGeometry.MFSet.IsSaturated.exists_comp_eq_of_injective`). Th
 `SymplecticGeometry.MFSet.isoRestrictRange`, a morphism
 `g : A ⟶ Y` is a morphism from the sub-MF-set of `Z` on the range of `ψ`. Adding at step `n` the
 indices of dimension `n`, whose proper faces have smaller dimension, extends it stage by stage,
-and the stages agree, so they form one morphism from `Z`, as in the proof of
-`SymplecticGeometry.MFSet.IsSaturated.nonempty_simplicial_hom`, whose recursion this adapts. For
-`g = 𝟙 Y`, this gives a retraction of `ψ`
+and the stages agree, so they form one morphism from `Z`. For an `A` without indices, this
+gives a morphism from every MF-set `Z` to `Y`
+(`SymplecticGeometry.MFSet.IsSaturated.nonempty_hom`); with `Z` the standard simplicial MF-set,
+that is `SymplecticGeometry.MFSet.IsSaturated.nonempty_simplicial_hom`. For `g = 𝟙 Y`, this gives a
+retraction of `ψ`
 (`SymplecticGeometry.MFSet.IsSaturated.isSplitMono_of_injective`).
 Pardon uses this retraction to fold an MF-set of cylinders back into `Y` in his proof of
 Lemma 8.7.7 [Pardon2016, §8.7].
@@ -55,6 +55,8 @@ Lemma 8.7.7 [Pardon2016, §8.7].
   morphisms extend along morphisms injective on indices.
 * `SymplecticGeometry.MFSet.IsSaturated.isSplitMono_of_injective`: a morphism out of a saturated
   MF-set that is injective on indices has a retraction.
+* `SymplecticGeometry.MFSet.IsSaturated.nonempty_hom`: every MF-set has a morphism to a saturated
+  MF-set.
 
 ## References
 
@@ -298,6 +300,15 @@ theorem IsSaturated.isSplitMono_of_injective {Y Z : MFSet.{u}} (hY : Y.IsSaturat
     (hψ : Function.Injective ψ.map) : IsSplitMono ψ :=
   let ⟨h, e⟩ := hY.exists_comp_eq_of_injective ψ hψ (𝟙 Y)
   IsSplitMono.mk' ⟨h, e⟩
+
+/-- **Every MF-set has a morphism to a saturated MF-set.** If `Y` is saturated, there is a
+morphism `Z ⟶ Y` for every MF-set `Z`: the inclusion of the sub-MF-set of `Z` on no index is
+injective on indices, and the morphism from that sub-MF-set to `Y`
+(`SymplecticGeometry.MFSet.homOfIsEmpty`) extends along it. -/
+theorem IsSaturated.nonempty_hom {Y : MFSet.{u}} (hY : Y.IsSaturated) (Z : MFSet.{u}) :
+    Nonempty (Z ⟶ Y) :=
+  ⟨(hY.exists_comp_eq_of_injective (Z.restrictι ∅ fun _ hi => hi.elim)
+    (restrictι_injective _ _ _) (homOfIsEmpty _ Y)).choose⟩
 
 end MFSet
 
