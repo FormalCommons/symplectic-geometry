@@ -59,8 +59,8 @@ points where the piece breaks there, as `Flow.chain_snoc` prolongs a chain.
   the broken trajectory on that level. This chain is the value of the homeomorphism of
   `BoxChainData.exists_homeomorph_brokenEndChains` at `(0, ι y₀, v₀)`.
 * `SymplecticGeometry.BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace`: under the
-  hypotheses of `exists_brokenTrajectory_chainOrbits`, from `p` to `r ≠ p`, the points of the
-  chain on levels strictly between `f r` and `f p` that are not critical values lie in
+  hypotheses of `BoxChainData.exists_brokenTrajectory_chainOrbits`, from `p` to `r ≠ p`, the
+  points of the chain on levels strictly between `f r` and `f p` that are not critical values lie in
   `Flow.brokenTrajectorySpace`. The steps are
   `SymplecticGeometry.BoxChainData.exists_mem_chainOrbits_apply_eq` (such a level meets the
   orbits of the chain) and
