@@ -124,6 +124,7 @@ perturbation onto its antilinear part for the structure at hand. Since the antil
 additive, the equation says that the derivative of the map plus the sum of the pullbacks of the
 perturbations is complex linear
 (`SymplecticGeometry.StableMap.PresentedMap.isComplexLinear_mfderiv_add_sum_pullback`).
+
 When `A` is not empty, the map of a thickened map has finite isotropy group
 (`SymplecticGeometry.StableMap.ThickenedMap.finite_isotropy`), whatever its vectors: an automorphism
 of the curve that intertwines the map permutes the points sent into the divisor of a datum `α`

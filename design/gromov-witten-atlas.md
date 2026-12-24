@@ -1108,7 +1108,7 @@ differentiated in the base.
      `lift` (`α.val.chart.normalizationLift b₀` after the map of
      normalizations that `(x₀.presentation α).φ` gives) lies in that of `σ`,
      the map `f (c, z) := c.chartRead α (fiberTransport σ
-     (c.presentation α).b) (lift z))` on `PresentedMap Jfam β A × Σ i, C i` has, at every
+     ((c.presentation α).b) (lift z))` on `PresentedMap Jfam β A × Σ i, C i` has, at every
      `(x₀, z₀)` with `z₀ ∈ Z`, slices `f (c, ·)` differentiable near
      `(x₀, z₀)` whose derivatives, in tangent coordinates, are continuous
      at `(x₀, z₀)`. At `c = x₀` the slice is `x₀.u` near `z₀`, so its

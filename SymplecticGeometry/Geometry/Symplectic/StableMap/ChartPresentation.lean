@@ -224,7 +224,7 @@ theorem isRigid_relabel_iff : d.relabel.IsRigid ↔ d.IsRigid := by
 
 /-- **The group of a chart acts on presentations**: `γ` moves the point of the base to `γ • b`
 and follows the arrow to the fibre by the isomorphism `c.fibreIso γ b` of fibres; the marking
-stays. This is not a `MulAction`: `fibreIso` need not be multiplicative. -/
+stays. -/
 noncomputable instance : SMul c.Γ (c.Presentation C) where
   smul γ d :=
     { d with

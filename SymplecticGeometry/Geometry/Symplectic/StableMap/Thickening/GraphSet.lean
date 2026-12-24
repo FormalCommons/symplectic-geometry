@@ -285,7 +285,7 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
         rw [(x₀.presentation α').proj_chartPoint, thickened.b_presentation_toPresented_mk]⟩
     simp only [Function.comp_apply, Ψ', hS, ↓reduceDIte, Ψ]
     refine congrArg (Prod.mk _) (Eq.symm ?_)
-    refine (congrFun d₀.chartPoint_def w).trans ((c.pointOf_def _ _).trans ?_)
+    refine (d₀.chartPoint_apply w).trans ?_
     rw [← he w, ← t.fibreHomeomorph_iso_center, t.fibreHomeomorph_iso_eq_fibreMap]
     refine congrArg t.fibreMap (Subtype.ext (Prod.ext (Subtype.ext (Subtype.ext ?_)) ?_))
     · simp only [thickened.b_presentation_toPresented_mk, hσ₀]
