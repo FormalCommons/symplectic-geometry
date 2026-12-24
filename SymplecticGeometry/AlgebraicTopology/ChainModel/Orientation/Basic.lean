@@ -42,6 +42,10 @@ subcomplexes.
 * `SymplecticGeometry.PLCell.orientation`: the orientation module of a stratum of a cell.
 * `SymplecticGeometry.PLCell.orientationProd`: the orientation module of a product stratum as
   the tensor product of those of its factors.
+* `SymplecticGeometry.PLCell.stdSimplexOrientation`,
+  `SymplecticGeometry.PLCell.stdSimplexOrientationEquiv`:
+  the standard generator of the orientation module of a face of the standard simplex, and the
+  isomorphism of that module with `ℤ` that it gives.
 
 ## Main results
 
@@ -235,6 +239,81 @@ theorem stdSimplex_orientation {ι : Type*} [LinearOrder ι] [Fintype ι] [Nonem
   -- `(stdSimplex ι).subcomplex V` is `simplex V.val` by definition (`stdSimplex_subcomplex`); it
   -- is matched by unification, since a rewrite would change the type of the chains.
   (orientation_def V).trans (span_single_simplexTopCell_eq_relativeTopCycles _).symm
+
+section StdSimplex
+
+variable {ι : Type*} [LinearOrder ι] [Fintype ι] [Nonempty ι]
+
+/-- The **standard generator** of the orientation module of the face `V` of the standard simplex
+on `ι`: the cell of `V` itself, its vertices in increasing order, with coefficient `1`. -/
+def stdSimplexOrientation (V : (stdSimplex ι).Idx) : (stdSimplex ι).orientation V :=
+  ⟨Finsupp.single (simplexTopCell (k := (stdSimplex ι).dim V)
+      (Nat.sub_add_cancel V.property.card_pos).symm) 1,
+    (stdSimplex_orientation V).ge (Submodule.mem_span_singleton_self _)⟩
+
+/-- The standard generator of the orientation module of `V` is the cell of `V` with
+coefficient `1`. -/
+theorem coe_stdSimplexOrientation (V : (stdSimplex ι).Idx) :
+    (stdSimplexOrientation V).val = Finsupp.single (simplexTopCell (k := (stdSimplex ι).dim V)
+      (Nat.sub_add_cancel V.property.card_pos).symm) 1 :=
+  (rfl)
+
+/-- As a function on finite sets of vertices, the standard generator of the orientation module
+of `V` is `1` at `V` and `0` elsewhere. -/
+theorem toFinsetFinsupp_stdSimplexOrientation (V : (stdSimplex ι).Idx) :
+    OrderedSimplicialChain.toFinsetFinsupp ℤ ((stdSimplex ι).dim V)
+        (stdSimplexOrientation V).val = Finsupp.single V.val 1 := by
+  rw [coe_stdSimplexOrientation, OrderedSimplicialChain.toFinsetFinsupp_single,
+    simplexTopCell_val_val]
+
+/-- Every element of the orientation module of the face `V` of the standard simplex is an integral
+multiple of the standard generator. -/
+theorem exists_zsmul_stdSimplexOrientation_eq {V : (stdSimplex ι).Idx}
+    (z : (stdSimplex ι).orientation V) : ∃ k : ℤ, k • stdSimplexOrientation V = z := by
+  obtain ⟨k, hk⟩ := Submodule.mem_span_singleton.mp ((stdSimplex_orientation V).le z.property)
+  exact ⟨k, Subtype.ext hk⟩
+
+/-- The standard generator spans the orientation module of the face `V` of the standard
+simplex. -/
+theorem span_stdSimplexOrientation (V : (stdSimplex ι).Idx) :
+    Submodule.span ℤ {stdSimplexOrientation V} = ⊤ :=
+  Submodule.eq_top_iff'.mpr fun z ↦ Submodule.mem_span_singleton.mpr
+    (exists_zsmul_stdSimplexOrientation_eq z)
+
+/-- An integral multiple of the standard generator vanishes only for the coefficient `0`. -/
+theorem zsmul_stdSimplexOrientation_eq_zero_iff {V : (stdSimplex ι).Idx} {k : ℤ} :
+    k • stdSimplexOrientation V = 0 ↔ k = 0 := by
+  refine ⟨fun h ↦ ?_, fun h ↦ by rw [h, zero_smul]⟩
+  have h' := congrArg Subtype.val h
+  rwa [Submodule.coe_smul, coe_stdSimplexOrientation, Finsupp.smul_single_one,
+    Submodule.coe_zero, Finsupp.single_eq_zero] at h'
+
+/-- The standard generator of the orientation module of the face `V` of the standard simplex is
+not zero. -/
+theorem stdSimplexOrientation_ne_zero (V : (stdSimplex ι).Idx) : stdSimplexOrientation V ≠ 0 :=
+  fun h ↦ one_ne_zero (zsmul_stdSimplexOrientation_eq_zero_iff.mp ((one_smul ℤ _).trans h))
+
+/-- The orientation module of the face `V` of the standard simplex is free of rank one on the
+standard generator: `k` goes to `k` times `PLCell.stdSimplexOrientation V`. -/
+def stdSimplexOrientationEquiv (V : (stdSimplex ι).Idx) :
+    ℤ ≃ₗ[ℤ] (stdSimplex ι).orientation V :=
+  LinearEquiv.ofBijective (LinearMap.toSpanSingleton ℤ _ (stdSimplexOrientation V))
+    ⟨LinearMap.ker_eq_bot.mp (LinearMap.ker_eq_bot'.mpr fun _ h ↦
+      zsmul_stdSimplexOrientation_eq_zero_iff.mp h), fun z ↦
+      exists_zsmul_stdSimplexOrientation_eq z⟩
+
+/-- The isomorphism `PLCell.stdSimplexOrientationEquiv` sends `k` to `k` times the standard
+generator. -/
+theorem stdSimplexOrientationEquiv_apply (V : (stdSimplex ι).Idx) (k : ℤ) :
+    stdSimplexOrientationEquiv V k = k • stdSimplexOrientation V :=
+  (rfl)
+
+/-- The inverse of `PLCell.stdSimplexOrientationEquiv V` sends the standard generator to `1`. -/
+theorem stdSimplexOrientationEquiv_symm_stdSimplexOrientation (V : (stdSimplex ι).Idx) :
+    (stdSimplexOrientationEquiv V).symm (stdSimplexOrientation V) = 1 := by
+  rw [LinearEquiv.symm_apply_eq, stdSimplexOrientationEquiv_apply, one_smul]
+
+end StdSimplex
 
 /-- The orientation module of the model circle is the module of integral `1`-cycles of the
 boundary of the standard `2`-simplex: its boundary subcomplex is void. -/

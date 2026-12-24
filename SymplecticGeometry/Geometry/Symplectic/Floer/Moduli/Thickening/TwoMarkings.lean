@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.RestrictMarks
-import Mathlib.Topology.Sequences
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Stability
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.TwoMarkings
@@ -33,7 +32,8 @@ stable tree `C`. Forgetting marks is continuous there and agrees with keeping ma
 marks outside the range of `markLabelEmbedding e` forgotten has the point of the marked domain of
 `c₁` (`markedThickenedModuli.toModuli_forget_eq_markedDomain`), and is isomorphic to the marked
 domain of each of its representatives (`markedThickenedModuli.nonempty_iso_forget_markedDomain`);
-likewise for `e'` and `c₂` (`markedThickenedModuli.exists_strictMono_tendsto_markedDomain`).
+likewise for `e'` and `c₂` (`markedThickenedModuli.exists_strictMono_tendsto_markedDomain`, from
+`StableCurve.TreeCurve.exists_strictMono_tendsto_toModuli_of_tendsto_forget`).
 
 Then the two limits have the same image in `thickenedModuli`
 (`markedThickenedModuli.forgetMarks_eq_forgetMarks_of_tendsto`). Convergence of classes gives
@@ -55,7 +55,8 @@ These statements and proofs are those of
 `Floer.markedModuli.exists_strictMono_restrictMarks_eq_and_eq`,
 `Floer.markedModuli.forget_eq_markedDomain`, `Floer.markedModuli.toModuli_forget_eq_markedDomain`,
 `Floer.markedModuli.nonempty_iso_forget_markedDomain` and
-`Floer.markedModuli.exists_strictMono_tendsto_markedDomain` in
+`Floer.markedModuli.exists_strictMono_tendsto_markedDomain` (whose shared step is on the space of
+stable curves) in
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.TwoMarkings`, for classes of marked
 thickened trajectories in place of classes of marked trajectories. The proof of
 `markedThickenedModuli.forgetMarks_eq_forgetMarks_of_tendsto` adapts that of
@@ -205,14 +206,14 @@ theorem exists_strictMono_tendsto_markedDomain {e : Fin r' ↪ Fin k} {e' : Fin 
       (C.forget (markLabelEmbedding e)).toModuli (C.isStable_forget _ c₁.three_le_card) =
         markedDomain c₁ ∧
       (C.forget (markLabelEmbedding e')).toModuli (C.isStable_forget _ c₂.three_le_card) =
-        markedDomain c₂ := by
-  -- The space of stable curves is compact and metrizable, so the marked domains have a
-  -- convergent subsequence, and its limit is the point of a stable tree.
-  obtain ⟨w, ψ, hψ, hw⟩ := CompactSpace.tendsto_subseq fun ν ↦ markedDomain (d ν)
-  obtain ⟨C, hC, rfl⟩ := TreeCurve.exists_toModuli_eq w
-  exact ⟨ψ, C, hC, hψ, hw,
-    toModuli_forget_eq_markedDomain (fun ν ↦ hd (ψ ν)) hC hw (h₁.comp hψ.tendsto_atTop),
-    toModuli_forget_eq_markedDomain (fun ν ↦ hd' (ψ ν)) hC hw (h₂.comp hψ.tendsto_atTop)⟩
+        markedDomain c₂ :=
+  -- Keeping marks is forgetting them on the marked domains, which depend continuously on the class.
+  TreeCurve.exists_strictMono_tendsto_toModuli_of_tendsto_forget _ c₁.three_le_card
+    c₂.three_le_card
+    (((continuous_markedDomain.tendsto c₁).comp h₁).congr fun ν ↦
+      markedDomain_restrictMarks ⟨d ν, hd ν⟩)
+    (((continuous_markedDomain.tendsto c₂).comp h₂).congr fun ν ↦
+      markedDomain_restrictMarks ⟨d ν, hd' ν⟩)
 
 /-- **Two marked thickened limits of one sequence have the same thickened class.** Let `d ν` be
 classes of marked thickened trajectories with `k` extra marks in `restrictMarksSet e` and
