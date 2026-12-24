@@ -18,9 +18,14 @@ piecewise-linear homeomorphism from the boundary triangulation `X.boundaryTriang
 together with, for each stratum `s`, a subcomplex whose polyhedron is the set of points of the
 boundary that lie in the closed stratum of `s`. For a proper stratum `s` this is the closed
 stratum itself; for the greatest stratum it is the whole boundary, and the subcomplex is the
-whole triangulating complex (`SymplecticGeometry.PLCell.BoundaryPLTriangulation.subcomplex_top`).
-The structure and its API follow those of PL triangulations of a cell
-(`SymplecticGeometry.PLCell.PLTriangulation`), with the boundary in place of the cell.
+whole triangulating complex.
+Like PL triangulations of a cell (`SymplecticGeometry.PLCell.PLTriangulation`), these are
+stratified PL triangulations
+(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation`), here of the boundary with
+the boundary triangulation and the restriction of the strata, so that they share its API, such as
+`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.toPLHomeomorph`,
+`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.ext` and
+`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.subcomplex_top`.
 
 The boundary of a cell is triangulated by a subcomplex of every PL triangulation `T` of the cell:
 the supremum of the subcomplexes of the proper strata
@@ -40,9 +45,6 @@ subcomplexes, that Pardon's proof of [Pardon2016, Lemma 8.7.7] extends over the 
 
 * `SymplecticGeometry.PLCell.BoundaryPLTriangulation`: PL triangulations of the boundary of a
   cell.
-* `SymplecticGeometry.PLCell.BoundaryPLTriangulation.toPLHomeomorph`: the identity of the
-  boundary, as a piecewise-linear homeomorphism from the boundary triangulation to a PL
-  triangulation of the boundary.
 * `SymplecticGeometry.PLCell.BoundaryPLTriangulation.refl`: the boundary triangulation, as a PL
   triangulation of the boundary.
 * `SymplecticGeometry.PLCell.PLTriangulation.boundarySubcomplex`: the subcomplex of a PL
@@ -52,12 +54,6 @@ subcomplexes, that Pardon's proof of [Pardon2016, Lemma 8.7.7] extends over the 
 
 ## Main results
 
-* `SymplecticGeometry.PLCell.BoundaryPLTriangulation.mem_subcomplex_iff`,
-  `SymplecticGeometry.PLCell.BoundaryPLTriangulation.ext`: the subcomplexes are determined by the
-  triangulation, and so is a PL triangulation of the boundary.
-* `SymplecticGeometry.PLCell.BoundaryPLTriangulation.subcomplex_mono`,
-  `SymplecticGeometry.PLCell.BoundaryPLTriangulation.subcomplex_top`: the subcomplexes grow with
-  the stratum, and that of the greatest stratum is the whole triangulating complex.
 * `SymplecticGeometry.PLCell.PLTriangulation.boundary_eq_image`,
   `SymplecticGeometry.PLCell.PLTriangulation.eq_boundarySubcomplex`: the boundary is the
   polyhedron of the boundary subcomplex, and of no other subcomplex.
@@ -88,105 +84,10 @@ universe u
 /-- A **PL triangulation of the boundary** of a cell `X`: an ordered triangulation of the
 boundary of `X` for which the identity is piecewise linear from the boundary triangulation of
 `X`, with, for each stratum `s`, a subcomplex of its triangulating complex whose polyhedron is the
-set of points of the boundary that lie in the closed stratum of `s`. -/
-structure BoundaryPLTriangulation (X : PLCell.{u}) where
-  /-- The new triangulation of the boundary of the cell. -/
-  triangulation : OrderedTriangulation X.boundary
-  /-- The identity is piecewise linear from the boundary triangulation to the new one. -/
-  isPLMap_id : X.boundaryTriangulation.IsPLMap triangulation id
-  /-- The subcomplex that triangulates the part of each closed stratum in the boundary. -/
-  subcomplex : X.Idx → PreAbstractSimplicialComplex triangulation.ι
-  /-- The subcomplexes are subcomplexes of the triangulating complex. -/
-  subcomplex_le : ∀ s, subcomplex s ≤ triangulation.K.toPreAbstractSimplicialComplex
-  /-- A point of the boundary lies in the closed stratum of `s` exactly when the inverse of the
-  triangulation homeomorphism sends it into the polyhedron of `subcomplex s`. -/
-  stratum_le_iff : ∀ (x : X.boundary) s, X.stratum x ≤ s ↔
-    triangulation.e.symm x ∈
-      AbstractSimplicialComplex.realizationPolyhedron triangulation.K (subcomplex s)
-
-namespace BoundaryPLTriangulation
-
-variable {X : PLCell.{u}} (T : X.BoundaryPLTriangulation)
-
-/-- The identity of the boundary of a cell, as a piecewise-linear homeomorphism from the boundary
-triangulation to a PL triangulation of the boundary. -/
-def toPLHomeomorph :
-    OrderedTriangulation.PLHomeomorph X.boundaryTriangulation T.triangulation where
-  toHomeomorph := Homeomorph.refl X.boundary
-  isPLMap := T.isPLMap_id
-
-@[simp]
-theorem coe_toPLHomeomorph : ⇑T.toPLHomeomorph = id :=
-  (rfl)
-
-@[simp]
-theorem coe_toPLHomeomorph_symm : ⇑T.toPLHomeomorph.symm = id :=
-  funext fun x => by simpa using T.toPLHomeomorph.symm_apply_apply x
-
-/-- The identity is piecewise linear from a PL triangulation of the boundary of a cell to the
-boundary triangulation. -/
-theorem isPLMap_id_symm : T.triangulation.IsPLMap X.boundaryTriangulation id := by
-  simpa using T.toPLHomeomorph.symm.isPLMap_coe
-
-/-- The points of the boundary of a cell in the closed stratum of `s` are the image, under the
-triangulation homeomorphism of a PL triangulation of the boundary, of the polyhedron of the
-subcomplex of `s`. -/
-theorem preimage_Iic (s : X.Idx) :
-    (fun x : X.boundary => X.stratum x) ⁻¹' Iic s =
-      T.triangulation.e '' AbstractSimplicialComplex.realizationPolyhedron T.triangulation.K
-        (T.subcomplex s) :=
-  T.triangulation.preimage_Iic_of_stratum_le_iff T.stratum_le_iff s
-
-/-- A point of the boundary lies in the closed stratum of `s` exactly when the support of its
-barycentric coordinates in a PL triangulation of the boundary is a face of the subcomplex of
-`s`. -/
-theorem stratum_le_iff_support_mem (x : X.boundary) (s : X.Idx) :
-    X.stratum x ≤ s ↔ (T.triangulation.e.symm x).val.support ∈ T.subcomplex s :=
-  T.triangulation.stratum_le_iff_support_mem_of_stratum_le_iff T.stratum_le_iff x s
-
-/-- Every face `σ` of the triangulating complex of a PL triangulation of the boundary is the
-support of the barycentric coordinates of some point `x`, and the stratum of such a point lies
-below `s` exactly when `σ` is a face of the subcomplex of `s`. -/
-theorem exists_support_eq {σ : Finset T.triangulation.ι}
-    (hσ : σ ∈ T.triangulation.K.toPreAbstractSimplicialComplex) :
-    ∃ x : X.boundary, (T.triangulation.e.symm x).val.support = σ ∧
-      ∀ s, X.stratum x ≤ s ↔ σ ∈ T.subcomplex s :=
-  T.triangulation.exists_support_eq_of_stratum_le_iff T.stratum_le_iff hσ
-
-/-- A set `σ` is a face of the subcomplex of `s` in a PL triangulation of the boundary exactly
-when it is a face of the triangulating complex and every point `x` whose barycentric coordinates
-have support `σ` lies in the closed stratum of `s`. -/
-theorem mem_subcomplex_iff {σ : Finset T.triangulation.ι} {s : X.Idx} :
-    σ ∈ T.subcomplex s ↔ σ ∈ T.triangulation.K.toPreAbstractSimplicialComplex ∧
-      ∀ x : X.boundary, (T.triangulation.e.symm x).val.support = σ → X.stratum x ≤ s :=
-  T.triangulation.mem_iff_of_stratum_le_iff T.subcomplex_le T.stratum_le_iff
-
-/-- A PL triangulation of the boundary of a cell is determined by its triangulation: the
-subcomplexes are then fixed by `mem_subcomplex_iff`. -/
-@[ext]
-theorem ext {T T' : X.BoundaryPLTriangulation} (h : T.triangulation = T'.triangulation) :
-    T = T' := by
-  cases T with | mk t _ L hL hLs
-  cases T' with | mk t' _ L' hL' hL's
-  obtain rfl : t = t' := h
-  obtain rfl : L = L' := funext fun s => le_antisymm
-    (fun σ hσ => (t.mem_iff_of_stratum_le_iff hL' hL's).mpr
-      ((t.mem_iff_of_stratum_le_iff hL hLs).mp hσ))
-    (fun σ hσ => (t.mem_iff_of_stratum_le_iff hL hLs).mpr
-      ((t.mem_iff_of_stratum_le_iff hL' hL's).mp hσ))
-  rfl
-
-/-- The subcomplexes of a PL triangulation of the boundary are monotone in the stratum. -/
-theorem subcomplex_mono {s t : X.Idx} (hst : s ≤ t) : T.subcomplex s ≤ T.subcomplex t :=
-  T.triangulation.le_of_stratum_le_iff T.subcomplex_le T.stratum_le_iff hst
-
-/-- The subcomplex of the greatest stratum of a PL triangulation of the boundary is the whole
-triangulating complex. -/
-theorem subcomplex_top :
-    T.subcomplex ⊤ = T.triangulation.K.toPreAbstractSimplicialComplex :=
-  T.triangulation.apply_top_of_stratum_le_iff T.subcomplex_le T.stratum_le_iff
-
-end BoundaryPLTriangulation
+set of points of the boundary that lie in the closed stratum of `s`; that is, a stratified PL
+triangulation for the boundary triangulation and the strata of `X` restricted to the boundary. -/
+abbrev BoundaryPLTriangulation (X : PLCell.{u}) :=
+  X.boundaryTriangulation.StratifiedPLTriangulation fun x : X.boundary => X.stratum x
 
 /-! ### The boundary subcomplex of a PL triangulation of a cell -/
 
@@ -339,7 +240,7 @@ theorem mem_refl_subcomplex_iff (s : X.Idx) (σ : Finset (refl X).triangulation.
 theorem refl_toPLHomeomorph :
     (refl X).toPLHomeomorph = OrderedTriangulation.PLHomeomorph.refl X.boundaryTriangulation :=
   DFunLike.coe_injective <|
-    (coe_toPLHomeomorph _).trans (OrderedTriangulation.PLHomeomorph.coe_refl _).symm
+    (refl X).coe_toPLHomeomorph.trans (OrderedTriangulation.PLHomeomorph.coe_refl _).symm
 
 theorem default_eq_refl : (default : X.BoundaryPLTriangulation) = refl X :=
   (rfl)
