@@ -7,8 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EnergyOn
 import Mathlib.Topology.Instances.AddCircle.Real
-import Mathlib.Topology.Sequences
 import SymplecticGeometry.Data.Fintype.Pigeonhole
+import TauCeti.Topology.Sequences.Basic
 
 /-!
 # The sphere components on the levels of a chain, along a subsequence
@@ -29,8 +29,8 @@ distance at most `R` from its shift. Given finitely many sphere components `f ν
 `SymplecticGeometry.Floer.Trajectory.exists_strictMono_forall_parent_eq_optionMap`, a subsequence
 fixes the level `i a` of each of them (`Finite.exists_strictMono_forall_eq`), and a further one
 makes the coordinates of their attachment points converge, the coordinate `s` minus the shift of
-the level in the compact `[-R, R]` and the coordinate `t` in the compact circle
-(`IsCompact.tendsto_subseq`, applied once to all the components together).
+the level in the compact `[-R, R]` and the coordinate `t` in the compact circle, by the diagonal
+extraction `Set.Countable.exists_strictMono_forall_tendsto` applied to all the components at once.
 
 The result is stated for every sphere component, not only for those attached to a cylinder
 directly: the others share the cylinder and the point of attachment of the component below
@@ -107,17 +107,18 @@ theorem exists_strictMono_attachedIndex_eq_tendsto_cylinderCoord [I.Boundaryless
     ((OnePoint.cylinderCoord ((x (φ₁ ν + ν₀)).domain.attachmentPoint (f (φ₁ ν + ν₀) a))).1 -
         τ (φ₁ ν + ν₀) (i a),
       (OnePoint.cylinderCoord ((x (φ₁ ν + ν₀)).domain.attachmentPoint (f (φ₁ ν + ν₀) a))).2)
-  have hK : IsCompact (univ.pi fun _ : ι ↦ Icc (-R) R ×ˢ (univ : Set (AddCircle (1 : ℝ)))) :=
-    isCompact_univ_pi fun _ ↦ isCompact_Icc.prod isCompact_univ
-  have hu (ν : ℕ) : u ν ∈ univ.pi fun _ : ι ↦ Icc (-R) R ×ˢ (univ : Set (AddCircle (1 : ℝ))) :=
-    fun a _ ↦ ⟨abs_le.1 (by simpa only [u, hi ν] using (hlev (φ₁ ν) a).2), mem_univ _⟩
-  obtain ⟨w, -, φ₂, hφ₂, hw⟩ := hK.tendsto_subseq hu
+  have hu (ν : ℕ) (a : ι) (_ : a ∈ univ) :
+      u ν a ∈ Icc (-R) R ×ˢ (univ : Set (AddCircle (1 : ℝ))) :=
+    ⟨abs_le.1 (by simpa only [u, hi ν] using (hlev (φ₁ ν) a).2), mem_univ _⟩
+  obtain ⟨φ₂, hφ₂, hw⟩ := Set.countable_univ.exists_strictMono_forall_tendsto
+    (isCompact_Icc.prod isCompact_univ) hu
+  choose w _ hw using fun a ↦ hw a (mem_univ a)
   refine ⟨fun ν ↦ φ₁ (φ₂ ν) + ν₀, i, fun a ↦ (w a).1, fun a ↦ (w a).2,
     fun _ _ h ↦ Nat.add_lt_add_right (hφ₁ (hφ₂ h)) ν₀, fun a ↦ ⟨fun ν ↦ ?_, ?_, ?_⟩⟩
   · rw [← hi (φ₂ ν)]
     exact (hlev _ a).1.symm
-  · exact ((continuous_apply a).tendsto _ |>.comp hw).fst_nhds
-  · exact ((continuous_apply a).tendsto _ |>.comp hw).snd_nhds
+  · exact (hw a).fst_nhds
+  · exact (hw a).snd_nhds
 
 end Trajectory
 
