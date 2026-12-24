@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.InhomogeneousPerturbation
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DeligneMumford
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 
 /-!
 # The regular locus of the thickened spaces: the pullback perturbation term and the frozen term
@@ -30,13 +31,13 @@ derivative in the marks of the pullback along an unfolding, which serves the mar
   (`SymplecticGeometry.StableMap.Datum.isPointwiseTerm_complexAntilinearPart_pullback`); since
   these terms are linear in `e`, it is
   `SymplecticGeometry.StableMap.Perturbation.ofPointwiseLinear` of them.
-* `SymplecticGeometry.StableMap.ThickenedMap.frozenPerturbation x`: for a thickened map `x`, the
-  sum over the data `α` of the terms of `α` along the fixed isomorphisms `x.φ α`, each read on
-  the `α`-th factor of the parameters `(α : A) → α.val.E`, for the structure `Jfam x.p`. It is
-  linear in the parameters, as every perturbation term is, and by the thickened equation
+* `SymplecticGeometry.StableMap.ThickenedMap.frozenPerturbation x`: for a thickened map `x`, the sum
+  over the data `α` of the terms of `α` along the fixed isomorphisms `(x.presentation α).φ`, each
+  read on the `α`-th factor of the parameters `(α : A) → α.val.E`, for the structure `Jfam x.p`. It
+  is linear in the parameters, as every perturbation term is, and by the thickened equation
   `∂bar_{J_p} x.u` plus its value at `(x.u, x.e)` vanishes
-  (`SymplecticGeometry.StableMap.ThickenedMap.delbar_add_frozenPerturbation_eq_zero`). At a
-  point `z` it depends on the map `u` only through `u z`
+  (`SymplecticGeometry.StableMap.ThickenedMap.delbar_add_frozenPerturbation_eq_zero`). At a point
+  `z` it depends on the map `u` only through `u z`
   (`SymplecticGeometry.StableMap.ThickenedMap.frozenPerturbation_toFun_eq_const`).
 
 
@@ -93,6 +94,26 @@ theorem isPointwiseTerm_complexAntilinearPart_pullback (e : α.E) :
       (α.chart.perturbationForms_le_smoothRelativeForms (α.perturbation e).property) φ z
         y₀).of_le (by simp)
 
+/-- The pointwise terms of `Datum.pullbackPerturbation`, written with the continuous operator
+`complexAntilinearPartContinuousLinearMap`, are the antilinear parts of the pullbacks. -/
+private theorem complexAntilinearPartContinuousLinearMap_pullbackₗ_apply (z : Σ i, X i) (y : M)
+    (e : α.E) :
+    ((complexAntilinearPartContinuousLinearMap (V := ℂ) (W := F)
+        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X z.1)).toEndomorphism z.2)
+        (J.toEndomorphism y)).toLinearMap ∘ₗ LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ
+      α.chart.pullbackₗ φ (fun _ ↦ y) z ∘ₗ (α.chart.perturbationForms I M).subtype ∘ₗ
+        α.perturbation) e = LinearMap.toContinuousLinearMap
+      (complexAntilinearPart
+        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X z.1)).almostComplexStructureAt
+          z.2).toLinearMap
+        (J.almostComplexStructureAt y).toLinearMap
+        (α.chart.pullback (α.perturbation e).val φ (fun _ ↦ y) z)) := by
+  refine (J.complexAntilinearPartContinuousLinearMap_toEndomorphism_apply _ z.2 y _).trans ?_
+  congr 2
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    LinearMap.coe_toContinuousLinearMap]
+  exact (LinearMap.comp_apply _ _ e).trans (α.chart.pullbackₗ_apply φ _ z _)
+
 /-- **The perturbation term of a datum along an isomorphism** `φ` from a marked curve to a fibre
 of its chart, with parameters in the obstruction space `α.E`: its value at a map `u`, a point `z`
 and a vector `e` is the antilinear part, for the complex structure of the component of `z` and for
@@ -100,18 +121,17 @@ and a vector `e` is the antilinear part, for the complex structure of the compon
 (`Datum.pullbackPerturbation_toFun_apply`). It is the perturbation term of the pointwise terms of
 `Datum.isPointwiseTerm_complexAntilinearPart_pullback`, which are linear in `e`
 (`Perturbation.ofPointwiseLinear`), as the composite of the perturbation, `CurveChart.pullbackₗ` at
-the constant map and the antilinear part. -/
+the constant map and the antilinear part (`TauCeti.complexAntilinearPartContinuousLinearMap`). -/
 def pullbackPerturbation : Perturbation X α.E J :=
   Perturbation.ofPointwiseLinear (T := fun z y ↦
-    LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X z.1)).almostComplexStructureAt
-          z.2).toLinearMap
-        (J.almostComplexStructureAt y).toLinearMap ∘ₗ α.chart.pullbackₗ φ (fun _ ↦ y) z ∘ₗ
-          (α.chart.perturbationForms I M).subtype ∘ₗ α.perturbation)
+    (complexAntilinearPartContinuousLinearMap (V := ℂ) (W := F)
+        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X z.1)).toEndomorphism z.2)
+        (J.toEndomorphism y)).toLinearMap ∘ₗ LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ
+      α.chart.pullbackₗ φ (fun _ ↦ y) z ∘ₗ (α.chart.perturbationForms I M).subtype ∘ₗ
+        α.perturbation)
     fun e ↦ by
-      simpa only [LinearMap.comp_apply, CurveChart.pullbackₗ_apply, Submodule.subtype_apply,
-        LinearEquiv.coe_toLinearMap] using
-        α.isPointwiseTerm_complexAntilinearPart_pullback J φ e
+      convert α.isPointwiseTerm_complexAntilinearPart_pullback J φ e using 3 with z y
+      exact α.complexAntilinearPartContinuousLinearMap_pullbackₗ_apply J φ z y e
 
 /-- The value of the perturbation term of a datum along `φ`: the antilinear part, for the complex
 structure of the component of `z` and for `J (u z)`, of the pullback of the perturbation of `e`
@@ -124,10 +144,9 @@ theorem pullbackPerturbation_toFun_apply (u : (Σ i, X i) → M) (z : Σ i, X i)
           z.2).toLinearMap
         (J.almostComplexStructureAt (u z)).toLinearMap
         (α.chart.pullback (α.perturbation e).val φ u z)) := by
-  rw [pullbackPerturbation, Perturbation.ofPointwiseLinear_toFun_apply]
-  simp only [LinearMap.comp_apply, Submodule.subtype_apply, CurveChart.pullbackₗ_apply,
-    LinearEquiv.coe_toLinearMap]
-  rw [← α.chart.pullback_eq_pullback_const (α.perturbation e).val φ u z]
+  rw [pullbackPerturbation, Perturbation.ofPointwiseLinear_toFun_apply,
+    α.chart.pullback_eq_pullback_const (α.perturbation e).val φ u z]
+  exact α.complexAntilinearPartContinuousLinearMap_pullbackₗ_apply J φ z (u z) e
 
 end Datum
 
@@ -138,17 +157,18 @@ variable {P : Type} {Jfam : P → SmoothAlmostComplexStructure I M} {β : second
 
 /-- **The frozen perturbation term** of a thickened map `x`, for the structure `Jfam x.p` on the
 normalization of its curve, with parameters `(α : A) → α.val.E`: the sum over the data `α` of the
-perturbation terms of `α` along the fixed isomorphisms `x.φ α`, each read on the `α`-th
-parameter. Its value at a map `u`, a point `z` and parameters `e` is the sum over `α` of the
+perturbation terms of `α` along the fixed isomorphisms `(x.presentation α).φ`, each read on the
+`α`-th parameter. Its value at a map `u`, a point `z` and parameters `e` is the sum over `α` of the
 antilinear parts, for `Jfam x.p` at `u z`, of the pullbacks of the perturbations of `e α` along
-`x.φ α` (`ThickenedMap.frozenPerturbation_toFun_apply`), so it depends on `u` only through
-`u z`. -/
+`(x.presentation α).φ` (`ThickenedMap.frozenPerturbation_toFun_apply`), so it depends on `u` only
+through `u z`. -/
 def frozenPerturbation : Perturbation x.curve.X ((α : A) → α.val.E) (Jfam x.p) :=
-  ∑ α : A, (α.val.pullbackPerturbation (Jfam x.p) (x.φ α)).comp (ContinuousLinearMap.proj α)
+  ∑ α : A, (α.val.pullbackPerturbation (Jfam x.p) (x.presentation α).φ).comp
+      (ContinuousLinearMap.proj α)
 
 /-- The value of the frozen perturbation term of a thickened map `x`: the sum over the data `α`
 of the antilinear parts, for the complex structure of the curve and for `Jfam x.p` at `u z`, of
-the pullbacks of the perturbations of `e α` along `x.φ α`. -/
+the pullbacks of the perturbations of `e α` along `(x.presentation α).φ`. -/
 @[simp]
 theorem frozenPerturbation_toFun_apply (u : (Σ i, x.curve.X i) → M) (z : Σ i, x.curve.X i)
     (e : (α : A) → α.val.E) :
@@ -157,13 +177,13 @@ theorem frozenPerturbation_toFun_apply (u : (Σ i, x.curve.X i) → M) (z : Σ i
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
           z.2).toLinearMap
         ((Jfam x.p).almostComplexStructureAt (u z)).toLinearMap
-        (α.val.chart.pullback (α.val.perturbation (e α)).val (x.φ α) u z)) := by
+        (α.val.chart.pullback (α.val.perturbation (e α)).val (x.presentation α).φ u z)) := by
   simp [frozenPerturbation, sum_apply]
 
 /-- The value of the frozen perturbation term of a thickened map `x` at the vector of parameters
 that is `e` at the datum `α` and zero at the other data: the antilinear part, for the complex
 structure of the curve and for `Jfam x.p` at `u z`, of the pullback of the perturbation of `e`
-along `x.φ α`. -/
+along `(x.presentation α).φ`. -/
 theorem frozenPerturbation_toFun_single [DecidableEq A] (u : (Σ i, x.curve.X i) → M)
     (z : Σ i, x.curve.X i) (α : A) (e : α.val.E) :
     x.frozenPerturbation.toFun u z (Pi.single (M := fun a : A ↦ a.val.E) α e) =
@@ -172,7 +192,7 @@ theorem frozenPerturbation_toFun_single [DecidableEq A] (u : (Σ i, x.curve.X i)
           ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
             (x.curve.X z.1)).almostComplexStructureAt z.2).toLinearMap
           ((Jfam x.p).almostComplexStructureAt (u z)).toLinearMap
-          (α.val.chart.pullback (α.val.perturbation e).val (x.φ α) u z)) := by
+          (α.val.chart.pullback (α.val.perturbation e).val (x.presentation α).φ u z)) := by
   rw [frozenPerturbation_toFun_apply, Finset.sum_eq_single α]
   · rw [Pi.single_eq_same (M := fun a : A ↦ a.val.E)]
   · intro a _ ha
@@ -187,7 +207,8 @@ theorem frozenPerturbation_toFun_eq_const (u : (Σ i, x.curve.X i) → M) (z : �
   ext e : 1
   rw [frozenPerturbation_toFun_apply, frozenPerturbation_toFun_apply]
   refine Finset.sum_congr rfl fun α _ ↦ ?_
-  rw [α.val.chart.pullback_eq_pullback_const (α.val.perturbation (e α)).val (x.φ α) u z]
+  rw [α.val.chart.pullback_eq_pullback_const (α.val.perturbation (e α)).val (x.presentation α).φ u
+      z]
 
 /-- **The thickened equation through the frozen term**: at the map and the vectors of a thickened
 map `x`, `∂bar_{J_p} x.u` plus the frozen perturbation term vanishes at every point. -/

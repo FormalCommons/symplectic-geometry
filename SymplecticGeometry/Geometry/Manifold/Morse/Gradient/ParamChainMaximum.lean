@@ -5,11 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBase
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainInduction
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Orbit
 
 /-!
-# The base set of the gluing at a start that is a maximum
+# The base set and the partner at box `0` of the gluing at a start that is a maximum
 
 When the start `x` of a broken trajectory is a maximum of `f`, no box is put at `x`: box `0` sits
 at the first break, and the chart at box `0`
@@ -17,8 +18,20 @@ at the first break, and the chart at box `0`
 stable vectors of box `0` around the stable coordinate `y₀` of
 the point where the given orbit from `x` enters box `0`. The unstable set of a maximum is open
 (`SymplecticGeometry.isOpen_unstableSet_negGradientFlow_of_manifoldMorseIndex_eq_finrank`), so `S`
-can be chosen such that the chains of this chart all start on orbits from `x`. This file proves
-both steps.
+can be chosen such that the chains of this chart all start on orbits from `x`, and so do the
+chains of every chart that the induction over the boxes builds on it. This file chooses such a
+set `S` and proves these steps.
+
+The chart at box `0` only covers chains whose entrance point into box `0` has its stable
+coordinate in the slice `y₀ + H₀`, where `H₀` is a complement of the direction `d` in which the
+flow moves that coordinate at the entrance point `e`. A chain near the given one need not enter
+box `0` on that slice; its partner is the chain whose entrance point into box `0` is moved along
+its orbit by the small time at which the orbit crosses the slice. This file proves that this time
+exists, depends continuously on the entrance point and is unique among small times, from the
+same statement for one box chart and its points,
+`SymplecticGeometry.NegGradientBoxChart.exists_continuousOn_readStable_flow_mem_iff`
+(`Morse/Gradient/Box/Orbit.lean`), since moving a chain moves its entrance point into box `0` by
+the flow for the time at box `0` only.
 
 ## Main results
 
@@ -33,6 +46,16 @@ both steps.
 * `SymplecticGeometry.BoxChainData.IsParamChart.fst_mem_unstableSet`: so do all the chains of a
   chart at box `0` whose member map is the stable coordinate of the entrance point, such as the
   chart of `BoxChainData.exists_isParamChart_zero`.
+* `SymplecticGeometry.BoxChainData.IsGluingTower.fst_mem_unstableSet`: so do all the chains of a
+  chart of the induction over the boxes (`SymplecticGeometry.BoxChainData.IsGluingTower`), such
+  as the one that `SymplecticGeometry.BoxChainData.exists_isParamChart_of_brokenChain` returns,
+  since their entrance points into box `0` are read in the base set
+  (`SymplecticGeometry.BoxChainData.IsGluingTower.readStable_mem_of_mem`).
+* `SymplecticGeometry.BoxChainData.exists_continuousOn_readStable_flowMove_mem_iff`: the time
+  `t₀` of the partner at box `0`. For every chain `c` whose entrance point into box `0` lies in a
+  neighbourhood `U` of `e`, and all times `t` with `|t 0| < ε`, the chain moved by
+  `BoxChainData.Chains.flowMove` with the times `t` enters box `0` on the slice `y₀ + H₀` exactly
+  when `t 0` is `t₀` of the entrance point of `c`.
 
 ## References
 
@@ -42,12 +65,14 @@ both steps.
 
 public section
 
+universe u
+
 open Bundle Filter Metric Module Set TauCeti Topology
 open scoped ContDiff Manifold NNReal
 
 namespace SymplecticGeometry
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+variable {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
   [CompactSpace M] [T2Space M]
   {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
@@ -170,6 +195,79 @@ theorem IsParamChart.fst_mem_unstableSet {x : M} {S : Set (D.B 0).stable} {ρ : 
   refine D.fst_mem_unstableSet_of_mem_paramChains hρ hρ₀ hSU hΓ (hP.mem_paramChains _ hq) ?_
   rw [hE.apply_eq τ hq.1 y hq.2.1 v hq.2.2]
   exact hq.2.1
+
+namespace IsGluingTower
+
+variable {x : ℕ → M} {S₀ : Set (D.B 0).stable} {w : ℕ → M} {ρ₀ r T : ℕ → ℝ} {k : ℕ} {a : ℝ}
+  {Y : Type u} [TopologicalSpace Y] {S : Set Y} {G : Set (Chains M (k + 1))}
+  {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)} {X : Type u}
+  [TopologicalSpace X] {A : Set X} {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
+  {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
+  {T₀ : ℝ}
+
+variable {D} in
+/-- **The chains of the induction start from the maximum.** Let `P` be a chart of the induction
+through the first `k + 1` boxes over a set `S₀` of stable vectors of box `0`
+(`BoxChainData.IsGluingTower`), with the entrance disc `Γ 0 = D.baseDisc` at box `0`, such as the
+chart that `BoxChainData.exists_isParamChart_of_brokenChain` returns for `Γ 0 = D.baseDisc`. If
+every point read in box `0` from `(y, v)`, with `y ∈ S₀` and `‖v‖ ≤ ρ`, lies in the unstable set
+of `c`, where `0 ≤ ρ` and the entrance radius `D.ρ₀ 0` of box `0` is at most `ρ`, as the base
+set and the radius of `BoxChainData.exists_isCompact_forall_read_mem_unstableSet` give for a
+maximum `c`, then the first point of `P q` lies in the unstable set of `c` for every point `q` of
+the cube `[0, a] ^ (k + 1) × S × closedBall 0 (r k)`. -/
+theorem fst_mem_unstableSet (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀)
+    {c : M} {ρ : ℝ} (hρ : 0 ≤ ρ) (hρ₀ : D.ρ₀ 0 ≤ ρ)
+    (hSU : ∀ y ∈ S₀, ∀ v : (D.B 0).unstable, ‖v‖ ≤ ρ →
+      (D.B 0).read (y, v) ∈ (negGradientFlow g hf).unstableSet c)
+    (hΓ : Γ 0 = D.baseDisc) :
+    ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
+      (P q).1 ∈ (negGradientFlow g hf).unstableSet c := by
+  intro q hq
+  -- Box `0` of the data of the chart is that of `D`, so its entrance disc is the base disc.
+  have hΓ' : Γ 0 = ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).baseDisc :=
+    hΓ.trans (D.baseDisc_eq_of_T_eq ht.T_zero).symm
+  exact
+    ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).fst_mem_unstableSet_of_mem_paramChains
+      hρ (ht.ρ₀_zero.trans_le hρ₀) hSU hΓ' (ht.isGluingChart.isParamChart.mem_paramChains q hq)
+      (ht.readStable_mem_of_mem q hq)
+
+end IsGluingTower
+
+end BoxChainData
+
+namespace BoxChainData
+
+variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (D : BoxChainData g hf)
+
+/-- **The partner at box `0` of a chain from a maximum.** Let `y₀` be a stable vector of box `0`
+with `(D.B 0).addL (y₀, 0)` in the target of the chart, `e` the point read from `(y₀, 0)`, and
+`d` the velocity at time `0` of the stable coordinate along the orbit of `e` under the negative
+gradient flow `φ`. Let `d ≠ 0`, and let `H₀` be a complement of the line `ℝ ∙ d` in the stable
+space. Then there are `ε > 0`, an open neighbourhood `U` of `e` and a time `t₀ : M → ℝ`,
+continuous on `U`, with `t₀ e = 0`, such that for every chain `c` through `k + 1` boxes whose
+entrance point `p` into box `0` lies in `U`, `|t₀ p| < ε`, and for all times `t` with
+`|t 0| < ε`, the chain `c.flowMove φ t` (`BoxChainData.Chains.flowMove`) enters box `0` at a
+point whose stable coordinate lies in `y₀ + H₀` if and only if `t 0 = t₀ p`. The times `t j` for
+`j > 0` play no role. -/
+theorem exists_continuousOn_readStable_flowMove_mem_iff {y₀ : (D.B 0).stable}
+    (hy₀t : (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target)
+    (hd : deriv (fun t ↦ (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0 ≠
+      0)
+    {H₀ : Submodule ℝ (D.B 0).stable}
+    (hH₀ : IsCompl (ℝ ∙ deriv (fun t ↦
+      (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0) H₀) :
+    ∃ ε > (0 : ℝ), ∃ U : Set M, IsOpen U ∧ (D.B 0).read (y₀, 0) ∈ U ∧ ∃ t₀ : M → ℝ,
+      t₀ ((D.B 0).read (y₀, 0)) = 0 ∧ ContinuousOn t₀ U ∧
+      ∀ {k : ℕ} (c : Chains M (k + 1)), (c.2.2 0).1 ∈ U → |t₀ (c.2.2 0).1| < ε ∧
+        ∀ t : ℕ → ℝ, |t 0| < ε →
+          ((D.B 0).readStable ((c.flowMove (negGradientFlow g hf) t).2.2 0).1 - y₀ ∈ H₀ ↔
+            t 0 = t₀ (c.2.2 0).1) := by
+  obtain ⟨ε, hε, U, hU, heU, t₀, ht₀e, ht₀U, ht₀⟩ :=
+    (D.B 0).exists_continuousOn_readStable_flow_mem_iff hy₀t hd hH₀
+  refine ⟨ε, hε, U, hU, heU, t₀, ht₀e, ht₀U, fun c hc ↦ ⟨(ht₀ _ hc).1, fun t ht ↦ ?_⟩⟩
+  -- The move changes the entrance point into box `0` by the flow for the time `t 0`.
+  simp only [Chains.flowMove_snd_snd, Fin.val_zero]
+  exact (ht₀ _ hc).2 _ ht
 
 end BoxChainData
 

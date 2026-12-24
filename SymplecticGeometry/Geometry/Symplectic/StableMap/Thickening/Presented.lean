@@ -13,8 +13,8 @@ import SymplecticGeometry.Topology.Sets.VietorisTopology
 # Presented maps and their graph topology
 
 The presented maps `SymplecticGeometry.StableMap.PresentedMap Jfam β A`, defined in
-`StableMap/Thickening.lean` with their points in the charts of the data
-(`SymplecticGeometry.StableMap.PresentedMap.chartPoint`) and their compact images in `M` times
+`StableMap/Thickening.lean` with the points in the charts of the data of their presentations
+(`SymplecticGeometry.CurveChart.Presentation.chartPoint`) and their compact images in `M` times
 the total spaces of the charts (`SymplecticGeometry.StableMap.PresentedMap.chartImage`), are
 the thickened maps without the transversality to the divisors of the data and without the
 condition that the extra marks of each datum are the points sent into its divisor; a thickened
@@ -71,12 +71,12 @@ variable {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
 namespace PresentedMap
 
 /-- **The image in the charts lies over the point of the base**: every point `q` of the image of
-`x` in the charts has its `α`-coordinate in the fibre over `x.b α`. -/
+`x` in the charts has its `α`-coordinate in the fibre over `(x.presentation α).b`. -/
 theorem proj_eq_b_of_mem (x : PresentedMap Jfam β A) (α : A)
     {q : M × ((γ : A) → γ.val.chart.X)} (hq : q ∈ x.chartImage) :
-    α.val.chart.family.proj (q.2 α) = x.b α := by
+    α.val.chart.family.proj (q.2 α) = (x.presentation α).b := by
   obtain ⟨w, rfl⟩ := x.mem_chartImage_iff.mp hq
-  exact x.proj_chartPoint α w
+  exact (x.presentation α).proj_chartPoint w
 
 variable [TopologicalSpace P]
 
@@ -117,9 +117,9 @@ theorem continuous_e : Continuous fun x : PresentedMap Jfam β A ↦ x.e :=
   ((continuous_snd.comp continuous_snd).comp continuous_graph).congr snd_snd_graph
 
 /-- **The point of the base of the chart depends continuously on the presented map**: the image
-in the charts lies over the point `x.b α` under the projection to the base of `α`. -/
+in the charts lies over the point `(x.presentation α).b` under the projection to the base of `α`. -/
 @[fun_prop]
-theorem continuous_b (α : A) : Continuous fun x : PresentedMap Jfam β A ↦ x.b α :=
+theorem continuous_b (α : A) : Continuous fun x : PresentedMap Jfam β A ↦ (x.presentation α).b :=
   TopologicalSpace.Compacts.continuous_of_forall_mem_eq continuous_chartImage
     (fun x ↦ ⟨_, x.mk_mem_chartImage (Classical.arbitrary _)⟩)
     (α.val.chart.family.continuous_proj.comp ((continuous_apply α).comp continuous_snd))
@@ -174,14 +174,16 @@ theorem e_toPresented (c : thickened Jfam g n β A) (α : A) :
       (P := fun x : ThickenedMap Jfam β A ↦ Finite (Aut x)) hx
     rw [toPresented, ThickenedMap.e_eq_of_hom f, kuranishi_mk]
 
-/-- The points of the bases of the presented map of the class of `x` are those of `x`. -/
+/-- The points of the bases of the presentations of the presented map of the class of `x` are
+those of `x`. -/
 @[simp]
-theorem b_toPresented_mk (x : ThickenedMap Jfam β A) (hx : Finite (Aut x)) :
-    (toPresented A (ObjectProperty.IsoClasses.mk x hx)).b = x.b := by
+theorem b_presentation_toPresented_mk (x : ThickenedMap Jfam β A) (hx : Finite (Aut x)) (α : A) :
+    ((toPresented A (ObjectProperty.IsoClasses.mk x hx)).presentation α).b =
+      (x.presentation α).b := by
   obtain ⟨f⟩ := ObjectProperty.IsoClasses.nonempty_hom_out_mk
       (P := fun x : ThickenedMap Jfam β A ↦ Finite (Aut x)) hx
   rw [toPresented]
-  exact funext (ThickenedMap.b_eq_of_hom f)
+  exact ThickenedMap.b_eq_of_hom f α
 
 /-- The image in the charts of the presented map of the class of `x` is that of `x`. -/
 @[simp]
@@ -226,7 +228,7 @@ theorem continuous_toPresented (hA : A ≠ ∅) :
 the thickened space of `A` depends continuously on the point. -/
 @[fun_prop]
 theorem continuous_b_toPresented (α : A) :
-    Continuous fun c : thickened Jfam g n β A ↦ (toPresented A c).b α :=
+    Continuous fun c : thickened Jfam g n β A ↦ ((toPresented A c).presentation α).b :=
   (PresentedMap.continuous_b α).comp (continuous_toPresented (Finset.ne_empty_of_mem α.property))
 
 end thickened

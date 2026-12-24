@@ -10,11 +10,9 @@ import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.RegPe
 
 /-!
 # Regularity for the perturbation term of the regular locus does not depend on the unfoldings
-
-The perturbation term `SymplecticGeometry.StableMap.ThickenedMap.regPerturbation x w` of a
-thickened map `x` is built from a family `w` of unfoldings of the charts at the points `x.b α`.
-This file shows that whether `(x.u, x.e)` is a regular point for it does not depend on that
-choice:
+The perturbation term `SymplecticGeometry.StableMap.ThickenedMap.regPerturbation x w` of a thickened
+map `x` is built from a family `w` of unfoldings of the charts at the points `(x.presentation α).b`.
+This file shows that whether `(x.u, x.e)` is a regular point for it does not depend on that choice:
 
 * `SymplecticGeometry.StableMap.ThickenedMap.eventually_movingPullback_eq`: along a smooth family
   `u` with `u 0 = x.u`, the moving terms of two families of unfoldings agree for `t` near `0`.
@@ -60,7 +58,7 @@ namespace ThickenedMap
 
 variable {P : Type} {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
   {A : Finset (Datum I M g n)} {x : ThickenedMap Jfam β A}
-  (w w' : ∀ α : A, α.val.chart.Unfolding (x.b α)) [FiniteDimensional ℝ F] [T2Space M]
+  (w w' : ∀ α : A, α.val.chart.Unfolding (x.presentation α).b) [FiniteDimensional ℝ F] [T2Space M]
   {u : ℝ → (Σ i, x.curve.X i) → M}
 
 /-- **The moving terms of two families of unfoldings agree near the map of a thickened map.**
@@ -93,14 +91,14 @@ theorem sectionDeriv_regPerturbation_eq (hu : IsSmoothFamily I u) (h0 : u 0 = x.
   filter_upwards [x.eventually_movingPullback_eq w w' hu h0] with t ht
   simp only [ht]
 
-/-- **Regularity for the perturbation term of the regular locus does not depend on the
-unfoldings**: for two families `w` and `w'` of unfoldings of the charts at the points `x.b α`,
-and any flag data `d`, the map and the vectors of a thickened map `x` are a regular point
-(`StableMap.IsRegularAt`) of the perturbation term `ThickenedMap.regPerturbation x w` exactly
-when they are one of `ThickenedMap.regPerturbation x w'`. -/
+/-- **Regularity for the perturbation term of the regular locus does not depend on the unfoldings**:
+for two families `w` and `w'` of unfoldings of the charts at the points `(x.presentation α).b`, and
+any flag data `d`, the map and the vectors of a thickened map `x` are a regular point
+(`StableMap.IsRegularAt`) of the perturbation term `ThickenedMap.regPerturbation x w` exactly when
+they are one of `ThickenedMap.regPerturbation x w'`. -/
 theorem isRegularAt_regPerturbation_iff {Flag : Type*} (d : FlagPairData _ Flag x.curve.X) :
     IsRegularAt d (x.regPerturbation w) x.u x.e ↔ IsRegularAt d (x.regPerturbation w') x.u x.e := by
-  have key (w w' : ∀ α : A, α.val.chart.Unfolding (x.b α)) :
+  have key (w w' : ∀ α : A, α.val.chart.Unfolding (x.presentation α).b) :
       IsRegularAt d (x.regPerturbation w) x.u x.e →
         IsRegularAt d (x.regPerturbation w') x.u x.e := by
     intro h

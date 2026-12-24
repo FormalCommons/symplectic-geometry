@@ -13,11 +13,11 @@ import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.RegularHom.Ma
 
 /-!
 # Regularity for the perturbation term of the regular locus under an arrow of thickened maps
-
 Let `f : x ⟶ y` be an arrow of thickened maps, with underlying isomorphism of curves
 `ε = (ThickenedMap.homToElements f).hom`, and let `w` be a family of unfoldings at the base points
-`y.b α`, transported along the equalities `x.b α = y.b α` (`ThickenedMap.b_eq_of_hom`) to a family
-at the points `x.b α`. This file shows that the map and the vectors of `x` are a regular point of
+`(y.presentation α).b`, transported along the equalities
+`(x.presentation α).b = (y.presentation α).b` (`ThickenedMap.b_eq_of_hom`) to a family at the points
+`(x.presentation α).b`. This file shows that the map and the vectors of `x` are a regular point of
 the perturbation term of the regular locus (`ThickenedMap.regPerturbation`) exactly when those of
 `y` are, so that the regular locus of the thickened spaces is well defined on isomorphism classes
 ([Pardon2016], Definitions 9.2.3 and 9.2.5).
@@ -67,11 +67,13 @@ variable {P : Type} {Jfam : P → SmoothAlmostComplexStructure I M} {β : second
 
 /-- **The perturbation terms of the regular locus under an arrow of thickened maps.** For an arrow
 `f : x ⟶ y` of thickened maps with underlying isomorphism of curves `ε` and a family `w` of
-unfoldings at the points `y.b α`, transported along `x.b α = y.b α` to the points `x.b α`, the
-perturbation term of the regular locus of `x` at `v ∘ ε`, `z` and `e` is that of `y` at `v`,
-`ε z` and `e`, composed with the real derivative of `ε` at `z`. This is the hypothesis on the
-perturbation terms of `SymplecticGeometry.StableMap.isRegularAt_comp_iso_iff`. -/
-theorem regPerturbation_toFun_comp_hom (f : x ⟶ y) (w : ∀ α : A, α.val.chart.Unfolding (y.b α))
+unfoldings at the points `(y.presentation α).b`, transported along
+`(x.presentation α).b = (y.presentation α).b` to the points `(x.presentation α).b`, the perturbation
+term of the regular locus of `x` at `v ∘ ε`, `z` and `e` is that of `y` at `v`, `ε z` and `e`,
+composed with the real derivative of `ε` at `z`. This is the hypothesis on the perturbation terms of
+`SymplecticGeometry.StableMap.isRegularAt_comp_iso_iff`. -/
+theorem regPerturbation_toFun_comp_hom (f : x ⟶ y)
+    (w : ∀ α : A, α.val.chart.Unfolding (y.presentation α).b)
     (v : (Σ i, y.curve.X i) → M) (z : Σ i, x.curve.X i) (e : (α : A) → α.val.E) :
     (x.regPerturbation fun α ↦ (b_eq_of_hom f α).symm ▸ w α).toFun
         (v ∘ (homToElements f).hom.toIso) z e =
@@ -99,14 +101,15 @@ private theorem isRegularAt_comp_iso_iff_of_eq {ι ι' Flag Flag' : Type*}
   subst hpq
   exact isRegularAt_comp_iso_iff ε hη
 
-/-- **Regularity for the perturbation term of the regular locus under an arrow of thickened
-maps.** For an arrow `f : x ⟶ y` of thickened maps and a family `w` of unfoldings at the points
-`y.b α`, transported along `x.b α = y.b α` to the points `x.b α`, the map and the vectors of `x`
-are a regular point (`StableMap.IsRegularAt`, for the nodes of the curve of `x`) of
-`ThickenedMap.regPerturbation x` for the transported family exactly when the map and the vectors
-of `y` are one of `ThickenedMap.regPerturbation y w`, for the nodes of the curve of `y`. -/
+/-- **Regularity for the perturbation term of the regular locus under an arrow of thickened maps.**
+For an arrow `f : x ⟶ y` of thickened maps and a family `w` of unfoldings at the points
+`(y.presentation α).b`, transported along `(x.presentation α).b = (y.presentation α).b` to the
+points `(x.presentation α).b`, the map and the vectors of `x` are a regular point
+(`StableMap.IsRegularAt`, for the nodes of the curve of `x`) of `ThickenedMap.regPerturbation x` for
+the transported family exactly when the map and the vectors of `y` are one of
+`ThickenedMap.regPerturbation y w`, for the nodes of the curve of `y`. -/
 theorem isRegularAt_regPerturbation_iff_of_hom (f : x ⟶ y)
-    (w : ∀ α : A, α.val.chart.Unfolding (y.b α)) :
+    (w : ∀ α : A, α.val.chart.Unfolding (y.presentation α).b) :
     IsRegularAt x.curve.data (x.regPerturbation fun α ↦ (b_eq_of_hom f α).symm ▸ w α) x.u x.e ↔
       IsRegularAt y.curve.data (y.regPerturbation w) y.u y.e := by
   have hu : y.u ∘ (homToElements f).hom.toIso = x.u := by
@@ -115,15 +118,15 @@ theorem isRegularAt_regPerturbation_iff_of_hom (f : x ⟶ y)
   rw [← hu, e_eq_of_hom f]
   exact isRegularAt_comp_iso_iff_of_eq _ (p_eq_of_hom f) (regPerturbation_toFun_comp_hom f w)
 
-/-- **Regularity for the perturbation term of the regular locus is invariant under isomorphisms
-of thickened maps.** For an arrow `f : x ⟶ y` of thickened maps, there is a family of unfoldings
-at the points `x.b α` for which the map and the vectors of `x` are a regular point of
-`ThickenedMap.regPerturbation x` exactly when there is a family at the points `y.b α` for which
-those of `y` are one of `ThickenedMap.regPerturbation y`. -/
+/-- **Regularity for the perturbation term of the regular locus is invariant under isomorphisms of
+thickened maps.** For an arrow `f : x ⟶ y` of thickened maps, there is a family of unfoldings at the
+points `(x.presentation α).b` for which the map and the vectors of `x` are a regular point of
+`ThickenedMap.regPerturbation x` exactly when there is a family at the points `(y.presentation α).b`
+for which those of `y` are one of `ThickenedMap.regPerturbation y`. -/
 theorem exists_isRegularAt_regPerturbation_iff_of_hom (f : x ⟶ y) :
-    (∃ w : ∀ α : A, α.val.chart.Unfolding (x.b α),
+    (∃ w : ∀ α : A, α.val.chart.Unfolding (x.presentation α).b,
         IsRegularAt x.curve.data (x.regPerturbation w) x.u x.e) ↔
-      ∃ w : ∀ α : A, α.val.chart.Unfolding (y.b α),
+      ∃ w : ∀ α : A, α.val.chart.Unfolding (y.presentation α).b,
         IsRegularAt y.curve.data (y.regPerturbation w) y.u y.e :=
   ⟨fun ⟨w, hw⟩ ↦ ⟨_, (isRegularAt_regPerturbation_iff_of_hom (inv f) w).2 hw⟩,
     fun ⟨w, hw⟩ ↦ ⟨_, (isRegularAt_regPerturbation_iff_of_hom f w).2 hw⟩⟩

@@ -22,6 +22,7 @@ public import TauCeti.Geometry.Symplectic.Hamiltonian.PeriodicOrbit
 public import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder.Cylinder
 import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Trans
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Cylinder
+import SymplecticGeometry.Geometry.Symplectic.Floer.Cap.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Cap.CylinderIndex
 import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.CylinderTrans
 import SymplecticGeometry.Geometry.Symplectic.Manifold.CylinderChernNumber
@@ -205,10 +206,10 @@ the integral of `ω` over the cap (`SymplecticGeometry.CylinderClass.area_orbitC
   loops, the comparison preserves the grading, with `-chernHomologyHom` as the Chern
   homomorphism of the disc-capped orbits.
 * `SymplecticGeometry.Floer.LoopCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex`:
-  for small multiples `ε f` of a Morse function, on a class of constant loops, a solution capped
-  by a class whose disc class is that of the constant disc
-  (`SymplecticGeometry.Floer.LoopCappedOrbit.exists_toDiscCappedOrbit_eq_const`) has grading its
-  Morse index.
+  for small multiples `ε f` of a Morse function, with one bound for all reference loops and all
+  classes of constant loops, a solution capped by a class whose disc class is that of the
+  constant disc (`SymplecticGeometry.Floer.LoopCappedOrbit.exists_toDiscCappedOrbit_eq_const`)
+  has grading its Morse index.
 * `SymplecticGeometry.Floer.LoopCappedOrbit.action_toDiscCappedOrbit`: for a closed `ω` on a
   compact manifold, the comparison with the disc-capped orbits keeps the action.
 
@@ -1225,10 +1226,7 @@ theorem grading_toDiscCappedOrbit (G : Type*) [NormedAddCommGroup G] [NormedSpac
     (p : LoopCappedOrbit R H c) :
     grading hX hω hH p =
       DiscCappedOrbit.grading hX hω hH (-hω.isNondegenerate.chernHomologyHom G)
-        (fun y a ↦ by
-          rw [AddMonoidHom.neg_apply, hω.isNondegenerate.chernHomologyHom_hurewiczIntHom G,
-            neg_neg])
-        (toDiscCappedOrbit hc p) := by
+        (hω.isNondegenerate.neg_chernHomologyHom_hurewiczIntHom G) (toDiscCappedOrbit hc p) := by
   obtain ⟨x, β⟩ := p
   -- A capping `β₀` from a smooth based cap `u` and a smooth curve `ℓ`, and `h` with
   -- `h +ᵥ (x, β₀) = (x, β)`.
@@ -1250,29 +1248,34 @@ theorem grading_toDiscCappedOrbit (G : Type*) [NormedAddCommGroup G] [NormedSpac
   simp only [ZeroMemClass.coe_zero, map_zero, mul_zero, add_zero, AddSubgroup.coe_neg,
     AddSubgroup.coe_inclusion, map_neg, AddMonoidHom.neg_apply, neg_neg]
 
-/-- **The normalization of the grading on a class of constant loops.** Let `ω` be a symplectic
-form on a compact boundaryless manifold `M`, `f` a Morse function on `M` and `c` a class that
-contains a constant loop. There is `ε₀ > 0` such that for `0 < ε ≤ ε₀` and the Hamiltonian
-`H t = ε f`, every solution `x` of `c` for `X_{H_t} = ω.hamiltonianVectorField (-H_t)` stays at a
-critical point `x 0` of `f`, and every capping of `x` that goes to the constant disc at `x 0`
-under `toDiscCappedOrbit` (one exists, by
+/-- **The normalization of the grading on the classes of constant loops.** Let `ω` be a symplectic
+form on a compact boundaryless manifold `M`, `G` a complex model of its tangent spaces, and `f` a
+Morse function on `M`. There is `ε₀ > 0` such that for `0 < ε ≤ ε₀` and the Hamiltonian
+`H t = ε f`, for all reference loops `R` and every class `c` that contains a constant loop, every
+solution `x` of `c` for `X_{H_t} = ω.hamiltonianVectorField (-H_t)` stays at a critical point
+`x 0` of `f`, and every capping of `x` that goes to the constant disc at `x 0` under
+`toDiscCappedOrbit` (one exists, by
 `SymplecticGeometry.Floer.LoopCappedOrbit.exists_toDiscCappedOrbit_eq_const`) gives a capped
 solution of grading the Morse index `ind_{x 0}(f)`. This is
 `SymplecticGeometry.Floer.DiscCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex`
 read through `SymplecticGeometry.Floer.LoopCappedOrbit.grading_toDiscCappedOrbit`; as there, the
-bound `ε₀` is for the multiples of the one Morse function `f`.
+bound `ε₀` is for the multiples of the one Morse function `f`, and it depends neither on `R` nor
+on `c`.
 
 Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the
 normalization of the grading. -/
-theorem exists_pos_forall_grading_const_eq_manifoldMorseIndex [CompactSpace M]
-    (hc : c.ContainsConst) {f : M → ℝ} (hf : IsMorse I f) :
+theorem exists_pos_forall_grading_const_eq_manifoldMorseIndex [CompactSpace M] (G : Type*)
+    [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
+    [Fact (finrank ℝ E = 2 * finrank ℂ G)] {f : M → ℝ} (hf : IsMorse I f) :
     ∃ ε₀ > (0 : ℝ), ∀ ε, 0 < ε → ε ≤ ε₀ →
       ∀ {H : ℝ → M → ℝ}
         (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent ((⊤ : ℕ∞) : WithTop ℕ∞)
           (fun p : ℝ × M ↦ (⟨p.2, ω.hamiltonianVectorField (-H p.1) p.2⟩ : TangentBundle I M)))
         (hH : ∀ t, ContMDiff I 𝓘(ℝ) 2 (H t)), (∀ t, H t = ε • f) →
-        ∀ x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
-          ZerothHomotopy.mk (periodicSolutionLoop x) = c},
+        ∀ (R : ReferenceLoops I ω) {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)}
+          (hc : c.ContainsConst)
+          (x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
+            ZerothHomotopy.mk (periodicSolutionLoop x) = c}),
           ∃ hx : ∀ t, x.val.val t = x.val.val 0, x.val.val 0 ∈ criticalPoints I f ∧
             ∀ β : CylinderClass (R.point c) (periodicSolutionLoop x.val),
               toDiscCappedOrbit hc ⟨x, β⟩ =
@@ -1280,16 +1283,10 @@ theorem exists_pos_forall_grading_const_eq_manifoldMorseIndex [CompactSpace M]
                     DiscClass.const hx⟩ →
                 grading hX hω hH (⟨x, β⟩ : LoopCappedOrbit R H c) =
                   manifoldMorseIndex I f (x.val.val 0) := by
-  let G := EuclideanSpace ℂ (Fin (finrank ℝ E / 2))
-  have : Fact (finrank ℝ E = 2 * finrank ℂ G) :=
-    ⟨hω.isNondegenerate.two_mul_finrank_euclideanSpace
-      (ZerothHomotopy.containsConst_iff.1 hc).choose⟩
   obtain ⟨ε₀, hε₀, hD⟩ := DiscCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex hω
     (-hω.isNondegenerate.chernHomologyHom G)
-    (fun y a ↦ by
-      rw [AddMonoidHom.neg_apply, hω.isNondegenerate.chernHomologyHom_hurewiczIntHom G, neg_neg])
-    hf
-  refine ⟨ε₀, hε₀, fun ε hε hεle H hX hH hHε x ↦ ?_⟩
+    (hω.isNondegenerate.neg_chernHomologyHom_hurewiczIntHom G) hf
+  refine ⟨ε₀, hε₀, fun ε hε hεle H hX hH hHε R c hc x ↦ ?_⟩
   obtain ⟨hx, hcrit, hgr⟩ := hD ε hε hεle hX hH hHε
     ⟨x.val.val, mem_contractiblePeriodicSolutions_of_mk_eq hc x.property⟩
   exact ⟨hx, hcrit, fun β hβ ↦ by rw [grading_toDiscCappedOrbit hX hω hH G hc, hβ, hgr]⟩

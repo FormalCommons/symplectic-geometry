@@ -639,10 +639,7 @@ noncomputable def cylinder : PLCell.{u} where
   isPseudomanifold c := by
     cases c with
     | interval s =>
-      have h := (X.isPseudomanifold s).orderedProdLex
-        (isPseudomanifold_simplex (V := (Finset.univ : Finset (Fin 2))) (k := 1) (by simp))
-      rw [simplex_univ] at h
-      exact h
+      exact (X.isPseudomanifold s).orderedProdLex (isPseudomanifold_top (Fintype.card_fin 2))
     | atZero s =>
       exact (X.isPseudomanifold s).orderedProdLex
         (isPseudomanifold_simplex (V := {(0 : Fin 2)}) rfl)
