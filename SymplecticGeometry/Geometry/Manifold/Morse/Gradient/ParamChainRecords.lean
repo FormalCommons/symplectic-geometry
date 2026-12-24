@@ -58,8 +58,8 @@ points where the piece breaks there, as `Flow.chain_snoc` prolongs a chain.
   the value of one of these points is the point of these orbits on that level. Inside, this is
   `Flow.eq_of_value_eq_of_chain_of_mem_stableSet_of_mem_unstableSet`, which says that such a
   broken trajectory with its two half-orbits meets the level at most once;
-  `SymplecticGeometry.BoxChainData.chainLevelPoints_eq_of_mem_pieceChains` is the same for a
-  chain of `BoxChainData.pieceChains`, whose entrance points follow from its exit points.
+  `SymplecticGeometry.BoxChainData.chainLevelPoints_eq_of_followsFlow` is the same for a
+  chain that follows the flow, whose entrance points follow from its exit points.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.chainLevelPoints_eq_of_mem_orbit`: for the chart
   `P` of the induction along a broken trajectory (`BoxChainData.IsGluingTower`), at the chain
   `P (0, s, v₀)` broken along the trajectory, the value of the chain at a level is the point of
@@ -73,8 +73,8 @@ points where the piece breaks there, as `Flow.chain_snoc` prolongs a chain.
   orbits of the chain) and
   `SymplecticGeometry.BoxChainData.mem_brokenTrajectorySpace_of_mem_chainOrbits` (any family of
   points of these orbits on the levels lies in that space).
-* `SymplecticGeometry.BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains`:
-  the same for a chain of `BoxChainData.pieceChains` that runs along a broken trajectory
+* `SymplecticGeometry.BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_runsAlongBroken`:
+  the same for a chain that follows the flow and runs along a broken trajectory
   (`SymplecticGeometry.BoxChainData.RunsAlongBroken`): its pieces of nonzero box parameter are
   pieces of their boxes and its pieces of box parameter `0` break at the critical point of
   their box, between its ends `xs'` and `ye'`: the critical point of the first box if the chain is
@@ -547,17 +547,16 @@ theorem chainLevelPoints_mem_brokenTrajectorySpace {c : Chains M n}
       (Ioo_subset_Icc_self i.property) (hlv i))
 
 /-- **The point on a level of a chain along a broken trajectory.** Let `c` be a chain through
-`n + 1` boxes along any piece sets (`BoxChainData.pieceChains`), so that each entrance point is the
-image under the flow of the previous exit point. Let its first point and its entrance point into
+`n + 1` boxes that follows the flow (`BoxChainData.FollowsFlow`), so that each entrance point is
+the image under the flow of the previous exit point. Let its first point and its entrance point into
 box `0` lie on the orbit of a point `z₀` that tends to `D.c 1` in forward time, its exit point
 from box `j < n` on the orbit of `x j`, which runs from `D.c (j + 1)` to
 `D.c (j + 2) ≠ D.c (j + 1)`, and its last exit point on the orbit of a point `zₙ` that comes from
 `D.c (n + 1)` in backward time. Then on a level `lv i` that is none of the values
 `f (D.c (j + 1))`, `j ≤ n`, the point of the chain at `i` is the point `m` of any of these orbits
 on that level. -/
-theorem chainLevelPoints_eq_of_mem_pieceChains
-    {P : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)} {I : Set ℝ}
-    {c : Chains M (n + 1)} (hc : c ∈ D.pieceChains P I (n + 1)) {z₀ zₙ : M} {x : ℕ → M}
+theorem chainLevelPoints_eq_of_followsFlow
+    {c : Chains M (n + 1)} (hT : D.FollowsFlow c) {z₀ zₙ : M} {x : ℕ → M}
     (hfst : c.1 ∈ (negGradientFlow g hf).orbit z₀)
     (hent₀ : (c.2.2 0).1 ∈ (negGradientFlow g hf).orbit z₀)
     (hexit : ∀ j : Fin n, (c.2.2 j.castSucc).2 ∈ (negGradientFlow g hf).orbit (x j))
@@ -575,7 +574,7 @@ theorem chainLevelPoints_eq_of_mem_pieceChains
   refine D.chainLevelPoints_eq_of_mem_orbit hfst hent₀ (fun j ↦ ?_) hexit hlast hz₀ hx hzₙ hcc
     hlv hm hfm
   -- The entrance point into box `j + 1` is the image under the flow of the exit point of box `j`.
-  rw [(D.followsFlow_of_mem_pieceChains hc).entrance_succ j]
+  rw [hT.entrance_succ j]
   exact Flow.isInvariant_orbit _ _ _ (hexit j)
 
 /-- **A chain with its broken ends at the critical points.** For a chain `c` through `n + 1`
@@ -702,26 +701,24 @@ theorem mem_chainOrbits_replaceEnds {bs be : Bool} {c : Chains M (n + 1)}
     · simpa [h, ht] using D.negGradientFlow_exit_mem_chainOrbits (D.replaceEnds bs be c) j t
   · exact h ▸ D.c_mem_chainOrbits _ j
 
-/-- **The orbits of a chain of `BoxChainData.pieceChains` between its ends.** Let `c` be a chain
-of `BoxChainData.pieceChains` that enters box `0` in the stable set of `D.c 1` if `bs`, and leaves
-its last box in the unstable set of `D.c (n + 1)` if `be`. Put `xs' = D.c 1` if `bs` and
-`xs' = xs` otherwise, and `ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise. Then a point of
-`BoxChainData.chainOrbits c` whose value lies strictly between `f ye'` and `f xs'` lies in the
-orbits of `D.replaceEnds bs be c`. A chain that runs along a broken trajectory
-(`BoxChainData.RunsAlongBroken`) satisfies both hypotheses, by
+/-- **The orbits of a chain that follows the flow between its ends.** Let `c` be a chain that
+follows the flow (`BoxChainData.FollowsFlow`), enters box `0` in the stable set of `D.c 1` if
+`bs`, and leaves its last box in the unstable set of `D.c (n + 1)` if `be`. Put `xs' = D.c 1`
+if `bs` and `xs' = xs` otherwise, and `ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise.
+Then a point of `BoxChainData.chainOrbits c` whose value lies strictly between `f ye'` and
+`f xs'` lies in the orbits of `D.replaceEnds bs be c`. A chain that runs along a broken
+trajectory (`BoxChainData.RunsAlongBroken`) satisfies the last two hypotheses, by
 `BoxChainData.RunsAlongBroken.entrance_zero_mem_stableSet` and
 `BoxChainData.RunsAlongBroken.exit_last_mem_unstableSet`. -/
-theorem mem_chainOrbits_replaceEnds_of_mem_pieceChains
-    {P : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)} {I : Set ℝ}
-    {c : Chains M (n + 1)} (hc : c ∈ D.pieceChains P I (n + 1)) {bs be : Bool}
+theorem mem_chainOrbits_replaceEnds_of_followsFlow
+    {c : Chains M (n + 1)} (hT : D.FollowsFlow c) {bs be : Bool}
     (hent : bs = true → (c.2.2 0).1 ∈ (negGradientFlow g hf).stableSet (D.c 1))
     (hexit : be = true → (c.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).unstableSet (D.c (n + 1)))
     {xs ye m : M} (hm : m ∈ D.chainOrbits c)
     (hfm : f m ∈ Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))) :
     m ∈ D.chainOrbits (D.replaceEnds bs be c) := by
-  refine D.mem_chainOrbits_replaceEnds (fun h ↦ ((D.followsFlow_of_mem_pieceChains hc)
-      |>.entrance_zero_mem_iff (Flow.isInvariant_stableSet _ _)).1 (hent h)) hent hexit hm
-    (fun h ↦ ?_) (fun h ↦ ?_)
+  refine D.mem_chainOrbits_replaceEnds (fun h ↦ (hT.entrance_zero_mem_iff
+      (Flow.isInvariant_stableSet _ _)).1 (hent h)) hent hexit hm (fun h ↦ ?_) (fun h ↦ ?_)
   · simpa [h] using hfm.2
   · simpa [h] using hfm.1
 
@@ -787,8 +784,8 @@ theorem exists_negGradientFlow_fst_eq_snd_replaceEnds (hΦ : D.ReadsFlow) {c : C
 
 Its ends are `xs' = D.c 1` if `bs` and `xs' = xs` otherwise, and `ye' = D.c (n + 1)` if `be` and
 `ye' = ye` otherwise. Under the further hypotheses of
-`BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains` (among them, that
-the chain is one of `BoxChainData.pieceChains`, that its boxes sit at critical points and that
+`BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_runsAlongBroken` (among them, that
+the chain follows the flow, that its boxes sit at critical points and that
 `xs' ≠ ye'`), its points on the levels between `f ye'` and `f xs'` lie in the space of broken
 trajectories from `xs'` to `ye'`. -/
 structure RunsAlongBroken (c : Chains M (n + 1)) (bs be : Bool) (xs ye : M) : Prop where
@@ -879,16 +876,15 @@ theorem RunsAlongBroken.replaceEnds_spec {c : Chains M (n + 1)} {bs be : Bool} {
     D.chainEnd_replaceEnds_mem_stableSet hcritₙ bs hrun.exit_last_mem_stableSet⟩
 
 /-- **The orbits of a chain meet every regular level between its ends.** Let `c` be a chain
-through `n + 1` boxes along any piece sets (`BoxChainData.pieceChains`), whose boxes sit at
+through `n + 1` boxes that follows the flow (`BoxChainData.FollowsFlow`), whose boxes sit at
 critical points `D.c (j + 1)`, and which runs along a broken trajectory between its ends
 (`BoxChainData.RunsAlongBroken`): `xs' = D.c 1` if `bs` and `xs' = xs` otherwise, and
 `ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise. Then every level `v` in `[f ye', f xs']`
 that is not a critical value of `f` contains a point of `BoxChainData.chainOrbits c`. Unlike
-`BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains`, this needs no
+`BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_runsAlongBroken`, this needs no
 `xs' ≠ ye'`. -/
-theorem exists_mem_chainOrbits_apply_eq_of_mem_pieceChains (hΦ : D.ReadsFlow)
-    {P : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)} {I : Set ℝ}
-    {c : Chains M (n + 1)} (hc : c ∈ D.pieceChains P I (n + 1))
+theorem exists_mem_chainOrbits_apply_eq_of_runsAlongBroken (hΦ : D.ReadsFlow)
+    {c : Chains M (n + 1)} (hT : D.FollowsFlow c)
     (hcrit : ∀ j : Fin (n + 1), D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
     {bs be : Bool} {xs ye : M} (hrun : D.RunsAlongBroken c bs be xs ye) {v : ℝ}
     (hv : v ∈ Icc (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)))
@@ -899,21 +895,20 @@ theorem exists_mem_chainOrbits_apply_eq_of_mem_pieceChains (hΦ : D.ReadsFlow)
   have hcrit₁ : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit 0
   have hcritₙ : D.c (n + 1) ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit (Fin.last n)
   obtain ⟨hĉT, hĉpiece, hĉp, hĉr⟩ :=
-    hrun.replaceEnds_spec hΦ (D.followsFlow_of_mem_pieceChains hc) hcrit₁ hcritₙ
+    hrun.replaceEnds_spec hΦ hT hcrit₁ hcritₙ
   obtain ⟨m, hm, hfm⟩ :=
     D.exists_mem_chainOrbits_apply_eq hĉT (fun j ↦ hcrit j) hĉpiece hĉp hĉr hv hvc
   exact ⟨m, D.chainOrbits_replaceEnds_subset hcrit₁ hcritₙ bs be c hm, hfm⟩
 
 /-- **The record of a chain lies on the orbits of the chain with replaced ends.** Let `c` be a
-chain through `n + 1` boxes along any piece sets (`BoxChainData.pieceChains`), whose boxes sit at
+chain through `n + 1` boxes that follows the flow (`BoxChainData.FollowsFlow`), whose boxes sit at
 critical points, and which runs along a broken trajectory between its ends
 (`BoxChainData.RunsAlongBroken`): `xs' = D.c 1` if `bs` and `xs' = xs` otherwise, and
 `ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise. On a level `lv i` strictly between `f ye'`
 and `f xs'` that is not a critical value of `f`, the point of `c` lies on the orbits of
 `D.replaceEnds bs be c` and on the level `lv i`. -/
 theorem chainLevelPoints_mem_chainOrbits_replaceEnds (hΦ : D.ReadsFlow)
-    {P : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)} {I : Set ℝ}
-    {c : Chains M (n + 1)} (hc : c ∈ D.pieceChains P I (n + 1))
+    {c : Chains M (n + 1)} (hT : D.FollowsFlow c)
     (hcrit : ∀ j : Fin (n + 1), D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
     {bs be : Bool} {xs ye : M} (hrun : D.RunsAlongBroken c bs be xs ye)
     {i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))}
@@ -924,14 +919,14 @@ theorem chainLevelPoints_mem_chainOrbits_replaceEnds (hΦ : D.ReadsFlow)
         lv i := by
   obtain ⟨hmem, hfw⟩ := D.chainLevelPoints_spec (a := f (cond be (D.c (n + 1)) ye))
     (b := f (cond bs (D.c 1) xs)) (i := i)
-    (D.exists_mem_chainOrbits_apply_eq_of_mem_pieceChains hΦ hc hcrit hrun
+    (D.exists_mem_chainOrbits_apply_eq_of_runsAlongBroken hΦ hT hcrit hrun
       (Ioo_subset_Icc_self i.property) hi)
-  exact ⟨D.mem_chainOrbits_replaceEnds_of_mem_pieceChains hc
+  exact ⟨D.mem_chainOrbits_replaceEnds_of_followsFlow hT
     hrun.entrance_zero_mem_stableSet hrun.exit_last_mem_unstableSet hmem
     (by rw [hfw]; exact i.property), hfw⟩
 
 /-- **The points of a chain on the levels between its ends record a broken trajectory.** Let `c`
-be a chain through `n + 1` boxes along any piece sets (`BoxChainData.pieceChains`), whose boxes sit
+be a chain through `n + 1` boxes that follows the flow (`BoxChainData.FollowsFlow`), whose boxes sit
 at critical points `D.c (j + 1)`, and which runs along a broken trajectory between its ends
 (`BoxChainData.RunsAlongBroken`): `xs' = D.c 1` if `bs` and `xs' = xs` otherwise, and
 `ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise. If `xs' ≠ ye'`, and if no level of `lv`
@@ -939,9 +934,8 @@ strictly between `f ye'` and `f xs'` is a critical value of `f`, then the points
 levels lie in the space of broken trajectories from `xs'` to `ye'`. The maps `Φ j` must read the
 flow in their boxes (`BoxChainData.ReadsFlow`), so that a piece of nonzero parameter runs along
 one orbit. -/
-theorem chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains (hΦ : D.ReadsFlow)
-    {P : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)} {I : Set ℝ}
-    {c : Chains M (n + 1)} (hc : c ∈ D.pieceChains P I (n + 1))
+theorem chainLevelPoints_mem_brokenTrajectorySpace_of_runsAlongBroken (hΦ : D.ReadsFlow)
+    {c : Chains M (n + 1)} (hT : D.FollowsFlow c)
     (hcrit : ∀ j : Fin (n + 1), D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
     {bs be : Bool} {xs ye : M} (hrun : D.RunsAlongBroken c bs be xs ye)
     (hne : cond bs (D.c 1) xs ≠ cond be (D.c (n + 1)) ye)
@@ -950,10 +944,10 @@ theorem chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains (hΦ : D.R
     D.chainLevelPoints c lv (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ∈
       (negGradientFlow g hf).brokenTrajectorySpace f lv (cond bs (D.c 1) xs)
         (cond be (D.c (n + 1)) ye) := by
-  obtain ⟨hĉT, hĉpiece, hĉp, hĉr⟩ := hrun.replaceEnds_spec hΦ (D.followsFlow_of_mem_pieceChains hc)
+  obtain ⟨hĉT, hĉpiece, hĉp, hĉr⟩ := hrun.replaceEnds_spec hΦ hT
     (by simpa using hcrit 0) (by simpa using hcrit (Fin.last n))
   refine D.mem_brokenTrajectorySpace_of_mem_chainOrbits hĉT (fun j ↦ hcrit j) hĉpiece hĉp hĉr hne
-    hlv fun i ↦ D.chainLevelPoints_mem_chainOrbits_replaceEnds hΦ hc hcrit hrun (hlv i)
+    hlv fun i ↦ D.chainLevelPoints_mem_chainOrbits_replaceEnds hΦ hT hcrit hrun (hlv i)
 
 end ReadsFlow
 
@@ -1009,8 +1003,9 @@ theorem IsGluingTower.chainLevelPoints_eq_of_mem_orbit
   have hc := ht.isGluingChart.isParamChart.mem_paramChains _ hq
   -- The data with the fields of the tower has the critical points `D.c` of `D`, so its points of
   -- the chain on the levels are those of `D`.
-  exact BoxChainData.chainLevelPoints_eq_of_mem_pieceChains
-    ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf) hc
+  exact BoxChainData.chainLevelPoints_eq_of_followsFlow
+    ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf)
+    (BoxChainData.followsFlow_of_mem_pieceChains _ hc)
     (z₀ := (D.B 0).read (y₀, 0)) (zₙ := (D.B n).read (0, v₀)) (x := x)
     ((Flow.mem_orbit_iff _).2 ⟨t, hfst.symm⟩) (hent₀ ▸ Flow.mem_orbit_self _ _)
     (fun j ↦ by
@@ -1169,9 +1164,11 @@ theorem IsGluingTower.chainLevelPoints_mem_brokenTrajectorySpace
         (f (cond bs (D.c 1) xs)) ∈
       (negGradientFlow g hf).brokenTrajectorySpace f lv (cond bs (D.c 1) xs)
         (cond be (D.c (n + 1)) ye) :=
-  BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains
+  BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_runsAlongBroken
     ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf) (hΦ.of_le ht.r_le)
-    (ht.mem_paramChains_and_runsAlongBroken he q).1 (fun j ↦ hcrit j (by omega))
+    (BoxChainData.followsFlow_of_mem_pieceChains _
+      (ht.mem_paramChains_and_runsAlongBroken he q).1)
+    (fun j ↦ hcrit j (by omega))
     (ht.mem_paramChains_and_runsAlongBroken he q).2 hne hlv
 
 end GluingTower
