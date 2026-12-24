@@ -329,7 +329,7 @@ theorem sheafRestrictInvariantPushforwardHom_def :
 
 /-- Followed by the inclusion of the invariant sections, `sheafRestrictInvariantPushforwardHom`
 is `sheafRestrictInvariantPushforwardToPushforward`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem sheafRestrictInvariantPushforwardHom_comp_invariantPushforwardι :
     e.sheafRestrictInvariantPushforwardHom q hq U ≫
         (e.restrict _ (mapsTo_map_obj q hq U)).invariantPushforwardι
