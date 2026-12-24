@@ -110,7 +110,7 @@ private theorem continuousAt_sectionInChart_spherePerturbation (α : A) :
       (mem_chart_source E (γ 0)))).comp hγ).congr (Eventually.of_forall fun τ ↦ ?_)
     exact congrArg (T (γ τ) ∘L ·)
       (DomainDependentHomSection.tangentHom_ofContMDiffTangentBundle _ _ (z, γ τ))
-  -- The family of linear maps `e ↦ G e (γ τ)`, continuous at `0`.
+  -- The family of linear maps `e ↦ G e (γ τ)`, continuous at `0` on each vector.
   let c : ℝ → α.val.2.E →ₗ[ℝ] ℂ →L[ℝ] E := fun τ ↦
     { toFun := fun e ↦ G e (γ τ)
       map_add' := fun e e' ↦ ContinuousLinearMap.ext fun u ↦ by
@@ -161,7 +161,7 @@ private theorem continuousAt_sectionInChart_segmentSphereTerm (α : A) :
     ⟨(⟨a, hvs⟩ : x.domain.segmentSet (x.start α) (x.stop α)), z⟩
   have hγd : MDifferentiableAt 𝓘(ℝ) I γ 0 :=
     (v.isSmoothFamily_sphere.contMDiff_apply_left ⟨⟨a, ha⟩, z⟩).mdifferentiableAt (by simp)
-  -- The family of linear maps `f ↦ T (γ τ) ∘ markTerm f`, continuous at `0`.
+  -- The family of linear maps `f ↦ T (γ τ) ∘ markTerm f`, continuous at `0` on each vector.
   let c : ℝ → α.val.2.E →ₗ[ℝ] ℂ →L[ℝ] E := fun τ ↦
     { toFun := fun f ↦ T (γ τ) ∘L
         x.markTerm w α f (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) pz (γ τ)

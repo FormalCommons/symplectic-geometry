@@ -161,9 +161,10 @@ continuous at `x`. -/
 theorem _root_.ContinuousAt.linearMap_apply [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E]
     {X : Type*} [TopologicalSpace X] {L : X → E →ₗ[𝕜] G} {e : X → E} {x : X}
     (hL : ∀ f, ContinuousAt (fun t ↦ L t f) x) (he : ContinuousAt e x) :
-    ContinuousAt (fun t ↦ L t (e t)) x :=
-  (continuousAt_clm_apply (f := fun t ↦ LinearMap.toContinuousLinearMap (L t)) |>.2 hL).clm_apply
-    he
+    ContinuousAt (fun t ↦ L t (e t)) x := by
+  have hc : ContinuousAt (fun t ↦ LinearMap.toContinuousLinearMap (L t)) x :=
+    continuousAt_clm_apply.2 fun f ↦ by simpa only [LinearMap.coe_toContinuousLinearMap'] using hL f
+  simpa only [LinearMap.coe_toContinuousLinearMap'] using hc.clm_apply he
 
 /-- **The product rule for a family of linear maps on a finite-dimensional space, applied to a
 family of vectors.** Let `L t` be linear maps on a finite-dimensional space such that
