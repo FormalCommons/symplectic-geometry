@@ -394,10 +394,10 @@ private theorem exists_contDiffOn_normalVector_covector
     rw [hΦ, ← h.equiv_domChart_extend_apply hy, heE]
   have hDy : D (e y) = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ (ι y) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y (Y y)) := by
     have := h.mfderiv_extend_mfderiv_apply (by simp) hy (Y y)
-    rw [← hΦ, heE, mfderiv_eq_fderiv] at this
+    rw [← hΦ, heE, mfderiv_eq_fderiv'] at this
     rw [this]
     simp only [D, e.left_inv hy]
-    -- `NormedSpace.fromTangentSpace` is the identity of `E`, by definition.
+    -- `L` is the local name, from `set` above, of `h.equiv`.
     rfl
   have hJy (u : TangentSpace 𝓘(ℝ, E) (ι y)) :
       Jc (Φ (ι y)) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ (ι y) u) =

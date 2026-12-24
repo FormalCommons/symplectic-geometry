@@ -10,6 +10,7 @@ public import SymplecticGeometry.Analysis.Complex.Pi
 public import SymplecticGeometry.Geometry.Manifold.Complex.OfIntegrable
 import SymplecticGeometry.Geometry.Manifold.Complex.Complexification
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Manifold.ContMDiff.RestrictScalars
 
@@ -108,9 +109,7 @@ theorem _root_.ContMDiffOn.exists_complexification_partialDiffeomorph_symm_comp_
         mfderiv 𝓘(ℝ, E) 𝓘(ℝ, G) Ψ.symm (e (Φ z))
           (mfderiv 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, E) (e ∘ Φ) z u') := by
       refine Eq.trans ?_ (mfderiv_comp_apply z (Ψ.symm.mdifferentiableAt hn hz.2) hd u')
-      rw [mfderiv_eq_fderiv]
-      -- `NormedSpace.fromTangentSpace` is the identity of `ι → ℂ` and of `G`, by definition.
-      rfl
+      exact (mfderiv_eq_fderiv_apply _ _ _).symm
     have hi := hP.mfderiv_apply_commute u
     rw [ofComplexManifold_apply] at hi
     rw [hf, hf, hi]
