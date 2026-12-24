@@ -395,7 +395,7 @@ carries the trivial raw cap of the constant loop to a raw cap of `x`
 (`TauCeti.Floer.RawCap.transportAlong`); `w` goes to its disc class. Cylinders of one class give
 one disc class, by `TauCeti.Floer.RawCap.hurewiczIntHom_transportAlong_toLoopHomotopy_vsub`. -/
 def ofCylinderClass (β : CylinderClass (ContinuousMap.const (AddCircle (1 : ℝ)) m)
-    (periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩)) :
+    (periodicSolutionLoop (Set.inclusion contractiblePeriodicSolutions_subset x))) :
     DiscClass x :=
   CylinderClass.lift (fun w ↦ mk (RawCap.transportAlong
       (w.toLoopHomotopy (Path.toAddCircle_refl m) (toAddCircle_orbitLoop x)) (𝟙 _)))
@@ -407,7 +407,7 @@ def ofCylinderClass (β : CylinderClass (ContinuousMap.const (AddCircle (1 : ℝ
 `w`. -/
 @[simp]
 theorem ofCylinderClass_mk (w : ContinuousMap.Homotopy (ContinuousMap.const (AddCircle (1 : ℝ)) m)
-    (periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩)) :
+    (periodicSolutionLoop (Set.inclusion contractiblePeriodicSolutions_subset x))) :
     ofCylinderClass (CylinderClass.mk w) = mk (RawCap.transportAlong
       (w.toLoopHomotopy (Path.toAddCircle_refl m) (toAddCircle_orbitLoop x)) (𝟙 _)) :=
   CylinderClass.lift_mk _ _ w
@@ -418,7 +418,7 @@ of the classes**, read as a spherical class
 @[simp]
 theorem ofCylinderClass_vsub_ofCylinderClass
     (β' β : CylinderClass (ContinuousMap.const (AddCircle (1 : ℝ)) m)
-      (periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩)) :
+      (periodicSolutionLoop (Set.inclusion contractiblePeriodicSolutions_subset x))) :
     ofCylinderClass β' -ᵥ ofCylinderClass β =
       AddSubgroup.inclusion (torusClasses_const_le_sphericalClasses m) (β' -ᵥ β) := by
   induction β' using CylinderClass.ind with | h w' =>
@@ -435,7 +435,7 @@ spherical class. -/
 theorem ofCylinderClass_vadd
     (k : torusClasses (ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m)))
     (β : CylinderClass (ContinuousMap.const (AddCircle (1 : ℝ)) m)
-      (periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩)) :
+      (periodicSolutionLoop (Set.inclusion contractiblePeriodicSolutions_subset x))) :
     ofCylinderClass (k +ᵥ β) =
       AddSubgroup.inclusion (torusClasses_const_le_sphericalClasses m) k +ᵥ
         ofCylinderClass β := by
@@ -457,7 +457,7 @@ theorem ofCylinderClass_surjective
     (htorus : torusClasses (ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m)) =
       sphericalClasses M 1)
     [Nonempty (CylinderClass (ContinuousMap.const (AddCircle (1 : ℝ)) m)
-      (periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩))] :
+      (periodicSolutionLoop (Set.inclusion contractiblePeriodicSolutions_subset x)))] :
     Function.Surjective (ofCylinderClass (x := x) (m := m)) := by
   intro q
   obtain ⟨β⟩ := ‹Nonempty (CylinderClass _ _)›
@@ -473,7 +473,7 @@ theorem ofCylinderClass_bijective
     (htorus : torusClasses (ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m)) =
       sphericalClasses M 1)
     [Nonempty (CylinderClass (ContinuousMap.const (AddCircle (1 : ℝ)) m)
-      (periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩))] :
+      (periodicSolutionLoop (Set.inclusion contractiblePeriodicSolutions_subset x)))] :
     Function.Bijective (ofCylinderClass (x := x) (m := m)) :=
   ⟨ofCylinderClass_injective, ofCylinderClass_surjective htorus⟩
 
@@ -582,10 +582,10 @@ def solution (p : DiscCappedOrbit ω H) :
 theorem coe_solution (p : DiscCappedOrbit ω H) : (p.solution : ℝ → M) = p.1 :=
   (rfl)
 
-/-- The solution of a capped orbit is its orbit, as an element of the set of all `1`-periodic
-solutions. -/
+/-- The solution of a capped orbit is the image of its orbit under the inclusion of the
+contractible `1`-periodic solutions into all `1`-periodic solutions. -/
 theorem solution_def (p : DiscCappedOrbit ω H) :
-    p.solution = ⟨p.1.val, contractiblePeriodicSolutions_subset p.1.property⟩ :=
+    p.solution = Set.inclusion contractiblePeriodicSolutions_subset p.1 :=
   (rfl)
 
 /-- Translating a capped orbit by a spherical class does not change its solution. -/

@@ -40,6 +40,8 @@ identity `Remodel Ψ Y → Y` applies `e.symm` to the first component of a tange
 * `SymplecticGeometry.NodalCurveFamily.remodel_proj`, `remodel_incl`, `remodel_smoothLocus`,
   `remodel_nodes`, `remodel_fibre`: the projection, the inclusion, the smooth locus, the nodes and
   the fibres are those of `F`.
+* `SymplecticGeometry.NodalCurveFamily.isNodeChart_remodel`: a node chart of `F` is a node chart
+  of `F.remodel Φ Ψ`, with its first coordinate read in `Remodel Φ B`.
 * `SymplecticGeometry.NodalCurveFamily.remodel_verticalSpace`,
   `SymplecticGeometry.NodalCurveFamily.mem_remodel_verticalSpace_iff`: a tangent vector is
   vertical for the new family exactly when its image under the derivative of the identity
@@ -149,8 +151,9 @@ private theorem coe_verticalSpaceEquiv_symm_apply (y : Remodel Ψ Y)
     (LinearEquiv.ofEq _ _ (ker_mfderiv_comp_remodel F Φ Ψ y) v)
 
 /-- A node chart of `F` is a node chart of the family on the new models, once its first
-coordinate is read in `Remodel Φ B`. -/
-private theorem isNodeChart_remodel {x : X} {U : Set X} {V : Set B} {t : B → ℂ}
+coordinate is read in `Remodel Φ B`, stated with the data of `remodel` before it is defined
+(`isNodeChart_remodel` states it with those of `F.remodel Φ Ψ`). -/
+private theorem isNodeChart_remodel_aux {x : X} {U : Set X} {V : Set B} {t : B → ℂ}
     {φ : X → B × ℂ × ℂ} (h : IsNodeChart I F.proj F.incl F.verticalStructure x U V t φ) :
     IsNodeChart I' (remodelHomeomorph Φ B ∘ F.proj) (F.incl ∘ (remodelHomeomorph Ψ Y).symm)
       (fun y ↦ (F.verticalStructure ((remodelDiffeomorph Ψ Y).symm y)).transport
@@ -257,7 +260,7 @@ def remodel [I'.Boundaryless] : NodalCurveFamily I' (Remodel Φ B) X (Remodel Ψ
   exists_nodeChart x hx := by
     rw [(remodelHomeomorph Ψ Y).symm.surjective.range_comp] at hx
     obtain ⟨U, V, t, φ, h⟩ := F.exists_nodeChart x hx
-    exact ⟨_, _, _, _, F.isNodeChart_remodel Φ Ψ h⟩
+    exact ⟨_, _, _, _, F.isNodeChart_remodel_aux Φ Ψ h⟩
 
 section API
 
@@ -270,6 +273,17 @@ theorem remodel_proj : (F.remodel Φ Ψ).proj = remodelHomeomorph Φ B ∘ F.pro
 @[simp]
 theorem remodel_incl : (F.remodel Φ Ψ).incl = F.incl ∘ (remodelHomeomorph Ψ Y).symm :=
   (rfl)
+
+/-- **Node charts move to the new models.** A node chart `φ` of `F` at `x`, over `V` with gluing
+parameter `t`, is a node chart of `F.remodel Φ Ψ` at `x` once its first coordinate is read in
+`Remodel Φ B`: it lies over the preimage of `V` in `Remodel Φ B`, with the gluing parameter `t`
+read on `Remodel Φ B`. -/
+theorem isNodeChart_remodel {x : X} {U : Set X} {V : Set B} {t : B → ℂ}
+    {φ : X → B × ℂ × ℂ} (h : IsNodeChart I F.proj F.incl F.verticalStructure x U V t φ) :
+    IsNodeChart I' (F.remodel Φ Ψ).proj (F.remodel Φ Ψ).incl (F.remodel Φ Ψ).verticalStructure
+      x U ((remodelHomeomorph Φ B).symm ⁻¹' V) (t ∘ (remodelHomeomorph Φ B).symm)
+      (Prod.map (remodelHomeomorph Φ B) id ∘ φ) :=
+  F.isNodeChart_remodel_aux Φ Ψ h
 
 /-- The smooth locus of the family on the new models is that of `F`. -/
 @[simp]
