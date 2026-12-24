@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineVariation
 
 /-!
 # The structure of a flow line along a variation of a thickened Floer trajectory
@@ -33,13 +32,6 @@ every cylinder `i` and every time `s₀`; on a sphere `a` they are used with
   cylinder. It is the chain rule, `Floer.JHSimplex.hasFDerivWithinAt_flowStructure` composed with
   `τ ↦ v.χ τ i`, which stays in the simplex. `deriv_toEndomorphism_J_flowLine` gives the
   derivative itself.
-* `Floer.ThickenedTrajectory.Variation.eventually_flowStructureDeriv_eq_zero_atTop`,
-  `Floer.ThickenedTrajectory.Variation.eventually_flowStructureDeriv_eq_zero_atBot`: this
-  derivative is `0` for `s₀` (respectively `-s₀`) large, uniformly in the point of `M`. The flow
-  lines of a variation keep their vertices, so near `τ = 0` and for `|s₀|` large the structure
-  along them is that of the end (or start) vertex, and has derivative `0` in `τ`
-  (`Floer.JHSimplex.eventually_hasFDerivAt_toEndomorphism_J_atTop`, and its version at `-∞`);
-  the claim follows by uniqueness of the derivative.
 * `Floer.ThickenedTrajectory.Variation.contDiffAt_almostComplexInChartAt_J_flowLine`: the family
   `(τ, y) ↦ σ.J ((v.flowLine τ i).curve s₀)` at `y`, read in the chart at `q`
   (`TauCeti.Floer.almostComplexInChartAt`), is smooth at every point of `ℝ` times the target of
@@ -114,36 +106,6 @@ theorem deriv_toEndomorphism_J_flowLine (i : Fin (x.domain.length + 1)) (s₀ : 
     deriv (fun τ ↦ (σ.J ((v.flowLine τ i).curve s₀)).toEndomorphism y) 0 =
       σ.flowStructureDeriv s₀ y (x.flowLine i 0) (deriv v.χ 0 i) :=
   (v.hasDerivAt_toEndomorphism_J_flowLine i s₀ y).deriv
-
-/-- **The derivative of the structure of a flow line along a variation vanishes near `+∞`.** For
-`s₀` large, the derivative at `τ = 0` of the structure at `y` of the point at time `s₀` of the
-flow line of the cylinder `i` is `0`, for every `y`. -/
-theorem eventually_flowStructureDeriv_eq_zero_atTop (i : Fin (x.domain.length + 1)) :
-    ∀ᶠ s₀ in Filter.atTop, ∀ y : M,
-      σ.flowStructureDeriv s₀ y (x.flowLine i 0) (deriv v.χ 0 i) = 0 := by
-  filter_upwards [σ.eventually_hasFDerivAt_toEndomorphism_J_atTop (ℓ := fun τ ↦ v.flowLine τ i)
-    (τ₀ := 0) (v.contDiff_flowLine_apply_zero i).continuous.continuousAt
-    (Filter.Eventually.of_forall fun τ ↦ by rw [endVertex_flowLine, endVertex_flowLine])]
-    with s₀ hs y
-  have h := (v.hasDerivAt_toEndomorphism_J_flowLine i s₀ y).unique (hs y).hasDerivAt
-  rw [zero_apply] at h
-  -- `h` is an equality in the tangent space at `y`, which is `E` by definition.
-  exact h
-
-/-- **The derivative of the structure of a flow line along a variation vanishes near `-∞`.** For
-`-s₀` large, the derivative at `τ = 0` of the structure at `y` of the point at time `s₀` of the
-flow line of the cylinder `i` is `0`, for every `y`. -/
-theorem eventually_flowStructureDeriv_eq_zero_atBot (i : Fin (x.domain.length + 1)) :
-    ∀ᶠ s₀ in Filter.atBot, ∀ y : M,
-      σ.flowStructureDeriv s₀ y (x.flowLine i 0) (deriv v.χ 0 i) = 0 := by
-  filter_upwards [σ.eventually_hasFDerivAt_toEndomorphism_J_atBot (ℓ := fun τ ↦ v.flowLine τ i)
-    (τ₀ := 0) (v.contDiff_flowLine_apply_zero i).continuous.continuousAt
-    (Filter.Eventually.of_forall fun τ ↦ by rw [startVertex_flowLine, startVertex_flowLine])]
-    with s₀ hs y
-  have h := (v.hasDerivAt_toEndomorphism_J_flowLine i s₀ y).unique (hs y).hasDerivAt
-  rw [zero_apply] at h
-  -- `h` is an equality in the tangent space at `y`, which is `E` by definition.
-  exact h
 
 /-- **Joint smoothness of the structure of a flow line along a variation, in a chart.** The
 family `(τ, y) ↦ σ.J ((v.flowLine τ i).curve s₀)` at `y`, read in the chart at `q₀`, is smooth at

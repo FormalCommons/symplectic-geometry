@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.DualLine
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Equiv
 public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
+import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Assoc
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CrossAt
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear
@@ -758,7 +759,7 @@ monoidal product, where the currying of internal homs starts. -/
 def baseChangeOrientationModuleCrossIso :
     ModuleCat.of k (k ⊗[ℤ] orientationModule E) ⊗ ModuleCat.of k (k ⊗[ℤ] orientationModule F) ≅
       ModuleCat.of k (k ⊗[ℤ] orientationModule (E × F)) :=
-  (baseChangeOrientationModuleCrossEquiv k E F).toModuleIso
+  (baseChangeOrientationModuleCrossEquiv k E F).toModuleIsoOfTensor
 
 variable (k E F) in
 /-- The forward map of `baseChangeOrientationModuleCrossIso` is the cross identification
@@ -767,7 +768,7 @@ variable (k E F) in
 theorem baseChangeOrientationModuleCrossIso_hom_hom :
     (baseChangeOrientationModuleCrossIso k E F).hom.hom =
       (baseChangeOrientationModuleCrossEquiv k E F).toLinearMap :=
-  (rfl)
+  LinearEquiv.toModuleIsoOfTensor_hom_hom _
 
 variable (k E F) in
 /-- The inverse map of `baseChangeOrientationModuleCrossIso` is the inverse of the cross
@@ -776,7 +777,7 @@ identification `TauCeti.baseChangeOrientationModuleCrossEquiv`. -/
 theorem baseChangeOrientationModuleCrossIso_inv_hom :
     (baseChangeOrientationModuleCrossIso k E F).inv.hom =
       (baseChangeOrientationModuleCrossEquiv k E F).symm.toLinearMap :=
-  (rfl)
+  LinearEquiv.toModuleIsoOfTensor_inv_hom _
 
 end TauCeti
 
