@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Basic
 public import TauCeti.Geometry.Convex.ConvexSpace.Topology
 import SymplecticGeometry.Data.Finset.Image
+import SymplecticGeometry.Topology.PL.Triangulation.StdSimplex
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Defs
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
 
@@ -26,9 +27,9 @@ closed stratum of `V` when its weights are supported in `V`
 
 An equivalence `e : ι ≃ κ` gives an isomorphism of these cells
 (`SymplecticGeometry.PLCell.stdSimplexCongr`): on points it pushes the weights forward along `e`
-(Tau Ceti's `Equiv.stdSimplexHomeomorph`), which in barycentric coordinates is the map of
-vertices `e`, hence piecewise linear (`OrderedTriangulation.isPLMap_of_mapDomain`); on indices it
-takes the image under `e`. The isomorphism need not keep the orders of `ι` and `κ`; an order
+(`SymplecticGeometry.OrderedTriangulation.PLHomeomorph.stdSimplexCongr`, in
+`SymplecticGeometry/Topology/PL/Triangulation/StdSimplex.lean`); on indices it takes the image
+under `e`. The isomorphism need not keep the orders of `ι` and `κ`; an order
 isomorphism `e : ι ≃o κ` gives one through `e.toEquiv`.
 
 The faces of the triangulation of `stdSimplex ι`, the full complex on `ι`, are the nonempty
@@ -235,16 +236,9 @@ variable {κ : Type u} [LinearOrder κ] [Fintype κ] [Nonempty κ]
 a point goes to the point with its weights pushed forward along `e`, and a nonempty set of
 vertices goes to its image under `e`. -/
 def stdSimplexCongr (e : ι ≃ κ) : stdSimplex ι ⟶ stdSimplex κ where
-  toPLHomeomorph :=
-    { toHomeomorph := e.stdSimplexHomeomorph
-      -- In barycentric coordinates, the map pushes the weights forward along `e`.
-      isPLMap := OrderedTriangulation.isPLMap_of_mapDomain e fun y => by
-        refine (OrderedTriangulation.coe_stdSimplex_e_symm_apply _).trans ?_
-        rw [Equiv.coe_stdSimplexHomeomorph, Convexity.StdSimplex.weights_map]
-        -- The triangulation of `stdSimplex ι` is `OrderedTriangulation.stdSimplex ι` by
-        -- definition (`stdSimplex_triangulation`); it cannot be rewritten, since it occurs in the
-        -- type of `y`.
-        exact congrArg _ (OrderedTriangulation.weights_stdSimplex_e_apply y) }
+  -- The triangulation of `stdSimplex ι` is `OrderedTriangulation.stdSimplex ι` by definition
+  -- (`stdSimplex_triangulation`).
+  toPLHomeomorph := OrderedTriangulation.PLHomeomorph.stdSimplexCongr e
   -- On indices, the order isomorphism of finite sets along `e`, restricted to nonempty ones.
   idxIso :=
     { toEquiv := e.finsetCongrOrderIso.toEquiv.subtypeEquiv fun _ => by
@@ -254,7 +248,7 @@ def stdSimplexCongr (e : ι ≃ κ) : stdSimplex ι ⟶ stdSimplex κ where
       map_rel_iff' := Subtype.coe_le_coe.symm.trans
         (e.finsetCongrOrderIso.le_iff_le.trans Subtype.coe_le_coe) }
   stratum_apply' x := Subtype.ext <| by
-    rw [OrderedTriangulation.PLHomeomorph.coe_mk, Equiv.coe_stdSimplexHomeomorph,
+    rw [OrderedTriangulation.PLHomeomorph.coe_stdSimplexCongr,
       stdSimplex_stratum, stdSimplex_stratum, RelIso.coe_fn_mk, Equiv.subtypeEquiv_apply,
       Subtype.coe_mk, Subtype.coe_mk, OrderIso.coe_toEquiv, Equiv.finsetCongrOrderIso_apply,
       Subtype.coe_mk, Convexity.StdSimplex.weights_map, ← Equiv.coe_toEmbedding,
@@ -264,8 +258,7 @@ def stdSimplexCongr (e : ι ≃ κ) : stdSimplex ι ⟶ stdSimplex κ where
 @[simp]
 theorem coe_stdSimplexCongr (e : ι ≃ κ) :
     ⇑(stdSimplexCongr e) = Convexity.StdSimplex.map (R := ℝ) e := by
-  rw [stdSimplexCongr, Iso.coe_mk, OrderedTriangulation.PLHomeomorph.coe_mk,
-    Equiv.coe_stdSimplexHomeomorph]
+  rw [stdSimplexCongr, Iso.coe_mk, OrderedTriangulation.PLHomeomorph.coe_stdSimplexCongr]
 
 /-- The isomorphism `stdSimplexCongr e` reads the weights of a point along `e.symm`. -/
 theorem weights_stdSimplexCongr_apply (e : ι ≃ κ) (x : stdSimplex ι) (j : κ) :
