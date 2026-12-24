@@ -266,15 +266,14 @@ theorem eventually_pullback_eq_zero {η : c.family.RelativeForms I M}
     (h : ∀ᶠ x in 𝓝 (c.fibreHomeomorph b (Quotient.mk _ (φ z₀)) : c.X),
       ∀ p : c.Y × M, c.family.incl p.1 = x → η p = 0) :
     ∀ᶠ z in 𝓝 z₀, ∀ u : (Σ i, X i) → M, c.pullback η φ u z = 0 := by
-  have hc : Continuous fun z : Σ i, X i ↦ (c.fibreHomeomorph b (Quotient.mk _ (φ z)) : c.X) :=
-    continuous_subtypeVal.comp ((c.fibreHomeomorph b).continuous.comp
-      (continuous_quotient_mk'.comp φ.continuous))
-  filter_upwards [hc.continuousAt.preimage_mem_nhds h] with z hz u
+  rw [← c.pointOf_def φ z₀] at h
+  filter_upwards [(c.continuous_pointOf φ).continuousAt.preimage_mem_nhds h] with z hz u
   by_cases hφz : φ z ∈ flagPointSet (c.fibre b).data
   · exact c.pullback_eq_zero_of_mem η φ u hφz
   ext v
   exact (pullback_apply ..).trans (LinearMap.congr_fun
-    (hz (c.normalizationLift b (φ z), u z) (c.incl_normalizationLift b hφz)) _)
+    (hz (c.normalizationLift b (φ z), u z)
+      ((c.incl_normalizationLift b hφz).trans (c.pointOf_def φ z).symm)) _)
 
 variable {c} in
 /-- **The pullback vanishes where the form vanishes nearby.** If `η` vanishes near a set `S` of

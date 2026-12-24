@@ -3137,7 +3137,7 @@ Palais1960.
   cell onto its boundary. So the design also asks, of every cell of a
   saturated MF-set and of every filler that saturation provides, that the
   boundary of each closed stratum have a PL collar
-  (`SymplecticGeometry.PLCell.IsCollared`, planned). A PL manifold with
+  (`SymplecticGeometry.PLCell.IsCollared`). A PL manifold with
   cells has such collars, by the collaring theorem; the inductive step of
   Pardon's construction of the triangulations needs only them; and unlike
   combinatorial manifolds, of which Tau Ceti has no products, collared

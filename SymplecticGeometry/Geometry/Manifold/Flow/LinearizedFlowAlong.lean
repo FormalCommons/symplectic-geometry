@@ -1,0 +1,104 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Geometry.Manifold.VectorBundle.Basic
+public import TauCeti.Geometry.Manifold.Flow.TimeDependent.Linearized
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousLinearMapAt
+import TauCeti.Geometry.Manifold.Flow.TimeDependent.MFDeriv
+
+/-!
+# Frames along a solution, read through the linearized flow
+
+Let `X` be a jointly `C^n` time-dependent vector field on a boundaryless manifold `M` modelled on a
+complete real space `E`, and `γ` a solution defined for all time, with linearized flow
+`Φ(t) = dφ_{0,t}(γ 0) : T_(γ 0) M ≃ T_(γ t) M` (Tau Ceti's `TauCeti.linearizedFlowAlong`). For
+`m + 1 ≤ n`, each vector `Φ(t) v` moves `C^m` in the tangent bundle
+(`TauCeti.contMDiff_totalSpaceMk_linearizedFlowAlong`), the smooth counterpart of Tau Ceti's
+`TauCeti.continuous_linearizedFlowAlong`. Its proof adapts the proof of that lemma: it applies Tau
+Ceti's `TauCeti.contMDiffAt_totalSpaceMk_mfderiv_timeDependentFlowOf` and moves the base point
+from `φ_{0,t}(γ 0)` to `γ t`.
+
+A frame along `γ` is a family `ψ t : F → T_(γ t) M`, and it is written relative to the linearized
+flow as `ψ t = Φ(t) ∘ Ψ t` with `Ψ t = Φ(t)⁻¹ ∘ ψ t : F → T_(γ 0) M = E`. When `E` and `F` are
+finite-dimensional, `Ψ` is a `C^m` family of linear maps into the fixed space `E` as soon as each
+vector `ψ t v` moves `C^m` in the tangent bundle
+(`TauCeti.contDiff_linearizedFlowAlong_symm_comp`). This is the form in which Tau Ceti's
+`SymplecticForm.exists_loop_eq_trivializedCoeff_of_comp` takes a frame along a periodic orbit. The
+proof applies `Bundle.contDiffAt_continuousLinearEquiv_symm_comp_of_contMDiffAt` to the tangent
+bundle, with the isomorphisms `Φ(t)`.
+
+## Main results
+
+* `TauCeti.contMDiff_totalSpaceMk_linearizedFlowAlong`: the linearized flow applied to a fixed
+  vector is `C^m` into the tangent bundle.
+* `TauCeti.contDiff_linearizedFlowAlong_symm_comp`: a frame along a solution, smooth into the
+  tangent bundle, is smooth into the fibre at the start of the solution once composed with the
+  inverse of the linearized flow.
+
+## References
+
+* [D. Salamon, *Lectures on Floer homology*][Salamon1999], Lecture 2 (frames along a periodic
+  orbit, written relative to its linearized flow).
+-/
+
+public section
+
+open scoped Manifold ContDiff
+open Bundle Filter
+
+namespace TauCeti
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] {X : ℝ → (x : M) → TangentSpace I x}
+  (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
+    (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
+  {γ : ℝ → M} (hγ : ∀ u, HasMFDerivAt 𝓘(ℝ, ℝ) I γ u ((1 : ℝ →L[ℝ] ℝ).smulRight (X u (γ u))))
+
+/-- **The linearized flow is `C^m` along the solution.** Let `X` be jointly `C^n`, with
+`m + 1 ≤ n`. For each tangent vector `v` at `γ 0`, the tangent vector `Φ(t) v` at `γ t` is a `C^m`
+function of the time `t` into the tangent bundle. -/
+theorem contMDiff_totalSpaceMk_linearizedFlowAlong {m n : ℕ∞} (hmn : m + 1 ≤ n)
+    [IsManifold I n M]
+    (hXn : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent n
+      (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
+    (v : TangentSpace I (γ 0)) :
+    ContMDiff 𝓘(ℝ, ℝ) (I.prod 𝓘(ℝ, E)) m
+      (fun t ↦ TotalSpace.mk' E (γ t) (linearizedFlowAlong hX hγ t v)) := by
+  intro t₀
+  have h := contMDiffAt_totalSpaceMk_mfderiv_timeDependentFlowOf hmn hXn v
+    (mem_timeDependentFlowDomain_of_forall_hasMFDerivAt hγ 0 t₀)
+  refine h.congr_of_eventuallyEq (Eventually.of_forall fun t ↦ ?_)
+  dsimp only
+  -- The flow carries `γ 0` to `γ t`, so the two tangent vectors have the same base point.
+  rw [linearizedFlowAlong_apply, timeDependentFlowOf_eq_of_forall_hasMFDerivAt hX hγ 0 t]
+
+/-- **A frame along a solution, read through the linearized flow.** Let `X` be a jointly `C^n`
+time-dependent vector field on a boundaryless manifold modelled on a finite-dimensional space `E`,
+`γ` a solution defined for all time, and `Φ(t) : T_(γ 0) M ≃ T_(γ t) M` its linearized flow. Let
+`ψ t : F →L[ℝ] E` be linear maps from a finite-dimensional space, such that for each `v` the
+tangent vector `ψ t v` at `γ t` moves `C^m` in the tangent bundle, where `m + 1 ≤ n`. Then
+`t ↦ Φ(t)⁻¹ ∘ ψ t`, a family of maps `F →L[ℝ] E` into the tangent space at `γ 0`, is `C^m`. -/
+theorem contDiff_linearizedFlowAlong_symm_comp [FiniteDimensional ℝ E] {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F] {m n : ℕ∞}
+    (hmn : m + 1 ≤ n) [IsManifold I n M]
+    (hXn : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent n
+      (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
+    {ψ : ℝ → F →L[ℝ] E}
+    (hψ : ∀ v, ContMDiff 𝓘(ℝ, ℝ) I.tangent m fun t ↦ (⟨γ t, ψ t v⟩ : TangentBundle I M)) :
+    ContDiff (F := F →L[ℝ] E) ℝ m fun t ↦
+      (linearizedFlowAlong hX hγ t).symm.toContinuousLinearMap.comp (ψ t) :=
+  -- The tangent spaces of `M` are `E` by definition, so `Φ(t)` is an isomorphism from `E`.
+  contDiff_iff_contDiffAt.2 fun _ ↦
+    contDiffAt_continuousLinearEquiv_symm_comp_of_contMDiffAt (G := E) (F := E) (IB := I)
+      (V := TangentSpace I) (f := γ) (A := fun t ↦ linearizedFlowAlong hX hγ t)
+      (fun v ↦ (contMDiff_totalSpaceMk_linearizedFlowAlong hX hγ hmn hXn v).contMDiffAt)
+      fun w ↦ (hψ w).contMDiffAt
+
+end TauCeti
+
+end
