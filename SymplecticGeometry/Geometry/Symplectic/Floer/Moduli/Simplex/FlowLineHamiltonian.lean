@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLine
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 
 /-!
 # The Hamiltonian along a flow line on the simplex
@@ -20,8 +19,7 @@ the field `SymplecticGeometry.Floer.Trajectory.floerOperator_cylinder`, is state
 file proves the two properties of `G` that Tau Ceti's energy identity on a cylinder,
 `TauCeti.SmoothTwoForm.IsNondegenerate.integral_floerEnergyDensity_eq_action_sub_action`,
 asks of the `dt` component of a perturbation: joint smoothness, and agreement with fixed
-Hamiltonians for `s ≤ -c₀` and for `s ≥ c₀`. It also proves the joint smoothness, in `s` and the
-point of `M`, of the other datum of the equation along `ℓ`, the structure `σ.J (ℓ.curve s)`.
+Hamiltonians for `s ≤ -c₀` and for `s ≥ c₀`.
 
 ## Main definitions
 
@@ -32,13 +30,6 @@ point of `M`, of the other datum of the equation along `ℓ`, the structure `σ.
 * `Floer.JHSimplex.contMDiff_flowLineHamiltonian`: `G` is smooth jointly in `(s, t)` and the
   point of `M`, from the joint smoothness of `σ.H` on the simplex and the smoothness of the flow
   line (`Floer.SimplexFlowLine.contDiff`).
-* `Floer.JHSimplex.contMDiff_toEndomorphism_J_curve`: the endomorphisms
-  `(σ.J (ℓ.curve s)).toEndomorphism y` of `T_y M` form a section of the bundle of endomorphisms
-  of `TM` that is smooth jointly in `s` and `y`. It is the counterpart in the time `s` of
-  `Floer.ThickenedTrajectory.Variation.contMDiffAt_inCoordinates_toEndomorphism_J_flowLine`,
-  in which the starting point of the line varies, and both follow from
-  `Floer.JHSimplex.contMDiffAt_inCoordinates_toEndomorphism_J_comp`; here it is applied along
-  `ℓ.curve` and read as a section of the bundle by Mathlib's `contMDiffAt_hom_bundle`.
 * `Floer.JHSimplex.contMDiff_hamiltonianVectorField_flowLineHamiltonian`: at each time, the
   Hamiltonian vector field of `G` is a smooth section of the tangent bundle, by Tau Ceti's
   `TauCeti.SmoothTwoForm.IsNondegenerate.contMDiff_hamiltonianVectorField`.
@@ -123,19 +114,6 @@ theorem contMDiff_flowLineHamiltonian (σ : JHSimplex ω n) (ℓ : SimplexFlowLi
   refine (σ.contMDiff_H le_rfl hg (contDiff_snd.contMDiff.comp contMDiff_fst)
     contMDiff_snd).neg.congr fun p ↦ ?_
   rw [uncurry_apply_pair, flowLineHamiltonian_apply, comp_apply]
-
-/-- **The structure along a flow line is smooth in the time and the point of `M`.** The
-endomorphisms `(σ.J (ℓ.curve s)).toEndomorphism y` of `T_y M` form a section of the bundle of
-endomorphisms of `TM` over `ℝ × M` that is smooth jointly in `(s, y)`. -/
-theorem contMDiff_toEndomorphism_J_curve (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n) :
-    ContMDiff (𝓘(ℝ).prod I) (I.prod 𝓘(ℝ, E →L[ℝ] E)) (⊤ : ℕ∞) fun q : ℝ × M ↦
-      Bundle.TotalSpace.mk' (E →L[ℝ] E) (E := fun y : M ↦ TangentSpace I y →L[ℝ] TangentSpace I y)
-        q.2 ((σ.J (ℓ.curve q.1)).toEndomorphism q.2) := by
-  rintro ⟨s₀, y₀⟩
-  rw [contMDiffAt_hom_bundle]
-  exact ⟨contMDiffAt_snd, σ.contMDiffAt_inCoordinates_toEndomorphism_J_comp
-    (g := ℓ.curve) (by simpa only [SimplexFlowLine.coe_curve_apply] using ℓ.contDiff) y₀ s₀
-    (mem_extChartAt_source y₀)⟩
 
 /-- At each time `z`, the Hamiltonian vector field of the Hamiltonian along a flow line is smooth,
 as a section of the tangent bundle of `M`. -/
