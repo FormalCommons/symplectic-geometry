@@ -5,14 +5,53 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.Sheaves.Equivariant
 public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 public import Mathlib.Algebra.Category.ModuleCat.Limits
+public import SymplecticGeometry.Topology.Sheaves.Equivariant
 public import SymplecticGeometry.Topology.Sheaves.Restrict
+import SymplecticGeometry.CategoryTheory.Sites.Sheaf
 
 /-!
 # Restricting an invariant pushforward to an open subset of the base
+
+Let a group `G` act on a space `Y` through `ρ : G →* (Y ≃ₜ Y)`, let `F` be a `G`-equivariant
+sheaf of modules on `Y`, and let `q : Y ⟶ X` satisfy `q ∘ ρ g = q`. For an open `U` of `X`, the
+preimage `W = q⁻¹ U` is mapped into itself by every `ρ g` (`EquivariantStructure.mapsTo_map_obj`),
+so the restriction `i^* F` of `F` along the inclusion `i : W → Y` is `G`-equivariant
+(`EquivariantStructure.restrict`), and `q` restricts to a map `q_U : W → U` with
+`q_U ∘ ρ_W g = q_U` (`EquivariantStructure.restrictPreimage_restrictAction_apply`). This file
+shows that the restriction to `U` of the sheaf of invariant sections of `q_* F` is the sheaf of
+invariant sections of `(q_U)_* i^* F` (`EquivariantStructure.sheafRestrictInvariantPushforwardIso`):
+the equivariant counterpart of
+`TopologicalSpace.Opens.pushforwardCompSheafRestrictIsoRestrictPreimage`.
+
+Since the sections of the pullback `i^* F` are not explicit, the morphism is built from the
+inclusion of the invariant sections into `q_* F`, restricted to `U` and read through
+`pushforwardCompSheafRestrictIsoRestrictPreimage` as a morphism to `(q_U)_* (F|_W)`, followed by
+the pushforward of the restriction to `W` of the unit `F ⟶ i_* i^* F`
+(`EquivariantStructure.sheafRestrictInvariantPushforwardToPushforward`). On sections over an open
+`V` of `U`, it sends a section `s` of `F` over `q⁻¹ V` to the image of `s` under the unit,
+restricted to `q_U⁻¹ V`. That image is invariant when `s` is
+(`EquivariantStructure.map_pullbackPushforwardUnit_app_mem_invariantSubmodule`), by
+`EquivariantStructure.pullbackPushforwardUnit_app_comp_pullback_iso_inv_app`, so the morphism lifts
+to the invariant sections (`EquivariantStructure.sheafRestrictInvariantPushforwardHom`). Since `i`
+is an open embedding that maps `q_U⁻¹ V` onto `q⁻¹ V`, the unit followed by that restriction is a
+bijection on sections (`TopCat.Sheaf.bijective_pullbackPushforwardUnit_app_comp_map`), and a section
+whose image is invariant is invariant
+(`EquivariantStructure.mem_invariantSubmodule_of_map_pullbackPushforwardUnit_app_mem`); so the
+lift is bijective on sections, and an isomorphism by `TopCat.Sheaf.isIso_of_bijective_app`.
+
+The construction and the proofs follow those of
+`SymplecticGeometry.EquivariantStructure.invariantPushforwardPullbackCompIso`.
+
+## Main results
+
+* `SymplecticGeometry.EquivariantStructure.sheafRestrictInvariantPushforwardIso`: the isomorphism.
+* `coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardIso_hom_app_apply`: on
+  sections, read through `invariantPushforwardObjEquiv` on both sides, it sends an invariant
+  section of `F` over `q⁻¹ V` to its image under the unit `F ⟶ i_* i^* F`, restricted to the
+  preimage of `V` in `q⁻¹ U`.
 -/
 
 public section
