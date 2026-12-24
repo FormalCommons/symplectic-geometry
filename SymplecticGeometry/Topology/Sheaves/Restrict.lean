@@ -63,7 +63,8 @@ isomorphisms together.
   `U.sheafRestrict`.
 * `TopologicalSpace.Opens.sheafRestrictPushforwardIso`: its component at a sheaf `G` on `U`, with
   its components on opens (`sheafRestrictPushforwardIso_hom_hom_app`,
-  `sheafRestrictPushforwardIso_inv_hom_app`).
+  `sheafRestrictPushforwardIso_inv_hom_app`) and its naturality
+  (`sheafRestrictPushforwardIso_hom_naturality`).
 * `TopologicalSpace.Opens.pushforwardCompSheafRestrictIsoRestrictPreimage`: for a continuous map
   `f : X ⟶ Y` and an open `U ⊆ Y`, the pushforward along `f` followed by restriction to `U` is
   isomorphic to restriction to `f⁻¹(U)` followed by the pushforward along `f⁻¹(U) → U`, with its
@@ -364,6 +365,14 @@ lemma sheafRestrictPushforwardIso_inv_hom_app (G : (TopCat.of U).Sheaf A) (V : O
   rw [← Category.assoc, comp_eqToHom_sheafRestrict_obj_obj_obj'_symm,
     TopCat.Sheaf.comp_eqToHom_pushforward_obj_obj_obj_symm]
   exact U.isOpenEmbedding_ofHomVal.pushforwardCompSheafPushforwardIso_inv_app_hom_app G V
+
+/-- The isomorphism `sheafRestrictPushforwardIso` is natural in the sheaf on `U`. -/
+@[reassoc]
+lemma sheafRestrictPushforwardIso_hom_naturality {G G' : (TopCat.of U).Sheaf A} (g : G ⟶ G') :
+    U.sheafRestrict.map ((TopCat.Sheaf.pushforward A U.ofHomVal).map g) ≫
+        (U.sheafRestrictPushforwardIso G').hom =
+      (U.sheafRestrictPushforwardIso G).hom ≫ g :=
+  (U.pushforwardCompSheafRestrictIso A).hom.naturality g
 
 section RestrictPreimage
 
