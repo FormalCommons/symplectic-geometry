@@ -1256,7 +1256,7 @@ in *The comparison with weighted Sobolev spaces*, below.
     cut off by a `SmoothBumpFunction`, as `chartDisplacement`
     does) and of the point of the flow line at the coordinate `s` of the
     mark (a vector of `ℝⁿ`, read in the face by the linear part of
-    `simplexFaceRetract`; the flow is not linear in `c`), sent to the
+    `simplexFaceRetract`; the flow is not linear in `χ`), sent to the
     tangent space of the curve at the mark by minus the inverse of
     `normalEquiv` after the normal
     coordinates, so that the moved mark stays on the divisor to first
@@ -1489,7 +1489,7 @@ solutions of the linear equation.
     `ė` to the tangent space at `x.u (cylinderPoint i z)`, with the tangent
     spaces read as `E`, so that it has an operator norm: the
     derivative of `x.cylinderOperator w` at fixed `x.u` along
-    `(c, e)`, which is a plain derivative since the base point does not
+    `(χ, e)`, which is a plain derivative since the base point does not
     move, through the structure and the Hamiltonian of the flow line
     (`σ.J`, `σ.flowLineHamiltonian`), the factor `J` and the simplex
     coordinate read at the marks, plus the derivative through the values
