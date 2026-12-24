@@ -51,6 +51,9 @@ of an MF-set (`SymplecticGeometry.MFSet.exists_eq_faceIdx_idxIso_top`).
   a morphism injective on indices is a monomorphism, and the lift into a sub-MF-set is unique.
 * `SymplecticGeometry.MFSet.exists_comp_eq_of_injective`: a morphism whose indices lie in the
   range of a morphism injective on indices factors through it.
+* `SymplecticGeometry.MFSet.restrict_data_eq_of_comp`: a morphism from a sub-MF-set that
+  restricts to a morphism `f` from a smaller one has the indices and isomorphisms of cells of `f`
+  there.
 * `SymplecticGeometry.MFSet.faceRel_of_ne_top`: compatibility with the faces at the strata
   other than the greatest gives it at every stratum.
 
@@ -182,6 +185,18 @@ its composite with the inclusion is `φ`. -/
 theorem eq_restrictLift_iff (φ : X ⟶ Y) (h : ∀ x, φ.map x ∈ S) (g : X ⟶ Y.restrict S hS) :
     g = restrictLift φ h ↔ g ≫ Y.restrictι S hS = φ := by
   rw [← cancel_mono (Y.restrictι S hS), restrictLift_restrictι]
+
+/-- If a morphism `g` from the sub-MF-set on `T` restricts to `f` on a subset `S`, then the index
+and the isomorphism of cells of `g` at each index in `S` are those of `f`. -/
+theorem restrict_data_eq_of_comp {T : Set Y.ι} {hT : ∀ i ∈ T, ∀ s, Y.faceIdx i s ∈ T}
+    (hST : S ⊆ T) {f : Y.restrict S hS ⟶ X} {g : Y.restrict T hT ⟶ X}
+    (h : restrictLift (restrictι Y S hS) (fun i => hST i.property) ≫ g = f) (i : S) :
+    (⟨g.map ⟨i.val, hST i.property⟩, g.iso ⟨i.val, hST i.property⟩⟩ :
+      Σ x : X.ι, Y.cell i.val ⟶ X.cell x) = ⟨f.map i, f.iso i⟩ := by
+  subst h
+  rw [comp_iso, restrictLift_iso (restrictι Y S hS), restrictι_iso, Category.id_comp]
+  -- The index of `i` under the lift of the inclusion is `⟨i.val, _⟩` by definition.
+  rfl
 
 /-- The range of the map of indices of a morphism of MF-sets contains the face indices of its
 members. -/
