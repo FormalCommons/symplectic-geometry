@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.FamilyVariation
 import SymplecticGeometry.Geometry.Symplectic.Manifold.CauchyRiemann
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.PiProd
+import TauCeti.Geometry.Manifold.ContMDiff.Prod
 import TauCeti.Topology.Homeomorph.Sigma
 
 /-!
@@ -408,13 +409,9 @@ private theorem eventually_mem_extChartAt_source_and_mdifferentiableAt
       MDifferentiableAt 𝓘(ℝ, ℂ) I (fun y ↦ u t ⟨i, y⟩) x := by
   have hcont : ContinuousAt (fun t ↦ u t ⟨i, x⟩) 0 :=
     (ContMDiffAt.curry_left (f := fun t y ↦ u t ⟨i, y⟩) hu).continuousAt
-  have hsrc : ∀ᶠ t in 𝓝 0, u t ⟨i, x⟩ ∈ (extChartAt I (u 0 ⟨i, x⟩)).source :=
-    hcont.preimage_mem_nhds ((isOpen_extChartAt_source _).mem_nhds (mem_extChartAt_source _))
-  have ht : Tendsto (fun t : ℝ ↦ (t, x)) (𝓝 0) (𝓝 (0, x)) :=
-    (continuous_id.prodMk continuous_const).tendsto' _ _ rfl
-  filter_upwards [hsrc, ht.eventually ((contMDiffAt_iff_contMDiffAt_nhds (by decide)).1 hu)]
-    with t hs ht
-  exact ⟨hs, (ContMDiffAt.curry_right (f := fun t y ↦ u t ⟨i, y⟩) ht).mdifferentiableAt (by decide)⟩
+  exact Filter.Eventually.and (hcont.preimage_mem_nhds
+    ((isOpen_extChartAt_source _).mem_nhds (mem_extChartAt_source _)))
+      (TauCeti.eventually_mdifferentiableAt_family (Φ := fun t y ↦ u t ⟨i, y⟩) hu two_ne_zero)
 
 /-- Near `t = 0`, the reading of `∂bar_J (u t)` at `⟨i, x⟩` in the chart `φ` of `M` at
 `u 0 ⟨i, x⟩` is `J_φ(v t) ∘ CR(v t) / 2` at the chart centre, for the reading `v t` of `u t` in
@@ -488,8 +485,7 @@ theorem sectionInChart_mfderiv_eventuallyEq
 /-- **The differential of a smooth family of maps is differentiable in a chart.** For a family
 `u t` of maps from the normalization, jointly `C²` near `(0, x)` on the component `C i`, the
 reading in the extended chart of `M` at `u 0 ⟨i, x⟩` of the differentials at `x` of the
-restrictions of `u t` to `C i` is differentiable at `t = 0`, by Mathlib's `ContDiffAt.fderiv`
-applied to that reading in charts. -/
+restrictions of `u t` to `C i` is differentiable at `t = 0`. -/
 theorem differentiableAt_sectionInChart_mfderiv
     (hu : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I 2 (fun p : ℝ × C i ↦ u p.1 ⟨i, p.2⟩) (0, x)) :
     DifferentiableAt ℝ (sectionInChart (u 0 ⟨i, x⟩) u
