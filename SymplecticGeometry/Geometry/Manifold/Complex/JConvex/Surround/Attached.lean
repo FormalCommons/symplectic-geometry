@@ -186,7 +186,7 @@ theorem mdifferentiableAt_apply (h : IsJOrthogonallyAttached E φ ι) {x : F} (h
     MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) φ (ι x) := by
   by_contra hφ
   have := h.mvfderiv_mfderiv_self_neg x hx
-  rw [mvfderiv, mfderiv_zero_of_not_mdifferentiableAt hφ] at this
+  rw [mvfderiv_zero_of_not_mdifferentiableAt hφ] at this
   simp at this
 
 /-- On the unit sphere, the derivative of `φ ∘ ι` at `x` along `u` is `dφ (dι_x u)`. -/
@@ -252,7 +252,7 @@ theorem comp (h : IsJOrthogonallyAttached E φ ι) {f : ℝ → ℝ} {f' : ℝ} 
     have hfx : HasDerivAt f f' (φ (ι x)) := h.eq_zero x hx ▸ hf
     rw [mvfderiv_comp_apply _ hfx.differentiableAt.mdifferentiableAt (h.mdifferentiableAt_apply hx),
       mvfderiv_eq_fderiv, hfx.hasFDerivAt.fderiv]
-    simp [mvfderiv, mul_comm]
+    simp [← mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, mul_comm]
   refine ⟨fun x hx ↦ hfpos _ (h.pos x hx), fun x hx ↦ by simp [h.eq_zero x hx, hf0],
     fun x hx ↦ ?_, fun x hx v ↦ ?_⟩
   · rw [key hx]

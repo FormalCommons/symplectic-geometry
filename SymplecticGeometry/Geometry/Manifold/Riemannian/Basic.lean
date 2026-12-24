@@ -99,8 +99,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 norm of `mvfderiv I f x v` in `F`. For `F = ℝ` this norm is `|mvfderiv I f x v|`. -/
 theorem norm_mfderiv_apply_eq_norm_mvfderiv_apply (f : M → F) (x : M) (v : TangentSpace I x) :
     ‖mfderiv I 𝓘(ℝ, F) f x v‖ = ‖mvfderiv I f x v‖ := by
-  rw [norm_tangentSpace_vectorSpace, mvfderiv, ContinuousLinearMap.comp_apply,
-    ContinuousLinearEquiv.coe_coe]
+  rw [norm_tangentSpace_vectorSpace, NormedSpace.fromTangentSpace_apply, mvfderiv_eq_mfderiv_apply]
 
 end Norm
 

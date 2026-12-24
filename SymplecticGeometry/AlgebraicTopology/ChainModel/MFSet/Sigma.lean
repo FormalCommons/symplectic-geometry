@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
 
 /-!
@@ -17,7 +18,8 @@ cells, face indices and face identifications of `Y a`. It has the inclusions
 `SymplecticGeometry.MFSet.sigmaDesc` given by a morphism out of each summand. These form a
 colimit cofan, `SymplecticGeometry.MFSet.isColimitSigmaCofan`, so the category of MF-sets has
 coproducts indexed by `Type u`. The coproduct `SymplecticGeometry.MFSet.sigmaMap` of a family of
-morphisms is injective on indices when each of them is.
+morphisms is injective on indices when each of them is. An MF-set without indices, such as the
+coproduct of the empty family, is initial.
 
 ## Main definitions
 
@@ -35,6 +37,8 @@ morphisms is injective on indices when each of them is.
   the instance `SymplecticGeometry.MFSet.instHasCoproducts`.
 * `SymplecticGeometry.MFSet.sigmaMap_injective`: a coproduct of morphisms injective on indices is
   injective on indices.
+* `SymplecticGeometry.MFSet.isInitialOfIsEmpty`: an MF-set without indices is initial, with
+  `SymplecticGeometry.MFSet.homOfIsEmpty` as its morphism to any MF-set.
 
 ## References
 
@@ -197,6 +201,23 @@ theorem sigmaMap_injective {g : ∀ a, Y a ⟶ Z a} (hg : ∀ a, Function.Inject
   exact congrArg (Sigma.mk a) (hg a (eq_of_heq h))
 
 end Sigma
+
+/-! ### MF-sets without indices -/
+
+/-- The morphism from an MF-set without indices to any MF-set. -/
+def homOfIsEmpty (X Y : MFSet.{u}) [IsEmpty X.ι] : X ⟶ Y where
+  map := isEmptyElim
+  iso := isEmptyElim
+  map_faceIdx := isEmptyElim
+  faceIso_comp_iso := isEmptyElim
+
+/-- Two morphisms from an MF-set without indices are equal. -/
+theorem hom_ext_of_isEmpty {X Y : MFSet.{u}} [IsEmpty X.ι] (f g : X ⟶ Y) : f = g :=
+  hom_ext isEmptyElim isEmptyElim
+
+/-- An MF-set without indices is initial. -/
+def isInitialOfIsEmpty (X : MFSet.{u}) [IsEmpty X.ι] : Limits.IsInitial X :=
+  Limits.IsInitial.ofUniqueHom (fun Y => homOfIsEmpty X Y) fun _ _ => hom_ext_of_isEmpty _ _
 
 end MFSet
 

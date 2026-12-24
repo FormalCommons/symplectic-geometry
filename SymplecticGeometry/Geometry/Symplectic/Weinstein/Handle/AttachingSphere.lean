@@ -18,6 +18,7 @@ import TauCeti.Analysis.Normed.MulAction
 import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.MFDeriv.Slice
 import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # The stable set of a critical point in the lower level of a cobordism
@@ -496,12 +497,9 @@ theorem injective_mfderiv_comp_smul_coe_sphere [TopologicalSpace N] [ChartedSpac
     (hι : ∀ z ∈ ball (0 : F) ρ, Injective (mfderiv 𝓘(ℝ, F) I ι z))
     (hs : 0 < s) (hsL : s * ‖L‖ < ρ) (hL : Injective L) (u : sphere (0 : V) 1) :
     Injective (mfderiv (𝓡 n) I (fun u : sphere (0 : V) 1 ↦ ι (s • L u)) u) := by
-  -- `mvfderiv` of the inclusion is its `mfderiv` followed by the identification of the tangent
-  -- spaces of `V` with `V`.
   have h1 : Injective (mfderiv (𝓡 n) 𝓘(ℝ, V) ((↑) : sphere (0 : V) 1 → V) u) := by
-    have h := injective_mvfderiv_subtypeVal_sphere (n := n) u
-    rw [mvfderiv, ContinuousLinearMap.coe_comp] at h
-    exact h.of_comp
+    rw [← mvfderiv_eq_mfderiv]
+    exact injective_mvfderiv_subtypeVal_sphere u
   have h2 : Injective (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, F) (s • L) u) := by
     rw [ContinuousLinearMap.mfderiv_eq]
     exact fun a b h ↦ hL (smul_right_injective F hs.ne' h)
