@@ -129,17 +129,17 @@ theorem mem_newMarkPositions_genusZeroChart_iff
   obtain ⟨b, y⟩ := p
   refine ((genusZeroChart r).mem_newMarkPositions_iff.trans ?_).trans
     (mem_remarkPositions_iff _).symm
-  simp only [genusZeroChart_family, genusZeroChart_markSection, genusZeroNodalCurveFamily_proj,
-    genusZeroNodalCurveFamily_incl, genusZeroMarkSection_def, genusZeroRemarkPair_snd,
-    genusZeroRemarkPair_fst, ne_eq]
+  simp only [genusZeroChart_incl_apply, genusZeroChart_proj_apply',
+    genusZeroChart_markSection_apply, ← coe_markSectionSmoothLocus, genusZeroRemarkPair_fst,
+    genusZeroRemarkPair_snd]
   -- The two sides now differ by the identifications `genusZeroBaseHomeomorph r` and
-  -- `genusZeroSmoothLocusHomeomorph r`, written as compositions that `simp` cannot apply
-  -- here, and by the inclusion of the smooth locus, which is injective (`Subtype.ext_iff`).
+  -- `genusZeroSmoothLocusHomeomorph r`, whose `Homeomorph` lemmas `simp` cannot apply to the
+  -- points `b` and `y k` of the chart's own types, and by the inclusion of the smooth locus,
+  -- which is injective (`Subtype.ext_iff`).
   exact and_congr (forall_congr' fun _ ↦ (genusZeroBaseHomeomorph r).eq_symm_apply.symm)
     (and_congr ((genusZeroSmoothLocusHomeomorph r).symm.injective.of_comp_iff y).symm
       (forall₂_congr fun _ _ ↦ not_congr
-        ((genusZeroSmoothLocusHomeomorph r).symm_apply_eq.symm.trans
-          (Subtype.ext_iff.trans (Eq.congr_right (coe_markSectionSmoothLocus _ _))))))
+        ((genusZeroSmoothLocusHomeomorph r).symm_apply_eq.symm.trans Subtype.ext_iff)))
 
 /-- At a point `b` with its own auxiliary marks, the pair reads as the point with the values of
 the sections of the marks `inr j` of `Moduli (Fin 2 ⊕ Fin r)`. -/
@@ -148,8 +148,8 @@ theorem genusZeroRemarkPair_markSection (b : GenusZeroBase r) :
       ((genusZeroBaseHomeomorph r).symm b,
         fun j ↦ markSectionSmoothLocus (.inr j) ((genusZeroBaseHomeomorph r).symm b)) := by
   refine Prod.ext (genusZeroRemarkPair_fst _) (funext fun j ↦ ?_)
-  simp only [genusZeroRemarkPair_snd, genusZeroChart_markSection, genusZeroMarkSection_def,
-    Function.comp_apply, Homeomorph.symm_apply_apply]
+  simp only [genusZeroRemarkPair_snd, genusZeroChart_markSection, genusZeroMarkSection_apply,
+    Homeomorph.symm_apply_apply]
 
 section RemarkIso
 

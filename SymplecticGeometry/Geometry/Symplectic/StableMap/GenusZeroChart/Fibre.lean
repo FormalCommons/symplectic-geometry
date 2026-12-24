@@ -113,6 +113,15 @@ theorem genusZeroMarkSection_def (k : Fin 2 ⊕ Fin r) :
         (genusZeroBaseHomeomorph r).symm :=
   (rfl)
 
+/-- The section of the mark `k` sends `b` to the value of `markSectionSmoothLocus k` at `b` read
+in `Moduli (Fin 2 ⊕ Fin r)`, read back in `GenusZeroSmoothLocus r`. -/
+@[simp]
+theorem genusZeroMarkSection_apply (k : Fin 2 ⊕ Fin r) (b : GenusZeroBase r) :
+    genusZeroMarkSection r k b =
+      genusZeroSmoothLocusHomeomorph r
+        (markSectionSmoothLocus k ((genusZeroBaseHomeomorph r).symm b)) := by
+  rw [genusZeroMarkSection_def, Function.comp_apply, Function.comp_apply]
+
 variable [hr : Fact (3 ≤ Fintype.card (Fin 2 ⊕ Fin r))]
 
 /-! ### The glued curve of the tree is the fibre -/
@@ -208,9 +217,9 @@ theorem incl_genusZeroMarkSection (k : Fin 2 ⊕ Fin r) (b : GenusZeroBase r) :
     (genusZeroNodalCurveFamily r).incl (genusZeroMarkSection r k b) =
       genusZeroFibreHomeomorph b
         (Quotient.mk _ ((genusZeroTree b).toAuxiliaryMarkedCurve.marking.point k)) := by
-  rw [genusZeroNodalCurveFamily_incl, genusZeroMarkSection_def, coe_genusZeroFibreHomeomorph,
-    TreeCurve.fiberHomeomorph_mark, toModuli_genusZeroTree]
-  simp only [Function.comp_apply, Homeomorph.symm_apply_apply, coe_markSectionSmoothLocus]
+  rw [genusZeroNodalCurveFamily_incl_apply, genusZeroMarkSection_apply,
+    Homeomorph.symm_apply_apply, coe_genusZeroFibreHomeomorph, TreeCurve.fiberHomeomorph_mark,
+    toModuli_genusZeroTree, coe_markSectionSmoothLocus]
 
 end SymplecticGeometry
 

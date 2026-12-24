@@ -127,6 +127,16 @@ theorem genusZeroChart_proj_apply (w : (genusZeroChart r).X) :
   -- `Moduli (Option (Fin 2 ⊕ Fin r))` only by definition.
   exact genusZeroNodalCurveFamily_proj_apply w
 
+/-- `genusZeroChart_proj_apply` for a point `w` written in `Moduli (Option (Fin 2 ⊕ Fin r))`.
+
+`simp` matches the two forms only on points of their own types, and the right side of
+`genusZeroChart_incl_apply` is a point of `Moduli (Option (Fin 2 ⊕ Fin r))`; with this form,
+`simp` rewrites `(genusZeroChart r).family.proj ((genusZeroChart r).family.incl y)`. -/
+@[simp]
+theorem genusZeroChart_proj_apply' (w : Moduli (Option (Fin 2 ⊕ Fin r))) :
+    (genusZeroChart r).family.proj w = genusZeroBaseHomeomorph r (proj Fact.out w) :=
+  genusZeroChart_proj_apply w
+
 /-- A point `w` of the total space of the genus-zero chart lies over `b` exactly when, as a point
 of `Moduli (Option (Fin 2 ⊕ Fin r))`, it lies over `b` read in `Moduli (Fin 2 ⊕ Fin r)`. -/
 theorem genusZeroChart_proj_eq_iff {w : (genusZeroChart r).X} {b : (genusZeroChart r).B} :
@@ -146,14 +156,25 @@ theorem genusZeroChart_incl_apply (y : (genusZeroChart r).Y) :
   -- `GenusZeroSmoothLocus r` only by definition.
   exact genusZeroNodalCurveFamily_incl_apply y
 
+/-- `genusZeroChart_incl_apply` for a point `y` written in `GenusZeroSmoothLocus r`, such as the
+value of a section of a mark (`genusZeroChart_markSection_apply`); `simp` matches each form
+only on points of its own type. -/
+@[simp]
+theorem genusZeroChart_incl_apply' (y : GenusZeroSmoothLocus r) :
+    (genusZeroChart r).family.incl y =
+      ((genusZeroSmoothLocusHomeomorph r).symm y : Moduli (Option (Fin 2 ⊕ Fin r))) :=
+  genusZeroChart_incl_apply y
+
 /-- A point of the smooth locus of the genus-zero chart lies over `b` exactly when its point of
 `curveSmoothLocus (Fin 2 ⊕ Fin r)` lies over `b` read in `Moduli (Fin 2 ⊕ Fin r)`. -/
 theorem genusZeroChart_proj_incl_eq_iff {y : (genusZeroChart r).Y} {b : (genusZeroChart r).B} :
     (genusZeroChart r).family.proj ((genusZeroChart r).family.incl y) = b ↔
       proj Fact.out ((genusZeroSmoothLocusHomeomorph r).symm y : Moduli (Option (Fin 2 ⊕ Fin r))) =
         (genusZeroBaseHomeomorph r).symm b := by
-  rw [genusZeroChart_incl_apply]
-  exact genusZeroChart_proj_eq_iff
+  simp only [genusZeroChart_incl_apply, genusZeroChart_proj_apply']
+  -- `simp` cannot finish with `Homeomorph.eq_symm_apply`: `b` is a point of
+  -- `(genusZeroChart r).B`, which is `GenusZeroBase r` only by definition.
+  exact (genusZeroBaseHomeomorph r).eq_symm_apply.symm
 
 end Applied
 
@@ -172,6 +193,28 @@ theorem genusZeroChart_fibreHomeomorph (b : (genusZeroChart r).B) :
 /-- The sections of the marks of the genus-zero chart are `genusZeroMarkSection r`. -/
 theorem genusZeroChart_markSection : (genusZeroChart r).markSection = genusZeroMarkSection r :=
   (rfl)
+
+/-- The section of the mark `k` of the genus-zero chart sends `b` to the value of
+`markSectionSmoothLocus k` at `b` read in `Moduli (Fin 2 ⊕ Fin r)`, read back in
+`GenusZeroSmoothLocus r`. -/
+@[simp]
+theorem genusZeroChart_markSection_apply (k : Fin 2 ⊕ Fin r) (b : (genusZeroChart r).B) :
+    (genusZeroChart r).markSection k b =
+      genusZeroSmoothLocusHomeomorph r
+        (markSectionSmoothLocus k ((genusZeroBaseHomeomorph r).symm b)) := by
+  rw [genusZeroChart_markSection]
+  exact genusZeroMarkSection_apply k b
+
+-- With these lemmas, `simp only` puts the projection of the value of a section of a mark in
+-- pointwise form. The last step is `exact`: `b` is a point of `(genusZeroChart r).B`, on which
+-- `simp` does not apply `Homeomorph.apply_symm_apply`.
+example (k : Fin 2 ⊕ Fin r) (b : (genusZeroChart r).B) :
+    (genusZeroChart r).family.proj ((genusZeroChart r).family.incl
+      ((genusZeroChart r).markSection k b)) = b := by
+  simp only [genusZeroChart_markSection_apply, genusZeroChart_incl_apply',
+    genusZeroChart_proj_apply', Homeomorph.symm_apply_apply, coe_markSectionSmoothLocus,
+    proj_markSection]
+  exact (genusZeroBaseHomeomorph r).apply_symm_apply b
 
 /-- **The group of the genus-zero chart is `Equiv.Perm (Fin r)`**, by the identity. -/
 def genusZeroChartPermEquiv : (genusZeroChart r).Γ ≃* Equiv.Perm (Fin r) :=
