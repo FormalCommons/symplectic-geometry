@@ -73,6 +73,9 @@ contains the cylinder (`SymplecticGeometry.Floer.ThickeningDatum.sum_cylinderPer
 Each term is additive and homogeneous in `e`
 (`SymplecticGeometry.Floer.ThickeningDatum.cylinderPerturbation_add`,
 `SymplecticGeometry.Floer.ThickeningDatum.cylinderPerturbation_smul`, and the same for spheres).
+The pullback at a point of the segment, for a constant map and followed by a continuous linear
+map out of the tangent space of `M`, is bundled as a linear map of `e`
+(`SymplecticGeometry.Floer.ThickeningDatum.compPullbackLinearMap`).
 The terms are invariant under the group of the chart: replacing `e` by
 `α.ρ (α.permEquiv γ) e` and `φ` by an isomorphism, from the segment with any marking, that acts as
 `φ` followed by `α.chart.fibreIso γ b₀` does not change them
@@ -418,6 +421,32 @@ theorem spherePerturbation_smul (c : ℝ) (e : α.E)
     α.spherePerturbation h m (c • e) φ u hv z = c • α.spherePerturbation h m e φ u hv z := by
   simp only [spherePerturbation_def, map_smul, Submodule.coe_smul, CurveChart.pullback_smul]
   exact TrajectoryDomain.segmentSphereTerm_smul _ _ _ _
+
+/-- The pullback along `φ` of the perturbation of a vector of the obstruction space, for the
+constant map with value `y` and at a point `z` of the normalization of the segment, followed by a
+continuous linear map `T` out of the tangent space at `y`, as a linear map of the vector, with
+values in the continuous linear maps on `ℂ`, the model of the tangent spaces of the segment
+(`CurveChart.pullback_add`, `CurveChart.pullback_smul`). -/
+def compPullbackLinearMap {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+    (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) {y : M}
+    (T : TangentSpace I y →L[ℝ] G) (z : Σ _ : (D.segment a b h).V, OnePoint ℂ) :
+    α.E →ₗ[ℝ] ℂ →L[ℝ] G where
+  toFun e := T ∘L LinearMap.toContinuousLinearMap
+    (α.chart.pullback (α.perturbation e).val φ (fun _ ↦ y) z)
+  map_add' e e' := ContinuousLinearMap.ext fun v ↦ by
+    rw [map_add, Submodule.coe_add, CurveChart.pullback_add]
+    exact map_add T _ _
+  map_smul' t e := ContinuousLinearMap.ext fun v ↦ by
+    rw [map_smul, Submodule.coe_smul, CurveChart.pullback_smul]
+    exact map_smul T t _
+
+@[simp]
+theorem compPullbackLinearMap_apply {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+    (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) {y : M}
+    (T : TangentSpace I y →L[ℝ] G) (z : Σ _ : (D.segment a b h).V, OnePoint ℂ) (e : α.E) :
+    α.compPullbackLinearMap h φ T z e = (T ∘L LinearMap.toContinuousLinearMap
+      (α.chart.pullback (α.perturbation e).val φ (fun _ ↦ y) z) : ℂ →L[ℝ] G) :=
+  (rfl)
 
 /-- **The perturbation term on a cylinder is invariant under the group of the chart**: for `γ` in
 the group of the chart and an isomorphism `ψ` from the segment, with any marking `m'`, to the
