@@ -18,7 +18,7 @@ Two classes of marked thickened trajectories with the same image in `thickenedMo
 `r'` and one with `s` extra marks, both come from one class with `k` extra marks by keeping some
 of its marks, along embeddings `e : Fin r' ↪ Fin k` and `e' : Fin s ↪ Fin k` whose ranges cover
 `Fin k` (`SymplecticGeometry.Floer.markedThickenedModuli.exists_restrictMarks_eq_and_eq`). For two
-sequences `c ν` and `c' ν` of such classes, the covering condition bounds `k` by `r' + s`, so only
+sequences `χ ν` and `χ' ν` of such classes, the covering condition bounds `k` by `r' + s`, so only
 finitely many triples `(k, e, e')` occur, and one of them occurs for infinitely many `ν`
 (`Function.Embedding.exists_strictMono_of_forall_exists_cover`). Along
 those `ν`, the merged classes have one `k`, `e` and `e'`
@@ -97,47 +97,40 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
   {I : ModelWithCorners ℝ E E} {M : Type} [TopologicalSpace M] [ChartedSpace E M]
   [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
   [I.Boundaryless] [CompactSpace M] [T2Space M] {hω : ω.IsSymplectic}
-  {area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
-    (TopCat.of M) →+ ℝ}
-  {harea : ∀ y a, area (hurewiczIntHom M y 1 a) =
-    sphereIntegralHom y (SmoothForm.isSmoothForm_of_leInfty ω 1)
-      ((SmoothForm.isClosed_def ω).1 hω.isClosed) a}
-  {chern : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
-    (TopCat.of M) →+ ℤ}
-  {hc : ∀ y a, chern (hurewiczIntHom M y 1 a) = hω.isNondegenerate.firstChernHom y a}
+  {R : ReferenceLoops I ω} {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)}
 
 namespace markedThickenedModuli
 
 open Groupoid.IsoClasses
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
-  {h : TrajectoryActionLT hω harea σ p q}
-  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
+  {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
+  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {h : TrajectoryActionLT σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' s : ℕ}
 
 /-- **Two markings of one sequence of thickened trajectories merge along a subsequence.** Let
-`c ν` and `c' ν` be classes of marked thickened trajectories with `r'` and `s` extra marks and
+`χ ν` and `χ' ν` be classes of marked thickened trajectories with `r'` and `s` extra marks and
 the same image in `thickenedModuli` for every `ν`. There are a strictly monotone `φ : ℕ → ℕ`, a
 number `k ≤ r' + s`, embeddings `e : Fin r' ↪ Fin k` and `e' : Fin s ↪ Fin k` whose ranges cover
 `Fin k`, and classes `d ν` with `k` extra marks, such that keeping the marks of `d ν` along `e`
-gives `c (φ ν)` and keeping them along `e'` gives `c' (φ ν)`, for every `ν`. -/
-theorem exists_strictMono_restrictMarks_eq_and_eq (c : ℕ → markedThickenedModuli σ p q β h 𝔰 A r')
-    (c' : ℕ → markedThickenedModuli σ p q β h 𝔰 A s)
-    (hcc' : ∀ ν, thickenedModuli.forgetMarks r' (c ν) = thickenedModuli.forgetMarks s (c' ν)) :
+gives `χ (φ ν)` and keeping them along `e'` gives `χ' (φ ν)`, for every `ν`. -/
+theorem exists_strictMono_restrictMarks_eq_and_eq (χ : ℕ → markedThickenedModuli σ p q β h 𝔰 A r')
+    (χ' : ℕ → markedThickenedModuli σ p q β h 𝔰 A s)
+    (hχχ' : ∀ ν, thickenedModuli.forgetMarks r' (χ ν) = thickenedModuli.forgetMarks s (χ' ν)) :
     ∃ (φ : ℕ → ℕ) (k : ℕ) (e : Fin r' ↪ Fin k) (e' : Fin s ↪ Fin k)
       (d : ℕ → markedThickenedModuli σ p q β h 𝔰 A k) (hd : ∀ ν, d ν ∈ restrictMarksSet e)
       (hd' : ∀ ν, d ν ∈ restrictMarksSet e'),
       StrictMono φ ∧ k ≤ r' + s ∧ (∀ t, (∃ i, e i = t) ∨ ∃ j, e' j = t) ∧
-        ∀ ν, restrictMarks ⟨d ν, hd ν⟩ = c (φ ν) ∧ restrictMarks ⟨d ν, hd' ν⟩ = c' (φ ν) := by
-  -- One triple `(k, e, e')` merges `c ν` and `c' ν` along a subsequence.
+        ∀ ν, restrictMarks ⟨d ν, hd ν⟩ = χ (φ ν) ∧ restrictMarks ⟨d ν, hd' ν⟩ = χ' (φ ν) := by
+  -- One triple `(k, e, e')` merges `χ ν` and `χ' ν` along a subsequence.
   obtain ⟨φ, k, e, e', hφ, hk, he, hP⟩ :=
     Function.Embedding.exists_strictMono_of_forall_exists_cover (P := fun ν k e e' ↦
       ∃ (d : markedThickenedModuli σ p q β h 𝔰 A k) (hd : d ∈ restrictMarksSet e)
         (hd' : d ∈ restrictMarksSet e'),
-        restrictMarks ⟨d, hd⟩ = c ν ∧ restrictMarks ⟨d, hd'⟩ = c' ν) fun ν ↦ by
-      obtain ⟨k, e, e', d, hd, hd', hdc, hdc', he⟩ := exists_restrictMarks_eq_and_eq _ _ (hcc' ν)
+        restrictMarks ⟨d, hd⟩ = χ ν ∧ restrictMarks ⟨d, hd'⟩ = χ' ν) fun ν ↦ by
+      obtain ⟨k, e, e', d, hd, hd', hdc, hdc', he⟩ := exists_restrictMarks_eq_and_eq _ _ (hχχ' ν)
       exact ⟨k, e, e', ⟨d, hd, hd', hdc, hdc'⟩, he⟩
   choose d hd hd' hdc hdc' using hP
   exact ⟨φ, k, e, e', d, hd, hd', hφ, hk, he, fun ν ↦ ⟨hdc ν, hdc' ν⟩⟩
@@ -147,31 +140,31 @@ variable {m k : ℕ} {e : Fin m ↪ Fin k}
 /-- **The forgotten limit of the marked domains.** Let `d i` be classes of marked thickened
 trajectories with `k` extra marks in `restrictMarksSet e`, whose marked domains tend to a point
 `w` of the space of stable curves, and such that keeping their marks along `e` gives classes that
-tend to `c` for the Gromov topology. Then forgetting the marks of `w` outside the range of
-`markLabelEmbedding e` gives the point of the marked domain of `c`. -/
+tend to `χ` for the Gromov topology. Then forgetting the marks of `w` outside the range of
+`markLabelEmbedding e` gives the point of the marked domain of `χ`. -/
 theorem forget_eq_markedDomain {ι : Type*} {l : Filter ι} [l.NeBot]
     {d : ι → markedThickenedModuli σ p q β h 𝔰 A k} (hd : ∀ i, d i ∈ restrictMarksSet e)
     {w : Moduli (Fin 2 ⊕ Fin k)} (hdw : Tendsto (fun i ↦ markedDomain (d i)) l (𝓝 w))
-    {c : markedThickenedModuli σ p q β h 𝔰 A m}
-    (hdc : Tendsto (fun i ↦ restrictMarks ⟨d i, hd i⟩) l (𝓝 c)) :
-    StableCurve.forget (markLabelEmbedding e) c.three_le_card w = markedDomain c := by
-  refine tendsto_nhds_unique ?_ ((continuous_markedDomain.tendsto c).comp hdc)
-  refine (((continuous_forget _ c.three_le_card).tendsto _).comp hdw).congr fun i ↦ ?_
+    {χ : markedThickenedModuli σ p q β h 𝔰 A m}
+    (hdc : Tendsto (fun i ↦ restrictMarks ⟨d i, hd i⟩) l (𝓝 χ)) :
+    StableCurve.forget (markLabelEmbedding e) χ.three_le_card w = markedDomain χ := by
+  refine tendsto_nhds_unique ?_ ((continuous_markedDomain.tendsto χ).comp hdc)
+  refine (((continuous_forget _ χ.three_le_card).tendsto _).comp hdw).congr fun i ↦ ?_
   exact (markedDomain_restrictMarks ⟨d i, hd i⟩).symm
 
 /-- **The forgotten limit of the marked domains, for a tree.** Under the hypotheses of
 `forget_eq_markedDomain`, with the limit `w` the point of a stable tree `C`: the tree `C`, with
 the marks outside the range of `markLabelEmbedding e` forgotten and the unstable components
-contracted, has the point of the marked domain of `c`. -/
+contracted, has the point of the marked domain of `χ`. -/
 theorem toModuli_forget_eq_markedDomain {ι : Type*} {l : Filter ι} [l.NeBot]
     {d : ι → markedThickenedModuli σ p q β h 𝔰 A k} (hd : ∀ i, d i ∈ restrictMarksSet e)
     {C : TreeCurve (Fin 2 ⊕ Fin k)} (hC : C.IsStable)
     (hdC : Tendsto (fun i ↦ markedDomain (d i)) l (𝓝 (C.toModuli hC)))
-    {c : markedThickenedModuli σ p q β h 𝔰 A m}
-    (hdc : Tendsto (fun i ↦ restrictMarks ⟨d i, hd i⟩) l (𝓝 c)) :
-    (C.forget (markLabelEmbedding e)).toModuli (C.isStable_forget _ c.three_le_card) =
-      markedDomain c := by
-  rw [← C.toModuli_forget _ hC c.three_le_card, forget_eq_markedDomain hd hdC hdc]
+    {χ : markedThickenedModuli σ p q β h 𝔰 A m}
+    (hdc : Tendsto (fun i ↦ restrictMarks ⟨d i, hd i⟩) l (𝓝 χ)) :
+    (C.forget (markLabelEmbedding e)).toModuli (C.isStable_forget _ χ.three_le_card) =
+      markedDomain χ := by
+  rw [← C.toModuli_forget _ hC χ.three_le_card, forget_eq_markedDomain hd hdC hdc]
 
 /-- **The forgotten limit is isomorphic to the marked domain of the limit.** Under the
 hypotheses of `toModuli_forget_eq_markedDomain`, for the class `mk x` of a marked thickened

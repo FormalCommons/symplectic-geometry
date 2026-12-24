@@ -198,8 +198,8 @@ Unlike `BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow`
 point may move along its orbit, by the time `t (k + 1)`. The unstable coordinate of the last
 exit point of a chain of the chart is its last free coordinate
 (`BoxChainData.HasChainExitGraphs.readUnstable_snd_last`), so the orbit of the last exit point
-of `P q` meets the slice `ι (readUnstable · - z₀) ∈ H` at the times `0` and `t (k + 1)`, and the
-uniqueness clause of `Flow.exists_continuousOn_apply_flow_mem_of_isCompl`, with the
+of `P q` meets the slice `ι (readUnstable · - z₀) ∈ H` at the times `0` and `t (k + 1)`, and
+`Flow.exists_forall_eq_zero_of_apply_flow_mem_of_isCompl`, with the
 transversality of `NegGradientBoxChart.contMDiffAt_readUnstable_and_isCompl_span_mvfderiv`,
 makes `t (k + 1)` vanish. -/
 theorem exists_forall_eq_of_apply_eq_negGradientFlow_of_mem_unstableSet
@@ -231,12 +231,12 @@ theorem exists_forall_eq_of_apply_eq_negGradientFlow_of_mem_unstableSet
       mem_closedBall_zero_iff.2 hz₀.le⟩
   -- Near the point read from `(0, z₀)`, the orbits meet the slice `ι (readUnstable · - z₀) ∈ H`
   -- at most once in a small time.
-  obtain ⟨ε₁, hε₁, U, hUo, hxU, τ, -, -, hτ⟩ := by
+  obtain ⟨ε₁, hε₁, U, hUo, hxU, hτ⟩ := by
     let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     obtain ⟨hπ, hπ0, hw, hK⟩ := (D.B k).contMDiffAt_readUnstable_and_isCompl_span_mvfderiv hU hz hzρ
       hz₀0 hzU hH
-    exact Flow.exists_continuousOn_apply_flow_mem_of_isCompl (contMDiff_neg_mgradient_one hf)
-      (flowOf_neg_mgradient_eq_negGradientFlow g hf) hπ hπ0 hw hK
+    exact Flow.exists_forall_eq_zero_of_apply_flow_mem_of_isCompl
+      (contMDiff_neg_mgradient_one hf) (flowOf_neg_mgradient_eq_negGradientFlow g hf) hπ hπ0 hw hK
   refine ⟨min ε₀ ε₁, lt_min hε₀ hε₁, N, hN, U, hUo.mem_nhds hxU,
     fun q hq q' hq' hqT hq'T hqH hq'H hqN hqU t ht0 htk htε hPq ↦ ?_⟩
   have hE := hgc.hasChainExitGraphs
@@ -252,12 +252,10 @@ theorem exists_forall_eq_of_apply_eq_negGradientFlow_of_mem_unstableSet
       negGradientFlow g hf (t (k + 1)) ((P q).2.2 (Fin.last k)).2 := by
     rw [hPq, Chains.flowMove_def]
     simp only [Fin.val_last]
-  -- So its orbit meets the slice at the times `0` and `t (k + 1)`, which agree.
-  have h0 := (hτ _ hqU).2.2 0 (by simpa using hε₁) (by
-    rw [Flow.map_zero_apply, hread q hq hqT]
-    exact hqH)
+  -- So its orbit meets the slice at the times `0` and `t (k + 1)`, and `t (k + 1)` vanishes.
   have hk1 : t (k + 1) = 0 := by
-    refine ((hτ _ hqU).2.2 _ ((htε _).trans_le (min_le_right _ _)) ?_).trans h0.symm
+    refine hτ _ hqU (by rw [hread q hq hqT]; exact hqH) _
+      ((htε _).trans_le (min_le_right _ _)) ?_
     rw [← hlast, hread q' hq' hq'T]
     exact hq'H
   refine huniq q hq q' hq' hqN t ht0 (fun j hj ↦ ?_) (fun j ↦ (htε j).trans_le (min_le_left _ _))

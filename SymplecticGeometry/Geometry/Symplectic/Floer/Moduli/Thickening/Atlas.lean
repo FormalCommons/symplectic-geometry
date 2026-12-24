@@ -59,7 +59,7 @@ The maps have the types of the fields `kuranishi` and `footprintMap` of Tau Ceti
 names:
 
 * `kuranishi_act`: the Kuranishi map of `α` intertwines the action with the representation
-  `α.val.2.ρ` (`kuranishi_smul` for the action written `γ • c`);
+  `α.val.2.ρ` (`kuranishi_smul` for the action written `γ • χ`);
 * `footprintMap_act`: the footprint map of `A ⊆ B` is equivariant, `Γ_B` acting on the thickened
   space of `A` through `Finset.restrict₂` (`ThickenedTrajectory.restrict_smul`);
 * `kuranishi_footprintMap`: the Kuranishi maps of the indices of `A` commute with the footprint
@@ -102,18 +102,11 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
   {I : ModelWithCorners ℝ E E} {M : Type} [TopologicalSpace M] [ChartedSpace E M]
   [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
   [I.Boundaryless] [CompactSpace M] [T2Space M] {hω : ω.IsSymplectic}
-  {area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
-    (TopCat.of M) →+ ℝ}
-  {harea : ∀ y a, area (hurewiczIntHom M y 1 a) =
-    sphereIntegralHom y (SmoothForm.isSmoothForm_of_leInfty ω 1)
-      ((SmoothForm.isClosed_def ω).1 hω.isClosed) a}
-  {chern : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
-    (TopCat.of M) →+ ℤ}
-  {hc : ∀ y a, chern (hurewiczIntHom M y 1 a) = hω.isNondegenerate.firstChernHom y a}
-  {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
-  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+  {R : ReferenceLoops I ω} {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)}
+  {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
+  {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
+  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {h} {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A B C : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
 
 namespace thickenedModuli
@@ -131,7 +124,7 @@ variable (A) in
 /-- **The Kuranishi map** of an index `α` of `A` on the thickened space: the class of a stable
 thickened trajectory goes to its vector `e α` of the obstruction space of the datum of `α`.
 
-Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the Kuranishi
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the Kuranishi
 maps. -/
 def kuranishi (α : A) : thickenedModuli σ p q β h 𝔰 A → obsSpace α.val :=
   lift (fun x _ ↦ x.e α) fun _ _ _ _ f ↦ congrFun (ThickenedTrajectory.e_eq_of_hom f) α
@@ -171,9 +164,9 @@ theorem smul_mk (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (x : ThickenedTr
 /-- Forgetting the marks intertwines the actions of `Γ_A` on the classes of marked thickened
 trajectories and on the thickened space. -/
 theorem forgetMarks_smul {r' : ℕ} (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (c : markedThickenedModuli σ p q β h 𝔰 A r') :
-    forgetMarks r' (γ • c) = γ • forgetMarks r' c := by
-  induction c using Groupoid.IsoClasses.ind with | h x => ?_
+    (χ : markedThickenedModuli σ p q β h 𝔰 A r') :
+    forgetMarks r' (γ • χ) = γ • forgetMarks r' χ := by
+  induction χ using Groupoid.IsoClasses.ind with | h x => ?_
   rw [markedThickenedModuli.smul_mk, forgetMarks_mk, forgetMarks_mk, smul_mk]
   simp only [MarkedThickenedTrajectory.smul_toThickenedTrajectory]
 
@@ -185,15 +178,15 @@ instance : ContinuousConstSMul ((α : A) → Equiv.Perm (Fin α.val.2.r))
   continuous_const_smul γ := continuous_thickenedModuli_iff.2 fun r' ↦ by
     have hγ : (γ • ·) ∘ forgetMarks r' = forgetMarks (σ := σ) (p := p) (q := q) (β := β) (h := h)
         (A := A) r' ∘ (γ • ·) :=
-      funext fun c ↦ (forgetMarks_smul γ c).symm
+      funext fun χ ↦ (forgetMarks_smul γ χ).symm
     rw [hγ]
     exact (continuous_forgetMarks r').comp (continuous_const_smul γ)
 
 /-- **The action of `Γ_A` on the thickened space** of `A`, as a homomorphism to the group of
-homeomorphisms of the thickened space: `act γ c = γ • c`. This is the form of the datum `act` of
+homeomorphisms of the thickened space: `act γ χ = γ • χ`. This is the form of the datum `act` of
 `TauCeti.ImplicitAtlas.Core`.
 
-Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the action on
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the action on
 the thickened spaces; *Gromov topology on the space of Floer trajectories* (`96N76`, `4YYDM@2`),
 the continuity of the action. -/
 def act : ((α : A) → Equiv.Perm (Fin α.val.2.r)) →*
@@ -205,8 +198,8 @@ theorem act_def :
   (rfl)
 
 @[simp]
-theorem act_apply (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (c : thickenedModuli σ p q β h 𝔰 A) :
-    act γ c = γ • c := by
+theorem act_apply (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (χ : thickenedModuli σ p q β h 𝔰 A) :
+    act γ χ = γ • χ := by
   rw [act_def, Homeomorph.smulHom_apply, Homeomorph.smul_apply]
 
 /-- The action sends the class of a stable thickened trajectory `x` to the class of `γ • x`. -/
@@ -220,26 +213,26 @@ the action of `γ` on the thickened space with the representation of `γ α` on 
 space of `α`. `kuranishi_act` states it through `act`. -/
 @[simp]
 theorem kuranishi_smul (α : A) (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (c : thickenedModuli σ p q β h 𝔰 A) :
-    kuranishi A α (γ • c) = α.val.2.ρ (γ α) (kuranishi A α c) := by
-  induction c using ind with | h x hx => ?_
+    (χ : thickenedModuli σ p q β h 𝔰 A) :
+    kuranishi A α (γ • χ) = α.val.2.ρ (γ α) (kuranishi A α χ) := by
+  induction χ using ind with | h x hx => ?_
   rw [smul_mk, kuranishi_mk, kuranishi_mk, ThickenedTrajectory.smul_e]
 
 /-- The Kuranishi map of an index `α` of `A` intertwines `act γ` with the representation of `γ α`
 on the obstruction space of `α` (`kuranishi_smul`). This is the form of the field
 `TauCeti.ImplicitAtlas.Core.kuranishi_act`. -/
 theorem kuranishi_act (α : A) (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (c : thickenedModuli σ p q β h 𝔰 A) :
-    kuranishi A α (act γ c) = α.val.2.ρ (γ α) (kuranishi A α c) := by
+    (χ : thickenedModuli σ p q β h 𝔰 A) :
+    kuranishi A α (act γ χ) = α.val.2.ρ (γ α) (kuranishi A α χ) := by
   rw [act_apply, kuranishi_smul]
 
 /-- The Kuranishi map of an index `α` of `A` at the class obtained by forgetting the marks of a
 class of marked thickened trajectories is the coordinate `α` of the vectors of the obstruction
 spaces of that class. -/
 @[simp]
-theorem kuranishi_forgetMarks (α : A) {r' : ℕ} (c : markedThickenedModuli σ p q β h 𝔰 A r') :
-    kuranishi A α (forgetMarks r' c) = markedThickenedModuli.obsVector c α := by
-  induction c using Groupoid.IsoClasses.ind with | h x => ?_
+theorem kuranishi_forgetMarks (α : A) {r' : ℕ} (χ : markedThickenedModuli σ p q β h 𝔰 A r') :
+    kuranishi A α (forgetMarks r' χ) = markedThickenedModuli.obsVector χ α := by
+  induction χ using Groupoid.IsoClasses.ind with | h x => ?_
   rw [forgetMarks_mk, kuranishi_mk, markedThickenedModuli.obsVector_mk]
 
 /-- **The graph of a class of marked thickened trajectories lies over its Kuranishi values**: the
@@ -247,8 +240,8 @@ coordinate `α` of the last component of every point of its graph is the Kuranis
 the class obtained by forgetting the marks (`kuranishi_forgetMarks`,
 `markedThickenedModuli.snd_snd_eq_obsVector_of_mem_graph`). -/
 theorem snd_snd_eq_kuranishi_of_mem_graph (α : A) {r' : ℕ}
-    {c : markedThickenedModuli σ p q β h 𝔰 A r'} {z} (hz : z ∈ (markedThickenedModuli.graph c).2) :
-    z.2.2 α = kuranishi A α (forgetMarks r' c) := by
+    {χ : markedThickenedModuli σ p q β h 𝔰 A r'} {z} (hz : z ∈ (markedThickenedModuli.graph χ).2) :
+    z.2.2 α = kuranishi A α (forgetMarks r' χ) := by
   rw [kuranishi_forgetMarks, markedThickenedModuli.snd_snd_eq_obsVector_of_mem_graph hz]
 
 /-- **The Kuranishi maps are continuous** for the Gromov topology: on the classes of marked
@@ -274,7 +267,7 @@ vanish, the class of a stable `B`-thickened trajectory goes to the class of its 
 (`footprintMap_mk`). Its codomain is the whole thickened space of `A`, as in
 `TauCeti.ImplicitAtlas.Core`; its image is described by `range_footprintMap`.
 
-Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the footprint
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the footprint
 maps. -/
 def footprintMap (hAB : A ⊆ B) :
     kuranishiZeroSet (fun J α ↦ kuranishi (β := β) J α) A B → thickenedModuli σ p q β h 𝔰 A :=
@@ -297,43 +290,43 @@ at the image of a point under the footprint map of `A ⊆ B` is the Kuranishi ma
 at that point. -/
 @[simp]
 theorem kuranishi_footprintMap (hAB : A ⊆ B)
-    (c : kuranishiZeroSet (fun J α ↦ kuranishi (β := β) J α) A B) (α : A) :
-    kuranishi A α (footprintMap hAB c) = kuranishi B ⟨α, hAB α.property⟩ c.val := by
-  obtain ⟨c, hc⟩ := c
-  induction c using ind with | h x hx => ?_
+    (χ : kuranishiZeroSet (fun J α ↦ kuranishi (β := β) J α) A B) (α : A) :
+    kuranishi A α (footprintMap hAB χ) = kuranishi B ⟨α, hAB α.property⟩ χ.val := by
+  obtain ⟨χ, hc⟩ := χ
+  induction χ using ind with | h x hx => ?_
   rw [footprintMap_mk, kuranishi_mk, kuranishi_mk, ThickenedTrajectory.restrict_e]
 
 /-- **The footprint map of `A ⊆ A` is the identity.** -/
 @[simp]
 theorem footprintMap_self (A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰))
-    (c : thickenedModuli σ p q β h 𝔰 A) :
-    footprintMap (subset_refl A) ⟨c, mem_kuranishiZeroSet_self _ c⟩ = c := by
-  induction c using ind with | h x hx => ?_
+    (χ : thickenedModuli σ p q β h 𝔰 A) :
+    footprintMap (subset_refl A) ⟨χ, mem_kuranishiZeroSet_self _ χ⟩ = χ := by
+  induction χ using ind with | h x hx => ?_
   rw [footprintMap_mk, mk_eq_mk_iff, ThickenedTrajectory.restrict_self]
   exact ⟨𝟙 x⟩
 
 /-- **The cocycle condition**: for `A ⊆ B ⊆ C`, the footprint map of `A ⊆ B` after that of
 `B ⊆ C` is the footprint map of `A ⊆ C`, where both are defined. -/
 theorem footprintMap_footprintMap (hAB : A ⊆ B) (hBC : B ⊆ C)
-    (c : kuranishiZeroSet (fun J α ↦ kuranishi (β := β) J α) B C)
-    (hc : footprintMap hBC c ∈ kuranishiZeroSet (fun J α ↦ kuranishi (β := β) J α) A B)
-    (hc' : c.val ∈ kuranishiZeroSet (fun J α ↦ kuranishi (β := β) J α) A C) :
-    footprintMap hAB ⟨footprintMap hBC c, hc⟩ = footprintMap (hAB.trans hBC) ⟨c, hc'⟩ := by
-  obtain ⟨c, hcC⟩ := c
-  induction c using ind with | h x hx => ?_
+    (χ : kuranishiZeroSet (fun J α ↦ kuranishi (β := β) J α) B C)
+    (hc : footprintMap hBC χ ∈ kuranishiZeroSet (fun J α ↦ kuranishi (β := β) J α) A B)
+    (hc' : χ.val ∈ kuranishiZeroSet (fun J α ↦ kuranishi (β := β) J α) A C) :
+    footprintMap hAB ⟨footprintMap hBC χ, hc⟩ = footprintMap (hAB.trans hBC) ⟨χ, hc'⟩ := by
+  obtain ⟨χ, hcC⟩ := χ
+  induction χ using ind with | h x hx => ?_
   simp only [footprintMap_mk, ThickenedTrajectory.restrict_restrict]
 
 /-- **The footprint maps are equivariant**: for `γ` in `Γ_B`, the footprint map of `A ⊆ B` sends
 the image of a point under `γ` to the image of its value under the restriction of `γ` to `A`. This
 is the form of the field `TauCeti.ImplicitAtlas.Core.footprintMap_act`. -/
 theorem footprintMap_act (hAB : A ⊆ B) (γ : (α : B) → Equiv.Perm (Fin α.val.2.r))
-    (c : kuranishiZeroSet (fun J α ↦ kuranishi (β := β) J α) A B)
-    (hc : act γ c.val ∈ kuranishiZeroSet (fun J α ↦ kuranishi (β := β) J α) A B) :
-    footprintMap hAB ⟨act γ c.val, hc⟩ =
+    (χ : kuranishiZeroSet (fun J α ↦ kuranishi (β := β) J α) A B)
+    (hc : act γ χ.val ∈ kuranishiZeroSet (fun J α ↦ kuranishi (β := β) J α) A B) :
+    footprintMap hAB ⟨act γ χ.val, hc⟩ =
       act (Finset.restrict₂ (π := fun α ↦ Equiv.Perm (Fin α.2.r)) hAB γ)
-        (footprintMap hAB c) := by
-  obtain ⟨c, hcB⟩ := c
-  induction c using ind with | h x hx => ?_
+        (footprintMap hAB χ) := by
+  obtain ⟨χ, hcB⟩ := χ
+  induction χ using ind with | h x hx => ?_
   simp only [act_mk, footprintMap_mk]
   exact mk_eq_mk_of_hom _ _ (eqToHom (ThickenedTrajectory.restrict_smul hAB γ x _))
 
@@ -469,12 +462,12 @@ theorem restrict_mk (hAB : A ⊆ B) (x : MarkedThickenedTrajectory σ p q β h �
 /-- **Forgetting the marks of a restriction** is the footprint map of the class with its marks
 forgotten. -/
 theorem forgetMarks_restrict (hAB : A ⊆ B)
-    (c : thickenedModuli.forgetMarks r' ⁻¹'
+    (χ : thickenedModuli.forgetMarks r' ⁻¹'
         kuranishiZeroSet (fun J α ↦ thickenedModuli.kuranishi (β := β) J α) A B) :
-    thickenedModuli.forgetMarks r' (restrict hAB r' c) =
-      thickenedModuli.footprintMap hAB (Set.restrictPreimage _ _ c) := by
-  obtain ⟨c, hc⟩ := c
-  induction c using ind with | h x => ?_
+    thickenedModuli.forgetMarks r' (restrict hAB r' χ) =
+      thickenedModuli.footprintMap hAB (Set.restrictPreimage _ _ χ) := by
+  obtain ⟨χ, hc⟩ := χ
+  induction χ using ind with | h x => ?_
   have hc' := hc
   rw [mem_preimage, thickenedModuli.forgetMarks_mk] at hc'
   have : Set.restrictPreimage _ (thickenedModuli.forgetMarks r') ⟨mk x, hc⟩ =
@@ -487,14 +480,14 @@ data of `A`, and its compact set is the image of that of the class under the pro
 `Finset.restrict₂ hAB` of the product of the obstruction spaces
 (`MarkedThickenedTrajectory.graph_restrict`). -/
 theorem graph_restrict (hAB : A ⊆ B)
-    (c : thickenedModuli.forgetMarks r' ⁻¹'
+    (χ : thickenedModuli.forgetMarks r' ⁻¹'
         kuranishiZeroSet (fun J α ↦ thickenedModuli.kuranishi (β := β) J α) A B) :
-    graph (restrict hAB r' c) = ((fun l ↦ (graph c.val).1 ⟨⟨l.1, hAB l.1.property⟩, l.2⟩),
-      (graph c.val).2.map (Prod.map id (Prod.map id (Finset.restrict₂ (π := fun α ↦ α.2.E) hAB)))
+    graph (restrict hAB r' χ) = ((fun l ↦ (graph χ.val).1 ⟨⟨l.1, hAB l.1.property⟩, l.2⟩),
+      (graph χ.val).2.map (Prod.map id (Prod.map id (Finset.restrict₂ (π := fun α ↦ α.2.E) hAB)))
         (continuous_id.prodMap
           (continuous_id.prodMap (Finset.continuous_restrict₂ (A := fun α ↦ α.2.E) hAB)))) := by
-  obtain ⟨c, hc⟩ := c
-  induction c using ind with | h x => ?_
+  obtain ⟨χ, hc⟩ := χ
+  induction χ using ind with | h x => ?_
   rw [restrict_mk, graph_mk, graph_mk, MarkedThickenedTrajectory.graph_restrict]
 
 /-- **The restriction of the classes of marked thickened trajectories is continuous**: through
