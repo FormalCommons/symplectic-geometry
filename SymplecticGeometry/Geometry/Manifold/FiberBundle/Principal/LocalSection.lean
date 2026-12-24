@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.FiberBundle.Principal.LocalSection
 public import TauCeti.Geometry.Manifold.FiberBundle.Principal
+public import SymplecticGeometry.Topology.FiberBundle.Pullback
 import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!

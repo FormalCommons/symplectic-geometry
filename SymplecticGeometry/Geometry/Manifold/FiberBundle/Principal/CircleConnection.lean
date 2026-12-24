@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Lie.GroupLieAlgebra.Model
 public import TauCeti.Geometry.Manifold.DeRham.Circle
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Basic
 public import TauCeti.Geometry.Manifold.FiberBundle.Principal.Curvature.Central
+public import SymplecticGeometry.Topology.FiberBundle.Pullback
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.MapCoeff

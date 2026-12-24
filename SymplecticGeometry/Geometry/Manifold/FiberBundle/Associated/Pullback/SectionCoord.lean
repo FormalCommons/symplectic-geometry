@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Basic
 public import TauCeti.Topology.VectorBundle.Associated.Pullback
+public import SymplecticGeometry.Topology.FiberBundle.Pullback
 import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!

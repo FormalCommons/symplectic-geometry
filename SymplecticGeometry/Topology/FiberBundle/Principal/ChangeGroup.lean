@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Algebra.ContinuousMonoidHom
 public import TauCeti.Topology.FiberBundle.ModelFiber
 public import TauCeti.Topology.FiberBundle.Principal.Basic
+public import SymplecticGeometry.Topology.FiberBundle.Pullback
 
 /-!
 # Change of structure group of a principal bundle

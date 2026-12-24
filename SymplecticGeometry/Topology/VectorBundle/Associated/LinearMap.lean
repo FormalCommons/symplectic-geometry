@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.VectorBundle.Associated.LinearMap
+public import SymplecticGeometry.Topology.FiberBundle.Pullback
 
 /-!
 # Scalar multiplication descends to associated bundles

@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.FiberBundle.Associated.Pullback
 public import TauCeti.Topology.VectorBundle.Associated.Pullback
+public import SymplecticGeometry.Topology.FiberBundle.Pullback
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 
 /-!

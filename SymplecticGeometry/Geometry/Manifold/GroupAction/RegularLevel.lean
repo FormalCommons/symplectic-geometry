@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.GroupAction.Restrict
 public import TauCeti.Geometry.Manifold.RegularValue.Level.Basic
 public import TauCeti.Geometry.Manifold.FiberBundle.Principal.Quotient
+public import SymplecticGeometry.Topology.FiberBundle.Pullback
 import SymplecticGeometry.GroupTheory.GroupAction.SubMulAction
 import TauCeti.GroupTheory.GroupAction.Free
 

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.VectorBundle.Associated.Basic
+public import SymplecticGeometry.Topology.FiberBundle.Pullback
 
 /-!
 # Differences on the fibres of an associated bundle

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.FiberBundle.Associated.Basic
+public import SymplecticGeometry.Topology.FiberBundle.Pullback
 import TauCeti.Topology.FiberBundle.Associated.Lift
 import TauCeti.Topology.FiberBundle.Trivialization
 

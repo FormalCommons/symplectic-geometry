@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.VectorBundle.Associated.Metric
+public import SymplecticGeometry.Topology.FiberBundle.Pullback
 public import SymplecticGeometry.Topology.VectorBundle.Associated.Basic
 public import SymplecticGeometry.Topology.VectorBundle.Associated.Circle.Character
 import SymplecticGeometry.Analysis.Normed.Operator.LinearIsometryEquiv
