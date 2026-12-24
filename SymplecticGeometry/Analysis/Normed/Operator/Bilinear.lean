@@ -71,10 +71,7 @@ variable {𝕜 E F G : Type*} [NontriviallyNormedField 𝕜] [SeminormedAddCommG
   [NormedSpace 𝕜 E] [SeminormedAddCommGroup F] [NormedSpace 𝕜 F] [SeminormedAddCommGroup G]
   [NormedSpace 𝕜 G]
 
-/-- The flip of `ContinuousLinearMap.compL` at `g`, applied to `f`, is the composite `f ∘L g`.
-Mathlib's `flip_apply` and `compL_apply` give it by `simp`. As one lemma it also closes, by
-`exact`, goals where the middle space of the composite is `F` only after a definition such as a
-tangent space is unfolded, so that `simp` cannot rewrite there. -/
+/-- The flip of `ContinuousLinearMap.compL` at `g`, applied to `f`, is the composite `f ∘L g`. -/
 theorem compL_flip_apply (g : E →L[𝕜] F) (f : F →L[𝕜] G) :
     (compL 𝕜 E F G).flip g f = f.comp g := by
   simp
