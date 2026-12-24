@@ -12,7 +12,6 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Topology.VectorBundle.Trivialization
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.Submersion.Family
@@ -280,8 +279,7 @@ theorem snd_trivialization_sectionLinearization_apply {b : M → B} {s : ∀ y, 
     (e ⟨b x, sectionLinearization (F := F) I b s x w⟩).2 =
       mfderiv I 𝓘(𝕜, F) (fun y ↦ (e ⟨b y, s y⟩).2) x w := by
   have hL := DFunLike.congr_fun (continuousLinearMapAt_comp_sectionLinearization hb he hs hzero) w
-  simp only [ContinuousLinearMap.comp_apply, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
-  NormedSpace.fromTangentSpace_apply] at hL
+  simp only [ContinuousLinearMap.comp_apply, mvfderiv_eq_mfderiv_apply] at hL
   rwa [e.continuousLinearMapAt_apply_of_mem 𝕜 he] at hL
 
 /-- On a manifold with a boundaryless model `I`, the fibre coordinates of a section along `b` at a
