@@ -71,7 +71,9 @@ and of their chains without fixing a sign.
 * `SymplecticGeometry.PLCell.toFinsetFinsupp_incidence`,
   `SymplecticGeometry.PLCell.incidence_apply`: the incidence map is the restricted boundary.
 * `SymplecticGeometry.PLCell.stdSimplex_incidence`: for faces `V ⊂ W` of a standard simplex with
-  `W = insert v V`, it sends the cell of `W` to `(-1) ^ #{j ∈ W | j < v}` times the cell of `V`.
+  `W = insert v V`, it sends the standard generator
+  `SymplecticGeometry.PLCell.stdSimplexOrientation` of `W` to `(-1) ^ #{j ∈ W | j < v}` times
+  that of `V`.
 * `SymplecticGeometry.PLCell.sum_filter_flagFaceSum_toFinsetFinsupp`: for a family of strata
   below `s`, the parts of `∂z` on their subcomplexes add up to its part on their union, since
   each face of `∂z` lies on exactly one stratum of codimension one in `s`.
@@ -566,21 +568,19 @@ section StdSimplex
 variable {ι : Type u} [LinearOrder ι] [Fintype ι] [Nonempty ι] [DecidableEq ι]
 
 /-- For faces `V ⊂ W` of the standard simplex with `W = insert v V`, the incidence map sends the
-cell of `W` to `(-1) ^ #{j ∈ W | j < v}` times the cell of `V`. -/
+standard generator of the orientation module of `W`, the cell of `W` with coefficient `1`, to
+`(-1) ^ #{j ∈ W | j < v}` times that of `V`. -/
 theorem stdSimplex_incidence {V W : (stdSimplex ι).Idx} (hVW : V < W)
     (hdim : (stdSimplex ι).dim W = (stdSimplex ι).dim V + 1) {v : ι} (hv : v ∉ V.val)
     (hW : W.val = insert v V.val) :
-    ((stdSimplex ι).incidence hVW hdim
-        ⟨Finsupp.single (simplexTopCell (k := (stdSimplex ι).dim W)
-          (Nat.sub_add_cancel W.property.card_pos).symm) 1,
-          (stdSimplex_orientation W).ge (Submodule.mem_span_singleton_self _)⟩).val =
-      (-1 : ℤ) ^ #{j ∈ W.val | j < v} • Finsupp.single (simplexTopCell (k := (stdSimplex ι).dim V)
-        (Nat.sub_add_cancel V.property.card_pos).symm) 1 := by
+    (stdSimplex ι).incidence hVW hdim (stdSimplexOrientation W) =
+      (-1 : ℤ) ^ #{j ∈ W.val | j < v} • stdSimplexOrientation V := by
   -- The lemmas on `IntervalDiagram.flagFaceSum` use the order's `DecidableEq`.
   obtain rfl := Subsingleton.elim ‹DecidableEq ι› (fun a b => LinearOrder.toDecidableEq a b)
   classical
-  refine toFinsetFinsupp_injective ?_
-  rw [toFinsetFinsupp_incidence, map_zsmul, toFinsetFinsupp_single, toFinsetFinsupp_single,
+  refine Subtype.ext (toFinsetFinsupp_injective ?_)
+  rw [Submodule.coe_smul, toFinsetFinsupp_incidence, map_zsmul, coe_stdSimplexOrientation,
+    coe_stdSimplexOrientation, toFinsetFinsupp_single, toFinsetFinsupp_single,
     simplexTopCell_val_val, simplexTopCell_val_val]
   have hWcard : 2 ≤ #W.val := by
     rw [hW, card_insert_of_notMem hv]
@@ -634,22 +634,15 @@ example {V W : (stdSimplex ι).Idx} {a b : ι} (hab : a ≠ b) (ha : a ∉ V.val
   have h₁ : Va ∈ Set.Ioo V W := (stdSimplex_mem_Ioo_iff hab ha hb hW).mpr (Or.inl rfl)
   have h₂ : Vb ∈ Set.Ioo V W := (stdSimplex_mem_Ioo_iff hab ha hb hW).mpr (Or.inr rfl)
   have hne : Va ≠ Vb := fun h => haVb (h ▸ mem_insert_self a V.val)
-  -- The generator of the orientation module of a face, with coefficient `1` on its top cell.
-  let g : ∀ U : (stdSimplex ι).Idx, (stdSimplex ι).orientation U := fun U =>
-    ⟨_, (stdSimplex_orientation U).ge (Submodule.mem_span_singleton_self _)⟩
-  have e : ∀ {U U' : (stdSimplex ι).Idx} (hUU' : U < U') (hd) {v : ι}
-      (_ : v ∉ U.val) (_ : U'.val = insert v U.val),
-      (stdSimplex ι).incidence hUU' hd (g U') = (-1 : ℤ) ^ #{j ∈ U'.val | j < v} • g U :=
-    fun hUU' hd _ hv hU' => Subtype.ext (by
-      rw [Submodule.coe_smul]
-      exact stdSimplex_incidence hUU' hd hv hU')
   have key := incidence_comp_incidence_eq_neg hdim h₁ h₂ hne
-    (fun t ht => ((stdSimplex_mem_Ioo_iff hab ha hb hW).mp ht).imp Subtype.ext Subtype.ext) (g W)
-  rw [e h₁.2 _ hbVa (hW.trans (insert_comm a b V.val)), map_zsmul, e h₁.1 _ ha rfl,
-    e h₂.2 _ haVb hW, map_zsmul, e h₂.1 _ hb rfl, smul_smul, smul_smul, ← neg_smul] at key
-  refine smul_left_injective ℤ (fun h => ?_) key
-  have := congrArg (fun x : (stdSimplex ι).orientation V => x.val) h
-  simp [g] at this
+    (fun t ht => ((stdSimplex_mem_Ioo_iff hab ha hb hW).mp ht).imp Subtype.ext Subtype.ext)
+    (stdSimplexOrientation W)
+  rw [stdSimplex_incidence h₁.2 _ hbVa (hW.trans (insert_comm a b V.val)),
+    map_zsmul, stdSimplex_incidence h₁.1 _ ha rfl,
+    stdSimplex_incidence h₂.2 _ haVb hW, map_zsmul,
+    stdSimplex_incidence h₂.1 _ hb rfl, smul_smul, smul_smul,
+    ← neg_smul] at key
+  exact smul_left_injective ℤ (stdSimplexOrientation_ne_zero V) key
 
 end StdSimplex
 

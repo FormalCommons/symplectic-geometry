@@ -199,7 +199,8 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub
       obtain ⟨s, hs', u, hu, he⟩ := hs.exists_exit_eq s₀ hs₀.2 _ hmA v'' hv''
       exact ⟨s, u, by rwa [hρ₁], ⟨⟨hs₀.2.1, hs₀.2.2.trans hs.le_τ₁⟩, hmA, hs'⟩, he⟩) (by rwa [hrk])
   rw [hrk, hr₁, hρ₁] at H
-  exact H ht hbt₁ htI ⟨mul_nonneg hb (Real.exp_pos _).le, hbta⟩ hsegk hseg hseg₁
+  simpa only [Chains.flowMove_single_snoc, Chains.flowMove_single_last] using
+    H ht hbt₁ htI ⟨mul_nonneg hb (Real.exp_pos _).le, hbta⟩ hsegk hseg hseg₁
 
 end IsSuccChart
 
@@ -575,7 +576,8 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub
       obtain ⟨s, hs', u, hu, he⟩ := hs.exists_exit_eq s₀ hs₀.2 _ hmA v'' hv''
       exact ⟨s, u, by rwa [hρ₁], ⟨⟨hs₀.2.1, hs₀.2.2.trans hs.le_τ₁⟩, hmA, hs'⟩, he⟩) (by rwa [hrk])
   rw [hrk, hr₁, hρ₁] at H
-  exact H ht (htI.trans ha') htT ⟨mul_nonneg hτk (Real.exp_pos _).le, htI⟩
+  simpa only [Chains.flowMove_single_snoc, Chains.flowMove_single_last] using
+    H ht (htI.trans ha') htT ⟨mul_nonneg hτk (Real.exp_pos _).le, htI⟩
     ⟨mul_nonneg hb.1 (Real.exp_pos _).le,
       (mul_le_of_le_one_right hb.1 (Real.exp_le_one_iff.2 ht)).trans hb.2⟩ hseg hback
 

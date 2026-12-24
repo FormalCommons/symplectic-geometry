@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Hausdorff
-import Mathlib.Topology.Sequences
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.GraphLimit
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Branch
@@ -36,9 +35,10 @@ that space and agrees with keeping marks on the classes (`markedModuli.markedDom
 and the space is Hausdorff. So `C`, with the marks outside the range of `markLabelEmbedding e`
 forgotten and the unstable components contracted, has the point of the marked domain of `c₁`,
 and is isomorphic to the marked domain of each representative of `c₁`; likewise for `e'` and
-`c₂`. The contractions `C.contraction (markLabelEmbedding e)` and
-`C.contraction (markLabelEmbedding e')`, followed by these isomorphisms, map `C` onto the two
-limits.
+`c₂` (`markedModuli.exists_strictMono_tendsto_markedDomain`, from
+`StableCurve.TreeCurve.exists_strictMono_tendsto_toModuli_of_tendsto_forget`). The contractions
+`C.contraction (markLabelEmbedding e)` and `C.contraction (markLabelEmbedding e')`, followed by
+these isomorphisms, map `C` onto the two limits.
 
 The steps from here on hold for marked pre-trajectories: neither the Floer equation nor stability
 enters them, and the convergence of the classes with fewer marks enters only through the
@@ -253,14 +253,14 @@ theorem exists_strictMono_tendsto_markedDomain {e : Fin r ↪ Fin k} {e' : Fin s
       (C.forget (markLabelEmbedding e)).toModuli (C.isStable_forget _ c₁.three_le_card) =
         markedDomain c₁ ∧
       (C.forget (markLabelEmbedding e')).toModuli (C.isStable_forget _ c₂.three_le_card) =
-        markedDomain c₂ := by
-  -- The space of stable curves is compact and metrizable, so the marked domains have a
-  -- convergent subsequence, and its limit is the point of a stable tree.
-  obtain ⟨w, ψ, hψ, hw⟩ := CompactSpace.tendsto_subseq fun ν ↦ markedDomain (d ν)
-  obtain ⟨C, hC, rfl⟩ := TreeCurve.exists_toModuli_eq w
-  exact ⟨ψ, C, hC, hψ, hw,
-    toModuli_forget_eq_markedDomain (fun ν ↦ hd (ψ ν)) hC hw (h₁.comp hψ.tendsto_atTop),
-    toModuli_forget_eq_markedDomain (fun ν ↦ hd' (ψ ν)) hC hw (h₂.comp hψ.tendsto_atTop)⟩
+        markedDomain c₂ :=
+  -- Keeping marks is forgetting them on the marked domains, which depend continuously on the class.
+  TreeCurve.exists_strictMono_tendsto_toModuli_of_tendsto_forget _ c₁.three_le_card
+    c₂.three_le_card
+    (((continuous_markedDomain.tendsto c₁).comp h₁).congr fun ν ↦
+      markedDomain_restrictMarks ⟨d ν, hd ν⟩)
+    (((continuous_markedDomain.tendsto c₂).comp h₂).congr fun ν ↦
+      markedDomain_restrictMarks ⟨d ν, hd' ν⟩)
 
 end markedModuli
 
