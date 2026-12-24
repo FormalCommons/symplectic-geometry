@@ -75,6 +75,9 @@ subcomplexes, that Pardon's proof of [Pardon2016, Lemma 8.7.7] extends over the 
 * `SymplecticGeometry.PLCell.BoundaryPLTriangulation.map_id`,
   `SymplecticGeometry.PLCell.BoundaryPLTriangulation.map_comp`: transport along the identity is
   the identity, and transport along a composite is the composite of the transports.
+* `SymplecticGeometry.PLCell.BoundaryPLTriangulation.map_inv_map`,
+  `SymplecticGeometry.PLCell.BoundaryPLTriangulation.map_map_inv`: transport along `inv f` undoes
+  transport along `f`, and the reverse.
 
 ## References
 
@@ -414,34 +417,48 @@ theorem map_triangulation (f : X ⟶ Y) (T : X.BoundaryPLTriangulation) :
 
 /-- The subcomplex of a stratum `t` in the transport of a PL triangulation of the boundary along
 `f` is the subcomplex of the stratum `f.idxIso.symm t` in the original one. -/
-@[simp]
 theorem map_subcomplex (f : X ⟶ Y) (T : X.BoundaryPLTriangulation) (t : Y.Idx) :
     (T.map f).subcomplex t = T.subcomplex (f.idxIso.symm t) :=
   (rfl)
 
+/-- A simplex lies in the subcomplex of a stratum `t` in the transport of a PL triangulation of
+the boundary along `f` if and only if it lies in the subcomplex of the stratum `f.idxIso.symm t`
+in the original one. -/
+@[simp]
+theorem mem_map_subcomplex_iff (f : X ⟶ Y) (T : X.BoundaryPLTriangulation) (t : Y.Idx)
+    (σ : Finset (T.map f).triangulation.ι) :
+    σ ∈ (T.map f).subcomplex t ↔ σ ∈ T.subcomplex (f.idxIso.symm t) :=
+  Iff.rfl
+
 /-- Transport along the identity of a cell is the identity. -/
 @[simp]
 theorem map_id (T : X.BoundaryPLTriangulation) : T.map (𝟙 X) = T :=
-  ext <| by
-    rw [map_triangulation, Iso.boundaryPLHomeomorph_id,
-      OrderedTriangulation.PLHomeomorph.refl_toHomeomorph, OrderedTriangulation.map_refl]
+  ext <| by simp
 
 /-- Transport along a composite of isomorphisms of cells is the transport along the first, then
 along the second. -/
 @[simp]
 theorem map_comp (f : X ⟶ Y) (g : Y ⟶ Z) (T : X.BoundaryPLTriangulation) :
     T.map (f ≫ g) = (T.map f).map g :=
-  ext <| by
-    rw [map_triangulation, map_triangulation, map_triangulation, OrderedTriangulation.map_map,
-      Iso.boundaryPLHomeomorph_comp, OrderedTriangulation.PLHomeomorph.trans_toHomeomorph]
+  ext <| by simp [OrderedTriangulation.map_map]
+
+/-- Transport along the inverse of an isomorphism of cells undoes transport along it. -/
+@[simp]
+theorem map_inv_map (f : X ⟶ Y) (T : X.BoundaryPLTriangulation) : (T.map f).map (inv f) = T := by
+  rw [← map_comp, IsIso.hom_inv_id, map_id]
+
+/-- Transport along an isomorphism of cells undoes transport along its inverse. -/
+@[simp]
+theorem map_map_inv (f : X ⟶ Y) (T : Y.BoundaryPLTriangulation) : (T.map (inv f)).map f = T := by
+  rw [← map_comp, IsIso.inv_hom_id, map_id]
 
 /-- Transport along an isomorphism of cells `f : X ⟶ Y`, as an equivalence between the PL
 triangulations of the boundaries of `X` and `Y`, with transport along `inv f` as its inverse. -/
 def mapEquiv (f : X ⟶ Y) : X.BoundaryPLTriangulation ≃ Y.BoundaryPLTriangulation where
   toFun := map f
   invFun := map (inv f)
-  left_inv T := by rw [← map_comp, IsIso.hom_inv_id, map_id]
-  right_inv T := by rw [← map_comp, IsIso.inv_hom_id, map_id]
+  left_inv := map_inv_map f
+  right_inv := map_map_inv f
 
 @[simp]
 theorem mapEquiv_apply (f : X ⟶ Y) (T : X.BoundaryPLTriangulation) : mapEquiv f T = T.map f :=
