@@ -11,18 +11,18 @@ public import SymplecticGeometry.Topology.Sheaves.PullbackComp
 /-!
 # Coherence of the isomorphism `f^* (G ∘ F) ≅ G ∘ f^* F`, read backwards
 
-For a functor `G` that preserves the colimits that define stalks, `TopCat.Sheaf.pullbackSheafComposeIso`
-identifies the pullback `f^* (G ∘ F)` of a sheaf composed with `G` with `G ∘ f^* F`. The file
-`SymplecticGeometry.Topology.Sheaves.Compose` states its coherence for the forward direction, the
-comparison morphism. Composites that move a twist from outside a pullback to inside it use the
-inverse, and this file states the same coherence for it:
+For a functor `G` that preserves the colimits that define stalks,
+`TopCat.Sheaf.pullbackSheafComposeIso` identifies the pullback `f^* (G ∘ F)` of a sheaf composed
+with `G` with `G ∘ f^* F`. The file `SymplecticGeometry.Topology.Sheaves.Compose` states its
+coherence for the forward direction, the comparison morphism. Composites that move a twist from
+outside a pullback to inside it use the inverse, and this file states the same coherence for it:
 
 * `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullback_map_sheafCompose_map_app`: the
   inverse is natural in the functor `G`;
-* `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullback_map_sheafCompose_map_app_comp_sheafComposeIhomTensorIso_hom_app`:
+* `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_sheafComposeIhomTensorIso_hom_app`:
   a natural transformation into a twist `Hom(L₁ ⊗ L₂, -)`, followed by its currying, commutes with
   the inverse, the currying side moving the twists by `L₁` and by `L₂` one at a time;
-* `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullback_map_inv_app_comp_pullbackCompIsoOfEq_hom_app`:
+* `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app`:
   the inverse along a composite `h = f ≫ g` is the inverse along `f` followed by the pullback of
   the inverse along `g`, read through Tau Ceti's `TopCat.Sheaf.pullbackCompIsoOfEq`.
 
@@ -100,7 +100,7 @@ variable {A : Type v} {B : Type w} [Category.{u} A] [Category.{u} B]
 at `g^* F`, then the pullback by `f` of the inverse along `g`, then the identification
 `f^* g^* (G ∘ F) ≅ h^* (G ∘ F)`. -/
 @[reassoc]
-theorem pullbackSheafComposeIso_inv_app_comp_pullback_map_inv_app_comp_pullbackCompIsoOfEq_hom_app
+theorem pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app
     (F : Z.Sheaf A) :
     (pullbackSheafComposeIso G f).inv.app ((pullback A g).obj F) ≫
         (pullback B f).map ((pullbackSheafComposeIso G g).inv.app F) ≫
@@ -134,13 +134,14 @@ variable {A : Type v} [Category.{u} A] [MonoidalCategory A] [MonoidalClosed A]
   [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ (ihom L₂)]
 
 /-- For a natural transformation `η : G ⟶ Hom(L₁ ⊗ L₂, -)` into a twist, `η` followed by the
-currying `Hom(L₁ ⊗ L₂, -) ≅ Hom(L₂, Hom(L₁, -))` of `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`
-commutes with the inverses of `pullbackSheafComposeIso`: at `f^* F`, it is followed by
-`Hom(L₂, -)` of the inverse for `Hom(L₁, -)` and then by the inverse for `Hom(L₂, -)`, on one
-side; on the other it is preceded by the inverse for `G` and pulled back by `f`. The twist
-`Hom(L₁ ⊗ L₂, -)` itself need not preserve the colimits that define stalks. -/
+currying `Hom(L₁ ⊗ L₂, -) ≅ Hom(L₂, Hom(L₁, -))` of
+`CategoryTheory.Sheaf.sheafComposeIhomTensorIso` commutes with the inverses of
+`pullbackSheafComposeIso`: at `f^* F`, it is followed by `Hom(L₂, -)` of the inverse for
+`Hom(L₁, -)` and then by the inverse for `Hom(L₂, -)`, on one side; on the other it is preceded
+by the inverse for `G` and pulled back by `f`. The twist `Hom(L₁ ⊗ L₂, -)` itself need not
+preserve the colimits that define stalks. -/
 @[reassoc]
-theorem pullbackSheafComposeIso_inv_app_comp_pullback_map_sheafCompose_map_app_comp_sheafComposeIhomTensorIso_hom_app
+theorem pullbackSheafComposeIso_inv_app_comp_sheafComposeIhomTensorIso_hom_app
     {G : A ⥤ A} (η : G ⟶ ihom (L₁ ⊗ L₂)) [(Opens.grothendieckTopology X).HasSheafCompose G]
     [(Opens.grothendieckTopology Y).HasSheafCompose G]
     [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]

@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Trans
 public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSetSliceTrans
+import SymplecticGeometry.Topology.Sheaves.PullbackComposeIso
 
 /-!
 # The composition law of the slice comparison on `W_IK`, for `I ⊆ J ⊆ K`
@@ -126,6 +127,12 @@ theorem regZeroSetSliceNormalOrientationIso_trans_hom_eq :
           (h := TopCat.ofHom (𝒜.regZeroSetSliceFootprint (hIJ.trans hJK)))
           (𝒜.ofHom_regZeroSetSliceFootprintRestrict_comp hIJ hJK)).hom.app
             (𝒜.regZeroSetOrientationSheaf k I) := by
+  intro j q Λ₁ Λ₂ oW
+  have eC := 𝒜.regLocusSliceNormalOrientationIso_trans_hom_eq hIJ hJK k
+  dsimp only at eC
+  simp only [regZeroSetSliceNormalOrientationIso_def, Iso.trans_hom, Functor.mapIso_hom,
+    Iso.app_hom, Iso.symm_hom, eC, Functor.map_comp, Category.assoc]
+  trace_state
   sorry
 
 end TauCeti.ImplicitAtlasWithBoundary
