@@ -125,8 +125,8 @@ the two gradings agree on it; both change by the same amount under a torus class
 (`SymplecticGeometry.Floer.LoopCappedOrbit.grading_toDiscCappedOrbit`), with `-chernHomologyHom`
 as the Chern homomorphism of the disc-capped orbits.
 The normalization of the grading for small multiples of a Morse function on such a class
-(`SymplecticGeometry.Floer.LoopCappedOrbit.exists_pos_forall_grading_eq_manifoldMorseIndex`) is
-read through this comparison from
+(`SymplecticGeometry.Floer.LoopCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex`)
+is read through this comparison from
 `SymplecticGeometry.Floer.DiscCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex`.
 
 On a compact boundaryless manifold with a closed `ω`, the comparison keeps the action
@@ -200,7 +200,7 @@ the integral of `ω` over the cap (`SymplecticGeometry.CylinderClass.area_mk_orb
 * `SymplecticGeometry.Floer.LoopCappedOrbit.grading_toDiscCappedOrbit`: on a class of constant
   loops, the comparison preserves the grading, with `-chernHomologyHom` as the Chern
   homomorphism of the disc-capped orbits.
-* `SymplecticGeometry.Floer.LoopCappedOrbit.exists_pos_forall_grading_eq_manifoldMorseIndex`:
+* `SymplecticGeometry.Floer.LoopCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex`:
   for small multiples `ε f` of a Morse function, on a class of constant loops, a solution capped
   by a class whose disc class is that of the constant disc
   (`SymplecticGeometry.Floer.LoopCappedOrbit.exists_toDiscCappedOrbit_eq_const`) has grading its
@@ -217,7 +217,8 @@ the integral of `ω` over the cap (`SymplecticGeometry.CylinderClass.area_mk_orb
   over the capping)
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], §10.2 (the grading of capped orbits and its change
-  `2 ⟨c₁(TM), h⟩` under a class `h`)
+  `2 ⟨c₁(TM), h⟩` under a class `h`), §10.5 (the Hamiltonian `ε H₀` for a Morse function `H₀`,
+  whose generators are graded by the Morse index)
 -/
 
 public section
@@ -1278,8 +1279,8 @@ bound `ε₀` is for the multiples of the one Morse function `f`.
 
 Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the
 normalization of the grading. -/
-theorem exists_pos_forall_grading_eq_manifoldMorseIndex [CompactSpace M] (hc : c.ContainsConst)
-    {f : M → ℝ} (hf : IsMorse I f) :
+theorem exists_pos_forall_grading_const_eq_manifoldMorseIndex [CompactSpace M]
+    (hc : c.ContainsConst) {f : M → ℝ} (hf : IsMorse I f) :
     ∃ ε₀ > (0 : ℝ), ∀ ε, 0 < ε → ε ≤ ε₀ →
       ∀ {H : ℝ → M → ℝ}
         (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent ((⊤ : ℕ∞) : WithTop ℕ∞)

@@ -3778,7 +3778,7 @@ Palais1960.
   such that for $0<\varepsilon\le\varepsilon_0$ every contractible orbit of
   $\varepsilon f$ is constant at a critical point $p$ and has grading
   $\operatorname{ind}_p(f)$ with the constant disc, and
-  `SymplecticGeometry.Floer.LoopCappedOrbit.exists_pos_forall_grading_eq_manifoldMorseIndex`
+  `SymplecticGeometry.Floer.LoopCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex`
   gives the same for the orbits of a class of constant loops capped by
   classes of cylinders whose disc class is that of the constant disc. Neither
   proves one bound for all Morse functions of small $C^2$ norm. The first
