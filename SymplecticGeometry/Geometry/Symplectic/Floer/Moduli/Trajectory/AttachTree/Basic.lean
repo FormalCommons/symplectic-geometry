@@ -350,7 +350,7 @@ theorem attachmentPoint_attachTree_inr_of_notMem_range (hv : v ∉ range D.cylin
     (D.attachTree hz T).attachmentPoint (.inr w : D.V ⊕ T.V) = D.attachmentPoint v := by
   rw [attachmentPoint_def, attachmentPoint_def, attachedCylinder_attachTree_inr,
     TreeCurve.flagPointToward_withMarking, TreeCurve.flagPointToward_clutch_inl_inr,
-    TreeCurve.pointToward_markAt_none_of_ne _ _ _ _ (mt D.attachedCylinder_eq_self_iff.1 hv)]
+    TreeCurve.pointToward_markAt_none_of_ne _ _ _ _ (D.ne_attachedCylinder hv).symm]
 
 /-! ### The glued curve of `D` in the attached domain -/
 
