@@ -712,9 +712,55 @@ theorem mem_chainOrbits_replaceEnds_of_mem_pieceChains
   · simpa [h] using hfm.2
   · simpa [h] using hfm.1
 
+/-- **The broken pieces of a chain with replaced ends.** Let the boxes of `c` at its ends sit at
+critical points, and let each piece of `c` of box parameter `0` enter in the stable set and leave
+in the unstable set of the critical point of its box. Then each piece of box parameter `0` of
+`D.replaceEnds bs be c` does the same. -/
+theorem fst_mem_stableSet_and_snd_mem_unstableSet_replaceEnds
+    (hcrit₁ : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f)
+    (hcritₙ : D.c (n + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {c : Chains M (n + 1)}
+    (hzero : ∀ i : Fin (n + 1), c.2.1 i = 0 →
+      (c.2.2 i).1 ∈ (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
+        (c.2.2 i).2 ∈ (negGradientFlow g hf).unstableSet (D.c (i + 1)))
+    (bs be : Bool) {i : Fin (n + 1)} (hi : c.2.1 i = 0) :
+    ((D.replaceEnds bs be c).2.2 i).1 ∈ (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
+      ((D.replaceEnds bs be c).2.2 i).2 ∈ (negGradientFlow g hf).unstableSet (D.c (i + 1)) := by
+  obtain ⟨hs, hu⟩ := hzero i hi
+  refine ⟨?_, ?_⟩
+  · rw [entrance_replaceEnds]
+    split_ifs with h
+    · obtain ⟨-, rfl⟩ := h
+      simpa using Flow.self_mem_stableSet_iff.2 (negGradientFlow_eq_self g hf hcrit₁)
+    · exact hs
+  · rw [exit_replaceEnds]
+    split_ifs with h
+    · obtain ⟨-, rfl⟩ := h
+      simpa using Flow.self_mem_unstableSet_iff.2 (negGradientFlow_eq_self g hf hcritₙ)
+    · exact hu
+
 section ReadsFlow
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+
+/-- **The unbroken pieces of a chain with replaced ends.** Let each piece of `c` of nonzero box
+parameter be a piece of its box (`BoxChainData.segmentPieces`) of some box time `t ≥ 0`, and let
+the box parameter of the first box be `0` if `bs`, and that of the last box if `be`. If the
+maps `Φ j` read the flow in their boxes, each piece of nonzero box parameter of
+`D.replaceEnds bs be c` stays on one orbit. -/
+theorem exists_negGradientFlow_fst_eq_snd_replaceEnds (hΦ : D.ReadsFlow) {c : Chains M (n + 1)}
+    (hseg : ∀ i : Fin (n + 1), c.2.1 i ≠ 0 → ∃ (γ' : (D.B i).unstable → (D.B i).stable)
+      (X : Set ((D.B i).stable × (D.B i).unstable)) (t : ℝ), 0 ≤ t ∧
+        c.2.2 i ∈ D.segmentPieces i γ' X t)
+    {bs be : Bool} (hbs : bs = true → c.2.1 0 = 0) (hbe : be = true → c.2.1 (Fin.last n) = 0)
+    {i : Fin (n + 1)} (hi : c.2.1 i ≠ 0) :
+    ∃ t, negGradientFlow g hf t ((D.replaceEnds bs be c).2.2 i).1 =
+      ((D.replaceEnds bs be c).2.2 i).2 := by
+  have h0 : ¬(bs = true ∧ i = 0) := fun ⟨h, hi'⟩ ↦ hi (hi' ▸ hbs h)
+  have hl : ¬(be = true ∧ i = Fin.last n) := fun ⟨h, hi'⟩ ↦ hi (hi' ▸ hbe h)
+  obtain ⟨γ', X, t, ht, hq⟩ := hseg i hi
+  refine ⟨t, ?_⟩
+  simp only [entrance_replaceEnds, exit_replaceEnds, h0, hl, ite_false]
+  exact (D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ ht hq).symm
 
 /-- **The pieces of a chain with replaced ends.** Let the boxes of `c` at its ends sit at critical
 points, let each piece of `c` of nonzero box parameter be a piece of its box
@@ -738,26 +784,9 @@ theorem exists_negGradientFlow_eq_or_mem_replaceEnds (hΦ : D.ReadsFlow)
         ((D.replaceEnds bs be c).2.2 i).2) ∨
       ((D.replaceEnds bs be c).2.2 i).1 ∈ (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
         ((D.replaceEnds bs be c).2.2 i).2 ∈
-          (negGradientFlow g hf).unstableSet (D.c (i + 1)) := by
-  by_cases hτ : c.2.1 i = 0
-  · obtain ⟨hs, hu⟩ := hzero i hτ
-    refine Or.inr ⟨?_, ?_⟩
-    · rw [entrance_replaceEnds]
-      split_ifs with h
-      · obtain ⟨-, rfl⟩ := h
-        simpa using Flow.self_mem_stableSet_iff.2 (negGradientFlow_eq_self g hf hcrit₁)
-      · exact hs
-    · rw [exit_replaceEnds]
-      split_ifs with h
-      · obtain ⟨-, rfl⟩ := h
-        simpa using Flow.self_mem_unstableSet_iff.2 (negGradientFlow_eq_self g hf hcritₙ)
-      · exact hu
-  · have h0 : ¬(bs = true ∧ i = 0) := fun ⟨h, hi⟩ ↦ hτ (hi ▸ hbs h)
-    have hl : ¬(be = true ∧ i = Fin.last n) := fun ⟨h, hi⟩ ↦ hτ (hi ▸ hbe h)
-    obtain ⟨γ', X, t, ht, hq⟩ := hseg i hτ
-    refine Or.inl ⟨t, ?_⟩
-    simp only [entrance_replaceEnds, exit_replaceEnds, h0, hl, ite_false]
-    exact (D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ ht hq).symm
+          (negGradientFlow g hf).unstableSet (D.c (i + 1)) :=
+  (em (c.2.1 i = 0)).symm.imp (D.exists_negGradientFlow_fst_eq_snd_replaceEnds hΦ hseg hbs hbe)
+    (D.fst_mem_stableSet_and_snd_mem_unstableSet_replaceEnds hcrit₁ hcritₙ hzero bs be)
 
 /-- **The points of a chain on the levels between its ends record a broken trajectory.** Let `c`
 be a chain through `n + 1` boxes along any piece sets (`BoxChainData.pieceChains`), whose boxes sit

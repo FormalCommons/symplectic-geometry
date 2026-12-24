@@ -5,8 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLimits
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainRecords
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLimits
 import SymplecticGeometry.Dynamics.Flow.Stable
 
 /-!
@@ -237,39 +237,15 @@ theorem range_eq_of_brokenTrajectory_replaceEnds [RiemannianBundle
       {m | ∃ i, c.2.1 i = 0 ∧ m = D.c (i + 1)} := by
   have hcrit₁ : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit 0
   have hcritₙ : D.c (n + 1) ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit (Fin.last n)
-  -- The pieces of nonzero parameter of `D.replaceEnds bs be c` are those of `c`, and its pieces of
-  -- parameter `0` still break at the critical points of their boxes.
-  have hflow : ∀ i : Fin (n + 1), (D.replaceEnds bs be c).2.1 i ≠ 0 →
-      ∃ t, negGradientFlow g hf t ((D.replaceEnds bs be c).2.2 i).1 =
-        ((D.replaceEnds bs be c).2.2 i).2 := by
-    intro i hi
-    rw [params_replaceEnds] at hi
-    have h0 : ¬(bs = true ∧ i = 0) := fun ⟨h, hi'⟩ ↦ hi (hi' ▸ hbs h)
-    have hl : ¬(be = true ∧ i = Fin.last n) := fun ⟨h, hi'⟩ ↦ hi (hi' ▸ hbe h)
-    simpa only [entrance_replaceEnds, exit_replaceEnds, h0, hl, ite_false] using
-      exists_negGradientFlow_fst_eq_snd_of_mem_segmentPieces hΦ hseg i hi
-  have hzero' : ∀ i : Fin (n + 1), (D.replaceEnds bs be c).2.1 i = 0 →
-      ((D.replaceEnds bs be c).2.2 i).1 ∈ (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
-        ((D.replaceEnds bs be c).2.2 i).2 ∈
-          (negGradientFlow g hf).unstableSet (D.c (i + 1)) := by
-    intro i hi
-    rw [params_replaceEnds] at hi
-    refine ⟨?_, ?_⟩
-    · rw [entrance_replaceEnds]
-      split_ifs with h
-      · obtain ⟨-, rfl⟩ := h
-        simpa using Flow.self_mem_stableSet_iff.2 (negGradientFlow_eq_self g hf hcrit₁)
-      · exact (hzero i hi).1
-    · rw [exit_replaceEnds]
-      split_ifs with h
-      · obtain ⟨-, rfl⟩ := h
-        simpa using Flow.self_mem_unstableSet_iff.2 (negGradientFlow_eq_self g hf hcritₙ)
-      · exact (hzero i hi).2
   have hye' := D.chainEnd_replaceEnds_mem_stableSet hcritₙ bs hye
   rw [chainEnd_succ] at hye'
   simpa using D.range_eq_of_brokenTrajectory (D.followsFlow_replaceEnds
-    (D.followsFlow_of_mem_pieceChains hc) hcrit₁ bs be) hcrit hflow hzero' hye' hx0 hxl hxne hz
-    hzc hcov
+    (D.followsFlow_of_mem_pieceChains hc) hcrit₁ bs be) hcrit
+    (fun i hi ↦ D.exists_negGradientFlow_fst_eq_snd_replaceEnds hΦ hseg hbs hbe
+      (D.params_replaceEnds bs be c ▸ hi))
+    (fun i hi ↦ D.fst_mem_stableSet_and_snd_mem_unstableSet_replaceEnds hcrit₁ hcritₙ hzero bs be
+      (D.params_replaceEnds bs be c ▸ hi))
+    hye' hx0 hxl hxne hz hzc hcov
 
 end BoxChainData
 
