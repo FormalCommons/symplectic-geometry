@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.PL.Triangulation.Basic
+public import SymplecticGeometry.Topology.PL.Triangulation.Retriangulation
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Convex
 import TauCeti.Analysis.Convex.SimplicialComplex.CommonSubdivision.Finite
 import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision.Map

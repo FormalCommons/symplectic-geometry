@@ -92,7 +92,9 @@ theorem IsCompatible.realizationPolyhedronPairMap_stratumSimplicialMap_comp :
   -- `r.toOrderedTriangulation` only by definition, so `rw` does not see the map of pairs of
   -- polyhedra in this goal.
   erw [coe_realizationPolyhedronPairMap_fst_apply]
-  exact (coe_e_symm_homeomorph_apply r _).trans
+  -- The triangulation homeomorphism of `r.toOrderedTriangulation` is, by definition, that of
+  -- `OrderedTriangulation.ofSpaceEq`, built on `homeomorphOfSpaceEq`.
+  exact (X.triangulation.coe_e_symm_homeomorphOfSpaceEq_apply _ _ _).trans
     (realizationToAmbient_realizationHomeomorph_stratumSimplicialMap_realizationMap r s _)
 
 variable [LinearOrder (r.complex.restrictConvexHull (X.stratumComplex s).space).vertices]

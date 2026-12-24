@@ -163,7 +163,8 @@ theorem fixedPointsι_hom_comp (i : ι) : (fixedPointsι F φ).hom ≫ φ i = (f
   rw [NatTrans.comp_app_apply]
   exact mem_fixedPointsSubmodule_iff.mp (fixedPointsι_hom_app_apply_mem F φ U.unop s) i
 
-instance : Mono (fixedPointsι F φ) :=
+/-- The inclusion of the subsheaf of fixed sections is a monomorphism. -/
+instance mono_fixedPointsι : Mono (fixedPointsι F φ) :=
   inferInstanceAs (Mono (fixedPointsSubsheaf F φ).ι)
 
 variable {F φ} in
