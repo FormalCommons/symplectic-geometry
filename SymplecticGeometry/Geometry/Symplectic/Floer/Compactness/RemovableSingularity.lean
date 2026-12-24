@@ -29,10 +29,10 @@ perturbation `K_s ds + K_t dt`.
   `C¹` on an open set `Ω` and solves the Floer equation at every point of `Ω` except possibly
   `y₀` solves it at `y₀` too, provided the structures and the Hamiltonian vector fields, read in
   the chart at `w y₀`, are continuous.
-* `TauCeti.SmoothTwoForm.IsNondegenerate.contMDiffOn_update_of_tendsto`: a `C¹` solution `u` on a
-  punctured disc, of finite energy, with a limit `q` at the puncture at which `J` is tamed by a
-  nondegenerate `ω`, extends by `q` to a `C^ℓ` solution on the whole disc, for `C^ℓ` data,
-  `3 ≤ ℓ ≤ ∞`.
+* `TauCeti.SmoothTwoForm.IsNondegenerate.contMDiffOn_update_and_isComplexLinearMap_of_tendsto`:
+  a `C¹` solution `u` on a punctured disc, of finite energy, with a limit `q` at the puncture at
+  which `J` is tamed by a nondegenerate `ω`, extends by `q` to a `C^ℓ` solution on the whole disc,
+  for `C^ℓ` data, `3 ≤ ℓ ≤ ∞`.
 
 The proof of the first applies Tau Ceti's
 `TauCeti.SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_of_tendsto`
@@ -124,7 +124,7 @@ fields of `Ks` and `Kt`, read in every chart of `M`, are `C^ℓ`, `3 ≤ ℓ ≤
 disc `B_R(z₀) \ {z₀}`, with energy density `ω.floerEnergyDensity Ks Kt u` integrable on `B_R(z₀)`,
 and let `u` tend to `q` at `z₀`, where `J(z₀, q)` is tamed by `ω`. Then `u`, updated at `z₀` to `q`,
 is `C^ℓ` on `B_R(z₀)` and solves the Floer equation at every point of `B_R(z₀)`, `z₀` included. -/
-theorem IsNondegenerate.contMDiffOn_update_of_tendsto [I.Boundaryless]
+theorem IsNondegenerate.contMDiffOn_update_and_isComplexLinearMap_of_tendsto [I.Boundaryless]
     {ω : SmoothTwoForm I M} (hω : ω.IsNondegenerate) {Ks Kt : ℝ × ℝ → M → ℝ}
     {J : ℝ × ℝ → (x : M) → AlmostComplexStructure (TangentSpace I x)} {ℓ : ℕ∞} (hℓ : 3 ≤ ℓ)
     {z₀ : ℝ × ℝ} {R : ℝ}
@@ -160,26 +160,24 @@ theorem IsNondegenerate.contMDiffOn_update_of_tendsto [I.Boundaryless]
   which the data do not depend. -/
   set φ := extChartAt I q
   set y₀ := φ q
-  set π : (ℝ × (ℝ × ℝ)) × E → (ℝ × ℝ) × E := fun x ↦ (x.1.2, x.2)
-  have hπ : ContDiff ℝ ℓ π := (contDiff_snd.comp contDiff_fst).prodMk contDiff_snd
-  set W : Set ((ℝ × (ℝ × ℝ)) × E) := π ⁻¹' (ball z₀ R ×ˢ φ.target)
-  have hW : IsOpen W := (isOpen_ball.prod (isOpen_extChartAt_target q)).preimage hπ.continuous
+  set W : Set ((ℝ × (ℝ × ℝ)) × E) := (univ ×ˢ ball z₀ R) ×ˢ φ.target
+  have hW : IsOpen W := (isOpen_univ.prod isOpen_ball).prod (isOpen_extChartAt_target q)
   have hJW : ContDiffOn ℝ 2 (almostComplexInChartAt I q (uncurry fun (_ : ℝ) ↦ J)) W :=
-    (((hJ q).comp hπ.contDiffOn (mapsTo_preimage _ _)).of_le h2).congr
-      fun ⟨⟨p, z⟩, y⟩ _ ↦ almostComplexInChartAt_uncurry _ p z y
+    contDiffOn_almostComplexInChartAt_uncurry_const ((hJ q).of_le h2) fun _ hx ↦ ⟨hx.1.2, hx.2⟩
   have hXsW : ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt q (uncurry fun (_ : ℝ) ↦ Ks)) W :=
-    (((hXs q).comp hπ.contDiffOn (mapsTo_preimage _ _)).of_le h2).congr
-      fun ⟨⟨p, z⟩, y⟩ _ ↦ ω.hamiltonianVectorFieldInChartAt_uncurry q _ p z y
+    contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_const ((hXs q).of_le h2)
+      fun _ (hx : _ ∈ W) ↦ ⟨hx.1.2, hx.2⟩
   have hXtW : ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt q (uncurry fun (_ : ℝ) ↦ Kt)) W :=
-    (((hXt q).comp hπ.contDiffOn (mapsTo_preimage _ _)).of_le h2).congr
-      fun ⟨⟨p, z⟩, y⟩ _ ↦ ω.hamiltonianVectorFieldInChartAt_uncurry q _ p z y
+    contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_const ((hXt q).of_le h2)
+      fun _ (hx : _ ∈ W) ↦ ⟨hx.1.2, hx.2⟩
   have hy₀ : y₀ ∈ φ.target := mem_extChartAt_target q
   have hJt : (hω.symplecticFormAt (φ.symm y₀)).Tames (J z₀ (φ.symm y₀)) := by
     rw [extChartAt_to_inv]
     exact hJq
   obtain ⟨r, hr, T, ω₀, J₀, J', X', W', A₁, A₂, -, -, hg, hW', hJ', hX', hSDKW', hJsq',
     htame', hsol⟩ := hω.exists_coordinates_parametric (J := fun _ ↦ J) (Ks := fun _ ↦ Ks)
-      (Kt := fun _ ↦ Kt) (p₀ := (0 : ℝ)) q hW hJW hXsW hXtW ⟨mem_ball_self hR, hy₀⟩ hy₀ hJt
+      (Kt := fun _ ↦ Kt) (p₀ := (0 : ℝ)) q hW hJW hXsW hXtW ⟨⟨mem_univ _, mem_ball_self hR⟩, hy₀⟩
+      hy₀ hJt
   /- **Localization.** Near `z₀`, `u` lies in the open set `O` of points of the chart source with
   coordinates in `ball y₀ r`, so a punctured disc of radius `b₁ ≤ min R r` about the complex
   coordinate `w₀` of `z₀` is mapped into it. -/

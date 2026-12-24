@@ -26,7 +26,9 @@ They are stated under their Tau Ceti names and namespace, with Tau Ceti's statem
 docstrings. The changes are these: they are public, where Tau Ceti's are `private`, since
 `SymplecticGeometry/Geometry/Symplectic/Floer/Compactness/RemovableSingularity.lean` uses them;
 the variables of Tau Ceti's file that they do not use, and with them the `omit` line before the
-second, are left out; and this file imports Tau Ceti's file in place of the imports of that file.
+second, are left out; of Tau Ceti's `open` lines, the first is kept, the scoped one keeps only
+`Manifold`, and `open SmoothAlmostComplexStructure` is left out; and this file imports Tau Ceti's
+file in place of the imports of that file.
 Because of the first change, a move of Tau Ceti past this commit keeps this file: it can be
 deleted only once Tau Ceti makes these declarations public.
 
