@@ -9,6 +9,7 @@ public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 public import SymplecticGeometry.Analysis.Complex.Pi
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.RealPoints
 import SymplecticGeometry.Analysis.Normed.Operator.ComplexExtension
+import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Manifold.Complex.InverseFunction
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
@@ -86,7 +87,7 @@ theorem MDifferentiableAt.bijective_mfderiv_of_norm_fderiv_comp_sub_lt
     simp only [D, T, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
       ContinuousLinearMap.coe_restrictScalars', NormedSpace.fromTangentSpace_apply,
       NormedSpace.fromTangentSpace_symm_apply]
-    -- the two sides differ by the identifications of the tangent spaces with the model spaces
+    rw [tangentSpaceCastModel_symm_apply, tangentSpaceCastModel_apply]
     exact hG.mfderiv_modelWithCornersSelf_restrictScalars_apply (R := ℝ) _
   have hs : Surjective D :=
     ContinuousLinearMap.surjective_of_norm_restrictScalars_comp_sub_lt (T := T) (by
