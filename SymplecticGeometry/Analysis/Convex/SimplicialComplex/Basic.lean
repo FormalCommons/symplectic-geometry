@@ -22,6 +22,8 @@ Facts about Mathlib's `Geometry.SimplicialComplex` that Mathlib and Tau Ceti do 
 
 * `Geometry.SimplicialComplex.finite_vertices`: a complex with finitely many simplices has
   finitely many vertices.
+* `Geometry.SimplicialComplex.finite_faces_of_finite_vertices`: conversely, a complex with
+  finitely many vertices has finitely many simplices.
 * `Geometry.SimplicialComplex.locallyFinite_convexHull_of_le`: a subcomplex of a complex whose
   simplices form a locally finite family has the same property.
 * `Geometry.SimplicialComplex.locallyFinite_convexHull_of_finite`: the simplices of a complex with
@@ -60,6 +62,12 @@ variable {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Modu
 theorem finite_vertices (hK : K.faces.Finite) : K.vertices.Finite := by
   rw [vertices_eq]
   exact hK.biUnion fun t _ => t.finite_toSet
+
+/-- A geometric simplicial complex with finitely many vertices has finitely many simplices: each
+simplex is a set of vertices. -/
+theorem finite_faces_of_finite_vertices (hK : K.vertices.Finite) : K.faces.Finite :=
+  (hK.finite_subsets.preimage Finset.coe_injective.injOn).subset fun _ hσ v hv => mem_vertices.2
+    (K.down_closed hσ (Finset.singleton_subset_iff.2 hv) (Finset.singleton_nonempty v))
 
 /-- If the convex hulls of the faces of `L` form a locally finite family, so do those of the faces
 of a subcomplex `K ≤ L`. -/

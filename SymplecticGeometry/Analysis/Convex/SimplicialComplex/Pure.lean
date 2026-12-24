@@ -230,9 +230,7 @@ variable {𝕜 E : Type*} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing �
 vertices are vertices of the subdivision. -/
 theorem IsSubdivision.finite_faces (h : L.IsSubdivision K) (hL : L.faces.Finite) :
     K.faces.Finite :=
-  (((finite_vertices hL).subset h.vertices_subset).finite_subsets.preimage
-    Finset.coe_injective.injOn).subset fun _ hσ v hv => mem_vertices.2
-      (K.down_closed hσ (Finset.singleton_subset_iff.2 hv) (Finset.singleton_nonempty v))
+  finite_faces_of_finite_vertices ((finite_vertices hL).subset h.vertices_subset)
 
 end LinearOrderedField
 
