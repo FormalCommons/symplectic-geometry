@@ -428,9 +428,11 @@ private theorem chainAttachTreesLift_def : chainAttachTreesLift Z T f g =
       (fun a ↦ g ((Fintype.equivFin _).symm a)) :=
   (rfl)
 
+-- The cast is a term, not a tactic proof: a `by` block here would become a private auxiliary
+-- proof, which the kernel cannot see when another module uses the lemmas below.
 variable {Z T f g} (hfg : ∀ x {s t : ℝ}, ((s, t) : ℝ × AddCircle (1 : ℝ)) = x.2.val →
   g x (Quotient.mk _ ((T x).marking.point none)) =
-    f ((chain k).cylinderPoint (Fin.cast (by rw [length_chain]) x.1) (s, t)))
+    f ((chain k).cylinderPoint (Fin.cast (congrArg (· + 1) (length_chain k).symm) x.1) (s, t)))
 
 include hfg in
 /-- **The glued map reads as `f` on the punctured domain of the chain**, when every `g x` takes at
