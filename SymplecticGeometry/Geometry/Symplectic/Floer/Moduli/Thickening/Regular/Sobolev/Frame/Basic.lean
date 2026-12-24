@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LoopC1Dist
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.UnitaryLoopFrame.Basic
+public import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongCurve.Basic
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import TauCeti.Topology.FiberBundle.Separation
 
@@ -43,7 +44,12 @@ of `x` are read in a frame. This file defines these frames.
   loops of unitary frames, and the frame tends to them.
 * `CylinderFrame.limitFrameAtBot_eq`, `CylinderFrame.limitFrameAtTop_eq`: the limits are the
   only continuous loops to which the frame tends.
-* `CylinderFrame.finrank_real_eq`: a frame exists only when `dim_ℝ T M = 2 dim_ℂ F`.
+* `CylinderFrame.finrank_real_eq`: a frame exists only when `dim_ℝ T M = 2 dim_ℂ F`; and
+  `CylinderFrame.finiteDimensional`: `F` is then finite-dimensional over `ℝ`.
+* `CylinderFrame.differentiableAt_sectionCoord_fst`,
+  `CylinderFrame.differentiableAt_sectionCoord_snd`:
+  on a fixed vector, the coordinate readings of a frame along the two coordinate lines through a
+  point are differentiable.
 
 The condition near the ends asks for some `R` and holds for every larger one, so it can be
 combined with the facts that the structure of the flow line is that of a vertex, and compatible
@@ -60,7 +66,7 @@ conditions at the ends are propositions, a frame is determined by its values (`C
 
 public noncomputable section
 
-open TauCeti Filter
+open TauCeti TauCeti.Manifold Filter
 open scoped Manifold
 
 namespace SymplecticGeometry
@@ -188,6 +194,11 @@ theorem coe_toEquiv (z : ℝ × ℝ) : (Φ.toEquiv z : F →L[ℝ] E) = Φ z :=
 theorem toEquiv_apply (z : ℝ × ℝ) (v : F) : Φ.toEquiv z v = Φ z v :=
   (Φ.isInvertible z).toContinuousLinearEquiv_apply v
 
+/-- A frame at `z` undoes the inverse of its value at `z`. -/
+@[simp]
+theorem apply_toEquiv_symm_apply (z : ℝ × ℝ) (y : E) : Φ z ((Φ.toEquiv z).symm y) = y := by
+  rw [← toEquiv_apply, ContinuousLinearEquiv.apply_symm_apply]
+
 /-- **A frame is symplectic near the ends**: for every `R` large enough, on `R ≤ |s|` it carries
 `Im ⟪·, ·⟫` to `ω`, as a symplectic frame along the map. -/
 theorem eventually_isSymplecticFrame : ∀ᶠ R in atTop,
@@ -204,6 +215,37 @@ theorem eventually_isSymplecticFrame : ∀ᶠ R in atTop,
 theorem finrank_real_eq (Φ : x.CylinderFrame i F) :
     Module.finrank ℝ E = 2 * Module.finrank ℂ F := by
   rw [← (Φ.toEquiv 0).toLinearEquiv.finrank_eq, finrank_real_of_complex]
+
+/-- The space in which a frame is read is finite-dimensional over `ℝ`, since each value of the
+frame is an isomorphism onto `E`. -/
+theorem finiteDimensional (Φ : x.CylinderFrame i F) : FiniteDimensional ℝ F :=
+  (Φ.toEquiv 0).symm.toLinearEquiv.finiteDimensional
+
+/-- Along the line of fixed `t` through `z`, a frame applied to a fixed vector has differentiable
+coordinate readings in the trivialization of the tangent bundle at `x.u` of the point `z`. -/
+theorem differentiableAt_sectionCoord_fst (v : F) (z : ℝ × ℝ) :
+    DifferentiableAt ℝ (sectionCoord ℝ (F := E) (V := TangentSpace I)
+      (fun s ↦ x.u (x.domain.cylinderPoint i (s, z.2))) (fun s ↦ Φ (s, z.2) v)
+      (x.u (x.domain.cylinderPoint i z))) z.1 := by
+  have h := ((Φ.contMDiff v).comp
+    (contDiff_id.prodMk (contDiff_const (c := z.2))).contMDiff).mdifferentiableAt (x := z.1)
+      (by simp)
+  simp only [Function.comp_def, id_eq] at h
+  rw [PreTrajectory.cylinderMap_def] at h
+  exact differentiableAt_sectionCoord _ _ h (FiberBundle.mem_baseSet_trivializationAt' _)
+
+/-- Along the line of fixed `s` through `z`, a frame applied to a fixed vector has differentiable
+coordinate readings in the trivialization of the tangent bundle at `x.u` of the point `z`. -/
+theorem differentiableAt_sectionCoord_snd (v : F) (z : ℝ × ℝ) :
+    DifferentiableAt ℝ (sectionCoord ℝ (F := E) (V := TangentSpace I)
+      (fun t ↦ x.u (x.domain.cylinderPoint i (z.1, t))) (fun t ↦ Φ (z.1, t) v)
+      (x.u (x.domain.cylinderPoint i z))) z.2 := by
+  have h := ((Φ.contMDiff v).comp
+    ((contDiff_const (c := z.1)).prodMk contDiff_id).contMDiff).mdifferentiableAt (x := z.2)
+      (by simp)
+  simp only [Function.comp_def, id_eq] at h
+  rw [PreTrajectory.cylinderMap_def] at h
+  exact differentiableAt_sectionCoord _ _ h (FiberBundle.mem_baseSet_trivializationAt' _)
 
 /-! ### The limits at the ends -/
 

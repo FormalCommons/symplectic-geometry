@@ -47,6 +47,9 @@ glue along such pieces (`Geometry.SimplicialComplex.isPLOn_of_space_cover`).
 * `OrderedTriangulation.restrict`: the restriction of an ordered triangulation to a subcomplex.
 * `OrderedTriangulation.restrictTopPLHomeomorph`: the restriction to the whole complex, on
   `univ`, is piecewise-linearly homeomorphic to the triangulation itself.
+* `OrderedTriangulation.PLHomeomorph.restrict`: a piecewise-linear homeomorphism that maps one
+  restricted set onto another restricts to a piecewise-linear homeomorphism between the
+  restrictions.
 
 ## Main results
 
@@ -271,6 +274,51 @@ def restrictTopPLHomeomorph :
 @[simp]
 theorem coe_restrictTopPLHomeomorph : ⇑s.restrictTopPLHomeomorph = Subtype.val :=
   (rfl)
+
+namespace PLHomeomorph
+
+variable {s} {N : Type*} [TopologicalSpace N] {t : OrderedTriangulation N}
+  {R : PreAbstractSimplicialComplex t.ι} (hR : R ≤ t.K.toPreAbstractSimplicialComplex)
+  {C : Set N} (hC : C = t.e '' realizationPolyhedron t.K R)
+
+/-- The **restriction of a piecewise-linear homeomorphism** `f` from `s` to `t` to sets `A ⊆ M`
+and `C ⊆ N` triangulated by the restrictions of `s` and `t` to subcomplexes, when `f` maps `A`
+onto `C`: the piecewise-linear homeomorphism between these restrictions that maps a point as `f`
+does. -/
+def restrict (f : PLHomeomorph s t) (h : ∀ x, f x ∈ C ↔ x ∈ A) :
+    PLHomeomorph (s.restrict P hP A hA) (t.restrict R hR C hC) where
+  toHomeomorph := f.toHomeomorph.subtype fun x => by rw [coe_toHomeomorph, h]
+  isPLMap := (t.isPLMap_restrict_right_iff hR hC).mpr
+    (f.isPLMap_coe.comp (s.isPLMap_restrict_val hP hA))
+
+/-- The restriction of a piecewise-linear homeomorphism maps a point as the homeomorphism
+does. -/
+@[simp]
+theorem coe_restrict_apply (f : PLHomeomorph s t) (h : ∀ x, f x ∈ C ↔ x ∈ A) (x : A) :
+    (f.restrict hP hA hR hC h x : N) = f x :=
+  (rfl)
+
+@[simp]
+theorem restrict_toHomeomorph (f : PLHomeomorph s t) (h : ∀ x, f x ∈ C ↔ x ∈ A) :
+    (f.restrict hP hA hR hC h).toHomeomorph =
+      f.toHomeomorph.subtype fun x => by rw [coe_toHomeomorph, h] :=
+  (rfl)
+
+/-- The inverse of the restriction of a piecewise-linear homeomorphism maps a point as the
+inverse of the homeomorphism does. -/
+@[simp]
+theorem coe_restrict_symm_apply (f : PLHomeomorph s t) (h : ∀ x, f x ∈ C ↔ x ∈ A) (y : C) :
+    ((f.restrict hP hA hR hC h).symm y : M) = f.symm y := by
+  simp [← coe_toHomeomorph_symm]
+
+/-- The inverse of the restriction of a piecewise-linear homeomorphism `f` is the restriction of
+the inverse of `f`. -/
+theorem restrict_symm (f : PLHomeomorph s t) (h : ∀ x, f x ∈ C ↔ x ∈ A) :
+    (f.restrict hP hA hR hC h).symm =
+      f.symm.restrict hR hC hP hA fun y => by rw [← h, apply_symm_apply] := by
+  ext; simp
+
+end PLHomeomorph
 
 end OrderedTriangulation
 
