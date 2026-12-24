@@ -26,7 +26,9 @@ For an open map `f`, the image of the preimage of an open `W` lies in `W`
 (`IsOpenMap.functor_obj_map_obj_le`), stated in `Opens Y` so that it can feed `homOfLE`.
 
 A continuous map `f : X ⟶ Y` restricts to a map `f⁻¹(U) → U` over an open `U` of `Y`; the file
-names it as a morphism of `TopCat`, `TopologicalSpace.Opens.ofHomRestrictPreimage`.
+names it as a morphism of `TopCat`, `TopologicalSpace.Opens.ofHomRestrictPreimage`, and
+`TopologicalSpace.Opens.ofHomRestrictPreimage_comp_inclusion'` says that it commutes with `f` and
+the inclusions of `f⁻¹(U)` and `U`.
 
 ## Main definitions
 
@@ -138,6 +140,12 @@ lemma ofHomRestrictPreimage_def :
 /-- The restriction `f⁻¹(U) → U` of `f` sends a point `x` of `f⁻¹(U)` to `f x`. -/
 lemma coe_ofHomRestrictPreimage_apply (x : (Opens.map f).obj U) :
     (U.ofHomRestrictPreimage f x : Y) = f x :=
+  (rfl)
+
+/-- The restriction `f⁻¹(U) → U` of `f` followed by the inclusion of `U` is the inclusion of
+`f⁻¹(U)` followed by `f`. -/
+theorem ofHomRestrictPreimage_comp_inclusion' :
+    U.ofHomRestrictPreimage f ≫ U.inclusion' = ((Opens.map f).obj U).inclusion' ≫ f :=
   (rfl)
 
 end TopologicalSpace.Opens
