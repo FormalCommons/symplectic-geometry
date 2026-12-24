@@ -35,9 +35,11 @@ identifications of pushforwards along equal maps, along the identity, and along 
   limits of every shape that the category of values has. It is Tau Ceti's instance
   `CategoryTheory.Functor.preservesLimitsOfShape_sheafPushforwardContinuous`, which instance
   search does not find through the definition of `TopCat.Sheaf.pushforward`.
-  `TopCat.Sheaf.preservesLimitsOfSize_pushforward`, `TopCat.Sheaf.preservesFiniteLimits_pushforward`
-  and `TopCat.Sheaf.additive_pushforward` do the same for limits of a given size, for finite
-  limits and for additivity.
+  `TopCat.Sheaf.preservesFiniteLimits_pushforward` and `TopCat.Sheaf.additive_pushforward` reach
+  Tau Ceti's unnamed instances on `CategoryTheory.Functor.sheafPushforwardContinuous` for finite
+  limits and for additivity in the same way. `TopCat.Sheaf.preservesLimitsOfSize_pushforward`,
+  for all limits of a given size, has no Tau Ceti counterpart and is built from
+  `TopCat.Sheaf.preservesLimitsOfShape_pushforward`.
 * `TopCat.Sheaf.pushforwardEq` and `TopCat.Sheaf.pushforwardComp`: the natural isomorphisms
   `f_* ≅ g_*` for `f = g` and `(f ≫ g)_* ≅ g_* ∘ f_*` of pushforward functors, given by
   Mathlib's `CategoryTheory.Functor.sheafPushforwardContinuousIso` and
