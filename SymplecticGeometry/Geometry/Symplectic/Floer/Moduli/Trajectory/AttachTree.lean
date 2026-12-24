@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Clutch
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.MarkAtPoint
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Coordinates
-import SymplecticGeometry.Data.Set.Image
 
 /-!
 # Attaching a tree of spheres to a trajectory domain at a point
@@ -573,12 +572,17 @@ theorem attachTreeInrPunctured_mk (w : T.V) (y : OnePoint ℂ) :
 /-- **The punctured domain of the attached domain** is covered by the punctured domain of `D` and
 the glued curve of `T`. -/
 theorem range_attachTreeInlPunctured_union_range_attachTreeInrPunctured :
-    range (D.attachTreeInlPunctured hz T) ∪ range (D.attachTreeInrPunctured hz T) = univ :=
-  range_union_range_eq_univ_of_inter_subset
-    (D.range_attachTreeInlMap_union_range_attachTreeInrMap hz T)
-    (fun _ ⟨⟨a, ha⟩, hx⟩ ↦ ⟨⟨a, (D.attachTreeInlMap_mem_punctured_iff hz T).1 (ha ▸ hx)⟩,
-      (D.coe_attachTreeInlPunctured hz T _).trans ha⟩)
-    (fun _ ⟨⟨b, hb⟩, _⟩ ↦ ⟨b, (D.coe_attachTreeInrPunctured hz T b).trans hb⟩)
+    range (D.attachTreeInlPunctured hz T) ∪ range (D.attachTreeInrPunctured hz T) = univ := by
+  -- The types are given: a bare `rw [MapsTo.range_restrict]` does not match.
+  have h₁ : range (D.attachTreeInlPunctured hz T) =
+      Subtype.val ⁻¹' (D.attachTreeInlMap hz T '' D.punctured) := MapsTo.range_restrict _ _ _ _
+  have h₂ : range (D.attachTreeInrPunctured hz T) =
+      Subtype.val ⁻¹' range (D.attachTreeInrMap hz T) := range_codRestrict _
+  rw [h₁, h₂, ← preimage_union]
+  refine preimage_val_eq_univ_of_subset fun x hx ↦ ?_
+  obtain ⟨a, rfl⟩ | h :=
+    (D.range_attachTreeInlMap_union_range_attachTreeInrMap hz T).ge (mem_univ x)
+  exacts [.inl ⟨a, (D.attachTreeInlMap_mem_punctured_iff hz T).1 hx, rfl⟩, .inr h]
 
 /-- **The punctured domain of `D` and the glued curve of `T` meet exactly at the image of the
 class of `z`** in the punctured domain of the attached domain. -/

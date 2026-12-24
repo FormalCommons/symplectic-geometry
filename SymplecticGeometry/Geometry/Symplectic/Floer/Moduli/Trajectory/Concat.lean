@@ -9,7 +9,6 @@ public import Mathlib.Logic.Equiv.Fin.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Clutch
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Basic
-import SymplecticGeometry.Data.Set.Image
 
 /-!
 # The concatenation of two trajectory domains, and chains of cylinders
@@ -615,12 +614,18 @@ theorem continuous_concatInrPunctured : Continuous (D₁.concatInrPunctured D₂
 
 /-- **The punctured domain of a concatenation** is covered by those of the two pieces. -/
 theorem range_concatInlPunctured_union_range_concatInrPunctured :
-    range (D₁.concatInlPunctured D₂) ∪ range (D₁.concatInrPunctured D₂) = univ :=
-  range_union_range_eq_univ_of_inter_subset (D₁.range_concatInlMap_union_range_concatInrMap D₂)
-    (fun _ ⟨⟨a, ha⟩, hx⟩ ↦ ⟨⟨a, (D₁.concatInlMap_mem_punctured_iff D₂).1 (ha ▸ hx)⟩,
-      (D₁.coe_concatInlPunctured D₂ _).trans ha⟩)
-    (fun _ ⟨⟨b, hb⟩, hx⟩ ↦ ⟨⟨b, (D₁.concatInrMap_mem_punctured_iff D₂).1 (hb ▸ hx)⟩,
-      (D₁.coe_concatInrPunctured D₂ _).trans hb⟩)
+    range (D₁.concatInlPunctured D₂) ∪ range (D₁.concatInrPunctured D₂) = univ := by
+  -- The types are given: a bare `rw [MapsTo.range_restrict]` does not match.
+  have h₁ : range (D₁.concatInlPunctured D₂) =
+      Subtype.val ⁻¹' (D₁.concatInlMap D₂ '' D₁.punctured) := MapsTo.range_restrict _ _ _ _
+  have h₂ : range (D₁.concatInrPunctured D₂) =
+      Subtype.val ⁻¹' (D₁.concatInrMap D₂ '' D₂.punctured) := MapsTo.range_restrict _ _ _ _
+  rw [h₁, h₂, ← preimage_union]
+  refine preimage_val_eq_univ_of_subset fun x hx ↦ ?_
+  obtain ⟨a, rfl⟩ | ⟨b, rfl⟩ :=
+    (D₁.range_concatInlMap_union_range_concatInrMap D₂).ge (mem_univ x)
+  exacts [.inl ⟨a, (D₁.concatInlMap_mem_punctured_iff D₂).1 hx, rfl⟩,
+    .inr ⟨b, (D₁.concatInrMap_mem_punctured_iff D₂).1 hx, rfl⟩]
 
 /-- **The punctured domains of the two pieces do not meet** in the concatenation: they meet only
 at the new node, which glues the marks `x⁺` of `D₁` and `x⁻` of `D₂`, and these lie in neither. -/

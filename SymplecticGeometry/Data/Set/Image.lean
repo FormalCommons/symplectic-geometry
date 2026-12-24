@@ -20,9 +20,6 @@ Supplements to `Mathlib/Data/Set/Image.lean`.
   `e` maps `S ∩ f '' J` onto `(g '' (J ∩ f ⁻¹' S)) ×ˢ {b}`.
 * `Set.image_inter_inter_eq_image_inter_inter`: if `f x ∈ v ↔ x ∈ t` for `x ∈ u`, then
   `f '' (s ∩ t ∩ u) = f '' (s ∩ u) ∩ v`.
-* `Set.range_union_range_eq_univ_of_inter_subset`: if the ranges of `f` and `g` cover the
-  space, two maps into a set `S` whose images contain the parts in `S` of those ranges cover
-  `S`.
 -/
 
 public section
@@ -53,21 +50,6 @@ theorem image_inter_inter_eq_image_inter_inter {α β : Type*} {f : α → β} {
     exact ⟨⟨x, ⟨hs, hu⟩, rfl⟩, (h x hu).2 ht⟩
   · rintro ⟨⟨x, ⟨hs, hu⟩, rfl⟩, hv⟩
     exact ⟨x, ⟨⟨hs, (h x hu).1 hv⟩, hu⟩, rfl⟩
-
-/-- **Two maps into a set cover it if they cover the parts of two covering ranges in it.** If the
-ranges of `f` and `g` cover `β`, and the images of the maps `f'` and `g'` into `S` contain
-the parts in `S` of the ranges of `f` and of `g`, then the ranges of `f'` and `g'` cover
-`S`. -/
-theorem range_union_range_eq_univ_of_inter_subset {α α' γ γ' β : Type*} {f : α → β}
-    {g : γ → β} {S : Set β} {f' : α' → S} {g' : γ' → S} (h : range f ∪ range g = univ)
-    (hf : range f ∩ S ⊆ range (Subtype.val ∘ f')) (hg : range g ∩ S ⊆ range (Subtype.val ∘ g')) :
-    range f' ∪ range g' = univ := by
-  refine eq_univ_of_forall fun x ↦ ?_
-  rcases (h ▸ mem_univ (x : β) : (x : β) ∈ range f ∪ range g) with hx | hx
-  · obtain ⟨a, ha⟩ := hf ⟨hx, x.property⟩
-    exact .inl ⟨a, Subtype.ext ha⟩
-  · obtain ⟨b, hb⟩ := hg ⟨hx, x.property⟩
-    exact .inr ⟨b, Subtype.ext hb⟩
 
 end Set
 
