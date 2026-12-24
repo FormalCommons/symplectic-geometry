@@ -34,6 +34,17 @@ that of the incidence of the cylinder from `⊤ × Δ¹` to `⊤ × {0}`
 `∂(z × I) = ∂z × I + (-1) ^ n (z × 1 - z × 0)` of a prism, which Pardon uses in the proof of
 [Pardon2016, Lemma 8.7.7].
 
+The face of the prism of a generator `g` of degree `n + 1` at the stratum `V × Δ¹` of the
+cylinder, for a stratum `V` of codimension one of the simplex, is the prism of the face of `g` at
+`V`, and its coefficient is `w × [0, 1]` for `w` the coefficient of that face of `g` on `z`, with
+no sign (`SymplecticGeometry.MFSet.intChainsLof_face_prism_interval`). The incidence of the
+cylinder between strata `s × Δ¹` is that of the cell
+(`PLCell.incidence_cylinder_orientationCylinderInterval`), read here in the face of the cylinder
+at `V × Δ¹` (`PLCell.orientationEquiv_cylinderFaceIntervalIso_incidence_cylinder`) and carried to
+the cylinder on a smaller simplex by the naturality of `PLCell.orientationCylinderInterval`
+(`PLCell.Iso.orientationEquiv_cylinder_orientationCylinderInterval`). These are the terms
+`∂z × I` of the boundary of a prism above.
+
 ## Main definitions
 
 * `SymplecticGeometry.MFSet.Generator.prism`: the prism of a generator of `simplicial`.
@@ -48,6 +59,11 @@ that of the incidence of the cylinder from `⊤ × Δ¹` to `⊤ × {0}`
 * `SymplecticGeometry.MFSet.faceCoeff_cyl_atZero_top`: the coefficient of that face.
 * `SymplecticGeometry.MFSet.intChainsLof_face_prism_atZero_top`: the face of the prism at the
   end `0`, with its coefficient, as a chain.
+* `SymplecticGeometry.MFSet.Generator.face_prism_interval`: the face of the prism at `V × Δ¹` is
+  the prism of the face at `V`.
+* `SymplecticGeometry.MFSet.faceCoeff_cyl_interval`: the coefficient of that face.
+* `SymplecticGeometry.MFSet.intChainsLof_face_prism_interval`: the face of the prism at
+  `V × Δ¹`, with its coefficient, as a chain.
 
 ## References
 
@@ -242,10 +258,10 @@ theorem intChainsPrism_intChainsLof {n : ℕ} (g : simplicial.{u}.Generator X n)
 /-! ### The faces of the prism along the interval -/
 
 /-- The coefficient of the face of the cylinder `cyl k` at `V × Δ¹`, for a stratum `V` of
-codimension one of the standard simplex, on the orientation `z × [0, 1]` of the cylinder, is
-`w × [0, 1]`, where `w` is the image of `z` under the incidence map of the simplex from `⊤` to
-`V`, read in the face at `V` and transported to the standard simplex of dimension `V.card - 1`
-along `PLCell.simplexFaceIso`. There is no sign. -/
+codimension one of the standard simplex, on the orientation `z × [0, 1]` of the cylinder given by
+`PLCell.orientationCylinderInterval ⊤`, is `w × [0, 1]`, where `w` is the coefficient of the face
+of the standard simplex at `V` in `SymplecticGeometry.MFSet.simplicial` applied to `z`. There is
+no sign. -/
 theorem faceCoeff_cyl_interval (k : ℕ) (V : (simplex.{u} k).Idx)
     (hV : (simplex.{u} k).dim ⊤ = (simplex.{u} k).dim V + 1)
     (z : (simplex.{u} k).orientation ⊤) :
@@ -254,6 +270,7 @@ theorem faceCoeff_cyl_interval (k : ℕ) (V : (simplex.{u} k).Idx)
       (simplex.{u} (V.val.card - 1)).orientationCylinderInterval ⊤
         (simplicial.faceCoeff ⟨k⟩ V hV z) := by
   have hVlt : V < ⊤ := lt_top_iff_ne_top.mpr (by rintro rfl; omega)
+  -- `faceCoeff_apply` for `simplicial`, with its cells written as standard simplices.
   have hsimp : simplicial.faceCoeff ⟨k⟩ V hV z = (simplexFaceIso k V).orientationEquiv
       (OrderIso.map_top _) (((simplex.{u} k).faceOrientationEquiv V ⊤).symm
         ((simplex.{u} k).incidence hVlt hV z)) :=
@@ -269,9 +286,8 @@ theorem faceCoeff_cyl_interval (k : ℕ) (V : (simplex.{u} k).Idx)
   have hR' : (cylinderFaceIntervalSimplexIso V).idxIso ⊤ =
       (interval ⊤ : (simplex.{u} (V.val.card - 1)).CylinderIdx) := by
     rw [cylinderFaceIntervalSimplexIso_def, hR]
-  -- `faceCoeff_apply`, with the cells and strata of `simplicialCylinder` written as those of the
-  -- cylinder on the simplex, in which the lemmas below are stated: unifying the two forms inside
-  -- a larger term exceeds the recursion limit, while this one conversion is quick.
+  -- `faceCoeff_apply`, with the cell of `cyl k` and its strata written as those of the cylinder on
+  -- the simplex, in which the lemmas below are stated, so that `rw` finds them.
   have hfc : simplicialCylinder.faceCoeff (cyl k) (interval V)
       (cylinder_dim_interval_eq_add_one hV) ((simplex.{u} k).orientationCylinderInterval ⊤ z) =
       Iso.orientationEquiv (cylinderFaceIntervalSimplexIso V)
@@ -286,6 +302,7 @@ theorem faceCoeff_cyl_interval (k : ℕ) (V : (simplex.{u} k).Idx)
     Iso.orientationEquiv_congr (cylinderSimplexFaceIso_def k V) hS
       (by rw [Iso.cylinder_idxIso_interval, OrderIso.map_top]),
     Iso.orientationEquiv_cylinder_orientationCylinderInterval _ _ _ (OrderIso.map_top _)]
+  -- The two sides differ in how the cell of `simplicial` at `⟨k⟩` is written, as in `hsimp`.
   exact congrArg _ hsimp.symm
 
 /-- **The face of the prism along the interval.** For a generator `g` of degree `n + 1` of the

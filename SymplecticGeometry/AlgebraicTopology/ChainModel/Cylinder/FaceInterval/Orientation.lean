@@ -48,6 +48,8 @@ target through the face of the cylinder at `interval t`
 * `PLCell.incidence_cylinder_orientationCylinderInterval_eq_faceOrientationEquiv`:
   the incidence map of the cylinder from `interval s` to `interval t`, with the target read through
   the face of `X` at `t`, its cylinder and `cylinderFaceIntervalIso X t`.
+* `PLCell.orientationEquiv_cylinderFaceIntervalIso_incidence_cylinder`: the same, read in the
+  face of the cylinder at `interval t` and transported to `(X.face t).cylinder`.
 
 ## References
 
