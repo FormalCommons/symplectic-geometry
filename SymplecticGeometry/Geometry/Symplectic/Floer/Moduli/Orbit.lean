@@ -582,7 +582,7 @@ theorem ofCylinderClass_mk_orbitHomotopy {u : ℝ × ℝ → M}
 
 /-- **The area of the cylinder of a smooth based cap run backwards.** For a closed two-form `σ`,
 the class of the cylinder `TauCeti.Floer.IsSmoothBasedCap.orbitHomotopy` of a smooth based cap `u`
-has the area `SymplecticGeometry.CylinderClass.area` the integral of `σ` over
+has as area (`SymplecticGeometry.CylinderClass.area`) the integral of `σ` over
 `(s, t) ↦ u (1 - s, t)` on the unit square. -/
 theorem _root_.SymplecticGeometry.CylinderClass.area_mk_orbitHomotopy [FiniteDimensional ℝ E]
     [IsManifold I ((⊤ : ℕ∞) : WithTop ℕ∞) M] [T2Space M] [SigmaCompactSpace M]
