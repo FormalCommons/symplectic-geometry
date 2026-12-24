@@ -53,8 +53,9 @@ cross ratios of the clutching are read off from those of the two trees:
 * `SymplecticGeometry.StableCurve.TreeCurve.flagPoint_clutch_some_inl`,
   `SymplecticGeometry.StableCurve.TreeCurve.flagPoint_clutch_some_inr`: the nodes of the two trees
   stay where they are.
-* `SymplecticGeometry.StableCurve.TreeCurve.specialPoints_clutch_inl`: a component of `C₁` has the
-  same special points in the clutching as in `C₁`.
+* `SymplecticGeometry.StableCurve.TreeCurve.specialPoints_clutch_inl`,
+  `SymplecticGeometry.StableCurve.TreeCurve.specialPoints_clutch_inr`: a component of `C₁`, or of
+  `C₂`, has the same special points in the clutching as in its own tree.
 * `SymplecticGeometry.StableCurve.TreeCurve.isBetween_serreGraph_clutch_inl_inl_iff`,
   `SymplecticGeometry.StableCurve.TreeCurve.isBetween_serreGraph_clutch_inl_inl_inl_iff`,
   `SymplecticGeometry.StableCurve.TreeCurve.isBetween_serreGraph_clutch_inr_inr_iff`,
@@ -201,6 +202,15 @@ theorem flagPoint_clutch_some_inr (f : C₂.Flag) (b : Bool) :
 `C₁`: the glued mark `none` becomes a point of the new node. -/
 theorem specialPoints_clutch_inl (u : C₁.V) :
     (C₁.clutch C₂).marking.specialPoints (.inl u) = C₁.marking.specialPoints u := by
+  rw [clutch_marking, Marking.specialPoints_selfClutch]
+  ext x
+  simp only [Marking.mem_specialPoints_iff, flagPointSet_sum]
+  simpa [Sigma.map, Sigma.ext_iff, Option.exists] using or_congr_right or_comm
+
+/-- **The special points of a component of `C₂` in the clutching** are its special points in
+`C₂`: the glued mark `none` becomes a point of the new node. -/
+theorem specialPoints_clutch_inr (w : C₂.V) :
+    (C₁.clutch C₂).marking.specialPoints (.inr w) = C₂.marking.specialPoints w := by
   rw [clutch_marking, Marking.specialPoints_selfClutch]
   ext x
   simp only [Marking.mem_specialPoints_iff, flagPointSet_sum]

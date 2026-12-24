@@ -243,9 +243,8 @@ theorem homEquiv_map_comp_pullbackPushforwardBaseChange_app_comp (h : f' ≫ i =
     Adjunction.homEquiv_naturality_right, Adjunction.homEquiv_naturality_right]
   -- `erw`: the target of the base change morphism is written as the image of a composite functor
   erw [homEquiv_pullbackPushforwardBaseChange_app]
-  have := (pushforwardCompPushforwardIso A h).hom.naturality φ
-  rw [Functor.comp_map, Functor.comp_map] at this
-  rw [Category.assoc, Category.assoc, reassoc_of% this.symm, Adjunction.homEquiv_unit,
+  rw [Category.assoc, Category.assoc, ← pushforwardCompPushforwardIso_hom_naturality_assoc,
+    Adjunction.homEquiv_unit,
     Functor.map_comp, Category.assoc, Category.assoc]
 
 /-- On underlying presheaves: the unit `i_* G ⟶ f_* f^* i_* G` followed by the pushforward along
@@ -433,10 +432,9 @@ theorem pullbackPushforwardBaseChange_id {i : Y' ⟶ Y} (h : 𝟙 Y' ≫ i = i �
     Functor.map_comp, pullbackPushforwardAdjunction_id_unit_app_comp_pushforward_map_assoc,
     pullbackPushforwardAdjunction_id_unit_app,
     Functor.map_comp, Category.assoc]
-  rw [← Functor.comp_map, (pushforwardCompPushforwardIso A h).hom.naturality (e'.inv.app G)]
+  rw [pushforwardCompPushforwardIso_hom_naturality h (e'.inv.app G)]
   -- `erw`: the object is `(𝟭 _).obj G`, not `G`
   erw [pushforward_map_pushforwardId_inv_app_comp_pushforwardCompPushforwardIso_hom_app_assoc]
-  rw [Functor.comp_map]
   -- the two sides differ only by `(𝟭 _).obj G` in place of `G`, equal by `Functor.id_obj`, which
   -- `rw` cannot rewrite here since the morphisms depend on it
   rfl
@@ -508,7 +506,7 @@ theorem pullbackInvIsoPushforwardHom_eq_sheafPullbackIso
   -- `erw`: the target is `((𝟙 X)^* ⋙ H.hom_*).obj F`, not `H.hom_* ((𝟙 X)^* F)`
   erw [homEquiv_pullbackPushforwardBaseChange_app]
   rw [pullbackPushforwardAdjunction_id_unit_app, Functor.map_comp, Category.assoc, Category.assoc,
-    ← Functor.comp_map, (pushforwardCompPushforwardIso A _).hom.naturality_assoc, Functor.comp_map,
+    pushforwardCompPushforwardIso_hom_naturality_assoc,
     ← Functor.map_comp, ← Functor.map_comp, Iso.inv_hom_id_app]
   -- `erw`: the identity is that of `(𝟭 _).obj F`
   erw [CategoryTheory.Functor.map_id, Category.comp_id]

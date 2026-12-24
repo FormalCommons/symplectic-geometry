@@ -865,6 +865,29 @@ theorem regZeroSetSliceOrientationIso_def {I J : Finset A} (h : I ⊆ J) :
           (ofHom (𝒜.regZeroSetSliceFootprint h))).symm.app (𝒜.regZeroSetOrientationSheaf k I) :=
   (rfl)
 
+/-- The forward map of `regZeroSetSliceOrientationIso`, as the composite of the forward maps of
+the steps of `regZeroSetSliceOrientationIso_def`. -/
+theorem regZeroSetSliceOrientationIso_hom {I J : Finset A} (h : I ⊆ J) :
+    (𝒜.regZeroSetSliceOrientationIso k h).hom =
+      (Sheaf.pullbackSheafComposeIso
+          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
+          (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).hom.app _ ≫
+        NatTrans.app (sheafComposeMapIso _ (MonoidalClosed.internalHom.mapIso
+          (Representation.orientationSplittingKoszul ρ k h).toLinearEquiv.symm.toModuleIso.op)).hom
+          _ ≫
+        (Sheaf.sheafComposeIhomTensorIso
+          (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
+          (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).hom.app _ ≫
+        (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).map
+          (𝒜.regZeroSetSliceNormalOrientationIso k h).hom ≫
+        (Sheaf.pullbackSheafComposeIso
+          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
+          (ofHom (𝒜.regZeroSetSliceFootprint h))).inv.app (𝒜.regZeroSetOrientationSheaf k I) :=
+  -- `Iso.trans_hom` cannot be rewritten in `regZeroSetSliceOrientationIso_def`: the composite is
+  -- formed only up to the identification of `ModuleCat.of k (L₁ ⊗[k] L₂)` with the monoidal
+  -- product of `L₁` and `L₂`
+  (rfl)
+
 /-- **The stalks of the isomorphism of twisted orientation sheaves over the interior of the
 slice.** For `I ⊆ J`, let `y` be a point of `W_IJ = regZeroSetSlice h` whose image under the
 inclusion `r : W_IJ → C` lies in the manifold interior of the slice `C = regLocusSlice h`, for its
