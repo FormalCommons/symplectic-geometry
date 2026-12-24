@@ -326,10 +326,10 @@ variable {X' X'' : Type*} [TopologicalSpace X'] [TopologicalSpace X'']
 /-- The **image of a generator** under a continuous map `f : X → X'`: the generator of the same
 degree with the same index, whose map is that of the generator followed by `f`.
 
-It is reducible so that the summand of the image, the orientation module of the cell of its
-index, is seen as the summand of the generator wherever that summand is the type of an
-argument. -/
-@[expose, reducible]
+It is `implicit_reducible`, not reducible: types still see the summand of the image as that of
+the generator, but `simp` does not unfold it, so it rewrites with `postcomp_idx` and
+`postcomp_map` rather than split equations of images by `Generator.mk.injEq`. -/
+@[expose, implicit_reducible]
 def postcomp {n : ℕ} (f : C(X, X')) (g : Y.Generator X n) : Y.Generator X' n where
   idx := g.idx
   dim_top := g.dim_top
@@ -338,13 +338,13 @@ def postcomp {n : ℕ} (f : C(X, X')) (g : Y.Generator X n) : Y.Generator X' n w
 /-- The image of a generator under a continuous map has the index of the generator. -/
 @[simp]
 theorem postcomp_idx {n : ℕ} (f : C(X, X')) (g : Y.Generator X n) : (g.postcomp f).idx = g.idx :=
-  (rfl)
+  rfl
 
 /-- The map of the image of a generator under `f` is the map of the generator followed by `f`. -/
 @[simp]
 theorem postcomp_map {n : ℕ} (f : C(X, X')) (g : Y.Generator X n) :
     (g.postcomp f).map = f.comp g.map :=
-  (rfl)
+  rfl
 
 /-- The image of a generator under the identity is the generator. -/
 @[simp]
@@ -912,6 +912,9 @@ theorem intDifferential_comp_intChainsMap (f : C(X, X')) (n : ℕ) :
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
     intChainsMap_intChainsLof]
   refine (intDifferential_intChainsLof (g.postcomp f) z).trans ?_
+  -- Instance search does not unfold `postcomp`, so the strata of the image need their own.
+  let := Fintype.ofFinite {s : (Y.cell (g.postcomp f).idx).Idx //
+    (Y.cell (g.postcomp f).idx).dim ⊤ = (Y.cell (g.postcomp f).idx).dim s + 1}
   rw [intDifferential_intChainsLof, finsum_eq_sum_of_fintype, finsum_eq_sum_of_fintype, map_sum]
   -- The faces of the image of `g` are the images of the faces of `g` (`face_postcomp`), with the
   -- same coefficients, since the image has the index of `g`.
