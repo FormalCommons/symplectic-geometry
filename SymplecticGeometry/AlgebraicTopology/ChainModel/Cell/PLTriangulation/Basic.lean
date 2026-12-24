@@ -1,0 +1,239 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Retriangulation
+
+/-!
+# PL triangulations of a cell
+
+A **PL triangulation** (`SymplecticGeometry.PLCell.PLTriangulation X`) of a cell `X` is a new
+ordered triangulation of the underlying space of `X` itself, for which the identity of that space
+is a piecewise-linear homeomorphism from the triangulation of `X`, together with, for each stratum
+`s`, a subcomplex whose polyhedron is the closed stratum of `s`. The space is the carrier of `X`
+by the type of the field `triangulation`, so that no definitional unfolding is needed to compare
+the two triangulations.
+
+The identity is recorded as the field `isPLMap_id`, that it is piecewise linear from the
+triangulation of `X` to the new one; the inverse direction follows
+(`OrderedTriangulation.IsPLMap.symm`), and the identity as a piecewise-linear homeomorphism is
+`SymplecticGeometry.PLCell.PLTriangulation.toPLHomeomorph`.
+
+Unlike a retriangulation (`SymplecticGeometry.OrderedTriangulation.Retriangulation`), which is a
+linear subdivision in the barycentric coordinates of `X`, a PL triangulation need only be related
+to that of `X` by a piecewise-linear identity. These are the triangulations of a cell, with its
+closed strata as subcomplexes, that Pardon's proof of [Pardon2016, Lemma 8.7.7] extends from the
+boundary of a cell to the cell.
+
+Every cell has its own triangulation as a PL triangulation
+(`SymplecticGeometry.PLCell.PLTriangulation.refl`), and every retriangulation of the triangulation
+of `X`, with its stratum subcomplexes, is one
+(`SymplecticGeometry.PLCell.PLTriangulation.ofRetriangulation`), since every retriangulation is
+compatible with the strata (`SymplecticGeometry.PLCell.isCompatible`). Its fields are those of the
+cell `SymplecticGeometry.PLCell.IsCompatible.toPLCell`.
+
+## Main definitions
+
+* `SymplecticGeometry.PLCell.PLTriangulation`: PL triangulations of a cell.
+* `SymplecticGeometry.PLCell.PLTriangulation.toPLHomeomorph`: the identity of the cell, as a
+  piecewise-linear homeomorphism from the triangulation of the cell to a PL triangulation.
+* `SymplecticGeometry.PLCell.PLTriangulation.refl`: the triangulation of a cell, as a PL
+  triangulation of it.
+* `SymplecticGeometry.PLCell.PLTriangulation.ofRetriangulation`: a retriangulation of the
+  triangulation of a cell, as a PL triangulation of it.
+
+## Main results
+
+* `SymplecticGeometry.PLCell.PLTriangulation.preimage_Iic`: a closed stratum is the image of the
+  polyhedron of its subcomplex.
+* `SymplecticGeometry.PLCell.PLTriangulation.subcomplex_mono`,
+  `SymplecticGeometry.PLCell.PLTriangulation.subcomplex_top`: the subcomplexes grow with the
+  stratum, and that of the greatest stratum is the whole triangulating complex.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), §8.7, proof of Lemma 8.7.7][Pardon2016]
+  (numbered as in arXiv:1309.2370v6)
+* [C. P. Rourke, B. J. Sanderson,
+  *Introduction to Piecewise-Linear Topology*][RourkeSanderson1972], Chapters 1–2
+-/
+
+public section
+
+noncomputable section
+
+open Set
+
+namespace SymplecticGeometry
+
+namespace PLCell
+
+universe u
+
+/-- A **PL triangulation** of a cell `X`: an ordered triangulation of the underlying space of `X`
+for which the identity is piecewise linear from the triangulation of `X`, with, for each stratum
+`s`, a subcomplex of its triangulating complex whose polyhedron is the closed stratum of `s`. -/
+structure PLTriangulation (X : PLCell.{u}) where
+  /-- The new triangulation of the underlying space of the cell. -/
+  triangulation : OrderedTriangulation X
+  /-- The identity is piecewise linear from the triangulation of the cell to the new one. -/
+  isPLMap_id : X.triangulation.IsPLMap triangulation id
+  /-- The subcomplex that triangulates each closed stratum. -/
+  subcomplex : X.Idx → PreAbstractSimplicialComplex triangulation.ι
+  /-- The subcomplexes are subcomplexes of the triangulating complex. -/
+  subcomplex_le : ∀ s, subcomplex s ≤ triangulation.K.toPreAbstractSimplicialComplex
+  /-- A point lies in the closed stratum of `s` exactly when the inverse of the triangulation
+  homeomorphism sends it into the polyhedron of `subcomplex s`. -/
+  stratum_le_iff : ∀ x s, X.stratum x ≤ s ↔
+    triangulation.e.symm x ∈
+      AbstractSimplicialComplex.realizationPolyhedron triangulation.K (subcomplex s)
+
+namespace PLTriangulation
+
+attribute [ext] PLTriangulation
+
+variable {X : PLCell.{u}} (T : X.PLTriangulation)
+
+/-- The identity of a cell, as a piecewise-linear homeomorphism from the triangulation of the cell
+to a PL triangulation of it. -/
+def toPLHomeomorph : OrderedTriangulation.PLHomeomorph X.triangulation T.triangulation where
+  toHomeomorph := Homeomorph.refl X
+  isPLMap := T.isPLMap_id
+
+@[simp]
+theorem coe_toPLHomeomorph : ⇑T.toPLHomeomorph = id :=
+  (rfl)
+
+@[simp]
+theorem coe_toPLHomeomorph_symm : ⇑T.toPLHomeomorph.symm = id :=
+  funext fun x => by simpa using T.toPLHomeomorph.symm_apply_apply x
+
+/-- The identity is piecewise linear from a PL triangulation of a cell to the triangulation of
+the cell. -/
+theorem isPLMap_id_symm : T.triangulation.IsPLMap X.triangulation id := by
+  simpa using T.toPLHomeomorph.symm.isPLMap_coe
+
+/-- A closed stratum of a cell is the image, under the triangulation homeomorphism of a PL
+triangulation, of the polyhedron of its subcomplex. -/
+theorem preimage_Iic (s : X.Idx) :
+    X.stratum ⁻¹' Iic s =
+      T.triangulation.e '' AbstractSimplicialComplex.realizationPolyhedron T.triangulation.K
+        (T.subcomplex s) := by
+  rw [T.triangulation.e.image_eq_preimage_symm]
+  exact Set.ext fun x => T.stratum_le_iff x s
+
+/-- A point lies in the closed stratum of `s` exactly when the support of its barycentric
+coordinates in a PL triangulation is a face of the subcomplex of `s`. -/
+theorem stratum_le_iff_support_mem (x : X) (s : X.Idx) :
+    X.stratum x ≤ s ↔ (T.triangulation.e.symm x).val.support ∈ T.subcomplex s :=
+  (T.stratum_le_iff x s).trans AbstractSimplicialComplex.mem_realizationPolyhedron
+
+/-- Every face `σ` of the triangulating complex of a PL triangulation is the support of the
+barycentric coordinates of some point `x`, and the stratum of such a point lies below `s` exactly
+when `σ` is a face of the subcomplex of `s`. -/
+theorem exists_support_eq {σ : Finset T.triangulation.ι}
+    (hσ : σ ∈ T.triangulation.K.toPreAbstractSimplicialComplex) :
+    ∃ x : X, (T.triangulation.e.symm x).val.support = σ ∧
+      ∀ s, X.stratum x ≤ s ↔ σ ∈ T.subcomplex s := by
+  obtain ⟨y, hy⟩ := AbstractSimplicialComplex.exists_support_eq hσ
+  have hx : (T.triangulation.e.symm (T.triangulation.e y)).val.support = σ := by
+    rw [Homeomorph.symm_apply_apply, hy]
+  exact ⟨T.triangulation.e y, hx, fun s => hx ▸ T.stratum_le_iff_support_mem _ s⟩
+
+/-- The subcomplexes of a PL triangulation are monotone in the stratum. -/
+theorem subcomplex_mono {s t : X.Idx} (hst : s ≤ t) : T.subcomplex s ≤ T.subcomplex t := by
+  intro σ hσ
+  obtain ⟨x, -, hx⟩ := T.exists_support_eq (T.subcomplex_le s hσ)
+  exact (hx t).mp (((hx s).mpr hσ).trans hst)
+
+/-- The subcomplex of the greatest stratum of a PL triangulation is the whole triangulating
+complex. -/
+theorem subcomplex_top :
+    T.subcomplex ⊤ = T.triangulation.K.toPreAbstractSimplicialComplex := by
+  refine le_antisymm (T.subcomplex_le ⊤) fun σ hσ => ?_
+  obtain ⟨x, -, hx⟩ := T.exists_support_eq hσ
+  exact (hx ⊤).mp le_top
+
+/-! ### The triangulation of the cell -/
+
+variable (X) in
+/-- The triangulation of a cell, with the subcomplexes of its strata, as a PL triangulation of the
+cell. The body is exposed so that its triangulation and subcomplexes are those of `X` by
+definition. -/
+@[expose]
+def refl : X.PLTriangulation where
+  triangulation := X.triangulation
+  isPLMap_id := OrderedTriangulation.isPLMap_id _
+  subcomplex := X.subcomplex
+  subcomplex_le := X.subcomplex_le
+  stratum_le_iff := X.stratum_le_iff
+
+instance : Inhabited X.PLTriangulation :=
+  ⟨refl X⟩
+
+variable (X)
+
+@[simp]
+theorem refl_triangulation : (refl X).triangulation = X.triangulation :=
+  (rfl)
+
+@[simp]
+theorem refl_subcomplex (s : X.Idx) : (refl X).subcomplex s = X.subcomplex s :=
+  (rfl)
+
+@[simp]
+theorem refl_toPLHomeomorph :
+    (refl X).toPLHomeomorph = OrderedTriangulation.PLHomeomorph.refl X.triangulation :=
+  OrderedTriangulation.PLHomeomorph.ext fun x =>
+    (congrFun (OrderedTriangulation.PLHomeomorph.coe_refl X.triangulation) x).symm
+
+theorem default_eq_refl : (default : X.PLTriangulation) = refl X :=
+  (rfl)
+
+/-! ### Retriangulations -/
+
+variable {X}
+
+/-- A retriangulation `r` of the triangulation of a cell `X`, as a PL triangulation of `X`: the
+ordered triangulation that `r` gives, with the stratum subcomplexes of `r`. Its fields are those
+of the cell `IsCompatible.toPLCell` triangulated by `r`, which is compatible with the strata by
+`PLCell.isCompatible`. The body is exposed so that its triangulation and subcomplexes are
+`r.toOrderedTriangulation` and `stratumSubcomplex r` by definition. -/
+@[expose]
+def ofRetriangulation (r : X.triangulation.Retriangulation) : X.PLTriangulation where
+  triangulation := r.toOrderedTriangulation
+  isPLMap_id := by
+    simpa using r.toPLHomeomorph.symm.isPLMap_coe
+  subcomplex := stratumSubcomplex r
+  subcomplex_le := (X.isCompatible r).toPLCell.subcomplex_le
+  stratum_le_iff := (X.isCompatible r).toPLCell.stratum_le_iff
+
+variable (r : X.triangulation.Retriangulation)
+
+@[simp]
+theorem ofRetriangulation_triangulation :
+    (ofRetriangulation r).triangulation = r.toOrderedTriangulation :=
+  (rfl)
+
+@[simp]
+theorem ofRetriangulation_subcomplex (s : X.Idx) :
+    (ofRetriangulation r).subcomplex s = stratumSubcomplex r s :=
+  (rfl)
+
+@[simp]
+theorem ofRetriangulation_toPLHomeomorph :
+    (ofRetriangulation r).toPLHomeomorph = r.toPLHomeomorph.symm :=
+  OrderedTriangulation.PLHomeomorph.ext fun x =>
+    (congrFun (OrderedTriangulation.Retriangulation.coe_toPLHomeomorph_symm r) x).symm
+
+end PLTriangulation
+
+end PLCell
+
+end SymplecticGeometry
+
+end

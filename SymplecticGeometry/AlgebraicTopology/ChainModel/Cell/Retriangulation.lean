@@ -41,6 +41,8 @@ The trivial retriangulation is compatible, compatibility passes to subdivisions 
 `Geometry.SimplicialComplex.IsSubdivision.restrictConvexHull`), and so a compatible
 retriangulation and any other have a compatible common refinement
 (`SymplecticGeometry.OrderedTriangulation.Retriangulation.exists_isSubdivision_isSubdivision`).
+Since every retriangulation subdivides the trivial one, every retriangulation is in fact
+compatible (`SymplecticGeometry.PLCell.isCompatible`).
 
 The ordered triangulation that `r` gives has as vertex type the vertices of `r` as a type of their
 own (`SymplecticGeometry.OrderedTriangulation.Retriangulation.Vertex`), which carries only the
@@ -130,6 +132,8 @@ codimension-one one, since there are finitely many strata.
 * `SymplecticGeometry.PLCell.isCompatible_default`: the trivial retriangulation is compatible.
 * `SymplecticGeometry.PLCell.IsCompatible.of_isSubdivision`: a subdivision of a compatible
   retriangulation is compatible.
+* `SymplecticGeometry.PLCell.isCompatible`: every retriangulation is compatible, being a
+  subdivision of the trivial one.
 * `SymplecticGeometry.PLCell.IsCompatible.exists_isSubdivision_isSubdivision`: a compatible
   retriangulation and any other have a compatible common refinement.
 * `SymplecticGeometry.PLCell.IsCompatible.mem_realizationPolyhedron_stratumSubcomplex_iff`: for a
@@ -358,6 +362,13 @@ theorem IsCompatible.of_isSubdivision {r r' : X.triangulation.Retriangulation}
       Geometry.SimplicialComplex.restrictConvexHull_le)
     rw [(hr s).space_eq] at hA
     exact hA.trans (hr s)
+
+/-- Every retriangulation of the triangulation of a cell is compatible with the strata: it
+subdivides the trivial retriangulation, which is compatible. -/
+theorem isCompatible (r : X.triangulation.Retriangulation) : X.IsCompatible r :=
+  isCompatible_default.of_isSubdivision <| by
+    rw [OrderedTriangulation.Retriangulation.default_complex]
+    exact r.isSubdivision
 
 /-- A retriangulation compatible with the strata and any other retriangulation have a common
 subdivision which is a retriangulation compatible with the strata. In particular, so do two
