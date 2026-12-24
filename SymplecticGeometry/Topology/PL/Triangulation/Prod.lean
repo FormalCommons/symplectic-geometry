@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization
 public import SymplecticGeometry.Order.Prod.Lex.Basic
 public import SymplecticGeometry.Topology.PL.Triangulation.Basic
 public import SymplecticGeometry.Topology.Algebra.Monoid.FunOnFinite
+import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Coordinates
 import TauCeti.Topology.PL.Product
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Star.Basic
 import TauCeti.Topology.PL.Simplicial
@@ -35,7 +36,7 @@ of `(x, y)` pushed forward along `(a, b) ↦ (φ a, ψ b)`
 (`OrderedTriangulation.prod_e_symm_val_of_mapDomain`): the pushed-forward weights have the right
 marginals, their support is a face of the staircase product
 (`PreAbstractSimplicialComplex.image_prodMap_mem_orderedProdLex`), so they are a point of the
-realization (`AbstractSimplicialComplex.mem_realization_of_nonneg`), and a point of the
+realization (`TauCeti.mem_standardGeometricComplex_space_iff`), and a point of the
 realization of the product is determined by its two marginals. This adapts the proof of Tau
 Ceti's `AbstractSimplicialComplex.exists_realization_orderedProd`, which builds a point of the
 realization of the staircase product from weights with given marginals in the same way.
@@ -271,7 +272,9 @@ theorem prod_e_symm_val_of_mapDomain {s : OrderedTriangulation M} {t : OrderedTr
     rw [hw_def, Finsupp.sum_mapDomain_index (fun _ => rfl) (fun _ _ _ => rfl)]
     exact Realization.sum_eq_one _ v
   -- The point of the product with coordinates `w` is `(x', y')`.
-  have hpt : (s'.prod t').e ⟨w, mem_realization_of_nonneg hw hsum hface⟩ = (x', y') := by
+  have hmem : w ∈ (standardGeometricComplex (s'.prod t').K).space :=
+    TauCeti.mem_standardGeometricComplex_space_iff.mpr ⟨hw, hsum, hface⟩
+  have hpt : (s'.prod t').e ⟨w, hmem⟩ = (x', y') := by
     refine Prod.ext (s'.e.symm.injective (Subtype.ext ?_)) (t'.e.symm.injective (Subtype.ext ?_))
     · rw [symm_prod_e_fst_val]
       exact hfst

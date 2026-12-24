@@ -65,7 +65,8 @@ simplicial maps.
 
 The proof of `PreAbstractSimplicialComplex.image_prodMap_mem_orderedProdLex` follows the face
 condition of Tau Ceti's `PreAbstractSimplicialComplex.SimplicialMap.orderedProdMap`, with the
-vertex maps given only on the face and the vertices relabelled through `toLex`.
+face condition assumed only for the projections of this face and the vertices relabelled
+through `toLex`.
 
 The proof of `PreAbstractSimplicialComplex.map_orderedProd_swap` follows that of Tau Ceti's
 `PreAbstractSimplicialComplex.map_join_swap`, with the staircase product in place of the join.
