@@ -51,6 +51,9 @@ For `i : Fin (n + 2)`, the codimension-one face of `PLCell.simplex (n + 1)` oppo
 vertex `i` is the stratum `SymplecticGeometry.PLCell.simplexFacet i`, of vertex set
 `Finset.univ.erase ⟨i⟩` and of dimension `n`. The increasing enumeration of its vertices is
 `Fin.succAbove i`, up to a cast (`SymplecticGeometry.PLCell.simplexEnum_simplexFacet`).
+These faces are distinct for distinct `i` (`SymplecticGeometry.PLCell.simplexFacet_injective`),
+and every stratum of codimension one is one of them
+(`SymplecticGeometry.PLCell.exists_simplexFacet_eq`).
 
 ## Main definitions
 
@@ -575,6 +578,36 @@ theorem card_simplexFacet_sub_one (i : Fin (n + 2)) : (simplexFacet.{u} i).val.c
 theorem simplex_dim_simplexFacet (i : Fin (n + 2)) :
     (simplex.{u} (n + 1)).dim (simplexFacet i) = n := by
   rw [simplex_dim, card_simplexFacet_sub_one]
+
+/-- Faces opposite to distinct vertices are distinct. -/
+theorem simplexFacet_injective : Function.Injective (simplexFacet.{u} (n := n)) := fun i j h => by
+  have h' := congrArg Subtype.val h
+  rw [coe_simplexFacet, coe_simplexFacet] at h'
+  exact congrArg ULift.down ((Finset.erase_inj _ (Finset.mem_univ _)).mp h')
+
+/-- Every stratum of codimension one of the standard `(n + 1)`-simplex is the face opposite to
+a vertex. -/
+theorem exists_simplexFacet_eq {s : (simplex.{u} (n + 1)).Idx}
+    (hs : (simplex.{u} (n + 1)).dim ⊤ = (simplex.{u} (n + 1)).dim s + 1) :
+    ∃ i, simplexFacet i = s := by
+  rw [simplex_dim_top, simplex_dim] at hs
+  have hcard : s.val.card = n + 1 := by
+    have := s.property.card_pos
+    omega
+  -- A set of `n + 1` of the `n + 2` vertices misses a vertex `v`, and is all the others.
+  obtain ⟨v, hv⟩ : ∃ v, v ∉ s.val := by
+    by_contra! h
+    rw [Finset.eq_univ_of_forall h, Finset.card_univ, Fintype.card_ulift, Fintype.card_fin]
+      at hcard
+    omega
+  refine ⟨v.down, Subtype.ext ?_⟩
+  rw [coe_simplexFacet]
+  refine (Finset.eq_of_subset_of_card_le
+    (fun x hx => Finset.mem_erase.mpr ⟨fun h => hv (by rwa [h] at hx), Finset.mem_univ _⟩)
+    ?_).symm
+  rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_ulift,
+    Fintype.card_fin, hcard]
+  rfl
 
 /-- The increasing enumeration of the vertices of the face opposite to `i` is `Fin.succAbove i`,
 up to the cast along the number of its vertices. -/
