@@ -17,6 +17,7 @@ import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
 import TauCeti.Geometry.Lie.MaurerCartan.Circle
 import TauCeti.Geometry.Manifold.DeRham.AddCircle
 import TauCeti.Geometry.Manifold.DeRham.PrescribedPeriods
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # The angular forms of the circle and of the plane, and the integral angular class
@@ -125,7 +126,7 @@ theorem mpullback_planeAngularForm_eq_smul_of_hasFDerivAt {f : ℂ → ℂ} {f' 
     mpullback 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) f planeAngularForm z = c • planeAngularForm z := by
   refine ContinuousAlternatingMap.ext fun v ↦ ?_
   -- The tangent vectors of `ℂ` are elements of `ℂ` only up to unfolding `TangentSpace`.
-  erw [mpullback_apply, mfderiv_eq_fderiv, hf.fderiv, planeAngularForm_apply_eq_im,
+  erw [mpullback_apply, mfderiv_eq_fderiv', hf.fderiv, planeAngularForm_apply_eq_im,
     smul_apply, planeAngularForm_apply_eq_im]
   exact h (v 0)
 
