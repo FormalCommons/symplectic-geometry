@@ -101,7 +101,7 @@ lexicographically, and their second coordinates are all `0`. -/
 theorem strictMono_cylinderFaceAtZeroVertexEmb (s : X.Idx) :
     StrictMono (X.cylinderFaceAtZeroVertexEmb s) := by
   intro v w h
-  have hvw : v.val < w.val := h
+  have hvw : v.val < w.val := Subtype.coe_lt_coe.mpr h
   rw [Prod.Lex.lt_iff,
     (singleton_mem_cylinder_subcomplex_atZero_iff.mp (mem_vertices.mp v.property)).2,
     (singleton_mem_cylinder_subcomplex_atZero_iff.mp (mem_vertices.mp w.property)).2] at hvw
@@ -236,16 +236,16 @@ theorem cylinderFaceAtZeroIso_idxIso_apply_mk_coe {s t : X.Idx}
       (⟨atZero t, h⟩ : (X.cylinder.face (atZero s : X.CylinderIdx)).Idx)).val = t :=
   (rfl)
 
+example {s t : X.Idx} (h : (atZero t : X.CylinderIdx) ≤ atZero s) :
+    ((X.cylinderFaceAtZeroIso s).idxIso ⟨atZero t, h⟩).val = t := by
+  simp
+
 /-- The isomorphism from the face of the cylinder at `atZero s` to the face of `X` at `s` sends
 the greatest stratum `atZero s` of the first to the greatest stratum `s` of the second. -/
 theorem cylinderFaceAtZeroIso_idxIso_apply_self (s : X.Idx) :
     (X.cylinderFaceAtZeroIso s).idxIso ⟨atZero s, Set.mem_Iic.mpr le_rfl⟩ =
       ⟨s, Set.mem_Iic.mpr le_rfl⟩ :=
   Subtype.ext (cylinderFaceAtZeroIso_idxIso_apply_mk_coe _)
-
-example {s t : X.Idx} (h : (atZero t : X.CylinderIdx) ≤ atZero s) :
-    ((X.cylinderFaceAtZeroIso s).idxIso ⟨atZero t, h⟩).val = t := by
-  simp
 
 /-- The isomorphism from the face of the cylinder at `atZero s` to the face of `X` at `s` sends a
 stratum `u` to the stratum `t` with `u = atZero t`. -/

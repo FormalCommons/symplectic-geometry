@@ -540,10 +540,11 @@ theorem staircaseProd_single_singleton_right {f : Finset α →₀ ℤ}
       Finsupp.mapDomain (Finset.map ((Function.Embedding.sectL α b).trans toLex.toEmbedding))
         f := by
   conv_lhs => rw [← f.sum_single]
-  rw [Finsupp.sum, map_sum, LinearMap.sum_apply, Finsupp.mapDomain, Finsupp.sum]
+  conv_rhs => rw [← f.sum_single, Finsupp.mapDomain_sum]
+  rw [Finsupp.sum, Finsupp.sum, map_sum, LinearMap.sum_apply]
   refine sum_congr rfl fun s hs ↦ ?_
   rw [staircaseProd_single_single, mul_one, staircaseProdFinset_singleton_right (hf s hs),
-    Finsupp.smul_single, smul_eq_mul, mul_one]
+    Finsupp.smul_single, smul_eq_mul, mul_one, Finsupp.mapDomain_single]
 
 /-! ### Relabelling the vertices along strictly increasing maps -/
 
