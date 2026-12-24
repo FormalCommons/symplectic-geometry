@@ -124,7 +124,7 @@ variable (A) in
 /-- **The Kuranishi map** of an index `α` of `A` on the thickened space: the class of a stable
 thickened trajectory goes to its vector `e α` of the obstruction space of the datum of `α`.
 
-Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the Kuranishi
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the Kuranishi
 maps. -/
 def kuranishi (α : A) : thickenedModuli σ p q β h 𝔰 A → obsSpace α.val :=
   lift (fun x _ ↦ x.e α) fun _ _ _ _ f ↦ congrFun (ThickenedTrajectory.e_eq_of_hom f) α
@@ -186,7 +186,7 @@ instance : ContinuousConstSMul ((α : A) → Equiv.Perm (Fin α.val.2.r))
 homeomorphisms of the thickened space: `act γ c = γ • c`. This is the form of the datum `act` of
 `TauCeti.ImplicitAtlas.Core`.
 
-Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the action on
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the action on
 the thickened spaces; *Gromov topology on the space of Floer trajectories* (`96N76`, `4YYDM@2`),
 the continuity of the action. -/
 def act : ((α : A) → Equiv.Perm (Fin α.val.2.r)) →*
@@ -267,7 +267,7 @@ vanish, the class of a stable `B`-thickened trajectory goes to the class of its 
 (`footprintMap_mk`). Its codomain is the whole thickened space of `A`, as in
 `TauCeti.ImplicitAtlas.Core`; its image is described by `range_footprintMap`.
 
-Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the footprint
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the footprint
 maps. -/
 def footprintMap (hAB : A ⊆ B) :
     kuranishiZeroSet (fun J α ↦ kuranishi (β := β) J α) A B → thickenedModuli σ p q β h 𝔰 A :=

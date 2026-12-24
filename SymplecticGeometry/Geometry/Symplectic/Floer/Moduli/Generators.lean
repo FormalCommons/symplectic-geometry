@@ -6,10 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Module
-public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.LoopCappedOrbit
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
-import SymplecticGeometry.Algebra.Torsor.Sigma
 
 /-!
 # The generators of a class of loops over the simplices of Floer data and the triple of a trajectory
@@ -63,7 +61,7 @@ solution `q` of that at the vertex `n`; this file reads such data as a triple of
 
 public section
 
-open AlgebraicTopology CategoryTheory HomotopyGroup Opposite Simplicial TauCeti
+open AlgebraicTopology CategoryTheory Opposite Simplicial TauCeti
 open scoped Manifold
 
 namespace SymplecticGeometry.Floer
@@ -155,6 +153,7 @@ theorem gr_orbitGenerators_vadd (G : Type*) [NormedAddCommGroup G] [NormedSpace 
 
 /-- **The recapping law of the action** on the generators: a torus class `h` of `c` raises the
 action by the period `closedFormSingularHomologyPeriod` of `ω` on `h`. -/
+@[simp]
 theorem a_orbitGenerators_vadd {z : (SSet.toSemiSSet.obj (jh ω)).obj (op ⦋0⦌ₛ)}
     (h : torusClasses c) (p : (orbitGenerators hω R c).P z) :
     (orbitGenerators hω R c).a (h +ᵥ p) =

@@ -24,17 +24,17 @@ import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreIso
 /-!
 # Thickened Floer trajectories
 
-Let `p` and `q` be capped orbits of the vertex Hamiltonians at the vertices `0` and `n` of `σ`,
-and `β` a class of cylinders from the solution of `q` to that of `p`
-(`Floer.DiscCappedOrbit.solution`). A thickened trajectory of type `(σ, p, q, β)`
+Let `p` and `q` be capped solutions in a class `c` of loops (`Floer.LoopCappedOrbit`) of the
+vertex Hamiltonians at the vertices `0` and `n` of `σ`, and `β` a class of cylinders from the
+periodic solution of `q` to that of `p`. A thickened trajectory of type `(σ, p, q, β)`
 ([Pardon2016], Definition 10.3.2) over a stratum `𝔰` of the triple
 `Floer.trajectoryTriple hω σ p q h`, for a finite set `A` of indices `α` of
 `Stratum.atlasIndex Abar 𝔰` with `Abar t = Floer.ThickeningDatum ω t.n`, is a pre-trajectory
 (`Floer.PreTrajectory`) of type `(σ, p.fst.val, q.fst.val, β)` broken at least as `𝔰`
-(`Floer.PreTrajectory.IsBrokenAtLeast`), with its capping by disc classes
-(`Floer.PreTrajectory.Capping`), together with, for each `α ∈ A`:
+(`Floer.PreTrajectory.IsBrokenAtLeast`), with its capping by classes of
+cylinders (`Floer.PreTrajectory.Capping`), together with, for each `α ∈ A`:
 
-* punctures `start α < stop α` at which the capped orbits of the capping are the two ends of the
+* punctures `start α < stop α` at which the capped solutions of the capping are the two ends of the
   place of `α`; the part of the domain between them is the segment of `α`
   (`Floer.TrajectoryDomain.segment`);
 * a marking `marking α` of the segment by `Fin 2 ⊕ Fin r`, `r` the number of extra marks of the
@@ -286,10 +286,10 @@ a stratum `𝔰` of the triple `trajectoryTriple hω σ p q h`, for a finite set
 indices `α` of `Stratum.atlasIndex Abar 𝔰`, `Abar t = ThickeningDatum ω t.n`, each with its datum
 `α.val.2` over the face `α.val.fst.val.e` of `σ`: a pre-trajectory of type
 `(σ, p.fst.val, q.fst.val, β)` with domain `D`, map `u` and flow lines `ℓ i`, broken at least
-as `𝔰`, so that it has a capping by disc classes (`PreTrajectory.Capping`) that carries `q` at the
-puncture `0` level by level to `p` at the last one, with, for each `α ∈ A`,
+as `𝔰`, so that it has a capping by classes of cylinders (`PreTrajectory.Capping`) that carries
+`q` at the puncture `0` level by level to `p` at the last one, with, for each `α ∈ A`,
 
-* punctures `start α < stop α` at which the capped orbits of the capping are the last and the
+* punctures `start α < stop α` at which the capped solutions of the capping are the last and the
   first end of the place of `α`, read through `orbitGeneratorsSigmaEquiv`; the segment of `α` is
   `D.segment (start α) (stop α) _`;
 * a marking `marking α` of the segment by `Fin 2 ⊕ Fin r`, `r` the number of extra marks of the
@@ -316,7 +316,7 @@ the segment of `α`,
 The marks of each datum are kept label by label: two data have their own markings, whose extra
 marks may coincide, and `φ α` permutes no label.
 
-Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the thickened
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the thickened
 trajectories. -/
 structure ThickenedTrajectory (σ : JHSimplex ω n) (p : LoopCappedOrbit R (σ.vertexH 0) c)
     (q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c)
@@ -332,11 +332,11 @@ structure ThickenedTrajectory (σ : JHSimplex ω n) (p : LoopCappedOrbit R (σ.v
   /-- The puncture at which the segment of a datum stops. -/
   stop (α : A) : Fin (domain.length + 2)
   start_lt_stop (α : A) : start α < stop α
-  /-- The capped orbit of the capping at the start of the segment of a datum is the last end of
-  its place, the generator over its last vertex: the capped orbits run from `q` to `p`. -/
+  /-- The capped solution of the capping at the start of the segment of a datum is the last end of
+  its place, the generator over its last vertex: the capped solutions run from `q` to `p`. -/
   orbit_start (α : A) : isBrokenAtLeast.capping.orbit (start α) =
     orbitGeneratorsSigmaEquiv hω σ p q h ⟨α.val.place.e (Fin.last _), α.val.place.q⟩
-  /-- The capped orbit of the capping at the stop of the segment of a datum is the first end of
+  /-- The capped solution of the capping at the stop of the segment of a datum is the first end of
   its place, the generator over its first vertex. -/
   orbit_stop (α : A) : isBrokenAtLeast.capping.orbit (stop α) =
     orbitGeneratorsSigmaEquiv hω σ p q h ⟨α.val.place.e 0, α.val.place.p⟩
@@ -653,7 +653,7 @@ instead of the condition on the extra marks, which that equation implies and her
 his segments are fixed by the breaking, where here `start α` and `stop α` are data, which the
 isomorphism keeps.
 
-Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the
 isomorphisms of thickened trajectories. -/
 abbrev Iso (x y : ThickenedTrajectory σ p q β h 𝔰 A) : Type :=
   isoSubgroupoid.arrows x y
@@ -1020,7 +1020,7 @@ the stable thickened trajectories by isomorphism in the groupoid of thickened tr
 the types of components and nodes of its domain. For no data, it is the set of classes of stable
 trajectories broken at least as `𝔰` (`thickenedModuli.equivOfEqEmpty`).
 
-Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the thickened
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the thickened
 spaces, as sets without their topology. -/
 abbrev thickenedModuli (σ : JHSimplex ω n) (p : LoopCappedOrbit R (σ.vertexH 0) c)
     (q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c)
