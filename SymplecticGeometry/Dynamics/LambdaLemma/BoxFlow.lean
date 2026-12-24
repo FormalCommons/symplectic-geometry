@@ -34,6 +34,8 @@ over `[0, 1]`, and that the time-`(-s)` maps keep both axes. This file bundles t
 * `SymplecticGeometry.IsBoxFlow.continuousOn_apply_neg`: at each point of the box, `s ↦ Φ (-s) q`
   is continuous on `[0, 1]`.
 * `SymplecticGeometry.IsBoxFlow.mono`: a flow on a box is a flow on every smaller box.
+* `SymplecticGeometry.IsBoxLocalFlow.isBoxFlow`: a flow on the box over the times `[-1, 1]`
+  whose time-`s` maps, `0 < s ≤ 1`, have the box estimates is a flow on the box.
 
 ## References
 
@@ -129,6 +131,26 @@ theorem mono {r' : ℝ} (hΦ : IsBoxFlow Φ r) (hr : r' ≤ r) : IsBoxFlow Φ r'
     fst_apply_neg_eq_zero := fun s hs q hq ↦ hΦ.fst_apply_neg_eq_zero s hs q (hsub hq) }
 
 end IsBoxFlow
+
+/-- **A flow on the box over `[-1, 1]` with the box estimates is a flow on the box.** If `Φ` is a
+flow on the box of radius `r` over the times `[-1, 1]` (`SymplecticGeometry.IsBoxLocalFlow`) and
+its time-`s` maps, `0 < s ≤ 1`, have the box estimates for some slope bound, then `Φ` is a flow
+on that box forward and backward in time (`SymplecticGeometry.IsBoxFlow`). -/
+theorem IsBoxLocalFlow.isBoxFlow (h : IsBoxLocalFlow Φ r)
+    (hS : ∃ S : ℝ≥0, FlowBoxEstimates Φ r S) : IsBoxFlow Φ r where
+  map_zero := h.map_zero
+  exists_flowBoxEstimates := hS
+  continuousOn := h.continuousOn.mono (prod_mono (Icc_subset_Icc (by norm_num) le_rfl) subset_rfl)
+  continuousOn_neg := h.continuousOn.comp (continuous_fst.neg.prodMk continuous_snd).continuousOn
+    fun p hp ↦ ⟨by simp only [Pi.neg_apply, mem_Icc]; constructor <;> linarith [hp.1.1, hp.1.2],
+      hp.2⟩
+  map_add := h.map_add
+  snd_apply_neg_eq_zero := fun s hs ⟨x, y⟩ hq hy ↦ by
+    dsimp only at hy; subst hy
+    exact h.snd_apply_zero_right (-s) ⟨neg_le_neg hs.2, by linarith [hs.1]⟩ x hq.1
+  fst_apply_neg_eq_zero := fun s hs ⟨x, y⟩ hq hx ↦ by
+    dsimp only at hx; subst hx
+    exact h.fst_apply_zero_left (-s) ⟨neg_le_neg hs.2, by linarith [hs.1]⟩ y hq.2
 
 end SymplecticGeometry
 
