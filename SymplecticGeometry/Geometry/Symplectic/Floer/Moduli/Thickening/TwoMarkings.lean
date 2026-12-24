@@ -19,7 +19,7 @@ Two classes of marked thickened trajectories with the same image in `thickenedMo
 `r'` and one with `s` extra marks, both come from one class with `k` extra marks by keeping some
 of its marks, along embeddings `e : Fin r' ↪ Fin k` and `e' : Fin s ↪ Fin k` whose ranges cover
 `Fin k` (`SymplecticGeometry.Floer.markedThickenedModuli.exists_restrictMarks_eq_and_eq`). For two
-sequences `c ν` and `c' ν` of such classes, the covering condition bounds `k` by `r' + s`, so only
+sequences `χ ν` and `χ' ν` of such classes, the covering condition bounds `k` by `r' + s`, so only
 finitely many triples `(k, e, e')` occur, and one of them occurs for infinitely many `ν`
 (`Function.Embedding.exists_strictMono_of_forall_exists_cover`). Along
 those `ν`, the merged classes have one `k`, `e` and `e'`
@@ -110,26 +110,26 @@ variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' s : ℕ}
 
 /-- **Two markings of one sequence of thickened trajectories merge along a subsequence.** Let
-`χ ν` and `c' ν` be classes of marked thickened trajectories with `r'` and `s` extra marks and
+`χ ν` and `χ' ν` be classes of marked thickened trajectories with `r'` and `s` extra marks and
 the same image in `thickenedModuli` for every `ν`. There are a strictly monotone `φ : ℕ → ℕ`, a
 number `k ≤ r' + s`, embeddings `e : Fin r' ↪ Fin k` and `e' : Fin s ↪ Fin k` whose ranges cover
 `Fin k`, and classes `d ν` with `k` extra marks, such that keeping the marks of `d ν` along `e`
-gives `χ (φ ν)` and keeping them along `e'` gives `c' (φ ν)`, for every `ν`. -/
+gives `χ (φ ν)` and keeping them along `e'` gives `χ' (φ ν)`, for every `ν`. -/
 theorem exists_strictMono_restrictMarks_eq_and_eq (χ : ℕ → markedThickenedModuli σ p q β h 𝔰 A r')
-    (c' : ℕ → markedThickenedModuli σ p q β h 𝔰 A s)
-    (hcc' : ∀ ν, thickenedModuli.forgetMarks r' (χ ν) = thickenedModuli.forgetMarks s (c' ν)) :
+    (χ' : ℕ → markedThickenedModuli σ p q β h 𝔰 A s)
+    (hχχ' : ∀ ν, thickenedModuli.forgetMarks r' (χ ν) = thickenedModuli.forgetMarks s (χ' ν)) :
     ∃ (φ : ℕ → ℕ) (k : ℕ) (e : Fin r' ↪ Fin k) (e' : Fin s ↪ Fin k)
       (d : ℕ → markedThickenedModuli σ p q β h 𝔰 A k) (hd : ∀ ν, d ν ∈ restrictMarksSet e)
       (hd' : ∀ ν, d ν ∈ restrictMarksSet e'),
       StrictMono φ ∧ k ≤ r' + s ∧ (∀ t, (∃ i, e i = t) ∨ ∃ j, e' j = t) ∧
-        ∀ ν, restrictMarks ⟨d ν, hd ν⟩ = χ (φ ν) ∧ restrictMarks ⟨d ν, hd' ν⟩ = c' (φ ν) := by
-  -- One triple `(k, e, e')` merges `χ ν` and `c' ν` along a subsequence.
+        ∀ ν, restrictMarks ⟨d ν, hd ν⟩ = χ (φ ν) ∧ restrictMarks ⟨d ν, hd' ν⟩ = χ' (φ ν) := by
+  -- One triple `(k, e, e')` merges `χ ν` and `χ' ν` along a subsequence.
   obtain ⟨φ, k, e, e', hφ, hk, he, hP⟩ :=
     Function.Embedding.exists_strictMono_of_forall_exists_cover (P := fun ν k e e' ↦
       ∃ (d : markedThickenedModuli σ p q β h 𝔰 A k) (hd : d ∈ restrictMarksSet e)
         (hd' : d ∈ restrictMarksSet e'),
-        restrictMarks ⟨d, hd⟩ = χ ν ∧ restrictMarks ⟨d, hd'⟩ = c' ν) fun ν ↦ by
-      obtain ⟨k, e, e', d, hd, hd', hdc, hdc', he⟩ := exists_restrictMarks_eq_and_eq _ _ (hcc' ν)
+        restrictMarks ⟨d, hd⟩ = χ ν ∧ restrictMarks ⟨d, hd'⟩ = χ' ν) fun ν ↦ by
+      obtain ⟨k, e, e', d, hd, hd', hdc, hdc', he⟩ := exists_restrictMarks_eq_and_eq _ _ (hχχ' ν)
       exact ⟨k, e, e', ⟨d, hd, hd', hdc, hdc'⟩, he⟩
   choose d hd hd' hdc hdc' using hP
   exact ⟨φ, k, e, e', d, hd, hd', hφ, hk, he, fun ν ↦ ⟨hdc ν, hdc' ν⟩⟩

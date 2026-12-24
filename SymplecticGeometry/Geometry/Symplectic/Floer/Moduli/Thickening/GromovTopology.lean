@@ -163,7 +163,7 @@ trajectories.
   and, on a closed set of a thickened space with the subspace topology, a map is continuous
   exactly when its composites with the maps `forgetMarks r'`, restricted to the preimages of
   that set, are.
-* `SymplecticGeometry.Floer.markedThickenedModuli.graph_smul`: the pair of `γ • c`, and the
+* `SymplecticGeometry.Floer.markedThickenedModuli.graph_smul`: the pair of `γ • χ`, and the
   instance `ContinuousConstSMul` on the classes of marked thickened trajectories that it gives.
 
 ## References
@@ -496,22 +496,22 @@ obstruction spaces of the data, a nonempty compact subset of the product of the 
 def graph : TopologicalSpace.NonemptyCompacts
     (StableCurve.Moduli (Option (Fin 2 ⊕ Fin r')) ×
       (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × ((α : A) → α.val.2.E)) :=
-  x.toMarkedPreTrajectory.graph.map (fun c ↦ (c.1, c.2, x.e)) (by fun_prop)
+  x.toMarkedPreTrajectory.graph.map (fun w ↦ (w.1, w.2, x.e)) (by fun_prop)
 
 /-- The graph of a marked thickened trajectory, as a set, is the image of the graph of its marked
-pre-trajectory under `(c, y) ↦ (c, y, e)`. -/
+pre-trajectory under `(w, y) ↦ (w, y, e)`. -/
 theorem coe_graph :
     (x.graph : Set (StableCurve.Moduli (Option (Fin 2 ⊕ Fin r')) ×
       (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × ((α : A) → α.val.2.E))) =
-      (fun c : StableCurve.Moduli (Option (Fin 2 ⊕ Fin r')) ×
-        (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) ↦ (c.1, c.2, x.e)) ''
+      (fun w : StableCurve.Moduli (Option (Fin 2 ⊕ Fin r')) ×
+        (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) ↦ (w.1, w.2, x.e)) ''
           x.toMarkedPreTrajectory.graph :=
   TopologicalSpace.NonemptyCompacts.coe_map _ _
 
 /-- Dropping the factor of the obstruction spaces carries the graph of a marked thickened
 trajectory onto the graph of its marked pre-trajectory. -/
 theorem graph_map_fst_snd_fst (x : MarkedThickenedTrajectory σ p q β h 𝔰 A r') :
-    x.graph.map (fun c ↦ (c.1, c.2.1)) (by fun_prop) = x.toMarkedPreTrajectory.graph := by
+    x.graph.map (fun w ↦ (w.1, w.2.1)) (by fun_prop) = x.toMarkedPreTrajectory.graph := by
   ext c
   rw [TopologicalSpace.NonemptyCompacts.coe_map, coe_graph, image_image, image_id']
 

@@ -59,7 +59,7 @@ The maps have the types of the fields `kuranishi` and `footprintMap` of Tau Ceti
 names:
 
 * `kuranishi_act`: the Kuranishi map of `α` intertwines the action with the representation
-  `α.val.2.ρ` (`kuranishi_smul` for the action written `γ • c`);
+  `α.val.2.ρ` (`kuranishi_smul` for the action written `γ • χ`);
 * `footprintMap_act`: the footprint map of `A ⊆ B` is equivariant, `Γ_B` acting on the thickened
   space of `A` through `Finset.restrict₂` (`ThickenedTrajectory.restrict_smul`);
 * `kuranishi_footprintMap`: the Kuranishi maps of the indices of `A` commute with the footprint
@@ -178,12 +178,12 @@ instance : ContinuousConstSMul ((α : A) → Equiv.Perm (Fin α.val.2.r))
   continuous_const_smul γ := continuous_thickenedModuli_iff.2 fun r' ↦ by
     have hγ : (γ • ·) ∘ forgetMarks r' = forgetMarks (σ := σ) (p := p) (q := q) (β := β) (h := h)
         (A := A) r' ∘ (γ • ·) :=
-      funext fun c ↦ (forgetMarks_smul γ c).symm
+      funext fun χ ↦ (forgetMarks_smul γ χ).symm
     rw [hγ]
     exact (continuous_forgetMarks r').comp (continuous_const_smul γ)
 
 /-- **The action of `Γ_A` on the thickened space** of `A`, as a homomorphism to the group of
-homeomorphisms of the thickened space: `act γ c = γ • c`. This is the form of the datum `act` of
+homeomorphisms of the thickened space: `act γ χ = γ • χ`. This is the form of the datum `act` of
 `TauCeti.ImplicitAtlas.Core`.
 
 Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the action on

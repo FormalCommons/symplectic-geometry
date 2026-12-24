@@ -797,24 +797,24 @@ theorem isOpenMap_restrictMarks :
 
 /-! ### Merging two markings of one thickened trajectory -/
 
-/-- **Two markings of one thickened trajectory merge into one.** Two classes `χ` and `c'` of
+/-- **Two markings of one thickened trajectory merge into one.** Two classes `χ` and `χ'` of
 marked thickened trajectories with `r'` and `s` extra marks and the same image in
 `thickenedModuli` are the classes with fewer marks of one class `d` with some number `k` of extra
 marks, kept along embeddings `e : Fin r' ↪ Fin k` and `e' : Fin s ↪ Fin k` whose ranges cover
 `Fin k` (`MarkedThickenedTrajectory.exists_restrictMarks_eq_and_nonempty_iso`). -/
 theorem exists_restrictMarks_eq_and_eq {s : ℕ} (χ : markedThickenedModuli σ p q β h 𝔰 A r')
-    (c' : markedThickenedModuli σ p q β h 𝔰 A s)
-    (hc : thickenedModuli.forgetMarks r' χ = thickenedModuli.forgetMarks s c') :
+    (χ' : markedThickenedModuli σ p q β h 𝔰 A s)
+    (hχχ' : thickenedModuli.forgetMarks r' χ = thickenedModuli.forgetMarks s χ') :
     ∃ (k : ℕ) (e : Fin r' ↪ Fin k) (e' : Fin s ↪ Fin k)
       (d : markedThickenedModuli σ p q β h 𝔰 A k)
       (hd : d ∈ restrictMarksSet e) (hd' : d ∈ restrictMarksSet e'),
-      restrictMarks ⟨d, hd⟩ = χ ∧ restrictMarks ⟨d, hd'⟩ = c' ∧
+      restrictMarks ⟨d, hd⟩ = χ ∧ restrictMarks ⟨d, hd'⟩ = χ' ∧
         ∀ t, (∃ i, e i = t) ∨ ∃ j, e' j = t := by
   induction χ using ind with | h x => ?_
-  induction c' using ind with | h x' => ?_
+  induction χ' using ind with | h x' => ?_
   rw [thickenedModuli.forgetMarks_mk, thickenedModuli.forgetMarks_mk,
-    ObjectProperty.IsoClasses.mk_eq_mk_iff] at hc
-  obtain ⟨f⟩ := hc
+    ObjectProperty.IsoClasses.mk_eq_mk_iff] at hχχ'
+  obtain ⟨f⟩ := hχχ'
   obtain ⟨k, e, e', z, hpos, hz, hpos', hz', hzx, ⟨g⟩, he⟩ :=
     MarkedThickenedTrajectory.exists_restrictMarks_eq_and_nonempty_iso x x' (inv f)
   refine ⟨k, e, e', mk z, mk_mem_restrictMarksSet hpos hz, mk_mem_restrictMarksSet hpos' hz', ?_,
