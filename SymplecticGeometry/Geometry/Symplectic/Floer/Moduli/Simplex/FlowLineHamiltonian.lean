@@ -36,7 +36,7 @@ Hamiltonians for `s ≤ -c₀` and for `s ≥ c₀`.
 * `Floer.JHSimplex.eventually_flowLineHamiltonian_eq_of_tendsto`: along any filter on which the
   points `(ℓ a).curve (s a)` of a family of flow lines tend to a vertex, `G` along `ℓ a` at
   `(s a, t)` is eventually minus the Hamiltonian of that vertex. The statements for one line at
-  `s = ±∞`, and those for families in `Simplex.FlowLineVariation`, are its special cases.
+  `s = ±∞` are its special cases.
 * `Floer.JHSimplex.exists_flowLineHamiltonian_eq_neg_vertexH`: there is `c₀` such that
   `G (s, t)` is `-σ.vertexH ℓ.startVertex t` for `s ≤ -c₀` and `-σ.vertexH ℓ.endVertex t` for
   `c₀ ≤ s`, in the form of the hypotheses `hK₀`, `hK₁` of Tau Ceti's energy identity. It holds
