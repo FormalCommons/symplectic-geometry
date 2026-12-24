@@ -106,7 +106,9 @@ and seen in the glued curve is its image under `attachTreeInlMap` or `attachTree
 and `spherePoint` stay as they are, since their API is stated on them (`coe_cylinderPoint` and
 `coe_spherePoint` in `Trajectory/Coordinates.lean` are not simp lemmas). Likewise the simp lemma
 `range_attachTreeInrPunctured` turns membership in the range of `attachTreeInrPunctured` into
-membership of the underlying point in the range of `attachTreeInrMap`.
+membership of the underlying point in the range of `attachTreeInrMap`, and the simp lemma
+`range_attachTreeInlPunctured` does the same for `attachTreeInlPunctured`, with the image of
+`D.punctured` under `attachTreeInlMap`.
 
 ## References
 
@@ -443,6 +445,14 @@ theorem attachTreeInlPunctured_injective : Function.Injective (D.attachTreeInlPu
 theorem continuous_attachTreeInlPunctured : Continuous (D.attachTreeInlPunctured hz T) :=
   (D.isEmbedding_attachTreeInlPunctured hz T).continuous
 
+/-- The image of the punctured domain of `D` in that of the attached domain is the preimage of
+the image of `D.punctured` under `attachTreeInlMap`. -/
+@[simp]
+theorem range_attachTreeInlPunctured :
+    range (D.attachTreeInlPunctured hz T) =
+      Subtype.val ⁻¹' (D.attachTreeInlMap hz T '' D.punctured) :=
+  MapsTo.range_restrict _ _ _ _
+
 /-- **The map of punctured domains is compatible with `cylinderPoint`.** The point of the
 cylinder `i` of `D` with coordinates `(s, t)` goes to the point of the cylinder `i` of the
 attached domain with the same coordinates. -/
@@ -594,10 +604,7 @@ theorem attachTreeInrPunctured_mk (w : T.V) (y : OnePoint ℂ) :
 the glued curve of `T`. -/
 theorem range_attachTreeInlPunctured_union_range_attachTreeInrPunctured :
     range (D.attachTreeInlPunctured hz T) ∪ range (D.attachTreeInrPunctured hz T) = univ := by
-  -- The types are given: a bare `rw [MapsTo.range_restrict]` does not match.
-  have h₁ : range (D.attachTreeInlPunctured hz T) =
-      Subtype.val ⁻¹' (D.attachTreeInlMap hz T '' D.punctured) := MapsTo.range_restrict _ _ _ _
-  rw [h₁, range_attachTreeInrPunctured, ← preimage_union]
+  rw [range_attachTreeInlPunctured, range_attachTreeInrPunctured, ← preimage_union]
   refine preimage_val_eq_univ_of_subset fun x hx ↦ ?_
   obtain ⟨a, rfl⟩ | h :=
     (D.range_attachTreeInlMap_union_range_attachTreeInrMap hz T).ge (mem_univ x)
