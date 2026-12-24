@@ -37,7 +37,7 @@ for the constant vector fields `(1, 0)` and `(0, 1)` on `ℝ × ℝ`.
 
 ## References
 
-* M. P. do Carmo, *Riemannian Geometry*, Birkhauser, 1992, Ch. 2.
+* [M. P. do Carmo, *Riemannian Geometry*, Birkhäuser, 1992][doCarmo1992], Ch. 2.
 -/
 
 public section
