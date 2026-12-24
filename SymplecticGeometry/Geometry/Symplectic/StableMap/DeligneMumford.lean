@@ -145,10 +145,8 @@ structure Unfolding (b : c.B) where
     (c.fibre b).withAuxiliary x (subset_auxiliaryPositions x.property) ⟶ c.fibre (base x)
   /-- At the present position of the auxiliary marks, `iso` is the identity, read in the total
   space of the family. -/
-  fibreHomeomorph_iso_center : ∀ z,
-    (c.fibreHomeomorph (base ⟨_, center_mem⟩)
-        (Quotient.mk _ ((iso ⟨_, center_mem⟩).toIso z)) : c.X) =
-      c.fibreHomeomorph b (Quotient.mk _ z)
+  pointOf_iso_center : ∀ z,
+    c.pointOf (iso ⟨_, center_mem⟩) z = c.fibreHomeomorph b (Quotient.mk _ z)
   /-- Off the flag points, the lift of `iso x z` to the smooth locus depends smoothly on
   `(x, z)`. -/
   contMDiffOn_normalizationLift_iso :
@@ -168,9 +166,11 @@ variable {c} {b : c.B} (w : c.Unfolding b)
 
 /-- **An unfolding at `b` sends the present position of the auxiliary marks to `b`.** -/
 @[simp]
-theorem base_center : w.base ⟨_, w.center_mem⟩ = b :=
-  c.eq_of_fibreHomeomorph (fun z ↦ (w.iso ⟨_, w.center_mem⟩).toIso z)
-    w.fibreHomeomorph_iso_center
+theorem base_center : w.base ⟨_, w.center_mem⟩ = b := by
+  obtain ⟨p, hp⟩ := c.family.nonempty_fibre (w.base ⟨_, w.center_mem⟩)
+  obtain ⟨z, -⟩ := c.exists_pointOf_eq (w.iso ⟨_, w.center_mem⟩) (c.family.mem_fibre_iff.mp hp)
+  have h := congrArg c.family.proj (w.pointOf_iso_center z)
+  rwa [proj_pointOf, c.family.proj_coe_fibre] at h
 
 /-- **The continuous map of an unfolding.** At a position `x ∈ U` of the auxiliary marks and a
 point `z` of the normalization of the curve over `b`, it takes the image of `iso x z` in the
@@ -206,7 +206,7 @@ def restrict (V : TopologicalSpace.Opens (Fin r → Σ i, (c.fibre b).X i))
   base := w.base ∘ TopologicalSpace.Opens.inclusion inf_le_left
   contMDiff_base := w.contMDiff_base.comp (contMDiff_inclusion inf_le_left)
   iso x := w.iso (TopologicalSpace.Opens.inclusion inf_le_left x)
-  fibreHomeomorph_iso_center := w.fibreHomeomorph_iso_center
+  pointOf_iso_center := w.pointOf_iso_center
   contMDiffOn_normalizationLift_iso :=
     w.contMDiffOn_normalizationLift_iso.comp
       ((contMDiff_inclusion inf_le_left).prodMap contMDiff_id).contMDiffOn
@@ -248,15 +248,15 @@ theorem fibreMap_restrict (p : (w.restrict V hV).U × (Σ i, (c.fibre b).X i)) :
 
 /-- **At a point of `U` over the present position, the map of an unfolding is the inclusion of
 the curve over `b`** into the total space of the family: the arrow there is the identity, read in
-the total space. This is `Unfolding.fibreHomeomorph_iso_center` for a point of `U` given by its
+the total space. This is `Unfolding.pointOf_iso_center` for a point of `U` given by its
 value. -/
 theorem fibreMap_of_coe_eq (x : w.U) (hx : (x : Fin r → Σ i, (c.fibre b).X i) =
     (c.fibre b).marking.point ∘ Sum.inr) (z : Σ i, (c.fibre b).X i) :
     w.fibreMap (x, z) = c.fibreHomeomorph b (Quotient.mk _ z) := by
   obtain ⟨x, hx'⟩ := x
   subst hx
-  rw [fibreMap_def]
-  exact w.fibreHomeomorph_iso_center z
+  rw [fibreMap_eq_pointOf]
+  exact w.pointOf_iso_center z
 
 /-- At the present position of the auxiliary marks, the map of an unfolding is the inclusion of
 the curve over `b` into the total space of the family. -/
@@ -332,7 +332,8 @@ def smul : c.Unfolding (γ • b) where
     ((AuxiliaryIso.mapPosition_mem_auxiliaryPositions_iff _).mp
       (Set.mem_of_subset_of_mem w.subset_auxiliaryPositions y.property))).trans
     (w.iso ⟨_, y.property⟩ ≫ c.fibreIso γ _)
-  fibreHomeomorph_iso_center z := by
+  pointOf_iso_center z := by
+    refine (c.pointOf_def _ z).trans ?_
     let x : w.U :=
       ⟨(Groupoid.inv (c.fibreIso γ b)).mapPosition ((c.fibre (γ • b)).marking.point ∘ Sum.inr),
         by rw [AuxiliaryIso.mapPosition_point_comp_inr]; exact w.center_mem⟩
@@ -358,7 +359,7 @@ def smul : c.Unfolding (γ • b) where
       fun p hp ↦ ⟨trivial, ?_⟩)).congr fun p hp ↦ ?_
     · simpa [Iso.apply_mem_flagPointSet_iff] using hp.2
     · obtain ⟨y, z⟩ := p
-      -- `erw` for the reason given in `fibreHomeomorph_iso_center` above.
+      -- `erw` for the reason given in `pointOf_iso_center` above.
       erw [toIso_withAuxiliary_trans_iso_comp_fibreIso_apply]
       exact c.normalizationLift_fibreIso γ (w.base ⟨_, y.property⟩) hfi
         ((Iso.apply_mem_flagPointSet_iff (w.iso ⟨_, y.property⟩).toIso _).not.mpr

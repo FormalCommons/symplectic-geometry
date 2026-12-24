@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization
 import TauCeti.MeasureTheory.Integral.Bochner.PeriodicStrip
-import TauCeti.MeasureTheory.Integral.EnergyConcentration
+import SymplecticGeometry.MeasureTheory.Integral.PuncturedBall
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Germ
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Translation
 
@@ -55,7 +55,8 @@ The integrability over the strip of height two combines Tau Ceti's
 `TauCeti.SmoothTwoForm.floerEnergyDensity_add_one_of_periodic`, which makes the density periodic,
 with `TauCeti.integrableOn_prod_Ico_iff_of_periodic`, which moves integrability to the band
 `ℝ × [a, a + 1)`, and `TauCeti.integrableOn_prod_Ico_sub_add_of_periodic`. The limit over
-punctured balls is then Tau Ceti's `TauCeti.tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero`.
+punctured balls is then
+`MeasureTheory.IntegrableAtFilter.tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero`.
 
 The first result is Tau Ceti's `TauCeti.SmoothTwoForm.floerOperator_eq_zero_iff` with the
 structures given by their endomorphisms. The two families of endomorphisms agree only after
@@ -170,11 +171,9 @@ theorem tendsto_setIntegral_ball_sdiff_singleton_floerEnergyDensity_of_periodic
     (h : MeasureTheory.IntegrableOn (ω.floerEnergyDensity Ks Kt u) (Set.univ ×ˢ Set.Ico 0 1))
     {z : ℝ × ℝ} (hz : z.2 ∈ Set.Ico 0 1) :
     Filter.Tendsto (fun r ↦ ∫ y in Metric.ball z r \ {z}, ω.floerEnergyDensity Ks Kt u y)
-      (𝓝[>] 0) (𝓝 0) := by
-  obtain ⟨s, hs, hint⟩ := integrableAtFilter_floerEnergyDensity_of_periodic hKs hKt hu h hz
-  obtain ⟨ρ, hρ, hρs⟩ := Metric.mem_nhds_iff.1 hs
-  exact tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero hρ
-    (hint.mono_set (Set.sdiff_subset.trans hρs))
+      (𝓝[>] 0) (𝓝 0) :=
+  (integrableAtFilter_floerEnergyDensity_of_periodic hKs hKt hu h
+    hz).tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero
 
 omit [FiniteDimensional ℝ E] in
 /-- If two maps `u`, `v` of the plane agree on an open set `O`, their Floer energy densities agree
