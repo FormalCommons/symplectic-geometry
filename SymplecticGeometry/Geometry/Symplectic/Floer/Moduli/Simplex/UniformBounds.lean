@@ -33,9 +33,10 @@ or one Hamiltonian, or for a compact family of them, hold with one constant for 
   namespace `TauCeti.SmoothTwoForm.IsNondegenerate`; the reduction to times in `[0, 1]`
   adapts the proof of Tau Ceti's
   `TauCeti.SmoothTwoForm.IsNondegenerate.exists_forall_norm_mvfderiv_hamiltonianVectorField_le`;
-* `Floer.JHSimplex.exists_pos_forall_le_energy`: for a closed `ω` on a boundaryless Hausdorff `M`
-  there is `ħ > 0` such that every nonconstant smooth sphere `u : OnePoint ℂ → M` that is
-  pseudoholomorphic for a structure of `σ` has energy `TauCeti.SmoothTwoForm.energy` at least `ħ`;
+* `Floer.JHSimplex.exists_pos_isSphereEnergyQuantum`: for a closed `ω` on a boundaryless
+  Hausdorff `M` there is `ħ > 0` such that every nonconstant smooth
+  sphere `u : OnePoint ℂ → M` that is pseudoholomorphic for a structure of `σ` has energy
+  `TauCeti.SmoothTwoForm.energy` at least `ħ`;
   such an `ħ` is an energy quantum for `σ`, `Floer.JHSimplex.IsSphereEnergyQuantum`.
   The energy is that of the spheres of a trajectory,
   `SymplecticGeometry.Floer.Trajectory.sphereEnergy`: the energy for the complex structure and the
@@ -182,7 +183,7 @@ two-form on a compact boundaryless Hausdorff manifold `M`, and `σ` a family of 
 `n`-simplex. There is `ħ > 0` such that for every point `b` of the simplex, every smooth sphere
 `u : OnePoint ℂ → M` that is pseudoholomorphic for `σ.J b` and not constant has energy at least
 `ħ`, the energy for the complex structure and the complex orientation of the Riemann sphere. -/
-theorem exists_pos_forall_le_energy (hω : ω.IsClosed) (σ : JHSimplex ω n) :
+theorem exists_pos_isSphereEnergyQuantum (hω : ω.IsClosed) (σ : JHSimplex ω n) :
     ∃ ħ > 0, σ.IsSphereEnergyQuantum ħ := by
   obtain ⟨J', hJ'σ, hJ'⟩ := σ.exists_contDiffOn_J
   obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφU, hφC⟩ := exists_contDiffOn_mapsTo_surjOn_orderPolytope n

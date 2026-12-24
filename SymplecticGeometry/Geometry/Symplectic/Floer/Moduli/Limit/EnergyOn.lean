@@ -44,7 +44,7 @@ sphere component of a stable trajectory has degree greater than two
 (`SymplecticGeometry.Floer.Trajectory.IsStable.two_lt_degree`). So the leaf is not trivial, and
 its energy is at least `ħ`
 (`SymplecticGeometry.Floer.Trajectory.le_sphereEnergy_of_not_isTrivialComponent`). With
-the quantum of `SymplecticGeometry.Floer.JHSimplex.exists_pos_forall_le_energy`, this gives a
+the quantum of `SymplecticGeometry.Floer.JHSimplex.exists_pos_isSphereEnergyQuantum`, this gives a
 single `ħ > 0` for all stable trajectories of `σ`.
 
 ## Main results
@@ -207,7 +207,7 @@ theorem exists_pos_forall_le_energyOn [I.Boundaryless] [CompactSpace M] [T2Space
         {v : x.domain.V} (_ : v ∉ range x.domain.cylinders),
         (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1 ∈ S (x.domain.attachedIndex v) →
           ħ ≤ x.energyOn S := by
-  obtain ⟨ħ, hħ, hq⟩ := σ.exists_pos_forall_le_energy hω
+  obtain ⟨ħ, hħ, hq⟩ := σ.exists_pos_isSphereEnergyQuantum hω
   exact ⟨ħ, hħ, fun x hx _ _ hv hS ↦ hx.le_energyOn x hq hv hS⟩
 
 end Trajectory

@@ -24,7 +24,7 @@ The count has two halves.
 
 * **Energy.** A sphere component that is not trivial (`PreTrajectory.IsTrivialComponent`), that
   is, on which `u` is not constant, has energy at least the quantum `ħ` of
-  `SymplecticGeometry.Floer.JHSimplex.exists_pos_forall_le_energy`
+  `SymplecticGeometry.Floer.JHSimplex.exists_pos_isSphereEnergyQuantum`
   (`SymplecticGeometry.Floer.Trajectory.le_sphereEnergy_of_not_isTrivialComponent`), and the
   energies of the sphere components add up to at most the energy of the trajectory
   (`SymplecticGeometry.Floer.Trajectory.sum_sphereEnergy_le_energy`). So at most `E₀ / ħ` sphere
@@ -177,7 +177,7 @@ theorem exists_natCard_notMem_range_cylinders_le [I.Boundaryless] [CompactSpace 
       {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
       (x : Trajectory σ γx γy β), x.IsStable → x.energy ≤ E₀ →
         Nat.card {v // v ∉ range x.domain.cylinders} ≤ N := by
-  obtain ⟨ħ, hħ, hq⟩ := σ.exists_pos_forall_le_energy hω
+  obtain ⟨ħ, hħ, hq⟩ := σ.exists_pos_isSphereEnergyQuantum hω
   refine ⟨2 * ⌊E₀ / ħ⌋₊, fun x hx hE ↦ (hx.natCard_notMem_range_cylinders_le x).trans ?_⟩
   refine Nat.mul_le_mul_left 2 (Nat.le_floor ?_)
   rw [le_div_iff₀ hħ]
