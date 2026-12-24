@@ -113,6 +113,42 @@ theorem genusZeroChart_fibre (b : (genusZeroChart r).B) :
 theorem genusZeroChart_family : (genusZeroChart r).family = genusZeroNodalCurveFamily r :=
   (rfl)
 
+section Applied
+
+variable {r}
+
+/-- A point `w` of the total space of the genus-zero chart lies over `b` exactly when, as a point
+of `Moduli (Option (Fin 2 ⊕ Fin r))`, it lies over `b` read in `Moduli (Fin 2 ⊕ Fin r)`. -/
+theorem genusZeroChart_proj_eq_iff {w : (genusZeroChart r).X} {b : (genusZeroChart r).B} :
+    (genusZeroChart r).family.proj w = b ↔
+      proj Fact.out w =
+        (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) (Moduli (Fin 2 ⊕ Fin r))).symm b := by
+  rw [genusZeroChart_family, genusZeroNodalCurveFamily_proj]
+  exact ((remodelHomeomorph _ (Moduli (Fin 2 ⊕ Fin r))).eq_symm_apply).symm
+
+/-- The inclusion of the smooth locus of the genus-zero chart is the inclusion of
+`curveSmoothLocus (Fin 2 ⊕ Fin r)`. -/
+theorem genusZeroChart_incl_apply (y : (genusZeroChart r).Y) :
+    (genusZeroChart r).family.incl y =
+      ((remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r)
+        (curveSmoothLocus (Fin 2 ⊕ Fin r))).symm y :
+        Moduli (Option (Fin 2 ⊕ Fin r))) := by
+  rw [genusZeroChart_family, genusZeroNodalCurveFamily_incl]
+  -- `curveSmoothLocus` is reducibly the subtype that the right side is written with.
+  rfl
+
+/-- A point of the smooth locus of the genus-zero chart lies over `b` exactly when its point of
+`curveSmoothLocus (Fin 2 ⊕ Fin r)` lies over `b` read in `Moduli (Fin 2 ⊕ Fin r)`. -/
+theorem genusZeroChart_proj_incl_eq_iff {y : (genusZeroChart r).Y} {b : (genusZeroChart r).B} :
+    (genusZeroChart r).family.proj ((genusZeroChart r).family.incl y) = b ↔
+      proj Fact.out ((remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r)
+          (curveSmoothLocus (Fin 2 ⊕ Fin r))).symm y : Moduli (Option (Fin 2 ⊕ Fin r))) =
+        (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) (Moduli (Fin 2 ⊕ Fin r))).symm b := by
+  rw [genusZeroChart_incl_apply]
+  exact genusZeroChart_proj_eq_iff
+
+end Applied
+
 /-- The arrow of `γ` over `b` in the genus-zero chart is `genusZeroFibreIso γ b`. -/
 theorem genusZeroChart_fibreIso (γ : (genusZeroChart r).Γ) (b : (genusZeroChart r).B) :
     (genusZeroChart r).fibreIso γ b = genusZeroFibreIso γ b :=

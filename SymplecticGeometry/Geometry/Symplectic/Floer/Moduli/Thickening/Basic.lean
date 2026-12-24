@@ -391,13 +391,13 @@ structure ThickenedTrajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.
   perm_φ_eq_one (α : A) : (φ α).perm = 1
   /-- **The perturbed Floer equation on the cylinders**: the thickened operator
   `TrajectoryDomain.cylinderOperatorOfTerms` for the perturbation terms of the data vanishes. -/
-  floerOperator_add_cylinder (i : Fin (domain.length + 1)) (z : ℝ × ℝ) :
+  cylinderOperatorOfTerms_eq_zero (i : Fin (domain.length + 1)) (z : ℝ × ℝ) :
     domain.cylinderOperatorOfTerms σ u flowLine i z
       (fun α : A ↦ α.val.2.cylinderPerturbation (start_lt_stop α) (marking α) (e α) (φ α) u i z) =
       0
   /-- **The perturbed pseudoholomorphic equation on the spheres**: the thickened operator
   `TrajectoryDomain.sphereOperatorOfTerms` for the perturbation terms of the data vanishes. -/
-  cauchyRiemannSection_add_sphere (v : domain.V) (hv : v ∉ range domain.cylinders)
+  sphereOperatorOfTerms_eq_zero (v : domain.V) (hv : v ∉ range domain.cylinders)
     (z : OnePoint ℂ) :
     domain.sphereOperatorOfTerms σ u flowLine hv z
       (fun α : A ↦ α.val.2.spherePerturbation (start_lt_stop α) (marking α) (e α) (φ α) u hv z) =
@@ -461,7 +461,7 @@ theorem floerOperator_cylinder_of_eq_empty (hA : A = ∅) (i : Fin (x.domain.len
         (σ.flowLineHamiltonian (x.flowLine i))
         (fun z ↦ x.u (x.domain.cylinderPoint i z)) z = 0 := by
   subst hA
-  simpa using x.floerOperator_add_cylinder i z
+  simpa using x.cylinderOperatorOfTerms_eq_zero i z
 
 /-- **Off the segments of the data, the map is pseudoholomorphic on a sphere**: on a sphere that
 lies in the segment of no datum, every perturbation term vanishes
@@ -476,7 +476,7 @@ theorem isPseudoholomorphic_sphere_of_forall_notMem {v : x.domain.V}
       fun z ↦ x.u (x.domain.spherePoint hv z) := by
   refine (isPseudoholomorphic_iff_forall_cauchyRiemannSection_eq_zero
     ((x.contMDiff_sphere v hv).mdifferentiable (by simp))).2 fun z ↦ ?_
-  have h0 := x.cauchyRiemannSection_add_sphere v hv z
+  have h0 := x.sphereOperatorOfTerms_eq_zero v hv z
   rwa [TrajectoryDomain.sphereOperatorOfTerms_of_forall_eq_zero _ _ _ _ _ _ fun α ↦
     ThickeningDatum.spherePerturbation_of_notMem _ _ _ _ _ hv (hvs α) z] at h0
 
@@ -532,9 +532,9 @@ def toThickenedTrajectory (y : Trajectory σ p.solution q.solution β)
   b := isEmptyElim
   φ := isEmptyElim
   perm_φ_eq_one := isEmptyElim
-  floerOperator_add_cylinder i z := by
+  cylinderOperatorOfTerms_eq_zero i z := by
     simpa using y.floerOperator_cylinder i z
-  cauchyRiemannSection_add_sphere v hv z := by
+  sphereOperatorOfTerms_eq_zero v hv z := by
     rw [TrajectoryDomain.sphereOperatorOfTerms_of_isEmpty]
     exact (isPseudoholomorphic_iff_forall_cauchyRiemannSection_eq_zero
       ((y.contMDiff_sphere v hv).mdifferentiable (by simp))).1
