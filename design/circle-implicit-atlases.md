@@ -358,7 +358,10 @@ choices.
     strata, that restricts to it on $\partial X$. Subdivide the
     triangulation of `X` so that the images of the collar and of
     $\partial X\times\{1\}$ are subcomplexes
-    (`OrderedTriangulation.Retriangulation.exists_isSubdivision_forall_restrictConvexHull_eq`);
+    (these are finite unions of convex cells in barycentric coordinates,
+    since `c` is PL, so
+    `OrderedTriangulation.Retriangulation.exists_isSubdivision_forall_restrictConvexHull_eq`
+    applies to those cells);
     take a common subdivision $L$ of the restriction of that subdivision to
     $c(\partial X\times\{1\})$ and of the image of the given one
     (`OrderedTriangulation.Retriangulation.exists_isSubdivision_isSubdivision`);
@@ -372,7 +375,8 @@ choices.
   triangulating complex be a combinatorial manifold: every vertex link is
   a combinatorial sphere or ball. Pardon's proofs use the manifold
   condition only through collars, which the point above asks for
-  directly, and Tau Ceti does not show that this condition passes to products: it has
+  directly; and Tau Ceti does not show that the combinatorial manifold
+  condition passes to products: it has
   joins of combinatorial spheres and balls
   (`SimplicialComplex/Join/Combinatorial.lean`), but no product of
   `PLStructure`s. The conditions above are checked directly on the
