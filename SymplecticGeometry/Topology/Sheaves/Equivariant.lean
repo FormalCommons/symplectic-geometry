@@ -87,7 +87,8 @@ is the tensor product of `F` with the dual of `L`, sectionwise, by Mathlib's `du
   maps with `p ≫ f = q`, a pushforward along `f` that preserves these limits takes the invariant
   sections of `p_* F` to those of `q_* F`
   (`EquivariantStructure.invariantPushforwardPushforwardIso`), restricting sections along
-  `p⁻¹ (f⁻¹ D) = q⁻¹ D`.
+  `p⁻¹ (f⁻¹ D) = q⁻¹ D`; its inverse restricts them back along the same equality
+  (`coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIso_inv_app_apply`).
 * `SymplecticGeometry.EquivariantStructure.pullbackAction`: for a map `f` with
   `f ∘ σ(g) = ρ(g) ∘ f`, the morphism `f^* F ⟶ σ(g)_* f^* F` by which `g` acts on the pullback,
   characterized on the images of sections of `F` under the unit
@@ -851,6 +852,31 @@ theorem coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIso_hom_
   rw [← Iso.inv_comp_eq] at key
   rw [coe_invariantPushforwardObjEquiv_apply, coe_invariantPushforwardObjEquiv_apply]
   simpa only [ConcreteCategory.comp_apply] using ConcreteCategory.congr_hom key s
+
+/-- On sections over an open `D` of `Z`, read through `invariantPushforwardObjEquiv` on both
+sides, the inverse of `invariantPushforwardPushforwardIso` takes an invariant section of `F`
+over `q⁻¹ D` to its restriction along the equality of that open with `p⁻¹ (f⁻¹ D)`, read as a
+section over `D` of the pushforward along `f` through `TopCat.Sheaf.pushforwardObjObjIso`. -/
+theorem coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIso_inv_app_apply
+    (hp : ∀ g y, p (ρ g y) = p y) (hq : ∀ g y, q (ρ g y) = q y) (hpq : p ≫ f = q)
+    [Limits.PreservesLimitsOfShape (SingleObj G) (Sheaf.pushforward (ModuleCat.{u} k) f)]
+    (D : Opens Z) (t : (e.invariantPushforward q hq).obj.obj (op D)) :
+    (e.invariantPushforwardObjEquiv p hp ((Opens.map f).obj D)
+        ((Sheaf.pushforwardObjObjIso f (e.invariantPushforward p hp) D).hom
+          ((e.invariantPushforwardPushforwardIso p hp hq hpq).inv.hom.app (op D) t)) :
+        F.obj.obj (op ((Opens.map p).obj ((Opens.map f).obj D)))) =
+      F.obj.map (eqToHom (by rw [← Opens.map_comp_obj, hpq]))
+        (e.invariantPushforwardObjEquiv q hq D t : F.obj.obj (op ((Opens.map q).obj D))) := by
+  have key := e.coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIso_hom_app_apply
+    p hp hq hpq D ((Sheaf.pushforwardObjObjIso f (e.invariantPushforward p hp) D).hom
+      ((e.invariantPushforwardPushforwardIso p hp hq hpq).inv.hom.app (op D) t))
+  rw [Iso.hom_inv_id_apply, ← ConcreteCategory.comp_apply, ← NatTrans.comp_app,
+    ← ObjectProperty.FullSubcategory.comp_hom, Iso.inv_hom_id] at key
+  simp only [ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app,
+    ConcreteCategory.id_apply] at key
+  rw [key]
+  simp
+  rfl
 
 end PushforwardIso
 

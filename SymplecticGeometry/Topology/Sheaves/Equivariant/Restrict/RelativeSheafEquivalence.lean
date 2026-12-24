@@ -136,32 +136,11 @@ theorem
           D).hom ((e.invariantPushforwardRelativeOpenIso h hp hq hpq).inv.hom.app (op D) t)) :
         F.obj.obj (op ((Opens.map p).obj ((Opens.map (Opens.relativeOpenIso h).hom).obj D)))) =
       F.obj.map (eqToHom (by rw [← Opens.map_comp_obj, hpq]))
-        (e.invariantPushforwardObjEquiv q hq D t : F.obj.obj (op ((Opens.map q).obj D))) := by
-  have key :=
-    e.coe_invariantPushforwardObjEquiv_invariantPushforwardRelativeOpenIso_hom_app_apply h hp hq
-      hpq D ((Sheaf.pushforwardObjObjIso (Opens.relativeOpenIso h).hom
-        (e.invariantPushforward p hp) D).hom
-          ((e.invariantPushforwardRelativeOpenIso h hp hq hpq).inv.hom.app (op D) t))
-  have ht : (e.invariantPushforwardRelativeOpenIso h hp hq hpq).hom.hom.app (op D)
-      ((Sheaf.pushforwardObjObjIso (Opens.relativeOpenIso h).hom (e.invariantPushforward p hp)
-        D).inv ((Sheaf.pushforwardObjObjIso (Opens.relativeOpenIso h).hom
-          (e.invariantPushforward p hp) D).hom
-            ((e.invariantPushforwardRelativeOpenIso h hp hq hpq).inv.hom.app (op D) t))) = t := by
-    -- `pushforwardObjObjIso` is the identity, and the functor of `relativeSheafEquivalence h`
-    -- is the pushforward only up to unfolding (`relativeSheafEquivalence_functor`), so the
-    -- iso lemmas cannot be rewritten with here
-    have h₁ := ConcreteCategory.congr_hom
-      (congrArg (fun φ ↦ φ.hom.app (op D))
-        (e.invariantPushforwardRelativeOpenIso h hp hq hpq).inv_hom_id) t
-    simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
-      ConcreteCategory.comp_apply, ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app,
-      ConcreteCategory.id_apply] at h₁
-    refine (congrArg _ ?_).trans h₁
-    exact Iso.hom_inv_id_apply
-      (Sheaf.pushforwardObjObjIso (Opens.relativeOpenIso h).hom (e.invariantPushforward p hp) D) _
-  rw [ht] at key
-  rw [key]
-  simp
+        (e.invariantPushforwardObjEquiv q hq D t : F.obj.obj (op ((Opens.map q).obj D))) :=
+  -- `invariantPushforwardRelativeOpenIso` is `invariantPushforwardPushforwardIso`, by
+  -- `relativeSheafEquivalence_functor`
+  e.coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIso_inv_app_apply p hp hq hpq
+    D t
 
 end EquivariantStructure
 
