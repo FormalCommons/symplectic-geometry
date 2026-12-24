@@ -25,6 +25,11 @@ trajectory is the concatenation of the classes of its levels.
 * `SymplecticGeometry.CylinderClass.chain`: the concatenation `c 0 + ⋯ + c (k - 1)` of the classes
   along a chain of `k + 1` loops, with `chain_zero` for a chain of one loop and `chain_succ` for
   the concatenation with one more class at the end.
+
+## Main results
+
+* `SymplecticGeometry.CylinderClass.cast_chain_eq_of_finCast`: the concatenation does not change
+  when the chain is reindexed along an equality `m = k` of its lengths.
 -/
 
 public noncomputable section
@@ -90,6 +95,23 @@ theorem chain_one (f : Fin 2 → C(AddCircle (1 : ℝ), X))
     (c : ∀ i : Fin 1, CylinderClass (f i.castSucc) (f i.succ)) : chain f c = c 0 := by
   rw [chain_succ, chain_zero]
   exact refl_trans _
+
+/-- **Reindexing a chain along `m = k`.** For loops `f' j` equal to `f (Fin.cast _ j)` and classes
+`c' i` that are the classes `c (Fin.cast h i)` read between these loops, the concatenation along
+`f'` and that along `f` agree, once both are read between the same two loops. -/
+theorem cast_chain_eq_of_finCast {k m : ℕ} (h : m = k) {f : Fin (k + 1) → C(AddCircle (1 : ℝ), X)}
+    {c : ∀ i : Fin k, CylinderClass (f i.castSucc) (f i.succ)}
+    {f' : Fin (m + 1) → C(AddCircle (1 : ℝ), X)}
+    (hf : ∀ j, f' j = f (Fin.cast (congrArg (· + 1) h) j))
+    {c' : ∀ i : Fin m, CylinderClass (f' i.castSucc) (f' i.succ)}
+    (hc : ∀ i, c' i = (c (Fin.cast h i)).cast (by rw [hf]; exact congrArg f (Fin.ext rfl))
+      (by rw [hf]; exact congrArg f (Fin.ext rfl)))
+    (hx : f' 0 = x) (hy : f' (Fin.last m) = y) (hx' : f 0 = x) (hy' : f (Fin.last k) = y) :
+    (chain f' c').cast hx hy = (chain f c).cast hx' hy' := by
+  subst h
+  obtain rfl : f' = f := funext hf
+  obtain rfl : c' = c := funext fun i ↦ (hc i).trans (cast_rfl _)
+  rfl
 
 end SymplecticGeometry.CylinderClass
 

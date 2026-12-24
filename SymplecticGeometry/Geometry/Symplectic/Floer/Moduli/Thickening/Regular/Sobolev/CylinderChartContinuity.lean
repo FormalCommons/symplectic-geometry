@@ -13,7 +13,6 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.So
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderMarkDeriv
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.FlowHamiltonianDeriv
 import SymplecticGeometry.Topology.VectorBundle.Basic
-import TauCeti.Geometry.Manifold.MFDeriv.Parametric.Basic
 
 /-!
 # Continuity in tangent coordinates of the Floer vector on a cylinder along a variation
@@ -30,10 +29,9 @@ trivialization of `TM` at `γ 0`, be continuous at `τ = 0`. This file proves it
 (`continuousAt_trivializationAt_curveVelocity_sub_hamiltonianVectorField_add_regCylinderTerm`
 in `Floer.ThickenedTrajectory.Variation`), term by term:
 
-* the velocity, since the family is jointly smooth on the cylinder
-  (`Floer.ThickenedTrajectory.Variation.contMDiff_cylinder`), so that its velocities in the circle
-  coordinate form a smooth curve in the tangent bundle (Tau Ceti's
-  `ContMDiffAt.contMDiffAt_curveVelocity_snd_slice`);
+* the velocity, since the velocities of the variation in the circle coordinate form a smooth
+  curve in the tangent bundle
+  (`Floer.ThickenedTrajectory.Variation.contMDiff_curveVelocity_cylinder`);
 * the Hamiltonian vector field, which is jointly smooth in the parameter and the point
   (`Floer.ThickenedTrajectory.Variation.contMDiff_hamiltonianVectorField_flowLine`);
 * the perturbation term of each datum, which depends on the map only through its value at the
@@ -78,37 +76,6 @@ variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
   {x : ThickenedTrajectory σ p q β h 𝔰 A} (v : x.Variation)
   (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)) (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ)
-
-/-- The velocity in the circle coordinate of `v.u τ` at the point `z` of the cylinder `i`, read
-in the trivialization at `v.u 0 (cylinderPoint i z)`, is continuous at `0`. -/
-private theorem continuousAt_curveVelocity :
-    ContinuousAt (fun τ ↦ (trivializationAt E (TangentSpace I)
-      (v.u 0 (x.domain.cylinderPoint i z))).continuousLinearMapAt ℝ
-        (v.u τ (x.domain.cylinderPoint i z))
-        (curveVelocity I (fun t ↦ v.u τ (x.domain.cylinderPoint i (z.1, t))) z.2)) 0 := by
-  have hf : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I 1
-      (fun p : ℝ × ℝ ↦ v.u p.1 (x.domain.cylinderPoint i (z.1, p.2))) (0, z.2) :=
-    ((v.contMDiff_cylinder i).comp (contDiff_fst.contMDiff.prodMk
-      (contDiff_const.prodMk contDiff_snd).contMDiff)).contMDiffAt.of_le (m := 1) (by simp)
-  exact (hf.contMDiffAt_curveVelocity_snd_slice
-    (f := fun τ t ↦ v.u τ (x.domain.cylinderPoint i (z.1, t))) (m := 0)
-    (by norm_num)).continuousAt.continuousLinearMapAt_trivializationAt
-
-/-- The Hamiltonian vector field of the flow line of the cylinder `i` at `τ`, at the point
-`v.u τ (cylinderPoint i z)` and read in the trivialization at `v.u 0 (cylinderPoint i z)`, is
-continuous at `0`. -/
-private theorem continuousAt_hamiltonianVectorField :
-    ContinuousAt (fun τ ↦ (trivializationAt E (TangentSpace I)
-      (v.u 0 (x.domain.cylinderPoint i z))).continuousLinearMapAt ℝ
-        (v.u τ (x.domain.cylinderPoint i z))
-        (ω.hamiltonianVectorField (σ.flowLineHamiltonian (v.flowLine τ i) z)
-          (v.u τ (x.domain.cylinderPoint i z)))) 0 := by
-  have hX : Continuous fun τ ↦ (⟨v.u τ (x.domain.cylinderPoint i z), ω.hamiltonianVectorField
-      (σ.flowLineHamiltonian (v.flowLine τ i) z) (v.u τ (x.domain.cylinderPoint i z))⟩ :
-        TangentBundle I M) :=
-    (v.contMDiff_hamiltonianVectorField_flowLine i z.1 z.2).continuous.comp
-      (continuous_id.prodMk (v.contMDiff_u_apply _).continuous)
-  exact hX.continuousAt.continuousLinearMapAt_trivializationAt
 
 /-- The perturbation term of a datum on the cylinder `i` along a variation, on the vector
 `(0, 1)` and read in the trivialization at `v.u 0 (cylinderPoint i z)`, is continuous at `0`. -/
@@ -170,8 +137,23 @@ theorem continuousAt_trivializationAt_curveVelocity_sub_hamiltonianVectorField_a
     (continuousAt_cylinderPerturbation v i z α).add
       ((v.hasDerivAt_trivializationAt_segmentCylinderTerm w i z α).1.continuousAt.clm_apply
         (continuousAt_const (y := ((0, 1) : ℝ × ℝ))))
-  refine (((continuousAt_curveVelocity v i z).sub
-    (continuousAt_hamiltonianVectorField v i z)).add hS).congr ?_
+  -- The velocity and the Hamiltonian vector field are smooth curves in the tangent bundle.
+  have hV : ContinuousAt (fun τ ↦ (trivializationAt E (TangentSpace I)
+      (v.u 0 (x.domain.cylinderPoint i z))).continuousLinearMapAt ℝ
+        (v.u τ (x.domain.cylinderPoint i z))
+        (curveVelocity I (fun t ↦ v.u τ (x.domain.cylinderPoint i (z.1, t))) z.2)) 0 :=
+    ((v.contMDiff_curveVelocity_cylinder i (φ := fun t ↦ (z.1, t))
+      (contDiff_const.prodMk contDiff_id) z.2).continuous.continuousAt
+        (x := 0)).continuousLinearMapAt_trivializationAt
+  have hX : ContinuousAt (fun τ ↦ (trivializationAt E (TangentSpace I)
+      (v.u 0 (x.domain.cylinderPoint i z))).continuousLinearMapAt ℝ
+        (v.u τ (x.domain.cylinderPoint i z))
+        (ω.hamiltonianVectorField (σ.flowLineHamiltonian (v.flowLine τ i) z)
+          (v.u τ (x.domain.cylinderPoint i z)))) 0 :=
+    (((v.contMDiff_hamiltonianVectorField_flowLine i z.1 z.2).continuous.comp
+      (continuous_id.prodMk (v.contMDiff_u_apply _).continuous)).continuousAt
+        (x := 0)).continuousLinearMapAt_trivializationAt
+  refine ((hV.sub hX).add hS).congr ?_
   filter_upwards [hγ.preimage_mem_nhds ((trivializationAt E (TangentSpace I)
     (v.u 0 (x.domain.cylinderPoint i z))).open_baseSet.mem_nhds
       (FiberBundle.mem_baseSet_trivializationAt' _))] with τ hτ

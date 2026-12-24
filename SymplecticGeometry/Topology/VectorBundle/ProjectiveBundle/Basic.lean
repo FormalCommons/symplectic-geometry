@@ -8,6 +8,7 @@ module
 public import TauCeti.Topology.Algebra.Projectivization
 public import TauCeti.Topology.FiberBundle.Proper
 public import TauCeti.Topology.FiberBundle.Pullback
+public import SymplecticGeometry.Topology.FiberBundle.Pullback
 public import TauCeti.Topology.FiberBundle.Separation
 public import TauCeti.Topology.Homotopy.DeformationRetract
 public import TauCeti.Topology.VectorBundle.Hom
