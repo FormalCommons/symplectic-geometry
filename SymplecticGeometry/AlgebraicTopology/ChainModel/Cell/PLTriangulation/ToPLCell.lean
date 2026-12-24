@@ -144,25 +144,25 @@ def toPLCell : PLCell.{u} where
   isPseudomanifold := T.isPseudomanifold_subcomplex
   mem_pseudomanifoldBoundary_iff := T.mem_pseudomanifoldBoundary_subcomplex_iff
 
+/-! The four lemmas below are not `@[simp]`: `simp` reduces a field of the reducible structure
+literal `T.toPLCell` by itself, before it rewrites, so no goal it sees has their left sides. They
+are kept for `rw`. -/
+
 /-- The cell triangulated by a PL triangulation `T` is triangulated by `T`. -/
-@[simp]
 theorem toPLCell_triangulation : T.toPLCell.triangulation = T.triangulation :=
   (rfl)
 
 /-- A point of the cell triangulated by a PL triangulation of `X` has its stratum in `X`. -/
-@[simp]
 theorem toPLCell_stratum (x : T.toPLCell) : T.toPLCell.stratum x = X.stratum x :=
   (rfl)
 
 /-- The subcomplex of `s` of the cell triangulated by a PL triangulation `T` is the subcomplex of
 `s` in `T`. -/
-@[simp]
 theorem toPLCell_subcomplex (s : T.toPLCell.Idx) : T.toPLCell.subcomplex s = T.subcomplex s :=
   (rfl)
 
 /-- The strata of the cell triangulated by a PL triangulation of `X` have their dimensions in
 `X`. -/
-@[simp]
 theorem toPLCell_dim (s : T.toPLCell.Idx) : T.toPLCell.dim s = X.dim s :=
   (rfl)
 
@@ -189,7 +189,11 @@ theorem isoToPLCell_apply (x : X) : T.isoToPLCell x = x := by
 
 /-- The inverse of the isomorphism from `X` to the cell triangulated by a PL triangulation maps a
 point to itself. -/
-theorem inv_isoToPLCell_apply (x : X) : inv T.isoToPLCell x = x := by
+@[simp]
+theorem inv_isoToPLCell_apply (x : X) :
+    -- The domain of the coercion is the carrier of `X`, not that of `T.toPLCell`: `simp` reduces
+    -- the latter to the former before it rewrites, so only this form matches its goals.
+    @DFunLike.coe _ X _ _ (ConcreteCategory.hom (inv T.isoToPLCell)) x = x := by
   simpa using IsIso.hom_inv_id_apply T.isoToPLCell x
 
 /-- The isomorphism from `X` to the cell triangulated by a PL triangulation maps the stratum of
