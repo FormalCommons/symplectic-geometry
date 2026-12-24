@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Coeff.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.CovariantLinearization.Connection
+import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 
 /-!
 # The coefficient field of a cylinder frame does not depend on the connection
@@ -87,11 +88,8 @@ theorem zeroOrderCoeff_eq_of_isTorsionFree (htor : cov.IsTorsionFree)
   congr 1
   have hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) fun z' ↦ x.u (x.domain.cylinderPoint i z') :=
     x.contMDiff_cylinder i
-  have hKs : MDifferentiableAt I I.tangent (fun y : M ↦
-      (⟨y, ω.hamiltonianVectorField (fun _ ↦ (0 : ℝ)) y⟩ : TangentBundle I M))
-      (x.u (x.domain.cylinderPoint i z)) := by
-    simp only [SmoothTwoForm.hamiltonianVectorField_const, Pi.zero_apply]
-    exact Bundle.mdifferentiableAt_zeroSection ℝ (TangentSpace I : M → Type)
+  have hKs := (ω.contMDiff_hamiltonianVectorField_const 0 le_rfl
+    (x.u (x.domain.cylinderPoint i z))).mdifferentiableAt (by simp)
   rw [cylinderFrozenDeriv_def, cylinderFrozenDeriv_def]
   exact ω.floerLinearization_add_eq_of_floerOperator_add_eq_zero htor htor'
     (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y) (fun _ _ ↦ 0)

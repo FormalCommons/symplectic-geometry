@@ -27,7 +27,9 @@ For any two-form, the zero field is a Hamiltonian vector field of every locally 
 Tau Ceti's `TauCeti.SmoothTwoForm.isHamiltonianVectorField_zero_iff`, by which the zero field is a
 Hamiltonian vector field of `f` exactly when `df` vanishes everywhere, and from Tau Ceti's
 `IsLocallyConstant.mvfderiv_eq_zero`, by which it does for a locally constant `f`; for constant
-functions it is Tau Ceti's `TauCeti.SmoothTwoForm.isHamiltonianVectorField_const`. The
+functions it is Tau Ceti's `TauCeti.SmoothTwoForm.isHamiltonianVectorField_const`, and the
+Hamiltonian vector field of a constant function, being the zero section, is smooth
+(`TauCeti.SmoothTwoForm.contMDiff_hamiltonianVectorField_const`). The
 Hamiltonian vector field `X_f` vanishes off the topological support of `f`
 (`TauCeti.SmoothTwoForm.hamiltonianVectorField_eq_zero_of_notMem_tsupport`), as Tau Ceti's
 `TauCeti.SymplecticForm.hamiltonianVectorField_eq_zero_of_notMem_tsupport` says on a vector space.
@@ -97,6 +99,16 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 theorem isHamiltonianVectorField_zero_of_isLocallyConstant (hf : IsLocallyConstant f) :
     σ.IsHamiltonianVectorField f 0 :=
   isHamiltonianVectorField_zero_iff.2 hf.mvfderiv_eq_zero
+
+/-- The Hamiltonian vector field of a constant function is a `C^n` section of the tangent bundle,
+for `n ≤ ∞`: it is the zero section, by Tau Ceti's
+`TauCeti.SmoothTwoForm.hamiltonianVectorField_const`. -/
+theorem contMDiff_hamiltonianVectorField_const (σ : SmoothTwoForm I M) (c : ℝ)
+    {n : WithTop ℕ∞} (hn : n ≤ ∞) :
+    ContMDiff I I.tangent n fun x : M ↦
+      (⟨x, σ.hamiltonianVectorField (fun _ ↦ c) x⟩ : TangentBundle I M) := by
+  rw [hamiltonianVectorField_const]
+  exact (Bundle.contMDiff_zeroSection ℝ (TangentSpace I : M → Type _)).of_le hn
 
 /-- The Hamiltonian vector field vanishes off the topological support of the Hamiltonian. -/
 theorem hamiltonianVectorField_eq_zero_of_notMem_tsupport {x : M} (hx : x ∉ tsupport f) :

@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLi
 public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization
 import SymplecticGeometry.Geometry.Symplectic.Floer.CovariantLinearization.Continuous
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
+import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 
 /-!
 # Continuity of the coefficients of a cylinder frame
@@ -24,10 +25,11 @@ vector fields from which `CylinderFrame.zeroOrderCoeff` is built.
 
 It is the case of `TauCeti.SmoothTwoForm.continuous_floerLinearization_tangentBundle` in which
 the vector field is the frame applied to `a`, smooth by `CylinderFrame.contMDiff`; the structure
-along the flow line is smooth in `(z, y)` by `Floer.JHSimplex.contMDiff_toEndomorphism_J_comp`,
-and the Hamiltonian vector field in `t` by Tau Ceti's
-`TauCeti.SmoothTwoForm.IsNondegenerate.contMDiff_hamiltonianVectorField_uncurry` applied to
-`Floer.JHSimplex.contMDiff_flowLineHamiltonian`; the Hamiltonian vector field in `s` is zero.
+along the flow line is smooth in `(z, y)` by `Floer.JHSimplex.contMDiff_toEndomorphism_J_flowLine`,
+the Hamiltonian vector field in `t` by
+`Floer.JHSimplex.contMDiff_uncurry_hamiltonianVectorField_flowLineHamiltonian`, and the
+Hamiltonian vector field in `s`, that of the zero Hamiltonian, by
+`TauCeti.SmoothTwoForm.contMDiff_hamiltonianVectorField_const`.
 
 ## Main results
 
@@ -85,19 +87,13 @@ theorem continuous_floerLinearization (Φ : x.CylinderFrame i F)
           (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
           (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w a) z⟩ :
         TangentBundle I M) := by
-  have hJ := σ.contMDiff_toEndomorphism_J_comp (k := 1)
-    (g := fun z : ℝ × ℝ ↦ (x.flowLine i).curve z.1) (by
-      simp only [SimplexFlowLine.coe_curve_apply]
-      exact ((x.flowLine i).contDiff.comp contDiff_fst).of_le (by simp))
-  have hKs : ContMDiff (𝓘(ℝ, ℝ × ℝ).prod I) I.tangent 1 fun q : (ℝ × ℝ) × M ↦
-      (⟨q.2, ω.hamiltonianVectorField ((fun _ _ ↦ (0 : ℝ)) q.1) q.2⟩ : TangentBundle I M) := by
-    simp only [SmoothTwoForm.hamiltonianVectorField_const, Pi.zero_apply]
-    exact (Bundle.contMDiff_zeroSection ℝ (TangentSpace I : M → Type)).comp contMDiff_snd
-  have hKt := σ.isNondegenerate.contMDiff_hamiltonianVectorField_uncurry (n := 1) (by simp)
-    ((σ.contMDiff_flowLineHamiltonian (x.flowLine i)).of_le (by simp))
+  have hJ := (σ.contMDiff_toEndomorphism_J_flowLine (x.flowLine i)).of_le (m := 1) (by simp)
+  have hKt := (σ.contMDiff_uncurry_hamiltonianVectorField_flowLineHamiltonian
+    (x.flowLine i)).of_le (m := 1) (by simp)
   have hξ := (Φ.contMDiff a).of_le (m := 1) (by simp)
   rw [PreTrajectory.cylinderMap_def] at hξ
-  exact ω.continuous_floerLinearization_tangentBundle cov hJ hKs hKt hξ
+  exact ω.continuous_floerLinearization_tangentBundle cov hJ
+    ((ω.contMDiff_hamiltonianVectorField_const 0 (by simp)).comp contMDiff_snd) hKt hξ
 
 end CylinderFrame
 
