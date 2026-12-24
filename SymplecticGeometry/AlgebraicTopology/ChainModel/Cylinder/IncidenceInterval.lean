@@ -38,7 +38,7 @@ convention of `SymplecticGeometry.PLCell.incidence` that the product cells follo
 * `SymplecticGeometry.PLCell.incidence_cylinder_orientationCylinderInterval`: the incidence map
   of the cylinder from `interval s` to `interval t` sends `orientationCylinderInterval s z` to
   `orientationCylinderInterval t (X.incidence hts hdim z)`.
-* `SymplecticGeometry.PLCell.incidence_cylinder_comp_orientationCylinderInterval`: the same
+* `SymplecticGeometry.PLCell.orientationCylinderInterval_trans_incidence_cylinder`: the same
   identity of linear isomorphisms.
 
 ## References
@@ -63,12 +63,6 @@ namespace PLCell
 universe u
 
 variable {X : PLCell.{u}} {s t : X.Idx}
-
-/-- The strata `interval s` and `interval t` of the cylinder differ in dimension by one when `s`
-and `t` do. -/
-theorem cylinder_dim_interval_eq_add_one (hdim : X.dim s = X.dim t + 1) :
-    X.cylinder.dim (CylinderIdx.interval s) = X.cylinder.dim (CylinderIdx.interval t) + 1 := by
-  rw [cylinder_dim_interval, cylinder_dim_interval, hdim]
 
 /-- **The incidence maps of the cylinder between strata `s × Δ¹`.** For strata `t < s` of a cell
 `X` with `X.dim s = X.dim t + 1`, the incidence map of the cylinder `X.cylinder` from
@@ -98,7 +92,7 @@ theorem incidence_cylinder_orientationCylinderInterval (hts : t < s)
 /-- Read through the identifications `PLCell.orientationCylinderInterval`, the incidence map of
 the cylinder `X.cylinder` from `interval s` to `interval t`, for strata `t < s` of `X` with
 `X.dim s = X.dim t + 1`, is the incidence map of `X` from `s` to `t`. -/
-theorem incidence_cylinder_comp_orientationCylinderInterval (hts : t < s)
+theorem orientationCylinderInterval_trans_incidence_cylinder (hts : t < s)
     (hdim : X.dim s = X.dim t + 1) :
     X.orientationCylinderInterval s ≪≫ₗ
         X.cylinder.incidence (CylinderIdx.interval_lt_interval_iff.mpr hts)
