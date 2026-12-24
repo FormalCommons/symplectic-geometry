@@ -133,8 +133,7 @@ def cylinderFaceAtZeroIso (s : X.Idx) :
           right_inv x := Subtype.ext (fst_cylinderAtZero x.val)
           continuous_toFun := by fun_prop
           continuous_invFun := by fun_prop }
-      isPLMap := (OrderedTriangulation.isPLMap_restrict_right_iff _ (X.subcomplex_le s)
-          (X.preimage_Iic s)).mpr <|
+      isPLMap := isPLMap_face_iff.mpr <|
         (OrderedTriangulation.isPLMap_fst _ _).comp isPLMap_face_val }
   idxIso :=
     { toFun
