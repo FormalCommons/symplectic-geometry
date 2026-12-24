@@ -407,8 +407,9 @@ theorem hasDerivAt_movingPullback_sub {F : Type*} [NormedAddCommGroup F] [Normed
             ℂ →L[ℝ] E))) 0 0 := by
     set T : ∀ q : M, TangentSpace I q →L[ℝ] E :=
       fun q ↦ (trivializationAt E (TangentSpace I) (γ 0)).continuousLinearMapAt ℝ q
-    -- The readings of the three terms at time `τ`, as linear maps of the vector; their linearity
-    -- is checked on each tangent vector, through the linearity of `T (γ τ)`.
+    -- The readings of the three terms at time `τ`, as linear maps of the vector. For `Lm` and
+    -- `Lf` the linearity is checked on each tangent vector, through the linearity of `T (γ τ)`;
+    -- `Lk` composes `markTermLinearMap` with `T (γ τ)`.
     let Lm : ℝ → α.val.2.E →ₗ[ℝ] ℂ →L[ℝ] E := fun τ ↦
       { toFun := fun f ↦ T (γ τ) ∘L LinearMap.toContinuousLinearMap
           (x.movingPullback w α f (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ))
