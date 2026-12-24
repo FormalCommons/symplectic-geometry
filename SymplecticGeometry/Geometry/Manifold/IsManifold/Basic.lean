@@ -35,7 +35,9 @@ Mathlib's `tangentSpaceCastModel I x`, which identifies the tangent space at `x`
 space, and its inverse. A continuous linear map between model spaces, read between two tangent
 spaces through these identifications, is the map itself (`tangentSpaceCastModel_symm_comp_comp`),
 even where the two points lie on different manifolds; this is the form in which Mathlib's
-`mfderiv` presents a derivative in coordinates.
+`mfderiv` presents a derivative in coordinates. Conversely, a continuous linear map between two
+tangent spaces, read between the model spaces, is the map itself
+(`tangentSpaceCastModel_comp_comp_symm`), the form of the definition of Mathlib's `HasMFDerivAt`.
 
 For a product model `I.prod J` whose second factor has no boundary, such as `I.prod 𝓘(𝕜, E')`,
 `ModelWithCorners.range_prod_of_boundaryless` writes its range as `range I ×ˢ univ`, from
@@ -128,6 +130,19 @@ theorem tangentSpaceCastModel_symm_comp_comp {E' : Type*} [NormedAddCommGroup E'
     {M' : Type*} [TopologicalSpace M'] [ChartedSpace H' M'] (x : M) (y : M') (f : E →L[𝕜] E') :
     ((tangentSpaceCastModel I' y).symm : E' →L[𝕜] TangentSpace I' y) ∘L f ∘L
       (tangentSpaceCastModel I x : TangentSpace I x →L[𝕜] E) = f :=
+  (rfl)
+
+/-- A continuous linear map `f` between the tangent spaces at `x` and at `y` of two manifolds,
+read between the model spaces through `tangentSpaceCastModel`, is `f` itself, seen as a map
+between the model spaces, which these tangent spaces are by definition. This is the reverse of
+`tangentSpaceCastModel_symm_comp_comp`, and the form in which the definition of Mathlib's
+`HasMFDerivAt` reads a derivative in coordinates. -/
+theorem tangentSpaceCastModel_comp_comp_symm {E' : Type*} [NormedAddCommGroup E']
+    [NormedSpace 𝕜 E'] {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners 𝕜 E' H'}
+    {M' : Type*} [TopologicalSpace M'] [ChartedSpace H' M'] (x : M) (y : M')
+    (f : TangentSpace I x →L[𝕜] TangentSpace I' y) :
+    (tangentSpaceCastModel I' y : TangentSpace I' y →L[𝕜] E') ∘L f ∘L
+      ((tangentSpaceCastModel I x).symm : E →L[𝕜] TangentSpace I x) = f :=
   (rfl)
 
 /-- For a family `S` of submodules of the tangent spaces of a manifold, the identification
