@@ -153,15 +153,17 @@ theorem contMDiff_equivProjectivization_symm_mk {E H M : Type*} [NormedAddCommGr
 
 /-! ### Orientations -/
 
+open SymplecticGeometry in
 /-- The orientation of the Riemann sphere defined by its Fubini–Study form is its canonical
 orientation as a complex manifold. -/
 theorem ofTopForm_fubiniStudyForm :
     Manifold.Orientation.ofTopForm Complex.finrank_real_complex fubiniStudyForm.val
         (fubiniStudyForm.isSmoothForm.of_le zero_le) fubiniStudyForm_apply_ne_zero =
-      SymplecticGeometry.complexCurveOrientation ℂ (OnePoint ℂ) := by
+      complexCurveOrientation ℂ (OnePoint ℂ) := by
   ext x
-  rw [SymplecticGeometry.complexCurveOrientation_def,
-    orientationAt_reindex_complexManifoldOrientation_complex]
+  have h₁ : Complex.basisOneI 1 = Complex.I • Complex.basisOneI 0 := by simp
+  rw [← orientation_eq_orientationAt_complexCurveOrientation_of_apply_one_eq_I_smul
+    (Module.finrank_self ℂ) x Complex.basisOneI h₁]
   refine ((Manifold.Orientation.orientation_eq_orientationAt_ofTopForm_iff
     Complex.finrank_real_complex (fubiniStudyForm.isSmoothForm.of_le zero_le)
     fubiniStudyForm_apply_ne_zero (x := x) Complex.basisOneI).2 ?_).symm
