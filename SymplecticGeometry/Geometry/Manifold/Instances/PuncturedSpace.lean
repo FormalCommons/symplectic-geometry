@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Instances.Cylinder
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 
 /-!
@@ -92,7 +93,7 @@ theorem mfderiv_map_apply (L : V →L[𝕜] W) (hL : Injective L) (v : punctured
     mfderiv 𝓘(𝕜, V) 𝓘(𝕜, W) (map L hL) v u = L u := by
   have h := TauCeti.Manifold.mfderiv_apply_of_subtype_val_comp_eq (I := 𝓘(𝕜, V))
     (I' := 𝓘(𝕜, W)) (subtypeVal_comp_map L hL) u
-  rwa [mfderiv_eq_fderiv, ContinuousLinearMap.fderiv] at h
+  rwa [mfderiv_eq_fderiv', ContinuousLinearMap.fderiv] at h
 
 /-- The derivative of the map of punctured spaces induced by `L` is `L`, at every point. -/
 theorem mfderiv_map (L : V →L[𝕜] W) (hL : Injective L) (v : puncturedSpace V) :

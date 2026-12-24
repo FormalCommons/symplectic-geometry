@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.Instances.Icc
 import Mathlib.Geometry.Manifold.Algebra.LieGroup
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
 
@@ -107,9 +108,9 @@ theorem exists_comp_eq_of_mfderiv_eq [FiniteDimensional ℝ E] [I.Boundaryless] 
   rw [hcomp.mfderiv_eq, ← hd z hz] at hchain
   have hfg : mfderiv 𝓘(ℝ, F) I f (g z) = mfderiv 𝓘(ℝ, F) I f z := by
     rw [hgK z hz]
-  rw [hfg, mfderiv_eq_fderiv] at hchain
+  rw [hfg, mfderiv_eq_fderiv'] at hchain
   ext1 v
-  -- `tangentSpaceCast` and `NormedSpace.fromTangentSpace` in `hchain` are identities by definition.
+  -- The tangent spaces of `F` at `g z` and at `z` are both `F`, which `exact` sees through.
   exact (hd z hz ▸ himm z hz) (by exact (congrArg (fun L ↦ L v) hchain).symm)
 
 /-- **Correcting the ends of a family.** Let `M` be a boundaryless manifold of the dimension of
@@ -198,7 +199,7 @@ theorem exists_contMDiffOn_forall_eq_mfderiv_eq [FiniteDimensional ℝ E] [I.Bou
   have hk'G : mfderiv 𝓘(ℝ, F) I (fun z ↦ k' (t, z)) (G (t, z)) =
       mfderiv 𝓘(ℝ, F) I (fun z ↦ k' (t, z)) z := by
     rw [hGK t z hz]
-  rw [hk'G, mfderiv_eq_fderiv, hGd] at hchain
+  rw [hk'G, mfderiv_eq_fderiv', hGd] at hchain
   exact hchain
 
 end SymplecticGeometry
