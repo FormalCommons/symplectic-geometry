@@ -7,9 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLevelPoints
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Level
-import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import TauCeti.Dynamics.Flow.Lyapunov
-import TauCeti.Topology.Closure
 
 /-!
 # The gluing through several boxes: broken trajectories near the broken chain, on levels
@@ -25,8 +23,6 @@ read off on the levels of the entrance and exit points of `P (0, s, v₀)`:
   the orbits of the broken chain, or of a critical point of its boxes, tends to `z` as `u` tends
   to `u₀`; in particular this holds for the entrance and exit points of the boxes and for the
   first and last points of the chain;
-* in box `j`, `u₀` passes through no critical point other than `D.c (j + 1)` between the levels
-  of the entrance and exit points;
 * in box `j`, when the critical points of `f` are isolated, the factor `e^{-T}` of the transit
   time `T` of `u` from the level of the entrance point to that of the exit point tends to `0`;
   when `f` has finitely many critical points and `f (D.c (j + 1))` lies strictly between these
@@ -44,8 +40,12 @@ first level in that time to its point on the second, for every `u`
 These are the facts on `u₀` of `Morse/Gradient/ParamChainLevelPoints.lean`, carried to nearby
 broken trajectories by the continuity of the points on levels and of transit times, and by the
 fact that nearby broken trajectories break only at critical points of `u₀`
-(`Morse/Gradient/BrokenTrajectory/Level.lean`). No hypothesis is made on the critical points of
-`f` through which `u₀` does not pass.
+(`Morse/Gradient/BrokenTrajectory/Level.lean`); in a box, the only such critical point between
+the levels of the entrance and exit points is that of the box
+(`BoxChainData.IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq`, in that
+file).
+No hypothesis is made on where the values of the critical points of `f` through which `u₀` does
+not pass lie relative to the levels of the boxes.
 
 ## Main results
 
@@ -53,8 +53,6 @@ fact that nearby broken trajectories break only at critical points of `u₀`
   of nearby broken trajectories on the level of a point `z` of the broken chain tend to `z`.
 * `BoxChainData.IsGluingTower.tendsto_exp_neg_brokenTrajectoryTransitTime_entrance_exit`: in a box,
   `e^{-T}` tends to `0`.
-* `BoxChainData.IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq`: in a box,
-  `u₀` passes through no other critical point.
 * `BoxChainData.IsGluingTower.eventually_brokenTrajectoryTransitTime_entrance_exit_eq_top_iff`:
   near `u₀`, the transit time through a box is `∞` exactly when the broken trajectory passes
   through the critical point of the box.
@@ -166,102 +164,6 @@ theorem IsGluingTower.tendsto_exp_neg_brokenTrajectoryTransitTime_entrance_exit
     IsGluingTower.brokenTrajectoryTransitTime_chainLevelPoints_entrance_exit_eq_top D ht hs hv₀r
       hfst hent₀ hexit hlast hy₀ hx hx' hcc hv₀ hcrit hp hq hdense hlv hu j he ho,
     EReal.coe_ennreal_top, EReal.neg_top, EReal.exp_bot] at h
-
-omit hisol in
-/-- **In a box, the broken chain passes through no critical point other than that of the box.**
-Under the hypotheses of `BoxChainData.IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq`,
-let `e` and `o` be the entrance and exit points of `P (0, s, v₀)` for its box `j ≤ n`, with
-`f e ≤ f p` and `f q ≤ f o`. If the broken trajectory recorded by `P (0, s, v₀)` passes through a
-critical point `q'` of `f` with `f q' ∈ [f o, f e]`, then `q'` is the critical point
-`D.c (j + 1)` of the box. Critical points of `f` through which it does not pass may have their
-values in `[f o, f e]`. -/
-theorem IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq (j : Fin (n + 1))
-    (he : f ((P (0, s, v₀)).2.2 j).1 ≤ f p) (ho : f q ≤ f ((P (0, s, v₀)).2.2 j).2) {q' : M}
-    (hq'c : q' ∈ criticalPoints 𝓘(ℝ, E) f)
-    (hq' : (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
-      ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) (D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p))
-      (f q') = q')
-    (hfq' : f q' ∈ Icc (f ((P (0, s, v₀)).2.2 j).2) (f ((P (0, s, v₀)).2.2 j).1)) :
-    q' = D.c (j + 1) := by
-  set φ := negGradientFlow g hf
-  have hq₀ : ((0 : Fin (n + 1) → ℝ), s, v₀) ∈
-      (univ.pi fun _ ↦ Icc 0 a₀) ×ˢ (S ×ˢ closedBall 0 (r n)) :=
-    ⟨fun _ _ ↦ ⟨le_rfl, ht.isGluingChart.isParamChart.pos.le⟩, hs, hv₀r⟩
-  -- Piece `j` of the chain at parameter `0` enters on the stable set of `D.c (j + 1)` and leaves
-  -- on its unstable set.
-  obtain ⟨hes, hos⟩ := (ht.isGluingChart.isParamChart.eq_zero_iff 0 hq₀.1 s hs v₀ hv₀r j).1 rfl
-  have hce := Flow.le_of_mem_stableSet_of_antitone hes hf.continuous.continuousAt
-    (antitone_negGradientFlow g hf _)
-  have hoc := Flow.le_of_mem_unstableSet_of_antitone hos hf.continuous.continuousAt
-    (antitone_negGradientFlow g hf _)
-  have hfix : ∀ t, φ t q' = q' := (forall_negGradientFlow_eq_self_iff g hf).2 hq'c
-  have hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y) :=
-    fun _ ↦ strictAnti_negGradientFlow g hf
-  have hrec := (Flow.mem_brokenTrajectorySpace.1 hu).2
-  have hdense' := subset_closure_range_domRestrict_preimage isOpen_Ioo hdense
-  -- The entrance and exit points lie on the orbits of the broken chain, so the broken trajectory
-  -- passes through them.
-  have hT := BoxChainData.followsFlow_of_mem_pieceChains
-    ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf)
-    (ht.isGluingChart.isParamChart.mem_paramChains _ hq₀)
-  have hxorb : ∀ j' : Fin n, ((P (0, s, v₀)).2.2 j'.castSucc).2 ∈ φ.orbit (x j') := fun j' ↦ by
-    obtain ⟨t', ht'⟩ := ht.exists_eq_negGradientFlow j'.isLt
-    rw [hexit j', ht']
-    exact Flow.isInvariant_orbit _ _ t' (Flow.mem_orbit_self _ _)
-  have heorb : φ.brokenTrajectoryLevelPoint f p q ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv)
-      (D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p)) (f ((P (0, s, v₀)).2.2 j).1) =
-        ((P (0, s, v₀)).2.2 j).1 := by
-    refine IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq D ht hs hv₀r hfst hent₀
-      hexit hlast hy₀ hx hx' hcc hv₀ hcrit hp hq hdense hlv hu ?_ ⟨ho.trans (hoc.trans hce), he⟩
-    rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨j', rfl⟩
-    · exact Or.inl (hent₀ ▸ Flow.mem_orbit_self _ _)
-    · refine Or.inr (Or.inl ⟨j', j'.isLt, ?_⟩)
-      rw [hT.entrance_succ j']
-      exact Flow.isInvariant_orbit _ _ _ (hxorb j')
-  have hoorb : φ.brokenTrajectoryLevelPoint f p q ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv)
-      (D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p)) (f ((P (0, s, v₀)).2.2 j).2) =
-        ((P (0, s, v₀)).2.2 j).2 := by
-    refine IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq D ht hs hv₀r hfst hent₀
-      hexit hlast hy₀ hx hx' hcc hv₀ hcrit hp hq hdense hlv hu ?_ ⟨ho, (hoc.trans hce).trans he⟩
-    rcases Fin.eq_castSucc_or_eq_last j with ⟨j', rfl⟩ | rfl
-    · exact Or.inr (Or.inl ⟨j', j'.isLt, hxorb j'⟩)
-    · exact Or.inr (Or.inr (Or.inl (hlast ▸ Flow.mem_orbit_self _ _)))
-  rcases lt_trichotomy (f q') (f (D.c (j + 1))) with hlt | heq | hgt
-  · -- Below `D.c (j + 1)`, the exit point runs from `D.c (j + 1)` past the level of `q'`.
-    rcases brokenTrajectoryLevelPoint_negGradientFlow_mem_criticalPoints_or g hf hdense hu
-        (b := f ((P (0, s, v₀)).2.2 j).2) with ho' | ⟨q₁, -, q₂, -, hne, hm⟩
-    · rw [hoorb] at ho'
-      have := Flow.eq_of_mem_unstableSet ((forall_negGradientFlow_eq_self_iff g hf).2 ho') hos
-      exact absurd (hfq'.1.trans_lt hlt) (by rw [this]; exact lt_irrefl _)
-    · have hm' := hm.1
-      rw [hoorb] at hm'
-      obtain rfl : q₁ = D.c (j + 1) :=
-        by_contra fun h ↦ disjoint_left.1 (Flow.disjoint_unstableSet h) hm'.1 hos
-      have hlt' := Flow.mem_Ioo_of_mem_unstableSet_inter_stableSet hstrict
-        hf.continuous.continuousAt hf.continuous.continuousAt hne hm'
-      exact absurd ⟨hlt'.1.trans_le hfq'.1, hlt⟩
-        (Flow.apply_notMem_Ioo_of_brokenTrajectoryLevelPoint_eq hf.continuous hstrict hdense' hrec
-          hfix hq' hne hm.1)
-  · rw [← hq', heq]
-    exact IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq D ht hs hv₀r hfst hent₀
-      hexit hlast hy₀ hx hx' hcc hv₀ hcrit hp hq hdense hlv hu
-      (Or.inr (Or.inr (Or.inr ⟨j, by omega, rfl⟩))) ⟨ho.trans hoc, hce.trans he⟩
-  · -- Above `D.c (j + 1)`, the entrance point runs into `D.c (j + 1)` from above the level of
-    -- `q'`.
-    rcases brokenTrajectoryLevelPoint_negGradientFlow_mem_criticalPoints_or g hf hdense hu
-        (b := f ((P (0, s, v₀)).2.2 j).1) with he' | ⟨q₁, -, q₂, -, hne, hm⟩
-    · rw [heorb] at he'
-      have := Flow.eq_of_mem_stableSet ((forall_negGradientFlow_eq_self_iff g hf).2 he') hes
-      exact absurd (hgt.trans_le hfq'.2) (by rw [this]; exact lt_irrefl _)
-    · have hm' := hm.1
-      rw [heorb] at hm'
-      obtain rfl : q₂ = D.c (j + 1) :=
-        by_contra fun h ↦ disjoint_left.1 (Flow.disjoint_stableSet h) hm'.2 hes
-      have hlt' := Flow.mem_Ioo_of_mem_unstableSet_inter_stableSet hstrict
-        hf.continuous.continuousAt hf.continuous.continuousAt hne hm'
-      exact absurd ⟨hgt, hfq'.2.trans_lt hlt'.2⟩
-        (Flow.apply_notMem_Ioo_of_brokenTrajectoryLevelPoint_eq hf.continuous hstrict hdense' hrec
-          hfix hq' hne hm.1)
 
 omit hisol in
 /-- **Near the broken chain, a broken trajectory rests in a box exactly when it passes through its
