@@ -37,7 +37,7 @@ description of the faces of `X × [0, 1]` [Pardon2016, §8.7].
 * `SymplecticGeometry.PLCell.faceFaceIso_comp_cylinderFaceAtZeroIso`: the two readings of the
   face at `t × {0}` of the face at `s × Δ¹`.
 * `SymplecticGeometry.PLCell.faceFaceIso_comp_cylinderFaceAtOneIso`: the two readings of the face
-  at `τ × {1}` of the face at `s × Δ¹`.
+  at `σ × {1}` of the face at `s × Δ¹`.
 
 ## References
 
@@ -74,16 +74,14 @@ theorem faceFaceIso_comp_cylinderFaceAtZeroIso {t : X.Idx} (ht : t ≤ s) :
           (cylinderFaceIntervalIso_idxIso_apply_atZero (atZero_le_interval_iff.mpr ht))) ≫
         (X.face s).cylinderFaceAtZeroIso ⟨t, ht⟩ ≫ X.faceFaceIso s ⟨t, ht⟩ := by
   refine ConcreteCategory.hom_ext _ _ fun p => Subtype.ext ?_
-  -- The indices of the faces of `X.cylinder` are not found by unification, so they are given.
-  rw [comp_apply, comp_apply, comp_apply, comp_apply, cylinderFaceAtZeroIso_apply_coe,
-    faceFaceIso_apply_coe X.cylinder (interval s) ⟨atZero t, _⟩ p,
-    faceFaceIso_apply_coe X s ⟨t, ht⟩]
-  -- The rest is in term mode: `rw` cannot abstract the faces of `X.cylinder` at these indices.
-  exact (cylinderFaceIntervalIso_apply_fst_coe p.val).symm.trans
-    ((congrArg (fun q : (X.face s).cylinder => q.1.val)
-      ((eqToHom_face_apply_coe (cylinderFaceIntervalIso_idxIso_apply_atZero
-        (atZero_le_interval_iff.mpr ht)) _).trans (Iso.face_apply_coe _ _ p)).symm).trans
-    (congrArg Subtype.val (cylinderFaceAtZeroIso_apply_coe _)).symm)
+  -- The indices of the faces are not found by unification, so they are given.
+  simp [faceFaceIso_apply_coe X.cylinder (interval s) ⟨atZero t, _⟩ p,
+    faceFaceIso_apply_coe X s ⟨t, ht⟩,
+    cylinderFaceAtZeroIso_apply_coe (X := X.face s) (s := ⟨t, ht⟩),
+    eqToHom_face_apply_coe (X := (X.face s).cylinder)
+      (cylinderFaceIntervalIso_idxIso_apply_atZero (atZero_le_interval_iff.mpr ht)),
+    Iso.face_apply_coe (cylinderFaceIntervalIso X s)
+      ⟨atZero t, atZero_le_interval_iff.mpr ht⟩ p]
 
 /-- The face at `σ × {1}`, for a face `σ` of the subcomplex of `s`, of the face of `X.cylinder`
 at `s × Δ¹`, read in two ways: `faceFaceIso` of `X.cylinder` followed by
