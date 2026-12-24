@@ -119,13 +119,11 @@ theorem hasDerivAt_trivializationAt_cylinderMarkTerms :
                 (v.u τ (x.domain.cylinderPoint i z))).toLinearMap) i z) (0, 1))⟩).2)
       ((∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
           (x.markTermIn w α (x.e α) z' (v.u 0 (x.domain.cylinderPoint i z))
-            (ContinuousLinearMap.pi (fun j ↦ x.markDirectionL α j ∘L
-              fderiv ℝ (v.displacement (x.extraMarkPoint α j)) 0) 1)).toLinearMap) i z) (1, 0) +
+            (v.markVelocity α)).toLinearMap) i z) (1, 0) +
         (σ.J ((x.flowLine i).curve z.1)).toEndomorphism (v.u 0 (x.domain.cylinderPoint i z))
           ((∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
             (x.markTermIn w α (x.e α) z' (v.u 0 (x.domain.cylinderPoint i z))
-              (ContinuousLinearMap.pi (fun j ↦ x.markDirectionL α j ∘L
-                fderiv ℝ (v.displacement (x.extraMarkPoint α j)) 0) 1)).toLinearMap) i z)
+              (v.markVelocity α)).toLinearMap) i z)
             (0, 1)) : E) 0 := by
   set γ : ℝ → M := fun τ ↦ v.u τ (x.domain.cylinderPoint i z)
   have hγ : MDifferentiableAt 𝓘(ℝ) I γ 0 :=
@@ -137,18 +135,15 @@ theorem hasDerivAt_trivializationAt_cylinderMarkTerms :
   have hJc : ContinuousAt (fun τ ↦ ContinuousLinearMap.inCoordinates E (TangentSpace I) E
       (TangentSpace I) (γ 0) (γ τ) (γ 0) (γ τ) (J.toEndomorphism (γ τ))) 0 :=
     σ.continuousAt_inCoordinates_toEndomorphism_J (γ := γ) continuousAt_const hγ.continuousAt
-  -- The velocity of the motion of the marks of each datum.
-  set m' : ∀ α : A, Fin α.val.2.r → ℂ := fun α ↦ ContinuousLinearMap.pi (fun j ↦
-    x.markDirectionL α j ∘L fderiv ℝ (v.displacement (x.extraMarkPoint α j)) 0) 1
   -- The mark terms of each datum read on the cylinder, in the trivialization at `γ 0`: they
   -- vanish at `0`, with the derivative given by the mark terms at `γ 0` in the direction
-  -- `m' α`.
+  -- `v.markVelocity α`.
   set Dα : A → ℝ → (ℝ × ℝ) →L[ℝ] E := fun α τ ↦ T (γ τ) ∘L LinearMap.toContinuousLinearMap
     (x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦ (x.markTerm w α (v.e τ α)
       (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z' (γ τ)).toLinearMap) i z)
   set D'α : A → (ℝ × ℝ) →L[ℝ] TangentSpace I (γ 0) := fun α ↦ LinearMap.toContinuousLinearMap
     (x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
-      (x.markTermIn w α (x.e α) z' (γ 0) (m' α)).toLinearMap) i z)
+      (x.markTermIn w α (x.e α) z' (γ 0) (v.markVelocity α)).toLinearMap) i z)
   have hDα (α : A) : HasDerivAt (Dα α) (D'α α) 0 ∧ Dα α 0 = 0 := by
     by_cases hi : x.domain.cylinders i ∈ x.domain.segmentSet (x.start α) (x.stop α)
     · obtain ⟨hd, h0⟩ := v.hasDerivAt_markTerm_e w α hγ
@@ -178,7 +173,7 @@ theorem hasDerivAt_trivializationAt_cylinderMarkTerms :
     (fun τ ↦ J.toEndomorphism (γ τ)) hJc _ D'α (fun α ↦ (hDα α).1)
     (fun α ↦ (hDα α).2)).congr_deriv ?_
   simp only [D'α, ← map_sum, LinearMap.coe_toContinuousLinearMap']
-  -- The two sides differ only by the local definitions of `γ` and `m'`.
+  -- The two sides differ only by the local definition of `γ`.
   rfl
 
 /-- **The linearization of the mark terms on a cylinder.** Let `v` be a variation of `x`, `i` a
@@ -201,13 +196,11 @@ theorem sectionLinearization_cylinderMarkTerms :
                 (v.u τ (x.domain.cylinderPoint i z))).toLinearMap) i z) (0, 1))) 0 (1 : ℝ) =
       (∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
           (x.markTermIn w α (x.e α) z' (x.u (x.domain.cylinderPoint i z))
-            (ContinuousLinearMap.pi (fun j ↦ x.markDirectionL α j ∘L
-              fderiv ℝ (v.displacement (x.extraMarkPoint α j)) 0) 1)).toLinearMap) i z) (1, 0) +
+            (v.markVelocity α)).toLinearMap) i z) (1, 0) +
         (σ.J ((x.flowLine i).curve z.1)).toEndomorphism (x.u (x.domain.cylinderPoint i z))
           ((∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
             (x.markTermIn w α (x.e α) z' (x.u (x.domain.cylinderPoint i z))
-              (ContinuousLinearMap.pi (fun j ↦ x.markDirectionL α j ∘L
-                fderiv ℝ (v.displacement (x.extraMarkPoint α j)) 0) 1)).toLinearMap) i z)
+              (v.markVelocity α)).toLinearMap) i z)
             (0, 1)) := by
   set γ : ℝ → M := fun τ ↦ v.u τ (x.domain.cylinderPoint i z)
   have hγ : ContinuousAt γ 0 :=

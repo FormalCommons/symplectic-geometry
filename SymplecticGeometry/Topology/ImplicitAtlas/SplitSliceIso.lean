@@ -166,15 +166,13 @@ theorem pullback_map_sliceOrientationSheafIso_fstSlice_comp_eqToHom
         ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom g₁)
             (g := TopCat.ofHom (ContinuousMap.subtypeVal C₁))
             (h := TopCat.ofHom (ContinuousMap.subtypeVal W) ≫ TopCat.ofHom f)
-            (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
-              𝒜.subtypeVal_comp_regLocusSplitTraceToFstSlice hIJ hJK])).hom.app
+            (𝒜.ofHom_regLocusSplitTraceToFstSlice_comp_subtypeVal hIJ hJK)).hom.app
             (orientationSheaf k (𝒜.regLocus K)
               (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim K))) ≫
           (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom g₂)
             (g := TopCat.ofHom (ContinuousMap.subtypeVal C₂))
             (h := TopCat.ofHom (ContinuousMap.subtypeVal W) ≫ TopCat.ofHom f)
-            (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
-              𝒜.subtypeVal_comp_regLocusSplitTraceToRegLocusSlice hIJ hJK])).inv.app
+            (𝒜.ofHom_regLocusSplitTraceToRegLocusSlice_comp_subtypeVal hIJ hJK)).inv.app
             (orientationSheaf k (𝒜.regLocus K)
               (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim K)))) ≫
       (TopCat.Sheaf.pullbackSheafComposeIso
@@ -318,15 +316,13 @@ theorem pullback_map_sliceOrientationSheafIso_fstSlice_comp
             ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom g₁)
                 (g := TopCat.ofHom (ContinuousMap.subtypeVal h.fstSlice))
                 (h := TopCat.ofHom (ContinuousMap.subtypeVal W) ≫ TopCat.ofHom f)
-                (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
-                  𝒜.subtypeVal_comp_regLocusSplitTraceToFstSlice hIJ hJK])).hom.app
+                (𝒜.ofHom_regLocusSplitTraceToFstSlice_comp_subtypeVal hIJ hJK)).hom.app
                 (orientationSheaf k (𝒜.regLocus K)
                   (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim K))) ≫
               (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom g₂)
                 (g := TopCat.ofHom (ContinuousMap.subtypeVal C₂))
                 (h := TopCat.ofHom (ContinuousMap.subtypeVal W) ≫ TopCat.ofHom f)
-                (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
-                  𝒜.subtypeVal_comp_regLocusSplitTraceToRegLocusSlice hIJ hJK])).inv.app
+                (𝒜.ofHom_regLocusSplitTraceToRegLocusSlice_comp_subtypeVal hIJ hJK)).inv.app
                 (orientationSheaf k (𝒜.regLocus K)
                   (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim K)))) ≫
           (TopCat.Sheaf.pullbackSheafComposeIso
