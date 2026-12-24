@@ -13,7 +13,6 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Basic
-import SymplecticGeometry.Topology.VectorBundle.Coordinates
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 
 /-!
