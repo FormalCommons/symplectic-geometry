@@ -78,13 +78,13 @@ variable (D : TrajectoryDomain)
 
 /-- **The branch towards the attached cylinder.** For a component `v` that is not a cylinder, the
 branch of the dual tree out of `v` that starts the path from `v` to the cylinder to which `v` is
-attached (`src_parentDart`, `crosses_parentDart`); there is only one (`eq_parentDart`). -/
+attached, `StableCurve.TreeCurve.dartToward` (`src_parentDart`, `flagPoint_parentDart`). -/
 def parentDart (v : {v // v ∉ range D.cylinders}) : (serreGraph D.data).E :=
-  (TreeCurve.exists_crosses_of_ne (D.ne_attachedCylinder v.property)).choose
+  D.dartToward (D.ne_attachedCylinder v.property)
 
 /-- The definition of the branch towards the attached cylinder. -/
 theorem parentDart_def (v : {v // v ∉ range D.cylinders}) :
-    D.parentDart v = (TreeCurve.exists_crosses_of_ne (D.ne_attachedCylinder v.property)).choose :=
+    D.parentDart v = D.dartToward (D.ne_attachedCylinder v.property) :=
   (rfl)
 
 variable {D}
@@ -92,40 +92,14 @@ variable {D}
 /-- The branch towards the attached cylinder leaves `v`. -/
 @[simp]
 theorem src_parentDart (v : {v // v ∉ range D.cylinders}) :
-    (serreGraph D.data).src (D.parentDart v) = v.val :=
-  (TreeCurve.exists_crosses_of_ne (D.ne_attachedCylinder v.property)).choose_spec.1
-
-/-- The branch towards the attached cylinder lies on the path from `v` to that cylinder. -/
-theorem crosses_parentDart (v : {v // v ∉ range D.cylinders}) :
-    (serreGraph D.data).Crosses v.val (D.attachedCylinder v) (D.parentDart v) :=
-  (TreeCurve.exists_crosses_of_ne (D.ne_attachedCylinder v.property)).choose_spec.2
-
-/-- A branch out of `v` on the path from `v` to its attached cylinder is `D.parentDart v`. -/
-theorem eq_parentDart {v : {v // v ∉ range D.cylinders}} {e : (serreGraph D.data).E}
-    (hs : (serreGraph D.data).src e = v.val)
-    (he : (serreGraph D.data).Crosses v.val (D.attachedCylinder v) e) : e = D.parentDart v :=
-  D.isTree.isAcyclic.eq_of_crosses_of_src_eq he (crosses_parentDart v)
-    (hs.trans (src_parentDart v).symm)
+    (serreGraph D.data).src (D.parentDart v) = v.val := by
+  rw [parentDart_def, TreeCurve.src_dartToward]
 
 /-- The flag point of the branch towards the attached cylinder is the flag point on `v` toward
 that cylinder. -/
 theorem flagPoint_parentDart (v : {v // v ∉ range D.cylinders}) :
-    (flagPoint D.data (D.parentDart v)).2 = D.flagPointToward v (D.attachedCylinder v) :=
-  (TreeCurve.flagPointToward_eq_flagPoint (src_parentDart v) (crosses_parentDart v)).symm
-
-/-- The target of the branch towards the attached cylinder lies between `v` and that cylinder. -/
-theorem isBetween_tgt_parentDart (v : {v // v ∉ range D.cylinders}) :
-    (serreGraph D.data).IsBetween v.val ((serreGraph D.data).tgt (D.parentDart v))
-      (D.attachedCylinder v) :=
-  (crosses_parentDart v).isBetween_tgt
-
-/-- The target of the branch towards the attached cylinder is one step closer to that cylinder. -/
-theorem dist_tgt_parentDart (v : {v // v ∉ range D.cylinders}) :
-    (serreGraph D.data).dist ((serreGraph D.data).tgt (D.parentDart v)) (D.attachedCylinder v) + 1
-      = (serreGraph D.data).dist v.val (D.attachedCylinder v) := by
-  have h := (crosses_parentDart v).dist_src_eq
-  rw [src_parentDart] at h
-  exact h.symm
+    (flagPoint D.data (D.parentDart v)).2 = D.flagPointToward v (D.attachedCylinder v) := by
+  rw [parentDart_def, TreeCurve.flagPoint_dartToward]
 
 /-- The target of the branch towards the attached cylinder is attached to the same cylinder. -/
 theorem attachedCylinder_tgt_parentDart (v : {v // v ∉ range D.cylinders}) :
@@ -148,13 +122,9 @@ theorem eq_parentDart_of_isBetween {v : {v // v ∉ range D.cylinders}} {e : (se
     (hs : (serreGraph D.data).src e = v.val)
     (ht : (serreGraph D.data).IsBetween v.val ((serreGraph D.data).tgt e) (D.attachedCylinder v)) :
     e = D.parentDart v := by
-  refine eq_parentDart hs (SerreGraph.crosses_iff.2 ⟨?_, ht, ?_⟩)
-  · rw [hs]
-    exact SerreGraph.isBetween_left (D.isTree.nonempty_path _ _)
-  · have h1 := SerreGraph.dist_src_tgt_of_ne (D.isTree.isAcyclic.src_ne_tgt e)
-    have h0 : (serreGraph D.data).dist v.val v.val = 0 := SerreGraph.dist_self _
-    rw [hs] at h1 ⊢
-    lia
+  rw [parentDart_def]
+  exact TreeCurve.eq_dartToward _ hs
+    (ht.crosses_of_crosses_left (hs ▸ SerreGraph.crosses_src_tgt (D.isTree.isAcyclic.src_ne_tgt e)))
 
 /-! ### The parent map -/
 
@@ -203,8 +173,10 @@ theorem exists_src_tgt_of_parent_eq_some {v u : {v // v ∉ range D.cylinders}}
 
 /-- The parent of a component lies between it and its attached cylinder. -/
 theorem isBetween_of_parent_eq_some {v u : {v // v ∉ range D.cylinders}}
-    (h : D.parent v = some u) : (serreGraph D.data).IsBetween v.val u.val (D.attachedCylinder v) :=
-  parent_eq_some_iff.1 h ▸ isBetween_tgt_parentDart v
+    (h : D.parent v = some u) :
+    (serreGraph D.data).IsBetween v.val u.val (D.attachedCylinder v) := by
+  rw [← parent_eq_some_iff.1 h, parentDart_def]
+  exact TreeCurve.isBetween_tgt_dartToward _
 
 /-- **The parent of a sphere component.** The parent of `v` is `u` exactly when `u` is joined to
 `v` by a node and lies between `v` and the cylinder to which `v` is attached. -/
@@ -273,15 +245,16 @@ parent of `v` to its attached cylinder is one less than that from `v`. -/
 theorem dist_of_parent_eq_some {v u : {v // v ∉ range D.cylinders}} (h : D.parent v = some u) :
     (serreGraph D.data).dist u.val (D.attachedCylinder u) + 1 =
       (serreGraph D.data).dist v.val (D.attachedCylinder v) := by
-  rw [attachedCylinder_of_parent_eq_some h, ← parent_eq_some_iff.1 h]
-  exact dist_tgt_parentDart v
+  rw [attachedCylinder_of_parent_eq_some h, ← parent_eq_some_iff.1 h, parentDart_def]
+  exact TreeCurve.dist_tgt_dartToward _
 
 /-- A component without parent is at distance one from its attached cylinder. -/
 theorem dist_of_parent_eq_none {v : {v // v ∉ range D.cylinders}} (h : D.parent v = none) :
     (serreGraph D.data).dist v.val (D.attachedCylinder v) = 1 := by
   have h0 : (serreGraph D.data).dist (D.attachedCylinder v) (D.attachedCylinder v) = 0 :=
     SerreGraph.dist_self _
-  rw [← dist_tgt_parentDart v, parent_eq_none_iff.1 h]
+  rw [← TreeCurve.dist_tgt_dartToward (D.ne_attachedCylinder v.property), ← parentDart_def,
+    parent_eq_none_iff.1 h]
   lia
 
 variable (D) in
