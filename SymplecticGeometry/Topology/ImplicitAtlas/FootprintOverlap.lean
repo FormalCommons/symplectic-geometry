@@ -37,8 +37,8 @@ Since `φ_J` takes its values in `V_J`, the preimage of `V_I ∩ V_J` in `Z_J` i
 * `exists_regZeroSetSliceFootprint_eq`: every point of `Z_I` with footprint in `V_J` is a value
   of `ψ_IJ`.
 * `exists_restrictAction_eq_of_regZeroSetSliceFootprint_eq`: two points of `W_IJ` with the same
-  image under `ψ_IJ` differ by an element of `Γ_J` whose restriction to `I` is trivial, by the
-  axiom `TauCeti.ImplicitAtlas.Core.footprintMap_eq_footprintMap_iff`.
+  image under `ψ_IJ` differ by an element of `Γ_J` whose restriction to `I` is trivial, by
+  the atlas condition `TauCeti.ImplicitAtlas.Core.footprintMap_eq_footprintMap_iff`.
 * `regZeroSetOverlapFootprint h`: `ψ_IJ` as a map from the preimage of `V_I ∩ V_J` in `Z_J` to
   that in `Z_I`, with the commuting square `coe_regZeroSetFootprint_regZeroSetOverlapFootprint`,
   its equivariance `regZeroSetOverlapFootprint_restrictAction`, and the remaining hypotheses of
