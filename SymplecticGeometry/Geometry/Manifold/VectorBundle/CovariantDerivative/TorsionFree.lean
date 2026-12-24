@@ -7,8 +7,6 @@ module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Nondegenerate.Strong
-import TauCeti.Geometry.Manifold.VectorBundle.NondegenerateMetric.Basic
-import TauCeti.Geometry.Manifold.VectorBundle.NondegenerateMetric.Musical
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
 
 /-!
@@ -26,10 +24,10 @@ torsion-free connection.
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013),
-  Proposition 13.3 (existence of Riemannian metrics).
-* J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Springer GTM 176 (2018),
-  Theorem 5.10 (the fundamental theorem of Riemannian geometry).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed.,
+  Springer GTM 218 (2013), Proposition 13.3 (existence of Riemannian metrics).
+* [J. M. Lee, *Introduction to Riemannian Manifolds*][Lee2018], 2nd ed.,
+  Springer GTM 176 (2018), Theorem 5.10 (the fundamental theorem of Riemannian geometry).
 -/
 
 public section
