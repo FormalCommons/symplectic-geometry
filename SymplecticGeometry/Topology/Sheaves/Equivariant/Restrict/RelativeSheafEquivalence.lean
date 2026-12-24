@@ -58,6 +58,22 @@ theorem relativeSheafEquivalence_functor {X : TopCat.{u}} {U V : Opens X} (h : V
     (relativeSheafEquivalence (A := A) h).functor = Sheaf.pushforward A (relativeOpenIso h).hom :=
   (rfl)
 
+/-- On sections over an open `D` of `V`, read through `TopCat.Sheaf.pushforwardObjObjIso` on both
+sides, the image of a morphism `α` under the functor of Tau Ceti's `relativeSheafEquivalence h` is
+the component of `α` over the preimage of `D` under `(relativeOpenIso h).hom`. -/
+@[reassoc]
+theorem relativeSheafEquivalence_functor_map_hom_app_comp_pushforwardObjObjIso_hom {X : TopCat.{u}}
+    {U V : Opens X} (h : V ≤ U) {A : Type*} [Category* A]
+    {F F' : (TopCat.of (relativeOpen h)).Sheaf A}
+    (α : F ⟶ F') (D : Opens V) :
+    ((relativeSheafEquivalence h).functor.map α).hom.app (op D) ≫
+        (Sheaf.pushforwardObjObjIso (relativeOpenIso h).hom F' D).hom =
+      (Sheaf.pushforwardObjObjIso (relativeOpenIso h).hom F D).hom ≫
+        α.hom.app (op ((Opens.map (relativeOpenIso h).hom).obj D)) :=
+  -- the functor is the pushforward along `(relativeOpenIso h).hom` by definition
+  -- (`relativeSheafEquivalence_functor`)
+  Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom (relativeOpenIso h).hom α D
+
 end TopologicalSpace.Opens
 
 namespace SymplecticGeometry
