@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MarkTerm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Basic
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Cylinder
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Sphere
@@ -26,7 +27,9 @@ is the first-order part of the moving term of [Pardon2016], §10 and Appendix C.
 * `Floer.ThickenedTrajectory.Variation.displacement`: the displacement of the variation at a
   point `z` of the punctured domain, the cut-off displacement of `v.u τ z` from `x.u z`
   (`SymplecticGeometry.chartDisplacement`) together with the motion of the simplex coordinate
-  there; it vanishes at `0` and is smooth in `τ`.
+  there; it vanishes at `0` and is smooth in `τ`. Its velocity at `0`
+  (`Floer.ThickenedTrajectory.Variation.hasDerivAt_displacement`) is the pair of the velocity of
+  `τ ↦ v.u τ z`, read as a vector of `E`, and that of the simplex coordinate at `z`.
 * `Floer.ThickenedTrajectory.Variation.mfderiv_faceMap_apply_one`: at a fixed point of the
   punctured domain, the velocity at `0` of the map read through a face is the displacement read
   through the face (`Floer.ThickenedTrajectory.markDisplacement`) of the velocity of the
@@ -136,6 +139,26 @@ theorem contDiff_displacement (z : x.domain.punctured) : ContDiff ℝ (⊤ : ℕ
     (v.contMDiff_u_apply z))).prodMk
     ((v.contDiff_simplexCoord_flowLine_apply z).sub contDiff_const)
 
+/-- **The velocity of the displacement of a variation.** At a point `z` of the punctured domain,
+the displacement `v.displacement z` has velocity at `0` the pair of the velocity of
+`τ ↦ v.u τ z`, read as a vector of `E`, and the velocity of the simplex coordinate of
+`v.flowLine τ` at `z`. -/
+theorem hasDerivAt_displacement (z : x.domain.punctured) :
+    HasDerivAt (v.displacement z)
+      ((mfderiv 𝓘(ℝ) I (fun τ ↦ v.u τ z) 0 : ℝ →L[ℝ] E) 1,
+        deriv (fun τ ↦ x.domain.simplexCoord (v.flowLine τ) z) 0) 0 := by
+  have hu : MDifferentiableAt 𝓘(ℝ) I (fun τ ↦ v.u τ z) 0 :=
+    (v.contMDiff_u_apply z).mdifferentiableAt (by simp)
+  have hs : DifferentiableAt ℝ (fun τ ↦ x.domain.simplexCoord (v.flowLine τ) z) 0 :=
+    (v.contDiff_simplexCoord_flowLine_apply z).differentiable (by simp) 0
+  have hD : HasDerivAt (fun τ ↦ chartDisplacement I (x.u z) (v.u τ z))
+      ((mfderiv 𝓘(ℝ) I (fun τ ↦ v.u τ z) 0 : ℝ →L[ℝ] E) 1) 0 :=
+    hasFDerivAt_iff_hasDerivAt.1 (hasMFDerivAt_iff_hasFDerivAt.1
+      (hasMFDerivAt_chartDisplacement_comp I hu (by rw [u_zero])))
+  refine (hD.prodMk (hs.hasDerivAt.sub_const (x.domain.simplexCoord x.flowLine z)))
+    |>.congr_of_eventuallyEq (.of_forall fun τ ↦ ?_)
+  exact v.displacement_def z τ
+
 /-! ### The velocity of the map read through a face -/
 
 /-- **The velocity of the map read through a face, at a point.** The velocity at `0` of the map
@@ -158,14 +181,14 @@ theorem mfderiv_faceMap_apply_one (α : A) (z : x.domain.punctured) :
   have hL (y : Fin n → ℝ) : HasFDerivAt L L.linear.toContinuousLinearMap y :=
     (L.linear.toContinuousLinearMap.hasFDerivAt.add_const (L 0)).congr_of_eventuallyEq
       (.of_forall fun y ↦ congrFun L.decomp y)
-  have hD : HasMFDerivAt 𝓘(ℝ) 𝓘(ℝ, E) (fun τ ↦ chartDisplacement I (x.u z) (v.u τ z)) 0
-      (mfderiv 𝓘(ℝ) I (fun τ ↦ v.u τ z) 0) :=
-    hasMFDerivAt_chartDisplacement_comp I hu (by rw [u_zero])
   have hP : HasMFDerivAt 𝓘(ℝ) 𝓘(ℝ, E × (Fin n → ℝ)) (v.displacement z) 0
       ((mfderiv 𝓘(ℝ) I (fun τ ↦ v.u τ z) 0 : ℝ →L[ℝ] E).prod (fderiv ℝ s 0)) :=
-    hasMFDerivAt_iff_hasFDerivAt.2 (((hasMFDerivAt_iff_hasFDerivAt.1 hD).prodMk
-      (hs.hasFDerivAt.sub_const (x.domain.simplexCoord x.flowLine z))).congr_of_eventuallyEq
-        (.of_forall fun τ ↦ v.displacement_def z τ))
+    hasMFDerivAt_iff_hasFDerivAt.2 ((v.hasDerivAt_displacement z).hasFDerivAt.congr_fderiv
+      (ContinuousLinearMap.ext_ring (by
+        simp only [ContinuousLinearMap.toSpanSingleton_apply, one_smul]
+        -- `ContinuousLinearMap.prod_apply` cannot be rewritten at, since the first factor is a
+        -- map to `TangentSpace I (x.u z)`, a synonym of `E`; it holds by definition
+        exact Prod.ext rfl fderiv_apply_one_eq_deriv.symm)))
   have hF : HasMFDerivAt 𝓘(ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
       (fun τ ↦ (v.u τ z, (x.domain.cylinderCoord z).2, L (s τ))) 0
       ((mfderiv 𝓘(ℝ) I (fun τ ↦ v.u τ z) 0).prod
