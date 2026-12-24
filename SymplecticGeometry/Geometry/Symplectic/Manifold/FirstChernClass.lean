@@ -58,6 +58,8 @@ vertical tangent bundle of a mapping torus.
   homomorphism is minus Tau Ceti's first Chern number `IsNondegenerate.firstChernHom` of that
   sphere. So on a simply connected `M`, where every class is a Hurewicz class, it is minus
   `IsNondegenerate.homologyFirstChernHom`; this file does not state that consequence.
+* `IsNondegenerate.neg_chernHomologyHom_hurewiczIntHom`: the same with the sign moved, as the
+  value of `-chernHomologyHom` on a Hurewicz class.
 
 The family statement is proved over `ℝ × M`: the slices form a nondegenerate two-form on the
 pull-back of `TM` along the projection `ℝ × M → M`, which is compatible with some complex
@@ -317,6 +319,15 @@ theorem IsNondegenerate.chernHomologyHom_hurewiczIntHom {σ : SmoothTwoForm I M}
     h.chernHomologyHom_freeLoopTorusClassHom G G hJ ⊤,
     freeLoopClutchingNumberHom_freeLoopHomotopyGroupHom,
     h.firstChernHom_eq_clutchingNumberHom G hJ ⊤]
+
+/-- The negative `-chernHomologyHom` of the Chern homomorphism of `σ` is Tau Ceti's first Chern
+number `firstChernHom x a` on the Hurewicz class `hurewiczIntHom M x 1 a` of every
+`a ∈ π₂(M, x)`. This is the compatibility that the disc-capped orbits ask of their Chern
+homomorphism. -/
+theorem IsNondegenerate.neg_chernHomologyHom_hurewiczIntHom {σ : SmoothTwoForm I M}
+    (h : σ.IsNondegenerate) (x : M) (a : Additive (π_ 2 M x)) :
+    (-h.chernHomologyHom G) (HomotopyGroup.hurewiczIntHom M x 1 a) = h.firstChernHom x a := by
+  rw [AddMonoidHom.neg_apply, h.chernHomologyHom_hurewiczIntHom G, neg_neg]
 
 end TauCeti.SmoothTwoForm
 
