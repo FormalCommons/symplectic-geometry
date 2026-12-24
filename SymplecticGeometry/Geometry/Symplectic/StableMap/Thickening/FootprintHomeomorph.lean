@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.Transversality.IntersectionContinuation
 import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreChart
 import SymplecticGeometry.Geometry.Symplectic.StableMap.NormalizationLift
+import TauCeti.Topology.ContinuousOn.Extension
 
 /-!
 # Transverse intersections persist for presented maps
@@ -719,23 +720,17 @@ theorem exists_transition_newMarkingIso
   -- Shrink `O` to the presented maps whose position of new marks lies in the open set of `t`.
   set O' := {x | ∃ hx : x ∈ O, (⟨F x, hpos x hx⟩ : α.val.chart.newMarkPositions δ.r) ∈ t.O}
   have hx₀O' : x₀ ∈ O' := t.mem_setOf_mem_O_of_eq hpos hx₀O rfl
-  classical
-  set b : PresentedMap Jfam β A → δ.chart.B :=
-    fun x ↦ if hx : x ∈ O' then t.base ⟨⟨F x, hpos x hx.1⟩, hx.2⟩ else b'₀
+  set b : PresentedMap Jfam β A → δ.chart.B := Function.extend Subtype.val
+    (t.base ∘ fun x : ↥O' ↦ ⟨⟨F x, hpos x x.property.1⟩, x.property.2⟩) fun _ ↦ b'₀
   have hbx (x : PresentedMap Jfam β A) (hx : x ∈ O') :
       b x = t.base ⟨⟨F x, hpos x hx.1⟩, hx.2⟩ :=
-    dite_eq_left hx
+    Function.extend_val_apply hx
   refine ⟨O', t.isOpen_setOf_mem_O hO hF hpos, hx₀O', ζ, fun k ↦ (hζc k).mono
     (fun _ hx ↦ hx.1), hζ₀, h₀, _, t, heφ, fun z ↦ ?_, b, ?_, ?_, fun x hx ↦
     ⟨(hζ x hx.1).2.2.1, (hζ x hx.1).2.2.2, hpos x hx.1, hx.2, (hbx x hx).symm⟩⟩
   · rw [t.fibreHomeomorph_iso_center, heφ]
-  · rw [continuousOn_iff_continuous_domRestrict]
-    have hb : O'.domRestrict b =
-        t.base ∘ fun x : ↥O' ↦ ⟨⟨F x, hpos x x.property.1⟩, x.property.2⟩ :=
-      funext fun x ↦ by rw [Set.domRestrict_apply, hbx x x.property, Function.comp_apply]
-    rw [hb]
-    exact t.continuous_base.comp
-      (((hF.mono fun _ (hx : _ ∈ O') ↦ hx.1).domRestrict.subtype_mk _).subtype_mk _)
+  · exact (t.continuous_base.comp (((hF.mono fun _ (hx : _ ∈ O') ↦ hx.1).domRestrict.subtype_mk
+      _).subtype_mk _)).continuousOn_extend_subtypeVal _
   · rw [hbx x₀ hx₀O']
     exact t.base_center
 

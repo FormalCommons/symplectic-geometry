@@ -51,6 +51,11 @@ exit point: the result is again a chain of the step's output, whatever the param
   and the entrance point of box `k + 1` by a small time: the result is a value of `P'` with
   slice parameter in `H`, whose first pieces are `P (τ''', y'', v''')` with `v'''` near `v''`.
 
+`BoxChainData.IsSuccChart.exists_eq_negGradientFlow_snoc_of_mem_nhds` and
+`BoxChainData.IsSuccChart.exists_eq_negGradientFlow_snoc_of_snd_last_eq` state the move at the
+passage from box `k` to box `k + 1` by a time `t` as `BoxChainData.Chains.flowMove` at the times
+`Pi.single (k + 1) t` (`CornerModel/Basic.lean`).
+
 The time `t` is a hitting time of the slice `H`, small by
 `Flow.eventually_exists_abs_lt_apply_flow_mem_of_isCompl` (`Flow/TransverseSlice.lean`), applied
 to the slice coordinate `pr ∘ readStable` at `x₁`. The chain is moved by
@@ -111,13 +116,14 @@ Then there are `ε₀ > 0`, `a₀ > 0` and a neighbourhood `U` of `x₁` with th
 Let `(x₀, snoc τ b, snoc p q)` be a chain of `D'.paramChains Γ₁ (Icc 0 a') (k + 2)` whose first
 point and first `k + 1` pieces are those of `P (τ, y, v)`, with `τ k < a₀`, `b < a₀`, `y ∈ S`,
 `‖v - z‖ < ε₀`, and whose entrance point `q.1` into box `k + 1` lies in `U`. Then there are a
-time `|t| < ε` and `v''` with `‖v'' - v‖ < ε` such that, writing `τ''` for `τ` with the
-parameter of box `k` replaced by `τ k * Real.exp (-t)` and `p''` for `p` with the exit point of
-box `k` moved by the flow for the time `t`:
-* `P (τ'', y, v'')` has the first point `x₀` and the pieces `p''`;
-* the chain obtained by moving also the entrance point of box `k + 1` by the flow for the time
-  `t`, with parameter `b * Real.exp t` of box `k + 1`, is `P' (snoc τ'' (b * Real.exp t), (y, s),
-  v')` for some `s ∈ closedBall 0 δ₁' ∩ H` and `‖v'‖ ≤ r'`. -/
+time `|t| < ε` and `v''` with `‖v'' - v‖ < ε` such that, writing `φ` for the negative gradient
+flow, `τ''` for `τ` with the parameter of box `k` replaced by `τ k * Real.exp (-t)`, and moving
+chains by `BoxChainData.Chains.flowMove φ (Pi.single (k + 1) t)`:
+* `P (τ'', y, v'')` is `(x₀, τ, p)` moved, which has the parameters `τ''` and the exit point of
+  box `k` moved by `φ t`;
+* `(x₀, snoc τ b, snoc p q)` moved, which has the parameters `snoc τ'' (b * Real.exp t)` and
+  also the entrance point of box `k + 1` moved by `φ t`, is `P' (snoc τ'' (b * Real.exp t),
+  (y, s), v')` for some `s ∈ closedBall 0 δ₁' ∩ H` and `‖v'‖ ≤ r'`. -/
 theorem IsSuccChart.exists_eq_negGradientFlow_snoc_of_mem_nhds
     {X Y W : Type*} [TopologicalSpace X] [TopologicalSpace Y] [NormedAddCommGroup W]
     [NormedSpace ℝ W] [FiniteDimensional ℝ W]
@@ -166,17 +172,13 @@ theorem IsSuccChart.exists_eq_negGradientFlow_snoc_of_mem_nhds
       ∀ v : (D.B k).unstable, ‖v - z‖ < ε₀ → P (τ, y, v) = (x₀, τ, p) → q.1 ∈ U →
       ∃ t, |t| < ε ∧ ∃ v'' : (D.B k).unstable, ‖v'' - v‖ < ε ∧
         P (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)), y, v'') =
-          (x₀, Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)),
-            Function.update p (Fin.last k)
-              ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2)) ∧
+          Chains.flowMove (negGradientFlow g hf) (Pi.single (k + 1) t)
+            ((x₀, τ, p) : Chains M (k + 1)) ∧
         ∃ s ∈ closedBall (0 : W) δ₁' ∩ H, ∃ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) r',
-          (x₀, (Fin.snoc (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)))
-              (b * Real.exp t) : Fin (k + 2) → ℝ),
-            (Fin.snoc (Function.update p (Fin.last k)
-                ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2))
-              (negGradientFlow g hf t q.1, q.2) : Fin (k + 2) → M × M)) =
-          P' (Fin.snoc (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)))
-              (b * Real.exp t), (y, s), v') := by
+          Chains.flowMove (negGradientFlow g hf) (Pi.single (k + 1) t)
+              ((x₀, Fin.snoc τ b, Fin.snoc p q) : Chains M (k + 2)) =
+            P' (Fin.snoc (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)))
+                (b * Real.exp t), (y, s), v') := by
   -- The move is asked for a closeness `ε₁ ≤ ε' / 2`, so that the new exit coordinate stays in
   -- the ball of radius `ε'` about `z` that `exists_eq_of_continues` needs.
   set ε₁ := min ε (ε' / 2)
@@ -198,8 +200,10 @@ theorem IsSuccChart.exists_eq_negGradientFlow_snoc_of_mem_nhds
   obtain ⟨t, ht, htH⟩ := hq
   obtain ⟨v'', hv'', hx', hP''⟩ := hmove hx hτk hb y hy v (hv.trans_le (min_le_left _ _)) hPx t
     (ht.trans_le (min_le_left _ _))
-  simp only [Chains.flowMove_single_snoc, Chains.flowMove_single_last] at hx' hP''
   refine ⟨t, ht.trans_le (min_le_right _ _), v'', hv''.trans_le (min_le_left _ _), hP'', ?_⟩
+  -- Write out the moved chains, to read off the parameters that `P'` is evaluated at.
+  rw [Chains.flowMove_single_snoc] at hx' ⊢
+  rw [Chains.flowMove_single_last] at hP''
   -- The moved chain continues `P (τ'', y, v'')` with `v''` near `z`, so it is a value of `P'`.
   have hv''z : v'' ∈ closedBall z ε' := by
     rw [mem_closedBall, dist_eq_norm]
@@ -305,12 +309,12 @@ for the step's exit graphs lies in `[0, τ₁] × A × closedBall 0 δ₁'`, wit
 `q.1 ∈ U`, and let `P (τ'', y'', v'') = (x₀'', τ'', p'')` with `τ'' ∈ [0, a'] ^ (k + 1)`,
 `τ'' k < a₀`, `y'' ∈ S`, `‖v'' - z‖ < ε₀` and the same last exit point as `p`. Then there are a
 time `|t| < ε` and `v'''` with `‖v''' - v''‖ < ε` such that, writing `τ'''` for `τ''` with the
-parameter of box `k` replaced by `τ'' k * Real.exp (-t)` and `p'''` for `p''` with the exit point
-of box `k` moved by the flow for the time `t`:
-* `P (τ''', y'', v''')` has the first point `x₀''` and the pieces `p'''`;
-* the chain with the first point `x₀''`, the parameters `snoc τ''' (b * Real.exp t)` and the
-  pieces `snoc p''' (φ t q.1, q.2)` is `P' (snoc τ''' (b * Real.exp t), (y'', s), v')` for some
-  `s ∈ closedBall 0 δ₁' ∩ H` and `‖v'‖ ≤ r'`. -/
+parameter of box `k` replaced by `τ'' k * Real.exp (-t)` and moving chains by
+`BoxChainData.Chains.flowMove φ (Pi.single (k + 1) t)`, `φ` the negative gradient flow:
+* `P (τ''', y'', v''')` is `(x₀'', τ'', p'')` moved;
+* `(x₀'', snoc τ'' b, snoc p'' q)` moved, whose parameters are `snoc τ''' (b * Real.exp t)`, is
+  `P' (snoc τ''' (b * Real.exp t), (y'', s), v')` for some `s ∈ closedBall 0 δ₁' ∩ H` and
+  `‖v'‖ ≤ r'`. -/
 theorem IsSuccChart.exists_eq_negGradientFlow_snoc_of_snd_last_eq
     {X Y W : Type*} [TopologicalSpace X] [TopologicalSpace Y] [NormedAddCommGroup W]
     [NormedSpace ℝ W] [FiniteDimensional ℝ W]
@@ -364,17 +368,13 @@ theorem IsSuccChart.exists_eq_negGradientFlow_snoc_of_snd_last_eq
       (p'' (Fin.last k)).2 = (p (Fin.last k)).2 →
       ∃ t, |t| < ε ∧ ∃ v''' : (D.B k).unstable, ‖v''' - v''‖ < ε ∧
         P (Function.update τ'' (Fin.last k) (τ'' (Fin.last k) * Real.exp (-t)), y'', v''') =
-          (x₀'', Function.update τ'' (Fin.last k) (τ'' (Fin.last k) * Real.exp (-t)),
-            Function.update p'' (Fin.last k)
-              ((p'' (Fin.last k)).1, negGradientFlow g hf t (p'' (Fin.last k)).2)) ∧
+          Chains.flowMove (negGradientFlow g hf) (Pi.single (k + 1) t)
+            ((x₀'', τ'', p'') : Chains M (k + 1)) ∧
         ∃ s ∈ closedBall (0 : W) δ₁' ∩ H, ∃ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) r',
-          (x₀'', (Fin.snoc (Function.update τ'' (Fin.last k)
-                (τ'' (Fin.last k) * Real.exp (-t))) (b * Real.exp t) : Fin (k + 2) → ℝ),
-            (Fin.snoc (Function.update p'' (Fin.last k)
-                ((p'' (Fin.last k)).1, negGradientFlow g hf t (p'' (Fin.last k)).2))
-              (negGradientFlow g hf t q.1, q.2) : Fin (k + 2) → M × M)) =
-          P' (Fin.snoc (Function.update τ'' (Fin.last k) (τ'' (Fin.last k) * Real.exp (-t)))
-              (b * Real.exp t), (y'', s), v') := by
+          Chains.flowMove (negGradientFlow g hf) (Pi.single (k + 1) t)
+              ((x₀'', Fin.snoc τ'' b, Fin.snoc p'' q) : Chains M (k + 2)) =
+            P' (Fin.snoc (Function.update τ'' (Fin.last k)
+                (τ'' (Fin.last k) * Real.exp (-t))) (b * Real.exp t), (y'', s), v') := by
   obtain ⟨ε₀, hε₀, a₀, ha₀, U, hU, hpartner⟩ :=
     hs.exists_eq_negGradientFlow_snoc_of_mem_nhds hP hE hdet hind hρ₂0 hρ₂ ha'0 ha' hΦ hΦk hρr
       hγr ha₁ hm hread hΦk₁ hread' hzr hε' hπ hx₁ hK hε

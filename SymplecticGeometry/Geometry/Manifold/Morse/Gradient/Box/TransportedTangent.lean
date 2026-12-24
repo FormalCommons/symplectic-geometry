@@ -149,11 +149,12 @@ theorem deriv_comp_readStable_negGradientFlow_ne_zero (B : NegGradientBoxChart g
   -- The slice coordinate is an affine map `Λ` of the chart value.
   set Λ : E →L[ℝ] ((B.transportedTangent B' T z).comap (LinearMap.inl ℝ _ _)) :=
     LinearMap.toContinuousLinearMap (Submodule.projectionOnto _ C hC) ∘L
-    B'.P.codRestrict (LinearMap.range (B'.P : E →ₗ[ℝ] E)) (LinearMap.mem_range_self _)
+    (ContinuousLinearMap.fst ℝ _ _ ∘L B'.rangeProdKerEquiv.symm.toContinuousLinearMap)
   have hψ_eq (x : M) : pr (B'.readStable x) =
       Λ (B'.q x) - Submodule.projectionOnto _ C hC ⟨_, hPT⟩ := by
-    simp only [hpr, map_sub, stableEquivRange_readStable, Λ, ContinuousLinearMap.comp_apply,
-      LinearMap.coe_toContinuousLinearMap']
+    simp only [hpr, map_sub, stableEquivRange_readStable_eq_fst, Λ,
+      ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap',
+      ContinuousLinearMap.coe_fst', ContinuousLinearEquiv.coe_coe]
     congr 2
   -- The velocity of the slice coordinate is `Λ u`, for the velocity `u` of the orbit read in `B'`.
   set u := deriv (fun t ↦ B'.q (φ t x₁)) 0
@@ -185,7 +186,7 @@ theorem deriv_comp_readStable_negGradientFlow_ne_zero (B : NegGradientBoxChart g
     simp only [Λ, ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap']
     convert Submodule.projectionOnto_apply_left hC ⟨⟨u, hmem⟩, hW⟩ using 2
     ext
-    simp [hPu]
+    simp [rangeProdKerEquiv_symm_apply, hPu]
   rw [hΛ.deriv, hΛu]
   simpa [Subtype.ext_iff] using hu0
 

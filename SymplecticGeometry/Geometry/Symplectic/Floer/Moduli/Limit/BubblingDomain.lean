@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.AttachTree.Lift
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Concat
+import SymplecticGeometry.Data.Set.UnionLift
 
 /-!
 # The domain of a bubbling limit: trees of spheres on a chain of cylinders
@@ -386,14 +387,19 @@ theorem ext_chainAttachTrees {u v : (chainAttachTrees Z T).punctured → M}
       v ((chain k).attachTreesInlPunctured (chainAttachPoints Z) (chainTrees Z T) y))
     (hr : ∀ x b, u (chainAttachTreesInrPunctured Z T x b) =
       v (chainAttachTreesInrPunctured Z T x b)) :
-    u = v := by
-  funext p
-  have hp := mem_univ p
-  rw [← range_attachTreesInlPunctured_union_iUnion_range_chainAttachTreesInrPunctured Z T] at hp
-  obtain ⟨y, rfl⟩ | hp := hp
-  · exact hl y
-  · obtain ⟨x, b, rfl⟩ := mem_iUnion.1 hp
-    exact hr x b
+    u = v :=
+  eq_of_iUnion_range_eq_univ
+    (X := fun i : Option ((i : Fin (k + 1)) × Z i) ↦
+      i.elim (chain k).punctured fun x ↦ GluedCurve (T x).data)
+    (e := fun
+      | none => (chain k).attachTreesInlPunctured (chainAttachPoints Z) (chainTrees Z T)
+      | some x => chainAttachTreesInrPunctured Z T x)
+    (by
+      rw [iUnion_option]
+      exact range_attachTreesInlPunctured_union_iUnion_range_chainAttachTreesInrPunctured Z T)
+    fun
+      | none, y => hl y
+      | some x, b => hr x b
 
 /-- The condition at the marks, for the trees in the order of the points of attachment. -/
 private theorem chainAttachTreesLift_aux
