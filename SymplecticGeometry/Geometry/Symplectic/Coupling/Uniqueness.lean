@@ -359,9 +359,9 @@ theorem mextDerivₗ_timeExtendIcc_prodIccHomotopyOperator_sub_apply_prodVectorF
     PrincipalBundle.mextDeriv_apply_rightFundamentalVectorField_prod
       (mpullback_smul_timeExtendIcc_prodIccHomotopyOperator_sub h₀ h₁), hAX]
   -- `erw`: the derivative is taken for the model of `P × ℝ` given by the product instances,
-  -- which `mfderiv_const` does not unify with syntactically
-  simp only [mvfderiv, neg_eq_zero]
-  erw [mfderiv_const, zero_apply]
+  -- which `mvfderiv_const` does not unify with syntactically
+  rw [neg_eq_zero]
+  erw [mvfderiv_const, zero_apply]
 
 /-- The cut-off Moser field on `P × ℝ` of two-forms `ω₀` and `ω₁` on `P × [a, b]` and a
 cutoff `ρ` on `ℝ × (P × ℝ)`: the field `SymplecticGeometry.moserField` of the family
