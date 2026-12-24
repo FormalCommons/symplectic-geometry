@@ -182,6 +182,14 @@ theorem attachedIndex_vertexEquiv (e : D.toTreeCurve.Iso D'.toTreeCurve) (v : D.
   rw [attachedIndex_eq_iff, ← vertexEquiv_attachedCylinder, ← cylinders_attachedIndex,
     vertexEquiv_cylinders]
 
+/-- An isomorphism of trajectory domains keeps the index of the cylinder to which the component of
+a point is attached, as a natural number (`attachedIndex_vertexEquiv`). -/
+theorem val_attachedIndex_fst_apply (e : D.toTreeCurve.Iso D'.toTreeCurve)
+    (z : Σ _ : D.V, OnePoint ℂ) :
+    (D'.attachedIndex (e z).1 : ℕ) = D.attachedIndex z.1 := by
+  rw [← AuxiliaryIso.coe_toIso, Iso.fst_apply, attachedIndex_vertexEquiv,
+    val_cylinderIndexEquiv_apply]
+
 /-- An isomorphism of trajectory domains carries the components that are cylinders exactly to the
 components that are cylinders. -/
 theorem vertexEquiv_mem_range_cylinders_iff (e : D.toTreeCurve.Iso D'.toTreeCurve) {v : D.V} :
