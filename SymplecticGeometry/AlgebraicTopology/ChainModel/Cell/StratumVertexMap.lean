@@ -78,8 +78,8 @@ namespace SymplecticGeometry
 
 namespace PLCell
 
-open AbstractSimplicialComplex OrderedTriangulation.Retriangulation PreAbstractSimplicialComplex
-  TauCeti
+open AbstractSimplicialComplex PreAbstractSimplicialComplex TauCeti
+open Geometry.SimplicialComplex (Vertex)
 
 variable {X : PLCell.{u}} (r : X.triangulation.Retriangulation) (s : X.Idx)
 
@@ -194,7 +194,7 @@ theorem map_stratumSimplicialMap_pseudomanifoldBoundary [DecidableEq (Vertex r.c
 /-- The relabelling `stratumSimplicialMap r s` keeps the points of the coordinate space: the
 comparison map of the complex of the simplices of `r` in the closed stratum of `s` is that of
 `r.complex` after the realization of the relabelling, read through
-`Retriangulation.Vertex.realizationHomeomorph`. -/
+`Geometry.SimplicialComplex.Vertex.realizationHomeomorph`. -/
 theorem realizationToAmbient_realizationHomeomorph_stratumSimplicialMap_realizationMap
     (y : Realization (r.complex.restrictConvexHull (X.stratumComplex s).space).vertexScheme) :
     r.complex.realizationToAmbient

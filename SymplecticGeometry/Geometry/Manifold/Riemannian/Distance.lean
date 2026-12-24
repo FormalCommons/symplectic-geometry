@@ -66,7 +66,7 @@ than in an annulus of an asymptotically Euclidean end.
 
 ## References
 
-* [M. P. do Carmo, *Riemannian Geometry*, Birkhäuser, 1992], Chapter 7, §2
+* [M. P. do Carmo, *Riemannian Geometry*, Birkhäuser, 1992][doCarmo1992], Chapter 7, §2
 -/
 
 public section
