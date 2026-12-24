@@ -18,7 +18,10 @@ shows that the closed simplex is the closure of the open one, and says when Tau 
 `AbstractSimplicialComplex.carrier` of a point, the face that its support is, lies in or equals
 a given face. It also names the polyhedron of a precomplex `M` in the realization, the set of
 points whose support is a face of `M`, shows that it grows with `M` and that the polyhedron of
-`K` itself is the whole realization.
+`K` itself is the whole realization. Conversely, nonnegative weights of total mass one whose
+support is a face of `K` are a point of the realization (`mem_realization_of_nonneg`); its proof
+is the step `hwmem` of Tau Ceti's `AbstractSimplicialComplex.exists_realization_orderedProd`,
+stated for any complex.
 
 ## Main results
 
@@ -26,6 +29,8 @@ points whose support is a face of `M`, shows that it grows with `M` and that the
   realization of `K`, the set of points whose support is a face of `M`.
 * `AbstractSimplicialComplex.realizationPolyhedron_mono`: for precomplexes `P ≤ Q`, the
   polyhedron of `P` lies in that of `Q`.
+* `AbstractSimplicialComplex.mem_realization_of_nonneg`: nonnegative weights of total mass one
+  supported on a face are a point of the realization.
 * `AbstractSimplicialComplex.closure_setOf_support_eq`: the closure of the set of points with
   support `σ` is the set of points with support in `σ`.
 
@@ -84,6 +89,14 @@ every point is a face of `K`. -/
 theorem realizationPolyhedron_self (K : AbstractSimplicialComplex ι) :
     realizationPolyhedron K K.toPreAbstractSimplicialComplex = univ :=
   eq_univ_of_forall (support_mem K)
+
+/-- Nonnegative barycentric weights of total mass one whose support is a face of `K` are a point
+of the realization of `K`. -/
+theorem mem_realization_of_nonneg {K : AbstractSimplicialComplex ι} {x : ι →₀ ℝ}
+    (hx : ∀ i, 0 ≤ x i) (hsum : x.sum (fun _ r => r) = 1) (hK : x.support ∈ K) :
+    x ∈ (standardGeometricComplex K).space :=
+  mem_realization_iff.mpr ⟨x.support, hK, by
+    simpa only [Finset.coe_image] using mem_standardSimplex_iff.mpr ⟨hx, hsum, subset_rfl⟩⟩
 
 /-- The carrier of a point `x` of the realization of `K` lies in a face `σ` exactly when the
 barycentric coordinates of `x` are supported in `σ`. -/
