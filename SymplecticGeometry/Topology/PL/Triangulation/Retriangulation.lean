@@ -205,9 +205,7 @@ theorem coe_e_symm_toOrderedTriangulation_e_apply (r : s.Retriangulation)
     (y : Realization r.toOrderedTriangulation.K) :
     ((s.e.symm (r.toOrderedTriangulation.e y)).val : s.ι → ℝ) =
       r.complex.realizationToAmbient (Vertex.realizationHomeomorph r.complex y) := by
-  conv_lhs => rw [← r.homeomorph.apply_symm_apply (r.toOrderedTriangulation.e y)]
-  rw [coe_e_symm_homeomorph_apply, ← realizationHomeomorph_toOrderedTriangulation_e_symm,
-    Homeomorph.symm_apply_apply]
+  rw [toOrderedTriangulation_e_apply, coe_e_symm_homeomorph_apply]
 
 /-- The vertices of the trivial retriangulation are ordered as the vertices of `s`: the order
 isomorphism from `s.ι` sending `v` to the standard basis vector `Pi.single v 1`. -/
