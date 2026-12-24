@@ -19,6 +19,7 @@ import SymplecticGeometry.LinearAlgebra.Complex.DominantLinearPart.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.CWModel
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.MorseBott
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Critical points of `log |s_k|²` and Lefschetz connectivity for uniformly transverse sequences
@@ -308,8 +309,7 @@ private theorem criticalHessian_add_criticalHessian_eq [I.Boundaryless]
         (mfderiv I 𝓘(ℝ, StdSpace ι) (D.chart k x) x w) := by
     rw [(D.chart k x).criticalHessian_apply_eq_fderiv_fderiv (by simp) hsrc hg hcrit, hfg, hx0]
   have hJv := D.mvfderiv_chart_apply_almostComplex hk x v
-  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
-  mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply] at hJv
+  rw [mvfderiv_eq_mfderiv_apply, mvfderiv_eq_mfderiv_apply] at hJv
   rw [hH, hH, ← hJv]
 
 
