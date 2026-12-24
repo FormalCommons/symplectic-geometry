@@ -331,6 +331,12 @@ theorem cylinderFaceIntervalIso_idxIso_apply_interval {t : X.Idx}
   (rfl)
 
 /-- The isomorphism from the face of `X.cylinder` at `interval s` to `(X.face s).cylinder` maps
+the greatest stratum to `⊤ × Δ¹`. -/
+theorem cylinderFaceIntervalIso_idxIso_top :
+    (cylinderFaceIntervalIso X s).idxIso ⊤ = (interval ⊤ : (X.face s).CylinderIdx) :=
+  cylinderFaceIntervalIso_idxIso_apply_interval le_rfl
+
+/-- The isomorphism from the face of `X.cylinder` at `interval s` to `(X.face s).cylinder` maps
 the stratum `t × {0}` to `t × {0}`. -/
 @[simp]
 theorem cylinderFaceIntervalIso_idxIso_apply_atZero {t : X.Idx}
