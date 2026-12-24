@@ -84,6 +84,8 @@ morphisms of MF-sets in `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.C
 
 * `SymplecticGeometry.MFSet.Generator.ext`: generators are equal when their indices agree and
   their maps agree through the isomorphism `eqToHom` of cells along that equality.
+* `SymplecticGeometry.MFSet.Generator.faceAt_top`: the face of a generator at the greatest stratum
+  of its cell is the generator.
 * `SymplecticGeometry.MFSet.intDifferential_intChainsLof`: the differential on the summand of a
   generator is the sum of the summands of its faces through their coefficients.
 * `SymplecticGeometry.MFSet.intChainsLof_eq_of_idx_eq`: the inclusions of the summands of two
@@ -186,6 +188,16 @@ theorem faceOrientationEquiv_def (i : Y.ι) (t : (Y.cell i).Idx) :
         ((Y.faceIso i t).orientationEquiv (Y.faceIso i t).idxIso.map_top) :=
   (rfl)
 
+/-- `SymplecticGeometry.MFSet.faceOrientationEquiv` evaluated: the inverse of the transport of
+orientations from the face of `Y.cell i` at `t`, then the transport of orientations along the face
+identification `Y.faceIso i t`. -/
+theorem faceOrientationEquiv_apply (i : Y.ι) (t : (Y.cell i).Idx)
+    (z : (Y.cell i).orientation t) :
+    Y.faceOrientationEquiv i t z = (Y.faceIso i t).orientationEquiv
+      (Y.faceIso i t).idxIso.map_top (((Y.cell i).faceOrientationEquiv t ⊤).symm z) := by
+  rw [faceOrientationEquiv_def]
+  exact LinearEquiv.trans_apply _
+
 /-- The **coefficient of the face** of `Y.cell i` at a stratum `s` of codimension one: the
 isomorphism from the orientation module of the greatest stratum of `Y.cell i` to that of
 `Y.cell (Y.faceIdx i s)` that is the incidence map `PLCell.incidence` from `⊤` to `s`, followed
@@ -244,6 +256,20 @@ theorem faceAt_map_apply {m n : ℕ} (g : Y.Generator X m) (t : (Y.cell g.idx).I
     (ht : (Y.cell g.idx).dim t = n) (x : Y.cell (Y.faceIdx g.idx t)) :
     (g.faceAt t ht).map x = g.map (inv (Y.faceIso g.idx t) x).val :=
   (rfl)
+
+/-- The face of a generator at the greatest stratum of its cell is the generator itself, by the
+first axiom of an MF-set (`SymplecticGeometry.MFSet.faceIso_top`). -/
+@[simp]
+theorem faceAt_top {n : ℕ} (g : Y.Generator X n) (ht : (Y.cell g.idx).dim ⊤ = n) :
+    g.faceAt ⊤ ht = g := by
+  -- `x` lies in the cell of `(g.faceAt ⊤ ht).idx`, which is `Y.faceIdx g.idx ⊤` by definition:
+  -- the rewrites are done for a point of the latter.
+  have h (y : Y.cell (Y.faceIdx g.idx ⊤)) : (inv (Y.faceIso g.idx ⊤) y).val =
+      ConcreteCategory.hom (eqToHom (congrArg Y.cell (Y.faceIdx_top g.idx))) y := by
+    rw [Y.faceIso_top, IsIso.inv_comp, inv_eqToHom, ConcreteCategory.comp_apply,
+      PLCell.inv_faceTopIso_apply_coe]
+  exact Generator.ext ((faceAt_idx g ⊤ ht).trans (Y.faceIdx_top g.idx)) fun x =>
+    (faceAt_map_apply g ⊤ ht x).trans (congrArg g.map (h x))
 
 /-- The **face** of a generator `g` of degree `n + 1` at a stratum `s` of codimension one of its
 cell: its face `SymplecticGeometry.MFSet.Generator.faceAt` at `s`, a generator of degree `n`. -/
@@ -307,6 +333,10 @@ theorem intChains_hom_ext {M : Type*} [AddCommGroup M] {n : ℕ}
   classical
   exact DirectSum.linearMap_ext ℤ fun g => by simpa [intChainsLof_def] using h g
 
+-- The differential sums over the strata of codimension one of a cell, here and in the section on
+-- chains with coefficients; this makes them a `Fintype`.
+attribute [local instance] PLCell.fintypeCodimOne
+
 section Differential
 
 variable (Y X) in
@@ -329,9 +359,6 @@ theorem intDifferential_intChainsLof {n : ℕ} (g : Y.Generator X (n + 1))
       ∑ᶠ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
         Y.intChainsLof (g.face s.val s.property) (Y.faceCoeff g.idx s.val s.property z) := by
   classical
-  -- The strata of a cell are finitely many, so the strata of codimension one form a finite type.
-  let := Fintype.ofFinite
-    {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1}
   rw [intDifferential, intChainsLof_def, DirectSum.toModule_lof, finsum_eq_sum_of_fintype,
     finsum_eq_sum_of_fintype, LinearMap.sum_apply]
   exact Finset.sum_congr rfl fun s _ => LinearMap.comp_apply ..
@@ -708,9 +735,6 @@ theorem chains_d_chainsLof {n : ℕ} (g : Y.Generator X (n + 1))
       ∑ᶠ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
         chainsLof R (g.face s.val s.property)
           ((Y.faceCoeff g.idx s.val s.property).toLinearMap.baseChange R x) := by
-  -- The strata of a cell are finitely many, so the strata of codimension one form a finite type.
-  let := Fintype.ofFinite
-    {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1}
   rw [finsum_eq_sum_of_fintype]
   -- Both sides are additive in `x`, so it suffices to compute them on `r ⊗ z`.
   induction x using TensorProduct.inductionOn with

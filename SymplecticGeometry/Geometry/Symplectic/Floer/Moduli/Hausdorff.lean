@@ -233,11 +233,8 @@ the extra marks `e i` kept. -/
 def restrictMarks (f : x ⟶ y) (hx : (x.markedDomain.reindex (markLabelEmbedding e)).IsStable)
     (hy : (y.markedDomain.reindex (markLabelEmbedding e)).IsStable) :
     x.restrictMarks e hx ⟶ y.restrictMarks e hy :=
-  ⟨⟨(f : x.Iso y).val.hom⟩, mem_isoSubgroupoid_arrows_iff.2 ⟨fun i ↦ by
-    -- `dsimp only` turns the marks of the marked pre-trajectories into those of the trajectories.
-    dsimp only
-    rw [marking_restrictMarks, marking_restrictMarks, Marking.point_reindex, Marking.point_reindex]
-    exact (keepsExtraMarks f).apply_marking_point_inr (e i)⟩⟩
+  ⟨⟨(f : x.Iso y).val.hom⟩,
+    mem_isoSubgroupoid_arrows_iff.2 ((keepsExtraMarks f).restrictMarks hx hy)⟩
 
 end MarkedTrajectory.Iso
 
