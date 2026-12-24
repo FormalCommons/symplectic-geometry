@@ -62,7 +62,8 @@ the classes of the cylinders translated by the classes of the spheres
 (`SymplecticGeometry.Floer.PreTrajectory.val_vsub_chain_cylinderClass`), so its area is the sum
 of their areas (`SymplecticGeometry.CylinderClass.area_chain`) and of the periods of `ω` on the
 classes of the spheres (`SymplecticGeometry.CylinderClass.area_vadd`), which are the energies of
-the spheres (`SymplecticGeometry.Floer.Trajectory.sphereEnergy_eq_neg_closedFormHomologyPeriod`).
+the spheres
+(`SymplecticGeometry.Floer.Trajectory.sphereEnergy_eq_neg_closedFormSingularHomologyPeriod`).
 The Hamiltonian terms telescope along the chain.
 
 The proof of `SymplecticGeometry.Floer.Trajectory.sphereEnergy_nonneg` follows that of Tau Ceti's
@@ -84,8 +85,8 @@ The proof of `SymplecticGeometry.Floer.Trajectory.sphereEnergy_nonneg` follows t
   pieces and the energy of a trajectory are nonnegative.
 * `SymplecticGeometry.Floer.Trajectory.sphereEnergy_eq_area`: the energy of a sphere is the area
   of its spherical class.
-* `SymplecticGeometry.Floer.Trajectory.sphereEnergy_eq_neg_closedFormHomologyPeriod`: the energy
-  of a sphere is minus the period of `ω` on its spherical class.
+* `SymplecticGeometry.Floer.Trajectory.sphereEnergy_eq_neg_closedFormSingularHomologyPeriod`: the
+  energy of a sphere is minus the period of `ω` on its spherical class.
 * `SymplecticGeometry.Floer.Trajectory.cylinderEnergy_eq_area_add_integral_sub_integral`: the
   energy identity of one cylinder of a trajectory.
 * `SymplecticGeometry.Floer.Trajectory.energy_eq_area_add_integral_sub_integral_sub_sum_integral`:
@@ -246,15 +247,15 @@ variable [I.Boundaryless] [CompactSpace M] [T2Space M] (hωc : ω ∈ closedForm
 include hωc in
 /-- **The energy of a sphere is the area of its class with the complex orientation.** On a closed
 manifold with a closed two-form `ω`, the energy of a sphere of a trajectory is minus the period
-`TauCeti.closedFormHomologyPeriod` of `ω` on its spherical class: the spherical class is a Hurewicz
-class, on which `ω` takes minus its integral over the sphere. -/
-theorem sphereEnergy_eq_neg_closedFormHomologyPeriod {v : x.domain.V}
+`TauCeti.closedFormSingularHomologyPeriod` of `ω` on its spherical class: the spherical class is a
+Hurewicz class, on which `ω` takes minus its integral over the sphere. -/
+theorem sphereEnergy_eq_neg_closedFormSingularHomologyPeriod {v : x.domain.V}
     (hv : v ∉ range x.domain.cylinders) :
     x.sphereEnergy hv =
-      -closedFormHomologyPeriod ⟨ω, hωc⟩ (sphericalClass (x.sphereMap hv)).val := by
+      -closedFormSingularHomologyPeriod ⟨ω, hωc⟩ (sphericalClass (x.sphereMap hv)).val := by
   have h := x.sphereEnergy_eq_area (SmoothForm.isSmoothForm_of_leInfty ω 1)
-    ((mem_closedForms I _).mp hωc) (area := -closedFormHomologyPeriod ⟨ω, hωc⟩)
-    (neg_closedFormHomologyPeriod_hurewiczIntHom ⟨ω, hωc⟩) hv
+    ((mem_closedForms I _).mp hωc) (area := -closedFormSingularHomologyPeriod ⟨ω, hωc⟩)
+    (neg_closedFormSingularHomologyPeriod_hurewiczIntHom ⟨ω, hωc⟩) hv
   exact h.trans (AddMonoidHom.neg_apply _ _)
 
 include hωc in
@@ -342,19 +343,12 @@ theorem energy_eq_area_add_integral_sub_integral_sub_sum_integral :
       CylinderClass.area_cast, CylinderClass.area_chain _ _ (fun j ↦ x.contMDiff_loop_coe j),
       ← hC, x.val_vsub_chain_cylinderClass, x.sum_attachedSphereClass]
     simp only [finsum_eq_sum_of_fintype, finsum_eq_dif, AddSubmonoidClass.coe_finsetSum]
-    -- `closedFormHomologyPeriod` is a homomorphism on `((singularChains ℤ).obj _).homology 2`,
-    -- while the spherical classes lie in `((singularHomologyFunctor _ 2).obj _).obj _`; the two
-    -- types agree only after unfolding the functor, so `rw` cannot match `map_neg`, `map_sum`
-    -- and `map_zero` here.
-    erw [map_neg, map_sum]
-    rw [← Finset.sum_neg_distrib]
+    rw [map_neg, map_sum, ← Finset.sum_neg_distrib]
     congr 1
     refine Finset.sum_congr rfl fun v _ ↦ ?_
     split_ifs with hv
-    · rw [ZeroMemClass.coe_zero]
-      erw [map_zero]
-      rw [neg_zero]
-    · rw [x.sphereEnergy_eq_neg_closedFormHomologyPeriod hωc hv]
+    · rw [ZeroMemClass.coe_zero, map_zero, neg_zero]
+    · rw [x.sphereEnergy_eq_neg_closedFormSingularHomologyPeriod hωc hv]
   rw [Finset.sum_sub_distrib] at htel
   rw [hβ, hy, hx, energy_def,
     Finset.sum_congr rfl fun i _ ↦ x.cylinderEnergy_eq_area_add_integral_sub_integral hωc i]
