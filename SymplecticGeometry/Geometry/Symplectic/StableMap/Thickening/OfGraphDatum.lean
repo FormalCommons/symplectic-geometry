@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Presen
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Family
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintHomeomorph
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintSection
 import SymplecticGeometry.Topology.Sets.VietorisTopology
 
 /-!
@@ -369,14 +370,7 @@ of charts with transitions. Let `y₀` be a presented map over `A` whose map mee
 
 Then there are an open set `O` of presented maps containing `y₀` and a map `s` from the presented
 maps over `A` to the zero set of the Kuranishi map of `δ`, continuous at `y₀`, such that for
-every `y ∈ O`, `s y` is the class of a thickened map `y.toThickenedMap …` over `{δ}`.
-
-Its marking, point of the base and isomorphism come from
-`PresentedMap.exists_transition_newMarkingIso` at `γ₀`; its image in the chart of `δ` is that of
-`y` in the chart of `γ₀`, read through the continuous map of the transition, so it depends
-continuously on `y`
-(`TopologicalSpace.Compacts.continuousAt_of_coe_eq_image_of_continuousWithinAt`), as in
-`thickened.continuousAt_extend`. -/
+every `y ∈ O`, `s y` is the class of a thickened map `y.toThickenedMap …` over `{δ}`. -/
 theorem exists_continuousAt_toThickenedMap
     (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
     {A : Finset (Datum I M g n)} (hA : ∀ α : A, α.val.perturbation = 0) (γ₀ : A)
@@ -453,15 +447,10 @@ theorem exists_continuousAt_toThickenedMap
   let Ψ : S → M × ((γ : ({δ} : Finset (Datum I M g n))) → γ.val.chart.X) := fun p ↦
     (p.val.2.1, (Homeomorph.piUnique fun γ : ({δ} : Finset (Datum I M g n)) ↦ γ.val.chart.X).symm
       (t.fibreMap ⟨(⟨⟨_, hpos _ p.property.1⟩, hOt _ p.property.1⟩, p.val.2.2 γ₀), p.property.2⟩))
-  have hΨ : Continuous Ψ := by
-    refine (continuous_fst.comp (continuous_snd.comp continuous_subtypeVal)).prodMk
-      ((Homeomorph.continuous _).comp ?_)
-    have h₁ : Continuous fun p : S ↦ p.val.1 := continuous_fst.comp continuous_subtypeVal
-    have h₂ := (((continuous_b γ₀).comp h₁).prodMk ((continuousOn_pi.mpr hζc).comp_continuous
-      h₁ fun p ↦ p.property.1)).subtype_mk fun p ↦ hpos _ p.property.1
-    exact t.continuous_fibreMap.comp (((h₂.subtype_mk fun p ↦ hOt _ p.property.1).prodMk
-      ((continuous_apply γ₀).comp (continuous_snd.comp (continuous_snd.comp
-        continuous_subtypeVal)))).subtype_mk fun p ↦ p.property.2)
+  have hΨ : Continuous Ψ :=
+    (continuous_fst.comp (continuous_snd.comp continuous_subtypeVal)).prodMk
+      ((Homeomorph.continuous _).comp (thickened.continuous_fibreMap_b_toPresented γ₀ t
+        (continuous_b γ₀) (continuousOn_pi.mpr hζc) hpos hOt))
   let Ψ' (y : PresentedMap Jfam β A) (q : M × ((a : A) → a.val.chart.X)) :
       M × ((γ : ({δ} : Finset (Datum I M g n))) → γ.val.chart.X) :=
     if hp : (y, q) ∈ S then Ψ ⟨(y, q), hp⟩ else
