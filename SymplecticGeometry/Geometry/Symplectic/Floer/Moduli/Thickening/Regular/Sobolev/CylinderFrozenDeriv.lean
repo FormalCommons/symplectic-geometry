@@ -100,10 +100,7 @@ theorem cylinderFrozenField_apply (e : ∀ α : A, α.val.2.E) (y : M) :
         (σ.J ((x.flowLine i).curve z.1)).toEndomorphism y
           ((∑ α : A, α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) (e α)
             (x.φ α) (fun _ ↦ y) i z) (0, 1)) := by
-  simp only [cylinderFrozenField, LinearMap.pi_apply, LinearMap.add_apply, LinearMap.coe_comp,
-    LinearMap.coe_sum, LinearMap.coe_proj, Function.comp_apply, Finset.sum_apply, Function.eval,
-    ThickeningDatum.cylinderPerturbationLinearMap_apply, map_sum, LinearMap.applyₗ_apply_apply,
-    ContinuousLinearMap.coe_coe]
+  simp [cylinderFrozenField]
 
 /-- **The frozen perturbation field on a cylinder is smooth**, as a section of the tangent
 bundle of `M`. -/
