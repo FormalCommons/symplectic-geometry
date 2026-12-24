@@ -86,20 +86,10 @@ theorem chainLevelPoints_mem_chainOrbits_replaceEnds (hΦ : D.ReadsFlow)
         D.chainOrbits (D.replaceEnds bs be c) ∧
       f (D.chainLevelPoints c lv (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i) =
         lv i := by
-  have hcrit₁ : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit 0
-  have hcritₙ : D.c (n + 1) ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit (Fin.last n)
-  -- The chain with replaced ends meets the level, inside the orbits of `c`.
-  obtain ⟨m, hm, hfm⟩ := D.exists_mem_chainOrbits_apply_eq
-    (D.followsFlow_replaceEnds (D.followsFlow_of_mem_pieceChains hc) hcrit₁ bs be)
-    (fun j ↦ hcrit j)
-    (D.exists_negGradientFlow_eq_or_mem_replaceEnds hΦ hcrit₁ hcritₙ hrun.exists_mem_segmentPieces
-      hrun.mem_stableSet_unstableSet hrun.param_zero_eq_zero hrun.param_last_eq_zero)
-    (D.fst_replaceEnds_mem_unstableSet hcrit₁ be hrun.fst_mem_unstableSet)
-    (D.chainEnd_replaceEnds_mem_stableSet hcritₙ bs hrun.exit_last_mem_stableSet)
-    (Ioo_subset_Icc_self i.property) hi
   obtain ⟨hmem, hfw⟩ := D.chainLevelPoints_spec (a := f (cond be (D.c (n + 1)) ye))
     (b := f (cond bs (D.c 1) xs)) (i := i)
-    ⟨m, D.chainOrbits_replaceEnds_subset hcrit₁ hcritₙ bs be c hm, hfm⟩
+    (D.exists_mem_chainOrbits_apply_eq_of_mem_pieceChains hΦ hc hcrit hrun
+      (Ioo_subset_Icc_self i.property) hi)
   exact ⟨D.mem_chainOrbits_replaceEnds_of_mem_pieceChains hc
     hrun.entrance_zero_mem_stableSet hrun.exit_last_mem_unstableSet hmem
     (by rw [hfw]; exact i.property), hfw⟩
