@@ -52,6 +52,8 @@ the two ways of currying agree up to the associator of `A`.
   two ways of writing an object as a triple tensor product, by morphisms that agree up to the
   associator, precomposition followed by currying twice gives the same morphism of sheaves, as
   `MonoidalClosed.pre_app_comp_ihomCurry_comp_ihom_map_eq` says on sections.
+* `CategoryTheory.Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom`: the twist along
+  `MonoidalClosed.internalHom.mapIso e.op`, for an isomorphism `e`, is precomposition with `e`.
 -/
 
 public section
@@ -252,6 +254,14 @@ theorem sheafCompose_map_pre_app_comp_sheafComposeIhomTensorIso_hom_app_eq
           ((sheafCompose J (ihom x₁)).obj G) := by
   refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_))
   simpa using pre_app_comp_ihomCurry_comp_ihom_map_eq fIK κ fJK fIJ h (G.obj.obj U)
+
+/-- For an isomorphism `e : x₁ ≅ y`, the twist of sheaves along the isomorphism
+`MonoidalClosed.internalHom.mapIso e.op : ihom y ≅ ihom x₁` is precomposition with `e`: its
+forward map is `sheafCompose_map J (pre e.hom)`. -/
+theorem sheafComposeMapIso_internalHom_mapIso_op_hom (e : x₁ ≅ y) :
+    (sheafComposeMapIso J (G := ihom y) (G' := ihom x₁) (internalHom.mapIso e.op)).hom =
+      sheafCompose_map J (pre e.hom) :=
+  (rfl)
 
 end Pre
 

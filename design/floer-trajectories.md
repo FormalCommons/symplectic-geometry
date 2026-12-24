@@ -1196,9 +1196,13 @@ in *The comparison with weighted Sobolev spaces*, below.
   `σ.flowLineHamiltonian` along it is
   `JHSimplex.contDiffOn_almostComplexInChartAt_uncurry_cylinderJ` and
   `JHSimplex.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt`.
-  The decay of its derivative in `τ` as `s → ±∞`, and the constancy of
-  `σ.J` and `σ.flowLineHamiltonian` along it for `|s|` large, are in
-  `Simplex/FlowLineVariation.lean`.
+  The decay of its derivative in `τ` as `s → ±∞` is in
+  `Simplex/FlowLineVariation.lean`. That the derivatives of `σ.J` and of
+  the Hamiltonian vector field along the flow lines vanish for `|s|`
+  large, in every direction of the simplex and with no vertex fixed, is
+  `JHSimplex.eventually_flowStructureDeriv_eq_zero_atTop` and
+  `JHSimplex.eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atTop`,
+  with their versions at `-∞`.
 - **The linearized operator.** For unfoldings
   `w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)` and a variation `v`
   (`Regular/Linearization.lean`):
@@ -1356,8 +1360,7 @@ Issues of the regular locus, in build order:
    `ThickenedMap.markDisplacement` for a point of `M`; every use
    updated.
 2. `Simplex/FlowLineVariation.lean`: families of flow lines with fixed
-   vertices, the decay of their derivative, and the
-   Floer data along them. Needs nothing new.
+   vertices and the decay of their derivative. Needs nothing new.
 3. `Regular/Variation.lean`: `Variation`, the variation `ξ`, its decay,
    and the constant variation. Waits for 2.
 4. `Trajectory/Transverse.lean` and `Regular/MarkTerm.lean`:
@@ -1573,12 +1576,13 @@ solutions of the linear equation.
   `t`; for `R ≤ |z.1|` the frame is unitary for `ω` and the structure
   compatible, so `‖(Φ z).inverse v‖` is the length of `v` in the metric
   $\omega(\cdot,J\cdot)$, and the part from the flow line vanishes for
-  `|s|` large, since the structure and the Hamiltonian are constant there
-  along the families of `Simplex/FlowLineVariation.lean`
-  (`Variation.eventually_cylinderStructureTerm_eq_zero_atTop` and
-  `_atBot`), while the frozen-field and mark parts decay, or vanish,
-  with the perturbation forms near the punctures; the docstring says
-  which.
+  `|s|` large as a linear map, in every direction
+  (`ThickenedTrajectory.eventually_cylinderStructureL_eq_zero_atTop` and
+  `_atBot`, from `JHSimplex.eventually_flowStructureDeriv_eq_zero_atTop`,
+  `JHSimplex.eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atTop`
+  and their versions at `-∞`), while the frozen-field and mark parts
+  decay, or vanish, with the perturbation forms near the punctures; the
+  docstring says which.
 - `Decay.lean`: linear exponential decay in a frame. If `ζ` is smooth,
   tends to zero at `+∞` uniformly in `t`, and the operator of
   `frameCoeff Φ` on `ζ` is at most `C exp (-λ s)`, then for every

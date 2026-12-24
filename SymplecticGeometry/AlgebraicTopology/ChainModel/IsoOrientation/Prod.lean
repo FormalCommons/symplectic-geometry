@@ -281,7 +281,7 @@ theorem Iso.orientationEquiv_prod_orientationProd_tmul (f : X ⟶ X') (g : Y ⟶
     orientationEquivSingularHomology_orientationProd_tmul,
     orientationEquivSingularHomology_orientationEquiv f hs hdX rfl,
     orientationEquivSingularHomology_orientationEquiv g ht hdY rfl]
-  simp only [TopPair.singularHomologyCongrDegreeIso_inv, eqToHom_refl, ModuleCat.hom_id,
+  simp only [TopPair.singularHomologyCongrDegreeIso_refl, Iso.refl_inv, ModuleCat.hom_id,
     LinearMap.id_apply]
   -- The degrees of the strata of `X`, `Y` and of `X'`, `Y'` agree only propositionally:
   -- generalize those of `X'` and `Y'`, then compare the two sides in a common degree.
@@ -331,7 +331,7 @@ theorem Iso.orientationEquiv_prod_orientationProd_tmul (f : X ⟶ X') (g : Y ⟶
                   (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) hq).hom.hom
                 (Y.orientationEquivSingularHomology t y)))) := by
     rintro _ _ _ rfl rfl rfl _
-    simp only [TopPair.singularHomologyCongrDegreeIso_hom, eqToHom_refl, ModuleCat.hom_id,
+    simp only [TopPair.singularHomologyCongrDegreeIso_refl, Iso.refl_hom, ModuleCat.hom_id,
       LinearMap.id_apply]
     have hmor := ConcreteCategory.congr_hom
       (Iso.singularHomologyCrossRelPair_closedStratumPairHom_prod f g hs ht)
