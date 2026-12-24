@@ -680,9 +680,8 @@ theorem exists_transition_newMarkingIso
           (e : α.val.chart.fibreWithMarks (x₀.presentation α).b _ h₀ ⟶ δ.chart.fibre b'₀)
           (t : α.val.chart.Transition δ.chart (x₀.presentation α).b _ h₀ b'₀ e),
           (∀ z, e.toIso (x₀.newMarkingIso α h₀ z) = ψ₀ z) ∧
-          (∀ z, (δ.chart.fibreHomeomorph (t.base ⟨_, t.center_mem⟩)
-              (Quotient.mk _ ((t.iso ⟨_, t.center_mem⟩).toIso (x₀.newMarkingIso α h₀ z))) :
-                δ.chart.X) = δ.chart.fibreHomeomorph b'₀ (Quotient.mk _ (ψ₀ z))) ∧
+          (∀ z, δ.chart.pointOf (t.iso ⟨_, t.center_mem⟩) (x₀.newMarkingIso α h₀ z) =
+            δ.chart.pointOf ψ₀ z) ∧
           ∃ b : PresentedMap Jfam β A → δ.chart.B, ContinuousOn b O ∧ b x₀ = b'₀ ∧
             (∀ x ∈ O, IsTransverse x.curve.marking x.u δ.divisor ∧
               (∀ z, x.u z ∈ δ.divisor.carrier ↔
@@ -728,7 +727,7 @@ theorem exists_transition_newMarkingIso
   refine ⟨O', t.isOpen_setOf_mem_O hO hF hpos, hx₀O', ζ, fun k ↦ (hζc k).mono
     (fun _ hx ↦ hx.1), hζ₀, h₀, _, t, heφ, fun z ↦ ?_, b, ?_, ?_, fun x hx ↦
     ⟨(hζ x hx.1).2.2.1, (hζ x hx.1).2.2.2, hpos x hx.1, hx.2, (hbx x hx).symm⟩⟩
-  · rw [t.fibreHomeomorph_iso_center, heφ]
+  · rw [t.pointOf_iso_center, CurveChart.pointOf_trans, AuxiliaryIso.symm_apply_apply]
   · exact (t.continuous_base.comp (((hF.mono fun _ (hx : _ ∈ O') ↦ hx.1).domRestrict.subtype_mk
       _).subtype_mk _)).continuousOn_extend_subtypeVal _
   · rw [hbx x₀ hx₀O']

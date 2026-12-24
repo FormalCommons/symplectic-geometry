@@ -9,7 +9,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.MeasureTheory.Integral.Bochner.Set
-import TauCeti.MeasureTheory.Integral.EnergyConcentration
+import SymplecticGeometry.MeasureTheory.Integral.PuncturedBall
 import TauCeti.MeasureTheory.Measure.Lebesgue.Complex
 import TauCeti.Topology.Algebra.Order.Field
 
@@ -42,7 +42,7 @@ rescaling (`cₖ = 0`, `κₖ = 1`) and the root level of a bubble tree.
 ## Proof
 
 The integral of `f` over small punctured balls about `z` tends to `0`
-(`TauCeti.tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero`). Since
+(`MeasureTheory.IntegrableAtFilter.tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero`). Since
 `|(cₖ + κₖ sₖ) - (cₖ + κₖ z)| = κₖ |sₖ - z|`, the outer collar lies in the difference of the balls
 of radii `2 r κₖ` and `r κₖ / 8` about `cₖ + κₖ z` once `|sₖ - z| < r / 8`, and the annulus lies
 in the ball of radius `3 ρ κₖ` about `cₖ + κₖ z` minus `B_{κₖ εₖ}(cₖ + κₖ sₖ)` once
@@ -95,12 +95,9 @@ theorem eventually_setIntegral_annulus_lt_of_tendsto_setIntegral_ball
           ‖w - equivRealProdCLM.symm (c k + κ k • s k)‖ ≤ 3 * (r * κ k) / 2},
         g k (equivRealProdCLM w) < η := by
   intro η hη
-  obtain ⟨t, ht, hft⟩ := hf
-  obtain ⟨r₀, hr₀, hsub⟩ := Metric.mem_nhds_iff.1 ht
   -- The integral of `f` over small punctured balls about `z` is small, and the integrals of
   -- the `gₖ` over the balls of radii `2 r κₖ` and `r κₖ / 8` about `cₖ + κₖ z` converge.
-  have hL := tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero hr₀
-    (hft.mono_set (sdiff_subset.trans hsub))
+  have hL := hf.tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero
   have h2 := tendsto_const_mul_nhdsGT_zero (two_pos : (0 : ℝ) < 2)
   have h8 := tendsto_const_mul_nhdsGT_zero (by norm_num : (0 : ℝ) < 8⁻¹)
   filter_upwards [self_mem_nhdsWithin, h2.eventually hm, h8.eventually hm, h2.eventually hloc,
@@ -149,12 +146,9 @@ theorem eventually_setIntegral_annulus_lt_of_setIntegral_ball_eq
       ∫ w in {w : ℂ | 2 * (κ k * ε k) ≤ ‖w - equivRealProdCLM.symm (c k + κ k • s k)‖ ∧
           ‖w - equivRealProdCLM.symm (c k + κ k • s k)‖ ≤ 2 * (ρ * κ k)},
         g k (equivRealProdCLM w) < δ := by
-  obtain ⟨t, ht, hft⟩ := hf
-  obtain ⟨r₀, hr₀, hsub⟩ := Metric.mem_nhds_iff.1 ht
   -- The integrals of the `gₖ` over the balls of radius `3 ρ κₖ` about `cₖ + κₖ z` converge to
   -- `m` plus an integral of `f` that is small for small `ρ`.
-  have hL := tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero hr₀
-    (hft.mono_set (sdiff_subset.trans hsub))
+  have hL := hf.tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero
   have h3 := tendsto_const_mul_nhdsGT_zero (three_pos : (0 : ℝ) < 3)
   filter_upwards [self_mem_nhdsWithin, h3.eventually hm, h3.eventually hloc,
     (hL.comp h3).eventually (Iio_mem_nhds (sub_pos.2 hηδ))]
