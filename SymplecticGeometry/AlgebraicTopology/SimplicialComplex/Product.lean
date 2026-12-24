@@ -262,7 +262,6 @@ variable {α β : Type*} [LinearOrder α] [LinearOrder β]
 /-- The ordered (staircase) product `K.orderedProd L`, with its vertices relabelled through
 `toLex`, so that its vertex type `α ×ₗ β` is linearly ordered. On each face the lexicographic
 order agrees with the coordinatewise one. -/
-@[expose]
 def orderedProdLex (K : AbstractSimplicialComplex α) (L : AbstractSimplicialComplex β) :
     AbstractSimplicialComplex (α ×ₗ β) :=
   (K.orderedProd L).mapEquiv toLex

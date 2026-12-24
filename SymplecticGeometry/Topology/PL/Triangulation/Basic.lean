@@ -1100,9 +1100,8 @@ theorem vertexScheme_toPreAbstractSimplicialComplex [DecidableEq (Vertex L)] :
       L.vertexScheme.toPreAbstractSimplicialComplex.map (equivVertices L).symm := by
   -- The definition relabels with classical decidable equality; any other instance gives the
   -- same family of faces.
-  rw [vertexScheme_def, @AbstractSimplicialComplex.toPreAbstractSimplicialComplex_mapEquiv _ _
-    (fun _ _ => Classical.propDecidable _)]
-  congr!
+  rw [vertexScheme_def]
+  convert AbstractSimplicialComplex.toPreAbstractSimplicialComplex_mapEquiv _ _
 
 variable {L} in
 /-- A finite set of vertices of `L` is a face of the vertex scheme on `Vertex L` exactly when its
@@ -1139,20 +1138,18 @@ theorem coe_toVertexScheme : ⇑(toVertexScheme L) = equivVertices L :=
 open Classical in
 /-- The homeomorphism between the realization of the vertex scheme on `Vertex L` and that of Tau
 Ceti's vertex scheme of `L`, which relabels barycentric coordinates along `equivVertices`
-(`Retriangulation.Vertex.realizationHomeomorph_apply_val`): the inverse of
+(`Retriangulation.Vertex.realizationHomeomorph_apply_val`): the identification along
+`Retriangulation.Vertex.vertexScheme_def`, then the inverse of
 `AbstractSimplicialComplex.realizationMapEquiv` along the inverse relabelling. -/
 noncomputable def realizationHomeomorph :
     Realization (vertexScheme L) ≃ₜ Realization L.vertexScheme :=
-  (L.vertexScheme.realizationMapEquiv (equivVertices L).symm).symm
+  (AbstractSimplicialComplex.realizationCongr (vertexScheme_def L)).trans
+    (L.vertexScheme.realizationMapEquiv (equivVertices L).symm).symm
 
 @[simp]
 theorem realizationHomeomorph_apply_val (y : Realization (vertexScheme L)) :
     (realizationHomeomorph L y).val = Finsupp.mapDomain (equivVertices L) y.val := by
-  classical
-  rw [← Equiv.symm_symm (equivVertices L), ← Finsupp.comapDomain_equiv]
-  -- `vertexScheme L` is the image complex `L.vertexScheme.mapEquiv (equivVertices L).symm` by
-  -- definition, which the coordinate lemma of `realizationMapEquiv` needs to see.
-  exact AbstractSimplicialComplex.realizationMapEquiv_symm_apply_val _ _ y
+  simp [realizationHomeomorph]
 
 open Classical in
 /-- `realizationHomeomorph` is the realization of the simplicial map `toVertexScheme`. -/
