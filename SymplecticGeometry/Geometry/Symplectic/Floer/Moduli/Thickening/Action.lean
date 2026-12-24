@@ -54,11 +54,10 @@ The perturbed equations still hold, since the perturbation terms do not change: 
   (`ThickenedTrajectory.isStable_smul_iff`).
 
 The construction follows the action of the groups of the data on thickened stable maps,
-`SymplecticGeometry.StableMap.ThickenedMap.smulHom`,
-`SymplecticGeometry.StableMap.ThickenedMap.oneSmulHom`,
-`SymplecticGeometry.StableMap.ThickenedMap.mulSmulHom` and
+`SymplecticGeometry.StableMap.ThickenedMap.smulHom` and
 `SymplecticGeometry.StableMap.ThickenedMap.homOfSmulHom`, whose proofs these follow; there the
-group acts through the isomorphisms `φ α`, here it relabels the marks.
+group acts through the isomorphisms `φ α`, here it relabels the marks. There the action on
+thickened maps is a `MulAction`, so its laws need no arrows like `oneSmulHom` and `mulSmulHom`.
 
 ## References
 
