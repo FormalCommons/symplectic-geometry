@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import TauCeti.Topology.Algebra.Module.Determinant
 import TauCeti.Geometry.Manifold.Orientation.Pullback
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Orientation-preserving maps between a manifold and its model space
@@ -67,7 +68,7 @@ theorem isOrientationPreservingAt_of_det_fderiv_pos (o : Manifold.Orientation �
     {f : E → E} {v : E} (hdet : 0 < (fderiv ℝ f v).det) : IsOrientationPreservingAt o o f v := by
   let D : E ≃L[ℝ] E := (fderiv ℝ f v).toContinuousLinearEquivOfDetNeZero hdet.ne'
   refine (isOrientationPreservingAt_iff_of_coe_eq o o _ v D ?_).mpr ?_
-  · rw [mfderiv_eq_fderiv]
+  · rw [mfderiv_eq_fderiv']
     exact (fderiv ℝ f v).coe_toContinuousLinearEquivOfDetNeZero hdet.ne'
   · rw [orientationAt_eq_orientationAt o (f v) v]
     exact (_root_.Orientation.map_eq_iff_det_pos _ _ o.card_eq).mpr hdet
