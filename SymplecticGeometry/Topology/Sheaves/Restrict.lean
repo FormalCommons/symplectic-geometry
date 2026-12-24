@@ -17,6 +17,7 @@ public import SymplecticGeometry.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Sheaves.PullbackComp
 public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 public import SymplecticGeometry.Topology.Sheaves.Stalks
+import SymplecticGeometry.CategoryTheory.Adjunction.Unique
 import SymplecticGeometry.CategoryTheory.Sites.Sheaf
 
 /-!
@@ -116,6 +117,11 @@ isomorphisms together.
 * `TopologicalSpace.Opens.pullbackCompSheafRestrictIsoRestrictPreimage`: for a continuous map
   `f : X ⟶ Y` and an open `V ⊆ Y`, the pullback along `f` followed by restriction to `f⁻¹(V)` is
   isomorphic to restriction to `V` followed by the pullback along `f⁻¹(V) → V`.
+* `TopologicalSpace.Opens.sheafPullbackIso_inv_app_eq_sheafRestrict_map_unit_comp`: the
+  component at `F` of the inverse of Tau Ceti's `CategoryTheory.Adjunction.sheafPullbackIso`,
+  which compares the two left adjoints of `ι_*`, is the restriction to `U` of the unit
+  `F ⟶ ι_* ι^* F` of the pullback, followed by `sheafRestrictPushforwardIso`; so that composite is
+  natural in `F` (`sheafRestrict_map_unit_comp_sheafRestrictPushforwardIso_hom_naturality`).
 * `TopologicalSpace.Opens.constantSheafCompSheafRestrictIso`: restricting a constant sheaf on `X`
   to `U` gives the constant sheaf on `U` with the same value, naturally in the value.
 * `TopologicalSpace.Opens.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map`: a morphism of sheaves
@@ -606,7 +612,7 @@ lemma sheafRestrictPushforwardIsoPushforwardInclusion_hom_naturality
         (TopCat.Sheaf.pushforward A
           (TopCat.ofHom (ContinuousMap.inclusion h) :
             TopCat.of U ⟶ TopCat.of V)).map g :=
-  (V.pushforwardCompSheafRestrictIso A).hom.naturality
+  V.sheafRestrictPushforwardIso_hom_naturality
     ((TopCat.Sheaf.pushforward A
       (TopCat.ofHom (ContinuousMap.inclusion h) :
         TopCat.of U ⟶ TopCat.of V)).map g)
@@ -739,6 +745,40 @@ theorem pullbackCompSheafRestrictIsoRestrictPreimage_def (V : Opens Y) :
       (g := V.ofHomVal) rfl).symm ≪≫
         Functor.isoWhiskerRight (V.isOpenEmbedding_ofHomVal.sheafPullbackIso C) _ :=
   (rfl)
+
+/-- For the inclusion `ι : U → X` of an open subset, the component at `F` of the inverse of Tau
+Ceti's `CategoryTheory.Adjunction.sheafPullbackIso` for the adjunction `IsOpenMap.adjunction` of
+`ι`, the isomorphism `ι^* F ≅ F|_U` between the two left adjoints of `ι_*`, is the restriction to
+`U` of the unit `F ⟶ ι_* ι^* F` of the pullback, followed by the isomorphism
+`(ι_* ι^* F)|_U ≅ ι^* F` of `sheafRestrictPushforwardIso`. -/
+theorem sheafPullbackIso_inv_app_eq_sheafRestrict_map_unit_comp (F : X.Sheaf C) :
+    (U.isOpenEmbedding_ofHomVal.isOpenMap.adjunction.sheafPullbackIso C _ _).inv.app F =
+      U.sheafRestrict.map ((TopCat.Sheaf.pullbackPushforwardAdjunction C U.ofHomVal).unit.app F) ≫
+        (U.sheafRestrictPushforwardIso ((TopCat.Sheaf.pullback C U.ofHomVal).obj F)).hom := by
+  rw [Adjunction.sheafPullbackIso_eq_leftAdjointUniq, Adjunction.leftAdjointUniq_inv_app,
+    ← sheafRestrictPushforwardAdjunction_counit_app]
+  exact (Adjunction.map_unit_app_comp_counit_app_eq_leftAdjointUniq_hom_app
+    (U.sheafRestrictPushforwardAdjunction C)
+    (TopCat.Sheaf.pullbackPushforwardAdjunction C U.ofHomVal) F).symm
+
+/-- For the inclusion `ι : U → X` of an open subset, the restriction to `U` of the unit
+`F ⟶ ι_* ι^* F` of the pullback, followed by the isomorphism `(ι_* ι^* F)|_U ≅ ι^* F` of
+`sheafRestrictPushforwardIso`, is natural in the sheaf `F`, being the component at `F` of the
+inverse of `CategoryTheory.Adjunction.sheafPullbackIso`. -/
+@[reassoc]
+theorem sheafRestrict_map_unit_comp_sheafRestrictPushforwardIso_hom_naturality
+    {F F' : X.Sheaf C} (φ : F ⟶ F') :
+    U.sheafRestrict.map φ ≫
+        U.sheafRestrict.map
+          ((TopCat.Sheaf.pullbackPushforwardAdjunction C U.ofHomVal).unit.app F') ≫
+        (U.sheafRestrictPushforwardIso ((TopCat.Sheaf.pullback C U.ofHomVal).obj F')).hom =
+      (U.sheafRestrict.map
+          ((TopCat.Sheaf.pullbackPushforwardAdjunction C U.ofHomVal).unit.app F) ≫
+        (U.sheafRestrictPushforwardIso ((TopCat.Sheaf.pullback C U.ofHomVal).obj F)).hom) ≫
+        (TopCat.Sheaf.pullback C U.ofHomVal).map φ := by
+  rw [← sheafPullbackIso_inv_app_eq_sheafRestrict_map_unit_comp,
+    ← sheafPullbackIso_inv_app_eq_sheafRestrict_map_unit_comp]
+  exact (U.isOpenEmbedding_ofHomVal.isOpenMap.adjunction.sheafPullbackIso C _ _).inv.naturality φ
 
 end Pullback
 

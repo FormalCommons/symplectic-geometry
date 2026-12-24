@@ -46,9 +46,13 @@ The isomorphism is natural in the equivariant sheaf: an equivariant morphism `φ
 maps of invariant pushforwards (`EquivariantStructure.invariantPushforwardMap`), along `q` for `φ`
 and along `q_U` for its restriction `i^* φ` (equivariant by `EquivariantStructure.IsHom.restrict`),
 and the isomorphism intertwines the restriction to `U` of the first with the second. Before the
-lift, this is the naturality of `pushforwardCompSheafRestrictIsoRestrictPreimage`, of
-`TopologicalSpace.Opens.sheafRestrictPushforwardIso` and of the unit of `i^* ⊣ i_*`; the lift then
-follows since the inclusion of the invariant sections is a monomorphism.
+lift, this is the naturality of `pushforwardCompSheafRestrictIsoRestrictPreimage` and of the
+restriction to `q⁻¹ U` of the unit of `i^* ⊣ i_*` followed by
+`TopologicalSpace.Opens.sheafRestrictPushforwardIso`, which is the component at `F` of the inverse
+of Tau Ceti's isomorphism `CategoryTheory.Adjunction.sheafPullbackIso` between the two left
+adjoints of `i_*`
+(`TopologicalSpace.Opens.sheafPullbackIso_inv_app_eq_sheafRestrict_map_unit_comp`); the lift
+then follows since the inclusion of the invariant sections is a monomorphism.
 
 The construction and the proofs follow those of
 `SymplecticGeometry.EquivariantStructure.invariantPushforwardPullbackCompIso`, and the proofs of
@@ -448,15 +452,9 @@ theorem sheafRestrictInvariantPushforwardToPushforward_comp_pushforward_map {φ 
   refine whisker_eq _ ?_
   refine ((Functor.map_comp _ _ _).symm.trans ?_).trans (Functor.map_comp _ _ _)
   refine congrArg _ ?_
-  -- the naturality of `sheafRestrictPushforwardIso` and of the unit of the inclusion
-  refine (Category.assoc _ _ _).trans ?_
-  refine (whisker_eq _ (((Opens.map q).obj U).sheafRestrictPushforwardIso_hom_naturality
-    _).symm).trans ?_
-  refine (Category.assoc _ _ _).symm.trans ?_
-  refine (eq_whisker (Functor.map_comp _ _ _).symm _).trans ?_
-  refine (eq_whisker (congrArg _ ((Sheaf.pullbackPushforwardAdjunction _
-    ((Opens.map q).obj U).ofHomVal).unit.naturality φ).symm) _).trans ?_
-  exact (eq_whisker (Functor.map_comp _ _ _) _).trans (Category.assoc _ _ _)
+  -- the naturality of the restriction of the unit of the inclusion followed by
+  -- `sheafRestrictPushforwardIso`
+  exact (Opens.sheafRestrict_map_unit_comp_sheafRestrictPushforwardIso_hom_naturality _ φ).symm
 
 /-- `sheafRestrictInvariantPushforwardHom` is natural in the equivariant sheaf: for an equivariant
 morphism `φ : F₁ ⟶ F₂`, it intertwines the restriction to `U` of the map of invariant pushforwards
