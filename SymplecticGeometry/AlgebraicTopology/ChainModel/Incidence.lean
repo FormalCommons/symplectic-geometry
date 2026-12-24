@@ -218,9 +218,8 @@ private theorem span_incidenceChain (hts : t < s) (hdim : X.dim s = X.dim t + 1)
     LinearMap.codRestrictOfInjective_comp_apply, LinearMap.comp_apply, Submodule.subtype_apply,
     boundaryRestrict_apply, Finsupp.filter_apply_pos _ _ hτ]
   -- `τ` lies in the boundary subcomplex of `s`, so in exactly one top simplex `ρ` of `s`.
-  obtain ⟨-, σ, hσ, hσc, h1, hτσ⟩ := mem_pseudomanifoldBoundary.mp
-    ((X.mem_pseudomanifoldBoundary_iff s τ).mpr ⟨t, hts, hτ⟩)
-  obtain rfl : τ = σ := eq_of_subset_of_card_le hτσ (by omega)
+  have h1 := ncard_cofacets_eq_one_of_mem_pseudomanifoldBoundary
+    ((X.mem_pseudomanifoldBoundary_iff s τ).mpr ⟨t, hts, hτ⟩) (hτc.trans hdim.symm)
   obtain ⟨ρ, hρ⟩ := Set.ncard_eq_one.mp h1
   have hρmem : ρ ∈ (X.subcomplex s).cofacets (X.dim s) τ := by rw [hρ]; exact Set.mem_singleton ρ
   obtain ⟨hρK, hρc, hτρ⟩ := mem_cofacets.mp hρmem
