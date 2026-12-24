@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoFace
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StdSimplex
+import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoVertex
 import SymplecticGeometry.Data.Finset.Preimage
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
 
@@ -313,6 +314,20 @@ theorem stdSimplexFaceIso_face_comp_stdSimplexFaceIso (V : (stdSimplex ι).Idx)
   -- The inverse of the equivalence sends `i` to `⟨⟨i, _⟩, _⟩` by definition.
   rfl
 
+/- `simp` computes the vertices of the image of a face under the order isomorphism of faces
+that an equivalence of vertices realizing `stdSimplexFaceIso V` gives
+(`Iso.faceOrderIso_apply_val`): `stdSimplex_triangulation` is not a `simp` lemma, since
+rewriting the triangulation of a standard simplex would keep the general lemmas on
+`X.triangulation` from applying. -/
+
+example (V : (stdSimplex ι).Idx)
+    (e : ((stdSimplex ι).face V).triangulation.ι ≃ (stdSimplex V.val).triangulation.ι)
+    (he : ∀ x, ((stdSimplex V.val).triangulation.e.symm (stdSimplexFaceIso V x)).val =
+      Finsupp.mapDomain e (((stdSimplex ι).face V).triangulation.e.symm x).val)
+    (σ : TauCeti.SetLike.Face ((stdSimplex ι).face V).triangulation.K) :
+    (Iso.faceOrderIso (stdSimplexFaceIso V) e he σ).val = σ.val.map e.toEmbedding := by
+  simp
+
 end StdSimplex
 
 variable {n : ℕ}
@@ -558,6 +573,25 @@ theorem faceVertexEmb_simplexFaceVertexIso_symm (V : (simplex.{u} n).Idx)
     (i : ULift.{u} (Fin (V.val.card - 1 + 1))) :
     (simplex.{u} n).faceVertexEmb V ((simplexFaceVertexIso V).symm i) = simplexEnum V i := by
   rw [← simplexEnum_simplexFaceVertexIso, OrderIso.apply_symm_apply]
+
+/- `simp` computes the vertices of the image of a face under the order isomorphism of faces
+that `simplexFaceVertexIso V` gives (`Iso.faceOrderIso_apply_val`), and those of its inverse:
+`simplex_triangulation` is not a `simp` lemma, since rewriting the triangulation of a standard
+simplex would keep the general lemmas on `X.triangulation` from applying. -/
+
+example (V : (simplex.{u} n).Idx)
+    (σ : TauCeti.SetLike.Face ((simplex.{u} n).face V).triangulation.K) :
+    (Iso.faceOrderIso (simplexFaceIso n V) (simplexFaceVertexIso V).toEquiv
+      (simplex_e_symm_simplexFaceIso_val V) σ).val =
+      σ.val.map (simplexFaceVertexIso V).toEquiv.toEmbedding := by
+  simp
+
+example (V : (simplex.{u} n).Idx)
+    (τ : TauCeti.SetLike.Face (simplex.{u} (V.val.card - 1)).triangulation.K) :
+    ((Iso.faceOrderIso (simplexFaceIso n V) (simplexFaceVertexIso V).toEquiv
+      (simplex_e_symm_simplexFaceIso_val V)).symm τ).val =
+      τ.val.map (simplexFaceVertexIso V).toEquiv.symm.toEmbedding := by
+  simp
 
 /-! ### The faces of codimension one -/
 
