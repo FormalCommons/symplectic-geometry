@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.IsManifold.Basic
 public import TauCeti.Geometry.Manifold.Riemannian.Gradient.Isometry
 public import TauCeti.Geometry.Manifold.Riemannian.Invariant
 import SymplecticGeometry.Geometry.Manifold.GroupAction.InvariantCutoff
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Invariant vector fields translating an invariant function
@@ -100,8 +101,7 @@ theorem exists_invariant_vectorField_mfderiv_eq_one {f : M → ℝ} (hf : ContMD
   have hqinv (g : G) (x : M) : q (g • x) = q x := by
     simp only [q, (hiso g).norm_mgradient_apply_of_comp_eq (hfg g) (hfd _)]
   have hdf (x : M) : mfderiv I 𝓘(ℝ) f x (mgradient I f x) = q x := by
-    rw [mfderiv_apply_eq_fromTangentSpace_symm_mvfderiv_apply,
-    NormedSpace.fromTangentSpace_symm_apply, mvfderiv_apply_mgradient, real_inner_self_eq_norm_sq]
+    rw [← mvfderiv_eq_mfderiv_apply, mvfderiv_apply_mgradient, real_inner_self_eq_norm_sq]
   -- The open invariant set `U` where the differential does not vanish.
   set U := {x : M | q x ≠ 0}
   have hKU : K ⊆ U := fun x hx hqx ↦ hKf x hx <| by

@@ -648,10 +648,8 @@ theorem chainsLof_def {n : ℕ} (g : Y.Generator X n) :
 `r ⊗ SymplecticGeometry.MFSet.intChainsLof g z` of the extension of scalars.
 
 This is not a `simp` lemma: the `simp` normal form of an element of the summand of a generator is
-`chainsLof R g x`. Mathlib's `simp` lemma `algebraMap_int_eq` would rewrite `algebraMap ℤ R` on
-the right-hand side, in the instances of the tensor product too, after which no lemma stated with
-`algebraMap ℤ R` applies to it; `SymplecticGeometry.MFSet.tmul_intChainsLof` sends that form back to
-`chainsLof`. -/
+`chainsLof R g x`, and `SymplecticGeometry.MFSet.tmul_intChainsLof` sends the form that `simp` gives
+to the right-hand side back to it. -/
 theorem chainsLof_tmul {n : ℕ} (g : Y.Generator X n) (r : R)
     (z : (Y.cell g.idx).orientation ⊤) :
     chainsLof R g (r ⊗ₜ z) =
@@ -662,16 +660,29 @@ theorem chainsLof_tmul {n : ℕ} (g : Y.Generator X n) (r : R)
     (Y.intChainsLof g z)
 
 /-- The element `r ⊗ SymplecticGeometry.MFSet.intChainsLof g z` of the extension of scalars along
-`Int.castRingHom R` is the image of `r ⊗ z` in the summand of `g`: this sends the `simp` normal
-form of the right-hand side of `SymplecticGeometry.MFSet.chainsLof_tmul`, in which
-`algebraMap_int_eq` has replaced `algebraMap ℤ R` by `Int.castRingHom R`, back to `chainsLof`. -/
+`algebraMap ℤ R` is the image of `r ⊗ z` in the summand of `g`, stated in the form that `simp`
+gives to the right-hand side of `SymplecticGeometry.MFSet.chainsLof_tmul`, so that `simp` sends it
+back to `chainsLof`.
+
+Mathlib's `simp` lemma `algebraMap_int_eq` holds by `rfl`, so `simp` replaces `algebraMap ℤ R` by
+`Int.castRingHom R` in the type of the left factor of the tensor product but not in its instance
+arguments, which keep `algebraMap ℤ R`; the left-hand side below is that form, written out. The
+element of the summand is under `no_index` because `simp` also rewrites the index of the generator
+in its type, as `SymplecticGeometry.MFSet.Generator.pushforward_idx` does. -/
 @[simp]
 theorem tmul_intChainsLof {n : ℕ} (g : Y.Generator X n) (r : R)
     (z : (Y.cell g.idx).orientation ⊤) :
-    (r ⊗ₜ[ℤ, Int.castRingHom R] Y.intChainsLof g z :
-        (ModuleCat.extendScalars (Int.castRingHom R)).obj ((Y.intChainComplex X).X n)) =
+    @TensorProduct.tmul ℤ _ ((ModuleCat.restrictScalars (Int.castRingHom R)).obj (.of R R))
+        ((Y.intChainComplex X).X n)
+        (@AddCommGroup.toAddCommMonoid
+          ((ModuleCat.restrictScalars (algebraMap ℤ R)).obj (.of R R)) _)
+        _
+        (@Module.compHom R ℤ ((ModuleCat.restrictScalars (algebraMap ℤ R)).obj (.of R R)) _
+          (@AddCommGroup.toAddCommMonoid
+            ((ModuleCat.restrictScalars (algebraMap ℤ R)).obj (.of R R)) _)
+          (ModuleCat.of R R).isModule _ (algebraMap ℤ R))
+        _ r (no_index (Y.intChainsLof g z)) =
       chainsLof R g (r ⊗ₜ z) :=
-  -- `algebraMap ℤ R` is `Int.castRingHom R` by definition (`algebraMap_int_eq` is `rfl`).
   (chainsLof_tmul g r z).symm
 
 /-- Two morphisms out of the chains over `R` of degree `n` agree when they agree on the summand of
