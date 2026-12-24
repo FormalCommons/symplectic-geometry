@@ -7,12 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LoopC1Dist
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
-<<<<<<< HEAD
-public import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.UnitaryLoopFrame
-public import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongCurve.Basic
-=======
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.UnitaryLoopFrame.Basic
->>>>>>> origin/main
+public import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongCurve.Basic
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import TauCeti.Topology.FiberBundle.Separation
 
