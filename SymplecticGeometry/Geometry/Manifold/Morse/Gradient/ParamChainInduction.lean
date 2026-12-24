@@ -89,7 +89,7 @@ by the step.
   of the chart, then all these times vanish. The members record the slice coordinates of the
   entrance points, which lie in the complements `H` of the steps, and at each box the uniqueness
   clause of `Flow.exists_continuousOn_apply_flow_mem_of_isCompl` makes the time vanish.
-* `SymplecticGeometry.BoxChainData.IsGluingTower.exists_eq_of_apply_eq_negGradientFlow`: the
+* `SymplecticGeometry.BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow`: the
   uniqueness of the partner: two values of the chart on its cube, near the broken chain, one of
   which is the other moved along its orbits by small times, are at the same parameter.
 
@@ -1005,7 +1005,7 @@ pieces `(φ (t j) ((P q).2.2 j).1, φ (t (j + 1)) ((P q).2.2 j).2)`, then `q' = 
 
 So the partner that `BoxChainData.IsGluingTower.exists_eq_negGradientFlow_of_mem_paramChains`
 gives to a chain near the broken chain is unique for small times: it is one point of the cube. -/
-theorem exists_eq_of_apply_eq_negGradientFlow
+theorem exists_forall_eq_of_apply_eq_negGradientFlow
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) :
     ∃ ε > (0 : ℝ), ∃ N : ℕ → Set M,
       (∀ j < k, N (j + 1) ∈ 𝓝 (negGradientFlow g hf (T (j + 1)) (w j))) ∧
@@ -1076,7 +1076,7 @@ into its set of members every chain of `D'` near the broken chain whose entrance
 `BoxChainData.IsGluingTower.exists_eq_negGradientFlow_of_mem_paramChains`, such a chain with small
 box parameters, its entrance points and the exit points before them moved along their orbits by
 small times, is a value of `P` at box parameters in the cube of the tower; by
-`BoxChainData.IsGluingTower.exists_eq_of_apply_eq_negGradientFlow`, that value is unique for
+`BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow`, that value is unique for
 small times. -/
 theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n : ℕ)
     (hc : ∀ j ≤ n, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (j + 1)) = 0)
