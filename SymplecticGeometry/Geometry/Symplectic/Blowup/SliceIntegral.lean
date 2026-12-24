@@ -66,8 +66,7 @@ theorem integral_curveLift_smul_profileForm_sub (hh : IsBlowupProfile l ε h)
     {g : EuclideanSpace ℝ (Fin 2) → ℂ} (hgτ : ∀ x : fullSimplex 2, g x = τ.toContinuousMap x)
     (hg : Topology.IsOpenEmbedding (g ∘ ((↑) : U → EuclideanSpace ℝ (Fin 2))))
     (ho : ∀ x ∈ U, Manifold.Orientation.IsOrientationPreservingAt
-      (Manifold.Orientation.euclideanSpace 2) ((complexManifoldOrientation ℂ ℂ).reindex
-        (finCongr Complex.two_mul_finrank_self)) g x)
+      (Manifold.Orientation.euclideanSpace 2) Manifold.Orientation.complex g x)
     (hD : ∀ t : ℂ, curveLift (· • v) t ∈ closedNbhd n (l + ε) → t ∈ g '' fullSimplex 2) :
     SmoothSimplex.integral ((smoothSingularSubcomplexMap (curveLift (· • v))
         (contMDiff_curveLift_smul_real hv)).app (op ⦋2⦌) τ)
@@ -99,6 +98,7 @@ theorem integral_curveLift_smul_profileForm_sub (hh : IsBlowupProfile l ε h)
   rw [SmoothSimplex.integral_smoothSingularSubcomplexMap_app, ← SmoothForm.coe_mpullback _ hL,
     SmoothSimplex.integral_eq_integralTopForm _ τ hU hgτ hg ho
       (hcont.integrableTopForm hc Complex.basisOneI) hsupp,
+    ← reindex_complexManifoldOrientation_complex Complex.two_mul_finrank_self,
     integralTopForm_reindex_complexManifoldOrientation_eq_integral hcont hc (0 : ℂ) (by simp)]
   -- The planar integral is the integral over a disc containing the support.
   simp only [chartAt_self_eq, OpenPartialHomeomorph.refl_partialEquiv, PartialEquiv.refl_target,
@@ -134,8 +134,7 @@ theorem integral_curveLift_smul_profileForm_sub_sub_sum_integral_δ (hh : IsBlow
     {g : EuclideanSpace ℝ (Fin 2) → ℂ} (hgτ : ∀ x : fullSimplex 2, g x = τ.toContinuousMap x)
     (hg : Topology.IsOpenEmbedding (g ∘ ((↑) : U → EuclideanSpace ℝ (Fin 2))))
     (ho : ∀ x ∈ U, Manifold.Orientation.IsOrientationPreservingAt
-      (Manifold.Orientation.euclideanSpace 2) ((complexManifoldOrientation ℂ ℂ).reindex
-        (finCongr Complex.two_mul_finrank_self)) g x)
+      (Manifold.Orientation.euclideanSpace 2) Manifold.Orientation.complex g x)
     (hD : ∀ t : ℂ, curveLift (· • v) t ∈ closedNbhd n (l + ε) → t ∈ g '' fullSimplex 2)
     {β : RoughForm 𝓘(ℝ, Fin (n + 1) → ℂ) (BlowupModel n) ℝ 1}
     (hβ : ∀ p ∉ closedNbhd n (l + ε), β p = 0)
