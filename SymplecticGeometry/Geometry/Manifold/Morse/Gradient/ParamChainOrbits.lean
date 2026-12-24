@@ -78,16 +78,10 @@ theorem eq_of_mem_chainOrbits_of_apply_eq_of_mem_pieceChains (hΦ : D.ReadsFlow)
     (hvc : ∀ m ∈ criticalPoints 𝓘(ℝ, E) f, f m ≠ v) {m m' : M} (hm : m ∈ D.chainOrbits c)
     (hm' : m' ∈ D.chainOrbits c) (hfm : f m = v) (hfm' : f m' = v) :
     m = m' := by
-  have hcrit₁ : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit 0
-  have hcritₙ : D.c (n + 1) ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit (Fin.last n)
   -- Both points lie on the orbits of the chain with its broken ends replaced, which runs along a
   -- broken trajectory from `xs'` to `ye'`.
-  exact D.eq_of_mem_chainOrbits_of_apply_eq
-    (D.followsFlow_replaceEnds (D.followsFlow_of_mem_pieceChains hc) hcrit₁ bs be) (fun j ↦ hcrit j)
-    (D.exists_negGradientFlow_eq_or_mem_replaceEnds hΦ hcrit₁ hcritₙ hrun.exists_mem_segmentPieces
-      hrun.mem_stableSet_unstableSet hrun.param_zero_eq_zero hrun.param_last_eq_zero)
-    (D.fst_replaceEnds_mem_unstableSet hcrit₁ be hrun.fst_mem_unstableSet)
-    (D.chainEnd_replaceEnds_mem_stableSet hcritₙ bs hrun.exit_last_mem_stableSet) hvc
+  obtain ⟨hĉT, hĉpiece, hĉp, hĉr⟩ := hrun.replaceEnds_spec hΦ hc hcrit
+  exact D.eq_of_mem_chainOrbits_of_apply_eq hĉT (fun j ↦ hcrit j) hĉpiece hĉp hĉr hvc
     (D.mem_chainOrbits_replaceEnds_of_mem_pieceChains hc hrun.entrance_zero_mem_stableSet
       hrun.exit_last_mem_unstableSet hm (by rwa [hfm]))
     (D.mem_chainOrbits_replaceEnds_of_mem_pieceChains hc hrun.entrance_zero_mem_stableSet

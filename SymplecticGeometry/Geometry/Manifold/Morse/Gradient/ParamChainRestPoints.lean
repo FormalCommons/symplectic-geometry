@@ -229,10 +229,9 @@ theorem range_eq_of_brokenTrajectory_replaceEnds [RiemannianBundle
       {m | ∃ i, c.2.1 i = 0 ∧ m = D.c (i + 1)} := by
   have hcrit₁ : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit 0
   have hcritₙ : D.c (n + 1) ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit (Fin.last n)
-  have hye' := D.chainEnd_replaceEnds_mem_stableSet hcritₙ bs hrun.exit_last_mem_stableSet
+  obtain ⟨hĉT, -, -, hye'⟩ := hrun.replaceEnds_spec hΦ hc hcrit
   rw [chainEnd_succ] at hye'
-  simpa using D.range_eq_of_brokenTrajectory (D.followsFlow_replaceEnds
-    (D.followsFlow_of_mem_pieceChains hc) hcrit₁ bs be) hcrit
+  simpa using D.range_eq_of_brokenTrajectory hĉT hcrit
     (fun i hi ↦ D.exists_negGradientFlow_fst_eq_snd_replaceEnds hΦ hrun.exists_mem_segmentPieces
       hrun.param_zero_eq_zero hrun.param_last_eq_zero (D.params_replaceEnds bs be c ▸ hi))
     (fun i hi ↦ D.fst_mem_stableSet_and_snd_mem_unstableSet_replaceEnds hcrit₁ hcritₙ
