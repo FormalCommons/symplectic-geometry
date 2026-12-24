@@ -51,8 +51,8 @@ the transversality of the stable set of `c'` to the unstable set of `c`
 the chain rule (`SymplecticGeometry.fderiv_comp_negGradientFlow_add_comp_symm`) writes the
 derivative at time `T` as the derivative of the box time map for `T - T₀` composed with that at
 `T₀`. Along the stable axis the box derivative keeps graphs of every slope `R ≥ L`
-(`SymplecticGeometry.NegGradientBoxChart.exists_forall_mapsConeGraphs_of_snd_eq_zero`), where `L`
-and `δ` are chosen before `T₀`, so `V_T` contains a graph of slope at most `max S₀ L`
+(`SymplecticGeometry.NegGradientBoxChart.exists_forall_mapsConeGraphs_of_readUnstable_eq_zero`),
+where `L` and `δ` are chosen before `T₀`, so `V_T` contains a graph of slope at most `max S₀ L`
 (`SymplecticGeometry.exists_nnnorm_le_forall_prodMk_mem_map_fderiv_comp_negGradientFlow`). Graphs
 are moved between box coordinates and `range B'.P × ker B'.P` by
 `SymplecticGeometry.NegGradientBoxChart.forall_prodMk_mem_comap_iff_forall_addL_mem`. A
@@ -111,7 +111,7 @@ theorem exists_nnnorm_le_forall_prodMk_mem_map_fderiv_comp_negGradientFlow
       (∀ u ∈ Icc 0 t, negGradientFlow g hf u (B'.read y) ∈ B'.q.source ∧
         B'.addLEquiv.symm (B'.q (negGradientFlow g hf u (B'.read y))) ∈
           ball (0 : B'.stable) δ ×ˢ ball (0 : B'.unstable) δ ∧
-        (B'.addLEquiv.symm (B'.q (negGradientFlow g hf u (B'.read y)))).2 = 0) →
+        B'.readUnstable (negGradientFlow g hf u (B'.read y)) = 0) →
       ContinuousLinearMap.MapsConeGraphs
         (((B'.addLEquiv.symm : E →L[ℝ] B'.stable × B'.unstable).comp
           (fderiv ℝ (B'.q ∘ negGradientFlow g hf t ∘ B'.q.symm) (B'.addL y))).comp B'.addL) R)
@@ -150,9 +150,12 @@ theorem exists_nnnorm_le_forall_prodMk_mem_map_fderiv_comp_negGradientFlow
     have hut : T₀ ≤ u + T₀ := by linarith [hu.1]
     have hflow : φ u (B'.read y₀) = φ (u + T₀) x₀ := by
       rw [B'.read_def, hy₀, B'.q.left_inv hs₀, ← Flow.map_add]
-    obtain ⟨hsu, -, hru⟩ := hT₀ (u + T₀) hut
+    obtain ⟨hsu, hPu, hru⟩ := hT₀ (u + T₀) hut
+    have hν : B'.readUnstable (φ (u + T₀) x₀) = 0 := by
+      rw [← B'.read_readStable_zero hsu hPu,
+        B'.readUnstable_read (haddL _ hut ▸ B'.q.map_source hsu)]
     rw [hflow, ← haddL _ hut, B'.addLEquiv_symm_addL]
-    exact ⟨hsu, ⟨mem_ball_zero_iff.2 hru, mem_ball_zero_iff.2 (by simpa using hδ)⟩, rfl⟩
+    exact ⟨hsu, ⟨mem_ball_zero_iff.2 hru, mem_ball_zero_iff.2 (by simpa using hδ)⟩, hν⟩
   -- The chain rule: the derivative at time `T` is `G` after the derivative at time `T₀`.
   have hchain : fderiv ℝ (B'.q ∘ φ T ∘ B.q.symm) z₁ =
       G.comp (fderiv ℝ (B'.q ∘ φ T₀ ∘ B.q.symm) z₁) := by
@@ -230,7 +233,8 @@ theorem exists_forall_ge_exists_isCompl_nnnorm_le_comp_negGradientFlow
   have hq' := B'.mem_maximalAtlas_one
   have hz₁t : z₁ ∈ B.q.target := hρq (mem_closedBall_zero_iff.2 hzρ.le)
   -- The slope bound `L` of box `c'` along its stable axis, and a radius `δ` where it holds.
-  obtain ⟨L, -, hL⟩ := B'.exists_forall_mapsConeGraphs_of_snd_eq_zero hnd' hind hind' 1 one_pos
+  obtain ⟨L, -, hL⟩ := B'.exists_forall_mapsConeGraphs_of_readUnstable_eq_zero hnd' hind hind' 1
+    one_pos
   obtain ⟨δ, hδL, hδ⟩ := (hL.and self_mem_nhdsWithin).exists
   -- The time `T₀` after which the orbit reads in the `δ`-box on the stable axis of `B'`.
   obtain ⟨T₀, hT₀⟩ := (B'.eventually_negGradientFlow_mem_box_of_tendsto hρ'
