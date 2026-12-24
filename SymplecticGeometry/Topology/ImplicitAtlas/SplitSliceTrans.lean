@@ -406,10 +406,7 @@ private theorem sheafCompose_map_comp_pullbackCompIsoOfEq_hom_app_of_comp_eq
   subst e w₂
   simp only [Functor.map_comp, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
   -- move `S` to the end on the left, and cancel it
-  have hn :=
-    (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (rfl : j ≫ g₂ = _)).hom.naturality S
-  simp only [Functor.comp_map] at hn
-  rw [hn]
+  rw [TopCat.Sheaf.pullbackCompIsoOfEq_hom_naturality (rfl : j ≫ g₂ = _) S]
   simp only [← Category.assoc]
   congr 1
   -- move the twist past the pullbacks to the end, where it cancels
@@ -418,10 +415,8 @@ private theorem sheafCompose_map_comp_pullbackCompIsoOfEq_hom_app_of_comp_eq
   simp only [Category.assoc, Iso.inv_hom_id_app]
   rw [TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app]
   simp only [← Functor.map_comp_assoc, Iso.inv_hom_id_app, Functor.comp_obj, Category.comp_id]
-  have hj := fun {P₁ P₂ P₃} (u : P₁ ⟶ P₂) (v : _ ⟶ P₃) ↦
-    NatTrans.naturality_assoc (TopCat.Sheaf.pullbackSheafComposeIso (ihom L) j).hom u v
-  simp only [Functor.comp_map] at hj
-  simp only [Functor.map_comp, Category.assoc, hj]
+  simp only [Functor.map_comp, Category.assoc,
+    TopCat.Sheaf.pullbackSheafComposeIso_hom_naturality_assoc j (ihom L)]
   rw [TopCat.Sheaf.pullbackSheafComposeIso_hom_app_of_comp_eq_assoc,
     TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app_assoc _ h₁]
   simp only [← Functor.map_comp_assoc, Iso.inv_hom_id_app, Functor.comp_obj, Category.id_comp,
