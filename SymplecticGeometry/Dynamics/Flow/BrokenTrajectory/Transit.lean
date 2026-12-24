@@ -42,8 +42,6 @@ In the namespace `Flow`:
   transit time is the difference of the crossing times of the two levels.
 * `brokenTrajectoryTransitTime_eq_top_iff`: the transit time is `∞` exactly when the broken
   trajectory passes through a rest point on a level in `[b, a]`.
-* `brokenTrajectoryTransitTime_eq_top_of_mem_Icc`: it is `∞` when the broken trajectory passes
-  through a rest point on a level in `[b, a]`, also for `b = a`.
 * `continuousOn_brokenTrajectoryTransitTime`: it is continuous on the records.
 
 ## References
@@ -155,11 +153,11 @@ theorem brokenTrajectoryTransitTime_eq_ofReal_sub_levelCrossingTime
 
 /-- **The transit time is infinite exactly when the broken trajectory rests between the levels.**
 For a record of a broken trajectory from `p` to `r` on levels dense between `f r` and `f p`, a level
-`a` between `f r` and `f p` and a level `b < a`, the transit time from the level `a` to the level
+`a` between `f r` and `f p` and a level `b ≤ a`, the transit time from the level `a` to the level
 `b` is `∞` exactly when the point of the broken trajectory on some level in `[b, a]` is a rest
 point. -/
 theorem brokenTrajectoryTransitTime_eq_top_iff (hdense : Ioo (f r) (f p) ⊆ closure (range c))
-    (hw : w ∈ φ.brokenTrajectoryRecords f p r c) (ha : a ∈ Icc (f r) (f p)) (hba : b < a) :
+    (hw : w ∈ φ.brokenTrajectoryRecords f p r c) (ha : a ∈ Icc (f r) (f p)) (hba : b ≤ a) :
     φ.brokenTrajectoryTransitTime f p r c w a b = ∞ ↔
       ∃ d ∈ Icc b a, ∀ t, φ t (φ.brokenTrajectoryLevelPoint f p r c w d) =
         φ.brokenTrajectoryLevelPoint f p r c w d := by
@@ -172,7 +170,7 @@ theorem brokenTrajectoryTransitTime_eq_top_iff (hdense : Ioo (f r) (f p) ⊆ clo
     by_cases hmove : ∃ s, φ s m ≠ m
     swap
     · push Not at hmove
-      exact ⟨a, right_mem_Icc.2 hba.le, hm ▸ hmove⟩
+      exact ⟨a, right_mem_Icc.2 hba, hm ▸ hmove⟩
     -- The forward orbit of `m` stays above the level `b`, and ends at a rest point of the chain.
     obtain ⟨k, x, z, hx0, hxk, hxc, hxne, hz, hrec⟩ := mem_brokenTrajectoryRecords.1 hw
     rcases exists_brokenTrajectoryLevelPoint_eq (a := a) hf hstrict hdense hx0 hxk hxc hxne hz
@@ -197,7 +195,7 @@ theorem brokenTrajectoryTransitTime_eq_top_iff (hdense : Ioo (f r) (f p) ⊆ clo
       hf.comp (φ.continuous_eval_const _)
     obtain ⟨s, -, hs⟩ := intermediate_value_Icc' ht hcont.continuousOn
       ⟨hlt.le.trans hd.1, by rw [φ.map_zero_apply, hfm]; exact hd.2⟩
-    have hmove : ∃ s, φ s m ≠ m := ⟨t, fun h ↦ by rw [h, hfm] at hlt; exact hlt.not_gt hba⟩
+    have hmove : ∃ s, φ s m ≠ m := ⟨t, fun h ↦ by rw [h, hfm] at hlt; exact hlt.not_ge hba⟩
     have hq := brokenTrajectoryLevelPoint_apply_flow hf hstrict hdense hw (hm.symm ▸ hmove) s
     rw [hm] at hq
     rw [show f (φ s m) = d from hs] at hq
@@ -207,26 +205,6 @@ theorem brokenTrajectoryTransitTime_eq_top_iff (hdense : Ioo (f r) (f p) ⊆ clo
         _ = φ (-s) (φ.brokenTrajectoryLevelPoint f p r c w d) := by rw [hq]
         _ = φ s m := (hfix _).trans hq
     exact hu (by rw [hmq, ← hq, hfix u])
-
-/-- **A broken trajectory that rests between two levels takes infinite time between them.** For a
-record of a broken trajectory from `p` to `r` on levels dense between `f r` and `f p`, a level `a`
-between `f r` and `f p` and a level `b ≤ a`, if the point of the broken trajectory on some level in
-`[b, a]` is a rest point, then the transit time from the level `a` to the level `b` is `∞`. Unlike
-`Flow.brokenTrajectoryTransitTime_eq_top_iff`, this allows `b = a`. -/
-theorem brokenTrajectoryTransitTime_eq_top_of_mem_Icc
-    (hdense : Ioo (f r) (f p) ⊆ closure (range c)) (hw : w ∈ φ.brokenTrajectoryRecords f p r c)
-    (ha : a ∈ Icc (f r) (f p)) {d : ℝ} (hd : d ∈ Icc b a)
-    (hfix : ∀ t, φ t (φ.brokenTrajectoryLevelPoint f p r c w d) =
-      φ.brokenTrajectoryLevelPoint f p r c w d) :
-    φ.brokenTrajectoryTransitTime f p r c w a b = ∞ := by
-  rcases (hd.1.trans hd.2).lt_or_eq with hba | rfl
-  · exact (brokenTrajectoryTransitTime_eq_top_iff hf hstrict hdense hw ha hba).2 ⟨d, hd, hfix⟩
-  · -- for `b = a` the level `d` is `b`, and the rest point on it never leaves `{b ≤ f}`
-    obtain rfl : d = b := le_antisymm hd.2 hd.1
-    rw [brokenTrajectoryTransitTime_def, exitTime_eq_top_iff]
-    intro t _
-    rw [mem_preimage, hfix, apply_brokenTrajectoryLevelPoint hf hstrict hw ha]
-    exact self_mem_Ici
 
 variable [CompactSpace M] (hisol : ∀ q, (∀ t, φ t q = q) → ∀ᶠ y in 𝓝 q, (∀ t, φ t y = y) → y = q)
 include hisol

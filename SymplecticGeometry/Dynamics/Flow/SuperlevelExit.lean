@@ -93,27 +93,6 @@ theorem apply_flow_toReal_exitTime_preimage_Ici (hx : b ≤ f x)
 
 end Antitone
 
-/-- **The exit time is the time of arrival at the level.** Let `f` be continuous, and let it
-decrease strictly along the orbit of `x` if `φ` moves `x`. If `x` is strictly above the level `b`
-and `t ≥ 0`, the exit time of `x` from `{b ≤ f}` is `t` exactly when the orbit of `x` lies on the
-level `b` at the time `t`. -/
-theorem exitTime_preimage_Ici_eq_ofReal_iff (hf : Continuous f)
-    (hstrict : (∃ t, φ t x ≠ x) → StrictAnti fun t ↦ f (φ t x)) (hx : b < f x) {t : ℝ}
-    (ht : 0 ≤ t) :
-    φ.exitTime (f ⁻¹' Ici b) x = ENNReal.ofReal t ↔ f (φ t x) = b := by
-  have hanti := antitone_apply_of_strictAnti hstrict
-  refine ⟨fun h ↦ ?_, fun h ↦ le_antisymm ?_ (ofReal_le_exitTime_preimage_Ici hanti h.ge)⟩
-  · have := apply_flow_toReal_exitTime_preimage_Ici hanti hf hx.le (h ▸ ENNReal.ofReal_ne_top)
-    rwa [h, ENNReal.toReal_ofReal ht] at this
-  · -- the orbit meets the level `b ≠ f x`, so `φ` moves `x` and `f` decreases strictly along it
-    have hs : StrictAnti fun t ↦ f (φ t x) :=
-      hstrict ⟨t, fun h' ↦ hx.ne' (by rw [← h, h'])⟩
-    refine not_lt.1 fun hlt ↦ ?_
-    obtain ⟨r, -, htr, hr⟩ := ENNReal.lt_iff_exists_real_btwn.1 hlt
-    have htr' : t < r := (ENNReal.ofReal_lt_ofReal_iff'.1 htr).1
-    have hmem := apply_mem_of_lt_exitTime (ht.trans htr'.le) hr
-    exact (mem_Ici.1 (mem_preimage.1 hmem)).not_gt (h ▸ hs htr')
-
 /-- **The exit time to the level reached at a given time.** If `f` decreases strictly along the
 orbit of `x`, then for `t ≥ 0` the exit time of `x` from `{f (φ t x) ≤ f}` is `t`. -/
 theorem exitTime_preimage_Ici_apply_flow (hs : StrictAnti fun t ↦ f (φ t x)) {t : ℝ}
@@ -123,6 +102,22 @@ theorem exitTime_preimage_Ici_apply_flow (hs : StrictAnti fun t ↦ f (φ t x)) 
   have htr' : t < r := (ENNReal.ofReal_lt_ofReal_iff'.1 htr).1
   exact (mem_Ici.1 (mem_preimage.1 (apply_mem_of_lt_exitTime (ht.trans htr'.le) hr))).not_gt
     (hs htr')
+
+/-- **The exit time is the time of arrival at the level.** Let `f` be continuous, and let it
+decrease strictly along the orbit of `x` if `φ` moves `x`. If `x` is strictly above the level `b`
+and `t ≥ 0`, the exit time of `x` from `{b ≤ f}` is `t` exactly when the orbit of `x` lies on the
+level `b` at the time `t`. -/
+theorem exitTime_preimage_Ici_eq_ofReal_iff (hf : Continuous f)
+    (hstrict : (∃ t, φ t x ≠ x) → StrictAnti fun t ↦ f (φ t x)) (hx : b < f x) {t : ℝ}
+    (ht : 0 ≤ t) :
+    φ.exitTime (f ⁻¹' Ici b) x = ENNReal.ofReal t ↔ f (φ t x) = b := by
+  have hanti := antitone_apply_of_strictAnti hstrict
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · have := apply_flow_toReal_exitTime_preimage_Ici hanti hf hx.le (h ▸ ENNReal.ofReal_ne_top)
+    rwa [h, ENNReal.toReal_ofReal ht] at this
+  · -- the orbit meets the level `b ≠ f x`, so `φ` moves `x` and `f` decreases strictly along it
+    subst h
+    exact exitTime_preimage_Ici_apply_flow (hstrict ⟨t, fun h' ↦ hx.ne' (by rw [h'])⟩) ht
 
 /-- **Continuity of the exit time from a superlevel set.** If `f` is continuous and decreases
 strictly along the orbit of each point that `φ` moves, the exit time from `{b ≤ f}` is continuous,
