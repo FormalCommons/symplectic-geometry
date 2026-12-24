@@ -882,12 +882,8 @@ theorem intChainComplexCross_assoc :
   simp only [comp_f, Category.assoc, ι_whiskerRight_assoc, ιTensorObj_intChainComplexCross_f_assoc]
   rw [ι_ι_associator_hom_assoc _ _ _ p q r (p + q) (q + r) n rfl rfl h' (by omega),
     ι_whiskerLeft_assoc, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc]
-  -- `erw`: as in `SymplecticGeometry.MFSet.chainsProd_assoc`, the summands of two factors are
-  -- reached here through the monoidal structure of `ModuleCat`, which agrees with the domain of
-  -- `ιTensorObj_intChainComplexCross_f` only after unfolding.
-  erw [ιTensorObj_intChainComplexCross_f, ιTensorObj_intChainComplexCross_f,
-    ιTensorObj_intChainComplexCross_f]
-  rw [intChainComplexPushforward_f, intChainComplexMap_f]
+  rw [ιTensorObj_intChainComplexCross_f, ιTensorObj_intChainComplexCross_f,
+    ιTensorObj_intChainComplexCross_f, intChainComplexPushforward_f, intChainComplexMap_f]
   exact ModuleCat.hom_ext (intChainsCross_assoc (Y := Y) (Y' := Y') (Y'' := Y'') (X := X)
     (X' := X') (X'' := X'') rfl h' rfl (by omega))
 
