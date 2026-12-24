@@ -29,6 +29,8 @@ Facts about Mathlib's `Geometry.SimplicialComplex` that Mathlib and Tau Ceti do 
 * `Geometry.SimplicialComplex.not_convexHull_subset_of_subset_of_card_eq`: if the convex hull of a
   nonempty finite set `τ` with `k` points lies in that of no face of a complex with `k` vertices,
   it lies in that of no subset of a face with as many points as `τ`.
+* `Geometry.SimplicialComplex.card_le_card_of_convexHull_subset`: a face whose convex hull lies in
+  that of a finite set `τ` has at most as many vertices as `τ` has points.
 * `Geometry.SimplicialComplex.affineSpan_eq_of_convexHull_subset`: two faces of geometric
   complexes with as many vertices as each other, the convex hull of one inside that of the other,
   have the same affine span.
@@ -84,6 +86,13 @@ theorem not_convexHull_subset_of_subset_of_card_eq (hσ : σ ∈ K.faces)
     ∀ ρ ⊆ σ, ρ.card = τ.card → ¬convexHull 𝕜 (τ : Set E) ⊆ convexHull 𝕜 (ρ : Set E) :=
   fun ρ hρσ hρτ =>
     hρ ρ (K.down_closed hσ hρσ (Finset.card_pos.1 (hρτ ▸ hτ.card_pos))) (hρτ.trans hτk)
+
+/-- A face `σ` of a geometric complex whose convex hull lies in the convex hull of a finite set `τ`
+has at most as many vertices as `τ` has points. -/
+theorem card_le_card_of_convexHull_subset [StrongRankCondition 𝕜] (hσ : σ ∈ K.faces)
+    (h : convexHull 𝕜 (σ : Set E) ⊆ convexHull 𝕜 (τ : Set E)) : σ.card ≤ τ.card :=
+  (K.indep hσ).card_le_card_of_subset_affineSpan
+    ((subset_convexHull 𝕜 _).trans (h.trans (convexHull_subset_affineSpan _)))
 
 end Ring
 

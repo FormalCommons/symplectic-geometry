@@ -313,8 +313,7 @@ theorem eq_or_facetAdj_of_facetAdj (htt' : L.FacetAdj k t₁ t₂) (hσ : σ ∈
     rw [Finset.coe_inter, ← K.convexHull_inter_convexHull hσ hσ']
     exact subset_inter ((convexHull_mono (Finset.coe_subset.2 hτt₁)).trans ht₁σ)
       ((convexHull_mono (Finset.coe_subset.2 hτt₂)).trans ht₂σ')
-  have hk : k ≤ (σ ∩ σ').card := hτk ▸ (L.indep hτ).card_le_card_of_subset_affineSpan
-    ((subset_convexHull ℝ _).trans (hτσσ'.trans (convexHull_subset_affineSpan _)))
+  have hk : k ≤ (σ ∩ σ').card := hτk ▸ L.card_le_card_of_convexHull_subset hτ hτσσ'
   have hk0 : 0 < k := hτk ▸ (L.nonempty_of_mem_faces hτ).card_pos
   by_cases hcard : (σ ∩ σ').card = k
   · exact .inr (PreAbstractSimplicialComplex.facetAdj_of_card_inter_eq hσ hσ' hσk hσ'k
