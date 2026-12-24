@@ -568,8 +568,8 @@ theorem IsGluingTower.continuous_chainLevelPoints
   have hΦ' : D'.ReadsFlow := hΦ.of_le ht.r_le
   have hcrit' : ∀ j : Fin (n + 1), D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f :=
     fun j ↦ hcrit j (by omega)
-  have hpc := fun p ↦ (ht.mem_paramChains_and_runsAlongBroken he p).1
-  have hrun := fun p ↦ (ht.mem_paramChains_and_runsAlongBroken he p).2
+  have hpc := fun p ↦ ht.mem_paramChains_of_isBrokenEndChainsChart he p
+  have hrun := fun p ↦ he.runsAlongBroken ht.isGluingChart.le_one p
   -- The box parameters of the chains of the ends lie in `[0, a] ⊆ [0, 1]`.
   have hτ : ∀ p i, (e p : Chains M (n + 1)).2.1 i ∈ Icc (0 : ℝ) 1 := fun p i ↦
     have h := ((mem_brokenEndChains_iff _).1 (e p).property).2.1 i (mem_univ i)
