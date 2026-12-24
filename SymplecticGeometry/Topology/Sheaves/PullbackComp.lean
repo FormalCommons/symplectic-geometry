@@ -107,6 +107,8 @@ functors, whose hypotheses hold for the same reason.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_hom_naturality` and
   `TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality`: its naturality in the sheaf, with the
   composite functors unfolded.
+* `TopCat.Sheaf.pullbackCompIsoOfComm`: for a commutative square `f ≫ g = f' ≫ g'`, the
+  identification `g^* ⋙ f^* ≅ g'^* ⋙ f'^*` through the pullback along the composite.
 -/
 
 public section
@@ -549,6 +551,39 @@ theorem pullbackCompIsoOfEq_inv_naturality {f : X ⟶ Y} {g : Y ⟶ Z} {h : X �
     (pullback A h).map φ ≫ (pullbackCompIsoOfEq A e).inv.app F' =
       (pullbackCompIsoOfEq A e).inv.app F ≫ (pullback A f).map ((pullback A g).map φ) :=
   (pullbackCompIsoOfEq A e).inv.naturality φ
+
+section Square
+
+variable {W : TopCat.{v}} {f : W ⟶ X} {g : X ⟶ Z} {f' : W ⟶ Y} {g' : Y ⟶ Z}
+
+variable (A) in
+/-- For a commutative square `f ≫ g = f' ≫ g'` of continuous maps, the identification
+`g^* ⋙ f^* ≅ g'^* ⋙ f'^*` of the two iterated pullbacks: both are identified with the pullback
+along the common composite by Tau Ceti's `TopCat.Sheaf.pullbackCompIsoOfEq`. -/
+noncomputable def pullbackCompIsoOfComm (w : f ≫ g = f' ≫ g') :
+    pullback A g ⋙ pullback A f ≅ pullback A g' ⋙ pullback A f' :=
+  pullbackCompIsoOfEq A w ≪≫ (pullbackCompIsoOfEq A rfl).symm
+
+theorem pullbackCompIsoOfComm_def (w : f ≫ g = f' ≫ g') :
+    pullbackCompIsoOfComm A w = pullbackCompIsoOfEq A w ≪≫ (pullbackCompIsoOfEq A rfl).symm :=
+  (rfl)
+
+/-- The component at a sheaf `F` of `pullbackCompIsoOfComm`: the isomorphism
+`f^* g^* F ≅ (f' ≫ g')^* F`, followed by the inverse of `f'^* g'^* F ≅ (f' ≫ g')^* F`. -/
+@[simp]
+theorem pullbackCompIsoOfComm_hom_app (w : f ≫ g = f' ≫ g') (F : Z.Sheaf A) :
+    (pullbackCompIsoOfComm A w).hom.app F =
+      (pullbackCompIsoOfEq A w).hom.app F ≫ (pullbackCompIsoOfEq A rfl).inv.app F :=
+  (rfl)
+
+/-- The inverse form of `pullbackCompIsoOfComm_hom_app`. -/
+@[simp]
+theorem pullbackCompIsoOfComm_inv_app (w : f ≫ g = f' ≫ g') (F : Z.Sheaf A) :
+    (pullbackCompIsoOfComm A w).inv.app F =
+      (pullbackCompIsoOfEq A rfl).hom.app F ≫ (pullbackCompIsoOfEq A w).inv.app F :=
+  (rfl)
+
+end Square
 
 end TopCat.Sheaf
 

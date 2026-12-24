@@ -107,8 +107,7 @@ theorem isLocallyConstantIn_pushforward_pullback_orientationSheaf :
     (Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior T)))).obj
       ⟨(chartAt H (x : T)).source, (chartAt H (x : T)).open_source⟩
   let i' : TopCat.of (I'.interior C) ⟶ TopCat.of (I.interior T) := TopCat.ofHom h.interiorInclusion
-  let g : TopCat.of ((Opens.map i').obj O) ⟶ TopCat.of O :=
-    TopCat.ofHom (i'.hom.restrictPreimage O)
+  let g : TopCat.of ((Opens.map i').obj O) ⟶ TopCat.of O := O.ofHomRestrictPreimage i'
   -- instance search does not find Tau Ceti's instance `final_opensMap` for the local map `g`
   have : (Opens.map g).Final := TopCat.Hom.final_opensMap g
   exact ⟨(Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
