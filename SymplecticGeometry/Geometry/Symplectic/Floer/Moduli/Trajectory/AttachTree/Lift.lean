@@ -27,8 +27,8 @@ embeddings with closed images: each image is the preimage of the image of a comp
 the Hausdorff glued curve of the new domain. So the glued map is continuous, by
 `Set.continuous_liftCoverRange`. A map on the punctured domain of `D.attachTrees P T` is
 determined by its values on these pieces (`ext_attachTrees`, from
-`Set.eq_of_iUnion_range_eq_univ`), so the glued map is the only one that reads as `f` and as the
-maps `g a` (`attachTreesLift_unique`).
+`Set.eq_of_iUnion_range_eq_univ`), and the glued map is the only one that reads as `f` and as the
+maps `g a` (`attachTreesLift_unique`, from `Set.eq_liftCoverRange`).
 
 A map on the glued curve of a tree is in turn given by maps on its spheres that agree at the two
 points of each node, by Tau Ceti's `TauCeti.NodalGluing.GluedCurve.lift`, which is continuous
@@ -194,9 +194,11 @@ on the glued curve of every tree `T a`**, when every `g a` takes at the mark of 
 theorem attachTreesLift_unique {u : (D.attachTrees P T).punctured → M}
     (hl : ∀ y, u (D.attachTreesInlPunctured P T y) = f y)
     (hr : ∀ a b, u (D.attachTreesInrPunctured P T a b) = g a b) :
-    u = D.attachTreesLift P T f g :=
-  D.ext_attachTrees P T (by simp [hl, attachTreesLift_attachTreesInlPunctured hfg])
-    (by simp [hr, attachTreesLift_attachTreesInrPunctured hfg])
+    u = D.attachTreesLift P T f g := by
+  rw [attachTreesLift_def]
+  exact eq_liftCoverRange _ (pieceMap_agree hfg) fun
+    | none, y => hl y
+    | some a, b => hr a b
 
 end TrajectoryDomain
 
