@@ -10,8 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Struct
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MarkTerm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
 public import TauCeti.Geometry.Manifold.MFDeriv.Curve
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.FlowHamiltonianDeriv
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.FlowStructureDeriv
 
 /-!
 # The motion of the structure and the Hamiltonian on a cylinder of a variation
@@ -41,14 +39,18 @@ cylinder.
 
 ## Main results
 
-* `Floer.ThickenedTrajectory.Variation.cylinderStructureTerm_eq_zero`: the vector is `0` at every
-  point where `J̇` and `Ẋ` both vanish.
-* `Floer.ThickenedTrajectory.Variation.eventually_cylinderStructureTerm_eq_zero_atTop`,
-  `Floer.ThickenedTrajectory.Variation.eventually_cylinderStructureTerm_eq_zero_atBot`: the vector
-  is `0` at `(s, t)` for `s` (respectively `-s`) large, uniformly in `t`, since `J̇` and `Ẋ` vanish
-  there (`Floer.ThickenedTrajectory.Variation.eventually_flowStructureDeriv_eq_zero_atTop`,
-  `Floer.ThickenedTrajectory.Variation.eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atTop`
-  and their versions at `-∞`).
+* `Floer.ThickenedTrajectory.cylinderStructureL_eq_zero`,
+  `Floer.ThickenedTrajectory.Variation.cylinderStructureTerm_eq_zero`: the map, respectively the
+  vector, is `0` at every point where `J̇` and `Ẋ` both vanish, in every direction, respectively
+  in the direction of the variation.
+* `Floer.ThickenedTrajectory.eventually_cylinderStructureL_eq_zero_atTop`,
+  `Floer.ThickenedTrajectory.eventually_cylinderStructureL_eq_zero_atBot`: the map is `0` at
+  `(s, t)` for `s` (respectively `-s`) large, uniformly in `t`, since `J̇` and `Ẋ` vanish there in
+  every direction (`Floer.JHSimplex.eventually_flowStructureDeriv_eq_zero_atTop`,
+  `Floer.JHSimplex.eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atTop` and their versions
+  at `-∞`). `Floer.ThickenedTrajectory.Variation.eventually_cylinderStructureTerm_eq_zero_atTop`
+  and `Floer.ThickenedTrajectory.Variation.eventually_cylinderStructureTerm_eq_zero_atBot` give
+  the same for the vector.
 
 ## References
 
@@ -127,6 +129,39 @@ theorem cylinderStructureL_apply (w : ∀ α : A, α.val.2.chart.Unfolding (x.b 
             (x.flowLine i 0) ċ)) :=
   (rfl)
 
+/-- The motion of the structure and the Hamiltonian of a flow line is the zero map at every point
+where both the derivative of the structure and that of the Hamiltonian vector field are the zero
+map. -/
+theorem cylinderStructureL_eq_zero (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
+    {i : Fin (x.domain.length + 1)} {z : ℝ × ℝ}
+    (hJ : σ.flowStructureDeriv z.1 (x.u (x.domain.cylinderPoint i z)) (x.flowLine i 0) = 0)
+    (hX : σ.flowHamiltonianVectorFieldDeriv z.1 z.2 (x.u (x.domain.cylinderPoint i z))
+      (x.flowLine i 0) = 0) :
+    x.cylinderStructureL w i z = 0 := by
+  ext ċ
+  rw [cylinderStructureL_apply, hJ, hX, zero_apply, zero_apply]
+  -- The zero vectors of `E` and of the tangent space agree only by definition, so the last
+  -- step is not a rewrite.
+  exact sub_eq_zero.2 ((zero_apply _).trans (map_zero _).symm)
+
+/-- **The motion of the structure and the Hamiltonian vanishes near `+∞`, in every direction.**
+For `s` large, the linear map `x.cylinderStructureL w i (s, t)` is `0`, for every `t`. -/
+theorem eventually_cylinderStructureL_eq_zero_atTop
+    (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)) (i : Fin (x.domain.length + 1)) :
+    ∀ᶠ s in atTop, ∀ t, x.cylinderStructureL w i (s, t) = 0 := by
+  filter_upwards [σ.eventually_flowStructureDeriv_eq_zero_atTop (x.flowLine i),
+    σ.eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atTop (x.flowLine i)] with s hJ hX t
+  exact x.cylinderStructureL_eq_zero w (hJ _) (hX _ _)
+
+/-- **The motion of the structure and the Hamiltonian vanishes near `-∞`, in every direction.**
+For `-s` large, the linear map `x.cylinderStructureL w i (s, t)` is `0`, for every `t`. -/
+theorem eventually_cylinderStructureL_eq_zero_atBot
+    (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)) (i : Fin (x.domain.length + 1)) :
+    ∀ᶠ s in atBot, ∀ t, x.cylinderStructureL w i (s, t) = 0 := by
+  filter_upwards [σ.eventually_flowStructureDeriv_eq_zero_atBot (x.flowLine i),
+    σ.eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atBot (x.flowLine i)] with s hJ hX t
+  exact x.cylinderStructureL_eq_zero w (hJ _) (hX _ _)
+
 namespace Variation
 
 variable {x} (v : x.Variation) (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
@@ -164,18 +199,20 @@ theorem cylinderStructureTerm_eq_zero {i : Fin (x.domain.length + 1)} {z : ℝ �
 /-- **The motion of the structure and the Hamiltonian vanishes near `+∞`.** For `s` large, the
 vector `v.cylinderStructureTerm w i (s, t)` is `0`, for every `t`. -/
 theorem eventually_cylinderStructureTerm_eq_zero_atTop (i : Fin (x.domain.length + 1)) :
-    ∀ᶠ s in atTop, ∀ t, v.cylinderStructureTerm w i (s, t) = 0 := by
-  filter_upwards [v.eventually_flowStructureDeriv_eq_zero_atTop i,
-    v.eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atTop i] with s hJ hX t
-  exact v.cylinderStructureTerm_eq_zero w (hJ _) (hX _ _)
+    ∀ᶠ s in atTop, ∀ t, v.cylinderStructureTerm w i (s, t) = 0 :=
+  (x.eventually_cylinderStructureL_eq_zero_atTop w i).mono fun s hs t ↦ by
+    rw [cylinderStructureTerm_def, hs t]
+    -- The zero vectors of `E` and of the tangent space agree only by definition.
+    exact zero_apply _
 
 /-- **The motion of the structure and the Hamiltonian vanishes near `-∞`.** For `-s` large, the
 vector `v.cylinderStructureTerm w i (s, t)` is `0`, for every `t`. -/
 theorem eventually_cylinderStructureTerm_eq_zero_atBot (i : Fin (x.domain.length + 1)) :
-    ∀ᶠ s in atBot, ∀ t, v.cylinderStructureTerm w i (s, t) = 0 := by
-  filter_upwards [v.eventually_flowStructureDeriv_eq_zero_atBot i,
-    v.eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atBot i] with s hJ hX t
-  exact v.cylinderStructureTerm_eq_zero w (hJ _) (hX _ _)
+    ∀ᶠ s in atBot, ∀ t, v.cylinderStructureTerm w i (s, t) = 0 :=
+  (x.eventually_cylinderStructureL_eq_zero_atBot w i).mono fun s hs t ↦ by
+    rw [cylinderStructureTerm_def, hs t]
+    -- The zero vectors of `E` and of the tangent space agree only by definition.
+    exact zero_apply _
 
 end Variation
 

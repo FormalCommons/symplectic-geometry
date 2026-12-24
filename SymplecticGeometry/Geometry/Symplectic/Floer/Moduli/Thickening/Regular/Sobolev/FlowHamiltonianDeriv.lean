@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.HamiltonianDeriv
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
 import Mathlib.Analysis.Calculus.Deriv.Prod
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineVariation
 
 /-!
 # The Hamiltonian vector field of a flow line along a variation of a thickened Floer trajectory
@@ -16,9 +15,9 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineVaria
 Let `v` be a variation of a thickened Floer trajectory `x`. On the cylinder `i`, the Floer equation
 uses the Hamiltonian vector field of `σ.flowLineHamiltonian (v.flowLine τ i)`, which moves with
 the parameter `τ` of the variation, since the flow line of the cylinder starts at `v.χ τ i`. This
-file computes the derivative of this vector field in `τ` at `τ = 0`, and shows that it vanishes
-near both ends of the cylinder. It is the Hamiltonian counterpart of
-`Floer.ThickenedTrajectory.Variation.hasDerivAt_toEndomorphism_J_flowLine`, in the sibling file
+file computes the derivative of this vector field in `τ` at `τ = 0`. It is the Hamiltonian
+counterpart of `Floer.ThickenedTrajectory.Variation.hasDerivAt_toEndomorphism_J_flowLine`, in the
+sibling file
 `FlowStructureDeriv`, and its proofs follow those of that file.
 
 ## Main results
@@ -30,14 +29,6 @@ near both ends of the cylinder. It is the Hamiltonian counterpart of
   the chain rule, `Floer.JHSimplex.hasFDerivWithinAt_flowHamiltonianVectorField` composed with
   `τ ↦ v.χ τ i`, which stays in the simplex. `deriv_hamiltonianVectorField_flowLine` gives the
   derivative itself.
-* `Floer.ThickenedTrajectory.Variation.eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atTop`,
-  `Floer.ThickenedTrajectory.Variation.eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atBot`:
-  this derivative is `0` for `s₀` (respectively `-s₀`) large, uniformly in `t` and `y`. The flow
-  lines of a variation keep their vertices, so near `τ = 0` and for `|s₀|` large the Hamiltonian
-  along them is minus the Hamiltonian of the end (or start) vertex, and the vector field has
-  derivative `0` in `τ`
-  (`Floer.JHSimplex.eventually_hasFDerivAt_hamiltonianVectorField_flowLineHamiltonian_atTop`, and
-  its version at `-∞`); the claim follows by uniqueness of the derivative.
 * `Floer.ThickenedTrajectory.Variation.contMDiff_hamiltonianVectorField_flowLine`: the same
   Hamiltonian vector field, as a section of the tangent bundle of `M` over `ℝ × M`, is smooth
   jointly in `τ` and the point `y` of `M`. It is
@@ -112,42 +103,6 @@ theorem deriv_hamiltonianVectorField_flowLine (i : Fin (x.domain.length + 1)) (s
         0 =
       σ.flowHamiltonianVectorFieldDeriv s₀ t y (x.flowLine i 0) (deriv v.χ 0 i) :=
   (v.hasDerivAt_hamiltonianVectorField_flowLine i s₀ t y).deriv
-
-/-- **The derivative of the Hamiltonian vector field of a flow line along a variation vanishes
-near `+∞`.** For `s₀` large, the derivative at `τ = 0` of the Hamiltonian vector field at `y` of
-the Hamiltonian along the flow line of the cylinder `i` at `(s₀, t)` is `0`, for every `t` and
-`y`. -/
-theorem eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atTop
-    (i : Fin (x.domain.length + 1)) :
-    ∀ᶠ s₀ in atTop, ∀ t y,
-      σ.flowHamiltonianVectorFieldDeriv s₀ t y (x.flowLine i 0) (deriv v.χ 0 i) = 0 := by
-  filter_upwards [σ.eventually_hasFDerivAt_hamiltonianVectorField_flowLineHamiltonian_atTop
-    (ℓ := fun τ ↦ v.flowLine τ i) (τ₀ := 0)
-    (v.contDiff_flowLine_apply_zero i).continuous.continuousAt
-    (Eventually.of_forall fun τ ↦ by rw [endVertex_flowLine, endVertex_flowLine])]
-    with s₀ hs t y
-  have h := (v.hasDerivAt_hamiltonianVectorField_flowLine i s₀ t y).unique (hs t y).hasDerivAt
-  rw [zero_apply] at h
-  -- `h` is an equality in the tangent space at `y`, which is `E` by definition.
-  exact h
-
-/-- **The derivative of the Hamiltonian vector field of a flow line along a variation vanishes
-near `-∞`.** For `-s₀` large, the derivative at `τ = 0` of the Hamiltonian vector field at `y` of
-the Hamiltonian along the flow line of the cylinder `i` at `(s₀, t)` is `0`, for every `t` and
-`y`. -/
-theorem eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atBot
-    (i : Fin (x.domain.length + 1)) :
-    ∀ᶠ s₀ in atBot, ∀ t y,
-      σ.flowHamiltonianVectorFieldDeriv s₀ t y (x.flowLine i 0) (deriv v.χ 0 i) = 0 := by
-  filter_upwards [σ.eventually_hasFDerivAt_hamiltonianVectorField_flowLineHamiltonian_atBot
-    (ℓ := fun τ ↦ v.flowLine τ i) (τ₀ := 0)
-    (v.contDiff_flowLine_apply_zero i).continuous.continuousAt
-    (Eventually.of_forall fun τ ↦ by rw [startVertex_flowLine, startVertex_flowLine])]
-    with s₀ hs t y
-  have h := (v.hasDerivAt_hamiltonianVectorField_flowLine i s₀ t y).unique (hs t y).hasDerivAt
-  rw [zero_apply] at h
-  -- `h` is an equality in the tangent space at `y`, which is `E` by definition.
-  exact h
 
 /-- **Joint smoothness of the Hamiltonian vector field of a flow line along a variation.** As a
 section of the tangent bundle of `M` over `ℝ × M`, the Hamiltonian vector field at `y` of the

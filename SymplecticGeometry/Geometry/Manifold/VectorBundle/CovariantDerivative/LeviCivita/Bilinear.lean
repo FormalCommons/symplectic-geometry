@@ -45,7 +45,7 @@ the product rule for the inner product.
 
 ## References
 
-* J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Springer GTM 176 (2018),
+* [J. M. Lee, *Introduction to Riemannian Manifolds*][Lee2018], 2nd ed., Springer GTM 176 (2018),
   Theorem 8.2 (the Gauss formula) and Theorem 5.10 (the Koszul formula).
 -/
 
