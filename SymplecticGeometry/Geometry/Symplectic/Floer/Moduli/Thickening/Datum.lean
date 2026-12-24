@@ -79,7 +79,7 @@ structure of `M`. Here they live on a smooth chart chosen by the datum, and are 
 maps from the tangent spaces of the fibres to `TM`; only their antilinear parts enter the
 thickened equation.
 
-Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the
 thickening data. -/
 structure ThickeningDatum (ω : TauCeti.SmoothTwoForm I M) (n : ℕ) where
   /-- The divisor of the datum, in `M × S¹ × Δⁿ`. -/

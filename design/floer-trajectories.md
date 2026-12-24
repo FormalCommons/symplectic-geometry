@@ -717,8 +717,8 @@ second action or grading of a cap: the action is read off Tau Ceti's
   `grading_eq_sub_grading_toCappedOrbit`, which tie the two definitions above
   to Tau Ceti's on the capped orbits that Tau Ceti has.
 
-Together with `Simplex/Basic.lean` this gives the *orbits* clause of `4CBV7`: the
-generators over the vertex `(J_i, H_i)` of a simplex are `DiscCappedOrbit H_i`.
+With `Simplex/Basic.lean`, `Generators.lean` gives the *orbits* clause of `4CBV7`:
+the generators over the vertex `(J_i, H_i)` of a simplex are `LoopCappedOrbit R H_i c`.
 Issues: one for `DiscClass` and `DiscCappedOrbit` with the action of $\pi$; one
 for the action, the grading and the normalization.
 
@@ -729,21 +729,21 @@ category diagrams*, and waits for nothing of *Hamiltonian Floer cohomology*:
 `Trajectory/` names the strata of $(\sigma,p,q)$ through it, before the flow
 category diagram of trajectories (`Cohomology/Diagram.lean`) exists.
 
-- `Floer.orbitGenerators`, the generators
-  `Generators (SSet.toSemiSSet.obj (jh ω))` of *Flow category diagrams*:
-  over a vertex `z` they are `DiscCappedOrbit ω (z.vertexH 0)`, with
-  `DiscCappedOrbit.grading` and `DiscCappedOrbit.action` for the form
+- `Floer.orbitGenerators hω R c`, the generators
+  `Generators (SSet.toSemiSSet.obj (jh ω))` of *Flow category diagrams*
+  for reference loops `R` and a class `c` of loops: over a vertex `z`
+  they are `LoopCappedOrbit R (z.vertexH 0) c`, with
+  `LoopCappedOrbit.grading` and `LoopCappedOrbit.action` for the form
   `ω`. It takes the hypotheses of these two that do not involve `H` (a
-  symplectic `ω` on a compact `M`, the area and the Chern number on
-  spherical classes); the smoothness of the vertex Hamiltonians and of
+  symplectic `ω` on a compact `M`); the smoothness of the vertex Hamiltonians and of
   their vector fields that they ask for comes from the fields of
   `JHSimplex`, through the smoothness lemmas of `Simplex/Basic.lean`. API:
   `P_orbitGenerators`, `gr_orbitGenerators`, `a_orbitGenerators`, and the
-  free action of `sphericalClasses M 1` on each fibre, with the recapping
+  free action of `torusClasses c` on each fibre, with the recapping
   laws `grading_vadd` and `action_vadd` in the form that
   `FlowCategoryDiagram.EquivariantStructure` asks for.
 - `Floer.trajectoryTriple σ p q h`, for `σ : JHSimplex ω n`,
-  `p : DiscCappedOrbit ω (σ.vertexH 0)`, `q : DiscCappedOrbit ω (σ.vertexH n)`
+  `p : LoopCappedOrbit R (σ.vertexH 0) c`, `q : LoopCappedOrbit R (σ.vertexH n) c`
   and `h : Floer.TrajectoryActionLT σ p q`, which says
   `n = 0 → action p < action q`: the triple of
   `Floer.orbitGenerators` with simplex `σ` and ends `p` and `q`, carried to
@@ -1025,12 +1025,12 @@ stable-map datum `α` pulls back `α.perturbation e` with it.
   equations, so that `Trajectory` extends it. Its own fields are:
   - the pre-trajectory is broken at least as `𝔰`
     (`PreTrajectory.IsBrokenAtLeast`, `Stratum.lean`), which asks for a
-    capping by disc classes (`PreTrajectory.Capping`): capped orbits
-    `Σ v, DiscCappedOrbit ω (σ.vertexH v)` at the punctures whose solutions
-    are the orbits there, with `q` at the first and `p` at the last, and
-    each disc class carried to the next along the cylinder between them
-    (`DiscClass.transportCylinder`), with the classes of the attached
-    spheres added. It is unique, and the cut pairs of `𝔰` are among its
+    capping by classes of cylinders (`PreTrajectory.Capping`): capped
+    solutions `Σ v, LoopCappedOrbit R (σ.vertexH v) c` at the punctures
+    whose solutions are the orbits there, with `q` at the first and `p` at
+    the last, and the capping at the end of each cylinder the one at its
+    start followed by `PreTrajectory.cylinderClass` of the cylinder, with
+    the classes of the attached spheres added. It is unique, and the cut pairs of `𝔰` are among its
     capped orbits;
   - for each `α`, punctures `start α < stop α` in
     `Fin (domain.length + 2)` at which the capped orbits of the capping take

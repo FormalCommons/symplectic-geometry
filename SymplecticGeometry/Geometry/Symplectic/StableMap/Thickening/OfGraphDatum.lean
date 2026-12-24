@@ -14,6 +14,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Family
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintHomeomorph
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintSection
 import SymplecticGeometry.Topology.Sets.VietorisTopology
+import TauCeti.Topology.ContinuousOn.Extension
 
 /-!
 # The presented map of a stable map with Pardon's data
@@ -396,14 +397,10 @@ theorem exists_continuousAt_toThickenedMap
     (continuous_fst.comp (continuous_snd.comp continuous_subtypeVal)).prodMk
       ((Homeomorph.continuous _).comp (thickened.continuous_fibreMap_b_toPresented γ₀ t
         (continuous_b γ₀) (continuousOn_pi.mpr hζc) hpos hOt))
-  let Ψ' (y : PresentedMap Jfam β A) (q : M × ((a : A) → a.val.chart.X)) :
-      M × ((γ : ({δ} : Finset (Datum I M g n))) → γ.val.chart.X) :=
-    if hp : (y, q) ∈ S then Ψ ⟨(y, q), hp⟩ else
-      Classical.choice (Y y₀ hy₀O).toPresentedMap.nonempty_prod_pi
-  have hΨ' : ContinuousOn (Function.uncurry Ψ') S :=
-    continuousOn_iff_continuous_domRestrict.mpr (hΨ.congr fun p ↦
-      by simp only [Set.domRestrict_apply, Function.uncurry_def, Ψ', Prod.mk.eta, p.property,
-        ↓reduceDIte])
+  let Ψ' := Function.curry (Function.extend Subtype.val Ψ fun _ ↦
+    Classical.choice (Y y₀ hy₀O).toPresentedMap.nonempty_prod_pi)
+  have hΨ' : ContinuousOn (Function.uncurry Ψ') S := by
+    simpa only [Ψ', Function.uncurry_curry] using hΨ.continuousOn_extend_subtypeVal _
   have hS : ∀ᶠ y in 𝓝 y₀, ∀ q ∈ y.chartImage, (y, q) ∈ S := by
     filter_upwards [hOn] with y hyO q hq
     exact ⟨hyO, y.proj_eq_b_of_mem γ₀ hq⟩
@@ -418,7 +415,7 @@ theorem exists_continuousAt_toThickenedMap
     have hH := hyS _ (y.mk_mem_chartImage w)
     -- The curve of `Y y hyO` is that of `y` by definition, so `w` is a point of both.
     change _ = Ψ' y (y.u w, fun α ↦ (y.presentation α).chartPoint w)
-    rw [show Ψ' y _ = Ψ ⟨_, hH⟩ from dite_eq_left hH]
+    simp only [Ψ', Function.curry_apply, Function.extend_val_apply hH]
     refine Prod.ext (congrFun (toThickenedMap_u ..) w) (funext fun γ ↦ ?_)
     obtain rfl : γ = ⟨δ, Finset.mem_singleton_self δ⟩ := Subsingleton.elim _ _
     refine (chartPoint_toThickenedMap_mk ..).trans ?_
