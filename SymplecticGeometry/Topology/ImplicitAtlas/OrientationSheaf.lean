@@ -11,7 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.CategoryTheory.Sites.Whiskering
 public import SymplecticGeometry.Topology.ImplicitAtlas.NormalCoordinate
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationLineSplitting
-public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic
 public import SymplecticGeometry.Topology.Sheaves.Compose
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Representation
 public import TauCeti.RepresentationTheory.Pi.External
@@ -104,8 +104,8 @@ the factor `k ⊗ o(E_(J∖I))` against the normal directions of the slice by th
 `X_I^reg` along the local homeomorphism `ψ_IJ`
 (`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph`): it is the pullback to
 `W_IJ` of the isomorphism `regLocusSliceNormalOrientationIso` of these two steps on the whole
-slice (`SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation`). The pullbacks along the
-two ways around the squares of inclusions and footprint maps are matched by
+slice (`SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic`). The pullbacks
+along the two ways around the squares of inclusions and footprint maps are matched by
 `ofHom_subtypeVal_regZeroSetSlice_comp` and `ofHom_regZeroSetSliceFootprint_comp`. At a point of
 `W_IJ` whose image lies in the manifold interior of the slice, the stalk map of
 `regZeroSetSliceNormalOrientationIso` is the stalk isomorphism of the slice followed by the inverse
