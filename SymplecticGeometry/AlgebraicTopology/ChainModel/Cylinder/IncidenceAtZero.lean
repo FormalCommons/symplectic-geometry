@@ -148,18 +148,6 @@ theorem toFinsetFinsupp_orientationCylinderAtZero (s : X.Idx) (z : X.orientation
   rw [← (singleton_mem_cylinder_subcomplex_atZero_iff.mp (mem_vertices.mp v.property)).2]
   exact (toLex_ofLex _).symm
 
-/-- The faces of the edge `[0, 1]` of `Fin 2` that lie on the vertex `0`: the boundary of the
-edge is `[1] - [0]` (`TauCeti.IntervalDiagram.flagFaceSum_single_pair`). -/
-private theorem filter_flagFaceSum_single_univ_fin_two
-    [DecidablePred (· ∈ PreAbstractSimplicialComplex.simplex {(0 : Fin 2)})] :
-    (IntervalDiagram.flagFaceSum (Finsupp.single (Finset.univ : Finset (Fin 2)) 1)).filter
-        (· ∈ PreAbstractSimplicialComplex.simplex {(0 : Fin 2)}) =
-      -Finsupp.single {0} 1 := by
-  rw [show (Finset.univ : Finset (Fin 2)) = {0, 1} by decide,
-    IntervalDiagram.flagFaceSum_single_pair Fin.zero_lt_one, Finsupp.filter_sub,
-    Finsupp.filter_single_of_neg _ (by simp [mem_simplex]),
-    Finsupp.filter_single_of_pos _ (by simp [mem_simplex]), zero_sub]
-
 /-- **The incidence map of the cylinder at `s × {0}`.** For a stratum `s` of a cell `X`, the
 incidence map of the cylinder `X.cylinder` from `interval s` (that is, `s × Δ¹`) to its face
 `atZero s` (that is, `s × {0}`), read through the identifications
@@ -180,10 +168,11 @@ theorem incidence_orientationCylinderInterval_atZero (s : X.Idx) (z : X.orientat
   -- order of the vertex type `Fin 2` of the cylinder is that of `Fin 2` only up to unfolding.
   erw [filter_flagFaceSum_staircaseProd fun σ hσ ↦
       (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z hσ).2,
-    filter_flagFaceSum_single_univ_fin_two]
-  rw [filter_toFinsetFinsupp_orientation,
-    Finsupp.filter_single_of_neg _ (by simp only [mem_simplex]; decide), map_zero, zero_add,
-    map_neg, staircaseProd_single_singleton_right, smul_neg, pow_succ, mul_neg_one, neg_smul]
+    IntervalDiagram.filter_mem_simplex_zero_flagFaceSum_single_univ_fin_two,
+    PreAbstractSimplicialComplex.filter_single_mem_simplex_of_not_subset
+      (by decide : ¬ (Finset.univ : Finset (Fin 2)) ⊆ {0})]
+  rw [filter_toFinsetFinsupp_orientation, map_zero, zero_add, map_neg,
+    staircaseProd_single_singleton_right, smul_neg, pow_succ, mul_neg_one, neg_smul]
   exact fun σ hσ ↦ Finset.card_pos.mp (by
     rw [(mem_and_card_of_mem_support_toFinsetFinsupp_orientation z hσ).2]; omega)
 

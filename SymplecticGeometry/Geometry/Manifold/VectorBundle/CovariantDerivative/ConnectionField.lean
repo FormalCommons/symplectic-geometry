@@ -43,8 +43,8 @@ assumes more, nor that `E` is finite-dimensional.
 
 ## References
 
-* J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Springer GTM 176 (2018), the
-  connection coefficients of a connection in local coordinates and frames (Chapter 4).
+* [J. M. Lee, *Introduction to Riemannian Manifolds*][Lee2018], 2nd ed., Springer GTM 176 (2018),
+  the connection coefficients of a connection in local coordinates and frames (Chapter 4).
 -/
 
 public section
