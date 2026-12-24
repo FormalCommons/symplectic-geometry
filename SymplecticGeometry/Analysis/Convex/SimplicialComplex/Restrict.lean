@@ -8,9 +8,11 @@ module
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 public import TauCeti.Analysis.Convex.SimplicialComplex.Map
 public import TauCeti.Analysis.Convex.SimplicialComplex.Restrict
+public import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
 import TauCeti.Analysis.Convex.SimplicialComplex.Basic
 import TauCeti.Analysis.Convex.SimplicialComplex.Carrier
+import TauCeti.Analysis.Convex.SimplicialComplex.Relative
 
 /-!
 # Restrictions of geometric simplicial complexes to subcomplexes and images
@@ -32,6 +34,15 @@ Mathlib and Tau Ceti do not state.
   lie in `|L|`.
 * `Geometry.SimplicialComplex.vertices_toPreAbstractSimplicialComplex_restrictConvexHull_subset`:
   the vertices of the precomplex of a restriction of `K` are vertices of `K`.
+* `Geometry.SimplicialComplex.exists_convexHull_subset_of_subset_biUnion_space`: a closed simplex
+  of `K` lying in a union of underlying spaces of restrictions of `K` lies in one of the sets
+  restricted to.
+* `Geometry.SimplicialComplex.exists_mem_restrictConvexHull_faces_iff_convexHull_subset`: a face of
+  `K` is a face of one of these restrictions exactly when its closed simplex lies in the union of
+  their underlying spaces.
+* `Geometry.SimplicialComplex.IsSubdivision.convexHull_subset_of_forall`: if every closed simplex
+  of a subdivision `L` of `K` that lies in `X` lies in `Y`, then so does every closed simplex
+  of `K`.
 -/
 
 public section
@@ -112,6 +123,44 @@ theorem restrictConvexHull_space_of_le (hAK : A ≤ K) : K.restrictConvexHull A.
   have hc := K.centroid_mem_intrinsicInterior_convexHull hs
   exact disjoint_left.1 (disjoint_intrinsicInterior_space_of_not_mem hAK hs hs') hc
     (hsA (intrinsicInterior_subset hc))
+
+/-- If the closed simplex of a face `σ` of `K` lies in the union of the underlying spaces of the
+restrictions of `K` to the sets `B i` with `p i`, it lies in one of these sets: the closed simplex
+of `K` containing the centroid of `σ` contains the closed simplex of `σ`. -/
+theorem exists_convexHull_subset_of_subset_biUnion_space {ι : Type*} {p : ι → Prop}
+    {B : ι → Set E} {σ : Finset E} (hσ : σ ∈ K.faces)
+    (h : convexHull ℝ (σ : Set E) ⊆ ⋃ (i) (_ : p i), (K.restrictConvexHull (B i)).space) :
+    ∃ i, p i ∧ convexHull ℝ (σ : Set E) ⊆ B i := by
+  have hx := K.centroid_mem_intrinsicInterior_convexHull hσ
+  obtain ⟨i, hi, hxi⟩ := mem_iUnion₂.1 (h (intrinsicInterior_subset hx))
+  obtain ⟨τ, hτ, hxτ⟩ := mem_space_iff.1 hxi
+  obtain ⟨hτK, hτB⟩ := mem_restrictConvexHull_faces.1 hτ
+  exact ⟨i, hi, (subset_convexHull_of_mem_intrinsicInterior hσ subset_rfl hτK hx hxτ).trans hτB⟩
+
+/-- A face `σ` of `K` is a face of one of the restrictions of `K` to the sets `B i` with `p i`
+exactly when its closed simplex lies in the union of their underlying spaces. -/
+theorem exists_mem_restrictConvexHull_faces_iff_convexHull_subset {ι : Type*} {p : ι → Prop}
+    {B : ι → Set E} {σ : Finset E} (hσ : σ ∈ K.faces) :
+    (∃ i, p i ∧ σ ∈ (K.restrictConvexHull (B i)).faces) ↔
+      convexHull ℝ (σ : Set E) ⊆ ⋃ (i) (_ : p i), (K.restrictConvexHull (B i)).space := by
+  refine ⟨fun ⟨i, hi, hσi⟩ => ?_, fun h => ?_⟩
+  · exact (convexHull_subset_space hσi).trans (subset_iUnion₂_of_subset i hi subset_rfl)
+  · obtain ⟨i, hi, hσi⟩ := exists_convexHull_subset_of_subset_biUnion_space hσ h
+    exact ⟨i, hi, mem_restrictConvexHull_faces.2 ⟨hσ, hσi⟩⟩
+
+/-- Let `L` subdivide `K`. If the closed simplex of every simplex of `L` that lies in a set `X`
+lies in a set `Y`, then the closed simplex of every simplex of `K` that lies in `X` lies in `Y`,
+since it is a union of closed simplices of `L`. -/
+theorem IsSubdivision.convexHull_subset_of_forall {L : SimplicialComplex ℝ E}
+    (h : L.IsSubdivision K) {X Y : Set E}
+    (hXY : ∀ t ∈ L.faces, convexHull ℝ (t : Set E) ⊆ X → convexHull ℝ (t : Set E) ⊆ Y)
+    {s : Finset E} (hs : s ∈ K.faces) (hsX : convexHull ℝ (s : Set E) ⊆ X) :
+    convexHull ℝ (s : Set E) ⊆ Y := by
+  intro x hx
+  rw [← h.space_restrict hs] at hx
+  obtain ⟨t, ht, hxt⟩ := mem_space_iff.1 hx
+  obtain ⟨htL, hts⟩ := mem_restrict_faces.1 ht
+  exact hXY t htL ((convexHull_min hts (convex_convexHull ℝ _)).trans hsX) hxt
 
 end Real
 
