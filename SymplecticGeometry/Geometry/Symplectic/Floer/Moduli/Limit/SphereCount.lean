@@ -181,9 +181,9 @@ theorem natCard_mul_le_energy {ħ : ℝ}
 
 /-- **A bound on the number of sphere components of stable trajectories of bounded energy.** Let
 `ω` be a closed two-form on a compact boundaryless Hausdorff manifold `M`, `σ` a family of Floer
-data over the `n`-simplex, and `E₀` a real number. There is `N` such that every stable trajectory
-of type `(σ, γx, γy, β)`, for any `γx`, `γy` and `β`, with energy at most `E₀` has at most `N`
-components that are not cylinders. -/
+data over the `n`-simplex, and `E₀` a real number. Some `N` bounds the number of components that
+are not cylinders of every stable trajectory of type `(σ, γx, γy, β)` whose energy is `≤ E₀`, for
+any `γx`, `γy` and `β`. -/
 theorem exists_natCard_notMem_range_cylinders_le [I.Boundaryless] [CompactSpace M] [T2Space M]
     (hω : ω.IsClosed) (σ : JHSimplex ω n) (E₀ : ℝ) :
     ∃ N : ℕ, ∀ {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
