@@ -9,6 +9,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Atlas
 public import TauCeti.Geometry.Manifold.Boundary.TangentSpace
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 public import TauCeti.Topology.ImplicitAtlas.ZeroSet
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
@@ -185,8 +186,7 @@ theorem mvfderiv_trivializationAt_thickenedSection_zero_apply
   rw [hev.mvfderiv_eq, mvfderiv_add h1 h2, add_apply, TauCeti.mvfderiv_comp_fst_apply,
     TauCeti.mvfderiv_eq_comp_of_eventuallyEq_clm_apply (u := Prod.snd)
       (Filter.EventuallyEq.refl _ _) hC hsnd rfl,
-    ContinuousLinearMap.comp_apply, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
-    NormedSpace.fromTangentSpace_apply, TauCeti.mfderiv_snd_apply]
+    ContinuousLinearMap.comp_apply, mvfderiv_eq_mfderiv_apply, TauCeti.mfderiv_snd_apply]
   simp
 
 /-- **The thickened section in the standard bases.** Near a point `p = (b, v)`, the fibre

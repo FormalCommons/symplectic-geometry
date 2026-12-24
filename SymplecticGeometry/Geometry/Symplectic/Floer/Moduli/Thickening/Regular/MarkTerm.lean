@@ -97,8 +97,8 @@ Where `u` and `s` agree with `x.u` and the simplex coordinate of `x` at the extr
 both displacements vanish (`chartDisplacement_self`), so the mark terms vanish
 (`markDirection_eq_zero`, `markTerm_eq_zero`). At `x` itself, the regular terms are therefore the
 frozen ones (`regCylinderTerm_self`, `regSphereTerm_self`), and the thickened equations hold with
-them in place of the perturbation terms (`floerOperator_add_regCylinderTerm`,
-`cauchyRiemannSection_add_regSphereTerm`). The construction adapts
+them in place of the perturbation terms (`cylinderOperatorOfTerms_regCylinderTerm_eq_zero`,
+`sphereOperatorOfTerms_regSphereTerm_eq_zero`). The construction adapts
 `SymplecticGeometry.StableMap.ThickenedMap.markDirection`,
 `SymplecticGeometry.StableMap.ThickenedMap.markDirectionL`,
 `SymplecticGeometry.StableMap.ThickenedMap.markTermIn` and
@@ -769,21 +769,22 @@ theorem regSphereTerm_self (e : α.val.2.E) {v : x.domain.V} (hv : v ∉ range x
 /-- **The perturbed Floer equation through the regular terms**: at the map, the simplex
 coordinate and the vectors of `x`, the Floer equation on the cylinder `i` holds with the sum of
 the regular terms in place of the sum of the perturbation terms. -/
-theorem floerOperator_add_regCylinderTerm (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
+theorem cylinderOperatorOfTerms_regCylinderTerm_eq_zero (i : Fin (x.domain.length + 1))
+    (z : ℝ × ℝ) :
     x.domain.cylinderOperatorOfTerms σ x.u x.flowLine i z
       (fun α ↦ x.regCylinderTerm w α (x.e α) x.u (x.domain.simplexCoord x.flowLine) i z) = 0 := by
   simp only [regCylinderTerm_self]
-  exact x.floerOperator_add_cylinder i z
+  exact x.cylinderOperatorOfTerms_eq_zero i z
 
 /-- **The perturbed pseudoholomorphic equation through the regular terms**: at the map, the
 simplex coordinate and the vectors of `x`, the equation on a sphere holds with the regular terms
 in place of the perturbation terms. -/
-theorem cauchyRiemannSection_add_regSphereTerm {v : x.domain.V}
+theorem sphereOperatorOfTerms_regSphereTerm_eq_zero {v : x.domain.V}
     (hv : v ∉ range x.domain.cylinders) (z : OnePoint ℂ) :
     x.domain.sphereOperatorOfTerms σ x.u x.flowLine hv z
       (fun α ↦ x.regSphereTerm w α (x.e α) x.u (x.domain.simplexCoord x.flowLine) hv z) = 0 := by
   simp only [regSphereTerm_self]
-  exact x.cauchyRiemannSection_add_sphere v hv z
+  exact x.sphereOperatorOfTerms_eq_zero v hv z
 
 end ThickenedTrajectory
 

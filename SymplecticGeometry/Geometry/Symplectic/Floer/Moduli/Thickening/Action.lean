@@ -168,12 +168,12 @@ to the arrows `oneSmulHom` and `mulSmulHom`. -/
     ((x.φ α).trans (α.val.2.chart.fibreIso (α.val.2.permEquiv.symm (γ α)) (x.b α)))
   perm_φ_eq_one α := by
     simp [x.perm_φ_eq_one, α.val.2.perm_fibreIso, Equiv.Perm.one_def]
-  floerOperator_add_cylinder i z := by
+  cylinderOperatorOfTerms_eq_zero i z := by
     simp only [cylinderPerturbation_reindex_trans_fibreIso]
-    exact x.floerOperator_add_cylinder i z
-  cauchyRiemannSection_add_sphere v hv z := by
+    exact x.cylinderOperatorOfTerms_eq_zero i z
+  sphereOperatorOfTerms_eq_zero v hv z := by
     simp only [spherePerturbation_reindex_trans_fibreIso]
-    exact x.cauchyRiemannSection_add_sphere v hv z
+    exact x.sphereOperatorOfTerms_eq_zero v hv z
 
 instance : SMul ((α : A) → Equiv.Perm (Fin α.val.2.r)) (ThickenedTrajectory σ p q β h 𝔰 A) :=
   ⟨smul⟩
