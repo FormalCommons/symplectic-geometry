@@ -7,11 +7,11 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Energy
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.TrivialComponent
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
 import Mathlib.Algebra.BigOperators.Ring.Nat
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Degree
 import SymplecticGeometry.Combinatorics.Graph.Serre.Tree
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
 
 /-!
 # The number of sphere components of a stable Floer trajectory of bounded energy
@@ -24,7 +24,7 @@ The count has two halves.
 
 * **Energy.** A sphere component that is not trivial (`PreTrajectory.IsTrivialComponent`), that
   is, on which `u` is not constant, has energy at least the quantum `ħ` of
-  `SymplecticGeometry.Floer.JHSimplex.exists_pos_forall_le_energy`
+  `SymplecticGeometry.Floer.JHSimplex.exists_pos_isSphereEnergyQuantum`
   (`SymplecticGeometry.Floer.Trajectory.le_sphereEnergy_of_not_isTrivialComponent`), and the
   energies of the sphere components add up to at most the energy of the trajectory
   (`SymplecticGeometry.Floer.Trajectory.sum_sphereEnergy_le_energy`). So at most `E₀ / ħ` sphere
@@ -96,19 +96,13 @@ theorem IsStable.two_lt_degree (hx : x.IsStable) {v : x.domain.V}
 /-- **A non-trivial sphere component carries the energy quantum.** If every non-constant
 pseudoholomorphic sphere for the almost complex structures of `σ` has energy at least `ħ`, then
 every component of a trajectory that is neither a cylinder nor trivial has energy at least `ħ`. -/
-theorem le_sphereEnergy_of_not_isTrivialComponent {ħ : ℝ}
-    (hħ : ∀ (b : orderPolytope (Fin n)) (u : OnePoint ℂ → M),
-      ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) u →
-      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-          (σ.J b) u →
-        (¬ ∀ z z', u z = u z') →
-          ħ ≤ ω.energy (σ.J b) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-            (complexCurveOrientation ℂ (OnePoint ℂ)) u)
+theorem le_sphereEnergy_of_not_isTrivialComponent {ħ : ℝ} (hħ : σ.IsSphereEnergyQuantum ħ)
     {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) (h : ¬ x.IsTrivialComponent v) :
     ħ ≤ x.sphereEnergy hv := by
   rw [PreTrajectory.isTrivialComponent_iff_of_notMem_range _ hv] at h
   rw [sphereEnergy_def]
-  exact hħ _ _ (x.contMDiff_sphereMap hv) (x.isPseudoholomorphic_sphereMap hv) h
+  exact (JHSimplex.isSphereEnergyQuantum_iff σ ħ).1 hħ _ _ (x.contMDiff_sphereMap hv)
+    (x.isPseudoholomorphic_sphereMap hv) h
 
 /-- **The sphere components of a stable trajectory are at most twice the non-trivial ones.** On a
 stable trajectory, the components that are not cylinders number at most twice the components that
@@ -154,14 +148,7 @@ theorem IsStable.natCard_notMem_range_cylinders_le (hx : x.IsStable) :
 /-- **The non-trivial sphere components carry energy.** If every non-constant pseudoholomorphic
 sphere for the almost complex structures of `σ` has energy at least `ħ`, then `ħ` times the number
 of components of a trajectory that are neither cylinders nor trivial is at most its energy. -/
-theorem natCard_mul_le_energy {ħ : ℝ}
-    (hħ : ∀ (b : orderPolytope (Fin n)) (u : OnePoint ℂ → M),
-      ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) u →
-      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-          (σ.J b) u →
-        (¬ ∀ z z', u z = u z') →
-          ħ ≤ ω.energy (σ.J b) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-            (complexCurveOrientation ℂ (OnePoint ℂ)) u) :
+theorem natCard_mul_le_energy {ħ : ℝ} (hħ : σ.IsSphereEnergyQuantum ħ) :
     Nat.card {v // v ∉ range x.domain.cylinders ∧ ¬ x.IsTrivialComponent v} * ħ ≤ x.energy := by
   classical
   let g (v : x.domain.V) : ℝ := ∑ᶠ (hv : v ∉ range x.domain.cylinders), x.sphereEnergy hv
@@ -190,7 +177,7 @@ theorem exists_natCard_notMem_range_cylinders_le [I.Boundaryless] [CompactSpace 
       {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
       (x : Trajectory σ γx γy β), x.IsStable → x.energy ≤ E₀ →
         Nat.card {v // v ∉ range x.domain.cylinders} ≤ N := by
-  obtain ⟨ħ, hħ, hq⟩ := σ.exists_pos_forall_le_energy hω
+  obtain ⟨ħ, hħ, hq⟩ := σ.exists_pos_isSphereEnergyQuantum hω
   refine ⟨2 * ⌊E₀ / ħ⌋₊, fun x hx hE ↦ (hx.natCard_notMem_range_cylinders_le x).trans ?_⟩
   refine Nat.mul_le_mul_left 2 (Nat.le_floor ?_)
   rw [le_div_iff₀ hħ]
