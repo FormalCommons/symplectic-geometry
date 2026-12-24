@@ -272,12 +272,8 @@ theorem exists_contMDiffAt_continuation_mem_markNbhd (hu : IsSmoothFamily I u) (
   set K := closure (x.markNbhd w α k) \ interior (Sigma.mk m.1 '' W)
   have hKu : ∀ z ∈ K, x.u z ∉ D.carrier := by
     rintro z ⟨hzc, hzW⟩ hz
-    rw [← mem_transversePoints, ← x.range_marking_point_inr α] at hz
-    obtain ⟨j, rfl⟩ := hz
-    by_cases hjk : j = k
-    · subst hjk
-      exact hzW (mem_interior_iff_mem_nhds.2 hW')
-    · exact (w α).point_inr_notMem_closure_markNbhd _ _ hjk hzc
+    exact hzW (x.eq_marking_point_inr_of_mem_closure_markNbhd w α hzc
+      (mem_transversePoints.2 hz) ▸ mem_interior_iff_mem_nhds.2 hW')
   have hcl : IsClosed D.carrier := D.isCompact_carrier.isClosed
   have hK : ∀ᶠ t in 𝓝 (0 : ℝ), ∀ z ∈ K, u t z ∉ D.carrier :=
     (isClosed_closure.sdiff isOpen_interior).isCompact.eventually_forall_of_forall_eventually
