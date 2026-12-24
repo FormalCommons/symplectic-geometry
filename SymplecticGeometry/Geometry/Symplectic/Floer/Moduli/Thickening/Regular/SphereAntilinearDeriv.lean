@@ -11,7 +11,7 @@ public import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 
 /-!
