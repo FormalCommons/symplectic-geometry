@@ -334,14 +334,14 @@ theorem mem_map_subcomplex_iff (f : X ⟶ Y) (T : X.BoundaryPLTriangulation) (t 
 /-- Transport along the identity of a cell is the identity. -/
 @[simp]
 theorem map_id (T : X.BoundaryPLTriangulation) : T.map (𝟙 X) = T :=
-  ext <| by simp
+  OrderedTriangulation.StratifiedPLTriangulation.ext <| by simp
 
 /-- Transport along a composite of isomorphisms of cells is the transport along the first, then
 along the second. -/
 @[simp]
 theorem map_comp (f : X ⟶ Y) (g : Y ⟶ Z) (T : X.BoundaryPLTriangulation) :
     T.map (f ≫ g) = (T.map f).map g :=
-  ext <| by simp [OrderedTriangulation.map_map]
+  OrderedTriangulation.StratifiedPLTriangulation.ext <| by simp [OrderedTriangulation.map_map]
 
 /-- Transport along the inverse of an isomorphism of cells undoes transport along it. -/
 @[simp]
