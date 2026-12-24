@@ -1,0 +1,81 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
+public import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder
+public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
+
+/-!
+# Loops of unitary frames
+
+For a manifold `M` with a two-form `ω` and an almost complex structure `J`, and a loop
+`γ : ℝ → M` of period one, a loop of unitary frames along `γ` identifies a complex inner product
+space `F` with the tangent spaces along `γ`, smoothly in the time, so that multiplication by
+`Complex.I` becomes `J` and the symplectic form `Im ⟪·, ·⟫` of `F` becomes `ω`. Such loops arise
+as the limits at the ends of frames along Floer cylinders.
+
+## Main definitions
+
+* `SymplecticGeometry.IsUnitaryLoopFrame ω J γ ψ`: the family `ψ t : F → T_(γ t) M` is a loop of
+  unitary frames along `γ`. The condition on `ω` is Tau Ceti's
+  `TauCeti.SmoothTwoForm.IsSymplecticFrame`.
+
+## References
+
+* [D. Salamon, *Lectures on Floer homology*][Salamon1999], Lecture 2 (unitary trivializations
+  along periodic orbits).
+-/
+
+public section
+
+open TauCeti
+open scoped Manifold
+
+namespace SymplecticGeometry
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M]
+  {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
+
+/-- **A loop of unitary frames** along a map `γ : ℝ → M`, for a two-form `ω` and an almost
+complex structure `J`: a family of invertible real-linear maps `ψ t : F → T_(γ t) M`, from a
+complex inner product space `F`, of period one, smooth into the tangent bundle on each vector,
+carrying multiplication by `Complex.I` to `J` and the symplectic form `Im ⟪·, ·⟫` of `F` to `ω`. -/
+structure IsUnitaryLoopFrame (ω : SmoothTwoForm I M) (J : SmoothAlmostComplexStructure I M)
+    (γ : ℝ → M) (ψ : ℝ → F →L[ℝ] E) : Prop where
+  /-- The frame is invertible at every time. -/
+  isInvertible (t : ℝ) : (ψ t).IsInvertible
+  /-- The frame has period one. -/
+  periodic : Function.Periodic ψ 1
+  /-- The frame is smooth into the tangent bundle on each vector. -/
+  contMDiff (v : F) :
+    ContMDiff 𝓘(ℝ, ℝ) I.tangent (⊤ : ℕ∞) fun t ↦ (⟨γ t, ψ t v⟩ : TangentBundle I M)
+  /-- The frame carries multiplication by `Complex.I` to `J`. -/
+  apply_I_smul (t : ℝ) (v : F) : ψ t (Complex.I • v) = J (γ t) (ψ t v)
+  /-- The frame carries `Im ⟪·, ·⟫` to `ω`. -/
+  isSymplecticFrame : SmoothTwoForm.IsSymplecticFrame ω (imInnerSymplecticForm F) γ
+    fun t ↦ (isInvertible t).toContinuousLinearEquiv
+
+namespace IsUnitaryLoopFrame
+
+variable {ω : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M} {γ : ℝ → M}
+  {ψ : ℝ → F →L[ℝ] E}
+
+/-- A loop of unitary frames is continuous into the tangent bundle on each vector. -/
+theorem continuous (h : IsUnitaryLoopFrame ω J γ ψ) (v : F) :
+    Continuous fun t ↦ (⟨γ t, ψ t v⟩ : TangentBundle I M) :=
+  (h.contMDiff v).continuous
+
+/-- A loop of unitary frames has period one at every time. -/
+theorem apply_add_one (h : IsUnitaryLoopFrame ω J γ ψ) (t : ℝ) : ψ (t + 1) = ψ t :=
+  h.periodic t
+
+end IsUnitaryLoopFrame
+
+end SymplecticGeometry
+
+end
