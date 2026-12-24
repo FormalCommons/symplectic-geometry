@@ -358,9 +358,8 @@ theorem eventually_hasFDerivAt_flowLineHamiltonian_atTop (σ : JHSimplex ω n)
     ∀ᶠ s in atTop, ∀ t y,
       HasFDerivAt (fun τ ↦ σ.flowLineHamiltonian (ℓ τ) (s, t) y) (0 : X →L[ℝ] ℝ) τ₀ := by
   filter_upwards [σ.eventually_eventually_flowLineHamiltonian_eq_atTop hc he] with s hs t y
-  refine (hasFDerivAt_const (-σ.vertexH (ℓ τ₀).endVertex t y) τ₀).congr_of_eventuallyEq
-    (hs.mono fun τ hτ ↦ ?_)
-  simp only [hτ t, Pi.neg_apply]
+  exact hasFDerivAt_zero_of_eventually_const (-σ.vertexH (ℓ τ₀).endVertex t y)
+    (hs.mono fun τ hτ ↦ by simp only [hτ t, Pi.neg_apply])
 
 /-- For a family of flow lines over a normed space as in `SimplexFlowLine.tendsto_prod_atBot`,
 for `-s` large the Hamiltonian along the line at `τ` at `(s, t)` and a point of `M` has
@@ -371,9 +370,8 @@ theorem eventually_hasFDerivAt_flowLineHamiltonian_atBot (σ : JHSimplex ω n)
     ∀ᶠ s in atBot, ∀ t y,
       HasFDerivAt (fun τ ↦ σ.flowLineHamiltonian (ℓ τ) (s, t) y) (0 : X →L[ℝ] ℝ) τ₀ := by
   filter_upwards [σ.eventually_eventually_flowLineHamiltonian_eq_atBot hc hs] with s hs t y
-  refine (hasFDerivAt_const (-σ.vertexH (ℓ τ₀).startVertex t y) τ₀).congr_of_eventuallyEq
-    (hs.mono fun τ hτ ↦ ?_)
-  simp only [hτ t, Pi.neg_apply]
+  exact hasFDerivAt_zero_of_eventually_const (-σ.vertexH (ℓ τ₀).startVertex t y)
+    (hs.mono fun τ hτ ↦ by simp only [hτ t, Pi.neg_apply])
 
 /-- For a family of flow lines over a normed space as in `SimplexFlowLine.tendsto_prod_atTop`,
 for `s` large the Hamiltonian vector field at a point `y` of `M` of the Hamiltonian along the
@@ -385,9 +383,9 @@ theorem eventually_hasFDerivAt_hamiltonianVectorField_flowLineHamiltonian_atTop
       HasFDerivAt (fun τ ↦ ω.hamiltonianVectorField (σ.flowLineHamiltonian (ℓ τ) (s, t)) y)
         (0 : X →L[ℝ] TangentSpace I y) τ₀ := by
   filter_upwards [σ.eventually_eventually_flowLineHamiltonian_eq_atTop hc he] with s hs t y
-  refine (hasFDerivAt_const (ω.hamiltonianVectorField (-σ.vertexH (ℓ τ₀).endVertex t) y)
-    τ₀).congr_of_eventuallyEq (hs.mono fun τ hτ ↦ ?_)
-  simp only [hτ t]
+  exact hasFDerivAt_zero_of_eventually_const
+    (ω.hamiltonianVectorField (-σ.vertexH (ℓ τ₀).endVertex t) y)
+    (hs.mono fun τ hτ ↦ by simp only [hτ t])
 
 /-- For a family of flow lines over a normed space as in `SimplexFlowLine.tendsto_prod_atBot`,
 for `-s` large the Hamiltonian vector field at a point `y` of `M` of the Hamiltonian along the
@@ -399,9 +397,9 @@ theorem eventually_hasFDerivAt_hamiltonianVectorField_flowLineHamiltonian_atBot
       HasFDerivAt (fun τ ↦ ω.hamiltonianVectorField (σ.flowLineHamiltonian (ℓ τ) (s, t)) y)
         (0 : X →L[ℝ] TangentSpace I y) τ₀ := by
   filter_upwards [σ.eventually_eventually_flowLineHamiltonian_eq_atBot hc hs] with s hs t y
-  refine (hasFDerivAt_const (ω.hamiltonianVectorField (-σ.vertexH (ℓ τ₀).startVertex t) y)
-    τ₀).congr_of_eventuallyEq (hs.mono fun τ hτ ↦ ?_)
-  simp only [hτ t]
+  exact hasFDerivAt_zero_of_eventually_const
+    (ω.hamiltonianVectorField (-σ.vertexH (ℓ τ₀).startVertex t) y)
+    (hs.mono fun τ hτ ↦ by simp only [hτ t])
 
 /-- For a family of flow lines over a normed space as in `SimplexFlowLine.tendsto_prod_atTop`,
 for `s` large the almost complex structure of `σ` at the point at time `s` of the line at `τ`,
@@ -413,9 +411,8 @@ theorem eventually_hasFDerivAt_toEndomorphism_J_atTop (σ : JHSimplex ω n)
       HasFDerivAt (fun τ ↦ (σ.J ((ℓ τ).curve s)).toEndomorphism y)
         (0 : X →L[ℝ] TangentSpace I y →L[ℝ] TangentSpace I y) τ₀ := by
   filter_upwards [σ.eventually_eventually_J_eq_vertexJ_atTop hc he] with s hs y
-  refine (hasFDerivAt_const ((σ.vertexJ (ℓ τ₀).endVertex).toEndomorphism y)
-    τ₀).congr_of_eventuallyEq (hs.mono fun τ hτ ↦ ?_)
-  simp only [hτ]
+  exact hasFDerivAt_zero_of_eventually_const ((σ.vertexJ (ℓ τ₀).endVertex).toEndomorphism y)
+    (hs.mono fun τ hτ ↦ by simp only [hτ])
 
 /-- For a family of flow lines over a normed space as in `SimplexFlowLine.tendsto_prod_atBot`,
 for `-s` large the almost complex structure of `σ` at the point at time `s` of the line at `τ`,
@@ -427,9 +424,8 @@ theorem eventually_hasFDerivAt_toEndomorphism_J_atBot (σ : JHSimplex ω n)
       HasFDerivAt (fun τ ↦ (σ.J ((ℓ τ).curve s)).toEndomorphism y)
         (0 : X →L[ℝ] TangentSpace I y →L[ℝ] TangentSpace I y) τ₀ := by
   filter_upwards [σ.eventually_eventually_J_eq_vertexJ_atBot hc hs] with s hs y
-  refine (hasFDerivAt_const ((σ.vertexJ (ℓ τ₀).startVertex).toEndomorphism y)
-    τ₀).congr_of_eventuallyEq (hs.mono fun τ hτ ↦ ?_)
-  simp only [hτ]
+  exact hasFDerivAt_zero_of_eventually_const ((σ.vertexJ (ℓ τ₀).startVertex).toEndomorphism y)
+    (hs.mono fun τ hτ ↦ by simp only [hτ])
 
 end Deriv
 
