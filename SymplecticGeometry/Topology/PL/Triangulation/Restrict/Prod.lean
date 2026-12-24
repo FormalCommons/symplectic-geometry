@@ -113,7 +113,10 @@ theorem restrictProdVertexEmb_apply_snd
 `P.orderedProdLex Q` is the inclusion of these vertices into `s.ι × t.ι`. -/
 theorem prodMap_restrictProdVertexEmb
     (v : ((s.prod t).restrict (P.orderedProdLex Q) hPQ C hC).ι) :
-    Prod.map f g (ofLex (restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg' v)) = ofLex v.val :=
+    Prod.map f g (ofLex (restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg' v)) =
+      -- `α` is given so that `ofLex` lands in `s.ι × t.ι`, the type in which faces of
+      -- `P.orderedProdLex Q` are read through `Prod.map f g`, and `toLex_ofLex` applies after it.
+      ofLex (α := s.ι × t.ι) v.val :=
   Prod.ext (hff' _) (hgg' _)
 
 variable {f g}
@@ -150,16 +153,18 @@ def restrictProdSimplicialMap (hf : StrictMono f) (hg : StrictMono g)
       (fun τ h => hK τ (by rwa [Finset.map_eq_image]))
       (fun τ h => hL τ (by rwa [Finset.map_eq_image])) ?_
     -- Read back through `Prod.map f g`, the split vertices of `σ` are its vertices.
-    refine (congrArg (· ∈ P.orderedProdLex Q) ?_).mpr
-      ((s.prod t).mem_restrict_K_iff hPQ hC σ |>.mp hσ)
-    rw [Finset.image_image]
-    refine (Finset.image_congr fun v _ => (congrArg toLex
-      (prodMap_restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg' v)).trans
-        (toLex_ofLex _)).trans ?_
-    -- The vertex type of the restriction is a subtype only up to unfolding, which `rw` does not
-    -- see through, so `Finset.map_eq_image` is applied in term mode, on `s.ι ×ₗ t.ι` so that its
-    -- decidable equality is the one of the image above.
-    exact (Finset.map_eq_image (β := s.ι ×ₗ t.ι) (Function.Embedding.subtype _) σ).symm
+    have h := (s.prod t).mem_restrict_K_iff_image_mem hPQ hC σ |>.mp hσ
+    simpa only [Finset.image_image, Function.comp_def,
+      prodMap_restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg', toLex_ofLex] using h
+
+/-- The simplicial map `restrictProdSimplicialMap` is the splitting of vertices
+`restrictProdVertexEmb`. -/
+theorem coe_restrictProdSimplicialMap (hf : StrictMono f) (hg : StrictMono g)
+    (hK : ∀ σ : Finset s'.ι, σ.map f ∈ P → σ ∈ s'.K)
+    (hL : ∀ σ : Finset t'.ι, σ.map g ∈ Q → σ ∈ t'.K) :
+    ⇑(restrictProdSimplicialMap s t hPQ hC f g f' g' hff' hgg' hf hg hK hL) =
+      restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg' :=
+  SimplicialMap.coe_mk _ _
 
 variable {f g}
 
@@ -180,15 +185,15 @@ theorem restrictProdSimplicialMap_realizationMap (hf : StrictMono f) (hg : Stric
   refine Prod.ext (s'.e.symm.injective (Subtype.ext (Finsupp.mapDomain_injective hf.injective
     ?_))) (t'.e.symm.injective (Subtype.ext (Finsupp.mapDomain_injective hg.injective ?_)))
   · rw [hF₁, prod_e_symm_fst_val s t, symm_restrict_e_val, symm_prod_e_fst_val,
-      SimplicialMap.realizationMap_val, ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]
-    -- The vertex type of the restriction is a subtype only up to unfolding, which `rw` does not
-    -- see through, so the last composite is formed in term mode.
-    exact Finsupp.mapDomain_comp.symm.trans (congrArg (Finsupp.mapDomain · _) (funext fun v =>
-      (restrictProdVertexEmb_apply_fst s t hPQ hC f g f' g' hff' hgg' v).symm))
+      SimplicialMap.realizationMap_val]
+    simp only [← Finsupp.mapDomain_comp, Function.comp_def,
+      coe_restrictProdSimplicialMap s t hPQ hC f g f' g' hff' hgg',
+      restrictProdVertexEmb_apply_fst s t hPQ hC f g f' g' hff' hgg']
   · rw [hF₂, prod_e_symm_snd_val s t, symm_restrict_e_val, symm_prod_e_snd_val,
-      SimplicialMap.realizationMap_val, ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]
-    exact Finsupp.mapDomain_comp.symm.trans (congrArg (Finsupp.mapDomain · _) (funext fun v =>
-      (restrictProdVertexEmb_apply_snd s t hPQ hC f g f' g' hff' hgg' v).symm))
+      SimplicialMap.realizationMap_val]
+    simp only [← Finsupp.mapDomain_comp, Function.comp_def,
+      coe_restrictProdSimplicialMap s t hPQ hC f g f' g' hff' hgg',
+      restrictProdVertexEmb_apply_snd s t hPQ hC f g f' g' hff' hgg']
 
 include hff' hgg' in
 /-- A map `F : C → M₁ × N₁` as in `restrictProdSimplicialMap_realizationMap`, such as the map that
