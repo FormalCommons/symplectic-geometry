@@ -468,9 +468,9 @@ theorem hasMFDerivAt_remodelHomeomorph_symm
       (Φ.mapsTo_range_continuousLinearEquiv_symm hΦ)) hw.symm (hp ▸ Set.mem_range_self _)
   rw [hp]
   convert hc using 1
-  ext v
-  -- `y` is the point `(remodelHomeomorph Φ M).symm x` of both identifications.
-  exact (tangentSpaceCastModel I y).apply_symm_apply _
+  rw [tangentSpaceCastModel_comp_comp_symm, tangentSpaceCastModel_symm_comp_comp,
+    tangentSpaceCastModel_comp_comp_symm]
+  exact (ContinuousLinearMap.id_comp _).symm
 
 /-- When `Φ` reads as `e` in coordinates, the derivative of the identity `M → Remodel Φ M` is `e`
 at every point. -/
