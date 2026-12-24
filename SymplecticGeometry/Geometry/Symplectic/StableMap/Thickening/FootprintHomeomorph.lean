@@ -60,12 +60,11 @@ are read through `SymplecticGeometry.StableMap.thickened.toPresented`.
   transverse to the divisor of a datum `δ` and sends exactly `δ.r` points into it, these points
   are followed by continuous maps `ζ k` into the chart of `α` over a neighbourhood `O` of `x₀`,
   and every presented map in `O` is transverse to that divisor, with the points that it sends
-  into the divisor exactly those whose points in the chart are the `ζ k x`. Two presented maps
-  of `O` with the same image in the charts have the same `ζ k`. Each point is followed by
-  `PresentedMap.exists_transverse_continuation_chartPoint`, inside disjoint neighbourhoods;
-  `PresentedMap.eventually_inter_subset`, with the closed set of the points over the divisor,
-  rules out other points near `x₀`, and `PresentedMap.eventually_forall_u_notMem` keeps the
-  boundary of the divisor missed.
+  into the divisor exactly those whose points in the chart are the `ζ k x`. Each point is
+  followed by `PresentedMap.exists_transverse_continuation_chartPoint`, inside disjoint
+  neighbourhoods; `PresentedMap.eventually_inter_subset`, with the closed set of the points over
+  the divisor, rules out other points near `x₀`, and `PresentedMap.eventually_forall_u_notMem`
+  keeps the boundary of the divisor missed.
 * `SymplecticGeometry.StableMap.PresentedMap.newMarkingIso`: for a presented map `x` and a
   position `(x.b α, y)` of new marks of the chart of `α` (`CurveChart.newMarkPositions`), the
   isomorphism `x.φ α`, read from the curve of `x` marked by its ordered marks and the points
