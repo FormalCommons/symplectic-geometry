@@ -22,7 +22,9 @@ import SymplecticGeometry.Topology.Maps.Proper
 If each critical point of a `C¹` function `f` in a compact set `K` is isolated among the critical
 points of `f`, then `K` holds only finitely many critical points
 (`TauCeti.finite_criticalPoints_inter_of_forall_eventually_notMem`), since the critical set is
-closed (`TauCeti.isClosed_criticalPoints`). No Morse condition is assumed, so this
+closed (`TauCeti.isClosed_criticalPoints`). On a compact manifold, a function whose critical
+points are each isolated in this way has only finitely many
+(`TauCeti.finite_criticalPoints_of_forall_eventually_eq`). No Morse condition is assumed, so this
 serves Morse functions, whose critical points are isolated because they are nondegenerate, as well
 as generalized Morse functions, whose degenerate critical points are of birth–death type.
 
@@ -108,6 +110,17 @@ theorem finite_criticalPoints_inter_of_forall_eventually_notMem (hf : ContMDiff 
     (h : ∀ x ∈ criticalPoints I f ∩ K, ∀ᶠ y in 𝓝[≠] x, y ∉ criticalPoints I f) :
     (criticalPoints I f ∩ K).Finite :=
   (isClosed_criticalPoints hf).finite_inter_of_forall_eventually_notMem hK h
+
+/-- On a compact manifold, if near each critical point `q` of a `C¹` function `f` the only critical
+point of `f` is `q` itself, then `f` has only finitely many critical points. -/
+theorem finite_criticalPoints_of_forall_eventually_eq [CompactSpace M]
+    (hf : ContMDiff I 𝓘(ℝ) 1 f)
+    (h : ∀ q ∈ criticalPoints I f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints I f → y = q) :
+    (criticalPoints I f).Finite := by
+  simpa using finite_criticalPoints_inter_of_forall_eventually_notMem hf isCompact_univ
+    fun q hq ↦ by
+      filter_upwards [nhdsWithin_le_nhds (h q hq.1), self_mem_nhdsWithin] with z hz hzq hc
+      exact hzq (hz hc)
 
 /-- The critical points of a Morse function form a discrete set. -/
 theorem IsMorse.isDiscrete_criticalPoints (hf : IsMorse I f) : IsDiscrete (criticalPoints I f) :=

@@ -85,6 +85,8 @@ Products of cells, their symmetry and associator, and the faces of products are 
   facts about cells that follow from their fields `subcomplex_le` and `stratum_le_iff` alone,
   stated for any map to a preorder and any family of subcomplexes with these properties, so that
   PL triangulations of a cell share them.
+* `SymplecticGeometry.OrderedTriangulation.eq_of_stratum_le_iff`: two such families for the same
+  map in the same triangulation are equal.
 * `SymplecticGeometry.OrderedTriangulation.map_eq_of_stratum_le_iff`: two such families for the
   same map, in two triangulations, correspond under a bijection of vertices that induces the
   identity.
@@ -120,8 +122,9 @@ universe u
 The lemmas of this section hold for any map `stratum : M → I` to a preorder and any family `L` of
 subcomplexes of the complex of an ordered triangulation `t` of `M` such that `stratum x ≤ s`
 exactly when `t.e.symm x` lies in the polyhedron of `L s`. Cells (`SymplecticGeometry.PLCell`)
-and PL triangulations of a cell (`SymplecticGeometry.PLCell.PLTriangulation`) both have fields of
-this form, and their lemmas of the same kind are these. -/
+and stratified PL triangulations
+(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation`) both have fields of this
+form, and their lemmas of the same kind are these. -/
 
 namespace OrderedTriangulation
 
@@ -195,6 +198,20 @@ theorem apply_top_of_stratum_le_iff [OrderTop I]
   refine le_antisymm (hL ⊤) fun σ hσ => ?_
   obtain ⟨x, -, hx⟩ := t.exists_support_eq_of_stratum_le_iff h hσ
   exact (hx ⊤).mp le_top
+
+/-- If the families `L` and `L'` of subcomplexes of `t.K` both triangulate the closed strata of
+the same map `stratum`, in the sense of the hypotheses of `mem_iff_of_stratum_le_iff`, then they
+are equal. -/
+theorem eq_of_stratum_le_iff {L' : I → PreAbstractSimplicialComplex t.ι}
+    (hL : ∀ s, L s ≤ t.K.toPreAbstractSimplicialComplex)
+    (h : ∀ x s, stratum x ≤ s ↔
+      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
+    (hL' : ∀ s, L' s ≤ t.K.toPreAbstractSimplicialComplex)
+    (h' : ∀ x s, stratum x ≤ s ↔
+      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L' s)) :
+    L = L' :=
+  funext fun _ => SetLike.ext fun _ =>
+    (t.mem_iff_of_stratum_le_iff hL h).trans (t.mem_iff_of_stratum_le_iff hL' h').symm
 
 variable {t} {t' : OrderedTriangulation M} {L' : I → PreAbstractSimplicialComplex t'.ι} in
 /-- Let `t` and `t'` be ordered triangulations of `M` and `g` a bijection of their vertices that

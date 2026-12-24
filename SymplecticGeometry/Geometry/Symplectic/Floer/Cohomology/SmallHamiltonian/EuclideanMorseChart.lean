@@ -94,7 +94,7 @@ theorem IsSymplectic.exists_compatible_isMorse_isEuclidean [T2Space M] [CompactS
   -- A Morse function and its finitely many critical points.
   obtain ⟨f₀, hf₀, -, -⟩ := exists_isMorse_isProperMap_bddBelow (I := 𝓘(ℝ, E)) (M := M)
   set C := criticalPoints 𝓘(ℝ, E) f₀
-  have hC : C.Finite := by simpa using hf₀.finite_criticalPoints_inter isCompact_univ
+  have hC : C.Finite := hf₀.finite_criticalPoints
   -- A compatible `J` that is Euclidean in charts `χ x` at the critical points of `f₀`.
   obtain ⟨J, hJ, hχ⟩ := hσ.exists_compatible_metric_eq_inner_darbouxChart
     (W := EuclideanSpace ℝ (Fin (Module.finrank ℝ E))) finrank_euclideanSpace_fin hC.toFinset
