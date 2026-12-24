@@ -162,14 +162,12 @@ theorem incidence_orientationCylinderInterval_atZero (s : X.Idx) (z : X.orientat
   classical
   refine Subtype.ext (toFinsetFinsupp_injective ?_)
   rw [toFinsetFinsupp_incidence, toFinsetFinsupp_orientationCylinderInterval, Submodule.coe_smul,
-    map_zsmul, toFinsetFinsupp_orientationCylinderAtZero,
-    flagFaceSum_staircaseProd fun σ hσ ↦
-      (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z hσ).2,
-    Finsupp.filter_add, Finsupp.filter_smul]
+    map_zsmul, toFinsetFinsupp_orientationCylinderAtZero]
   -- The subcomplex of `atZero s` is the staircase product of that of `s` with the simplex on
   -- `{0}` by definition (`PLCell.cylinderSubcomplex` is exposed), but not syntactically; and the
   -- order of the vertex type `Fin 2` of the cylinder is that of `Fin 2` only up to unfolding.
-  erw [filter_mem_orderedProdLex_staircaseProd, filter_mem_orderedProdLex_staircaseProd,
+  erw [filter_flagFaceSum_staircaseProd fun σ hσ ↦
+      (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z hσ).2,
     IntervalDiagram.filter_mem_simplex_zero_flagFaceSum_single_univ_fin_two,
     PreAbstractSimplicialComplex.filter_single_mem_simplex_of_not_subset
       (by decide : ¬ (Finset.univ : Finset (Fin 2)) ⊆ {0})]

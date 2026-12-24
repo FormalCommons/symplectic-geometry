@@ -7,7 +7,8 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Restrict
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Saturated
-import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Basic
+import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.StratumDim
+import SymplecticGeometry.AlgebraicTopology.ChainModel.StratumDim
 
 /-!
 # Extending morphisms into a saturated MF-set

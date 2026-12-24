@@ -120,14 +120,12 @@ theorem toFinsetFinsupp_incidence_orientationCylinderInterval_atOne
     · have hσK : σ.val ∈ PreAbstractSimplicialComplex.simplex σ.val :=
         self_mem_simplex.mpr (X.triangulation.K.isRelLowerSet_faces.prop_of_mem σ.property)
       rw [Finsupp.single_eq_of_ne fun h => hρ (by rw [h]; exact hσK)]
-  rw [toFinsetFinsupp_incidence, toFinsetFinsupp_orientationCylinderInterval,
-    flagFaceSum_staircaseProd fun ρ hρ =>
-      (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z hρ).2,
-    Finsupp.filter_add, Finsupp.filter_smul]
+  rw [toFinsetFinsupp_incidence, toFinsetFinsupp_orientationCylinderInterval]
   -- The subcomplex of `atOne σ` is the staircase product of `σ` with `{1}` by definition, and the
   -- vertex type of the cylinder is `X.triangulation.ι ×ₗ Fin 2` by definition, but not
   -- syntactically; the decidability instances of the restrictions are matched up to defeq too.
-  erw [filter_mem_orderedProdLex_staircaseProd, filter_mem_orderedProdLex_staircaseProd,
+  erw [filter_flagFaceSum_staircaseProd fun ρ hρ =>
+      (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z hρ).2,
     PreAbstractSimplicialComplex.filter_single_mem_simplex_of_not_subset
       (by decide : ¬ (univ : Finset (Fin 2)) ⊆ {1}), hf,
     IntervalDiagram.filter_mem_simplex_one_flagFaceSum_single_univ_fin_two]
