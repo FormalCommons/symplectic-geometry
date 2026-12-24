@@ -108,7 +108,7 @@ theorem eventually_pullback_iso_eq_zero_of_eventually {y₀ : w.U} {z₀ : Σ i,
     ∀ᶠ p in 𝓝 (y₀, z₀), ∀ q : M, c.pullback η (w.iso p.1) (fun _ ↦ q) p.2 = 0 := by
   filter_upwards [w.continuous_fibreMap.continuousAt.eventually h.eventually_nhds]
     with p hp q
-  rw [Unfolding.fibreMap_def] at hp
+  rw [Unfolding.fibreMap_def, AuxiliaryIso.coe_toIso, ← c.pointOf_def (w.iso p.1) p.2] at hp
   exact (eventually_pullback_eq_zero hp).self_of_nhds _
 
 /-- **The pullback along an unfolding vanishes near a set where the form vanishes nearby, jointly
