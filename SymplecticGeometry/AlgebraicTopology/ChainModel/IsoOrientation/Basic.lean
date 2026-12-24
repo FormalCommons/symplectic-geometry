@@ -504,9 +504,11 @@ strata of the faces of `X` at `s` and of `Y` at `t`; the stratum `(a.val, b.val)
 `z ⊗ w` of orientations of `a` and `b` (`PLCell.orientationProd`), transported back along
 `faceProdIso` to that stratum and read in `X.prod Y` by `PLCell.faceOrientationEquiv`, is the
 product of `z` and `w` read in `X` and in `Y`. On functions on finite sets of vertices, the
-transport moves vertex sets along `PLCell.faceProdVertexEmb`
-(`PLCell.Iso.toFinsetFinsupp_orientationEquiv_apply`), and the signed staircase product commutes
-with the inclusions of vertices (`SymplecticGeometry.staircaseProd_mapDomain_map`). -/
+transport back, read in `X.prod Y`, moves vertex sets along the inclusion of the vertices of
+`(X.face s).prod (Y.face t)` into those of `X.prod Y` (by
+`PLCell.Iso.toFinsetFinsupp_faceOrientationEquiv_orientationEquiv_symm_apply`), and the signed
+staircase product commutes with the inclusions of vertices
+(`SymplecticGeometry.staircaseProd_mapDomain_map`). -/
 theorem faceOrientationEquiv_faceProdIso_orientationEquiv_symm_orientationProd_tmul
     (a : (X.face s).Idx) (b : (Y.face t).Idx)
     (z : (X.face s).orientation a) (w : (Y.face t).orientation b) :
@@ -515,25 +517,19 @@ theorem faceOrientationEquiv_faceProdIso_orientationEquiv_symm_orientationProd_t
           ((X.face s).orientationProd (Y.face t) a b (z ⊗ₜ w))) =
       X.orientationProd Y a.val b.val
         (X.faceOrientationEquiv s a z ⊗ₜ Y.faceOrientationEquiv t b w) := by
-  set y := (X.face s).orientationProd (Y.face t) a b (z ⊗ₜ w)
-  have he := Iso.toFinsetFinsupp_orientationEquiv_apply (faceProdIso X Y s t)
-    prod_e_symm_faceProdIso_val
-    (fun _ _ ↦ (strictMono_faceProdVertexEmb X Y s t).strictMonoOn _)
-    (faceProdIso_idxIso_apply_mk a b)
-    (((faceProdIso X Y s t).orientationEquiv (faceProdIso_idxIso_apply_mk a b)).symm y)
-  rw [LinearEquiv.apply_symm_apply, toFinsetFinsupp_orientationProd_tmul] at he
   -- The rewrites are done in the hypotheses: the goal mentions `a.val` with `a` in the indices of
   -- the face, a subtype only after unfolding `PLCell.face`, which `rw` does not do.
   have hz := toFinsetFinsupp_faceOrientationEquiv (X := X) (s := s) (t := a) z
   have hw := toFinsetFinsupp_faceOrientationEquiv (X := Y) (s := t) (t := b) w
   refine Subtype.ext (OrderedSimplicialChain.toFinsetFinsupp_injective
-    ((toFinsetFinsupp_faceOrientationEquiv _).trans (Eq.trans ?_
-      (toFinsetFinsupp_orientationProd_tmul _ _).symm)))
-  rw [hz, hw, staircaseProd_mapDomain_map strictMono_faceVertexEmb strictMono_faceVertexEmb, he,
-    ← Finsupp.mapDomain_comp]
-  refine congrArg (Finsupp.mapDomain · _) (funext fun σ ↦ ?_)
-  rw [Function.comp_apply, Finset.map_map]
-  exact congrArg (Finset.map · σ) (faceProdVertexEmb_trans_faceVertexEmb X Y s t).symm
+    ((Iso.toFinsetFinsupp_faceOrientationEquiv_orientationEquiv_symm_apply (faceProdIso X Y s t)
+      prod_e_symm_faceProdIso_val (strictMono_faceProdVertexEmb X Y s t)
+      (faceProdVertexEmb_trans_faceVertexEmb X Y s t) _ _).trans (Eq.trans ?_
+        (toFinsetFinsupp_orientationProd_tmul _ _).symm)))
+  rw [toFinsetFinsupp_orientationProd_tmul, hz, hw]
+  -- After a rewrite by this lemma, the two sides agree only up to unfolding in implicit
+  -- arguments, which the closing `rfl` of `rw` does not do; `exact` does.
+  exact (staircaseProd_mapDomain_map strictMono_faceVertexEmb strictMono_faceVertexEmb _ _).symm
 
 /-- **Product orientations and the faces of products.** For strata `a` and `b` of the faces of
 `X` at `s` and of `Y` at `t`, the product isomorphism `PLCell.orientationProd` of the faces at
