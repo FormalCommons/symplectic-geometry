@@ -7,12 +7,11 @@ module
 
 public import Mathlib.Geometry.Manifold.Instances.Real
 public import TauCeti.Geometry.Manifold.Orientation.Euclidean.Basic
-public import TauCeti.Geometry.Manifold.Complex.Orientation
+public import SymplecticGeometry.Geometry.Manifold.Orientation.Complex
+public import TauCeti.Geometry.Manifold.Orientation.Preserving
 public import TauCeti.Geometry.Manifold.SmoothSingular.Basic
-public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.Analysis.Normed.Module.Ball.Homeomorph
 import SymplecticGeometry.Geometry.Convex.FullSimplex
-import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.Orientation.AddCircle
 import SymplecticGeometry.Geometry.Manifold.Orientation.Preserving
@@ -171,8 +170,7 @@ theorem exists_smoothSimplex_complex_closedBall_subset_image {a b : ℝ} (hb : 0
     (hab : a < b) :
     ∃ (g : EuclideanSpace ℝ (Fin 2) → ℂ) (τ : SmoothSimplex 𝓘(ℝ, ℂ) ℂ 2),
       (∀ x : fullSimplex 2, g x = τ.toContinuousMap x) ∧ ContDiff ℝ ∞ g ∧ IsOpenEmbedding g ∧
-      (∀ y, IsOrientationPreservingAt (euclideanSpace 2)
-        ((complexManifoldOrientation ℂ ℂ).reindex (finCongr Complex.two_mul_finrank_self)) g y) ∧
+      (∀ y, IsOrientationPreservingAt (euclideanSpace 2) Manifold.Orientation.complex g y) ∧
       closedBall 0 a ⊆ g '' interior (fullSimplex 2) ∧
       (∀ (i : Fin 3) (x : fullSimplex 1), τ.toContinuousMap (simplexFace 1 i x) ∉ closedBall 0 a) ∧
       range g ⊆ ball 0 b := by
@@ -187,8 +185,7 @@ theorem exists_smoothSimplex_complex_closedBall_subset_image {a b : ℝ} (hb : 0
     exact ⟨y, hy, by simp [hyw]⟩
   refine ⟨L ∘ g, SmoothSimplex.ofContMDiff hs.contMDiff, fun x ↦ by simp, hs, he, fun y ↦ ?_,
     hdisc, fun i x hx ↦ ?_, ?_⟩
-  · rw [TauCeti.reindex_complexManifoldOrientation_complex _]
-    exact (Complex.isOrientationPreservingAt_orthonormalBasisOneI_repr_symm (g y)).comp (hgo y)
+  · exact (Complex.isOrientationPreservingAt_orthonormalBasisOneI_repr_symm (g y)).comp (hgo y)
   · -- A face point of `Δ²` is not in its interior, and `L ∘ g` is injective.
     rw [SmoothSimplex.toContinuousMap_ofContMDiff_apply] at hx
     obtain ⟨y, hy, hyx⟩ := hdisc hx

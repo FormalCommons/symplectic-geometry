@@ -148,7 +148,7 @@ theorem IsSaturated.exists_simplicial_restrict_lt_succ (hY : Y.IsSaturated)
   obtain ⟨e, he⟩ := hY.exists_extension (boundaryHom f)
   refine ⟨simplicialRestrictHomMk (succData f e) (faceRel_succData f e he), ?_⟩
   refine hom_ext_sigma fun i => ?_
-  rw [← simplicialRestrict_data_eq_of_comp (fun _ hi => Nat.lt_succ_of_lt hi) rfl i,
+  rw [← restrict_data_eq_of_comp (fun _ hi => Nat.lt_succ_of_lt hi) rfl i,
     simplicialRestrictHomMk_data]
   exact succData_of_lt f e ⟨i.val, Nat.lt_succ_of_lt i.property⟩ i.property
 
@@ -175,7 +175,7 @@ private theorem stages_data (hY : Y.IsSaturated) {m n : ℕ} (h : m < n) :
   | zero => exact absurd h (Nat.not_lt_zero m)
   | succ n ih =>
     rcases Nat.lt_succ_iff_lt_or_eq.mp h with h' | rfl
-    · exact (simplicialRestrict_data_eq_of_comp (fun _ hi => Nat.lt_succ_of_lt hi)
+    · exact (restrict_data_eq_of_comp (fun _ hi => Nat.lt_succ_of_lt hi)
         (stages_succ hY n) ⟨⟨m⟩, h'⟩).trans (ih h')
     · rfl
 
