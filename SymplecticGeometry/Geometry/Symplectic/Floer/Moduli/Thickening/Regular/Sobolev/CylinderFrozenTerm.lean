@@ -18,6 +18,9 @@ fixed vector `w` of `ℝ × ℝ` its value on `w` is a smooth section of `TM` in
 
 * `SymplecticGeometry.Floer.ThickeningDatum.contMDiff_cylinderPerturbation_tangentBundle`: the
   map `y ↦ (y, α.cylinderPerturbation h m e φ (fun _ ↦ y) i z w)` is smooth from `M` to `TM`.
+* `SymplecticGeometry.Floer.ThickeningDatum.cylinderPerturbation_eq_const`: at `z` the term
+  depends on the map only through its value at the point `z`, so it is the term at that constant
+  map.
 
 On the segment of the datum the term is the pullback of the perturbation at the point
 `Complex.cylinderExp z` of the cylinder, on the tangent vector `OnePoint.cylinderExpDeriv z w`, so
@@ -48,6 +51,15 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {I : ModelWithCor
   {ω : TauCeti.SmoothTwoForm I M} {k : ℕ} (α : ThickeningDatum ω k)
   {D : TrajectoryDomain} {a b : Fin (D.length + 2)} (h : a < b)
   {m : Marking (D.segment a b h).data (Fin 2 ⊕ Fin α.r)} {b₀ : α.chart.B}
+
+/-- The perturbation term of a datum on a cylinder at `z` depends on the map `u` only through its
+value at the point `z` of the cylinder. -/
+theorem cylinderPerturbation_eq_const (e : α.E)
+    (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) (u : D.punctured → M)
+    (i : Fin (D.length + 1)) (z : ℝ × ℝ) :
+    α.cylinderPerturbation h m e φ u i z =
+      α.cylinderPerturbation h m e φ (fun _ ↦ u (D.cylinderPoint i z)) i z := by
+  rw [cylinderPerturbation_def, cylinderPerturbation_def]
 
 variable (m) in
 /-- **The perturbation term of a datum on a cylinder is smooth in the target point.** On the
