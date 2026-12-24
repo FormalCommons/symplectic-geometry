@@ -108,7 +108,10 @@ functors, whose hypotheses hold for the same reason.
   `TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality`: its naturality in the sheaf, with the
   composite functors unfolded.
 * `TopCat.Sheaf.pullbackCompIsoOfComm`: for a commutative square `f ≫ g = f' ≫ g'`, the
-  identification `g^* ⋙ f^* ≅ g'^* ⋙ f'^*` through the pullback along the composite.
+  identification `g^* ⋙ f^* ≅ g'^* ⋙ f'^*` through the pullback along the composite. On
+  sections, it sends the image of a section under the units for `g` and `f` to its image under
+  the units for `g'` and `f'`
+  (`TopCat.Sheaf.pullbackCompIsoOfComm_hom_app_hom_app_pullbackPushforwardUnit_app_apply`).
 -/
 
 public section
@@ -582,6 +585,42 @@ theorem pullbackCompIsoOfComm_inv_app (w : f ≫ g = f' ≫ g') (F : Z.Sheaf A) 
     (pullbackCompIsoOfComm A w).inv.app F =
       (pullbackCompIsoOfEq A rfl).hom.app F ≫ (pullbackCompIsoOfEq A w).inv.app F :=
   (rfl)
+
+/-- On sections over the preimage of an open set `U` of `Z`, the identification
+`f^* g^* F ≅ f'^* g'^* F` of `TopCat.Sheaf.pullbackCompIsoOfComm` sends the image of a section
+`t` of `F` over `U` under the unit for `g` and then under the unit for `f` to the image of `t`
+under the unit for `g'` and then under the unit for `f'`, restricted along
+`f'⁻¹ (g'⁻¹ U) = f⁻¹ (g⁻¹ U)`. -/
+theorem pullbackCompIsoOfComm_hom_app_hom_app_pullbackPushforwardUnit_app_apply
+    (w : f ≫ g = f' ≫ g') (F : Z.Sheaf A) (U : Opens Z) (t : ToType (F.obj.obj (op U))) :
+    ((pullbackCompIsoOfComm A w).hom.app F).hom.app (op ((Opens.map f).obj ((Opens.map g).obj U)))
+        ((pullbackPushforwardUnit f ((pullback A g).obj F)).app (op ((Opens.map g).obj U))
+          ((pullbackPushforwardUnit g F).app (op U) t)) =
+      ((pullback A f').obj ((pullback A g').obj F)).obj.map
+          (eqToHom (congrArg (fun φ : W ⟶ Z ↦ op ((Opens.map φ).obj U)) w.symm))
+        ((pullbackPushforwardUnit f' ((pullback A g').obj F)).app (op ((Opens.map g').obj U))
+          ((pullbackPushforwardUnit g' F).app (op U) t)) := by
+  have key : ∀ {h : W ⟶ Z} (e : f ≫ g = h),
+      ((pullbackCompIsoOfEq A e).hom.app F).hom.app
+          (op ((Opens.map f).obj ((Opens.map g).obj U)))
+          ((pullbackPushforwardUnit f ((pullback A g).obj F)).app (op ((Opens.map g).obj U))
+            ((pullbackPushforwardUnit g F).app (op U) t)) =
+        ((pullback A h).obj F).obj.map
+          (eqToHom (congrArg (fun φ : W ⟶ Z ↦ op ((Opens.map φ).obj U)) e.symm))
+          ((pullbackPushforwardUnit h F).app (op U) t) := by
+    rintro _ rfl
+    exact (pullbackPushforwardUnit_comp_app_apply f g F U t).symm
+  rw [pullbackCompIsoOfComm_hom_app, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+    ConcreteCategory.comp_apply, key w,
+    ← pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app_apply]
+  -- the naturality of the inverse in the open set, stated with explicit objects, since the open
+  -- sets `(f ≫ g)⁻¹ U` and `f⁻¹ (g⁻¹ U)` agree only by unfolding
+  have hn := ConcreteCategory.congr_hom
+    (((pullbackCompIsoOfEq A (f := f') (g := g') rfl).inv.app F).hom.naturality
+      (eqToHom (congrArg (fun φ : W ⟶ Z ↦ op ((Opens.map φ).obj U)) w.symm)))
+    ((pullbackPushforwardUnit (f' ≫ g') F).app (op U) t)
+  exact (ConcreteCategory.comp_apply _ _ _).symm.trans
+    (hn.trans (ConcreteCategory.comp_apply _ _ _))
 
 end Square
 

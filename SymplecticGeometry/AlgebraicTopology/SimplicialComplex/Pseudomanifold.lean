@@ -63,6 +63,8 @@ dimension this adds no simplex of the dimension of the orientation.
 
 ## Main results
 
+* `PreAbstractSimplicialComplex.ncard_cofacets_eq_one_of_mem_pseudomanifoldBoundary`: a face of
+  the boundary subcomplex with `k` vertices lies in exactly one `k`-simplex.
 * `PreAbstractSimplicialComplex.facetAdj_of_card_inter_eq`: two `k`-simplices whose
   intersection is nonempty and has `k` vertices are adjacent;
   `PreAbstractSimplicialComplex.eq_or_facetAdj_of_le_card_inter`: if it has at least `k`
@@ -214,6 +216,14 @@ theorem mem_pseudomanifoldBoundary {σ : Finset ι} :
     σ ∈ K.pseudomanifoldBoundary k ↔
       σ.Nonempty ∧ ∃ τ ∈ K, τ.card = k ∧ (K.cofacets k τ).ncard = 1 ∧ σ ⊆ τ := by
   simp [pseudomanifoldBoundary, and_assoc]
+
+variable {K k} in
+/-- A face of the boundary subcomplex of `K`, as a pseudomanifold of dimension `k`, that has `k`
+vertices lies in exactly one `k`-simplex of `K`. -/
+theorem ncard_cofacets_eq_one_of_mem_pseudomanifoldBoundary {σ : Finset ι}
+    (hσ : σ ∈ K.pseudomanifoldBoundary k) (hσk : σ.card = k) : (K.cofacets k σ).ncard = 1 := by
+  obtain ⟨-, τ, -, hτ, h1, hστ⟩ := mem_pseudomanifoldBoundary.mp hσ
+  rwa [Finset.eq_of_subset_of_card_le hστ (by rw [hτ, hσk])]
 
 /-- The boundary subcomplex is a subcomplex. -/
 theorem pseudomanifoldBoundary_le : K.pseudomanifoldBoundary k ≤ K :=
@@ -733,11 +743,9 @@ theorem ncard_cofacets_eq_one_of_boundary_ne_zero {n : ℕ}
     {z : OrderedSimplicialChain (addSingletons ι K) R (n + 1)}
     (hz : z ∈ K.relativeTopCycles R (n + 1)) {τ : RealizationCell (addSingletons ι K) n}
     (hτ : OrderedSimplicialChain.boundary R n z τ ≠ 0) :
-    (K.cofacets (n + 1) τ.val.val).ncard = 1 := by
-  obtain ⟨-, ρ, -, hρ, h1, hτρ⟩ :=
-    mem_pseudomanifoldBoundary.mp (mem_relativeTopCycles_succ_iff.mp hz τ
-      (Finsupp.mem_support_iff.mpr hτ))
-  rwa [Finset.eq_of_subset_of_card_le hτρ (by rw [hρ, τ.property])]
+    (K.cofacets (n + 1) τ.val.val).ncard = 1 :=
+  ncard_cofacets_eq_one_of_mem_pseudomanifoldBoundary
+    (mem_relativeTopCycles_succ_iff.mp hz τ (Finsupp.mem_support_iff.mpr hτ)) τ.property
 
 /-- A coherent orientation is exactly an integral relative top cycle whose coefficients are
 units, that is `±1`. -/
