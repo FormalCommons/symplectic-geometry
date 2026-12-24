@@ -31,6 +31,14 @@ respect identities and composites, so they are the maps of functors
 groupoid of cells; in particular they are isomorphisms. The inclusions of the boundaries form a
 natural transformation `SymplecticGeometry.MFSet.boundaryFunctorι` between these functors.
 
+The face identifications of an index `i` of an MF-set `Y` form a morphism
+`SymplecticGeometry.MFSet.facesHom Y i : faces (Y.cell i) ⟶ Y`, which sends a stratum `s` to
+`Y.faceIdx i s` through `Y.faceIso i s`; its two axioms are those of `Y`. These morphisms commute
+with the morphisms of MF-sets (`SymplecticGeometry.MFSet.facesMap_iso_comp_facesHom`), and every
+morphism from the faces of a cell is one of them, read through an isomorphism of cells: it is
+determined by the image of the greatest stratum and its isomorphism of cells
+(`SymplecticGeometry.MFSet.facesMap_comp_facesHom`).
+
 For a family of cells `C : α → PLCell` and morphisms `b a : boundary (C a) ⟶ Y`, the MF-set
 `SymplecticGeometry.MFSet.attachCells b` attaches each `C a` to `Y` along `b a`: it is the
 pushout (`SymplecticGeometry.MFSet.pushout`) of the coproduct
@@ -58,6 +66,8 @@ rather than with the internals of `SymplecticGeometry.MFSet.pushout`.
 * `SymplecticGeometry.MFSet.facesFunctor`, `SymplecticGeometry.MFSet.boundaryFunctor`,
   `SymplecticGeometry.MFSet.boundaryFunctorι`: faces and boundaries as functors on the groupoid
   of cells, and the inclusions of the boundaries as a natural transformation between them.
+* `SymplecticGeometry.MFSet.facesHom`: the morphism to an MF-set from the faces of the cell of
+  one of its indices.
 * `SymplecticGeometry.MFSet.attachCells`, `SymplecticGeometry.MFSet.toAttachCells`,
   `SymplecticGeometry.MFSet.facesToAttachCells`, `SymplecticGeometry.MFSet.attachCellsIdx`: the
   MF-set obtained by attaching a family of cells along morphisms from their boundaries, the
@@ -71,6 +81,10 @@ rather than with the internals of `SymplecticGeometry.MFSet.pushout`.
   `SymplecticGeometry.MFSet.boundaryMap_comp_boundaryι`, `SymplecticGeometry.MFSet.facesMap_inv`,
   `SymplecticGeometry.MFSet.boundaryMap_inv`: faces and boundaries are functorial in
   isomorphisms of cells, compatibly with the inclusions of the boundaries.
+* `SymplecticGeometry.MFSet.facesMap_iso_comp_facesHom`,
+  `SymplecticGeometry.MFSet.facesMap_faceTopIso`, `SymplecticGeometry.MFSet.facesMap_comp_facesHom`:
+  the morphisms from the faces of the cells commute with the morphisms of MF-sets, and every
+  morphism from the faces of a cell is determined by its greatest stratum.
 * `SymplecticGeometry.MFSet.toAttachCells_injective`,
   `SymplecticGeometry.MFSet.attachCellsIdx_injective`,
   `SymplecticGeometry.MFSet.toAttachCells_map_ne_attachCellsIdx`,
