@@ -43,7 +43,7 @@ it, and the conditions that tie them together:
   (`SymplecticGeometry.CylinderClass.ofAsymptotic`) translated by minus the spherical classes of
   all the spheres, as in the field `PreTrajectory.vsub_chain_ofAsymptotic`;
 * stability: a level of a tree whose sphere is constant has at least two children, as
-  `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsBalanced.two_le_card_of_forall_eq` gives for the
+  `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsBalanced.isStable` gives for the
   ghost levels; and a level of the chain whose flow line is constant and whose cylinder map does
   not depend on `s` carries at least one tree. They are
   meant to give each component that `SymplecticGeometry.Floer.PreTrajectory.IsTrivialComponent`
