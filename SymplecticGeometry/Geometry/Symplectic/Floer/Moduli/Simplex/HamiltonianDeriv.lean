@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
+import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
 /-!
@@ -19,8 +20,8 @@ Let `σ : Floer.JHSimplex ω n` be a family of Floer data over the `n`-simplex
 `Floer.SimplexFlowLine.through c _` of a point `c` of the simplex, and take at `q` the Hamiltonian
 vector field of the Hamiltonian `σ.flowLineHamiltonian` along that line at `(s₀, t)`, that is of
 `-σ.H (simplexFlow n s₀ c) t`. This file shows that the resulting vector of `T_q M` depends
-smoothly on `c`, and names its derivative. It is the counterpart for the Hamiltonian term of the
-Floer equation of `Floer.JHSimplex.flowStructure`
+smoothly on `c`, jointly with `q`, and names its derivative in `c`. It is the counterpart for the
+Hamiltonian term of the Floer equation of `Floer.JHSimplex.flowStructure`
 (`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.StructureDeriv`), and its proofs
 follow those of that file.
 
@@ -40,6 +41,12 @@ follow those of that file.
   (`Floer.JHSimplex.contDiffOn_hamiltonianVectorFieldInChartAt_neg_H_comp`); at the centre of the
   chart, the reading is the vector field itself
   (`TauCeti.Manifold.continuousLinearMapAt_trivializationAt_self`).
+* `Floer.JHSimplex.contMDiffOn_flowHamiltonianVectorField`: the vectors at all points `q` together,
+  as a section of the tangent bundle of `M`, are smooth jointly in `c` and `q` on the simplex
+  times `M`. The Hamiltonians along the flow lines form a family that is smooth jointly in `c` and
+  the point of `M` (`Floer.JHSimplex.contMDiffOn_extend_H`), and the Hamiltonian vector fields of
+  such a family are a smooth section
+  (`TauCeti.SmoothTwoForm.IsNondegenerate.contMDiffWithinAt_hamiltonianVectorField_uncurry`).
 * `Floer.JHSimplex.hasFDerivWithinAt_flowHamiltonianVectorField`: at a point `c₀` of the simplex,
   the map has derivative `σ.flowHamiltonianVectorFieldDeriv s₀ t q c₀` within the simplex. The
   simplex is convex with nonempty interior, so this derivative is unique (`uniqueDiffOn_convex`).
@@ -113,6 +120,40 @@ theorem contDiffOn_flowHamiltonianVectorField (σ : JHSimplex ω n) (s₀ t : �
     SmoothTwoForm.hamiltonianVectorFieldInChartAt_apply, extChartAt_to_inv, id_eq]
   rw [hHc]
   exact (Manifold.continuousLinearMapAt_trivializationAt_self q _).symm
+
+/-- **Joint smoothness of the Hamiltonian vector field along the flow lines.** As a section of
+the tangent bundle of `M` over the simplex times `M`, the vector
+`σ.flowHamiltonianVectorField s₀ t y c` at `y` is smooth jointly in the starting point `c` and the
+point `y`, on the simplex times `M`. -/
+theorem contMDiffOn_flowHamiltonianVectorField (σ : JHSimplex ω n) (s₀ t : ℝ) :
+    ContMDiffOn (𝓘(ℝ, Fin n → ℝ).prod I) I.tangent (⊤ : ℕ∞)
+      (fun p : (Fin n → ℝ) × M ↦
+        (⟨p.2, σ.flowHamiltonianVectorField s₀ t p.2 p.1⟩ : TangentBundle I M))
+      (orderPolytope (Fin n) ×ˢ univ) := by
+  -- The Hamiltonians along the flow lines, extended by `0` off the simplex, as one family over the
+  -- starting point.
+  set K : (Fin n → ℝ) → M → ℝ := fun c y ↦
+    -Function.extend Subtype.val σ.H 0 (SimplexFlowLine.curveThrough s₀ c : Fin n → ℝ) t y
+    with hK_def
+  have hK : ContMDiffOn (𝓘(ℝ, Fin n → ℝ).prod I) 𝓘(ℝ) ((⊤ : ℕ∞) + 1) (uncurry K)
+      (orderPolytope (Fin n) ×ˢ univ) :=
+    (σ.contMDiffOn_extend_H (by exact_mod_cast le_top)
+      (((SimplexFlowLine.contDiffOn_coe_curveThrough s₀ (k := ⊤)).contMDiffOn.comp
+        contMDiff_fst.contMDiffOn fun _ (hp : _ ∈ orderPolytope (Fin n) ×ˢ univ) ↦ hp.1).of_le
+        (by exact_mod_cast le_top))
+      contMDiffOn_const contMDiff_snd.contMDiffOn
+      fun p _ ↦ (SimplexFlowLine.curveThrough s₀ p.1).property).neg
+  have hXK {c : Fin n → ℝ} (hc : c ∈ orderPolytope (Fin n)) (y : M) :
+      σ.flowHamiltonianVectorField s₀ t y c = ω.hamiltonianVectorField (K c) y := by
+    rw [flowHamiltonianVectorField_of_mem σ s₀ t y hc]
+    congr 1
+    funext z
+    rw [hK_def, flowLineHamiltonian_apply]
+    dsimp only
+    rw [SimplexFlowLine.curveThrough_of_mem s₀ hc, Subtype.val_injective.extend_apply σ.H 0]
+  exact fun p hp ↦ (σ.isNondegenerate.contMDiffWithinAt_hamiltonianVectorField_uncurry
+    (by exact_mod_cast le_top) (hK p hp) hp.1).congr (fun p' hp' ↦ by rw [hXK hp'.1])
+    (by rw [hXK hp.1])
 
 /-- The **derivative of the Hamiltonian vector field along the flow lines** in the starting
 point: the derivative within the simplex, at `c₀`, of `σ.flowHamiltonianVectorField s₀ t q`. -/
