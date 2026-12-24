@@ -1192,10 +1192,11 @@ theorem continuous_brokenTrajectoryLevelPoint (hdense : Ioo (f r) (f p) ⊆ clos
     (continuous_const.prodMk continuous_id) fun _ ↦ ⟨hw, mem_univ _⟩
 
 /-- **Records near a recorded broken trajectory stay close to it on a compact set of levels.** For
-a flow on a compact Hausdorff space whose rest points are isolated, let `w₀` be a record of a
+a flow on a compact Hausdorff space whose rest points are isolated, and a continuous `f` that
+decreases strictly along the orbit of each point that the flow moves, let `w₀` be a record of a
 broken trajectory from `p` to `r` on levels dense between `f r` and `f p`, `L` a compact set of
 levels and `W` an open set that contains the point of `w₀` on each level of `L`. Then every record
-`w` near `w₀` has its point on each level of `L` in `W`. -/
+`w` near `w₀`, within the records from `p` to `r`, has its point on each level of `L` in `W`. -/
 theorem eventually_forall_brokenTrajectoryLevelPoint_mem
     (hdense : Ioo (f r) (f p) ⊆ closure (range c)) {w₀ : ι → M}
     (hw₀ : w₀ ∈ φ.brokenTrajectoryRecords f p r c) {L : Set ℝ} (hL : IsCompact L) {W : Set M}
