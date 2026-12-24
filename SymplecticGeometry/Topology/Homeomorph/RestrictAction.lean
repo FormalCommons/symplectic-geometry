@@ -5,8 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.Category.TopCat.Opens
 public import Mathlib.Topology.Homeomorph.Lemmas
+public import SymplecticGeometry.Topology.Category.TopCat.Opens
 
 /-!
 # Restricting an action by homeomorphisms to an invariant subset
@@ -141,9 +141,8 @@ theorem mapsTo_map_obj_of_apply_eq {M : Type*} [Monoid M] {X : TopCat.{u}} {ρ :
 open `U` of `X` is invariant under the restricted action of `G` on `q⁻¹ U`. -/
 theorem restrictPreimage_restrictAction_apply {X : TopCat.{u}} {ρ : G →* (Y ≃ₜ Y)} (q : Y ⟶ X)
     (hq : ∀ g y, q (ρ g y) = q y) (U : Opens X) (g : G) (w : TopCat.of ((Opens.map q).obj U)) :
-    (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
-        (restrictAction ρ _ (mapsTo_map_obj_of_apply_eq q hq U) g w) =
-      (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U) w :=
+    U.ofHomRestrictPreimage q (restrictAction ρ _ (mapsTo_map_obj_of_apply_eq q hq U) g w) =
+      U.ofHomRestrictPreimage q w :=
   Subtype.ext ((congrArg q (restrictAction_apply_coe ρ _ _ g w)).trans (hq g w))
 
 /-- If `p : Y ⟶ Y'` is equivariant along `π : G →* G'` and each `ρ' g'` maps a subset `Z` of `Y'`

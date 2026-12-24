@@ -129,7 +129,7 @@ theorem orientationCylinderProd_orientationEquiv_cylinder {s : X.Idx} {t : Y.Idx
     orientationEquivSingularHomology_orientationCylinderProd,
     TopPair.singularHomologyMap_comp_singularHomologyCongrDegreeIso_hom_apply,
     orientationEquivSingularHomology_orientationEquiv _ hc rfl hYX,
-    Iso.inv_hom_id_apply, TopPair.singularHomologyCongrDegreeIso_hom, eqToHom_refl,
+    Iso.inv_hom_id_apply, TopPair.singularHomologyCongrDegreeIso_refl, Iso.refl_hom,
     ModuleCat.hom_id, LinearMap.id_apply, ← LinearMap.comp_apply, ← ModuleCat.hom_comp,
     ← TopPair.singularHomologyMap_comp,
     closedStratumPairHom_cylinder_comp_cylinderProdClosedStratumPairHom f e he hc hp,

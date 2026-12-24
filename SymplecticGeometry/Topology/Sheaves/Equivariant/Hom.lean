@@ -50,8 +50,9 @@ functorial in `φ`.
 
 * `SymplecticGeometry.EquivariantStructure.IsHom`: a morphism of sheaves is equivariant for two
   equivariant structures, with `IsHom.id`, `IsHom.comp`, `IsHom.inv`, `IsHom.comap`,
-  `IsHom.pullback`, the criterion `IsHom.of_pullbackAction_comp` for a morphism out of a
-  pullback, and its case `IsHom.of_comp_pullbackAction` for a morphism between two pullbacks; the
+  `IsHom.pullback`, its case `IsHom.restrict` for the restriction to an invariant subset, the
+  criterion `IsHom.of_pullbackAction_comp` for a morphism out of a pullback, and its case
+  `IsHom.of_comp_pullbackAction` for a morphism between two pullbacks; the
   criterion `IsHom.of_pullbackPushforwardUnit_app` for a morphism from a pullback, checked on the
   images of sections under the unit of the pullback adjunction; and
   `IsHom.pullbackCompIsoOfEq_inv_app` and `IsHom.pullbackCompIsoOfEq_hom_app` for the
@@ -261,6 +262,15 @@ pulled-back structures. -/
 theorem IsHom.pullback (hφ : IsHom e₁ e₂ φ) (hf : ∀ g x, f (σ g x) = ρ g (f x)) :
     IsHom (e₁.pullback f hf) (e₂.pullback f hf) ((Sheaf.pullback A f).map φ) :=
   .of_comp_pullbackAction hf hf _ (hφ.pullback_map_comp_pullbackAction f hf)
+
+omit f in
+/-- The restriction of an equivariant morphism to a subset `Z` that every `ρ g` maps into itself,
+its pullback along the inclusion `Z → Y`, is equivariant for the restricted structures. -/
+theorem IsHom.restrict (hφ : IsHom e₁ e₂ φ) (Z : Set Y) (hZ : ∀ g, Set.MapsTo (ρ g) Z Z) :
+    IsHom (e₁.restrict Z hZ) (e₂.restrict Z hZ)
+      ((Sheaf.pullback A (ofHom (ContinuousMap.subtypeVal Z))).map φ) := by
+  rw [restrict_def, restrict_def]
+  exact hφ.pullback _ (ofHom_subtypeVal_restrictAction ρ Z hZ)
 
 /-- A morphism `ψ : f^* F ⟶ F₁` from the pullback of a `G`-equivariant sheaf `F` along an
 equivariant map `f` to a `G`-equivariant sheaf `F₁` on `X` is equivariant for the pulled-back

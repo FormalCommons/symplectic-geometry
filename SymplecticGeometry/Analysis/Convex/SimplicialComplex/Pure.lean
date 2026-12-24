@@ -21,7 +21,7 @@ import TauCeti.Analysis.Convex.SimplicialComplex.Relative
 A geometric simplicial complex `K` is pure of dimension `k` when its faces, as an abstract
 complex, are (`K.toPreAbstractSimplicialComplex.IsPure k`, written `K.IsPure k`): every face
 lies in a face with `k + 1` vertices. This file shows that a locally finite subdivision `L` of
-such a `K`, in particular a finite one, is pure of the same dimension.
+such a `K`, in particular a finite one, is pure of the same dimension, and conversely.
 
 The bound on the number of vertices needs no finiteness: a face of `L` lies in the convex hull of
 a face of `K`, hence in its affine span, and its vertices are affinely independent. For the
@@ -34,6 +34,15 @@ affine span of `u`, so `u` has at least `k + 1` vertices.
 Local finiteness cannot be dropped, even when `K` is finite: the segment `[0, 1]` is subdivided by
 the point `0` together with the segments `[1 / (n + 1), 1 / n]`, and the vertex `0` of this
 subdivision lies in no edge.
+
+Conversely, purity passes from a locally finite subdivision `L` back to `K`. Restricting `L` to
+the convex hull of a face `t` of `K` gives a subdivision of the faces of `K` inside it, and a
+maximal face of that restriction has at least as many vertices as `t`, which bounds the number of
+vertices of the faces of `K`. A maximal face `σ` of `K` then contains, in its convex hull, a
+face of `L` with `k + 1` vertices through its centroid: such a face lies in a face of `K` that
+contains the centroid of `σ`, hence contains `σ`, hence is `σ`. Here too local finiteness is
+needed: the points of a triangle, each taken as a face, form a subdivision of it that is pure of
+dimension `0`.
 
 ## Main results
 
@@ -60,6 +69,13 @@ subdivision lies in no edge.
   `k`-dimensional complex is pure of dimension `k`.
 * `Geometry.SimplicialComplex.IsSubdivision.exists_mem_faces_card_eq`: it has a face with `k + 1`
   vertices if the subdivided complex has a face.
+* `Geometry.SimplicialComplex.IsSubdivision.card_le_of_forall_card_le`: if the faces of a locally
+  finite subdivision have at most `k + 1` vertices, so do those of the subdivided complex.
+* `Geometry.SimplicialComplex.IsSubdivision.isPure_iff`: a locally finite subdivision is pure of
+  dimension `k` exactly when the subdivided complex is.
+* `Geometry.SimplicialComplex.IsSubdivision.exists_mem_faces_card_eq_iff`: when the subdivided
+  complex is pure of dimension `k`, a locally finite subdivision has a face with `k + 1` vertices
+  exactly when the subdivided complex has.
 * `Geometry.SimplicialComplex.IsSubdivision.exists_coface_of_convexHull_subset`: a face of the
   subdivision inside the convex hull of a `k`-simplex of the subdivided complex lies in a face
   with `k + 1` vertices inside it.
@@ -290,6 +306,71 @@ theorem IsSubdivision.exists_mem_faces_card_eq (h : L.IsSubdivision K)
   obtain ⟨s, hs, -⟩ := mem_iUnion₂.1 hxL
   obtain ⟨u, hu, -, hcard⟩ := (h.isPure hL hK).exists_coface hs
   exact ⟨u, hu, hcard⟩
+
+/-- In a locally finite subdivision `L` of `K` whose faces have at most `k + 1` vertices, every
+face of `K` has at most `k + 1` vertices.
+
+Local finiteness cannot be dropped: the points of a triangle, each taken as a face, form a
+subdivision of the triangle whose faces have one vertex each. -/
+theorem IsSubdivision.card_le_of_forall_card_le (h : L.IsSubdivision K)
+    (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E))
+    (hLk : ∀ s ∈ L.faces, s.card ≤ k + 1) (ht : t ∈ K.faces) : t.card ≤ k + 1 := by
+  -- The faces of `L` inside the convex hull of `t` subdivide the faces of `K` inside it; a maximal
+  -- one has at least as many vertices as `t`.
+  set A := K.restrictConvexHull (convexHull ℝ (t : Set E))
+  have h' := h.restrictConvexHull (A := A) restrictConvexHull_le
+  have htA : t ∈ A.faces := mem_restrictConvexHull_faces.2 ⟨ht, subset_rfl⟩
+  have hA : A.space ⊆ convexHull ℝ (t : Set E) :=
+    space_restrictConvexHull_subset.trans inter_subset_right
+  obtain ⟨x, hx⟩ := K.nonempty_of_mem_faces ht
+  have hxL : x ∈ (L.restrictConvexHull A.space).space := by
+    rw [h'.space_eq]
+    exact convexHull_subset_space htA (subset_convexHull ℝ _ hx)
+  obtain ⟨s, hs, -⟩ := mem_space_iff.1 hxL
+  have hcard : ∀ s ∈ (L.restrictConvexHull A.space).faces, s.card ≤ k + 1 := fun s hs =>
+    hLk s (mem_restrictConvexHull_faces.1 hs).1
+  obtain ⟨u, -, hu⟩ := PreAbstractSimplicialComplex.exists_subset_maximal_of_card_le hcard hs
+  exact (h'.card_le_card_of_maximal (locallyFinite_convexHull_of_le restrictConvexHull_le hL) hu
+    htA ((mem_restrictConvexHull_faces.1 hu.prop).2.trans hA)).trans (hcard u hu.prop)
+
+/-- **Purity passes from a locally finite subdivision back to the complex.** If `L` is a locally
+finite subdivision of `K`, for instance one with finitely many faces, then `L` is pure of
+dimension `k` exactly when `K` is.
+
+Local finiteness cannot be dropped: the points of a triangle, each taken as a face, form a
+subdivision of the triangle that is pure of dimension `0`. -/
+theorem IsSubdivision.isPure_iff (h : L.IsSubdivision K)
+    (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E)) :
+    L.IsPure k ↔ K.IsPure k := by
+  refine ⟨fun hLk => PreAbstractSimplicialComplex.isPure_iff.2 fun t ht => ?_, h.isPure hL⟩
+  have hcard : ∀ t ∈ K.faces, t.card ≤ k + 1 := fun _ =>
+    h.card_le_of_forall_card_le hL fun _ => hLk.card_le
+  obtain ⟨σ, htσ, hσ⟩ := PreAbstractSimplicialComplex.exists_subset_maximal_of_card_le hcard ht
+  refine ⟨σ, hσ.prop, htσ, (hcard σ hσ.prop).antisymm ?_⟩
+  -- A face `u` of `L` with `k + 1` vertices through the centroid of `σ` lies in a face of `K`
+  -- containing `σ`, which is `σ` by maximality, so `k + 1` affinely independent points lie in the
+  -- affine span of `σ`.
+  have hx := K.centroid_mem_intrinsicInterior_convexHull hσ.prop
+  have hxL : σ.centroid ℝ id ∈ L.space := h.space_eq ▸ mem_iUnion₂.2
+    ⟨σ, hσ.prop, intrinsicInterior_subset hx⟩
+  obtain ⟨s, hs, hxs⟩ := mem_iUnion₂.1 hxL
+  obtain ⟨u, hu, hsu, huk⟩ := hLk.exists_coface hs
+  obtain ⟨τ, hτ, huτ⟩ := h.exists_convexHull_subset hu
+  have hστ := subset_of_mem_intrinsicInterior_of_mem_convexHull hσ.prop hτ hx
+    (huτ (convexHull_mono (Finset.coe_subset.2 hsu) hxs))
+  rw [(hσ.2 hτ hστ).antisymm hστ] at huτ
+  exact huk ▸ (L.indep hu).card_le_card_of_subset_affineSpan
+    ((subset_convexHull ℝ _).trans (huτ.trans (convexHull_subset_affineSpan _)))
+
+/-- In a locally finite subdivision `L` of a pure `k`-dimensional complex `K`, `L` has a face with
+`k + 1` vertices exactly when `K` has. -/
+theorem IsSubdivision.exists_mem_faces_card_eq_iff (h : L.IsSubdivision K)
+    (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E)) (hK : K.IsPure k) :
+    (∃ s ∈ L.faces, s.card = k + 1) ↔ ∃ t ∈ K.faces, t.card = k + 1 := by
+  refine ⟨fun ⟨s, hs, _⟩ => ?_, fun ⟨t, ht, _⟩ => h.exists_mem_faces_card_eq hL hK ht⟩
+  obtain ⟨t, ht, -⟩ := h.exists_convexHull_subset hs
+  obtain ⟨τ, hτ, -, hτk⟩ := hK.exists_coface ht
+  exact ⟨τ, hτ, hτk⟩
 
 /-- **A face of a subdivision inside a `k`-simplex lies in a `k`-simplex inside it.** Let `L` be
 a locally finite subdivision of `K`, and `σ` a face of `K` with `k + 1` vertices. Every face `s`
