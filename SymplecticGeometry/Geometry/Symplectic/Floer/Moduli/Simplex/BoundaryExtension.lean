@@ -85,7 +85,7 @@ private theorem faces_apply_eq_apply {X : Type*} {n : ℕ} (f : (∂Δ[n + 1] : 
 simplex.** For a nondegenerate two-form `ω` on a compact boundaryless Hausdorff manifold `M`,
 every map `f : ∂Δ[n] ⟶ jh ω` is the restriction of a map `g : Δ[n] ⟶ jh ω`.
 
-Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the extension
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the extension
 property of the simplicial set of Floer data. -/
 theorem jh_exists_extension [I.Boundaryless] [T2Space M] [CompactSpace M]
     (hω : ω.IsNondegenerate) {n : ℕ} (f : (∂Δ[n] : SSet) ⟶ jh ω) :
