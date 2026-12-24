@@ -399,6 +399,23 @@ theorem contDiffAt_uncurry_extChartAt
   -- `h` is the claim with `Function.uncurry` unfolded.
   exact h
 
+/-- For a family jointly `C²` near `(0, x)` on `C i`, for `t` near `0` the point `u t ⟨i, x⟩`
+lies in the extended chart of `M` at `u 0 ⟨i, x⟩` and the restriction of `u t` to `C i` is
+differentiable at `x`. -/
+private theorem eventually_mem_extChartAt_source_and_mdifferentiableAt
+    (hu : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I 2 (fun p : ℝ × C i ↦ u p.1 ⟨i, p.2⟩) (0, x)) :
+    ∀ᶠ t in 𝓝 0, u t ⟨i, x⟩ ∈ (extChartAt I (u 0 ⟨i, x⟩)).source ∧
+      MDifferentiableAt 𝓘(ℝ, ℂ) I (fun y ↦ u t ⟨i, y⟩) x := by
+  have hcont : ContinuousAt (fun t ↦ u t ⟨i, x⟩) 0 :=
+    (ContMDiffAt.curry_left (f := fun t y ↦ u t ⟨i, y⟩) hu).continuousAt
+  have hsrc : ∀ᶠ t in 𝓝 0, u t ⟨i, x⟩ ∈ (extChartAt I (u 0 ⟨i, x⟩)).source :=
+    hcont.preimage_mem_nhds ((isOpen_extChartAt_source _).mem_nhds (mem_extChartAt_source _))
+  have ht : Tendsto (fun t : ℝ ↦ (t, x)) (𝓝 0) (𝓝 (0, x)) :=
+    (continuous_id.prodMk continuous_const).tendsto' _ _ rfl
+  filter_upwards [hsrc, ht.eventually ((contMDiffAt_iff_contMDiffAt_nhds (by decide)).1 hu)]
+    with t hs ht
+  exact ⟨hs, (ContMDiffAt.curry_right (f := fun t y ↦ u t ⟨i, y⟩) ht).mdifferentiableAt (by decide)⟩
+
 /-- Near `t = 0`, the reading of `∂bar_J (u t)` at `⟨i, x⟩` in the chart `φ` of `M` at
 `u 0 ⟨i, x⟩` is `J_φ(v t) ∘ CR(v t) / 2` at the chart centre, for the reading `v t` of `u t` in
 the charts `ψ` at `x` and `φ`, the structure `J_φ` read in `φ`, and Tau Ceti's coordinate
@@ -417,17 +434,7 @@ theorem sectionInChart_delbar_eventuallyEq
   set Jc := J.inChart (u 0 ⟨i, x⟩)
   set v : ℝ → ℂ → E' := fun t w ↦ φ (u t ⟨i, ψ.symm w⟩) with hv
   have hux (t : ℝ) : v t (ψ x) = φ (u t ⟨i, x⟩) := by simp only [hv, ψ, extChartAt_to_inv]
-  have hcont : ContinuousAt (fun t ↦ u t ⟨i, x⟩) 0 :=
-    (ContMDiffAt.curry_left (f := fun t y ↦ u t ⟨i, y⟩) hu).continuousAt
-  have hsrc : ∀ᶠ t in 𝓝 0, u t ⟨i, x⟩ ∈ φ.source :=
-    hcont.preimage_mem_nhds ((isOpen_extChartAt_source _).mem_nhds (mem_extChartAt_source _))
-  have hdiff : ∀ᶠ t in 𝓝 (0 : ℝ), MDifferentiableAt 𝓘(ℝ, ℂ) I (fun y ↦ u t ⟨i, y⟩) x := by
-    have ht : Tendsto (fun t : ℝ ↦ (t, x)) (𝓝 0) (𝓝 (0, x)) :=
-      (continuous_id.prodMk continuous_const).tendsto' _ _ rfl
-    filter_upwards [ht.eventually ((contMDiffAt_iff_contMDiffAt_nhds (by decide)).1 hu)]
-      with t ht
-    exact (ContMDiffAt.curry_right (f := fun t y ↦ u t ⟨i, y⟩) ht).mdifferentiableAt (by decide)
-  filter_upwards [hsrc, hdiff] with t hs hd
+  filter_upwards [eventually_mem_extChartAt_source_and_mdifferentiableAt hu] with t ⟨hs, hd⟩
   -- The right side is `J_φ(v t) ∘ CR(v t) / 2` with `v` unfolded.
   change _ = (2⁻¹ : ℝ) • (Jc (φ (u t ⟨i, x⟩))).comp
     (cauchyRiemannOperator (Complex.I • ContinuousLinearMap.id ℝ ℂ) Jc (v t) (ψ x))
@@ -474,17 +481,7 @@ theorem sectionInChart_mfderiv_eventuallyEq
         (fun t z ↦ mfderiv 𝓘(ℝ, ℂ) I (fun y ↦ u t ⟨z.1, y⟩) z.2) ⟨i, x⟩ =ᶠ[𝓝 0] fun t ↦
       fderiv ℝ (fun w ↦ extChartAt I (u 0 ⟨i, x⟩) (u t ⟨i, (extChartAt 𝓘(ℝ, ℂ) x).symm w⟩))
         (extChartAt 𝓘(ℝ, ℂ) x x) := by
-  have hcont : ContinuousAt (fun t ↦ u t ⟨i, x⟩) 0 :=
-    (ContMDiffAt.curry_left (f := fun t y ↦ u t ⟨i, y⟩) hu).continuousAt
-  have hsrc : ∀ᶠ t in 𝓝 0, u t ⟨i, x⟩ ∈ (extChartAt I (u 0 ⟨i, x⟩)).source :=
-    hcont.preimage_mem_nhds ((isOpen_extChartAt_source _).mem_nhds (mem_extChartAt_source _))
-  have hdiff : ∀ᶠ t in 𝓝 (0 : ℝ), MDifferentiableAt 𝓘(ℝ, ℂ) I (fun y ↦ u t ⟨i, y⟩) x := by
-    have ht : Tendsto (fun t : ℝ ↦ (t, x)) (𝓝 0) (𝓝 (0, x)) :=
-      (continuous_id.prodMk continuous_const).tendsto' _ _ rfl
-    filter_upwards [ht.eventually ((contMDiffAt_iff_contMDiffAt_nhds (by decide)).1 hu)]
-      with t ht
-    exact (ContMDiffAt.curry_right (f := fun t y ↦ u t ⟨i, y⟩) ht).mdifferentiableAt (by decide)
-  filter_upwards [hsrc, hdiff] with t hs hd
+  filter_upwards [eventually_mem_extChartAt_source_and_mdifferentiableAt hu] with t ⟨hs, hd⟩
   ext a
   exact sectionInChart_mfderiv_apply hs hd a
 
