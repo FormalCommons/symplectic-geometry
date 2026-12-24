@@ -44,8 +44,10 @@ The perturbed equations still hold, since the perturbation terms do not change: 
   functor `ThickenedTrajectory.smulFunctor γ`), and fully faithful
   (`ThickenedTrajectory.fullyFaithfulSmulFunctor`), with inverse
   `ThickenedTrajectory.homOfSmulHom`.
-* `ThickenedTrajectory.oneSmulHom` and `ThickenedTrajectory.mulSmulHom`: the action laws hold up
-  to arrows that are the identity of the pre-trajectory.
+* The `MulAction` instance: the action laws hold as equalities. The markings satisfy them since
+  their relabellings compose (`TauCeti.NodalGluing.Marking.reindex_eq_iff`), and the vectors
+  since the representations `ρ` are multiplicative; these fields fix the points `b α` and the
+  isomorphisms `φ α` (`ThickenedTrajectory.ext`).
 * Since the functor `smulFunctor γ` is full and faithful, the action keeps the finiteness and the
   triviality of automorphism groups (`ThickenedTrajectory.finite_aut_smul_iff`,
   `ThickenedTrajectory.subsingleton_aut_smul_iff`, from
@@ -56,8 +58,8 @@ The perturbed equations still hold, since the perturbation terms do not change: 
 The construction follows the action of the groups of the data on thickened stable maps,
 `SymplecticGeometry.StableMap.ThickenedMap.smulHom` and
 `SymplecticGeometry.StableMap.ThickenedMap.homOfSmulHom`, whose proofs these follow; there the
-group acts through the isomorphisms `φ α`, here it relabels the marks. There the action on
-thickened maps is a `MulAction`, so its laws need no arrows like `oneSmulHom` and `mulSmulHom`.
+group acts through the isomorphisms `φ α`, here it relabels the marks. Both actions are
+`MulAction`s.
 
 ## References
 
@@ -83,7 +85,7 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
   {R : ReferenceLoops I ω} {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)}
   {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
-  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
   {h} {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
 
@@ -135,8 +137,8 @@ private theorem spherePerturbation_reindex_trans_fibreIso
 marks of the data of `A` keeps the pre-trajectory and the punctures, and at each index `α`
 relabels the extra marks of `marking α` by `γ α` (the mark of label `j` gets the label `γ α j`),
 moves `b α` by `α.val.2.permEquiv.symm (γ α)`, follows `φ α` by the matching `fibreIso`, read
-from the relabelled marking, and sends `e α` to `α.val.2.ρ (γ α) (e α)`. The action laws hold up
-to the arrows `oneSmulHom` and `mulSmulHom`. -/
+from the relabelled marking, and sends `e α` to `α.val.2.ρ (γ α) (e α)`. It is a `MulAction`
+(the instance below). -/
 -- Exposed, as `ThickenedTrajectory.restrict` is, so that the pre-trajectory of `γ • x` is that of
 -- `x` in the types of its fields and arrows.
 @[expose] def smul (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
@@ -247,6 +249,18 @@ theorem spherePerturbation_smul (α : A) (e : α.val.2.E) (u : x.domain.puncture
 
 end Fields
 
+/-- **The action of `Γ_A` on thickened trajectories is a `MulAction`.** The markings satisfy the
+laws since relabelling is functorial, and the vectors since `ρ` is multiplicative; by
+`ThickenedTrajectory.ext`, these fields fix the rest. -/
+instance : MulAction ((α : A) → Equiv.Perm (Fin α.val.2.r))
+    (ThickenedTrajectory σ p q β h 𝔰 A) where
+  one_smul x := ext rfl HEq.rfl HEq.rfl
+    (heq_of_eq (funext fun α ↦ Marking.reindex_eq_iff.2 fun l ↦ by
+      cases l <;> simp [Equiv.Perm.one_def])) (funext fun α ↦ by simp)
+  mul_smul γ δ x := ext rfl HEq.rfl HEq.rfl
+    (heq_of_eq (funext fun α ↦ Marking.reindex_eq_iff.2 fun l ↦ by
+      cases l <;> simp [Equiv.Perm.mul_def])) (funext fun α ↦ by simp)
+
 /-! ### The action on arrows -/
 
 section Arrows
@@ -304,43 +318,6 @@ def smulFunctor (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) :
   map := smulHom γ
   map_id := smulHom_id γ
   map_comp := smulHom_comp γ
-
-/-- **The action of `1` is the identity up to an arrow**, the identity of the pre-trajectory. -/
-def oneSmulHom (x : ThickenedTrajectory σ p q β h 𝔰 A) :
-    (1 : (α : A) → Equiv.Perm (Fin α.val.2.r)) • x ⟶ x :=
-  ⟨⟨𝟙 x.toPreTrajectory⟩, mem_isoSubgroupoid_arrows_iff.2
-    { val_start _ := rfl
-      val_stop _ := rfl
-      e_eq α := by simp
-      domainIso_segmentIncl_marking_point_inr α k := by
-        simp only [PreTrajectory.domainIso_id, point_smul_marking, Sum.map_inr, Pi.one_apply,
-          Equiv.Perm.one_def, Equiv.refl_symm, Equiv.refl_apply]
-        exact AuxiliaryIso.refl_apply _ }⟩
-
-/-- The arrow `oneSmulHom x` is the identity of the pre-trajectory. -/
-@[simp]
-theorem val_hom_oneSmulHom (x : ThickenedTrajectory σ p q β h 𝔰 A) :
-    (oneSmulHom x).val.hom = 𝟙 x.toPreTrajectory :=
-  (rfl)
-
-/-- **The action is multiplicative up to an arrow**, the identity of the pre-trajectory. -/
-def mulSmulHom (γ δ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (x : ThickenedTrajectory σ p q β h 𝔰 A) : (γ * δ) • x ⟶ γ • δ • x :=
-  ⟨⟨𝟙 x.toPreTrajectory⟩, mem_isoSubgroupoid_arrows_iff.2
-    { val_start _ := rfl
-      val_stop _ := rfl
-      e_eq α := by simp
-      domainIso_segmentIncl_marking_point_inr α k := by
-        simp only [PreTrajectory.domainIso_id, point_smul_marking, Sum.map_inr, Pi.mul_apply,
-          Equiv.Perm.mul_def, Equiv.symm_trans_apply]
-        exact AuxiliaryIso.refl_apply _ }⟩
-
-/-- The arrow `mulSmulHom γ δ x` is the identity of the pre-trajectory. -/
-@[simp]
-theorem val_hom_mulSmulHom (γ δ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (x : ThickenedTrajectory σ p q β h 𝔰 A) :
-    (mulSmulHom γ δ x).val.hom = 𝟙 x.toPreTrajectory :=
-  (rfl)
 
 /-- **An arrow between the images under `γ` comes from an arrow**: an arrow `f : γ • x ⟶ γ • y`
 is an arrow `x ⟶ y`, with the same isomorphism of pre-trajectories. -/

@@ -105,7 +105,7 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
   {R : ReferenceLoops I ω} {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)}
   {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
-  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
   {h} {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A B C : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
 
@@ -148,12 +148,11 @@ extra marks of the data of `A` sends the class of a stable thickened trajectory 
 of `γ • x` (`smul_mk`). It is the action `ObjectProperty.IsoClasses.mulAction` defined by the
 action on thickened trajectories, which carries arrows to arrows
 (`ThickenedTrajectory.smulHom`), keeps stability (`ThickenedTrajectory.isStable_smul_iff`) and
-satisfies its laws up to the arrows `ThickenedTrajectory.oneSmulHom` and
-`ThickenedTrajectory.mulSmulHom`. -/
+satisfies its laws, since the action on thickened trajectories is a `MulAction`. -/
 instance : MulAction ((α : A) → Equiv.Perm (Fin α.val.2.r)) (thickenedModuli σ p q β h 𝔰 A) :=
   mulAction (fun γ x hx ↦ (ThickenedTrajectory.isStable_smul_iff γ x).2 hx)
-    (fun γ _ _ f ↦ ThickenedTrajectory.smulHom γ f) ThickenedTrajectory.oneSmulHom
-    ThickenedTrajectory.mulSmulHom
+    (fun γ _ _ f ↦ ThickenedTrajectory.smulHom γ f) (fun x ↦ eqToHom (one_smul _ x))
+    fun γ δ x ↦ eqToHom (mul_smul γ δ x)
 
 @[simp]
 theorem smul_mk (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (x : ThickenedTrajectory σ p q β h 𝔰 A)
