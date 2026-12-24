@@ -905,9 +905,8 @@ theorem chainsLof_eq_of_idx_eq {n : ℕ} {g g' : Y.Generator X n} (hidx : g.idx 
       (PLCell.Iso.orientationEquiv (eqToHom (congrArg Y.cell hidx) : Y.cell g.idx ⟶ _)
         (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R :=
   TensorProduct.AlgebraTensorModule.ext fun r z => by
-    rw [LinearMap.comp_apply, LinearMap.baseChange_tmul, chainsLof_apply, chainsLof_apply,
-      LinearMap.baseChange_tmul, LinearMap.baseChange_tmul, LinearEquiv.coe_toLinearMap,
-      Y.intChainsLof_eq_of_idx_eq hidx hmap z]
+    rw [LinearMap.comp_apply, LinearMap.baseChange_tmul, chainsLof_tmul, chainsLof_tmul,
+      LinearEquiv.coe_toLinearMap, Y.intChainsLof_eq_of_idx_eq hidx hmap z]
 
 end Chains
 
