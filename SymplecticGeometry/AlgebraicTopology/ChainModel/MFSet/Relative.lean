@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 public import Mathlib.Algebra.Homology.HomologicalComplexLimits
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Topology.Category.TopPair
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
 
 /-!
 # Relative chains of an MF-set on a pair of spaces
