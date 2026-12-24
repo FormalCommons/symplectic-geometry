@@ -3147,7 +3147,7 @@ Palais1960.
   resolution, whose models (`FlowChainModel`, planned) are saturated in
   the library's sense, and the library is to prove these lemmas for that
   saturation. The extension step, Proposition 8.7.11, needs saturated
-  models, and `MFSet.exists_saturated_embedding` (planned) gives them, as
+  models, and `MFSet.exists_saturated_embedding` gives them, as
   the embedding into a saturated MF-set does in Pardon's proof. So the
   groups are defined, and the milestones keep their hypotheses and
   conclusions, although the library's models are not Pardon's.

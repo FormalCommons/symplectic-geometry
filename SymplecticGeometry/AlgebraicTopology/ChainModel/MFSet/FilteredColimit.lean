@@ -76,6 +76,8 @@ Pardon uses such colimits, along injections, to build saturated MF-sets [Pardon2
   through a term of the diagram.
 * `SymplecticGeometry.MFSet.exists_comp_filteredColimitι_ofSequence_eq`: the same for the colimit
   of a sequence of morphisms injective on indices.
+* `SymplecticGeometry.MFSet.comp_filteredColimitι_ofSequence_succ`: the morphisms from the terms
+  of a sequence to its colimit commute with the morphisms of the sequence.
 
 ## References
 
@@ -318,6 +320,21 @@ theorem ofSequence_uliftMap_injective (hf : ∀ n, Function.Injective (f n).map)
       ((ULift.orderIso.{u, 0}.equivalence.functor ⋙ Functor.ofSequence f).map g).map := by
   rw [Functor.comp_map]
   exact ofSequence_map_injective f hf _
+
+/-- The morphism from `Y (n + 1)` to the colimit of a sequence, after `f n`, is the morphism from
+`Y n`. -/
+@[reassoc]
+theorem comp_filteredColimitι_ofSequence_succ (n : ℕ) :
+    f n ≫ filteredColimitι
+        (ULift.orderIso.{u, 0}.equivalence.functor ⋙ Functor.ofSequence f) ⟨n + 1⟩ =
+      filteredColimitι (ULift.orderIso.{u, 0}.equivalence.functor ⋙ Functor.ofSequence f) ⟨n⟩ := by
+  have h := map_comp_filteredColimitι
+    (ULift.orderIso.{u, 0}.equivalence.functor ⋙ Functor.ofSequence f)
+    (homOfLE (show (⟨n⟩ : ULift.{u} ℕ) ≤ ⟨n + 1⟩ from ULift.up_le.2 (Nat.le_succ n)))
+  rw [Functor.comp_map] at h
+  refine Eq.trans ?_ h
+  rw [← Functor.ofSequence_map_homOfLE_succ f n]
+  exact congrArg (fun φ => (Functor.ofSequence f).map φ ≫ _) (Subsingleton.elim _ _)
 
 /-- For a sequence of morphisms of MF-sets that are injective on indices, the morphism from each
 term to the colimit of the sequence is injective on indices. The sequence is indexed by

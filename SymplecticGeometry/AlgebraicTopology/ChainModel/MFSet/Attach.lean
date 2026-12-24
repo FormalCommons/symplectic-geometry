@@ -92,6 +92,8 @@ rather than with the internals of `SymplecticGeometry.MFSet.pushout`.
 * `SymplecticGeometry.MFSet.attachCells_condition`,
   `SymplecticGeometry.MFSet.attachCells_isPushout`:
   the square of the attachment commutes, and is a pushout square.
+* `SymplecticGeometry.MFSet.boundaryι_sigmaι_facesToAttachCells`: in the attachment, each
+  `b a` extends over the faces of `C a`.
 
 ## References
 
@@ -364,6 +366,16 @@ theorem attachCells_isPushout :
     IsPushout (sigmaMap fun a => boundaryι (C a)) (sigmaDesc b) (facesToAttachCells b)
       (toAttachCells b) :=
   pushout.isPushout _ _ _
+
+/-- In the attachment, `b a` extends over the faces of `C a`: the inclusion of the boundary of
+`C a` into its faces, followed by the morphism from the faces of `C a` to the attachment, is `b a`
+followed by the morphism from `Y`. -/
+@[reassoc]
+theorem boundaryι_sigmaι_facesToAttachCells (a : α) :
+    boundaryι (C a) ≫ sigmaι (fun a => faces (C a)) a ≫ facesToAttachCells b =
+      b a ≫ toAttachCells b := by
+  have h := sigmaι (fun a => boundary (C a)) a ≫= attachCells_condition b
+  rwa [sigmaMap, sigmaι_sigmaDesc_assoc, sigmaι_sigmaDesc_assoc, Category.assoc] at h
 
 theorem toAttachCells_map (i : Y.ι) : (toAttachCells b).map i = .inr i :=
   (rfl)
