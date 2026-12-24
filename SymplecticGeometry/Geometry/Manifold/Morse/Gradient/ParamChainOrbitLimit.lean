@@ -523,48 +523,6 @@ variable {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ
   {T₀ : ℝ} {bs be : Bool} {k : ℕ} {hk : n + 1 = bs.toNat + k + be.toNat} {a : ℝ}
   {K : Set (D.B n).unstable}
 
-/-- The properties of a chain of the ends that the limits and the uniqueness of the points on the
-levels use: it lies in a set of chains along piece sets, its box parameters lie in `[0, 1]`, its
-pieces of parameter `τ ≠ 0` are pieces of their box of box time `-Real.log τ`, its pieces of
-parameter `0` break at the critical point of their box, and its parameter vanishes at a broken
-end. -/
-private theorem IsGluingTower.chainEnds_props
-    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) (ha : a ≤ a₀)
-    (hK : K ⊆ closedBall 0 (r n))
-    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
-      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
-    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsPadEndsChart Γ P hk e)
-    (q : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)) :
-    (∃ (P' : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)) (I : Set ℝ),
-      (e q : Chains M (n + 1)) ∈
-        ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).pieceChains P' I (n + 1)) ∧
-    (∀ i, (e q : Chains M (n + 1)).2.1 i ∈ Icc (0 : ℝ) 1) ∧
-    (∀ i : Fin (n + 1), (e q : Chains M (n + 1)).2.1 i ≠ 0 →
-      ∃ (γ' : (D.B i).unstable → (D.B i).stable) (X : Set ((D.B i).stable × (D.B i).unstable)),
-        (e q : Chains M (n + 1)).2.2 i ∈
-          ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).segmentPieces i γ' X
-            (-Real.log ((e q : Chains M (n + 1)).2.1 i))) ∧
-    (∀ i : Fin (n + 1), (e q : Chains M (n + 1)).2.1 i = 0 →
-      ((e q : Chains M (n + 1)).2.2 i).1 ∈ (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
-        ((e q : Chains M (n + 1)).2.2 i).2 ∈ (negGradientFlow g hf).unstableSet (D.c (i + 1))) ∧
-    (bs = true → (e q : Chains M (n + 1)).2.1 0 = 0) ∧
-    (be = true → (e q : Chains M (n + 1)).2.1 (Fin.last n) = 0) := by
-  obtain ⟨hP, hpar, hseg, hzero⟩ := isPadEndsChart_def.1 he q
-  obtain ⟨-, hτ, hbs, hbe, -⟩ := mem_brokenEndChains_iff _ |>.1 (e q).property
-  have hτ' : ∀ i, Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i ∈ Icc 0 a := fun i ↦
-    hpar ▸ hτ i (mem_univ i)
-  have hq : (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) ∈
-      (univ.pi fun _ ↦ Icc 0 a₀) ×ˢ (S ×ˢ closedBall 0 (r n)) :=
-    ⟨fun i _ ↦ ⟨(hτ' i).1, (hτ' i).2.trans ha⟩, q.property.2.1, hK q.property.2.2⟩
-  have hpc := ht.isGluingChart.isParamChart.mem_paramChains _ hq
-  rw [← hP] at hpc
-  have hle := ht.isGluingChart.le_one
-  refine ⟨⟨_, _, hpc⟩, fun i ↦ ?_, fun i hi ↦ ?_, fun i hi ↦ (hzero i).1 (hpar ▸ hi), hbs, hbe⟩
-  · exact hpar ▸ ⟨(hτ' i).1, (hτ' i).2.trans (ha.trans hle)⟩
-  · have hpos : 0 < Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i :=
-      lt_of_le_of_ne (hτ' i).1 fun h0 ↦ hi (by rw [hpar]; exact h0.symm)
-    exact ⟨_, univ, hpar ▸ hseg i hpos⟩
-
 /-- **The points of the chains of the ends on the levels depend continuously on the cube.** Let
 `P` be the chart through `n + 1` boxes of the induction (`BoxChainData.IsGluingTower`), for the
 data `D'` of `D` with the fields `ρ₀`, `r` and `T`, where the maps `Φ j` of `D` read the flow in
@@ -601,32 +559,26 @@ theorem IsGluingTower.continuous_chainLevelPoints
   have hΦ' : D'.ReadsFlow := hΦ.of_le ht.r_le
   have hcrit' : ∀ j : Fin (n + 1), D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f :=
     fun j ↦ hcrit j (by omega)
-  have hprops := IsGluingTower.chainEnds_props D ht ha hK he
+  have hpc := ht.mem_paramChains_of_isPadEndsChart ha hK he
+  have hrun := ht.runsAlongBroken_of_isPadEndsChart ha hends he
+  -- The box parameters of the chains of the ends lie in `[0, a] ⊆ [0, 1]`.
+  have hτ : ∀ p i, (e p : Chains M (n + 1)).2.1 i ∈ Icc (0 : ℝ) 1 := fun p i ↦
+    have h := ((mem_brokenEndChains_iff _).1 (e p).property).2.1 i (mem_univ i)
+    ⟨h.1, h.2.trans (ha.trans ht.isGluingChart.le_one)⟩
   -- The orbits of a chain do not depend on the fields `ρ₀`, `r` and `T` of the data.
   have hD : ∀ c : Chains M (n + 1), D'.chainOrbits c = D.chainOrbits c := fun c ↦ by
     rw [chainOrbits_def, chainOrbits_def]
-  -- A piece of parameter `τ ∈ (0, 1]` is a piece of its box of nonnegative box time.
-  have hseg' : ∀ q (i : Fin (n + 1)), (e q : Chains M (n + 1)).2.1 i ≠ 0 →
-      ∃ (γ' : (D.B i).unstable → (D.B i).stable) (X : Set ((D.B i).stable × (D.B i).unstable))
-        (t : ℝ), 0 ≤ t ∧ (e q : Chains M (n + 1)).2.2 i ∈ D'.segmentPieces i γ' X t :=
-    fun q i hi ↦ by
-      obtain ⟨-, hτ, hseg, -⟩ := hprops q
-      obtain ⟨γ', X, hq⟩ := hseg i hi
-      exact ⟨γ', X, _, neg_nonneg.2 (Real.log_nonpos (hτ i).1 (hτ i).2), hq⟩
   -- Each chain of the ends meets each of the levels on its orbits.
   have hspec : ∀ q (i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))),
       D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
           (f (cond bs (D.c 1) xs)) i ∈ D.chainOrbits (e q : Chains M (n + 1)) ∧
         f (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
           (f (cond bs (D.c 1) xs)) i) = lv i := fun q i ↦ by
-    obtain ⟨⟨_, _, hc⟩, -, -, hzero, hbs, hbe⟩ := hprops q
     refine D.chainLevelPoints_spec ?_
     rw [← hD]
-    exact (D'.exists_mem_chainOrbits_apply_eq_of_mem_pieceChains hΦ' hc
-      hcrit' (hseg' q) hzero hbs hbe (hends _ (e q).property).1 (hends _ (e q).property).2
-      (Ioo_subset_Icc_self i.property) (hlv i))
+    exact D'.exists_mem_chainOrbits_apply_eq_of_mem_pieceChains hΦ' (hpc q) hcrit' (hrun q)
+      (Ioo_subset_Icc_self i.property) (hlv i)
   refine continuous_pi fun i ↦ continuous_iff_continuousAt.2 fun q ↦ ?_
-  obtain ⟨⟨_, _, hc⟩, -, -, hzero, hbs, hbe⟩ := hprops q
   -- `M` is compact, so it is enough that every cluster point is the point of `e q` at `i`.
   refine tendsto_nhds_of_unique_mapClusterPt fun m₀ hm₀ ↦ ?_
   obtain ⟨U, hU, hUm⟩ := mapClusterPt_iff_ultrafilter.1 hm₀
@@ -634,19 +586,19 @@ theorem IsGluingTower.continuous_chainLevelPoints
   have hmem : m₀ ∈ D'.chainOrbits (e q : Chains M (n + 1)) :=
     D'.mem_chainOrbits_of_tendsto hΦ'
       (((continuous_subtypeVal.comp hec).tendsto q).mono_left hU) hcrit'
-      (fun p ↦ D'.followsFlow_of_mem_pieceChains (hprops p).1.choose_spec.choose_spec)
-      (fun p ↦ (hprops p).2.1) (fun p ↦ (hprops p).2.2.1) (fun p ↦ (hprops p).2.2.2.1) hzero
-      (fun h p ↦ (hprops p).2.2.2.2.1 h) (fun h p ↦ (hprops p).2.2.2.2.2 h)
-      (hends _ (e q).property).1 (hends _ (e q).property).2 i.property (hlv i)
+      (fun p ↦ D'.followsFlow_of_mem_pieceChains (hpc p))
+      hτ (fun p ↦ he.exists_mem_segmentPieces_of_ne_zero p)
+      (fun p ↦ (hrun p).mem_stableSet_unstableSet) (hrun q).mem_stableSet_unstableSet
+      (fun h p ↦ (hrun p).param_zero_eq_zero h) (fun h p ↦ (hrun p).param_last_eq_zero h)
+      (hrun q).fst_mem_unstableSet (hrun q).exit_last_mem_stableSet i.property (hlv i)
       (fun p ↦ hD _ ▸ (hspec p i).1) (fun p ↦ (hspec p i).2) hUm
   have hfm₀ : f m₀ = lv i :=
     tendsto_nhds_unique ((hf.continuous.tendsto m₀).comp hUm)
       (tendsto_const_nhds.congr fun p ↦ ((hspec p i).2).symm)
   -- The orbits of `e q` meet the level `lv i` in one point only.
   exact (D.chainLevelPoints_eq (hD _ ▸ hmem) hfm₀ fun m' hm' hfm' ↦
-    D'.eq_of_mem_chainOrbits_of_apply_eq_of_mem_pieceChains hΦ' hc hcrit' (hseg' q) hzero hbs hbe
-      (hends _ (e q).property).1 (hends _ (e q).property).2 i.property (hlv i) (hD _ ▸ hm') hmem
-      hfm' hfm₀).symm
+    D'.eq_of_mem_chainOrbits_of_apply_eq_of_mem_pieceChains hΦ' (hpc q) hcrit' (hrun q)
+      i.property (hlv i) (hD _ ▸ hm') hmem hfm' hfm₀).symm
 
 /-- **The broken trajectories of the chains of the ends depend continuously on the cube.** Under
 the hypotheses of `BoxChainData.IsGluingTower.continuous_chainLevelPoints`, with `xs' ≠ ye'`, the

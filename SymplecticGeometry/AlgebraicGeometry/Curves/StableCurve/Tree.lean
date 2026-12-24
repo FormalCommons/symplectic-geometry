@@ -61,8 +61,8 @@ with one component and no node, which is stable exactly when `L` has at least th
 then the identity is its only automorphism fixing every mark.
 
 For components `u ≠ w`, `TreeCurve.flagPointToward u w` is the flag point on `u` of the branch
-out of `u` that starts the path in the tree from `u` to `w`, that is, the branch crossed from `u`
-to `w` in the sense of Tau Ceti's `TauCeti.SerreGraph.Crosses`. A point `x` of the glued curve
+`TreeCurve.dartToward` out of `u`, which starts the path in the tree from `u` to `w`: the branch
+crossed from `u` to `w` as in `TauCeti.SerreGraph.Crosses`. A point `x` of the glued curve
 projects onto a component `v`, `TreeCurve.pointTowardPoint v x`: to its position on `v` when it
 lies on `v`, and otherwise to the flag point on `v` toward a component that it lies on. At a node
 both ends give the same value, since the flag point on either end toward the other is the point of
@@ -120,6 +120,8 @@ the previous paragraph.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_marking_isStable_subset_range`: extra marks,
   through a given finite set of points that are neither flag points nor marks, with which a tree
   of spheres is stable.
+* `SymplecticGeometry.StableCurve.TreeCurve.dartToward`: the branch out of a component toward
+  another.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointTowardPoint`: the projection of a point of the
   glued curve onto a component.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward`: the projection of a mark onto a
@@ -596,6 +598,54 @@ theorem exists_crosses_of_ne {u w : C.V} (h : u ≠ w) :
   obtain ⟨e, he, hs⟩ := SerreGraph.exists_crosses_of_isBetween
     (SerreGraph.isBetween_left (C.isTree.nonempty_path u w)) h
   exact ⟨e, hs, he⟩
+
+variable (C) in
+/-- **The branch toward a component.** For components `u ≠ w`, the branch out of `u` that starts
+the path in the tree from `u` to `w` (`src_dartToward`, `crosses_dartToward`); there is only one
+(`eq_dartToward`). -/
+def dartToward {u w : C.V} (h : u ≠ w) : (serreGraph C.data).E :=
+  (exists_crosses_of_ne h).choose
+
+variable (C) in
+/-- The definition of the branch toward a component. -/
+theorem dartToward_def {u w : C.V} (h : u ≠ w) :
+    C.dartToward h = (exists_crosses_of_ne h).choose :=
+  (rfl)
+
+/-- The branch toward `w` leaves `u`. -/
+@[simp]
+theorem src_dartToward {u w : C.V} (h : u ≠ w) : (serreGraph C.data).src (C.dartToward h) = u :=
+  (exists_crosses_of_ne h).choose_spec.1
+
+/-- The branch toward `w` lies on the path in the tree from `u` to `w`. -/
+theorem crosses_dartToward {u w : C.V} (h : u ≠ w) :
+    (serreGraph C.data).Crosses u w (C.dartToward h) :=
+  (exists_crosses_of_ne h).choose_spec.2
+
+/-- A branch out of `u` on the path in the tree from `u` to `w` is the branch toward `w`. -/
+theorem eq_dartToward {u w : C.V} (h : u ≠ w) {e : (serreGraph C.data).E}
+    (hs : (serreGraph C.data).src e = u) (he : (serreGraph C.data).Crosses u w e) :
+    e = C.dartToward h :=
+  C.isTree.isAcyclic.eq_of_crosses_of_src_eq he (crosses_dartToward h)
+    (hs.trans (src_dartToward h).symm)
+
+/-- The flag point of the branch toward `w` is the flag point on `u` toward `w`. -/
+theorem flagPoint_dartToward {u w : C.V} (h : u ≠ w) :
+    (flagPoint C.data (C.dartToward h)).2 = C.flagPointToward u w :=
+  (flagPointToward_eq_flagPoint (src_dartToward h) (crosses_dartToward h)).symm
+
+/-- The target of the branch toward `w` lies between `u` and `w`. -/
+theorem isBetween_tgt_dartToward {u w : C.V} (h : u ≠ w) :
+    (serreGraph C.data).IsBetween u ((serreGraph C.data).tgt (C.dartToward h)) w :=
+  (crosses_dartToward h).isBetween_tgt
+
+/-- The target of the branch toward `w` is one step closer to `w` than `u` is. -/
+theorem dist_tgt_dartToward {u w : C.V} (h : u ≠ w) :
+    (serreGraph C.data).dist ((serreGraph C.data).tgt (C.dartToward h)) w + 1 =
+      (serreGraph C.data).dist u w := by
+  have h' := (crosses_dartToward h).dist_src_eq
+  rw [src_dartToward] at h'
+  exact h'.symm
 
 /-- **The flag point toward a component is characterized by the path in the tree.** For
 components `u ≠ w`, the flag point on `u` toward `w` is the flag point of a branch `e` out of `u`
