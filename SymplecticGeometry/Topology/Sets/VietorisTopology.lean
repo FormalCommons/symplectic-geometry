@@ -19,7 +19,9 @@ compact sets `G : X → NonemptyCompacts β` with `G x = F x '' K` for `x ∈ S`
 for the Vietoris topology (`TopologicalSpace.NonemptyCompacts.continuousOn_of_coe_eq_image`).
 The proof restricts to the subtypes `S` and `K` and applies Mathlib's
 `Continuous.nonemptyCompacts_map'` to the constant family `⊤ : NonemptyCompacts K`. When `β` is
-an emetric space, the Vietoris topology is the topology of the Hausdorff distance.
+an emetric space, the Vietoris topology is the topology of the Hausdorff distance. A map `f` is
+continuous when a continuous family of nonempty compact sets `K x` lies over `f x` through a
+continuous map (`TopologicalSpace.NonemptyCompacts.continuous_of_forall_mem_eq`).
 
 A pointwise form holds for compact sets that move, under a map continuous only near them: if
 `K : X → Compacts α` is continuous at `x₀` and `F` is continuous, as a function of two
@@ -67,6 +69,9 @@ second countable open neighbourhoods of its points
 (`TopologicalSpace.Compacts.firstCountableTopology_prod_pi`): a compact set lies in an open box
 `X × ∏ i, U i` with each `U i` pseudo-metrizable
 (`IsLindelof.exists_isOpen_superset_pseudoMetrizableSpace`), and then so is the box.
+
+A homeomorphism `f : α ≃ₜ β` induces a homeomorphism `Compacts α ≃ₜ Compacts β` by taking images
+(`Homeomorph.compactsCongr`), from Mathlib's `Continuous.compacts_map` for `f` and its inverse.
 -/
 
 public section
@@ -97,6 +102,21 @@ theorem continuousOn_of_coe_eq_image {F : X → α → β} {K : Set α} {S : Set
   ext x : 1
   apply NonemptyCompacts.ext
   simp [hG x x.property, ← image_eq_range]
+
+/-- **A map is continuous if a continuous family of compact sets lies over it.** Let
+`K : X → NonemptyCompacts Y` be continuous and `p : Y → B` continuous. If `p` sends every point
+of `K x` to `f x`, then `f` is continuous: `f x` lies in an open set `U` exactly when `K x` lies
+in the open set `p ⁻¹' U`. -/
+theorem continuous_of_forall_mem_eq {Y B : Type*} [TopologicalSpace Y] [TopologicalSpace B]
+    {K : X → NonemptyCompacts Y} (hK : Continuous K) {p : Y → B} (hp : Continuous p)
+    {f : X → B} (hf : ∀ x, ∀ y ∈ K x, p y = f x) : Continuous f := by
+  refine continuous_def.2 fun U hU ↦ ?_
+  convert (isOpen_subsets_of_isOpen (hU.preimage hp)).preimage hK using 1
+  ext x
+  refine ⟨fun hx y hy ↦ ?_, fun hx ↦ ?_⟩
+  · simpa [hf x y hy] using hx
+  · obtain ⟨y, hy⟩ := (K x).nonempty
+    simpa [hf x y hy] using hx hy
 
 section Hausdorff
 
@@ -323,6 +343,41 @@ theorem firstCountableTopology_prod_pi {X ι : Type*} {Y : ι → Type*} [Topolo
   have := ((Homeomorph.Set.prod _ _).trans ((Homeomorph.Set.univ X).prodCongr
     (Homeomorph.Set.univPi U))).isEmbedding.isInducing.pseudoMetrizableSpace
   infer_instance
+
+/-- **A homeomorphism induces a homeomorphism of the spaces of compact sets**, for the Vietoris
+topology, by taking images: `TopologicalSpace.Compacts.equiv` as a homeomorphism. -/
+def _root_.Homeomorph.compactsCongr {α β : Type*} [TopologicalSpace α] [TopologicalSpace β]
+    (f : α ≃ₜ β) : Compacts α ≃ₜ Compacts β where
+  toEquiv := Compacts.equiv f
+  continuous_toFun := f.continuous.compacts_map
+  continuous_invFun := f.symm.continuous.compacts_map
+
+@[simp]
+theorem _root_.Homeomorph.compactsCongr_apply {α β : Type*} [TopologicalSpace α]
+    [TopologicalSpace β] (f : α ≃ₜ β) (K : Compacts α) :
+    f.compactsCongr K = K.map f f.continuous :=
+  (rfl)
+
+@[simp]
+theorem _root_.Homeomorph.compactsCongr_symm {α β : Type*} [TopologicalSpace α]
+    [TopologicalSpace β] (f : α ≃ₜ β) : f.compactsCongr.symm = f.symm.compactsCongr :=
+  (rfl)
+
+@[simp]
+theorem _root_.Homeomorph.toEquiv_compactsCongr {α β : Type*} [TopologicalSpace α]
+    [TopologicalSpace β] (f : α ≃ₜ β) : f.compactsCongr.toEquiv = Compacts.equiv f :=
+  (rfl)
+
+@[simp]
+theorem _root_.Homeomorph.compactsCongr_refl (α : Type*) [TopologicalSpace α] :
+    (Homeomorph.refl α).compactsCongr = Homeomorph.refl _ :=
+  Homeomorph.ext Compacts.map_id
+
+@[simp]
+theorem _root_.Homeomorph.compactsCongr_trans {α β γ : Type*} [TopologicalSpace α]
+    [TopologicalSpace β] [TopologicalSpace γ] (f : α ≃ₜ β) (g : β ≃ₜ γ) :
+    (f.trans g).compactsCongr = f.compactsCongr.trans g.compactsCongr :=
+  Homeomorph.ext fun K ↦ Compacts.map_comp g f g.continuous f.continuous K
 
 end TopologicalSpace.Compacts
 
