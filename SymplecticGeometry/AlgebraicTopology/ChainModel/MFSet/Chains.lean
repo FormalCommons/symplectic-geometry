@@ -147,8 +147,7 @@ complexes of `R`-modules, and these maps commute with those induced by continuou
   `SymplecticGeometry.MFSet.chainsPushforward_id`,
   `SymplecticGeometry.MFSet.chainsPushforward_comp`: the map of chains over `R` induced by a
   morphism of MF-sets on the summand of a generator, and its functoriality; on elements, see
-  `SymplecticGeometry.MFSet.chainsPushforward_f_chainsLof_apply` and
-  `SymplecticGeometry.MFSet.chainsPushforward_f_tmul_intChainsLof`.
+  `SymplecticGeometry.MFSet.chainsPushforward_f_chainsLof_apply`.
 * `SymplecticGeometry.MFSet.chainsMap_comp_chainsPushforward`: the maps of chains induced by
   morphisms of MF-sets are natural in continuous maps of the space.
 
@@ -744,10 +743,8 @@ theorem chainsLof_def {n : ℕ} (g : Y.Generator X n) :
 `r ⊗ SymplecticGeometry.MFSet.intChainsLof g z` of the extension of scalars.
 
 This is not a `simp` lemma: the `simp` normal form of an element of the summand of a generator is
-`chainsLof R g x`. Mathlib's `simp` lemma `algebraMap_int_eq` would rewrite `algebraMap ℤ R` on
-the right-hand side, in the instances of the tensor product too, after which no lemma stated with
-`algebraMap ℤ R` applies to it; `SymplecticGeometry.MFSet.tmul_intChainsLof` sends that form back to
-`chainsLof`. -/
+`chainsLof R g x`, and `SymplecticGeometry.MFSet.tmul_intChainsLof` sends the form that `simp` gives
+to the right-hand side back to it. -/
 theorem chainsLof_tmul {n : ℕ} (g : Y.Generator X n) (r : R)
     (z : (Y.cell g.idx).orientation ⊤) :
     chainsLof R g (r ⊗ₜ z) =
@@ -758,16 +755,29 @@ theorem chainsLof_tmul {n : ℕ} (g : Y.Generator X n) (r : R)
     (Y.intChainsLof g z)
 
 /-- The element `r ⊗ SymplecticGeometry.MFSet.intChainsLof g z` of the extension of scalars along
-`Int.castRingHom R` is the image of `r ⊗ z` in the summand of `g`: this sends the `simp` normal
-form of the right-hand side of `SymplecticGeometry.MFSet.chainsLof_tmul`, in which
-`algebraMap_int_eq` has replaced `algebraMap ℤ R` by `Int.castRingHom R`, back to `chainsLof`. -/
+`algebraMap ℤ R` is the image of `r ⊗ z` in the summand of `g`, stated in the form that `simp`
+gives to the right-hand side of `SymplecticGeometry.MFSet.chainsLof_tmul`, so that `simp` sends it
+back to `chainsLof`.
+
+Mathlib's `simp` lemma `algebraMap_int_eq` holds by `rfl`, so `simp` replaces `algebraMap ℤ R` by
+`Int.castRingHom R` in the type of the left factor of the tensor product but not in its instance
+arguments, which keep `algebraMap ℤ R`; the left-hand side below is that form, written out. The
+element of the summand is under `no_index` because `simp` also rewrites the index of the generator
+in its type, as `SymplecticGeometry.MFSet.Generator.pushforward_idx` does. -/
 @[simp]
 theorem tmul_intChainsLof {n : ℕ} (g : Y.Generator X n) (r : R)
     (z : (Y.cell g.idx).orientation ⊤) :
-    (r ⊗ₜ[ℤ, Int.castRingHom R] Y.intChainsLof g z :
-        (ModuleCat.extendScalars (Int.castRingHom R)).obj ((Y.intChainComplex X).X n)) =
+    @TensorProduct.tmul ℤ _ ((ModuleCat.restrictScalars (Int.castRingHom R)).obj (.of R R))
+        ((Y.intChainComplex X).X n)
+        (@AddCommGroup.toAddCommMonoid
+          ((ModuleCat.restrictScalars (algebraMap ℤ R)).obj (.of R R)) _)
+        _
+        (@Module.compHom R ℤ ((ModuleCat.restrictScalars (algebraMap ℤ R)).obj (.of R R)) _
+          (@AddCommGroup.toAddCommMonoid
+            ((ModuleCat.restrictScalars (algebraMap ℤ R)).obj (.of R R)) _)
+          (ModuleCat.of R R).isModule _ (algebraMap ℤ R))
+        _ r (no_index (Y.intChainsLof g z)) =
       chainsLof R g (r ⊗ₜ z) :=
-  -- `algebraMap ℤ R` is `Int.castRingHom R` by definition (`algebraMap_int_eq` is `rfl`).
   (chainsLof_tmul g r z).symm
 
 /-- Two morphisms out of the chains over `R` of degree `n` agree when they agree on the summand of
@@ -1425,25 +1435,6 @@ theorem chainsPushforward_f_chainsLof_apply (f : Y ⟶ Z) {n : ℕ} (g : Y.Gener
         ((PLCell.Iso.orientationEquiv (f.iso g.idx)
           (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R x) :=
   LinearMap.congr_fun (chainsPushforward_f_chainsLof R f g) x
-
-variable (R) in
-/-- The map of chains over `R` induced by a morphism of MF-sets `f` sends `r ⊗ z`, for `z` in
-the summand over `ℤ` of a generator `g`, to `r ⊗ z'`, where `z'` is the transport of `z` along
-`f.iso g.idx`, in the summand of the image of `g` under `f`.
-
-This is not a `simp` lemma, since `simp` rewrites `algebraMap ℤ R` on its left-hand side by
-`algebraMap_int_eq`; on the `simp` normal form `chainsLof R g (r ⊗ z)`,
-`SymplecticGeometry.MFSet.chainsPushforward_f_chainsLof_apply` applies instead. -/
-theorem chainsPushforward_f_tmul_intChainsLof (f : Y ⟶ Z) {n : ℕ} (g : Y.Generator X n) (r : R)
-    (z : (Y.cell g.idx).orientation ⊤) :
-    ((chainsPushforward X R f).f n).hom
-        (r ⊗ₜ[ℤ, algebraMap ℤ R] Y.intChainsLof g z : (Y.chains X R).X n) =
-      (r ⊗ₜ[ℤ, algebraMap ℤ R] Z.intChainsLof (g.pushforward f)
-        (PLCell.Iso.orientationEquiv (f.iso g.idx) (PLCell.Iso.idxIso _).map_top z) :
-          (Z.chains X R).X n) := by
-  rw [← chainsLof_tmul, ← chainsLof_tmul, chainsPushforward_f_chainsLof_apply,
-    LinearMap.baseChange_tmul]
-  rfl
 
 variable (Y X R) in
 /-- The map of chains over `R` induced by the identity of an MF-set is the identity. -/
