@@ -599,11 +599,7 @@ theorem eventually_markTermIn_eq_zero_of_notMem_punctured (e : α.val.2.E)
     (hz₀ : Quotient.mk _ z₀ ∉
       (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).punctured) :
     ∀ᶠ z in 𝓝 z₀, ∀ y : M, x.markTermIn w α e z y = 0 := by
-  have hc : Continuous fun z : Σ _ : (x.domain.segment (x.start α) (x.stop α)
-      (x.start_lt_stop α)).V, OnePoint ℂ ↦
-        (α.val.2.chart.fibreHomeomorph (x.b α) (Quotient.mk _ (x.φ α z)) : α.val.2.chart.X) :=
-    continuous_subtypeVal.comp ((α.val.2.chart.fibreHomeomorph (x.b α)).continuous.comp
-      (continuous_quotient_mk'.comp (x.φ α).continuous))
+  have hc := α.val.2.chart.continuous_pointOf (x.φ α)
   have h0 := (CurveChart.eventually_pullbackIsoDeriv_eq_zero (w := w α)
     (α.val.2.chart.perturbationForms_le_relativeFormsVanishingNear
       (α.val.2.perturbation e).property)).filter_mono (nhds_le_nhdsSet
@@ -611,9 +607,10 @@ theorem eventually_markTermIn_eq_zero_of_notMem_punctured (e : α.val.2.E)
           ((x.domain.segment (x.start α) (x.stop α)
             (x.start_lt_stop α)).mem_nodeSet_or_eq_mk_marking_point_of_notMem_punctured
               hz₀ |>.imp_right fun ⟨l, hl⟩ ↦ ⟨l, by rw [hl, x.marking_point_inl α]⟩)))
+  rw [← CurveChart.pointOf_def] at h0
   filter_upwards [hc.continuousAt.preimage_mem_nhds h0] with z hz y
   refine ContinuousLinearMap.ext fun d ↦ ?_
-  rw [markTermIn_apply, hz (x.φ α z) rfl y]
+  rw [markTermIn_apply, hz (x.φ α z) (CurveChart.pointOf_def ..).symm y]
   exact ContinuousLinearMap.zero_comp _
 
 /-- The mark term is the mark term in the direction of the motion of the extra marks
