@@ -189,6 +189,14 @@ theorem inv_cylinderFaceAtZeroIso_apply_coe {s : X.Idx} (x : X.face s) :
   exact Prod.ext (h.trans (fst_cylinderAtZero _).symm)
     ((snd_val_eq_of_mem_cylinder_face_atZero _).trans (snd_cylinderAtZero _).symm)
 
+example {s : X.Idx} (p : X.cylinder.face (atZero s : X.CylinderIdx)) :
+    (X.cylinderFaceAtZeroIso s p).val = p.val.1 := by
+  simp
+
+example {s : X.Idx} (x : X.face s) :
+    (inv (X.cylinderFaceAtZeroIso s) x).val = X.cylinderAtZero x.val := by
+  simp
+
 /-- In barycentric coordinates, the isomorphism from the face of the cylinder at `atZero s` to the
 face of `X` at `s` is the realization of the map of vertices `cylinderFaceAtZeroVertexEmb`: the
 coordinates of the image of a point are those of the point, pushed forward along it. -/
@@ -199,21 +207,22 @@ theorem face_e_symm_cylinderFaceAtZeroIso_val {s : X.Idx}
         ((X.cylinder.face (atZero s : X.CylinderIdx)).triangulation.e.symm p).val := by
   apply Finsupp.mapDomain_injective (X.faceVertexEmb s).injective
   rw [face_e_symm_val, cylinderFaceAtZeroIso_apply_coe,
-    OrderedTriangulation.prod_e_symm_fst_val, ← face_e_symm_val (X := X.cylinder),
+    cylinder_e_symm_fst_val, ← face_e_symm_val (X := X.cylinder),
     ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp,
     faceVertexEmb_comp_cylinderFaceAtZeroVertexEmb]
 
 /-- The isomorphism from the face of the cylinder at `atZero s` to the face of `X` at `s` sends
 the stratum `atZero t` to `t`. -/
--- The index is written in `Set.Iic (atZero s : X.CylinderIdx)` rather than in the indices of the
--- face: `X.cylinder` is reducible, and with `X.cylinder.Idx` as the type of the subtype the key
--- that `simp` stores for the lemma does not match the indices of the face in a goal.
 @[simp]
 theorem cylinderFaceAtZeroIso_idxIso_apply_mk_coe {s t : X.Idx}
     (h : (atZero t : X.CylinderIdx) ≤ atZero s) :
     ((X.cylinderFaceAtZeroIso s).idxIso
-      (⟨atZero t, h⟩ : Set.Iic (atZero s : X.CylinderIdx))).val = t :=
+      (⟨atZero t, h⟩ : (X.cylinder.face (atZero s : X.CylinderIdx)).Idx)).val = t :=
   (rfl)
+
+example {s t : X.Idx} (h : (atZero t : X.CylinderIdx) ≤ atZero s) :
+    ((X.cylinderFaceAtZeroIso s).idxIso ⟨atZero t, h⟩).val = t := by
+  simp
 
 /-- The isomorphism from the face of the cylinder at `atZero s` to the face of `X` at `s` sends a
 stratum `u` to the stratum `t` with `u = atZero t`. -/
