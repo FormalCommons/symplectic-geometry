@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Cylinder
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Energy
+import TauCeti.MeasureTheory.Integral.IntegrableOn
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 
 /-!
@@ -194,8 +195,7 @@ theorem eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap
   have hint (k : ℕ) (y : ℝ × ℝ) (R : ℝ) : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0)
       (fun w ↦ σ.flowLineHamiltonian ((x k).flowLine (i k)) (c k + w.1, w.2))
       (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2))) (ball y R) :=
-    ((hcont k).continuousOn.integrableOn_compact (isCompact_closedBall y R)).mono_set
-      ball_subset_closedBall
+    (hcont k).continuousOn.integrableOn_ball
   have hloc : ∀ᶠ r in 𝓝[>] (0 : ℝ), ∀ᶠ k in atTop,
       IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0)
         (fun w ↦ σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2))
@@ -382,19 +382,15 @@ theorem exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_cylind
   obtain ⟨hout, hann, hin⟩ :=
     eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap he.continuous he_inj hZ hvper
       hvint hm hχ hz hc
-  -- The Hamiltonians of the shifted cylinders are those of the data at the parameters `r_{χ k}`.
-  have hK : (fun k ↦ σ.cylinderKt φ (r (χ k))) = fun k w ↦
-      σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2) :=
-    funext fun k ↦ hKt (χ k)
+  -- The Hamiltonians of the shifted cylinders are those of the data at the parameters `r_{χ k}`,
+  -- and the shifted cylinders are smooth solutions of the Floer equation for these data.
+  obtain ⟨hK, hu, hfl, -⟩ :=
+    cylinderKt_eq_and_eventually_contMDiffOn_isComplexLinearMap_integrableOn_cylinderMap φ
+      (fun k ↦ hr' (χ k)) 0 S
   have hc' := hc
   rw [← hK] at hc'
   have h := hneck (p := r ∘ χ) (U := ball 0 S) hc' hδ (.of_forall fun k ↦ hrC (χ k)) isOpen_ball
-    ball_subset_closedBall (hS hz)
-    (.of_forall fun k ↦
-      (((x (χ k)).contMDiff_cylinderMap_comp_add (i (χ k)) (c (χ k))).of_le (by simp)).contMDiffOn)
-    (.of_forall fun k y _ ↦
-      (x (χ k)).isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt φ (i (χ k)) (hr' (χ k)) y)
-    ?_ ?_ ?_ η' hη'
+    ball_subset_closedBall (hS hz) hu hfl ?_ ?_ ?_ η' hη'
   · simpa only [comp_apply, hKt] using h
   · simpa only [comp_apply, hKt] using hout
   · simpa only [comp_apply, hKt] using hann hmη hηδ
