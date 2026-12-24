@@ -32,7 +32,7 @@ This file puts together what the files of `Box/` prove about the negative gradie
 
 * the map `Φ`, on every small box the identity at time `0` with the group law across signs,
   continuous in time and point together for `|t| ≤ 1`, keeping both axes, of
-  `SymplecticGeometry.NegGradientBoxChart.exists_isFlowRead` (`Box/Flow.lean`);
+  `SymplecticGeometry.NegGradientBoxChart.exists_isBoxRead` (`Box/Flow.lean`);
 * the box estimates of its time-`s` maps, `0 < s ≤ 1`, and of its time-`(-s)` maps, of
   `SymplecticGeometry.exists_boxEstimates_comp_negGradientFlow_comp_symm` and
   `SymplecticGeometry.exists_boxEstimates_comp_negGradientFlow_neg_comp_symm` (`Box/TimeS.lean`);
@@ -139,7 +139,7 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
           FlowBoxEstimates (fun t (p : B.unstable × B.stable) ↦ (Φ (-t) p.swap).swap) δ L ∧
           SlabBoxEstimates (fun p : B.unstable × B.stable ↦ (Φ (-1) p.swap).swap) δ k ε S := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  obtain ⟨Φ, hΦ⟩ := B.exists_isFlowRead hc.mem_criticalPoints
+  obtain ⟨Φ, hΦ⟩ := B.exists_isBoxRead hc.mem_criticalPoints
   -- The time-one estimates hold for a map `F` of the whole product; the time maps of `Φ` agree
   -- with it on the box, since `B.addL` is injective.
   obtain ⟨F, hF, T, hTA, hest⟩ := exists_box_estimates_comp_negGradientFlow_one_comp_symm g hf hc
@@ -150,13 +150,15 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
     ⟨by linarith [hs.2], by linarith [hs.1]⟩
   have hpos : ∀ s ∈ Ioc (0 : ℝ) 1, s ∈ Icc (-1 : ℝ) 1 := fun s hs ↦
     ⟨by linarith [hs.1], hs.2⟩
-  refine ⟨Φ, hΦ.mono fun δ h ↦ h.addL_apply, hΦ.mono fun δ h ↦ h.mem_source_and_addL_apply, ?_,
+  refine ⟨Φ, hΦ.mono fun δ h ↦ B.addL_apply_of_isBoxRead h,
+    hΦ.mono fun δ h ↦ B.mem_source_and_addL_apply_of_isBoxRead h, ?_,
     fun σ hσ ↦ ?_, fun σ hσ ↦ ?_⟩
   · -- Any slope bound does for the box estimates that `IsBoxFlow` asks for; take `1`.
     obtain ⟨r₁, hr₁, hflow⟩ := exists_boxEstimates_comp_negGradientFlow_comp_symm g hf hc hind B 1
       one_pos
     filter_upwards [hΦ, Ioo_mem_nhdsGT hr₁] with δ h hδ₁
-    exact ⟨h.toIsBoxLocalFlow, 1, hflow δ hδ₁.2.le Φ (fun s hs ↦ h.addL_apply s (hpos s hs))
+    have hread := B.addL_apply_of_isBoxRead h
+    exact ⟨h.toIsBoxLocalFlow, 1, hflow δ hδ₁.2.le Φ (fun s hs ↦ hread s (hpos s hs))
       (fun s hs ↦ h.fst_apply_zero_left s (hpos s hs))
       (fun s hs ↦ h.snd_apply_zero_right s (hpos s hs))⟩
   · obtain ⟨k, m, ε, L, hk, hm, hσL, hmL, hL, r₀, hr₀, hslab⟩ := hest σ
@@ -164,23 +166,25 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
       (hσ.trans_le hσL)
     refine ⟨k, m, ε, L, T, hTA, hk, hm, hσL, hmL, hL, ?_⟩
     filter_upwards [hΦ, Ioo_mem_nhdsGT hr₀, Ioo_mem_nhdsGT hr₁] with δ h hδ₀ hδ₁
-    refine ⟨hflow δ hδ₁.2.le Φ (fun s hs ↦ h.addL_apply s (hpos s hs))
+    have hread := B.addL_apply_of_isBoxRead h
+    refine ⟨hflow δ hδ₁.2.le Φ (fun s hs ↦ hread s (hpos s hs))
       (fun s hs ↦ h.fst_apply_zero_left s (hpos s hs))
       (fun s hs ↦ h.snd_apply_zero_right s (hpos s hs)),
       (hslab δ ⟨hδ₀.1, hδ₀.2.le⟩).congr fun p hp ↦ ?_⟩
-    exact B.addL_injective ((hF p).trans (h.addL_apply 1 ⟨by norm_num, le_rfl⟩ p hp).symm)
+    exact B.addL_injective ((hF p).trans (hread 1 ⟨by norm_num, le_rfl⟩ p hp).symm)
   · obtain ⟨k, m, ε, L, hk, hm, hσL, hmL, hL, r₀, hr₀, hslab⟩ := hest' σ
     obtain ⟨r₁, hr₁, hflow⟩ := exists_boxEstimates_comp_negGradientFlow_neg_comp_symm g hf hc hind'
       B L (hσ.trans_le hσL)
     refine ⟨k, m, ε, L, S, hSA, hk, hm, hσL, hmL, hL, ?_⟩
     filter_upwards [hΦ, Ioo_mem_nhdsGT hr₀, Ioo_mem_nhdsGT hr₁] with δ h hδ₀ hδ₁
-    refine ⟨hflow δ hδ₁.2.le Φ (fun s hs ↦ h.addL_apply (-s) (hneg s hs))
+    have hread := B.addL_apply_of_isBoxRead h
+    refine ⟨hflow δ hδ₁.2.le Φ (fun s hs ↦ hread (-s) (hneg s hs))
       (fun s hs ↦ h.fst_apply_zero_left (-s) (hneg s hs))
       (fun s hs ↦ h.snd_apply_zero_right (-s) (hneg s hs)),
       (hslab δ ⟨hδ₀.1, hδ₀.2.le⟩).congr fun p hp ↦ ?_⟩
     refine Prod.swap_injective (B.addL_injective ?_)
     rw [Prod.swap_swap]
-    exact (hF' p).trans (h.addL_apply (-1) ⟨le_rfl, by norm_num⟩ p.swap ⟨hp.2, hp.1⟩).symm
+    exact (hF' p).trans (hread (-1) ⟨le_rfl, by norm_num⟩ p.swap ⟨hp.2, hp.1⟩).symm
 
 /-- **The continuous-time λ-lemma for the negative gradient flow in the box chart.** With the
 hypotheses and notation of `exists_flowBoxEstimates_comp_negGradientFlow_comp_symm`, there is
