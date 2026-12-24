@@ -13,11 +13,11 @@ import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 import SymplecticGeometry.Analysis.Convex.OpenSimplex
 import SymplecticGeometry.Analysis.Convex.Side
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
-import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pure
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Sides
 import SymplecticGeometry.LinearAlgebra.AffineSpace.Independent
 import TauCeti.Analysis.Convex.Intrinsic
 import TauCeti.Analysis.Convex.OpenSimplex
+import TauCeti.Analysis.Convex.SimplicialComplex.Basic
 import TauCeti.Analysis.Convex.SimplicialComplex.Carrier
 import TauCeti.Topology.Algebra.Affine.Segment
 
@@ -97,8 +97,7 @@ theorem IsSubdivision.eventually_exists_insert_mem_faces [DecidableEq E] (h : L.
   obtain ⟨σ', hσ', hsσ'⟩ := h.exists_convexHull_subset hs
   obtain rfl : σ = σ' := hσ.eq_of_le hσ' <|
     subset_of_mem_intrinsicInterior_of_mem_convexHull hσ.prop hσ' hyσ (hsσ' hys)
-  have hscard : s.card ≤ σ.card := (L.indep hs).card_le_card_of_subset_affineSpan
-    ((subset_convexHull ℝ _).trans (hsσ'.trans (convexHull_subset_affineSpan _)))
+  have hscard : s.card ≤ σ.card := L.card_le_card_of_convexHull_subset hs hsσ'
   obtain ⟨a, has, haτ⟩ : ∃ a ∈ s, a ∉ τ := Finset.not_subset.1 fun hsτ => hyH <|
     convexHull_subset_affineSpan _ (convexHull_mono (Finset.coe_subset.2 hsτ) hys)
   obtain rfl : s = insert a τ := (Finset.eq_of_subset_of_card_le (Finset.insert_subset has hτs)
