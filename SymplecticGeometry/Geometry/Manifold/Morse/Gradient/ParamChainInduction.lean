@@ -91,8 +91,8 @@ by the step.
   near the broken chain and the chain obtained from it by moving its entrance points into the
   boxes `1, …, k` along their orbits by small times both have members given by the member map
   of the chart, then all these times vanish. The members record the slice coordinates of the
-  entrance points, which lie in the complements `H` of the steps, and at each box the uniqueness
-  clause of `Flow.exists_continuousOn_apply_flow_mem_of_isCompl` makes the time vanish.
+  entrance points, which lie in the complements `H` of the steps, and at each box
+  `Flow.exists_forall_eq_zero_of_apply_flow_mem_of_isCompl` makes the time vanish.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow`: the
   uniqueness of the partner: two values of the chart on its cube, near the broken chain, one of
   which is the other moved along its orbits by small times, are at the same parameter.
@@ -978,8 +978,8 @@ parameters `c.2.1 j * exp (t j - t (j + 1))` and the pieces
 The members of a chart of the induction record the slice coordinates of the entrance points into
 the boxes `1, …, k`, and its parameters keep each of them in the complement `H` of its step. At
 box `j`, the slice coordinate is transverse to the flow at the point where the step enters the box,
-so by the uniqueness clause of `Flow.exists_continuousOn_apply_flow_mem_of_isCompl` an orbit near
-that point meets the slice `pr ⁻¹' H` at most once in a time `|t| < ε`. -/
+so by `Flow.exists_forall_eq_zero_of_apply_flow_mem_of_isCompl` an orbit near that point meets
+the slice `pr ⁻¹' H` at most once in a time `|t| < ε`. -/
 theorem exists_forall_eq_zero_of_apply_eq
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) :
     ∃ ε > (0 : ℝ), ∃ N : ℕ → Set M,
@@ -1000,9 +1000,10 @@ theorem exists_forall_eq_zero_of_apply_eq
     obtain ⟨ε, hε, N, hN, huniq⟩ := ih
     -- At box `k + 1`, the orbits near the entrance point of the step meet the slice
     -- `pr ∘ readStable ∈ H` at most once in a small time.
-    obtain ⟨ε₁, hε₁, U, hU, hxU, τ, -, -, hτ⟩ := by
+    obtain ⟨ε₁, hε₁, U, hU, hxU, hτ⟩ := by
       let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-      exact Flow.exists_continuousOn_apply_flow_mem_of_isCompl (contMDiff_neg_mgradient_one hf)
+      exact Flow.exists_forall_eq_zero_of_apply_flow_mem_of_isCompl
+        (contMDiff_neg_mgradient_one hf)
         (flowOf_neg_mgradient_eq_negGradientFlow g hf) hπ (hπ0 ▸ H.zero_mem) hw hK
     refine ⟨min ε ε₁, lt_min hε hε₁, Function.update N (k + 1) U, fun j hj ↦ ?_,
       fun c y hy hμ hcN t htk htε y' hy' hμ' ↦ ?_⟩
@@ -1019,12 +1020,9 @@ theorem exists_forall_eq_zero_of_apply_eq
     obtain ⟨-, hμ₁', hμ₂'⟩ := hμ'
     have he : (c.2.2 (Fin.last (k + 1))).1 ∈ U := by
       simpa only [Fin.val_last, Function.update_self] using hcN (Fin.last (k + 1)) (by simp)
-    -- So the time of the move at box `k + 1` is the hitting time of the slice, `0`.
-    have h0 := (hτ _ he).2.2 0 (by simpa using hε₁) (by
-      rw [Flow.map_zero_apply, hμ₂]
-      exact hy.2.2)
+    -- So the time of the move at box `k + 1`, at which the orbit is again on the slice, is `0`.
     have htk1 : t (k + 1) = 0 := by
-      refine ((hτ _ he).2.2 _ ((htε _).trans_le (min_le_right _ _)) ?_).trans h0.symm
+      refine hτ _ he (by rw [hμ₂]; exact hy.2.2) _ ((htε _).trans_le (min_le_right _ _)) ?_
       simp only [Fin.val_last] at hμ₂'
       rw [hμ₂']
       exact hy'.2.2
