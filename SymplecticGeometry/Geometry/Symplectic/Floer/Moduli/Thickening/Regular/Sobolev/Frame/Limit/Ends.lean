@@ -119,7 +119,8 @@ theorem zeroOrderCoeff_apply_of_eq {v : Fin (n + 1)} {s t : ℝ}
     (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w a)
     (funext fun y ↦ by rw [hJ]) rfl hH
   rw [zeroOrderCoeff_apply, hZ, hD]
-  -- The sum is taken in `E`, the tangent space at the point by definition (`zeroOrderCoeff_apply`).
+  -- What is left is `D + 0 (Φ (s, t) a) = D`, the zero map applied to a vector; the sum is taken
+  -- in `E`, the tangent space at the point by definition, so `rw` cannot reach the term.
   exact congrArg (Φ.toEquiv (s, t)).symm (add_zero (M := E) _)
 
 /-- **Near `+∞`, the coefficient of order zero of a frame is that of the vertex data.** For `s`
