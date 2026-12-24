@@ -106,7 +106,8 @@ variable {K e} {L : AbstractSimplicialComplex κ}
 /-- The homeomorphism from the realization of `K` onto that of a complex `L` on `κ` whose
 underlying precomplex is the image of that of `K` under an equivalence `e` of vertices: it pushes
 barycentric coordinates forward along `e`
-(`AbstractSimplicialComplex.realizationEquivOfMapEq_apply_val`). -/
+(`AbstractSimplicialComplex.realizationEquivOfMapEq_apply_val`), and its inverse pulls them back
+(`AbstractSimplicialComplex.realizationEquivOfMapEq_symm_apply_val`). -/
 def realizationEquivOfMapEq
     (h : K.toPreAbstractSimplicialComplex.map e.toEmbedding = L.toPreAbstractSimplicialComplex) :
     Realization K ≃ₜ Realization L :=
@@ -123,6 +124,17 @@ theorem realizationEquivOfMapEq_apply_val
   rw [realizationEquivOfMapEq, Homeomorph.trans_apply, Homeomorph.subtypeUnivEquiv_apply]
   exact K.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph_val e.toEmbedding h rfl
     le_rfl x
+
+/-- The inverse of `realizationEquivOfMapEq h` pulls barycentric coordinates back along `e`. -/
+@[simp]
+theorem realizationEquivOfMapEq_symm_apply_val
+    (h : K.toPreAbstractSimplicialComplex.map e.toEmbedding = L.toPreAbstractSimplicialComplex)
+    (y : Realization L) :
+    ((realizationEquivOfMapEq h).symm y).val = Finsupp.comapDomain e y.val e.injective.injOn := by
+  obtain ⟨x, rfl⟩ := (realizationEquivOfMapEq h).surjective y
+  ext i
+  rw [Finsupp.comapDomain_apply, Homeomorph.symm_apply_apply, realizationEquivOfMapEq_apply_val]
+  exact (Finsupp.mapDomain_apply_of_injective e.injective _ i).symm
 
 end AbstractSimplicialComplex
 

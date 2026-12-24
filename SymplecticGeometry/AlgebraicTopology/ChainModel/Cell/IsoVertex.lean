@@ -296,6 +296,7 @@ noncomputable def ofVertexEquiv : X ⟶ Y where
       Equiv.coe_toEmbedding]
 
 /-- The piecewise-linear homeomorphism of `ofVertexEquiv g h hg` is the one given by `g`. -/
+@[simp]
 theorem ofVertexEquiv_toPLHomeomorph :
     (ofVertexEquiv g h hg).toPLHomeomorph = OrderedTriangulation.PLHomeomorph.ofVertexEquiv g
       (map_triangulation_K_eq_of_vertexEquiv g fun σ => by rw [← h.map_top]; exact hg ⊤ σ) :=

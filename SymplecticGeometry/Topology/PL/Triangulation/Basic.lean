@@ -667,6 +667,7 @@ def ofVertexEquiv {s : OrderedTriangulation M} {t : OrderedTriangulation N} (g :
     simp only [Homeomorph.trans_apply, Homeomorph.symm_apply_apply,
       realizationEquivOfMapEq_apply_val]
 
+@[simp]
 theorem ofVertexEquiv_toHomeomorph {s : OrderedTriangulation M} {t : OrderedTriangulation N}
     (g : s.ι ≃ t.ι) (hK : s.K.toPreAbstractSimplicialComplex.map g.toEmbedding =
       t.K.toPreAbstractSimplicialComplex) :
@@ -675,6 +676,7 @@ theorem ofVertexEquiv_toHomeomorph {s : OrderedTriangulation M} {t : OrderedTria
 
 /-- Read through the triangulations, `ofVertexEquiv g hK` pushes barycentric coordinates forward
 along `g`. -/
+@[simp]
 theorem e_symm_ofVertexEquiv_apply_val {s : OrderedTriangulation M} {t : OrderedTriangulation N}
     (g : s.ι ≃ t.ι) (hK : s.K.toPreAbstractSimplicialComplex.map g.toEmbedding =
       t.K.toPreAbstractSimplicialComplex) (x : M) :
