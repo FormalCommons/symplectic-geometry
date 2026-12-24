@@ -213,15 +213,16 @@ theorem face_e_symm_cylinderFaceAtZeroIso_val {s : X.Idx}
 
 /-- The isomorphism from the face of the cylinder at `atZero s` to the face of `X` at `s` sends
 the stratum `atZero t` to `t`. -/
--- The index is written in `Set.Iic (atZero s : X.CylinderIdx)` rather than in the indices of the
--- face: `X.cylinder` is reducible, and with `X.cylinder.Idx` as the type of the subtype the key
--- that `simp` stores for the lemma does not match the indices of the face in a goal.
 @[simp]
 theorem cylinderFaceAtZeroIso_idxIso_apply_mk_coe {s t : X.Idx}
     (h : (atZero t : X.CylinderIdx) ≤ atZero s) :
     ((X.cylinderFaceAtZeroIso s).idxIso
-      (⟨atZero t, h⟩ : Set.Iic (atZero s : X.CylinderIdx))).val = t :=
+      (⟨atZero t, h⟩ : (X.cylinder.face (atZero s : X.CylinderIdx)).Idx)).val = t :=
   (rfl)
+
+example {s t : X.Idx} (h : (atZero t : X.CylinderIdx) ≤ atZero s) :
+    ((X.cylinderFaceAtZeroIso s).idxIso ⟨atZero t, h⟩).val = t := by
+  simp
 
 /-- The isomorphism from the face of the cylinder at `atZero s` to the face of `X` at `s` sends a
 stratum `u` to the stratum `t` with `u = atZero t`. -/
