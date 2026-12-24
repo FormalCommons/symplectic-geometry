@@ -77,7 +77,7 @@ exponential weight at the ends; the library asks instead for smooth variations t
   lies in `M × S¹ × Δᵏ` for an injective `e`, and is the map of `x` read through the face at
   `τ = 0` (`Variation.sphereFaceMap_zero`).
 * `Floer.ThickenedTrajectory.Variation.const x`: the constant variation, whose variation of `u`
-  vanishes (`Variation.cylinderVariation_const`).
+  vanishes (`Variation.mapVariation_const`, `Variation.cylinderVariation_const`).
 
 ## References
 
@@ -588,10 +588,15 @@ theorem flowLine_const (τ : ℝ) : (const x).flowLine τ = x.flowLine := by
 
 /-- The variation of the map of the constant variation vanishes. -/
 @[simp]
+theorem mapVariation_const (z : x.domain.punctured) : (const x).mapVariation z = 0 := by
+  rw [mapVariation_def]
+  exact familyVariationField_eq_zero (Eventually.of_forall fun _ ↦ rfl)
+
+/-- The variation of the map of the constant variation vanishes on each cylinder. -/
+@[simp]
 theorem cylinderVariation_const (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
     (const x).cylinderVariation i z = 0 := by
-  rw [cylinderVariation_def, mapVariation_def]
-  exact familyVariationField_eq_zero (Eventually.of_forall fun _ ↦ rfl)
+  rw [cylinderVariation_def, mapVariation_const]
 
 end Variation
 
