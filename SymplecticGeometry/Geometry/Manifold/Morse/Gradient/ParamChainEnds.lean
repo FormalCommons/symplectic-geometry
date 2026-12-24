@@ -163,7 +163,8 @@ critical points of the other boxes.
 
 Then there are an entrance radius `ρ₁ ∈ (0, ρ₀ 0]` of box `0`, new entrance radii `ρ₀'`, radii
 `r'`, transition times `T'` and discs `Γ'`, a compact set `S₀` of stable vectors of box `0`
-containing `y₀`, and a chart `P` of a set `G` of chains with parameters in `S`, such that:
+containing `y₀`, and a chart `P` of a set `G` of chains with parameters in a compact set `S`,
+such that:
 * `P` is the chart of the induction over the boxes for the data of `D` with entrance radius
   `ρ₁` at box `0`, over the base set `S₀`, along the points `x j`, with exit points `w j`, cube
   size `b`, and the fields `ρ₀'`, `r'`, `T'` (`BoxChainData.IsGluingTower`);
