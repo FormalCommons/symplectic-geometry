@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainRecords
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLimits
 import SymplecticGeometry.Dynamics.Flow.OrbitLimit
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainOrbits
 import SymplecticGeometry.Order.Filter.Frequently
@@ -151,7 +150,7 @@ private theorem backward_gap {z w : κ → α} {z₀ : α} {T : ℝ} (hz : Tends
     ∀ l' ≤ l, l'.NeBot → ∀ t : κ → ℝ,
       (∀ᶠ a in l', t a ≤ 0 ∧ φ (t a) (z a) = m a) → m₀ ∈ S :=
   nonpos_of_forward_reverse (forward_gap (φ := φ.reverse) hz (by rwa [Flow.orbit_reverse])
-    (fun a ↦ by rw [hw, Flow.reverse_apply, ← Flow.map_add, neg_add_cancel, Flow.map_zero_apply])
+    (fun a ↦ by rw [hw, Flow.reverse_apply, Flow.map_neg_apply_map])
     hm (forward_reverse_of_nonpos hnext))
 
 omit [T2Space α] in
@@ -352,7 +351,7 @@ private theorem backward_box (j : Fin (n + 1)) (hc : Tendsto c l (𝓝 c₀))
     (by simpa only [Flow.stableSet_reverse] using fun h ↦ (hzero₀ h).2)
     (T := fun a ↦ -Real.log ((c a).2.1 j)) (fun a h ↦ ?_) (fun _ hl' _ s hs ↦ ?_)
     (forward_reverse_of_nonpos hnext))
-  · rw [Flow.reverse_apply, hflow a h, ← Flow.map_add, neg_add_cancel, Flow.map_zero_apply]
+  · rw [Flow.reverse_apply, hflow a h, Flow.map_neg_apply_map]
   refine mem_chainOrbits_of_mem_box j (hc.mono_left hl') (hm.mono_left hl') hfm₀ hcrit hLcrit
     hzero₀ (s := fun a ↦ -Real.log ((c a).2.1 j) - s a) (hs.mono fun a h ↦
       ⟨h.1, hflow a h.1, by linarith [h.2.2.1], by linarith [h.2.1], ?_⟩)
