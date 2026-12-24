@@ -180,10 +180,7 @@ def stdSimplexFaceIso (V : (stdSimplex ι).Idx) : (stdSimplex ι).face V ⟶ std
         refine OrderedTriangulation.IsPLMap.symm (f := (stdSimplexFaceHomeomorph V).symm) ?_
         -- The inverse pushes the weights forward along the inclusion of `V`.
         refine OrderedTriangulation.isPLMap_of_mapDomain
-          (fun i => ⟨i.val,
-            PreAbstractSimplicialComplex.mem_vertices.mpr
-              (PreAbstractSimplicialComplex.mem_simplex.mpr ⟨Finset.singleton_nonempty _,
-                Finset.singleton_subset_iff.mpr i.property⟩)⟩)
+          (fun i => ⟨i.val, PreAbstractSimplicialComplex.mem_vertices_simplex_iff.2 i.property⟩)
           fun y => ?_
         apply Finsupp.mapDomain_injective ((stdSimplex ι).faceVertexEmb V).injective
         refine (face_e_symm_val _).trans ?_
