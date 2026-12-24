@@ -37,6 +37,9 @@ Mathlib and Tau Ceti do not state.
 * `Geometry.SimplicialComplex.exists_convexHull_subset_of_subset_biUnion_space`: a closed simplex
   of `K` lying in a union of underlying spaces of restrictions of `K` lies in one of the sets
   restricted to.
+* `Geometry.SimplicialComplex.exists_mem_restrictConvexHull_faces_iff_convexHull_subset`: a face of
+  `K` is a face of one of these restrictions exactly when its closed simplex lies in the union of
+  their underlying spaces.
 * `Geometry.SimplicialComplex.IsSubdivision.convexHull_subset_of_forall`: if every closed simplex
   of a subdivision `L` of `K` that lies in `X` lies in `Y`, then so does every closed simplex
   of `K`.
@@ -133,6 +136,17 @@ theorem exists_convexHull_subset_of_subset_biUnion_space {ι : Type*} {p : ι �
   obtain ⟨τ, hτ, hxτ⟩ := mem_space_iff.1 hxi
   obtain ⟨hτK, hτB⟩ := mem_restrictConvexHull_faces.1 hτ
   exact ⟨i, hi, (subset_convexHull_of_mem_intrinsicInterior hσ subset_rfl hτK hx hxτ).trans hτB⟩
+
+/-- A face `σ` of `K` is a face of one of the restrictions of `K` to the sets `B i` with `p i`
+exactly when its closed simplex lies in the union of their underlying spaces. -/
+theorem exists_mem_restrictConvexHull_faces_iff_convexHull_subset {ι : Type*} {p : ι → Prop}
+    {B : ι → Set E} {σ : Finset E} (hσ : σ ∈ K.faces) :
+    (∃ i, p i ∧ σ ∈ (K.restrictConvexHull (B i)).faces) ↔
+      convexHull ℝ (σ : Set E) ⊆ ⋃ (i) (_ : p i), (K.restrictConvexHull (B i)).space := by
+  refine ⟨fun ⟨i, hi, hσi⟩ => ?_, fun h => ?_⟩
+  · exact (convexHull_subset_space hσi).trans (subset_iUnion₂_of_subset i hi subset_rfl)
+  · obtain ⟨i, hi, hσi⟩ := exists_convexHull_subset_of_subset_biUnion_space hσ h
+    exact ⟨i, hi, mem_restrictConvexHull_faces.2 ⟨hσ, hσi⟩⟩
 
 /-- Let `L` subdivide `K`. If the closed simplex of every simplex of `L` that lies in a set `X`
 lies in a set `Y`, then the closed simplex of every simplex of `K` that lies in `X` lies in `Y`,

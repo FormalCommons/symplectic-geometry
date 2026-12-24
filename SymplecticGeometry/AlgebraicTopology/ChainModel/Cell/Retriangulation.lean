@@ -285,9 +285,8 @@ theorem mem_pseudomanifoldBoundary_stratumComplex_iff {s : X.Idx}
     ρ ∈ (X.stratumComplex s).pseudomanifoldBoundary (X.dim s) ↔
       ∃ t < s, ρ ∈ (X.stratumComplex t).faces := by
   classical
-  rw [toPreAbstractSimplicialComplex_stratumComplex,
-    PreAbstractSimplicialComplex.pseudomanifoldBoundary_map
-      (Pi.linearIndependent_single_one _ ℝ).injective,
+  rw [stratumComplex_def,
+    AbstractSimplicialComplex.pseudomanifoldBoundary_coordSubcomplex (X.subcomplex_le s),
     PreAbstractSimplicialComplex.mem_map_iff]
   simp only [X.mem_pseudomanifoldBoundary_iff, mem_stratumComplex_faces, ← Finset.coe_image,
     Finset.coe_inj]

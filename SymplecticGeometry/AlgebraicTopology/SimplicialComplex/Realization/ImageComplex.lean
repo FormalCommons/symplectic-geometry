@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.ImageComplex
 public import TauCeti.AlgebraicTopology.SimplicialComplex.VertexScheme
@@ -55,6 +56,9 @@ geometric complex to which subdivisions of the coordinate complex can be restric
 * `AbstractSimplicialComplex.map_coordSubcomplexVerticesEquiv_restrict`: the bijection of vertices
   carries the faces of the restriction of `M` to its vertices onto those of Tau Ceti's vertex
   scheme of the coordinate subcomplex.
+* `AbstractSimplicialComplex.isPure_coordSubcomplex_iff`,
+  `AbstractSimplicialComplex.pseudomanifoldBoundary_coordSubcomplex`: for `M` below `K`, purity
+  and the boundary subcomplex pass along `v ↦ Pi.single v 1` to the coordinate subcomplex.
 
 ## Implementation notes
 
@@ -193,6 +197,17 @@ theorem isPure_coordSubcomplex_iff {M : PreAbstractSimplicialComplex ι}
   classical
   rw [toPreAbstractSimplicialComplex_coordSubcomplex_of_le hM,
     PreAbstractSimplicialComplex.isPure_map_iff _ (Pi.single_left_injective (one_ne_zero (α := ℝ)))]
+
+/-- For a precomplex `M` below `K`, the boundary subcomplex of the coordinate subcomplex spanned
+by `M`, as a pseudomanifold of dimension `k`, is the image of the boundary subcomplex of `M` under
+`v ↦ Pi.single v 1`. -/
+theorem pseudomanifoldBoundary_coordSubcomplex [DecidableEq (ι → ℝ)]
+    {M : PreAbstractSimplicialComplex ι} (hM : M ≤ K.toPreAbstractSimplicialComplex) (k : ℕ) :
+    (K.coordSubcomplex M).pseudomanifoldBoundary k =
+      (M.pseudomanifoldBoundary k).map fun v => Pi.single v (1 : ℝ) := by
+  rw [toPreAbstractSimplicialComplex_coordSubcomplex_of_le hM,
+    PreAbstractSimplicialComplex.pseudomanifoldBoundary_map
+      (Pi.single_left_injective (one_ne_zero (α := ℝ)))]
 
 /-- The simplices of the coordinate subcomplex of `K` spanned by `M` are the images of the faces
 of `K` that are faces of `M` under `v ↦ Pi.single v 1`. -/

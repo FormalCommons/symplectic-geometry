@@ -289,6 +289,9 @@ theorem forall_mem_pseudomanifoldBoundary_subcomplexOver_iff {P : Type*} [Preord
     (∀ σ, σ ∈ (r.subcomplexOver (A s)).pseudomanifoldBoundary d ↔
         ∃ u < s, σ ∈ r.subcomplexOver (A u)) ↔
       ∀ σ, σ ∈ (A s).pseudomanifoldBoundary d ↔ ∃ u < s, σ ∈ A u := by
+  -- Outline: `hR` and `hA` turn the two conditions into statements on closed simplices, of `r`
+  -- over `A s` and of `S`: such a simplex lies in `D` exactly when it lies in `U`. The last step
+  -- passes between these, as each closed simplex of `S` is a union of closed simplices of `r`.
   classical
   have := Fintype.ofFinite t.ι
   set S := t.K.coordSubcomplex (A s)
@@ -313,30 +316,21 @@ theorem forall_mem_pseudomanifoldBoundary_subcomplexOver_iff {P : Type*} [Preord
         (t.K.finite_faces_coordComplex.subset (t.K.coordSubcomplex_le _))) hpure hρ
   have hCU : ∀ ρ ∈ t.K.coordComplex.faces,
       (∃ u < s, ρ ∈ (t.K.coordSubcomplex (A u)).faces) ↔ convexHull ℝ (ρ : Set _) ⊆ U := by
-    refine fun ρ hρ => ⟨fun ⟨u, hu, hρu⟩ => ?_, fun h => ?_⟩
-    · exact (Geometry.SimplicialComplex.convexHull_subset_space hρu).trans
-        (subset_iUnion₂_of_subset u hu subset_rfl)
-    · rw [hU, iUnion₂_congr fun u _ => congrArg Geometry.SimplicialComplex.space
-        (Geometry.SimplicialComplex.restrictConvexHull_space_of_le
-          (t.K.coordSubcomplex_le (A u))).symm] at h
-      obtain ⟨u, hu, hρu⟩ :=
-        Geometry.SimplicialComplex.exists_convexHull_subset_of_subset_biUnion_space hρ h
-      refine ⟨u, hu, ?_⟩
-      rw [← Geometry.SimplicialComplex.restrictConvexHull_space_of_le
-        (t.K.coordSubcomplex_le (A u))]
-      exact Geometry.SimplicialComplex.mem_restrictConvexHull_faces.2 ⟨hρ, hρu⟩
+    intro ρ hρ
+    have h := Geometry.SimplicialComplex.exists_mem_restrictConvexHull_faces_iff_convexHull_subset
+      (p := (· < s)) (B := fun u => (t.K.coordSubcomplex (A u)).space) hρ
+    simp only [Geometry.SimplicialComplex.restrictConvexHull_space_of_le
+      (t.K.coordSubcomplex_le _)] at h
+    exact h
   have hRU : ∀ σ ∈ r.subcomplexOver (A s),
       (∃ u < s, σ ∈ r.subcomplexOver (A u)) ↔
         convexHull ℝ (σ.map ⟨Vertex.val, Vertex.val_injective⟩ : Set (t.ι → ℝ)) ⊆ U := by
-    refine fun σ hσ => ⟨fun ⟨u, hu, hσu⟩ => ?_, fun h => ?_⟩
-    · exact (mem_subcomplexOver_iff.1 hσu).2.trans
-        (subset_iUnion₂_of_subset u hu subset_rfl)
-    · rw [hU, iUnion₂_congr fun u _ =>
-        (r.isSubdivision.restrictConvexHull (t.K.coordSubcomplex_le (A u))).space_eq.symm] at h
-      obtain ⟨u, hu, hσu⟩ :=
-        Geometry.SimplicialComplex.exists_convexHull_subset_of_subset_biUnion_space
-        (mem_subcomplexOver_iff.1 hσ).1 h
-      exact ⟨u, hu, mem_subcomplexOver_iff.2 ⟨(mem_subcomplexOver_iff.1 hσ).1, hσu⟩⟩
+    intro σ hσ
+    rw [hU, ← iUnion₂_congr fun u _ =>
+        (r.isSubdivision.restrictConvexHull (t.K.coordSubcomplex_le (A u))).space_eq,
+      ← Geometry.SimplicialComplex.exists_mem_restrictConvexHull_faces_iff_convexHull_subset
+        (mem_subcomplexOver_iff.1 hσ).1]
+    simp only [mem_subcomplexOver_iff, Geometry.SimplicialComplex.mem_restrictConvexHull_faces]
   -- Both conditions say that a closed simplex, of `r` or of `S`, lies in `D` exactly when it
   -- lies in `U`.
   have hR : (∀ σ, σ ∈ (r.subcomplexOver (A s)).pseudomanifoldBoundary d ↔
@@ -369,9 +363,8 @@ theorem forall_mem_pseudomanifoldBoundary_subcomplexOver_iff {P : Type*} [Preord
         rw [PreAbstractSimplicialComplex.mem_faces, hSf s hAs]
         exact PreAbstractSimplicialComplex.image_mem_map_iff hf |>.2 hσ
       refine ⟨?_, ?_⟩
-      · rw [← hCD _ hσS, ← PreAbstractSimplicialComplex.mem_faces, hSf s hAs,
-          PreAbstractSimplicialComplex.pseudomanifoldBoundary_map hf,
-          PreAbstractSimplicialComplex.image_mem_map_iff hf, PreAbstractSimplicialComplex.mem_faces]
+      · rw [← hCD _ hσS, AbstractSimplicialComplex.pseudomanifoldBoundary_coordSubcomplex hAs,
+          PreAbstractSimplicialComplex.image_mem_map_iff hf]
       · rw [← hCU _ (t.K.coordSubcomplex_le _ hσS)]
         refine exists_congr fun u => and_congr_right fun hu => ?_
         rw [PreAbstractSimplicialComplex.mem_faces, hSf u ((hle u hu).trans hAs),
