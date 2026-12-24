@@ -18,8 +18,10 @@ whose pieces of box parameter `0` enter in the stable set and leave in the unsta
 critical point `D.c (i + 1)` of their box `i`. Between two boxes of parameter `0`, every entrance
 and exit point of the chain is then on one orbit of `φ`. This file says, box by box, in the stable
 set and in the unstable set of which point each of them lies: the critical point of the nearest
-box of parameter `0` after it, or before it, and the given ends `ye'` and `xs'` of the chain where
-there is no such box.
+box of parameter `0` after it, or before it, and the ends `xs'` and `ye'` of the chain where there
+is no such box. Here `bs` and `be` say whether the chain is broken at its first and at its last
+box, and `xs' = cond bs (D.c 1) xs` and `ye' = cond be (D.c (n + 1)) ye`, as in
+`SymplecticGeometry.BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains`.
 
 ## Main results
 
@@ -28,19 +30,19 @@ there is no such box.
   lie in the same invariant sets of the flow.
 * `SymplecticGeometry.BoxChainData.exit_mem_stableSet_of_lt`,
   `SymplecticGeometry.BoxChainData.entrance_mem_stableSet_of_le` and
-  `SymplecticGeometry.BoxChainData.fst_mem_stableSet_of_le`: an exit point, an entrance point and
+  `SymplecticGeometry.BoxChainData.fst_mem_stableSet`: an exit point, an entrance point and
   the first point of the chain lie in the stable set of the critical point of the first box of
   parameter `0` that they have not yet passed;
   `SymplecticGeometry.BoxChainData.exit_mem_stableSet_last`,
   `SymplecticGeometry.BoxChainData.entrance_mem_stableSet_last` and
-  `SymplecticGeometry.BoxChainData.fst_mem_stableSet_last`: in that of the last end `ye'` if there
-  is no such box.
+  `SymplecticGeometry.BoxChainData.fst_mem_stableSet_last`: in that of the last end
+  `ye' = cond be (D.c (n + 1)) ye` if there is no such box.
 * `SymplecticGeometry.BoxChainData.entrance_mem_unstableSet_of_lt` and
   `SymplecticGeometry.BoxChainData.exit_mem_unstableSet_of_le`: an entrance and an exit point lie
   in the unstable set of the critical point of the last box of parameter `0` that they have passed;
   `SymplecticGeometry.BoxChainData.entrance_mem_unstableSet_first` and
-  `SymplecticGeometry.BoxChainData.exit_mem_unstableSet_first`: in that of the first end `xs'` if
-  there is no such box.
+  `SymplecticGeometry.BoxChainData.exit_mem_unstableSet_first`: in that of the first end
+  `xs' = cond bs (D.c 1) xs` if there is no such box.
 
 The boxes of parameter `0` around a point are given by hypotheses: a box `i` with `c.2.1 i = 0`,
 and `c.2.1 l ≠ 0` for every box `l` in between.
@@ -154,7 +156,7 @@ theorem entrance_mem_stableSet_of_le {i j : Fin (n + 1)} (hji : j ≤ i) (hi : c
 
 /-- The first point of the chain lies in the stable set of the critical point of the first box
 `i` of parameter `0`. -/
-theorem fst_mem_stableSet_of_le {i : Fin (n + 1)} (hi : c.2.1 i = 0)
+theorem fst_mem_stableSet {i : Fin (n + 1)} (hi : c.2.1 i = 0)
     (hne : ∀ l < i, c.2.1 l ≠ 0) :
     c.1 ∈ (negGradientFlow g hf).stableSet (D.c (i + 1)) :=
   (hc.entrance_zero_mem_iff (Flow.isInvariant_stableSet _ _)).1
@@ -162,9 +164,9 @@ theorem fst_mem_stableSet_of_le {i : Fin (n + 1)} (hi : c.2.1 i = 0)
 
 omit hzero in
 /-- If no box after box `j` has parameter `0`, and `j` is not the last box in case the chain is
-broken there (`be`), then the exit point of box `j` lies in the stable set of the last end `ye'` of
-the chain. These hypotheses force `be` to be false, so that `ye'` is the point `ye` whose stable
-set the last exit point lies in. -/
+broken there (`be`), then the exit point of box `j` lies in the stable set of the last end
+`ye' = cond be (D.c (n + 1)) ye` of the chain. These hypotheses force `be` to be false, so that
+`ye'` is the point `ye` whose stable set the last exit point lies in. -/
 theorem exit_mem_stableSet_last {be : Bool} (hbe : be = true → c.2.1 (Fin.last n) = 0) {ye : M}
     (hye : be = false → (c.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).stableSet ye)
     {j : Fin (n + 1)} (hne : ∀ l, j < l → c.2.1 l ≠ 0) (hj : be = true → j ≠ Fin.last n) :
@@ -180,8 +182,8 @@ theorem exit_mem_stableSet_last {be : Bool} (hbe : be = true → c.2.1 (Fin.last
 
 omit hzero in
 /-- If no box from box `j` on has parameter `0`, the entrance point into box `j` lies in the
-stable set of the last end `ye'` of the chain. Then the chain is not broken at its last box, and
-`ye'` is `ye`. -/
+stable set of the last end `ye' = cond be (D.c (n + 1)) ye` of the chain. Then the chain is not
+broken at its last box, and `ye'` is `ye`. -/
 theorem entrance_mem_stableSet_last {be : Bool} (hbe : be = true → c.2.1 (Fin.last n) = 0)
     {ye : M} (hye : be = false → (c.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).stableSet ye)
     {j : Fin (n + 1)} (hne : ∀ l, j ≤ l → c.2.1 l ≠ 0) :
@@ -193,7 +195,7 @@ theorem entrance_mem_stableSet_last {be : Bool} (hbe : be = true → c.2.1 (Fin.
 
 omit hzero in
 /-- If no box has parameter `0`, the first point of the chain lies in the stable set of the last
-end `ye'` of the chain. -/
+end `cond be (D.c (n + 1)) ye` of the chain. -/
 theorem fst_mem_stableSet_last {be : Bool} (hbe : be = true → c.2.1 (Fin.last n) = 0) {ye : M}
     (hye : be = false → (c.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).stableSet ye)
     (hne : ∀ l, c.2.1 l ≠ 0) :
@@ -225,8 +227,8 @@ theorem exit_mem_unstableSet_of_le {i j : Fin (n + 1)} (hij : i ≤ j) (hi : c.2
 omit hzero in
 /-- If no box before box `j` has parameter `0`, and `j` is not the first box in case the chain is
 broken there (`bs`), then the entrance point into box `j` lies in the unstable set of the first
-end `xs'` of the chain. These hypotheses force `bs` to be false, so that `xs'` is the point `xs`
-whose unstable set the first point lies in. -/
+end `xs' = cond bs (D.c 1) xs` of the chain. These hypotheses force `bs` to be false, so that
+`xs'` is the point `xs` whose unstable set the first point lies in. -/
 theorem entrance_mem_unstableSet_first {bs : Bool} (hbs : bs = true → c.2.1 0 = 0) {xs : M}
     (hxs : bs = false → c.1 ∈ (negGradientFlow g hf).unstableSet xs)
     {j : Fin (n + 1)} (hne : ∀ l < j, c.2.1 l ≠ 0) (hj : bs = true → j ≠ 0) :
@@ -245,8 +247,8 @@ theorem entrance_mem_unstableSet_first {bs : Bool} (hbs : bs = true → c.2.1 0 
 
 omit hzero in
 /-- If no box up to box `j` has parameter `0`, the exit point of box `j` lies in the unstable set
-of the first end `xs'` of the chain. Then the chain is not broken at its first box, and `xs'` is
-`xs`. -/
+of the first end `xs' = cond bs (D.c 1) xs` of the chain. Then the chain is not broken at its
+first box, and `xs'` is `xs`. -/
 theorem exit_mem_unstableSet_first {bs : Bool} (hbs : bs = true → c.2.1 0 = 0) {xs : M}
     (hxs : bs = false → c.1 ∈ (negGradientFlow g hf).unstableSet xs)
     {j : Fin (n + 1)} (hne : ∀ l ≤ j, c.2.1 l ≠ 0) :
