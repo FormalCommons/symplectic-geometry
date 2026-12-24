@@ -44,10 +44,10 @@ a given compact set, which is `{0}` at an end with a box.
   induction, with the first point moved when box `0` does not sit at the start, by cases on
   that boolean, and with the last exit moved in the variant.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.`
-  `exists_isCompact_forall_snd_last_mem_stableSet_and_forall_eq`: the set `K` of last free
+  `exists_isCompact_forall_snd_last_mem_stableSet_and_eq_zero`: the set `K` of last free
   coordinates, `{0}` at an end with a box and a slice transverse to the flow at a minimum, small
-  enough that the chains leave the last box in the stable set of the minimum and that the
-  partner is unique.
+  enough that the chains leave the last box in the stable set of the minimum and that two of
+  them whose last exit points lie on one orbit have the same last exit point.
 * `SymplecticGeometry.BoxChainData.exists_homeomorph_brokenEndChains`: for a trajectory broken
   at `k` critical points, with a box at each of its critical points but a start that is a
   maximum and an end that is a minimum, a homeomorphism from `[0, a] ^ k × S × K` onto the
@@ -63,7 +63,8 @@ a given compact set, which is `{0}` at an end with a box.
   `SymplecticGeometry.BoxChainData.IsGluingTower.exists_isCompact_forall_snd_last_mem_stableSet`,
   and the chains leave the last box in the stable set of the minimum. When the slices at both
   ends are complements of the lines of the field, the partner of a value of the homeomorphism is
-  unique for small moves along the orbits. The homeomorphism is
+  unique for small moves of the entrance points into the inner boxes along their orbits, whatever
+  the moves at the ends. The homeomorphism is
   `SymplecticGeometry.BoxChainData.IsParamChart.exists_homeomorph_padEnds` on the chart of
   `SymplecticGeometry.BoxChainData.exists_isParamChart_of_brokenChain`.
 
@@ -530,14 +531,19 @@ the parameter vanishes exactly when that piece is broken at the critical point o
 `P (0, ι y₀, v₀)`, with `v₀ = 0` if `be` and `v₀ = z₀` otherwise, is the value of `e` at
 `(0, ι y₀, v₀)`.
 
-The partner of a value of `e` is unique: there are `ε > 0`, neighbourhoods `N j` of the
-entrance points `φ (T' j) (w (j - 1))` into the boxes `1 ≤ j ≤ n` and a neighbourhood `N₀` of
-the point read in box `0` from `(y₀, 0)` such that `q' = q` whenever `e q'` is `e q` with its
-first point moved by `φ (t 0)` and its pieces moved along their orbits by the times `t`
-(`BoxChainData.Chains.flowMove`), where `|t j| < ε`, `t 0 = 0` if `bs`, `t (n + 1) = 0` if `be`
-and `t j = 0` for `j > n + 1`, and `e q` enters box `0` in `N₀` and box `j` in `N j`. This is
-`BoxChainData.IsGluingTower.exists_isCompact_forall_snd_last_mem_stableSet_and_forall_eq` read
-through `Fin.padEnds`. -/
+The partner of a value of `e` is unique: there are `ε > 0` and neighbourhoods `N j` of the
+entrance points `φ (T' j) (w (j - 1))` into the boxes `1 ≤ j ≤ n` such that `q' = q` whenever
+`e q'` is `e q` with its first point moved by `φ (t 0)` and its pieces moved along their orbits
+by the times `t` (`BoxChainData.Chains.flowMove`), where `|t j| < ε` for `1 ≤ j ≤ n`, `t 0 = 0`
+if `bs`, `t (n + 1) = 0` if `be` and `t j = 0` for `j > n + 1`, and `e q` enters box `j` in
+`N j` for `1 ≤ j ≤ n`. The times `t 0` if `bs` is false and `t (n + 1)` if `be` is false are not
+bounded: at a maximum, all the chains enter box `0` near the point read from `(y₀, 0)`, which is
+not critical, with stable coordinates on the slice `y₀ + H₀`, so
+`NegGradientBoxChart.exists_mem_nhds_forall_eq_zero_of_readStable_mem` gives `t 0 = 0`; at a
+minimum,
+`BoxChainData.IsGluingTower.exists_isCompact_forall_snd_last_mem_stableSet_and_eq_zero` gives
+`t (n + 1) = 0`. Then `BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow`,
+read through `Fin.padEnds`, gives `q' = q`. -/
 theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs be : Bool)
     {n k : ℕ} (hk : n + 1 = bs.toNat + k + be.toNat)
     (hc : ∀ j ≤ n, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (j + 1)) = 0)

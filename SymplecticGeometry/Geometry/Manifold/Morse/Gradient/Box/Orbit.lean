@@ -68,6 +68,10 @@ second where they enter the next one.
   at which the orbit of a point near `B.read (y₀, 0)` crosses the slice `y₀ + H₀` of stable
   vectors, from `Flow.exists_continuousOn_apply_flow_mem_of_isCompl` applied to the stable
   coordinate minus `y₀`.
+* `SymplecticGeometry.NegGradientBoxChart.exists_mem_nhds_forall_eq_zero_of_readStable_mem` and
+  `SymplecticGeometry.NegGradientBoxChart.exists_mem_nhds_forall_eq_zero_of_unstableEquivKer_mem`:
+  near `B.read (y₀, 0)`, or near `B.read (0, z₀)`, two points of one orbit on the slice are
+  equal, with no bound on the time between them.
 
 ## References
 

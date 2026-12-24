@@ -39,7 +39,14 @@ the flow for the time at box `0` only.
 * `SymplecticGeometry.BoxChainData.exists_isCompact_forall_read_mem_unstableSet`: for a maximum
   `x` and a point read from `(y₀, 0)` in its unstable set, a compact neighbourhood `S` of `y₀` in
   any affine slice `y₀ + H₀` and a radius `ρ > 0` such that every point read from `(y, w)`, with
-  `y ∈ S` and `‖w‖ ≤ ρ`, lies in the unstable set of `x`.
+  `y ∈ S` and `‖w‖ ≤ ρ`, lies in the unstable set of `x` and in a given neighbourhood of the point
+  read from `(y₀, 0)`.
+* `SymplecticGeometry.BoxChainData.snd_snd_zero_fst_mem_of_mem_paramChains` and
+  `SymplecticGeometry.BoxChainData.IsGluingTower.snd_snd_zero_fst_mem`: a chain with box
+  parameters, along the entrance disc `BoxChainData.baseDisc` at box `0`, whose entrance point
+  into box `0` has stable coordinate in `S`, enters box `0` at a point read from `(y, w)` with
+  `y ∈ S` and `‖w‖` at most the entrance radius; so do all the chains of a chart of the
+  induction over the boxes.
 * `SymplecticGeometry.BoxChainData.fst_mem_unstableSet_of_mem_paramChains`: a chain with box
   parameters, along the entrance disc `BoxChainData.baseDisc` at box `0` with entrance radius at
   most `ρ`, whose entrance point into box `0` has stable coordinate in `S`, starts in the unstable
