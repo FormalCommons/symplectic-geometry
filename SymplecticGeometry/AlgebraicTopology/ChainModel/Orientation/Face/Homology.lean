@@ -74,9 +74,8 @@ def faceSimplicialMap :
     SimplicialMap (X.face s).triangulation.K.toPreAbstractSimplicialComplex
       X.triangulation.K.toPreAbstractSimplicialComplex :=
   ⟨X.faceVertexEmb s, fun σ hσ ↦ by
-    rw [← Finset.map_eq_image, faceVertexEmb_def]
-    exact X.subcomplex_le s
-      ((OrderedTriangulation.mem_restrict_K_iff _ _ (X.preimage_Iic s) σ).mp hσ)⟩
+    rw [← Finset.map_eq_image]
+    exact X.subcomplex_le s ((mem_face_triangulation_K_iff σ).mp hσ)⟩
 
 /-- The simplicial map `PLCell.faceSimplicialMap` is the inclusion of vertices. -/
 @[simp]
