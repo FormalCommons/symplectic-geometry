@@ -37,6 +37,8 @@ the form in which the convergence at the ends of a Floer trajectory is stated.
   `tendsto_loopC1Dist_prod_nhds`: if `S` is a neighbourhood of `t₀`, the distance then tends to
   `0` jointly as `s` runs along the filter and `t → t₀`.
 * `loopC1Dist_comp_neg_fst`: reflecting the cylinder in `s` reflects the distance.
+* `loopC1Dist_eq_of_comp_eq`, `loopC1Dist_comp_le`: the distance depends only on `φ ∘ u` and
+  `φ ∘ x`, and following `φ` by a continuous linear map `L` multiplies it by at most `‖L‖`.
 * `TendstoLoopC1`: the loops `u (s, ·)` converge to `x` in `C¹` in the extended charts at the
   points of `x`, as `s` runs along a filter; `tendstoLoopC1_iff` unfolds it, and
   `TendstoLoopC1.comp_neg_fst` turns convergence as `s → +∞` into that of the reflected cylinder
@@ -49,6 +51,10 @@ the form in which the convergence at the ends of a Floer trajectory is stated.
   that of `x` at `t₀`, in the tangent bundle. The velocity of a curve is read in the chart at
   `x t₀` as the derivative of the curve read in that chart (Tau Ceti's
   `TauCeti.tendsto_tangentBundle_mfderiv_of_tendsto_fderiv_extChartAt_comp`).
+* `TendstoLoopC1.of_tangentBundle`: if a differentiable cylinder in the tangent bundle converges
+  in `C¹` to a differentiable loop there, its base cylinder converges to the base loop, since the
+  chart of the tangent bundle reads the base point through the chart of `M` in its first
+  coordinate.
 
 ## References
 
@@ -143,6 +149,33 @@ theorem loopC1Dist_comp_neg_fst (s t : ℝ) :
     loopC1Dist φ (fun z : ℝ × ℝ ↦ u (-z.1, z.2)) x s t = loopC1Dist φ u x (-s) t := by
   rw [loopC1Dist_def, loopC1Dist_def]
   exact congrArg _ (TauCeti.norm_fderiv_comp_neg_fst_sub_snd_smulRight (u := φ ∘ u) (z := (s, t)) _)
+
+/-- The `C¹` distance depends on `φ`, `u` and `x` only through `φ ∘ u` and `φ ∘ x`. -/
+theorem loopC1Dist_eq_of_comp_eq {N : Type*} {ψ : N → V} {v : ℝ × ℝ → N} {y : ℝ → N}
+    (hu : φ ∘ u = ψ ∘ v) (hx : φ ∘ x = ψ ∘ y) :
+    loopC1Dist φ u x = loopC1Dist ψ v y := by
+  funext s t
+  have h₁ := congrFun hu (s, t)
+  have h₂ := congrFun hx t
+  simp only [Function.comp_apply] at h₁ h₂
+  rw [loopC1Dist_def, loopC1Dist_def, hu, hx, h₁, h₂]
+
+/-- Composing `φ` with a continuous linear map `L` multiplies the `C¹` distance at `(s, t)` by at
+most `‖L‖`, where `φ ∘ u` is differentiable at `(s, t)` and `φ ∘ x` at `t`. -/
+theorem loopC1Dist_comp_le {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] (L : V →L[ℝ] W)
+    {s t : ℝ} (hu : DifferentiableAt ℝ (φ ∘ u) (s, t)) (hx : DifferentiableAt ℝ (φ ∘ x) t) :
+    loopC1Dist (L ∘ φ) u x s t ≤ ‖L‖ * loopC1Dist φ u x s t := by
+  have hdu : fderiv ℝ (L ∘ φ ∘ u) (s, t) = L.comp (fderiv ℝ (φ ∘ u) (s, t)) :=
+    (L.hasFDerivAt.comp _ hu.hasFDerivAt).fderiv
+  have hdx : deriv (L ∘ φ ∘ x) t = L (deriv (φ ∘ x) t) :=
+    (L.hasFDerivAt.comp_hasDerivAt t hx.hasDerivAt).deriv
+  have hsr : (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (L (deriv (φ ∘ x) t)) =
+      L.comp ((ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (φ ∘ x) t)) := by
+    ext <;> simp
+  rw [loopC1Dist_def, loopC1Dist_def, mul_add, Function.comp_assoc, Function.comp_assoc, hdu, hdx,
+    hsr, ← ContinuousLinearMap.comp_sub]
+  refine add_le_add ?_ (L.opNorm_comp_le _)
+  simpa only [Function.comp_apply, map_sub] using L.le_opNorm (φ (u (s, t)) - φ (x t))
 
 /-! ### Convergence in `C¹` in the charts at the points of the limit loop -/
 
@@ -296,6 +329,66 @@ theorem TendstoLoopC1.tendsto_tangentBundle {I : ModelWithCorners ℝ E H} [IsMa
       (l ×ˢ 𝓝 t₀) (𝓝 ⟨x t₀, curveVelocity I x t₀⟩) := by
   obtain ⟨ρ, hρ, hsrc, hconv⟩ := tendstoLoopC1_iff.1 h t₀
   exact tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist hρ hu hx hsrc hconv
+
+/-- **`C¹` convergence of loops in the tangent bundle gives that of the base loops.** If the loops
+of a cylinder `z ↦ (u z, ξ z)` in the tangent bundle converge in `C¹` to a loop
+`t ↦ (x t, η t)`, in the charts of the tangent bundle at the points of the loop, as `s` runs along
+`l`, and both maps are differentiable, then the loops `u (s, ·)` converge to `x` in `C¹` in the
+charts of `M`. -/
+theorem TendstoLoopC1.of_tangentBundle {I : ModelWithCorners ℝ E H} [IsManifold I 2 M]
+    {l : Filter ℝ} {ξ : ∀ z, TangentSpace I (u z)} {η : ∀ t, TangentSpace I (x t)}
+    (h : TendstoLoopC1 I.tangent (fun z ↦ (⟨u z, ξ z⟩ : TangentBundle I M))
+      (fun t ↦ ⟨x t, η t⟩) l)
+    (hU : MDifferentiable 𝓘(ℝ, ℝ × ℝ) I.tangent (fun z ↦ (⟨u z, ξ z⟩ : TangentBundle I M)))
+    (hX : MDifferentiable 𝓘(ℝ) I.tangent (fun t ↦ (⟨x t, η t⟩ : TangentBundle I M))) :
+    TendstoLoopC1 I u x l := by
+  intro t₀
+  obtain ⟨ρ, hρ, hsrc, hconv⟩ := h t₀
+  set U : ℝ × ℝ → TangentBundle I M := fun z ↦ ⟨u z, ξ z⟩
+  set X : ℝ → TangentBundle I M := fun t ↦ ⟨x t, η t⟩
+  set eT := extChartAt I.tangent (X t₀)
+  set e := extChartAt I (x t₀)
+  -- The chart of the tangent bundle reads the base point, in its first coordinate, through the
+  -- chart of `M`, and has the preimage of its source as source.
+  have hsrcT (p : TangentBundle I M) : p ∈ eT.source ↔ p.proj ∈ e.source := by
+    simp [eT, e, X]
+  have hfst (p : TangentBundle I M) : ContinuousLinearMap.fst ℝ E E (eT p) = e p.proj := by
+    simp [eT, e, X]
+  have hd : loopC1Dist e u x = loopC1Dist (ContinuousLinearMap.fst ℝ E E ∘ eT) U X :=
+    loopC1Dist_eq_of_comp_eq (funext fun z ↦ (hfst (U z)).symm)
+      (funext fun t ↦ (hfst (X t)).symm)
+  -- Shrink the interval so that the limit loop stays in the source of the chart.
+  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.1
+    (((isOpen_extChartAt_source (I := I.tangent) (X t₀)).preimage hX.continuous).mem_nhds
+      (mem_extChartAt_source (X t₀)))
+  have hr := min_le_left ρ (δ / 2)
+  have hr' := min_le_right ρ (δ / 2)
+  have hsub : Set.Icc (t₀ - min ρ (δ / 2)) (t₀ + min ρ (δ / 2)) ⊆ Set.Icc (t₀ - ρ) (t₀ + ρ) :=
+    Set.Icc_subset_Icc (by linarith) (by linarith)
+  have hX₀ {t : ℝ} (ht : t ∈ Set.Icc (t₀ - min ρ (δ / 2)) (t₀ + min ρ (δ / 2))) :
+      X t ∈ eT.source := by
+    refine hball ?_
+    rw [Metric.mem_ball, Real.dist_eq, abs_lt]
+    constructor <;> linarith [ht.1, ht.2]
+  refine ⟨min ρ (δ / 2), lt_min hρ (half_pos hδ), ?_, ?_⟩
+  · filter_upwards [hsrc] with s hs t ht
+    exact (hsrcT _).1 (hs t (hsub ht))
+  rw [Metric.tendstoUniformlyOn_iff] at hconv ⊢
+  intro ε hε
+  filter_upwards [hconv ε hε, hsrc] with s hs hs' t ht
+  simp only [Pi.zero_apply, dist_zero_left, Real.norm_of_nonneg (loopC1Dist_nonneg _ _)] at hs ⊢
+  have hdU : DifferentiableAt ℝ (eT ∘ U) (s, t) :=
+    mdifferentiableAt_iff_differentiableAt.1 ((mdifferentiableAt_extChartAt
+      (by simpa [eT, extChartAt_source] using hs' t (hsub ht))).comp _ (hU _))
+  have hdX : DifferentiableAt ℝ (eT ∘ X) t :=
+    mdifferentiableAt_iff_differentiableAt.1 ((mdifferentiableAt_extChartAt
+      (by simpa [eT, extChartAt_source] using hX₀ ht)).comp _ (hX _))
+  rw [hd]
+  calc loopC1Dist (ContinuousLinearMap.fst ℝ E E ∘ eT) U X s t
+      ≤ ‖ContinuousLinearMap.fst ℝ E E‖ * loopC1Dist eT U X s t := loopC1Dist_comp_le _ hdU hdX
+    _ ≤ 1 * loopC1Dist eT U X s t :=
+      mul_le_mul_of_nonneg_right (ContinuousLinearMap.norm_fst_le ..) (loopC1Dist_nonneg _ _)
+    _ < ε := by rw [one_mul]; exact hs t (hsub ht)
 
 end TendstoLoopC1
 
