@@ -524,6 +524,7 @@ theorem ofCylinderClass_mk_of_isSmoothBasedCap {u : ℝ × ℝ → M}
 and a class `β` of cylinders from the constant map at `m'` to the loop of `x`, the class of the
 cylinder of the constant maps at the points of `ℓ` followed by `β`, a class of cylinders from the
 constant map at `m`, has the disc class of `β`. -/
+@[simp]
 theorem ofCylinderClass_mk_toHomotopyConst_trans {m' : M} (ℓ : Path m m')
     (β : CylinderClass (ContinuousMap.const (AddCircle (1 : ℝ)) m')
       (periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩)) :
