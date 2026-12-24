@@ -60,6 +60,11 @@ target, carries the graph onto the graph with fewer marks
 (`MarkedPreTrajectory.graph_restrictMarks`). None of this uses the Floer equations; the marked
 Floer trajectories of `SymplecticGeometry.Floer.MarkedTrajectory` keep and add marks through it.
 
+Every trajectory domain has extra marks with which it is stable, and they can be made to pass
+through any finite set of points of its normalization that are neither flag points nor marks of
+the domain (`StableCurve.TreeCurve.exists_marking_isStable_subset_range`, by dot notation on the
+tree of spheres of the domain): three new marks on every component are enough.
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.MarkedPreTrajectory`: the marked pre-trajectories of type

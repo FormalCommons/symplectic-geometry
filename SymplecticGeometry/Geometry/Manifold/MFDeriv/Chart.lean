@@ -12,6 +12,7 @@ import SymplecticGeometry.Analysis.Calculus.FDeriv.Perturbation
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Analysis.Calculus.FDeriv.RestrictScalars
 import TauCeti.Geometry.Manifold.Boundary.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
@@ -162,10 +163,7 @@ theorem range_mvfderiv_eq_range_fderiv_comp_extChartAt_symm_of_mem_source [IsMan
     (hf : DifferentiableAt 𝕜 (f ∘ (extChartAt I x).symm) (extChartAt I x y)) :
     (mvfderiv I f y).range = (fderiv 𝕜 (f ∘ (extChartAt I x).symm) (extChartAt I x y)).range := by
   obtain ⟨L, hL⟩ := isInvertible_mfderiv_extChartAt hy
-  -- `show` reads Tau Ceti's `mfderiv` equation, whose codomain is the tangent space
-  -- `TangentSpace 𝓘(𝕜, F) (f y)`, as one about `mvfderiv`, whose codomain is `F`.
-  rw [show mvfderiv I f y = _ from
-    TauCeti.mfderiv_eq_fderiv_comp_mfderiv_extChartAt hy hf, ← hL]
+  rw [mvfderiv_eq_mfderiv, TauCeti.mfderiv_eq_fderiv_comp_mfderiv_extChartAt hy hf, ← hL]
   exact LinearMap.range_comp_of_range_eq_top _ (LinearMap.range_eq_top.mpr L.surjective)
 
 /-- On a `C¹` manifold over a model of any kind, the inverse of the extended chart at `x` has
@@ -186,7 +184,7 @@ theorem injective_mfderiv_extChartAt_symm_comp [I.Boundaryless] [IsManifold I 1 
     Function.Injective (mfderiv 𝓘(𝕜, F) I (fun w ↦ (extChartAt I x).symm (h w)) z) :=
   TauCeti.injective_mfderiv_comp (f := h)
     (TauCeti.isInvertible_mfderiv_extChartAt_symm (I := I) hz).injective
-    (by rwa [mfderiv_eq_fderiv])
+    (by rwa [mfderiv_eq_fderiv'])
 
 /-- On a boundaryless `C¹` manifold, at a point `y` of the source of the extended chart at `x`,
 the Fréchet derivative of the coordinate expression `f ∘ (extChartAt I x).symm` of a map into a
