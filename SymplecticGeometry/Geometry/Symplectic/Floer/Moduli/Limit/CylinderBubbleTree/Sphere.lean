@@ -54,9 +54,8 @@ holds `Z`:
   `IsConvergentRoot` for `z` is then attached to its children. By
   `TauCeti.SmoothTwoForm.IsBubbleTree.isBubbleTreeWith_of_imp`, the tree at `z` is attached, and
   since the levels of the `BubbleTreeSpheres` have such roots, the spheres of its levels are
-  attached to those of their parents
-  (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.sphere_infty_eq_of_parent_eq_some`, with the unit
-  condition of `BubbleTreeLevels.IsBalanced`);
+  attached to those of their parents (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.isAttached_sphere`,
+  with the unit condition of `BubbleTreeLevels.IsBalanced`);
 * that of `exists_pos_forall_exists_bubbleTreeSpheres_of_isBubbleTree_cylinderMap`, which gives
   the `BubbleTreeSpheres` along every subsequence on which the parameters converge;
 * that of `exists_pos_forall_lt_forall_strictMono_tendsto_nhdsNE_of_isBubbleLevel_cylinderMap`,
@@ -218,14 +217,13 @@ theorem
     (fun _ _ _ _ _ _ _ _ _ _ hl hP z' _ ↦ hl.isConvergentRoot hP z')
     (fun _ _ _ _ _ _ _ _ _ _ hl hP ↦ hattz hl hP), hlim, ?_⟩
   obtain ⟨T, hbal, htwo⟩ := hsphz
-  refine ⟨T, hbal, htwo, BubbleLevelTree.isAttached_iff.2 fun a b hab ↦ ?_, ?_⟩
-  · exact T.sphere_infty_eq_of_parent_eq_some hab
-      (hattz (T.isBubbleLevel b) (T.prop b) _ (T.mapsTo_w b hab)) (hbal.unit a).2
-  · -- The root of `T` is a level of the identity rescaling that keeps the mass `m z` up to `η`.
-    have hl := T.isBubbleLevel T.root
-    rw [T.s_root, T.ε_root, T.w_root] at hl
-    rw [T.sphere_infty]
-    exact hlim hl (T.mass_root.ge.trans (hbal.unit T.root).2)
+  refine ⟨T, hbal, htwo, T.isAttached_sphere hbal fun b ↦ hattz (T.isBubbleLevel b) (T.prop b),
+    ?_⟩
+  -- The root of `T` is a level of the identity rescaling that keeps the mass `m z` up to `η`.
+  have hl := T.isBubbleLevel T.root
+  rw [T.s_root, T.ε_root, T.w_root] at hl
+  rw [T.sphere_infty]
+  exact hlim hl (T.mass_root.ge.trans (hbal.unit T.root).2)
 
 end SymplecticGeometry.Floer.Trajectory
 
