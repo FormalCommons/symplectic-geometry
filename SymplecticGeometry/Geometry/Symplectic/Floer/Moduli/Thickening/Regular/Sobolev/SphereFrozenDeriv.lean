@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.InhomogeneousLinearizedOperator
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Perturbation
-import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 
 /-!
 # The derivative of the frozen sphere operator along a variation
@@ -32,8 +31,9 @@ them for stable maps, whose constructions this file follows:
 
 * `Floer.ThickeningDatum.isPointwiseTerm_complexAntilinearPart_spherePerturbation`:
   at fixed vector `e`, the antilinear parts, for a structure `J`, of the perturbation term of a
-  datum on the spheres at the constant maps are pointwise terms, by
-  `ThickeningDatum.contMDiff_complexAntilinearPart_spherePerturbation_tangentBundle`;
+  datum on the spheres at the constant maps are pointwise terms: they are the values of the
+  inhomogeneous terms `ThickeningDatum.sphereTerm`, so this is
+  `StableMap.Perturbation.isPointwiseTerm_tangentHom`;
 * `ThickeningDatum.spherePullbackPerturbation`: the perturbation term with parameters in `α.E`
   that they give, linear in `e` (`ThickeningDatum.spherePerturbation_add`,
   `ThickeningDatum.spherePerturbation_smul`), by `StableMap.Perturbation.ofPointwiseLinear`;
@@ -47,8 +47,9 @@ them for stable maps, whose constructions this file follows:
   whose hypothesis on the term at `x.e` is
   `ThickenedTrajectory.sum_complexAntilinearPart_spherePerturbation_eq_sphereFrozenTerm`;
 * `ThickenedTrajectory.differentiableAt_sectionInChart_sphereFrozen`: the chart reading of the
-  family is differentiable at `0`, which `StableMap.sectionDeriv_add` asks for to split the
-  derivative of a sum.
+  family is differentiable at `0`, by
+  `StableMap.Perturbation.differentiableAt_sectionInChart_delbar_add`, which
+  `StableMap.sectionDeriv_add` asks for to split the derivative of a sum.
 
 ## References
 
@@ -90,29 +91,9 @@ theorem isPointwiseTerm_complexAntilinearPart_spherePerturbation (e : α.E) :
             z.2).toLinearMap
           (J.almostComplexStructureAt y).toLinearMap
           (α.spherePerturbation h m e φ (fun _ ↦ y) z.1.prop z.2) :
-            TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I y) where
-  isComplexAntilinear z y :=
-    isComplexAntilinear_complexAntilinearPart (AlmostComplexStructure.square_neg _)
-      (AlmostComplexStructure.square_neg _) _
-  contMDiffOn_continuousLinearMapAt_comp z y₀ := by
-    let A := DomainDependentHomSection.ofContMDiffTangentBundle
-      (fun q : OnePoint ℂ × M ↦ LinearMap.toContinuousLinearMap (complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
-          q.1).toLinearMap
-        (J.almostComplexStructureAt q.2).toLinearMap
-        (α.spherePerturbation h m e φ (fun _ ↦ q.2) z.1.prop q.1) :
-          TangentSpace 𝓘(ℝ, ℂ) q.1 →ₗ[ℝ] TangentSpace I q.2))
-      (α.contMDiff_complexAntilinearPart_spherePerturbation_tangentBundle h m J e φ z.1.prop)
-    refine ((A.contMDiffOn_continuousLinearMapAt_comp_tangentHom z.2 y₀).of_le (by simp)).congr
-      fun y _ ↦ ?_
-    have hA : A.tangentHom (z.2, y) = LinearMap.toContinuousLinearMap (complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
-          z.2).toLinearMap
-        (J.almostComplexStructureAt y).toLinearMap
-        (α.spherePerturbation h m e φ (fun _ ↦ y) z.1.prop z.2) :
-          TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I y) :=
-      DomainDependentHomSection.tangentHom_ofContMDiffTangentBundle _ _ (z.2, y)
-    rw [hA]
+            TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I y) := by
+  simpa only [sphereTerm_tangentHom] using
+    StableMap.Perturbation.isPointwiseTerm_tangentHom le_top fun i ↦ α.sphereTerm h m J e φ i.prop
 
 variable (m) in
 /-- **The perturbation term of a datum on the spheres, for a structure `J`.** With parameters in
@@ -258,13 +239,8 @@ theorem differentiableAt_sectionInChart_sphereFrozen (v : x.Variation) (z : OneP
   set J := σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
     (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)
   simp only [← delbar_add_sphereFrozenPerturbation_toFun]
-  rw [StableMap.sectionInChart_add]
-  exact (StableMap.differentiableAt_sectionInChart_delbar
-      (u := fun τ (w : Σ _ : {a // a ∉ range x.domain.cylinders}, OnePoint ℂ) ↦
-        v.u τ (x.domain.spherePoint w.1.prop w.2)) J
-      (v.isSmoothFamily_sphere.contMDiffAt (n := 2) ⟨a, ha⟩ (0, z))).add
-    ((x.sphereFrozenPerturbation J).differentiableAt_sectionInChart _ v.e ⟨⟨a, ha⟩, z⟩
-      v.isSmoothFamily_sphere v.contDiff_e)
+  exact (x.sphereFrozenPerturbation J).differentiableAt_sectionInChart_delbar_add
+    v.isSmoothFamily_sphere v.contDiff_e ⟨⟨a, ha⟩, z⟩
 
 open scoped ContDiff in
 /-- **The derivative of the frozen sphere operator along a variation.** Let `v` be a variation of

@@ -203,6 +203,16 @@ for a homeomorphism, and
 which follows from the composition law, the naturality of the unit and the units of a composite
 (`TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app`).
 
+For a homeomorphism `φ : M ≃ₜ N`, the transport `φ_* 𝔬_M ≅ 𝔬_N`, read on the pullback along `φ⁻¹`
+through `TopCat.Sheaf.pullbackInvIsoPushforwardHom`, is the isomorphism of this file for the
+local homeomorphism `φ⁻¹`
+(`pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom`).
+Both are compared on the stalks at points of `N°`: there the first is the map of local homology
+of `φ`
+(`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom`),
+and the second is the inverse of the local homology isomorphism of `φ⁻¹`, which is the map of
+local homology of `φ⁻¹` (`TauCeti.localHomologyIsoOfIsLocalHomeomorph_hom_continuousMap`).
+
 ## Main definitions
 
 * `SymplecticGeometry.orientationSheafPullbackRestrictIso`: on an open set `U` on which `f` is an
@@ -256,6 +266,9 @@ which follows from the composition law, the naturality of the unit and the units
   for a homeomorphism, the adjunction between sheaf pullback and pushforward sends
   `orientationSheafPullbackIsoOfIsLocalHomeomorph` to the inverse of
   `orientationSheafPushforwardIsoOfIsHomeomorph`.
+* `pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom`:
+  with corners, for a homeomorphism `φ`, the transport along `φ`, read on the pullback along
+  `φ⁻¹`, is `orientationSheafPullbackIsoOfIsLocalHomeomorph` for `φ⁻¹`.
 * `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_unit_app`: the
   composition law on the images of sections under the units.
 * `pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app_congr`:
@@ -1263,6 +1276,53 @@ theorem homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom (f : C(M, N)
     (hf.isHomeomorph_restrictModelWithCornersInterior I I' rfl)]
   simp only [Iso.trans_inv, Functor.mapIso_inv, eqToIso.inv, Functor.map_comp, eqToHom_map,
     Category.assoc, eqToHom_trans]
+
+/-- **With corners, the transport along a homeomorphism is the pullback along its inverse.** For
+Hausdorff spaces `M` and `N` charted with corners on the same finite-dimensional real normed
+space `E`, with models `I` and `I'`, and a homeomorphism `φ : M ≃ₜ N`, the identification
+`TopCat.Sheaf.pullbackInvIsoPushforwardHom` of the pullback along `φ⁻¹` of `𝔬_M` with its
+pushforward along `φ`, followed by the transport `φ_* 𝔬_M ≅ 𝔬_N` of
+`orientationSheafPushforwardIsoOfIsHomeomorph`, is the isomorphism `(φ⁻¹)^* 𝔬_M ≅ 𝔬_N` of
+`orientationSheafPullbackIsoOfIsLocalHomeomorph` for `φ⁻¹`, `𝔬_M` and `𝔬_N` the orientation
+sheaves. -/
+@[reassoc]
+theorem pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom
+    (φ : M ≃ₜ N) :
+    (TopCat.Sheaf.pullbackInvIsoPushforwardHom (ModuleCat.{w} k)
+          (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ)).hom.app
+          (orientationSheaf k M I) ≫
+        (orientationSheafPushforwardIsoOfIsHomeomorph k I I' φ.toContinuousMap
+          φ.isHomeomorph).hom =
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I φ.symm.toContinuousMap
+        φ.symm.isLocalHomeomorph).hom := by
+  -- compare the stalks at a point `y` of `N°`, read through `stalkPullbackIso` and in local
+  -- homology: the stalk of `(φ⁻¹)^* 𝔬_M` at `y` is that of `𝔬_M` at `φ⁻¹ y`, and both sides end in
+  -- `Hₙ(M, M ∖ {φ⁻¹ y})` after the local homology isomorphism of `φ⁻¹` at `y`
+  refine orientationSheaf_hom_ext k N I' fun y ↦ ?_
+  refine (cancel_epi (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom φ.symm.toContinuousMap)
+    (orientationSheaf k M I) y.val).hom).1 ?_
+  refine (cancel_mono ((orientationSheafStalkIsoOfMemInterior k N I' y).hom ≫
+    (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k)
+      φ.symm.isLocalHomeomorph y.val (finrank ℝ E)).hom)).1 ?_
+  -- the right side is then `orientationSheafStalkIsoOfMemInterior` of `M` at `φ⁻¹ y`
+  refine Eq.trans ?_ ((Category.assoc _ _ _).trans
+    (orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_orientationSheafStalkIsoOfMemInterior
+      k I' I φ.symm.toContinuousMap φ.symm.isLocalHomeomorph y)).symm
+  -- the left side is the same, followed by the maps of local homology of `φ` and `φ⁻¹`; the
+  -- steps go through `eq_whisker` and `Eq.trans`, since `rw` finds the stalks of the two sides
+  -- only up to unfolding
+  refine (eq_whisker
+    (stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPushforwardIsoOfIsHomeomorph
+      k I I' φ y.val) _).trans ((Category.assoc _ _ _).trans ?_)
+  refine
+    (orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom_assoc
+      k I I' φ.toContinuousMap φ.isHomeomorph
+      (IsLocalHomeomorph.restrictModelWithCornersInterior (f := φ.symm.toContinuousMap) I' I
+        φ.symm.isLocalHomeomorph rfl y) y.val (φ.apply_symm_apply y.val) y.prop _).trans
+      ((whisker_eq _ ?_).trans (Category.comp_id _))
+  refine (whisker_eq _ (TauCeti.localHomologyIsoOfIsLocalHomeomorph_hom_continuousMap
+    (ModuleCat.of k k) φ.symm.toContinuousMap φ.symm.isOpenEmbedding y.val _)).trans ?_
+  exact TauCeti.localHomologyMap_comp_localHomologyMap_symm _ φ _ _ _
 
 /-- `homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom` on sections: for a
 homeomorphism `f : M → N` and an open set `U` of `N`, the unit of the pullback adjunction along
