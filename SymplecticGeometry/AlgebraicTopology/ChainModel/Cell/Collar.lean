@@ -38,8 +38,9 @@ The open embedding makes the image of `∂X × [0, 1)` open in `X`, so that the 
 rest of `X` only along `c(∂X × {1})`, and the image of `c` is a neighbourhood of `∂X`
 (`SymplecticGeometry.PLCell.BoundaryCollar.range_mem_nhdsSet`).
 
-As an injective continuous map from a compact space to a Hausdorff one, a collar is a closed
-embedding (`SymplecticGeometry.PLCell.BoundaryCollar.isClosedEmbedding`), so a homeomorphism onto
+As an injective piecewise-linear map, a collar is a closed embedding
+(`SymplecticGeometry.PLCell.BoundaryCollar.isClosedEmbedding`, by the general fact
+`SymplecticGeometry.OrderedTriangulation.IsPLMap.isClosedEmbedding`), so a homeomorphism onto
 its image, which is closed. Its inverse on the image is piecewise linear in barycentric
 coordinates (`SymplecticGeometry.PLCell.BoundaryCollar.exists_isPLOn_leftInverse`), by the
 general fact for injective piecewise-linear maps
@@ -256,14 +257,11 @@ theorem isCollar (c : X.BoundaryCollar) :
 theorem continuous (c : X.BoundaryCollar) : Continuous c :=
   c.isPLMap.continuous
 
-/-- **A collar of the boundary is a closed embedding**, being an injective continuous map out of
-the compact space `∂X × Δ¹` into the Hausdorff space `X`. So it is a homeomorphism onto its
-image, `c.isClosedEmbedding.isEmbedding.toHomeomorph`. -/
+/-- **A collar of the boundary is a closed embedding**, being an injective piecewise-linear map
+(`SymplecticGeometry.OrderedTriangulation.IsPLMap.isClosedEmbedding`). So it is a homeomorphism
+onto its image, `c.isClosedEmbedding.isEmbedding.toHomeomorph`. -/
 theorem isClosedEmbedding (c : X.BoundaryCollar) : IsClosedEmbedding c :=
-  have := X.boundaryTriangulation.compactSpace
-  have := (OrderedTriangulation.stdSimplex (Fin 2)).compactSpace
-  have := X.triangulation.t2Space
-  c.continuous.isClosedEmbedding c.injective
+  c.isPLMap.isClosedEmbedding c.injective
 
 /-- The image of a collar of the boundary is closed. -/
 theorem isClosed_range (c : X.BoundaryCollar) : IsClosed (range c) :=

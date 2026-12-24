@@ -115,6 +115,8 @@ retriangulations have a common refinement.
   `OrderedTriangulation.IsPLMap.symm`.
 * `OrderedTriangulation.IsPLMap.exists_isPLOn_leftInverse`: an injective piecewise-linear map
   has, in barycentric coordinates, a piecewise-linear inverse on its image.
+* `OrderedTriangulation.IsPLMap.isClosedEmbedding`: an injective piecewise-linear map is a closed
+  embedding.
 * `OrderedTriangulation.isPLMap_map_left_iff`, `OrderedTriangulation.isPLMap_map_right_iff`,
   `OrderedTriangulation.isPLMap_map`: piecewise linearity after transport.
 * `OrderedTriangulation.isPLMap_of_locally`: piecewise linearity is a local condition in
@@ -144,7 +146,7 @@ proof, the declarations of the same name in the namespace `TauCeti.PLStructure`:
 * `ofRealization`, `ofRealization_e`, `map`, `map_e`, `map_refl` and `map_map`;
 * `compactSpace` and `t2Space`;
 * `IsPLMap`, from `TauCeti.PLStructure.IsPLMap`, and `isPLMap_iff`;
-* `OrderedTriangulation.isPLMap_id`, `IsPLMap.comp`, `IsPLMap.continuous` and `IsPLMap.symm`;
+* `OrderedTriangulation.isPLMap_id`, `IsPLMap.comp` and `IsPLMap.continuous`;
 * `isPLMap_map_left_iff`, `isPLMap_map_right_iff` and `isPLMap_map`.
 
 `IsPLMap.exists_isPLOn_leftInverse` runs the proof of `TauCeti.PLStructure.IsPLMap.symm` for an
@@ -404,6 +406,15 @@ theorem IsPLMap.exists_isPLOn_leftInverse {s : OrderedTriangulation M}
   refine ⟨G, hpa.isPLOn, fun x => ?_⟩
   have hx : ((t.e.symm (f x)).val : t.ι → ℝ) = F (s.e.symm x).val := by simp [hFf]
   rw [hx, hG (mem_range_self _)]
+
+/-- **An injective piecewise-linear map is a closed embedding**, as a continuous injection from a
+compact space to a Hausdorff one, so a homeomorphism onto its image. -/
+theorem IsPLMap.isClosedEmbedding {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    {f : M → N} (hf : s.IsPLMap t f) (hinj : Function.Injective f) :
+    Topology.IsClosedEmbedding f :=
+  have := s.compactSpace
+  have := t.t2Space
+  hf.continuous.isClosedEmbedding hinj
 
 /-- **The inverse of a piecewise-linear homeomorphism is piecewise linear**, by
 `OrderedTriangulation.IsPLMap.exists_isPLOn_leftInverse`: the image of a homeomorphism is the
