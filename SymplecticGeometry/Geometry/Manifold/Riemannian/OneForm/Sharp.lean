@@ -41,8 +41,8 @@ equivalence between smooth one-forms and smooth vector fields.
 
 ## References
 
-* J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Graduate Texts in Mathematics 176,
-  Springer, 2018, Chapter 2 (the musical isomorphisms).
+* [J. M. Lee, *Introduction to Riemannian Manifolds*][Lee2018], 2nd ed., Graduate Texts in
+  Mathematics 176, Springer, 2018, Chapter 2 (the musical isomorphisms).
 -/
 
 public section

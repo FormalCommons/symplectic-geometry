@@ -105,9 +105,9 @@ directions at once, since the system is triangular with identity diagonal.
 
 ## References
 
-* J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Graduate Texts in Mathematics 176,
-  Springer (2018), Chapter 4: connections on tensor bundles and total covariant derivatives.
-  Lee puts the new direction of differentiation in the last slot; here, as in Mathlib's
+* [J. M. Lee, *Introduction to Riemannian Manifolds*][Lee2018], 2nd ed., Graduate Texts in
+  Mathematics 176, Springer (2018), Chapter 4: connections on tensor bundles and total covariant
+  derivatives. Lee puts the new direction of differentiation in the last slot; here, as in Mathlib's
   `iteratedFDeriv`, it is the first. Operator norms do not see the order of the slots.
 -/
 

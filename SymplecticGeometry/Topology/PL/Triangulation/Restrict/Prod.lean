@@ -38,6 +38,8 @@ when `P` is the whole complex. The second case serves a product with a factor ta
 
 ## Main results
 
+* `OrderedTriangulation.restrictProdVertexEmb_trans_congr_prodMap`: followed by `f` and `g` on
+  the coordinates, the splitting is the inclusion of the vertices.
 * `OrderedTriangulation.strictMono_restrictProdVertexEmb`: the splitting is strictly increasing.
 * `OrderedTriangulation.restrictProdSimplicialMap_realizationMap`: the map of points `F` is the
   realization of the simplicial map.
@@ -124,6 +126,16 @@ theorem prodMap_restrictProdVertexEmb
       ofLex (α := s.ι × t.ι) v.val :=
   Prod.ext (hff' _) (hgg' _)
 
+/-- Followed by the coordinatewise embedding `(f.prodMap g).congr toLex toLex`, the splitting of
+the vertices of the restriction of `s.prod t` to `P.orderedProdLex Q` is the inclusion of these
+vertices into the vertices of `s.prod t`. -/
+theorem restrictProdVertexEmb_trans_congr_prodMap :
+    (restrictProdVertexEmb s t f g f' g' hff' hgg').trans ((f.prodMap g).congr toLex toLex) =
+      Function.Embedding.subtype
+        (· ∈ PreAbstractSimplicialComplex.vertices (ι := (s.prod t).ι) (P.orderedProdLex Q)) :=
+  Function.Embedding.ext fun v =>
+    congrArg toLex (prodMap_restrictProdVertexEmb s t f g f' g' hff' hgg' v)
+
 variable {f g}
 
 /-- For strictly increasing embeddings of vertices `f` and `g`, the splitting of the vertices of the
@@ -132,9 +144,9 @@ orders. -/
 theorem strictMono_restrictProdVertexEmb (hf : StrictMono f) (hg : StrictMono g) :
     StrictMono (restrictProdVertexEmb s t f g f' g' hff' hgg') := by
   -- Through `Prod.map f g`, the split vertices are the vertices themselves.
-  have e : ∀ v, (f.prodMap g).congr toLex toLex
-      (restrictProdVertexEmb s t f g f' g' hff' hgg' v) = v.val := fun v =>
-    congrArg toLex (prodMap_restrictProdVertexEmb s t f g f' g' hff' hgg' v)
+  have e (v) : (f.prodMap g).congr toLex toLex
+      (restrictProdVertexEmb s t f g f' g' hff' hgg' v) = v.val :=
+    DFunLike.congr_fun (restrictProdVertexEmb_trans_congr_prodMap s t f g f' g' hff' hgg') v
   intro v w h
   exact (Function.Embedding.strictMono_congr_toLex_prodMap hf hg).lt_iff_lt.mp
     ((e v).trans_lt ((show v.val < w.val from h).trans_eq (e w).symm))
