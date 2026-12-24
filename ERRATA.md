@@ -3155,6 +3155,49 @@ Palais1960.
   §8.7.1.
 - **Issue:** #24945.
 
+### Circle cells of $S^1$-MF-sets are trivial circle bundles
+
+- **Kind:** `difference`.
+- **Where:** [Pardon2016], §8.7.1: the definitions of an $S^1$-MF-set and
+  of a saturated $S^1$-MF-set, and Lemma 8.7.10 (in the numbering of
+  arXiv 1309.2370v6); these are the equivariant chain models that the
+  design of `320JQ` *Circle actions and homology groups*, statement
+  `649FC@1`, uses (`design/circle-implicit-atlases.md`, Decision 3).
+- **Difference:** In Pardon's definition each index $i$ comes with a
+  pullback square of the principal bundle
+  $(ES^1)_\mathcal Y\to(BS^1)_\mathcal Y$ along a PL map
+  $N_i\to(BS^1)_\mathcal Y$, so the cell $M_i$ may be any principal circle
+  bundle over $N_i$ that such a map classifies, trivial or not. His
+  saturation asks for a contractible $(ES^1)_\mathcal Y$ and for every
+  such pullback over a PL manifold with cells whose proper faces are
+  identified with indices. Then $(BS^1)_\mathcal Y$ classifies circle
+  bundles, so nontrivial ones must occur: for instance the pullback of
+  the Hopf bundle $S^3\to S^2$ over the $2$-sphere with one stratum, along
+  a PL map that classifies it. The design's circle cells,
+  `SymplecticGeometry.CircleCell` (planned in #17584), are a `PLCell` $N$
+  with a continuous map $g:N\to(ES^1)_\mathcal Y$, whose total cell is the
+  product $N\times S^1$ with the map $(n,u)\mapsto u\cdot g(n)$: always a
+  trivial bundle, with the section $g$. `CircleMFSet.IsSaturated`
+  (planned) asks only for these. So an $S^1$-MF-set that is saturated in
+  Pardon's sense is in general not an $S^1$-MF-set of the library, apart
+  from the wider class of bases that the entry *Cells of MF-sets are wider
+  than Pardon's PL manifolds with cells* records, and the library's
+  saturation asks for fewer circle cells than Pardon's. The design takes
+  trivial bundles because they are closed under the operations that
+  Pardon's proof of Lemma 8.7.10 uses (faces, products with cells,
+  cylinders, products of two circle cells), because a bundle over a
+  simplex is trivial, and because the base of a product is then a product
+  of cells and the model circle, with no quotient to triangulate. The
+  milestones are not affected, for the reason that the entry on cells
+  gives: $\mathbb H(\mathcal X)$ is defined with the library's resolution,
+  whose equivariant models are saturated in the library's sense, and the
+  library is to prove the comparison with equivariant homology,
+  `CircleMFSet.homologyIso` (planned), for that saturation.
+- **Compared with:** [Pardon2016], arXiv 1309.2370v6 (its TeX source),
+  §8.7.1; and the account of the choice in
+  `design/circle-implicit-atlases.md`, Decision 3.
+- **Issue:** #25011.
+
 ### Flow modules ask for the commutation identities of their maps
 
 - **Kind:** `difference`.
