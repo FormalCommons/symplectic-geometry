@@ -35,6 +35,9 @@ identifications of pushforwards along equal maps, along the identity, and along 
   limits of every shape that the category of values has. It is Tau Ceti's instance
   `CategoryTheory.Functor.preservesLimitsOfShape_sheafPushforwardContinuous`, which instance
   search does not find through the definition of `TopCat.Sheaf.pushforward`.
+  `TopCat.Sheaf.preservesLimitsOfSize_pushforward`, `TopCat.Sheaf.preservesFiniteLimits_pushforward`
+  and `TopCat.Sheaf.additive_pushforward` do the same for limits of a given size, for finite
+  limits and for additivity.
 * `TopCat.Sheaf.pushforwardEq` and `TopCat.Sheaf.pushforwardComp`: the natural isomorphisms
   `f_* ≅ g_*` for `f = g` and `(f ≫ g)_* ≅ g_* ∘ f_*` of pushforward functors, given by
   Mathlib's `CategoryTheory.Functor.sheafPushforwardContinuousIso` and
@@ -71,7 +74,7 @@ public section
 
 open CategoryTheory TopologicalSpace Opposite
 
-universe u
+universe w w' u
 
 namespace TopCat.Sheaf
 
@@ -176,6 +179,24 @@ instance preservesLimitsOfShape_pushforward {I : Type*} [Category* I]
     Limits.PreservesLimitsOfShape I (pushforward C f) :=
   inferInstanceAs <|
     Limits.PreservesLimitsOfShape I ((Opens.map f).sheafPushforwardContinuous C _ _)
+
+/-- The pushforward of sheaves along a continuous map preserves all limits of size `(w, w')` when
+`C` has them, by `TopCat.Sheaf.preservesLimitsOfShape_pushforward`. -/
+instance preservesLimitsOfSize_pushforward [Limits.HasLimitsOfSize.{w, w'} C] (f : X ⟶ Y) :
+    Limits.PreservesLimitsOfSize.{w, w'} (pushforward C f) where
+
+/-- The pushforward of sheaves along a continuous map preserves finite limits when `C` has them.
+It is Tau Ceti's instance on `CategoryTheory.Functor.sheafPushforwardContinuous` in
+`TauCeti.CategoryTheory.Sites.Continuous`, for `TopologicalSpace.Opens.map f`. -/
+instance preservesFiniteLimits_pushforward [Limits.HasFiniteLimits C] (f : X ⟶ Y) :
+    Limits.PreservesFiniteLimits (pushforward C f) :=
+  inferInstanceAs <| Limits.PreservesFiniteLimits ((Opens.map f).sheafPushforwardContinuous C _ _)
+
+/-- The pushforward of sheaves along a continuous map is additive when `C` is preadditive. It is
+Tau Ceti's instance on `CategoryTheory.Functor.sheafPushforwardContinuous` in
+`TauCeti.CategoryTheory.Sites.Continuous`, for `TopologicalSpace.Opens.map f`. -/
+instance additive_pushforward [Preadditive C] (f : X ⟶ Y) : (pushforward C f).Additive :=
+  inferInstanceAs ((Opens.map f).sheafPushforwardContinuous C _ _).Additive
 
 variable (C) in
 /-- An equality `f = g` of continuous maps identifies the pushforward functors along `f` and `g`,
