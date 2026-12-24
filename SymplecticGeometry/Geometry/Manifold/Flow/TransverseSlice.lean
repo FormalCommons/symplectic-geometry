@@ -30,6 +30,8 @@ neighbourhood of `z`.
 
 * `Flow.exists_continuousOn_apply_flow_mem_of_isCompl`: the unique small flow time to a slice
   `π ⁻¹' K` transverse to the field, continuous in the point.
+* `Flow.exists_forall_eq_zero_of_apply_flow_mem_of_isCompl`: a small orbit segment through a point
+  of the slice meets the slice only at that point.
 * `Flow.eventually_exists_abs_lt_apply_flow_mem_of_isCompl`: every point near `z` reaches the
   slice in an arbitrarily small time.
 
@@ -113,6 +115,24 @@ theorem exists_continuousOn_apply_flow_mem_of_isCompl {v : (x : M) → TangentSp
     fun x hx ↦ (hUsub hx).2.continuousAt.continuousWithinAt, fun x hx ↦ ?_⟩
   have hτx : |τ x| < ε := (hUsub hx).1.2
   exact ⟨hτx, (hℓK _).1 ((hbox hτx hx).2 rfl), fun t ht htK ↦ (hbox ht hx).1 ((hℓK _).2 htK)⟩
+
+/-- **A small orbit segment meets a transverse slice at most once.** Under the hypotheses of
+`Flow.exists_continuousOn_apply_flow_mem_of_isCompl`, there are `ε > 0` and an open
+neighbourhood `U` of `z` such that, for each `x ∈ U` on the slice `π ⁻¹' K`, the only `t` with
+`|t| < ε` and `π (Φ t x) ∈ K` is `t = 0`. -/
+theorem exists_forall_eq_zero_of_apply_flow_mem_of_isCompl {v : (x : M) → TangentSpace I x}
+    {Φ : Flow ℝ M} (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
+    (hΦ : flowOf v = ⇑Φ) {π : M → W} {z : M}
+    (hπ : ContMDiffAt I 𝓘(ℝ, W) 1 π z) {K : Submodule ℝ W} (hzK : π z ∈ K)
+    (hw : mvfderiv I π z (v z) ≠ 0) (hK : IsCompl (ℝ ∙ mvfderiv I π z (v z)) K) :
+    ∃ ε > 0, ∃ U : Set M, IsOpen U ∧ z ∈ U ∧
+      ∀ x ∈ U, π x ∈ K → ∀ t, |t| < ε → π (Φ t x) ∈ K → t = 0 := by
+  obtain ⟨ε, hε, U, hU, hzU, τ, -, -, hτ⟩ :=
+    exists_continuousOn_apply_flow_mem_of_isCompl hv hΦ hπ hzK hw hK
+  refine ⟨ε, hε, U, hU, hzU, fun x hx hxK t ht htK ↦ ?_⟩
+  -- Both `0` and `t` are small times at which the orbit of `x` is on the slice.
+  have h0 := (hτ x hx).2.2 0 (by simpa using hε) (by rwa [Flow.map_zero_apply])
+  exact ((hτ x hx).2.2 t ht htK).trans h0.symm
 
 /-- **Small flow times to a slice transverse to the field, near a point.** Under the hypotheses
 of `Flow.exists_continuousOn_apply_flow_mem_of_isCompl`, except that the derivative of `π` along

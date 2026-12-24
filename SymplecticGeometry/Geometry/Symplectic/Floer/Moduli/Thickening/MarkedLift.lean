@@ -57,19 +57,12 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
   {I : ModelWithCorners ℝ E E} {M : Type} [TopologicalSpace M] [ChartedSpace E M]
   [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
   [I.Boundaryless] [CompactSpace M] [T2Space M] {hω : ω.IsSymplectic}
-  {area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
-    (TopCat.of M) →+ ℝ}
-  {harea : ∀ y a, area (hurewiczIntHom M y 1 a) =
-    sphereIntegralHom y (SmoothForm.isSmoothForm_of_leInfty ω 1)
-      ((SmoothForm.isClosed_def ω).1 hω.isClosed) a}
-  {chern : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
-    (TopCat.of M) →+ ℤ}
-  {hc : ∀ y a, chern (hurewiczIntHom M y 1 a) = hω.isNondegenerate.firstChernHom y a}
-  {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
-  {h : TrajectoryActionLT hω harea σ p q}
-  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+  {R : ReferenceLoops I ω} {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)}
+  {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
+  {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
+  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {h : TrajectoryActionLT σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
 
 namespace MarkedThickenedTrajectory
@@ -101,9 +94,9 @@ namespace thickenedModuli
 
 /-- **Every class of the thickened space is in the range of forgetting the marks** of the classes
 of marked thickened trajectories with some number `r'` of extra marks. -/
-theorem exists_forgetMarks_eq (c : thickenedModuli σ p q β h 𝔰 A) :
-    ∃ (r' : ℕ) (d : markedThickenedModuli σ p q β h 𝔰 A r'), forgetMarks r' d = c := by
-  induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
+theorem exists_forgetMarks_eq (χ : thickenedModuli σ p q β h 𝔰 A) :
+    ∃ (r' : ℕ) (d : markedThickenedModuli σ p q β h 𝔰 A r'), forgetMarks r' d = χ := by
+  induction χ using ObjectProperty.IsoClasses.ind with | h x hx => ?_
   obtain ⟨r', y, rfl⟩ := MarkedThickenedTrajectory.exists_toThickenedTrajectory_eq hx
   exact ⟨r', Groupoid.IsoClasses.mk y, forgetMarks_mk y⟩
 

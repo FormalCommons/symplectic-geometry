@@ -347,7 +347,7 @@ theorem contMDiff_markDirection_comp (σ : Fin α.val.r → Fin α.val.r) :
 reading in a trivialization of the tangent bundle of `M` is smooth in the target point and the
 values at the extra marks, since the derivative of the pullback read in that trivialization is
 smooth in the target point
-(`CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv`) and the motion of the marks
+(`CurveChart.contMDiffOn_inTangentCoordinatesL_comp_pullbackIsoDeriv`) and the motion of the marks
 is smooth in the values, also after reindexing (`ThickenedMap.contMDiff_markDirection_comp`). -/
 theorem isMultipointTerm_markTerm (e : α.val.E) :
     Perturbation.IsMultipointTerm (Jfam x.p) fun z y ys ↦ x.markTerm w α z y ys e where
@@ -359,7 +359,7 @@ theorem isMultipointTerm_markTerm (e : α.val.E) :
     simp only [markTerm_apply]
     have h := ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.presentation α).φ z)).contMDiff.comp_contMDiffOn
-        (((α.val.chart.contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv (w α)
+        (((α.val.chart.contMDiffOn_inTangentCoordinatesL_comp_pullbackIsoDeriv (w α)
           (α.val.chart.perturbationForms_le_smoothRelativeForms (α.val.perturbation e).property)
           ((x.presentation α).φ z) y₀).comp contMDiffOn_fst
             (Set.mapsTo_fst_prod (t := (Set.univ : Set (Fin α.val.r → M))))).clm_apply
@@ -375,13 +375,15 @@ theorem isMultipointTerm_markTerm (e : α.val.E) :
     have hL (g : ℂ →L[ℝ] ℂ) (Q : ℂ →L[ℝ] F) (v : ℂ) :
         (ContinuousLinearMap.compL ℝ ℂ ℂ F).flip g Q v = Q (g v) := by
       rw [ContinuousLinearMap.compL_flip_apply, ContinuousLinearMap.comp_apply]
-    have hR (g : ℂ →L[ℝ] ℂ) (T : F →L[ℝ] F) (P : (Fin α.val.r → ℂ) →L[ℝ] ℂ →L[ℝ] F)
+    -- The reading in coordinates at `(x.presentation α).φ z` itself is the identity on the source.
+    have hR (g : ℂ →L[ℝ] ℂ) (P : (Fin α.val.r → ℂ) →L[ℝ] ℂ →L[ℝ] F)
         (d : Fin α.val.r → ℂ) (v : ℂ) :
-        (ContinuousLinearMap.compL ℝ ℂ ℂ F).flip g ((ContinuousLinearMap.compL ℝ ℂ F F T ∘L P) d)
-          v = T (P d (g v)) := by
-      simp
+        (ContinuousLinearMap.compL ℝ ℂ ℂ F).flip g
+          ((inTangentCoordinatesL 𝓘(ℝ, ℂ) I ((x.presentation α).φ z) ((x.presentation α).φ z) y₀ p.1
+            ∘L P) d) v =
+          (trivializationAt F (TangentSpace I) y₀).continuousLinearMapAt ℝ p.1 (P d (g v)) := by
+      rw [hL, ContinuousLinearMap.comp_apply, inTangentCoordinatesL_self_apply]
     exact (congrArg _ (hL _ _ v)).trans (hR (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.presentation α).φ z)
-      ((trivializationAt F (TangentSpace I) y₀).continuousLinearMapAt ℝ p.1)
       (α.val.chart.pullbackIsoDeriv (α.val.perturbation e).val (w α) ((x.presentation α).φ z) p.1)
       (x.markDirection α p.2 ∘ (x.presentation α).φ.perm.symm) v).symm
 
