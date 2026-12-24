@@ -738,7 +738,8 @@ theorem exists_toDiscCappedOrbit_eq_const
           DiscClass.const hx⟩ := by
   obtain ⟨ℓ, hℓ, hℓ₀, hℓ₁⟩ := exists_contMDiff_curve_point (R := R) x
   obtain ⟨β, hβ, -⟩ := exists_toDiscCappedOrbit_eq_of_isSmoothBasedCap hc x
-    (TauCeti.Floer.isSmoothBasedCap_orbitLoop_const hx) hℓ (hℓ₀ 0 le_rfl) (hℓ₁ 1 le_rfl)
+    (TauCeti.Floer.isSmoothBasedCap_orbitLoop_const hx) hℓ.continuous (hℓ₀ 0 le_rfl)
+    (hℓ₁ 1 le_rfl)
   exact ⟨β, by rw [hβ, DiscClass.const_def]⟩
 
 end toDiscCappedOrbit
