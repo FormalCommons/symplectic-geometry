@@ -72,8 +72,9 @@ the footprint map `ψ_JK`, `Λ₁ = k ⊗ o(E_(K ∖ J))` and `Λ₂ = k ⊗ o(E
 the slice comparison `Φ^C_IK` on `C` is the composite of
 
 * the precomposition with the inverse of the identification `k ⊗ o(E_(K ∖ I)) ≅ k ⊗ o(E_(K ∖ J) ×
-  E_(J ∖ I))` along `LinearEquiv.piFinsetSdiffSdiff`, then the twist by
-  `baseChangeOrientationModuleCrossEquiv` and the currying `sheafComposeIhomTensorIso`;
+  E_(J ∖ I))` along `LinearEquiv.piFinsetSdiffSdiff`, then the precomposition with
+  `baseChangeOrientationModuleCrossIso`, which lands in the twist by the monoidal product
+  `Λ₁ ⊗ Λ₂`, and the currying `sheafComposeIhomTensorIso`;
 * inside the twist by `Λ₂`: the identification `i^* ≅ ι^* (C_JK → X_K^reg)^*` of pullbacks of
   `o_(X_K^reg)` inside the twist by `Λ₁`, the twist by `Λ₁` moved past `ι^*`, `ι^*` of the slice
   comparison `Φ^C_JK`, and the identification `ι^* ψ_JK^* ≅ g^* (C_IJ → X_J^reg)^*`;
@@ -100,9 +101,8 @@ theorem regLocusSliceNormalOrientationIso_trans_hom_eq :
       (sheafCompose_map _ (MonoidalClosed.pre (ModuleCat.ofHom
           ((LinearEquiv.piFinsetSdiffSdiff ℝ E hIJ hJK).orientationModuleEquiv.baseChange ℤ k _
             _).symm.toLinearMap))).app oC ≫
-        (sheafComposeMapIso _ (internalHom.mapIso
-          (baseChangeOrientationModuleCrossEquiv k ((α : ↥(K \ J)) → E α)
-            ((α : ↥(J \ I)) → E α)).toModuleIso.op)).hom.app oC ≫
+        (sheafCompose_map _ (MonoidalClosed.pre (baseChangeOrientationModuleCrossIso k
+          ((α : ↥(K \ J)) → E α) ((α : ↥(J \ I)) → E α)).hom)).app oC ≫
         (Sheaf.sheafComposeIhomTensorIso Λ₁ Λ₂).hom.app oC ≫
         (sheafCompose _ (ihom Λ₂)).map
           ((sheafCompose _ (ihom Λ₁)).map
@@ -143,15 +143,8 @@ theorem regLocusSliceNormalOrientationIso_trans_hom_eq :
   dsimp only at eS eF
   rw [regLocusSliceNormalOrientationIso_hom, eS, regLocusSliceNormalOrientationIso_hom,
     regLocusSliceNormalOrientationIso_hom]
-  -- `refine` with `Category.assoc`, not `simp`: the target of the twist by
-  -- `baseChangeOrientationModuleCrossEquiv` and the source of `sheafComposeIhomTensorIso` agree
-  -- only by unfolding (see the end of the proof of
-  -- `sliceOrientationSheafIso_regLocusSlice_trans_hom_eq_aux`), so the first three morphisms are
-  -- taken off one at a time
-  refine (Category.assoc _ _ _).trans (whisker_eq _ ?_)
-  refine (Category.assoc _ _ _).trans (whisker_eq _ ?_)
-  refine (Category.assoc _ _ _).trans (whisker_eq _ ?_)
   simp only [Category.assoc]
+  refine whisker_eq _ (whisker_eq _ (whisker_eq _ ?_))
   congr 1
   · -- inside the twist by `Λ₂`, the first step is the restriction of the slice isomorphism of
     -- `C_JK`

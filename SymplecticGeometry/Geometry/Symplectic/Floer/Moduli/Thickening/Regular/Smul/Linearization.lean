@@ -95,9 +95,9 @@ def smul (v : x.Variation) : (γ • x).Variation where
     (LinearMap.toContinuousLinearMap (α.val.2.ρ (γ α))).contDiff.comp
       (contDiff_pi.1 v.contDiff_e α)
   e_zero := funext fun α ↦ by rw [v.e_zero, smul_e]
-  c := v.c
-  contDiff_c := v.contDiff_c
-  c_zero := v.c_zero
+  χ := v.χ
+  contDiff_χ := v.contDiff_χ
+  χ_zero := v.χ_zero
   mem_orderPolytope := v.mem_orderPolytope
   startVertex_through := v.startVertex_through
   endVertex_through := v.endVertex_through
@@ -116,9 +116,9 @@ def ofSmul (v : (γ • x).Variation) : x.Variation where
       (contDiff_pi.1 v.contDiff_e α)
   e_zero := funext fun α ↦ by
     rw [v.e_zero, smul_e, Representation.inv_self_apply]
-  c := v.c
-  contDiff_c := v.contDiff_c
-  c_zero := v.c_zero
+  χ := v.χ
+  contDiff_χ := v.contDiff_χ
+  χ_zero := v.χ_zero
   mem_orderPolytope := v.mem_orderPolytope
   startVertex_through := v.startVertex_through
   endVertex_through := v.endVertex_through
@@ -135,7 +135,7 @@ theorem smul_e (τ : ℝ) (α : A) : (v.smul γ).e τ α = α.val.2.ρ (γ α) (
   (rfl)
 
 @[simp]
-theorem smul_c (τ : ℝ) : (v.smul γ).c τ = v.c τ :=
+theorem smul_χ (τ : ℝ) : (v.smul γ).χ τ = v.χ τ :=
   (rfl)
 
 /-- The flow lines of `v.smul γ` are those of `v`. -/
@@ -152,7 +152,7 @@ theorem ofSmul_e (τ : ℝ) (α : A) : (ofSmul γ v').e τ α = α.val.2.ρ (γ 
   (rfl)
 
 @[simp]
-theorem ofSmul_c (τ : ℝ) : (ofSmul γ v').c τ = v'.c τ :=
+theorem ofSmul_χ (τ : ℝ) : (ofSmul γ v').χ τ = v'.χ τ :=
   (rfl)
 
 /-- The flow lines of `ofSmul γ v'` are those of `v'`. -/

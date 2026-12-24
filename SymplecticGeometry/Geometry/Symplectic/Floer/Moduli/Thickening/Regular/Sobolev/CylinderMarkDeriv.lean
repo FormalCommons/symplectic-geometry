@@ -50,7 +50,7 @@ cylinders of `Sobolev/SphereMarkDeriv.lean`.
   `TauCeti.sectionLinearization_add` asks for to split the linearization of a sum.
 * `Floer.ThickenedTrajectory.Variation.sectionLinearization_cylinderMarkTerms`: the linearization
   `TauCeti.sectionLinearization` of the family along `γ`, on the unit tangent vector of `ℝ` at
-  `0`, is `cylinderMarkL` on the variation of `v.u` at the extra marks and on `deriv v.c 0`
+  `0`, is `cylinderMarkL` on the variation of `v.u` at the extra marks and on `deriv v.χ 0`
   (`Floer.ThickenedTrajectory.Variation.markVelocity_eq`).
 
 ## Proof
@@ -259,7 +259,7 @@ at `z.1`. Let `T τ` be the sum over the data `α` of the mark terms of `v.e τ 
 the cylinder, for the target point `v.u τ (cylinderPoint i z)`. Then the linearization at `τ = 0`
 (`TauCeti.sectionLinearization` along `τ ↦ v.u τ (cylinderPoint i z)`, on the unit tangent vector
 of `ℝ`) of `τ ↦ T τ (1, 0) + J (T τ (0, 1))` is `x.cylinderMarkL w i z` on the variation of `v.u`
-at the extra marks and on `deriv v.c 0`: that is, `Ṫ (1, 0) + J (Ṫ (0, 1))` at the point of `x.u`,
+at the extra marks and on `deriv v.χ 0`: that is, `Ṫ (1, 0) + J (Ṫ (0, 1))` at the point of `x.u`,
 where `Ṫ` is the sum over `α` of the mark terms of `x.e α`, read on the cylinder, in the direction
 of the velocity at `0` of the motion of the extra marks of `α`. -/
 theorem sectionLinearization_cylinderMarkTerms :
@@ -272,12 +272,12 @@ theorem sectionLinearization_cylinderMarkTerms :
             ((∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
               (x.markTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z'
                 (v.u τ (x.domain.cylinderPoint i z))).toLinearMap) i z) (0, 1))) 0 (1 : ℝ) =
-      x.cylinderMarkL w i z (fun z ↦ v.mapVariation z, deriv v.c 0) := by
+      x.cylinderMarkL w i z (fun z ↦ v.mapVariation z, deriv v.χ 0) := by
   -- The argument of `cylinderMarkL` reads the vectors at the marks in `E`, and that of
   -- `markVelocity` in the tangent spaces, which are `E` only by definition; so
   -- `Variation.markVelocity_eq` is restated for the former.
   have hm (α : A) : x.markVelocity α
-      ((fun z ↦ v.mapVariation z, deriv v.c 0) :
+      ((fun z ↦ v.mapVariation z, deriv v.χ 0) :
         (x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) = v.markVelocity α :=
     (v.markVelocity_eq α).symm
   simp only [cylinderMarkL_apply, hm]

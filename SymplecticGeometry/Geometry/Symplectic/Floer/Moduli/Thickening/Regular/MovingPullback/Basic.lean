@@ -165,20 +165,20 @@ theorem mem_divisorPoints_iff {u : x.domain.punctured → M} {s : x.domain.punct
       x.domain.faceMap u s α.val.fst.val.e ⟨_, hz⟩ ∈ simplexIncl M _ '' α.val.2.divisor :=
   Iff.rfl
 
-/-- If a point `q` of the punctured domain lies under a point `z` of the normalization of the
+/-- If a point `y` of the punctured domain lies under a point `z` of the normalization of the
 segment of `α`, then `z` lies in `x.divisorPoints α u s` exactly when the triple of `u`, the circle
 coordinate of the domain and `s` read in the face of the place of `α` lies in the divisor of `α`
-at `q`. -/
+at `y`. -/
 theorem mem_divisorPoints_iff_of_coe_eq {u : x.domain.punctured → M}
     {s : x.domain.punctured → Fin n → ℝ}
     {z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ}
-    {q : x.domain.punctured} (hq : (q : GluedCurve x.domain.data) =
+    {y : x.domain.punctured} (hy : (y : GluedCurve x.domain.data) =
       Quotient.mk _ (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α) z)) :
     z ∈ x.divisorPoints α u s ↔
-      x.domain.faceMap u s α.val.fst.val.e q ∈ simplexIncl M _ '' α.val.2.divisor := by
-  obtain ⟨q, hp⟩ := q
-  subst hq
-  exact ⟨fun ⟨_, hd⟩ ↦ hd, fun hd ↦ ⟨hp, hd⟩⟩
+      x.domain.faceMap u s α.val.fst.val.e y ∈ simplexIncl M _ '' α.val.2.divisor := by
+  obtain ⟨y, hy'⟩ := y
+  subst hy
+  exact ⟨fun ⟨_, hd⟩ ↦ hd, fun hd ↦ ⟨hy', hd⟩⟩
 
 /-- **The extra marks are points of the divisor** for the map and the simplex coordinate of `x`:
 the `k`-th extra mark of `α` lies in

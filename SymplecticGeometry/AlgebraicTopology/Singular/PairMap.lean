@@ -104,6 +104,12 @@ the relative homology of `(X, A)` as the map induced by `TopPair.singularChainCo
   isomorphism.
 * `TopPair.singularHomologyπ_comp_eqToHom_ofInclusion`: the map `Hₙ(t) ⟶ Hₙ(t, s)` followed by
   the transport along an equality `s = s'` is the map `Hₙ(t) ⟶ Hₙ(t, s')`.
+* `TopPair.singularHomologyMap_comp_singularHomologyCongrDegreeIso_hom`,
+  `TopPair.singularHomologyMap_comp_singularHomologyCongrDegreeIso_inv`: the maps induced on
+  relative homology by a map of pairs commute with the change of degree
+  `TopPair.singularHomologyCongrDegreeIso` along an equality of degrees.
+* `TopPair.singularHomologyCongrDegreeIso_trans`: two changes of degree compose to the change
+  of degree along the composite equality.
 * `TopPair.map_inclusionToCompl_eq_zero`: when `B` misses `A`, the inclusion of pairs
   `TopPair.inclusionToCompl : (B, B ∖ K) ⟶ (M, M ∖ A)` vanishes on relative chains.
 
@@ -421,6 +427,42 @@ lemma singularHomologyπ_comp_eqToHom_ofInclusion {X : TopCat.{w}} {s s' t : Set
       (ofInclusion h').singularHomologyπ R n := by
   subst hs
   exact Category.comp_id _
+
+section CongrDegree
+
+variable {P Q : TopPair.{w}} (g : P ⟶ Q) {m n : ℕ} (h : m = n)
+
+variable (P) in
+/-- The changes of degree of relative singular homology along `h : m = n` and `h' : n = k`
+compose to the change of degree along `h.trans h'`. -/
+@[simp]
+lemma singularHomologyCongrDegreeIso_trans {k : ℕ} (h' : n = k) :
+    P.singularHomologyCongrDegreeIso R h ≪≫ P.singularHomologyCongrDegreeIso R h' =
+      P.singularHomologyCongrDegreeIso R (h.trans h') := by
+  subst h h'
+  ext
+  simp
+
+/-- The map induced on relative singular homology by a map of pairs `g` commutes with the
+identifications `TopPair.singularHomologyCongrDegreeIso` of the homologies in equal degrees. -/
+@[reassoc, elementwise nosimp]
+lemma singularHomologyMap_comp_singularHomologyCongrDegreeIso_hom :
+    P.singularHomologyMap g R m ≫ (Q.singularHomologyCongrDegreeIso R h).hom =
+      (P.singularHomologyCongrDegreeIso R h).hom ≫ P.singularHomologyMap g R n := by
+  subst h
+  simp
+
+/-- The map induced on relative singular homology by a map of pairs `g` commutes with the
+inverses of the identifications `TopPair.singularHomologyCongrDegreeIso` of the homologies in
+equal degrees. -/
+@[reassoc, elementwise nosimp]
+lemma singularHomologyMap_comp_singularHomologyCongrDegreeIso_inv :
+    P.singularHomologyMap g R n ≫ (Q.singularHomologyCongrDegreeIso R h).inv =
+      (P.singularHomologyCongrDegreeIso R h).inv ≫ P.singularHomologyMap g R m := by
+  subst h
+  simp
+
+end CongrDegree
 
 end Preadditive
 
