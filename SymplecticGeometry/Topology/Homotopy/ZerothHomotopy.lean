@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Homotopy.Contractible
-public import TauCeti.Topology.PathComponent
+import TauCeti.Topology.PathComponent
 import TauCeti.Topology.Homotopy.Homotopic.With
 
 /-!
