@@ -87,21 +87,25 @@ isomorphism from the orientation module of `s` to that of the stratum `atZero s`
 (`PLCell.toFinsetFinsupp_orientationCylinderAtZero`). -/
 def orientationCylinderAtZero (s : X.Idx) :
     X.orientation s ≃ₗ[ℤ] X.cylinder.orientation (atZero s : X.CylinderIdx) :=
-  (X.faceOrientationEquiv s (⟨s, Set.mem_Iic.mpr le_rfl⟩ : (X.face s).Idx)).symm ≪≫ₗ
-    ((X.cylinderFaceAtZeroIso s).orientationEquiv
-      (cylinderFaceAtZeroIso_idxIso_apply_self s)).symm ≪≫ₗ
-    X.cylinder.faceOrientationEquiv (atZero s : X.CylinderIdx)
-      (⟨atZero s, Set.mem_Iic.mpr le_rfl⟩ : (X.cylinder.face (atZero s : X.CylinderIdx)).Idx)
+  (X.faceOrientationEquiv s ⊤).symm ≪≫ₗ
+    ((X.cylinderFaceAtZeroIso s).orientationEquiv (Iso.idxIso _).map_top).symm ≪≫ₗ
+    X.cylinder.faceOrientationEquiv (atZero s : X.CylinderIdx) ⊤
 
 /-- The definition of `PLCell.orientationCylinderAtZero`. -/
 theorem orientationCylinderAtZero_def (s : X.Idx) :
     X.orientationCylinderAtZero s =
-      (X.faceOrientationEquiv s (⟨s, Set.mem_Iic.mpr le_rfl⟩ : (X.face s).Idx)).symm ≪≫ₗ
-        ((X.cylinderFaceAtZeroIso s).orientationEquiv
-          (cylinderFaceAtZeroIso_idxIso_apply_self s)).symm ≪≫ₗ
-        X.cylinder.faceOrientationEquiv (atZero s : X.CylinderIdx)
-          (⟨atZero s, Set.mem_Iic.mpr le_rfl⟩ :
-            (X.cylinder.face (atZero s : X.CylinderIdx)).Idx) :=
+      (X.faceOrientationEquiv s ⊤).symm ≪≫ₗ
+        ((X.cylinderFaceAtZeroIso s).orientationEquiv (Iso.idxIso _).map_top).symm ≪≫ₗ
+        X.cylinder.faceOrientationEquiv (atZero s : X.CylinderIdx) ⊤ :=
+  (rfl)
+
+/-- `PLCell.orientationCylinderAtZero` applied to an orientation `z` of `s`: the three
+isomorphisms of its definition applied in turn. -/
+theorem orientationCylinderAtZero_apply (s : X.Idx) (z : X.orientation s) :
+    X.orientationCylinderAtZero s z =
+      X.cylinder.faceOrientationEquiv (atZero s : X.CylinderIdx) ⊤
+        (((X.cylinderFaceAtZeroIso s).orientationEquiv (Iso.idxIso _).map_top).symm
+          ((X.faceOrientationEquiv s ⊤).symm z)) :=
   (rfl)
 
 /-- **The orientation of `s × {0}`, on vertices.** As a function on finite sets of vertices, the
@@ -114,11 +118,14 @@ theorem toFinsetFinsupp_orientationCylinderAtZero (s : X.Idx) (z : X.orientation
         (Finset.map ((Function.Embedding.sectL X.triangulation.ι (0 : Fin 2)).trans
           toLex.toEmbedding))
         (toFinsetFinsupp ℤ (X.dim s) z.val) := by
-  set e := (X.cylinderFaceAtZeroIso s).orientationEquiv (cylinderFaceAtZeroIso_idxIso_apply_self s)
-  set y := e.symm ((X.faceOrientationEquiv s (⟨s, Set.mem_Iic.mpr le_rfl⟩ : (X.face s).Idx)).symm z)
-  have hz : z = X.faceOrientationEquiv s (⟨s, Set.mem_Iic.mpr le_rfl⟩ : (X.face s).Idx) (e y) := by
-    simp [y]
-  rw [orientationCylinderAtZero_def, LinearEquiv.trans_apply, LinearEquiv.trans_apply]
+  set e := (X.cylinderFaceAtZeroIso s).orientationEquiv (Iso.idxIso _).map_top
+  set y := e.symm ((X.faceOrientationEquiv s ⊤).symm z)
+  have hz : z = X.faceOrientationEquiv s ⊤ (e y) := by
+    rw [LinearEquiv.apply_symm_apply]
+    -- The stratum `↑(⊤ : (X.face s).Idx)` is `s` only by unfolding the order of the face, so
+    -- `LinearEquiv.apply_symm_apply` does not rewrite here, but its instance closes the goal.
+    exact (LinearEquiv.apply_symm_apply (X.faceOrientationEquiv s ⊤) z).symm
+  rw [orientationCylinderAtZero_apply]
   -- The three isomorphisms on functions on finite sets of vertices. The strata of the faces are
   -- given as subtypes, which a rewrite does not match, so the lemmas are stated for `y` first.
   have h₁ := toFinsetFinsupp_faceOrientationEquiv (X := X.cylinder) y
@@ -126,7 +133,7 @@ theorem toFinsetFinsupp_orientationCylinderAtZero (s : X.Idx) (z : X.orientation
   have h₃ := Iso.toFinsetFinsupp_orientationEquiv_apply (X.cylinderFaceAtZeroIso s)
     face_e_symm_cylinderFaceAtZeroIso_val
     (fun _ _ ↦ (strictMono_cylinderFaceAtZeroVertexEmb s).strictMonoOn _)
-    (cylinderFaceAtZeroIso_idxIso_apply_self s) y
+    (Iso.idxIso _).map_top y
   rw [← hz] at h₂
   refine h₁.trans (Eq.trans ?_ (congrArg (Finsupp.mapDomain _) (h₂.trans (congrArg _ h₃)).symm))
   rw [← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]
@@ -142,19 +149,16 @@ theorem toFinsetFinsupp_orientationCylinderAtZero (s : X.Idx) (z : X.orientation
   exact (toLex_ofLex _).symm
 
 /-- The faces of the edge `[0, 1]` of `Fin 2` that lie on the vertex `0`: the boundary of the
-edge is `[1] - [0]`. -/
+edge is `[1] - [0]` (`TauCeti.IntervalDiagram.flagFaceSum_single_pair`). -/
 private theorem filter_flagFaceSum_single_univ_fin_two
     [DecidablePred (· ∈ PreAbstractSimplicialComplex.simplex {(0 : Fin 2)})] :
     (IntervalDiagram.flagFaceSum (Finsupp.single (Finset.univ : Finset (Fin 2)) 1)).filter
         (· ∈ PreAbstractSimplicialComplex.simplex {(0 : Fin 2)}) =
       -Finsupp.single {0} 1 := by
-  rw [IntervalDiagram.flagFaceSum_single_of_two_le (by simp), one_smul, Fin.sum_univ_two]
-  have h₀ : (Finset.univ : Finset (Fin 2)).erase 0 = {1} := by decide
-  have h₁ : (Finset.univ : Finset (Fin 2)).erase 1 = {0} := by decide
-  rw [h₀, h₁, Finsupp.filter_add, Finsupp.filter_smul, Finsupp.filter_smul,
+  rw [show (Finset.univ : Finset (Fin 2)) = {0, 1} by decide,
+    IntervalDiagram.flagFaceSum_single_pair Fin.zero_lt_one, Finsupp.filter_sub,
     Finsupp.filter_single_of_neg _ (by simp [mem_simplex]),
-    Finsupp.filter_single_of_pos _ (by simp [mem_simplex])]
-  simp [Finset.filter_eq']
+    Finsupp.filter_single_of_pos _ (by simp [mem_simplex]), zero_sub]
 
 /-- **The incidence map of the cylinder at `s × {0}`.** For a stratum `s` of a cell `X`, the
 incidence map of the cylinder `X.cylinder` from `interval s` (that is, `s × Δ¹`) to its face

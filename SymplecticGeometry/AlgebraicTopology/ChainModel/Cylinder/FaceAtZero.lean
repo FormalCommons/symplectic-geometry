@@ -240,13 +240,6 @@ example {s t : X.Idx} (h : (atZero t : X.CylinderIdx) ≤ atZero s) :
     ((X.cylinderFaceAtZeroIso s).idxIso ⟨atZero t, h⟩).val = t := by
   simp
 
-/-- The isomorphism from the face of the cylinder at `atZero s` to the face of `X` at `s` sends
-the greatest stratum `atZero s` of the first to the greatest stratum `s` of the second. -/
-theorem cylinderFaceAtZeroIso_idxIso_apply_self (s : X.Idx) :
-    (X.cylinderFaceAtZeroIso s).idxIso ⟨atZero s, Set.mem_Iic.mpr le_rfl⟩ =
-      ⟨s, Set.mem_Iic.mpr le_rfl⟩ :=
-  Subtype.ext (cylinderFaceAtZeroIso_idxIso_apply_mk_coe _)
-
 /-- The isomorphism from the face of the cylinder at `atZero s` to the face of `X` at `s` sends a
 stratum `u` to the stratum `t` with `u = atZero t`. -/
 theorem atZero_cylinderFaceAtZeroIso_idxIso_apply_coe {s : X.Idx}
