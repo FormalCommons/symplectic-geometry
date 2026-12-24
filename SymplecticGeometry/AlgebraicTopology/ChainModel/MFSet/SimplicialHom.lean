@@ -80,7 +80,6 @@ abbrev SimplexData (n : ℕ) : Type u :=
 `V.card - 1`: the index of `b` is the face index of that of `a` at the image of `V`, and the
 isomorphism of `b`, read through `PLCell.simplexFaceIso`, is the face of that of `a` at `V`,
 followed by the face identification of `Y`. -/
-@[expose]
 def SimplexData.FaceRel {n : ℕ} (a : SimplexData Y n) (V : (PLCell.simplex.{u} n).Idx)
     (b : SimplexData Y (V.val.card - 1)) : Prop :=
   ∃ h : b.1 = Y.faceIdx a.1 (a.2.idxIso V),
