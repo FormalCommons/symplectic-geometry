@@ -556,7 +556,10 @@ theorem coe_sphereMap_toPreTrajectory (x : (i : Fin (L.k + 1)) × L.Z i) (a : (L
 `toPreTrajectory`, whose cylinders solve the Floer equation since the maps of the levels do, and
 whose spheres are pseudoholomorphic for the structure `J_{ℓ i s}` at their point of attachment
 `(s, t) ∈ Z i` on the cylinder `i`, since the spheres of the trees are. -/
-def toTrajectory : Trajectory σ γx γy β where
+-- Exposed so that the domain of the trajectory is seen to be `L.domain`, as for
+-- `toPreTrajectory`: without this, the statements on its components in other files do not
+-- typecheck.
+@[expose] def toTrajectory : Trajectory σ γx γy β where
   toPreTrajectory := L.toPreTrajectory
   floerOperator_cylinder i z := by
     rw [← PreTrajectory.cylinderMap_def, cylinderMap_toPreTrajectory, flowLine_toPreTrajectory]
