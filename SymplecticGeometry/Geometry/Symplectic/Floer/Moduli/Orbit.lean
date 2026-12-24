@@ -611,7 +611,7 @@ theorem _root_.SymplecticGeometry.CylinderClass.area_mk_orbitHomotopy [FiniteDim
     CylinderClass.area σ (CylinderClass.mk (IsSmoothBasedCap.orbitHomotopy hu)) =
       rectangleIntegral σ.val.val (u ∘ Prod.map (fun s ↦ 1 - s) id) (0, 0) (1, 1) := by
   have hv := (IsSmoothBasedCap.isSmoothCylinder_periodicSolutionLoop hu).comp_prodMap_one_sub
-  rw [funext (hu.apply_one_eq_apply_zero (isSmoothBasedCap_refl _))] at hv
+  rw [funext hu.apply_one_eq] at hv
   exact CylinderClass.area_eq σ (x := ContinuousMap.const _ (x.val 0))
     (y := periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩)
     (by simpa only [ContinuousMap.const_apply] using hv)
