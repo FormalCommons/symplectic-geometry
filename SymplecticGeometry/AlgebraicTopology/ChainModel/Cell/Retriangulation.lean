@@ -91,8 +91,7 @@ are the complexes induced by one retriangulation of `X`
 (`SymplecticGeometry.PLCell.exists_faceComplex_eq`); their vertex orders need not be
 those it induces. The retriangulation is obtained from
 `OrderedTriangulation.Retriangulation.exists_isSubdivision_forall_restrictConvexHull_eq`
-applied to the trivial retriangulation; every stratum other than `⊤` lies below a
-codimension-one one, since there are finitely many strata.
+applied to the trivial retriangulation.
 
 ## Main definitions
 
