@@ -223,8 +223,8 @@ theorem genusZeroSmoothLocusHomeomorph_symm_smul {α : Type*}
 theorem contMDiff_genusZeroBaseHomeomorph :
     ContMDiff 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6)))
       𝓘(ℝ, CurveChartModel 0 2 r) ∞ (genusZeroBaseHomeomorph r) := by
-  rw [genusZeroBaseHomeomorph_def, ← coe_remodelDiffeomorph]
-  exact (remodelDiffeomorph _ _).contMDiff
+  rw [genusZeroBaseHomeomorph_def]
+  exact contMDiff_remodelHomeomorph
 
 /-- The inverse of `genusZeroBaseHomeomorph r` is smooth, from `CurveChartModel 0 2 r` to the
 model of `Moduli (Fin 2 ⊕ Fin r)`. -/
@@ -232,8 +232,8 @@ theorem contMDiff_genusZeroBaseHomeomorph_symm :
     ContMDiff 𝓘(ℝ, CurveChartModel 0 2 r)
       𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))) ∞
       (genusZeroBaseHomeomorph r).symm := by
-  rw [genusZeroBaseHomeomorph_def, ← coe_remodelDiffeomorph_symm]
-  exact (remodelDiffeomorph _ _).symm.contMDiff
+  rw [genusZeroBaseHomeomorph_def]
+  exact contMDiff_remodelHomeomorph_symm
 
 /-! ### Smooth maps on the base -/
 
@@ -256,8 +256,8 @@ theorem contMDiff_genusZeroSmoothLocusHomeomorph :
     ContMDiff
       (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ)) ∞ (genusZeroSmoothLocusHomeomorph r) := by
-  rw [genusZeroSmoothLocusHomeomorph_def, ← coe_remodelDiffeomorph]
-  exact (remodelDiffeomorph _ _).contMDiff
+  rw [genusZeroSmoothLocusHomeomorph_def]
+  exact contMDiff_remodelHomeomorph
 
 /-- The inverse of `genusZeroSmoothLocusHomeomorph r` is smooth, from
 `ModelProd (CurveChartModel 0 2 r) ℂ` to the model of `curveSmoothLocus (Fin 2 ⊕ Fin r)`. -/
@@ -265,8 +265,8 @@ theorem contMDiff_genusZeroSmoothLocusHomeomorph_symm :
     ContMDiff (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ)) ∞
       (genusZeroSmoothLocusHomeomorph r).symm := by
-  rw [genusZeroSmoothLocusHomeomorph_def, ← coe_remodelDiffeomorph_symm]
-  exact (remodelDiffeomorph _ _).symm.contMDiff
+  rw [genusZeroSmoothLocusHomeomorph_def]
+  exact contMDiff_remodelHomeomorph_symm
 
 /-- **The sections of the marks are smooth.** For a label `i`, the section
 `markSectionSmoothLocus i`, read from `GenusZeroBase r` to `GenusZeroSmoothLocus r`, is

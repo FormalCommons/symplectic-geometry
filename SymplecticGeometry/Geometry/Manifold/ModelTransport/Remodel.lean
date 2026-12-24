@@ -645,6 +645,16 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {G : Type*} [To
   {J : ModelWithCorners 𝕜 F G} {N : Type*} [TopologicalSpace N] [ChartedSpace G N]
   {m : ℕ∞ω} {Φ M}
 
+/-- The identity `M → Remodel Φ M` is `C^n`, from the model `I` to the model `I'`. -/
+theorem contMDiff_remodelHomeomorph : ContMDiff I I' n (remodelHomeomorph Φ M) := by
+  rw [← coe_remodelDiffeomorph]
+  exact (remodelDiffeomorph Φ M).contMDiff
+
+/-- The identity `Remodel Φ M → M` is `C^n`, from the model `I'` to the model `I`. -/
+theorem contMDiff_remodelHomeomorph_symm : ContMDiff I' I n (remodelHomeomorph Φ M).symm := by
+  rw [← coe_remodelDiffeomorph_symm]
+  exact (remodelDiffeomorph Φ M).symm.contMDiff
+
 /-- For `m ≤ n`, a map `f : N → M` followed by the identity `M → Remodel Φ M` is `C^m` exactly
 when `f` is. -/
 theorem contMDiff_remodelHomeomorph_comp_iff (hm : m ≤ n) {f : N → M} :
