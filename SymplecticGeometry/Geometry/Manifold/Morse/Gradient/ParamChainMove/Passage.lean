@@ -159,15 +159,17 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub
     hΦk hρr hγr ha₁ hm hτ hτk hy hv ht hta htT
   have hs₀ : τ (Fin.last k) * Real.exp (-t) ∈ Icc 0 a := ⟨by positivity, hta⟩
   obtain ⟨hlt, hv''z⟩ := hclose _ ((update_mem_pi_iff_of_mem hτ).2 fun _ ↦ hs₀)
-    (by rwa [Function.update_self]) v'' hv'' (by rw [← hPeq]; simp only [Function.update_self])
+    (by rwa [Function.update_self]) v'' hv''
+    (by rw [← hPeq]; simp only [Chains.flowMove_single_last, Function.update_self])
   have hcov' := hcov _ ⟨hs₀, htI⟩ v'' hv''z
   rw [← hm τ hτ _ hs₀ y hy] at hcov'
   rw [hPx] at hPeq
   have hbt₁ : b * Real.exp t ≤ 1 :=
     (mul_le_of_le_one_right hb.le (Real.exp_le_one_iff.2 ht)).trans hb₁
-  exact ⟨v'', hv'', hlt, hΦeq,
-    hE.snoc_negGradientFlow_mem_paramChains_of_eq hΦ hP hΓ hν hΓr hρr₁ hread' hx hτ hy hb hb₁
-      hbt₁ hbtI hs₀ htI hv'' hPeq hcov' hseg, hPeq.symm⟩
+  have hmem := hE.snoc_negGradientFlow_mem_paramChains_of_eq hΦ hP hΓ hν hΓr hρr₁ hread' hx hτ hy
+    hb hb₁ hbt₁ hbtI hs₀ htI hv'' hPeq hcov' hseg
+  rw [Chains.flowMove_single_snoc] at hmem
+  exact ⟨v'', hv'', hlt, hΦeq, hmem, hPeq.symm.trans (Chains.flowMove_single_last _ _ _)⟩
 
 end IsDeterminedByLastEntrance
 
@@ -357,14 +359,15 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub
   have hs₀ : τ (Fin.last k) * Real.exp (-t) ∈ Icc 0 a := ⟨by positivity, hle.trans (hτ _ trivial).2⟩
   obtain ⟨hlt, hv''z⟩ := hclose _ ((update_mem_pi_iff_of_mem hτ).2 fun _ ↦ hs₀)
     (by rw [Function.update_self]; exact hle.trans hτT) v'' hv''
-    (by rw [← hPeq]; simp only [Function.update_self])
+    (by rw [← hPeq]; simp only [Chains.flowMove_single_last, Function.update_self])
   have hcov' := hcov _ ⟨hs₀, htI⟩ v'' hv''z
   rw [← hm τ hτ _ hs₀ y hy] at hcov'
   rw [hPx] at hPeq
   have hb₁ : b ≤ 1 := (le_mul_of_one_le_right hb.le (Real.one_le_exp ht)).trans hbt₁
-  exact ⟨v'', hv'', hlt, hΦeq,
-    hE.snoc_negGradientFlow_mem_paramChains_of_eq hΦ hP hΓ hν hΓr hρr₁ hread' hx hτ hy hb hb₁
-      hbt₁ hbtI hs₀ htI hv'' hPeq hcov' hseg, hPeq.symm⟩
+  have hmem := hE.snoc_negGradientFlow_mem_paramChains_of_eq hΦ hP hΓ hν hΓr hρr₁ hread' hx hτ hy
+    hb hb₁ hbt₁ hbtI hs₀ htI hv'' hPeq hcov' hseg
+  rw [Chains.flowMove_single_snoc] at hmem
+  exact ⟨v'', hv'', hlt, hΦeq, hmem, hPeq.symm.trans (Chains.flowMove_single_last _ _ _)⟩
 
 end IsDeterminedByLastEntrance
 
@@ -526,9 +529,10 @@ private theorem HasChainExitGraphs.snoc_negGradientFlow_mem_paramChains_of_last_
   have h0a : (0 : ℝ) ∈ Icc 0 a := hτk ▸ hτ (Fin.last k) trivial
   rw [hPx] at hPeq
   have hmem := hE.snoc_negGradientFlow_mem_paramChains_of_eq hΦ hP hΓ hν hΓr hρr₁ hread' hx hτ hy
-    hb hb₁ hbt₁ hbtI (s₀ := 0) h0a h0I hv'' (by rw [hupd]; exact hPeq)
-    (by rw [hupd]; exact hcov v'' hv''z) hseg
-  rwa [hupd] at hmem
+    hb hb₁ hbt₁ hbtI (by rw [hτk, zero_mul]; exact h0a) (by rw [hτk, zero_mul]; exact h0I) hv''
+    (by rw [Chains.flowMove_single_last]; dsimp only; rw [hτk, zero_mul, hupd]; exact hPeq)
+    (by rw [hτk, zero_mul, hupd]; exact hcov v'' hv''z) hseg
+  rwa [Chains.flowMove_single_snoc, hτk, zero_mul, hupd] at hmem
 
 namespace IsIndependentOfExitAtBrokenLast
 
@@ -611,7 +615,10 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub
     mem_closedBall_zero_iff.2 (hv''v.trans hv.le)
   have hbt₁ : b * Real.exp t ≤ 1 :=
     (mul_le_of_le_one_right hb.le (Real.exp_le_one_iff.2 ht)).trans hb₁
-  obtain ⟨hlt, hv''z⟩ := hclose τ hτ hτT v'' hv'' (by rw [← hPeq]; simp only [Function.update_self])
+  obtain ⟨hlt, hv''z⟩ := hclose τ hτ hτT v'' hv''
+    (by rw [← hPeq]; simp only [Chains.flowMove_single_last, Function.update_self])
+  rw [Chains.flowMove_single_last, hP.snd_fst_apply τ hτ y hy v (mem_closedBall_zero_iff.2 hv.le),
+    hτk, zero_mul, Function.update_eq_self_iff.2 hτk.symm] at hPeq
   exact ⟨v'', hv''v, hlt, hsegk, hΦeq,
     hE.snoc_negGradientFlow_mem_paramChains_of_last_eq_zero hΦ hP hΓ hν hΓr hρr₁ hread' hx hτ
       hτk hy hPx hb hb₁ hbt₁ hbtI hv'' hPeq hcov hv''z hseg, by rw [← hPeq, hPx]⟩
@@ -786,7 +793,10 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub
   obtain ⟨v'', hv'', hΦeq, hPeq⟩ := hind.exists_update_negGradientFlow_eq_of_nonneg hΦ hE hP hΦk
     hax hτ hτk hy hv ht hsegk
   have hb₁ : b ≤ 1 := (le_mul_of_one_le_right hb.le (Real.one_le_exp ht)).trans hbt₁
-  obtain ⟨hlt, hv''z⟩ := hclose τ hτ hτT v'' hv'' (by rw [← hPeq]; simp only [Function.update_self])
+  obtain ⟨hlt, hv''z⟩ := hclose τ hτ hτT v'' hv''
+    (by rw [← hPeq]; simp only [Chains.flowMove_single_last, Function.update_self])
+  rw [Chains.flowMove_single_last, hP.snd_fst_apply τ hτ y hy v hv, hτk, zero_mul,
+    Function.update_eq_self_iff.2 hτk.symm] at hPeq
   exact ⟨v'', hv'', hlt, hΦeq,
     hE.snoc_negGradientFlow_mem_paramChains_of_last_eq_zero hΦ hP hΓ hν hΓr hρr₁ hread' hx hτ
       hτk hy hPx hb hb₁ hbt₁ hbtI hv'' hPeq hcov hv''z hseg, by rw [← hPeq, hPx]⟩
