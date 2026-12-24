@@ -76,7 +76,9 @@ and of the point of the marked domain, and forgetting marks on the spaces of sta
 where nothing is contracted (`StableCurve.image_forget_mem_nhds`). So a nearby class with fewer
 marks has a marked domain isomorphic to a stable tree `C` near the marked domain with all the
 marks, with the other marks forgotten, and the marks of `C` carried along this isomorphism give
-the missing marks (`MarkedTrajectory.exists_restrictMarks_eq`).
+the missing marks (`MarkedTrajectory.exists_restrictMarks_eq`). These three facts are the
+hypotheses of a criterion for open maps, `IsOpenMap.of_isInducing_prodMk_of_exists_lift`, which
+the same statement for marked thickened trajectories also uses.
 
 Two classes with the same trajectory, with `r` and `s` extra marks, both come from one class by
 keeping some of its extra marks, and each of its extra marks is kept in one of the two
@@ -542,36 +544,36 @@ stable curves sends neighbourhoods of the point of the marked domain to neighbou
 (`StableCurve.image_forget_mem_nhds`). So the point of the marked domain of a nearby `(y, P')` is
 obtained by forgetting marks from the point of a stable tree `C` near that of `(x, P ⊔ Q)`, and
 the marks of `C` carried to the domain of `y` give `Q'`
-(`MarkedTrajectory.exists_restrictMarks_eq`). -/
+(`MarkedTrajectory.exists_restrictMarks_eq`). These three steps are the hypotheses of
+the criterion `IsOpenMap.of_isInducing_prodMk_of_exists_lift`. -/
 theorem isOpenMap_restrictMarks :
     IsOpenMap (restrictMarks : restrictMarksSet (σ := σ) (γx := γx) (γy := γy) (β := β) e → _) := by
-  refine IsOpenMap.of_nhds_le fun c ↦ Filter.le_map fun U hU ↦ ?_
-  obtain ⟨c, hc⟩ := c
-  induction c using ind with | h x => ?_
-  have h' := (restrictMarks ⟨mk x, hc⟩).three_le_card
-  -- A neighbourhood `V × W` of the class with fewer marks and of the point of the marked domain
-  -- whose preimage lies in `U`.
-  rw [isInducing_restrictMarks_markedDomain.nhds_eq_comap, Filter.mem_comap] at hU
-  obtain ⟨t, ht, htU⟩ := hU
-  obtain ⟨V, hV, W, hW, hVW⟩ := mem_nhds_prod_iff.1 ht
-  -- The point of the marked domain lies in the open set where the kept marks stay stable.
-  have hxS : markedDomain (mk x) ∈ reindexStableLocus (markLabelEmbedding e) := by
-    rw [markedDomain_mk, TreeCurve.toModuli_mem_reindexStableLocus_iff]
-    exact mk_mem_restrictMarksSet_iff.1 hc
-  have hWS := image_forget_mem_nhds (markLabelEmbedding e) h' hxS
-    (Filter.inter_mem hW ((isOpen_reindexStableLocus _).mem_nhds hxS))
-  rw [← markedDomain_restrictMarks ⟨mk x, hc⟩] at hWS
-  refine Filter.mem_of_superset (Filter.inter_mem hV (continuous_markedDomain.continuousAt hWS)) ?_
-  rintro d ⟨hdV, w, ⟨hwW, hwS⟩, hwd⟩
-  induction d using ind with | h y => ?_
-  obtain ⟨C, hC, rfl⟩ := TreeCurve.exists_toModuli_eq w
-  have h := (TreeCurve.toModuli_mem_reindexStableLocus_iff hC).1 hwS
-  rw [TreeCurve.toModuli_reindex _ _ hC h, markedDomain_mk] at hwd
-  obtain ⟨z, hz, hzy, hzC⟩ := MarkedTrajectory.exists_restrictMarks_eq y hC h hwd
-  refine ⟨⟨mk z, mk_mem_restrictMarksSet hz⟩, htU (hVW ⟨?_, ?_⟩), ?_⟩
-  · simpa only [restrictMarks_mk, hzy] using hdV
-  · simpa only [markedDomain_mk, hzC] using hwW
-  · simp only [restrictMarks_mk, hzy]
+  -- Without three labels there is no class with fewer marks, and nothing to show.
+  obtain h' | h' := le_or_gt 3 (Fintype.card (Fin 2 ⊕ Fin m))
+  swap
+  · intro U _
+    convert isOpen_empty
+    exact eq_empty_of_forall_notMem fun d _ ↦ absurd d.three_le_card (by omega)
+  refine .of_isInducing_prodMk_of_exists_lift (p := StableCurve.forget (markLabelEmbedding e) h')
+    (T := reindexStableLocus (markLabelEmbedding e)) isInducing_restrictMarks_markedDomain
+    continuous_markedDomain (fun c s hs ↦ ?_) fun d w hwS hwd ↦ ?_
+  · -- The point of the marked domain lies in the open set where the kept marks stay stable.
+    obtain ⟨c, hc⟩ := c
+    induction c using ind with | h x => ?_
+    have hxS : markedDomain (mk x) ∈ reindexStableLocus (markLabelEmbedding e) := by
+      rw [markedDomain_mk, TreeCurve.toModuli_mem_reindexStableLocus_iff]
+      exact mk_mem_restrictMarksSet_iff.1 hc
+    rw [markedDomain_restrictMarks]
+    exact image_forget_mem_nhds _ _ hxS (Filter.inter_mem hs
+      ((isOpen_reindexStableLocus _).mem_nhds hxS))
+  · -- The marks of a stable tree over the marked domain of `d` give back the forgotten marks.
+    induction d using ind with | h y => ?_
+    obtain ⟨C, hC, rfl⟩ := TreeCurve.exists_toModuli_eq w
+    have h := (TreeCurve.toModuli_mem_reindexStableLocus_iff hC).1 hwS
+    rw [TreeCurve.toModuli_reindex _ _ hC h, markedDomain_mk] at hwd
+    obtain ⟨z, hz, hzy, hzC⟩ := MarkedTrajectory.exists_restrictMarks_eq y hC h hwd
+    exact ⟨⟨mk z, mk_mem_restrictMarksSet hz⟩, by simp only [restrictMarks_mk, hzy],
+      by simp only [markedDomain_mk, hzC]⟩
 
 end markedModuli
 
