@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoVertex
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoStratumDim
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.SingularIncidence
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopCyclesMap
+import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 
 /-!
 # Transport of orientation modules along isomorphisms of cells
@@ -290,7 +291,7 @@ theorem orientationEquiv_apply_eq_relativeTopCyclesMap_of_comp (e : X ⟶ Y)
     (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) ht).hom).mp inferInstance
   rw [orientationEquivSingularHomology_orientationEquiv e h rfl ht z, Iso.inv_hom_id_apply,
     orientationEquivSingularHomology_relativeTopCyclesMap_of_comp ht g hM hB _ hsq,
-    TopPair.singularHomologyCongrDegreeIso_hom, eqToHom_refl, ModuleCat.hom_id,
+    TopPair.singularHomologyCongrDegreeIso_refl, Iso.refl_hom, ModuleCat.hom_id,
     LinearMap.id_apply]
 
 end SimplicialMap

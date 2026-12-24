@@ -14,6 +14,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTop
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopCyclesMap
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.AffinePairHomology
 public import Mathlib.Topology.Category.TopCat.Monoidal
+import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 import SymplecticGeometry.Topology.Category.TopPair
 
 /-!
@@ -307,7 +308,7 @@ theorem orientationEquivSingularHomology_ofEq_cast (s : X.Idx) {n : ℕ} (hs : X
             (fun _ hσ ↦ hs ▸ (X.isPseudomanifold s).isPure.card_le hσ)
             ((X.subcomplex s).relativeTopCyclesAddEquiv ULift.ringEquiv.symm n w))) := by
   subst hs
-  rw [TopPair.singularHomologyCongrDegreeIso_hom, eqToHom_refl, ModuleCat.hom_id,
+  rw [TopPair.singularHomologyCongrDegreeIso_refl, Iso.refl_hom, ModuleCat.hom_id,
     LinearMap.id_apply, orientationEquivSingularHomology_apply, cast_eq,
     realizationPolyhedronPairIsoOfDimEq_rfl, ← LinearEquiv.ofEq_symm (orientation_def s),
     LinearEquiv.apply_symm_apply]
