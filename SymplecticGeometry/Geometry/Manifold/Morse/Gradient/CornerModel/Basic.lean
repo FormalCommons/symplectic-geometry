@@ -526,6 +526,14 @@ theorem FollowsFlow.entrance_zero {k : ℕ} {x : Chains M (k + 1)} (h : D.Follow
 
 variable {D} in
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- The first point of a chain that follows the flow and its entrance point into box `0` lie in
+the same invariant sets of the flow. -/
+theorem FollowsFlow.entrance_zero_mem_iff {k : ℕ} {x : Chains M (k + 1)} (h : D.FollowsFlow x)
+    {S : Set M} (hS : IsInvariant (negGradientFlow g hf) S) : (x.2.2 0).1 ∈ S ↔ x.1 ∈ S := by
+  rw [h.entrance_zero, hS.flow_apply_mem_iff]
+
+variable {D} in
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- The entrance point into box `j + 1` of a chain that follows the flow is the image of its exit
 point from box `j` under `negGradientFlow g hf (T (j + 1))`. -/
 theorem FollowsFlow.entrance_succ {k : ℕ} {x : Chains M (k + 1)} (h : D.FollowsFlow x)

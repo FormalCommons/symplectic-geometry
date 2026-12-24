@@ -177,8 +177,8 @@ theorem fst_mem_unstableSet_of_mem_paramChains {x : M} {S : Set (D.B 0).stable} 
       rw [hq]
       exact hSU _ hcS 0 (by rwa [norm_zero])
   -- The first point lies on the same orbit.
-  rw [← Flow.map_neg_apply_map (negGradientFlow g hf) (D.T 0) c.1, ← hentr]
-  exact Flow.isInvariant_unstableSet _ x _ hmem
+  exact ((D.followsFlow_of_mem_pieceChains hc).entrance_zero_mem_iff
+    (Flow.isInvariant_unstableSet _ _)).1 hmem
 
 variable {D} in
 /-- **The chains of a chart at box `0` start from the maximum.** Let `P` be a chart at box `0`
