@@ -154,6 +154,7 @@ theorem eq_of_chartPoint_eq {w w' : Σ i, C.X i} (hw : w ∉ flagPointSet C.data
 
 /-- **An ordered mark in the chart.** The point that a presentation assigns to the `i`-th ordered
 mark of the curve is the value at `b` of the section of the `i`-th ordered mark of the chart. -/
+@[simp]
 theorem chartPoint_marking_point_inl (i : Fin n) :
     d.chartPoint (C.marking.point (.inl i)) = c.family.incl (c.markSection (.inl i) d.b) := by
   rw [chartPoint_apply, ← d.marking_point_inl i, pointOf_point_inl]
@@ -163,7 +164,7 @@ chart exactly when `w` is not a flag point of the curve: `φ` and the homeomorph
 curve with the fibre both match the nodes. -/
 theorem chartPoint_mem_smoothLocus_iff (w : Σ i, C.X i) :
     d.chartPoint w ∈ c.family.smoothLocus ↔ w ∉ flagPointSet C.data := by
-  rw [chartPoint_apply, pointOf_mem_smoothLocus_iff, AuxiliaryIso.apply_mem_flagPointSet_iff]
+  rw [chartPoint_apply, pointOf_mem_smoothLocus_iff]
 
 /-! ### Rigidity -/
 
@@ -269,8 +270,7 @@ theorem chartPoint_smul (γ : c.Γ) (w : Σ i, C.X i) : (γ • d).chartPoint w 
       q = ⟨γ • d.b, d.φ.trans (c.fibreIso γ d.b)⟩ →
       c.pointOf q.2 w = γ • d.chartPoint w := by
     rintro _ rfl
-    rw [chartPoint_apply, pointOf_def, pointOf_def, c.smul_fibreHomeomorph,
-      Iso.gluedCurveHomeomorph_mk, AuxiliaryIso.trans_apply, AuxiliaryIso.coe_toIso]
+    rw [chartPoint_apply, smul_pointOf]
   rw [chartPoint_apply]
   -- The marking of `γ • d` is that of `d` by definition (`marking_smul`), so its point of the
   -- base and its arrow form such a pair.

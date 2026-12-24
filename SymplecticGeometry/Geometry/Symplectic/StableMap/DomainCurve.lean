@@ -698,22 +698,40 @@ theorem pointOf_trans {ι' Flag' : Type*} {X' : ι' → Type*} [∀ i, Topologic
   rw [pointOf_def, pointOf_def, AuxiliaryIso.trans_apply]
 
 /-- The point of the total space given by an arrow `φ` to the curve over `b` at `w` is a node of
-the family exactly when `φ w` is a flag point of the curve over `b`. -/
+the family exactly when `w` is a flag point of the source of `φ`. -/
 @[simp]
 theorem pointOf_mem_nodes_iff (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (w : Σ i, X i) :
-    c.pointOf φ w ∈ c.family.nodes ↔ φ w ∈ flagPointSet (c.fibre b).data := by
-  rw [pointOf_def, fibreHomeomorph_mk_mem_nodes_iff]
+    c.pointOf φ w ∈ c.family.nodes ↔ w ∈ flagPointSet d := by
+  rw [pointOf_def, fibreHomeomorph_mk_mem_nodes_iff, AuxiliaryIso.apply_mem_flagPointSet_iff]
 
 /-- The point of the total space given by an arrow `φ` to the curve over `b` at `w` lies in the
-smooth locus of the family exactly when `φ w` is not a flag point of the curve over `b`. -/
+smooth locus of the family exactly when `w` is not a flag point of the source of `φ`. -/
 @[simp]
 theorem pointOf_mem_smoothLocus_iff (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
     (w : Σ i, X i) :
-    c.pointOf φ w ∈ c.family.smoothLocus ↔ φ w ∉ flagPointSet (c.fibre b).data := by
-  rw [pointOf_def, fibreHomeomorph_mk_mem_smoothLocus_iff]
+    c.pointOf φ w ∈ c.family.smoothLocus ↔ w ∉ flagPointSet d := by
+  rw [pointOf_def, fibreHomeomorph_mk_mem_smoothLocus_iff, AuxiliaryIso.apply_mem_flagPointSet_iff]
+
+/-- If `δ : Γ` acts on the fibre over `b` as an arrow `f` to the curve over `b'` does, then it
+sends the point given by an arrow `φ` to the curve over `b` at `w` to the point given by `φ`
+followed by `f` at `w`. -/
+theorem smul_pointOf_of_smul_fibreHomeomorph {b' : c.B} {δ : c.Γ} {f : c.fibre b ⟶ c.fibre b'}
+    (h : ∀ z, δ • (c.fibreHomeomorph b z : c.X) =
+      c.fibreHomeomorph b' (f.toIso.gluedCurveHomeomorph z))
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (w : Σ i, X i) :
+    δ • c.pointOf φ w = c.pointOf (φ.trans f) w := by
+  rw [pointOf_def, pointOf_def, h, Iso.gluedCurveHomeomorph_mk, AuxiliaryIso.trans_apply,
+    AuxiliaryIso.coe_toIso]
+
+/-- The action of `γ : Γ` sends the point given by an arrow `φ` to the curve over `b` at `w` to
+the point given by `φ` followed by `c.fibreIso γ b`, an arrow to the curve over `γ • b`. -/
+theorem smul_pointOf (γ : c.Γ) (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (w : Σ i, X i) :
+    γ • c.pointOf φ w = c.pointOf (φ.trans (c.fibreIso γ b)) w :=
+  c.smul_pointOf_of_smul_fibreHomeomorph (c.smul_fibreHomeomorph γ b) φ w
 
 /-- The point of the total space given by an arrow `φ` to the curve over `b` at the `l`-th ordered
 mark of the source is the value at `b` of the section of the `l`-th ordered mark of the chart. -/
+@[simp]
 theorem pointOf_point_inl (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (l : Fin n) :
     c.pointOf φ (m.point (.inl l)) = c.family.incl (c.markSection (.inl l) b) := by
   rw [pointOf_def, AuxiliaryIso.apply_inl, c.incl_markSection]
