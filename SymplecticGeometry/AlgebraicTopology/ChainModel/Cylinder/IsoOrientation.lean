@@ -22,28 +22,14 @@ equivalence of vertices: the transport along the cylinder `PLCell.Iso.cylinder f
 of the cylinders, and along `f.prod (𝟙 (simplex 1))` on the side of the products.
 
 The isomorphism of cylinders need not be simplicial, so the comparison is made in singular
-homology. The vertex embedding is a simplicial map of the triangulating complexes
-(`PLCell.cylinderProdSimplicialMap`); its map of pairs of polyhedra, read in the pairs of closed
-strata, is a map of pairs `PLCell.cylinderProdClosedStratumPairHom s`, which sends `(x, τ)` to
-`(x, τ')`, where `τ'` has the weights of `τ` pushed forward along `ULift.up`
-(`PLCell.coe_cylinderProdClosedStratumPairHom_fst_apply`; this rests on
-`OrderedTriangulation.prod_e_symm_val_of_mapDomain`). Under the identifications of the orientation
-modules with singular homology, `orientationCylinderProd s` is the map induced by this map of pairs
-(`PLCell.orientationEquivSingularHomology_orientationCylinderProd`), and the two composite maps of
-pairs agree on points.
-
-## Main definitions
-
-* `SymplecticGeometry.PLCell.cylinderProdSimplicialMap`: the vertex embedding
-  `PLCell.cylinderProdVertex` as a simplicial map of the triangulating complexes.
-* `SymplecticGeometry.PLCell.cylinderProdClosedStratumPairHom`: the map of pairs of closed strata
-  from `interval s` of the cylinder to `(s, ⊤)` of `X.prod (simplex 1)`.
+homology, where `orientationCylinderProd s` is the map of the map of pairs
+`PLCell.cylinderProdClosedStratumPairHom s`
+(`PLCell.orientationEquivSingularHomology_orientationCylinderProd`). The two composite maps of
+pairs of closed strata agree on points
+(`PLCell.Iso.closedStratumPairHom_cylinder_comp_cylinderProdClosedStratumPairHom`).
 
 ## Main results
 
-* `SymplecticGeometry.PLCell.orientationEquivSingularHomology_orientationCylinderProd`: in
-  singular homology, `orientationCylinderProd s` is the map of
-  `cylinderProdClosedStratumPairHom s`.
 * `SymplecticGeometry.PLCell.Iso.orientationCylinderProd_orientationEquiv_cylinder`: the
   naturality of `orientationCylinderProd` under isomorphisms of cells realized by equivalences of
   vertices.
@@ -70,127 +56,6 @@ universe u
 
 variable {X Y : PLCell.{u}}
 
-variable (X) in
-/-- The vertex embedding `PLCell.cylinderProdVertex`, `(a, i) ↦ (a, ULift.up i)`, as a simplicial
-map from the triangulating complex of the cylinder `X.cylinder` to that of `X.prod (simplex 1)`. -/
-def cylinderProdSimplicialMap :
-    SimplicialMap X.cylinder.triangulation.K.toPreAbstractSimplicialComplex
-      (X.prod (simplex.{u} 1)).triangulation.K.toPreAbstractSimplicialComplex where
-  toFun := X.cylinderProdVertex
-  map_face' σ hσ := by
-    rw [← subcomplex_top, cylinder_top] at hσ
-    rw [← subcomplex_top]
-    exact (map_cylinderProdVertex_subcomplex_interval ⊤).le ⟨σ, hσ, rfl⟩
-
-/-- The simplicial map `PLCell.cylinderProdSimplicialMap` acts on vertices as
-`PLCell.cylinderProdVertex`. -/
-@[simp]
-theorem coe_cylinderProdSimplicialMap : ⇑X.cylinderProdSimplicialMap = ⇑X.cylinderProdVertex :=
-  (rfl)
-
-/-- The simplicial map `PLCell.cylinderProdSimplicialMap` carries the subcomplex of the stratum
-`interval s` of the cylinder onto that of the stratum `(s, ⊤)` of `X.prod (simplex 1)`: the
-form of `PLCell.map_cylinderProdVertex_subcomplex_interval` for the simplicial map. -/
-theorem map_cylinderProdSimplicialMap_subcomplex_interval (s : X.Idx) :
-    (X.cylinder.subcomplex (CylinderIdx.interval s)).map X.cylinderProdSimplicialMap =
-      (X.prod (simplex.{u} 1)).subcomplex ((s, ⊤) : (X.prod (simplex.{u} 1)).Idx) := by
-  rw [coe_cylinderProdSimplicialMap, map_cylinderProdVertex_subcomplex_interval]
-
-/-- The simplicial map `PLCell.cylinderProdSimplicialMap` carries the boundary subcomplex of the
-stratum `interval s` of the cylinder onto that of the stratum `(s, ⊤)` of `X.prod (simplex 1)`, in
-each degree: the form of `PLCell.map_cylinderProdVertex_pseudomanifoldBoundary` for the simplicial
-map. -/
-theorem map_cylinderProdSimplicialMap_pseudomanifoldBoundary (s : X.Idx) (k : ℕ) :
-    ((X.cylinder.subcomplex (CylinderIdx.interval s)).pseudomanifoldBoundary k).map
-        X.cylinderProdSimplicialMap =
-      ((X.prod (simplex.{u} 1)).subcomplex ((s, ⊤) : (X.prod (simplex.{u} 1)).Idx)
-        ).pseudomanifoldBoundary k := by
-  rw [coe_cylinderProdSimplicialMap, map_cylinderProdVertex_pseudomanifoldBoundary]
-
-/-- The barycentric coordinates of `(x, τ')` in `X.prod (simplex 1)`, where `τ'` has the weights
-of `τ` pushed forward along `ULift.up`, are those of `(x, τ)` in the cylinder, pushed
-forward along the vertex embedding `PLCell.cylinderProdVertex`. -/
-theorem prod_simplex_e_symm_val (x : X) (τ : Convexity.StdSimplex ℝ (Fin 2)) :
-    ((X.prod (simplex.{u} 1)).triangulation.e.symm (x, τ.map ULift.up)).val =
-      Finsupp.mapDomain X.cylinderProdVertex (X.cylinder.triangulation.e.symm (x, τ)).val := by
-  refine (OrderedTriangulation.prod_e_symm_val_of_mapDomain (s := X.triangulation)
-    (t := OrderedTriangulation.stdSimplex (Fin 2)) (s' := X.triangulation)
-    (t' := (simplex.{u} 1).triangulation) (φ := id) (ψ := ULift.up) (y := τ)
-    monotone_id (fun _ _ h => ULift.up_le.mpr h) Finsupp.mapDomain_id.symm ?_).trans ?_
-  · rw [OrderedTriangulation.coe_stdSimplex_e_symm_apply]
-    exact (OrderedTriangulation.coe_stdSimplex_e_symm_apply (ι := ULift.{u} (Fin 2)) _).trans
-      (Convexity.StdSimplex.weights_map _ _)
-  · -- `cylinderProdVertex` is `(a, i) ↦ (a, ULift.up i)` on lexicographic pairs by definition.
-    congr 1
-    funext p
-    exact (congrArg toLex (ofLex_cylinderProdVertex p)).symm
-
-variable (X) in
-/-- The map of pairs of closed strata from the stratum `interval s` of the cylinder `X.cylinder`
-to the stratum `(s, ⊤)` of `X.prod (simplex 1)` given by the simplicial map
-`PLCell.cylinderProdSimplicialMap`: under the identifications of both pairs with pairs of polyhedra,
-it is the map of pairs of polyhedra of that simplicial map. It sends `(x, τ)` to `(x, τ')`, where
-`τ'` has the weights of `τ` pushed forward along `ULift.up`
-(`PLCell.coe_cylinderProdClosedStratumPairHom_fst_apply`). -/
-def cylinderProdClosedStratumPairHom (s : X.Idx) :
-    X.cylinder.closedStratumPair (CylinderIdx.interval s) ⟶
-      (X.prod (simplex.{u} 1)).closedStratumPair ((s, ⊤) : (X.prod (simplex.{u} 1)).Idx) :=
-  (X.cylinder.realizationPolyhedronPairIso (CylinderIdx.interval s)).inv ≫
-    realizationPolyhedronPairMap X.cylinderProdSimplicialMap _ _
-      (map_cylinderProdSimplicialMap_subcomplex_interval s).le
-      (map_cylinderProdSimplicialMap_pseudomanifoldBoundary s _).le ≫
-    ((X.prod (simplex.{u} 1)).realizationPolyhedronPairIsoOfDimEq _
-      (cylinder_dim_interval_eq_prod_simplex_dim s).symm).hom
-
-/-- The definition of `PLCell.cylinderProdClosedStratumPairHom`. -/
-theorem cylinderProdClosedStratumPairHom_def (s : X.Idx) :
-    X.cylinderProdClosedStratumPairHom s =
-      (X.cylinder.realizationPolyhedronPairIso (CylinderIdx.interval s)).inv ≫
-        realizationPolyhedronPairMap X.cylinderProdSimplicialMap _ _
-          (map_cylinderProdSimplicialMap_subcomplex_interval s).le
-          (map_cylinderProdSimplicialMap_pseudomanifoldBoundary s _).le ≫
-        ((X.prod (simplex.{u} 1)).realizationPolyhedronPairIsoOfDimEq _
-          (cylinder_dim_interval_eq_prod_simplex_dim s).symm).hom :=
-  (rfl)
-
-/-- The map of pairs `PLCell.cylinderProdClosedStratumPairHom s` sends `(x, τ)` to `(x, τ')`,
-where `τ'` has the weights of `τ` pushed forward along `ULift.up`. -/
-theorem coe_cylinderProdClosedStratumPairHom_fst_apply (s : X.Idx)
-    (p : (X.cylinder.closedStratumPair (CylinderIdx.interval s)).fst) :
-    (TopPair.Hom.fst (X.cylinderProdClosedStratumPairHom s) p).val =
-      (p.val.1, p.val.2.map ULift.up) := by
-  apply (X.prod (simplex.{u} 1)).triangulation.e.symm.injective
-  refine Subtype.ext ?_
-  rw [prod_simplex_e_symm_val, Prod.mk.eta, cylinderProdClosedStratumPairHom_def,
-    TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopCat.comp_app, TopCat.comp_app,
-    realizationPolyhedronPairIsoOfDimEq_hom_fst_apply, Homeomorph.symm_apply_apply,
-    coe_realizationPolyhedronPairMap_fst_apply, SimplicialMap.realizationMap_val,
-    coe_cylinderProdSimplicialMap, realizationPolyhedronPairIso_inv_fst_apply]
-
-/-- **The comparison of `s × Δ¹` with `(s, ⊤)` in singular homology.** Under the
-identifications of the orientation modules with relative singular homology, the map
-`PLCell.orientationCylinderProd s`, followed by the change of degree from
-`(X.prod (simplex 1)).dim (s, ⊤)` to `X.cylinder.dim (interval s)`, is the map of singular
-homology induced by the map of pairs `PLCell.cylinderProdClosedStratumPairHom s`. -/
-theorem orientationEquivSingularHomology_orientationCylinderProd (s : X.Idx)
-    (w : X.cylinder.orientation (CylinderIdx.interval s)) :
-    (((X.prod (simplex.{u} 1)).closedStratumPair ((s, ⊤) : (X.prod (simplex.{u} 1)).Idx)
-        ).singularHomologyCongrDegreeIso (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
-          (cylinder_dim_interval_eq_prod_simplex_dim s).symm).hom.hom
-      ((X.prod (simplex.{u} 1)).orientationEquivSingularHomology
-        ((s, ⊤) : (X.prod (simplex.{u} 1)).Idx) (X.orientationCylinderProd s w)) =
-      (TopPair.singularHomologyMap (X.cylinderProdClosedStratumPairHom s)
-          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
-          (X.cylinder.dim (CylinderIdx.interval s))).hom
-        (X.cylinder.orientationEquivSingularHomology (CylinderIdx.interval s) w) := by
-  rw [orientationCylinderProd_def, LinearMap.comp_apply, LinearMap.comp_apply,
-    LinearMap.comp_apply]
-  -- `LinearEquiv.cast` is `cast`, `cylinderProdSimplicialMap` acts on vertices as
-  -- `cylinderProdVertex`, and `cylinderProdClosedStratumPairHom` is the composite of the square,
-  -- by definition.
-  exact orientationEquivSingularHomology_relativeTopCyclesMap_of_comp _ X.cylinderProdSimplicialMap
-    _ _ _ (Iso.hom_inv_id_assoc _ _) w
-
 namespace Iso
 
 variable (f : X ⟶ Y) (e : X.triangulation.ι ≃ Y.triangulation.ι)
@@ -209,12 +74,7 @@ theorem closedStratumPairHom_cylinder_comp_cylinderProdClosedStratumPairHom {s :
     (cylinder f e he).closedStratumPairHom hc ≫ Y.cylinderProdClosedStratumPairHom t =
       X.cylinderProdClosedStratumPairHom s ≫
         (f.prod (𝟙 (simplex.{u} 1))).closedStratumPairHom hp :=
-  TopPair.ofInclusion_hom_ext fun p ↦ by
-    simp only [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply]
-    rw [coe_cylinderProdClosedStratumPairHom_fst_apply, closedStratumPairHom_fst_apply,
-      closedStratumPairHom_fst_apply, coe_cylinderProdClosedStratumPairHom_fst_apply,
-      cylinder_apply, prod_apply_mk]
-    simp
+  TopPair.ofInclusion_hom_ext fun p ↦ by simp [cylinder_apply]
 
 /-- **The comparison of `s × Δ¹` with `(s, ⊤)` is natural in isomorphisms of cells.** Let
 `f : X ⟶ Y` be an isomorphism of cells realized by an equivalence `e` of the vertices of the
