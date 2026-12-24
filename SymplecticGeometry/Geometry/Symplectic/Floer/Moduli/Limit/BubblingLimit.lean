@@ -412,7 +412,7 @@ theorem map_def : L.map = TrajectoryDomain.chainAttachTreesLift L.Z L.tree
 theorem continuous_map : Continuous L.map := by
   rw [map_def]
   exact TrajectoryDomain.continuous_chainAttachTreesLift _ _ _ _ _
-    (TrajectoryDomain.continuous_cylinderLift _ (TrajectoryDomain.cylinders_chain_bijective _).2 _
+    (TrajectoryDomain.continuous_cylinderLift _ _
       fun i ↦ (L.contMDiff_cylinderMap _).continuous)
     L.continuous_treeMap
 

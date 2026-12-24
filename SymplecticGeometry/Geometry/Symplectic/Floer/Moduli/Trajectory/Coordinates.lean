@@ -77,10 +77,12 @@ read off as a map on the glued curve.
   each cylinder, and in `y` and the point of each component that is not a cylinder; and
   `SymplecticGeometry.Floer.TrajectoryDomain.continuous_prod_alongCylinders`, the same for a
   family of curves read along the cylinders that depends on a parameter.
-* `SymplecticGeometry.Floer.TrajectoryDomain.cylinderLift_cylinderPoint` and
+* `SymplecticGeometry.Floer.TrajectoryDomain.cylinderLift_cylinderPoint`,
+  `SymplecticGeometry.Floer.TrajectoryDomain.cylinderLift_spherePoint` and
   `SymplecticGeometry.Floer.TrajectoryDomain.continuous_cylinderLift`: the map from maps on the
-  cylinders reads as `u i` on the cylinder `i`, and is continuous when every component is a
-  cylinder and every `u i` is continuous.
+  cylinders reads as `u i` on the cylinder `i`, is constant on each component that is not a
+  cylinder, with the value of `u` at its point of attachment, and is continuous when every `u i`
+  is.
 
 ## Implementation notes
 
@@ -654,16 +656,30 @@ theorem cylinderLift_cylinderPoint (u : Fin (D.length + 1) → ℝ × ℝ → X)
   simp only [cylinderLift_def, alongCylinders_cylinderPoint, cylinderCoord_cylinderPoint]
   exact Function.Periodic.lift_coe _ p.2
 
-/-- **The map from maps on the cylinders is continuous** when every component is a cylinder and
-every `u i` is continuous. -/
-theorem continuous_cylinderLift [TopologicalSpace X] (hD : Function.Surjective D.cylinders)
+/-- **The map from maps on the cylinders is constant on a component that is not a cylinder**,
+with the value of `u` at its point of attachment: if that point has coordinates `p = (s, t)` on
+the cylinder to which the component is attached, the value is `u (attachedIndex v) p`. -/
+@[simp]
+theorem cylinderLift_spherePoint (u : Fin (D.length + 1) → ℝ × ℝ → X)
+    (hu : ∀ i s t, u i (s, t + 1) = u i (s, t)) {v : D.V} (hv : v ∉ range D.cylinders)
+    (z : OnePoint ℂ) {p : ℝ × ℝ}
+    (hp : D.attachmentPoint v = ↑(Complex.cylinderExp (p.1, ↑p.2))) :
+    D.cylinderLift u hu (D.spherePoint hv z) = u (D.attachedIndex v) p := by
+  simp only [cylinderLift_def, alongCylinders_spherePoint, cylinderCoord_spherePoint, hp]
+  simp only [OnePoint.cylinderCoord_coe, Complex.cylinderCoord_cylinderExp]
+  exact Function.Periodic.lift_coe _ p.2
+
+/-- **The map from maps on the cylinders is continuous** when every `u i` is. -/
+theorem continuous_cylinderLift [TopologicalSpace X]
     {u : Fin (D.length + 1) → ℝ × ℝ → X} (hu : ∀ i s t, u i (s, t + 1) = u i (s, t))
     (hc : ∀ i, Continuous (u i)) : Continuous (D.cylinderLift u hu) := by
   refine (D.continuous_prod_punctured (Y := Unit) (f := fun q ↦ D.cylinderLift u hu q.2)
-    (fun i ↦ ?_) fun v hv ↦ (hv (hD v)).elim).comp
-    ((continuous_const (y := ())).prodMk continuous_id)
-  simp only [cylinderLift_cylinderPoint]
-  exact (hc _).comp continuous_snd
+    (fun i ↦ ?_) fun v hv ↦ ?_).comp ((continuous_const (y := ())).prodMk continuous_id)
+  · simp only [cylinderLift_cylinderPoint]
+    exact (hc _).comp continuous_snd
+  · -- On a component that is not a cylinder, the map does not depend on the point.
+    refine (continuous_const (y := D.cylinderLift u hu (D.spherePoint hv ∞))).congr fun p ↦ ?_
+    simp only [cylinderLift_def, alongCylinders_spherePoint, cylinderCoord_spherePoint]
 
 end TrajectoryDomain
 
