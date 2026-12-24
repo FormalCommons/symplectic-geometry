@@ -630,9 +630,9 @@ theorem inTangentCoordinatesL_apply (x₀ x : M) (y₀ y : M') (ϕ : E →L[𝕜
     inTangentCoordinatesL I I' x₀ x y₀ y ϕ v =
       (trivializationAt E' (TangentSpace I') y₀).continuousLinearMapAt 𝕜 y
         (ϕ ((trivializationAt E (TangentSpace I) x₀).symmL 𝕜 x v)) :=
-  -- `inTangentCoordinatesL_eq_inCoordinates`, after which `ContinuousLinearMap.inCoordinates`
-  -- unfolds.
-  DFunLike.congr_fun (inTangentCoordinatesL_eq_inCoordinates I I' x₀ x y₀ y ϕ) v
+  (DFunLike.congr_fun (inTangentCoordinatesL_eq_inCoordinates I I' x₀ x y₀ y ϕ) v).trans
+    (ContinuousLinearMap.inCoordinates_apply (𝕜 := 𝕜) (E₁ := TangentSpace I)
+      (E₂ := TangentSpace I') x₀ x y₀ y ϕ v)
 
 /-- For a family `ϕ x : T_{f x} M →L[𝕜] T_{g x} M'`, Mathlib's `inTangentCoordinates` at `x₀`
 and `x` is `inTangentCoordinatesL` at the base points `f x₀`, `f x`, `g x₀` and `g x`, applied to
