@@ -680,8 +680,7 @@ theorem HasChainExitGraphs.eventually_forall_norm_sub_lt {X Y : Type*} [Topologi
       ∀ y ∈ S, ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
         (h (m (τ, y)) (τ (Fin.last k)) v, v) ∈
           closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k) :=
-    fun τ hτ hτT y hy v hv ↦ ⟨hE.isBoxExitGraphs.mapsTo_closedBall hE.nonneg
-      ⟨(hτ _ trivial).1, hτT⟩ (hE.mapsTo ⟨hτ, hy⟩) hv, hv⟩
+    fun τ hτ hτT y hy v hv ↦ ⟨hE.mapsTo_closedBall_of_le_exp hτ hτT hy hv, hv⟩
   filter_upwards [(D.B k).eventually_forall_norm_sub_lt_of_read_eq_negGradientFlow
     ((isCompact_closedBall _ _).prod (isCompact_closedBall _ _)) hread hε]
     with t ht τ hτ hτT y hy v hv τ'' hτ'' hτ''T v'' hv'' heq
