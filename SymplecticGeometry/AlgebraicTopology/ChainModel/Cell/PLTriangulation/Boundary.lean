@@ -320,12 +320,20 @@ theorem refl_triangulation : (refl X).triangulation = X.boundaryTriangulation :=
 /-- The subcomplex of the stratum `s` in the boundary triangulation consists of the faces of the
 subcomplex of `s` in the triangulation of the cell that lie in the pseudomanifold boundary of the
 subcomplex of the greatest stratum, as sets of vertices of that boundary. -/
-@[simp]
 theorem refl_subcomplex (s : X.Idx) :
     (refl X).subcomplex s =
       (X.subcomplex s ⊓ (X.subcomplex ⊤).pseudomanifoldBoundary (X.dim ⊤)).restrict
         ((X.subcomplex ⊤).pseudomanifoldBoundary (X.dim ⊤)).vertices :=
   (rfl)
+
+/-- A face lies in the subcomplex of the stratum `s` in the boundary triangulation if and only if,
+as a set of vertices of the triangulation of the cell, it is a face of the subcomplex of `s` and of
+the pseudomanifold boundary of the subcomplex of the greatest stratum. -/
+@[simp]
+theorem mem_refl_subcomplex_iff (s : X.Idx) (σ : Finset (refl X).triangulation.ι) :
+    σ ∈ (refl X).subcomplex s ↔ σ.map (Function.Embedding.subtype _) ∈ X.subcomplex s ∧
+      σ.map (Function.Embedding.subtype _) ∈ (X.subcomplex ⊤).pseudomanifoldBoundary (X.dim ⊤) :=
+  PLTriangulation.mem_restrictBoundary_subcomplex_iff _ _ _ s σ
 
 @[simp]
 theorem refl_toPLHomeomorph :
@@ -349,12 +357,8 @@ theorem restrictBoundary_refl {P : PreAbstractSimplicialComplex (refl X).triangu
     (hP : P ≤ (refl X).triangulation.K.toPreAbstractSimplicialComplex)
     (hA : X.boundary = (refl X).triangulation.e ''
       AbstractSimplicialComplex.realizationPolyhedron (refl X).triangulation.K P) :
-    (refl X).restrictBoundary hP hA = BoundaryPLTriangulation.refl X := by
-  obtain rfl : P = (X.subcomplex ⊤).pseudomanifoldBoundary (X.dim ⊤) :=
-    ((refl X).eq_boundarySubcomplex hP hA).trans
-      ((refl X).eq_boundarySubcomplex X.pseudomanifoldBoundary_top_le
-        (X.boundary_def.trans (X.preimage_Iio ⊤))).symm
-  rfl
+    (refl X).restrictBoundary hP hA = BoundaryPLTriangulation.refl X :=
+  (restrictBoundary_eq _ hP hA).trans (restrictBoundary_eq _ _ _).symm
 
 end PLTriangulation
 
