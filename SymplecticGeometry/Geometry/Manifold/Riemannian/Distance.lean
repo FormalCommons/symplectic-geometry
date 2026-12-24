@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.Riemannian.Distance
 import TauCeti.Geometry.Manifold.Riemannian.MetricBridge
 import TauCeti.Topology.OpenPartialHomeomorph.Basic
@@ -136,8 +137,7 @@ private theorem enorm_sub_le_mul_pathELength_of_forall_mem
       have h := ENNReal.ofReal_le_ofReal
         (hC _ (hγW u hu).1 (hγW u hu).2 (mfderiv[Icc 0 t] γ u 1))
       rw [ofReal_norm, ENNReal.ofReal_mul (NNReal.coe_nonneg C), ofReal_norm,
-        ENNReal.ofReal_coe_nnreal, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
-        NormedSpace.fromTangentSpace_apply] at h
+        ENNReal.ofReal_coe_nnreal, mvfderiv_eq_mfderiv_apply] at h
       -- The norm of `F` read on the tangent space `TangentSpace 𝓘(ℝ, F) _`, which is `F`.
       exact h
   rw [hγ0] at h
