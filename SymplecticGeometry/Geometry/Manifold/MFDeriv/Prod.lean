@@ -50,7 +50,12 @@ For `Φ : M × M' → M''` differentiable at `(f x, g x)`, the derivative within
 (`MDifferentiableAt.hasMFDerivAt_comp_prodMk`). For curves the velocity is the sum of the partial
 derivatives applied to the two velocities
 (`MDifferentiableAt.hasMFDerivWithinAt_comp_prodMk_smulRight`). These follow from Mathlib's
-`mfderiv_prod_eq_add_apply` and `HasMFDerivWithinAt.prodMk`, or `HasMFDerivAt.prodMk`.
+`mfderiv_prod_eq_add_apply` and `HasMFDerivWithinAt.prodMk`, or `HasMFDerivAt.prodMk`. For `Φ`
+valued in a normed space, the second partial derivative cancels in the derivative of
+`u ↦ Φ (f u, g u) - Φ (f x, g u)`, which is the first partial derivative composed with that of `f`
+(`MDifferentiableAt.hasMFDerivAt_comp_prodMk_sub`). For a parameter in `𝕜` and a curve `γ` in the
+second factor, the derivative of `s ↦ Φ (s, γ s) - Φ (t, γ s)` at `t` is thus that of the slice
+`s ↦ Φ (s, γ t)` (`MDifferentiableAt.hasDerivAt_comp_prodMk_sub`).
 
 For a map `g : N → M × F'` into the product of a manifold and a normed space, differentiable at
 `x`, the derivative of its second component `Prod.snd ∘ g`, as a function into `F'`, is the
@@ -152,6 +157,38 @@ theorem hasMFDerivAt_comp_prodMk {x : N} {f : N → M} {g : N → M'}
         (mfderiv I' I'' (fun b ↦ Φ (f x, b)) (g x)).comp g') :=
   (hΦ.hasMFDerivAt.comp x (hf.prodMk hg)).congr_mfderiv
     (ContinuousLinearMap.ext fun _ ↦ mfderiv_prod_eq_add_apply hΦ)
+
+/-- **Derivative of a difference of slices.** If `Φ : M × M' → V`, valued in a normed space, is
+differentiable at `(f x, g x)` and `f`, `g` have derivatives `f'`, `g'` at `x`, then
+`u ↦ Φ (f u, g u) - Φ (f x, g u)` has derivative at `x` the partial derivative of `Φ` in the first
+factor composed with `f'`: the partial derivatives in the second factor of the two terms cancel. -/
+theorem hasMFDerivAt_comp_prodMk_sub {V : Type*} [NormedAddCommGroup V] [NormedSpace 𝕜 V]
+    {Φ : M × M' → V} {x : N} {f : N → M} {g : N → M'}
+    {f' : TangentSpace J x →L[𝕜] TangentSpace I (f x)}
+    {g' : TangentSpace J x →L[𝕜] TangentSpace I' (g x)}
+    (hΦ : MDifferentiableAt (I.prod I') 𝓘(𝕜, V) Φ (f x, g x)) (hf : HasMFDerivAt J I f x f')
+    (hg : HasMFDerivAt J I' g x g') :
+    HasMFDerivAt J 𝓘(𝕜, V) (fun u ↦ Φ (f u, g u) - Φ (f x, g u)) x
+      ((mfderiv I 𝓘(𝕜, V) (fun a ↦ Φ (a, g x)) (f x)).comp f') :=
+  have hΦ₂ : MDifferentiableAt I' 𝓘(𝕜, V) (fun b ↦ Φ (f x, b)) (g x) :=
+    hΦ.comp (g x) (mdifferentiableAt_const.prodMk mdifferentiableAt_id)
+  ((hΦ.hasMFDerivAt_comp_prodMk hf hg).sub (hΦ₂.hasMFDerivAt.comp x hg)).congr_mfderiv
+    (add_sub_cancel_right _ _)
+
+/-- **Derivative in the parameter of a difference of slices.** If `Φ : 𝕜 × M → V`, valued in a
+normed space, is differentiable at `(t, γ t)`, the curve `γ` is differentiable at `t`, and the
+slice `s ↦ Φ (s, γ t)` has derivative `d` at `t`, then so does `s ↦ Φ (s, γ s) - Φ (t, γ s)`. -/
+theorem hasDerivAt_comp_prodMk_sub {V : Type*} [NormedAddCommGroup V] [NormedSpace 𝕜 V]
+    {Φ : 𝕜 × M → V} {γ : 𝕜 → M} {t : 𝕜} {d : V}
+    (hΦ : MDifferentiableAt (𝓘(𝕜).prod I) 𝓘(𝕜, V) Φ (t, γ t))
+    (hγ : MDifferentiableAt 𝓘(𝕜) I γ t) (hd : HasDerivAt (fun s ↦ Φ (s, γ t)) d t) :
+    HasDerivAt (fun s ↦ Φ (s, γ s) - Φ (t, γ s)) d t := by
+  refine hasDerivAt_iff_hasFDerivAt.2 ((hasMFDerivAt_iff_hasFDerivAt.1
+    (hΦ.hasMFDerivAt_comp_prodMk_sub (f := id) mdifferentiableAt_id.hasMFDerivAt
+      hγ.hasMFDerivAt)).congr_fderiv (ContinuousLinearMap.ext_ring ?_))
+  refine (hd.hasFDerivAt.mfderiv_apply _).trans ?_
+  rw [mfderiv_id]
+  exact (one_smul 𝕜 d).trans (ContinuousLinearMap.toSpanSingleton_apply_one 𝕜 d).symm
 
 /-- **Chain rule for a map on a product, along curves.** If `Φ : M × M' → M''` is differentiable
 at `(f t, g t)` and the curves `f`, `g` have velocities `v`, `w` within `s` at `t`, then the

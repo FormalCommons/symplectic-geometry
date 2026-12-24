@@ -87,6 +87,10 @@ class. The proof that the pair determines the class follows
 `Floer.MarkedTrajectory.Iso.ofMarkedDomainIso`, `Floer.MarkedTrajectory.nonempty_iso_of_graph_eq`,
 `Floer.markedModuli.graph_injective`, `Floer.markedModuli.isEmbedding_graph` and the instance
 `T2Space (Floer.markedModuli σ p.solution q.solution β r)` of that file.
+`MarkedThickenedTrajectory.tendsto_graph_of_tendsto_mk` is
+`Floer.MarkedTrajectory.tendsto_graph_of_tendsto_mk` of
+`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.GraphLimit` for marked thickened
+trajectories.
 
 ## Main definitions
 
@@ -142,6 +146,12 @@ class. The proof that the pair determines the class follows
   (`markedThickenedModuli.isEmbedding_graph`) and the space of classes is Hausdorff.
 * `SymplecticGeometry.Floer.markedThickenedModuli.isLocallyConstant_graph_fst`: the labels `pos`
   of a class are locally constant.
+* `SymplecticGeometry.Floer.MarkedThickenedTrajectory.graph_map_fst_snd_fst`: dropping the factor
+  of the obstruction spaces from the graph of a marked thickened trajectory gives the graph of its
+  marked pre-trajectory.
+* `SymplecticGeometry.Floer.MarkedThickenedTrajectory.tendsto_graph_of_tendsto_mk` and
+  `MarkedThickenedTrajectory.tendsto_graph_toMarkedPreTrajectory_of_tendsto_mk`: converging
+  classes have converging graphs, and converging graphs of marked pre-trajectories.
 * `SymplecticGeometry.Floer.isOpen_thickenedModuli_iff`,
   `SymplecticGeometry.Floer.continuous_thickenedModuli_iff` and
   `SymplecticGeometry.Floer.thickenedModuli.continuous_forgetMarks`: a set of classes of thickened
@@ -505,6 +515,13 @@ theorem coe_graph :
           x.toMarkedPreTrajectory.graph :=
   TopologicalSpace.NonemptyCompacts.coe_map _ _
 
+/-- Dropping the factor of the obstruction spaces carries the graph of a marked thickened
+trajectory onto the graph of its marked pre-trajectory. -/
+theorem graph_map_fst_snd_fst (x : MarkedThickenedTrajectory σ p q β h 𝔰 A r') :
+    x.graph.map (fun c ↦ (c.1, c.2.1)) (by fun_prop) = x.toMarkedPreTrajectory.graph := by
+  ext c
+  rw [TopologicalSpace.NonemptyCompacts.coe_map, coe_graph, image_image, image_id']
+
 /-- **The points of the graph.** A point `(c, y, v)` lies in the graph of a marked thickened
 trajectory exactly when `(c, y)` lies in the graph of its marked pre-trajectory and `v = e`. -/
 @[simp]
@@ -565,14 +582,13 @@ variable {x} {s : ℕ} {y : MarkedThickenedTrajectory σ p q β h 𝔰 A s}
 
 /-- An isomorphism of the domains that carries each extra mark of each datum of `x` to that of
 `y` keeps the cylinders of the segment of each datum, as intervals of natural numbers
-(`exists_val_attachedIndex_eq_iff`, `TrajectoryDomain.attachedIndex_vertexEquiv`). -/
+(`exists_val_attachedIndex_eq_iff`, `TrajectoryDomain.val_attachedIndex_fst_apply`). -/
 private theorem Ico_start_stop_eq_of_domainIso (f : x.domain.toTreeCurve.Iso y.domain.toTreeCurve)
     (hf : ∀ α k, f (x.marks.point (.inr (x.pos ⟨α, k⟩))) = y.marks.point (.inr (y.pos ⟨α, k⟩)))
     (α : A) : Ico (y.start α : ℕ) (y.stop α) = Ico (x.start α : ℕ) (x.stop α) := by
   ext i
   rw [mem_Ico, mem_Ico, ← exists_val_attachedIndex_eq_iff, ← exists_val_attachedIndex_eq_iff]
-  simp only [← hf, ← AuxiliaryIso.coe_toIso, NodalGluing.Iso.fst_apply,
-    TrajectoryDomain.attachedIndex_vertexEquiv, TrajectoryDomain.val_cylinderIndexEquiv_apply]
+  simp only [← hf, TrajectoryDomain.val_attachedIndex_fst_apply]
 
 /-- **An isomorphism of the domains keeps the starts of the segments** when it carries each extra
 mark of each datum of `x` to that of `y`. -/
@@ -956,6 +972,44 @@ instance : ContinuousConstSMul ((α : A) → Equiv.Perm (Fin α.val.2.r))
         (continuous_snd.comp continuous_graph))
 
 end markedThickenedModuli
+
+namespace MarkedThickenedTrajectory
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
+  {h : TrajectoryActionLT hω harea σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+  {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
+
+variable {ι : Type*} {l : Filter ι}
+
+open Filter Topology
+
+/-- **Converging classes have converging graphs.** If the classes of the marked thickened
+trajectories `xs i` tend to the class of `x` in `markedThickenedModuli`, then the graphs of the
+`xs i` tend to the graph of `x`. -/
+theorem tendsto_graph_of_tendsto_mk {xs : ι → MarkedThickenedTrajectory σ p q β h 𝔰 A r'}
+    {x : MarkedThickenedTrajectory σ p q β h 𝔰 A r'}
+    (hx : Tendsto (fun i ↦ Groupoid.IsoClasses.mk (xs i)) l (𝓝 (Groupoid.IsoClasses.mk x))) :
+    Tendsto (fun i ↦ (xs i).graph) l (𝓝 x.graph) := by
+  simpa only [Function.comp_def, markedThickenedModuli.graph_mk] using
+    (continuous_snd.tendsto _).comp ((markedThickenedModuli.continuous_graph.tendsto _).comp hx)
+
+/-- **Converging classes have converging graphs of marked pre-trajectories.** If the classes of
+the marked thickened trajectories `xs i` tend to the class of `x` in `markedThickenedModuli`, then
+the graphs of the marked pre-trajectories of the `xs i` tend to that of `x`
+(`graph_map_fst_snd_fst`). -/
+theorem tendsto_graph_toMarkedPreTrajectory_of_tendsto_mk
+    {xs : ι → MarkedThickenedTrajectory σ p q β h 𝔰 A r'}
+    {x : MarkedThickenedTrajectory σ p q β h 𝔰 A r'}
+    (hx : Tendsto (fun i ↦ Groupoid.IsoClasses.mk (xs i)) l (𝓝 (Groupoid.IsoClasses.mk x))) :
+    Tendsto (fun i ↦ (xs i).toMarkedPreTrajectory.graph) l (𝓝 x.toMarkedPreTrajectory.graph) := by
+  simpa only [Function.comp_def, graph_map_fst_snd_fst] using
+    ((continuous_fst.prodMk (continuous_fst.comp continuous_snd)).nonemptyCompacts_map.tendsto
+      _).comp (tendsto_graph_of_tendsto_mk hx)
+
+end MarkedThickenedTrajectory
 
 /-! ### The Gromov topology on the thickened spaces -/
 

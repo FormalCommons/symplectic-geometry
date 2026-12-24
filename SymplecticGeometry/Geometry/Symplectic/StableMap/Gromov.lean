@@ -5,10 +5,32 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.GraphNeighbourhood
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Unfoldable
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
+public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Family
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.GraphSet
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.OfGraphDatum
 
 /-!
-# The compactness and gluing hypotheses on the moduli space of stable maps
+# The Gromov topology and the compactness and gluing hypotheses on the moduli space
+
+The library defines the Gromov topology on the moduli space
+`SymplecticGeometry.StableMap.moduli Jfam g n β` of stable maps as the final topology of the
+footprint maps from the zero sets of the thickened spaces of one datum. [Pardon2016],
+Definition 9.1.3, defines it instead by a base of neighbourhoods around each stable map: add marks
+that leave it no automorphism, and take the stable maps whose parameters and graphs are close to
+its own. `SymplecticGeometry.StableMap.nhds_hasBasis_graph` shows that the two agree, for the
+frozen family `Jfam` of a smooth family of almost complex structures and a family `𝒰` of charts
+of curves with `SymplecticGeometry.StableMap.IsUnfoldingCover 𝒰` and
+`SymplecticGeometry.StableMap.HasTransitions 𝒰`: the neighbourhoods of the class of a stable map
+`x` have as a basis Pardon's sets `SymplecticGeometry.StableMap.graphSet Jfam β c N`, for a chart
+`c` of `𝒰` with unfoldings, a rigid datum `d` of `x` in `c`
+(`SymplecticGeometry.StableMap.GraphDatum`) and a neighbourhood `N` of the graph of `d`. The two
+inclusions are `SymplecticGeometry.StableMap.graphSet_mem_nhds` and
+`SymplecticGeometry.StableMap.exists_graphSet_subset_of_mem_nhds`.
+
+## The compactness and gluing hypotheses
 
 For a family `Jfam` of almost complex structures on `M` over a topological space `P`, Gromov
 compactness says that the moduli space `SymplecticGeometry.StableMap.moduli Jfam g n β` of stable
@@ -68,6 +90,46 @@ open scoped SymplecticGeometry.StableMap.UnfoldableDatum
 namespace SymplecticGeometry
 
 namespace StableMap
+
+section GromovTopology
+
+variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ F H} [I.Boundaryless] {M P : Type}
+  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [TopologicalSpace.PseudoMetrizableSpace M] [T2Space M] [NormedAddCommGroup P]
+  [NormedSpace ℝ P] {Jfam : P → SmoothAlmostComplexStructure I M} {g n : ℕ}
+  {β : secondHomology M}
+
+open CategoryTheory in
+open scoped Topology TauCeti.ComplexManifold in
+/-- **The Gromov topology has Pardon's sets as a neighbourhood base.** Let `Jfam` be the frozen
+family of a smooth family of almost complex structures, and let `𝒰` be a family of charts of
+stable curves that covers them by charts with unfoldings and has transitions. At the class of a
+stable map `x` in the moduli space with the Gromov topology, the neighbourhood filter has as a
+basis the sets `graphSet Jfam β c N`, indexed by a number `ℓ` of extra marks, a chart `c` of
+`𝒰 ℓ` with unfoldings, a rigid datum `d` of `x` in `c`, and a neighbourhood `N` of the graph of
+`d`.
+
+[Pardon2016], Definition 9.1.3, defines the topology by such a base. There the graphs lie in
+`M` times the universal curve over the Deligne–Mumford space and are compared by Hausdorff
+distance, and no family of charts is chosen; here the universal curve is read through the chart
+`c`, and the graphs are compared in the Vietoris topology on compact subsets of `M × c.X`. -/
+theorem nhds_hasBasis_graph
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : IsUnfoldingCover 𝒰) (h𝒰' : HasTransitions 𝒰)
+    (x : StableMap Jfam g n β) :
+    (𝓝 (Groupoid.IsoClasses.mk x)).HasBasis
+      (fun i : Σ ℓ, Σ c : CurveChart g n ℓ,
+          GraphDatum x c × Set (P × TopologicalSpace.Compacts (M × c.X)) ↦
+        i.2.1 ∈ unfoldableCharts 𝒰 i.1 ∧ i.2.2.1.IsRigid ∧ i.2.2.2 ∈ 𝓝 i.2.2.1.graph)
+      (fun i ↦ graphSet Jfam β i.2.1 i.2.2.2) := by
+  refine ⟨fun U ↦ ⟨fun hU ↦ ?_, fun ⟨i, hi, hiU⟩ ↦ ?_⟩⟩
+  · obtain ⟨ℓ, c, hc, d, hd, N, hN, hNU⟩ := exists_graphSet_subset_of_mem_nhds hJ h𝒰 h𝒰' x hU
+    exact ⟨⟨ℓ, c, d, N⟩, ⟨hc, hd, hN⟩, hNU⟩
+  · exact Filter.mem_of_superset
+      (graphSet_mem_nhds h𝒰' (mem_unfoldableCharts_iff.1 hi.1).1 _ hi.2.2) hiU
+
+end GromovTopology
 
 variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H]
   {I : ModelWithCorners ℝ F H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
