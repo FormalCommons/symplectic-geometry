@@ -118,10 +118,10 @@ noncomputable def chartPoint : (Σ i, C.X i) → c.X :=
 theorem chartPoint_def : d.chartPoint = c.pointOf d.φ :=
   (rfl)
 
-/-- The point that a presentation assigns to `w` is the image of `φ w` in the fibre over `b`. -/
-theorem chartPoint_apply (w : Σ i, C.X i) :
-    d.chartPoint w = c.fibreHomeomorph d.b (Quotient.mk _ (d.φ w)) := by
-  rw [chartPoint_def, pointOf_def]
+/-- The point that a presentation assigns to `w` is the point of the total space given by its
+arrow `φ` at `w`. -/
+theorem chartPoint_apply (w : Σ i, C.X i) : d.chartPoint w = c.pointOf d.φ w := by
+  rw [chartPoint_def]
 
 /-- The points that a presentation assigns lie over its point of the base. -/
 @[simp]
@@ -156,16 +156,14 @@ theorem eq_of_chartPoint_eq {w w' : Σ i, C.X i} (hw : w ∉ flagPointSet C.data
 mark of the curve is the value at `b` of the section of the `i`-th ordered mark of the chart. -/
 theorem chartPoint_marking_point_inl (i : Fin n) :
     d.chartPoint (C.marking.point (.inl i)) = c.family.incl (c.markSection (.inl i) d.b) := by
-  rw [c.incl_markSection, chartPoint_def, pointOf_def, ← d.marking_point_inl i,
-    AuxiliaryIso.apply_inl]
+  rw [chartPoint_apply, ← d.marking_point_inl i, pointOf_point_inl]
 
 /-- The point that a presentation assigns to `w` lies in the smooth locus of the family of the
 chart exactly when `w` is not a flag point of the curve: `φ` and the homeomorphism of the glued
 curve with the fibre both match the nodes. -/
 theorem chartPoint_mem_smoothLocus_iff (w : Σ i, C.X i) :
     d.chartPoint w ∈ c.family.smoothLocus ↔ w ∉ flagPointSet C.data := by
-  rw [chartPoint_def, pointOf_def, c.fibreHomeomorph_mk_mem_smoothLocus_iff,
-    AuxiliaryIso.apply_mem_flagPointSet_iff]
+  rw [chartPoint_apply, pointOf_mem_smoothLocus_iff, AuxiliaryIso.apply_mem_flagPointSet_iff]
 
 /-! ### Rigidity -/
 
@@ -269,10 +267,10 @@ theorem chartPoint_smul (γ : c.Γ) (w : Σ i, C.X i) : (γ • d).chartPoint w 
   -- Generalize the point of the base and the arrow, which the dependent types fix.
   have key : ∀ q : Σ b', AuxiliaryIso 𝓘(ℂ) ∞ d.marking (c.fibre b').marking,
       q = ⟨γ • d.b, d.φ.trans (c.fibreIso γ d.b)⟩ →
-      (c.fibreHomeomorph q.1 (Quotient.mk _ (q.2 w)) : c.X) = γ • d.chartPoint w := by
+      c.pointOf q.2 w = γ • d.chartPoint w := by
     rintro _ rfl
-    rw [chartPoint_apply, c.smul_fibreHomeomorph, Iso.gluedCurveHomeomorph_mk,
-      AuxiliaryIso.trans_apply, AuxiliaryIso.coe_toIso]
+    rw [chartPoint_apply, pointOf_def, pointOf_def, c.smul_fibreHomeomorph,
+      Iso.gluedCurveHomeomorph_mk, AuxiliaryIso.trans_apply, AuxiliaryIso.coe_toIso]
   rw [chartPoint_apply]
   -- The marking of `γ • d` is that of `d` by definition (`marking_smul`), so its point of the
   -- base and its arrow form such a pair.
