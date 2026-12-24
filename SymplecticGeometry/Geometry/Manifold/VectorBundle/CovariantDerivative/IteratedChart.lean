@@ -113,8 +113,8 @@ It follows from `CovariantDerivative.iteratedCovariantDerivative_chart_symm_appl
 
 ## References
 
-* J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Springer GTM 176 (2018), the
-  components of tensor fields in local coordinates and frames (Chapter 2), and total covariant
+* [J. M. Lee, *Introduction to Riemannian Manifolds*][Lee2018], 2nd ed., Springer GTM 176 (2018),
+  the components of tensor fields in local coordinates and frames (Chapter 2), and total covariant
   derivatives (Chapter 4).
 -/
 
