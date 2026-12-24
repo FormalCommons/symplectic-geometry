@@ -764,10 +764,9 @@ theorem IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric
       IsConvergentRoot c₀ s ε w₀ → ∀ᶠ R in atTop, ∀ᶠ n in atTop,
         IntegrableOn (ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n))
           (ball (s n + ε n • s' n) (ε n * ε' n * R)) :=
-    fun _ _ _ _ _ _ _ _ _ _ hl hP ↦ .of_forall fun R ↦ by
-      have hκc := hl.tendsto_mul_scale_and_tendsto_add_smul hP
-      simpa using (hball hκc.2 (tendsto_nhds_of_tendsto_nhdsWithin hκc.1) 0 R).mono
-        fun _ hn ↦ hn.1
+    fun _ _ _ _ _ _ _ _ _ _ hl hP ↦ .of_forall
+      (hl.eventually_integrableOn_floerEnergyDensity_ball_of_isConvergentRoot hω hU hJt hfl hint
+        hP)
   have hdens : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
       ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
       IsBubbleLevel ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u s ε w₀ ε' s' Z v q m' a →
@@ -788,20 +787,21 @@ theorem IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric
         (.of_forall fun _ ↦ mapsTo_univ _ _) (mapsTo_univ _ _)
   -- The level hypotheses for `IsConvergentRoot c₀`, with the vanishing of the neck energy below
   -- the root.
-  refine
+  have hB : IsBubbleRootProperty ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u
+      (IsConvergentRoot c₀) :=
     { pos := fun _ _ _ hP ↦ hP.eventually_pos
       child := fun _ _ _ _ _ _ _ _ _ _ hl hP z _ ↦ hl.isConvergentRoot hP z
       loc := hloc
-      dens := hdens
+      dens := hdens }
+  refine
+    { hB with
       neck := fun s ε w₀ ε' s' Z v q m' a hl hP z hz ↦
         ⟨fun ε'' s'' Z'' v'' q'' m'' a'' hc hmη ↦ ?_⟩ }
   -- The neck between a level and a child level whose unit disc keeps the mass up to `η`.
   have hκ := (hl.tendsto_mul_scale_and_tendsto_add_smul hP).1
   have hPc := hl.isConvergentRoot hP
   -- The bounds `outer`, `annulus` and `inner` on the necks below the level at `z`.
-  have hsn := hl.isSmallNeck_of_tendstoLocallyUniformlyOn hz (hκ.eventually self_mem_nhdsWithin) hη
-    (hloc hl hP z hz) fun _ _ _ _ _ _ _ hc' ↦
-      ⟨hc'.eventually_mul_pos (hPc z).eventually_pos, hlocR hc' (hPc z), hdens hc' (hPc z)⟩
+  have hsn := hB.isSmallNeck hη hlocR hl hP hz
   -- The composed centres `σₙ = cₙ + κₙ s''ₙ` of the child tend to `c₀`, so the annuli about them
   -- of radii at most `2 ρ κₙ` eventually lie in `Ω`.
   have hAΩ : ∀ᶠ ρ in 𝓝[>] 0, ∀ᶠ n in atTop, ∀ w ∈ {w : ℂ |

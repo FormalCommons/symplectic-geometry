@@ -62,9 +62,10 @@ In the namespace `TauCeti.SmoothTwoForm`:
   without a given tree or given neck bounds;
 * `BubbleTreeSpheres.sphere_infty_eq_of_parent_eq_some` and
   `IsNondegenerate.exists_pos_forall_sphere_infty_eq_of_parent_eq_some_parametric`: in a
-  `BubbleTreeSpheres` that is `BubbleTreeLevels.IsBalanced` and whose levels are attached, such
-  as one for the property `IsConvergentRoot c₀` with a mass gap below that threshold, the sphere of
-  each level at `∞` is the sphere of its parent at the point where the level is found.
+  `BubbleTreeSpheres`, the sphere of a level at `∞` is the sphere of its parent at the point
+  where the level is found, if the parent is attached to its children there and the level keeps
+  its mass up to the gap; this holds at every level of one for the property `IsConvergentRoot c₀`
+  that is `BubbleTreeLevels.IsBalanced` with a mass gap below that threshold.
 
 ## Proof
 
@@ -90,7 +91,7 @@ eventually lie in the neighbourhood of `c₀` on which the maps are solutions
 (`Complex.eventually_forall_norm_sub_le_mem`). The tree theorem applies this at each level of
 the tree (`IsBubbleTreeWith.imp_of_imp`); the unit condition of a child tree is the condition on
 its top level. The theorem for every level instead proves the bounds of `IsSmallNeck` at the
-level, by `IsBubbleLevel.isSmallNeck_of_tendstoLocallyUniformlyOn`, as the proof of
+level, by `IsBubbleRootProperty.isSmallNeck`, as the proof of
 `IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric` does. In a balanced
 `BubbleTreeSpheres`, a level is a child level of its parent whose unit disc keeps the mass of
 its point up to `η`, by the field `unit` of `BubbleTreeLevels.IsBalanced`.
@@ -155,28 +156,27 @@ abbrev IsAttachedBubbleTree (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × ℝ
     (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → ℝ → Prop :=
   IsBubbleTreeWith ω Ks Kt J₀ e η u (IsAttachedChild ω Ks Kt J₀ e η u)
 
-/-- **The sphere of a level of a balanced family is attached to the sphere of its parent.** Let
-`T` be a `BubbleTreeSpheres` for a property `P` of the roots that is
-`BubbleTreeLevels.IsBalanced` for the mass gap `η`, and suppose that every level of `T` is attached
-to its children at each of its bubbling points (`IsAttachedChild`). Then for levels `a` and `b`
-with `T.parent a = some b`, the sphere of `a` at `∞` is the sphere of `b` at the point `T.w a` at
-which `a` is found, read in the complex coordinate.
+/-- **The sphere of a level is attached to the sphere of its parent.** Let `T` be a
+`BubbleTreeSpheres` for a property `P` of the roots, and let `a` and `b` be levels with
+`T.parent a = some b`. Suppose that `b` is attached, for the mass gap `η`, to its children at the
+point `T.w a` at which `a` is found (`IsAttachedChild`), and that the normalisation of `a` keeps
+its mass up to `η`, as the field `unit` of `BubbleTreeLevels.IsBalanced` gives. Then the sphere of
+`a` at `∞` is the sphere of `b` at `T.w a`, read in the complex coordinate.
 
-The level `a` is a child level of `b` at `T.w a`, and its unit disc keeps the mass of `T.w a` up to
-`η` by the field `unit` of `BubbleTreeLevels.IsBalanced`. -/
+The level `a` is a child level of `b` at `T.w a`, whose unit disc keeps the mass of `T.w a` up to
+`η`. -/
 theorem BubbleTreeSpheres.sphere_infty_eq_of_parent_eq_some
     {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {m η : ℝ}
-    (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m) (hT : T.IsBalanced η)
-    (hatt : ∀ i, ∀ z ∈ T.Z i, IsAttachedChild ω Ks Kt J₀ e η u (T.s i) (T.ε i) (T.ε' i) (T.s' i)
-      (T.v i) (T.m' i) z)
-    {a b : T.ι} (hab : T.parent a = some b) :
+    (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m) {a b : T.ι} (hab : T.parent a = some b)
+    (hatt : IsAttachedChild ω Ks Kt J₀ e η u (T.s b) (T.ε b) (T.ε' b) (T.s' b) (T.v b) (T.m' b)
+      (T.w a))
+    (hunit : T.mass a ≤ T.a a + η) :
     T.sphere a ∞ = T.sphere b (equivRealProdCLM.symm (T.w a)) := by
   have hl := T.isBubbleLevel a
   rw [T.s_eq_of_parent_eq_some hab, T.ε_eq_of_parent_eq_some hab] at hl
   rw [T.sphere_infty, T.sphere_coe, ContinuousLinearEquiv.apply_symm_apply]
-  refine (hatt b _ (T.mapsTo_w b hab) hl ?_).symm
-  rw [← T.mass_eq_of_parent_eq_some hab]
-  exact (hT.unit a).2
+  refine (isAttachedChild_def.1 hatt hl ?_).symm
+  rwa [← T.mass_eq_of_parent_eq_some hab]
 
 end Tree
 
@@ -544,10 +544,11 @@ attached, for the mass gap `η`, to its children at each of its bubbling points
 
 Unlike `IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric`,
 no tree and no neck bounds are given: at each level the bounds of `IsSmallNeck` come from
-`IsBubbleLevel.isSmallNeck_of_tendstoLocallyUniformlyOn`, with the fields `loc` and `dens` of the
-`IsNeckRootProperty` of `IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric`; the
-energy densities are integrable on the balls about the composed centres of the child levels since
-these balls eventually lie in `Ω`. -/
+`IsBubbleRootProperty.isSmallNeck`, for the `IsNeckRootProperty` of
+`IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric`; the energy densities are
+integrable on the balls about the composed centres of the child levels since these balls
+eventually lie in `Ω`
+(`IsBubbleLevel.eventually_integrableOn_floerEnergyDensity_ball_of_isConvergentRoot`). -/
 theorem IsNondegenerate.exists_pos_forall_isAttachedChild_parametric
     (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
     (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hC : IsCompact C)
@@ -572,18 +573,12 @@ theorem IsNondegenerate.exists_pos_forall_isAttachedChild_parametric
   have hPη := hP (J₀ := J₀) (hη.trans_le (min_le_left _ _)) hp hpC hΩ hΩD hc₀ hu hfl hint
   have hJt : ∀ᶠ n in atTop, ∀ y ∈ Ω, ∀ x, (hω.symplecticFormAt x).Tames (J (p n) y x) :=
     hpC.mono fun n hn y hy x ↦ hF.tames _ hn y (hΩD hy) x
-  have hκ := (hl.tendsto_mul_scale_and_tendsto_add_smul hr).1
-  have hPc := hl.isConvergentRoot hr z
   -- The bounds `outer`, `annulus` and `inner` on the necks below the level at `z`, with
   -- threshold `min δ₁ δ₂`. The balls about the composed centres of a child level eventually lie
   -- in `Ω`, where the energy densities are integrable.
-  have hsn := hl.isSmallNeck_of_tendstoLocallyUniformlyOn hz (hκ.eventually self_mem_nhdsWithin) hη
-    (hPη.loc hl hr z hz) fun _ _ _ _ _ _ _ hc ↦ by
-      have hκc := hc.tendsto_mul_scale_and_tendsto_add_smul hPc
-      refine ⟨hc.eventually_mul_pos hPc.eventually_pos, .of_forall fun R ↦ ?_, hPη.dens hc hPc⟩
-      simpa using (eventually_integrableOn_floerEnergyDensity_ball_add_smul_and_ae_nonneg
-        (Ks := fun n ↦ Ks (p n)) (Kt := fun n ↦ Kt (p n)) hω (hΩ.mem_nhds hc₀) hJt hfl hint hκc.2
-        (tendsto_nhds_of_tendsto_nhdsWithin hκc.1) 0 R).mono fun _ hn ↦ hn.1
+  have hsn := hPη.isSmallNeck hη (fun _ _ _ _ _ _ _ _ _ _ hc hPc ↦ .of_forall
+    (hc.eventually_integrableOn_floerEnergyDensity_ball_of_isConvergentRoot hω (hΩ.mem_nhds hc₀)
+      hJt hfl hint hPc)) hl hr hz
   exact hatt hl hr hsn (min_le_right _ _) hpC hΩ hΩD hc₀ hu hfl
 
 /-- **The spheres of a balanced family of levels with a convergent root are attached to their
@@ -613,8 +608,9 @@ theorem IsNondegenerate.exists_pos_forall_sphere_infty_eq_of_parent_eq_some_para
   obtain ⟨δ₀, hδ₀, hatt⟩ :=
     hω.exists_pos_forall_isAttachedChild_parametric (J₀ := J₀) he he_inj hC hD hF
   exact ⟨δ₀, hδ₀, fun p p₀ u Ω η c₀ s₀ ε₀ w₀ m hη hp hpC hΩ hΩD hc₀ hu hfl hint T hT a b hab ↦
-    T.sphere_infty_eq_of_parent_eq_some hT
-      (fun i ↦ hatt hη hp hpC hΩ hΩD hc₀ hu hfl hint (T.isBubbleLevel i) (T.prop i)) hab⟩
+    T.sphere_infty_eq_of_parent_eq_some hab
+      (hatt hη hp hpC hΩ hΩD hc₀ hu hfl hint (T.isBubbleLevel b) (T.prop b) _ (T.mapsTo_w b hab))
+      (hT.unit a).2⟩
 
 end TauCeti.SmoothTwoForm
 
