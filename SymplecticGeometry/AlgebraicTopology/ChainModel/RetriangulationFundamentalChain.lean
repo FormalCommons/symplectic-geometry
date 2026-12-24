@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Retriangulation
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.FundamentalChain
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
+import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 
 /-!
 # The fundamental chains of a cell for a compatible retriangulation
@@ -235,8 +236,8 @@ theorem orientationEquivSingularHomology_isoToPLCell_orientationEquiv (s : X.Idx
   have h := Iso.orientationEquivSingularHomology_orientationEquiv hr.isoToPLCell (t := s)
     (by simp) rfl rfl z
   rw [closedStratumPairHom_isoToPLCell, TopPair.singularHomologyMap_id] at h
-  simp only [TopPair.singularHomologyCongrDegreeIso_hom, TopPair.singularHomologyCongrDegreeIso_inv,
-    eqToHom_refl, ModuleCat.hom_id, LinearMap.id_apply] at h
+  simp only [TopPair.singularHomologyCongrDegreeIso_refl, Iso.refl_hom, Iso.refl_inv,
+    ModuleCat.hom_id, LinearMap.id_apply] at h
   exact h
 
 /-- **The fundamental chain for a compatible retriangulation represents the orientation class.**

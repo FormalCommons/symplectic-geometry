@@ -79,6 +79,9 @@ theorem energy_eq_integral_eval₂_of_forall_eq (hu : ContMDiff 𝓘(ℝ, ℂ) I
       ∫ y, form.eval₂ (w y) (mfderiv 𝓘(ℝ, ℝ × ℝ) I w y stdComplexLineReal)
         (mfderiv 𝓘(ℝ, ℝ × ℝ) I w y stdComplexLineImag) := by
   simp_rw [eval₂_mfderiv_eq_of_forall_eq hu huw]
+  -- Unfold: Tau Ceti's `integralTopForm_mpullback_eq_integral_eval₂` is stated with
+  -- `complexManifoldOrientation ℂ (OnePoint ℂ)` reindexed to `Fin 2`, which is
+  -- `complexCurveOrientation` by definition.
   rw [complexCurveOrientation_def, energy_eq_integralTopForm_mpullback hhol.isPseudoholomorphicAt,
     integralTopForm_mpullback_eq_integral_eval₂ hu]
   exact ((Complex.volume_preserving_equiv_real_prod.symm).integral_comp

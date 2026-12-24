@@ -105,6 +105,8 @@ as a complex curve, `complexCurveOrientation ℂ (OnePoint ℂ)`, indexed by `Fi
 theorem diffPlus_eq_orientationPreservingSubgroup_complexCurveOrientation :
     diffPlus = Diffeomorph.orientationPreservingSubgroup (n := ∞) (by simp)
       (complexCurveOrientation ℂ (OnePoint ℂ)) := by
+  -- Unfold: `diffPlus` is defined with `complexManifoldOrientation ℂ (OnePoint ℂ)`, of which
+  -- `complexCurveOrientation` is a reindexing, which does not change the preserving maps.
   rw [complexCurveOrientation_def, Diffeomorph.orientationPreservingSubgroup_reindex, diffPlus_def]
 
 /-- The almost complex structure of the complex manifold `OnePoint ℂ`, as a structure tamed by the

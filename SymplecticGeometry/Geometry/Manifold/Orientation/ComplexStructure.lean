@@ -144,11 +144,8 @@ variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensi
 theorem orientation_eq_orientationAt_complexCurveOrientation (h : finrank ℂ E = 1) (c : M)
     (b : Basis (Fin 2) ℝ (TangentSpace 𝓘(ℝ, E) c))
     (hb : b 1 = SmoothAlmostComplexStructure.ofComplexManifold E M c (b 0)) :
-    b.orientation = (complexCurveOrientation E M h).orientationAt c := by
-  rw [orientationAt_complexCurveOrientation]
-  -- The tangent plane `TangentSpace 𝓘(ℝ, E) c` is `E` itself, with its complex structure.
-  let b' : Basis (Fin 2) ℝ E := b
-  exact b'.orientation_eq_complexOrientation_of_apply_one_eq_I_smul h
+    b.orientation = (complexCurveOrientation E M h).orientationAt c :=
+  orientation_eq_orientationAt_complexCurveOrientation_of_apply_one_eq_I_smul h c b
     (hb.trans (SmoothAlmostComplexStructure.ofComplexManifold_apply_tangentSpace c (b 0)))
 
 end SymplecticGeometry

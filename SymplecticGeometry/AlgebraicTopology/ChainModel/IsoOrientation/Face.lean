@@ -101,7 +101,7 @@ theorem faceOrientationEquiv_orientationEquiv_face {u : (X.face s).Idx}
     (faceClosedStratumPairHom_comp_closedStratumPairHom e s rfl h₂))
     ((X.face s).orientationEquivSingularHomology u z)
   simp only [TopPair.singularHomologyMap_comp] at hcomp
-  simp only [TopPair.singularHomologyCongrDegreeIso_hom, eqToHom_refl, ModuleCat.hom_id,
+  simp only [TopPair.singularHomologyCongrDegreeIso_refl, Iso.refl_hom, ModuleCat.hom_id,
     LinearMap.id_apply]
   exact hcomp.symm
 
