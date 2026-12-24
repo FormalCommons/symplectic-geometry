@@ -92,12 +92,10 @@ theorem faceOrientationEquiv_orientationEquiv_face {u : (X.face s).Idx}
     orientationEquivSingularHomology_orientationEquiv e h₂ rfl ht (X.faceOrientationEquiv s u z),
     orientationEquivSingularHomology_faceOrientationEquiv]
   -- Move the change of degree of the stratum of `Y` past the inclusion of its face.
-  have hnat := ConcreteCategory.congr_hom
-    (TopPair.singularHomologyMap_comp_singularHomologyCongrDegreeIso_inv
-      (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
-      (Y.faceClosedStratumPairHom (e.idxIso s) ((e.face s).idxIso u)) ht)
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hnat
-  refine (hnat _).symm.trans (congrArg (ModuleCat.Hom.hom _) ?_)
+  refine (TopPair.singularHomologyMap_comp_singularHomologyCongrDegreeIso_inv_apply
+    (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
+    (Y.faceClosedStratumPairHom (e.idxIso s) ((e.face s).idxIso u)) ht _).symm.trans
+      (congrArg (ModuleCat.Hom.hom _) ?_)
   have hcomp := ConcreteCategory.congr_hom (congrArg
     (TopPair.singularHomologyMap · (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim u.val))
     (faceClosedStratumPairHom_comp_closedStratumPairHom e s rfl h₂))

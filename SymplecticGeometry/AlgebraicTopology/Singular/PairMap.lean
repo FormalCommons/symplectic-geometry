@@ -435,6 +435,7 @@ variable {P Q : TopPair.{w}} (g : P ⟶ Q) {m n : ℕ} (h : m = n)
 variable (P) in
 /-- The changes of degree of relative singular homology along `h : m = n` and `h' : n = k`
 compose to the change of degree along `h.trans h'`. -/
+@[simp]
 lemma singularHomologyCongrDegreeIso_trans {k : ℕ} (h' : n = k) :
     P.singularHomologyCongrDegreeIso R h ≪≫ P.singularHomologyCongrDegreeIso R h' =
       P.singularHomologyCongrDegreeIso R (h.trans h') := by
