@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Linearization
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderStructureTerm
-import Mathlib.Analysis.Calculus.Deriv.Add
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Trivialization
@@ -48,7 +47,7 @@ Read in the trivialization of the tangent bundle at `γ 0`, the difference is
 `W τ = ∂ₜ(v.u τ) - X_{H_τ}(γ τ) + S_τ (0, 1)` is the vector to which the structure is applied in
 the thickened operator. The first factors `J_τ - J_0` and `X_{H_τ} - X_{H_0}`, taken at the moving
 point `γ τ`, vanish at `τ = 0`, and their derivatives there are those of `J_τ` and `X_{H_τ}` at
-the fixed point `γ 0` (`MDifferentiableAt.hasDerivAt_sub_comp_prodMk`), by their joint smoothness
+the fixed point `γ 0` (`MDifferentiableAt.hasDerivAt_comp_prodMk_sub`), by their joint smoothness
 (`Floer.ThickenedTrajectory.Variation.contMDiffAt_inCoordinates_toEndomorphism_J_flowLine`,
 `Floer.ThickenedTrajectory.Variation.contMDiff_hamiltonianVectorField_flowLine`). The vector `W τ`
 and the structure `J_0 (γ τ)` are continuous at `τ = 0` in these coordinates
@@ -71,38 +70,6 @@ public section
 
 open AlgebraicTopology HomotopyGroup Set TauCeti TauCeti.Manifold Filter Bundle
 open scoped Manifold Topology
-
-namespace MDifferentiableAt
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-
-/-- **The derivative in the parameter of a difference of slices.** Let `Φ : ℝ × M → F` be
-differentiable at `(t₀, γ t₀)` and the curve `γ` differentiable at `t₀`. If the slice
-`τ ↦ Φ (τ, γ t₀)` has derivative `d` at `t₀`, then so does `τ ↦ Φ (τ, γ τ) - Φ (t₀, γ τ)`: the
-derivatives in the point of the two terms cancel. -/
-theorem hasDerivAt_sub_comp_prodMk {Φ : ℝ × M → F} {γ : ℝ → M} {t₀ : ℝ} {d : F}
-    (hΦ : MDifferentiableAt (𝓘(ℝ).prod I) 𝓘(ℝ, F) Φ (t₀, γ t₀))
-    (hγ : MDifferentiableAt 𝓘(ℝ) I γ t₀) (hd : HasDerivAt (fun τ ↦ Φ (τ, γ t₀)) d t₀) :
-    HasDerivAt (fun τ ↦ Φ (τ, γ τ) - Φ (t₀, γ τ)) d t₀ := by
-  have hΦ₂ : MDifferentiableAt I 𝓘(ℝ, F) (fun q ↦ Φ (t₀, q)) (γ t₀) :=
-    hΦ.comp (γ t₀) (mdifferentiableAt_const.prodMk mdifferentiableAt_id)
-  -- The two partial derivatives, as maps `ℝ →L[ℝ] F` rather than into tangent spaces, so that
-  -- the operations on them are those of `ℝ →L[ℝ] F`.
-  set Dp : ℝ →L[ℝ] F :=
-    (mfderiv 𝓘(ℝ) 𝓘(ℝ, F) (fun a ↦ Φ (a, γ t₀)) t₀).comp (mfderiv 𝓘(ℝ) 𝓘(ℝ) id t₀)
-  set Dq : ℝ →L[ℝ] F := (mfderiv I 𝓘(ℝ, F) (fun q ↦ Φ (t₀, q)) (γ t₀)).comp (mfderiv 𝓘(ℝ) I γ t₀)
-  have h₁ : HasFDerivAt (fun τ ↦ Φ (τ, γ τ)) (Dp + Dq) t₀ := hasMFDerivAt_iff_hasFDerivAt.1
-    (hΦ.hasMFDerivAt_comp_prodMk (f := id) mdifferentiableAt_id.hasMFDerivAt hγ.hasMFDerivAt)
-  have h₂ : HasFDerivAt (fun τ ↦ Φ (t₀, γ τ)) Dq t₀ :=
-    hasMFDerivAt_iff_hasFDerivAt.1 (hΦ₂.hasMFDerivAt.comp t₀ hγ.hasMFDerivAt)
-  refine ((h₁.sub h₂).congr_fderiv (add_sub_cancel_right Dp Dq)).hasDerivAt.congr_deriv ?_
-  refine (hd.hasFDerivAt.mfderiv_apply _).trans ?_
-  rw [mfderiv_id]
-  exact one_smul ℝ d
-
-end MDifferentiableAt
 
 namespace SymplecticGeometry
 
@@ -166,7 +133,7 @@ theorem hasDerivAt_trivializationAt_cylinderOperator_sub (i : Fin (x.domain.leng
       (mem_extChartAt_source _)).mdifferentiableAt (by simp)
   have hK : HasDerivAt (fun τ ↦ ΦJ (τ, γ τ) - ΦJ (0, γ τ))
       (σ.flowStructureDeriv z.1 (γ 0) (x.flowLine i 0) (deriv v.c 0 i)) 0 := by
-    refine hΦJ.hasDerivAt_sub_comp_prodMk hγ ?_
+    refine hΦJ.hasDerivAt_comp_prodMk_sub hγ ?_
     simp only [ΦJ, inCoordinates_tangentSpace_self]
     exact v.hasDerivAt_toEndomorphism_J_flowLine i z.1 (γ 0)
   -- The Hamiltonian vector field in the trivialization at `γ 0`, jointly.
@@ -176,7 +143,7 @@ theorem hasDerivAt_trivializationAt_cylinderOperator_sub (i : Fin (x.domain.leng
       (0, γ 0))).2).mdifferentiableAt (by simp)
   have hY : HasDerivAt (fun τ ↦ ΦX (τ, γ τ) - ΦX (0, γ τ))
       (σ.flowHamiltonianVectorFieldDeriv z.1 z.2 (γ 0) (x.flowLine i 0) (deriv v.c 0 i)) 0 := by
-    refine hΦX.hasDerivAt_sub_comp_prodMk hγ ?_
+    refine hΦX.hasDerivAt_comp_prodMk_sub hγ ?_
     simp only [ΦX, e, TangentBundle.trivializationAt_apply_self_snd]
     exact v.hasDerivAt_hamiltonianVectorField_flowLine i z.1 z.2 (γ 0)
   -- The vector to which the structure is applied, and the sum of the regular terms.
