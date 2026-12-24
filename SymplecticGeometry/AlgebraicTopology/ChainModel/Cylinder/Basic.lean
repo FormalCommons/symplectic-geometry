@@ -74,6 +74,9 @@ barycentric coordinates of `x`.
   `SymplecticGeometry.PLCell.continuous_cylinderAtOne`: the two ends are continuous.
 * `SymplecticGeometry.PLCell.cylinder_stratum_cylinderAtZero`,
   `SymplecticGeometry.PLCell.cylinder_stratum_cylinderAtOne`: the strata that the two ends meet.
+* `SymplecticGeometry.PLCell.fst_eqToHom_cylinder_apply`,
+  `SymplecticGeometry.PLCell.snd_eqToHom_cylinder_apply`: the isomorphism `eqToHom` between the
+  cylinders on equal cells, on points.
 
 ## References
 
@@ -788,6 +791,22 @@ example (σ : Face X.triangulation.K) :
     X.cylinder.subcomplex (atOne σ : X.CylinderIdx) =
       (PreAbstractSimplicialComplex.simplex σ.val).map fun a => toLex (a, (1 : Fin 2)) := by
   simp
+
+/-! ### Cylinders on equal cells -/
+
+/-- The isomorphism `eqToHom` between the cylinders on equal cells acts on the first coordinate
+as `eqToHom` between the cells. -/
+theorem fst_eqToHom_cylinder_apply {Y : PLCell.{u}} (h : X = Y) (p : X.cylinder) :
+    (CategoryTheory.eqToHom (congrArg cylinder h) p).1 = CategoryTheory.eqToHom h p.1 := by
+  subst h
+  rw [CategoryTheory.eqToHom_refl, CategoryTheory.eqToHom_refl, CategoryTheory.id_apply,
+    CategoryTheory.id_apply]
+
+/-- The isomorphism `eqToHom` between the cylinders on equal cells keeps the second coordinate. -/
+theorem snd_eqToHom_cylinder_apply {Y : PLCell.{u}} (h : X = Y) (p : X.cylinder) :
+    (CategoryTheory.eqToHom (congrArg cylinder h) p).2 = p.2 := by
+  subst h
+  rw [CategoryTheory.eqToHom_refl, CategoryTheory.id_apply]
 
 /-! ### The inclusions of the two ends -/
 

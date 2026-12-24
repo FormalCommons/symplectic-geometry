@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoFace
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StdSimplex
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoVertex
 import SymplecticGeometry.Data.Finset.Preimage
+import SymplecticGeometry.Data.Finset.Sort
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
 
 /-!
@@ -118,6 +119,12 @@ theorem weights_eqToHom_simplex_apply {m k : ℕ} (h : m = k) (x : simplex.{u} m
         ⟨Fin.cast (by rw [h]) i.down⟩ := by
   subst h
   rw [eqToHom_refl, id_apply, Fin.cast_eq_self]
+
+/-- The barycentric coordinates of a point of the standard `m`-simplex, for its triangulation,
+are its weights. -/
+theorem coe_simplex_triangulation_e_symm_apply {m : ℕ} (y : simplex.{u} m) :
+    ((simplex.{u} m).triangulation.e.symm y).val = Convexity.StdSimplex.weights y :=
+  OrderedTriangulation.coe_stdSimplex_e_symm_apply y
 
 /-- The isomorphism `eqToHom` between standard simplices of equal dimensions, followed by a
 push-forward of the weights along `f`, is the push-forward along `f` read through the cast of
@@ -490,20 +497,15 @@ theorem simplexEnum_simplexEnum_of_simplexFaceIso_idxIso_eq (V : (simplex.{u} n)
     simplexEnum V (simplexEnum U
         ⟨Fin.cast (by rw [← hU, card_coe_simplexFaceIso_idxIso_apply]) i.down⟩) =
       simplexEnum W.val i := by
-  subst hU
-  -- The composite is increasing with values in `W`, so it is the enumeration of `W`.
-  have hc : W.val.val.card - 1 + 1 = ((simplexFaceIso n V).idxIso W).val.card - 1 + 1 := by
-    rw [card_coe_simplexFaceIso_idxIso_apply]
-  have h := simplexEnum_unique W.val
-    (f := fun j =>
-      simplexEnum V (simplexEnum ((simplexFaceIso n V).idxIso W) ⟨Fin.cast hc j.down⟩))
-    (fun j => by
-      have hj := simplexEnum_mem ((simplexFaceIso n V).idxIso W) ⟨Fin.cast hc j.down⟩
-      exact Finset.mem_preimage.mp
-        ((congrArg (_ ∈ ·) (coe_simplexFaceIso_idxIso_apply V W)).mp hj))
-    ((simplexEnum V).strictMono.comp ((simplexEnum _).strictMono.comp
-      fun _ _ hij => Fin.cast_strictMono hc hij))
-  exact congrFun h i
+  have hW : W.val.val = U.val.map (simplexEnum V).toEmbedding := by
+    rw [← coe_coe_simplexFaceIso_idxIso_symm_apply, ← hU, OrderIso.symm_apply_apply]
+  rw [simplexEnum_apply W.val]
+  simp only [hW]
+  rw [Finset.orderEmbOfFin_map_of_strictMonoOn fun _ _ _ _ h => (simplexEnum V).strictMono h,
+    simplexEnum_apply U, RelEmbedding.coe_toEmbedding]
+  -- The two sides differ only by casts of the position between equal lengths, which keep its
+  -- value.
+  rfl
 
 /-- The identifications of the faces of standard simplices with standard simplices are compatible
 with faces of faces: for `W ⊆ V`, the face at `W` of the isomorphism `simplexFaceIso n V`,
@@ -565,16 +567,13 @@ theorem simplex_e_symm_simplexFaceIso_val (V : (simplex.{u} n).Idx)
     ((simplex.{u} (V.val.card - 1)).triangulation.e.symm (simplexFaceIso n V x)).val =
       Finsupp.mapDomain (simplexFaceVertexIso V).toEquiv.toEmbedding
         (((simplex.{u} n).face V).triangulation.e.symm x).val := by
-  -- The triangulation of `simplex m` is `OrderedTriangulation.stdSimplex` by definition.
-  have he (m : ℕ) (y : simplex.{u} m) :
-      ((simplex.{u} m).triangulation.e.symm y).val = Convexity.StdSimplex.weights y :=
-    OrderedTriangulation.coe_stdSimplex_e_symm_apply y
   ext i
   obtain ⟨w, rfl⟩ := (simplexFaceVertexIso V).toEquiv.surjective i
   rw [Equiv.coe_toEmbedding, Finsupp.mapDomain_apply_of_injective
       (simplexFaceVertexIso V).toEquiv.injective,
     ← Finsupp.mapDomain_apply_of_injective ((simplex.{u} n).faceVertexEmb V).injective,
-    face_e_symm_val, he, he, weights_simplexFaceIso_apply, OrderIso.coe_toEquiv,
+    face_e_symm_val, coe_simplex_triangulation_e_symm_apply,
+    coe_simplex_triangulation_e_symm_apply, weights_simplexFaceIso_apply, OrderIso.coe_toEquiv,
     simplexEnum_simplexFaceVertexIso]
 
 /-- The vertex of the face of the standard simplex at `V` whose position in the increasing

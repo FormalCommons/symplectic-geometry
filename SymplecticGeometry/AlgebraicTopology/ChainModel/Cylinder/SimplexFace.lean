@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtZero
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceInterval
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Simplex
+import SymplecticGeometry.Data.Finset.Sort
 
 /-!
 # The faces of the cylinder on a standard simplex, and their faces
@@ -310,8 +311,8 @@ theorem cylinderFaceIntervalSimplexIso_face_comp_interval
       comp_apply, weights_fst_cylinderFaceIntervalSimplexIso_apply, eqToHom_face_apply_coe ht,
       faceFaceIso_apply_coe]
     exact congrArg _ (simplexEnum_simplexEnum_of_simplexFaceIso_idxIso_eq V W rfl i)
-  · rw [comp_apply, comp_apply, comp_apply, snd_eqToHom_cylinder_simplex_apply
-        (congrArg (· - 1) (card_coe_simplexFaceIso_idxIso_apply V W)),
+  · rw [comp_apply, comp_apply, comp_apply, snd_eqToHom_cylinder_apply
+        (congrArg simplex.{u} (congrArg (· - 1) (card_coe_simplexFaceIso_idxIso_apply V W))),
       snd_cylinderFaceIntervalSimplexIso_apply,
       eqToHom_face_apply_coe (cylinderFaceIntervalSimplexIso_idxIso_interval ht),
       Iso.face_apply_coe,
@@ -379,24 +380,17 @@ theorem cylinderFaceIntervalSimplexIso_face_comp_atOne
     weights_cylinderFaceAtOneSimplexIso_apply, eqToHom_face_apply_coe hρ, Iso.face_apply_coe,
     comp_apply, comp_apply, weights_cylinderFaceAtOneSimplexIso_apply, eqToHom_face_apply_coe ht,
     faceFaceIso_apply_coe]
-  -- The triangulation of a standard simplex reads a point through its weights.
-  have he (m : ℕ) (y : simplex.{u} m) :
-      ((simplex.{u} m).triangulation.e.symm y).val = Convexity.StdSimplex.weights y :=
-    OrderedTriangulation.coe_stdSimplex_e_symm_apply y
-  rw [he, he, weights_fst_cylinderFaceIntervalSimplexIso_apply]
-  -- The enumeration of `ρ`, read through the enumeration of `V`, is increasing with values in
-  -- `τ`, so it is the enumeration of `τ`, up to the cast.
-  have hc : τ.val.card - 1 + 1 = ρ.val.card - 1 + 1 := by
-    rw [card_of_cylinderFaceIntervalSimplexIso_idxIso_eq_atOne ht hρ]
-  have h := Finset.orderEmbOfFin_unique (card_face_simplex_eq τ)
-    (f := fun j => simplexEnum V (ρ.val.orderEmbOfFin (card_face_simplex_eq ρ) (Fin.cast hc j)))
-    (fun j => by
-      refine (congrArg (_ ∈ ·)
-        (map_simplexEnum_of_cylinderFaceIntervalSimplexIso_idxIso_eq_atOne ht hρ)).mp ?_
-      exact Finset.mem_map_of_mem _ (Finset.orderEmbOfFin_mem _ _ _))
-    fun _ _ hab => (simplexEnum V).strictMono
-      ((ρ.val.orderEmbOfFin _).strictMono (Fin.cast_strictMono hc hab))
-  rw [← h]
+  rw [coe_simplex_triangulation_e_symm_apply, coe_simplex_triangulation_e_symm_apply,
+    weights_fst_cylinderFaceIntervalSimplexIso_apply]
+  obtain ⟨τ, hτ⟩ := τ
+  have hm : ρ.val.map (simplexEnum V).toEmbedding = τ :=
+    map_simplexEnum_of_cylinderFaceIntervalSimplexIso_idxIso_eq_atOne ht hρ
+  subst hm
+  rw [Finset.orderEmbOfFin_map_of_strictMonoOn fun _ _ _ _ h => (simplexEnum V).strictMono h,
+    RelEmbedding.coe_toEmbedding]
+  -- The two sides differ only by casts of the position between equal lengths, which keep its
+  -- value.
+  rfl
 
 /-! `simp` computes the weights of the images of points under `cylinderFaceAtZeroSimplexIso V` and
 `cylinderFaceIntervalSimplexIso V`, and the second coordinate of the latter. -/
