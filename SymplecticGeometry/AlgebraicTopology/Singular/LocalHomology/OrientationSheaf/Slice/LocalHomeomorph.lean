@@ -741,7 +741,7 @@ theorem
   rw [orientationSheafPullbackIsoOfIsLocalHomeomorph_comp k I'' I' I' φ (f.restrictPreimage C) hφ
     (hf.restrictPreimage C)]
   simp only [Iso.trans_hom, Iso.symm_hom, Iso.app_hom, Functor.mapIso_hom]
-  rw [NatTrans.naturality_assoc, Functor.comp_map, ← Functor.map_comp_assoc,
+  rw [TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc, ← Functor.map_comp_assoc,
     pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph h k
       hf h']
   simp only [Functor.map_comp, Category.assoc]
@@ -763,7 +763,7 @@ theorem
   -- what is left is a coherence of the identifications of pullbacks, by naturality and by
   -- `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp` for `C'' → C' → C → T` and `C'' → C' → T' → T`
   simp only [Functor.map_comp]
-  rw [NatTrans.naturality, Functor.comp_map]
+  rw [TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality]
   simp only [← Category.assoc]
   congr 1
   simp only [Category.assoc]
@@ -1010,7 +1010,7 @@ theorem pullback_map_sliceOrientationSheafIso_comp_of_interior_eq
   rw [TopCat.Sheaf.pullbackSheafComposeIso_hom_naturality]
   simp only [← Functor.map_comp]
   congr 1
-  rw [← NatTrans.naturality_assoc, Iso.hom_inv_id_app, Category.comp_id, Functor.comp_map]
+  rw [TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality, Iso.hom_inv_id_app_assoc]
 
 end IsNormalCoordinate
 
