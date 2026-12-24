@@ -8,8 +8,10 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.UnitaryLoopFrame.Basic
 public import TauCeti.Analysis.ODE.FrameTrivialization
 public import TauCeti.Geometry.Manifold.Flow.TimeDependent.Linearized
+public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 import SymplecticGeometry.Geometry.Manifold.Flow.LinearizedFlowAlong
+import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization.UnitaryFrame
 import TauCeti.Geometry.Symplectic.FrameTrivialization
 import TauCeti.Geometry.Symplectic.Hamiltonian.LinearizedFlow
 
@@ -34,6 +36,12 @@ derivative `P` of the return map (`TauCeti.linearizedFlowAlong_add_period_apply`
 Ceti's `TauCeti.SymplecticForm.exists_loop_eq_trivializedCoeff_of_comp` applies. The return map of
 `T` is then computed by Tau Ceti's `TauCeti.dysonSeriesLeft_trivializedCoeff_apply`.
 
+That `T` is the loop of the stationary operator is Tau Ceti's
+`floerLinearization_mfderiv_timeDependentFlowOf_comp_apply_eq_stationaryJetCoeff` (in the
+namespace `TauCeti.SmoothTwoForm`), applied to the constant maps into `F`: the covariant
+linearization at the stationary cylinder over `γ`, applied to `(s, t) ↦ ψ t a`, is
+`ψ t (-(i • T_t a))` (`IsUnitaryLoopFrame.floerLinearization_eq_trivializedCoeff`).
+
 ## Main results
 
 * `SymplecticGeometry.IsUnitaryLoopFrame.exists_loop_eq_trivializedCoeff`: the trivialized
@@ -41,6 +49,9 @@ Ceti's `TauCeti.SymplecticForm.exists_loop_eq_trivializedCoeff_of_comp` applies.
   linearized flow, is a `C¹` loop on the circle, infinitesimally symplectic for `Im ⟪·, ·⟫`, whose
   return map is conjugate by the frame at time `0` to the derivative of the return map of the
   orbit.
+* `SymplecticGeometry.IsUnitaryLoopFrame.floerLinearization_eq_trivializedCoeff`: the covariant
+  linearization at the stationary cylinder over the orbit, applied to the frame on a fixed vector
+  `a`, is the frame applied to `-(i • T_t a)`, the term of order zero of `∂ₛ + i (∂ₜ - T_t)`.
 
 ## References
 
@@ -153,6 +164,61 @@ theorem exists_loop_eq_trivializedCoeff (hψ : IsUnitaryLoopFrame ω J γ ψ)
   rw [(hΨi 1).self_apply_inverse] at h2
   rw [hΨ0] at h1 h2 ⊢
   exact h1.trans (h2.symm.trans (linearizedFlowAlong_apply hX hγ 1 (ψ 0 v)))
+
+/-- **The linearization at the stationary cylinder over an orbit, in a loop of unitary frames.**
+Let `γ` be a solution of the Hamiltonian vector fields `X_{G_t}` of `ω`, jointly `C²` in the time
+and the point, and `ψ` a loop of unitary frames along `γ` for `J`, written relative to the
+linearized flow `Φ_γ(t) = dφ_{0,t}(γ 0)` as `ψ t = Φ_γ(t) ∘ Ψ t`. For a torsion-free connection,
+the covariant linearization of the Floer operator for the structure `J`, `Ks = 0` and `Kt = G_t`,
+at the stationary cylinder `(s, t) ↦ γ t`, applied to the field `(s, t) ↦ ψ t a`, is
+`ψ t (-(i • T_t a))`, for the trivialized coefficient `T_t = -Ψ_t⁻¹ Ψ'_t`: the field `a` is
+constant, so only the term of order zero of `∂ₛ + i (∂ₜ - T_t)` is left. -/
+theorem floerLinearization_eq_trivializedCoeff (hψ : IsUnitaryLoopFrame ω J γ ψ)
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) (htor : cov.IsTorsionFree)
+    {G : ℝ → M → ℝ}
+    (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
+      (fun p : ℝ × M ↦ (⟨p.2, ω.hamiltonianVectorField (G p.1) p.2⟩ : TangentBundle I M)))
+    (hXs : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 2
+      (fun p : ℝ × M ↦ (⟨p.2, ω.hamiltonianVectorField (G p.1) p.2⟩ : TangentBundle I M)))
+    (hγ : ∀ u, HasMFDerivAt 𝓘(ℝ, ℝ) I γ u
+      ((1 : ℝ →L[ℝ] ℝ).smulRight (ω.hamiltonianVectorField (G u) (γ u))))
+    (z : ℝ × ℝ) (a : F) :
+    ω.floerLinearization cov (fun _ y ↦ J.toEndomorphism y) (fun _ _ ↦ 0) (fun w ↦ G w.2)
+        (fun w ↦ γ w.2) (fun w ↦ ψ w.2 a) z =
+      ψ z.2 (-(Complex.I • trivializedCoeff (fun t ↦
+        ((linearizedFlowAlong (X := fun u ↦ ω.hamiltonianVectorField (G u)) hX hγ
+          t).symm.toContinuousLinearMap ∘L ψ t : F →L[ℝ] E)) 0 z.2 a)) := by
+  have : FiniteDimensional ℝ F :=
+    (hψ.isInvertible 0).toContinuousLinearEquiv.symm.toLinearEquiv.finiteDimensional
+  have : FiniteDimensional ℂ F := Module.Finite.of_restrictScalars_finite ℝ ℂ F
+  set Ψ : ℝ → F →L[ℝ] E :=
+    fun t ↦ (linearizedFlowAlong hX hγ t).symm.toContinuousLinearMap ∘L ψ t
+  have hΨv (t : ℝ) (v : F) : mfderiv I I
+      (timeDependentFlowOf (fun u ↦ ω.hamiltonianVectorField (G u)) 0 t) (γ 0) (Ψ t v) = ψ t v := by
+    rw [← linearizedFlowAlong_apply hX hγ t (Ψ t v)]
+    exact (linearizedFlowAlong hX hγ t).apply_symm_apply (ψ t v)
+  have hγt (t : ℝ) :
+      timeDependentFlowOf (fun u ↦ ω.hamiltonianVectorField (G u)) 0 t (γ 0) = γ t :=
+    timeDependentFlowOf_eq_of_forall_hasMFDerivAt hX hγ 0 t
+  have hΨ : ContDiff ℝ 1 Ψ := contDiff_linearizedFlowAlong_symm_comp hX hγ (m := 1) (n := 2)
+    le_rfl hXs fun v ↦ (hψ.contMDiff v).of_le (by simp)
+  have hΨi (t : ℝ) : (Ψ t).IsInvertible :=
+    ContinuousLinearMap.isInvertible_equiv_comp.2 (hψ.isInvertible t)
+  have key :=
+    SmoothTwoForm.floerLinearization_mfderiv_timeDependentFlowOf_comp_apply_eq_stationaryJetCoeff
+      ω cov htor (fun _ y ↦ J.toEndomorphism y) hXs (s₀ := 0) (Ψ := Ψ) (ζ := fun _ ↦ a)
+      (mem_timeDependentFlowDomain_of_forall_hasMFDerivAt hγ 0 z.2)
+      (hΨ.differentiable one_ne_zero z.2) (hΨi z.2)
+      (fun v ↦ by rw [hΨv, hΨv, hγt]; exact (hψ.apply_I_smul z.2 v).symm)
+      (differentiableAt_const a) (differentiableAt_const a)
+  have hu : (fun w : ℝ × ℝ ↦
+      timeDependentFlowOf (fun u ↦ ω.hamiltonianVectorField (G u)) 0 w.2 (γ 0)) = fun w ↦ γ w.2 :=
+    funext fun w ↦ hγt w.2
+  simp only [hΨv, deriv_const, Floer.stationaryJetCoeff_apply,
+    AlmostComplexStructure.ofComplexModule_apply, zero_add, zero_sub, smul_neg] at key
+  rw [hu] at key
+  rw [Pi.zero_def]
+  exact key
 
 end IsUnitaryLoopFrame
 
