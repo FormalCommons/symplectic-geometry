@@ -84,7 +84,9 @@ As in `Trajectory/AttachTree/Basic.lean`, in `simp` normal form a point sent by
 under `attachTreesInlMap` or `attachTreesInrMap`: `coe_attachTreesInlPunctured` and
 `coe_attachTreesInrPunctured` are simp lemmas. The simp lemmas
 `attachTreesInlMap_mem_punctured_iff` and `attachTreesInrMap_mem_punctured` then say when such an
-image lies in the punctured domain of the attached domain.
+image lies in the punctured domain of the attached domain. Likewise the simp lemma
+`range_attachTreesInrPunctured` turns membership in the range of `attachTreesInrPunctured` into
+membership of the underlying point in the range of `attachTreesInrMap`.
 
 ## References
 
@@ -603,6 +605,7 @@ theorem coe_attachTreesInrPunctured (a : Fin n) (b : GluedCurve (T a).data) :
 
 /-- The image of the glued curve of `T a` in the punctured domain is the preimage of the image of
 `attachTreesInrMap`. -/
+@[simp]
 theorem range_attachTreesInrPunctured (a : Fin n) :
     range (D.attachTreesInrPunctured P T a) =
       Subtype.val ⁻¹' range (D.attachTreesInrMap P T a) :=
