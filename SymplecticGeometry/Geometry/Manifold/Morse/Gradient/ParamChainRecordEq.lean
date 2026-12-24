@@ -13,11 +13,12 @@ import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Unique
 /-!
 # The gluing through several boxes: chains with the same record
 
-Let `c` and `c'` be chains of `SymplecticGeometry.BoxChainData.pieceChains` through `n + 1` boxes
-that run along broken trajectories between the same ends (`BoxChainData.RunsAlongBroken`, with the
-same flags `bs`, `be` and the same points `xs`, `ye`), and put `xs' = cond bs (D.c 1) xs` and
-`ye' = cond be (D.c (n + 1)) ye`. Their points `BoxChainData.chainLevelPoints` on levels `lv`
-strictly between `f ye'` and `f xs'` record broken trajectories from `xs'` to `ye'`
+Let `c` and `c'` be chains through `n + 1` boxes that follow the flow
+(`SymplecticGeometry.BoxChainData.FollowsFlow`) and run along broken trajectories between the same
+ends (`BoxChainData.RunsAlongBroken`, with the same flags `bs`, `be` and the same points `xs`,
+`ye`), and put `xs' = cond bs (D.c 1) xs` and `ye' = cond be (D.c (n + 1)) ye`. Their points
+`BoxChainData.chainLevelPoints` on levels `lv` strictly between `f ye'` and `f xs'` record broken
+trajectories from `xs'` to `ye'`
 (`BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_runsAlongBroken`). This file shows
 that when the two records agree, on levels that are dense in `Ioo (f ye') (f xs')` and none of
 which is a critical value of `f`, the two chains run along the same broken trajectory, and they
@@ -91,7 +92,7 @@ variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (D : BoxChainData g hf) {n 
   {lv : ι → ℝ}
 
 /-- **Two chains with the same record run along the same broken trajectory.** Let `c` and `c'`
-be chains through `n + 1` boxes along any piece sets (`BoxChainData.pieceChains`), whose boxes sit
+be chains through `n + 1` boxes that follow the flow (`BoxChainData.FollowsFlow`), whose boxes sit
 at critical points, and which run along broken trajectories between the same ends
 (`BoxChainData.RunsAlongBroken` with the same `bs`, `be`, `xs`, `ye`): `xs' = D.c 1` if `bs` and
 `xs' = xs` otherwise, and `ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise. Let the levels of
@@ -102,9 +103,7 @@ the same orbits, such that `x` and `z` form a broken trajectory along the orbits
 `D.replaceEnds bs be c`, and `x` and `z'` one along the orbits of `D.replaceEnds bs be c'`, with
 the properties that `BoxChainData.exists_brokenTrajectory_chainOrbits` gives. -/
 theorem exists_brokenTrajectory_orbit_eq_of_chainLevelPoints_eq (hΦ : D.ReadsFlow)
-    {P P' : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)} {I I' : Set ℝ}
-    {c c' : Chains M (n + 1)} (hc : c ∈ D.pieceChains P I (n + 1))
-    (hc' : c' ∈ D.pieceChains P' I' (n + 1))
+    {c c' : Chains M (n + 1)} (hT : D.FollowsFlow c) (hT' : D.FollowsFlow c')
     (hcrit : ∀ j : Fin (n + 1), D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
     {bs be : Bool} {xs ye : M} (hrun : D.RunsAlongBroken c bs be xs ye)
     (hrun' : D.RunsAlongBroken c' bs be xs ye)
@@ -131,8 +130,6 @@ theorem exists_brokenTrajectory_orbit_eq_of_chainLevelPoints_eq (hΦ : D.ReadsFl
       ∀ j, (negGradientFlow g hf).orbit (z j) = (negGradientFlow g hf).orbit (z' j) := by
   have hstrict := fun y ↦ strictAnti_negGradientFlow (x := y) g hf
   -- The broken trajectories along the orbits of the two chains with replaced ends.
-  have hT := D.followsFlow_of_mem_pieceChains hc
-  have hT' := D.followsFlow_of_mem_pieceChains hc'
   obtain ⟨k, x, z, hx0, hxl, hxc, hxne, hz, hzc, hcov⟩ :=
     D.exists_brokenTrajectory_chainOrbits (hrun.replaceEnds_spec hΦ hT hcrit)
   obtain ⟨k', x', z', hx0', hxl', hxc', hxne', hz', hzc', hcov'⟩ :=
@@ -159,7 +156,7 @@ theorem exists_brokenTrajectory_orbit_eq_of_chainLevelPoints_eq (hΦ : D.ReadsFl
       hxc' hxne' hz' hw'⟩
 
 /-- **Two chains with the same record break at the same boxes.** Let `c` and `c'` be chains
-through `n + 1` boxes along any piece sets (`BoxChainData.pieceChains`), whose boxes sit at
+through `n + 1` boxes that follow the flow (`BoxChainData.FollowsFlow`), whose boxes sit at
 critical points, and which run along broken trajectories between the same ends
 (`BoxChainData.RunsAlongBroken` with the same `bs`, `be`, `xs`, `ye`): `xs' = D.c 1` if `bs` and
 `xs' = xs` otherwise, and `ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise. Let the values
@@ -169,9 +166,7 @@ critical points, and which run along broken trajectories between the same ends
 of `c` and of `c'` on these levels are the same, then the box parameter of `c` at a box `i` is `0`
 if and only if that of `c'` is. -/
 theorem param_eq_zero_iff_of_chainLevelPoints_eq (hΦ : D.ReadsFlow)
-    {P P' : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)} {I I' : Set ℝ}
-    {c c' : Chains M (n + 1)} (hc : c ∈ D.pieceChains P I (n + 1))
-    (hc' : c' ∈ D.pieceChains P' I' (n + 1))
+    {c c' : Chains M (n + 1)} (hT : D.FollowsFlow c) (hT' : D.FollowsFlow c')
     (hcrit : ∀ j : Fin (n + 1), D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
     {bs be : Bool} {xs ye : M} (hrun : D.RunsAlongBroken c bs be xs ye)
     (hrun' : D.RunsAlongBroken c' bs be xs ye)
@@ -187,14 +182,13 @@ theorem param_eq_zero_iff_of_chainLevelPoints_eq (hΦ : D.ReadsFlow)
     (i : Fin (n + 1)) :
     c.2.1 i = 0 ↔ c'.2.1 i = 0 := by
   obtain ⟨k, x, z, z', hx0, hxl, -, hxne, ⟨hz, hzc, hcov⟩, ⟨hz', hzc', hcov'⟩, -⟩ :=
-    D.exists_brokenTrajectory_orbit_eq_of_chainLevelPoints_eq hΦ hc hc' hcrit hrun hrun' hlv
+    D.exists_brokenTrajectory_orbit_eq_of_chainLevelPoints_eq hΦ hT hT' hcrit hrun hrun' hlv
       hdense heq
   -- Both chains have the rest points `xs'`, `ye'` and the critical points of their boxes of
   -- parameter `0`, which are those of the common broken trajectory.
-  have hr := (D.range_eq_of_brokenTrajectory_replaceEnds hΦ (D.followsFlow_of_mem_pieceChains hc)
-    hcrit hrun hx0 hxl hxne hz hzc hcov).symm.trans
-    (D.range_eq_of_brokenTrajectory_replaceEnds hΦ (D.followsFlow_of_mem_pieceChains hc') hcrit
-      hrun' hx0 hxl hxne hz' hzc' hcov')
+  have hr := (D.range_eq_of_brokenTrajectory_replaceEnds hΦ hT hcrit hrun hx0 hxl hxne hz hzc
+    hcov).symm.trans
+    (D.range_eq_of_brokenTrajectory_replaceEnds hΦ hT' hcrit hrun' hx0 hxl hxne hz' hzc' hcov')
   have hinj : ∀ {i j : Fin (n + 1)}, D.c (i + 1) = D.c (j + 1) → i = j := fun h ↦
     hanti.injective (congrArg f h)
   -- A box of parameter `0` of one chain is one of the other: its critical point is not an end of
@@ -414,7 +408,7 @@ theorem exists_negGradientFlow_eq_of_orbit_eq (hΦ : D.ReadsFlow)
   rw [← φ.map_neg_apply_map (D.T 0) c'.1, h0, φ.map_neg_apply_map]
 
 /-- **Two chains with the same record run along the same orbits, piece by piece.** Let `c` and
-`c'` be chains through `n + 1` boxes along any piece sets (`BoxChainData.pieceChains`), whose boxes
+`c'` be chains through `n + 1` boxes that follow the flow (`BoxChainData.FollowsFlow`), whose boxes
 sit at critical points, and which run along broken trajectories between the same ends
 (`BoxChainData.RunsAlongBroken` with the same `bs`, `be`, `xs`, `ye`): `xs' = D.c 1` if `bs` and
 `xs' = xs` otherwise, and `ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise. Let the values
@@ -426,9 +420,7 @@ of `c` and of `c'` on these levels are the same, then there are times `t` that m
 box `j` by `t j`, except into box `0` if `bs`, the exit point from box `j` by `t (j + 1)`, except
 from the last box if `be`, and the first point by `t 0` if `bs` is false. -/
 theorem exists_negGradientFlow_eq_of_chainLevelPoints_eq (hΦ : D.ReadsFlow)
-    {P P' : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)} {I I' : Set ℝ}
-    {c c' : Chains M (n + 1)} (hc : c ∈ D.pieceChains P I (n + 1))
-    (hc' : c' ∈ D.pieceChains P' I' (n + 1))
+    {c c' : Chains M (n + 1)} (hT : D.FollowsFlow c) (hT' : D.FollowsFlow c')
     (hcrit : ∀ j : Fin (n + 1), D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
     {bs be : Bool} {xs ye : M} (hrun : D.RunsAlongBroken c bs be xs ye)
     (hrun' : D.RunsAlongBroken c' bs be xs ye)
@@ -447,11 +439,10 @@ theorem exists_negGradientFlow_eq_of_chainLevelPoints_eq (hΦ : D.ReadsFlow)
       ∀ j : Fin (n + 1), ¬(be = true ∧ j = Fin.last n) →
         (c'.2.2 j).2 = negGradientFlow g hf (t (j + 1)) (c.2.2 j).2 := by
   obtain ⟨k, x, z, z', -, -, -, hxne, ⟨hz, -, hcov⟩, ⟨hz', -, hcov'⟩, horb⟩ :=
-    D.exists_brokenTrajectory_orbit_eq_of_chainLevelPoints_eq hΦ hc hc' hcrit hrun hrun' hlv
+    D.exists_brokenTrajectory_orbit_eq_of_chainLevelPoints_eq hΦ hT hT' hcrit hrun hrun' hlv
       hdense heq
-  exact D.exists_negGradientFlow_eq_of_orbit_eq hΦ (D.followsFlow_of_mem_pieceChains hc)
-    (D.followsFlow_of_mem_pieceChains hc') hrun hrun'
-    (D.param_eq_zero_iff_of_chainLevelPoints_eq hΦ hc hc' hcrit hrun hrun' hanti hxs hye hlv
+  exact D.exists_negGradientFlow_eq_of_orbit_eq hΦ hT hT' hrun hrun'
+    (D.param_eq_zero_iff_of_chainLevelPoints_eq hΦ hT hT' hcrit hrun hrun' hanti hxs hye hlv
       hdense heq) hxne hz hcov hz' hcov' horb
 
 section GluingTower
@@ -501,8 +492,10 @@ theorem IsGluingTower.param_eq_zero_iff_of_chainLevelPoints_eq
     (e q : Chains M (n + 1)).2.1 i = 0 ↔ (e q' : Chains M (n + 1)).2.1 i = 0 :=
   BoxChainData.param_eq_zero_iff_of_chainLevelPoints_eq
     ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf) (hΦ.of_le ht.r_le)
-    (ht.mem_paramChains_of_isBrokenEndChainsChart he q)
-    (ht.mem_paramChains_of_isBrokenEndChainsChart he q') (fun j ↦ hcrit j (by omega))
+    (BoxChainData.followsFlow_of_mem_pieceChains _
+      (ht.mem_paramChains_of_isBrokenEndChainsChart he q))
+    (BoxChainData.followsFlow_of_mem_pieceChains _
+      (ht.mem_paramChains_of_isBrokenEndChainsChart he q')) (fun j ↦ hcrit j (by omega))
     (he.runsAlongBroken ht.isGluingChart.le_one q) (he.runsAlongBroken ht.isGluingChart.le_one q')
     hanti hxs hye hlv hdense
     ((D.chainLevelPoints_eq_of_c_eq (D' := { D with ρ₀ := ρ₀, r := r, T := T }) rfl _ _ _ _).trans
@@ -555,8 +548,10 @@ theorem IsGluingTower.exists_negGradientFlow_eq_of_chainLevelPoints_eq
           negGradientFlow g hf (t (j + 1)) ((e q : Chains M (n + 1)).2.2 j).2 :=
   BoxChainData.exists_negGradientFlow_eq_of_chainLevelPoints_eq
     ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf) (hΦ.of_le ht.r_le)
-    (ht.mem_paramChains_of_isBrokenEndChainsChart he q)
-    (ht.mem_paramChains_of_isBrokenEndChainsChart he q') (fun j ↦ hcrit j (by omega))
+    (BoxChainData.followsFlow_of_mem_pieceChains _
+      (ht.mem_paramChains_of_isBrokenEndChainsChart he q))
+    (BoxChainData.followsFlow_of_mem_pieceChains _
+      (ht.mem_paramChains_of_isBrokenEndChainsChart he q')) (fun j ↦ hcrit j (by omega))
     (he.runsAlongBroken ht.isGluingChart.le_one q) (he.runsAlongBroken ht.isGluingChart.le_one q')
     hanti hxs hye hlv hdense
     ((D.chainLevelPoints_eq_of_c_eq (D' := { D with ρ₀ := ρ₀, r := r, T := T }) rfl _ _ _ _).trans
