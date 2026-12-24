@@ -63,7 +63,7 @@ velocity the derivative of `τ ↦ x.markDirection α (v.u τ) (x.domain.simplex
 at `0`
 (`Variation.exists_hasMFDerivAt_mapPosition_followedMarks`, `Variation.hasMFDerivAt_markDirection`).
 So the moving and the frozen terms differ, to first order, by the partial derivative of `G` in
-the position (`MDifferentiableAt.hasMFDerivAt_comp_prodMk`), which is
+the position (`MDifferentiableAt.hasMFDerivAt_comp_prodMk_sub`), which is
 `CurveChart.pullbackIsoDeriv` on that velocity (`CurveChart.hasMFDerivAt_pullback_iso`). The
 mark term is the derivative `CurveChart.pullbackIsoDeriv` at `γ τ`, which is continuous in `γ τ`
 (`CurveChart.contMDiffOn_inTangentCoordinatesL_comp_pullbackIsoDeriv`), applied to a direction
@@ -297,11 +297,6 @@ theorem hasDerivAt_movingPullback_sub_of_const (f : α.val.2.E) {γ : ℝ → M}
     rw [hy0, (w α).pullback_eq_comp_iso_center η (x.φ α)]
     -- The two sides are the body of `Φ` at the centre.
     rfl
-  -- The moving and the frozen terms, through `Φ`.
-  have h1 := hasMFDerivAt_iff_hasFDerivAt.1
-    (hΦ.hasMFDerivAt_comp_prodMk hy.mdifferentiableAt.hasMFDerivAt hγ.hasMFDerivAt)
-  have h2 := hasMFDerivAt_iff_hasFDerivAt.1 (hΦ.hasMFDerivAt_comp_prodMk (f := fun _ ↦ y 0)
-    (hasMFDerivAt_const (y 0) 0) hγ.hasMFDerivAt)
   -- The partial derivative of `Φ` in the position at the centre is the derivative in the marks,
   -- after `dφ`; stated for every point that is the centre, since `y 0` enters the types of the
   -- differentials.
@@ -330,32 +325,20 @@ theorem hasDerivAt_movingPullback_sub_of_const (f : α.val.2.E) {γ : ℝ → M}
         (congrArg (fun L ↦ L 1) hy.mfderiv)) |>.trans
       -- `Λ` composes with the differential of `x.φ α`, as `markTermIn` does.
       (x.markTermIn_apply w α f z (γ 0) _).symm
-  -- The three derivatives, as vectors of `ℂ →L[ℝ] E`; the derivatives of `h1` and `h2` are
-  -- typed by tangent spaces, whose instances differ from those of `ℂ →L[ℝ] E`.
-  have h1' : HasFDerivAt (𝕜 := ℝ) (F := ℂ →L[ℝ] E) (fun τ ↦ Φ (y τ, γ τ)) _ 0 := h1
-  have h2' : HasFDerivAt (𝕜 := ℝ) (F := ℂ →L[ℝ] E) (fun τ ↦ Φ (y 0, γ τ)) _ 0 := h2
-  have d1 : HasDerivAt (fun τ ↦ Φ (y τ, γ τ))
+  -- The moving minus the frozen term, through `Φ`: the partial derivatives in `γ` cancel. Its
+  -- derivative is typed by tangent spaces, whose instances differ from those of `ℂ →L[ℝ] E`.
+  have h : HasFDerivAt (𝕜 := ℝ) (F := ℂ →L[ℝ] E)
+      (fun τ ↦ Φ (y τ, γ τ) - Φ (y 0, γ τ)) _ 0 := hasMFDerivAt_iff_hasFDerivAt.1
+    (hΦ.hasMFDerivAt_comp_prodMk_sub hy.mdifferentiableAt.hasMFDerivAt hγ.hasMFDerivAt)
+  have d : HasDerivAt (fun τ ↦ Φ (y τ, γ τ) - Φ (y 0, γ τ))
       (mfderiv (M' := ℂ →L[ℝ] E) (ModelWithCorners.pi fun _ : Fin α.val.2.r ↦ 𝓘(ℝ, ℂ))
           𝓘(ℝ, ℂ →L[ℝ] E) (fun p ↦ Φ (p, γ 0)) (y 0)
-          (mfderiv 𝓘(ℝ) (ModelWithCorners.pi fun _ : Fin α.val.2.r ↦ 𝓘(ℝ, ℂ)) y 0 1) +
-        mfderiv (M' := ℂ →L[ℝ] E) I 𝓘(ℝ, ℂ →L[ℝ] E) (fun q ↦ Φ (y 0, q)) (γ 0)
-          (mfderiv 𝓘(ℝ) I γ 0 1)) 0 :=
-    h1'.hasDerivAt
-  have d2 : HasDerivAt (fun τ ↦ Φ (y 0, γ τ))
-      (mfderiv (M' := ℂ →L[ℝ] E) I 𝓘(ℝ, ℂ →L[ℝ] E) (fun q ↦ Φ (y 0, q)) (γ 0)
-        (mfderiv 𝓘(ℝ) I γ 0 1)) 0 :=
-    h2'.hasDerivAt.congr_deriv (by
-      -- The derivative of the constant position is zero.
-      change mfderiv (M' := ℂ →L[ℝ] E) (ModelWithCorners.pi fun _ : Fin α.val.2.r ↦ 𝓘(ℝ, ℂ))
-          𝓘(ℝ, ℂ →L[ℝ] E) (fun p ↦ Φ (p, γ 0)) (y 0) 0 + _ = _
-      rw [map_zero, zero_add]
-      exact ContinuousLinearMap.comp_apply _ _ _)
-  refine ((d1.sub (d2.add (v.hasDerivAt_markTerm w α f hγ z))).congr_deriv
-    ?_).congr_of_eventuallyEq ?_
-  · rw [ha]
-    exact sub_eq_zero.2 (add_comm _ _)
-  · filter_upwards [hm] with τ hτ
-    exact congrArg₂ (fun a b ↦ a - b) hτ (congrArg₂ (fun a b ↦ a + b) (hfr τ) rfl)
+          (mfderiv 𝓘(ℝ) (ModelWithCorners.pi fun _ : Fin α.val.2.r ↦ 𝓘(ℝ, ℂ)) y 0 1)) 0 :=
+    h.hasDerivAt
+  refine ((d.sub (v.hasDerivAt_markTerm w α f hγ z)).congr_deriv
+    (by rw [ha]; exact sub_self _)).congr_of_eventuallyEq ?_
+  filter_upwards [hm] with τ hτ
+  exact (congrArg₂ (fun a b : ℂ →L[ℝ] E ↦ a - (b + _)) hτ (hfr τ)).trans (sub_add_eq_sub_sub _ _ _)
 
 /-- **The moving term minus the regular term, after a fixed linear map.** Let `γ` be a path in
 `M` differentiable at `0`, and `C : F →L[ℝ] ℂ` a fixed linear map. At a point `z` of the
