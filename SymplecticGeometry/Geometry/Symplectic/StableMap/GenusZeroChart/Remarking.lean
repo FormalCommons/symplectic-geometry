@@ -88,18 +88,15 @@ the point of `Moduli (Fin 2 ⊕ Fin r)` and the tuple of points of
 def genusZeroRemarkPair :
     (genusZeroChart r).B × (Fin r → (genusZeroChart r).Y) ≃ₜ
       Moduli (Fin 2 ⊕ Fin r) × (Fin r → curveSmoothLocus (Fin 2 ⊕ Fin r)) :=
-  (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) (Moduli (Fin 2 ⊕ Fin r))).symm.prodCongr
-    (Homeomorph.piCongrRight fun _ ↦
-      (remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r)
-        (curveSmoothLocus (Fin 2 ⊕ Fin r))).symm)
+  (genusZeroBaseHomeomorph r).symm.prodCongr
+    (Homeomorph.piCongrRight fun _ ↦ (genusZeroSmoothLocusHomeomorph r).symm)
 
 variable {r}
 
 /-- The first component of `genusZeroRemarkPair r p` is `p.1` read in `Moduli (Fin 2 ⊕ Fin r)`. -/
 @[simp]
 theorem genusZeroRemarkPair_fst (p : (genusZeroChart r).B × (Fin r → (genusZeroChart r).Y)) :
-    (genusZeroRemarkPair r p).1 =
-      (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) (Moduli (Fin 2 ⊕ Fin r))).symm p.1 :=
+    (genusZeroRemarkPair r p).1 = (genusZeroBaseHomeomorph r).symm p.1 :=
   (rfl)
 
 /-- The second component of `genusZeroRemarkPair r p` is `p.2` read in
@@ -107,9 +104,7 @@ theorem genusZeroRemarkPair_fst (p : (genusZeroChart r).B × (Fin r → (genusZe
 @[simp]
 theorem genusZeroRemarkPair_snd (p : (genusZeroChart r).B × (Fin r → (genusZeroChart r).Y))
     (j : Fin r) :
-    (genusZeroRemarkPair r p).2 j =
-      (remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r)
-        (curveSmoothLocus (Fin 2 ⊕ Fin r))).symm (p.2 j) :=
+    (genusZeroRemarkPair r p).2 j = (genusZeroSmoothLocusHomeomorph r).symm (p.2 j) :=
   (rfl)
 
 /-- **Reading a pair on the universal curve is smooth**, from the models of the pairs of the
@@ -120,14 +115,10 @@ theorem contMDiff_genusZeroRemarkPair :
       (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod
         (ModelWithCorners.pi fun _ : Fin r ↦
           𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ)))
-      ∞ (genusZeroRemarkPair r) := by
-  have hB := (remodelDiffeomorph (genusZeroBaseModelDiffeomorph r)
-    (Moduli (Fin 2 ⊕ Fin r))).symm.contMDiff
-  have hY := (remodelDiffeomorph (genusZeroSmoothLocusModelDiffeomorph r)
-    (curveSmoothLocus (Fin 2 ⊕ Fin r))).symm.contMDiff
-  rw [coe_remodelDiffeomorph_symm] at hB hY
-  exact (hB.comp contMDiff_fst).prodMk
-    (contMDiff_pi_iff.2 fun j ↦ hY.comp ((contMDiff_apply (i := j)).comp contMDiff_snd))
+      ∞ (genusZeroRemarkPair r) :=
+  (contMDiff_genusZeroBaseHomeomorph_symm.comp contMDiff_fst).prodMk
+    (contMDiff_pi_iff.2 fun j ↦ contMDiff_genusZeroSmoothLocusHomeomorph_symm.comp
+      ((contMDiff_apply (i := j)).comp contMDiff_snd))
 
 /-- **The positions of new marks of the genus-zero chart** are the pairs whose reading on the
 universal curve is a position of `Smooth/Remark.lean` (`StableCurve.remarkPositions`). -/
@@ -138,29 +129,27 @@ theorem mem_newMarkPositions_genusZeroChart_iff
   obtain ⟨b, y⟩ := p
   refine ((genusZeroChart r).mem_newMarkPositions_iff.trans ?_).trans
     (mem_remarkPositions_iff _).symm
-  simp only [genusZeroChart_family, genusZeroChart_markSection, genusZeroNodalCurveFamily_proj,
-    genusZeroNodalCurveFamily_incl, genusZeroMarkSection_def, genusZeroRemarkPair_snd,
-    genusZeroRemarkPair_fst, coe_remodelHomeomorph, coe_remodelHomeomorph_symm, ne_eq]
-  -- The two sides now differ only by compositions with `id` and by the inclusion of the smooth
-  -- locus, which is injective (`Subtype.ext_iff`).
-  exact and_congr Iff.rfl (and_congr
-    ((remodelHomeomorph _ _).symm.injective.of_comp_iff y).symm
-    (forall₂_congr fun _ _ ↦ not_congr (Subtype.ext_iff.trans
-      (Eq.congr_right (coe_markSectionSmoothLocus _ _)))))
+  simp only [genusZeroChart_incl_apply, genusZeroChart_proj_apply',
+    genusZeroChart_markSection_apply, ← coe_markSectionSmoothLocus, genusZeroRemarkPair_fst,
+    genusZeroRemarkPair_snd]
+  -- The two sides now differ by the identifications `genusZeroBaseHomeomorph r` and
+  -- `genusZeroSmoothLocusHomeomorph r`, whose `Homeomorph` lemmas `simp` cannot apply to the
+  -- points `b` and `y k` of the chart's own types, and by the inclusion of the smooth locus,
+  -- which is injective (`Subtype.ext_iff`).
+  exact and_congr (forall_congr' fun _ ↦ (genusZeroBaseHomeomorph r).eq_symm_apply.symm)
+    (and_congr ((genusZeroSmoothLocusHomeomorph r).symm.injective.of_comp_iff y).symm
+      (forall₂_congr fun _ _ ↦ not_congr
+        ((genusZeroSmoothLocusHomeomorph r).symm_apply_eq.symm.trans Subtype.ext_iff)))
 
 /-- At a point `b` with its own auxiliary marks, the pair reads as the point with the values of
 the sections of the marks `inr j` of `Moduli (Fin 2 ⊕ Fin r)`. -/
 theorem genusZeroRemarkPair_markSection (b : GenusZeroBase r) :
     genusZeroRemarkPair r (b, fun j ↦ (genusZeroChart r).markSection (.inr j) b) =
-      ((remodelHomeomorph (genusZeroBaseModelDiffeomorph r) (Moduli (Fin 2 ⊕ Fin r))).symm b,
-        fun j ↦ markSectionSmoothLocus (.inr j)
-          ((remodelHomeomorph (genusZeroBaseModelDiffeomorph r) (Moduli (Fin 2 ⊕ Fin r))).symm
-            b)) := by
+      ((genusZeroBaseHomeomorph r).symm b,
+        fun j ↦ markSectionSmoothLocus (.inr j) ((genusZeroBaseHomeomorph r).symm b)) := by
   refine Prod.ext (genusZeroRemarkPair_fst _) (funext fun j ↦ ?_)
-  simp only [genusZeroRemarkPair_snd, genusZeroChart_markSection, genusZeroMarkSection_def,
-    coe_remodelHomeomorph, coe_remodelHomeomorph_symm]
-  -- The two sides differ only by compositions with `id`.
-  rfl
+  simp only [genusZeroRemarkPair_snd, genusZeroChart_markSection, genusZeroMarkSection_apply,
+    Homeomorph.symm_apply_apply]
 
 section RemarkIso
 
@@ -208,9 +197,8 @@ def genusZeroRemarkTreeIso (hx : x ∈ ((genusZeroChart r).fibre b).marking.auxi
       (toModuli_genusZeroTree_eq_genusZeroRemarkPair_fst _)).IsStable) :
     (remarkTree (isStable_genusZeroTree b) (genusZeroRemarkPair_mem_remarkPositions hx)
       (toModuli_genusZeroTree_eq_genusZeroRemarkPair_fst _)).Iso
-      (genusZeroTree (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) (Moduli (Fin 2 ⊕ Fin r))
-        (remarkBase Fact.out
-          (genusZeroRemarkPair r (b, (genusZeroChart r).normalizationLift b ∘ x))))) :=
+      (genusZeroTree (genusZeroBaseHomeomorph r (remarkBase Fact.out
+        (genusZeroRemarkPair r (b, (genusZeroChart r).normalizationLift b ∘ x))))) :=
   ((nonempty_iso_iff_toModuli_eq hC' (isStable_genusZeroTree _)).2 (by
     rw [toModuli_remarkTree, toModuli_genusZeroTree, Homeomorph.symm_apply_apply])).some
 
@@ -223,9 +211,8 @@ def genusZeroRemarkIso (hx : x ∈ ((genusZeroChart r).fibre b).marking.auxiliar
     (hC' : (remarkTree (isStable_genusZeroTree b) (genusZeroRemarkPair_mem_remarkPositions hx)
       (toModuli_genusZeroTree_eq_genusZeroRemarkPair_fst _)).IsStable) :
     ((genusZeroChart r).fibre b).withAuxiliary x hx ⟶
-      (genusZeroChart r).fibre (remodelHomeomorph (genusZeroBaseModelDiffeomorph r)
-        (Moduli (Fin 2 ⊕ Fin r)) (remarkBase Fact.out
-          (genusZeroRemarkPair r (b, (genusZeroChart r).normalizationLift b ∘ x)))) where
+      (genusZeroChart r).fibre (genusZeroBaseHomeomorph r (remarkBase Fact.out
+        (genusZeroRemarkPair r (b, (genusZeroChart r).normalizationLift b ∘ x)))) where
   toIso := (genusZeroRemarkTreeIso hx hC').toIso
   perm := 1
   apply_inl' a := by
@@ -287,47 +274,35 @@ variable (r) in
 read on the universal curve, and its arrows are `genusZeroRemarkIso`. -/
 def genusZeroRemarking (b₀ : (genusZeroChart r).B) : (genusZeroChart r).Remarking b₀ :=
   let hU := exists_isOpen_contMDiffOn_remark (K := Fin 2) (M := Fin r) Fact.out
-    ((remodelHomeomorph (genusZeroBaseModelDiffeomorph r) (Moduli (Fin 2 ⊕ Fin r))).symm b₀)
+    ((genusZeroBaseHomeomorph r).symm b₀)
   have hmem (p : (genusZeroChart r).B × (Fin r → (genusZeroChart r).Y))
       (hp : p ∈ genusZeroRemarkPair r ⁻¹' hU.choose ∩ (genusZeroChart r).newMarkPositions r) :
       genusZeroRemarkPair r p ∈ hU.choose ∩ remarkPositions Fact.out :=
     ⟨hp.1, mem_newMarkPositions_genusZeroChart_iff.1 hp.2⟩
-  have hRB := (remodelDiffeomorph (genusZeroBaseModelDiffeomorph r)
-    (Moduli (Fin 2 ⊕ Fin r))).contMDiff
-  have hRY := (remodelDiffeomorph (genusZeroSmoothLocusModelDiffeomorph r)
-    (curveSmoothLocus (Fin 2 ⊕ Fin r))).contMDiff
-  have hRY' := (remodelDiffeomorph (genusZeroSmoothLocusModelDiffeomorph r)
-    (curveSmoothLocus (Fin 2 ⊕ Fin r))).symm.contMDiff
   { U := ⟨genusZeroRemarkPair r ⁻¹' hU.choose,
       hU.choose_spec.1.preimage (genusZeroRemarkPair r).continuous⟩
     center_mem := (congrArg (· ∈ hU.choose) (genusZeroRemarkPair_markSection b₀)).mpr
       hU.choose_spec.2.1
-    base p := remodelHomeomorph (genusZeroBaseModelDiffeomorph r) (Moduli (Fin 2 ⊕ Fin r))
-      (remarkBase Fact.out (genusZeroRemarkPair r p))
-    contMDiffOn_base := by
-      rw [coe_remodelDiffeomorph] at hRB
-      exact hRB.comp_contMDiffOn (hU.choose_spec.2.2.2.1.comp
+    base p := genusZeroBaseHomeomorph r (remarkBase Fact.out (genusZeroRemarkPair r p))
+    contMDiffOn_base :=
+      contMDiff_genusZeroBaseHomeomorph.comp_contMDiffOn (hU.choose_spec.2.2.2.1.comp
         contMDiff_genusZeroRemarkPair.contMDiffOn hmem)
     move p w := remarkMove Fact.out (genusZeroRemarkPair r p) w
     continuousOn_move := continuousOn_remarkMove.comp
       (((genusZeroRemarkPair r).continuous.comp continuous_fst).prodMk continuous_snd).continuousOn
       fun q hq ↦ ⟨(hmem q.1 hq.1).2, genusZeroChart_proj_eq_iff.1 hq.2⟩
-    moveLift p y := remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r)
-      (curveSmoothLocus (Fin 2 ⊕ Fin r)) (remarkMoveLift Fact.out (genusZeroRemarkPair r p)
-        ((remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r)
-          (curveSmoothLocus (Fin 2 ⊕ Fin r))).symm y))
+    moveLift p y := genusZeroSmoothLocusHomeomorph r (remarkMoveLift Fact.out
+      (genusZeroRemarkPair r p) ((genusZeroSmoothLocusHomeomorph r).symm y))
     incl_moveLift p hp y hy := by
       refine (genusZeroChart_incl_apply _).trans ?_
       rw [Homeomorph.symm_apply_apply]
       exact (hU.choose_spec.2.2.2.2.1 _ (hmem p hp) _
         (genusZeroChart_proj_incl_eq_iff.1 hy)).trans
           (congrArg _ (genusZeroChart_incl_apply y)).symm
-    contMDiffOn_moveLift := by
-      rw [coe_remodelDiffeomorph] at hRY
-      rw [coe_remodelDiffeomorph_symm] at hRY'
-      exact hRY.comp_contMDiffOn (hU.choose_spec.2.2.2.2.2.comp
+    contMDiffOn_moveLift :=
+      contMDiff_genusZeroSmoothLocusHomeomorph.comp_contMDiffOn (hU.choose_spec.2.2.2.2.2.comp
         ((contMDiff_genusZeroRemarkPair.comp contMDiff_fst).prodMk
-          (hRY'.comp contMDiff_snd)).contMDiffOn
+          (contMDiff_genusZeroSmoothLocusHomeomorph_symm.comp contMDiff_snd)).contMDiffOn
         fun q hq ↦ ⟨hmem q.1 hq.1, genusZeroChart_proj_incl_eq_iff.1 hq.2⟩)
     iso := fun {b} x hx hU' ↦ genusZeroRemarkIso hx (hU.choose_spec.2.2.1 _
       ⟨hU', genusZeroRemarkPair_mem_remarkPositions hx⟩ _ _)

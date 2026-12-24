@@ -547,6 +547,36 @@ theorem mk_segmentIncl_mem_punctured (h : a < b) {z : Σ _ : (D.segment a b h).V
       | exact (hz j).1 rfl
       | exact (hz j).2 rfl
 
+/-- **A point of a segment that is not a flag point is none in the domain either**, when its class
+lies in the punctured domain of `D`. A node of `D` through such a point joins two components
+attached to cylinders of the same index (`attachedIndex_flagPoint_not`), so both lie in the
+segment, and the node is a node of the segment. -/
+theorem segmentIncl_notMem_flagPointSet (h : a < b) {z : Σ _ : (D.segment a b h).V, OnePoint ℂ}
+    (hz : z ∉ flagPointSet (D.segment a b h).data)
+    (hp : Quotient.mk _ (D.segmentIncl a b h z) ∈ D.punctured) :
+    D.segmentIncl a b h z ∉ flagPointSet D.data := by
+  intro hmem
+  rw [flagPointSet_eq_range] at hmem hz
+  obtain ⟨p, hpz⟩ := hmem
+  have hS (c : Bool) : (flagPoint D.data (p.1, c)).1 ∈ D.segmentSet a b := by
+    have hz' : (flagPoint D.data p).1 ∈ D.segmentSet a b :=
+      hpz ▸ fst_segmentIncl_mem_segmentSet h z
+    rcases Bool.eq_or_eq_not c p.2 with rfl | rfl
+    · exact hz'
+    · rw [← hpz] at hp
+      rw [mem_segmentSet_iff, D.attachedIndex_flagPoint_not hp]
+      exact hz'
+  have hf : D.data.fst p.1 ∈ D.segmentSet a b ∧ D.data.snd p.1 ∈ D.segmentSet a b := by
+    have h0 := hS false
+    have h1 := hS true
+    rw [flagPoint_false, fstPoint_def] at h0
+    rw [flagPoint_true, sndPoint_def] at h1
+    exact ⟨h0, h1⟩
+  -- The data of the segment is the restriction of that of `D` (`toTreeCurve_segment`, by `rfl`).
+  refine hz ⟨(⟨p.1, hf⟩, p.2), D.injective_segmentIncl h ?_⟩
+  rw [segmentIncl_def]
+  exact (D.restrictIncl_flagPoint (S := D.segmentSet a b) (⟨p.1, hf⟩, p.2)).trans hpz
+
 
 /-- **The gluing of a segment is that of the domain.** Two points of the normalization of the
 segment between `a` and `b` have the same class in the glued curve of the domain exactly when
