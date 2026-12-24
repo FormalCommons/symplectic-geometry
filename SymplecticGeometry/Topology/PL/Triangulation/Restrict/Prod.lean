@@ -167,6 +167,7 @@ def restrictProdSimplicialMap (hf : StrictMono f) (hg : StrictMono g)
 
 /-- The simplicial map `restrictProdSimplicialMap` is the splitting of vertices
 `restrictProdVertexEmb`. -/
+@[simp]
 theorem coe_restrictProdSimplicialMap (hf : StrictMono f) (hg : StrictMono g)
     (hK : ∀ σ : Finset s'.ι, σ.map f ∈ P → σ ∈ s'.K)
     (hL : ∀ σ : Finset t'.ι, σ.map g ∈ Q → σ ∈ t'.K) :
