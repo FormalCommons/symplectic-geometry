@@ -88,8 +88,10 @@ theorem eq_of_mem_chainOrbits_of_apply_eq_of_mem_pieceChains (hΦ : D.ReadsFlow)
       hrun.mem_stableSet_unstableSet hrun.param_zero_eq_zero hrun.param_last_eq_zero)
     (D.fst_replaceEnds_mem_unstableSet hcrit₁ be hrun.fst_mem_unstableSet)
     (D.chainEnd_replaceEnds_mem_stableSet hcritₙ bs hrun.exit_last_mem_stableSet) hvc
-    (D.mem_chainOrbits_replaceEnds_of_mem_pieceChains hc hrun hm (by rwa [hfm]))
-    (D.mem_chainOrbits_replaceEnds_of_mem_pieceChains hc hrun hm' (by rwa [hfm'])) hfm hfm'
+    (D.mem_chainOrbits_replaceEnds_of_mem_pieceChains hc hrun.entrance_zero_mem_stableSet
+      hrun.exit_last_mem_unstableSet hm (by rwa [hfm]))
+    (D.mem_chainOrbits_replaceEnds_of_mem_pieceChains hc hrun.entrance_zero_mem_stableSet
+      hrun.exit_last_mem_unstableSet hm' (by rwa [hfm'])) hfm hfm'
 
 /-- **A family on the orbits of a chain on the levels is its record.** Let `c` be a chain through
 `n + 1` boxes under the hypotheses of

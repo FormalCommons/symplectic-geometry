@@ -676,6 +676,29 @@ theorem mem_chainOrbits_replaceEnds {bs be : Bool} {c : Chains M (n + 1)}
     · simpa [h, ht] using D.negGradientFlow_exit_mem_chainOrbits (D.replaceEnds bs be c) j t
   · exact h ▸ D.c_mem_chainOrbits _ j
 
+/-- **The orbits of a chain of `BoxChainData.pieceChains` between its ends.** Let `c` be a chain
+of `BoxChainData.pieceChains` that enters box `0` in the stable set of `D.c 1` if `bs`, and leaves
+its last box in the unstable set of `D.c (n + 1)` if `be`. Put `xs' = D.c 1` if `bs` and
+`xs' = xs` otherwise, and `ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise. Then a point of
+`BoxChainData.chainOrbits c` whose value lies strictly between `f ye'` and `f xs'` lies in the
+orbits of `D.replaceEnds bs be c`. A chain that runs along a broken trajectory
+(`BoxChainData.RunsAlongBroken`) satisfies both hypotheses, by
+`BoxChainData.RunsAlongBroken.entrance_zero_mem_stableSet` and
+`BoxChainData.RunsAlongBroken.exit_last_mem_unstableSet`. -/
+theorem mem_chainOrbits_replaceEnds_of_mem_pieceChains
+    {P : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)} {I : Set ℝ}
+    {c : Chains M (n + 1)} (hc : c ∈ D.pieceChains P I (n + 1)) {bs be : Bool}
+    (hent : bs = true → (c.2.2 0).1 ∈ (negGradientFlow g hf).stableSet (D.c 1))
+    (hexit : be = true → (c.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).unstableSet (D.c (n + 1)))
+    {xs ye m : M} (hm : m ∈ D.chainOrbits c)
+    (hfm : f m ∈ Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))) :
+    m ∈ D.chainOrbits (D.replaceEnds bs be c) := by
+  refine D.mem_chainOrbits_replaceEnds (fun h ↦ (Flow.apply_mem_stableSet_iff _ (D.T 0)).1
+      ((D.followsFlow_of_mem_pieceChains hc).entrance_zero ▸ hent h)) hent hexit hm
+    (fun h ↦ ?_) (fun h ↦ ?_)
+  · simpa [h] using hfm.2
+  · simpa [h] using hfm.1
+
 section ReadsFlow
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
@@ -726,24 +749,6 @@ theorem RunsAlongBroken.exit_last_mem_unstableSet {c : Chains M (n + 1)} {bs be 
   simpa using (h.mem_stableSet_unstableSet (Fin.last n) (h.param_last_eq_zero hb)).2
 
 variable (D)
-
-/-- **The orbits of a chain of `BoxChainData.pieceChains` between its ends.** Let `c` be a chain
-of `BoxChainData.pieceChains` that runs along a broken trajectory between its ends
-(`BoxChainData.RunsAlongBroken`): `xs' = D.c 1` if `bs` and `xs' = xs` otherwise, and
-`ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise. Then a point of
-`BoxChainData.chainOrbits c` whose value lies strictly between `f ye'` and `f xs'` lies in the
-orbits of `D.replaceEnds bs be c`. -/
-theorem mem_chainOrbits_replaceEnds_of_mem_pieceChains
-    {P : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)} {I : Set ℝ}
-    {c : Chains M (n + 1)} (hc : c ∈ D.pieceChains P I (n + 1)) {bs be : Bool} {xs ye : M}
-    (hrun : D.RunsAlongBroken c bs be xs ye) {m : M} (hm : m ∈ D.chainOrbits c)
-    (hfm : f m ∈ Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))) :
-    m ∈ D.chainOrbits (D.replaceEnds bs be c) := by
-  refine D.mem_chainOrbits_replaceEnds (fun h ↦ (Flow.apply_mem_stableSet_iff _ (D.T 0)).1
-      ((D.followsFlow_of_mem_pieceChains hc).entrance_zero ▸ hrun.entrance_zero_mem_stableSet h))
-    hrun.entrance_zero_mem_stableSet hrun.exit_last_mem_unstableSet hm (fun h ↦ ?_) (fun h ↦ ?_)
-  · simpa [h] using hfm.2
-  · simpa [h] using hfm.1
 
 /-- **The pieces of a chain with replaced ends.** Let the boxes of `c` at its ends sit at critical
 points, let each piece of `c` of nonzero box parameter be a piece of its box
@@ -823,7 +828,8 @@ theorem chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains (hΦ : D.R
   obtain ⟨hmem, hfw⟩ := D.chainLevelPoints_spec (a := f (cond be (D.c (n + 1)) ye))
     (b := f (cond bs (D.c 1) xs)) (i := i)
     ⟨m, D.chainOrbits_replaceEnds_subset hcrit₁ hcritₙ bs be c hm, hfm⟩
-  exact ⟨D.mem_chainOrbits_replaceEnds_of_mem_pieceChains hc hrun hmem
+  exact ⟨D.mem_chainOrbits_replaceEnds_of_mem_pieceChains hc
+    hrun.entrance_zero_mem_stableSet hrun.exit_last_mem_unstableSet hmem
     (by rw [hfw]; exact i.property), hfw⟩
 
 end ReadsFlow
