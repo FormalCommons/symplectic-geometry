@@ -301,9 +301,7 @@ theorem VectorField.mpullback_extend_symm_apply_eq_fderiv (V : (x : M) → Tange
     rfl
   rw [mpullback_extend_symm_apply_eq_mfderiv V he hye (by simp [I.range_eq_univ]), hc,
     ← mpullback_extChartAt_symm_apply_eq_mfderiv V hyx (by simp [I.range_eq_univ]),
-    mfderiv_eq_fderiv]
-  -- The two sides differ only in typing the derivative with tangent spaces or with `E`.
-  rfl
+    mfderiv_eq_fderiv_apply]
 
 /-- On a boundaryless model, let `e` be a chart of the `C^n` maximal atlas, with `2 ≤ n`, whose
 source contains `x`. If the vector field `V` is differentiable at `x` as a section of the tangent
