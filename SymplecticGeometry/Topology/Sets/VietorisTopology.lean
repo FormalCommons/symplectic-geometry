@@ -69,6 +69,9 @@ second countable open neighbourhoods of its points
 (`TopologicalSpace.Compacts.firstCountableTopology_prod_pi`): a compact set lies in an open box
 `X × ∏ i, U i` with each `U i` pseudo-metrizable
 (`IsLindelof.exists_isOpen_superset_pseudoMetrizableSpace`), and then so is the box.
+
+A homeomorphism `f : α ≃ₜ β` induces a homeomorphism `Compacts α ≃ₜ Compacts β` by taking images
+(`Homeomorph.compactsCongr`), from Mathlib's `Continuous.compacts_map` for `f` and its inverse.
 -/
 
 public section
@@ -340,6 +343,41 @@ theorem firstCountableTopology_prod_pi {X ι : Type*} {Y : ι → Type*} [Topolo
   have := ((Homeomorph.Set.prod _ _).trans ((Homeomorph.Set.univ X).prodCongr
     (Homeomorph.Set.univPi U))).isEmbedding.isInducing.pseudoMetrizableSpace
   infer_instance
+
+/-- **A homeomorphism induces a homeomorphism of the spaces of compact sets**, for the Vietoris
+topology, by taking images: `TopologicalSpace.Compacts.equiv` as a homeomorphism. -/
+def _root_.Homeomorph.compactsCongr {α β : Type*} [TopologicalSpace α] [TopologicalSpace β]
+    (f : α ≃ₜ β) : Compacts α ≃ₜ Compacts β where
+  toEquiv := Compacts.equiv f
+  continuous_toFun := f.continuous.compacts_map
+  continuous_invFun := f.symm.continuous.compacts_map
+
+@[simp]
+theorem _root_.Homeomorph.compactsCongr_apply {α β : Type*} [TopologicalSpace α]
+    [TopologicalSpace β] (f : α ≃ₜ β) (K : Compacts α) :
+    f.compactsCongr K = K.map f f.continuous :=
+  (rfl)
+
+@[simp]
+theorem _root_.Homeomorph.compactsCongr_symm {α β : Type*} [TopologicalSpace α]
+    [TopologicalSpace β] (f : α ≃ₜ β) : f.compactsCongr.symm = f.symm.compactsCongr :=
+  (rfl)
+
+@[simp]
+theorem _root_.Homeomorph.toEquiv_compactsCongr {α β : Type*} [TopologicalSpace α]
+    [TopologicalSpace β] (f : α ≃ₜ β) : f.compactsCongr.toEquiv = Compacts.equiv f :=
+  (rfl)
+
+@[simp]
+theorem _root_.Homeomorph.compactsCongr_refl (α : Type*) [TopologicalSpace α] :
+    (Homeomorph.refl α).compactsCongr = Homeomorph.refl _ :=
+  Homeomorph.ext Compacts.map_id
+
+@[simp]
+theorem _root_.Homeomorph.compactsCongr_trans {α β γ : Type*} [TopologicalSpace α]
+    [TopologicalSpace β] [TopologicalSpace γ] (f : α ≃ₜ β) (g : β ≃ₜ γ) :
+    (f.trans g).compactsCongr = f.compactsCongr.trans g.compactsCongr :=
+  Homeomorph.ext fun K ↦ Compacts.map_comp g f g.continuous f.continuous K
 
 end TopologicalSpace.Compacts
 
