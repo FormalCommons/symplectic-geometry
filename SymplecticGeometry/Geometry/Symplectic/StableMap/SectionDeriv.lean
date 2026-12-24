@@ -626,10 +626,6 @@ theorem sectionDeriv_eq_sectionDeriv_add_smul_mfderiv_comp
 
 end Parameter
 
-section AntilinearPart
-
-variable [FiniteDimensional ℝ E']
-
 /-- **The derivative of a sum of antilinear parts at a zero.** Let `t ↦ u t z` be continuous at
 `0`, `j w` an endomorphism of the tangent space of the normalization at `w`, and `J t w` an
 endomorphism of the tangent space of `M` at `u t w` whose expression at `z` in the tangent
@@ -643,10 +639,9 @@ antilinear parts of the `S k` for `j z` and `J 0 z`. Since the terms vanish at `
 theorem hasDerivAt_sectionInChart_sum_complexAntilinearPart {κ : Type*} [Fintype κ]
     (hu : ContinuousAt (fun t ↦ u t z) 0)
     (j : ∀ w : Σ i, C i, TangentSpace 𝓘(ℝ, ℂ) w.2 →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) w.2)
-    (J : ∀ t w, TangentSpace I (u t w) →ₗ[ℝ] TangentSpace I (u t w))
+    (J : ∀ t w, TangentSpace I (u t w) →L[ℝ] TangentSpace I (u t w))
     (hJ : ContinuousAt (fun t ↦ ContinuousLinearMap.inCoordinates E' (TangentSpace I) E'
-      (TangentSpace I) (u 0 z) (u t z) (u 0 z) (u t z) (LinearMap.toContinuousLinearMap (J t z)))
-      0)
+      (TangentSpace I) (u 0 z) (u t z) (u 0 z) (u t z) (J t z)) 0)
     (L : κ → ∀ t w, TangentSpace 𝓘(ℝ, ℂ) w.2 →ₗ[ℝ] TangentSpace I (u t w))
     (S : κ → TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I (u 0 z))
     (hL : ∀ k, HasDerivAt (fun t ↦
@@ -656,14 +651,14 @@ theorem hasDerivAt_sectionInChart_sum_complexAntilinearPart {κ : Type*} [Fintyp
     (hL0 : ∀ k, ((trivializationAt E' (TangentSpace I) (u 0 z)).continuousLinearMapAt ℝ (u 0 z) ∘L
         LinearMap.toContinuousLinearMap (L k 0 z) : ℂ →L[ℝ] E') = 0) :
     HasDerivAt (sectionInChart (u 0 z) u (fun t w ↦ LinearMap.toContinuousLinearMap
-        (∑ k, complexAntilinearPart (j w) (J t w) (L k t w))) z)
-      (LinearMap.toContinuousLinearMap (∑ k, complexAntilinearPart (j z) (J 0 z) (S k)) :
-        ℂ →L[ℝ] E') 0 := by
+        (∑ k, complexAntilinearPart (j w) (J t w).toLinearMap (L k t w))) z)
+      (LinearMap.toContinuousLinearMap
+        (∑ k, complexAntilinearPart (j z) (J 0 z).toLinearMap (S k)) : ℂ →L[ℝ] E') 0 := by
   set e := trivializationAt E' (TangentSpace I) (u 0 z)
   set T : ∀ q : M, TangentSpace I q →L[ℝ] E' := fun q ↦ e.continuousLinearMapAt ℝ q
   -- The structure read in the tangent coordinates at `u 0 z`.
   set Jc : ℝ → E' →L[ℝ] E' := fun t ↦ ContinuousLinearMap.inCoordinates E' (TangentSpace I) E'
-    (TangentSpace I) (u 0 z) (u t z) (u 0 z) (u t z) (LinearMap.toContinuousLinearMap (J t z))
+    (TangentSpace I) (u 0 z) (u t z) (u 0 z) (u t z) (J t z)
   set jc : ℂ →L[ℝ] ℂ := LinearMap.toContinuousLinearMap (j z)
   -- The antilinear part for `jc` and `Jc t`, as a family of operators continuous at `0`.
   set K : ℝ → (ℂ →L[ℝ] E') →L[ℝ] ℂ →L[ℝ] E' := fun t ↦
@@ -683,18 +678,17 @@ theorem hasDerivAt_sectionInChart_sum_complexAntilinearPart {κ : Type*} [Fintyp
   -- `Jc t`.
   have hα (t : ℝ) (ht : u t z ∈ e.baseSet)
       (F : TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I (u t z)) (y : TangentSpace 𝓘(ℝ, ℂ) z.2) :
-      T (u t z) (complexAntilinearPart (j z) (J t z) F y) =
+      T (u t z) (complexAntilinearPart (j z) (J t z).toLinearMap F y) =
         K t (T (u t z) ∘L LinearMap.toContinuousLinearMap F) y := by
     have hc (v : TangentSpace I (u t z)) : Jc t (T (u t z) v) = T (u t z) (J t z v) := by
-      have h := ContinuousLinearMap.inCoordinates_apply_trivializationAt ht ht
-        (LinearMap.toContinuousLinearMap (J t z)) v
-      rw [← e.continuousLinearMapAt_apply_of_mem ℝ ht, ← e.continuousLinearMapAt_apply_of_mem ℝ ht,
-        LinearMap.coe_toContinuousLinearMap'] at h
+      have h := ContinuousLinearMap.inCoordinates_apply_trivializationAt ht ht (J t z) v
+      rw [← e.continuousLinearMapAt_apply_of_mem ℝ ht, ← e.continuousLinearMapAt_apply_of_mem ℝ ht]
+        at h
       exact h
     refine Eq.trans ?_ ((complexAntilinearPartContinuousLinearMap_apply_apply jc (Jc t)
       (T (u t z) ∘L LinearMap.toContinuousLinearMap F) y).trans
       (complexAntilinearPart_apply _ _ _ y)).symm
-    rw [complexAntilinearPart_apply, map_smul, map_add, ← hc]
+    rw [complexAntilinearPart_apply, map_smul, map_add, ContinuousLinearMap.coe_coe, ← hc]
     -- `T (u t z) ∘L LinearMap.toContinuousLinearMap F` sends `y` to `T (u t z) (F y)`; the
     -- tangent spaces, which are `ℂ` and `E'`, hide this from `simp` and `rw`.
     rfl
@@ -704,7 +698,7 @@ theorem hasDerivAt_sectionInChart_sum_complexAntilinearPart {κ : Type*} [Fintyp
       continuousLinearMapAt_trivializationAt_self (u 0 z) v
     refine ContinuousLinearMap.ext fun (y : TangentSpace 𝓘(ℝ, ℂ) z.2) ↦ ?_
     have key (k : κ) : K 0 (LinearMap.toContinuousLinearMap (S k)) y =
-        complexAntilinearPart (j z) (J 0 z) (S k) y := by
+        complexAntilinearPart (j z) (J 0 z).toLinearMap (S k) y := by
       have e1 : (LinearMap.toContinuousLinearMap (S k) : ℂ →L[ℝ] E') =
           T (u 0 z) ∘L LinearMap.toContinuousLinearMap (S k) :=
         ContinuousLinearMap.ext fun y ↦ (hT _).symm
@@ -716,7 +710,8 @@ theorem hasDerivAt_sectionInChart_sum_complexAntilinearPart {κ : Type*} [Fintyp
     -- `LinearMap.toContinuousLinearMap F y` is `F y`, and the sum is read on tangent spaces.
     exact (LinearMap.sum_apply _ _ _).symm
   · filter_upwards [sectionInChart_eventuallyEq_continuousLinearMapAt_comp_self (s := fun t w ↦
-      LinearMap.toContinuousLinearMap (∑ k, complexAntilinearPart (j w) (J t w) (L k t w))) hu,
+      LinearMap.toContinuousLinearMap
+        (∑ k, complexAntilinearPart (j w) (J t w).toLinearMap (L k t w))) hu,
       hu.eventually_mem_baseSet_trivializationAt E' (TangentSpace I)] with t h ht
     rw [h]
     refine ContinuousLinearMap.ext fun (y : TangentSpace 𝓘(ℝ, ℂ) z.2) ↦ ?_
@@ -727,8 +722,6 @@ theorem hasDerivAt_sectionInChart_sum_complexAntilinearPart {κ : Type*} [Fintyp
       (map_sum (ContinuousLinearMap.apply ℝ E' (E' := ℂ) y) _ Finset.univ)).trans ?_
     refine (map_sum (T (u t z)) _ _).trans ?_
     exact Finset.sum_congr rfl fun k _ ↦ hα t ht _ y
-
-end AntilinearPart
 
 end SectionDeriv
 

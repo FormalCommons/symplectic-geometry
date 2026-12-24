@@ -161,23 +161,24 @@ theorem hasDerivAt_sectionInChart_sphereMarkTerms (z : OnePoint ℂ) :
   have hJ := σ.continuousAt_inCoordinates_toEndomorphism_J (c := fun _ : ℝ ↦
     (x.flowLine (x.domain.attachedIndex a)).curve
       (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1) continuousAt_const hγ.continuousAt
-  simp only [← SmoothAlmostComplexStructure.toContinuousLinearMap_almostComplexStructureAt] at hJ
-  exact StableMap.hasDerivAt_sectionInChart_sum_complexAntilinearPart
-    (C := fun _ : {a // a ∉ range x.domain.cylinders} ↦ OnePoint ℂ)
-    (u := fun τ w' ↦ v.u τ (x.domain.spherePoint w'.1.prop w'.2)) (z := ⟨⟨a, ha⟩, z⟩)
-    hγ.continuousAt
-    (fun w' ↦ ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
-      (OnePoint ℂ)).almostComplexStructureAt w'.2).toLinearMap)
-    (fun τ w' ↦ ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
-      (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
-        (v.u τ (x.domain.spherePoint w'.1.prop w'.2))).toLinearMap)
-    hJ
-    (fun α τ w' ↦ x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦
-      (x.markTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z'
-        (v.u τ (x.domain.spherePoint w'.1.prop w'.2))).toLinearMap) w'.1.val w'.2)
-    (fun α ↦ x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦
-      (x.markTermIn w α (x.e α) z' (γ 0) (v.markVelocity α)).toLinearMap) a z)
-    (fun α ↦ (hDα α).1) (fun α ↦ (hDα α).2)
+  -- The operator is stated with `almostComplexStructureAt`, the lemma with `toEndomorphism`.
+  simpa only [← SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap] using
+    StableMap.hasDerivAt_sectionInChart_sum_complexAntilinearPart
+      (C := fun _ : {a // a ∉ range x.domain.cylinders} ↦ OnePoint ℂ)
+      (u := fun τ w' ↦ v.u τ (x.domain.spherePoint w'.1.prop w'.2)) (z := ⟨⟨a, ha⟩, z⟩)
+      hγ.continuousAt
+      (fun w' ↦ ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
+        (OnePoint ℂ)).almostComplexStructureAt w'.2).toLinearMap)
+      (fun τ w' ↦ (σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).toEndomorphism
+          (v.u τ (x.domain.spherePoint w'.1.prop w'.2)))
+      hJ
+      (fun α τ w' ↦ x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦
+        (x.markTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z'
+          (v.u τ (x.domain.spherePoint w'.1.prop w'.2))).toLinearMap) w'.1.val w'.2)
+      (fun α ↦ x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦
+        (x.markTermIn w α (x.e α) z' (γ 0) (v.markVelocity α)).toLinearMap) a z)
+      (fun α ↦ (hDα α).1) (fun α ↦ (hDα α).2)
 
 /-- **The derivative of the mark terms on a sphere at a frozen structure.** Let `v` be a
 variation of `x`, `a` a sphere of its domain and `J_a` the structure of the flow line at the point

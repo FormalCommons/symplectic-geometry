@@ -187,16 +187,16 @@ theorem sectionDeriv_movingSphereOperator {a : x.domain.V} (ha : a ∉ range x.d
   -- at `0`.
   have hJ := σ.continuousAt_inCoordinates_toEndomorphism_J
     (continuous_induced_rng.2 hg).continuousAt hγ
-  simp only [← SmoothAlmostComplexStructure.toContinuousLinearMap_almostComplexStructureAt] at hJ
   -- The antilinear parts of these differences have derivative zero at `0`.
   have hKD := StableMap.hasDerivAt_sectionInChart_sum_complexAntilinearPart
     (C := fun _ : {a // a ∉ range x.domain.cylinders} ↦ OnePoint ℂ)
     (u := fun τ w' ↦ v.u τ (x.domain.spherePoint w'.1.prop w'.2)) (z := ⟨⟨a, ha⟩, z⟩) hγ
     (fun w' ↦ ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
       (OnePoint ℂ)).almostComplexStructureAt w'.2).toLinearMap)
-    (fun τ w' ↦ ((σ.J (g τ)).almostComplexStructureAt
-      (v.u τ (x.domain.spherePoint w'.1.prop w'.2))).toLinearMap)
+    (fun τ w' ↦ (σ.J (g τ)).toEndomorphism (v.u τ (x.domain.spherePoint w'.1.prop w'.2)))
     hJ t (fun _ ↦ 0) (fun α ↦ (hDα α).1) (fun α ↦ (hDα α).2)
+  -- The operators are stated with `almostComplexStructureAt`, the lemma with `toEndomorphism`.
+  simp only [← SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap] at hKD
   rw [sphereLinearization_def, StableMap.sectionDeriv_eq_deriv_self hγ,
     StableMap.sectionDeriv_eq_deriv_self hγ]
   refine HasDerivAt.deriv_eq_deriv_of_sub
