@@ -79,23 +79,17 @@ trajectory `x`, at the point with coordinates `z`, with `J_x` the structure of `
 `z.1`: for vectors `e` of the obstruction spaces of the data, the vector field on `M` whose value
 at `y` is `P (1, 0) + J_x y (P (0, 1))`, where `P` is the sum over the data `α` of the
 perturbation terms `ThickeningDatum.cylinderPerturbation` of `e α` at the constant map with value
-`y` (`cylinderFrozenField_apply`). It is linear in `e`. -/
-def cylinderFrozenField : (∀ α : A, α.val.2.E) →ₗ[ℝ] ∀ y : M, TangentSpace I y where
-  toFun e y :=
-    (∑ α : A, α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) (e α) (x.φ α)
-        (fun _ ↦ y) i z) (1, 0) +
-      (σ.J ((x.flowLine i).curve z.1)).toEndomorphism y
-        ((∑ α : A, α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) (e α)
-          (x.φ α) (fun _ ↦ y) i z) (0, 1))
-  map_add' e e' := by
-    funext y
-    simp only [Pi.add_apply, ThickeningDatum.cylinderPerturbation_add, Finset.sum_add_distrib,
-      LinearMap.add_apply, map_add]
-    abel
-  map_smul' c e := by
-    funext y
-    simp only [Pi.smul_apply, ThickeningDatum.cylinderPerturbation_smul, ← Finset.smul_sum,
-      LinearMap.smul_apply, map_smul, smul_add, RingHom.id_apply]
+`y` (`cylinderFrozenField_apply`). It is linear in `e`: at each `y` it is built from the linear
+maps `ThickeningDatum.cylinderPerturbationLinearMap` of the data, composed with the projections
+to their obstruction spaces, summed, and evaluated at `(1, 0)` and at `(0, 1)`. -/
+def cylinderFrozenField : (∀ α : A, α.val.2.E) →ₗ[ℝ] ∀ y : M, TangentSpace I y :=
+  LinearMap.pi fun y ↦
+    let P : (∀ α : A, α.val.2.E) →ₗ[ℝ] (ℝ × ℝ) →ₗ[ℝ] TangentSpace I y :=
+      ∑ α : A, α.val.2.cylinderPerturbationLinearMap (x.start_lt_stop α) (x.marking α) (x.φ α)
+        (fun _ ↦ y) i z ∘ₗ LinearMap.proj α
+    LinearMap.applyₗ (1, 0) ∘ₗ P +
+      ((σ.J ((x.flowLine i).curve z.1)).toEndomorphism y).toLinearMap ∘ₗ
+        LinearMap.applyₗ (0, 1) ∘ₗ P
 
 /-- The value of the frozen perturbation field on a cylinder at a point `y` of `M`. -/
 @[simp]
@@ -105,8 +99,11 @@ theorem cylinderFrozenField_apply (e : ∀ α : A, α.val.2.E) (y : M) :
           (fun _ ↦ y) i z) (1, 0) +
         (σ.J ((x.flowLine i).curve z.1)).toEndomorphism y
           ((∑ α : A, α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) (e α)
-            (x.φ α) (fun _ ↦ y) i z) (0, 1)) :=
-  (rfl)
+            (x.φ α) (fun _ ↦ y) i z) (0, 1)) := by
+  simp only [cylinderFrozenField, LinearMap.pi_apply, LinearMap.add_apply, LinearMap.coe_comp,
+    LinearMap.coe_sum, LinearMap.coe_proj, Function.comp_apply, Finset.sum_apply, Function.eval,
+    ThickeningDatum.cylinderPerturbationLinearMap_apply, map_sum, LinearMap.applyₗ_apply_apply,
+    ContinuousLinearMap.coe_coe]
 
 /-- **The frozen perturbation field on a cylinder is smooth**, as a section of the tangent
 bundle of `M`. -/
