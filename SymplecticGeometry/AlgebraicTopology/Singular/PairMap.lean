@@ -104,6 +104,12 @@ the relative homology of `(X, A)` as the map induced by `TopPair.singularChainCo
   isomorphism.
 * `TopPair.singularHomologyπ_comp_eqToHom_ofInclusion`: the map `Hₙ(t) ⟶ Hₙ(t, s)` followed by
   the transport along an equality `s = s'` is the map `Hₙ(t) ⟶ Hₙ(t, s')`.
+* `TopPair.singularHomologyMap_comp_singularHomologyCongrDegreeIso_hom`,
+  `TopPair.singularHomologyMap_comp_singularHomologyCongrDegreeIso_inv`: the maps induced on
+  relative homology by a map of pairs commute with the change of degree
+  `TopPair.singularHomologyCongrDegreeIso` along an equality of degrees.
+* `TopPair.singularHomologyCongrDegreeIso_trans`: two changes of degree compose to the change
+  of degree along the composite equality.
 * `TopPair.map_inclusionToCompl_eq_zero`: when `B` misses `A`, the inclusion of pairs
   `TopPair.inclusionToCompl : (B, B ∖ K) ⟶ (M, M ∖ A)` vanishes on relative chains.
 
@@ -148,7 +154,7 @@ lemma interPairSndIso_inv_hom :
 
 /-- The inverse of `TopPair.interPairSndIso A B` followed by the embedding of the subspace of
 `(A, A ∩ B)` is the inclusion of `A ∩ B` into `A`. -/
-@[reassoc]
+@[reassoc, elementwise nosimp]
 lemma interPairSndIso_inv_comp_map :
     (interPairSndIso A B).inv ≫ (interPair A B).map =
       TopCat.ofHom (ContinuousMap.inclusion Set.inter_subset_left) := by
@@ -209,7 +215,7 @@ instance epi_singularChainComplexπFst : Epi (P.singularChainComplexπFst R) :=
 
 /-- The quotient map from the singular chains of the ambient space to the relative singular chains
 is natural in the coefficient object. -/
-@[reassoc]
+@[reassoc, elementwise nosimp]
 lemma singularChainComplexπFst_coefficient_naturality {M N : C} (φ : M ⟶ N) :
     ((SSet.chainComplexFunctor C).map φ).app (TopCat.toSSet.obj P.fst) ≫
         P.singularChainComplexπFst N =
@@ -224,7 +230,7 @@ is natural in maps of pairs `u : P ⟶ Q`.
 This is Tau Ceti's `TopPair.singularChainComplexπ_pair_naturality`, with the quotient maps written
 as `TopPair.singularChainComplexπFst`, so that it and its `reassoc` form rewrite composites with
 chain maps into the chains of `P.fst`. -/
-@[reassoc]
+@[reassoc, elementwise nosimp]
 lemma singularChainComplexπFst_pair_naturality {P Q : TopPair.{w}} (u : P ⟶ Q) :
     SSet.chainComplexMap (TopCat.toSSet.map (Hom.fst u)) R ≫ Q.singularChainComplexπFst R =
       P.singularChainComplexπFst R ≫ P.singularChainComplexMap u R :=
@@ -233,7 +239,7 @@ lemma singularChainComplexπFst_pair_naturality {P Q : TopPair.{w}} (u : P ⟶ Q
 
 /-- The quotient map from the singular chains of the ambient space to the relative singular chains
 is natural in maps of pairs `u : P ⟶ Q`, in each degree `p`. -/
-@[reassoc]
+@[reassoc, elementwise nosimp]
 lemma singularChainComplexπFst_f_pair_naturality {P Q : TopPair.{w}} (u : P ⟶ Q) (p : ℕ) :
     (SSet.chainComplexMap (TopCat.toSSet.map (Hom.fst u)) R).f p ≫
         (Q.singularChainComplexπFst R).f p =
@@ -273,7 +279,7 @@ written as `TopPair.singularChainComplexπOfSubset`. Tau Ceti's lemma does not s
 the implicit objects of its composites are written differently, so rewriting from right to left
 by it finds no instance in a goal stated with `TopPair.singularChainComplexπOfSubset`, as in the
 Künneth files under `Singular/Kunneth/`, while this lemma and its `reassoc` form do. -/
-@[reassoc]
+@[reassoc, elementwise nosimp]
 lemma singularChainComplexπOfSubset_naturality (g : X ⟶ Y) {A : Set X} {B : Set Y}
     (hA : Set.MapsTo g A B) :
     SSet.chainComplexMap (TopCat.toSSet.map g) R ≫ singularChainComplexπOfSubset R B =
@@ -283,7 +289,7 @@ lemma singularChainComplexπOfSubset_naturality (g : X ⟶ Y) {A : Set X} {B : S
 
 /-- The quotient map from the singular chains of `X` to the relative singular chains of `(X, A)`
 is natural in the coefficient object. -/
-@[reassoc]
+@[reassoc, elementwise nosimp]
 lemma singularChainComplexπOfSubset_coefficient_naturality (A : Set X) {M N : C} (φ : M ⟶ N) :
     ((SSet.chainComplexFunctor C).map φ).app (TopCat.toSSet.obj X) ≫
         singularChainComplexπOfSubset N A =
@@ -312,7 +318,7 @@ lemma chainComplexMap_comp_singularChainComplexπOfSubset_eq_zero_of_range_subse
 open MonoidalCategory in
 /-- The product `f × g : Z × W ⟶ X × Y` of maps such that `f` lands in `A` or `g` lands in `B`
 sends singular chains to zero in the chains of `X × Y` relative to `A × Y ∪ X × B`. -/
-@[reassoc]
+@[reassoc, elementwise nosimp]
 lemma chainComplexMap_tensorHom_comp_singularChainComplexπOfSubset_eq_zero
     {X Y Z W : TopCat.{w}} {A : Set X} {B : Set Y} {f : Z ⟶ X} {g : W ⟶ Y}
     (h : Set.range f ⊆ A ∨ Set.range g ⊆ B) :
@@ -356,7 +362,7 @@ lemma homologyMap_singularChainComplexπFst (n : ℕ) :
 
 /-- The map from the singular homology of the ambient space `P.fst` to the relative singular
 homology of `P` is natural in the coefficient object. -/
-@[reassoc, elementwise]
+@[reassoc, elementwise nosimp]
 lemma singularHomologyπFst_coefficient_naturality {M N : C} (φ : M ⟶ N) (n : ℕ) :
     HomologicalComplex.homologyMap
         (((SSet.chainComplexFunctor C).map φ).app (TopCat.toSSet.obj P.fst)) n ≫
@@ -422,6 +428,41 @@ lemma singularHomologyπ_comp_eqToHom_ofInclusion {X : TopCat.{w}} {s s' t : Set
   subst hs
   exact Category.comp_id _
 
+section CongrDegree
+
+variable {P Q : TopPair.{w}} (g : P ⟶ Q) {m n : ℕ} (h : m = n)
+
+variable (P) in
+/-- The changes of degree of relative singular homology along `h : m = n` and `h' : n = k`
+compose to the change of degree along `h.trans h'`. -/
+lemma singularHomologyCongrDegreeIso_trans {k : ℕ} (h' : n = k) :
+    P.singularHomologyCongrDegreeIso R h ≪≫ P.singularHomologyCongrDegreeIso R h' =
+      P.singularHomologyCongrDegreeIso R (h.trans h') := by
+  subst h h'
+  ext
+  simp
+
+/-- The map induced on relative singular homology by a map of pairs `g` commutes with the
+identifications `TopPair.singularHomologyCongrDegreeIso` of the homologies in equal degrees. -/
+@[reassoc, elementwise nosimp]
+lemma singularHomologyMap_comp_singularHomologyCongrDegreeIso_hom :
+    P.singularHomologyMap g R m ≫ (Q.singularHomologyCongrDegreeIso R h).hom =
+      (P.singularHomologyCongrDegreeIso R h).hom ≫ P.singularHomologyMap g R n := by
+  subst h
+  simp
+
+/-- The map induced on relative singular homology by a map of pairs `g` commutes with the
+inverses of the identifications `TopPair.singularHomologyCongrDegreeIso` of the homologies in
+equal degrees. -/
+@[reassoc, elementwise nosimp]
+lemma singularHomologyMap_comp_singularHomologyCongrDegreeIso_inv :
+    P.singularHomologyMap g R n ≫ (Q.singularHomologyCongrDegreeIso R h).inv =
+      (P.singularHomologyCongrDegreeIso R h).inv ≫ P.singularHomologyMap g R m := by
+  subst h
+  simp
+
+end CongrDegree
+
 end Preadditive
 
 section Abelian
@@ -475,7 +516,7 @@ lemma homologyMap_eq_singularHomologyπ_comp_excisionIso_inv {X : TopCat.{w}} {A
 into `A'` and `B` into `B'`, the inverse of the excision of `(A, B)` followed by the map
 `(A, A ∩ B) ⟶ (A', A' ∩ B')` of `g` is the map `(X, B) ⟶ (Y, B')` of `g` followed by the inverse
 of the excision of `(A', B')`. -/
-@[reassoc]
+@[reassoc, elementwise nosimp]
 lemma singularHomologyExcisionIso_inv_comp_singularHomologyMap_interPairMap {X Y : TopCat.{w}}
     {A B : Set X} {A' B' : Set Y} (h : interior A ∪ interior B = Set.univ)
     (h' : interior A' ∪ interior B' = Set.univ) (g : X ⟶ Y) (hA : Set.MapsTo g A A')
@@ -495,7 +536,7 @@ variable {R} {R' : C}
 /-- The relative class of a point in zeroth singular homology is natural in the coefficient
 object: the change of coefficients along `φ : R ⟶ R'` sends the class of `x` with coefficient `r`
 to the class of `x` with coefficient `φ r`. -/
-@[reassoc, elementwise]
+@[reassoc, elementwise nosimp]
 lemma singularHomology₀Section_singularHomologyπ_coefficient_naturality (φ : R ⟶ R')
     (P : TopPair.{w}) (x : P.fst) :
     (TauCeti.singularHomology₀Section R x ≫ P.singularHomologyπ R 0) ≫
