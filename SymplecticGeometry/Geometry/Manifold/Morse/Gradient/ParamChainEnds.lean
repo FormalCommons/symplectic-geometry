@@ -207,8 +207,7 @@ theorem exists_forall_eq_of_apply_eq_negGradientFlow_of_start
   | true =>
     obtain ⟨ε, hε, N, hN, hu⟩ := ht.exists_forall_eq_of_apply_eq_negGradientFlow
     refine ⟨ε, hε, N, hN, univ, univ_mem, fun q hq q' hq' _ hqN t ht0 htk htε hPq ↦ ?_⟩
-    rw [ht0 rfl, Flow.map_zero_apply, ← Chains.flowMove_fst (negGradientFlow g hf) t (P q),
-      Prod.mk.eta] at hPq
+    rw [Chains.mk_flowMove_snd_of_apply_zero _ (ht0 rfl)] at hPq
     exact hu q hq q' hq' hqN t (ht0 rfl) htk htε hPq
   | false =>
     obtain ⟨hy₀t, hd, hH₀, hS₀⟩ := hy₀ rfl
@@ -270,8 +269,7 @@ theorem exists_forall_eq_of_apply_eq_negGradientFlow_of_start_of_norm_sub_le
       ht.exists_forall_eq_of_apply_eq_negGradientFlow_of_norm_sub_le hU hz₀ hzρ hz₀0 hzU hH
     refine ⟨ε, hε, N, hN, univ, univ_mem, η, hη, δ, hδ,
       fun q hq q' hq' hqδ hq'T hqη hqH hq'H _ hqN t ht0 htk htε hPq ↦ ?_⟩
-    rw [ht0 rfl, Flow.map_zero_apply, ← Chains.flowMove_fst (negGradientFlow g hf) t (P q),
-      Prod.mk.eta] at hPq
+    rw [Chains.mk_flowMove_snd_of_apply_zero _ (ht0 rfl)] at hPq
     exact hu q hq q' hq' hqδ hq'T hqη hqH hq'H hqN t (ht0 rfl) htk htε hPq
   | false =>
     obtain ⟨hy₀t, hd, hH₀, hS₀⟩ := hy₀ rfl
@@ -634,9 +632,8 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
       Fin.padEnds (Nat.le.intro hk.symm) q.val.1 (Fin.last n) ≤ Real.exp (-T₀) ∧
       q.val.2.2 ∈ K := by
     obtain ⟨hτ, hy, hv⟩ := q.property
-    have hτ' := ((Set.ext_iff.1
-      (Fin.padEnds_image_univ_pi hk (s := Icc 0 a') ⟨le_rfl, ha'.le⟩) _).1
-      (mem_image_of_mem _ hτ)).1
+    have hτ' :=
+      Fin.padEnds_mem_univ_pi (s := Icc 0 a') (Nat.le.intro hk.symm) ⟨le_rfl, ha'.le⟩ hτ
     exact ⟨⟨fun i _ ↦ Icc_subset_Icc_right ha'a (hτ' i (mem_univ i)), hy, hKr hv⟩,
       (hτ' _ (mem_univ _)).2.trans_lt ha'δ, (hτ' _ (mem_univ _)).2.trans ha'T, hv⟩
   refine ⟨min (D.ρ₀ 0) ρs, ρ₀', r', T', Γ', w, S₀, Y, inferInstance, S', ι, a, G, P, X,

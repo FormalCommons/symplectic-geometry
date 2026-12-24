@@ -291,6 +291,11 @@ theorem flowMove_snd_snd (φ : Flow ℝ M) (t : ℕ → ℝ) (c : Chains M n) :
       fun j : Fin n ↦ (φ (t j) (c.2.2 j).1, φ (t ((j : ℕ) + 1)) (c.2.2 j).2) :=
   (rfl)
 
+/-- If `t 0 = 0`, moving the first point of `c.flowMove φ t` by `φ (t 0)` changes nothing. -/
+theorem mk_flowMove_snd_of_apply_zero (φ : Flow ℝ M) {t : ℕ → ℝ} (ht : t 0 = 0)
+    (c : Chains M n) : (φ (t 0) c.1, (c.flowMove φ t).2) = c.flowMove φ t := by
+  rw [ht, Flow.map_zero_apply, ← flowMove_fst φ t c, Prod.mk.eta]
+
 /-- The move by the times `0` is the identity. -/
 @[simp]
 theorem flowMove_zero (φ : Flow ℝ M) (c : Chains M n) : c.flowMove φ 0 = c := by

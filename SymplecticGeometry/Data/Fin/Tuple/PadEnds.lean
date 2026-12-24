@@ -31,6 +31,7 @@ the chains of a face of a corner cube: a box at an end of the trajectory has box
 * `Fin.padEnds_natAdd`, `Fin.padEnds_apply_zero`, `Fin.padEnds_apply_last`: the coordinates of
   `Fin.padEnds h τ`.
 * `Fin.padEnds_zero`, `Fin.padEnds_injective`, `Fin.continuous_padEnds`.
+* `Fin.padEnds_mem_univ_pi`: padding keeps the box `univ.pi fun _ ↦ s` when `0 ∈ s`.
 * `Fin.padEnds_image_univ_pi`: for `n + 1 = bs.toNat + k + be.toNat`, the image under
   `Fin.padEnds` of the box `univ.pi fun _ ↦ s`, with `0 ∈ s`, is the set of tuples of that box
   whose first entry vanishes if `bs` and whose last entry vanishes if `be`.
@@ -120,6 +121,16 @@ theorem continuous_padEnds [TopologicalSpace α] (h : m + k ≤ n) :
   · exact continuous_apply _
   · exact continuous_const
 
+/-- Padding keeps a box that contains `0`: if `0 ∈ s` and every entry of `τ` lies in `s`, then
+every entry of `Fin.padEnds h τ` lies in `s`. -/
+theorem padEnds_mem_univ_pi (h : m + k ≤ n) {s : Set α} (hs : 0 ∈ s) {τ : Fin k → α}
+    (hτ : τ ∈ univ.pi fun _ ↦ s) : padEnds h τ ∈ univ.pi fun _ ↦ s := by
+  intro i _
+  simp only [padEnds_def, extend_def]
+  split_ifs
+  · exact hτ _ (mem_univ _)
+  · exact hs
+
 /-- **The image of a box under `Fin.padEnds`.** For `n + 1 = bs.toNat + k + be.toNat` and a set
 `s ∋ 0`, the tuples `Fin.padEnds _ τ` with `τ` in the box `univ.pi fun _ ↦ s` are the tuples of
 the box `univ.pi fun _ ↦ s` whose first entry vanishes if `bs` and whose last entry vanishes if
@@ -136,12 +147,7 @@ theorem padEnds_image_univ_pi {bs be : Bool} (h : n + 1 = bs.toNat + k + be.toNa
   ext τ
   constructor
   · rintro ⟨τ, hτ, rfl⟩
-    refine ⟨fun i _ ↦ ?_, fun hbs ↦ hz hbs τ, fun hbe ↦ hl hbe τ⟩
-    rcases eq_natAdd_or_eq_zero_or_eq_last h i with ⟨j, rfl⟩ | ⟨hbs, rfl⟩ | ⟨hbe, rfl⟩
-    · rw [padEnds_natAdd]
-      exact hτ j (mem_univ j)
-    · rwa [hz hbs]
-    · rwa [hl hbe]
+    exact ⟨padEnds_mem_univ_pi _ hs hτ, fun hbs ↦ hz hbs τ, fun hbe ↦ hl hbe τ⟩
   · rintro ⟨hτ, hτ0, hτl⟩
     refine ⟨fun j ↦ τ (castLE (Nat.le.intro h.symm) (natAdd bs.toNat j)),
       fun j _ ↦ hτ _ (mem_univ _), funext fun i ↦ ?_⟩

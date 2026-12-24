@@ -338,9 +338,7 @@ theorem exists_forall_flowMove_eq_of_readStable_mem
     have h0 : (0 : ℕ → ℝ) 0 = t₀ ((P q).2.2 0).1 :=
       (hiff 0 (by rw [Pi.zero_apply, abs_zero]; exact hε)).1 (by rwa [Chains.flowMove_zero])
     rw [(hiff t ht0ε).1 hq'0, ← h0, Pi.zero_apply]
-  refine ⟨ht0, ?_⟩
-  rwa [ht0, Flow.map_zero_apply, ← Chains.flowMove_fst (negGradientFlow g hf) t (P q),
-    Prod.mk.eta] at hPq
+  exact ⟨ht0, hPq.trans (Chains.mk_flowMove_snd_of_apply_zero _ ht0 _)⟩
 
 /-- **Uniqueness of the partner, with the entrance into box `0` moved.** Let `P` be a chart of
 the induction through the first `k + 1` boxes over a base set `S₀` of stable vectors of box `0`

@@ -700,8 +700,8 @@ theorem IsParamChart.exists_homeomorph_padEnds {Y : Type*} [TopologicalSpace Y] 
   have hQ : MapsTo ι Q ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r n))) := by
     rintro ⟨τ, y, v⟩ ⟨hτ, hy, hv⟩
     refine ⟨fun i _ ↦ ?_, hS hy, hKr hv⟩
-    have hτ' := (himι ▸ mem_image_of_mem (Fin.padEnds _) hτ).1 i (mem_univ i)
-    exact Icc_subset_Icc_right ha hτ'
+    exact Icc_subset_Icc_right ha
+      (Fin.padEnds_mem_univ_pi (s := Icc 0 a') _ ⟨le_rfl, ha'⟩ hτ i (mem_univ i))
   have hcont : ContinuousOn (P ∘ ι) Q :=
     hP.continuousOn.comp ((Fin.continuous_padEnds _).prodMap continuous_id).continuousOn hQ
   have hinj : InjOn (P ∘ ι) Q := fun q hq q' hq' hqq' ↦ by
