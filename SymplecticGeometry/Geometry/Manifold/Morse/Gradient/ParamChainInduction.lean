@@ -9,6 +9,8 @@ public import SymplecticGeometry.Dynamics.LambdaLemma.BoxFlow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Orbit
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBase
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Succ
+import SymplecticGeometry.Analysis.SpecialFunctions.Exp
+import SymplecticGeometry.Data.Fin.Tuple.Snoc
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TransportedTangent
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainPartner
@@ -105,39 +107,6 @@ universe u
 
 open Bundle Filter Metric Set Topology TauCeti TauCeti.Manifold
 open scoped ContDiff Manifold NNReal
-
-/-- A family indexed by `Fin (k + 2)`, evaluated at the times `Function.update t (k + 1) s` of
-each index and of the next one, is `Fin.snoc` of the family indexed by `Fin (k + 1)` evaluated at
-the times `t`, with its last entry evaluated at the times `t k` and `s` instead, and of the last
-entry evaluated at the times `s` and `t (k + 2)`. -/
-theorem Fin.apply_update_eq_snoc_update {α β : Type*} {k : ℕ} (F : Fin (k + 2) → β → β → α)
-    (t : ℕ → β) (s : β) :
-    (fun j : Fin (k + 2) ↦
-        F j (Function.update t (k + 1) s j) (Function.update t (k + 1) s ((j : ℕ) + 1))) =
-      Fin.snoc (Function.update (fun j : Fin (k + 1) ↦ F j.castSucc (t j) (t ((j : ℕ) + 1)))
-        (Fin.last k) (F (Fin.last k).castSucc (t k) s)) (F (Fin.last (k + 1)) s (t (k + 2))) := by
-  funext j
-  induction j using Fin.lastCases with
-  | last =>
-    rw [Fin.snoc_last, Fin.val_last, Function.update_self, Function.update_of_ne (by omega)]
-  | cast i =>
-    rw [Fin.snoc_castSucc, Fin.val_castSucc]
-    induction i using Fin.lastCases with
-    | last =>
-      rw [Function.update_self, Fin.val_last, Function.update_of_ne (by omega),
-        Function.update_self]
-    | cast i =>
-      rw [Function.update_of_ne (Fin.castSucc_ne_last i), Fin.val_castSucc,
-        Function.update_of_ne (by omega), Function.update_of_ne (by omega)]
-
-/-- If `0 ≤ s < C / exp (2 ε)` and `|u|, |v| < ε`, then `s * exp (u - v) < C`. -/
-theorem Real.mul_exp_sub_lt_of_lt_div_exp {s u v ε C : ℝ} (hs0 : 0 ≤ s)
-    (hs : s < C / Real.exp (2 * ε)) (hu : |u| < ε) (hv : |v| < ε) : s * Real.exp (u - v) < C := by
-  have h1 : Real.exp (u - v) < Real.exp (2 * ε) :=
-    Real.exp_lt_exp.2 (by linarith [le_abs_self u, neg_abs_le v])
-  calc s * Real.exp (u - v) ≤ s * Real.exp (2 * ε) := by gcongr
-    _ < C / Real.exp (2 * ε) * Real.exp (2 * ε) := by gcongr
-    _ = C := div_mul_cancel₀ _ (Real.exp_pos _).ne'
 
 namespace SymplecticGeometry
 
@@ -841,6 +810,8 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
     have hCT : C ≤ Real.exp (-T₀) :=
       (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
     have hexp : 0 < Real.exp (2 * ε) := Real.exp_pos _
+    have hsub : ∀ {u v : ℝ}, |u| < ε → |v| < ε → u - v ≤ 2 * ε := fun {u v} hu hv ↦ by
+      linarith [le_abs_self u, neg_abs_le v]
     have hδ'C : C / Real.exp (2 * ε) ≤ C :=
       div_le_self hC0.le (Real.one_le_exp (by positivity))
     refine ⟨C / Real.exp (2 * ε), div_pos hC0 hexp,
@@ -886,7 +857,7 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
       dsimp only; rwa [← Fin.castSucc_zero, Fin.snoc_castSucc])
     simp only [Fin.snoc_castSucc, Fin.init_snoc, Fin.snoc_last] at hμ
     have hτ' : ∀ j : Fin (k + 1), τ j * Real.exp (t j - t ((j : ℕ) + 1)) < C :=
-      fun j ↦ Real.mul_exp_sub_lt_of_lt_div_exp (hτ0 j) (hτδ j) (htε _) (htε _)
+      fun j ↦ Real.mul_exp_sub_lt_of_lt_div_exp (hτ0 j) (hτδ j) (hsub (htε _) (htε _))
     have hτ'a : (fun j : Fin (k + 1) ↦ τ j * Real.exp (t j - t ((j : ℕ) + 1))) ∈
         univ.pi fun _ ↦ Icc 0 a' := fun j _ ↦
       ⟨mul_nonneg (hτ0 j) (Real.exp_pos _).le, ((hτ' j).trans_le hCa').le⟩
@@ -916,7 +887,7 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
       fun j hj ↦ by rw [Function.update_of_ne (by omega), htk j (by omega)], htε',
       fun j _ ↦ ⟨mul_nonneg (param_mem_of_mem_pieceChains _ hc j).1 (Real.exp_pos _).le,
         (Real.mul_exp_sub_lt_of_lt_div_exp (param_mem_of_mem_pieceChains _ hc j).1 (hcδ j)
-          (htε' _) (htε' _)).le.trans hCa'⟩, (y, s), ⟨hy, hs'⟩, v',
+          (hsub (htε' _) (htε' _))).le.trans hCa'⟩, (y, s), ⟨hy, hs'⟩, v',
       by rwa [Function.update_self], ?_⟩
     -- Reindex the moved parameters and pieces as those of the first `k + 1` pieces, with the
     -- last of them moved by `tn`, followed by the last piece.
