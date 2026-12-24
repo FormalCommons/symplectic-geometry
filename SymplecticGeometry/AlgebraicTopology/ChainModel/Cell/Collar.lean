@@ -112,6 +112,8 @@ uses it to extend triangulations from the boundary of a cell over the cell. Here
   `SymplecticGeometry.PLCell.BoundaryCollar.push_of_notMem_range`: the push along a collar is
   piecewise linear, the identity at time `0`, injective at each time, maps the image of the
   collar into itself and fixes the points off it.
+* `SymplecticGeometry.PLCell.BoundaryCollar.eq_of_push_coe_eq_push_coe`: two points of the
+  boundary pushed to the same point were pushed for the same time.
 * `SymplecticGeometry.PLCell.IsCollared.of_iso`, `SymplecticGeometry.PLCell.Iso.isCollared_iff`:
   collared cells are closed under isomorphisms.
 * `SymplecticGeometry.PLCell.IsCollared.face`: the faces of a collared cell are collared.
@@ -437,6 +439,14 @@ theorem push_apply (c : X.BoundaryCollar) (q : X.boundary × Convexity.StdSimple
     c.push (c q, u) = c (q.1, collarPushParam (q.2, u)) :=
   c.injective.extend_apply _ _ q
 
+/-- The push along a collar sends a point `x` of the boundary at the time `u` to `c (x, b)`,
+where `b` is the push of the parameter `0`, of parameter `u / 4`
+(`SymplecticGeometry.coe_homeomorphI_collarPushParam_single_zero_left`). -/
+theorem push_coe (c : X.BoundaryCollar) (x : X.boundary) (u : Convexity.StdSimplex ℝ (Fin 2)) :
+    c.push (x, u) = c (x, collarPushParam (Convexity.StdSimplex.single 0, u)) := by
+  have h := c.push_apply (x, Convexity.StdSimplex.single 0) u
+  rwa [c.apply_single_zero] at h
+
 /-- The push along a collar fixes the points off the image of the collar. -/
 theorem push_of_notMem_range (c : X.BoundaryCollar) {x : X} (hx : x ∉ range c)
     (u : Convexity.StdSimplex ℝ (Fin 2)) : c.push (x, u) = x :=
@@ -474,6 +484,16 @@ theorem push_injective (c : X.BoundaryCollar) (u : Convexity.StdSimplex ℝ (Fin
   · rw [c.push_of_notMem_range hx] at h
     exact absurd (h.symm ▸ c.push_mem_range hx' u) hx
   · rwa [c.push_of_notMem_range hx, c.push_of_notMem_range hx'] at h
+
+/-- If two points of the boundary are pushed along a collar to the same point, at the times `u`
+and `u'`, then `u = u'`. -/
+theorem eq_of_push_coe_eq_push_coe (c : X.BoundaryCollar) {x x' : X.boundary}
+    {u u' : Convexity.StdSimplex ℝ (Fin 2)} (h : c.push (x, u) = c.push (x', u')) : u = u' := by
+  rw [push_coe, push_coe] at h
+  have h2 := congrArg (fun q => (Convexity.StdSimplex.homeomorphI q : ℝ))
+    (congrArg Prod.snd (c.injective h))
+  simp only [coe_homeomorphI_collarPushParam_single_zero_left] at h2
+  exact Convexity.StdSimplex.homeomorphI.injective (Subtype.ext (by linarith))
 
 /-- **The push along a collar is piecewise linear** from the product of the triangulation of
 `X` with that of `Δ¹` to the triangulation of `X`. On the image of `∂X × [0, 1)`, which is

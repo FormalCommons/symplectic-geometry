@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Analysis.Normed.Module.ContinuousInverse
 public import TauCeti.Topology.VectorBundle.Contractible
+import SymplecticGeometry.Topology.VectorBundle.Basic
 import TauCeti.Topology.VectorBundle.Hom
 
 /-!
@@ -40,6 +41,17 @@ read in `e`, continuous on the preimage of the base set
 fibre `G`. Composing the inverse of a frame with such a family gives a continuous family of
 maps `G → F` (`SymplecticGeometry.Bundle.continuous_frame_symm_comp`), since by Tau Ceti's
 `TauCeti.continuous_symm_apply_of_continuous_frame` it is continuous at each vector of `G`.
+
+A pointwise version of that Tau Ceti lemma holds for any finite-dimensional source `G`: if
+isomorphisms `A x : G ≃L[R] E (f x)` have each vector `A x v` continuous at `x₀` in the total
+space, and a point `s x` of `E (f x)` is continuous at `x₀` there, then `(A x)⁻¹ (s x)` is
+continuous at `x₀` (`Bundle.continuousAt_continuousLinearEquiv_symm_apply`). The proof follows
+the route of `TauCeti.continuous_symm_apply_of_continuous_frame`: read `A x` in the
+trivialization at `f x₀`, which gives a family of maps `G →L[R] F` continuous at `x₀` by
+Mathlib's `continuousAt_clm_apply`; it is invertible near `x₀`, so its inverse is continuous at
+`x₀` by Tau Ceti's `ContinuousAt.clm_inverse_of_eventually_isInvertible`; apply it to the reading
+of `s x`. Tau Ceti's lemma asks for a frame with the model fibre as its source that is continuous
+jointly in the point and the vector, and concludes continuity everywhere.
 
 ## References
 
@@ -223,3 +235,37 @@ theorem continuous_frame_symm_comp {G : Type*} [NormedAddCommGroup G] [NormedSpa
     TauCeti.continuous_symm_apply_of_continuous_frame hφ (hL.comp (Continuous.prodMk_left v))
 
 end SymplecticGeometry.Bundle
+
+namespace Bundle
+
+open Filter Topology
+
+variable {R : Type*} [NontriviallyNormedField R] [CompleteSpace R] {B X : Type*}
+  [TopologicalSpace B] [TopologicalSpace X] {F : Type*} [NormedAddCommGroup F] [NormedSpace R F]
+  {E : B → Type*} [∀ b, AddCommMonoid (E b)] [∀ b, Module R (E b)] [∀ b, TopologicalSpace (E b)]
+  [TopologicalSpace (TotalSpace F E)] [FiberBundle F E] [VectorBundle R F E]
+
+/-- **A point of the fibres read in a moving frame.** Let `A x : G ≃ E (f x)` be isomorphisms from
+a finite-dimensional space onto the fibres of a vector bundle along a map `f : X → B`, and
+`s x ∈ E (f x)`, such that each vector `A x v`, and the point `s x`, move continuously in the
+total space at `x₀`. Then the coordinates `(A x)⁻¹ (s x) ∈ G` are continuous at `x₀`. -/
+theorem continuousAt_continuousLinearEquiv_symm_apply {G : Type*} [NormedAddCommGroup G]
+    [NormedSpace R G] [FiniteDimensional R G] {f : X → B} {A : ∀ x, G ≃L[R] E (f x)}
+    {s : ∀ x, E (f x)} {x₀ : X}
+    (hA : ∀ v, ContinuousAt (fun x ↦ TotalSpace.mk' F (f x) (A x v)) x₀)
+    (hs : ContinuousAt (fun x ↦ TotalSpace.mk' F (f x) (s x)) x₀) :
+    ContinuousAt (fun x ↦ (A x).symm (s x)) x₀ := by
+  set e := trivializationAt F E (f x₀)
+  have hf : ∀ᶠ x in 𝓝 x₀, f x ∈ e.baseSet :=
+    ((FiberBundle.continuousAt_totalSpace _ _).1 hs).1.preimage_mem_nhds
+      (e.open_baseSet.mem_nhds (mem_baseSet_trivializationAt F E (f x₀)))
+  have hL : ContinuousAt
+      (fun x ↦ e.continuousLinearMapAt R (f x) ∘L (A x : G →L[R] E (f x))) x₀ :=
+    continuousAt_clm_apply.2 fun v ↦ (hA v).continuousLinearMapAt_trivializationAt (R := R)
+  refine ((hL.clm_inverse_of_eventually_isInvertible
+    (hf.mono fun x hx ↦ e.isInvertible_continuousLinearMapAt_comp hx (A x))).clm_apply
+    (hs.continuousLinearMapAt_trivializationAt (R := R))).congr_of_eventuallyEq ?_
+  filter_upwards [hf] with x hx
+  exact (e.inverse_continuousLinearMapAt_comp_apply hx (A x) (s x)).symm
+
+end Bundle

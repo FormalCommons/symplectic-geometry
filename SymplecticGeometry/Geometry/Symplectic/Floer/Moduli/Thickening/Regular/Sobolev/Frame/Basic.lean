@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Bas
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.UnitaryLoopFrame.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongCurve.Basic
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import SymplecticGeometry.Topology.VectorBundle.Frame
 import TauCeti.Topology.FiberBundle.Separation
 
 /-!
@@ -46,6 +47,9 @@ of `x` are read in a frame. This file defines these frames.
   only continuous loops to which the frame tends.
 * `CylinderFrame.finrank_real_eq`: a frame exists only when `dim_ℝ T M = 2 dim_ℂ F`; and
   `CylinderFrame.finiteDimensional`: `F` is then finite-dimensional over `ℝ`.
+* `CylinderFrame.continuous_toEquiv_symm_apply`: a vector field along the cylinder that is
+  continuous into the tangent bundle has continuous coordinates `(Φ z)⁻¹ (V z)` in a frame,
+  although the values `Φ z` themselves are only compared through a trivialization of `TM`.
 * `CylinderFrame.differentiableAt_sectionCoord_fst`,
   `CylinderFrame.differentiableAt_sectionCoord_snd`:
   on a fixed vector, the coordinate readings of a frame along the two coordinate lines through a
@@ -220,6 +224,19 @@ theorem finrank_real_eq (Φ : x.CylinderFrame i F) :
 frame is an isomorphism onto `E`. -/
 theorem finiteDimensional (Φ : x.CylinderFrame i F) : FiniteDimensional ℝ F :=
   (Φ.toEquiv 0).symm.toLinearEquiv.finiteDimensional
+
+/-- **A frame reads continuous vector fields continuously.** For a vector field `V` along the
+cylinder, continuous as a map into the tangent bundle, the coordinates `(Φ z)⁻¹ (V z) ∈ F` of `V`
+in the frame are continuous in `z`. -/
+theorem continuous_toEquiv_symm_apply {V : ∀ z : ℝ × ℝ, TangentSpace I (x.cylinderMap i z)}
+    (hV : Continuous fun z ↦ (⟨x.cylinderMap i z, V z⟩ : TangentBundle I M)) :
+    Continuous fun z ↦ (Φ.toEquiv z).symm (V z) := by
+  have := Φ.finiteDimensional
+  refine continuous_iff_continuousAt.2 fun z₀ ↦ Bundle.continuousAt_continuousLinearEquiv_symm_apply
+    (F := E) (A := Φ.toEquiv) (fun v ↦ ?_) hV.continuousAt
+  -- `Φ.toEquiv z v` is `Φ z v`, with the fibre written `TangentSpace I _` rather than `E`.
+  exact (Φ.contMDiff v).continuous.continuousAt.congr
+    (.of_forall fun z ↦ congrArg (Bundle.TotalSpace.mk _) (Φ.toEquiv_apply z v).symm)
 
 /-- Along the line of fixed `t` through `z`, a frame applied to a fixed vector has differentiable
 coordinate readings in the trivialization of the tangent bundle at `x.u` of the point `z`. -/

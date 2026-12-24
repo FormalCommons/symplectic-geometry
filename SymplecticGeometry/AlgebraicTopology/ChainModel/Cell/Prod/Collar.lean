@@ -13,7 +13,7 @@ import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.Pseudo
 # Collars of products of cells
 
 This file is about the boundary `SymplecticGeometry.PLCell.boundary` of the product `X.prod Y` of
-two cells, the first step towards collaring it from collars of `∂X` and `∂Y` by rounding the
+two cells, and the first steps towards collaring it from collars of `∂X` and `∂Y` by rounding the
 corner [RourkeSanderson1972, Chapter 2].
 
 A point `(x, y)` of `X.prod Y` lies in the boundary exactly when `x` lies in `∂X` or `y` in `∂Y`
@@ -39,6 +39,17 @@ A point `(x, y)` of `X.prod Y` lies in the boundary exactly when `x` lies in `�
   out of `∂(X × Y)` can be glued, in the coordinates of its boundary triangulation, from its
   restrictions to the two pieces.
 
+Collars `cX` and `cY` of `∂X` and `∂Y` give the **corner-rounded map**
+`SymplecticGeometry.PLCell.BoundaryCollar.prodFun`, `∂(X × Y) × Δ¹ → X × Y`, which sends
+`((x, y), u)` to the pair of the pushes of `x` along `cX` and of `y` along `cY` at the time `u`
+(`SymplecticGeometry.PLCell.BoundaryCollar.push`). A point `x` of `∂X` is `cX (x, 0)`, and its
+push is `cX (x, a)` with `a` of parameter `u / 4`, so on `∂X × Y` the map is
+`((x, y), u) ↦ (cX (x, a), cY.push (y, u))`, symmetrically on `X × ∂Y`, and the two agree at
+the corner `∂X × ∂Y`. This is the corner rounding of [RourkeSanderson1972, Chapter 2] with
+collar depth `1/4`; written as a pair of pushes it needs no gluing along the two pieces. It is
+piecewise linear, the inclusion at `u = 0`, and injective: two points with the same image are
+pushed for the same time, which across the corner follows by comparing collar parameters.
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.boundaryProdInl`, `SymplecticGeometry.PLCell.boundaryProdInr`: the
@@ -49,6 +60,7 @@ A point `(x, y)` of `X.prod Y` lies in the boundary exactly when `x` lies in `�
 * `SymplecticGeometry.PLCell.boundaryProdInlSubcomplex`,
   `SymplecticGeometry.PLCell.boundaryProdInrSubcomplex`: the same two, as subcomplexes of the
   boundary triangulation of the product.
+* `SymplecticGeometry.PLCell.BoundaryCollar.prodFun`: the corner-rounded map of two collars.
 
 ## Main results
 
@@ -61,6 +73,10 @@ A point `(x, y)` of `X.prod Y` lies in the boundary exactly when `x` lies in `�
 * `SymplecticGeometry.PLCell.range_boundaryProdInl_eq_image`,
   `SymplecticGeometry.PLCell.range_boundaryProdInr_eq_image`: the images of the inclusions are the
   polyhedra of the two subcomplexes of the boundary triangulation of the product.
+* `SymplecticGeometry.PLCell.BoundaryCollar.isPLMap_prodFun`,
+  `SymplecticGeometry.PLCell.BoundaryCollar.prodFun_single_zero`,
+  `SymplecticGeometry.PLCell.BoundaryCollar.prodFun_injective`: the corner-rounded map is
+  piecewise linear, the inclusion of the boundary at `0`, and injective.
 
 ## References
 
@@ -372,6 +388,125 @@ theorem range_boundaryProdInl_union_range_boundaryProdInr :
     rcases mem_boundary_prod_iff.mp x.property with h | h
     · exact Or.inl ⟨h, mem_univ _⟩
     · exact Or.inr ⟨mem_univ _, h⟩
+
+/-! ### The corner-rounded map -/
+
+namespace BoundaryCollar
+
+variable (cX : X.BoundaryCollar) (cY : Y.BoundaryCollar)
+
+/-- The **corner-rounded map** of collars `cX` and `cY` of the boundaries of two cells: the map
+`∂(X × Y) × Δ¹ → X × Y` sending `((x, y), u)` to the pair of the pushes of `x` along `cX` and
+of `y` along `cY` at the time `u`. On `∂X × Y` it is `((x, y), u) ↦ (cX (x, a), cY.push (y, u))`
+and on `X × ∂Y` it is `((x, y), u) ↦ (cX.push (x, u), cY (y, a))`, where `a` has parameter
+`u / 4` (`SymplecticGeometry.PLCell.BoundaryCollar.prodFun_boundaryProdInl`,
+`SymplecticGeometry.PLCell.BoundaryCollar.prodFun_boundaryProdInr`). -/
+def prodFun (p : (X.prod Y).boundary × Convexity.StdSimplex ℝ (Fin 2)) : X.prod Y :=
+  ((cX.push ((p.1.val : X × Y).1, p.2), cY.push ((p.1.val : X × Y).2, p.2)) : X × Y)
+
+/-- The corner-rounded map is the pair of the pushes along the two collars. -/
+theorem prodFun_def :
+    cX.prodFun cY = fun p : (X.prod Y).boundary × Convexity.StdSimplex ℝ (Fin 2) =>
+      ((cX.push ((p.1.val : X × Y).1, p.2), cY.push ((p.1.val : X × Y).2, p.2)) : X × Y) :=
+  (rfl)
+
+/-- The corner-rounded map sends `(p, u)` to the pair of the pushes of the coordinates of `p` at
+the time `u`. -/
+theorem prodFun_apply (p : (X.prod Y).boundary × Convexity.StdSimplex ℝ (Fin 2)) :
+    cX.prodFun cY p =
+      ((cX.push ((p.1.val : X × Y).1, p.2), cY.push ((p.1.val : X × Y).2, p.2)) : X × Y) := by
+  rw [prodFun_def]
+
+/-- On `∂X × Y`, the corner-rounded map sends `((x, y), u)` to `(cX (x, a), cY.push (y, u))`,
+where `a` has parameter `u / 4`. -/
+theorem prodFun_boundaryProdInl (p : X.boundary × Y) (u : Convexity.StdSimplex ℝ (Fin 2)) :
+    cX.prodFun cY (boundaryProdInl X Y p, u) =
+      ((cX (p.1, collarPushParam (Convexity.StdSimplex.single 0, u)), cY.push (p.2, u)) :
+        X × Y) := by
+  rw [prodFun_apply, coe_boundaryProdInl_apply, push_coe]
+
+/-- On `X × ∂Y`, the corner-rounded map sends `((x, y), u)` to `(cX.push (x, u), cY (y, a))`,
+where `a` has parameter `u / 4`. -/
+theorem prodFun_boundaryProdInr (p : X × Y.boundary) (u : Convexity.StdSimplex ℝ (Fin 2)) :
+    cX.prodFun cY (boundaryProdInr X Y p, u) =
+      ((cX.push (p.1, u), cY (p.2, collarPushParam (Convexity.StdSimplex.single 0, u))) :
+        X × Y) := by
+  rw [prodFun_apply, coe_boundaryProdInr_apply, push_coe]
+
+/-- At the vertex `0` of `Δ¹`, the corner-rounded map is the inclusion of the boundary. -/
+@[simp]
+theorem prodFun_single_zero (x : (X.prod Y).boundary) :
+    cX.prodFun cY (x, Convexity.StdSimplex.single 0) = x := by
+  rw [prodFun_apply, push_single_zero, push_single_zero]
+  exact Prod.mk.eta
+
+/-- **The corner-rounded map is piecewise linear** from the product of the boundary
+triangulation of `X.prod Y` with the triangulation of `Δ¹` to the triangulation of
+`X.prod Y`. -/
+theorem isPLMap_prodFun :
+    ((X.prod Y).boundaryTriangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).IsPLMap
+      (X.prod Y).triangulation (cX.prodFun cY) := by
+  have hv := (X.prod Y).isPLMap_boundary_val.comp (OrderedTriangulation.isPLMap_fst
+    (X.prod Y).boundaryTriangulation (OrderedTriangulation.stdSimplex (Fin 2)))
+  rw [prodFun_def, prod_triangulation]
+  exact (cX.isPLMap_push.comp ((isPLMap_prod_fst.comp hv).prodMk
+      (OrderedTriangulation.isPLMap_snd _ _))).prodMk
+    (cY.isPLMap_push.comp ((isPLMap_prod_snd.comp hv).prodMk
+      (OrderedTriangulation.isPLMap_snd _ _)))
+
+/-- If `(x, y)` with `x ∈ ∂X` and `(x', y')` with `y' ∈ ∂Y` are sent to the same point by the
+pairs of pushes at the times `u` and `u'`, then `u = u'`: writing `x' = cX (x₀, a)` and
+`y = cY (y₀, b)`, comparing collar parameters gives `u / 4 ≥ u' / 4 + a / 2` and
+`u' / 4 ≥ u / 4 + b / 2`. -/
+private theorem eq_of_push_coe_eq_of_push_eq_push_coe {x : X.boundary} {x' : X} {y : Y}
+    {y' : Y.boundary} {u u' : Convexity.StdSimplex ℝ (Fin 2)}
+    (h₁ : cX.push (x, u) = cX.push (x', u')) (h₂ : cY.push (y, u) = cY.push (y', u')) :
+    u = u' := by
+  rw [push_coe] at h₁
+  rw [push_coe] at h₂
+  have hx' : x' ∈ range cX := by
+    by_contra hx'
+    rw [cX.push_of_notMem_range hx'] at h₁
+    exact hx' ⟨_, h₁⟩
+  have hy : y ∈ range cY := by
+    by_contra hy
+    rw [cY.push_of_notMem_range hy] at h₂
+    exact hy ⟨_, h₂.symm⟩
+  obtain ⟨q, rfl⟩ := hx'
+  obtain ⟨r, rfl⟩ := hy
+  rw [push_apply] at h₁ h₂
+  have e₁ := congrArg (fun q => (Convexity.StdSimplex.homeomorphI q : ℝ))
+    (congrArg Prod.snd (cX.injective h₁))
+  have e₂ := congrArg (fun q => (Convexity.StdSimplex.homeomorphI q : ℝ))
+    (congrArg Prod.snd (cY.injective h₂))
+  simp only [coe_homeomorphI_collarPushParam_single_zero_left] at e₁ e₂
+  simp only [coe_homeomorphI_collarPushParam] at e₁ e₂
+  have ha := (Convexity.StdSimplex.homeomorphI q.2).property.1
+  have hb := (Convexity.StdSimplex.homeomorphI r.2).property.1
+  have h₁' := e₁.trans_ge (le_max_right _ _)
+  have h₂' := e₂.symm.trans_ge (le_max_right _ _)
+  exact Convexity.StdSimplex.homeomorphI.injective (Subtype.ext (by linarith))
+
+/-- **The corner-rounded map is injective.** -/
+theorem prodFun_injective : Function.Injective (cX.prodFun cY) := by
+  -- Two points with the same image have the same time: on one side of the corner since a collar
+  -- pushes boundary points injectively in time, across it by comparing collar parameters. At a
+  -- fixed time, the pushes are injective.
+  rintro ⟨x, u⟩ ⟨x', u'⟩ h
+  rw [prodFun_apply, prodFun_apply] at h
+  obtain ⟨h₁, h₂⟩ := Prod.mk.inj h
+  have hu : u = u' := by
+    rcases mem_boundary_prod_iff.mp x.property with hx | hy <;>
+      rcases mem_boundary_prod_iff.mp x'.property with hx' | hy'
+    · exact cX.eq_of_push_coe_eq_push_coe (x := ⟨_, hx⟩) (x' := ⟨_, hx'⟩) h₁
+    · exact eq_of_push_coe_eq_of_push_eq_push_coe cX cY (x := ⟨_, hx⟩) (y' := ⟨_, hy'⟩) h₁ h₂
+    · exact (eq_of_push_coe_eq_of_push_eq_push_coe cX cY (x := ⟨_, hx'⟩) (y' := ⟨_, hy⟩)
+        h₁.symm h₂.symm).symm
+    · exact cY.eq_of_push_coe_eq_push_coe (x := ⟨_, hy⟩) (x' := ⟨_, hy'⟩) h₂
+  subst hu
+  exact Prod.ext (Subtype.ext (Prod.ext (cX.push_injective u h₁) (cY.push_injective u h₂))) rfl
+
+end BoundaryCollar
 
 end PLCell
 

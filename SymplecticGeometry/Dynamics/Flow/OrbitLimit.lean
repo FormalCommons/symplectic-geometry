@@ -25,10 +25,11 @@ a point `m`. This file says where `m` can lie.
   the unstable set of `p`, then `m` lies on the orbit of one of these two limits, or on the level
   `f m = f p` (`Flow.mem_orbit_or_mem_orbit_or_eq_of_mem_stableSet_of_mem_unstableSet`).
 
-Where the times stay bounded, `m` lies on the orbit of `z₀` by the joint continuity of the flow:
-this is Tau Ceti's `Flow.tendsto_abs_atTop_of_forall_apply_ne`, which the proofs here use in its
-contrapositive form. Where the times tend to `+∞`, the value `f (φ (s i) (z i))` is eventually at
-most `f (φ S (z i))` for each fixed `S`, so `f m ≤ f (φ S z₀)`, which tends to `f r` as `S → ∞`.
+Where the times stay bounded, `m` lies on the orbit of `z₀` by the joint continuity of the flow
+(`Flow.mem_orbit_of_tendsto_of_abs_le`): this is Tau Ceti's
+`Flow.tendsto_abs_atTop_of_forall_apply_ne` in its contrapositive form. Where the times tend to
+`+∞`, the value `f (φ (s i) (z i))` is eventually at most `f (φ S (z i))` for each fixed `S`, so
+`f m ≤ f (φ S z₀)`, which tends to `f r` as `S → ∞`.
 This is the elementary step behind the compactness of spaces of broken trajectories of a negative
 gradient flow.
 
@@ -46,6 +47,19 @@ namespace Flow
 
 variable {α : Type*} [TopologicalSpace α] [T2Space α] {φ : Flow ℝ α} {f : α → ℝ}
   {ι : Type*} {l : Filter ι} [l.NeBot] {z : ι → α} {s : ι → ℝ} {z₀ m : α}
+
+/-- **Limits at bounded times lie on the orbit.** Let `z i → z₀` along a nontrivial filter, and
+let `φ (s i) (z i) → m` with times `s i` that are eventually bounded in absolute value. Then `m`
+lies on the orbit of `z₀`. This is the contrapositive of Tau Ceti's
+`Flow.tendsto_abs_atTop_of_forall_apply_ne`. -/
+theorem mem_orbit_of_tendsto_of_abs_le (hz : Tendsto z l (𝓝 z₀)) {C : ℝ}
+    (hs : ∀ᶠ i in l, |s i| ≤ C) (hm : Tendsto (fun i ↦ φ (s i) (z i)) l (𝓝 m)) :
+    m ∈ φ.orbit z₀ := by
+  by_contra h
+  obtain ⟨i, hi, hCi⟩ := ((tendsto_abs_atTop_of_forall_apply_ne φ
+    (fun t ht ↦ h (by rw [← ht]; exact mem_orbit φ z₀ t)) hz hm).eventually_gt_atTop C |>.and
+      hs).exists
+  exact hi.not_ge hCi
 
 /-- **Forward limits on an orbit or below its end.** Let `f` be continuous and antitone along the
 orbits of a flow `φ` on a Hausdorff space. Let `z i → z₀` along a nontrivial filter, where `z₀`
