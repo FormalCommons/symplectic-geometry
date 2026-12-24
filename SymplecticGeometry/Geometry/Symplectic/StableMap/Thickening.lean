@@ -804,10 +804,9 @@ theorem nonempty_hom_of_chartImage_le (hA : A.Nonempty) (hp : x.p = y.p) (he : x
       ∀ (φ : AuxiliaryIso 𝓘(ℂ) ∞ (x.presentation α).marking (α.val.chart.fibre b).marking)
         (φ' : AuxiliaryIso 𝓘(ℂ) ∞ (y.presentation α).marking (α.val.chart.fibre b').marking),
       ∃ ψ : AuxiliaryIso 𝓘(ℂ) ∞ (x.presentation α).marking (y.presentation α).marking, ∀ w,
-        (α.val.chart.fibreHomeomorph b' (Quotient.mk _ (φ' (ψ w))) : α.val.chart.X) =
-          α.val.chart.fibreHomeomorph b (Quotient.mk _ (φ w)) := by
+        α.val.chart.pointOf φ' (ψ w) = α.val.chart.pointOf φ w := by
     rintro b _ rfl φ φ'
-    exact ⟨φ.trans φ'.symm, fun w ↦ by simp⟩
+    exact ⟨φ.trans φ'.symm, fun w ↦ by simp [CurveChart.pointOf_def]⟩
   obtain ⟨ψ, hψ⟩ := key hb (x.presentation α).φ (y.presentation α).φ
   -- Forget the extra marks of `α`: `ψ` respects the ordered marks of the curves.
   let ψ₀ : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking :=
@@ -818,8 +817,8 @@ theorem nonempty_hom_of_chartImage_le (hA : A.Nonempty) (hp : x.p = y.p) (he : x
         (Quotient.mk _ (ψ₀ w) : GluedCurve y.curve.data) = Quotient.mk _ w' := by
     obtain ⟨w', hu, hc⟩ := hw w
     refine ⟨w', hu, hc, (y.presentation α).chartPoint_eq_chartPoint_iff.mp ?_⟩
-    rw [hc α, AuxiliaryIso.coe_forgetAuxiliary, CurveChart.Presentation.chartPoint_apply,
-      CurveChart.Presentation.chartPoint_apply]
+    rw [hc α, AuxiliaryIso.coe_forgetAuxiliary, CurveChart.Presentation.chartPoint_def,
+      CurveChart.Presentation.chartPoint_def]
     exact hψ w
   refine ⟨homMkOfAuxiliaryIso hp he ψ₀ (funext fun w ↦ ?_) fun γ w ↦ ?_⟩
   · obtain ⟨w', hu, -, hq⟩ := hglued w

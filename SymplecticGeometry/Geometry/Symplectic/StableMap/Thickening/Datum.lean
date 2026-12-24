@@ -60,7 +60,7 @@ where the form vanishes near the image in the total space
 set near which the form vanishes
 (`SymplecticGeometry.CurveChart.pullback_eq_zero_of_mem_relativeFormsVanishingNear`), such as
 the nodes and the marks of the chart, into which `φ` sends the nodes and the marks of the curve
-(`SymplecticGeometry.CurveChart.fibreHomeomorph_mk_mem_nodes_union_markSet`); and for
+(`SymplecticGeometry.CurveChart.pointOf_mem_nodes_union_markSet`); and for
 a smooth form, with `z` fixed, it is smooth in that value, read in a trivialization of `TM`;
 so is its antilinear part for an almost complex structure of `M`
 (`SymplecticGeometry.CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback`,
@@ -263,10 +263,8 @@ locus whose image in the total space is near the image of `φ z₀`, then the pu
 theorem eventually_pullback_eq_zero {η : c.family.RelativeForms I M}
     {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
     {φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking} {z₀ : Σ i, X i}
-    (h : ∀ᶠ x in 𝓝 (c.fibreHomeomorph b (Quotient.mk _ (φ z₀)) : c.X),
-      ∀ p : c.Y × M, c.family.incl p.1 = x → η p = 0) :
+    (h : ∀ᶠ x in 𝓝 (c.pointOf φ z₀), ∀ p : c.Y × M, c.family.incl p.1 = x → η p = 0) :
     ∀ᶠ z in 𝓝 z₀, ∀ u : (Σ i, X i) → M, c.pullback η φ u z = 0 := by
-  rw [← c.pointOf_def φ z₀] at h
   filter_upwards [(c.continuous_pointOf φ).continuousAt.preimage_mem_nhds h] with z hz u
   by_cases hφz : φ z ∈ flagPointSet (c.fibre b).data
   · exact c.pullback_eq_zero_of_mem η φ u hφz
@@ -283,7 +281,7 @@ sends into `S`. -/
 theorem pullback_eq_zero_of_mem_relativeFormsVanishingNear {S : Set c.X}
     {η : c.family.RelativeForms I M} (hη : η ∈ c.family.relativeFormsVanishingNear I M S)
     {m : Marking d (Fin n ⊕ Fin r)} {b : c.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
-    {z : Σ i, X i} (hz : (c.fibreHomeomorph b (Quotient.mk _ (φ z)) : c.X) ∈ S)
+    {z : Σ i, X i} (hz : c.pointOf φ z ∈ S)
     (u : (Σ i, X i) → M) : c.pullback η φ u z = 0 :=
   (eventually_pullback_eq_zero
     (NodalCurveFamily.eventually_nhds_of_mem_relativeFormsVanishingNear hη hz)).self_of_nhds u
@@ -293,11 +291,12 @@ with marks `m` to the fibre of the chart over `b`, a point `z` of the normalizat
 the glued curve is a node, or is the image of a mark `inl l` of `m`, is sent by `φ`, followed by
 the identification of the fibre over `b` with the fibre of the family, to a node or a mark of the
 chart. -/
-theorem fibreHomeomorph_mk_mem_nodes_union_markSet {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
+theorem pointOf_mem_nodes_union_markSet {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
     (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) {z : Σ i, X i}
     (hz : Quotient.mk (gluedRelSetoid d) z ∈ nodeSet d ∨
       ∃ l, Quotient.mk (gluedRelSetoid d) z = Quotient.mk _ (m.point (.inl l))) :
-    (c.fibreHomeomorph b (Quotient.mk _ (φ z)) : c.X) ∈ c.family.nodes ∪ c.markSet := by
+    c.pointOf φ z ∈ c.family.nodes ∪ c.markSet := by
+  rw [pointOf_def]
   obtain hn | ⟨l, hl⟩ := hz
   · refine Or.inl ((c.fibreHomeomorph_mem_nodes_iff b _).2 ?_)
     rw [← AuxiliaryIso.coe_toIso, ← Iso.gluedCurveHomeomorph_mk,
