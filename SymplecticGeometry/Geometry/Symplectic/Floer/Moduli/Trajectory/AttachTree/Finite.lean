@@ -77,6 +77,15 @@ The API does not mention the order of the gluing:
 
 All names above are in the namespace `SymplecticGeometry.Floer.TrajectoryDomain`.
 
+## Implementation notes
+
+As in `Trajectory/AttachTree/Basic.lean`, in `simp` normal form a point sent by
+`attachTreesInlPunctured` or `attachTreesInrPunctured` and seen in the glued curve is its image
+under `attachTreesInlMap` or `attachTreesInrMap`: `coe_attachTreesInlPunctured` and
+`coe_attachTreesInrPunctured` are simp lemmas. The simp lemmas
+`attachTreesInlMap_mem_punctured_iff` and `attachTreesInrMap_mem_punctured` then say when such an
+image lies in the punctured domain of the attached domain.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -421,12 +430,17 @@ theorem continuous_attachTreesInlMap : Continuous (D.attachTreesInlMap P T) :=
 
 /-- A point of the glued curve of `D` lies in the punctured domain of `D` exactly when its image
 lies in that of the attached domain. -/
+@[simp]
 theorem attachTreesInlMap_mem_punctured_iff {y : GluedCurve D.data} :
     D.attachTreesInlMap P T y ∈ (D.attachTrees P T).punctured ↔ y ∈ D.punctured := by
   induction n generalizing D with
   | zero => rfl
   | succ n ih =>
     exact (ih _ (P.tail (T 0)) (Fin.tail T)).trans (D.attachTreeInlMap_mem_punctured_iff _ _)
+
+example {y : GluedCurve D.data} (hy : y ∈ D.punctured) :
+    D.attachTreesInlMap P T y ∈ (D.attachTrees P T).punctured := by
+  simpa using hy
 
 /-- **The punctured domain of `D` in that of the attached domain**, the restriction of
 `attachTreesInlMap` (`attachTreesInlMap_mem_punctured_iff`). -/
@@ -733,11 +747,8 @@ attached domain. -/
 theorem disjoint_range_attachTreesInrPunctured {a b : Fin n} (hab : a ≠ b) :
     Disjoint (range (D.attachTreesInrPunctured P T a))
       (range (D.attachTreesInrPunctured P T b)) := by
-  refine disjoint_left.2 ?_
-  rintro _ ⟨x, rfl⟩ ⟨y, hy⟩
-  exact disjoint_left.1 (D.disjoint_range_attachTreesInrMap P T hab)
-    ⟨x, (D.coe_attachTreesInrPunctured P T a x).symm⟩
-    ⟨y, by rw [← coe_attachTreesInrPunctured, hy]⟩
+  rw [← disjoint_image_iff Subtype.val_injective, ← range_comp, ← range_comp]
+  exact D.disjoint_range_attachTreesInrMap P T hab
 
 end TrajectoryDomain
 
