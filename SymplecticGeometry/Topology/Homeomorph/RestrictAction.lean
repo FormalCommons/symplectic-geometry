@@ -32,7 +32,8 @@ by homeomorphisms. It is built with Mathlib's `Homeomorph.subtype`.
 ## Main results
 
 * `TopCat.mapsTo_map_obj_of_apply_eq`: if `q ∘ ρ g = q` for every `g`, then each `ρ g` maps the
-  preimage under `q` of an open into itself; `TopCat.restrictPreimage_restrictAction_apply`: the
+  preimage under `q` of an open into itself, and `TopCat.comp_apply_eq_of_apply_eq`: then
+  `(q ≫ f) ∘ ρ g = q ≫ f` for any `f`; `TopCat.restrictPreimage_restrictAction_apply`: the
   restriction of `q` to such a preimage is invariant under the restricted action;
   `TopCat.restrictPreimage_restrictAction_comp_apply`: the restriction `p ⁻¹' Z → Z` of a map
   `p` equivariant along a hom of groups is equivariant for the restricted actions; and
@@ -138,6 +139,14 @@ theorem mapsTo_map_obj_of_apply_eq {M : Type*} [Monoid M] {X : TopCat.{u}} {ρ :
     (q : Y ⟶ X) (hq : ∀ g y, q (ρ g y) = q y) (U : Opens X) (g : M) :
     Set.MapsTo (ρ g) ((Opens.map q).obj U : Set Y) ((Opens.map q).obj U) :=
   Function.Semiconj.mapsTo_preimage (f := q) (fb := id) (hq g) (Set.mapsTo_id _)
+
+open CategoryTheory in
+/-- If `q ∘ ρ g = q` for every `g`, then `(q ≫ f) ∘ ρ g = q ≫ f` for every map `f` out of the
+target of `q`. -/
+theorem comp_apply_eq_of_apply_eq {M : Type*} [Monoid M] {X X' : TopCat.{u}}
+    {ρ : M →* (Y ≃ₜ Y)} {q : Y ⟶ X} (hq : ∀ g y, q (ρ g y) = q y) (f : X ⟶ X') (g : M) (y : Y) :
+    (q ≫ f) (ρ g y) = (q ≫ f) y := by
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, hq]
 
 /-- If `q ∘ ρ g = q` for every `g`, then the restriction `q⁻¹ U → U` of `q` to the preimage of an
 open `U` of `X` is invariant under the restricted action of `G` on `q⁻¹ U`. -/

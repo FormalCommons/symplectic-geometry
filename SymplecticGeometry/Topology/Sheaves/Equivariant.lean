@@ -75,8 +75,10 @@ is the tensor product of `F` with the dual of `L`, sectionwise, by Mathlib's `du
   `EquivariantStructure.invariantPushforwardObjEquiv`, with the submodule
   `EquivariantStructure.invariantSubmodule` of the sections of `F` over `p⁻¹ U` that every `g`
   fixes (`EquivariantStructure.mem_invariantSubmodule_iff`), and through it its restriction maps
-  are those of `F` (`EquivariantStructure.coe_invariantPushforwardObjEquiv_map_apply`). For the
-  trivial action it is `p_* F` (`EquivariantStructure.invariantPushforwardTrivialIso`).
+  are those of `F` (`EquivariantStructure.coe_invariantPushforwardObjEquiv_map_apply`). For
+  equal maps `p₁ = p₂` the two sheaves are isomorphic
+  (`EquivariantStructure.invariantPushforwardIsoOfEq`). For the trivial action it is `p_* F`
+  (`EquivariantStructure.invariantPushforwardTrivialIso`).
   The sheaf of invariant sections, with its inclusion `EquivariantStructure.invariantPushforwardι`
   (`EquivariantStructure.invariantPushforwardCone`), is a limit of the action of `G` on `p_* F`
   (`EquivariantStructure.isLimitInvariantPushforwardCone`), the form in which Tau Ceti's
@@ -683,6 +685,39 @@ theorem invariantPushforward_map_invariantPushforwardObjEquiv_symm_apply
   rw [LinearEquiv.apply_symm_apply]
   ext1
   rw [coe_invariantPushforwardObjEquiv_map_apply, LinearEquiv.apply_symm_apply]
+
+/-- For equal maps `p₁ = p₂`, the sheaves of invariant sections of the pushforwards of `F` along
+them are isomorphic, by `eqToIso`. On sections it restricts along `p₂⁻¹ U = p₁⁻¹ U`
+(`coe_invariantPushforwardObjEquiv_invariantPushforwardIsoOfEq_hom_app_apply`). -/
+def invariantPushforwardIsoOfEq {p₁ p₂ : Y ⟶ X} (hp₁ : ∀ g y, p₁ (ρ g y) = p₁ y)
+    (hp₂ : ∀ g y, p₂ (ρ g y) = p₂ y) (h : p₁ = p₂) :
+    e.invariantPushforward p₁ hp₁ ≅ e.invariantPushforward p₂ hp₂ :=
+  eqToIso (by subst h; rfl)
+
+/-- The inverse of `invariantPushforwardIsoOfEq` for `p₁ = p₂` is the isomorphism for
+`p₂ = p₁`. -/
+@[simp]
+theorem invariantPushforwardIsoOfEq_symm {p₁ p₂ : Y ⟶ X} (hp₁ : ∀ g y, p₁ (ρ g y) = p₁ y)
+    (hp₂ : ∀ g y, p₂ (ρ g y) = p₂ y) (h : p₁ = p₂) :
+    (e.invariantPushforwardIsoOfEq hp₁ hp₂ h).symm = e.invariantPushforwardIsoOfEq hp₂ hp₁ h.symm :=
+  by
+  subst h
+  rfl
+
+/-- Read in `invariantSubmodule`, the isomorphism `invariantPushforwardIsoOfEq` for `p₁ = p₂` maps
+an invariant section over `U` to the same section of `F`, restricted along the equality
+`p₂⁻¹ U = p₁⁻¹ U`. -/
+@[simp]
+theorem coe_invariantPushforwardObjEquiv_invariantPushforwardIsoOfEq_hom_app_apply
+    {p₁ p₂ : Y ⟶ X} (hp₁ : ∀ g y, p₁ (ρ g y) = p₁ y) (hp₂ : ∀ g y, p₂ (ρ g y) = p₂ y)
+    (h : p₁ = p₂) (U : Opens X) (s : (e.invariantPushforward p₁ hp₁).obj.obj (op U)) :
+    ((e.invariantPushforwardObjEquiv p₂ hp₂ U)
+        ((e.invariantPushforwardIsoOfEq hp₁ hp₂ h).hom.hom.app (op U) s) :
+        F.obj.obj (op ((Opens.map p₂).obj U))) =
+      F.obj.map (eqToHom (by rw [h]))
+        ((e.invariantPushforwardObjEquiv p₁ hp₁ U) s : F.obj.obj (op ((Opens.map p₁).obj U))) := by
+  subst h
+  simp [invariantPushforwardIsoOfEq]
 
 /-- For the trivial action and its trivial equivariant structure, the sheaf of invariant sections
 of `p_* F` is `p_* F` itself. -/
