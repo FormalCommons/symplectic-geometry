@@ -753,9 +753,10 @@ strictly associative model in place of the adapted ones. The wider class
 of cells makes saturation, and Lemmas 8.7.4 and 8.7.6 as the library
 states them, not comparable with Pardon's, which `ERRATA.md` records
 (*Cells of MF-sets are wider than Pardon's PL manifolds with cells*). The
-trivial circle bundles make the saturation of $S^1$-MF-sets ask for fewer
-circle cells than Pardon's, which `ERRATA.md` records too (*Circle cells
-of $S^1$-MF-sets are trivial circle bundles*).
+trivial circle bundles make the saturation of $S^1$-MF-sets ask, over
+each base, only for the trivial bundle, where Pardon's asks for every
+bundle pulled back from $(BS^1)_\mathcal Y$, which `ERRATA.md` records
+too (*Circle cells of $S^1$-MF-sets are trivial circle bundles*).
 
 ## What it uses
 

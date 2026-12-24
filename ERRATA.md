@@ -3181,9 +3181,10 @@ Palais1960.
   (planned) asks only for these. So an $S^1$-MF-set that is saturated in
   Pardon's sense is in general not an $S^1$-MF-set of the library, apart
   from the wider class of bases that the entry *Cells of MF-sets are wider
-  than Pardon's PL manifolds with cells* records, and the library's
-  saturation asks for fewer circle cells than Pardon's. The design takes
-  trivial bundles because they are closed under the operations that
+  than Pardon's PL manifolds with cells* records; and over each base the
+  library's saturation asks only for the trivial bundle, where Pardon's
+  asks for every bundle pulled back from $(BS^1)_\mathcal Y$. The design
+  takes trivial bundles because they are closed under the operations that
   Pardon's proof of Lemma 8.7.10 uses (faces, products with cells,
   cylinders, products of two circle cells), because a bundle over a
   simplex is trivial, and because the base of a product is then a product
