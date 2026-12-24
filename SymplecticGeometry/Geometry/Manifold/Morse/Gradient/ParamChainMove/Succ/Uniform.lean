@@ -49,10 +49,10 @@ and supplies its hypotheses uniformly:
 * the closeness of the new exit coordinate from
   `BoxChainData.HasChainExitGraphs.eventually_forall_norm_sub_lt_and_mem_closedBall`;
 * the orbit of the exit coordinate of box `k` from
-  `SymplecticGeometry.eventually_forall_mem_forall_flow_mem_of_isCompact`, over a box of radius
-  `ρ < r k`, which holds all those exit coordinates: `‖v‖ ≤ ρ` because `‖z‖ < r k`, and the stable
-  part `h (m (τ, y)) (τ k) v` has norm at most `ρ` for small `τ k`, by the flatness of the exit
-  graphs;
+  `BoxChainData.HasChainExitGraphs.exists_forall_norm_le_and_eventually_forall_flow_mem`, over a
+  box of radius `ρ < r k`, which holds all those exit coordinates: `‖v‖ ≤ ρ` because
+  `‖z‖ < r k`, and the stable part `h (m (τ, y)) (τ k) v` has norm at most `ρ` for small `τ k`,
+  by the flatness of the exit graphs;
 * at a broken box `k + 1`, the orbit of the entrance point, which lies on the stable axis, from
   `SymplecticGeometry.FlowBoxEstimates.apply_mem_of_snd_eq_zero`, for all times `t ≤ 1`;
 * at a positive parameter of box `k + 1`, from
@@ -219,24 +219,13 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonneg
   have hρ₁ : (D.updateBox (k + 1) ρ₂ r' T).ρ₀ (k + 1) = ρ₂ := D.ρ₀_updateBox_self _ _ _ _
   -- The exit coordinates near the broken chain lie in the box of radius `ρ < r k`.
   set ρ := (‖z‖ + D.r k) / 2 with hρ_def
-  have hρ0 : 0 < ρ := by linarith [norm_nonneg z]
   have hρr' : ρ < D.r k := by linarith
   set ε₀ := min (ε' / 2) ((D.r k - ‖z‖) / 2)
   have hε₀ : 0 < ε₀ := lt_min (by linarith) (by linarith)
   have hε₀' : ε₀ < ε' := (min_le_left _ _).trans_lt (by linarith)
-  -- The stable part of the exit coordinate is small for a small parameter of box `k`.
-  obtain ⟨a₂, ha₂, ha₂s⟩ := mem_nhdsGE_iff_exists_Ico_subset.1
-    (hE.isBoxExitGraphs.eventuallyFlatOn.eventually_norm_le hρ0)
-  have hKbox : closedBall (0 : (D.B k).stable) ρ ×ˢ closedBall (0 : (D.B k).unstable) ρ ⊆
-      closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k) :=
-    prod_mono (closedBall_subset_closedBall hρr'.le) (closedBall_subset_closedBall hρr'.le)
-  -- One neighbourhood of times for the orbits in box `k` and for the closeness of `v''`.
-  have H₁ := eventually_forall_mem_forall_flow_mem_of_isCompact (Φ := D.Φ k)
-    ((isCompact_closedBall _ _).prod (isCompact_closedBall _ _))
-    (prod_mono (closedBall_subset_ball hρr') (closedBall_subset_ball hρr'))
-    (fun q hq ↦ hΦk.map_zero q (hKbox hq))
-    (fun q hq ↦ (hΦk.continuousOn_Icc_zero_one _ ⟨⟨le_rfl, zero_le_one⟩, hKbox hq⟩).mono
-      (prod_mono subset_rfl hKbox))
+  -- The stable part of the exit coordinate is at most `ρ` for a small parameter of box `k`, and
+  -- one neighbourhood of times serves the orbits in box `k` and the closeness of `v''`.
+  obtain ⟨a₂, ha₂, ha₂s, H₁⟩ := hE.exists_forall_norm_le_and_eventually_forall_flow_mem hΦk hzr
   have H₂ := hE.eventually_forall_norm_sub_lt_and_mem_closedBall hread z hε₀' hε
   obtain ⟨η, hη, hηt⟩ := Metric.eventually_nhds_iff_ball.1
     (H₁.and (H₂.and (Iio_mem_nhds zero_lt_one)))
@@ -251,9 +240,8 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonneg
   have hv : v ∈ closedBall (0 : (D.B k).unstable) (D.r k) :=
     mem_closedBall_zero_iff.2 (hvρ.trans hρr'.le)
   have hvz' : v ∈ closedBall z ε' := mem_closedBall_iff_norm.2 (hvz.trans hε₀').le
-  have hmA : m (τ, y) ∈ A := hE.mapsTo ⟨hτ, hy⟩
   have hhρ : ‖h (m (τ, y)) (τ (Fin.last k)) v‖ ≤ ρ :=
-    ha₂s ⟨(hτ _ trivial).1, hτa₀.trans_le (min_le_left _ _)⟩ _ hmA v hv
+    ha₂s τ hτ (hτa₀.trans_le (min_le_left _ _)) y hy v hv
   refine hs.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt hP hE hdet
     hind hρ₂ hΦ hΦk hρr hγr ha₁ hm hΦk₁ hread' hx hτ hτT hy hv hPx hvz'
     (hclose τ hτ hτT y hy v hv hvz.le) ht hbt₁ hbta

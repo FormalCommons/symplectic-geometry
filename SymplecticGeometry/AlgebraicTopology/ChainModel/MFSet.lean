@@ -285,6 +285,13 @@ theorem hom_ext {f g : Y ⟶ Z} (hmap : ∀ i, f.map i = g.map i)
     f = g :=
   Hom.ext hmap hiso
 
+/-- Two morphisms of MF-sets are equal when, at each index, the pairs of the image index and the
+isomorphism of cells agree. -/
+theorem hom_ext_sigma {f g : Y ⟶ Z}
+    (h : ∀ i, (⟨f.map i, f.iso i⟩ : Σ z, Y.cell i ⟶ Z.cell z) = ⟨g.map i, g.iso i⟩) : f = g :=
+  hom_ext (fun i => congrArg Sigma.fst (h i)) fun i =>
+    eq_of_heq ((comp_eqToHom_heq _ _).trans (Sigma.mk.inj_iff.mp (h i)).2)
+
 @[simp]
 theorem id_map (Y : MFSet.{u}) (i : Y.ι) : Hom.map (𝟙 Y) i = i :=
   (rfl)
