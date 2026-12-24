@@ -11,6 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Smooth
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
 public import TauCeti.Geometry.Manifold.SmoothSingular.Period
+import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.Basic
 import SymplecticGeometry.Geometry.Manifold.SmoothSingular.Rectangle
 import SymplecticGeometry.Topology.Homotopy.AddCircle
 import TauCeti.Geometry.Manifold.SmoothApprox.Basic
@@ -140,11 +141,9 @@ theorem closedFormHomologyPeriod_cylinderHomologyClass (σ : closedForms I M 2)
   have h₃ : w.cylinderHomologyClass w' =
       -ContinuousMap.singularHomologyMap ℤ 2 F (addCircleProdFundamentalClass 1 1) := by
     rw [cylinderHomologyClass_swap, ← h₂, cylinderHomologyClass_refl_eq_singularHomologyMap v F
-      fun s t ↦ ContinuousMap.liftAddCircle_apply_ofUnitInterval _ _ s t]
-    -- The class is pushed forward by the functor `singularHomologyFunctor` and here by Tau Ceti's
-    -- `singularHomologyMap`, which are the same map by definition
-    -- (`TauCeti.singularHomologyFunctor_obj_obj`).
-    rfl
+      fun s t ↦ ContinuousMap.liftAddCircle_apply_ofUnitInterval _ _ s t,
+      ContinuousMap.singularHomologyFunctor_map_hom_apply, ← map_neg,
+      eqToHom_singularHomologyFunctor_obj_obj_symm_apply]
   rw [h₃, map_neg, ← h₁, hint, neg_sub]
 
 end ContinuousMap.Homotopy
