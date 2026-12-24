@@ -848,6 +848,36 @@ theorem exists_negGradientFlow_eq_or_mem_replaceEnds (hΦ : D.ReadsFlow)
   (em (c.2.1 i = 0)).symm.imp (D.exists_negGradientFlow_fst_eq_snd_replaceEnds hΦ hseg hbs hbe)
     (D.fst_mem_stableSet_and_snd_mem_unstableSet_replaceEnds hcrit₁ hcritₙ hzero bs be)
 
+variable {D} in
+/-- **A chain with replaced ends runs from `xs'` to `ye'`.** Let `c` be a chain through `n + 1`
+boxes that follows the flow, whose first and last boxes sit at the critical points `D.c 1` and
+`D.c (n + 1)`, and which runs along a broken trajectory between its ends
+(`BoxChainData.RunsAlongBroken`): `xs' = D.c 1` if `bs` and `xs' = xs` otherwise, and
+`ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise. If the maps `Φ j` read the flow in their
+boxes, then `D.replaceEnds bs be c` follows the flow, each of its pieces stays on one orbit or
+breaks at the critical point of its box, it starts in the unstable set of `xs'`, and it ends in
+the stable set of `ye'`. When every box sits at a critical point, these are the remaining
+hypotheses of `BoxChainData.exists_brokenTrajectory_chainOrbits` for `D.replaceEnds bs be c`,
+from `xs'` to `ye'`. -/
+theorem RunsAlongBroken.replaceEnds_spec {c : Chains M (n + 1)} {bs be : Bool} {xs ye : M}
+    (hrun : D.RunsAlongBroken c bs be xs ye) (hΦ : D.ReadsFlow) (hT : D.FollowsFlow c)
+    (hcrit₁ : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f)
+    (hcritₙ : D.c (n + 1) ∈ criticalPoints 𝓘(ℝ, E) f) :
+    D.FollowsFlow (D.replaceEnds bs be c) ∧
+      (∀ i : Fin (n + 1), (∃ t, negGradientFlow g hf t ((D.replaceEnds bs be c).2.2 i).1 =
+          ((D.replaceEnds bs be c).2.2 i).2) ∨
+        ((D.replaceEnds bs be c).2.2 i).1 ∈ (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
+          ((D.replaceEnds bs be c).2.2 i).2 ∈
+            (negGradientFlow g hf).unstableSet (D.c (i + 1))) ∧
+      (D.replaceEnds bs be c).1 ∈ (negGradientFlow g hf).unstableSet (cond bs (D.c 1) xs) ∧
+      chainEnd (D.replaceEnds bs be c).1 (D.replaceEnds bs be c).2.2 ∈
+        (negGradientFlow g hf).stableSet (cond be (D.c (n + 1)) ye) :=
+  ⟨D.followsFlow_replaceEnds hT hcrit₁ bs be,
+    D.exists_negGradientFlow_eq_or_mem_replaceEnds hΦ hcrit₁ hcritₙ hrun.exists_mem_segmentPieces
+      hrun.mem_stableSet_unstableSet hrun.param_zero_eq_zero hrun.param_last_eq_zero,
+    D.fst_replaceEnds_mem_unstableSet hcrit₁ be hrun.fst_mem_unstableSet,
+    D.chainEnd_replaceEnds_mem_stableSet hcritₙ bs hrun.exit_last_mem_stableSet⟩
+
 /-- **The orbits of a chain meet every regular level between its ends.** Let `c` be a chain
 through `n + 1` boxes along any piece sets (`BoxChainData.pieceChains`), whose boxes sit at
 critical points `D.c (j + 1)`, and which runs along a broken trajectory between its ends
@@ -864,16 +894,14 @@ theorem exists_mem_chainOrbits_apply_eq_of_mem_pieceChains (hΦ : D.ReadsFlow)
     (hv : v ∈ Icc (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)))
     (hvc : ∀ m ∈ criticalPoints 𝓘(ℝ, E) f, f m ≠ v) :
     ∃ m ∈ D.chainOrbits c, f m = v := by
-  have hcrit₁ : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit 0
-  have hcritₙ : D.c (n + 1) ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit (Fin.last n)
   -- The chain with its broken ends replaced runs from `xs'` to `ye'`, and its orbits lie in
   -- those of `c`.
-  obtain ⟨m, hm, hfm⟩ := D.exists_mem_chainOrbits_apply_eq
-    (D.followsFlow_replaceEnds (D.followsFlow_of_mem_pieceChains hc) hcrit₁ bs be) (fun j ↦ hcrit j)
-    (D.exists_negGradientFlow_eq_or_mem_replaceEnds hΦ hcrit₁ hcritₙ hrun.exists_mem_segmentPieces
-      hrun.mem_stableSet_unstableSet hrun.param_zero_eq_zero hrun.param_last_eq_zero)
-    (D.fst_replaceEnds_mem_unstableSet hcrit₁ be hrun.fst_mem_unstableSet)
-    (D.chainEnd_replaceEnds_mem_stableSet hcritₙ bs hrun.exit_last_mem_stableSet) hv hvc
+  have hcrit₁ : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit 0
+  have hcritₙ : D.c (n + 1) ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit (Fin.last n)
+  obtain ⟨hĉT, hĉpiece, hĉp, hĉr⟩ :=
+    hrun.replaceEnds_spec hΦ (D.followsFlow_of_mem_pieceChains hc) hcrit₁ hcritₙ
+  obtain ⟨m, hm, hfm⟩ :=
+    D.exists_mem_chainOrbits_apply_eq hĉT (fun j ↦ hcrit j) hĉpiece hĉp hĉr hv hvc
   exact ⟨m, D.chainOrbits_replaceEnds_subset hcrit₁ hcritₙ bs be c hm, hfm⟩
 
 /-- **The record of a chain lies on the orbits of the chain with replaced ends.** Let `c` be a
@@ -922,14 +950,8 @@ theorem chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains (hΦ : D.R
     D.chainLevelPoints c lv (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ∈
       (negGradientFlow g hf).brokenTrajectorySpace f lv (cond bs (D.c 1) xs)
         (cond be (D.c (n + 1)) ye) := by
-  have hcrit₁ : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit 0
-  have hcritₙ : D.c (n + 1) ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit (Fin.last n)
-  have hĉT := D.followsFlow_replaceEnds (D.followsFlow_of_mem_pieceChains hc) hcrit₁ bs be
-  have hĉpiece :=
-    D.exists_negGradientFlow_eq_or_mem_replaceEnds hΦ hcrit₁ hcritₙ hrun.exists_mem_segmentPieces
-      hrun.mem_stableSet_unstableSet hrun.param_zero_eq_zero hrun.param_last_eq_zero
-  have hĉp := D.fst_replaceEnds_mem_unstableSet hcrit₁ be hrun.fst_mem_unstableSet
-  have hĉr := D.chainEnd_replaceEnds_mem_stableSet hcritₙ bs hrun.exit_last_mem_stableSet
+  obtain ⟨hĉT, hĉpiece, hĉp, hĉr⟩ := hrun.replaceEnds_spec hΦ (D.followsFlow_of_mem_pieceChains hc)
+    (by simpa using hcrit 0) (by simpa using hcrit (Fin.last n))
   refine D.mem_brokenTrajectorySpace_of_mem_chainOrbits hĉT (fun j ↦ hcrit j) hĉpiece hĉp hĉr hne
     hlv fun i ↦ D.chainLevelPoints_mem_chainOrbits_replaceEnds hΦ hc hcrit hrun (hlv i)
 
