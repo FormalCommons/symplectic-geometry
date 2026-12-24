@@ -125,8 +125,10 @@ theorem continuous_zeroOrderCoeff (Φ : x.CylinderFrame i F)
   refine continuous_clm_apply.2 fun a ↦ ?_
   have hξ := (Φ.contMDiff a).continuous
   rw [PreTrajectory.cylinderMap_def] at hξ
-  -- `CylinderFrame.continuous_toEquiv_symm_apply`, for vector fields over `x.cylinderMap i`
-  -- written out.
+  -- `continuous_floerLinearization` and `continuous_cylinderFrozenDeriv_apply` give their fields
+  -- over `fun z ↦ x.u (x.domain.cylinderPoint i z)`, while `continuous_toEquiv_symm_apply` asks
+  -- for fields over `x.cylinderMap i`, whose body this file does not see. The fibres depend on the
+  -- base map, so `cylinderMap_def` cannot be rewritten in place; generalizing the map moves it.
   have hread : ∀ f : ℝ × ℝ → M, x.cylinderMap i = f → ∀ V : ∀ z, TangentSpace I (f z),
       (Continuous fun z ↦ (⟨f z, V z⟩ : TangentBundle I M)) →
         Continuous fun z ↦ (Φ.toEquiv z).symm (V z) := by
