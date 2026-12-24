@@ -11,8 +11,8 @@ import SymplecticGeometry.Analysis.Calculus.FDeriv.Mul
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Basic
-import SymplecticGeometry.Topology.VectorBundle.Coordinates
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 
 /-!
@@ -170,11 +170,10 @@ private theorem inCoordinates_flowStructureDeriv (σ : JHSimplex ω n) (s₀ : �
         (c, extChartAt I α q)) (orderPolytope (Fin n)) c₀ ċ := by
   -- Reading an endomorphism of `T_q M` in the tangent coordinates at `α` is linear. The tangent
   -- spaces are `E`, the type of the structures along the flow lines.
-  set Φ : (E →L[ℝ] E) →L[ℝ] E →L[ℝ] E :=
-    ContinuousLinearMap.inCoordinatesL E (TangentSpace I) E (TangentSpace I) α q α q
+  set Φ := inTangentCoordinatesL I I α q α q
   have hΦ : ∀ A, Φ A = ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I)
       α q α q A :=
-    ContinuousLinearMap.inCoordinatesL_apply E (TangentSpace I) E (TangentSpace I) α q α q
+    inTangentCoordinatesL_eq_inCoordinates I I α q α q
   -- On the simplex, the reading in the chart at `α` is `Φ` of the structure along the flow lines.
   have hEq : EqOn (fun c ↦ Floer.almostComplexInChartAt I α
       (fun c x ↦ (σ.J (SimplexFlowLine.curveThrough s₀ c)).almostComplexStructureAt x)
