@@ -67,9 +67,7 @@ functorial in `φ`.
   `SymplecticGeometry.EquivariantStructure.isHom_twist_sheafCompose_map_pre_app` and
   `SymplecticGeometry.EquivariantStructure.isHom_twist_sheafComposeIhomTensorIso_hom_app`: the
   maps of twists induced by an equivariant morphism of sheaves and by an intertwining map of
-  representations, and currying, are equivariant;
-  `SymplecticGeometry.EquivariantStructure.isHom_twist_sheafComposeMapIso_hom_app` is the case of
-  an equivalence of representations, in the form that `sheafComposeMapIso` gives.
+  representations, and currying, are equivariant.
 * `SymplecticGeometry.EquivariantStructure.invariantPushforwardMap`: the morphism of sheaves of
   invariant sections that an equivariant morphism induces, characterized by its composite with
   the inclusions into the pushforwards
@@ -569,17 +567,6 @@ theorem isHom_twist_sheafCompose_map_pre_app {σ₁ : Representation k G L₁}
     congr 3
     ext v
     simpa using u.isIntertwining (g := g⁻¹) (v := v))
-
-/-- For an equivalence `u` of representations `σ₁` on `L₁` and `σ₂` on `L₂`, the isomorphism
-`Hom(L₂, F) ≅ Hom(L₁, F)` that `u` induces through `sheafComposeMapIso`, precomposition with `u`
-on sections, is equivariant from the twist by `σ₂` to the twist by `σ₁`. -/
-theorem isHom_twist_sheafComposeMapIso_hom_app {σ₁ : Representation k G L₁}
-    {σ₂ : Representation k G L₂} (u : Representation.Equiv σ₁ σ₂) :
-    IsHom (e.twist σ₂) (e.twist σ₁) ((sheafComposeMapIso _ (MonoidalClosed.internalHom.mapIso
-      u.toLinearEquiv.toModuleIso.op)).hom.app F) := by
-  rw [sheafComposeMapIso_hom, Functor.mapIso_hom, MonoidalClosed.internalHom_map, Iso.op_hom,
-    Quiver.Hom.unop_op, LinearEquiv.toModuleIso_hom, Representation.Equiv.toLinearEquiv_toLinearMap]
-  exact e.isHom_twist_sheafCompose_map_pre_app u.toIntertwiningMap
 
 /-- Currying `Hom(L₁ ⊗ L₂, F) ≅ Hom(L₂, Hom(L₁, F))`, the component at `F` of
 `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`, is equivariant from the twist by `L₁ ⊗ L₂`
