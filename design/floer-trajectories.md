@@ -1769,7 +1769,8 @@ continuous `w` and a graph map, and then apply it twice (to `trajectoryModuli` a
 - `Floer.trajectoryModuli.t2Space` (instance), in `Separation.lean`, which
   imports `TwoMarkings.lean`;
 - `Floer.thickenedModuli.isOpenMap_forgetMarks`, `.secondCountableTopology`,
-  `.tendsto_nhds_iff_exists_marks`, `.t2Space`.
+  `.tendsto_nhds_iff_exists_marks`, in `Thickening/Hausdorff.lean`, and
+  `.t2Space`.
 
 Together these are `F4NH9`; the docstring of `t2Space` carries its
 milestone line, and those of the other theorems say which clause they
