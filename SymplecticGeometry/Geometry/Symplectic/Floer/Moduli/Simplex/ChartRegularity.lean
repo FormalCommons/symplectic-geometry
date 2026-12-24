@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import TauCeti.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
+import TauCeti.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Regularity in charts of a family of Floer data over the simplex along a map
@@ -22,6 +23,10 @@ chart:
   point of `M`, are `Cᵏ` jointly in `q ∈ S` and the point of the chart, from
   `TauCeti.Floer.contDiffOn_almostComplexInChartAt_comp_of_contDiffOn` applied to the smooth
   extension of `σ.J` given by `Floer.JHSimplex.exists_contDiffOn_J`; it needs no compactness;
+* `Floer.JHSimplex.contMDiffAt_inCoordinates_toEndomorphism_J_comp`: for such a `g` that is `Cᵏ`
+  on all of `Q`, the same structures, read in the tangent coordinates at a point of `M`, are `Cᵏ`
+  jointly in the parameter and the point of `M`, by
+  `TauCeti.Floer.contMDiffAt_inCoordinates_of_contDiffWithinAt_almostComplexInChartAt`;
 * `Floer.JHSimplex.contDiffOn_hamiltonianVectorFieldInChartAt_neg_H_comp`: likewise, for such
   `g` and a time `τ : Q → ℝ` that is `Cᵏ` on `S`, the Hamiltonian vector fields of
   `-σ.H (g q) (τ q)`, read in the chart at any point of `M`, are `Cᵏ` jointly in `q ∈ S` and the
@@ -63,6 +68,24 @@ theorem contDiffOn_almostComplexInChartAt_J_comp (σ : JHSimplex ω n) {Q : Type
   exact Floer.contDiffOn_almostComplexInChartAt_comp_of_contDiffOn
     (J := fun y ↦ (J' y).almostComplexStructureAt) ((hJ' α).of_le (by exact_mod_cast le_top)) hg
     (fun _ hq ↦ hq.1) fun q hq ↦ ⟨(g q.1).property, hq.2⟩
+
+/-- **Joint regularity of the structures of a family over the simplex along a map, in tangent
+coordinates.** If `g : Q → orderPolytope (Fin n)` is `Cᵏ` on a normed space `Q`, then the
+structure `σ.J (g q)` at `y`, read in the tangent coordinates at `α`, is `Cᵏ` in `(q, y)` at
+`(q₀, y₀)` for every `q₀` and every `y₀` in the source of the chart at `α`. -/
+theorem contMDiffAt_inCoordinates_toEndomorphism_J_comp (σ : JHSimplex ω n) {Q : Type*}
+    [NormedAddCommGroup Q] [NormedSpace ℝ Q] {g : Q → orderPolytope (Fin n)} {k : ℕ∞}
+    (hg : ContDiff ℝ k (fun q ↦ (g q : Fin n → ℝ))) (α : M) (q₀ : Q) {y₀ : M}
+    (hy₀ : y₀ ∈ (extChartAt I α).source) :
+    ContMDiffAt (𝓘(ℝ, Q).prod I) 𝓘(ℝ, E →L[ℝ] E) k
+      (fun y : Q × M ↦ ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I) α
+        y.2 α y.2 ((σ.J (g y.1)).toEndomorphism y.2)) (q₀, y₀) := by
+  refine (Floer.contMDiffAt_inCoordinates_of_contDiffWithinAt_almostComplexInChartAt hy₀
+    (σ.contDiffOn_almostComplexInChartAt_J_comp hg.contDiffOn α _
+      ⟨mem_univ _, (extChartAt I α).map_source hy₀⟩)).congr_of_eventuallyEq
+    (Filter.Eventually.of_forall fun y ↦ ?_)
+  simp only [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
+    LinearMap.toContinuousLinearMap_coe]
 
 /-- **Joint regularity of the Hamiltonian vector fields of a family over the simplex along a
 map.** If `g : Q → orderPolytope (Fin n)` and `τ : Q → ℝ` are `Cᵏ` on a set `S` of a normed space

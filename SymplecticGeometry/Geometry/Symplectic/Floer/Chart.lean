@@ -48,11 +48,11 @@ point for families over a normed space of parameters, in the tangent coordinates
   `TauCeti.SmoothTwoForm.continuousWithinAt_hamiltonianVectorField_of_continuousOn_inChartAt`,
   whose proof it follows.
 * `TauCeti.Floer.contMDiffAt_inCoordinates_of_contDiffWithinAt_almostComplexInChartAt`,
-  `TauCeti.Floer.mdifferentiableAt_inCoordinates_of_differentiableAt_almostComplexInChartAt`: if
-  the family over a normed space of parameters, read in the chart at `α`, is `Cⁿ` (differentiable)
-  at `(p₀, extChartAt I α y₀)`, for `Cⁿ` within the parameters times the chart target, then
-  `(p, y) ↦ J p y`, read in the tangent coordinates at `α`, is `Cⁿ` (differentiable) at
-  `(p₀, y₀)`. This is the form of the hypothesis on a moving structure in
+  `TauCeti.Floer.mdifferentiableAt_inCoordinates_of_differentiableWithinAt_almostComplexInChartAt`:
+  if the family over a normed space of parameters, read in the chart at `α`, is `Cⁿ`
+  (differentiable) within the parameters times the target of the chart at
+  `(p₀, extChartAt I α y₀)`, then `(p, y) ↦ J p y`, read in the tangent coordinates at `α`, is
+  `Cⁿ` (differentiable) at `(p₀, y₀)`. This is the form of the hypothesis on a moving structure in
   `SymplecticGeometry.StableMap.sectionDeriv_eq_sectionDeriv_add_smul_mfderiv_comp`.
 * `IsNondegenerate.contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffOn_mvfderiv`, in the
   namespace `TauCeti.SmoothTwoForm`:
@@ -195,22 +195,32 @@ theorem contMDiffAt_inCoordinates_of_contDiffWithinAt_almostComplexInChartAt
 
 /-- **Differentiability in tangent coordinates from differentiability in a chart.** Let `y₀` lie
 in the source of the chart at `α`, and let the family `J`, over a normed space of parameters, read
-in the chart at `α`, be differentiable at `(p₀, extChartAt I α y₀)`. Then the structure `J p` at
-`y`, read in the tangent coordinates at `α`, is differentiable in `(p, y)` at `(p₀, y₀)`. -/
-theorem mdifferentiableAt_inCoordinates_of_differentiableAt_almostComplexInChartAt
+in the chart at `α`, be differentiable at `(p₀, extChartAt I α y₀)` within the parameters times the
+target of the chart. Then the structure `J p` at `y`, read in the tangent coordinates at `α`, is
+differentiable in `(p, y)` at `(p₀, y₀)`. Asking for regularity only within the target of the
+chart lets `M` have a boundary. -/
+theorem mdifferentiableAt_inCoordinates_of_differentiableWithinAt_almostComplexInChartAt
     [NormedAddCommGroup P] [NormedSpace ℝ P] {p₀ : P} {y₀ : M}
     (hy₀ : y₀ ∈ (extChartAt I α).source)
-    (hJ : DifferentiableAt ℝ (almostComplexInChartAt I α J) (p₀, extChartAt I α y₀)) :
+    (hJ : DifferentiableWithinAt ℝ (almostComplexInChartAt I α J)
+      (univ ×ˢ (extChartAt I α).target) (p₀, extChartAt I α y₀)) :
     MDifferentiableAt (𝓘(ℝ, P).prod I) 𝓘(ℝ, E →L[ℝ] E)
       (fun x : P × M ↦ ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I) α
         x.2 α x.2 (J x.1 x.2).toLinearMap.toContinuousLinearMap) (p₀, y₀) := by
   have hext : MDifferentiableAt I 𝓘(ℝ, E) (extChartAt I α) y₀ :=
     mdifferentiableAt_extChartAt (by rwa [← extChartAt_source I])
-  refine (hJ.comp_mdifferentiableAt (f := fun x : P × M ↦ (x.1, extChartAt I α x.2))
+  have hsrc : univ ×ˢ (extChartAt I α).source ∈ 𝓝 (p₀, y₀) :=
+    prod_mem_nhds Filter.univ_mem (extChartAt_source_mem_nhds' hy₀)
+  -- On the parameters times the source of the chart, `(p, y) ↦ (p, extChartAt I α y)` maps into
+  -- the set within which the family read in the chart is differentiable.
+  refine ((hJ.comp_mdifferentiableWithinAt (f := fun x : P × M ↦ (x.1, extChartAt I α x.2))
     (mdifferentiableAt_fst.prodMk_space
-      (hext.comp (p₀, y₀) mdifferentiableAt_snd))).congr_of_eventuallyEq ?_
-  filter_upwards [continuousAt_snd.preimage_mem_nhds (extChartAt_source_mem_nhds' hy₀)] with x hx
-  exact (almostComplexInChartAt_extChartAt hx x.1).symm
+      (hext.comp (p₀, y₀) mdifferentiableAt_snd)).mdifferentiableWithinAt
+    fun x (hx : x ∈ univ ×ˢ (extChartAt I α).source) ↦
+      mk_mem_prod (mem_univ _) ((extChartAt I α).map_source hx.2)).mdifferentiableAt
+    hsrc).congr_of_eventuallyEq ?_
+  filter_upwards [hsrc] with x hx
+  exact (almostComplexInChartAt_extChartAt hx.2 x.1).symm
 
 end Floer
 

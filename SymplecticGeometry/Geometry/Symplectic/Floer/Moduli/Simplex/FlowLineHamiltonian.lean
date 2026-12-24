@@ -7,9 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLine
-import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
-import TauCeti.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # The Hamiltonian along a flow line on the simplex
@@ -38,10 +36,9 @@ point of `M`, of the other datum of the equation along `ℓ`, the structure `σ.
   `(σ.J (ℓ.curve s)).toEndomorphism y` of `T_y M` form a section of the bundle of endomorphisms
   of `TM` that is smooth jointly in `s` and `y`. It is the counterpart in the time `s` of
   `Floer.ThickenedTrajectory.Variation.contMDiffAt_inCoordinates_toEndomorphism_J_flowLine`,
-  in which the starting point of the line varies, and is proved the same way: from
-  `Floer.JHSimplex.contDiffOn_almostComplexInChartAt_J_comp` along `ℓ.curve`, then
-  `TauCeti.Floer.contMDiffAt_inCoordinates_of_contDiffWithinAt_almostComplexInChartAt` and Mathlib's
-  `contMDiffAt_hom_bundle`.
+  in which the starting point of the line varies, and both follow from
+  `Floer.JHSimplex.contMDiffAt_inCoordinates_toEndomorphism_J_comp`; here it is applied along
+  `ℓ.curve` and read as a section of the bundle by Mathlib's `contMDiffAt_hom_bundle`.
 * `Floer.JHSimplex.contMDiff_hamiltonianVectorField_flowLineHamiltonian`: at each time, the
   Hamiltonian vector field of `G` is a smooth section of the tangent bundle, by Tau Ceti's
   `TauCeti.SmoothTwoForm.IsNondegenerate.contMDiff_hamiltonianVectorField`.
@@ -136,17 +133,9 @@ theorem contMDiff_toEndomorphism_J_curve (σ : JHSimplex ω n) (ℓ : SimplexFlo
         q.2 ((σ.J (ℓ.curve q.1)).toEndomorphism q.2) := by
   rintro ⟨s₀, y₀⟩
   rw [contMDiffAt_hom_bundle]
-  refine ⟨contMDiffAt_snd, ?_⟩
-  -- Read in the chart at `y₀`, the structures along `ℓ` are smooth in `s` and the chart point.
-  have hg : ContDiffOn ℝ (⊤ : ℕ∞) (fun s ↦ (ℓ.curve s : Fin n → ℝ)) univ := by
-    simp only [SimplexFlowLine.coe_curve_apply]
-    exact ℓ.contDiff.contDiffOn
-  refine (Floer.contMDiffAt_inCoordinates_of_contDiffWithinAt_almostComplexInChartAt
-    (mem_extChartAt_source y₀) (σ.contDiffOn_almostComplexInChartAt_J_comp hg y₀ _
-      ⟨mem_univ _, mem_extChartAt_target y₀⟩)).congr_of_eventuallyEq
-    (Eventually.of_forall fun q ↦ ?_)
-  simp only [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
-    LinearMap.toContinuousLinearMap_coe]
+  exact ⟨contMDiffAt_snd, σ.contMDiffAt_inCoordinates_toEndomorphism_J_comp
+    (g := ℓ.curve) (by simpa only [SimplexFlowLine.coe_curve_apply] using ℓ.contDiff) y₀ s₀
+    (mem_extChartAt_source y₀)⟩
 
 /-- At each time `z`, the Hamiltonian vector field of the Hamiltonian along a flow line is smooth,
 as a section of the tangent bundle of `M`. -/
