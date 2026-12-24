@@ -328,6 +328,24 @@ theorem codimOneProdEquiv_symm_inr (t : {t : Y.Idx // Y.dim ⊤ = Y.dim t + 1}) 
         (prod_dim_top_eq_dim_add_one_iff _ _).mpr (Or.inr ⟨rfl, t.property⟩)⟩ :=
   (rfl)
 
+/-- `codimOneProdEquiv` sends a stratum `(s, ⊤)` of codimension one of the product of cells to
+`s`, in the left summand. -/
+@[simp]
+theorem codimOneProdEquiv_apply_left (s : X.Idx)
+    (h : (X.prod Y).dim ⊤ = (X.prod Y).dim ((s, ⊤) : X.Idx × Y.Idx) + 1) :
+    codimOneProdEquiv X Y ⟨((s, ⊤) : X.Idx × Y.Idx), h⟩ =
+      Sum.inl ⟨s, by have := (prod_dim_top_eq_dim_add_one_iff _ _).mp h; grind⟩ := by
+  rw [← Equiv.eq_symm_apply, codimOneProdEquiv_symm_inl]
+
+/-- `codimOneProdEquiv` sends a stratum `(⊤, t)` of codimension one of the product of cells to
+`t`, in the right summand. -/
+@[simp]
+theorem codimOneProdEquiv_apply_right (t : Y.Idx)
+    (h : (X.prod Y).dim ⊤ = (X.prod Y).dim ((⊤, t) : X.Idx × Y.Idx) + 1) :
+    codimOneProdEquiv X Y ⟨((⊤, t) : X.Idx × Y.Idx), h⟩ =
+      Sum.inr ⟨t, by have := (prod_dim_top_eq_dim_add_one_iff _ _).mp h; grind⟩ := by
+  rw [← Equiv.eq_symm_apply, codimOneProdEquiv_symm_inr]
+
 /-- A sum over the strata of codimension one of a product of cells is the sum over the strata
 `(s, ⊤)`, with `s` of codimension one in `X`, plus the sum over the strata `(⊤, t)`, with `t`
 of codimension one in `Y`. -/

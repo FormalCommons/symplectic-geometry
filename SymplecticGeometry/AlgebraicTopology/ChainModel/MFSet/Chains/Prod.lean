@@ -276,14 +276,13 @@ private theorem intChainsLof_faceAt_prod_left {p q n : ℕ} (g : Y.Generator X p
         ((Y.prod Y').faceCoeff (g.idx, g'.idx) ((s.val, ⊤) : _ × _) hu
           ((Y.cell g.idx).orientationProd (Y'.cell g'.idx) ⊤ ⊤ (z ⊗ₜ w))) =
       (Y.prod Y').intChainsLof
-        (((g.faceAt s.val (by have := g.dim_top; have := s.property; omega :
-            _ = p - 1)).prod g').cast (by have := g.dim_top; have := s.property; omega))
+        (((g.faceAt s.val (g.dim_eq_sub_one_of_codimOne s.property)).prod g').cast
+          (g.sub_one_add_eq_of_codimOne s.property h))
         ((Y.cell (Y.faceIdx g.idx s.val)).orientationProd (Y'.cell g'.idx) ⊤ ⊤
           (Y.faceCoeff g.idx s.val s.property z ⊗ₜ w)) := by
-  have hs : (Y.cell g.idx).dim s.val = p - 1 := by
-    have := g.dim_top; have := s.property; omega
+  have hs := g.dim_eq_sub_one_of_codimOne s.property
   have he : ((g.prod g').cast h).face ((s.val, ⊤) : _ × _) hu =
-      ((g.faceAt s.val hs).prod g').cast (by have := g.dim_top; have := s.property; omega) := by
+      ((g.faceAt s.val hs).prod g').cast (g.sub_one_add_eq_of_codimOne s.property h) := by
     rw [Generator.face_eq_faceAt, Generator.faceAt_cast, ← Generator.cast_faceAt _ _
       (congrArg₂ (· + ·) hs g'.dim_top), Generator.faceAt_prod g g' s.val ⊤ hs g'.dim_top,
       Generator.faceAt_top]
@@ -306,14 +305,13 @@ private theorem intChainsLof_faceAt_prod_right {p q n : ℕ} (g : Y.Generator X 
         ((Y.prod Y').faceCoeff (g.idx, g'.idx) ((⊤, t.val) : _ × _) hu
           ((Y.cell g.idx).orientationProd (Y'.cell g'.idx) ⊤ ⊤ (z ⊗ₜ w))) =
       (-1 : ℤ) ^ p • (Y.prod Y').intChainsLof
-        ((g.prod (g'.faceAt t.val (by have := g'.dim_top; have := t.property; omega :
-            _ = q - 1))).cast (by have := g'.dim_top; have := t.property; omega))
+        ((g.prod (g'.faceAt t.val (g'.dim_eq_sub_one_of_codimOne t.property))).cast
+          (g'.add_sub_one_eq_of_codimOne t.property h))
         ((Y.cell g.idx).orientationProd (Y'.cell (Y'.faceIdx g'.idx t.val)) ⊤ ⊤
           (z ⊗ₜ Y'.faceCoeff g'.idx t.val t.property w)) := by
-  have ht : (Y'.cell g'.idx).dim t.val = q - 1 := by
-    have := g'.dim_top; have := t.property; omega
+  have ht := g'.dim_eq_sub_one_of_codimOne t.property
   have he : ((g.prod g').cast h).face ((⊤, t.val) : _ × _) hu =
-      (g.prod (g'.faceAt t.val ht)).cast (by have := g'.dim_top; have := t.property; omega) := by
+      (g.prod (g'.faceAt t.val ht)).cast (g'.add_sub_one_eq_of_codimOne t.property h) := by
     rw [Generator.face_eq_faceAt, Generator.faceAt_cast, ← Generator.cast_faceAt _ _
       (congrArg₂ (· + ·) g.dim_top ht), Generator.faceAt_prod g g' ⊤ t.val g.dim_top ht,
       Generator.faceAt_top]
@@ -342,15 +340,15 @@ theorem intDifferential_intChainsLof_cast_prod {p q n : ℕ} (g : Y.Generator X 
           ((Y.cell g.idx).orientationProd (Y'.cell g'.idx) ⊤ ⊤ (z ⊗ₜ w))) =
       ∑ᶠ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
           (Y.prod Y').intChainsLof
-            (((g.faceAt s.val (by have := g.dim_top; have := s.property; omega :
-                _ = p - 1)).prod g').cast (by have := g.dim_top; have := s.property; omega))
+            (((g.faceAt s.val (g.dim_eq_sub_one_of_codimOne s.property)).prod g').cast
+              (g.sub_one_add_eq_of_codimOne s.property h))
             ((Y.cell (Y.faceIdx g.idx s.val)).orientationProd (Y'.cell g'.idx) ⊤ ⊤
               (Y.faceCoeff g.idx s.val s.property z ⊗ₜ w)) +
         (-1 : ℤ) ^ p •
           ∑ᶠ t : {t : (Y'.cell g'.idx).Idx // (Y'.cell g'.idx).dim ⊤ = (Y'.cell g'.idx).dim t + 1},
             (Y.prod Y').intChainsLof
-              ((g.prod (g'.faceAt t.val (by have := g'.dim_top; have := t.property; omega :
-                  _ = q - 1))).cast (by have := g'.dim_top; have := t.property; omega))
+              ((g.prod (g'.faceAt t.val (g'.dim_eq_sub_one_of_codimOne t.property))).cast
+                (g'.add_sub_one_eq_of_codimOne t.property h))
               ((Y.cell g.idx).orientationProd (Y'.cell (Y'.faceIdx g'.idx t.val)) ⊤ ⊤
                 (z ⊗ₜ Y'.faceCoeff g'.idx t.val t.property w)) := by
   refine (intDifferential_intChainsLof _ _).trans

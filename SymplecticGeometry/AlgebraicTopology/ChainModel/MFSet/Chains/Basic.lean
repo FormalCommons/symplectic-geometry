@@ -319,6 +319,31 @@ theorem cast_faceAt {m n n' : ℕ} (g : Y.Generator X m) (t : (Y.cell g.idx).Idx
     (g.faceAt t ht).cast h = g.faceAt t (ht.trans h) :=
   (rfl)
 
+/-- A stratum of codimension one of the cell of a generator of degree `p` has dimension
+`p - 1`. -/
+theorem dim_eq_sub_one_of_codimOne {p : ℕ} (g : Y.Generator X p) {s : (Y.cell g.idx).Idx}
+    (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) : (Y.cell g.idx).dim s = p - 1 := by
+  have := g.dim_top
+  omega
+
+/-- If the cell of a generator of degree `p` has a stratum of codimension one, and
+`p + q = n + 1`, then `p - 1 + q = n`: the degree of the product of its face at that stratum with
+a generator of degree `q`. -/
+theorem sub_one_add_eq_of_codimOne {p q n : ℕ} (g : Y.Generator X p) {s : (Y.cell g.idx).Idx}
+    (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) (h : p + q = n + 1) :
+    p - 1 + q = n := by
+  have := g.dim_top
+  omega
+
+/-- If the cell of a generator of degree `q` has a stratum of codimension one, and
+`p + q = n + 1`, then `p + (q - 1) = n`: the degree of the product of a generator of degree `p`
+with its face at that stratum. -/
+theorem add_sub_one_eq_of_codimOne {p q n : ℕ} (g : Y.Generator X q) {t : (Y.cell g.idx).Idx}
+    (ht : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim t + 1) (h : p + q = n + 1) :
+    p + (q - 1) = n := by
+  have := g.dim_top
+  omega
+
 /-- The **face** of a generator `g` of degree `n + 1` at a stratum `s` of codimension one of its
 cell: its face `SymplecticGeometry.MFSet.Generator.faceAt` at `s`, a generator of degree `n`. -/
 @[expose]
