@@ -43,10 +43,9 @@ and describes the generators of the Floer complex of `H` for small `ε`:
   exactly when the points are joined by a path (`ZerothHomotopy.mk_const_eq_mk_const_iff`).
 * **Grading.** For a symplectic `ω` and small `ε > 0`, the capped orbit of `(x, h)` has grading
   `ind_x(f) + 2 c₁(h)`, for `c₁ = chernHomologyHom`, from the normalization
-  `SymplecticGeometry.Floer.DiscCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex`
-  read through `SymplecticGeometry.Floer.LoopCappedOrbit.grading_toDiscCappedOrbit`, and the
-  recapping law `SymplecticGeometry.Floer.LoopCappedOrbit.grading_vadd`. The bound `ε₀` does not
-  depend on `R` or `c`.
+  `SymplecticGeometry.Floer.LoopCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex`
+  on the classes of constant loops, whose bound `ε₀` does not depend on `R` or `c`, and the
+  recapping law `SymplecticGeometry.Floer.LoopCappedOrbit.grading_vadd`.
 
 The bijection with `Crit(f|_{M₀}) × Γ_c` and the grading of `(x, h)` adapt the proof of Tau Ceti's
 `TauCeti.Floer.CappedOrbit.exists_pos_forall_encard_grading_eq_encard`
@@ -434,20 +433,16 @@ theorem exists_pos_forall_grading_cappedOrbit (hf : IsMorse I f) :
             manifoldMorseIndex I f x + 2 * hω.isNondegenerate.chernHomologyHom G
               (h : ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
                 (ModuleCat.of ℤ ℤ)).obj (TopCat.of M)) := by
-  obtain ⟨ε₀, hε₀, hnorm⟩ := DiscCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex
-    hω (-hω.isNondegenerate.chernHomologyHom G)
-    (fun y a ↦ by
-      rw [AddMonoidHom.neg_apply, hω.isNondegenerate.chernHomologyHom_hurewiczIntHom G, neg_neg])
-    hf
+  obtain ⟨ε₀, hε₀, hnorm⟩ :=
+    LoopCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex hω G hf
   refine ⟨ε₀, hε₀, fun ε hε hεle Ham hX hH hHε R c x h ↦ ?_⟩
-  have hc : c.ContainsConst := ZerothHomotopy.containsConst_iff.2 ⟨(x.val : M), x.property⟩
-  obtain ⟨_, -, hgr⟩ := hnorm ε hε hεle hX hH hHε
-    ⟨(constSolution hω.isNondegenerate hε.ne' hHε x).val.val,
-      mem_contractiblePeriodicSolutions_of_mk_eq hc
-        (constSolution hω.isNondegenerate hε.ne' hHε x).property⟩
+  obtain ⟨_, -, hgr⟩ := hnorm ε hε hεle hX hH hHε R
+    (ZerothHomotopy.containsConst_iff.2 ⟨(x.val : M), x.property⟩)
+    (constSolution hω.isNondegenerate hε.ne' hHε x)
   rw [← add_zero h, ← vadd_cappedOrbit, LoopCappedOrbit.grading_vadd hX hω hH G,
-    LoopCappedOrbit.grading_toDiscCappedOrbit hX hω hH G hc, toDiscCappedOrbit_cappedOrbit_zero,
-    hgr, add_zero]
+    cappedOrbit_def, zero_vadd,
+    hgr _ (by simpa only [cappedOrbit_def, zero_vadd] using
+      toDiscCappedOrbit_cappedOrbit_zero R hω.isNondegenerate hε.ne' hHε x), add_zero]
   simp only [constSolution_apply]
 
 end Grading

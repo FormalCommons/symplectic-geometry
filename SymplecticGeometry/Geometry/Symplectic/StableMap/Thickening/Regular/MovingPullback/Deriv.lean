@@ -247,48 +247,46 @@ theorem hasDerivAt_sectionInChart_movingPullback (hu : IsSmoothFamily I u) (h0 :
         (fun t ↦ x.markDirection α (fun k ↦ u t ((x.presentation α).marking.point (.inr k))) ∘
           (x.presentation α).φ.perm.symm) 0 1) (e 0)) 0 := by
   -- The chart readings of the moving and the frozen terms at time `t`, as linear maps of the
-  -- vector of the obstruction space.
+  -- vector of the obstruction space: the moving pullback and the frozen pullback after the
+  -- perturbation, followed by the antilinear part and the derivative of the chart.
+  let T : ∀ t, (TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I (u t z)) →ₗ[ℝ] ℂ →L[ℝ] F :=
+    fun t ↦ (ContinuousLinearMap.compL ℝ ℂ F F
+        (mfderiv I 𝓘(ℝ, F) (extChartAt I (u 0 z)) (u t z))).toLinearMap ∘ₗ
+      LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ
+      complexAntilinearPart
+        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
+          (x.curve.X z.1)).almostComplexStructureAt z.2).toLinearMap
+        ((Jfam x.p).almostComplexStructureAt (u t z)).toLinearMap
+  let P : α.val.E →ₗ[ℝ] α.val.chart.family.RelativeForms I M :=
+    (α.val.chart.perturbationForms I M).subtype ∘ₗ α.val.perturbation
   let Lm : ℝ → α.val.E →ₗ[ℝ] ℂ →L[ℝ] F := fun t ↦
-    { toFun := fun f ↦ sectionInChart (u 0 z) u (fun t z ↦ LinearMap.toContinuousLinearMap
-        (complexAntilinearPart
-          ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
-            (x.curve.X z.1)).almostComplexStructureAt z.2).toLinearMap
-          ((Jfam x.p).almostComplexStructureAt (u t z)).toLinearMap
-          (x.movingPullback w α f (u t) z))) z t
-      map_add' := fun f f' ↦ by
-        simp only [movingPullback_add, map_add]
-        exact congrFun (sectionInChart_add _ u _ _ z) t
-      map_smul' := fun a f ↦ by
-        simp only [movingPullback_smul, map_smul, RingHom.id_apply]
-        exact congrFun (sectionInChart_smul _ u _ a z) t }
+    T t ∘ₗ (w α).movingPullbackₗ (x.presentation α).φ (fun _ ↦ Filter.univ_mem)
+      (transversePoints (u t) α.val.divisor) (u t) z ∘ₗ P
   let Lf : ℝ → α.val.E →ₗ[ℝ] ℂ →L[ℝ] F := fun t ↦
-    { toFun := fun f ↦ sectionInChart (u 0 z) u (fun t z ↦ LinearMap.toContinuousLinearMap
-        (complexAntilinearPart
-          ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
-            (x.curve.X z.1)).almostComplexStructureAt z.2).toLinearMap
-          ((Jfam x.p).almostComplexStructureAt (u t z)).toLinearMap
-          (α.val.chart.pullback (α.val.perturbation f).val (x.presentation α).φ (u t) z))) z t
-      map_add' := fun f f' ↦ by
-        simp only [map_add, Submodule.coe_add, CurveChart.pullback_add]
-        exact congrFun (sectionInChart_add _ u _ _ z) t
-      map_smul' := fun a f ↦ by
-        simp only [map_smul, Submodule.coe_smul, CurveChart.pullback_smul, RingHom.id_apply]
-        exact congrFun (sectionInChart_smul _ u _ a z) t }
+    T t ∘ₗ α.val.chart.pullbackₗ (x.presentation α).φ (u t) z ∘ₗ P
   have hLm (f : α.val.E) : (fun t ↦ Lm t f) = sectionInChart (u 0 z) u
       (fun t z ↦ LinearMap.toContinuousLinearMap (complexAntilinearPart
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
           z.2).toLinearMap
         ((Jfam x.p).almostComplexStructureAt (u t z)).toLinearMap
-        (x.movingPullback w α f (u t) z))) z :=
-    -- `Lm t f` is this reading by the definition of `Lm`.
+        (x.movingPullback w α f (u t) z))) z := by
+    funext t
+    simp only [Lm, T, P, LinearMap.comp_apply, Submodule.subtype_apply,
+      CurveChart.Unfolding.movingPullbackₗ_apply, sectionInChart_def]
+    -- What is left applies Mathlib's composites `compL` and `∘ₗ`; `simp` does not rewrite them,
+    -- since `T` reads the tangent spaces of `M` as the model `F`.
     rfl
   have hLf (f : α.val.E) : (fun t ↦ Lf t f) = sectionInChart (u 0 z) u
       (fun t z ↦ LinearMap.toContinuousLinearMap (complexAntilinearPart
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
           z.2).toLinearMap
         ((Jfam x.p).almostComplexStructureAt (u t z)).toLinearMap
-        (α.val.chart.pullback (α.val.perturbation f).val (x.presentation α).φ (u t) z))) z :=
-    -- `Lf t f` is this reading by the definition of `Lf`.
+        (α.val.chart.pullback (α.val.perturbation f).val (x.presentation α).φ (u t) z))) z := by
+    funext t
+    simp only [Lf, T, P, LinearMap.comp_apply, Submodule.subtype_apply,
+      CurveChart.pullbackₗ_apply, sectionInChart_def]
+    -- What is left applies Mathlib's composites `compL` and `∘ₗ`; `simp` does not rewrite them,
+    -- since `T` reads the tangent spaces of `M` as the model `F`.
     rfl
   -- The readings along `e` are those linear maps applied to `e t`.
   have hreadm : sectionInChart (u 0 z) u (fun t z ↦ LinearMap.toContinuousLinearMap

@@ -195,9 +195,7 @@ theorem antilinearPartComp_apply (z : Σ i, x.curve.X i) (y : M) (T : ℂ →L[�
   rw [antilinearPartComp_def]
   refine (congrArg (complexAntilinearPartContinuousLinearMap _ _)
     (ContinuousLinearMap.compL_flip_apply _ _)).trans ?_
-  rw [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
-    SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap]
-  exact complexAntilinearPartContinuousLinearMap_apply (V := ℂ) (W := F) _ _ _
+  exact (Jfam x.p).complexAntilinearPartContinuousLinearMap_toEndomorphism_apply _ z.2 y _
 
 /-- **The mark terms of a datum in a given direction**: for a point `z`, a target point `y`, a
 direction `d` of the auxiliary marks of the curve over `(x.presentation α).b` and a vector `e`, the
