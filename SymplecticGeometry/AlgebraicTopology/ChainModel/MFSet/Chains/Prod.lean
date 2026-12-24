@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Prod
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
-import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
 
 /-!
 # Products of generators of the chains of MF-sets
