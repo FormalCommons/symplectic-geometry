@@ -459,6 +459,18 @@ theorem exists_toModuli_eq (w : Moduli L) :
   obtain ⟨C, hC, hCw⟩ := exists_crossRatios_eq w.property
   exact ⟨C, hC, Subtype.ext ((C.coe_toModuli hC).trans hCw)⟩
 
+/-- **Forgetful limits of a convergent family.** If points `D i` of `Moduli L` tend, along a
+nontrivial filter, to the point of a stable tree `C`, and forgetting the marks of `D i` outside the
+range of an embedding `e : L₁ ↪ L` gives points that tend to `w`, then `w` is the point of the tree
+`C.forget e`. -/
+theorem toModuli_forget_eq_of_tendsto {ι L₁ : Type*} [Fintype L₁] {l : Filter ι} [l.NeBot]
+    {D : ι → Moduli L} {C : TreeCurve L} (hC : C.IsStable) (hD : Tendsto D l (𝓝 (C.toModuli hC)))
+    {e : L₁ ↪ L} (h : 3 ≤ Fintype.card L₁) {w : Moduli L₁}
+    (hw : Tendsto (fun i ↦ StableCurve.forget e h (D i)) l (𝓝 w)) :
+    (C.forget e).toModuli (C.isStable_forget e h) = w := by
+  rw [← C.toModuli_forget _ hC h]
+  exact tendsto_nhds_unique (((continuous_forget e h).tendsto _).comp hD) hw
+
 /-- **A common limit tree for two forgetful limits.** Let `D ν` be points of `Moduli L`, and let
 `e₁ : L₁ ↪ L` and `e₂ : L₂ ↪ L` be embeddings of labels, each with at least three labels in its
 domain. If forgetting the marks of `D ν` outside the range of `e₁` gives points that tend to `w₁`,
@@ -478,13 +490,8 @@ theorem exists_strictMono_tendsto_toModuli_of_tendsto_forget {L₁ L₂ : Type*}
   -- whose limit is the point of a stable tree; forgetting marks is continuous on that space.
   obtain ⟨w, ψ, hψ, hw⟩ := CompactSpace.tendsto_subseq D
   obtain ⟨C, hC, rfl⟩ := exists_toModuli_eq w
-  refine ⟨ψ, C, hC, hψ, hw, ?_, ?_⟩
-  · rw [← C.toModuli_forget _ hC h₁]
-    exact tendsto_nhds_unique (((continuous_forget e₁ h₁).tendsto _).comp hw)
-      (hw₁.comp hψ.tendsto_atTop)
-  · rw [← C.toModuli_forget _ hC h₂]
-    exact tendsto_nhds_unique (((continuous_forget e₂ h₂).tendsto _).comp hw)
-      (hw₂.comp hψ.tendsto_atTop)
+  exact ⟨ψ, C, hC, hψ, hw, toModuli_forget_eq_of_tendsto hC hw h₁ (hw₁.comp hψ.tendsto_atTop),
+    toModuli_forget_eq_of_tendsto hC hw h₂ (hw₂.comp hψ.tendsto_atTop)⟩
 
 /-- **A stable tree over a point of `Moduli L`.** A stable tree of spheres with marks labelled by
 `L` whose point of `Moduli L` is `w`, chosen once and for all (`exists_toModuli_eq`). It is
