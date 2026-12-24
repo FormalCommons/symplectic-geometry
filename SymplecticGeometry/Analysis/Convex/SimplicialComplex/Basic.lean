@@ -22,10 +22,14 @@ Facts about Mathlib's `Geometry.SimplicialComplex` that Mathlib and Tau Ceti do 
 
 * `Geometry.SimplicialComplex.finite_vertices`: a complex with finitely many simplices has
   finitely many vertices.
+* `Geometry.SimplicialComplex.finite_faces_of_finite_vertices`: conversely, a complex with
+  finitely many vertices has finitely many simplices.
 * `Geometry.SimplicialComplex.locallyFinite_convexHull_of_le`: a subcomplex of a complex whose
   simplices form a locally finite family has the same property.
 * `Geometry.SimplicialComplex.locallyFinite_convexHull_of_finite`: the simplices of a complex with
   finitely many faces form a locally finite family.
+* `Geometry.SimplicialComplex.maximal_mem_faces_iff_mem_facets`: the maximal faces of a complex,
+  written with `Maximal`, are Mathlib's `Geometry.SimplicialComplex.facets`.
 * `Geometry.SimplicialComplex.exists_maximal_mem_convexHull`: in a locally finite complex, each
   point of the space lies in the convex hull of a maximal face.
 * `Geometry.SimplicialComplex.not_convexHull_subset_of_subset_of_card_eq`: if the convex hull of a
@@ -73,6 +77,12 @@ theorem finite_vertices (hK : K.faces.Finite) : K.vertices.Finite := by
   rw [vertices_eq]
   exact hK.biUnion fun t _ => t.finite_toSet
 
+/-- A geometric simplicial complex with finitely many vertices has finitely many simplices: each
+simplex is a set of vertices. -/
+theorem finite_faces_of_finite_vertices (hK : K.vertices.Finite) : K.faces.Finite :=
+  (hK.finite_subsets.preimage Finset.coe_injective.injOn).subset fun _ hσ v hv => mem_vertices.2
+    (K.down_closed hσ (Finset.singleton_subset_iff.2 hv) (Finset.singleton_nonempty v))
+
 /-- If the convex hulls of the faces of `L` form a locally finite family, so do those of the faces
 of a subcomplex `K ≤ L`. -/
 theorem locallyFinite_convexHull_of_le [TopologicalSpace E] (hKL : K ≤ L)
@@ -86,6 +96,12 @@ theorem locallyFinite_convexHull_of_finite [TopologicalSpace E] (hK : K.faces.Fi
     LocallyFinite fun f : K.faces => convexHull 𝕜 (f : Set E) :=
   haveI : Finite K.faces := hK.to_subtype
   locallyFinite_of_finite _
+
+/-- A finite set is a maximal face of `K`, in the sense of `Maximal`, exactly when it is one of
+Mathlib's facets of `K`. -/
+theorem maximal_mem_faces_iff_mem_facets {s : Finset E} :
+    Maximal (· ∈ K.faces) s ↔ s ∈ K.facets := by
+  simp only [maximal_iff, mem_facets]
 
 /-- In a locally finite geometric complex `L`, every point of the space of `L` lies in the convex
 hull of a maximal face of `L`. -/
