@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Topology.FiberBundle.MapFiber
 public import SymplecticGeometry.Topology.Homeomorph.Prod
+public import SymplecticGeometry.Topology.FiberBundle.Pullback
 import SymplecticGeometry.Logic.Equiv.Prod
 import TauCeti.Topology.OpenPartialHomeomorph.Constructions
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Constructions
@@ -86,6 +87,14 @@ or of its total space. Tau Ceti's change of model fibre of a fibre bundle
   the map `(u, y) ↦ e⁻¹ (φ u, y)` from `U × F` has range `proj ⁻¹' range φ`.
 * `Bundle.Trivialization.isOpenEmbedding_symm_comp_prodMap`: that map is an open embedding when
   `φ` is; the proof is Tau Ceti's `OpenPartialHomeomorph.isOpenEmbedding_comp`.
+
+## Implementation notes
+
+Through `TauCeti.Topology.FiberBundle.MapFiber`, this file brings Tau Ceti's scalar action
+`Bundle.Pullback.instSMul` on the fibres of pull-backs into the library. It therefore publicly
+imports `SymplecticGeometry.Topology.FiberBundle.Pullback`, whose instances, among them
+`Bundle.Pullback.instContinuousConstSMul`, keep the continuity of the scalar actions on those
+fibres findable, and with it the additive structure of sections of bundles built on them.
 
 ## References
 
