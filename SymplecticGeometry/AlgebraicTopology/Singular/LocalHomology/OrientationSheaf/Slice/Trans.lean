@@ -325,8 +325,8 @@ theorem twoStepSliceFstIso_hom_comp_pullbackSheafComposeIso_hom :
                   (h.isNormalCoordinate_fstSlice.sliceOrientationSheafIso k).hom)) := by
   dsimp only
   rw [twoStepSliceFstIso_hom]
-  -- `erw` and `rfl`: the objects in `twoStepSliceFstIso_hom` are written `(F ⋙ G).obj X`, which
-  -- is `G.obj (F.obj X)` only by unfolding `Functor.comp`
+  -- `erw`: the objects in `twoStepSliceFstIso_hom` are written `(F ⋙ G).obj X`, which is
+  -- `G.obj (F.obj X)` only by unfolding `Functor.comp`
   erw [Category.assoc, Category.assoc, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
 
 /-- **The slice isomorphism through a slice of a slice.** Let `ν : T → F₁ × F₂` be a normal
@@ -337,7 +337,7 @@ isomorphic to `orientationSheaf k C I₂`, through the slice isomorphisms
 `IsNormalCoordinate.sliceOrientationSheafIso` of the two steps.
 
 It is the composite of the first step `IsNormalCoordinate.twoStepSliceFstIso` (the twist by
-`baseChangeOrientationModuleCrossEquiv k F₁ F₂`, the currying `sheafComposeIhomTensorIso`, the
+`baseChangeOrientationModuleCrossIso k F₁ F₂`, the currying `sheafComposeIhomTensorIso`, the
 composition of the pullbacks along `C → C₂ → C₁ → T`, the twists moved past the pullbacks and the
 slice isomorphism of the first slice pulled back to `C` and twisted by `k ⊗ o_F₂`), the slice
 isomorphism of the second step pulled back to `C`, and the isomorphism
