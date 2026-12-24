@@ -147,15 +147,57 @@ theorem pseudomanifoldBoundary_top_le :
   ((X.subcomplex ⊤).pseudomanifoldBoundary_le (X.dim ⊤)).trans (X.subcomplex_le ⊤)
 
 /-- The triangulation of the boundary of a cell: the restriction of the triangulation of the cell
-to the pseudomanifold boundary of the subcomplex of the greatest stratum. -/
+to the pseudomanifold boundary of the subcomplex of the greatest stratum. The body is exposed so
+that its vertices are, by definition, those of that pseudomanifold boundary, as for
+`SymplecticGeometry.PLCell.face`. -/
+@[expose]
 def boundaryTriangulation : OrderedTriangulation X.boundary :=
   X.triangulation.restrict _ X.pseudomanifoldBoundary_top_le X.boundary
     (X.boundary_def.trans (X.preimage_Iio ⊤))
+
+/-- The triangulation of the boundary of a cell is the restriction of the triangulation of the
+cell to the pseudomanifold boundary of the subcomplex of the greatest stratum. -/
+theorem boundaryTriangulation_def :
+    X.boundaryTriangulation = X.triangulation.restrict _ X.pseudomanifoldBoundary_top_le X.boundary
+      (X.boundary_def.trans (X.preimage_Iio ⊤)) :=
+  (rfl)
+
+/-- A face of the boundary triangulation of a cell is a set of vertices of the pseudomanifold
+boundary of the subcomplex of the greatest stratum that is a face of that pseudomanifold
+boundary. -/
+theorem mem_boundaryTriangulation_K_iff (σ : Finset X.boundaryTriangulation.ι) :
+    σ ∈ X.boundaryTriangulation.K ↔
+      σ.map (Function.Embedding.subtype
+        (· ∈ ((X.subcomplex ⊤).pseudomanifoldBoundary (X.dim ⊤)).vertices)) ∈
+        (X.subcomplex ⊤).pseudomanifoldBoundary (X.dim ⊤) :=
+  X.triangulation.mem_restrict_K_iff X.pseudomanifoldBoundary_top_le
+    (X.boundary_def.trans (X.preimage_Iio ⊤)) σ
+
+/-- The face that supports the barycentric coordinates of a point `x` of the boundary of a cell
+for the boundary triangulation, mapped into the vertices of the triangulation of the cell, is the
+face that supports those of `x` for the triangulation of the cell. -/
+theorem map_support_boundaryTriangulation_e_symm (x : X.boundary) :
+    (X.boundaryTriangulation.e.symm x).val.support.map
+        (Function.Embedding.subtype
+          (· ∈ ((X.subcomplex ⊤).pseudomanifoldBoundary (X.dim ⊤)).vertices)) =
+      (X.triangulation.e.symm x.val).val.support :=
+  X.triangulation.map_support_restrict_e_symm X.pseudomanifoldBoundary_top_le
+    (X.boundary_def.trans (X.preimage_Iio ⊤)) x
 
 /-- The inclusion of the boundary of a cell is piecewise linear. -/
 theorem isPLMap_boundary_val :
     X.boundaryTriangulation.IsPLMap X.triangulation Subtype.val :=
   X.triangulation.isPLMap_restrict_val X.pseudomanifoldBoundary_top_le
+    (X.boundary_def.trans (X.preimage_Iio ⊤))
+
+variable {X} in
+/-- A map into the boundary of a cell is piecewise linear into the boundary triangulation exactly
+when its composite with the inclusion of the boundary is piecewise linear into the triangulation
+of the cell. -/
+theorem isPLMap_boundaryTriangulation_iff {N : Type*} [TopologicalSpace N]
+    {r : OrderedTriangulation N} {f : N → X.boundary} :
+    r.IsPLMap X.boundaryTriangulation f ↔ r.IsPLMap X.triangulation (Subtype.val ∘ f) :=
+  X.triangulation.isPLMap_restrict_right_iff X.pseudomanifoldBoundary_top_le
     (X.boundary_def.trans (X.preimage_Iio ⊤))
 
 /-- A cell with one stratum has empty boundary. -/
@@ -178,8 +220,7 @@ def boundaryPLHomeomorph (f : X ⟶ Y) :
     OrderedTriangulation.PLHomeomorph X.boundaryTriangulation Y.boundaryTriangulation where
   toHomeomorph := (ConcreteCategory.hom f).toPLHomeomorph.toHomeomorph.subtype
     fun _ => (apply_mem_boundary_iff f).symm
-  isPLMap := (Y.triangulation.isPLMap_restrict_right_iff Y.pseudomanifoldBoundary_top_le
-    (Y.boundary_def.trans (Y.preimage_Iio ⊤))).mpr ((Iso.isPLMap f).comp X.isPLMap_boundary_val)
+  isPLMap := isPLMap_boundaryTriangulation_iff.mpr ((Iso.isPLMap f).comp X.isPLMap_boundary_val)
 
 /-- The restriction of an isomorphism of cells to the boundaries maps a point as the
 isomorphism does. -/

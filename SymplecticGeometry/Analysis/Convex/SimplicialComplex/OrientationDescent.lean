@@ -78,9 +78,8 @@ theorem IsSubdivision.exists_realizationCell_convexHull_subset (h : L.IsSubdivis
       convexHull ℝ (t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) : Set E) ⊆
         convexHull ℝ (σ.val.val.map (Function.Embedding.subtype (· ∈ K.vertices)) : Set E) := by
   have hσ := map_subtype_mem_faces_of_realizationCell σ
-  obtain ⟨v, hv⟩ := K.nonempty_of_mem_faces hσ
-  obtain ⟨t, ⟨ht, htk, htσ⟩, -⟩ := Set.mem_iUnion₂.1 (h.convexHull_subset_biUnion_card_eq hL hσ
-    (by rw [Finset.card_map, σ.property]) (subset_convexHull ℝ _ hv))
+  obtain ⟨t, ht, htk, htσ⟩ :=
+    h.exists_card_eq_and_convexHull_subset hL hσ (by rw [Finset.card_map, σ.property])
   obtain ⟨t', rfl⟩ := exists_realizationCell_map_subtype_eq ht htk
   exact ⟨t', htσ⟩
 
