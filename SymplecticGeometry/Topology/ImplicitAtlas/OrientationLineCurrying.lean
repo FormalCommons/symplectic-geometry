@@ -16,10 +16,11 @@ Let `ρ α` be real representations on finite-dimensional normed spaces `E α`, 
 ring and `I ⊆ J ⊆ K` finite sets of indices. Write `L_X = k ⊗ o(E_X)` as an object of
 `ModuleCat k`, `Λ₁ = L_(K∖J)`, `Λ₂ = L_(J∖I)` and `Λ = L_(K∖I)`. For `I ⊆ J`, the Koszul-signed
 splitting `e_IJ : L_J ≃ L_(J∖I) ⊗ L_I` (`Representation.orientationSplittingKoszul`) gives the
-precomposition `ihom L_J ⟶ ihom (L_(J∖I) ⊗ L_I)` with its inverse, which, followed by internal
-currying, turns the internal hom out of `L_J` into the internal hom out of `L_I` of that out of
-`L_(J∖I)`. The line `Λ` splits as `Λ₁ ⊗ Λ₂` along `LinearEquiv.piFinsetSdiffSdiff` and the cross
-identification `TauCeti.baseChangeOrientationModuleCrossEquiv`.
+precomposition `ihom L_J ⟶ ihom (L_(J∖I) ⊗ L_I)` with its inverse
+(`Representation.orientationSplittingKoszulIso`, out of the monoidal product), which, followed
+by internal currying, turns the internal hom out of `L_J` into the internal hom out of `L_I` of
+that out of `L_(J∖I)`. The line `Λ` splits as `Λ₁ ⊗ Λ₂` along `LinearEquiv.piFinsetSdiffSdiff`
+and the cross identification `TauCeti.baseChangeOrientationModuleCrossEquiv`.
 
 This file shows that the two ways of turning the internal hom out of `L_K` into the threefold
 internal hom out of `Λ₁`, `Λ₂` and `L_I` agree: through `I ⊆ K` and the splitting of `Λ`, or
@@ -77,21 +78,11 @@ theorem orientationSplittingKoszul_symm_whiskerRight_comp (hIJ : I ⊆ J) (hJK :
         ModuleCat.ofHom ((LinearEquiv.piFinsetSdiffSdiff ℝ E hIJ hJK
           ).orientationModuleEquiv.baseChange ℤ k _ _).symm.toLinearMap) ▷
         ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : I, E α)) ≫
-      (ModuleCat.ofHom
-          (orientationSplittingKoszul ρ k (hIJ.trans hJK)).toLinearEquiv.symm.toLinearMap :
-        ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : (K \ I : Finset A), E α)) ⊗
-          ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : I, E α)) ⟶
-        ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : K, E α))) =
+      (orientationSplittingKoszulIso ρ k (hIJ.trans hJK)).hom =
       (α_ _ _ _).hom ≫
         ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : (K \ J : Finset A), E α)) ◁
-          (ModuleCat.ofHom (orientationSplittingKoszul ρ k hIJ).toLinearEquiv.symm.toLinearMap :
-            ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : (J \ I : Finset A), E α)) ⊗
-              ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : I, E α)) ⟶
-            ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : J, E α))) ≫
-        (ModuleCat.ofHom (orientationSplittingKoszul ρ k hJK).toLinearEquiv.symm.toLinearMap :
-          ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : (K \ J : Finset A), E α)) ⊗
-            ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : J, E α)) ⟶
-          ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : K, E α))) := by
+          (orientationSplittingKoszulIso ρ k hIJ).hom ≫
+        (orientationSplittingKoszulIso ρ k hJK).hom := by
   -- `orientationSplittingKoszul_assoc`, with its splitting of `L_(K∖I)` rewritten by
   -- `orientationSplittingKoszul_sdiff_trans_rTensor`, inverted and applied to `α z`
   have key := orientationSplittingKoszul_assoc ρ k hIJ hJK
@@ -103,7 +94,7 @@ theorem orientationSplittingKoszul_symm_whiskerRight_comp (hIJ : I ⊆ J) (hJK :
   rw [LinearEquiv.trans_symm, LinearEquiv.symm_symm] at h
   simpa only [ModuleCat.hom_comp, ModuleCat.hom_whiskerRight, ModuleCat.hom_whiskerLeft,
     ModuleCat.hom_hom_associator, ModuleCat.hom_ofHom, baseChangeOrientationModuleCrossIso_hom_hom,
-    LinearMap.comp_apply,
+    orientationSplittingKoszulIso_hom_hom, LinearMap.comp_apply,
     ← LinearEquiv.coe_trans, ← LinearEquiv.coe_rTensor, ← LinearEquiv.coe_lTensor,
     LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply] using h
 
@@ -123,8 +114,7 @@ theorem orientationSplittingKoszul_internalHom_comp_ihomCurryNatIso_hom_eq (hIJ 
     (hJK : J ⊆ K) :
     let L : Finset A → ModuleCat.{w} k := fun X ↦
       ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : X, E α))
-    (internalHom.mapIso (orientationSplittingKoszul ρ k
-          (hIJ.trans hJK)).toLinearEquiv.symm.toModuleIso.op).hom ≫
+    pre (orientationSplittingKoszulIso ρ k (hIJ.trans hJK)).hom ≫
         (ihomCurryNatIso (L (K \ I)) (L I)).hom ≫
         Functor.whiskerRight
           ((pre (ModuleCat.ofHom ((LinearEquiv.piFinsetSdiffSdiff ℝ E hIJ hJK
@@ -133,20 +123,15 @@ theorem orientationSplittingKoszul_internalHom_comp_ihomCurryNatIso_hom_eq (hIJ 
               (∀ α : (K \ J : Finset A), E α) (∀ α : (J \ I : Finset A), E α)).hom) ≫
             (ihomCurryNatIso (L (K \ J)) (L (J \ I))).hom) (ihom (L I)) ≫
         (Functor.associator (ihom (L (K \ J))) (ihom (L (J \ I))) (ihom (L I))).hom =
-      (internalHom.mapIso
-          (orientationSplittingKoszul ρ k hJK).toLinearEquiv.symm.toModuleIso.op).hom ≫
+      pre (orientationSplittingKoszulIso ρ k hJK).hom ≫
         (ihomCurryNatIso (L (K \ J)) (L J)).hom ≫
         Functor.whiskerLeft (ihom (L (K \ J)))
-          ((internalHom.mapIso (orientationSplittingKoszul ρ k
-              hIJ).toLinearEquiv.symm.toModuleIso.op).hom ≫
+          (pre (orientationSplittingKoszulIso ρ k hIJ).hom ≫
             (ihomCurryNatIso (L (J \ I)) (L I)).hom) := by
   intro L
   have h := pre_comp_ihomCurryNatIso_hom_comp_whiskerRight_eq _ _ _ _
     (orientationSplittingKoszul_symm_whiskerRight_comp ρ k hIJ hJK)
-  simp only [pre_map, Category.assoc] at h
-  simp only [Functor.mapIso_hom, Iso.op_hom, internalHom_map,
-    Quiver.Hom.unop_op, LinearEquiv.toModuleIso_hom, Category.assoc]
-  exact h
+  simpa only [pre_map, Category.assoc] using h
 
 /-- **The splittings of orientation lines along `I ⊆ J ⊆ K` are compatible with the currying of
 sheaves of internal homs.** This is
@@ -166,8 +151,7 @@ theorem orientationSplittingKoszul_sheafCompose_comp_sheafComposeIhomTensorIso_h
     (G : Sheaf T (ModuleCat.{w} k)) :
     let L : Finset A → ModuleCat.{w} k := fun X ↦
       ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : X, E α))
-    (sheafComposeMapIso T (internalHom.mapIso (orientationSplittingKoszul ρ k
-          (hIJ.trans hJK)).toLinearEquiv.symm.toModuleIso.op)).hom.app G ≫
+    (sheafCompose_map T (pre (orientationSplittingKoszulIso ρ k (hIJ.trans hJK)).hom)).app G ≫
         (Sheaf.sheafComposeIhomTensorIso (L (K \ I)) (L I)).hom.app G ≫
         (sheafCompose T (ihom (L I))).map
           ((sheafCompose_map T (pre (ModuleCat.ofHom ((LinearEquiv.piFinsetSdiffSdiff ℝ E hIJ hJK
@@ -175,19 +159,14 @@ theorem orientationSplittingKoszul_sheafCompose_comp_sheafComposeIhomTensorIso_h
             (sheafCompose_map T (pre (baseChangeOrientationModuleCrossIso k
               (∀ α : (K \ J : Finset A), E α) (∀ α : (J \ I : Finset A), E α)).hom)).app G ≫
             (Sheaf.sheafComposeIhomTensorIso (L (K \ J)) (L (J \ I))).hom.app G) =
-      (sheafComposeMapIso T (internalHom.mapIso (orientationSplittingKoszul ρ k
-          hJK).toLinearEquiv.symm.toModuleIso.op)).hom.app G ≫
+      (sheafCompose_map T (pre (orientationSplittingKoszulIso ρ k hJK).hom)).app G ≫
         (Sheaf.sheafComposeIhomTensorIso (L (K \ J)) (L J)).hom.app G ≫
-        ((sheafComposeMapIso T (internalHom.mapIso (orientationSplittingKoszul ρ k
-            hIJ).toLinearEquiv.symm.toModuleIso.op)).hom ≫
+        (sheafCompose_map T (pre (orientationSplittingKoszulIso ρ k hIJ).hom) ≫
           (Sheaf.sheafComposeIhomTensorIso (L (J \ I)) (L I)).hom).app
           ((sheafCompose T (ihom (L (K \ J)))).obj G) := by
   intro L
   have h := Sheaf.sheafCompose_map_pre_app_comp_sheafComposeIhomTensorIso_hom_app_eq _ _ _ _
     (orientationSplittingKoszul_symm_whiskerRight_comp ρ k hIJ hJK) G
-  simp only [pre_map, sheafCompose_comp, NatTrans.comp_app, Category.assoc] at h
-  simp only [sheafComposeMapIso_hom, Functor.mapIso_hom, Iso.op_hom, internalHom_map,
-    Quiver.Hom.unop_op, LinearEquiv.toModuleIso_hom]
-  exact h
+  simpa only [pre_map, sheafCompose_comp, NatTrans.comp_app, Category.assoc] using h
 
 end Representation
