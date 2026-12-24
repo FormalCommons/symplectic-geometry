@@ -40,7 +40,7 @@ quotient maps in the two factors, one after the other (`Homotopy.descCokernel₂
 
 * `TauCeti.π_tensorHom_π_singularCrossProductPairOfCubical`: on the chains of the spaces, the
   second map is the absolute one followed by the projection to the chains of the pair.
-* `TauCeti.cubicalSingularCrossProductHomotopy_hom_comp_singularChainComplexπOfSubset_eq_zero`:
+* `TauCeti.cubicalSingularCrossProductHomotopy_hom_comp_singularRelπ_eq_zero`:
   Tau Ceti's homotopy, projected to the chains of the pair, vanishes on `N(A) ⊗ N(Y)` and on
   `N(X) ⊗ N(B)`.
 * `TauCeti.π_tensorHom_π_f_cubicalSingularCrossProductPairHomotopy_hom`: on the chains of the
@@ -134,15 +134,15 @@ theorem π_tensorHom_π_singularCrossProductPairOfCubical :
 /-- Tau Ceti's homotopy `TauCeti.cubicalSingularCrossProductHomotopy`, followed by the projection
 to the chains of `(X × Y, A × Y ∪ X × B)`, vanishes on `N(Z; k) ⊗ N(W; k)` for maps `f : Z ⟶ X` and
 `g : W ⟶ Y` such that `f` lands in `A` or `g` lands in `B`. -/
-theorem cubicalSingularCrossProductHomotopy_hom_comp_singularChainComplexπOfSubset_eq_zero
+theorem cubicalSingularCrossProductHomotopy_hom_comp_singularRelπ_eq_zero
     {Z W : TopCat.{u}} (f : Z ⟶ X) (g : W ⟶ Y) (h : Set.range f ⊆ A ∨ Set.range g ⊆ B)
     (i j : ℕ) :
     (HomologicalComplex.tensorHom ((normalizedCubicalChainComplex k).map f)
         ((normalizedCubicalChainComplex k).map g)).f i ≫
       (cubicalSingularCrossProductHomotopy k X Y).hom i j ≫
-        (TopPair.singularChainComplexπOfSubset (ModuleCat.of k k)
-          (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).f j = 0 :=
-  ((reassoc_of% cubicalSingularCrossProductHomotopy_hom_naturality k f g i j) _).trans
+        (singularRelπ k (ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B))).f j = 0 := by
+  rw [singularRelπ_eq]
+  exact ((reassoc_of% cubicalSingularCrossProductHomotopy_hom_naturality k f g i j) _).trans
     ((congrArg (_ ≫ ·) ((comp_f _ _ j).symm.trans ((congr_hom
       (chainComplexMap_tensorHom_comp_singularChainComplexπOfSubset_eq_zero
         (ModuleCat.of k k) h) j).trans (zero_f _ _ j)))).trans comp_zero)
@@ -158,13 +158,13 @@ def cubicalSingularCrossProductPairHomotopy :
   have hS₂ :=
     shortExact_tensorRightShortComplex_cubicalChainComplexShortComplex k (ofSubset A) (ofSubset B)
   Homotopy.descCokernel₂ (cubicalSingularCrossProductHomotopy k X Y)
-    (TopPair.singularChainComplexπOfSubset (ModuleCat.of k k) (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B))
+    (singularRelπ k (ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)))
     (HomologicalComplex.tensorHom (𝟙 _) ((normalizedCubicalChainComplex k).map (ofSubset B).map))
     (HomologicalComplex.tensorHom (𝟙 _)
       (cokernel.π ((normalizedCubicalChainComplex k).map (ofSubset B).map))) _
     (fun i ↦ (hS₁.map_of_exact (HomologicalComplex.eval _ _ i)).gIsCokernel)
     (fun i j ↦ by
-      have h := cubicalSingularCrossProductHomotopy_hom_comp_singularChainComplexπOfSubset_eq_zero
+      have h := cubicalSingularCrossProductHomotopy_hom_comp_singularRelπ_eq_zero
         k A B (𝟙 X) (ofSubset B).map (Or.inr (by rintro _ ⟨z, rfl⟩; exact z.property)) i j
       rwa [CategoryTheory.Functor.map_id] at h)
     (HomologicalComplex.tensorHom ((normalizedCubicalChainComplex k).map (ofSubset A).map)
@@ -182,22 +182,18 @@ def cubicalSingularCrossProductPairHomotopy :
       ((normalizedCubicalChainComplex k).map (ofSubset A).map)
       (cokernel.π ((normalizedCubicalChainComplex k).map (ofSubset B).map)))
     (fun i j ↦ by
-      have h := cubicalSingularCrossProductHomotopy_hom_comp_singularChainComplexπOfSubset_eq_zero
+      have h := cubicalSingularCrossProductHomotopy_hom_comp_singularRelπ_eq_zero
         k A B (ofSubset A).map (𝟙 Y) (Or.inl (by rintro _ ⟨z, rfl⟩; exact z.property)) i j
       rwa [CategoryTheory.Functor.map_id] at h)
     ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
       (tensorHom_def' (C := ChainComplex (ModuleCat.{u} k) ℕ) _ _).symm).trans
         (by
-          rw [cubicalCrossProductPairToSingular_def, cubicalCrossProductToSingularApp_def]
-          -- The ambient space of the pair is `X ⊗ Y` only up to unfolding, so `rw` does not
-          -- reach `singularRelπ` there, and the composites are matched by terms.
-          exact (tensorHom_π_cubicalCrossProductPair_cubicalChainComplexProdToSingular k A B).trans
-            ((congrArg (cubicalCrossProduct k X Y ≫ (cubicalToSingular k).app (X ⊗ Y) ≫ ·)
-              (singularRelπ_eq k _)).trans (Category.assoc _ _ _).symm))))
+          rw [cubicalCrossProductPairToSingular_def, cubicalCrossProductToSingularApp_def,
+            Category.assoc]
+          exact tensorHom_π_cubicalCrossProductPair_cubicalChainComplexProdToSingular k A B)))
     ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
       (tensorHom_def' (C := ChainComplex (ModuleCat.{u} k) ℕ) _ _).symm).trans
-        ((π_tensorHom_π_singularCrossProductPairOfCubical k A B).trans
-          (congrArg (singularCrossProductOfCubicalApp k X Y ≫ ·) (singularRelπ_eq k _)))))
+        (π_tensorHom_π_singularCrossProductPairOfCubical k A B)))
 
 /-- On `N(X; k) ⊗ N(Y; k)`, the homotopy `TauCeti.cubicalSingularCrossProductPairHomotopy` is Tau
 Ceti's homotopy `TauCeti.cubicalSingularCrossProductHomotopy` followed by the projection to the
@@ -208,8 +204,7 @@ theorem π_tensorHom_π_f_cubicalSingularCrossProductPairHomotopy_hom (i j : ℕ
         cokernel.π ((normalizedCubicalChainComplex k).map (ofSubset B).map)).f i ≫
       (cubicalSingularCrossProductPairHomotopy k A B).hom i j =
     (cubicalSingularCrossProductHomotopy k X Y).hom i j ≫
-      (TopPair.singularChainComplexπOfSubset (ModuleCat.of k k)
-        (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).f j := by
+      (singularRelπ k (ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B))).f j := by
   rw [tensorHom_def', comp_f, Category.assoc]
   exact Homotopy.π_π_descCokernel₂_hom ..
 
