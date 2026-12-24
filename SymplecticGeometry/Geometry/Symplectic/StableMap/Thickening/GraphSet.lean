@@ -281,7 +281,7 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
     refine (congrFun d₀.chartPoint_def w).trans ((c.pointOf_def _ _).trans ?_)
     rw [← he w, ← t.fibreHomeomorph_iso_center, t.fibreHomeomorph_iso_eq_fibreMap]
     refine congrArg t.fibreMap (Subtype.ext (Prod.ext (Subtype.ext (Subtype.ext ?_)) ?_))
-    · simp only [thickened.b_toPresented_mk, hσ₀]
+    · simp only [congrFun (thickened.b_toPresented_mk x₀ hx₀) α', hσ₀]
     · exact x₀.fibreHomeomorph_mk_newMarkingIso α' h₀ w
   refine ⟨O, hO, hc₀O, H, hHc, hH₀, fun x hx hxO hz hfin ↦ ?_⟩
   obtain ⟨d, hd₁, hd₂⟩ := hdatum x hx hxO hz hfin

@@ -42,8 +42,8 @@ data is not empty (`SymplecticGeometry.StableMap.ThickenedMap.finite_aut`).
   on the parameter, `Homeomorph.piUnique` through `Homeomorph.compactsCongr` on the compact
   part, and the unique point of the obstruction space.
 * `SymplecticGeometry.StableMap.GraphDatum.toPresentedMap d`: the presented map over `{δ₀}` with
-  the smooth nodal map and the parameter of `x`, the marking, point of the base and isomorphism of
-  `d`, and the vector `0`. Its equation is the pseudoholomorphy of `x`, as for
+  the smooth nodal map and the parameter of `x`, the presentation `d` of its curve in `c`, and
+  the vector `0`. Its equation is the pseudoholomorphy of `x`, as for
   `SymplecticGeometry.StableMap.ThickenedMap.ofStableMap`; here `h` comes from the stability of
   the fibres of `c` (`IsStableDomainCurve.two_lt_two_mul_add_add`).
 * `SymplecticGeometry.StableMap.PresentedMap.toThickenedMap`: the thickened map over `{δ}` with
@@ -141,22 +141,10 @@ pseudoholomorphy of `x`. -/
   toSmoothNodalMap := x.toSmoothNodalMap
   p := x.p
   e _ := 0
-  marking γ := by
+  presentation γ := by
     obtain ⟨_, hγ⟩ := γ
     obtain rfl := Finset.mem_singleton.mp hγ
-    exact d.marking
-  marking_point_inl γ i := by
-    obtain ⟨_, hγ⟩ := γ
-    obtain rfl := Finset.mem_singleton.mp hγ
-    exact d.marking_point_inl i
-  b γ := by
-    obtain ⟨_, hγ⟩ := γ
-    obtain rfl := Finset.mem_singleton.mp hγ
-    exact d.b
-  φ γ := by
-    obtain ⟨_, hγ⟩ := γ
-    obtain rfl := Finset.mem_singleton.mp hγ
-    exact d.φ
+    exact d
   delbar_add_sum_eq_zero z := by
     simp only [map_zero, ZeroMemClass.coe_zero, CurveChart.pullback_zero, Finset.sum_const_zero,
       add_zero, x.isPrestableMap.delbar_eq_zero z, ContinuousLinearMap.toLinearMap_zero]
@@ -173,20 +161,10 @@ theorem toPresentedMap_p : d.toPresentedMap.p = x.p :=
 theorem toPresentedMap_e : d.toPresentedMap.e = 0 :=
   (rfl)
 
-/-- The marking of `d.toPresentedMap` at its datum is that of `d`. -/
+/-- The presentation of the curve of `d.toPresentedMap` in the chart of its datum is `d`. -/
 @[simp]
-theorem toPresentedMap_marking_mk :
-    d.toPresentedMap.marking ⟨_, Finset.mem_singleton_self _⟩ = d.marking :=
-  (rfl)
-
-/-- The point of the base of `d.toPresentedMap` at its datum is that of `d`. -/
-@[simp]
-theorem toPresentedMap_b_mk : d.toPresentedMap.b ⟨_, Finset.mem_singleton_self _⟩ = d.b :=
-  (rfl)
-
-/-- The isomorphism of `d.toPresentedMap` at its datum is that of `d`. -/
-@[simp]
-theorem toPresentedMap_φ_mk : d.toPresentedMap.φ ⟨_, Finset.mem_singleton_self _⟩ = d.φ :=
+theorem toPresentedMap_presentation_mk :
+    d.toPresentedMap.presentation ⟨_, Finset.mem_singleton_self _⟩ = d :=
   (rfl)
 
 /-- The point that `d.toPresentedMap` assigns in the chart of its datum is the point that `d`
@@ -194,8 +172,10 @@ assigns in `c`. -/
 @[simp]
 theorem chartPoint_toPresentedMap_mk (w : Σ i, x.curve.X i) :
     d.toPresentedMap.chartPoint ⟨_, Finset.mem_singleton_self _⟩ w = d.chartPoint w := by
-  exact (PresentedMap.chartPoint_def d.toPresentedMap _ w).trans
-    ((c.pointOf_def d.φ w).symm.trans (congrFun d.chartPoint_def w).symm)
+  rw [PresentedMap.chartPoint_eq, toPresentedMap_presentation_mk]
+  -- The two sides differ only in the curve implicit in `Presentation.chartPoint`, that of
+  -- `d.toPresentedMap` and that of `x`, which are equal by definition.
+  rfl
 
 /-- **The graph of the presented map of a datum** is the image of the graph of the datum under
 `chartGraphHomeomorph`. -/

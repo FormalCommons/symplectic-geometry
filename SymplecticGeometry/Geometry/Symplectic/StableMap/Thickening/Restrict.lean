@@ -88,11 +88,8 @@ the fibre of `x`. -/
     p := x.p
     e := fun α ↦ x.e ⟨α, h α.property⟩
     isTransverse := fun α ↦ x.isTransverse ⟨α, h α.property⟩
-    marking := fun α ↦ x.marking ⟨α, h α.property⟩
-    marking_point_inl := fun α ↦ x.marking_point_inl ⟨α, h α.property⟩
+    presentation := fun α ↦ x.presentation ⟨α, h α.property⟩
     range_marking_point_inr := fun α ↦ x.range_marking_point_inr ⟨α, h α.property⟩
-    b := fun α ↦ x.b ⟨α, h α.property⟩
-    φ := fun α ↦ x.φ ⟨α, h α.property⟩
     delbar_add_sum_eq_zero := fun z ↦ by
       refine Eq.trans ?_ (x.delbar_add_sum_eq_zero z)
       congr 1
@@ -234,21 +231,23 @@ The thickened equation is that of `x`, since the terms of the data of `B \ A` va
     p := x.p
     e := fun γ ↦ if hγ : γ.val ∈ A then x.e ⟨γ, hγ⟩ else 0
     isTransverse := fun γ ↦ if hγ : γ.val ∈ A then x.isTransverse ⟨γ, hγ⟩ else hT γ hγ
-    marking := fun γ ↦ (extendFibreData x m b φ γ).1
-    marking_point_inl := fun γ i ↦ by
-      by_cases hγ : γ.val ∈ A
-      · rw [extendFibreData_of_mem x m b φ γ hγ]
-        exact x.marking_point_inl ⟨γ, hγ⟩ i
-      · rw [extendFibreData_of_notMem x m b φ γ hγ]
-        exact hm₁ γ hγ i
+    presentation := fun γ ↦
+      { marking := (extendFibreData x m b φ γ).1
+        marking_point_inl := fun i ↦ by
+          by_cases hγ : γ.val ∈ A
+          · rw [extendFibreData_of_mem x m b φ γ hγ]
+            exact x.marking_point_inl ⟨γ, hγ⟩ i
+          · rw [extendFibreData_of_notMem x m b φ γ hγ]
+            exact hm₁ γ hγ i
+        b := (extendFibreData x m b φ γ).2.1
+        φ := (extendFibreData x m b φ γ).2.2 }
     range_marking_point_inr := fun γ ↦ by
+      dsimp only
       by_cases hγ : γ.val ∈ A
       · rw [extendFibreData_of_mem x m b φ γ hγ]
         exact x.range_marking_point_inr ⟨γ, hγ⟩
       · rw [extendFibreData_of_notMem x m b φ γ hγ]
         exact hm₂ γ hγ
-    b := fun γ ↦ (extendFibreData x m b φ γ).2.1
-    φ := fun γ ↦ (extendFibreData x m b φ γ).2.2
     delbar_add_sum_eq_zero := fun z ↦ by
       refine Eq.trans ?_ (x.delbar_add_sum_eq_zero z)
       congr 1
