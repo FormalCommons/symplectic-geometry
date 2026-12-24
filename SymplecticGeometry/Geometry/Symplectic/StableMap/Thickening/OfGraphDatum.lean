@@ -141,22 +141,10 @@ pseudoholomorphy of `x`. -/
   toSmoothNodalMap := x.toSmoothNodalMap
   p := x.p
   e _ := 0
-  marking γ := by
-    obtain ⟨_, hγ⟩ := γ
-    obtain rfl := Finset.mem_singleton.mp hγ
-    exact d.marking
-  marking_point_inl γ i := by
-    obtain ⟨_, hγ⟩ := γ
-    obtain rfl := Finset.mem_singleton.mp hγ
-    exact d.marking_point_inl i
-  b γ := by
-    obtain ⟨_, hγ⟩ := γ
-    obtain rfl := Finset.mem_singleton.mp hγ
-    exact d.b
-  φ γ := by
-    obtain ⟨_, hγ⟩ := γ
-    obtain rfl := Finset.mem_singleton.mp hγ
-    exact d.φ
+  marking := uniqueElim d.marking
+  marking_point_inl := Unique.forall_iff.mpr (by exact d.marking_point_inl)
+  b := uniqueElim d.b
+  φ := uniqueElim (by exact d.φ)
   delbar_add_sum_eq_zero z := by
     simp only [map_zero, ZeroMemClass.coe_zero, CurveChart.pullback_zero, Finset.sum_const_zero,
       add_zero, x.isPrestableMap.delbar_eq_zero z, ContinuousLinearMap.toLinearMap_zero]
@@ -202,11 +190,8 @@ theorem chartPoint_toPresentedMap_mk (w : Σ i, x.curve.X i) :
 theorem graph_toPresentedMap [TopologicalSpace P] :
     d.toPresentedMap.graph =
       chartGraphHomeomorph (c.isStableDomainCurve_fibre d.b).two_lt_two_mul_add_add c d.graph := by
-  refine Prod.ext (by simp) (Prod.ext (Compacts.ext ?_) (funext fun γ ↦ ?_))
-  swap
-  · obtain ⟨_, hγ⟩ := γ
-    obtain rfl := Finset.mem_singleton.mp hγ
-    exact Subsingleton.elim (α := c.Γ → Fin 0 → ℝ) _ _
+  refine Prod.ext (by simp) (Prod.ext (Compacts.ext ?_)
+    (funext (Unique.forall_iff.mpr (Subsingleton.elim (α := c.Γ → Fin 0 → ℝ) _ _))))
   rw [coe_fst_snd_chartGraphHomeomorph, PresentedMap.fst_snd_graph, PresentedMap.coe_chartImage,
     coe_snd_graph, ← Set.range_comp]
   congr 1
@@ -239,31 +224,8 @@ to the fibre over `b`, the thickened map over `{δ}` with the smooth nodal map a
     (b : δ.chart.B) (φ : AuxiliaryIso 𝓘(ℂ) ∞ m' (δ.chart.fibre b).marking) :
     ThickenedMap Jfam β {δ} :=
   ThickenedMap.ofDelbarEqZero y.toSmoothNodalMap y.p (y.delbar_eq_zero_of_perturbation_eq_zero hy)
-    {δ}
-    (fun γ ↦ by
-      obtain ⟨_, hγ⟩ := γ
-      obtain rfl := Finset.mem_singleton.mp hγ
-      exact hT)
-    (fun γ ↦ by
-      obtain ⟨_, hγ⟩ := γ
-      obtain rfl := Finset.mem_singleton.mp hγ
-      exact m')
-    (fun γ i ↦ by
-      obtain ⟨_, hγ⟩ := γ
-      obtain rfl := Finset.mem_singleton.mp hγ
-      exact hm₁ i)
-    (fun γ ↦ by
-      obtain ⟨_, hγ⟩ := γ
-      obtain rfl := Finset.mem_singleton.mp hγ
-      exact hm₂)
-    (fun γ ↦ by
-      obtain ⟨_, hγ⟩ := γ
-      obtain rfl := Finset.mem_singleton.mp hγ
-      exact b)
-    (fun γ ↦ by
-      obtain ⟨_, hγ⟩ := γ
-      obtain rfl := Finset.mem_singleton.mp hγ
-      exact φ)
+    {δ} (uniqueElim hT) (uniqueElim m') (Unique.forall_iff.mpr (by exact hm₁))
+    (Unique.forall_iff.mpr (by exact hm₂)) (uniqueElim b) (uniqueElim (by exact φ))
 
 variable {A : Finset (Datum I M g n)} (y : PresentedMap Jfam β A)
   (hy : ∀ α : A, α.val.perturbation (y.e α) = 0) (δ : Datum I M g n)
@@ -294,8 +256,8 @@ theorem toThickenedMap_p : (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).p = y
 theorem toThickenedMap_e : (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).e = 0 :=
   funext fun _ ↦ ThickenedMap.ofDelbarEqZero_e ..
 
--- The families of `toThickenedMap` are defined by the case `γ = δ` of `γ ∈ {δ}`, so at `δ`
--- they are `m'`, `b` and `φ` by `rfl`.
+-- The families of `toThickenedMap` are `uniqueElim` of `m'`, `b` and `φ`, so at the
+-- default element `⟨δ, Finset.mem_singleton_self δ⟩` of `{δ}` they are these by `rfl`.
 
 /-- The marking of `y.toThickenedMap …` at its datum is `m'`. -/
 @[simp]
