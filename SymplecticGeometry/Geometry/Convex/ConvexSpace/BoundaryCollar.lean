@@ -8,6 +8,8 @@ module
 public import Mathlib.Geometry.Convex.ConvexSpace.PathConnectedSpaceStdSimplex
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Global
 import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
+import SymplecticGeometry.Algebra.BigOperators.Telescope
+import SymplecticGeometry.Geometry.Convex.ConvexSpace.Defs
 import TauCeti.Geometry.Convex.ConvexSpace.Defs
 import TauCeti.Geometry.Convex.ConvexSpace.PathConnectedSpaceStdSimplex
 import TauCeti.Geometry.Convex.ConvexSpace.Topology
@@ -23,25 +25,27 @@ Let `ι` be a nonempty finite linear order with `N` elements, and let `∂Δ`
 `y v = min (x v) (max 0 (τ - ∑_{u > v} x u))`,  `κ (x, t) v = x v - y v / 2 + τ / (2 N)`.
 
 So `y` takes the mass `τ` from the weights of `x`, from the largest vertex downwards, and `κ`
-moves half of it to the barycenter. This is the map `Convexity.StdSimplex.boundaryCollar`. On
-the product of the triangulations of `Δ` and of `Δ¹` that orders the vertices `(v, i)`
-lexicographically, it is the affine map that sends the vertex `(v, i)` to `(1 - i / 2) v + i b / 2`,
-with `b` the barycenter; here it is studied as a map of points, without triangulations.
+moves half of it to the barycenter `b`. This is the map `Convexity.StdSimplex.boundaryCollar`.
+If `x v - y v` and `y v` are read as the weights of the vertices `(v, 0)` and `(v, 1)` of the
+staircase triangulation of `Δ × Δ¹`, then `κ` is the map that is affine on its simplices and sends
+`(v, i)` to `(1 - i / 2) v + i b / 2`. That comparison with triangulations is not made here: this
+file studies `κ` as a map of points.
 
 We show that `κ (x, 0) = x` (`Convexity.StdSimplex.boundaryCollar_single_zero`), that `κ` is
 continuous, that it is injective on `∂Δ × Δ¹` (`Convexity.StdSimplex.injective_boundaryCollar`),
 and that it maps `∂Δ × [0, 1)` onto the open set of points with some weight below `1 / (2 N)`
-(`Convexity.StdSimplex.boundaryCollar_image_Ico`). Read through the parametrization
+(`Convexity.StdSimplex.range_boundaryCollar_Ico`). Read through the parametrization
 `Convexity.StdSimplex.homeomorphI` of `Δ¹` by the unit interval, the restriction to `∂Δ × [0, 1)`
 is therefore a collar of `∂Δ` in the sense of Tau Ceti
 (`Convexity.StdSimplex.isCollar_boundaryCollar`).
 
 The proofs rest on partial sums over upper sets of vertices. With `S = ∑_{u ≥ v} x u`, the
 mass `y v` is `min τ S - min τ (S - x v)`, so the sums of `y` telescope
-(`Finset.sum_sub_of_isUpperSet`), and the sum of `κ (x, t) - τ / (2 N)` over the vertices
-`u ≥ v` is `S - min τ S / 2`, a strictly increasing function of `S`. Since `x` has a zero weight,
-`τ` is `2 N` times the least weight of `κ (x, t)`, and the partial sums, hence `x`, are recovered
-from `κ (x, t)`.
+(`Finset.sum_filter_le_sub_filter_lt_of_isUpperSet`), and the sum of `κ (x, t) - τ / (2 N)`
+over the vertices `u ≥ v` is `S - min τ S / 2`, a strictly increasing function of `S`. Since `x`
+has a zero weight, `τ` is `2 N` times the least weight of `κ (x, t)`, and the partial sums, hence
+`x`, are recovered from `κ (x, t)`. For surjectivity, the partial sums are given in closed form
+by the inverse `Z ↦ min (2 Z) (Z + τ / 2)` of `S ↦ S - min τ S / 2`.
 
 ## Main definitions
 
@@ -53,7 +57,7 @@ from `κ (x, t)`.
 * `Convexity.StdSimplex.boundaryCollar_single_zero`: `κ (x, 0) = x`.
 * `Convexity.StdSimplex.continuous_boundaryCollar`: `κ` is continuous.
 * `Convexity.StdSimplex.injective_boundaryCollar`: `κ` is injective on `∂Δ × Δ¹`.
-* `Convexity.StdSimplex.boundaryCollar_image_Ico`: the image of `∂Δ × [0, 1)`.
+* `Convexity.StdSimplex.range_boundaryCollar_Ico`: the image of `∂Δ × [0, 1)`.
 * `Convexity.StdSimplex.isCollar_boundaryCollar`: the restriction of `κ` to `∂Δ × [0, 1)` is a
   collar of `∂Δ`.
 
@@ -69,49 +73,6 @@ noncomputable section
 
 open Set Topology
 
-namespace Finset
-
-variable {α M : Type*} [LinearOrder α] [AddCommGroup M]
-
-/-- A telescoping sum over a finite subset `s` of a linear order: the differences of `g` between
-the parts of `s` above `u` and strictly above `u` add up to `g s - g ∅`. -/
-theorem sum_sub_filter_lt (g : Finset α → M) (s : Finset α) :
-    ∑ u ∈ s, (g {x ∈ s | u ≤ x} - g {x ∈ s | u < x}) = g s - g ∅ := by
-  classical
-  induction s using Finset.induction_on_min with
-  | empty => simp
-  | insert a s ha ih =>
-    have has : a ∉ s := fun h => lt_irrefl a (ha a h)
-    have h1 : ∀ u ∈ s, {x ∈ insert a s | u ≤ x} = {x ∈ s | u ≤ x} := fun u hu => by
-      simp [filter_insert, not_le.mpr (ha u hu)]
-    have h2 : ∀ u ∈ s, {x ∈ insert a s | u < x} = {x ∈ s | u < x} := fun u hu => by
-      simp [filter_insert, not_lt.mpr (ha u hu).le]
-    have h3 : {x ∈ insert a s | a ≤ x} = insert a s :=
-      filter_true_of_mem fun x hx => (mem_insert.mp hx).elim (fun h => h.ge) fun h => (ha x h).le
-    have h4 : {x ∈ insert a s | a < x} = s := by
-      simp [filter_insert, filter_true_of_mem ha]
-    rw [sum_insert has, h3, h4, sum_congr rfl fun u hu => by rw [h1 u hu, h2 u hu], ih]
-    abel
-
-/-- A telescoping sum over an upper set `s` of a finite linear order: the differences of `g`
-between the sets of elements above `u` and strictly above `u` add up to `g s - g ∅`. -/
-theorem sum_sub_of_isUpperSet [Fintype α] (g : Finset α → M) {s : Finset α}
-    (hs : IsUpperSet (s : Set α)) :
-    ∑ u ∈ s, (g {x | u ≤ x} - g {x | u < x}) = g s - g ∅ := by
-  rw [← sum_sub_filter_lt g s]
-  refine sum_congr rfl fun u hu => ?_
-  have h1 : ({x ∈ s | u ≤ x} : Finset α) = ({x | u ≤ x} : Finset α) := by
-    ext x
-    simp only [mem_filter, mem_univ, true_and, and_iff_right_iff_imp]
-    exact fun h => hs h hu
-  have h2 : ({x ∈ s | u < x} : Finset α) = ({x | u < x} : Finset α) := by
-    ext x
-    simp only [mem_filter, mem_univ, true_and, and_iff_right_iff_imp]
-    exact fun h => hs h.le hu
-  rw [h1, h2]
-
-end Finset
-
 namespace Convexity.StdSimplex
 
 variable {ι : Type*} [LinearOrder ι] [Fintype ι]
@@ -123,25 +84,17 @@ the largest vertices downwards: `min (w v) (max 0 (τ - ∑_{u > v} w u))`. -/
 def collarUpperWeight (τ : ℝ) (w : ι → ℝ) (v : ι) : ℝ :=
   min (w v) (max 0 (τ - ∑ u ∈ ({u | v < u} : Finset ι), w u))
 
+/-- The definition of `collarUpperWeight`. -/
 theorem collarUpperWeight_def (τ : ℝ) (w : ι → ℝ) (v : ι) :
     collarUpperWeight τ w v = min (w v) (max 0 (τ - ∑ u ∈ ({u | v < u} : Finset ι), w u)) :=
   (rfl)
-
-/-- The sum of `w` over the vertices `u ≥ v` is `w v` plus its sum over the vertices `u > v`. -/
-theorem sum_filter_le_eq_add (w : ι → ℝ) (v : ι) :
-    ∑ u ∈ ({u | v ≤ u} : Finset ι), w u = w v + ∑ u ∈ ({u | v < u} : Finset ι), w u := by
-  classical
-  have h : ({u | v ≤ u} : Finset ι) = insert v ({u | v < u} : Finset ι) := by
-    ext u
-    simp [le_iff_eq_or_lt, eq_comm]
-  rw [h, Finset.sum_insert (by simp)]
 
 /-- For a nonnegative weight, the mass taken at `v` is the difference of the mass `τ` cut off at
 the sums of the weights over the vertices `u ≥ v` and over the vertices `u > v`. -/
 theorem collarUpperWeight_eq_sub {τ : ℝ} {w : ι → ℝ} {v : ι} (hw : 0 ≤ w v) :
     collarUpperWeight τ w v = min τ (∑ u ∈ ({u | v ≤ u} : Finset ι), w u) -
       min τ (∑ u ∈ ({u | v < u} : Finset ι), w u) := by
-  rw [collarUpperWeight_def, sum_filter_le_eq_add]
+  rw [collarUpperWeight_def, Finset.sum_filter_le_eq_add_sum_filter_lt]
   generalize ∑ u ∈ ({u | v < u} : Finset ι), w u = S
   rcases le_total τ S with h | h
   · rw [max_eq_left (by linarith), min_eq_right hw, min_eq_left (by linarith), min_eq_left h,
@@ -155,14 +108,15 @@ theorem sum_collarUpperWeight_of_isUpperSet {τ : ℝ} {w : ι → ℝ} (hτ : 0
     {s : Finset ι} (hs : IsUpperSet (s : Set ι)) :
     ∑ v ∈ s, collarUpperWeight τ w v = min τ (∑ u ∈ s, w u) := by
   rw [Finset.sum_congr rfl fun v _ => collarUpperWeight_eq_sub (hw v),
-    Finset.sum_sub_of_isUpperSet (fun t => min τ (∑ u ∈ t, w u)) hs, Finset.sum_empty,
-    min_eq_right hτ, sub_zero]
+    Finset.sum_filter_le_sub_filter_lt_of_isUpperSet (fun t => min τ (∑ u ∈ t, w u)) hs,
+    Finset.sum_empty, min_eq_right hτ, sub_zero]
 
 /-- The weights of the collar: `w v - y v / 2 + τ / (2 N)`, with `y` the masses
 `collarUpperWeight τ w`. -/
 def collarWeight (τ : ℝ) (w : ι → ℝ) (v : ι) : ℝ :=
   w v - collarUpperWeight τ w v / 2 + τ / (2 * Fintype.card ι)
 
+/-- The definition of `collarWeight`. -/
 theorem collarWeight_def (τ : ℝ) (w : ι → ℝ) (v : ι) :
     collarWeight τ w v = w v - collarUpperWeight τ w v / 2 + τ / (2 * Fintype.card ι) :=
   (rfl)
@@ -203,12 +157,6 @@ private theorem sum_collarWeight_sub {τ : ℝ} {w : ι → ℝ} (hτ : 0 ≤ τ
     ∑ v ∈ s, (collarWeight τ w v - τ / (2 * Fintype.card ι)) = shift τ (∑ v ∈ s, w v) := by
   simp only [collarWeight_def, add_sub_cancel_right, Finset.sum_sub_distrib, ← Finset.sum_div,
     sum_collarUpperWeight_of_isUpperSet hτ hw hs, shift]
-
-theorem isUpperSet_filter_le (v : ι) : IsUpperSet (({u | v ≤ u} : Finset ι) : Set ι) :=
-  fun _ _ hab ha => by simpa using (show v ≤ _ by simpa using ha).trans hab
-
-theorem isUpperSet_filter_lt (v : ι) : IsUpperSet (({u | v < u} : Finset ι) : Set ι) :=
-  fun _ _ hab ha => by simpa using (show v < _ by simpa using ha).trans_le hab
 
 /-- The mass taken at a vertex is at most the weight there. -/
 theorem collarUpperWeight_le (τ : ℝ) (w : ι → ℝ) (v : ι) : collarUpperWeight τ w v ≤ w v :=
@@ -251,11 +199,6 @@ theorem sum_collarWeight [Nonempty ι] {τ : ℝ} {w : ι → ℝ} (hτ : 0 ≤ 
   linarith
 
 /-! ### The collar -/
-
-omit [LinearOrder ι] in
-/-- The weights of a point of a finite standard simplex sum to `1`. -/
-theorem sum_weights_eq_one (x : StdSimplex ℝ ι) : ∑ v, x.weights v = 1 :=
-  (mem_range_toFun_comp_weights_iff.mp ⟨x, rfl⟩).2
 
 omit [LinearOrder ι] [Fintype ι] in
 variable (ι) in
@@ -333,7 +276,7 @@ omit [Nonempty ι] in
 /-- A weight is the difference of the sums over the vertices `u ≥ v` and `u > v`. -/
 private theorem eq_sum_filter_le_sub (f : ι → ℝ) (v : ι) :
     f v = ∑ u ∈ ({u | v ≤ u} : Finset ι), f u - ∑ u ∈ ({u | v < u} : Finset ι), f u := by
-  rw [sum_filter_le_eq_add]
+  rw [Finset.sum_filter_le_eq_add_sum_filter_lt]
   ring
 
 /-- The time of a point of the image of `∂Δ × Δ¹` is determined by the point: it is `2 N` times
@@ -367,7 +310,7 @@ theorem injective_boundaryCollar :
   obtain rfl : x = x' := toFun_comp_weights_injective <| funext fun v => by
     simp only
     rw [eq_sum_filter_le_sub x.weights v, eq_sum_filter_le_sub x'.weights v,
-      hS _ (isUpperSet_filter_le v), hS _ (isUpperSet_filter_lt v)]
+      hS _ (Finset.isUpperSet_filter_le v), hS _ (Finset.isUpperSet_filter_lt v)]
   obtain rfl : t = t' := homeomorphI.injective
     (Subtype.ext (by rw [homeomorphI_apply_coe, homeomorphI_apply_coe]; exact hτ))
   rfl
@@ -392,10 +335,11 @@ private theorem exists_boundaryCollar_eq {z : StdSimplex ℝ ι} {v : ι}
   set w : ι → ℝ := fun u => unshift τ (∑ u' ∈ ({u' | u ≤ u'} : Finset ι), a u') -
     unshift τ (∑ u' ∈ ({u' | u < u'} : Finset ι), a u') with hw_def
   have hw0 : ∀ u, 0 ≤ w u := fun u => sub_nonneg.mpr <| monotone_unshift τ <| by
-    rw [sum_filter_le_eq_add]
+    rw [Finset.sum_filter_le_eq_add_sum_filter_lt]
     linarith [ha u]
   have hwS : ∀ s : Finset ι, IsUpperSet (s : Set ι) → ∑ u ∈ s, w u = unshift τ (∑ u ∈ s, a u) :=
-    fun s hs => (Finset.sum_sub_of_isUpperSet (fun s => unshift τ (∑ u ∈ s, a u)) hs).trans <| by
+    fun s hs => (Finset.sum_filter_le_sub_filter_lt_of_isUpperSet
+      (fun s => unshift τ (∑ u ∈ s, a u)) hs).trans <| by
       rw [Finset.sum_empty, unshift_zero hτ0, sub_zero]
   have hA : ∑ u, a u = 1 - τ / 2 := by
     rw [Finset.sum_sub_distrib, sum_weights_eq_one, Finset.sum_const, Finset.card_univ,
@@ -410,7 +354,7 @@ private theorem exists_boundaryCollar_eq {z : StdSimplex ℝ ι} {v : ι}
       by simpa [Finsupp.sum_fintype] using hw1⟩
   have hxw : ∀ u, x.weights u = w u := fun u => by simp [x]
   refine ⟨x, ⟨v₀, ?_⟩, τ, hτ0, hτ1, ?_⟩
-  · rw [hxw, hw_def, sub_eq_zero, sum_filter_le_eq_add]
+  · rw [hxw, hw_def, sub_eq_zero, Finset.sum_filter_le_eq_add_sum_filter_lt]
     simp only [ha_def, sub_self, zero_add]
   · refine toFun_comp_weights_injective (funext fun u => ?_)
     have key : ∀ s : Finset ι, IsUpperSet (s : Set ι) →
@@ -423,8 +367,8 @@ private theorem exists_boundaryCollar_eq {z : StdSimplex ℝ ι} {v : ι}
       (fun v => (boundaryCollar (x, homeomorphI.symm ⟨τ, hτ0, hτ1.le⟩)).weights v -
         τ / (2 * Fintype.card ι)) u
     beta_reduce at h
-    rw [key _ (isUpperSet_filter_le u), key _ (isUpperSet_filter_lt u), ← eq_sum_filter_le_sub a u,
-      ha_def, hc] at h
+    rw [key _ (Finset.isUpperSet_filter_le u), key _ (Finset.isUpperSet_filter_lt u),
+      ← eq_sum_filter_le_sub a u, ha_def, hc] at h
     simp only
     linarith
 
