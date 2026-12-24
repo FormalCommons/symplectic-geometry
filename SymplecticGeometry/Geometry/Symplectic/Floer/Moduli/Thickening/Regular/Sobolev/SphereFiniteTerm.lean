@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.MarkVelocity
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereFrozenDeriv
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.PullbackFiber
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereMarkDeriv
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
@@ -42,11 +43,12 @@ follows. The extra marks `ThickenedTrajectory.extraMarks` and the linear map
   along a variation `v`, the derivative at `τ = 0` of the thickened operator on `a` with the
   structure frozen at `J_a` and the regular terms moving is
   `inhomogeneousLinearizedCauchyRiemannOperator` of the frozen term `x.sphereFrozenTerm ha x.e`,
-  read through `fiberEquiv`, plus `sphereFiniteTerm` of the variation of `v.u` at the extra
-  marks, of `deriv v.χ 0` and of `deriv v.e 0`. The operator splits into the frozen operator,
-  whose derivative is `ThickenedTrajectory.sectionDeriv_sphereFrozen_eq`, and the antilinear
-  parts of the mark terms, whose derivative is `Variation.sectionDeriv_sphereMarkTerms`; the
-  chart readings of both are differentiable, so `StableMap.sectionDeriv_add` applies.
+  read in `E` through `pullbackFiberEquivModel`, plus `sphereFiniteTerm` of the variation of
+  `v.u` at the extra marks, of `deriv v.χ 0` and of `deriv v.e 0`, a sum of two vectors of `E`.
+  The operator splits into the frozen operator, whose derivative is
+  `ThickenedTrajectory.sectionDeriv_sphereFrozen_eq`, and the antilinear parts of the mark terms,
+  whose derivative is `Variation.sectionDeriv_sphereMarkTerms`; the chart readings of both are
+  differentiable, so `StableMap.sectionDeriv_add` applies.
 
 The smoothness of the reading of the mark term on the sphere is
 `ThickenedTrajectory.contMDiff_segmentSphereTerm_markTermIn_tangentBundle`, in
@@ -245,8 +247,8 @@ sphere components) of the thickened operator on `a` with the flow lines of `x`, 
 structure `J_a` fixed, and with the regular terms of the vectors `v.e τ` at the map `v.u τ` and
 the simplex coordinate of the flow lines `v.flowLine τ`, is the linearized operator at `f` of the
 inhomogeneous equation of the frozen term `x.sphereFrozenTerm ha x.e`, applied to `ξ` and read
-through `fiberEquiv`, plus the finite term `x.sphereFiniteTerm w ha z` of the variation of `v.u`
-at the extra marks, of `deriv v.χ 0` and of `deriv v.e 0`. -/
+in `E` through `pullbackFiberEquivModel`, plus the finite term `x.sphereFiniteTerm w ha z` of the
+variation of `v.u` at the extra marks, of `deriv v.χ 0` and of `deriv v.e 0`. -/
 theorem Variation.sectionDeriv_sphereOperatorOfTerms_regSphereTerm_eq (v : x.Variation)
     {f : C^∞⟮𝓘(ℝ, ℂ), OnePoint ℂ; I, M⟯} (hf : ∀ y, f y = x.u (x.domain.spherePoint ha y))
     {ξ : ∀ y, ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
@@ -263,17 +265,14 @@ theorem Variation.sectionDeriv_sphereOperatorOfTerms_regSphereTerm_eq (v : x.Var
         fun α ↦ x.regSphereTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ))
           z'.1.prop z'.2)
       ⟨⟨a, ha⟩, z⟩ ζ =
-      HAdd.hAdd (α := TangentSpace I (x.u (x.domain.spherePoint ha z)))
-        (β := TangentSpace I (x.u (x.domain.spherePoint ha z)))
-        (((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
-          (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
-            f).fiberEquiv z
+      (σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+          (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackFiberEquivModel f z
           (inhomogeneousLinearizedCauchyRiemannOperator f
             (σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
               (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1))
-            (x.sphereFrozenTerm ha x.e) ξ z ζ))
-        (x.sphereFiniteTerm w ha z
-          ((fun z' ↦ v.mapVariation z', deriv v.χ 0), deriv v.e 0) ζ) := by
+            (x.sphereFrozenTerm ha x.e) ξ z ζ) +
+        x.sphereFiniteTerm w ha z
+          ((fun z' ↦ v.mapVariation z', deriv v.χ 0), deriv v.e 0) ζ := by
   have hu : ContinuousAt (fun τ ↦ v.u τ (x.domain.spherePoint ha z)) 0 :=
     (v.contMDiff_u_apply (x.domain.spherePoint ha z)).continuous.continuousAt
   -- At the point, the operator is the frozen operator plus the antilinear parts of the mark
@@ -289,9 +288,10 @@ theorem Variation.sectionDeriv_sphereOperatorOfTerms_regSphereTerm_eq (v : x.Var
       Finset.sum_add_distrib, add_assoc]
   rw [add_apply, sectionDeriv_sphereFrozen_eq ha v hf hξ z ζ,
     v.sectionDeriv_sphereMarkTerms w ha z]
-  simp only [v.markVelocity_eq]
-  refine (add_assoc _ _ _).trans (congrArg (HAdd.hAdd _) ?_)
+  simp only [v.markVelocity_eq, SmoothAlmostComplexStructure.pullbackFiberEquivModel_apply]
+  refine (add_assoc _ _ _).trans ?_
   rw [sphereFiniteTerm_apply]
+  congr 1
   -- Over `ℂ →ₗ[ℝ] E`, which the tangent spaces of the statement unfold to, the antilinear part
   -- of a sum of terms is the sum of their antilinear parts.
   have key (Φ : (ℂ →ₗ[ℝ] E) →ₗ[ℝ] ℂ →ₗ[ℝ] E) (P S : A → ℂ →ₗ[ℝ] E) (ζ' : ℂ) :

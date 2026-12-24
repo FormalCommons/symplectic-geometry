@@ -224,6 +224,7 @@ theorem sphereLinearization_eq_add (v : x.Variation)
   -- `add_apply` does not match.
   refine (congrArg (fun y : TangentSpace I (x.u (x.domain.spherePoint ha z)) ↦ y + _)
     (v.sectionDeriv_sphereOperatorOfTerms_regSphereTerm_eq hf hξ z ζ)).trans ?_
+  rw [SmoothAlmostComplexStructure.pullbackFiberEquivModel_apply]
   exact add_assoc (G := TangentSpace I (x.u (x.domain.spherePoint ha z))) _ _ _
 
 /-! ### The Cauchy–Riemann operator and the term of finite rank as forms -/
