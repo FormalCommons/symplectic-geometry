@@ -49,14 +49,16 @@ boxes then run along the same orbits, piece by piece.
 
 The first two follow from the uniqueness of a broken trajectory with a given record on dense
 levels (`Flow.length_eq_of_chain_of_chain`, `Flow.eq_of_chain_of_chain`,
-`Flow.orbit_eq_of_chain_of_chain`). For the third, the rest points of the broken trajectory are
-`xs'`, `ye'` and the critical points of the boxes of parameter `0`
-(`BoxChainData.range_eq_of_brokenTrajectory_replaceEnds`), for either chain. For the last three,
-each exit point, and the entrance point into box `0`, lies in an unstable and a stable set that
-only the boxes of parameter `0` determine (`BoxChainData.exit_mem_stableSet_of_lt`,
-`BoxChainData.exit_mem_unstableSet_of_le` and their companions), and two points with the same
-limits on the two broken trajectories lie on one orbit (`Flow.mem_orbit_of_chain_of_orbit_eq`).
-The entrance points into the later boxes follow, as both chains follow the flow.
+`Flow.orbit_eq_of_chain_of_chain`). For the boxes of parameter `0`, the rest points of the broken
+trajectory are `xs'`, `ye'` and the critical points of the boxes of parameter `0`
+(`BoxChainData.range_eq_of_brokenTrajectory_replaceEnds`), for either chain.
+
+In `BoxChainData.exists_flowMove_of_orbit_eq`, each exit point, and the entrance point into
+box `0`, lies in an unstable and a stable set that only the boxes of parameter `0` determine
+(`BoxChainData.exit_mem_stableSet_of_lt`, `BoxChainData.exit_mem_unstableSet_of_le` and their
+companions), and two points with the same limits on the two broken trajectories lie on one orbit
+(`Flow.mem_orbit_of_chain_of_orbit_eq`). The entrance points into the later boxes follow, as both
+chains follow the flow.
 
 ## References
 
