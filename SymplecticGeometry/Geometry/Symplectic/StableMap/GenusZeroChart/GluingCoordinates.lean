@@ -84,7 +84,7 @@ theorem exists_gluingCoordinates_genusZeroChart (b₀ : (genusZeroChart r).B) :
   change GenusZeroBase r at b₀
   set C := genusZeroTree b₀
   set hC := isStable_genusZeroTree b₀
-  set H := remodelHomeomorph (genusZeroBaseModelDiffeomorph r) (Moduli (Fin 2 ⊕ Fin r))
+  set H := genusZeroBaseHomeomorph r with hH_def
   set e : Fin (Fintype.card C.Flag) ≃ C.Flag := (Fintype.equivFin C.Flag).symm
   choose ε hε U V φ hφ using exists_isNodeChart_genusZeroFibreHomeomorph_nodeOfFlag b₀
   obtain ⟨s, W, hW, hs, hbij⟩ := C.exists_bijective_mfderiv_stratum_mul_nodeCrossRatio hC
@@ -104,12 +104,8 @@ theorem exists_gluingCoordinates_genusZeroChart (b₀ : (genusZeroChart r).B) :
   refine ⟨fun b ↦ P (s (H.symm b)),
     H.symm ⁻¹' W, H.symm.continuous.continuousAt.preimage_mem_nhds ?_, ?_, ?_⟩
   · exact toModuli_genusZeroTree b₀ ▸ hW
-  · have hH : ContMDiff 𝓘(ℝ, CurveChartModel 0 2 r)
-        𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))) ∞ H.symm := by
-      rw [← coe_remodelDiffeomorph_symm]
-      exact (remodelDiffeomorph _ _).symm.contMDiff
-    exact P.contDiff.contMDiff.comp_contMDiffOn
-      (hs.comp hH.contMDiffOn (Set.mapsTo_preimage _ _))
+  · exact P.contDiff.contMDiff.comp_contMDiffOn
+      (hs.comp contMDiff_genusZeroBaseHomeomorph_symm.contMDiffOn (Set.mapsTo_preimage _ _))
   · set F := fun w : Moduli (Fin 2 ⊕ Fin r) ↦ (s w, fun f ↦ ((ε f : ℂ) ^ 2)⁻¹ *
       OnePoint.affineChart
         ((w : (Fin 4 ↪ Fin 2 ⊕ Fin r) → OnePoint ℂ) ((C.chartLabels hC).coordQuad (.node _ f))))
@@ -117,9 +113,10 @@ theorem exists_gluingCoordinates_genusZeroChart (b₀ : (genusZeroChart r).B) :
     have key : Function.Bijective (mfderiv 𝓘(ℝ, CurveChartModel 0 2 r)
         𝓘(ℝ, EuclideanSpace ℝ (Fin (curveChartDim 0 2 r - 2 * Fintype.card C.Flag)) ×
           (Fin (Fintype.card C.Flag) → ℂ)) (L.toDiffeomorph ∘ F ∘ H.symm) b₀) := by
-      rw [L.toDiffeomorph.mfderiv_diffeomorph_comp (by simp), mfderiv_comp_remodelHomeomorph_symm
-        (by simp) (ContinuousLinearEquiv.modelWithCornersSelf_toDiffeomorph _)]
-      rw [toModuli_genusZeroTree] at hbij
+      rw [L.toDiffeomorph.mfderiv_diffeomorph_comp (by simp), hH_def, genusZeroBaseHomeomorph_def,
+        mfderiv_comp_remodelHomeomorph_symm (by simp)
+          (ContinuousLinearEquiv.modelWithCornersSelf_toDiffeomorph _)]
+      rw [toModuli_genusZeroTree, genusZeroBaseHomeomorph_def] at hbij
       simp only [ContinuousLinearMap.coe_comp, ContinuousLinearEquiv.coe_coe]
       exact (L.toDiffeomorph.isInvertible_mfderiv (by simp)).bijective.comp (hbij.comp
         ((ContinuousLinearEquiv.bijective _).comp ((ContinuousLinearEquiv.bijective _).comp

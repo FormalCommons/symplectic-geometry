@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Lie.Exponential.Derivative.Formula
 import SymplecticGeometry.Geometry.Lie.Adjoint.Differential
 import SymplecticGeometry.Geometry.Lie.Tangent.LieEquiv
+import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 public import TauCeti.Geometry.Manifold.MFDeriv.Curve
 
 /-!
@@ -171,17 +172,16 @@ theorem hasMFDerivAt_mulInvariantExp_modelSpace (X : E) :
       leftInvariantDerivationLinearIsometryEquivModelVectorSpace_apply,
       he] at h
   ext w
-  -- The composite derivatives are typed in tangent spaces that are all definitionally `E`
-  -- (`tangentSpaceCast` and `NormedSpace.fromTangentSpace` are identities); evaluate them in
-  -- the model space before rewriting the base point.
-  change mfderiv I I (lieExp (I := I) (G := G) (eI.symm X) * ·) (1 : G)
-      (e₀ (oneSubExpNegDivSelf ℝ (LinearMap.toContinuousLinearMap
-        (LieAlgebra.ad ℝ (LeftInvariantDerivation I G) (eI.symm X))) (eI.symm w))) =
-    mfderiv I I (mulInvariantExp (I := I) (G := G) (X : GroupLieAlgebra I G) * ·) (1 : G)
-      (oneSubExpNegDivSelf ℝ (Module.End.toContinuousLinearMap E
-        ((groupLieAlgebraEquivModelVectorSpace (I := I) (G := G)).conj
-          (LieAlgebra.ad ℝ (GroupLieAlgebra I G) X))) w)
-  rw [hS w, hX]
+  refine (tangentSpaceCast_apply (I := I) _ _ _).trans ?_
+  refine (congrArg (mfderiv I I (lieExp (I := I) (G := G) (eI.symm X) * ·) (1 : G))
+    ((congrArg (fun v ↦ e₀ (oneSubExpNegDivSelf ℝ (LinearMap.toContinuousLinearMap
+        (LieAlgebra.ad ℝ (LeftInvariantDerivation I G) (eI.symm X))) v))
+      (NormedSpace.fromTangentSpace_apply (𝕜 := ℝ) (eI.symm X) (eI.symm w))).trans
+      (hS w))).trans ?_
+  exact congrArg (fun g : G ↦ mfderiv I I (g * ·) (1 : G) (oneSubExpNegDivSelf ℝ
+    (Module.End.toContinuousLinearMap E
+      ((groupLieAlgebraEquivModelVectorSpace (I := I) (G := G)).conj
+        (LieAlgebra.ad ℝ (GroupLieAlgebra I G) X))) w)) hX
 
 variable {E' H' M : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
   {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace M] [ChartedSpace H' M]
