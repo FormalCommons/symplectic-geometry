@@ -97,7 +97,8 @@ many values: `u` at the point and at the extra marks, `s` at the extra marks. Fo
 The reading on a sphere of the mark term in a direction is smooth in the tangent vector and the
 target point together (`contMDiff_segmentSphereTerm_markTermIn_tangentBundle`). On the segment
 this is `SymplecticGeometry.CurveChart.contMDiff_pullbackIsoDeriv_comp_mfderiv_tangentBundle`,
-which states it once for the charts of stable curves, and off the segment the reading vanishes.
+which states it once for the charts of stable curves, and
+`Floer.TrajectoryDomain.contMDiff_segmentSphereTerm_tangentBundle` passes it to every component.
 
 Where `u` and `s` agree with `x.u` and the simplex coordinate of `x` at the extra marks,
 both displacements vanish (`chartDisplacement_self`), so the mark terms vanish
@@ -820,21 +821,17 @@ theorem contMDiff_segmentSphereTerm_markTermIn_tangentBundle (e : α.val.2.E)
       fun p : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ) × M ↦
         (⟨p.2, x.domain.segmentSphereTerm (x.start_lt_stop α)
           (fun z' ↦ (x.markTermIn w α e z' p.2 d).toLinearMap) a p.1.proj p.1.snd⟩ :
-            TangentBundle I M) := by
-  by_cases hvs : a ∈ x.domain.segmentSet (x.start α) (x.stop α)
-  · refine (α.val.2.chart.contMDiff_pullbackIsoDeriv_comp_mfderiv_tangentBundle
+            TangentBundle I M) :=
+  TrajectoryDomain.contMDiff_segmentSphereTerm_tangentBundle
+    (fun q z' ↦ (x.markTermIn w α e z' q d).toLinearMap)
+    (fun c ↦ (α.val.2.chart.contMDiff_pullbackIsoDeriv_comp_mfderiv_tangentBundle
       (α.val.2.chart.perturbationForms_le_smoothRelativeForms (α.val.2.perturbation e).property)
       (α.val.2.chart.perturbationForms_le_relativeFormsVanishingNear_nodes
-        (α.val.2.perturbation e).property) (w α) (x.φ α) ⟨a, hvs⟩ d).congr fun p ↦ ?_
-    rw [TrajectoryDomain.segmentSphereTerm_of_mem _ hvs, ContinuousLinearMap.coe_coe,
-      markTermIn_apply]
-    -- The two sides print alike and differ only in implicit instance arguments, which `rw` does
-    -- not identify.
-    with_reducible_and_instances rfl
-  · refine ((Bundle.contMDiff_zeroSection ℝ (TangentSpace I)).comp contMDiff_snd).congr
-      fun p ↦ ?_
-    rw [TrajectoryDomain.segmentSphereTerm_of_notMem _ hvs]
-    simp only [Function.comp_apply, Bundle.zeroSection, LinearMap.zero_apply]
+        (α.val.2.perturbation e).property) (w α) (x.φ α) c d).congr fun p ↦ by
+      rw [ContinuousLinearMap.coe_coe, markTermIn_apply]
+      -- The two sides print alike and differ only in implicit instance arguments, which `rw`
+      -- does not identify.
+      with_reducible_and_instances rfl) a
 
 end ThickenedTrajectory
 
