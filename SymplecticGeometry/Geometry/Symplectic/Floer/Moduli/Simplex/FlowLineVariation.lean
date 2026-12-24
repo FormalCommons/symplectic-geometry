@@ -35,7 +35,7 @@ every direction of the simplex, needs no fixed vertices:
 `Floer.JHSimplex.eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atTop` (in
 `Simplex.HamiltonianDeriv`) and their versions at `-∞`, which rest on
 `Floer.SimplexFlowLine.eventually_eventually_curveThrough_atTop`, its version at `-∞`, and
-`Floer.SimplexFlowLine.fderivWithin_eq_zero_of_eventually_curveThrough`.
+`Filter.EventuallyEq.fderivWithin_eq_zero_of_mem`.
 
 The smoothness of the curves in the parameter and the time is `Floer.contDiffOn_simplexFlow_comp`,
 and that of the Floer data along them is

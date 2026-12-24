@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Congr
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
@@ -200,15 +201,13 @@ theorem eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atTop (σ : JHSimplex
       σ.flowHamiltonianVectorFieldDeriv s₀ t q (ℓ 0) = 0 := by
   filter_upwards [ℓ.eventually_eventually_curveThrough_atTop (σ.eventually_H_eq ℓ.endVertex)]
     with s₀ hs t q
-  -- The vector field is valued in the tangent space at `q`, which is `E` only by definition;
-  -- the type of the constant value is given so that it is that of the vector field. The property
-  -- `p` is given since unification cannot find it from `hs`.
-  rw [flowHamiltonianVectorFieldDeriv_def]
-  exact ℓ.fderivWithin_eq_zero_of_eventually_curveThrough hs
-    (p := fun y ↦ σ.H y = σ.H (simplexVertexPt n ℓ.endVertex))
-    (y := show E from ω.hamiltonianVectorField (-σ.H (simplexVertexPt n ℓ.endVertex) t) q)
-    fun c hc hH ↦ by
-      rw [flowHamiltonianVectorField_of_mem σ s₀ t q hc, flowLineHamiltonian_through, hH]
+  have h : σ.flowHamiltonianVectorField s₀ t q =ᶠ[𝓝[orderPolytope (Fin n)] (ℓ 0)]
+      fun _ ↦ ω.hamiltonianVectorField (-σ.vertexH ℓ.endVertex t) q := by
+    filter_upwards [hs, self_mem_nhdsWithin] with c hc hcP
+    rw [flowHamiltonianVectorField_of_mem σ s₀ t q hcP, flowLineHamiltonian_through, hc,
+      vertexH_def]
+  rw [flowHamiltonianVectorFieldDeriv_def,
+    h.fderivWithin_eq_zero_of_mem (ℓ.apply_mem_orderPolytope 0)]
 
 /-- **The derivative of the Hamiltonian vector field along the flow lines vanishes near `-∞`.**
 For a flow line `ℓ` and `-s₀` large, the derivative
@@ -220,15 +219,13 @@ theorem eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atBot (σ : JHSimplex
       σ.flowHamiltonianVectorFieldDeriv s₀ t q (ℓ 0) = 0 := by
   filter_upwards [ℓ.eventually_eventually_curveThrough_atBot (σ.eventually_H_eq ℓ.startVertex)]
     with s₀ hs t q
-  -- The vector field is valued in the tangent space at `q`, which is `E` only by definition;
-  -- the type of the constant value is given so that it is that of the vector field. The property
-  -- `p` is given since unification cannot find it from `hs`.
-  rw [flowHamiltonianVectorFieldDeriv_def]
-  exact ℓ.fderivWithin_eq_zero_of_eventually_curveThrough hs
-    (p := fun y ↦ σ.H y = σ.H (simplexVertexPt n ℓ.startVertex))
-    (y := show E from ω.hamiltonianVectorField (-σ.H (simplexVertexPt n ℓ.startVertex) t) q)
-    fun c hc hH ↦ by
-      rw [flowHamiltonianVectorField_of_mem σ s₀ t q hc, flowLineHamiltonian_through, hH]
+  have h : σ.flowHamiltonianVectorField s₀ t q =ᶠ[𝓝[orderPolytope (Fin n)] (ℓ 0)]
+      fun _ ↦ ω.hamiltonianVectorField (-σ.vertexH ℓ.startVertex t) q := by
+    filter_upwards [hs, self_mem_nhdsWithin] with c hc hcP
+    rw [flowHamiltonianVectorField_of_mem σ s₀ t q hcP, flowLineHamiltonian_through, hc,
+      vertexH_def]
+  rw [flowHamiltonianVectorFieldDeriv_def,
+    h.fderivWithin_eq_zero_of_mem (ℓ.apply_mem_orderPolytope 0)]
 
 end SymplecticGeometry.Floer.JHSimplex
 

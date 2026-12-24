@@ -67,9 +67,7 @@ these drops add up to `1` in every coordinate.
   `Floer.SimplexFlowLine.eventually_eventually_curveThrough_atBot`: for `s` (respectively `-s`)
   large, the lines through all points of the simplex near `ℓ 0` are at time `s` in a given
   neighbourhood of the end (respectively start) vertex of `ℓ`, though their own vertices may
-  differ from those of `ℓ`. So a function that is, near `ℓ 0`, constant at the points whose
-  lines are at time `s` near that vertex has derivative `0` within the simplex at `ℓ 0`
-  (`Floer.SimplexFlowLine.fderivWithin_eq_zero_of_eventually_curveThrough`).
+  differ from those of `ℓ`.
 * `Floer.SimplexFlowLine.existsUnique_vadd_eq`: two non-constant flow lines with the same end
   vertices and the same ratios differ by exactly one translation.
 * `Floer.SimplexFlowLine.exists_startVertex_eq_endVertex_eq_ratio_eq`: for `b < a`, any ratios in
@@ -472,20 +470,6 @@ theorem eventually_eventually_curveThrough_atBot (ℓ : SimplexFlowLine n)
   obtain ⟨U, hUp, hU, hmem⟩ := eventually_nhds_iff.1 hp
   filter_upwards [ℓ.tendsto_curve_atBot.eventually (hU.mem_nhds hmem)] with s hs
   exact ((ℓ.tendsto_curveThrough s).eventually (hU.mem_nhds hs)).mono fun c hc ↦ hUp _ hc
-
-/-- **A function of the flow lines near a vertex has derivative zero.** Let `f` take the value
-`y` at each point `c` of the simplex whose flow line is, at time `s`, at a point with the property
-`p`. If the lines through all points of the simplex near `ℓ 0` are at such points at time `s`,
-then `f` is constant near `ℓ 0` within the simplex, and its derivative there is `0`. -/
-theorem fderivWithin_eq_zero_of_eventually_curveThrough {F : Type*} [NormedAddCommGroup F]
-    [NormedSpace ℝ F] (ℓ : SimplexFlowLine n) {s : ℝ} {p : orderPolytope (Fin n) → Prop}
-    (hp : ∀ᶠ c in 𝓝[orderPolytope (Fin n)] (ℓ 0), p (curveThrough s c))
-    {f : (Fin n → ℝ) → F} {y : F}
-    (hf : ∀ c ∈ orderPolytope (Fin n), p (curveThrough s c) → f c = y) :
-    fderivWithin ℝ f (orderPolytope (Fin n)) (ℓ 0) = 0 := by
-  have h : f =ᶠ[𝓝[orderPolytope (Fin n)] (ℓ 0)] fun _ ↦ y := by
-    filter_upwards [hp, self_mem_nhdsWithin] with c hc hcP using hf c hcP hc
-  rw [h.fderivWithin_eq_of_mem (ℓ.apply_mem_orderPolytope 0), fderivWithin_const_apply]
 
 /-- A flow line ends at a vertex no larger than the one it starts from. -/
 theorem endVertex_le_startVertex (ℓ : SimplexFlowLine n) : ℓ.endVertex ≤ ℓ.startVertex := by
