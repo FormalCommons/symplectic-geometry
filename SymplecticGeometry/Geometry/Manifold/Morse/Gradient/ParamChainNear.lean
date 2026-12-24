@@ -42,8 +42,8 @@ broken trajectories by the continuity of the points on levels and of transit tim
 fact that nearby broken trajectories break only at critical points of `u₀`
 (`Morse/Gradient/BrokenTrajectory/Level.lean`); in a box, the only such critical point between
 the levels of the entrance and exit points is that of the box
-(`BoxChainData.IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq`, in that
-file).
+(`BoxChainData.IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq`, in
+`Morse/Gradient/ParamChainLevelPoints.lean`).
 No hypothesis is made on where the values of the critical points of `f` through which `u₀` does
 not pass lie relative to the levels of the boxes.
 
