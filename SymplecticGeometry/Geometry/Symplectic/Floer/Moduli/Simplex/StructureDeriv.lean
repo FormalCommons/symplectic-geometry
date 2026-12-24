@@ -12,6 +12,7 @@ import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Basic
+import SymplecticGeometry.Topology.VectorBundle.Coordinates
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 
 /-!
@@ -167,17 +168,13 @@ private theorem inCoordinates_flowStructureDeriv (σ : JHSimplex ω n) (s₀ : �
       fderivWithin ℝ (fun c ↦ Floer.almostComplexInChartAt I α
         (fun c x ↦ (σ.J (SimplexFlowLine.curveThrough s₀ c)).almostComplexStructureAt x)
         (c, extChartAt I α q)) (orderPolytope (Fin n)) c₀ ċ := by
-  set L := (trivializationAt E (TangentSpace I) α).continuousLinearMapAt ℝ q
-  set L' := (trivializationAt E (TangentSpace I) α).symmL ℝ q
-  -- Reading an endomorphism of `T_q M` in the tangent coordinates at `α` is linear.
-  set Φ : (E →L[ℝ] E) →L[ℝ] (E →L[ℝ] E) :=
-    ContinuousLinearMap.compL ℝ E E E L ∘L (ContinuousLinearMap.compL ℝ E E E).flip L'
+  -- Reading an endomorphism of `T_q M` in the tangent coordinates at `α` is linear. The tangent
+  -- spaces are `E`, the type of the structures along the flow lines.
+  set Φ : (E →L[ℝ] E) →L[ℝ] E →L[ℝ] E :=
+    ContinuousLinearMap.inCoordinatesL E (TangentSpace I) E (TangentSpace I) α q α q
   have hΦ : ∀ A, Φ A = ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I)
-      α q α q A := fun A ↦ by
-    ext v
-    simp only [ContinuousLinearMap.inCoordinates, ContinuousLinearMap.comp_apply]
-    -- `Φ A` is `L ∘L A ∘L L'` by the definitions of `compL` and `flip`.
-    rfl
+      α q α q A :=
+    ContinuousLinearMap.inCoordinatesL_apply E (TangentSpace I) E (TangentSpace I) α q α q
   -- On the simplex, the reading in the chart at `α` is `Φ` of the structure along the flow lines.
   have hEq : EqOn (fun c ↦ Floer.almostComplexInChartAt I α
       (fun c x ↦ (σ.J (SimplexFlowLine.curveThrough s₀ c)).almostComplexStructureAt x)

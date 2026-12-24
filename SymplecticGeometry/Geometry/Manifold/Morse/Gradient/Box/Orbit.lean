@@ -26,6 +26,9 @@ or reaches `c` as a vector of the unstable or the stable subspace of `B`, as sma
 * An orbit that the chart reads, near time `0`, in the kernel of a linear map is read with
   velocity in that kernel. So where the chart reads the stable set of `c` in the range of `P`, an
   orbit in that set is read with velocity in the range of `P`.
+* Where the chart reads the unstable set of `c` in the kernel of `P`, the unstable coordinate
+  moves with nonzero velocity along every orbit in that set other than the rest point, so near a
+  point of the unstable axis other than `c` its level sets are sections transverse to the flow.
 
 In the gluing through several boxes, the first vector is where the chains leave a box and the
 second where they enter the next one.
@@ -44,6 +47,14 @@ second where they enter the next one.
   in the kernel of a continuous linear map `L` near time `0` has velocity killed by `L`.
 * `SymplecticGeometry.NegGradientBoxChart.P_deriv_comp_negGradientFlow`: an orbit in the stable
   set is read with velocity in the range of `P`.
+* `NegGradientBoxChart.deriv_comp_unstableEquivKer_readUnstable_negGradientFlow_ne_zero`:
+  the unstable coordinate, read in the kernel of `P`, has nonzero velocity along an orbit in the
+  unstable set other than the rest point.
+* `SymplecticGeometry.NegGradientBoxChart.contMDiffAt_readUnstable_and_isCompl_span_mvfderiv`:
+  the four hypotheses of `Flow.exists_continuousOn_apply_flow_mem_of_isCompl` for the unstable
+  coordinate minus `z₀`, read in the kernel of `P`, at the point `B.read (0, z₀)` of the unstable
+  axis, as `NegGradientBoxChart.contMDiffAt_readStable_and_isCompl_span_mvfderiv` gives them for
+  the stable coordinate at an entrance point.
 
 ## References
 
@@ -215,6 +226,96 @@ theorem P_deriv_comp_negGradientFlow {ρ : ℝ}
     (.of_forall fun t ↦ (Flow.apply_mem_stableSet_iff _ t).2 hxS)
   rw [sub_apply, one_apply_eq_self, sub_eq_zero] at h
   exact h.symm
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- **The unstable coordinate moves along an orbit in the unstable set.** Let every point `w` of
+the closed ball of radius `ρ` with `B.q.symm w` in the unstable set of `c` have `B.P w = 0`, and
+let `x ≠ c` be a point of the unstable set of `c` in the source of `B.q` with `‖B.q x‖ < ρ`. Then
+the unstable coordinate of the orbit of `x`, read in the kernel of `P`, has nonzero velocity at
+time `0`. -/
+theorem deriv_comp_unstableEquivKer_readUnstable_negGradientFlow_ne_zero {ρ : ℝ}
+    (hU : ∀ w ∈ closedBall (0 : E) ρ,
+      B.q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) c → B.P w = 0)
+    {x : M} (hx : x ∈ B.q.source) (hxρ : ‖B.q x‖ < ρ)
+    (hxU : x ∈ Flow.unstableSet (negGradientFlow g hf) c) (hxc : x ≠ c) :
+    deriv (fun t ↦ B.unstableEquivKer (B.readUnstable (negGradientFlow g hf t x))) 0 ≠ 0 := by
+  set φ := negGradientFlow g hf
+  set u := deriv (fun t ↦ B.q (φ t x)) 0
+  have hγ : HasDerivAt (fun t ↦ B.q (φ t x)) u 0 :=
+    (hasDerivAt_comp_negGradientFlow g hf B.mem_maximalAtlas_one
+      (by rwa [Flow.map_zero_apply])).differentiableAt.hasDerivAt
+  -- The orbit stays in the unstable set, which `B` reads in `ker P`, so `u ∈ ker P`.
+  have hPu : u ∈ LinearMap.ker (B.P : E →ₗ[ℝ] E) :=
+    B.map_deriv_comp_negGradientFlow_eq_zero B.P hU hx hxρ
+      (.of_forall fun t ↦ (Flow.apply_mem_unstableSet_iff φ t).2 hxU)
+  -- A critical point is fixed by the flow, so in the unstable set of `c` it is `c`; hence `x` is
+  -- not critical, and the chart reads its orbit with nonzero velocity.
+  have hu : u ≠ 0 := deriv_comp_negGradientFlow_ne_zero g hf B.mem_maximalAtlas_one hx
+    fun hcrit ↦ hxc (Flow.eq_of_mem_unstableSet (negGradientFlow_eq_self g hf hcrit) hxU)
+  -- Read in `ker P`, the unstable coordinate is the kernel component of the chart value in the
+  -- splitting `B.rangeProdKerEquiv`, a continuous linear map of it, which fixes `u ∈ ker P`.
+  have hd : HasDerivAt (fun t ↦ (B.rangeProdKerEquiv.symm (B.q (φ t x))).2)
+      (B.rangeProdKerEquiv.symm u).2 0 :=
+    (ContinuousLinearMap.snd ℝ _ _ ∘L B.rangeProdKerEquiv.symm.toContinuousLinearMap
+      ).hasFDerivAt.comp_hasDerivAt 0 hγ
+  have hΛu : (B.rangeProdKerEquiv.symm u).2 = ⟨u, hPu⟩ :=
+    congrArg Prod.snd (B.rangeProdKerEquiv_symm_apply_ker ⟨u, hPu⟩)
+  simp only [unstableEquivKer_readUnstable_eq_snd]
+  rw [hd.deriv, hΛu]
+  simpa [Subtype.ext_iff] using hu
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- **The unstable coordinate on the unstable axis is a transverse section of the flow.** Let
+every point `w` of the closed ball of radius `ρ` with `B.q.symm w` in the unstable set of `c` have
+`B.P w = 0`, and let `z₀ ≠ 0` be an unstable vector with `B.addL (0, z₀)` in the target of `B.q`,
+whose image in the kernel of `P` has norm less than `ρ`, such that the point `x₀ = B.read (0, z₀)`
+lies in the unstable set of `c`. Let `π` be the unstable coordinate minus `z₀`, read in the kernel
+of `P`, and `H` a complement of the line spanned by the velocity at time `0` of `π` along the
+orbit of `x₀`.
+
+Then `π` is `C¹` at `x₀`, `π x₀ ∈ H`, the derivative of `π` at `x₀` along `-∇f` is nonzero, and
+the line it spans is complementary to `H`: these are the hypotheses of
+`Flow.exists_continuousOn_apply_flow_mem_of_isCompl` for `π`, `x₀`, `H` and the field `-∇f`. -/
+theorem contMDiffAt_readUnstable_and_isCompl_span_mvfderiv {ρ : ℝ}
+    (hU : ∀ w ∈ closedBall (0 : E) ρ,
+      B.q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) c → B.P w = 0)
+    {z₀ : B.unstable} (hz : B.addL (0, z₀) ∈ B.q.target)
+    (hzρ : ‖(B.unstableEquivKer z₀ : E)‖ < ρ) (hz₀ : z₀ ≠ 0)
+    (hzU : B.read (0, z₀) ∈ Flow.unstableSet (negGradientFlow g hf) c)
+    {H : Submodule ℝ (LinearMap.ker (B.P : E →ₗ[ℝ] E))}
+    (hH : IsCompl (ℝ ∙ deriv (fun t ↦ B.unstableEquivKer
+      (B.readUnstable (negGradientFlow g hf t (B.read (0, z₀))) - z₀)) 0) H) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, LinearMap.ker (B.P : E →ₗ[ℝ] E)) 1
+        (fun x ↦ B.unstableEquivKer (B.readUnstable x - z₀)) (B.read (0, z₀)) ∧
+      B.unstableEquivKer (B.readUnstable (B.read (0, z₀)) - z₀) ∈ H ∧
+      mvfderiv 𝓘(ℝ, E) (fun x ↦ B.unstableEquivKer (B.readUnstable x - z₀)) (B.read (0, z₀))
+        (-Manifold.mgradient 𝓘(ℝ, E) f (B.read (0, z₀))) ≠ 0 ∧
+      IsCompl (ℝ ∙ mvfderiv 𝓘(ℝ, E) (fun x ↦ B.unstableEquivKer (B.readUnstable x - z₀))
+        (B.read (0, z₀)) (-Manifold.mgradient 𝓘(ℝ, E) f (B.read (0, z₀)))) H := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  set x₀ := B.read (0, z₀)
+  have hx₀ : x₀ ∈ B.q.source := B.read_mem_source hz
+  have hread : B.readUnstable x₀ = z₀ := B.readUnstable_read hz
+  -- `π` is the `C²` unstable coordinate read in `ker P`, minus a constant.
+  have hψ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, LinearMap.ker (B.P : E →ₗ[ℝ] E)) 1
+      (fun x ↦ B.unstableEquivKer (B.readUnstable x - z₀)) x₀ := by
+    simp only [map_sub]
+    exact ((B.contMDiffOn_unstableEquivKer_readUnstable.of_le one_le_two).contMDiffAt
+      (B.q.open_source.mem_nhds hx₀)).sub contMDiffAt_const
+  -- The derivative along `-∇f` is the velocity along the orbit.
+  have hderiv := mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow g hf
+    (hψ.mdifferentiableAt one_ne_zero)
+  refine ⟨hψ, ?_, ?_, by rwa [hderiv]⟩
+  · rw [hread, sub_self, map_zero]
+    exact H.zero_mem
+  · rw [hderiv]
+    simp only [map_sub]
+    rw [deriv_sub_const]
+    refine B.deriv_comp_unstableEquivKer_readUnstable_negGradientFlow_ne_zero hU hx₀ ?_ hzU
+      fun h ↦ hz₀ ?_
+    · rwa [B.apply_read hz, addL_apply_eq_add, map_zero, Submodule.coe_zero, zero_add]
+    · rw [← hread, h, readUnstable_self]
 
 end NegGradientBoxChart
 

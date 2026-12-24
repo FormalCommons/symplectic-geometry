@@ -394,33 +394,26 @@ theorem hasDerivAt_movingPullback_sub {F : Type*} [NormedAddCommGroup F] [Normed
             ℂ →L[ℝ] E))) 0 0 := by
     set T : ∀ q : M, TangentSpace I q →L[ℝ] E :=
       fun q ↦ (trivializationAt E (TangentSpace I) (γ 0)).continuousLinearMapAt ℝ q
-    -- The readings of the three terms at time `τ`, as linear maps of the vector. For `Lm` and
-    -- `Lf` the linearity is checked on each tangent vector, through the linearity of `T (γ τ)`;
-    -- `Lk` is `compMarkTermLinearMap` at `T (γ τ)`.
+    -- The readings of the three terms at time `τ`, as linear maps of the vector, each followed
+    -- by `T (γ τ)`.
     let Lm : ℝ → α.val.2.E →ₗ[ℝ] ℂ →L[ℝ] E := fun τ ↦
-      { toFun := fun f ↦ T (γ τ) ∘L LinearMap.toContinuousLinearMap
-          (x.movingPullback w α f (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ))
-        map_add' := fun f f' ↦ ContinuousLinearMap.ext fun u ↦ by
-          rw [movingPullback_add]
-          exact map_add (T (γ τ)) _ _
-        map_smul' := fun a f ↦ ContinuousLinearMap.ext fun u ↦ by
-          rw [movingPullback_smul]
-          exact map_smul (T (γ τ)) a _ }
+      x.compMovingPullbackLinearMap w α (T (γ τ)) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z
     let Lf : ℝ → α.val.2.E →ₗ[ℝ] ℂ →L[ℝ] E := fun τ ↦
-      { toFun := fun f ↦ T (γ τ) ∘L LinearMap.toContinuousLinearMap
-          (α.val.2.chart.pullback (α.val.2.perturbation f).val (x.φ α) (fun _ ↦ γ τ) z)
-        map_add' := fun f f' ↦ ContinuousLinearMap.ext fun u ↦ by
-          rw [map_add, Submodule.coe_add, CurveChart.pullback_add]
-          exact map_add (T (γ τ)) _ _
-        map_smul' := fun a f ↦ ContinuousLinearMap.ext fun u ↦ by
-          rw [map_smul, Submodule.coe_smul, CurveChart.pullback_smul]
-          exact map_smul (T (γ τ)) a _ }
+      α.val.2.compPullbackLinearMap (x.start_lt_stop α) (x.φ α) (T (γ τ)) z
     let Lk : ℝ → α.val.2.E →ₗ[ℝ] ℂ →L[ℝ] E := fun τ ↦
       x.compMarkTermLinearMap w α (T (γ τ)) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z
     have hL (τ : ℝ) (f : α.val.2.E) : (Lm τ - (Lf τ + Lk τ)) f =
-        Lm τ f - (Lf τ f + (T (γ τ) ∘L
-          x.markTerm w α f (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ) : ℂ →L[ℝ] E)) :=
-      congrArg (fun g ↦ Lm τ f - (Lf τ f + g)) (x.compMarkTermLinearMap_apply w α _ _ _ z f)
+        (T (γ τ) ∘L LinearMap.toContinuousLinearMap
+            (x.movingPullback w α f (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ)) :
+            ℂ →L[ℝ] E) -
+          ((T (γ τ) ∘L LinearMap.toContinuousLinearMap
+              (α.val.2.chart.pullback (α.val.2.perturbation f).val (x.φ α) (fun _ ↦ γ τ) z) :
+              ℂ →L[ℝ] E) +
+            (T (γ τ) ∘L
+              x.markTerm w α f (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ) :
+              ℂ →L[ℝ] E)) := by
+      rw [LinearMap.sub_apply, LinearMap.add_apply, compMovingPullbackLinearMap_apply,
+        ThickeningDatum.compPullbackLinearMap_apply, compMarkTermLinearMap_apply]
     have hL0 : Lm 0 - (Lf 0 + Lk 0) = 0 := by
       ext f : 1
       rw [hL]

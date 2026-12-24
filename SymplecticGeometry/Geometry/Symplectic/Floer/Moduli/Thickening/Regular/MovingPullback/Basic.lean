@@ -58,7 +58,10 @@ charts at the points `x.b α` (`SymplecticGeometry.CurveChart.Unfolding`):
   `SymplecticGeometry.CurveChart.Unfolding.movingPullback`, which stable maps share, for the
   constant map with value `y` and the set `x.divisorPoints α u s`, so its API applies to it. It
   is linear in the vector `e` (`SymplecticGeometry.Floer.ThickenedTrajectory.movingPullback_add`,
-  `SymplecticGeometry.Floer.ThickenedTrajectory.movingPullback_smul`), and for a pair that
+  `SymplecticGeometry.Floer.ThickenedTrajectory.movingPullback_smul`), bundled as
+  `SymplecticGeometry.Floer.ThickenedTrajectory.movingPullbackLinearMap`, and followed by a
+  continuous linear map out of the tangent space at `y` as
+  `SymplecticGeometry.Floer.ThickenedTrajectory.compMovingPullbackLinearMap`, and for a pair that
   follows the marks it is the pullback along the arrow of the unfolding at `x.φ α z`, composed
   with the differential of `x.φ α`
   (`SymplecticGeometry.CurveChart.Unfolding.movingPullback_eq_comp_of_followsMarks`). At the map
@@ -278,6 +281,56 @@ theorem movingPullback_smul (t : ℝ) (e : α.val.2.E) (u : x.domain.punctured �
     (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
     (y : M) : x.movingPullback w α (t • e) u s z y = t • x.movingPullback w α e u s z y := by
   simp only [movingPullback, map_smul, Submodule.coe_smul, CurveChart.Unfolding.movingPullback_smul]
+
+/-- The moving term (`ThickenedTrajectory.movingPullback`) of a datum at a point `z` of its
+segment, for a map `u`, a simplex coordinate `s` and a target point `y`, as a linear map of the
+vector of the obstruction space (`movingPullback_add`, `movingPullback_smul`). -/
+def movingPullbackLinearMap (u : x.domain.punctured → M) (s : x.domain.punctured → Fin n → ℝ)
+    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
+    (y : M) : α.val.2.E →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I y where
+  toFun e := x.movingPullback w α e u s z y
+  map_add' e e' := x.movingPullback_add w α e e' u s z y
+  map_smul' t e := x.movingPullback_smul w α t e u s z y
+
+@[simp]
+theorem movingPullbackLinearMap_apply (u : x.domain.punctured → M)
+    (s : x.domain.punctured → Fin n → ℝ)
+    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
+    (y : M) (e : α.val.2.E) :
+    x.movingPullbackLinearMap w α u s z y e = x.movingPullback w α e u s z y :=
+  (rfl)
+
+/-- The moving term (`ThickenedTrajectory.movingPullback`) of a datum at a point `z` of its
+segment, for a map `u`, a simplex coordinate `s` and a target point `y`, made continuous and
+followed by a continuous linear map `T` out of the tangent space at `y`, as a linear map of the
+vector of the obstruction space, with values in the continuous linear maps on `ℂ`, the model of
+the tangent spaces of the domain. -/
+def compMovingPullbackLinearMap {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {y : M}
+    (T : TangentSpace I y →L[ℝ] F) (u : x.domain.punctured → M)
+    (s : x.domain.punctured → Fin n → ℝ)
+    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :
+    α.val.2.E →ₗ[ℝ] ℂ →L[ℝ] F :=
+  (ContinuousLinearMap.compL ℝ ℂ E F T).toLinearMap ∘ₗ
+    LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ x.movingPullbackLinearMap w α u s z y
+
+@[simp]
+theorem compMovingPullbackLinearMap_apply {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {y : M} (T : TangentSpace I y →L[ℝ] F) (u : x.domain.punctured → M)
+    (s : x.domain.punctured → Fin n → ℝ)
+    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
+    (e : α.val.2.E) :
+    x.compMovingPullbackLinearMap w α T u s z e =
+      (T ∘L LinearMap.toContinuousLinearMap (x.movingPullback w α e u s z y) : ℂ →L[ℝ] F) :=
+  (rfl)
+
+theorem compMovingPullbackLinearMap_def {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {y : M} (T : TangentSpace I y →L[ℝ] F) (u : x.domain.punctured → M)
+    (s : x.domain.punctured → Fin n → ℝ)
+    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :
+    x.compMovingPullbackLinearMap w α T u s z =
+      (ContinuousLinearMap.compL ℝ ℂ E F T).toLinearMap ∘ₗ
+        LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ x.movingPullbackLinearMap w α u s z y :=
+  (rfl)
 
 /-- **At the map and the simplex coordinate of a thickened trajectory, the moving term is the
 frozen one**: the followed marks are the extra marks, which the unfolding leaves where they are,
