@@ -38,9 +38,9 @@ keep `B.stable` and `B.unstable` near `0`, uniformly for times in a compact set
 * `SymplecticGeometry.NegGradientBoxChart.IsFlowRead B Φ δ`: `Φ` is the negative gradient flow
   read through `B.addL` on the box of radius `δ`: the identity at time `0`, the group law across
   signs, continuity for `|t| ≤ 1`, both axes kept, and agreement with the flow read in the chart.
-  It extends `SymplecticGeometry.IsBoxLocalFlow`, so that with the box estimates of its time-`s`
-  maps, `SymplecticGeometry.IsBoxLocalFlow.isBoxFlow` makes such a `Φ` a flow on the box forward
-  and backward in time (`SymplecticGeometry.IsBoxFlow`).
+  It extends `SymplecticGeometry.IsBoxLocalFlow`, so that such a `Φ` whose time-`s` maps have
+  the box estimates is a flow on the box forward and backward in time
+  (`SymplecticGeometry.IsBoxFlow`, which extends the same structure).
 
 ## Main results
 
@@ -195,8 +195,8 @@ in the tangent space at `c`, which has the norm of the metric at `c`, and let `E
 
 Then there is `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` that is `φ` read through `B.addL` on the box
 `closedBall 0 δ ×ˢ closedBall 0 δ` for every small enough `δ > 0`
-(`SymplecticGeometry.NegGradientBoxChart.IsFlowRead`). By
-`SymplecticGeometry.IsBoxLocalFlow.isBoxFlow`, `Φ` is then a flow on each such box
+(`SymplecticGeometry.NegGradientBoxChart.IsFlowRead`). Since `SymplecticGeometry.IsBoxFlow`
+extends `SymplecticGeometry.IsBoxLocalFlow`, `Φ` is then a flow on each such box
 forward and backward in time as soon as its time-`s` maps have the box estimates; this gives the
 hypotheses on the flow of `exists_forall_flow_lipschitzOnWith` and
 `exists_forall_flow_neg_lipschitzOnWith`. The axis clauses give, for `0 < |s| ≤ 1`, the axis
