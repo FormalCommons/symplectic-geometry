@@ -24,8 +24,9 @@ theorems of `Limit/` take as hypotheses, such as
 
 * the data: the Hamiltonian along `ℓ` is eventually `-σ.vertexH v` and the almost complex
   structure along `ℓ` is eventually `σ.vertexJ v`
-  (`SymplecticGeometry.Floer.Trajectory.eventually_flowLineHamiltonian_eq_atTop`,
-  `SymplecticGeometry.Floer.Trajectory.eventually_J_curve_eq_atTop`);
+  (`SymplecticGeometry.Floer.PreTrajectory.eventually_flowLineHamiltonian_eq_atTop`,
+  `SymplecticGeometry.Floer.PreTrajectory.eventually_J_curve_eq_atTop`,
+  stated for any pre-trajectory);
 * Floer's equation for the data of the vertex, as complex linearity of the perturbed derivative
   (`SymplecticGeometry.Floer.Trajectory.eventually_isComplexLinearMap_perturbedMFDeriv_atTop`),
   and the equality of the Floer energy densities for the data along `ℓ` and for those of the
@@ -62,38 +63,6 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
   {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
   (x : Trajectory σ γx γy β)
-
-/-! ### The data at the ends -/
-
-/-- Near `s = ∞`, the Hamiltonian along the flow line of the cylinder `i` is minus the Hamiltonian
-of the vertex of the orbit at its positive end. -/
-theorem eventually_flowLineHamiltonian_eq_atTop (i : Fin (x.domain.length + 1)) :
-    ∀ᶠ s in atTop, ∀ t, σ.flowLineHamiltonian (x.flowLine i) (s, t) =
-      -σ.vertexH (x.orbit i.succ).1 t := by
-  rw [x.fst_orbit_succ]
-  exact σ.eventually_flowLineHamiltonian_eq_atTop _
-
-/-- Near `s = -∞`, the Hamiltonian along the flow line of the cylinder `i` is minus the
-Hamiltonian of the vertex of the orbit at its negative end. -/
-theorem eventually_flowLineHamiltonian_eq_atBot (i : Fin (x.domain.length + 1)) :
-    ∀ᶠ s in atBot, ∀ t, σ.flowLineHamiltonian (x.flowLine i) (s, t) =
-      -σ.vertexH (x.orbit i.castSucc).1 t := by
-  rw [x.fst_orbit_castSucc]
-  exact σ.eventually_flowLineHamiltonian_eq_atBot _
-
-/-- Near `s = ∞`, the almost complex structure along the flow line of the cylinder `i` is that of
-the vertex of the orbit at its positive end. -/
-theorem eventually_J_curve_eq_atTop (i : Fin (x.domain.length + 1)) :
-    ∀ᶠ s in atTop, σ.J ((x.flowLine i).curve s) = σ.vertexJ (x.orbit i.succ).1 := by
-  rw [x.fst_orbit_succ]
-  exact σ.eventually_J_eq_vertexJ_of_tendsto (x.flowLine i).tendsto_curve_atTop
-
-/-- Near `s = -∞`, the almost complex structure along the flow line of the cylinder `i` is that of
-the vertex of the orbit at its negative end. -/
-theorem eventually_J_curve_eq_atBot (i : Fin (x.domain.length + 1)) :
-    ∀ᶠ s in atBot, σ.J ((x.flowLine i).curve s) = σ.vertexJ (x.orbit i.castSucc).1 := by
-  rw [x.fst_orbit_castSucc]
-  exact σ.eventually_J_eq_vertexJ_of_tendsto (x.flowLine i).tendsto_curve_atBot
 
 /-! ### Floer's equation at the ends -/
 
