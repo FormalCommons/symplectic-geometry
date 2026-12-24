@@ -7,7 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
-import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
+import SymplecticGeometry.Analysis.Convex.OrderPolytope
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
 /-!
@@ -33,15 +34,12 @@ follow those of that file.
 
 ## Main results
 
-* `Floer.JHSimplex.contDiffOn_flowHamiltonianVectorField`: the map is smooth on the simplex. It
-  reads the Hamiltonian vector fields of the smooth extension of `σ.H`
-  (`Floer.JHSimplex.contMDiffOn_extend_H`) in the chart at `q`
-  (`contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffOn`, in the namespace
-  `TauCeti.SmoothTwoForm.IsNondegenerate`),
-  along the flow of the simplex, which is smooth (`Floer.contDiffOn_simplexFlow_comp`); at the
-  centre of the chart, the reading is the vector field itself
-  (`TauCeti.Manifold.continuousLinearMapAt_trivializationAt_self`). The steps are those of
-  `Floer.JHSimplex.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt`.
+* `Floer.JHSimplex.contDiffOn_flowHamiltonianVectorField`: the map is smooth on the simplex. The
+  flow of the simplex is smooth (`Floer.contDiffOn_simplexFlow_comp`), so the Hamiltonian vector
+  fields along it, read in the chart at `q`, are smooth
+  (`Floer.JHSimplex.contDiffOn_hamiltonianVectorFieldInChartAt_neg_H_comp`); at the centre of the
+  chart, the reading is the vector field itself
+  (`TauCeti.Manifold.continuousLinearMapAt_trivializationAt_self`).
 * `Floer.JHSimplex.hasFDerivWithinAt_flowHamiltonianVectorField`: at a point `c₀` of the simplex,
   the map has derivative `σ.flowHamiltonianVectorFieldDeriv s₀ t q c₀` within the simplex. The
   simplex is convex with nonempty interior, so this derivative is unique (`uniqueDiffOn_convex`).
@@ -99,37 +97,30 @@ theorem flowHamiltonianVectorField_of_notMem (σ : JHSimplex ω n) (s₀ t : ℝ
 point, on the simplex. -/
 theorem contDiffOn_flowHamiltonianVectorField (σ : JHSimplex ω n) (s₀ t : ℝ) (q : M) :
     ContDiffOn ℝ (⊤ : ℕ∞) (σ.flowHamiltonianVectorField s₀ t q) (orderPolytope (Fin n)) := by
-  -- The Hamiltonians, extended by `0` off the simplex, as one family over the simplex and time.
-  set K : (Fin n → ℝ) × ℝ → M → ℝ := fun b y ↦ -Function.extend Subtype.val σ.H 0 b.1 b.2 y
-    with hK_def
-  have hK : ContMDiffOn (𝓘(ℝ, (Fin n → ℝ) × ℝ).prod I) 𝓘(ℝ) ((⊤ : ℕ∞) + 1) (uncurry K)
-      ((orderPolytope (Fin n) ×ˢ univ) ×ˢ univ) :=
-    (σ.contMDiffOn_extend_H (k := (⊤ : ℕ∞) + 1) (by exact_mod_cast le_top)
-      (contDiff_fst.contMDiff.comp contMDiff_fst).contMDiffOn
-      (contDiff_snd.contMDiff.comp contMDiff_fst).contMDiffOn contMDiff_snd.contMDiffOn
-      fun _ (hr : _ ∈ (orderPolytope (Fin n) ×ˢ univ) ×ˢ univ) ↦ hr.1.1).neg
-  -- Their vector fields along the flow, read in the chart at `q`, are smooth on the simplex
-  -- times the centre of the chart.
-  have h := SmoothTwoForm.contDiffOn_hamiltonianVectorFieldInChartAt_comp_of_contDiffOn
-    (σ.isNondegenerate.contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffOn (n := ⊤) hK q)
-    ((contDiffOn_simplexFlow_comp (τ := fun _ ↦ s₀) contDiffOn_const contDiffOn_id
-      (mapsTo_id _)).prodMk (contDiffOn_const (c := t)))
-    (S := orderPolytope (Fin n) ×ˢ {extChartAt I q q}) (fun _ hp ↦ hp.1)
-    fun p hp ↦ ⟨⟨simplexFlow_mem_orderPolytope s₀ hp.1, mem_univ _⟩, by
-      rw [show p.2 = extChartAt I q q from hp.2]; exact mem_extChartAt_target q⟩
-  refine (h.comp (contDiffOn_id.prodMk contDiffOn_const) fun c hc ↦ ⟨hc, rfl⟩).congr
-    fun c hc ↦ ?_
-  have hKc : K (simplexFlow n s₀ c, t) =
+  classical
+  -- The points that the flow lines reach at time `s₀`, as a map into the simplex.
+  let g : (Fin n → ℝ) → orderPolytope (Fin n) := fun c ↦
+    if hc : c ∈ orderPolytope (Fin n) then (SimplexFlowLine.through c hc).curve s₀
+    else Classical.arbitrary _
+  have hg_of_mem (c : Fin n → ℝ) (hc : c ∈ orderPolytope (Fin n)) :
+      g c = (SimplexFlowLine.through c hc).curve s₀ :=
+    dite_eq_left hc
+  have hg : ContDiffOn ℝ (⊤ : ℕ∞) (fun c ↦ (g c : Fin n → ℝ)) (orderPolytope (Fin n)) :=
+    (contDiffOn_simplexFlow_comp (τ := fun _ ↦ s₀) contDiffOn_const contDiffOn_id
+      (mapsTo_id _)).congr fun c hc ↦ by
+        rw [hg_of_mem c hc, SimplexFlowLine.coe_curve_apply, SimplexFlowLine.through_apply, id_eq]
+  -- Their vector fields, read in the chart at `q`, are smooth on the simplex times the chart; take
+  -- them at the centre of the chart.
+  refine ((σ.contDiffOn_hamiltonianVectorFieldInChartAt_neg_H_comp hg
+    (contDiffOn_const (c := t)) q).comp (contDiffOn_id.prodMk contDiffOn_const)
+    fun c hc ↦ ⟨hc, mem_extChartAt_target q⟩).congr fun c hc ↦ ?_
+  have hHc : -σ.H (g c) t =
       σ.flowLineHamiltonian (SimplexFlowLine.through c hc) (s₀, t) := by
     funext y
-    have hcurve : (SimplexFlowLine.through c hc).curve s₀ =
-        ⟨_, simplexFlow_mem_orderPolytope s₀ hc⟩ :=
-      Subtype.ext (by rw [SimplexFlowLine.coe_curve_apply, SimplexFlowLine.through_apply])
-    rw [hK_def, flowLineHamiltonian_apply, hcurve]
-    dsimp only
-    rw [Subtype.val_injective.extend_apply σ.H 0 ⟨_, simplexFlow_mem_orderPolytope s₀ hc⟩]
+    rw [Pi.neg_apply, flowLineHamiltonian_apply, hg_of_mem c hc]
   rw [flowHamiltonianVectorField_of_mem σ s₀ t q hc, comp_apply,
-    SmoothTwoForm.hamiltonianVectorFieldInChartAt_apply, extChartAt_to_inv, id_eq, id_eq, hKc]
+    SmoothTwoForm.hamiltonianVectorFieldInChartAt_apply, extChartAt_to_inv, id_eq]
+  rw [hHc]
   exact (Manifold.continuousLinearMapAt_trivializationAt_self q _).symm
 
 /-- The **derivative of the Hamiltonian vector field along the flow lines** in the starting
