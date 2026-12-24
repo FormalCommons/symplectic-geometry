@@ -739,7 +739,7 @@ The statements, with `𝒜 : TauCeti.ImplicitAtlasWithBoundary Γ E ρ T act X b
 ### Comparison with the source
 
 The statements were compared with Pardon [Pardon2016], read in the arXiv
-copy (arXiv:1309.2370, its TeX source). Pardon's Definition 8.2.1 does not
+copy (arXiv:1309.2370v6, its TeX source). Pardon's Definition 8.2.1 does not
 ask for invariant $U_{IJ}$; here it is a theorem, as it is in the plan's
 account. Pardon's Theorem 8.5.3 is for finite atlases and Theorem 8.6.1 for
 any atlas, as in the plan; the plan's part 2 is Pardon's

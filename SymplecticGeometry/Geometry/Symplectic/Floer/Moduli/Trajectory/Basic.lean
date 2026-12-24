@@ -62,7 +62,8 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
   joined by a node, which glues the point `∞` of the one to the point `0` of the next.
 * `SymplecticGeometry.Floer.TrajectoryDomain.zero_mem_specialPoints_cylinders` and
   `SymplecticGeometry.Floer.TrajectoryDomain.infty_mem_specialPoints_cylinders`: `0` and `∞` are
-  special points of every cylinder.
+  special points of every cylinder; when all components are cylinders, they are the only ones
+  (`SymplecticGeometry.Floer.TrajectoryDomain.notMem_specialPoints_of_surjective_cylinders`).
 * `SymplecticGeometry.Floer.TrajectoryDomain.marking_point_zero` and
   `SymplecticGeometry.Floer.TrajectoryDomain.marking_point_one`: `x⁻` is the point `0` of the first
   cylinder and `x⁺` the point `∞` of the last.
@@ -914,6 +915,22 @@ theorem snd_flagPoint_eq_zero_or_eq_infty {e : (serreGraph D.data).E}
   have hb := D.mem_range_cylinders_iff.1 ht
   exact ((hb.crosses_of_crosses_left h0).not_crosses_rev
     (hb.crosses_of_crosses_right (SerreGraph.crosses_rev.2 h1))).elim
+
+/-- **A domain all of whose components are cylinders has no other special points than `0` and
+`∞`**: a point other than `0` and `∞` of a component is neither a node point nor a mark. -/
+theorem notMem_specialPoints_of_surjective_cylinders (hD : Function.Surjective D.cylinders)
+    {v : D.V} {z : OnePoint ℂ} (h0 : z ≠ ((0 : ℂ) : OnePoint ℂ)) (hinf : z ≠ ∞) :
+    z ∉ D.marking.specialPoints v := by
+  intro h
+  rcases Marking.mem_specialPoints_iff.1 h with h | ⟨l, hl⟩
+  · rw [flagPointSet_eq_range] at h
+    obtain ⟨e, he⟩ := h
+    have h := D.snd_flagPoint_eq_zero_or_eq_infty (e := e) (hD _) (hD _)
+    rw [he] at h
+    exact h.elim h0 hinf
+  · match l with
+    | 0 => exact h0 (congrArg Sigma.snd ((D.marking_point_zero).symm.trans hl)).symm
+    | 1 => exact hinf (congrArg Sigma.snd ((D.marking_point_one).symm.trans hl)).symm
 
 /-- **The two sides of a node of the punctured domain are attached to the same cylinder.** If the
 class of a flag point `p` lies in the punctured domain, the components of `p` and of the other flag
