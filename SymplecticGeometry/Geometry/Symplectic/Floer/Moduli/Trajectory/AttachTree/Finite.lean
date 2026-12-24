@@ -39,6 +39,7 @@ The API does not mention the order of the gluing:
   domain, compatibly with `cylinderPoint` and `spherePoint`;
 * the mark of `T a` goes to the image of the class of `P.point a`;
 * the images of these maps cover the new glued curve and the new punctured domain;
+* the images in the new punctured domain are closed;
 * the images of `D` and of `T a` meet only at the image of the class of `P.point a`, and the
   images of two different trees are disjoint.
 
@@ -74,6 +75,8 @@ The API does not mention the order of the gluing:
   `range_attachTreesInlPunctured_inter_range_attachTreesInrPunctured`,
   `disjoint_range_attachTreesInrMap` and `disjoint_range_attachTreesInrPunctured`: where the
   images meet.
+* `isClosed_range_attachTreesInlPunctured`, `isClosed_range_attachTreesInrPunctured`: the images
+  in the new punctured domain are closed.
 
 All names above are in the namespace `SymplecticGeometry.Floer.TrajectoryDomain`.
 
@@ -759,6 +762,34 @@ theorem disjoint_range_attachTreesInrPunctured {a b : Fin n} (hab : a ≠ b) :
       (range (D.attachTreesInrPunctured P T b)) := by
   rw [range_attachTreesInrPunctured, range_attachTreesInrPunctured]
   exact (D.disjoint_range_attachTreesInrMap P T hab).preimage _
+
+/-! ### The images are closed -/
+
+/-- The image of the punctured domain of `D` in that of the attached domain is the preimage of
+the image of its glued curve. -/
+theorem range_attachTreesInlPunctured :
+    range (D.attachTreesInlPunctured P T) = Subtype.val ⁻¹' range (D.attachTreesInlMap P T) := by
+  ext ⟨x, hx⟩
+  refine ⟨fun ⟨y, hy⟩ ↦ ⟨y, (D.coe_attachTreesInlPunctured P T y).symm.trans
+    (congrArg Subtype.val hy)⟩, fun ⟨y, hy⟩ ↦ ?_⟩
+  subst hy
+  exact ⟨⟨y, (D.attachTreesInlMap_mem_punctured_iff P T).1 hx⟩,
+    Subtype.ext (D.coe_attachTreesInlPunctured P T _)⟩
+
+/-- The image of the punctured domain of `D` is closed in that of the attached domain. -/
+theorem isClosed_range_attachTreesInlPunctured :
+    IsClosed (range (D.attachTreesInlPunctured P T)) := by
+  rw [range_attachTreesInlPunctured]
+  exact ((isCompact_range (D.continuous_attachTreesInlMap P T)).isClosed).preimage
+    continuous_subtypeVal
+
+/-- The image of the glued curve of `T a` is closed in the punctured domain of the attached
+domain. -/
+theorem isClosed_range_attachTreesInrPunctured (a : Fin n) :
+    IsClosed (range (D.attachTreesInrPunctured P T a)) := by
+  rw [range_attachTreesInrPunctured]
+  exact ((isCompact_range (D.continuous_attachTreesInrMap P T a)).isClosed).preimage
+    continuous_subtypeVal
 
 end TrajectoryDomain
 
