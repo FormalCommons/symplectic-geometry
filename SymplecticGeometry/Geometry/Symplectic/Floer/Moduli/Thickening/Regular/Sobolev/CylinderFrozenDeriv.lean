@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderFrozenTerm
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.LinearMap
-import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Pullback
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 
 /-!
@@ -22,8 +21,8 @@ thickened Floer operator adds to the Floer operator of the flow line the term
 `ThickeningDatum.cylinderPerturbation` and `J_x` is the structure of `x.flowLine i` at `z.1`
 (`TrajectoryDomain.cylinderOperatorOfTerms`). The perturbation terms depend on the map only
 through its value at the point, and on the vectors `e` of the obstruction spaces linearly. Freezing
-the point, the term is a vector field on `M`; at `x` it does not vanish, so its derivative along a
-variation of `x` is a covariant one. This file computes it:
+the point, the term is a vector field on `M`; at `x` it need not vanish, so its derivative along a
+variation of `x` is a covariant one, which depends on the connection. This file computes it:
 
 * `SymplecticGeometry.Floer.ThickenedTrajectory.cylinderFrozenField`: the vector field
   `y ↦ P_e y (1, 0) + J_x y (P_e y (0, 1))` on `M`, `P_e y` the sum of the perturbation terms of
@@ -34,15 +33,12 @@ variation of `x` is a covariant one. This file computes it:
   `TauCeti.SmoothAlmostComplexStructure.contMDiff_apply`;
 * `ThickenedTrajectory.cylinderFrozenDeriv`: the covariant derivative, for a connection `cov`, of
   the field at the vectors `x.e` at the point `x.u (x.domain.cylinderPoint i z)`;
-* `ThickenedTrajectory.alongCurve_cylinderFrozenField`: along any curve `γ` in `M` and curve `c`
-  of vectors, the covariant derivative of `r ↦ (field for c r) (γ r)` is the covariant derivative
-  of the field for `c t` in the direction of the velocity of `γ`, plus the field for `deriv c t`.
-  This is the product rule `CovariantDerivative.alongCurve_apply_apply_of_finiteDimensional`
-  followed by Tau Ceti's `CovariantDerivative.alongCurve_pullback`;
 * `ThickenedTrajectory.alongCurve_cylinderFrozen_variation`: along a variation `v` of `x`, the
   covariant derivative at `τ = 0` of `P_τ (1, 0) + J_x (P_τ (0, 1))`, `P_τ` the sum of the
   perturbation terms of the vectors `v.e τ α` at the map `v.u τ`, is `cylinderFrozenDeriv`
-  applied to `v.cylinderVariation i z`, plus the field for `deriv v.e 0` at the point of `x.u`.
+  applied to `v.cylinderVariation i z`, plus the field for `deriv v.e 0` at the point of `x.u`,
+  by the product rule `CovariantDerivative.alongCurve_linearMap_apply_apply` for the linear
+  family of fields `x.cylinderFrozenField i z`.
 
 This is the part of the comparison of the thickened linearization on a cylinder with Tau Ceti's
 `TauCeti.SmoothTwoForm.floerLinearization` that comes from the perturbation terms of the data.
@@ -109,6 +105,7 @@ def cylinderFrozenField : (∀ α : A, α.val.2.E) →ₗ[ℝ] ∀ y : M, Tangen
       LinearMap.smul_apply, map_smul, smul_add, RingHom.id_apply]
 
 /-- The value of the frozen perturbation field on a cylinder at a point `y` of `M`. -/
+@[simp]
 theorem cylinderFrozenField_apply (e : ∀ α : A, α.val.2.E) (y : M) :
     x.cylinderFrozenField i z e y =
       (∑ α : A, α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) (e α) (x.φ α)
@@ -155,34 +152,6 @@ theorem cylinderFrozenDeriv_def (cov : CovariantDerivative I E (fun y : M ↦ Ta
       cov (x.cylinderFrozenField i z x.e) (x.u (x.domain.cylinderPoint i z)) :=
   (rfl)
 
-/-- **The frozen perturbation field along a curve.** Along a curve `γ` in `M` differentiable at
-`t` and a curve `c` of vectors of the obstruction spaces differentiable at `t`, the covariant
-derivative at `t` of `r ↦ x.cylinderFrozenField i z (c r) (γ r)` is the covariant derivative of
-the field for `c t` at `γ t` in the direction of the velocity of `γ`, plus the field for
-`deriv c t` at `γ t`. -/
-theorem alongCurve_cylinderFrozenField
-    (cov : CovariantDerivative I E (fun y : M ↦ TangentSpace I y)) {γ : ℝ → M}
-    {c : ℝ → ∀ α : A, α.val.2.E} {t : ℝ} (hγ : MDifferentiableAt 𝓘(ℝ) I γ t)
-    (hc : DifferentiableAt ℝ c t) :
-    CovariantDerivative.alongCurve cov γ (fun r ↦ x.cylinderFrozenField i z (c r) (γ r)) t =
-      cov (x.cylinderFrozenField i z (c t)) (γ t) (Manifold.curveVelocity I γ t) +
-        x.cylinderFrozenField i z (deriv c t) (γ t) := by
-  let Φ : ∀ r, (∀ α : A, α.val.2.E) →L[ℝ] TangentSpace I (γ r) := fun r ↦
-    LinearMap.toContinuousLinearMap
-      ((LinearMap.proj (φ := fun y : M ↦ TangentSpace I y) (γ r)) ∘ₗ x.cylinderFrozenField i z)
-  have hΦ (r : ℝ) (e : ∀ α : A, α.val.2.E) : Φ r e = x.cylinderFrozenField i z e (γ r) := by
-    simp only [Φ, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_comp, Function.comp_apply,
-      LinearMap.coe_proj, Function.eval]
-  have hfield (e : ∀ α : A, α.val.2.E) : MDifferentiableAt 𝓘(ℝ) (I.prod 𝓘(ℝ, E))
-      (fun r ↦ TotalSpace.mk' E (γ r) (x.cylinderFrozenField i z e (γ r))) t :=
-    (x.mdifferentiableAt_cylinderFrozenField i z e (γ t)).comp t hγ
-  have h := CovariantDerivative.alongCurve_apply_apply_of_finiteDimensional cov γ Φ c
-    (fun e ↦ (Manifold.differentiableAt_sectionCoord_iff _ _ hγ
-      (FiberBundle.mem_baseSet_trivializationAt' (γ t))).2 (hfield e)) hc
-  simp only [hΦ] at h
-  rw [h, CovariantDerivative.alongCurve_pullback cov γ (x.cylinderFrozenField i z (c t))
-    (Manifold.hasMFDerivAt_curveVelocity hγ) (x.mdifferentiableAt_cylinderFrozenField i z _ _)]
-
 variable {x}
 
 /-- **The derivative of the frozen perturbation term on a cylinder along a variation.** Let `v`
@@ -213,7 +182,8 @@ theorem alongCurve_cylinderFrozen_variation (i : Fin (x.domain.length + 1)) (z :
     funext τ
     simp only [cylinderFrozenField_apply, ThickeningDatum.cylinderPerturbation_eq_const _ _ _ _
       (v.u τ)]
-  rw [hfun, x.alongCurve_cylinderFrozenField i z cov
+  rw [hfun, CovariantDerivative.alongCurve_linearMap_apply_apply cov (x.cylinderFrozenField i z)
+    (fun e ↦ x.mdifferentiableAt_cylinderFrozenField i z e _)
     ((v.contMDiff_u_apply (x.domain.cylinderPoint i z) 0).mdifferentiableAt (by simp))
     ((v.contDiff_e.differentiable (by simp)) 0), cylinderFrozenDeriv_def,
     Variation.cylinderVariation_apply, v.e_zero, v.u_zero]
