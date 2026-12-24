@@ -99,7 +99,7 @@ and the carrier vertex map sends every vertex of `t` into that carrier.
   Chapter 2 (subdivisions of simplicial complexes).
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], §8.7 (subdivisions of cells, in the proof of
-  Lemma 8.7.4).
+  Lemma 8.7.7 (numbered as in arXiv:1309.2370v6)).
 -/
 
 public section
