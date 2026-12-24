@@ -19,6 +19,7 @@ import TauCeti.Analysis.Normed.Group.Basic
 import TauCeti.Analysis.Calculus.FDeriv.RestrictScalars
 import TauCeti.Analysis.Calculus.IntervalIntegral.Inverse
 import TauCeti.Analysis.Calculus.InverseFunctionTheorem.DomRestrict
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Radial potential forms on `ℂⁿ ∖ 0`
@@ -523,7 +524,7 @@ private theorem isLocalDiffeomorph_radialMapShell :
     (fun w hw ↦ (contDiffAt_radialScale hs hh ⟨w, hw⟩).contMDiffAt.contMDiffWithinAt)
     (puncturedSpace (ι → ℂ)).isOpen z.property
     BoundarylessManifold.isInteriorPoint (by simp)
-    (by rw [mfderiv_eq_fderiv]; exact injective_fderiv_radialScale hs hh hd hz) rfl
+    (by rw [mfderiv_eq_fderiv']; exact injective_fderiv_radialScale hs hh hd hz) rfl
 
 private theorem bijective_radialMapShell :
     Function.Bijective (radialMapShell (ι := ι) hs hh hd) := by
