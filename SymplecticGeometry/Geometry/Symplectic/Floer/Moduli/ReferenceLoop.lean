@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import SymplecticGeometry.Topology.Homotopy.ZerothHomotopy
 public import TauCeti.Geometry.Manifold.Instances.AddCircle
 public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder
@@ -100,12 +101,12 @@ structure ReferenceLoops (ω : SmoothTwoForm I M)
   frame_zero (c : ZerothHomotopy C(AddCircle (1 : ℝ), M)) (v) : frame c 0 v = frame c 1 v
   /-- On a class that contains a constant loop, the reference loop is constant. -/
   point_apply_eq_of_const (c : ZerothHomotopy C(AddCircle (1 : ℝ), M))
-    (hc : ∃ m : M, ZerothHomotopy.mk (ContinuousMap.const _ m) = c) (t : AddCircle (1 : ℝ)) :
+    (hc : c.ContainsConst) (t : AddCircle (1 : ℝ)) :
     point c t = point c 0
   /-- On a class that contains a constant loop, the frame along the reference loop is
   constant. -/
   frame_apply_eq_of_const (c : ZerothHomotopy C(AddCircle (1 : ℝ), M))
-    (hc : ∃ m : M, ZerothHomotopy.mk (ContinuousMap.const _ m) = c) (t : unitInterval) (v) :
+    (hc : c.ContainsConst) (t : unitInterval) (v) :
     frame c t v = frame c 0 v
 
 namespace ReferenceLoops
@@ -121,7 +122,7 @@ theorem contMDiff_point_coe (R : ReferenceLoops I ω)
 /-- On a class `c` that contains a constant loop, the reference loop of `c` is the constant loop at
 its value at `0`. -/
 theorem point_eq_const (R : ReferenceLoops I ω) {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)}
-    (hc : ∃ m : M, ZerothHomotopy.mk (ContinuousMap.const _ m) = c) :
+    (hc : c.ContainsConst) :
     R.point c = ContinuousMap.const _ (R.point c 0) :=
   ContinuousMap.ext (R.point_apply_eq_of_const c hc)
 
@@ -138,15 +139,15 @@ private theorem exists_loop_frame (hω : ω.IsNondegenerate)
       ZerothHomotopy.mk γ = c ∧ ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) γ ∧
       IsSymplecticFrame ω (imInnerSymplecticForm (EuclideanSpace ℂ (Fin (finrank ℝ E / 2))))
         (fun t : unitInterval ↦ γ (t : ℝ)) φ ∧ (∀ v, φ 0 v = φ 1 v) ∧
-      ((∃ m : M, ZerothHomotopy.mk (ContinuousMap.const _ m) = c) →
+      (c.ContainsConst →
         (∀ t, γ t = γ 0) ∧ ∀ t v, φ t v = φ 0 v) := by
   refine ZerothHomotopy.rec (fun f ↦ ?_) c
   -- The model `ℂⁿ` has the real dimension of `M`.
   have hW : finrank ℝ (EuclideanSpace ℂ (Fin (finrank ℝ E / 2))) = finrank ℝ E :=
     (finrank_real_of_complex _).trans (hω.two_mul_finrank_euclideanSpace (f 0)).symm
-  by_cases hc : ∃ m : M, ZerothHomotopy.mk (ContinuousMap.const _ m) = ZerothHomotopy.mk f
+  by_cases hc : (ZerothHomotopy.mk f).ContainsConst
   · -- The constant loop, with a constant frame.
-    obtain ⟨m, hm⟩ := hc
+    obtain ⟨m, hm⟩ := ZerothHomotopy.containsConst_iff.1 hc
     obtain ⟨φ, hφ, -⟩ := hω.exists_isSymplecticFrame_loop
       (ω₀ := imInnerSymplecticForm (EuclideanSpace ℂ (Fin (finrank ℝ E / 2)))) hW
       (f := fun _ : unitInterval ↦ m) continuous_const rfl
