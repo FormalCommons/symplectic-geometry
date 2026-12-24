@@ -31,8 +31,9 @@ structure:
   (`Variation.deriv_toEndomorphism_J_flowLine`), `L₀` is the differential at `z` of `x.u` on the
   sphere plus the regular terms of `x` (`ThickenedTrajectory.sphereDiffRegTerms`), and `j` is the
   structure of the sphere at `z`;
-* `Floer.ThickenedTrajectory.Variation.isComplexAntilinear_smul_flowStructureDeriv_comp`: that
-  term is complex antilinear from `j` to the structure of `x` at `q`, since `J̇` anticommutes with
+* `Floer.ThickenedTrajectory.isComplexAntilinear_smul_flowStructureDeriv_comp`: that term, for
+  any direction of the starting points, is complex antilinear from `j` to the structure of `x` at
+  `q`, since `J̇` anticommutes with
   that structure (`JHSimplex.flowStructureDeriv_comp_toEndomorphism`) and `L₀` is complex linear
   (`ThickenedTrajectory.isComplexLinear_sphereDiffRegTerms`), its antilinear part being the
   thickened operator of `x`, which vanishes (`ThickenedTrajectory.sphereOperator_self`);
@@ -198,6 +199,47 @@ theorem contMDiff_smul_flowStructureDeriv_comp_tangentBundle (ċ : Fin n → ℝ
   -- definition.
   rfl
 
+/-- **The term from the motion of the structure is antilinear.** For a direction `ċ` of the
+starting points, the term `½ • (J̇ ∘L L₀ ∘L j)`, with
+`J̇ = σ.flowStructureDeriv s₀ q (x.flowLine i 0) ċ` as in
+`contMDiff_smul_flowStructureDeriv_comp_tangentBundle`, is complex antilinear from the structure
+`j` of the sphere at `z` to the structure of the flow line of `x` at the point of attachment, at
+`q = x.u (x.domain.spherePoint ha z)`. Along a variation `v`, with `ċ = deriv v.c 0 i`, it is the
+term of `Variation.sphereLinearization_eq_sectionDeriv_add`. -/
+theorem isComplexAntilinear_smul_flowStructureDeriv_comp (ċ : Fin n → ℝ) (z : OnePoint ℂ) :
+    IsComplexAntilinear
+      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z :
+        TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z)
+      ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).toEndomorphism
+          (x.u (x.domain.spherePoint ha z)) :
+        TangentSpace I (x.u (x.domain.spherePoint ha z)) →ₗ[ℝ]
+          TangentSpace I (x.u (x.domain.spherePoint ha z)))
+      ((2⁻¹ : ℝ) • (σ.flowStructureDeriv (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
+            (x.u (x.domain.spherePoint ha z)) (x.flowLine (x.domain.attachedIndex a) 0) ċ ∘L
+          x.sphereDiffRegTerms w ha z ∘L
+          (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism
+            z)).toLinearMap := by
+  set i := x.domain.attachedIndex a
+  set s₀ := (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
+  set q₀ := x.u (x.domain.spherePoint ha z)
+  set J := (σ.J ((x.flowLine i).curve s₀)).toEndomorphism q₀
+  set K : TangentSpace I q₀ →L[ℝ] TangentSpace I q₀ :=
+    σ.flowStructureDeriv s₀ q₀ (x.flowLine i 0) ċ
+  -- `K` anticommutes with `J`, since the flow line through `x.flowLine i 0` is `x.flowLine i`.
+  have hKJ : K ∘L J = -(J ∘L K) := by
+    have h := σ.flowStructureDeriv_comp_toEndomorphism s₀ q₀
+      ((x.flowLine i).apply_mem_orderPolytope 0) ċ
+    rwa [SimplexFlowLine.through_apply_zero_self] at h
+  -- `flowStructureDeriv` is typed on the model `E` rather than on `TangentSpace I q₀`, so
+  -- evaluating `hKJ` at a vector gives the antilinearity of `K` on the tangent space.
+  have hK : IsComplexAntilinear (J : TangentSpace I q₀ →ₗ[ℝ] TangentSpace I q₀)
+      (J : TangentSpace I q₀ →ₗ[ℝ] TangentSpace I q₀)
+      (K : TangentSpace I q₀ →ₗ[ℝ] TangentSpace I q₀) :=
+    isComplexAntilinear_of_apply fun y ↦ congrArg (fun T ↦ T y) hKJ
+  exact (hK.comp_isComplexLinear ((x.isComplexLinear_sphereDiffRegTerms w ha z).comp
+    (isComplexLinear_of_apply fun _ ↦ rfl))).smul (2⁻¹ : ℝ)
+
 namespace Variation
 
 variable {x} (v : x.Variation)
@@ -277,45 +319,6 @@ theorem sphereLinearization_eq_sectionDeriv_add (z : OnePoint ℂ) :
     rfl
   · rw [sphereOperator_def, TrajectoryDomain.sphereOperatorOfTerms_eq_smul, id]
   · rw [TrajectoryDomain.sphereOperatorOfTerms_eq_smul, id, v.flowLine_zero]
-
-/-- **The motion of the structure contributes an antilinear term.** The term
-`½ • (J̇ ∘L L₀ ∘L j)` of `sphereLinearization_eq_sectionDeriv_add` is complex antilinear from the
-structure `j` of the sphere at `z` to the structure of the flow line of `x` at the point of
-attachment, at `q = x.u (x.domain.spherePoint ha z)`. -/
-theorem isComplexAntilinear_smul_flowStructureDeriv_comp (z : OnePoint ℂ) :
-    IsComplexAntilinear
-      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z :
-        TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z)
-      ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
-        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).toEndomorphism
-          (x.u (x.domain.spherePoint ha z)) :
-        TangentSpace I (x.u (x.domain.spherePoint ha z)) →ₗ[ℝ]
-          TangentSpace I (x.u (x.domain.spherePoint ha z)))
-      ((2⁻¹ : ℝ) • (σ.flowStructureDeriv (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
-            (x.u (x.domain.spherePoint ha z)) (x.flowLine (x.domain.attachedIndex a) 0)
-            (deriv v.c 0 (x.domain.attachedIndex a)) ∘L x.sphereDiffRegTerms w ha z ∘L
-          (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism
-            z)).toLinearMap := by
-  set i := x.domain.attachedIndex a
-  set s₀ := (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
-  set q₀ := x.u (x.domain.spherePoint ha z)
-  set J := (σ.J ((x.flowLine i).curve s₀)).toEndomorphism q₀
-  set K : TangentSpace I q₀ →L[ℝ] TangentSpace I q₀ :=
-    σ.flowStructureDeriv s₀ q₀ (x.flowLine i 0) (deriv v.c 0 i)
-  -- `K` anticommutes with `J`.
-  have hKJ : K ∘L J = -(J ∘L K) := by
-    have h := σ.flowStructureDeriv_comp_toEndomorphism s₀ q₀ (v.mem_orderPolytope 0 i)
-      (deriv v.c 0 i)
-    rw [← v.flowLine_def, v.flowLine_zero, show v.c 0 i = x.flowLine i 0 by rw [v.c_zero]] at h
-    exact h
-  -- `flowStructureDeriv` is typed on the model `E` rather than on `TangentSpace I q₀`, so
-  -- evaluating `hKJ` at a vector gives the antilinearity of `K` on the tangent space.
-  have hK : IsComplexAntilinear (J : TangentSpace I q₀ →ₗ[ℝ] TangentSpace I q₀)
-      (J : TangentSpace I q₀ →ₗ[ℝ] TangentSpace I q₀)
-      (K : TangentSpace I q₀ →ₗ[ℝ] TangentSpace I q₀) :=
-    isComplexAntilinear_of_apply fun y ↦ congrArg (fun T ↦ T y) hKJ
-  exact (hK.comp_isComplexLinear ((x.isComplexLinear_sphereDiffRegTerms w ha z).comp
-    (isComplexLinear_of_apply fun _ ↦ rfl))).smul (2⁻¹ : ℝ)
 
 end Variation
 
