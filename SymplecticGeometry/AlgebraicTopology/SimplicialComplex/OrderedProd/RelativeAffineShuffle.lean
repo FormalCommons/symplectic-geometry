@@ -41,7 +41,7 @@ and its elementwise form
 `TauCeti.relativeAffineSingularChainMap_comp_ofSubsetPreimageValIso_inv_f_quotientMk`.
 On the chains of the spaces, the shuffle map of the pairs followed by the change of coefficients
 along the unitor is Tau Ceti's cross product `TauCeti.singularCrossProduct` followed by the
-quotient map (`TopCat.singularChainComplexπOfSubset_tensorHom_shufflePair_leftUnitor`). What
+quotient map (`TopCat.singularRelπ_tensorHom_singularRelπ_shufflePair_leftUnitor`). What
 remains is the absolute statement for the polyhedra `|M|` and `|M'|`
 (`TauCeti.OrderedSimplicialChain.singularCrossProduct_affineSingularChainMapOn`), which follows
 from that for `|K|` and `|K'|` by the naturality of the cross product,
@@ -214,14 +214,12 @@ theorem singularCrossProduct_affineSingularChainMapOn
 /-- On the chains of the polyhedra of `M` and `M'`, the shuffle map of the pairs followed by the
 unitor on coefficients and by `orderedProdLexPolyhedronPairIso` is the cross product, carried to
 the polyhedron of the staircase product, followed by the quotient map of its pair. -/
-private theorem singularChainComplexπOfSubset_tensorHom_shufflePair_comp
+private theorem singularRelπ_tensorHom_singularRelπ_shufflePair_comp
     (hprod : (K.orderedProd K').faces.Finite) (h : L ≤ M) (h' : L' ≤ M') :
-    (TopPair.singularChainComplexπOfSubset (ModuleCat.of k k)
-        (Subtype.val ⁻¹' realizationPolyhedron K L :
-          Set (TopCat.of (realizationPolyhedron K M))) ⊗ₘ
-      TopPair.singularChainComplexπOfSubset (ModuleCat.of k k)
-        (Subtype.val ⁻¹' realizationPolyhedron K' L' :
-          Set (TopCat.of (realizationPolyhedron K' M')))) ≫
+    (TopPair.singularRelπ k (TopPair.ofSubset (Subtype.val ⁻¹' realizationPolyhedron K L :
+          Set (TopCat.of (realizationPolyhedron K M)))) ⊗ₘ
+      TopPair.singularRelπ k (TopPair.ofSubset (Subtype.val ⁻¹' realizationPolyhedron K' L' :
+          Set (TopCat.of (realizationPolyhedron K' M'))))) ≫
       TopCat.shufflePair (TopCat.of (realizationPolyhedron K M))
           (TopCat.of (realizationPolyhedron K' M'))
           (Subtype.val ⁻¹' realizationPolyhedron K L) (Subtype.val ⁻¹' realizationPolyhedron K' L')
@@ -234,13 +232,9 @@ private theorem singularChainComplexπOfSubset_tensorHom_shufflePair_comp
           (TopCat.of (realizationPolyhedron K' M')) ≫
         (singularChains k).map
           (TopPair.Hom.fst (K.orderedProdLexPolyhedronPairIso K' hprod h h').hom)) ≫
-        TopPair.singularChainComplexπFst (ModuleCat.of k k) _ := by
-  rw [TopCat.singularChainComplexπOfSubset_tensorHom_shufflePair_leftUnitor_assoc]
-  refine (congrArg (_ ≫ ·) (TopPair.singularChainComplexπFst_pair_naturality
-    (ModuleCat.of k k) (K.orderedProdLexPolyhedronPairIso K' hprod h h').hom).symm).trans ?_
-  -- the two sides differ by associativity, and by `(singularChains k).map` against
-  -- `SSet.chainComplexMap`, which agree by unfolding
-  exact (Category.assoc _ _ _).symm
+        TopPair.singularRelπ k _ := by
+  rw [TopCat.singularRelπ_tensorHom_singularRelπ_shufflePair_leftUnitor_assoc,
+    ← TopPair.singularRelπ_naturality, Category.assoc]
 
 /-- **The shuffle map of pairs on relative affine chains.** Let `x` be a relative ordered `p`-chain
 of `(M, L)` and `y` a relative ordered `q`-chain of `(M', L')`, with `L ≤ M` and `L' ≤ M'`. Their
@@ -284,13 +278,17 @@ theorem shufflePair_relativeAffineSingularChainMap (hprod : (K.orderedProd K').f
   -- the chain modules of the pairs are those of `TopPair.singularChainComplexπOfSubset` only up
   -- to unfolding, so `rw` does not see the pure tensor
   erw [← HomologicalComplex.ι_tensorHom_apply]
+  have hc := singularRelπ_tensorHom_singularRelπ_shufflePair_comp (k := k) hprod h h'
+  -- `TopPair.singularRelπ` is not unfolded outside Tau Ceti's file, so the quotient maps of `hc`
+  -- are first written as those of the goal
+  simp only [TopPair.singularRelπ_eq] at hc
   -- the composite applied to the summand is the composite of the maps applied in turn
   refine (congrArg (fun φ ↦ (φ.f (p + q)).hom ((HomologicalComplex.ιTensorObj
     ((singularChains k).obj (TopCat.of (realizationPolyhedron K M)))
     ((singularChains k).obj (TopCat.of (realizationPolyhedron K' M'))) p q (p + q) rfl).hom
     (((affineSingularChainMapOn K k M).f p).hom x ⊗ₜ[k]
       ((affineSingularChainMapOn K' k M').f q).hom y)))
-    (singularChainComplexπOfSubset_tensorHom_shufflePair_comp hprod h h')).trans ?_
+    hc).trans ?_
   exact congrArg ((((K.orderedProdLex K').realizationPolyhedronPair
     (orderedProdLex_sup_orderedProdLex_le h h')).singularChainComplexπ (ModuleCat.of k k)).f
       (p + q)).hom (singularCrossProduct_affineSingularChainMapOn hprod h h' x y)

@@ -58,8 +58,8 @@ too, so its linearization is its covariant derivative for `cov`
 derivative of the frozen perturbation terms (`alongCurve_cylinderFrozen_variation`). The
 differentiability that these splittings ask for comes from Tau Ceti's
 `TauCeti.SmoothTwoForm.mdifferentiableAt_floerOperator`, from
-`CovariantDerivative.differentiableAt_sectionCoord_linearMap_apply_apply` for the frozen
-perturbation terms, and from `Variation.hasDerivAt_trivializationAt_cylinderMarkTerms`.
+`differentiableAt_sectionCoord_cylinderFrozen_variation` for the frozen perturbation terms, and
+from `Variation.hasDerivAt_trivializationAt_cylinderMarkTerms`.
 
 ## References
 
@@ -203,21 +203,6 @@ private theorem floerPart_spec
     (FiberBundle.mem_baseSet_trivializationAt' _), ?_⟩
   rw [ω.alongCurve_floerOperator cov htor _ _ _ hu hJ hKs hKt, hξ, v.u_zero]
 
-/-- The frozen perturbation part has a differentiable coordinate reading at `0`. -/
-private theorem differentiableAt_sectionCoord_frozenPart :
-    DifferentiableAt ℝ (sectionCoord ℝ (F := E) (fun τ ↦ v.u τ (x.domain.cylinderPoint i z))
-      (v.frozenPart i z) (v.u 0 (x.domain.cylinderPoint i z))) 0 := by
-  have h : v.frozenPart i z =
-      fun τ ↦ x.cylinderFrozenField i z (v.e τ) (v.u τ (x.domain.cylinderPoint i z)) := by
-    funext τ
-    simp only [frozenPart, cylinderFrozenField_apply,
-      ThickeningDatum.cylinderPerturbation_eq_const _ _ _ _ (v.u τ)]
-  rw [h]
-  exact CovariantDerivative.differentiableAt_sectionCoord_linearMap_apply_apply _
-    (fun e ↦ x.mdifferentiableAt_cylinderFrozenField i z e _)
-    ((v.contMDiff_u_apply (x.domain.cylinderPoint i z)).mdifferentiableAt (by simp))
-    ((v.contDiff_e.differentiable (by simp)) 0)
-
 /-- The covariant derivative of the frozen perturbation part
 (`alongCurve_cylinderFrozen_variation`). -/
 private theorem alongCurve_frozenPart
@@ -289,7 +274,9 @@ theorem cylinderLinearization_eq_floerLinearization_add (v : x.Variation)
     ((mdifferentiableAt_totalSpace_iff _ _).1
       ((differentiableAt_sectionCoord_iff γ V hγ hbase).1 hV)).2
   have hFlc := (v.floerPart_spec i z cov htor).1
-  have hPc := v.differentiableAt_sectionCoord_frozenPart i z
+  have hPc : DifferentiableAt ℝ (sectionCoord ℝ (F := E) γ (v.frozenPart i z) (γ 0)) 0 := by
+    unfold Variation.frozenPart
+    exact differentiableAt_sectionCoord_cylinderFrozen_variation i z v
   have hFPc : DifferentiableAt ℝ (sectionCoord ℝ (F := E) γ
       (fun τ ↦ v.floerPart i z τ + v.frozenPart i z τ) (γ 0)) 0 := by
     rw [sectionCoord_fun_add]
