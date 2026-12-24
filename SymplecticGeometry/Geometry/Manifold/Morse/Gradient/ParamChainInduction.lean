@@ -70,6 +70,16 @@ by the step.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.exists_eq_of_mem_paramChains_zero`: at box `0`,
   every chain through box `0` with box parameter in `[0, a]` whose entrance point has its stable
   reading in the base set is a value of the chart, broken ones included.
+* `SymplecticGeometry.BoxChainData.IsGluingTower.exists_eq_negGradientFlow_of_mem_paramChains`:
+  every chain near the broken chain, with small box parameters, has a partner among the values
+  of a chart of the induction: the chain with each entrance point into the boxes `1, …, k` and
+  the exit point before it moved along their orbit by a small time, and the box parameters
+  changed to match. It is proved by induction on the tower: the partner of the first `k + 1`
+  pieces, from the chart before the step, is carried through box `k + 1` by
+  `BoxChainData.IsSuccChart.exists_eq_negGradientFlow_snoc_of_snd_last_eq`, with the member
+  condition from `BoxChainData.IsGluingTower.exists_forall_mem_of_mem_paramChains` and the bound
+  on the exit coordinate from
+  `BoxChainData.HasChainExitGraphs.exists_mem_nhds_norm_sub_lt_of_le_exp`.
 
 ## Main definitions
 
@@ -790,7 +800,7 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
       rw [NegGradientBoxChart.read_eq_symm_add, map_zero, Submodule.coe_zero, zero_add]
     -- The bound on the box parameters, so that the moved parameters stay below `a₀`, `a'` and
     -- `exp (-T₀)`.
-    set C := min δ (min a₀ (min a' (Real.exp (-T₀)))) with hC
+    set C := min δ (min a₀ (min a' (Real.exp (-T₀))))
     have hC0 : 0 < C := lt_min hδ (lt_min ha₀ (lt_min ha' (Real.exp_pos _)))
     have hexp : 0 < Real.exp (2 * ε) := Real.exp_pos _
     have hδC : C / Real.exp (2 * ε) * Real.exp (2 * ε) = C := div_mul_cancel₀ _ hexp.ne'
@@ -866,7 +876,6 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
       hnext hc hμ
         (lt_of_lt_of_le (by simpa only [Fin.snoc_last] using hcδ (Fin.last _))
           (hδ'C.trans ((min_le_right _ _).trans (min_le_left _ _))))
-
         (by simpa only [Fin.snoc_last, Fin.val_last, Function.update_self] using
           (hcN (Fin.last _) (by simp)).2)
         hτ'a ((hτ' _).trans_le ((min_le_right _ _).trans (min_le_left _ _))) y hy v hvz hPv hend
@@ -895,7 +904,6 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
         | last =>
           simp only [Function.update_self, Fin.val_last, hk1 k le_rfl, htk (k + 1) (by omega),
             mul_assoc, ← Real.exp_add, sub_eq_add_neg, neg_zero, add_zero]
-
         | cast i =>
           simp only [Function.update_of_ne (Fin.castSucc_ne_last i), Fin.val_castSucc,
             hk1 i (by omega), hk1 (i + 1) (by omega)]
@@ -924,8 +932,6 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
           simp only [Function.update_of_ne (Fin.castSucc_ne_last i), Fin.val_castSucc,
             hk1 i (by omega), hk1 (i + 1) (by omega)]
     rw [hτeq, hpeq, heq]
-
-
 
 end IsGluingTower
 
@@ -964,7 +970,10 @@ enters box `0` there, its piece `j < n` leaves box `j` at `w j`, and its last pi
 `n` at the point read from `(0, v)`. By
 `BoxChainData.IsGluingTower.exists_forall_mem_of_mem_paramChains`, the member map of `P` sends
 into its set of members every chain of `D'` near the broken chain whose entrance point into box
-`0` has its stable reading in `S`. -/
+`0` has its stable reading in `S`, and by
+`BoxChainData.IsGluingTower.exists_eq_negGradientFlow_of_mem_paramChains`, such a chain with small
+box parameters, its entrance points and the exit points before them moved along their orbits by
+small times, is a value of `P`. -/
 theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n : ℕ)
     (hc : ∀ j ≤ n, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (j + 1)) = 0)
     (hnd : ∀ j < n, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1 + 1)))
