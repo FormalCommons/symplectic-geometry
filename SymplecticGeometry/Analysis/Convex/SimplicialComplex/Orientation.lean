@@ -585,7 +585,7 @@ private theorem existsUnique_realizationCell_convexHull_subset (h : L.IsSubdivis
 omit [LinearOrder K.vertices] [LinearOrder L.vertices] in
 /-- The other half of the matching, read on the cells of the vertex schemes: the convex hull of
 each cofacet of `τ` lies in that of a cofacet of `ρ`. -/
-private theorem exists_realizationCell_convexHull_subset (h : L.IsSubdivision K)
+private theorem exists_cofacet_realizationCell_convexHull_subset (h : L.IsSubdivision K)
     (hK : K.IsPure (n + 1))
     {τ : RealizationCell (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex)
       n}
@@ -669,7 +669,7 @@ theorem boundary_subdivisionChain_apply_of_convexHull_subset (h : L.IsSubdivisio
     rw [he] at htσ
     exact realizationCell_eq_of_convexHull_subset _ htσ htσ'
   · have hτt₀ := hτt t ht
-    obtain ⟨σ, hρσ', htσ⟩ := exists_realizationCell_convexHull_subset h hK hτρ hτt₀
+    obtain ⟨σ, hρσ', htσ⟩ := exists_cofacet_realizationCell_convexHull_subset h hK hτρ hτt₀
     have hσ : c σ * boundaryCell ℤ σ ρ * simplexSign ℝ (fun i => (τ.vertexEmbedding i : E))
         (fun i => (ρ.vertexEmbedding i : E)) ≠ 0 := by
       rwa [← hterm t σ hτt₀ hρσ' htσ]

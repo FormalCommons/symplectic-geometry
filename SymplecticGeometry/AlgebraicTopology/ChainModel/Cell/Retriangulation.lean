@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Basic
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ImageComplex
-public import SymplecticGeometry.Topology.PL.Triangulation.Basic
+public import SymplecticGeometry.Topology.PL.Triangulation.Retriangulation
 public import TauCeti.Analysis.Convex.SimplicialComplex.Restrict
 public import TauCeti.LinearAlgebra.ExtendByZero
 public import Mathlib.LinearAlgebra.Pi
