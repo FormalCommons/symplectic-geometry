@@ -776,6 +776,11 @@ theorem cylinder_dim_interval_eq_add_one {s t : X.Idx} (hdim : X.dim s = X.dim t
 theorem cylinder_dim_atZero (s : X.Idx) : X.cylinder.dim (atZero s : X.CylinderIdx) = X.dim s :=
   (rfl)
 
+/-- The stratum `s × {0}` of the cylinder has codimension one in the stratum `s × Δ¹`. -/
+theorem cylinder_dim_interval_eq_dim_atZero_add_one (s : X.Idx) :
+    X.cylinder.dim (interval s : X.CylinderIdx) = X.cylinder.dim (atZero s : X.CylinderIdx) + 1 :=
+  (rfl)
+
 /-- The stratum `σ × {1}` of the cylinder has dimension `σ.card - 1`. -/
 theorem cylinder_dim_atOne (σ : Face X.triangulation.K) :
     X.cylinder.dim (atOne σ : X.CylinderIdx) = σ.val.card - 1 :=

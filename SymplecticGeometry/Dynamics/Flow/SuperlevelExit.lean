@@ -44,7 +44,7 @@ hypothesis for the first, and along the orbits of the points moved by `φ` for t
 * `Flow.exitTime_preimage_Ici_eq_ofReal_iff`: the exit time is the time at which the orbit lies on
   the level.
 * `Flow.exitTime_preimage_Ici_apply_flow`: the exit time to the level that the orbit reaches at a
-  time `t ≥ 0` is `t`.
+  time `t` is `t` for `t ≥ 0`, and `0` for `t < 0`.
 * `Flow.continuousAt_exitTime_preimage_Ici`: the exit time is continuous at the points above the
   level.
 -/
@@ -94,9 +94,14 @@ theorem apply_flow_toReal_exitTime_preimage_Ici (hx : b ≤ f x)
 end Antitone
 
 /-- **The exit time to the level reached at a given time.** If `f` decreases strictly along the
-orbit of `x`, then for `t ≥ 0` the exit time of `x` from `{f (φ t x) ≤ f}` is `t`. -/
-theorem exitTime_preimage_Ici_apply_flow (hs : StrictAnti fun t ↦ f (φ t x)) {t : ℝ}
-    (ht : 0 ≤ t) : φ.exitTime (f ⁻¹' Ici (f (φ t x))) x = ENNReal.ofReal t := by
+orbit of `x`, then for every `t` the exit time of `x` from `{f (φ t x) ≤ f}` is `t` if `t ≥ 0`,
+and `0` otherwise: for `t < 0`, `x` lies below that level. -/
+theorem exitTime_preimage_Ici_apply_flow (hs : StrictAnti fun t ↦ f (φ t x)) (t : ℝ) :
+    φ.exitTime (f ⁻¹' Ici (f (φ t x))) x = ENNReal.ofReal t := by
+  rcases lt_or_ge t 0 with ht | ht
+  · rw [ENNReal.ofReal_of_nonpos ht.le]
+    refine exitTime_eq_zero_of_notMem fun hx ↦ (mem_Ici.1 (mem_preimage.1 hx)).not_gt ?_
+    simpa using hs ht
   refine le_antisymm (not_lt.1 fun hlt ↦ ?_) (ofReal_le_exitTime_preimage_Ici hs.antitone le_rfl)
   obtain ⟨r, -, htr, hr⟩ := ENNReal.lt_iff_exists_real_btwn.1 hlt
   have htr' : t < r := (ENNReal.ofReal_lt_ofReal_iff'.1 htr).1
@@ -117,7 +122,7 @@ theorem exitTime_preimage_Ici_eq_ofReal_iff (hf : Continuous f)
     rwa [h, ENNReal.toReal_ofReal ht] at this
   · -- the orbit meets the level `b ≠ f x`, so `φ` moves `x` and `f` decreases strictly along it
     subst h
-    exact exitTime_preimage_Ici_apply_flow (hstrict ⟨t, fun h' ↦ hx.ne' (by rw [h'])⟩) ht
+    exact exitTime_preimage_Ici_apply_flow (hstrict ⟨t, fun h' ↦ hx.ne' (by rw [h'])⟩) t
 
 /-- **Continuity of the exit time from a superlevel set.** If `f` is continuous and decreases
 strictly along the orbit of each point that `φ` moves, the exit time from `{b ≤ f}` is continuous,
