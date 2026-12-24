@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.FiberBundle.MapFiber
+public import SymplecticGeometry.Topology.FiberBundle.Pullback
 public import Mathlib.Topology.VectorBundle.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import SymplecticGeometry.Topology.FiberBundle.Basic
