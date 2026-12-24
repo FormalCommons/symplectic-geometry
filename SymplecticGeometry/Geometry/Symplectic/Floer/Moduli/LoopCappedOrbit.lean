@@ -488,7 +488,7 @@ end changeReference
 
 section toDiscCappedOrbit
 
-variable (hc : ∃ m : M, ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m) = c)
+variable (hc : c.ContainsConst)
 include hc
 
 /-- **Loop-capped solutions of a class of constant loops as disc-capped orbits.** If `c` contains
@@ -571,11 +571,8 @@ theorem toDiscCappedOrbit_bijective [PathConnectedSpace M] :
       (toDiscCappedOrbit hc : LoopCappedOrbit R H c → DiscCappedOrbit ω H) := by
   refine ⟨toDiscCappedOrbit_injective hc, fun ⟨x, q⟩ ↦ ?_⟩
   have hx : ZerothHomotopy.mk
-      (periodicSolutionLoop (Set.inclusion contractiblePeriodicSolutions_subset x)) = c := by
-    obtain ⟨m, hm⟩ := hc
-    rw [← hm]
-    exact (CylinderClass.nonempty_iff.1 (CylinderClass.nonempty_const_of_nullhomotopic m
-      (nullhomotopic_periodicSolutionLoop x))).symm
+      (periodicSolutionLoop (Set.inclusion contractiblePeriodicSolutions_subset x)) = c :=
+    (ZerothHomotopy.containsConst_mk_iff.2 (nullhomotopic_periodicSolutionLoop x)).eq hc
   obtain ⟨β, hβ⟩ :=
     (DiscClass.ofCylinderClass_bijective_of_pathConnectedSpace (m := R.point c 0)).2 q
   obtain ⟨β, rfl⟩ := (CylinderClass.ofEq (R.point_eq_const hc).symm).transLeft.surjective β
