@@ -39,7 +39,7 @@ an explicit term:
   `0`) of that difference is this term;
 * `Floer.ThickenedTrajectory.Variation.cylinderLinearization_eq_sectionLinearization_add`: the
   frozen family is differentiable at `0` in that trivialization
-  (`Floer.ThickenedTrajectory.Variation.differentiableAt_trivializationAt_cylinderOperatorOfTerms`),
+  (`Variation.differentiableAt_trivializationAt_cylinderOperatorOfTerms_regCylinderTerm`),
   so `x.cylinderLinearization w v i z` is its linearization plus this term.
 
 ## Proof
@@ -286,7 +286,8 @@ theorem cylinderLinearization_eq_sectionLinearization_add (i : Fin (x.domain.len
         (v.cylinderStructureTerm w i z) := by
   have hγ : ContinuousAt (fun τ ↦ v.u τ (x.domain.cylinderPoint i z)) 0 :=
     (v.contMDiff_u_apply (x.domain.cylinderPoint i z)).continuous.continuousAt
-  have hd := (v.differentiableAt_trivializationAt_cylinderOperatorOfTerms w i z).mdifferentiableAt
+  have hd := (v.differentiableAt_trivializationAt_cylinderOperatorOfTerms_regCylinderTerm w i z
+    ).mdifferentiableAt
   have hsub := (v.hasDerivAt_trivializationAt_cylinderOperator_sub w i z).differentiableAt
   rw [cylinderLinearization_def, ← v.sectionLinearization_cylinderOperator_sub w i z]
   -- The moving family is the frozen one plus the difference.
