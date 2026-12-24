@@ -200,8 +200,62 @@ private theorem regZeroSetSliceNormalOrientationIso_trans_hom_eq_aux
     · trace_state
       sorry
     congr 2
-    trace_state
-    sorry
+    -- the identifications of pullbacks of `o_(X_J^reg)` agree: both are canonical isomorphisms
+    -- between pullbacks along maps equal to `W_IK → X_J^reg`
+    have w₁ : TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)) ≫
+        TopCat.ofHom (ContinuousMap.inclusion (𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK)) ≫
+          TopCat.ofHom (𝒜.regLocusSliceFootprint hJK) =
+        (TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)) ≫
+          TopCat.ofHom (𝒜.regLocusSliceFootprintRestrict hIJ hJK)) ≫
+            TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hIJ)) := by
+      rw [Category.assoc, 𝒜.ofHom_regLocusSliceFootprintRestrict_comp_subtypeVal]
+    have w₂ : TopCat.ofHom (𝒜.regZeroSetSliceFootprintRestrict hIJ hJK) ≫
+        TopCat.ofHom (𝒜.regZeroSetSliceInclusion hIJ) ≫
+          TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hIJ)) =
+        (TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)) ≫
+          TopCat.ofHom (𝒜.regLocusSliceFootprintRestrict hIJ hJK)) ≫
+            TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hIJ)) := by
+      rw [← Category.assoc,
+        𝒜.ofHom_regZeroSetSliceFootprintRestrict_comp_regZeroSetSliceInclusion]
+    rw [← cancel_mono ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+      (f := TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)) ≫
+        TopCat.ofHom (𝒜.regLocusSliceFootprintRestrict hIJ hJK))
+      (g := TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hIJ))) rfl).hom.app _)]
+    simp only [Category.assoc]
+    rw [← TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp
+        (w := 𝒜.ofHom_regLocusSliceFootprintRestrict_comp_subtypeVal hIJ hJK) (w' := w₁),
+      ← TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (w := rfl) (w' := w₂)]
+    simp only [← Functor.map_comp_assoc, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
+    have hm₁ := (Category.assoc _ _ _).trans w₁
+    rw [TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (e := rfl) (e' := hm₁),
+      Iso.inv_hom_id_app_assoc]
+    have hm₂ : (TopCat.ofHom
+        (ContinuousMap.inclusion (𝒜.regZeroSetSlice_subset_regZeroSetSlice hIJ hJK)) ≫
+          TopCat.ofHom (𝒜.regZeroSetSliceFootprint hJK)) ≫
+            TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet J)) =
+        (TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)) ≫
+          TopCat.ofHom (𝒜.regLocusSliceFootprintRestrict hIJ hJK)) ≫
+            TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hIJ)) := by
+      rw [𝒜.ofHom_inclusion_comp_regZeroSetSliceFootprint hIJ hJK, Category.assoc,
+        𝒜.ofHom_subtypeVal_regZeroSetSlice_comp hIJ, w₂]
+    rw [TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp
+        (e := (𝒜.ofHom_inclusion_comp_regZeroSetSliceFootprint hIJ hJK).symm) (e' := hm₂),
+      Iso.inv_hom_id_app_assoc]
+    have w₃ : TopCat.ofHom
+        (ContinuousMap.inclusion (𝒜.regZeroSetSlice_subset_regZeroSetSlice hIJ hJK)) ≫
+          TopCat.ofHom (𝒜.regZeroSetSliceInclusion hJK) ≫
+            TopCat.ofHom (𝒜.regLocusSliceFootprint hJK) =
+        (TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)) ≫
+          TopCat.ofHom (𝒜.regLocusSliceFootprintRestrict hIJ hJK)) ≫
+            TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hIJ)) := by
+      rw [← Category.assoc, ← 𝒜.ofHom_regZeroSetSliceInclusion_comp_inclusion hIJ hJK,
+        Category.assoc, w₁]
+    rw [← TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp
+      (w := 𝒜.ofHom_regZeroSetSliceFootprint_comp hJK) (w' := w₃)]
+    simp only [← Functor.map_comp_assoc, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
+    rw [TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp
+        (e := (𝒜.ofHom_regZeroSetSliceInclusion_comp_inclusion hIJ hJK).symm) (e' := hm₁),
+      Iso.inv_hom_id_app_assoc]
   congr 2
   -- the identifications of pullbacks of `o_(X_I^reg)` agree: both are canonical isomorphisms
   -- between pullbacks along maps equal to `W_IK → X_I^reg`
