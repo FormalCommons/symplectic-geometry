@@ -27,6 +27,10 @@ a given compact set, which is `{0}` at an end with a box.
   with box parameters in `[0, a]`, the first box parameter `0` if the first box sits at the
   start, the last box parameter `0` if the last box sits at the end, and the unstable reading
   of the last exit point in a set `K`.
+* `SymplecticGeometry.BoxChainData.IsBrokenEndChainsChart`: a map from a cube to the chains of
+  the ends `BoxChainData.brokenEndChains` that is a chart with zeros put at the ends of its box
+  parameters, whose chains start in the unstable set of `xs` and end in the stable set of `ye`
+  where they are not broken, with the bounds on the cube that the chart of the induction needs.
 
 ## Main results
 
@@ -109,6 +113,35 @@ theorem mem_brokenEndChains_iff {n : ℕ} {G : Set (Chains M (n + 1))} {bs be : 
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable}
+
+variable (Γ) in
+/-- **A chart of the chains of the ends.** For a chart `P` through `n + 1` boxes with parameters
+in a set `S`, a set `K` of exit vectors of the last box, booleans `bs`, `be` with
+`n + 1 = bs.toNat + k + be.toNat`, and points `xs`, `ye`, a map `e` from the cube
+`[0, a] ^ k × (S × K)` to the chains of the ends `D.brokenEndChains G bs be a K` has this property
+when:
+* `a ≤ a₀`;
+* `K` lies in the closed ball of radius `D.r n`;
+* every chain of `D.brokenEndChains G bs be a K` starts in the unstable set of `xs` if `bs` is
+  false, and leaves the last box in the stable set of `ye` if `be` is false;
+* `e` is the chart `P` with zeros put at the ends of its box parameters
+  (`BoxChainData.IsPadEndsChart`).
+
+`BoxChainData.exists_homeomorph_brokenEndChains` returns a homeomorphism with this property, for
+`D` the data with the new fields `ρ₀`, `r` and `T` and `a₀` the size `b` of the cube of the
+induction. -/
+structure IsBrokenEndChainsChart {n : ℕ} {Y : Type*} {S : Set Y} {G : Set (Chains M (n + 1))}
+    (P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1)) {bs be : Bool} {k : ℕ}
+    (hk : n + 1 = bs.toNat + k + be.toNat) (a₀ : ℝ) {a : ℝ} {K : Set (D.B n).unstable}
+    (xs ye : M)
+    (e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
+      D.brokenEndChains G bs be a K) : Prop where
+  le_size : a ≤ a₀
+  subset_closedBall : K ⊆ closedBall 0 (D.r n)
+  ends : ∀ c ∈ D.brokenEndChains G bs be a K,
+    (bs = false → c.1 ∈ (negGradientFlow g hf).unstableSet xs) ∧
+    (be = false → (c.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).stableSet ye)
+  isPadEndsChart : D.IsPadEndsChart Γ P hk e
 
 variable {D} in
 /-- **The chains of the ends are the image of a face of the cube.** Let `P` be a chart of the
@@ -451,8 +484,11 @@ the last box in the stable set of `ye` if `be` is false, and there is a homeomor
 box parameters of `e (τ, s, v)`. At each break where such a parameter is positive, the piece of
 `e (τ, s, v)` is a piece of the box of box time `-Real.log` of it, along the disc of `Γ'`, and
 the parameter vanishes exactly when that piece is broken at the critical point of its box
-(`BoxChainData.IsPadEndsChart`). In particular the broken chain `P (0, ι y₀, v₀)`, with
-`v₀ = 0` if `be` and `v₀ = z₀` otherwise, is the value of `e` at `(0, ι y₀, v₀)`.
+(`BoxChainData.IsPadEndsChart`). The theorem returns these properties of `e`, with `a ≤ b`,
+`K ⊆ closedBall 0 (r' n)` and the ends of the chains above, as
+`BoxChainData.IsBrokenEndChainsChart` for the cube size `b`. In particular the broken chain
+`P (0, ι y₀, v₀)`, with `v₀ = 0` if `be` and `v₀ = z₀` otherwise, is the value of `e` at
+`(0, ι y₀, v₀)`.
 
 The partner of a value of `e` is unique: there are `ε > 0`, neighbourhoods `N j` of the
 entrance points `φ (T' j) (w (j - 1))` into the boxes `1 ≤ j ≤ n` and a neighbourhood `N₀` of
@@ -542,22 +578,18 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
         ((P (0, ι y, v)).2.2 0).1 = (D.B 0).read (y, 0) ∧
         (∀ j : Fin n, ((P (0, ι y, v)).2.2 j.castSucc).2 = w j) ∧
         ((P (0, ι y, v)).2.2 (Fin.last n)).2 = (D.B n).read (0, v)) ∧
-      0 < a ∧ a ≤ b ∧ IsCompact S ∧ IsCompact K ∧ K ⊆ closedBall 0 (r' n) ∧
-      (be = true → K = {0}) ∧
+      0 < a ∧ IsCompact S ∧ IsCompact K ∧ (be = true → K = {0}) ∧
       (be = false → ∃ (z₀ : (D.B n).unstable) (t ε : ℝ)
         (H : Submodule ℝ (LinearMap.ker ((D.B n).P : E →ₗ[ℝ] E))),
         (D.B n).read (0, z₀) = negGradientFlow g hf t (x n) ∧ 0 < ε ∧
         IsCompl (ℝ ∙ deriv (fun t ↦ (D.B n).unstableEquivKer
           ((D.B n).readUnstable (negGradientFlow g hf t ((D.B n).read (0, z₀))) - z₀)) 0) H ∧
         K = {v | (D.B n).unstableEquivKer (v - z₀) ∈ H} ∩ closedBall z₀ ε) ∧
-      (∀ c ∈ ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).brokenEndChains G bs
-          be a K,
-        (bs = false → c.1 ∈ (negGradientFlow g hf).unstableSet xs) ∧
-        (be = false → (c.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).stableSet ye)) ∧
       ∃ e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) ≃ₜ
           ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).brokenEndChains G bs
             be a K,
-        ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).IsPadEndsChart Γ' P hk e ∧
+        ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).IsBrokenEndChainsChart Γ' P
+          hk b xs ye e ∧
         ∃ ε > (0 : ℝ), ∃ N : ℕ → Set M,
           (∀ j < n, N (j + 1) ∈ 𝓝 (negGradientFlow g hf (T' (j + 1)) (w j))) ∧
           ∃ N₀ ∈ 𝓝 ((D.B 0).read (y₀, 0)), ∀ q q',
@@ -638,8 +670,9 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
       (hτ' _ (mem_univ _)).2.trans_lt ha'δ, (hτ' _ (mem_univ _)).2.trans ha'T, hv⟩
   refine ⟨min (D.ρ₀ 0) ρs, ρ₀', r', T', Γ', w, S₀, Y, inferInstance, S', ι, a, G, P, X,
     inferInstance, A, m, μ, γ, h, T₀, a', K, lt_min hρ₀ hρs, min_le_left _ _, ht, hS₀c, hy₀S₀,
-    hS₀t, hS₀f, hbr, ha', ha'a, hg.isParamChart.isCompact, hKc, hKr, hK0, hKz, fun c hc ↦ ?_,
-    e', he', ε, hε, N, hN, N₀, hN₀, fun q q' hq0 hqN t ht0 htn htk htε hPq ↦ ?_⟩
+    hS₀t, hS₀f, hbr, ha', hg.isParamChart.isCompact, hKc, hK0, hKz, e',
+    ⟨ha'a, hKr, fun c hc ↦ ?_, he'⟩, ε, hε, N, hN, N₀, hN₀,
+    fun q q' hq0 hqN t ht0 htn htk htε hPq ↦ ?_⟩
   · rw [himg] at hc
     obtain ⟨⟨τ, y, v⟩, ⟨hτ, -, -, hy, hv⟩, rfl⟩ := hc
     have hτa : τ ∈ univ.pi (fun _ : Fin (n + 1) ↦ Icc 0 a) :=

@@ -794,11 +794,10 @@ theorem eq_mk_of_pointTowardPoint_eq {v : C.V} {z : OnePoint ℂ}
     rw [pointTowardPoint_mk_self] at hx
     rw [hx]
   · -- Otherwise `z` is the flag point on `v` toward `w`.
-    obtain ⟨e, hs, he⟩ := exists_crosses_of_ne (C := C) (Ne.symm hw)
-    rw [pointTowardPoint_mk_of_ne C hw, flagPointToward_eq_flagPoint hs he] at hx
+    rw [pointTowardPoint_mk_of_ne C hw, ← flagPoint_dartToward (Ne.symm hw)] at hx
     refine absurd ?_ hz
     rw [flagPointSet_eq_range]
-    exact ⟨e, Sigma.ext ((serreGraph_src e).symm.trans hs) (heq_of_eq hx)⟩
+    exact ⟨_, Sigma.ext ((serreGraph_src _).symm.trans (src_dartToward _)) (heq_of_eq hx)⟩
 
 /-- The projection onto a component `v` is continuous: it is the identity on the sphere of `v`
 and constant on the sphere of every other component. -/
@@ -998,13 +997,6 @@ theorem pointToward_eq_flagPoint {v : C.V} {i : L} {e : (serreGraph C.data).E}
     exact SerreGraph.not_crosses_self _ e he
   rw [pointToward_of_fst_ne hne, flagPointToward_eq_flagPoint hv he]
 
-/-- A component other than that of the mark of `i` is the source of a branch on the path in the
-tree from it to the component of that mark. -/
-theorem exists_crosses_of_fst_ne {v : C.V} {i : L} (h : (C.marking.point i).1 ≠ v) :
-    ∃ e, (serreGraph C.data).src e = v ∧
-      (serreGraph C.data).Crosses v (C.marking.point i).1 e :=
-  exists_crosses_of_ne (Ne.symm h)
-
 /-- **The projection of a mark onto a component is characterized by the path in the tree.** The
 projection of the mark of `i` onto `v` is the flag point of a branch `e` out of `v` exactly when `e`
 lies on the path in the tree from `v` to the component of the mark. When the mark lies on `v`, both
@@ -1066,9 +1058,8 @@ theorem not_crosses_of_pointToward_ne_flagPoint {i : L} {e₀ e : (serreGraph C.
 /-- The flag point on a component `v` toward another component `x` is a special point of `v`. -/
 theorem flagPointToward_mem_specialPoints {v x : C.V} (hxv : x ≠ v) :
     C.flagPointToward v x ∈ C.marking.specialPoints v := by
-  obtain ⟨e, hv, he⟩ := exists_crosses_of_ne hxv.symm
-  rw [flagPointToward_eq_flagPoint hv he, Marking.mem_specialPoints_iff, flagPointSet_eq_range]
-  exact .inl ⟨e, Sigma.ext ((serreGraph_src e).symm.trans hv) (heq_of_eq rfl)⟩
+  rw [← flagPoint_dartToward hxv.symm, Marking.mem_specialPoints_iff, flagPointSet_eq_range]
+  exact .inl ⟨_, Sigma.ext ((serreGraph_src _).symm.trans (src_dartToward _)) (heq_of_eq rfl)⟩
 
 /-- The projection of a mark onto a component is a special point of that component. -/
 theorem pointToward_mem_specialPoints (v : C.V) (i : L) :
@@ -1113,13 +1104,13 @@ theorem pointToward_ne_of_isBetween {v : C.V} {i j : L} (hij : i ≠ j)
   by_cases hi : (C.marking.point i).1 = v <;> by_cases hj : (C.marking.point j).1 = v
   · rw [pointToward_of_fst_eq hi, pointToward_of_fst_eq hj]
     exact fun h ↦ hij (C.marking.point_injective (Sigma.ext (hi.trans hj.symm) (heq_of_eq h)))
-  · obtain ⟨e, hev, he⟩ := exists_crosses_of_fst_ne hj
+  · obtain ⟨e, hev, he⟩ := exists_crosses_of_ne (Ne.symm hj)
     rw [pointToward_eq_flagPoint hev he, Ne, pointToward_eq_flagPoint_iff hev, hi]
     exact SerreGraph.not_crosses_self _ e
-  · obtain ⟨e, hev, he⟩ := exists_crosses_of_fst_ne hi
+  · obtain ⟨e, hev, he⟩ := exists_crosses_of_ne (Ne.symm hi)
     rw [pointToward_eq_flagPoint hev he, ne_comm, Ne, pointToward_eq_flagPoint_iff hev, hj]
     exact SerreGraph.not_crosses_self _ e
-  · obtain ⟨e, hev, he⟩ := exists_crosses_of_fst_ne hi
+  · obtain ⟨e, hev, he⟩ := exists_crosses_of_ne (Ne.symm hi)
     rw [pointToward_eq_flagPoint hev he]
     intro h
     -- The branch `e` would be crossed in both directions on the path between the two marks.
@@ -1282,10 +1273,8 @@ theorem exists_flagPointToward_eq_and_forall_flagPointToward_eq {u v : C.V} (hu 
   obtain ⟨g, -, hg⟩ := SerreGraph.degree_eq_one_iff.1 hdeg
   refine ⟨u', hu'v, (flagPointToward_eq_flagPoint hes hu').trans
     (flagPointToward_eq_flagPoint hes he).symm, fun w hw ↦ ?_⟩
-  obtain ⟨d, hds, hd⟩ := exists_crosses_of_ne hw.symm
-  obtain ⟨d', hd's, hd'⟩ := exists_crosses_of_ne hu'v
-  rw [flagPointToward_eq_flagPoint hds hd, flagPointToward_eq_flagPoint hd's hd', hg d hds,
-    hg d' hd's]
+  rw [← flagPoint_dartToward hw.symm, ← flagPoint_dartToward hu'v, hg _ (src_dartToward hw.symm),
+    hg _ (src_dartToward hu'v)]
 
 end PointToward
 
