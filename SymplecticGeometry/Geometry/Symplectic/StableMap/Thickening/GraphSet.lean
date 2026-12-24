@@ -47,13 +47,13 @@ with these new marks, to `c` (`HasTransitions.transition`), through the arrow ma
 `x.newMarkingIso` followed by the arrow of the transition
 (`ThickenedMap.exists_graphDatum_transition`). Its graph is the image of the image of `x` in the
 chart of `α` under the continuous map of the transition (`CurveChart.Transition.fibreMap`,
-`thickened.continuous_fibreMap_b_toPresented`), so it depends continuously on the point
+`CurveChart.Transition.continuous_fibreMap_comp`), so it depends continuously on the point
 (`TopologicalSpace.Compacts.continuousAt_of_coe_eq_image_of_continuousWithinAt`), and at `x₀` it is
 the graph of `d₀` (`CurveChart.Transition.fibreHomeomorph_iso_center`). The construction of the
 arrow at `x₀` is that of `PresentedMap.exists_transition_newMarkingIso`, with a continued position
 of new marks in place of the points over a divisor, and the continuity of the graph follows the
 proof of `thickened.continuousAt_extend`, with which it shares
-`thickened.continuous_fibreMap_b_toPresented`.
+`CurveChart.Transition.continuous_fibreMap_comp`.
 
 ## References
 
@@ -204,10 +204,12 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
     t.fibreMap ⟨(⟨⟨_, hpos _ p.property.1⟩, hsO _ p.property.1⟩, p.val.2.2 α'), p.property.2⟩)
   have hΨ : Continuous Ψ :=
     (continuous_fst.comp (continuous_snd.comp continuous_subtypeVal)).prodMk
-      (thickened.continuous_fibreMap_b_toPresented α' t (thickened.continuous_b_toPresented α')
+      (t.continuous_fibreMap_comp (thickened.continuous_b_toPresented α')
         (ζ := fun c' ↦ σ ((c'.toPresented _).presentation α').b)
         (hσc.comp (thickened.continuous_b_toPresented α').continuousOn
-          fun c' (hc' : c' ∈ O) ↦ hc'.1) hpos hsO)
+          fun c' (hc' : c' ∈ O) ↦ hc'.1) hpos hsO
+          (fun q : M × ((a : ({α} : Finset _)) → a.val.chart.X) ↦ q.2 α')
+        ((continuous_apply α').comp continuous_snd))
   obtain ⟨w₀⟩ : Nonempty (Σ i, x₀.curve.X i) := inferInstance
   let Ψ' (c' : thickened Jfam g n β {α}) (q : M × ((a : ({α} : Finset _)) → a.val.chart.X)) :
       M × c.X :=
