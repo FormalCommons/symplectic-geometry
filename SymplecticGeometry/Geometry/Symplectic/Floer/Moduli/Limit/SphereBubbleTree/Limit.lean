@@ -218,14 +218,14 @@ theorem exists_pos_forall_le_exists_strictMono_bubbleTreeSpheres_onePoint
         ∃ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J b₀) e
             (fun k y ↦ w (χ k) (equivRealProdCLM.symm y)) (IsConvergentRoot z) (fun _ ↦ 0)
             (fun _ ↦ 1) z (m z),
-          T.IsBalanced η ∧ (∀ j, (∀ y y', T.v j y = T.v j y') → 2 ≤ (T.Z j).card) ∧
+          T.IsBalanced η ∧ T.IsStable ∧
           T.IsAttached T.sphere ∧
           T.sphere T.root ∞ = w₀ (equivRealProdCLM.symm z)) ∧
       (∀ z ∈ Z', z ∈ V' →
         ∃ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J b₀) e
             (fun k y ↦ w (χ k) (invChart.symm (equivRealProdCLM.symm y))) (IsConvergentRoot z)
             (fun _ ↦ 0) (fun _ ↦ 1) z (m' z),
-          T.IsBalanced η ∧ (∀ j, (∀ y y', T.v j y = T.v j y') → 2 ≤ (T.Z j).card) ∧
+          T.IsBalanced η ∧ T.IsStable ∧
           T.IsAttached T.sphere ∧
           T.sphere T.root ∞ = w₀ (invChart.symm (equivRealProdCLM.symm z))) := by
   -- A parametrization of the simplex, smooth on an open set and onto from a compact subset, and
@@ -396,7 +396,7 @@ theorem exists_pos_forall_exists_le_exists_strictMono_bubbleTreeSpheres_sphereMa
             ∃ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J b₀) e
                 (fun k y ↦ (x (ψ k)).sphereMap (hv (ψ k)) (g (ψ k) (equivRealProdCLM.symm y)))
                 (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m z),
-              T.IsBalanced η ∧ (∀ j, (∀ y y', T.v j y = T.v j y') → 2 ≤ (T.Z j).card) ∧
+              T.IsBalanced η ∧ T.IsStable ∧
               T.IsAttached T.sphere ∧
               T.sphere T.root ∞ = w₀ (equivRealProdCLM.symm z)) ∧
           (∀ z ∈ Z', z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹ →
@@ -404,7 +404,7 @@ theorem exists_pos_forall_exists_le_exists_strictMono_bubbleTreeSpheres_sphereMa
                 (fun k y ↦ (x (ψ k)).sphereMap (hv (ψ k))
                   (g (ψ k) (invChart.symm (equivRealProdCLM.symm y))))
                 (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m' z),
-              T.IsBalanced η ∧ (∀ j, (∀ y y', T.v j y = T.v j y') → 2 ≤ (T.Z j).card) ∧
+              T.IsBalanced η ∧ T.IsStable ∧
               T.IsAttached T.sphere ∧
               T.sphere T.root ∞ = w₀ (invChart.symm (equivRealProdCLM.symm z))) := by
   obtain ⟨δ, hδ, H⟩ :=

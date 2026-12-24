@@ -54,6 +54,8 @@ In the namespace `TauCeti.SmoothTwoForm`:
   lie between `η` and the mass of the level minus `η`, the mass of each level is the area of
   its map plus the masses of its bubbling points, and the normalisation of each level is
   positive and at least its mass minus `η`.
+* `BubbleTreeLevels.IsStable`: each level of such a family whose map is constant, a ghost level,
+  has at least two bubbling points.
 * `IsBubbleTree.exists_eq_sum_integral_of_tendsto`: the mass of a tree is the sum of the areas
   of the maps of its levels, listed as a `BubbleTreeLevels` that is `BubbleTreeLevels.IsBalanced`
   for the mass gap; so the identity holds at each listed level.
@@ -404,6 +406,28 @@ structure BubbleTreeLevels.IsBalanced {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ
   /-- The normalisation of each level is positive, and keeps the mass of the level up to `η`. -/
   unit (i : L.ι) : 0 < L.a i ∧ L.mass i ≤ L.a i + η
 
+/-- **The stability of the ghost levels of a family of levels.** Each level of `L` whose map is
+constant, a ghost level, has at least two bubbling points, so that its sphere, with the point at
+infinity, has at least three special points. -/
+def BubbleTreeLevels.IsStable {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+    {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {m : ℝ} (L : BubbleTreeLevels ω Ks Kt J₀ e u P s₀ ε₀ w₀ m) :
+    Prop :=
+  ∀ i, (∀ y y', L.v i y = L.v i y') → 2 ≤ (L.Z i).card
+
+/-- The ghost levels of a family of levels are stable when each of its levels with a constant map
+has at least two bubbling points. -/
+theorem BubbleTreeLevels.isStable_iff {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+    {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {m : ℝ} {L : BubbleTreeLevels ω Ks Kt J₀ e u P s₀ ε₀ w₀ m} :
+    L.IsStable ↔ ∀ i, (∀ y y', L.v i y = L.v i y') → 2 ≤ (L.Z i).card :=
+  (Iff.rfl)
+
+/-- A ghost level of a family of levels with stable ghost levels has at least two bubbling
+points. -/
+theorem BubbleTreeLevels.IsStable.two_le_card {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+    {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {m : ℝ} {L : BubbleTreeLevels ω Ks Kt J₀ e u P s₀ ε₀ w₀ m}
+    (hL : L.IsStable) (i : L.ι) (hv : ∀ y y', L.v i y = L.v i y') : 2 ≤ (L.Z i).card :=
+  isStable_iff.1 hL i hv
+
 /-- **No energy is lost on the necks of a bubble tree.** Let `P` be a property of the roots
 `(sₙ, εₙ, w₀)` of rescalings `w ↦ uₙ(sₙ + εₙ w)` at `w₀` with the level hypotheses `hP` of
 `IsNeckRootProperty`: the scales of a root with `P` are eventually positive, and at every level
@@ -615,7 +639,7 @@ its mass, its place in the tree and the child at each of its bubbling points, to
 The theorems `IsBubbleTree.exists_eq_sum_energy_of_tendsto` and
 `IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric` give such a
 family for a bubble tree of mass `m`, and
-`IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_parametric` (in
+`IsNondegenerate.exists_pos_forall_exists_isStable_of_isBubbleTree_parametric` (in
 `SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/GhostLevel.lean`) gives one with at
 least two bubbling points at each ghost level. -/
 structure BubbleTreeSpheres (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × ℝ → M → ℝ)
@@ -655,7 +679,7 @@ theorem BubbleTreeSpheres.energy_sphere {P : (ℕ → ℝ × ℝ) → (ℕ → �
     (T.isPseudoholomorphic_sphere i) (T.sphere_coe i)
 
 /-- **A level with a constant sphere has at least two children**, if its map, when constant, has
-at least two bubbling points, as `BubbleTreeLevels.IsBalanced.two_le_card_of_forall_eq`
+at least two bubbling points, as `BubbleTreeLevels.IsBalanced.isStable`
 gives for positive masses. The sphere of a level is its map on the plane (`sphere_coe`), and a
 level has as many children as bubbling points
 (`BubbleTreeLevels.natCard_subtype_parent_eq_some`). With the tree
