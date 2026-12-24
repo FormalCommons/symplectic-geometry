@@ -1483,8 +1483,9 @@ solutions of the linear equation.
     target point of the frozen perturbation terms, the structure applied to
     the second one included; the mark terms vanish at `x`, and no term in
     `cov.difference` is needed;
-  - `x.cylinderFiniteTerm w i z`, a linear map from the vectors at the
-    extra marks, the directions `ċ` and the directions `ė` to `E`: the
+  - `x.cylinderFiniteTerm w i z`, a continuous linear map from the vectors at the
+    extra marks, the directions `ċ` and the directions `ė` to the tangent
+    space at `x.u (cylinderPoint i z)`: the
     derivative of `x.cylinderOperator w` at fixed `x.u` along
     `(c, e)`, which is a plain derivative since the base point does not
     move, through the structure and the Hamiltonian of the flow line
@@ -1529,9 +1530,11 @@ solutions of the linear equation.
   `frameCoeff Φ`, the coefficient field on jets of
   $\Phi^{-1}(D+Z)\Phi$, with `D` the covariant linearization and `Z` the
   term of order zero of `Comparison.lean`, from
-  `floerLinearization_apply_apply`; it does not depend on `cov`
-  (`cylinderLinearization_eq_floerLinearization_add`, whose left side does
-  not); its principal part is $\partial_s+i\partial_t$,
+  `floerLinearization_apply_apply`; it does not depend on `cov`, at every
+  jet: a change of connection by `A` adds `A(ξ, F(u))` to `D`
+  (`floerLinearization_sub_floerLinearization`) and `A(ξ, P(u))` to `Z`,
+  for `F` the Floer operator and `P` the frozen perturbation terms, and
+  `F + P` vanishes at `x`; its principal part is $\partial_s+i\partial_t$,
   it has period one in `t`, and it tends at `±∞` to the stationary fields
   $\partial_s+i(\partial_t-T^\pm_t)$ of loops `Φ.limitLoop ±`,
   infinitesimally symplectic, whose return maps are conjugate to the

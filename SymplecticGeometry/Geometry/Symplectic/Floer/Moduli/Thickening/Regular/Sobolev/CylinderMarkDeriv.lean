@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MarkTerm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.FirstOrder
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereFiniteTerm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
@@ -31,6 +32,12 @@ comparison of the cylinder linearization with Tau Ceti's covariant Floer lineari
 motion of the marks gives ([Pardon2016], §10 and Appendix C). It is the counterpart on the
 cylinders of `Sobolev/SphereMarkDeriv.lean`.
 
+## Main definitions
+
+* `Floer.ThickenedTrajectory.cylinderMarkL`: the expression above as a continuous linear map of
+  the tangent vectors at the extra marks and of the directions of the starting points of the flow
+  lines, through `Floer.ThickenedTrajectory.markVelocity`.
+
 ## Main results
 
 * `Floer.ThickenedTrajectory.Variation.hasDerivAt_trivializationAt_segmentCylinderTerm`: the
@@ -43,7 +50,8 @@ cylinders of `Sobolev/SphereMarkDeriv.lean`.
   `TauCeti.sectionLinearization_add` asks for to split the linearization of a sum.
 * `Floer.ThickenedTrajectory.Variation.sectionLinearization_cylinderMarkTerms`: the linearization
   `TauCeti.sectionLinearization` of the family along `γ`, on the unit tangent vector of `ℝ` at
-  `0`, is that expression read at `x.u`.
+  `0`, is `cylinderMarkL` on the variation of `v.u` at the extra marks and on `deriv v.c 0`
+  (`Floer.ThickenedTrajectory.Variation.markVelocity_eq`).
 
 ## Proof
 
@@ -97,6 +105,52 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
   {x : ThickenedTrajectory σ p q β h 𝔰 A}
+
+variable (x) in
+/-- **The mark terms in the direction of the velocity of the marks, as a linear map.** On the
+cylinder `i` at the point of coordinates `z`, with `q = x.u (cylinderPoint i z)` and `J_q` the
+structure of `x.flowLine i` at `z.1` there: the continuous linear map of the tangent vectors `vs`
+of `M` at the values of `x.u` at the extra marks and of the directions `ċ` of the starting points
+of the flow lines whose value is `T (1, 0) + J_q (T (0, 1))`, where `T` is the sum over the data
+`α` of the readings on the cylinder of the mark terms of `x.e α` in the directions
+`markVelocity x α (vs, ċ)`. -/
+def cylinderMarkL (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)) (i : Fin (x.domain.length + 1))
+    (z : ℝ × ℝ) :
+    ((∀ z : x.extraMarks, TangentSpace I (x.u z)) × (Fin (x.domain.length + 1) → Fin n → ℝ))
+      →L[ℝ] TangentSpace I (x.u (x.domain.cylinderPoint i z)) :=
+  LinearMap.toContinuousLinearMap
+    { toFun P :=
+        (∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
+            (x.markTermIn w α (x.e α) z' (x.u (x.domain.cylinderPoint i z))
+              (x.markVelocity α P)).toLinearMap) i z) (1, 0) +
+          (σ.J ((x.flowLine i).curve z.1)).toEndomorphism (x.u (x.domain.cylinderPoint i z))
+            ((∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
+              (x.markTermIn w α (x.e α) z' (x.u (x.domain.cylinderPoint i z))
+                (x.markVelocity α P)).toLinearMap) i z) (0, 1))
+      map_add' P P' := by
+        simp only [map_add, ContinuousLinearMap.toLinearMap_add,
+          TrajectoryDomain.segmentCylinderTerm_add, Finset.sum_add_distrib, LinearMap.add_apply]
+        abel
+      map_smul' t P := by
+        simp only [map_smul, ContinuousLinearMap.toLinearMap_smul,
+          TrajectoryDomain.segmentCylinderTerm_smul, ← Finset.smul_sum, LinearMap.smul_apply,
+          RingHom.id_apply, smul_add] }
+
+variable (x) in
+/-- The value of the mark terms in the direction of the velocity of the marks on a cylinder. -/
+@[simp]
+theorem cylinderMarkL_apply (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
+    (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ)
+    (P : (∀ z : x.extraMarks, TangentSpace I (x.u z)) × (Fin (x.domain.length + 1) → Fin n → ℝ)) :
+    x.cylinderMarkL w i z P =
+      (∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
+          (x.markTermIn w α (x.e α) z' (x.u (x.domain.cylinderPoint i z))
+            (x.markVelocity α P)).toLinearMap) i z) (1, 0) +
+        (σ.J ((x.flowLine i).curve z.1)).toEndomorphism (x.u (x.domain.cylinderPoint i z))
+          ((∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
+            (x.markTermIn w α (x.e α) z' (x.u (x.domain.cylinderPoint i z))
+              (x.markVelocity α P)).toLinearMap) i z) (0, 1)) :=
+  (rfl)
 
 namespace Variation
 
@@ -208,7 +262,8 @@ cylinder of its domain and `z` a point of it, and `J` the structure of the flow 
 at `z.1`. Let `T τ` be the sum over the data `α` of the mark terms of `v.e τ α` along `v`, read on
 the cylinder, for the target point `v.u τ (cylinderPoint i z)`. Then the linearization at `τ = 0`
 (`TauCeti.sectionLinearization` along `τ ↦ v.u τ (cylinderPoint i z)`, on the unit tangent vector
-of `ℝ`) of `τ ↦ T τ (1, 0) + J (T τ (0, 1))` is `Ṫ (1, 0) + J (Ṫ (0, 1))` at the point of `x.u`,
+of `ℝ`) of `τ ↦ T τ (1, 0) + J (T τ (0, 1))` is `x.cylinderMarkL w i z` on the variation of `v.u`
+at the extra marks and on `deriv v.c 0`: that is, `Ṫ (1, 0) + J (Ṫ (0, 1))` at the point of `x.u`,
 where `Ṫ` is the sum over `α` of the mark terms of `x.e α`, read on the cylinder, in the direction
 of the velocity at `0` of the motion of the extra marks of `α`. -/
 theorem sectionLinearization_cylinderMarkTerms :
@@ -221,14 +276,8 @@ theorem sectionLinearization_cylinderMarkTerms :
             ((∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
               (x.markTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z'
                 (v.u τ (x.domain.cylinderPoint i z))).toLinearMap) i z) (0, 1))) 0 (1 : ℝ) =
-      (∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
-          (x.markTermIn w α (x.e α) z' (x.u (x.domain.cylinderPoint i z))
-            (v.markVelocity α)).toLinearMap) i z) (1, 0) +
-        (σ.J ((x.flowLine i).curve z.1)).toEndomorphism (x.u (x.domain.cylinderPoint i z))
-          ((∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
-            (x.markTermIn w α (x.e α) z' (x.u (x.domain.cylinderPoint i z))
-              (v.markVelocity α)).toLinearMap) i z)
-            (0, 1)) := by
+      x.cylinderMarkL w i z (fun z ↦ v.mapVariation z, deriv v.c 0) := by
+  simp only [cylinderMarkL_apply, ← v.markVelocity_eq]
   set γ : ℝ → M := fun τ ↦ v.u τ (x.domain.cylinderPoint i z)
   have hγ : ContinuousAt γ 0 :=
     (v.contMDiff_u_apply (x.domain.cylinderPoint i z)).continuous.continuousAt

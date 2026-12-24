@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderFrozenDeriv
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderMarkDeriv
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderStructureSplit
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereFiniteTerm
 public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization
@@ -13,8 +14,6 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Alo
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.SectionLinearization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderFrozenTerm
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderMarkDeriv
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.FlowHamiltonianDeriv
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongCurve.Basic
 
 /-!
@@ -32,15 +31,10 @@ vectors of the obstruction spaces.
 
 ## Main definitions and results
 
-* `Floer.ThickenedTrajectory.cylinderStructureL`: the motion of the structure and the Hamiltonian
-  of the flow line, as a linear map of the direction of its starting point;
-  `Floer.ThickenedTrajectory.Variation.cylinderStructureTerm` is its value along a variation.
-* `Floer.ThickenedTrajectory.cylinderMarkL`: the mark terms in the direction of the velocity of
-  the extra marks, as a linear map of the vectors at the extra marks and of the directions of the
-  starting points of the flow lines.
-* `Floer.ThickenedTrajectory.cylinderFiniteTerm`: the term of finite rank, the sum of
-  `cylinderStructureL`, of the frozen perturbation field `cylinderFrozenField` and of
-  `cylinderMarkL`.
+* `Floer.ThickenedTrajectory.cylinderFiniteTerm`: the term of finite rank, a continuous linear
+  map, the sum of `cylinderStructureL` (`Sobolev/CylinderStructureTerm.lean`), of the frozen
+  perturbation field `cylinderFrozenField` and of `cylinderMarkL`
+  (`Sobolev/CylinderMarkDeriv.lean`).
 * `Floer.ThickenedTrajectory.cylinderLinearization_eq_floerLinearization_add`: the cylinder
   linearization is `floerLinearization cov` applied to `v.cylinderVariation i`, plus the term of
   order zero `x.cylinderFrozenDeriv i z cov` applied to `v.cylinderVariation i z`, plus
@@ -105,113 +99,24 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
   (x : ThickenedTrajectory σ p q β h 𝔰 A) (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
 
-/-- **The motion of the structure and the Hamiltonian of a flow line, as a linear map.** On the
-cylinder `i` at the point of coordinates `z`, with `y = x.u (cylinderPoint i z)`: the linear map
-`ċ ↦ J̇ (∂ₜ u - X_H(y) + S (0, 1)) - J_y Ẋ` of the directions `ċ` of the starting point of the flow
-line `x.flowLine i`, with `J̇ = σ.flowStructureDeriv z.1 y (x.flowLine i 0) ċ` and
-`Ẋ = σ.flowHamiltonianVectorFieldDeriv z.1 z.2 y (x.flowLine i 0) ċ` the derivatives of the
-structure and of the Hamiltonian vector field at `y`, `J_y` and `X_H` the structure and the
-Hamiltonian vector field of `x.flowLine i` at `z`, `∂ₜ u` the velocity of
-`t ↦ x.u (cylinderPoint i (z.1, t))` at `z.2`, and `S` the sum of the regular terms of `x` at `z`.
-Along a variation `v` it gives `v.cylinderStructureTerm w i z` on `deriv v.c 0 i`
-(`Variation.cylinderStructureTerm_eq_cylinderStructureL`). -/
-def cylinderStructureL (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
-    (Fin n → ℝ) →L[ℝ] E :=
-  (ContinuousLinearMap.apply ℝ E
-      (show E from curveVelocity I (fun t ↦ x.u (x.domain.cylinderPoint i (z.1, t))) z.2 -
-        ω.hamiltonianVectorField (σ.flowLineHamiltonian (x.flowLine i) z)
-          (x.u (x.domain.cylinderPoint i z)) +
-        (∑ α, x.regCylinderTerm w α (x.e α) x.u (x.domain.simplexCoord x.flowLine) i z)
-          (0, 1))).comp
-      (σ.flowStructureDeriv z.1 (x.u (x.domain.cylinderPoint i z)) (x.flowLine i 0)) -
-    (show (Fin n → ℝ) →L[ℝ] E from
-      ((σ.J ((x.flowLine i).curve z.1)).toEndomorphism (x.u (x.domain.cylinderPoint i z))).comp
-      (σ.flowHamiltonianVectorFieldDeriv z.1 z.2 (x.u (x.domain.cylinderPoint i z))
-        (x.flowLine i 0)))
-
-/-- The value of the motion of the structure and the Hamiltonian of a flow line in a direction
-`ċ`. -/
-theorem cylinderStructureL_apply (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) (ċ : Fin n → ℝ) :
-    x.cylinderStructureL w i z ċ =
-      -- `J̇` is valued in `E` and `J_y` in the tangent space, so the type of the difference is
-      -- given.
-      HSub.hSub (α := TangentSpace I (x.u (x.domain.cylinderPoint i z)))
-        (σ.flowStructureDeriv z.1 (x.u (x.domain.cylinderPoint i z)) (x.flowLine i 0) ċ
-          (curveVelocity I (fun t ↦ x.u (x.domain.cylinderPoint i (z.1, t))) z.2 -
-            ω.hamiltonianVectorField (σ.flowLineHamiltonian (x.flowLine i) z)
-              (x.u (x.domain.cylinderPoint i z)) +
-            (∑ α, x.regCylinderTerm w α (x.e α) x.u (x.domain.simplexCoord x.flowLine) i z)
-              (0, 1)))
-        ((σ.J ((x.flowLine i).curve z.1)).toEndomorphism (x.u (x.domain.cylinderPoint i z))
-          (σ.flowHamiltonianVectorFieldDeriv z.1 z.2 (x.u (x.domain.cylinderPoint i z))
-            (x.flowLine i 0) ċ)) :=
-  (rfl)
-
-variable {x} in
-/-- Along a variation `v`, the motion of the structure and the Hamiltonian on a cylinder is
-`x.cylinderStructureL w i z` on the derivative of the starting point of the flow line. -/
-theorem Variation.cylinderStructureTerm_eq_cylinderStructureL (v : x.Variation)
-    (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
-    v.cylinderStructureTerm w i z = x.cylinderStructureL w i z (deriv v.c 0 i) := by
-  rw [cylinderStructureTerm_def, cylinderStructureL_apply]
-
-/-- **The mark terms in the direction of the velocity of the marks, as a linear map.** On the
-cylinder `i` at the point of coordinates `z`, with `y = x.u (cylinderPoint i z)` and `J_y` the
-structure of `x.flowLine i` at `z.1` there: the linear map of the tangent vectors `vs` of `M` at
-the values of `x.u` at the extra marks and of the directions `ċ` of the starting points of the
-flow lines whose value is `T (1, 0) + J_y (T (0, 1))`, where `T` is the sum over the data `α` of
-the readings on the cylinder of the mark terms of `x.e α` in the directions
-`markVelocity x α (vs, ċ)`. -/
-def cylinderMarkL (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
-    ((∀ z : x.extraMarks, TangentSpace I (x.u z)) × (Fin (x.domain.length + 1) → Fin n → ℝ))
-      →ₗ[ℝ] TangentSpace I (x.u (x.domain.cylinderPoint i z)) where
-  toFun P :=
-    (∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
-        (x.markTermIn w α (x.e α) z' (x.u (x.domain.cylinderPoint i z))
-          (x.markVelocity α P)).toLinearMap) i z) (1, 0) +
-      (σ.J ((x.flowLine i).curve z.1)).toEndomorphism (x.u (x.domain.cylinderPoint i z))
-        ((∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
-          (x.markTermIn w α (x.e α) z' (x.u (x.domain.cylinderPoint i z))
-            (x.markVelocity α P)).toLinearMap) i z) (0, 1))
-  map_add' P P' := by
-    simp only [map_add, ContinuousLinearMap.toLinearMap_add,
-      TrajectoryDomain.segmentCylinderTerm_add, Finset.sum_add_distrib, LinearMap.add_apply]
-    abel
-  map_smul' t P := by
-    simp only [map_smul, ContinuousLinearMap.toLinearMap_smul,
-      TrajectoryDomain.segmentCylinderTerm_smul, ← Finset.smul_sum, LinearMap.smul_apply,
-      RingHom.id_apply, smul_add]
-
-/-- The value of the mark terms in the direction of the velocity of the marks on a cylinder. -/
-@[simp]
-theorem cylinderMarkL_apply (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ)
-    (P : (∀ z : x.extraMarks, TangentSpace I (x.u z)) × (Fin (x.domain.length + 1) → Fin n → ℝ)) :
-    x.cylinderMarkL w i z P =
-      (∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
-          (x.markTermIn w α (x.e α) z' (x.u (x.domain.cylinderPoint i z))
-            (x.markVelocity α P)).toLinearMap) i z) (1, 0) +
-        (σ.J ((x.flowLine i).curve z.1)).toEndomorphism (x.u (x.domain.cylinderPoint i z))
-          ((∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
-            (x.markTermIn w α (x.e α) z' (x.u (x.domain.cylinderPoint i z))
-              (x.markVelocity α P)).toLinearMap) i z) (0, 1)) :=
-  (rfl)
-
 /-- **The term of finite rank of the cylinder linearization**, on the cylinder `i` at the point
-of coordinates `z`, with `y = x.u (cylinderPoint i z)`: the linear map of tangent vectors `vs` of
-`M` at the values of `x.u` at the extra marks, directions `ċ` of the starting points of the flow
-lines and directions `ė` of the vectors of the obstruction spaces whose value is the sum of the
-motion of the structure and the Hamiltonian of the flow line in the direction `ċ i`
-(`cylinderStructureL`), of the frozen perturbation field `x.cylinderFrozenField i z ė` at `y`, and
-of the mark terms in the direction of the velocity of the marks (`cylinderMarkL`)
+of coordinates `z`, with `y = x.u (cylinderPoint i z)`: the continuous linear map of tangent
+vectors `vs` of `M` at the values of `x.u` at the extra marks, directions `ċ` of the starting
+points of the flow lines and directions `ė` of the vectors of the obstruction spaces whose value
+is the sum of the motion of the structure and the Hamiltonian of the flow line in the direction
+`ċ i` (`cylinderStructureL`), of the frozen perturbation field `x.cylinderFrozenField i z ė` at
+`y`, and of the mark terms in the direction of the velocity of the marks (`cylinderMarkL`)
 (`cylinderFiniteTerm_apply`). -/
 def cylinderFiniteTerm (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
     (((∀ z : x.extraMarks, TangentSpace I (x.u z)) × (Fin (x.domain.length + 1) → Fin n → ℝ)) ×
-      (∀ α : A, α.val.2.E)) →ₗ[ℝ] TangentSpace I (x.u (x.domain.cylinderPoint i z)) :=
-  (x.cylinderStructureL w i z).toLinearMap ∘ₗ LinearMap.proj i ∘ₗ LinearMap.snd ℝ _ _ ∘ₗ
-      LinearMap.fst ℝ _ _ +
-    (LinearMap.proj (φ := fun y : M ↦ TangentSpace I y) (x.u (x.domain.cylinderPoint i z)) ∘ₗ
-      x.cylinderFrozenField i z) ∘ₗ LinearMap.snd ℝ _ _ +
-    x.cylinderMarkL w i z ∘ₗ LinearMap.fst ℝ _ _
+      (∀ α : A, α.val.2.E)) →L[ℝ] TangentSpace I (x.u (x.domain.cylinderPoint i z)) :=
+  (x.cylinderStructureL w i z).comp
+      ((ContinuousLinearMap.proj i).comp
+        ((ContinuousLinearMap.snd ℝ _ _).comp (ContinuousLinearMap.fst ℝ _ _))) +
+    (LinearMap.toContinuousLinearMap
+      (LinearMap.proj (φ := fun y : M ↦ TangentSpace I y) (x.u (x.domain.cylinderPoint i z)) ∘ₗ
+        x.cylinderFrozenField i z)).comp (ContinuousLinearMap.snd ℝ _ _) +
+    (x.cylinderMarkL w i z).comp (ContinuousLinearMap.fst ℝ _ _)
 
 /-- The value of the term of finite rank on a cylinder at `((vs, ċ), ė)`. -/
 @[simp]
@@ -219,12 +124,8 @@ theorem cylinderFiniteTerm_apply (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ
     (Q : ((∀ z : x.extraMarks, TangentSpace I (x.u z)) ×
       (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) :
     x.cylinderFiniteTerm w i z Q =
-      -- The first term is valued in `E` and the others in the tangent space, so the type of the
-      -- sum is given.
-      HAdd.hAdd (α := TangentSpace I (x.u (x.domain.cylinderPoint i z)))
-        (β := TangentSpace I (x.u (x.domain.cylinderPoint i z)))
-        (x.cylinderStructureL w i z (Q.1.2 i))
-        (x.cylinderFrozenField i z Q.2 (x.u (x.domain.cylinderPoint i z))) +
+      x.cylinderStructureL w i z (Q.1.2 i) +
+        x.cylinderFrozenField i z Q.2 (x.u (x.domain.cylinderPoint i z)) +
         x.cylinderMarkL w i z Q.1 :=
   (rfl)
 
@@ -277,16 +178,6 @@ private theorem contMDiffAt_uncurry_cylinder :
   rw [modelWithCornersSelf_prod, ← chartedSpaceSelf_prod]
   exact ((v.contMDiff_cylinder i) (0, z)).of_le (m := 2) (WithTop.coe_le_coe.2 le_top)
 
-include v in
-/-- The vector field of the Hamiltonian of the flow line is differentiable. -/
-private theorem mdifferentiableAt_hamiltonianVectorField_flowLineHamiltonian (y : M) :
-    MDifferentiableAt I I.tangent (fun y : M ↦
-      (⟨y, ω.hamiltonianVectorField (σ.flowLineHamiltonian (x.flowLine i) z) y⟩ :
-        TangentBundle I M)) y := by
-  have h := ((v.contMDiff_hamiltonianVectorField_flowLine i z.1 z.2).comp
-    ((contMDiff_const (c := (0 : ℝ))).prodMk contMDiff_id) y).mdifferentiableAt (by simp)
-  simpa only [Function.comp_def, v.flowLine_zero, id, Prod.mk.eta] using h
-
 /-- The Floer part has a differentiable coordinate reading at `0`, and its covariant derivative
 there is the covariant Floer linearization on the cylinder variation. -/
 private theorem floerPart_spec
@@ -309,8 +200,8 @@ private theorem floerPart_spec
   have hu := v.contMDiffAt_uncurry_cylinder i z
   have hJ := (σ.J ((x.flowLine i).curve z.1)).mdifferentiableAt_toEndomorphism
     (v.u 0 (x.domain.cylinderPoint i z))
-  have hKt := v.mdifferentiableAt_hamiltonianVectorField_flowLineHamiltonian i z
-    (v.u 0 (x.domain.cylinderPoint i z))
+  have hKt := (σ.contMDiff_hamiltonianVectorField_flowLineHamiltonian (x.flowLine i) z
+    (v.u 0 (x.domain.cylinderPoint i z))).mdifferentiableAt (by simp)
   unfold floerPart
   refine ⟨differentiableAt_sectionCoord _ _ (ω.mdifferentiableAt_floerOperator _ _ _ hu hJ hKs hKt)
     (FiberBundle.mem_baseSet_trivializationAt' _), ?_⟩
@@ -348,10 +239,7 @@ private theorem sectionLinearization_markPart :
         (fun τ ↦ v.u τ (x.domain.cylinderPoint i z)) (v.markPart w i z) 0 (1 : ℝ) =
       x.cylinderMarkL w i z (fun p ↦ v.mapVariation p, deriv v.c 0) := by
   unfold markPart
-  simp only [v.sectionLinearization_cylinderMarkTerms w i z, cylinderMarkL_apply, v.markVelocity_eq]
-  -- The two sides differ only in the type of the sum: the tangent space at the point of `v.u 0`
-  -- on the left, at that of `x.u` on the right, both `E`.
-  rfl
+  exact v.sectionLinearization_cylinderMarkTerms w i z
 
 /-- The marks do not move at `x`, so the mark part vanishes at `0`. -/
 private theorem markPart_zero : v.markPart w i z 0 = 0 := by
@@ -427,7 +315,7 @@ theorem cylinderLinearization_eq_floerLinearization_add (v : x.Variation)
     CovariantDerivative.alongCurve_add cov γ _ _ hFlc hPc, (v.floerPart_spec i z cov htor).2,
     v.alongCurve_frozenPart i z cov, v.sectionLinearization_markPart w i z,
     cylinderFiniteTerm_apply,
-    ← v.cylinderStructureTerm_eq_cylinderStructureL]
+    ← v.cylinderStructureTerm_def]
   abel
 
 end ThickenedTrajectory
