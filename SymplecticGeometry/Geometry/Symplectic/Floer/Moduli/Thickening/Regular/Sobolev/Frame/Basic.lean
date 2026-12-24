@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Bas
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.UnitaryLoopFrame.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongCurve.Basic
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousLinearMapAt
+import SymplecticGeometry.Topology.VectorBundle.Frame
 import TauCeti.Topology.FiberBundle.Separation
 
 /-!
