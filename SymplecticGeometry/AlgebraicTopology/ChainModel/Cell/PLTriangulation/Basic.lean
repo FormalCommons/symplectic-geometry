@@ -31,8 +31,8 @@ boundary of a cell to the cell.
 Every cell has its own triangulation as a PL triangulation
 (`SymplecticGeometry.PLCell.PLTriangulation.refl`), and every retriangulation of the triangulation
 of `X`, with its stratum subcomplexes, is one
-(`SymplecticGeometry.PLCell.PLTriangulation.ofRetriangulation`), since every retriangulation is
-compatible with the strata (`SymplecticGeometry.PLCell.isCompatible`).
+(`SymplecticGeometry.PLCell.PLTriangulation.ofRetriangulation`), as the cell that it triangulates
+shows (`SymplecticGeometry.OrderedTriangulation.Retriangulation.toPLCell`).
 
 A PL triangulation is determined by its triangulation
 (`SymplecticGeometry.PLCell.PLTriangulation.ext`): the subcomplex of a stratum consists of the
@@ -217,12 +217,10 @@ theorem default_eq_refl : (default : X.PLTriangulation) = refl X :=
 /-! ### Retriangulations -/
 
 variable {X}
-
 /-- A retriangulation `r` of the triangulation of a cell `X`, as a PL triangulation of `X`: the
 ordered triangulation that `r` gives, with the stratum subcomplexes of `r`. Its field
-`stratum_le_iff` is that of the cell `IsCompatible.toPLCell` triangulated by `r`, which is
-compatible with the strata by `PLCell.isCompatible`. The body is exposed so that its
-triangulation and subcomplexes are `r.toOrderedTriangulation` and `stratumSubcomplex r` by
+`stratum_le_iff` is that of the cell `r.toPLCell` triangulated by `r`. The body is exposed so that
+its triangulation and subcomplexes are `r.toOrderedTriangulation` and `stratumSubcomplex r` by
 definition. -/
 @[expose]
 def ofRetriangulation (r : X.triangulation.Retriangulation) : X.PLTriangulation where
@@ -230,7 +228,7 @@ def ofRetriangulation (r : X.triangulation.Retriangulation) : X.PLTriangulation 
   isPLMap_id := r.isPLMap_id_symm
   subcomplex := stratumSubcomplex r
   subcomplex_le := stratumSubcomplex_le r
-  stratum_le_iff := (X.isCompatible r).toPLCell.stratum_le_iff
+  stratum_le_iff := r.toPLCell.stratum_le_iff
 
 variable (r : X.triangulation.Retriangulation)
 

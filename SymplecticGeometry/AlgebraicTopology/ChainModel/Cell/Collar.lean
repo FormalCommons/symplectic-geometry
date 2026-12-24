@@ -71,8 +71,8 @@ uses it to extend triangulations from the boundary of a cell over the cell. Here
 
 * collars are carried along isomorphisms of cells (`SymplecticGeometry.PLCell.BoundaryCollar.map`),
   so collared cells are closed under isomorphisms (`SymplecticGeometry.PLCell.IsCollared.of_iso`),
-  in particular under passing to the cell of a compatible retriangulation
-  (`SymplecticGeometry.PLCell.IsCompatible.isCollared_toPLCell`);
+  in particular under passing to the cell of a retriangulation
+  (`SymplecticGeometry.OrderedTriangulation.Retriangulation.isCollared_toPLCell`);
 * a face of a face of `X` is isomorphic to a face of `X` (`SymplecticGeometry.PLCell.faceFaceIso`),
   so the faces of a collared cell are collared (`SymplecticGeometry.PLCell.IsCollared.face`);
 * a cell with one stratum has empty boundary, and an empty boundary has a collar
@@ -598,12 +598,12 @@ theorem isCollared_of_subsingleton [Subsingleton X.Idx] : X.IsCollared := fun s 
 theorem isCollared_circle : circle.IsCollared :=
   isCollared_of_subsingleton
 
-/-- A collared cell stays collared when it is triangulated by a compatible retriangulation. -/
-theorem IsCompatible.isCollared_toPLCell {r : X.triangulation.Retriangulation}
-    (hr : X.IsCompatible r) (h : X.IsCollared) : hr.toPLCell.IsCollared :=
-  h.of_iso hr.isoToPLCell
-
 end PLCell
+
+/-- A collared cell stays collared when it is triangulated by a retriangulation. -/
+theorem OrderedTriangulation.Retriangulation.isCollared_toPLCell {X : PLCell}
+    (r : X.triangulation.Retriangulation) (h : X.IsCollared) : r.toPLCell.IsCollared :=
+  h.of_iso r.isoToPLCell
 
 end SymplecticGeometry
 

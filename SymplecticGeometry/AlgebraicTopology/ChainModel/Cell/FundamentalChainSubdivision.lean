@@ -14,34 +14,35 @@ import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.SubdivisionOrientati
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.CarrierApproximation
 
 /-!
-# The fundamental chain for a compatible retriangulation is the induced chain
+# The fundamental chain for a retriangulation is the induced chain
 
-Let `r` be a retriangulation of the triangulation of a cell `X` that is compatible with the
-strata (`hr : X.IsCompatible r`), `s` a stratum of dimension `n + 1`, `K = X.stratumComplex s`
-its stratum complex and `L = r.complex.restrictConvexHull K.space` the finite subdivision of `K`
-formed by the simplices of `r` in the closed stratum of `s`. For `z : X.orientation s`, the chain
-`SymplecticGeometry.PLCell.stratumComplexChain s z` is a relative top cycle of the vertex scheme
-of `K`, and `Geometry.SimplicialComplex.subdivisionChain K L` carries it to a chain of the vertex
-scheme of `L`. This file shows that, read as functions on finite sets of vertices, the fundamental
-chain of `z` for `r` (`SymplecticGeometry.PLCell.IsCompatible.fundamentalChain`) is that induced
-chain with each vertex of `L` read as a vertex of `r` through
-`SymplecticGeometry.PLCell.stratumVertexMap r s`. The vertices of `K` are ordered by
+Let `r` be a retriangulation of the triangulation of a cell `X`, `s` a stratum of dimension `n + 1`,
+`K = X.stratumComplex s` its stratum complex and `L = r.complex.restrictConvexHull K.space` the
+finite subdivision of `K` formed by the simplices of `r` in the closed stratum of `s`. For `z :
+X.orientation s`, the chain `SymplecticGeometry.PLCell.stratumComplexChain s z` is a relative top
+cycle of the vertex scheme of `K`, and `Geometry.SimplicialComplex.subdivisionChain K L` carries it
+to a chain of the vertex scheme of `L`. This file shows that, read as functions on finite sets of
+vertices, the fundamental chain of `z` for `r`
+(`OrderedTriangulation.Retriangulation.fundamentalChain`) is that induced chain
+with each vertex of `L` read as a vertex of `r` through `SymplecticGeometry.PLCell.stratumVertexMap
+r s`. The vertices of `K` are ordered by
 `SymplecticGeometry.PLCell.stratumComplexVerticesLinearOrder` and those of `L` by
 `SymplecticGeometry.PLCell.stratumVerticesLinearOrder`, for which that vertex map is increasing.
 
-The proof follows Pardon's: both chains have the orientation class of `z` in singular homology,
-and the orientation module maps injectively to it. Let `w` be the induced chain, as a relative top
-cycle of the vertex scheme of `L`. Its image in the orientation module of `s` in the cell
-`hr.toPLCell` has the class of the affine chain of `w` pushed along the map of pairs of `L`
-(`PLCell.IsCompatible.orientationEquivSingularHomology_stratumOrientationMap`). That map of pairs
-factors through the subdivision (`PLCell.realizationPolyhedronPairHom_comp_subdivisionPairHom`),
-which carries the class of `w` to that of the chain of `z`
-(`Geometry.SimplicialComplex.IsSubdivision.singularHomologyMap_homologyMap_subdivisionChain`),
-and the map of pairs of `K` sends that class to the class of `z`
+The proof follows Pardon's: both chains have the orientation class of `z` in singular homology, and
+the orientation module maps injectively to it. Let `w` be the induced chain, as a relative top cycle
+of the vertex scheme of `L`. Its image in the orientation module of `s` in the cell `r.toPLCell` has
+the class of the affine chain of `w` pushed along the map of pairs of `L`
+(`OrderedTriangulation.Retriangulation.orientationEquivSingularHomology_stratumOrientationMap`).
+That map of pairs factors through the subdivision
+(`PLCell.realizationPolyhedronPairHom_comp_subdivisionPairHom`), which carries the class of `w` to
+that of the chain of `z`
+(`Geometry.SimplicialComplex.IsSubdivision.singularHomologyMap_homologyMap_subdivisionChain`), and
+the map of pairs of `K` sends that class to the class of `z`
 (`PLCell.orientationEquivSingularHomology_stratumComplexChain`). The transport of `z` to
-`hr.toPLCell` has the same class
-(`IsCompatible.orientationEquivSingularHomology_isoToPLCell_orientationEquiv`), so it is the
-image of `w`, and its fundamental chain is read on finite sets through
+`r.toPLCell` has the same class
+(`Retriangulation.orientationEquivSingularHomology_isoToPLCell_orientationEquiv`),
+so it is the image of `w`, and its fundamental chain is read on finite sets through
 `PreAbstractSimplicialComplex.toFinsetFinsupp_relativeTopCyclesMap_apply`.
 
 The theorem on induced chains is stated in degree `n + 1`, and the orientation module in degree
@@ -51,15 +52,15 @@ degrees are proved at a variable degree `k` with `k = n + 1`.
 
 ## Main results
 
-* `IsCompatible.toFinsetFinsupp_fundamentalChain_eq_mapDomain_subdivisionChain`: the
-  fundamental chain for a compatible retriangulation, on finite sets of vertices, is the induced
+* `Retriangulation.toFinsetFinsupp_fundamentalChain_eq_mapDomain_subdivisionChain`: the
+  fundamental chain for a retriangulation, on finite sets of vertices, is the induced
   chain of the chain of `z` on the stratum complex.
-* `IsCompatible.toFinsetFinsupp_fundamentalChain_apply_of_convexHull_subset`: its coefficient at
+* `Retriangulation.toFinsetFinsupp_fundamentalChain_apply_of_convexHull_subset`: its coefficient at
   a face of the stratum subcomplex of `r` with `X.dim s + 1` vertices is the coefficient of `z` at
   the face of the subcomplex of `s` whose convex hull contains it, times the sign
   `SymplecticGeometry.simplexSign` comparing the two lists of vertices in increasing order. It is
   read off the induced chain with `subdivisionChain_apply_of_convexHull_subset`.
-* `IsCompatible.toFinsetFinsupp_fundamentalChain_apply_of_notMem`: it vanishes at every set of
+* `Retriangulation.toFinsetFinsupp_fundamentalChain_apply_of_notMem`: it vanishes at every set of
   vertices that is not a face of the stratum subcomplex.
 
 ## References
@@ -134,12 +135,16 @@ private theorem singularHomologyMap_homologyMap_of_toFinsetFinsupp_eq {S : Type 
 
 end Degree
 
-namespace IsCompatible
+end PLCell
 
-variable {X : PLCell.{u}} {r : X.triangulation.Retriangulation} (hr : X.IsCompatible r)
+namespace OrderedTriangulation.Retriangulation
 
-/-- **The fundamental chain for a compatible retriangulation is the induced chain.** Let `r` be a
-retriangulation compatible with the strata of a cell `X`, `s` a stratum of dimension `n + 1`,
+open PLCell
+
+variable {X : PLCell.{u}} (r : X.triangulation.Retriangulation)
+
+/-- **The fundamental chain for a retriangulation is the induced chain.** Let `r` be a
+retriangulation of the triangulation of a cell `X`, `s` a stratum of dimension `n + 1`,
 `K` its stratum complex and `L` the complex of the simplices of `r` in the closed stratum of `s`,
 with vertices ordered by `stratumComplexVerticesLinearOrder s` and `stratumVerticesLinearOrder r s`.
 Let `c` be a chain of the vertex scheme of `K` in degree `n + 1` with the same function on finite
@@ -155,14 +160,14 @@ theorem toFinsetFinsupp_fundamentalChain_eq_mapDomain_subdivisionChain
       toFinsetFinsupp ℤ (n + 1) c = toFinsetFinsupp ℤ (X.dim s) (stratumComplexChain s z).val) :
     letI := stratumComplexVerticesLinearOrder s
     letI := stratumVerticesLinearOrder r s
-    toFinsetFinsupp ℤ (X.dim s) (hr.fundamentalChain s z) =
+    toFinsetFinsupp ℤ (X.dim s) (r.fundamentalChain s z) =
       Finsupp.mapDomain (Finset.map ⟨stratumVertexMap r s, stratumVertexMap_injective r s⟩)
         (toFinsetFinsupp ℤ (n + 1) (subdivisionChain _ _
           (r.finite_faces.subset restrictConvexHull_le) c)) := by
   let := stratumComplexVerticesLinearOrder s
   let := stratumVerticesLinearOrder r s
   have h : (r.complex.restrictConvexHull (X.stratumComplex s).space).IsSubdivision
-      (X.stratumComplex s) := (isCompatible_iff r).mp hr s
+      (X.stratumComplex s) := restrictConvexHull_isSubdivision_stratumComplex r s
   have hL := r.finite_faces.subset (restrictConvexHull_le (K := r.complex)
     (B := (X.stratumComplex s).space))
   obtain ⟨w, hw⟩ := exists_toFinsetFinsupp_eq_subdivisionChain h hL hn (isPure_stratumComplex s)
@@ -176,23 +181,23 @@ theorem toFinsetFinsupp_fundamentalChain_eq_mapDomain_subdivisionChain
   have hψ : ∀ x, (X.stratumComplex s).realizationToAmbient (ψ x) =
       (r.complex.restrictConvexHull (X.stratumComplex s).space).realizationToAmbient x :=
     h.realizationToAmbient_vertexSchemeRealizationHomeomorph_apply _ _
-  -- The image of `w` in the orientation module of `s` in `hr.toPLCell` is the transport of `z`,
+  -- The image of `w` in the orientation module of `s` in `r.toPLCell` is the transport of `z`,
   -- since both have the class of `z` in singular homology.
-  have hclass : hr.toPLCell.orientationEquivSingularHomology s (hr.stratumOrientationMap s w) =
-      hr.toPLCell.orientationEquivSingularHomology s
-        (hr.isoToPLCell.orientationEquiv (t := s) (by simp) z) := by
-    rw [hr.orientationEquivSingularHomology_stratumOrientationMap,
-      hr.orientationEquivSingularHomology_isoToPLCell_orientationEquiv,
+  have hclass : r.toPLCell.orientationEquivSingularHomology s (r.stratumOrientationMap s w) =
+      r.toPLCell.orientationEquivSingularHomology s
+        (r.isoToPLCell.orientationEquiv (t := s) (by simp) z) := by
+    rw [r.orientationEquivSingularHomology_stratumOrientationMap,
+      r.orientationEquivSingularHomology_isoToPLCell_orientationEquiv,
       orientationEquivSingularHomology_stratumComplexChain,
       ← realizationPolyhedronPairHom_comp_subdivisionPairHom h hL ψ hψ,
       TopPair.singularHomologyMap_comp, ModuleCat.hom_comp, LinearMap.comp_apply,
       singularHomologyMap_homologyMap_of_toFinsetFinsupp_eq _ h hL hn _ ψ hψ c
         (stratumComplexChain s z) hc.symm w hw]
-  have heq := (hr.toPLCell.orientationEquivSingularHomology s).injective hclass
-  rw [fundamentalChain_apply, PLCell.toFinsetFinsupp_fundamentalChain (X := hr.toPLCell), ← heq,
+  have heq := (r.toPLCell.orientationEquivSingularHomology s).injective hclass
+  rw [fundamentalChain_apply, PLCell.toFinsetFinsupp_fundamentalChain (X := r.toPLCell), ← heq,
     ← hw]
   refine (congrArg (toFinsetFinsupp ℤ (X.dim s))
-    ((hr.coe_stratumOrientationMap_apply s w).trans
+    ((r.coe_stratumOrientationMap_apply s w).trans
       (coe_relativeTopCyclesMap_apply _ _ w).symm)).trans
     ((toFinsetFinsupp_relativeTopCyclesMap_apply
       (fun _ _ _ _ _ _ hvw => strictMono_stratumVertexMap r s hvw)
@@ -204,7 +209,7 @@ theorem toFinsetFinsupp_fundamentalChain_eq_mapDomain_subdivisionChain
   -- The two images differ only in the instance `DecidableEq (Vertex r.complex)` they use.
   congr
 
-/-- **The coefficients of the fundamental chain for a compatible retriangulation.** Let `s` be a
+/-- **The coefficients of the fundamental chain for a retriangulation.** Let `s` be a
 stratum of dimension `n + 1`, `t` a face of the stratum subcomplex of `r` at `s` with `n + 2`
 vertices, and `σ` a face of the subcomplex of `s` with `n + 2` vertices such that the convex hull
 of the points of `t` lies in that of the points `Pi.single v 1`, `v ∈ σ`. Then the coefficient of
@@ -218,7 +223,7 @@ theorem toFinsetFinsupp_fundamentalChain_apply_of_convexHull_subset {s : X.Idx} 
     (hts : convexHull ℝ (t.map ⟨Vertex.val, Vertex.val_injective⟩ : Set (X.triangulation.ι → ℝ)) ⊆
       convexHull ℝ (σ.map ⟨fun v => Pi.single v (1 : ℝ), Pi.single_left_injective one_ne_zero⟩ :
         Set (X.triangulation.ι → ℝ))) :
-    toFinsetFinsupp ℤ (X.dim s) (hr.fundamentalChain s z) t =
+    toFinsetFinsupp ℤ (X.dim s) (r.fundamentalChain s z) t =
       toFinsetFinsupp ℤ (X.dim s) z.val σ *
         simplexSign ℝ (fun i => (t.orderEmbOfFin htc i).val)
           (fun i => (Pi.single (σ.orderEmbOfFin hσc i) 1 : X.triangulation.ι → ℝ)) := by
@@ -234,7 +239,7 @@ theorem toFinsetFinsupp_fundamentalChain_apply_of_convexHull_subset {s : X.Idx} 
   have hc : toFinsetFinsupp ℤ (n + 1) c =
       toFinsetFinsupp ℤ (X.dim s) (stratumComplexChain s z).val :=
     toFinsetFinsupp_cast hn _
-  rw [hr.toFinsetFinsupp_fundamentalChain_eq_mapDomain_subdivisionChain hn z c hc]
+  rw [r.toFinsetFinsupp_fundamentalChain_eq_mapDomain_subdivisionChain hn z c hc]
   -- Lift `t` to a face `t'` of the vertex scheme of `L`, and then to a cell `T`.
   obtain ⟨t', ht', htt'⟩ := (map_stratumVertexMap_vertexScheme r s).symm ▸ ht
   obtain rfl : t = t'.map ⟨stratumVertexMap r s, stratumVertexMap_injective r s⟩ := by
@@ -272,18 +277,16 @@ theorem toFinsetFinsupp_fundamentalChain_apply_of_convexHull_subset {s : X.Idx} 
       exact (stratumVertexMap_apply_val r s _).symm
     · exact hSv i
 
-/-- The fundamental chain of `z` for a compatible retriangulation `r` vanishes, as a function on
+/-- The fundamental chain of `z` for a retriangulation `r` vanishes, as a function on
 finite sets of vertices of `r`, at every set that is not a face of the stratum subcomplex of `r`
 at `s`. -/
 theorem toFinsetFinsupp_fundamentalChain_apply_of_notMem (s : X.Idx) (z : X.orientation s)
     {t : Finset r.complex.Vertex}
     (ht : t ∉ stratumSubcomplex r s) :
-    toFinsetFinsupp ℤ (X.dim s) (hr.fundamentalChain s z) t = 0 :=
-  toFinsetFinsupp_apply_eq_zero_of_mem_supportedOn (hr.fundamentalChain_mem_supportedOn s z) ht
+    toFinsetFinsupp ℤ (X.dim s) (r.fundamentalChain s z) t = 0 :=
+  toFinsetFinsupp_apply_eq_zero_of_mem_supportedOn (r.fundamentalChain_mem_supportedOn s z) ht
 
-end IsCompatible
-
-end PLCell
+end OrderedTriangulation.Retriangulation
 
 end SymplecticGeometry
 
