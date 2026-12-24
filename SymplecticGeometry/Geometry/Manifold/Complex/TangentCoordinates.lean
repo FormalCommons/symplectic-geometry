@@ -25,8 +25,7 @@ in a holomorphic chart, where that structure is multiplication by `i`.
 ## Main results
 
 * `SymplecticGeometry.tangentCoordChange_complex_smul`: the real tangent coordinate changes of `M`
-  are complex linear, and so is the inverse of the real trivialization of `TM` at a point, on
-  the fibres over the chart source there (`SymplecticGeometry.symmL_trivializationAt_complex_smul`).
+  are complex linear.
 * `SymplecticGeometry.fderiv_extChartAt_comp_I_smul`: if the real differential of a map
   `f : V → M` from a complex normed space commutes with multiplication by `i` at a point, so does
   the derivative there of `f` read in a chart of `M`.
@@ -67,17 +66,6 @@ theorem tangentCoordChange_complex_smul {x y z : M}
     tangentCoordChange 𝓘(ℝ, E) x y z (c • w) = c • tangentCoordChange 𝓘(ℝ, E) x y z w := by
   rw [tangentCoordChange_modelWithCornersSelf_restrictScalars_apply ℝ (𝕜' := ℂ) h,
     tangentCoordChange_modelWithCornersSelf_restrictScalars_apply ℝ (𝕜' := ℂ) h, map_smul]
-
-/-- The inverse of the real trivialization of the tangent bundle of the complex manifold `M` at
-`x₀` is complex linear on each fibre over the chart source at `x₀`: it commutes with
-multiplication by every complex number. -/
-theorem symmL_trivializationAt_complex_smul {x₀ x : M} (hx : x ∈ (chartAt E x₀).source) (c : ℂ)
-    (v : E) :
-    (trivializationAt E (TangentSpace 𝓘(ℝ, E)) x₀).symmL ℝ x (c • v) =
-      c • (show E from (trivializationAt E (TangentSpace 𝓘(ℝ, E)) x₀).symmL ℝ x v) := by
-  -- Over the chart source, the inverse trivialization is the coordinate change from `x₀` to `x`.
-  rw [TangentBundle.symmL_trivializationAt_eq_core hx]
-  exact tangentCoordChange_complex_smul ⟨hx, mem_chart_source E x⟩ c v
 
 /-- Let `f : V → M` be a map from a complex normed space into the complex manifold `M`, continuous
 at `q`, whose real differential at `q` commutes with multiplication by `i`. Then the derivative at
