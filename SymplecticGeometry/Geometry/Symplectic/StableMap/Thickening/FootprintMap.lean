@@ -132,8 +132,8 @@ theorem graph_footprintMap (h : A ⊆ B)
           (graph Jfam β B c.val).2.2) := by
   obtain ⟨c, hc⟩ := c
   induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
-  rw [footprintMap_mk, graph_mk, graph_mk, ThickenedMap.chartImage_restrict,
-    ThickenedMap.restrict_p]
+  rw [footprintMap_mk, graph_mk, graph_mk, PresentedMap.graph_def, PresentedMap.graph_def,
+    ThickenedMap.chartImage_restrict, ThickenedMap.restrict_p]
   exact congrArg (fun e ↦ (x.p, _, e)) (funext fun α ↦ ThickenedMap.restrict_e h x _ α)
 
 /-- **The footprint map of `A ⊆ A` is the identity.** -/

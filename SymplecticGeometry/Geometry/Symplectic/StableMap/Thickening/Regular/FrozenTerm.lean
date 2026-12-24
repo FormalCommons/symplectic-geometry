@@ -9,8 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regula
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackTangentBundle
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
-import TauCeti.Geometry.Manifold.VectorBundle.Scalar
-import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ContMDiff
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Solution
 
 /-!
@@ -26,7 +24,8 @@ perturbation is smooth and vanishes near the nodes
 
 * `SymplecticGeometry.StableMap.Datum.contMDiff_complexAntilinearPart_pullback_tangentBundle`:
   the same smoothness for the complex-antilinear part of the pullback, for the complex structure
-  of `X i` and an almost complex structure `J` of `M` at `q`.
+  of `X i` and an almost complex structure `J` of `M` at `q`, as a case of
+  `SymplecticGeometry.contMDiff_complexAntilinearPart_tangentBundle`.
 * `SymplecticGeometry.StableMap.ThickenedMap.contMDiff_frozenPerturbation_toFun`: for a thickened
   map `x`, the frozen perturbation term
   (`ThickenedMap.frozenPerturbation`), at the constant map with value `q`, is smooth in this sense
@@ -53,9 +52,7 @@ antilinear maps `T_y X_i → T_q M`:
 The inhomogeneous term is built from the smoothness on total spaces by
 `TauCeti.DomainDependentHomSection.ofContMDiffTangentBundle`.
 
-The antilinear part `½ (P v + J (P (i v)))` and the sum over the data are assembled with Tau
-Ceti's `ContMDiff.add_sectionAlong`, `ContMDiff.sum_sectionAlong` and
-`ContMDiff.smul_totalSpace`, and Mathlib's `ContMDiff.clm_bundle_apply`.
+The sum over the data is assembled with Tau Ceti's `ContMDiff.sum_sectionAlong`.
 
 ## References
 
@@ -103,32 +100,14 @@ theorem contMDiff_complexAntilinearPart_pullback_tangentBundle
             p.1.proj).toLinearMap
           (J.almostComplexStructureAt p.2).toLinearMap
           (α.chart.pullback (α.perturbation e).val φ (fun _ ↦ p.2) ⟨i, p.1.proj⟩) p.1.snd⟩ :
-              TangentBundle I M) := by
-  have h := α.chart.contMDiff_pullback_tangentBundle
-    (α.chart.perturbationForms_le_smoothRelativeForms (α.perturbation e).property)
-    (α.chart.perturbationForms_le_relativeFormsVanishingNear_nodes (α.perturbation e).property)
-    φ i
-  -- The complex structure of `X i`, applied to the tangent vectors, is smooth on `TX_i`.
-  have hj : ContMDiff 𝓘(ℝ, ℂ).tangent 𝓘(ℝ, ℂ).tangent ∞
-      fun v : TangentBundle 𝓘(ℝ, ℂ) (X i) ↦ (⟨v.proj,
-        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (X i)) v.proj v.snd⟩ :
-          TangentBundle 𝓘(ℝ, ℂ) (X i)) :=
-    ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X i)).toEndomorphism.contMDiff.comp
-      (contMDiff_proj (TangentSpace 𝓘(ℝ, ℂ)))).clm_bundle_apply contMDiff_id
-  -- The pullback on the rotated vector, and `J` at `q` applied to it.
-  have h2 : ContMDiff (𝓘(ℝ, ℂ).tangent.prod I) I.tangent ∞
-      fun p : TangentBundle 𝓘(ℝ, ℂ) (X i) × M ↦
-        (⟨p.2, α.chart.pullback (α.perturbation e).val φ (fun _ ↦ p.2)
-          ⟨i, p.1.proj⟩ ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X i)) p.1.proj
-            p.1.snd)⟩ : TangentBundle I M) :=
-    h.comp ((hj.comp contMDiff_fst).prodMk contMDiff_snd)
-  have hJ := (J.toEndomorphism.contMDiff.comp contMDiff_snd).clm_bundle_apply h2
-  refine ((contMDiff_const (c := (2⁻¹ : ℝ))).smul_totalSpace (h.add_sectionAlong hJ)).congr
-    fun p ↦ ?_
-  rw [complexAntilinearPart_apply,
-    SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
-    SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap]
-  simp only [ContinuousLinearMap.coe_coe]
+              TangentBundle I M) :=
+  contMDiff_complexAntilinearPart_tangentBundle
+    (SmoothAlmostComplexStructure.ofComplexManifold ℂ (X i)) J
+    (fun z q ↦ α.chart.pullback (α.perturbation e).val φ (fun _ ↦ q) ⟨i, z⟩)
+    (α.chart.contMDiff_pullback_tangentBundle
+      (α.chart.perturbationForms_le_smoothRelativeForms (α.perturbation e).property)
+      (α.chart.perturbationForms_le_relativeFormsVanishingNear_nodes (α.perturbation e).property)
+      φ i)
 
 end Datum
 

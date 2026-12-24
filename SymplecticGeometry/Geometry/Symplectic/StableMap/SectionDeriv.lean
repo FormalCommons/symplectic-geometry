@@ -66,7 +66,19 @@ trivialization at a zero is Tau Ceti's `TauCeti.sectionLinearization_eq_symmL_co
   `SymplecticGeometry.StableMap.sectionInChart_eventuallyEq_continuousLinearMapAt_comp`, reads
   such a family in the chart at `u 0 z` as `G` followed by the trivialization at `u 0 z`, and
   `SymplecticGeometry.StableMap.differentiableAt_sectionInChart_of_eventuallyEq` deduces that this
-  reading is differentiable at `0`.
+  reading is differentiable at `0`. It specializes
+  `SymplecticGeometry.StableMap.sectionInChart_eventuallyEq_continuousLinearMapAt_comp_self`,
+  which reads any family in that chart through the trivialization at `u 0 z`.
+* `SymplecticGeometry.StableMap.sectionDeriv_eq_sectionDeriv_add_smul_mfderiv_comp`: for the
+  antilinear part `s t z = ½ (L t z + Jp (y t) (u t z) ∘ L t z ∘ j)` of a family `L` for a
+  structure `Jp p` that moves with a parameter `p = y t`, the derivative of `s` is that of the
+  same family with the structure frozen at `Jp (y 0)`, plus `½ J̇ ∘ L 0 z ∘ j`, where `J̇` is the
+  derivative of `p ↦ Jp p (u 0 z)` on the velocity of `y`. In the chart at `u 0 z` the two
+  families differ by `½` of the difference of the two structures, which vanishes at `t = 0`,
+  composed with `L` and `j`, so Tau Ceti's zero-value product rule
+  `HasFDerivWithinAt.clm_apply_of_eq_zero` leaves only the derivative of that difference, a
+  partial derivative by `MDifferentiableAt.hasMFDerivAt_comp_prodMk`. When `Jp p` squares to
+  `-1`, `J̇` anticommutes with `Jp (y 0)` (`HasMFDerivAt.apply_mul_eq_neg_mul_apply`).
 
 ## References
 
@@ -364,6 +376,20 @@ variable {EP HP P : Type*} [NormedAddCommGroup EP] [NormedSpace ℝ EP] [Topolog
   {IP : ModelWithCorners ℝ EP HP} [TopologicalSpace P] [ChartedSpace HP P]
   {s₀ : ∀ t z, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u t z)}
 
+/-- **A family of sections read in the chart at `u 0 z`.** For a family along a family of maps
+continuous at `0`, for `t` near `0` the reading of `s` in the extended chart of `M` at `u 0 z` is
+`s t z` followed by the trivialization of the tangent bundle at `u 0 z`. -/
+theorem sectionInChart_eventuallyEq_continuousLinearMapAt_comp_self
+    (hu : ContinuousAt (fun t ↦ u t z) 0) :
+    sectionInChart (u 0 z) u s z =ᶠ[𝓝 0] fun t ↦
+      (trivializationAt E' (TangentSpace I) (u 0 z)).continuousLinearMapAt ℝ (u t z) ∘L s t z := by
+  have hsrc : ∀ᶠ t in 𝓝 (0 : ℝ), u t z ∈ (chartAt H' (u 0 z)).source :=
+    hu.preimage_mem_nhds ((chartAt H' (u 0 z)).open_source.mem_nhds (mem_chart_source H' (u 0 z)))
+  filter_upwards [hsrc] with t ht
+  rw [sectionInChart_def, ← TangentBundle.continuousLinearMapAt_trivializationAt ht]
+  -- `TangentBundle.continuousLinearMapAt_trivializationAt` leaves the same composite.
+  rfl
+
 omit [TopologicalSpace P] in
 /-- **A family of sections through a moving parameter, read in a chart.** Let
 `G p q : ℂ →L[ℝ] T_q M` depend on a point `p` of `P` and on `q : M`, and let `t ↦ u t z` be
@@ -376,12 +402,9 @@ theorem sectionInChart_eventuallyEq_continuousLinearMapAt_comp
     sectionInChart (u 0 z) u s z =ᶠ[𝓝 0] fun t ↦
       (trivializationAt E' (TangentSpace I) (u 0 z)).continuousLinearMapAt ℝ (u t z) ∘L
         G (y t) (u t z) := by
-  have hsrc : ∀ᶠ t in 𝓝 (0 : ℝ), u t z ∈ (chartAt H' (u 0 z)).source :=
-    hu.preimage_mem_nhds ((chartAt H' (u 0 z)).open_source.mem_nhds (mem_chart_source H' (u 0 z)))
-  filter_upwards [hsrc, hs] with t ht hst
-  rw [sectionInChart_def, hst, ← TangentBundle.continuousLinearMapAt_trivializationAt ht]
-  -- `TangentBundle.continuousLinearMapAt_trivializationAt` leaves the same composite.
-  rfl
+  filter_upwards [sectionInChart_eventuallyEq_continuousLinearMapAt_comp_self (s := s) hu, hs]
+    with t ht hst
+  rw [ht, hst]
 
 /-- **A family of sections through a moving parameter is differentiable in a chart.** Let
 `G p q : ℂ →L[ℝ] T_q M` depend on a point `p` of a manifold `P` and on `q : M`, with its reading
@@ -458,6 +481,125 @@ theorem sectionDeriv_eq_sectionDeriv_add_mfderiv (G : P → ∀ q : M, ℂ →L[
   rw [sectionDeriv_eq_deriv_self hu.continuousAt, sectionDeriv_eq_deriv_self hu.continuousAt,
     h₁.deriv_eq, h₂.deriv_eq, hd₁, hd₂, hself]
   exact add_comm _ _
+
+open ContinuousLinearMap in
+/-- **The derivative of an antilinear part whose structure moves with a parameter.** Let
+`Jp p q : T_q M →L[ℝ] T_q M` depend on a point `p` of a manifold `P` and on `q : M`, let
+`q₀ = u 0 z`, and suppose that the reading `(p, q) ↦ τ_q ∘ Jp p q ∘ τ_q⁻¹` of `Jp` in the
+trivialization `τ` of the tangent bundle at `q₀` is differentiable at `(y 0, q₀)`, that
+`t ↦ y t` and `t ↦ u t z` are differentiable at `0`, and that the reading of a family
+`L t z : T_z C →L[ℝ] T_{u t z} M` in the chart at `q₀` is continuous at `0`. Let
+`s t z = ½ (L t z + Jp (y t) (u t z) ∘ L t z ∘ j)` and
+`s₀ t z = ½ (L t z + Jp (y 0) (u t z) ∘ L t z ∘ j)`, in which the parameter of the structure is
+frozen at `y 0`, for `t` near `0`. If the reading of `s` or of `s₀` in the chart at `q₀` is
+differentiable at `0`, then the derivative of `s` at `z` is that of `s₀` plus `½ J̇ ∘ L 0 z ∘ j`,
+where `J̇` is the derivative of `p ↦ Jp p q₀` at `y 0` on the velocity of `y` at `0`. The motion
+of the point `u t z` does not enter the extra term, since the two structures agree at `t = 0`. -/
+theorem sectionDeriv_eq_sectionDeriv_add_smul_mfderiv_comp
+    (Jp : P → ∀ q : M, TangentSpace I q →L[ℝ] TangentSpace I q) {y : ℝ → P}
+    (L : ∀ t z, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u t z))
+    (j : TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2)
+    (hJ : MDifferentiableAt (IP.prod I) 𝓘(ℝ, E' →L[ℝ] E')
+      (fun x : P × M ↦ inCoordinates E' (TangentSpace I) E' (TangentSpace I) (u 0 z) x.2 (u 0 z)
+        x.2 (Jp x.1 x.2)) (y 0, u 0 z))
+    (hy : MDifferentiableAt 𝓘(ℝ) IP y 0) (hu : MDifferentiableAt 𝓘(ℝ) I (fun t ↦ u t z) 0)
+    (hL : ContinuousAt (sectionInChart (u 0 z) u L z) 0)
+    (hs : ∀ᶠ t in 𝓝 0, s t z = (2⁻¹ : ℝ) • (L t z + Jp (y t) (u t z) ∘L L t z ∘L j))
+    (hs₀ : ∀ᶠ t in 𝓝 0, s₀ t z = (2⁻¹ : ℝ) • (L t z + Jp (y 0) (u t z) ∘L L t z ∘L j))
+    (hd : DifferentiableAt ℝ (sectionInChart (u 0 z) u s z) 0 ∨
+      DifferentiableAt ℝ (sectionInChart (u 0 z) u s₀ z) 0) :
+    sectionDeriv u s z =
+      HAdd.hAdd (α := TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u 0 z))
+        (β := TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u 0 z))
+        (sectionDeriv u s₀ z)
+        ((2⁻¹ : ℝ) • (mfderiv (M' := E' →L[ℝ] E') IP 𝓘(ℝ, E' →L[ℝ] E') (fun p ↦ Jp p (u 0 z))
+          (y 0) (mfderiv 𝓘(ℝ) IP y 0 (1 : ℝ)) ∘L L 0 z ∘L j)) := by
+  set q₀ := u 0 z
+  set τ := trivializationAt E' (TangentSpace I) q₀
+  set Φ : P × M → E' →L[ℝ] E' := fun x ↦
+    inCoordinates E' (TangentSpace I) E' (TangentSpace I) q₀ x.2 q₀ x.2 (Jp x.1 x.2)
+  set A := sectionInChart q₀ u L z with hA
+  -- `j`, as a map of `ℂ`, the model of the tangent space of `C z.1`.
+  set jc : ℂ →L[ℝ] ℂ := j
+  -- The difference of the two structures, read in the chart at `q₀`; it vanishes at `t = 0`.
+  set K : ℝ → E' →L[ℝ] E' := fun t ↦ Φ (y t, u t z) - Φ (y 0, u t z)
+  have hbase : ∀ᶠ t in 𝓝 (0 : ℝ), u t z ∈ τ.baseSet :=
+    hu.continuousAt.preimage_mem_nhds
+      (τ.open_baseSet.mem_nhds (FiberBundle.mem_baseSet_trivializationAt' q₀))
+  -- For `T` with a left inverse `S`, `T ∘ ½ (L + J ∘ L ∘ j)` is `T ∘ ½ (L + J₀ ∘ L ∘ j)` plus
+  -- `½` of the difference of the conjugates `T ∘ J ∘ S` and `T ∘ J₀ ∘ S`, composed with
+  -- `T ∘ L ∘ j`.
+  have halg (T S : E' →L[ℝ] E') (hST : ∀ v, S (T v) = v) (L : ℂ →L[ℝ] E') (J J₀ : E' →L[ℝ] E')
+      (j : ℂ →L[ℝ] ℂ) :
+      T ∘L ((2⁻¹ : ℝ) • (L + J ∘L L ∘L j)) = T ∘L ((2⁻¹ : ℝ) • (L + J₀ ∘L L ∘L j)) +
+        (2⁻¹ : ℝ) • ((T ∘L J ∘L S - T ∘L J₀ ∘L S) ∘L ((T ∘L L) ∘L j)) := by
+    ext v
+    simp only [ContinuousLinearMap.comp_apply, add_apply, smul_apply, sub_apply, map_add,
+      map_smul, hST]
+    module
+  -- In the chart, `s` reads as `s₀` plus `½ K t ∘ A t ∘ j`.
+  have hread : sectionInChart q₀ u s z =ᶠ[𝓝 0]
+      fun t ↦ sectionInChart q₀ u s₀ z t + (2⁻¹ : ℝ) • (K t ∘L (A t ∘L jc)) := by
+    filter_upwards [sectionInChart_eventuallyEq_continuousLinearMapAt_comp_self (s := s)
+      hu.continuousAt, sectionInChart_eventuallyEq_continuousLinearMapAt_comp_self (s := s₀)
+      hu.continuousAt, sectionInChart_eventuallyEq_continuousLinearMapAt_comp_self (s := L)
+      hu.continuousAt, hs, hs₀, hbase] with t h₁ h₂ h₃ h₄ h₅ h₆
+    rw [h₁, h₂, h₄, h₅, hA, h₃]
+    -- `K t` unfolds to the conjugates of the two structures by `τ`, through `inCoordinates`.
+    exact halg _ _ (τ.symmL_continuousLinearMapAt h₆) _ _ _ _
+  have hJ₂ : MDifferentiableAt I 𝓘(ℝ, E' →L[ℝ] E') (fun q ↦ Φ (y 0, q)) q₀ :=
+    hJ.comp q₀ (mdifferentiableAt_const.prodMk mdifferentiableAt_id)
+  -- The derivative of `K` at `0` is the partial derivative of `Φ` in the parameter.
+  -- The two partial derivatives of `Φ` along `t ↦ (y t, u t z)`, as maps `ℝ →L[ℝ] E' →L[ℝ] E'`
+  -- rather than into tangent spaces, so that the operations on them are those of `E' →L[ℝ] E'`.
+  set Dp : ℝ →L[ℝ] E' →L[ℝ] E' :=
+    (mfderiv IP 𝓘(ℝ, E' →L[ℝ] E') (fun p ↦ Φ (p, q₀)) (y 0)).comp (mfderiv 𝓘(ℝ) IP y 0)
+  set Dq : ℝ →L[ℝ] E' →L[ℝ] E' :=
+    (mfderiv I 𝓘(ℝ, E' →L[ℝ] E') (fun q ↦ Φ (y 0, q)) q₀).comp (mfderiv 𝓘(ℝ) I (fun t ↦ u t z) 0)
+  have hK : HasFDerivAt K Dp 0 := by
+    have h₁ : HasFDerivAt (fun t ↦ Φ (y t, u t z)) (Dp + Dq) 0 :=
+      hasMFDerivAt_iff_hasFDerivAt.1
+        (hJ.hasMFDerivAt_comp_prodMk hy.hasMFDerivAt hu.hasMFDerivAt)
+    have h₂ : HasFDerivAt (fun t ↦ Φ (y 0, u t z)) Dq 0 :=
+      hasMFDerivAt_iff_hasFDerivAt.1 (hJ₂.hasMFDerivAt.comp (0 : ℝ) hu.hasMFDerivAt)
+    exact (h₁.sub h₂).congr_fderiv (add_sub_cancel_right _ _)
+  have hK0 : K 0 = 0 := sub_self _
+  -- The zero-value product rule: the motion of `A` drops out since `K 0 = 0`.
+  set c : ℝ → (E' →L[ℝ] E') →L[ℝ] ℂ →L[ℝ] E' := fun t ↦
+    (ContinuousLinearMap.compL ℝ ℂ E' E').flip (A t ∘L jc)
+  have hc : ContinuousAt c 0 :=
+    (ContinuousLinearMap.compL ℝ ℂ E' E').flip.continuous.continuousAt.comp
+      (f := fun t ↦ A t ∘L jc) (hL.clm_comp continuousAt_const)
+  have hD : HasFDerivAt (fun t ↦ (2⁻¹ : ℝ) • (K t ∘L (A t ∘L jc)))
+      ((2⁻¹ : ℝ) • (c 0).comp Dp) 0 :=
+    (hasFDerivWithinAt_univ.1 (HasFDerivWithinAt.clm_apply_of_eq_zero (s := Set.univ)
+      hc.continuousWithinAt hK.hasFDerivWithinAt hK0)).const_smul (2⁻¹ : ℝ)
+  have hs₀d : DifferentiableAt ℝ (sectionInChart q₀ u s₀ z) 0 := by
+    refine hd.elim (fun hsd ↦ ?_) id
+    refine (hsd.sub hD.differentiableAt).congr_of_eventuallyEq ?_
+    filter_upwards [hread] with t ht
+    rw [Pi.sub_apply, ht, add_sub_cancel_right]
+  have hderiv := ((hs₀d.hasDerivAt.add hD.hasDerivAt).congr_of_eventuallyEq hread).deriv
+  have hA0 : A 0 = L 0 z := by
+    rw [hA, sectionInChart_def, mfderiv_extChartAt_self]
+    exact ContinuousLinearMap.id_comp _
+  have hself : (fun p ↦ Φ (p, q₀)) = fun p ↦ Jp p q₀ := by
+    funext p
+    exact inCoordinates_tangentSpace_self q₀ q₀ (Jp p q₀)
+  have hJd : (mfderiv IP 𝓘(ℝ, E' →L[ℝ] E') (fun p ↦ Φ (p, q₀)) (y 0)
+      (mfderiv 𝓘(ℝ) IP y 0 (1 : ℝ)) : E' →L[ℝ] E') = mfderiv (M' := E' →L[ℝ] E') IP
+        𝓘(ℝ, E' →L[ℝ] E') (fun p ↦ Jp p q₀) (y 0) (mfderiv 𝓘(ℝ) IP y 0 (1 : ℝ)) := by
+    rw [hself]
+    rfl
+  -- The extra term, by the definitions of `c` and of the operations on continuous linear maps.
+  have hextra : ((2⁻¹ : ℝ) • (c 0).comp Dp) (1 : ℝ) = (2⁻¹ : ℝ) •
+        ((mfderiv (M' := E' →L[ℝ] E') IP 𝓘(ℝ, E' →L[ℝ] E') (fun p ↦ Jp p q₀) (y 0)
+          (mfderiv 𝓘(ℝ) IP y 0 (1 : ℝ)) : E' →L[ℝ] E') ∘L (A 0 ∘L jc)) := by
+    rw [← hJd]
+    rfl
+  rw [sectionDeriv_eq_deriv_self hu.continuousAt, sectionDeriv_eq_deriv_self hu.continuousAt,
+    ← hA0]
+  exact hderiv.trans (congrArg (fun X ↦ deriv (sectionInChart q₀ u s₀ z) 0 + X) hextra)
 
 end Parameter
 

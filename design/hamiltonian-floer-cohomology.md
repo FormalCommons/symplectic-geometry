@@ -1019,7 +1019,9 @@ final theorem does not use them.
    is the iterate: `G 0` the set `G` of the base chart and
    `G (j + 1)` the set `succChains (G j) Γ a' δ₁' pr` of the step, cut by
    the hyperplane condition of point 3. The conclusion is, for the data
-   `D'`, `Γ'` at the end: `D.IsGluingTower x ρ₀' r' T' Γ' n a S G P …`,
+   `D'`, `Γ'` at the end: `D.IsGluingTower x S₀ w ρ₀' r' T' Γ' n a S G P …`,
+   with `S₀` the stable vectors of the base chart and `w j` the exit
+   points from which the steps start,
    which makes the chart through the first `k + 2` boxes, for each
    `k < n`, the step from the chart through the first `k + 1` boxes, with
    what `IsSuccChart.exists_eq_negGradientFlow_snoc_of_mem_nhds` asks of
