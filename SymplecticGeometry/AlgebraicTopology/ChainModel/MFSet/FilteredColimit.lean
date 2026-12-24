@@ -323,7 +323,7 @@ theorem ofSequence_uliftMap_injective (hf : ∀ n, Function.Injective (f n).map)
 
 /-- The morphism from `Y (n + 1)` to the colimit of a sequence, after `f n`, is the morphism from
 `Y n`. -/
-@[reassoc]
+@[simp, reassoc]
 theorem comp_filteredColimitι_ofSequence_succ (n : ℕ) :
     f n ≫ filteredColimitι
         (ULift.orderIso.{u, 0}.equivalence.functor ⋙ Functor.ofSequence f) ⟨n + 1⟩ =

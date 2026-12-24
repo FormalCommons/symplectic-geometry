@@ -374,8 +374,7 @@ followed by the morphism from `Y`. -/
 theorem boundaryι_sigmaι_facesToAttachCells (a : α) :
     boundaryι (C a) ≫ sigmaι (fun a => faces (C a)) a ≫ facesToAttachCells b =
       b a ≫ toAttachCells b := by
-  have h := sigmaι (fun a => boundary (C a)) a ≫= attachCells_condition b
-  rwa [sigmaMap, sigmaι_sigmaDesc_assoc, sigmaι_sigmaDesc_assoc, Category.assoc] at h
+  simpa using sigmaι (fun a => boundary (C a)) a ≫= attachCells_condition b
 
 theorem toAttachCells_map (i : Y.ι) : (toAttachCells b).map i = .inr i :=
   (rfl)
