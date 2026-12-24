@@ -400,8 +400,7 @@ theorem exists_isMorse_forall_eventuallyEq_quadraticForm [CompactSpace M]
     ∃ g : M → ℝ, IsMorse 𝓘(ℝ, E) g ∧ criticalPoints 𝓘(ℝ, E) g = criticalPoints 𝓘(ℝ, E) f ∧
       (∀ x ∈ criticalPoints 𝓘(ℝ, E) f, g x = f x) ∧
       ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, g =ᶠ[𝓝 x] (fun y ↦ f x + Q x (e x y - e x x)) := by
-  have hfin : (criticalPoints 𝓘(ℝ, E) f).Finite := by
-    simpa using hf.finite_criticalPoints_inter isCompact_univ
+  have hfin : (criticalPoints 𝓘(ℝ, E) f).Finite := hf.finite_criticalPoints
   obtain ⟨g, hg, hgc, hgv, -, hgQ⟩ := hf.exists_isMorse_eventuallyEq_quadraticForm hfin.toFinset
     (by simp) e (by simpa using he) (by simpa using hxe) Q (by simpa using hQ)
     (by simpa using hQf)
