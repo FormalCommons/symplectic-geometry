@@ -35,7 +35,9 @@ the form in which the convergence at the ends of a Floer trajectory is stated.
 * `tendstoUniformlyOn_loopC1Dist_iff`: the distance tends to `0` uniformly on `S` if and only if
   the values `φ (u (s, t))` and the derivatives `d(φ ∘ u)(s, t)` converge uniformly on `S`;
   `tendsto_loopC1Dist_prod_nhds`: if `S` is a neighbourhood of `t₀`, the distance then tends to
-  `0` jointly as `s` runs along the filter and `t → t₀`.
+  `0` jointly as `s` runs along the filter and `t → t₀`, and then so do the derivatives of the
+  cylinder in each direction, to those of the stationary cylinder
+  (`tendsto_fderiv_apply_of_tendstoUniformlyOn_loopC1Dist`).
 * `loopC1Dist_comp_neg_fst`: reflecting the cylinder in `s` reflects the distance.
 * `loopC1Dist_eq_of_comp_eq`, `loopC1Dist_comp_le`: the distance depends only on `φ ∘ u` and
   `φ ∘ x`, and following `φ` by a continuous linear map `L` multiplies it by at most `‖L‖`.
@@ -142,6 +144,28 @@ theorem tendsto_loopC1Dist_prod_nhds {l : Filter ℝ} {S : Set ℝ} {t₀ : ℝ}
     (h : TendstoUniformlyOn (loopC1Dist φ u x) 0 l S) :
     Tendsto (fun p : ℝ × ℝ ↦ loopC1Dist φ u x p.1 p.2) (l ×ˢ 𝓝 t₀) (𝓝 0) :=
   (tendsto_prod_principal_iff.2 h).mono_left (prod_mono le_rfl (le_principal_iff.2 hS))
+
+open scoped Topology in
+/-- If the `C¹` distance through `φ` between `u (s, ·)` and `x` tends to `0` along `l`, uniformly
+on a neighbourhood `S` of `t₀`, and the derivative of `φ ∘ x` is continuous at `t₀`, then for each
+direction `v` the derivative `d(φ ∘ u)(s, t) v` tends to `v.2 • (φ ∘ x)'(t₀)` as `s` runs along `l`
+and `t → t₀`; this limit is the derivative in the direction `v` of the stationary cylinder
+`(s, t) ↦ φ (x t)` at `(s, t₀)`. -/
+theorem tendsto_fderiv_apply_of_tendstoUniformlyOn_loopC1Dist {l : Filter ℝ} {S : Set ℝ}
+    {t₀ : ℝ} (hS : S ∈ 𝓝 t₀) (h : TendstoUniformlyOn (loopC1Dist φ u x) 0 l S)
+    (hx : ContinuousAt (deriv (φ ∘ x)) t₀) (v : ℝ × ℝ) :
+    Tendsto (fun p : ℝ × ℝ ↦ fderiv ℝ (φ ∘ u) p v) (l ×ˢ 𝓝 t₀)
+      (𝓝 (v.2 • deriv (φ ∘ x) t₀)) := by
+  have h0 : Tendsto (fun p : ℝ × ℝ ↦ fderiv ℝ (φ ∘ u) p v - v.2 • deriv (φ ∘ x) p.2)
+      (l ×ˢ 𝓝 t₀) (𝓝 0) := by
+    refine tendsto_zero_iff_norm_tendsto_zero.2 (squeeze_zero (fun _ ↦ norm_nonneg _)
+      (fun p ↦ ?_) (by simpa using (tendsto_loopC1Dist_prod_nhds hS h).mul_const ‖v‖))
+    have hv : fderiv ℝ (φ ∘ u) p v - v.2 • deriv (φ ∘ x) p.2 = (fderiv ℝ (φ ∘ u) p -
+        (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (φ ∘ x) p.2)) v := by simp
+    rw [hv]
+    exact ((fderiv ℝ (φ ∘ u) p - _).le_opNorm v).trans
+      (mul_le_mul_of_nonneg_right (norm_fderiv_sub_le_loopC1Dist p.1 p.2) (norm_nonneg v))
+  simpa using h0.add ((hx.tendsto.comp tendsto_snd).const_smul v.2)
 
 /-- Reflecting the cylinder in `s` reflects the `C¹` distance: the distance between the cylinder
 `(s, t) ↦ u (-s, t)` and `x` at `(s, t)` is that between `u` and `x` at `(-s, t)`. -/
