@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Alo
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.SectionLinearization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderFrozenTerm
+import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongCurve.Basic
 
 /-!
@@ -178,11 +179,8 @@ private theorem floerPart_spec
         ω.floerLinearization cov (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
           (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
           (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (v.cylinderVariation i) z := by
-  have hKs : MDifferentiableAt I I.tangent (fun y : M ↦
-      (⟨y, ω.hamiltonianVectorField (fun _ ↦ (0 : ℝ)) y⟩ : TangentBundle I M))
-      (v.u 0 (x.domain.cylinderPoint i z)) := by
-    simp only [SmoothTwoForm.hamiltonianVectorField_const, Pi.zero_apply]
-    exact mdifferentiableAt_zeroSection ℝ (TangentSpace I : M → Type)
+  have hKs := (ω.contMDiff_hamiltonianVectorField_const 0 (n := 1)
+    (v.u 0 (x.domain.cylinderPoint i z))).mdifferentiableAt (by simp)
   have hξ : (fun w ↦ curveVelocity I (fun a ↦ v.u a (x.domain.cylinderPoint i w)) 0) =
       v.cylinderVariation i :=
     funext fun w ↦ (v.cylinderVariation_apply i w).symm

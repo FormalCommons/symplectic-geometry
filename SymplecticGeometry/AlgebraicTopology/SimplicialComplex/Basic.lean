@@ -84,6 +84,8 @@ Supplementary API for Mathlib's abstract simplicial complexes.
   identity, from `P ≤ P'`, and for a composite, from the bounds of its factors.
 * `PreAbstractSimplicialComplex.mem_map_equiv_symm_iff`: relabelled along the inverse of an
   equivalence `e`, a precomplex has as faces the finite sets whose images under `e` are faces.
+* `PreAbstractSimplicialComplex.mem_map_equiv_iff`: relabelled along an equivalence `e`, a
+  precomplex has as faces the finite sets whose images under `e.symm` are faces.
 -/
 
 public section
@@ -459,6 +461,12 @@ theorem mem_map_equiv_symm_iff [DecidableEq ι] (e : ι ≃ κ) {K : PreAbstract
     rw [Finset.map_eq_image, Finset.image_image, Equiv.coe_toEmbedding, Equiv.symm_comp_self,
       Finset.image_id]
   rw [← image_mem_map_iff e.symm.injective, h]
+
+/-- Relabelled along an equivalence `e`, a precomplex has as faces the finite sets whose images
+under the inverse `e.symm` are faces. -/
+theorem mem_map_equiv_iff [DecidableEq κ] (e : ι ≃ κ) {K : PreAbstractSimplicialComplex ι}
+    {σ : Finset κ} : σ ∈ K.map e ↔ σ.map e.symm.toEmbedding ∈ K := by
+  simpa only [Equiv.symm_symm] using mem_map_equiv_symm_iff e.symm (K := K) (σ := σ)
 
 end MapEquiv
 

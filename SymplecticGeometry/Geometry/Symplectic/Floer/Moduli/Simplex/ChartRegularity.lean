@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLine
 public import TauCeti.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import TauCeti.Topology.Algebra.Module.FiniteDimension
@@ -36,7 +37,9 @@ chart:
 * `Floer.JHSimplex.contMDiff_toEndomorphism_J_comp`: for a `Cᵏ` map `g` from a normed space into
   the simplex, `(q, y) ↦ (σ.J (g q)) y` is a `Cᵏ` map into the bundle of endomorphisms of `TM`,
   from `Floer.JHSimplex.contMDiffAt_inCoordinates_toEndomorphism_J_comp`, read as a section of the
-  bundle by Mathlib's `contMDiffAt_hom_bundle`.
+  bundle by Mathlib's `contMDiffAt_hom_bundle`;
+* `Floer.JHSimplex.contMDiff_toEndomorphism_J_flowLine`: its case along a flow line `ℓ` on the
+  simplex, `g (s, t) = ℓ.curve s`, smooth on the cylinder `ℝ × ℝ`.
 
 ## References
 
@@ -136,5 +139,16 @@ theorem contMDiff_toEndomorphism_J_comp (σ : JHSimplex ω n) {Q : Type*}
   rw [contMDiffAt_hom_bundle]
   exact ⟨contMDiffAt_snd,
     σ.contMDiffAt_inCoordinates_toEndomorphism_J_comp hg y₀ q₀ (mem_extChartAt_source y₀)⟩
+
+/-- **The structures along a flow line form a smooth family of endomorphisms on the cylinder.**
+For a flow line `ℓ` on the simplex, `(z, y) ↦ (σ.J (ℓ.curve z.1)) y` is a smooth map from
+`(ℝ × ℝ) × M` to the bundle of endomorphisms of `TM`, lying over the projection to `M`. -/
+theorem contMDiff_toEndomorphism_J_flowLine (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n) :
+    ContMDiff (𝓘(ℝ, ℝ × ℝ).prod I) (I.prod 𝓘(ℝ, E →L[ℝ] E)) (⊤ : ℕ∞) fun p : (ℝ × ℝ) × M ↦
+      TotalSpace.mk' (E →L[ℝ] E) (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) p.2
+        ((σ.J (ℓ.curve p.1.1)).toEndomorphism p.2) :=
+  σ.contMDiff_toEndomorphism_J_comp (g := fun z : ℝ × ℝ ↦ ℓ.curve z.1) <| by
+    simp only [SimplexFlowLine.coe_curve_apply]
+    exact ℓ.contDiff.comp contDiff_fst
 
 end SymplecticGeometry.Floer.JHSimplex
