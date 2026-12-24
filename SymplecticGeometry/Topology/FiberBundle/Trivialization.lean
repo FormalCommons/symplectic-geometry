@@ -91,12 +91,12 @@ or of its total space. Tau Ceti's change of model fibre of a fibre bundle
 ## Implementation notes
 
 Through `TauCeti.Topology.FiberBundle.MapFiber`, this file brings Tau Ceti's scalar action
-`Bundle.Pullback.instSMul` on the fibres of pull-backs into the library. Like every library file
-that publicly imports a Tau Ceti module re-exporting that action, it therefore publicly imports
-`SymplecticGeometry.Topology.FiberBundle.Pullback`, whose instances, among them
-`Bundle.Pullback.instContinuousConstSMul`, keep the continuity of the scalar actions on those
-fibres findable, and with it the additive structure of sections of bundles built on them. That
-file's module docstring states the rule.
+`Bundle.Pullback.instSMul` on the fibres of pull-backs into the library. Since this file brings
+in that action, it publicly imports `SymplecticGeometry.Topology.FiberBundle.Pullback`, whose
+instances, among them `Bundle.Pullback.instContinuousConstSMul`, keep the continuity of the scalar
+actions on those fibres findable, and with it the additive structure of sections of bundles built
+on them. The module docstring of `SymplecticGeometry/Topology/FiberBundle/Pullback.lean` states
+the rule.
 
 ## References
 

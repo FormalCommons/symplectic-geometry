@@ -57,12 +57,12 @@ re-exported also re-exports this file. Tau Ceti's action can enter the library d
 `TauCeti.Topology.FiberBundle.Pullback` or `TauCeti.Topology.FiberBundle.MapFiber`, or through
 another Tau Ceti module that publicly imports one of them, such as
 `TauCeti.Topology.FiberBundle.Principal.Basic` or
-`TauCeti.Geometry.Manifold.FiberBundle.Pullback.Basic`. Each library file that publicly imports
-such a Tau Ceti module publicly imports this file as well, next to that import; library files that
-receive the action only from other library files receive this file from them too. The rule is
-about the transitive closure of public imports, not about which modules a file names, so it is
-checked on that closure, over the library and the pinned Tau Ceti; this file and the files it
-imports are exempt.
+`TauCeti.Geometry.Manifold.FiberBundle.Pullback.Basic`. This file is publicly imported at the
+outermost library files where such a Tau Ceti module comes in, that is, where no other public
+library import already passes this file on; the library files that import those receive it from
+them. The rule is about the transitive closure of public imports, not about which modules a file
+names, so it is to be checked on that closure, over the library and the pinned Tau Ceti; nothing
+in CI checks it. This file and the files it imports are exempt.
 -/
 
 public section
