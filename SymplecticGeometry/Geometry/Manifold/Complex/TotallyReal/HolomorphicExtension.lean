@@ -10,7 +10,6 @@ public import SymplecticGeometry.Analysis.Complex.Pi
 public import SymplecticGeometry.Geometry.Manifold.Complex.OfIntegrable
 import SymplecticGeometry.Geometry.Manifold.Complex.Complexification
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Manifold.ContMDiff.RestrictScalars
 
@@ -107,9 +106,8 @@ theorem _root_.ContMDiffOn.exists_complexification_partialDiffeomorph_symm_comp_
       ((he (Φ z)).comp z (hΦR z hz)).mdifferentiableAt hn
     have hf (u' : ι → ℂ) : fderiv ℝ (Ψ.symm ∘ e ∘ Φ) z u' =
         mfderiv 𝓘(ℝ, E) 𝓘(ℝ, G) Ψ.symm (e (Φ z))
-          (mfderiv 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, E) (e ∘ Φ) z u') := by
-      refine Eq.trans ?_ (mfderiv_comp_apply z (Ψ.symm.mdifferentiableAt hn hz.2) hd u')
-      exact (mfderiv_eq_fderiv_apply _ _ _).symm
+          (mfderiv 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, E) (e ∘ Φ) z u') :=
+      TauCeti.fderiv_comp_apply_eq_mfderiv (f := e ∘ Φ) (Ψ.symm.mdifferentiableAt hn hz.2) hd u'
     have hi := hP.mfderiv_apply_commute u
     rw [ofComplexManifold_apply] at hi
     rw [hf, hf, hi]
