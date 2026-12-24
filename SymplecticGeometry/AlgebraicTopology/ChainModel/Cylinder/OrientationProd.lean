@@ -354,11 +354,7 @@ theorem coe_cylinderProdClosedStratumPairHom_fst_apply_eq_symm (s : X.Idx)
     (p : (X.cylinder.closedStratumPair (CylinderIdx.interval s)).fst) :
     (TopPair.Hom.fst (X.cylinderProdClosedStratumPairHom s) p).val =
       X.prodSimplexOnePLHomeomorphCylinder.symm p.val := by
-  refine X.prodSimplexOnePLHomeomorphCylinder.toHomeomorph.injective ?_
-  rw [OrderedTriangulation.PLHomeomorph.coe_toHomeomorph,
-    OrderedTriangulation.PLHomeomorph.apply_symm_apply, prodSimplexOnePLHomeomorphCylinder_apply,
-    coe_cylinderProdClosedStratumPairHom_fst_apply, Convexity.StdSimplex.map_map,
-    Equiv.ulift_apply, ← Function.id_def, Convexity.StdSimplex.map_id, Prod.mk.eta]
+  rw [prodSimplexOnePLHomeomorphCylinder_symm_apply, coe_cylinderProdClosedStratumPairHom_fst_apply]
 
 /-- **The comparison of `s × Δ¹` with `(s, ⊤)` in singular homology.** Under the
 identifications of the orientation modules with relative singular homology, the map

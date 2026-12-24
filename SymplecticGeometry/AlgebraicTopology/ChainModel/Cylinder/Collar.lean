@@ -99,6 +99,17 @@ theorem prodSimplexOnePLHomeomorphCylinder_apply (p : X.prod (simplex.{u} 1)) :
   · rw [Prod.map_fst, OrderedTriangulation.PLHomeomorph.coe_refl, id]
   · rw [Prod.map_snd, OrderedTriangulation.PLHomeomorph.coe_stdSimplexCongr]
 
+/-- The inverse of the piecewise-linear homeomorphism from `X.prod (simplex 1)` to `X.cylinder`
+keeps the first coordinate and pushes the weights of the second forward along `ULift.up`. -/
+@[simp]
+theorem prodSimplexOnePLHomeomorphCylinder_symm_apply (q : X.cylinder) :
+    X.prodSimplexOnePLHomeomorphCylinder.symm q = (q.1, q.2.map (R := ℝ) ULift.up) := by
+  refine X.prodSimplexOnePLHomeomorphCylinder.toHomeomorph.injective ?_
+  rw [OrderedTriangulation.PLHomeomorph.coe_toHomeomorph,
+    OrderedTriangulation.PLHomeomorph.apply_symm_apply, prodSimplexOnePLHomeomorphCylinder_apply,
+    ← Convexity.StdSimplex.map_comp, Equiv.ulift_apply,
+    Function.LeftInverse.comp_eq_id ULift.down_up, Convexity.StdSimplex.map_id, Prod.mk.eta]
+
 /-- **The cylinder and the product with `simplex 1` have the same boundary**: the
 piecewise-linear homeomorphism `prodSimplexOnePLHomeomorphCylinder` maps a point into the
 boundary of `X.cylinder` exactly when the point lies in the boundary of `X.prod (simplex 1)`.

@@ -69,11 +69,10 @@ theorem coe_stdSimplexCongr (e : ι ≃ κ) :
   rw [stdSimplexCongr, coe_mk, Equiv.coe_stdSimplexHomeomorph]
 
 /-- The piecewise-linear homeomorphism `stdSimplexCongr e` is the one that the equivalence `e` of
-vertices gives, since `e` carries the full complex on `ι` onto the full complex on `κ`. -/
-theorem stdSimplexCongr_eq_ofVertexEquiv (e : ι ≃ κ)
-    (hK : (OrderedTriangulation.stdSimplex ι).K.toPreAbstractSimplicialComplex.map
-        e.toEmbedding = (OrderedTriangulation.stdSimplex κ).K.toPreAbstractSimplicialComplex) :
-    stdSimplexCongr e = ofVertexEquiv e hK := by
+vertices gives, since `e` carries the full complex on `ι` onto the full complex on `κ`
+(`OrderedTriangulation.stdSimplex_K_map_equiv`). -/
+theorem stdSimplexCongr_eq_ofVertexEquiv (e : ι ≃ κ) :
+    stdSimplexCongr e = ofVertexEquiv e (OrderedTriangulation.stdSimplex_K_map_equiv e) := by
   refine ext fun x => ?_
   refine (OrderedTriangulation.stdSimplex κ).e.symm.injective (Subtype.ext ?_)
   rw [e_symm_ofVertexEquiv_apply_val, OrderedTriangulation.coe_stdSimplex_e_symm_apply,
