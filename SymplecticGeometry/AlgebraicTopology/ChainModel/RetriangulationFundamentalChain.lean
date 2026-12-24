@@ -102,10 +102,6 @@ open CategoryTheory TauCeti TauCeti.OrderedSimplicialChain
 
 namespace SymplecticGeometry
 
-namespace PLCell
-
-end PLCell
-
 namespace OrderedTriangulation.Retriangulation
 
 open PLCell
