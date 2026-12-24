@@ -79,6 +79,14 @@ theorem baseDisc_apply (x₀ : M) (τ : Fin 0 → ℝ) (p : Fin 0 → M × M) (t
     D.baseDisc x₀ τ p t u = (D.B 0).readStable (negGradientFlow g hf (D.T 0) x₀) :=
   (rfl)
 
+/-- Changing the entrance radii `ρ₀`, the radii `r` of the boxes and the transition times `T` of
+the data keeps its entrance disc of box `0`, as long as the transition time `T 0` of box `0` stays
+`D.T 0`. -/
+theorem baseDisc_eq_of_T_eq {ρ₀ r T : ℕ → ℝ} (hT : T 0 = D.T 0) :
+    ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).baseDisc = D.baseDisc := by
+  funext x₀ τ p t u
+  simp only [baseDisc_apply, hT]
+
 /-- **The entrance disc of box `0` is the constant disc through the entrance point.** If the
 transition carries `x₀` to the point read in box `0` from `(y, u)`, and `(y, u)` lies where
 box `0` reads points, then the disc `BoxChainData.baseDisc` on a chain with first point `x₀` is
