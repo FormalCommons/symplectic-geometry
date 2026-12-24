@@ -384,7 +384,6 @@ theorem intChainComplexCross_f_ιTensorObj_tmul {p q n : ℕ} (h : p + q = n) (g
   (congrArg (fun φ => φ.hom (Y.intChainsLof g z ⊗ₜ Y'.intChainsLof g' w))
     (ιTensorObj_intChainComplexCross_f p q n h)).trans (intChainsCross_tmul h g g' z w)
 
-
 /-- **Naturality of the cross product of complexes in morphisms of MF-sets**: the cross product
 followed by the map of complexes induced by `MFSet.prodMap f f'` is the tensor product of the maps
 of complexes induced by `f` and by `f'` followed by the cross product. -/
@@ -395,18 +394,11 @@ theorem intChainComplexCross_comp_intChainComplexPushforward {Z Z' : MFSet.{0}} 
         intChainComplexCross Z Z' X X' := by
   ext n : 1
   refine HomologicalComplex.mapBifunctor.hom_ext fun p q h => ?_
-  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ιTensorObj_intChainComplexCross_f_assoc]
-  erw [HomologicalComplex.ι_mapBifunctorMap_assoc]
-  rw [ιTensorObj_intChainComplexCross_f, intChainComplexPushforward_f, intChainComplexPushforward_f,
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f,
+    ιTensorObj_intChainComplexCross_f_assoc, HomologicalComplex.ι_tensorHom_f_assoc,
+    ιTensorObj_intChainComplexCross_f, intChainComplexPushforward_f, intChainComplexPushforward_f,
     intChainComplexPushforward_f]
-  have key : intChainsPushforward (prodMap f f') n ∘ₗ intChainsCross Y Y' X X' p q n h =
-      (intChainsCross Z Z' X X' p q n h ∘ₗ (intChainsPushforward f' q).lTensor (Z.intChains X p)) ∘ₗ
-        (intChainsPushforward f p).rTensor (Y'.intChains X' q) := by
-    rw [LinearMap.comp_assoc, LinearMap.lTensor_comp_rTensor,
-      intChainsPushforward_comp_intChainsCross]
-  -- `ModuleCat.hom_comp`, `ModuleCat.hom_whiskerLeft` and `ModuleCat.hom_whiskerRight` are `rfl`,
-  -- but do not rewrite here, for the reason given in `intChainComplexCross`.
-  exact ModuleCat.hom_ext key
+  exact ModuleCat.hom_ext (intChainsPushforward_comp_intChainsCross f f' p q n h)
 
 end Complex
 
@@ -642,7 +634,6 @@ theorem chainsProd_f_ιTensorObj_chainsLof_tmul {p q n : ℕ} (h : p + q = n)
   (congrArg (fun φ => φ.hom (chainsLof R g (r ⊗ₜ z) ⊗ₜ chainsLof R g' (s ⊗ₜ w)))
     (ιTensorObj_chainsProd_f p q n h)).trans (chainsCross_chainsLof_tmul h g g' r s z w)
 
-
 /-- **Naturality of the cross product of complexes over `R` in morphisms of MF-sets**: the cross
 product followed by the map of complexes induced by `MFSet.prodMap f f'` is the tensor product of
 the maps of complexes induced by `f` and by `f'` followed by the cross product. -/
@@ -651,17 +642,9 @@ theorem chainsProd_comp_chainsPushforward {Z Z' : MFSet.{0}} (f : Y ⟶ Z) (f' :
       (chainsPushforward X R f ⊗ₘ chainsPushforward X' R f') ≫ chainsProd Z Z' X X' R := by
   ext n : 1
   refine HomologicalComplex.mapBifunctor.hom_ext fun p q h => ?_
-  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ιTensorObj_chainsProd_f_assoc]
-  erw [HomologicalComplex.ι_mapBifunctorMap_assoc]
-  rw [ιTensorObj_chainsProd_f]
-  have key : ((chainsPushforward (X × X') R (prodMap f f')).f n).hom ∘ₗ
-        chainsCross Y Y' X X' R p q n h =
-      (chainsCross Z Z' X X' R p q n h ∘ₗ
-        ((chainsPushforward X' R f').f q).hom.lTensor ((Z.chains X R).X p)) ∘ₗ
-        ((chainsPushforward X R f).f p).hom.rTensor ((Y'.chains X' R).X q) := by
-    rw [LinearMap.comp_assoc, LinearMap.lTensor_comp_rTensor, chainsPushforward_f_comp_chainsCross]
-  -- As in `intChainComplexCross_comp_intChainComplexPushforward`.
-  exact ModuleCat.hom_ext key
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ιTensorObj_chainsProd_f_assoc,
+    HomologicalComplex.ι_tensorHom_f_assoc, ιTensorObj_chainsProd_f]
+  exact ModuleCat.hom_ext (chainsPushforward_f_comp_chainsCross f f' p q n h)
 
 end Complex
 

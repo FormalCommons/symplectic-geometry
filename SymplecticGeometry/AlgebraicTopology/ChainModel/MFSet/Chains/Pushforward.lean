@@ -51,6 +51,8 @@ complexes of `R`-modules, and these maps commute with those induced by continuou
   `SymplecticGeometry.MFSet.chainsPushforward_comp`: the map of chains over `R` induced by a
   morphism of MF-sets on the summand of a generator, and its functoriality; on elements, see
   `SymplecticGeometry.MFSet.chainsPushforward_f_chainsLof_apply`.
+* `SymplecticGeometry.MFSet.chainsPushforward_f_chainsXIso_inv`: the map of chains over `R`
+  induced by a morphism of MF-sets is the base change of the map over `ℤ`.
 * `SymplecticGeometry.MFSet.chainsMap_comp_chainsPushforward`: the maps of chains induced by
   morphisms of MF-sets are natural in continuous maps of the space.
 
