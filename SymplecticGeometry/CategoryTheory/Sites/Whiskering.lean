@@ -180,6 +180,23 @@ theorem sheafComposeIhomTensorIso_inv_app_hom_app (F : Sheaf J A) (U : Cᵒᵖ) 
       MonoidalClosed.ihomUncurry x y (F.obj.obj U) := by
   simp [sheafComposeIhomTensorIso]
 
+/-- The isomorphism `sheafComposeIhomTensorIso x y` is natural in the sheaf, written with the
+composite functor unfolded, the form in which `rw` finds it. -/
+@[reassoc]
+theorem sheafComposeIhomTensorIso_hom_naturality {F F' : Sheaf J A} (φ : F ⟶ F') :
+    (sheafCompose J (ihom (x ⊗ y))).map φ ≫ (sheafComposeIhomTensorIso x y).hom.app F' =
+      (sheafComposeIhomTensorIso x y).hom.app F ≫
+        (sheafCompose J (ihom y)).map ((sheafCompose J (ihom x)).map φ) :=
+  (sheafComposeIhomTensorIso x y).hom.naturality φ
+
+/-- The inverse form of `CategoryTheory.Sheaf.sheafComposeIhomTensorIso_hom_naturality`. -/
+@[reassoc]
+theorem sheafComposeIhomTensorIso_inv_naturality {F F' : Sheaf J A} (φ : F ⟶ F') :
+    (sheafCompose J (ihom y)).map ((sheafCompose J (ihom x)).map φ) ≫
+        (sheafComposeIhomTensorIso x y).inv.app F' =
+      (sheafComposeIhomTensorIso x y).inv.app F ≫ (sheafCompose J (ihom (x ⊗ y))).map φ :=
+  (sheafComposeIhomTensorIso x y).inv.naturality φ
+
 end Tensor
 
 section Assoc

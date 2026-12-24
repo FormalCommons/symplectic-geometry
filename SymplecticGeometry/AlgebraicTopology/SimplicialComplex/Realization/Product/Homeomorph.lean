@@ -20,7 +20,8 @@ vertices relabelled through `toLex`, is identified with the product of the reali
 and `L` by Tau Ceti's `AbstractSimplicialComplex.orderedProdRealizationHomeomorph`, after the
 inverse of `AbstractSimplicialComplex.realizationMapEquiv` along `toLex`. Under this
 identification barycentric coordinates go to their two marginals, and the symmetry and the
-associator of ordered products realize the swap and the associator of factors. A point lies in
+associator of ordered products realize the swap and the associator of factors, and the product
+of monotone simplicial maps realizes the product of their realization maps. A point lies in
 the polyhedron of a staircase product of precomplexes exactly when its two factors lie in the
 polyhedra of the factors.
 
@@ -39,6 +40,8 @@ polyhedra of the factors.
 * `AbstractSimplicialComplex.orderedProdLexRealizationHomeomorph_realizationMap_comm`,
   `AbstractSimplicialComplex.orderedProdLexRealizationHomeomorph_realizationMap_assoc`: the
   symmetry and the associator of ordered products realize `Prod.swap` and `Equiv.prodAssoc`.
+* `AbstractSimplicialComplex.orderedProdLexRealizationHomeomorph_realizationMap_orderedProdLexMap`:
+  the product of monotone simplicial maps realizes `Prod.map` of their realization maps.
 
 ## References
 
@@ -129,6 +132,23 @@ theorem orderedProdLexRealizationHomeomorph_realizationMap_assoc
           ((orderedProdLexAssoc K L R).realizationMap x)) =
       Equiv.prodAssoc _ _ _ (Prod.map (K.orderedProdLexRealizationHomeomorph L hKL) id
         ((K.orderedProdLex L).orderedProdLexRealizationHomeomorph R hKL_R x)) := by
+  ext <;> simp [← Finsupp.mapDomain_comp, Function.comp_def]
+
+/-- Under the identifications of realizations with products, the product of monotone simplicial
+maps realizes the product `Prod.map` of the realization maps of its factors. -/
+theorem orderedProdLexRealizationHomeomorph_realizationMap_orderedProdLexMap
+    {γ' δ' : Type*} [LinearOrder γ'] [LinearOrder δ'] {K' : AbstractSimplicialComplex γ'}
+    {L' : AbstractSimplicialComplex δ'}
+    (f : PreAbstractSimplicialComplex.SimplicialMap K.toPreAbstractSimplicialComplex
+      K'.toPreAbstractSimplicialComplex)
+    (g : PreAbstractSimplicialComplex.SimplicialMap L.toPreAbstractSimplicialComplex
+      L'.toPreAbstractSimplicialComplex) (hf : Monotone f) (hg : Monotone g)
+    (hKL : (K.orderedProd L).faces.Finite) (hKL' : (K'.orderedProd L').faces.Finite)
+    (x : Realization (K.orderedProdLex L)) :
+    K'.orderedProdLexRealizationHomeomorph L' hKL'
+        ((orderedProdLexMap f g hf hg).realizationMap x) =
+      Prod.map f.realizationMap g.realizationMap
+        (K.orderedProdLexRealizationHomeomorph L hKL x) := by
   ext <;> simp [← Finsupp.mapDomain_comp, Function.comp_def]
 
 end AbstractSimplicialComplex
