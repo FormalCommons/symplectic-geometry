@@ -23,19 +23,19 @@ sphere linearization `x.sphereLinearization w v ha z` into the derivative of the
 operators with the structure frozen at that of `x`, and an explicit term from the motion of the
 structure:
 
-* `Floer.ThickenedTrajectory.sphereStructureTerm`: for a direction `ċ` of the starting points, the
-  term `½ • (J̇ ∘L L₀ ∘L j)` at `z`, where `J̇ = σ.flowStructureDeriv s₀ q (x.flowLine i 0) ċ` is
-  the derivative of the structure at `q = x.u (x.domain.spherePoint ha z)`
+* `Floer.ThickenedTrajectory.sphereStructureTerm`: the continuous linear map that sends a direction
+  `ċ` of the starting points to the term `½ • (J̇ ∘L L₀ ∘L j)` at `z`, where
+  `J̇ = σ.flowStructureDeriv s₀ q (x.flowLine i 0) ċ` is the derivative of the structure at
+  `q = x.u (x.domain.spherePoint ha z)`
   (`Variation.deriv_toEndomorphism_J_flowLine` for `ċ = deriv v.χ 0 i`), `L₀` is the differential
   at `z` of `x.u` on the sphere plus the regular terms of `x`
   (`ThickenedTrajectory.sphereDiffRegTerms`), and `j` is the structure of the sphere at `z`. It
-  is linear in `ċ`, as `J̇` is (`ThickenedTrajectory.sphereStructureTerm_add`,
-  `ThickenedTrajectory.sphereStructureTerm_smul`), and `ThickenedTrajectory.sphereStructureTermₗ`
-  is that linear map;
+  is the composite of `JHSimplex.flowStructureDeriv`, a continuous linear map in `ċ`, with the
+  composition on the right by `L₀ ∘L j` (`ContinuousLinearMap.precomp`), scaled by `½`;
 * `Floer.ThickenedTrajectory.Variation.sphereLinearization_eq_sectionDeriv_add`: the sphere
   linearization is `StableMap.sectionDeriv` of
   `τ ↦ x.domain.sphereOperatorOfTerms σ (v.u τ) x.flowLine ha z (regular terms at τ)`, plus
-  `x.sphereStructureTerm w ha (deriv v.χ 0 i) z`;
+  `x.sphereStructureTerm w ha z (deriv v.χ 0 i)`;
 * `Floer.ThickenedTrajectory.isComplexAntilinear_sphereStructureTerm`: for any `ċ`, that
   term is complex antilinear from `j` to the structure of `x` at `q`, since `J̇` anticommutes with
   that structure (`JHSimplex.flowStructureDeriv_comp_toEndomorphism`) and `L₀` is complex linear
@@ -43,8 +43,8 @@ structure:
   thickened operator of `x`, which vanishes (`ThickenedTrajectory.sphereOperator_self`);
 * `Floer.ThickenedTrajectory.contMDiff_sphereDiffRegTerms_tangentBundle` and
   `Floer.ThickenedTrajectory.contMDiff_sphereStructureTerm_tangentBundle`: `L₀` and
-  `x.sphereStructureTerm w ha ċ`, for any `ċ`, are smooth on the sphere, as maps from its tangent
-  bundle to that of `M`.
+  `x.sphereStructureTerm w ha z ċ`, for any `ċ`, are smooth on the sphere, as maps from its
+  tangent bundle to that of `M`.
 
 ## Proof
 
@@ -111,76 +111,48 @@ theorem sphereDiffRegTerms_def (z : OnePoint ℂ) :
           (x.regSphereTerm w α (x.e α) x.u (x.domain.simplexCoord x.flowLine) ha z) :=
   (rfl)
 
-/-- **The term from the motion of the structure on a sphere.** For a direction `ċ` of the starting
-points, the map `½ • (J̇ ∘L L₀ ∘L j)` from the tangent space of the Riemann sphere at `z` to that
-of `M` at `q = x.u (x.domain.spherePoint ha z)`. Here
+/-- **The term from the motion of the structure on a sphere.** The continuous linear map that sends
+a direction `ċ` of the starting points to the map `½ • (J̇ ∘L L₀ ∘L j)` from the tangent space of
+the Riemann sphere at `z` to that of `M` at `q = x.u (x.domain.spherePoint ha z)`. Here
 `J̇ = σ.flowStructureDeriv s₀ q (x.flowLine i 0) ċ` is the derivative of the structure along the
 flow line `i` to which `a` is attached, at its time of attachment `s₀`, `L₀` is
 `x.sphereDiffRegTerms w ha z` and `j` is the structure of the Riemann sphere at `z`. -/
-def sphereStructureTerm (ċ : Fin n → ℝ) (z : OnePoint ℂ) :
-    TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)) :=
-  (2⁻¹ : ℝ) • (σ.flowStructureDeriv (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
-      (x.u (x.domain.spherePoint ha z)) (x.flowLine (x.domain.attachedIndex a) 0) ċ ∘L
-    x.sphereDiffRegTerms w ha z ∘L
-    (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z)
+def sphereStructureTerm (z : OnePoint ℂ) :
+    (Fin n → ℝ) →L[ℝ]
+      TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)) :=
+  (2⁻¹ : ℝ) • ContinuousLinearMap.precomp E
+      (x.sphereDiffRegTerms w ha z ∘L
+        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z) ∘L
+    σ.flowStructureDeriv (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
+      (x.u (x.domain.spherePoint ha z)) (x.flowLine (x.domain.attachedIndex a) 0)
 
-theorem sphereStructureTerm_def (ċ : Fin n → ℝ) (z : OnePoint ℂ) :
-    x.sphereStructureTerm w ha ċ z =
+theorem sphereStructureTerm_def (z : OnePoint ℂ) :
+    x.sphereStructureTerm w ha z =
+      (2⁻¹ : ℝ) • ContinuousLinearMap.precomp E
+          (x.sphereDiffRegTerms w ha z ∘L
+            (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z) ∘L
+        σ.flowStructureDeriv (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
+          (x.u (x.domain.spherePoint ha z)) (x.flowLine (x.domain.attachedIndex a) 0) :=
+  (rfl)
+
+/-- The term from the motion of the structure in the direction `ċ` is `½ • (J̇ ∘L L₀ ∘L j)`. -/
+theorem sphereStructureTerm_apply (z : OnePoint ℂ) (ċ : Fin n → ℝ) :
+    x.sphereStructureTerm w ha z ċ =
       (2⁻¹ : ℝ) • (σ.flowStructureDeriv (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
           (x.u (x.domain.spherePoint ha z)) (x.flowLine (x.domain.attachedIndex a) 0) ċ ∘L
         x.sphereDiffRegTerms w ha z ∘L
         (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z) :=
   (rfl)
 
-theorem sphereStructureTerm_apply (ċ : Fin n → ℝ) (z : OnePoint ℂ)
+theorem sphereStructureTerm_apply_apply (z : OnePoint ℂ) (ċ : Fin n → ℝ)
     (t : TangentSpace 𝓘(ℝ, ℂ) z) :
-    x.sphereStructureTerm w ha ċ z t =
+    x.sphereStructureTerm w ha z ċ t =
       (2⁻¹ : ℝ) • (σ.flowStructureDeriv (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
         (x.u (x.domain.spherePoint ha z)) (x.flowLine (x.domain.attachedIndex a) 0) ċ
         (x.sphereDiffRegTerms w ha z
           ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z t)) :
         E) :=
   (rfl)
-
-/-- The term from the motion of the structure is additive in the direction `ċ`, since
-`JHSimplex.flowStructureDeriv` is linear in it. -/
-theorem sphereStructureTerm_add (ċ ċ' : Fin n → ℝ) (z : OnePoint ℂ) :
-    x.sphereStructureTerm w ha (ċ + ċ') z =
-      x.sphereStructureTerm w ha ċ z + x.sphereStructureTerm w ha ċ' z := by
-  simp only [sphereStructureTerm_def, map_add, ContinuousLinearMap.add_comp, smul_add]
-  -- The two sides differ only in the instances of the sum: on maps into `E`, the target of
-  -- `flowStructureDeriv`, and on maps into the tangent space of `M`, which is `E`.
-  rfl
-
-/-- The term from the motion of the structure is homogeneous in the direction `ċ`, since
-`JHSimplex.flowStructureDeriv` is linear in it. -/
-theorem sphereStructureTerm_smul (t : ℝ) (ċ : Fin n → ℝ) (z : OnePoint ℂ) :
-    x.sphereStructureTerm w ha (t • ċ) z = t • x.sphereStructureTerm w ha ċ z := by
-  simp only [sphereStructureTerm_def, map_smul, ContinuousLinearMap.smul_comp, smul_smul]
-  -- As in `sphereStructureTerm_add`, the right side is a scalar multiple of maps into the tangent
-  -- space of `M`, so `smul_smul` does not rewrite it there; `exact` sees through the types.
-  rw [mul_comm]
-  exact (smul_smul t (2⁻¹ : ℝ) _).symm
-
-/-- The term from the motion of the structure at `z`, as a linear map in the direction `ċ` of the
-starting points (`sphereStructureTerm_add`, `sphereStructureTerm_smul`). -/
-def sphereStructureTermₗ (z : OnePoint ℂ) :
-    (Fin n → ℝ) →ₗ[ℝ]
-      TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)) where
-  toFun ċ := x.sphereStructureTerm w ha ċ z
-  map_add' ċ ċ' := x.sphereStructureTerm_add w ha ċ ċ' z
-  map_smul' t ċ := x.sphereStructureTerm_smul w ha t ċ z
-
-@[simp]
-theorem sphereStructureTermₗ_apply (z : OnePoint ℂ) (ċ : Fin n → ℝ) :
-    x.sphereStructureTermₗ w ha z ċ = x.sphereStructureTerm w ha ċ z :=
-  (rfl)
-
-/-- The term from the motion of the structure vanishes in the direction `0`. -/
-@[simp]
-theorem sphereStructureTerm_zero (z : OnePoint ℂ) :
-    x.sphereStructureTerm w ha 0 z = 0 := by
-  simpa using x.sphereStructureTerm_smul w ha 0 0 z
 
 /-- **The differential plus the regular terms of `x` is complex linear on a sphere**, from the
 structure `j` of the sphere at `z` to the structure of the flow line of `x` at the point of
@@ -236,11 +208,11 @@ theorem contMDiff_sphereDiffRegTerms_tangentBundle :
 
 /-- **The term from the motion of the structure is smooth on a sphere.** For a direction `ċ` of
 the starting points, the map that sends a tangent vector `v` at `z` of the Riemann sphere to
-`x.sphereStructureTerm w ha ċ z v`, at `x.u (spherePoint ha z)`, is smooth from the tangent bundle
+`x.sphereStructureTerm w ha z ċ v`, at `x.u (spherePoint ha z)`, is smooth from the tangent bundle
 of the Riemann sphere to that of `M`. -/
 theorem contMDiff_sphereStructureTerm_tangentBundle (ċ : Fin n → ℝ) :
     ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent (⊤ : ℕ∞) fun v : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ) ↦
-      (⟨x.u (x.domain.spherePoint ha v.proj), x.sphereStructureTerm w ha ċ v.proj v.snd⟩ :
+      (⟨x.u (x.domain.spherePoint ha v.proj), x.sphereStructureTerm w ha v.proj ċ v.snd⟩ :
         TangentBundle I M) := by
   -- The structure of the Riemann sphere, applied to the tangent vectors, is smooth on its
   -- tangent bundle.
@@ -254,16 +226,16 @@ theorem contMDiff_sphereStructureTerm_tangentBundle (ċ : Fin n → ℝ) :
       (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
       (x.flowLine (x.domain.attachedIndex a) 0) ċ).comp
         ((x.contMDiff_sphereDiffRegTerms_tangentBundle w ha).comp hj))).congr fun v ↦ ?_
-  rw [Function.comp_apply, Function.comp_apply, sphereStructureTerm_apply]
+  rw [Function.comp_apply, Function.comp_apply, sphereStructureTerm_apply_apply]
   -- The right side is the left one with the projections `.proj` and `.snd` of the composed points
   -- of the tangent bundles, which are pairs `⟨_, _⟩`, not yet reduced.
   rfl
 
 /-- **The term from the motion of the structure is antilinear.** For any direction `ċ` of the
-starting points, `x.sphereStructureTerm w ha ċ z` is complex antilinear from the structure `j` of
+starting points, `x.sphereStructureTerm w ha z ċ` is complex antilinear from the structure `j` of
 the sphere at `z` to the structure of the flow line `i` of `x` at the point of attachment, at
 `x.u (x.domain.spherePoint ha z)`. -/
-theorem isComplexAntilinear_sphereStructureTerm (ċ : Fin n → ℝ) (z : OnePoint ℂ) :
+theorem isComplexAntilinear_sphereStructureTerm (z : OnePoint ℂ) (ċ : Fin n → ℝ) :
     IsComplexAntilinear
       ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z :
         TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z)
@@ -272,8 +244,8 @@ theorem isComplexAntilinear_sphereStructureTerm (ċ : Fin n → ℝ) (z : OnePoi
           (x.u (x.domain.spherePoint ha z)) :
         TangentSpace I (x.u (x.domain.spherePoint ha z)) →ₗ[ℝ]
           TangentSpace I (x.u (x.domain.spherePoint ha z)))
-      (x.sphereStructureTerm w ha ċ z).toLinearMap := by
-  rw [sphereStructureTerm_def]
+      (x.sphereStructureTerm w ha z ċ).toLinearMap := by
+  rw [sphereStructureTerm_apply]
   set i := x.domain.attachedIndex a
   set s₀ := (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
   set q₀ := x.u (x.domain.spherePoint ha z)
@@ -304,7 +276,7 @@ cylinder `i` at the time `s₀`. Then `x.sphereLinearization w v ha z` is the de
 (`StableMap.sectionDeriv`) of the family
 `τ ↦ x.domain.sphereOperatorOfTerms σ (v.u τ) x.flowLine ha z` of the regular terms of `v.e τ`,
 `v.u τ` and `v.flowLine τ`, whose structure is that of `x`, plus the term
-`x.sphereStructureTerm w ha (deriv v.χ 0 i) z` from the motion of the structure, whose `J̇` is the
+`x.sphereStructureTerm w ha z (deriv v.χ 0 i)` from the motion of the structure, whose `J̇` is the
 derivative at `τ = 0` of the structure `σ.J ((v.flowLine τ i).curve s₀)`. -/
 theorem sphereLinearization_eq_sectionDeriv_add (z : OnePoint ℂ) :
     x.sphereLinearization w v ha z =
@@ -318,7 +290,7 @@ theorem sphereLinearization_eq_sectionDeriv_add (z : OnePoint ℂ) :
             fun α ↦ x.regSphereTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ))
               z'.1.prop z'.2)
           ⟨⟨a, ha⟩, z⟩)
-        (x.sphereStructureTerm w ha (deriv v.χ 0 (x.domain.attachedIndex a)) z) := by
+        (x.sphereStructureTerm w ha z (deriv v.χ 0 (x.domain.attachedIndex a))) := by
   set i := x.domain.attachedIndex a
   set s₀ := (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
   set jz := (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z
@@ -363,7 +335,7 @@ theorem sphereLinearization_eq_sectionDeriv_add (z : OnePoint ℂ) :
         x.sphereDiffRegTerms w ha z := by
       rw [sphereDiffRegTerms_def, v.u_zero, v.e_zero, v.flowLine_zero]
     dsimp only at key
-    rw [sphereLinearization_def, key, hJd, hL, sphereStructureTerm_def]
+    rw [sphereLinearization_def, key, hJd, hL, sphereStructureTerm_apply]
     -- The two sides differ only in the base points of the tangent spaces of `M` in their types,
     -- `v.u 0` and `x.u` at the point, both of which are `E`.
     rfl

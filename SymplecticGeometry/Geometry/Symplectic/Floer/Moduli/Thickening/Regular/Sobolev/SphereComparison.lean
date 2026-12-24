@@ -31,12 +31,11 @@ line.
   `z` of the sphere `a`, linear in `((vs, ċ), ė)`, the values `vs` of a variation at the extra
   marks, the directions `ċ` of the starting points of the flow lines and the directions `ė` of
   the vectors of the obstruction spaces: `x.sphereFiniteTerm w ha z` plus
-  `x.sphereStructureTerm w ha (ċ i) z`, the term `½ • (J̇ ∘L L₀ ∘L j)` for `J̇` the derivative of
+  `x.sphereStructureTerm w ha z (ċ i)`, the term `½ • (J̇ ∘L L₀ ∘L j)` for `J̇` the derivative of
   the structure of the flow line in the direction `ċ i` (`JHSimplex.flowStructureDeriv`),
   `L₀ = x.sphereDiffRegTerms w ha z` and `j` the structure of the Riemann sphere at `z`, which is
-  linear in `ċ i` (`sphereStructureTermₗ`). It is smooth on the
-  sphere (`contMDiff_sphereSplittingTerm`) and its values are complex antilinear
-  (`isComplexAntilinear_sphereSplittingTerm`).
+  a continuous linear map in `ċ i`. It is smooth on the sphere (`contMDiff_sphereSplittingTerm`)
+  and its values are complex antilinear (`isComplexAntilinear_sphereSplittingTerm`).
 * `Floer.ThickenedTrajectory.sphereLinearization_eq_add`: along a variation `v`, the sphere
   linearization at `z` is `inhomogeneousLinearizedCauchyRiemannOperator f J_a` of the frozen term,
   applied to the section `ξ` of `J_a.pullbackComplexStructure f` that reads the variation of
@@ -55,7 +54,7 @@ line.
 ## Proof
 
 The sphere linearization is the derivative at the frozen structure plus
-`x.sphereStructureTerm w ha (deriv v.χ 0 i) z`
+`x.sphereStructureTerm w ha z (deriv v.χ 0 i)`
 (`Variation.sphereLinearization_eq_sectionDeriv_add`), and the derivative at the frozen structure
 is the inhomogeneous linearized operator plus `sphereFiniteTerm`
 (`Variation.sectionDeriv_sphereOperatorOfTerms_regSphereTerm_eq`). The map `x.u` solves the
@@ -110,7 +109,7 @@ open scoped ContDiff VectorBundle.ComplexToReal
 on tangent vectors `vs` of `M` at the values of `x.u` at the extra marks, directions `ċ` of the
 starting points of the flow lines and directions `ė` of the vectors of the obstruction spaces,
 the finite term at the frozen structure `x.sphereFiniteTerm w ha z ((vs, ċ), ė)` plus
-`x.sphereStructureTerm w ha (ċ i) z`, that is `½ • (J̇ ∘L L₀ ∘L j)`, where
+`x.sphereStructureTerm w ha z (ċ i)`, that is `½ • (J̇ ∘L L₀ ∘L j)`, where
 `J̇ = σ.flowStructureDeriv s₀ q (x.flowLine i 0) (ċ i)` is the derivative of the structure of the
 flow line `i` to which `a` is attached, at its time of attachment `s₀` and at
 `q = x.u (spherePoint ha z)`, `L₀ = x.sphereDiffRegTerms w ha z` and `j` is the structure of the
@@ -119,24 +118,23 @@ def sphereSplittingTerm (z : OnePoint ℂ) :
     (((∀ z : x.extraMarks, TangentSpace I (x.u z)) × (Fin (x.domain.length + 1) → Fin n → ℝ)) ×
       (∀ α : A, α.val.2.E)) →ₗ[ℝ]
       TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)) :=
-  x.sphereFiniteTerm w ha z + x.sphereStructureTermₗ w ha z ∘ₗ
+  x.sphereFiniteTerm w ha z + (x.sphereStructureTerm w ha z).toLinearMap ∘ₗ
     LinearMap.proj (x.domain.attachedIndex a) ∘ₗ LinearMap.snd ℝ _ _ ∘ₗ LinearMap.fst ℝ _ _
 
 /-- The value of the term of finite rank on a sphere: the finite term at the frozen structure
-plus `x.sphereStructureTerm w ha (ċ i) z`, the term `½ • (J̇ ∘L L₀ ∘L j)` for the derivative `J̇` of
+plus `x.sphereStructureTerm w ha z (ċ i)`, the term `½ • (J̇ ∘L L₀ ∘L j)` for the derivative `J̇` of
 the structure in the direction `ċ i` of the starting point of the flow line to which the sphere is
 attached. -/
+@[simp]
 theorem sphereSplittingTerm_apply (z : OnePoint ℂ)
     (Q : ((∀ z : x.extraMarks, TangentSpace I (x.u z)) ×
       (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) :
-    x.sphereSplittingTerm w ha z Q = HAdd.hAdd
-      (α := TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)))
-      (β := TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)))
-      (x.sphereFiniteTerm w ha z Q)
-      (x.sphereStructureTerm w ha (Q.1.2 (x.domain.attachedIndex a)) z) := by
+    x.sphereSplittingTerm w ha z Q =
+      x.sphereFiniteTerm w ha z Q +
+        x.sphereStructureTerm w ha z (Q.1.2 (x.domain.attachedIndex a)) := by
   rw [sphereSplittingTerm, LinearMap.add_apply, LinearMap.comp_apply, LinearMap.comp_apply,
     LinearMap.comp_apply, LinearMap.fst_apply, LinearMap.snd_apply, LinearMap.proj_apply,
-    sphereStructureTermₗ_apply]
+    ContinuousLinearMap.coe_coe]
 
 /-- **The term of finite rank is smooth on the sphere.** For fixed `Q = ((vs, ċ), ė)`, the map
 `v ↦ (x.u (spherePoint ha z), sphereSplittingTerm x w ha z Q v)` from the tangent bundle of the
@@ -150,11 +148,7 @@ theorem contMDiff_sphereSplittingTerm
   ((x.contMDiff_sphereFiniteTerm w ha Q).add_sectionAlong
     (x.contMDiff_sphereStructureTerm_tangentBundle w ha
       (Q.1.2 (x.domain.attachedIndex a)))).congr fun v ↦ by
-    -- After unfolding, the sum of continuous linear maps is evaluated pointwise. Its two summands
-    -- are typed with different targets, `E` and the tangent space of `M`, so `add_apply` does
-    -- not rewrite it; it holds by definition.
-    rw [sphereSplittingTerm_apply]
-    rfl
+    rw [sphereSplittingTerm_apply, add_apply]
 
 /-- **The values of the term of finite rank are complex antilinear**, for the structure of the
 Riemann sphere at `z` and for `J_a` at `x.u (spherePoint ha z)`. -/
@@ -168,13 +162,10 @@ theorem isComplexAntilinear_sphereSplittingTerm (z : OnePoint ℂ)
         (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
           (x.u (x.domain.spherePoint ha z))).toLinearMap
       (x.sphereSplittingTerm w ha z Q).toLinearMap := by
-  rw [sphereSplittingTerm_apply]
-  -- The linear map of a sum of continuous linear maps is the sum of their linear maps by
-  -- definition; `ContinuousLinearMap.toLinearMap_add` does not match the sum, whose summands are
-  -- typed with different targets, `E` and the tangent space of `M`.
+  rw [sphereSplittingTerm_apply, ContinuousLinearMap.toLinearMap_add]
   refine IsComplexAntilinear.add (x.isComplexAntilinear_sphereFiniteTerm w ha z Q) ?_
   simpa only [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap] using
-    x.isComplexAntilinear_sphereStructureTerm w ha (Q.1.2 (x.domain.attachedIndex a)) z
+    x.isComplexAntilinear_sphereStructureTerm w ha z (Q.1.2 (x.domain.attachedIndex a))
 
 /-! ### The splitting of the sphere linearization -/
 
