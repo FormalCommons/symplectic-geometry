@@ -184,8 +184,7 @@ private theorem isNodeChart_remodel_aux {x : X} {U : Set X} {V : Set B} {t : B �
         exact h.notMem_range_iff x' hx'
       contMDiffOn_snd := ?_
       isComplexLinear := ?_ }
-  · rw [← coe_remodelDiffeomorph_symm]
-    exact h.contMDiffOn_gluingParam.comp (remodelDiffeomorph Φ B).symm.contMDiff.contMDiffOn
+  · exact h.contMDiffOn_gluingParam.comp contMDiff_remodelHomeomorph_symm.contMDiffOn
       fun _ hb ↦ hb
   · exact ((remodelHomeomorph Φ B).prodCongr (Homeomorph.refl (ℂ × ℂ))).isEmbedding.comp
       h.isEmbedding
