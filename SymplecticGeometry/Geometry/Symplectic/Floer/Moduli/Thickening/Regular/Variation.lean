@@ -282,12 +282,10 @@ every point `z` of the punctured domain, `τ ↦ simplexCoord (flowLine v τ) z`
 the point of the flow line of a cylinder at a fixed time. -/
 theorem contDiff_simplexCoord_flowLine_apply (z : x.domain.punctured) :
     ContDiff ℝ (⊤ : ℕ∞) fun τ ↦ x.domain.simplexCoord (v.flowLine τ) z := by
-  rcases x.domain.exists_cylinderPoint_eq_or_exists_spherePoint_eq z with
-    ⟨i, p, rfl⟩ | ⟨w, hw, y, rfl⟩
-  · simp only [TrajectoryDomain.simplexCoord_cylinderPoint, SimplexFlowLine.coe_curve_apply]
-    exact (v.contDiff_flowLine_apply i).comp (contDiff_id.prodMk contDiff_const)
-  · simp only [TrajectoryDomain.simplexCoord_spherePoint, SimplexFlowLine.coe_curve_apply]
-    exact (v.contDiff_flowLine_apply _).comp (contDiff_id.prodMk contDiff_const)
+  -- the index and the time of `z` do not depend on the parameter
+  simp only [TrajectoryDomain.simplexCoord_def, x.domain.apply_alongCylinders Subtype.val,
+    SimplexFlowLine.coe_curve_apply, x.domain.alongCylinders_eq_apply (X := Fin n → ℝ)]
+  exact (v.contDiff_flowLine_apply _).comp (contDiff_id.prodMk contDiff_const)
 
 /-- **Continuity in tangent coordinates of the structure of a flow line along a variation.** At a
 point `z` of the cylinder `i`, the structure of the flow line of the cylinder at `τ`, taken at the

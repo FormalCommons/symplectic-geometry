@@ -35,8 +35,8 @@ follow those of that file.
 ## Main results
 
 * `Floer.JHSimplex.contDiffOn_flowHamiltonianVectorField`: the map is smooth on the simplex. The
-  flow of the simplex is smooth (`Floer.contDiffOn_simplexFlow_comp`), so the Hamiltonian vector
-  fields along it, read in the chart at `q`, are smooth
+  flow of the simplex at time `s₀` is smooth (`Floer.contDiffOn_simplexFlow_apply`), so the
+  Hamiltonian vector fields along it, read in the chart at `q`, are smooth
   (`Floer.JHSimplex.contDiffOn_hamiltonianVectorFieldInChartAt_neg_H_comp`); at the centre of the
   chart, the reading is the vector field itself
   (`TauCeti.Manifold.continuousLinearMapAt_trivializationAt_self`).
@@ -106,9 +106,8 @@ theorem contDiffOn_flowHamiltonianVectorField (σ : JHSimplex ω n) (s₀ t : �
       g c = (SimplexFlowLine.through c hc).curve s₀ :=
     dite_eq_left hc
   have hg : ContDiffOn ℝ (⊤ : ℕ∞) (fun c ↦ (g c : Fin n → ℝ)) (orderPolytope (Fin n)) :=
-    (contDiffOn_simplexFlow_comp (τ := fun _ ↦ s₀) contDiffOn_const contDiffOn_id
-      (mapsTo_id _)).congr fun c hc ↦ by
-        rw [hg_of_mem c hc, SimplexFlowLine.coe_curve_apply, SimplexFlowLine.through_apply, id_eq]
+    (contDiffOn_simplexFlow_apply n ⊤ s₀).congr fun c hc ↦ by
+      rw [hg_of_mem c hc, SimplexFlowLine.coe_curve_apply, SimplexFlowLine.through_apply]
   -- Their vector fields, read in the chart at `q`, are smooth on the simplex times the chart; take
   -- them at the centre of the chart.
   refine ((σ.contDiffOn_hamiltonianVectorFieldInChartAt_neg_H_comp hg
