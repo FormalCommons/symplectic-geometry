@@ -197,8 +197,44 @@ private theorem regZeroSetSliceNormalOrientationIso_trans_hom_eq_aux
       ← TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc]
     simp only [← Functor.map_comp_assoc]
     congr 1
-    · trace_state
-      sorry
+    · -- the identifications of pullbacks of `o_(X_K^reg)` agree: both are canonical isomorphisms
+      -- between pullbacks along maps equal to `W_IK → X_K^reg`
+      congr 1
+      have hι : TopCat.ofHom
+          (ContinuousMap.inclusion (𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK)) ≫
+            TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hJK)) =
+          TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (hIJ.trans hJK))) :=
+        (TopCat.ofHom_comp _ _).symm.trans
+          (congrArg TopCat.ofHom (ContinuousMap.subtypeVal_comp_inclusion _))
+      have p₁ : (TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)) ≫
+          TopCat.ofHom
+            (ContinuousMap.inclusion (𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK))) ≫
+            TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hJK)) =
+          TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)) ≫
+            TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (hIJ.trans hJK))) := by
+        rw [Category.assoc, hι]
+      rw [← cancel_mono ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) p₁).hom.app _)]
+      simp only [Category.assoc]
+      rw [← TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (w := hι) (w' := rfl)]
+      simp only [← Functor.map_comp_assoc, Category.assoc, Iso.inv_hom_id_app, Category.comp_id,
+        Iso.inv_hom_id_app_assoc]
+      simp only [CategoryTheory.Functor.map_id, Category.id_comp, Iso.inv_hom_id_app,
+        Category.comp_id]
+      have w₄ : TopCat.ofHom
+          (ContinuousMap.inclusion (𝒜.regZeroSetSlice_subset_regZeroSetSlice hIJ hJK)) ≫
+            TopCat.ofHom (𝒜.regZeroSetSliceInclusion hJK) ≫
+              TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hJK)) =
+          TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)) ≫
+            TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (hIJ.trans hJK))) := by
+        rw [← Category.assoc, ← 𝒜.ofHom_regZeroSetSliceInclusion_comp_inclusion hIJ hJK,
+          Category.assoc, hι]
+      rw [← TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (w := rfl) (w' := w₄)]
+      simp only [← Functor.map_comp_assoc, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
+      rw [TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp
+          (e := (TopCat.ofHom_comp _ _).symm.trans
+            (congrArg TopCat.ofHom (ContinuousMap.subtypeVal_comp_inclusion _)))
+          (e' := 𝒜.ofHom_subtypeVal_regZeroSetSlice_comp (hIJ.trans hJK)),
+        Iso.inv_hom_id_app_assoc]
     congr 2
     -- the identifications of pullbacks of `o_(X_J^reg)` agree: both are canonical isomorphisms
     -- between pullbacks along maps equal to `W_IK → X_J^reg`
