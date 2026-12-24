@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MarkTerm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Cylinder
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Sphere
@@ -348,13 +349,11 @@ theorem exists_hasMFDerivAt_mapPosition_followedMarks :
       mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr j)) := by
     rw [hζ0]
   have h := hζd j a
-  rw [mfderiv_eq_fderiv] at h
-  -- `NormedSpace.fromTangentSpace` in `h` is the identity of `ℝ` and of `E × (Fin n → ℝ)`, so
-  -- `congrArg _ h` applies; `hφ` moves the point `ζ j 0` to the extra mark, where `rw [hζ0]` fails
-  -- on the motive.
+  rw [mfderiv_eq_fderiv'] at h
+  -- `hφ` moves the point `ζ j 0` to the extra mark, where `rw [hζ0]` fails on the motive.
   refine (ContinuousLinearMap.comp_apply _ _ _).trans ((congrArg _ h).trans ?_)
-  exact (DFunLike.congr_fun hφ _).trans
-    ((ContinuousLinearMap.comp_apply _ _ _).trans (x.markDirectionL_apply α j _)).symm
+  rw [ContinuousLinearMap.comp_apply, x.markDirectionL_apply]
+  exact DFunLike.congr_fun hφ _
 
 end Variation
 

@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.ChartDisplacement
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MovingPullback.Basic
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIsoDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 
 /-!
@@ -433,12 +434,11 @@ theorem mfderiv_markDirection_comp_apply_one (hu : IsSmoothFamily I u) (h0 : u 0
   have h := (hasMFDerivAt_chartDisplacement_comp I
     (g := fun t ↦ u t ((x.marking α).point (.inr (σ j))))
     ((hu.contMDiff_apply_left _).mdifferentiable (by simp) 0) (congrFun h0 _)).mfderiv
-  rw [mfderiv_eq_fderiv] at h
+  rw [mfderiv_eq_fderiv'] at h
   rw [variation_apply, Manifold.curveVelocity_apply, ← h]
   -- The vector `1` lies in `TangentSpace 𝓘(ℝ) 0`, which is `ℝ` only up to unfolding, so
   -- `ContinuousLinearMap.pi_apply` and `ContinuousLinearMap.comp_apply` do not rewrite the left
-  -- side, and `NormedSpace.fromTangentSpace` is the identity of `ℝ` and of `F` by definition: the
-  -- two sides agree up to these unfoldings.
+  -- side; the two sides agree up to this unfolding.
   rfl
 
 /-- **The followed marks move smoothly, with their derivative given by the mark correction.** Let
@@ -515,17 +515,15 @@ theorem exists_hasMFDerivAt_mapPosition_followedMarks (hu : IsSmoothFamily I u)
     ((hζs k).self_of_nhds.mdifferentiableAt (by simp)).hasMFDerivAt).congr_mfderiv
       (ContinuousLinearMap.ext fun v ↦ funext fun j ↦ ?_)
   have h := hζd (σ j) v
-  rw [mfderiv_eq_fderiv] at h
+  rw [mfderiv_eq_fderiv'] at h
   have hφ : (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) (ζ (σ j) 0) : ℂ →L[ℝ] ℂ) =
       mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr (σ j))) := by
     rw [hζ0]
   rw [ContinuousLinearMap.pi_apply, ContinuousLinearMap.pi_apply]
-  -- `NormedSpace.fromTangentSpace` in `h` is the identity of `ℝ` and of `ℂ`, so `congrArg _ h`
-  -- applies; `hφ` moves the point `ζ (σ j) 0` to the extra mark, where `rw [hζ0]` fails on the
-  -- motive.
+  -- `hφ` moves the point `ζ (σ j) 0` to the extra mark, where `rw [hζ0]` fails on the motive.
   refine (ContinuousLinearMap.comp_apply _ _ _).trans ((congrArg _ h).trans ?_)
-  exact (DFunLike.congr_fun hφ _).trans
-    ((x.markDirectionL_apply α (σ j) _).symm.trans (ContinuousLinearMap.comp_apply _ _ _).symm)
+  rw [ContinuousLinearMap.comp_apply, x.markDirectionL_apply]
+  exact DFunLike.congr_fun hφ _
 
 end MarkTerm
 
