@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.Sheaves.Equivariant
 public import SymplecticGeometry.Topology.Sheaves.PullbackComp
+public import TauCeti.Topology.Category.TopCat.Subspace
 public import Mathlib.RepresentationTheory.Intertwining
 import SymplecticGeometry.CategoryTheory.Monoidal.Closed.InternalCurrying
 
@@ -26,7 +27,10 @@ this on the images of sections under the units of the pullback adjunctions, thro
 `TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app`. So is the
 identification `f^* g^* F'' ≅ f'^* g'^* F''` of `TopCat.Sheaf.pullbackCompIsoOfComm` for a
 commutative square `f ≫ g = f' ≫ g'` of equivariant maps, when the two composites of the homs
-of groups agree, since it is built from two such identifications.
+of groups agree, since it is built from two such identifications. In particular, for an
+equivariant `p : Y ⟶ Y'` and a subset `Z` of `Y'` that the action maps into itself, the
+restriction to `p ⁻¹' Z` of `p^* F'` is identified equivariantly with the pullback, along the
+restriction `p ⁻¹' Z → Z` of `p`, of the restriction of `F'` to `Z`.
 
 For a group `G`, a commutative ring `k` and sheaves of `k`-modules, the twists
 `EquivariantStructure.twist` by modules with linear actions of `G` are functorial: in the sheaf,
@@ -54,7 +58,10 @@ functorial in `φ`.
   identification of the pullbacks along two composable equivariant maps, which
   `EquivariantStructure.comp_apply_eq_comp_comp_apply` shows to compose to an equivariant map;
   `IsHom.pullbackCompIsoOfComm_hom_app` and `IsHom.pullbackCompIsoOfComm_inv_app` for the
-  identification of the two iterated pullbacks around a commutative square.
+  identification of the two iterated pullbacks around a commutative square; and
+  `IsHom.restrict_pullbackCompIsoOfComm_hom_app` and `IsHom.restrict_pullbackCompIsoOfComm_inv_app`
+  for the square that identifies the restriction to `p ⁻¹' Z` of a pullback along `p` with the
+  pullback of the restriction to `Z`.
 * `SymplecticGeometry.EquivariantStructure.IsHom.twist`,
   `SymplecticGeometry.EquivariantStructure.isHom_twist_sheafCompose_map_pre_app` and
   `SymplecticGeometry.EquivariantStructure.isHom_twist_sheafComposeIhomTensorIso_hom_app`: the
@@ -463,6 +470,57 @@ theorem IsHom.pullbackCompIsoOfComm_inv_app (w : f ≫ g = f' ≫ g')
     (IsHom.pullbackCompIsoOfComm_hom_app hf hg hf' hg' w hπ)
 
 end PullbackSquare
+
+section RestrictPullback
+
+variable {G G' : Type*} [Group G] [Group G'] {Y Y' : TopCat.{u}} {ρ : G →* (Y ≃ₜ Y)}
+  {ρ' : G' →* (Y' ≃ₜ Y')} {π : G →* G'} {p : Y ⟶ Y'} {A : Type*} [Category.{u} A]
+  {FA : A → A → Type*} {CA : A → Type u} [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)]
+  [ConcreteCategory.{u} A FA] [Limits.HasColimits A] [Limits.HasLimits A]
+  [Limits.PreservesLimits (CategoryTheory.forget A)]
+  [Limits.PreservesFilteredColimits (CategoryTheory.forget A)]
+  [(CategoryTheory.forget A).ReflectsIsomorphisms] {F' : Y'.Sheaf A}
+  (hp : ∀ g y, p (ρ g y) = (ρ'.comp π) g (p y)) (e' : EquivariantStructure ρ' F')
+  (Z : Set Y') (hZ : ∀ g, Set.MapsTo (ρ' g) Z Z)
+
+/-- Let `p` be equivariant along `π` and let `Z` be a subset of `Y'` that the action maps into
+itself. The square of `p`, the inclusions of `p ⁻¹' Z` and `Z`, and the restriction
+`p ⁻¹' Z → Z` of `p` commutes (Tau Ceti's `TopCat.ofHom_subtypeVal_comp`), and its
+identification `TopCat.Sheaf.pullbackCompIsoOfComm` of the restriction to `p ⁻¹' Z` of `p^* F'`
+with the pullback along `p ⁻¹' Z → Z` of the restriction of `F'` to `Z` is equivariant: from the
+restriction of the structure of `p^* F'` to the pullback of the restricted structure of `F'`,
+restricted along `π`. -/
+theorem IsHom.restrict_pullbackCompIsoOfComm_hom_app :
+    IsHom (((e'.comap π).pullback p hp).restrict (p ⁻¹' Z)
+        (fun g ↦ Function.Semiconj.mapsTo_preimage (hp g) (hZ (π g))))
+      (((e'.restrict Z hZ).comap π).pullback _ (restrictPreimage_restrictAction_comp_apply hp Z hZ))
+      ((Sheaf.pullbackCompIsoOfComm _ (ofHom_subtypeVal_comp p (Set.mapsTo_preimage p Z))).hom.app
+        F') := by
+  have h := IsHom.pullbackCompIsoOfComm_hom_app (e'' := e') (πf := MonoidHom.id G)
+    (πg' := MonoidHom.id G') (ofHom_subtypeVal_restrictAction ρ _
+      (fun g ↦ Function.Semiconj.mapsTo_preimage (hp g) (hZ (π g)))) hp
+    (restrictPreimage_restrictAction_comp_apply hp Z hZ)
+    (ofHom_subtypeVal_restrictAction ρ' Z hZ) (ofHom_subtypeVal_comp p (Set.mapsTo_preimage p Z))
+    rfl
+  rw [comap_id, comap_id] at h
+  rw [restrict_def, restrict_def]
+  exact h
+
+/-- The inverse of the identification of `IsHom.restrict_pullbackCompIsoOfComm_hom_app`, from the
+pullback along `p ⁻¹' Z → Z` of the restriction of `F'` to `Z` to the restriction to `p ⁻¹' Z`
+of `p^* F'`, is equivariant. -/
+theorem IsHom.restrict_pullbackCompIsoOfComm_inv_app :
+    IsHom (((e'.restrict Z hZ).comap π).pullback _
+        (restrictPreimage_restrictAction_comp_apply hp Z hZ))
+      (((e'.comap π).pullback p hp).restrict (p ⁻¹' Z)
+        (fun g ↦ Function.Semiconj.mapsTo_preimage (hp g) (hZ (π g))))
+      ((Sheaf.pullbackCompIsoOfComm _ (ofHom_subtypeVal_comp p (Set.mapsTo_preimage p Z))).inv.app
+        F') :=
+  IsHom.inv (φ := (Sheaf.pullbackCompIsoOfComm _
+    (ofHom_subtypeVal_comp p (Set.mapsTo_preimage p Z))).app F')
+    (IsHom.restrict_pullbackCompIsoOfComm_hom_app hp e' Z hZ)
+
+end RestrictPullback
 
 section Twist
 

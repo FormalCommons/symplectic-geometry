@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Category.TopCat.Basic
-import TauCeti.Topology.Category.TopCat.Subspace
 
 /-!
 # Restriction of morphisms of `TopCat` to subsets
@@ -16,10 +15,7 @@ restricts to a morphism `TopCat.restrictOfSubsetPreimage f h : TopCat.of B ⟶ T
 `ContinuousMap.restrictPreimage` after the inclusion of `B` into `f ⁻¹' A`. Followed by the
 inclusion of `A`, it is the inclusion of `B` followed by `f`. The restriction of the identity is
 the inclusion `ContinuousMap.inclusion`, restrictions compose along composites of maps, and they
-commute with inclusions of subsets on both sides. For the preimage `f ⁻¹' A` itself, the restriction
-`ContinuousMap.restrictPreimage` followed by the inclusion of `A` is the inclusion of `f ⁻¹' A`
-followed by `f` (`TopCat.ofHom_subtypeVal_preimage_comp`), by Tau Ceti's
-`TopCat.ofHom_subtypeVal_comp`. The inclusion of a subset, as a morphism of
+commute with inclusions of subsets on both sides. The inclusion of a subset, as a morphism of
 `TopCat`, is injective (`TopCat.injective_ofHom_subtypeVal`) and inducing
 (`TopCat.isInducing_ofHom_subtypeVal`).
 -/
@@ -97,16 +93,6 @@ lemma restrictOfSubsetPreimage_comp_ofHom_inclusion (f : Y ⟶ X) {A A' : Set X}
     restrictOfSubsetPreimage f h ≫ ofHom (ContinuousMap.inclusion hA) =
       restrictOfSubsetPreimage f (h.trans (Set.preimage_mono hA)) :=
   (rfl)
-
-/-- The inclusion of the preimage `f ⁻¹' A` followed by `f` is the restriction
-`ContinuousMap.restrictPreimage` of `f` followed by the inclusion of `A`. This is Tau Ceti's
-`TopCat.ofHom_subtypeVal_comp` for `f ⁻¹' A`, with the restriction written as Mathlib's
-`ContinuousMap.restrictPreimage`. -/
-@[reassoc]
-lemma ofHom_subtypeVal_preimage_comp (f : Y ⟶ X) (A : Set X) :
-    ofHom (ContinuousMap.subtypeVal (f ⁻¹' A)) ≫ f =
-      ofHom (f.hom.restrictPreimage A) ≫ ofHom (ContinuousMap.subtypeVal A) :=
-  ofHom_subtypeVal_comp f (Set.mapsTo_preimage f A)
 
 end TopCat
 
