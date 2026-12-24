@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Footpr
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Topology
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintHomeomorph
-import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintSection
 import SymplecticGeometry.Topology.Sets.VietorisTopology
 
 /-!
