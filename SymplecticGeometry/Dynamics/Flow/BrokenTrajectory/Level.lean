@@ -118,6 +118,17 @@ In the namespace `Flow`:
   trajectory contains the orbit of each of its points that `φ` moves, so two records with the same
   point on a level, lying on a trajectory from `q₁` to `q₂`, agree on every level between `f q₂`
   and `f q₁`.
+* `brokenTrajectoryLevelPoint_eq_of_forall_apply_flow`,
+  `brokenTrajectoryLevelPoint_eq_of_mem_stableSet`,
+  `brokenTrajectoryLevelPoint_eq_of_mem_unstableSet`,
+  `brokenTrajectoryLevelPoint_eq_of_forall_apply_flow_of_mem_stableSet`,
+  `brokenTrajectoryLevelPoint_eq_of_forall_apply_flow_of_mem_unstableSet`,
+  `brokenTrajectoryLevelPoint_eq_of_forall_mem_orbit`: a broken trajectory passes through each
+  point `y` that `φ` moves, between the levels of the ends, at whose orbit's points on the recorded
+  levels the record is; through each point whose stable or unstable set contains a point that it
+  passes through, so through the ends of such an orbit between the levels of the ends; and so
+  through every point of a chain of orbits that the record agrees with on the recorded
+  levels, and through the rest points between them.
 * `brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet_of_mem`: the points of a broken
   trajectory on the levels between `f q₂` and `f q₁` lie on a trajectory from `q₁` to `q₂` as soon
   as one of them does.
@@ -462,6 +473,33 @@ theorem brokenTrajectoryLevelPoint_apply_flow (hdense : Ioo (f r) (f p) ⊆ clos
   exact brokenTrajectoryLevelPoint_eq hf hstrict hdense hx0 hxk hxc hxne hz hrec
     (Or.inr ⟨j, t + s', rfl⟩)
 
+/-- **A broken trajectory contains every orbit that it records where that orbit meets the
+levels.** Let `w` record a broken trajectory from `p` to `r`, with `f r < f p`, on levels dense
+between `f r` and `f p`, and let `y` be a point that `φ` moves with `f y ∈ [f r, f p]`. If `w i` is
+the point `φ t y` whenever `f (φ t y)` is the recorded level `c i`, then the point of the broken
+trajectory on the level of `y` is `y`. -/
+theorem brokenTrajectoryLevelPoint_eq_of_forall_apply_flow
+    (hdense : Ioo (f r) (f p) ⊆ closure (range c)) (hw : w ∈ φ.brokenTrajectoryRecords f p r c)
+    (hrp : f r < f p) {y : M} (hmove : ∃ s, φ s y ≠ y) (hy : f y ∈ Icc (f r) (f p))
+    (hrec : ∀ i t, f (φ t y) = c i → w i = φ t y) :
+    φ.brokenTrajectoryLevelPoint f p r c w (f y) = y := by
+  have hanti := hstrict y hmove
+  have h₁ : f (φ 1 y) < f y := by simpa using hanti zero_lt_one
+  have h₂ : f y < f (φ (-1) y) := by simpa using hanti (show (-1 : ℝ) < 0 by norm_num)
+  -- A recorded level close to `f y`, which the orbit of `y` meets at a time `t ∈ [-1, 1]`.
+  obtain ⟨i, hi⟩ := TauCeti.exists_mem_Ioo_of_Ioo_subset_closure_range
+    (a := max (f r) (f (φ 1 y))) (b := min (f p) (f (φ (-1) y)))
+    (max_lt (lt_min hrp (hy.1.trans_lt h₂)) (lt_min (h₁.trans_le hy.2) (h₁.trans h₂)))
+    ((Ioo_subset_Ioo (le_max_left _ _) (min_le_left _ _)).trans hdense)
+  obtain ⟨t, -, ht⟩ := intermediate_value_Icc' (by norm_num : (-1 : ℝ) ≤ 1)
+    (hf.comp (φ.continuous_eval_const y)).continuousOn
+    ⟨(max_lt_iff.1 hi.1).2.le, (lt_min_iff.1 hi.2).2.le⟩
+  have hL := brokenTrajectoryLevelPoint_apply_level hf hstrict hdense hw i
+  rw [hrec i t ht] at hL
+  have hm : ∃ s, φ s (φ t y) ≠ φ t y := by simpa [← mem_periods] using hmove
+  have := brokenTrajectoryLevelPoint_apply_flow hf hstrict hdense hw (hL ▸ hm) (-t)
+  rwa [hL, ← Flow.map_add, neg_add_cancel, Flow.map_zero_apply] at this
+
 /-- **A point of a recorded broken trajectory that the flow moves lies on a trajectory between two
 of its rest points.** If `w` records a broken trajectory from `p` to `r` on levels dense between
 `f r` and `f p`, and `φ` moves its point on the level `a`, then that point lies in
@@ -486,6 +524,181 @@ theorem exists_brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet
       (mem_Icc_of_apply_brokenTrajectoryLevelPoint_ne hf hstrict hw hmove)⟩⟩
   rw [← ht]
   exact isInvariant_unstableSet_inter_stableSet φ _ _ t (hz j)
+
+/-- **A broken trajectory through a point of the stable set of `q` passes through `q`.** If `w`
+records a broken trajectory on levels dense between `f r` and `f p`, its point on the level of a
+point `y` is `y`, and `y` lies in the stable set of `q`, then its point on the level of `q` is
+`q`. -/
+theorem brokenTrajectoryLevelPoint_eq_of_mem_stableSet
+    (hdense : Ioo (f r) (f p) ⊆ closure (range c)) (hw : w ∈ φ.brokenTrajectoryRecords f p r c)
+    {y q : M} (hy : φ.brokenTrajectoryLevelPoint f p r c w (f y) = y)
+    (hyq : y ∈ φ.stableSet q) : φ.brokenTrajectoryLevelPoint f p r c w (f q) = q := by
+  by_cases hmove : ∃ s, φ s y ≠ y
+  · obtain ⟨q₁, q₂, -, -, -, -, hL₂, hm⟩ :=
+      exists_brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet (a := f y) hf hstrict
+        hdense hw (by rwa [hy])
+    rw [hy] at hm
+    obtain rfl : q = q₂ := by_contra fun hne ↦ disjoint_left.1 (disjoint_stableSet hne) hyq hm.1.2
+    exact hL₂
+  · push Not at hmove
+    rwa [← eq_of_mem_stableSet hmove hyq]
+
+/-- **A broken trajectory through a point of the unstable set of `q` passes through `q`.** If `w`
+records a broken trajectory on levels dense between `f r` and `f p`, its point on the level of a
+point `y` is `y`, and `y` lies in the unstable set of `q`, then its point on the level of `q` is
+`q`. -/
+theorem brokenTrajectoryLevelPoint_eq_of_mem_unstableSet
+    (hdense : Ioo (f r) (f p) ⊆ closure (range c)) (hw : w ∈ φ.brokenTrajectoryRecords f p r c)
+    {y q : M} (hy : φ.brokenTrajectoryLevelPoint f p r c w (f y) = y)
+    (hyq : y ∈ φ.unstableSet q) : φ.brokenTrajectoryLevelPoint f p r c w (f q) = q := by
+  by_cases hmove : ∃ s, φ s y ≠ y
+  · obtain ⟨q₁, q₂, -, -, -, hL₁, -, hm⟩ :=
+      exists_brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet (a := f y) hf hstrict
+        hdense hw (by rwa [hy])
+    rw [hy] at hm
+    obtain rfl : q = q₁ :=
+      by_contra fun hne ↦ disjoint_left.1 (disjoint_unstableSet hne) hyq hm.1.1
+    exact hL₁
+  · push Not at hmove
+    rwa [← eq_of_mem_unstableSet hmove hyq]
+
+/-- **A broken trajectory that records an orbit out of `q` passes through `q`.** Let `w` record a
+broken trajectory from `p` to `r`, on levels dense between `f r` and `f p`, and let `y` be a
+point that `φ` moves in the unstable set of `q`, with `f r < f q ≤ f p`. If `w i` is the point
+`φ t y` whenever `f (φ t y)` is the recorded level `c i`, then the point of the broken
+trajectory on the level of `q` is `q`. -/
+theorem brokenTrajectoryLevelPoint_eq_of_forall_apply_flow_of_mem_unstableSet
+    (hdense : Ioo (f r) (f p) ⊆ closure (range c)) (hw : w ∈ φ.brokenTrajectoryRecords f p r c)
+    {y q : M} (hmove : ∃ s, φ s y ≠ y) (hyq : y ∈ φ.unstableSet q)
+    (hrq : f r < f q) (hqp : f q ≤ f p) (hrec : ∀ i t, f (φ t y) = c i → w i = φ t y) :
+    φ.brokenTrajectoryLevelPoint f p r c w (f q) = q := by
+  have hlim := (hf.tendsto q).comp (mem_unstableSet.1 hyq)
+  obtain ⟨s, hs⟩ := (hlim.eventually (lt_mem_nhds hrq)).exists
+  have hlt : f (φ s y) < f q := (hstrict y hmove).gt_of_tendsto hlim s
+  refine brokenTrajectoryLevelPoint_eq_of_mem_unstableSet hf hstrict hdense hw ?_
+    (isInvariant_unstableSet φ _ s hyq)
+  refine brokenTrajectoryLevelPoint_eq_of_forall_apply_flow hf hstrict hdense hw
+    (hrq.trans_le hqp) (by simpa [← mem_periods] using hmove) ⟨hs.le, hlt.le.trans hqp⟩
+    fun i t ht ↦ ?_
+  rw [← Flow.map_add] at ht ⊢
+  exact hrec i _ ht
+
+/-- **A broken trajectory that records an orbit into `q` passes through `q`.** Let `w` record a
+broken trajectory from `p` to `r`, on levels dense between `f r` and `f p`, and let `y` be a
+point that `φ` moves in the stable set of `q`, with `f r ≤ f q < f p`. If `w i` is the point
+`φ t y` whenever `f (φ t y)` is the recorded level `c i`, then the point of the broken
+trajectory on the level of `q` is `q`. -/
+theorem brokenTrajectoryLevelPoint_eq_of_forall_apply_flow_of_mem_stableSet
+    (hdense : Ioo (f r) (f p) ⊆ closure (range c)) (hw : w ∈ φ.brokenTrajectoryRecords f p r c)
+    {y q : M} (hmove : ∃ s, φ s y ≠ y) (hyq : y ∈ φ.stableSet q)
+    (hrq : f r ≤ f q) (hqp : f q < f p) (hrec : ∀ i t, f (φ t y) = c i → w i = φ t y) :
+    φ.brokenTrajectoryLevelPoint f p r c w (f q) = q := by
+  have hlim := (hf.tendsto q).comp (mem_stableSet.1 hyq)
+  obtain ⟨s, hs⟩ := (hlim.eventually (gt_mem_nhds hqp)).exists
+  have hlt : f q < f (φ s y) := (hstrict y hmove).lt_of_tendsto hlim s
+  refine brokenTrajectoryLevelPoint_eq_of_mem_stableSet hf hstrict hdense hw ?_
+    (isInvariant_stableSet φ _ s hyq)
+  refine brokenTrajectoryLevelPoint_eq_of_forall_apply_flow hf hstrict hdense hw
+    (hrq.trans_lt hqp) (by simpa [← mem_periods] using hmove) ⟨hrq.trans hlt.le, hs.le⟩
+    fun i t ht ↦ ?_
+  rw [← Flow.map_add] at ht ⊢
+  exact hrec i _ ht
+
+/-- **A broken trajectory that records a chain of orbits passes through each of their points.**
+Let `w` record a broken trajectory from `p` to `r`, with `f r < f p`, on levels dense between
+`f r` and `f p`. Let `q 0, …, q n` be points with `q j ≠ q (j + 1)`, joined by the orbits of
+points `x j` from `q j` to `q (j + 1)`, with the orbit of a point `z₀` running into `q 0` before
+them and the orbit of a point `zₙ` coming out of `q n` after them. Let `p` be `q 0` or a point
+that `z₀` comes from, and `r` be `q n` or a point that `zₙ` runs into. If `w i` is the point of
+these orbits on each recorded level `c i` that they meet, then the point of the broken trajectory
+on the level of each point `m` of these orbits, and of each `q l`, with `f m ∈ [f r, f p]`, is
+`m`. -/
+theorem brokenTrajectoryLevelPoint_eq_of_forall_mem_orbit
+    (hdense : Ioo (f r) (f p) ⊆ closure (range c)) (hw : w ∈ φ.brokenTrajectoryRecords f p r c)
+    (hrp : f r < f p) {n : ℕ} {q : Fin (n + 1) → M} {z₀ zₙ : M} {x : Fin n → M}
+    (hqne : ∀ j : Fin n, q j.castSucc ≠ q j.succ) (hz₀ : z₀ ∈ φ.stableSet (q 0))
+    (hx : ∀ j, x j ∈ φ.unstableSet (q j.castSucc) ∩ φ.stableSet (q j.succ))
+    (hzₙ : zₙ ∈ φ.unstableSet (q (Fin.last n))) (hp : p = q 0 ∨ z₀ ∈ φ.unstableSet p)
+    (hr : r = q (Fin.last n) ∨ zₙ ∈ φ.stableSet r)
+    (hrec : ∀ i m, (m ∈ φ.orbit z₀ ∨ (∃ j, m ∈ φ.orbit (x j)) ∨ m ∈ φ.orbit zₙ) → f m = c i →
+      w i = m)
+    {m : M} (hm : m ∈ φ.orbit z₀ ∨ (∃ j, m ∈ φ.orbit (x j)) ∨ m ∈ φ.orbit zₙ ∨ ∃ l, q l = m)
+    (hfm : f m ∈ Icc (f r) (f p)) :
+    φ.brokenTrajectoryLevelPoint f p r c w (f m) = m := by
+  set L := φ.brokenTrajectoryLevelPoint f p r c w
+  -- The record follows the orbit of each of `z₀`, `x j` and `zₙ`.
+  have hrec₀ : ∀ i t, f (φ t z₀) = c i → w i = φ t z₀ := fun i t ↦
+    hrec i _ (Or.inl (isInvariant_orbit _ _ t (mem_orbit_self _ _)))
+  have hrecx : ∀ j i t, f (φ t (x j)) = c i → w i = φ t (x j) := fun j i t ↦
+    hrec i _ (Or.inr (Or.inl ⟨j, isInvariant_orbit _ _ t (mem_orbit_self _ _)⟩))
+  have hrecₙ : ∀ i t, f (φ t zₙ) = c i → w i = φ t zₙ := fun i t ↦
+    hrec i _ (Or.inr (Or.inr (isInvariant_orbit _ _ t (mem_orbit_self _ _))))
+  -- A point `x j` is moved, since its ends differ.
+  have hxmove : ∀ j, ∃ s, φ s (x j) ≠ x j := fun j ↦ by
+    by_contra! hfix
+    exact hqne j (eq_of_mem_unstableSet_inter_stableSet_of_forall_eq hfix (hx j))
+  -- The rest points `q l`.
+  have hq : ∀ l, f (q l) ∈ Icc (f r) (f p) → L (f (q l)) = q l := by
+    intro l hl
+    rcases hl.1.lt_or_eq with hlt | heq
+    · -- Above `f r`, use the orbit out of `q l`.
+      induction l using Fin.lastCases with
+      | last =>
+        by_cases hzₙm : ∃ s, φ s zₙ ≠ zₙ
+        · exact brokenTrajectoryLevelPoint_eq_of_forall_apply_flow_of_mem_unstableSet hf hstrict
+            hdense hw hzₙm hzₙ hlt hl.2 hrecₙ
+        · push Not at hzₙm
+          have h := eq_of_mem_unstableSet hzₙm hzₙ
+          rcases hr with rfl | hr
+          · exact absurd hlt (lt_irrefl _)
+          · exact absurd hlt (by rw [← h, ← eq_of_mem_stableSet hzₙm hr]; exact lt_irrefl _)
+      | cast j =>
+        exact brokenTrajectoryLevelPoint_eq_of_forall_apply_flow_of_mem_unstableSet hf hstrict
+          hdense hw (hxmove j) (hx j).1 hlt hl.2 (hrecx j)
+    · -- On the level `f r`, below `f p`, use the orbit into `q l`.
+      have hlt : f (q l) < f p := heq ▸ hrp
+      induction l using Fin.cases with
+      | zero =>
+        by_cases hz₀m : ∃ s, φ s z₀ ≠ z₀
+        · exact brokenTrajectoryLevelPoint_eq_of_forall_apply_flow_of_mem_stableSet hf hstrict
+            hdense hw hz₀m hz₀ hl.1 hlt hrec₀
+        · push Not at hz₀m
+          have h := eq_of_mem_stableSet hz₀m hz₀
+          rcases hp with rfl | hp
+          · exact absurd hlt (lt_irrefl _)
+          · exact absurd hlt (by rw [← h, ← eq_of_mem_unstableSet hz₀m hp]; exact lt_irrefl _)
+      | succ j =>
+        exact brokenTrajectoryLevelPoint_eq_of_forall_apply_flow_of_mem_stableSet hf hstrict
+          hdense hw (hxmove j) (hx j).2 hl.1 hlt (hrecx j)
+  -- A point of the orbits that `φ` moves, between the levels of the ends.
+  have hmoved : (m ∈ φ.orbit z₀ ∨ (∃ j, m ∈ φ.orbit (x j)) ∨ m ∈ φ.orbit zₙ) →
+      (∃ s, φ s m ≠ m) → L (f m) = m := fun hO hmm ↦
+    brokenTrajectoryLevelPoint_eq_of_forall_apply_flow hf hstrict hdense hw hrp hmm hfm
+      fun i t ↦ hrec i _ (by
+        rcases hO with hO | ⟨j, hO⟩ | hO
+        · exact Or.inl (isInvariant_orbit _ _ t hO)
+        · exact Or.inr (Or.inl ⟨j, isInvariant_orbit _ _ t hO⟩)
+        · exact Or.inr (Or.inr (isInvariant_orbit _ _ t hO)))
+  rcases hm with hm₀ | ⟨j, hmx⟩ | hmₙ | ⟨l, rfl⟩
+  · by_cases hmm : ∃ s, φ s m ≠ m
+    · exact hmoved (Or.inl hm₀) hmm
+    push Not at hmm
+    obtain ⟨t, rfl⟩ := hm₀
+    rw [eq_of_mem_stableSet hmm (isInvariant_stableSet φ _ t hz₀)] at hfm ⊢
+    exact hq 0 hfm
+  · by_cases hmm : ∃ s, φ s m ≠ m
+    · exact hmoved (Or.inr (Or.inl ⟨j, hmx⟩)) hmm
+    push Not at hmm
+    obtain ⟨t, rfl⟩ := hmx
+    rw [eq_of_mem_stableSet hmm (isInvariant_stableSet φ _ t (hx j).2)] at hfm ⊢
+    exact hq _ hfm
+  · by_cases hmm : ∃ s, φ s m ≠ m
+    · exact hmoved (Or.inr (Or.inr hmₙ)) hmm
+    push Not at hmm
+    obtain ⟨t, rfl⟩ := hmₙ
+    rw [eq_of_mem_unstableSet hmm (isInvariant_unstableSet φ _ t hzₙ)] at hfm ⊢
+    exact hq _ hfm
+  · exact hq l hfm
 
 /-- **A broken trajectory follows each of its trajectories between their ends.** If the point on
 the level `a` of a recorded broken trajectory from `p` to `r`, on levels dense between `f r` and

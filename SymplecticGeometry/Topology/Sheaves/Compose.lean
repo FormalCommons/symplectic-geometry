@@ -15,7 +15,7 @@ public import Mathlib.Topology.Sheaves.Stalks
 public import SymplecticGeometry.CategoryTheory.Sites.Continuous
 public import SymplecticGeometry.CategoryTheory.Sites.Whiskering
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
-public import SymplecticGeometry.Topology.Sheaves.Restrict
+public import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
 public import SymplecticGeometry.Topology.Sheaves.Stalks
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 import SymplecticGeometry.CategoryTheory.Limits.Preserves.Limits

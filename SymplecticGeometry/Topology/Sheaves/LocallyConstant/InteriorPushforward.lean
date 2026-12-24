@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Sheaves.Functors
-public import SymplecticGeometry.Topology.Sheaves.Restrict
+public import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 import SymplecticGeometry.Topology.LocallyConstant.DenseExtend
 import SymplecticGeometry.Topology.Sheaves.LocallyConstant.ConstantSheaf
