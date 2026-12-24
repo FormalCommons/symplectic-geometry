@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Dynamics.LambdaLemma.BoxFlow
+public import SymplecticGeometry.Dynamics.Flow.BoxSemiflow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
@@ -38,6 +38,9 @@ keep `B.stable` and `B.unstable` near `0`, uniformly for times in a compact set
 * `SymplecticGeometry.NegGradientBoxChart.IsFlowRead B Φ δ`: `Φ` is the negative gradient flow
   read through `B.addL` on the box of radius `δ`: the identity at time `0`, the group law across
   signs, continuity for `|t| ≤ 1`, both axes kept, and agreement with the flow read in the chart.
+  It extends `SymplecticGeometry.IsBoxLocalFlow`, so that with the box estimates of its time-`s`
+  maps, `SymplecticGeometry.IsBoxLocalFlow.isBoxFlow` makes such a `Φ` a flow on the box forward
+  and backward in time (`SymplecticGeometry.IsBoxFlow`).
 
 ## Main results
 
@@ -48,11 +51,6 @@ keep `B.stable` and `B.unstable` near `0`, uniformly for times in a compact set
   a map agreeing with a time map in the box chart sends the unstable axis into itself.
 * `SymplecticGeometry.NegGradientBoxChart.exists_isFlowRead`: the negative gradient flow is read
   on every small box of the box chart by one map `Φ`.
-* `SymplecticGeometry.NegGradientBoxChart.IsFlowRead.isBoxFlow`: with the box estimates of its
-  time-`s` maps, such a `Φ` is a flow on the box forward and backward in time
-  (`SymplecticGeometry.IsBoxFlow`), which gives the semiflows and the continuity that
-  `SymplecticGeometry.exists_forall_flow_lipschitzOnWith` and
-  `SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith` take.
 
 ## References
 
@@ -157,24 +155,11 @@ all real `a`, `b` whenever `Φ b x` lies in the box; `(t, x) ↦ Φ t x` is cont
 times the box; for `s ∈ [-1, 1]`, `Φ s` maps the points of the box on each axis into that axis,
 and `B.addL (Φ s x) = q (φ s (B.read x))`; and at every real time `t` at which `Φ t x` lies in
 the box, `φ t` keeps `B.read x` in the source of `q`, and `B.addL (Φ t x) = q (φ t (B.read x))`.
--/
+The first five of these clauses are those of `SymplecticGeometry.IsBoxLocalFlow`, which it
+extends. -/
 structure IsFlowRead [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
-    (Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable) (δ : ℝ) : Prop where
-  /-- `Φ 0` is the identity on the box. -/
-  map_zero : ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ, Φ 0 x = x
-  /-- The group law for all real times, at points whose image at the inner time is in the box. -/
-  map_add : ∀ a b : ℝ, ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
-    Φ b x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ →
-    Φ (a + b) x = Φ a (Φ b x)
-  /-- Joint continuity for times in `[-1, 1]`. -/
-  continuousOn : ContinuousOn (fun p : ℝ × (B.stable × B.unstable) ↦ Φ p.1 p.2)
-    (Icc (-1) 1 ×ˢ (closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ))
-  /-- The time-`s` maps, `s ∈ [-1, 1]`, keep the unstable axis. -/
-  fst_apply_zero_left : ∀ s ∈ Icc (-1 : ℝ) 1, ∀ y ∈ closedBall (0 : B.unstable) δ,
-    (Φ s (0, y)).1 = 0
-  /-- The time-`s` maps, `s ∈ [-1, 1]`, keep the stable axis. -/
-  snd_apply_zero_right : ∀ s ∈ Icc (-1 : ℝ) 1, ∀ x ∈ closedBall (0 : B.stable) δ,
-    (Φ s (x, 0)).2 = 0
+    (Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable) (δ : ℝ) : Prop
+    extends IsBoxLocalFlow Φ δ where
   /-- The time-`s` maps, `s ∈ [-1, 1]`, are those of the flow read through `B.addL`. -/
   addL_apply : ∀ s ∈ Icc (-1 : ℝ) 1,
     ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
@@ -187,48 +172,17 @@ structure IsFlowRead [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) 
       negGradientFlow g hf t (B.read x) ∈ B.q.source ∧
         B.addL (Φ t x) = B.q (negGradientFlow g hf t (B.read x))
 
-namespace IsFlowRead
-
-variable {B} [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
-  {Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable} {δ : ℝ}
-
-/-- **The negative gradient flow read on a box is a flow on the box.** If `Φ` is the negative
-gradient flow read on the box of radius `δ` of a box chart and its time-`s` maps, `0 < s ≤ 1`,
-have the box estimates for some slope bound, then `Φ` is a flow on that box forward and backward
-in time (`SymplecticGeometry.IsBoxFlow`). -/
-theorem isBoxFlow (h : B.IsFlowRead Φ δ) (hS : ∃ S : ℝ≥0, FlowBoxEstimates Φ δ S) :
-    IsBoxFlow Φ δ where
-  map_zero := h.map_zero
-  exists_flowBoxEstimates := hS
-  continuousOn := h.continuousOn.mono (prod_mono (Icc_subset_Icc (by norm_num) le_rfl) subset_rfl)
-  continuousOn_neg := h.continuousOn.comp (continuous_fst.neg.prodMk continuous_snd).continuousOn
-    fun p hp ↦ ⟨by simp only [Pi.neg_apply, mem_Icc]; constructor <;> linarith [hp.1.1, hp.1.2],
-      hp.2⟩
-  map_add := h.map_add
-  snd_apply_neg_eq_zero := fun s hs ⟨x, y⟩ hq hy ↦ by
-    dsimp only at hy; subst hy
-    exact h.snd_apply_zero_right (-s) ⟨neg_le_neg hs.2, by linarith [hs.1]⟩ x hq.1
-  fst_apply_neg_eq_zero := fun s hs ⟨x, y⟩ hq hx ↦ by
-    dsimp only at hx; subst hx
-    exact h.fst_apply_zero_left (-s) ⟨neg_le_neg hs.2, by linarith [hs.1]⟩ y hq.2
-
 /-- The negative gradient flow read on a box is read on every smaller box. -/
-theorem mono (h : B.IsFlowRead Φ δ) {δ' : ℝ} (hδ : δ' ≤ δ) : B.IsFlowRead Φ δ' :=
+theorem IsFlowRead.mono [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    {B : NegGradientBoxChart g hf c} {Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable}
+    {δ : ℝ} (h : B.IsFlowRead Φ δ) {δ' : ℝ} (hδ : δ' ≤ δ) : B.IsFlowRead Φ δ' :=
   have hsub : closedBall (0 : B.stable) δ' ×ˢ closedBall (0 : B.unstable) δ' ⊆
       closedBall 0 δ ×ˢ closedBall 0 δ :=
     prod_mono (closedBall_subset_closedBall hδ) (closedBall_subset_closedBall hδ)
-  { map_zero := fun x hx ↦ h.map_zero x (hsub hx)
-    map_add := fun a b x hx hb ↦ h.map_add a b x (hsub hx) (hsub hb)
-    continuousOn := h.continuousOn.mono (prod_mono subset_rfl hsub)
-    fst_apply_zero_left := fun s hs y hy ↦
-      h.fst_apply_zero_left s hs y (closedBall_subset_closedBall hδ hy)
-    snd_apply_zero_right := fun s hs x hx ↦
-      h.snd_apply_zero_right s hs x (closedBall_subset_closedBall hδ hx)
+  { toIsBoxLocalFlow := h.toIsBoxLocalFlow.mono hδ
     addL_apply := fun s hs x hx ↦ h.addL_apply s hs x (hsub hx)
     mem_source_and_addL_apply := fun t x hx hxt ↦
       h.mem_source_and_addL_apply t x (hsub hx) (hsub hxt) }
-
-end IsFlowRead
 
 /-- **The negative gradient flow in a box chart is read on every small box.** Let `c` be a
 critical point of a `C²` function `f`, and `B` a box chart at `c`
@@ -242,7 +196,7 @@ in the tangent space at `c`, which has the norm of the metric at `c`, and let `E
 Then there is `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` that is `φ` read through `B.addL` on the box
 `closedBall 0 δ ×ˢ closedBall 0 δ` for every small enough `δ > 0`
 (`SymplecticGeometry.NegGradientBoxChart.IsFlowRead`). By
-`SymplecticGeometry.NegGradientBoxChart.IsFlowRead.isBoxFlow`, `Φ` is then a flow on each such box
+`SymplecticGeometry.IsBoxLocalFlow.isBoxFlow`, `Φ` is then a flow on each such box
 forward and backward in time as soon as its time-`s` maps have the box estimates; this gives the
 hypotheses on the flow of `exists_forall_flow_lipschitzOnWith` and
 `exists_forall_flow_neg_lipschitzOnWith`. The axis clauses give, for `0 < |s| ≤ 1`, the axis
@@ -275,9 +229,11 @@ theorem exists_isFlowRead (hc : c ∈ criticalPoints 𝓘(ℝ, E) f) :
       B.addL (Φ t x) = B.q (φ t (B.read x)) := by
     rw [addL_eq_iff, h, hq']
     simp [ι, read_def, addL_apply]
-  refine ⟨Φ, hΦ.mono fun δ ⟨h₀, hadd, hcont, h₁, h₂, h₃, h₄⟩ ↦
-    ⟨h₀, hadd, hcont, h₁, h₂, fun s hs x hx ↦ hread (h₃ s hs x hx), fun t x hx hxt ↦ ?_⟩⟩
-  obtain ⟨hmem, heq⟩ := h₄ t x hx hxt
+  refine ⟨Φ, hΦ.mono fun δ h ↦
+    { toIsBoxLocalFlow := h.toIsBoxLocalFlow
+      addL_apply := fun s hs x hx ↦ hread (h.read_apply s hs x hx)
+      mem_source_and_addL_apply := fun t x hx hxt ↦ ?_ }⟩
+  obtain ⟨hmem, heq⟩ := h.mem_source_and_read_apply t x hx hxt
   exact ⟨by simpa [q', ι, read_def, addL_apply] using hmem, hread heq⟩
 
 end NegGradientBoxChart

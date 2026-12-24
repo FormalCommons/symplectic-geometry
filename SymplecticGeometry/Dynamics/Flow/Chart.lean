@@ -10,6 +10,7 @@ public import Mathlib.Analysis.Calculus.FDeriv.Linear
 public import Mathlib.Dynamics.Flow
 public import Mathlib.Topology.OpenPartialHomeomorph.Basic
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import SymplecticGeometry.Dynamics.Flow.BoxSemiflow
 import Mathlib.LinearAlgebra.Projection
 import SymplecticGeometry.Dynamics.Flow.Reverse
 import SymplecticGeometry.Dynamics.Flow.Tube
@@ -84,6 +85,7 @@ The main example is the negative gradient flow of a function in the box chart at
   `Eₛ × Eᵤ`, is on every small box the identity at time `0` with the group law across signs,
   continuous in time and point together for `|t| ≤ 1`; its time-`s` maps, `|s| ≤ 1`, keep both
   axes, and it is the flow read on `Eₛ × Eᵤ` at every time at which it stays in the box.
+  This is the structure `Flow.IsBoxRead`, which extends `SymplecticGeometry.IsBoxLocalFlow`.
 
 ## References
 
@@ -237,12 +239,34 @@ section Splitting
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
   {M : Type*} [TopologicalSpace M]
+
+/-- **A flow read on a box of a splitting of a chart.** Let `φ` be a flow on `M`, `q` a partial
+homeomorphism from `M` to `V`, and `Eₛ`, `Eᵤ` subspaces of `V`. Then `φ.IsBoxRead q Φ r` says
+that `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` is a flow on the box `closedBall 0 r ×ˢ closedBall 0 r` over
+the times `[-1, 1]` (`SymplecticGeometry.IsBoxLocalFlow`) that is `φ` read through `q` there:
+for `s ∈ [-1, 1]` and `x` in the box, `(Φ s x).1 + (Φ s x).2` is the image of `x.1 + x.2` under
+the time-`s` map read through `q`; and for every real `t` and every `x` in the box with `Φ t x`
+in the box, `φ t` keeps `q.symm (x.1 + x.2)` in the source of `q`, and `(Φ t x).1 + (Φ t x).2`
+is the image of `x.1 + x.2` under the time-`t` map read through `q`. -/
+structure IsBoxRead (φ : Flow ℝ M) (q : OpenPartialHomeomorph M V) {Eₛ Eᵤ : Submodule ℝ V}
+    (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ) (r : ℝ) : Prop extends SymplecticGeometry.IsBoxLocalFlow Φ r where
+  /-- The time-`s` maps, `s ∈ [-1, 1]`, are those of the flow read through `q`. -/
+  read_apply : ∀ s ∈ Icc (-1 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+    ((Φ s x).1 : V) + (Φ s x).2 = (q ∘ φ s ∘ q.symm) (x.1 + x.2)
+  /-- At every time at which `Φ` keeps a point in the box, the flow stays in the source of `q`
+  and `Φ` is the flow read through `q`. -/
+  mem_source_and_read_apply : ∀ t : ℝ, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+    Φ t x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r →
+    φ t (q.symm (x.1 + x.2)) ∈ q.source ∧
+      ((Φ t x).1 : V) + (Φ t x).2 = (q ∘ φ t ∘ q.symm) (x.1 + x.2)
+
 /-- **A flow read on a splitting of a chart.** Let `φ` be a flow
 on `M` fixing `c`, `q` a partial homeomorphism from `M` to a finite-dimensional real normed space
 `V` with `c` in its source and `q c = 0`, and `Eₛ`, `Eᵤ` complementary subspaces of `V` such that
 near `0`, for every `t ∈ [-1, 1]`, the time-`t` map `q ∘ φ t ∘ q.symm` maps the points of `Eₛ`
-into `Eₛ` and those of `Eᵤ` into `Eᵤ`. Then there is `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` such that on
-the box `closedBall 0 r ×ˢ closedBall 0 r`, for every small enough `r > 0`:
+into `Eₛ` and those of `Eᵤ` into `Eᵤ`. Then there is `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` that is `φ`
+read through `q` on the box `closedBall 0 r ×ˢ closedBall 0 r` for every small enough `r > 0`
+(`Flow.IsBoxRead`):
 * `Φ 0` is the identity;
 * `Φ (a + b) x = Φ a (Φ b x)` for all real `a`, `b` and every `x` with `Φ b x` in the box;
 * `(t, x) ↦ Φ t x` is continuous on `[-1, 1]` times the box;
@@ -257,20 +281,7 @@ theorem exists_prod_comp_comp_symm_of_isCompl (φ : Flow ℝ M) {c : M}
     {Eₛ Eᵤ : Submodule ℝ V} (hE : IsCompl Eₛ Eᵤ)
     (hs : ∀ᶠ z in 𝓝 0, ∀ t ∈ Icc (-1 : ℝ) 1, z ∈ Eₛ → (q ∘ φ t ∘ q.symm) z ∈ Eₛ)
     (hu : ∀ᶠ z in 𝓝 0, ∀ t ∈ Icc (-1 : ℝ) 1, z ∈ Eᵤ → (q ∘ φ t ∘ q.symm) z ∈ Eᵤ) :
-    ∃ Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ, ∀ᶠ r in 𝓝[>] 0,
-      (∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x) ∧
-      (∀ a b : ℝ, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-        Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x)) ∧
-      ContinuousOn (fun p : ℝ × (Eₛ × Eᵤ) ↦ Φ p.1 p.2)
-        (Icc (-1) 1 ×ˢ (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)) ∧
-      (∀ s ∈ Icc (-1 : ℝ) 1, ∀ y ∈ closedBall (0 : Eᵤ) r, (Φ s (0, y)).1 = 0) ∧
-      (∀ s ∈ Icc (-1 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r, (Φ s (x, 0)).2 = 0) ∧
-      (∀ s ∈ Icc (-1 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-        ((Φ s x).1 : V) + (Φ s x).2 = (q ∘ φ s ∘ q.symm) (x.1 + x.2)) ∧
-      ∀ t : ℝ, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-        Φ t x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r →
-        φ t (q.symm (x.1 + x.2)) ∈ q.source ∧
-          ((Φ t x).1 : V) + (Φ t x).2 = (q ∘ φ t ∘ q.symm) (x.1 + x.2) := by
+    ∃ Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ, ∀ᶠ r in 𝓝[>] 0, φ.IsBoxRead q Φ r := by
   classical
   -- The splitting of `V` into `Eₛ` and `Eᵤ`; in finite dimension the complements are topological.
   have hE' : Eₛ.IsTopCompl Eᵤ :=
@@ -320,7 +331,6 @@ theorem exists_prod_comp_comp_symm_of_isCompl (φ : Flow ℝ M) {c : M}
   refine ⟨Φ, ?_⟩
   filter_upwards [(eventually_closedBall_subset hU).filter_mono nhdsWithin_le_nhds, hJr]
     with r hr hJr
-  simp only [closedBall_prod_same, Prod.mk_zero_zero]
   -- If `Φ b x` lies in the box, then `φ b` keeps `q.symm (j x)` in the source of `q`.
   have key {b : ℝ} {x : Eₛ × Eᵤ} (hb : Φ b x ∈ closedBall 0 r) :
       φ b (q.symm (j x)) ∈ q.source := by
@@ -332,11 +342,13 @@ theorem exists_prod_comp_comp_symm_of_isCompl (φ : Flow ℝ M) {c : M}
     simpa [mem_closedBall_zero_iff] using hy
   have hax₂ {x : Eₛ} (hx : x ∈ closedBall 0 r) : (x, (0 : Eᵤ)) ∈ closedBall (0 : Eₛ × Eᵤ) r := by
     simpa [mem_closedBall_zero_iff] using hx
-  refine ⟨fun x hx ↦ ?_, fun a b x _ hb ↦ hadd (key hb), ?_, fun s hs y hy ↦ ?_,
-    fun s hs x hx ↦ ?_, fun s hs x hx ↦ ?_, fun t x _ hxt ↦ ?_⟩
-  · have h := (hr hx).1
+  refine ⟨⟨?_, ?_, ?_, ?_, ?_⟩, ?_, ?_⟩
+  all_goals try simp only [closedBall_prod_same, Prod.mk_zero_zero]
+  · intro x hx
+    have h := (hr hx).1
     rw [hΦ (by rw [Flow.map_zero_apply]; exact q.map_target h), Flow.map_zero_apply,
       q.right_inv h, j.symm_apply_apply]
+  · exact fun a b x _ hb ↦ hadd (key hb)
   · -- On `[-1, 1]` times the box, `Φ` is `j.symm ∘ q ∘ φ t ∘ q.symm ∘ j`, with no cut-off.
     have hφ : ContinuousOn (fun p : ℝ × (Eₛ × Eᵤ) ↦ φ p.1 (q.symm (j p.2)))
         (Icc (-1) 1 ×ˢ closedBall 0 r) :=
@@ -345,21 +357,24 @@ theorem exists_prod_comp_comp_symm_of_isCompl (φ : Flow ℝ M) {c : M}
           continuousOn_snd mapsTo_snd_prod))
     exact (j.symm.continuous.comp_continuousOn (q.continuousOn.comp hφ
       fun p hp ↦ ((hr hp.2).2 p.1 hp.1).1)).congr fun p hp ↦ hΦ ((hr hp.2).2 p.1 hp.1).1
-  · have h := (hr (hax₁ hy)).2 s hs
+  · intro s hs y hy
+    have h := (hr (hax₁ hy)).2 s hs
     rw [hΦ h.1, Submodule.coe_symm_prodEquivOfIsTopCompl,
       Submodule.prodEquivOfIsCompl_symm_apply_fst_eq_zero]
     exact h.2.2 (by simp [hj])
-  · have h := (hr (hax₂ hx)).2 s hs
+  · intro s hs x hx
+    have h := (hr (hax₂ hx)).2 s hs
     rw [hΦ h.1, Submodule.coe_symm_prodEquivOfIsTopCompl,
       Submodule.prodEquivOfIsCompl_symm_apply_snd_eq_zero]
     exact h.2.1 (by simp [hj])
-  · rw [hΦ ((hr hx).2 s hs).1, ← hj, j.apply_symm_apply, ← hj x, comp_apply, comp_apply]
+  · intro s hs x hx
+    rw [hΦ ((hr hx).2 s hs).1, ← hj, j.apply_symm_apply, ← hj x, comp_apply, comp_apply]
   · -- Where `Φ t x` lies in the box, there is no cut-off at time `t`.
+    intro t x _ hxt
     have h := key hxt
     rw [← hj x]
     refine ⟨h, ?_⟩
     rw [hΦ h, ← hj, j.apply_symm_apply, comp_apply, comp_apply]
-
 
 end Splitting
 
