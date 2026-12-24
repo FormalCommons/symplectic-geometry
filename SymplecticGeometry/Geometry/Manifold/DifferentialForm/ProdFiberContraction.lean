@@ -11,6 +11,7 @@ public import Mathlib.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Topology.UnitInterval
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # The fibrewise contraction of a product onto its first factor
@@ -155,8 +156,7 @@ theorem mfderiv_prodFiberContraction (x : (E × F) × unitInterval) (w : E × F)
   have h := mfderiv_prodMap_id_subtypeVal_Icc (I := 𝓘(ℝ, E × F)) x w r
   rw [mfderiv_prod_modelWithCornersSelf_target] at h
   refine (congrArg (mfderiv 𝓘(ℝ, (E × F) × ℝ) 𝓘(ℝ, E × F) fiberScaling _) h).trans ?_
-  rw [mfderiv_eq_fderiv]
-  -- The identifications `NormedSpace.fromTangentSpace` around `fderiv` are the identity.
+  rw [mfderiv_eq_fderiv']
   exact fderiv_fiberScaling_apply _ _
 
 /-- The time derivative of the fibrewise contraction at `((u, v), s)` is `(0, v)`. -/

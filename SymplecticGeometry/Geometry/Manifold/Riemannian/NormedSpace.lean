@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.EuclideanDist
 public import TauCeti.Geometry.Manifold.Riemannian.Pullback.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # An analytic Riemannian metric on a finite-dimensional normed space
@@ -59,9 +60,10 @@ product of their images under `toEuclidean`. -/
 theorem riemannianMetricToEuclidean_inner (x : E) (v w : TangentSpace 𝓘(ℝ, E) x) :
     (riemannianMetricToEuclidean E).inner x v w = ⟪toEuclidean v, toEuclidean w⟫_ℝ := by
   rw [riemannianMetricToEuclidean_def, ContMDiffRiemannianMetric.pullback_inner,
-    TauCeti.riemannianMetricVectorSpace_inner, ContinuousLinearEquiv.mfderiv_eq]
-  -- `NormedSpace.fromTangentSpace` is the identity of `EuclideanSpace` by definition, and Mathlib
-  -- has no lemma that evaluates it.
+    TauCeti.riemannianMetricVectorSpace_inner, ContinuousLinearEquiv.mfderiv_eq,
+    NormedSpace.fromTangentSpace_apply, NormedSpace.fromTangentSpace_apply]
+  -- The left side applies `toEuclidean` as a map between tangent spaces, which `TangentSpace`
+  -- unfolds to `E` and its Euclidean space; `ContinuousLinearEquiv.coe_coe` does not match it.
   rfl
 
 end SymplecticGeometry
