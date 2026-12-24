@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceInterval
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceInterval.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.IncidenceInterval
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.StaircaseProd
@@ -26,11 +26,12 @@ with those of the strata of the cell, with no sign
 The proof follows that of
 `PLCell.faceOrientationEquiv_faceProdIso_orientationEquiv_symm_orientationProd_tmul`
 for the faces of products of cells. All the maps are combinatorial on functions on finite sets of
-vertices: the transport along `cylinderFaceIntervalIso` pushes vertex sets forward along
-`PLCell.cylinderFaceIntervalVertexEmb`
-(`PLCell.Iso.toFinsetFinsupp_orientationEquiv_apply`), `faceOrientationEquiv`
-along the inclusions of vertices, and `orientationCylinderInterval` is the signed staircase product
-with the edge of `Fin 2`, which commutes with the inclusions of vertices
+vertices: the transport back along `cylinderFaceIntervalIso`, read in `X.cylinder` by
+`faceOrientationEquiv`, pushes vertex sets forward along the inclusion of the vertices of
+`X.face s` into those of `X`, times the identity of `Fin 2`
+(`PLCell.Iso.toFinsetFinsupp_faceOrientationEquiv_orientationEquiv_symm_apply`), and
+`orientationCylinderInterval` is the signed staircase product with the edge of `Fin 2`, which
+commutes with the inclusions of vertices
 (`staircaseProd_mapDomain_map`).
 
 As a corollary, the incidence maps of the cylinder between strata `s × Δ¹` and `t × Δ¹`
@@ -83,27 +84,19 @@ theorem faceOrientationEquiv_cylinderFaceIntervalIso_symm_orientationCylinderInt
               (CylinderIdx.interval_le_interval_iff.mpr t.property))).symm
           ((X.face s).orientationCylinderInterval t z)) =
       X.orientationCylinderInterval t.val (X.faceOrientationEquiv s t z) := by
-  set y := (X.face s).orientationCylinderInterval t z
-  have he := Iso.toFinsetFinsupp_orientationEquiv_apply (cylinderFaceIntervalIso X s)
-    (t := CylinderIdx.interval t)
-    cylinder_e_symm_cylinderFaceIntervalIso_val
-    (fun _ _ ↦ (strictMono_cylinderFaceIntervalVertexEmb X s).strictMonoOn _)
-    (cylinderFaceIntervalIso_idxIso_apply_interval
-      (CylinderIdx.interval_le_interval_iff.mpr t.property))
-    (((cylinderFaceIntervalIso X s).orientationEquiv (t := CylinderIdx.interval t)
-      (cylinderFaceIntervalIso_idxIso_apply_interval
-        (CylinderIdx.interval_le_interval_iff.mpr t.property))).symm y)
-  rw [LinearEquiv.apply_symm_apply, toFinsetFinsupp_orientationCylinderInterval] at he
   have hz := toFinsetFinsupp_faceOrientationEquiv (X := X) (s := s) (t := t) z
   refine Subtype.ext (toFinsetFinsupp_injective
-    ((toFinsetFinsupp_faceOrientationEquiv _).trans (Eq.trans ?_
-      (toFinsetFinsupp_orientationCylinderInterval _ _).symm)))
-  rw [hz, ← Finset.map_refl (s := Finset.univ (α := Fin 2)), ← Finsupp.mapDomain_single,
-    staircaseProd_mapDomain_map strictMono_faceVertexEmb strictMono_id, he,
-    ← Finsupp.mapDomain_comp]
-  refine congrArg (Finsupp.mapDomain · _) (funext fun σ ↦ ?_)
-  rw [Function.comp_apply, Finset.map_map]
-  exact congrArg (Finset.map · σ) (cylinderFaceIntervalVertexEmb_trans_faceVertexEmb X s).symm
+    ((Iso.toFinsetFinsupp_faceOrientationEquiv_orientationEquiv_symm_apply _
+      cylinder_e_symm_cylinderFaceIntervalIso_val (strictMono_cylinderFaceIntervalVertexEmb X s)
+      (cylinderFaceIntervalVertexEmb_trans_faceVertexEmb X s) _ _).trans ?_))
+  rw [toFinsetFinsupp_orientationCylinderInterval, toFinsetFinsupp_orientationCylinderInterval, hz,
+    ← Finset.map_refl (s := Finset.univ (α := Fin 2)), ← Finsupp.mapDomain_single,
+    staircaseProd_mapDomain_map strictMono_faceVertexEmb strictMono_id, Finsupp.mapDomain_single,
+    Finset.map_refl]
+  -- The two sides differ only in how the type of vertices of `(X.face s).cylinder` is written:
+  -- as that type, or as the lexicographic product that it is by definition, as in
+  -- `toFinsetFinsupp_orientationCylinderInterval`.
+  rfl
 
 /-- **The incidence maps of the cylinder between strata `s × Δ¹`, with the target read through
 its face.** For strata `t < s` of a cell `X` with `X.dim s = X.dim t + 1` and an orientation `z`
