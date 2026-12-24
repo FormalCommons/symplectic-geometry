@@ -29,10 +29,7 @@ morphism into `Y` whose indices lie in the range of `ψ` factors through `ψ`
 A morphism of MF-sets can be given by an index and an isomorphism of cells for each index of its
 domain that are compatible with the faces at the strata other than the greatest
 (`SymplecticGeometry.MFSet.homMk`): at the greatest stratum the compatibility holds by the axioms
-of an MF-set (`SymplecticGeometry.MFSet.exists_eq_faceIdx_idxIso_top`, whose proof adapts that of
-`SymplecticGeometry.MFSet.SimplexData.faceRel_top`). This is the general form of
-`SymplecticGeometry.MFSet.simplicialRestrictHomMk`, and its proof follows that of
-`SymplecticGeometry.MFSet.faceRel_simplicialRestrict_of_ne_top`.
+of an MF-set (`SymplecticGeometry.MFSet.exists_eq_faceIdx_idxIso_top`).
 
 ## Main definitions
 
