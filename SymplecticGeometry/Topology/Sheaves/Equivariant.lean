@@ -22,8 +22,8 @@ import Mathlib.Algebra.Category.ModuleCat.Colimits
 import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 import Mathlib.Algebra.Category.ModuleCat.Limits
 import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
-import SymplecticGeometry.Algebra.Category.ModuleCat.Limits
 import SymplecticGeometry.Topology.Sheaves.Presheaf
+import TauCeti.Algebra.Category.ModuleCat.Invariants
 
 /-!
 # Equivariant sheaves, invariant sections of a pushforward, pullbacks, and twists by a line
