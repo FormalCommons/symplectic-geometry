@@ -81,7 +81,7 @@ The points `cylinderPoint` and `spherePoint` are kept as they are by `simp`: the
 them, such as `cylinderCoord_cylinderPoint`, are stated on them, so `coe_cylinderPoint` and
 `coe_spherePoint`, which give their values in the glued curve, are not simp lemmas. The maps into
 the punctured domain of a clutching that restrict a map of glued curves, in
-`Trajectory/Concat.lean` and `Trajectory/AttachTree.lean`, are not points of this kind: their
+`Trajectory/Concat.lean` and `Trajectory/AttachTree/Basic.lean`, are not points of this kind: their
 `coe_*` lemmas are simp lemmas.
 
 ## References

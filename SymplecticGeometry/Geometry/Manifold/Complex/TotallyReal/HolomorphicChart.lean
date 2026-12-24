@@ -84,7 +84,8 @@ theorem MDifferentiableAt.bijective_mfderiv_of_norm_fderiv_comp_sub_lt
     ext1 v
     rw [TauCeti.fderiv_comp_apply_eq_mfderiv hGR hφ]
     simp only [D, T, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
-      ContinuousLinearMap.coe_restrictScalars']
+      ContinuousLinearMap.coe_restrictScalars', NormedSpace.fromTangentSpace_apply,
+      NormedSpace.fromTangentSpace_symm_apply]
     -- the two sides differ by the identifications of the tangent spaces with the model spaces
     exact hG.mfderiv_modelWithCornersSelf_restrictScalars_apply (R := ℝ) _
   have hs : Surjective D :=

@@ -54,9 +54,9 @@ antilinear part for that structure read in the chart, which is continuous in `τ
 (`TauCeti.Floer.isComplexLinear_continuousLinearMapAt_almostComplexInChartAt`,
 `Floer.JHSimplex.contDiffOn_almostComplexInChartAt_J_comp`), applied to the sum `D τ` of the
 readings of the terms. Since `D 0 = 0`, the motion of the structure does not enter
-(`HasFDerivWithinAt.clm_apply_of_eq_zero`). This adapts the proof of
+(`HasFDerivWithinAt.clm_apply_of_eq_zero`). The same lemma gives
 `Floer.ThickenedTrajectory.Variation.sectionDeriv_movingSphereOperator`, where the terms are the
-differences of the moving and the regular terms.
+differences of the moving and the regular terms, with derivative zero.
 
 The mark terms are the case of the constant family `g` at the point of attachment. Off the
 segment of a datum its term vanishes; on it, the reading of the mark term vanishes at `τ = 0`,
