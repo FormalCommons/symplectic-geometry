@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Trivialization
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderChartContinuity
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderRegularDeriv
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.FlowHamiltonianDeriv
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.FlowStructureDeriv
 import SymplecticGeometry.Topology.VectorBundle.Coordinates
@@ -36,9 +37,10 @@ an explicit term:
 * `Floer.ThickenedTrajectory.Variation.sectionLinearization_cylinderOperator_sub`: so the
   linearization (`TauCeti.sectionLinearization` along `γ`, on the unit tangent vector of `ℝ` at
   `0`) of that difference is this term;
-* `Floer.ThickenedTrajectory.Variation.cylinderLinearization_eq_sectionLinearization_add`: where
-  the frozen family is differentiable at `0` in that trivialization,
-  `x.cylinderLinearization w v i z` is its linearization plus this term.
+* `Floer.ThickenedTrajectory.Variation.cylinderLinearization_eq_sectionLinearization_add`: the
+  frozen family is differentiable at `0` in that trivialization
+  (`Variation.differentiableAt_trivializationAt_cylinderOperatorOfTerms_regCylinderTerm`),
+  so `x.cylinderLinearization w v i z` is its linearization plus this term.
 
 ## Proof
 
@@ -255,21 +257,15 @@ theorem sectionLinearization_cylinderOperator_sub (i : Fin (x.domain.length + 1)
 
 /-- **The cylinder linearization is the frozen-structure derivative plus the motion of the
 structure and the Hamiltonian.** Let `v` be a variation of `x`, `i` a cylinder of its domain, `z` a
-point of it and `γ τ = v.u τ (x.domain.cylinderPoint i z)`. If the family
+point of it and `γ τ = v.u τ (x.domain.cylinderPoint i z)`. Then
+`x.cylinderLinearization w v i z` is the linearization along `γ`
+(`TauCeti.sectionLinearization`, on the unit tangent vector of `ℝ` at `0`) of the family
 `τ ↦ x.domain.cylinderOperatorOfTerms σ (v.u τ) x.flowLine i z` of the regular terms of `v.e τ`,
-`v.u τ` and `v.flowLine τ`, whose structure and Hamiltonian are those of `x.flowLine i`, is
-differentiable at `0` in the trivialization of the tangent bundle at `γ 0`, then
-`x.cylinderLinearization w v i z` is its linearization along `γ`
-(`TauCeti.sectionLinearization`, on the unit tangent vector of `ℝ` at `0`) plus
+`v.u τ` and `v.flowLine τ`, whose structure and Hamiltonian are those of `x.flowLine i`, plus
 `v.cylinderStructureTerm w i z`. Both families vanish at `τ = 0`, so both linearizations are
 intrinsic. -/
 theorem cylinderLinearization_eq_sectionLinearization_add (i : Fin (x.domain.length + 1))
-    (z : ℝ × ℝ)
-    (hd : MDifferentiableAt 𝓘(ℝ) 𝓘(ℝ, E) (fun τ ↦ (trivializationAt E (TangentSpace I)
-      (v.u 0 (x.domain.cylinderPoint i z)) ⟨v.u τ (x.domain.cylinderPoint i z),
-        x.domain.cylinderOperatorOfTerms σ (v.u τ) x.flowLine i z fun α ↦
-          x.regCylinderTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ))
-            i z⟩).2) 0) :
+    (z : ℝ × ℝ) :
     x.cylinderLinearization w v i z =
       -- The linearization is typed on the tangent space at the point of `v.u 0`, the term on that
       -- at the point of `x.u`; both are `E`, and the type of the sum is given.
@@ -283,6 +279,8 @@ theorem cylinderLinearization_eq_sectionLinearization_add (i : Fin (x.domain.len
         (v.cylinderStructureTerm w i z) := by
   have hγ : ContinuousAt (fun τ ↦ v.u τ (x.domain.cylinderPoint i z)) 0 :=
     (v.contMDiff_u_apply (x.domain.cylinderPoint i z)).continuous.continuousAt
+  have hd := (v.differentiableAt_trivializationAt_cylinderOperatorOfTerms_regCylinderTerm w i z
+    ).mdifferentiableAt
   have hsub := (v.hasDerivAt_trivializationAt_cylinderOperator_sub w i z).differentiableAt
   rw [cylinderLinearization_def, ← v.sectionLinearization_cylinderOperator_sub w i z]
   -- The moving family is the frozen one plus the difference.

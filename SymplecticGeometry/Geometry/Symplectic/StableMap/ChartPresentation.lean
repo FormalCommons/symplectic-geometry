@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
+import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreIso
 
 /-!
 # Presentations of a marked curve in a chart of curves
@@ -33,8 +34,11 @@ any `TauCeti.NodalGluing.AuxiliaryMarkedCurve` with `n` ordered marks, such as t
   relabelled along the permutation of `φ`, so that its arrow fixes every label.
 * `SymplecticGeometry.CurveChart.Presentation.map`: a presentation of `C` carried to a presentation
   of `C'` along an isomorphism of marked curves `C ≅ C'`.
-* The action of the group `c.Γ` of the chart on presentations (an `SMul` instance): `γ` moves
-  `b` to `γ • b` and follows `φ` by the isomorphism of fibres `c.fibreIso γ b`.
+* The action of the group `c.Γ` of the chart on presentations (a `MulAction` instance): `γ`
+  moves `b` to `γ • b` and follows `φ` by the isomorphism of fibres `c.fibreIso γ b`. The action
+  laws hold because these isomorphisms are the identity for `1` and multiplicative, up to the
+  transport along the laws on the base (`CurveChart.fibreIso_one_comp_eqToHom`,
+  `CurveChart.fibreIso_mul_comp_eqToHom`).
 
 ## Main results
 
@@ -50,6 +54,8 @@ any `TauCeti.NodalGluing.AuxiliaryMarkedCurve` with `n` ordered marks, such as t
   chart lies in the smooth locus exactly off the flag points.
 * `SymplecticGeometry.CurveChart.Presentation.chartPoint_marking_point_inl`: the point of an ordered
   mark is the value at `b` of the section of that mark of the chart.
+* `SymplecticGeometry.CurveChart.Presentation.mfderiv_smul_φ`: the real derivative of `(γ • d).φ`
+  is that of `d.φ` followed by that of `c.fibreIso γ d.b`.
 * `SymplecticGeometry.CurveChart.Presentation.chartPoint_smul`: the points of `γ • d` are the
   images under `γ` of those of `d`.
 * `SymplecticGeometry.CurveChart.Presentation.chartPoint_relabel`: relabelling does not change the
@@ -243,6 +249,19 @@ theorem b_smul (γ : c.Γ) : (γ • d).b = γ • d.b :=
 theorem φ_smul (γ : c.Γ) : (γ • d).φ = d.φ.trans (c.fibreIso γ d.b) :=
   (rfl)
 
+/-- **The differential of the arrow of `γ • d`.** For a presentation `d` of a curve in a chart and
+an element `γ` of the group of the chart, the real derivative of `(γ • d).φ` at `z` is that of
+`d.φ` at `z` followed by the real derivative of `c.fibreIso γ d.b` at `d.φ z`; this is the chain
+rule for `d.φ.trans (c.fibreIso γ d.b)`. -/
+theorem mfderiv_smul_φ (γ : c.Γ) (z : Σ i, C.X i) :
+    mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (γ • d).φ z =
+      ((c.fibreIso γ d.b).toIso.realMFDeriv (d.φ z)).comp (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) d.φ z) := by
+  rw [φ_smul, AuxiliaryIso.mfderiv_trans, Iso.realMFDeriv_def]
+  -- `rfl`: `Iso.realMFDeriv` types its codomain as the tangent space at the component point
+  -- `(e z).2`, while `mfderiv` on the sigma type uses the tangent space at `e z`. Both are `ℂ`,
+  -- so the two sides agree only once `TangentSpace` is unfolded.
+  rfl
+
 /-- The point that `γ • d` assigns to `w` is the image under `γ` of the point that `d` assigns
 to it. -/
 @[simp]
@@ -258,6 +277,29 @@ theorem chartPoint_smul (γ : c.Γ) (w : Σ i, C.X i) : (γ • d).chartPoint w 
   -- The marking of `γ • d` is that of `d` by definition (`marking_smul`), so its point of the
   -- base and its arrow form such a pair.
   exact key ⟨(γ • d).b, (γ • d).φ⟩ (Sigma.ext (d.b_smul γ) (heq_of_eq (d.φ_smul γ)))
+
+/-- **The action of the group of a chart on presentations is a `MulAction`**: the arrows
+`c.fibreIso γ b` are the identity for `γ = 1` and multiplicative, up to the transport along the
+action laws on the base (`CurveChart.fibreIso_one_comp_eqToHom` and
+`CurveChart.fibreIso_mul_comp_eqToHom`). -/
+noncomputable instance : MulAction c.Γ (c.Presentation C) where
+  one_smul d := by
+    refine Presentation.ext (d.marking_smul 1) ((d.b_smul 1).trans (one_smul _ _)) ?_
+    rw [φ_smul]
+    refine HEq.trans (AuxiliaryMarkedCurve.trans_eqToHom_heq
+      (congrArg c.fibre (one_smul c.Γ d.b)) _).symm (heq_of_eq ?_)
+    rw [AuxiliaryIso.trans_assoc, ← AuxiliaryMarkedCurve.comp_def, c.fibreIso_one_comp_eqToHom,
+      AuxiliaryMarkedCurve.id_def, AuxiliaryIso.trans_refl]
+  mul_smul γ δ d := by
+    refine Presentation.ext rfl ((d.b_smul _).trans (mul_smul _ _ _)) ?_
+    rw [φ_smul, φ_smul, φ_smul]
+    refine HEq.trans (AuxiliaryMarkedCurve.trans_eqToHom_heq
+      (congrArg c.fibre (mul_smul γ δ d.b)) _).symm (heq_of_eq ?_)
+    rw [AuxiliaryIso.trans_assoc, ← AuxiliaryMarkedCurve.comp_def, c.fibreIso_mul_comp_eqToHom,
+      AuxiliaryMarkedCurve.comp_def, AuxiliaryIso.trans_assoc]
+    -- `(δ • d).b` is `δ • d.b` (`b_smul`), which cannot be rewritten under `fibreIso γ`, whose
+    -- type depends on it.
+    rfl
 
 /-! ### Carrying a presentation along an isomorphism of curves -/
 

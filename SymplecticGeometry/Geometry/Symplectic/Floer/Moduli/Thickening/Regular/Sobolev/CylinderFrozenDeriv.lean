@@ -5,11 +5,15 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Operator
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Perturbation
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Basic
+import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderFrozenTerm
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.FlowHamiltonianDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.LinearMap
+import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongCurve.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 
 /-!
@@ -43,6 +47,21 @@ variation of `x` is a covariant one, which depends on the connection. This file 
 This is the part of the comparison of the thickened linearization on a cylinder with Tau Ceti's
 `TauCeti.SmoothTwoForm.floerLinearization` that comes from the perturbation terms of the data.
 
+The file also shows that the frozen cylinder operator is differentiable along a variation, the
+cylinder counterpart of `differentiableAt_sectionInChart_sphereFrozen`
+(`Sobolev/SphereFrozenDeriv.lean`):
+
+* `Variation.differentiableAt_trivializationAt_cylinderOperatorOfTerms_cylinderPerturbation`:
+  the operator `TrajectoryDomain.cylinderOperatorOfTerms` of `v.u τ` with the perturbation terms
+  of `v.e τ`, for the structure and the Hamiltonian of `x.flowLine i`, read in the trivialization
+  of the tangent bundle at `v.u 0` of the point, is differentiable at `τ = 0`. Its Floer part is
+  `C¹` in `τ` by `Variation.contMDiff_curveVelocity_cylinder` (`Regular/Variation.lean`), by
+  `Floer.ThickenedTrajectory.Variation.contMDiff_hamiltonianVectorField_flowLine` and by
+  `ContMDiffAt.clm_bundle_apply`; its perturbation part is the linear family
+  `x.cylinderFrozenField i z` applied to `v.e τ`, differentiable by
+  `HasDerivAt.linearMap_apply`. Inside the base set the reading is linear (Tau Ceti's
+  `TauCeti.Manifold.sectionCoord`), so the reading of the sum is differentiable.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -52,7 +71,7 @@ This is the part of the comparison of the thickened linearization on a cylinder 
 
 public noncomputable section
 
-open AlgebraicTopology HomotopyGroup Bundle TauCeti
+open AlgebraicTopology HomotopyGroup Bundle TauCeti TauCeti.Manifold Filter
 open scoped Manifold
 
 namespace SymplecticGeometry
@@ -79,23 +98,17 @@ trajectory `x`, at the point with coordinates `z`, with `J_x` the structure of `
 `z.1`: for vectors `e` of the obstruction spaces of the data, the vector field on `M` whose value
 at `y` is `P (1, 0) + J_x y (P (0, 1))`, where `P` is the sum over the data `α` of the
 perturbation terms `ThickeningDatum.cylinderPerturbation` of `e α` at the constant map with value
-`y` (`cylinderFrozenField_apply`). It is linear in `e`. -/
-def cylinderFrozenField : (∀ α : A, α.val.2.E) →ₗ[ℝ] ∀ y : M, TangentSpace I y where
-  toFun e y :=
-    (∑ α : A, α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) (e α) (x.φ α)
-        (fun _ ↦ y) i z) (1, 0) +
-      (σ.J ((x.flowLine i).curve z.1)).toEndomorphism y
-        ((∑ α : A, α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) (e α)
-          (x.φ α) (fun _ ↦ y) i z) (0, 1))
-  map_add' e e' := by
-    funext y
-    simp only [Pi.add_apply, ThickeningDatum.cylinderPerturbation_add, Finset.sum_add_distrib,
-      LinearMap.add_apply, map_add]
-    abel
-  map_smul' c e := by
-    funext y
-    simp only [Pi.smul_apply, ThickeningDatum.cylinderPerturbation_smul, ← Finset.smul_sum,
-      LinearMap.smul_apply, map_smul, smul_add, RingHom.id_apply]
+`y` (`cylinderFrozenField_apply`). It is linear in `e`: at each `y` it is built from the linear
+maps `ThickeningDatum.cylinderPerturbationLinearMap` of the data, composed with the projections
+to their obstruction spaces, summed, and evaluated at `(1, 0)` and at `(0, 1)`. -/
+def cylinderFrozenField : (∀ α : A, α.val.2.E) →ₗ[ℝ] ∀ y : M, TangentSpace I y :=
+  LinearMap.pi fun y ↦
+    let P : (∀ α : A, α.val.2.E) →ₗ[ℝ] (ℝ × ℝ) →ₗ[ℝ] TangentSpace I y :=
+      ∑ α : A, α.val.2.cylinderPerturbationLinearMap (x.start_lt_stop α) (x.marking α) (x.φ α)
+        (fun _ ↦ y) i z ∘ₗ LinearMap.proj α
+    LinearMap.applyₗ (1, 0) ∘ₗ P +
+      ((σ.J ((x.flowLine i).curve z.1)).toEndomorphism y).toLinearMap ∘ₗ
+        LinearMap.applyₗ (0, 1) ∘ₗ P
 
 /-- The value of the frozen perturbation field on a cylinder at a point `y` of `M`. -/
 @[simp]
@@ -105,8 +118,8 @@ theorem cylinderFrozenField_apply (e : ∀ α : A, α.val.2.E) (y : M) :
           (fun _ ↦ y) i z) (1, 0) +
         (σ.J ((x.flowLine i).curve z.1)).toEndomorphism y
           ((∑ α : A, α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) (e α)
-            (x.φ α) (fun _ ↦ y) i z) (0, 1)) :=
-  (rfl)
+            (x.φ α) (fun _ ↦ y) i z) (0, 1)) := by
+  simp [cylinderFrozenField]
 
 /-- **The frozen perturbation field on a cylinder is smooth**, as a section of the tangent
 bundle of `M`. -/
@@ -180,6 +193,76 @@ theorem alongCurve_cylinderFrozen_variation (i : Fin (x.domain.length + 1)) (z :
     ((v.contMDiff_u_apply (x.domain.cylinderPoint i z) 0).mdifferentiableAt (by simp))
     ((v.contDiff_e.differentiable (by simp)) 0), cylinderFrozenDeriv_def,
     Variation.cylinderVariation_apply, v.e_zero, v.u_zero]
+
+namespace Variation
+
+/-- **Differentiability of the cylinder operator with the perturbation terms at a frozen
+structure.** Let `v` be a variation of `x`, `i` a cylinder of its domain, `z` a point of it and
+`γ τ = v.u τ (x.domain.cylinderPoint i z)`. The fibre coordinate, in the trivialization of the
+tangent bundle of `M` at `γ 0`, of the operator
+`x.domain.cylinderOperatorOfTerms σ (v.u τ) x.flowLine i z` of the perturbation terms
+`ThickeningDatum.cylinderPerturbation` of the vectors `v.e τ α` at the map `v.u τ` is
+differentiable at `τ = 0`. The structure and the Hamiltonian are those of the flow line
+`x.flowLine i`, for every `τ`. This is the cylinder counterpart of
+`differentiableAt_sectionInChart_sphereFrozen`. -/
+theorem differentiableAt_trivializationAt_cylinderOperatorOfTerms_cylinderPerturbation
+    (v : x.Variation) (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
+    DifferentiableAt ℝ (fun τ ↦ (trivializationAt E (TangentSpace I)
+      (v.u 0 (x.domain.cylinderPoint i z)) ⟨v.u τ (x.domain.cylinderPoint i z),
+        x.domain.cylinderOperatorOfTerms σ (v.u τ) x.flowLine i z fun α : A ↦
+          α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) (v.e τ α) (x.φ α)
+            (v.u τ) i z⟩).2) 0 := by
+  set γ : ℝ → M := fun τ ↦ v.u τ (x.domain.cylinderPoint i z)
+  have hγs : ContMDiff 𝓘(ℝ) I (⊤ : ℕ∞) γ := v.contMDiff_u_apply _
+  have hγ : MDifferentiableAt 𝓘(ℝ) I γ 0 := hγs.mdifferentiableAt (by simp)
+  set e := trivializationAt E (TangentSpace I) (γ 0)
+  have hx : γ 0 ∈ e.baseSet := FiberBundle.mem_baseSet_trivializationAt' _
+  set J := σ.J ((x.flowLine i).curve z.1)
+  -- The velocities of `v.u τ` at `z` in the two coordinates of the cylinder.
+  have hS := v.contMDiff_curveVelocity_cylinder i (φ := fun s ↦ (s, z.2))
+    (contDiff_id.prodMk contDiff_const) z.1 0
+  have hT := v.contMDiff_curveVelocity_cylinder i (φ := fun t ↦ (z.1, t))
+    (contDiff_const.prodMk contDiff_id) z.2 0
+  -- The Hamiltonian vector field of the flow line of `x` along `γ`.
+  have hX : ContMDiffAt 𝓘(ℝ) I.tangent (⊤ : ℕ∞) (fun τ ↦ TotalSpace.mk' E (γ τ)
+      (ω.hamiltonianVectorField (σ.flowLineHamiltonian (x.flowLine i) z) (γ τ))) 0 := by
+    rw [← v.flowLine_zero]
+    exact ((v.contMDiff_hamiltonianVectorField_flowLine i z.1 z.2).comp
+      (contMDiff_const.prodMk hγs)).contMDiffAt
+  -- The Floer operator for the frozen structure and Hamiltonian.
+  have hJ : ContMDiffAt 𝓘(ℝ) I.tangent 1 (fun τ ↦ TotalSpace.mk' E (γ τ)
+      (J.toEndomorphism (γ τ)
+        (curveVelocity I (fun t ↦ v.u τ (x.domain.cylinderPoint i (z.1, t))) z.2 -
+          ω.hamiltonianVectorField (σ.flowLineHamiltonian (x.flowLine i) z) (γ τ)))) 0 :=
+    (((J.toEndomorphism.contMDiff (γ 0)).of_le (by simp)).comp 0
+      ((hγs 0).of_le (by simp))).clm_bundle_apply ((hT.of_le (by simp)).sub_sectionAlong
+        (hX.of_le (by simp)))
+  have hF₀ := differentiableAt_sectionCoord (x := γ 0) _ _
+    (((hS.of_le (by simp)).add_sectionAlong hJ).mdifferentiableAt (by simp)) hx
+  -- The frozen perturbation field of `v.e τ` along `γ`: a family of linear maps of the vectors,
+  -- differentiable on each vector, applied to the differentiable curve `v.e`.
+  set F := x.cylinderFrozenField i z
+  set L : ℝ → (∀ α : A, α.val.2.E) →ₗ[ℝ] E := fun τ ↦
+    (LinearMap.proj τ ∘ₗ LinearMap.proj (γ 0)) ∘ₗ sectionCoord ℝ (F := E) γ ∘ₗ
+      LinearMap.pi fun r ↦ LinearMap.proj (γ r) ∘ₗ F
+  have hP : DifferentiableAt ℝ (fun τ ↦ L τ (v.e τ)) 0 :=
+    (HasDerivAt.linearMap_apply (fun f ↦ (differentiableAt_sectionCoord _ _
+      ((x.mdifferentiableAt_cylinderFrozenField i z f (γ 0)).comp 0 hγ) hx).hasDerivAt)
+      ((v.contDiff_e.differentiable (by simp)) 0).hasDerivAt).differentiableAt
+  refine (hF₀.add hP).congr_of_eventuallyEq ?_
+  filter_upwards [hγ.continuousAt.preimage_mem_nhds (e.open_baseSet.mem_nhds hx)] with τ hτ
+  have hτ' : γ τ ∈ e.baseSet := hτ
+  simp only [Pi.add_apply, sectionCoord_apply, L, LinearMap.comp_apply, LinearMap.pi_apply,
+    LinearMap.proj_apply]
+  -- Inside the base set, the fibre coordinate is the linear reading at `γ τ`.
+  rw [← e.continuousLinearMapAt_apply_of_mem ℝ hτ', ← map_add]
+  congr 1
+  simp only [TrajectoryDomain.cylinderOperatorOfTerms_def, SmoothTwoForm.floerOperator_def,
+    SmoothTwoForm.hamiltonianVectorField_const, F, cylinderFrozenField_apply,
+    ThickeningDatum.cylinderPerturbation_eq_const _ _ _ _ (v.u τ), Pi.zero_apply, sub_zero, γ]
+  abel
+
+end Variation
 
 end ThickenedTrajectory
 
