@@ -172,6 +172,10 @@ theorem boundaryι_iso (s : (boundary C).ι) : (boundaryι C).iso s = 𝟙 (C.fa
 theorem boundaryι_injective : Function.Injective (boundaryι C).map :=
   restrictι_injective _ _ _
 
+/-- The boundary of a cell with a single stratum has no index, since its only stratum is `⊤`. -/
+instance isEmpty_boundary_ι [Subsingleton C.Idx] : IsEmpty (boundary C).ι :=
+  ⟨fun s => s.property (Subsingleton.elim _ _)⟩
+
 /-- The greatest stratum of a cell is not an index of its boundary. -/
 theorem top_notMem_range_boundaryι : (⊤ : C.Idx) ∉ Set.range (boundaryι C).map := by
   rintro ⟨s, hs⟩

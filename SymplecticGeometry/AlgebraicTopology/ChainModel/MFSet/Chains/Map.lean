@@ -38,6 +38,9 @@ taking faces, so it induces a map of complexes. Over `R` this gives the functor
   `SymplecticGeometry.MFSet.chainsMap_comp`: the map of chains over `R` sends the summand of a
   generator to that of its image, and is functorial; on elements, see
   `SymplecticGeometry.MFSet.chainsMap_f_chainsLof_apply`.
+* `SymplecticGeometry.MFSet.chainsMap_hom_inv_id`, `SymplecticGeometry.MFSet.chainsMap_inv_hom_id`:
+  the maps of chains over `R` induced by an isomorphism of spaces and by its inverse compose to the
+  identity, so that `simp` proves this of `chainsFunctor` as well as its functoriality.
 
 ## References
 
@@ -68,10 +71,10 @@ variable {X' X'' : Type*} [TopologicalSpace X'] [TopologicalSpace X'']
 /-- The **image of a generator** under a continuous map `f : X → X'`: the generator of the same
 degree with the same index, whose map is that of the generator followed by `f`.
 
-It is reducible so that the summand of the image, the orientation module of the cell of its
-index, is seen as the summand of the generator wherever that summand is the type of an
-argument. -/
-@[expose, reducible]
+It is `implicit_reducible`, so that the summand of the image, the orientation module of the cell
+of its index, is seen as the summand of the generator wherever that summand is the type of an
+argument, while `simp` does not unfold it. -/
+@[expose, implicit_reducible]
 def postcomp {n : ℕ} (f : C(X, X')) (g : Y.Generator X n) : Y.Generator X' n where
   idx := g.idx
   dim_top := g.dim_top
@@ -80,26 +83,28 @@ def postcomp {n : ℕ} (f : C(X, X')) (g : Y.Generator X n) : Y.Generator X' n w
 /-- The image of a generator under a continuous map has the index of the generator. -/
 @[simp]
 theorem postcomp_idx {n : ℕ} (f : C(X, X')) (g : Y.Generator X n) : (g.postcomp f).idx = g.idx :=
-  (rfl)
+  rfl
 
 /-- The map of the image of a generator under `f` is the map of the generator followed by `f`. -/
 @[simp]
 theorem postcomp_map {n : ℕ} (f : C(X, X')) (g : Y.Generator X n) :
     (g.postcomp f).map = f.comp g.map :=
-  (rfl)
+  rfl
 
 /-- The image of a generator under the identity is the generator. -/
 @[simp]
 theorem postcomp_id {n : ℕ} (g : Y.Generator X n) : g.postcomp (ContinuousMap.id X) = g :=
-  (rfl)
+  rfl
 
-/-- The image of a generator under a composite is the image of its image. -/
-theorem postcomp_comp {n : ℕ} (f : C(X, X')) (f' : C(X', X'')) (g : Y.Generator X n) :
-    g.postcomp (f'.comp f) = (g.postcomp f).postcomp f' :=
-  (rfl)
+/-- The image under `f'` of the image under `f` of a generator is its image under `f'.comp f`. -/
+@[simp]
+theorem postcomp_postcomp {n : ℕ} (f : C(X, X')) (f' : C(X', X'')) (g : Y.Generator X n) :
+    (g.postcomp f).postcomp f' = g.postcomp (f'.comp f) :=
+  rfl
 
 /-- The face at a stratum of the image of a generator under a continuous map is the image of its
 face at that stratum. -/
+@[simp]
 theorem faceAt_postcomp {m n : ℕ} (f : C(X, X')) (g : Y.Generator X m)
     (t : (Y.cell g.idx).Idx) (ht : (Y.cell g.idx).dim t = n) :
     (g.postcomp f).faceAt t ht = (g.faceAt t ht).postcomp f :=
@@ -107,6 +112,7 @@ theorem faceAt_postcomp {m n : ℕ} (f : C(X, X')) (g : Y.Generator X m)
 
 /-- The face at a stratum of codimension one of the image of a generator under a continuous map
 is the image of its face at that stratum. -/
+@[simp]
 theorem face_postcomp {n : ℕ} (f : C(X, X')) (g : Y.Generator X (n + 1))
     (s : (Y.cell g.idx).Idx) (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) :
     (g.postcomp f).face s hs = (g.face s hs).postcomp f :=
@@ -166,6 +172,9 @@ theorem intDifferential_comp_intChainsMap (f : C(X, X')) (n : ℕ) :
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
     intChainsMap_intChainsLof]
   refine (intDifferential_intChainsLof (g.postcomp f) z).trans ?_
+  -- Instance search does not unfold `postcomp`, so the strata of the image need their own.
+  let := Fintype.ofFinite {s : (Y.cell (g.postcomp f).idx).Idx //
+    (Y.cell (g.postcomp f).idx).dim ⊤ = (Y.cell (g.postcomp f).idx).dim s + 1}
   rw [intDifferential_intChainsLof, finsum_eq_sum_of_fintype, finsum_eq_sum_of_fintype, map_sum]
   -- The faces of the image of `g` are the images of the faces of `g` (`face_postcomp`), with the
   -- same coefficients, since the image has the index of `g`.
@@ -277,11 +286,28 @@ theorem chainsMap_id : chainsMap (Y := Y) R (ContinuousMap.id X) = 𝟙 _ := by
 
 variable (R) in
 /-- The map of chains over `R` induced by a composite is the composite of the maps of chains. -/
+@[simp, reassoc]
 theorem chainsMap_comp (f : C(X, X')) (f' : C(X', X'')) :
     chainsMap (Y := Y) R (f'.comp f) = chainsMap R f ≫ chainsMap R f' := by
   rw [chainsMap_def, intChainComplexMap_comp, CategoryTheory.Functor.map_comp]
   -- The chains over `R` are by definition (`chains_def`) the image of the chains over `ℤ`.
   rfl
+
+variable (R) in
+/-- For an isomorphism `e : X₁ ≅ X₂` of topological spaces, the map of chains over `R` induced by
+`e` followed by the one induced by its inverse is the identity. -/
+@[reassoc (attr := simp)]
+theorem chainsMap_hom_inv_id {X₁ X₂ : TopCat.{v}} (e : X₁ ≅ X₂) :
+    chainsMap (Y := Y) R e.hom.hom ≫ chainsMap R e.inv.hom = 𝟙 _ := by
+  rw [← chainsMap_comp, ← TopCat.hom_comp, e.hom_inv_id, TopCat.hom_id, chainsMap_id]
+
+variable (R) in
+/-- For an isomorphism `e : X₁ ≅ X₂` of topological spaces, the map of chains over `R` induced by
+the inverse of `e` followed by the one induced by `e` is the identity. -/
+@[reassoc (attr := simp)]
+theorem chainsMap_inv_hom_id {X₁ X₂ : TopCat.{v}} (e : X₁ ≅ X₂) :
+    chainsMap (Y := Y) R e.inv.hom ≫ chainsMap R e.hom.hom = 𝟙 _ :=
+  chainsMap_hom_inv_id R e.symm
 
 variable (Y R) in
 /-- The **chains over `R` of an MF-set `Y`, as a functor of the space**: it sends a space `X` to
