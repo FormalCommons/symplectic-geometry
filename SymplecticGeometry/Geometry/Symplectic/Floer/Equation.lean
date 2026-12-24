@@ -29,9 +29,6 @@ structures on `M` parametrized by the domain.
 * `TauCeti.SmoothTwoForm.integrableOn_univ_prod_Ioo_floerEnergyDensity_of_periodic`: for data and
   a map of period one in `t`, the Floer energy density is integrable over every strip
   `ℝ × (a - 1, a + 1)` once it is integrable over `ℝ × [0, 1)`.
-* `Metric.ball_subset_univ_prod_Ioo_sub_add`: a ball of radius `r` about `z` in `α × ℝ` lies in
-  the strip `α × (z.2 - r, z.2 + r)`. So a disc of radius at most one about `z` lies in the strip
-  of height two about `z.2`, where the previous result gives integrability.
 * `TauCeti.SmoothTwoForm.eqOn_floerEnergyDensity_of_eqOn`,
   `TauCeti.SmoothTwoForm.integrableOn_floerEnergyDensity_of_eqOn`: two maps that agree on an open
   set have there the same Floer energy density, and so the same integrability for any measure.
@@ -52,10 +49,7 @@ into complex linearity of the perturbed derivative.
 The integrability over the strip of height two combines Tau Ceti's
 `TauCeti.SmoothTwoForm.floerEnergyDensity_add_one_of_periodic`, which makes the density periodic,
 with `TauCeti.integrableOn_prod_Ico_iff_of_periodic`, which moves integrability to the band
-`ℝ × [a, a + 1)`, and `TauCeti.integrableOn_prod_Ico_sub_add_of_periodic`. The inclusion of a
-ball in a strip is the open-interval form of the private lemma
-`TauCeti.ball_subset_univ_prod_Ico_sub_add` of Tau Ceti's
-`TauCeti/MeasureTheory/Integral/Bochner/PeriodicStrip.lean`, proved in the same way.
+`ℝ × [a, a + 1)`, and `TauCeti.integrableOn_prod_Ico_sub_add_of_periodic`.
 
 The first result is Tau Ceti's `TauCeti.SmoothTwoForm.floerOperator_eq_zero_iff` with the
 structures given by their endomorphisms. The two families of endomorphisms agree only after
@@ -180,13 +174,5 @@ theorem floerOperator_comp_add_right (ω : SmoothTwoForm I M)
 end SmoothTwoForm
 
 end TauCeti
-
-/-- A ball of radius `r` about a point `z` of `α × ℝ` lies in the strip `α × (z.2 - r, z.2 + r)`,
-for the sup distance of the product. -/
-theorem Metric.ball_subset_univ_prod_Ioo_sub_add {α : Type*} [PseudoMetricSpace α] (z : α × ℝ)
-    (r : ℝ) : Metric.ball z r ⊆ Set.univ ×ˢ Set.Ioo (z.2 - r) (z.2 + r) := by
-  obtain ⟨x, a⟩ := z
-  rw [← ball_prod_same, Real.ball_eq_Ioo]
-  exact Set.prod_mono (Set.subset_univ _) subset_rfl
 
 end

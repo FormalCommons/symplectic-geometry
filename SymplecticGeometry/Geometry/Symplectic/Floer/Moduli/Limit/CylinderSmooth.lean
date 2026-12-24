@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.RemovableSingula
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 import SymplecticGeometry.Topology.Algebra.Order.Floor
+import SymplecticGeometry.Topology.MetricSpace.Pseudo.Constructions
 import TauCeti.Geometry.Symplectic.Floer.Chart
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Germ
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Translation
