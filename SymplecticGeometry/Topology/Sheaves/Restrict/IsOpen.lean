@@ -82,7 +82,7 @@ lemma sheafRestrictPushforwardIso_hom_hom_app (G : (TopCat.of s).Sheaf A)
     (hs.sheafRestrictPushforwardIso G).hom.hom.app (op V) =
       eqToHom (Opens.sheafRestrict_obj_obj_obj' ⟨s, hs⟩ _ V) ≫
         eqToHom (TopCat.Sheaf.pushforward_obj_obj_obj (TopCat.ofHom (ContinuousMap.subtypeVal s))
-          G ((Opens.isOpenEmbedding_ofHomVal ⟨s, hs⟩).isOpenMap.functor.obj V)) ≫
+          G (hs.isOpenEmbedding_subtypeVal.isOpenMap.functor.obj V)) ≫
         G.obj.map (eqToHom (Opens.map_functor_eq' (TopCat.ofHom (ContinuousMap.subtypeVal s))
           hs.isOpenEmbedding_subtypeVal V).symm).op :=
   Opens.sheafRestrictPushforwardIso_hom_hom_app ⟨s, hs⟩ G V
@@ -98,7 +98,7 @@ lemma sheafRestrictPushforwardIso_inv_hom_app (G : (TopCat.of s).Sheaf A)
       G.obj.map (eqToHom (Opens.map_functor_eq' (TopCat.ofHom (ContinuousMap.subtypeVal s))
           hs.isOpenEmbedding_subtypeVal V)).op ≫
         eqToHom (TopCat.Sheaf.pushforward_obj_obj_obj (TopCat.ofHom (ContinuousMap.subtypeVal s))
-          G ((Opens.isOpenEmbedding_ofHomVal ⟨s, hs⟩).isOpenMap.functor.obj V)).symm ≫
+          G (hs.isOpenEmbedding_subtypeVal.isOpenMap.functor.obj V)).symm ≫
         eqToHom (Opens.sheafRestrict_obj_obj_obj' ⟨s, hs⟩ _ V).symm :=
   Opens.sheafRestrictPushforwardIso_inv_hom_app ⟨s, hs⟩ G V
 
