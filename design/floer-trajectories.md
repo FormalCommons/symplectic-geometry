@@ -1160,8 +1160,8 @@ instead takes the `sectionCoord` derivative of the whole left side of
 `cylinderOperatorOfTerms_eq_zero`, which is zero at `x`; the derivative of a
 section at a zero needs no connection, so this operator is intrinsic.
 How it relates to Tau Ceti's `floerLinearization` (that operator plus
-terms of order zero, from `floerLinearization_sub_floerLinearization`,
-the derivative of the perturbation in `u` and the direction of `ℓ`) is
+terms of order zero, from the derivative of the perturbation in `u` and
+the direction of `ℓ`) is
 in *The comparison with weighted Sobolev spaces*, below.
 
 - **Variations.** `Floer.ThickenedTrajectory.Variation x`
@@ -1175,13 +1175,13 @@ in *The comparison with weighted Sobolev spaces*, below.
     breaking punctures and the marks $x^\pm$ are not in `punctured`;
     nothing is matched there, since the orbits at the ends stay fixed.
   - `e : ℝ → ∀ α : A, α.val.2.E`, smooth, with `e 0 = x.e`.
-  - `c : ℝ → Fin (x.domain.length + 1) → Fin n → ℝ`, smooth, with
-    `c 0 i` the point at time `0` of `x.flowLine i`
-    (`SimplexFlowLine.equivOrderPolytope`) and each `c τ i` a point of
+  - `χ : ℝ → Fin (x.domain.length + 1) → Fin n → ℝ`, smooth, with
+    `χ 0 i` the point at time `0` of `x.flowLine i`
+    (`SimplexFlowLine.equivOrderPolytope`) and each `χ τ i` a point of
     the simplex with the same start and end vertex; the flow lines of
-    the family are `SimplexFlowLine.through (c τ i) _`. A line is its
+    the family are `SimplexFlowLine.through (χ τ i) _`. A line is its
     point at time `0`, and the points with given vertices are those
-    whose coordinates equal to `0` and to `1` are the same, so `c τ i`
+    whose coordinates equal to `0` and to `1` are the same, so `χ τ i`
     moves in an open subset of a face, and the breaking and the orbits
     stay. A constant line, and every line for `n = 0`, does not move.
   - Decay: on each cylinder the variation of `u`,
@@ -1191,7 +1191,7 @@ in *The comparison with weighted Sobolev spaces*, below.
     since `M` is, along `Filter.comap (fun z ↦ |z.1|) atTop`. No metric is
     chosen.
 
-  The smoothness in `(τ, s)` of `(SimplexFlowLine.through (c τ i) _).curve s`
+  The smoothness in `(τ, s)` of `(SimplexFlowLine.through (χ τ i) _).curve s`
   is `contDiffOn_simplexFlow_comp`, and that of `σ.J` and
   `σ.flowLineHamiltonian` along it is
   `JHSimplex.contDiffOn_almostComplexInChartAt_uncurry_cylinderJ` and
@@ -1206,14 +1206,14 @@ in *The comparison with weighted Sobolev spaces*, below.
     `x.u (x.domain.cylinderPoint i z)`: the derivative at `τ = 0`, read
     through Tau Ceti's `sectionCoord` at that point, of the left side of
     `cylinderOperatorOfTerms_eq_zero` for the map `u τ`, the flow line
-    `SimplexFlowLine.through (c τ i) _` and the vectors `e τ`, with the
+    `SimplexFlowLine.through (χ τ i) _` and the vectors `e τ`, with the
     terms `x.regCylinderTerm w α` of *Moving marks* below in place of
     `cylinderPerturbation`;
   - `x.sphereLinearization w v hv z`, the derivative
     (`StableMap.sectionDeriv`, for the sphere components with
     `C := fun _ ↦ OnePoint ℂ`) of the left side of
     `sphereOperatorOfTerms_eq_zero`, whose structure is that of the
-    flow line `SimplexFlowLine.through (c τ (attachedIndex v)) _` at the
+    flow line `SimplexFlowLine.through (χ τ (attachedIndex v)) _` at the
     attachment point and so moves with `τ`, with the terms
     `x.regSphereTerm w α` in place of `spherePerturbation`.
 
@@ -1299,7 +1299,7 @@ in *The comparison with weighted Sobolev spaces*, below.
   Sobolev spaces. The two conditions agree: a weighted preimage of a
   smooth section of compact support is smooth by elliptic regularity and
   decays; conversely, a variation that tends to zero and whose image
-  decays exponentially (the directions `ė` and `ċ` give such images,
+  decays exponentially (the directions `ė` and `χ̇` give such images,
   since the flow lines and `∂ₜu - X_H(u)` converge exponentially) is in
   the weighted space, so the weighted range, which is closed, contains a
   dense subspace. The proof needs Tau Ceti's theory read along `u` in
@@ -1327,7 +1327,7 @@ in *The comparison with weighted Sobolev spaces*, below.
     isomorphism keeps `b α`, so the same unfoldings serve both ends; it
     is a translation on each cylinder, with the flow line translated
     (`PreTrajectory.Iso.cylinderShift_vadd_flowLine`, and
-    `simplexFlow` for the point `c τ i`), and a Möbius map on each
+    `simplexFlow` for the point `χ τ i`), and a Möbius map on each
     sphere, so composing with it carries variations to variations, the
     decay included, and the two linearizations to each other;
   - `mk_mem_regLocus_iff`, and `mem_regLocus_iff_forall`: when every
@@ -1461,12 +1461,12 @@ solutions of the linear equation.
   decay rates of the terms of finite rank, those of the pulled-back
   perturbations and of the simplex flow (`IsAdmissibleWeight`, below).
 - **The parameters.** The directions of the flow lines are the vectors
-  `ċ i : Fin n → ℝ` that keep the coordinates of `x.flowLine i 0` equal
+  `χ̇ i : Fin n → ℝ` that keep the coordinates of `x.flowLine i 0` equal
   to `0` and to `1` (the face of `Variation.χ`), and the directions of
   the vectors are `ė : ∀ α : A, α.val.2.E`; both are finite-dimensional.
   The domain is the closed subspace, of finite codimension, of
   $\prod_i$ `W1p F p` $\times\prod_a$ `SobolevSection (𝒜 a) volume p 1`
-  $\times$ (directions `ċ`) $\times$ (directions `ė`) of the elements whose
+  $\times$ (directions `χ̇`) $\times$ (directions `ė`) of the elements whose
   sections agree at the nodes, the value on a cylinder at the point of
   attachment `z₀` being `Φ z₀ (exp (-κ z₀.1) • continuousValue ζ z₀)`.
 - **The comparison with Tau Ceti's linearization** is one lemma on the
@@ -1478,14 +1478,16 @@ solutions of the linear equation.
 **Files**, all in `Thickening/Regular/Sobolev/`:
 
 - `Comparison.lean`. For a torsion-free connection `cov` on `M`:
-  - `x.cylinderZeroOrder w cov i z : E →L[ℝ] E`: the sum of
-    `cov.difference` applied to the Floer operator of `x.u` on the cylinder,
-    which is minus the sum of the regular terms
-    (`cylinderOperatorOfTerms_regCylinderTerm_eq_zero`), and of the covariant derivative
-    in the target point of those terms, the structure applied to the
-    second one included;
-  - `x.cylinderFiniteTerm w i z`, a linear map from the vectors at the
-    extra marks, the directions `ċ` and the directions `ė` to `E`: the
+  - the term of order zero is `x.cylinderFrozenDeriv i z cov`
+    (`Sobolev/CylinderFrozenDeriv.lean`), the covariant derivative in the
+    target point of the frozen perturbation terms, the structure applied to
+    the second one included; the mark terms vanish at `x`, and no term in
+    `cov.difference` is needed;
+  - `x.cylinderFiniteTerm w i z`, a continuous linear map
+    `((x.extraMarks → E) × (Fin _ → Fin n → ℝ)) × (∀ α : A, α.val.2.E) →L[ℝ] E`
+    from the vectors at the extra marks, the directions `χ̇` and the directions
+    `ė` to the tangent space at `x.u (cylinderPoint i z)`, with the tangent
+    spaces read as `E`, so that it has an operator norm: the
     derivative of `x.cylinderOperator w` at fixed `x.u` along
     `(c, e)`, which is a plain derivative since the base point does not
     move, through the structure and the Hamiltonian of the flow line
@@ -1496,13 +1498,12 @@ solutions of the linear equation.
     variation `v`, `x.cylinderLinearization w v i z` is Tau Ceti's
     `ω.floerLinearization cov` for the structure and the Hamiltonian of
     `x.flowLine i`, applied to `v.cylinderVariation i` at `z`, plus
-    `x.cylinderZeroOrder w cov i z (v.cylinderVariation i z)` plus
+    `x.cylinderFrozenDeriv i z cov (v.cylinderVariation i z)` plus
     `x.cylinderFiniteTerm w i z` of the variation at the extra marks,
-    `deriv v.χ 0 i` and `deriv v.e 0`. It is built on
-    `TauCeti.SmoothTwoForm.floerLinearization_sub_floerLinearization`,
-    since the Floer operator of `x.u` does not vanish, and its
-    estimate in a chart is
-    `TauCeti.SymplecticForm.norm_floerLinearization_sub_floerLinearization_le`;
+    `deriv v.χ 0` and `deriv v.e 0`. The Floer operator plus the frozen
+    perturbation terms vanishes at `x`, so its linearization is its
+    covariant derivative, which `TauCeti.SmoothTwoForm.alongCurve_floerOperator`
+    splits;
   - `x.exists_norm_cylinderFiniteTerm_le_exp`: there are `C` and
     `λ > 0` with `‖x.cylinderFiniteTerm w i z‖ ≤ C * exp (-λ * |z.1|)`;
     the part from the flow line vanishes for `|s|` large, since the
@@ -1514,7 +1515,7 @@ solutions of the linear equation.
   (`TauCeti.IsRealCauchyRiemannOperator`), as in
   `ThickenedMap.linearizationSplitting`, whose steps at a fixed
   structure are used as they stand, plus a term of finite rank: the
-  derivative through `J_a` in the direction `ċ` of the flow line at the
+  derivative through `J_a` in the direction `χ̇` of the flow line at the
   point of attachment, the directions `ė` and the extra marks. Its values
   are smooth `(0,1)`-forms, as `LinearizationSplitting.isZeroOneForm`
   asks.
@@ -1531,9 +1532,11 @@ solutions of the linear equation.
   `frameCoeff Φ`, the coefficient field on jets of
   $\Phi^{-1}(D+Z)\Phi$, with `D` the covariant linearization and `Z` the
   term of order zero of `Comparison.lean`, from
-  `floerLinearization_apply_apply`; it does not depend on `cov`
-  (`floerLinearization_sub_floerLinearization` and the definition of
-  `cylinderZeroOrder`); its principal part is $\partial_s+i\partial_t$,
+  `floerLinearization_apply_apply`; it does not depend on `cov`, at every
+  jet: a change of connection by `A` adds `A(ξ, F(u))` to `D`
+  (`floerLinearization_sub_floerLinearization`) and `A(ξ, P(u))` to `Z`,
+  for `F` the Floer operator and `P` the frozen perturbation terms, and
+  `F + P` vanishes at `x`; its principal part is $\partial_s+i\partial_t$,
   it has period one in `t`, and it tends at `±∞` to the stationary fields
   $\partial_s+i(\partial_t-T^\pm_t)$ of loops `Φ.limitLoop ±`,
   infinitesimally symplectic, whose return maps are conjugate to the
@@ -1612,7 +1615,7 @@ solutions of the linear equation.
   $e^{-\kappa}$ does and `continuousValue` is bounded, and it is the
   variation of the family `τ ↦ F (τ, ξ)` of
   `exists_contMDiff_tangentBundle_curves`, with the flow lines through
-  `c + τ ċ` and the vectors `e + τ ė`, as in
+  `χ + τ χ̇` and the vectors `e + τ ė`, as in
   `StableMap.isRealizedAt_of_contMDiff`. Conversely, if `x` is regular,
   the range of `sobolevL` is closed (`Fredholm.lean`) and contains the
   smooth targets of compact support, by `Variation.memW1p_weighted` and

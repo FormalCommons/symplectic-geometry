@@ -207,7 +207,7 @@ theorem hasDerivAt_trivializationAt_cylinderOperator_sub (i : Fin (x.domain.leng
   -- At `τ = 0`, the readings at `γ 0` are the vector and the structure themselves.
   have hWc : Wc 0 = W 0 := TangentBundle.trivializationAt_apply_self_snd (γ 0) (W 0)
   have hJc : J0c 0 = Jt 0 (γ 0) := inCoordinates_tangentSpace_self (γ 0) (γ 0) (Jt 0 (γ 0))
-  rw [hWc, hJc, cylinderStructureTerm_def]
+  rw [hWc, hJc, cylinderStructureTerm_def, cylinderStructureL_apply]
   simp only [W, S, Jt, Xt, γ, v.e_zero, v.flowLine_zero]
   -- The value of `v.u 0` is `x.u`; it also occurs in the types of the tangent spaces, so it is
   -- generalized before the substitution.
