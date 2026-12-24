@@ -45,10 +45,11 @@ The glued curve of `T` maps into the new one by Tau Ceti's inclusion
 Since the components of `T` are not cylinders, its whole image lies in the punctured domain. The
 two glued curves cover the new one and meet only at the new node, by
 `TauCeti.NodalGluing.range_inlClutchMap_union_range_inrClutchMap` and
-`TauCeti.NodalGluing.inlClutchMap_eq_inrClutchMap_iff`; so the punctured domain of `D` and the
-glued curve of `T` cover the new punctured domain and meet only at the image of the class of
-`z`. The proofs that the two images meet there follow that of
-`TauCeti.NodalGluing.range_inlClutchMap_inter_range_inrClutchMap`.
+`TauCeti.NodalGluing.inlClutchMap_eq_inrClutchMap_iff`, and their images meet exactly in the
+image of the class of `z` by `TauCeti.NodalGluing.range_inlClutchMap_inter_range_inrClutchMap`.
+So the punctured domain of `D` and the glued curve of `T` cover the new punctured domain, and
+their images meet only at the image of the class of `z`, which follows from
+`attachTreeMap_eq_attachTreeInrMap_iff`.
 
 ## Main definitions
 
@@ -479,15 +480,12 @@ theorem attachTreeMap_eq_attachTreeInrMap_iff (a : GluedCurve D.data) (b : Glued
 theorem range_attachTreeMap_inter_range_attachTreeInrMap :
     range (D.attachTreeMap hz T) ∩ range (D.attachTreeInrMap hz T) =
       {D.attachTreeMap hz T (Quotient.mk _ ⟨v, z⟩)} := by
-  refine Subset.antisymm ?_ ?_
-  · rintro _ ⟨⟨a, rfl⟩, b, hb⟩
-    obtain ⟨rfl, -⟩ := (D.attachTreeMap_eq_attachTreeInrMap_iff hz T a b).1 hb.symm
-    exact mem_singleton _
-  · rintro _ rfl
-    exact ⟨mem_range_self _, _, D.attachTreeInrMap_mk_marking_point_none hz T⟩
+  rw [← attachTreeInrMap_mk_marking_point_none, attachTreeInrMap_def, inrClutchMap_mk_point_none]
+  exact range_inlClutchMap_inter_range_inrClutchMap
 
 /-- **The glued curve of `T` lies in the punctured domain of the attached domain**, since the
 components of `T` are not cylinders (`inr_notMem_range_cylinders_attachTree`). -/
+@[simp]
 theorem attachTreeInrMap_mem_punctured (b : GluedCurve T.data) :
     D.attachTreeInrMap hz T b ∈ (D.attachTree hz T).punctured := by
   induction b using Quotient.inductionOn with | _ x => ?_
