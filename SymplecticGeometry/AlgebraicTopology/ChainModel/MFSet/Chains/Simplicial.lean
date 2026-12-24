@@ -85,7 +85,7 @@ theorem simplicial_faceOrientationEquiv_stdSimplexOrientation :
     refine ⟨fun ha ↦ ?_, ?_⟩
     · obtain ⟨i, rfl⟩ := (Set.ext_iff.mp (PLCell.range_simplexEnum V) a).mpr ha
       refine ⟨(PLCell.simplexFaceVertexIso V).symm i, ?_⟩
-      rw [← PLCell.simplexEnum_simplexFaceVertexIso, OrderIso.apply_symm_apply]
+      exact PLCell.faceVertexEmb_simplexFaceVertexIso_symm V i
     · rintro ⟨w, rfl⟩
       rw [← PLCell.simplexEnum_simplexFaceVertexIso]
       exact PLCell.simplexEnum_mem V _

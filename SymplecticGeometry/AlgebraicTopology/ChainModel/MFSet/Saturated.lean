@@ -49,8 +49,8 @@ cells attached are those of the family `SymplecticGeometry.PLCell.representative
 each isomorphism class, which is enough by
 `SymplecticGeometry.MFSet.isSaturated_iff_of_forall_nonempty_iso`. A morphism from the boundary
 of a cell to the colimit factors through some `Y n`, since the boundary has finitely many indices
-(`SymplecticGeometry.MFSet.exists_comp_filteredColimitι_ofSequence_eq`), and so extends over the
-faces of the cell in `Y (n + 1)`.
+(`SymplecticGeometry.MFSet.exists_comp_ofSequenceι_eq`), and so extends over the faces of the
+cell in `Y (n + 1)`.
 
 ## Main definitions
 
@@ -168,48 +168,42 @@ private def saturationStep (Y : MFSet.{u}) : MFSet.{u} :=
   attachCells (C := fun p : Σ s, boundary (PLCell.representative.{u} s) ⟶ Y =>
     PLCell.representative p.1) Sigma.snd
 
-/-- The morphism from `Y` to the next step of the construction. -/
-private def toSaturationStep (Y : MFSet.{u}) : Y ⟶ saturationStep Y :=
-  toAttachCells _
-
-private theorem toSaturationStep_injective (Y : MFSet.{u}) :
-    Function.Injective (toSaturationStep Y).map :=
-  toAttachCells_injective _
-
-/-- Every morphism from the boundary of a member of the representing family to `Y` extends over
-its faces after the morphism to the next step. -/
-private theorem exists_extension_toSaturationStep {s : PLCell.Representative.{u}}
-    (b : boundary (PLCell.representative s) ⟶ Y) :
-    ∃ g : faces (PLCell.representative s) ⟶ saturationStep Y,
-      boundaryι _ ≫ g = b ≫ toSaturationStep Y :=
-  ⟨_, boundaryι_sigmaι_facesToAttachCells (C := fun p : Σ s,
-    boundary (PLCell.representative.{u} s) ⟶ Y => PLCell.representative p.1) Sigma.snd ⟨s, b⟩⟩
-
 /-- The sequence of steps of the construction, starting at `Y`. -/
 private def saturationSeq (Y : MFSet.{u}) : ℕ → MFSet.{u}
   | 0 => Y
   | n + 1 => saturationStep (saturationSeq Y n)
 
-/-- The diagram of the sequence of steps, indexed by `ULift ℕ`. -/
-private abbrev saturationDiagram (Y : MFSet.{u}) : ULift.{u} ℕ ⥤ MFSet.{u} :=
-  ULift.orderIso.{u, 0}.equivalence.functor ⋙
-    Functor.ofSequence fun n => toSaturationStep (saturationSeq Y n)
+/-- The morphism from a step of the construction to the next, written with the target
+`saturationSeq Y (n + 1)` so that its composites with the morphisms
+`SymplecticGeometry.MFSet.ofSequenceι` into the colimit can be rewritten. -/
+private def saturationSeqMap (Y : MFSet.{u}) (n : ℕ) :
+    saturationSeq Y n ⟶ saturationSeq Y (n + 1) :=
+  toAttachCells _
+
+private theorem saturationSeqMap_injective (Y : MFSet.{u}) (n : ℕ) :
+    Function.Injective (saturationSeqMap Y n).map :=
+  toAttachCells_injective _
+
+/-- Every morphism from the boundary of a member of the representing family to a step extends
+over its faces after the morphism to the next step. -/
+private theorem exists_extension_saturationSeqMap {s : PLCell.Representative.{u}} {n : ℕ}
+    (b : boundary (PLCell.representative s) ⟶ saturationSeq Y n) :
+    ∃ g : faces (PLCell.representative s) ⟶ saturationSeq Y (n + 1),
+      boundaryι _ ≫ g = b ≫ saturationSeqMap Y n :=
+  ⟨_, boundaryι_sigmaι_facesToAttachCells (C := fun p : Σ s,
+    boundary (PLCell.representative.{u} s) ⟶ saturationSeq Y n => PLCell.representative p.1)
+    Sigma.snd ⟨s, b⟩⟩
 
 /-- The colimit of the sequence of steps is saturated: a morphism from the boundary of a cell
 factors through a step, since the boundary has finitely many indices, and extends over the faces
 in the next step. -/
-private theorem isSaturated_filteredColimit_saturationDiagram (Y : MFSet.{u}) :
-    (filteredColimit (saturationDiagram Y)).IsSaturated := by
+private theorem isSaturated_filteredColimit_saturationSeqMap (Y : MFSet.{u}) :
+    (filteredColimit (sequenceDiagram (saturationSeqMap Y))).IsSaturated := by
   rw [isSaturated_iff_of_forall_nonempty_iso _ PLCell.exists_nonempty_iso_representative]
   intro s b
-  obtain ⟨n, g, rfl⟩ := exists_comp_filteredColimitι_ofSequence_eq _
-    (fun n => toSaturationStep_injective (saturationSeq Y n)) b
-  obtain ⟨h, hh⟩ := exists_extension_toSaturationStep g
-  exact ⟨h ≫ filteredColimitι (saturationDiagram Y) ⟨n + 1⟩,
-    -- The terms of the sequence are the steps of the construction only up to unfolding, so the
-    -- equalities are composed as terms rather than rewritten.
-    (Category.assoc _ _ _).symm.trans <| (hh =≫ _).trans <| (Category.assoc _ _ _).trans <|
-      g ≫= comp_filteredColimitι_ofSequence_succ _ n⟩
+  obtain ⟨n, g, rfl⟩ := exists_comp_ofSequenceι_eq _ (saturationSeqMap_injective Y) b
+  obtain ⟨h, hh⟩ := exists_extension_saturationSeqMap g
+  exact ⟨h ≫ ofSequenceι _ (n + 1), by rw [reassoc_of% hh, comp_ofSequenceι_succ]⟩
 
 /-- Every MF-set `Y` embeds into a saturated MF-set: there is a morphism `Y ⟶ Z`, injective on
 indices, into a saturated MF-set `Z`. This is the embedding that Pardon's proof of his Lemma 8.7.7
@@ -217,10 +211,9 @@ uses [Pardon2016, §8.7], for the cells `PLCell` of this library and the saturat
 `SymplecticGeometry.MFSet.IsSaturated` that they give, which are not Pardon's. -/
 theorem exists_saturated_embedding (Y : MFSet.{u}) :
     ∃ (Z : MFSet.{u}) (f : Y ⟶ Z), Function.Injective f.map ∧ Z.IsSaturated :=
-  ⟨_, filteredColimitι (saturationDiagram Y) ⟨0⟩,
-    filteredColimitι_ofSequence_map_injective _
-      (fun n => toSaturationStep_injective (saturationSeq Y n)) 0,
-    isSaturated_filteredColimit_saturationDiagram Y⟩
+  ⟨_, ofSequenceι (saturationSeqMap Y) 0,
+    ofSequenceι_map_injective _ (saturationSeqMap_injective Y) 0,
+    isSaturated_filteredColimit_saturationSeqMap Y⟩
 
 end Embedding
 

@@ -47,6 +47,11 @@ Both follow from the formula for the weights and the uniqueness of increasing en
 `SymplecticGeometry.PLCell.simplexEnum_unique`).
 This is what makes the standard simplices with their faces an MF-set [Pardon2016, §8.7].
 
+For `i : Fin (n + 2)`, the codimension-one face of `PLCell.simplex (n + 1)` opposite to the
+vertex `i` is the stratum `SymplecticGeometry.PLCell.simplexFacet i`, of vertex set
+`Finset.univ.erase ⟨i⟩` and of dimension `n`. The increasing enumeration of its vertices is
+`Fin.succAbove i`, up to a cast (`SymplecticGeometry.PLCell.simplexEnum_simplexFacet`).
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.stdSimplexFaceIso`: the face of the standard simplex on `ι` at `V`
@@ -57,6 +62,8 @@ This is what makes the standard simplices with their faces an MF-set [Pardon2016
   standard simplex of dimension `V.card - 1`.
 * `SymplecticGeometry.PLCell.simplexFaceVertexIso`: the order isomorphism of vertices that
   realizes `simplexFaceIso` (`SymplecticGeometry.PLCell.simplex_e_symm_simplexFaceIso_val`).
+* `SymplecticGeometry.PLCell.simplexFacet i`: the codimension-one face of the standard
+  `(n + 1)`-simplex opposite to the vertex `i`.
 
 ## Main results
 
@@ -75,6 +82,10 @@ This is what makes the standard simplices with their faces an MF-set [Pardon2016
   identification is `faceTopIso`.
 * `SymplecticGeometry.PLCell.simplexFaceIso_face_comp_simplexFaceIso`: the identifications are
   compatible with faces of faces.
+* `SymplecticGeometry.PLCell.simplex_dim_simplexFacet`: the face opposite to a vertex has
+  dimension `n`.
+* `SymplecticGeometry.PLCell.simplexEnum_simplexFacet`: the increasing enumeration of the face
+  opposite to `i` is `Fin.succAbove i`.
 
 ## References
 
@@ -103,6 +114,19 @@ theorem weights_eqToHom_simplex_apply {m k : ℕ} (h : m = k) (x : simplex.{u} m
         ⟨Fin.cast (by rw [h]) i.down⟩ := by
   subst h
   rw [eqToHom_refl, id_apply, Fin.cast_eq_self]
+
+/-- The isomorphism `eqToHom` between standard simplices of equal dimensions, followed by a
+push-forward of the weights along `f`, is the push-forward along `f` read through the cast of
+vertices. -/
+theorem map_eqToHom_simplex_apply {α : Type*} {m k : ℕ} (h : m = k) (x : simplex.{u} m)
+    (f : ULift.{u} (Fin (k + 1)) → α) :
+    Convexity.StdSimplex.map (R := ℝ) f (eqToHom (congrArg simplex.{u} h) x) =
+      Convexity.StdSimplex.map (fun j => f ⟨Fin.cast (congrArg (· + 1) h) j.down⟩)
+        (x : Convexity.StdSimplex ℝ (ULift.{u} (Fin (m + 1)))) := by
+  subst h
+  rw [eqToHom_refl, id_apply]
+  -- The cast along `rfl` is the identity, and `ULift` has structure eta.
+  rfl
 
 /-! ### Faces of the standard simplex on a finite linearly ordered type -/
 
@@ -515,6 +539,56 @@ theorem simplex_e_symm_simplexFaceIso_val (V : (simplex.{u} n).Idx)
     ← Finsupp.mapDomain_apply_of_injective ((simplex.{u} n).faceVertexEmb V).injective,
     face_e_symm_val, he, he, weights_simplexFaceIso_apply, OrderIso.coe_toEquiv,
     simplexEnum_simplexFaceVertexIso]
+
+/-- The vertex of the face of the standard simplex at `V` whose position in the increasing
+enumeration of `V` is `i` is the `i`-th vertex of `V`. -/
+theorem faceVertexEmb_simplexFaceVertexIso_symm (V : (simplex.{u} n).Idx)
+    (i : ULift.{u} (Fin (V.val.card - 1 + 1))) :
+    (simplex.{u} n).faceVertexEmb V ((simplexFaceVertexIso V).symm i) = simplexEnum V i := by
+  rw [← simplexEnum_simplexFaceVertexIso, OrderIso.apply_symm_apply]
+
+/-! ### The faces of codimension one -/
+
+/-- The **face of the standard `(n + 1)`-simplex opposite to the vertex `i`**: the stratum whose
+set of vertices is that of all vertices but `i`. -/
+def simplexFacet (i : Fin (n + 2)) : (simplex.{u} (n + 1)).Idx :=
+  ⟨Finset.univ.erase ⟨i⟩, Finset.univ_nontrivial.erase_nonempty⟩
+
+/-- The face opposite to `i` has the vertices other than `i`. -/
+@[simp]
+theorem coe_simplexFacet (i : Fin (n + 2)) :
+    (simplexFacet.{u} i).val = Finset.univ.erase ⟨i⟩ :=
+  (rfl)
+
+/-- The face opposite to a vertex of the standard `(n + 1)`-simplex has `n + 1` vertices. -/
+theorem card_simplexFacet (i : Fin (n + 2)) : (simplexFacet.{u} i).val.card = n + 1 := by
+  rw [coe_simplexFacet, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ,
+    Fintype.card_ulift, Fintype.card_fin, Nat.add_sub_cancel_right (n + 1) 1]
+
+/-- The number of vertices of the face opposite to a vertex of the standard `(n + 1)`-simplex,
+less one, is `n`: this is the dimension of the standard simplex that `simplexFaceIso`
+identifies the face with. -/
+theorem card_simplexFacet_sub_one (i : Fin (n + 2)) : (simplexFacet.{u} i).val.card - 1 = n := by
+  rw [card_simplexFacet, Nat.add_sub_cancel]
+
+/-- The face opposite to a vertex of the standard `(n + 1)`-simplex has dimension `n`. -/
+theorem simplex_dim_simplexFacet (i : Fin (n + 2)) :
+    (simplex.{u} (n + 1)).dim (simplexFacet i) = n := by
+  rw [simplex_dim, card_simplexFacet_sub_one]
+
+/-- The increasing enumeration of the vertices of the face opposite to `i` is `Fin.succAbove i`,
+up to the cast along the number of its vertices. -/
+theorem simplexEnum_simplexFacet (i : Fin (n + 2))
+    (j : ULift.{u} (Fin ((simplexFacet.{u} i).val.card - 1 + 1))) :
+    simplexEnum (simplexFacet i) j =
+      ⟨i.succAbove (Fin.cast (congrArg (· + 1) (card_simplexFacet_sub_one i)) j.down)⟩ := by
+  have hc := congrArg (· + 1) (card_simplexFacet_sub_one.{u} i)
+  have hmem (v : ULift.{u} (Fin (n + 2))) (hv : v.down ≠ i) : v ∈ (simplexFacet.{u} i).val := by
+    rw [coe_simplexFacet]
+    exact Finset.mem_erase.mpr ⟨fun h => hv (congrArg ULift.down h), Finset.mem_univ _⟩
+  exact congrFun (simplexEnum_unique (simplexFacet i)
+    (f := fun j => ⟨i.succAbove (Fin.cast hc j.down)⟩) (fun j => hmem _ (Fin.succAbove_ne i _))
+    fun _ _ hjk => (Fin.strictMono_succAbove i) (Fin.cast_strictMono hc hjk)).symm j
 
 end PLCell
 

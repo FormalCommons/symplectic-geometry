@@ -10,7 +10,7 @@ public import Mathlib.CategoryTheory.Filtered.Basic
 public import Mathlib.CategoryTheory.Limits.Cones
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
 public import Mathlib.CategoryTheory.Limits.Types.ColimitTypeFiltered
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Basic
 
 /-!
 # MF-sets
