@@ -56,7 +56,8 @@ the obstruction spaces in one universe `Type w` (the sheaves of
   `Z_I = {x ∈ X_I^reg | s_I(x) = 0}`, which `Γ_I` maps to itself
   (`TauCeti.ImplicitAtlas.Core.mapsTo_regLocusAct_regZeroSet`);
 * `TauCeti.ImplicitAtlas.Core.regZeroSetFootprint`: the footprint map `Z_I → V_I`, onto and
-  invariant under `Γ_I`;
+  invariant under `Γ_I`, whose fibres are `Γ_I`-orbits
+  (`TauCeti.ImplicitAtlasWithBoundary.exists_restrictAction_eq_of_regZeroSetFootprint_eq`);
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOrientationSheaf`: the orientation sheaf of
   `X_I^reg` pulled back to `Z_I`;
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure`: the
@@ -412,6 +413,23 @@ theorem ofHom_regZeroSetSliceFootprint_comp {I J : Finset A} (h : I ⊆ J) :
       ofHom (𝒜.regZeroSetSliceInclusion h) ≫ ofHom (𝒜.regLocusSliceFootprint h) := by
   ext x
   simp
+
+/-- Two points of `Z_I` with the same footprint differ by an element of `Γ_I`: the fibres of the
+footprint map `Z_I → V_I` are `Γ_I`-orbits, the converse of `regZeroSetFootprint_regLocusAct`.
+This is the atlas condition `TauCeti.ImplicitAtlas.Core.footprintMap_eq_footprintMap_iff` for
+`∅ ⊆ I`. -/
+theorem exists_restrictAction_eq_of_regZeroSetFootprint_eq {I : Finset A}
+    {x y : 𝒜.regZeroSet I} (hxy : 𝒜.regZeroSetFootprint I x = 𝒜.regZeroSetFootprint I y) :
+    ∃ g : (α : I) → Γ α, restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I)
+      (𝒜.regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I) g x = y := by
+  have hxy' := congrArg Subtype.val hxy
+  rw [ImplicitAtlas.Core.coe_regZeroSetFootprint_apply,
+    ImplicitAtlas.Core.coe_regZeroSetFootprint_apply] at hxy'
+  obtain ⟨g, -, hg⟩ := (𝒜.footprintMap_eq_footprintMap_iff (Finset.empty_subset I) _ _).1
+    (𝒜.baseHomeomorph.injective hxy')
+  refine ⟨g, Subtype.ext (Subtype.ext ?_)⟩
+  rw [restrictAction_apply_coe, ImplicitAtlas.Core.coe_regLocusAct_apply]
+  exact hg
 
 variable (k : Type w) [Ring k]
 

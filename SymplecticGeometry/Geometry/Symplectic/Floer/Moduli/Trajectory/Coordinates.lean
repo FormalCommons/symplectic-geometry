@@ -9,6 +9,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Bas
 public import SymplecticGeometry.Analysis.SpecialFunctions.Complex.CylinderCoord
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
+import SymplecticGeometry.Combinatorics.Graph.Serre.Between
+import TauCeti.AlgebraicTopology.Sphere.SimplyConnected
 
 /-!
 # The coordinates `(s, t)` on the domain of a Floer trajectory
@@ -57,6 +59,9 @@ read off as a map on the glued curve.
   spheres has the coordinates of its point of attachment.
 * `SymplecticGeometry.Floer.TrajectoryDomain.exists_cylinderPoint_eq_or_exists_spherePoint_eq`:
   every point of the punctured domain is a `cylinderPoint` or a `spherePoint`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.joined_spherePoint_cylinderPoint`: in the punctured
+  domain, every point of a component that is not a cylinder is joined by a path to every point
+  of the cylinder to which it is attached, through the components of the dual tree between them.
 * `SymplecticGeometry.Floer.TrajectoryDomain.alongCylinders_mk_eq`,
   `SymplecticGeometry.Floer.TrajectoryDomain.alongCylinders_mk_cylinders` and
   `SymplecticGeometry.Floer.TrajectoryDomain.alongCylinders_mk_of_notMem_range`: the values of a
@@ -341,6 +346,64 @@ theorem continuous_spherePoint {v : D.V} (hv : v ∉ range D.cylinders) :
     Continuous (D.spherePoint hv) :=
   (continuous_quot_mk.comp (continuous_sigmaMk (σ := fun _ : D.V ↦ OnePoint ℂ) (i := v))).subtype_mk
     fun z ↦ D.mk_mem_punctured_of_notMem_range hv z
+
+/-- **A tree of spheres is joined to its cylinder in the punctured domain.** For a component `v`
+that is not a cylinder, every point of `v` is joined by a path in the punctured domain to every
+point `cylinderPoint (attachedIndex v) p` of the cylinder to which `v` is attached. -/
+theorem joined_spherePoint_cylinderPoint {v : D.V} (hv : v ∉ range D.cylinders)
+    (z : OnePoint ℂ) (p : ℝ × ℝ) :
+    Joined (D.spherePoint hv z) (D.cylinderPoint (D.attachedIndex v) p) := by
+  obtain ⟨n, hn⟩ : ∃ n, (serreGraph D.data).dist v (D.attachedCylinder v) = n := ⟨_, rfl⟩
+  induction n using Nat.strong_induction_on generalizing v z with
+  | _ n ih =>
+  -- The first branch `e` on the path from `v` to its cylinder, and its node.
+  obtain ⟨e, hs, he⟩ := TreeCurve.exists_crosses_of_ne
+    (fun h ↦ hv (D.attachedCylinder_eq_self_iff.1 h.symm) : v ≠ D.attachedCylinder v)
+  have hsv : (serreGraph D.data).src e ∉ range D.cylinders := hs ▸ hv
+  have hci : D.attachedCylinder ((serreGraph D.data).tgt e) = D.attachedCylinder v :=
+    (D.attachedCylinder_tgt hsv).trans (congrArg _ hs)
+  set w : D.V := (serreGraph D.data).tgt e
+  set q := (flagPoint D.data ((serreGraph D.data).rev e)).2
+  -- The node glues the flag point of `e` on `v` to the point `q` of `w`.
+  have hglue : Quotient.mk (gluedRelSetoid D.data) ⟨v, (flagPoint D.data e).2⟩ =
+      Quotient.mk (gluedRelSetoid D.data) ⟨w, q⟩ := by
+    have h₁ : (⟨v, (flagPoint D.data e).2⟩ : Σ _ : D.V, OnePoint ℂ) = flagPoint D.data e :=
+      Sigma.ext (hs.symm.trans (serreGraph_src e)) HEq.rfl
+    have h₂ : (⟨w, q⟩ : Σ _ : D.V, OnePoint ℂ) = flagPoint D.data ((serreGraph D.data).rev e) :=
+      Sigma.ext ((SerreGraph.src_rev _ e).symm.trans (serreGraph_src _)) HEq.rfl
+    rw [h₁, h₂]
+    -- Both flag points lie over the node of `e.1`, as the reverse of `e` is `(e.1, !e.2)`
+    -- (`serreGraph_rev`).
+    exact (mk_flagPoint D.data e).trans (mk_flagPoint D.data (e.1, !e.2)).symm
+  -- Inside `v`, the point `z` is joined to the flag point of `e`.
+  have hz : Joined (D.spherePoint hv z) (D.spherePoint hv (flagPoint D.data e).2) :=
+    (PathConnectedSpace.joined z _).map (D.continuous_spherePoint hv)
+  refine hz.trans ?_
+  by_cases hwr : w ∈ range D.cylinders
+  · -- The branch `e` reaches the cylinder: the node is a point of the cylinder.
+    have hwc : w = D.cylinders (D.attachedIndex v) := by
+      rw [cylinders_attachedIndex, ← hci, D.attachedCylinder_eq_self_iff.2 hwr]
+    have hmem : Quotient.mk (gluedRelSetoid D.data) ⟨D.cylinders (D.attachedIndex v), q⟩ ∈
+        D.punctured := by
+      rw [← hwc, ← hglue]
+      exact D.mk_mem_punctured_of_notMem_range hv _
+    obtain ⟨p', hp'⟩ := D.exists_cylinderPoint_eq hmem
+    have heq : D.spherePoint hv (flagPoint D.data e).2 = D.cylinderPoint (D.attachedIndex v) p' :=
+      Subtype.ext (by rw [coe_spherePoint, hp', hglue, hwc])
+    rw [heq]
+    exact (PathConnectedSpace.joined p' p).map (D.continuous_cylinderPoint _)
+  · -- The branch `e` reaches another tree component, nearer to the cylinder.
+    have hidx : D.attachedIndex w = D.attachedIndex v := by
+      rw [attachedIndex_eq_iff, hci, cylinders_attachedIndex]
+    have hlt : (serreGraph D.data).dist w (D.attachedCylinder w) < n := by
+      have := he.dist_src_eq
+      rw [hs] at this
+      rw [hci]
+      lia
+    have heq : D.spherePoint hv (flagPoint D.data e).2 = D.spherePoint hwr q :=
+      Subtype.ext (by rw [coe_spherePoint, coe_spherePoint, hglue])
+    rw [heq, ← hidx]
+    exact ih _ hlt hwr q rfl
 
 /-- **Every point of the punctured domain lies on a cylinder or on a tree of spheres**: it is
 `cylinderPoint i p` for a cylinder `i` and coordinates `p`, or `spherePoint hv y` for a point `y`
