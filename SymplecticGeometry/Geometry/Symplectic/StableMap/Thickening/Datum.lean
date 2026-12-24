@@ -50,7 +50,9 @@ fibre of the chart and a map `u` from the curve to `M`, the form is pulled back 
 the normalization of a fibre to the smooth locus (`SymplecticGeometry.CurveChart.verticalDeriv`);
 it is linear in the form (`SymplecticGeometry.CurveChart.pullbackₗ`). This pullback uses only the
 chart, so the thickening data of other moduli spaces of curves can use it too; the thickened
-equation of a datum `α` pulls back `α.perturbation e`.
+equation of a datum `α` pulls back `α.perturbation e`, which is linear in `e`
+(`SymplecticGeometry.CurveChart.perturbationPullbackₗ`, for any linear map into the perturbation
+forms).
 At a point `z` the pullback depends on the map only through its value there
 (`SymplecticGeometry.CurveChart.pullback_eq_pullback_const`); it vanishes near the points
 where the form vanishes near the image in the total space
@@ -193,6 +195,32 @@ theorem pullbackₗ_apply {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
     (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (u : (Σ i, X i) → M) (z : Σ i, X i)
     (η : c.family.RelativeForms I M) : c.pullbackₗ φ u z η = c.pullback η φ u z :=
   (rfl)
+
+/-- **The pullback of a linear family of perturbation forms**: for a real linear map `P` from `V`
+to the perturbation forms of the chart, such as the perturbation of a thickening datum, the real
+linear map that sends `v` to the pullback of `P v` along `φ`, for a map `u` and at a point `z`. It
+is `P` followed by the bundled pullback `CurveChart.pullbackₗ`. -/
+def perturbationPullbackₗ {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (P : V →ₗ[ℝ] c.perturbationForms I M) {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (u : (Σ i, X i) → M) (z : Σ i, X i) :
+    V →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I (u z) :=
+  c.pullbackₗ φ u z ∘ₗ (c.perturbationForms I M).subtype ∘ₗ P
+
+theorem perturbationPullbackₗ_def [IsManifold I ∞ M] {V : Type*} [AddCommGroup V]
+    [Module ℝ V] (P : V →ₗ[ℝ] c.perturbationForms I M) {m : Marking d (Fin n ⊕ Fin r)}
+    {b : c.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (u : (Σ i, X i) → M)
+    (z : Σ i, X i) :
+    c.perturbationPullbackₗ P φ u z = c.pullbackₗ φ u z ∘ₗ (c.perturbationForms I M).subtype ∘ₗ P :=
+  (rfl)
+
+/-- The pullback of a linear family of perturbation forms, at `v`, is the pullback of `P v`. -/
+@[simp]
+theorem perturbationPullbackₗ_apply [IsManifold I ∞ M] {V : Type*} [AddCommGroup V]
+    [Module ℝ V] (P : V →ₗ[ℝ] c.perturbationForms I M) {m : Marking d (Fin n ⊕ Fin r)}
+    {b : c.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (u : (Σ i, X i) → M) (z : Σ i, X i)
+    (v : V) : c.perturbationPullbackₗ P φ u z v = c.pullback (P v).val φ u z := by
+  rw [perturbationPullbackₗ_def, LinearMap.comp_apply, LinearMap.comp_apply,
+    Submodule.subtype_apply, pullbackₗ_apply]
 
 /-- The pullback of the zero form is zero. -/
 @[simp]
