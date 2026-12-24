@@ -670,8 +670,8 @@ theorem isSmoothCylinder_rectangleTrans
       fun _ _ ↦ rfl)
     fun t ↦ (hu.apply_one_eq_apply_zero (TauCeti.Floer.isSmoothBasedCap_refl _) t).trans hℓ₀.symm
 
-/-- **A capping from a smooth based cap and a continuous curve.** Let `x` be a solution of `c`, `u` a
-smooth based cap of its loop (`TauCeti.Floer.IsSmoothBasedCap`), centred at `x 0`, and `ℓ` a
+/-- **A capping from a smooth based cap and a continuous curve.** Let `x` be a solution of `c`,
+`u` a smooth based cap of its loop (`TauCeti.Floer.IsSmoothBasedCap`), centred at `x 0`, and `ℓ` a
 continuous curve from `x 0` at `s = 0` to `R.point c 0` at `s = 1`. Then there is a capping `β`
 of `x` whose disc-capped orbit has the disc class of `u` and whose reverse is the class of the
 restriction `w` to `[0, 1] × ℝ` of the cylinder `rectangleTrans u v`, for the cylinder
