@@ -92,10 +92,11 @@ morphisms of MF-sets in `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.C
   of orientations `SymplecticGeometry.MFSet.faceOrientationEquiv` at the greatest stratum.
 * `SymplecticGeometry.MFSet.intDifferential_intChainsLof`: the differential on the summand of a
   generator is the sum of the summands of its faces through their coefficients.
-* `SymplecticGeometry.MFSet.intChainsLof_eq_of_idx_eq`: the inclusions of the summands of two
+* `SymplecticGeometry.MFSet.intChainsLof_eq_of_eq`: the inclusions of the summands of two
   equal generators differ by the transport of orientations along the isomorphism `eqToHom` of
   their cells.
-* `SymplecticGeometry.MFSet.intChainsLof_eq_of_eq`: the same, for generators given as equal.
+* `SymplecticGeometry.MFSet.intChainsLof_eq_of_idx_eq`: the same, for generators shown equal by
+  `SymplecticGeometry.MFSet.Generator.ext` from their indices and maps.
 * `SymplecticGeometry.MFSet.Generator.face_face_map_apply`,
   `SymplecticGeometry.MFSet.orientationEquiv_faceCoeff_faceCoeff`,
   `SymplecticGeometry.MFSet.intChainsLof_face_face`: a face of a face of a generator is a face of
@@ -437,19 +438,6 @@ theorem intDifferential_intChainsLof {n : ℕ} (g : Y.Generator X (n + 1))
     finsum_eq_sum_of_fintype, LinearMap.sum_apply]
   exact Finset.sum_congr rfl fun s _ => LinearMap.comp_apply ..
 
-/-- The inclusions of the summands of two generators `g` and `g'` with equal indices, whose maps
-agree through the isomorphism `eqToHom` of cells along that equality, differ by the transport of
-orientations `PLCell.Iso.orientationEquiv` along that isomorphism. -/
-theorem intChainsLof_eq_of_idx_eq {n : ℕ} {g g' : Y.Generator X n} (hidx : g.idx = g'.idx)
-    (hmap : ∀ x, g.map x = g'.map (ConcreteCategory.hom (eqToHom (congrArg Y.cell hidx)) x))
-    (z : (Y.cell g.idx).orientation ⊤) :
-    Y.intChainsLof g z =
-      Y.intChainsLof g'
-        (PLCell.Iso.orientationEquiv (eqToHom (congrArg Y.cell hidx) : Y.cell g.idx ⟶ _)
-          (PLCell.Iso.idxIso _).map_top z) := by
-  obtain rfl := Generator.ext hidx hmap
-  simp
-
 /-- The inclusions of the summands of two equal generators differ by the transport of
 orientations along the isomorphism `eqToHom` of their cells. -/
 theorem intChainsLof_eq_of_eq {n : ℕ} {g g' : Y.Generator X n} (h : g = g')
@@ -460,6 +448,18 @@ theorem intChainsLof_eq_of_eq {n : ℕ} {g g' : Y.Generator X n} (h : g = g')
           (PLCell.Iso.idxIso _).map_top z) := by
   subst h
   simp
+
+/-- The inclusions of the summands of two generators `g` and `g'` with equal indices, whose maps
+agree through the isomorphism `eqToHom` of cells along that equality, differ by the transport of
+orientations `PLCell.Iso.orientationEquiv` along that isomorphism. -/
+theorem intChainsLof_eq_of_idx_eq {n : ℕ} {g g' : Y.Generator X n} (hidx : g.idx = g'.idx)
+    (hmap : ∀ x, g.map x = g'.map (ConcreteCategory.hom (eqToHom (congrArg Y.cell hidx)) x))
+    (z : (Y.cell g.idx).orientation ⊤) :
+    Y.intChainsLof g z =
+      Y.intChainsLof g'
+        (PLCell.Iso.orientationEquiv (eqToHom (congrArg Y.cell hidx) : Y.cell g.idx ⟶ _)
+          (PLCell.Iso.idxIso _).map_top z) :=
+  intChainsLof_eq_of_eq (Generator.ext hidx hmap) z
 
 /-- The transport of orientations `SymplecticGeometry.MFSet.faceOrientationEquiv` at the greatest
 stratum of `Y.cell i`, followed by the transport along the isomorphism `eqToHom` of cells along
