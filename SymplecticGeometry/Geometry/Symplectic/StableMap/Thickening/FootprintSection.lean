@@ -35,7 +35,7 @@ charts (`SymplecticGeometry.CurveChart.Transition`).
   the chart of `α` to that of `γ`, is the restriction of a `B`-thickened map with vanishing
   vectors at the data of `B \ A`, whose fields there are read through the transitions. It is
   `ThickenedMap.extend`, with the marking by the points over the new marks
-  (`ThickenedMap.newMarking`) and the arrow `ThickenedMap.newMarkingIso` followed by the arrow of
+  (`PresentedMap.newMarking`) and the arrow `PresentedMap.newMarkingIso` followed by the arrow of
   the transition.
 * `SymplecticGeometry.StableMap.thickened.exists_restrict_eq_transition`: the same for a class
   of `A`-thickened maps whose every representative meets these conditions: it is the class of
@@ -47,10 +47,11 @@ charts (`SymplecticGeometry.CurveChart.Transition`).
 * `SymplecticGeometry.StableMap.thickened.exists_extend`: the section `s` near `c₀`, on an open
   neighbourhood of `c₀` in the image of the footprint map, with the data that describe it: maps
   `ζ γ k` that follow the transverse intersection points
-  (`thickened.exists_transition_newMarkingIso`), the transitions `t γ`, and the points `b γ` of
-  the base that they give, continuous near `c₀`. At `c₀` the section takes the given
-  representative of `d`; elsewhere it takes the extension of the class given by
-  `thickened.exists_restrict_eq_transition`.
+  (`PresentedMap.exists_transition_newMarkingIso`, read on the presented maps of the classes,
+  `thickened.toPresented`, which have the graphs of their representatives), the transitions
+  `t γ`, and the points `b γ` of the base that they give, continuous near `c₀`. At `c₀` the
+  section takes the given representative of `d`; elsewhere it takes the extension of the class
+  given by `thickened.exists_restrict_eq_transition`.
 * `SymplecticGeometry.StableMap.thickened.continuous_fibreMap_b_toPresented`: the map of a
   transition from the chart of a datum `α ∈ A`, at a position of new marks over
   `(c.toPresented A).b α` that varies continuously with `c`, is continuous in `c` and in the
@@ -174,7 +175,7 @@ theorem ThickenedMap.exists_restrict_eq_transition {B : Finset (Datum I M g n)} 
       Set.range (fun k ↦ (x.newMarking α (hp γ hγ)).point (.inr k)) =
         transversePoints x.u γ.val.divisor := by
     ext z
-    simp only [newMarking_point_inr, Set.mem_range, mem_transversePoints, hiff γ hγ z]
+    simp only [PresentedMap.newMarking_point_inr, Set.mem_range, mem_transversePoints, hiff γ hγ z]
     exact exists_congr fun k ↦ eq_comm.trans (x.eq_newMarkPoint_iff α (hp γ hγ))
   set y := x.extend h hT (fun γ hγ ↦ x.newMarking α (hp γ hγ))
     (fun γ hγ i ↦ x.newMarking_point_inl α (hp γ hγ) i) hm₂
@@ -196,7 +197,7 @@ theorem ThickenedMap.exists_restrict_eq_transition {B : Finset (Datum I M g n)} 
           γ.val.chart.fibreHomeomorph ((t γ hγ).base ⟨_, hO'⟩)
             (Quotient.mk _ (((t γ hγ).iso ⟨⟨(b', ζ γ hγ), hp'⟩, hO'⟩).toIso (φ' z))) := by
     cases hσ
-    exact ⟨hp γ hγ, hO γ hγ, rfl, fun z ↦ by rw [coe_newMarkingIso]⟩
+    exact ⟨hp γ hγ, hO γ hγ, rfl, fun z ↦ by rw [PresentedMap.coe_newMarkingIso]⟩
   refine ⟨y, extend_e_of_notMem h x hT _ _ hm₂ _ _, restrict_extend ..,
     followsTransitions_def.mpr fun γ hγ ↦ ?_⟩
   obtain ⟨hp', hO', hb', hc'⟩ := key γ hγ _ _ _
@@ -328,17 +329,18 @@ variable [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimensional ℝ F] [I
 
 open scoped TauCeti.ComplexManifold in
 /-- **Near the image of a point of the zero set, the footprint map has a section.** Let `Jfam`,
-`A` and `α ∈ A` be as in `thickened.exists_transition_newMarkingIso`, let `A ⊆ B`, let `𝒰` be a
-family of charts with transitions that contains the charts of the data of `B \ A`, and let `d`
-be a point of the zero set of the Kuranishi maps of the data of `B \ A`, with image `c₀` under
-the footprint map.
+`A` and `α ∈ A` be as in `PresentedMap.exists_transition_newMarkingIso`, let `A ⊆ B`, let `𝒰`
+be a family of charts with transitions that contains the charts of the data of `B \ A`, and let
+`d` be a point of the zero set of the Kuranishi maps of the data of `B \ A`, with image `c₀`
+under the footprint map.
 
 Then there are an open neighbourhood `O` of `c₀` in the image of the footprint map and a map `s`
 to the zero set with `s c₀ = d` and `footprintMap h (s c) = c` for `c ∈ O`. Moreover, for a
 representative `y₀` of `d` and each datum `γ` of `B \ A`, there are maps `ζ γ k` to the smooth
-locus of the chart of `α`, continuous on `O`, that start at the points in the chart of the extra
-marks of `y₀` at `γ`; an arrow `e γ` that turns `y₀.φ α` into `y₀.φ γ`, and a transition `t γ`
-through it; and a map `b γ`, continuous on `O`, with `b γ c₀ = y₀.b γ`; such that for `c ∈ O`,
+locus of the chart of `α`, continuous on `O`, that start at the points `ζ₀ γ k` in the chart of
+the extra marks of `y₀` at `γ`; an arrow `e γ` that turns `y₀.φ α` into `y₀.φ γ`, and a
+transition `t γ` through it, centred at the position of new marks `(y₀.b α, ζ₀ γ)`; and a map
+`b γ`, continuous on `O`, with `b γ c₀ = y₀.b γ`; such that for `c ∈ O`,
 `s c` is the class of a `B`-thickened map `y` with vanishing vectors at the data of `B \ A`, with
 restriction of class `c`, that follows the transitions `t` along `ζ · c`
 (`ThickenedMap.FollowsTransitions`) and has `y.b γ = b γ c`.
@@ -362,10 +364,11 @@ theorem thickened.exists_extend
         CategoryTheory.ObjectProperty.IsoClasses.mk y₀ hy₀ = d.val ∧
       ∃ ζ : ∀ γ : B, γ.val ∉ A → Fin γ.val.r → thickened Jfam g n β A → α.val.chart.Y,
         (∀ γ hγ k, ContinuousOn (ζ γ hγ k) O) ∧
-        (∀ γ hγ k, α.val.chart.family.incl (ζ γ hγ k (footprintMap h d)) =
+      ∃ ζ₀ : ∀ γ : B, γ.val ∉ A → Fin γ.val.r → α.val.chart.Y,
+        (∀ γ hγ k, ζ γ hγ k (footprintMap h d) = ζ₀ γ hγ k) ∧
+        (∀ γ hγ k, α.val.chart.family.incl (ζ₀ γ hγ k) =
           y₀.chartPoint ⟨α, h α.property⟩ ((y₀.marking γ).point (.inr k))) ∧
-      ∃ (h₀ : ∀ γ hγ, (y₀.b ⟨α, h α.property⟩, fun k ↦ ζ γ hγ k (footprintMap h d)) ∈
-          α.val.chart.newMarkPositions γ.val.r)
+      ∃ (h₀ : ∀ γ hγ, (y₀.b ⟨α, h α.property⟩, ζ₀ γ hγ) ∈ α.val.chart.newMarkPositions γ.val.r)
         (e : ∀ γ hγ, α.val.chart.fibreWithMarks (y₀.b ⟨α, h α.property⟩) _ (h₀ γ hγ) ⟶
           γ.val.chart.fibre (y₀.b γ))
         (t : ∀ γ hγ, α.val.chart.Transition γ.val.chart _ _ (h₀ γ hγ) (y₀.b γ) (e γ hγ))
@@ -387,32 +390,73 @@ theorem thickened.exists_extend
   set c₀ : thickened Jfam g n β A := CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀
   have hc₀ : footprintMap h ⟨_, hd⟩ = c₀ := footprintMap_mk h y₀ hy₀ hd
   rw [hc₀]
-  -- One datum of `B \ A` at a time: the fields of the extension near `c₀`.
-  choose O hO hc₀O ζ hζc hζ₀ h₀ e t he _ b hbc hb₀ hcl using fun (γ : B) (hγ : γ.val ∉ A) ↦
-    thickened.exists_transition_newMarkingIso hJ α x₀ hx₀ γ.val (y₀.isTransverse γ)
-      (z₀ := fun k ↦ (y₀.marking γ).point (.inr k))
+  -- One datum of `B \ A` at a time: the fields of the extension near the presented map of `x₀`.
+  choose O hO hx₀O ζ hζc hζ₀ h₀ e t he _ b hbc hb₀ hcl hinv using fun (γ : B) (hγ : γ.val ∉ A) ↦
+    PresentedMap.exists_transition_newMarkingIso hJ α x₀.toPresentedMap γ.val
+      (y₀.isTransverse γ) (z₀ := fun k ↦ (y₀.marking γ).point (.inr k))
       ((y₀.marking γ).point_injective.comp Sum.inr_injective) (y₀.range_marking_point_inr γ)
       h𝒰 (hB γ hγ) (m₀ := y₀.marking γ) (y₀.marking_point_inl γ) (fun _ ↦ rfl) (y₀.φ γ)
+  -- A class is read through its presented map, which has the graph of each representative, so
+  -- lies in the same open sets of presented maps and has the same `ζ` and `b`.
+  have hgraph (x : ThickenedMap Jfam β A) (hx : Finite (CategoryTheory.Aut x)) :
+      x.toPresentedMap.graph =
+        (thickened.toPresented A (CategoryTheory.ObjectProperty.IsoClasses.mk x hx)).graph := by
+    rw [thickened.graph_toPresented, graph_mk]
+  have hc₀O (γ : B) (hγ : γ.val ∉ A) : c₀.toPresented A ∈ O γ hγ :=
+    PresentedMap.mem_of_graph_eq (hO γ hγ) (hx₀O γ hγ) (hgraph x₀ hx₀)
+  have hinv₀ (γ : B) (hγ : γ.val ∉ A) := hinv γ hγ _ (hx₀O γ hγ) _ (hc₀O γ hγ)
+    (thickened.chartImage_toPresented_mk x₀ hx₀).symm
+  have hcl' (γ : B) (hγ : γ.val ∉ A) (c : thickened Jfam g n β A)
+      (hc : c.toPresented A ∈ O γ hγ) (x : ThickenedMap Jfam β A)
+      (hx : Finite (CategoryTheory.Aut x))
+      (hxc : CategoryTheory.ObjectProperty.IsoClasses.mk x hx = c) :
+      IsTransverse x.curve.marking x.u γ.val.divisor ∧
+      (∀ z, x.u z ∈ γ.val.divisor.carrier ↔
+        ∃ k, x.chartPoint α z = α.val.chart.family.incl (ζ γ hγ k (c.toPresented A))) ∧
+      ∃ (hp : (x.b α, fun k ↦ ζ γ hγ k (c.toPresented A)) ∈
+          α.val.chart.newMarkPositions γ.val.r)
+        (hO : ⟨_, hp⟩ ∈ (t γ hγ).O), (t γ hγ).base ⟨_, hO⟩ = b γ hγ (c.toPresented A) := by
+    subst hxc
+    have hxO : x.toPresentedMap ∈ O γ hγ :=
+      PresentedMap.mem_of_graph_eq (hO γ hγ) hc (hgraph x hx).symm
+    obtain ⟨hζx, hbx⟩ := hinv γ hγ _ hxO _ hc (thickened.chartImage_toPresented_mk x hx).symm
+    obtain ⟨hT, hiff, hp, hO', hbase⟩ := hcl γ hγ _ hxO
+    have hζx' : (fun k ↦ ζ γ hγ k
+        (thickened.toPresented A (CategoryTheory.ObjectProperty.IsoClasses.mk x hx))) =
+          fun k ↦ ζ γ hγ k x.toPresentedMap :=
+      funext fun k ↦ (hζx k).symm
+    refine ⟨hT, fun z ↦ (hiff z).trans (by simp only [hζx]), ?_⟩
+    rw [hζx', ← hbx]
+    exact ⟨hp, hO', hbase⟩
   -- The same data, read on `y₀` rather than on its restriction `x₀`.
   have hζ₀' (γ : B) (hγ : γ.val ∉ A) (k : Fin γ.val.r) :
-      α.val.chart.family.incl (ζ γ hγ k c₀) =
+      α.val.chart.family.incl (ζ γ hγ k x₀.toPresentedMap) =
         y₀.chartPoint ⟨α, h α.property⟩ ((y₀.marking γ).point (.inr k)) := by
     rw [hζ₀, ThickenedMap.chartPoint_restrict]
   have he' (γ : B) (hγ : γ.val ∉ A) (z : Σ i, y₀.curve.X i) :
       (e γ hγ).toIso (y₀.φ ⟨α, h α.property⟩ z) = y₀.φ γ z :=
     (congrArg (e γ hγ).toIso (congrFun (x₀.coe_newMarkingIso α (h₀ γ hγ)) z).symm).trans
       (he γ hγ z)
-  set O' := ⋂ (γ : B) (hγ : γ.val ∉ A), O γ hγ
-  have hO'O {c} (hc : c ∈ O') (γ : B) (hγ : γ.val ∉ A) : c ∈ O γ hγ :=
+  have hb₀' (γ : B) (hγ : γ.val ∉ A) : b γ hγ (c₀.toPresented A) = y₀.b γ :=
+    (hinv₀ γ hγ).2.symm.trans (hb₀ γ hγ)
+  have hA : A ≠ ∅ := Finset.ne_empty_of_mem α.property
+  set O' := ⋂ (γ : B) (hγ : γ.val ∉ A), thickened.toPresented A ⁻¹' O γ hγ
+  have hO'O {c} (hc : c ∈ O') (γ : B) (hγ : γ.val ∉ A) : c.toPresented A ∈ O γ hγ :=
     Set.mem_iInter₂.mp hc γ hγ
   have hc₀O' : c₀ ∈ O' := Set.mem_iInter₂.mpr hc₀O
   -- The clause that describes `s c` through a `B`-thickened map `y`.
   let Q : thickened Jfam g n β A → ThickenedMap Jfam β B → Prop := fun c y ↦
-    y.FollowsTransitions h α (fun γ hγ k ↦ ζ γ hγ k c) t ∧ ∀ γ hγ, y.b γ = b γ hγ c
+    y.FollowsTransitions h α (fun γ hγ k ↦ ζ γ hγ k (c.toPresented A)) t ∧
+      ∀ γ hγ, y.b γ = b γ hγ (c.toPresented A)
   -- At `c₀`, the representative `y₀` satisfies the clause.
   have hQ₀ : Q c₀ y₀ := by
-    refine ⟨ThickenedMap.followsTransitions_def.mpr fun γ hγ ↦ ?_, fun γ hγ ↦ (hb₀ γ hγ).symm⟩
-    obtain ⟨hp, hO, hbase⟩ := (hcl γ hγ c₀ (hc₀O γ hγ) x₀ hx₀ rfl).2.2
+    have hζc₀ : (fun (γ : B) (hγ : γ.val ∉ A) k ↦ ζ γ hγ k (c₀.toPresented A)) =
+        fun γ hγ k ↦ ζ γ hγ k x₀.toPresentedMap :=
+      funext fun γ ↦ funext fun hγ ↦ funext fun k ↦ ((hinv₀ γ hγ).1 k).symm
+    refine ⟨?_, fun γ hγ ↦ (hb₀' γ hγ).symm⟩
+    rw [hζc₀]
+    refine ThickenedMap.followsTransitions_def.mpr fun γ hγ ↦ ?_
+    obtain ⟨hp, hO, hbase⟩ := (hcl γ hγ _ (hx₀O γ hγ)).2.2
     refine ⟨hp, hO, (hbase.trans (hb₀ γ hγ)).symm, fun z ↦ ?_⟩
     rw [PresentedMap.chartPoint_def]
     exact (congrArg (fun w ↦ (γ.val.chart.fibreHomeomorph (y₀.b γ) (Quotient.mk _ w) :
@@ -428,7 +472,9 @@ theorem thickened.exists_extend
       exact ⟨y₀, hy₀, hz₀, fun _ ↦ ⟨rfl, hQ₀⟩, fun _ ↦ rfl⟩
     by_cases hc : c ∈ O'
     · obtain ⟨y, hy, hz, h₁, h₂⟩ := thickened.exists_restrict_eq_transition h α t
-        (fun γ hγ ↦ hcl γ hγ c (hO'O hc γ hγ))
+        (ζ := fun γ hγ k ↦ ζ γ hγ k (c.toPresented A))
+        (b := fun γ hγ ↦ b γ hγ (c.toPresented A))
+        (fun γ hγ ↦ hcl' γ hγ c (hO'O hc γ hγ))
       exact ⟨y, hy, hz, fun _ ↦ ⟨h₁, h₂⟩, fun h ↦ (hcc h).elim⟩
     · exact ⟨y₀, hy₀, hz₀, fun h ↦ (hc h).elim, fun _ ↦ rfl⟩
   choose Y hY hZ hYO hY₀ using hext'
@@ -441,10 +487,15 @@ theorem thickened.exists_extend
   have hs₀ : s c₀ = ⟨_, hd⟩ := Subtype.ext
     (CategoryTheory.ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _
       (CategoryTheory.eqToHom (hY₀ c₀ rfl)))
-  refine ⟨O', isOpen_iInter_of_finite fun γ ↦ isOpen_iInter_of_finite fun hγ ↦ hO γ hγ, hc₀O',
-    fun c hc ↦ ⟨s c, hsO c hc⟩, s, hs₀, hsO,
-    y₀, hy₀, hz₀, rfl, ζ, fun γ hγ k ↦ (hζc γ hγ k).mono fun c hc ↦ hO'O hc γ hγ, hζ₀', h₀, e,
-    t, b, he', fun γ hγ ↦ ⟨(hbc γ hγ).mono fun c hc ↦ hO'O hc γ hγ, hb₀ γ hγ⟩,
+  have hT := (thickened.continuous_toPresented hA).continuousOn (s := O')
+  refine ⟨O', isOpen_iInter_of_finite fun γ ↦ isOpen_iInter_of_finite fun hγ ↦
+      (hO γ hγ).preimage (thickened.continuous_toPresented hA), hc₀O',
+    fun c hc ↦ ⟨s c, hsO c hc⟩, s, hs₀, hsO, y₀, hy₀, hz₀, rfl,
+    fun γ hγ k c ↦ ζ γ hγ k (c.toPresented A),
+    fun γ hγ k ↦ (hζc γ hγ k).comp hT fun c hc ↦ hO'O hc γ hγ,
+    fun γ hγ k ↦ ζ γ hγ k x₀.toPresentedMap, fun γ hγ k ↦ (hinv₀ γ hγ).1 k |>.symm, hζ₀', h₀, e,
+    t, fun γ hγ c ↦ b γ hγ (c.toPresented A), he',
+    fun γ hγ ↦ ⟨(hbc γ hγ).comp hT fun c hc ↦ hO'O hc γ hγ, hb₀' γ hγ⟩,
     fun c hc ↦ ⟨Y c, hY c, hZ c, (hYO c hc).1, rfl, (hYO c hc).2⟩⟩
 
 open scoped TauCeti.ComplexManifold in
@@ -475,7 +526,7 @@ theorem thickened.continuousAt_extend
           kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B,
         s (footprintMap h d) = d ∧ (∀ c ∈ O, footprintMap h (s c) = c) ∧
         ContinuousAt s (footprintMap h d) := by
-  obtain ⟨O, hO, hc₀, -, s, hs₀, hsO, _, _, _, _, ζ, hζ, _, _, _, t, _, _, _, hcl⟩ :=
+  obtain ⟨O, hO, hc₀, -, s, hs₀, hsO, _, _, _, _, ζ, hζ, _, _, _, _, _, t, _, _, _, hcl⟩ :=
     thickened.exists_extend hJ α h h𝒰 hB d
   refine ⟨O, hO, hc₀, s, hs₀, hsO, ?_⟩
   set c₀ := footprintMap h d
