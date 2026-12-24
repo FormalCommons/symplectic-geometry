@@ -8,7 +8,9 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Orientation
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.SimplicialCylinder
+import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceInterval.Orientation
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.IncidenceAtZero
+import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.IsoOrientation
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.SimplexFace
 
 /-!
@@ -236,6 +238,51 @@ theorem intChainsPrism_intChainsLof {n : ℕ} (g : simplicial.{u}.Generator X n)
   -- The summand of the prism is the orientation module of `interval ⊤` only up to unfolding
   -- `PLCell.cylinder`, so `LinearMap.comp_apply` is applied as a term.
   exact LinearMap.comp_apply ..
+
+/-! ### The faces of the prism along the interval -/
+
+/-- The coefficient of the face of the cylinder `cyl k` at `V × Δ¹`, for a stratum `V` of
+codimension one of the standard simplex, on the orientation `z × [0, 1]` of the cylinder, is
+`w × [0, 1]`, where `w` is the image of `z` under the incidence map of the simplex from `⊤` to
+`V`, read in the face at `V` and transported to the standard simplex of dimension `V.card - 1`
+along `PLCell.simplexFaceIso`. There is no sign. -/
+theorem faceCoeff_cyl_interval (k : ℕ) (V : (simplex.{u} k).Idx) (hVlt : V < ⊤)
+    (hV : (simplex.{u} k).dim ⊤ = (simplex.{u} k).dim V + 1)
+    (z : (simplex.{u} k).orientation ⊤) :
+    simplicialCylinder.faceCoeff (cyl k) (interval V) (cylinder_dim_interval_eq_add_one hV)
+        ((simplex.{u} k).orientationCylinderInterval ⊤ z) =
+      (simplex.{u} (V.val.card - 1)).orientationCylinderInterval ⊤
+        ((simplexFaceIso k V).orientationEquiv (OrderIso.map_top _)
+          (((simplex.{u} k).faceOrientationEquiv V ⊤).symm
+            ((simplex.{u} k).incidence hVlt hV z))) := by
+  have hsl : (interval V : (simplex.{u} k).CylinderIdx) < interval ⊤ :=
+    interval_lt_interval_iff.mpr hVlt
+  have hS : (cylinderSimplexFaceIso k V).idxIso (interval ⊤) =
+      (interval ⊤ : (simplex.{u} (V.val.card - 1)).CylinderIdx) :=
+    (cylinderSimplexFaceIso_idxIso_interval V ⊤).trans (congrArg interval (OrderIso.map_top _))
+  have hR : Iso.idxIso (cylinderFaceIntervalIso (simplex.{u} k) V ≫ cylinderSimplexFaceIso k V) ⊤ =
+      (interval ⊤ : (simplex.{u} (V.val.card - 1)).CylinderIdx) := by
+    rw [comp_idxIso, OrderIso.trans_apply, cylinderFaceIntervalIso_idxIso_top, hS]
+  have hR' : (cylinderFaceIntervalSimplexIso V).idxIso ⊤ =
+      (interval ⊤ : (simplex.{u} (V.val.card - 1)).CylinderIdx) := by
+    rw [cylinderFaceIntervalSimplexIso_def, hR]
+  -- `faceCoeff_apply`, with the cells and strata of `simplicialCylinder` written as those of the
+  -- cylinder on the simplex, in which the lemmas below are stated: unifying the two forms inside
+  -- a larger term exceeds the recursion limit, while this one conversion is quick.
+  have hfc : simplicialCylinder.faceCoeff (cyl k) (interval V)
+      (cylinder_dim_interval_eq_add_one hV) ((simplex.{u} k).orientationCylinderInterval ⊤ z) =
+      Iso.orientationEquiv (cylinderFaceIntervalSimplexIso V)
+        hR' (((simplex.{u} k).cylinder.faceOrientationEquiv
+          (interval V : (simplex.{u} k).CylinderIdx) ⊤).symm
+            ((simplex.{u} k).cylinder.incidence hsl (cylinder_dim_interval_eq_add_one hV)
+              ((simplex.{u} k).orientationCylinderInterval ⊤ z))) :=
+    faceCoeff_apply (Y := simplicialCylinder.{u}) (cyl k) (interval V) _ hsl _
+  rw [hfc, Iso.orientationEquiv_congr (cylinderFaceIntervalSimplexIso_def V) hR' hR,
+    Iso.orientationEquiv_comp _ _ cylinderFaceIntervalIso_idxIso_top hS,
+    LinearEquiv.trans_apply, orientationEquiv_cylinderFaceIntervalIso_incidence_cylinder,
+    Iso.orientationEquiv_congr (cylinderSimplexFaceIso_def k V) hS
+      (by rw [Iso.cylinder_idxIso_interval, OrderIso.map_top]),
+    Iso.orientationEquiv_cylinder_orientationCylinderInterval _ _ _ (OrderIso.map_top _)]
 
 end MFSet
 

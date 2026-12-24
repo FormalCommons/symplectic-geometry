@@ -120,6 +120,38 @@ theorem incidence_cylinder_orientationCylinderInterval_eq_faceOrientationEquiv {
   exact ((faceOrientationEquiv_cylinderFaceIntervalIso_symm_orientationCylinderInterval t ⊤ _).trans
     (congrArg _ (LinearEquiv.apply_symm_apply _ _))).symm
 
+/-- **The incidence maps of the cylinder between strata `s × Δ¹`, read in the face.** For strata
+`t < s` of a cell `X` with `X.dim s = X.dim t + 1`, given here on the strata
+`interval t < interval s` of the cylinder, and an orientation `z` of `s`, the image of
+`PLCell.orientationCylinderInterval s z` under the incidence map of `X.cylinder` from `interval s`
+to `interval t`, read in the face of `X.cylinder` at `interval t` and transported along
+`PLCell.cylinderFaceIntervalIso X t`, is `PLCell.orientationCylinderInterval ⊤` of the image of
+`z` under the incidence map of `X`, read in the face of `X` at `t`. There is no sign.
+
+The hypotheses are stated on the cylinder, as those of `PLCell.incidence`, so that the lemma
+applies where the greatest stratum of the cylinder is written `⊤` rather than `interval ⊤`. -/
+theorem orientationEquiv_cylinderFaceIntervalIso_incidence_cylinder {s t : X.Idx}
+    (hlt : (CylinderIdx.interval t : X.cylinder.Idx) < CylinderIdx.interval s)
+    (hdim : X.cylinder.dim (CylinderIdx.interval s : X.CylinderIdx) =
+      X.cylinder.dim (CylinderIdx.interval t : X.CylinderIdx) + 1)
+    (z : X.orientation s) :
+    (cylinderFaceIntervalIso X t).orientationEquiv cylinderFaceIntervalIso_idxIso_top
+        ((X.cylinder.faceOrientationEquiv (CylinderIdx.interval t : X.CylinderIdx) ⊤).symm
+          (X.cylinder.incidence hlt hdim (X.orientationCylinderInterval s z))) =
+      (X.face t).orientationCylinderInterval ⊤ ((X.faceOrientationEquiv t ⊤).symm
+        (X.incidence (CylinderIdx.interval_lt_interval_iff.mp hlt)
+          (by simpa only [cylinder_dim_interval, Nat.add_right_cancel_iff] using hdim) z)) := by
+  -- `incidence_cylinder_orientationCylinderInterval_eq_faceOrientationEquiv`, with the stratum of
+  -- `(X.face t).cylinder` written `interval ⊤`, as in the statement.
+  have h : X.cylinder.incidence hlt hdim (X.orientationCylinderInterval s z) =
+      X.cylinder.faceOrientationEquiv (CylinderIdx.interval t : X.CylinderIdx) ⊤
+        (((cylinderFaceIntervalIso X t).orientationEquiv cylinderFaceIntervalIso_idxIso_top).symm
+          ((X.face t).orientationCylinderInterval ⊤ ((X.faceOrientationEquiv t ⊤).symm
+            (X.incidence (CylinderIdx.interval_lt_interval_iff.mp hlt)
+              (by simpa only [cylinder_dim_interval, Nat.add_right_cancel_iff] using hdim) z)))) :=
+    incidence_cylinder_orientationCylinderInterval_eq_faceOrientationEquiv _ _ z
+  rw [h, LinearEquiv.symm_apply_apply, LinearEquiv.apply_symm_apply]
+
 end PLCell
 
 end SymplecticGeometry
