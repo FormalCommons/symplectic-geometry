@@ -134,6 +134,8 @@ smooth family is a smooth section of the tangent bundle of `M` along `u 0`
   `t ↦ (u t, e t)`, the derivative `sectionDeriv` of `t ↦ ∂bar_J (u t) + η (u t) (e t)`.
   Restricting to families that take equal values at the two points of each node is left to the
   domain on which regularity is asked;
+* `SymplecticGeometry.StableMap.Perturbation.differentiableAt_sectionInChart_delbar_add`: along a
+  smooth family, the chart reading of `∂bar_J (u t) + η (u t) (e t)` is differentiable at `0`;
 * `SymplecticGeometry.StableMap.linearization_eq_add`: along a smooth family it is the derivative
   of `∂bar_J` plus that of `η`, by `sectionDeriv_add`, read in the chart at `u 0 z`, so that
   no zero is needed;
@@ -1037,6 +1039,17 @@ theorem linearization_def (η : Perturbation C E J) (u : ℝ → (Σ i, C i) →
   (rfl)
 
 variable {u u' u₁ u₂ : ℝ → (Σ i, C i) → M} {e e' e₁ e₂ : ℝ → E}
+
+/-- Along a smooth family `t ↦ (u t, e t)`, the chart reading of `t ↦ ∂bar_J (u t) + η (u t) (e t)`,
+the family whose derivative is the vertical linearization, is differentiable at `t = 0`. -/
+theorem Perturbation.differentiableAt_sectionInChart_delbar_add [I.Boundaryless]
+    (η : Perturbation C E J) (hu : IsSmoothFamily I u) (he : ContDiff ℝ ∞ e) (z : Σ i, C i) :
+    DifferentiableAt ℝ (sectionInChart (u 0 z) u
+      (fun t w ↦ delbar J (u t) w + η.toFun (u t) w (e t)) z) 0 := by
+  obtain ⟨i, x⟩ := z
+  rw [sectionInChart_add]
+  exact (differentiableAt_sectionInChart_delbar J (hu.contMDiffAt i (0, x))).add
+    (η.differentiableAt_sectionInChart u e _ hu he)
 
 /-- Along a smooth family, the vertical linearization is the derivative of `∂bar_J` plus that of
 the perturbation term. No zero of `∂bar_J` or of the thickened operator is needed. -/

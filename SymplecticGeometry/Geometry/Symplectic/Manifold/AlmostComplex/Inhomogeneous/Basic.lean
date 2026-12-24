@@ -28,6 +28,9 @@ bundle of `M`:
   case at a fixed point `x : P`, with `D` the identity: the map `y ↦ T_{y₀}(y) ∘ A (x, y)` is
   `Cⁿ` on the chart source at `y₀`.
 
+The fibre maps of a finite sum of sections are the sums of their fibre maps
+(`TauCeti.DomainDependentHomSection.tangentHom_sum`).
+
 It also builds such a section from a map of total spaces:
 
 * `TauCeti.DomainDependentHomSection.ofContMDiffTangentBundle`: for `P` of finite dimension, a
@@ -77,6 +80,13 @@ variable {EN HN N EQ HQ Q : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN]
   [TopologicalSpace HN] {IN : ModelWithCorners ℝ EN HN} [TopologicalSpace N] [ChartedSpace HN N]
   [NormedAddCommGroup EQ] [NormedSpace ℝ EQ] [TopologicalSpace HQ]
   {IQ : ModelWithCorners ℝ EQ HQ} [TopologicalSpace Q] [ChartedSpace HQ Q] [IsManifold IQ 1 Q]
+
+/-- The fibre maps of a finite sum of sections are the sums of their fibre maps. -/
+@[simp]
+theorem tangentHom_sum {κ : Type*} (s : Finset κ) (A : κ → DomainDependentHomSection I M IP P n)
+    (q : P × M) : (∑ k ∈ s, A k).tangentHom q = ∑ k ∈ s, (A k).tangentHom q :=
+  map_sum (AddMonoidHom.mk' (fun B : DomainDependentHomSection I M IP P n ↦ B.tangentHom q)
+    fun B B' ↦ tangentHom_add B B' q) A s
 
 /-- A `Cⁿ` section `A` over `P × M` of the bundle of linear maps `T_x P → T_y M`, read along a
 moving base point `b p` of `P × M` and composed on the domain side with linear maps
