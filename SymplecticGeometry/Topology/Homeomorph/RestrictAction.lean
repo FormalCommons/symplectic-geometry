@@ -33,9 +33,11 @@ by homeomorphisms. It is built with Mathlib's `Homeomorph.subtype`.
 
 * `TopCat.mapsTo_map_obj_of_apply_eq`: if `q ∘ ρ g = q` for every `g`, then each `ρ g` maps the
   preimage under `q` of an open into itself; `TopCat.restrictPreimage_restrictAction_apply`: the
-  restriction of `q` to such a preimage is invariant under the restricted action; and
+  restriction of `q` to such a preimage is invariant under the restricted action;
   `TopCat.restrictPreimage_restrictAction_comp_apply`: the restriction `p ⁻¹' Z → Z` of a map
-  `p` equivariant along a hom of groups is equivariant for the restricted actions.
+  `p` equivariant along a hom of groups is equivariant for the restricted actions; and
+  `TopCat.exists_restrictAction_eq_of_restrictPreimage_apply_eq`: if the fibres of `p` are
+  orbits of the kernel of that hom, so are those of its restriction.
 -/
 
 public section
@@ -161,6 +163,18 @@ theorem restrictPreimage_restrictAction_comp_apply {G' : Type*} [Group G'] {Y' :
     rw [MonoidHom.comp_apply] at h ⊢
     exact h.trans (restrictAction_apply_coe ρ' Z hZ (π g)
       ((ofHom (p.hom.restrictPreimage Z) : TopCat.of (p ⁻¹' Z) ⟶ TopCat.of Z) w)).symm
+
+/-- If each fibre of `p : Y ⟶ Y'` lies in an orbit of the kernel of a hom of groups `π`, then so
+does each fibre of the restriction `p ⁻¹' Z → Z` of `p`, for the restricted action on `p ⁻¹' Z`. -/
+theorem exists_restrictAction_eq_of_restrictPreimage_apply_eq {G' : Type*} [Group G']
+    {Y' : TopCat.{u}} {ρ : G →* (Y ≃ₜ Y)} {π : G →* G'} {p : Y ⟶ Y'} (Z : Set Y')
+    (hZ : ∀ g, Set.MapsTo (ρ g) (p ⁻¹' Z) (p ⁻¹' Z))
+    (horb : ∀ y z, p y = p z → ∃ g : G, π g = 1 ∧ ρ g y = z) (y z : TopCat.of (p ⁻¹' Z))
+    (h : (ofHom (p.hom.restrictPreimage Z) : TopCat.of (p ⁻¹' Z) ⟶ TopCat.of Z) y =
+      (ofHom (p.hom.restrictPreimage Z) : TopCat.of (p ⁻¹' Z) ⟶ TopCat.of Z) z) :
+    ∃ g : G, π g = 1 ∧ restrictAction ρ _ hZ g y = z := by
+  obtain ⟨g, hg, hgz⟩ := horb y z (congrArg Subtype.val h)
+  exact ⟨g, hg, Subtype.ext hgz⟩
 
 end TopCat
 

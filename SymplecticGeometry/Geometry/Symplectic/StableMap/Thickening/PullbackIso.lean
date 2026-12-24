@@ -136,7 +136,7 @@ theorem eventually_pullback_iso_eq_zero_of_mem_flagPointSet
     ∀ᶠ p in 𝓝 (y₀, z₀), ∀ q : M, c.pullback η (w.iso p.1) (fun _ ↦ q) p.2 = 0 := by
   refine eventually_pullback_iso_eq_zero_of_mem_relativeFormsVanishingNear hη ?_
   rw [Unfolding.fibreMap_eq_pointOf]
-  exact (c.pointOf_mem_nodes_iff _ _).2 ((AuxiliaryIso.apply_mem_flagPointSet_iff _ z₀).mpr hz₀)
+  exact (c.pointOf_mem_nodes_iff _ _).2 hz₀
 
 end Vanishing
 

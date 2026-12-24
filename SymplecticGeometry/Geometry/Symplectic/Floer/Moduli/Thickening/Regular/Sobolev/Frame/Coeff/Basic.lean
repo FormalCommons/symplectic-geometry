@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Basic
 public import TauCeti.Analysis.Sobolev.JetOperator
 public import TauCeti.Analysis.Sobolev.Strip.Jet
+import SymplecticGeometry.Geometry.Symplectic.Floer.CovariantLinearization.Frame
 import SymplecticGeometry.Geometry.Symplectic.Floer.CovariantLinearization.Periodic
 
 /-!
@@ -100,70 +101,19 @@ variable (Φ : x.CylinderFrame i F)
 
 variable (cov : CovariantDerivative I E (fun y : M ↦ TangentSpace I y))
 
-/-- The covariant linearization along the cylinder, on the frame applied to a fixed vector, is
-additive in the vector. The sum is taken in `E`. -/
-private theorem floerLinearization_frame_add (a a' : F) (z : ℝ × ℝ) :
-    ω.floerLinearization cov (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
-        (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-        (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w (a + a')) z =
-      HAdd.hAdd (α := E) (β := E)
-        (ω.floerLinearization cov (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
-          (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-          (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w a) z)
-        (ω.floerLinearization cov (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
-          (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-          (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w a') z) :=
-  -- The sum of the two fields is taken along the cylinder, as `floerLinearization_add` has it.
-  Eq.trans (congrArg (fun ξ ↦ ω.floerLinearization cov
-      (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
-      (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-      (fun z' ↦ x.u (x.domain.cylinderPoint i z')) ξ z) (funext fun w ↦ map_add (Φ w) a a'))
-    (SmoothTwoForm.floerLinearization_add _ _ _ _ _ _ _ _ _
-      (Φ.differentiableAt_sectionCoord_fst a z) (Φ.differentiableAt_sectionCoord_fst a' z)
-      (Φ.differentiableAt_sectionCoord_snd a z) (Φ.differentiableAt_sectionCoord_snd a' z))
-
-/-- The covariant linearization along the cylinder, on the frame applied to a fixed vector, is
-homogeneous in the vector. The product is taken in `E`. -/
-private theorem floerLinearization_frame_smul (r : ℝ) (a : F) (z : ℝ × ℝ) :
-    ω.floerLinearization cov (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
-        (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-        (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w (r • a)) z =
-      HSMul.hSMul (α := ℝ) (β := E) r
-        (ω.floerLinearization cov (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
-          (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-          (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w a) z) :=
-  Eq.trans (congrArg (fun ξ ↦ ω.floerLinearization cov
-      (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
-      (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-      (fun z' ↦ x.u (x.domain.cylinderPoint i z')) ξ z) (funext fun w ↦ map_smul (Φ w) r a))
-    (SmoothTwoForm.floerLinearization_smul _ _ _ _ _ _ _ _ r)
-
 /-- The coefficient of order zero of the operator read in the frame: the map
-`a ↦ (Φ z)⁻¹ (D (w ↦ Φ w a) z + Z (Φ z a))`, which is linear in `a` (`floerLinearization_add`,
-`floerLinearization_smul`) and so continuous, since `F` is finite-dimensional. -/
+`a ↦ (Φ z)⁻¹ (D (w ↦ Φ w a) z + Z (Φ z a))`, which is linear in `a`
+(`isLinearMap_floerLinearization_apply`) and so continuous, since `F` is finite-dimensional. -/
 def zeroOrderCoeff (z : ℝ × ℝ) : F →L[ℝ] F :=
   haveI := Φ.finiteDimensional
   LinearMap.toContinuousLinearMap <| ((Φ.toEquiv z).symm : E →ₗ[ℝ] F) ∘ₗ
-    { -- The two terms lie in the tangent space at `x.u` of the point; the sum is taken in `E`.
-      toFun a := HAdd.hAdd (α := E) (β := E)
-        (ω.floerLinearization cov (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
-          (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-          (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w a) z)
-        (x.cylinderFrozenDeriv i z cov (Φ z a))
-      map_add' a a' := by
-        have hZ : x.cylinderFrozenDeriv i z cov (Φ z (a + a')) = HAdd.hAdd (α := E) (β := E)
-            (x.cylinderFrozenDeriv i z cov (Φ z a)) (x.cylinderFrozenDeriv i z cov (Φ z a')) := by
-          rw [map_add (Φ z)]
-          exact map_add _ _ _
-        rw [floerLinearization_frame_add, hZ]
-        abel
-      map_smul' r a := by
-        have hZ : x.cylinderFrozenDeriv i z cov (Φ z (r • a)) = HSMul.hSMul (α := ℝ) (β := E) r
-            (x.cylinderFrozenDeriv i z cov (Φ z a)) := by
-          rw [map_smul (Φ z)]
-          exact map_smul _ _ _
-        rw [floerLinearization_frame_smul, hZ]
-        exact (smul_add r _ _).symm }
+    -- Both terms lie in the tangent space at `x.u` of the point, which is `E`.
+    ((SmoothTwoForm.isLinearMap_floerLinearization_apply ω cov
+        (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
+        (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
+        (u := fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w)
+        (Φ.differentiableAt_sectionCoord_fst · z) (Φ.differentiableAt_sectionCoord_snd · z)).mk' _ +
+      ((x.cylinderFrozenDeriv i z cov).toLinearMap ∘ₗ (Φ z).toLinearMap))
 
 /-- The value of the coefficient of order zero of the operator read in a frame. -/
 theorem zeroOrderCoeff_apply (z : ℝ × ℝ) (a : F) :
