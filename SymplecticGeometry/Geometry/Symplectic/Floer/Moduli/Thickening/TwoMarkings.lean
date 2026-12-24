@@ -27,8 +27,9 @@ subsequence in the compact metrizable space of stable curves, whose limit is the
 stable tree `C`. Forgetting marks is continuous there and agrees with keeping marks on classes
 (`markedThickenedModuli.markedDomain_restrictMarks`), and the space is Hausdorff, so `C` with the
 marks outside the range of `markLabelEmbedding e` forgotten has the point of the marked domain of
-`c₁`, and is isomorphic to the marked domain of each of its representatives; likewise for `e'`
-and `c₂` (`markedThickenedModuli.exists_strictMono_tendsto_markedDomain`).
+`c₁` (`markedThickenedModuli.toModuli_forget_eq_markedDomain`), and is isomorphic to the marked
+domain of each of its representatives (`markedThickenedModuli.nonempty_iso_forget_markedDomain`);
+likewise for `e'` and `c₂` (`markedThickenedModuli.exists_strictMono_tendsto_markedDomain`).
 
 These statements and proofs are those of
 `Floer.markedModuli.exists_strictMono_restrictMarks_eq_and_eq`,
