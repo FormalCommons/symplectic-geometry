@@ -108,6 +108,9 @@ the relative homology of `(X, A)` as the map induced by `TopPair.singularChainCo
   `TopPair.singularHomologyMap_comp_singularHomologyCongrDegreeIso_inv`: the maps induced on
   relative homology by a map of pairs commute with the change of degree
   `TopPair.singularHomologyCongrDegreeIso` along an equality of degrees.
+* `TopPair.singularHomologyCoefficientMap_comp_singularHomologyCongrDegreeIso_hom`,
+  `TopPair.singularHomologyCoefficientMap_comp_singularHomologyCongrDegreeIso_inv`: so do the
+  changes of coefficients.
 * `TopPair.singularHomologyCongrDegreeIso_refl`: the change of degree along `n = n` is the
   identity.
 * `TopPair.singularHomologyCongrDegreeIso_trans`: two changes of degree compose to the change
@@ -470,6 +473,29 @@ equal degrees. -/
 lemma singularHomologyMap_comp_singularHomologyCongrDegreeIso_inv :
     P.singularHomologyMap g R n ≫ (Q.singularHomologyCongrDegreeIso R h).inv =
       (P.singularHomologyCongrDegreeIso R h).inv ≫ P.singularHomologyMap g R m := by
+  subst h
+  simp
+
+variable (P) in
+/-- The change of coefficients of relative singular homology along `φ : R ⟶ R'` commutes with the
+identifications `TopPair.singularHomologyCongrDegreeIso` of the homologies in equal degrees. -/
+@[reassoc, elementwise nosimp]
+lemma singularHomologyCoefficientMap_comp_singularHomologyCongrDegreeIso_hom {R' : C}
+    (φ : R ⟶ R') :
+    P.singularHomologyCoefficientMap φ m ≫ (P.singularHomologyCongrDegreeIso R' h).hom =
+      (P.singularHomologyCongrDegreeIso R h).hom ≫ P.singularHomologyCoefficientMap φ n := by
+  subst h
+  simp
+
+variable (P) in
+/-- The change of coefficients of relative singular homology along `φ : R ⟶ R'` commutes with the
+inverses of the identifications `TopPair.singularHomologyCongrDegreeIso` of the homologies in
+equal degrees. -/
+@[reassoc, elementwise nosimp]
+lemma singularHomologyCoefficientMap_comp_singularHomologyCongrDegreeIso_inv {R' : C}
+    (φ : R ⟶ R') :
+    P.singularHomologyCoefficientMap φ n ≫ (P.singularHomologyCongrDegreeIso R' h).inv =
+      (P.singularHomologyCongrDegreeIso R h).inv ≫ P.singularHomologyCoefficientMap φ m := by
   subst h
   simp
 

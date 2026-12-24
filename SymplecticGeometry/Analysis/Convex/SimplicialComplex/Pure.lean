@@ -88,7 +88,9 @@ it that is pure of dimension `0`.
   subdivision inside the convex hull of a `k`-simplex of the subdivided complex lies in a face
   with `k + 1` vertices inside it.
 * `Geometry.SimplicialComplex.IsSubdivision.convexHull_subset_biUnion_card_eq`: the convex hull
-  of such a `k`-simplex is covered by the faces of the subdivision with `k + 1` vertices inside it.
+  of such a `k`-simplex is covered by the faces of the subdivision with `k + 1` vertices inside it;
+  `Geometry.SimplicialComplex.IsSubdivision.exists_card_eq_and_convexHull_subset`: in particular,
+  there is such a face.
 * `Geometry.SimplicialComplex.isPure_restrictConvexHull_convexHull`: the faces of a complex inside
   the convex hull of one of its `k`-simplices form a pure complex of dimension `k`.
 * `Geometry.SimplicialComplex.map_val_vertexScheme`: relabeling the faces of the vertex scheme
@@ -449,6 +451,18 @@ theorem IsSubdivision.convexHull_subset_biUnion_card_eq (h : L.IsSubdivision K)
   obtain ⟨t, htL, hst, htk, htσ⟩ :=
     h.exists_coface_of_convexHull_subset hL hσ hσk hsL (hsA.trans hA)
   exact mem_iUnion₂.2 ⟨t, ⟨htL, htk, htσ⟩, convexHull_mono (Finset.coe_subset.2 hst) hxs⟩
+
+/-- **A `k`-simplex contains a `k`-simplex of a subdivision.** Let `L` be a locally finite
+subdivision of `K`, and `σ` a face of `K` with `k + 1` vertices. Some face of `L` with `k + 1`
+vertices has its convex hull in that of `σ`. -/
+theorem IsSubdivision.exists_card_eq_and_convexHull_subset (h : L.IsSubdivision K)
+    (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E)) (hσ : σ ∈ K.faces)
+    (hσk : σ.card = k + 1) :
+    ∃ t ∈ L.faces, t.card = k + 1 ∧ convexHull ℝ (t : Set E) ⊆ convexHull ℝ (σ : Set E) := by
+  obtain ⟨v, hv⟩ := K.nonempty_of_mem_faces hσ
+  obtain ⟨t, ⟨ht, htk, htσ⟩, -⟩ :=
+    mem_iUnion₂.1 (h.convexHull_subset_biUnion_card_eq hL hσ hσk (subset_convexHull ℝ _ hv))
+  exact ⟨t, ht, htk, htσ⟩
 
 end Real
 
