@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ComplexOnVertices
 public import SymplecticGeometry.Topology.PL.Triangulation.Basic
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ImageComplex
+import SymplecticGeometry.Topology.PL.Cover
 
 /-!
 # Restricting an ordered triangulation to a subcomplex
@@ -34,6 +36,12 @@ inclusion `A → M` and the inclusion between the restrictions to nested subcomp
 coordinates, hence piecewise linear by `OrderedTriangulation.isPLMap_of_mapDomain`; the
 restriction to the whole complex is piecewise-linearly homeomorphic to `s`.
 
+Conversely, piecewise linearity can be checked on the restrictions to finitely many subcomplexes
+whose polyhedra cover `M` (`OrderedTriangulation.isPLMap_of_forall_restrict`). In barycentric
+coordinates the polyhedron of each subcomplex is the space of its coordinate subcomplex
+(`AbstractSimplicialComplex.space_coordSubcomplex`), a finite union of simplices, and maps
+glue along such pieces (`Geometry.SimplicialComplex.isPLOn_of_space_cover`).
+
 ## Main definitions
 
 * `OrderedTriangulation.restrict`: the restriction of an ordered triangulation to a subcomplex.
@@ -50,6 +58,10 @@ restriction to the whole complex is piecewise-linearly homeomorphic to `s`.
   nested subcomplexes is piecewise linear.
 * `OrderedTriangulation.isPLMap_restrict_right_iff`: a map into `A` is piecewise linear into the
   restriction exactly when its composite with the inclusion `A → M` is piecewise linear into `s`.
+* `OrderedTriangulation.isPLMap_of_forall_restrict`,
+  `OrderedTriangulation.isPLMap_of_restrict_of_restrict`: a map out of `M` is piecewise linear
+  when its restrictions to the polyhedra of finitely many (or two) subcomplexes that cover `M`
+  are.
 
 ## References
 
@@ -183,6 +195,71 @@ theorem isPLMap_restrict_right_iff {N : Type*} [TopologicalSpace N] {r : Ordered
   -- The vertex `v` of the restriction is a vertex of `P`, at which `L` evaluates.
   exact (congrArg (· v.val) (hFf y)).trans
     (s.restrict_e_symm_apply hP hA (f (r.e y)) (v : P.vertices)).symm
+
+/-- **Gluing piecewise-linear maps along subcomplexes.** Let finitely many subcomplexes `P j` of
+`s.K` be given, and let `A j ⊆ M` be the image under `s.e` of the polyhedron of `P j`. If the sets
+`A j` cover `M` and the restriction of `f` to each `A j` is piecewise linear from the restriction
+of `s` to `P j` to `t`, then `f` is piecewise linear from `s` to `t`. -/
+theorem isPLMap_of_forall_restrict {N : Type*} [TopologicalSpace N] {t : OrderedTriangulation N}
+    {f : M → N} {J : Type*} [Finite J] (P : J → PreAbstractSimplicialComplex s.ι)
+    (hP : ∀ j, P j ≤ s.K.toPreAbstractSimplicialComplex) (A : J → Set M)
+    (hA : ∀ j, A j = s.e '' realizationPolyhedron s.K (P j)) (hcov : ⋃ j, A j = univ)
+    (hf : ∀ j, (s.restrict (P j) (hP j) (A j) (hA j)).IsPLMap t (f ∘ Subtype.val)) :
+    s.IsPLMap t f := by
+  classical
+  -- In coordinates, on the space of the coordinate subcomplex spanned by `P j`, `f` is read by
+  -- a witness for its restriction composed with the restriction of functions to the vertices of
+  -- `P j`.
+  have key (j : J) : ∃ G : (s.ι → ℝ) → (t.ι → ℝ),
+      TauCeti.IsPLOn G (s.K.coordSubcomplex (P j)).space ∧
+        ∀ y : Realization s.K, y ∈ realizationPolyhedron s.K (P j) →
+          G y.val = ((t.e.symm (f (s.e y))).val : t.ι → ℝ) := by
+    obtain ⟨F, hF, hFf⟩ := isPLMap_iff.mp (hf j)
+    let L : (s.ι → ℝ) →L[ℝ] ((P j).vertices → ℝ) :=
+      ContinuousLinearMap.pi fun v => ContinuousLinearMap.proj v.val
+    have hmem (y : Realization s.K) (hy : y ∈ realizationPolyhedron s.K (P j)) : s.e y ∈ A j :=
+      hA j ▸ mem_image_of_mem _ hy
+    have hL (y : Realization s.K) (hy : y ∈ realizationPolyhedron s.K (P j)) :
+        L y.val = (((s.restrict (P j) (hP j) (A j) (hA j)).e.symm ⟨s.e y, hmem y hy⟩).val :
+          (P j).vertices → ℝ) :=
+      funext fun v => by
+        rw [restrict_e_symm_apply]
+        simp [L]
+    refine ⟨F ∘ L, hF.comp (TauCeti.isPLOn_continuousAffineMap L.toContinuousAffineMap _)
+      fun z hz => ?_, fun y hy => ?_⟩
+    · rw [space_coordSubcomplex] at hz
+      obtain ⟨y, hy, rfl⟩ := hz
+      exact ⟨_, (hL y hy).symm⟩
+    · rw [Function.comp_apply, hL y hy, hFf, Function.comp_apply, Homeomorph.apply_symm_apply]
+  choose G hG hGf using key
+  -- The map read in coordinates, defined on the coordinate image of the realization.
+  let H : (s.ι → ℝ) → (t.ι → ℝ) :=
+    Function.extend (fun y : Realization s.K => (y.val : s.ι → ℝ))
+      (fun y => ((t.e.symm (f (s.e y))).val : t.ι → ℝ)) 0
+  have hH (y : Realization s.K) : H y.val = ((t.e.symm (f (s.e y))).val : t.ι → ℝ) :=
+    (injective_realization_coe s.K).extend_apply _ _ y
+  refine isPLMap_iff.2 ⟨H, Geometry.SimplicialComplex.isPLOn_of_space_cover
+    (fun j => s.K.coordSubcomplex (P j))
+    (fun j => s.K.finite_faces_coordComplex.subset (coordSubcomplex_le _)) ?_ fun j => ?_, hH⟩
+  · rintro _ ⟨y, rfl⟩
+    obtain ⟨j, hj⟩ := mem_iUnion.1 (hcov.symm ▸ mem_univ (s.e y) : s.e y ∈ ⋃ j, A j)
+    rw [hA j, s.e.injective.mem_set_image] at hj
+    exact mem_iUnion.2 ⟨j, (coe_mem_space_coordSubcomplex_iff y).2 hj⟩
+  · refine ((hG j).mono inter_subset_right).congr ?_
+    rintro _ ⟨⟨y, rfl⟩, hy⟩
+    rw [hH, hGf j y ((coe_mem_space_coordSubcomplex_iff y).1 hy)]
+
+/-- **Gluing piecewise-linear maps along two subcomplexes.** If the images `A` and `B` under
+`s.e` of the polyhedra of two subcomplexes `P` and `Q` of `s.K` cover `M`, and the restrictions of
+`f` to `A` and to `B` are piecewise linear from the restrictions of `s` to `P` and to `Q` to `t`,
+then `f` is piecewise linear from `s` to `t`. -/
+theorem isPLMap_of_restrict_of_restrict {N : Type*} [TopologicalSpace N]
+    {t : OrderedTriangulation N} {f : M → N} (hAB : A ∪ B = univ)
+    (hfA : (s.restrict P hP A hA).IsPLMap t (f ∘ Subtype.val))
+    (hfB : (s.restrict Q hQ B hB).IsPLMap t (f ∘ Subtype.val)) : s.IsPLMap t f :=
+  s.isPLMap_of_forall_restrict (fun b => cond b P Q) (Bool.forall_bool.2 ⟨hQ, hP⟩)
+    (fun b => cond b A B) (Bool.forall_bool.2 ⟨hB, hA⟩) (by rwa [← union_eq_iUnion])
+    (Bool.forall_bool.2 ⟨hfB, hfA⟩)
 
 /-- The restriction of `s` to its whole complex, on `univ`, is piecewise-linearly homeomorphic to
 `s` by the inclusion `univ → M`. -/
