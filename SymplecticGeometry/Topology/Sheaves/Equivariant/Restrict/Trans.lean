@@ -87,6 +87,16 @@ theorem sheafRestrictInvariantPushforwardIso_trans :
     coe_invariantPushforwardObjEquiv_invariantPushforwardNestedRestrictIso_inv_app_apply,
     coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardIso_hom_app_apply,
     Opens.nestedRestrictionIso_hom_app_hom_app]
+  have hL := ConcreteCategory.congr_hom
+    (Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom (Opens.relativeOpenIso h).hom
+      ((Opens.relativeOpen h).sheafRestrict.map (e.sheafRestrictInvariantPushforwardIso q hq U).hom ≫
+        ((e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).sheafRestrictInvariantPushforwardIso
+          (U.ofHomRestrictPreimage q) (restrictPreimage_restrictAction_apply q hq U)
+          (Opens.relativeOpen h)).hom) D) s
+  erw [hL]
+  erw [ConcreteCategory.comp_apply, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+    ConcreteCategory.comp_apply]
+  rw [coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardIso_hom_app_apply]
   trace_state
   sorry
 
