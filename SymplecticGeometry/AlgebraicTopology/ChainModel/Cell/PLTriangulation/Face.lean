@@ -85,19 +85,13 @@ variable {X : PLCell.{u}} (T : X.PLTriangulation) (s : X.Idx)
 restriction of the triangulation of `T` to the subcomplex of `s`, whose polyhedron is the closed
 stratum of `s`, with, for each stratum `t ≤ s`, the subcomplex of `t` in `T` on the vertices of the
 subcomplex of `s`. These are the triangulation and the subcomplexes of the face at `s` of the cell
-`T.toPLCell`, and the identity is piecewise linear as the restriction of `T.toPLHomeomorph`. The
-body is exposed so that its triangulation and subcomplexes are these by definition. -/
+`T.toPLCell`. The body is exposed so that its triangulation and subcomplexes are these by
+definition. -/
 @[expose]
 def face : (X.face s).PLTriangulation where
   triangulation := (T.toPLCell.face s).triangulation
-  isPLMap_id := by
-    -- The restriction of `T.toPLHomeomorph` maps each point to itself.
-    have h := (T.toPLHomeomorph.restrict (X.subcomplex_le s) (X.preimage_Iic s)
-      (T.subcomplex_le s) (T.preimage_Iic s) fun x => by simp).isPLMap_coe
-    have hid : ⇑(T.toPLHomeomorph.restrict (X.subcomplex_le s) (X.preimage_Iic s)
-        (T.subcomplex_le s) (T.preimage_Iic s) fun x => by simp) = id :=
-      funext fun x => Subtype.ext (by simp)
-    rwa [hid] at h
+  isPLMap_id := (T.toPLCell.isPLMap_face_iff (s := s)).mpr
+    (T.isPLMap_id.comp (X.isPLMap_face_val (s := s)))
   subcomplex := (T.toPLCell.face s).subcomplex
   subcomplex_le := (T.toPLCell.face s).subcomplex_le
   stratum_le_iff := (T.toPLCell.face s).stratum_le_iff
