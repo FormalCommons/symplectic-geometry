@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Relabel.Basic
+public import TauCeti.Topology.Homeomorph.Cast
 
 /-!
 # Relabelling an abstract simplicial complex along an equivalence of vertices
@@ -21,8 +22,6 @@ barycentric coordinates forward along `e`, and its inverse pulls them back.
 * `AbstractSimplicialComplex.mapEquiv`: the image of a complex under an equivalence of vertices.
 * `AbstractSimplicialComplex.realizationMapEquiv`: the homeomorphism of realizations that pushes
   barycentric coordinates forward along the equivalence.
-* `AbstractSimplicialComplex.realizationCongr`: the homeomorphism of realizations along an
-  equality of complexes, which keeps barycentric coordinates.
 
 ## Implementation notes
 
@@ -98,18 +97,13 @@ theorem realizationMapEquiv_symm_apply_val (y : Realization (K.mapEquiv e)) :
   exact K.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph_symm_val
     (L := K.mapEquiv e) e.toEmbedding rfl rfl le_rfl _
 
-/-- The homeomorphism between the realizations of two equal complexes on the same vertex type:
-it keeps barycentric coordinates (`AbstractSimplicialComplex.realizationCongr_apply_val`). -/
-def realizationCongr {K K' : AbstractSimplicialComplex ι} (h : K = K') :
-    Realization K ≃ₜ Realization K' :=
-  h ▸ Homeomorph.refl _
-
-/-- The homeomorphism `realizationCongr h` keeps barycentric coordinates. -/
+/-- Tau Ceti's `Homeomorph.cast` between the realizations of two equal complexes on the same
+vertex type keeps barycentric coordinates. -/
 @[simp]
-theorem realizationCongr_apply_val {K K' : AbstractSimplicialComplex ι} (h : K = K')
-    (x : Realization K) : (realizationCongr h x).val = x.val := by
+theorem realization_cast_apply_val {K K' : AbstractSimplicialComplex ι} (h : K = K')
+    (x : Realization K) : (Homeomorph.cast (fun K => Realization K) h x).val = x.val := by
   subst h
-  rfl
+  simp
 
 end AbstractSimplicialComplex
 

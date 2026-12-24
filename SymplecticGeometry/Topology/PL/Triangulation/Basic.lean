@@ -1143,7 +1143,7 @@ Ceti's vertex scheme of `L`, which relabels barycentric coordinates along `equiv
 `AbstractSimplicialComplex.realizationMapEquiv` along the inverse relabelling. -/
 noncomputable def realizationHomeomorph :
     Realization (vertexScheme L) ≃ₜ Realization L.vertexScheme :=
-  (AbstractSimplicialComplex.realizationCongr (vertexScheme_def L)).trans
+  (Homeomorph.cast (fun K => Realization K) (vertexScheme_def L)).trans
     (L.vertexScheme.realizationMapEquiv (equivVertices L).symm).symm
 
 @[simp]

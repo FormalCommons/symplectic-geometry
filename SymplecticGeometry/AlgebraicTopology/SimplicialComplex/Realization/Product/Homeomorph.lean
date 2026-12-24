@@ -63,7 +63,7 @@ when the ordered product has finitely many faces: Tau Ceti's
 vertices back through `ofLex`. -/
 def orderedProdLexRealizationHomeomorph (hprod : (K.orderedProd L).faces.Finite) :
     Realization (K.orderedProdLex L) ≃ₜ Realization K × Realization L :=
-  (realizationCongr (orderedProdLex_def K L)).trans
+  (Homeomorph.cast (fun K => Realization K) (orderedProdLex_def K L)).trans
     (((K.orderedProd L).realizationMapEquiv toLex).symm.trans
       (K.orderedProdRealizationHomeomorph L hprod))
 
