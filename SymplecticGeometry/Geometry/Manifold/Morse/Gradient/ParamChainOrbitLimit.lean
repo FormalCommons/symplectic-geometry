@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainRecords
 import SymplecticGeometry.Dynamics.Flow.OrbitLimit
+import SymplecticGeometry.Order.Filter.Frequently
 import TauCeti.Dynamics.Flow.Lyapunov
 
 /-!
@@ -71,9 +72,9 @@ private theorem forward_split {Q : Prop} {z w : κ → α} {t u : κ → ℝ}
       (∀ᶠ a in l', 0 ≤ t a - u a ∧ φ (t a - u a) (w a) = m a) → Q) : Q := by
   by_cases h : ∀ᶠ a in l, t a ≤ u a
   · exact hle h
-  refine hnext _ inf_le_left (not_eventually.1 h).neBot' ?_
-  filter_upwards [hw.filter_mono inf_le_left, ht.filter_mono inf_le_left,
-    mem_inf_of_right (mem_principal_self {a | ¬t a ≤ u a})] with a hwa hta hlt
+  obtain ⟨l', hl', hne, hlt⟩ := (not_eventually.1 h).exists_le_eventually
+  refine hnext l' hl' hne ?_
+  filter_upwards [hw.filter_mono hl', ht.filter_mono hl', hlt] with a hwa hta hlt
   refine ⟨by linarith [not_le.1 hlt], ?_⟩
   rw [hwa, ← Flow.map_add, sub_add_cancel, hta.2]
 
@@ -90,9 +91,9 @@ private theorem backward_split {Q : Prop} {z w : κ → α} {t u : κ → ℝ}
     rw [Flow.map_add, ← hwa, hta.2]
   by_cases h : ∀ᶠ a in l, 0 ≤ t a + u a
   · exact hle (h.and key)
-  refine hnext _ inf_le_left (not_eventually.1 h).neBot' ?_
-  filter_upwards [key.filter_mono inf_le_left,
-    mem_inf_of_right (mem_principal_self {a | ¬0 ≤ t a + u a})] with a hka hlt
+  obtain ⟨l', hl', hne, hlt⟩ := (not_eventually.1 h).exists_le_eventually
+  refine hnext l' hl' hne ?_
+  filter_upwards [key.filter_mono hl', hlt] with a hka hlt
   exact ⟨(not_le.1 hlt).le, hka⟩
 
 variable [T2Space α]
@@ -138,17 +139,16 @@ private theorem mem_of_frequently {z : κ → α}
       (∀ᶠ a in l', t a ≤ 0 ∧ φ (t a) (z a) = m a) → m₀ ∈ S)
     (h : ∃ᶠ a in l, ∃ t, φ t (z a) = m a) : m₀ ∈ S := by
   classical
+  obtain ⟨l', hl', hne, hex⟩ := h.exists_le_eventually
   let t : κ → ℝ := fun a ↦ if ha : ∃ t, φ t (z a) = m a then ha.choose else 0
-  have ht : ∀ᶠ a in l ⊓ 𝓟 {a | ∃ t, φ t (z a) = m a}, φ (t a) (z a) = m a := by
-    filter_upwards [mem_inf_of_right (mem_principal_self {a | ∃ t, φ t (z a) = m a})] with a ha
-    have ha' : ∃ t, φ t (z a) = m a := ha
-    simp only [t, ha', ↓reduceDIte]
-    exact ha'.choose_spec
-  by_cases hs : ∀ᶠ a in l ⊓ 𝓟 {a | ∃ t, φ t (z a) = m a}, t a ≤ 0
-  · exact hB _ inf_le_left h.neBot' t (hs.and ht)
-  refine hF _ (inf_le_left.trans inf_le_left) (not_eventually.1 hs).neBot' t ?_
-  filter_upwards [ht.filter_mono inf_le_left,
-    mem_inf_of_right (mem_principal_self {a | ¬t a ≤ 0})] with a hta hlt
+  have ht : ∀ᶠ a in l', φ (t a) (z a) = m a := hex.mono fun a ha ↦ by
+    simp only [t, ha, ↓reduceDIte]
+    exact ha.choose_spec
+  by_cases hs : ∀ᶠ a in l', t a ≤ 0
+  · exact hB l' hl' hne t (hs.and ht)
+  obtain ⟨l'', hl'', hne', hlt⟩ := (not_eventually.1 hs).exists_le_eventually
+  refine hF l'' (hl''.trans hl') hne' t ?_
+  filter_upwards [ht.filter_mono hl'', hlt] with a hta hlt
   exact ⟨(not_le.1 hlt).le, hta⟩
 
 end Flow
@@ -170,43 +170,15 @@ section Steps
 variable {D}
 
 omit [CompactSpace M] [T2Space M] in
-private theorem tendsto_param (hc : Tendsto c l (𝓝 c₀)) (j : Fin (n + 1)) :
-    Tendsto (fun a ↦ (c a).2.1 j) l (𝓝 (c₀.2.1 j)) :=
-  ((by fun_prop : Continuous fun x : Chains M (n + 1) ↦ x.2.1 j).tendsto c₀).comp hc
-
-omit [CompactSpace M] [T2Space M] in
-private theorem tendsto_entrance (hc : Tendsto c l (𝓝 c₀)) (j : Fin (n + 1)) :
-    Tendsto (fun a ↦ ((c a).2.2 j).1) l (𝓝 (c₀.2.2 j).1) :=
-  ((by fun_prop : Continuous fun x : Chains M (n + 1) ↦ (x.2.2 j).1).tendsto c₀).comp hc
-
-omit [CompactSpace M] [T2Space M] in
-private theorem tendsto_exit (hc : Tendsto c l (𝓝 c₀)) (j : Fin (n + 1)) :
-    Tendsto (fun a ↦ ((c a).2.2 j).2) l (𝓝 (c₀.2.2 j).2) :=
-  ((by fun_prop : Continuous fun x : Chains M (n + 1) ↦ (x.2.2 j).2).tendsto c₀).comp hc
-
-omit [CompactSpace M] [T2Space M] in
-private theorem tendsto_fst (hc : Tendsto c l (𝓝 c₀)) : Tendsto (fun a ↦ (c a).1) l (𝓝 c₀.1) :=
-  (continuous_fst.tendsto c₀).comp hc
-
-omit [CompactSpace M] [T2Space M] in
-private theorem param_eq_zero [l.NeBot] (hc : Tendsto c l (𝓝 c₀)) {j : Fin (n + 1)}
-    (h : ∀ᶠ a in l, (c a).2.1 j = 0) : c₀.2.1 j = 0 :=
-  tendsto_nhds_unique (tendsto_param hc j) (tendsto_const_nhds.congr' (h.mono fun _ ha ↦ ha.symm))
-
-private theorem orbit_entrance_subset (j : Fin (n + 1)) :
-    (negGradientFlow g hf).orbit (c₀.2.2 j).1 ⊆ D.chainOrbits c₀ := fun _ hy ↦ by
-  obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1 hy
-  exact D.negGradientFlow_entrance_mem_chainOrbits c₀ j t
-
-private theorem orbit_exit_subset (j : Fin (n + 1)) :
-    (negGradientFlow g hf).orbit (c₀.2.2 j).2 ⊆ D.chainOrbits c₀ := fun _ hy ↦ by
-  obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1 hy
-  exact D.negGradientFlow_exit_mem_chainOrbits c₀ j t
-
-private theorem orbit_fst_subset :
-    (negGradientFlow g hf).orbit c₀.1 ⊆ D.chainOrbits c₀ := fun _ hy ↦ by
-  obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1 hy
-  exact D.negGradientFlow_fst_mem_chainOrbits c₀ t
+/-- If the parameter of box `j` is not eventually nonzero along `l`, then it is eventually `0`
+along a nontrivial filter finer than `l`, and the parameter of the limit chain is `0`. -/
+private theorem exists_le_param_eq_zero (hc : Tendsto c l (𝓝 c₀)) {j : Fin (n + 1)}
+    (h : ¬∀ᶠ a in l, (c a).2.1 j ≠ 0) :
+    ∃ l' ≤ l, l'.NeBot ∧ (∀ᶠ a in l', (c a).2.1 j = 0) ∧ c₀.2.1 j = 0 := by
+  obtain ⟨l', hl', hne, hz'⟩ := (not_eventually.1 h).exists_le_eventually
+  have hz : ∀ᶠ a in l', (c a).2.1 j = 0 := hz'.mono fun _ ↦ not_not.1
+  exact ⟨l', hl', hne, hz, tendsto_nhds_unique ((hc.snd_nhds.fst_nhds.apply_nhds j).mono_left hl')
+    (tendsto_const_nhds.congr' (hz.mono fun _ ha ↦ ha.symm))⟩
 
 /-- Inside box `j`, between the entrance point and the exit point of pieces of positive
 parameter: the limit lies on the orbit of the limit entrance or exit point. -/
@@ -227,18 +199,19 @@ private theorem mem_chainOrbits_of_mem_box [l.NeBot] (j : Fin (n + 1))
   by_cases hτ₀ : c₀.2.1 j = 0
   · obtain ⟨h₁, h₂⟩ := hzero₀ hτ₀
     rcases Flow.mem_orbit_or_mem_orbit_or_eq_of_mem_stableSet_of_mem_unstableSet hf.continuous
-      (antitone_negGradientFlow g hf) (tendsto_entrance hc j)
+      (antitone_negGradientFlow g hf) (hc.snd_nhds.snd_nhds.apply_nhds j).fst_nhds
       (u := fun a ↦ -Real.log ((c a).2.1 j))
-      ((tendsto_exit hc j).congr' (hs.mono fun a h ↦ h.2.1)) h₁ h₂
+      ((hc.snd_nhds.snd_nhds.apply_nhds j).snd_nhds.congr' (hs.mono fun a h ↦ h.2.1)) h₁ h₂
       (hs.mono fun a h ↦ ⟨h.2.2.1, h.2.2.2.1⟩) hm' with h | h | h
-    · exact orbit_entrance_subset j h
-    · exact orbit_exit_subset j h
+    · exact D.orbit_entrance_subset_chainOrbits c₀ j h
+    · exact D.orbit_exit_subset_chainOrbits c₀ j h
     · exact absurd (h.symm.trans hfm₀) (hLcrit _ hcrit)
   · have hu : Tendsto (fun a ↦ -Real.log ((c a).2.1 j)) l (𝓝 (-Real.log (c₀.2.1 j))) :=
-      ((Real.continuousAt_log hτ₀).tendsto.comp (tendsto_param hc j)).neg
-    refine orbit_entrance_subset j (Flow.mem_orbit_of_tendsto_of_abs_le (tendsto_entrance hc j)
-      (C := -Real.log (c₀.2.1 j) + 1) (((hu.eventually (eventually_lt_nhds (lt_add_one _))).and
-        hs).mono fun a h ↦ abs_le.2 ⟨?_, ?_⟩) hm')
+      ((Real.continuousAt_log hτ₀).tendsto.comp (hc.snd_nhds.fst_nhds.apply_nhds j)).neg
+    refine D.orbit_entrance_subset_chainOrbits c₀ j (Flow.mem_orbit_of_tendsto_of_abs_le
+      (hc.snd_nhds.snd_nhds.apply_nhds j).fst_nhds (C := -Real.log (c₀.2.1 j) + 1)
+      (((hu.eventually (eventually_lt_nhds (lt_add_one _))).and hs).mono fun a h ↦
+        abs_le.2 ⟨?_, ?_⟩) hm')
     · linarith [h.1, h.2.2.2.1, h.2.2.2.2.1]
     · linarith [h.1, h.2.2.2.2.1]
 
@@ -267,12 +240,9 @@ private theorem forward_box (j : Fin (n + 1)) (hc : Tendsto c l (𝓝 c₀))
     exact mem_chainOrbits_of_mem_box j (hc.mono_left hl') (hm.mono_left hl') hfm₀ hcrit hLcrit
       hzero₀ (s := t) ((h0.and (ht.and hle)).mono fun a h ↦
         ⟨h.1, hflow a h.1, h.2.1.1, h.2.2, h.2.1.2⟩)
-  · have := (not_eventually.1 h0).neBot'
-    have hz : ∀ᶠ a in l' ⊓ 𝓟 {a | ¬(c a).2.1 j ≠ 0}, (c a).2.1 j = 0 :=
-      Eventually.mono (mem_inf_of_right (mem_principal_self _)) fun _ ha ↦ not_not.1 ha
-    have hl'' : l' ⊓ 𝓟 {a | ¬(c a).2.1 j ≠ 0} ≤ l := inf_le_left.trans hl'
-    have ht' := ht.filter_mono (inf_le_left (b := 𝓟 {a | ¬(c a).2.1 j ≠ 0}))
-    have hτ₀ := param_eq_zero (hc.mono_left hl'') hz
+  · obtain ⟨l'', hl'', hne', hz, hτ₀⟩ := exists_le_param_eq_zero (hc.mono_left hl') h0
+    have ht' := ht.filter_mono hl''
+    replace hl'' := hl''.trans hl'
     obtain ⟨a, ha, hta⟩ := (hz.and ht').exists
     have hle : f (D.c (j + 1)) ≤ L := by
       rw [← hfm a, ← hta.2]
@@ -280,10 +250,11 @@ private theorem forward_box (j : Fin (n + 1)) (hc : Tendsto c l (𝓝 c₀))
         (Flow.isInvariant_stableSet _ _ (t a) (hzero a ha)) hf.continuous.continuousAt
         (antitone_negGradientFlow g hf _)
     rcases Flow.mem_orbit_or_le_of_tendsto_of_mem_stableSet hf.continuous
-      (antitone_negGradientFlow g hf) ((tendsto_entrance hc j).mono_left hl'') (hzero₀ hτ₀).1
+      (antitone_negGradientFlow g hf) ((hc.snd_nhds.snd_nhds.apply_nhds j).fst_nhds.mono_left hl'')
+      (hzero₀ hτ₀).1
       (ht'.mono fun a h ↦ h.1) ((hm.mono_left hl'').congr' (ht'.mono fun a h ↦ h.2.symm))
       with h | h
-    · exact orbit_entrance_subset j h
+    · exact D.orbit_entrance_subset_chainOrbits c₀ j h
     · exact absurd (le_antisymm hle (hfm₀ ▸ h)) (hLcrit _ hcrit)
 
 /-- Backward through box `j`: from the exit point back to the entrance point. -/
@@ -311,12 +282,9 @@ private theorem backward_box (j : Fin (n + 1)) (hc : Tendsto c l (𝓝 c₀))
     exact mem_chainOrbits_of_mem_box j (hc.mono_left hl') (hm.mono_left hl') hfm₀ hcrit hLcrit
       hzero₀ ((h0.and (ht.and hle)).mono fun a h ↦
         ⟨h.1, hflow a h.1, h.2.2.1, by linarith [h.2.1.1], h.2.2.2⟩)
-  · have := (not_eventually.1 h0).neBot'
-    have hz : ∀ᶠ a in l' ⊓ 𝓟 {a | ¬(c a).2.1 j ≠ 0}, (c a).2.1 j = 0 :=
-      Eventually.mono (mem_inf_of_right (mem_principal_self _)) fun _ ha ↦ not_not.1 ha
-    have hl'' : l' ⊓ 𝓟 {a | ¬(c a).2.1 j ≠ 0} ≤ l := inf_le_left.trans hl'
-    have ht' := ht.filter_mono (inf_le_left (b := 𝓟 {a | ¬(c a).2.1 j ≠ 0}))
-    have hτ₀ := param_eq_zero (hc.mono_left hl'') hz
+  · obtain ⟨l'', hl'', hne', hz, hτ₀⟩ := exists_le_param_eq_zero (hc.mono_left hl') h0
+    have ht' := ht.filter_mono hl''
+    replace hl'' := hl''.trans hl'
     obtain ⟨a, ha, hta⟩ := (hz.and ht').exists
     have hle : L ≤ f (D.c (j + 1)) := by
       rw [← hfm a, ← hta.2]
@@ -324,10 +292,11 @@ private theorem backward_box (j : Fin (n + 1)) (hc : Tendsto c l (𝓝 c₀))
         (Flow.isInvariant_unstableSet _ _ (t a) (hzero a ha)) hf.continuous.continuousAt
         (antitone_negGradientFlow g hf _)
     rcases Flow.mem_orbit_or_le_of_tendsto_of_mem_unstableSet hf.continuous
-      (antitone_negGradientFlow g hf) ((tendsto_exit hc j).mono_left hl'') (hzero₀ hτ₀).2
+      (antitone_negGradientFlow g hf) ((hc.snd_nhds.snd_nhds.apply_nhds j).snd_nhds.mono_left hl'')
+      (hzero₀ hτ₀).2
       (ht'.mono fun a h ↦ h.1) ((hm.mono_left hl'').congr' (ht'.mono fun a h ↦ h.2.symm))
       with h | h
-    · exact orbit_exit_subset j h
+    · exact D.orbit_exit_subset_chainOrbits c₀ j h
     · exact absurd (le_antisymm (hfm₀ ▸ h) hle) (hLcrit _ hcrit)
 
 /-- Forward after the last exit point. -/
@@ -344,10 +313,11 @@ private theorem forward_last (hc : Tendsto c l (𝓝 c₀)) (hm : Tendsto m l (�
   cases be with
   | false =>
     rcases Flow.mem_orbit_or_le_of_tendsto_of_mem_stableSet hf.continuous
-      (antitone_negGradientFlow g hf) ((tendsto_exit hc _).mono_left hl') (hye rfl)
+      (antitone_negGradientFlow g hf) ((hc.snd_nhds.snd_nhds.apply_nhds _).snd_nhds.mono_left hl')
+      (hye rfl)
       (ht.mono fun a h ↦ h.1) ((hm.mono_left hl').congr' (ht.mono fun a h ↦ h.2.symm))
       with h | h
-    · exact orbit_exit_subset _ h
+    · exact D.orbit_exit_subset_chainOrbits c₀ _ h
     · simp only [Bool.cond_false] at hL
       linarith
   | true =>
@@ -372,10 +342,10 @@ private theorem backward_fst (hc : Tendsto c l (𝓝 c₀)) (hm : Tendsto m l (�
   cases bs with
   | false =>
     rcases Flow.mem_orbit_or_le_of_tendsto_of_mem_unstableSet hf.continuous
-      (antitone_negGradientFlow g hf) ((tendsto_fst hc).mono_left hl') (hxs rfl)
+      (antitone_negGradientFlow g hf) (hc.fst_nhds.mono_left hl') (hxs rfl)
       (ht.mono fun a h ↦ h.1) ((hm.mono_left hl').congr' (ht.mono fun a h ↦ h.2.symm))
       with h | h
-    · exact orbit_fst_subset h
+    · exact D.orbit_fst_subset_chainOrbits c₀ h
     · simp only [Bool.cond_false] at hL
       linarith
   | true =>
@@ -389,28 +359,25 @@ private theorem backward_fst (hc : Tendsto c l (𝓝 c₀)) (hm : Tendsto m l (�
 
 end Steps
 
-variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
-
 /-- **A limit of points on the orbits of converging chains lies on the orbits of the limit
 chain.** Let chains `c a` through `n + 1` boxes converge to `c₀` along a nontrivial filter. Let
-each `c a` follow the flow between its boxes, have box parameters in `[0, 1]`, have at each box
-`i` of parameter `τ ≠ 0` a piece of the box of box time `-Real.log τ`
-(`BoxChainData.segmentPieces`), and at each box of parameter `0` a piece that enters in the
-stable set and leaves in the unstable set of the critical point `D.c (i + 1)`; let the pieces of
-`c₀` of parameter `0` do the same. Let `bs` and `be` say whether the chains are broken at their
-first and their last box (then the parameter of that box is `0` for each `c a`), and put
-`xs' = D.c 1` if `bs` and `xs' = xs` otherwise, `ye' = D.c (n + 1)` if `be` and `ye' = ye`
-otherwise, where `c₀` starts in the unstable set of `xs` if `bs` is false and leaves its last box
-in the stable set of `ye` if `be` is false. If `L` lies strictly between `f ye'` and `f xs'` and
-is not a critical value of `f`, and points `m a` of `BoxChainData.chainOrbits (c a)` on the level
-`L` tend to `m₀`, then `m₀` lies in `BoxChainData.chainOrbits c₀`. The maps `Φ j` must read the
-flow in their boxes (`BoxChainData.ReadsFlow`). -/
-theorem mem_chainOrbits_of_tendsto (hΦ : D.ReadsFlow) [l.NeBot] (hc : Tendsto c l (𝓝 c₀))
+each `c a` follow the flow between its boxes, have at each box `i` of parameter `τ ≠ 0` its exit
+point at time `-Real.log τ` after its entrance point, and at each box of parameter `0` a piece
+that enters in the stable set and leaves in the unstable set of the critical point `D.c (i + 1)`;
+let the pieces of `c₀` of parameter `0` do the same. Let `bs` and `be` say whether the chains
+are broken at their first and their last box (then the parameter of that box is `0` for each
+`c a`), and put `xs' = D.c 1` if `bs` and `xs' = xs` otherwise, `ye' = D.c (n + 1)` if `be` and
+`ye' = ye` otherwise, where `c₀` starts in the unstable set of `xs` if `bs` is false and leaves
+its last box in the stable set of `ye` if `be` is false. If `L` lies strictly between `f ye'` and
+`f xs'` and is not a critical value of `f`, and points `m a` of
+`BoxChainData.chainOrbits (c a)` on the level `L` tend to `m₀`, then `m₀` lies in
+`BoxChainData.chainOrbits c₀`. `BoxChainData.mem_chainOrbits_of_tendsto` is the form for pieces
+of `BoxChainData.segmentPieces`. -/
+theorem mem_chainOrbits_of_tendsto_of_snd_eq [l.NeBot] (hc : Tendsto c l (𝓝 c₀))
     (hcrit : ∀ j : Fin (n + 1), D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
-    (hcT : ∀ a, D.FollowsFlow (c a)) (hτ : ∀ a i, (c a).2.1 i ∈ Icc (0 : ℝ) 1)
-    (hseg : ∀ a (i : Fin (n + 1)), (c a).2.1 i ≠ 0 →
-      ∃ (γ' : (D.B i).unstable → (D.B i).stable) (X : Set ((D.B i).stable × (D.B i).unstable)),
-        (c a).2.2 i ∈ D.segmentPieces i γ' X (-Real.log ((c a).2.1 i)))
+    (hcT : ∀ a, D.FollowsFlow (c a))
+    (hflow : ∀ a (i : Fin (n + 1)), (c a).2.1 i ≠ 0 →
+      ((c a).2.2 i).2 = negGradientFlow g hf (-Real.log ((c a).2.1 i)) ((c a).2.2 i).1)
     (hzero : ∀ a (i : Fin (n + 1)), (c a).2.1 i = 0 →
       ((c a).2.2 i).1 ∈ (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
         ((c a).2.2 i).2 ∈ (negGradientFlow g hf).unstableSet (D.c (i + 1)))
@@ -427,12 +394,6 @@ theorem mem_chainOrbits_of_tendsto (hΦ : D.ReadsFlow) [l.NeBot] (hc : Tendsto c
     m₀ ∈ D.chainOrbits c₀ := by
   have hfm₀ : f m₀ = L := tendsto_nhds_unique ((hf.continuous.tendsto m₀).comp hm₀)
     (tendsto_const_nhds.congr fun a ↦ (hfm a).symm)
-  have hflow : ∀ a (j : Fin (n + 1)), (c a).2.1 j ≠ 0 →
-      ((c a).2.2 j).2 = negGradientFlow g hf (-Real.log ((c a).2.1 j)) ((c a).2.2 j).1 :=
-    fun a j h ↦ by
-      obtain ⟨γ', X, hq⟩ := hseg a j h
-      exact D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ
-        (neg_nonneg.2 (Real.log_nonpos (hτ a j).1 (hτ a j).2)) hq
   have hbe' : be = true → ∀ a,
       ((c a).2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).unstableSet (D.c (n + 1)) :=
     fun h a ↦ by simpa using (hzero a (Fin.last n) (hbe h a)).2
@@ -454,12 +415,12 @@ theorem mem_chainOrbits_of_tendsto (hΦ : D.ReadsFlow) [l.NeBot] (hc : Tendsto c
       exact ⟨h, forward_box _ hc hm₀ hfm₀ hfm (hcrit _) hLcrit (fun a h ↦ (hzero a _ h).1)
         (hzero₀ _) (hflow · _) h⟩
     | cast j ih =>
-      have h := forward_gap (tendsto_exit hc j.castSucc) (orbit_exit_subset j.castSucc)
-        (fun a ↦ (hcT a).entrance_succ j) hm₀ ih.2
+      have h := forward_gap (hc.snd_nhds.snd_nhds.apply_nhds j.castSucc).snd_nhds
+        (D.orbit_exit_subset_chainOrbits c₀ j.castSucc) (fun a ↦ (hcT a).entrance_succ j) hm₀ ih.2
       exact ⟨h, forward_box _ hc hm₀ hfm₀ hfm (hcrit _) hLcrit (fun a h ↦ (hzero a _ h).1)
         (hzero₀ _) (hflow · _) h⟩
-  have hFfst := forward_gap (tendsto_fst hc) orbit_fst_subset (fun a ↦ (hcT a).entrance_zero) hm₀
-    (hF 0).2
+  have hFfst := forward_gap hc.fst_nhds (D.orbit_fst_subset_chainOrbits c₀)
+    (fun a ↦ (hcT a).entrance_zero) hm₀ (hF 0).2
   -- Backward: from the first point on to the last exit point.
   have hBfst := backward_fst hc hm₀ hfm₀ hfm hL.2 hbs' hxs
   have hB : ∀ j : Fin (n + 1),
@@ -472,13 +433,13 @@ theorem mem_chainOrbits_of_tendsto (hΦ : D.ReadsFlow) [l.NeBot] (hc : Tendsto c
     intro j
     induction j using Fin.induction with
     | zero =>
-      have h := backward_gap (tendsto_fst hc) orbit_fst_subset (fun a ↦ (hcT a).entrance_zero)
-        hm₀ hBfst
+      have h := backward_gap hc.fst_nhds (D.orbit_fst_subset_chainOrbits c₀)
+        (fun a ↦ (hcT a).entrance_zero) hm₀ hBfst
       exact ⟨h, backward_box _ hc hm₀ hfm₀ hfm (hcrit _) hLcrit (fun a h ↦ (hzero a _ h).2)
         (hzero₀ _) (hflow · _) h⟩
     | succ j ih =>
-      have h := backward_gap (tendsto_exit hc j.castSucc) (orbit_exit_subset j.castSucc)
-        (fun a ↦ (hcT a).entrance_succ j) hm₀ ih.2
+      have h := backward_gap (hc.snd_nhds.snd_nhds.apply_nhds j.castSucc).snd_nhds
+        (D.orbit_exit_subset_chainOrbits c₀ j.castSucc) (fun a ↦ (hcT a).entrance_succ j) hm₀ ih.2
       exact ⟨h, backward_box _ hc hm₀ hfm₀ hfm (hcrit _) hLcrit (fun a h ↦ (hzero a _ h).2)
         (hzero₀ _) (hflow · _) h⟩
   -- Each `m a` lies on the orbit of a point of `c a`; one kind of point occurs frequently.
@@ -497,6 +458,39 @@ theorem mem_chainOrbits_of_tendsto (hΦ : D.ReadsFlow) [l.NeBot] (hc : Tendsto c
   · exact (ha₂ j).1 h
   · exact (ha₂ j).2 h
   · exact hLcrit _ (hcrit j) (by rw [← h]; exact hfm a)
+
+variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+
+/-- **A limit of points on the orbits of converging chains lies on the orbits of the limit
+chain**, for chains whose pieces of parameter `τ ≠ 0` are pieces of their box of box time
+`-Real.log τ` (`BoxChainData.segmentPieces`), with box parameters in `[0, 1]` and maps `Φ j`
+that read the flow in their boxes (`BoxChainData.ReadsFlow`). The other hypotheses and the
+conclusion are those of `BoxChainData.mem_chainOrbits_of_tendsto_of_snd_eq`. -/
+theorem mem_chainOrbits_of_tendsto (hΦ : D.ReadsFlow) [l.NeBot] (hc : Tendsto c l (𝓝 c₀))
+    (hcrit : ∀ j : Fin (n + 1), D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
+    (hcT : ∀ a, D.FollowsFlow (c a)) (hτ : ∀ a i, (c a).2.1 i ∈ Icc (0 : ℝ) 1)
+    (hseg : ∀ a (i : Fin (n + 1)), (c a).2.1 i ≠ 0 →
+      ∃ (γ' : (D.B i).unstable → (D.B i).stable) (X : Set ((D.B i).stable × (D.B i).unstable)),
+        (c a).2.2 i ∈ D.segmentPieces i γ' X (-Real.log ((c a).2.1 i)))
+    (hzero : ∀ a (i : Fin (n + 1)), (c a).2.1 i = 0 →
+      ((c a).2.2 i).1 ∈ (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
+        ((c a).2.2 i).2 ∈ (negGradientFlow g hf).unstableSet (D.c (i + 1)))
+    (hzero₀ : ∀ i : Fin (n + 1), c₀.2.1 i = 0 →
+      (c₀.2.2 i).1 ∈ (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
+        (c₀.2.2 i).2 ∈ (negGradientFlow g hf).unstableSet (D.c (i + 1)))
+    {bs be : Bool} (hbs : bs = true → ∀ a, (c a).2.1 0 = 0)
+    (hbe : be = true → ∀ a, (c a).2.1 (Fin.last n) = 0) {xs ye : M}
+    (hxs : bs = false → c₀.1 ∈ (negGradientFlow g hf).unstableSet xs)
+    (hye : be = false → (c₀.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).stableSet ye)
+    (hL : L ∈ Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)))
+    (hLcrit : ∀ p ∈ criticalPoints 𝓘(ℝ, E) f, f p ≠ L) (hm : ∀ a, m a ∈ D.chainOrbits (c a))
+    (hfm : ∀ a, f (m a) = L) (hm₀ : Tendsto m l (𝓝 m₀)) :
+    m₀ ∈ D.chainOrbits c₀ :=
+  D.mem_chainOrbits_of_tendsto_of_snd_eq hc hcrit hcT (fun a i h ↦ by
+      obtain ⟨γ', X, hq⟩ := hseg a i h
+      exact D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ
+        (neg_nonneg.2 (Real.log_nonpos (hτ a i).1 (hτ a i).2)) hq)
+    hzero hzero₀ hbs hbe hxs hye hL hLcrit hm hfm hm₀
 
 end BoxChainData
 

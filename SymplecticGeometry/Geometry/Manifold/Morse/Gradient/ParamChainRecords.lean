@@ -154,6 +154,21 @@ theorem exit_mem_chainOrbits (c : Chains M n) (j : Fin n) :
     (c.2.2 j).2 ∈ D.chainOrbits c := by
   simpa using D.negGradientFlow_exit_mem_chainOrbits c j 0
 
+theorem orbit_fst_subset_chainOrbits (c : Chains M n) :
+    (negGradientFlow g hf).orbit c.1 ⊆ D.chainOrbits c := fun _ hy ↦ by
+  obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1 hy
+  exact D.negGradientFlow_fst_mem_chainOrbits c t
+
+theorem orbit_entrance_subset_chainOrbits (c : Chains M n) (j : Fin n) :
+    (negGradientFlow g hf).orbit (c.2.2 j).1 ⊆ D.chainOrbits c := fun _ hy ↦ by
+  obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1 hy
+  exact D.negGradientFlow_entrance_mem_chainOrbits c j t
+
+theorem orbit_exit_subset_chainOrbits (c : Chains M n) (j : Fin n) :
+    (negGradientFlow g hf).orbit (c.2.2 j).2 ⊆ D.chainOrbits c := fun _ hy ↦ by
+  obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1 hy
+  exact D.negGradientFlow_exit_mem_chainOrbits c j t
+
 /-- The orbits that a chain runs along are invariant under the negative gradient flow, when the
 points `D.c (j + 1)` of its boxes are critical points of `f`. -/
 theorem isInvariant_chainOrbits {c : Chains M n}
