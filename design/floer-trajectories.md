@@ -1518,7 +1518,7 @@ solutions of the linear equation.
   point of attachment, the directions `ė` and the extra marks. Its values
   are smooth `(0,1)`-forms, as `LinearizationSplitting.isZeroOneForm`
   asks.
-- `Frame.lean`: `Floer.ThickenedTrajectory.CylinderFrame x i F`, a
+- `Frame/Basic.lean`: `Floer.ThickenedTrajectory.CylinderFrame x i F`, a
   structure with `toFun : ℝ × ℝ → F →L[ℝ] E`, invertible values, smooth
   as a map into the tangent bundle on each vector, of period one in `t`,
   carrying `Complex.I` to the structure of `x.flowLine i` at `x.u`
@@ -1556,7 +1556,7 @@ solutions of the linear equation.
   unitary for `ω` there. The frames converge at the ends because `∂ₛu`
   decays exponentially there (`ExponentialDecay/Manifold.lean`, in a Darboux
   chart around each orbit).
-- `FiniteTermDecay.lean`, importing `Comparison.lean` and `Frame.lean`:
+- `FiniteTermDecay.lean`, importing `Comparison.lean` and `Frame/Basic.lean`:
   `Φ.exists_norm_inverse_comp_cylinderFiniteTerm_le_exp w` for
   `Φ : x.CylinderFrame i F`: there are `C` and `λ > 0` with
   `‖(Φ z).inverse ∘L x.cylinderFiniteTerm w i z‖ ≤ C * Real.exp (-λ * |z.1|)`
@@ -1658,7 +1658,7 @@ Issues of the comparison, in build order:
 
 1. `Sobolev/Comparison.lean`. Needs nothing new.
 2. `Sobolev/SphereComparison.lean`. Needs nothing new.
-3. `Sobolev/Frame.lean`. Waits for 1.
+3. `Sobolev/Frame/Basic.lean`. Waits for 1.
 4. `Sobolev/FrameExists.lean`. Waits for 3; split again if it is large.
 5. `Sobolev/Decay.lean`. Waits for 3.
 6. `Sobolev/Weighted.lean`. Waits for 2, 5 and 9.
