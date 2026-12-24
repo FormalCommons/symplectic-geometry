@@ -148,10 +148,8 @@ theorem IsSaturated.exists_simplicial_restrict_lt_succ (hY : Y.IsSaturated)
   obtain ⟨e, he⟩ := hY.exists_extension (boundaryHom f)
   refine ⟨simplicialRestrictHomMk (succData f e) (faceRel_succData f e he), ?_⟩
   refine simplicialRestrict_hom_ext fun i => ?_
-  rw [comp_iso, restrictLift_iso (restrictι _ _ _), restrictι_iso, Category.id_comp,
-    simplicialRestrictHomMk_iso]
-  -- The index of the composite is `(succData f e _).1` by `comp_map`, which `rw` cannot rewrite
-  -- here since the isomorphism of cells depends on it.
+  rw [← simplicialRestrict_data_eq_of_comp (fun _ hi => Nat.lt_succ_of_lt hi) rfl i,
+    simplicialRestrictHomMk_data]
   exact succData_of_lt f e ⟨i.val, Nat.lt_succ_of_lt i.property⟩ i.property
 
 variable (Y) in

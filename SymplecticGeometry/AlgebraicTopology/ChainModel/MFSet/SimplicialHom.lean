@@ -27,7 +27,9 @@ conversely reads the data and its compatibility off a morphism
 has the same data on the smaller set
 (`SymplecticGeometry.MFSet.simplicialRestrict_data_eq_of_comp`).
 A morphism from the whole of `SymplecticGeometry.MFSet.simplicial` is built in the same way
-(`SymplecticGeometry.MFSet.simplicialHomMk`).
+(`SymplecticGeometry.MFSet.simplicialHomMk`), and the data of such a morphism are read off in the
+same way (`SymplecticGeometry.MFSet.faceRel_simplicial_hom`,
+`SymplecticGeometry.MFSet.simplicial_hom_ext`).
 
 ## Main definitions
 
@@ -46,6 +48,8 @@ A morphism from the whole of `SymplecticGeometry.MFSet.simplicial` is built in t
 * `SymplecticGeometry.MFSet.faceRel_simplicialRestrict_hom`: the data of a morphism from a
   sub-MF-set of the standard simplicial MF-set are compatible with the faces.
 * `SymplecticGeometry.MFSet.simplicialRestrict_hom_ext`: such a morphism is determined by its data.
+* `SymplecticGeometry.MFSet.faceRel_simplicial_hom`, `SymplecticGeometry.MFSet.simplicial_hom_ext`:
+  the same for a morphism from the whole standard simplicial MF-set.
 
 ## References
 
@@ -155,6 +159,14 @@ theorem simplicialRestrictHomMk_iso (d : ∀ i : S, SimplexData Y i.val.down)
     (simplicialRestrictHomMk d rel).iso i = (d i).2 :=
   (rfl)
 
+/-- The data of `simplicialRestrictHomMk d rel` at each index `i` are `d i`. -/
+theorem simplicialRestrictHomMk_data (d : ∀ i : S, SimplexData Y i.val.down)
+    (rel : ∀ (i : S) (V : (PLCell.simplex.{u} i.val.down).Idx), V ≠ ⊤ →
+      (d i).FaceRel V rfl (d ⟨simplicial.faceIdx i.val V, hS _ i.property V⟩)) (i : S) :
+    (⟨(simplicialRestrictHomMk d rel).map i, (simplicialRestrictHomMk d rel).iso i⟩ :
+      SimplexData Y i.val.down) = d i :=
+  (rfl)
+
 /-- The data of a morphism `f` from a sub-MF-set of the standard simplicial MF-set are compatible
 with the faces: at each stratum `V` of the standard simplex of an index `i`, the face of the data
 of `f` at `i` is its data at the face index of `i` at `V`. -/
@@ -214,6 +226,35 @@ theorem simplicialHomMk_iso (d : ∀ n : ℕ, SimplexData Y n)
   unfold simplicialHomMk
   rw [comp_iso, restrictLift_iso, id_iso, simplicialRestrictHomMk_iso]
   exact Category.id_comp _
+
+/-- The data of `simplicialHomMk d rel` at each index `n` are `d n`. -/
+theorem simplicialHomMk_data (d : ∀ n : ℕ, SimplexData Y n)
+    (rel : ∀ n (V : (PLCell.simplex.{u} n).Idx), V ≠ ⊤ → (d n).FaceRel V rfl (d (V.val.card - 1)))
+    (n : simplicial.{u}.ι) :
+    (⟨(simplicialHomMk d rel).map n, (simplicialHomMk d rel).iso n⟩ : SimplexData Y n.down) =
+      d n.down :=
+  Sigma.ext (simplicialHomMk_map d rel n) (heq_of_eq (simplicialHomMk_iso d rel n))
+
+/-- The data of a morphism `f` from the standard simplicial MF-set are compatible with the faces:
+at each stratum `V` of the standard `n`-simplex, the face of the data of `f` at `n` is its data at
+`V.card - 1`. -/
+theorem faceRel_simplicial_hom (f : simplicial.{u} ⟶ Y) (n : ℕ)
+    (V : (PLCell.simplex.{u} n).Idx) :
+    SimplexData.FaceRel (⟨f.map ⟨n⟩, f.iso ⟨n⟩⟩ : SimplexData Y n) V rfl
+      ⟨f.map ⟨V.val.card - 1⟩, f.iso ⟨V.val.card - 1⟩⟩ := by
+  refine ⟨f.map_faceIdx ⟨n⟩ V, ?_⟩
+  have h := f.faceIso_comp_iso ⟨n⟩ V
+  rw [simplicial_faceIso] at h
+  rw [eqToHom_refl, Category.id_comp]
+  exact h
+
+/-- Two morphisms from the standard simplicial MF-set are equal when their data are equal at each
+index. -/
+theorem simplicial_hom_ext {f g : simplicial.{u} ⟶ Y}
+    (h : ∀ n : simplicial.{u}.ι, (⟨f.map n, f.iso n⟩ : SimplexData Y n.down) = ⟨g.map n, g.iso n⟩) :
+    f = g :=
+  hom_ext (fun n => congrArg Sigma.fst (h n)) fun n =>
+    eq_of_heq ((comp_eqToHom_heq _ _).trans (Sigma.mk.inj_iff.mp (h n)).2)
 
 end MFSet
 
