@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Basic
+import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.Basic
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.AddCircle
 import TauCeti.AlgebraicTopology.UniversalCover.Circle.EilenbergMacLane
 
@@ -62,19 +63,14 @@ theorem torusClasses_id_prodMk_const_zero_eq_top :
       continuous_toFun := by fun_prop
       map_zero_left := fun t ↦ by simp [x]
       map_one_left := fun t ↦ by simp [x] }
-  -- `hswap` is an equation in `homology 2`, where Tau Ceti's `singularHomologyMap` lands; the
-  -- closing `exact hswap` reads it in the group of `singularHomologyFunctor`, which is the same by
-  -- definition (`TauCeti.singularHomologyFunctor_obj_obj`).
-  have hswap : ContinuousMap.singularHomologyMap ℤ 2 ContinuousMap.prodSwap
-      (addCircleProdFundamentalClass 1 1) = -addCircleProdFundamentalClass 1 1 :=
-    singularHomologyMap_prodSwap_addCircleProdFundamentalClass 1 1
-  have hw : w.cylinderHomologyClass (.refl x) = -addCircleProdFundamentalClass 1 1 := by
+  have hw : -w.cylinderHomologyClass (.refl x) = addCircleProdFundamentalClass 1 1 := by
     rw [ContinuousMap.Homotopy.cylinderHomologyClass_refl_eq_singularHomologyMap w
-      ContinuousMap.prodSwap fun s t ↦ rfl]
-    exact hswap
+        ContinuousMap.prodSwap fun s t ↦ rfl,
+      ContinuousMap.singularHomologyFunctor_map_hom_apply,
+      singularHomologyMap_prodSwap_addCircleProdFundamentalClass, map_neg, neg_neg,
+      eqToHom_singularHomologyFunctor_obj_obj_symm_apply]
   have hmem : addCircleProdFundamentalClass 1 1 ∈ torusClasses (ZerothHomotopy.mk x) :=
-    neg_neg (addCircleProdFundamentalClass 1 1) ▸
-      neg_mem (mem_torusClasses_mk_iff.2 ⟨w, hw⟩)
+    hw ▸ neg_mem (mem_torusClasses_mk_iff.2 ⟨w, rfl⟩)
   refine eq_top_iff.2 fun h _ ↦ ?_
   -- The torus as a manifold modelled on `ℝ × ℝ`.
   let : ChartedSpace (ℝ × ℝ) (AddCircle (1 : ℝ) × AddCircle (1 : ℝ)) :=
