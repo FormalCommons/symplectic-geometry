@@ -965,8 +965,7 @@ theorem mfderiv_cotangentCoord_curveVelocity_geodesicFlow {z : CotangentBundle (
       (((Real.hasDerivAt_cos t).smul_const _).sub
         (((Real.hasDerivAt_sin t).mul_const _).smul_const _))
   have hN : ‖(cotangentCoord z).2‖ ≠ 0 := (cotangentNorm_def z).symm.trans_ne hz
-  rw [mfderiv_apply_eq_fromTangentSpace_symm_mvfderiv_apply,
-  NormedSpace.fromTangentSpace_symm_apply, h.unique hF, cotangentCoord_geodesicFlow hz,
+  rw [← mvfderiv_eq_mfderiv_apply, h.unique hF, cotangentCoord_geodesicFlow hz,
     cotangentNorm_def]
   refine Prod.ext ?_ ?_ <;> dsimp only <;> match_scalars <;> field_simp
 
