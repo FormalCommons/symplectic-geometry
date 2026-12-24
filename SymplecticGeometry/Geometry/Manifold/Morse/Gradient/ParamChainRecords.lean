@@ -691,10 +691,11 @@ variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   set of `ye` if `be` is false.
 
 Its ends are `xs' = D.c 1` if `bs` and `xs' = xs` otherwise, and `ye' = D.c (n + 1)` if `be` and
-`ye' = ye` otherwise. When the chain is one of `BoxChainData.pieceChains`, its boxes sit at
-critical points and the maps `Φ j` read the flow, its points on the levels between `f ye'` and
-`f xs'` lie in the space of broken trajectories from `xs'` to `ye'`
-(`BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains`). -/
+`ye' = ye` otherwise. Under the further hypotheses of
+`BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains` (among them, that
+the chain is one of `BoxChainData.pieceChains`, that its boxes sit at critical points and that
+`xs' ≠ ye'`), its points on the levels between `f ye'` and `f xs'` lie in the space of broken
+trajectories from `xs'` to `ye'`. -/
 structure RunsAlongBroken (c : Chains M (n + 1)) (bs be : Bool) (xs ye : M) : Prop where
   exists_mem_segmentPieces : ∀ i : Fin (n + 1), c.2.1 i ≠ 0 →
     ∃ (γ' : (D.B i).unstable → (D.B i).stable) (X : Set ((D.B i).stable × (D.B i).unstable))
