@@ -13,10 +13,10 @@ import SymplecticGeometry.Topology.UnionLift
 
 For a trajectory domain `D` with trees of spheres `T a` attached at the points `P.point a`
 (`SymplecticGeometry.Floer.TrajectoryDomain.attachTrees`), a map `f` on the punctured domain of
-`D` and maps `g a` on the glued curves of the trees, such that `g a` takes at the mark of `T a`
-the value of `f` at the class of `P.point a`, define a map
+`D` and maps `g a` on the glued curves of the trees, define a map
 `SymplecticGeometry.Floer.TrajectoryDomain.attachTreesLift` on the punctured domain of
-`D.attachTrees P T`. It reads as `f` along `attachTreesInlPunctured` and as `g a` along
+`D.attachTrees P T`. When `g a` takes at the mark of `T a` the value of `f` at the class of
+`P.point a`, it reads as `f` along `attachTreesInlPunctured` and as `g a` along
 `attachTreesInrPunctured`, and it is continuous when `f` and every `g a` are.
 
 The images of the punctured domain of `D` and of the glued curves of the trees cover the new
@@ -138,39 +138,44 @@ private theorem pieceMap_agree
 variable (D P T f g)
 
 /-- **A map on the punctured domain of a trajectory domain with trees attached**, glued from a
-map `f` on the punctured domain of `D` and maps `g a` on the glued curves of the trees `T a`,
-where `g a` takes at the mark of `T a` the value of `f` at the class of `P.point a`. -/
-def attachTreesLift
-    (_hfg : ∀ a, g a (Quotient.mk _ ((T a).marking.point none)) =
-      f ⟨_, P.mk_point_mem_punctured a⟩) :
-    (D.attachTrees P T).punctured → M :=
+map `f` on the punctured domain of `D` and maps `g a` on the glued curves of the trees `T a`. When
+`g a` takes at the mark of `T a` the value of `f` at the class of `P.point a`, it reads as `f` and
+as the maps `g a` on the pieces (`attachTreesLift_attachTreesInlPunctured`,
+`attachTreesLift_attachTreesInrPunctured`). -/
+def attachTreesLift : (D.attachTrees P T).punctured → M :=
   liftCoverRange (piece D P T) (pieceMap D T f g) (iUnion_range_piece D P T)
 
-variable (hfg : ∀ a, g a (Quotient.mk _ ((T a).marking.point none)) =
-  f ⟨_, P.mk_point_mem_punctured a⟩)
-
 /-- The glued map is the map that `Set.liftCoverRange` glues from the maps on the pieces. -/
-private theorem attachTreesLift_def : D.attachTreesLift P T f g hfg =
+private theorem attachTreesLift_def : D.attachTreesLift P T f g =
     liftCoverRange (piece D P T) (pieceMap D T f g) (iUnion_range_piece D P T) :=
   (rfl)
 
-/-- **The glued map reads as `f` on the punctured domain of `D`.** -/
+variable {D P T f g} (hfg : ∀ a, g a (Quotient.mk _ ((T a).marking.point none)) =
+  f ⟨_, P.mk_point_mem_punctured a⟩)
+
+include hfg in
+/-- **The glued map reads as `f` on the punctured domain of `D`**, when every `g a` takes at the
+mark of `T a` the value of `f` at the class of `P.point a`. -/
 @[simp]
 theorem attachTreesLift_attachTreesInlPunctured (y : D.punctured) :
-    D.attachTreesLift P T f g hfg (D.attachTreesInlPunctured P T y) = f y := by
+    D.attachTreesLift P T f g (D.attachTreesInlPunctured P T y) = f y := by
   rw [attachTreesLift_def]
   exact liftCoverRange_apply _ (pieceMap_agree hfg) none y
 
-/-- **The glued map reads as `g a` on the glued curve of `T a`.** -/
+include hfg in
+/-- **The glued map reads as `g a` on the glued curve of `T a`**, when every `g a` takes at the
+mark of `T a` the value of `f` at the class of `P.point a`. -/
 @[simp]
 theorem attachTreesLift_attachTreesInrPunctured (a : Fin n) (b : GluedCurve (T a).data) :
-    D.attachTreesLift P T f g hfg (D.attachTreesInrPunctured P T a b) = g a b := by
+    D.attachTreesLift P T f g (D.attachTreesInrPunctured P T a b) = g a b := by
   rw [attachTreesLift_def]
   exact liftCoverRange_apply _ (pieceMap_agree hfg) (some a) b
 
-/-- **The glued map is continuous** when `f` and every `g a` are. -/
+include hfg in
+/-- **The glued map is continuous** when `f` and every `g a` are, and every `g a` takes at the
+mark of `T a` the value of `f` at the class of `P.point a`. -/
 theorem continuous_attachTreesLift [TopologicalSpace M] (hf : Continuous f)
-    (hg : ∀ a, Continuous (g a)) : Continuous (D.attachTreesLift P T f g hfg) := by
+    (hg : ∀ a, Continuous (g a)) : Continuous (D.attachTreesLift P T f g) := by
   rw [attachTreesLift_def]
   refine continuous_liftCoverRange _ (pieceMap_agree hfg) ?_ ?_ (locallyFinite_of_finite _) ?_
   · rintro (_ | a)
@@ -182,13 +187,16 @@ theorem continuous_attachTreesLift [TopologicalSpace M] (hf : Continuous f)
   · rintro (_ | a)
     exacts [hf, hg a]
 
+include hfg in
 /-- **The glued map is the only map that reads as `f` on the punctured domain of `D` and as `g a`
-on the glued curve of every tree `T a`.** -/
+on the glued curve of every tree `T a`**, when every `g a` takes at the mark of `T a` the value of
+`f` at the class of `P.point a`. -/
 theorem attachTreesLift_unique {u : (D.attachTrees P T).punctured → M}
     (hl : ∀ y, u (D.attachTreesInlPunctured P T y) = f y)
     (hr : ∀ a b, u (D.attachTreesInrPunctured P T a b) = g a b) :
-    u = D.attachTreesLift P T f g hfg :=
-  D.ext_attachTrees P T (by simp [hl]) (by simp [hr])
+    u = D.attachTreesLift P T f g :=
+  D.ext_attachTrees P T (by simp [hl, attachTreesLift_attachTreesInlPunctured hfg])
+    (by simp [hr, attachTreesLift_attachTreesInrPunctured hfg])
 
 end TrajectoryDomain
 
