@@ -185,10 +185,10 @@ theorem subcomplex_top :
 variable (X) in
 /-- The triangulation of a cell, with the subcomplexes of its strata, as a PL triangulation of the
 cell. The body is exposed so that its triangulation and subcomplexes are those of `X` by
-definition, and it is `instance_reducible`, so that `simp` sees the vertex type of
+definition, and it is `implicit_reducible`, so that `simp` sees the vertex type of
 `(refl X).triangulation` as that of `X.triangulation` and closes goals such as
 `(refl X).subcomplex s = X.subcomplex s`. -/
-@[expose, instance_reducible]
+@[expose, implicit_reducible]
 def refl : X.PLTriangulation where
   triangulation := X.triangulation
   isPLMap_id := OrderedTriangulation.isPLMap_id _
@@ -225,9 +225,9 @@ variable {X}
 ordered triangulation that `r` gives, with the stratum subcomplexes of `r`. The body is exposed so
 that its triangulation and subcomplexes are `r.toOrderedTriangulation` and `stratumSubcomplex r` by
 definition. The vertex type of the triangulation is given as `Vertex r.complex`, the type that
-`stratumSubcomplex r` lives on, and the definition is `instance_reducible`, so that `simp` can
+`stratumSubcomplex r` lives on, and the definition is `implicit_reducible`, so that `simp` can
 close goals such as `(ofRetriangulation r).subcomplex s = stratumSubcomplex r s`. -/
-@[expose, instance_reducible]
+@[expose, implicit_reducible]
 def ofRetriangulation (r : X.triangulation.Retriangulation) : X.PLTriangulation where
   triangulation := { r.toOrderedTriangulation with ι := Vertex r.complex }
   isPLMap_id := r.isPLMap_id_symm
@@ -256,7 +256,6 @@ theorem ofRetriangulation_subcomplex (s : X.Idx) :
     (ofRetriangulation r).subcomplex s = stratumSubcomplex r s :=
   (rfl)
 
-@[simp]
 theorem ofRetriangulation_toPLHomeomorph :
     (ofRetriangulation r).toPLHomeomorph = r.toPLHomeomorph.symm :=
   DFunLike.coe_injective <|
