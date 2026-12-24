@@ -57,12 +57,8 @@ of `SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed`.
   `MonoidalClosed.ihomCurry M N P` sends `f : M ⊗ N ⟶ P` to `n ↦ (m ↦ f (m ⊗ₜ n))`.
 * `ModuleCat.ihomUncurry_hom_tmul`, `ModuleCat.ihomUncurry_hom_tmul'`:
   `MonoidalClosed.ihomUncurry M N P` sends `g : N ⟶ (M ⟶ P)` to the map `m ⊗ₜ n ↦ g n m`.
-* `ModuleCat.pre_ofHom_comp_internalHom_mapIso_hom`: precomposition with `f` followed by the
-  image under `MonoidalClosed.internalHom` of a linear equivalence `e` is precomposition with
-  `f ∘ₗ e`.
 
-In each of the first five items but the third, the primed lemma is the form for an element typed
-as a morphism.
+In every item but the third, the primed lemma is the form for an element typed as a morphism.
 
 The last two items are stated for `ihomCurry` and `ihomUncurry`, which Mathlib's `@[simps]`
 lemmas put in place of `(MonoidalClosed.ihomCurryIso M N P).hom` and `.inv`, so that `simp`
@@ -209,18 +205,6 @@ theorem ihomUncurry_hom_tmul' {M N P : ModuleCat.{u} R} (g : N ⟶ (ihom M).obj 
       (TensorProduct.tmul R (M := no_index _) (N := no_index _) m n) =
       Hom.hom (A := M) (g.hom n) m :=
   (rfl)
-
-/-- Precomposition with `f : N →ₗ M`, followed by the image under `MonoidalClosed.internalHom` of
-the isomorphism `e.toModuleIso` given by a linear equivalence `e : P ≃ₗ N`, which is
-precomposition with `e`, is precomposition with `f ∘ₗ e`. -/
-theorem pre_ofHom_comp_internalHom_mapIso_hom {M N P : Type u} [AddCommGroup M] [Module R M]
-    [AddCommGroup N] [Module R N] [AddCommGroup P] [Module R P] (f : N →ₗ[R] M)
-    (e : P ≃ₗ[R] N) :
-    (MonoidalClosed.pre (ofHom f) ≫ (MonoidalClosed.internalHom.mapIso e.toModuleIso.op).hom :
-      ihom (of R M) ⟶ ihom (of R P)) =
-      MonoidalClosed.pre (ofHom (f ∘ₗ e.toLinearMap)) := by
-  rw [Functor.mapIso_hom, Iso.op_hom, MonoidalClosed.internalHom_map, Quiver.Hom.unop_op,
-    LinearEquiv.toModuleIso_hom, ofHom_comp, MonoidalClosed.pre_map]
 
 section Tests
 

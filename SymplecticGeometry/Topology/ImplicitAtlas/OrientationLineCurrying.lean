@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.CategoryTheory.Sites.Whiskering
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationLineSplitting
-import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 
 /-!
 # Splittings of orientation lines along `I ⊆ J ⊆ K` and the currying of internal homs
@@ -147,7 +146,9 @@ theorem orientationSplittingKoszul_internalHom_comp_ihomCurryNatIso_hom_eq (hIJ 
   intro L
   have h := pre_comp_ihomCurryNatIso_hom_comp_whiskerRight_eq _ _ _ _
     (orientationSplittingKoszul_symm_whiskerRight_comp ρ k hIJ hJK)
-  rw [ModuleCat.pre_ofHom_comp_internalHom_mapIso_hom]
+  simp only [ModuleCat.ofHom_comp, pre_map, Category.assoc] at h
+  simp only [Functor.mapIso_hom, Iso.op_hom, internalHom_map,
+    Quiver.Hom.unop_op, LinearEquiv.toModuleIso_hom, Category.assoc]
   exact h
 
 /-- **The splittings of orientation lines along `I ⊆ J ⊆ K` are compatible with the currying of
