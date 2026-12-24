@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintHomeomorph
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintSection
 import SymplecticGeometry.Topology.Sets.VietorisTopology
+import TauCeti.Topology.ContinuousOn.Extension
 
 /-!
 # Pardon's sets are open in the Gromov topology
@@ -209,13 +210,9 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
         (hσc.comp (thickened.continuous_b_toPresented α').continuousOn
           fun c' (hc' : c' ∈ O) ↦ hc'.1) hpos hsO)
   obtain ⟨w₀⟩ : Nonempty (Σ i, x₀.curve.X i) := inferInstance
-  let Ψ' (c' : thickened Jfam g n β {α}) (q : M × ((a : ({α} : Finset _)) → a.val.chart.X)) :
-      M × c.X :=
-    if hp : (c', q) ∈ S then Ψ ⟨(c', q), hp⟩ else (q.1, d₀.chartPoint w₀)
-  have hΨ' : ContinuousOn (Function.uncurry Ψ') S :=
-    continuousOn_iff_continuous_domRestrict.mpr (hΨ.congr fun p ↦
-      by simp only [Set.domRestrict_apply, Function.uncurry_def, Ψ', Prod.mk.eta, p.property,
-        ↓reduceDIte])
+  let Ψ' := Function.curry (Function.extend Subtype.val Ψ fun p ↦ (p.2.1, d₀.chartPoint w₀))
+  have hΨ' : ContinuousOn (Function.uncurry Ψ') S := by
+    simpa only [Ψ', Function.uncurry_curry] using hΨ.continuousOn_extend_subtypeVal _
   -- At every point of `O`, a representative has a datum in `c` whose graph is the image of its
   -- image in the chart of `α` under `Ψ'`.
   have hdatum (x : ThickenedMap Jfam β {α}) (hx : Finite (Aut x))
@@ -240,7 +237,7 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
     funext w
     have hS : (c', (x.u w, fun a ↦ (x.presentation a).chartPoint w)) ∈ S :=
       ⟨hxO, by rw [(x.presentation α').proj_chartPoint, hb]⟩
-    simp only [Function.comp_apply, Ψ', hS, ↓reduceDIte, Ψ]
+    simp only [Function.comp_apply, Ψ', Function.curry_apply, Function.extend_val_apply hS, Ψ]
     refine Prod.ext rfl (congrArg t.fibreMap (Subtype.ext (Prod.ext ?_ rfl)))
     exact Subtype.ext (Subtype.ext (by simp only [hb]))
   -- The images under `Ψ'` of the images in the chart of `α` are compact on `O`, and depend
@@ -283,7 +280,7 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
         (x₀.u w, fun a ↦ (x₀.presentation a).chartPoint w)) ∈ S :=
       ⟨hc₀O, by
         rw [(x₀.presentation α').proj_chartPoint, thickened.b_presentation_toPresented_mk]⟩
-    simp only [Function.comp_apply, Ψ', hS, ↓reduceDIte, Ψ]
+    simp only [Function.comp_apply, Ψ', Function.curry_apply, Function.extend_val_apply hS, Ψ]
     refine congrArg (Prod.mk _) (Eq.symm ?_)
     refine (d₀.chartPoint_apply w).trans ?_
     rw [← he w, ← t.fibreHomeomorph_iso_center, t.fibreHomeomorph_iso_eq_fibreMap]
