@@ -180,7 +180,11 @@ private theorem pointProd_symm_faceIso_comp_iso (j : Y.ι) (s : (Y.cell j).Idx) 
 
 /-- The **left unitor of MF-sets**, `point.prod Y ≅ Y`: its morphism acts on indices by the
 second projection and on cells by the left unitors `PLCell.simplexZeroProd` of cells, and its
-inverse by `j ↦ (PUnit.unit, j)` and by the inverses of the unitors of cells. -/
+inverse by `j ↦ (PUnit.unit, j)` and by the inverses of the unitors of cells.
+
+As for `SymplecticGeometry.MFSet.prodAssoc`, the body is exposed and `implicit_reducible`, so that
+the isomorphisms of cells at an index unfold to `PLCell.simplexZeroProd` and its inverse when
+implicit arguments are unified. -/
 @[expose, implicit_reducible]
 def pointProd : point.prod Y ≅ Y where
   hom :=
@@ -295,7 +299,9 @@ private theorem prodPoint_symm_faceIso_comp_iso (j : Y.ι) (s : (Y.cell j).Idx) 
 
 /-- The **right unitor of MF-sets**, `Y.prod point ≅ Y`: its morphism acts on indices by the
 first projection and on cells by the right unitors `PLCell.prodSimplexZero` of cells, and its
-inverse by `j ↦ (j, PUnit.unit)` and by the inverses of the unitors of cells. -/
+inverse by `j ↦ (j, PUnit.unit)` and by the inverses of the unitors of cells.
+
+As for `SymplecticGeometry.MFSet.pointProd`, the body is exposed and `implicit_reducible`. -/
 @[expose, implicit_reducible]
 def prodPoint : Y.prod point ≅ Y where
   hom :=
