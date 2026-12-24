@@ -107,7 +107,8 @@ taking faces, so it induces a map of complexes. Over `R` this gives the functor
   chains on the summand of a generator.
 * `SymplecticGeometry.MFSet.chains_hom_ext`: morphisms out of the chains over `R` agree when they
   agree on the summand of every generator.
-* `SymplecticGeometry.MFSet.chains_d_chainsLof_tmul`: the differential of the chains over `R` on
+* `SymplecticGeometry.MFSet.chains_d_chainsLof`,
+  `SymplecticGeometry.MFSet.chains_d_chainsLof_tmul`: the differential of the chains over `R` on
   the summand of a generator.
 * `SymplecticGeometry.MFSet.chainsLof_eq_of_idx_eq`: the inclusions over `R` of the summands of
   two equal generators differ by the base change of the transport of orientations.
@@ -116,8 +117,7 @@ taking faces, so it induces a map of complexes. Over `R` this gives the functor
 * `SymplecticGeometry.MFSet.chainsMap_f_chainsLof`, `SymplecticGeometry.MFSet.chainsMap_id`,
   `SymplecticGeometry.MFSet.chainsMap_comp`: the map of chains over `R` sends the summand of a
   generator to that of its image, and is functorial; on elements, see
-  `SymplecticGeometry.MFSet.chainsMap_f_chainsLof_apply` and
-  `SymplecticGeometry.MFSet.chainsMap_f_tmul_intChainsLof`.
+  `SymplecticGeometry.MFSet.chainsMap_f_chainsLof_apply`.
 
 ## References
 
@@ -223,8 +223,12 @@ namespace Generator
 
 /-- The **face** of a generator `g` at a stratum `t` of dimension `n` of its cell: the generator
 of degree `n` with index `Y.faceIdx g.idx t`, whose map is that of `g` on the face at `t`, read
-through the inverse of the face identification `Y.faceIso g.idx t`. -/
-@[expose]
+through the inverse of the face identification `Y.faceIso g.idx t`.
+
+It is reducible so that the summand of the face, the orientation module of the cell of
+`Y.faceIdx g.idx t`, is seen as the summand of the face wherever that summand is the type of an
+argument. -/
+@[expose, reducible]
 def faceAt {m n : ℕ} (g : Y.Generator X m) (t : (Y.cell g.idx).Idx)
     (ht : (Y.cell g.idx).dim t = n) : Y.Generator X n where
   idx := Y.faceIdx g.idx t
@@ -248,8 +252,12 @@ theorem faceAt_map_apply {m n : ℕ} (g : Y.Generator X m) (t : (Y.cell g.idx).I
   (rfl)
 
 /-- The **face** of a generator `g` of degree `n + 1` at a stratum `s` of codimension one of its
-cell: its face `SymplecticGeometry.MFSet.Generator.faceAt` at `s`, a generator of degree `n`. -/
-@[expose]
+cell: its face `SymplecticGeometry.MFSet.Generator.faceAt` at `s`, a generator of degree `n`.
+
+It is reducible for the same reason as `SymplecticGeometry.MFSet.Generator.faceAt`: the images
+of the coefficients of the faces, which land in the orientation modules of the cells of
+`Y.faceIdx g.idx s`, are then seen as elements of the summands of the faces. -/
+@[expose, reducible]
 def face {n : ℕ} (g : Y.Generator X (n + 1)) (s : (Y.cell g.idx).Idx)
     (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) : Y.Generator X n :=
   g.faceAt s (by have := g.dim_top; omega)
@@ -711,6 +719,19 @@ theorem chainsLof_tmul {n : ℕ} (g : Y.Generator X n) (r : R)
   exact ModuleCat.extendScalarsAlgebraMapIso_inv_tmul (ModuleCat.of ℤ (Y.intChains X n)) r
     (Y.intChainsLof g z)
 
+/-- The element `r ⊗ SymplecticGeometry.MFSet.intChainsLof g z` of the extension of scalars along
+`Int.castRingHom R` is the image of `r ⊗ z` in the summand of `g`: this sends the `simp` normal
+form of the right-hand side of `SymplecticGeometry.MFSet.chainsLof_tmul`, in which
+`algebraMap_int_eq` has replaced `algebraMap ℤ R` by `Int.castRingHom R`, back to `chainsLof`. -/
+@[simp]
+theorem tmul_intChainsLof {n : ℕ} (g : Y.Generator X n) (r : R)
+    (z : (Y.cell g.idx).orientation ⊤) :
+    (r ⊗ₜ[ℤ, Int.castRingHom R] Y.intChainsLof g z :
+        (ModuleCat.extendScalars (Int.castRingHom R)).obj ((Y.intChainComplex X).X n)) =
+      chainsLof R g (r ⊗ₜ z) :=
+  -- `algebraMap ℤ R` is `Int.castRingHom R` by definition (`algebraMap_int_eq` is `rfl`).
+  (chainsLof_tmul g r z).symm
+
 /-- Two morphisms out of the chains over `R` of degree `n` agree when they agree on the summand of
 every generator. -/
 @[ext]
@@ -723,37 +744,58 @@ theorem chains_hom_ext {M : ModuleCat.{max u v w} R} {n : ℕ} {φ ψ : (Y.chain
   refine intChains_hom_ext (M := M) fun g => LinearMap.ext fun z => ?_
   exact LinearMap.congr_fun (h g) (r ⊗ₜ z)
 
+/-- The differential of the chains over `R` on the summand of a generator `g`: it sends `x` to
+the sum, over the strata `s` of codimension one of the cell of `g`, of the images of the base
+change of `c` at `x` in the summands of the faces of `g` at `s`, where `c` is the coefficient
+`SymplecticGeometry.MFSet.faceCoeff` of the face. -/
+@[simp]
+theorem chains_d_chainsLof {n : ℕ} (g : Y.Generator X (n + 1))
+    (x : R ⊗[ℤ] (Y.cell g.idx).orientation ⊤) :
+    ((Y.chains X R).d (n + 1) n).hom (chainsLof R g x) =
+      ∑ᶠ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
+        chainsLof R (g.face s.val s.property)
+          ((Y.faceCoeff g.idx s.val s.property).toLinearMap.baseChange R x) := by
+  -- The strata of a cell are finitely many, so the strata of codimension one form a finite type.
+  let := Fintype.ofFinite
+    {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1}
+  rw [finsum_eq_sum_of_fintype]
+  -- Both sides are additive in `x`, so it suffices to compute them on `r ⊗ z`.
+  induction x using TensorProduct.inductionOn with
+  | add x y hx hy => simp only [map_add, hx, hy, Finset.sum_add_distrib]
+  | tmul r z =>
+    simp only [LinearMap.baseChange_tmul, LinearEquiv.coe_toLinearMap]
+    -- The extension of scalars of the differential over `ℤ` is its base change.
+    have h := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
+      (ModuleCat.extendScalarsAlgebraMapIso_inv_naturality (S := R)
+        (ModuleCat.ofHom (Y.intDifferential X n) :
+          ModuleCat.of ℤ (Y.intChains X (n + 1)) ⟶ ModuleCat.of ℤ (Y.intChains X n))))
+      (r ⊗ₜ Y.intChainsLof g z)
+    rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
+      ModuleCat.hom_ofHom, LinearMap.baseChange_tmul, ModuleCat.hom_ofHom,
+      intDifferential_intChainsLof, finsum_eq_sum_of_fintype, TensorProduct.tmul_sum,
+      map_sum] at h
+    rw [ModuleCat.extendScalarsAlgebraMapIso_inv_tmul] at h
+    rw [chainsLof_tmul, chains_d, intChainComplex_d]
+    refine h.symm.trans ?_
+    -- The face `g.face s _` has index `Y.faceIdx g.idx s` by definition, which is what lets
+    -- `chainsLof_tmul` at that face match the summand typed over `Y.faceIdx g.idx s`.
+    exact Finset.sum_congr rfl fun s _ =>
+      (ModuleCat.extendScalarsAlgebraMapIso_inv_tmul _ r _).trans
+        (chainsLof_tmul (R := R) _ r _).symm
+
 /-- The differential of the chains over `R` on the summand of a generator `g`: it sends `r ⊗ z`
 to the sum, over the strata `s` of codimension one of the cell of `g`, of the images of
 `r ⊗ c z` in the summands of the faces of `g` at `s`, where `c` is the coefficient
-`SymplecticGeometry.MFSet.faceCoeff` of the face. -/
-@[simp]
+`SymplecticGeometry.MFSet.faceCoeff` of the face.
+
+This is not a `simp` lemma: `simp` proves it from
+`SymplecticGeometry.MFSet.chains_d_chainsLof`, which holds for every element of the summand. -/
 theorem chains_d_chainsLof_tmul {n : ℕ} (g : Y.Generator X (n + 1)) (r : R)
     (z : (Y.cell g.idx).orientation ⊤) :
     ((Y.chains X R).d (n + 1) n).hom (chainsLof R g (r ⊗ₜ z)) =
       ∑ᶠ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
         chainsLof R (g.face s.val s.property) (r ⊗ₜ Y.faceCoeff g.idx s.val s.property z) := by
-  -- The strata of a cell are finitely many, so the strata of codimension one form a finite type.
-  let := Fintype.ofFinite
-    {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1}
-  -- The extension of scalars of the differential over `ℤ` is its base change.
-  have h := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
-    (ModuleCat.extendScalarsAlgebraMapIso_inv_naturality (S := R)
-      (ModuleCat.ofHom (Y.intDifferential X n) :
-        ModuleCat.of ℤ (Y.intChains X (n + 1)) ⟶ ModuleCat.of ℤ (Y.intChains X n))))
-    (r ⊗ₜ Y.intChainsLof g z)
-  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
-    ModuleCat.hom_ofHom, LinearMap.baseChange_tmul, ModuleCat.hom_ofHom,
-    intDifferential_intChainsLof, finsum_eq_sum_of_fintype, TensorProduct.tmul_sum,
-    map_sum] at h
-  rw [ModuleCat.extendScalarsAlgebraMapIso_inv_tmul] at h
-  rw [chainsLof_tmul, chains_d, intChainComplex_d]
-  refine h.symm.trans ?_
-  rw [finsum_eq_sum_of_fintype]
-  -- The face `g.face s _` has index `Y.faceIdx g.idx s` by definition, which is what lets
-  -- `chainsLof_tmul` at that face match the summand typed over `Y.faceIdx g.idx s`.
-  exact Finset.sum_congr rfl fun s _ =>
-    (ModuleCat.extendScalarsAlgebraMapIso_inv_tmul _ r _).trans (chainsLof_tmul (R := R) _ r _).symm
+  simp only [chains_d_chainsLof, LinearMap.baseChange_tmul, LinearEquiv.coe_toLinearMap]
 
 /-- The inclusions over `R` of the summands of two generators `g` and `g'` with equal indices,
 whose maps agree through the isomorphism `eqToHom` of cells along that equality, differ by the
@@ -923,20 +965,6 @@ theorem chainsMap_f_chainsLof_apply (f : C(X, X')) {n : ℕ} (g : Y.Generator X 
     ((chainsMap R f).f n).hom (chainsLof R g x) = chainsLof R (g.postcomp f) x :=
   LinearMap.congr_fun (chainsMap_f_chainsLof R f g) x
 
-/-- The map of chains over `R` induced by a continuous map `f` sends `r ⊗ z`, for `z` in the
-summand over `ℤ` of a generator `g`, to `r ⊗ z` with `z` in the summand of the image of `g`
-under `f`.
-
-This is not a `simp` lemma, since `simp` rewrites `algebraMap ℤ R` on its left-hand side by
-`algebraMap_int_eq`; on the `simp` normal form `chainsLof R g (r ⊗ z)`,
-`SymplecticGeometry.MFSet.chainsMap_f_chainsLof_apply` applies instead. -/
-theorem chainsMap_f_tmul_intChainsLof (f : C(X, X')) {n : ℕ} (g : Y.Generator X n) (r : R)
-    (z : (Y.cell g.idx).orientation ⊤) :
-    ((chainsMap R f).f n).hom
-        (r ⊗ₜ[ℤ, algebraMap ℤ R] Y.intChainsLof g z : (Y.chains X R).X n) =
-      (r ⊗ₜ[ℤ, algebraMap ℤ R] Y.intChainsLof (g.postcomp f) z : (Y.chains X' R).X n) := by
-  rw [← chainsLof_tmul, ← chainsLof_tmul, chainsMap_f_chainsLof_apply]
-
 variable (R) in
 /-- The map of chains over `R` induced by the identity is the identity. -/
 @[simp]
@@ -956,8 +984,12 @@ theorem chainsMap_comp (f : C(X, X')) (f' : C(X', X'')) :
 variable (Y R) in
 /-- The **chains over `R` of an MF-set `Y`, as a functor of the space**: it sends a space `X` to
 the chains `Y.chains X R`, and a continuous map `f` to `SymplecticGeometry.MFSet.chainsMap R f`,
-which sends the summand of each generator identically to the summand of its image under `f`. -/
-@[expose, simps]
+which sends the summand of each generator identically to the summand of its image under `f`.
+
+It is reducible so that `(chainsFunctor Y R).obj X` is seen as `Y.chains X R` in the implicit
+arguments left by `chainsFunctor_map`, where the lemmas about `SymplecticGeometry.MFSet.chainsMap`,
+such as `SymplecticGeometry.MFSet.chainsMap_f_chainsLof_apply`, then apply. -/
+@[expose, reducible, simps]
 def chainsFunctor : TopCat.{v} ⥤ ChainComplex (ModuleCat.{max u v w} R) ℕ where
   obj X := Y.chains X R
   map f := chainsMap R f.hom
