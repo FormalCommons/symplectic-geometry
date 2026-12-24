@@ -72,6 +72,9 @@ operator commutes with the relabellings of the vertices along `linearExtensionEq
   since its projections are `s` and `t` (`IsChain.image_fst_eq_of_card_add_one_eq`), and the
   term of `(s, t)` takes the value `sign c` there
   (`TauCeti.IntervalDiagram.staircaseSum_apply_staircaseFlag`).
+* `SymplecticGeometry.staircaseProd_single_singleton_right`: the product of `f` with the
+  indicator of a singleton `{b}` is `f` pushed forward along `a ↦ (a, b)`, when `f` is supported
+  on nonempty sets; term by term this is `SymplecticGeometry.staircaseProdFinset_singleton_right`.
 * `SymplecticGeometry.staircaseProd_mapDomain_map`: the product commutes with relabelling the
   vertices along strictly increasing embeddings `φ` and `ψ`, the vertices of `α ×ₗ β` being
   relabelled along `(a, b) ↦ (φ a, ψ b)`. Term by term this is
@@ -485,6 +488,62 @@ theorem staircaseProd_apply_staircaseFlag (f : Finset α →₀ ℤ) (g : Finset
   · exact fun s' _ h ↦ sum_eq_zero fun t' _ ↦ by rw [h0 s' t' fun h' ↦ h h'.1, mul_zero]
   · intro h
     simp [Finsupp.notMem_support_iff.1 h]
+
+/-! ### Products with a single vertex -/
+
+/-- A set in the support of the signed staircase product of a finite set `s` of `α` with a
+singleton `{b}` of `β` is the copy `a ↦ (a, b)` of `s`: it lies in the grid `s ×ˢ {b}` and has
+`#s` elements. -/
+theorem eq_map_of_mem_support_staircaseProdFinset_singleton {s : Finset α} {b : β}
+    {ρ : Finset (α ×ₗ β)} (hρ : ρ ∈ (staircaseProdFinset s {b}).support) :
+    ρ = s.map ((Function.Embedding.sectL α b).trans toLex.toEmbedding) := by
+  obtain ⟨-, hsub, hcard⟩ :=
+    isChain_image_ofLex_and_subset_and_card_of_mem_support_staircaseProdFinset hρ
+  refine eq_of_subset_of_card_le (fun x hx ↦ ?_) (by simp at hcard ⊢; omega)
+  have hx' := hsub (mem_image_of_mem ofLex hx)
+  rw [mem_product, mem_singleton] at hx'
+  exact mem_map.2 ⟨(ofLex x).1, hx'.1, by simp [← hx'.2]⟩
+
+/-- The signed staircase product of a nonempty finite set `s` of `α` with a singleton `{b}` of
+`β` is the indicator of the copy `a ↦ (a, b)` of `s`, with coefficient `1`: the only shuffle of
+`s` with a single vertex is the identity, whose sign is `1`. -/
+theorem staircaseProdFinset_singleton_right {s : Finset α} (hs : s.Nonempty) (b : β) :
+    staircaseProdFinset s {b} =
+      Finsupp.single (s.map ((Function.Embedding.sectL α b).trans toLex.toEmbedding)) 1 := by
+  obtain ⟨p, hp⟩ := Nat.exists_eq_add_one.2 hs.card_pos
+  have hs' : #(Equiv.finsetCongr linearExtensionEquiv s) = p + 1 := by
+    rw [Equiv.finsetCongr_apply, card_map, hp]
+  have hb' : #(Equiv.finsetCongr linearExtensionEquiv ({b} : Finset β)) = 0 + 1 := by
+    rw [Equiv.finsetCongr_apply, card_map, card_singleton]
+  have hc : #(univ : Finset (Fin (p + 0))) = p := by simp
+  -- The staircase flag along the only shuffle has coefficient `1`, so it lies in the support.
+  have hval := staircaseProd_apply_staircaseFlag (Finsupp.single s 1)
+    (Finsupp.single ({b} : Finset β) 1) hs' hb' hc
+  rw [staircaseProd_single_one_single_one, Finsupp.single_eq_same, Finsupp.single_eq_same,
+    Finset.sign_shufflePerm] at hval
+  simp only [compl_univ, filter_empty, card_empty, pow_zero, prod_const_one, Units.val_one,
+    mul_one] at hval
+  have hflag := eq_map_of_mem_support_staircaseProdFinset_singleton
+    (Finsupp.mem_support_iff.2 (hval.trans_ne one_ne_zero))
+  ext ρ
+  by_cases hρ : ρ = s.map ((Function.Embedding.sectL α b).trans toLex.toEmbedding)
+  · rw [hρ, Finsupp.single_eq_same, ← hflag, hval]
+  · rw [Finsupp.single_eq_of_ne hρ]
+    by_contra h
+    exact hρ (eq_map_of_mem_support_staircaseProdFinset_singleton (Finsupp.mem_support_iff.2 h))
+
+/-- The signed staircase product of `f : Finset α →₀ ℤ`, supported on nonempty sets, with the
+indicator of a singleton `{b}` of `β` is `f` pushed forward along `a ↦ (a, b)`. -/
+theorem staircaseProd_single_singleton_right {f : Finset α →₀ ℤ}
+    (hf : ∀ s ∈ f.support, s.Nonempty) (b : β) :
+    staircaseProd f (Finsupp.single {b} 1) =
+      Finsupp.mapDomain (Finset.map ((Function.Embedding.sectL α b).trans toLex.toEmbedding))
+        f := by
+  conv_lhs => rw [← f.sum_single]
+  rw [Finsupp.sum, map_sum, LinearMap.sum_apply, Finsupp.mapDomain, Finsupp.sum]
+  refine sum_congr rfl fun s hs ↦ ?_
+  rw [staircaseProd_single_single, mul_one, staircaseProdFinset_singleton_right (hf s hs),
+    Finsupp.smul_single, smul_eq_mul, mul_one]
 
 /-! ### Relabelling the vertices along strictly increasing maps -/
 
