@@ -26,9 +26,10 @@ those values. It is the Floer counterpart of `StableMap.ThickenedMap.extraMarks`
 * `Floer.ThickenedTrajectory.extraMarks x`: the finite set of the extra marks
   `x.extraMarkPoint α k` of all the data, as points of the punctured domain.
 * `Floer.ThickenedTrajectory.markVelocity x α`: the linear map that sends tangent vectors `vs` of
-  `M` at the values of `x.u` at the extra marks and directions `ċ` of the starting points of the
-  flow lines to the tuple whose `k`-th entry is `x.markDirectionL α k` of the vector at the `k`-th
-  extra mark and of `x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0)` of `ċ` at that mark.
+  `M` at the values of `x.u` at the extra marks, read in `E`, and directions `ċ` of the starting
+  points of the flow lines to the tuple whose `k`-th entry is `x.markDirectionL α k` of the vector
+  at the `k`-th extra mark and of `x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0)` of `ċ` at
+  that mark.
 * `Floer.ThickenedTrajectory.Variation.markVelocity_eq`: along a variation `v`, the velocity of
   the extra marks `Variation.markVelocity v α`, which `Variation.hasMFDerivAt_markDirection`
   shows is the velocity of their motion, is `markVelocity x α` of the variation of `v.u` at the
@@ -91,20 +92,19 @@ the tuple whose `k`-th entry is `ThickenedTrajectory.markDirectionL α k` applie
 points (`TrajectoryDomain.simplexCoordDeriv`), at that mark, applied to `ċ`. Applied to the
 variation of `v.u` at the extra marks and to `deriv v.c 0`, for a variation `v`, it gives
 `Variation.markVelocity v α`, the velocity of the extra marks along `v`
-(`Variation.markVelocity_eq`). -/
+(`Variation.markVelocity_eq`). The vectors `vs` are read in `E`, which is each tangent space of
+`M` by definition, so that the maps built from this one have an operator norm. -/
 def markVelocity (α : A) :
-    ((∀ z : x.extraMarks, TangentSpace I (x.u z)) × (Fin (x.domain.length + 1) → Fin n → ℝ))
-      →ₗ[ℝ] Fin α.val.2.r → ℂ :=
+    ((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) →ₗ[ℝ] Fin α.val.2.r → ℂ :=
   LinearMap.pi fun k ↦ (x.markDirectionL α k).toLinearMap ∘ₗ
-    ((LinearMap.proj (R := ℝ) (φ := fun z : x.extraMarks ↦ TangentSpace I (x.u z))
+    ((LinearMap.proj (R := ℝ) (φ := fun _ : x.extraMarks ↦ E)
         ⟨_, x.extraMarkPoint_mem_extraMarks α k⟩ ∘ₗ LinearMap.fst ℝ _ _).prod
       ((x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) (x.extraMarkPoint α k)).toLinearMap ∘ₗ
         LinearMap.snd ℝ _ _))
 
 @[simp]
 theorem markVelocity_apply (α : A)
-    (vs : ∀ z : x.extraMarks, TangentSpace I (x.u z))
-    (ċ : Fin (x.domain.length + 1) → Fin n → ℝ) (k : Fin α.val.2.r) :
+    (vs : x.extraMarks → E) (ċ : Fin (x.domain.length + 1) → Fin n → ℝ) (k : Fin α.val.2.r) :
     x.markVelocity α (vs, ċ) k = x.markDirectionL α k
       (vs ⟨_, x.extraMarkPoint_mem_extraMarks α k⟩,
         x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) (x.extraMarkPoint α k) ċ) :=

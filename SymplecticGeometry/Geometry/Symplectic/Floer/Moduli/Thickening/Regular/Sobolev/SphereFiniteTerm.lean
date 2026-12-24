@@ -34,7 +34,8 @@ follows. The extra marks `ThickenedTrajectory.extraMarks` and the linear map
   of the sphere `a`, linear in `((vs, ċ), ė)`: the antilinear part, for the structure of the
   Riemann sphere and for `J_a`, of the sum over the data `α` of the perturbation term of `ė α` at
   `x.u` (`ThickeningDatum.spherePerturbation`) and of the reading on `a` of the mark term of
-  `x.e α` in the direction `markVelocity x α (vs, ċ)`; its smoothness on the sphere
+  `x.e α` in the direction `markVelocity x α (vs, ċ)`, as a continuous linear map with values
+  in `ℂ →L[ℝ] E`, so that it has an operator norm; its smoothness on the sphere
   (`contMDiff_sphereFiniteTerm`) and the complex antilinearity of its values
   (`isComplexAntilinear_sphereFiniteTerm`).
 * `Floer.ThickenedTrajectory.Variation.sectionDeriv_sphereOperatorOfTerms_regSphereTerm_eq`:
@@ -95,7 +96,7 @@ obstruction spaces, the sum over the data `α` of the perturbation term of `ė �
 (`TrajectoryDomain.segmentSphereTerm`) of the mark term of `x.e α` in the direction
 `markVelocity x α (vs, ċ)` (`ThickenedTrajectory.markTermIn`), as a real linear map. -/
 def sphereFiniteSum (z : OnePoint ℂ) :
-    (((∀ z : x.extraMarks, TangentSpace I (x.u z)) × (Fin (x.domain.length + 1) → Fin n → ℝ)) ×
+    (((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) ×
       (∀ α : A, α.val.2.E)) →ₗ[ℝ]
       TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)) :=
   ∑ α : A, (α.val.2.spherePerturbationLinearMap (x.start_lt_stop α) (x.marking α) (x.φ α) x.u
@@ -107,7 +108,7 @@ def sphereFiniteSum (z : OnePoint ℂ) :
 
 @[simp]
 theorem sphereFiniteSum_apply (z : OnePoint ℂ)
-    (Q : ((∀ z : x.extraMarks, TangentSpace I (x.u z)) ×
+    (Q : ((x.extraMarks → E) ×
       (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) :
     x.sphereFiniteSum w ha z Q =
       ∑ α : A, (α.val.2.spherePerturbation (x.start_lt_stop α) (x.marking α) (Q.2 α) (x.φ α) x.u
@@ -119,11 +120,14 @@ theorem sphereFiniteSum_apply (z : OnePoint ℂ)
 /-- **The term of finite rank of the sphere derivative at a frozen structure**, on the sphere `a`
 at the point `z`: the antilinear part, for the structure of the Riemann sphere at `z` and for
 `J_a` at `x.u (spherePoint ha z)`, of the sum `sphereFiniteSum x w ha z`. The antilinear part is
-taken by `TauCeti.complexAntilinearPartContinuousLinearMap`. -/
+taken by `TauCeti.complexAntilinearPartContinuousLinearMap`. It is a continuous linear map of
+`((vs, ċ), ė)` with values in `ℂ →L[ℝ] E`: the vectors `vs` and the values are read in `E`, which
+is each tangent space of `M` by definition, and the tangent spaces of the Riemann sphere in `ℂ`,
+so that the map has an operator norm. -/
 def sphereFiniteTerm (z : OnePoint ℂ) :
-    (((∀ z : x.extraMarks, TangentSpace I (x.u z)) × (Fin (x.domain.length + 1) → Fin n → ℝ)) ×
-      (∀ α : A, α.val.2.E)) →ₗ[ℝ]
-      TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)) :=
+    (((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) ×
+      (∀ α : A, α.val.2.E)) →L[ℝ] ℂ →L[ℝ] E :=
+  LinearMap.toContinuousLinearMap <|
   (complexAntilinearPartContinuousLinearMap (V := ℂ) (W := E)
       ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z)
       ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
@@ -137,7 +141,7 @@ perturbation terms of `ė α` at `x.u` and of the readings on `a` of the mark te
 the directions `markVelocity x α (vs, ċ)`. -/
 @[simp]
 theorem sphereFiniteTerm_apply (z : OnePoint ℂ)
-    (Q : ((∀ z : x.extraMarks, TangentSpace I (x.u z)) ×
+    (Q : ((x.extraMarks → E) ×
       (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) :
     x.sphereFiniteTerm w ha z Q = LinearMap.toContinuousLinearMap (complexAntilinearPart
       ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
@@ -150,6 +154,7 @@ theorem sphereFiniteTerm_apply (z : OnePoint ℂ)
           (x.markTermIn w α (x.e α) z' (x.u (x.domain.spherePoint ha z))
             (x.markVelocity α Q.1)).toLinearMap) a z))) := by
   rw [sphereFiniteTerm]
+  refine (congrFun (LinearMap.coe_toContinuousLinearMap' _) Q).trans ?_
   -- `LinearMap.comp_apply` does not match the composite through the coercions here, so the
   -- composite is applied by unification in `trans`.
   refine (SmoothAlmostComplexStructure.complexAntilinearPartContinuousLinearMap_toEndomorphism_apply
@@ -161,7 +166,7 @@ theorem sphereFiniteTerm_apply (z : OnePoint ℂ)
 `v ↦ (x.u (spherePoint ha z), sphereFiniteTerm x w ha z Q v)` from the tangent bundle of the
 Riemann sphere to that of `M`, with `z` the base point of `v`, is smooth. -/
 theorem contMDiff_sphereFiniteTerm
-    (Q : ((∀ z : x.extraMarks, TangentSpace I (x.u z)) ×
+    (Q : ((x.extraMarks → E) ×
       (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) :
     ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent (⊤ : ℕ∞) fun v : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ) ↦
       (⟨x.u (x.domain.spherePoint ha v.proj), x.sphereFiniteTerm w ha v.proj Q v.snd⟩ :
@@ -190,12 +195,15 @@ theorem contMDiff_sphereFiniteTerm
     (contMDiff_id.prodMk ((x.contMDiff_sphereMap ha).comp
       (contMDiff_proj (TangentSpace 𝓘(ℝ, ℂ)))))).congr fun v ↦ ?_
   simp only [Function.comp_apply, id_eq, PreTrajectory.sphereMap_apply, sphereFiniteTerm_apply,
-    LinearMap.coe_toContinuousLinearMap', ← ThickeningDatum.spherePerturbation_eq_const _ _ _ _ x.u]
+    ← ThickeningDatum.spherePerturbation_eq_const _ _ _ _ x.u]
+  -- The finite term is typed into `ℂ →L[ℝ] E` and the antilinear part between the tangent spaces,
+  -- which `simp` does not identify, so the coercion is removed by unification.
+  exact congrArg (Bundle.TotalSpace.mk _) (congrFun (LinearMap.coe_toContinuousLinearMap' _) v.snd)
 
 /-- **The values of the finite term are complex antilinear**, for the structure of the Riemann
 sphere at `z` and for `J_a` at `x.u (spherePoint ha z)`. -/
 theorem isComplexAntilinear_sphereFiniteTerm (z : OnePoint ℂ)
-    (Q : ((∀ z : x.extraMarks, TangentSpace I (x.u z)) ×
+    (Q : ((x.extraMarks → E) ×
       (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) :
     IsComplexAntilinear
       ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
