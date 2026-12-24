@@ -485,7 +485,11 @@ theorem range_attachTreeMap_inter_range_attachTreeInrMap :
 
 /-- **The glued curve of `T` lies in the punctured domain of the attached domain**, since the
 components of `T` are not cylinders (`inr_notMem_range_cylinders_attachTree`). -/
-@[simp]
+-- Not a simp lemma, since it would never fire. The key that `simp` stores for it indexes the
+-- type of the glued curve of the attached domain, and in that key the components, the flags and
+-- the gluing data stay projections out of the reducible `attachTree`, `clutch` and `markAt`,
+-- while in a goal they reduce to `D.V ⊕ T.V` and so on. Writing these types out, as the simp
+-- lemmas above do for `D.V ⊕ T.V`, only moves the mismatch one level down, into the gluing data.
 theorem attachTreeInrMap_mem_punctured (b : GluedCurve T.data) :
     D.attachTreeInrMap hz T b ∈ (D.attachTree hz T).punctured := by
   induction b using Quotient.inductionOn with | _ x => ?_
