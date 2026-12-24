@@ -291,21 +291,33 @@ theorem movingPullback_smul (t : ℝ) (e : α.val.2.E) (u : x.domain.punctured �
 
 /-- The moving term (`ThickenedTrajectory.movingPullback`) of a datum at a point `z` of its
 segment, for a map `u`, a simplex coordinate `s` and a target point `y`, as a linear map of the
-vector of the obstruction space (`movingPullback_add`, `movingPullback_smul`). -/
+vector of the obstruction space: the bundled moving pullback
+`CurveChart.Unfolding.movingPullbackₗ` after the perturbation of the datum. -/
 def movingPullbackLinearMap (u : x.domain.punctured → M) (s : x.domain.punctured → Fin n → ℝ)
     (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
-    (y : M) : α.val.2.E →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I y where
-  toFun e := x.movingPullback w α e u s z y
-  map_add' e e' := x.movingPullback_add w α e e' u s z y
-  map_smul' t e := x.movingPullback_smul w α t e u s z y
+    (y : M) : α.val.2.E →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I y :=
+  (w α).movingPullbackₗ (x.φ α) (x.setOf_mk_segmentIncl_mem_punctured_mem_nhds α)
+      (x.divisorPoints α u s) (fun _ ↦ y) z ∘ₗ
+    (α.val.2.chart.perturbationForms I M).subtype ∘ₗ α.val.2.perturbation
+
+theorem movingPullbackLinearMap_def (u : x.domain.punctured → M)
+    (s : x.domain.punctured → Fin n → ℝ)
+    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
+    (y : M) :
+    x.movingPullbackLinearMap w α u s z y =
+      (w α).movingPullbackₗ (x.φ α) (x.setOf_mk_segmentIncl_mem_punctured_mem_nhds α)
+          (x.divisorPoints α u s) (fun _ ↦ y) z ∘ₗ
+        (α.val.2.chart.perturbationForms I M).subtype ∘ₗ α.val.2.perturbation :=
+  (rfl)
 
 @[simp]
 theorem movingPullbackLinearMap_apply (u : x.domain.punctured → M)
     (s : x.domain.punctured → Fin n → ℝ)
     (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
     (y : M) (e : α.val.2.E) :
-    x.movingPullbackLinearMap w α u s z y e = x.movingPullback w α e u s z y :=
-  (rfl)
+    x.movingPullbackLinearMap w α u s z y e = x.movingPullback w α e u s z y := by
+  rw [movingPullbackLinearMap_def, LinearMap.comp_apply, LinearMap.comp_apply,
+    Submodule.subtype_apply, CurveChart.Unfolding.movingPullbackₗ_apply]
 
 /-- The moving term (`ThickenedTrajectory.movingPullback`) of a datum at a point `z` of its
 segment, for a map `u`, a simplex coordinate `s` and a target point `y`, made continuous and
@@ -328,7 +340,8 @@ theorem compMovingPullbackLinearMap_apply {F : Type*} [NormedAddCommGroup F] [No
     (e : α.val.2.E) :
     x.compMovingPullbackLinearMap w α T u s z e =
       (T ∘L LinearMap.toContinuousLinearMap (x.movingPullback w α e u s z y) : ℂ →L[ℝ] F) :=
-  (rfl)
+  congrArg (fun L ↦ T ∘L LinearMap.toContinuousLinearMap L)
+    (x.movingPullbackLinearMap_apply w α u s z y e)
 
 theorem compMovingPullbackLinearMap_def {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {y : M} (T : TangentSpace I y →L[ℝ] F) (u : x.domain.punctured → M)

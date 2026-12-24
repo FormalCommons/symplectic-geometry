@@ -34,7 +34,8 @@ instances of it:
 * `SymplecticGeometry.CurveChart.Unfolding.movingPullback w η φ hS D u`: the pullback of `η`, for
   the map `u`, along `movingIso h` when `D` follows the marks, and along `φ` otherwise. It is
   linear in `η` (`CurveChart.Unfolding.movingPullback_add`,
-  `CurveChart.Unfolding.movingPullback_smul`),
+  `CurveChart.Unfolding.movingPullback_smul`, bundled as
+  `CurveChart.Unfolding.movingPullbackₗ`),
   equal to the pullback along `φ` when the followed marks are the auxiliary marks
   (`CurveChart.Unfolding.movingPullback_of_followedMarks_eq`), and, when `D` follows the marks,
   the pullback along the arrow of `w` at the image of the followed marks composed with the
@@ -210,6 +211,20 @@ theorem movingPullback_smul (t : ℝ) (u : (Σ i, X i) → M) (z : Σ i, X i) :
     w.movingPullback (t • η) φ hS D u z = t • w.movingPullback η φ hS D u z := by
   simp only [movingPullback_def]
   split_ifs <;> simp only [CurveChart.pullback_smul]
+
+/-- **The bundled moving pullback**: the moving pullback at `z`, for a map `u`, as a linear map
+of the relative form. -/
+def movingPullbackₗ (u : (Σ i, X i) → M) (z : Σ i, X i) :
+    c.family.RelativeForms I M →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I (u z) where
+  toFun η := w.movingPullback η φ hS D u z
+  map_add' η η' := w.movingPullback_add η φ hS D η' u z
+  map_smul' t η := w.movingPullback_smul η φ hS D t u z
+
+/-- The bundled moving pullback at `η` is the moving pullback of `η`. -/
+@[simp]
+theorem movingPullbackₗ_apply (u : (Σ i, X i) → M) (z : Σ i, X i) :
+    w.movingPullbackₗ φ hS D u z η = w.movingPullback η φ hS D u z :=
+  (rfl)
 
 variable {w φ hS D} in
 /-- **The moving pullback at the auxiliary marks**: if `D` follows the auxiliary marks and its
