@@ -34,6 +34,8 @@ The API does not mention the order of the gluing:
   `SymplecticGeometry.Floer.TrajectoryDomain.attachTreesEquiv` with `D.V ⊕ Σ a, (T a).V`; the
   components of the trees are not cylinders, and are attached to the cylinder of their point, at
   that point when the point lies on a cylinder;
+* a component of `D` keeps its special points and gains the points of attachment on it, and a
+  component of a tree keeps its special points;
 * the glued curves of `D` and of each `T a` map into the new glued curve by topological embeddings,
   which send the punctured domain of `D` and the whole glued curve of `T a` into the new punctured
   domain, compatibly with `cylinderPoint` and `spherePoint`;
@@ -65,6 +67,8 @@ The API does not mention the order of the gluing:
   `attachedIndex_attachTrees_inl`, `attachedIndex_attachTrees_inr`,
   `attachmentPoint_attachTrees_inl`, `attachmentPoint_attachTrees_inr_of_mem_range` and
   `attachmentPoint_attachTrees_inr_of_notMem_range`: where the components are attached.
+* `specialPoints_attachTrees_inl`, `specialPoints_attachTrees_inr`: the special points of the
+  components.
 * `attachTreesInlPunctured_cylinderPoint`, `attachTreesInlPunctured_spherePoint`,
   `attachTreesInrPunctured_mk`: the maps are compatible with `cylinderPoint` and `spherePoint`.
 * `attachTreesInrMap_mk_marking_point_none`: the mark of `T a` is glued to `P.point a`.
@@ -383,6 +387,50 @@ theorem attachmentPoint_attachTrees_inr_of_notMem_range (a : Fin n)
       exact (ih _ (P.tail (T 0)) (Fin.tail T) b
         (mt (D.inl_mem_range_cylinders_attachTree_iff _ _).1 ha) w).trans
           (D.attachmentPoint_attachTree_inl _ _ _)
+
+/-! ### The special points -/
+
+/-- **The special points of a component of `D` in the attached domain** are its special points in
+`D` and the points of attachment that lie on it. -/
+theorem specialPoints_attachTrees_inl (u : D.V) :
+    (D.attachTrees P T).marking.specialPoints (D.attachTreesEquiv P T (.inl u)) =
+      D.marking.specialPoints u ∪ Sigma.mk (β := fun _ ↦ OnePoint ℂ) u ⁻¹' range P.point := by
+  induction n generalizing D with
+  | zero =>
+    rw [range_eq_empty, preimage_empty, union_empty]
+    rfl
+  | succ n ih =>
+    refine (ih _ (P.tail (T 0)) (Fin.tail T) (.inl u)).trans ?_
+    -- The marking of the reducible `attachTree` is that of `attachTreeCurve`, as in
+    -- `AttachPoints.tail`.
+    change (D.attachTreeCurve _ (T 0)).marking.specialPoints (.inl u) ∪ _ = _
+    rw [specialPoints_attachTreeCurve_inl]
+    ext y
+    simp only [mem_union, mem_preimage, mem_singleton_iff, mem_range, AttachPoints.point_tail,
+      Sum.inl.injEq, heq_eq_eq, Fin.exists_fin_succ, Sigma.ext_iff]
+    tauto
+
+/-- **The special points of a component of the tree `T a` in the attached domain** are its
+special points in `T a`: the mark of `T a` becomes a point of a node. -/
+theorem specialPoints_attachTrees_inr (a : Fin n) (w : (T a).V) :
+    (D.attachTrees P T).marking.specialPoints (D.attachTreesEquiv P T (.inr ⟨a, w⟩)) =
+      (T a).marking.specialPoints w := by
+  induction n generalizing D with
+  | zero => exact a.elim0
+  | succ n ih =>
+    induction a using Fin.cases with
+    | zero =>
+      refine (congrArg (D.attachTrees P T).marking.specialPoints
+        (attachTreesEquiv_succ_inr_zero D P T w)).trans
+          ((specialPoints_attachTrees_inl _ (P.tail (T 0)) (Fin.tail T) (.inr w)).trans ?_)
+      -- As in `AttachPoints.tail`.
+      change (D.attachTreeCurve _ (T 0)).marking.specialPoints (.inr w) ∪ _ = _
+      rw [specialPoints_attachTreeCurve_inr, union_eq_left]
+      rintro y ⟨b, hb⟩
+      simp at hb
+    | succ b =>
+      rw [attachTreesEquiv_succ_inr_succ]
+      exact ih _ (P.tail (T 0)) (Fin.tail T) b w
 
 /-! ### The glued curve of `D` -/
 
