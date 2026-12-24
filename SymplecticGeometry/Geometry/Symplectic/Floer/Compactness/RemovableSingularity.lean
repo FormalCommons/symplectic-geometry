@@ -49,8 +49,8 @@ variable {E G M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [TopologicalSpace G] {I : ModelWithCorners ℝ E G} [TopologicalSpace M] [ChartedSpace G M]
   [IsManifold I (⊤ : ℕ∞) M]
 
-/-- **The Floer equation extends across a point.** Let `J(z, x)` be almost complex structures on
-the tangent spaces of `M` depending on `z ∈ ℝ × ℝ`, and `Ks`, `Kt` a Hamiltonian perturbation,
+/-- **The Floer equation extends across a point.** Let `J(z, x)` be a family, indexed by
+`z ∈ ℝ × ℝ`, of almost complex structures on `M`, and `Ks`, `Kt` a Hamiltonian perturbation,
 such that `J` and the Hamiltonian vector fields of `Ks` and `Kt`, read in each chart of `M`, are
 continuous on `Ω ×ˢ (extChartAt I α).target` for an open set `Ω ⊆ ℝ × ℝ`. If `w` is `C¹` on `Ω`
 and solves the Floer equation at every point of `Ω` other than `y₀ ∈ Ω`, then it solves the Floer
