@@ -162,6 +162,24 @@ theorem sphereFiniteTerm_apply (z : OnePoint ℂ)
   exact congrArg (fun L ↦ LinearMap.toContinuousLinearMap (complexAntilinearPart _ _ L))
     ((LinearMap.coe_toContinuousLinearMap _).trans (x.sphereFiniteSum_apply w ha z Q))
 
+/-- The value in `E` of the finite term on a sphere at a tangent vector `ζ` at `z`: the
+antilinear part, for the structure of the Riemann sphere at `z` and for `J_a` at
+`x.u (spherePoint ha z)`, of `sphereFiniteSum x w ha z Q`, applied to `ζ`. -/
+theorem sphereFiniteTerm_apply_apply (z : OnePoint ℂ)
+    (Q : ((x.extraMarks → E) ×
+      (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E))
+    (ζ : TangentSpace 𝓘(ℝ, ℂ) z) :
+    x.sphereFiniteTerm w ha z Q ζ = complexAntilinearPart
+      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
+        z).toLinearMap
+      ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
+          (x.u (x.domain.spherePoint ha z))).toLinearMap
+      (x.sphereFiniteSum w ha z Q) ζ := by
+  rw [sphereFiniteTerm_apply, sphereFiniteSum_apply]
+  -- The antilinear part is a map between the tangent spaces, so the spaces of the lemma are given.
+  exact congrFun (LinearMap.coe_toContinuousLinearMap' (𝕜 := ℝ) (E := ℂ) (F' := E) _) ζ
+
 /-- **The finite term is smooth on the sphere.** For fixed `Q = ((vs, ċ), ė)`, the map
 `v ↦ (x.u (spherePoint ha z), sphereFiniteTerm x w ha z Q v)` from the tangent bundle of the
 Riemann sphere to that of `M`, with `z` the base point of `v`, is smooth. -/
@@ -194,11 +212,9 @@ theorem contMDiff_sphereFiniteTerm
     hT).comp
     (contMDiff_id.prodMk ((x.contMDiff_sphereMap ha).comp
       (contMDiff_proj (TangentSpace 𝓘(ℝ, ℂ)))))).congr fun v ↦ ?_
-  simp only [Function.comp_apply, id_eq, PreTrajectory.sphereMap_apply, sphereFiniteTerm_apply,
+  simp only [Function.comp_apply, id_eq, PreTrajectory.sphereMap_apply,
     ← ThickeningDatum.spherePerturbation_eq_const _ _ _ _ x.u]
-  -- The finite term is typed into `ℂ →L[ℝ] E` and the antilinear part between the tangent spaces,
-  -- which `simp` does not identify, so the coercion is removed by unification.
-  exact congrArg (Bundle.TotalSpace.mk _) (congrFun (LinearMap.coe_toContinuousLinearMap' _) v.snd)
+  rw [sphereFiniteTerm_apply_apply, sphereFiniteSum_apply]
 
 /-- **The values of the finite term are complex antilinear**, for the structure of the Riemann
 sphere at `z` and for `J_a` at `x.u (spherePoint ha z)`. -/
