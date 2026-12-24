@@ -625,6 +625,11 @@ theorem ofMap_toHomeomorph {N' : Type u} [TopologicalSpace N'] (s : OrderedTrian
     (g : M ≃ₜ N') : (ofMap s g).toHomeomorph = g :=
   (rfl)
 
+@[simp]
+theorem coe_ofMap {N' : Type u} [TopologicalSpace N'] (s : OrderedTriangulation M) (g : M ≃ₜ N') :
+    ⇑(ofMap s g) = g :=
+  (rfl)
+
 end PLHomeomorph
 
 /-! ### Maps induced by maps of vertices -/
