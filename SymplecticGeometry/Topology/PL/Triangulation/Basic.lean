@@ -13,7 +13,9 @@ public import TauCeti.Topology.PL.Map
 public import TauCeti.Topology.Triangulable.Basic
 public import Mathlib.Topology.Instances.AddCircle.Defs
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ImageComplex
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.MapEquiv
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
+import SymplecticGeometry.Data.Finsupp.Basic
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 import SymplecticGeometry.Topology.Algebra.Monoid.FunOnFinite
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Glue
@@ -1085,16 +1087,21 @@ on the subtype `L.vertices`, relabelled along `equivVertices`. Its faces are the
 vertices that span a simplex of `L` (`Retriangulation.Vertex.mem_vertexScheme_iff`). -/
 def vertexScheme : AbstractSimplicialComplex (Vertex L) :=
   open Classical in
-  { L.vertexScheme.toPreAbstractSimplicialComplex.map (equivVertices L).symm with
-    singleton_mem := fun v => PreAbstractSimplicialComplex.mem_map_iff.2
-      ⟨{equivVertices L v}, L.vertexScheme.singleton_mem _, by simp⟩ }
+  L.vertexScheme.mapEquiv (equivVertices L).symm
+
+open Classical in
+/-- The vertex scheme on `Vertex L` is the image of Tau Ceti's vertex scheme of `L` under the
+inverse of `equivVertices`. -/
+theorem vertexScheme_def : vertexScheme L = L.vertexScheme.mapEquiv (equivVertices L).symm :=
+  (rfl)
 
 theorem vertexScheme_toPreAbstractSimplicialComplex [DecidableEq (Vertex L)] :
     (vertexScheme L).toPreAbstractSimplicialComplex =
       L.vertexScheme.toPreAbstractSimplicialComplex.map (equivVertices L).symm := by
   -- The definition relabels with classical decidable equality; any other instance gives the
   -- same family of faces.
-  simp only [vertexScheme]
+  rw [vertexScheme_def, @AbstractSimplicialComplex.toPreAbstractSimplicialComplex_mapEquiv _ _
+    (fun _ _ => Classical.propDecidable _)]
   congr!
 
 variable {L} in
@@ -1132,28 +1139,28 @@ theorem coe_toVertexScheme : ⇑(toVertexScheme L) = equivVertices L :=
 open Classical in
 /-- The homeomorphism between the realization of the vertex scheme on `Vertex L` and that of Tau
 Ceti's vertex scheme of `L`, which relabels barycentric coordinates along `equivVertices`
-(`Retriangulation.Vertex.realizationHomeomorph_apply`). Its inverse is the realization of the
-inverse relabelling, as a simplicial map by Tau Ceti's
-`PreAbstractSimplicialComplex.SimplicialMap.ofMapLE`. -/
+(`Retriangulation.Vertex.realizationHomeomorph_apply_val`): the inverse of
+`AbstractSimplicialComplex.realizationMapEquiv` along the inverse relabelling. -/
 noncomputable def realizationHomeomorph :
     Realization (vertexScheme L) ≃ₜ Realization L.vertexScheme :=
-  (toVertexScheme L).realizationHomeomorph
-    (PreAbstractSimplicialComplex.SimplicialMap.ofMapLE (equivVertices L).symm
-      (vertexScheme_toPreAbstractSimplicialComplex L).ge)
-    (DFunLike.ext _ _ fun _ => by simp) (DFunLike.ext _ _ fun _ => by simp)
-
-open Classical in
-/-- `realizationHomeomorph` is the realization of the simplicial map `toVertexScheme`. -/
-theorem realizationHomeomorph_apply (y : Realization (vertexScheme L)) :
-    realizationHomeomorph L y = (toVertexScheme L).realizationMap y := by
-  rw [realizationHomeomorph, PreAbstractSimplicialComplex.SimplicialMap.realizationHomeomorph_apply]
+  (L.vertexScheme.realizationMapEquiv (equivVertices L).symm).symm
 
 @[simp]
 theorem realizationHomeomorph_apply_val (y : Realization (vertexScheme L)) :
     (realizationHomeomorph L y).val = Finsupp.mapDomain (equivVertices L) y.val := by
   classical
-  rw [realizationHomeomorph_apply,
-    PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val, coe_toVertexScheme]
+  rw [← Equiv.symm_symm (equivVertices L), ← Finsupp.comapDomain_equiv]
+  -- `vertexScheme L` is the image complex `L.vertexScheme.mapEquiv (equivVertices L).symm` by
+  -- definition, which the coordinate lemma of `realizationMapEquiv` needs to see.
+  exact AbstractSimplicialComplex.realizationMapEquiv_symm_apply_val _ _ y
+
+open Classical in
+/-- `realizationHomeomorph` is the realization of the simplicial map `toVertexScheme`. -/
+theorem realizationHomeomorph_apply (y : Realization (vertexScheme L)) :
+    realizationHomeomorph L y = (toVertexScheme L).realizationMap y :=
+  Subtype.ext <| by
+    rw [realizationHomeomorph_apply_val,
+      PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val, coe_toVertexScheme]
 
 end Retriangulation.Vertex
 

@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Product
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Map
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Product.Homeomorph
+import SymplecticGeometry.Data.Finsupp.Basic
 
 /-!
 # Realizations of ordered products on the lexicographic vertex order
@@ -16,10 +17,11 @@ public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Product.Ho
 The realization of `AbstractSimplicialComplex.orderedProdLex K L`, the ordered product with its
 vertices relabelled through `toLex`, is identified with the product of the realizations of `K`
 and `L` by Tau Ceti's `AbstractSimplicialComplex.orderedProdRealizationHomeomorph`, after the
-realization of the relabelling. Under this identification barycentric coordinates go to their
-two marginals, and the symmetry and the associator of ordered products realize the swap and the
-associator of factors. A point lies in the polyhedron of a staircase product of precomplexes
-exactly when its two factors lie in the polyhedra of the factors.
+inverse of `AbstractSimplicialComplex.realizationMapEquiv` along `toLex`. Under this
+identification barycentric coordinates go to their two marginals, and the symmetry and the
+associator of ordered products realize the swap and the associator of factors. A point lies in
+the polyhedron of a staircase product of precomplexes exactly when its two factors lie in the
+polyhedra of the factors.
 
 ## Main definitions
 
@@ -57,13 +59,13 @@ variable {α β γ : Type*} [LinearOrder α] [LinearOrder β] [LinearOrder γ]
 
 /-- The realization of `K.orderedProdLex L` is the product of the realizations of `K` and `L`,
 when the ordered product has finitely many faces: Tau Ceti's
-`orderedProdRealizationHomeomorph`, after relabelling the vertices back through `ofLex`. -/
+`orderedProdRealizationHomeomorph`, after the inverse of `realizationMapEquiv` relabels the
+vertices back through `ofLex`. -/
 def orderedProdLexRealizationHomeomorph (hprod : (K.orderedProd L).faces.Finite) :
     Realization (K.orderedProdLex L) ≃ₜ Realization K × Realization L :=
-  ((orderedProdOfLex K L).realizationHomeomorph (orderedProdToLex K L)
-    (orderedProdToLex_comp_orderedProdOfLex K L)
-    (orderedProdOfLex_comp_orderedProdToLex K L)).trans
-      (K.orderedProdRealizationHomeomorph L hprod)
+  -- `K.orderedProdLex L` is the image complex `(K.orderedProd L).mapEquiv toLex` by definition.
+  ((K.orderedProd L).realizationMapEquiv toLex).symm.trans
+    (K.orderedProdRealizationHomeomorph L hprod)
 
 /-- The first factor of the identification is the first marginal of the barycentric
 coordinates. -/
@@ -72,7 +74,15 @@ theorem orderedProdLexRealizationHomeomorph_fst_val (hprod : (K.orderedProd L).f
     (x : Realization (K.orderedProdLex L)) :
     (K.orderedProdLexRealizationHomeomorph L hprod x).1.val =
       Finsupp.mapDomain (fun p => (ofLex p).1) x.val := by
-  simp [orderedProdLexRealizationHomeomorph, ← Finsupp.mapDomain_comp]
+  -- Unfold the identification: `x` lives on `(K.orderedProd L).mapEquiv toLex` by definition of
+  -- `orderedProdLex`, which the coordinate lemma of `realizationMapEquiv` needs to see.
+  change (K.orderedProdRealizationHomeomorph L hprod
+    (((K.orderedProd L).realizationMapEquiv toLex).symm x)).1.val = _
+  rw [orderedProdRealizationHomeomorph_apply, orderedProdRealizationMap_fst_val]
+  refine (congrArg (Finsupp.mapDomain Prod.fst)
+    ((K.orderedProd L).realizationMapEquiv_symm_apply_val toLex x)).trans ?_
+  rw [Finsupp.comapDomain_equiv, toLex_symm_eq, ← Finsupp.mapDomain_comp]
+  rfl
 
 /-- The second factor of the identification is the second marginal of the barycentric
 coordinates. -/
@@ -81,7 +91,15 @@ theorem orderedProdLexRealizationHomeomorph_snd_val (hprod : (K.orderedProd L).f
     (x : Realization (K.orderedProdLex L)) :
     (K.orderedProdLexRealizationHomeomorph L hprod x).2.val =
       Finsupp.mapDomain (fun p => (ofLex p).2) x.val := by
-  simp [orderedProdLexRealizationHomeomorph, ← Finsupp.mapDomain_comp]
+  -- Unfold the identification: `x` lives on `(K.orderedProd L).mapEquiv toLex` by definition of
+  -- `orderedProdLex`, which the coordinate lemma of `realizationMapEquiv` needs to see.
+  change (K.orderedProdRealizationHomeomorph L hprod
+    (((K.orderedProd L).realizationMapEquiv toLex).symm x)).2.val = _
+  rw [orderedProdRealizationHomeomorph_apply, orderedProdRealizationMap_snd_val]
+  refine (congrArg (Finsupp.mapDomain Prod.snd)
+    ((K.orderedProd L).realizationMapEquiv_symm_apply_val toLex x)).trans ?_
+  rw [Finsupp.comapDomain_equiv, toLex_symm_eq, ← Finsupp.mapDomain_comp]
+  rfl
 
 /-- A point of the realization of `K.orderedProdLex L` lies in the polyhedron of the staircase
 product `A.orderedProdLex B` of precomplexes exactly when its two factors lie in the polyhedra of
