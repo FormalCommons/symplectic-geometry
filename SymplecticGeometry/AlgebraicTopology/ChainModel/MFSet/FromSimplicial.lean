@@ -16,7 +16,7 @@ A saturated MF-set `Y` receives a morphism from the standard simplicial MF-set
 (`SymplecticGeometry.MFSet.IsSaturated.nonempty_simplicial_hom`), as in Pardon's proof of his
 Lemma 8.7.7 [Pardon2016, §8.7]. Such a morphism is an index of `Y` for each `n`, with an
 isomorphism from the standard `n`-simplex to its cell, compatible with the face identifications
-(`SymplecticGeometry.MFSet.simplicialHomMk`).
+(the case `X := SymplecticGeometry.MFSet.simplicial` of `SymplecticGeometry.MFSet.homMk`).
 
 It is the case `Z := SymplecticGeometry.MFSet.simplicial` of
 `SymplecticGeometry.MFSet.IsSaturated.nonempty_hom`, by which every MF-set `Z` has a morphism to
