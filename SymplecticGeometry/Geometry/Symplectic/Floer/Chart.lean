@@ -19,7 +19,8 @@ and Hamiltonian vector fields in the charts of a manifold `M`
 (`TauCeti.Floer.almostComplexInChartAt`, `TauCeti.SmoothTwoForm.hamiltonianVectorFieldInChartAt`)
 and proves their regularity. Its statements ask for regularity on the whole space of parameters,
 or at every point of a set of parameters. This file gives the versions for data that are regular
-only within a set of parameters, such as a family over a closed simplex.
+only within a set of parameters, such as a family over a closed simplex, and versions at a single
+point for families over a normed space of parameters, in the tangent coordinates of `M`.
 
 ## Main results
 
@@ -35,6 +36,10 @@ only within a set of parameters, such as a family over a closed simplex.
   structure read in the chart. Tau Ceti makes the same rewrite inside the proof of
   `isComplexLinearMap_perturbedMFDeriv_iff_fderiv_extChartAt_comp_stdComplexLineImag_sub`, in
   the namespace `TauCeti.SmoothTwoForm`.
+* `TauCeti.Floer.almostComplexInChartAt_extChartAt`: at a point of the source of the chart at `α`,
+  the family read in the chart is the structure read in the tangent coordinates at `α`. The
+  continuity statement below and the two statements on smoothness and differentiability after it
+  rest on it.
 * `TauCeti.Floer.continuousAt_inCoordinates_of_continuousWithinAt_almostComplexInChartAt`: if
   the family read in the chart at `γ x₀` is continuous within a set of parameters times the chart
   target, then along maps `c` into the parameters and `γ` into `M`, continuous at `x₀`, the
@@ -42,6 +47,12 @@ only within a set of parameters, such as a family over a closed simplex.
   `x₀`. It is the counterpart for almost complex structures of Tau Ceti's
   `TauCeti.SmoothTwoForm.continuousWithinAt_hamiltonianVectorField_of_continuousOn_inChartAt`,
   whose proof it follows.
+* `TauCeti.Floer.contMDiffAt_inCoordinates_of_contDiffAt_almostComplexInChartAt`,
+  `TauCeti.Floer.mdifferentiableAt_inCoordinates_of_differentiableAt_almostComplexInChartAt`: if
+  the family over a normed space of parameters, read in the chart at `α`, is `Cⁿ` (differentiable)
+  at `(p₀, extChartAt I α y₀)`, then `(p, y) ↦ J p y`, read in the tangent coordinates at `α`, is
+  `Cⁿ` (differentiable) at `(p₀, y₀)`. This is the form of the hypothesis on a moving structure in
+  `SymplecticGeometry.StableMap.sectionDeriv_eq_sectionDeriv_add_smul_mfderiv_comp`.
 * `IsNondegenerate.contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffOn_mvfderiv`, in the
   namespace `TauCeti.SmoothTwoForm`:
   for a nondegenerate `ω` and a family of functions `K` whose differentials in the point of `M`
@@ -112,6 +123,17 @@ theorem isComplexLinear_continuousLinearMapAt_almostComplexInChartAt {y : M}
       PartialEquiv.left_inv _ hy, Bundle.Trivialization.symmL_continuousLinearMapAt _
         (TangentBundle.mem_trivializationAt_baseSet_of_mem_extChartAt_source hy)]
 
+/-- At a point `y` of the source of the chart at `α`, the family read in the chart at
+`(p, extChartAt I α y)` is the structure `J p y` read in the tangent coordinates at `α`. -/
+theorem almostComplexInChartAt_extChartAt {y : M} (hy : y ∈ (extChartAt I α).source) (p : P) :
+    almostComplexInChartAt I α J (p, extChartAt I α y) =
+      ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I) α y α y
+        (J p y).toLinearMap.toContinuousLinearMap := by
+  ext v
+  rw [almostComplexInChartAt_apply, (extChartAt I α).left_inv hy,
+    ContinuousLinearMap.inCoordinates, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap']
+
 /-- **Continuity in tangent coordinates from continuity in a chart.** Let `c : X → P` and
 `γ : X → M` be continuous at `x₀`, with `c x ∈ S` for `x` near `x₀`, and let the family `J`, read
 in the chart at `γ x₀`, be continuous within `S ×ˢ (extChartAt I (γ x₀)).target` at
@@ -140,10 +162,44 @@ theorem continuousAt_inCoordinates_of_continuousWithinAt_almostComplexInChartAt
   -- ... and near `x₀`, where `γ x` lies in the chart, it is the structure in tangent coordinates.
   refine hcont.congr ?_
   filter_upwards [hsrc] with x hx
-  ext v
-  rw [almostComplexInChartAt_apply, (extChartAt I (γ x₀)).left_inv hx,
-    ContinuousLinearMap.inCoordinates, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap']
+  exact almostComplexInChartAt_extChartAt hx (c x)
+
+/-- **Smoothness in tangent coordinates from smoothness in a chart.** Let `y₀` lie in the source of
+the chart at `α`, and let the family `J`, over a normed space of parameters, read in the chart at
+`α`, be `Cⁿ` at `(p₀, extChartAt I α y₀)`. Then the structure `J p` at `y`, read in the tangent
+coordinates at `α`, is `Cⁿ` in `(p, y)` at `(p₀, y₀)`. -/
+theorem contMDiffAt_inCoordinates_of_contDiffAt_almostComplexInChartAt [NormedAddCommGroup P]
+    [NormedSpace ℝ P] {n : ℕ∞} {p₀ : P} {y₀ : M} (hy₀ : y₀ ∈ (extChartAt I α).source)
+    (hJ : ContDiffAt ℝ n (almostComplexInChartAt I α J) (p₀, extChartAt I α y₀)) :
+    ContMDiffAt (𝓘(ℝ, P).prod I) 𝓘(ℝ, E →L[ℝ] E) n
+      (fun x : P × M ↦ ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I) α
+        x.2 α x.2 (J x.1 x.2).toLinearMap.toContinuousLinearMap) (p₀, y₀) := by
+  have : IsManifold I n M := .of_le (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) (by exact_mod_cast le_top)
+  have hext : ContMDiffAt I 𝓘(ℝ, E) n (extChartAt I α) y₀ :=
+    contMDiffAt_extChartAt' (by rwa [← extChartAt_source I])
+  refine (hJ.comp_contMDiffAt (f := fun x : P × M ↦ (x.1, extChartAt I α x.2))
+    (contMDiffAt_fst.prodMk_space (hext.comp (p₀, y₀) contMDiffAt_snd))).congr_of_eventuallyEq ?_
+  filter_upwards [continuousAt_snd.preimage_mem_nhds (extChartAt_source_mem_nhds' hy₀)] with x hx
+  exact (almostComplexInChartAt_extChartAt hx x.1).symm
+
+/-- **Differentiability in tangent coordinates from differentiability in a chart.** Let `y₀` lie
+in the source of the chart at `α`, and let the family `J`, over a normed space of parameters, read
+in the chart at `α`, be differentiable at `(p₀, extChartAt I α y₀)`. Then the structure `J p` at
+`y`, read in the tangent coordinates at `α`, is differentiable in `(p, y)` at `(p₀, y₀)`. -/
+theorem mdifferentiableAt_inCoordinates_of_differentiableAt_almostComplexInChartAt
+    [NormedAddCommGroup P] [NormedSpace ℝ P] {p₀ : P} {y₀ : M}
+    (hy₀ : y₀ ∈ (extChartAt I α).source)
+    (hJ : DifferentiableAt ℝ (almostComplexInChartAt I α J) (p₀, extChartAt I α y₀)) :
+    MDifferentiableAt (𝓘(ℝ, P).prod I) 𝓘(ℝ, E →L[ℝ] E)
+      (fun x : P × M ↦ ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I) α
+        x.2 α x.2 (J x.1 x.2).toLinearMap.toContinuousLinearMap) (p₀, y₀) := by
+  have hext : MDifferentiableAt I 𝓘(ℝ, E) (extChartAt I α) y₀ :=
+    mdifferentiableAt_extChartAt (by rwa [← extChartAt_source I])
+  refine (hJ.comp_mdifferentiableAt (f := fun x : P × M ↦ (x.1, extChartAt I α x.2))
+    (mdifferentiableAt_fst.prodMk_space
+      (hext.comp (p₀, y₀) mdifferentiableAt_snd))).congr_of_eventuallyEq ?_
+  filter_upwards [continuousAt_snd.preimage_mem_nhds (extChartAt_source_mem_nhds' hy₀)] with x hx
+  exact (almostComplexInChartAt_extChartAt hx x.1).symm
 
 end Floer
 

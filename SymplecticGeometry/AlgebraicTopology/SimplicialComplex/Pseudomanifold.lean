@@ -500,8 +500,7 @@ variable {K} in
 theorem IsPseudomanifold.finite_vertices_of_zero (h : K.IsPseudomanifold 0) :
     K.vertices.Finite := by
   obtain ⟨w, rfl⟩ := isPseudomanifold_zero_iff.mp h
-  refine (Set.finite_singleton w).subset fun v hv => ?_
-  exact Finset.singleton_subset_singleton.mp (mem_simplex.mp (mem_vertices.mp hv)).2
+  simp
 
 end Simplex
 
