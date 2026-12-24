@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLi
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Mul
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 
 /-!
@@ -91,8 +92,8 @@ theorem flowStructure_of_notMem (σ : JHSimplex ω n) (s₀ : ℝ) (q : M) {c : 
 /-- On the simplex, the structure along the flow lines squares to `-1`. -/
 theorem flowStructure_mul_self (σ : JHSimplex ω n) (s₀ : ℝ) (q : M) {c : Fin n → ℝ}
     (hc : c ∈ orderPolytope (Fin n)) : σ.flowStructure s₀ q c * σ.flowStructure s₀ q c = -1 := by
-  rw [ContinuousLinearMap.mul_def, flowStructure_of_mem σ s₀ q hc]
-  exact SmoothAlmostComplexStructure.square_neg _ q
+  rw [flowStructure_of_mem σ s₀ q hc]
+  exact SmoothAlmostComplexStructure.toEndomorphism_mul_self _ q
 
 /-- The structure along the flow lines of the simplex is smooth in the starting point, on the
 simplex. -/
