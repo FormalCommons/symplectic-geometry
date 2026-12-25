@@ -145,6 +145,8 @@ theorem orientationSheafEquivariantStructure_iso_hom_app_germ {G : Type*} [Monoi
         (orientationSheafStalkIsoOfIsHomeomorph k I I (ρ g).toContinuousMap (ρ g).isHomeomorph
           y).hom := by
   rw [orientationSheafEquivariantStructure_iso, Functor.mapIso_hom]
+  -- `exact`: the component of `(TopCat.Sheaf.forget _ _).map` is that of the sheaf morphism only by
+  -- unfolding, and `actionHom ρ g` is `TopCat.ofHom (ρ g).toContinuousMap` by definition
   exact (germ_orientationSheafStalkIsoOfIsHomeomorph_hom k I I (ρ g).toContinuousMap
     (ρ g).isHomeomorph V y hy).symm
 
