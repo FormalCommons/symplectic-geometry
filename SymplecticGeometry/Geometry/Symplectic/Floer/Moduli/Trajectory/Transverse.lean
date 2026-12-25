@@ -12,6 +12,7 @@ import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Arith
 import TauCeti.Analysis.Calculus.TangentCone.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.Basic
 
 /-!
 # Transversality of a map to a divisor with corners at a point
@@ -283,12 +284,9 @@ theorem ker_normalDeriv_le (c c' : DivisorChart I D p) :
       𝓘(ℝ, Fin (finrank ℝ E + 1 + n) → ℝ) τ (c.chart (simplexIncl M n p)) (fderiv ℝ τ 0) := by
     rw [c.chart_apply]
     exact (hasFDerivAt_transition c c').hasMFDerivAt
-  have hd : mfderiv (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) 𝓘(ℝ, Fin (finrank ℝ E + 1 + n) → ℝ)
-      c'.chart (simplexIncl M n p) = (fderiv ℝ τ 0).comp
-        (mfderiv (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) 𝓘(ℝ, Fin (finrank ℝ E + 1 + n) → ℝ)
-          c.chart (simplexIncl M n p)) :=
-    HasMFDerivAt.mfderiv <| HasMFDerivAt.congr_of_eventuallyEq_abuse
-      (hτ0.comp _ (c.mdifferentiable.mdifferentiableAt c.mem_source).hasMFDerivAt) hτ
+  have hd := fun v ↦ TauCeti.mfderiv_apply_mfderiv_of_eventuallyEq_comp hτ.symm
+    hτ0.mdifferentiableAt (c.mdifferentiable.mdifferentiableAt c.mem_source) v
+  simp only [hτ0.mfderiv] at hd
   have hspan : Submodule.span ℝ (posTangentConeAt c.model.divisorSet 0) ≤
       c'.model.normalMap.ker.comap (fderiv ℝ τ 0 : _ →ₗ[ℝ] _) :=
     Submodule.span_le.2 fun v hv ↦ c'.model.posTangentConeAt_divisorSet_subset_ker_normalMap
@@ -296,7 +294,7 @@ theorem ker_normalDeriv_le (c c' : DivisorChart I D p) :
       (mapsTo_fderiv_transition c c' c.image_source_inter_image c'.image_source_inter_image hv)
   intro v hv
   rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, normalDeriv_def] at hv ⊢
-  rw [hd]
+  refine (congrArg c'.model.normalMap (hd v)).symm.trans ?_
   exact LinearMap.mem_ker.1 (Submodule.mem_comap.1
     (hspan (c.model.ker_normalMap_le_span_posTangentConeAt (LinearMap.mem_ker.2 hv))))
 

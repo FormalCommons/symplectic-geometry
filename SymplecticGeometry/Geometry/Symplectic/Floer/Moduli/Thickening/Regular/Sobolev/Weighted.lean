@@ -20,7 +20,6 @@ import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Analysis.Sobolev.Strip.WindowDecay
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Decay
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.FiniteTermDecay
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Limit.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Variation
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Sobolev.NodeSubspace
@@ -152,6 +151,9 @@ two pieces on each cylinder and on each sphere.
   times the jet of `η` plus `κ' e^{κ} η` in the `∂ₛ` slot (`TauCeti.StripSobolev.jet_smul_fst`),
   which `weightedCoeff` cancels, and
   `CylinderFrame.frameCoeff_jet_toEquiv_symm_cylinderVariation` reads the rest.
+* `CylinderFrame.continuous_inverse_comp_cylinderFiniteTerm`: the term of finite rank read in a
+  frame, `z ↦ (Φ z).inverse ∘L x.cylinderFiniteTerm w i z`, is continuous; unlike the operator
+  norm of the term itself, it does not depend on the charts of `M`.
 * `CylinderFrame.memLp_exp_smul_inverse_comp_cylinderFiniteTerm`,
   `CylinderFrame.coeFn_weightedFiniteTermL`:
   for a continuous weight the weighted finite term, as an operator-valued section, lies in every
@@ -480,8 +482,9 @@ theorem weightedCoeff_apply_apply (κ : ℝ → ℝ) (z : ℝ × ℝ) (v : F × 
 
 /-- **The weighted coefficient field is essentially bounded** on the strip when the weight has
 bounded derivative: `frameCoeff Φ` is (`memLp_frameCoeff`), and so is `κ'(s) • fst`. -/
-theorem memLp_weightedCoeff [FiniteDimensional ℝ F] {κ : ℝ → ℝ} {C : ℝ}
+theorem memLp_weightedCoeff {κ : ℝ → ℝ} {C : ℝ}
     (hκ : ∀ s, ‖deriv κ s‖ ≤ C) : MemLp (Φ.weightedCoeff κ) ∞ StripSobolev.stripMeasure := by
+  have := Φ.finiteDimensional
   -- The type is given so that `MemLp.sub` takes the normed structure of the operators.
   refine MemLp.sub (E := F × F × F →L[ℝ] F) Φ.memLp_frameCoeff
     (memLp_top_of_bound ?_ C (Eventually.of_forall fun z ↦ ?_))
@@ -512,12 +515,27 @@ theorem weightedOperatorL_apply (κ : ℝ → ℝ) (p : ℝ≥0∞) [Fact (1 ≤
   (rfl)
 
 /-- For a weight with bounded derivative, the elliptic part acts pointwise on the jet of `ζ`. -/
-theorem coeFn_weightedOperatorL [FiniteDimensional ℝ F] {κ : ℝ → ℝ} {C : ℝ}
+theorem coeFn_weightedOperatorL {κ : ℝ → ℝ} {C : ℝ}
     (hκ : ∀ s, ‖deriv κ s‖ ≤ C) (p : ℝ≥0∞) [Fact (1 ≤ p)] (ζ : CylinderSobolev.W1p F p) :
     Φ.weightedOperatorL κ p ζ =ᵐ[StripSobolev.stripMeasure]
       fun z ↦ Φ.weightedCoeff κ z ((ζ : Lp (F × F × F) p StripSobolev.stripMeasure) z) := by
   rw [weightedOperatorL_apply]
   exact coeFn_jetOperator (Φ.memLp_weightedCoeff hκ) _
+
+/-- **The term of finite rank read in a frame is continuous** in the point of the cylinder, as a
+map into the continuous linear maps to `F`: on each vector it is the reading in the frame of a
+vector field along the cylinder that is continuous into the tangent bundle
+(`contMDiff_cylinderFiniteTerm_tangentBundle`, `CylinderFrame.continuous_toEquiv_symm_apply`),
+and its domain is finite-dimensional. Both `Φ z` and the value of the term are read in the chart
+at `x.u (cylinderPoint i z)`, so the composite does not depend on the charts of `M`. -/
+theorem continuous_inverse_comp_cylinderFiniteTerm :
+    Continuous fun z ↦ (Φ z).inverse ∘L x.cylinderFiniteTerm w i z := by
+  refine continuous_clm_apply.2 fun Q ↦ ?_
+  simp only [ContinuousLinearMap.comp_apply, ← Φ.coe_toEquiv, ContinuousLinearMap.inverse_equiv,
+    ContinuousLinearEquiv.coe_coe]
+  exact Φ.continuous_toEquiv_symm_apply (V := fun z ↦ x.cylinderFiniteTerm w i z Q)
+    ((x.contMDiff_cylinderFiniteTerm_tangentBundle w i Q).continuous.congr fun z ↦
+      by rw [PreTrajectory.cylinderMap_def])
 
 /-- For a continuous weight `κ`, the weighted term of finite rank as an operator-valued section,
 `z ↦ e^{κ(s)} (Φ z)⁻¹ ∘ x.cylinderFiniteTerm w i z`, lies in every `Lᵖ` of the strip: it is
@@ -709,7 +727,7 @@ vanishes for `|z.1|` large, the elliptic part `weightedOperatorL` on the weighte
 variation plus the term of finite rank `weightedFiniteTermL` on the variation at the extra marks,
 `deriv v.χ 0` and `deriv v.e 0`, is almost everywhere the weighted reading
 `z ↦ e^{κ(s)} (Φ i z)⁻¹ (x.cylinderLinearization w v i z)` of the cylinder linearization. -/
-theorem Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL [FiniteDimensional ℝ F]
+theorem Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL
     {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ} {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ)
     {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ⊤) (v : x.Variation) (i : Fin (x.domain.length + 1))
     (hv : ∃ R, ∀ z : ℝ × ℝ, R ≤ |z.1| → x.cylinderLinearization w v i z = 0) :
@@ -1191,8 +1209,7 @@ reads the values at the points of a splitting. On `sobolevDomain` this value doe
 the point chosen over `z`, since the values at the two points of each node of the punctured domain
 agree there. -/
 def sobolevPointEvalL :
-    SobolevProduct F 𝒜 p →L[ℝ]
-      ((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E) :=
+    SobolevProduct F 𝒜 p →L[ℝ] x.FiniteDirections :=
   ((ContinuousLinearMap.pi fun z : x.extraMarks ↦
       sobolevEvalL Φ 𝒜 κ p (z.val.val.out : Σ _ : x.domain.V, OnePoint ℂ)).prod
     ((ContinuousLinearMap.fst ℝ _ _).comp
