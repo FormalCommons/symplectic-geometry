@@ -120,7 +120,7 @@ theorem isAttached_spliceNecksSphere {u : T.ι → OnePoint ℂ → M}
       by_cases hl : l k = (R k).root
       · rw [spliceNecks_parent_spliceNecksInl_self_of_eq_root hl] at hxy
         obtain ⟨i, hi, rfl⟩ := Option.map_eq_some_iff.1 hxy
-        rw [spliceNecksSphere_spliceNecksInl, spliceNecks_w_spliceNecksInl_self, hl, w_root]
+        rw [spliceNecksSphere_spliceNecksInl, spliceNecks_w_spliceNecksInl_self_of_eq_root hl]
         exact hu.apply_infty hi
       · obtain ⟨p, hp⟩ := (R k).exists_parent_eq_some hl
         rw [spliceNecks_parent_spliceNecksInl_self_of_parent_eq_some

@@ -178,14 +178,14 @@ theorem spliceNecksParent_inr (x : Σ k : κ, {r : (R k).ι // r ≠ l k}) :
     spliceNecksParent T ν l hleaf (.inr x) = spliceNecksParentOf T ν l hleaf x.fst x.snd.val :=
   (rfl)
 
-/-- **The children of a level `k` of `T`** under `spliceNecksParent` are its children `i` in `T`
+/-- **The children of a level `a` of `T`** under `spliceNecksParent` are its children `i` in `T`
 that are no `ν m` with `l m` other than the root of `R m`, and the roots of the `R m` for its
 children `ν m` with `l m` other than the root of `R m`. -/
-theorem spliceNecksParent_eq_some_inl_iff {x : SpliceNecksLevel T ν l} {k : T.ι} :
-    spliceNecksParent T ν l hleaf x = some (.inl k) ↔
-      (∃ i, T.parent i = some k ∧ (∀ m, ν m = i → l m = (R m).root) ∧ x = .inl i) ∨
+theorem spliceNecksParent_eq_some_inl_iff {x : SpliceNecksLevel T ν l} {a : T.ι} :
+    spliceNecksParent T ν l hleaf x = some (.inl a) ↔
+      (∃ i, T.parent i = some a ∧ (∀ m, ν m = i → l m = (R m).root) ∧ x = .inl i) ∨
         ∃ (m : κ) (h : (R m).root ≠ l m),
-          T.parent (ν m) = some k ∧ x = .inr ⟨m, ⟨(R m).root, h⟩⟩ := by
+          T.parent (ν m) = some a ∧ x = .inr ⟨m, ⟨(R m).root, h⟩⟩ := by
   rcases x with i | ⟨m, r⟩
   · by_cases hi : ∃ m, ν m = i
     · obtain ⟨m, rfl⟩ := hi
@@ -250,29 +250,16 @@ same level `ν k` of `T` and lies below it in `R k`, the level `ν k` being read
 of `R k`. -/
 theorem wellFounded_spliceNecksParent :
     WellFounded fun x y ↦ spliceNecksParent T ν l hleaf x = some y := by
+  -- the levels of the trees `R k`, ordered lexicographically: by `k`, then by `parent` in `R k`
   let _ : LT (Σ' k, (R k).ι) := ⟨PSigma.Lex emptyRelation fun k r r' ↦ (R k).parent r = some r'⟩
-  have hwf : WellFounded (PSigma.Lex emptyRelation fun k (r r' : (R k).ι) ↦
-      (R k).parent r = some r') :=
-    emptyWf.wf.psigma_lex fun k ↦ (R k).wellFounded_parent
-  -- `none` lies below every `some y`, and `some x` below `some y` when `x` lies below `y`
-  let s : Option (Σ' k, (R k).ι) → Option (Σ' k, (R k).ι) → Prop := fun a b ↦
-    ∃ y, b = some y ∧ (a = none ∨ ∃ x, a = some x ∧
-      PSigma.Lex emptyRelation (fun k (r r' : (R k).ι) ↦ (R k).parent r = some r') x y)
-  have hnone : Acc s none := ⟨_, fun _ ⟨_, h, _⟩ ↦ absurd h (Option.some_ne_none _).symm⟩
-  have hs : WellFounded s := by
-    refine ⟨fun b ↦ ?_⟩
-    rcases b with _ | y
-    · exact hnone
-    · induction y using hwf.induction with
-      | _ y ih =>
-        refine ⟨_, fun a ⟨y', h, ha⟩ ↦ ?_⟩
-        obtain rfl := Option.some_injective _ h
-        rcases ha with rfl | ⟨x, rfl, hx⟩
-        · exact hnone
-        · exact ih x hx
-  refine Subrelation.wf (r := InvImage (Prod.Lex (fun a b ↦ T.parent a = some b) s)
-      (Sum.elim (fun i ↦ (i, none)) fun x ↦ (ν x.fst, some ⟨x.fst, x.snd.val⟩))) ?_
-    (InvImage.wf _ (T.wellFounded_parent.prod_lex hs))
+  have : WellFoundedLT (Σ' k, (R k).ι) :=
+    ⟨(emptyWf.wf.psigma_lex fun k ↦ (R k).wellFounded_parent).apply⟩
+  -- a level `i` of `T` is read as `(i, ⊥)`, below every level of the `R k` spliced above it
+  refine Subrelation.wf (r := InvImage
+      (Prod.Lex (fun a b ↦ T.parent a = some b) (· < · : WithBot (Σ' k, (R k).ι) → _ → Prop))
+      (Sum.elim (fun i ↦ (i, ⊥)) fun x ↦ (ν x.fst, ((⟨x.fst, x.snd.val⟩ : Σ' k, (R k).ι) :
+        WithBot (Σ' k, (R k).ι))))) ?_
+    (InvImage.wf _ (T.wellFounded_parent.prod_lex wellFounded_lt))
   intro x y h
   rcases y with k | ⟨m, r'⟩
   · rcases (spliceNecksParent_eq_some_inl_iff hν).1 h with
@@ -280,8 +267,8 @@ theorem wellFounded_spliceNecksParent :
     · exact Prod.Lex.left _ _ hi
     · exact Prod.Lex.left _ _ hm
   · rcases (spliceNecksParent_eq_some_inr_iff hν).1 h with ⟨-, rfl⟩ | ⟨r, hr, rfl⟩
-    · exact Prod.Lex.right _ ⟨_, rfl, .inl rfl⟩
-    · exact Prod.Lex.right _ ⟨_, rfl, .inr ⟨_, rfl, PSigma.Lex.right _ hr⟩⟩
+    · exact Prod.Lex.right _ (WithBot.bot_lt_coe _)
+    · exact Prod.Lex.right _ (WithBot.coe_lt_coe.2 (PSigma.Lex.right _ hr))
 
 omit hν
 
@@ -606,15 +593,15 @@ theorem spliceNecks_parent_spliceNecksInr_root {k : κ} (h : (R k).root ≠ l k)
   rw [← spliceNecksEquiv_inr (k := k) (r := ⟨(R k).root, h⟩), spliceNecks_parent,
     spliceNecksParent_inr, spliceNecksParentOf_root, Option.map_map, spliceNecksEquiv_comp_inl]
 
-/-- **The children of a level `k` of `T`** in `spliceNecks` are its children `i` in `T` that are
+/-- **The children of a level `a` of `T`** in `spliceNecks` are its children `i` in `T` that are
 no `ν m` with `l m` other than the root of `R m`, and the roots of the `R m` for its children
 `ν m` with `l m` other than the root of `R m`. -/
 theorem spliceNecks_parent_eq_some_spliceNecksInl_iff {x : (T.spliceNecks ν l hν hleaf).ι}
-    {k : T.ι} :
-    (T.spliceNecks ν l hν hleaf).parent x = some (T.spliceNecksInl ν l hν hleaf k) ↔
-      (∃ i, T.parent i = some k ∧ (∀ m, ν m = i → l m = (R m).root) ∧
+    {a : T.ι} :
+    (T.spliceNecks ν l hν hleaf).parent x = some (T.spliceNecksInl ν l hν hleaf a) ↔
+      (∃ i, T.parent i = some a ∧ (∀ m, ν m = i → l m = (R m).root) ∧
           x = T.spliceNecksInl ν l hν hleaf i) ∨
-        ∃ (m : κ) (h : (R m).root ≠ l m), T.parent (ν m) = some k ∧
+        ∃ (m : κ) (h : (R m).root ≠ l m), T.parent (ν m) = some a ∧
           x = T.spliceNecksInr ν l hν hleaf m ⟨(R m).root, h⟩ := by
   obtain ⟨x, rfl⟩ := (T.spliceNecksEquiv ν l hν hleaf).surjective x
   rw [spliceNecks_parent, ← spliceNecksEquiv_inl, ← Option.map_some,
@@ -636,12 +623,18 @@ theorem spliceNecks_parent_eq_some_spliceNecksInr_iff {x : (T.spliceNecks ν l h
     spliceNecksParent_eq_some_inr_iff hν]
   simp only [← spliceNecksEquiv_inl, ← spliceNecksEquiv_inr, Equiv.apply_eq_iff_eq]
 
-/-- A level `ν k` of `T` takes in `spliceNecks` the bubbling point of `l k` in `R k`; it is
-`T.w (ν k)` when `l k` is the root of `R k`. -/
+/-- A level `ν k` of `T` takes in `spliceNecks` the bubbling point of `l k` in `R k`; when `l k`
+is the root of `R k`, this is `T.w (ν k)` (`spliceNecks_w_spliceNecksInl_self_of_eq_root`). -/
 @[simp]
 theorem spliceNecks_w_spliceNecksInl_self (k : κ) :
     (T.spliceNecks ν l hν hleaf).w (T.spliceNecksInl ν l hν hleaf (ν k)) = (R k).w (l k) := by
   rw [← spliceNecksEquiv_inl, spliceNecks_w, spliceNecksW_inl_self hν]
+
+/-- A level `ν k` of `T` keeps its bubbling point in `spliceNecks` when `l k` is the root of
+`R k`. -/
+theorem spliceNecks_w_spliceNecksInl_self_of_eq_root {k : κ} (h : l k = (R k).root) :
+    (T.spliceNecks ν l hν hleaf).w (T.spliceNecksInl ν l hν hleaf (ν k)) = T.w (ν k) := by
+  rw [← spliceNecksEquiv_inl, spliceNecks_w, spliceNecksW_inl_self_of_eq_root hν h]
 
 /-- A level of `T` that is no `ν k` keeps its bubbling point in `spliceNecks`. -/
 @[simp]
@@ -698,7 +691,7 @@ example {p : R.ι} (hp : R.parent l = some p) :
 `splice_parent_spliceInl_self_of_eq_root`. -/
 example (hl : l = R.root) :
     (S).parent (T.spliceNecksInl _ _ _ _ j) = (T.parent j).map (T.spliceNecksInl _ _ _ _) :=
-  @spliceNecks_parent_spliceNecksInl_self_of_eq_root _ _ _ _ _ _ _ _ () hl
+  spliceNecks_parent_spliceNecksInl_self_of_eq_root (k := ()) hl
 
 /-- A level of `T` other than `j` keeps its parent, as in `splice_parent_spliceInl_of_ne`. -/
 example {a : T.ι} (h : a ≠ j) :
