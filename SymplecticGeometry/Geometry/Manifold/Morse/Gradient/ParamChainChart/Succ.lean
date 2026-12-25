@@ -40,6 +40,9 @@ place of two and continuity in place of smoothness.
 
 ## Main results
 
+* `SymplecticGeometry.BoxChainData.IsSuccStep`: the hypotheses of the step through box `k + 1`
+  on the critical points `c (k + 1)`, `c (k + 2)` and on the charts of the boxes `k` and `k + 1`
+  on the closed balls of radii `ρ` and `ρ'`.
 * `SymplecticGeometry.BoxChainData.IsSuccChart`: the conclusion of the step through box `k + 1`,
   with named fields: the new parametrization with its exit graphs, the broken chain, the old
   chain that each new one continues, the transport of the exits onto the new discs, the bound of
@@ -592,14 +595,44 @@ theorem IsSuccChart.mapsTo_closedBall_updateBox
 
 end IsSuccChart
 
+/-- **The hypotheses of the step through box `k + 1` on the boxes `k` and `k + 1`.** At box `k`
+and for chart radii `ρ` and `ρ'`:
+* `c (k + 1)` and `c (k + 2)` are critical points of `f`, and `c (k + 2)` is nondegenerate of
+  Morse index neither `0` nor `finrank ℝ E`;
+* `ρ' > 0`, the closed ball of radius `ρ` lies in the target of the chart of box `k`, which reads
+  the unstable set of `c (k + 1)` there as the kernel of `P`, and the closed ball of radius `ρ'`
+  lies in the target of the chart of box `k + 1`, which reads the stable set of `c (k + 2)` there
+  as the range of `P`.
+
+These are the hypotheses of `BoxChainData.IsParamChart.exists_succ` on the critical points
+`c (k + 1)`, `c (k + 2)` and on the charts of boxes `k` and `k + 1` on the closed balls of radii
+`ρ` and `ρ'`; `BoxChainData.IsBrokenChainStep` extends them. -/
+structure IsSuccStep (k : ℕ) (ρ ρ' : ℝ) : Prop where
+  mfderiv_eq_zero : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (k + 1)) = 0
+  mfderiv_eq_zero_succ : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (k + 1 + 1)) = 0
+  nondegenerate : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (k + 1 + 1))
+  index_pos : 0 < manifoldMorseIndex 𝓘(ℝ, E) f (D.c (k + 1 + 1))
+  index_lt : manifoldMorseIndex 𝓘(ℝ, E) f (D.c (k + 1 + 1)) < Module.finrank ℝ E
+  ρ'_pos : 0 < ρ'
+  closedBall_ρ_subset : closedBall (0 : E) ρ ⊆ (D.B k).q.target
+  mem_unstableSet_iff : ∀ w ∈ closedBall (0 : E) ρ,
+    ((D.B k).q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (k + 1)) ↔
+      (D.B k).P w = 0)
+  closedBall_ρ'_subset : closedBall (0 : E) ρ' ⊆ (D.B (k + 1)).q.target
+  mem_stableSet_iff : ∀ w ∈ closedBall (0 : E) ρ',
+    ((D.B (k + 1)).q.symm w ∈ Flow.stableSet (negGradientFlow g hf) (D.c (k + 1 + 1)) ↔
+      w ∈ range (D.B (k + 1)).P)
+
 /-- **The step of the gluing through one more box, as a parametrization of the next chains, with
 the slope chosen first.** Let `P` parametrize a set `G` of chains through the first `k + 1` boxes
 by the cube `[0, a] ^ (k + 1) × S × closedBall 0 (r k)` (`BoxChainData.IsParamChart`), with exit
 graphs `h` of box `k` along it for the member maps `m` and `μ`
 (`BoxChainData.HasChainExitGraphs`). Take the hypotheses of
-`BoxChainData.exists_continuousOn_mem_paramChains_succ` at the boxes `k` and `k + 1`: in
-particular `c (k + 2)` is nondegenerate of Morse index neither `0` nor `finrank ℝ E`, and the
-orbit through the point `x` read from the exit vector `z` of box `k` tends to `c (k + 2)`.
+`BoxChainData.exists_continuousOn_mem_paramChains_succ` at the boxes `k` and `k + 1`, those on
+the critical points `c (k + 1)`, `c (k + 2)` and on the charts of boxes `k` and `k + 1` on the
+closed balls of radii `ρ` and `ρ'` as `BoxChainData.IsSuccStep`: in particular `c (k + 2)` is
+nondegenerate of Morse index neither `0` nor `finrank ℝ E`, and the orbit
+through the point `x` read from the exit vector `z` of box `k` tends to `c (k + 2)`.
 
 Then there are a slope bound `L'` and a time `T₂` such that the entrance point
 `(D.B (k + 1)).q (φ T x)` tends to `0` as `T → ∞`, and for every transition time `T ≥ T₂` the
@@ -627,21 +660,8 @@ So `L'` comes before the radius and the transition time of box `k + 1`, and the 
 the form of the hypothesis at the next box. By `BoxChainData.IsParamChart.exists_homeomorph` the
 map `P'` is a homeomorphism from its cube onto the closure of the chains `succChains`, whose face
 `τ' = 0` consists of chains broken at all `k + 2` boxes. -/
-theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
-    (hc : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (k + 1)) = 0)
-    (hc' : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (k + 1 + 1)) = 0)
-    (hnd' : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (k + 1 + 1)))
-    (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f (D.c (k + 1 + 1)))
-    (hind' : manifoldMorseIndex 𝓘(ℝ, E) f (D.c (k + 1 + 1)) < Module.finrank ℝ E) {ρ ρ' : ℝ}
-    (hρ' : 0 < ρ')
-    (hρq : closedBall (0 : E) ρ ⊆ (D.B k).q.target)
-    (hU : ∀ w ∈ closedBall (0 : E) ρ,
-      ((D.B k).q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (k + 1)) ↔
-        (D.B k).P w = 0))
-    (hρq' : closedBall (0 : E) ρ' ⊆ (D.B (k + 1)).q.target)
-    (hS' : ∀ w ∈ closedBall (0 : E) ρ',
-      ((D.B (k + 1)).q.symm w ∈ Flow.stableSet (negGradientFlow g hf) (D.c (k + 1 + 1)) ↔
-        w ∈ range (D.B (k + 1)).P))
+theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ} {ρ ρ' : ℝ}
+    (hs : D.IsSuccStep k ρ ρ')
     {z : (D.B k).unstable} (hzδ : ‖z‖ < D.r k) (hzρ : ‖((D.B k).unstableEquivKer z : E)‖ < ρ)
     (hz : Tendsto (fun t ↦ negGradientFlow g hf t ((D.B k).q.symm ((D.B k).unstableEquivKer z)))
       atTop (𝓝 (D.c (k + 1 + 1))))
@@ -715,8 +735,10 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
         ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 r'),
           ((P' q).2.2 (Fin.last (k + 1))).1 ∈ O := by
   -- The slope `L'` and the time `T₂`, from the step with the slope chosen first.
-  obtain ⟨L', T₂, hlim, H⟩ := D.exists_continuousOn_mem_paramChains_succ hMS hc hc' hnd' hind
-    hind' hρ' hρq hU hρq' hS' hzδ hzρ hz hΦ hread hE.isCompact hE.nonneg hE.isBoxExitGraphs
+  obtain ⟨L', T₂, hlim, H⟩ := D.exists_continuousOn_mem_paramChains_succ hMS
+    hs.mfderiv_eq_zero hs.mfderiv_eq_zero_succ hs.nondegenerate hs.index_pos hs.index_lt
+    hs.ρ'_pos hs.closedBall_ρ_subset hs.mem_unstableSet_iff hs.closedBall_ρ'_subset
+    hs.mem_stableSet_iff hzδ hzρ hz hΦ hread hE.isCompact hE.nonneg hE.isBoxExitGraphs
     (I := Icc 0 a) hP.continuousOn hE.continuousOn hE.mapsTo hE.read_exit
   refine ⟨L', T₂, hlim, fun T hT ↦ ?_⟩
   obtain ⟨hsrc, hlt, hmem, H⟩ := H T hT

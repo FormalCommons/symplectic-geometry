@@ -10,7 +10,7 @@ import Mathlib.Algebra.Order.Archimedean.Basic
 import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
-# Boundary data in one box: the cone halves
+# Differences of long orbit segments in the box
 
 Let `Φ` be a semiflow on the box `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ` whose time-`s` maps, `0 < s ≤ 1`,
 keep the unstable cone `‖Δx‖ ≤ S ‖Δy‖` of differences (`SymplecticGeometry.FlowConeEstimates`)
@@ -22,9 +22,9 @@ end controls both the stable part of the difference at the end and the unstable 
 difference at the start, with a constant as small as wanted. The same holds for the reversed flow
 `t ↦ Φ (-t)`, with the two factors exchanged.
 
-These are the halves, one for each direction of time, of the estimate of a long orbit segment
-through the box in its boundary data: the stable coordinate at the entrance and the unstable one at
-the exit.
+In the boundary value problem of an orbit segment through the box, where the stable coordinate at
+the entrance and the unstable one at the exit are given, these are the two halves, one for each
+direction of time, of the estimate of the two other coordinates by the given ones.
 
 ## Main results
 

@@ -101,7 +101,7 @@ theorem isHom_sliceOrientationSheafIso_hom {G : Type*} [Group G]
       fun y ↦ (hν g y).trans (τ.toContinuousLinearEquiv_apply g _).symm)
   rw [EquivariantStructure.twist_iso, orientationSheafEquivariantStructure_iso]
   have hf := TopCat.ofHom_subtypeVal_restrictAction (Y := TopCat.of T) ρ C hC
-  have sq := (actionHom_comp_eq_comp_actionHom _ hf g).symm
+  have sq := (TopCat.actionHom_comp_eq_comp_actionHom _ hf g).symm
   -- the isomorphism of `g` of the orientation sheaf is the transport along `ρ g`, as a morphism
   -- of sheaves through `homMk`
   have hT : ObjectProperty.homMk ((orientationSheafEquivariantStructure k I ρ).iso g).hom =
@@ -116,14 +116,14 @@ theorem isHom_sliceOrientationSheafIso_hom {G : Type*} [Group G]
   have hA : (((orientationSheafEquivariantStructure k I ρ).restrict C hC).twistIso
         ((Representation.orientation τ).baseChange k) g).hom =
       ((Functor.sheafPushforwardContinuousCompSheafComposeIso
-          (Opens.map (actionHom (TopCat.restrictAction (Y := TopCat.of T) ρ C hC) g))
+          (Opens.map (TopCat.actionHom (TopCat.restrictAction (Y := TopCat.of T) ρ C hC) g))
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) _ _).inv.app
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
           (orientationSheaf k T I)) ≫
       (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
         ((TopCat.Sheaf.pullbackPushforwardBaseChangeIso (ModuleCat.{w} k)
-          (f' := TopCat.ofHom (ContinuousMap.subtypeVal C)) (i := actionHom ρ g)
-          (i' := actionHom (TopCat.restrictAction (Y := TopCat.of T) ρ C hC) g)
+          (f' := TopCat.ofHom (ContinuousMap.subtypeVal C)) (i := TopCat.actionHom ρ g)
+          (i' := TopCat.actionHom (TopCat.restrictAction (Y := TopCat.of T) ρ C hC) g)
           (f := TopCat.ofHom (ContinuousMap.subtypeVal C))
           sq (ρ g).isInducing
           ((TopCat.restrictAction (Y := TopCat.of T) ρ C hC) g).isInducing
@@ -151,7 +151,7 @@ theorem isHom_sliceOrientationSheafIso_hom {G : Type*} [Group G]
   have hφ : ∀ x, (TopCat.restrictAction (Y := TopCat.of T) ρ C hC g x : T) = ρ g x :=
     TopCat.restrictAction_apply_coe (Y := TopCat.of T) ρ C hC g
   revert sq hφ
-  delta actionHom
+  delta TopCat.actionHom
   generalize TopCat.restrictAction (Y := TopCat.of T) ρ C hC g = φC
   intro sq hφ
   obtain rfl : φC = (ρ g).subtype (fun y ↦ (hC' g y).symm) :=
