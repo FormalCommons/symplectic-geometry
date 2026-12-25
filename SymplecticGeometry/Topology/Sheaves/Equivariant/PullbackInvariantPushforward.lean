@@ -58,8 +58,8 @@ is an isomorphism, and `F` is the pullback of its sheaf of invariant sections.
   stabilizers act trivially on the stalks, with orders invertible in `k`, it is onto on stalks and
   an isomorphism.
 * `SymplecticGeometry.EquivariantStructure.pullbackInvariantPushforwardIso`: the isomorphism
-  `p^* (p_* F)^K ≅ F` in that case, with `pullbackInvariantPushforwardIso_hom` and its
-  equivariance `isHom_pullbackInvariantPushforwardIso_hom`.
+  `p^* (p_* F)^K ≅ F` in that case, with `pullbackInvariantPushforwardIso_hom`. Its forward map
+  is equivariant by `isHom_fromPullbackInvariantPushforward`, and its inverse then by `IsHom.inv`.
 
 ## References
 
@@ -253,7 +253,7 @@ stabilizer of every point has an order invertible in `k` and acts by the identit
 The forward map is `fromPullbackInvariantPushforward` (`pullbackInvariantPushforwardIso_hom`),
 described on germs by
 `stalkFunctor_map_fromPullbackInvariantPushforward_stalkPullbackIso_hom_germ`, and it is
-equivariant (`isHom_pullbackInvariantPushforwardIso_hom`). -/
+equivariant (`isHom_fromPullbackInvariantPushforward`; `IsHom.inv` for the inverse). -/
 noncomputable def pullbackInvariantPushforwardIso [Finite K] [T2Space Y] (hopen : IsOpenMap p)
     (horb : ∀ y z, p y = p z → ∃ g, ρ g y = z)
     (hunit : ∀ y, IsUnit (Nat.card {g : K // ρ g y = y} : k))
@@ -270,18 +270,6 @@ theorem pullbackInvariantPushforwardIso_hom [Finite K] [T2Space Y] (hopen : IsOp
     (hstab : ∀ {g : K} {y : Y} (hg : ρ g y = y), e.stalkAction hg = 𝟙 _) :
     (e.pullbackInvariantPushforwardIso p hp hopen horb hunit hstab).hom =
       e.fromPullbackInvariantPushforward p hp := (rfl)
-
-/-- The isomorphism `pullbackInvariantPushforwardIso` is equivariant, from the structure
-`pullbackTrivial` on the pullback, which comes from the trivial action of `K` on `Y'`, to `e`.
-Its inverse is then equivariant too (`IsHom.inv`). -/
-theorem isHom_pullbackInvariantPushforwardIso_hom [Finite K] [T2Space Y] (hopen : IsOpenMap p)
-    (horb : ∀ y z, p y = p z → ∃ g, ρ g y = z)
-    (hunit : ∀ y, IsUnit (Nat.card {g : K // ρ g y = y} : k))
-    (hstab : ∀ {g : K} {y : Y} (hg : ρ g y = y), e.stalkAction hg = 𝟙 _) :
-    IsHom (pullbackTrivial (e.invariantPushforward p hp) p hp) e
-      (e.pullbackInvariantPushforwardIso p hp hopen horb hunit hstab).hom := by
-  rw [pullbackInvariantPushforwardIso_hom]
-  exact e.isHom_fromPullbackInvariantPushforward p hp
 
 end Group
 
