@@ -189,8 +189,8 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
         c.2.1 0 = 0 ∧ (c.2.2 0).1 = (D.B 0).read (y₀, 0) ∧ (c.2.2 0).2 ∈ V ∧
         (c.2.2 0).2 ∈ (negGradientFlow g hf).unstableSet (D.c 1) ∧
         D.RunsAlongBrokenTrajectory
-          (((P (0, s, v₀)).1, fun _ ↦ (P (0, s, v₀)).2.1 0, fun _ ↦ (P (0, s, v₀)).2.2 0) :
-            Chains M 1) lv p q u c := by
+          ((P (0, s, v₀)).take 1 (by omega)) lv p q u c := by
+  rw [Chains.take_one]
   filter_upwards [ht.eventually_exists_read_zero_mem_orbit_exit_zero hb hisol hp hΦ hr hUn hV]
     with u ⟨w, hw, hwV, hwU, hwo⟩
   subst hp

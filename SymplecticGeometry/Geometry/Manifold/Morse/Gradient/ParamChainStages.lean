@@ -102,14 +102,13 @@ theorem exists_stage (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a S G P A m �
       ∀ (y₀ : (D.B 0).stable) (s : Y) (v₀ : (D.B n).unstable), ht.IsBrokenChain y₀ s v₀ →
         ∃ (s' : Y') (v' : (D.B l).unstable), ht'.IsBrokenChain y₀ s' v' ∧
           (P' (0, s', v')).1 = (P (0, s, v₀)).1 ∧
-          ∀ j : Fin (l + 1),
-            (P' (0, s', v')).2.2 j = (P (0, s, v₀)).2.2 (Fin.castLE (by omega) j) := by
+          (P' (0, s', v')).2.2 = ((P (0, s, v₀)).take (l + 1) (by omega)).2.2 := by
   induction ht generalizing l with
   | zero hgc hcov =>
     obtain rfl := Nat.le_zero.1 hl
     exact ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, .zero hgc hcov,
       fun _ _ ↦ ⟨rfl, rfl, rfl, rfl⟩, fun _ _ ↦ rfl, le_rfl,
-      fun _ s v₀ hb ↦ ⟨s, v₀, hb, rfl, fun _ ↦ by rw [Fin.castLE_refl]⟩⟩
+      fun _ s v₀ hb ↦ ⟨s, v₀, hb, rfl, by rw [Chains.take_eq_self]⟩⟩
   | @succ w ρ₀ r T Γ k a Y _ S G P X _ A m μ γ h T₀ W _ _ _ z pr H ρ₂ r₂ T₂ δ₁' τ₁ a' T₁ ε' G'
       Γ₂ h₁ P' ν N hprev hz hzx hs hρ₂ hρ₂r hr' ha' ha'a hε' hδ₁' hπ hπ0 hK hw hbox hread hNP'
       hN ih =>
@@ -118,7 +117,7 @@ theorem exists_stage (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a S G P A m �
     · exact ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
         .succ hprev hz hzx hs hρ₂ hρ₂r hr' ha' ha'a hε' hδ₁' hπ hπ0 hK hw hbox hread hNP' hN,
         fun _ _ ↦ ⟨rfl, rfl, rfl, rfl⟩, fun _ _ ↦ rfl, le_rfl,
-        fun _ s v₀ hb ↦ ⟨s, v₀, hb, rfl, fun _ ↦ by rw [Fin.castLE_refl]⟩⟩
+        fun _ s v₀ hb ↦ ⟨s, v₀, hb, rfl, by rw [Chains.take_eq_self]⟩⟩
     obtain ⟨w', ρ₀', r', T', Γ', a'', Y', _, S', G'', P'', X', _, A', m', μ', γ', h', T₀', ht',
       hfield, hw', ha'', hbroken⟩ := ih hl
     refine ⟨w', ρ₀', r', T', Γ', a'', Y', _, S', G'', P'', X', _, A', m', μ', γ', h', T₀', ht',
@@ -171,9 +170,8 @@ theorem exists_stage (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a S G P A m �
           rw [(D.B k).read_zero_left, ht]
           exact Flow.isInvariant_unstableSet _ _ _ (hb.x_mem_unstableSet k (by omega)) }
     obtain ⟨s', v', hb'', hfst, hpieces⟩ := hbroken y₀ y z hb'
-    refine ⟨s', v', hb'', hfst.trans h1.symm, fun j ↦ ?_⟩
-    rw [hpieces j, ← h2]
-    simp only [Fin.init, Fin.castSucc_castLE]
+    refine ⟨s', v', hb'', hfst.trans h1.symm, ?_⟩
+    rw [hpieces, Chains.take_snd_snd, Chains.take_snd_snd, ← h2, Fin.take_init]
 
 /-- **The broken chain enters each box after the first on its stable factor.** Let `P (0, s, v₀)`
 be the chain broken along the trajectory of a gluing tower through `n + 1` boxes
@@ -205,16 +203,13 @@ theorem IsBrokenChain.exists_entrance_succ_eq_read
     have hdom₃ : ((0 : Fin (k + 1) → ℝ), s₂.1, v₃) ∈ (univ.pi fun _ ↦ Icc 0 a₁) ×ˢ
         (S₁ ×ˢ closedBall (0 : (D.B k).unstable) (r₁ k)) :=
       ⟨fun _ _ ↦ ⟨le_rfl, hprev.isGluingChart.isParamChart.pos.le⟩, hb₂.s_mem.1, hv₃⟩
-    have hinit : (((P (0, s, v₀)).1, fun i : Fin (k + 1) ↦
-          (P (0, s, v₀)).2.1 (Fin.castLE (by omega) i),
-        fun i : Fin (k + 1) ↦ (P (0, s, v₀)).2.2 (Fin.castLE (by omega) i)) : Chains M (k + 1)) =
-        P₁ (0, s₂.1, v₃) := by
-      refine Prod.ext (hfst₂.symm.trans hfst₃) (Prod.ext ?_ ?_)
-      · rw [hprev.isGluingChart.isParamChart.snd_fst _ hdom₃,
+    have hinit : (P (0, s, v₀)).take (k + 1) (by omega) = P₁ (0, s₂.1, v₃) := by
+      refine Prod.ext ((Chains.take_fst _ _ _).trans (hfst₂.symm.trans hfst₃)) (Prod.ext ?_ ?_)
+      · rw [Chains.take_snd_fst, hprev.isGluingChart.isParamChart.snd_fst _ hdom₃,
           ht.isGluingChart.isParamChart.snd_fst _ hb.zero_mem_domain]
         rfl
-      · funext i
-        exact (hpieces₂ i.castSucc).symm.trans (congrFun hinit₃ i)
+      · refine (Chains.take_snd_snd _ _ _).trans (Eq.trans ?_ hinit₃)
+        rw [hpieces₂, Chains.take_snd_snd, ← Fin.take_eq_init, Fin.take_take]
     -- The entrance point is read from the disc of box `k + 1` at `0`.
     obtain ⟨y₂, -, hP0⟩ := BoxChainData.exists_apply_eq_of_mem_paramChains _
       (ht.isGluingChart.isParamChart.mem_paramChains _ hb.zero_mem_domain)
@@ -234,7 +229,8 @@ theorem IsBrokenChain.exists_entrance_succ_eq_read
       rfl
     have hm := hprev.isGluingChart.hasChainExitGraphs.apply_eq 0 hdom₃.1 s₂.1 hb₂.s_mem.1 v₃ hv₃
     dsimp only [Fin.val_mk]
-    rw [hΓ0, succDisc_apply, hinit, hm, T_updateBox_self, hend, hτ0, ← hwk, hπ0]
+    rw [hΓ0, succDisc_apply, Chains.mk_castLE_eq_take, hinit, hm, T_updateBox_self, hend, hτ0,
+      ← hwk, hπ0]
     have h := hs.mapsTo_closedBall (0, m₁ (0, s₂.1), 0)
       ⟨⟨le_rfl, ha'.le.trans hs.le_τ₁⟩,
         hprev.isGluingChart.hasChainExitGraphs.mapsTo ⟨hdom₃.1, hb₂.s_mem.1⟩,

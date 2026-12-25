@@ -123,8 +123,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
         c ∈ ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).paramChains Γ (Icc 0 a) 1 ∧
         c.2.1 0 < δ ∧ (D.B 0).readStable (c.2.2 0).1 ∈ S₀ ∩ N ∧ (c.2.2 0).2 ∈ V ∧
         D.RunsAlongBrokenTrajectory
-          (((P (0, s, v₀)).1, fun _ ↦ (P (0, s, v₀)).2.1 0, fun _ ↦ (P (0, s, v₀)).2.2 0) :
-            Chains M 1) lv p q u c ∧
+          ((P (0, s, v₀)).take 1 (by omega)) lv p q u c ∧
         (p = D.c 1 → c.2.1 0 = 0 ∧ (c.2.2 0).1 = (D.B 0).read (y₀, 0)) := by
   rcases eq_or_ne p (D.c 1) with hp | hp
   · -- A start at the critical point of box `0`: the chain enters box `0` at `(D.B 0).read (y₀, 0)`
@@ -146,8 +145,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
         c ∈ ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).paramChains Γ (Icc 0 a) 1 ∧
         c.2.1 0 < δ ∧ (D.B 0).readStable (c.2.2 0).1 ∈ S₀ ∩ N ∧ (c.2.2 0).2 ∈ V ∧
         D.RunsAlongBrokenTrajectory
-          (((P (0, s, v₀)).1, fun _ ↦ (P (0, s, v₀)).2.1 0, fun _ ↦ (P (0, s, v₀)).2.2 0) :
-            Chains M 1) lv p q u c by
+          ((P (0, s, v₀)).take 1 (by omega)) lv p q u c by
     filter_upwards [h] with u ⟨c, hc, hcδ, hc0, hcV, hcu⟩
     exact ⟨c, hc, hcδ, hc0, hcV, hcu, fun h ↦ absurd h hp⟩
   by_cases hnq : 0 < n ∨ q ≠ D.c 1

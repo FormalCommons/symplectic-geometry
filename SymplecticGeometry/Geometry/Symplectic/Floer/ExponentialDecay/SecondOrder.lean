@@ -168,24 +168,22 @@ theorem exists_norm_fderiv_fderiv_le_exp_of_floer {r κ C : ℝ} (hr : 0 < r) (h
   obtain ⟨s₂, C₂, h₂⟩ :=
     exists_norm_fderiv_fderiv_apply_I_le_exp_of_floer hr hκ hJ hX hJper hXper hJ0 hv heq hdecay
   set s₃ := max (max s₁ s₂) (a + 1)
-  -- `D²v` is continuous and `1`-periodic in `t`, hence bounded on `Icc (a + 1) s₃ ×ˢ univ`.
+  -- `D²v` is continuous and `1`-periodic in `t`, so on the band `Icc (a + 1) s₃ ×ˢ univ` it is
+  -- at most a multiple of `e^{-κ s}`.
   have hvp : Function.Periodic v ((0 : ℝ), (1 : ℝ)) := fun ⟨s, t⟩ ↦ by simpa using hvper s t
   have hper := (hvp.fderiv (𝕜 := ℝ)).fderiv (𝕜 := ℝ)
   have hcont : ContinuousOn (fderiv ℝ (fderiv ℝ v)) (Ioi a ×ˢ univ) :=
     (hv.fderiv_of_isOpen hU (m := 1) (by simp)).continuousOn_fderiv_of_isOpen hU le_rfl
-  have hcont' : ContinuousOn (fun p : ℝ × ℝ ↦ fderiv ℝ (fderiv ℝ v) (p.2, p.1))
-      (univ ×ˢ Icc (a + 1) s₃) :=
-    hcont.comp continuous_swap.continuousOn fun p hp ↦ ⟨(lt_add_one a).trans_le hp.2.1, mem_univ _⟩
-  obtain ⟨M₀, hM₀0, hM₀⟩ :=
-    (isCompact_Icc (a := a + 1) (b := s₃)).exists_forall_norm_le_of_continuousOn_of_periodic
-    (E := ℝ × ℝ →L[ℝ] ℝ × ℝ →L[ℝ] F) (g := fun p : ℝ × ℝ ↦ fderiv ℝ (fderiv ℝ v) (p.2, p.1))
-    one_ne_zero hcont' fun t s ↦ by simpa using hper (s, t)
+  obtain ⟨M₀, -, hM₀⟩ := ContinuousOn.exists_forall_norm_le_mul_exp_of_periodic
+    (hcont.mono (prod_mono (fun s (hs : s ∈ Icc (a + 1) s₃) ↦ (lt_add_one a).trans_le hs.1)
+      subset_rfl))
+    one_ne_zero (fun s t ↦ by simpa using hper (s, t)) (-κ)
   -- The linear change of coordinates `equivRealProdCLM.symm`.
   set L : (ℝ × ℝ) →L[ℝ] ℂ := ((equivRealProdCLM.symm : (ℝ × ℝ) ≃L[ℝ] ℂ) : (ℝ × ℝ) →L[ℝ] ℂ)
   have hvw : v = w ∘ equivRealProdCLM.symm := funext fun p ↦ by simp [w]
   have hfL : fderiv ℝ (⇑(equivRealProdCLM.symm : (ℝ × ℝ) ≃L[ℝ] ℂ)) = fun _ ↦ L :=
     funext fun _ ↦ ContinuousLinearEquiv.fderiv _
-  refine ⟨max ((C₁ + C₂) * ‖L‖ ^ 2) (M₀ * Real.exp (κ * s₃)), fun s t hs ↦ ?_⟩
+  refine ⟨max ((C₁ + C₂) * ‖L‖ ^ 2) M₀, fun s t hs ↦ ?_⟩
   have hE0 : 0 ≤ Real.exp (-(κ * s)) := (Real.exp_pos _).le
   rcases le_or_gt s₃ s with hs₃ | hs₃
   · -- For large `s`, through `w` on `ℂ`.
@@ -211,15 +209,9 @@ theorem exists_norm_fderiv_fderiv_le_exp_of_floer {r κ C : ℝ} (hr : 0 < r) (h
     rw [mul_right_comm]
     exact mul_le_mul_of_nonneg_right (le_max_left _ _) hE0
   · -- On the compact range, by periodicity and compactness.
-    have hbound := hM₀ t s ⟨hs, hs₃.le⟩
-    have hexp : 1 ≤ Real.exp (κ * s₃) * Real.exp (-(κ * s)) := by
-      rw [← Real.exp_add]
-      exact Real.one_le_exp (by nlinarith)
-    calc ‖fderiv ℝ (fderiv ℝ v) (s, t)‖ ≤ M₀ := hbound
-      _ ≤ M₀ * (Real.exp (κ * s₃) * Real.exp (-(κ * s))) :=
-          le_mul_of_one_le_right hM₀0 hexp
-      _ = M₀ * Real.exp (κ * s₃) * Real.exp (-(κ * s)) := by ring
-      _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) hE0
+    have h := hM₀ (s, t) ⟨hs, hs₃.le⟩
+    rw [neg_mul] at h
+    exact h.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) hE0)
 
 end Floer
 
