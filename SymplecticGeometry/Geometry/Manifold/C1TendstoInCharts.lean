@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 
 /-!
 # `C¹` convergence read in a chart and through a partial diffeomorphism
@@ -105,8 +106,7 @@ theorem eventually_mem_source_and_tendsto_of_extChartAt (Φ : PartialDiffeomorph
     have hgw : Φ ∘ w =ᶠ[𝓝 p] g ∘ (e ∘ w) := eventually_of_mem
       (hw.continuousAt.preimage_mem_nhds ((isOpen_extChartAt_source m).mem_nhds hp))
       fun z hz ↦ by simp only [g, Function.comp_apply, e.left_inv hz]
-    have hdw : DifferentiableAt 𝕜 (e ∘ w) p := mdifferentiableAt_iff_differentiableAt.1
-      ((mdifferentiableAt_extChartAt (by rwa [← extChartAt_source I])).comp p hw)
+    have hdw : DifferentiableAt 𝕜 (e ∘ w) p := hw.differentiableAt_extChartAt_comp hp
     rw [hgw.fderiv_eq, fderiv_comp p (hgd hpD) hdw, Function.comp_apply]
   filter_upwards [hu, hv, hsrc, hPD, hvD] with p hup hvp hp hpD ⟨hvs, hvpD⟩
   rw [hchain hup hp hpD, hchain hvp hvs hvpD]
