@@ -108,8 +108,9 @@ def localHomologyKPresheafPushforwardIso (f : C(X, Y)) (hf : IsHomeomorph f) (k 
     fun _ ↦ (localHomologyRestriction_comp_localHomologyMap R f _ _ k).trans
       (localHomologyMap_comp_localHomologyRestriction R f _ _ k).symm
 
--- Not `@[simp]`: the statement is about `TopCat.of` spaces, and `simp only` with this lemma does
--- not close a goal equal to it, since `simp` sees those spaces in another form.
+-- Not `@[simp]`: `simp only` with this lemma leaves a goal `a = a` whose two sides have types
+-- that agree only after unfolding past reducible transparency (the objects of the K-presheaves
+-- at `K` against the local homology groups), so `simp` cannot close it.
 lemma localHomologyKPresheafPushforwardIso_hom_app (f : C(X, Y)) (hf : IsHomeomorph f) (k : ℕ)
     (K : (Compacts (TopCat.of Y))ᵒᵖ) :
     (localHomologyKPresheafPushforwardIso R f hf k).hom.app K =
@@ -201,8 +202,8 @@ lemma localHomologyKPresheafPushforwardIso_hom_comp {Z : Type w} [TopologicalSpa
 
 /-- `localHomologyKPresheafPushforwardIso` for the identity is the identity: the identity induces
 the identity on `Hₖ(X, X ∖ K)`. -/
--- Not `@[simp]`: the statement is about `TopCat.of` spaces, and `simp only` with this lemma does
--- not close a goal equal to it, since `simp` sees those spaces in another form.
+-- Not `@[simp]`: `simp only` with this lemma leaves a goal `a = a` whose two sides have types
+-- that agree only after unfolding past reducible transparency, so `simp` cannot close it.
 lemma localHomologyKPresheafPushforwardIso_hom_id (hid : IsHomeomorph (ContinuousMap.id X))
     (k : ℕ) :
     (localHomologyKPresheafPushforwardIso R (ContinuousMap.id X) hid k).hom = 𝟙 _ := by
@@ -230,8 +231,9 @@ def localHomologyKPresheafPullbackIso {j : C(M, N)} (hj : IsOpenEmbedding j) (k 
       exact (localHomologyRestriction_comp_localHomologyMap R j _ _ k).trans
         (localHomologyMap_comp_localHomologyRestriction R j _ _ k).symm).symm
 
--- Not `@[simp]`: the statement is about `TopCat.of` spaces, and `simp only` with this lemma does
--- not close a goal equal to it, since `simp` sees those spaces in another form.
+-- Not `@[simp]`: `simp only` with this lemma leaves a goal `a = a` whose two sides have types
+-- that agree only after unfolding past reducible transparency (the objects of the K-presheaves
+-- at `K` against the local homology groups), so `simp` cannot close it.
 lemma localHomologyKPresheafPullbackIso_inv_app {j : C(M, N)} (hj : IsOpenEmbedding j) (k : ℕ)
     (K : (Compacts (TopCat.of M))ᵒᵖ) :
     (localHomologyKPresheafPullbackIso R hj k).inv.app K =
@@ -574,8 +576,8 @@ lemma orientationKSheafPushforwardIso_hom_comp {P : Type w} [TopologicalSpace P]
     Category.id_comp]
 
 /-- `orientationKSheafPushforwardIso` for the identity is the identity. -/
--- Not `@[simp]`: the statement is about `TopCat.of` spaces, and `simp only` with this lemma does
--- not close a goal equal to it, since `simp` sees those spaces in another form.
+-- Not `@[simp]`: `simp only` with this lemma leaves a goal `a = a` whose two sides have types
+-- that agree only after unfolding past reducible transparency, so `simp` cannot close it.
 lemma orientationKSheafPushforwardIso_hom_id (hid : IsHomeomorph (ContinuousMap.id M)) :
     haveI := ChartedSpace.locallyCompactSpace E M
     (orientationKSheafPushforwardIso V E (ContinuousMap.id M) hid).hom = 𝟙 _ := by

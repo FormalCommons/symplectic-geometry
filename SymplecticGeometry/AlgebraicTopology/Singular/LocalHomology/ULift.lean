@@ -465,8 +465,9 @@ lemma uliftLocalHomologyPairHom_def (S : Set X) :
   (rfl)
 
 /-- The ambient map of `TauCeti.uliftLocalHomologyPairHom` is the identity. -/
--- Not `@[simp]`: the statement is about `TopCat.of` spaces, and `simp only` with this lemma does
--- not close a goal equal to it, since `simp` sees those spaces in another form.
+-- Not `@[simp]`: `simp only` with this lemma leaves a goal `a = a` whose two sides have types
+-- that agree only after unfolding past reducible transparency (here
+-- `uliftFunctor.obj (TopCat.of X)` against `TopCat.of (ULift X)`), so `simp` cannot close it.
 lemma uliftLocalHomologyPairHom_fst (S : Set X) :
     TopPair.Hom.fst (uliftLocalHomologyPairHom.{v, u} S) = 𝟙 _ :=
   TopPair.uliftFunctorObjOfSubsetIso_hom_fst _
