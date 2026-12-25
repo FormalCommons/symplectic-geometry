@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.TwoForm.Basic
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Basic
 import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Flow
+import TauCeti.Geometry.Manifold.Flow.TimeDependent.RestPoint
 import SymplecticGeometry.Geometry.Symplectic.Moser.Field
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Real
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Family
@@ -62,7 +63,10 @@ the points `(p, s)` of `P × ℝ`, with one cutoff on `(P × ℝ) × N`, equal t
 set `(L × [0, 1]) × K`. They are then jointly smooth in `(p, s, x)`, and so are their flows, by
 `TauCeti.contMDiff_timeDependentFlowOf_param_of_complete`; for the time-one maps `χ_p` this is
 `TauCeti.contMDiff_timeDependentFlowDiffeomorph_param`. For a compact `P`, such as a circle of
-periods, `L` is all of `P`.
+periods, `L` is all of `P`. At a point `x ∈ K` where `β_p`, `p ∈ L`, vanishes to first order,
+so does every `X_{p,s}` (`SymplecticGeometry.hasFDerivAt_mpullbackWithin_moserField`), and the
+differential of `χ_p` at `x` is the identity
+(`TauCeti.mfderiv_timeDependentFlowOf_eq_id_of_forall_eq_zero`).
 
 For a parameter in `[0, 1]` with `β_0 = 0`, the slices of `σ` and `β` are extended to all `t ∈ ℝ`
 (`TauCeti.SmoothForm.timeExtend`), and the argument is run with `P = ℝ` and `L = [0, 1]`. The
@@ -92,7 +96,8 @@ in `K` stay in `K`, where Moser's equation holds, and `Φ_t^* τ_t = τ_0` at th
   argument along a family, fixing a compact embedded submanifold to which the primitives pull
   back to `0`.
 * Moser's argument with a parameter in a manifold, relative to a compact set on which the
-  primitives vanish, for the values of the parameter in a compact set:
+  primitives vanish, for the values of the parameter in a compact set, with time-one maps whose
+  differential is the identity where the primitive vanishes to first order:
 `TauCeti.SmoothTwoForm.exists_contMDiff_diffeomorph_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub`
 * `TauCeti.SmoothTwoForm.exists_diffeotopy_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub`:
   Moser's argument with a parameter in `[0, 1]`, relative to a compact set on which the
@@ -115,8 +120,10 @@ and adapts the trajectory argument of
 mapped onto itself rather than fixed. The proof of
 `TauCeti.SmoothTwoForm.exists_contMDiff_diffeomorph_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub`
 runs it for time one along the segments `ω₀ + s (σ_p - ω₀)`, with one neighbourhood of `K` for
-all values of the parameter in a compact set. Its parametric setup (the slices of the forms
-over the parameter manifold and the families they make over parameter and time) follows that of
+all values of the parameter in a compact set, and takes the differential of `χ_p` as Tau Ceti's
+private `mfderiv_timeDependentFlowOf_moserField_eq_id` (`RelativeMoser.lean`) does. Its
+parametric setup (the slices of the forms over the parameter manifold and the families they make
+over parameter and time) follows that of
 `TauCeti.SmoothTwoForm.exists_diffeomorph_prod_mpullback_eq_of_mextDeriv_eq_sub`
 (`Moser/Parameter.lean`), and it takes the time-one maps, jointly smooth in the parameter and
 the point, from
@@ -396,8 +403,10 @@ every `p ∈ L`, `dβ_p = σ_p - ω₀`, `β_p` vanishes at the points of `K`, a
 `ω₀ + s (σ_p - ω₀)`, `s ∈ [0, 1]`, is nondegenerate at the points of `K`. Then there are
 diffeomorphisms `χ_p` of `N`, `p ∈ P`, such that `(p, x) ↦ χ_p x` is smooth, every `χ_p` fixes
 every point outside one compact set, `χ_p` fixes every point at which `β_p` vanishes (so, for
-`p ∈ L`, every point of `K`), and `χ_p^* σ_p = ω₀` for every `p ∈ L` on one neighbourhood of
-`K`. For a compact parameter space `P`, take `L = univ`. -/
+`p ∈ L`, every point of `K`), `χ_p^* σ_p = ω₀` for every `p ∈ L` on one neighbourhood of
+`K`, and for `p ∈ L` the differential of `χ_p` is the identity at every point `x` of `K` at
+which the coordinate expression of `β_p` in the chart at `x` has zero derivative. For a compact
+parameter space `P`, take `L = univ`. -/
 theorem exists_contMDiff_diffeomorph_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub
     {ω₀ : SmoothTwoForm I N} (hω₀ : ω₀.IsClosed)
     (σ : SmoothForm (IP.prod I) (P × N) ℝ 2) (β : SmoothForm (IP.prod I) (P × N) ℝ 1)
@@ -414,10 +423,14 @@ theorem exists_contMDiff_diffeomorph_fix_eventually_mpullback_eq_of_mextDeriv_eq
       (∃ C, IsCompact C ∧ ∀ p, ∀ x ∉ C, χ p x = x) ∧
       (∀ p x, (SmoothForm.mpullback (Prod.mk p) (contMDiff_const.prodMk contMDiff_id) β).val x =
         0 → χ p x = x) ∧
-      ∀ᶠ x in 𝓝ˢ K, ∀ p ∈ L,
+      (∀ᶠ x in 𝓝ˢ K, ∀ p ∈ L,
         (SmoothForm.mpullback (χ p) (χ p).contMDiff
           (SmoothForm.mpullback (Prod.mk p) (contMDiff_const.prodMk contMDiff_id) σ)).val x =
-          ω₀.val x := by
+          ω₀.val x) ∧
+      ∀ p ∈ L, ∀ x ∈ K, HasFDerivAt (RoughForm.inChartAt
+        (SmoothForm.mpullback (Prod.mk p) (contMDiff_const.prodMk contMDiff_id) β).val x)
+          (0 : E →L[ℝ] E [⋀^Fin 1]→L[ℝ] ℝ) (extChartAt I x x) →
+        mfderiv I I (χ p) x = ContinuousLinearMap.id ℝ (TangentSpace I x) := by
   set σ' : P → SmoothTwoForm I N := fun p ↦
     SmoothForm.mpullback (Prod.mk p) (contMDiff_const.prodMk contMDiff_id) σ
   set β' : P → SmoothForm I N ℝ 1 := fun p ↦
@@ -466,7 +479,17 @@ theorem exists_contMDiff_diffeomorph_fix_eventually_mpullback_eq_of_mextDeriv_eq
     rw [hχ]
     exact timeDependentFlowOf_eq_self_of_forall_eq_zero ((hYp p).of_le (by simp)) h 0 1
   refine ⟨χ, hχC, ⟨C, hC, fun p x hx ↦ hχ0 p x fun s ↦ hYC p s x hx⟩,
-    fun p x hx ↦ hχ0 p x (hY0 hx), ?_⟩
+    fun p x hx ↦ hχ0 p x (hY0 hx), ?_, fun p hp x hx hjet ↦ ?_⟩
+  rotate_left
+  · -- At such a point every `Y p s` vanishes to first order, so the time-one map fixes it to
+    -- first order.
+    rw [show ⇑(χ p) = timeDependentFlowOf (Y p) 0 1 from funext (hχ p)]
+    refine mfderiv_timeDependentFlowOf_eq_id_of_forall_eq_zero ((hYp p).of_le (by simp))
+      (hY0 (hβK p hp x hx)) fun s hs ↦ (hasFDerivAt_mpullbackWithin_moserField
+        (hρ.continuous.comp (Continuous.prodMk_right (p, s))).continuousAt ?_
+        (by rw [hB]; exact hβK p hp x hx) (by rw [hB]; exact hjet)).fderiv
+    have h := hKO (mk_mem_prod (mk_mem_prod hp (by rwa [uIcc_of_le zero_le_one] at hs)) hx)
+    simpa only [O, mem_ofPred_eq] using h
   -- `S`: the points near which `ρ = 1` and the forms of `Ω` are nondegenerate, where Moser's
   -- equation holds.
   set S := {q : (P × ℝ) × N | ∀ᶠ q' in 𝓝 q, ρ q' = 1 ∧ q' ∈ O}
@@ -549,7 +572,7 @@ theorem exists_diffeotopy_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub
       (contMDiff_const.prodMk contMDiff_id) (SmoothForm.timeExtend β) =
       SmoothForm.mpullback (Prod.mk ⟨τ, hτ⟩) (contMDiff_const.prodMk contMDiff_id) β :=
     SmoothForm.mpullback_prodMk_timeExtend β ⟨τ, hτ⟩
-  obtain ⟨ψ, hψs, ⟨C, hC, hψC⟩, hψ0, hψK⟩ :=
+  obtain ⟨ψ, hψs, ⟨C, hC, hψC⟩, hψ0, hψK, -⟩ :=
     exists_contMDiff_diffeomorph_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub hω₀
       (SmoothForm.timeExtend σ) (SmoothForm.timeExtend β) isCompact_Icc hK
       (fun τ hτ ↦ by rw [hσ' hτ, hβ' hτ]; exact hβ _)

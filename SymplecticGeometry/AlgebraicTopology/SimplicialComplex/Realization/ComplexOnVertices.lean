@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Relabel.Basic
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Restriction
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.MapEquiv
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.PolyhedronMap
 
 /-!
@@ -31,6 +32,11 @@ vertices, and its realization restricts to a map of polyhedra
 `SymplecticGeometry/AlgebraicTopology/SimplicialComplex/Realization/PolyhedronMap.lean`); the
 homeomorphisms carry the one to the other.
 
+The image of an abstract simplicial complex `K` on `ι` under an injective `f : ι → V` has the
+range of `f` as its vertices, so `f` is an equivalence
+`AbstractSimplicialComplex.equivVerticesMap` from `ι` onto them; relabelling `K` along it gives
+the image as a complex on its own vertices (`AbstractSimplicialComplex.mapEquiv_equivVerticesMap`).
+
 ## Main definitions
 
 * `PreAbstractSimplicialComplex.toComplexOnVertices`: a precomplex as an abstract simplicial
@@ -41,12 +47,17 @@ homeomorphisms carry the one to the other.
   simplicial map into `K`.
 * `PreAbstractSimplicialComplex.realizationHomeomorphPolyhedron`: the realization of
   `P.toComplexOnVertices` is the polyhedron of `P` in the realization of `K`.
+* `AbstractSimplicialComplex.equivVerticesMap`: an injective map, as an equivalence onto the
+  vertices of the image of a complex.
 
 ## Main results
 
 * `realizationHomeomorphPolyhedron_realizationMap_toComplexOnVerticesMap`, in the namespace
   `PreAbstractSimplicialComplex`: the homeomorphisms onto the polyhedra carry the realization of
   `toComplexOnVerticesMap f` to `f.polyhedronMap`.
+* `AbstractSimplicialComplex.map_equivVerticesMap`,
+  `AbstractSimplicialComplex.mapEquiv_equivVerticesMap`: relabelled along `equivVerticesMap`, a
+  complex is its image under an injective map, as a complex on the vertices of the image.
 -/
 
 public section
@@ -205,5 +216,62 @@ theorem realizationHomeomorphPolyhedron_realizationMap_toComplexOnVerticesMap (h
 end Map
 
 end PreAbstractSimplicialComplex
+
+namespace AbstractSimplicialComplex
+
+/-! ### The image of a complex under an injective map, on its own vertices -/
+
+section EquivVerticesMap
+
+variable {ι V : Type*} [DecidableEq V] (K : AbstractSimplicialComplex ι) {f : ι → V}
+
+/-- The vertices of the image of a complex `K` on `ι` under `f` are the range of `f`, since every
+element of `ι` is a vertex of `K`. -/
+theorem vertices_map (f : ι → V) : (K.toPreAbstractSimplicialComplex.map f).vertices =
+    Set.range f := by
+  simp
+
+/-- For an injective `f : ι → V` and a complex `K` on `ι`, the map `f` as an equivalence from
+`ι` onto the vertices of the image `K.map f`. -/
+def equivVerticesMap (hf : Function.Injective f) :
+    ι ≃ (K.toPreAbstractSimplicialComplex.map f).vertices :=
+  (Equiv.ofInjective f hf).trans (Equiv.subtypeEquivRight fun _ ↦ by rw [K.vertices_map f])
+
+@[simp]
+theorem coe_equivVerticesMap_apply (hf : Function.Injective f) (v : ι) :
+    (K.equivVerticesMap hf v : V) = f v :=
+  (rfl)
+
+/-- Followed by the inclusion of the vertices of `K.map f`, `equivVerticesMap` is `f`. -/
+theorem val_comp_equivVerticesMap (hf : Function.Injective f) :
+    Subtype.val ∘ K.equivVerticesMap hf = f :=
+  funext (K.coe_equivVerticesMap_apply hf)
+
+/-- Relabelling `K` along `equivVerticesMap` gives the image `K.map f` as a complex on its own
+vertices. This is the form, on precomplexes, of the hypothesis of
+`OrderedTriangulation.PLHomeomorph.ofVertexEquiv`, up to `Equiv.coe_toEmbedding`. -/
+theorem map_equivVerticesMap (hf : Function.Injective f) :
+    K.toPreAbstractSimplicialComplex.map (K.equivVerticesMap hf) =
+      (K.toPreAbstractSimplicialComplex.map f).toComplexOnVertices.toPreAbstractSimplicialComplex
+    := by
+  classical
+  apply PreAbstractSimplicialComplex.map_injective Subtype.val_injective
+  dsimp only
+  rw [PreAbstractSimplicialComplex.map_map, val_comp_equivVerticesMap,
+    PreAbstractSimplicialComplex.map_val_toComplexOnVertices]
+
+/-- Relabelling `K` along `equivVerticesMap` gives the image `K.map f` as a complex on its own
+vertices. -/
+theorem mapEquiv_equivVerticesMap [DecidableEq (K.toPreAbstractSimplicialComplex.map f).vertices]
+    (hf : Function.Injective f) :
+    K.mapEquiv (K.equivVerticesMap hf) =
+      (K.toPreAbstractSimplicialComplex.map f).toComplexOnVertices :=
+  toPreAbstractSimplicialComplex_injective <| by
+    rw [toPreAbstractSimplicialComplex_mapEquiv]
+    convert K.map_equivVerticesMap hf
+
+end EquivVerticesMap
+
+end AbstractSimplicialComplex
 
 end

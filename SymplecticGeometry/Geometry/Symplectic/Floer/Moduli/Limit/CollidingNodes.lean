@@ -8,7 +8,7 @@ module
 public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeCurve
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Limit
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostClusterTree
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostClusterTree
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RootNodeValue
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereNode
 import SymplecticGeometry.Topology.Instances.AddCircle.Lift
@@ -36,11 +36,11 @@ leaves, satisfy the stability condition `two_le_natCard_of_sphere_eq` of
 `SymplecticGeometry.Floer.BubblingLimit` at the added levels, and the added levels carry no
 energy.
 
-The points of distinct children of one component on it are distinct, and so are the attachment
-points of distinct roots on one cylinder
+The points of distinct children of one component on it are distinct, and so are the coordinates
+of the attachment points of distinct roots on one cylinder
 (`SymplecticGeometry.Floer.TrajectoryDomain.eq_of_flagPointToward_eq_of_parent_eq_some` and
-`SymplecticGeometry.Floer.TrajectoryDomain.eq_of_attachmentPoint_eq_of_parent_eq_none`), which the
-tree of rescaled differences needs.
+`TrajectoryDomain.eq_of_cylinderCoord_attachmentPoint_eq_of_parent_eq_none`), which the tree of
+rescaled differences needs.
 
 ## Main results
 
@@ -86,19 +86,10 @@ elements, distinct children of `u k`. Read `v a k` through `g a k`, which takes 
 is not a bubbling point of `Lu` in that chart. Put `ζ = ζ' q`.
 
 Then along a subsequence `φ` there are a rooted tree of bubble levels `T`, with its root at `q`,
-an embedding `ι` of `s` into its levels, and centres `c` and scales `ε` of its levels, such that,
-calling the levels outside the range of `ι` constant levels:
-
-* the root is a constant level, every `ι a` is a leaf whose parent is a constant level;
-* the scales of the constant levels are positive and tend to `0`, and the root's centres tend to
-  `q`;
-* a constant level `i` with parent `j` is found on `j` at the limit `T.w i` of the rescaled
-  differences of their centres, and `ε i / ε j → 0`;
-* the component `v a` is found on the parent `j` of `ι a` at the limit `T.w (ι a)` of the rescaled
-  differences of `z a` and the centres of `j`;
-* every constant level has at least two children;
-
-and the limit sphere of every `v a` takes at `∞` the value of the limit sphere of `u` at `ζ`. -/
+an embedding `ι` of `s` into its levels, and centres `c` and scales `ε` of its levels, that form a
+tree of rescaled differences of the points `z a`, read in `ℝ × ℝ`, tending to `q`
+(`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree`); and the limit sphere of every `v a`
+takes at `∞` the value of the limit sphere of `u` at `ζ`. -/
 theorem exists_strictMono_bubbleLevelTree_of_parent_eq_some (hs : 1 < Fintype.card s)
     {δ' η' : ℝ} {u : ∀ k, {v // v ∉ range (x k).domain.cylinders}}
     {g' : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
@@ -113,28 +104,17 @@ theorem exists_strictMono_bubbleLevelTree_of_parent_eq_some (hs : 1 < Fintype.ca
       ζ' = invChart.symm ∧ equivRealProdCLM q ∉ Lu.atInfty.Z) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ (T : BubbleLevelTree (equivRealProdCLM q)) (ι : s ↪ T.ι)
       (c : T.ι → ℕ → ℝ × ℝ) (ε : T.ι → ℕ → ℝ),
-      T.root ∉ range ι ∧ (∀ a i, T.parent i ≠ Option.some (ι a)) ∧
-      (∀ a j, T.parent (ι a) = Option.some j → j ∉ range ι) ∧
-      (∀ j ∉ range ι, (∀ k, 0 < ε j k) ∧ Tendsto (fun k ↦ ε j (φ k)) atTop (𝓝 0)) ∧
-      Tendsto (fun k ↦ c T.root (φ k)) atTop (𝓝 (equivRealProdCLM q)) ∧
-      (∀ i ∉ range ι, ∀ j, T.parent i = Option.some j →
-        Tendsto (fun k ↦ (ε j (φ k))⁻¹ • (c i (φ k) - c j (φ k))) atTop (𝓝 (T.w i)) ∧
-        Tendsto (fun k ↦ ε i (φ k) / ε j (φ k)) atTop (𝓝 0)) ∧
-      (∀ a j, T.parent (ι a) = Option.some j →
-        Tendsto (fun k ↦ (ε j (φ k))⁻¹ • (equivRealProdCLM (z a (φ k)) - c j (φ k))) atTop
-          (𝓝 (T.w (ι a)))) ∧
-      (∀ j ∉ range ι, 2 ≤ Nat.card {b // T.parent b = Option.some j}) ∧
+      T.IsRescalingTree (fun a k ↦ equivRealProdCLM (z a k)) (equivRealProdCLM q) φ ι c ε ∧
       ∀ a, (Lv a).w₀ ∞ = Lu.w₀ (ζ' q) := by
   -- The points `z · k` are distinct, as distinct children are attached at distinct points.
   have hinj (k : ℕ) : Injective fun a ↦ equivRealProdCLM (z a k) := fun a b hab ↦
     hv k <| (x k).domain.eq_of_flagPointToward_eq_of_parent_eq_some (hp a k) (hp b k) <|
       (g' k).symm.injective <| (hz a k).trans <|
         (congrArg ζ' (equivRealProdCLM.injective hab)).trans (hz b k).symm
-  obtain ⟨φ, hφ, T, ι, c, ε, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈⟩ :=
+  obtain ⟨φ, hφ, T, ι, c, ε, hT⟩ :=
     exists_strictMono_bubbleLevelTree_of_tendsto hs hinj
       (fun a ↦ (equivRealProdCLM.continuous.tendsto q).comp (hzq a)) (equivRealProdCLM q)
-  refine ⟨φ, hφ, T, ι, c, ε, h₁, h₂, h₃, h₄, h₅, h₆, h₇,
-    fun j hj ↦ let ⟨_, _, hne, h₁, h₂⟩ := h₈ j hj; T.two_le_natCard_of_parent_eq_some hne h₁ h₂,
+  refine ⟨φ, hφ, T, ι, c, ε, hT,
     fun a ↦ (Lv a).w₀_infty_eq_of_parent_eq_some Lu he (hp a) (hg a) (h0 a) ?_ ?_⟩
   · simp_rw [hz]
     rcases hζ' with ⟨rfl, -⟩ | ⟨rfl, -⟩
@@ -155,9 +135,10 @@ translates `Z + (0, m)` of a finite set `Z`, locally uniformly after the continu
 
 Then there are lifts `y a k ∈ ℝ × ℝ` of the shifted coordinates `(s_{a,k} - τ k, t_{a,k})`, and
 along a subsequence `φ` a rooted tree of bubble levels `T`, with its root at `(s₀, t₁)`, an
-embedding `ι` of `s` into its levels, and centres `c` and scales `ε` of its levels, with the
-properties of `exists_strictMono_bubbleLevelTree_of_parent_eq_some` for the points `y a` and the
-point `(s₀, t₁)`; and the limit sphere of every `v a` takes at `∞` the value `w (s₀, t₁)`. -/
+embedding `ι` of `s` into its levels, and centres `c` and scales `ε` of its levels, that form a
+tree of rescaled differences of the points `y a` tending to `(s₀, t₁)`
+(`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree`); and the limit sphere of every `v a`
+takes at `∞` the value `w (s₀, t₁)`. -/
 theorem exists_strictMono_bubbleLevelTree_of_parent_eq_none (hs : 1 < Fintype.card s)
     (L : ∀ a, SphereBubbleTreeLimit e (δ a) (η a) x (v a) (g a))
     (hL : ∀ a, (0 : ℝ × ℝ) ∉ (L a).atInfty.Z)
@@ -180,38 +161,21 @@ theorem exists_strictMono_bubbleLevelTree_of_parent_eq_none (hs : 1 < Fintype.ca
           (cylinderCoord ((x k).domain.attachmentPoint (v a k))).2) ∧
       ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ (T : BubbleLevelTree (s₀, t₁)) (ι : s ↪ T.ι)
       (c : T.ι → ℕ → ℝ × ℝ) (ε : T.ι → ℕ → ℝ),
-      T.root ∉ range ι ∧ (∀ a i, T.parent i ≠ Option.some (ι a)) ∧
-      (∀ a j, T.parent (ι a) = Option.some j → j ∉ range ι) ∧
-      (∀ j ∉ range ι, (∀ k, 0 < ε j k) ∧ Tendsto (fun k ↦ ε j (φ k)) atTop (𝓝 0)) ∧
-      Tendsto (fun k ↦ c T.root (φ k)) atTop (𝓝 (s₀, t₁)) ∧
-      (∀ i ∉ range ι, ∀ j, T.parent i = Option.some j →
-        Tendsto (fun k ↦ (ε j (φ k))⁻¹ • (c i (φ k) - c j (φ k))) atTop (𝓝 (T.w i)) ∧
-        Tendsto (fun k ↦ ε i (φ k) / ε j (φ k)) atTop (𝓝 0)) ∧
-      (∀ a j, T.parent (ι a) = Option.some j →
-        Tendsto (fun k ↦ (ε j (φ k))⁻¹ • (y a (φ k) - c j (φ k))) atTop (𝓝 (T.w (ι a)))) ∧
-      (∀ j ∉ range ι, 2 ≤ Nat.card {b // T.parent b = Option.some j}) ∧
-      ∀ a, (L a).w₀ ∞ = w (s₀, t₁) := by
+      T.IsRescalingTree y (s₀, t₁) φ ι c ε ∧ ∀ a, (L a).w₀ ∞ = w (s₀, t₁) := by
   -- Lift the coordinates `t` to `ℝ` so that the lifts converge to `t₁`.
   choose t' hcoe ht' using fun a ↦ AddCircle.exists_coe_eq_tendsto_of_tendsto (ht₁ ▸ ht₀ a)
   set y : s → ℕ → ℝ × ℝ := fun a k ↦
     ((cylinderCoord ((x k).domain.attachmentPoint (v a k))).1 - τ k, t' a k) with hy
   -- The points `y · k` are distinct, as distinct roots are attached at distinct points.
   have hinj (k : ℕ) : Injective (y · k) := fun a b hab ↦ by
-    obtain ⟨za, hza0, hza⟩ := (x k).domain.exists_attachmentPoint_eq_coe (v a k).property
-    obtain ⟨zb, hzb0, hzb⟩ := (x k).domain.exists_attachmentPoint_eq_coe (v b k).property
-    have hc : cylinderCoord ((x k).domain.attachmentPoint (v a k)) =
-        cylinderCoord ((x k).domain.attachmentPoint (v b k)) := by
-      simp only [hy, Prod.mk.injEq, sub_left_inj] at hab
-      exact Prod.ext hab.1 (by rw [← hcoe, ← hcoe, hab.2])
-    rw [hza, hzb, cylinderCoord_coe, cylinderCoord_coe] at hc
-    refine hv k <| (x k).domain.eq_of_attachmentPoint_eq_of_parent_eq_none (hroot a k)
-      (hroot b k) ((hj a k).trans (hj b k).symm) ?_
-    rw [hza, hzb, Complex.cylinderCoord_injOn hza0 hzb0 hc]
-  obtain ⟨φ, hφ, T, ι, c, ε, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈⟩ :=
+    simp only [hy, Prod.mk.injEq, sub_left_inj] at hab
+    exact hv k <| (x k).domain.eq_of_cylinderCoord_attachmentPoint_eq_of_parent_eq_none
+      (hroot a k) (hroot b k) ((hj a k).trans (hj b k).symm)
+      (Prod.ext hab.1 (by rw [← hcoe, ← hcoe, hab.2]))
+  obtain ⟨φ, hφ, T, ι, c, ε, hT⟩ :=
     exists_strictMono_bubbleLevelTree_of_tendsto hs hinj
       (fun a ↦ (hs₀ a).prodMk_nhds (ht' a)) (s₀, t₁)
-  exact ⟨y, fun a k ↦ ⟨rfl, hcoe a k⟩, φ, hφ, T, ι, c, ε, h₁, h₂, h₃, h₄, h₅, h₆, h₇,
-    fun j hj ↦ let ⟨_, _, hne, h₁, h₂⟩ := h₈ j hj; T.two_le_natCard_of_parent_eq_some hne h₁ h₂,
+  exact ⟨y, fun a k ↦ ⟨rfl, hcoe a k⟩, φ, hφ, T, ι, c, ε, hT,
     fun a ↦ (L a).w₀_infty_eq_of_parent_eq_none (hL a) (hg a) (hroot a) (hj a) (hs₀ a) (ht₀ a) he
       he_inj hw ht₁ hZ⟩
 
