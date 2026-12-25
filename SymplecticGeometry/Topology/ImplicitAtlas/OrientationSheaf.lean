@@ -450,8 +450,8 @@ theorem regZeroSetToBase_def (I : Finset A) :
       ofHom (𝒜.regZeroSetFootprint I) ≫ ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)) :=
   (rfl)
 
-/-- The map `Z_I → X` sends a point of the regular zero set to its footprint, read in `X`.
-It is not `@[simp]`: `simp` sees through the reducible definition and proves it. -/
+-- not `@[simp]`: `simp` sees through the reducible `regZeroSetToBase` and proves this already
+/-- The map `Z_I → X` sends a point of the regular zero set to its footprint, read in `X`. -/
 theorem regZeroSetToBase_apply (I : Finset A) (x : 𝒜.regZeroSet I) :
     𝒜.regZeroSetToBase I x = (𝒜.regZeroSetFootprint I x : X) :=
   (rfl)
