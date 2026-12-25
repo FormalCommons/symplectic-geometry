@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Order.Filter.AtTopBot.Basic
+import SymplecticGeometry.Data.Set.Prod
 import SymplecticGeometry.Topology.Algebra.Periodic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.Diffeomorph.Family
@@ -15,7 +16,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
 /-!
 # Inverting a periodic family of charts along the end of a half-cylinder
 
-Let `κ : ℝ × F → M` be a family of maps from a finite-dimensional real normed space `F` to a
+Let `κ : ℝ × F → M` be a family of maps from a complete real normed space `F` to a
 manifold `M`, `1`-periodic in `t` and smooth on `univ ×ˢ ball 0 ρ`, with `κ (t, 0) = γ t` and each
 `κ (t, ·)` injective with invertible differential on `ball 0 ρ`. A smooth map `u : ℝ × ℝ → M`,
 `1`-periodic in its second variable, with `u (s, t) → γ t` as `s → ∞` locally uniformly in `t`,
@@ -49,30 +50,28 @@ namespace SymplecticGeometry
 
 section Periodic
 
-variable {F E H : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+/-- The image of `univ ×ˢ s` under `(t, y) ↦ (t, κ (t, y))`, for `κ` `1`-periodic in `t`, is
+invariant under the shift by `1` in the first variable. -/
+private theorem mk_add_one_mem_image_iff {F M : Type*} {κ : ℝ × F → M}
+    (hκper : ∀ t y, κ (t + 1, y) = κ (t, y)) (t : ℝ) (m : M) (s : Set F) :
+    (t + 1, m) ∈ (fun p ↦ (p.1, κ p)) '' (univ ×ˢ s) ↔
+      (t, m) ∈ (fun p ↦ (p.1, κ p)) '' (univ ×ˢ s) := by
+  have h : ∀ t, (t, m) ∈ (fun p ↦ (p.1, κ p)) '' (univ ×ˢ s) ↔ ∃ y ∈ s, κ (t, y) = m := by
+    intro t
+    constructor
+    · rintro ⟨⟨t', y⟩, ⟨-, hy⟩, h⟩
+      obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
+      exact ⟨y, hy, rfl⟩
+    · rintro ⟨y, hy, rfl⟩
+      exact ⟨(t, y), ⟨mem_univ _, hy⟩, rfl⟩
+  simp only [h, hκper]
+
+variable {F E H : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
   [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
   {κ : ℝ × F → M} {γ : ℝ → M} {ρ : ℝ} {u : ℝ × ℝ → M}
 
-omit [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F] [TopologicalSpace M] in
-/-- The image of `univ ×ˢ s` under `(t, y) ↦ (t, κ (t, y))`, for `κ` `1`-periodic in `t`, is
-invariant under the shift by `1` in the first variable. -/
-private theorem mk_add_one_mem_image_iff (hκper : ∀ t y, κ (t + 1, y) = κ (t, y)) (t : ℝ)
-    (m : M) (s : Set F) :
-    (t + 1, m) ∈ (fun p ↦ (p.1, κ p)) '' (univ ×ˢ s) ↔
-      (t, m) ∈ (fun p ↦ (p.1, κ p)) '' (univ ×ˢ s) := by
-  constructor
-  · rintro ⟨⟨t', y⟩, ⟨-, hy⟩, h⟩
-    obtain ⟨h1, h2⟩ := Prod.mk.inj h
-    refine ⟨(t, y), ⟨mem_univ _, hy⟩, Prod.ext rfl ?_⟩
-    simp only at h1 h2 ⊢
-    rw [← h2, h1, hκper]
-  · rintro ⟨⟨t', y⟩, ⟨-, hy⟩, h⟩
-    obtain ⟨h1, h2⟩ := Prod.mk.inj h
-    refine ⟨(t + 1, y), ⟨mem_univ _, hy⟩, Prod.ext rfl ?_⟩
-    simp only at h1 h2 ⊢
-    rw [← h2, h1, hκper]
 /-- A family of maps `κ (t, ·) : F → M`, `1`-periodic in `t`, smooth on `univ ×ˢ ball 0 ρ`, each
 injective with invertible differential on `ball 0 ρ` and sending `0` to `γ t`, inverts a smooth
 map `u : ℝ × ℝ → M` near the end `s → ∞` of a half-cylinder, if `u` is `1`-periodic in `t` and
@@ -98,22 +97,11 @@ theorem exists_contDiffOn_eq_apply_of_tendsto_atTop
   have hΨloc : IsLocalDiffeomorphOn (𝓘(ℝ).prod 𝓘(ℝ, F)) (𝓘(ℝ).prod I) ∞ Ψ S := fun p ↦
     TauCeti.isLocalDiffeomorphAt_fst_prodMk hκ hSo p.property BoundarylessManifold.isInteriorPoint
       (by simp) (hκinv _ _ p.property.2)
-  have hΨinj : InjOn Ψ S := fun p hp q hq h ↦ by
-    have h1 : p.1 = q.1 := by simpa [hΨ] using congrArg Prod.fst h
-    have h2 : κ p = κ q := by simpa [hΨ] using congrArg Prod.snd h
-    refine Prod.ext h1 (hκinj p.1 hp.2 hq.2 ?_)
-    -- `InjOn` is stated for `fun y ↦ κ (t, y)`; `change` beta-reduces it
-    change κ (p.1, p.2) = κ (p.1, q.2)
-    rw [show (p.1, q.2) = q from Prod.ext h1 rfl]
-    exact h2
+  have hΨinj : InjOn Ψ S := Set.injOn_fst_prod_iff.2 fun t _ ↦ hκinj t
   -- The inverse of `Ψ` on its image, and `v` its second component along `(t, u (s, t))`.
   set Λ := invFunOn Ψ S with hΛ
   set w : ℝ × ℝ → ℝ × M := fun z ↦ (z.2, u z) with hw
   set v : ℝ × ℝ → F := fun z ↦ (Λ (w z)).2 with hv
-  -- `Ψ` commutes with the shift by one in `t`, so its images are invariant under it.
-  have hmem_shift : ∀ {ε : ℝ} (t : ℝ) (m : M),
-      ((t + 1, m) ∈ Ψ '' (univ ×ˢ ball 0 ε) ↔ (t, m) ∈ Ψ '' (univ ×ˢ ball 0 ε)) :=
-    fun t m ↦ mk_add_one_mem_image_iff hκper t m _
   -- For `0 < ε ≤ ρ`, the point `(t, u (s, t))` is the image of a point of `univ ×ˢ ball 0 ε`
   -- for every `t` once `s` is large.
   have hevent : ∀ ε, 0 < ε → ε ≤ ρ →
@@ -131,7 +119,10 @@ theorem exists_contDiffOn_eq_apply_of_tendsto_atTop
         fun _ h ↦ eq_true h)
     -- by compactness of `[0, 1]` and periodicity, the convergence is uniform in `t`
     have h := tendsto_pure.1 <| Periodic.tendsto_prod_top_of_forall_mem_Icc one_pos
-      (fun z ↦ propext (by simpa [hw, hu1] using hmem_shift z.2 (u z))) hnear
+      (fun z ↦ propext (by
+        simp only [hw, hu1]
+        exact mk_add_one_mem_image_iff hκper z.2 (u z) _))
+      hnear
     filter_upwards [mem_prod_top.1 h] with s hs t
     exact of_eq_true (hs t)
   -- Where `(t, u (s, t))` is the image of `(t', y)` with `‖y‖ < ε ≤ ρ`, `v (s, t) = y`.
@@ -171,10 +162,9 @@ theorem exists_contDiffOn_eq_apply_of_tendsto_atTop
         simp only [hΨ, hκper]
         exact Prod.ext (by simp [h1]) h2
       rw [← hqz, ← hqz', hΛ, hΨinj.leftInvOn_invFunOn hq, hΨinj.leftInvOn_invFunOn hq']
-    · have hmem' : (t + 1, u (s, t)) ∉ Ψ '' S := hmem_shift t _ |>.not.2 hmem
-      have e : ¬∃ q ∈ S, Ψ q = (t, u (s, t)) := hmem
-      have e' : ¬∃ q ∈ S, Ψ q = (t + 1, u (s, t)) := hmem'
-      simp only [hΛ, invFunOn, e, e', dite_false]
+    · have hmem' : (t + 1, u (s, t)) ∉ Ψ '' S :=
+        (mk_add_one_mem_image_iff hκper t _ _).not.2 hmem
+      rw [hΛ, invFunOn_neg hmem, invFunOn_neg hmem']
   · intro s hs t
     exact hv_eq hrρ _ (ha s hs.le t)
   · intro ε hε
