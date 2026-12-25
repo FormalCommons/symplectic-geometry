@@ -137,8 +137,10 @@ the moves of the twists past the pullbacks.
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definitions 3.2.1,
-  4.1.1–4.1.3 and A.6.2.
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definitions 3.2.1
+  (implicit atlases with boundary), 4.1.1 (the orientation line of a real vector space) and 4.1.3
+  (the `Γ_I`-equivariant sheaf `o_(X_I^reg) ⊗ o_(E_I)^∨` on the regular zeros of `s_I`, to which the
+  virtual orientation sheaf pulls back), and Definition A.6.2 (the orientation sheaf of a manifold).
 -/
 
 public section
@@ -439,9 +441,8 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
 
 /-- The map `Z_I → X` from the regular zero set to `X`, as a morphism of `TopCat`: the footprint
 map `Z_I → V_I` (`regZeroSetFootprint`) followed by the inclusion of the regular footprint `V_I`
-into `X`. It is reducible, so that the lemmas on pullbacks, stalks and equivariant structures
-that are stated for a composite `f ≫ g` apply to it as they are. -/
-abbrev regZeroSetToBase (I : Finset A) : TopCat.of (𝒜.regZeroSet I) ⟶ TopCat.of X :=
+into `X`. -/
+@[expose] def regZeroSetToBase (I : Finset A) : TopCat.of (𝒜.regZeroSet I) ⟶ TopCat.of X :=
   ofHom (𝒜.regZeroSetFootprint I) ≫ ofHom (ContinuousMap.subtypeVal (𝒜.footprint I))
 
 /-- The map `Z_I → X` is the footprint map followed by the inclusion of `V_I`. -/
@@ -450,7 +451,14 @@ theorem regZeroSetToBase_def (I : Finset A) :
       ofHom (𝒜.regZeroSetFootprint I) ≫ ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)) :=
   (rfl)
 
--- not `@[simp]`: `simp` sees through the reducible `regZeroSetToBase` and proves this already
+/-- The underlying continuous map of `Z_I → X` is the footprint map followed by the inclusion
+of `V_I`. -/
+@[simp]
+theorem regZeroSetToBase_hom (I : Finset A) :
+    (𝒜.regZeroSetToBase I).hom =
+      (ContinuousMap.subtypeVal (𝒜.footprint I)).comp (𝒜.regZeroSetFootprint I) :=
+  (rfl)
+
 /-- The map `Z_I → X` sends a point of the regular zero set to its footprint, read in `X`. -/
 theorem regZeroSetToBase_apply (I : Finset A) (x : 𝒜.regZeroSet I) :
     𝒜.regZeroSetToBase I x = (𝒜.regZeroSetFootprint I x : X) :=
