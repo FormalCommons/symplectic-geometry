@@ -148,7 +148,7 @@ theorem exists_periodic_isSymplecticMapOn_mfderiv_eq {θ : SmoothTwoForm I M} (h
       (ContinuousAlternatingMap.ext_fin_two fun v w ↦
         (ω₀.constSmooth_val_apply_pair 0 v w).trans ?_)
     -- `ω₀a` is the value of the constant form `ω₀` at `0`, so also at `y`
-    exact (ω₀.constSmooth_apply y v w).symm.trans (SmoothBundleForm.eval₂_apply _ _ _ _)
+    exact (ω₀.constSmooth_val_apply_pair y v w).symm
 
 end TauCeti.SmoothForm.IsClosed
 
