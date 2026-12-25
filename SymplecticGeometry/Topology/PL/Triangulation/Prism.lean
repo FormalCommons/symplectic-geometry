@@ -591,12 +591,18 @@ theorem prismLevelZeroOrderIso_apply (p : (r.prismLevel 0).vertices) :
 of `s` is `(Pi.single v 1, 0)`. -/
 @[simp]
 theorem prismLevelZeroOrderIso_symm_apply_val_val (v : s.ι) :
-    (r.prismLevelZeroOrderIso.symm v).val.val = (Pi.single v 1, 0) := by
-  have h : r.prismLevelZeroOrderIso.symm v = (prismLevelVerticesEquiv (L := default)
-      r.restrict_prismComplex_zero).symm (defaultVerticesOrderIso v) := by
-    rw [OrderIso.symm_apply_eq, prismLevelZeroOrderIso_apply, Equiv.apply_symm_apply,
-      OrderIso.symm_apply_apply]
-  rw [h, prismLevelVerticesEquiv_symm_apply_val_val, defaultVerticesOrderIso_apply_val]
+    (r.prismLevelZeroOrderIso.symm v).val.val = (Pi.single v 1, 0) :=
+  -- `defaultVerticesOrderIso` is not exposed here, so its value is read off its lemma.
+  congrArg (·, (0 : ℝ)) (defaultVerticesOrderIso_apply_val v)
+
+/-- The first coordinate of the vertex `p` of the subcomplex of the prism at level `0` is the
+standard basis vector `Pi.single v 1` of the vertex `v` of `s` that `prismLevelZeroOrderIso`
+sends `p` to. -/
+@[simp]
+theorem single_prismLevelZeroOrderIso_apply (p : (r.prismLevel 0).vertices) :
+    Pi.single (r.prismLevelZeroOrderIso p) (1 : ℝ) = p.val.val.1 := by
+  simpa using congrArg Prod.fst
+    (r.prismLevelZeroOrderIso_symm_apply_val_val (r.prismLevelZeroOrderIso p)).symm
 
 /-- The order isomorphism `prismLevelZeroOrderIso` carries the faces of the subcomplex of the
 prism at level `0`, as a complex on its own vertices, onto those of `s`. -/
