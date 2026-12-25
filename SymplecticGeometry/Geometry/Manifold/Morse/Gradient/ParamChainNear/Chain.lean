@@ -83,8 +83,8 @@ hypotheses of the case of box `0`,
 `IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory`, and, for every
 box `j ≤ k`, that `D.c (j + 1)` is a nondegenerate critical point and that the points of the box
 `j` of radius `r j` whose reading lies in the stable, resp. unstable, set of `D.c (j + 1)` lie on
-the stable, resp. unstable, factor. Write `b` for the first point and the first `k + 1` pieces of
-`P (0, s, v₀)`.
+the stable, resp. unstable, factor. Write `b` for `P (0, s, v₀)` restricted to
+its first `k + 1` boxes (`BoxChainData.Chains.take`).
 
 Then for every `δ > 0`, all neighbourhoods `N j` of the entrance points of `b` into the boxes
 `0 < j ≤ k`, `V j` of its exit points from the boxes `j ≤ k`, and `N₀` of `y₀`, every broken
@@ -120,8 +120,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajector
         (∀ j, c.2.1 j < δ) ∧ (∀ j : Fin (k + 1), 0 < (j : ℕ) → (c.2.2 j).1 ∈ N j) ∧
         (∀ j : Fin (k + 1), (c.2.2 j).2 ∈ V j) ∧ (D.B 0).readStable (c.2.2 0).1 ∈ S₀ ∩ N₀ ∧
         D.RunsAlongBrokenTrajectory
-          (((P (0, s, v₀)).1, fun j ↦ (P (0, s, v₀)).2.1 (Fin.castLE (by omega) j),
-            fun j ↦ (P (0, s, v₀)).2.2 (Fin.castLE (by omega) j)) : Chains M (k + 1))
+          ((P (0, s, v₀)).take (k + 1) (by omega))
           lv p q u c := by
   induction k generalizing δ N V with
   | zero =>
@@ -135,7 +134,10 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajector
     · rwa [Fin.fin_one_eq_zero j]
     · exact absurd hj (by rw [Fin.fin_one_eq_zero j]; exact lt_irrefl 0)
     · rwa [Fin.fin_one_eq_zero j]
-    · convert hcu using 3 <;> funext j <;> rw [Fin.fin_one_eq_zero j] <;> rfl
+    · convert hcu using 1
+      refine Prod.ext (Chains.take_fst _ _ _) (Prod.ext (funext fun j ↦ ?_) (funext fun j ↦ ?_)) <;>
+        simp only [Chains.take_snd_fst, Chains.take_snd_snd, Fin.take_apply, Fin.fin_one_eq_zero j,
+          Fin.castLE_zero]
   | succ k ih =>
     set φ := negGradientFlow g hf
     -- Small times move points near the entrance and exit points of the first `k + 1` pieces of
@@ -255,10 +257,11 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajector
           (n + 1) ∧
         (∀ j, c.2.1 j < δ) ∧ (∀ j : Fin (n + 1), 0 < (j : ℕ) → (c.2.2 j).1 ∈ N j) ∧
         (∀ j : Fin (n + 1), (c.2.2 j).2 ∈ V j) ∧ (D.B 0).readStable (c.2.2 0).1 ∈ S₀ ∩ N₀ ∧
-        D.RunsAlongBrokenTrajectory (P (0, s, v₀)) lv p q u c :=
-  -- `Fin.castLE le_rfl` is the identity, so the chain `b` of the general case is `P (0, s, v₀)`.
-  ht.eventually_exists_mem_paramChains_runsAlongBrokenTrajectory_of_le hb hisol he₀ hΓ hy₀ hS₀r
-    hH₀ hS₀ hΦ hρ₀ hρ₀r le_rfl hnd hSt hUn hδ hN hV hN₀
+        D.RunsAlongBrokenTrajectory (P (0, s, v₀)) lv p q u c := by
+  -- Keeping all `n + 1` boxes, the chain `b` of the general case is `P (0, s, v₀)`.
+  simpa only [Chains.take_eq_self] using
+    ht.eventually_exists_mem_paramChains_runsAlongBrokenTrajectory_of_le hb hisol he₀ hΓ hy₀ hS₀r
+      hH₀ hS₀ hΦ hρ₀ hρ₀r le_rfl hnd hSt hUn hδ hN hV hN₀
 
 end BoxChainData
 

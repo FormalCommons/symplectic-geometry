@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Data.Fin.Tuple.Take
 public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.Nonlinear
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import TauCeti.Dynamics.Flow.Stable
@@ -65,7 +66,10 @@ could not fill a neighbourhood of it in the corner model once `k ≥ 2`.
   `Pi.single (k + 1) t`, it moves only the passage after box `k` (`Chains.flowMove_single_last`,
   `Chains.flowMove_single_snoc`).
 * `SymplecticGeometry.BoxChainData.Chains.init`: a chain through `k + 1` boxes restricted to its
-  first `k`.
+  first `k`, and `SymplecticGeometry.BoxChainData.Chains.take`: a chain through `n` boxes
+  restricted to its first `m ≤ n`; keeping all boxes is the identity (`Chains.take_eq_self`),
+  keeping all but the last is `Chains.init` (`Chains.take_eq_init`), and the restriction commutes
+  with `Chains.flowMove` (`Chains.take_flowMove`).
 * `SymplecticGeometry.BoxChainData.ReadsFlow`: each `Φ j` reads the flow forward in box `j`,
   through the point `SymplecticGeometry.NegGradientBoxChart.read` that the box chart reads.
 * `SymplecticGeometry.BoxChainData.exitGraph`: the exit disc of a box, in box coordinates.
@@ -410,6 +414,87 @@ theorem init_snoc (x₀ : M) (τ : Fin k → ℝ) (b : ℝ) (p : Fin k → M × 
   rw [init_mk, Fin.init_snoc, Fin.init_snoc]
 
 end init
+
+section take
+
+omit [TopologicalSpace M] [CompactSpace M] [T2Space M]
+
+variable {n : ℕ}
+
+/-- **The restriction of a chain to its first `m` boxes.** For `m ≤ n`, the chain `c` through `n`
+boxes without its last `n - m` boxes: the same first point, and its first `m` box parameters and
+pieces (`Fin.take`). -/
+def take (m : ℕ) (h : m ≤ n) (c : Chains M n) : Chains M m :=
+  (c.1, Fin.take m h c.2.1, Fin.take m h c.2.2)
+
+theorem take_def (m : ℕ) (h : m ≤ n) (c : Chains M n) :
+    c.take m h = (c.1, Fin.take m h c.2.1, Fin.take m h c.2.2) :=
+  (rfl)
+
+@[simp]
+theorem take_fst (m : ℕ) (h : m ≤ n) (c : Chains M n) : (c.take m h).1 = c.1 :=
+  (rfl)
+
+@[simp]
+theorem take_snd_fst (m : ℕ) (h : m ≤ n) (c : Chains M n) :
+    (c.take m h).2.1 = Fin.take m h c.2.1 :=
+  (rfl)
+
+@[simp]
+theorem take_snd_snd (m : ℕ) (h : m ≤ n) (c : Chains M n) :
+    (c.take m h).2.2 = Fin.take m h c.2.2 :=
+  (rfl)
+
+@[simp]
+theorem take_mk (m : ℕ) (h : m ≤ n) (x₀ : M) (τ : Fin n → ℝ) (p : Fin n → M × M) :
+    take m h ((x₀, τ, p) : Chains M n) = (x₀, Fin.take m h τ, Fin.take m h p) :=
+  (rfl)
+
+/-- The restriction of a chain to its first `m` boxes, with its box parameters and pieces read
+through `Fin.castLE`, as the statements on `BoxChainData.pieceChains` write them. -/
+theorem mk_castLE_eq_take (m : ℕ) (h : m ≤ n) (c : Chains M n) :
+    ((c.1, fun i : Fin m ↦ c.2.1 (Fin.castLE h i), fun i : Fin m ↦ c.2.2 (Fin.castLE h i)) :
+      Chains M m) = c.take m h :=
+  (rfl)
+
+/-- Keeping all `n` boxes of a chain through `n` boxes changes nothing. -/
+@[simp]
+theorem take_eq_self (c : Chains M n) : c.take n le_rfl = c := by
+  rw [take_def, Fin.take_eq_self, Fin.take_eq_self]
+
+/-- Keeping the first `n` boxes of a chain through `n + 1` boxes is `Chains.init`. -/
+@[simp]
+theorem take_eq_init (c : Chains M (n + 1)) : c.take n n.le_succ = c.init := by
+  rw [take_def, init_def, Fin.take_eq_init, Fin.take_eq_init]
+
+/-- Keeping the first `l` boxes of a chain and then the first `m ≤ l` of these keeps its first `m`
+boxes. -/
+@[simp]
+theorem take_take {m l : ℕ} (h : m ≤ l) (h' : l ≤ n) (c : Chains M n) :
+    (c.take l h').take m h = c.take m (h.trans h') := by
+  simp only [take_def, Fin.take_take]
+
+/-- Keeping the first `m ≤ n` boxes of `Chains.init c`, for a chain `c` through `n + 1` boxes,
+keeps the first `m` boxes of `c`. -/
+@[simp]
+theorem take_init {m : ℕ} (h : m ≤ n) (c : Chains M (n + 1)) :
+    c.init.take m h = c.take m (Nat.le_succ_of_le h) := by
+  simp only [take_def, init_def, Fin.take_init]
+
+/-- Restricting a chain through `n` boxes to its first `m + 1` boxes, then dropping the last of
+these, keeps its first `m` boxes. -/
+theorem init_take {m : ℕ} (h : m + 1 ≤ n) (c : Chains M n) :
+    (c.take (m + 1) h).init = c.take m (Nat.le_of_succ_le h) := by
+  rw [← take_eq_init, take_take]
+
+end take
+
+omit [CompactSpace M] [T2Space M] in
+/-- Moving a chain along its orbits commutes with keeping its first `m` boxes. -/
+theorem take_flowMove (φ : Flow ℝ M) (t : ℕ → ℝ) {n m : ℕ} (h : m ≤ n) (c : Chains M n) :
+    (c.flowMove φ t).take m h = (c.take m h).flowMove φ t := by
+  simp only [take_def, flowMove_def, Prod.mk.injEq, true_and]
+  constructor <;> funext j <;> simp only [Fin.take_apply, Fin.val_castLE]
 
 end Chains
 
