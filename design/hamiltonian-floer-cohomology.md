@@ -1308,9 +1308,10 @@ $s=+\infty$ and $s=-\infty$, `β : CylinderClass` goes from the loop of
 `q.solution` to that of `p.solution`, and the exponent of the Sobolev spaces is
 written `r`, `2 < r < ∞`, as `p` is taken.
 
-**The operator.** The theorem is about `x.sobolevL w Φ 𝒜 κ r` itself, for
+**The operator.** The theorem is about `x.sobolevL w Φ hf 𝒜 κ r` itself, for
 unfoldings `w`, frames `Φ i : x.CylinderFrame i F` along the cylinders,
-bundle atlases `𝒜 a` on the spheres and an admissible weight
+maps `f a` equal to `x.u` on the spheres (`hf`), bundle atlases `𝒜 a` there
+and an admissible weight
 (`x.IsAdmissibleWeight w Φ κ δ`); it is Fredholm by
 `x.isFredholm_sobolevL`. Its domain is that of `Weighted.lean`: weighted
 `W^{1,r}` sections on the cylinders, `W^{1,r}` sections on the spheres
@@ -1323,7 +1324,7 @@ theorem, not a second one for trajectories without spheres.
 **The statement.** `Floer.ThickenedTrajectory.index_sobolevL`, in
 `Gluing/Linear/Basic.lean`: for an admissible weight and `2 < r < ∞`,
 
-`((x.sobolevL w Φ 𝒜 κ r).index : ℤ) = q.grading - p.grading + n + ∑ α : I, finrank ℝ α.val.2.E`,
+`((x.sobolevL w Φ hf 𝒜 κ r).index : ℤ) = q.grading - p.grading + n + ∑ α : I, finrank ℝ α.val.2.E`,
 
 with `grading` the plan's grading of `Moduli/Orbit.lean` (or of
 `LoopCappedOrbit.lean`, once trajectories are indexed by

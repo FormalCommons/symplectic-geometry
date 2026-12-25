@@ -48,7 +48,9 @@ compactness of orbits are in `SymplecticGeometry/Dynamics/Flow/StrictLyapunov/Br
   and `StrictAnti.gt_of_tendsto`.
 * On a `T₁` space, under `hstrict`, if `g` is continuous at `a`, the only point of `Wᵘ(a)` at a
   level at least `g a`, and the only point of `Wˢ(a)` at a level at most `g a`, is `a`
-  (`Flow.eq_of_mem_unstableSet_of_le`, `Flow.eq_of_mem_stableSet_of_le`).
+  (`Flow.eq_of_mem_unstableSet_of_le`, `Flow.eq_of_mem_stableSet_of_le`); so a point of `Wᵘ(a)`
+  other than `a` lies strictly below `a`, and a point of `Wˢ(a)` other than `a` strictly above it
+  (`Flow.lt_of_mem_unstableSet_of_ne`, `Flow.lt_of_mem_stableSet_of_ne`).
 * If `g` is continuous and strictly decreasing along the orbit of each point that `φ` moves, and
   `c` is a level strictly between `g b` and `g a`, the orbit of a point `y` of `Wᵘ(a) ∩ Wˢ(b)`
   meets `c`, and the points where orbits passing near `y` meet `c` converge to such a point
@@ -295,6 +297,22 @@ theorem eq_of_mem_stableSet_of_le {a z : α}
     (antitone_apply_of_strictAnti (hstrict _))
   simp only [map_zero_apply] at h1
   linarith
+
+/-- **A point of `Wᵘ(a)` other than `a` lies strictly below `a`.** Let `g` strictly decrease along
+the orbit of every point that `φ` moves, and be continuous at `a`. A point `z ≠ a` of the unstable
+set of `a` satisfies `g z < g a`. -/
+theorem lt_of_mem_unstableSet_of_ne {a z : α}
+    (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ g (φ t y)) (hga : ContinuousAt g a)
+    (hz : z ∈ φ.unstableSet a) (hne : z ≠ a) : g z < g a :=
+  lt_of_not_ge fun h ↦ hne (eq_of_mem_unstableSet_of_le hstrict hga hz h)
+
+/-- **A point of `Wˢ(a)` other than `a` lies strictly above `a`.** Let `g` strictly decrease along
+the orbit of every point that `φ` moves, and be continuous at `a`. A point `z ≠ a` of the stable
+set of `a` satisfies `g a < g z`. -/
+theorem lt_of_mem_stableSet_of_ne {a z : α}
+    (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ g (φ t y)) (hga : ContinuousAt g a)
+    (hz : z ∈ φ.stableSet a) (hne : z ≠ a) : g a < g z :=
+  lt_of_not_ge fun h ↦ hne (eq_of_mem_stableSet_of_le hstrict hga hz h)
 
 end Order
 
