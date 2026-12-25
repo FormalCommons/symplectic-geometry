@@ -705,15 +705,15 @@ trajectory to a point whose depth is its number of breaks.
   (`TauCeti.hasStrictFDerivAt_toLp_smul_smul`), which the nonlinear case
   does not have; the Lipschitz control replaces it. About 700 lines.
 - `Corners.lean`: the charts. Read a trajectory near one broken `k` times
-  on levels on both sides of each break, as Tau Ceti's `Face/Chart.lean`
-  and `Face/TwiceBroken.lean` do for one and two breaks: near it, every
-  broken trajectory breaks only at some of its critical points, and the
-  points on the levels determine it (as
+  by its point on one level $b_s$ in each segment and by the box
+  parameters $\tau_j$ of the chart of
+  `BoxChainData.exists_homeomorph_brokenEndChains` (*Level charts*,
+  above): near it, every broken trajectory breaks only at some of its
+  critical points, and the points on the levels determine it (as
   `TauCeti.IsAdaptedPseudoGradient.morseLevelPoint_eq_of_morseLevelPoint_eq`).
   The reading is then a homeomorphism onto a neighbourhood in the corner
-  model, by a criterion with `k` corner coordinates generalizing
-  `TauCeti.exists_homeomorph_Ico_prod_ball_of_injOn` and
-  `exists_homeomorph_Ico_prod_ball_of_injOn_quadrant`. Injectivity off
+  model, by `TauCeti.exists_homeomorph_cornerBall_of_injOn` (*The corner
+  coordinates*, point 3, below). Injectivity off
   the stratum comes from `CornerModel/`: the chains of
   `BoxChainData.exists_homeomorph_brokenEndChains` read on the
   level $b_s$ form Lipschitz graphs over the stratum with constants tending
@@ -1156,10 +1156,14 @@ final theorem does not use them.
 
 **The corner coordinates (#26945).** The corner coordinate that the level
 charts give the break $c_j$ is the box parameter of the chain that records
-the trajectory at the box of $c_j$, as *Level charts* says. It is not the
-factor $e^{-T_j}$ of the transit time between two levels on either side of
-$c_j$, which [Wehrheim2012], Theorem 2.7 (iv), takes as the gluing
-parameter for a metric that is Euclidean in Morse coordinates.
+the trajectory at the box of $c_j$, as *Level charts* says: $e^{-t}$ for
+the time `t` that the chain spends in that box. It is the analogue, for any
+metric and the boxes of the library, of the gluing parameter $e^{-T_i}$ of
+[Wehrheim2012], Theorem 2.7 (iv), where $T_i$ is the time that the
+trajectory spends in a fixed neighbourhood of $q_i$ on which the metric is
+Euclidean in Morse coordinates. The library considered, and does not take,
+the transit time between two regular levels on either side of $c_j$
+(point 2).
 
 1. *The coordinates.* Let `e` be the homeomorphism of
    `BoxChainData.exists_homeomorph_brokenEndChains` at `γ`, on the cube
@@ -1239,9 +1243,9 @@ parameter for a metric that is Euclidean in Morse coordinates.
    built, and `CornerModel/` gets no part of it. #20641 states the graphs
    and `Λ` of point 3 at fixed box parameters, and #18848 builds the
    charts from them. The module docstring of `Corners.lean` credits
-   [Wehrheim2012], Theorem 2.7 (iv), for the gluing parameter as corner
-   coordinate, and says that the library takes the box parameter in its
-   place.
+   [Wehrheim2012], Theorem 2.7 (iv), for the time spent near the critical
+   point, through $e^{-T_i}$, as corner coordinate; the box parameter is
+   that coordinate for the library's boxes.
 
 **For `SmallHamiltonian/Corners.lean`.** The statements are for a compact
 boundaryless manifold and any smooth metric. `Floer.simplexFlowField i` is
@@ -1288,8 +1292,10 @@ a critical point), and topologizes them by a metric of its own. The
 library gives a topological structure, between critical points only, on
 the space of records. `ERRATA.md` records this (*Wehrheim's Theorem 2.3 only between
 critical points and with topological corners*). The corner coordinate of a break is the
-box parameter of a chart of `ParamChainEnds.lean`, not the gluing
-parameter of Theorem 2.7 (iv) (*The corner coordinates*, above).
+box parameter of a chart of `ParamChainEnds.lean`: $e^{-t}$ for the time
+`t` spent in the library's box, as Theorem 2.7 (iv) takes $e^{-T_i}$ for
+the time spent in Wehrheim's Euclidean neighbourhood (*The corner
+coordinates*, above).
 
 ### `Geometry/Symplectic/Floer/Cohomology/Diagram.lean`
 

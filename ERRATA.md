@@ -4213,9 +4213,7 @@ Palais1960.
   give only topological charts and a charted space on a quadrant, for the
   space of broken trajectories between two critical points, topologized by
   its records on regular levels rather than by Wehrheim's metric, with the
-  depth of a point in every chart equal to its number of breaks, the
-  corner coordinate of a break being the box parameter of a chart of the
-  library and not the gluing parameter of Theorem 2.7 (iv). They give
+  depth of a point in every chart equal to its number of breaks. They give
   no smooth structure and no statement for ends on $X$; the topological
   structure is what `RES86@1` uses (invariance of domain). Wehrheim
   builds smooth charts only for pairs whose metric is Euclidean in Morse
