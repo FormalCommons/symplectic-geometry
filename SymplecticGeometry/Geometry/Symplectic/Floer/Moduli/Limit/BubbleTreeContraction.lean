@@ -164,8 +164,8 @@ one, takes the parent of `a` and its bubbling point `w a`, and the other levels 
 It is a plain definition, so that `simp` does not unfold it: the levels are matched with those of
 `T` other than `a` by `eraseEquiv`, and its root, parent map and bubbling points are computed by
 `erase_root`, `erase_parent_eq_some_iff` and `erase_w` through the named definitions `eraseRoot`,
-`eraseParent` and `eraseW`. It is exposed so that these lemmas hold by definition. -/
-@[expose] def erase (a : T.ι) (hsub : ∀ ⦃b b'⦄, T.parent b = some a → T.parent b' = some a → b = b')
+`eraseParent` and `eraseW`. -/
+def erase (a : T.ι) (hsub : ∀ ⦃b b'⦄, T.parent b = some a → T.parent b' = some a → b = b')
     (hroot : a = T.root → ∃ b, T.parent b = some a) : BubbleLevelTree w₀ where
   ι := {i : T.ι // i ≠ a}
   root := T.eraseRoot a hroot
@@ -218,15 +218,28 @@ It is a plain definition, so that `simp` does not unfold it: the levels are matc
 variable {T} {a : T.ι} {hsub : ∀ ⦃b b'⦄, T.parent b = some a → T.parent b' = some a → b = b'}
   {hroot : a = T.root → ∃ b, T.parent b = some a}
 
-/-- The levels of `T.erase a hsub hroot` are the levels of `T` other than `a`. The definition is
-exposed so that the lemmas below hold by definition. -/
-@[expose] def eraseEquiv : (T.erase a hsub hroot).ι ≃ {i : T.ι // i ≠ a} :=
+/-- The levels of `T.erase a hsub hroot` are the levels of `T` other than `a`. -/
+def eraseEquiv : (T.erase a hsub hroot).ι ≃ {i : T.ι // i ≠ a} :=
   Equiv.refl _
 
 /-- The root of the tree with `a` taken out is `eraseRoot`. -/
 @[simp]
 theorem erase_root : eraseEquiv (T.erase a hsub hroot).root = T.eraseRoot a hroot :=
-  rfl
+  (rfl)
+
+/-- A level of the tree with `a` taken out is its root exactly when `eraseEquiv` sends it to
+`eraseRoot`. -/
+@[simp]
+theorem eq_erase_root_iff {i : (T.erase a hsub hroot).ι} :
+    i = (T.erase a hsub hroot).root ↔ eraseEquiv i = T.eraseRoot a hroot := by
+  rw [← erase_root, Equiv.apply_eq_iff_eq]
+
+/-- The root of the tree with `a` taken out is a level `i` exactly when `eraseRoot` is the image
+of `i` under `eraseEquiv`. -/
+@[simp]
+theorem erase_root_eq_iff {i : (T.erase a hsub hroot).ι} :
+    (T.erase a hsub hroot).root = i ↔ T.eraseRoot a hroot = eraseEquiv i := by
+  rw [← erase_root, Equiv.apply_eq_iff_eq]
 
 /-- The parent map of the tree with `a` taken out is `eraseParent`. -/
 theorem erase_parent (i : (T.erase a hsub hroot).ι) :
@@ -242,11 +255,17 @@ theorem erase_parent_eq_some_iff {i j : (T.erase a hsub hroot).ι} :
   rw [erase_parent, Option.map_eq_some_iff]
   exact ⟨fun ⟨k, hk, e⟩ ↦ eraseEquiv.symm_apply_eq.1 e ▸ hk, fun h ↦ ⟨_, h, by simp⟩⟩
 
+/-- A level has no parent in the tree with `a` taken out exactly when `eraseParent` sends it to
+`none`. It is not `@[simp]`, since `parent_eq_none_iff` rewrites its left side. -/
+theorem erase_parent_eq_none_iff {i : (T.erase a hsub hroot).ι} :
+    (T.erase a hsub hroot).parent i = none ↔ T.eraseParent a (eraseEquiv i) = none := by
+  rw [erase_parent, Option.map_eq_none_iff]
+
 /-- The bubbling points of the tree with `a` taken out are given by `eraseW`. -/
 @[simp]
 theorem erase_w (i : (T.erase a hsub hroot).ι) :
     (T.erase a hsub hroot).w i = T.eraseW a (eraseEquiv i) :=
-  rfl
+  (rfl)
 
 /-- The tree with `a` taken out has one level fewer. -/
 theorem natCard_erase_lt : Nat.card (T.erase a hsub hroot).ι < Nat.card T.ι :=

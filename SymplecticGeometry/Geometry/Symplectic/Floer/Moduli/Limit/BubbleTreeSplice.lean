@@ -333,7 +333,8 @@ theorem splice_parent_inl_of_ne {a : T.ι} (h : a ≠ j) :
         (eraseEquiv.symm ⟨.inl b, Sum.inl_ne_inr⟩ : (T.splice j R l hleaf).ι) := by
   cases ha : T.parent a with
   | none =>
-    rw [Option.map_none, erase_parent, Option.map_eq_none_iff, eraseParent_eq_none_iff, bypass_def]
+    rw [Option.map_none, erase_parent_eq_none_iff, Equiv.apply_symm_apply, eraseParent_eq_none_iff,
+      bypass_def]
     simp [insertParent_inl_of_ne h, ha]
   | some b =>
     rw [Option.map_some]
@@ -353,7 +354,8 @@ theorem splice_parent_inr_root (hl : l ≠ R.root) :
         (eraseEquiv.symm ⟨.inl b, Sum.inl_ne_inr⟩ : (T.splice j R l hleaf).ι) := by
   cases hj : T.parent j with
   | none =>
-    rw [Option.map_none, erase_parent, Option.map_eq_none_iff, eraseParent_eq_none_iff, bypass_def]
+    rw [Option.map_none, erase_parent_eq_none_iff, Equiv.apply_symm_apply, eraseParent_eq_none_iff,
+      bypass_def]
     simp [hj]
   | some b =>
     rw [Option.map_some]
@@ -378,8 +380,9 @@ theorem splice_w_inr {r : R.ι} (hr : r ≠ l) :
 /-- **The root of the spliced tree is that of `T`** when `j` is not the root of `T`. -/
 theorem splice_root_of_ne (hj : j ≠ T.root) :
     (T.splice j R l hleaf).root =
-      (eraseEquiv.symm ⟨.inl T.root, Sum.inl_ne_inr⟩ : (T.splice j R l hleaf).ι) :=
-  eraseEquiv.eq_symm_apply.2 <| erase_root.trans <| Subtype.ext <|
+      (eraseEquiv.symm ⟨.inl T.root, Sum.inl_ne_inr⟩ : (T.splice j R l hleaf).ι) := by
+  rw [erase_root_eq_iff, Equiv.apply_symm_apply]
+  exact Subtype.ext <|
     ((T.insertAt j R l hleaf).eraseRoot_val_of_ne (by
       rw [insertAt_root, insertRoot_of_ne hj]
       exact Sum.inr_ne_inl)).trans (insertRoot_of_ne hj)
@@ -388,8 +391,9 @@ theorem splice_root_of_ne (hj : j ≠ T.root) :
 the root of `R`. -/
 theorem splice_root_of_eq (hl : l ≠ R.root) (hj : j = T.root) :
     (T.splice j R l hleaf).root = (eraseEquiv.symm
-      ⟨.inr R.root, fun h ↦ hl (Sum.inr_injective h).symm⟩ : (T.splice j R l hleaf).ι) :=
-  eraseEquiv.eq_symm_apply.2 <| erase_root.trans <| Subtype.ext <|
+      ⟨.inr R.root, fun h ↦ hl (Sum.inr_injective h).symm⟩ : (T.splice j R l hleaf).ι) := by
+  rw [erase_root_eq_iff, Equiv.apply_symm_apply]
+  exact Subtype.ext <|
     ((T.insertAt j R l hleaf).eraseRoot_val_of_ne (by
       rw [insertAt_root, insertRoot_of_eq hj]
       exact fun h ↦ hl (Sum.inr_injective h))).trans (insertRoot_of_eq hj)
@@ -497,7 +501,10 @@ theorem sum_spliceSphere {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → 
     (Fintype.sum_sum_type (Sum.elim (fun a ↦ f (u a)) fun r : {r : R.ι // r ≠ l} ↦ f (v r)))
   -- `Equiv.subtypeSum` and `spliceSphere` are defined by cases on `Sum`, and Mathlib states no
   -- lemma for the values of the former, so both sides agree by `rfl` on each case.
-  rintro ⟨a | r, h⟩ <;> rfl
+  intro x
+  obtain ⟨⟨a | r, h⟩, rfl⟩ := eraseEquiv.symm.surjective x
+  all_goals simp only [Equiv.trans_apply, Equiv.apply_symm_apply]
+  all_goals rfl
 
 end Sphere
 
