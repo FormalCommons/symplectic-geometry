@@ -486,7 +486,9 @@ def affineSingularChainLinearMapIn (k : ℕ)
 
 /-- The affine singular chains in `S` send `a` times a cell `c` of `M` to the chain with
 coefficient `a` at the affine singular simplex of `c` in `S`. -/
-@[simp]
+-- Not `@[simp]`: the type of the linear map in its left-hand side contains projections, such as
+-- the carriers of `TopCat.of S` and of `ModuleCat.of R R`, that `simp` reduces in the goal but not
+-- in the keys of a lemma, so `simp` would never try it. The proofs use it with `rw`.
 theorem affineSingularChainLinearMapIn_single {k : ℕ}
     (hS : ∀ c : RealizationCell K k, c.val.val ∈ M → ∀ w, c.affineSimplexMap w ∈ S)
     (c : RealizationCell K k) (hc : c.val.val ∈ M) (a : R) :

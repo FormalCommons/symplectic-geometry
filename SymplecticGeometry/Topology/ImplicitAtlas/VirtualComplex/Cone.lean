@@ -109,11 +109,14 @@ theorem absoluteVirtualComplexIsoMappingCone_hom :
         (intervalDiagramTotalMappingConeIso _ _).hom :=
   (Iso.trans_hom _ _).trans (congrArg (· ≫ _) (intervalDiagramTotalMapIso_hom _ _))
 
+-- Only the `_assoc` form is `@[simp]`: the type of the right-hand side agrees with the type of
+-- the equation only after unfolding definitions, not reducibly, so rewriting with this form
+-- leaves a goal `a = a` that simp does not close.
 /-- **The restriction to the absolute complex is the inclusion into the cone.** Under
 `absoluteVirtualComplexIsoMappingCone`, Tau Ceti's restriction `virtualComplexToAbsolute` from the
 relative to the absolute virtual complex is the inclusion `mappingCone.inr` of the relative virtual
 complex into the mapping cone of the boundary chain map on flag totals, on every compact set. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem virtualComplexToAbsolute_comp_absoluteVirtualComplexIsoMappingCone_hom :
     𝒜.virtualComplexToAbsolute k hΓ B ≫ (𝒜.absoluteVirtualComplexIsoMappingCone k hΓ B).hom =
       NatTrans.mappingConeInr
@@ -129,6 +132,8 @@ theorem virtualComplexToAbsolute_comp_absoluteVirtualComplexIsoMappingCone_hom :
   -- The middle object is written `absoluteVirtualComplex` on the left and as the flag total of
   -- `absolutePartialVirtualDiagram` in `h`, which it is by definition.
   exact h.symm
+
+attribute [simp] virtualComplexToAbsolute_comp_absoluteVirtualComplexIsoMappingCone_hom_assoc
 
 end TauCeti.ImplicitAtlasWithBoundary
 
