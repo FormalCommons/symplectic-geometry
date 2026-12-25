@@ -162,8 +162,8 @@ be a flow line on the simplex and `S` a finite family of maps that send coordina
 cylinder and a point `y` of `M` to a real-linear map `S α z y` from `ℝ × ℝ` to the tangent space
 at `y`. If, for every `α` and every vector `w` of `ℝ × ℝ`, the map `(z, y) ↦ S α z y w` is
 `Cᵏ` from `(ℝ × ℝ) × M` to `TM`, then so is the map sending `(z, y)` to
-`(∑ α, S α z y) (1, 0) + J (∑ α, S α z y) (0, 1)`, where `J` is the structure `σ.J (ℓ.curve z.1)`
-at `y`. -/
+`(∑ α, S α z y) (1, 0) + J ((∑ α, S α z y) (0, 1))`, where `J` is the structure
+`σ.J (ℓ.curve z.1)` at `y`. -/
 theorem contMDiff_sum_add_toEndomorphism_J_flowLine (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n)
     {ι : Type*} [Fintype ι] {k : ℕ∞} (S : ι → ℝ × ℝ → ∀ y : M, (ℝ × ℝ) →ₗ[ℝ] TangentSpace I y)
     (hS : ∀ α w, ContMDiff (𝓘(ℝ, ℝ × ℝ).prod I) I.tangent k fun q : (ℝ × ℝ) × M ↦
