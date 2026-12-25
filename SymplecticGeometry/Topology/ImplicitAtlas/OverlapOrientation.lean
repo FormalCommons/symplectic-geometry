@@ -10,7 +10,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.SliceEquivariant
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Restrict.Basic
 public import SymplecticGeometry.Algebra.Group.Pi.Finset
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Quotient
-public import TauCeti.CategoryTheory.ConcreteCategory.Basic
+import TauCeti.CategoryTheory.ConcreteCategory.Basic
 
 /-!
 # The comparison of the orientation sheaves over `V_I ∩ V_J`
