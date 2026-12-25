@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Lie.LeftTrivializedCurve.Deriv
 import SymplecticGeometry.Geometry.Lie.LeftTrivializedCurve.LocalExistence
+import SymplecticGeometry.Topology.Order.LocalToGlobal
 
 /-!
 # Global curves with a prescribed left-trivialized derivative
@@ -39,17 +40,12 @@ that curve, `leftTrivializedCurve ξ g₀`.
 
 The local existence theorem
 `exists_pos_forall_mem_Icc_exists_hasMFDerivAt_mfderiv_inv_mul_eq` gives, for a compact interval
-`[-T, T]`, a time `ε > 0` such that solutions through `1` starting at any time of `[-T, T]` exist
-for a time `ε`. Starting from such a solution at time `0`, translated to start at `g₀`, a solution
-on `(-r, r)` is extended to one on `(-r - ε/2, r + ε/2)` by gluing to it, at times `±(r - ε/2)`,
-the local solutions starting there, translated on the left to agree with it
-(`HasLeftTrivializedDerivOn.const_mul` and `HasLeftTrivializedDerivOn.piecewise`). Finitely many
-steps reach `(-T, T)`. The solutions on `(-T, T)` agree on their common times by uniqueness, and
-`t ↦ g_{|t| + 1} t` is the global solution. This adapts the proofs of Mathlib's
-`exists_isMIntegralCurve_of_isMIntegralCurveOn` and
-`exists_isMIntegralCurve_iff_exists_isMIntegralCurveOn_Ioo`, from an autonomous vector field with
-a uniform time of existence on all of the manifold to a time-dependent one with a uniform time on
-each compact interval of times.
+of times, a time `ε > 0` such that solutions through `1` starting at any time of the interval
+exist for a time `ε`. Translated on the left (`HasLeftTrivializedDerivOn.const_mul`), they give
+around each time an open interval on which solutions through every value at every time of it
+exist. Together with uniqueness (`HasLeftTrivializedDerivOn.eqOn`), this is what the gluing
+lemma `exists_forall_of_locally_exists_of_unique` needs, for the property of having
+left-trivialized derivative `ξ` on a neighbourhood of a time; it gives the global solution.
 
 ## References
 
@@ -61,8 +57,8 @@ public section
 
 noncomputable section
 
-open Set
-open scoped ContDiff
+open Filter Set
+open scoped ContDiff Topology
 
 namespace SymplecticGeometry
 
@@ -71,67 +67,22 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G]
   {ξ : ℝ → GroupLieAlgebra I G}
 
-/-- On `(-T, T)` there is a curve through `g₀` at time `0` with left-trivialized derivative
-`ξ`. -/
-private theorem exists_hasLeftTrivializedDerivOn_Ioo [CompleteSpace E] [I.Boundaryless]
-    {n : ℕ∞ω} [LieGroup I n G] (hn : 2 ≤ n) (hξ : Continuous ξ) (g₀ : G) (T : ℝ) :
-    ∃ g : ℝ → G, g 0 = g₀ ∧ HasLeftTrivializedDerivOn g ξ (Ioo (-T) T) := by
+/-- Near each time `t` there is an open interval around `t` such that, through every value at
+every time of it, some curve has left-trivialized derivative `ξ` on all of it. -/
+private theorem exists_pos_forall_mem_Ioo_exists_hasLeftTrivializedDerivOn [CompleteSpace E]
+    [I.Boundaryless] {n : ℕ∞ω} [LieGroup I n G] (hn : 2 ≤ n) (hξ : Continuous ξ) (t : ℝ) :
+    ∃ δ > 0, ∀ t' ∈ Ioo (t - δ) (t + δ), ∀ x : G, ∃ g : ℝ → G, g t' = x ∧
+      HasLeftTrivializedDerivOn g ξ (Ioo (t - δ) (t + δ)) := by
   have : LieGroup I 1 G := LieGroup.of_le (le_trans (by norm_num) hn)
-  rcases lt_or_ge T 0 with hT | hT
-  · exact ⟨fun _ ↦ g₀, rfl, by simp [Ioo_eq_empty (by linarith : ¬-T < T),
-      hasLeftTrivializedDerivOn_def]⟩
   obtain ⟨ε, hε, hloc⟩ :=
-    exists_pos_forall_mem_Icc_exists_hasMFDerivAt_mfderiv_inv_mul_eq hn hξ (-T) T
-  -- a curve on an open interval `(a, b)` extends, through a time `t₀ ∈ [-T, T] ∩ (a, b)`, to
-  -- `(a, b) ∪ (t₀ - ε, t₀ + ε)`
-  have hext (a b : ℝ) (g : ℝ → G) (hg : HasLeftTrivializedDerivOn g ξ (Ioo a b)) (t₀ : ℝ)
-      (ht₀ : t₀ ∈ Icc (-T) T) (ht₀' : t₀ ∈ Ioo a b) : ∃ g' : ℝ → G, EqOn g' g (Ioo a b) ∧
-        HasLeftTrivializedDerivOn g' ξ (Ioo a b ∪ Ioo (t₀ - ε) (t₀ + ε)) := by
-    classical
-    obtain ⟨γ, hγ₀, hγ⟩ := hloc t₀ ht₀
-    have hγ' := ((hasLeftTrivializedDerivOn_iff_of_isOpen isOpen_Ioo).2 hγ).const_mul (g t₀)
-    refine ⟨(Ioo a b).piecewise g fun t ↦ g t₀ * γ t, piecewise_eqOn _ _ _,
-      hg.piecewise hγ' isOpen_Ioo isOpen_Ioo ?_ ⟨ht₀', by simp [hε]⟩ (by simp [hγ₀])⟩
-    rw [Ioo_inter_Ioo]
-    exact isPreconnected_Ioo
-  obtain ⟨δ, hδ, hεδ⟩ : ∃ δ : ℝ, 0 < δ ∧ ε = 2 * δ := ⟨ε / 2, half_pos hε, by ring⟩
-  have hstep (k : ℕ) : (k : ℝ) * δ ≤ T → ∃ g : ℝ → G, g 0 = g₀ ∧
-      HasLeftTrivializedDerivOn g ξ (Ioo (-((k + 1) * δ)) ((k + 1) * δ)) := by
-    induction k with
-    | zero =>
-      intro _
-      obtain ⟨γ, hγ₀, hγ⟩ := hloc 0 ⟨by linarith, hT⟩
-      refine ⟨fun t ↦ g₀ * γ t, by simp [hγ₀], ?_⟩
-      refine (((hasLeftTrivializedDerivOn_iff_of_isOpen isOpen_Ioo).2 hγ).const_mul g₀).mono ?_
-      exact Ioo_subset_Ioo (by simp; linarith) (by simp; linarith)
-    | succ k ih =>
-      intro hk
-      have hk0 : (0 : ℝ) ≤ k * δ := by positivity
-      have hr : ((k + 1 : ℕ) : ℝ) * δ = k * δ + δ := by push_cast; ring
-      rw [hr] at hk
-      obtain ⟨g, hg₀, hg⟩ := ih (by linarith)
-      have hr' : ((k : ℝ) + 1) * δ = k * δ + δ := by ring
-      rw [hr'] at hg
-      -- extend forwards through `k * δ`, then backwards through `-(k * δ)`
-      obtain ⟨g₁, hg₁, hg₁'⟩ := hext _ _ g hg (k * δ) ⟨by linarith, by linarith⟩
-        ⟨by linarith, by linarith⟩
-      have hg₁'' : HasLeftTrivializedDerivOn g₁ ξ (Ioo (-(k * δ + δ)) (k * δ + 2 * δ)) := by
-        refine hg₁'.mono fun t ht ↦ ?_
-        rcases lt_or_ge t (k * δ + δ) with h | h
-        · exact Or.inl ⟨ht.1, h⟩
-        · exact Or.inr ⟨by linarith, by linarith [ht.2]⟩
-      obtain ⟨g₂, hg₂, hg₂'⟩ := hext _ _ g₁ hg₁'' (-(k * δ)) ⟨by linarith, by linarith⟩
-        ⟨by linarith, by linarith⟩
-      refine ⟨g₂, ?_, hg₂'.mono ?_⟩
-      · rw [hg₂ ⟨by linarith, by linarith⟩, hg₁ ⟨by linarith, by linarith⟩, hg₀]
-      · rw [show (((k + 1 : ℕ) : ℝ) + 1) * δ = k * δ + 2 * δ by push_cast; ring]
-        intro t ht
-        rcases le_or_gt t (-(k * δ + δ)) with h | h
-        · exact Or.inr ⟨by linarith [ht.1], by linarith⟩
-        · exact Or.inl ⟨h, ht.2⟩
-  obtain ⟨g, hg₀, hg⟩ := hstep ⌊T / δ⌋₊ ((le_div_iff₀ hδ).1 (Nat.floor_le (by positivity)))
-  have hTk : T < (⌊T / δ⌋₊ + 1) * δ := (div_lt_iff₀ hδ).1 (Nat.lt_floor_add_one _)
-  exact ⟨g, hg₀, hg.mono (Ioo_subset_Ioo (by linarith) hTk.le)⟩
+    exists_pos_forall_mem_Icc_exists_hasMFDerivAt_mfderiv_inv_mul_eq hn hξ (t - 1) (t + 1)
+  refine ⟨min 1 (ε / 2), by positivity, fun t' ht' x ↦ ?_⟩
+  have h1 := min_le_left 1 (ε / 2)
+  have h2 := min_le_right 1 (ε / 2)
+  obtain ⟨γ, hγ₀, hγ⟩ := hloc t' ⟨by linarith [ht'.1], by linarith [ht'.2]⟩
+  refine ⟨fun s ↦ x * γ s, by simp [hγ₀], ?_⟩
+  refine (((hasLeftTrivializedDerivOn_iff_of_isOpen isOpen_Ioo).2 hγ).const_mul x).mono ?_
+  exact Ioo_subset_Ioo (by linarith [ht'.2]) (by linarith [ht'.1])
 
 /-- **Existence.** For a continuous curve `ξ` in the Lie algebra of a Lie group of class `C²`
 modelled on a complete space with a boundaryless model, and `g₀ : G`, some curve `g : ℝ → G`
@@ -140,24 +91,33 @@ theorem exists_hasLeftTrivializedDerivOn_univ [CompleteSpace E] [I.Boundaryless]
     [LieGroup I n G] (hn : 2 ≤ n) (hξ : Continuous ξ) (g₀ : G) :
     ∃ g : ℝ → G, g 0 = g₀ ∧ HasLeftTrivializedDerivOn g ξ univ := by
   have : LieGroup I 1 G := LieGroup.of_le (le_trans (by norm_num) hn)
-  choose γ hγ₀ hγ using exists_hasLeftTrivializedDerivOn_Ioo hn hξ g₀
-  -- the curve `t ↦ γ (|t| + 1) t` agrees with each `γ a` on `(-a, a)`
-  have heq (a : ℝ) : EqOn (fun t ↦ γ (|t| + 1) t) (γ a) (Ioo (-a) a) := by
-    intro t ht
-    have hm : t ∈ Ioo (-min (|t| + 1) a) (min (|t| + 1) a) := by
-      rw [mem_Ioo, ← abs_lt, lt_min_iff]
-      exact ⟨lt_add_one _, abs_lt.mpr ht⟩
-    have h0 : (0 : ℝ) ∈ Ioo (-min (|t| + 1) a) (min (|t| + 1) a) := by
-      rw [mem_Ioo, ← abs_lt, abs_zero]
-      exact (abs_nonneg t).trans_lt (abs_lt.mpr hm)
-    exact ((hγ _).mono (Ioo_subset_Ioo (by simp) (min_le_left _ _))).eqOn
-      ((hγ a).mono (Ioo_subset_Ioo (by simp) (min_le_right _ _))) isPreconnected_Ioo h0
-      (by rw [hγ₀, hγ₀]) hm
-  refine ⟨fun t ↦ γ (|t| + 1) t, hγ₀ _, hasLeftTrivializedDerivOn_univ_iff.2 fun t ↦ ?_⟩
-  have ht : t ∈ Ioo (-(|t| + 1)) (|t| + 1) := by
-    rw [mem_Ioo, ← abs_lt]
-    exact lt_add_one _
-  exact (hasLeftTrivializedDerivOn_iff_of_isOpen isOpen_Ioo).1 ((hγ _).congr (heq _)) t ht
+  -- The property glued: `g` has left-trivialized derivative `ξ` on a neighbourhood of `r`.
+  let p : ℝ → (ℝ → G) → Prop := fun r g ↦ ∃ U ∈ 𝓝 r, HasLeftTrivializedDerivOn g ξ U
+  -- On an open set, having the property at each point is having the derivative on the set.
+  have hpOn {s : Set ℝ} (hs : IsOpen s) {g : ℝ → G} (hg : ∀ r ∈ s, p r g) :
+      HasLeftTrivializedDerivOn g ξ s := by
+    refine (hasLeftTrivializedDerivOn_iff_of_isOpen hs).2 fun r hr ↦ ?_
+    obtain ⟨U, hU, hgU⟩ := hg r hr
+    exact (hasLeftTrivializedDerivOn_iff_of_isOpen isOpen_interior).1
+      (hgU.mono interior_subset) r (mem_interior_iff_mem_nhds.2 hU)
+  have hp (r : ℝ) (f g : ℝ → G) (hfg : ∀ᶠ s in 𝓝 r, f s = g s) (hf : p r f) : p r g := by
+    obtain ⟨U, hU, hfU⟩ := hf
+    exact ⟨U ∩ {s | f s = g s}, inter_mem hU hfg,
+      (hfU.mono inter_subset_left).congr fun s hs ↦ hs.2.symm⟩
+  have hex (t : ℝ) : ∃ U ∈ 𝓝 t, ∀ t' ∈ U, ∀ g : ℝ → G, p t' g →
+      ∃ f : ℝ → G, f t' = g t' ∧ ∀ r ∈ U, p r f := by
+    obtain ⟨δ, hδ, h⟩ := exists_pos_forall_mem_Ioo_exists_hasLeftTrivializedDerivOn hn hξ t
+    refine ⟨Ioo (t - δ) (t + δ), Ioo_mem_nhds (by linarith) (by linarith), fun t' ht' g _ ↦ ?_⟩
+    obtain ⟨f, hft', hf⟩ := h t' ht' (g t')
+    exact ⟨f, hft', fun r hr ↦ ⟨_, isOpen_Ioo.mem_nhds hr, hf⟩⟩
+  have huniq (a b : ℝ) (f g : ℝ → G) (hf : ∀ r ∈ Ioo a b, p r f) (hg : ∀ r ∈ Ioo a b, p r g)
+      (t : ℝ) (ht : t ∈ Ioo a b) (hfg : f t = g t) : ∀ r ∈ Ioo a b, f r = g r :=
+    (hpOn isOpen_Ioo hf).eqOn (hpOn isOpen_Ioo hg) isPreconnected_Ioo ht hfg
+  obtain ⟨δ, hδ, h⟩ := exists_pos_forall_mem_Ioo_exists_hasLeftTrivializedDerivOn hn hξ 0
+  obtain ⟨f₀, hf₀, hf₀δ⟩ := h 0 ⟨by linarith, by linarith⟩ g₀
+  obtain ⟨g, hg₀, hg⟩ := exists_forall_of_locally_exists_of_unique hp hex huniq
+    (⟨Ioo (0 - δ) (0 + δ), Ioo_mem_nhds (by linarith) (by linarith), hf₀δ⟩ : p 0 f₀)
+  exact ⟨g, hg₀.trans hf₀, hpOn isOpen_univ fun r _ ↦ hg r⟩
 
 /-- **Existence and uniqueness.** For a continuous curve `ξ` in the Lie algebra of a Lie group of
 class `C²` modelled on a complete space with a boundaryless model, and `g₀ : G`, exactly one curve
