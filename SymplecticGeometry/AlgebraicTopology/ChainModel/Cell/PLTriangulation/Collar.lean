@@ -10,7 +10,6 @@ public import SymplecticGeometry.Topology.PL.Triangulation.Prod
 public import SymplecticGeometry.Topology.PL.Triangulation.Simplicial
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Restrict
 import TauCeti.Analysis.Convex.SimplicialComplex.Relative
-import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision.Map
 
 /-!
 # Collars are simplicial on a subdivision, and split the cell
@@ -66,14 +65,13 @@ the collar along level `1`.
 
 A subdivision `N` of the subcomplex of `c(P)` on level `1`, such as the one just obtained, is
 pulled back along the collar to a subdivision of the subcomplex of `P` on level `1`
-(`SymplecticGeometry.PLCell.BoundaryCollar.isSubdivision_map_invFunOn`). The inverse of `F` on
-the polyhedron of `P` is affine on each closed simplex of `N`
-(`Geometry.SimplicialComplex.IsSubdivision.simplexwise_affine_invFunOn_of_le_map`); Tau Ceti's
-`Geometry.SimplicialComplex.IsSubdivision.map` carries the subdivision through it, and
-`Geometry.SimplicialComplex.map_map_of_leftInvOn` shows that `F` carries the pullback back onto
-`N`. These are the steps of the proof of Tau Ceti's
-`Geometry.SimplicialComplex.IsSubdivision.existsUnique_isSubdivision_map_eq`, taken here for a
-subdivision of a subcomplex of the image and with the inverse of `F` on all of `P`.
+(`SymplecticGeometry.PLCell.BoundaryCollar.isSubdivision_map_invFunOn`). Level `1` of the
+product lies in the polyhedron of `P`, and `F` carries it onto the coordinates of
+`c(∂X × {1})` (`SymplecticGeometry.PLCell.BoundaryCollar.coord_image_range_apply_single_one`),
+so `Geometry.SimplicialComplex.IsSubdivision.isSubdivision_map_invFunOn_restrictConvexHull`,
+which follows the steps of the proof of Tau Ceti's
+`Geometry.SimplicialComplex.IsSubdivision.existsUnique_isSubdivision_map_eq`, gives the pullback;
+`Geometry.SimplicialComplex.map_map_of_leftInvOn` shows that `F` carries it back onto `N`.
 
 ## Main results
 
@@ -82,6 +80,9 @@ subdivision of a subcomplex of the image and with the inverse of `F` on all of `
 * `SymplecticGeometry.PLCell.BoundaryCollar.exists_isSubdivision_map_space_eq`: a collar is
   affine on the simplices of a finite subdivision `P` of that product, with image complex `c(P)`
   on the coordinates of `range c`.
+* `SymplecticGeometry.PLCell.BoundaryCollar.coord_image_range_apply_single_one`: a map that
+  agrees with the collar on coordinate vectors carries the coordinate vectors of level `1` of the
+  product onto those of level `1` of the collar.
 * `SymplecticGeometry.PLCell.BoundaryCollar.restrictConvexHull_map_range_apply_single_one`: the
   subcomplex of `c(P)` on level `1` is the image of the subcomplex of `P` on level `1`.
 * `SymplecticGeometry.PLCell.BoundaryCollar.space_restrictConvexHull_map_range_apply_single_one`:
@@ -155,6 +156,23 @@ theorem exists_isSubdivision_map_space_eq (c : X.BoundaryCollar) (T : X.Boundary
   · rw [hPc, ← range_comp]
     exact congrArg range (funext fun p => (X.triangulation.coord_apply (c p)).symm)
 
+/-- A map `F` that sends the coordinate vector of each point `p` of the product of
+`T.triangulation` with the standard `1`-simplex to that of `c p` carries the coordinate vectors
+of the points `(x, single 1)` onto those of the points of `c(∂X × {1})`. -/
+theorem coord_image_range_apply_single_one (c : X.BoundaryCollar)
+    (T : X.BoundaryPLTriangulation)
+    {F : ((T.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).ι → ℝ) →
+      (X.triangulation.ι → ℝ)}
+    (hFc : ∀ p, F ((T.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).coord p) =
+      X.triangulation.coord (c p)) :
+    (X.triangulation.coord '' range fun x => c (x, Convexity.StdSimplex.single 1)) =
+      F '' range fun x =>
+        (((T.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).e.symm
+          (x, Convexity.StdSimplex.single 1)).val : _ → ℝ) := by
+  rw [← range_comp, ← range_comp]
+  exact congrArg range (funext fun x => by
+    rw [Function.comp_apply, Function.comp_apply, ← hFc, OrderedTriangulation.coord_apply])
+
 /-- **Level `1` of the collar is the image of level `1` of the product.** Let `P` and `F` be as
 in `exists_isSubdivision_map_space_eq`. The simplices of the image complex `c(P) = P.map F` whose
 closed simplices lie in the set of coordinate vectors of the points of `c(∂X × {1})` are the
@@ -190,14 +208,7 @@ theorem restrictConvexHull_map_range_apply_single_one (c : X.BoundaryCollar)
     rw [hP.space_eq, ← OrderedTriangulation.range_coord]
     exact fun _ ⟨x, hx⟩ => ⟨_, (OrderedTriangulation.coord_apply _ _).trans hx⟩
   -- `F` carries it onto the coordinates of `c(∂X × {1})`.
-  have hB : (X.triangulation.coord '' range fun x => c (x, Convexity.StdSimplex.single 1)) =
-      F '' range fun x =>
-        (((T.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).e.symm
-          (x, Convexity.StdSimplex.single 1)).val : _ → ℝ) := by
-    rw [← range_comp, ← range_comp]
-    exact congrArg range (funext fun x => by
-      rw [Function.comp_apply, Function.comp_apply, ← hFc, OrderedTriangulation.coord_apply])
-  rw [hB]
+  rw [c.coord_image_range_apply_single_one T hFc]
   exact Geometry.SimplicialComplex.restrictConvexHull_map F (by rwa [union_eq_left.2 hLP]) haff
 
 /-- **Level `1` of the collar is a subcomplex of the image complex.** Let `P` and `F` be as in
@@ -228,9 +239,7 @@ theorem space_restrictConvexHull_map_range_apply_single_one (c : X.BoundaryColla
     hP.space_eq
   -- `c(P)` restricted to level `1` is the image of this subcomplex, so its space is level `1`.
   rw [c.restrictConvexHull_map_range_apply_single_one T hF haff hP hFc,
-    Geometry.SimplicialComplex.space_map, hL, ← range_comp, ← range_comp]
-  exact congrArg range (funext fun x => by
-    rw [Function.comp_apply, Function.comp_apply, ← hFc, OrderedTriangulation.coord_apply])
+    Geometry.SimplicialComplex.space_map, hL, c.coord_image_range_apply_single_one T hFc]
 
 /-- **The collar and the rest of the cell as subcomplexes.** Let `P` and `F` be as in
 `exists_isSubdivision_map_space_eq`, with `P` finite. There is a finite subdivision `L` of the
@@ -400,41 +409,40 @@ theorem isSubdivision_map_invFunOn (c : X.BoundaryCollar)
     {N : Geometry.SimplicialComplex ℝ (X.triangulation.ι → ℝ)}
     (hN : N.IsSubdivision ((P.map F hF haff).restrictConvexHull
       (X.triangulation.coord '' range fun x => c (x, Convexity.StdSimplex.single 1)))) :
-    ((N.map (Function.invFunOn F P.space) (hN.injOn_invFunOn_of_le_map restrictConvexHull_le)
+    ((N.map (Function.invFunOn F P.space)
+        ((Function.invFunOn_injOn_image F P.space).mono (hN.space_eq.trans_subset
+          ((space_mono restrictConvexHull_le).trans (space_map ..).subset)))
         (hN.simplexwise_affine_invFunOn_of_le_map restrictConvexHull_le)).faces.Finite ↔
       N.faces.Finite) ∧
-    (N.map (Function.invFunOn F P.space) (hN.injOn_invFunOn_of_le_map restrictConvexHull_le)
+    (N.map (Function.invFunOn F P.space)
+        ((Function.invFunOn_injOn_image F P.space).mono (hN.space_eq.trans_subset
+          ((space_mono restrictConvexHull_le).trans (space_map ..).subset)))
         (hN.simplexwise_affine_invFunOn_of_le_map restrictConvexHull_le)).IsSubdivision
       (P.restrictConvexHull (range fun x =>
         (((T.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).e.symm
           (x, Convexity.StdSimplex.single 1)).val : _ → ℝ))) ∧
-    (N.map (Function.invFunOn F P.space) (hN.injOn_invFunOn_of_le_map restrictConvexHull_le)
+    (N.map (Function.invFunOn F P.space)
+        ((Function.invFunOn_injOn_image F P.space).mono (hN.space_eq.trans_subset
+          ((space_mono restrictConvexHull_le).trans (space_map ..).subset)))
         (hN.simplexwise_affine_invFunOn_of_le_map restrictConvexHull_le)).map F
       (by
         rw [space_map]
-        exact (hN.leftInvOn_invFunOn_of_le_map restrictConvexHull_le).rightInvOn_image.injOn)
-      (simplexwise_affine_of_leftInvOn (hN.leftInvOn_invFunOn_of_le_map restrictConvexHull_le)) =
+        exact ((surjOn_image F P.space).rightInvOn_invFunOn.mono (hN.space_eq.trans_subset
+          ((space_mono restrictConvexHull_le).trans (space_map ..).subset))).rightInvOn_image.injOn)
+      (simplexwise_affine_of_leftInvOn ((surjOn_image F P.space).rightInvOn_invFunOn.mono
+        (hN.space_eq.trans_subset
+          ((space_mono restrictConvexHull_le).trans (space_map ..).subset)))) =
       N := by
   refine ⟨finite_faces_map_iff, ?_,
-    map_map_of_leftInvOn (hN.leftInvOn_invFunOn_of_le_map restrictConvexHull_le)⟩
-  -- `G` pulls the restriction of `c(P)` to level `1` back to that of `P`.
-  have hK : ∀ (L : Geometry.SimplicialComplex ℝ (X.triangulation.ι → ℝ))
-      (_ : L = (P.map F hF haff).restrictConvexHull
-        (X.triangulation.coord '' range fun x => c (x, Convexity.StdSimplex.single 1)))
-      hL haffL, L.map (Function.invFunOn F P.space) hL haffL =
-        P.restrictConvexHull (range fun x =>
-          (((T.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).e.symm
-            (x, Convexity.StdSimplex.single 1)).val : _ → ℝ)) := by
-    rintro _ rfl hL haffL
-    simp_rw [c.restrictConvexHull_map_range_apply_single_one T hF haff hP hFc]
-    exact map_map_of_leftInvOn (hF.leftInvOn_invFunOn.mono
-      (space_restrictConvexHull_subset.trans inter_subset_left))
-  -- Images of subdivisions under `G` are subdivisions.
-  have hM := hN.map (f := Function.invFunOn F P.space)
-    (hf := injOn_invFunOn_space_map.mono (space_mono restrictConvexHull_le))
-    (haff := fun t ht => simplexwise_affine_of_leftInvOn hF.leftInvOn_invFunOn t
-      (mem_restrictConvexHull_faces.1 ht).1)
-  rwa [hK _ rfl] at hM
+    map_map_of_leftInvOn ((surjOn_image F P.space).rightInvOn_invFunOn.mono
+      (hN.space_eq.trans_subset ((space_mono restrictConvexHull_le).trans (space_map ..).subset)))⟩
+  -- Level `1` of the product lies in the polyhedron of `P`, and `F` carries it onto the
+  -- coordinates of `c(∂X × {1})`, so the general pullback applies.
+  have hA := T.triangulation.space_restrictConvexHull_range_prod_stdSimplex_e_symm_single_one
+    hP.space_eq
+  rw [c.coord_image_range_apply_single_one T hFc] at hN
+  exact hN.isSubdivision_map_invFunOn_restrictConvexHull
+    (hA ▸ space_restrictConvexHull_subset.trans inter_subset_left)
 
 end BoundaryCollar
 

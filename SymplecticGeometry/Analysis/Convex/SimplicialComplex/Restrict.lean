@@ -17,6 +17,7 @@ import TauCeti.Analysis.Convex.SimplicialComplex.Arrangement
 import TauCeti.Analysis.Convex.SimplicialComplex.Basic
 import TauCeti.Analysis.Convex.SimplicialComplex.Carrier
 import TauCeti.Analysis.Convex.SimplicialComplex.Relative
+import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision.Map
 
 /-!
 # Restrictions of geometric simplicial complexes to subcomplexes and images
@@ -31,13 +32,14 @@ Mathlib and Tau Ceti do not state.
 * `Geometry.SimplicialComplex.restrictConvexHull_map`: the image of a complex under a map that is
   affine on each closed simplex and injective on its underlying space and on a set `B`,
   restricted to the image of `B`, is the image of the restriction to `B`.
-* `Geometry.SimplicialComplex.IsSubdivision.injOn_invFunOn_of_le_map`,
-  `Geometry.SimplicialComplex.IsSubdivision.simplexwise_affine_invFunOn_of_le_map` and
-  `Geometry.SimplicialComplex.IsSubdivision.leftInvOn_invFunOn_of_le_map`: for a subdivision `N`
-  of a subcomplex of the image of `K` under a map `f` that is injective on `|K|` and affine on
-  each closed simplex, the inverse of `f` on `|K|` is injective on `|N|` and affine on each
-  closed simplex of `N`, and `f` undoes it on `|N|`. They are steps of the proof of Tau Ceti's
-  `Geometry.SimplicialComplex.IsSubdivision.existsUnique_isSubdivision_map_eq`, for a
+* `Geometry.SimplicialComplex.IsSubdivision.simplexwise_affine_invFunOn_of_le_map`: for a
+  subdivision `N` of a subcomplex of the image of `K` under a map `f` that is injective on `|K|`
+  and affine on each closed simplex, the inverse of `f` on `|K|` is affine on each closed simplex
+  of `N`.
+* `Geometry.SimplicialComplex.IsSubdivision.isSubdivision_map_invFunOn_restrictConvexHull`: for
+  `A ⊆ |K|`, the inverse of `f` on `|K|` carries a subdivision of the image of `K` restricted to
+  `f '' A` to a subdivision of `K` restricted to `A`. These two follow the steps of the proof of
+  Tau Ceti's `Geometry.SimplicialComplex.IsSubdivision.existsUnique_isSubdivision_map_eq`, for a
   subdivision of a subcomplex of the image rather than of the image itself.
 * `Geometry.SimplicialComplex.restrictConvexHull_space_of_le`: restricting a complex to the
   underlying space of a subcomplex gives that subcomplex back.
@@ -135,13 +137,6 @@ variable {f : E → F} {hf : InjOn f K.space}
   {L N : SimplicialComplex 𝕜 F}
 
 /-- Let `N` subdivide a subcomplex `L` of the image of `K` under a map `f` that is injective on
-`|K|` and affine on each closed simplex of `K`. The inverse of `f` on `|K|` is injective on
-`|N|`. -/
-theorem IsSubdivision.injOn_invFunOn_of_le_map (hN : N.IsSubdivision L)
-    (hL : L ≤ K.map f hf haff) : InjOn (Function.invFunOn f K.space) N.space :=
-  injOn_invFunOn_space_map.mono (hN.space_eq.le.trans (space_mono hL))
-
-/-- Let `N` subdivide a subcomplex `L` of the image of `K` under a map `f` that is injective on
 `|K|` and affine on each closed simplex of `K`. The inverse of `f` on `|K|` agrees with an affine
 map on each closed simplex of `N`. -/
 theorem IsSubdivision.simplexwise_affine_invFunOn_of_le_map (hN : N.IsSubdivision L)
@@ -151,13 +146,34 @@ theorem IsSubdivision.simplexwise_affine_invFunOn_of_le_map (hN : N.IsSubdivisio
   simplexwise_affine_of_convexHull_subset hN.exists_convexHull_subset fun t ht =>
     simplexwise_affine_of_leftInvOn hf.leftInvOn_invFunOn t (hL ht)
 
-/-- Let `N` subdivide a subcomplex `L` of the image of `K` under a map `f` that is injective on
-`|K|` and affine on each closed simplex of `K`. Then `f` undoes its inverse on `|K|` at every
-point of `|N|`. -/
-theorem IsSubdivision.leftInvOn_invFunOn_of_le_map (hN : N.IsSubdivision L)
-    (hL : L ≤ K.map f hf haff) : LeftInvOn f (Function.invFunOn f K.space) N.space :=
-  (surjOn_image f K.space).rightInvOn_invFunOn.mono
-    (hN.space_eq.le.trans ((space_mono hL).trans (space_map ..).le))
+/-- Let `f` be injective on `|K|` and affine on each closed simplex of `K`, let `A ⊆ |K|`, and let
+`N` subdivide the simplices of the image of `K` under `f` whose closed simplices lie in `f '' A`.
+The inverse of `f` on `|K|` carries `N` to a subdivision of the simplices of `K` whose closed
+simplices lie in `A`. -/
+theorem IsSubdivision.isSubdivision_map_invFunOn_restrictConvexHull {A : Set E}
+    (hA : A ⊆ K.space) (hN : N.IsSubdivision ((K.map f hf haff).restrictConvexHull (f '' A))) :
+    (N.map (Function.invFunOn f K.space)
+      ((Function.invFunOn_injOn_image f K.space).mono (hN.space_eq.trans_subset
+        ((space_mono restrictConvexHull_le).trans (space_map ..).subset)))
+      (hN.simplexwise_affine_invFunOn_of_le_map restrictConvexHull_le)).IsSubdivision
+      (K.restrictConvexHull A) := by
+  -- The inverse of `f` carries the restriction of the image to `f '' A` back to that of `K`.
+  -- It is stated for every complex equal to that restriction, so that `simp_rw` can rewrite
+  -- the restriction while the proofs that mention it stay abstract.
+  have hK : ∀ (L : SimplicialComplex 𝕜 F)
+      (_ : L = (K.map f hf haff).restrictConvexHull (f '' A)) hL haffL,
+      L.map (Function.invFunOn f K.space) hL haffL = K.restrictConvexHull A := by
+    rintro _ rfl hL haffL
+    simp_rw [restrictConvexHull_map f (by rwa [union_eq_left.2 hA]) haff]
+    exact map_map_of_leftInvOn (hf.leftInvOn_invFunOn.mono
+      (space_restrictConvexHull_subset.trans inter_subset_left))
+  -- Images of subdivisions under the inverse of `f` are subdivisions.
+  have hM := hN.map (f := Function.invFunOn f K.space)
+    (hf := (Function.invFunOn_injOn_image f K.space).mono
+      ((space_mono restrictConvexHull_le).trans (space_map ..).subset))
+    (haff := fun t ht => simplexwise_affine_of_leftInvOn hf.leftInvOn_invFunOn t
+      (mem_restrictConvexHull_faces.1 ht).1)
+  rwa [hK _ rfl] at hM
 
 end Map
 
