@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.ChildLevel
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeLevel
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree.Neck
 
 /-!
@@ -50,7 +50,7 @@ as in the proof of
 values `u_{χ k} (y_{χ k})` converge to the limits of the components. The descent through the
 levels and the limits in the necks are
 `TauCeti.SmoothTwoForm.BubbleTreeSpheres.exists_strictMono_level_and_eq_sphere`
-(`ChildLevel.lean`), stated for any attached balanced tree with convergent roots, which
+(`BubbleTreeLevel.lean`), stated for any attached balanced tree with convergent roots, which
 `ChildNeck.lean` uses too. It takes the limits in the necks along every subsequence: in the
 necks, the values tend to the sphere above, by
 `Trajectory.exists_pos_forall_tendsto_nhdsNE_and_tendsto_sphere_cylinderMap`

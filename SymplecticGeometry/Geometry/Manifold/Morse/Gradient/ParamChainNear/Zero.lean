@@ -139,7 +139,7 @@ theorem IsGluingTower.eventually_exists_mem_boxPieces_zero
       hb hisol j he ho hc,
     IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_mem_stableSet hb hisol j he
       hc.2,
-    IsGluingTower.eventually_brokenTrajectoryLevelPoint_exit_mem_unstableSet hb hisol j he ho
+    IsGluingTower.eventually_brokenTrajectoryLevelPoint_exit_mem_unstableSet hb hisol j ho
       hc.1,
     hlim.eventually hexit] with u hiff hentr hexit' hread₀ hTu
   have hcu := hiff.1 hTu

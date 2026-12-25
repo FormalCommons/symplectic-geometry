@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainAlong
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBase
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BoxZero.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Piece
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
@@ -31,8 +32,9 @@ the piece of box `0` of `P (0, s, v₀)`
 The proof: the first point and the entrance point of `P (0, s, v₀)` lie at levels at
 least `f p`, so the conditions on them are met by the chain with box parameter `0` that enters
 box `0` at `(D.B 0).read (y₀, 0)`. Its exit point is the point of `u` on the level of the exit
-point of `P (0, s, v₀)`, which lies in the unstable set of `D.c 1`, moved along its orbit to a
-point that box `0` reads on its unstable factor
+point of `P (0, s, v₀)`, which lies in the unstable set of `D.c 1`
+(`BoxChainData.IsGluingTower.eventually_brokenTrajectoryLevelPoint_exit_mem_unstableSet`), moved
+along its orbit to a point that box `0` reads on its unstable factor
 (`BoxChainData.eventually_exists_read_zero_eq_negGradientFlow_mem`).
 
 ## Main results
@@ -138,15 +140,8 @@ theorem IsGluingTower.eventually_exists_read_zero_mem_orbit_exit_zero
       · exact Or.inr (Or.inl h)
     have htend :=
       IsGluingTower.tendsto_brokenTrajectoryLevelPoint_chainLevelPoints hb hisol hz hoI
-    have hunst := eventually_brokenTrajectoryLevelPoint_negGradientFlow_mem_unstableSet g hf hisol
-      hb.dense hb.mem_brokenTrajectorySpace hcrit hoI hoc fun q' hq'c hq' hfq' ↦ by
-        obtain ⟨j, hj, rfl⟩ :=
-          IsGluingTower.exists_eq_c_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq hb hq'c
-            ⟨hqo.trans_le hfq'.1, hfq'.2⟩ hq'
-        rcases Nat.eq_zero_or_pos j with rfl | hj0
-        · exact lt_irrefl _ hfq'.2
-        · exact (hb.c_lt_exit_zero hj hj0).not_ge hfq'.1
-    filter_upwards [hunst, htend.eventually hexit] with u hu hR
+    filter_upwards [IsGluingTower.eventually_brokenTrajectoryLevelPoint_exit_mem_unstableSet hb
+        hisol 0 hqo.le hoc, htend.eventually hexit] with u hu hR
     obtain ⟨t, w, hw, hweq, hwV⟩ := hR (hu (hL u))
     exact ⟨w, hw, hwV, hweq ▸ Flow.isInvariant_unstableSet _ _ t (hu (hL u)),
       fun _ ↦ hweq ▸ (Flow.mem_orbit_iff _).2 ⟨t, rfl⟩⟩
