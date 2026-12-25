@@ -11,7 +11,6 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.MapEquiv
 public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
 public import TauCeti.AlgebraicTopology.SimplicialComplex.ChainComplex
 public import TauCeti.AlgebraicTopology.SimplicialComplex.OrderComplex
-import Mathlib.CategoryTheory.Monoidal.Preadditive
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 import TauCeti.Data.Finset.Sort
 
@@ -28,14 +27,16 @@ The nerve of `S` is Tau Ceti's order complex `TauCeti.AbstractSimplicialComplex.
 Ordered simplicial chains need a linear order on the vertices, and flags are finite sets of
 `LinearExtension S`, so the order complex is relabelled along `TauCeti.linearExtensionEquiv` with
 `AbstractSimplicialComplex.mapEquiv`; this is `TauCeti.IntervalDiagram.flagOrderComplex S`. Its
-faces are exactly the flags (`TauCeti.IntervalDiagram.mem_flagOrderComplex_iff`), and on a flag the
-order of `LinearExtension S` is that of `S` (`TauCeti.IntervalDiagram.IsFlag.le_iff`), so the
-`k`-th vertex of a flag is the same in both complexes and so is the sign `(-1) ^ k` of its
-deletion.
+faces are exactly the flags (`TauCeti.IntervalDiagram.mem_flagOrderComplex_iff`). Both complexes
+list the vertices of a flag in the order of `LinearExtension S`, which on a flag is that of `S`
+(`TauCeti.IntervalDiagram.IsFlag.le_iff`), so the deletion of the `k`-th vertex has the sign
+`(-1) ^ k` in both (`TauCeti.IntervalDiagram.flagComplex_d_constFlagComplexXHom`).
 
 Tau Ceti's ordered simplicial chain complex `TauCeti.orderedSimplicialChainComplex` has
 coefficients in the ring `R`; the chains with coefficients in `G` are its image under the functor
-`- ⊗[R] G`, applied in each degree (`CategoryTheory.Functor.mapHomologicalComplex`).
+`- ⊗[R] G`, applied in each degree (`CategoryTheory.Functor.mapHomologicalComplex`). Mathlib's
+tensor product of modules is a monoidal structure on `ModuleCat.{u} R` only for `R : Type u`, so
+`S`, `R` and `G` live in one universe.
 
 ## Main definitions
 
@@ -237,6 +238,8 @@ def tensorOrderedChainXIso (p : ℕ) :
         (orderedSimplicialChainComplex (flagOrderComplex S) R)).X p :=
   (tensorRight G).mapIso (eqToIso (orderedSimplicialChainComplex_X R p).symm)
 
+/-- Under `tensorOrderedChainXIso`, the differential of Tau Ceti's ordered simplicial chain complex
+tensored with `G` is the ordered simplicial boundary tensored with `G`. -/
 lemma tensorOrderedChainXIso_hom_d (p : ℕ) :
     (tensorOrderedChainXIso S R G (p + 1)).hom ≫
         (((tensorRight G).mapHomologicalComplex _).obj
@@ -246,10 +249,9 @@ lemma tensorOrderedChainXIso_hom_d (p : ℕ) :
   simp only [tensorOrderedChainXIso, Functor.mapIso_hom, eqToIso.hom,
     Functor.mapHomologicalComplex_obj_d, orderedSimplicialChainComplex_d, ← Functor.map_comp,
     eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  rw [Functor.map_comp, ← (ModuleCat.hom_ext (by
-    simp [ModuleCat.hom_whiskerRight]) :
-      ModuleCat.ofHom ((OrderedSimplicialChain.boundary R p).rTensor G) =
-        (tensorRight G).map (ModuleCat.ofHom (OrderedSimplicialChain.boundary R p)))]
+  rw [Functor.map_comp, ← (ModuleCat.hom_ext (by simp [ModuleCat.hom_whiskerRight]) :
+    ModuleCat.ofHom ((OrderedSimplicialChain.boundary R p).rTensor G) =
+      (tensorRight G).map (ModuleCat.ofHom (OrderedSimplicialChain.boundary R p)))]
 
 /-- The flag complex of the constant interval diagram with value `G` on a partially ordered set
 `S` is isomorphic to the ordered simplicial chain complex of the order complex of `S`, with
@@ -278,8 +280,7 @@ lemma flagComplexι_constFlagComplexIso_hom_f {p : ℕ} {s : Finset (LinearExten
       ModuleCat.ofHom (TensorProduct.mk R _ G (Finsupp.single (flagCell hs hp) (1 : R))) ≫
         (tensorOrderedChainXIso S R G p).hom := by
   simp only [constFlagComplexIso, HomologicalComplex.Hom.isoOfComponents_hom_f]
-  rw [Iso.trans_hom,
-    constFlagComplexXIso, flagComplexι_constFlagComplexXHom_assoc]
+  rw [Iso.trans_hom, constFlagComplexXIso, flagComplexι_constFlagComplexXHom_assoc]
 
 /-- In degree `p`, the inverse of `constFlagComplexIso` sends `r • c ⊗ₜ g`, for the cell `c` of a
 flag `s` with `p + 1` vertices, to `r • g` in the summand of `s`. -/
