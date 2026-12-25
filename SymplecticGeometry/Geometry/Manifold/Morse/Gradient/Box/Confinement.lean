@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
 import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import SymplecticGeometry.Analysis.ODE.ConeCondition
+import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Trapping
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import SymplecticGeometry.Topology.VectorBundle.Riemannian
@@ -164,8 +165,7 @@ theorem exists_pos_forall_mem_box_of_negGradientFlow_comp_symm_eq
     exact ⟨haq, h1, h2⟩
   -- Otherwise the orbit never meets `a`.
   have hne (s : ℝ) : φ s (q.symm z) ≠ a := fun h ↦ hz0 <| by
-    have hya : q.symm z = a := by
-      rw [← φ.map_neg_apply_map s (q.symm z), h, hφa]
+    have hya : q.symm z = a := Flow.eq_of_fixed_of_mem_orbit hφa ⟨s, h⟩
     rw [← q.right_inv hzt, hya, hqa]
   -- The piece of orbit stays in `U`.
   have hU' (s : ℝ) (hs : s ∈ Icc 0 t) : φ s (q.symm z) ∈ U :=
