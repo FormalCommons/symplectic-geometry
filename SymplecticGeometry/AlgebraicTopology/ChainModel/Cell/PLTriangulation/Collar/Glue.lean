@@ -284,12 +284,26 @@ def glueDataLevelZeroOrderIso :
 
 /-- The order isomorphism `glueDataLevelZeroOrderIso` sends `inl p` to the vertex that
 `prismLevelZeroOrderIso` gives for `p`. -/
+@[simp]
 theorem glueDataLevelZeroOrderIso_verticesMapOrderIso (p : (r.prismLevel 0).vertices) :
     c.glueDataLevelZeroOrderIso r hGN hGc hRf hRQ hRN
         ((r.prismLevel 0).verticesMapOrderIso
           (c.glueData r hGN hGc hRf hRQ hRN).strictMono_inl p) =
       r.prismLevelZeroOrderIso p :=
   (OrderIso.trans_apply _ _ _).trans (congrArg _ (OrderIso.symm_apply_apply _ p))
+
+/-- The inverse of `glueDataLevelZeroOrderIso` sends a vertex `v` of `T.triangulation` to the
+glued vertex `inl p`, for the vertex `p` of level `0` that `prismLevelZeroOrderIso` sends to
+`v`. -/
+@[simp]
+theorem coe_glueDataLevelZeroOrderIso_symm_apply (v : T.triangulation.ι) :
+    ((c.glueDataLevelZeroOrderIso r hGN hGc hRf hRQ hRN).symm v :
+        (c.glueData r hGN hGc hRf hRQ hRN).triangulation.ι) =
+      inl (r.prismLevelZeroOrderIso.symm v).val := by
+  simp only [glueDataLevelZeroOrderIso]
+  -- The vertices of the prism are those of the left triangulation of `glueData` only up to
+  -- unfolding `glueData`, so the lemma is applied by `exact` rather than `rw`.
+  exact PreAbstractSimplicialComplex.coe_verticesMapOrderIso_apply _ _ _
 
 /-- **The faces of level `0` of the glued triangulation are those of `T`.** The order isomorphism
 `glueDataLevelZeroOrderIso` carries the faces of `glueDataLevelZero`, as a complex on its own
@@ -327,7 +341,6 @@ theorem coe_ofVertexEquiv_glueDataLevelZeroOrderIso :
         (t := T.triangulation) (c.glueDataLevelZeroOrderIso r hGN hGc hRf hRQ hRN).toEquiv
         (c.map_glueDataLevelZeroOrderIso r hGN hGc hRf hRQ hRN)) = id := by
   set D := c.glueData r hGN hGc hRf hRQ hRN
-  set E := (r.prismLevel 0).verticesMapOrderIso D.strictMono_inl
   funext z
   -- The point `z` of the boundary is a point of level `0` of the moved prism.
   set a : range c := ⟨z, c.boundary_subset_range z.property⟩
@@ -343,23 +356,20 @@ theorem coe_ofVertexEquiv_glueDataLevelZeroOrderIso :
   refine T.triangulation.e.symm.injective (Subtype.ext ?_)
   rw [hz, PLHomeomorph.e_symm_ofVertexEquiv_apply_val,
     PLHomeomorph.e_symm_ofVertexEquiv_apply_val]
-  refine Finsupp.mapDomain_injective (f := fun v => (E (r.prismLevelZeroOrderIso.symm v) :
-    D.triangulation.ι)) (fun v w hvw => ?_) ?_
-  · exact r.prismLevelZeroOrderIso.symm.injective (E.injective (Subtype.ext hvw))
+  set F := c.glueDataLevelZeroOrderIso r hGN hGc hRf hRQ hRN
+  refine Finsupp.mapDomain_injective (f := fun v => (F.symm v : D.triangulation.ι))
+    (Subtype.val_injective.comp F.symm.injective) ?_
   rw [← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]
-  have h1 : (fun v => (E (r.prismLevelZeroOrderIso.symm v) : D.triangulation.ι)) ∘
-      (c.glueDataLevelZeroOrderIso r hGN hGc hRf hRQ hRN).toEquiv = Subtype.val := by
+  have h1 : (fun v => (F.symm v : D.triangulation.ι)) ∘ F.toEquiv = Subtype.val := by
     funext q
-    obtain ⟨p, rfl⟩ := E.surjective q
-    exact (congrArg (fun v => (E (r.prismLevelZeroOrderIso.symm v) : D.triangulation.ι))
-      (c.glueDataLevelZeroOrderIso_verticesMapOrderIso r hGN hGc hRf hRQ hRN p)).trans
-      (congrArg (fun q => (E q : D.triangulation.ι)) (r.prismLevelZeroOrderIso.symm_apply_apply p))
-  have h2 : (fun v => (E (r.prismLevelZeroOrderIso.symm v) : D.triangulation.ι)) ∘
-      r.prismLevelZeroOrderIso.toEquiv =
-        fun p : (r.prismLevel 0).vertices => (inl p.val : D.triangulation.ι) := by
+    simp
+  have h2 : (fun v => (F.symm v : D.triangulation.ι)) ∘ r.prismLevelZeroOrderIso.toEquiv =
+      fun p : (r.prismLevel 0).vertices => (inl p.val : D.triangulation.ι) := by
     funext p
-    rw [Function.comp_apply, RelIso.coe_fn_toEquiv, OrderIso.symm_apply_apply]
-    exact PreAbstractSimplicialComplex.coe_verticesMapOrderIso_apply _ _ p
+    rw [Function.comp_apply, coe_glueDataLevelZeroOrderIso_symm_apply, RelIso.coe_fn_toEquiv,
+      OrderIso.symm_apply_apply]
+    -- The two sides differ only in the implicit arguments of `inl`, through the local `D`.
+    rfl
   rw [h1, h2, D.triangulation.restrict_e_symm_val]
   refine (D.triangulation_e_symm_coe_left_val a).trans ?_
   refine (congrArg (Finsupp.mapDomain inl)

@@ -31,15 +31,16 @@ simplicial map of these complexes on vertices, and its realization restricts to 
 `SymplecticGeometry/AlgebraicTopology/SimplicialComplex/Realization/PolyhedronMap.lean`); the
 homeomorphisms carry the one to the other.
 
-The image of an abstract simplicial complex `K` on `ι` under an injective `f : ι → V` has the
-range of `f` as its vertices, so `f` is an equivalence
-`AbstractSimplicialComplex.equivVerticesMap` from `ι` onto them; relabelling `K` along it gives
-the image as a complex on its own vertices (`AbstractSimplicialComplex.mapEquiv_equivVerticesMap`).
-For a strictly monotone `f` from a linear order, this equivalence is an order isomorphism for the
-order that the vertices of the image inherit from `V`
-(`AbstractSimplicialComplex.orderIsoVerticesMap`). The same holds for a precomplex `P`, with the
-vertices of `P` in place of `ι` (`PreAbstractSimplicialComplex.verticesMapEquiv`,
-`PreAbstractSimplicialComplex.verticesMapOrderIso`).
+The image of a precomplex `P` on `ι` under an injective `f : ι → V` has the image under `f` of
+the vertices of `P` as its vertices, so `f` restricts to an equivalence
+`PreAbstractSimplicialComplex.verticesMapEquiv` between them; relabelling `P`, as a complex on
+its vertices, along it gives the image as a complex on its own vertices
+(`PreAbstractSimplicialComplex.map_verticesMapEquiv`). For a strictly monotone `f` from a linear
+order, this equivalence is an order isomorphism for the orders that both vertex sets inherit
+(`PreAbstractSimplicialComplex.verticesMapOrderIso`). Every element of `ι` is a vertex of an
+abstract simplicial complex `K` on `ι`, so for `K` these are maps from `ι` itself
+(`AbstractSimplicialComplex.equivVerticesMap`, `AbstractSimplicialComplex.orderIsoVerticesMap`,
+`AbstractSimplicialComplex.mapEquiv_equivVerticesMap`).
 
 ## Main definitions
 
@@ -222,96 +223,7 @@ theorem realizationHomeomorphPolyhedron_realizationMap_toComplexOnVerticesMap (h
 
 end Map
 
-end PreAbstractSimplicialComplex
-
-namespace AbstractSimplicialComplex
-
-/-! ### The image of a complex under an injective map, on its own vertices -/
-
-section EquivVerticesMap
-
-variable {ι V : Type*} [DecidableEq V] (K : AbstractSimplicialComplex ι) {f : ι → V}
-
-/-- The vertices of the image of a complex `K` on `ι` under `f` are the range of `f`, since every
-element of `ι` is a vertex of `K`. -/
-theorem vertices_map (f : ι → V) : (K.toPreAbstractSimplicialComplex.map f).vertices =
-    Set.range f := by
-  simp
-
-/-- For an injective `f : ι → V` and a complex `K` on `ι`, the map `f` as an equivalence from
-`ι` onto the vertices of the image `K.map f`. -/
-def equivVerticesMap (hf : Function.Injective f) :
-    ι ≃ (K.toPreAbstractSimplicialComplex.map f).vertices :=
-  (Equiv.ofInjective f hf).trans (Equiv.subtypeEquivRight fun _ ↦ by rw [K.vertices_map f])
-
-@[simp]
-theorem coe_equivVerticesMap_apply (hf : Function.Injective f) (v : ι) :
-    (K.equivVerticesMap hf v : V) = f v :=
-  (rfl)
-
-/-- Followed by the inclusion of the vertices of `K.map f`, `equivVerticesMap` is `f`. -/
-theorem val_comp_equivVerticesMap (hf : Function.Injective f) :
-    Subtype.val ∘ K.equivVerticesMap hf = f :=
-  funext (K.coe_equivVerticesMap_apply hf)
-
-/-- Relabelling `K` along `equivVerticesMap` gives the image `K.map f` as a complex on its own
-vertices. This is the form, on precomplexes, of the hypothesis of
-`OrderedTriangulation.PLHomeomorph.ofVertexEquiv`, up to `Equiv.coe_toEmbedding`. -/
-theorem map_equivVerticesMap (hf : Function.Injective f) :
-    K.toPreAbstractSimplicialComplex.map (K.equivVerticesMap hf) =
-      (K.toPreAbstractSimplicialComplex.map f).toComplexOnVertices.toPreAbstractSimplicialComplex
-    := by
-  classical
-  apply PreAbstractSimplicialComplex.map_injective Subtype.val_injective
-  dsimp only
-  rw [PreAbstractSimplicialComplex.map_map, val_comp_equivVerticesMap,
-    PreAbstractSimplicialComplex.map_val_toComplexOnVertices]
-
-/-- Relabelling `K` along `equivVerticesMap` gives the image `K.map f` as a complex on its own
-vertices. -/
-theorem mapEquiv_equivVerticesMap [DecidableEq (K.toPreAbstractSimplicialComplex.map f).vertices]
-    (hf : Function.Injective f) :
-    K.mapEquiv (K.equivVerticesMap hf) =
-      (K.toPreAbstractSimplicialComplex.map f).toComplexOnVertices :=
-  toPreAbstractSimplicialComplex_injective <| by
-    rw [toPreAbstractSimplicialComplex_mapEquiv]
-    convert K.map_equivVerticesMap hf
-
-variable [LinearOrder ι] [Preorder V]
-
-/-- For a strictly monotone `f : ι → V` from a linear order and a complex `K` on `ι`, the
-equivalence `equivVerticesMap` from `ι` onto the vertices of the image `K.map f`, as an order
-isomorphism for the order that these vertices inherit from `V`. -/
-def orderIsoVerticesMap (hf : StrictMono f) :
-    ι ≃o (K.toPreAbstractSimplicialComplex.map f).vertices where
-  toEquiv := K.equivVerticesMap hf.injective
-  map_rel_iff' {a b} := by
-    rw [← Subtype.coe_le_coe, coe_equivVerticesMap_apply, coe_equivVerticesMap_apply]
-    exact hf.le_iff_le
-
-theorem orderIsoVerticesMap_toEquiv (hf : StrictMono f) :
-    (K.orderIsoVerticesMap hf).toEquiv = K.equivVerticesMap hf.injective :=
-  (rfl)
-
-@[simp]
-theorem coe_orderIsoVerticesMap_apply (hf : StrictMono f) (v : ι) :
-    (K.orderIsoVerticesMap hf v : V) = f v :=
-  K.coe_equivVerticesMap_apply hf.injective v
-
-/-- Relabelling `K` along `orderIsoVerticesMap` gives the image `K.map f` as a complex on its own
-vertices. -/
-theorem map_orderIsoVerticesMap (hf : StrictMono f) :
-    K.toPreAbstractSimplicialComplex.map (K.orderIsoVerticesMap hf).toEquiv =
-      (K.toPreAbstractSimplicialComplex.map f).toComplexOnVertices.toPreAbstractSimplicialComplex
-    := by
-  rw [orderIsoVerticesMap_toEquiv]
-  exact K.map_equivVerticesMap hf.injective
-
-end EquivVerticesMap
-
-end AbstractSimplicialComplex
-
-namespace PreAbstractSimplicialComplex
+/-! ### The image of a precomplex under an injective map, on its own vertices -/
 
 section VerticesMapEquiv
 
@@ -376,5 +288,91 @@ theorem map_verticesMapOrderIso (hf : StrictMono f) :
 end VerticesMapEquiv
 
 end PreAbstractSimplicialComplex
+
+namespace AbstractSimplicialComplex
+
+/-! ### The image of a complex under an injective map, on its own vertices -/
+
+section EquivVerticesMap
+
+variable {ι V : Type*} [DecidableEq V] (K : AbstractSimplicialComplex ι) {f : ι → V}
+
+/-- The vertices of the image of a complex `K` on `ι` under `f` are the range of `f`, since every
+element of `ι` is a vertex of `K`. -/
+theorem vertices_map (f : ι → V) : (K.toPreAbstractSimplicialComplex.map f).vertices =
+    Set.range f := by
+  simp
+
+/-- For an injective `f : ι → V` and a complex `K` on `ι`, the map `f` as an equivalence from
+`ι` onto the vertices of the image `K.map f`. -/
+def equivVerticesMap (hf : Function.Injective f) :
+    ι ≃ (K.toPreAbstractSimplicialComplex.map f).vertices :=
+  (Equiv.subtypeUnivEquiv fun v ↦ by simp).symm.trans
+    (K.toPreAbstractSimplicialComplex.verticesMapEquiv hf)
+
+@[simp]
+theorem coe_equivVerticesMap_apply (hf : Function.Injective f) (v : ι) :
+    (K.equivVerticesMap hf v : V) = f v :=
+  (rfl)
+
+/-- Followed by the inclusion of the vertices of `K.map f`, `equivVerticesMap` is `f`. -/
+theorem val_comp_equivVerticesMap (hf : Function.Injective f) :
+    Subtype.val ∘ K.equivVerticesMap hf = f :=
+  funext (K.coe_equivVerticesMap_apply hf)
+
+/-- Relabelling `K` along `equivVerticesMap` gives the image `K.map f` as a complex on its own
+vertices. This is the form, on precomplexes, of the hypothesis of
+`OrderedTriangulation.PLHomeomorph.ofVertexEquiv`, up to `Equiv.coe_toEmbedding`. -/
+theorem map_equivVerticesMap (hf : Function.Injective f) :
+    K.toPreAbstractSimplicialComplex.map (K.equivVerticesMap hf) =
+      (K.toPreAbstractSimplicialComplex.map f).toComplexOnVertices.toPreAbstractSimplicialComplex
+    := by
+  classical
+  apply PreAbstractSimplicialComplex.map_injective Subtype.val_injective
+  dsimp only
+  rw [PreAbstractSimplicialComplex.map_map, val_comp_equivVerticesMap,
+    PreAbstractSimplicialComplex.map_val_toComplexOnVertices]
+
+/-- Relabelling `K` along `equivVerticesMap` gives the image `K.map f` as a complex on its own
+vertices. -/
+theorem mapEquiv_equivVerticesMap [DecidableEq (K.toPreAbstractSimplicialComplex.map f).vertices]
+    (hf : Function.Injective f) :
+    K.mapEquiv (K.equivVerticesMap hf) =
+      (K.toPreAbstractSimplicialComplex.map f).toComplexOnVertices :=
+  toPreAbstractSimplicialComplex_injective <| by
+    rw [toPreAbstractSimplicialComplex_mapEquiv]
+    convert K.map_equivVerticesMap hf
+
+variable [LinearOrder ι] [Preorder V]
+
+/-- For a strictly monotone `f : ι → V` from a linear order and a complex `K` on `ι`, the
+equivalence `equivVerticesMap` from `ι` onto the vertices of the image `K.map f`, as an order
+isomorphism for the order that these vertices inherit from `V`. -/
+def orderIsoVerticesMap (hf : StrictMono f) :
+    ι ≃o (K.toPreAbstractSimplicialComplex.map f).vertices where
+  toEquiv := K.equivVerticesMap hf.injective
+  map_rel_iff' := (K.toPreAbstractSimplicialComplex.verticesMapOrderIso hf).map_rel_iff
+
+theorem orderIsoVerticesMap_toEquiv (hf : StrictMono f) :
+    (K.orderIsoVerticesMap hf).toEquiv = K.equivVerticesMap hf.injective :=
+  (rfl)
+
+@[simp]
+theorem coe_orderIsoVerticesMap_apply (hf : StrictMono f) (v : ι) :
+    (K.orderIsoVerticesMap hf v : V) = f v :=
+  K.coe_equivVerticesMap_apply hf.injective v
+
+/-- Relabelling `K` along `orderIsoVerticesMap` gives the image `K.map f` as a complex on its own
+vertices. -/
+theorem map_orderIsoVerticesMap (hf : StrictMono f) :
+    K.toPreAbstractSimplicialComplex.map (K.orderIsoVerticesMap hf).toEquiv =
+      (K.toPreAbstractSimplicialComplex.map f).toComplexOnVertices.toPreAbstractSimplicialComplex
+    := by
+  rw [orderIsoVerticesMap_toEquiv]
+  exact K.map_equivVerticesMap hf.injective
+
+end EquivVerticesMap
+
+end AbstractSimplicialComplex
 
 end
