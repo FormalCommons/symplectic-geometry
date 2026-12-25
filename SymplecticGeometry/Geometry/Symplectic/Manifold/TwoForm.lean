@@ -147,6 +147,13 @@ theorem constSmooth_val_apply_pair (σ : SymplecticForm V) (x a b : V) :
     σ.constSmooth.val x ![a, b] = σ a b :=
   (SmoothBundleForm.eval₂_apply _ _ _ _).symm.trans (constSmooth_apply σ x a b)
 
+/-- At every point `x`, the constant form `σ.constSmooth` is the continuous alternating map `τ`
+that takes each pair `![a, b]` to `σ a b`. -/
+theorem constSmooth_val_eq {σ : SymplecticForm V} {τ : V [⋀^Fin 2]→L[ℝ] ℝ}
+    (hτ : ∀ a b, τ ![a, b] = σ a b) (x : V) : σ.constSmooth.val x = τ :=
+  ContinuousAlternatingMap.ext_fin_two fun a b ↦
+    (σ.constSmooth_val_apply_pair x a b).trans (hτ a b).symm
+
 /-- At every point `x`, the constant form `σ.constSmooth` takes a pair `![a, b]` of tangent vectors
 at `x` to `σ` on `a` and `b` read in `V`. This is `constSmooth_val_apply_pair` for a pair typed in
 `TangentSpace 𝓘(ℝ, V) x`, where `simp` and `rw` cannot use that lemma. -/
