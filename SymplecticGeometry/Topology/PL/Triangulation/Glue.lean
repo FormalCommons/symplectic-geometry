@@ -201,11 +201,13 @@ def realizationHomeomorph : Realization (glue D.s.K D.t.K D.φ.toEquiv) ≃ₜ M
     D.isClosedEmbedding_coe_t_e (by rw [D.range_coe_s_e, D.range_coe_t_e, D.union_eq_univ])
     D.realizationGlueInl_eq_realizationGlueInr_iff
 
+/-- The glued homeomorphism is `s.e` on the piece of `s.K`. -/
 @[simp]
 theorem realizationHomeomorph_realizationGlueInl (x : Realization D.s.K) :
     D.realizationHomeomorph (realizationGlueInl D.s.K D.t.K D.φ.toEquiv x) = (D.s.e x : M) :=
   Homeomorph.ofIsClosedEmbeddings_apply_left _ _ _ _ _ _ _ x
 
+/-- The glued homeomorphism is `t.e` on the piece of `t.K`. -/
 @[simp]
 theorem realizationHomeomorph_realizationGlueInr (y : Realization D.t.K) :
     D.realizationHomeomorph (realizationGlueInr D.s.K D.t.K D.φ.toEquiv y) = (D.t.e y : M) :=
