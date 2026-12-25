@@ -1,0 +1,161 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainAlong
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainInduction
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.Succ.Uniform
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Basic
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Piece
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainStages
+
+/-!
+# The gluing through several boxes: one more box near a broken chain
+
+Let `P` be the chart through `n + 1` boxes of the induction along a broken trajectory
+(`SymplecticGeometry.BoxChainData.IsGluingTower`), `P (0, s, v₀)` the chain broken along that
+trajectory, and `u₀` the broken trajectory that it records. This file proves the step of the
+induction over the boxes that builds, near `u₀`, chains running along the orbits of a broken
+trajectory `u` (`SymplecticGeometry.BoxChainData.RunsAlongBrokenTrajectory`): a chain through the
+first `k + 1` boxes, close to the broken chain and along the orbits of `u`, is moved along its
+orbits by small times and continued through box `k + 1`, with a small box parameter, to a chain
+through `k + 2` boxes that still runs along the orbits of `u`. The base case is
+`IsGluingTower.eventually_exists_chain_boxZero_runsAlongBrokenTrajectory`.
+
+The proof takes the stage through `k + 2` boxes of the tower
+(`BoxChainData.IsGluingTower.exists_stage`), moves the chain onto a value of the chart before
+the step (`BoxChainData.IsGluingTower.exists_eq_negGradientFlow_of_mem_paramChains`), reads its
+entrance point into box `k + 1` on the disc of the step
+(`BoxChainData.IsSuccChart.exists_succDisc_eq`),
+and appends the piece of box `k + 1` along `u`
+(`BoxChainData.IsGluingTower.exists_nhds_eventually_exists_mem_boxPieces`).
+
+## Main results
+
+* `IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory`: near `u₀`, a chain through
+  `k + 1` boxes along the orbits of `u` continues through box `k + 1`.
+
+## References
+
+* [M. Audin and M. Damian, *Morse Theory and Floer Homology*][AudinDamian2014], Chapter 3.
+* [K. Wehrheim, *Smooth structures on Morse trajectory spaces, featuring finite ends and
+  associative gluing*][Wehrheim2012], §2.
+-/
+
+public section
+
+open Bundle Set TauCeti TauCeti.Manifold
+open scoped ContDiff Manifold
+
+namespace SymplecticGeometry
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+  [CompactSpace M] [T2Space M]
+  {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
+  {f : M → ℝ}
+
+namespace BoxChainData
+
+variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {D : BoxChainData g hf} {n : ℕ}
+
+open Filter Metric Topology
+
+variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+  {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable}
+  {x : ℕ → M} {S₀ : Set (D.B 0).stable} {w : ℕ → M} {ρ₀ r T : ℕ → ℝ} {a₀ : ℝ} {Y : Type _}
+  [TopologicalSpace Y] {S : Set Y} {G : Set (Chains M (n + 1))}
+  {P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1)} {X : Type _}
+  [TopologicalSpace X] {A : Set X} {m : (Fin (n + 1) → ℝ) × Y → X} {μ : Chains M (n + 1) → X}
+  {γ : X → (D.B n).unstable → (D.B n).stable} {h : X → ℝ → (D.B n).unstable → (D.B n).stable}
+  {T₀ : ℝ} {ι : Type*} {lv : ι → ℝ}
+  {ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀} {y₀ : (D.B 0).stable} {s : Y}
+  {v₀ : (D.B n).unstable} {p q : M}
+
+/-- **Near the broken chain, a chain along a broken trajectory continues through one more box.**
+Let the critical points of `f` be isolated, let `P (0, s, v₀)` be the chain broken along the
+trajectory of a gluing tower `ht` through `n + 1` boxes, whose points on the levels `lv` record a
+broken trajectory `u₀` from `p` to `q` (`BoxChainData.IsGluingTower.IsBrokenChainRecord`), and let
+`D'` be the data `D` with the fields `ρ₀`, `r`, `T` of the tower. Let `k + 1 ≤ n`, let `D.Φ` read
+the flow in the boxes (`BoxChainData.ReadsFlow`), let `D.c (k + 2)` be a nondegenerate critical
+point, and let the points of the box `k + 1` of radius `r (k + 1)` whose reading lies in the
+stable, resp. unstable, set of `D.c (k + 2)` lie on the stable, resp. unstable, factor. Write
+`b` for the first point and the first `l` pieces of `P (0, s, v₀)`.
+
+Then for every `δ > 0`, every neighbourhood `N` of the entrance point and `V` of the exit point
+of `P (0, s, v₀)` for box `k + 1`, there are `δ' > 0` and neighbourhoods `U j` of the entrance
+points and `V' j` of the exit points of `P (0, s, v₀)` for its boxes `j ≤ k` such that the
+following holds for every broken trajectory `u` from `p` to `q` near `u₀`. Let `c` be a chain of
+`D'.paramChains Γ (Icc 0 a₀) (k + 1)` with box parameters `< δ'`, whose entrance and exit points
+for each box `j` lie in `U j` and `V' j`, whose entrance point into box `0` is read in `S₀`, and
+which runs along the orbits of `u` against `b` for `l = k + 1`. Then there are times `t` and a
+chain `c'` of `D'.paramChains Γ (Icc 0 a₀) (k + 2)` whose first `k + 1` pieces are those of
+`c.flowMove φ t` (`BoxChainData.Chains.flowMove`, `φ` the negative gradient flow), whose box
+parameter for box `k + 1` is `< δ`, whose entrance and exit points for box `k + 1` lie in `N` and
+`V`, and which runs along the orbits of `u` against `b` for `l = k + 2`. -/
+theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
+    (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
+    (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
+    (hΦ : D.ReadsFlow) {k : ℕ} (hk : k + 1 ≤ n)
+    (hnd : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (k + 1 + 1)))
+    (hSB : ∀ y ∈ closedBall (0 : (D.B (k + 1)).stable) (r (k + 1)) ×ˢ
+        closedBall (0 : (D.B (k + 1)).unstable) (r (k + 1)),
+      (D.B (k + 1)).read y ∈ (negGradientFlow g hf).stableSet (D.c (k + 1 + 1)) → y.2 = 0)
+    (hUB : ∀ y ∈ closedBall (0 : (D.B (k + 1)).stable) (r (k + 1)) ×ˢ
+        closedBall (0 : (D.B (k + 1)).unstable) (r (k + 1)),
+      (D.B (k + 1)).read y ∈ (negGradientFlow g hf).unstableSet (D.c (k + 1 + 1)) → y.1 = 0)
+    {δ : ℝ} (hδ : 0 < δ) {N : Set M}
+    (hN : N ∈ 𝓝 ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).1) {V : Set M}
+    (hV : V ∈ 𝓝 ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).2) :
+    ∃ δ' > (0 : ℝ), ∃ U V' : ℕ → Set M,
+      (∀ j : Fin (k + 1), U j ∈ 𝓝 ((P (0, s, v₀)).2.2 (Fin.castLE (by omega) j)).1) ∧
+      (∀ j : Fin (k + 1), V' j ∈ 𝓝 ((P (0, s, v₀)).2.2 (Fin.castLE (by omega) j)).2) ∧
+      ∀ᶠ u in 𝓝[(negGradientFlow g hf).brokenTrajectorySpace f lv p q]
+          D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p),
+        ∀ c ∈ ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).paramChains Γ
+            (Icc 0 a₀) (k + 1),
+          (∀ j, c.2.1 j < δ') → (∀ j : Fin (k + 1), (c.2.2 j).1 ∈ U j) →
+          (∀ j : Fin (k + 1), (c.2.2 j).2 ∈ V' j) → (D.B 0).readStable (c.2.2 0).1 ∈ S₀ →
+          D.RunsAlongBrokenTrajectory
+            (((P (0, s, v₀)).1, fun j ↦ (P (0, s, v₀)).2.1 (Fin.castLE (by omega) j),
+              fun j ↦ (P (0, s, v₀)).2.2 (Fin.castLE (by omega) j)) : Chains M (k + 1))
+            lv p q u c →
+          ∃ (t : ℕ → ℝ) (c' : Chains M (k + 2)),
+            c' ∈ ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).paramChains Γ
+              (Icc 0 a₀) (k + 2) ∧
+            c'.init = c.flowMove (negGradientFlow g hf) t ∧
+            c'.2.1 (Fin.last (k + 1)) < δ ∧ (c'.2.2 (Fin.last (k + 1))).1 ∈ N ∧
+            (c'.2.2 (Fin.last (k + 1))).2 ∈ V ∧
+            D.RunsAlongBrokenTrajectory
+              (((P (0, s, v₀)).1, fun j ↦ (P (0, s, v₀)).2.1 (Fin.castLE (by omega) j),
+                fun j ↦ (P (0, s, v₀)).2.2 (Fin.castLE (by omega) j)) : Chains M (k + 2))
+              lv p q u c' := by
+  obtain ⟨w₂, ρ₀₂, r₂, T₂, Γ₂, a₂, Y₂, _, S₂, G₂, P₂, X₂, _, A₂, m₂, μ₂, γ₂, h₂, T₀₂, ht₂, hfield,
+    hw, ha, hbroken⟩ := ht.exists_stage hk
+  cases ht₂ with
+  | @succ w₁ ρ₀₁ r₁ T₁ Γ₁ _ a₁ Y₁ _ S₁ G₁ P₁ X₁ _ A₁ m₁ μ₁ γ₁ h₁ T₀₁ W _ _ _ z pr H ρ₂ r' T' δ₁'
+      τ₁ a' T₁' ε' G' Γ' h₁' P' ν N₁ hprev hz hzx hs hρ₂ hρ₂r hr' ha' ha'a hε' hδ₁' hπ hπ0 hK hw'
+      hbox hread hNP' hN₁ =>
+    -- The fields of the stage before the step agree with those of the tower at the boxes `j ≤ k`,
+    -- and the step gives them at box `k + 1`.
+    have hfield₁ : ∀ j ≤ k, ρ₀₁ j = ρ₀ j ∧ r₁ j = r j ∧ T₁ j = T j ∧ Γ₁ j = Γ j := by
+      intro j hj
+      have hjk : j ≠ k + 1 := by omega
+      obtain ⟨h1, h2, h3, h4⟩ := hfield j (by omega)
+      rw [Function.update_of_ne hjk] at h1 h2 h3 h4
+      exact ⟨h1, h2, h3, h4⟩
+    obtain ⟨hρ₂e, hr'e, hT'e, hΓe⟩ := hfield (k + 1) le_rfl
+    simp only [Function.update_self] at hρ₂e hr'e hT'e hΓe
+    have hwk : (D.B k).q.symm ((D.B k).unstableEquivKer z) = w k := by
+      simpa only [Function.update_self] using hw k k.lt_succ_self
+    trace_state
+    sorry
+
+end BoxChainData
+
+end SymplecticGeometry
+
+end

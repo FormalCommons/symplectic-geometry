@@ -122,6 +122,31 @@ theorem paramChains_update_of_le {I : Set ℝ} {i : ℕ}
     rw [mem_pieceChains_succ, mem_pieceChains_succ, Function.update_of_ne (by omega : k ≠ i)]
     exact and_congr (Set.ext_iff.1 (paramChains_update_of_le Γᵢ (k := k) (by omega)) _) Iff.rfl
 
+/-- The chains through the first `k` boxes read the entrance radii, the radii, the transition
+times and the entrance discs only at the boxes `j < k`: data that agree with `D` there, and discs
+that agree with `Γ` there, give the same `BoxChainData.paramChains`. -/
+theorem paramChains_congr {I : Set ℝ} {ρ₀ r T ρ₀' r' T' : ℕ → ℝ}
+    {Γ' : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable} :
+    ∀ {k : ℕ}, (∀ j < k, ρ₀ j = ρ₀' j ∧ r j = r' j ∧ T j = T' j ∧ Γ j = Γ' j) →
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).paramChains Γ I k =
+        ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).paramChains Γ' I k
+  | 0, _ => Set.ext fun x ↦ iff_of_true (mem_pieceChains_zero _ x) (mem_pieceChains_zero _ x)
+  | k + 1, hk => by
+    obtain ⟨hρ₀, hr, hT, hΓ⟩ := hk k k.lt_succ_self
+    ext x
+    rw [mem_pieceChains_succ, mem_pieceChains_succ]
+    refine and_congr (Set.ext_iff.1 (paramChains_congr (k := k) fun j hj ↦ hk j (by omega)) _)
+      (and_congr Iff.rfl (and_congr ?_ (by dsimp only; rw [hT])))
+    dsimp only
+    rw [hΓ]
+    rcases lt_or_ge 0 (x.2.1 (Fin.last k)) with hτ | hτ
+    · rw [boxPieces_of_pos _ hτ, boxPieces_of_pos _ hτ, segmentPieces_def, segmentPieces_def]
+      dsimp only
+      rw [hρ₀, hr]
+    · rw [boxPieces_of_nonpos _ hτ, boxPieces_of_nonpos _ hτ]
+      dsimp only
+      rw [hr]
+
 variable (Γ) in
 /-- The chains with box parameters in `I` along the entrance discs `Γ`, closed off at their last
 box: the chains of `BoxChainData.paramChains` whose piece of the last box `k - 1`, for `k ≥ 1`,

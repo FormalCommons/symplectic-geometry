@@ -32,8 +32,9 @@ chain of the chart before it (the field `broken` of `SymplecticGeometry.BoxChain
 * `SymplecticGeometry.BoxChainData.IsGluingTower.exists_stage`: for every `l ≤ n`, a chart of the
   induction through `l + 1` boxes, with the same points `x`, base set `S₀` and data `D`, whose
   fields `ρ₀`, `r`, `T` and discs `Γ` agree with those of the tower at the boxes `j ≤ l` and whose
-  exit points agree with those of the tower at the boxes `j < l`, and in which the first `l + 1`
-  pieces and the first point of the broken chain of the tower form a broken chain.
+  exit points agree with those of the tower at the boxes `j < l`, whose bound on the box
+  parameters is at least that of the tower, and in which the first `l + 1` pieces and the first
+  point of the broken chain of the tower form a broken chain.
 
 ## References
 
@@ -76,6 +77,7 @@ points `w j`, fields `ρ₀`, `r`, `T` and discs `Γ`. For every `l ≤ n` there
 induction through `l + 1` boxes, for the same points `x`, base set `S₀` and data `D`, such that
 * its fields `ρ₀`, `r`, `T` and its discs `Γ` are those of `ht` at every box `j ≤ l`, and its exit
   points `w j` are those of `ht` at every box `j < l`;
+* the bound `a` on the box parameters of `ht` is at most that of the stage;
 * whenever `P (0, s, v₀)` is the chain of `ht` broken along the trajectory
   (`BoxChainData.IsGluingTower.IsBrokenChain`), for a stable vector `y₀` of box `0`, there are a
   parameter `s'` and an exit vector `v'` of box `l` such that the value of the stage's chart at
@@ -93,7 +95,7 @@ theorem exists_stage (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a S G P A m �
       (h' : X' → ℝ → (D.B l).unstable → (D.B l).stable) (T₀' : ℝ)
       (ht' : D.IsGluingTower x S₀ w' ρ₀' r' T' Γ' l a' S' G' P' A' m' μ' γ' h' T₀'),
       (∀ j ≤ l, ρ₀' j = ρ₀ j ∧ r' j = r j ∧ T' j = T j ∧ Γ' j = Γ j) ∧
-      (∀ j < l, w' j = w j) ∧
+      (∀ j < l, w' j = w j) ∧ a ≤ a' ∧
       ∀ (y₀ : (D.B 0).stable) (s : Y) (v₀ : (D.B n).unstable), ht.IsBrokenChain y₀ s v₀ →
         ∃ (s' : Y') (v' : (D.B l).unstable), ht'.IsBrokenChain y₀ s' v' ∧
           (P' (0, s', v')).1 = (P (0, s, v₀)).1 ∧
@@ -103,7 +105,7 @@ theorem exists_stage (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a S G P A m �
   | zero hgc hcov =>
     obtain rfl := Nat.le_zero.1 hl
     exact ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, .zero hgc hcov,
-      fun _ _ ↦ ⟨rfl, rfl, rfl, rfl⟩, fun _ _ ↦ rfl,
+      fun _ _ ↦ ⟨rfl, rfl, rfl, rfl⟩, fun _ _ ↦ rfl, le_rfl,
       fun _ s v₀ hb ↦ ⟨s, v₀, hb, rfl, fun _ ↦ by rw [Fin.castLE_refl]⟩⟩
   | @succ w ρ₀ r T Γ k a Y _ S G P X _ A m μ γ h T₀ W _ _ _ z pr H ρ₂ r₂ T₂ δ₁' τ₁ a' T₁ ε' G'
       Γ₂ h₁ P' ν N hprev hz hzx hs hρ₂ hρ₂r hr' ha' ha'a hε' hδ₁' hπ hπ0 hK hw hbox hread hNP'
@@ -112,12 +114,12 @@ theorem exists_stage (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a S G P A m �
     swap
     · exact ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
         .succ hprev hz hzx hs hρ₂ hρ₂r hr' ha' ha'a hε' hδ₁' hπ hπ0 hK hw hbox hread hNP' hN,
-        fun _ _ ↦ ⟨rfl, rfl, rfl, rfl⟩, fun _ _ ↦ rfl,
+        fun _ _ ↦ ⟨rfl, rfl, rfl, rfl⟩, fun _ _ ↦ rfl, le_rfl,
         fun _ s v₀ hb ↦ ⟨s, v₀, hb, rfl, fun _ ↦ by rw [Fin.castLE_refl]⟩⟩
     obtain ⟨w', ρ₀', r', T', Γ', a'', Y', _, S', G'', P'', X', _, A', m', μ', γ', h', T₀', ht',
-      hfield, hw', hbroken⟩ := ih hl
+      hfield, hw', ha'', hbroken⟩ := ih hl
     refine ⟨w', ρ₀', r', T', Γ', a'', Y', _, S', G'', P'', X', _, A', m', μ', γ', h', T₀', ht',
-      fun j hj ↦ ?_, fun j hj ↦ ?_, ?_⟩
+      fun j hj ↦ ?_, fun j hj ↦ ?_, ha'a.trans ha'', ?_⟩
     · have hjk : j ≠ k + 1 := by omega
       rw [Function.update_of_ne hjk, Function.update_of_ne hjk, Function.update_of_ne hjk,
         Function.update_of_ne hjk]
