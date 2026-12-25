@@ -50,8 +50,7 @@ In the namespace `SymplecticGeometry.Floer.Trajectory`:
 Both cases use the data of the shifted cylinders: the structures `σ.cylinderJ φ r_k` and the
 Hamiltonians `σ.cylinderKt φ r_k` at parameters `r_k` in a compact set `C`, uniform over a closed
 ball whose interior holds `Z`
-(`exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall`,
-`cylinderKt_eq_and_eventually_contMDiffOn_isComplexLinearMap_integrableOn_cylinderMap`), as in
+(`exists_isUniformFloerData_closedBall_forall_eventually_contMDiffOn_cylinderMap`), as in
 the proof of `exists_pos_forall_lt_forall_strictMono_tendsto_nhdsNE_of_isBubbleLevel_cylinderMap`.
 
 The proof of the root case adapts that of
