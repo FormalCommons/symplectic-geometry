@@ -107,10 +107,11 @@ theorem ReadsFlow.tendsto_Φ_neg_zero_mk (hΦ : D.ReadsFlow) {j : ℕ} {r : ℝ}
   refine ((Flow.mem_unstableSet.1 hU).comp tendsto_neg_atTop_atBot).congr' ?_
   filter_upwards [eventually_ge_atTop 0] with t ht
   -- The forward orbit of `D.Φ j (-t) (0, v)` over `[0, t]` lies in the box and ends at `(0, v)`.
+  obtain ⟨hseg, hret⟩ := hbox.forall_apply_apply_neg_mem_and_apply_apply_neg hv' ht
+    fun u hu ↦ (hbox.apply_neg_mem_and_fst_eq_zero hv' rfl hu.1).1
   have hflow := D.readsFlow_def.1 hΦ j t _ ht fun u hu ↦
-    prod_mono (closedBall_subset_closedBall hr) (closedBall_subset_closedBall hr)
-      (hbox.forall_apply_apply_neg_mem hv' rfl ht u hu)
-  rw [hbox.apply_apply_neg t hv' (hbox.apply_neg_mem_and_fst_eq_zero hv' rfl ht).1] at hflow
+    prod_mono (closedBall_subset_closedBall hr) (closedBall_subset_closedBall hr) (hseg u hu)
+  rw [hret] at hflow
   rw [Function.comp_apply, ← hflow, Flow.map_neg_apply_map]
 
 end BoxChainData

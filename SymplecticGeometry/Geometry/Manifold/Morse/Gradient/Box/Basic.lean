@@ -1012,9 +1012,7 @@ unstable coordinate `y.2`, for every `y` whose sum `B.addL y` lies in the target
 `B.q`. -/
 theorem readUnstable_read {y : B.stable × B.unstable} (hy : B.addL y ∈ B.q.target) :
     B.readUnstable (B.read y) = y.2 := by
-  have h := congrArg Prod.snd (B.addLEquiv_symm_q (B.read y))
-  rw [B.apply_read hy, addLEquiv_symm_addL] at h
-  exact h.symm
+  simpa [addLEquiv_symm_q] using congrArg Prod.snd (B.addLEquiv_symm_q_read hy)
 
 /-- The critical point has unstable coordinate `0` in a box chart. -/
 @[simp]

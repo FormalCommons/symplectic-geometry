@@ -504,10 +504,10 @@ theorem eventually_exists_read_zero_eq_negGradientFlow_mem (hΦ : D.ReadsFlow) {
     exact h.mono_left nhdsWithin_le_nhds
   obtain ⟨s, hsV, hs⟩ :=
     ((hcont.eventually (interior_mem_nhds.2 hV)).and (Ioc_mem_nhdsGT zero_lt_one)).exists
-  obtain ⟨hK, hfst, hlt⟩ := hΦj.apply_neg_mem_and_norm_snd_lt hy₀ hy0 hs
+  obtain ⟨-, hfst, hlt⟩ := hΦj.apply_neg_mem_and_norm_snd_lt hy₀ hy0 hs
   -- The orbit of `Φ j (-s) (0, y₀)` over `[0, s]` lies in the box and ends at `(0, y₀)`.
-  have hseg := hΦj.forall_apply_apply_neg_mem h0 rfl hs.1.le
-  have hback := hΦj.apply_apply_neg s h0 hK
+  obtain ⟨hseg, hback⟩ := hΦj.forall_apply_apply_neg_mem_and_apply_apply_neg h0 hs.1.le
+    fun u hu ↦ (hΦj.apply_neg_mem_and_fst_eq_zero h0 rfl hu.1).1
   have hw : (D.B j).read (0, (D.Φ j (-s) (0, y₀)).2) = φ (-s) o := by
     have h := D.read_eq_negGradientFlow_read_of_nonpos hΦ (neg_nonpos.2 hs.1.le)
       (by rwa [neg_neg])
