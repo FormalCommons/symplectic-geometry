@@ -286,9 +286,7 @@ theorem map_restrict {N : Type u} [TopologicalSpace N] (f : M ≃ₜ N) {C : Set
     (hg : ∀ x, (g x : N) = f x) :
     (s.restrict P hP A hA).map g = (s.map f).restrict P hP C hC := by
   have he : ((s.restrict P hP A hA).map g).e = ((s.map f).restrict P hP C hC).e :=
-    Homeomorph.ext fun y => Subtype.ext <| by
-      rw [map_e, Homeomorph.trans_apply, hg, coe_restrict_e_apply, coe_restrict_e_apply, map_e,
-        Homeomorph.trans_apply]
+    Homeomorph.ext fun y => Subtype.ext <| by simp [hg]
   -- Both sides have the vertices `P.vertices` and the complex `P.toComplexOnVertices` by the
   -- exposed definitions of `map` and `restrict`, so they differ at most in the homeomorphism.
   exact congrArg (fun e => ({ ι := P.vertices, K := P.toComplexOnVertices, e := e } :
