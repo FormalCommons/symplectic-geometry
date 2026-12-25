@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Family
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ModelSpace
 
 /-!
 # Slices of families of forms
@@ -22,6 +23,9 @@ map `c : P' → P` of parameter manifolds and a smooth map `f : M → N`: since
 `(c × f) ∘ ι_t = ι_{c t} ∘ f`, where `ι_t x = (t, x)`, functoriality of the pullback
 (`TauCeti.SmoothForm.mpullback_comp`) gives `ι_t^* (c × f)^* α = f^* ι_{c t}^* α`.
 
+Last, for a map `κ : P × V → M` from a product of normed spaces, the slices `(κ (p, ·))^* η` of a
+smooth form, read as flat forms on `V`, depend smoothly on `(p, y)`.
+
 ## Main results
 
 * `TauCeti.SmoothForm.coe_mpullback_prodMk_lineMapFamily`: the slices of
@@ -30,6 +34,11 @@ map `c : P' → P` of parameter manifolds and a smooth map `f : M → N`: since
   for a smooth map `c` of parameter manifolds. Its case `f = id` is Tau Ceti's
   `TauCeti.SmoothForm.mpullback_prodMk_mpullback_prodMap_id`, and its case `c = id` is Tau Ceti's
   `TauCeti.SmoothForm.mpullback_prodMk_mpullback_prodMap`.
+* `TauCeti.SmoothForm.contDiffOn_mpullback_prodMk`: for a map `κ : P × V → M` from a product of
+  normed spaces, smooth on an open set, the pullbacks of a smooth form along the maps `κ (p, ·)`,
+  read as flat forms on `V`, are jointly smooth in `(p, y)`. They are the pullback along `κ`
+  composed with the inclusion of the second factor, and Tau Ceti's
+  `TauCeti.SmoothForm.contDiffOn_mpullback` gives the smoothness of that pullback.
 -/
 
 public section
@@ -77,6 +86,43 @@ theorem mpullback_prodMk_mpullback_prodMap' {EP HP P EP' HP' P' : Type*}
     (contMDiff_const.prodMk contMDiff_id) rfl α
 
 end prodMap
+
+/-! ### Joint smoothness of pullbacks along a family of maps from a vector space -/
+
+section ModelSpace
+
+variable {E H M G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [NormedAddCommGroup G] [NormedSpace ℝ G] {P V : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
+  [NormedAddCommGroup V] [NormedSpace ℝ V] {k : ℕ}
+
+/-- **Pullbacks along a smooth family of maps from a vector space.** For a smooth form `η` on
+`M` and a map `κ : P × V → M` of normed spaces into `M`, smooth on an open set `U`, the pullbacks
+`(κ (p, ·))^* η` of `η` along the slices of `κ`, read as flat forms on `V`, are jointly smooth in
+`(p, y)` on `U`. They are the restrictions to `V` of the pullback `κ^* η` on `P × V`. -/
+theorem contDiffOn_mpullback_prodMk (η : SmoothForm I M G k) {κ : P × V → M} {U : Set (P × V)}
+    (hU : IsOpen U) (hκ : ContMDiffOn 𝓘(ℝ, P × V) I ∞ κ U) :
+    ContDiffOn ℝ (F := V [⋀^Fin k]→L[ℝ] G) ∞
+      (fun q : P × V ↦ TauCeti.mpullback 𝓘(ℝ, V) I (fun y ↦ κ (q.1, y)) η.val q.2) U := by
+  let L := ContinuousAlternatingMap.compContinuousLinearMapCLM (ι := Fin k) (F := G)
+    (ContinuousLinearMap.inr ℝ P V)
+  refine (L.contDiff.comp_contDiffOn (contDiffOn_mpullback η hU hκ)).congr fun ⟨p, y⟩ hq ↦ ?_
+  -- the derivative of `κ (p, ·)` at `y` is that of `κ` at `(p, y)` on the second factor
+  have hm : mfderiv 𝓘(ℝ, V) I (fun y ↦ κ (p, y)) y =
+      (mfderiv 𝓘(ℝ, P × V) I κ (p, y)).comp (ContinuousLinearMap.inr ℝ P V) :=
+    (((hκ _ hq).contMDiffAt (hU.mem_nhds hq)).mdifferentiableAt (by simp)).hasMFDerivAt.comp y
+      (hasFDerivAt_prodMk_right p y).hasMFDerivAt |>.mfderiv
+  ext v
+  refine (TauCeti.mpullback_apply (I := 𝓘(ℝ, V)) (I' := I) (fun y ↦ κ (p, y)) η.val y v).trans
+    (Eq.trans ?_ (TauCeti.mpullback_apply (I := 𝓘(ℝ, P × V)) (I' := I) (F := G) κ η.val (p, y)
+      _).symm)
+  simp only [hm]
+  -- both sides apply the same derivative to `v`, once through `comp` and once through `∘`, in
+  -- tangent spaces that are `V` and `P × V` by definition; `ContinuousLinearMap.comp_apply`
+  -- does not fire across these identifications
+  rfl
+
+end ModelSpace
 
 end TauCeti.SmoothForm
 
