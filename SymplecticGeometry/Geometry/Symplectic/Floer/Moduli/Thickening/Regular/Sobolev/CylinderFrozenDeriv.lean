@@ -284,6 +284,18 @@ theorem cylinderFrozenField_add_one (s t : ℝ) :
   refine LinearMap.ext fun e ↦ funext fun y ↦ ?_
   simp only [cylinderFrozenField_apply, ThickeningDatum.cylinderPerturbation_add_one]
 
+/-- The frozen perturbation field on a cylinder at the point of `x` has period one in `t`: so do
+the field and the point. -/
+@[simp]
+theorem cylinderFrozenFieldL_add_one (s t : ℝ) :
+    x.cylinderFrozenFieldL i (s, t + 1) = x.cylinderFrozenFieldL i (s, t) := by
+  refine ContinuousLinearMap.ext fun e ↦ ?_
+  rw [cylinderFrozenFieldL_apply, cylinderFrozenFieldL_apply, cylinderFrozenField_add_one]
+  -- The field is read at two expressions of the same point; it is compared as a map into `E`,
+  -- since the tangent spaces at these expressions are `E` only by definition.
+  exact congrArg (fun y : M ↦ (x.cylinderFrozenField i (s, t) e y : E))
+    (congrArg x.u (x.domain.cylinderPoint_add_one i s t))
+
 /-- The covariant derivative of the frozen perturbation field on a cylinder has period one
 in `t`. -/
 @[simp]

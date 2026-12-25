@@ -15,11 +15,14 @@ Tau Ceti's `TauCeti.Floer.stationaryJetCoeff J S` is the coefficient field of th
 cylinder operator `∂ₛ + J_t (∂ₜ - S_t)`. This file writes it, for the almost complex structure of
 a complex space, `J_t = i` (`TauCeti.AlmostComplexStructure.ofComplexModule`), as the field
 `TauCeti.firstOrderJetCoeff` of `∂ₛ + i ∂ₜ - i • S_t`, with the multiplication by `i` written as
-`Complex.I • ContinuousLinearMap.id ℝ F`.
+`Complex.I • ContinuousLinearMap.id ℝ F`. It also writes the operator
+`TauCeti.Floer.stationaryCylinderOperator` itself for `J_t = i`.
 
 ## Main results
 
 * `TauCeti.Floer.stationaryJetCoeff_ofComplexModule`: the stationary field for `J = i`.
+* `TauCeti.Floer.stationaryCylinderOperator_ofComplexModule`: for `J = i` the stationary cylinder
+  operator is `∂ₛζ + i (∂ₜζ - S_t ζ)`.
 
 ## References
 
@@ -41,6 +44,15 @@ theorem stationaryJetCoeff_ofComplexModule {F : Type*} [NormedAddCommGroup F] [N
         (-(Complex.I • ContinuousLinearMap.id ℝ F) ∘L S z.2) := by
   rw [stationaryJetCoeff_eq_firstOrderJetCoeff,
     Complex.toContinuousLinearMap_ofComplexModule_eq_I_smul_id]
+
+/-- For the standard structure `J_t = i` of a complex space, the stationary cylinder operator is
+`∂ₛζ + i (∂ₜζ - S_t ζ)`. -/
+theorem stationaryCylinderOperator_ofComplexModule {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] (S : ℝ → E →L[ℝ] E) (ζ : ℝ × ℝ → E) (z : ℝ × ℝ) :
+    stationaryCylinderOperator (fun _ ↦ AlmostComplexStructure.ofComplexModule E) S ζ z =
+      fderiv ℝ ζ z (1, 0) + Complex.I • (fderiv ℝ ζ z (0, 1) - S z.2 (ζ z)) := by
+  rw [stationaryCylinderOperator_def, stdComplexLineReal_eq, stdComplexLineImag_eq,
+    AlmostComplexStructure.ofComplexModule_apply]
 
 end TauCeti.Floer
 

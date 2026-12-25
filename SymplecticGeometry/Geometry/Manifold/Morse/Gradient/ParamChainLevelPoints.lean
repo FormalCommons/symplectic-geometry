@@ -371,6 +371,21 @@ This fails in general for the exit point from the last box `n`, which lies below
 theorem le_exit_castSucc (j : Fin n) : f q ≤ f ((P (0, s, v₀)).2.2 j.castSucc).2 :=
   (hb.le_c j.succ).trans (hb.exit_castSucc_mem_Ioo j).1.le
 
+/-- If the broken chain passes through more than one box, or if `q ≠ D.c 1`, the level of its exit
+point from box `0` is at least that of `q` and below that of `D.c 1`. -/
+theorem exit_zero_mem_Ico (hnq : 0 < n ∨ q ≠ D.c 1) :
+    f ((P (0, s, v₀)).2.2 0).2 ∈ Ico (f q) (f (D.c 1)) := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · have h := hb.exit_last_mem_Ioo (hnq.resolve_left (lt_irrefl 0))
+    rw [Fin.last_zero] at h
+    exact Ioo_subset_Ico_self h
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+    have h₁ := hb.le_exit_castSucc 0
+    have h₂ := (hb.exit_castSucc_mem_Ioo 0).2
+    rw [Fin.castSucc_zero] at h₁ h₂
+    rw [Fin.val_zero, zero_add] at h₂
+    exact ⟨h₁, h₂⟩
+
 end IsGluingTower.IsBrokenChainRecord
 
 variable {D}
