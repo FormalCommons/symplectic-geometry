@@ -11,11 +11,13 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBu
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
+import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeAttachment
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Attachment
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Energy
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData
 public import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
+import TauCeti.Topology.MetricSpace.SeparatedBalls
 
 /-!
 # The sphere limit with its attached trees of spheres, along one subsequence
@@ -290,54 +292,57 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 For maps `u k : ℝ × ℝ → M`, the readings of sphere components in a chart of the Riemann sphere, a
 map `w : ℂ → M`, the reading of a limit sphere in that chart, a radius `ρ`, a bound `δ` and a
 gap `η`, write `D_s` for the Euclidean disc `|z| < s` in the real coordinates
-`Complex.equivRealProdCLM`. This structure gives a finite set `Z ⊆ D_2` of bubbling points, none
-on the circle `|z| = ρ`, a map `v₀` and masses `m`, such that:
+`Complex.equivRealProdCLM`, and call `y ↦ w (equivRealProdCLM.symm y)` the reading of `w` in
+them. This structure gives a finite set `Z ⊆ D_2` of bubbling points, none on the circle
+`|z| = ρ`, and masses `m`, which vanish off the points of `Z` in `D_ρ`, such that:
 
-* off `Z`, on `D_2`, the map `v₀` is the reading of `w`, is `C¹` and has integrable energy
-  density, and the `u k` converge to it in the sense of `SymplecticGeometry.TendstoLocallyC1On`,
-  with their energy densities converging locally uniformly to that of `v₀`;
+* off `Z`, on `D_2`, the reading of `w` is `C¹` and has integrable energy density, and the `u k`
+  converge to it in the sense of `SymplecticGeometry.TendstoLocallyC1On`, with their energy
+  densities converging locally uniformly to that of the reading of `w`;
 * every point `z` of `Z` in `D_ρ` has mass `m z ≥ δ`: for small `ε > 0`, the energies of the
-  `u k` over `ball z ε` converge to `m z` plus the energy of `v₀` over the punctured ball;
+  `u k` over `ball z ε` converge to `m z` plus the energy of the reading of `w` over the
+  punctured ball;
 * every point `z` of `Z` in `D_ρ` carries a `TauCeti.SmoothTwoForm.BubbleTreeSpheres` `T` of the
   `u k`, for the zero Hamiltonians, the structure `J`, the root at `z` with centres `0` and scales
   `1` and the mass `m z`, which is balanced for `η` and stable, whose spheres are attached to each
   other, and whose root sphere takes at `∞` the value of `w` at `z`. -/
+@[ext]
 structure ChartBubbleTreeLimit (ω : SmoothTwoForm I M) (J : SmoothAlmostComplexStructure I M)
     (e : M → F) (δ η : ℝ) (u : ℕ → ℝ × ℝ → M) (w : ℂ → M) (ρ : ℝ) where
   /-- The bubbling points. -/
   Z : Finset (ℝ × ℝ)
-  /-- The limit of the maps off the bubbling points. -/
-  v₀ : ℝ × ℝ → M
   /-- The masses at the bubbling points. -/
   m : ℝ × ℝ → ℝ
   /-- The bubbling points lie in the disc of radius `2`. -/
   subset_ball : ↑Z ⊆ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2
   /-- No bubbling point lies on the circle of radius `ρ`. -/
   norm_ne : ∀ z ∈ Z, ‖equivRealProdCLM.symm z‖ ≠ ρ
-  /-- Off the bubbling points, the limit is the reading of `w`. -/
-  apply_eq : ∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z,
-    w (equivRealProdCLM.symm y) = v₀ y
-  /-- The limit is `C¹` off the bubbling points. -/
-  contMDiffOn : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 v₀ (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z)
-  /-- The energy density of the limit is integrable off the bubbling points. -/
-  integrableOn : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀)
+  /-- The masses vanish off the bubbling points in the disc of radius `ρ`. -/
+  support_subset : support m ⊆ ↑Z ∩ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ
+  /-- The reading of `w` is `C¹` off the bubbling points. -/
+  contMDiffOn : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 (fun y ↦ w (equivRealProdCLM.symm y))
+    (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z)
+  /-- The energy density of the reading of `w` is integrable off the bubbling points. -/
+  integrableOn : IntegrableOn
+    (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) fun y ↦ w (equivRealProdCLM.symm y))
     (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z)
   /-- The masses of the bubbling points in the disc of radius `ρ` are at least `δ`. -/
   le_mass : ∀ z ∈ Z, z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ → δ ≤ m z
-  /-- The maps converge to the limit in `C¹` off the bubbling points. -/
-  tendstoLocallyC1On : TendstoLocallyC1On I e u v₀ atTop
+  /-- The maps converge to the reading of `w` in `C¹` off the bubbling points. -/
+  tendstoLocallyC1On : TendstoLocallyC1On I e u (fun y ↦ w (equivRealProdCLM.symm y)) atTop
     (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z)
   /-- The energy densities converge locally uniformly off the bubbling points. -/
   tendstoLocallyUniformlyOn_floerEnergyDensity : TendstoLocallyUniformlyOn
     (fun k ↦ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u k))
-    (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀) atTop
+    (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) fun y ↦ w (equivRealProdCLM.symm y)) atTop
     (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z)
   /-- Each bubbling point in the disc of radius `ρ` carries its mass. -/
   tendsto_setIntegral_ball : ∀ z ∈ Z, z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ →
     ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
         ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u k) y)
       atTop (𝓝 (m z + ∫ y in ball z ε \ {z},
-        ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀ y))
+        ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+          (fun y ↦ w (equivRealProdCLM.symm y)) y))
   /-- Each bubbling point in the disc of radius `ρ` carries a balanced, stable tree of spheres,
   attached to each other and, at the root, to `w`. -/
   exists_bubbleTreeSpheres : ∀ z ∈ Z, z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ →
@@ -353,15 +358,14 @@ variable {J : SmoothAlmostComplexStructure I M} {e : M → F} {δ η : ℝ} {u :
 
 /-- **The limit in one chart along a subsequence.** For a strictly increasing `χ : ℕ → ℕ`, a
 `ChartBubbleTreeLimit` of the maps `u k` gives one of the `u (χ k)`, with the same bubbling
-points, limit and masses, the trees read along `χ`
+points and masses, the trees read along `χ`
 (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.compStrictMono`). -/
 @[expose] def compStrictMono : ChartBubbleTreeLimit ω J e δ η (u ∘ χ) w ρ where
   Z := L.Z
-  v₀ := L.v₀
   m := L.m
   subset_ball := L.subset_ball
   norm_ne := L.norm_ne
-  apply_eq := L.apply_eq
+  support_subset := L.support_subset
   contMDiffOn := L.contMDiffOn
   integrableOn := L.integrableOn
   le_mass := L.le_mass
@@ -388,13 +392,76 @@ theorem compStrictMono_Z : (L.compStrictMono hχ).Z = L.Z :=
 
 omit [FiniteDimensional ℝ E] in
 @[simp]
-theorem compStrictMono_v₀ : (L.compStrictMono hχ).v₀ = L.v₀ :=
+theorem compStrictMono_m : (L.compStrictMono hχ).m = L.m :=
   rfl
 
 omit [FiniteDimensional ℝ E] in
-@[simp]
-theorem compStrictMono_m : (L.compStrictMono hχ).m = L.m :=
-  rfl
+/-- A `ChartBubbleTreeLimit` from a limit `v₀` that is the reading of `w` off the bubbling points
+in `D_2`, with the convergence, regularity and masses stated for `v₀`: the fields for the
+reading of `w` follow, since `D_2 \ Z` is open and, for small `ε`, holds the punctured ball
+about a bubbling point. The masses are those of `m` at the bubbling points in `D_ρ`, and `0`
+elsewhere. -/
+private noncomputable def ofEqOn (Z : Finset (ℝ × ℝ)) (v₀ : ℝ × ℝ → M) (m : ℝ × ℝ → ℝ)
+    (subset_ball : ↑Z ⊆ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2)
+    (norm_ne : ∀ z ∈ Z, ‖equivRealProdCLM.symm z‖ ≠ ρ)
+    (apply_eq : ∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z,
+      w (equivRealProdCLM.symm y) = v₀ y)
+    (contMDiffOn : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 v₀ (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z))
+    (integrableOn : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀)
+      (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z))
+    (le_mass : ∀ z ∈ Z, z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ → δ ≤ m z)
+    (tendstoLocallyC1On : TendstoLocallyC1On I e u v₀ atTop
+      (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z))
+    (tendstoLocallyUniformlyOn_floerEnergyDensity : TendstoLocallyUniformlyOn
+      (fun k ↦ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u k))
+      (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀) atTop
+      (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z))
+    (tendsto_setIntegral_ball : ∀ z ∈ Z, z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ →
+      ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
+          ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u k) y)
+        atTop (𝓝 (m z + ∫ y in ball z ε \ {z},
+          ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀ y)))
+    (exists_bubbleTreeSpheres : ∀ z ∈ Z, z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ →
+      ∃ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J e u
+          (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m z),
+        T.IsBalanced η ∧ T.IsStable ∧ T.IsAttached T.sphere ∧
+        T.sphere T.root ∞ = w (equivRealProdCLM.symm z)) :
+    ChartBubbleTreeLimit ω J e δ η u w ρ :=
+  have hD : IsOpen (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2) :=
+    isOpen_ball.preimage equivRealProdCLM.symm.continuous
+  have hO : IsOpen (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) :=
+    hD.sdiff Z.finite_toSet.isClosed
+  have hv₀ : EqOn v₀ (fun y ↦ w (equivRealProdCLM.symm y))
+      (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) := fun y hy ↦ (apply_eq y hy).symm
+  have hdens := SmoothTwoForm.eqOn_floerEnergyDensity_of_eqOn (Ks := fun _ _ ↦ 0)
+    (Kt := fun _ _ ↦ 0) (ω := ω) hO hv₀
+  have hm : ∀ z ∈ Z, z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ →
+      (↑Z ∩ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ).indicator m z = m z :=
+    fun z hz hzρ ↦ indicator_of_mem (⟨hz, hzρ⟩ : z ∈ (↑Z ∩ _ : Set (ℝ × ℝ))) m
+  { Z
+    m := (↑Z ∩ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ).indicator m
+    subset_ball
+    norm_ne
+    support_subset := support_indicator_subset
+    contMDiffOn := contMDiffOn.congr apply_eq
+    integrableOn := SmoothTwoForm.integrableOn_floerEnergyDensity_of_eqOn hO integrableOn hv₀
+    le_mass z hz hzρ := by
+      rw [hm z hz hzρ]
+      exact le_mass z hz hzρ
+    tendstoLocallyC1On := tendstoLocallyC1On.congr_right hO hv₀
+    tendstoLocallyUniformlyOn_floerEnergyDensity :=
+      tendstoLocallyUniformlyOn_floerEnergyDensity.congr_right hdens
+    tendsto_setIntegral_ball z hz hzρ := by
+      -- For small `ε`, the punctured ball about `z` lies in `D_2 \ Z`.
+      obtain ⟨ε₀, hε₀, -, hball⟩ := exists_pos_ball_subset_and_ball_sdiff_singleton_subset_sdiff
+        hD Z.finite_toSet (subset_ball hz)
+      filter_upwards [tendsto_setIntegral_ball z hz hzρ, Ioo_mem_nhdsGT hε₀] with ε h hε
+      rwa [hm z hz hzρ, ← setIntegral_congr_fun
+        (measurableSet_ball.diff (measurableSet_singleton z))
+        (hdens.mono ((sdiff_subset_sdiff_left (ball_subset_ball hε.2.le)).trans hball))]
+    exists_bubbleTreeSpheres z hz hzρ := by
+      rw [hm z hz hzρ]
+      exact exists_bubbleTreeSpheres z hz hzρ }
 
 end ChartBubbleTreeLimit
 
@@ -525,12 +592,11 @@ following property.
 Let `x_k` be Floer trajectories of types `(σ, γx k, γy k, β k)` with energies `Trajectory.energy` at
 most `E₀`, `v_k` components of their domains that are not cylinders, and `g_k` diffeomorphisms of
 the Riemann sphere that are pseudoholomorphic for its complex structure. Then there are a point
-`b₀` of the simplex, a radius `r`, a sphere `w₀`, finite sets `Z` and `Z'`, maps `v₀` and `v₀'`,
-masses `m` and `m'`, and `η₁ > 0`, such that for every gap `η` with `0 < η ≤ η₁` there are a
-subsequence `ψ` and a `SphereBubbleTreeLimit e δ η` of the `v (ψ k)`, read through the
-`g (ψ k)`, whose limit point, radius, limit sphere, bubbling points, limits off them and masses,
-in the affine chart and in the chart at `∞`, are these: only the subsequence and the trees of
-spheres depend on `η`.
+`b₀` of the simplex, a radius `r`, a sphere `w₀`, finite sets `Z` and `Z'`, masses `m` and `m'`,
+and `η₁ > 0`, such that for every gap `η` with `0 < η ≤ η₁` there are a subsequence `ψ` and a
+`SphereBubbleTreeLimit e δ η` of the `v (ψ k)`, read through the `g (ψ k)`, whose limit point,
+radius, limit sphere, bubbling points and masses, in the affine chart and in the chart at `∞`,
+are these: only the subsequence and the trees of spheres depend on `η`.
 
 This puts together `exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset` and
 `Floer.JHSimplex.exists_pos_forall_le_exists_strictMono_bubbleTreeSpheres_onePoint`. -/
@@ -546,11 +612,11 @@ theorem exists_pos_forall_exists_forall_le_exists_strictMono_sphereBubbleTreeLim
         (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (g k)) →
       (∀ k, (x k).energy ≤ E₀) →
       ∃ (b₀ : orderPolytope (Fin n)) (r : ℝ) (w₀ : OnePoint ℂ → M) (Z Z' : Finset (ℝ × ℝ))
-        (v₀ v₀' : ℝ × ℝ → M) (m m' : ℝ × ℝ → ℝ), ∃ η₁ > 0, ∀ ⦃η : ℝ⦄, 0 < η → η ≤ η₁ →
+        (m m' : ℝ × ℝ → ℝ), ∃ η₁ > 0, ∀ ⦃η : ℝ⦄, 0 < η → η ≤ η₁ →
         ∃ ψ : ℕ → ℕ, StrictMono ψ ∧ ∃ L : SphereBubbleTreeLimit e δ η (fun k ↦ x (ψ k))
           (fun k ↦ v (ψ k)) (fun k ↦ g (ψ k)),
           L.b₀ = b₀ ∧ L.r = r ∧ L.w₀ = w₀ ∧ L.affine.Z = Z ∧ L.atInfty.Z = Z' ∧
-          L.affine.v₀ = v₀ ∧ L.atInfty.v₀ = v₀' ∧ L.affine.m = m ∧ L.atInfty.m = m' := by
+          L.affine.m = m ∧ L.atInfty.m = m' := by
   obtain ⟨δ, hδ, H⟩ :=
     exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset σ he he_inj
   refine ⟨δ, hδ, fun γx γy β x v g E₀ hg hE ↦ ?_⟩
@@ -577,7 +643,9 @@ theorem exists_pos_forall_exists_forall_le_exists_strictMono_sphereBubbleTreeLim
       (fun y hy ↦ hconv'.tendsto_apply y (sdiff_subset_sdiff_left hsub' hy))
       (fun y hy ↦ hw₀ y (sdiff_subset_sdiff_left hsub hy))
       (fun y hy ↦ hw₀' y (sdiff_subset_sdiff_left hsub' hy))
-  refine ⟨b₀, r, w₀, Z, Z', v₀, v₀', m, m', η₁, hη₁, fun η hη hηη₁ ↦ ?_⟩
+  refine ⟨b₀, r, w₀, Z, Z', (↑Z ∩ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r).indicator m,
+    (↑Z' ∩ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹).indicator m', η₁, hη₁,
+    fun η hη hηη₁ ↦ ?_⟩
   obtain ⟨χ, hχ, hT, hT'⟩ := htree hη hηη₁
   have hχt := hχ.tendsto_atTop
   exact ⟨ψ ∘ χ, hψ.comp hχ,
@@ -587,14 +655,18 @@ theorem exists_pos_forall_exists_forall_le_exists_strictMono_sphereBubbleTreeLim
       contMDiff := hw₀C
       isPseudoholomorphic := hw₀hol
       tendsto_curve := hb.comp hχt
-      affine := ⟨Z, v₀, m, hZ, hZr, hw₀, hv₀, hint, fun z hz hzr ↦ (hm z hz hzr).1,
-        hconv.comp_tendsto hχt, hdens.comp_tendsto hχt,
-        fun z hz hzr ↦ (hm z hz hzr).2.mono fun _ h ↦ h.comp hχt, hT⟩
-      atInfty := ⟨Z', v₀', m', hZ', hZr', hw₀', hv₀', hint', fun z hz hzr ↦ (hm' z hz hzr).1,
-        hconv'.comp_tendsto hχt, hdens'.comp_tendsto hχt,
-        fun z hz hzr ↦ (hm' z hz hzr).2.mono fun _ h ↦ h.comp hχt, hT'⟩
-      tendsto_sphereEnergy := hlim.comp hχt },
-    rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+      affine := ChartBubbleTreeLimit.ofEqOn Z v₀ m hZ hZr hw₀ hv₀ hint
+        (fun z hz hzr ↦ (hm z hz hzr).1) (hconv.comp_tendsto hχt) (hdens.comp_tendsto hχt)
+        (fun z hz hzr ↦ (hm z hz hzr).2.mono fun _ h ↦ h.comp hχt) hT
+      atInfty := ChartBubbleTreeLimit.ofEqOn Z' v₀' m' hZ' hZr' hw₀' hv₀' hint'
+        (fun z hz hzr ↦ (hm' z hz hzr).1) (hconv'.comp_tendsto hχt) (hdens'.comp_tendsto hχt)
+        (fun z hz hzr ↦ (hm' z hz hzr).2.mono fun _ h ↦ h.comp hχt) hT'
+      tendsto_sphereEnergy := by
+        -- The masses of the limit are those of `m` and `m'` at the bubbling points that count.
+        convert hlim.comp hχt using 4 with k
+        · rfl
+        all_goals exact Finset.sum_congr rfl fun z hz ↦ indicator_of_mem (by simpa using hz) _ },
+    rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 end SymplecticGeometry.Floer.Trajectory
 

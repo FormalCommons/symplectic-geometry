@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Dynamics.Flow.BoxSemiflow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerModel.Basic
 import Mathlib.Analysis.Normed.Module.Ball.Pointwise
-import SymplecticGeometry.Algebra.Order.Floor.Semiring
+import SymplecticGeometry.Algebra.Order.Archimedean.Basic
 
 /-!
 # Orbits in a box that the negative gradient flow keeps in the box
