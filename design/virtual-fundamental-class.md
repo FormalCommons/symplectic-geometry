@@ -734,8 +734,9 @@ sign, and the maps glue.
   degrees only, so in $H^0$ they give one sign for all intervals and cannot
   stand in for $(-1)^{e_I}$. On a diagonal interval $(I,I)$ of a finite
   subatlas $B$, Pardon's Lemma 4.3.2 reads the absolute partial complex
-  through the chains of $E_{B\setminus I}\times X_I^{\rm reg}$ relative to
-  $E_{B\setminus I}\times\partial X_I^{\rm reg}$, with coefficients in
+  as the mapping cone of the map from the chains of the product of
+  $E_{B\setminus I}$ with $\partial X_I^{\rm reg}$ to those of its product
+  with $X_I^{\rm reg}$, with coefficients in
   $\mathfrak o_{E_B}^\vee$ and the factor $E_{B\setminus I}$ first, as in
   Tau Ceti's deformation space inside $E_B\times\mathbb R^B\times X_J$.
   There the cone's projection on $H^0$ is, by the same formula,
