@@ -31,10 +31,11 @@ A sum `x + y` or a scalar multiple `b • x` of elements of `B ⊗[A] M`, writte
 `(baseChange A B).obj M`, is formed with the operations of `B ⊗[A] M`, so `map_add` and
 `map_smul` do not apply to it. `ModuleCat.baseChange_obj_add_eq_add`,
 `ModuleCat.baseChange_obj_add_tensorProduct` and their analogues for scalar multiplication write
-such sums and scalar multiples in `B ⊗[A] M`, and `ModuleCat.baseChange_obj_hom_add` and
-`ModuleCat.baseChange_obj_hom_smul` are `map_add` and `map_smul` for them, for every morphism out
-of `(baseChange A B).obj M`. With them, `simp` evaluates `(baseChange A B).map f` on sums and
-scalar multiples of pure tensors.
+such sums and scalar multiples in `B ⊗[A] M`, and `ModuleCat.baseChange_obj_map_add` and
+`ModuleCat.baseChange_obj_map_smul` are `map_add` and `map_smul` for them, for every morphism out
+of `(baseChange A B).obj M`. With them, `simp` evaluates `(baseChange A B).map f` on binary sums
+`x + y` and on scalar multiples `b • x` by `b : B` of pure tensors. They do not cover negation,
+subtraction, finite sums or scalar multiples by elements of `A`.
 
 Mathlib's `ModuleCat.extendScalars` along `algebraMap A B` gives the same modules up to Tau Ceti's
 isomorphism `ModuleCat.extendScalarsAlgebraMapIso`, but its tensor product is taken over the
@@ -131,7 +132,7 @@ theorem baseChange_obj_id_apply {M : ModuleCat.{v} A} (x : B ⊗[A] M) :
 When `x + y` is written where an element of `(baseChange A B).obj M` is expected, Lean forms it
 with the addition of `B ⊗[A] M` but gives it the type of the object's carrier, as on the left.
 No lemma about additive maps applies to that term; this lemma rewrites it to the sum on the right,
-to which `ModuleCat.baseChange_obj_hom_add` applies. -/
+to which `ModuleCat.baseChange_obj_map_add` applies. -/
 @[simp]
 theorem baseChange_obj_add_eq_add {M : ModuleCat.{v} A} (x y : B ⊗[A] M) :
     @HAdd.hAdd (B ⊗[A] M) (B ⊗[A] M) ((baseChange A B).obj M) instHAdd x y =
@@ -177,7 +178,7 @@ theorem baseChange_obj_smul_tensorProduct {M : ModuleCat.{v} A} (b : B) (x : B �
 This is `map_add`, which does not apply here since `x + y` is not formed in the carrier of
 `(baseChange A B).obj M`. -/
 @[simp]
-theorem baseChange_obj_hom_add {M : ModuleCat.{v} A} {N : ModuleCat.{max v w} B}
+theorem baseChange_obj_map_add {M : ModuleCat.{v} A} {N : ModuleCat.{max v w} B}
     (φ : (baseChange A B).obj M ⟶ N) (x y : B ⊗[A] M) :
     φ (x + y) = φ x + φ y :=
   map_add φ.hom x y
@@ -186,9 +187,9 @@ theorem baseChange_obj_hom_add {M : ModuleCat.{v} A} {N : ModuleCat.{max v w} B}
 to `b • φ x`.
 
 This is `map_smul`, which does not apply here for the reason given in
-`ModuleCat.baseChange_obj_hom_add`. -/
+`ModuleCat.baseChange_obj_map_add`. -/
 @[simp]
-theorem baseChange_obj_hom_smul {M : ModuleCat.{v} A} {N : ModuleCat.{max v w} B}
+theorem baseChange_obj_map_smul {M : ModuleCat.{v} A} {N : ModuleCat.{max v w} B}
     (φ : (baseChange A B).obj M ⟶ N) (b : B) (x : B ⊗[A] M) :
     φ (b • x) = b • φ x :=
   map_smul φ.hom b x
