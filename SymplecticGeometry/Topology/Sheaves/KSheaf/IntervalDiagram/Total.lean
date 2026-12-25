@@ -164,16 +164,21 @@ def intervalDiagramTotalPushforwardIso :
       (pushforward f pf).obj (intervalDiagramTotal D N) :=
   Iso.refl _
 
+-- Not `@[simp]`: after this rewrite, the composites around the right side keep the folded
+-- objects of the left side, which agree with those of the right side only after unfolding, so
+-- `Category.comp_id`, `Category.id_comp` and the `cancelIso` simproc no longer match. `simp`
+-- would then fail on `x ≫ 𝟙 _ = x` and on `x ≫ y = 𝟙 _`, for the left sides `x` of this lemma
+-- and `y` of `intervalDiagramTotalPushforwardIso_inv_app`,
+-- which it proves while this lemma is untagged.
 -- Stated in the type of the right side, as `intervalDiagramTotalTruncIso_hom_app` is.
-@[simp]
 theorem intervalDiagramTotalPushforwardIso_hom_app (K : (Compacts Y)ᵒᵖ) :
     Eq (α := (intervalDiagramTotal (D ⋙ pushforward f pf) N).obj K ⟶
         (intervalDiagramTotal (D ⋙ pushforward f pf) N).obj K)
       ((intervalDiagramTotalPushforwardIso f pf D N).hom.app K) (𝟙 _) :=
   (rfl)
 
+-- Not `@[simp]`, for the reason given at `intervalDiagramTotalPushforwardIso_hom_app`.
 -- Stated in the type of the right side, as `intervalDiagramTotalTruncIso_hom_app` is.
-@[simp]
 theorem intervalDiagramTotalPushforwardIso_inv_app (K : (Compacts Y)ᵒᵖ) :
     Eq (α := ((pushforward f pf).obj (intervalDiagramTotal D N)).obj K ⟶
         ((pushforward f pf).obj (intervalDiagramTotal D N)).obj K)

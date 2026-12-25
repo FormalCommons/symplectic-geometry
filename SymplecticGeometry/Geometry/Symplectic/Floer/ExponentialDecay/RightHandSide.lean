@@ -34,6 +34,8 @@ This is the form in which the right-hand side enters the decay of the slices of 
   period one in `t`, with that principal part and tending to `stationaryJetCoeff J S (0, t)`
   uniformly in `t ∈ [0, 1]` along a filter `l`, there is `ε ≥ 0` tending to zero along `l` with
   `‖stationaryJetCoeff J S (s, t) v‖ ≤ ‖a (s, t) v‖ + ε s * ‖v.1‖` eventually along `l`.
+* `SymplecticGeometry.Floer.eventually_norm_stationaryJetCoeff_apply_le`: the same bound with
+  `ε s` replaced by `1`.
 * `SymplecticGeometry.Floer.exists_eventually_norm_ofContinuousMap_slice_le`: if moreover
   `‖a (s, t) (jet ζ (s, t))‖ ≤ r s` for every `t`, eventually along `l`, then the slice of
   `η = ∂ₛζ + i (∂ₜζ - S ζ)` at `s` has norm at most `ε s * ‖ζ (s, ·)‖ + r s` in
@@ -97,6 +99,20 @@ theorem exists_eventually_norm_stationaryJetCoeff_apply_le (hS : Function.Period
       exact ENNReal.toReal_mono (ne_top_of_le_ne_top ENNReal.one_ne_top hs)
         (le_iSup₂ (f := fun t (_ : t ∈ univ) ↦ ‖a (s, t) - stationaryJetCoeff J S (0, t)‖ₑ) t
           (mem_univ t))
+
+/-- **The order-zero term near an end.** Under the hypotheses of
+`exists_eventually_norm_stationaryJetCoeff_apply_le`, eventually along `l`,
+`‖stationaryJetCoeff J S (s, t) v‖ ≤ ‖a (s, t) v‖ + ‖v.1‖` for every `t` and every jet `v`. -/
+theorem eventually_norm_stationaryJetCoeff_apply_le (hS : Function.Periodic S 1)
+    {a : ℝ × ℝ → V × V × V →L[ℝ] V} {l : Filter ℝ}
+    (hper : ∀ s t, a (s, t + 1) = a (s, t)) (ha : ∀ z b c, a z (0, b, c) = b + J z.2 c)
+    (hlim : TendstoUniformlyOn (fun s t ↦ a (s, t)) (fun t ↦ stationaryJetCoeff J S (0, t)) l
+      (Icc 0 1)) :
+    ∀ᶠ s in l, ∀ t (v : V × V × V),
+      ‖stationaryJetCoeff J S (s, t) v‖ ≤ ‖a (s, t) v‖ + ‖v.1‖ := by
+  obtain ⟨ε, -, hε, hεb⟩ := exists_eventually_norm_stationaryJetCoeff_apply_le hS hper ha hlim
+  filter_upwards [hε.eventually (eventually_le_nhds zero_lt_one), hεb] with s hs1 hs t v
+  exact (hs t v).trans (by gcongr; exact mul_le_of_le_one_left (norm_nonneg _) hs1)
 
 end General
 
