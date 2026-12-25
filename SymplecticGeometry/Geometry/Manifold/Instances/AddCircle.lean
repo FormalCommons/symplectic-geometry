@@ -15,9 +15,10 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Diffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.PolarCoord
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Prod.Basic
 
 /-!
-# Polar coordinates on the circle `AddCircle p`, and maps descending to the torus
+# Polar coordinates on the circle `AddCircle p`, and periodic maps descending to circles and tori
 
 For a positive period `p`, the map `AddCircle p × ℝ → ℂ`, `(θ, r) ↦ r · toCircle θ`, writes a
 complex number in polar coordinates, with angle `θ` and signed radius `r`. It is a smooth local
@@ -38,7 +39,9 @@ A `C^m` map of `ℝ × ℝ` with period `p` in the first variable and `q` in the
 `C^m` map of the torus `AddCircle p × AddCircle q`
 (`AddCircle.exists_contMDiff_comp_prodMap_coe_eq`), since the quotient map is a surjective local
 diffeomorphism (Tau Ceti's `AddCircle.isLocalDiffeomorph_prodMap_coe` and
-`IsLocalDiffeomorph.existsUnique_contMDiff_comp_eq`).
+`IsLocalDiffeomorph.existsUnique_contMDiff_comp_eq`). For the same reason, a family of maps
+`f t : N → M` of period `p` in `t` is `C^n` jointly in `(t, x)` exactly when its lift to
+`AddCircle p × N` is (`Function.Periodic.contMDiff_uncurry_lift_iff`).
 
 ## Main results
 
@@ -51,6 +54,8 @@ diffeomorphism (Tau Ceti's `AddCircle.isLocalDiffeomorph_prodMap_coe` and
 * `AddCircle.contMDiff_coe_toCircle`: the map `toCircle : AddCircle p → ℂ` is smooth.
 * `AddCircle.exists_contMDiff_comp_prodMap_coe_eq`: doubly periodic smooth maps of `ℝ × ℝ`
   descend to the torus.
+* `Function.Periodic.contMDiff_uncurry_lift_iff`: a periodic family of maps is jointly `C^n`
+  exactly when its lift to the circle is.
 -/
 
 public section
@@ -177,3 +182,23 @@ theorem exists_contMDiff_comp_prodMap_coe_eq {u : ℝ × ℝ → M}
   exact ⟨v, hv, hvQ⟩
 
 end AddCircle
+
+namespace Function.Periodic
+
+variable {p : ℝ} [Fact (0 < p)] {E H M E' H' N : Type*} [NormedAddCommGroup E]
+  [NormedSpace ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M]
+  [ChartedSpace H M] [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+  {J : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N] {n : ℕ∞ω}
+  {f : ℝ → N → M}
+
+/-- **Periodic families on the circle.** A family `f t` of maps `N → M` of period `p` in `t` is
+`C^n` jointly in `(t, x)` exactly when its lift `(θ, x) ↦ hf.lift θ x` to `AddCircle p × N` is. -/
+theorem contMDiff_uncurry_lift_iff (hf : Periodic f p) :
+    ContMDiff (𝓘(ℝ).prod J) I n (fun q : AddCircle p × N ↦ hf.lift q.1 q.2) ↔
+      ContMDiff (𝓘(ℝ).prod J) I n (fun q : ℝ × N ↦ f q.1 q.2) := by
+  rw [← ((AddCircle.isLocalDiffeomorph_coe p n).prodMap
+    (Diffeomorph.refl J N n).isLocalDiffeomorph).contMDiff_comp_iff
+    (QuotientAddGroup.mk_surjective.prodMap surjective_id) le_rfl]
+  exact Iff.of_eq (congrArg _ (funext fun q ↦ congrFun (hf.lift_coe q.1) q.2))
+
+end Function.Periodic
