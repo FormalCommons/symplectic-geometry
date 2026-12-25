@@ -13,10 +13,9 @@ public import TauCeti.CategoryTheory.Sites.LocallyConstant.Basic
 
 Let `A` be a closed monoidal category and `L` an object of `A` isomorphic to the unit `𝟙_ A`,
 such as a free module of rank one over a commutative ring. Composing a sheaf `F` with values in
-`A` with the internal hom functor `ihom L` gives a sheaf isomorphic to `F`: the isomorphism
-`ihom (𝟙_ A) ≅ ihom L` that `L ≅ 𝟙_ A` induces (`MonoidalClosed.internalHom.mapIso`), followed
-by `CategoryTheory.Sheaf.sheafComposeIhomUnitIso`. So the twisted sheaf is locally constant with
-values in a property `P` whenever `F` is (Tau Ceti's
+`A` with the internal hom functor `ihom L` gives a sheaf isomorphic to `F`
+(`CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit`). So the twisted sheaf is locally constant
+with values in a property `P` whenever `F` is (Tau Ceti's
 `CategoryTheory.Sheaf.IsLocallyConstantIn.of_iso`).
 
 ## Main results
@@ -39,11 +38,9 @@ variable {C : Type*} [Category C] {J : GrothendieckTopology C} {A : Type*} [Cate
 constant with values in `P`, then so is the sheaf `Hom(L, F)`, the composite of `F` with the
 internal hom functor `ihom L`. -/
 theorem IsLocallyConstantIn.sheafCompose_ihom {L : A} (e : L ≅ 𝟙_ A)
-    [J.HasSheafCompose (ihom L)] [J.HasSheafCompose (ihom (𝟙_ A))] {F : Sheaf J A}
-    (hF : F.IsLocallyConstantIn J P) :
+    [J.HasSheafCompose (ihom L)] {F : Sheaf J A} (hF : F.IsLocallyConstantIn J P) :
     ((sheafCompose J (ihom L)).obj F).IsLocallyConstantIn J P :=
-  hF.of_iso ((sheafComposeIhomUnitIso F).symm ≪≫
-    (sheafComposeMapIso J (MonoidalClosed.internalHom.mapIso e.op)).app F)
+  hF.of_iso (sheafComposeIhomIsoOfIsoUnit e F).symm
 
 end CategoryTheory.Sheaf
 
