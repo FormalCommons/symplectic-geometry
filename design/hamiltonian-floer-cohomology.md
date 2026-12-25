@@ -714,11 +714,12 @@ trajectory to a point whose depth is its number of breaks.
   The reading is then a homeomorphism onto a neighbourhood in the corner
   model, by `TauCeti.exists_homeomorph_cornerBall_of_injOn` (*The corner
   coordinates*, point 3, below). Injectivity off
-  the stratum comes from `CornerModel/`: the chains of
-  `BoxChainData.exists_homeomorph_brokenEndChains` read on the
-  level $b_s$ form Lipschitz graphs over the stratum with constants tending
-  to zero, and $\varphi_s$ is injective on them by the condition on its
-  derivative. Main statements:
+  the stratum comes from the joint graph (a) and the injectivity (b) of
+  that point, in `ParamChainNear/LevelGraph.lean`: the records of the
+  chains on all the levels together form a graph of small slope over the
+  product of the strata, and the maps $\varphi_s$ are injective on it by
+  the condition on their derivatives. The map `Λ` comes from (c) of that
+  point, in `ParamChainNear/LevelInverse.lean`. Main statements:
   `SymplecticGeometry.IsMorseSmaleGradient.exists_levelChart` (the level
   charts above, for every choice of the levels and of the maps
   $\varphi_s$),
@@ -1216,7 +1217,8 @@ the transit time between two regular levels on either side of $c_j$
    topological charts only (the entry of `ERRATA.md` cited under
    *Differences from [Wehrheim2012]*, below), and any continuous coordinate
    that vanishes exactly at the break serves as a corner coordinate. Not
-   taken.
+   taken. At fixed box parameters, the control in `w` alone needs no such
+   field (point 3).
 3. *The statement for `Corners.lean`.* No new homeomorphism is needed:
    the one of point 1 is the chart in the corner coordinates, for every
    `k`. For `k = 0` the cube is `S ×ˢ K` and there is no corner coordinate.
@@ -1227,27 +1229,171 @@ the transit time between two regular levels on either side of $c_j$
    and for `N` the image of a smaller cube about the point of `γ`, a
    compact neighbourhood of `γ` by point 1. Continuity comes from point 1
    and the continuity of the points on levels, `hnonneg` from
-   $\tau_j\ge0$, `hw0` from `γ` being the value of `e` at `τ = 0`. What
-   #20641 provides:
-   - for `hinj`, that at fixed box parameters the points of the chains
-     `e (τ, w)` on each level $b_s$ form Lipschitz graphs over the stratum
-     of `γ`, with constants that tend to `0` with `τ`, so that
-     $\varphi_s$, whose derivative is invertible on the stratum, separates
-     them;
-   - for `hΛ` and `hΞΛ`, the map `Λ` that sends `(τ, ξ)` with all
-     $\tau_j>0$ to the record of the chain `e (τ, w)` at which the
-     coordinates $\varphi_s$ take the value `ξ`, which exists for small
-     `ξ`, uniformly in small `τ`, by the same graphs, and tends to `γ` with
-     `(τ, ξ)`. So $\tau(\Lambda(\tau,\xi))=\tau$ replaces the transit
-     times $e^{-T_j(\Lambda s)}=s_j$ of #20641.
-4. *Files and issues.* No new file and no building issue: the step of
-   #21103, the transit times in place of the box parameters, is not
-   built, and `CornerModel/` gets no part of it. #20641 states the graphs
-   and `Λ` of point 3 at fixed box parameters, and #18848 builds the
-   charts from them. The module docstring of `Corners.lean` credits
-   [Wehrheim2012], Theorem 2.7 (iv), for the time spent near the critical
-   point, through $e^{-T_i}$, as corner coordinate; the box parameter is
-   that coordinate for the library's boxes.
+   $\tau_j\ge0$, `hw0` from `γ` being the value of `e` at `τ = 0`. Since
+   the first component of $\Xi$ is the box parameter, `hinj` and `hΞΛ`
+   are statements at fixed box parameters. Notation: $d_s$ is the
+   dimension of the stratum $\Sigma_s$ of `γ` on the level $b_s$, the
+   points of that level on trajectories from $c_s$ to $c_{s+1}$ (so
+   $d_s=\operatorname{ind}c_s-\operatorname{ind}c_{s+1}-1$ and
+   $\sum_s d_s=\dim(S\times K)$); `w₀` is the point of `S ×ˢ K` with
+   `e (0, w₀)` the chain of `γ`; $R_s(\tau,w)$ is the point of the chain
+   `e (τ, w)` on the level $b_s$ (`chainLevelPoints`), read in the
+   extended chart at $\gamma(b_s)$; and $F_\tau(w)=(\varphi_s(R_s(\tau,w)))_s$.
+   What #20641 provides, in this order:
+   - *(a) The joint graph.* For every `δ > 0` there are `a' > 0` and a
+     neighbourhood `W` of `w₀` in `S ×ˢ K` such that for every `τ` in
+     `[0, a'] ^ k`, every `w, w'` in `W` and every `s`, the difference
+     $R_s(\tau,w)-R_s(\tau,w')$ lies within
+     $\delta\max_{s'}\lVert R_{s'}(\tau,w)-R_{s'}(\tau,w')\rVert$ of the
+     tangent cone (`tangentConeAt`) of the chart image of $\Sigma_s$ at
+     the image of $\gamma(b_s)$. The bound on the right is the joint one,
+     over all levels: for `k ≥ 1` the points on one level do not form a
+     graph over $\Sigma_s$ by themselves, since at fixed `τ` the chains
+     form a family of dimension $\sum_s d_s$; it is the record
+     $(R_s)_s$ that is a graph over $\prod_s\Sigma_s$, with slope at most
+     `δ`. At `τ = 0` the records lie on the strata, and (a) holds as
+     they are `C¹` submanifolds of the levels.
+   - *(b) Injectivity.* If each $\varphi_s$, read in the chart at
+     $\gamma(b_s)$, has a strict derivative at that point whose norm on
+     the tangent cone of $\Sigma_s$ is bounded below by some `c > 0`, then
+     there are `a' > 0` and a neighbourhood `W` of `w₀` such that
+     $F_\tau$ is injective on `W` for every `τ ∈ [0, a'] ^ k`: by (a)
+     with $\delta<c/(2\lVert D\varphi\rVert)$, the derivative changes
+     the norm of a difference of records by at least $c/2$ times it, and
+     the remainder of the strict derivative is smaller on a small `W`;
+     two equal records come from one point of the cube by point 1. This
+     gives `hinj` on the image of `[0, a'] ^ k ×ˢ W`.
+   - *(c) The map `Λ`.* If $F_0$, the record of the broken chains
+     `e (0, w)` read through the $\varphi_s$, is injective on a compact
+     neighbourhood `W` of `w₀` and maps it onto a neighbourhood of
+     $F_0(w_0)$, which holds when each $\varphi_s$ restricts to a chart
+     of $\Sigma_s$ near $\gamma(b_s)$, since the face
+     `τ = 0` of the chart is a neighbourhood of `γ` among the trajectories
+     broken at every $c_j$ (point 1), then for `(τ, ξ)` near `0` with all
+     $\tau_j\ge0$ there is `w` in `W` with $F_\tau(w)=F_0(w_0)+\xi$, and
+     `w → w₀` as `(τ, ξ) → 0`. `Λ (τ, ξ)` is the broken trajectory of
+     `e (τ, w)`; so $\tau(\Lambda(\tau,\xi))=\tau$ by point 1, $\Xi$
+     of it is `(τ, ξ)`, and it tends to `γ`, which are `hΞΛ` and `hΛ`.
+     The existence needs no graph: $F_\tau\to F_0$ uniformly on the
+     compact `W` as `τ → 0`, by the continuity of `e`, and $F_0$ is a
+     homeomorphism of `W` onto its image, which contains a closed ball of
+     radius `2ρ` about $F_0(w_0)$. For $\lVert F_\tau-F_0\rVert<\rho$ and
+     $\lVert\xi\rVert\le\rho$, the map
+     $v\mapsto v-F_\tau(F_0^{-1}(v))+F_0(w_0)+\xi$ sends that ball into
+     itself, and a fixed point, by Tau Ceti's
+     `TauCeti.brouwerFixedPoint_closedBall`
+     (`AlgebraicTopology/Singular/BrouwerFixedPoint.lean`), is
+     $F_0(w)$ for a solution `w`. The choice of `w` need not be
+     continuous: the Tau Ceti theorem asks none of `Λ`. This replaces the
+     transit times $e^{-T_j(\Lambda s)}=s_j$ of #20641 by
+     $\tau(\Lambda(\tau,\xi))=\tau$.
+
+   *Where the slope bound of (a) comes from.* Not from the tower: the
+   member map of `HasChainExitGraphs` and `succDisc` are only continuous,
+   and `eventuallyFlatOn` of `IsBoxExitGraphs` bounds the slope of each
+   exit graph in the unstable coordinate of its own box only. (a) is a
+   property of the chains as sets: every chain `e (τ, w)` with $\tau_j>0$
+   runs through box `j` along an orbit segment of box time
+   $-\log\tau_j$ (`boxPieces_of_pos`), and through a box with
+   $\tau_j=0$ along a broken pair, whose entrance point lies on the stable
+   axis and whose exit point on the unstable axis. So no field of
+   `IsGluingTower`, `IsBoxExitGraphs` or `IsParamChart.exists_succ` is
+   added, and the induction is not restated. Two estimates give (a):
+   - *One box, boundary data* (a new file
+     `Analysis/Calculus/Morse/Gluing/BoundaryData.lean`, theorem
+     `SymplecticGeometry.exists_forall_norm_sub_le_of_flow_mem_box`). For a
+     flow on the box `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ` with the box and slab
+     estimates of the forward flow and, through `Prod.swap`, of the
+     reversed flow (the last two clauses of
+     `exists_flowBoxEstimates_comp_negGradientFlow_comp_symm`,
+     `Box/LambdaLemma.lean`), whose time-`h` maps move a point by `O(h)`
+     in `Eᵤ` and by `O(h ‖x‖)` in `Eₛ` (the hypothesis of
+     `TransitTime.lean`): for every `θ > 0` there is `T₀` such that any
+     two orbit segments from `p` over `[0, t]` and from `p'` over
+     `[0, t']` that stay in the box, with `t, t' ≥ T₀`, satisfy
+     $\lVert p_u-p'_u\rVert+\lVert(\Phi_tp)_s-(\Phi_{t'}p')_s\rVert\le
+     \theta(\lVert p_s-p'_s\rVert+\lVert(\Phi_tp)_u-(\Phi_{t'}p')_u\rVert+|t-t'|)$,
+     with the subscripts `s`, `u` for the two factors: the free data of
+     the boundary value problem, the stable coordinate at the entrance and
+     the unstable one at the exit, control the other two with a small
+     constant. For `t = t'` the proof runs the cone recursions of
+     `norm_fst_flow_sub_le_and_norm_snd_sub_le` forward for the stable
+     differences and backward for the unstable ones; an orbit that stays
+     in the box for a long time is near the stable axis on the first half
+     of the interval and near the unstable axis on the second, where the
+     slab estimates make the cross terms as small as wanted. The term in
+     `|t - t'|` then comes as in
+     `exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs`. It is
+     the estimate in the boundary data of the orbits of
+     `exists_forall_flow_mem_box_and_flow_mem_graph`, whose existence and
+     uniqueness the library has.
+   - *All boxes at once* (a new file
+     `Morse/Gradient/ParamChainNear/LevelGraph.lean`, theorem
+     `BoxChainData.IsBrokenEndChainsChart.exists_dist_tangentCone_le`,
+     statement (a)). The entrance points of the chains lie on the slices
+     of *The base chart, the induction and the closing off*, point 3,
+     transversals that are fixed for each box; their exit points do not,
+     since the exit point is the entrance point carried for the box time.
+     So first carry each exit point of box `j` along its orbit to a fixed
+     transversal near the exit point of `γ`. The time this takes is a `C¹` function of the exit
+     point, and it changes the transit time by an amount whose difference
+     between two chains is bounded by the difference of the carried exit
+     points; for `θ` small the first estimate, with `t ≠ t'`, absorbs it.
+     From that transversal the flow of the segment `j` carries the chain
+     through the level $b_j$ to the slice of box `j + 1`, by maps that are
+     fixed, `C¹` near the broken orbit and independent of `τ`; so the
+     carried exit point, the point on the level and the next entrance
+     point determine each other `C¹`. Near $\gamma(b_j)$ the level has
+     coordinates in which $\Sigma_j$ is the set where the stable exit
+     coordinate of box `j` and the unstable entrance coordinate of box
+     `j + 1` vanish (the transversality of $W^u(c_j)$ and $W^s(c_{j+1})$
+     in the level, `MorseSmale.lean`, of two `C¹` submanifolds,
+     `StableManifold.lean`); the remaining coordinates run along
+     $\Sigma_j$. For two chains with the same `τ`, the differences of these
+     normal coordinates are, box by box, the quantities that the first
+     estimate bounds by `θ` times the free ones, and the free ones are
+     bounded by the full differences of the records on the two adjacent
+     levels. At the ends the normal coordinates vanish: the first point
+     lies in $W^u(x)$ and the last exit in $W^s(y)$ (the field `ends` of
+     `BoxChainData.IsBrokenEndChainsChart`), and a box at an end, with
+     box parameter `0`, is broken, as is every box with $\tau_j=0$. So the
+     joint normal difference is at most $C\theta$ times the joint
+     difference, which is (a) once $C\theta\le\delta/2$ and `W` is small
+     enough that the strata, `C¹` submanifolds of the levels, lie within
+     `δ/2` of their tangent spaces in the same sense.
+   (b) follows (a) in `LevelGraph.lean`, as
+   `BoxChainData.IsBrokenEndChainsChart.exists_injOn_levelCoords`, and
+   (c) is in a new file `Morse/Gradient/ParamChainNear/LevelInverse.lean`,
+   as `BoxChainData.IsBrokenEndChainsChart.exists_levelCoords_eq`. For
+   `k = 0` with a box at `x` or `y`, (a) and (b) hold with no box
+   parameter, and (c) is the Brouwer argument at `τ` fixed to the empty
+   family. When `x` is a maximum, `y` a minimum and `k = 0`, there is no
+   chart `e` and #20641 provides nothing: the trajectories from `x` to `y`
+   meet the level in an open subset of it (*The base chart, the
+   induction and the closing off*, point 4), $\varphi_0$ is a chart of
+   the level, and `Corners.lean` takes its inverse as `Λ`.
+4. *Files and issues.* The step of #21103, the transit times in place of
+   the box parameters, is not built, and `CornerModel/` gets no part of
+   this. The three files of point 3 are new. #20641 is split into these
+   building issues, each of 150 to 400 lines:
+   - the estimate for one box in its boundary data
+     (`Gluing/BoundaryData.lean`);
+   - the joint graph (a) (`ParamChainNear/LevelGraph.lean`), blocked by
+     the first;
+   - the injectivity (b) (`ParamChainNear/LevelGraph.lean`), blocked by
+     the second;
+   - the map `Λ` of (c) (`ParamChainNear/LevelInverse.lean`), which needs
+     neither estimate and can start at once.
+   #18848 builds the charts from (b) and (c). The module docstring of
+   `Corners.lean` credits [Wehrheim2012], Theorem 2.7 (iv), for the time
+   spent near the critical point, through $e^{-T_i}$, as corner
+   coordinate; the box parameter is that coordinate for the library's
+   boxes. In Wehrheim's setting the metric is Euclidean in Morse
+   coordinates, the flow in each neighbourhood is linear, and the
+   estimate of `BoundaryData.lean` is explicit; the library proves it
+   for a flow with box and slab estimates, which is the route to any metric
+   that the entry of `ERRATA.md` cited under *Differences from
+   [Wehrheim2012]* records.
 
 **For `SmallHamiltonian/Corners.lean`.** The statements are for a compact
 boundaryless manifold and any smooth metric. `Floer.simplexFlowField i` is
