@@ -88,6 +88,32 @@ theorem stalkFunctor_map_regZeroSetSliceOrientationIso_trans_hom {I J K : Finset
   simp only [Iso.hom_inv_id_assoc]
   exact (congrArg (· ≫ _) (eqToHom_refl _ rfl)).trans (Category.id_comp _)
 
+theorem chartOrientationSheafIso_trans {I J K : Finset A} (hIJ : I ⊆ J) (hJK : J ⊆ K)
+    (U : Opens (TopCat.of X)) (hUI : (U : Set X) ⊆ 𝒜.footprint I)
+    (hUJ : (U : Set X) ⊆ 𝒜.footprint J) (hUK : (U : Set X) ⊆ 𝒜.footprint K) :
+    𝒜.chartOrientationSheafRestrictIso k (hIJ.trans hJK) U hUI hUK =
+      𝒜.chartOrientationSheafRestrictIso k hIJ U hUI hUJ ≪≫
+        𝒜.chartOrientationSheafRestrictIso k hJK U hUJ hUK := by
+  ext D : 4
+  induction D using Opposite.rec with | op D => ?_
+  refine ConcreteCategory.hom_ext _ _ fun s ↦ ?_
+  rw [Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+    ConcreteCategory.comp_apply]
+  apply (ConcreteCategory.bijective_of_isIso (eqToHom (U.sheafRestrict_obj_obj_obj'
+    ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal (𝒜.footprint K)))).obj
+      (𝒜.chartOrientationSheaf k K)) D))).1
+  apply (ConcreteCategory.bijective_of_isIso (eqToHom (Sheaf.pushforward_obj_obj_obj
+    (ofHom (ContinuousMap.subtypeVal (𝒜.footprint K))) (𝒜.chartOrientationSheaf k K)
+    (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D)))).1
+  apply (ConcreteCategory.bijective_of_isIso
+    ((eqToHom (𝒜.chartOrientationSheaf_def k K)).hom.app _)).1
+  apply ((𝒜.regZeroSetOrientationEquivariantStructure k K).invariantPushforwardObjEquiv
+    (ofHom (𝒜.regZeroSetFootprint K)) (𝒜.regZeroSetFootprint_restrictAction K) _).injective
+  apply Subtype.ext
+  refine TopCat.Presheaf.section_ext _ _ _ _ fun y hy ↦ ?_
+  trace_state
+  sorry
+
 end TauCeti.ImplicitAtlasWithBoundary
 
 end

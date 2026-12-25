@@ -916,11 +916,15 @@ theorem stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientation
           _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) z) hz
           ((𝒜.regZeroSetOrientationEquivariantStructure k J).invariantPushforwardObjEquiv
             (ofHom (𝒜.regZeroSetFootprint J)) (𝒜.regZeroSetFootprint_restrictAction J) _
-            ((eqToHom (𝒜.chartOrientationSheaf_def k J)).hom.app _ (eqToHom (Sheaf.pushforward_obj_obj_obj (ofHom (ContinuousMap.subtypeVal (𝒜.footprint J)))
-              (𝒜.chartOrientationSheaf k J) (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D))
-              (eqToHom (U.sheafRestrict_obj_obj_obj' ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal
-                (𝒜.footprint J)))).obj (𝒜.chartOrientationSheaf k J)) D)
-                ((𝒜.chartOrientationSheafRestrictIso k h U hUI hUJ).hom.hom.app (op D) s))))).val)) =
+            ((eqToHom (𝒜.chartOrientationSheaf_def k J)).hom.app _
+              (eqToHom (Sheaf.pushforward_obj_obj_obj
+                (ofHom (ContinuousMap.subtypeVal (𝒜.footprint J)))
+                (𝒜.chartOrientationSheaf k J) (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D))
+              (eqToHom (U.sheafRestrict_obj_obj_obj' ((Sheaf.pushforward _
+                (ofHom (ContinuousMap.subtypeVal (𝒜.footprint J)))).obj
+                  (𝒜.chartOrientationSheaf k J)) D)
+                ((𝒜.chartOrientationSheafRestrictIso k h U hUI hUJ).hom.hom.app (op D)
+                  s))))).val)) =
       (Sheaf.stalkPullbackIso _ (ofHom (𝒜.regZeroSetSliceFootprint h))
         ((sheafCompose _ (ihom (ModuleCat.of k
           (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
@@ -932,10 +936,13 @@ theorem stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientation
           (𝒜.ofHom_regZeroSetSliceFootprint_apply_mem_map_map h hz)
           ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
             (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) _
-            ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app _ (eqToHom (Sheaf.pushforward_obj_obj_obj (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))
-              (𝒜.chartOrientationSheaf k I) (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D))
-              (eqToHom (U.sheafRestrict_obj_obj_obj' ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal
-                (𝒜.footprint I)))).obj (𝒜.chartOrientationSheaf k I)) D) s)))).val) := by
+            ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app _
+              (eqToHom (Sheaf.pushforward_obj_obj_obj
+                (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))
+                (𝒜.chartOrientationSheaf k I) (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D))
+              (eqToHom (U.sheafRestrict_obj_obj_obj' ((Sheaf.pushforward _
+                (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
+                  (𝒜.chartOrientationSheaf k I)) D) s)))).val) := by
   have hz₀ : ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) z ∈
       (Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj
         ((𝒜.footprintInter J I).isOpenEmbedding_ofHomVal.isOpenMap.functor.obj
@@ -968,7 +975,7 @@ theorem stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientation
     intro M N e x
     subst e
     rfl
-  have hmap : ∀ {Y : TopCat.{w}} {F G : Y.Sheaf (ModuleCat.{w} k)} (e : F = G)
+  have hmap : ∀ {Y : TopCat.{w}} {F G : Y.Sheaf (ModuleCat.{w} k)} (_ : F = G)
       {V W : (Opens Y)ᵒᵖ} (g : V ⟶ W) (a : F.obj.obj V) (b : G.obj.obj V), HEq a b →
       HEq (F.obj.map g a) (G.obj.map g b) := by
     intro Y F G e V W g a b hab
