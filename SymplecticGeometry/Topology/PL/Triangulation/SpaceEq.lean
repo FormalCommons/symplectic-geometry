@@ -120,10 +120,8 @@ theorem isPLMap_id_ofSpaceEq (hL : L.faces.Finite) (h : L.space = s.K.coordCompl
       F (y.val : L.Vertex → ℝ) =
         ((s.e.symm (s.homeomorphOfSpaceEq hL h
           (Vertex.realizationHomeomorph L y))).val : s.ι → ℝ) := by
-    rw [coe_e_symm_homeomorphOfSpaceEq_apply,
-      Geometry.SimplicialComplex.realizationToAmbient_apply,
-      Vertex.realizationHomeomorph_apply_val,
-      Finsupp.linearCombination_mapDomain, Finsupp.linearCombination_apply,
+    rw [coe_e_symm_homeomorphOfSpaceEq_apply, Vertex.realizationToAmbient_realizationHomeomorph,
+      Finsupp.linearCombination_apply,
       Finsupp.sum_fintype _ _ (by simp)]
     simp [F, Fintype.linearCombination_apply]
   -- The vertex type and complex of `s.ofSpaceEq L hL h` are `L.Vertex` and
