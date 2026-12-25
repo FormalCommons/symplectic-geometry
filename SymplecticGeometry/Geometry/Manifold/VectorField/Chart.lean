@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Linearization
+import TauCeti.Geometry.Manifold.MFDeriv.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Curve
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
@@ -291,14 +292,10 @@ theorem VectorField.mpullback_extend_symm_apply_eq_fderiv (V : (x : M) → Tange
   have heq : e.extend I =ᶠ[𝓝 y] (e.extend I ∘ φ.symm) ∘ φ := by
     filter_upwards [(isOpen_extChartAt_source x).mem_nhds hyx] with y' h
     simp only [Function.comp_apply, φ.left_inv h]
-  have hφ := (mdifferentiableAt_extChartAt (I := I) hyx').hasMFDerivAt
   have hc : mfderiv I 𝓘(𝕜, E) (e.extend I) y (V y) =
-      mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) (e.extend I ∘ φ.symm) (φ y) (mfderiv I 𝓘(𝕜, E) φ y (V y)) := by
-    rw [((hχ.hasMFDerivAt.comp y hφ).congr_of_eventuallyEq_abuse heq).mfderiv]
-    -- `ContinuousLinearMap.comp_apply`, which `rw` cannot use: the codomain of the composite is
-    -- the tangent space at `(e.extend I ∘ φ.symm) (φ y)`, and that of the derivative of
-    -- `e.extend I` the one at `e.extend I y`.
-    rfl
+      mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) (e.extend I ∘ φ.symm) (φ y) (mfderiv I 𝓘(𝕜, E) φ y (V y)) :=
+    (TauCeti.mfderiv_apply_mfderiv_of_eventuallyEq_comp heq.symm hχ
+      (mdifferentiableAt_extChartAt hyx') (V y)).symm
   rw [mpullback_extend_symm_apply_eq_mfderiv V he hye (by simp [I.range_eq_univ]), hc,
     ← mpullback_extChartAt_symm_apply_eq_mfderiv V hyx (by simp [I.range_eq_univ]),
     mfderiv_eq_fderiv_apply]
