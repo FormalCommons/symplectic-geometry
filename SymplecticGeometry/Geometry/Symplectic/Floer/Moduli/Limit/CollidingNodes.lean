@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostClusterTree
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RootNodeValue
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereNode
-import Mathlib.SetTheory.Cardinal.NatCard
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Coordinates
 import SymplecticGeometry.Topology.Instances.AddCircle.Lift
@@ -105,15 +104,6 @@ theorem eq_of_attachmentPoint_eq_of_parent_eq_none {v₁ v₂ : {v // v ∉ rang
 
 end TrajectoryDomain
 
-/-- A constant level with two distinct children has at least two children. -/
-private theorem two_le_natCard_of_ne {w₀ : ℝ × ℝ} {T : BubbleLevelTree w₀} {j : T.ι}
-    (h : ∃ i₁ i₂, i₁ ≠ i₂ ∧ T.parent i₁ = Option.some j ∧ T.parent i₂ = Option.some j) :
-    2 ≤ Nat.card {b // T.parent b = Option.some j} := by
-  obtain ⟨i₁, i₂, hne, h₁, h₂⟩ := h
-  have : Nontrivial {b // T.parent b = Option.some j} :=
-    ⟨⟨⟨i₁, h₁⟩, ⟨i₂, h₂⟩, fun h ↦ hne (congrArg Subtype.val h)⟩⟩
-  exact Finite.one_lt_card_iff_nontrivial.2 this
-
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type}
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M]
@@ -184,7 +174,8 @@ theorem exists_strictMono_bubbleLevelTree_of_parent_eq_some (hs : 1 < Fintype.ca
   obtain ⟨φ, hφ, T, ι, c, ε, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈⟩ :=
     exists_strictMono_bubbleLevelTree_of_tendsto hs hinj
       (fun a ↦ (equivRealProdCLM.continuous.tendsto q).comp (hzq a)) (equivRealProdCLM q)
-  refine ⟨φ, hφ, T, ι, c, ε, h₁, h₂, h₃, h₄, h₅, h₆, h₇, fun j hj ↦ two_le_natCard_of_ne (h₈ j hj),
+  refine ⟨φ, hφ, T, ι, c, ε, h₁, h₂, h₃, h₄, h₅, h₆, h₇,
+    fun j hj ↦ let ⟨_, _, hne, h₁, h₂⟩ := h₈ j hj; T.two_le_natCard_of_parent_eq_some hne h₁ h₂,
     fun a ↦ (Lv a).w₀_infty_eq_of_parent_eq_some Lu he (hp a) (hg a) (h0 a) ?_ ?_⟩
   · simp_rw [hz]
     rcases hζ' with ⟨rfl, -⟩ | ⟨rfl, -⟩
@@ -193,6 +184,77 @@ theorem exists_strictMono_bubbleLevelTree_of_parent_eq_some (hs : 1 < Fintype.ca
   · rcases hζ' with ⟨rfl, hZ⟩ | ⟨rfl, hZ⟩
     · exact .inl ⟨q, rfl, hq, hZ⟩
     · exact .inr ⟨q, rfl, hq, hZ⟩
+
+/-- **Roots attached near one point that does not bubble, under constant levels.** Let `v a k`,
+for `a` in a finite type `s` with at least two elements, be distinct components of `x k` without
+parent, all attached to the cylinder `j k`, at points whose coordinates `(s_{a,k}, t_{a,k})`
+satisfy `s_{a,k} - τ k → s₀` and `t_{a,k} → t₀`. Read `v a k` through `g a k`, which takes `∞` to
+the node of `v a k` toward the cylinder, with a limit `L a` that does not bubble at `∞`. Let the
+shifted cylinders `(s, t) ↦ (x k).cylinderMap (j k) (τ k + s, t)` converge to `w` off the
+translates `Z + (0, m)` of a finite set `Z`, locally uniformly after the continuous injective map
+`e`, and let `(s₀, t₁)` not be such a translate, for a lift `t₁ ∈ ℝ` of `t₀`.
+
+Then there are lifts `y a k ∈ ℝ × ℝ` of the shifted coordinates `(s_{a,k} - τ k, t_{a,k})`, and
+along a subsequence `φ` a rooted tree of bubble levels `T`, with its root at `(s₀, t₁)`, an
+embedding `ι` of `s` into its levels, and centres `c` and scales `ε` of its levels, with the
+properties of `exists_strictMono_bubbleLevelTree_of_parent_eq_some` for the points `y a` and the
+point `(s₀, t₁)`; and the limit sphere of every `v a` takes at `∞` the value `w (s₀, t₁)`. -/
+theorem exists_strictMono_bubbleLevelTree_of_parent_eq_none (hs : 1 < Fintype.card s)
+    (L : ∀ a, SphereBubbleTreeLimit e (δ a) (η a) x (v a) (g a))
+    (hL : ∀ a, (0 : ℝ × ℝ) ∉ (L a).atInfty.Z)
+    (hg : ∀ a k, g a k ∞ = (flagPoint (x k).domain.data ((x k).domain.parentDart (v a k))).2)
+    (hv : ∀ k, Injective (v · k)) (hroot : ∀ a k, (x k).domain.parent (v a k) = none)
+    {j : ∀ k, Fin ((x k).domain.length + 1)} (hj : ∀ a k, (x k).domain.attachedIndex (v a k) = j k)
+    {τ : ℕ → ℝ} {s₀ : ℝ} {t₀ : AddCircle (1 : ℝ)}
+    (hs₀ : ∀ a, Tendsto (fun k ↦ (cylinderCoord ((x k).domain.attachmentPoint (v a k))).1 - τ k)
+      atTop (𝓝 s₀))
+    (ht₀ : ∀ a, Tendsto (fun k ↦ (cylinderCoord ((x k).domain.attachmentPoint (v a k))).2) atTop
+      (𝓝 t₀))
+    (he : Continuous e) (he_inj : Injective e) {Z : Finset (ℝ × ℝ)} {w : ℝ × ℝ → M}
+    (hw : TendstoLocallyUniformlyOn
+      (fun k ↦ e ∘ fun y : ℝ × ℝ ↦ (x k).cylinderMap (j k) (τ k + y.1, y.2)) (e ∘ w) atTop
+      {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z})
+    {t₁ : ℝ} (ht₁ : (t₁ : AddCircle (1 : ℝ)) = t₀) (hZ : (s₀, Int.fract t₁) ∉ Z) :
+    ∃ y : s → ℕ → ℝ × ℝ,
+      (∀ a k, (y a k).1 = (cylinderCoord ((x k).domain.attachmentPoint (v a k))).1 - τ k ∧
+        ((y a k).2 : AddCircle (1 : ℝ)) =
+          (cylinderCoord ((x k).domain.attachmentPoint (v a k))).2) ∧
+      ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ (T : BubbleLevelTree (s₀, t₁)) (ι : s ↪ T.ι)
+      (c : T.ι → ℕ → ℝ × ℝ) (ε : T.ι → ℕ → ℝ),
+      T.root ∉ range ι ∧ (∀ a i, T.parent i ≠ Option.some (ι a)) ∧
+      (∀ a j, T.parent (ι a) = Option.some j → j ∉ range ι) ∧
+      (∀ j ∉ range ι, (∀ k, 0 < ε j k) ∧ Tendsto (fun k ↦ ε j (φ k)) atTop (𝓝 0)) ∧
+      Tendsto (fun k ↦ c T.root (φ k)) atTop (𝓝 (s₀, t₁)) ∧
+      (∀ i ∉ range ι, ∀ j, T.parent i = Option.some j →
+        Tendsto (fun k ↦ (ε j (φ k))⁻¹ • (c i (φ k) - c j (φ k))) atTop (𝓝 (T.w i)) ∧
+        Tendsto (fun k ↦ ε i (φ k) / ε j (φ k)) atTop (𝓝 0)) ∧
+      (∀ a j, T.parent (ι a) = Option.some j →
+        Tendsto (fun k ↦ (ε j (φ k))⁻¹ • (y a (φ k) - c j (φ k))) atTop (𝓝 (T.w (ι a)))) ∧
+      (∀ j ∉ range ι, 2 ≤ Nat.card {b // T.parent b = Option.some j}) ∧
+      ∀ a, (L a).w₀ ∞ = w (s₀, t₁) := by
+  -- Lift the coordinates `t` to `ℝ` so that the lifts converge to `t₁`.
+  choose t' hcoe ht' using fun a ↦ AddCircle.exists_coe_eq_tendsto_of_tendsto (ht₁ ▸ ht₀ a)
+  set y : s → ℕ → ℝ × ℝ := fun a k ↦
+    ((cylinderCoord ((x k).domain.attachmentPoint (v a k))).1 - τ k, t' a k) with hy
+  -- The points `y · k` are distinct, as distinct roots are attached at distinct points.
+  have hinj (k : ℕ) : Injective (y · k) := fun a b hab ↦ by
+    obtain ⟨za, hza0, hza⟩ := (x k).domain.exists_attachmentPoint_eq_coe (v a k).property
+    obtain ⟨zb, hzb0, hzb⟩ := (x k).domain.exists_attachmentPoint_eq_coe (v b k).property
+    have hc : cylinderCoord ((x k).domain.attachmentPoint (v a k)) =
+        cylinderCoord ((x k).domain.attachmentPoint (v b k)) := by
+      simp only [hy, Prod.mk.injEq, sub_left_inj] at hab
+      exact Prod.ext hab.1 (by rw [← hcoe, ← hcoe, hab.2])
+    rw [hza, hzb, cylinderCoord_coe, cylinderCoord_coe] at hc
+    refine hv k <| (x k).domain.eq_of_attachmentPoint_eq_of_parent_eq_none (hroot a k)
+      (hroot b k) ((hj a k).trans (hj b k).symm) ?_
+    rw [hza, hzb, Complex.cylinderCoord_injOn hza0 hzb0 hc]
+  obtain ⟨φ, hφ, T, ι, c, ε, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈⟩ :=
+    exists_strictMono_bubbleLevelTree_of_tendsto hs hinj
+      (fun a ↦ (hs₀ a).prodMk_nhds (ht' a)) (s₀, t₁)
+  exact ⟨y, fun a k ↦ ⟨rfl, hcoe a k⟩, φ, hφ, T, ι, c, ε, h₁, h₂, h₃, h₄, h₅, h₆, h₇,
+    fun j hj ↦ let ⟨_, _, hne, h₁, h₂⟩ := h₈ j hj; T.two_le_natCard_of_parent_eq_some hne h₁ h₂,
+    fun a ↦ (L a).w₀_infty_eq_of_parent_eq_none (hL a) (hg a) (hroot a) (hj a) (hs₀ a) (ht₀ a) he
+      he_inj hw ht₁ hZ⟩
 
 end Trajectory
 
