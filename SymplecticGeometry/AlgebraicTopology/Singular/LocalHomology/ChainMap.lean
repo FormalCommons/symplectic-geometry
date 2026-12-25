@@ -79,7 +79,9 @@ lemma localChainMap_def {S : Set M} {T : Set N} (h : j ⁻¹' T ⊆ S) :
   (rfl)
 
 /-- The chain map induced by the identity is the restriction map. -/
-@[simp]
+-- Not `@[simp]`: both sides are maps between chains of pairs of `TopCat.of` spaces, and
+-- `simp only` with this lemma does not close a goal equal to it, since `simp` sees those spaces in
+-- another form.
 lemma localChainMap_id {S T : Set M} (h : ContinuousMap.id M ⁻¹' T ⊆ S) :
     localChainMap R (ContinuousMap.id M) h = localChainRestriction R h := by
   rw [localChainMap_def, localChainRestriction_def]

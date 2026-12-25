@@ -348,7 +348,8 @@ induces is the map `Hₙ(M, M ∖ f⁻¹K) → Hₙ(N, N ∖ K)` that the homeom
 `n = dim E`, read through Tau Ceti's comparison of germs of a pushforward
 (`TopCat.Presheaf.toKPresheafPushforwardIso`) and through the counits of the equivalences of
 sheaves and K-sheaves on `M` and on `N`. -/
-@[simp]
+-- Not `@[simp]`: the statement is about `TopCat.of` spaces, and `simp only` with this lemma does
+-- not close a goal equal to it, since `simp` sees those spaces in another form.
 theorem orientationSheafPushforwardIso_hom_app (f : C(M, N)) (hf : IsHomeomorph f)
     (K : Compacts (TopCat.of N)) :
     haveI := ChartedSpace.locallyCompactSpace E M
@@ -478,7 +479,8 @@ theorem orientationSheafPushforwardIso_hom_comp {P : Type w} [TopologicalSpace P
 `M` is the identity: the pushforward along the identity is, by definition, the sheaf itself, and
 Mathlib's identification of the two (`CategoryTheory.Functor.sheafPushforwardContinuousId`) is the
 identity. -/
-@[simp]
+-- Not `@[simp]`: the statement is about `TopCat.of` spaces, and `simp only` with this lemma does
+-- not close a goal equal to it, since `simp` sees those spaces in another form.
 theorem orientationSheafPushforwardIso_hom_id (hid : IsHomeomorph (ContinuousMap.id M)) :
     (orientationSheafPushforwardIso k (E := E) (ContinuousMap.id M) hid).hom = 𝟙 _ := by
   have := ChartedSpace.locallyCompactSpace E M
@@ -1079,7 +1081,9 @@ theorem orientationRelBoundarySheafStalkIso_def (hf : f ≠ 0) (x : M) :
 
 /-- `orientationRelBoundarySheafStalkIso` sends the germ at `x` of a section over `U` to its
 component on `{x}`, in `Hₙ(M, M ∖ {x}; k)`. -/
-@[reassoc (attr := simp)]
+-- Not `@[simp]`: the statement is about `TopCat.of` spaces, and `simp only` with this lemma does
+-- not close a goal equal to it, since `simp` sees those spaces in another form.
+@[reassoc]
 theorem germ_orientationRelBoundarySheafStalkIso_hom (hf : f ≠ 0) (x : M) (U : Opens M)
     (hx : x ∈ U) :
     (orientationRelBoundarySheaf k M hf).presheaf.germ U x hx ≫

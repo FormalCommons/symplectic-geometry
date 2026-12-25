@@ -231,7 +231,8 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp {P : Type w}
 
 /-- **The transport respects the identity.** The isomorphism for the identity of `M` is the
 identity. -/
-@[simp]
+-- Not `@[simp]`: the statement is about `TopCat.of` spaces, and `simp only` with this lemma does
+-- not close a goal equal to it, since `simp` sees those spaces in another form.
 theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_id
     (hid : IsHomeomorph (ContinuousMap.id M)) :
     (orientationSheafPushforwardIsoOfIsHomeomorph k I I (ContinuousMap.id M) hid).hom = 𝟙 _ := by
@@ -266,7 +267,9 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_def (f : C(M, N)) (hf : IsHomeomo
 /-- `orientationSheafStalkIsoOfIsHomeomorph` sends the germ at `x` of a section over the preimage
 `f⁻¹ V` of an open set `V` of `N` to the germ at `f x` of its image over `V` under
 `orientationSheafPushforwardIsoOfIsHomeomorph`. -/
-@[reassoc (attr := simp)]
+-- Not `@[simp]`: the statement is about `TopCat.of` spaces, and `simp only` with this lemma does
+-- not close a goal equal to it, since `simp` sees those spaces in another form.
+@[reassoc]
 theorem germ_orientationSheafStalkIsoOfIsHomeomorph_hom (f : C(M, N)) (hf : IsHomeomorph f)
     (V : Opens N) (x : M) (hx : f x ∈ V) :
     (orientationSheaf k M I).presheaf.germ ((Opens.map (TopCat.ofHom f)).obj V) x hx ≫
@@ -280,7 +283,8 @@ theorem germ_orientationSheafStalkIsoOfIsHomeomorph_hom (f : C(M, N)) (hf : IsHo
 
 /-- **The stalk isomorphism respects the identity.** The stalk isomorphism of the identity of `M`
 is the identity. -/
-@[simp]
+-- Not `@[simp]`: the statement is about `TopCat.of` spaces, and `simp only` with this lemma does
+-- not close a goal equal to it, since `simp` sees those spaces in another form.
 theorem orientationSheafStalkIsoOfIsHomeomorph_hom_id (hid : IsHomeomorph (ContinuousMap.id M))
     (x : M) :
     (orientationSheafStalkIsoOfIsHomeomorph k I I (ContinuousMap.id M) hid x).hom = 𝟙 _ := by
@@ -400,7 +404,7 @@ theorem orientationSheafStalkEndOfIsHomeomorph_def (f : C(M, M)) (hf : IsHomeomo
 theorem orientationSheafStalkEndOfIsHomeomorph_id (hid : IsHomeomorph (ContinuousMap.id M))
     (x : M) (hx : ContinuousMap.id M x = x) :
     orientationSheafStalkEndOfIsHomeomorph k I (ContinuousMap.id M) hid x hx = 𝟙 _ := by
-  simp [orientationSheafStalkEndOfIsHomeomorph_def]
+  simp [orientationSheafStalkEndOfIsHomeomorph_def, orientationSheafStalkIsoOfIsHomeomorph_hom_id]
 
 /-- For homeomorphisms `f, g : M → M` fixing `x`, the stalk endomorphism of `g ∘ f` at `x` is
 that of `f` followed by that of `g`. -/

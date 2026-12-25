@@ -466,7 +466,8 @@ theorem segmentTripleArrowHom_left : (c.segmentTripleArrowHom p L h).left = 𝟙
 /-- The map of targets of `segmentTripleArrowHom` is the identification
 `TopPair.singularChainComplexFunctor_obj_obj` of the relative chains of
 `(M^{≤t}, M^{≤t} \ c.segment)`. -/
-@[simp]
+-- Not `@[simp]`: the statement is about `TopCat.of` spaces, and `simp only` with this lemma does
+-- not close a goal equal to it, since `simp` sees those spaces in another form.
 theorem segmentTripleArrowHom_right :
     (c.segmentTripleArrowHom p L h).right =
       eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) :=

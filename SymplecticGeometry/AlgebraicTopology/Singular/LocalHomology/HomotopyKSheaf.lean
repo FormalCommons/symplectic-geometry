@@ -81,7 +81,8 @@ def isoComplPairDiagramOfHomeomorph (F : J ⥤ TopPair.{w})
 
 /-- The components of `isoComplPairDiagramOfHomeomorph` are the homeomorphisms `e j` on points of
 the ambient spaces. -/
-@[simp]
+-- Not `@[simp]`: the statement is about `TopCat.of` spaces, and `simp only` with this lemma does
+-- not close a goal equal to it, since `simp` sees those spaces in another form.
 lemma isoComplPairDiagramOfHomeomorph_hom_app_fst_apply (F : J ⥤ TopPair.{w})
     (e : ∀ j, (F.obj j).fst ≃ₜ TopCat.of N)
     (he : ∀ j x, x ∈ range (F.obj j).map ↔ e j x ∈ (W j)ᶜ)
