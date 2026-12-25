@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostClu
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeReplaceLeaves
 import SymplecticGeometry.Algebra.BigOperators.Fiber
 public import SymplecticGeometry.SetTheory.Cardinal.NatCard
-import TauCeti.Order.Filter.AtTopBot
 
 /-!
 # Hanging trees of spheres on a level of a tree, at points that do not bubble
@@ -41,8 +40,9 @@ the constant levels of `P p`. Every level of `hang` is seen through one of the t
 `SymplecticGeometry.Floer.BubbleLevelTree.exists_strictMono_isRescalingTree_graft` takes for `P p`
 the tree of rescaled differences of the points tending to `p`
 (`SymplecticGeometry.Floer.exists_strictMono_bubbleLevelTree_of_tendsto`). These trees, at the
-finitely many points of collision, are found along nested subsequences, which
-`TauCeti.extraction_forall_mem_finset` turns into one subsequence. The resulting tree contains `T`
+finitely many points of collision, come along one subsequence from
+`SymplecticGeometry.Floer.exists_strictMono_forall_bubbleLevelTree_of_tendsto`. The resulting tree
+contains `T`
 and every `S b` as subtrees with their spheres; its spheres are attached; every added constant
 level has at least two children; a level with a constant sphere has at least two children when
 this holds in `T` and in every `S b`; and a sum over its spheres of a function that vanishes on
@@ -90,25 +90,13 @@ theorem exists_strictMono_forall_isRescalingTree {s : Type} [Finite s] {y : s �
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ p, 1 < Nat.card {b // q b = p} →
       ∃ (P : BubbleLevelTree p) (e : {b // q b = p} ↪ P.ι) (c : P.ι → ℕ → ℝ × ℝ)
         (ε : P.ι → ℕ → ℝ), P.IsRescalingTree (fun (b : {b // q b = p}) ν ↦ y b ν) p φ e c ε := by
-  classical
-  have := Fintype.ofFinite s
-  have := Fintype.ofFinite {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}}
-  obtain ⟨φ, hφ, hP⟩ := TauCeti.extraction_forall_mem_finset (s := Finset.univ)
-    (P := fun (p : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}}) φ ↦
-      ∃ (P : BubbleLevelTree p.val) (e : {b // q b = p.val} ↪ P.ι)
-        (c : P.ι → ℕ → ℝ × ℝ) (ε : P.ι → ℕ → ℝ),
-        P.IsRescalingTree (fun (b : {b // q b = p.val}) ν ↦ y b ν) p.val φ e c ε)
-    (fun p _ φ hφ ↦ by
-      have := Finite.one_lt_card_iff_nontrivial.1 p.property
-      obtain ⟨ψ, hψ, P, e, c, ε, h⟩ :=
-        exists_strictMono_bubbleLevelTree_of_tendsto (s := {b // q b = p.val})
-          (z := fun b ν ↦ y b (φ ν)) (q := p.val)
-          (fun ν a a' h ↦ Subtype.ext (hy (φ ν) h))
-          (fun b ↦ by simpa only [b.property, comp_def] using (hq b.val).comp hφ.tendsto_atTop)
-          p.val
-      exact ⟨ψ, hψ, P, e, _, _, h.of_comp hφ.injective⟩)
-    fun _ _ _ _ hψ ⟨P, e, c, ε, h⟩ ↦ ⟨P, e, c, ε, h.comp_strictMono hψ⟩
-  exact ⟨φ, hφ, fun p hp ↦ hP ⟨p, hp⟩ (Finset.mem_univ _)⟩
+  have : ∀ p : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}}, Nontrivial {b // q b = p.val} :=
+    fun p ↦ Finite.one_lt_card_iff_nontrivial.1 p.property
+  obtain ⟨φ, hφ, hP⟩ := exists_strictMono_forall_bubbleLevelTree_of_tendsto
+    (κ := {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}}) (α := fun p ↦ {b // q b = p.val})
+    (z := fun _ b ν ↦ y b ν) (q := Subtype.val) (fun _ ν _ _ h ↦ Subtype.ext (hy ν h))
+    fun _ b ↦ by simpa only [b.property] using hq b.val
+  exact ⟨φ, hφ, fun p hp ↦ hP ⟨p, hp⟩⟩
 
 section Hang
 
