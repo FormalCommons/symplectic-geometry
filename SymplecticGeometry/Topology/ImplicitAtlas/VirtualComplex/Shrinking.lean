@@ -94,9 +94,11 @@ def Shrinking.partialVirtualDiagramHom (B : Finset A) :
 
 variable {k hΓ d}
 
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 /-- The component of the map of interval diagrams at an interval `I ⊆ J` is the map of partial
 virtual complexes. -/
-@[simp]
 theorem Shrinking.partialVirtualDiagramHom_app (B : Finset A)
     (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     (S.partialVirtualDiagramHom k hΓ d B).app x =
@@ -186,9 +188,11 @@ def Shrinking.absolutePartialVirtualDiagramHom (B : Finset A) :
 
 variable {k hΓ}
 
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 /-- The component of the map of interval diagrams of absolute partial complexes at an interval
 `I ⊆ J` is the map of absolute partial virtual complexes. -/
-@[simp]
 theorem Shrinking.absolutePartialVirtualDiagramHom_app (B : Finset A)
     (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     (S.absolutePartialVirtualDiagramHom k hΓ B).app x =

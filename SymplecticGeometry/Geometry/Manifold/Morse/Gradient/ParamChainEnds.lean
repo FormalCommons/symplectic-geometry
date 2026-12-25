@@ -57,8 +57,7 @@ a given compact set, which is `{0}` at an end with a box.
   `SymplecticGeometry.BoxChainData.IsGluingTower.exists_isCompact_forall_snd_last_mem_stableSet`,
   and the chains leave the last box in the stable set of the minimum. When the slices at both
   ends are complements of the lines of the field, the partner of a value of the homeomorphism is
-  unique for small moves of the entrance points into the inner boxes along their orbits, whatever
-  the moves at the ends. The homeomorphism is
+  unique for any moves of its points along their orbits. The homeomorphism is
   `SymplecticGeometry.BoxChainData.IsParamChart.exists_homeomorph_padEnds` on the chart of
   `SymplecticGeometry.BoxChainData.exists_isParamChart_of_brokenChain`.
 
@@ -401,19 +400,16 @@ the parameter vanishes exactly when that piece is broken at the critical point o
 `P (0, ι y₀, v₀)`, with `v₀ = 0` if `be` and `v₀ = z₀` otherwise, is the value of `e` at
 `(0, ι y₀, v₀)`.
 
-The partner of a value of `e` is unique: there are `ε > 0` and neighbourhoods `N j` of the
-entrance points `φ (T' j) (w (j - 1))` into the boxes `1 ≤ j ≤ n` such that `q' = q` whenever
-`e q'` is `e q` with its first point moved by `φ (t 0)` and its pieces moved along their orbits
-by the times `t` (`BoxChainData.Chains.flowMove`), where `|t j| < ε` for `1 ≤ j ≤ n`, `t 0 = 0`
-if `bs`, `t (n + 1) = 0` if `be` and `t j = 0` for `j > n + 1`, and `e q` enters box `j` in
-`N j` for `1 ≤ j ≤ n`. The times `t 0` if `bs` is false and `t (n + 1)` if `be` is false are not
-bounded: at a maximum, all the chains enter box `0` near the point read from `(y₀, 0)`, which is
-not critical, with stable coordinates on the slice `y₀ + H₀`, so
-`NegGradientBoxChart.exists_mem_nhds_forall_eq_zero_of_readStable_mem` gives `t 0 = 0`; at a
-minimum,
+The partner of a value of `e` is unique: `q' = q` whenever `e q'` is `e q` with its first point
+moved by `φ (t 0)` and its pieces moved along their orbits by the times `t`
+(`BoxChainData.Chains.flowMove`), where `t 0 = 0` if `bs`, `t (n + 1) = 0` if `be` and
+`t j = 0` for `j > n + 1`. No time is bounded: at a maximum, all the chains enter box `0` near
+the point read from `(y₀, 0)`, which is not critical, with stable coordinates on the slice
+`y₀ + H₀`, so `NegGradientBoxChart.exists_mem_nhds_forall_eq_zero_of_readStable_mem` gives
+`t 0 = 0`; at a minimum,
 `BoxChainData.IsGluingTower.exists_isCompact_forall_snd_last_mem_stableSet_and_eq_zero` gives
 `t (n + 1) = 0`. Then `BoxChainData.IsGluingTower.eq_of_apply_eq_flowMove`, read through
-`Fin.padEnds`, gives `q' = q`; it needs neither the bound `ε` nor the sets `N j`. -/
+`Fin.padEnds`, gives `q' = q` for any times at the inner boxes. -/
 theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs be : Bool)
     {n k : ℕ} (hk : n + 1 = bs.toNat + k + be.toNat)
     (hc : ∀ j ≤ n, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (j + 1)) = 0)
@@ -506,11 +502,8 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
             be a K,
         ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).IsBrokenEndChainsChart Γ' P
           hk b xs ye e ∧
-        ∃ ε > (0 : ℝ), ∃ N : ℕ → Set M,
-          (∀ j < n, N (j + 1) ∈ 𝓝 (negGradientFlow g hf (T' (j + 1)) (w j))) ∧ ∀ q q',
-            (∀ j : Fin (n + 1), 0 < (j : ℕ) → ((e q : Chains M (n + 1)).2.2 j).1 ∈ N j) →
-            ∀ t : ℕ → ℝ, (bs = true → t 0 = 0) → (be = true → t (n + 1) = 0) →
-            (∀ j, n + 1 < j → t j = 0) → (∀ j, 0 < j → j ≤ n → |t j| < ε) →
+        ∀ q q' (t : ℕ → ℝ), (bs = true → t 0 = 0) → (be = true → t (n + 1) = 0) →
+            (∀ j, n + 1 < j → t j = 0) →
             (e q' : Chains M (n + 1)) =
               (negGradientFlow g hf (t 0) (e q : Chains M (n + 1)).1,
                 ((e q : Chains M (n + 1)).flowMove (negGradientFlow g hf) t).2) → q' = q := by
@@ -563,8 +556,7 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
   refine ⟨min (D.ρ₀ 0) ρs, ρ₀', r', T', Γ', w, S₀, Y, inferInstance, S', ι, a, G, P, X,
     inferInstance, A, m, μ, γ, h, T₀, a', K, lt_min hρ₀ hρs, min_le_left _ _, ht, hS₀c, hy₀S₀,
     hS₀t, hS₀f, hbr, ha', hg.isParamChart.isCompact, hKc, hK0, hKz, e',
-    ⟨ha'a, hKr, fun c hc ↦ ?_, he'⟩, 1, one_pos, fun _ ↦ univ, fun _ _ ↦ univ_mem,
-    fun q q' _ t ht0 htn htk _ hPq ↦ ?_⟩
+    ⟨ha'a, hKr, fun c hc ↦ ?_, he'⟩, fun q q' t ht0 htn htk hPq ↦ ?_⟩
   · rw [himg] at hc
     obtain ⟨⟨τ, y, v⟩, ⟨hτ, -, -, hy, hv⟩, rfl⟩ := hc
     have hτa : τ ∈ univ.pi (fun _ : Fin (n + 1) ↦ Icc 0 a) :=

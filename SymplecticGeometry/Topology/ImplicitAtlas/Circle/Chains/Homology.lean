@@ -108,10 +108,12 @@ def baseChainsHomologyIso (j : ℕ) :
     Functor.isoWhiskerLeft base
       (eqToIso (TopPair.singularHomologyFunctor_eq_chainComplexFunctor (ModuleCat.of R R) j).symm)
 
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 /-- The component of `baseChainsHomologyIso` at a circle pair: the homology isomorphism of the
 extension along `embeddingUpIntLE 1`, then that of the extension along `embeddingDownNatAdd`, then
 the identification of the homology of the singular chain complex with singular homology. -/
-@[simp]
 theorem baseChainsHomologyIso_hom_app (j : ℕ) (P : CirclePair.{u}) :
     (baseChainsHomologyIso R j).hom.app P =
       (((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
