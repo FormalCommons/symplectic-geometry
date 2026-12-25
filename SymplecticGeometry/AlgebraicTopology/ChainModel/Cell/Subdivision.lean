@@ -36,6 +36,15 @@ largest face of the chain comes first, as in Tau Ceti's `TauCeti.BarycentricSubd
 Tau Ceti's `AbstractSimplicialComplex.orderedBarycentricSubdivision` orders the vertices by the
 linear extension itself, so that there the rank increases along every simplex.
 
+A set of vertices of the subdivision lies in the subcomplex of a stratum `t` exactly when it is a
+simplex whose faces lie in the subcomplex of `t` of `X`
+(`SymplecticGeometry.PLCell.mem_subdivision_subcomplex_iff`). So the vertices of the face at `s` of
+the subdivision are the barycenters of the faces of the subcomplex of `s`, and these are the faces
+of the triangulation of the face of `X` at `s`: this is the equivalence of vertices
+`SymplecticGeometry.PLCell.subdivisionFaceVertexEquiv` from the face of the subdivision to the
+subdivision of the face. It keeps the rank, matches the subcomplexes of the strata on both sides,
+and so is strictly monotone on every face.
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.subdivision`: the barycentric subdivision of a cell, with its
@@ -45,6 +54,8 @@ linear extension itself, so that there the rank increases along every simplex.
 * `SymplecticGeometry.PLCell.subdivisionVertexEquiv`: the vertices of the subdivision are the
   faces of the triangulation of the cell.
 * `SymplecticGeometry.PLCell.subdivisionRank`: the rank of a vertex of the subdivision.
+* `SymplecticGeometry.PLCell.subdivisionFaceVertexEquiv`: the vertices of the face of the
+  subdivision of a cell are those of the subdivision of the face.
 
 ## Main results
 
@@ -53,6 +64,12 @@ linear extension itself, so that there the rank increases along every simplex.
 * `SymplecticGeometry.PLCell.strictAntiOn_subdivisionRank`: on each simplex of the subdivision,
   the order of the vertices is that of strictly decreasing rank
   (`SymplecticGeometry.PLCell.subdivision_lt_iff_subdivisionRank_lt`).
+* `SymplecticGeometry.PLCell.mem_subdivision_subcomplex_iff`: the subcomplex of a stratum of the
+  subdivision holds the simplices whose faces lie in the subcomplex of that stratum of the cell.
+* `SymplecticGeometry.PLCell.map_subdivisionFaceVertexEquiv_mem_subcomplex_iff`: the equivalence
+  of vertices of a face of the subdivision matches the subcomplexes of the strata, and
+  `SymplecticGeometry.PLCell.strictMonoOn_subdivisionFaceVertexEquiv`: it is strictly monotone on
+  every face.
 
 ## References
 
@@ -267,6 +284,168 @@ theorem subdivision_lt_iff_subdivisionRank_lt {σ : Finset X.subdivision.triangu
     (hσ : σ ∈ X.subdivision.triangulation.K) {v w : X.subdivision.triangulation.ι} (hv : v ∈ σ)
     (hw : w ∈ σ) : v < w ↔ X.subdivisionRank w < X.subdivisionRank v :=
   ((X.strictAntiOn_subdivisionRank hσ).lt_iff_gt hw hv).symm
+
+/-! ### The subcomplexes of the subdivision -/
+
+/-- A finite set of vertices of the subdivision of a cell `X` lies in the subcomplex of a stratum
+`t` exactly when it is a simplex of the subdivision whose vertices are the barycenters of faces of
+the subcomplex of `t` in `X`. -/
+theorem mem_subdivision_subcomplex_iff {t : X.Idx}
+    {σ : Finset X.subdivision.triangulation.ι} :
+    σ ∈ X.subdivision.subcomplex t ↔ σ ∈ X.subdivision.triangulation.K ∧
+      ∀ v ∈ σ, (X.subdivisionVertexEquiv v).val ∈ X.subcomplex t := by
+  classical
+  -- The subcomplex of `t` of `X.subdivision` is the stratum subcomplex of `t` of the
+  -- retriangulation, and its complex the vertex scheme of the barycentric subdivision, by
+  -- definition.
+  refine (mem_stratumSubcomplex_iff (r := X.subdivisionRetriangulation) (s := t)
+    (σ := σ)).trans ?_
+  rw [stratumComplex_def]
+  refine and_congr (Vertex.mem_vertexScheme_iff (σ := σ)).symm Iff.rfl |>.trans
+    (and_congr_right fun hσ => ?_)
+  obtain ⟨hne, hch⟩ := X.mem_subdivision_triangulation_K_iff.mp hσ
+  have himg : ((σ.map ⟨Vertex.val, Vertex.val_injective⟩ : Finset _) :
+      Set (X.triangulation.ι → ℝ)) = X.triangulation.K.coordFaceBarycenter ''
+        ((σ.image X.subdivisionVertexEquiv : Finset _) : Set (Face X.triangulation.K)) := by
+    refine Set.ext fun x => ⟨fun hx => ?_, ?_⟩
+    · obtain ⟨v, hv, rfl⟩ := Finset.mem_map.mp (Finset.mem_coe.mp hx)
+      exact ⟨_, Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hv),
+        X.coordFaceBarycenter_subdivisionVertexEquiv v⟩
+    · rintro ⟨_, hρ, rfl⟩
+      obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hρ)
+      exact Finset.mem_map.mpr ⟨v, hv, (X.coordFaceBarycenter_subdivisionVertexEquiv v).symm⟩
+  rw [himg, convexHull_image_coordFaceBarycenter_subset_space_coordSubcomplex_iff
+    (hne.image _) (by rwa [Finset.coe_image]), Finset.forall_mem_image]
+
+/-- A vertex of the subdivision of a cell `X` is a vertex of the subcomplex of a stratum `t`
+exactly when its face is a face of the subcomplex of `t` in `X`. -/
+theorem mem_vertices_subdivision_subcomplex_iff {t : X.Idx}
+    {v : X.subdivision.triangulation.ι} :
+    v ∈ (X.subdivision.subcomplex t).vertices ↔
+      (X.subdivisionVertexEquiv v).val ∈ X.subcomplex t := by
+  rw [PreAbstractSimplicialComplex.mem_vertices, mem_subdivision_subcomplex_iff,
+    mem_subdivision_triangulation_K_iff, Finset.coe_singleton, Set.image_singleton]
+  simp [IsChain.singleton]
+
+/-! ### The vertices of a face of the subdivision -/
+
+section Face
+
+variable (s : X.Idx)
+
+/-- The vertices of the face at `s` of the subdivision of a cell `X` are those of the subdivision
+of the face of `X` at `s`. A vertex on the left is the barycenter of a face `σ` of the subcomplex
+of `s` in `X`, and goes to the barycenter of `σ` read on the vertices of the face of `X` at `s`
+(`SymplecticGeometry.PLCell.facePreimage`). -/
+def subdivisionFaceVertexEquiv :
+    (X.subdivision.face s).triangulation.ι ≃ (X.face s).subdivision.triangulation.ι where
+  toFun v := (X.face s).subdivisionVertexEquiv.symm <|
+    facePreimage (X.subdivisionVertexEquiv (X.subdivision.faceVertexEmb s v)).val
+      (X.mem_vertices_subdivision_subcomplex_iff.mp (faceVertexEmb_apply v ▸ v.property))
+  invFun w := ⟨X.subdivisionVertexEquiv.symm
+      ⟨((X.face s).subdivisionVertexEquiv w).val.map (X.faceVertexEmb s),
+        X.subcomplex_le s ((mem_face_triangulation_K_iff _).mp
+          ((X.face s).subdivisionVertexEquiv w).property)⟩,
+    X.mem_vertices_subdivision_subcomplex_iff.mpr <| by
+      rw [Equiv.apply_symm_apply]
+      exact (mem_face_triangulation_K_iff _).mp ((X.face s).subdivisionVertexEquiv w).property⟩
+  left_inv v := by
+    refine Subtype.ext ((Equiv.symm_apply_eq _).mpr (Subtype.ext ?_))
+    simp only [Equiv.apply_symm_apply, map_coe_facePreimage]
+    exact congrArg (fun v => (X.subdivisionVertexEquiv v).val) (faceVertexEmb_apply v)
+  right_inv w := by
+    refine (Equiv.symm_apply_eq _).mpr (Subtype.ext ?_)
+    rw [← Finset.map_inj (f := X.faceVertexEmb s), map_coe_facePreimage]
+    exact (congrArg (fun v => (X.subdivisionVertexEquiv v).val) (faceVertexEmb_apply _)).trans
+      (congrArg Subtype.val (X.subdivisionVertexEquiv.apply_symm_apply _))
+
+variable {X s}
+
+/-- The face of the image of a vertex under `subdivisionFaceVertexEquiv` is the face of the
+vertex, read on the vertices of the face of `X` at `s`. -/
+theorem subdivisionVertexEquiv_subdivisionFaceVertexEquiv
+    (v : (X.subdivision.face s).triangulation.ι) :
+    (X.face s).subdivisionVertexEquiv (X.subdivisionFaceVertexEquiv s v) =
+      facePreimage (X.subdivisionVertexEquiv (X.subdivision.faceVertexEmb s v)).val
+        (X.mem_vertices_subdivision_subcomplex_iff.mp (faceVertexEmb_apply v ▸ v.property)) :=
+  (X.face s).subdivisionVertexEquiv.apply_symm_apply _
+
+/-- The face of the image of a vertex under `subdivisionFaceVertexEquiv`, read on the vertices of
+`X`, is the face of the vertex. -/
+@[simp]
+theorem map_subdivisionVertexEquiv_subdivisionFaceVertexEquiv
+    (v : (X.subdivision.face s).triangulation.ι) :
+    ((X.face s).subdivisionVertexEquiv (X.subdivisionFaceVertexEquiv s v)).val.map
+        (X.faceVertexEmb s) =
+      (X.subdivisionVertexEquiv (X.subdivision.faceVertexEmb s v)).val :=
+  (congrArg (fun τ : Face (X.face s).triangulation.K => τ.val.map (X.faceVertexEmb s))
+    (subdivisionVertexEquiv_subdivisionFaceVertexEquiv v)).trans (map_coe_facePreimage _ _)
+
+/-- The equivalence `subdivisionFaceVertexEquiv` keeps the rank of a vertex. -/
+@[simp]
+theorem subdivisionRank_subdivisionFaceVertexEquiv
+    (v : (X.subdivision.face s).triangulation.ι) :
+    (X.face s).subdivisionRank (X.subdivisionFaceVertexEquiv s v) =
+      X.subdivisionRank (X.subdivision.faceVertexEmb s v) := by
+  rw [subdivisionRank_def, subdivisionRank_def, ← Finset.card_map (X.faceVertexEmb s),
+    map_subdivisionVertexEquiv_subdivisionFaceVertexEquiv]
+
+/-- The equivalence `subdivisionFaceVertexEquiv` maps a finite set of vertices into the subcomplex
+of a stratum `t` of the subdivision of the face of `X` at `s` exactly when the set lies in the
+subcomplex of `t` of the face of the subdivision of `X` at `s`. -/
+theorem map_subdivisionFaceVertexEquiv_mem_subcomplex_iff
+    (t : (X.face s).Idx) (σ : Finset (X.subdivision.face s).triangulation.ι) :
+    σ.map (X.subdivisionFaceVertexEquiv s).toEmbedding ∈ (X.face s).subdivision.subcomplex t ↔
+      σ ∈ (X.subdivision.face s).subcomplex t := by
+  -- Read on the faces of `X`, both sides say that the faces of the vertices of `σ` form a
+  -- nonempty chain of faces of the subcomplex of `t` in `X`.
+  let φ : Face (X.face s).triangulation.K ↪o Face X.triangulation.K :=
+    OrderEmbedding.ofMapLEIff
+      (fun τ => ⟨τ.val.map (X.faceVertexEmb s),
+        X.subcomplex_le s ((mem_face_triangulation_K_iff _).mp τ.property)⟩)
+      fun τ τ' => Finset.map_subset_map
+  have hφ : ∀ v, φ ((X.face s).subdivisionVertexEquiv (X.subdivisionFaceVertexEquiv s v)) =
+      X.subdivisionVertexEquiv (X.subdivision.faceVertexEmb s v) := fun v =>
+    Subtype.ext (map_subdivisionVertexEquiv_subdivisionFaceVertexEquiv v)
+  have himg : X.subdivisionVertexEquiv ''
+      ((σ.map (X.subdivision.faceVertexEmb s) : Finset _) : Set X.subdivision.triangulation.ι) =
+      φ '' ((X.face s).subdivisionVertexEquiv ''
+        ((σ.map (X.subdivisionFaceVertexEquiv s).toEmbedding : Finset _) :
+          Set (X.face s).subdivision.triangulation.ι)) := by
+    simp only [Finset.coe_map, Equiv.coe_toEmbedding, ← Set.image_comp]
+    exact Set.image_congr fun v _ => (hφ v).symm
+  refine ((X.face s).mem_subdivision_subcomplex_iff (t := t)).trans (Iff.trans ?_
+    ((mem_face_subcomplex_iff (X := X.subdivision) (s := s) t σ).trans
+      (X.mem_subdivision_subcomplex_iff (t := t.val))).symm)
+  rw [mem_subdivision_triangulation_K_iff, mem_subdivision_triangulation_K_iff, himg,
+    IsChain.image_embedding_iff, Finset.map_nonempty, Finset.map_nonempty]
+  refine and_congr_right fun _ => ?_
+  simp only [Finset.forall_mem_map, Equiv.coe_toEmbedding, mem_face_subcomplex_iff,
+    map_subdivisionVertexEquiv_subdivisionFaceVertexEquiv]
+
+/-- The equivalence `subdivisionFaceVertexEquiv` is strictly monotone on every face of the
+triangulation of the face of the subdivision of `X` at `s`: on both sides the vertices of a face
+are ordered by decreasing rank, which the equivalence keeps. -/
+theorem strictMonoOn_subdivisionFaceVertexEquiv
+    {σ : Finset (X.subdivision.face s).triangulation.ι}
+    (hσ : σ ∈ (X.subdivision.face s).triangulation.K) :
+    StrictMonoOn (X.subdivisionFaceVertexEquiv s) σ := by
+  have hσ' : σ.map (X.subdivision.faceVertexEmb s) ∈ X.subdivision.triangulation.K :=
+    X.subdivision.subcomplex_le s ((mem_face_triangulation_K_iff _).mp hσ)
+  have hτ : σ.map (X.subdivisionFaceVertexEquiv s).toEmbedding ∈
+      (X.face s).subdivision.triangulation.K :=
+    (X.face s).subdivision.subcomplex_le _ ((map_subdivisionFaceVertexEquiv_mem_subcomplex_iff ⊤
+      σ).mpr ((X.subdivision.face s).subcomplex_top.ge hσ))
+  intro v hv w hw hvw
+  refine ((X.face s).subdivision_lt_iff_subdivisionRank_lt hτ
+    (Finset.mem_map_of_mem (X.subdivisionFaceVertexEquiv s).toEmbedding hv)
+    (Finset.mem_map_of_mem (X.subdivisionFaceVertexEquiv s).toEmbedding hw)).mpr ?_
+  exact (subdivisionRank_subdivisionFaceVertexEquiv w).trans_lt
+    (((X.subdivision_lt_iff_subdivisionRank_lt hσ' (Finset.mem_map_of_mem _ hv)
+      (Finset.mem_map_of_mem _ hw)).mp (X.subdivision.strictMono_faceVertexEmb hvw)).trans_eq
+      (subdivisionRank_subdivisionFaceVertexEquiv v).symm)
+
+end Face
 
 end PLCell
 

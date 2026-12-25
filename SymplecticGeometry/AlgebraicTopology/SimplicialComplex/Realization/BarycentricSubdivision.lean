@@ -43,6 +43,9 @@ inclusion.
   a finite set of faces span a simplex exactly when the set is a nonempty chain.
 * `AbstractSimplicialComplex.mem_vertexScheme_coordBarycentricSubdivision_iff`: the same for a
   finite set of vertices, on the vertex scheme on `Geometry.SimplicialComplex.Vertex`.
+* `AbstractSimplicialComplex.convexHull_image_coordFaceBarycenter_subset_space_coordSubcomplex_iff`:
+  the simplex spanned by the barycenters of a nonempty chain of faces lies in the coordinate
+  subcomplex spanned by `M` exactly when every face of the chain is a face of `M`.
 * `AbstractSimplicialComplex.injOn_card_of_image_mem_coordBarycentricSubdivision_faces`: the faces
   of the vertices of one simplex have pairwise distinct cardinalities, so the vertices of a simplex
   have pairwise distinct ranks.
@@ -122,6 +125,44 @@ theorem coordFaceBarycenter_mem_convexHull [DecidableEq ι] (σ : Face K) :
   rw [LinearMap.image_convexHull] at h
   simp only [Finset.coe_image, image_image, Finsupp.lcoeFun_apply, Finsupp.coe_single] at h
   exact h
+
+variable {K} in
+/-- The barycenter of a face `σ` of `K` lies in the coordinate subcomplex spanned by a precomplex
+`M` exactly when `σ` is a face of `M`, since the support of the barycenter is `σ`. -/
+theorem coordFaceBarycenter_mem_space_coordSubcomplex_iff [DecidableEq ι]
+    {M : PreAbstractSimplicialComplex ι} (σ : Face K) :
+    K.coordFaceBarycenter σ ∈ (K.coordSubcomplex M).space ↔ σ.val ∈ M :=
+  (coe_mem_space_coordSubcomplex_iff
+    ⟨faceBarycenter K σ, mem_realization_iff.2 ⟨σ.val, σ.property, faceBarycenter_mem K σ⟩⟩).trans
+    (by rw [mem_realizationPolyhedron, support_faceBarycenter])
+
+variable {K} in
+/-- The simplex spanned by the barycenters of a nonempty chain `ρ` of faces of `K` lies in the
+coordinate subcomplex spanned by a precomplex `M` exactly when every face of `ρ` is a face of
+`M`. -/
+theorem convexHull_image_coordFaceBarycenter_subset_space_coordSubcomplex_iff
+    [DecidableEq ι] {M : PreAbstractSimplicialComplex ι} {ρ : Finset (Face K)} (hne : ρ.Nonempty)
+    (hρ : IsChain (· ≤ ·) (ρ : Set (Face K))) :
+    convexHull ℝ (K.coordFaceBarycenter '' (ρ : Set (Face K))) ⊆ (K.coordSubcomplex M).space ↔
+      ∀ σ ∈ ρ, σ.val ∈ M := by
+  classical
+  refine ⟨fun h σ hσ => (coordFaceBarycenter_mem_space_coordSubcomplex_iff σ).mp
+    (h (subset_convexHull ℝ _ ⟨σ, hσ, rfl⟩)), fun h => ?_⟩
+  -- The faces of `ρ` lie in its face `τ` of largest cardinality.
+  obtain ⟨τ, hτ, hmax⟩ := ρ.exists_max_image (fun σ => σ.val.card) hne
+  have hle : ∀ σ ∈ ρ, σ.val ⊆ τ.val := fun σ hσ => by
+    rcases eq_or_ne σ τ with rfl | hστ
+    · exact subset_rfl
+    rcases hρ hσ hτ hστ with hle | hle
+    · exact hle
+    · exact (Finset.eq_of_subset_of_card_le hle (hmax σ hσ)).symm ▸ subset_rfl
+  refine (convexHull_min ?_ (convex_convexHull ℝ _)).trans
+    (Geometry.SimplicialComplex.convexHull_subset_space
+      (mem_coordSubcomplex_faces.mpr ⟨τ.val, h τ hτ, τ.property, Finset.coe_image.symm⟩))
+  rintro _ ⟨σ, hσ, rfl⟩
+  rw [Finset.coe_image]
+  exact convexHull_mono (image_mono (Finset.coe_subset.mpr (hle σ hσ)))
+    (K.coordFaceBarycenter_mem_convexHull σ)
 
 /-- The linear extension of the face barycenters over the realization of the barycentric
 subdivision is Tau Ceti's map of realizations followed by reading off barycentric coordinates. -/
