@@ -51,6 +51,9 @@ give, the spheres stay attached.
 
 ## Main results
 
+* `SymplecticGeometry.Floer.exists_strictMono_bubbleLevelTree_option_of_tendsto`: along a
+  subsequence, the tree of rescaled differences of the centre of `j` and the points of the
+  components, with its leaves indexed by `Option s`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.isAttached_splice_neckSphere`: the spheres of the
   spliced tree are attached.
 * `SymplecticGeometry.Floer.BubbleLevelTree.sum_splice_neckSphere`: a sum over the spheres of
@@ -170,6 +173,24 @@ theorem sum_splice_neckSphere [Fintype s] (hleaf : ∀ a r, R.parent r ≠ some 
     (fun r hr ↦ ?_) fun a ↦ by rw [neckSphere_apply_some]).symm
   rw [neckSphere_of_ne e v _ fun a h ↦ hr ⟨a, Subtype.ext h⟩, hf]
 
+/-- **The tree of rescaled differences of a centre and finitely many points.** Let `p ν` and
+`y a ν`, for `a` in a finite nonempty type `s`, be pairwise distinct for each `ν` and tend to `q`.
+Then along a subsequence `φ` there are a rooted tree of bubble levels `R`, pinned at `w₀`, an
+embedding `e` of `Option s` into its levels (`none` for `p`, `some a` for `y a`), and centres `c`
+and scales `ε` of its levels that form a tree of rescaled differences of these points. This is
+`SymplecticGeometry.Floer.exists_strictMono_bubbleLevelTree_of_tendsto` for the points indexed by
+`Option s`, of which there are at least two. -/
+theorem _root_.SymplecticGeometry.Floer.exists_strictMono_bubbleLevelTree_option_of_tendsto
+    {s : Type} [Finite s] [Nonempty s] {p : ℕ → ℝ × ℝ} {y : s → ℕ → ℝ × ℝ}
+    (hinj : ∀ ν, Injective fun a : Option s ↦ a.elim (p ν) (y · ν)) {q : ℝ × ℝ}
+    (hp : Tendsto p atTop (𝓝 q)) (hy : ∀ a, Tendsto (y a) atTop (𝓝 q)) (w₀ : ℝ × ℝ) :
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ (R : BubbleLevelTree w₀) (e : Option s ↪ R.ι)
+      (c : R.ι → ℕ → ℝ × ℝ) (ε : R.ι → ℕ → ℝ),
+      R.IsRescalingTree (fun a ν ↦ a.elim (p ν) (y · ν)) q φ e c ε := by
+  have := Fintype.ofFinite s
+  exact exists_strictMono_bubbleLevelTree_of_tendsto Fintype.one_lt_card hinj
+    (fun a ↦ a.rec hp hy) w₀
+
 /-- **Constant levels in the neck above a level of a tree of spheres.** Let `T` be a rooted tree
 of bubble levels with attached spheres `u`, and `j` a level of `T`. Let `p ν` (the centre of `j`)
 and `y a ν` (the points of the components `a`, for `a` in a finite nonempty type `s`), read in the
@@ -211,11 +232,8 @@ theorem exists_strictMono_isRescalingTree_splice {s : Type} [Fintype s] [Nonempt
           ∑ x ∈ @Finset.univ _ (T.splice j R (e none) (hleaf none)).fintype,
             f (spliceSphere u (neckSphere e v (u j ∞)) x) =
               ∑ a, f (u a) + ∑ a, f (v a) := by
-  have hs : 1 < Fintype.card (Option s) := by
-    rw [Fintype.card_option]
-    exact Nat.lt_add_of_pos_left Fintype.card_pos
-  obtain ⟨φ, hφ, R, e, c, ε, hR⟩ := exists_strictMono_bubbleLevelTree_of_tendsto hs hinj
-    (fun a ↦ a.rec hp hy) (T.w j)
+  obtain ⟨φ, hφ, R, e, c, ε, hR⟩ :=
+    exists_strictMono_bubbleLevelTree_option_of_tendsto hinj hp hy (T.w j)
   refine ⟨φ, hφ, R, e, c, ε, hR, hR.parent_ne_some_apply,
     isAttached_splice_neckSphere hR.root_notMem_range hR.parent_ne_some_apply hu hv,
     ?_, ?_, fun f hf ↦ sum_splice_neckSphere _ f u v hf⟩
