@@ -1181,9 +1181,13 @@ in *The comparison with weighted Sobolev spaces*, below.
     the simplex with the same start and end vertex; the flow lines of
     the family are `SimplexFlowLine.through (χ τ i) _`. A line is its
     point at time `0`, and the points with given vertices are those
-    whose coordinates equal to `0` and to `1` are the same, so `χ τ i`
-    moves in an open subset of a face, and the breaking and the orbits
-    stay. A constant line, and every line for `n = 0`, does not move.
+    whose coordinates equal to `0` and to `1` are the same, so the
+    breaking and the orbits stay. Since `χ τ i` is monotone, its
+    derivative at `τ = 0` also vanishes on the coordinates equal to `0`
+    or `1` and takes one value on coordinates where `χ 0 i` is equal:
+    the directions are those of the smallest face of the order polytope
+    through `χ 0 i`. A constant line, and every line for `n = 0`, does
+    not move.
   - Decay: on each cylinder the variation of `u`,
     `ξ i z := curveVelocity (fun τ ↦ u τ (x.domain.cylinderPoint i z)) 0`,
     tends to the zero section at both ends: `⟨_, ξ i z⟩` in
@@ -1464,9 +1468,11 @@ solutions of the linear equation.
   decay rates of the terms of finite rank, those of the pulled-back
   perturbations and of the simplex flow (`IsAdmissibleWeight`, below).
 - **The parameters.** The directions of the flow lines are the vectors
-  `χ̇ i : Fin n → ℝ` that keep the coordinates of `x.flowLine i 0` equal
-  to `0` and to `1` (the face of `Variation.χ`), and the directions of
-  the vectors are `ė : ∀ α : A, α.val.2.E`; both are finite-dimensional.
+  `χ̇ i : Fin n → ℝ` that vanish on the coordinates of `x.flowLine i 0`
+  equal to `0` or `1` and are equal on its equal coordinates (the
+  smallest face of the order polytope through it, as for `Variation.χ`),
+  and the directions of the vectors are `ė : ∀ α : A, α.val.2.E`; both
+  are finite-dimensional.
   The domain is the closed subspace, of finite codimension, of
   $\prod_i$ `W1p F p` $\times\prod_a$ `SobolevSection (𝒜 a) volume p 1`
   $\times$ (directions `χ̇`) $\times$ (directions `ė`) of the elements whose
