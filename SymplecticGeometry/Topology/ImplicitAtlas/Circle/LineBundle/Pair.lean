@@ -157,12 +157,11 @@ theorem lineBundlePair_map_fst (f : P ⟶ Q) :
     TopPair.Hom.fst (lineBundlePair.map f) = TopPair.Hom.fst (thomPairMap f) :=
   TopPair.ofSubsetMap_fst _ _
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
 /-- On total spaces, the map of pairs of Borel line bundles is `lineBundleMap f`. -/
+@[simp]
 theorem lineBundlePair_map_fst_apply (f : P ⟶ Q) (v : (lineBundlePair.obj P).fst) :
-    TopPair.Hom.fst (lineBundlePair.map f) v = lineBundleMap f v :=
+    Eq (α := TotalSpace (ULift.{u} ℂ) (lineBundle Q)) (TopPair.Hom.fst (lineBundlePair.map f) v)
+      (lineBundleMap f v) :=
   (ConcreteCategory.congr_hom (lineBundlePair_map_fst f) v).trans (thomPairMap_fst_apply f v)
 
 /-! ### The zero section -/
@@ -186,12 +185,12 @@ theorem lineBundleZeroSection_app_fst :
     TopPair.Hom.fst (lineBundleZeroSection.app P) = zeroSectionHom (ULift.{u} ℂ) (lineBundle P) :=
   TopPair.ofSubsetMap_fst _ _
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
 /-- The zero section sends a point `b` of $B(Y)$ to the zero vector of the fibre over `b`. -/
+@[simp]
 theorem lineBundleZeroSection_app_fst_apply (b : (base.obj P).fst) :
-    TopPair.Hom.fst (lineBundleZeroSection.app P) b = zeroSection (ULift.{u} ℂ) (lineBundle P) b :=
+    Eq (α := TotalSpace (ULift.{u} ℂ) (lineBundle P))
+      (TopPair.Hom.fst (lineBundleZeroSection.app P) b)
+      (zeroSection (ULift.{u} ℂ) (lineBundle P) b) :=
   (ConcreteCategory.congr_hom (lineBundleZeroSection_app_fst P) b).trans
     (zeroSectionHom_apply (ULift.{u} ℂ) (lineBundle P) b)
 
@@ -216,12 +215,11 @@ theorem lineBundleProj_app_fst :
     TopPair.Hom.fst (lineBundleProj.app P) = thomPairProj (ULift.{u} ℂ) (lineBundle P) :=
   TopPair.ofSubsetMap_fst _ _
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
 /-- The projection sends a vector of the Borel line bundle to its base point. -/
+@[simp]
 theorem lineBundleProj_app_fst_apply (v : (lineBundlePair.obj P).fst) :
-    TopPair.Hom.fst (lineBundleProj.app P) v = v.proj :=
+    Eq (α := MulAction.orbitRel.Quotient Circle (totalSpace P))
+      (TopPair.Hom.fst (lineBundleProj.app P) v) v.proj :=
   (ConcreteCategory.congr_hom (lineBundleProj_app_fst P) v).trans (thomPairProj_apply _ _ v)
 
 /-! ### The map to the Thom pair when the subspace is empty -/
@@ -234,13 +232,15 @@ def lineBundlePairToThomPair [IsEmpty (CirclePair.forget.obj P).snd] :
     lineBundlePair.obj P ⟶ thomPair (ULift.{u} ℂ) (lineBundle P) :=
   TopPair.ofSubsetMap (𝟙 _) (by rw [lineBundleSubset_eq_empty]; exact Set.mapsTo_empty _ _)
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
+-- Not `@[simp]`: `simp` would rewrite this map to `𝟙 _` inside a composite that stays typed at
+-- the objects before unfolding, where `Category.id_comp` and `Category.comp_id` then no longer
+-- apply.
 variable (P) in
 /-- On total spaces, `lineBundlePairToThomPair P` is the identity. -/
 theorem lineBundlePairToThomPair_fst [IsEmpty (CirclePair.forget.obj P).snd] :
-    TopPair.Hom.fst (lineBundlePairToThomPair P) = 𝟙 _ :=
+    Eq (α := TopCat.of (TotalSpace (ULift.{u} ℂ) (lineBundle P)) ⟶
+      TopCat.of (TotalSpace (ULift.{u} ℂ) (lineBundle P)))
+      (TopPair.Hom.fst (lineBundlePairToThomPair P)) (𝟙 _) :=
   TopPair.ofSubsetMap_fst _ _
 
 variable (P) in
