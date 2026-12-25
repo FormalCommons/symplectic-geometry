@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Glue
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
+import SymplecticGeometry.Topology.Homeomorph.Subtype
 import TauCeti.Topology.ContinuousMap.Glue.ClosedEmbeddings
 
 /-!
@@ -170,15 +171,15 @@ theorem realizationGlueInr_symm_apply_val
 is the polyhedron of the piece `K.map inl`. -/
 theorem range_realizationGlueInl :
     range (fun x ↦ (realizationGlueInl K L φ x : Realization (glue K L φ))) =
-      realizationPolyhedron (glue K L φ) (K.toPreAbstractSimplicialComplex.map inl) := by
-  rw [range_comp' Subtype.val, Homeomorph.range_coe, image_univ, Subtype.range_coe]
+      realizationPolyhedron (glue K L φ) (K.toPreAbstractSimplicialComplex.map inl) :=
+  (realizationGlueInl K L φ).range_coe_subtype
 
 /-- The range of the map from the realization of `L` into the realization of the glued complex
 is the polyhedron of the piece `L.map (inr φ)`. -/
 theorem range_realizationGlueInr :
     range (fun y ↦ (realizationGlueInr K L φ y : Realization (glue K L φ))) =
-      realizationPolyhedron (glue K L φ) (L.toPreAbstractSimplicialComplex.map (inr φ)) := by
-  rw [range_comp' Subtype.val, Homeomorph.range_coe, image_univ, Subtype.range_coe]
+      realizationPolyhedron (glue K L φ) (L.toPreAbstractSimplicialComplex.map (inr φ)) :=
+  (realizationGlueInr K L φ).range_coe_subtype
 
 /-- The ranges of the maps from the realizations of `K` and `L` onto the two pieces cover the
 realization of the glued complex. -/
@@ -192,15 +193,13 @@ theorem range_realizationGlueInl_union_range_realizationGlueInr :
 realization of the glued complex. -/
 theorem isClosedEmbedding_realizationGlueInl :
     IsClosedEmbedding (fun x ↦ (realizationGlueInl K L φ x : Realization (glue K L φ))) :=
-  (isClosed_realizationPolyhedron _ _).isClosedEmbedding_subtypeVal.comp
-    (realizationGlueInl K L φ).isClosedEmbedding
+  (realizationGlueInl K L φ).isClosedEmbedding_coe_subtype (isClosed_realizationPolyhedron _ _)
 
 /-- The map from the realization of `L` onto its piece is a closed embedding into the
 realization of the glued complex. -/
 theorem isClosedEmbedding_realizationGlueInr :
     IsClosedEmbedding (fun y ↦ (realizationGlueInr K L φ y : Realization (glue K L φ))) :=
-  (isClosed_realizationPolyhedron _ _).isClosedEmbedding_subtypeVal.comp
-    (realizationGlueInr K L φ).isClosedEmbedding
+  (realizationGlueInr K L φ).isClosedEmbedding_coe_subtype (isClosed_realizationPolyhedron _ _)
 
 variable {K L φ}
 
