@@ -31,8 +31,15 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
 * `TauCeti.SmoothTwoForm.BubbleTreeSpheres.tendsto_apply_sphere`: for a level `i` of a tree of
   spheres, with composed centres `cₙ` and scales `κₙ`, if `κₙ⁻¹ (yₙ - cₙ) → q` and `q` is not a
   bubbling point of the level, then `uₙ (yₙ)` tends to the sphere of the level at `q`.
+* `SymplecticGeometry.Floer.ChartBubbleTreeLimit.tendsto_apply_of_tendsto_symm`: the same for
+  maps on the domain of a chart, at points that tend to a point of the domain read off the
+  bubbling points in the chart.
+* `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.tendsto_sphereMap_of_tendsto_coe` and
+  `Floer.Trajectory.SphereBubbleTreeLimit.tendsto_sphereMap_of_tendsto_invChart_symm`:
+  the reparametrized sphere components, at points of the Riemann sphere that tend to a point off
+  the bubbling points of one of its two charts, tend to the limit sphere at that point.
 
-All of them come from Mathlib's `TendstoLocallyUniformlyOn.tendsto_comp`, the one in a chart
+All of them come from Mathlib's `TendstoLocallyUniformlyOn.tendsto_comp`, the ones in a chart
 through `SymplecticGeometry.TendstoLocallyC1On.tendsto_comp`.
 
 ## References
