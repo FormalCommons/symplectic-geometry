@@ -7,14 +7,18 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Comparison
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Limit.Loop
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereComparison
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.PullbackFiber
 public import TauCeti.Analysis.Sobolev.Cylinder.W1p
+public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Morrey
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.FiniteTermDecay
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Sobolev.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.SmoothedAbs
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
+import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.SmoothCokernel
 import TauCeti.Geometry.Symplectic.Floer.AsymptoticOperator
 
 /-!
@@ -54,6 +58,18 @@ domain of the weighted realization of the linearization.
   with the weighted cylinders; on the spheres, the values are those of the stable-map evaluation
   `StableMap.sobolevEvalL`, with the structure `J_a` on the sphere `a`. The exponent satisfies
   `2 < p`, so that the sections have continuous representatives.
+* `ThickenedTrajectory.sphereSobolevSuccL hf 𝒜 p k` and
+  `ThickenedTrajectory.sphereSobolevK hf 𝒜 p w`:
+  the two parts of the sphere component of the weighted realization, on a sphere `a`, for a smooth
+  map `f` that agrees with `x.u` on `a` (`hf`) and a finite bundle atlas `𝒜` of
+  `J_a.pullbackComplexStructure f`. The first is the realization
+  `TauCeti.IsRealCauchyRiemannOperator.sobolevSuccL` of the Cauchy–Riemann operator of
+  `sphereLinearization_eq_add`; it agrees with that operator on smooth sections
+  (`coe_sphereSobolevSuccL_ofContMDiffSection`). The second is its term of finite rank
+  `sphereSplittingForm`, read as Sobolev `(0,1)`-forms of order `0` through
+  `TauCeti.smoothZeroOneSectionsToSobolev` (`coe_sphereSobolevK`), as
+  `StableMap.LinearizationSplitting.sobolevK` reads the term of finite rank of a splitting at a
+  stable map.
 
 ## Main results
 
@@ -78,6 +94,15 @@ domain of the weighted realization of the linearization.
   `[0, μ]`, for some `μ` in any given interval `(δ, ν)`.
 * `ThickenedTrajectory.isClosed_sobolevDomain`, `ThickenedTrajectory.coFG_sobolevDomain`: the
   domain is closed and has finite codimension.
+
+## Implementation notes
+
+The sphere component is not obtained from `StableMap.LinearizationSplitting.sobolevL`: a
+`StableMap.LinearizationSplitting` has one structure `J` on all components, while each sphere `a`
+here carries the structure `J_a` of its own flow line, its term of finite rank also takes the
+directions of the starting points of the flow lines, and its identity `linearization_eq` is
+stated for the linearization `StableMap.linearization` of a perturbation term along families of
+stable maps, which is not the sphere linearization of a thickened trajectory.
 
 ## References
 
@@ -395,6 +420,8 @@ theorem mem_flowLineDirections_iff {c : Fin (x.domain.length + 1) → Fin n → 
         ∀ j k, x.flowLine i 0 j = x.flowLine i 0 k → c i j = c i k :=
   Iff.rfl
 
+section SobolevDomain
+
 variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
   [Fact (Module.finrank ℝ E = 2 * Module.finrank ℂ G)]
   {f : ∀ _ : {a : x.domain.V // a ∉ range x.domain.cylinders}, C^∞⟮𝓘(ℝ, ℂ), OnePoint ℂ; I, M⟯}
@@ -557,6 +584,95 @@ instance coFG_sobolevDomain : (sobolevDomain Φ 𝒜 κ p).CoFG := by
   refine (Submodule.CoFG.ker _).inf ?_
   rw [← Submodule.ker_mkQ x.flowLineDirections, ← LinearMap.ker_comp]
   exact Submodule.CoFG.ker _
+
+end SobolevDomain
+
+/-! ### The sphere component of the weighted realization -/
+
+section SphereComponent
+
+variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
+  [Fact (Module.finrank ℝ E = 2 * Module.finrank ℂ G)]
+  {a : x.domain.V} {ha : a ∉ range x.domain.cylinders}
+  {f : C^∞⟮𝓘(ℝ, ℂ), OnePoint ℂ; I, M⟯} (hf : ∀ y, f y = x.u (x.domain.spherePoint ha y))
+  (𝒜 : FiniteBundleAtlas ℂ (OnePoint ℂ) G
+    ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+      (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure f).Fiber)
+  (p : ℝ≥0∞) [Fact (1 ≤ p)] (k : ℕ)
+
+/-- **The elliptic part of the sphere component.** For a sphere `a` of the domain of `x`, a smooth
+map `f` that agrees with `x.u` on `a` and a finite bundle atlas `𝒜` of
+`J_a.pullbackComplexStructure f`, where `J_a` is the structure of the flow line at the point of
+attachment of `a`: the realization `W^{k+1,p} → W^{k,p}`
+(`TauCeti.IsRealCauchyRiemannOperator.sobolevSuccL`) of the linearized operator at `f` of the
+inhomogeneous equation of the frozen term `x.sphereFrozenTerm ha x.e`, which is a smooth real
+Cauchy–Riemann operator (`isRealCauchyRiemannOperator_sphereFrozenTerm`,
+`contMDiffCovariantDerivativeOn_sphereFrozenTerm`). -/
+def sphereSobolevSuccL :
+    SobolevSection 𝒜 volume p (k + 1) →L[ℝ] zeroOneSobolevSections 𝒜 volume p k :=
+  (isRealCauchyRiemannOperator_sphereFrozenTerm G hf).sobolevSuccL 𝒜
+    (contMDiffCovariantDerivativeOn_sphereFrozenTerm G hf) volume p k
+
+/-- The elliptic part of the sphere component is the realization of the linearized operator of
+the frozen term. -/
+theorem sphereSobolevSuccL_def :
+    sphereSobolevSuccL hf 𝒜 p k =
+      (isRealCauchyRiemannOperator_sphereFrozenTerm G hf).sobolevSuccL 𝒜
+        (contMDiffCovariantDerivativeOn_sphereFrozenTerm G hf) volume p k :=
+  (rfl)
+
+/-- **The elliptic part of the sphere component on smooth sections.** If the linearized operator
+at `f` of the inhomogeneous equation of the frozen term sends a `C^{k+1}` section `ξ` of
+`J_a.pullbackComplexStructure f` to a `Cᵏ` one-form `η`, then `sphereSobolevSuccL` sends the
+Sobolev section of `ξ` to the Sobolev section of `η`. -/
+theorem coe_sphereSobolevSuccL_ofContMDiffSection
+    {ξ : Cₛ^((k + 1 : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); G,
+      ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
+          f).Fiber⟯}
+    {η : Cₛ^((k : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] G, fun y : OnePoint ℂ ↦
+      TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ]
+        ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+          (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
+            f).Fiber y⟯}
+    (h : ∀ y, inhomogeneousLinearizedCauchyRiemannOperator f
+      (σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1))
+      (x.sphereFrozenTerm ha x.e) ξ y = η y) :
+    (sphereSobolevSuccL hf 𝒜 p k (SobolevSection.ofContMDiffSection 𝒜 volume p (k + 1) ξ) :
+        SobolevSection 𝒜.tangentHom volume p k) =
+      SobolevSection.ofContMDiffSection 𝒜.tangentHom volume p k η :=
+  IsRealCauchyRiemannOperator.coe_sobolevSuccL_ofContMDiffSection 𝒜
+    (isRealCauchyRiemannOperator_sphereFrozenTerm G hf)
+    (contMDiffCovariantDerivativeOn_sphereFrozenTerm G hf) volume p k h
+
+variable (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
+
+/-- **The term of finite rank of the sphere component.** For a sphere `a` of the domain of `x`, a
+smooth map `f` that agrees with `x.u` on `a` and a finite bundle atlas `𝒜` of
+`J_a.pullbackComplexStructure f`: the map that sends `Q = ((vs, ċ), ė)` to the smooth
+`(0,1)`-form `x.sphereSplittingForm w G hf Q` (`isZeroOneForm_sphereSplittingForm`), read as a
+Sobolev `(0,1)`-form of order `0` (`TauCeti.smoothZeroOneSectionsToSobolev`). It is continuous
+since its domain is finite-dimensional. -/
+def sphereSobolevK :
+    (((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) ×
+      (∀ α : A, α.val.2.E)) →L[ℝ] zeroOneSobolevSections 𝒜 volume p 0 :=
+  LinearMap.toContinuousLinearMap <| smoothZeroOneSectionsToSobolev 𝒜 p ∘ₗ
+    (x.sphereSplittingForm w G hf).codRestrict _ fun Q ↦
+      mem_smoothZeroOneSections_iff.2 (isZeroOneForm_sphereSplittingForm G hf Q)
+
+/-- The term of finite rank of the sphere component at `Q` is the Sobolev section of order `0` of
+the smooth form `x.sphereSplittingForm w G hf Q`. -/
+theorem coe_sphereSobolevK
+    (Q : ((x.extraMarks → E) ×
+      (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) :
+    (sphereSobolevK hf 𝒜 p w Q : SobolevSection 𝒜.tangentHom volume p 0) =
+      SobolevSection.ofContMDiffSection 𝒜.tangentHom volume p 0
+        (ContMDiffSection.ofLE (by simp) (x.sphereSplittingForm w G hf Q)) :=
+  (coe_smoothZeroOneSectionsToSobolev 𝒜 _).trans
+    (congrArg _ (ContMDiffSection.ofLE_eq_mk _ _).symm)
+
+end SphereComponent
 
 end ThickenedTrajectory
 
