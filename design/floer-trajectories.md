@@ -1857,7 +1857,7 @@ charts of `Floer.TendstoLoopC1` (`Limit/LoopC1Dist.lean`).
   its own.
 - `SymplecticGeometry/Geometry/Symplectic/Floer/ExponentialDecay/LoopChart.lean`:
   Floer's equation read in such a family. For `κ` as above, `K_t` as in
-  *Choices* (`Floer.loopChartHamiltonian κ`, with `loopChartHamiltonian_def`
+  *Choices* (`Floer.loopChartHamiltonian I ω₀ κ`, with `loopChartHamiltonian_def`
   and the identity `ι_{Y_t} ω₀ = d K_t` on the ball), and a map `u` with
   `u (s, t) = κ (t, v (s, t))` and `v (s, t) ∈ ball 0 ρ`:
   `Floer.isComplexLinearMap_perturbedFDeriv_loopChart_iff`, `u` solves

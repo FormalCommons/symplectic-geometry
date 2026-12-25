@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.PeriodicFrame
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 
 /-!
 # Complex frames along the cylinders of a thickened Floer trajectory
@@ -24,7 +23,7 @@ The frame is the general one of
 `x.cylinderMap i` and the structures `σ.J ((x.flowLine i).curve s)` at its points: a periodic
 complex frame of the loop at `s = 0`, transported along the lines of fixed `t` by the complex
 linear part of a connection. The structures form a smooth family of endomorphisms by
-`Floer.JHSimplex.contMDiff_toEndomorphism_J_flowLine`.
+`Floer.PreTrajectory.contMDiff_toEndomorphism_J_cylinderMap`.
 
 ## Main definitions
 
@@ -72,15 +71,6 @@ variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
 
 variable (x : ThickenedTrajectory σ p q β h 𝔰 A) (i : Fin (x.domain.length + 1))
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [FiniteDimensional ℂ F]
-
-/-- The structures of the flow line `x.flowLine i` at the points of the cylinder `i`, as a smooth
-map into the endomorphism bundle of `TM`. -/
-theorem contMDiff_toEndomorphism_J_cylinderMap :
-    ContMDiff 𝓘(ℝ, ℝ × ℝ) (I.prod 𝓘(ℝ, E →L[ℝ] E)) (⊤ : ℕ∞) fun z : ℝ × ℝ ↦
-      TotalSpace.mk' (E →L[ℝ] E) (E := fun y : M ↦ TangentSpace I y →L[ℝ] TangentSpace I y)
-        (x.cylinderMap i z) ((σ.J ((x.flowLine i).curve z.1)).toEndomorphism (x.cylinderMap i z)) :=
-  ((σ.contMDiff_toEndomorphism_J_flowLine (x.flowLine i)).comp
-    (contMDiff_id.prodMk (x.contMDiff_cylinderMap i)))
 
 private theorem exists_cylinderComplexFrame
     (hdim : Module.finrank ℝ E = 2 * Module.finrank ℂ F) :
