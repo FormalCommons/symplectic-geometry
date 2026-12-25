@@ -120,9 +120,7 @@ lemma flagCell_val_val_eq {p : ℕ}
     (c : _root_.AbstractSimplicialComplex.RealizationCell (flagOrderComplex S) p) :
     flagCell (isFlag_cell c) c.property = c := (rfl)
 
-variable (S) (R : Type u) [CommRing R] (G : ModuleCat.{u} R)
-
-variable {S R G}
+variable {R : Type u} [CommRing R] {G : ModuleCat.{u} R}
 
 /-- The summand `G` of a flag `s` with `p + 1` vertices goes to the chains `c ⊗ₜ g` on the cell
 `c` with vertex set `s`: the degree `p` component of `constFlagComplexIso`, before the
@@ -198,6 +196,7 @@ lemma face_flagCell {p : ℕ} {s : Finset (LinearExtension S)} (hs : IsFlag s)
   refine Subtype.ext (Subtype.ext ?_)
   rw [_root_.AbstractSimplicialComplex.RealizationCell.face_val,
     _root_.AbstractSimplicialComplex.RealizationCell.coe_vertexEmbedding]
+  -- both sides are `s.erase (s.orderEmbOfFin hp j)`, as the cell of `s` has vertex set `s`
   rfl
 
 /-- Under `constFlagComplexXHom`, the differential of the flag complex of the constant interval
@@ -213,22 +212,18 @@ lemma flagComplex_d_constFlagComplexXHom (p : ℕ) :
   refine ModuleCat.hom_ext (LinearMap.ext fun (g : G) ↦ ?_)
   simp only [Preadditive.zsmul_comp, Category.assoc, flagComplexι_constFlagComplexXHom]
   dsimp only [Functor.const_obj_obj, Functor.const_obj_map]
-  simp only [
-    Functor.const_obj_map, Category.id_comp, ModuleCat.hom_sum, ModuleCat.hom_zsmul,
-    ModuleCat.hom_id, LinearMap.comp_id, LinearMap.sum_apply,
-    LinearMap.smul_apply, ModuleCat.hom_comp,
-    ModuleCat.hom_ofHom, LinearMap.comp_apply, TensorProduct.mk_apply, LinearMap.rTensor_tmul,
-    OrderedSimplicialChain.boundary_single, TensorProduct.sum_tmul, TensorProduct.smul_tmul']
+  simp only [Category.id_comp, ModuleCat.hom_sum, ModuleCat.hom_zsmul, LinearMap.sum_apply,
+    LinearMap.smul_apply, ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply,
+    TensorProduct.mk_apply, LinearMap.rTensor_tmul, OrderedSimplicialChain.boundary_single,
+    TensorProduct.sum_tmul, TensorProduct.smul_tmul']
   symm
   refine Fintype.sum_equiv (s.orderIsoOfFin (by omega)).toEquiv _ _ fun j ↦ ?_
   have hj : #{x ∈ s | x < ((s.orderIsoOfFin hp).toEquiv j : LinearExtension S)} = j := by
     convert card_filter_lt_orderEmbOfFin s hp j using 4
     exact coe_orderIsoOfFin_apply s hp j
   rw [hj]
-  simp only [OrderIso.coe_toEquiv, coe_orderIsoOfFin_apply,
-    face_flagCell]
-  rw [
-    ← Int.cast_smul_eq_zsmul R]
+  simp only [OrderIso.coe_toEquiv, coe_orderIsoOfFin_apply, face_flagCell]
+  rw [← Int.cast_smul_eq_zsmul R]
   push_cast
   rfl
 
@@ -288,7 +283,6 @@ lemma flagComplexι_constFlagComplexIso_hom_f {p : ℕ} {s : Finset (LinearExten
 
 /-- In degree `p`, the inverse of `constFlagComplexIso` sends `r • c ⊗ₜ g`, for the cell `c` of a
 flag `s` with `p + 1` vertices, to `r • g` in the summand of `s`. -/
-@[simp]
 lemma constFlagComplexIso_inv_f_tmul {p : ℕ} {s : Finset (LinearExtension S)} (hs : IsFlag s)
     (hp : #s = p + 1) (r : R) (g : G) :
     ((constFlagComplexIso S R G).inv.f p).hom
