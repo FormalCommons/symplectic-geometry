@@ -289,12 +289,12 @@ theorem norm_le_of_hasDerivWithinAt_inner (b : HilbertBasis ι ℝ H) {lam : ι 
 /-- **Exponential decay of a solution of a diagonal system with a spectral gap.** Let `b` be a
 Hilbert basis of a real Hilbert space, and let `u` and `g` be curves with
 `⟪b i, u⟫' = -λ_i ⟪b i, u⟫ + ⟪b i, g⟫` on `[s₀, ∞)` for every `i`, where no `λ_i` lies in the
-open interval `(-c, μ + c)`, with `c > 0` and `0 ≤ μ`. Let `u` be bounded and `g` a.e.-strongly
+open interval `(-c, μ + c)`, with `c > 0`. Let `u` be bounded and `g` a.e.-strongly
 measurable on `[s₀, ∞)`, and let `‖g s‖ ≤ ε s * ‖u s‖ + C * e^{-ν s}` for `s` large, where
 `ε → 0` at `+∞` and `μ ≤ ν`. Then `‖u s‖ ≤ C' * e^{-μ s}` for some `C'` and every `s ≥ s₀`. -/
 theorem exists_norm_le_mul_exp_of_hasDerivWithinAt_inner (b : HilbertBasis ι ℝ H) {lam : ι → ℝ}
-    {μ c ν C s₀ : ℝ} (hc : 0 < c) (hgap : ∀ i, lam i ≤ -c ∨ μ + c ≤ lam i) (hμ : 0 ≤ μ)
-    (hμν : μ ≤ ν) {u g : ℝ → H} (hu : ∃ M, ∀ s ∈ Ici s₀, ‖u s‖ ≤ M)
+    {μ c ν C s₀ : ℝ} (hc : 0 < c) (hgap : ∀ i, lam i ≤ -c ∨ μ + c ≤ lam i) (hμν : μ ≤ ν)
+    {u g : ℝ → H} (hu : ∃ M, ∀ s ∈ Ici s₀, ‖u s‖ ≤ M)
     (hgm : AEStronglyMeasurable g (volume.restrict (Ici s₀)))
     (hderiv : ∀ i, ∀ s ∈ Ici s₀, HasDerivWithinAt (fun s ↦ ⟪b i, u s⟫)
       (-lam i * ⟪b i, u s⟫ + ⟪b i, g s⟫) (Ici s₀) s)
@@ -302,6 +302,11 @@ theorem exists_norm_le_mul_exp_of_hasDerivWithinAt_inner (b : HilbertBasis ι �
     (hg : ∀ᶠ s in atTop, ‖g s‖ ≤ ε s * ‖u s‖ + C * Real.exp (-ν * s)) :
     ∃ C', ∀ s ≥ s₀, ‖u s‖ ≤ C' * Real.exp (-μ * s) := by
   obtain ⟨M, hM⟩ := hu
+  -- For `μ < 0` the bound is the boundedness of `u`, since then `e^{-μ s} ≥ e^{-μ s₀}`.
+  rcases lt_or_ge μ 0 with hμ | hμ
+  · refine ⟨max M 0 * Real.exp (μ * s₀), fun s hs ↦ (hM s hs).trans ((le_max_left M 0).trans ?_)⟩
+    rw [mul_assoc, ← Real.exp_add]
+    exact le_mul_of_one_le_right (le_max_right _ _) (Real.one_le_exp (by nlinarith [hs.le]))
   obtain ⟨s₂, hs₂⟩ := eventually_atTop.1 ((hε.eventually_le_const one_pos).and hg)
   set s₁ := max s₀ s₂
   have hsub : Ici s₁ ⊆ Ici s₀ := Ici_subset_Ici.2 (le_max_left _ _)
