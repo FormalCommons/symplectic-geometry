@@ -126,8 +126,9 @@ private theorem eventually_compContinuousLinearMap_mpullback_eq {G : StdSpace (F
     ((hGW _ hsW).mdifferentiableAt (by simp)), (show G ∘ ι =ᶠ[𝓝 s] u from hGus).mpullback_eq]
   ext v w
   rw [mpullback_apply_pair, mpullback_apply_pair, ContinuousLinearMap.mfderiv_eq,
-    ← SmoothBundleForm.eval₂_apply, ← SmoothBundleForm.eval₂_apply]
-  exact (hcs v w).trans (SymplecticForm.constSmooth_apply _ _ _ _).symm
+    ← SmoothBundleForm.eval₂_apply, SymplecticForm.fromTangentSpace_constSmooth_val_apply_pair,
+    NormedSpace.fromTangentSpace_apply, NormedSpace.fromTangentSpace_apply]
+  exact hcs v w
 
 omit [FiniteDimensional ℝ E] [BoundarylessManifold I M] in
 /-- Let `G : StdSpace (Fin n) → M` be a local diffeomorphism at `0` which agrees near `0` with
@@ -161,8 +162,8 @@ private theorem exists_localDiffeomorph_mpullback_eq (hσ : σ.IsNondegenerate) 
       (SymplecticForm.isClosed_constSmooth (stdForm (Fin n))) (contMDiffAt_id (x := v))
   -- Both forms are nondegenerate at `ι 0 = 0`.
   have hnd₀ : ∀ a, (∀ b, σ₀ (ι 0) ![a, b] = 0) → a = 0 := fun a ha ↦
-    (stdForm (Fin n)).separatingLeft a fun b ↦ (SymplecticForm.constSmooth_apply _ _ a b).symm.trans
-      ((SmoothBundleForm.eval₂_apply _ _ a b).trans (ha b))
+    (stdForm (Fin n)).separatingLeft a fun b ↦
+      (SymplecticForm.constSmooth_val_apply_pair _ _ a b).symm.trans (ha b)
   have hnd₁ : ∀ a, (∀ b, σ₁ (ι 0) ![a, b] = 0) → a = 0 := by
     intro a ha
     have hinv := (show IsLocalDiffeomorphAt _ _ ∞ G (ι 0) by rwa [map_zero]).isInvertible_mfderiv
