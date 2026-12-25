@@ -63,9 +63,8 @@ the stalk isomorphism of the first slice attaches to `l₁ ↦ f (c (l₁ ⊗ l�
   before it,
   `TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafComposeIhomTensorIso_hom_apply_pre`).
 * The pullbacks composed, `i^* ≅ ψ^* (i₁ ∘ i₂)^* ≅ ψ^* i₂^* i₁^*`, by Tau Ceti's
-  `TopCat.Sheaf.pullbackCompIsoOfEq`
-  (`TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app` and its
-  variant `..._of_comp_eq`).
+  `TopCat.Sheaf.pullbackCompIsoOfEq`, on stalks by
+  `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq`.
 * The twist by `L₁` moved past the pullbacks along `ψ` and `i₂`, and the twist by `L₂` past the
   pullback along `ψ`, by `TopCat.Sheaf.pullbackSheafComposeIso`
   (`stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackSheafComposeComparison_app_hom`, and
@@ -436,7 +435,8 @@ private theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_i
   rw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp,
     stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq_assoc,
     ← TopCat.Sheaf.stalkPullbackIso_hom_naturality,
-    TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_assoc]
+    stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq_assoc _ _ rfl,
+    eqToHom_refl, Category.id_comp]
 
 omit [FiniteDimensional ℝ E₂] [NormedSpace ℝ F₁] [FiniteDimensional ℝ F₁] [NormedSpace ℝ F₂]
   [FiniteDimensional ℝ F₂] in

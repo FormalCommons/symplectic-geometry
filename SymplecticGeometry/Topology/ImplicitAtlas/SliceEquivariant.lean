@@ -173,15 +173,17 @@ theorem isHom_regZeroSetSliceNormalOrientationIso_hom {I J : Finset A} (h : I �
       (π := MonoidHom.id _) (π' := MonoidHom.id _) hw hzJ
       (TopCat.comp_apply_eq_of_semiconj_of_semiconj _ _ _ _ hr hc)
       (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp h)).comp
-    (EquivariantStructure.IsHom.pullbackCompIsoOfEq_inv_app
+    (EquivariantStructure.IsHom.pullbackCompIsoOfEq_inv_app_of_eq
       (e'' := orientationSheafEquivariantStructure k
         (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)) (𝒜.regLocusAct J))
-      (π := MonoidHom.id _) (π' := MonoidHom.id _) hr hc)
+      (π := MonoidHom.id _) (π' := MonoidHom.id _) hr hc
+      (TopCat.comp_apply_eq_of_semiconj_of_semiconj _ _ _ _ hr hc) rfl)
   simp only [EquivariantStructure.comap_id] at h1
-  have h4 := EquivariantStructure.IsHom.pullbackCompIsoOfEq_hom_app
+  have h4 := EquivariantStructure.IsHom.pullbackCompIsoOfEq_hom_app_of_eq
     (e'' := orientationSheafEquivariantStructure k
       (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusAct I))
     (π := MonoidHom.id _) (π' := Finset.restrict₂MonoidHom Γ h) hr hψC
+    (TopCat.comp_apply_eq_of_semiconj_of_semiconj _ _ _ _ hr hψC) rfl
   simp only [EquivariantStructure.comap_id] at h4
   have h5 := EquivariantStructure.IsHom.pullbackCompIsoOfEq_inv_app_of_eq
     (e'' := orientationSheafEquivariantStructure k
