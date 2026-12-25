@@ -6,8 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.VectorBundle.Hom
-public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Chart
+public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Basic
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.LocalSolution
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.ChristoffelMap
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.SectionAlongMap.Hom
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import TauCeti.Analysis.ODE.ExistUnique
 
@@ -24,10 +26,10 @@ In the trivialization of `TM` at a point `x`, the equation reads `v' = -P(t) v` 
 reading `v` of `V`, where `P(t)` is `A t` read in the trivialization plus the Christoffel term
 `Γ(γ t)(·, c'(t))` of `cov` along the chart reading `c` of `γ`
 (`CovariantDerivative.hasDerivAt_sectionCoord_of_alongCurve_add_eq_zero`). This follows from
-Tau Ceti's chart independence of the along-curve derivative,
-`CovariantDerivative.symmL_alongCurveInChartWithin`. Near each parameter `t₁`, in the chart at
-`γ t₁`, the coefficient `P` is bounded, since `A` and `γ'` are continuous there and the
-Christoffel map of a continuous connection is continuous
+the chart form of `D V / dt + A V`, `CovariantDerivative.alongCurve_add_apply_eq_symmL`, with
+the reading of `A t` written by `TauCeti.Manifold.sectionCoord_clm_eq_inCoordinates`.
+Near each parameter `t₁`, in the chart at `γ t₁`, the coefficient `P` is bounded, since `A`
+and `γ'` are continuous there and the Christoffel map of a continuous connection is continuous
 (`CovariantDerivative.continuousAt_christoffelMap`). Tau Ceti's uniqueness theorem for Lipschitz
 ODEs, `ODE.eqOn_Icc_of_lipschitzOnWith`, then shows
 that two solutions agree near `t₁` exactly when they agree at `t₁`, and
@@ -83,22 +85,14 @@ theorem hasDerivAt_sectionCoord_of_alongCurve_add_eq_zero {γ : 𝕜 → M}
         (sectionCoord 𝕜 (F := E) γ V x t)) t := by
   set e := trivializationAt E (TangentSpace I) x
   have hγ : MDifferentiableAt 𝓘(𝕜) I γ t := (mdifferentiableAt_proj (TangentSpace I)).comp t hV
-  have hv : DifferentiableAt 𝕜 (sectionCoord 𝕜 (F := E) γ V x) t :=
-    differentiableAt_sectionCoord γ V hV hx
-  have hread := symmL_alongCurveInChartWithin cov γ V (s := univ) hx hγ.mdifferentiableWithinAt
-    (differentiableAt_sectionCoord γ V hV
-      (FiberBundle.mem_baseSet_trivializationAt E (TangentSpace I) (γ t))).differentiableWithinAt
-  rw [alongCurveWithin_univ, alongCurveInChartWithin_apply, derivWithin_univ,
-    derivWithin_univ] at hread
   -- Read the equation in the trivialization at `x`.
-  have hcoord := congrArg (e.continuousLinearMapAt 𝕜 (γ t)) h
-  rw [map_add, ← hread, e.continuousLinearMapAt_symmL hx, map_zero] at hcoord
-  have hVt : V t = e.symmL 𝕜 (γ t) (sectionCoord 𝕜 (F := E) γ V x t) := by
-    rw [sectionCoord_apply, e.symmL_continuousLinearMapAt hx]
-  convert hv.hasDerivAt using 1
-  simp only [ContinuousLinearMap.inCoordinates, add_apply,
-    ContinuousLinearMap.flip_apply, ContinuousLinearMap.comp_apply]
-  rw [← hVt, neg_eq_iff_add_eq_zero, ← hcoord]
+  have hcoord := congrArg (e.continuousLinearMapAt 𝕜 (γ t))
+    (alongCurve_add_apply_eq_symmL cov V A hx hγ hV)
+  rw [h, map_zero, e.continuousLinearMapAt_symmL hx,
+    sectionCoord_clm_eq_inCoordinates γ A hx hx] at hcoord
+  convert (differentiableAt_sectionCoord γ V hV hx).hasDerivAt using 1
+  simp only [add_apply, ContinuousLinearMap.flip_apply]
+  rw [neg_eq_iff_add_eq_zero, hcoord]
   abel
 
 end Chart

@@ -629,7 +629,7 @@ uses `chartOrientationSheafIso` is in a file downstream of it.
 For a locally orientable atlas with boundary `𝒜` on a Hausdorff `X`, with
 `hΓ`:
 
-- the cocycle identity `chartOrientationSheafIso_trans`;
+- the cocycle identity `chartOrientationSheafRestrictIso_trans`;
 - `virtualOrientationSheaf 𝒜 k`, the sheaf $\mathfrak o_X$ of compatible
   families, with `virtualOrientationSheaf_def`;
 - `virtualOrientationSheafChartIso 𝒜 k I`: the isomorphism of the pullback
