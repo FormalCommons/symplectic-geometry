@@ -711,41 +711,27 @@ children as in `T`, the root of `R` standing for `j` under the parent of `j`. -/
 theorem natCard_parent_eq_some_le_natCard_splice_inl (hl : l ≠ R.root) (a : T.ι) :
     Nat.card {b // T.parent b = some a} ≤
       Nat.card {b // (T.splice j R l hleaf).parent b = some (T.spliceInl j R l hleaf a)} := by
-  classical
-  refine Nat.card_le_card_of_injective (fun b ↦ if h : b.val = j then
-      ⟨T.spliceInr j R l hleaf ⟨R.root, hl.symm⟩, by
-        have hb := b.property
-        rw [h] at hb
-        rw [splice_parent_spliceInr_root, hb, Option.map_some]⟩
-    else ⟨T.spliceInl j R l hleaf b.val, by
-      rw [splice_parent_spliceInl_of_ne h, b.property, Option.map_some]⟩) fun b b' e ↦ ?_
-  have e := congrArg Subtype.val e
-  by_cases hb : b.val = j <;> by_cases hb' : b'.val = j <;>
-    simp only [hb, hb', dite_true, dite_false] at e
-  · exact Subtype.ext (hb.trans hb'.symm)
-  · exact absurd e (spliceInr_ne_spliceInl _ _ _ _ _ _ _)
-  · exact absurd e (spliceInl_ne_spliceInr _ _ _ _ _ _ _)
-  · exact Subtype.ext (spliceInl_injective _ _ _ _ _ e)
+  refine T.natCard_parent_eq_some_le_of_dite (· = j)
+    (fun _ ↦ T.spliceInr j R l hleaf ⟨R.root, hl.symm⟩) (fun b ↦ T.spliceInl j R l hleaf b.val)
+    (fun b b' _ ↦ Subtype.ext (b.property.trans b'.property.symm))
+    (fun b b' e ↦ Subtype.ext (spliceInl_injective _ _ _ _ _ e))
+    (fun _ _ ↦ spliceInr_ne_spliceInl _ _ _ _ _ _ _) (fun b hb ↦ ?_) fun b hb ↦ ?_
+  · obtain ⟨b, rfl⟩ := b
+    rw [splice_parent_spliceInr_root, hb, Option.map_some]
+  · rw [splice_parent_spliceInl_of_ne b.property, hb, Option.map_some]
 
 /-- **A level of `R` other than `l` keeps its children in the spliced tree**: it has there at
 least as many children as in `R`, the level `j` standing for `l` under the parent of `l`. -/
 theorem natCard_parent_eq_some_le_natCard_splice_inr (r : {r : R.ι // r ≠ l}) :
     Nat.card {b // R.parent b = some r.val} ≤
-      Nat.card {b // (T.splice j R l hleaf).parent b = some (T.spliceInr j R l hleaf r)} := by
-  classical
-  refine Nat.card_le_card_of_injective (fun b ↦ if h : b.val = l then
-      ⟨T.spliceInl j R l hleaf j, splice_parent_spliceInl_self (h ▸ b.property :)⟩
-    else ⟨T.spliceInr j R l hleaf ⟨b.val, h⟩,
-      splice_parent_spliceInr_of_parent_eq_some (r := ⟨b.val, h⟩) b.property⟩)
-    fun b b' e ↦ ?_
-  have e := congrArg Subtype.val e
-  by_cases hb : b.val = l <;> by_cases hb' : b'.val = l <;>
-    simp only [hb, hb', dite_true, dite_false] at e
-  · exact Subtype.ext (hb.trans hb'.symm)
-  · exact absurd e (spliceInl_ne_spliceInr _ _ _ _ _ _ _)
-  · exact absurd e (spliceInr_ne_spliceInl _ _ _ _ _ _ _)
-  · have e := spliceInr_injective _ _ _ _ _ e
-    exact Subtype.ext (Subtype.mk.inj e)
+      Nat.card {b // (T.splice j R l hleaf).parent b = some (T.spliceInr j R l hleaf r)} :=
+  R.natCard_parent_eq_some_le_of_dite (· = l) (fun _ ↦ T.spliceInl j R l hleaf j)
+    (fun b ↦ T.spliceInr j R l hleaf ⟨b.val, b.property⟩)
+    (fun b b' _ ↦ Subtype.ext (b.property.trans b'.property.symm))
+    (fun b b' e ↦ Subtype.ext (Subtype.mk.inj (spliceInr_injective _ _ _ _ _ e)))
+    (fun _ _ ↦ spliceInl_ne_spliceInr _ _ _ _ _ _ _)
+    (fun ⟨_, h⟩ hb ↦ splice_parent_spliceInl_self (h ▸ hb))
+    fun b hb ↦ splice_parent_spliceInr_of_parent_eq_some (r := ⟨b.val, b.property⟩) hb
 
 /-- **A leaf of `R` other than `l` stays a leaf of the spliced tree.** -/
 theorem splice_parent_ne_some_spliceInr {r : {r : R.ι // r ≠ l}}
