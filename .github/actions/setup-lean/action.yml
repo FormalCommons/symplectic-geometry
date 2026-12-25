@@ -63,9 +63,15 @@ runs:
     - name: install elan
       if: inputs.names-only != 'true'
       shell: bash
+      # The script is downloaded to a file first, with retries: the file
+      # server answers HTTP 503 or 429 now and then, and that one failed
+      # download fails the whole run. A download piped into `sh` cannot be
+      # retried.
       run: |
-        curl -sSfL https://raw.githubusercontent.com/leanprover/elan/v4.2.4/elan-init.sh \
-          | sh -s -- -y --no-modify-path --default-toolchain none
+        curl -sSfL --retry 5 --retry-delay 5 --retry-all-errors \
+          -o "$RUNNER_TEMP/elan-init.sh" \
+          https://raw.githubusercontent.com/leanprover/elan/v4.2.4/elan-init.sh
+        sh "$RUNNER_TEMP/elan-init.sh" -y --no-modify-path --default-toolchain none
         echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
     # The latest save for this lean-toolchain and lake-manifest.json; see the
     # workflow cache-dependencies.
