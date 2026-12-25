@@ -677,6 +677,7 @@ theorem intDifferential_intChainsLof_face {n : ℕ} (g : Y.Generator X (n + 2))
 
 /-- The **differential squares to zero**: the composite of the differentials of the chains of an
 MF-set over `ℤ`, from degree `n + 2` to degree `n`, vanishes. -/
+@[simp]
 theorem intDifferential_comp_intDifferential (n : ℕ) :
     Y.intDifferential X n ∘ₗ Y.intDifferential X (n + 1) = 0 := by
   refine intChains_hom_ext (M := Y.intChains X n) fun g => LinearMap.ext fun z => ?_
