@@ -83,7 +83,7 @@ namespace EquivariantStructure
 variable {G : Type*} [Monoid G] {Y X : TopCat.{u}} {ρ : G →* (Y ≃ₜ Y)} {k : Type v} [Ring k]
   {F : Y.Sheaf (ModuleCat.{u} k)} (e : EquivariantStructure ρ F) {U V : Opens X} (h : V ≤ U)
   {p : Y ⟶ TopCat.of (Opens.relativeOpen h)} (hp : ∀ g y, p (ρ g y) = p y)
-  {q : Y ⟶ TopCat.of V} (hq : ∀ g y, q (ρ g y) = q y)
+  {q : Y ⟶ TopCat.of V}
 
 /-- For `G`-invariant maps `p : Y ⟶ relativeOpen h` and `q : Y ⟶ V` with
 `p ≫ (relativeOpenIso h).hom = q`, Tau Ceti's `relativeSheafEquivalence h` takes the sheaf of
@@ -95,10 +95,11 @@ q⁻¹ D` (`coe_invariantPushforwardObjEquiv_invariantPushforwardRelativeOpenIso
 noncomputable def invariantPushforwardRelativeOpenIso
     (hpq : p ≫ (Opens.relativeOpenIso h).hom = q) :
     (Opens.relativeSheafEquivalence h).functor.obj (e.invariantPushforward p hp) ≅
-      e.invariantPushforward q hq :=
+      e.invariantPushforward q
+        (hpq ▸ comp_apply_eq_of_apply_eq hp (Opens.relativeOpenIso h).hom) :=
   -- the functor of `relativeSheafEquivalence h` is the pushforward along
   -- `(relativeOpenIso h).hom` (`TopologicalSpace.Opens.relativeSheafEquivalence_functor`)
-  e.invariantPushforwardPushforwardIso (f := (Opens.relativeOpenIso h).hom) p hp hq hpq
+  e.invariantPushforwardPushforwardIso (f := (Opens.relativeOpenIso h).hom) p hp hpq
 
 /-- The isomorphism `invariantPushforwardRelativeOpenIso`, followed by the inclusion
 of the invariant sections into `q_* F`, is the image under the functor of
@@ -106,13 +107,14 @@ of the invariant sections into `q_* F`, is the image under the functor of
 `TopCat.Sheaf.pushforwardCompIsoOfEq` of the pushforward of `p_* F` with `q_* F`. -/
 theorem invariantPushforwardRelativeOpenIso_hom_comp_invariantPushforwardι
     (hpq : p ≫ (Opens.relativeOpenIso h).hom = q) :
-    (e.invariantPushforwardRelativeOpenIso h hp hq hpq).hom ≫
-        e.invariantPushforwardι q hq =
+    (e.invariantPushforwardRelativeOpenIso h hp hpq).hom ≫
+        e.invariantPushforwardι q
+          (hpq ▸ comp_apply_eq_of_apply_eq hp (Opens.relativeOpenIso h).hom) =
       (Opens.relativeSheafEquivalence h).functor.map (e.invariantPushforwardι p hp) ≫
         (Sheaf.pushforwardCompIsoOfEq _ hpq).hom.app F :=
   -- `relativeSheafEquivalence_functor`, through which the statement typechecks
   e.invariantPushforwardPushforwardIso_hom_comp_invariantPushforwardι
-    (f := (Opens.relativeOpenIso h).hom) p hp hq hpq
+    (f := (Opens.relativeOpenIso h).hom) p hp hpq
 
 /-- On sections over an open `D` of `V`, read through `invariantPushforwardObjEquiv` on both
 sides, `invariantPushforwardRelativeOpenIso` takes an invariant section of `F` over
@@ -124,8 +126,9 @@ theorem
     (hpq : p ≫ (Opens.relativeOpenIso h).hom = q) (D : Opens V)
     (s : (e.invariantPushforward p hp).obj.obj
       (op ((Opens.map (Opens.relativeOpenIso h).hom).obj D))) :
-    (e.invariantPushforwardObjEquiv q hq D
-        ((e.invariantPushforwardRelativeOpenIso h hp hq hpq).hom.hom.app (op D)
+    (e.invariantPushforwardObjEquiv q
+        (hpq ▸ comp_apply_eq_of_apply_eq hp (Opens.relativeOpenIso h).hom) D
+        ((e.invariantPushforwardRelativeOpenIso h hp hpq).hom.hom.app (op D)
           ((Sheaf.pushforwardObjObjIso (Opens.relativeOpenIso h).hom (e.invariantPushforward p hp)
             D).inv s)) :
         F.obj.obj (op ((Opens.map q).obj D))) =
@@ -135,7 +138,7 @@ theorem
             ((Opens.map (Opens.relativeOpenIso h).hom).obj D)))) :=
   -- `invariantPushforwardRelativeOpenIso` is `invariantPushforwardPushforwardIso`, by
   -- `relativeSheafEquivalence_functor`
-  e.coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIso_hom_app_apply p hp hq hpq
+  e.coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIso_hom_app_apply p hp hpq
     D s
 
 /-- On sections over an open `D` of `V`, read through `invariantPushforwardObjEquiv` on both
@@ -146,16 +149,19 @@ through `TopCat.Sheaf.pushforwardObjObjIso`. -/
 theorem
     coe_invariantPushforwardObjEquiv_invariantPushforwardRelativeOpenIso_inv_app_apply
     (hpq : p ≫ (Opens.relativeOpenIso h).hom = q) (D : Opens V)
-    (t : (e.invariantPushforward q hq).obj.obj (op D)) :
+    (t : (e.invariantPushforward q
+      (hpq ▸ comp_apply_eq_of_apply_eq hp (Opens.relativeOpenIso h).hom)).obj.obj (op D)) :
     (e.invariantPushforwardObjEquiv p hp ((Opens.map (Opens.relativeOpenIso h).hom).obj D)
         ((Sheaf.pushforwardObjObjIso (Opens.relativeOpenIso h).hom (e.invariantPushforward p hp)
-          D).hom ((e.invariantPushforwardRelativeOpenIso h hp hq hpq).inv.hom.app (op D) t)) :
+          D).hom ((e.invariantPushforwardRelativeOpenIso h hp hpq).inv.hom.app (op D) t)) :
         F.obj.obj (op ((Opens.map p).obj ((Opens.map (Opens.relativeOpenIso h).hom).obj D)))) =
       F.obj.map (eqToHom (by rw [← Opens.map_comp_obj, hpq]))
-        (e.invariantPushforwardObjEquiv q hq D t : F.obj.obj (op ((Opens.map q).obj D))) :=
+        (e.invariantPushforwardObjEquiv q
+            (hpq ▸ comp_apply_eq_of_apply_eq hp (Opens.relativeOpenIso h).hom) D t :
+          F.obj.obj (op ((Opens.map q).obj D))) :=
   -- `invariantPushforwardRelativeOpenIso` is `invariantPushforwardPushforwardIso`, by
   -- `relativeSheafEquivalence_functor`
-  e.coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIso_inv_app_apply p hp hq hpq
+  e.coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIso_inv_app_apply p hp hpq
     D t
 
 end EquivariantStructure

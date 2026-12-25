@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Topology.Sheaves.BaseChange
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
 
 /-!
@@ -23,6 +24,18 @@ equivariant for these structures. For `G`-invariant maps `p₁ : Y₁ ⟶ X₁` 
 map `i : X₁ ⟶ X` with `p₁ ≫ i = j ≫ p`, the pushforward along `i` of the invariant sections of
 `p₁_* F` is the sheaf of invariant sections of `p_* j_* F`.
 
+For a group `G` and a commutative square `f' ≫ j = j' ≫ f` of equivariant maps, the base change
+morphism `f^* j_* F ⟶ j'_* f'^* F` (`TopCat.Sheaf.pullbackPushforwardBaseChange`) is equivariant,
+from the pullback along `f` of the structure of `j_* F` to the pushforward along `j'` of the
+pullback of `e` along `f'`. The proof checks this on the images of sections under the unit of the
+pullback adjunction (`EquivariantStructure.IsHom.of_pullbackPushforwardUnit_app`), where the base
+change morphism is the unit along `f'` followed by a restriction
+(`TopCat.Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app'`).
+For a subset `Z` of `Y` that each `ρ g` maps into itself, the square of the inclusions
+`i : Z → Y`, `i₁ : j ⁻¹' Z → Y₁` with `j` and its restriction `j_Z : j ⁻¹' Z → Z` gives the case
+of the restriction to `Z` of the structure of `j_* F` and the pushforward along `j_Z` of the
+restriction of `e`.
+
 ## Main declarations
 
 * `SymplecticGeometry.EquivariantStructure.pushforward`: the equivariant structure of `j_* F`,
@@ -40,6 +53,10 @@ map `i : X₁ ⟶ X` with `p₁ ≫ i = j ≫ p`, the pushforward along `i` of t
   `G`-invariant maps `p₁ : Y₁ ⟶ X₁` and `p : Y ⟶ X` and a map `i : X₁ ⟶ X` with
   `p₁ ≫ i = j ≫ p`, the isomorphism `i_* (p₁_* F)^G ≅ (p_* j_* F)^G`, with its value on sections
   and its naturality in equivariant morphisms.
+* `SymplecticGeometry.EquivariantStructure.IsHom.pullbackPushforwardBaseChange_app`: the base
+  change morphism of a commutative square of equivariant maps is equivariant;
+  `EquivariantStructure.IsHom.restrict_pushforward_pullbackPushforwardBaseChange_app` is the
+  case of the restriction to an invariant subset.
 
 ## Implementation notes
 
@@ -47,6 +64,10 @@ The isomorphism of `g` is a composite of Mathlib's comparisons `TopCat.Presheaf.
 and `TopCat.Presheaf.pushforwardEq`, so that it is natural without a proof; its components are
 then stated through `TopCat.Sheaf.pushforwardObjObjIso`, as in
 `SymplecticGeometry/Topology/Sheaves/Equivariant/Pullback.lean`.
+
+## References
+
+* [The Stacks Project, Tag 02KH](https://stacks.math.columbia.edu/tag/02KH)
 -/
 
 public section
@@ -267,13 +288,13 @@ noncomputable def invariantPushforwardPushforwardIsoOfComm (hj : ∀ g y, j (σ 
     (hp₁ : ∀ g y, p₁ (σ g y) = p₁ y) (hp : ∀ g y, p (ρ g y) = p y) (h : p₁ ≫ i = j ≫ p) :
     (Sheaf.pushforward _ i).obj (e.invariantPushforward p₁ hp₁) ≅
       (e.pushforward j hj).invariantPushforward p hp :=
-  e.invariantPushforwardPushforwardIso p₁ hp₁ (fun g y ↦ by simp [hj, hp]) h ≪≫
+  e.invariantPushforwardPushforwardIso p₁ hp₁ h ≪≫
     e.invariantPushforwardCompIso j p hj hp
 
 theorem invariantPushforwardPushforwardIsoOfComm_def (hj : ∀ g y, j (σ g y) = ρ g (j y))
     (hp₁ : ∀ g y, p₁ (σ g y) = p₁ y) (hp : ∀ g y, p (ρ g y) = p y) (h : p₁ ≫ i = j ≫ p) :
     e.invariantPushforwardPushforwardIsoOfComm j p p₁ i hj hp₁ hp h =
-      e.invariantPushforwardPushforwardIso p₁ hp₁ (fun g y ↦ by simp [hj, hp]) h ≪≫
+      e.invariantPushforwardPushforwardIso p₁ hp₁ h ≪≫
         e.invariantPushforwardCompIso j p hj hp :=
   (rfl)
 
@@ -335,6 +356,75 @@ theorem pushforward_map_invariantPushforwardMap_comp_invariantPushforwardPushfor
     NatTrans.naturality_apply]
 
 end Invariants
+
+section BaseChange
+
+variable {G : Type*} [Group G] {A : Type*} [Category.{u} A] {FA : A → A → Type*}
+  {CA : A → Type u} [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)] [ConcreteCategory.{u} A FA]
+  [Limits.HasColimits A] [Limits.HasLimits A] [Limits.PreservesLimits (CategoryTheory.forget A)]
+  [Limits.PreservesFilteredColimits (CategoryTheory.forget A)]
+  [(CategoryTheory.forget A).ReflectsIsomorphisms]
+
+section Square
+
+variable {X' X Y₁ Y : TopCat.{u}} {τ' : G →* (X' ≃ₜ X')} {τ : G →* (X ≃ₜ X)}
+  {σ : G →* (Y₁ ≃ₜ Y₁)} {ρ : G →* (Y ≃ₜ Y)} {F : Y₁.Sheaf A} (e : EquivariantStructure σ F)
+  {f' : X' ⟶ Y₁} {j : Y₁ ⟶ Y} {j' : X' ⟶ X} {f : X ⟶ Y}
+
+/-- **Equivariance of the base change morphism of a pushforward.** For a commutative square
+`f' ≫ j = j' ≫ f` of equivariant maps, the base change morphism `f^* j_* F ⟶ j'_* f'^* F` is
+equivariant, from the pullback along `f` of the pushforward structure of `j_* F` to the
+pushforward along `j'` of the pullback of `e` along `f'`. -/
+theorem IsHom.pullbackPushforwardBaseChange_app (h : f' ≫ j = j' ≫ f)
+    (hj : ∀ g y, j (σ g y) = ρ g (j y)) (hf : ∀ g x, f (τ g x) = ρ g (f x))
+    (hf' : ∀ g x, f' (τ' g x) = σ g (f' x)) (hj' : ∀ g x, j' (τ' g x) = τ g (j' x)) :
+    IsHom ((e.pushforward j hj).pullback f hf) ((e.pullback f' hf').pushforward j' hj')
+      ((Sheaf.pullbackPushforwardBaseChange A h).app F) := by
+  -- checked on the images of sections of `j_* F` over `U` under the unit of `f^* ⊣ f_*`
+  refine IsHom.of_pullbackPushforwardUnit_app _ _ _ fun g U ↦ ?_
+  rw [pushforward_iso_inv_app, pushforward_iso_inv_app, pullback_iso_inv, NatTrans.comp_app,
+    Sheaf.pushforwardObjIso_hom_app, ← cancel_mono (Sheaf.pushforwardObjObjIso j' _
+      ((Opens.map (actionHom τ g)).obj ((Opens.map f).obj U))).hom]
+  -- on both sides, the unit followed by the base change morphism is the unit of `f'^* ⊣ f'_*`
+  -- over `j⁻¹ U` and a restriction
+  simp only [Category.assoc, Iso.inv_hom_id, Iso.inv_hom_id_assoc, Category.comp_id,
+    Sheaf.pushforwardObjObjIso_hom_naturality,
+    Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app'_assoc]
+  refine congrArg (_ ≫ ·) ?_
+  -- the action of `g` on `f'^* F`, moved before the restriction, against the unit over `j⁻¹ U`
+  rw [(e.pullbackAction f' hf' g).hom.naturality_assoc,
+    Sheaf.pushforwardObjObjIso_hom_naturality_assoc]
+  -- `naturality` names the open `f'⁻¹ (j⁻¹ U)` as `(Opens.map f').op.obj (op _)`
+  dsimp only [Functor.op_obj]
+  -- the unit of `f'^* ⊣ f'_*` commutes with the restriction of `F`
+  rw [e.pullbackPushforwardUnit_app_comp_pullbackAction_app_assoc,
+    (Sheaf.pullbackPushforwardUnit f' F).naturality_assoc, Presheaf.pushforward_obj_map]
+  simp only [← Functor.map_comp]
+  -- both restrictions of `f'^* F` go between the same two opens
+  exact congrArg (_ ≫ _ ≫ ((Sheaf.pullback A f').obj F).obj.map ·) (Subsingleton.elim _ _)
+
+end Square
+
+variable {Y₁ Y : TopCat.{u}} {σ : G →* (Y₁ ≃ₜ Y₁)} {ρ : G →* (Y ≃ₜ Y)} {F : Y₁.Sheaf A}
+  (e : EquivariantStructure σ F) (j : Y₁ ⟶ Y)
+
+/-- Let `Z` be a subset of `Y` that each `ρ g` maps into itself. The base change morphism
+`i^* j_* F ⟶ (j_Z)_* i₁^* F` of the square of the inclusions `i : Z → Y` and `i₁ : j ⁻¹' Z → Y₁`
+with `j` and its restriction `j_Z : j ⁻¹' Z → Z` is equivariant, from the restriction to `Z` of
+the pushforward structure of `j_* F` to the pushforward along `j_Z` of the restriction of `e` to
+`j ⁻¹' Z`. It is the case of that square of `IsHom.pullbackPushforwardBaseChange_app`. -/
+theorem IsHom.restrict_pushforward_pullbackPushforwardBaseChange_app
+    (hj : ∀ g y, j (σ g y) = ρ g (j y)) (Z : Set Y) (hZ : ∀ g, Set.MapsTo (ρ g) Z Z) :
+    IsHom ((e.pushforward j hj).restrict Z hZ)
+      ((e.restrict (j ⁻¹' Z) fun g ↦ Function.Semiconj.mapsTo_preimage (hj g) (hZ g)).pushforward
+        (ofHom (j.hom.restrictPreimage Z))
+        (restrictPreimage_restrictAction_comp_apply (π := MonoidHom.id G) hj Z hZ))
+      ((Sheaf.pullbackPushforwardBaseChange A
+        (ofHom_subtypeVal_comp j (Set.mapsTo_preimage j Z))).app F) := by
+  rw [restrict_def, restrict_def]
+  exact IsHom.pullbackPushforwardBaseChange_app e _ _ _ _ _
+
+end BaseChange
 
 end EquivariantStructure
 

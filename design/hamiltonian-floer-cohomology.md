@@ -623,20 +623,25 @@ them. No new predicate is introduced.
 
 *Level charts.* Let `γ` be a broken trajectory from `x` to `y`, broken at
 $c_1,\dots,c_k$ (in the order of the flow; $c_0=x$, $c_{k+1}=y$). Choose
-regular values $a_j^+>f(c_j)>a_j^-$ with no other critical value of `f` in
-$[a_j^-,a_j^+]$, and for each segment $s=0,\dots,k$ a regular value
-$b_s\in(f(c_{s+1}),f(c_s))$ outside these intervals. Every broken
+for each segment $s=0,\dots,k$ a regular value
+$b_s\in(f(c_{s+1}),f(c_s))$. Every broken
 trajectory near `γ` meets each regular level once, so it has a point
-$\gamma'(b_s)$ on $\{f=b_s\}$ and a transit time
-$T_j(\gamma')\in(0,\infty]$ from $\{f=a_j^+\}$ to $\{f=a_j^-\}$, infinite
-exactly when it breaks at $c_j$. For each `s`, let $\varphi_s$ be a `C¹`
+$\gamma'(b_s)$ on $\{f=b_s\}$. Fix at `γ` the homeomorphism `e` of
+`BoxChainData.exists_homeomorph_brokenEndChains`, read on levels as in
+`IsGluingTower.isClosedEmbedding_chainLevelPoints_and_range_mem_nhdsWithin`:
+a broken trajectory $\gamma'$ near `γ` is the record of a chain $e(q)$ for
+exactly one point `q` of its cube, and its box parameter
+$\tau_j(\gamma')\in[0,a]$ at the break $c_j$ is the coordinate of `q.1`
+that belongs to $c_j$, the box parameter of that chain at the box of
+$c_j$, which vanishes exactly when $\gamma'$ breaks at $c_j$ (*The corner coordinates*, below).
+For each `s`, let $\varphi_s$ be a `C¹`
 map from a neighbourhood of $\gamma(b_s)$ in $\{f=b_s\}$ to
 $\mathbb R^{d_s}$, $d_s=\operatorname{ind}c_s-\operatorname{ind}c_{s+1}-1$,
 whose derivative at $\gamma(b_s)$ is invertible on the tangent space of
 $W^u(c_s)\cap W^s(c_{s+1})\cap\{f=b_s\}$. Then
 
 $$
-\gamma'\mapsto\bigl((e^{-T_j(\gamma')})_{j\le k},\
+\gamma'\mapsto\bigl((\tau_j(\gamma'))_{j\le k},\
 (\varphi_s(\gamma'(b_s)))_{s\le k}\bigr)
 $$
 
@@ -700,15 +705,15 @@ trajectory to a point whose depth is its number of breaks.
   (`TauCeti.hasStrictFDerivAt_toLp_smul_smul`), which the nonlinear case
   does not have; the Lipschitz control replaces it. About 700 lines.
 - `Corners.lean`: the charts. Read a trajectory near one broken `k` times
-  on levels on both sides of each break, as Tau Ceti's `Face/Chart.lean`
-  and `Face/TwiceBroken.lean` do for one and two breaks: near it, every
-  broken trajectory breaks only at some of its critical points, and the
-  points on the levels determine it (as
+  by its point on one level $b_s$ in each segment and by the box
+  parameters $\tau_j$ of the chart of
+  `BoxChainData.exists_homeomorph_brokenEndChains` (*Level charts*,
+  above): near it, every broken trajectory breaks only at some of its
+  critical points, and the points on the levels determine it (as
   `TauCeti.IsAdaptedPseudoGradient.morseLevelPoint_eq_of_morseLevelPoint_eq`).
   The reading is then a homeomorphism onto a neighbourhood in the corner
-  model, by a criterion with `k` corner coordinates generalizing
-  `TauCeti.exists_homeomorph_Ico_prod_ball_of_injOn` and
-  `exists_homeomorph_Ico_prod_ball_of_injOn_quadrant`. Injectivity off
+  model, by `TauCeti.exists_homeomorph_cornerBall_of_injOn` (*The corner
+  coordinates*, point 3, below). Injectivity off
   the stratum comes from `CornerModel/`: the chains of
   `BoxChainData.exists_homeomorph_brokenEndChains` read on the
   level $b_s$ form Lipschitz graphs over the stratum with constants tending
@@ -1149,6 +1154,99 @@ final theorem does not use them.
    `CornerModel/` and `ParamChainChart/` take
    none of it but the restated step.
 
+**The corner coordinates (#26945).** The corner coordinate that the level
+charts give the break $c_j$ is the box parameter of the chain that records
+the trajectory at the box of $c_j$, as *Level charts* says: $e^{-t}$ for
+the time `t` that the chain spends in that box. It is the analogue, for any
+metric and the boxes of the library, of the gluing parameter $e^{-T_i}$ of
+[Wehrheim2012], Theorem 2.7 (iv), where $T_i$ is the time that the
+trajectory spends in a fixed neighbourhood of $q_i$ on which the metric is
+Euclidean in Morse coordinates. The library considered, and does not take,
+the transit time between two regular levels on either side of $c_j$
+(point 2).
+
+1. *The coordinates.* Let `e` be the homeomorphism of
+   `BoxChainData.exists_homeomorph_brokenEndChains` at `γ`, on the cube
+   `(univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K)`. By
+   `IsGluingTower.isClosedEmbedding_chainLevelPoints_and_range_mem_nhdsWithin`
+   (`ParamChainNear/Chart.lean`), the map that sends a point `q` of the
+   cube to the record of `e q` on the levels is a homeomorphism onto a
+   neighbourhood of `γ` among the broken trajectories from `x` to `y`.
+   Write `q(γ')` for its inverse, and $\tau_j(\gamma')$ for the
+   coordinate of `q(γ').1` at $c_j$. It is continuous, lies in `[0, a]`,
+   and vanishes exactly when $\gamma'$ breaks at $c_j$: at a zero, the
+   piece of that box is broken at $c_j$ (the field `eq_zero_iff` of
+   `IsParamChart`), and at a positive value it is an orbit segment of box
+   time `-Real.log τ` (`boxPieces_of_pos`), which does not pass through
+   $c_j$. The transit time $T_j$ between the levels of the entrance and the
+   exit point of that box on the chain of `γ`, read through
+   `chainLevelPoints` and `Flow.brokenTrajectoryTransitTime`, keeps the
+   properties that `ParamChainNear/Basic.lean` gives it: $e^{-T_j}$ is
+   continuous near `γ`, tends to `0` at `γ`
+   (`IsGluingTower.tendsto_exp_neg_brokenTrajectoryTransitTime_entrance_exit`),
+   and $T_j$ is infinite exactly at the trajectories broken at $c_j$
+   (`IsGluingTower.eventually_brokenTrajectoryTransitTime_entrance_exit_eq_top_iff`).
+   The charts do not use it.
+2. *Why not the transit times.* In the logarithmic box times
+   $t_i=-\log\tau_i$, the transit time is $T_j=t_j+\kappa_j$, with a
+   correction $\kappa_j$ that reads the entrance and the exit point of the
+   box of $c_j$ and is continuous and bounded (`LevelTransit.lean`). For
+   $e^{-T}$ to be a coordinate, $t\mapsto t+\kappa(t,w)$ must be injective
+   at each point `w` of `S ×ˢ K`, which holds when $\kappa(\cdot,w)$ is
+   $\theta$-Lipschitz for the sup norm with $\theta<1$; for the level
+   chart, the coordinates $\varphi_s$ must moreover separate points at
+   equal transit times, which needs $\kappa$ to be Lipschitz in `w` too.
+   The entrance and exit points of a box move with every box time and with
+   `w`. The one-box estimates
+   (`exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs`,
+   `NegGradientBoxChart.eventually_exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs`)
+   control the motion in the box's own time, uniformly over the discs; but
+   the entrance disc of a box follows the earlier boxes through the member
+   map of `HasChainExitGraphs` and `succDisc`, which are only continuous,
+   and its exit point follows the next box through `ν`. A bound would need
+   a new field of `IsGluingTower`: the entrance and exit points of each
+   box Lipschitz in the logarithmic box times, with constants that tend to
+   `0` as the times grow, and Lipschitz in `w`. Each step of
+   `IsParamChart.exists_succ` would have to prove it, from a Lipschitz
+   bound on the exit graphs of `IsBoxExitGraphs` in the box parameter,
+   which that structure does not state, and on `ν`. That restates the
+   whole induction for a property that the library does not use: it gives
+   topological charts only (the entry of `ERRATA.md` cited under
+   *Differences from [Wehrheim2012]*, below), and any continuous coordinate
+   that vanishes exactly at the break serves as a corner coordinate. Not
+   taken.
+3. *The statement for `Corners.lean`.* No new homeomorphism is needed:
+   the one of point 1 is the chart in the corner coordinates, for every
+   `k`. For `k = 0` the cube is `S ×ˢ K` and there is no corner coordinate.
+   `Corners.lean` applies `TauCeti.exists_homeomorph_cornerBall_of_injOn`
+   with `ι = Fin k`, `F` the product of the spaces $\mathbb R^{d_s}$, the
+   point `γ`, the map
+   $\Xi(\gamma')=((\tau_j(\gamma'))_j,(\varphi_s(\gamma'(b_s))-\varphi_s(\gamma(b_s)))_s)$,
+   and for `N` the image of a smaller cube about the point of `γ`, a
+   compact neighbourhood of `γ` by point 1. Continuity comes from point 1
+   and the continuity of the points on levels, `hnonneg` from
+   $\tau_j\ge0$, `hw0` from `γ` being the value of `e` at `τ = 0`. What
+   #20641 provides:
+   - for `hinj`, that at fixed box parameters the points of the chains
+     `e (τ, w)` on each level $b_s$ form Lipschitz graphs over the stratum
+     of `γ`, with constants that tend to `0` with `τ`, so that
+     $\varphi_s$, whose derivative is invertible on the stratum, separates
+     them;
+   - for `hΛ` and `hΞΛ`, the map `Λ` that sends `(τ, ξ)` with all
+     $\tau_j>0$ to the record of the chain `e (τ, w)` at which the
+     coordinates $\varphi_s$ take the value `ξ`, which exists for small
+     `ξ`, uniformly in small `τ`, by the same graphs, and tends to `γ` with
+     `(τ, ξ)`. So $\tau(\Lambda(\tau,\xi))=\tau$ replaces the transit
+     times $e^{-T_j(\Lambda s)}=s_j$ of #20641.
+4. *Files and issues.* No new file and no building issue: the step of
+   #21103, the transit times in place of the box parameters, is not
+   built, and `CornerModel/` gets no part of it. #20641 states the graphs
+   and `Λ` of point 3 at fixed box parameters, and #18848 builds the
+   charts from them. The module docstring of `Corners.lean` credits
+   [Wehrheim2012], Theorem 2.7 (iv), for the time spent near the critical
+   point, through $e^{-T_i}$, as corner coordinate; the box parameter is
+   that coordinate for the library's boxes.
+
 **For `SmallHamiltonian/Corners.lean`.** The statements are for a compact
 boundaryless manifold and any smooth metric. `Floer.simplexFlowField i` is
 the negative gradient of $x\mapsto-\sum_k\cos(\pi x_k)$ for the flat metric
@@ -1193,7 +1291,11 @@ also allows half-infinite and finite trajectories (an end on `X` instead of
 a critical point), and topologizes them by a metric of its own. The
 library gives a topological structure, between critical points only, on
 the space of records. `ERRATA.md` records this (*Wehrheim's Theorem 2.3 only between
-critical points and with topological corners*).
+critical points and with topological corners*). The corner coordinate of a break is the
+box parameter of a chart of `ParamChainEnds.lean`: $e^{-t}$ for the time
+`t` spent in the library's box, as Theorem 2.7 (iv) takes $e^{-T_i}$ for
+the time spent in Wehrheim's Euclidean neighbourhood (*The corner
+coordinates*, above).
 
 ### `Geometry/Symplectic/Floer/Cohomology/Diagram.lean`
 
