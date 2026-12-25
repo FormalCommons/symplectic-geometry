@@ -96,9 +96,9 @@ theorem contMDiff_moserField_param (hρ : ContMDiff ((IP.prod 𝓘(ℝ, ℝ)).pr
   (contMDiff_moserField Ω B hρ hinv).comp
     ((contMDiff_fst.prodMk contMDiff_snd.fst).prodMk contMDiff_snd.snd)
 
-/-- **The time-one maps of a family of Moser fields over a parameter.** Let `N` be a
-boundaryless Hausdorff manifold modelled on a finite-dimensional space and `P` a boundaryless
-Hausdorff manifold modelled on a complete space. For families `Ω` and `B` of forms on `N` over
+/-- **The time-one maps of a family of Moser fields over a parameter.** Let the model
+space of the boundaryless Hausdorff manifold `N` be finite-dimensional, and that of the
+boundaryless Hausdorff manifold `P` complete. For families `Ω` and `B` of forms on `N` over
 the points `(p, s)` of `P × ℝ` and a smooth cutoff `ρ` such that the slice `Ω_{p,s}` is
 nondegenerate at `x` at every point `((p, s), x)` of the support of `ρ`, if the suspension of
 every field `s ↦ moserField Ω B ρ (p, s)` is complete, then the time-one maps of these fields,
