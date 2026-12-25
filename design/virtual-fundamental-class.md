@@ -633,8 +633,9 @@ For a locally orientable atlas with boundary `𝒜` on a Hausdorff `X`, with
 - the cocycle identity `chartOrientationSheafRestrictIso_trans`;
 - `virtualOrientationSheaf 𝒜 k`, the sheaf $\mathfrak o_X$ of compatible
   families, with `virtualOrientationSheaf_def`;
-- `virtualOrientationSheafChartIso 𝒜 k I`: the isomorphism of the pullback
-  of $\mathfrak o_X$ along $Z_I\to X$ with
+- `virtualOrientationSheafChartIso 𝒜 k I`, in the file
+  `Topology/ImplicitAtlas/VirtualOrientationChart.lean` beside this one: the
+  isomorphism of the pullback of $\mathfrak o_X$ along $Z_I\to X$ with
   $\mathfrak o_{X_I^{\rm reg}}\otimes\mathfrak o_{E_I}^\vee$ on $Z_I$;
   `virtualOrientationSheafChartIso_equivariant` (it commutes with the
   action of $\Gamma_I$) and `virtualOrientationSheafChartIso_footprint` (it
