@@ -82,7 +82,7 @@ theorem flagPoint_eq_mk_of_serreGraph_src_eq {p : Flag × Bool} {v : ι}
 
 /-- When all components have the same type, the two ends of a half-edge `p` of the Serre graph are
 glued: the point of `p` on its source and the point of its reverse on its target have the same
-class in the glued curve, the node of `p`. -/
+class in the glued curve. -/
 theorem mk_src_flagPoint_eq_mk_tgt_flagPoint_rev (p : (serreGraph d).E) :
     Quotient.mk (gluedRelSetoid d)
         (⟨(serreGraph d).src p, (flagPoint d p).2⟩ : Σ _ : ι, Y) =
