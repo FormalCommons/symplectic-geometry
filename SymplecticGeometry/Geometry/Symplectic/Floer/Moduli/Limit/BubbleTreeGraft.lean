@@ -53,6 +53,10 @@ the stability of the constant levels pass to the grafted tree.
   `S k` takes at `∞` the value of the sphere of `site k` at `pt k`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.sum_graftSphere`: a sum over the spheres of the
   grafted tree is the sum over those of `T` plus the sums over those of the `S k`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.graftInr_subtree`: each grafted tree `S k` is a
+  subtree of the grafted tree hanging under `site k`, with its bubbling points and spheres.
+* `SymplecticGeometry.Floer.BubbleLevelTree.forall_graftSphere_of_forall`: a property of the
+  spheres of `T` and of every `S k` holds for the spheres of the grafted tree.
 * `SymplecticGeometry.Floer.BubbleLevelTree.two_le_natCard_graft_of_graftSphere_eq`: a level of
   the grafted tree with a constant sphere has at least two children when this holds on `T` and
   on every `S k`.
@@ -492,6 +496,35 @@ theorem two_le_natCard_graft_of_graftSphere_eq {u : T.ι → OnePoint ℂ → M}
   | inr k j =>
     exact (hS k j (by simpa using hx)).trans
       (natCard_parent_eq_some_le_natCard_graft_inr T site pt S hpt hw k j)
+
+/-- **A property of every sphere passes to the spheres of the grafted tree**: if it holds for
+each sphere `u a` of a level of `T` and each sphere `v k j` of a level of a grafted tree `S k`,
+it holds for each sphere `graftSphere u v x`. -/
+theorem forall_graftSphere_of_forall {P : (OnePoint ℂ → M) → Prop} {u : T.ι → OnePoint ℂ → M}
+    {v : (k : κ) → (S k).ι → OnePoint ℂ → M} (hu : ∀ a, P (u a)) (hv : ∀ k j, P (v k j))
+    (x : (T.graft site pt S hpt hw).ι) : P (graftSphere u v x) := by
+  induction x using graft_induction with
+  | inl a => simpa using hu a
+  | inr k j => simpa using hv k j
+
+/-- **A grafted tree `S k` is a subtree of the grafted tree, hanging under `site k`**: the map
+`graftInr k` on its levels is injective and sends its root to a child of `site k`, every level
+keeps its bubbling point, the children in the grafted tree of the image of a level `j` are the
+images of the children of `j` in `S k`, and the sphere `graftSphere u v` of the image of `j` is
+`v k j`. -/
+theorem graftInr_subtree (u : T.ι → OnePoint ℂ → M) (v : (k : κ) → (S k).ι → OnePoint ℂ → M)
+    (k : κ) :
+    Function.Injective (T.graftInr site pt S hpt hw k) ∧
+      (T.graft site pt S hpt hw).parent (T.graftInr site pt S hpt hw k (S k).root) =
+        some (T.graftInl site pt S hpt hw (site k)) ∧
+      (∀ j, (T.graft site pt S hpt hw).w (T.graftInr site pt S hpt hw k j) = (S k).w j) ∧
+      (∀ y j, (T.graft site pt S hpt hw).parent y = some (T.graftInr site pt S hpt hw k j) ↔
+        ∃ j', (S k).parent j' = some j ∧ T.graftInr site pt S hpt hw k j' = y) ∧
+      ∀ j, graftSphere u v (T.graftInr site pt S hpt hw k j) = v k j :=
+  ⟨T.graftInr_injective site pt S hpt hw k, graft_parent_graftInr_root T site pt S hpt hw k,
+    graft_w_graftInr T site pt S hpt hw k, fun _ _ ↦ graft_parent_eq_some_graftInr_iff.trans
+      ⟨fun ⟨j', h, h'⟩ ↦ ⟨j', h', h.symm⟩, fun ⟨j', h', h⟩ ↦ ⟨j', h.symm, h'⟩⟩,
+    graftSphere_graftInr u v k⟩
 
 end Sphere
 
