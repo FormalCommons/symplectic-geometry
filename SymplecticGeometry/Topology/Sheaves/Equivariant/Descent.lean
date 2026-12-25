@@ -64,7 +64,7 @@ variable {K : Type*} [Group K] {Y Y' : TopCat.{u}} {ρ : K →* (Y ≃ₜ Y)} {k
 `p ∘ ρ g = p` for all `g`: the pullback (`EquivariantStructure.pullback`) of the trivial
 equivariant structure of `F'` for the trivial action of `K` on `Y'`. -/
 noncomputable abbrev pullbackTrivial : EquivariantStructure ρ ((Sheaf.pullback _ p).obj F') :=
-  (trivial (1 : K →* (Y' ≃ₜ Y')) F' fun _ ↦ rfl).pullback p (apply_eq_one_apply p hp)
+  (trivial (1 : K →* (Y' ≃ₜ Y')) F' fun _ ↦ rfl).pullback p (apply_eq_one_apply_of_apply_eq p hp)
 
 /-- The unit `F' ⟶ p_* p^* F'` of the adjunction between pullback and pushforward is fixed by the
 action of every `g` on `p_* p^* F'` that `pullbackTrivial` gives. -/
