@@ -1464,9 +1464,9 @@ solutions of the linear equation.
   when $\zeta=e^{\kappa}\eta$ is in `W1p F p`, and on `ζ` the operator is
   the frame coefficient field shifted by `-deriv κ s` on values. Following
   the approving review of #23419, `δ` is taken below the spectral gaps
-  of the asymptotic operators at the orbits of the ends, and below the
-  decay rates of the terms of finite rank, those of the pulled-back
-  perturbations and of the simplex flow (`IsAdmissibleWeight`, below).
+  of the asymptotic operators at the orbits of the ends
+  (`IsAdmissibleWeight`, below). The finite term vanishes for `|s|` large
+  (`exists_cylinderFiniteTerm_eq_zero`), so it puts no condition on `δ`.
 - **The parameters.** The directions of the flow lines are the vectors
   `χ̇ i : Fin n → ℝ` that vanish on the coordinates of `x.flowLine i 0`
   equal to `0` or `1` and are equal on its equal coordinates (the
@@ -1643,20 +1643,17 @@ solutions of the linear equation.
   Tau Ceti's `TauCeti.Geometry.Symplectic.Floer.ExponentialDecay` proves
   decay for the nonlinear equation by an action argument, which does not
   apply here.
-- `Weighted.lean`: `Floer.ThickenedTrajectory.IsAdmissibleWeight w Φ κ δ`:
+- `Weighted.lean`: `Floer.ThickenedTrajectory.IsAdmissibleWeight Φ κ δ`:
   `0 < δ`, `κ` as above; for every `δ' ∈ Icc 0 δ` the loops
   `S = Φ.limitLoopAtBot + δ' • Complex.I` and
   `S = Φ.limitLoopAtTop - δ' • Complex.I` have
   `LinearMap.det (1 - dysonSeriesLeft S 1) ≠ 0`, that is, return maps
-  with no eigenvalue one;
-  and the finite term read in the frames decays faster than
-  $e^{-\delta|s|}$: there are `C` and `λ > δ` with
-  `‖(Φ i z).inverse ∘L x.cylinderFiniteTerm w i z‖ ≤ C * Real.exp (-λ * |z.1|)`
-  for every `i` and `z`; the spheres are compact and need no rate.
+  with no eigenvalue one. The finite term needs no condition, since it
+  vanishes for `|z.1|` large (`exists_cylinderFiniteTerm_eq_zero`); the
+  spheres are compact and need no rate.
   `exists_isAdmissibleWeight`: every `δ > 0` small enough is admissible,
   since the return maps depend continuously on `δ'` and are nondegenerate
-  at `δ' = 0`, and by `exists_norm_inverse_comp_cylinderFiniteTerm_le_exp`
-  on each of the finitely many cylinders. Then `x.sobolevDomain Φ 𝒜 κ p`,
+  at `δ' = 0`. Then `x.sobolevDomain Φ 𝒜 κ p`,
   `isClosed_sobolevDomain`, the codomain
   $\prod_i$ `Lp F p stripMeasure` $\times\prod_a$
   `zeroOneSobolevSections (𝒜 a) volume p 0`, and
@@ -1669,11 +1666,12 @@ solutions of the linear equation.
   weighted readings of the two linearizations. From `Decay.lean`:
   `Variation.cylinderVariation_mem_W1p`, the cylinder variation of a variation
   whose linearizations are of compact support is in the weighted space,
-  for an admissible weight: near the ends the operator of `frameCoeff Φ`
-  on it is minus the finite term, at most `C exp (-λ |s|)` with `λ > δ`,
-  and the condition on the shifted loops holds on `[0, μ]` for some
-  `μ ∈ (δ, λ)`, since nondegeneracy is open in `δ'`, so the window `L^p` bounds of
-  `Decay.lean` at the rate `μ` sum against the weight.
+  for an admissible weight: near the ends the finite term and the
+  linearization both vanish, so the operator of `frameCoeff Φ` on the
+  reading is zero there, and the condition on the shifted loops holds on
+  `[0, μ]` for some `μ > δ`, since nondegeneracy is open in `δ'`, so the
+  window `L^p` bounds of `Decay.lean` at the rate `μ` sum against the
+  weight.
 - `Fredholm.lean`: `x.isFredholm_sobolevL` for an admissible weight and
   `2 < p < ∞`: on each cylinder from
   `isFredholm_jetOperator_comp_subtypeL_of_isInvertible`, the models

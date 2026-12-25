@@ -47,10 +47,10 @@ two pieces on each cylinder and on each sphere.
 * `CylinderFrame.shiftedLimitLoopAtBot`, `CylinderFrame.shiftedLimitLoopAtTop`: the limit loops
   shifted by `δ' i` at `-∞` and by `-δ' i` at `+∞`, where `i` acts as the operator
   `Complex.I • ContinuousLinearMap.id ℝ F`.
-* `ThickenedTrajectory.IsAdmissibleWeight w Φ κ δ`: `δ > 0`; `κ` is smooth with derivative `∓δ`
-  outside a compact interval; for every `δ' ∈ [0, δ]` the shifted limit loops of every frame
-  `Φ i` have return maps without eigenvalue one; and the term of finite rank of the cylinder
-  linearization, read in the frames, decays at some rate above `δ`.
+* `ThickenedTrajectory.IsAdmissibleWeight Φ κ δ`: `δ > 0`; `κ` is smooth with derivative `∓δ`
+  outside a compact interval; and for every `δ' ∈ [0, δ]` the shifted limit loops of every frame
+  `Φ i` have return maps without eigenvalue one. No condition on the term of finite rank is
+  needed: it vanishes for `|s|` large (`exists_cylinderFiniteTerm_eq_zero`).
 * `ThickenedTrajectory.flowLineDirections`: the directions of the starting points of the flow
   lines that keep their coordinates equal to `0` or `1` fixed and their equal coordinates equal.
 * `CylinderFrame.weightedEvalL Φ κ p z`: the value `Φ z (e^{-κ(s)} ζ(z))` at the point `z = (s, t)`
@@ -113,10 +113,8 @@ two pieces on each cylinder and on each sphere.
   applied to the loop already shifted. Over the finitely many cylinders at once:
   `ThickenedTrajectory.eventually_forall_det_shiftedLimitLoop_ne_zero`.
 * `ThickenedTrajectory.exists_isAdmissibleWeight`: every small enough `δ > 0` is the rate of an
-  admissible weight. The shifted loops are nondegenerate near shift `0`, by the openness above,
-  and the term of finite rank decays at every rate
-  (`CylinderFrame.exists_norm_inverse_comp_cylinderFiniteTerm_le_exp`). The weight is
-  `δ * smoothedAbs 1`.
+  admissible weight. The shifted loops are nondegenerate near shift `0`, by the openness above.
+  The weight is `δ * smoothedAbs 1`.
 * `ThickenedTrajectory.IsAdmissibleWeight.exists_mem_Ioo_det_shiftedLimitLoop_ne_zero`: the
   nondegeneracy condition of an admissible weight of rate `δ` still holds for all shifts in
   `[0, μ]`, for some `μ` in any given interval `(δ, ν)`.
@@ -340,10 +338,7 @@ weight `κ : ℝ → ℝ` of rate `δ` is admissible when
 * `κ` is smooth, with `deriv κ s = -δ` for `s ≤ -R` and `deriv κ s = δ` for `R ≤ s`, for some `R`;
 * for every `δ' ∈ [0, δ]` and every cylinder `i`, the shifted limit loops
   `(Φ i).limitLoopAtBot + δ' i` and `(Φ i).limitLoopAtTop - δ' i` have return maps without
-  eigenvalue one;
-* the term of finite rank of the cylinder linearization, read in the frames, decays at some rate
-  `ν > δ`: `‖(Φ i z).inverse ∘L x.cylinderFiniteTerm w i z‖ ≤ C * Real.exp (-ν * |z.1|)` for every
-  cylinder `i` and every point `z`. -/
+  eigenvalue one. -/
 structure IsAdmissibleWeight (Φ : ∀ i, x.CylinderFrame i F) (κ : ℝ → ℝ) (δ : ℝ) : Prop where
   /-- The rate is positive. -/
   pos : 0 < δ
@@ -357,27 +352,22 @@ structure IsAdmissibleWeight (Φ : ∀ i, x.CylinderFrame i F) (κ : ℝ → ℝ
   /-- The shifted limit loops at `+∞` have return maps without eigenvalue one. -/
   det_shiftedLimitLoopAtTop_ne_zero : ∀ i, ∀ δ' ∈ Icc 0 δ, LinearMap.det ((1 - dysonSeriesLeft
     (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtTop δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0
-  /-- The term of finite rank, read in the frames, decays at a rate above `δ`. -/
-  exists_norm_inverse_comp_cylinderFiniteTerm_le_exp : ∃ ν > δ, ∃ C : ℝ, ∀ i, ∀ z : ℝ × ℝ,
-    ‖(Φ i z).inverse ∘L x.cylinderFiniteTerm w i z‖ ≤ C * Real.exp (-ν * |z.1|)
 
 theorem isAdmissibleWeight_iff (Φ : ∀ i, x.CylinderFrame i F) (κ : ℝ → ℝ) (δ : ℝ) :
-    IsAdmissibleWeight w Φ κ δ ↔ 0 < δ ∧ ContDiff ℝ (⊤ : ℕ∞) κ ∧
+    IsAdmissibleWeight Φ κ δ ↔ 0 < δ ∧ ContDiff ℝ (⊤ : ℕ∞) κ ∧
       (∃ R : ℝ, ∀ s : ℝ, (s ≤ -R → deriv κ s = -δ) ∧ (R ≤ s → deriv κ s = δ)) ∧
       (∀ i, ∀ δ' ∈ Icc 0 δ, LinearMap.det ((1 - dysonSeriesLeft
         (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtBot δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0) ∧
       (∀ i, ∀ δ' ∈ Icc 0 δ, LinearMap.det ((1 - dysonSeriesLeft
-        (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtTop δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0) ∧
-      ∃ ν > δ, ∃ C : ℝ, ∀ i, ∀ z : ℝ × ℝ,
-        ‖(Φ i z).inverse ∘L x.cylinderFiniteTerm w i z‖ ≤ C * Real.exp (-ν * |z.1|) :=
+        (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtTop δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0) :=
   ⟨fun h ↦ ⟨h.pos, h.contDiff, h.exists_deriv_eq, h.det_shiftedLimitLoopAtBot_ne_zero,
-    h.det_shiftedLimitLoopAtTop_ne_zero, h.exists_norm_inverse_comp_cylinderFiniteTerm_le_exp⟩,
-    fun ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩ ↦ ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩⟩
+    h.det_shiftedLimitLoopAtTop_ne_zero⟩,
+    fun ⟨h₁, h₂, h₃, h₄, h₅⟩ ↦ ⟨h₁, h₂, h₃, h₄, h₅⟩⟩
 
 /-- **Small rates are admissible.** For frames `Φ i` along the cylinders, there is `δ₀ > 0` such
 that every `δ ∈ (0, δ₀)` is the rate of an admissible weight `κ`. -/
 theorem exists_isAdmissibleWeight (Φ : ∀ i, x.CylinderFrame i F) :
-    ∃ δ₀ > 0, ∀ δ ∈ Ioo 0 δ₀, ∃ κ : ℝ → ℝ, IsAdmissibleWeight w Φ κ δ := by
+    ∃ δ₀ > 0, ∀ δ ∈ Ioo 0 δ₀, ∃ κ : ℝ → ℝ, IsAdmissibleWeight Φ κ δ := by
   have hev := eventually_forall_det_shiftedLimitLoop_ne_zero Φ (δ₁ := 0)
     (fun i ↦ by simpa only [CylinderFrame.shiftedLimitLoopAtBot_zero] using
       (Φ i).det_one_sub_dysonSeriesLeft_limitLoopAtBot_ne_zero)
@@ -390,11 +380,9 @@ theorem exists_isAdmissibleWeight (Φ : ∀ i, x.CylinderFrame i F) :
     exact hδ'.2.trans_lt hδ.2
   have hderiv : ∀ s, deriv (fun s ↦ δ * smoothedAbs 1 s) s = δ * smoothedSign 1 s := fun s ↦
     ((hasDerivAt_smoothedAbs 1 s).const_mul δ).deriv
-  obtain ⟨ν, hν⟩ := exists_gt δ
   refine ⟨hδ.1, contDiff_const.mul (contDiff_smoothedAbs (n := ⊤) 1), ⟨1, fun s ↦ ⟨fun hs ↦ ?_,
     fun hs ↦ ?_⟩⟩, fun i δ' hδ' ↦ (hball (hsmall δ' hδ') i).1,
-    fun i δ' hδ' ↦ (hball (hsmall δ' hδ') i).2,
-    ⟨ν, hν, exists_norm_inverse_comp_cylinderFiniteTerm_le_exp w Φ ν⟩⟩
+    fun i δ' hδ' ↦ (hball (hsmall δ' hδ') i).2⟩
   · rw [hderiv, smoothedSign_of_le_neg one_pos hs, mul_neg_one]
   · rw [hderiv, smoothedSign_of_le one_pos hs, mul_one]
 
@@ -402,7 +390,7 @@ theorem exists_isAdmissibleWeight (Φ : ∀ i, x.CylinderFrame i F) :
 `δ < ν`, then the shifted limit loops of every frame `Φ i` have return maps without eigenvalue one
 for every shift `δ' ∈ [0, μ]`, for some `μ ∈ (δ, ν)`: nondegeneracy is open in the shift. -/
 theorem IsAdmissibleWeight.exists_mem_Ioo_det_shiftedLimitLoop_ne_zero
-    {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ} {δ ν : ℝ} (h : IsAdmissibleWeight w Φ κ δ)
+    {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ} {δ ν : ℝ} (h : IsAdmissibleWeight Φ κ δ)
     (hν : δ < ν) : ∃ μ ∈ Ioo δ ν,
       (∀ i, ∀ δ' ∈ Icc 0 μ, LinearMap.det ((1 - dysonSeriesLeft
         (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtBot δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0) ∧
@@ -427,11 +415,10 @@ theorem IsAdmissibleWeight.exists_mem_Ioo_det_shiftedLimitLoop_ne_zero
   exact ⟨μ, ⟨hδμ, hμ.trans_le (min_le_right _ _)⟩, fun i δ' hδ' ↦ (hgood i δ' hδ').1,
     fun i δ' hδ' ↦ (hgood i δ' hδ').2⟩
 
-variable {w} in
 /-- **An admissible weight has bounded derivative**: `κ'` is continuous, and equal to `∓δ`
 outside a compact interval. -/
 theorem IsAdmissibleWeight.exists_norm_deriv_le {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ}
-    {δ : ℝ} (h : IsAdmissibleWeight w Φ κ δ) : ∃ C, ∀ s, ‖deriv κ s‖ ≤ C := by
+    {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) : ∃ C, ∀ s, ‖deriv κ s‖ ≤ C := by
   obtain ⟨R, hR⟩ := h.exists_deriv_eq
   exact exists_forall_norm_le_of_eventually_eq (h.contDiff.continuous_deriv (by simp))
     (eventually_atBot.2 ⟨-R, fun s hs ↦ (hR s).1 hs⟩)
@@ -576,7 +563,7 @@ variation on the cylinder `i`, read in the frame and multiplied by the weight, t
 `z ↦ e^{κ(z.1)} (Φ i z)⁻¹ (v.cylinderVariation i z)`, has its jet in `Lᵖ` of the strip, and
 the class of that jet lies in `TauCeti.CylinderSobolev.W1p F p`. -/
 theorem Variation.cylinderVariation_mem_W1p {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ}
-    {δ : ℝ} (h : IsAdmissibleWeight w Φ κ δ) {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ⊤)
+    {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ⊤)
     (v : x.Variation) (i : Fin (x.domain.length + 1))
     (hv : ∃ R, ∀ z : ℝ × ℝ, R ≤ |z.1| → x.cylinderLinearization w v i z = 0) :
     ∃ hj : MemLp (jet fun z ↦ Real.exp (κ z.1) • (Φ i z).inverse (v.cylinderVariation i z)) p
@@ -612,7 +599,7 @@ theorem Variation.cylinderVariation_mem_W1p {Φ : ∀ i, x.CylinderFrame i F} {�
     hR₁ z ((le_max_left _ _).trans ((le_max_left _ _).trans hz))
   -- Window bounds at a rate `μ > δ` at which the shifted loops are still nondegenerate.
   obtain ⟨μ, ⟨hδμ, -⟩, hdbot, hdtop⟩ :=
-    IsAdmissibleWeight.exists_mem_Ioo_det_shiftedLimitLoop_ne_zero w h (lt_add_one δ)
+    IsAdmissibleWeight.exists_mem_Ioo_det_shiftedLimitLoop_ne_zero h (lt_add_one δ)
   have hμ : 0 ≤ μ := h.pos.le.trans hδμ.le
   obtain ⟨C₀, hC₀⟩ := (Φ i).exists_eLpNorm_jet_le_mul_exp_atTop_of_ne_top hμ le_rfl
     (fun δ' hδ' ↦ by

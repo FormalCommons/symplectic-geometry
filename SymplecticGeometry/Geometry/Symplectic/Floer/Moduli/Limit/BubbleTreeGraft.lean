@@ -406,23 +406,19 @@ theorem natCard_le_natCard_graft_parent_eq_some_inl (a : T.ι) :
 as in `T`. -/
 theorem natCard_parent_eq_some_le_natCard_graft (a : T.ι) :
     Nat.card {b // T.parent b = some a} ≤ Nat.card
-      {b // (T.graft site pt S hpt hw).parent b = some (T.graftInl site pt S hpt hw a)} := by
-  refine Nat.card_le_card_of_injective
-    (fun b ↦ ⟨T.graftInl site pt S hpt hw b.val, by
-      rw [graft_parent_graftInl, b.property, Option.map_some]⟩)
-    fun b b' h ↦ ?_
-  exact Subtype.ext (T.graftInl_injective site pt S hpt hw (congrArg Subtype.val h))
+      {b // (T.graft site pt S hpt hw).parent b = some (T.graftInl site pt S hpt hw a)} :=
+  T.natCard_parent_eq_some_le_of_injective (fun b ↦ T.graftInl site pt S hpt hw b.val)
+    (fun _ _ h ↦ Subtype.ext (T.graftInl_injective site pt S hpt hw h)) fun b ↦ by
+      rw [graft_parent_graftInl, b.property, Option.map_some]
 
 /-- **A level of a grafted tree `S k` keeps its children**: it has in the grafted tree at least as
 many children as in `S k`. -/
 theorem natCard_parent_eq_some_le_natCard_graft_inr (k : κ) (j : (S k).ι) :
     Nat.card {b // (S k).parent b = some j} ≤ Nat.card
-      {b // (T.graft site pt S hpt hw).parent b = some (T.graftInr site pt S hpt hw k j)} := by
-  refine Nat.card_le_card_of_injective
-    (fun b ↦ ⟨T.graftInr site pt S hpt hw k b.val,
-      graft_parent_graftInr_of_parent_eq_some b.property⟩)
-    fun b b' h ↦ ?_
-  exact Subtype.ext (T.graftInr_injective site pt S hpt hw k (congrArg Subtype.val h))
+      {b // (T.graft site pt S hpt hw).parent b = some (T.graftInr site pt S hpt hw k j)} :=
+  (S k).natCard_parent_eq_some_le_of_injective (fun b ↦ T.graftInr site pt S hpt hw k b.val)
+    (fun _ _ h ↦ Subtype.ext (T.graftInr_injective site pt S hpt hw k h)) fun b ↦
+      graft_parent_graftInr_of_parent_eq_some b.property
 
 section Sphere
 
