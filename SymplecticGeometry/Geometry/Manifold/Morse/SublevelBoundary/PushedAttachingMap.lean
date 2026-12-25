@@ -91,11 +91,15 @@ noncomputable def pushedMorseAttachingMap : TopCat.diskBoundary.{u} k ⟶ TopCat
       continuous_toFun := ((hX.continuous_pushedMorseSphereMap φ hφ hk hkp hε hdisc hd
         hgap).comp continuous_uliftDown).subtype_mk _ }
 
+-- The codomain is written as `{x | f x ≤ d}`, not `TopCat.of {x | f x ≤ d}`: `simp` reduces
+-- `(TopCat.of S).carrier` to `S` in a goal but not in a lemma's keys, so it would never try the
+-- lemma in the form that the coercion elaborates to.
 /-- The pushed-down attaching map sends `w` to `σ_d w`, the point on the level `d` of the orbit
 of `ψ⁻¹(√ε • (w, 0))`. -/
 @[simp]
 theorem coe_pushedMorseAttachingMap_apply (w : TopCat.diskBoundary.{u} k) :
-    (hX.pushedMorseAttachingMap φ hφ hk hkp hε hdisc hd hgap w : M) =
+    (DFunLike.coe (F := C(TopCat.diskBoundary.{u} k, {x | f x ≤ d}))
+      (hX.pushedMorseAttachingMap φ hφ hk hkp hε hdisc hd hgap).hom w : M) =
       hX.pushedMorseSphereMap φ hk ε d w.down :=
   (rfl)
 
