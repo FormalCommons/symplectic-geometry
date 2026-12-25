@@ -61,7 +61,8 @@ sheaves into the virtual orientation sheaf of `X`, the sheaf of families of sect
   by `TopologicalSpace.Opens.preservesLimitsOfShape_sheafRestrict`); the conditions of the
   restricted diagram are checked on `W ⊓ U`, where they are determined
   (`TopologicalSpace.Opens.sheafRestrict_pushforward_hom_ext`) and where the restrictions of the
-  maps of the multicospan are computed in `SymplecticGeometry.Topology.Sheaves.Restrict.Pushforward`.
+  maps of the multicospan are computed in
+  `SymplecticGeometry.Topology.Sheaves.Restrict.Pushforward`.
 
 The cocycle identity is proved on germs, on the regular zero set `Z_K`. Two sections of `𝓛_K`
 agree when the `Γ_K`-invariant sections of `𝓕_K = o_(X_K^reg) ⊗ o_(E_K)^∨` that they are have
