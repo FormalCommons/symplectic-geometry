@@ -51,7 +51,8 @@ these drops add up to `1` in every coordinate.
   simplex, the line as a continuous curve `Floer.SimplexFlowLine.curve ℓ` in
   `orderPolytope (Fin n)`, and the action `AddAction ℝ (Floer.SimplexFlowLine n)` of translations;
 * `Floer.SimplexFlowLine.curveThrough s x`, the point at time `s` of the line through `x` as a
-  point of the simplex, smooth in `x` (`Floer.SimplexFlowLine.contDiffOn_coe_curveThrough`);
+  point of the simplex, smooth in `x` (`Floer.SimplexFlowLine.contDiffOn_coe_curveThrough`) and
+  jointly in `s` and `x` (`Floer.SimplexFlowLine.contDiffOn_coe_curveThrough_prod`);
 * `Floer.SimplexFlowLine.startVertex ℓ` and `Floer.SimplexFlowLine.endVertex ℓ`;
 * `Floer.SimplexFlowLine.ratio ℓ j`, the ratio of a flow line at the place between the
   coordinates `j` and `j + 1`.
@@ -256,11 +257,18 @@ theorem coe_curveThrough_of_mem (s : ℝ) {x : Fin n → ℝ} (hx : x ∈ orderP
     (curveThrough s x : Fin n → ℝ) = simplexFlow n s x := by
   rw [curveThrough_of_mem s hx, coe_curve_apply, through_apply]
 
-/-- The point at time `s` of the flow line through `x` is smooth in `x` on the simplex, since the
-flow at a fixed time is (`contDiffOn_simplexFlow_apply`). -/
+/-- The point at time `s` of the flow line through `x` is smooth jointly in `s` and in `x` on the
+simplex, since the flow is (`contDiffOn_simplexFlow`). -/
+theorem contDiffOn_coe_curveThrough_prod {k : ℕ∞} :
+    ContDiffOn ℝ k (fun p : ℝ × (Fin n → ℝ) ↦ (curveThrough p.1 p.2 : Fin n → ℝ))
+      (univ ×ˢ orderPolytope (Fin n)) :=
+  (contDiffOn_simplexFlow n k).congr fun p hp ↦ coe_curveThrough_of_mem p.1 hp.2
+
+/-- The point at time `s` of the flow line through `x` is smooth in `x` on the simplex. -/
 theorem contDiffOn_coe_curveThrough (s : ℝ) {k : ℕ∞} :
     ContDiffOn ℝ k (fun x ↦ (curveThrough s x : Fin n → ℝ)) (orderPolytope (Fin n)) :=
-  (contDiffOn_simplexFlow_apply n k s).congr fun _ hx ↦ coe_curveThrough_of_mem s hx
+  contDiffOn_coe_curveThrough_prod.comp (contDiffOn_const.prodMk contDiffOn_id)
+    fun _ hx ↦ ⟨mem_univ s, hx⟩
 
 /-! #### Translations -/
 
