@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainAlong
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBase
-import SymplecticGeometry.Dynamics.Flow.Orbit
+import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Entrance
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Piece
 

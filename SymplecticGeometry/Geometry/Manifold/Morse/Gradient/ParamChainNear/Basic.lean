@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLevelPoints
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Level
-import SymplecticGeometry.Dynamics.Flow.Orbit
+import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
 import TauCeti.Dynamics.Flow.Lyapunov
 
 /-!
