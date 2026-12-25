@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Coeff.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Limit.Coeff
 
@@ -16,7 +17,9 @@ For a variation `v` of a thickened Floer trajectory `x` and a frame `Φ` along t
 of `x`, the vector field `v.cylinderVariation i` along the cylinder has coordinates
 `ζ z = (Φ z)⁻¹ (v.cylinderVariation i z)` in the frame, a map `ℝ × ℝ → F`. This file gives the
 three properties of `ζ` that the decay estimates on the strip ask for: it is smooth, it has
-period one in `t`, and it tends to `0` as `|s| → ∞`.
+period one in `t`, and it tends to `0` as `|s| → ∞`. It also reads the cylinder linearization of
+`v` in the frame: on the jet of `ζ`, the coefficient field of `Φ` gives the coordinates of the
+cylinder linearization with its term of finite rank taken off.
 
 ## Main results
 
@@ -26,6 +29,9 @@ period one in `t`, and it tends to `0` as `|s| → ∞`.
   period one in `t`.
 * `Floer.ThickenedTrajectory.CylinderFrame.tendsto_toEquiv_symm_cylinderVariation`: they tend
   to `0` as `|s| → ∞`.
+* `Floer.ThickenedTrajectory.CylinderFrame.frameCoeff_jet_toEquiv_symm_cylinderVariation`: on
+  the jet of the coordinates, the coefficient field `CylinderFrame.frameCoeff Φ` is the reading
+  in the frame of `x.cylinderLinearization w v i z` minus that of `x.cylinderFiniteTerm w i z`.
 
 ## Proof
 
@@ -35,7 +41,10 @@ The variation of the map on the cylinder is smooth into the tangent bundle
 (`CylinderFrame.apply_add_one`) and of the point of the cylinder
 (`TrajectoryDomain.cylinderPoint_add_one`). The variation tends to the zero section at the ends
 (`Variation.tendsto_cylinderVariation`), so its periodic coordinates tend to `0`
-(`CylinderFrame.tendsto_toEquiv_symm_apply_zero`).
+(`CylinderFrame.tendsto_toEquiv_symm_apply_zero`). The reading of the linearization combines
+the defining property of the coefficient field (`CylinderFrame.apply_frameCoeff_jet`) with the
+splitting of the cylinder linearization for the torsion-free connection that the field is built
+on (`cylinderLinearization_eq_floerLinearization_add`).
 
 ## References
 
@@ -93,6 +102,31 @@ theorem tendsto_toEquiv_symm_cylinderVariation :
       (comap (fun z : ℝ × ℝ ↦ |z.1|) atTop) (nhds 0) :=
   Φ.tendsto_toEquiv_symm_apply_zero (x.cylinderMap_def i ▸ v.tendsto_cylinderVariation i)
     fun z ↦ Φ.toEquiv_symm_cylinderVariation_add_one v z.1 z.2
+
+/-- **The coefficient field of a frame on the reading of a variation.** With
+`ζ z = (Φ z)⁻¹ (v.cylinderVariation i z)`, the coefficient field `Φ.frameCoeff` at `z` on the jet
+of `ζ` is `(Φ z)⁻¹` of the cylinder linearization `x.cylinderLinearization w v i z` minus
+`(Φ z)⁻¹` of its term of finite rank `x.cylinderFiniteTerm w i z`, taken on the variation at the
+extra marks, `deriv v.χ 0` and `deriv v.e 0`. -/
+theorem frameCoeff_jet_toEquiv_symm_cylinderVariation
+    (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)) (z : ℝ × ℝ) :
+    Φ.frameCoeff z
+        (StripSobolev.jet (fun z' ↦ (Φ.toEquiv z').symm (v.cylinderVariation i z')) z) =
+      (Φ.toEquiv z).symm (x.cylinderLinearization w v i z) -
+        (Φ.toEquiv z).symm
+          (x.cylinderFiniteTerm w i z ((fun p ↦ v.mapVariation p, deriv v.χ 0), deriv v.e 0)) := by
+  apply (Φ.toEquiv z).injective
+  simp only [map_sub, ContinuousLinearEquiv.apply_symm_apply]
+  rw [toEquiv_apply, Φ.apply_frameCoeff_jet
+      ((Φ.contDiff_toEquiv_symm_cylinderVariation v).differentiable (by simp) z),
+    cylinderLinearization_eq_floerLinearization_add w v _
+      CovariantDerivative.isTorsionFree_torsionFreeConnection i z]
+  have hζ : (fun z' ↦ Φ z' ((Φ.toEquiv z').symm (v.cylinderVariation i z'))) =
+      v.cylinderVariation i :=
+    funext fun z' ↦ Φ.apply_toEquiv_symm_apply z' _
+  rw [hζ, Φ.apply_toEquiv_symm_apply z (v.cylinderVariation i z),
+    ContinuousLinearEquiv.apply_symm_apply]
+  exact (add_sub_cancel_right (G := E) _ _).symm
 
 end CylinderFrame
 
