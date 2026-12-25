@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeCurve
 import Mathlib.Topology.MetricSpace.Bounded
+import SymplecticGeometry.Order.NestedOrDisjoint
 public import TauCeti.Order.NestedOrDisjoint
 import TauCeti.Analysis.GhostTree
 import TauCeti.Topology.MetricSpace.Bounded
@@ -21,8 +22,8 @@ shows that, along a subsequence, they arrange into a rooted tree of bubble level
 of `s`: every element of `s` is a leaf attached to a constant level, the root is a constant level,
 every constant level has at least two children, and the bubbling point of each level on its parent
 is the limit of the rescaled difference of its centre and its parent's centre, rescaled by the
-parent's scale. Every scale tends to `0`, a child's scale is infinitely smaller than its
-parent's, and the root's centres tend to `q`
+parent's scale. The scale of every constant level tends to `0`, a child's scale is infinitely
+smaller than its parent's, and the root's centres tend to `q`
 (`SymplecticGeometry.Floer.exists_strictMono_bubbleLevelTree_of_tendsto`).
 
 This is the combinatorial step of the rescaling argument at a point where marked points collide,
@@ -62,24 +63,6 @@ public section
 
 open Filter Function Metric Set Topology TauCeti
 open scoped Finset
-
-/-- A singleton is nested with, or disjoint from, every finite set. -/
-theorem Finset.nestedOrDisjoint_singleton_left {α : Type*} (a : α) (X : Finset α) :
-    NestedOrDisjoint ({a} : Finset α) X := by
-  by_cases h : a ∈ X
-  · exact .of_le (Finset.singleton_subset_iff.2 h)
-  · exact .of_disjoint (Finset.disjoint_singleton_left.2 h)
-
-/-- Of two nested or disjoint finite sets `M` and `U` that both contain a nonempty set, the one
-of smaller cardinality is contained in the other. -/
-theorem TauCeti.NestedOrDisjoint.subset_of_card_le {α : Type*} {X M U : Finset α}
-    (h : NestedOrDisjoint M U) (hX : X.Nonempty) (hXM : X ⊆ M) (hXU : X ⊆ U)
-    (hcard : #M ≤ #U) : M ⊆ U := by
-  rcases nestedOrDisjoint_def.1 h with h | h | h
-  · exact h
-  · exact (Finset.eq_of_subset_of_card_le h hcard).ge
-  · obtain ⟨x, hx⟩ := hX
-    exact absurd (hXU hx) (Finset.disjoint_left.1 h (hXM hx))
 
 namespace SymplecticGeometry.Floer
 
@@ -400,10 +383,7 @@ outside the range of `e` *constant levels*:
 * a constant level `i` with parent `j` has `(ε j (φ ν))⁻¹ • (c i (φ ν) - c j (φ ν)) → T.w i` and
   `ε i (φ ν) / ε j (φ ν) → 0`;
 * an element `a` of `s` with parent `j` has `(ε j (φ ν))⁻¹ • (z a (φ ν) - c j (φ ν)) → T.w (e a)`;
-* every constant level has two distinct children.
-
-The scale of a constant level is the diameter of the points that it carries, the largest distance
-between two of them, and its centre is one of these points. -/
+* every constant level has two distinct children. -/
 theorem exists_strictMono_bubbleLevelTree_of_tendsto {s : Type} [Fintype s]
     (hs : 1 < Fintype.card s) {z : s → ℕ → ℝ × ℝ} (hz : ∀ ν, Injective (z · ν)) {q : ℝ × ℝ}
     (hq : ∀ a, Tendsto (z a) atTop (𝓝 q)) (w₀ : ℝ × ℝ) :
