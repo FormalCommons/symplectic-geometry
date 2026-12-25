@@ -616,16 +616,13 @@ homeomorphism, the set of points of `range c` that lie in the boundary of `X`: t
 theorem image_prism_e_realizationPolyhedron_prismLevel_zero :
     (c.prism r).e '' realizationPolyhedron (c.prism r).K (r.prismLevel 0) =
       Subtype.val ⁻¹' X.boundary := by
+  refine (r.prism.image_map_e_realizationPolyhedron (P := r.prismLevel 0) _).trans ?_
+  rw [r.image_e_realizationPolyhedron_prismLevel_zero]
   ext z
   obtain ⟨p, rfl⟩ := c.isClosedEmbedding.isEmbedding.toHomeomorph.surjective z
-  rw [prism_e, show ⇑(r.prism.e.trans c.isClosedEmbedding.isEmbedding.toHomeomorph) =
-      c.isClosedEmbedding.isEmbedding.toHomeomorph ∘ r.prism.e from
-        funext (Homeomorph.trans_apply _ _),
-    image_comp, (Homeomorph.injective _).mem_set_image, mem_preimage,
+  rw [(Homeomorph.injective _).mem_set_image, mem_ofPred_eq, mem_preimage,
     Topology.IsEmbedding.toHomeomorph_apply_coe]
-  -- The complexes of `c.prism r` and `r.prism` agree by definition.
-  refine (Set.ext_iff.mp r.image_e_realizationPolyhedron_prismLevel_zero p).trans ⟨fun hp => ?_,
-    fun hp => ?_⟩
+  refine ⟨fun hp => ?_, fun hp => ?_⟩
   · rw [← Prod.mk.eta (p := p), show p.2 = _ from hp, c.apply_single_zero]
     exact p.1.property
   · exact (congrArg Prod.snd (c.injective ((c.apply_single_zero ⟨_, hp⟩).trans rfl :
@@ -642,33 +639,13 @@ theorem coe_ofVertexEquiv_prismLevelZeroOrderIso_apply {A : Set (range c)}
         (t := T.triangulation) r.prismLevelZeroOrderIso.toEquiv r.map_prismLevelZeroOrderIso z :
           X.boundary) : X) = ((z : range c) : X) := by
   set h := c.isClosedEmbedding.isEmbedding.toHomeomorph
-  have hA' := r.image_e_realizationPolyhedron_prismLevel_zero
-  -- The point of `∂X × Δ¹` that `z` comes from lies at level `0`.
-  have hz : (z : range c) ∈ (c.prism r).e '' realizationPolyhedron (c.prism r).K
-      (r.prismLevel 0) := hA ▸ z.property
-  have hw : h.symm z ∈ r.prism.e '' realizationPolyhedron r.prism.K (r.prismLevel 0) := by
-    rw [(c.prism r).mem_image_e_realizationPolyhedron, prism_e, Homeomorph.symm_trans_apply]
-      at hz
-    exact r.prism.mem_image_e_realizationPolyhedron.mpr hz
-  have hφ := congrFun (r.coe_ofVertexEquiv_prismLevelZeroOrderIso rfl) ⟨_, hw⟩
-  -- Both restrictions give `z` the same barycentric coordinates.
-  have hcoord : ((c.prism r).restrict (r.prismLevel 0) (r.prismLevel_le 0) A hA).e.symm z =
-      (r.prism.restrict (r.prismLevel 0) (r.prismLevel_le 0) _ rfl).e.symm ⟨_, hw⟩ := by
-    refine Subtype.ext (Finsupp.mapDomain_injective Subtype.val_injective
-      ((restrict_e_symm_val _ _ _ z).trans (Eq.trans ?_ (restrict_e_symm_val _ _ _ _).symm)))
-    rw [prism_e, Homeomorph.symm_trans_apply]
-  have heq : PLHomeomorph.ofVertexEquiv
-      (s := (c.prism r).restrict (r.prismLevel 0) (r.prismLevel_le 0) A hA)
-      (t := T.triangulation) r.prismLevelZeroOrderIso.toEquiv r.map_prismLevelZeroOrderIso z =
-      PLHomeomorph.ofVertexEquiv
-      (s := r.prism.restrict (r.prismLevel 0) (r.prismLevel_le 0) _ rfl)
-      (t := T.triangulation) r.prismLevelZeroOrderIso.toEquiv r.map_prismLevelZeroOrderIso
-        ⟨_, hw⟩ := by
-    refine T.triangulation.e.symm.injective (Subtype.ext ?_)
-    rw [PLHomeomorph.e_symm_ofVertexEquiv_apply_val, PLHomeomorph.e_symm_ofVertexEquiv_apply_val,
-      hcoord]
-  rw [heq, hφ]
-  have h0 : (h.symm z).2 = Convexity.StdSimplex.single 0 := (Set.ext_iff.mp hA' _).mp hw
+  have hw : h.symm z ∈ r.prism.e '' realizationPolyhedron r.prism.K (r.prismLevel 0) :=
+    (r.prism.mem_iff_map_mem (P := r.prismLevel 0) rfl h hA _).mpr
+      (by rw [h.apply_symm_apply]; exact z.property)
+  rw [r.prism.ofVertexEquiv_map_restrict_apply (r.prismLevel_le 0) rfl h hA,
+    r.coe_ofVertexEquiv_prismLevelZeroOrderIso rfl]
+  have h0 : (h.symm z).2 = Convexity.StdSimplex.single 0 :=
+    (Set.ext_iff.mp r.image_e_realizationPolyhedron_prismLevel_zero _).mp hw
   conv_rhs => rw [← h.apply_symm_apply z, Topology.IsEmbedding.toHomeomorph_apply_coe,
     ← Prod.mk.eta (p := h.symm z), h0, c.apply_single_zero]
 
