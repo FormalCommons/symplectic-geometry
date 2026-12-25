@@ -431,6 +431,21 @@ theorem ofHom_regZeroSetSliceFootprint_apply_mem {I J : Finset A} (h : I ⊆ J)
   exact (𝒜.coe_footprintInterIso_hom_apply I J a).trans ((congrArg Subtype.val hae).trans
     (𝒜.coe_regZeroSetFootprint_regZeroSetSliceFootprint h z).symm)
 
+/-- A point `z` of `W_IJ = regZeroSetSlice h` whose footprint lies in an open `W` of `X` is sent
+by the footprint map `ψ_IJ` to a point of `Z_I` whose footprint lies in `W`: both footprints are
+the same point of `X`. -/
+theorem ofHom_regZeroSetSliceFootprint_apply_mem_map_map {I J : Finset A} (h : I ⊆ J)
+    {W : Opens (TopCat.of X)} {z : TopCat.of (𝒜.regZeroSetSlice h)}
+    (hz : ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) z ∈
+      (Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj
+        ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint J)))).obj W)) :
+    ofHom (𝒜.regZeroSetSliceFootprint h) z ∈ (Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
+      ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj W) := by
+  -- membership in a preimage is membership of the image, by definition
+  change (𝒜.regZeroSetFootprint I (𝒜.regZeroSetSliceFootprint h z) : X) ∈ W
+  rw [𝒜.coe_regZeroSetFootprint_regZeroSetSliceFootprint h z]
+  exact hz
+
 /-- For `I ⊆ J`, two points of the preimage of `U_J` in `Z_J` with the same image under the
 footprint map `ψ_IJ` differ by an element of `Γ_J` whose restriction to `I` is trivial, acting
 by the action restricted to this preimage. -/
