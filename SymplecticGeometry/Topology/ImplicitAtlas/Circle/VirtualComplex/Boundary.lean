@@ -620,24 +620,24 @@ theorem deformationBoundaryCirclePairPresheafArrow_self (hIJ : I ⊆ J) :
     exact 𝒮.deformationBoundaryCirclePairArrow_self
       (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _)) hIJ hJB)
 
--- Only the `_assoc` form is `@[simp]`: the morphism types here contain a structure projection
--- that simp reduces in the goal but not when it indexes a lemma, so this form never matches.
-@[reassoc]
+-- So that simp can use it, the composition is taken in the category of functors on
+-- `(Compacts (X/S¹))ᵒᵖ`, as in
+-- `deformationCirclePairPresheafArrow_comp_deformationCirclePairPresheafArrow`.
+@[reassoc (attr := simp)]
 theorem
     deformationBoundaryCirclePairPresheafArrow_comp_deformationBoundaryCirclePairPresheafArrow
     {I' I'' J' J'' : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J)
     (hI'I'' : I' ⊆ I'') (hI''J'' : I'' ⊆ J'') (hJ''J' : J'' ⊆ J') :
-    𝒮.deformationBoundaryCirclePairPresheafArrow hJB hII' hI'J' hJ'J ≫
-        𝒮.deformationBoundaryCirclePairPresheafArrow (hJ'J.trans hJB) hI'I'' hI''J'' hJ''J' =
+    @CategoryStruct.comp ((Compacts (MulAction.orbitRel.Quotient Circle X))ᵒᵖ ⥤
+        (SingleObj ((α : B) → Γ α) ⥤ CirclePair.{u})) _ _ _ _
+      (𝒮.deformationBoundaryCirclePairPresheafArrow hJB hII' hI'J' hJ'J)
+      (𝒮.deformationBoundaryCirclePairPresheafArrow (hJ'J.trans hJB) hI'I'' hI''J'' hJ''J') =
       𝒮.deformationBoundaryCirclePairPresheafArrow hJB (hII'.trans hI'I'') hI''J''
         (hJ''J'.trans hJ'J) :=
   NatTrans.ext (funext fun K ↦ by
     exact 𝒮.deformationBoundaryCirclePairArrow_comp_deformationBoundaryCirclePairArrow
       (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _)) hII' hI'J' hJ'J hI'I'' hI''J''
       hJ''J' hJB)
-
-attribute [simp]
-  deformationBoundaryCirclePairPresheafArrow_comp_deformationBoundaryCirclePairPresheafArrow_assoc
 
 /-- The comparisons of the boundary circle pairs commute with their inclusions, as maps of
 K-presheaves on `X/S¹`. -/
