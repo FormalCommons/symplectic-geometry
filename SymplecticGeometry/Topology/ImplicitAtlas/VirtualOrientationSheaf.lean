@@ -7,6 +7,10 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.OverlapOrientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.OrientationSheafTrans
+public import Mathlib.CategoryTheory.Limits.Shapes.Multiequalizer
+public import Mathlib.CategoryTheory.Sites.Limits
+public import Mathlib.Algebra.Category.ModuleCat.Limits
+import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
 
 /-!
 # The virtual orientation sheaf
@@ -15,17 +19,30 @@ Let `𝒜` be an implicit atlas with boundary on `X`. For `I ⊆ J`, the chart o
 `chartOrientationSheaf 𝒜 k I` on `V_I` and `chartOrientationSheaf 𝒜 k J` on `V_J` are compared over
 an open `U ⊆ V_I ∩ V_J` of `X` by
 `TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafRestrictIso`, as isomorphisms between the
-restrictions to `U` of their pushforwards `ι_I_* 𝓛_I`, `ι_J_* 𝓛_J` to `X`. This file starts the
-gluing of these sheaves into the virtual orientation sheaf of `X`.
+restrictions to `U` of their pushforwards `ι_I_* 𝓛_I`, `ι_J_* 𝓛_J` to `X`. This file glues these
+sheaves into the virtual orientation sheaf of `X`, the sheaf of families of sections of the
+`ι_I_* 𝓛_I` that correspond under these comparisons.
 
 ## Main results
 
 * `TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafRestrictIso_trans`: the cocycle
   identity. For `I ⊆ J ⊆ K` and `U ⊆ V_I ∩ V_J ∩ V_K`, the comparison for `I ⊆ K` is the
   comparison for `I ⊆ J` followed by the one for `J ⊆ K`.
+* `TauCeti.ImplicitAtlasWithBoundary.virtualOrientationSheaf 𝒜 k`: the sheaf `𝔬_X` of compatible
+  families, the multiequalizer in sheaves of `k`-modules on `X` of the `ι_I_* 𝓛_I`, over all
+  finite `I`, cut out by one condition for each `ChartOverlap`: an inclusion `I ⊆ J` with an open
+  `U ⊆ V_I ∩ V_J`. Asking the condition on every such `U`, and not only on `V_I ∩ V_J`, gives the
+  same sheaf and states the compatibility of the components directly in the restricted form.
+* `virtualOrientationSheafπ 𝒜 k I`, the projection to `ι_I_* 𝓛_I`, with the compatibility of the
+  projections under `chartOrientationSheafRestrictIso`
+  (`sheafRestrict_map_virtualOrientationSheafπ_comp_chartOrientationSheafRestrictIso_hom`).
+* `virtualOrientationSheafLift`: a compatible family of maps from a sheaf `F` to the `ι_I_* 𝓛_I`
+  is a map `F ⟶ 𝔬_X` (`virtualOrientationSheafLift_π`), unique by
+  `virtualOrientationSheaf_hom_ext`.
 
-The proof is on germs, on the regular zero set `Z_K`. Two sections of `𝓛_K` agree when the
-`Γ_K`-invariant sections of `𝓕_K = o_(X_K^reg) ⊗ o_(E_K)^∨` that they are have the same germs.
+The cocycle identity is proved on germs, on the regular zero set `Z_K`. Two sections of `𝓛_K`
+agree when the `Γ_K`-invariant sections of `𝓕_K = o_(X_K^reg) ⊗ o_(E_K)^∨` that they are have
+the same germs.
 At a point of `Z_K` over `U`, which lies in the slices `W_IK` and `W_JK`, the germ description of
 each comparison
 (`stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientationSheafRestrictIso`) turns
@@ -33,7 +50,8 @@ both sides into the germ of the section on the `I` side, once the comparison for
 stalks is written as the two others
 (`stalkFunctor_map_regZeroSetSliceOrientationIso_trans_hom`).
 
-Neither local orientability nor the invertibility of the orders of the groups `Γ_α` is used.
+Neither local orientability nor the invertibility of the orders of the groups `Γ_α` is used; they
+are needed only to identify `𝔬_X` with the chart sheaves.
 
 ## References
 
@@ -45,7 +63,7 @@ Neither local orientability nor the invertibility of the orders of the groups `�
 
 public section
 
-open CategoryTheory Opposite TopCat TopologicalSpace SymplecticGeometry
+open CategoryTheory Limits Opposite TopCat TopologicalSpace SymplecticGeometry
 open scoped TensorProduct
 
 universe w
@@ -127,6 +145,153 @@ theorem chartOrientationSheafRestrictIso_trans {I J K : Finset A} (hIJ : I ⊆ J
   erw [Iso.hom_inv_id_apply]
   -- the two germs differ only in their proofs of membership
   rfl
+
+/-! ### The sheaf of compatible families -/
+
+/-- An inclusion `I ⊆ J` of finite sets of indices of `𝒜` together with an open `U` of `X` inside
+`V_I ∩ V_J`: the data over which `chartOrientationSheafRestrictIso` compares the pushforwards
+`ι_I_* 𝓛_I` and `ι_J_* 𝓛_J`. These index the conditions that cut the virtual orientation sheaf
+out of the pushforwards. -/
+@[ext]
+structure ChartOverlap where
+  /-- The smaller set of indices `I`. -/
+  fst : Finset A
+  /-- The larger set of indices `J`. -/
+  snd : Finset A
+  /-- `I ⊆ J`. -/
+  fst_subset_snd : fst ⊆ snd
+  /-- The open `U` of `X`. -/
+  opens : Opens (TopCat.of X)
+  /-- `U ⊆ V_I`. -/
+  opens_subset_footprint_fst : (opens : Set X) ⊆ 𝒜.footprint fst
+  /-- `U ⊆ V_J`. -/
+  opens_subset_footprint_snd : (opens : Set X) ⊆ 𝒜.footprint snd
+
+/-- The diagram whose limit is the virtual orientation sheaf. Its objects on the left are the
+pushforwards `ι_I_* 𝓛_I` to `X` of the chart orientation sheaves `chartOrientationSheaf 𝒜 k I`
+along the inclusions `ι_I : V_I → X`. For `b = (I ⊆ J, U)` a `ChartOverlap`, the object on the
+right is the pushforward along `U → X` of the restriction of `ι_J_* 𝓛_J` to `U`; the map to it
+from `ι_J_* 𝓛_J` is the unit of `TopologicalSpace.Opens.sheafRestrictPushforwardAdjunction`, and
+the map from `ι_I_* 𝓛_I` corresponds under that adjunction to restriction to `U` followed by
+`chartOrientationSheafRestrictIso`. -/
+-- exposed so that the projections `virtualOrientationSheafπ` have the pushforwards as targets
+@[expose] noncomputable def virtualOrientationMulticospanIndex :
+    MulticospanIndex ⟨Finset A, 𝒜.ChartOverlap, ChartOverlap.fst, ChartOverlap.snd⟩
+      (TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of X)) where
+  left I := (Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
+    (𝒜.chartOrientationSheaf k I)
+  right b := (Sheaf.pushforward _ b.opens.ofHomVal).obj (b.opens.sheafRestrict.obj
+    ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal (𝒜.footprint b.snd)))).obj
+      (𝒜.chartOrientationSheaf k b.snd)))
+  fst b := (b.opens.sheafRestrictPushforwardAdjunction _).homEquiv _ _
+    (𝒜.chartOrientationSheafRestrictIso k b.fst_subset_snd b.opens b.opens_subset_footprint_fst
+      b.opens_subset_footprint_snd).hom
+  snd b := (b.opens.sheafRestrictPushforwardAdjunction _).unit.app _
+
+/-- **The virtual orientation sheaf** `𝔬_X` of an implicit atlas with boundary `𝒜` on `X`, with
+coefficients in `k`: the sheaf of compatible families of sections of the chart orientation
+sheaves. It is the limit of the pushforwards `ι_I_* 𝓛_I` to `X` of the sheaves
+`chartOrientationSheaf 𝒜 k I` on the regular footprints `V_I`, over all finite `I`, subject to the
+condition that for `I ⊆ J` and every open `U ⊆ V_I ∩ V_J`, the restrictions to `U` of the `I`-th
+and the `J`-th components correspond under `chartOrientationSheafRestrictIso`
+(`sheafRestrict_map_virtualOrientationSheafπ_comp_chartOrientationSheafRestrictIso_hom`). As a
+limit of sheaves, it is a sheaf.
+
+Milestone: *Virtual orientation sheaf* (`2JTFD`, `TRYF2@1`): the sheaf; its isomorphisms with the
+chart orientation sheaves are not stated here. -/
+noncomputable def virtualOrientationSheaf :
+    TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of X) :=
+  multiequalizer (𝒜.virtualOrientationMulticospanIndex k)
+
+theorem virtualOrientationSheaf_def :
+    𝒜.virtualOrientationSheaf k = multiequalizer (𝒜.virtualOrientationMulticospanIndex k) :=
+  (rfl)
+
+/-- The projection of the virtual orientation sheaf to the pushforward `ι_I_* 𝓛_I` of the chart
+orientation sheaf of `I` along the inclusion `ι_I : V_I → X`: the `I`-th component of a
+compatible family. -/
+noncomputable def virtualOrientationSheafπ (I : Finset A) :
+    𝒜.virtualOrientationSheaf k ⟶
+      (Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
+        (𝒜.chartOrientationSheaf k I) :=
+  eqToHom (𝒜.virtualOrientationSheaf_def k) ≫
+    Multiequalizer.ι (𝒜.virtualOrientationMulticospanIndex k) I
+
+theorem virtualOrientationSheafπ_def (I : Finset A) :
+    𝒜.virtualOrientationSheafπ k I = eqToHom (𝒜.virtualOrientationSheaf_def k) ≫
+      Multiequalizer.ι (𝒜.virtualOrientationMulticospanIndex k) I :=
+  (rfl)
+
+/-- **The components of the virtual orientation sheaf are compatible.** For `I ⊆ J` and an open
+`U` of `X` inside `V_I ∩ V_J`, the restriction to `U` of the projection to `ι_I_* 𝓛_I`, followed
+by `chartOrientationSheafRestrictIso`, is the restriction to `U` of the projection to
+`ι_J_* 𝓛_J`. -/
+@[reassoc]
+theorem sheafRestrict_map_virtualOrientationSheafπ_comp_chartOrientationSheafRestrictIso_hom
+    {I J : Finset A} (h : I ⊆ J) (U : Opens (TopCat.of X)) (hUI : (U : Set X) ⊆ 𝒜.footprint I)
+    (hUJ : (U : Set X) ⊆ 𝒜.footprint J) :
+    U.sheafRestrict.map (𝒜.virtualOrientationSheafπ k I) ≫
+        (𝒜.chartOrientationSheafRestrictIso k h U hUI hUJ).hom =
+      U.sheafRestrict.map (𝒜.virtualOrientationSheafπ k J) := by
+  refine (((U.sheafRestrictPushforwardAdjunction _).homEquiv_naturality_left_square_iff _ _
+    (𝟙 _) _).1 ?_).trans (Category.id_comp _)
+  rw [Adjunction.homEquiv_id, Adjunction.unit_naturality, virtualOrientationSheafπ_def,
+    virtualOrientationSheafπ_def]
+  exact (Category.assoc _ _ _).trans <| (_ ≫= Multiequalizer.condition
+    (𝒜.virtualOrientationMulticospanIndex k) ⟨I, J, h, U, hUI, hUJ⟩).trans
+      (Category.assoc _ _ _).symm
+
+/-- **A compatible family defines a map to the virtual orientation sheaf.** Let `F` be a sheaf on
+`X` with maps `f I : F ⟶ ι_I_* 𝓛_I` such that, for `I ⊆ J` and every open `U ⊆ V_I ∩ V_J`, the
+restriction of `f I` to `U` followed by `chartOrientationSheafRestrictIso` is the restriction of
+`f J` to `U`. Then the `f I` are the components of a map `F ⟶ 𝔬_X`
+(`virtualOrientationSheafLift_π`), which is unique by `virtualOrientationSheaf_hom_ext`. -/
+noncomputable def virtualOrientationSheafLift {F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of X)}
+    (f : ∀ I : Finset A, F ⟶
+      (Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
+        (𝒜.chartOrientationSheaf k I))
+    (hf : ∀ {I J : Finset A} (h : I ⊆ J) (U : Opens (TopCat.of X))
+      (hUI : (U : Set X) ⊆ 𝒜.footprint I) (hUJ : (U : Set X) ⊆ 𝒜.footprint J),
+      U.sheafRestrict.map (f I) ≫ (𝒜.chartOrientationSheafRestrictIso k h U hUI hUJ).hom =
+        U.sheafRestrict.map (f J)) :
+    F ⟶ 𝒜.virtualOrientationSheaf k :=
+  Multiequalizer.lift (𝒜.virtualOrientationMulticospanIndex k) _ f (fun b ↦ by
+    have e := (b.opens.sheafRestrictPushforwardAdjunction _).homEquiv_naturality_left_square
+      (f b.fst) _ (𝟙 _) _
+      ((hf b.fst_subset_snd b.opens b.opens_subset_footprint_fst
+        b.opens_subset_footprint_snd).trans (Category.id_comp _).symm)
+    rw [Adjunction.homEquiv_id, Adjunction.unit_naturality] at e
+    exact e) ≫
+    eqToHom (𝒜.virtualOrientationSheaf_def k).symm
+
+@[reassoc (attr := simp)]
+theorem virtualOrientationSheafLift_π {F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of X)}
+    (f : ∀ I : Finset A, F ⟶
+      (Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
+        (𝒜.chartOrientationSheaf k I))
+    (hf : ∀ {I J : Finset A} (h : I ⊆ J) (U : Opens (TopCat.of X))
+      (hUI : (U : Set X) ⊆ 𝒜.footprint I) (hUJ : (U : Set X) ⊆ 𝒜.footprint J),
+      U.sheafRestrict.map (f I) ≫ (𝒜.chartOrientationSheafRestrictIso k h U hUI hUJ).hom =
+        U.sheafRestrict.map (f J)) (I : Finset A) :
+    𝒜.virtualOrientationSheafLift k f hf ≫ 𝒜.virtualOrientationSheafπ k I = f I := by
+  rw [virtualOrientationSheafLift, virtualOrientationSheafπ_def]
+  -- `rw` cannot see through the type of `Multiequalizer.lift … f …`, whose components have the
+  -- pushforwards as targets only after unfolding `virtualOrientationMulticospanIndex`
+  refine (Category.assoc _ _ _).trans <| (_ ≫= eqToHom_trans_assoc _ _ _).trans <|
+    (_ ≫= (eqToHom_refl _ _ =≫ _)).trans <| (_ ≫= Category.id_comp _).trans ?_
+  exact Multiequalizer.lift_ι _ _ _ _ _
+
+/-- Two maps to the virtual orientation sheaf are equal when their components are. -/
+@[ext]
+theorem virtualOrientationSheaf_hom_ext {F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of X)}
+    {f g : F ⟶ 𝒜.virtualOrientationSheaf k}
+    (h : ∀ I, f ≫ 𝒜.virtualOrientationSheafπ k I = g ≫ 𝒜.virtualOrientationSheafπ k I) :
+    f = g := by
+  refine (cancel_mono (eqToHom (𝒜.virtualOrientationSheaf_def k))).1 <|
+    Multiequalizer.hom_ext _ _ _ fun I ↦ ?_
+  have hI := h I
+  rw [virtualOrientationSheafπ_def] at hI
+  exact (Category.assoc _ _ _).trans <| hI.trans (Category.assoc _ _ _).symm
 
 end TauCeti.ImplicitAtlasWithBoundary
 
