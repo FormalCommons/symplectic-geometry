@@ -61,6 +61,7 @@ variable {X Y : PLCell.{u}} (T : X.PLTriangulation)
 /-- **Transport commutes with restriction to faces.** For an isomorphism of cells `f : X ⟶ Y`, the
 restriction to the face at `f.idxIso s` of the transport of `T` along `f` is the transport of the
 restriction of `T` to the face at `s` along the face `PLCell.Iso.face f s` of `f`. -/
+@[simp]
 theorem map_face (f : X ⟶ Y) (s : X.Idx) :
     (T.map f).face (Iso.idxIso f s) = (T.face s).map (Iso.face f s) := by
   have hP : (T.map f).subcomplex (Iso.idxIso f s) = T.subcomplex s := by
@@ -68,13 +69,10 @@ theorem map_face (f : X ⟶ Y) (s : X.Idx) :
   ext1
   rw [map_triangulation, face_triangulation, face_triangulation, Iso.face_toPLHomeomorph,
     OrderedTriangulation.PLHomeomorph.restrict_toHomeomorph]
-  refine Eq.trans ?_ (OrderedTriangulation.map_restrict _ _ _ _ ?_ _).symm
-  · -- The two restrictions differ only in the subcomplex, `hP`, and in proofs.
-    congr 1
-  · rw [← hP]
-    -- The triangulation of `T.map f` is the push-forward of that of `T` by definition; the
-    -- subcomplex depends on it, so `map_triangulation` cannot be rewritten here.
-    exact (T.map f).preimage_Iic _
+  refine Eq.trans ?_
+    (OrderedTriangulation.map_restrict _ _ _ _ (hP ▸ (T.map f).preimage_Iic _)).symm
+  -- The two restrictions differ only in the subcomplex, `hP`, and in proofs.
+  congr 1
 
 end PLTriangulation
 

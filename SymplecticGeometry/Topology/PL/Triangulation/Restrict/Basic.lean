@@ -277,13 +277,25 @@ def restrictTopPLHomeomorph :
 theorem coe_restrictTopPLHomeomorph : ⇑s.restrictTopPLHomeomorph = Subtype.val :=
   (rfl)
 
-/-- **Restriction commutes with push-forward.** Let `f : M ≃ₜ N` map `A` onto a set `C`
-that is the image of the polyhedron of `P` under the triangulation homeomorphism of the
-push-forward `s.map f`. Then the restriction of `s` to `P`, pushed forward along the homeomorphism
-from `A` to `C` given by `f`, is the restriction of `s.map f` to `P`, on `C`. -/
+include hA in
+/-- A homeomorphism `f : M ≃ₜ N` maps the image `A` under `s.e` of the polyhedron of `P` onto
+the image `C` of the same polyhedron under the triangulation homeomorphism of the push-forward
+`s.map f`. -/
+theorem mem_iff_map_mem {N : Type u} [TopologicalSpace N] (f : M ≃ₜ N) {C : Set N}
+    (hC : C = (s.map f).e '' realizationPolyhedron (s.map f).K P) (x : M) :
+    x ∈ A ↔ f x ∈ C := by
+  subst hA hC
+  rw [mem_image_e_realizationPolyhedron, mem_image_e_realizationPolyhedron, map_e]
+  simp
+
+/-- **Restriction commutes with push-forward.** Let `C` be the image of the polyhedron of `P`
+under the triangulation homeomorphism of the push-forward `s.map f` of `s` along `f : M ≃ₜ N`.
+Then the restriction of `s` to `P`, pushed forward along the homeomorphism from `A` to `C` given
+by `f`, is the restriction of `s.map f` to `P`, on `C`. -/
 theorem map_restrict {N : Type u} [TopologicalSpace N] (f : M ≃ₜ N) {C : Set N}
-    (hC : C = (s.map f).e '' realizationPolyhedron (s.map f).K P) (h : ∀ x, x ∈ A ↔ f x ∈ C) :
-    (s.restrict P hP A hA).map (f.subtype h) = (s.map f).restrict P hP C hC :=
+    (hC : C = (s.map f).e '' realizationPolyhedron (s.map f).K P) :
+    (s.restrict P hP A hA).map (f.subtype (s.mem_iff_map_mem hA f hC)) =
+      (s.map f).restrict P hP C hC :=
   (rfl)
 
 namespace PLHomeomorph
