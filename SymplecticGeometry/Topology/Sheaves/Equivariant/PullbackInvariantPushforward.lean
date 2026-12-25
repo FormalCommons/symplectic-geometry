@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Descent
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Stalk
-import SymplecticGeometry.Topology.Sheaves.Equivariant.Averaging
+import SymplecticGeometry.Topology.Sheaves.Equivariant.InvariantGerm
 
 /-!
 # The pullback of the sheaf of invariant sections
