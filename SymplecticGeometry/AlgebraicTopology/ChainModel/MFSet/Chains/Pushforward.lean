@@ -50,8 +50,8 @@ complexes of `R`-modules, and these maps commute with those induced by continuou
   `SymplecticGeometry.MFSet.chainsPushforward_id`,
   `SymplecticGeometry.MFSet.chainsPushforward_comp`: the map of chains over `R` induced by a
   morphism of MF-sets on the summand of a generator, and its functoriality; on elements, see
-  `SymplecticGeometry.MFSet.chainsPushforward_f_chainsLof_apply`.
-* `SymplecticGeometry.MFSet.chainsPushforward_f_chainsXIso_inv`: the map of chains over `R`
+  `SymplecticGeometry.MFSet.baseChange_intChainsPushforward_chainsLof`.
+* `SymplecticGeometry.MFSet.chainsPushforward_f_apply`: the map of chains over `R`
   induced by a morphism of MF-sets is the base change of the map over `ℤ`.
 * `SymplecticGeometry.MFSet.chainsMap_comp_chainsPushforward`: the maps of chains induced by
   morphisms of MF-sets are natural in continuous maps of the space.
@@ -383,7 +383,7 @@ theorem intChainComplexMap_comp_intChainComplexPushforward {X' : Type v} [Topolo
 
 section Chains
 
-open scoped TensorProduct ChangeOfRings
+open scoped TensorProduct
 
 universe w
 
@@ -391,36 +391,34 @@ variable {R : Type w} [CommRing R]
 
 variable (X R) in
 /-- The map of chains over `R` induced by a morphism of MF-sets `f : Y ⟶ Z`: the extension of
-scalars to `R` of `SymplecticGeometry.MFSet.intChainComplexPushforward`. -/
+change to `R` of `SymplecticGeometry.MFSet.intChainComplexPushforward`, its image under
+`ModuleCat.baseChange`. -/
 @[expose]
 def chainsPushforward (f : Y ⟶ Z) : Y.chains X R ⟶ Z.chains X R :=
-  ((ModuleCat.extendScalars (algebraMap ℤ R)).mapHomologicalComplex _).map
+  ((ModuleCat.baseChange ℤ R).mapHomologicalComplex _).map
     (intChainComplexPushforward X f)
 
 variable (X R) in
 /-- `SymplecticGeometry.MFSet.chainsPushforward` unfolded. -/
 theorem chainsPushforward_def (f : Y ⟶ Z) :
     chainsPushforward X R f =
-      ((ModuleCat.extendScalars (algebraMap ℤ R)).mapHomologicalComplex _).map
-        (intChainComplexPushforward X f) :=
+      ((ModuleCat.baseChange ℤ R).mapHomologicalComplex _).map (intChainComplexPushforward X f) :=
   (rfl)
 
 variable (X R) in
-/-- The map of chains over `R` induced by `f`, in degree `n`, is the extension of scalars of
+/-- The map of chains over `R` induced by `f`, in degree `n`, is the base change of
 `SymplecticGeometry.MFSet.intChainsPushforward`. -/
+@[simp]
 theorem chainsPushforward_f (f : Y ⟶ Z) (n : ℕ) :
     (chainsPushforward X R f).f n =
-      (ModuleCat.extendScalars (algebraMap ℤ R)).map
-        (ModuleCat.ofHom (intChainsPushforward (X := X) f n)) :=
+      ModuleCat.ofHom ((intChainsPushforward (X := X) f n).baseChange R) :=
   (rfl)
 
-/-- The map of chains over `R` induced by a morphism of MF-sets `f`, read through
-`SymplecticGeometry.MFSet.chainsXIso`, is the base change of the map of chains over `ℤ`. -/
-theorem chainsPushforward_f_chainsXIso_inv (f : Y ⟶ Z) (n : ℕ) (x : R ⊗[ℤ] Y.intChains X n) :
-    ((chainsPushforward X R f).f n).hom ((Y.chainsXIso X R n).inv x) =
-      (Z.chainsXIso X R n).inv ((intChainsPushforward f n).baseChange R x) := by
-  rw [chainsPushforward_f]
-  exact extendScalars_map_chainsXIso_inv _ x
+/-- The map of chains over `R` induced by a morphism of MF-sets `f` on an element `x` is the base
+change of the map of chains over `ℤ` at `x`. -/
+theorem chainsPushforward_f_apply (f : Y ⟶ Z) (n : ℕ) (x : R ⊗[ℤ] Y.intChains X n) :
+    ((chainsPushforward X R f).f n).hom x = (intChainsPushforward f n).baseChange R x := by
+  rw [chainsPushforward_f, ModuleCat.hom_ofHom]
 
 variable (R) in
 /-- The map of chains over `R` induced by a morphism of MF-sets `f` sends the summand of a
@@ -433,28 +431,31 @@ theorem chainsPushforward_f_chainsLof (f : Y ⟶ Z) {n : ℕ} (g : Y.Generator X
           (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R := by
   refine TensorProduct.AlgebraTensorModule.ext fun r z => ?_
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.baseChange_tmul, chainsLof_tmul,
-    chainsLof_tmul, chainsPushforward_f_chainsXIso_inv, LinearMap.baseChange_tmul,
+    chainsLof_tmul, chainsPushforward_f_apply, LinearMap.baseChange_tmul,
     LinearEquiv.coe_toLinearMap, intChainsPushforward_intChainsLof]
 
 variable (R) in
-/-- The map of chains over `R` induced by a morphism of MF-sets `f` sends an element of the
-summand of a generator `g` to its image under the base change of the transport of orientations
-along `f.iso g.idx`, in the summand of the image of `g` under `f`. -/
+/-- The base change of the map of chains over `ℤ` induced by a morphism of MF-sets `f`, which is
+the map of chains over `R` (`SymplecticGeometry.MFSet.chainsPushforward_f`), sends an element of
+the summand of a generator `g` to its image under the base change of the transport of
+orientations along `f.iso g.idx`, in the summand of the image of `g` under `f`. -/
 @[simp]
-theorem chainsPushforward_f_chainsLof_apply (f : Y ⟶ Z) {n : ℕ} (g : Y.Generator X n)
+theorem baseChange_intChainsPushforward_chainsLof (f : Y ⟶ Z) {n : ℕ} (g : Y.Generator X n)
     (x : R ⊗[ℤ] (Y.cell g.idx).orientation ⊤) :
-    ((chainsPushforward X R f).f n).hom (chainsLof R g x) =
+    (intChainsPushforward f n).baseChange R (chainsLof R g x) =
       chainsLof R (g.pushforward f)
         ((PLCell.Iso.orientationEquiv (f.iso g.idx)
-          (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R x) :=
-  LinearMap.congr_fun (chainsPushforward_f_chainsLof R f g) x
+          (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R x) := by
+  rw [← chainsPushforward_f_apply, ← LinearMap.comp_apply, chainsPushforward_f_chainsLof,
+    LinearMap.comp_apply]
 
 variable (Y X R) in
 /-- The map of chains over `R` induced by the identity of an MF-set is the identity. -/
 @[simp]
 theorem chainsPushforward_id : chainsPushforward X R (𝟙 Y) = 𝟙 _ := by
   rw [chainsPushforward_def, intChainComplexPushforward_id, CategoryTheory.Functor.map_id]
-  -- The chains over `R` are by definition (`chains_def`) the image of the chains over `ℤ`.
+  -- The chains over `R` are the image of the chains over `ℤ`
+  -- (`chains_eq_mapHomologicalComplex`), by definition.
   rfl
 
 variable (X R) in
@@ -463,7 +464,8 @@ the maps of chains. -/
 theorem chainsPushforward_comp (f : Y ⟶ Z) (f' : Z ⟶ W) :
     chainsPushforward X R (f ≫ f') = chainsPushforward X R f ≫ chainsPushforward X R f' := by
   rw [chainsPushforward_def, intChainComplexPushforward_comp, CategoryTheory.Functor.map_comp]
-  -- The chains over `R` are by definition (`chains_def`) the image of the chains over `ℤ`.
+  -- The chains over `R` are the image of the chains over `ℤ`
+  -- (`chains_eq_mapHomologicalComplex`), by definition.
   rfl
 
 variable (R) in

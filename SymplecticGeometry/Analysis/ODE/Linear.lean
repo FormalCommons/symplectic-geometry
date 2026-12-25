@@ -93,14 +93,18 @@ theorem stableSubspace_prodMap (A : X →L[ℝ] X) (B : Y →L[ℝ] Y) :
   simp only [mem_stableSubspace, Submodule.mem_prod, h, exp_prodMap, coe_prodMap', Prod.map,
     ← Prod.mk_zero_zero, nhds_prod_eq, tendsto_prod_iff']
 
+omit [CompleteSpace X] in
+/-- The flow of `c • id` is `v ↦ e ^ (t c) • v`. -/
+theorem exp_smul_smul_id_apply (t c : ℝ) (v : X) :
+    exp (t • c • ContinuousLinearMap.id ℝ X) v = Real.exp (t * c) • v := by
+  rw [smul_smul, ← one_def, exp_real_smul_one]
+  simp
+
 /-- The flow of `c • id` is `v ↦ e ^ (t c) • v`. So `v` is a stable vector of `c • id` if and only
 if `c < 0` or `v = 0`. -/
 theorem mem_stableSubspace_smul_id_iff {c : ℝ} {v : X} :
     v ∈ (c • ContinuousLinearMap.id ℝ X).stableSubspace ↔ c < 0 ∨ v = 0 := by
-  have h (t : ℝ) : exp (t • c • ContinuousLinearMap.id ℝ X) v = Real.exp (t * c) • v := by
-    rw [smul_smul, ← one_def, exp_real_smul_one]
-    simp
-  simp only [mem_stableSubspace, h]
+  simp only [mem_stableSubspace, exp_smul_smul_id_apply]
   refine ⟨fun hv ↦ or_iff_not_imp_left.2 fun hc ↦ ?_, ?_⟩
   · have h1 : Tendsto (fun t : ℝ ↦ ‖Real.exp (t * c) • v‖) atTop (𝓝 0) := by
       simpa using hv.norm
