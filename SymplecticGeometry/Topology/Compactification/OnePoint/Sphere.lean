@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Compactification.OnePoint.Sphere
-import SymplecticGeometry.Topology.Homeomorph.SubtypeUniv
+import SymplecticGeometry.Topology.Homeomorph.Subtype.Univ
 
 /-!
 # Stereographic projection and the one-point compactification of a hyperplane

@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.RegLocus
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
+import SymplecticGeometry.Topology.Homeomorph.Subtype.Basic
 
 /-!
 # The thickened section in a chart and a trivialization
@@ -250,17 +251,15 @@ embedding. -/
 theorem isOpenEmbedding_thickeningChart_symm (b₀ : B) :
     IsOpenEmbedding (fun q : thickeningInChart s I b₀ ↦
       ((thickeningChart s I b₀).symm q : thickening s I)) :=
-  (isOpen_thickeningChartSource s I b₀).isOpenEmbedding_subtypeVal.comp
-    (thickeningChart s I b₀).symm.isOpenEmbedding
+  (thickeningChart s I b₀).symm.isOpenEmbedding_coe_subtype (isOpen_thickeningChartSource s I b₀)
 
 variable (s I) in
 /-- The range of the open embedding `isOpenEmbedding_thickeningChart_symm` is the set of points of
 `X_I` over `φ.source ∩ e.baseSet`. -/
 theorem range_thickeningChart_symm (b₀ : B) :
     range (fun q : thickeningInChart s I b₀ ↦
-      ((thickeningChart s I b₀).symm q : thickening s I)) = thickeningChartSource s I b₀ := by
-  rw [range_comp' Subtype.val, (thickeningChart s I b₀).symm.surjective.range_eq, image_univ,
-    Subtype.range_coe]
+      ((thickeningChart s I b₀).symm q : thickening s I)) = thickeningChartSource s I b₀ :=
+  (thickeningChart s I b₀).symm.range_coe_subtype
 
 /-! ### Regularity at interior points in a chart -/
 
