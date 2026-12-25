@@ -1643,20 +1643,17 @@ solutions of the linear equation.
   Tau Ceti's `TauCeti.Geometry.Symplectic.Floer.ExponentialDecay` proves
   decay for the nonlinear equation by an action argument, which does not
   apply here.
-- `Weighted.lean`: `Floer.ThickenedTrajectory.IsAdmissibleWeight w Φ κ δ`:
+- `Weighted.lean`: `Floer.ThickenedTrajectory.IsAdmissibleWeight Φ κ δ`:
   `0 < δ`, `κ` as above; for every `δ' ∈ Icc 0 δ` the loops
   `S = Φ.limitLoopAtBot + δ' • Complex.I` and
   `S = Φ.limitLoopAtTop - δ' • Complex.I` have
   `LinearMap.det (1 - dysonSeriesLeft S 1) ≠ 0`, that is, return maps
-  with no eigenvalue one;
-  and the finite term read in the frames decays faster than
-  $e^{-\delta|s|}$: there are `C` and `λ > δ` with
-  `‖(Φ i z).inverse ∘L x.cylinderFiniteTerm w i z‖ ≤ C * Real.exp (-λ * |z.1|)`
-  for every `i` and `z`; the spheres are compact and need no rate.
+  with no eigenvalue one. The finite term needs no condition, since it
+  vanishes for `|z.1|` large (`exists_cylinderFiniteTerm_eq_zero`); the
+  spheres are compact and need no rate.
   `exists_isAdmissibleWeight`: every `δ > 0` small enough is admissible,
   since the return maps depend continuously on `δ'` and are nondegenerate
-  at `δ' = 0`, and by `exists_norm_inverse_comp_cylinderFiniteTerm_le_exp`
-  on each of the finitely many cylinders. Then `x.sobolevDomain Φ 𝒜 κ p`,
+  at `δ' = 0`. Then `x.sobolevDomain Φ 𝒜 κ p`,
   `isClosed_sobolevDomain`, the codomain
   $\prod_i$ `Lp F p stripMeasure` $\times\prod_a$
   `zeroOneSobolevSections (𝒜 a) volume p 0`, and
