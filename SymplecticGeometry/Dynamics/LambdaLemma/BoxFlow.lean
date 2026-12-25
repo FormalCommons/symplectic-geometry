@@ -34,6 +34,10 @@ points of the box near its stable axis over a fixed time.
   `SymplecticGeometry.IsBoxFlow.norm_fst_apply_le`: the time-`s` maps, `0 < s ≤ 1`, keep
   both axes, do not decrease the unstable coordinate, strictly increase it where it is
   nonzero, and do not increase the stable coordinate, from the box estimates.
+* `SymplecticGeometry.IsBoxFlow.apply_neg_mem_and_fst_eq_zero`,
+  `SymplecticGeometry.IsBoxFlow.forall_apply_apply_neg_mem`: the backward orbit of a point of the
+  unstable axis in the box, its boundary included, stays in the box on that axis, and so does the
+  forward orbit from each of its points back to the starting point.
 * `SymplecticGeometry.IsBoxFlow.apply_neg_mem_and_norm_snd_lt`: a short backward orbit from a
   nonzero point of the unstable axis in the box, its boundary included, stays in the box on that
   axis, with a strictly shorter unstable coordinate.
@@ -113,6 +117,31 @@ theorem norm_fst_apply_le (hΦ : IsBoxFlow Φ r) :
 theorem mono {r' : ℝ} (hΦ : IsBoxFlow Φ r) (hr : r' ≤ r) : IsBoxFlow Φ r' :=
   ⟨hΦ.toIsBoxLocalFlow.mono hr, hΦ.exists_flowBoxEstimates.imp fun _ h ↦ h.mono hr⟩
 
+/-- **Backward from the unstable axis, an orbit stays in the box.** Let `Φ` be a flow on the box
+of radius `r` (`SymplecticGeometry.IsBoxFlow`). For a point `q` of the box on the unstable axis
+`x = 0`, its boundary included, and every `t ≥ 0`, the point `Φ (-t) q` lies in the box, on the
+unstable axis. -/
+theorem apply_neg_mem_and_fst_eq_zero [CompleteSpace Eᵤ] (hΦ : IsBoxFlow Φ r) {q : Eₛ × Eᵤ}
+    (hq : q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) (hq0 : q.1 = 0) {t : ℝ}
+    (ht : 0 ≤ t) :
+    Φ (-t) q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r ∧ (Φ (-t) q).1 = 0 :=
+  (forall_flow_neg_mem_of_fst_eq_zero hΦ.toIsBoxLocalFlow
+    (fun s hs x hx _ ↦ hΦ.norm_snd_le_norm_snd_apply s hs x hx) hq0
+    (mem_closedBall_zero_iff.1 hq.2) t ht).imp_right And.left
+
+/-- **The forward orbit back to a point of the unstable axis stays in the box.** Let `Φ` be a flow
+on the box of radius `r` (`SymplecticGeometry.IsBoxFlow`), let `q` be a point of the box on the
+unstable axis, its boundary included, and let `t ≥ 0`. Then the forward orbit of `Φ (-t) q` over
+`[0, t]` lies in the box; it ends at `q` (`SymplecticGeometry.IsBoxLocalFlow.apply_apply_neg`). -/
+theorem forall_apply_apply_neg_mem [CompleteSpace Eᵤ] (hΦ : IsBoxFlow Φ r) {q : Eₛ × Eᵤ}
+    (hq : q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) (hq0 : q.1 = 0) {t : ℝ}
+    (ht : 0 ≤ t) :
+    ∀ u ∈ Icc 0 t, Φ u (Φ (-t) q) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
+  have h := (forall_flow_mem_and_flow_neg_flow_eq_of_forall_flow_mem (hΦ.map_zero q hq)
+    (fun a b ↦ hΦ.map_add a b q hq) (neg_nonpos.2 ht) fun u hu ↦ by
+      simpa using (hΦ.apply_neg_mem_and_fst_eq_zero hq hq0 (neg_nonneg.2 hu.2)).1).1
+  rwa [neg_neg] at h
+
 /-- **Backward from the unstable axis, the unstable coordinate gets shorter.** Let `Φ` be a flow
 on the box of radius `r` (`SymplecticGeometry.IsBoxFlow`), and let `y ≠ 0` with `‖y‖ ≤ r`, so
 that `(0, y)` may lie on the boundary of the box. For `0 < s ≤ 1`, the point `Φ (-s) (0, y)` lies
@@ -123,8 +152,7 @@ theorem apply_neg_mem_and_norm_snd_lt [CompleteSpace Eᵤ] (hΦ : IsBoxFlow Φ r
       (Φ (-s) (0, y)).1 = 0 ∧ ‖(Φ (-s) (0, y)).2‖ < ‖y‖ := by
   have hy' : ((0 : Eₛ), y) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
     ⟨mem_closedBall_self ((norm_nonneg y).trans hy), mem_closedBall_zero_iff.2 hy⟩
-  obtain ⟨hK, hfst, -⟩ := forall_flow_neg_mem_of_fst_eq_zero hΦ.toIsBoxLocalFlow
-    (fun v hv x hx _ ↦ hΦ.norm_snd_le_norm_snd_apply v hv x hx) (x := (0, y)) rfl hy s hs.1.le
+  obtain ⟨hK, hfst⟩ := hΦ.apply_neg_mem_and_fst_eq_zero hy' rfl hs.1.le
   refine ⟨hK, hfst, ?_⟩
   -- The time-`s` map carries `Φ (-s) (0, y)` back to `(0, y)`, and strictly expands its
   -- unstable coordinate, which is nonzero since the time-`s` map keeps the stable axis.
@@ -144,14 +172,10 @@ theorem eventually_forall_apply_neg_mem [CompleteSpace Eᵤ] (hΦ : IsBoxFlow Φ
       ∀ s ∈ Icc 0 v, Φ (-s) z ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
   set K := closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r
   have hKc : IsClosed K := isClosed_closedBall.prod isClosed_closedBall
-  have hexp : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ x ∈ K, x.1 = 0 → ‖x.2‖ ≤ ‖(Φ s x).2‖ :=
-    fun s hs x hx _ ↦ hΦ.norm_snd_le_norm_snd_apply s hs x hx
   rcases le_or_gt r 0 with hr | hr
   · -- On a box of radius `r ≤ 0`, every point lies on the unstable axis.
-    refine Eventually.of_forall fun z hz s hs ↦
-      (forall_flow_neg_mem_of_fst_eq_zero hΦ.toIsBoxLocalFlow hexp ?_ ?_ s hs.1).1
-    · exact norm_le_zero_iff.1 ((mem_closedBall_zero_iff.1 hz.1).trans hr)
-    · exact mem_closedBall_zero_iff.1 hz.2
+    exact Eventually.of_forall fun z hz s hs ↦ (hΦ.apply_neg_mem_and_fst_eq_zero hz
+      (norm_le_zero_iff.1 ((mem_closedBall_zero_iff.1 hz.1).trans hr)) hs.1).1
   have hv1 : Icc 0 v ⊆ Icc (0 : ℝ) 1 := Icc_subset_Icc le_rfl hv.2
   -- The backward orbit of `p` stays on the unstable axis; by continuity and compactness of
   -- `[0, v]`, the backward orbits of the points of the box near `p` keep a stable coordinate of
@@ -159,9 +183,7 @@ theorem eventually_forall_apply_neg_mem [CompleteSpace Eᵤ] (hΦ : IsBoxFlow Φ
   have hloc : ∀ s ∈ Icc 0 v, ∀ᶠ q : (Eₛ × Eᵤ) × ℝ in 𝓝 (p, s),
       q.2 ∈ Icc (0 : ℝ) 1 → q.1 ∈ K → ‖(Φ (-q.2) q.1).1‖ < r := by
     intro s hs
-    have h0 : (Φ (-s) p).1 = 0 :=
-      (forall_flow_neg_mem_of_fst_eq_zero hΦ.toIsBoxLocalFlow hexp hp0
-        (mem_closedBall_zero_iff.1 hp.2) s hs.1).2.1
+    have h0 : (Φ (-s) p).1 = 0 := (hΦ.apply_neg_mem_and_fst_eq_zero hp hp0 hs.1).2
     have hmem : {q : Eₛ × Eᵤ | ‖q.1‖ < r} ∈ 𝓝 (Φ (-s) p) :=
       (isOpen_lt (continuous_norm.comp continuous_fst) continuous_const).mem_nhds
         (by simpa [h0] using hr)
@@ -215,9 +237,9 @@ theorem forall_apply_neg_mem_and_eventually_apply_neg_mem [CompleteSpace Eᵤ]
   set K := closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r
   have hx : ((0 : Eₛ), v₁) ∈ K :=
     ⟨mem_closedBall_self ((norm_nonneg v₁).trans hv₁), mem_closedBall_zero_iff.2 hv₁⟩
-  have haxis := forall_flow_neg_mem_of_fst_eq_zero hΦ.toIsBoxLocalFlow
-    (fun s hs x hx _ ↦ hΦ.norm_snd_le_norm_snd_apply s hs x hx) (x := (0, v₁)) rfl hv₁
-  refine ⟨fun u hu ↦ ⟨(haxis u hu.1).1, (haxis u hu.1).2.1⟩, ?_⟩
+  have haxis : ∀ u, 0 ≤ u → Φ (-u) (0, v₁) ∈ K ∧ (Φ (-u) (0, v₁)).1 = 0 :=
+    fun u hu ↦ hΦ.apply_neg_mem_and_fst_eq_zero hx rfl hu
+  refine ⟨fun u hu ↦ haxis u hu.1, ?_⟩
   have : (𝓝[K] ((0 : Eₛ), v₁)).NeBot := mem_closure_iff_nhdsWithin_neBot.1 (subset_closure hx)
   -- Once the backward segments over `[0, u]` from near `(0, v₁)` lie in the box, `Φ (-u)` is
   -- continuous within the box at `(0, v₁)`.
@@ -236,7 +258,7 @@ theorem forall_apply_neg_mem_and_eventually_apply_neg_mem [CompleteSpace Eᵤ]
       exact hzK
     -- One more step of length `v ≤ 1` backward from `Φ (-u) (0, v₁)`.
     filter_upwards [self_mem_nhdsWithin, hP, (htend u hu hP).eventually
-      (hΦ.eventually_forall_apply_neg_mem (haxis u hu).1 (haxis u hu).2.1 ⟨hv.1.le, hv.2⟩)]
+      (hΦ.eventually_forall_apply_neg_mem (haxis u hu).1 (haxis u hu).2 ⟨hv.1.le, hv.2⟩)]
       with z hzK hzu hzs u' hu'
     have huK := hzu u ⟨hu, le_rfl⟩
     rcases le_total u' u with h | h
