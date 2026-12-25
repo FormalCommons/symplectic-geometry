@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Hermitian
 public import TauCeti.Geometry.Symplectic.TameMetric
+import SymplecticGeometry.LinearAlgebra.Symplectic.Compatible
 
 /-!
 # The Hermitian product of a tame complex structure
@@ -36,7 +37,7 @@ compatible with `J` follow that proof.
   `TauCeti.SymplecticForm.Tames.hermitianCore_inner` its formula in `ω` and `J`.
 * `TauCeti.SymplecticForm.Tames.re_hermitianCore_inner`: its real part is half of the inner
   product of `TauCeti.SymplecticForm.Tames.innerProductCore`.
-* `TauCeti.SymplecticForm.Compatible.im_hermitianCore_inner` and
+* `TauCeti.SymplecticForm.Compatible.im_tames_hermitianCore_inner` and
   `TauCeti.SymplecticForm.Compatible.tames_hermitianCore`: for a compatible pair its imaginary
   part is `ω`, and it is Tau Ceti's `TauCeti.SymplecticForm.Compatible.hermitianCore`.
 
@@ -69,6 +70,13 @@ noncomputable def invariantPart (h : ω.Tames J) : SymplecticForm V :=
         AlmostComplexStructure.apply_apply, map_neg, smul_eq_mul] at hneg this ⊢
       linarith)
 
+/-- The bilinear form of the `J`-invariant part of a taming form `ω` is half the sum of `ω` and
+its pullback by `J`. -/
+@[simp]
+theorem toBilinForm_invariantPart (h : ω.Tames J) :
+    h.invariantPart.toBilinForm = (1 / 2 : ℝ) • (ω.toBilinForm + ω.pullback J) :=
+  ofTames_toBilinForm _ _
+
 /-- The value of the `J`-invariant part of a taming form. -/
 lemma invariantPart_apply (h : ω.Tames J) (v w : V) :
     h.invariantPart v w = (ω v w + ω (J v) (J w)) / 2 := by
@@ -94,24 +102,15 @@ lemma invariantPart_apply_apply_self (h : ω.Tames J) (v : V) :
 
 /-- The `J`-invariant part of a taming form is compatible with `J`. -/
 theorem compatible_invariantPart (h : ω.Tames J) : h.invariantPart.Compatible J := by
-  refine .of_tames ((invariant_iff _ _).2 fun v w ↦ ?_) fun v hv ↦ ?_
-  · have e₁ := ω.apply_neg (-v) w
-    have e₂ := ω.neg_eq (-v) w
-    have e₃ := ω.apply_neg w v
-    have e₄ := ω.neg_eq w v
-    rw [invariantPart_apply, invariantPart_apply, AlmostComplexStructure.apply_apply,
-      AlmostComplexStructure.apply_apply]
-    linarith
+  refine .of_tames (invariant_of_isSymm_associatedBilinForm ⟨fun v w ↦ ?_⟩) fun v hv ↦ ?_
+  · simp only [associatedBilinForm_apply, invariantPart_apply_apply]
+    ring
   · rw [invariantPart_apply_apply_self]
     exact h v hv
 
 /-- A `J`-invariant form that tames `J` is its own `J`-invariant part. -/
-theorem invariantPart_eq_self (h : ω.Tames J) (hinv : ω.Invariant J) : h.invariantPart = ω := by
-  refine toBilinForm_injective (LinearMap.ext₂ fun v w ↦ ?_)
-  -- The coercion of a symplectic form to a function is its `toBilinForm`.
-  change h.invariantPart v w = ω v w
-  rw [invariantPart_apply, hinv.apply]
-  ring
+theorem invariantPart_eq_self (h : ω.Tames J) (hinv : ω.Invariant J) : h.invariantPart = ω :=
+  toBilinForm_injective (LinearMap.ext₂ fun v w ↦ by simp [hinv.apply]; ring)
 
 /-- The Hermitian product of a pair `(ω, J)` such that `ω` tames `J`, as an
 `InnerProductSpace.Core ℂ V` for the complex structure `J.complexModule`: it is conjugate
@@ -172,16 +171,13 @@ namespace Compatible
 /-- For a compatible pair, the Hermitian product of the tame pair is Tau Ceti's Hermitian product
 `Compatible.hermitianCore`. -/
 theorem tames_hermitianCore (h : ω.Compatible J) : h.tames.hermitianCore = h.hermitianCore := by
-  have key : ∀ {ω₁ ω₂ : SymplecticForm V} (h₁ : ω₁.Compatible J) (h₂ : ω₂.Compatible J),
-      ω₁ = ω₂ → h₁.hermitianCore = h₂.hermitianCore := by
-    rintro _ _ _ _ rfl
-    rfl
   rw [Tames.hermitianCore_def]
-  exact key _ _ (h.tames.invariantPart_eq_self h.invariant)
+  congr 1
+  exact h.tames.invariantPart_eq_self h.invariant
 
 /-- For a compatible pair, the imaginary part of the Hermitian product of the tame pair is
 `ω`. -/
-lemma im_hermitianCore_inner (h : ω.Compatible J) (v w : V) :
+lemma im_tames_hermitianCore_inner (h : ω.Compatible J) (v w : V) :
     letI := J.complexModule
     (@inner ℂ V h.tames.hermitianCore.toInner v w).im = ω v w := by
   rw [Tames.im_hermitianCore_inner, h.tames.invariantPart_eq_self h.invariant]
