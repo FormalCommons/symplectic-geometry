@@ -288,15 +288,20 @@ theorem mem_iff_map_mem {N : Type u} [TopologicalSpace N] (f : M ≃ₜ N) {C : 
   rw [mem_image_e_realizationPolyhedron, mem_image_e_realizationPolyhedron, map_e]
   simp
 
-/-- **Restriction commutes with push-forward.** Let `C` be the image of the polyhedron of `P`
-under the triangulation homeomorphism of the push-forward `s.map f` of `s` along `f : M ≃ₜ N`.
-Then the restriction of `s` to `P`, pushed forward along the homeomorphism from `A` to `C` given
-by `f`, is the restriction of `s.map f` to `P`, on `C`. -/
+/-- **Restriction commutes with transport.** Let `f : M ≃ₜ N` be a homeomorphism and let
+`g : A ≃ₜ C` map each point of `A` as `f` does, where `C` is the image of the polyhedron of `P`
+in the transport `s.map f`. Then transporting the restriction of `s` to `P` along `g` gives the
+restriction of `s.map f` to `P`. -/
 theorem map_restrict {N : Type u} [TopologicalSpace N] (f : M ≃ₜ N) {C : Set N}
-    (hC : C = (s.map f).e '' realizationPolyhedron (s.map f).K P) :
-    (s.restrict P hP A hA).map (f.subtype (s.mem_iff_map_mem hA f hC)) =
-      (s.map f).restrict P hP C hC :=
-  (rfl)
+    (hC : C = (s.map f).e '' realizationPolyhedron (s.map f).K P) (g : A ≃ₜ C)
+    (hg : ∀ x, (g x : N) = f x) :
+    (s.restrict P hP A hA).map g = (s.map f).restrict P hP C hC := by
+  have he : ((s.restrict P hP A hA).map g).e = ((s.map f).restrict P hP C hC).e :=
+    Homeomorph.ext fun y => Subtype.ext <| by simp [hg]
+  -- Both sides have the vertices `P.vertices` and the complex `P.toComplexOnVertices` by the
+  -- exposed definitions of `map` and `restrict`, so they differ at most in the homeomorphism.
+  exact congrArg (fun e => ({ ι := P.vertices, K := P.toComplexOnVertices, e := e } :
+    OrderedTriangulation C)) he
 
 namespace PLHomeomorph
 
