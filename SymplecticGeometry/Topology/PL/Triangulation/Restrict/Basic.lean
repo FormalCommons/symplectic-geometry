@@ -198,7 +198,8 @@ theorem isPLMap_restrict_right_iff {N : Type*} [TopologicalSpace N] {r : Ordered
     (TauCeti.isPLOn_continuousAffineMap L.toContinuousAffineMap univ).comp hF
       (fun _ _ => mem_univ _), fun y => funext fun v => ?_⟩
   -- The vertex `v` of the restriction is a vertex of `P`, at which `L` evaluates.
-  exact (congrArg (· v.val) (hFf y)).trans
+  rw [coord_apply]
+  exact (congrArg (· v.val) ((hFf y).trans (s.coord_apply _))).trans
     (s.restrict_e_symm_apply hP hA (f (r.e y)) (v : P.vertices)).symm
 
 /-- **Gluing piecewise-linear maps along subcomplexes.** Let finitely many subcomplexes `P j` of
@@ -218,7 +219,7 @@ theorem isPLMap_of_forall_restrict {N : Type*} [TopologicalSpace N] {t : Ordered
   have key (j : J) : ∃ G : (s.ι → ℝ) → (t.ι → ℝ),
       TauCeti.IsPLOn G (s.K.coordSubcomplex (P j)).space ∧
         ∀ y : Realization s.K, y ∈ realizationPolyhedron s.K (P j) →
-          G y.val = ((t.e.symm (f (s.e y))).val : t.ι → ℝ) := by
+          G y.val = t.coord (f (s.e y)) := by
     obtain ⟨F, hF, hFf⟩ := isPLMap_iff.mp (hf j)
     let L : (s.ι → ℝ) →L[ℝ] ((P j).vertices → ℝ) :=
       ContinuousLinearMap.pi fun v => ContinuousLinearMap.proj v.val
@@ -240,8 +241,8 @@ theorem isPLMap_of_forall_restrict {N : Type*} [TopologicalSpace N] {t : Ordered
   -- The map read in coordinates, defined on the coordinate image of the realization.
   let H : (s.ι → ℝ) → (t.ι → ℝ) :=
     Function.extend (fun y : Realization s.K => (y.val : s.ι → ℝ))
-      (fun y => ((t.e.symm (f (s.e y))).val : t.ι → ℝ)) 0
-  have hH (y : Realization s.K) : H y.val = ((t.e.symm (f (s.e y))).val : t.ι → ℝ) :=
+      (fun y => t.coord (f (s.e y))) 0
+  have hH (y : Realization s.K) : H y.val = t.coord (f (s.e y)) :=
     (injective_realization_coe s.K).extend_apply _ _ y
   refine isPLMap_iff.2 ⟨H, Geometry.SimplicialComplex.isPLOn_of_space_cover
     (fun j => s.K.coordSubcomplex (P j))

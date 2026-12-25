@@ -141,7 +141,7 @@ instance (r : s.Retriangulation) : Finite r.complex.vertices :=
 /-- The homeomorphism from the realization of the vertex scheme of a retriangulation `r` of `s`
 onto `M`: `OrderedTriangulation.homeomorphOfSpaceEq` for `r.complex`, which has the underlying
 space of the coordinate complex. It keeps the coordinate vectors in `s.ι → ℝ`
-(`Retriangulation.coe_e_symm_homeomorph_apply`). -/
+(`Retriangulation.coord_homeomorph_apply`). -/
 def homeomorph (r : s.Retriangulation) : Realization r.complex.vertexScheme ≃ₜ M :=
   s.homeomorphOfSpaceEq r.finite_faces r.space_complex
 
@@ -152,10 +152,10 @@ theorem homeomorph_eq_homeomorphOfSpaceEq (r : s.Retriangulation) :
 
 /-- In the barycentric coordinates of `s`, the homeomorphism of a retriangulation onto `M` is
 the comparison map of the realization of its vertex scheme into the coordinate space. -/
-theorem coe_e_symm_homeomorph_apply (r : s.Retriangulation)
+theorem coord_homeomorph_apply (r : s.Retriangulation)
     (y : Realization r.complex.vertexScheme) :
-    ((s.e.symm (r.homeomorph y)).val : s.ι → ℝ) = r.complex.realizationToAmbient y := by
-  rw [homeomorph_eq_homeomorphOfSpaceEq, coe_e_symm_homeomorphOfSpaceEq_apply]
+    s.coord (r.homeomorph y) = r.complex.realizationToAmbient y := by
+  rw [homeomorph_eq_homeomorphOfSpaceEq, coord_homeomorphOfSpaceEq_apply]
 
 /-- The ordered triangulation of `M` given by a retriangulation `r` of `s`: `ofSpaceEq` for
 `r.complex`, ordered by `r`. Its vertex scheme is that of `r.complex` on the vertices of `r` as a
@@ -203,11 +203,11 @@ theorem realizationHomeomorph_toOrderedTriangulation_e_symm (r : s.Retriangulati
 `r.toOrderedTriangulation` is the comparison map of the realization of the vertex scheme of
 `r.complex` into the coordinate space, read through the relabelling
 `Vertex.realizationHomeomorph`. -/
-theorem coe_e_symm_toOrderedTriangulation_e_apply (r : s.Retriangulation)
+theorem coord_toOrderedTriangulation_e_apply (r : s.Retriangulation)
     (y : Realization r.toOrderedTriangulation.K) :
-    ((s.e.symm (r.toOrderedTriangulation.e y)).val : s.ι → ℝ) =
+    s.coord (r.toOrderedTriangulation.e y) =
       r.complex.realizationToAmbient (Vertex.realizationHomeomorph r.complex y) := by
-  rw [toOrderedTriangulation_e_apply, coe_e_symm_homeomorph_apply]
+  rw [toOrderedTriangulation_e_apply, coord_homeomorph_apply]
 
 /-- The vertices of the trivial retriangulation are ordered as the vertices of `s`: the order
 isomorphism from `s.ι` sending `v` to the standard basis vector `Pi.single v 1`. -/
@@ -265,9 +265,10 @@ theorem coe_default_e_symm_apply (x : M) :
       Realization (Vertex.vertexScheme (default : s.Retriangulation).complex)).val =
     Finsupp.mapDomain e (s.e.symm x).val
   set y := (Vertex.realizationHomeomorph _).symm ((default : s.Retriangulation).homeomorph.symm x)
-  have h := coe_e_symm_homeomorph_apply default (Vertex.realizationHomeomorph _ y)
+  have h := coord_homeomorph_apply default (Vertex.realizationHomeomorph _ y)
   rw [Vertex.realizationToAmbient_realizationHomeomorph, Homeomorph.apply_symm_apply,
-    Homeomorph.apply_symm_apply, ← AbstractSimplicialComplex.linearExtension_single_apply,
+    Homeomorph.apply_symm_apply, coord_apply,
+    ← AbstractSimplicialComplex.linearExtension_single_apply,
     AbstractSimplicialComplex.linearExtension_apply] at h
   have hv : (Vertex.val : Vertex (default : s.Retriangulation).complex → s.ι → ℝ) =
       (fun v : s.ι => (Pi.single v 1 : s.ι → ℝ)) ∘ e.symm :=
