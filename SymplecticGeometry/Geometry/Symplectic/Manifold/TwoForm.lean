@@ -47,6 +47,8 @@ a vector space.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.even_finrank`: a nonempty manifold with a nondegenerate
   two-form has a model space of even dimension, by Tau Ceti's `TauCeti.SymplecticForm.even_finrank`
   at any point.
+* `TauCeti.SymplecticForm.constSmooth_val_apply_pair`: at every point, the constant form
+  `σ.constSmooth` takes the pair `![a, b]` to `σ a b`.
 * `TauCeti.SymplecticForm.mpullback_constSmooth_apply_eq_iff`: between two vector spaces with
   constant symplectic forms, a map pulls one form back to the other at a point if and only if its
   derivative there carries the first form to the second.
@@ -137,32 +139,30 @@ namespace TauCeti.SymplecticForm
 variable {V W : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
   [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
 
+/-- At every point `x`, the constant form `σ.constSmooth` takes the pair `![a, b]` to `σ a b`. -/
+@[simp]
+theorem constSmooth_val_apply_pair (σ : SymplecticForm V) (x a b : V) :
+    σ.constSmooth.val x ![a, b] = σ a b :=
+  (SmoothBundleForm.eval₂_apply _ _ _ _).symm.trans (constSmooth_apply σ x a b)
+
 /-- A map `f : V → W` pulls the constant form `σ₂.constSmooth` back to `σ₁.constSmooth` at `z` if
 and only if its derivative at `z` carries `σ₁` to `σ₂`. -/
 theorem mpullback_constSmooth_apply_eq_iff (σ₁ : SymplecticForm V) (σ₂ : SymplecticForm W)
     {f : V → W} {z : V} :
     mpullback 𝓘(ℝ, V) 𝓘(ℝ, W) f σ₂.constSmooth.val z = σ₁.constSmooth.val z ↔
       ∀ v w, σ₂ (fderiv ℝ f z v) (fderiv ℝ f z w) = σ₁ v w := by
-  have hσ₂ (x : W) (a b : TangentSpace 𝓘(ℝ, W) x) : σ₂.constSmooth.val x ![a, b] =
-      σ₂ (NormedSpace.fromTangentSpace x a) (NormedSpace.fromTangentSpace x b) :=
-    (SmoothBundleForm.eval₂_apply _ _ _ _).symm.trans (fromTangentSpace_constSmooth_apply σ₂ x a b)
-  have hσ₁ (x : V) (a b : TangentSpace 𝓘(ℝ, V) x) : σ₁.constSmooth.val x ![a, b] =
-      σ₁ (NormedSpace.fromTangentSpace x a) (NormedSpace.fromTangentSpace x b) :=
-    (SmoothBundleForm.eval₂_apply _ _ _ _).symm.trans (fromTangentSpace_constSmooth_apply σ₁ x a b)
-  have hσ₁' (x a b : V) : σ₁.constSmooth.val x ![a, b] = σ₁ a b :=
-    (SmoothBundleForm.eval₂_apply _ _ _ _).symm.trans (constSmooth_apply σ₁ x a b)
   constructor
   · intro h v w
     have := (mpullback_apply_pair f σ₂.constSmooth.val z v w).symm.trans
       (congrArg (fun α ↦ α ![v, w]) h)
-    rw [mfderiv_eq_fderiv', hσ₂, hσ₁' z v w] at this
-    simp only [NormedSpace.fromTangentSpace_apply] at this
-    exact this
+    rw [mfderiv_eq_fderiv'] at this
+    exact (constSmooth_val_apply_pair σ₂ _ _ _).symm.trans
+      (this.trans (constSmooth_val_apply_pair σ₁ z v w))
   · intro h
     refine ContinuousAlternatingMap.ext_fin_two fun v w ↦ ?_
-    rw [mpullback_apply_pair, mfderiv_eq_fderiv', hσ₂, hσ₁]
-    simp only [NormedSpace.fromTangentSpace_apply]
-    exact h v w
+    rw [mpullback_apply_pair, mfderiv_eq_fderiv']
+    exact (constSmooth_val_apply_pair σ₂ _ _ _).trans
+      ((h v w).trans (constSmooth_val_apply_pair σ₁ z v w).symm)
 
 /-- The pullback of the constant form `σ.constSmooth` along the projection `A × V → V` pairs two
 vectors `(a₁, b₁)` and `(a₂, b₂)` to `σ b₁ b₂`. -/

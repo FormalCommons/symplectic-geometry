@@ -9,6 +9,8 @@ public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Geometry.Manifold.LoopChart
 import SymplecticGeometry.Geometry.Symplectic.Darboux.PeriodicMoser
+import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
+import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Family
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
@@ -93,9 +95,6 @@ theorem exists_periodic_isSymplecticMapOn_mfderiv_eq {θ : SmoothTwoForm I M} (h
       (contMDiffAt_const.prodMk contMDiffAt_id)
   -- `ω₀` as a constant alternating form on `F`
   let ω₀a : F [⋀^Fin 2]→L[ℝ] ℝ := ω₀.constSmooth.val 0
-  have hω₀a (v w : F) : ω₀a ![v, w] = ω₀ v w := by
-    have h := ω₀.constSmooth_apply 0 v w
-    exact (SmoothBundleForm.eval₂_apply _ _ _ _).symm.trans h
   -- the forms `σ_t = (κ⁰ t)^* θ` on the ball
   let σ : ℝ → F → F [⋀^Fin 2]→L[ℝ] ℝ := fun t ↦
     (TauCeti.mpullback 𝓘(ℝ, F) I (fun y ↦ κ₀ (t, y)) θ.val : F → F [⋀^Fin 2]→L[ℝ] ℝ)
@@ -108,11 +107,11 @@ theorem exists_periodic_isSymplecticMapOn_mfderiv_eq {θ : SmoothTwoForm I M} (h
   have hdσ : ∀ t, ∀ y ∈ ball (0 : F) r, extDeriv (σ t) y = 0 := fun t y hy ↦
     SmoothForm.IsClosed.extDeriv_mpullback_eq_zero hθ ((hκt t y hy).of_le (by simp))
   have hσ0 : ∀ t, σ t 0 = ω₀a := fun t ↦ by
-    ext v
-    have hv : v = ![v 0, v 1] := by ext i; fin_cases i <;> rfl
-    rw [hv, hω₀a, ← hΦθ t]
+    refine ContinuousAlternatingMap.ext_fin_two fun v w ↦ ?_
+    refine Eq.trans ?_ (ω₀.constSmooth_val_apply_pair 0 v w).symm
+    rw [← hΦθ t]
     refine (TauCeti.mpullback_apply_pair (I := 𝓘(ℝ, F)) (I' := I) (fun y ↦ κ₀ (t, y)) θ.val 0
-      (v 0) (v 1)).trans ?_
+      v w).trans ?_
     rw [hκd t, ← hκγ t]
     exact (SmoothBundleForm.eval₂_apply θ _ _ _).symm
   have hnd : (MultilinearMap.toBilinMap ω₀a.toMultilinearMap).Nondegenerate :=
@@ -147,7 +146,8 @@ theorem exists_periodic_isSymplecticMapOn_mfderiv_eq {θ : SmoothTwoForm I M} (h
         ((hκt t _ ((hχρ t).1 hy)).mdifferentiableAt (by simp)) θ.val).trans ((hχρ t).2 y hy))
     rw [TauCeti.mpullback_apply_pair] at h
     exact (SmoothBundleForm.eval₂_apply θ _ _ _).trans
-      (h.trans ((hω₀a v w).trans (ω₀.constSmooth_apply y v w).symm))
+      (h.trans ((ω₀.constSmooth_val_apply_pair 0 v w).trans
+        (ω₀.constSmooth_apply y v w).symm))
 
 end TauCeti.SmoothForm.IsClosed
 
