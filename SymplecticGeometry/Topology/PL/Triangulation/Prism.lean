@@ -9,7 +9,9 @@ public import Mathlib.Geometry.Convex.ConvexSpace.PathConnectedSpaceStdSimplex
 public import SymplecticGeometry.Topology.PL.Triangulation.Prod
 public import SymplecticGeometry.Topology.PL.Triangulation.Retriangulation
 public import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Prism
+import SymplecticGeometry.Topology.Homeomorph.SetProd
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Finite
+import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
 # The prism over a retriangulation
@@ -169,14 +171,9 @@ theorem prismVertex_le_iff_of_level_zero {p q : r.prismComplex.Vertex} {v w : s.
     (hp : p.val = (Pi.single v 1, 0)) (hq : q.val = (Pi.single w 1, 0)) : p ≤ q ↔ v ≤ w := by
   have hv : Pi.single v (1 : ℝ) ∈ s.K.coordComplex.vertices := by simp
   have hw : Pi.single w (1 : ℝ) ∈ s.K.coordComplex.vertices := by simp
-  have ev : s.K.coordComplexVerticesEquiv.symm ⟨_, hv⟩ = v :=
-    s.K.coordComplexVerticesEquiv.symm_apply_eq.mpr
-      (Subtype.ext (s.K.coe_coordComplexVerticesEquiv_apply v).symm)
-  have ew : s.K.coordComplexVerticesEquiv.symm ⟨_, hw⟩ = w :=
-    s.K.coordComplexVerticesEquiv.symm_apply_eq.mpr
-      (Subtype.ext (s.K.coe_coordComplexVerticesEquiv_apply w).symm)
   rw [prismVertex_le_iff, prismVertexKey, prismVertexKey]
-  simp only [hp, hq, hv, hw, and_self, dite_true, ev, ew, zero_ne_one, false_and, dite_false,
+  simp only [hp, hq, hv, hw, and_self, dite_true,
+    s.K.coordComplexVerticesEquiv_symm_mk_single, zero_ne_one, false_and, dite_false,
     Prod.Lex.toLex_le_toLex, lt_self_iff_false, true_and, false_or, WithTop.coe_lt_coe,
     WithTop.coe_inj]
   constructor
@@ -232,10 +229,7 @@ of the point of `(s.ι → ℝ) × ℝ` that a point of the realization represen
 theorem coe_e_symm_prismHomeomorph_fst (y : Realization r.prismComplex.vertexScheme) :
     ((s.e.symm (r.prismHomeomorph y).1).val : s.ι → ℝ) =
       (r.prismComplex.realizationToAmbient y).1 := by
-  simp [prismHomeomorph, Homeomorph.setCongr, Homeomorph.Set.prod]
-  -- `Homeomorph.Set.prod` has no lemma for its application; it splits a point of `s ×ˢ t` into
-  -- its two coordinates by definition.
-  rfl
+  simp [prismHomeomorph]
 
 /-- Read through `Convexity.StdSimplex.homeomorphI`, the second component of `prismHomeomorph` is
 the second coordinate of the point of `(s.ι → ℝ) × ℝ` that a point of the realization
@@ -244,10 +238,7 @@ represents. -/
 theorem coe_homeomorphI_prismHomeomorph_snd (y : Realization r.prismComplex.vertexScheme) :
     (StdSimplex.homeomorphI (r.prismHomeomorph y).2 : ℝ) =
       (r.prismComplex.realizationToAmbient y).2 := by
-  simp [prismHomeomorph, Homeomorph.setCongr, Homeomorph.Set.prod]
-  -- `Homeomorph.Set.prod` has no lemma for its application; it splits a point of `s ×ˢ t` into
-  -- its two coordinates by definition.
-  rfl
+  simp [prismHomeomorph]
 
 /-- The **prism over a retriangulation** `r` of `s`: the ordered triangulation of `M × Δ¹` by the
 vertex scheme of `r.prismComplex`, on its vertices as a type of their own, ordered first by
@@ -311,10 +302,7 @@ theorem isPLMap_prism_snd : r.prism.IsPLMap (stdSimplex (Fin 2)) Prod.snd := by
     -- The vertex type of `r.prism` is `r.prismComplex.Vertex` by definition.
     let : Fintype r.prism.ι := ‹Fintype r.prismComplex.Vertex›
     exact Realization.sum_eq_one_of_support_subset _ y (Finset.subset_univ _)
-  have h0 : x.weights 0 = 1 - x.weights 1 := by
-    have := x.total
-    rw [Finsupp.sum_fintype _ _ (by simp), Fin.sum_univ_two] at this
-    linarith
+  have h0 : x.weights 0 = 1 - x.weights 1 := eq_sub_of_add_eq x.total_fin_two
   rw [coe_stdSimplex_e_symm_apply]
   ext i
   fin_cases i
