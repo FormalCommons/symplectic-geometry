@@ -939,15 +939,12 @@ def sobolevL :
 `weightedOperatorL` on `ζ i` plus the term of finite rank `weightedFiniteTermL` of the values at
 the extra marks, `c` and `ė`; on the sphere `a`, to the elliptic part `sphereSobolevSuccL` on
 `ξ a` plus the term of finite rank `sphereSobolevK` of the same argument. -/
+@[simp]
 theorem sobolevL_apply (u : sobolevDomain Φ 𝒜 κ p) :
     sobolevL w Φ hf 𝒜 κ p u =
-      (fun i ↦ (Φ i).weightedOperatorL κ p ((u : (∀ _ : Fin (x.domain.length + 1),
-          CylinderSobolev.W1p F p) × (∀ a, SobolevSection (𝒜 a) volume p 1) ×
-          (Fin (x.domain.length + 1) → Fin n → ℝ) × (∀ α : A, α.val.2.E)).1 i) +
+      (fun i ↦ (Φ i).weightedOperatorL κ p (u.val.1 i) +
         (Φ i).weightedFiniteTermL w κ p (sobolevPointEvalL Φ 𝒜 κ p u),
-      fun a ↦ sphereSobolevSuccL (hf a) (𝒜 a) p 0 ((u : (∀ _ : Fin (x.domain.length + 1),
-          CylinderSobolev.W1p F p) × (∀ a, SobolevSection (𝒜 a) volume p 1) ×
-          (Fin (x.domain.length + 1) → Fin n → ℝ) × (∀ α : A, α.val.2.E)).2.1 a) +
+      fun a ↦ sphereSobolevSuccL (hf a) (𝒜 a) p 0 (u.val.2.1 a) +
         sphereSobolevK (hf a) (𝒜 a) p w (sobolevPointEvalL Φ 𝒜 κ p u)) :=
   (rfl)
 
