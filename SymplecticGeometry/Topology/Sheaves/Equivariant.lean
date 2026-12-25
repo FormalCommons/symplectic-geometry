@@ -870,12 +870,9 @@ theorem coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIso_inv_
     p hp hq hpq D ((Sheaf.pushforwardObjObjIso f (e.invariantPushforward p hp) D).hom
       ((e.invariantPushforwardPushforwardIso p hp hq hpq).inv.hom.app (op D) t))
   rw [Iso.hom_inv_id_apply, ← ConcreteCategory.comp_apply, ← NatTrans.comp_app,
-    ← ObjectProperty.FullSubcategory.comp_hom, Iso.inv_hom_id] at key
-  simp only [ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app,
-    ConcreteCategory.id_apply] at key
+    ObjectProperty.isoInv_hom_id_hom, NatTrans.id_app, ConcreteCategory.id_apply] at key
   rw [key]
   simp
-  rfl
 
 end PushforwardIso
 
