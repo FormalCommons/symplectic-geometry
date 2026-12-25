@@ -40,7 +40,8 @@ it: so do `ModuleCat.baseChange_map_tmul`, `ModuleCat.baseChange_obj_map_smul_eq
 and the lemmas below on the isomorphism with extension of scalars and on the counit. `rw` uses
 them too. Since their types match only after that rewriting, `simp only` needs
 `ModuleCat.baseChange_obj` listed next to them to use them on a goal written with
-`(baseChange A B).obj M`.
+`(baseChange A B).obj M`. The counit lemmas also need `Functor.comp_obj`, since the source of the
+counit at `N` is `(restrictScalars (algebraMap A B) ⋙ baseChange A B).obj N`.
 
 Mathlib's `ModuleCat.extendScalars` along `algebraMap A B` gives the same modules up to Tau Ceti's
 isomorphism `ModuleCat.extendScalarsAlgebraMapIso`, but its tensor product is taken over the
