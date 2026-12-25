@@ -1317,11 +1317,12 @@ the transit time between two regular levels on either side of $c_j$
      the boundary value problem, the stable coordinate at the entrance and
      the unstable one at the exit, control the other two with a small
      constant. For `t = t'` the proof runs the cone recursions of
-     `norm_fst_flow_sub_le_and_norm_snd_sub_le` forward for the stable
-     differences and backward for the unstable ones; an orbit that stays
-     in the box for a long time is near the stable axis on the first half
-     of the interval and near the unstable axis on the second, where the
-     slab estimates make the cross terms as small as wanted. The term in
+     `norm_fst_flow_sub_le_and_norm_snd_sub_le` forward and backward in
+     time; with slope bounds `S`, `S'` such that `1 ≤ S S'`, the
+     difference at a whole time near either end lies in one of the two
+     cones, and either one cone half gives the estimate, or the other
+     does after a bounded number of steps of a time-one map, Lipschitz on
+     the box. The term in
      `|t - t'|` then comes as in
      `exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs`. It is
      the estimate in the boundary data of the orbits of

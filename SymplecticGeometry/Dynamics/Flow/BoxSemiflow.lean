@@ -40,6 +40,9 @@ the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
   `SymplecticGeometry.IsBoxLocalFlow.isBoxSemiflow_neg`: a flow on the box over the times
   `[-1, 1]`, such as a flow read through a chart (`Flow.IsBoxRead`), is a semiflow on the box,
   forward and backward in time.
+* `SymplecticGeometry.IsBoxLocalFlow.swap_neg`: a flow on the box over the times `[-1, 1]`, run
+  backward in time and conjugated by `Prod.swap`, is a flow on the box of `Eᵤ × Eₛ` over the
+  same times.
 * `SymplecticGeometry.IsBoxLocalFlow.apply_apply_neg`: such a flow at time `t` undoes the flow at
   time `-t` at a point of the box that the latter keeps in the box.
 * `SymplecticGeometry.IsBoxLocalFlow.forall_apply_apply_neg_mem_and_apply_apply_neg`: when the
@@ -418,6 +421,23 @@ for all real times. -/
 theorem isBoxSemiflow_neg (hΦ : IsBoxLocalFlow Φ r) : IsBoxSemiflow (fun t ↦ Φ (-t)) r :=
   ⟨fun x hx ↦ by simpa using hΦ.map_zero x hx, fun a _ b _ x hx hb ↦ by
     simpa only [neg_add] using hΦ.map_add (-a) (-b) x hx hb⟩
+
+/-- A flow on the box over the times `[-1, 1]`, run backward in time and conjugated by
+`Prod.swap`, is a flow on the box of `Eᵤ × Eₛ` over the times `[-1, 1]`. -/
+theorem swap_neg (hΦ : IsBoxLocalFlow Φ r) :
+    IsBoxLocalFlow (fun t (p : Eᵤ × Eₛ) ↦ (Φ (-t) p.swap).swap) r where
+  map_zero x hx := by simp [hΦ.map_zero x.swap ⟨hx.2, hx.1⟩]
+  map_add a b x hx h := by
+    simp only [Prod.swap_swap, neg_add]
+    rw [hΦ.map_add (-a) (-b) x.swap ⟨hx.2, hx.1⟩ ⟨h.2, h.1⟩]
+  continuousOn := continuous_swap.comp_continuousOn <| hΦ.continuousOn.comp
+    (continuous_fst.neg.prodMk (continuous_swap.comp continuous_snd)).continuousOn
+    fun p hp ↦ ⟨by simp only [Pi.neg_apply, mem_Icc]; constructor <;> linarith [hp.1.1, hp.1.2],
+      hp.2.2, hp.2.1⟩
+  fst_apply_zero_left s hs y hy :=
+    hΦ.snd_apply_zero_right (-s) ⟨by linarith [hs.2], by linarith [hs.1]⟩ y hy
+  snd_apply_zero_right s hs x hx :=
+    hΦ.fst_apply_zero_left (-s) ⟨by linarith [hs.2], by linarith [hs.1]⟩ x hx
 
 /-- A flow on a box over the times `[-1, 1]` is one on every smaller box. -/
 theorem mono {r' : ℝ} (hΦ : IsBoxLocalFlow Φ r) (hr : r' ≤ r) :
