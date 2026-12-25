@@ -29,7 +29,7 @@ point of `s` is `w`, read as a continuous linear map
 `StarConvex.extDeriv_poincareHomotopy` and Mathlib's `extDeriv_constOfIsEmpty`; the argument is that
 of Tau Ceti's `StarConvex.exists_contDiffOn_forall_hasFDerivAt_of_extDeriv_eq_zero_of_subset`,
 where the function stays inside an existential. When `w` is `C^r`, with `1 ≤ r`, the function `θ`
-is `C^(r+1)` on `s`, as in Tau Ceti's
+is `C^(r+1)` on `s` (`StarConvex.contDiffOn_poincareHomotopy_apply`), as in Tau Ceti's
 `StarConvex.exists_contDiffOn_forall_hasFDerivAt_of_extDeriv_eq_zero`, so that closed one-forms on
 `s` are exact (`StarConvex.exists_contDiffOn_forall_fderiv_apply_eq_of_extDeriv_eq_zero`).
 
@@ -183,6 +183,25 @@ theorem hasFDerivAt_radialPhase {x₀ x : E} {s : Set E} (hs : StarConvex ℝ x�
   exact hs.hasFDerivAt_poincareHomotopy_apply hso hb hdb hx
 
 omit [FiniteDimensional ℝ E] in
+/-- **The radial primitive of a closed one-form is one degree smoother than the form.** Let `s`
+be open and star-convex about `x₀`, and `w` an `F`-valued `C^r` one-form on `s`, with `1 ≤ r`,
+that is closed on `s`. Then the function `θ x = TauCeti.poincareHomotopy x₀ w x ![]` is `C^(r+1)`
+on `s`. -/
+theorem contDiffOn_poincareHomotopy_apply {x₀ : E} {s : Set E} (hs : StarConvex ℝ x₀ s)
+    (hso : IsOpen s) {r : ℕ∞} (hr : 1 ≤ r) {w : E → E [⋀^Fin 1]→L[ℝ] F}
+    (hw : ContDiffOn ℝ r w s) (hdw : ∀ x ∈ s, extDeriv w x = 0) :
+    ContDiffOn ℝ (r + 1) (fun y ↦ TauCeti.poincareHomotopy x₀ w y ![]) s := by
+  have hθ := fun (x : E) (hx : x ∈ s) ↦ hs.hasFDerivAt_poincareHomotopy_apply hso
+    (hw.of_le (by exact_mod_cast hr)) hdw hx
+  -- The derivative of the primitive is `w`, read linearly, which is `C^r`.
+  refine (contDiffOn_succ_iff_fderiv_of_isOpen hso).2
+    ⟨fun x hx ↦ (hθ x hx).differentiableAt.differentiableWithinAt, by simp, ?_⟩
+  refine ((ContinuousAlternatingMap.ofSubsingletonLIE (0 : Fin 1)).symm.contDiff.comp_contDiffOn
+    hw).congr fun x hx ↦ ?_
+  rw [(hθ x hx).fderiv, Function.comp_apply,
+    ContinuousAlternatingMap.ofSubsingletonLIE_symm_apply]
+
+omit [FiniteDimensional ℝ E] in
 /-- **Closed one-forms on star-convex sets are exact.** Let `s` be open and star-convex about
 `x₀`. A `C^r` one-form `w` on `s`, with `1 ≤ r`, that is closed on `s` is the differential of
 a function `θ` that is `C^(r+1)` on `s`: `fderiv ℝ θ x (v 0) = w x v` for `x ∈ s`. -/
@@ -192,18 +211,11 @@ theorem exists_contDiffOn_forall_fderiv_apply_eq_of_extDeriv_eq_zero {x₀ : E} 
     (hdw : ∀ x ∈ s, extDeriv w x = 0) :
     ∃ θ : E → F, ContDiffOn ℝ (r + 1) θ s ∧ ∀ x ∈ s, ∀ v : Fin 1 → E,
       fderiv ℝ θ x (v 0) = w x v := by
-  have hθ := fun (x : E) (hx : x ∈ s) ↦ hs.hasFDerivAt_poincareHomotopy_apply hso
-    (hw.of_le (by exact_mod_cast hr)) hdw hx
-  refine ⟨fun y ↦ TauCeti.poincareHomotopy x₀ w y ![], ?_, fun x hx v ↦ ?_⟩
-  · -- The primitive is one degree smoother than its derivative, which is `w` read linearly.
-    refine (contDiffOn_succ_iff_fderiv_of_isOpen hso).2
-      ⟨fun x hx ↦ (hθ x hx).differentiableAt.differentiableWithinAt, by simp, ?_⟩
-    refine ((ContinuousAlternatingMap.ofSubsingletonLIE (0 : Fin 1)).symm.contDiff.comp_contDiffOn
-      hw).congr fun x hx ↦ ?_
-    rw [(hθ x hx).fderiv, Function.comp_apply,
-      ContinuousAlternatingMap.ofSubsingletonLIE_symm_apply]
-  · rw [(hθ x hx).fderiv, ContinuousAlternatingMap.ofSubsingleton_symm_apply_apply]
-    exact congrArg (w x) (funext fun i ↦ by rw [Subsingleton.elim i 0])
+  refine ⟨fun y ↦ TauCeti.poincareHomotopy x₀ w y ![],
+    hs.contDiffOn_poincareHomotopy_apply hso hr hw hdw, fun x hx v ↦ ?_⟩
+  rw [(hs.hasFDerivAt_poincareHomotopy_apply hso (hw.of_le (by exact_mod_cast hr)) hdw hx).fderiv,
+    ContinuousAlternatingMap.ofSubsingleton_symm_apply_apply]
+  exact congrArg (w x) (funext fun i ↦ by rw [Subsingleton.elim i 0])
 
 /-- Let `s` be open and star-convex about `x₀`, and `K ⊆ s` compact and star-convex about `x₀`.
 A `C^r` form `ω` of degree `n + 1` on `s`, with `1 ≤ r`, that is closed on `s` and vanishes on
