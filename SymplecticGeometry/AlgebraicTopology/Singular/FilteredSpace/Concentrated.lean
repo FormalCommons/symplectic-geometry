@@ -219,14 +219,19 @@ lemma filteredSpaceBaseMap_comp_filteredSpaceBaseMap {i j k : ℤ} (hi : -1 ≤ 
 /-- Under the identification of the chain group in degree `n + 1` with the homology of
 `(X (n + 1), X n)`, the map `Hₙ₊₁(X (n + 1), X (-1)) ⟶ Hₙ₊₁(X (n + 1), X n)` is induced by the
 identity of `X (n + 1)`. -/
+-- The pairs of `TopPair.singularHomologyMap` are those of the left side, of which the triple's
+-- total and outer pairs are unfoldings: `simp` needs the two sides' types to agree reducibly, both
+-- to close the goal and to use the `_assoc` form inside a composite.
 @[reassoc (attr := simp)]
 lemma filteredSpaceCyclesι_comp_eqToHom (n : ℕ)
     (h : filteredSpaceChainGroup R hX (n + 1) =
       (TopPair.ofInclusion (hX (by lia : (n : ℤ) ≤ ((n + 1 : ℕ) : ℤ)))).singularHomology R
         (n + 1)) :
     filteredSpaceCyclesι R hX (n + 1) ≫ eqToHom h =
-      TopPair.singularHomologyMap (TopTriple.totalToOuter.app (filteredSpaceBaseTriple hX n)) R
-        (n + 1) :=
+      TopPair.singularHomologyMap
+        (P := TopPair.ofInclusion (hX (by lia : (-1 : ℤ) ≤ ((n + 1 : ℕ) : ℤ))))
+        (P' := TopPair.ofInclusion (hX (by lia : (n : ℤ) ≤ ((n + 1 : ℕ) : ℤ))))
+        (TopTriple.totalToOuter.app (filteredSpaceBaseTriple hX n)) R (n + 1) :=
   -- Both maps are induced by the identity of `X (n + 1)`, from the same pair
   -- `(X (n + 1), X (-1))`.
   (TopPair.singularHomologyMap_comp_eqToHom_of_eq R
@@ -362,14 +367,15 @@ private lemma cycles_exact (n : ℕ) :
         τ₃ := cyclesι (hX := hX) (R := R) n
         comm₁₂ := by
           dsimp only
-          rw [← filteredSpaceCyclesι_comp_eqToHom R hX n
+          -- The source of `φ.τ₁` is the total pair of `filteredSpaceBaseTriple`, which is the pair
+          -- `TopPair.ofInclusion` of `filteredSpaceCyclesι` only after unfolding
+          -- `TopTriple.totalPair`. `filteredSpaceCyclesι_comp_eqToHom` is stated over the latter
+          -- pair, so `rw` matches neither it nor `Category.id_comp` here, and the two sides agree
+          -- only up to that unfolding.
+          erw [← filteredSpaceCyclesι_comp_eqToHom R hX n
             (congrArg (TopPair.singularHomology · R (n + 1))
               (filteredSpace_ofInclusion_succ hX n).symm)]
           simp only [cyclesι, eqToHom_trans, eqToIso.inv]
-          -- The source of `φ.τ₁` is the total pair of `filteredSpaceBaseTriple`, which is the pair
-          -- `TopPair.ofInclusion` of `filteredSpaceCyclesι` only after unfolding
-          -- `TopTriple.totalPair`: `rw` does not match `Category.id_comp` there, and the two
-          -- sides agree only up to that unfolding.
           erw [Category.id_comp, Category.assoc, eqToHom_trans]
           rfl
         comm₂₃ := by
