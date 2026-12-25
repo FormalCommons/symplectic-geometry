@@ -119,7 +119,9 @@ lemma supportPairPresheafObjForgetIso_inv_app (K : ι) (P : SingleObj ((α : B) 
 `Y`. -/
 @[simp]
 lemma supportPairPresheafObjForgetIso_hom_app_fst (K : ι) (P : SingleObj ((α : B) → Γ α)) :
-    TopPair.Hom.fst ((supportPairPresheafObjForgetIso Y Z hZ hGZ Z' hZ' h K).hom.app P) = 𝟙 _ := by
+    Eq (α := TopCat.of Y ⟶ TopCat.of Y)
+      (TopPair.Hom.fst ((supportPairPresheafObjForgetIso Y Z hZ hGZ Z' hZ' h K).hom.app P))
+      (𝟙 (TopCat.of Y)) := by
   rw [supportPairPresheafObjForgetIso_hom_app, TopPair.ofSubsetIso_hom_fst]
   -- `Homeomorph.refl Y`, as a morphism of `TopCat`, is `𝟙 Y` by definition.
   rfl
@@ -128,7 +130,9 @@ lemma supportPairPresheafObjForgetIso_hom_app_fst (K : ι) (P : SingleObj ((α :
 the identity of `Y`. -/
 @[simp]
 lemma supportPairPresheafObjForgetIso_inv_app_fst (K : ι) (P : SingleObj ((α : B) → Γ α)) :
-    TopPair.Hom.fst ((supportPairPresheafObjForgetIso Y Z hZ hGZ Z' hZ' h K).inv.app P) = 𝟙 _ := by
+    Eq (α := TopCat.of Y ⟶ TopCat.of Y)
+      (TopPair.Hom.fst ((supportPairPresheafObjForgetIso Y Z hZ hGZ Z' hZ' h K).inv.app P))
+      (𝟙 (TopCat.of Y)) := by
   rw [supportPairPresheafObjForgetIso_inv_app, TopPair.ofSubsetIso_inv_fst]
   -- As in `supportPairPresheafObjForgetIso_hom_app_fst`.
   rfl
