@@ -261,8 +261,8 @@ theorem graftInl_inj {a b : T.ι} :
     T.graftInl site pt S hpt hw a = T.graftInl site pt S hpt hw b ↔ a = b :=
   (T.graftInl_injective site pt S hpt hw).eq_iff
 
-/-- Two levels of the grafted trees are equal in the grafted tree when they are levels of the same
-tree `S k` and equal there. -/
+/-- Two levels of the trees `S k` are equal in the grafted tree exactly when they are levels of
+the same tree `S k` and equal there. -/
 @[simp]
 theorem graftInr_inj {k k' : κ} {j : (S k).ι} {j' : (S k').ι} :
     T.graftInr site pt S hpt hw k j = T.graftInr site pt S hpt hw k' j' ↔ k = k' ∧ j ≍ j' := by
