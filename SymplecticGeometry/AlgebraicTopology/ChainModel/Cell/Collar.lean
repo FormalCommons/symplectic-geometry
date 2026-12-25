@@ -437,18 +437,16 @@ parameter less than `1` are the points of level `1`, the images of the points `(
 theorem range_inter_compl_image_setOf_lt_one (c : X.BoundaryCollar) :
     range c ∩ (c '' {q | (Convexity.StdSimplex.homeomorphI q.2 : ℝ) < 1})ᶜ =
       range fun x => c (x, Convexity.StdSimplex.single 1) := by
+  rw [← sdiff_eq, range_sdiff_image c.injective]
   ext z
   constructor
-  · rintro ⟨⟨q, rfl⟩, hq⟩
+  · rintro ⟨q, hq, rfl⟩
     have h1 : Convexity.StdSimplex.homeomorphI q.2 = 1 :=
-      Subtype.ext (le_antisymm (Convexity.StdSimplex.homeomorphI q.2).property.2
-        (not_lt.1 fun h => hq ⟨q, h, rfl⟩))
+      Subtype.ext (le_antisymm (Convexity.StdSimplex.homeomorphI q.2).property.2 (not_lt.1 hq))
     refine ⟨q.1, ?_⟩
     rw [← Convexity.StdSimplex.homeomorphI_symm_one, ← h1, Homeomorph.symm_apply_apply]
   · rintro ⟨x, rfl⟩
-    refine ⟨⟨_, rfl⟩, fun ⟨q, hq, hqx⟩ => ?_⟩
-    rw [c.injective hqx] at hq
-    simp [Convexity.StdSimplex.homeomorphI_single_one] at hq
+    exact ⟨_, by simp [Convexity.StdSimplex.homeomorphI_single_one], rfl⟩
 
 /-- **A collar of the boundary has a piecewise-linear inverse on its image**: some map of
 barycentric coordinates, piecewise linear on the coordinates of the points of the image of `c`,

@@ -173,7 +173,8 @@ theorem coe_ofVertexEquiv_vertexEquivOfMapEq {f : M → N}
     ⇑(PLHomeomorph.ofVertexEquiv (s := r.toOrderedTriangulation) (t := r'.toOrderedTriangulation)
       (vertexEquivOfMapEq h) (map_vertexEquivOfMapEq h)) = f := by
   funext x
-  refine t.e.symm.injective (Subtype.ext (DFunLike.coe_injective ?_))
+  refine t.coord_injective ?_
+  rw [coord_apply, coord_apply]
   have hid : ∀ σ ∈ r'.complex.faces, ∃ g : (t.ι → ℝ) →ᵃ[ℝ] (t.ι → ℝ),
       EqOn id g (convexHull ℝ (σ : Set (t.ι → ℝ))) := fun _ _ =>
     ⟨AffineMap.id ℝ _, fun _ _ => by rw [AffineMap.coe_id]⟩
@@ -238,9 +239,8 @@ theorem exists_retriangulation_ofVertexEquiv_eq (f : PLHomeomorph s t) :
     f.isPLMap_coe.exists_isSubdivision_map_space_eq (EquivLike.injective f)
   -- `F` carries the polyhedron of `s` onto that of `t`, since `f` is surjective.
   have hspace : (K.map F hinj haff).space = t.K.coordComplex.space := by
-    rw [hrange, space_coordComplex, ← (f.toHomeomorph.trans t.e.symm).surjective.range_comp
-      fun y : Realization t.K => (y.val : t.ι → ℝ)]
-    exact congrArg range (funext fun y => by simp)
+    rw [hrange, ← t.range_coord, ← (EquivLike.surjective f).range_comp t.coord]
+    exact congrArg range (funext fun x => (t.coord_apply (f x)).symm)
   obtain ⟨L, hLK, hLt, hLfin⟩ :=
     Geometry.SimplicialComplex.exists_finite_isSubdivision_isSubdivision
       (Geometry.SimplicialComplex.finite_faces_map_iff.2 hKfin) t.K.finite_faces_coordComplex hspace

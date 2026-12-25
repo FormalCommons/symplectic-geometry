@@ -65,6 +65,10 @@ and in `Prod.lean` its subtraction. Piecewise linearity is local in this sense f
 * `OrderedTriangulation.ofRealization`: the realization of such a complex, triangulated by
   itself.
 * `OrderedTriangulation.map`: transport of an ordered triangulation along a homeomorphism.
+* `OrderedTriangulation.coord`: the barycentric coordinates of the points of a triangulated
+  space, injective with the polyhedron of the coordinate complex as range
+  (`OrderedTriangulation.coord_injective`, `OrderedTriangulation.range_coord`), and a closed
+  embedding into the coordinate space (`OrderedTriangulation.isClosedEmbedding_coord`).
 * `OrderedTriangulation.stdSimplex ι`: Mathlib's standard simplex on a nonempty finite linearly
   ordered type `ι`, triangulated by the full complex on `ι`.
 * `OrderedTriangulation.IsPLMap`: piecewise-linear maps between triangulated spaces.
@@ -113,7 +117,7 @@ proof, the declarations of the same name in the namespace `TauCeti.PLStructure`:
 homeomorphism, the first taking its injectivity and image steps, and `IsPLMap.symm` is derived
 from the second.
 
-The standard simplex `stdSimplex`, `isTriangulable` and `PLHomeomorph` with its
+The standard simplex `stdSimplex`, `isTriangulable`, `coord` and `PLHomeomorph` with their
 API are not taken from Tau Ceti, nor are `isPLMap_const`, `isPLMap_of_mapDomain`,
 `isPLMap_of_realizationMap`, `e_symm_val_of_realizationMap`, `PLHomeomorph.ofVertexEquiv`, the
 circle and `isPLMap_of_locally`.
@@ -294,6 +298,54 @@ protected theorem t2Space (s : OrderedTriangulation M) : T2Space M :=
 theorem isTriangulable (s : OrderedTriangulation M) : TauCeti.IsTriangulable.{u} M :=
   (TauCeti.isTriangulable_iff M).mpr ⟨s.ι, s.K, ⟨s.e⟩⟩
 
+/-! ### Barycentric coordinates -/
+
+/-- The **barycentric coordinates** of the points of a space with an ordered triangulation `s`:
+the vector of weights, on the vertices of `s.K`, of the point of the realization that `s.e`
+sends to the given point. -/
+def coord (s : OrderedTriangulation M) : M → (s.ι → ℝ) :=
+  fun x => ((s.e.symm x).val : s.ι → ℝ)
+
+theorem coord_def (s : OrderedTriangulation M) :
+    s.coord = fun x => ((s.e.symm x).val : s.ι → ℝ) :=
+  (rfl)
+
+theorem coord_apply (s : OrderedTriangulation M) (x : M) :
+    s.coord x = ((s.e.symm x).val : s.ι → ℝ) :=
+  (rfl)
+
+/-- The barycentric coordinates of the image of a point of the realization under `s.e` are the
+weights of that point. -/
+@[simp]
+theorem coord_e_apply (s : OrderedTriangulation M) (y : Realization s.K) :
+    s.coord (s.e y) = (y.val : s.ι → ℝ) := by
+  rw [coord_apply, Homeomorph.symm_apply_apply]
+
+/-- Distinct points have distinct barycentric coordinates. -/
+theorem coord_injective (s : OrderedTriangulation M) : Function.Injective s.coord := by
+  rw [coord_def]
+  exact (injective_realization_coe s.K).comp s.e.symm.injective
+
+/-- The barycentric coordinates of the points of the space fill the polyhedron of the coordinate
+complex of `s.K`. -/
+@[simp]
+theorem range_coord (s : OrderedTriangulation M) : range s.coord = s.K.coordComplex.space := by
+  rw [space_coordComplex, coord_def]
+  exact s.e.symm.surjective.range_comp fun y : Realization s.K => (y.val : s.ι → ℝ)
+
+/-- The barycentric coordinates are a closed embedding of the space into the coordinate space:
+the realization of the finite complex `s.K` is embedded as a closed set by its coordinates. -/
+theorem isClosedEmbedding_coord (s : OrderedTriangulation M) :
+    Topology.IsClosedEmbedding s.coord := by
+  rw [coord_def]
+  exact (s.K.isClosedEmbedding_realization_coe (Set.toFinite _)).comp
+    s.e.symm.isClosedEmbedding
+
+/-- The barycentric coordinates are continuous. -/
+@[continuity, fun_prop]
+theorem continuous_coord (s : OrderedTriangulation M) : Continuous s.coord :=
+  s.isClosedEmbedding_coord.continuous
+
 /-! ### Piecewise-linear maps -/
 
 /-- A map `f : M → N` is **piecewise linear** for the ordered triangulations `s` of `M` and `t`
@@ -341,13 +393,11 @@ theorem IsPLMap.continuous {s : OrderedTriangulation M} {t : OrderedTriangulatio
     (h : s.IsPLMap t f) : Continuous f := by
   obtain ⟨F, hF, hFf⟩ := h
   -- Read `f` on the realizations; in coordinates it is the continuous map `F`.
-  have hcoord : Continuous fun y : Realization s.K => ((t.e.symm (f (s.e y))).val : t.ι → ℝ) :=
+  have hcoord : Continuous fun y : Realization s.K => t.coord (f (s.e y)) :=
     (hF.continuousOn.comp_continuous (continuous_realization_coe s.K)
-      fun y => mem_range_self y).congr hFf
-  -- Coordinates are a closed embedding of the realization of a finite complex.
-  have hg : Continuous fun y : Realization s.K => t.e.symm (f (s.e y)) :=
-    (t.K.isClosedEmbedding_realization_coe (Set.toFinite _)).continuous_iff.mpr hcoord
-  exact t.e.symm.comp_continuous_iff.mp (s.e.comp_continuous_iff'.mp hg)
+      fun y => mem_range_self y).congr fun y => (hFf y).trans (t.coord_apply _).symm
+  -- Barycentric coordinates are a closed embedding.
+  exact s.e.comp_continuous_iff'.mp (t.isClosedEmbedding_coord.continuous_iff.mpr hcoord)
 
 /-- **An injective piecewise-linear map, in barycentric coordinates.** If `f` is piecewise linear
 from `s` to `t` and injective, some map `F` of coordinate spaces, piecewise linear on the
@@ -368,7 +418,7 @@ theorem IsPLMap.exists_injOn_image_eq {s : OrderedTriangulation M} {t : OrderedT
     rintro _ ⟨y, rfl⟩ _ ⟨y', rfl⟩ h
     rw [hFf, hFf] at h
     obtain rfl : y = y' :=
-      s.e.injective (hinj (t.e.symm.injective (Subtype.ext (DFunLike.coe_injective h))))
+      s.e.injective (hinj (t.coord_injective (by rwa [coord_apply, coord_apply])))
     rfl
   · rw [← range_comp, ← s.e.surjective.range_comp]
     exact congrArg range (funext fun y => by simp [hFf])
@@ -414,8 +464,8 @@ theorem IsPLMap.symm {s : OrderedTriangulation M} {t : OrderedTriangulation N} {
   obtain ⟨G, hG, hGf⟩ := hf.exists_isPLOn_leftInverse f.injective
   have hrange : (range fun x => ((t.e.symm (f x)).val : t.ι → ℝ)) =
       range fun z : Realization t.K => (z.val : t.ι → ℝ) := by
-    rw [← (t.e.trans f.symm).surjective.range_comp]
-    exact congrArg range (funext fun z => by simp)
+    rw [← space_coordComplex, ← t.range_coord, ← f.surjective.range_comp t.coord]
+    exact congrArg range (funext fun x => (t.coord_apply (f x)).symm)
   refine ⟨G, hrange ▸ hG, fun z => ?_⟩
   have hz : (z.val : t.ι → ℝ) = (t.e.symm (f (f.symm (t.e z)))).val := by simp
   rw [hz, hGf]
