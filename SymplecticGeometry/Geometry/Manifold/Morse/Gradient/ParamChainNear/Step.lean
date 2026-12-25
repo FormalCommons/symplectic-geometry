@@ -322,8 +322,37 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
         (by simpa only [Fin.val_last, ite_true] using hcV (Fin.last k))
     have hvz : ‖v - z‖ < ε' := hUvz _ hτ' ((hτsmall _).trans (min_le_right _ _)) y hy v hv
       (by rw [hPv]; exact hexit.1)
-    -- TODO: read the entrance of the moved chain into box `k + 1` with `hs.exists_succDisc_eq`,
-    -- apply `hpu` to it, and build `c'` with `mem_pieceChains_snoc`.
+    -- The entrance point of the moved chain into box `k + 1`, read on the disc of the step.
+    obtain ⟨s', u', hs'Q, hentr, hu'box, hpr, hdisc⟩ := hs.exists_succDisc_eq
+      hprev.isGluingChart.isParamChart hprev.isGluingChart.hasChainExitGraphs hρ₂r.le hread hτ'
+      ⟨(hτ' _ (mem_univ _)).1, (hτsmall _).trans ((min_le_left _ _).trans (min_le_right _ _))⟩
+      hy (mem_closedBall_iff_norm.2 hvz.le) hPv
+    rw [hr'e, hρ₂e] at hu'box
+    rw [hT'e, chainEnd_succ] at hentr
+    have hsucc : ((⟨k, by omega⟩ : Fin n).succ : Fin (n + 1)) = ⟨k + 1, by omega⟩ := rfl
+    have hcast : ((⟨k, by omega⟩ : Fin n).castSucc : Fin (n + 1)) = ⟨k, by omega⟩ := rfl
+    rw [hsucc, hcast] at horb
+    have hlast : (Fin.castLE (by omega) (Fin.last k) : Fin (n + 1)) = ⟨k, by omega⟩ := rfl
+    -- The exit point of `c` from box `k` lies on the orbit of the point of `u` on the level of the
+    -- exit point of the broken chain from box `k`, and so does the entrance point of `c'`.
+    have hoI : f ((P (0, s, v₀)).2.2 ⟨k, by omega⟩).2 ∈ Icc (f q) (f p) :=
+      ⟨hb.le_exit_castSucc ⟨k, by omega⟩,
+        (hb.exit_castSucc_mem_Ioo ⟨k, by omega⟩).2.le.trans (hb.c_le ⟨k, by omega⟩)⟩
+    have hco := hcu.exit_mem_orbit (Fin.last k) (by simpa only [hlast] using hoI)
+    simp only [hlast] at hco
+    have hzo : (D.B (k + 1)).read (Γ' ((Chains.flowMove (negGradientFlow g hf) t c).2.1
+          (Fin.last k)) (m₁ ((Chains.flowMove (negGradientFlow g hf) t c).2.1, y)) s' u', u') ∈
+        (negGradientFlow g hf).orbit ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+          ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u
+          (f ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).1)) := by
+      rw [← hentr, (Flow.orbit_eq_iff _).2 horb]
+      rw [Chains.flowMove_snd_snd]
+      exact Flow.mem_orbit_of_mem_orbit _ _ (Flow.mem_orbit_of_mem_orbit _ _ hco)
+    obtain ⟨b, yb, hb0, hbδ, hbT, hybV, hybo, hb0S, hpc⟩ := hpu _
+      ⟨mem_closedBall_zero_iff.2 (mem_ball_zero_iff.1 hu'box.1).le,
+        mem_closedBall_zero_iff.2 ((mem_closedBall_zero_iff.1 hu'box.2).trans
+          (hρ₂e ▸ hr'e ▸ hρ₂r.le))⟩
+      (mem_closedBall_zero_iff.1 hu'box.2) (hentr ▸ hexit.2.2) hzo _ rfl
     sorry
 
 end BoxChainData
