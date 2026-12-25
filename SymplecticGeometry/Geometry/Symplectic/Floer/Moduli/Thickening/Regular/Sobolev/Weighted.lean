@@ -1191,8 +1191,7 @@ reads the values at the points of a splitting. On `sobolevDomain` this value doe
 the point chosen over `z`, since the values at the two points of each node of the punctured domain
 agree there. -/
 def sobolevPointEvalL :
-    SobolevProduct F 𝒜 p →L[ℝ]
-      ((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E) :=
+    SobolevProduct F 𝒜 p →L[ℝ] x.FiniteDirections :=
   ((ContinuousLinearMap.pi fun z : x.extraMarks ↦
       sobolevEvalL Φ 𝒜 κ p (z.val.val.out : Σ _ : x.domain.V, OnePoint ℂ)).prod
     ((ContinuousLinearMap.fst ℝ _ _).comp
