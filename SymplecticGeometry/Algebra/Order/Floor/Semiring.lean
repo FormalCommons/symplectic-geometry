@@ -25,9 +25,11 @@ which writes `(b - a) / h₀` as `N τ` with `0 < τ < 1`.
 
 In the same setting, for `h > 0`, a property that holds at `0`, and passes from `u ≥ 0` to
 `v + u` for each `v ∈ (0, h]` with `u + v ≤ t`, holds on all of `[0, t]`
-(`SymplecticGeometry.forall_mem_Icc_of_step`). The proof is an induction on `⌈u / h⌉₊`. A field
-is needed for an arbitrary `h`: in a non-archimedean ordered ring, steps of an infinitesimal
-length never reach `1`.
+(`SymplecticGeometry.forall_mem_Icc_of_step`). The proof is an induction on `⌈u / h⌉₊`, and all
+it uses of the ceiling is an `n : ℕ` with `u ≤ n h`: the order needs only to be archimedean. A
+floor on an ordered ring does not make it so, since steps of an infinitesimal length never reach
+`1` in a non-archimedean ring with a floor; in a field, the ceiling of `u / h` gives such an `n`
+(compare Mathlib's `FloorRing.archimedean`).
 -/
 
 public section
