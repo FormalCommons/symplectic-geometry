@@ -152,6 +152,7 @@ theorem chartOrientationSheafRestrictIso_trans {I J K : Finset A} (hIJ : I ⊆ J
 `V_I ∩ V_J`: the data over which `chartOrientationSheafRestrictIso` compares the pushforwards
 `ι_I_* 𝓛_I` and `ι_J_* 𝓛_J`. These index the conditions that cut the virtual orientation sheaf
 out of the pushforwards. -/
+@[ext]
 structure ChartOverlap where
   /-- The smaller set of indices `I`. -/
   fst : Finset A
@@ -198,9 +199,7 @@ limit of sheaves, it is a sheaf.
 
 Milestone: *Virtual orientation sheaf* (`2JTFD`, `TRYF2@1`): the sheaf; its isomorphisms with the
 chart orientation sheaves are not stated here. -/
--- exposed so that `virtualOrientationSheafπ` and `virtualOrientationSheafLift` can be defined
--- through Mathlib's `Multiequalizer.ι` and `Multiequalizer.lift`
-@[expose] noncomputable def virtualOrientationSheaf :
+noncomputable def virtualOrientationSheaf :
     TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of X) :=
   multiequalizer (𝒜.virtualOrientationMulticospanIndex k)
 
@@ -215,10 +214,11 @@ noncomputable def virtualOrientationSheafπ (I : Finset A) :
     𝒜.virtualOrientationSheaf k ⟶
       (Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
         (𝒜.chartOrientationSheaf k I) :=
-  Multiequalizer.ι (𝒜.virtualOrientationMulticospanIndex k) I
+  eqToHom (𝒜.virtualOrientationSheaf_def k) ≫
+    Multiequalizer.ι (𝒜.virtualOrientationMulticospanIndex k) I
 
 theorem virtualOrientationSheafπ_def (I : Finset A) :
-    𝒜.virtualOrientationSheafπ k I =
+    𝒜.virtualOrientationSheafπ k I = eqToHom (𝒜.virtualOrientationSheaf_def k) ≫
       Multiequalizer.ι (𝒜.virtualOrientationMulticospanIndex k) I :=
   (rfl)
 
@@ -233,15 +233,13 @@ theorem sheafRestrict_map_virtualOrientationSheafπ_comp_chartOrientationSheafRe
     U.sheafRestrict.map (𝒜.virtualOrientationSheafπ k I) ≫
         (𝒜.chartOrientationSheafRestrictIso k h U hUI hUJ).hom =
       U.sheafRestrict.map (𝒜.virtualOrientationSheafπ k J) := by
-  have hc := Multiequalizer.condition (𝒜.virtualOrientationMulticospanIndex k)
-    ⟨I, J, h, U, hUI, hUJ⟩
-  dsimp only [virtualOrientationMulticospanIndex] at hc
-  apply ((U.sheafRestrictPushforwardAdjunction _).homEquiv _ _).injective
-  rw [Adjunction.homEquiv_naturality_left,
-    ← Category.comp_id (U.sheafRestrict.map (𝒜.virtualOrientationSheafπ k J)),
-    Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_id, virtualOrientationSheafπ_def,
+  refine (((U.sheafRestrictPushforwardAdjunction _).homEquiv_naturality_left_square_iff _ _
+    (𝟙 _) _).1 ?_).trans (Category.id_comp _)
+  rw [Adjunction.homEquiv_id, Adjunction.unit_naturality, virtualOrientationSheafπ_def,
     virtualOrientationSheafπ_def]
-  exact hc
+  exact (Category.assoc _ _ _).trans <| (_ ≫= Multiequalizer.condition
+    (𝒜.virtualOrientationMulticospanIndex k) ⟨I, J, h, U, hUI, hUJ⟩).trans
+      (Category.assoc _ _ _).symm
 
 /-- **A compatible family defines a map to the virtual orientation sheaf.** Let `F` be a sheaf on
 `X` with maps `f I : F ⟶ ι_I_* 𝓛_I` such that, for `I ⊆ J` and every open `U ⊆ V_I ∩ V_J`, the
@@ -257,14 +255,14 @@ noncomputable def virtualOrientationSheafLift {F : TopCat.Sheaf (ModuleCat.{w} k
       U.sheafRestrict.map (f I) ≫ (𝒜.chartOrientationSheafRestrictIso k h U hUI hUJ).hom =
         U.sheafRestrict.map (f J)) :
     F ⟶ 𝒜.virtualOrientationSheaf k :=
-  Multiequalizer.lift _ _ f fun b ↦ by
-    have e : f b.fst ≫ (b.opens.sheafRestrictPushforwardAdjunction _).homEquiv _ _
-        (𝒜.chartOrientationSheafRestrictIso k b.fst_subset_snd b.opens
-          b.opens_subset_footprint_fst b.opens_subset_footprint_snd).hom =
-        f b.snd ≫ (b.opens.sheafRestrictPushforwardAdjunction _).unit.app _ := by
-      rw [← Adjunction.homEquiv_naturality_left, hf, Adjunction.homEquiv_unit]
-      exact Adjunction.unit_naturality _ _
-    exact e
+  Multiequalizer.lift (𝒜.virtualOrientationMulticospanIndex k) _ f (fun b ↦ by
+    have e := (b.opens.sheafRestrictPushforwardAdjunction _).homEquiv_naturality_left_square
+      (f b.fst) _ (𝟙 _) _
+      ((hf b.fst_subset_snd b.opens b.opens_subset_footprint_fst
+        b.opens_subset_footprint_snd).trans (Category.id_comp _).symm)
+    rw [Adjunction.homEquiv_id, Adjunction.unit_naturality] at e
+    exact e) ≫
+    eqToHom (𝒜.virtualOrientationSheaf_def k).symm
 
 @[reassoc (attr := simp)]
 theorem virtualOrientationSheafLift_π {F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of X)}
@@ -275,16 +273,25 @@ theorem virtualOrientationSheafLift_π {F : TopCat.Sheaf (ModuleCat.{w} k) (TopC
       (hUI : (U : Set X) ⊆ 𝒜.footprint I) (hUJ : (U : Set X) ⊆ 𝒜.footprint J),
       U.sheafRestrict.map (f I) ≫ (𝒜.chartOrientationSheafRestrictIso k h U hUI hUJ).hom =
         U.sheafRestrict.map (f J)) (I : Finset A) :
-    𝒜.virtualOrientationSheafLift k f hf ≫ 𝒜.virtualOrientationSheafπ k I = f I :=
-  Multiequalizer.lift_ι _ _ _ _ _
+    𝒜.virtualOrientationSheafLift k f hf ≫ 𝒜.virtualOrientationSheafπ k I = f I := by
+  rw [virtualOrientationSheafLift, virtualOrientationSheafπ_def]
+  -- `rw` cannot see through the type of `Multiequalizer.lift … f …`, whose components have the
+  -- pushforwards as targets only after unfolding `virtualOrientationMulticospanIndex`
+  refine (Category.assoc _ _ _).trans <| (_ ≫= eqToHom_trans_assoc _ _ _).trans <|
+    (_ ≫= (eqToHom_refl _ _ =≫ _)).trans <| (_ ≫= Category.id_comp _).trans ?_
+  exact Multiequalizer.lift_ι _ _ _ _ _
 
 /-- Two maps to the virtual orientation sheaf are equal when their components are. -/
 @[ext]
 theorem virtualOrientationSheaf_hom_ext {F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of X)}
     {f g : F ⟶ 𝒜.virtualOrientationSheaf k}
     (h : ∀ I, f ≫ 𝒜.virtualOrientationSheafπ k I = g ≫ 𝒜.virtualOrientationSheafπ k I) :
-    f = g :=
-  Multiequalizer.hom_ext _ _ _ h
+    f = g := by
+  refine (cancel_mono (eqToHom (𝒜.virtualOrientationSheaf_def k))).1 <|
+    Multiequalizer.hom_ext _ _ _ fun I ↦ ?_
+  have hI := h I
+  rw [virtualOrientationSheafπ_def] at hI
+  exact (Category.assoc _ _ _).trans <| hI.trans (Category.assoc _ _ _).symm
 
 end TauCeti.ImplicitAtlasWithBoundary
 
