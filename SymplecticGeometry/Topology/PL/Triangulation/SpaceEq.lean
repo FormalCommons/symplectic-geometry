@@ -77,10 +77,10 @@ def homeomorphOfSpaceEq (hL : L.faces.Finite) (h : L.space = s.K.coordComplex.sp
 /-- In the barycentric coordinates of `s`, the homeomorphism `homeomorphOfSpaceEq` is the
 comparison map of the realization of the vertex scheme of `L` into the coordinate space. -/
 @[simp]
-theorem coe_e_symm_homeomorphOfSpaceEq_apply (hL : L.faces.Finite)
+theorem coord_homeomorphOfSpaceEq_apply (hL : L.faces.Finite)
     (h : L.space = s.K.coordComplex.space) (y : Realization L.vertexScheme) :
-    ((s.e.symm (s.homeomorphOfSpaceEq hL h y)).val : s.ι → ℝ) = L.realizationToAmbient y := by
-  simp [homeomorphOfSpaceEq, Homeomorph.setCongr]
+    s.coord (s.homeomorphOfSpaceEq hL h y) = L.realizationToAmbient y := by
+  simp [coord_apply, homeomorphOfSpaceEq, Homeomorph.setCongr]
 
 /-- The ordered triangulation of `M` given by a finite geometric complex `L` in the coordinate
 space of `s` with the underlying space of the coordinate complex of `s.K`: the vertex scheme of
@@ -118,11 +118,9 @@ theorem isPLMap_id_ofSpaceEq (hL : L.faces.Finite) (h : L.space = s.K.coordCompl
       (Vertex.val : L.Vertex → s.ι → ℝ)).toContinuousLinearMap
   have key (y : Realization (Vertex.vertexScheme L)) :
       F (y.val : L.Vertex → ℝ) =
-        ((s.e.symm (s.homeomorphOfSpaceEq hL h
-          (Vertex.realizationHomeomorph L y))).val : s.ι → ℝ) := by
-    rw [coe_e_symm_homeomorphOfSpaceEq_apply, Vertex.realizationToAmbient_realizationHomeomorph,
-      Finsupp.linearCombination_apply,
-      Finsupp.sum_fintype _ _ (by simp)]
+        s.coord (s.homeomorphOfSpaceEq hL h (Vertex.realizationHomeomorph L y)) := by
+    rw [coord_homeomorphOfSpaceEq_apply, Vertex.realizationToAmbient_realizationHomeomorph,
+      Finsupp.linearCombination_apply, Finsupp.sum_fintype _ _ (by simp)]
     simp [F, Fintype.linearCombination_apply]
   -- The vertex type and complex of `s.ofSpaceEq L hL h` are `L.Vertex` and
   -- `Vertex.vertexScheme L` by definition, so `key` is the required identity.

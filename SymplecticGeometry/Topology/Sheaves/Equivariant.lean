@@ -878,6 +878,34 @@ end PushforwardIso
 
 end Invariants
 
+section InvariantsZero
+
+/-! The step below goes through germs, so it needs the coefficient ring in the universe of the
+sheaf, where the forgetful functor of `ModuleCat` preserves filtered colimits. -/
+
+variable {ρ} {k : Type u} [Ring k] {X : TopCat.{u}}
+variable {F : Y.Sheaf (ModuleCat.{u} k)} (e : EquivariantStructure ρ F) (p : Y ⟶ X)
+
+/-- An invariant section of `p_* F` over `U`, read as a section `d` of `F` over `p⁻¹ U`, is zero
+if it vanishes on an open `N` whose translates `ρ(g) N` cover `p⁻¹ U`. -/
+theorem eq_zero_of_mem_invariantSubmodule (hp : ∀ g y, p (ρ g y) = p y) {U : Opens X}
+    {d : F.obj.obj (op ((Opens.map p).obj U))} (hd : d ∈ e.invariantSubmodule p hp U)
+    {N : Opens Y} (hN : N ≤ (Opens.map p).obj U) (h0 : F.obj.map (homOfLE hN).op d = 0)
+    (hcov : ∀ z ∈ (Opens.map p).obj U, ∃ n ∈ N, ∃ g, ρ g n = z) : d = 0 := by
+  refine Presheaf.section_ext _ _ _ 0 fun z hz ↦ ?_
+  obtain ⟨n, hn, g, rfl⟩ := hcov z hz
+  let M : Opens Y := ⟨ρ g '' N, (ρ g).isOpenMap _ N.isOpen⟩
+  have hM : M ≤ (Opens.map p).obj U := by
+    rintro _ ⟨m, hm, rfl⟩
+    exact (Opens.mem_map.2 ((hp g m).symm ▸ hN hm : p (ρ g m) ∈ U))
+  have hMN : (Opens.map (actionHom ρ g)).obj M ≤ N := by
+    rintro m ⟨m', hm', h⟩
+    exact (ρ g).injective h ▸ hm'
+  rw [map_zero, ← Presheaf.germ_res_apply _ (homOfLE hM) _ ⟨n, hn, rfl⟩,
+    e.map_eq_zero_of_mem_invariantSubmodule p hp hd hN h0 hM g hMN, map_zero]
+
+end InvariantsZero
+
 section Pullback
 
 variable {ρ} {X : TopCat.{u}} {σ : G →* (X ≃ₜ X)}
