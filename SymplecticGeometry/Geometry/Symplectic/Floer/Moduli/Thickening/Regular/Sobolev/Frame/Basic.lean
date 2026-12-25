@@ -210,6 +210,10 @@ theorem toEquiv_add_one (s t : ℝ) : Φ.toEquiv (s, t + 1) = Φ.toEquiv (s, t) 
 theorem apply_toEquiv_symm_apply (z : ℝ × ℝ) (y : E) : Φ z ((Φ.toEquiv z).symm y) = y := by
   rw [← toEquiv_apply, ContinuousLinearEquiv.apply_symm_apply]
 
+/-- The inverse of the value of a frame at `z` is the inverse of the equivalence `Φ.toEquiv z`. -/
+theorem inverse_apply (z : ℝ × ℝ) (y : E) : (Φ z).inverse y = (Φ.toEquiv z).symm y := by
+  rw [← coe_toEquiv, ContinuousLinearMap.inverse_equiv, ContinuousLinearEquiv.coe_coe]
+
 /-- **A frame is symplectic near the ends**: for every `R` large enough, on `R ≤ |s|` it carries
 `Im ⟪·, ·⟫` to `ω`, as a symplectic frame along the map. -/
 theorem eventually_isSymplecticFrame : ∀ᶠ R in atTop,
