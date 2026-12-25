@@ -31,10 +31,10 @@ one-neck theorem
 The trees of the necks are found along nested subsequences, which
 `TauCeti.extraction_forall_mem_finset` turns into one, as in
 `SymplecticGeometry.Floer.BubbleLevelTree.exists_strictMono_forall_isRescalingTree`
-(`BubbleTreeHang.lean`), whose proof this one adapts. The construction asks for a tree `R j` with a
-leaf other than its root at every level `j` of `T`; at a level outside the range of `n`, whose
-neck holds the centre alone and has no tree of rescaled differences, any such tree does, since
-the construction reads only the trees of the levels in the range of `n`.
+(`BubbleTreeHang/Basic.lean`), whose proof this one adapts. The construction asks for a tree
+`R j` with a leaf other than its root at every level `j` of `T`; at a level outside the range of
+`n`, whose neck holds the centre alone and has no tree of rescaled differences, any such tree
+does, since the construction reads only the trees of the levels in the range of `n`.
 
 ## Main results
 
