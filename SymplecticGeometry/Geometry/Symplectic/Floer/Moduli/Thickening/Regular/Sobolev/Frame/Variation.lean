@@ -23,8 +23,10 @@ period one in `t`, and it tends to `0` as `|s| → ∞`.
 
 * `Floer.ThickenedTrajectory.Variation.contMDiff_cylinderVariation`: the variation of the map on
   a cylinder is smooth as a map into the tangent bundle of `M`.
-* `Floer.ThickenedTrajectory.CylinderFrame.contDiff_toEquiv_symm_cylinderVariation`: its
-  coordinates in a frame are smooth.
+* `Floer.ThickenedTrajectory.Variation.mk_cylinderVariation_eq_mk_cylinderMap`: the same map
+  with its base points written through `x.cylinderMap i`, as the lemmas on frames take it.
+* `Floer.ThickenedTrajectory.CylinderFrame.contDiff_toEquiv_symm_cylinderVariation`: the
+  coordinates of the variation in a frame are smooth.
 * `Floer.ThickenedTrajectory.CylinderFrame.toEquiv_symm_cylinderVariation_add_one`: they have
   period one in `t`.
 * `Floer.ThickenedTrajectory.CylinderFrame.tendsto_toEquiv_symm_cylinderVariation`: they tend
@@ -84,24 +86,26 @@ theorem Variation.contMDiff_cylinderVariation (v : x.Variation) (i : Fin (x.doma
   -- the base points of the variation field at `τ = 0` are those of `x.u`
   rwa [v.u_zero] at h
 
+/-- The variation of the map on a cylinder, as a map into the tangent bundle, has its base points
+at the map of the cylinder `x.cylinderMap i`, the form in which the lemmas on frames take a
+vector field along the cylinder. -/
+theorem Variation.mk_cylinderVariation_eq_mk_cylinderMap (v : x.Variation)
+    (i : Fin (x.domain.length + 1)) :
+    (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), v.cylinderVariation i z⟩ : TangentBundle I M)) =
+      fun z ↦ ⟨x.cylinderMap i z, v.cylinderVariation i z⟩ :=
+  funext fun z ↦ congrArg (fun y ↦ (⟨y, _⟩ : TangentBundle I M)) (x.cylinderMap_apply i z).symm
+
 namespace CylinderFrame
 
 variable {i : Fin (x.domain.length + 1)} {F : Type*} [NormedAddCommGroup F]
   [InnerProductSpace ℂ F] (Φ : x.CylinderFrame i F) (v : x.Variation)
-
-/-- The variation on a cylinder as a map into the tangent bundle, with its base points written
-as the map of the cylinder, as the lemmas on frames take it. -/
-private theorem cylinderVariation_eq_cylinderMap :
-    (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), v.cylinderVariation i z⟩ : TangentBundle I M)) =
-      fun z ↦ ⟨x.cylinderMap i z, v.cylinderVariation i z⟩ :=
-  funext fun z ↦ congrArg (fun y ↦ (⟨y, _⟩ : TangentBundle I M)) (x.cylinderMap_apply i z).symm
 
 /-- **A frame reads a variation smoothly**: the coordinates `(Φ z)⁻¹ (v.cylinderVariation i z)`
 of the variation of the map on the cylinder in a frame are smooth in `z`. -/
 theorem contDiff_toEquiv_symm_cylinderVariation :
     ContDiff ℝ (⊤ : ℕ∞) fun z ↦ (Φ.toEquiv z).symm (v.cylinderVariation i z) := by
   have hV := v.contMDiff_cylinderVariation i
-  rw [cylinderVariation_eq_cylinderMap] at hV
+  rw [v.mk_cylinderVariation_eq_mk_cylinderMap i] at hV
   exact Φ.contDiff_toEquiv_symm_apply le_rfl hV
 
 /-- **The reading of a variation in a frame has period one in `t`.** -/
@@ -118,7 +122,7 @@ theorem tendsto_toEquiv_symm_cylinderVariation :
     Tendsto (fun z ↦ (Φ.toEquiv z).symm (v.cylinderVariation i z))
       (comap (fun z : ℝ × ℝ ↦ |z.1|) atTop) (nhds 0) := by
   have hV := v.tendsto_cylinderVariation i
-  rw [cylinderVariation_eq_cylinderMap] at hV
+  rw [v.mk_cylinderVariation_eq_mk_cylinderMap i] at hV
   exact Φ.tendsto_toEquiv_symm_apply_zero hV
     fun z ↦ Φ.toEquiv_symm_cylinderVariation_add_one v z.1 z.2
 
