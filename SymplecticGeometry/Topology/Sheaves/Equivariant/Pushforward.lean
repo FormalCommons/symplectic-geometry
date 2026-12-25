@@ -227,6 +227,23 @@ theorem pushforwardAction_pushforward (hj : ∀ g y, j (σ g y) = ρ g (j y))
   -- both restrictions go between the same two opens
   exact congrArg (_ ≫ _ ≫ F.obj.map · ≫ _) (Subsingleton.elim _ _)
 
+/-- The identification `TopCat.Sheaf.pushforwardComp` of `(j ≫ p)_* F` with `p_* j_* F` takes the
+action of `g` on `(j ≫ p)_* F` to the action of `g` on `p_* j_* F` for the pushforward
+structure: `pushforwardAction_pushforward` as a commuting square of morphisms of sheaves. -/
+theorem homMk_pushforwardAction_comp_pushforwardComp_hom_app
+    (hj : ∀ g y, j (σ g y) = ρ g (j y)) (hp : ∀ g y, p (ρ g y) = p y) (g : G) :
+    ObjectProperty.homMk (e.pushforwardAction (j ≫ p)
+        (comp_apply_eq_of_semiconj_of_apply_eq (MonoidHom.id G) hj hp) g) ≫
+        (Sheaf.pushforwardComp _ j p).hom.app F =
+      (Sheaf.pushforwardComp _ j p).hom.app F ≫
+        ObjectProperty.homMk ((e.pushforward j hj).pushforwardAction p hp g) := by
+  ext1
+  rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
+    ObjectProperty.homMk_hom, ObjectProperty.homMk_hom, pushforwardAction_pushforward,
+    ← ObjectProperty.FullSubcategory.comp_hom_assoc, Iso.hom_inv_id_app,
+    ObjectProperty.FullSubcategory.id_hom]
+  exact (Category.id_comp _).symm
+
 /-- For a `G`-invariant map `p : Y ⟶ X`, the sheaf of invariant sections of `(j ≫ p)_* F` for `e`
 is that of `p_* j_* F` for the pushforward structure, through the identification
 `TopCat.Sheaf.pushforwardComp` of `(j ≫ p)_* F` with `p_* j_* F`, which intertwines the two
@@ -240,13 +257,8 @@ noncomputable def invariantPushforwardCompIso (hj : ∀ g y, j (σ g y) = ρ g (
       (comp_apply_eq_of_semiconj_of_apply_eq (MonoidHom.id G) hj hp))
     ((e.pushforward j hj).isLimitInvariantPushforwardCone p hp)
     (NatIso.ofComponents (fun _ ↦ (Sheaf.pushforwardComp _ j p).app F) fun g ↦ by
-      simp only [SingleObj.functor_map, pushforwardActionHom_apply_asHom, Iso.app_hom]
-      ext1
-      rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
-        ObjectProperty.homMk_hom, ObjectProperty.homMk_hom, pushforwardAction_pushforward,
-        ← ObjectProperty.FullSubcategory.comp_hom_assoc, Iso.hom_inv_id_app,
-        ObjectProperty.FullSubcategory.id_hom]
-      exact (Category.id_comp _).symm)
+      simpa only [SingleObj.functor_map, pushforwardActionHom_apply_asHom, Iso.app_hom] using
+        e.homMk_pushforwardAction_comp_pushforwardComp_hom_app j p hj hp g)
 
 theorem invariantPushforwardCompIso_def (hj : ∀ g y, j (σ g y) = ρ g (j y))
     (hp : ∀ g y, p (ρ g y) = p y) :
@@ -256,13 +268,8 @@ theorem invariantPushforwardCompIso_def (hj : ∀ g y, j (σ g y) = ρ g (j y))
           (comp_apply_eq_of_semiconj_of_apply_eq (MonoidHom.id G) hj hp))
         ((e.pushforward j hj).isLimitInvariantPushforwardCone p hp)
         (NatIso.ofComponents (fun _ ↦ (Sheaf.pushforwardComp _ j p).app F) fun g ↦ by
-          simp only [SingleObj.functor_map, pushforwardActionHom_apply_asHom, Iso.app_hom]
-          ext1
-          rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
-            ObjectProperty.homMk_hom, ObjectProperty.homMk_hom, pushforwardAction_pushforward,
-            ← ObjectProperty.FullSubcategory.comp_hom_assoc, Iso.hom_inv_id_app,
-            ObjectProperty.FullSubcategory.id_hom]
-          exact (Category.id_comp _).symm) :=
+          simpa only [SingleObj.functor_map, pushforwardActionHom_apply_asHom, Iso.app_hom] using
+            e.homMk_pushforwardAction_comp_pushforwardComp_hom_app j p hj hp g) :=
   (rfl)
 
 /-- The isomorphism `invariantPushforwardCompIso`, followed by the inclusion of the invariant
