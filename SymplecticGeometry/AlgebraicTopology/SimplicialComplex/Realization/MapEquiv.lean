@@ -8,7 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Relabel.Basic
 public import TauCeti.Topology.Homeomorph.Cast
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.MapEquiv
-import SymplecticGeometry.Topology.Homeomorph.SubtypeUniv
+import SymplecticGeometry.Topology.Homeomorph.Subtype.Univ
 
 /-!
 # Realizations of a complex relabelled along an equivalence of vertices

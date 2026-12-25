@@ -237,13 +237,14 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
       ∀ v ∈ closedBall (0 : (D.B 0).unstable) (D.r 0), P (τ, y, v) ∈ D.paramChains Γ I 1 := by
     intro I τ hI hτ y hy v hv
     obtain ⟨hpiece, h1, hw, -⟩ := hF _ hτ y hy v hv
-    refine D.mem_pieceChains_succ.2 ⟨D.mem_pieceChains_zero _, hI, ?_, ?_⟩
-    swap
-    · rw [chainEnd_zero]
-      exact (Flow.map_apply_map_neg _ _ _).symm
-    rw [hΓ, D.baseDisc_eq_of_negGradientFlow_eq_read (hrd y hy _ hw)
-      (by rw [Flow.map_apply_map_neg, h1])]
-    exact hpiece
+    -- `P (τ, y, v)` is the chain through box `0` along `baseDisc` whose entrance point is read
+    -- from `(y, w (τ 0, y, v))`.
+    have hPτ : P (τ, y, v) = (negGradientFlow g hf (-D.T 0) ((D.B 0).read (y, w (τ 0, y, v))),
+        fun _ ↦ τ 0, fun _ ↦ ((D.B 0).read (y, w (τ 0, y, v)), (F (τ 0, y, v)).2)) := by
+      rw [hP, ← h1]
+      exact Prod.ext rfl (Prod.ext (funext fun i ↦ by rw [Fin.eq_zero i]) rfl)
+    rw [hPτ]
+    exact D.mem_paramChains_one_of_eq_baseDisc hΓ (hrd y hy _ hw) hI (by rwa [← h1])
   -- The positive part of the cube goes onto `baseChains`.
   have himg : P '' ((univ.pi fun _ ↦ Ioc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r 0))) =
       D.baseChains Γ a S := by
