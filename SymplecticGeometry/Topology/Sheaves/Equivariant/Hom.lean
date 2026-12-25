@@ -71,7 +71,8 @@ functorial in `φ`.
   structure pulled back from a trivial one is trivial; and
   `EquivariantStructure.isHom_pullbackCompIsoOfEq_inv_app_pullback_trivial`, for a map `p`
   constant on the orbits and any map `r`, the identification `(p ≫ r)^* F'' ≅ p^* r^* F''` is
-  equivariant for the structures pulled back from the trivial ones.
+  equivariant for the structures pulled back from the trivial ones, and so is its inverse
+  (`EquivariantStructure.isHom_pullbackCompIsoOfEq_hom_app_pullback_trivial`).
 * `SymplecticGeometry.EquivariantStructure.IsHom.twist`,
   `SymplecticGeometry.EquivariantStructure.isHom_twist_sheafCompose_map_pre_app` and
   `SymplecticGeometry.EquivariantStructure.isHom_twist_sheafComposeIhomTensorIso_hom_app`: the
@@ -500,6 +501,19 @@ theorem isHom_pullbackCompIsoOfEq_inv_app_pullback_trivial :
     (apply_eq_one_apply p hp) fun _ _ ↦ by simp
   rwa [MonoidHom.id_comp, comap_id, comap_id,
     pullback_trivial r F'' (σ := 1) (ρ := 1) (fun _ ↦ rfl) (fun _ ↦ rfl)] at h
+
+/-- For a map `p : Y ⟶ Y'` with `p ∘ ρ g = p` for all `g` and any map `r : Y' ⟶ Y''`, the
+identification `p^* r^* F'' ≅ (p ≫ r)^* F''` of `TopCat.Sheaf.pullbackCompIsoOfEq` is equivariant
+for the structures pulled back from the trivial ones of `r^* F''` on `Y'` and of `F''` on
+`Y''`. -/
+theorem isHom_pullbackCompIsoOfEq_hom_app_pullback_trivial :
+    IsHom ((trivial (1 : G →* (Y' ≃ₜ Y')) ((Sheaf.pullback A r).obj F'') fun _ ↦ rfl).pullback p
+        (apply_eq_one_apply p hp))
+      ((trivial (1 : G →* (Y'' ≃ₜ Y'')) F'' fun _ ↦ rfl).pullback (p ≫ r)
+        (apply_eq_one_apply (p ≫ r) (TopCat.comp_apply_eq_of_apply_eq hp r)))
+      ((Sheaf.pullbackCompIsoOfEq A (f := p) (g := r) rfl).hom.app F'') :=
+  IsHom.inv (φ := ((Sheaf.pullbackCompIsoOfEq A (f := p) (g := r) rfl).app F'').symm)
+    (isHom_pullbackCompIsoOfEq_inv_app_pullback_trivial F'' r hp)
 
 end PullbackTrivial
 
