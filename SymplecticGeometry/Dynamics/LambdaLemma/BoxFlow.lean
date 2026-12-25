@@ -36,8 +36,8 @@ points of the box near its stable axis over a fixed time.
   nonzero, and do not increase the stable coordinate, from the box estimates.
 * `SymplecticGeometry.IsBoxFlow.apply_neg_mem_and_fst_eq_zero`,
   `SymplecticGeometry.IsBoxFlow.forall_apply_apply_neg_mem`: the backward orbit of a point of the
-  unstable axis in the box, its boundary included, stays in the box on that axis, and so does the
-  forward orbit from each of its points back to the starting point.
+  unstable axis in the box, its boundary included, stays in the box on that axis, and the forward
+  orbit from each of its points back to the starting point stays in the box.
 * `SymplecticGeometry.IsBoxFlow.apply_neg_mem_and_norm_snd_lt`: a short backward orbit from a
   nonzero point of the unstable axis in the box, its boundary included, stays in the box on that
   axis, with a strictly shorter unstable coordinate.
@@ -132,7 +132,8 @@ theorem apply_neg_mem_and_fst_eq_zero [CompleteSpace Eᵤ] (hΦ : IsBoxFlow Φ r
 /-- **The forward orbit back to a point of the unstable axis stays in the box.** Let `Φ` be a flow
 on the box of radius `r` (`SymplecticGeometry.IsBoxFlow`), let `q` be a point of the box on the
 unstable axis, its boundary included, and let `t ≥ 0`. Then the forward orbit of `Φ (-t) q` over
-`[0, t]` lies in the box; it ends at `q` (`SymplecticGeometry.IsBoxLocalFlow.apply_apply_neg`). -/
+`[0, t]` lies in the box. That it ends at `q` is
+`SymplecticGeometry.IsBoxLocalFlow.apply_apply_neg`. -/
 theorem forall_apply_apply_neg_mem [CompleteSpace Eᵤ] (hΦ : IsBoxFlow Φ r) {q : Eₛ × Eᵤ}
     (hq : q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) (hq0 : q.1 = 0) {t : ℝ}
     (ht : 0 ≤ t) :
