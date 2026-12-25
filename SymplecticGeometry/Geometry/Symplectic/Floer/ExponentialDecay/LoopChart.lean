@@ -54,7 +54,8 @@ that corrects the Hamiltonian `H_t ∘ κ t` when Floer's equation on `M` is rea
   of `F`, with `Y_t (y) = 0` where `d κ_t (y)` is not invertible (`ContinuousLinearMap.inverse`).
 * `SymplecticGeometry.Floer.loopChartForm I σ κ t y`: the one-form `ι_{Y_t (y)} σ` on `F`.
 * `SymplecticGeometry.Floer.loopChartHamiltonian I σ κ t y`: the correcting Hamiltonian
-  `K_t (y) = ∫₀¹ σ (Y_t (r y), y) dr`, the radial primitive of `ι_{Y_t} σ`.
+  `K_t (y) = ∫₀¹ σ (Y_t (r y), y) dr`, the radial primitive of `ι_{Y_t} σ`
+  (`SymplecticGeometry.Floer.loopChartHamiltonian_apply`).
 
 ## Main results
 
@@ -202,7 +203,8 @@ variable (I) in
 the radial primitive of the one-form `ι_{Y_t} σ = loopChartForm I σ κ t`, that is, its Poincaré
 homotopy operator with centre `0`, a zero-form, read as a function on `F` by evaluation on the
 empty family of vectors (Tau Ceti's `TauCeti.SeibergWitten.radialPhase`). So
-`K_t (y) = ∫₀¹ σ (Y_t (r y), y) dr`. Where `ι_{Y_t} σ` is closed and smooth
+`K_t (y) = ∫₀¹ σ (Y_t (r y), y) dr`
+(`SymplecticGeometry.Floer.loopChartHamiltonian_apply`). Where `ι_{Y_t} σ` is closed and smooth
 on an open set star-convex about `0`, `K_t` is a primitive of it there
 (`SymplecticGeometry.Floer.hasFDerivAt_loopChartHamiltonian`), and `K_t (0) = 0`. -/
 noncomputable def loopChartHamiltonian (σ : F [⋀^Fin 2]→L[ℝ] ℝ) (κ : ℝ × F → M) (t : ℝ)
@@ -213,6 +215,19 @@ variable (I) in
 theorem loopChartHamiltonian_def (σ : F [⋀^Fin 2]→L[ℝ] ℝ) (κ : ℝ × F → M) (t : ℝ) (y : F) :
     loopChartHamiltonian I σ κ t y = SeibergWitten.radialPhase 0 (loopChartForm I σ κ t) y :=
   (rfl)
+
+variable (I) in
+/-- The correcting Hamiltonian as an integral along the segment from `0` to `y`:
+`K_t (y) = ∫₀¹ σ (Y_t (r y), y) dr`. -/
+theorem loopChartHamiltonian_apply (σ : F [⋀^Fin 2]→L[ℝ] ℝ) (κ : ℝ × F → M) (t : ℝ) (y : F) :
+    loopChartHamiltonian I σ κ t y = ∫ r in (0 : ℝ)..1, σ ![loopChartField I κ t (r • y), y] := by
+  rw [loopChartHamiltonian_def, SeibergWitten.radialPhase_apply]
+  refine intervalIntegral.integral_congr fun r _ ↦ ?_
+  simp only [AffineMap.lineMap_apply, vsub_eq_sub, sub_zero, vadd_eq_add, add_zero,
+    loopChartForm_def, ContinuousAlternatingMap.curryLeft_apply_apply]
+  congr 1
+  ext i
+  fin_cases i <;> simp
 
 variable (I) in
 /-- The correcting Hamiltonian vanishes at the origin. -/
