@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Relabel.Basic
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Restriction
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.MapEquiv
@@ -24,10 +23,10 @@ For a subcomplex `P ≤ K` of an abstract simplicial complex, the inclusion of v
 simplicial map `PreAbstractSimplicialComplex.verticesInclusion` into `K`, and its realization is a
 homeomorphism onto the polyhedron of `P`, the subspace of the realization of `K` of the points
 whose barycentric coordinates are supported on a face of `P`
-(`PreAbstractSimplicialComplex.realizationHomeomorphPolyhedron`, from Tau Ceti's
-`PreAbstractSimplicialComplex.realizationRelabelingHomeomorph`). A simplicial map `f : K → K'`
-that sends `P` into a subcomplex `P'` of `K'` restricts to a simplicial map of these complexes on
-vertices, and its realization restricts to a map of polyhedra
+(`PreAbstractSimplicialComplex.realizationHomeomorphPolyhedron`, which is
+`AbstractSimplicialComplex.realizationHomeomorphPolyhedronMap` for the inclusion of vertices).
+A simplicial map `f : K → K'` that sends `P` into a subcomplex `P'` of `K'` restricts to a
+simplicial map of these complexes on vertices, and its realization restricts to a map of polyhedra
 (`PreAbstractSimplicialComplex.SimplicialMap.polyhedronMap`, in
 `SymplecticGeometry/AlgebraicTopology/SimplicialComplex/Realization/PolyhedronMap.lean`); the
 homeomorphisms carry the one to the other.
@@ -163,9 +162,9 @@ is homeomorphic to the subspace of the realization of `K` of the points whose ba
 coordinates are supported on a face of `P`. -/
 def realizationHomeomorphPolyhedron :
     Realization P.toComplexOnVertices ≃ₜ realizationPolyhedron K P :=
-  P.toComplexOnVertices.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph
-    (Function.Embedding.subtype _) (map_val_toComplexOnVertices P) rfl hP |>.trans
-    (Homeomorph.setCongr (realizationPolyhedron_def K P).symm)
+  (realizationHomeomorphPolyhedronMap P.toComplexOnVertices (Function.Embedding.subtype _)
+    ((map_val_toComplexOnVertices P).trans_le hP)).trans
+    (Homeomorph.setCongr (congrArg (realizationPolyhedron K) (map_val_toComplexOnVertices P)))
 
 /-- The barycentric coordinates of the image of `x` in the polyhedron of `P` are those of `x`,
 pushed forward along the inclusion of vertices. This is not a `simp` lemma: `simp` proves it from
@@ -175,8 +174,7 @@ theorem realizationHomeomorphPolyhedron_val (x : Realization P.toComplexOnVertic
     ((realizationHomeomorphPolyhedron hP x : Realization K) : ι →₀ ℝ) =
       Finsupp.mapDomain Subtype.val x.val := by
   rw [realizationHomeomorphPolyhedron, Homeomorph.trans_apply, Homeomorph.setCongr_apply]
-  exact P.toComplexOnVertices.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph_val _
-    (map_val_toComplexOnVertices P) rfl hP x
+  exact coe_realizationHomeomorphPolyhedronMap_apply_val _ x
 
 /-- The homeomorphism onto the polyhedron of `P` is the realization of the inclusion of
 vertices. -/
