@@ -47,6 +47,10 @@ the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
   and backward in time over `[0, 1]`, and
   `SymplecticGeometry.IsBoxLocalFlow.continuousOn_apply_neg`: at each point of the box,
   `s ↦ Φ (-s) q` is continuous on `[0, 1]`.
+* `SymplecticGeometry.IsBoxLocalFlow.mapsTo_closure`: a time-`t` map, `t ∈ [-1, 1]`, that maps a
+  subset of the box into a closed set maps its closure there too.
+* `SymplecticGeometry.IsBoxLocalFlow.forall_apply_neg_mem_of_forall_mem_ball`: a backward orbit
+  over `[0, v]`, `v ≤ 1`, that is in the open box at each time it is in the box stays in the box.
 * `SymplecticGeometry.IsBoxSemiflow.swap`: a semiflow on the box, conjugated by `Prod.swap`, is
   a semiflow on the box of `Eᵤ × Eₛ`.
 * `SymplecticGeometry.IsBoxSemiflow.forall_mem_Icc_of_step`: induction along the semiflow in
@@ -453,6 +457,45 @@ theorem continuousOn_apply_neg (hΦ : IsBoxLocalFlow Φ r) {q : Eₛ × Eᵤ}
     (hq : q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
     ContinuousOn (fun s ↦ Φ (-s) q) (Icc 0 1) :=
   hΦ.continuousOn_neg.comp (by fun_prop) fun _ hs ↦ mk_mem_prod hs hq
+
+/-- **The image of a closure under a time-`t` map of a flow on the box.** Let `Φ` be a flow on the
+box of radius `r` over the times `[-1, 1]` and `t ∈ [-1, 1]`. If `Φ t` maps a subset `A` of the
+box into a closed set `C`, it maps the closure of `A` into `C`, since `Φ t` is continuous on the
+box. -/
+theorem mapsTo_closure (hΦ : IsBoxLocalFlow Φ r) {t : ℝ} (ht : t ∈ Icc (-1 : ℝ) 1)
+    {A C : Set (Eₛ × Eᵤ)} (hA : A ⊆ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)
+    (hC : IsClosed C) (h : MapsTo (Φ t) A C) : MapsTo (Φ t) (closure A) C := by
+  have hsub : closure A ⊆ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
+    (isClosed_closedBall.prod isClosed_closedBall).closure_subset_iff.2 hA
+  have hcont : ContinuousOn (Φ t) (closure A) :=
+    hΦ.continuousOn.comp (by fun_prop) fun x hx ↦ mk_mem_prod ht (hsub hx)
+  simpa only [hC.closure_eq] using h.closure_of_continuousOn hcont
+
+/-- **A backward orbit that is in the open box whenever it is in the box stays in the box.** Let
+`Φ` be a flow on the box of radius `r` over the times `[-1, 1]`, `z` a point of the box and
+`v ≤ 1`. If, for every `s ∈ [0, v]`, `Φ (-s) z` lies in the open box `‖x‖ < r`, `‖y‖ < r` as soon
+as it lies in the closed box, then `Φ (-s) z` lies in the closed box for every `s ∈ [0, v]`. -/
+theorem forall_apply_neg_mem_of_forall_mem_ball (hΦ : IsBoxLocalFlow Φ r) {z : Eₛ × Eᵤ}
+    (hz : z ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) {v : ℝ} (hv : v ≤ 1)
+    (hopen : ∀ s ∈ Icc 0 v, Φ (-s) z ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r →
+      Φ (-s) z ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r) :
+    ∀ s ∈ Icc 0 v, Φ (-s) z ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
+  set K := closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r
+  have hv1 : Icc 0 v ⊆ Icc (0 : ℝ) 1 := Icc_subset_Icc le_rfl hv
+  have hcl : IsClosed ((fun s ↦ Φ (-s) z) ⁻¹' K ∩ Icc 0 v) := by
+    rw [inter_comm]
+    exact ((hΦ.continuousOn_apply_neg hz).mono hv1).preimage_isClosed_of_isClosed
+      isClosed_Icc (isClosed_closedBall.prod isClosed_closedBall)
+  intro s hs
+  refine mem_preimage.1 (hcl.Icc_subset_of_forall_mem_nhdsWithin
+    (by simpa [hΦ.map_zero z hz] using hz) (fun u ⟨huK, hu0, huv⟩ ↦ ?_) hs)
+  -- Near a time at which the orbit is in the box, it stays in the open box.
+  have hev := (hΦ.continuousOn_apply_neg hz u ⟨hu0, huv.le.trans hv⟩).preimage_mem_nhdsWithin
+    ((isOpen_ball.prod isOpen_ball).mem_nhds (hopen u ⟨hu0, huv.le⟩ huK))
+  rw [← nhdsWithin_Ioo_eq_nhdsGT huv]
+  filter_upwards [nhdsWithin_mono _ (Ioo_subset_Icc_self.trans (Icc_subset_Icc hu0 hv)) hev]
+    with w hw
+  exact ⟨ball_subset_closedBall hw.1, ball_subset_closedBall hw.2⟩
 
 /-- **Short orbit segments from a compact subset of the open box stay in the box, uniformly,
 under a flow on the box.** Let `Φ` be a flow on the box of radius `r` over the times `[-1, 1]`
