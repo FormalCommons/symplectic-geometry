@@ -1115,9 +1115,9 @@ theorem exists_forall_eq_zero_of_apply_eq
 
 /-- **The times of a move between two values of the chart vanish, for any times.** For a chart
 `P` of the induction through the first `k + 1` boxes, let `q` and `q'` be points of its cube
-`[0, a] ^ (k + 1) × S × closedBall 0 (r k)` and `t j` times with `t j = 0` for `j > k`. If `P q'`
-is the chain `P q` moved by these times, `(P q).flowMove φ t` (`BoxChainData.Chains.flowMove`,
-`φ` the negative gradient flow), then `t j = 0` for every `j ≥ 1`.
+`[0, a] ^ (k + 1) × S × closedBall 0 (r k)` and `t j` any times. If `P q'` is the chain `P q`
+moved by these times, `(P q).flowMove φ t` (`BoxChainData.Chains.flowMove`, `φ` the negative
+gradient flow), then `t j = 0` for every `j` with `1 ≤ j ≤ k`.
 
 No bound on the times and no condition on where the chains enter the boxes is needed: at the
 step through box `j`, the entrance points into box `j` of all values of the chart on its cube
@@ -1129,14 +1129,14 @@ theorem forall_eq_zero_of_apply_eq_flowMove
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) :
     ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
     ∀ q' ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
-    ∀ t : ℕ → ℝ, (∀ j, k < j → t j = 0) →
-      P q' = (P q).flowMove (negGradientFlow g hf) t → ∀ j, 0 < j → t j = 0 := by
+    ∀ t : ℕ → ℝ, P q' = (P q).flowMove (negGradientFlow g hf) t →
+      ∀ j, 0 < j → j ≤ k → t j = 0 := by
   induction ht with
-  | zero => exact fun _ _ _ _ _ htk _ j hj ↦ htk j hj
+  | zero => exact fun _ _ _ _ _ _ j hj hjk ↦ absurd hjk (Nat.not_le_of_lt hj)
   | @succ w ρ₀ r T Γ k a Y _ S G P X _ A m μ γ h T₀ W _ _ _ z pr H ρ₂ r' T' δ₁' τ₁ a' T₁ ε' G' Γ'
       h₁ P' ν N hprev _ _ hs _ _ _ _ ha'a _ _ _ _ _ _ _ _ hNP' hN ih =>
     simp only [Function.update_self]
-    intro q hq q' hq' t htk hPq
+    intro q hq q' hq' t hPq
     -- The slice coordinate of the entrance point into box `k + 1` of a value of `P'` is recorded
     -- by its member, and lies in `H`.
     have hslice : ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ ((S ×ˢ (closedBall 0 δ₁' ∩ H)) ×ˢ
@@ -1164,9 +1164,8 @@ theorem forall_eq_zero_of_apply_eq_flowMove
     have hq₁' : (Fin.init q'.1, q'.2.1.1, v') ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ
         (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)) :=
       ⟨fun j _ ↦ Icc_subset_Icc_right ha'a (hq'.1 j.castSucc trivial), hq'.2.1.1, hv'⟩
-    refine ih _ hq₁ _ hq₁' t (fun j hj ↦ ?_) ?_
-    · rcases (Nat.succ_le_of_lt hj).eq_or_lt with rfl | hj
-      exacts [htk1, htk j hj]
+    refine fun j hj hjk ↦ (Nat.lt_or_eq_of_le hjk).elim
+      (fun hjk ↦ ih _ hq₁ _ hq₁' t ?_ j hj (Nat.le_of_lt_succ hjk)) fun hjk ↦ hjk ▸ htk1
     have hτ := hs.isParamChart.snd_fst q (by rwa [r_updateBox_self])
     have hτ' := hs.isParamChart.snd_fst q' (by rwa [r_updateBox_self])
     refine Prod.ext ?_ (Prod.ext ?_ ?_)
@@ -1181,24 +1180,27 @@ theorem forall_eq_zero_of_apply_eq_flowMove
 
 /-- **Uniqueness of the partner, for any times.** For a chart `P` of the induction through the
 first `k + 1` boxes, let `q` and `q'` be points of its cube
-`[0, a] ^ (k + 1) × S × closedBall 0 (r k)` and `t j` times with `t 0 = 0` and `t j = 0` for
-`j > k`. If `P q'` is the chain `P q` moved by these times, `(P q).flowMove φ t`
+`[0, a] ^ (k + 1) × S × closedBall 0 (r k)` and `t j` times with `t 0 = 0` and `t (k + 1) = 0`.
+If `P q'` is the chain `P q` moved by these times, `(P q).flowMove φ t`
 (`BoxChainData.Chains.flowMove`, `φ` the negative gradient flow), then `q' = q`.
 
-There is no bound on the times and no condition on where the chains enter the boxes. So the
-partner that `BoxChainData.IsGluingTower.exists_eq_negGradientFlow_of_mem_paramChains` gives to
-a chain near the broken chain is one point of the cube. -/
+There is no bound on the times and no condition on where the chains enter the boxes, and the
+move does not read the times `t j` for `j > k + 1` (`BoxChainData.Chains.flowMove_congr`). So
+the partner that `BoxChainData.IsGluingTower.exists_eq_negGradientFlow_of_mem_paramChains` gives
+to a chain near the broken chain is one point of the cube. -/
 theorem eq_of_apply_eq_flowMove (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀)
     {q q' : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable}
     (hq : q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)))
     (hq' : q' ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)))
-    {t : ℕ → ℝ} (ht0 : t 0 = 0) (htk : ∀ j, k < j → t j = 0)
+    {t : ℕ → ℝ} (ht0 : t 0 = 0) (htk : t (k + 1) = 0)
     (hPq : P q' = (P q).flowMove (negGradientFlow g hf) t) : q' = q := by
-  have h0 : t = 0 := funext fun j ↦ by
-    rcases Nat.eq_zero_or_pos j with rfl | hj
+  have h0 : ∀ j ≤ k + 1, t j = (0 : ℕ → ℝ) j := fun j hj ↦ by
+    rcases Nat.eq_zero_or_pos j with rfl | hj0
     · exact ht0
-    · exact ht.forall_eq_zero_of_apply_eq_flowMove q hq q' hq' t htk hPq j hj
-  rw [h0, Chains.flowMove_zero] at hPq
+    rcases (Nat.lt_or_eq_of_le hj) with hj | rfl
+    · exact ht.forall_eq_zero_of_apply_eq_flowMove q hq q' hq' t hPq j hj0 (Nat.le_of_lt_succ hj)
+    · exact htk
+  rw [Chains.flowMove_congr _ h0, Chains.flowMove_zero] at hPq
   exact ht.isGluingChart.isParamChart.injOn hq' hq hPq
 
 end IsGluingTower
