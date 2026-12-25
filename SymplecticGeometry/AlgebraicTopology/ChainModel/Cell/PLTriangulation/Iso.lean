@@ -92,13 +92,6 @@ variable {M N P : Type u} [TopologicalSpace M] [TopologicalSpace N] [Topological
   {t₀ : OrderedTriangulation M} {t₁ : OrderedTriangulation N} {t₂ : OrderedTriangulation P}
   {stratum : M → I} {stratum' : N → J} {stratum'' : P → K}
 
-/-- If a piecewise-linear homeomorphism `φ` carries `stratum` to `stratum'` along `e`, then
-`φ.symm` carries `stratum'` to `stratum` along `e.symm`. -/
-theorem PLHomeomorph.stratum_symm_apply {φ : PLHomeomorph t₀ t₁} {e : I ≃o J}
-    (h : ∀ x, stratum' (φ x) = e (stratum x)) (y : N) :
-    stratum (φ.symm y) = e.symm (stratum' y) := by
-  rw [OrderIso.eq_symm_apply, ← h, PLHomeomorph.apply_symm_apply]
-
 namespace StratifiedPLTriangulation
 
 /-- The **transport of a stratified PL triangulation** `T` along a piecewise-linear homeomorphism
@@ -325,6 +318,7 @@ theorem toPLCellMapIso_idxIso (f : X ⟶ Y) : (T.toPLCellMapIso f).idxIso = f.id
 /-- The isomorphism of the triangulated cells completes the square with `f` and the isomorphisms
 `isoToPLCell` from `X` and `Y` to the cells triangulated by `T` and by its transport along `f`;
 since these are isomorphisms, the square determines it. -/
+@[reassoc]
 theorem isoToPLCell_comp_toPLCellMapIso (f : X ⟶ Y) :
     T.isoToPLCell ≫ T.toPLCellMapIso f = f ≫ (T.map f).isoToPLCell := by
   ext x

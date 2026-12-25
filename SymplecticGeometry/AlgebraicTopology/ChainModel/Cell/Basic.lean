@@ -691,9 +691,7 @@ instance instGroupoid : Groupoid.{u} PLCell.{u} where
   inv {X Y} f :=
     { toPLHomeomorph := f.toPLHomeomorph.symm
       idxIso := f.idxIso.symm
-      stratum_apply' y := by
-        rw [OrderIso.eq_symm_apply, ← f.stratum_apply']
-        exact congrArg Y.stratum (f.toPLHomeomorph.apply_symm_apply y) }
+      stratum_apply' := PLHomeomorph.stratum_symm_apply f.stratum_apply' }
   id_comp _ := Iso.toPLHomeomorph_injective (PLHomeomorph.refl_trans _)
   comp_id _ := Iso.toPLHomeomorph_injective (PLHomeomorph.trans_refl _)
   assoc _ _ _ := Iso.toPLHomeomorph_injective (PLHomeomorph.trans_assoc _ _ _)
