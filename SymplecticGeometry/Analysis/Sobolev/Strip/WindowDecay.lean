@@ -152,10 +152,10 @@ norm at most `(1 + L) e^{κ(z.1)} ‖jet ζ z‖`. -/
 theorem norm_jet_exp_smul_le {κ : ℝ → ℝ} {ζ : ℝ × ℝ → V} {z : ℝ × ℝ} {L : ℝ}
     (hκ : DifferentiableAt ℝ κ z.1) (hζ : DifferentiableAt ℝ ζ z) (hL : |deriv κ z.1| ≤ L) :
     ‖jet (fun w ↦ Real.exp (κ w.1) • ζ w) z‖ ≤ (1 + L) * (Real.exp (κ z.1) * ‖jet ζ z‖) := by
-  refine (norm_jet_smul_fst_le hκ.hasDerivAt.exp hζ).trans ?_
-  rw [abs_mul, abs_of_pos (Real.exp_pos _), ← mul_one_add, mul_comm (1 + L), mul_assoc,
-    mul_assoc, mul_comm (1 + |deriv κ z.1|)]
-  gcongr
+  calc _ ≤ _ := norm_jet_smul_fst_le hκ.hasDerivAt.exp hζ
+    _ = (1 + |deriv κ z.1|) * (Real.exp (κ z.1) * ‖jet ζ z‖) := by
+      rw [abs_mul, abs_of_pos (Real.exp_pos _)]; ring
+    _ ≤ _ := by gcongr
 
 /-- **Weighted `Lᵖ` integrability from exponentially decaying window bounds.** Let `ζ` be `C¹`
 on `ℝ × ℝ`, and `κ` be `C¹` with `|κ'| ≤ L` and `κ s ≤ δ |s| + c`, where `δ < μ`. If the `Lᵖ`
