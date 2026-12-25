@@ -123,7 +123,10 @@ theorem preimageRelativeOpenIso_def :
   (rfl)
 
 /-- `preimageRelativeOpenIso` sends a point to the same point of `Y`. -/
-@[simp]
+-- Not `@[simp]`: the type of `w` is a subtype of `↑(TopCat.of _)` whose predicate mentions
+-- `Opens ↑(TopCat.of _)`. `simp` reduces `(TopCat.of _).carrier` there in goals but not in
+-- the keys of this lemma, so it would never use it. These opens are opens of a `TopCat.of`
+-- object, so a statement without it there would need `no_index` over the whole left side.
 theorem coe_preimageRelativeOpenIso_hom_apply
     (w : TopCat.of ((Opens.map (U.ofHomRestrictPreimage q)).obj (relativeOpen h))) :
     ((preimageRelativeOpenIso q h).hom w : Y) = (w.val : Y) := by
@@ -131,7 +134,8 @@ theorem coe_preimageRelativeOpenIso_hom_apply
   exact congrArg Subtype.val (relativeOpenIso_hom_apply ((Opens.map q).monotone h) w)
 
 /-- The inverse of `preimageRelativeOpenIso` sends a point to the same point of `Y`. -/
-@[simp]
+-- Not `@[simp]`, for the reason given at `coe_preimageRelativeOpenIso_hom_apply`: the image
+-- of `w` lies in such a subtype.
 theorem coe_coe_preimageRelativeOpenIso_inv_apply (w : TopCat.of ((Opens.map q).obj U')) :
     (((preimageRelativeOpenIso q h).inv w).val : Y) = w := by
   rw [preimageRelativeOpenIso_def]
