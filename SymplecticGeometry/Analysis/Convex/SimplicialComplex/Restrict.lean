@@ -9,8 +9,11 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 public import TauCeti.Analysis.Convex.SimplicialComplex.Map
 public import TauCeti.Analysis.Convex.SimplicialComplex.Restrict
 public import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision
+import SymplecticGeometry.Analysis.Convex.Intrinsic
 import SymplecticGeometry.Analysis.Convex.OpenSimplex
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
+import TauCeti.Analysis.Convex.Polyhedron.Simplex
+import TauCeti.Analysis.Convex.SimplicialComplex.Arrangement
 import TauCeti.Analysis.Convex.SimplicialComplex.Basic
 import TauCeti.Analysis.Convex.SimplicialComplex.Carrier
 import TauCeti.Analysis.Convex.SimplicialComplex.Relative
@@ -44,6 +47,24 @@ Mathlib and Tau Ceti do not state.
 * `Geometry.SimplicialComplex.IsSubdivision.convexHull_subset_of_forall`: if every closed simplex
   of a subdivision `L` of `K` that lies in `X` lies in `Y`, then so does every closed simplex
   of `K`.
+* `Geometry.SimplicialComplex.isSubdivision_restrictConvexHull_space`: if every simplex of `L`
+  lies in each closed simplex of `M` that its open simplex meets, and `|M| ⊆ |L|`, then the
+  simplices of `L` lying in `|M|` subdivide `M`.
+* `Geometry.SimplicialComplex.exists_isSubdivision_convexHull_subset_of_space_subset`: a finite
+  complex `K` has a finite subdivision with that property for any finite complex `M` with
+  `|M| ⊆ |K|`. It applies Tau Ceti's
+  `Geometry.SimplicialComplex.exists_isSubdivision_convexHull_subset_of_inter_nonempty` to the
+  closed simplices of `M`. This cut, and the proof that the simplices lying in `|M|` subdivide
+  `M`, follow the first steps of the proof of Tau Ceti's
+  `Geometry.SimplicialComplex.exists_space_eq_union`, which does them inline.
+* `Geometry.SimplicialComplex.space_restrictConvexHull_of_isClosed`: for such `L` and `M`, a
+  subcomplex `A ≤ M` and a closed set `Q` containing `|L| \ |M|` and `|A|` and meeting `|M|`
+  only in `|A|`, the simplices of `L` lying in `Q` triangulate `|L| ∩ Q`.
+
+## References
+
+* [C. P. Rourke, B. J. Sanderson,
+  *Introduction to Piecewise-Linear Topology*][RourkeSanderson1972], Chapter 2
 -/
 
 public section
@@ -163,6 +184,71 @@ theorem IsSubdivision.convexHull_subset_of_forall {L : SimplicialComplex ℝ E}
   obtain ⟨t, ht, hxt⟩ := mem_space_iff.1 hx
   obtain ⟨htL, hts⟩ := mem_restrict_faces.1 ht
   exact hXY t htL ((convexHull_min hts (convex_convexHull ℝ _)).trans hsX) hxt
+
+
+/-- Let every simplex of `L` whose open simplex meets a closed simplex of `M` lie in that closed
+simplex, and let `|M| ⊆ |L|`. Then the simplices of `L` lying in `|M|` subdivide `M`. -/
+theorem isSubdivision_restrictConvexHull_space {L M : SimplicialComplex ℝ E}
+    (hLM : ∀ s ∈ L.faces, ∀ u ∈ M.faces,
+      (intrinsicInterior ℝ (convexHull ℝ (s : Set E)) ∩ convexHull ℝ (u : Set E)).Nonempty →
+        convexHull ℝ (s : Set E) ⊆ convexHull ℝ (u : Set E))
+    (hML : M.space ⊆ L.space) : (L.restrictConvexHull M.space).IsSubdivision M := by
+  refine ⟨by rw [space_restrictConvexHull_space hLM, inter_eq_right.2 hML], fun s hs => ?_⟩
+  obtain ⟨hsL, hsM⟩ := mem_restrictConvexHull_faces.1 hs
+  have hx := L.centroid_mem_intrinsicInterior_convexHull hsL
+  obtain ⟨u, hu, hxu⟩ := mem_space_iff.1 (hsM (intrinsicInterior_subset hx))
+  exact ⟨u, hu, hLM s hsL u hu ⟨_, hx, hxu⟩⟩
+
+/-- **The closure of the complement of a subcomplex.** Let every simplex of `L` whose open
+simplex meets a closed simplex of `M` lie in that closed simplex, let `A ≤ M`, and let `Q` be a
+closed set that contains `|L| \ |M|` and `|A|` and meets `|M|` only in `|A|`. Then the simplices
+of `L` lying in `Q` triangulate `|L| ∩ Q`. -/
+theorem space_restrictConvexHull_of_isClosed {L M : SimplicialComplex ℝ E} {Q : Set E}
+    (hLM : ∀ s ∈ L.faces, ∀ u ∈ M.faces,
+      (intrinsicInterior ℝ (convexHull ℝ (s : Set E)) ∩ convexHull ℝ (u : Set E)).Nonempty →
+        convexHull ℝ (s : Set E) ⊆ convexHull ℝ (u : Set E))
+    (hAM : A ≤ M) (hQ : IsClosed Q) (hLMQ : L.space \ M.space ⊆ Q) (hAQ : A.space ⊆ Q)
+    (hQMA : Q ∩ M.space ⊆ A.space) :
+    (L.restrictConvexHull Q).space = L.space ∩ Q := by
+  refine space_restrictConvexHull fun s hs ⟨x, hxs, hxQ⟩ => ?_
+  by_cases hM : (intrinsicInterior ℝ (convexHull ℝ (s : Set E)) ∩ M.space).Nonempty
+  · -- the open simplex meets `|M|`, so the simplex lies in a simplex of `M`, which contains `x`;
+    -- as `x ∈ Q ∩ |M| ⊆ |A|`, the simplex lies in a simplex of `A`
+    obtain ⟨y, hys, hyM⟩ := hM
+    obtain ⟨u, hu, hyu⟩ := mem_space_iff.1 hyM
+    have hxM := convexHull_subset_space hu (hLM s hs u hu ⟨y, hys, hyu⟩
+      (intrinsicInterior_subset hxs))
+    obtain ⟨v, hv, hxv⟩ := mem_space_iff.1 (hQMA ⟨hxQ, hxM⟩)
+    exact (hLM s hs v (hAM hv) ⟨x, hxs, hxv⟩).trans ((convexHull_subset_space hv).trans hAQ)
+  · -- otherwise the open simplex lies in `|L| \ |M| ⊆ Q`, and so does its closure
+    have hsub : intrinsicInterior ℝ (convexHull ℝ (s : Set E)) ⊆ Q := fun z hz =>
+      hLMQ ⟨convexHull_subset_space hs (intrinsicInterior_subset hz), fun hzM => hM ⟨z, hz, hzM⟩⟩
+    have hcl := closure_minimal hsub hQ
+    rwa [(convex_convexHull ℝ _).closure_intrinsicInterior_eq_closure_of_nonempty_intrinsicInterior
+      ⟨_, L.centroid_mem_intrinsicInterior_convexHull hs⟩,
+      (s.finite_toSet.isClosed_convexHull ℝ).closure_eq] at hcl
+
+/-- **Subdividing a finite complex along a subcomplex of its space.** For finite complexes `K`
+and `M` with `|M| ⊆ |K|`, there is a finite subdivision `L` of `K` each of whose simplices lies in
+every closed simplex of `M` that its open simplex meets; the simplices of `L` lying in `|M|` then
+subdivide `M`. -/
+theorem exists_isSubdivision_convexHull_subset_of_space_subset [FiniteDimensional ℝ E]
+    {K M : SimplicialComplex ℝ E} (hK : K.faces.Finite) (hM : M.faces.Finite)
+    (hMK : M.space ⊆ K.space) :
+    ∃ L : SimplicialComplex ℝ E, L.IsSubdivision K ∧ L.faces.Finite ∧
+      (∀ s ∈ L.faces, ∀ u ∈ M.faces,
+        (intrinsicInterior ℝ (convexHull ℝ (s : Set E)) ∩ convexHull ℝ (u : Set E)).Nonempty →
+          convexHull ℝ (s : Set E) ⊆ convexHull ℝ (u : Set E)) ∧
+      (L.restrictConvexHull M.space).IsSubdivision M := by
+  have := hM.to_subtype
+  obtain ⟨L, hLK, hLf, hL⟩ := exists_isSubdivision_convexHull_subset_of_inter_nonempty hK
+    (C := fun u : M.faces => convexHull ℝ ((u : Finset E) : Set E))
+    fun u => (M.indep u.property).isConvexPolyhedron_convexHull
+  have hLM : ∀ s ∈ L.faces, ∀ u ∈ M.faces,
+      (intrinsicInterior ℝ (convexHull ℝ (s : Set E)) ∩ convexHull ℝ (u : Set E)).Nonempty →
+        convexHull ℝ (s : Set E) ⊆ convexHull ℝ (u : Set E) :=
+    fun s hs u hu => hL s hs ⟨u, hu⟩
+  exact ⟨L, hLK, hLf, hLM, isSubdivision_restrictConvexHull_space hLM (hLK.space_eq ▸ hMK)⟩
 
 end Real
 

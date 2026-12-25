@@ -528,10 +528,8 @@ theorem exists_forall_flow_mem_and_flow_eq_of_norm_le [NormedSpace ℝ Eᵤ]
   have hy' : ((0 : Eₛ), y) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
     ⟨by simp [(norm_nonneg _).trans hy], mem_closedBall_zero_iff.2 hy⟩
   -- The forward orbit of `Φ (-t) (0, y)` over `[0, t]` is its backward orbit, read in reverse.
-  obtain ⟨hseg, hback, -⟩ := forall_flow_mem_and_flow_neg_flow_eq_of_forall_flow_mem
-    (hΦ.map_zero _ hy') (fun a b ↦ hΦ.map_add a b _ hy') (neg_nonpos.2 ht)
-    fun u hu ↦ by simpa using (hb (-u) (by linarith [hu.2])).1
-  rw [neg_neg] at hseg hback
+  obtain ⟨hseg, hback⟩ :=
+    hΦ.forall_apply_apply_neg_mem_and_apply_apply_neg hy' ht fun u hu ↦ (hb u hu.1).1
   exact ⟨_, hw, hp ▸ hseg, hp ▸ hback⟩
 
 /-- **A periodic orbit in the box is the fixed point.** Let `Φ` be a semiflow on the box

@@ -13,7 +13,9 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Trivialization
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Deriv.Basic
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 import SymplecticGeometry.LinearAlgebra.Pi
+import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 
 /-!
 # The derivative of the mark terms on a cylinder along a variation
@@ -44,6 +46,14 @@ cylinders of `Sobolev/SphereMarkDeriv.lean`.
 
 ## Main results
 
+* `Floer.ThickenedTrajectory.contMDiff_cylinderMarkL_tangentBundle`: for fixed `P`, the vector
+  `cylinderMarkL w i z P` at the point `x.u (cylinderPoint i z)` is smooth in `z` as a map into
+  the tangent bundle of `M`. Each reading of a mark term on a fixed vector is smooth jointly in
+  `z` and the target point
+  (`Floer.ThickenedTrajectory.contMDiff_uncurry_segmentCylinderTerm_markTermIn_tangentBundle`),
+  the structures along the flow line form a smooth family of endomorphisms
+  (`Floer.JHSimplex.contMDiff_toEndomorphism_J_flowLine`), and the target point is the smooth map
+  of the cylinder (`Floer.PreTrajectory.contMDiff_cylinderMap`).
 * `Floer.ThickenedTrajectory.eventually_cylinderMarkL_eq_zero_atTop`,
   `Floer.ThickenedTrajectory.eventually_cylinderMarkL_eq_zero_atBot`: `cylinderMarkL w i (s, t)`
   is the zero map for `s` large and for `s` small enough, for every `t`. The points `∞` and `0` of
@@ -182,6 +192,32 @@ theorem cylinderMarkL_apply (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
   -- does not identify, so the coercion is removed by unification in `trans`.
   exact (congrFun (LinearMap.coe_toContinuousLinearMap' _) P).trans
     (x.cylinderMarkLinearMap_apply w i z P)
+
+variable (x) in
+/-- **The mark terms on a cylinder are smooth along the cylinder.** For fixed `P = (vs, ċ)`, the
+map that sends coordinates `z` on the cylinder `i` to the vector `x.cylinderMarkL w i z P` at the
+point `x.u (cylinderPoint i z)` is smooth from `ℝ × ℝ` to the tangent bundle of `M`; in
+particular it is continuous. -/
+theorem contMDiff_cylinderMarkL_tangentBundle (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
+    (i : Fin (x.domain.length + 1))
+    (P : (x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) :
+    ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞) fun z : ℝ × ℝ ↦
+      (⟨x.u (x.domain.cylinderPoint i z), x.cylinderMarkL w i z P⟩ : TangentBundle I M) := by
+  -- The sum over the data of the readings of the mark terms on a fixed vector, jointly in the
+  -- point of the cylinder and the target point.
+  have hT (v : ℝ × ℝ) : ContMDiff (𝓘(ℝ, ℝ × ℝ).prod I) I.tangent (⊤ : ℕ∞)
+      fun q : (ℝ × ℝ) × M ↦
+        (⟨q.2, (∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
+          (x.markTermIn w α (x.e α) z' q.2 (x.markVelocity α P)).toLinearMap) i q.1) v⟩ :
+            TangentBundle I M) := by
+    simp only [LinearMap.sum_apply]
+    exact ContMDiff.sum_sectionAlong Finset.univ _ contMDiff_snd fun α _ ↦
+      x.contMDiff_uncurry_segmentCylinderTerm_markTermIn_tangentBundle w α (x.e α)
+        (x.markVelocity α P) i v
+  refine (((hT (1, 0)).add_sectionAlong
+    ((σ.contMDiff_toEndomorphism_J_flowLine (x.flowLine i)).clm_bundle_apply (hT (0, 1)))).comp
+      (contMDiff_id.prodMk (x.contMDiff_cylinderMap i))).congr fun z ↦ ?_
+  simp only [Function.comp_apply, id_eq, PreTrajectory.cylinderMap_apply, cylinderMarkL_apply]
 
 variable (x) in
 /-- **The mark terms on a cylinder vanish along a filter of coordinates converging to a node or a
