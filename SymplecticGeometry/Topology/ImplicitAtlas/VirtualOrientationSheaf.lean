@@ -97,9 +97,10 @@ even for the isomorphisms over the footprints; they are needed only for the iden
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definitions
-  4.1.1–4.1.3 (the implicit atlas, its charts and the slices) and Definition A.6.2 (the
-  orientation sheaf).
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definitions 3.2.1
+  (implicit atlases with boundary) and 4.1.3 (the virtual orientation sheaf; Pardon asks the atlas
+  to be locally orientable, which the gluing here does not assume), and Definition A.6.2 (the
+  orientation sheaf of a manifold).
 -/
 
 public section

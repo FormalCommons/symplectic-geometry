@@ -45,8 +45,10 @@ form `CategoryTheory.Sheaf.sheafCompose_map_pre_app_comp_sheafComposeIhomTensorI
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 4.1.3
-  and Section A.6 (orientation lines and their splittings).
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definitions 4.1.1 (the
+  orientation line of a real vector space) and 4.1.3 (the virtual orientation sheaf, whose
+  compatibility with the footprint maps relates the twists by the orientation lines of `E_I`, `E_J`
+  and `E_K`), and Section A.6.
 -/
 
 public section

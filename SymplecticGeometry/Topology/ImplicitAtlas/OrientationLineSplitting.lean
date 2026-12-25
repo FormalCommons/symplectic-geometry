@@ -75,8 +75,10 @@ whose exponents agree once `dim E_J = dim E_I + dim E_(J∖I)` and
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Section 4.1
-  (orientation lines) and Definition 4.1.3.
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definitions 4.1.1 (the
+  orientation line of a real vector space) and 4.1.3 (the virtual orientation sheaf, whose
+  compatibility with the footprint maps `ψ_IJ` relates the twists by the orientation lines of `E_I`
+  and `E_J`).
 -/
 
 public section

@@ -68,7 +68,10 @@ and the charts on `C₁` through Tau Ceti's `TauCeti.IsSliceChart.subtypeChart`.
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 4.1.3.
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 4.1.3 (the
+  virtual orientation sheaf, whose compatibility with the footprint maps `ψ_IJ` of an implicit atlas
+  involves the zero set of `s_(J∖I)` in `X_J^reg`, a slice, and, for `ψ_IJ ψ_JK = ψ_IK`, a slice of
+  a slice).
 -/
 
 public section

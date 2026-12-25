@@ -37,10 +37,11 @@ follow it in `SymplecticGeometry.Topology.ImplicitAtlas.NormalCoordinate`):
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034,
-  Definitions 3.1.1 and 3.2.1 (the implicit atlas, without and with boundary, its footprint maps
-  and their cocycle condition), and Definitions 4.1.1–4.1.3 (the orientation sheaf, whose
-  composition law these maps serve).
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definitions 3.1.1 and
+  3.2.1 (the implicit atlas, without and with boundary, its footprint maps and their cocycle
+  condition), and Definition 4.1.3 (the compatibility of the isomorphisms of the virtual orientation
+  sheaf with the footprint maps `ψ_IJ`; these maps serve its consistency with `ψ_IJ ψ_JK = ψ_IK` for
+  `I ⊆ J ⊆ K`).
 -/
 
 public section

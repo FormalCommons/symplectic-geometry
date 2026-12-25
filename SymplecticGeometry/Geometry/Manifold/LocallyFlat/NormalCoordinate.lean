@@ -89,7 +89,9 @@ locus of `X_J`; this file does not prove that, and gives the example above.
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 4.1.3.
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 4.1.3 (the
+  virtual orientation sheaf, whose compatibility with the footprint maps `ψ_IJ` of an implicit atlas
+  involves the zero set of `s_(J∖I)` in `X_J^reg`, a slice of the kind cut out here).
 -/
 
 public section

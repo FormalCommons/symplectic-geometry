@@ -47,8 +47,12 @@ the integral local homology of `T` at a fixed point with that of `φ_C`.
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 4.1.3
-  (the slices) and Definition A.6.2 (the orientation sheaf).
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 4.1.3 (the
+  compatibility of the isomorphisms of the virtual orientation sheaf with the footprint maps `ψ_IJ`,
+  which needs a comparison of the orientation sheaf of the zero set of `s_(J∖I)` in `X_J^reg`, a
+  slice, with that of `X_J^reg` twisted by the orientation line of `E_(J∖I)`, here for a general
+  slice, and the equivariance of those isomorphisms) and Definition A.6.2 (the orientation sheaf of
+  a manifold).
 -/
 
 public section
