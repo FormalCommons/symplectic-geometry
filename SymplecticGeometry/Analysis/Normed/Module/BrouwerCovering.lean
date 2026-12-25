@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 import TauCeti.AlgebraicTopology.Singular.BrouwerFixedPoint
+import TauCeti.Topology.Compactness.Compact
 
 /-!
 # Maps close to an injective map cover a ball
@@ -48,17 +49,15 @@ theorem ContinuousOn.exists_mem_eq_of_norm_sub_le {F G : X → V} {W : Set X} (h
     (hball : closedBall c r ⊆ F '' W) (hε : 0 ≤ ε) (hFG : ∀ x ∈ W, ‖G x - F x‖ ≤ ε) {y : V}
     (hy : ‖y - c‖ + ε ≤ r) :
     ∃ x ∈ W, G x = y ∧ ‖F x - c‖ ≤ ‖y - c‖ + ε := by
-  have : CompactSpace W := isCompact_iff_compactSpace.1 hW
   -- `F` restricted to `W` is a closed embedding, hence a homeomorphism onto its range.
-  have hemb : IsClosedEmbedding fun x : W ↦ F x :=
-    (hF.comp_continuous continuous_subtypeVal Subtype.property).isClosedEmbedding
-      fun x x' h ↦ Subtype.ext (hFi x.property x'.property h)
-  let ψ : range (fun x : W ↦ F x) ≃ₜ W := hemb.isEmbedding.toHomeomorph.symm
-  have hψ : ∀ v, F (ψ v) = v := fun v ↦
-    congrArg Subtype.val (hemb.isEmbedding.toHomeomorph.apply_symm_apply v)
-  have hsub : closedBall c r ⊆ range (fun x : W ↦ F x) := fun v hv ↦ by
+  have hemb := hW.isClosedEmbedding_domRestrict hF hFi
+  let ψ : range (W.domRestrict F) ≃ₜ W := hemb.isEmbedding.toHomeomorph.symm
+  have hψ : ∀ v, F (ψ v) = v := fun v ↦ by
+    rw [← domRestrict_apply F W]
+    exact congrArg Subtype.val (hemb.isEmbedding.toHomeomorph.apply_symm_apply v)
+  have hsub : closedBall c r ⊆ range (W.domRestrict F) := fun v hv ↦ by
     obtain ⟨x, hx, rfl⟩ := hball hv
-    exact ⟨⟨x, hx⟩, rfl⟩
+    exact ⟨⟨x, hx⟩, domRestrict_apply F W ⟨x, hx⟩⟩
   -- The inverse of `F` on the ball.
   let ι : closedBall c r → W := fun v ↦ ψ ⟨v, hsub v.property⟩
   have hι : Continuous ι := ψ.continuous.comp (continuous_subtypeVal.subtype_mk _)
@@ -79,6 +78,7 @@ theorem ContinuousOn.exists_mem_eq_of_norm_sub_le {F G : X → V} {W : Set X} (h
   have hGy : G (ι v) = y := by linear_combination (norm := abel) -hfix
   refine ⟨ι v, (ι v).property, hGy, ?_⟩
   simpa [hGy] using hbound _ (ι v).property
+
 variable {T : Type*} [TopologicalSpace T]
 
 /-- **Maps close to an injective map take every nearby value, near the point.** Let `F` be
@@ -94,7 +94,6 @@ theorem ContinuousOn.exists_tendsto_eq_add_of_injOn {F : T × X → V} {A : Set 
     ∃ σ : T × V → X, (∀ᶠ p in 𝓝[A] t₀ ×ˢ 𝓝 0, σ p ∈ W ∧ F (p.1, σ p) = F (t₀, x₀) + p.2) ∧
       Tendsto σ (𝓝[A] t₀ ×ˢ 𝓝 0) (𝓝 x₀) := by
   classical
-  have : CompactSpace W := isCompact_iff_compactSpace.1 hW
   set c := F (t₀, x₀)
   set F₀ := fun x ↦ F (t₀, x)
   have hFt : ∀ t ∈ A, ContinuousOn (fun x ↦ F (t, x)) W := fun t ht ↦
@@ -110,29 +109,14 @@ theorem ContinuousOn.exists_tendsto_eq_add_of_injOn {F : T × X → V} {A : Set 
   -- The solutions in `W` form a compact set, so a least one exists once there is a solution.
   have hex : ∀ p : T × V, p.1 ∈ A → ∀ x' ∈ W, F (p.1, x') = c + p.2 → ∃ x, Good p x := by
     intro p hp x' hx' hFx'
-    have hZ : IsCompact (((↑) : W → X) '' {y : W | F (p.1, y) = c + p.2}) :=
-      (isClosed_eq ((hFt p.1 hp).comp_continuous continuous_subtypeVal Subtype.property)
-        continuous_const).isCompact.image continuous_subtypeVal
-    have hZW : ((↑) : W → X) '' {y : W | F (p.1, y) = c + p.2} ⊆ W := by
-      rintro _ ⟨y, -, rfl⟩
-      exact y.property
-    obtain ⟨_, ⟨⟨x, hxW⟩, hx, rfl⟩, hmin⟩ := hZ.exists_isMinOn ⟨x', ⟨x', hx'⟩, hFx', rfl⟩
-      ((continuous_norm.comp_continuousOn (hF₀.sub continuousOn_const)).mono hZW)
-    exact ⟨x, hxW, hx, fun y hy hFy ↦ isMinOn_iff.1 hmin y ⟨⟨y, hy⟩, hFy, rfl⟩⟩
+    have hZ : IsCompact (W ∩ (fun x ↦ F (p.1, x)) ⁻¹' {c + p.2}) :=
+      hW.inter_preimage (hFt p.1 hp) isClosed_singleton
+    obtain ⟨x, ⟨hxW, hx⟩, hmin⟩ := hZ.exists_isMinOn ⟨x', hx', mem_singleton_iff.2 hFx'⟩
+      ((continuous_norm.comp_continuousOn (hF₀.sub continuousOn_const)).mono
+        inter_subset_left)
+    exact ⟨x, hxW, mem_singleton_iff.1 hx, fun y hy hFy ↦
+      isMinOn_iff.1 hmin y ⟨hy, mem_singleton_iff.2 hFy⟩⟩
   obtain ⟨r, hr, hball⟩ := nhds_basis_closedBall.mem_iff.1 hnhds
-  -- The inverse of `F₀` on its image is continuous at `c`.
-  have hinv : ∀ U ∈ 𝓝 x₀, ∃ δ > 0, ∀ x ∈ W, ‖F₀ x - c‖ < δ → x ∈ U := by
-    intro U hU
-    have hemb : IsClosedEmbedding fun x : W ↦ F₀ x :=
-      (hF₀.comp_continuous continuous_subtypeVal Subtype.property).isClosedEmbedding
-        fun x x' h ↦ Subtype.ext (hinj x.property x'.property h)
-    have hU' : ((↑) : W → X) ⁻¹' U ∈ 𝓝 (⟨x₀, hx₀⟩ : W) :=
-      continuous_subtypeVal.continuousAt.preimage_mem_nhds hU
-    rw [hemb.isInducing.nhds_eq_comap] at hU'
-    obtain ⟨s, hs, hsU⟩ := mem_comap.1 hU'
-    obtain ⟨δ, hδ, hδs⟩ := Metric.mem_nhds_iff.1 hs
-    exact ⟨δ, hδ, fun x hx hlt ↦ hsU (a := (⟨x, hx⟩ : W)) (mem_preimage.2
-      (hδs (mem_ball_iff_norm.2 hlt)))⟩
   -- Near `(t₀, 0)` there is a solution `x'` with `F₀ x'` as close to `c` as wanted.
   have hkey : ∀ δ > 0, ∀ᶠ p in 𝓝[A] t₀ ×ˢ 𝓝 (0 : V),
       p.1 ∈ A ∧ ∃ x' ∈ W, F (p.1, x') = c + p.2 ∧ ‖F₀ x' - c‖ < δ := by
@@ -155,16 +139,18 @@ theorem ContinuousOn.exists_tendsto_eq_add_of_injOn {F : T × X → V} {A : Set 
       (by rw [add_sub_cancel_left]; linarith)
     rw [add_sub_cancel_left] at hx'n
     exact ⟨hpA, x', hx'W, hx'F, by linarith⟩
-  refine ⟨σ, ?_, fun U hU ↦ ?_⟩
-  · filter_upwards [hkey 1 one_pos] with p hp
+  have hsol : ∀ᶠ p in 𝓝[A] t₀ ×ˢ 𝓝 0, σ p ∈ W ∧ F (p.1, σ p) = c + p.2 := by
+    filter_upwards [hkey 1 one_pos] with p hp
     obtain ⟨hpA, x', hx'W, hx'F, -⟩ := hp
     obtain ⟨h₁, h₂, -⟩ := hσ p (hex p hpA x' hx'W hx'F)
     exact ⟨h₁, h₂⟩
-  · obtain ⟨δ, hδ, hδU⟩ := hinv U hU
-    rw [mem_map]
-    filter_upwards [hkey δ hδ] with p hp
-    obtain ⟨hpA, x', hx'W, hx'F, hx'δ⟩ := hp
-    obtain ⟨h₁, -, h₃⟩ := hσ p (hex p hpA x' hx'W hx'F)
-    exact hδU _ h₁ ((h₃ x' hx'W hx'F).trans_lt hx'δ)
+  -- `F₀ ∘ σ` tends to `c`, so `σ` tends to `x₀`, since `F₀` is injective on the compact set `W`.
+  refine ⟨σ, hsol, hW.tendsto_nhds_of_tendsto_comp hF₀ hinj (hsol.mono fun _ h ↦ h.1) hx₀ ?_⟩
+  refine Metric.tendsto_nhds.2 fun δ hδ ↦ ?_
+  filter_upwards [hkey δ hδ] with p hp
+  obtain ⟨hpA, x', hx'W, hx'F, hx'δ⟩ := hp
+  obtain ⟨-, -, h₃⟩ := hσ p (hex p hpA x' hx'W hx'F)
+  rw [Function.comp_apply, dist_eq_norm]
+  exact (h₃ x' hx'W hx'F).trans_lt hx'δ
 
 end

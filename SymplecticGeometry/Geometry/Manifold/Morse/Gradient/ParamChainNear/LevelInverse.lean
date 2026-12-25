@@ -5,9 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLevelPoints
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainRecords
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainOrbitLimit
-import SymplecticGeometry.AlgebraicTopology.Singular.BrouwerCovering
+import SymplecticGeometry.Analysis.Normed.Module.BrouwerCovering
 
 /-!
 # The gluing through several boxes: prescribed level coordinates at fixed box parameters
@@ -28,7 +28,7 @@ inverse that `TauCeti.exists_homeomorph_cornerBall_of_injOn` asks for, at fixed 
 The choice of `w` need not be continuous.
 
 The proof is the Brouwer argument of `ContinuousOn.exists_tendsto_eq_add_of_injOn`
-(`AlgebraicTopology/Singular/BrouwerCovering.lean`): `F (τ, ·)` tends to `F (0, ·)` uniformly on
+(`Analysis/Normed/Module/BrouwerCovering.lean`): `F (τ, ·)` tends to `F (0, ·)` uniformly on
 `W`, by the continuity of the points on the levels
 (`SymplecticGeometry.BoxChainData.IsGluingTower.continuous_chainLevelPoints`).
 
