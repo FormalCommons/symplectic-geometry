@@ -105,12 +105,15 @@ theorem virtualOrientationRelBoundaryι_def :
 orientation sheaf: `virtualOrientationRelBoundaryι` is a monomorphism. -/
 instance mono_virtualOrientationRelBoundaryι : Mono (𝒜.virtualOrientationRelBoundaryι k) := by
   rw [virtualOrientationRelBoundaryι_def]
+  -- the source of the morphism is still `virtualOrientationRelBoundary 𝒜 k`, which instance
+  -- search does not unfold, so the instance is applied by name
   exact Opens.mono_extendByZeroAdjunction_counit_app _ _
 
 /-- The restriction of `virtualOrientationRelBoundaryι` to `X ∖ ∂X` is an isomorphism. -/
 instance isIso_sheafRestrict_map_virtualOrientationRelBoundaryι :
     IsIso (𝒜.baseInteriorOpens.sheafRestrict.map (𝒜.virtualOrientationRelBoundaryι k)) := by
   rw [virtualOrientationRelBoundaryι_def]
+  -- applied by name, as in `mono_virtualOrientationRelBoundaryι`
   exact Opens.isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app_self _ _
 
 /-- At a point off the boundary, `virtualOrientationRelBoundaryι` is an isomorphism on stalks. -/
