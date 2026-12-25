@@ -197,7 +197,8 @@ theorem transportAlongCurve_apply_complexStructure_comp
       rw [hAJ, curveVelocity_apply]
       exact congrArg (fun D : TangentSpace I (γ s) →L[ℝ] TangentSpace I (γ s) ↦
         -(2⁻¹ : ℝ) • (J (γ s)).comp D)
-        (DFunLike.congr_fun (hom_pullback_apply_comp cov γ (hJ (γ s))) (1 : ℝ)).symm) s₀ s v
+        (DFunLike.congr_fun (hom_pullback_apply_comp cov (ContinuousMap.ofClass γ)
+          ((γ.contMDiff s).mdifferentiableAt (by simp)) (hJ (γ s))) (1 : ℝ)).symm) s₀ s v
 
 end SmoothCurve
 
