@@ -9,28 +9,20 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulati
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.ToPLCell
 
 /-!
-# Transporting stratified PL triangulations along PL homeomorphisms
+# Transporting PL triangulations of a cell along isomorphisms of cells
 
-Let `φ : PLHomeomorph t₀ t₁` be a piecewise-linear homeomorphism between spaces with ordered
-triangulations and strata `stratum : M → I`, `stratum' : N → J`, and let `e : I ≃o J` be an order
-isomorphism that `φ` respects: `stratum' (φ x) = e (stratum x)`. Then each stratified PL
-triangulation `T` of `(M, t₀, stratum)`
-(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation`) is carried to one of
-`(N, t₁, stratum')`, `T.map φ e h`
-(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.map`). Its triangulation is
-that of `T` pushed forward along `φ` (`SymplecticGeometry.OrderedTriangulation.map`), so it has the
-vertices and the complex of `T`, and its subcomplex at `t : J` is that of `T` at `e.symm t`. The
-identity of `N` is piecewise linear from `t₁` to it, since read back in `M` it is `φ⁻¹` followed by
-the identity of `M` from `t₀` to the triangulation of `T`.
+An isomorphism of cells `f : X ⟶ Y` carries each PL triangulation `T` of `X` to one of `Y`,
+`T.map f` (`SymplecticGeometry.PLCell.PLTriangulation.map`): the transport of the stratified PL
+triangulation `T` along `f.toPLHomeomorph` and `f.idxIso`
+(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.map`, in
+`SymplecticGeometry/Topology/PL/Triangulation/Stratified.lean`). Transport along the identity is
+the identity, transport along a composite is the composite of the transports, and `f` and `inv f`
+give inverse bijections (`SymplecticGeometry.PLCell.PLTriangulation.mapEquiv`). The transport of
+PL triangulations of the boundary
+(`SymplecticGeometry.PLCell.BoundaryPLTriangulation.map`) has the same form and the same lemmas.
 
-Transport along the identity is the identity, transport along a composite is the composite of the
-transports, and `φ`, `φ.symm` give inverse bijections
-(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.mapEquiv`).
-
-For cells, an isomorphism `f : X ⟶ Y` gives the transport of PL triangulations
-`SymplecticGeometry.PLCell.PLTriangulation.map`, the specialization to `f.toPLHomeomorph` and
-`f.idxIso`. The homeomorphism of `f`, with the bijection `f.idxIso` of strata, is also an
-isomorphism of cells from the cell triangulated by `T` to the cell triangulated by `T.map f`
+The homeomorphism of `f`, with the bijection `f.idxIso` of strata, is also an isomorphism of
+cells from the cell triangulated by `T` to the cell triangulated by `T.map f`
 (`SymplecticGeometry.PLCell.PLTriangulation.toPLCellMapIso`): it is piecewise linear, from a
 triangulation to its push-forward, by `SymplecticGeometry.OrderedTriangulation.PLHomeomorph.ofMap`.
 
@@ -44,11 +36,6 @@ an ordered triangulation commuting with its push-forward
 
 ## Main definitions
 
-* `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.map`: the transport of a
-  stratified PL triangulation along a piecewise-linear homeomorphism and an order isomorphism of
-  the strata.
-* `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.mapEquiv`: the bijection of
-  stratified PL triangulations that the transport gives.
 * `SymplecticGeometry.PLCell.PLTriangulation.map`: the transport of a PL triangulation of a cell
   along an isomorphism of cells.
 * `SymplecticGeometry.PLCell.PLTriangulation.mapEquiv`: the bijection of PL triangulations that
@@ -58,15 +45,11 @@ an ordered triangulation commuting with its push-forward
 
 ## Main results
 
-* `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.map_refl`: transport along
-  the identity is the identity.
-* `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.map_map`: transport along `φ`
-  and then `ψ` is transport along `φ.trans ψ`.
 * `SymplecticGeometry.PLCell.PLTriangulation.map_id`: transport along `𝟙 X` is the identity.
 * `SymplecticGeometry.PLCell.PLTriangulation.map_comp`: transport along `f ≫ g` is transport
   along `f` and then `g`.
-* `SymplecticGeometry.PLCell.PLTriangulation.map_map_inv`,
-  `SymplecticGeometry.PLCell.PLTriangulation.map_inv_map`: transport along `f` and along `inv f`
+* `SymplecticGeometry.PLCell.PLTriangulation.map_inv_map`,
+  `SymplecticGeometry.PLCell.PLTriangulation.map_map_inv`: transport along `f` and along `inv f`
   are inverse to each other.
 * `SymplecticGeometry.PLCell.PLTriangulation.toPLCellMapIso_apply`: the isomorphism of the
   triangulated cells maps a point as `f` does.
@@ -93,114 +76,6 @@ noncomputable section
 open CategoryTheory
 
 namespace SymplecticGeometry
-
-namespace OrderedTriangulation
-
-universe u v
-
-variable {M N P : Type u} [TopologicalSpace M] [TopologicalSpace N] [TopologicalSpace P]
-  {I J K : Type v} [Preorder I] [Preorder J] [Preorder K]
-  {t₀ : OrderedTriangulation M} {t₁ : OrderedTriangulation N} {t₂ : OrderedTriangulation P}
-  {stratum : M → I} {stratum' : N → J} {stratum'' : P → K}
-
-namespace StratifiedPLTriangulation
-
-/-- The **transport of a stratified PL triangulation** `T` along a piecewise-linear homeomorphism
-`φ` and an order isomorphism `e` of the strata that `φ` respects: the triangulation of `T` pushed
-forward along `φ`, with the subcomplex of `T` at `e.symm t` as the subcomplex of `t`. The body is
-exposed so that its triangulation and subcomplexes are these by definition. -/
-@[expose]
-def map (T : t₀.StratifiedPLTriangulation stratum) (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
-    (h : ∀ x, stratum' (φ x) = e (stratum x)) : t₁.StratifiedPLTriangulation stratum' where
-  triangulation := T.triangulation.map φ.toHomeomorph
-  isPLMap_id := by
-    rw [isPLMap_map_right_iff, Function.comp_id, PLHomeomorph.coe_toHomeomorph_symm]
-    exact T.isPLMap_id.comp φ.symm.isPLMap
-  subcomplex t := T.subcomplex (e.symm t)
-  subcomplex_le _ := T.subcomplex_le _
-  stratum_le_iff y t := by
-    have := T.stratum_le_iff (φ.symm y) (e.symm t)
-    rw [OrderIso.le_symm_apply, ← h, PLHomeomorph.apply_symm_apply] at this
-    rw [map_e, Homeomorph.symm_trans_apply, PLHomeomorph.coe_toHomeomorph_symm]
-    -- The complex of the push-forward is that of `T` by the definition of
-    -- `OrderedTriangulation.map`, which states it in no lemma.
-    exact this
-
-variable (T : t₀.StratifiedPLTriangulation stratum)
-
-/-- The triangulation of the transport of `T` along `φ` is that of `T`, pushed forward along
-`φ`. -/
-@[simp]
-theorem map_triangulation (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
-    (h : ∀ x, stratum' (φ x) = e (stratum x)) :
-    (T.map φ e h).triangulation = T.triangulation.map φ.toHomeomorph :=
-  (rfl)
-
-/-- The subcomplex of `t` in the transport of `T` along `φ` and `e` is the subcomplex of
-`e.symm t` in `T`. -/
-@[simp]
-theorem map_subcomplex (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
-    (h : ∀ x, stratum' (φ x) = e (stratum x)) (t : J) :
-    (T.map φ e h).subcomplex t = T.subcomplex (e.symm t) :=
-  (rfl)
-
-/-- Transport along the identity is the identity. -/
-@[simp]
-theorem map_refl (h : ∀ x, stratum (PLHomeomorph.refl t₀ x) = OrderIso.refl I (stratum x)) :
-    T.map (PLHomeomorph.refl t₀) (OrderIso.refl I) h = T :=
-  ext <| by rw [map_triangulation, PLHomeomorph.refl_toHomeomorph, OrderedTriangulation.map_refl]
-
-/-- Transport along `φ` and `e`, then along `ψ` and `e'`, is transport along `φ.trans ψ` and
-`e.trans e'`. -/
-@[simp]
-theorem map_map (φ : PLHomeomorph t₀ t₁) (e : I ≃o J) (h : ∀ x, stratum' (φ x) = e (stratum x))
-    (ψ : PLHomeomorph t₁ t₂) (e' : J ≃o K) (h' : ∀ y, stratum'' (ψ y) = e' (stratum' y)) :
-    (T.map φ e h).map ψ e' h' = T.map (φ.trans ψ) (e.trans e') (fun x => by
-      rw [PLHomeomorph.trans_apply, h', h, OrderIso.trans_apply]) :=
-  ext <| by
-    rw [map_triangulation, map_triangulation, map_triangulation, PLHomeomorph.trans_toHomeomorph,
-      OrderedTriangulation.map_map]
-
-/-- Transport along `φ` and `e`, then along their inverses, is the identity. -/
-theorem map_symm_map (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
-    (h : ∀ x, stratum' (φ x) = e (stratum x)) :
-    (T.map φ e h).map φ.symm e.symm (PLHomeomorph.stratum_symm_apply h) = T :=
-  ext <| by
-    rw [map_triangulation, map_triangulation, OrderedTriangulation.map_map,
-      PLHomeomorph.symm_toHomeomorph, Homeomorph.self_trans_symm, OrderedTriangulation.map_refl]
-
-/-- Transport along the inverses of `φ` and `e`, then along `φ` and `e`, is the identity. -/
-theorem map_map_symm (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
-    (h : ∀ x, stratum' (φ x) = e (stratum x)) (T : t₁.StratifiedPLTriangulation stratum') :
-    (T.map φ.symm e.symm (PLHomeomorph.stratum_symm_apply h)).map φ e h = T :=
-  ext <| by
-    rw [map_triangulation, map_triangulation, OrderedTriangulation.map_map,
-      PLHomeomorph.symm_toHomeomorph, Homeomorph.symm_trans_self, OrderedTriangulation.map_refl]
-
-/-- The **bijection of stratified PL triangulations** that a piecewise-linear homeomorphism `φ`
-and an order isomorphism `e` of the strata that it respects give: the transport along `φ` and
-`e`, with the transport along their inverses as inverse. -/
-def mapEquiv (φ : PLHomeomorph t₀ t₁) (e : I ≃o J) (h : ∀ x, stratum' (φ x) = e (stratum x)) :
-    t₀.StratifiedPLTriangulation stratum ≃ t₁.StratifiedPLTriangulation stratum' where
-  toFun T := T.map φ e h
-  invFun T := T.map φ.symm e.symm (PLHomeomorph.stratum_symm_apply h)
-  left_inv T := T.map_symm_map φ e h
-  right_inv T := map_map_symm φ e h T
-
-@[simp]
-theorem mapEquiv_apply (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
-    (h : ∀ x, stratum' (φ x) = e (stratum x)) : mapEquiv φ e h T = T.map φ e h :=
-  (rfl)
-
-@[simp]
-theorem mapEquiv_symm_apply (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
-    (h : ∀ x, stratum' (φ x) = e (stratum x)) (T : t₁.StratifiedPLTriangulation stratum') :
-    (mapEquiv φ e h).symm T = T.map φ.symm e.symm (PLHomeomorph.stratum_symm_apply h) :=
-  (rfl)
-
-end StratifiedPLTriangulation
-
-end OrderedTriangulation
 
 open OrderedTriangulation (PLHomeomorph StratifiedPLTriangulation)
 
@@ -236,10 +111,23 @@ theorem map_triangulation (f : X ⟶ Y) :
 
 /-- The subcomplex of a stratum `t` in the transport of `T` along `f` is the subcomplex of
 `f.idxIso.symm t` in `T`. -/
-@[simp]
 theorem map_subcomplex (f : X ⟶ Y) (t : Y.Idx) :
     (T.map f).subcomplex t = T.subcomplex (f.idxIso.symm t) :=
   (rfl)
+
+/-- A simplex lies in the subcomplex of a stratum `t` in the transport of a PL triangulation `T`
+along `f` exactly when it lies in the subcomplex of `f.idxIso.symm t` in `T`. -/
+@[simp]
+theorem mem_map_subcomplex_iff (f : X ⟶ Y) (t : Y.Idx) (σ : Finset (T.map f).triangulation.ι) :
+    σ ∈ (T.map f).subcomplex t ↔ σ ∈ T.subcomplex (f.idxIso.symm t) :=
+  Iff.rfl
+
+/-- `mem_map_subcomplex_iff` for a simplex typed over the vertex type of `T` rather than over
+that of its transport. -/
+@[simp]
+theorem mem_map_subcomplex_iff' (f : X ⟶ Y) (t : Y.Idx) (σ : Finset T.triangulation.ι) :
+    σ ∈ (T.map f).subcomplex t ↔ σ ∈ T.subcomplex (f.idxIso.symm t) :=
+  Iff.rfl
 
 /-- Transport along the identity of `X` is the identity. -/
 @[simp]
@@ -254,12 +142,12 @@ theorem map_comp (f : X ⟶ Y) (g : Y ⟶ Z) : T.map (f ≫ g) = (T.map f).map g
 
 /-- Transport along `f` and then along `inv f` is the identity. -/
 @[simp]
-theorem map_map_inv (f : X ⟶ Y) : (T.map f).map (inv f) = T := by
+theorem map_inv_map (f : X ⟶ Y) : (T.map f).map (inv f) = T := by
   rw [← map_comp, IsIso.hom_inv_id, map_id]
 
 /-- Transport along `inv f` and then along `f` is the identity. -/
 @[simp]
-theorem map_inv_map (f : X ⟶ Y) (T : Y.PLTriangulation) : (T.map (inv f)).map f = T := by
+theorem map_map_inv (f : X ⟶ Y) (T : Y.PLTriangulation) : (T.map (inv f)).map f = T := by
   rw [← map_comp, IsIso.inv_hom_id, map_id]
 
 /-- The **bijection of PL triangulations** that an isomorphism of cells `f : X ⟶ Y` gives: the
@@ -267,8 +155,8 @@ transport along `f`, with the transport along `inv f` as inverse. -/
 def mapEquiv (f : X ⟶ Y) : X.PLTriangulation ≃ Y.PLTriangulation where
   toFun T := T.map f
   invFun T := T.map (inv f)
-  left_inv T := T.map_map_inv f
-  right_inv T := T.map_inv_map f
+  left_inv T := T.map_inv_map f
+  right_inv T := T.map_map_inv f
 
 @[simp]
 theorem mapEquiv_apply (f : X ⟶ Y) : mapEquiv f T = T.map f :=

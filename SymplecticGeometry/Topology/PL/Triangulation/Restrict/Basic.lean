@@ -61,12 +61,12 @@ glue along such pieces (`Geometry.SimplicialComplex.isPLOn_of_space_cover`).
   nested subcomplexes is piecewise linear.
 * `OrderedTriangulation.isPLMap_restrict_right_iff`: a map into `A` is piecewise linear into the
   restriction exactly when its composite with the inclusion `A → M` is piecewise linear into `s`.
-* `OrderedTriangulation.map_restrict`: restricting and then transporting along a homeomorphism
-  is restricting the transported triangulation.
 * `OrderedTriangulation.isPLMap_of_forall_restrict`,
   `OrderedTriangulation.isPLMap_of_restrict_of_restrict`: a map out of `M` is piecewise linear
   when its restrictions to the polyhedra of finitely many (or two) subcomplexes that cover `M`
   are.
+* `OrderedTriangulation.map_restrict`: restricting to a subcomplex and then pushing forward along
+  a homeomorphism is restricting the push-forward to the same subcomplex.
 
 ## References
 
@@ -276,6 +276,17 @@ def restrictTopPLHomeomorph :
 @[simp]
 theorem coe_restrictTopPLHomeomorph : ⇑s.restrictTopPLHomeomorph = Subtype.val :=
   (rfl)
+
+include hA in
+/-- A homeomorphism `f : M ≃ₜ N` maps the image `A` under `s.e` of the polyhedron of `P` onto
+the image `C` of the same polyhedron under the triangulation homeomorphism of the push-forward
+`s.map f`. -/
+theorem mem_iff_map_mem {N : Type u} [TopologicalSpace N] (f : M ≃ₜ N) {C : Set N}
+    (hC : C = (s.map f).e '' realizationPolyhedron (s.map f).K P) (x : M) :
+    x ∈ A ↔ f x ∈ C := by
+  subst hA hC
+  rw [mem_image_e_realizationPolyhedron, mem_image_e_realizationPolyhedron, map_e]
+  simp
 
 /-- **Restriction commutes with transport.** Let `f : M ≃ₜ N` be a homeomorphism and let
 `g : A ≃ₜ C` map each point of `A` as `f` does, where `C` is the image of the polyhedron of `P`

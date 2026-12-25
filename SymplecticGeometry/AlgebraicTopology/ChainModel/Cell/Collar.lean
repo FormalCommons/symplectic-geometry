@@ -306,6 +306,12 @@ theorem coe_boundaryPLHomeomorph_apply (f : X ⟶ Y) (x : X.boundary) :
     (boundaryPLHomeomorph f x : Y) = f x :=
   coe_restrictBoundary_apply _ _ x
 
+/-- The restriction of an isomorphism of cells `f` to the boundaries carries the strata of `X`
+to those of `Y` along `f.idxIso`. -/
+theorem stratum_boundaryPLHomeomorph_apply (f : X ⟶ Y) (x : X.boundary) :
+    Y.stratum (boundaryPLHomeomorph f x) = f.idxIso (X.stratum x) := by
+  rw [coe_boundaryPLHomeomorph_apply, Iso.stratum_apply]
+
 /-- The inverse of the restriction of an isomorphism of cells to the boundaries maps a point as
 the inverse isomorphism does. -/
 @[simp]
