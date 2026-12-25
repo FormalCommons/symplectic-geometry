@@ -173,7 +173,8 @@ theorem coe_ofVertexEquiv_vertexEquivOfMapEq {f : M → N}
     ⇑(PLHomeomorph.ofVertexEquiv (s := r.toOrderedTriangulation) (t := r'.toOrderedTriangulation)
       (vertexEquivOfMapEq h) (map_vertexEquivOfMapEq h)) = f := by
   funext x
-  refine t.e.symm.injective (Subtype.ext (DFunLike.coe_injective ?_))
+  refine t.coord_injective ?_
+  rw [coord_apply, coord_apply]
   have hid : ∀ σ ∈ r'.complex.faces, ∃ g : (t.ι → ℝ) →ᵃ[ℝ] (t.ι → ℝ),
       EqOn id g (convexHull ℝ (σ : Set (t.ι → ℝ))) := fun _ _ =>
     ⟨AffineMap.id ℝ _, fun _ _ => by rw [AffineMap.coe_id]⟩
