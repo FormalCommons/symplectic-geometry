@@ -60,7 +60,7 @@ the forward one for the conjugate of `t ↦ Φ (-t)` by `Prod.swap`, as in
 
 public section
 
-open Filter Function Metric Set Topology
+open Filter Metric Set Topology
 open scoped NNReal
 
 namespace SymplecticGeometry
@@ -183,7 +183,7 @@ theorem exists_forall_norm_fst_flow_sub_le_and_norm_snd_sub_le [NormedSpace ℝ 
         (∀ u ∈ Icc 0 t, Φ u x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
         ∀ j < J, ‖(Φ (j + (t - J)) x).1‖ ≤ δ := fun x hx hxt j hj ↦ by
       have hjJ : (j : ℝ) ≤ J := by exact_mod_cast hj.le
-      refine hT₁ _ (by linarith [le_max_left T₁ 0, j.cast_nonneg (α := ℝ)]) x hx
+      exact hT₁ _ (by linarith [le_max_left T₁ 0, j.cast_nonneg (α := ℝ)]) x hx
         fun u hu ↦ hxt u ⟨hu.1, hu.2.trans (by linarith)⟩
     have h := norm_fst_flow_sub_le_of_forall_norm_fst_le hΦ hΦs hΦ₁.toBoxEstimates hm0 hmS hS
       hδη hc hp hq hpq hb0 (n := J) (by rwa [hJt]) (by rwa [hJt]) (hslab p hp hpt)
