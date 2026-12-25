@@ -161,8 +161,9 @@ variable {A}
 the restriction map of `G` along the equality of `V` with the preimage of its image. -/
 @[simp]
 lemma pushforwardCompSheafPushforwardIso_hom_app_hom_app (G : X.Sheaf A) (V : Opens X) :
-    ((hf.pushforwardCompSheafPushforwardIso A).hom.app G).hom.app (op V) =
-      G.obj.map (eqToHom (Opens.map_functor_eq' f hf V).symm).op := by
+    Eq (α := G.obj.obj (op ((Opens.map f).obj (hf.isOpenMap.functor.obj V))) ⟶ G.obj.obj (op V))
+      (((hf.pushforwardCompSheafPushforwardIso A).hom.app G).hom.app (op V))
+      (G.obj.map (eqToHom (Opens.map_functor_eq' f hf V).symm).op) := by
   exact (Category.comp_id _).trans
     (Functor.sheafPushforwardContinuousComp'_hom_app_hom_app _ _ _ _ _ _ _)
 
@@ -170,8 +171,9 @@ lemma pushforwardCompSheafPushforwardIso_hom_app_hom_app (G : X.Sheaf A) (V : Op
 the restriction map of `G` along the equality of the preimage of the image of `V` with `V`. -/
 @[simp]
 lemma pushforwardCompSheafPushforwardIso_inv_app_hom_app (G : X.Sheaf A) (V : Opens X) :
-    ((hf.pushforwardCompSheafPushforwardIso A).inv.app G).hom.app (op V) =
-      G.obj.map (eqToHom (Opens.map_functor_eq' f hf V)).op := by
+    Eq (α := G.obj.obj (op V) ⟶ G.obj.obj (op ((Opens.map f).obj (hf.isOpenMap.functor.obj V))))
+      (((hf.pushforwardCompSheafPushforwardIso A).inv.app G).hom.app (op V))
+      (G.obj.map (eqToHom (Opens.map_functor_eq' f hf V)).op) := by
   exact (Category.id_comp _).trans
     (Functor.sheafPushforwardContinuousComp'_inv_app_hom_app _ _ _ _ _ _ _)
 

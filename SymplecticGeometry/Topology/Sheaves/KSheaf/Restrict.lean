@@ -110,13 +110,19 @@ noncomputable def toPresheafPullbackIso :
 
 /-- `toPresheafPullbackIso` sends a section over `f(V)` to the section of the pullback whose
 component on a compact `L ⊆ V` is its component on `f(L)`. -/
-@[reassoc (attr := simp)]
+-- Not `@[simp]`: the two sides have the same type only by unfolding `pullback`. `simp` rewrites
+-- with this lemma but then cannot close the goal it leaves, and stating it in the type of the right
+-- side would change the `_assoc` form. That form closes its own statement under `simp` and keeps
+-- the tag.
+@[reassoc]
 theorem toPresheafPullbackIso_hom_app_kRestrict (V : Opens Y) (L : Compacts Y)
     (hL : (L : Set Y) ⊆ V) :
     (toPresheafPullbackIso hf F).hom.app (op V) ≫ ((pullback f).obj F).kRestrict V L hL =
       F.kRestrict (hf.isOpenMap.functor.obj V) (L.map f f.hom.continuous) (Set.image_mono hL) := by
   simp only [toPresheafPullbackIso, NatIso.ofComponents_hom_app]
   exact toPresheafPullbackIsoApp_hom_kRestrict hf F V L hL
+
+attribute [simp] toPresheafPullbackIso_hom_app_kRestrict_assoc
 
 /-- The inverse of `toPresheafPullbackIso` sends a section of the pullback over `V` to the section
 over `f(V)` whose component on `f(L)`, for a compact `L ⊆ V`, is the component of the given

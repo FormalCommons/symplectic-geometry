@@ -110,9 +110,11 @@ variable {D} (K : (Compacts X)ᵒᵖ) {T : CochainComplex C ℤ} (f : ∀ x, (D.
 -- restricted to these degrees. The definition is reducible so that instance search sees `T` as its
 -- point, and finds the bound `T.IsStrictlyLE N` that is asked of it in
 -- `TauCeti.IntervalDiagram.extendMap_totalDesc_comp_inv_πStupidTrunc_naturality`.
+-- The lemmas of `simps` are not `@[simp]`: as the definition is reducible, `simp` reduces the
+-- point and the legs of this cocone itself, before it tries those lemmas, so they are never used.
 /-- The cocone over the diagram `I ↦ D[I](K)` given by a family of maps `f x : D[x](K) ⟶ T`
 compatible with the arrows of `D`: its point is `T` and its legs are the maps `f x`. -/
-@[expose, reducible, simps]
+@[expose, reducible, simps -isSimp]
 def intervalDiagramCocone : Cocone (D ⋙ (evaluation _ _).obj K) where
   pt := T
   ι.app := f
@@ -149,8 +151,10 @@ theorem intervalDiagramRestrictionCocone_pt :
 `f x` of the family in chain degrees. -/
 @[simp]
 theorem intervalDiagramRestrictionCocone_ι_app (x : (NonemptyInterval S)ᵒᵖ) :
-    (intervalDiagramRestrictionCocone N K f hf).ι.app x =
-      HomologicalComplex.restrictionMap (f x) (embeddingUpIntLE N) :=
+    Eq (α := ((D.obj x).obj K).restriction (embeddingUpIntLE N) ⟶
+        T.restriction (embeddingUpIntLE N))
+      ((intervalDiagramRestrictionCocone N K f hf).ι.app x)
+      (HomologicalComplex.restrictionMap (f x) (embeddingUpIntLE N)) :=
   (rfl)
 
 end Cocone

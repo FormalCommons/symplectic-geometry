@@ -103,10 +103,11 @@ constant function `g` on `U` to the section of `g` composed with the restriction
 @[simp↓]
 theorem Hom.locallyConstantModuleCatComap_hom_app_objEquiv (U : (Opens Y)ᵒᵖ)
     (g : LocallyConstant U.unop M) :
-    (f.locallyConstantModuleCatComap k M).hom.app U
-        (locallyConstantModuleCatSheafObjEquiv Y k M U g) =
-      locallyConstantModuleCatSheafObjEquiv X k M (op ((Opens.map f).obj U.unop))
-        (g.comap (f.hom.restrictPreimage U.unop)) := by
+    Eq (α := (locallyConstantModuleCatSheaf X k M).presheaf.obj (op ((Opens.map f).obj U.unop)))
+      ((f.locallyConstantModuleCatComap k M).hom.app U
+        (locallyConstantModuleCatSheafObjEquiv Y k M U g))
+      (locallyConstantModuleCatSheafObjEquiv X k M (op ((Opens.map f).obj U.unop))
+        (g.comap (f.hom.restrictPreimage U.unop))) := by
   -- The component is, by definition, the composite of the inverse of the equivalence on `Y`,
   -- composition with `f`, and the equivalence on `X`.
   change locallyConstantModuleCatSheafObjEquiv X k M (op ((Opens.map f).obj U.unop))

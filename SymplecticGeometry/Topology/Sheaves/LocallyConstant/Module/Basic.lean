@@ -236,7 +236,9 @@ theorem locallyConstantModuleCatSheafFunctor_obj (M : ModuleCat.{w} k) :
 
 @[simp]
 theorem locallyConstantModuleCatSheafFunctor_map {M N : ModuleCat.{w} k} (f : M ⟶ N) :
-    (locallyConstantModuleCatSheafFunctor X k).map f = locallyConstantModuleCatSheafMap X f.hom :=
+    Eq (α := locallyConstantModuleCatSheaf X k M ⟶ locallyConstantModuleCatSheaf X k N)
+      ((locallyConstantModuleCatSheafFunctor X k).map f)
+      (locallyConstantModuleCatSheafMap X f.hom) :=
   rfl
 
 end TopCat

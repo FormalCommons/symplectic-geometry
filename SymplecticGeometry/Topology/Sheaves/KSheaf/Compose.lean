@@ -76,7 +76,8 @@ lemma compose_obj_obj_obj (F : KSheaf C X) (K : (Compacts X)ᵒᵖ) :
 
 @[simp]
 lemma compose_map_hom {F F' : KSheaf C X} (φ : F ⟶ F') :
-    ((compose G).map φ).hom = Functor.whiskerRight φ.hom G :=
+    Eq (α := F.obj ⋙ G ⟶ F'.obj ⋙ G) ((compose G).map φ).hom
+      (Functor.whiskerRight φ.hom G) :=
   (rfl)
 
 variable [HasLimitsOfSize.{w, w} C] [HasColimitsOfSize.{w, w} C]

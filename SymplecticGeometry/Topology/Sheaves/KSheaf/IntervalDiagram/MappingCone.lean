@@ -101,8 +101,9 @@ lemma intervalDiagramMappingCone_obj (I : (NonemptyInterval S)ᵒᵖ) :
 `D'`. -/
 @[simp]
 lemma intervalDiagramMappingCone_map {I J : (NonemptyInterval S)ᵒᵖ} (f : I ⟶ J) :
-    (intervalDiagramMappingCone φ).map f =
-      NatTrans.mappingConeFunctorMap (D.map f) (D'.map f) (φ.naturality f).symm :=
+    Eq (α := NatTrans.mappingConeFunctor (φ.app I) ⟶ NatTrans.mappingConeFunctor (φ.app J))
+      ((intervalDiagramMappingCone φ).map f)
+      (NatTrans.mappingConeFunctorMap (D.map f) (D'.map f) (φ.naturality f).symm) :=
   (rfl)
 
 /-- The inclusion of `D'` into the interval diagram of pointwise mapping cones of `φ`: at an
@@ -118,7 +119,8 @@ is `mappingCone.inr ((φ.app I).app K)`. -/
 @[simp]
 lemma intervalDiagramMappingConeInr_app_app (I : (NonemptyInterval S)ᵒᵖ)
     (K : (Compacts X)ᵒᵖ) :
-    ((intervalDiagramMappingConeInr φ).app I).app K = mappingCone.inr ((φ.app I).app K) :=
+    Eq (α := (D'.obj I).obj K ⟶ mappingCone ((φ.app I).app K))
+      (((intervalDiagramMappingConeInr φ).app I).app K) (mappingCone.inr ((φ.app I).app K)) :=
   (rfl)
 
 end Diagram

@@ -78,13 +78,21 @@ def intervalDiagramTotalTruncIso : intervalDiagramTotal D N ≅ intervalDiagramT
 
 @[simp]
 theorem intervalDiagramTotalTruncIso_hom_app (K : (Compacts X)ᵒᵖ) :
-    (intervalDiagramTotalTruncIso D N N').hom.app K =
+    Eq (α := (IntervalDiagram.total ((D ⋙ (evaluation _ _).obj K) ⋙
+          (embeddingUpIntLE N).restrictionFunctor C)).extend (embeddingUpIntLE N) ⟶
+        (IntervalDiagram.total ((D ⋙ (evaluation _ _).obj K) ⋙
+          (embeddingUpIntLE N').restrictionFunctor C)).extend (embeddingUpIntLE N'))
+      ((intervalDiagramTotalTruncIso D N N').hom.app K)
       (IntervalDiagram.totalExtendTruncIso (D ⋙ (evaluation _ _).obj K) N N').hom :=
   (rfl)
 
 @[simp]
 theorem intervalDiagramTotalTruncIso_inv_app (K : (Compacts X)ᵒᵖ) :
-    (intervalDiagramTotalTruncIso D N N').inv.app K =
+    Eq (α := (IntervalDiagram.total ((D ⋙ (evaluation _ _).obj K) ⋙
+          (embeddingUpIntLE N').restrictionFunctor C)).extend (embeddingUpIntLE N') ⟶
+        (IntervalDiagram.total ((D ⋙ (evaluation _ _).obj K) ⋙
+          (embeddingUpIntLE N).restrictionFunctor C)).extend (embeddingUpIntLE N))
+      ((intervalDiagramTotalTruncIso D N N').inv.app K)
       (IntervalDiagram.totalExtendTruncIso (D ⋙ (evaluation _ _).obj K) N N').inv :=
   (rfl)
 
@@ -155,12 +163,16 @@ def intervalDiagramTotalPushforwardIso :
 
 @[simp]
 theorem intervalDiagramTotalPushforwardIso_hom_app (K : (Compacts Y)ᵒᵖ) :
-    (intervalDiagramTotalPushforwardIso f pf D N).hom.app K = 𝟙 _ :=
+    Eq (α := (intervalDiagramTotal (D ⋙ pushforward f pf) N).obj K ⟶
+        (intervalDiagramTotal (D ⋙ pushforward f pf) N).obj K)
+      ((intervalDiagramTotalPushforwardIso f pf D N).hom.app K) (𝟙 _) :=
   (rfl)
 
 @[simp]
 theorem intervalDiagramTotalPushforwardIso_inv_app (K : (Compacts Y)ᵒᵖ) :
-    (intervalDiagramTotalPushforwardIso f pf D N).inv.app K = 𝟙 _ :=
+    Eq (α := ((pushforward f pf).obj (intervalDiagramTotal D N)).obj K ⟶
+        ((pushforward f pf).obj (intervalDiagramTotal D N)).obj K)
+      ((intervalDiagramTotalPushforwardIso f pf D N).inv.app K) (𝟙 _) :=
   (rfl)
 
 /-- The identification of the flag total of the pushed-forward diagram with the pushforward of the

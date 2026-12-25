@@ -126,7 +126,11 @@ noncomputable def toPresheafPushforwardPullback :
 
 /-- `toPresheafPushforwardPullback f F` sends a section over `U` to the section over `f⁻¹(U)`
 whose component on a compact `L ⊆ f⁻¹(U)` is the component of the given section on `f(L)`. -/
-@[reassoc (attr := simp)]
+-- Not `@[simp]`: the two sides have the same type only by unfolding `pullback`. `simp` rewrites
+-- with this lemma but then cannot close the goal it leaves, and stating it in the type of the right
+-- side would change the `_assoc` form. That form closes its own statement under `simp` and keeps
+-- the tag.
+@[reassoc]
 theorem toPresheafPushforwardPullback_app_kRestrict (U : Opens Y) (L : Compacts X)
     (hL : (L : Set X) ⊆ (Opens.map f).obj U) :
     (toPresheafPushforwardPullback f F).app (op U) ≫
@@ -134,6 +138,8 @@ theorem toPresheafPushforwardPullback_app_kRestrict (U : Opens Y) (L : Compacts 
       F.kRestrict U (Compacts.map f f.hom.continuous L)
         (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 hL) :=
   toPresheafPushforwardPullbackApp_kRestrict f F U L hL
+
+attribute [simp] toPresheafPushforwardPullback_app_kRestrict_assoc
 
 variable {F} in
 /-- `toPresheafPushforwardPullback` is natural in the K-presheaf: for a morphism `φ : F ⟶ F'`,
