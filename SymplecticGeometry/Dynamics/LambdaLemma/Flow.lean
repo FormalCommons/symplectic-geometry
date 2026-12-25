@@ -426,30 +426,17 @@ private theorem forall_flow_neg_mem_Icc_one_of_fst_eq_zero_of_norm_lt
       exact hΦ.fst_apply_zero_left (-s) ⟨by linarith [hs.2], by linarith⟩ x.2 hx.2
     refine ⟨hfst, ?_⟩
     simpa [hΦ.apply_apply_neg s hx hsK] using hexp s ⟨h, hs.2⟩ _ hsK hfst
-  suffices hall : Icc (0 : ℝ) 1 ⊆ (fun s ↦ Φ (-s) x) ⁻¹' K from
-    fun s hs ↦ ⟨hall hs, hin s hs (hall hs)⟩
-  have hK : IsClosed K := isClosed_closedBall.prod isClosed_closedBall
-  have hcl : IsClosed ((fun s ↦ Φ (-s) x) ⁻¹' K ∩ Icc 0 1) := by
-    rw [inter_comm]
-    exact (hΦ.continuousOn_apply_neg hx).preimage_isClosed_of_isClosed isClosed_Icc hK
-  refine hcl.Icc_subset_of_forall_mem_nhdsWithin (by simpa [hΦ.map_zero x hx] using hx)
-    fun s ⟨hsK, hs0, hs1⟩ ↦ ?_
-  -- Near a point of the backward orbit in the box, the orbit stays in the open box.
-  obtain ⟨h1, h2⟩ := hin s ⟨hs0, hs1.le⟩ hsK
-  have hV : Φ (-s) x ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r :=
-    ⟨by simp [h1, hr], mem_ball_zero_iff.2 (h2.trans_lt hxr)⟩
-  have hev := (hΦ.continuousOn_apply_neg hx s ⟨hs0, hs1.le⟩).preimage_mem_nhdsWithin
-    ((isOpen_ball.prod isOpen_ball).mem_nhds hV)
-  rw [← nhdsWithin_Ioo_eq_nhdsGT hs1]
-  filter_upwards [nhdsWithin_mono _ (Ioo_subset_Icc_self.trans (Icc_subset_Icc_left hs0)) hev]
-    with u hu
-  exact ⟨ball_subset_closedBall hu.1, ball_subset_closedBall hu.2⟩
+  -- A point of the backward orbit in the box lies in the open box, so the orbit stays in the box.
+  have hall := hΦ.forall_apply_neg_mem_of_forall_mem_ball hx le_rfl fun s hs hsK ↦ by
+    obtain ⟨h1, h2⟩ := hin s hs hsK
+    exact ⟨by simp [h1, hr], mem_ball_zero_iff.2 (h2.trans_lt hxr)⟩
+  exact fun s hs ↦ ⟨hall s hs, hin s hs (hall s hs)⟩
 
 /-- One step of `SymplecticGeometry.forall_flow_neg_mem_of_fst_eq_zero`: the backward orbit of a
 point `(0, y)` of the box stays in the box over `[0, 1]`, on the unstable axis, without
 increasing the norm of the unstable coordinate. On the boundary `‖y‖ = r`, this follows from the
 case of the open ball, whose closure is the closed ball (`closure_ball`), by continuity of
-`Φ (-s)` on the box. -/
+`Φ (-s)` on the box (`SymplecticGeometry.IsBoxLocalFlow.mapsTo_closure`). -/
 private theorem forall_flow_neg_mem_Icc_one_of_fst_eq_zero [NormedSpace ℝ Eᵤ]
     (hΦ : IsBoxLocalFlow Φ r)
     (hexp : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
@@ -479,20 +466,21 @@ private theorem forall_flow_neg_mem_Icc_one_of_fst_eq_zero [NormedSpace ℝ Eᵤ
     (isClosed_closedBall.prod isClosed_closedBall).inter
       ((isClosed_eq continuous_fst continuous_const).inter
         (isClosed_le (continuous_norm.comp continuous_snd) continuous_const))
-  have hin : ∀ y' ∈ ball (0 : Eᵤ) r,
-      Φ (-s) (0, y') ∈ {p : Eₛ × Eᵤ | p ∈ K ∧ p.1 = 0 ∧ ‖p.2‖ ≤ r} := fun y' hy' ↦ by
+  have hA : ({0} : Set Eₛ) ×ˢ ball (0 : Eᵤ) r ⊆ K :=
+    prod_mono (singleton_subset_iff.2 (mem_closedBall_self hr)) ball_subset_closedBall
+  have hin : MapsTo (Φ (-s)) (({0} : Set Eₛ) ×ˢ ball (0 : Eᵤ) r)
+      {p : Eₛ × Eᵤ | p ∈ K ∧ p.1 = 0 ∧ ‖p.2‖ ≤ r} := by
+    rintro ⟨x₁, y'⟩ ⟨hx₁, hy'⟩
+    rw [mem_singleton_iff] at hx₁
+    subst hx₁
     obtain ⟨h1, h2, h3⟩ := forall_flow_neg_mem_Icc_one_of_fst_eq_zero_of_norm_lt hΦ hexp
       (x := (0, y')) rfl (mem_ball_zero_iff.1 hy') s hs
     exact ⟨h1, h2, h3.trans (mem_ball_zero_iff.1 hy').le⟩
-  have hcont : ContinuousOn (fun y' : Eᵤ ↦ Φ (-s) (0, y')) (closure (ball 0 r)) := by
-    rw [closure_ball 0 hr0]
-    exact hΦ.continuousOn.comp (by fun_prop) fun y' hy' ↦
-      mk_mem_prod hs' ⟨mem_closedBall_self hr, hy'⟩
-  have hy : y ∈ closure (ball (0 : Eᵤ) r) := by
-    rw [closure_ball 0 hr0]
-    exact mem_closedBall_zero_iff.2 heq.le
+  have hy : ((0 : Eₛ), y) ∈ closure (({0} : Set Eₛ) ×ˢ ball (0 : Eᵤ) r) := by
+    rw [closure_prod_eq, closure_singleton, closure_ball 0 hr0]
+    exact ⟨rfl, mem_closedBall_zero_iff.2 heq.le⟩
   rw [heq]
-  exact hC.closure_subset_iff.2 (image_subset_iff.2 hin) (hcont.image_closure ⟨y, hy, rfl⟩)
+  exact hΦ.mapsTo_closure hs' hA hC hin hy
 
 /-- **Backward orbits from the unstable axis stay in the box.** Let `Φ` be a flow on the box
 `‖x‖, ‖y‖ ≤ r` over the times `[-1, 1]` (`SymplecticGeometry.IsBoxLocalFlow`), as for a flow read

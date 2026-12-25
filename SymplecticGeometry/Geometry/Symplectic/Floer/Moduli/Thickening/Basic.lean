@@ -880,9 +880,11 @@ the isomorphism of domains (`toIso_reindex_inl_markedSegmentIso`). -/
 def markedSegmentIso (e : x.Iso y) (α : A) : (x.markedSegment α).Iso (y.markedSegment α) :=
   StableCurve.TreeCurve.Iso.mk' (e.markingIso α).toIso (e.markingIso_apply_point α)
 
+-- Not `@[simp]`: the key of the left side keeps projections of structure-valued terms
+-- (`#discr_tree_simp_key` shows them) that `simp` reduces in the goal, so `simp` does not find
+-- the lemma, not even on its own statement.
 /-- The restriction of an isomorphism to the marked segment of a datum acts as its restriction
 to the segment. -/
-@[simp]
 theorem coe_markedSegmentIso (e : x.Iso y) (α : A) :
     ⇑(e.markedSegmentIso α) = ⇑(e.markingIso α) :=
   StableCurve.TreeCurve.Iso.coe_mk' ..
