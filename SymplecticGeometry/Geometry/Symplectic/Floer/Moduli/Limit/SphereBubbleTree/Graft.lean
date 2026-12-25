@@ -38,7 +38,10 @@ be stable.
   pseudoholomorphic and attached, its root sphere is `L.w₀`, every other level with a constant
   sphere has at least two children, the sum of the energies of its spheres is the limit of the
   energies of the components, and each tree at a bubbling point is a subtree hanging from the
-  root at that point, with the same spheres.
+  root at that point, with the same spheres, and with its root sphere taking at `∞` the value of
+  the limit sphere at that point, as
+  `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_strictMono_level_of_parent_eq_some`
+  (`ChildNeck.lean`) asks of a tree at a bubbling point.
 
 ## References
 
@@ -92,12 +95,18 @@ levels `T`, pinned at `0`, and spheres `u a` of its levels, smooth and pseudohol
   of `L.affine` and `L.atInfty`, the limit of the energies of the components
   (`SphereBubbleTreeLimit.tendsto_sphereEnergy`);
 * every bubbling point `z` of `L.affine` with `|z| < L.r` carries a balanced, stable tree of
-  spheres `S`, attached to each other, whose levels embed by an injective `f` into those of `T`:
-  the root of `S` goes to a child of the root of `T` found at `z`, every other level keeps its
-  point, the children in `T` of a level `f j` are the images of the children of `j` in `S`, and
-  the spheres are those of `S`;
-* likewise every bubbling point `z` of `L.atInfty` with `|z| < L.r⁻¹`, whose tree hangs from the
-  root of `T` at the point `1 / z` of the affine chart. -/
+  spheres `S`, attached to each other, whose root sphere takes at `∞` the value of `L.w₀` at `z`,
+  and whose levels embed by an injective `f` into those of `T`: the root of `S` goes to a child of
+  the root of `T` found at `z`, every other level keeps its point, the children in `T` of a level
+  `f j` are the images of the children of `j` in `S`, and the spheres are those of `S`;
+* likewise every bubbling point `z` of `L.atInfty` with `|z| < L.r⁻¹`, whose root sphere takes at
+  `∞` the value of `L.w₀` at the point `OnePoint.invChart.symm z`, and whose tree hangs from the
+  root of `T` at the point `1 / z` of the affine chart.
+
+Each `S`, with `L.affine` or `L.atInfty`, is in the form that
+`Floer.Trajectory.exists_pos_forall_exists_strictMono_level_of_parent_eq_some` takes, with the
+chart `c` there the inclusion of `ℂ` (the identity of `GL (Fin 2) ℂ`) for `L.affine`, and
+`OnePoint.invChart.symm` (`OnePoint.invChart_symm_eq_smul`) for `L.atInfty`. -/
 theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
     (hL : (0 : ℝ × ℝ) ∉ L.atInfty.Z) :
     ∃ (T : BubbleLevelTree 0) (u : T.ι → OnePoint ℂ → M),
@@ -117,6 +126,7 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
             (fun k y ↦ (x k).sphereMap (v k).property (g k (equivRealProdCLM.symm y)))
             (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (L.affine.m z),
           S.IsBalanced η ∧ S.IsStable ∧ S.IsAttached S.sphere ∧
+          S.sphere S.root ∞ = L.w₀ (equivRealProdCLM.symm z) ∧
           ∃ f : S.ι → T.ι, Function.Injective f ∧ T.parent (f S.root) = some T.root ∧
             T.w (f S.root) = z ∧ (∀ j ≠ S.root, T.w (f j) = S.w j) ∧
             (∀ y j, T.parent y = some (f j) ↔ ∃ j', S.parent j' = some j ∧ f j' = y) ∧
@@ -127,6 +137,7 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
               (g k (OnePoint.invChart.symm (equivRealProdCLM.symm y))))
             (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (L.atInfty.m z),
           S.IsBalanced η ∧ S.IsStable ∧ S.IsAttached S.sphere ∧
+          S.sphere S.root ∞ = L.w₀ (OnePoint.invChart.symm (equivRealProdCLM.symm z)) ∧
           ∃ f : S.ι → T.ι, Function.Injective f ∧ T.parent (f S.root) = some T.root ∧
             T.w (f S.root) = equivRealProdCLM (equivRealProdCLM.symm z)⁻¹ ∧
             (∀ j ≠ S.root, T.w (f j) = S.w j) ∧
@@ -214,14 +225,16 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
   · intro z hz hzr
     have hzA : z ∈ A := Finset.mem_filter.2 ⟨hz, hzr⟩
     obtain ⟨hinj, hroot, hw, hpar, hu⟩ := hsub (.inl ⟨z, hzA⟩)
-    exact ⟨SA ⟨z, hzA⟩, (hSA _).1, (hSA _).2.1, (hSA _).2.2.1, f (.inl ⟨z, hzA⟩), hinj,
+    exact ⟨SA ⟨z, hzA⟩, (hSA _).1, (hSA _).2.1, (hSA _).2.2.1, (hSA _).2.2.2, f (.inl ⟨z, hzA⟩),
+      hinj,
       hroot.trans (congrArg some (BubbleLevelTree.graft_root ..).symm),
       (hw _).trans (S _).w_root,
       fun j hj ↦ (hw j).trans (BubbleLevelTree.recenter_w_of_ne _ _ hj), hpar, hu⟩
   · intro z hz hzr
     have hzB : z ∈ B := Finset.mem_filter.2 ⟨hz, hzr⟩
     obtain ⟨hinj, hroot, hw, hpar, hu⟩ := hsub (.inr ⟨z, hzB⟩)
-    exact ⟨SB ⟨z, hzB⟩, (hSB _).1, (hSB _).2.1, (hSB _).2.2.1, f (.inr ⟨z, hzB⟩), hinj,
+    exact ⟨SB ⟨z, hzB⟩, (hSB _).1, (hSB _).2.1, (hSB _).2.2.1, (hSB _).2.2.2, f (.inr ⟨z, hzB⟩),
+      hinj,
       hroot.trans (congrArg some (BubbleLevelTree.graft_root ..).symm),
       (hw _).trans (S _).w_root,
       fun j hj ↦ (hw j).trans (BubbleLevelTree.recenter_w_of_ne _ _ hj), hpar, hu⟩

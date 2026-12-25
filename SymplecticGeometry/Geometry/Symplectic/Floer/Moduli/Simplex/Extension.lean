@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
-import SymplecticGeometry.Analysis.Convex.OrderPolytope
+import SymplecticGeometry.Analysis.Convex.OrderPolytope.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.CayleyBallOpen
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.CayleyFamily
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Tames
