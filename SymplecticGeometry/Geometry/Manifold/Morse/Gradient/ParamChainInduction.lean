@@ -747,6 +747,31 @@ theorem ρ₀_zero (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ 
   | zero => rfl
   | succ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ih => rwa [Function.update_of_ne (by omega)]
 
+/-- The steps of the induction change only the boxes after `0`: the radius of box `0` is that of
+`D`. -/
+theorem r_zero (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) :
+    r 0 = D.r 0 := by
+  induction ht with
+  | zero => rfl
+  | succ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ih => rwa [Function.update_of_ne (by omega)]
+
+/-- The steps of the induction change only the boxes after `0`: the pieces of box `0` for the
+data of the tower are those of `D`. -/
+theorem boxPieces_zero (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀)
+    (γ' : (D.B 0).unstable → (D.B 0).stable) (X : Set ((D.B 0).stable × (D.B 0).unstable))
+    (τ : ℝ) :
+    ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).boxPieces 0 γ' X τ =
+      D.boxPieces 0 γ' X τ := by
+  rcases lt_or_ge 0 τ with hτ | hτ
+  · rw [boxPieces_of_pos _ hτ, D.boxPieces_of_pos hτ, segmentPieces_def, segmentPieces_def]
+    -- Reduce the fields of the structure instance to `D.Φ 0`, `r 0` and `ρ₀ 0`.
+    dsimp only
+    rw [ht.r_zero, ht.ρ₀_zero]
+  · rw [boxPieces_of_nonpos _ hτ, D.boxPieces_of_nonpos hτ]
+    -- Reduce the field `r` of the structure instance to `r 0`.
+    dsimp only
+    rw [ht.r_zero]
+
 /-- The steps of the induction change only the boxes after `0`: the transition time of box `0`
 is that of `D`. -/
 theorem T_zero (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) :
