@@ -165,9 +165,9 @@ noncomputable def cechSingularSmallRetraction (q : ℕ) :
     (smallCochainComplexOfFamilyXIso L _ q).inv
 
 /-- The value of the extra codegeneracy on a simplex `τ`, at the tuple `a`. -/
--- `@[simp↓]`: Tau Ceti's `pullback_obj_obj` rewrites the fibre in the type of the left side first,
--- and the left side then no longer matches.
-@[simp↓]
+-- Not `@[simp]` or `@[simp↓]`: the right side is a value in a fibre of `L` used as one of a
+-- pullback of `L`, which holds only by unfolding `pullback`. `simp` rewrites with this lemma but
+-- then cannot close the goal it leaves.
 lemma cochainComplexEval_cechSingularExtraCodegeneracy (p q : ℕ)
     (x : ((cechSingularCosimplicial L U).obj ⦋p + 1⦌).X q) (a : Fin (p + 1) → ι)
     (τ : (TopCat.toSSet.obj (TopCat.of (openCoverTupleIntersection U a))) _⦋q⦌) :
@@ -184,8 +184,10 @@ lemma cochainComplexEval_cechSingularExtraCodegeneracy (p q : ℕ)
   rfl
 
 /-- The value of the retraction on a small simplex `σ`. -/
--- Not `@[simp]`: an implicit argument of its left side holds `(TopCat.of _).carrier`, which `simp`
--- reduces in a goal but not in the keys of a lemma, so `simp` never uses it. It is used by `rw`.
+-- `@[simp↓]`: `restrictCochainComplex` is an `abbrev` whose body has `TopCat.of`, so the keys of
+-- the left side hold `(TopCat.of _).carrier`, which `simp` reduces in a goal once it visits the
+-- subterms; a pre-simp lemma is tried before that.
+@[simp↓]
 lemma smallCochainComplexOfFamilyEval_cechSingularSmallRetraction (q : ℕ)
     (x : ((cechSingularCosimplicial L U).obj ⦋0⦌).X q)
     (σ : (Y.smallSingularSubcomplex (fun i ↦ (U i : Set Y)) : SSet) _⦋q⦌) :

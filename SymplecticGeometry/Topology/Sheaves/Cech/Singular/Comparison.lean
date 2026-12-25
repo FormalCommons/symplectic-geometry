@@ -225,9 +225,9 @@ lemma flatSectionsToRestrictCochainsZero_app_eq_comp_iCycles (V : Opens Y) :
 /-- **The value of `flatSectionsToRestrictCochainsZero` at a point.** The singular `0`-cochain
 of an open `V` given by a flat section `s` of `L` over `V` takes, on the singular `0`-simplex at a
 point `x` of `V`, the value of `s` at `x`. -/
--- A pre-simp lemma: `simp` first rewrites the application of the morphism to `s` through
--- `ConcreteCategory.hom`, and the left-hand side then no longer matches.
-@[simp↓]
+-- Not `@[simp]` or `@[simp↓]`: the element on the left is a cochain of `V` only by unfolding
+-- `restrictCochainComplexPresheaf`. `simp` rewrites with this lemma but then cannot close the goal
+-- it leaves.
 lemma cochainComplexEval₀_flatSectionsToRestrictCochainsZero_app_apply (V : Opens Y)
     (s : L.flatSectionsSheaf.presheaf.obj (op V)) (x : V) :
     cochainComplexEval₀ _ x ((flatSectionsToRestrictCochainsZero L).app (op V) s) = s.val x := by

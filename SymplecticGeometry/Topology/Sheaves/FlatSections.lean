@@ -416,7 +416,8 @@ def constHomEquivFlatSubmodule :
 
 /-- The flat section that `constHomEquivFlatSubmodule` gives for `m`, at a point `x`: the image
 of `m` under the component of `φ` at `x`. -/
-@[simp]
+-- Not `@[simp]`: `m : M` is used as an element of a fibre of `constantFunctor`, which holds only
+-- by unfolding it. `simp` rewrites with this lemma but then cannot close the goal it leaves.
 -- The type of `φ` is left to unification, which takes it from `constHomEquivFlatSubmodule`.
 theorem constHomEquivFlatSubmodule_apply_coe (φ) (m : M) (x : U) :
     (L.constHomEquivFlatSubmodule U M φ m).val x = φ.app (FundamentalGroupoid.mk x) m :=
@@ -424,8 +425,9 @@ theorem constHomEquivFlatSubmodule_apply_coe (φ) (m : M) (x : U) :
 
 /-- The inverse of `constHomEquivFlatSubmodule`, evaluated at a point `x` and at `m`: the value
 at `x` of the flat section `f m`. -/
--- A pre-simp lemma: see the implementation notes.
-@[simp↓]
+-- Not `@[simp]`: the right side is a value in a fibre of `L` used as one of the pullback of `L`,
+-- which holds only by unfolding `pullback`. `simp` rewrites with this lemma but then cannot close
+-- the goal it leaves.
 theorem constHomEquivFlatSubmodule_symm_apply_app (f : M →ₗ[k] L.flatSubmodule U)
     (x : FundamentalGroupoid (TopCat.of U)) (m : M) :
     ((L.constHomEquivFlatSubmodule U M).symm f).app x m = (f m).val x.as :=
@@ -811,8 +813,8 @@ theorem flatSectionsRestrictMap_def :
 
 /-- The morphism `flatSectionsRestrictMap L f hf` sends a flat section `s` over `V` to
 `x ↦ s (f x)` over the preimage of `V` in `K`. -/
--- A pre-simp lemma, as `flatSectionsPullbackMap_hom_app_apply_coe`.
-@[simp↓]
+-- Not `@[simp]`: the point of the preimage is used as one of a subtype that it equals only by
+-- unfolding. `simp` rewrites with this lemma but then cannot close the goal it leaves.
 theorem flatSectionsRestrictMap_hom_app_apply_coe (V : (Opens (TopCat.of K'))ᵒᵖ)
     (s : ((pullback (TopCat.ofHom (ContinuousMap.subtypeVal K')).hom).obj L).flatSubmodule
       (V.unop : Set K'))

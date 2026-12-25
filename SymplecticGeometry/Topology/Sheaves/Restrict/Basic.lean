@@ -197,26 +197,22 @@ variable {C}
 /-- On an open `V` of `f(X)`, the isomorphism `sheafPullbackCompPushforwardIso` at a sheaf `G` on
 `Y` is the restriction map of `G` along the equality of the image of `V` in `Y` with the image
 under `f` of its preimage in `X`. -/
-@[simp]
--- `op V` is typed in `Opens` of the open itself, not of its `TopCat.of`: `simp` reduces
--- `(TopCat.of _).carrier` in a goal but not in the keys of a lemma, which would then never match.
+-- Not `@[simp]`: `functor_obj_map_isoFunctorObjTop_hom V` takes `V` as an open of
+-- `(Opens.toTopCat Y).obj _`, which `V` is only by unfolding. `simp` rewrites with this lemma but
+-- then cannot close the goal it leaves.
 lemma sheafPullbackCompPushforwardIso_hom_app_hom_app (G : Y.Sheaf C)
     (V : Opens (hf.isOpenMap.functor.obj ⊤)) :
-    ((hf.sheafPullbackCompPushforwardIso C).hom.app G).hom.app
-      (op V : (Opens (hf.isOpenMap.functor.obj ⊤))ᵒᵖ) =
+    ((hf.sheafPullbackCompPushforwardIso C).hom.app G).hom.app (op V) =
       G.obj.map (eqToHom (hf.functor_obj_map_isoFunctorObjTop_hom V).symm).op := by
   exact Functor.sheafPushforwardContinuousComp'_hom_app_hom_app _ _ _ _ _ _ _
 
 /-- On an open `V` of `f(X)`, the inverse of `sheafPullbackCompPushforwardIso` at a sheaf `G` on
 `Y` is the restriction map of `G` along the equality of the image under `f` of the preimage of `V`
 in `X` with the image of `V` in `Y`. -/
-@[simp]
--- `op V` is typed in `Opens` of the open itself, not of its `TopCat.of`: `simp` reduces
--- `(TopCat.of _).carrier` in a goal but not in the keys of a lemma, which would then never match.
+-- Not `@[simp]`, for the reason given at `sheafPullbackCompPushforwardIso_hom_app_hom_app`.
 lemma sheafPullbackCompPushforwardIso_inv_app_hom_app (G : Y.Sheaf C)
     (V : Opens (hf.isOpenMap.functor.obj ⊤)) :
-    ((hf.sheafPullbackCompPushforwardIso C).inv.app G).hom.app
-      (op V : (Opens (hf.isOpenMap.functor.obj ⊤))ᵒᵖ) =
+    ((hf.sheafPullbackCompPushforwardIso C).inv.app G).hom.app (op V) =
       G.obj.map (eqToHom (hf.functor_obj_map_isoFunctorObjTop_hom V)).op := by
   exact Functor.sheafPushforwardContinuousComp'_inv_app_hom_app _ _ _ _ _ _ _
 
@@ -261,7 +257,8 @@ lemma comp_eqToHom_sheafRestrict_obj_obj_obj'_symm (F : Sheaf (Opens.grothendiec
 /-- In a concrete category, the `eqToHom` of `Opens.sheafRestrict_obj_obj_obj'` acts as the
 identity on sections: it sends a section `s` of the restriction of `F` over `V` to `s`, now read
 as a section of `F` over the image of `V` in `X`. -/
-@[simp]
+-- Not `@[simp]`: the right side has the type of the left only by unfolding `Opens.sheafRestrict`.
+-- `simp` rewrites with this lemma but then cannot close the goal it leaves.
 lemma eqToHom_sheafRestrict_obj_obj_obj'_apply {FA : A → A → Type*} {CA : A → Type*}
     [∀ Z Z', FunLike (FA Z Z') (CA Z) (CA Z')] [ConcreteCategory A FA]
     (F : Sheaf (Opens.grothendieckTopology X) A) (V : Opens U)
@@ -355,7 +352,9 @@ noncomputable def pushforwardCompSheafRestrictIsoRestrictPreimage :
 /-- On an open `V` of `U`, the isomorphism `pushforwardCompSheafRestrictIsoRestrictPreimage` at a
 sheaf `G` on `X` is the restriction map of `G` along the equality of the two descriptions of the
 preimage of `V` in `X`. -/
-@[simp]
+-- Not `@[simp]`: the right side has the type of the left only by unfolding `Opens.sheafRestrict`
+-- and `Sheaf.pushforward`. `simp` rewrites with this lemma but then cannot close the goal it
+-- leaves.
 lemma pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app (G : X.Sheaf A)
     (V : Opens U) :
     ((pushforwardCompSheafRestrictIsoRestrictPreimage f U A).hom.app G).hom.app (op V) =

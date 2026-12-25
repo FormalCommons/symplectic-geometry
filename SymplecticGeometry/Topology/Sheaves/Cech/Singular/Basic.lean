@@ -331,8 +331,10 @@ lemma cechSingularCosimplicialXLift_π (p q : ℕ) {M : ModuleCat.{max v w} R}
   exact Pi.lift_comp_π φ a
 
 /-- The component of `cechSingularCosimplicialXLift L U p q φ` at the tuple `a`, on elements. -/
--- Not `@[simp]`: an implicit argument of its left side holds `(TopCat.of _).carrier`, which `simp`
--- reduces in a goal but not in the keys of a lemma, so `simp` never uses it. It is used by `rw`.
+-- `@[simp↓]`: `restrictCochainComplex` is an `abbrev` whose body has `TopCat.of`, so the keys of
+-- the left side hold `(TopCat.of _).carrier`, which `simp` reduces in a goal once it visits the
+-- subterms; a pre-simp lemma is tried before that.
+@[simp↓]
 lemma cechSingularCosimplicialXLift_π_apply (p q : ℕ) {M : ModuleCat.{max v w} R}
     (φ : ∀ a : Fin (p + 1) → ι,
       M ⟶ (restrictCochainComplex L (openCoverTupleIntersection U a)).X q)
