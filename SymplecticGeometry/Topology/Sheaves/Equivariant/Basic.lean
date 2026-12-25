@@ -511,11 +511,11 @@ theorem translateRep_apply (hp : ∀ g y, p (ρ g y) = p y) (U : Opens X) (g : G
 action of `g` on `q_* F`. -/
 theorem pushforward_map_pushforwardAction_comp_pushforwardCompIsoOfEq_hom_app
     (hp : ∀ g y, p (ρ g y) = p y) {Z : TopCat.{u}} {f : X ⟶ Z} {q : Y ⟶ Z}
-    (hq : ∀ g y, q (ρ g y) = q y) (hpq : p ≫ f = q) (g : G) :
+    (hpq : p ≫ f = q) (g : G) :
     (Sheaf.pushforward _ f).map (ObjectProperty.homMk (e.pushforwardAction p hp g)) ≫
         (Sheaf.pushforwardCompIsoOfEq _ hpq).hom.app F =
       (Sheaf.pushforwardCompIsoOfEq _ hpq).hom.app F ≫
-        ObjectProperty.homMk (e.pushforwardAction q hq g) := by
+        ObjectProperty.homMk (e.pushforwardAction q (fun g y ↦ by simp [← hpq, hp]) g) := by
   ext ⟨W⟩ : 3
   rw [← cancel_mono (Sheaf.pushforwardObjObjIso q F W).hom,
     ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
@@ -854,7 +854,7 @@ noncomputable def invariantPushforwardPushforwardIso (hp : ∀ g y, p (ρ g y) =
     (e.isLimitInvariantPushforwardCone q hq)
     (NatIso.ofComponents (fun _ ↦ (Sheaf.pushforwardCompIsoOfEq _ hpq).app F) fun g ↦ by
       simp only [Functor.comp_map, SingleObj.functor_map, pushforwardActionHom_apply_asHom]
-      exact e.pushforward_map_pushforwardAction_comp_pushforwardCompIsoOfEq_hom_app p hp hq hpq g)
+      exact e.pushforward_map_pushforwardAction_comp_pushforwardCompIsoOfEq_hom_app p hp hpq g)
 
 /-- The isomorphism `invariantPushforwardPushforwardIso`, followed by the inclusion of the
 invariant sections into `q_* F`, is the pushforward along `f` of the inclusion into `p_* F`,
