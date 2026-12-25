@@ -121,6 +121,18 @@ theorem flowHamiltonianVectorField_of_notMem (σ : JHSimplex ω n) (s₀ t : ℝ
   -- The zero of the definition is that of `TangentSpace I q`, a synonym of `E`.
   rfl
 
+/-- The Hamiltonian vector field along the flow lines of the simplex has period one in `t`, since
+the Hamiltonians of the family do. -/
+@[simp]
+theorem flowHamiltonianVectorField_add_one (σ : JHSimplex ω n) (s₀ t : ℝ) (q : M) :
+    σ.flowHamiltonianVectorField s₀ (t + 1) q = σ.flowHamiltonianVectorField s₀ t q := by
+  funext c
+  by_cases hc : c ∈ orderPolytope (Fin n)
+  · rw [flowHamiltonianVectorField_of_mem σ _ _ _ hc, flowHamiltonianVectorField_of_mem σ _ _ _ hc,
+      flowLineHamiltonian_add_one]
+  · rw [flowHamiltonianVectorField_of_notMem σ _ _ _ hc,
+      flowHamiltonianVectorField_of_notMem σ _ _ _ hc]
+
 /-- The Hamiltonian vector field along the flow lines of the simplex is smooth in the starting
 point, on the simplex. -/
 theorem contDiffOn_flowHamiltonianVectorField (σ : JHSimplex ω n) (s₀ t : ℝ) (q : M) :
@@ -191,6 +203,16 @@ theorem flowHamiltonianVectorFieldDeriv_def (σ : JHSimplex ω n) (s₀ t : ℝ)
     σ.flowHamiltonianVectorFieldDeriv s₀ t q c₀ =
       fderivWithin ℝ (σ.flowHamiltonianVectorField s₀ t q) (orderPolytope (Fin n)) c₀ :=
   (rfl)
+
+/-- The derivative in the starting point of the Hamiltonian vector field along the flow lines has
+period one in `t`. -/
+@[simp]
+theorem flowHamiltonianVectorFieldDeriv_add_one (σ : JHSimplex ω n) (s₀ t : ℝ) (q : M)
+    (c₀ : Fin n → ℝ) :
+    σ.flowHamiltonianVectorFieldDeriv s₀ (t + 1) q c₀ =
+      σ.flowHamiltonianVectorFieldDeriv s₀ t q c₀ := by
+  rw [flowHamiltonianVectorFieldDeriv_def, flowHamiltonianVectorFieldDeriv_def,
+    flowHamiltonianVectorField_add_one]
 
 /-- At a point `c₀` of the simplex, the Hamiltonian vector field along the flow lines has
 derivative `σ.flowHamiltonianVectorFieldDeriv s₀ t q c₀` within the simplex. -/
