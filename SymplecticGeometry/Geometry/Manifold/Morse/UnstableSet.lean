@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.Unbounded
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
+import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
 
 /-!
 # The unstable set near a critical point where the field is linear
@@ -588,9 +589,9 @@ theorem injOn_globalFlow_toChart_symm_negativeExtend
   have hne {c : EuclideanSpace ℝ {i // φ.weight i < 0}} (hc0 : c ≠ 0) (hc : ‖c‖ ≤ ρ) :
       Φ (θ c) (φ.toChart.symm (φ.negativeExtend c.ofLp)) ≠ p := by
     intro h
-    have h' := congrArg (Φ (-θ c)) h
-    rw [Flow.map_neg_apply_map, φ.globalFlow_self hX hXc hXφ] at h'
-    exact φ.toChart_symm_negativeExtend_ne (by simpa using hc0) (hρ c hc) h'
+    exact φ.toChart_symm_negativeExtend_ne (by simpa using hc0) (hρ c hc) <|
+      Flow.eq_of_fixed_of_mem_orbit (φ.globalFlow_self hX hXc hXφ)
+        ((Flow.mem_orbit_iff _).2 ⟨θ c, h⟩)
   have hzero := φ.globalFlow_toChart_symm_negativeExtend_zero hX hXc hXφ (θ 0)
   intro c hc c' hc' h
   rw [mem_closedBall_zero_iff] at hc hc'

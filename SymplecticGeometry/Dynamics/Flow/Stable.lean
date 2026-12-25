@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Dynamics.Flow.Stable
 import Mathlib.Order.Filter.AtTopBot.Archimedean
+import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
 
 /-!
 # Stable sets of a flow that are a single point, and orbits that do not reach their limit
@@ -14,8 +15,8 @@ import Mathlib.Order.Filter.AtTopBot.Archimedean
 Let `φ` be a flow of `ℝ` on a topological space and `p` a rest point of `φ`. If, near `p`, the
 only point of the stable set of `p` is `p` itself, then the stable set of `p` is `{p}`
 (`Flow.stableSet_eq_singleton_of_eventually`): the orbit of any point of the stable set enters
-that neighbourhood, where it can only be at `p`, and flowing back from the rest point `p` gives
-the point itself.
+that neighbourhood, where it can only be at `p`, and a point whose orbit passes through the rest
+point `p` is `p` (`Flow.eq_of_fixed_of_mem_orbit`).
 
 This local-to-global step is the end of the proof of Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.unstableSet_eq_singleton_of_manifoldMorseIndex_eq_zero`
@@ -23,8 +24,8 @@ This local-to-global step is the end of the proof of Tau Ceti's
 The proof here takes the same steps for stable sets of an arbitrary flow.
 
 In a Hausdorff space, the orbit of a point `x ≠ p` of the stable set of `p` never reaches `p`
-(`Flow.apply_ne_of_mem_stableSet`): `p` is a rest point (`Flow.fixed_of_mem_stableSet`), so
-flowing back from it gives `p` again.
+(`Flow.apply_ne_of_mem_stableSet`): `p` is a rest point (`Flow.fixed_of_mem_stableSet`), and
+a point whose orbit contains a rest point is that rest point.
 
 In a T1 space, a rest point in `Wᵘ(a) ∩ Wˢ(b)` forces `a = b`
 (`Flow.eq_of_mem_unstableSet_inter_stableSet_of_forall_eq`): its orbit is constant, so both of
@@ -59,15 +60,15 @@ theorem stableSet_eq_singleton_of_eventually {φ : Flow ℝ α} {p : α} (hfix :
     stableSet φ p = {p} := by
   refine Subset.antisymm (fun x hx ↦ ?_) (singleton_subset_iff.2 ?_)
   · obtain ⟨T, hT⟩ := ((mem_stableSet.1 hx).eventually h).exists
-    rw [mem_singleton_iff, ← φ.map_neg_apply_map T x,
-      hT ((apply_mem_stableSet_iff φ T).2 hx), hfix]
+    exact mem_singleton_iff.2 <| eq_of_fixed_of_mem_orbit hfix <|
+      (mem_orbit_iff φ).2 ⟨T, hT ((apply_mem_stableSet_iff φ T).2 hx)⟩
   · simpa [mem_stableSet, hfix] using tendsto_const_nhds
 
 /-- **An orbit does not reach its limit.** In a Hausdorff space, the orbit of a point `x ≠ p` of
 the stable set of `p` under a flow of `ℝ` never passes through `p`. -/
 theorem apply_ne_of_mem_stableSet [T2Space α] {φ : Flow ℝ α} {p x : α}
-    (hx : x ∈ stableSet φ p) (hxp : x ≠ p) (t : ℝ) : φ t x ≠ p := fun h ↦ hxp <| by
-  rw [← φ.map_neg_apply_map t x, h, fixed_of_mem_stableSet hx]
+    (hx : x ∈ stableSet φ p) (hxp : x ≠ p) (t : ℝ) : φ t x ≠ p := fun h ↦
+  hxp <| eq_of_fixed_of_mem_orbit (fixed_of_mem_stableSet hx) ((mem_orbit_iff φ).2 ⟨t, h⟩)
 
 /-- **A rest point on an orbit from `a` to `b` forces `a = b`.** In a T1 space, if a point `x`
 fixed by every time map of a flow `φ` of `ℝ` lies in `Wᵘ(a) ∩ Wˢ(b)`, then `a = b`. -/
