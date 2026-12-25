@@ -8,12 +8,12 @@ module
 public import Mathlib.Algebra.Order.Archimedean.Basic
 
 /-!
-# Induction in steps of bounded length in an archimedean ordered semiring
+# Induction in steps of bounded length in an archimedean ordered additive monoid
 
-A supplement to `Mathlib.Algebra.Order.Archimedean.Basic`. In an archimedean, linearly and
-strictly ordered semiring `K` in which `a ≤ b` gives `c` with `b = a + c` (such as `ℕ`, `ℤ`,
-`ℚ` or `ℝ`), let `h > 0`. A property that holds at `0`, and passes from `u ≥ 0` to `v + u` for
-each `v ∈ (0, h]` with `u + v ≤ t`, holds on all of `[0, t]`
+A supplement to `Mathlib.Algebra.Order.Archimedean.Basic`. In an archimedean, linearly ordered
+cancellative additive monoid `K` in which `a ≤ b` gives `c` with `b = a + c` (such as `ℕ`,
+`ℤ`, `ℚ` or `ℝ`), let `h > 0`. A property that holds at `0`, and passes from `u ≥ 0` to
+`v + u` for each `v ∈ (0, h]` with `u + v ≤ t`, holds on all of `[0, t]`
 (`SymplecticGeometry.forall_mem_Icc_of_step`).
 
 The proof is an induction on an `n : ℕ` with `u ≤ n • h`, which `Archimedean.arch` gives. The
@@ -27,12 +27,13 @@ namespace SymplecticGeometry
 
 open Set
 
-/-- **Induction on `[0, t]` in steps of length at most `h`.** In an archimedean, linearly and
-strictly ordered semiring in which `a ≤ b` gives `c` with `b = a + c`, let `h > 0`. If `P 0`
-holds, and `P u` implies `P (v + u)` whenever `0 ≤ u`, `0 < v ≤ h` and `u + v ≤ t`, then `P u`
-holds for every `u ∈ [0, t]`. -/
-theorem forall_mem_Icc_of_step {K : Type*} [Semiring K] [LinearOrder K] [IsStrictOrderedRing K]
-    [ExistsAddOfLE K] [Archimedean K] {t h : K} {P : K → Prop} (hh : 0 < h) (h0 : P 0)
+/-- **Induction on `[0, t]` in steps of length at most `h`.** In an archimedean, linearly
+ordered cancellative additive monoid in which `a ≤ b` gives `c` with `b = a + c`, let `h > 0`.
+If `P 0` holds, and `P u` implies `P (v + u)` whenever `0 ≤ u`, `0 < v ≤ h` and `u + v ≤ t`,
+then `P u` holds for every `u ∈ [0, t]`. -/
+theorem forall_mem_Icc_of_step {K : Type*} [AddCommMonoid K] [LinearOrder K]
+    [IsOrderedCancelAddMonoid K] [ExistsAddOfLE K] [Archimedean K] {t h : K} {P : K → Prop}
+    (hh : 0 < h) (h0 : P 0)
     (hstep : ∀ u ≥ (0 : K), ∀ v ∈ Ioc (0 : K) h, u + v ≤ t → P u → P (v + u)) :
     ∀ u ∈ Icc 0 t, P u := by
   -- By induction on `n`, `P u` holds at every `u ∈ [0, t]` with `u ≤ n • h`.
