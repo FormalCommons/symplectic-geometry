@@ -36,7 +36,7 @@ box `0` at `(D.B 0).read (y₀, 0)`. Its exit point is the point of `u` on the l
 point of `P (0, s, v₀)`, which lies in the unstable set of `D.c 1`, moved back a little along
 its orbit so that box `0` reads it on its unstable factor
 (`BoxChainData.exists_read_zero_eq_negGradientFlow_neg_mem_interior`,
-`BoxChainData.eventually_exists_read_zero_eq_of_mem_unstableSet`).
+`NegGradientBoxChart.eventually_exists_read_zero_eq_of_mem_unstableSet`).
 
 The proof puts together:
 * the entrance of `u` into box `0` on the slice of the tower
@@ -432,7 +432,7 @@ theorem IsGluingTower.eventually_exists_read_zero_mem_orbit_exit_zero
         · exact lt_irrefl _ hfq'.2
         · exact (hb.c_lt_exit_zero hj hj0).not_ge hfq'.1
     filter_upwards [hunst, htend.eventually hv'V,
-      htend.eventually (D.eventually_exists_read_zero_eq_of_mem_unstableSet hread hUn hv'r)]
+      htend.eventually ((D.B 0).eventually_exists_read_zero_eq_of_mem_unstableSet hread hUn hv'r)]
       with u hu hV' hR
     have hyu := Flow.isInvariant_unstableSet _ _ (-σ) (hu (hL u))
     obtain ⟨w, hw, hweq⟩ := hR hyu
