@@ -482,8 +482,9 @@ theorem weightedCoeff_apply_apply (κ : ℝ → ℝ) (z : ℝ × ℝ) (v : F × 
 
 /-- **The weighted coefficient field is essentially bounded** on the strip when the weight has
 bounded derivative: `frameCoeff Φ` is (`memLp_frameCoeff`), and so is `κ'(s) • fst`. -/
-theorem memLp_weightedCoeff [FiniteDimensional ℝ F] {κ : ℝ → ℝ} {C : ℝ}
+theorem memLp_weightedCoeff {κ : ℝ → ℝ} {C : ℝ}
     (hκ : ∀ s, ‖deriv κ s‖ ≤ C) : MemLp (Φ.weightedCoeff κ) ∞ StripSobolev.stripMeasure := by
+  have := Φ.finiteDimensional
   -- The type is given so that `MemLp.sub` takes the normed structure of the operators.
   refine MemLp.sub (E := F × F × F →L[ℝ] F) Φ.memLp_frameCoeff
     (memLp_top_of_bound ?_ C (Eventually.of_forall fun z ↦ ?_))
@@ -514,7 +515,7 @@ theorem weightedOperatorL_apply (κ : ℝ → ℝ) (p : ℝ≥0∞) [Fact (1 ≤
   (rfl)
 
 /-- For a weight with bounded derivative, the elliptic part acts pointwise on the jet of `ζ`. -/
-theorem coeFn_weightedOperatorL [FiniteDimensional ℝ F] {κ : ℝ → ℝ} {C : ℝ}
+theorem coeFn_weightedOperatorL {κ : ℝ → ℝ} {C : ℝ}
     (hκ : ∀ s, ‖deriv κ s‖ ≤ C) (p : ℝ≥0∞) [Fact (1 ≤ p)] (ζ : CylinderSobolev.W1p F p) :
     Φ.weightedOperatorL κ p ζ =ᵐ[StripSobolev.stripMeasure]
       fun z ↦ Φ.weightedCoeff κ z ((ζ : Lp (F × F × F) p StripSobolev.stripMeasure) z) := by
@@ -726,7 +727,7 @@ vanishes for `|z.1|` large, the elliptic part `weightedOperatorL` on the weighte
 variation plus the term of finite rank `weightedFiniteTermL` on the variation at the extra marks,
 `deriv v.χ 0` and `deriv v.e 0`, is almost everywhere the weighted reading
 `z ↦ e^{κ(s)} (Φ i z)⁻¹ (x.cylinderLinearization w v i z)` of the cylinder linearization. -/
-theorem Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL [FiniteDimensional ℝ F]
+theorem Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL
     {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ} {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ)
     {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ⊤) (v : x.Variation) (i : Fin (x.domain.length + 1))
     (hv : ∃ R, ∀ z : ℝ × ℝ, R ≤ |z.1| → x.cylinderLinearization w v i z = 0) :
