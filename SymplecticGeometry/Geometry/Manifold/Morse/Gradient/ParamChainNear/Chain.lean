@@ -233,27 +233,6 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajector
       · rw [← Fin.castSucc_zero, hc'e 0]
         simpa only [Fin.val_zero, ht0, Flow.map_zero_apply] using hse
 
-/-- **A chain along a broken trajectory that ends at the critical point of the last box leaves
-that box at it.** Let `P (0, s, v₀)` be the chain broken along the trajectory of a gluing tower
-`ht` through `n + 1` boxes, whose points on the levels `lv` record a broken trajectory from `p` to
-`q` (`BoxChainData.IsGluingTower.IsBrokenChainRecord`), and let `q = D.c (n + 1)` be the critical
-point of the last box, at which `P (0, s, v₀)` leaves it: `(D.B n).read (0, v₀) = D.c (n + 1)`.
-Then every chain `c` that runs along the orbits of a broken trajectory `u` from `p` to `q` against
-`P (0, s, v₀)` (`BoxChainData.RunsAlongBrokenTrajectory`) leaves its last box at `D.c (n + 1)`:
-the point of `u` on the level of `q` is `q`, whose orbit is `{q}`. -/
-theorem IsGluingTower.exit_last_eq_c_of_runsAlongBrokenTrajectory
-    (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q) (hq : q = D.c (n + 1))
-    (hv₀ : (D.B n).read (0, v₀) = D.c (n + 1)) {u : lv ⁻¹' Ioo (f q) (f p) → M}
-    (hu : u ∈ (negGradientFlow g hf).brokenTrajectorySpace f lv p q) {c : Chains M (n + 1)}
-    (hcu : D.RunsAlongBrokenTrajectory (P (0, s, v₀)) lv p q u c) :
-    (c.2.2 (Fin.last n)).2 = D.c (n + 1) := by
-  have ho : ((P (0, s, v₀)).2.2 (Fin.last n)).2 = q := hb.exit_last_eq.trans (hv₀.trans hq.symm)
-  have h := hcu.exit_mem_orbit (Fin.last n) (by rw [ho]; exact ⟨le_rfl, hq ▸ hb.c_last_le⟩)
-  rw [ho, Flow.brokenTrajectoryLevelPoint_of_le_apply hf.continuous
-    (fun _ ↦ strictAnti_negGradientFlow g hf) (Flow.mem_brokenTrajectorySpace.1 hu).2 le_rfl] at h
-  obtain ⟨t, htc⟩ := (Flow.mem_orbit_iff _).1 h
-  rw [← htc, hq, negGradientFlow_eq_self g hf (hb.c_mem_criticalPoints n le_rfl)]
-
 /-- **A chain along a broken trajectory that ends at the critical point of the last box is broken
 in that box.** Let `P (0, s, v₀)`, `p` and `q = D.c (n + 1)` be as in
 `IsGluingTower.exit_last_eq_c_of_runsAlongBrokenTrajectory`, with
