@@ -228,18 +228,16 @@ lemma sheafRestrictPushforwardLift_def
   (rfl)
 
 /-- The restriction to `s ⊓ U` of `IsOpen.sheafRestrictPushforwardLift y`, read as a morphism to
-the restriction of `G` to `s ⊓ U` through Tau Ceti's
-`TopologicalSpace.Opens.sheafRestrictionCompositionIso` and by `IsOpen.sheafRestrictPushforwardIso`,
-is `y`. -/
+the restriction of `G` to `s ⊓ U` through
+`TopologicalSpace.Opens.restrictAlongInclusionSheafRestrictPushforwardIso`, is `y`. -/
 @[reassoc]
 theorem restrictAlongInclusion_map_sheafRestrictPushforwardLift
     (y : (Opens.restrictAlongInclusion (inf_le_right : (⟨s, hs⟩ : Opens X) ⊓ U ≤ U)).obj F ⟶
       (Opens.restrictAlongInclusion (inf_le_left : (⟨s, hs⟩ : Opens X) ⊓ U ≤ ⟨s, hs⟩)).obj G) :
     (Opens.restrictAlongInclusion (inf_le_right : (⟨s, hs⟩ : Opens X) ⊓ U ≤ U)).map
         (hs.sheafRestrictPushforwardLift y) ≫
-        (Opens.sheafRestrictionCompositionIso inf_le_right).hom.app _ ≫
-        (Opens.sheafRestrictionCompositionIso inf_le_left).inv.app _ ≫
-        (Opens.restrictAlongInclusion inf_le_left).map (hs.sheafRestrictPushforwardIso G).hom =
+        (Opens.restrictAlongInclusionSheafRestrictPushforwardIso (W := ⟨s, hs⟩) inf_le_right
+          inf_le_left G).hom =
       y :=
   Opens.restrictAlongInclusion_map_sheafRestrictPushforwardLift y
 
@@ -253,10 +251,8 @@ theorem restrictAlongInclusion_map_sheafRestrictPushforwardLift_of_le {W' : Open
       (Opens.restrictAlongInclusion (inf_le_left : (⟨s, hs⟩ : Opens X) ⊓ U ≤ ⟨s, hs⟩)).obj G) :
     (Opens.restrictAlongInclusion (h.trans inf_le_right)).map
         (hs.sheafRestrictPushforwardLift y) ≫
-        (Opens.sheafRestrictionCompositionIso (h.trans inf_le_right)).hom.app _ ≫
-        (Opens.sheafRestrictionCompositionIso (h.trans inf_le_left)).inv.app _ ≫
-        (Opens.restrictAlongInclusion (h.trans inf_le_left)).map
-          (hs.sheafRestrictPushforwardIso G).hom =
+        (Opens.restrictAlongInclusionSheafRestrictPushforwardIso (W := ⟨s, hs⟩)
+          (h.trans inf_le_right) (h.trans inf_le_left) G).hom =
       (Opens.restrictAlongInclusionCompIso A inf_le_right h).inv.app F ≫
         (Opens.restrictAlongInclusion h).map y ≫
         (Opens.restrictAlongInclusionCompIso A inf_le_left h).hom.app G :=
