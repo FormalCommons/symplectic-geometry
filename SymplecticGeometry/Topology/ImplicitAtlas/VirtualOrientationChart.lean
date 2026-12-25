@@ -324,7 +324,10 @@ theorem stalkFunctor_map_virtualOrientationSheafChartIso_hom_stalkPullbackIso_ho
         (𝒜.virtualOrientationSheaf k) _).hom
           ((𝒜.virtualOrientationSheaf k).presheaf.germ U _ hy' σ))
   simp only [ConcreteCategory.comp_apply] at h₁ h₂
-  rw [Presheaf.germ_comp_eqToHom_stalk_apply] at h₁
+  have e : 𝒜.regZeroSetToBase I y =
+      ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)) (ofHom (𝒜.regZeroSetFootprint I) y) := by
+    rw [ImplicitAtlas.Core.regZeroSetToBase_def, ConcreteCategory.comp_apply]
+  rw [Presheaf.germ_comp_eqToHom_stalk_apply _ e] at h₁
   rw [virtualOrientationSheafChartIso_def, Iso.trans_hom, Iso.trans_hom,
     Sheaf.stalkFunctor_map_comp_hom_apply, Iso.app_hom, Iso.symm_hom, h₁,
     Sheaf.stalkFunctor_map_comp_hom_apply, Functor.mapIso_hom, ← h₂]
@@ -447,7 +450,8 @@ theorem virtualOrientationSheafChartIso_footprint (hA : 𝒜.IsLocallyOrientable
   have h₁ :=
     𝒜.stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientationSheafRestrictIso
       k h W hWI hWJ D ((W.sheafRestrict.map (𝒜.virtualOrientationSheafπ k I)).hom.app (op D)
-        ((𝒜.virtualOrientationSheaf k).presheaf.map (homOfLE hDU).op σ)) z hzD
+        ((𝒜.virtualOrientationSheaf k).presheaf.map (homOfLE hDU).op σ)) z
+        ((𝒜.map_regZeroSetToBase_obj J _).le hzD)
   have hIJ := ConcreteCategory.congr_hom (congrArg (fun f ↦ f.hom.app (op D))
     (𝒜.sheafRestrict_map_virtualOrientationSheafπ_comp_chartOrientationSheafRestrictIso_hom k h W
       hWI hWJ)) ((𝒜.virtualOrientationSheaf k).presheaf.map (homOfLE hDU).op σ)
@@ -546,8 +550,8 @@ followed by the inclusion `ι` of `V_I`. For a section `σ` of `F` over an open 
 section of `chartOrientationSheaf 𝒜 k I` over `ι⁻¹ U` that `footprintPullbackIsoOfChartIso` sends
 the pullback of `σ` along `ι` to is, read (`chartOrientationSheaf_def`,
 `SymplecticGeometry.EquivariantStructure.invariantPushforwardObjEquiv`) as a `Γ_I`-invariant
-section of `o_(X_I^reg) ⊗ o_(E_I)^∨` over `p⁻¹ (ι⁻¹ U)` and restricted to the equal open set
-`q⁻¹ U`, the image under `φ` of the pullback of `σ` along `q`. -/
+section of `o_(X_I^reg) ⊗ o_(E_I)^∨` over `p⁻¹ (ι⁻¹ U)`, the image under `φ` of the pullback of `σ`
+along `q`, restricted from `q⁻¹ U` to the equal open set `p⁻¹ (ι⁻¹ U)`. -/
 theorem coe_invariantPushforwardObjEquiv_footprintPullbackIsoOfChartIso_hom_app_apply
     {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)} {I : Finset A}
     (φ : (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj F ≅
@@ -558,10 +562,7 @@ theorem coe_invariantPushforwardObjEquiv_footprintPullbackIsoOfChartIso_hom_app_
         (𝒜.regZeroSetToBase_restrictAction I))
       (𝒜.regZeroSetOrientationEquivariantStructure k I) φ.hom)
     (U : Opens (TopCat.of X)) (σ : F.obj.obj (op U)) :
-    ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I)).obj.map
-        (eqToHom (congrArg (fun q ↦ op ((Opens.map q).obj U)) (𝒜.regZeroSetToBase_def I).symm))
-      ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv _
+    ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv _
         (𝒜.regZeroSetFootprint_restrictAction I) _
           ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app (op _)
             ((𝒜.footprintPullbackIsoOfChartIso k φ hφ).hom.hom.app _
@@ -572,7 +573,11 @@ theorem coe_invariantPushforwardObjEquiv_footprintPullbackIsoOfChartIso_hom_app_
             (𝒜.regZeroSetOrientationSheaf k I)).obj.obj
           (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
             ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj U)))) =
-      φ.hom.hom.app _ ((Sheaf.pullbackPushforwardUnit (𝒜.regZeroSetToBase I) F).app (op U) σ) := by
+      ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+          (𝒜.regZeroSetOrientationSheaf k I)).obj.map
+        (homOfLE (𝒜.map_regZeroSetToBase_obj I U).ge).op
+        (φ.hom.hom.app (op ((Opens.map (𝒜.regZeroSetToBase I)).obj U))
+          ((Sheaf.pullbackPushforwardUnit (𝒜.regZeroSetToBase I) F).app (op U) σ)) := by
   rw [footprintPullbackIsoOfChartIso_def]
   -- `chartOrientationSheaf 𝒜 k I` is the sheaf of invariant sections only through
   -- `chartOrientationSheaf_def`, so generalize it to substitute the equation
@@ -580,21 +585,32 @@ theorem coe_invariantPushforwardObjEquiv_footprintPullbackIsoOfChartIso_hom_app_
   revert e
   generalize 𝒜.chartOrientationSheaf k I = L
   rintro rfl
+  -- the statement uses of `q` only that it is `p ≫ ι` and `Γ_I`-invariant, so generalize it
+  revert φ hφ
+  generalize 𝒜.regZeroSetToBase_restrictAction I = hr
+  generalize 𝒜.map_regZeroSetToBase_obj I U = hU
+  generalize 𝒜.regZeroSetToBase_def I = hq
+  revert hr hU hq
+  generalize 𝒜.regZeroSetToBase I = q
+  rintro hr hU rfl φ hφ
   have e := Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app_apply _ _
-    (𝒜.regZeroSetToBase_def I).symm F U σ
+    (Eq.refl (ofHom (𝒜.regZeroSetFootprint I) ≫ ofHom (ContinuousMap.subtypeVal (𝒜.footprint I))))
+    F U σ
+  rw [eqToHom_refl, CategoryTheory.Functor.map_id] at e
+  -- the restriction from `q⁻¹ U` to the equal open set `p⁻¹ (ι⁻¹ U)` is the identity
+  rw [show (homOfLE hU.ge).op = 𝟙 (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
+      ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj U))) from rfl]
+  refine Eq.trans ?_ ((ConcreteCategory.id_apply _).symm.trans
+    (ConcreteCategory.congr_hom (CategoryTheory.Functor.map_id _ _).symm _))
   rw [eqToHom_refl, ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app,
     ConcreteCategory.id_apply, Iso.trans_hom, eqToIso_refl, Iso.refl_hom, Category.comp_id,
     coe_invariantPushforwardObjEquiv_invariantPushforwardIsoOfPullbackIso_hom_app_apply,
     Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
-    ConcreteCategory.comp_apply, ← NatTrans.naturality_apply, ← NatTrans.naturality_apply]
-  -- the restriction of the composite of the units is `pullbackCompIsoOfEq` applied to the unit for
-  -- `q`, and `pullbackCompIsoOfEq` followed by its inverse is the identity
-  refine (congrArg (fun t ↦ φ.hom.hom.app _
-    (((Sheaf.pullbackCompIsoOfEq (ModuleCat k) (𝒜.regZeroSetToBase_def I).symm).app F).hom.hom.app
-      _ t)) e.symm).trans ?_
+    ConcreteCategory.comp_apply, ← e.trans (ConcreteCategory.id_apply _)]
+  -- `pullbackCompIsoOfEq` followed by its inverse is the identity
   exact congrArg _ (((sheafToPresheaf _ _).mapIso
-    ((Sheaf.pullbackCompIsoOfEq (ModuleCat k) (𝒜.regZeroSetToBase_def I).symm).app
-      F)).inv_hom_id_app_apply _ _)
+    ((Sheaf.pullbackCompIsoOfEq (ModuleCat k) (Eq.refl (ofHom (𝒜.regZeroSetFootprint I) ≫
+      ofHom (ContinuousMap.subtypeVal (𝒜.footprint I))))).app F)).inv_hom_id_app_apply _ _)
 
 open EquivariantStructure in
 /-- **A descended chart isomorphism, on sections, through the adjunction.** Write `q : Z_I → X`
@@ -628,7 +644,11 @@ theorem coe_invariantPushforwardObjEquiv_homEquiv_footprintPullbackIsoOfChartIso
             (𝒜.regZeroSetOrientationSheaf k I)).obj.obj
           (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
             ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj U)))) =
-      φ.hom.hom.app _ ((Sheaf.pullbackPushforwardUnit (𝒜.regZeroSetToBase I) F).app (op U) σ) := by
+      ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+          (𝒜.regZeroSetOrientationSheaf k I)).obj.map
+        (homOfLE (𝒜.map_regZeroSetToBase_obj I U).ge).op
+        (φ.hom.hom.app (op ((Opens.map (𝒜.regZeroSetToBase I)).obj U))
+          ((Sheaf.pullbackPushforwardUnit (𝒜.regZeroSetToBase I) F).app (op U) σ)) := by
   rw [← 𝒜.coe_invariantPushforwardObjEquiv_footprintPullbackIsoOfChartIso_hom_app_apply k φ hφ]
   congr 3
   -- the adjoint is the unit followed by the pushforward, whose components are those of the map
@@ -683,7 +703,11 @@ theorem stalkFunctor_map_footprintPullbackIsoOfChartIso_hom_stalkPullbackIso_hom
             (𝒜.regZeroSetOrientationSheaf k I)).obj.obj
           (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
             ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj U)))) =
-      φ.hom.hom.app _ ((Sheaf.pullbackPushforwardUnit (𝒜.regZeroSetToBase I) F).app (op U) σ)) :
+      ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+          (𝒜.regZeroSetOrientationSheaf k I)).obj.map
+        (homOfLE (𝒜.map_regZeroSetToBase_obj I U).ge).op
+        (φ.hom.hom.app (op ((Opens.map (𝒜.regZeroSetToBase I)).obj U))
+          ((Sheaf.pullbackPushforwardUnit (𝒜.regZeroSetToBase I) F).app (op U) σ))) :
     (Presheaf.stalkFunctor _ x).map (𝒜.footprintPullbackIsoOfChartIso k φ hφ).hom.hom
         ((Sheaf.stalkPullbackIso (ModuleCat k) (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))
           F x).hom (F.presheaf.germ U _ hx σ)) =
@@ -869,17 +893,23 @@ theorem isCompatibleOrientationFamily_homEquiv_footprintPullbackIsoOfChartIso
       (TopCat.Sheaf.presheaf ((sheafCompose _
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : K) → E α))))).obj
             (𝒜.regZeroSetOrientationSheaf k K))).germ _ y hy
-        ((φ K).hom.hom.app ((Opens.map (𝒜.regZeroSetToBase K)).op.obj
-            (op (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D)))
-          ((Sheaf.pullbackPushforwardUnit (𝒜.regZeroSetToBase K) F).app _
-              (eqToHom (U.sheafRestrict_obj_obj_obj' F D) σ))) =
+        (((sheafCompose _
+          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : K) → E α))))).obj
+            (𝒜.regZeroSetOrientationSheaf k K)).obj.map
+          (homOfLE (𝒜.map_regZeroSetToBase_obj K
+            (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D)).ge).op
+          ((φ K).hom.hom.app (op ((Opens.map (𝒜.regZeroSetToBase K)).obj
+              (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D)))
+            ((Sheaf.pullbackPushforwardUnit (𝒜.regZeroSetToBase K) F).app _
+              (eqToHom (U.sheafRestrict_obj_obj_obj' F D) σ)))) =
       (Presheaf.stalkFunctor _ y).map (φ K).hom.hom
         ((Sheaf.stalkPullbackIso _ (𝒜.regZeroSetToBase K) F y).hom
-          (F.presheaf.germ _ _ hy (eqToHom (U.sheafRestrict_obj_obj_obj' F D) σ))) := by
+          (F.presheaf.germ _ _ ((𝒜.map_regZeroSetToBase_obj K _).ge hy)
+            (eqToHom (U.sheafRestrict_obj_obj_obj' F D) σ))) := by
     intro K y hy
-    -- `erw`: the open of the germ is the preimage under the composite only up to unfolding
+    rw [Presheaf.germ_res_apply]
+    -- `erw`: the open of the germ is the preimage under `q` written as `(Opens.map q).op.obj`
     erw [Sheaf.germ_stalkPullbackIso_hom_apply, Presheaf.stalkFunctor_map_germ_apply]
-    rfl
   rw [hg I, hg J]
   -- the pullbacks of `φ I` and `φ J` act on stalks as `φ I` and `φ J` do
   have h₁ := ConcreteCategory.congr_hom (Sheaf.stalkPullbackIso_hom_naturality
@@ -888,14 +918,16 @@ theorem isCompatibleOrientationFamily_homEquiv_footprintPullbackIsoOfChartIso
         (ofHom (𝒜.regZeroSetSliceFootprint h) z)).hom
         (F.presheaf.germ _ ((𝒜.regZeroSetToBase I)
             (ofHom (𝒜.regZeroSetSliceFootprint h) z))
-          (𝒜.ofHom_regZeroSetSliceFootprint_apply_mem_map_map h hy)
+          ((𝒜.map_regZeroSetToBase_obj I _).ge
+            (𝒜.ofHom_regZeroSetSliceFootprint_apply_mem_map_map h hy))
           (eqToHom (U.sheafRestrict_obj_obj_obj' F D) σ)))
   have h₂ := ConcreteCategory.congr_hom (Sheaf.stalkPullbackIso_hom_naturality
     (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h))) (φ J).hom z)
     ((Sheaf.stalkPullbackIso _ (𝒜.regZeroSetToBase J) F
         (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) z)).hom
         (F.presheaf.germ _ ((𝒜.regZeroSetToBase J)
-            (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) z)) hy
+            (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) z))
+          ((𝒜.map_regZeroSetToBase_obj J _).ge hy)
           (eqToHom (U.sheafRestrict_obj_obj_obj' F D) σ)))
   simp only [ConcreteCategory.comp_apply] at h₁ h₂
   rw [h₁, h₂, ← Sheaf.stalkFunctor_map_comp_hom_apply]
@@ -909,8 +941,8 @@ theorem isCompatibleOrientationFamily_homEquiv_footprintPullbackIsoOfChartIso
     (Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfComm_hom_app
       (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp_regZeroSetToBase h) F z)
     (F.presheaf.germ _ ((𝒜.regZeroSetToBase J)
-            (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) z)) hy
-      (eqToHom (U.sheafRestrict_obj_obj_obj' F D) σ))
+            (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) z))
+      ((𝒜.map_regZeroSetToBase_obj J _).ge hy) (eqToHom (U.sheafRestrict_obj_obj_obj' F D) σ))
   simp only [ConcreteCategory.comp_apply] at h₃
   rw [h₃]
   -- `erw`: the point of the germ is the image of `z` under the composite only up to unfolding
