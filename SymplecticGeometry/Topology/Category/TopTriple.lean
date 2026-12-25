@@ -52,7 +52,9 @@ def ofSubsetInnerPairMap (g : Y ⟶ X) (hA : ∀ y, g y ∈ A) (hB : Set.MapsTo 
       (g.hom.continuous.comp continuous_subtypeVal).subtype_mk _⟩) rfl
 
 /-- The map of pairs `TopTriple.ofSubsetInnerPairMap h g hA hB` sends `y` to `g y`. -/
-@[simp]
+-- Not `@[simp]`: the codomain of the map is the ambient space of the inner pair, which
+-- `simp` reduces in goals, through `TopCat.of` and the projections of `Arrow.mk`, to a form
+-- other than the one in the keys of this lemma, so `simp` would never use it.
 lemma ofSubsetInnerPairMap_fst_apply (g : Y ⟶ X) (hA : ∀ y, g y ∈ A) (hB : Set.MapsTo g S B)
     (y : Y) : (TopPair.Hom.fst (ofSubsetInnerPairMap h g hA hB) y).val = g y :=
   (rfl)

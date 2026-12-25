@@ -111,10 +111,15 @@ def orderedProdLexRealizationTensorHom (hprod : (K.orderedProd L).faces.Finite) 
 
 /-- The morphism `orderedProdLexRealizationTensorHom` is the inverse of
 `orderedProdLexRealizationHomeomorph`. -/
+-- The coercion is stated at `C(_, Realization (K.orderedProdLex L))`, not at the carrier of
+-- `TopCat.of (Realization (K.orderedProdLex L))`: `simp` reduces that carrier in the goal but
+-- not in the keys of a lemma, so the plain form of this lemma would never be tried.
 @[simp]
 lemma orderedProdLexRealizationTensorHom_apply (hprod : (K.orderedProd L).faces.Finite)
     (z : ↑(TopCat.of (Realization K) ⊗ TopCat.of (Realization L))) :
-    K.orderedProdLexRealizationTensorHom L hprod z =
+    DFunLike.coe (F := C(↑(TopCat.of (Realization K) ⊗ TopCat.of (Realization L)),
+      Realization (K.orderedProdLex L)))
+      (ConcreteCategory.hom (K.orderedProdLexRealizationTensorHom L hprod)) z =
       (K.orderedProdLexRealizationHomeomorph L hprod).symm z :=
   (rfl)
 
