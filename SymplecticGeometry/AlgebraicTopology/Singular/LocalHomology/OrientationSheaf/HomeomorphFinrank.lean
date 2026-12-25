@@ -122,24 +122,6 @@ theorem germ_orientationSheafStalkIsoOfFinrankEq_hom
   -- only by unfolding
   exact TopCat.Presheaf.germ_stalkIsoOfPushforwardIso_hom (f := TopCat.ofHom φ) _ _ V x hx
 
-omit [T2Space M] [T2Space N] in
-/-- The stalk isomorphism of the pushforward along `φ` of an equality `F₁ = F₂` of sheaves on
-`M`, followed by an isomorphism `α`, is the identification of the stalks of `F₁` and `F₂`
-followed by the stalk isomorphism of `α`. -/
-private theorem stalkIsoOfPushforwardIso_mapIso_eqToIso_trans_hom (φ : C(M, N))
-    (hφ : IsHomeomorph φ) {F₁ F₂ : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of M)} (h : F₁ = F₂)
-    {G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of N)}
-    (α : (TopCat.Sheaf.pushforward _ (TopCat.ofHom φ)).obj F₂ ≅ G) (x : M) :
-    (TopCat.Presheaf.stalkIsoOfPushforwardIso (f := TopCat.ofHom φ) hφ.isInducing
-        ((TopCat.Sheaf.forget _ _).mapIso
-          ((TopCat.Sheaf.pushforward _ (TopCat.ofHom φ)).mapIso (eqToIso h) ≪≫ α)) x).hom =
-      eqToHom (congrArg (fun F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of M) ↦
-          F.presheaf.stalk x) h) ≫
-        (TopCat.Presheaf.stalkIsoOfPushforwardIso (f := TopCat.ofHom φ) hφ.isInducing
-          ((TopCat.Sheaf.forget _ _).mapIso α) x).hom := by
-  subst h
-  simp
-
 /-- The stalk isomorphism `orientationSheafStalkIsoOfFinrankEq` is the
 identification of the stalks of the two equal orientation sheaves of `M`, for `I₁` and for the
 charts of `N` pulled back along `φ`, followed by `orientationSheafStalkIsoOfIsHomeomorph` for the
@@ -155,7 +137,8 @@ private theorem orientationSheafStalkIsoOfFinrankEq_hom_eq
   rw [orientationSheafStalkIsoOfFinrankEq_def,
     orientationSheafPushforwardIsoOfFinrankEq_def,
     orientationSheafStalkIsoOfIsHomeomorph_def]
-  exact stalkIsoOfPushforwardIso_mapIso_eqToIso_trans_hom k φ hφ _ _ x
+  exact TopCat.Sheaf.stalkIsoOfPushforwardIso_mapIso_eqToIso_trans_hom (f := TopCat.ofHom φ)
+    hφ.isInducing _ _ x
 
 /-- At a point `p` of the interior of `M` for `I₁`, and a point `q` of the interior of `N` for
 `I₂` equal to `φ p`, the stalk isomorphism `orientationSheafStalkIsoOfFinrankEq` at
