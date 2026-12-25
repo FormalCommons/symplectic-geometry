@@ -69,6 +69,18 @@ theorem baseChange_map_ofHom {M N : Type v} [AddCommGroup M] [Module A M] [AddCo
     (baseChange A B).map (ofHom f) = ofHom (f.baseChange B) :=
   (rfl)
 
+/-- The image of a morphism `f` under `ModuleCat.baseChange` sends `b ⊗ m` to `b ⊗ f m`.
+
+The left-hand side is the form that `simp` gives `(baseChange A B).map f (b ⊗ₜ m)` after
+`ModuleCat.hom_baseChange_map`: the base change of `f.hom`, typed as a map between the objects
+`(baseChange A B).obj M` and `(baseChange A B).obj N`, on which `LinearMap.baseChange_tmul` does not
+fire. Its source and target are given explicitly so that the lemma applies there. -/
+@[simp]
+theorem baseChange_map_tmul {M N : ModuleCat.{v} A} (f : M ⟶ N) (b : B) (m : M) :
+    DFunLike.coe (F := (baseChange A B).obj M →ₗ[B] (baseChange A B).obj N)
+      (α := (baseChange A B).obj M) (f.hom.baseChange B) (b ⊗ₜ m) = b ⊗ₜ f m :=
+  LinearMap.baseChange_tmul ..
+
 instance : (baseChange.{u, v, w} A B).Additive where
   map_add := hom_ext (LinearMap.baseChange_add _ _)
 
