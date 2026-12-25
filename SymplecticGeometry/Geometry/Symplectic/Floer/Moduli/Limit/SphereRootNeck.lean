@@ -333,10 +333,10 @@ less than `R` lie in `closedBall 0 R`, and the following holds. Let the spheres 
 `eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint`, and write `u_k y = w_k (c y)`. Let
 `χ` be a subsequence, `z ∈ Z ∩ V`, and let a level of the rescalings `y ↦ u_{χ k}(0 + 1 • y)` at
 `z` be given, for the zero Hamiltonians and a structure `J₀`. Then there are parameters `p_k ∈ C`
-such that, on the preimage of the complex disc of radius `R` and eventually in `k`, the `u_{χ k}`
-are `C³` and solve the Floer equation for the structures `σ.J (φ p_k)`, and the bounds of
-`eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint` on the outer collars, the annulus
-and the inner collars hold.
+with `φ p_k = b_{χ k}` such that, on the preimage of the complex disc of radius `R` and eventually
+in `k`, the `u_{χ k}` are `C³` and solve the Floer equation for the structures `σ.J (φ p_k)`, and
+the bounds of `eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint` on the outer collars,
+the annulus and the inner collars hold.
 
 These are the data and the hypotheses on the maps and the neck that the library's parametric
 theorems on the neck between the identity rescaling and a level take, such as
@@ -368,7 +368,7 @@ theorem exists_isUniformFloerData_closedBall_forall_isBubbleLevel_onePoint
       SmoothTwoForm.IsBubbleLevel ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e
         (fun k y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (fun _ ↦ 0) (fun _ ↦ 1) z ε' s' Z' v'
         q' m' a →
-      ∃ p : ℕ → Fin (n + 1) → ℝ, (∀ k, p k ∈ C) ∧
+      ∃ p : ℕ → Fin (n + 1) → ℝ, (∀ k, p k ∈ C) ∧ (∀ k, φ (p k) = b (χ k)) ∧
         (∀ᶠ k in atTop, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3
           (fun y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (equivRealProdCLM.symm ⁻¹' ball 0 R)) ∧
         (∀ᶠ k in atTop, ∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R,
@@ -403,7 +403,7 @@ theorem exists_isUniformFloerData_closedBall_forall_isBubbleLevel_onePoint
     σ.eventually_contMDiffOn_and_isComplexLinearMap_and_integrableOn_onePoint
       (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (fun k ↦ hφp (χ k)) hc
       (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
-  exact ⟨p ∘ χ, fun k ↦ hpC (χ k), hsm, hlin,
+  exact ⟨p ∘ χ, fun k ↦ hpC (χ k), fun k ↦ hφp (χ k), hsm, hlin,
     σ.eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint he.continuous he_inj hw hhol hc
       hV hvint hm hχ hz hzV hl⟩
 
@@ -459,7 +459,7 @@ theorem exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_onePoi
       (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 R) hF
   refine ⟨δ₀, hδ₀, fun b w hw hhol c hc V hV Z v m hvint hm χ hχ z hz hzV hzR J₀ ε' s' Z' v' q' m'
     a hl η δ hmη hηδ hδ ↦ ?_⟩
-  obtain ⟨p, hpC, hsm, hlin, hout, hann, hin⟩ := hbd hw hhol hc hV hvint hm hχ hz hzV hl
+  obtain ⟨p, hpC, -, hsm, hlin, hout, hann, hin⟩ := hbd hw hhol hc hV hvint hm hχ hz hzV hl
   exact hneck (p := p) (U := equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R) hl hδ (.of_forall hpC)
     (isOpen_ball.preimage equivRealProdCLM.symm.continuous) hDR hzR hsm hlin hout (hann hmη hηδ)
     hin
@@ -510,7 +510,7 @@ theorem exists_pos_forall_tendsto_of_isBubbleLevel_onePoint
       (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 R) hF
   refine ⟨δ₀, hδ₀, fun b w hw hhol c hc V hV Z v m hvint hm χ hχ z hz hzV hzR J₀ ε' s' Z' v' q' m'
     a hl η δ hmη hηδ hδ y hy hy' ↦ ?_⟩
-  obtain ⟨p, hpC, hsm, hlin, hout, hann, hin⟩ := hbd hw hhol hc hV hvint hm hχ hz hzV hl
+  obtain ⟨p, hpC, -, hsm, hlin, hout, hann, hin⟩ := hbd hw hhol hc hV hvint hm hχ hz hzV hl
   exact hneck (p := p) (U := equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R) hl hδ (.of_forall hpC)
     (isOpen_ball.preimage equivRealProdCLM.symm.continuous) hDR hzR hsm hlin hout (hann hmη hηδ)
     hin hy hy'
