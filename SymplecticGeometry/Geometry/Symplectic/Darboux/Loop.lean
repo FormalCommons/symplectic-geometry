@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Geometry.Manifold.LoopChart
 import SymplecticGeometry.Geometry.Symplectic.Darboux.PeriodicMoser
+import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Prod
@@ -95,9 +96,6 @@ theorem exists_periodic_isSymplecticMapOn_mfderiv_eq {θ : SmoothTwoForm I M} (h
       (contMDiffAt_const.prodMk contMDiffAt_id)
   -- `ω₀` as a constant alternating form on `F`
   let ω₀a : F [⋀^Fin 2]→L[ℝ] ℝ := ω₀.constSmooth.val 0
-  have hω₀a (v w : F) : ω₀a ![v, w] = ω₀ v w := by
-    have h := ω₀.constSmooth_apply 0 v w
-    exact (SmoothBundleForm.eval₂_apply _ _ _ _).symm.trans h
   -- the forms `σ_t = (κ⁰ t)^* θ` on the ball
   let σ : ℝ → F → F [⋀^Fin 2]→L[ℝ] ℝ := fun t ↦
     (TauCeti.mpullback 𝓘(ℝ, F) I (fun y ↦ κ₀ (t, y)) θ.val : F → F [⋀^Fin 2]→L[ℝ] ℝ)
@@ -110,8 +108,9 @@ theorem exists_periodic_isSymplecticMapOn_mfderiv_eq {θ : SmoothTwoForm I M} (h
   have hdσ : ∀ t, ∀ y ∈ ball (0 : F) r, extDeriv (σ t) y = 0 := fun t y hy ↦
     SmoothForm.IsClosed.extDeriv_mpullback_eq_zero hθ ((hκt t y hy).of_le (by simp))
   have hσ0 : ∀ t, σ t 0 = ω₀a := fun t ↦ by
-    ext v w
-    rw [hω₀a, ← hΦθ t]
+    refine ContinuousAlternatingMap.ext_fin_two fun v w ↦ ?_
+    refine Eq.trans ?_ (ω₀.constSmooth_val_apply_pair 0 v w).symm
+    rw [← hΦθ t]
     refine (TauCeti.mpullback_apply_pair (I := 𝓘(ℝ, F)) (I' := I) (fun y ↦ κ₀ (t, y)) θ.val 0
       v w).trans ?_
     rw [hκd t, ← hκγ t]
@@ -146,7 +145,8 @@ theorem exists_periodic_isSymplecticMapOn_mfderiv_eq {θ : SmoothTwoForm I M} (h
     refine ((TauCeti.mpullback_comp_apply_of_hasFDerivAt (u := fun y ↦ κ₀ (t, y)) hg
         ((hκt t _ ((hχρ t).1 hy)).mdifferentiableAt (by simp)) θ.val).trans
           ((hχρ t).2 y hy)).trans
-      (ContinuousAlternatingMap.ext_fin_two fun v w ↦ (hω₀a v w).trans ?_)
+      (ContinuousAlternatingMap.ext_fin_two fun v w ↦
+        (ω₀.constSmooth_val_apply_pair 0 v w).trans ?_)
     -- `ω₀a` is the value of the constant form `ω₀` at `0`, so also at `y`
     exact (ω₀.constSmooth_apply y v w).symm.trans (SmoothBundleForm.eval₂_apply _ _ _ _)
 
