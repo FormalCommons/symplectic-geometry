@@ -1,0 +1,475 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeCurve
+import Mathlib.Topology.MetricSpace.Bounded
+import SymplecticGeometry.Order.NestedOrDisjoint
+import TauCeti.Order.NestedOrDisjoint
+import TauCeti.Analysis.GhostTree
+import TauCeti.Topology.MetricSpace.Bounded
+
+/-!
+# The tree of rescaled differences of points that tend to one point
+
+Let `z a ν`, for `a` in a finite type `s` with at least two elements, be points of the plane
+`ℝ × ℝ`, pairwise distinct for each `ν`, which all tend to one point `q` as `ν → ∞`. This file
+shows that, along a subsequence, they arrange into a rooted tree of bubble levels
+(`SymplecticGeometry.Floer.BubbleLevelTree`) whose levels are *constant levels* and the elements
+of `s`: every element of `s` is a leaf attached to a constant level, the root is a constant level,
+every constant level has at least two children, and the bubbling point of each level on its parent
+is the limit of the rescaled difference of its centre and its parent's centre, rescaled by the
+parent's scale. The scale of every constant level tends to `0`, a child's scale is infinitely
+smaller than its parent's, and the root's centres tend to `q`
+(`SymplecticGeometry.Floer.exists_strictMono_bubbleLevelTree_of_tendsto`).
+
+This is the combinatorial step of the rescaling argument at a point where marked points collide,
+as in the proof of Theorem 5.3.1 of [McDuffSalamon2012]: the first scale is the spread of all the
+points, points that come together faster than the scale of their level are grouped under a child
+level, and so on.
+
+## Route
+
+The analysis is Tau Ceti's: `TauCeti.exists_strictMono_isGhostTree` gives, along a subsequence, a
+laminar family `𝒞` of clusters of `s`, containing `s` itself, such that for every cluster the
+differences of its points rescaled by the cluster's diameter converge to the differences of a limit
+configuration of diameter one, in which two points coincide exactly when they lie together in a
+smaller cluster (`TauCeti.IsGhostTree`). This file reads off the tree. Its constant levels are the
+clusters, and its other levels are the elements of `s`. The parent of a level is the smallest
+cluster that strictly contains it (a cluster, or the singleton of an element of `s`); laminarity
+makes the clusters that strictly contain a given level a chain, so this smallest cluster is
+contained in all of them. A cluster's scale is its diameter and its centre is one of its points;
+the scale of a child cluster over that of its parent tends to `0` by
+`TauCeti.IsGhostTree.tendsto_diam_div_diam_of_ssubset`. The children of a cluster land at
+distinct points of its limit configuration because two of its points land together only inside a
+smaller cluster, which lies inside one child; and a cluster has at least two children because
+its limit configuration has two points at distance one.
+
+## Main results
+
+* `SymplecticGeometry.Floer.exists_strictMono_bubbleLevelTree_of_tendsto`: the tree of rescaled
+  differences of finitely many pairwise distinct points that tend to one point.
+
+## References
+
+* [D. McDuff and D. Salamon, *J-holomorphic curves and symplectic topology*][McDuffSalamon2012],
+  the proof of Theorem 5.3.1 and Appendix D.
+-/
+
+open Filter Function Metric Set Topology TauCeti
+open scoped Finset
+
+namespace SymplecticGeometry.Floer
+
+section ClusterLevels
+
+variable {s : Type} {𝒞 : Finset (Finset s)}
+
+/-- The levels of the tree of a family of clusters: the clusters and the elements of `s`. -/
+private abbrev ClusterLevel (𝒞 : Finset (Finset s)) : Type := {C // C ∈ 𝒞} ⊕ s
+
+/-- The points of `s` that a level carries: the cluster itself, or the singleton of an element. -/
+private def levelSet : ClusterLevel 𝒞 → Finset s
+  | .inl C => C.val
+  | .inr a => {a}
+
+private theorem levelSet_inl (C : {C // C ∈ 𝒞}) : levelSet (.inl C) = C.val := rfl
+
+private theorem levelSet_inr (a : s) : levelSet (𝒞 := 𝒞) (.inr a) = {a} := rfl
+
+private theorem nestedOrDisjoint_levelSet (hlam : ∀ S ∈ 𝒞, ∀ T ∈ 𝒞, NestedOrDisjoint S T)
+    (i j : ClusterLevel 𝒞) : NestedOrDisjoint (levelSet i) (levelSet j) := by
+  rcases i with C | a
+  · rcases j with D | b
+    · exact hlam _ C.property _ D.property
+    · exact (Finset.nestedOrDisjoint_singleton_left b _).symm
+  · exact Finset.nestedOrDisjoint_singleton_left a _
+
+private theorem levelSet_nonempty (htwo : ∀ C ∈ 𝒞, 1 < #C) (i : ClusterLevel 𝒞) :
+    (levelSet i).Nonempty := by
+  rcases i with C | a
+  · exact Finset.card_pos.1 (zero_lt_one.trans (htwo _ C.property))
+  · exact Finset.singleton_nonempty a
+
+private theorem levelSet_injective (htwo : ∀ C ∈ 𝒞, 1 < #C) :
+    Injective (levelSet (𝒞 := 𝒞)) := by
+  rintro (C | a) (D | b) h
+  · exact congrArg _ (Subtype.ext h)
+  · have := htwo _ C.property
+    rw [levelSet_inl, levelSet_inr] at h
+    simp [h] at this
+  · have := htwo _ D.property
+    rw [levelSet_inl, levelSet_inr] at h
+    simp [← h] at this
+  · rw [levelSet_inr, levelSet_inr, Finset.singleton_inj] at h
+    rw [h]
+
+open Classical in
+/-- The parent of a level: the smallest cluster that strictly contains it, or `none` when no
+cluster does. -/
+private noncomputable def levelParent (i : ClusterLevel 𝒞) : Option (ClusterLevel 𝒞) :=
+  if h : (𝒞.filter (levelSet i ⊂ ·)).Nonempty then
+    some (.inl ⟨(Finset.exists_min_image _ Finset.card h).choose,
+      (Finset.mem_filter.1 (Finset.exists_min_image _ Finset.card h).choose_spec.1).1⟩)
+  else none
+
+private theorem levelParent_eq_none_iff {i : ClusterLevel 𝒞} :
+    levelParent i = none ↔ ∀ U ∈ 𝒞, ¬levelSet i ⊂ U := by
+  classical
+  unfold levelParent
+  split_ifs with h
+  · simp only [false_iff, not_forall, not_not]
+    obtain ⟨U, hU⟩ := h
+    exact ⟨U, (Finset.mem_filter.1 hU).1, (Finset.mem_filter.1 hU).2⟩
+  · simp only [true_iff]
+    intro U hU hiU
+    exact h ⟨U, Finset.mem_filter.2 ⟨hU, hiU⟩⟩
+
+private theorem levelParent_eq_some_inl {i j : ClusterLevel 𝒞} (h : levelParent i = some j) :
+    ∃ P : {C // C ∈ 𝒞}, j = .inl P := by
+  classical
+  unfold levelParent at h
+  split_ifs at h
+  exact ⟨_, (Option.some_inj.1 h).symm⟩
+
+private theorem levelParent_eq_some_iff (hlam : ∀ S ∈ 𝒞, ∀ T ∈ 𝒞, NestedOrDisjoint S T)
+    (htwo : ∀ C ∈ 𝒞, 1 < #C) {i : ClusterLevel 𝒞} {P : {C // C ∈ 𝒞}} :
+    levelParent i = some (.inl P) ↔
+      levelSet i ⊂ P.val ∧ ∀ U ∈ 𝒞, levelSet i ⊂ U → P.val ⊆ U := by
+  classical
+  have hne := levelSet_nonempty htwo i
+  unfold levelParent
+  split_ifs with h
+  · obtain ⟨hM, hmin⟩ := (Finset.exists_min_image _ Finset.card h).choose_spec
+    set M := (Finset.exists_min_image _ Finset.card h).choose
+    obtain ⟨hM𝒞, hiM⟩ := Finset.mem_filter.1 hM
+    have hsub : ∀ U ∈ 𝒞, levelSet i ⊂ U → M ⊆ U := fun U hU hiU ↦
+      (hlam M hM𝒞 U hU).subset_of_card_le hne hiM.subset hiU.subset
+        (hmin U (Finset.mem_filter.2 ⟨hU, hiU⟩))
+    simp only [Option.some.injEq, Sum.inl.injEq]
+    constructor
+    · rintro rfl
+      exact ⟨hiM, hsub⟩
+    · rintro ⟨hiP, hP⟩
+      exact Subtype.ext ((hsub _ P.property hiP).antisymm (hP _ hM𝒞 hiM))
+  · simp only [false_iff, not_and]
+    exact fun hiP _ ↦ h ⟨P.val, Finset.mem_filter.2 ⟨P.property, hiP⟩⟩
+
+private theorem levelSet_ssubset_of_levelParent_eq_some
+    (hlam : ∀ S ∈ 𝒞, ∀ T ∈ 𝒞, NestedOrDisjoint S T) (htwo : ∀ C ∈ 𝒞, 1 < #C)
+    {i j : ClusterLevel 𝒞} (h : levelParent i = some j) : levelSet i ⊂ levelSet j := by
+  obtain ⟨P, rfl⟩ := levelParent_eq_some_inl h
+  exact ((levelParent_eq_some_iff hlam htwo).1 h).1
+
+/-- A cluster strictly inside the parent `P` of a level `i` and meeting `i` lies inside `i`. -/
+private theorem subset_levelSet_of_levelParent_eq_some
+    (hlam : ∀ S ∈ 𝒞, ∀ T ∈ 𝒞, NestedOrDisjoint S T) (htwo : ∀ C ∈ 𝒞, 1 < #C)
+    {i : ClusterLevel 𝒞} {P : {C // C ∈ 𝒞}} (h : levelParent i = some (.inl P)) {U : Finset s}
+    (hU : U ∈ 𝒞) (hUP : U ⊂ P.val) {x : s} (hxU : x ∈ U) (hxi : x ∈ levelSet i) :
+    U ⊆ levelSet i := by
+  obtain ⟨-, hmin⟩ := (levelParent_eq_some_iff hlam htwo).1 h
+  rcases nestedOrDisjoint_def.1 (nestedOrDisjoint_levelSet hlam i (.inl ⟨U, hU⟩)) with
+      h' | h' | h'
+  · rw [levelSet_inl] at h'
+    rcases h'.eq_or_ssubset with h'' | h''
+    · exact h''.ge
+    · exact absurd (hmin U hU h'') (not_subset_of_ssubset hUP)
+  · exact h'
+  · exact absurd hxU (Finset.disjoint_left.1 h' hxi)
+
+/-- Two children of one cluster whose sets meet are equal. -/
+private theorem eq_of_levelParent_eq_some (hlam : ∀ S ∈ 𝒞, ∀ T ∈ 𝒞, NestedOrDisjoint S T)
+    (htwo : ∀ C ∈ 𝒞, 1 < #C) {i i' : ClusterLevel 𝒞} {P : {C // C ∈ 𝒞}}
+    (hi : levelParent i = some (.inl P)) (hi' : levelParent i' = some (.inl P)) {x : s}
+    (hx : x ∈ levelSet i) (hx' : x ∈ levelSet i') : i = i' := by
+  -- Of two nested children, the smaller is strictly inside the larger, a cluster below `P`.
+  have key : ∀ {i i' : ClusterLevel 𝒞}, levelParent i = some (.inl P) →
+      levelParent i' = some (.inl P) → levelSet i ⊆ levelSet i' → i = i' := by
+    intro i i' hi hi' hsub
+    refine levelSet_injective htwo (hsub.eq_or_ssubset.resolve_right fun hss ↦ ?_)
+    obtain ⟨hi'P, -⟩ := (levelParent_eq_some_iff hlam htwo).1 hi'
+    obtain ⟨-, hmin⟩ := (levelParent_eq_some_iff hlam htwo).1 hi
+    rcases i' with D | b
+    · exact not_subset_of_ssubset hi'P (hmin _ D.property hss)
+    · rw [levelSet_inr, Finset.ssubset_singleton_iff] at hss
+      exact (levelSet_nonempty htwo i).ne_empty hss
+  rcases nestedOrDisjoint_def.1 (nestedOrDisjoint_levelSet hlam i i') with h | h | h
+  · exact key hi hi' h
+  · exact (key hi' hi h).symm
+  · exact absurd hx' (Finset.disjoint_left.1 h hx)
+
+/-- Every point of a cluster `P` lies in a child of `P`: the largest cluster strictly inside `P`
+that contains it, or, if there is none, the point itself. -/
+private theorem exists_levelParent_eq_some_mem (hlam : ∀ S ∈ 𝒞, ∀ T ∈ 𝒞, NestedOrDisjoint S T)
+    (htwo : ∀ C ∈ 𝒞, 1 < #C) (P : {C // C ∈ 𝒞}) {k : s} (hk : k ∈ P.val) :
+    ∃ i : ClusterLevel 𝒞, levelParent i = some (.inl P) ∧ k ∈ levelSet i := by
+  classical
+  set F := 𝒞.filter fun U ↦ k ∈ U ∧ U ⊂ P.val
+  -- A cluster `V` containing `k` that is not above `P` lies in `F`.
+  have hF' : ∀ V ∈ 𝒞, k ∈ V → ¬P.val ⊆ V → V ∈ F := fun V hV hkV hPV ↦ by
+    refine Finset.mem_filter.2 ⟨hV, hkV, ?_⟩
+    rcases nestedOrDisjoint_def.1 (hlam V hV P.val P.property) with h | h | h
+    · exact h.ssubset_of_ne fun h' ↦ hPV h'.ge
+    · exact absurd h hPV
+    · exact absurd hk (Finset.disjoint_left.1 h hkV)
+  rcases F.eq_empty_or_nonempty with hF | hF
+  · refine ⟨.inr k, (levelParent_eq_some_iff hlam htwo).2 ⟨?_, fun U hU hkU ↦ ?_⟩,
+      Finset.mem_singleton_self k⟩
+    · rw [levelSet_inr]
+      refine (Finset.singleton_subset_iff.2 hk).ssubset_of_ne fun h ↦ ?_
+      have := htwo _ P.property
+      rw [← h, Finset.card_singleton] at this
+      exact lt_irrefl _ this
+    · by_contra hPU
+      rw [levelSet_inr] at hkU
+      have := hF' U hU (Finset.singleton_subset_iff.1 hkU.subset) hPU
+      rw [hF] at this
+      exact Finset.notMem_empty _ this
+  · obtain ⟨M, hMF, hmax⟩ := Finset.exists_max_image F Finset.card hF
+    obtain ⟨hM, hkM, hMP⟩ := Finset.mem_filter.1 hMF
+    refine ⟨.inl ⟨M, hM⟩, (levelParent_eq_some_iff hlam htwo).2 ⟨hMP, fun V hV hMV ↦ ?_⟩,
+      hkM⟩
+    by_contra hPV
+    exact absurd (hmax V (hF' V hV (hMV.subset hkM) hPV)) (not_le.2 (Finset.card_lt_card hMV))
+
+private theorem wellFounded_levelParent (hlam : ∀ S ∈ 𝒞, ∀ T ∈ 𝒞, NestedOrDisjoint S T)
+    (htwo : ∀ C ∈ 𝒞, 1 < #C) :
+    WellFounded fun i j : ClusterLevel 𝒞 ↦ levelParent i = some j :=
+  Subrelation.wf (fun h ↦ Finset.card_lt_card (levelSet_ssubset_of_levelParent_eq_some hlam htwo h))
+    (measure fun i : ClusterLevel 𝒞 ↦ #(levelSet i)).wf
+
+/-- The point of `s` that represents a level: a chosen point of a cluster, or the element. -/
+private noncomputable def levelRep (hne : ∀ C ∈ 𝒞, C.Nonempty) : ClusterLevel 𝒞 → s
+  | .inl C => (hne C.val C.property).choose
+  | .inr a => a
+
+private theorem levelRep_inr (hne : ∀ C ∈ 𝒞, C.Nonempty) (a : s) :
+    levelRep hne (.inr a) = a := rfl
+
+private theorem levelRep_mem (hne : ∀ C ∈ 𝒞, C.Nonempty) (i : ClusterLevel 𝒞) :
+    levelRep hne i ∈ levelSet i := by
+  rcases i with C | a
+  · exact (hne C.val C.property).choose_spec
+  · exact Finset.mem_singleton_self a
+
+/-- The bubbling point of a level on its parent's limit configuration `ζ`: the difference of the
+points where its representative and its parent's land, and `w₀` at the root. -/
+private noncomputable def levelW (r : ClusterLevel 𝒞 → s) (ζ : Finset s → s → ℝ × ℝ)
+    (w₀ : ℝ × ℝ) (i : ClusterLevel 𝒞) : ℝ × ℝ :=
+  match levelParent i with
+  | some j => ζ (levelSet j) (r i) - ζ (levelSet j) (r j)
+  | none => w₀
+
+private theorem levelW_of_levelParent_eq_some {r : ClusterLevel 𝒞 → s}
+    {ζ : Finset s → s → ℝ × ℝ} {w₀ : ℝ × ℝ} {i j : ClusterLevel 𝒞} (h : levelParent i = some j) :
+    levelW r ζ w₀ i = ζ (levelSet j) (r i) - ζ (levelSet j) (r j) := by
+  simp only [levelW, h]
+
+private theorem levelW_of_levelParent_eq_none {r : ClusterLevel 𝒞 → s}
+    {ζ : Finset s → s → ℝ × ℝ} {w₀ : ℝ × ℝ} {i : ClusterLevel 𝒞} (h : levelParent i = none) :
+    levelW r ζ w₀ i = w₀ := by
+  simp only [levelW, h]
+
+/-- The only level without a parent is the cluster of all points. -/
+private theorem levelParent_eq_none_iff_eq_univ [Fintype s] (hs : 1 < Fintype.card s)
+    (huniv : Finset.univ ∈ 𝒞) {i : ClusterLevel 𝒞} :
+    levelParent i = none ↔ i = .inl ⟨Finset.univ, huniv⟩ := by
+  rw [levelParent_eq_none_iff]
+  constructor
+  · intro h
+    by_contra hi
+    refine h _ huniv (Finset.ssubset_univ_iff.2 fun h' ↦ hi ?_)
+    rcases i with C | a
+    · exact congrArg _ (Subtype.ext h')
+    · rw [← Finset.card_univ, ← h', levelSet_inr, Finset.card_singleton] at hs
+      exact absurd hs (lt_irrefl _)
+  · rintro rfl U - hU
+    exact hU.2 (Finset.subset_univ _)
+
+variable {ζ : Finset s → s → ℝ × ℝ}
+
+/-- If two points of a cluster `P` that lie together in a smaller cluster land at the same point
+of `ζ P`, then every point of a child of `P` lands where the child's representative does. -/
+private theorem apply_eq_apply_levelRep (hlam : ∀ S ∈ 𝒞, ∀ T ∈ 𝒞, NestedOrDisjoint S T)
+    (htwo : ∀ C ∈ 𝒞, 1 < #C) (hne : ∀ C ∈ 𝒞, C.Nonempty)
+    (hζ : ∀ P ∈ 𝒞, ∀ k ∈ P, ∀ l ∈ P, (∃ U ∈ 𝒞, U ⊂ P ∧ k ∈ U ∧ l ∈ U) → ζ P k = ζ P l)
+    {i : ClusterLevel 𝒞} {P : {C // C ∈ 𝒞}} (hi : levelParent i = some (.inl P)) {k : s}
+    (hk : k ∈ levelSet i) : ζ P.val k = ζ P.val (levelRep hne i) := by
+  obtain ⟨hiP, -⟩ := (levelParent_eq_some_iff hlam htwo).1 hi
+  rcases i with C | a
+  · exact hζ P.val P.property k (hiP.subset hk) _ (hiP.subset (levelRep_mem hne _))
+      ⟨C.val, C.property, hiP, hk, levelRep_mem hne _⟩
+  · rw [levelSet_inr, Finset.mem_singleton] at hk
+    rw [hk, levelRep_inr]
+
+/-- If two points of a cluster `P` land together on `ζ P` only when they are equal or lie
+together in a smaller cluster, then distinct children of `P` have distinct bubbling points. -/
+private theorem injOn_levelW (hlam : ∀ S ∈ 𝒞, ∀ T ∈ 𝒞, NestedOrDisjoint S T)
+    (htwo : ∀ C ∈ 𝒞, 1 < #C) (hne : ∀ C ∈ 𝒞, C.Nonempty)
+    (hζ : ∀ P ∈ 𝒞, ∀ k ∈ P, ∀ l ∈ P, ζ P k = ζ P l → k = l ∨ ∃ U ∈ 𝒞, U ⊂ P ∧ k ∈ U ∧ l ∈ U)
+    (w₀ : ℝ × ℝ) (j : ClusterLevel 𝒞) :
+    InjOn (levelW (levelRep hne) ζ w₀) {i | levelParent i = some j} := by
+  intro i hi i' hi' hii'
+  rw [Set.mem_ofPred_eq] at hi hi'
+  obtain ⟨P, rfl⟩ := levelParent_eq_some_inl hi
+  have heq : ζ P.val (levelRep hne i) = ζ P.val (levelRep hne i') := by
+    simpa only [levelW_of_levelParent_eq_some hi, levelW_of_levelParent_eq_some hi',
+      levelSet_inl, sub_left_inj] using hii'
+  have hri := ((levelParent_eq_some_iff hlam htwo).1 hi).1.subset (levelRep_mem hne i)
+  have hri' := ((levelParent_eq_some_iff hlam htwo).1 hi').1.subset (levelRep_mem hne i')
+  rcases hζ P.val P.property _ hri _ hri' heq with h | ⟨U, hU, hUP, hiU, hi'U⟩
+  · exact eq_of_levelParent_eq_some hlam htwo hi hi' (levelRep_mem hne i)
+      (h ▸ levelRep_mem hne i')
+  · exact eq_of_levelParent_eq_some hlam htwo hi hi'
+      (subset_levelSet_of_levelParent_eq_some hlam htwo hi hU hUP hiU (levelRep_mem hne i) hi'U)
+      (levelRep_mem hne i')
+
+/-- The rooted tree of bubble levels of a laminar family of clusters of `s` that contains `s`:
+its levels are the clusters and the elements of `s`, the parent of a level is the smallest
+cluster that strictly contains it, and its bubbling points are given by `levelW`. -/
+private noncomputable def clusterTree [Fintype s] (hs : 1 < Fintype.card s)
+    (hlam : ∀ S ∈ 𝒞, ∀ T ∈ 𝒞, NestedOrDisjoint S T) (htwo : ∀ C ∈ 𝒞, 1 < #C)
+    (hne : ∀ C ∈ 𝒞, C.Nonempty) (huniv : Finset.univ ∈ 𝒞)
+    (hζ : ∀ P ∈ 𝒞, ∀ k ∈ P, ∀ l ∈ P, ζ P k = ζ P l → k = l ∨ ∃ U ∈ 𝒞, U ⊂ P ∧ k ∈ U ∧ l ∈ U)
+    (w₀ : ℝ × ℝ) : BubbleLevelTree w₀ where
+  ι := ClusterLevel 𝒞
+  fintype := by classical infer_instance
+  root := .inl ⟨Finset.univ, huniv⟩
+  parent := levelParent
+  parent_eq_none_iff _ := levelParent_eq_none_iff_eq_univ hs huniv
+  wellFounded_parent := wellFounded_levelParent hlam htwo
+  w := levelW (levelRep hne) ζ w₀
+  w_root := levelW_of_levelParent_eq_none ((levelParent_eq_none_iff_eq_univ hs huniv).2 rfl)
+  injOn_w := injOn_levelW hlam htwo hne hζ w₀
+
+section clusterTree
+
+variable [Fintype s] {hs : 1 < Fintype.card s} {hlam : ∀ S ∈ 𝒞, ∀ T ∈ 𝒞, NestedOrDisjoint S T}
+  {htwo : ∀ C ∈ 𝒞, 1 < #C} {hne : ∀ C ∈ 𝒞, C.Nonempty} {huniv : Finset.univ ∈ 𝒞}
+  {hζ : ∀ P ∈ 𝒞, ∀ k ∈ P, ∀ l ∈ P, ζ P k = ζ P l → k = l ∨ ∃ U ∈ 𝒞, U ⊂ P ∧ k ∈ U ∧ l ∈ U}
+  {w₀ : ℝ × ℝ}
+
+private theorem clusterTree_root :
+    (clusterTree hs hlam htwo hne huniv hζ w₀).root = .inl ⟨Finset.univ, huniv⟩ :=
+  rfl
+
+private theorem clusterTree_parent (i : ClusterLevel 𝒞) :
+    (clusterTree hs hlam htwo hne huniv hζ w₀).parent i = levelParent i :=
+  rfl
+
+private theorem clusterTree_w (i : ClusterLevel 𝒞) :
+    (clusterTree hs hlam htwo hne huniv hζ w₀).w i = levelW (levelRep hne) ζ w₀ i :=
+  rfl
+
+end clusterTree
+
+end ClusterLevels
+
+end SymplecticGeometry.Floer
+
+public section
+
+open Filter Function Metric Set Topology TauCeti
+open scoped Finset
+
+namespace SymplecticGeometry.Floer
+
+/-- **The tree of rescaled differences.** Let `z a ν`, for `a` in a finite type `s` with at least
+two elements, be points of the plane, pairwise distinct for each `ν`, that all tend to `q`. Along a
+subsequence `φ` there are a rooted tree of bubble levels `T`, an embedding `e` of `s` into its
+levels, and for each level `j` centres `c j ν` and scales `ε j ν`, such that, calling the levels
+outside the range of `e` *constant levels*:
+
+* the root is a constant level, an element of `s` has no child, and its parent is a constant
+  level;
+* every constant level has positive scales, which tend to `0` along `φ`, and the root's centres
+  tend to `q` along `φ`;
+* a constant level `i` with parent `j` has `(ε j (φ ν))⁻¹ • (c i (φ ν) - c j (φ ν)) → T.w i` and
+  `ε i (φ ν) / ε j (φ ν) → 0`;
+* an element `a` of `s` with parent `j` has `(ε j (φ ν))⁻¹ • (z a (φ ν) - c j (φ ν)) → T.w (e a)`;
+* every constant level has two distinct children. -/
+theorem exists_strictMono_bubbleLevelTree_of_tendsto {s : Type} [Fintype s]
+    (hs : 1 < Fintype.card s) {z : s → ℕ → ℝ × ℝ} (hz : ∀ ν, Injective (z · ν)) {q : ℝ × ℝ}
+    (hq : ∀ a, Tendsto (z a) atTop (𝓝 q)) (w₀ : ℝ × ℝ) :
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ (T : BubbleLevelTree w₀) (e : s ↪ T.ι)
+      (c : T.ι → ℕ → ℝ × ℝ) (ε : T.ι → ℕ → ℝ),
+      T.root ∉ range e ∧ (∀ a i, T.parent i ≠ some (e a)) ∧
+      (∀ a j, T.parent (e a) = some j → j ∉ range e) ∧
+      (∀ j ∉ range e, (∀ ν, 0 < ε j ν) ∧ Tendsto (fun ν ↦ ε j (φ ν)) atTop (𝓝 0)) ∧
+      Tendsto (fun ν ↦ c T.root (φ ν)) atTop (𝓝 q) ∧
+      (∀ i ∉ range e, ∀ j, T.parent i = some j →
+        Tendsto (fun ν ↦ (ε j (φ ν))⁻¹ • (c i (φ ν) - c j (φ ν))) atTop (𝓝 (T.w i)) ∧
+        Tendsto (fun ν ↦ ε i (φ ν) / ε j (φ ν)) atTop (𝓝 0)) ∧
+      (∀ a j, T.parent (e a) = some j →
+        Tendsto (fun ν ↦ (ε j (φ ν))⁻¹ • (z a (φ ν) - c j (φ ν))) atTop (𝓝 (T.w (e a)))) ∧
+      ∀ j ∉ range e, ∃ i₁ i₂, i₁ ≠ i₂ ∧ T.parent i₁ = some j ∧ T.parent i₂ = some j := by
+  classical
+  obtain ⟨φ, hφ, 𝒞, h𝒞, -, huniv⟩ :=
+    exists_strictMono_isGhostTree (S := (Finset.univ : Finset s)) fun ν ↦ (hz ν).injOn
+  replace huniv := huniv (by rwa [Finset.card_univ])
+  have hlam := h𝒞.nestedOrDisjoint
+  choose! ζ hζlim hζone hζiff using h𝒞.exists_tendsto
+  have htwo : ∀ C ∈ 𝒞, 1 < #C := fun C hC ↦ by
+    obtain ⟨k, hk, l, hl, h⟩ := hζone C hC
+    refine Finset.one_lt_card.2 ⟨k, hk, l, hl, fun hkl ↦ ?_⟩
+    rw [hkl, sub_self, norm_zero] at h
+    exact zero_ne_one h
+  have hne : ∀ C ∈ 𝒞, C.Nonempty := fun C hC ↦ Finset.card_pos.1 (zero_lt_one.trans (htwo C hC))
+  set T := clusterTree hs hlam htwo hne huniv (fun P hP k hk l hl ↦ (hζiff P hP k hk l hl).1) w₀
+  -- The constant levels are the clusters, and the elements of `s` are the other levels.
+  let e : s ↪ T.ι := ⟨Sum.inr, Sum.inr_injective⟩
+  have hrange (i : T.ι) : i ∉ range e ↔ ∃ C, i = .inl C := by
+    -- The levels of `T` are those of `ClusterLevel 𝒞` by definition, and `e` is `Sum.inr`.
+    rcases i with C | a
+    · exact ⟨fun _ ↦ ⟨C, rfl⟩, fun _ ⟨a, ha⟩ ↦ Sum.inr_ne_inl ha⟩
+    · exact ⟨fun h ↦ absurd ⟨a, rfl⟩ h, fun ⟨_, hC⟩ ↦ (Sum.inr_ne_inl hC).elim⟩
+  let c : T.ι → ℕ → ℝ × ℝ := fun i ν ↦ z (levelRep hne i) ν
+  let ε : T.ι → ℕ → ℝ := fun i ν ↦ diam ((z · ν) '' (levelSet i : Set s))
+  -- The rescaled difference of the representatives of a child and of its parent.
+  have hlim {i : ClusterLevel 𝒞} {P : {C // C ∈ 𝒞}} (hi : levelParent i = some (.inl P)) :
+      Tendsto (fun ν ↦ (ε (.inl P) (φ ν))⁻¹ • (z (levelRep hne i) (φ ν) - c (.inl P) (φ ν)))
+        atTop (𝓝 (T.w i)) := by
+    rw [clusterTree_w, levelW_of_levelParent_eq_some hi]
+    exact hζlim P.val P.property _ (((levelParent_eq_some_iff hlam htwo).1 hi).1.subset
+      (levelRep_mem hne i)) _ (levelRep_mem hne _)
+  refine ⟨φ, hφ, T, e, c, ε, (hrange _).2 ⟨_, clusterTree_root⟩, fun a i h ↦ ?_,
+    fun a j h ↦ ?_, fun j hj ↦ ?_, ?_, fun i hi j h ↦ ?_, fun a j h ↦ ?_, fun j hj ↦ ?_⟩
+  · replace h := (clusterTree_parent _).symm.trans h
+    obtain ⟨P, hP⟩ := levelParent_eq_some_inl h
+    exact Sum.inr_ne_inl hP
+  · replace h := (clusterTree_parent _).symm.trans h
+    obtain ⟨P, rfl⟩ := levelParent_eq_some_inl h
+    exact (hrange _).2 ⟨P, rfl⟩
+  · obtain ⟨C, rfl⟩ := (hrange j).1 hj
+    obtain ⟨k, hk, l, hl, hkl⟩ := Finset.one_lt_card.1 (htwo C.val C.property)
+    refine ⟨fun ν ↦ diam_pos ⟨z k ν, mem_image_of_mem _ hk, z l ν, mem_image_of_mem _ hl,
+      fun h ↦ hkl (hz ν h)⟩ (C.val.finite_toSet.image _).isBounded, ?_⟩
+    exact (tendsto_diam_image_finset_of_tendsto fun a _ ↦ hq a).comp hφ.tendsto_atTop
+  · exact (hq _).comp hφ.tendsto_atTop
+  · replace h := (clusterTree_parent _).symm.trans h
+    obtain ⟨C, rfl⟩ := (hrange i).1 hi
+    obtain ⟨P, rfl⟩ := levelParent_eq_some_inl h
+    exact ⟨hlim h, h𝒞.tendsto_diam_div_diam_of_ssubset P.property C.property
+      ((levelParent_eq_some_iff hlam htwo).1 h).1⟩
+  · replace h := (clusterTree_parent _).symm.trans h
+    obtain ⟨P, rfl⟩ := levelParent_eq_some_inl h
+    exact hlim h
+  · -- Two points of the cluster at distance one on its configuration lie in distinct children.
+    obtain ⟨P, rfl⟩ := (hrange j).1 hj
+    obtain ⟨k, hk, l, hl, hkl⟩ := hζone P.val P.property
+    obtain ⟨i₁, hi₁, hk₁⟩ := exists_levelParent_eq_some_mem hlam htwo P hk
+    obtain ⟨i₂, hi₂, hl₂⟩ := exists_levelParent_eq_some_mem hlam htwo P hl
+    refine ⟨i₁, i₂, ?_, (clusterTree_parent i₁).trans hi₁, (clusterTree_parent i₂).trans hi₂⟩
+    rintro rfl
+    have hζ : ∀ P ∈ 𝒞, ∀ k ∈ P, ∀ l ∈ P, (∃ U ∈ 𝒞, U ⊂ P ∧ k ∈ U ∧ l ∈ U) → ζ P k = ζ P l :=
+      fun P hP k hk l hl h ↦ (hζiff P hP k hk l hl).2 (.inr h)
+    rw [apply_eq_apply_levelRep hlam htwo hne hζ hi₁ hk₁,
+      apply_eq_apply_levelRep hlam htwo hne hζ hi₁ hl₂, sub_self, norm_zero] at hkl
+    exact zero_ne_one hkl
+
+end SymplecticGeometry.Floer
+
+end
