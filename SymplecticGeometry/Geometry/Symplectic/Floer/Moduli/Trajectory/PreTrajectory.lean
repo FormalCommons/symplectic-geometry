@@ -509,6 +509,19 @@ theorem sphereMap_flagPoint_parentDart_of_parent_eq_some
   rw [sphereMap_apply, sphereMap_apply,
     TrajectoryDomain.spherePoint_flagPoint_parentDart_of_parent_eq_some _ h]
 
+/-- **The value at the node between a root sphere and its cylinder.** If `v` has no parent and
+its attachment point has the cylinder coordinates `(p.1, p.2)`, the map of `v` at its node toward
+the cylinder (the flag point of `x.domain.parentDart v`) takes the value of the cylinder map of
+`x.domain.attachedIndex v` at `p`. -/
+theorem sphereMap_flagPoint_parentDart_of_parent_eq_none
+    {v : {v // v ∉ range x.domain.cylinders}} (h : x.domain.parent v = none) {p : ℝ × ℝ}
+    (hp : OnePoint.cylinderCoord (x.domain.attachmentPoint v) =
+      (p.1, (p.2 : AddCircle (1 : ℝ)))) :
+    x.sphereMap v.property (NodalGluing.flagPoint x.domain.data (x.domain.parentDart v)).2 =
+      x.cylinderMap (x.domain.attachedIndex v) p := by
+  rw [sphereMap_apply, cylinderMap_apply,
+    TrajectoryDomain.spherePoint_flagPoint_parentDart_of_parent_eq_none _ h hp]
+
 /-- The map of a sphere is smooth. -/
 theorem contMDiff_sphereMap {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) :
     ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (x.sphereMap hv) := by
