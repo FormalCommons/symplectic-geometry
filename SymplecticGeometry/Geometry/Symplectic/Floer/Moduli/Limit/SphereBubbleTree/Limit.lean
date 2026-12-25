@@ -444,11 +444,11 @@ private noncomputable def ofEqOn (Z : Finset (ℝ × ℝ)) (v₀ : ℝ × ℝ �
     norm_ne
     support_subset := support_indicator_subset
     contMDiffOn := contMDiffOn.congr apply_eq
-    integrableOn := integrableOn.congr_fun hdens hO.measurableSet
+    integrableOn := SmoothTwoForm.integrableOn_floerEnergyDensity_of_eqOn hO integrableOn hv₀
     le_mass z hz hzρ := by
       rw [hm z hz hzρ]
       exact le_mass z hz hzρ
-    tendstoLocallyC1On := tendstoLocallyC1On.congr hO hv₀
+    tendstoLocallyC1On := tendstoLocallyC1On.congr_right hO hv₀
     tendstoLocallyUniformlyOn_floerEnergyDensity :=
       tendstoLocallyUniformlyOn_floerEnergyDensity.congr_right hdens
     tendsto_setIntegral_ball z hz hzρ := by
@@ -663,15 +663,9 @@ theorem exists_pos_forall_exists_forall_le_exists_strictMono_sphereBubbleTreeLim
         (fun z hz hzr ↦ (hm' z hz hzr).2.mono fun _ h ↦ h.comp hχt) hT'
       tendsto_sphereEnergy := by
         -- The masses of the limit are those of `m` and `m'` at the bubbling points that count.
-        have hsum {Z : Finset (ℝ × ℝ)} {s : Set (ℝ × ℝ)} {_ : DecidablePred (· ∈ s)}
-            (m : ℝ × ℝ → ℝ) :
-            ∑ z ∈ Z with z ∈ s, (↑Z ∩ s).indicator m z = ∑ z ∈ Z with z ∈ s, m z :=
-          Finset.sum_congr rfl fun z hz ↦ indicator_of_mem (by simpa using hz) m
-        convert hlim.comp hχt using 4
-        all_goals first
-          | rfl
-          | exact hsum (Z := Z) (s := equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r) m
-          | exact hsum (Z := Z') (s := equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹) m' },
+        convert hlim.comp hχt using 4 with k
+        · rfl
+        all_goals exact Finset.sum_congr rfl fun z hz ↦ indicator_of_mem (by simpa using hz) _ },
     rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 end SymplecticGeometry.Floer.Trajectory
