@@ -11,6 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization
 public import TauCeti.Topology.Stratification.CellLike
 public import Mathlib.CategoryTheory.ConcreteCategory.Basic
 public import Mathlib.CategoryTheory.Groupoid
+import SymplecticGeometry.Topology.PL.Triangulation.Stratified
 import TauCeti.Data.Set.Restrict
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Subcomplex
 
@@ -33,6 +34,11 @@ boundary; the pseudomanifold conditions are weaker (see
 `SymplecticGeometry/AlgebraicTopology/SimplicialComplex/Pseudomanifold.lean`), so this class of
 cells is wider than Pardon's (`ERRATA.md`, *Cells of MF-sets are wider than Pardon's PL manifolds
 with cells*).
+
+The facts about a cell that follow from its fields `subcomplex_le` and `stratum_le_iff` alone,
+such as `SymplecticGeometry.PLCell.preimage_Iic` and `SymplecticGeometry.PLCell.subcomplex_mono`,
+are those of any family of subcomplexes that triangulates the closed strata of a map, in
+`SymplecticGeometry/Topology/PL/Triangulation/Stratified.lean`.
 
 The **face** `SymplecticGeometry.PLCell.face X s` of a cell `X` at a stratum `s` is the closed
 stratum `X.stratum ⁻¹' Iic s`, triangulated by the restriction of the triangulation of `X` to the
@@ -79,17 +85,6 @@ Products of cells, their symmetry and associator, and the faces of products are 
 
 ## Main results
 
-* `SymplecticGeometry.OrderedTriangulation.preimage_Iic_of_stratum_le_iff`,
-  `SymplecticGeometry.OrderedTriangulation.le_of_stratum_le_iff`,
-  `SymplecticGeometry.OrderedTriangulation.apply_top_of_stratum_le_iff`, and their neighbours: the
-  facts about cells that follow from their fields `subcomplex_le` and `stratum_le_iff` alone,
-  stated for any map to a preorder and any family of subcomplexes with these properties, so that
-  PL triangulations of a cell share them.
-* `SymplecticGeometry.OrderedTriangulation.eq_of_stratum_le_iff`: two such families for the same
-  map in the same triangulation are equal.
-* `SymplecticGeometry.OrderedTriangulation.map_eq_of_stratum_le_iff`: two such families for the
-  same map, in two triangulations, correspond under a bijection of vertices that induces the
-  identity.
 * `SymplecticGeometry.PLCell.isStratification`: the strata of a cell form a stratification in
   the sense of `TauCeti.IsStratification`.
 * `SymplecticGeometry.PLCell.stratum_surjective`: every stratum of a cell is nonempty.
@@ -116,134 +111,6 @@ open Set
 namespace SymplecticGeometry
 
 universe u
-
-/-! ### Subcomplexes that triangulate the closed strata of a map
-
-The lemmas of this section hold for any map `stratum : M → I` to a preorder and any family `L` of
-subcomplexes of the complex of an ordered triangulation `t` of `M` such that `stratum x ≤ s`
-exactly when `t.e.symm x` lies in the polyhedron of `L s`. Cells (`SymplecticGeometry.PLCell`)
-and stratified PL triangulations
-(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation`) both have fields of this
-form, and their lemmas of the same kind are these. -/
-
-namespace OrderedTriangulation
-
-section StratumLeIff
-
-variable {M : Type*} [TopologicalSpace M] (t : OrderedTriangulation M) {I : Type*} [Preorder I]
-  {stratum : M → I} {L : I → PreAbstractSimplicialComplex t.ι}
-
-/-- If `stratum x ≤ s` exactly when `t.e.symm x` lies in the polyhedron of `L s`, then the closed
-stratum of `s` is the image under `t.e` of the polyhedron of `L s`. -/
-theorem preimage_Iic_of_stratum_le_iff
-    (h : ∀ x s, stratum x ≤ s ↔
-      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
-    (s : I) :
-    stratum ⁻¹' Iic s = t.e '' AbstractSimplicialComplex.realizationPolyhedron t.K (L s) := by
-  rw [t.e.image_eq_preimage_symm]
-  exact Set.ext fun x => h x s
-
-/-- If `stratum x ≤ s` exactly when `t.e.symm x` lies in the polyhedron of `L s`, then
-`stratum x ≤ s` exactly when the support of the barycentric coordinates of `t.e.symm x` is a face
-of `L s`. -/
-theorem stratum_le_iff_support_mem_of_stratum_le_iff
-    (h : ∀ x s, stratum x ≤ s ↔
-      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
-    (x : M) (s : I) : stratum x ≤ s ↔ (t.e.symm x).val.support ∈ L s :=
-  (h x s).trans AbstractSimplicialComplex.mem_realizationPolyhedron
-
-/-- If `stratum x ≤ s` exactly when `t.e.symm x` lies in the polyhedron of `L s`, then every face
-`σ` of `t.K` is the support of the barycentric coordinates of `t.e.symm x` for some point `x`,
-and `stratum x ≤ s` exactly when `σ` is a face of `L s`. -/
-theorem exists_support_eq_of_stratum_le_iff
-    (h : ∀ x s, stratum x ≤ s ↔
-      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
-    {σ : Finset t.ι} (hσ : σ ∈ t.K.toPreAbstractSimplicialComplex) :
-    ∃ x : M, (t.e.symm x).val.support = σ ∧ ∀ s, stratum x ≤ s ↔ σ ∈ L s := by
-  obtain ⟨y, hy⟩ := AbstractSimplicialComplex.exists_support_eq hσ
-  have hx : (t.e.symm (t.e y)).val.support = σ := by rw [Homeomorph.symm_apply_apply, hy]
-  exact ⟨t.e y, hx, fun s => hx ▸ t.stratum_le_iff_support_mem_of_stratum_le_iff h _ s⟩
-
-/-- If each `L s` is a subcomplex of `t.K` and `stratum x ≤ s` exactly when `t.e.symm x` lies in
-the polyhedron of `L s`, then `σ` is a face of `L s` exactly when it is a face of `t.K` and every
-point `x` whose barycentric coordinates `t.e.symm x` have support `σ` has `stratum x ≤ s`. -/
-theorem mem_iff_of_stratum_le_iff (hL : ∀ s, L s ≤ t.K.toPreAbstractSimplicialComplex)
-    (h : ∀ x s, stratum x ≤ s ↔
-      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
-    {σ : Finset t.ι} {s : I} :
-    σ ∈ L s ↔ σ ∈ t.K.toPreAbstractSimplicialComplex ∧
-      ∀ x : M, (t.e.symm x).val.support = σ → stratum x ≤ s := by
-  refine ⟨fun hσ => ⟨hL s hσ, fun x hx =>
-    (t.stratum_le_iff_support_mem_of_stratum_le_iff h x s).mpr (hx ▸ hσ)⟩, fun ⟨hσ, hs⟩ => ?_⟩
-  obtain ⟨x, hx, hxs⟩ := t.exists_support_eq_of_stratum_le_iff h hσ
-  exact (hxs s).mp (hs x hx)
-
-/-- If each `L s` is a subcomplex of `t.K` and `stratum x ≤ s` exactly when `t.e.symm x` lies in
-the polyhedron of `L s`, then `L` is monotone. -/
-theorem le_of_stratum_le_iff (hL : ∀ s, L s ≤ t.K.toPreAbstractSimplicialComplex)
-    (h : ∀ x s, stratum x ≤ s ↔
-      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
-    {s s' : I} (hss' : s ≤ s') : L s ≤ L s' := by
-  intro σ hσ
-  obtain ⟨x, -, hx⟩ := t.exists_support_eq_of_stratum_le_iff h (hL s hσ)
-  exact (hx s').mp (((hx s).mpr hσ).trans hss')
-
-/-- If each `L s` is a subcomplex of `t.K` and `stratum x ≤ s` exactly when `t.e.symm x` lies in
-the polyhedron of `L s`, then `L ⊤` is the whole of `t.K`. -/
-theorem apply_top_of_stratum_le_iff [OrderTop I]
-    (hL : ∀ s, L s ≤ t.K.toPreAbstractSimplicialComplex)
-    (h : ∀ x s, stratum x ≤ s ↔
-      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s)) :
-    L ⊤ = t.K.toPreAbstractSimplicialComplex := by
-  refine le_antisymm (hL ⊤) fun σ hσ => ?_
-  obtain ⟨x, -, hx⟩ := t.exists_support_eq_of_stratum_le_iff h hσ
-  exact (hx ⊤).mp le_top
-
-/-- If the families `L` and `L'` of subcomplexes of `t.K` both triangulate the closed strata of
-the same map `stratum`, in the sense of the hypotheses of `mem_iff_of_stratum_le_iff`, then they
-are equal. -/
-theorem eq_of_stratum_le_iff {L' : I → PreAbstractSimplicialComplex t.ι}
-    (hL : ∀ s, L s ≤ t.K.toPreAbstractSimplicialComplex)
-    (h : ∀ x s, stratum x ≤ s ↔
-      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
-    (hL' : ∀ s, L' s ≤ t.K.toPreAbstractSimplicialComplex)
-    (h' : ∀ x s, stratum x ≤ s ↔
-      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L' s)) :
-    L = L' :=
-  funext fun _ => SetLike.ext fun _ =>
-    (t.mem_iff_of_stratum_le_iff hL h).trans (t.mem_iff_of_stratum_le_iff hL' h').symm
-
-variable {t} {t' : OrderedTriangulation M} {L' : I → PreAbstractSimplicialComplex t'.ι} in
-/-- Let `t` and `t'` be ordered triangulations of `M` and `g` a bijection of their vertices that
-carries the faces of `t.K` onto those of `t'.K` and pushes the barycentric coordinates of each
-point in `t` forward to its coordinates in `t'`. If the families `L` and `L'` of subcomplexes of
-`t.K` and `t'.K` both triangulate the closed strata of the same map `stratum`, then `g` carries
-each `L s` onto `L' s`. -/
-theorem map_eq_of_stratum_le_iff (g : t.ι ≃ t'.ι)
-    (hg : t.K.toPreAbstractSimplicialComplex.map g = t'.K.toPreAbstractSimplicialComplex)
-    (hx : ∀ x, (t'.e.symm x).val = Finsupp.mapDomain g (t.e.symm x).val)
-    (hL : ∀ s, L s ≤ t.K.toPreAbstractSimplicialComplex)
-    (h : ∀ x s, stratum x ≤ s ↔
-      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
-    (hL' : ∀ s, L' s ≤ t'.K.toPreAbstractSimplicialComplex)
-    (h' : ∀ x s, stratum x ≤ s ↔
-      t'.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t'.K (L' s))
-    (s : I) : (L s).map g = L' s := by
-  classical
-  have hsupp (x : M) : (t'.e.symm x).val.support = (t.e.symm x).val.support.map g.toEmbedding := by
-    rw [hx, Finsupp.mapDomain_support_of_injective g.injective, Finset.map_eq_image,
-      Equiv.coe_toEmbedding]
-  refine SetLike.ext fun σ => ?_
-  rw [PreAbstractSimplicialComplex.mem_map_equiv_iff, t.mem_iff_of_stratum_le_iff hL h,
-    t'.mem_iff_of_stratum_le_iff hL' h', ← hg, PreAbstractSimplicialComplex.mem_map_equiv_iff]
-  refine and_congr_right fun _ => forall_congr' fun x => imp_congr_left ?_
-  rw [hsupp]
-  generalize (t.e.symm x).val.support = τ
-  constructor <;> rintro rfl <;> simp [Finset.map_map]
-
-end StratumLeIff
-
-end OrderedTriangulation
 
 /-- A **cell**: a space `carrier` with an ordered triangulation and a stratification
 `stratum : carrier → Idx` by a finite poset `Idx` with a greatest element, such that
@@ -691,9 +558,7 @@ instance instGroupoid : Groupoid.{u} PLCell.{u} where
   inv {X Y} f :=
     { toPLHomeomorph := f.toPLHomeomorph.symm
       idxIso := f.idxIso.symm
-      stratum_apply' y := by
-        rw [OrderIso.eq_symm_apply, ← f.stratum_apply']
-        exact congrArg Y.stratum (f.toPLHomeomorph.apply_symm_apply y) }
+      stratum_apply' := PLHomeomorph.stratum_symm_apply f.stratum_apply' }
   id_comp _ := Iso.toPLHomeomorph_injective (PLHomeomorph.refl_trans _)
   comp_id _ := Iso.toPLHomeomorph_injective (PLHomeomorph.trans_refl _)
   assoc _ _ _ := Iso.toPLHomeomorph_injective (PLHomeomorph.trans_assoc _ _ _)
