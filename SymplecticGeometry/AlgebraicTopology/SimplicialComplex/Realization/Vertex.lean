@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Geometric
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.MapEquiv
 public import TauCeti.Analysis.Convex.SimplicialComplex.Map
+public import TauCeti.Analysis.Convex.SimplicialComplex.Restrict
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Convex
 import SymplecticGeometry.Data.Finsupp.Basic
@@ -31,6 +32,17 @@ each simplex `f` agrees with an affine map (`AbstractSimplicialComplex.apply_lin
 A linear order on the vertices of `L` is carried along this identification to the vertices of the
 image, which have no order of their own.
 
+For a subcomplex `N ≤ R`, the vertices of `N` are vertices of `R`
+(`Geometry.SimplicialComplex.Vertex.inclusion`, which is injective). So an order on the vertices
+of `N` extends to a linear order on the vertices of `R`: apply
+`exists_linearOrder_strictMono_of_injective` to `Vertex.inclusion_injective`.
+Carried along this inclusion, the vertex scheme of `N` is a subcomplex of that of `R`; when `N`
+is the restriction `R.restrict B` to a set `B`, it is made of the faces of the vertex scheme of
+`R` whose vertices lie in `B`. For an order of `R` that extends that of `N`,
+`AbstractSimplicialComplex.orderIsoVerticesMap` then identifies `Vertex N`, with its order, with
+the vertices of that subcomplex, and carries the faces of the one onto those of the other
+(`AbstractSimplicialComplex.map_orderIsoVerticesMap`).
+
 ## Main definitions
 
 * `Geometry.SimplicialComplex.Vertex`: the vertices of `L`, as a type of their own.
@@ -48,6 +60,8 @@ image, which have no order of their own.
   `Geometry.SimplicialComplex.Vertex.orderIsoMap`: for a linear order on the vertices of `L`, the
   order that `equivMap` carries to the vertices of the image, and `equivMap` as an order
   isomorphism for it.
+* `Geometry.SimplicialComplex.Vertex.inclusion`: for a subcomplex `N ≤ R`, the inclusion of the
+  vertices of `N` into those of `R`.
 
 ## Main results
 
@@ -61,6 +75,9 @@ image, which have no order of their own.
   scheme of `L` onto those of the vertex scheme of the image.
 * `Geometry.SimplicialComplex.Vertex.apply_linearCombination_val`: `f` keeps the barycentric
   coordinates of a point, read on the vertices along `equivMap`.
+* `Geometry.SimplicialComplex.Vertex.mem_map_inclusion_iff_of_restrict_eq`: for
+  `R.restrict B = N`, the vertex scheme of `N`, carried along `inclusion`, is made of the faces of
+  the vertex scheme of `R` whose vertices lie in `B`.
 
 ## References
 
@@ -390,6 +407,77 @@ theorem apply_linearCombination_val {E F : Type*} [AddCommGroup E] [Module ℝ E
   have hval : Vertex.val ∘ equivMap L hf haff = f ∘ Vertex.val :=
     funext (equivMap_apply_val L hf haff)
   rw [hy, Finsupp.linearCombination_mapDomain, hval]
+
+end Vertex
+
+/-! ### The vertices of a subcomplex -/
+
+namespace Vertex
+
+section Inclusion
+
+variable {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
+  {N R : SimplicialComplex 𝕜 E}
+
+/-- For a subcomplex `N ≤ R`, the inclusion of the vertices of `N` into those of `R`, which keeps
+the point of each vertex. -/
+def inclusion (h : N ≤ R) (v : Vertex N) : Vertex R :=
+  ⟨v.val, vertices_mono h v.property⟩
+
+@[simp]
+theorem inclusion_val (h : N ≤ R) (v : Vertex N) : (inclusion h v).val = v.val :=
+  (rfl)
+
+theorem inclusion_injective (h : N ≤ R) : Function.Injective (inclusion h) :=
+  fun v w hvw => Vertex.ext <| by
+    rw [← inclusion_val h v, ← inclusion_val h w, hvw]
+
+variable [DecidableEq (Vertex R)]
+
+/-- The points of the image of a finite set of vertices of `N` under `inclusion` are those of the
+set. -/
+theorem map_val_image_inclusion (h : N ≤ R) (σ : Finset (Vertex N)) :
+    (σ.image (inclusion h)).map ⟨Vertex.val, val_injective⟩ =
+      σ.map ⟨Vertex.val, val_injective⟩ := by
+  ext x
+  simp
+
+/-- For a subcomplex `N ≤ R`, a finite set of vertices of `R` is a face of the vertex scheme of
+`N`, carried to the vertices of `R` along `inclusion`, exactly when its points span a simplex
+of `N`. -/
+theorem mem_map_inclusion_iff (h : N ≤ R) {σ : Finset (Vertex R)} :
+    σ ∈ (vertexScheme N).toPreAbstractSimplicialComplex.map (inclusion h) ↔
+      σ.map ⟨Vertex.val, val_injective⟩ ∈ N.faces := by
+  rw [PreAbstractSimplicialComplex.mem_map_iff]
+  constructor
+  · rintro ⟨τ, hτ, rfl⟩
+    rw [map_val_image_inclusion]
+    exact mem_vertexScheme_iff.1 hτ
+  · intro hσ
+    obtain ⟨τ, hτ⟩ := exists_map_val_eq_of_mem_faces hσ
+    refine ⟨τ, mem_vertexScheme_iff.2 (hτ ▸ hσ), Finset.map_injective
+      (⟨Vertex.val, val_injective⟩ : Vertex R ↪ E) ?_⟩
+    rw [map_val_image_inclusion, hτ]
+
+/-- For a subcomplex `N ≤ R`, the vertex scheme of `N`, carried to the vertices of `R` along
+`inclusion`, is a subcomplex of the vertex scheme of `R`. -/
+theorem map_inclusion_le (h : N ≤ R) :
+    (vertexScheme N).toPreAbstractSimplicialComplex.map (inclusion h) ≤
+      (vertexScheme R).toPreAbstractSimplicialComplex := fun _ hσ =>
+  mem_vertexScheme_iff.2 (h ((mem_map_inclusion_iff h).1 hσ))
+
+/-- **The faces of a restriction.** If `N` is the restriction `R.restrict B` of `R` to a set `B`,
+the vertex scheme of `N`, carried to the vertices of `R` along `inclusion`, is made of the faces of
+the vertex scheme of `R` all of whose vertices lie in `B`. -/
+theorem mem_map_inclusion_iff_of_restrict_eq {B : Set E} (h : N ≤ R) (hRN : R.restrict B = N)
+    {σ : Finset (Vertex R)} :
+    σ ∈ (vertexScheme N).toPreAbstractSimplicialComplex.map (inclusion h) ↔
+      σ ∈ vertexScheme R ∧ ∀ v ∈ σ, v.val ∈ B := by
+  rw [mem_map_inclusion_iff, ← hRN, mem_restrict_faces, mem_vertexScheme_iff, Finset.coe_map,
+    Set.image_subset_iff]
+  simp only [Set.subset_def, Finset.mem_coe, Set.mem_preimage, Function.Embedding.coeFn_mk]
+
+end Inclusion
 
 end Vertex
 
