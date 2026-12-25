@@ -26,9 +26,12 @@ Let `s` be an open subset of a real normed space `E`, star-convex about `x₀`, 
 into a zero-form, which is a function `θ x = poincareHomotopy x₀ w x ![]`. Its derivative at each
 point of `s` is `w`, read as a continuous linear map
 (`StarConvex.hasFDerivAt_poincareHomotopy_apply`), by Tau Ceti's
-`StarConvex.extDeriv_poincareHomotopy` and Mathlib's `extDeriv_constOfIsEmpty`. When `w` is
-`C^r`, with `1 ≤ r`, the function `θ` is `C^(r+1)` on `s`, so that closed one-forms on `s` are
-exact (`StarConvex.exists_contDiffOn_forall_fderiv_apply_eq_of_extDeriv_eq_zero`).
+`StarConvex.extDeriv_poincareHomotopy` and Mathlib's `extDeriv_constOfIsEmpty`; the argument is that
+of Tau Ceti's `StarConvex.exists_contDiffOn_forall_hasFDerivAt_of_extDeriv_eq_zero_of_subset`,
+where the function stays inside an existential. When `w` is `C^r`, with `1 ≤ r`, the function `θ`
+is `C^(r+1)` on `s`, as in Tau Ceti's
+`StarConvex.exists_contDiffOn_forall_hasFDerivAt_of_extDeriv_eq_zero`, so that closed one-forms on
+`s` are exact (`StarConvex.exists_contDiffOn_forall_fderiv_apply_eq_of_extDeriv_eq_zero`).
 
 For a real one-form `b`, the function `θ` is Tau Ceti's radial phase
 `TauCeti.SeibergWitten.radialPhase x₀ b`, so the radial phase of a closed form is a primitive of
