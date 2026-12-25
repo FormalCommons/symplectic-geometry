@@ -31,6 +31,12 @@ coordinates where `C` is (`ContMDiffAt.inTangentCoordinates_inv_two_smul_sub_com
 The last holds since `J` is smooth, so that composing with it keeps a family `Cⁿ` in tangent
 coordinates (`ContMDiffAt.inTangentCoordinates_comp`).
 
+The first two facts hold for any endomorphism `j` of a real topological vector space with
+`j ∘ j = -1` (`ContinuousLinearMap.inv_two_smul_sub_comp_smulIEquiv_apply_I_smul`,
+`ContinuousLinearMap.inv_two_smul_sub_comp_smulIEquiv_eq_self`), and the last for a family
+`j x : T_(ι x) M → T_(ι x) M` along `ι` that is itself `Cⁿ` in tangent coordinates
+(`ContMDiffAt.inTangentCoordinates_inv_two_smul_sub_comp_comp_smulIEquiv`).
+
 The same holds for the `J`-antilinear part `½ (L + J ∘ L ∘ j)` of Tau Ceti's
 `TauCeti.complexAntilinearPart`, for a family `L y : V → T_y M` and any endomorphism `j` of a
 finite-dimensional space `V`, read in a trivialization of the tangent bundle from its atlas, on

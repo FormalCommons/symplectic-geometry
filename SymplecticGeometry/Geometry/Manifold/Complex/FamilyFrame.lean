@@ -10,7 +10,6 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Topology.Compactness.Paracompact
 public import Mathlib.Topology.Homotopy.Contractible
 
-import Mathlib.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 import SymplecticGeometry.Topology.VectorBundle.Frame
@@ -71,11 +70,6 @@ such frames over a contractible base.
   from a contractible σ-compact Hausdorff finite-dimensional manifold, such as `ℝ`, a family of
   complex structures smooth in tangent coordinates has a complex frame smooth in tangent
   coordinates.
-
-## References
-
-* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
-  §2.1 (the complex vector bundle `(TM, J)` and its frames)
 -/
 
 public section
@@ -189,6 +183,7 @@ private theorem exists_mem_nhds_complexFrame_near
         (inTangentCoordinates 𝓘(ℝ, G) 𝓘(ℝ, E) (0 : X → G) ι s y) y) ∧
       ∀ y ∈ U, (∀ v, s y (Complex.I • v) = J y (s y v)) ∧
         (B₀ y).inverse ∘L (s y - B₀ y) ∈ Metric.ball 0 1 := by
+  -- `contMDiffAt_inTangentCoordinates_tangentCoordChange_comp` asks for charts of class `C^(n+1)`.
   have : IsManifold 𝓘(ℝ, E) (∞ + 1) M := IsManifold.of_le (n := ∞) (by simp)
   -- Near `x₀`, read everything in the tangent coordinates at `ι x₀`.
   let Ω : Set X := ι ⁻¹' (chartAt E (ι x₀)).source
