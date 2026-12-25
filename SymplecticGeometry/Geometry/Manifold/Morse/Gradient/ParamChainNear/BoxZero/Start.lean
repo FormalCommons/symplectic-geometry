@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainAlong
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBase
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BoxZero.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Piece
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
 
@@ -207,10 +208,6 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
   subst hp
   set φ := negGradientFlow g hf
   set z := (D.B 0).read (y₀, 0)
-  have hread : MapsTo (D.B 0).addL
-      (closedBall (0 : (D.B 0).stable) (D.r 0) ×ˢ closedBall (0 : (D.B 0).unstable) (D.r 0))
-      (D.B 0).q.target :=
-    ht.r_zero ▸ ht.mapsTo_addL (Nat.zero_le n)
   have hzK : (y₀, (0 : (D.B 0).unstable)) ∈
       closedBall (0 : (D.B 0).stable) (D.r 0) ×ˢ closedBall (0 : (D.B 0).unstable) (D.r 0) :=
     ⟨mem_closedBall_zero_iff.2 hy₀, mem_closedBall_self hr.le⟩
@@ -225,21 +222,17 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
       (Flow.isInvariant_stableSet _ _ t hb.read_mem_stableSet) hle
     rw [hyc, Flow.brokenTrajectoryLevelPoint_of_apply_le le_rfl, ← hyc, Flow.orbit_eq_iff]
     exact (Flow.mem_orbit_iff _).2 ⟨-t, Flow.map_neg_apply_map _ _ _⟩
-  -- The chain with first point `x₀`, whose entrance disc of box `0` is the constant disc `y₀`.
-  set x₀ := φ (-T 0) z with hx₀
+  -- The chain with first point `φ (-T 0) z`, whose entrance disc of box `0` is the constant disc
+  -- `y₀`. The first point of `P (0, s, v₀)` lies on the orbit of `z`, at a level at least `f p`.
   have hpiece : (z, (D.B 0).read (0, w)) ∈ D.boxPieces 0 (fun _ ↦ y₀) univ 0 := by
     rw [D.boxPieces_of_nonpos le_rfl]
     exact ⟨w, hw, mem_univ _, rfl⟩
-  refine ⟨(x₀, fun _ ↦ 0, fun _ ↦ (z, (D.B 0).read (0, w))),
-      BoxChainData.mem_paramChains_one_of_eq_baseDisc
-        ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf)
-        (hΓ.trans (D.baseDisc_eq_of_T_eq ht.T_zero).symm) (hread hzK) (I := Icc 0 a) ⟨le_rfl, ha⟩
-        ((ht.boxPieces_zero _ _ _).symm ▸ hpiece),
-      rfl, rfl, hwV, hwU,
-      ⟨fun hI ↦ ?_, fun _ hI ↦ ?_, fun _ hI ↦ hwo hI, fun j _ _ _ ↦ ?_⟩⟩
-  · -- The first point of `P (0, s, v₀)` lies on the orbit of `z`, at a level at least `f p`.
-    rw [← horb _ hb.fst_mem_orbit hI.2, hx₀]
-    exact (Flow.mem_orbit_iff _).2 ⟨_, rfl⟩
+  obtain ⟨hmem, hx₀⟩ := ht.mem_paramChains_one_and_fst_mem_orbit hΓ hzK (I := Icc 0 a)
+    ⟨le_rfl, ha⟩ hpiece
+    (u := u) (Flow.mem_orbit_self _ _) fun hI ↦ by
+      rw [horb _ hb.fst_mem_orbit hI.2]
+      exact Flow.mem_orbit_self _ _
+  refine ⟨_, hmem, rfl, rfl, hwV, hwU, ⟨hx₀, fun _ hI ↦ ?_, fun _ hI ↦ hwo hI, fun j _ _ _ ↦ ?_⟩⟩
   · -- So does its entrance point into box `0`.
     rw [← horb _ hb.entrance_zero_mem_orbit hI.2]
     exact Flow.mem_orbit_self _ _
