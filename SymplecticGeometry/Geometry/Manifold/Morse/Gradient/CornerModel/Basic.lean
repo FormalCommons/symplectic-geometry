@@ -61,6 +61,8 @@ could not fill a neighbourhood of it in the corner model once `k ≥ 2`.
   piece at its end it is computed piece by piece (`Chains.flowMove_snoc`); with the times
   `Pi.single (k + 1) t`, it moves only the passage after box `k` (`Chains.flowMove_single_last`,
   `Chains.flowMove_single_snoc`).
+* `SymplecticGeometry.BoxChainData.Chains.init`: a chain through `k + 1` boxes restricted to its
+  first `k`.
 * `SymplecticGeometry.BoxChainData.ReadsFlow`: each `Φ j` reads the flow forward in box `j`,
   through the point `SymplecticGeometry.NegGradientBoxChart.read` that the box chart reads.
 * `SymplecticGeometry.BoxChainData.exitGraph`: the exit disc of a box, in box coordinates.
@@ -351,6 +353,45 @@ theorem flowMove_single_snoc (φ : Flow ℝ M) {k : ℕ} (x₀ : M) (τ : Fin (k
 
 end flowMove
 
+section init
+
+omit [TopologicalSpace M] [CompactSpace M] [T2Space M]
+
+variable {k : ℕ}
+
+/-- **The restriction of a chain to its first boxes.** The chain `c` through `k + 1` boxes
+without its last box: the same first point, and its first `k` box parameters and pieces. -/
+def init (c : Chains M (k + 1)) : Chains M k :=
+  (c.1, Fin.init c.2.1, Fin.init c.2.2)
+
+theorem init_def (c : Chains M (k + 1)) : c.init = (c.1, Fin.init c.2.1, Fin.init c.2.2) :=
+  (rfl)
+
+@[simp]
+theorem init_fst (c : Chains M (k + 1)) : c.init.1 = c.1 :=
+  (rfl)
+
+@[simp]
+theorem init_snd_fst (c : Chains M (k + 1)) : c.init.2.1 = Fin.init c.2.1 :=
+  (rfl)
+
+@[simp]
+theorem init_snd_snd (c : Chains M (k + 1)) : c.init.2.2 = Fin.init c.2.2 :=
+  (rfl)
+
+@[simp]
+theorem init_mk (x₀ : M) (τ : Fin (k + 1) → ℝ) (p : Fin (k + 1) → M × M) :
+    init ((x₀, τ, p) : Chains M (k + 1)) = (x₀, Fin.init τ, Fin.init p) :=
+  (rfl)
+
+/-- A chain with one more box parameter `b` and piece `q` at its end restricts to the shorter
+chain. -/
+theorem init_snoc (x₀ : M) (τ : Fin k → ℝ) (b : ℝ) (p : Fin k → M × M) (q : M × M) :
+    init ((x₀, Fin.snoc τ b, Fin.snoc p q) : Chains M (k + 1)) = (x₀, τ, p) := by
+  rw [init_mk, Fin.init_snoc, Fin.init_snoc]
+
+end init
+
 end Chains
 
 /-- The exit disc of box `j` in box coordinates: the graph of `η j` over the ball of radius
@@ -421,7 +462,7 @@ the instances of this recursion. -/
 def pieceChains (P : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M))
     (I : Set ℝ) : (k : ℕ) → Set (Chains M k)
   | 0 => univ
-  | k + 1 => {x | (x.1, Fin.init x.2.1, Fin.init x.2.2) ∈ pieceChains P I k ∧
+  | k + 1 => {x | x.init ∈ pieceChains P I k ∧
       x.2.1 (Fin.last k) ∈ I ∧
       x.2.2 (Fin.last k) ∈ P k x.1 (Fin.init x.2.1) (Fin.init x.2.2) (x.2.1 (Fin.last k)) ∧
       (x.2.2 (Fin.last k)).1 = negGradientFlow g hf (D.T k) (chainEnd x.1 (Fin.init x.2.2))}
@@ -438,7 +479,7 @@ omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- The chains through `k + 1` boxes, unfolded once. -/
 theorem mem_pieceChains_succ {I : Set ℝ} {k : ℕ}
     {x : Chains M (k + 1)} :
-    x ∈ D.pieceChains P I (k + 1) ↔ (x.1, Fin.init x.2.1, Fin.init x.2.2) ∈ D.pieceChains P I k ∧
+    x ∈ D.pieceChains P I (k + 1) ↔ x.init ∈ D.pieceChains P I k ∧
       x.2.1 (Fin.last k) ∈ I ∧
       x.2.2 (Fin.last k) ∈ P k x.1 (Fin.init x.2.1) (Fin.init x.2.2) (x.2.1 (Fin.last k)) ∧
       (x.2.2 (Fin.last k)).1 = negGradientFlow g hf (D.T k) (chainEnd x.1 (Fin.init x.2.2)) :=
@@ -455,13 +496,13 @@ theorem mem_pieceChains_snoc {I : Set ℝ} {k : ℕ} {x₀ : M} {τ : Fin k → 
         D.pieceChains P I (k + 1) ↔
       (x₀, τ, p) ∈ D.pieceChains P I k ∧ s ∈ I ∧ q ∈ P k x₀ τ p s ∧
         q.1 = negGradientFlow g hf (D.T k) (chainEnd x₀ p) := by
-  simp only [mem_pieceChains_succ, Fin.init_snoc, Fin.snoc_last]
+  simp only [mem_pieceChains_succ, Chains.init_snoc, Fin.init_snoc, Fin.snoc_last]
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- A chain through the first `k + 1` boxes restricts to one through the first `k` boxes. -/
 theorem init_mem_pieceChains {I : Set ℝ} {k : ℕ}
     {x : Chains M (k + 1)} (hx : x ∈ D.pieceChains P I (k + 1)) :
-    (x.1, Fin.init x.2.1, Fin.init x.2.2) ∈ D.pieceChains P I k :=
+    x.init ∈ D.pieceChains P I k :=
   hx.1
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
@@ -480,6 +521,7 @@ theorem mem_pieceChains_iff {I : Set ℝ} :
   | 0, x => by simp
   | k + 1, x => by
     rw [mem_pieceChains_succ, mem_pieceChains_iff, Fin.forall_fin_succ']
+    simp only [Chains.init_fst, Chains.init_snd_fst, Chains.init_snd_snd]
     -- The two sides agree up to `Fin.init q j = q j.castSucc` and
     -- `Fin.castSucc (Fin.castLE _ i) = Fin.castLE _ i`, which hold by definition.
     exact Iff.rfl
@@ -546,7 +588,7 @@ omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- The chain through the first `k` boxes of a chain through `k + 1` boxes that follows the flow
 follows the flow. -/
 theorem FollowsFlow.init {k : ℕ} {x : Chains M (k + 1)} (h : D.FollowsFlow x) :
-    D.FollowsFlow (x.1, Fin.init x.2.1, Fin.init x.2.2) :=
+    D.FollowsFlow x.init :=
   fun j ↦ h j.castSucc
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
@@ -587,9 +629,9 @@ theorem eq_of_mem_pieceChains {I : Set ℝ} {R : ℕ → ℝ → M → M → Pro
         (∀ j : Fin k, R j (x.2.1 j) (x.2.2 j).2 (x'.2.2 j).2) → x = x'
   | 0, x, x', _, _, h₁, h₂, _ => Prod.ext h₁ (Prod.ext h₂ (funext fun j ↦ j.elim0))
   | k + 1, x, x', hx, hx', h₁, h₂, hR => by
-    have hinit := eq_of_mem_pieceChains hP hx.1 hx'.1 h₁ (by rw [h₂])
-      fun j ↦ hR (Fin.castSucc j)
-    simp only [Prod.mk.injEq] at hinit
+    have hinit := eq_of_mem_pieceChains hP hx.1 hx'.1 h₁
+      (by rw [Chains.init_snd_fst, Chains.init_snd_fst, h₂]) fun j ↦ hR (Fin.castSucc j)
+    simp only [Chains.init_def, Prod.mk.injEq] at hinit
     obtain ⟨-, hs, hq, hfst⟩ := hx
     obtain ⟨-, -, hq', hfst'⟩ := hx'
     rw [← h₂, ← h₁, ← hinit.2.2] at hq'
@@ -639,10 +681,11 @@ theorem eq_of_mem_pieceChains_of_chainEnd_eq {I : Set ℝ} {R : ℕ → ℝ → 
     obtain ⟨hinit', -, hq', -⟩ := D.mem_pieceChains_succ.1 hx'
     rw [← h₂] at hq'
     have hlast := hP _ _ _ _ _ _ _ _ hs _ hq _ hq' hend (hR (Fin.last k))
-    have h := eq_of_mem_pieceChains_of_chainEnd_eq hP hinit hinit' (by rw [h₂])
+    have h := eq_of_mem_pieceChains_of_chainEnd_eq hP hinit hinit'
+      (by rw [Chains.init_snd_fst, Chains.init_snd_fst, h₂])
       (D.chainEnd_init_eq_of_mem_pieceChains_succ hx hx' hlast)
       fun j ↦ hR (Fin.castSucc j)
-    simp only [Prod.mk.injEq] at h
+    simp only [Chains.init_def, Prod.mk.injEq] at h
     refine Prod.ext h.1 (Prod.ext h₂ ?_)
     rw [← Fin.snoc_init_self x.2.2, ← Fin.snoc_init_self x'.2.2, h.2.2]
     exact congrArg _ (Prod.ext hlast hend)
@@ -948,9 +991,10 @@ theorem chainEnd_eq_negGradientFlow
         chainEnd x.1 x.2.2 = negGradientFlow g hf (∑ j : Fin k, (D.T j + x.2.1 j)) x.1
   | 0, x, _ => by simp
   | k + 1, x, hx => by
-    rw [chainEnd_succ, D.snd_eq_negGradientFlow_fst hΦ hI hx, hx.2.2.2,
-      chainEnd_eq_negGradientFlow hΦ hI hx.1, Fin.sum_univ_castSucc, ← Flow.map_add,
-      ← Flow.map_add]
+    have hinit := chainEnd_eq_negGradientFlow hΦ hI hx.1
+    rw [Chains.init_fst, Chains.init_snd_fst, Chains.init_snd_snd] at hinit
+    rw [chainEnd_succ, D.snd_eq_negGradientFlow_fst hΦ hI hx, hx.2.2.2, hinit,
+      Fin.sum_univ_castSucc, ← Flow.map_add, ← Flow.map_add]
     congr 1
     simp only [Fin.init, Fin.val_castSucc, Fin.val_last]
     ring
@@ -970,7 +1014,9 @@ theorem exists_eq_negGradientFlow_of_mem_linkedChains
     | last =>
       have hfst : (x.2.2 (Fin.last k)).1 = negGradientFlow g hf
           (D.T k + ∑ j : Fin k, (D.T j + x.2.1 (Fin.castSucc j))) x.1 := by
-        rw [hx.2.2.2, D.chainEnd_eq_negGradientFlow hΦ hI hx.1, Flow.map_add]
+        have hinit := D.chainEnd_eq_negGradientFlow hΦ hI hx.1
+        rw [Chains.init_fst, Chains.init_snd_fst, Chains.init_snd_snd] at hinit
+        rw [hx.2.2.2, hinit, Flow.map_add]
         simp only [Fin.init]
       refine ⟨_, x.2.1 (Fin.last k) + (D.T k + ∑ j : Fin k, (D.T j + x.2.1 (Fin.castSucc j))),
         hfst, ?_⟩

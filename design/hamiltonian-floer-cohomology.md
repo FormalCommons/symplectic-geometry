@@ -752,7 +752,7 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
        (Γ : ∀ j, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable)
        (a δ : ℝ) (pr : (D.B (k + 1)).stable → W) : Set (Chains (k + 2)) :=
      {x | x ∈ D.paramChains Γ (Ioc 0 a) (k + 2) ∧
-       (x.1, Fin.init x.2.1, Fin.init x.2.2) ∈ G ∧
+       x.init ∈ G ∧
        ‖pr ((D.B (k + 1)).readStable (x.2.2 (Fin.last (k + 1))).1)‖ ≤ δ}
    ```
 
@@ -887,7 +887,7 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
    with `m' (τ', (y, s)) = (τ' (Fin.last k).castSucc, m (Fin.init τ', y), s)`,
    `γ' q = Γ' q.1 q.2.1 q.2.2`,
    and `μ' x` the triple of `x.2.1 (Fin.last k).castSucc`,
-   `μ (x.1, Fin.init x.2.1, Fin.init x.2.2)` and
+   `μ x.init` and
    `pr ((D.B (k + 1)).readStable (x.2.2 (Fin.last (k + 1))).1)`;
    the clause on the broken trajectory of point 3; the transition clause of
    `ν` and the slice clause `pr (Γ' q.1 q.2.1 q.2.2 u) = q.2.2` for
