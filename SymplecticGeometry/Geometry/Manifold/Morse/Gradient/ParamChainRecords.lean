@@ -191,16 +191,17 @@ theorem isInvariant_chainOrbits {c : Chains M n}
 first `n` boxes, the orbits of the entrance and the exit point of its last piece, and the critical
 point of its last box. -/
 theorem chainOrbits_succ (c : Chains M (n + 1)) :
-    D.chainOrbits c = D.chainOrbits (c.1, Fin.init c.2.1, Fin.init c.2.2) ∪
+    D.chainOrbits c = D.chainOrbits c.init ∪
       ((negGradientFlow g hf).orbit (c.2.2 (Fin.last n)).1 ∪
         (negGradientFlow g hf).orbit (c.2.2 (Fin.last n)).2 ∪ {D.c (n + 1)}) := by
   ext m
   simp only [mem_union, D.mem_chainOrbits_iff, Fin.exists_fin_succ', Flow.mem_orbit_iff,
-    mem_singleton_iff, Fin.val_last, Fin.val_castSucc, Fin.init, or_assoc]
+    mem_singleton_iff, Fin.val_last, Fin.val_castSucc, Chains.init_fst, Chains.init_snd_snd,
+    Fin.init, or_assoc]
 
 /-- The orbits that a chain runs along contain those of the chain through its first boxes. -/
 theorem chainOrbits_init_subset (c : Chains M (n + 1)) :
-    D.chainOrbits (c.1, Fin.init c.2.1, Fin.init c.2.2) ⊆ D.chainOrbits c :=
+    D.chainOrbits c.init ⊆ D.chainOrbits c :=
   (D.chainOrbits_succ c).symm ▸ subset_union_left
 
 /-- **The points of a chain on given levels.** For a chain `c` through `n` boxes, levels
@@ -292,8 +293,12 @@ private theorem exists_brokenTrajectory_chainEnd {p : M} :
   | n + 1, c, hT, hcrit, hpiece, hp => by
     set φ := negGradientFlow g hf
     obtain ⟨k, x, z, hx0, hxrest, hxne, hz, hzc, he, hcov⟩ :=
-      exists_brokenTrajectory_chainEnd (c.1, Fin.init c.2.1, Fin.init c.2.2)
-        hT.init (fun j ↦ hcrit j.castSucc) (fun j ↦ hpiece j.castSucc) hp
+      exists_brokenTrajectory_chainEnd c.init
+        hT.init (fun j ↦ hcrit j.castSucc)
+        (fun j ↦ by
+          simpa only [Chains.init_snd_snd, Fin.init, Fin.val_castSucc] using hpiece j.castSucc)
+        (by rwa [Chains.init_fst])
+    rw [Chains.init_fst, Chains.init_snd_snd] at he hcov
     -- The last piece runs from `a = φ (T n) e` to `b`, the last point of `c`.
     set e := chainEnd c.1 (Fin.init c.2.2)
     have ha : φ (D.T n) e = (c.2.2 (Fin.last n)).1 := by
@@ -306,7 +311,7 @@ private theorem exists_brokenTrajectory_chainEnd {p : M} :
     have hau : (c.2.2 (Fin.last n)).1 ∈ φ.unstableSet (x (Fin.last k)) :=
       ha ▸ Flow.isInvariant_unstableSet _ _ _ he
     have hsub := D.chainOrbits_init_subset c
-    have hmem : ∀ m ∈ D.chainOrbits c, m ∈ D.chainOrbits (c.1, Fin.init c.2.1, Fin.init c.2.2) ∨
+    have hmem : ∀ m ∈ D.chainOrbits c, m ∈ D.chainOrbits c.init ∨
         (∃ t, φ t (c.2.2 (Fin.last n)).1 = m) ∨ (∃ t, φ t (c.2.2 (Fin.last n)).2 = m) ∨
           m = D.c (n + 1) := fun m hm ↦ by
       simpa only [D.chainOrbits_succ c, mem_union, Flow.mem_orbit_iff, mem_singleton_iff,

@@ -1,0 +1,289 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeCurve
+
+/-!
+# Contracting the unstable constant levels of a rooted tree of bubble levels
+
+In a limit of pseudoholomorphic curves, a level of a bubble tree whose sphere is constant is a
+stable component of the limit domain only when it carries at least two children: with the node at
+`∞` to its parent, its sphere then has three special points. This is the condition of the field
+`two_le_natCard_of_sphere_eq` of `SymplecticGeometry.Floer.BubblingLimit`. A tree of levels
+built from limits of sphere components need not satisfy it, and this file removes the levels
+that break it.
+
+The basic step is `SymplecticGeometry.Floer.BubbleLevelTree.erase`: a level `a` with at most one
+child is taken out of the tree, and its child, if it has one, takes its place, with its parent
+and its bubbling point. This covers the three cases of a constant level with fewer than two
+children: a leaf other than the root is dropped, a level with one child is replaced by that child,
+and a root with one child gives its place to it. When the sphere of `a` is constant, the spheres
+of the remaining levels are still attached (`IsAttached.erase`): the child's sphere takes at `∞`
+the value of the constant, which is the value of the sphere of the parent of `a` at `w a`.
+
+Erasing such levels one at a time, by induction on the number of levels, gives
+`SymplecticGeometry.Floer.BubbleLevelTree.exists_contraction`: for attached spheres that are not
+all constant, there is a tree whose levels are levels of the original tree, holding all its
+nonconstant levels, with the same value at `∞` of the root's sphere, on which every constant level
+has at least two children. This is the contraction of the unstable components of a stable map in
+McDuff and Salamon's Section 5.1, done here directly on the tree of levels.
+
+## Main definitions
+
+* `SymplecticGeometry.Floer.BubbleLevelTree.erase`: the tree with a level of at most one child
+  taken out, and its child put in its place.
+
+## Main results
+
+* `SymplecticGeometry.Floer.BubbleLevelTree.eraseParent_eq_some_iff`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.eraseW_apply`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.eraseRoot_val_of_ne`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.parent_eraseRoot_val_of_eq`: the parents, bubbling
+  points and root of that tree.
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsAttached.erase`: when the erased level's sphere is
+  constant, the other spheres stay attached.
+* `SymplecticGeometry.Floer.BubbleLevelTree.exists_contraction`: the contraction of all constant
+  levels with fewer than two children.
+
+## References
+
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
+  Section 5.1 (stable maps) and the proof of Theorem 5.3.1.
+-/
+
+public noncomputable section
+
+open Complex (equivRealProdCLM)
+open scoped OnePoint
+
+namespace SymplecticGeometry.Floer
+
+namespace BubbleLevelTree
+
+variable {w₀ : ℝ × ℝ} (T : BubbleLevelTree w₀)
+
+open Classical in
+/-- The parent of a level after the level `a` is removed, read in `T`: the parent of `a` for a
+child of `a`, and the parent in `T` for the other levels. -/
+def bypass (a i : T.ι) : Option T.ι :=
+  if T.parent i = some a then T.parent a else T.parent i
+
+open Classical in
+theorem bypass_def (a i : T.ι) :
+    T.bypass a i = if T.parent i = some a then T.parent a else T.parent i :=
+  (rfl)
+
+/-- After the level `a` is removed, no level has `a` as its parent. -/
+theorem bypass_ne_some (a i : T.ι) : T.bypass a i ≠ some a := by
+  rw [bypass_def]
+  split_ifs with h
+  · exact T.parent_ne_some_self a
+  · exact h
+
+/-- The parent map of `T.erase a hsub hroot`: the parent `T.bypass a i` of a level `i ≠ a`, as a
+level other than `a`. It is a definition of its own, and not a field of `erase` written out, so
+that `simp` computes it by `eraseParent_eq_some_iff`. -/
+def eraseParent (a : T.ι) (i : {i : T.ι // i ≠ a}) : Option {i : T.ι // i ≠ a} :=
+  (T.bypass a i.val).pmap (fun j hj ↦ ⟨j, hj⟩) fun j hj e ↦ T.bypass_ne_some a i.val (e ▸ hj)
+
+/-- The parent of a level once `a` is removed is `j` exactly when `T.bypass a` sends it to `j`. -/
+theorem eraseParent_eq_some_iff_bypass {a : T.ι} {i j : {i : T.ι // i ≠ a}} :
+    T.eraseParent a i = some j ↔ T.bypass a i.val = some j.val := by
+  rw [eraseParent, Option.pmap_eq_some_iff]
+  constructor
+  · rintro ⟨k, hk, hik, rfl⟩
+    exact hik
+  · exact fun h ↦ ⟨j.val, j.property, h, rfl⟩
+
+/-- A level has no parent once `a` is removed exactly when `T.bypass a` sends it to `none`. -/
+theorem eraseParent_eq_none_iff {a : T.ι} {i : {i : T.ι // i ≠ a}} :
+    T.eraseParent a i = none ↔ T.bypass a i.val = none := by
+  rw [eraseParent, Option.pmap_eq_none_iff]
+
+/-- A level has parent `j` once `a` is removed exactly when, in `T`, its parent is `j`, or its
+parent is `a` and the parent of `a` is `j`. -/
+@[simp]
+theorem eraseParent_eq_some_iff {a : T.ι} {i j : {i : T.ι // i ≠ a}} :
+    T.eraseParent a i = some j ↔
+      T.parent i.val = some j.val ∨ (T.parent i.val = some a ∧ T.parent a = some j.val) := by
+  rw [eraseParent_eq_some_iff_bypass, bypass_def]
+  split_ifs with h
+  · exact ⟨fun h' ↦ .inr ⟨h, h'⟩, fun h' ↦ h'.elim
+      (fun e ↦ absurd (Option.some_injective _ (h.symm.trans e)) j.property.symm) And.right⟩
+  · exact ⟨.inl, fun h' ↦ h'.elim id fun h'' ↦ absurd h''.1 h⟩
+
+open Classical in
+/-- The root of `T.erase a hsub hroot`: the root of `T` when `a` is not the root, and the child of
+`a` when it is. `eraseRoot_val_of_ne` and `parent_eraseRoot_val_of_eq` compute it. -/
+def eraseRoot (a : T.ι) (hroot : a = T.root → ∃ b, T.parent b = some a) : {i : T.ι // i ≠ a} :=
+  if h : a = T.root then
+    ⟨(hroot h).choose, fun e ↦ by
+      have := (hroot h).choose_spec
+      rw [e, h, parent_root] at this
+      exact Option.some_ne_none _ this.symm⟩
+  else ⟨T.root, Ne.symm h⟩
+
+/-- When `a` is not the root of `T`, the root stays the same once `a` is removed. -/
+@[simp]
+theorem eraseRoot_val_of_ne {a : T.ι} {hroot : a = T.root → ∃ b, T.parent b = some a}
+    (h : a ≠ T.root) : (T.eraseRoot a hroot).val = T.root := by
+  rw [eraseRoot, dite_eq_right h]
+
+/-- When `a` is the root of `T`, the new root once `a` is removed is a child of `a`. -/
+theorem parent_eraseRoot_val_of_eq {a : T.ι} {hroot : a = T.root → ∃ b, T.parent b = some a}
+    (h : a = T.root) : T.parent (T.eraseRoot a hroot).val = some a := by
+  rw [eraseRoot, dite_eq_left h]
+  exact (hroot h).choose_spec
+
+open Classical in
+/-- The bubbling points of `T.erase a hsub hroot`: the child of `a` takes the bubbling point of
+`a`, and the other levels keep theirs. -/
+def eraseW (a : T.ι) (i : {i : T.ι // i ≠ a}) : ℝ × ℝ :=
+  if T.parent i.val = some a then T.w a else T.w i.val
+
+open Classical in
+/-- The child of `a` takes the bubbling point of `a`; the other levels keep theirs. -/
+@[simp]
+theorem eraseW_apply (a : T.ι) (i : {i : T.ι // i ≠ a}) :
+    T.eraseW a i = if T.parent i.val = some a then T.w a else T.w i.val :=
+  (rfl)
+
+/-- **The tree with the level `a` taken out**, for a level `a` with at most one child that is not
+the root unless it has a child. The levels are those other than `a`; the child of `a`, if it has
+one, takes the parent of `a` and its bubbling point `w a`, and the other levels keep theirs. When
+`a` is the root, its child becomes the root.
+
+It is reducible, as `recenter` is, so that its levels are seen to be the levels of `T` other than
+`a`; its root, parent map and bubbling points are the named definitions `eraseRoot`,
+`eraseParent` and `eraseW`, which the lemmas below compute. -/
+abbrev erase (a : T.ι) (hsub : ∀ ⦃b b'⦄, T.parent b = some a → T.parent b' = some a → b = b')
+    (hroot : a = T.root → ∃ b, T.parent b = some a) : BubbleLevelTree w₀ where
+  ι := {i : T.ι // i ≠ a}
+  root := T.eraseRoot a hroot
+  parent := T.eraseParent a
+  parent_eq_none_iff i := by
+    rw [eraseParent_eq_none_iff, bypass_def, Subtype.ext_iff]
+    by_cases h : a = T.root
+    · have hr := T.parent_eraseRoot_val_of_eq (hroot := hroot) h
+      split_ifs with hi
+      · exact ⟨fun _ ↦ hsub hi hr, fun _ ↦ (T.parent_eq_none_iff a).2 h⟩
+      · refine ⟨fun e ↦ absurd (((T.parent_eq_none_iff _).1 e).trans h.symm) i.property,
+          fun e ↦ absurd ?_ hi⟩
+        rw [e]
+        exact hr
+    · rw [T.eraseRoot_val_of_ne h]
+      split_ifs with hi
+      · refine ⟨fun e ↦ absurd ((T.parent_eq_none_iff _).1 e) h, fun e ↦ ?_⟩
+        have : T.parent i.val = none := (T.parent_eq_none_iff _).2 e
+        exact absurd (hi.symm.trans this) (Option.some_ne_none _)
+      · exact T.parent_eq_none_iff _
+  wellFounded_parent := by
+    refine Subrelation.wf (r := InvImage (Relation.TransGen fun i j ↦ T.parent i = some j)
+      Subtype.val) ?_ (InvImage.wf _ T.wellFounded_parent.transGen)
+    intro i j hij
+    rw [eraseParent_eq_some_iff_bypass, bypass_def] at hij
+    simp only [InvImage]
+    split_ifs at hij with h
+    · exact .tail (.single h) hij
+    · exact .single hij
+  w := T.eraseW a
+  w_root := by
+    rw [eraseW_apply]
+    by_cases h : a = T.root
+    · rw [ite_eq_left (T.parent_eraseRoot_val_of_eq h), h]
+      exact T.w_root
+    · rw [T.eraseRoot_val_of_ne h, parent_root, ite_eq_right (by simp)]
+      exact T.w_root
+  fintype := Fintype.ofFinite _
+  injOn_w j := by
+    rintro i hij i' hij' e
+    simp only [Set.mem_ofPred_eq, eraseParent_eq_some_iff_bypass, bypass_def] at hij hij'
+    rw [eraseW_apply, eraseW_apply] at e
+    refine Subtype.ext ?_
+    split_ifs at hij hij' e with h h'
+    · exact hsub h h'
+    · exact absurd (T.injOn_w _ hij hij' e).symm i'.property
+    · exact absurd (T.injOn_w _ hij hij' e) i.property
+    · exact T.injOn_w _ hij hij' e
+
+variable {T} {a : T.ι} {hsub : ∀ ⦃b b'⦄, T.parent b = some a → T.parent b' = some a → b = b'}
+  {hroot : a = T.root → ∃ b, T.parent b = some a}
+
+/-- The tree with `a` taken out has one level fewer. -/
+theorem natCard_erase_lt : Nat.card (T.erase a hsub hroot).ι < Nat.card T.ι :=
+  Finite.card_subtype_lt (p := (· ≠ a)) (x := a) (not_not.2 rfl)
+
+variable {M : Type*} {u : T.ι → OnePoint ℂ → M}
+
+/-- **Spheres stay attached when a level with a constant sphere is taken out**: the child of `a`
+takes at `∞` the value of the constant, which is the value of the sphere of the parent of `a` at
+the bubbling point of `a`. -/
+theorem IsAttached.erase (hu : T.IsAttached u) (hc : ∀ z z', u a z = u a z') :
+    (T.erase a hsub hroot).IsAttached fun i ↦ u (Subtype.val i) := by
+  refine isAttached_iff.2 fun i j hij ↦ ?_
+  simp only [eraseW_apply]
+  rcases T.eraseParent_eq_some_iff.1 hij with h | ⟨h, h'⟩
+  · rw [ite_eq_right (fun e ↦ j.property (Option.some_injective _ (h.symm.trans e)))]
+    exact hu.apply_infty h
+  · rw [ite_eq_left h, hu.apply_infty h, hc _ ∞, hu.apply_infty h']
+
+/-- When the sphere of `a` is constant, the sphere of the root of the tree with `a` taken out
+takes at `∞` the value of the sphere of the root of `T`. -/
+theorem IsAttached.erase_root_infty (hu : T.IsAttached u) (hc : ∀ z z', u a z = u a z') :
+    u (Subtype.val (T.erase a hsub hroot).root) ∞ = u T.root ∞ := by
+  by_cases h : a = T.root
+  · rw [hu.apply_infty (T.parent_eraseRoot_val_of_eq h), hc _ ∞, h]
+  · rw [T.eraseRoot_val_of_ne h]
+/-- **Contraction of the constant levels with fewer than two children.** Given spheres `u` on the
+levels of a rooted tree of bubble levels `T` that are attached and not all constant, there are a
+rooted tree `T'` and an injective map `f` from its levels to those of `T` such that:
+
+* every level of `T` with a nonconstant sphere is `f b` for a level `b` of `T'`, so that `f`
+  matches the levels of `T'` with a nonconstant sphere `u (f b)` one to one with those of `T`;
+* the spheres `u (f b)` are attached on `T'`;
+* the sphere of the root of `T'` takes at `∞` the value of the sphere of the root of `T`;
+* every level of `T'` with a constant sphere has at least two children, the condition of the field
+  `two_le_natCard_of_sphere_eq` of `SymplecticGeometry.Floer.BubblingLimit`.
+
+The tree `T'` is obtained by taking out, one at a time, constant levels with at most one child
+(`erase`). -/
+theorem exists_contraction (T : BubbleLevelTree w₀) {u : T.ι → OnePoint ℂ → M}
+    (hu : T.IsAttached u) (hne : ∃ a, ¬ ∀ z z', u a z = u a z') :
+    ∃ (T' : BubbleLevelTree w₀) (f : T'.ι → T.ι), Function.Injective f ∧
+      (∀ a, (¬ ∀ z z', u a z = u a z') → a ∈ Set.range f) ∧
+      T'.IsAttached (fun b ↦ u (f b)) ∧ u (f T'.root) ∞ = u T.root ∞ ∧
+      ∀ b, (∀ z z', u (f b) z = u (f b) z') → 2 ≤ Nat.card {c // T'.parent c = some b} := by
+  induction hn : Nat.card T.ι using Nat.strong_induction_on generalizing T with
+  | _ n ih => ?_
+  by_cases hs : ∃ a, (∀ z z', u a z = u a z') ∧ Nat.card {c // T.parent c = some a} < 2
+  · obtain ⟨a, hc, ha⟩ := hs
+    have hsub : ∀ ⦃b b'⦄, T.parent b = some a → T.parent b' = some a → b = b' :=
+      fun b b' hb hb' ↦ congrArg Subtype.val
+        (((Finite.card_le_one_iff_subsingleton (α := {c // T.parent c = some a})).1
+          (by omega)).elim ⟨b, hb⟩ ⟨b', hb'⟩)
+    obtain ⟨a', ha'⟩ := hne
+    have haa' : a' ≠ a := fun e ↦ ha' (e ▸ hc)
+    have hroot : a = T.root → ∃ b, T.parent b = some a := by
+      rintro rfl
+      rcases (TauCeti.isAncestor_def.1 (T.isAncestor_root a')).cases_head with e | ⟨b, hb, -⟩
+      · exact absurd e.symm haa'
+      · exact ⟨b, hb⟩
+    obtain ⟨T', f, hf, hrange, hatt, hrt, hstab⟩ :=
+      ih _ (hn ▸ natCard_erase_lt (hsub := hsub) (hroot := hroot)) (T.erase a hsub hroot)
+        (hu.erase hc) ⟨⟨a', haa'⟩, ha'⟩ rfl
+    refine ⟨T', fun b ↦ Subtype.val (f b), Subtype.val_injective.comp hf, fun c hc' ↦ ?_, hatt,
+      hrt.trans (hu.erase_root_infty hc), hstab⟩
+    obtain ⟨b, hb⟩ := hrange ⟨c, fun e ↦ hc' (e ▸ hc)⟩ hc'
+    exact ⟨b, congrArg Subtype.val hb⟩
+  · push Not at hs
+    exact ⟨T, id, Function.injective_id, fun a _ ↦ ⟨a, rfl⟩, hu, rfl, hs⟩
+
+end BubbleLevelTree
+
+end SymplecticGeometry.Floer
+
+end
