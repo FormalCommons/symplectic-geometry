@@ -38,6 +38,18 @@ is a PL triangulation of the boundary
 itself it is the boundary triangulation
 (`SymplecticGeometry.PLCell.PLTriangulation.restrictBoundary_refl`).
 
+Conversely, an ordered triangulation `t` of a cell `X` (for which the identity is piecewise
+linear from the triangulation of `X`) is a PL triangulation of `X` as soon as a subcomplex `P`
+with the boundary as polyhedron is identified with a PL triangulation `T` of the boundary: by an
+equivalence `F` of vertices that carries the faces of the restriction of `t` to `P` onto those
+of `T` and induces the identity of the boundary
+(`SymplecticGeometry.PLCell.PLTriangulation.ofBoundaryEquiv`). Its subcomplex of a proper stratum
+is that of `T`, carried into `t` along `F.symm`, since the barycentric coordinates of a point of
+the boundary in `t` are those in `T`, carried along `F.symm`
+(`SymplecticGeometry.PLCell.PLTriangulation.e_symm_val_eq_mapDomain_comp_symm`); its restriction
+to the boundary is `T`, up to `F`
+(`SymplecticGeometry.PLCell.PLTriangulation.map_restrictBoundary_ofBoundaryEquiv_subcomplex`).
+
 An isomorphism of cells `f : X ⟶ Y` restricts to a piecewise-linear homeomorphism of the
 boundaries (`SymplecticGeometry.PLCell.Iso.boundaryPLHomeomorph`) that maps closed strata to
 closed strata through `f.idxIso`
@@ -62,6 +74,9 @@ subcomplexes, that Pardon's proof of [Pardon2016, Lemma 8.7.7] extends over the 
   triangulation of a cell that triangulates the boundary.
 * `SymplecticGeometry.PLCell.PLTriangulation.restrictBoundary`: the restriction of a PL
   triangulation of a cell to the boundary.
+* `SymplecticGeometry.PLCell.PLTriangulation.ofBoundaryEquiv`: a PL triangulation of a cell
+  from an ordered triangulation whose boundary subcomplex is identified with a PL triangulation of
+  the boundary.
 * `SymplecticGeometry.PLCell.BoundaryPLTriangulation.map`,
   `SymplecticGeometry.PLCell.BoundaryPLTriangulation.mapEquiv`: the transport of PL
   triangulations of the boundary along an isomorphism of cells, and the equivalence it gives.
@@ -280,6 +295,159 @@ theorem restrictBoundary_refl {P : PreAbstractSimplicialComplex (refl X).triangu
       AbstractSimplicialComplex.realizationPolyhedron (refl X).triangulation.K P) :
     (refl X).restrictBoundary hP hA = BoundaryPLTriangulation.refl X :=
   (restrictBoundary_eq _ hP hA).trans (restrictBoundary_eq _ _ _).symm
+
+/-! ### Extending a PL triangulation of the boundary -/
+
+section OfBoundaryEquiv
+
+open OrderedTriangulation
+
+variable {T : X.BoundaryPLTriangulation} {t : OrderedTriangulation X}
+  (ht : X.triangulation.IsPLMap t id) {P : PreAbstractSimplicialComplex t.ι}
+  (hP : P ≤ t.K.toPreAbstractSimplicialComplex)
+  (hA : X.boundary = t.e '' AbstractSimplicialComplex.realizationPolyhedron t.K P)
+  (F : P.vertices ≃ T.triangulation.ι)
+  (hK : (t.restrict P hP X.boundary hA).K.toPreAbstractSimplicialComplex.map F.toEmbedding =
+    T.triangulation.K.toPreAbstractSimplicialComplex)
+  (hF : ⇑(PLHomeomorph.ofVertexEquiv (s := t.restrict P hP X.boundary hA) (t := T.triangulation)
+    F hK) = id)
+
+include hK
+
+/-- The complex of `T`, carried into `t` along `F.symm`, is the subcomplex `P`. -/
+theorem map_triangulation_K_comp_symm :
+    T.triangulation.K.toPreAbstractSimplicialComplex.map (Subtype.val ∘ F.symm) = P := by
+  classical
+  have h := PreAbstractSimplicialComplex.map_symm_of_map_eq F hK
+  rw [Equiv.coe_toEmbedding] at h
+  rw [← PreAbstractSimplicialComplex.map_map, h]
+  exact PreAbstractSimplicialComplex.map_val_toComplexOnVertices P
+
+/-- The subcomplex of a stratum of `T`, carried into `t` along `F.symm`, lies in `P`. -/
+theorem map_subcomplex_comp_symm_le (s : X.Idx) :
+    (T.subcomplex s).map (Subtype.val ∘ F.symm) ≤ P :=
+  (PreAbstractSimplicialComplex.map_mono _ (T.subcomplex_le s)).trans
+    (map_triangulation_K_comp_symm hP hA F hK).le
+
+include hF
+
+/-- If the identification `F` of the vertices of `P` with those of `T` induces the identity of
+the boundary, then the barycentric coordinates in `t` of a point of the boundary are its
+barycentric coordinates in `T`, carried along `F.symm`. -/
+theorem e_symm_val_eq_mapDomain_comp_symm {x : X} (hx : x ∈ X.boundary) :
+    (t.e.symm x).val =
+      Finsupp.mapDomain (Subtype.val ∘ F.symm) (T.triangulation.e.symm ⟨x, hx⟩).val := by
+  rw [PLHomeomorph.e_symm_val_eq_mapDomain_of_coe_ofVertexEquiv_eq_id
+      (s := t.restrict P hP X.boundary hA) (t := T.triangulation) F hK hF,
+    ← Finsupp.mapDomain_comp, Function.comp_assoc, Equiv.symm_comp_self, Function.comp_id]
+  exact (t.restrict_e_symm_val hP hA ⟨x, hx⟩).symm
+
+/-- The support of the barycentric coordinates in `t` of a point of the boundary is the image
+under `F.symm` of their support in `T`. -/
+theorem support_e_symm_val_eq_image {x : X} (hx : x ∈ X.boundary) :
+    (t.e.symm x).val.support =
+      (T.triangulation.e.symm ⟨x, hx⟩).val.support.image (Subtype.val ∘ F.symm) := by
+  classical
+  rw [e_symm_val_eq_mapDomain_comp_symm hP hA F hK hF hx,
+    Finsupp.mapDomain_support_of_injective (Subtype.val_injective.comp F.symm.injective)]
+
+omit hK hF in
+open Classical in
+/-- The stratum subcomplexes of `ofBoundaryEquiv`: for a proper stratum `s`, the subcomplex of `s`
+in `T`, carried into `t` along `F.symm`; for the greatest stratum, the whole complex of `t`. -/
+def ofBoundaryEquivSubcomplex (s : X.Idx) : PreAbstractSimplicialComplex t.ι :=
+  if s = ⊤ then t.K.toPreAbstractSimplicialComplex
+  else (T.subcomplex s).map (Subtype.val ∘ F.symm)
+
+omit hK hF in
+/-- For the greatest stratum, `ofBoundaryEquivSubcomplex` is the whole complex. -/
+@[simp]
+theorem ofBoundaryEquivSubcomplex_top :
+    ofBoundaryEquivSubcomplex F ⊤ = t.K.toPreAbstractSimplicialComplex := by
+  simp [ofBoundaryEquivSubcomplex]
+
+omit hK hF in
+/-- For a proper stratum, `ofBoundaryEquivSubcomplex` is the subcomplex of `T`, carried along
+`F.symm`. -/
+theorem ofBoundaryEquivSubcomplex_of_ne_top {s : X.Idx} (hs : s ≠ ⊤) :
+    ofBoundaryEquivSubcomplex F s = (T.subcomplex s).map (Subtype.val ∘ F.symm) := by
+  simp [ofBoundaryEquivSubcomplex, hs]
+
+omit hF in
+/-- The stratum subcomplexes of `ofBoundaryEquiv` are subcomplexes of the complex of `t`. -/
+theorem ofBoundaryEquivSubcomplex_le (s : X.Idx) :
+    ofBoundaryEquivSubcomplex F s ≤ t.K.toPreAbstractSimplicialComplex := by
+  by_cases hs : s = ⊤
+  · rw [hs, ofBoundaryEquivSubcomplex_top]
+  · rw [ofBoundaryEquivSubcomplex_of_ne_top F hs]
+    exact (map_subcomplex_comp_symm_le hP hA F hK s).trans hP
+
+/-- A point of `X` lies in the closed stratum of `s` exactly when its barycentric coordinates in
+`t` are supported on a face of `ofBoundaryEquivSubcomplex F s`. -/
+theorem stratum_le_iff_ofBoundaryEquivSubcomplex (x : X) (s : X.Idx) :
+    X.stratum x ≤ s ↔ t.e.symm x ∈
+      AbstractSimplicialComplex.realizationPolyhedron t.K (ofBoundaryEquivSubcomplex F s) := by
+  by_cases hs : s = ⊤
+  · rw [hs, ofBoundaryEquivSubcomplex_top, AbstractSimplicialComplex.realizationPolyhedron_self]
+    exact iff_of_true le_top (mem_univ _)
+  rw [ofBoundaryEquivSubcomplex_of_ne_top F hs,
+    AbstractSimplicialComplex.mem_realizationPolyhedron]
+  constructor
+  · intro h
+    have hx : x ∈ X.boundary := mem_boundary_iff.mpr fun h' => hs (top_le_iff.mp (h' ▸ h))
+    rw [support_e_symm_val_eq_image hP hA F hK hF hx]
+    exact (PreAbstractSimplicialComplex.image_mem_map_iff
+      (Subtype.val_injective.comp F.symm.injective)).mpr
+      ((T.stratum_le_iff_support_mem ⟨x, hx⟩ s).mp h)
+  · intro h
+    have hx : x ∈ X.boundary := by
+      rw [hA, t.mem_image_e_realizationPolyhedron]
+      exact map_subcomplex_comp_symm_le hP hA F hK s h
+    rw [support_e_symm_val_eq_image hP hA F hK hF hx,
+      PreAbstractSimplicialComplex.image_mem_map_iff
+        (Subtype.val_injective.comp F.symm.injective)] at h
+    exact (T.stratum_le_iff_support_mem ⟨x, hx⟩ s).mpr h
+
+/-- **A PL triangulation of `X` from one whose boundary is identified with `T`.** Let `t` be an
+ordered triangulation of `X` for which the identity is piecewise linear from `X.triangulation`,
+`P` a subcomplex of its complex whose polyhedron is the boundary, and `F` an identification of
+the vertices of `P` with those of `T` that carries the faces of the restriction of `t` to `P`
+onto those of `T` and induces the identity of the boundary. Then `t` is a PL triangulation of
+`X`, with, for a proper stratum, the subcomplex of `T` carried into `t` along `F.symm`, and the
+whole complex of `t` for the greatest stratum. The body is exposed so that its triangulation is
+`t` by definition. -/
+@[expose]
+def ofBoundaryEquiv : X.PLTriangulation where
+  triangulation := t
+  isPLMap_id := ht
+  subcomplex := ofBoundaryEquivSubcomplex F
+  subcomplex_le := ofBoundaryEquivSubcomplex_le hP hA F hK
+  stratum_le_iff := stratum_le_iff_ofBoundaryEquivSubcomplex hP hA F hK hF
+
+/-- The triangulation of `ofBoundaryEquiv` is `t`. -/
+@[simp]
+theorem ofBoundaryEquiv_triangulation :
+    (ofBoundaryEquiv ht hP hA F hK hF).triangulation = t :=
+  (rfl)
+
+/-- The subcomplex of a stratum in `ofBoundaryEquiv` is `ofBoundaryEquivSubcomplex`. -/
+@[simp]
+theorem ofBoundaryEquiv_subcomplex (s : X.Idx) :
+    (ofBoundaryEquiv ht hP hA F hK hF).subcomplex s = ofBoundaryEquivSubcomplex F s :=
+  (rfl)
+
+/-- The restriction of `ofBoundaryEquiv` to the boundary is `T` up to `F`: `F` carries the
+subcomplex of each stratum in the restriction onto that in `T`. -/
+theorem map_restrictBoundary_ofBoundaryEquiv_subcomplex (s : X.Idx) :
+    (((ofBoundaryEquiv ht hP hA F hK hF).restrictBoundary hP hA).subcomplex s).map F =
+      T.subcomplex s := by
+  set T' := (ofBoundaryEquiv ht hP hA F hK hF).restrictBoundary hP hA
+  exact T'.triangulation.map_eq_of_stratum_le_iff F hK
+    (PLHomeomorph.e_symm_val_eq_mapDomain_of_coe_ofVertexEquiv_eq_id
+      (s := t.restrict P hP X.boundary hA) (t := T.triangulation) F hK hF)
+    T'.subcomplex_le T'.stratum_le_iff T.subcomplex_le T.stratum_le_iff s
+
+end OfBoundaryEquiv
 
 end PLTriangulation
 

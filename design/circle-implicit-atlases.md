@@ -724,7 +724,8 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
   collared cells is collared (in `ChainModel/Cell/Prod/Collar.lean`), and
   so is the cylinder of a collared cell (in `ChainModel/Cylinder/Collar.lean`).
 - `PLCell.IsCollared.exists_triangulation_extending`: the extension of a
-  PL triangulation of the boundary over a collared cell, as in Decision 3.
+  PL triangulation of the boundary over a collared cell, as in Decision 3
+  (in `ChainModel/Cell/PLTriangulation/Collar/Extend.lean`).
 
 ### `AlgebraicTopology/ChainModel/MFSet.lean`
 
