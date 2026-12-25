@@ -1138,7 +1138,12 @@ def flatSectionsConstantNatIso :
     -- The left side is `f` applied to the value of `s` at `x`.
     exact congrArg f.hom (flatSectionsConstantIso_hom_hom_app_apply _ U s x).symm
 
-@[simp]
+-- Not `@[simp]`: after this rewrite, the composites around the right side keep the folded
+-- objects of the left side, which agree with those of the right side only after unfolding, so
+-- `Iso.trans_refl`, `Iso.refl_trans`, `Iso.hom_inv_id` and `Iso.self_symm_id` no longer match.
+-- `simp` would then fail on `e ≪≫ Iso.refl _ = e`, on `Iso.refl _ ≪≫ e = e`, on
+-- `e.hom ≫ e.inv = 𝟙 _` and on `e ≪≫ e.symm = Iso.refl _`, for the left side `e`, which it
+-- proves while this lemma is untagged.
 theorem flatSectionsConstantNatIso_app :
     Eq (α := ((constantFunctor Y).obj M).flatSectionsSheaf ≅
         TopCat.locallyConstantModuleCatSheaf Y k M)

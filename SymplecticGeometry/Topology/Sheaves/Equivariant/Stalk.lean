@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Basic
+public import SymplecticGeometry.Topology.Sheaves.Equivariant.Pullback
 public import SymplecticGeometry.Topology.Sheaves.Stalks
 
 /-!
@@ -25,6 +26,13 @@ preserves filtered colimits, such as modules over a ring, an element that fixes 
 identity on the stalk at `y` fixes every section near `y`, through Mathlib's
 `TopCat.Presheaf.germ_eq`.
 
+For a group `G`, the action on stalks survives pullback: if `f : X → Y` intertwines an action
+`σ` on `X` with `ρ` and `g` fixes `x`, then `g` fixes `f x`, and the isomorphism between the
+stalk of `F` at `f x` and that of `f^* F` at `x` carries the action of `g` for `e` to its
+action for the pulled-back structure. Both sides are computed on germs of sections of `F`, whose
+images under the unit `F ⟶ f_* f^* F` the pulled-back structure moves as `e` moves them. The
+restriction to an invariant subset is the case of an inclusion.
+
 For an equivariant sheaf to be pulled back from the quotient, every stabilizer must act trivially
 on its stalk. For a finite group acting on a Hausdorff space, this condition is also sufficient.
 Pardon works with equivariant sheaves on spaces with finite group actions in Appendix A of
@@ -43,6 +51,12 @@ Pardon works with equivariant sheaves on spaces with finite group actions in App
 * `SymplecticGeometry.EquivariantStructure.exists_iso_hom_app_map_eq_map_of_stalkAction_eq_id`:
   an element that fixes `y` and acts by the identity on the stalk at `y` fixes each section near
   `y`.
+* `SymplecticGeometry.EquivariantStructure.stalkPullbackIso_hom_comp_pullback_stalkAction` and
+  `SymplecticGeometry.EquivariantStructure.stalkPullbackIso_hom_comp_restrict_stalkAction`: the
+  action on the stalks of a pulled-back or restricted equivariant sheaf is that of the original
+  sheaf, through `TopCat.Sheaf.stalkPullbackIso`; so one acts by the identity exactly when the
+  other does (`EquivariantStructure.pullback_stalkAction_eq_id_iff`,
+  `EquivariantStructure.restrict_stalkAction_eq_id_iff`).
 
 ## References
 
@@ -175,6 +189,74 @@ theorem trivial_stalkAction (hρ : ∀ g, ρ g = 1) {g : G} {y : Y} (hg : ρ g y
     fun V hV ↦ ?_
   rw [germ_stalkAction _ hg V hV, trivial_iso_hom_app, Category.comp_id]
   exact F.presheaf.germ_res' _ _ _
+
+end EquivariantStructure
+
+namespace EquivariantStructure
+
+variable {G : Type*} [Group G] {X Y : TopCat.{u}} {σ : G →* (X ≃ₜ X)} {ρ : G →* (Y ≃ₜ Y)}
+  {A : Type*} [Category.{u} A] {FA : A → A → Type*} {CA : A → Type u}
+  [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)] [ConcreteCategory.{u} A FA] [Limits.HasColimits A]
+  [Limits.HasLimits A] [Limits.PreservesLimits (CategoryTheory.forget A)]
+  [Limits.PreservesFilteredColimits (CategoryTheory.forget A)]
+  [(CategoryTheory.forget A).ReflectsIsomorphisms]
+  {F : Y.Sheaf A} (e : EquivariantStructure ρ F)
+
+/-- On stalks, `g` acts on the pullback `f^* F` as it acts on `F`: for `g` that fixes `x`, and
+so fixes `f x`, Tau Ceti's `TopCat.Sheaf.stalkPullbackIso`, from the stalk of `F` at `f x` to
+that of `f^* F` at `x`, carries the action of `g` for `e` to its action for `e.pullback f hf`. -/
+@[reassoc]
+theorem stalkPullbackIso_hom_comp_pullback_stalkAction (f : X ⟶ Y)
+    (hf : ∀ g x, f (σ g x) = ρ g (f x)) {g : G} {x : X} (hx : σ g x = x) :
+    (Sheaf.stalkPullbackIso A f F x).hom ≫ (e.pullback f hf).stalkAction hx =
+      e.stalkAction (show ρ g (f x) = f x by rw [← hf, hx]) ≫
+        (Sheaf.stalkPullbackIso A f F x).hom := by
+  refine Presheaf.stalk_hom_ext_of_isInducing (f := actionHom ρ g) (ρ g).isInducing _
+    fun V hV ↦ ?_
+  have hx' : x ∈ (Opens.map (actionHom σ g)).obj ((Opens.map f).obj V) := by
+    rw [← map_map_actionHom_obj f hf]
+    exact hV
+  rw [Sheaf.germ_stalkPullbackIso_hom_assoc f F x _ hV, germ_stalkAction_assoc e _ V hV,
+    Sheaf.germ_stalkPullbackIso_hom, ← Presheaf.germ_res' _
+      (eqToHom (congrArg op (map_map_actionHom_obj f hf g V))) x hx', Category.assoc,
+    germ_stalkAction (e.pullback f hf) hx _ hx',
+    pullbackPushforwardUnit_app_comp_pullback_iso_hom_app_assoc]
+
+/-- For `g` that fixes `x`, `g` acts on the stalk of the pullback `f^* F` at `x` by the identity
+exactly when it acts on the stalk of `F` at `f x` by the identity. -/
+theorem pullback_stalkAction_eq_id_iff (f : X ⟶ Y) (hf : ∀ g x, f (σ g x) = ρ g (f x)) {g : G}
+    {x : X} (hx : σ g x = x) :
+    (e.pullback f hf).stalkAction hx = 𝟙 _ ↔
+      e.stalkAction (show ρ g (f x) = f x by rw [← hf, hx]) = 𝟙 _ := by
+  have h := e.stalkPullbackIso_hom_comp_pullback_stalkAction f hf hx
+  rw [← Iso.eq_inv_comp] at h
+  rw [h, Iso.inv_comp_eq, Category.comp_id, ← cancel_mono (Sheaf.stalkPullbackIso A f F x).hom,
+    Category.id_comp]
+
+/-- On stalks, `g` acts on the restriction of `F` to a subset `Z` that each `ρ g` maps into
+itself as it acts on `F`: for `g` that fixes a point `z` of `Z`, Tau Ceti's
+`TopCat.Sheaf.stalkPullbackIso` carries the action of `g` on the stalk of `F` at `z` to its
+action for `e.restrict Z hZ`. -/
+@[reassoc]
+theorem stalkPullbackIso_hom_comp_restrict_stalkAction (Z : Set Y)
+    (hZ : ∀ g, Set.MapsTo (ρ g) Z Z) {g : G} {z : TopCat.of Z}
+    (hz : restrictAction ρ Z hZ g z = z) :
+    (Sheaf.stalkPullbackIso A (ofHom (ContinuousMap.subtypeVal Z)) F z).hom ≫
+        (e.restrict Z hZ).stalkAction hz =
+      e.stalkAction ((ofHom_subtypeVal_restrictAction ρ Z hZ g z).symm.trans (congrArg _ hz)) ≫
+        (Sheaf.stalkPullbackIso A (ofHom (ContinuousMap.subtypeVal Z)) F z).hom := by
+  rw [restrict_def]
+  exact e.stalkPullbackIso_hom_comp_pullback_stalkAction _ _ hz
+
+/-- For `g` that fixes a point `z` of `Z`, `g` acts on the stalk at `z` of the restriction of `F`
+to `Z` by the identity exactly when it acts on the stalk of `F` at `z` by the identity. -/
+theorem restrict_stalkAction_eq_id_iff (Z : Set Y) (hZ : ∀ g, Set.MapsTo (ρ g) Z Z) {g : G}
+    {z : TopCat.of Z} (hz : restrictAction ρ Z hZ g z = z) :
+    (e.restrict Z hZ).stalkAction hz = 𝟙 _ ↔
+      e.stalkAction
+        ((ofHom_subtypeVal_restrictAction ρ Z hZ g z).symm.trans (congrArg _ hz)) = 𝟙 _ := by
+  rw [restrict_def]
+  exact e.pullback_stalkAction_eq_id_iff _ _ hz
 
 end EquivariantStructure
 

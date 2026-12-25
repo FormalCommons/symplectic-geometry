@@ -76,9 +76,16 @@ def intervalDiagramTotalTruncIso : intervalDiagramTotal D N ≅ intervalDiagramT
     (fun {K _} h ↦ IntervalDiagram.totalExtendTruncIso_hom_naturality
       (D ⋙ (evaluation _ _).obj K) N N' (Functor.whiskerLeft D ((evaluation _ _).map h)))
 
--- Stated in the type of the right side, which is that of the left side only up to unfolding:
--- `simp` closes the goal `a = a` that a rewrite leaves only when the equation has the type of `a`.
-@[simp]
+-- Not `@[simp]`: after this rewrite, the composites around the right side keep the folded
+-- objects of the left side, which agree with those of the right side only after unfolding, so
+-- `Category.comp_id`, `Category.id_comp` and the `cancelIso` simproc no longer match. `simp`
+-- would then fail on `x ≫ 𝟙 _ = x`, on `𝟙 _ ≫ x = x` and on `x ≫ y = 𝟙 _`, for the left sides `x`
+-- of this lemma and `y` of `intervalDiagramTotalTruncIso_inv_app`, which it proves while this
+-- lemma is untagged.
+-- Stated in the type of the right side, which is that of the left side only up to unfolding, so
+-- that `simp only` with this lemma proves its statement. A goal stated in the type of the left
+-- side is left at `b = b` after the rewrite, since `simp` closes that only in the type of `b`;
+-- `rw` closes it.
 theorem intervalDiagramTotalTruncIso_hom_app (K : (Compacts X)ᵒᵖ) :
     Eq (α := (IntervalDiagram.total ((D ⋙ (evaluation _ _).obj K) ⋙
           (embeddingUpIntLE N).restrictionFunctor C)).extend (embeddingUpIntLE N) ⟶
@@ -88,8 +95,8 @@ theorem intervalDiagramTotalTruncIso_hom_app (K : (Compacts X)ᵒᵖ) :
       (IntervalDiagram.totalExtendTruncIso (D ⋙ (evaluation _ _).obj K) N N').hom :=
   (rfl)
 
+-- Not `@[simp]`, for the reason given at `intervalDiagramTotalTruncIso_hom_app`.
 -- Stated in the type of the right side, as `intervalDiagramTotalTruncIso_hom_app` is.
-@[simp]
 theorem intervalDiagramTotalTruncIso_inv_app (K : (Compacts X)ᵒᵖ) :
     Eq (α := (IntervalDiagram.total ((D ⋙ (evaluation _ _).obj K) ⋙
           (embeddingUpIntLE N').restrictionFunctor C)).extend (embeddingUpIntLE N') ⟶

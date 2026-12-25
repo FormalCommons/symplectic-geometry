@@ -43,10 +43,8 @@ proof of the uniform bounds follows that of
 * `Floer.JHSimplex.exists_isUniformFloerData_J_comp`: on a compact `M`, for a `C¹` map
   `e : M → F` and `φ` that is `C²` on an open set `U`, the data `σ.J ∘ φ`, `0`, `0` satisfy
   `IsUniformFloerData` on `U × ℝ²` over the window `U × ℝ²`.
-* `Floer.JHSimplex.exists_isUniformFloerData_J_comp_closedBall` and
-  `Floer.JHSimplex.exists_pos_subset_ball_isUniformFloerData_J_comp_closedBall`: for such a `φ`
-  and a set `C ⊆ U`, the same data over the window `C × closedBall 0 S`, for a given radius `S`,
-  or for a radius `S > 0` whose open ball holds a given finite set `Z`.
+* `Floer.JHSimplex.exists_isUniformFloerData_J_comp_closedBall`: for such a `φ` and a set
+  `C ⊆ U`, the same data over the window `C × closedBall 0 S`, for a given radius `S`.
 * `Floer.JHSimplex.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall`:
   for a radius `R`, a parametrization `φ` of the simplex by a compact set `C` that gives every
   sequence of the simplex parameters with a convergent subsequence, data `σ.J ∘ φ` uniform over
@@ -55,10 +53,10 @@ proof of the uniform bounds follows that of
   spheres in `Limit/SphereRootNeck.lean`, `Limit/SphereBubbleTree/Neck.lean`,
   `Limit/SphereBubbleTree/Attachment.lean` and `Limit/SphereCompactness.lean` are fixed before
   the spheres.
-* `Floer.JHSimplex.eventually_contMDiffOn_and_isComplexLinearMap_onePoint`: the readings of
-  smooth spheres, pseudoholomorphic for `σ.J b_k` with `b_k = φ p_k`, in a chart of the Riemann
-  sphere are `C³` and solve the Floer equation for the data `σ.J (φ p_k)`, `0`, `0`, in the form
-  that the parametric theorems on bubble trees take.
+* `Floer.JHSimplex.eventually_contMDiffOn_and_isComplexLinearMap_and_integrableOn_onePoint`: the
+  readings of smooth spheres, pseudoholomorphic for `σ.J b_k` with `b_k = φ p_k`, in a chart of
+  the Riemann sphere are `C³`, solve the Floer equation for the data `σ.J (φ p_k)`, `0`, `0`, and
+  have integrable energy density, in the form that the parametric theorems on bubble trees take.
 
 ## References
 
@@ -135,25 +133,6 @@ theorem exists_isUniformFloerData_J_comp_closedBall [CompactSpace M] (σ : JHSim
   obtain ⟨c, B, hF⟩ := σ.exists_isUniformFloerData_J_comp hU hφ he
   exact ⟨c, B, hF.mono hCU (subset_univ _)⟩
 
-/-- **The data of the sphere components over a set of parameters and a ball about a finite set.**
-On a compact manifold `M`, for a `C¹` map `e : M → F` into a normed space, a map `φ` that is `C²`
-on an open set `U` of parameters, a set `C ⊆ U` and a finite set `Z` of `ℝ²`, there are a radius
-`S > 0` with `Z ⊆ ball 0 S` and constants `c` and `B` such that the structures `σ.J (φ p)`, the
-same at every domain point, with the Hamiltonians `K_s = K_t = 0`, satisfy `IsUniformFloerData`
-on `U × ℝ²` over the window `C × closedBall 0 S`. The radius is positive even for `Z = ∅`, so
-the window is not empty when `C` is not. -/
-theorem exists_pos_subset_ball_isUniformFloerData_J_comp_closedBall [CompactSpace M]
-    (σ : JHSimplex ω n) {φ : P → orderPolytope (Fin n)} {U C : Set P} (hU : IsOpen U)
-    (hCU : C ⊆ U) (hφ : ContDiffOn ℝ 2 (fun p ↦ (φ p : Fin n → ℝ)) U) {F : Type*}
-    [NormedAddCommGroup F] [NormedSpace ℝ F] {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e)
-    (Z : Finset (ℝ × ℝ)) :
-    ∃ S c B, 0 < S ∧ (Z : Set (ℝ × ℝ)) ⊆ ball 0 S ∧ σ.isNondegenerate.IsUniformFloerData e
-      (fun p _ x ↦ (σ.J (φ p)).almostComplexStructureAt x) (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0)
-      (U ×ˢ univ) C (closedBall 0 S) c B := by
-  obtain ⟨S, hS, hZS⟩ := Z.finite_toSet.isBounded.subset_ball_lt 0 (0 : ℝ × ℝ)
-  obtain ⟨c, B, hF⟩ := σ.exists_isUniformFloerData_J_comp_closedBall hU hCU hφ he S
-  exact ⟨S, c, B, hS, hZS, hF⟩
-
 /-- **Uniform data of the sphere components over the preimage of a complex disc.** Let `M` be a
 compact manifold, `σ` a family of Floer data over the `n`-simplex, `e : M → F` a `C¹` map into a
 normed space, and `R` a radius. There are a compact set `C` of parameters, a map `φ` from the
@@ -197,13 +176,14 @@ omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
 structures `σ.J b_k`, let `p_k` be parameters with `φ p_k = b_k`, and let `c : ℂ → OnePoint ℂ` be
 the restriction to `ℂ` of a Möbius transformation, such as the affine chart or the chart
 `invChart.symm` at `∞`. Then, on every set `U` of `ℝ²` and for every `k`, the reading
-`y ↦ w_k (c y)` in the real coordinates `Complex.equivRealProdCLM` is `C³` and solves the Floer
+`y ↦ w_k (c y)` in the real coordinates `Complex.equivRealProdCLM` is `C³`, solves the Floer
 equation for the data `σ.J (φ p_k)`, `0`, `0`: its perturbed derivative with zero Hamiltonians is
-complex linear for `σ.J (φ p_k)`. These are the regularity and equation hypotheses, stated
+complex linear for `σ.J (φ p_k)`, and has its Floer energy density with zero Hamiltonians
+integrable on `U`. These are the regularity, equation and integrability hypotheses, stated
 eventually in `k`, of the parametric theorems on bubble levels and trees for the data of
 `exists_isUniformFloerData_J_comp`. -/
-theorem eventually_contMDiffOn_and_isComplexLinearMap_onePoint (σ : JHSimplex ω n)
-    {b : ℕ → orderPolytope (Fin n)} {w : ℕ → OnePoint ℂ → M}
+theorem eventually_contMDiffOn_and_isComplexLinearMap_and_integrableOn_onePoint
+    (σ : JHSimplex ω n) {b : ℕ → orderPolytope (Fin n)} {w : ℕ → OnePoint ℂ → M}
     (hw : ∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k))
     (hhol : ∀ k, IsPseudoholomorphic
       (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k))
@@ -212,16 +192,21 @@ theorem eventually_contMDiffOn_and_isComplexLinearMap_onePoint (σ : JHSimplex �
     (U : Set (ℝ × ℝ)) :
     (∀ᶠ k in atTop,
       ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3 (fun y ↦ w k (c (Complex.equivRealProdCLM.symm y))) U) ∧
-    ∀ᶠ k in atTop, ∀ y ∈ U, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+    (∀ᶠ k in atTop, ∀ y ∈ U, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
       ((σ.J (φ (p k))).almostComplexStructureAt (w k (c (Complex.equivRealProdCLM.symm y))))
       (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun _ _ ↦ 0)
-        (fun y ↦ w k (c (Complex.equivRealProdCLM.symm y))) y).toLinearMap :=
+        (fun y ↦ w k (c (Complex.equivRealProdCLM.symm y))) y).toLinearMap) ∧
+    ∀ᶠ k in atTop, MeasureTheory.IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+      (fun y ↦ w k (c (Complex.equivRealProdCLM.symm y)))) U :=
   ⟨.of_forall fun k ↦
     ((contMDiff_of_onePoint_of_exists_forall_eq_smul (hw k) hc).of_le (by simp)).contMDiffOn,
     .of_forall fun k y _ ↦ by
       simpa only [hφp] using
         SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_exists_forall_eq_smul ω
-          (hhol k) hc y⟩
+          (hhol k) hc y,
+    .of_forall fun k ↦
+      (SmoothTwoForm.integrable_floerEnergyDensity_zero_of_exists_forall_eq_smul (hw k)
+        hc).integrableOn⟩
 
 end SymplecticGeometry.Floer.JHSimplex
 

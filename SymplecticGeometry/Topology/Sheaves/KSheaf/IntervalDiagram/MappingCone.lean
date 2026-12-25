@@ -104,8 +104,10 @@ lemma intervalDiagramMappingCone_obj (I : (NonemptyInterval S)ᵒᵖ) :
 -- `Category.comp_id`, `Category.id_comp` and the `cancelIso` simproc no longer match. `simp`
 -- would then fail on `D.map e.hom ≫ D.map e.inv = 𝟙 _`, for `D = intervalDiagramMappingCone φ`,
 -- which it proves while this lemma is untagged.
--- Stated in the type of the right side, which is that of the left side only up to unfolding:
--- `simp` closes the goal `a = a` that a rewrite leaves only when the equation has the type of `a`.
+-- Stated in the type of the right side, which is that of the left side only up to unfolding, so
+-- that `simp only` with this lemma proves its statement. A goal stated in the type of the left
+-- side is left at `b = b` after the rewrite, since `simp` closes that only in the type of `b`;
+-- `rw` closes it.
 lemma intervalDiagramMappingCone_map {I J : (NonemptyInterval S)ᵒᵖ} (f : I ⟶ J) :
     Eq (α := NatTrans.mappingConeFunctor (φ.app I) ⟶ NatTrans.mappingConeFunctor (φ.app J))
       ((intervalDiagramMappingCone φ).map f)
