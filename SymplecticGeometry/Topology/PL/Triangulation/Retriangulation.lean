@@ -36,6 +36,10 @@ refinement.
 * `OrderedTriangulation.Retriangulation.defaultVerticesOrderIso`: the vertices of the trivial
   retriangulation, the coordinate complex, are the vectors `Pi.single v 1`, ordered as the
   vertices `v` of `s`.
+* `OrderedTriangulation.Retriangulation.mapVertexLinearOrder`,
+  `OrderedTriangulation.Retriangulation.mapVertexOrderIso`: for a map `G` injective on the space
+  of a retriangulation `r` and affine on its closed simplices, the order of the vertices of `r`
+  carried to those of the image complex `r.complex.map G` along `v ↦ G v`.
 
 ## Main results
 
@@ -428,6 +432,64 @@ theorem exists_isSubdivision_isSubdivision (r₁ r₂ : s.Retriangulation) :
   obtain ⟨N, hN₁, hN₂, hNf⟩ := Geometry.SimplicialComplex.exists_finite_isSubdivision_isSubdivision
     r₁.finite_faces r₂.finite_faces (r₁.space_complex.trans r₂.space_complex.symm)
   exact ⟨ofIsSubdivision N hNf (hN₁.trans r₁.isSubdivision), hN₁, hN₂⟩
+
+/-! ### The order of `r` carried by a simplexwise affine injection -/
+
+section Map
+
+variable (r : s.Retriangulation) {F : Type*} [AddCommGroup F] [Module ℝ F] {G : (s.ι → ℝ) → F}
+  {hG : InjOn G r.complex.space}
+  {haffG : ∀ σ ∈ r.complex.faces, ∃ g : (s.ι → ℝ) →ᵃ[ℝ] F, EqOn G g (convexHull ℝ (σ : Set _))}
+  {N : Geometry.SimplicialComplex ℝ F}
+
+/-- Let `G` be injective on the space of `r.complex` and affine on each of its closed simplices,
+and let `N` be the image complex `r.complex.map G`. This is the order of the vertices of `r`,
+carried to the vertices of `N` by `v ↦ G v` (`Geometry.SimplicialComplex.Vertex.equivMap`). It is
+not an instance, since `Vertex N` may carry other orders. -/
+@[implicit_reducible]
+def mapVertexLinearOrder (hGN : r.complex.map G hG haffG = N) : LinearOrder (Vertex N) :=
+  LinearOrder.lift'
+    ((Vertex.equivMap r.complex hG haffG).trans (Equiv.cast (congrArg _ hGN))).symm
+    (Equiv.injective _)
+
+/-- The bijection `v ↦ G v` from the vertices of `r` onto those of the image complex
+`N = r.complex.map G`, as an order isomorphism for the order of `r` and the order
+`mapVertexLinearOrder` that it carries to `N`. -/
+def mapVertexOrderIso (hGN : r.complex.map G hG haffG = N) :
+    @OrderIso r.complex.Vertex (Vertex N) _ (r.mapVertexLinearOrder hGN).toLE :=
+  letI := r.mapVertexLinearOrder hGN
+  { toEquiv := (Vertex.equivMap r.complex hG haffG).trans (Equiv.cast (congrArg _ hGN))
+    map_rel_iff' {v w} := by
+      -- The order of `N` is lifted along the inverse of this bijection (`LinearOrder.lift'`).
+      change Equiv.symm _ (Equiv.trans _ _ v) ≤ Equiv.symm _ (Equiv.trans _ _ w) ↔ v ≤ w
+      simp only [Equiv.symm_apply_apply] }
+
+/-- The bijection underlying `mapVertexOrderIso` is `Vertex.equivMap`, read in `Vertex N`
+along `r.complex.map G = N`. -/
+theorem mapVertexOrderIso_toEquiv (hGN : r.complex.map G hG haffG = N) :
+    (r.mapVertexOrderIso hGN).toEquiv =
+      (Vertex.equivMap r.complex hG haffG).trans (Equiv.cast (congrArg _ hGN)) :=
+  (rfl)
+
+/-- The order isomorphism `mapVertexOrderIso` sends a vertex `v` of `r` to `G v`. -/
+@[simp]
+theorem mapVertexOrderIso_apply_val (hGN : r.complex.map G hG haffG = N) (v : r.complex.Vertex) :
+    (r.mapVertexOrderIso hGN v).val = G v.val := by
+  let _ := r.mapVertexLinearOrder hGN
+  rw [← OrderIso.coe_toEquiv, mapVertexOrderIso_toEquiv]
+  subst hGN
+  rw [Equiv.trans_apply, Equiv.cast_apply, cast_eq, Vertex.equivMap_apply_val]
+
+/-- **The order of the vertices of `N`.** Two vertices `G v` and `G w` of the image complex
+`N = r.complex.map G` compare, for `mapVertexLinearOrder`, as the vertices `v` and `w` of `r`. -/
+theorem mapVertexLinearOrder_le_iff (hGN : r.complex.map G hG haffG = N)
+    (v w : r.complex.Vertex) :
+    (r.mapVertexLinearOrder hGN).le (r.mapVertexOrderIso hGN v) (r.mapVertexOrderIso hGN w) ↔
+      v ≤ w :=
+  letI := r.mapVertexLinearOrder hGN
+  (r.mapVertexOrderIso hGN).le_iff_le
+
+end Map
 
 end Retriangulation
 
