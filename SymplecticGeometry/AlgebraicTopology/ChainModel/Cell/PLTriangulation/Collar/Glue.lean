@@ -44,7 +44,10 @@ A point of level `1` of the prism has as coordinate vector in `X` the point with
 barycentric coordinates on the corresponding vertices of `N`
 (`BoundaryCollar.coord_eq_linearCombination_prismLevelOneMapOrderIso`), and so does the point of
 `Q` with those coordinates in `R` (`OrderedTriangulation.coord_coe_homeomorphOfSpaceEqImage_apply`);
-injectivity of the coordinates gives the compatibility of the two homeomorphisms.
+injectivity of the coordinates gives the compatibility of the two homeomorphisms. Level `1` of the
+prism is carried onto the points `c (x, single 1)`
+(`BoundaryCollar.image_prism_e_realizationPolyhedron_prismLevel_one`), which are the points of
+`range c` in `Q`.
 
 The glued triangulation is related to `X.triangulation` by the identity, piecewise linearly in
 both directions (`BoundaryCollar.isPLMap_id_glueData_triangulation`,
@@ -65,8 +68,8 @@ level `1`.
 
 ## Main results
 
-* `SymplecticGeometry.PLCell.BoundaryCollar.image_prism_e_realizationPolyhedron_prismLevel_one`:
-  level `1` of the moved prism is level `1` of the collar.
+* `SymplecticGeometry.PLCell.BoundaryCollar.isPLMap_id_glueData_triangulation`: the identity
+  of `X` is piecewise linear from the glued triangulation to `X.triangulation`.
 * `SymplecticGeometry.PLCell.BoundaryCollar.isPLMap_id_glueData_triangulation_symm`: the identity
   of `X` is piecewise linear from `X.triangulation` to the glued triangulation.
 * `SymplecticGeometry.PLCell.BoundaryCollar.exists_isPLMap_id_glueData_triangulation`: data for
@@ -131,7 +134,8 @@ theorem strictMono_inclusion_restVertexOrder (hGN : r.complex.map G hG haffG = N
 collar, the prism over `r` moved there, glued along its subcomplex at level `1`; on the rest of
 the cell, the triangulation given by `R`, with its vertices ordered by `restVertexOrder`, glued
 along the vertex scheme of its restriction `N` to level `1`, carried to the vertices of `R`. The
-vertex `(v, 1)` of the prism is identified with the vertex `G v` of `N`. -/
+vertex `(v, 1)` of the prism is identified with the vertex `G v` of `N`. The body is exposed so
+that its two triangulations and subcomplexes are these by definition. -/
 @[expose]
 def glueData (hGN : r.complex.map G hG haffG = N)
     (hGc : ∀ x, G (T.triangulation.coord x) =
