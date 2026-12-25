@@ -19,8 +19,9 @@ root of `R` becomes a child of `i`, found at `T.w j`; the level `j` takes the pl
 the parent and the bubbling point that `l` has in `R`; every other level keeps its parent and its
 bubbling point. When `j` is the root of `T`, so that `R` is pinned at `w₀`, the root of `R`
 becomes the root of the spliced tree, and the root of `T` hangs where `l` was: this puts `R`
-above the root of `T`. This is how constant levels are put into a neck of a tree of spheres, in
-the proof of Theorem 5.3.1 of McDuff and Salamon.
+above the root of `T`; when moreover `l` is the root of `R`, the root of `T` stays the root.
+This is how constant levels are put into a neck of a tree of spheres, in the proof of
+Theorem 5.3.1 of McDuff and Salamon.
 
 Grafting (`SymplecticGeometry.Floer.BubbleLevelTree.graft`) only adds children to a level, so it
 cannot cut an edge of `T`. The spliced tree is built in two steps instead, both cases at once:
@@ -57,9 +58,15 @@ cannot cut an edge of `T`. The spliced tree is built in two steps instead, both 
   the bubbling point of `l`, and the root of `R` has the parent of `j`; the other parents and
   bubbling points are kept (`splice_parent_spliceInl_of_ne`,
   `splice_parent_spliceInr_of_parent_eq_some`, `splice_w_spliceInl_of_ne`, `splice_w_spliceInr`).
-* `SymplecticGeometry.Floer.BubbleLevelTree.splice_root_of_ne`,
-  `SymplecticGeometry.Floer.BubbleLevelTree.splice_root_of_eq`: the root is that of `T` when
-  `j` is not its root, and that of `R` otherwise.
+  When `l` is the root of `R`, the level `j` keeps its parent in `T`
+  (`splice_parent_spliceInl_self_of_eq_root`).
+* `SymplecticGeometry.Floer.BubbleLevelTree.splice_parent_eq_some_spliceInl_iff`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.splice_parent_eq_some_spliceInr_iff`: the children of
+  each level of the spliced tree, in terms of the parent maps of `T` and `R`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.splice_root`: the root is that of `R` when `j` is
+  the root of `T` and `l` is not the root of `R`, and that of `T` otherwise; when `j` and `l`
+  are both roots, `R` has the single level `l` and the root is `j`. The three cases are
+  `splice_root_of_eq`, `splice_root_of_ne` and `splice_root_of_eq_of_eq`, which `simp` uses.
 * `SymplecticGeometry.Floer.BubbleLevelTree.isAttached_spliceSphere`,
   `SymplecticGeometry.Floer.BubbleLevelTree.isAttached_spliceSphere_const`: the spheres of the
   spliced tree are attached when those of `T` and `R` are and they agree at the two new nodes; in
@@ -295,8 +302,9 @@ theorem insertAt_parent : (T.insertAt j R l hleaf).parent = insertParent T j R l
 /-- **The tree `R` spliced into the edge above the level `j` of `T`, at the leaf `l` of `R`.**
 Its levels are those of `T` and those of `R` other than `l`. The root of `R`, pinned at `T.w j`,
 becomes a child of the parent of `j`, found at `T.w j`; when `j` is the root of `T` (so that `R`
-is pinned at `w₀`), it becomes the root. The level `j` takes the place of `l`, with the parent and
-the bubbling point of `l` in `R`. Every other level keeps its parent and its bubbling point.
+is pinned at `w₀`), it becomes the root, unless it is `l`. The level `j` takes the place of
+`l`, with the parent and the bubbling point of `l` in `R`. Every other level keeps its parent and
+its bubbling point.
 
 It is `insertAt` with the level `l`, whose only child is `j`, taken out by `erase`. It is a plain
 definition, so that `simp` does not unfold it: its levels are matched with the levels of
@@ -460,6 +468,32 @@ theorem splice_root_of_eq (hl : l ≠ R.root) (hj : j = T.root) :
     rw [insertAt_root, insertRoot_of_eq hj]
     exact fun h ↦ hl (Sum.inr_injective h))).trans (insertRoot_of_eq hj)
 
+/-- **The root of the spliced tree is that of `T`** when `j` is the root of `T` and `l` is the
+root of `R`. -/
+@[simp]
+theorem splice_root_of_eq_of_eq (hl : l = R.root) (hj : j = T.root) :
+    (T.splice j R l hleaf).root = T.spliceInl j R l hleaf T.root := by
+  rw [spliceInl, spliceEquiv_apply]
+  refine erase_root_eq_iff.2 <| Subtype.ext ?_
+  rw [Equiv.apply_symm_apply, ← hj]
+  exact (insertParent_eq_some_inr_iff_eq_inl hleaf).1 <|
+    (T.insertAt j R l hleaf).parent_eraseRoot_val_of_eq (by
+      rw [insertAt_root, insertRoot_of_eq hj]
+      exact congrArg _ hl)
+
+open Classical in
+/-- **The root of the spliced tree**: the root of `R` when `j` is the root of `T` and `l` is not
+the root of `R`, and the root of `T` otherwise. -/
+theorem splice_root :
+    (T.splice j R l hleaf).root =
+      if h : j = T.root ∧ l ≠ R.root then T.spliceInr j R l hleaf ⟨R.root, h.2.symm⟩
+      else T.spliceInl j R l hleaf T.root := by
+  split_ifs with h
+  · exact splice_root_of_eq h.2 h.1
+  · by_cases hj : j = T.root
+    · exact splice_root_of_eq_of_eq (not_not.1 fun hl ↦ h ⟨hj, hl⟩) hj
+    · exact splice_root_of_ne hj
+
 /-- **The level `j` has in the spliced tree the parent that `l` has in `R`.** -/
 theorem splice_parent_spliceInl_self {p : R.ι} (hp : R.parent l = some p) :
     (T.splice j R l hleaf).parent (T.spliceInl j R l hleaf j) =
@@ -504,6 +538,56 @@ theorem splice_parent_spliceInr_of_parent_eq_some {r : {r : R.ι // r ≠ l}} {r
       some (T.spliceInr j R l hleaf ⟨r', fun e ↦ hleaf r (e ▸ h)⟩) := by
   rw [splice_parent_eq_some_iff, spliceEquiv_symm_spliceInr, spliceEquiv_symm_spliceInr]
   exact .inl <| insertParent_inr_of_parent_eq_some h
+
+/-- When `l` is the root of `R`, **the level `j` keeps in the spliced tree its parent in `T`**. -/
+@[simp]
+theorem splice_parent_spliceInl_self_of_eq_root (hl : l = R.root) :
+    (T.splice j R l hleaf).parent (T.spliceInl j R l hleaf j) =
+      (T.parent j).map (T.spliceInl j R l hleaf) := by
+  cases hj : T.parent j with
+  | none =>
+    rw [Option.map_none, parent_eq_none_iff,
+      splice_root_of_eq_of_eq hl ((T.parent_eq_none_iff j).1 hj), spliceInl_inj]
+    exact (T.parent_eq_none_iff j).1 hj
+  | some b =>
+    rw [Option.map_some, splice_parent_eq_some_iff, spliceEquiv_symm_spliceInl,
+      spliceEquiv_symm_spliceInl, insertParent_inl_self]
+    refine .inr ⟨rfl, ?_⟩
+    rw [hl, insertParent_inr_root, hj, Option.map_some]
+
+/-- **The children of a level `a` of `T`** in the spliced tree are its children in `T` other than
+`j`; and, when `a` is the parent of `j`, the root of `R` if it is not `l`, and `j` if it is. -/
+theorem splice_parent_eq_some_spliceInl_iff {x : (T.splice j R l hleaf).ι} {a : T.ι} :
+    (T.splice j R l hleaf).parent x = some (T.spliceInl j R l hleaf a) ↔
+      (∃ b, x = T.spliceInl j R l hleaf b ∧ b ≠ j ∧ T.parent b = some a) ∨
+        (∃ h : R.root ≠ l, x = T.spliceInr j R l hleaf ⟨R.root, h⟩ ∧ T.parent j = some a) ∨
+          (x = T.spliceInl j R l hleaf j ∧ l = R.root ∧ T.parent j = some a) := by
+  induction x using splice_induction with
+  | inl c =>
+    rw [splice_parent_eq_some_iff, spliceEquiv_symm_spliceInl, spliceEquiv_symm_spliceInl]
+    simp [insertParent_eq_some_inl_iff, insertParent_eq_some_inr_iff_eq_inl hleaf]
+  | inr r =>
+    rw [splice_parent_eq_some_iff, spliceEquiv_symm_spliceInr, spliceEquiv_symm_spliceInl]
+    simp only [insertParent_eq_some_inl_iff, insertParent_eq_some_inr_iff_eq_inl hleaf,
+      Sum.inr.injEq, reduceCtorEq, false_and, exists_false, false_or, or_false, spliceInr_inj,
+      spliceInr_ne_spliceInl, exists_and_right]
+    exact and_congr_left fun _ ↦
+      ⟨fun h ↦ ⟨fun e ↦ r.property (h.trans e), Subtype.ext h⟩, fun ⟨_, h⟩ ↦ congrArg Subtype.val h⟩
+
+/-- **The children of a level `r` of `R` other than `l`** in the spliced tree are its children
+in `R`, and `j` when `r` is the parent of `l`. -/
+theorem splice_parent_eq_some_spliceInr_iff {x : (T.splice j R l hleaf).ι}
+    {r : {r : R.ι // r ≠ l}} :
+    (T.splice j R l hleaf).parent x = some (T.spliceInr j R l hleaf r) ↔
+      (∃ r₀ : {r : R.ι // r ≠ l}, x = T.spliceInr j R l hleaf r₀ ∧ R.parent r₀ = some r) ∨
+        (x = T.spliceInl j R l hleaf j ∧ R.parent l = some r) := by
+  induction x using splice_induction with
+  | inl c =>
+    rw [splice_parent_eq_some_iff, spliceEquiv_symm_spliceInl, spliceEquiv_symm_spliceInr]
+    simp [insertParent_eq_some_inr_iff, insertParent_eq_some_inr_iff_eq_inl hleaf, r.property]
+  | inr r' =>
+    rw [splice_parent_eq_some_iff, spliceEquiv_symm_spliceInr, spliceEquiv_symm_spliceInr]
+    simp [insertParent_eq_some_inr_iff, insertParent_eq_some_inr_iff_eq_inl hleaf]
 
 section Sphere
 
