@@ -143,13 +143,16 @@ theorem flowMove {b c : Chains M k} (hc : D.RunsAlongBrokenTrajectory b lv p q u
 the orbits of a broken trajectory `u` against `b`, then its restriction to its first `k` boxes
 runs along them against the restriction of `b`. -/
 theorem init {b c : Chains M (k + 1)} (hc : D.RunsAlongBrokenTrajectory b lv p q u c) :
-    D.RunsAlongBrokenTrajectory (b.1, Fin.init b.2.1, Fin.init b.2.2) lv p q u
-      (c.1, Fin.init c.2.1, Fin.init c.2.2) where
-  fst_mem_orbit := hc.fst_mem_orbit
-  entrance_mem_orbit j := by simpa only [Fin.init_def] using hc.entrance_mem_orbit j.castSucc
-  exit_mem_orbit j := by simpa only [Fin.init_def] using hc.exit_mem_orbit j.castSucc
+    D.RunsAlongBrokenTrajectory b.init lv p q u c.init where
+  fst_mem_orbit hb := by
+    simpa only [Chains.init_fst] using hc.fst_mem_orbit (by simpa only [Chains.init_fst] using hb)
+  entrance_mem_orbit j := by
+    simpa only [Chains.init_snd_snd, Fin.init_def] using hc.entrance_mem_orbit j.castSucc
+  exit_mem_orbit j := by
+    simpa only [Chains.init_snd_snd, Fin.init_def] using hc.exit_mem_orbit j.castSucc
   of_transitTime_eq_top j := by
-    simpa only [Fin.init_def, Fin.val_castSucc] using hc.of_transitTime_eq_top j.castSucc
+    simpa only [Chains.init_snd_snd, Fin.init_def, Fin.val_castSucc] using
+      hc.of_transitTime_eq_top j.castSucc
 
 end RunsAlongBrokenTrajectory
 

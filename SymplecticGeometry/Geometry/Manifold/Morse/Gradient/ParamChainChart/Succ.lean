@@ -102,7 +102,7 @@ private theorem succ_memberMap_apply_eq {X Y W : Type*} [SeminormedAddCommGroup 
     ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
       ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
         ((P' (τ', x, v')).2.1 (Fin.last k).castSucc,
-          μ ((P' (τ', x, v')).1, Fin.init (P' (τ', x, v')).2.1, Fin.init (P' (τ', x, v')).2.2),
+          μ (P' (τ', x, v')).init,
           pr ((D.B (k + 1)).readStable ((P' (τ', x, v')).2.2 (Fin.last (k + 1))).1)) =
           (τ' (Fin.last k).castSucc, m (Fin.init τ', x.1), x.2) := by
   rintro τ' hτ' ⟨y, s⟩ ⟨hy, hs⟩ v' hv'
@@ -117,7 +117,7 @@ private theorem succ_memberMap_apply_eq {X Y W : Type*} [SeminormedAddCommGroup 
         (P (Fin.init τ', y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u)).2.2) =
       P (Fin.init τ', y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u) :=
     Prod.ext rfl (Prod.ext (hPτ _ hinit y hy _ hνr).symm rfl)
-  rw [h2, h1, h3, hσ, hentr, NegGradientBoxChart.readStable_read _
+  rw [Chains.init_def, h2, h1, h3, hσ, hentr, NegGradientBoxChart.readStable_read _
     (hsucc.mapsTo_addL ⟨hΓu, closedBall_subset_closedBall hsucc.le hu⟩), hpr _ hq u hu, hx,
     hμ _ hinit y hy _ hνr]
 
@@ -346,7 +346,7 @@ private theorem isParamChart_succ_aux (hΦ : D.ReadsFlow) {X Y W : Type*} [Topol
           a' δ₁' pr) P' ∧
       (D.updateBox (k + 1) ρ₂ r' T).HasChainExitGraphs (k + 1) a' (S ×ˢ closedBall 0 δ₁') P' A₁
         (fun q ↦ (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
-        (fun x ↦ (x.2.1 (Fin.last k).castSucc, μ (x.1, Fin.init x.2.1, Fin.init x.2.2),
+        (fun x ↦ (x.2.1 (Fin.last k).castSucc, μ x.init,
           pr ((D.B (k + 1)).readStable (x.2.2 (Fin.last (k + 1))).1)))
         (fun q ↦ Γ' q.1 q.2.1 q.2.2) h₁ T₁ ∧
       (D.updateBox (k + 1) ρ₂ r' T).IsDeterminedByLastEntrance (k + 1) a'
@@ -496,7 +496,7 @@ structure IsSuccChart
   hasChainExitGraphs : (D.updateBox (k + 1) ρ₂ r' T).HasChainExitGraphs
     (k + 1) a' S' P' (Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁')
     (fun q ↦ (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
-    (fun x ↦ (x.2.1 (Fin.last k).castSucc, μ (x.1, Fin.init x.2.1, Fin.init x.2.2),
+    (fun x ↦ (x.2.1 (Fin.last k).castSucc, μ x.init,
       pr ((D.B (k + 1)).readStable (x.2.2 (Fin.last (k + 1))).1)))
     (fun q ↦ Γ' q.1 q.2.1 q.2.2) h₁ T₁
   isDeterminedByLastEntrance :
