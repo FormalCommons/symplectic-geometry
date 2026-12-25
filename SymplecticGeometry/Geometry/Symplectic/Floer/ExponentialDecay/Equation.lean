@@ -10,7 +10,7 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import TauCeti.Geometry.Symplectic.AlmostComplex
-import Mathlib.Analysis.Calculus.FDeriv.Equiv
+import TauCeti.Geometry.Symplectic.JHolomorphic.Line
 
 /-!
 # The Floer equation of a half-cylinder in a vector space
@@ -35,8 +35,8 @@ has moved that orbit to `0`. The file proves two facts about such solutions.
   `t`, when `‖v‖ + ‖Dv‖` decays exponentially in `s` and `J'`, `X'` are continuous on
   `univ ×ˢ ball 0 r`.
 * `SymplecticGeometry.Floer.fderiv_one_add_eq_of_floer`: read on `ℂ` through
-  `Complex.equivRealProdCLM`, the map `w z = v (z.re, z.im)` solves
-  `∂ₛw + A z ∂ₜw = f z` on `a < z.re`, with `A z = J'(z.im, w z)` and
+  `Complex.equivRealProdCLM`, the map `w = v ∘ equivRealProdCLM` solves
+  `∂ₛw + A z ∂ₜw = f z` at each `z` where `v` solves the equation, with `A z = J'(z.im, w z)` and
   `f z = J'(z.im, w z) X'(z.im, w z)`. This is the form of the equations that
   `TauCeti.fderiv_fderiv_apply_add_eq_of_forall_fderiv_add_eq` differentiates and that the
   interior estimates of `SymplecticGeometry.Analysis.Complex.Wirtinger.PointwiseEstimate` bound.
@@ -61,13 +61,13 @@ namespace SymplecticGeometry.Floer
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
   {J' : ℝ → V → AlmostComplexStructure V} {X' : ℝ × V → V} {v : ℝ × ℝ → V} {a : ℝ}
 
-/-- If a solution `v` of Floer's equation `∂ₛv + J'(t, v) (∂ₜv - X'(t, v)) = 0` on `s > a`
-satisfies `v (s, t) → 0` and `Dv (s, t) → 0` as `s → ∞`, for a fixed `t` at which `J'(t, ·)`
-and `X'(t, ·)` are continuous at `0`, then `X' (t, 0) = 0`. -/
+/-- Fix `t`. If a map `v` solves Floer's equation `∂ₛv + J'(t, v) (∂ₜv - X'(t, v)) = 0` at
+`(s, t)` for all large enough `s`, if `v (s, t) → 0` and `Dv (s, t) → 0` as `s → ∞`, and if
+`J'(t, ·)` and `X'(t, ·)` are continuous at `0`, then `X' (t, 0) = 0`. -/
 theorem eq_zero_of_floer_of_tendsto {t : ℝ}
     (hJ : ContinuousAt (fun x ↦ LinearMap.toContinuousLinearMap (J' t x).toLinearMap) 0)
     (hX : ContinuousAt (fun x ↦ X' (t, x)) 0)
-    (heq : ∀ s, a < s → fderiv ℝ v (s, t) (1, 0) +
+    (heq : ∀ᶠ s in atTop, fderiv ℝ v (s, t) (1, 0) +
       J' t (v (s, t)) (fderiv ℝ v (s, t) (0, 1) - X' (t, v (s, t))) = 0)
     (hv : Tendsto (fun s ↦ v (s, t)) atTop (𝓝 0))
     (hdv : Tendsto (fun s ↦ fderiv ℝ v (s, t)) atTop (𝓝 0)) :
@@ -76,8 +76,8 @@ theorem eq_zero_of_floer_of_tendsto {t : ℝ}
   have hdv₂ := ((continuous_eval_const ((0, 1) : ℝ × ℝ)).tendsto _).comp hdv
   have hlim := hdv₁.add ((isBoundedBilinearMap_apply.continuous.tendsto _).comp
     ((hJ.tendsto.comp hv).prodMk_nhds (hdv₂.sub (hX.tendsto.comp hv))))
-  have h0 := tendsto_nhds_unique (hlim.congr' ((eventually_gt_atTop a).mono fun s hs ↦ by
-    simpa only [Function.comp_apply, LinearMap.coe_toContinuousLinearMap'] using heq s hs))
+  have h0 := tendsto_nhds_unique (hlim.congr' (heq.mono fun s hs ↦ by
+    simpa only [Function.comp_apply, LinearMap.coe_toContinuousLinearMap'] using hs))
     tendsto_const_nhds
   simpa using h0
 
@@ -102,34 +102,27 @@ theorem eq_zero_of_floer_of_norm_add_norm_fderiv_le_exp {r κ C : ℝ} (hr : 0 <
       ∀ᶠ s in atTop, f s ≤ C * Real.exp (-(κ * s)) :=
     (eventually_gt_atTop a).mono hf
   refine eq_zero_of_floer_of_tendsto (ContinuousAt.comp (f := fun x : V ↦ (t, x))
-    (hJ.continuousAt hmem) hpair) ((hX.continuousAt hmem).comp hpair) (heq · t) ?_ ?_
+    (hJ.continuousAt hmem) hpair) ((hX.continuousAt hmem).comp hpair)
+    ((eventually_gt_atTop a).mono (heq · t)) ?_ ?_
   · exact squeeze_zero_norm' (hbound _ fun s hs ↦
       (le_add_of_nonneg_right (norm_nonneg _)).trans (hdecay s t hs)) hexp
   · exact squeeze_zero_norm' (hbound _ fun s hs ↦
       (le_add_of_nonneg_left (norm_nonneg _)).trans (hdecay s t hs)) hexp
 
-/-- Floer's equation `∂ₛv + J'(t, v) (∂ₜv - X'(t, v)) = 0` on `s > a`, read on `ℂ`: the map
-`w z = v (z.re, z.im)` satisfies `∂ₛw + A z ∂ₜw = f z` at each `z` with `a < z.re`, where
-`A z = J'(z.im, w z)`, as a continuous linear map, and `f z = J'(z.im, w z) X'(z.im, w z)`. -/
-theorem fderiv_one_add_eq_of_floer
-    (heq : ∀ s t, a < s → fderiv ℝ v (s, t) (1, 0) +
-      J' t (v (s, t)) (fderiv ℝ v (s, t) (0, 1) - X' (t, v (s, t))) = 0)
-    {z : ℂ} (hz : a < z.re) :
-    fderiv ℝ (fun z : ℂ ↦ v (z.re, z.im)) z 1 +
+/-- Floer's equation `∂ₛv + J'(t, v) (∂ₜv - X'(t, v)) = 0` at the point `(z.re, z.im)`, read
+on `ℂ`: the map `w = v ∘ equivRealProdCLM`, that is `w z = v (z.re, z.im)`, satisfies
+`∂ₛw + A z ∂ₜw = f z` at `z`, where `A z = J'(z.im, w z)`, as a continuous linear map, and
+`f z = J'(z.im, w z) X'(z.im, w z)`. -/
+theorem fderiv_one_add_eq_of_floer {z : ℂ}
+    (h : fderiv ℝ v (z.re, z.im) (1, 0) + J' z.im (v (z.re, z.im))
+      (fderiv ℝ v (z.re, z.im) (0, 1) - X' (z.im, v (z.re, z.im))) = 0) :
+    fderiv ℝ (v ∘ equivRealProdCLM) z 1 +
         LinearMap.toContinuousLinearMap (J' z.im (v (z.re, z.im))).toLinearMap
-          (fderiv ℝ (fun z : ℂ ↦ v (z.re, z.im)) z I) =
+          (fderiv ℝ (v ∘ equivRealProdCLM) z I) =
       J' z.im (v (z.re, z.im)) (X' (z.im, v (z.re, z.im))) := by
-  have hw : (fun z : ℂ ↦ v (z.re, z.im)) = v ∘ equivRealProdCLM := by
-    ext z
-    simp
-  have h := heq z.re z.im hz
-  rw [AlmostComplexStructure.apply_sub] at h
-  rw [hw, equivRealProdCLM.comp_right_fderiv]
-  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
-    equivRealProdCLM_apply, one_re, one_im, I_re, I_im,
-    LinearMap.coe_toContinuousLinearMap']
-  rw [← sub_eq_zero, ← h]
-  abel
+  rw [AlmostComplexStructure.apply_sub, add_sub_assoc', sub_eq_zero] at h
+  simpa [fderiv_comp_equivRealProdCLM_one, fderiv_comp_equivRealProdCLM_I, stdComplexLineReal_eq,
+    stdComplexLineImag_eq] using h
 
 end SymplecticGeometry.Floer
 
