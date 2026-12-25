@@ -115,13 +115,12 @@ def deformationPairHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) (K : Set 
     exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _
       (ConcreteCategory.hom_ext _ _ fun p ↦ S.deformationEmbedding_deformationAction g p)
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
 /-- The map of deformation pairs is the embedding of deformation spaces. -/
+@[simp]
 theorem deformationPairHom_app_fst_apply (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
     (K : Set X) (y : SingleObj ((α : B) → Γ α)) (p : 𝒜'.deformationSpace I hJB) :
-    TopPair.Hom.fst ((S.deformationPairHom I hJB K).app y) p = S.deformationEmbedding I hJB p :=
+    Eq (α := 𝒜.deformationSpace I hJB) (TopPair.Hom.fst ((S.deformationPairHom I hJB K).app y) p)
+      (S.deformationEmbedding I hJB p) :=
   TopPair.ofSubsetMap_fst_apply (X := TopCat.of (𝒜'.deformationSpace I hJB)) _ _ p
 
 /-- **The map of deformation pairs commutes with the restrictions** of the deformation pairs along
@@ -296,15 +295,14 @@ def boundaryPairHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
     exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _
       (ConcreteCategory.hom_ext _ _ fun _ ↦ rfl)
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
 /-- The map of physical boundary pairs is the embedding of physical boundaries. -/
+@[simp]
 theorem boundaryPairHom_app_app_fst_apply (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
     (K : (Compacts (TopCat.of X))ᵒᵖ) (Y : SingleObj ((α : B) → Γ α))
     (p : 𝒜'.deformationBoundary I hJB) :
-    TopPair.Hom.fst (((S.boundaryPairHom I hJB).app K).app Y) p =
-      S.deformationBoundaryEmbedding I hJB p :=
+    Eq (α := 𝒜.deformationBoundary I hJB)
+      (TopPair.Hom.fst (((S.boundaryPairHom I hJB).app K).app Y) p)
+      (S.deformationBoundaryEmbedding I hJB p) :=
   TopPair.ofSubsetMap_fst_apply (X := TopCat.of (𝒜'.deformationBoundary I hJB)) _ _ p
 
 /-- **The map of physical boundary pairs commutes with the inclusions of the physical boundaries**
