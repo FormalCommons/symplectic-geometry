@@ -18,6 +18,7 @@ public import TauCeti.Geometry.Manifold.Flow.Periodic
 public import TauCeti.Geometry.Manifold.Flow.TimeDependent
 public import TauCeti.Geometry.Manifold.MFDeriv.Curve
 import SymplecticGeometry.Analysis.Calculus.DifferentialForm.Poincare
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
 import SymplecticGeometry.Geometry.Manifold.Flow.VariationalEquation
 import TauCeti.Geometry.Manifold.ContMDiff.Prod
@@ -874,10 +875,6 @@ theorem mfderiv_loopChart_comp_dysonSeriesLeft [T2Space M] [BoundarylessManifold
   have : FiniteDimensional ℝ E :=
     (hinv 0 (y 0) (hyU 0)).toContinuousLinearEquiv.toLinearEquiv.finiteDimensional
   have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
-  have hκ₀ : MDifferentiableAt 𝓘(ℝ, F) I κ₀ (y 0) :=
-    (((hκ _ ⟨mem_univ _, hyU 0⟩).contMDiffAt
-      ((isOpen_univ.prod hU).mem_nhds ⟨mem_univ _, hyU 0⟩)).mdifferentiableAt (by simp)).comp
-        (y 0) (mdifferentiableAt_const.prodMk mdifferentiableAt_id)
   -- The time-one maps are differentiable along the orbits `y` and `t ↦ κ (t, y t)`.
   have hy' : ∀ u, HasMFDerivAt 𝓘(ℝ, ℝ) 𝓘(ℝ, F) y u ((1 : ℝ →L[ℝ] ℝ).smulRight (X' u (y u))) :=
     fun u ↦ hasMFDerivAt_iff_hasFDerivAt.2 (hy u).hasFDerivAt
@@ -900,14 +897,9 @@ theorem mfderiv_loopChart_comp_dysonSeriesLeft [T2Space M] [BoundarylessManifold
       hinv hsymp hσ hX hX' hH hH' hy (a := 0) (b := 1) (fun u _ ↦ hyU u)
       ⟨le_rfl, zero_le_one⟩] with z hz
     exact (hκ₁ _).symm.trans (hz 1 ⟨zero_le_one, le_rfl⟩)
-  have h := ((hφ.hasMFDerivAt.comp (y 0) hκ₀.hasMFDerivAt).congr_of_eventuallyEq_abuse
-    hconj).mfderiv
-  rw [mfderiv_comp_of_eq hκ₀ hφ' hφ'y,
-    mfderiv_timeDependentFlowOf_eq_dysonSeriesLeft (X := X') hX' hy,
-    mfderiv_congr_point (f := κ₀) hφ'y] at h
+  have h := mfderiv_comp_mfderiv_of_eventuallyEq hconj hφ'y hφ' hφ
+  rw [mfderiv_timeDependentFlowOf_eq_dysonSeriesLeft (X := X') hX' hy] at h
   simp only [zero_add, sub_zero] at h
-  -- `h` is the claim, with values typed in the tangent space at `κ (0, φ'_{0,1} (y 0))` rather
-  -- than at `κ (0, y 0)`; both are `E` by definition.
   exact h
 
 end Closed

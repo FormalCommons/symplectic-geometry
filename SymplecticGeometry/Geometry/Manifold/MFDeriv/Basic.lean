@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.Basic
 
 /-!
 # Differentials of maps that agree near a point
@@ -17,6 +18,12 @@ spaces at the points `f x` and `f₁ x`, which are equal only propositionally. O
 that identification is the identity, so the two differentials take the same value on each vector
 (`Filter.EventuallyEq.mfderiv_apply_eq`). This is the form in which proofs use the equality,
 without unfolding the cast.
+
+Tau Ceti's `TauCeti.mfderiv_comp_mfderiv_of_comp_eq` says that if `f ∘ g = h ∘ f` and `g` fixes
+`p`, then `df_p ∘ dg_p = dh_(f p) ∘ df_p`. A differential depends only on the germ of the map, so
+the semiconjugacy is needed only near `p` (`mfderiv_comp_mfderiv_of_eventuallyEq`). The proof
+adapts Tau Ceti's, using `Filter.EventuallyEq.mfderiv_apply_eq` where Tau Ceti rewrites by the
+global equality.
 -/
 
 public section
@@ -39,5 +46,21 @@ theorem mfderiv_apply_eq {f₁ f : M → M'} {x : M} (h : f₁ =ᶠ[𝓝 x] f) (
     tangentSpaceCast_apply]
 
 end Filter.EventuallyEq
+
+/-- **Maps semiconjugate near a fixed point intertwine the differentials.** If `f ∘ g = h ∘ f`
+near `p` and `g` fixes `p`, then `df_p ∘ dg_p = dh_(f p) ∘ df_p`. Where `f` is not differentiable
+at `p` both sides vanish. -/
+theorem mfderiv_comp_mfderiv_of_eventuallyEq {f : M → M'} {g : M → M} {h : M' → M'} {p : M}
+    (hfg : f ∘ g =ᶠ[𝓝 p] h ∘ f) (hp : g p = p) (hg : MDifferentiableAt I I g p)
+    (hh : MDifferentiableAt I' I' h (f p)) :
+    (mfderiv I I' f p).comp (mfderiv I I g p) =
+      (mfderiv I' I' h (f p)).comp (mfderiv I I' f p) := by
+  by_cases hfp : MDifferentiableAt I I' f p
+  swap
+  · rw [mfderiv_zero_of_not_mdifferentiableAt hfp]
+    exact (ContinuousLinearMap.zero_comp _).trans (ContinuousLinearMap.comp_zero _).symm
+  rw [← TauCeti.mfderiv_comp_of_apply_eq_self hfp hg hp, ← mfderiv_comp p hh hfp]
+  ext v
+  exact hfg.mfderiv_apply_eq v
 
 end
