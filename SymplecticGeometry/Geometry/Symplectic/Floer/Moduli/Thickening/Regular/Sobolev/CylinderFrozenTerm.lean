@@ -31,10 +31,9 @@ On the segment of the datum the term is the pullback of the perturbation at the 
 this is `SymplecticGeometry.CurveChart.contMDiff_pullback_tangentBundle` restricted to these
 tangent vectors; off the segment the term vanishes. Both cases are handled at once by
 `SymplecticGeometry.Floer.TrajectoryDomain.contMDiff_segmentSphereTerm_tangentBundle`, applied
-at the sphere `D.cylinders i` and composed with the tangent vectors
-`OnePoint.cylinderExpDeriv z w`, smooth in `z` by
-`OnePoint.contMDiff_cylinderExpDeriv_tangentBundle`. The proof follows
-that of
+at the sphere `D.cylinders i`, and passed to the coordinates of the cylinder by
+`SymplecticGeometry.Floer.TrajectoryDomain.contMDiff_uncurry_segmentCylinderTerm_tangentBundle`.
+The proof follows that of
 `SymplecticGeometry.Floer.ThickeningDatum.contMDiff_spherePerturbation_tangentBundle`, the
 counterpart on the spheres.
 
@@ -81,16 +80,15 @@ theorem contMDiff_uncurry_cylinderPerturbation_tangentBundle (e : α.E)
     (w : ℝ × ℝ) :
     ContMDiff (𝓘(ℝ, ℝ × ℝ).prod I) I.tangent (⊤ : ℕ∞) fun q : (ℝ × ℝ) × M ↦
       (⟨q.2, α.cylinderPerturbation h m e φ (fun _ ↦ q.2) i q.1 w⟩ : TangentBundle I M) := by
-  refine ((TrajectoryDomain.contMDiff_segmentSphereTerm_tangentBundle
+  refine (TrajectoryDomain.contMDiff_uncurry_segmentCylinderTerm_tangentBundle
       (fun q ↦ α.chart.pullback (α.perturbation e).val φ fun _ ↦ q)
-      (α.chart.contMDiff_pullback_tangentBundle
-        (α.chart.perturbationForms_le_smoothRelativeForms (α.perturbation e).property)
-        (α.chart.perturbationForms_le_relativeFormsVanishingNear_nodes (α.perturbation e).property)
-        φ) (D.cylinders i)).comp
-      (((OnePoint.contMDiff_cylinderExpDeriv_tangentBundle w).comp contMDiff_fst).prodMk
-        contMDiff_snd)).congr fun q ↦ ?_
-  rw [cylinderPerturbation_def, TrajectoryDomain.segmentCylinderTerm_def]
-  simp only [Function.comp_apply, LinearMap.comp_apply, ContinuousLinearMap.coe_coe]
+      (TrajectoryDomain.contMDiff_segmentSphereTerm_tangentBundle
+        (fun q ↦ α.chart.pullback (α.perturbation e).val φ fun _ ↦ q)
+        (α.chart.contMDiff_pullback_tangentBundle
+          (α.chart.perturbationForms_le_smoothRelativeForms (α.perturbation e).property)
+          (α.chart.perturbationForms_le_relativeFormsVanishingNear_nodes
+            (α.perturbation e).property) φ) (D.cylinders i)) w).congr fun q ↦ ?_
+  rw [cylinderPerturbation_def]
 
 variable (m) in
 /-- **The perturbation term of a datum on a cylinder is smooth in the target point.** On the

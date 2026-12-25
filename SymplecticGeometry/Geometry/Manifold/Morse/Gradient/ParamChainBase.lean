@@ -222,15 +222,6 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
     rw [hΓ, D.baseDisc_eq_of_negGradientFlow_eq_read (hrd y hy _ hw)
       (by rw [Flow.map_apply_map_neg, h1])]
     exact hpiece
-  -- On a chain through box `0`, `Γ 0` is the constant disc through the entrance point.
-  have hdisc : ∀ {x₀ : M} {τ : Fin 1 → ℝ} {p : Fin 1 → M × M},
-      (p 0).1 = negGradientFlow g hf (D.T 0) x₀ →
-      Γ 0 x₀ (Fin.init τ) (Fin.init p) (τ (Fin.last 0)) =
-        fun _ ↦ (D.B 0).readStable (p 0).1 := by
-    intro x₀ τ p hentr0
-    funext u
-    rw [hΓ, baseDisc_apply]
-    exact congrArg _ hentr0.symm
   -- The positive part of the cube goes onto `baseChains`.
   have himg : P '' ((univ.pi fun _ ↦ Ioc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r 0))) =
       D.baseChains Γ a S := by
@@ -244,7 +235,8 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
       obtain ⟨-, hτI, hpiece, -⟩ := D.mem_pieceChains_succ.1 hx
       have hentr0 : (p 0).1 = negGradientFlow g hf (D.T 0) x₀ :=
         (D.followsFlow_of_mem_pieceChains hx).entrance_zero
-      rw [hdisc hentr0] at hpiece
+      rw [hΓ, D.baseDisc_eq_readStable_of_followsFlow (D.followsFlow_of_mem_pieceChains hx)]
+        at hpiece
       obtain ⟨v, hv, hpv⟩ := hsurj _ hτI _ hxS _ hpiece
       have hpv0 : p 0 = F (τ 0, (D.B 0).readStable (p 0).1, v) := hpv
       have hτ : τ ∈ univ.pi fun _ : Fin 1 ↦ Ioc 0 a := fun i _ ↦ by
@@ -315,7 +307,8 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
     · have hentr0 : (p 0).1 = negGradientFlow g hf (D.T 0) x₀ :=
         (D.followsFlow_of_mem_pieceChains hx).entrance_zero
       obtain ⟨v, hv, hpv0⟩ := D.exists_apply_eq_of_mem_paramChains hx (j := 0) h0.ge
-      simp only [Fin.val_zero, hΓ, baseDisc_apply, ← hentr0] at hpv0
+      simp only [Fin.val_zero, hΓ,
+        D.baseDisc_eq_readStable_of_followsFlow (D.followsFlow_of_mem_pieceChains hx)] at hpv0
       refine ⟨(0, (D.B 0).readStable (p 0).1, v),
         ⟨fun _ _ ↦ ⟨le_rfl, (Real.exp_pos _).le⟩, hxS, hv⟩, ?_⟩
       rw [hbr _ hxS v hv]
