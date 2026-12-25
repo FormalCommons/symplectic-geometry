@@ -394,6 +394,18 @@ theorem replaceLeavesSphere_replaceLeavesInr (u : T.ι → OnePoint ℂ → M)
     replaceLeavesSphere u V (T.replaceLeavesInr l hl hleaf S a j) = V a j := by
   simp [replaceLeavesSphere]
 
+/-- **The spheres of the new tree do not depend on those of the replaced leaves**: maps `u` and
+`u'` that agree on the levels of `T` outside the range of `l` give the same spheres. -/
+theorem replaceLeavesSphere_congr {u u' : T.ι → OnePoint ℂ → M} (h : ∀ i ∉ range l, u i = u' i)
+    (V : (a : s) → (S a).ι → OnePoint ℂ → M) :
+    (replaceLeavesSphere u V : (T.replaceLeaves l hl hleaf S).ι → OnePoint ℂ → M) =
+      replaceLeavesSphere u' V := by
+  funext x
+  induction x using replaceLeaves_induction with
+  | inl i hi =>
+    rw [replaceLeavesSphere_replaceLeavesInl, replaceLeavesSphere_replaceLeavesInl, h i hi]
+  | inr a j => rw [replaceLeavesSphere_replaceLeavesInr, replaceLeavesSphere_replaceLeavesInr]
+
 /-- The spheres of the new tree are those of the grafted tree that it is built as. -/
 private theorem replaceLeavesSphere_eq_graftSphere (u : T.ι → OnePoint ℂ → M)
     (V : (a : s) → (S a).ι → OnePoint ℂ → M) :
