@@ -20,21 +20,11 @@ that it keeps. These are the spheres
 Theorem 5.3.1 of McDuff and Salamon where the trees of the components in all the necks of a tree
 are hung below the constant levels of those necks, and the energy is counted on the new tree.
 
-The file first does this for `spliceNecks`, the trees `R k` spliced into the necks above the
-levels `ν k`, with spheres `v k` on `R k`, as `spliceSphere` does for `splice`.
-
-## Main definitions
-
-* `SymplecticGeometry.Floer.BubbleLevelTree.spliceNecksSphere`: the spheres of `spliceNecks`,
-  given spheres `u` on `T` and `v k` on each `R k`.
+The spheres `spliceNecksSphere` of `spliceNecks` and their lemmas are in
+`BubbleTreeMultiSplice.lean`.
 
 ## Main results
 
-* `SymplecticGeometry.Floer.BubbleLevelTree.isAttached_spliceNecksSphere`,
-  `SymplecticGeometry.Floer.BubbleLevelTree.isAttached_spliceNecksSphere_const`: the spheres of
-  `spliceNecks` are attached.
-* `SymplecticGeometry.Floer.BubbleLevelTree.sum_spliceNecksSphere`: a sum over the spheres of
-  `spliceNecks` is the sum over `T` plus the sums over the levels that it keeps of the `R k`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.replaceLeavesSphere_spliceAllNeckTreesInl`,
   `SymplecticGeometry.Floer.BubbleLevelTree.replaceLeavesSphere_spliceAllNeckTreesNeck`: the
   spheres of `spliceAllNeckTrees` on the levels of `T` and of the `R j`. On the levels of the
@@ -51,8 +41,7 @@ levels `ν k`, with spheres `v k` on `R k`, as `spliceSphere` does for `splice`.
 
 ## Implementation notes
 
-The proofs follow those of `isAttached_spliceSphere`, `sum_spliceSphere`,
-`isAttached_spliceNeckTrees`, `sum_spliceNeckTrees` and
+The proofs follow those of `isAttached_spliceNeckTrees`, `sum_spliceNeckTrees` and
 `two_le_natCard_spliceNeckTrees_of_forall_eq`, for all the necks at once.
 
 ## References
@@ -70,111 +59,6 @@ open Complex (equivRealProdCLM)
 namespace SymplecticGeometry.Floer.BubbleLevelTree
 
 variable {w₀ : ℝ × ℝ} {M : Type*}
-
-section spliceNecks
-
-variable {T : BubbleLevelTree w₀} {κ : Type} {ν : κ → T.ι}
-  {R : (k : κ) → BubbleLevelTree (T.w (ν k))} {l : (k : κ) → (R k).ι} {hν : Function.Injective ν}
-  {hleaf : ∀ k r, (R k).parent r ≠ some (l k)}
-
-/-- **The spheres of the levels of `spliceNecks`**, given maps `u i` on the spheres of the levels
-`i` of `T` and `v k r` on those of the levels `r` of each tree `R k`. -/
-def spliceNecksSphere (u : T.ι → OnePoint ℂ → M) (v : (k : κ) → (R k).ι → OnePoint ℂ → M)
-    (x : (T.spliceNecks ν l hν hleaf).ι) : OnePoint ℂ → M :=
-  Sum.elim u (fun y ↦ v y.1 y.2.val) ((T.spliceNecksEquiv ν l hν hleaf).symm x)
-
-theorem spliceNecksSphere_def (u : T.ι → OnePoint ℂ → M)
-    (v : (k : κ) → (R k).ι → OnePoint ℂ → M) (x : (T.spliceNecks ν l hν hleaf).ι) :
-    spliceNecksSphere u v x =
-      Sum.elim u (fun y ↦ v y.1 y.2.val) ((T.spliceNecksEquiv ν l hν hleaf).symm x) :=
-  (rfl)
-
-/-- **The levels of `T` keep their spheres** in `spliceNecks`. -/
-@[simp]
-theorem spliceNecksSphere_spliceNecksInl (u : T.ι → OnePoint ℂ → M)
-    (v : (k : κ) → (R k).ι → OnePoint ℂ → M) (i : T.ι) :
-    spliceNecksSphere u v (T.spliceNecksInl ν l hν hleaf i) = u i := by
-  rw [spliceNecksSphere_def, ← spliceNecksEquiv_inl, Equiv.symm_apply_apply, Sum.elim_inl]
-
-/-- The levels of the trees `R k` keep their spheres in `spliceNecks`. -/
-@[simp]
-theorem spliceNecksSphere_spliceNecksInr (u : T.ι → OnePoint ℂ → M)
-    (v : (k : κ) → (R k).ι → OnePoint ℂ → M) (k : κ) (r : {r : (R k).ι // r ≠ l k}) :
-    spliceNecksSphere u v (T.spliceNecksInr ν l hν hleaf k r) = v k r := by
-  rw [spliceNecksSphere_def, ← spliceNecksEquiv_inr, Equiv.symm_apply_apply, Sum.elim_inr]
-
-/-- **The spheres of `spliceNecks` are attached** when those of `T` and of every `R k` are
-attached and they agree at the new nodes: the sphere of the root of `R k` takes at `∞` the
-value of the sphere of the parent of `ν k` at `T.w (ν k)`, and the sphere of the parent of
-`l k` in `R k` takes at `(R k).w (l k)` the value of the sphere of `ν k` at `∞`. -/
-theorem isAttached_spliceNecksSphere {u : T.ι → OnePoint ℂ → M}
-    {v : (k : κ) → (R k).ι → OnePoint ℂ → M} (hu : T.IsAttached u)
-    (hv : ∀ k, (R k).IsAttached (v k))
-    (hroot : ∀ k i, T.parent (ν k) = some i →
-      v k (R k).root ∞ = u i (equivRealProdCLM.symm (T.w (ν k)) : ℂ))
-    (hlv : ∀ k p, (R k).parent (l k) = some p →
-      v k p (equivRealProdCLM.symm ((R k).w (l k)) : ℂ) = u (ν k) ∞) :
-    (T.spliceNecks ν l hν hleaf).IsAttached (spliceNecksSphere u v) := by
-  refine isAttached_iff.2 fun x y hxy ↦ ?_
-  induction x using spliceNecks_induction with
-  | inl i =>
-    rw [spliceNecksSphere_spliceNecksInl]
-    by_cases hi : ∃ k, ν k = i
-    · obtain ⟨k, rfl⟩ := hi
-      by_cases hl : l k = (R k).root
-      · rw [spliceNecks_parent_spliceNecksInl_self_of_eq_root hl] at hxy
-        obtain ⟨i, hi, rfl⟩ := Option.map_eq_some_iff.1 hxy
-        rw [spliceNecksSphere_spliceNecksInl, spliceNecks_w_spliceNecksInl_self_of_eq_root hl]
-        exact hu.apply_infty hi
-      · obtain ⟨p, hp⟩ := (R k).exists_parent_eq_some hl
-        rw [spliceNecks_parent_spliceNecksInl_self_of_parent_eq_some
-          (p := ⟨p, (R k).ne_of_parent_eq_some hp⟩) hp, Option.some_inj] at hxy
-        subst hxy
-        rw [spliceNecksSphere_spliceNecksInr, spliceNecks_w_spliceNecksInl_self]
-        exact (hlv k p hp).symm
-    · rw [spliceNecks_parent_spliceNecksInl_of_forall_ne (not_exists.1 hi)] at hxy
-      obtain ⟨k, hk, rfl⟩ := Option.map_eq_some_iff.1 hxy
-      rw [spliceNecksSphere_spliceNecksInl,
-        spliceNecks_w_spliceNecksInl_of_forall_ne (not_exists.1 hi)]
-      exact hu.apply_infty hk
-  | inr k r =>
-    rw [spliceNecksSphere_spliceNecksInr, spliceNecks_w_spliceNecksInr]
-    by_cases hr : r.val = (R k).root
-    · obtain ⟨r, hr'⟩ := r
-      obtain rfl : r = (R k).root := hr
-      rw [spliceNecks_parent_spliceNecksInr_root] at hxy
-      obtain ⟨i, hi, rfl⟩ := Option.map_eq_some_iff.1 hxy
-      rw [spliceNecksSphere_spliceNecksInl, w_root]
-      exact hroot k i hi
-    · obtain ⟨p, hp⟩ := (R k).exists_parent_eq_some hr
-      rw [spliceNecks_parent_spliceNecksInr_of_parent_eq_some
-        (r' := ⟨p, ne_of_forall_parent_ne_some (hleaf k) hp⟩) hp, Option.some_inj] at hxy
-      subst hxy
-      rw [spliceNecksSphere_spliceNecksInr]
-      exact (hv k).apply_infty hp
-
-/-- **Spheres of each `R k` that are all constant at the value of the sphere of `ν k` at `∞`**
-give, with attached spheres on `T`, attached spheres on `spliceNecks`. -/
-theorem isAttached_spliceNecksSphere_const {u : T.ι → OnePoint ℂ → M} (hu : T.IsAttached u) :
-    (T.spliceNecks ν l hν hleaf).IsAttached (spliceNecksSphere u fun k _ _ ↦ u (ν k) ∞) :=
-  isAttached_spliceNecksSphere hu (fun _ ↦ isAttached_const _ _)
-    (fun _ _ hi ↦ hu.apply_infty hi) fun _ _ _ ↦ rfl
-
-/-- **A sum over the spheres of `spliceNecks`** is the sum over the spheres of `T` plus the sum
-over the spheres of the levels `r ≠ l k` of the trees `R k`. It holds for any `Fintype`
-instance on the levels of `spliceNecks`. -/
-theorem sum_spliceNecksSphere {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β)
-    (u : T.ι → OnePoint ℂ → M) (v : (k : κ) → (R k).ι → OnePoint ℂ → M)
-    {_ : Fintype (T.spliceNecks ν l hν hleaf).ι} [Fintype (Σ k : κ, {r : (R k).ι // r ≠ l k})] :
-    ∑ x : (T.spliceNecks ν l hν hleaf).ι, f (spliceNecksSphere u v x) =
-      ∑ i, f (u i) + ∑ y : Σ k : κ, {r : (R k).ι // r ≠ l k}, f (v y.1 y.2) := by
-  refine ((Fintype.sum_bijective (T.spliceNecksEquiv ν l hν hleaf)
-    (T.spliceNecksEquiv ν l hν hleaf).bijective
-    (Sum.elim (fun i ↦ f (u i)) fun y ↦ f (v y.1 y.2)) _ ?_).symm.trans
-    (Fintype.sum_sum_type _))
-  rintro (i | ⟨k, r⟩) <;> simp
-
-end spliceNecks
 
 section spliceAllNeckTrees
 
