@@ -6,8 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ImageComplex
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Vertex
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.MapEquiv
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Subdivision.Homeomorph
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderComplex
 
 /-!
 # The barycentric subdivision of the coordinate complex
@@ -29,6 +31,8 @@ inclusion.
   on the barycentric subdivision of `K`.
 * `AbstractSimplicialComplex.coordBarycentricSubdivisionVerticesEquiv`: the bijection
   `σ ↦ coordFaceBarycenter K σ` from the faces of `K` onto the vertices of the subdivision.
+* `AbstractSimplicialComplex.coordBarycentricSubdivisionVertexEquiv`: the same bijection, onto
+  the vertices as a type of their own (`Geometry.SimplicialComplex.Vertex`).
 
 ## Main results
 
@@ -38,12 +42,14 @@ inclusion.
   it has finitely many simplices.
 * `AbstractSimplicialComplex.image_mem_coordBarycentricSubdivision_faces_iff`: the barycenters of
   a finite set of faces span a simplex exactly when the set is a nonempty chain.
+* `AbstractSimplicialComplex.mem_vertexScheme_coordBarycentricSubdivision_iff`: the same for a
+  finite set of vertices, on the vertex scheme on `Geometry.SimplicialComplex.Vertex`.
 * `AbstractSimplicialComplex.injOn_card_of_image_mem_coordBarycentricSubdivision_faces`: the faces
   of the vertices of one simplex have pairwise distinct cardinalities, so the vertices of a simplex
   have pairwise distinct ranks.
-* `AbstractSimplicialComplex.map_coordBarycentricSubdivision`: the linear map of coordinates
-  along an equivalence of vertices that carries `K` onto `L` carries the subdivision of `K` onto
-  that of `L`, and the barycenter of each face onto that of its image
+* `AbstractSimplicialComplex.mapAffineEquiv_funCongrLeft_coordBarycentricSubdivision`: the linear
+  map of coordinates along an equivalence of vertices that carries `K` onto `L` carries the
+  subdivision of `K` onto that of `L`, and the barycenter of each face onto that of its image
   (`AbstractSimplicialComplex.funCongrLeft_coordFaceBarycenter`).
 
 ## Implementation notes
@@ -53,6 +59,12 @@ bijectivity of Tau Ceti's `AbstractSimplicialComplex.barycentricSubdivisionReali
 map of realizations behind `AbstractSimplicialComplex.barycentricSubdivisionRealizationHomeomorph`:
 the linear extension of `coordFaceBarycenter K` is that map followed by reading off barycentric
 coordinates.
+
+`mapAffineEquiv_funCongrLeft_coordBarycentricSubdivision` is a case of the naturality of image
+complexes, `AbstractSimplicialComplex.mapAffineEquiv_imageComplex_of_map_eq`: Tau Ceti's
+barycentric subdivision is the order complex of the face poset, and the order isomorphism of faces
+that the equivalence of vertices induces carries the order complex of the faces of `K` onto that
+of the faces of `L` (`TauCeti.AbstractSimplicialComplex.map_orderIso_orderComplex`).
 
 ## References
 
@@ -65,6 +77,7 @@ public section
 noncomputable section
 
 open Set Function TauCeti.SetLike
+open Geometry.SimplicialComplex (Vertex)
 
 namespace AbstractSimplicialComplex
 
@@ -215,6 +228,53 @@ theorem coordBarycentricSubdivisionVerticesEquiv_symm_mk_coordFaceBarycenter (σ
   K.coordBarycentricSubdivisionVerticesEquiv.symm_apply_eq.mpr <|
     Subtype.ext (K.coe_coordBarycentricSubdivisionVerticesEquiv_apply σ).symm
 
+/-- The bijection `σ ↦ coordFaceBarycenter K σ` from the faces of `K` onto the vertices of the
+barycentric subdivision of the coordinate complex, as a type of their own. -/
+def coordBarycentricSubdivisionVertexEquiv : Face K ≃ Vertex K.coordBarycentricSubdivision :=
+  K.coordBarycentricSubdivisionVerticesEquiv.trans (Vertex.equivVertices _).symm
+
+/-- The vertex of the barycentric subdivision given by a face is the barycenter of the face. -/
+@[simp]
+theorem coordBarycentricSubdivisionVertexEquiv_apply_val (σ : Face K) :
+    (K.coordBarycentricSubdivisionVertexEquiv σ).val = K.coordFaceBarycenter σ := by
+  rw [coordBarycentricSubdivisionVertexEquiv, Equiv.trans_apply,
+    Vertex.equivVertices_symm_apply_val, coe_coordBarycentricSubdivisionVerticesEquiv_apply]
+
+/-- A vertex of the barycentric subdivision is the barycenter of the face that it corresponds
+to. -/
+@[simp]
+theorem coordFaceBarycenter_coordBarycentricSubdivisionVertexEquiv_symm
+    (v : Vertex K.coordBarycentricSubdivision) :
+    K.coordFaceBarycenter (K.coordBarycentricSubdivisionVertexEquiv.symm v) = v.val := by
+  rw [← coordBarycentricSubdivisionVertexEquiv_apply_val, Equiv.apply_symm_apply]
+
+variable {K} in
+/-- A finite set of vertices of the barycentric subdivision of the coordinate complex is a face
+of its vertex scheme exactly when it is nonempty and the faces of `K` that its vertices
+correspond to form a chain under inclusion. -/
+theorem mem_vertexScheme_coordBarycentricSubdivision_iff
+    {τ : Finset (Vertex K.coordBarycentricSubdivision)} :
+    τ ∈ Vertex.vertexScheme K.coordBarycentricSubdivision ↔
+      τ.Nonempty ∧ IsChain (· ≤ ·) (K.coordBarycentricSubdivisionVertexEquiv.symm '' τ) := by
+  classical
+  have h : τ.map ⟨Vertex.val, Vertex.val_injective⟩ =
+      (τ.image K.coordBarycentricSubdivisionVertexEquiv.symm).image K.coordFaceBarycenter := by
+    rw [Finset.image_image, Finset.map_eq_image]
+    exact Finset.image_congr fun v _ =>
+      (K.coordFaceBarycenter_coordBarycentricSubdivisionVertexEquiv_symm v).symm
+  rw [Vertex.mem_vertexScheme_iff, h, image_mem_coordBarycentricSubdivision_faces_iff,
+    Finset.image_nonempty, Finset.coe_image]
+
+variable {K} in
+/-- The vertices of the barycentric subdivision given by a finite set of faces of `K` form a face
+of its vertex scheme exactly when the set is nonempty and a chain under inclusion. -/
+theorem map_mem_vertexScheme_coordBarycentricSubdivision_iff {ρ : Finset (Face K)} :
+    ρ.map K.coordBarycentricSubdivisionVertexEquiv.toEmbedding ∈
+        Vertex.vertexScheme K.coordBarycentricSubdivision ↔
+      ρ.Nonempty ∧ IsChain (· ≤ ·) (ρ : Set (Face K)) := by
+  rw [mem_vertexScheme_coordBarycentricSubdivision_iff, Finset.map_nonempty, Finset.coe_map,
+    Equiv.coe_toEmbedding, Equiv.symm_image_image]
+
 /-- For a finite vertex type, the barycentric subdivision of the coordinate complex has finitely
 many simplices. -/
 theorem finite_faces_coordBarycentricSubdivision [Finite ι] :
@@ -293,36 +353,16 @@ theorem funCongrLeft_coordFaceBarycenter
 /-- The linear map of coordinates along an equivalence of vertices `e` that maps the faces of `K`
 onto those of `L` carries the barycentric subdivision of the coordinate complex of `K` onto that
 of `L`. -/
-theorem map_coordBarycentricSubdivision
-    (h : K.toPreAbstractSimplicialComplex.map e.toEmbedding = L.toPreAbstractSimplicialComplex)
-    {hΦ : InjOn (LinearEquiv.funCongrLeft ℝ ℝ e.symm) K.coordBarycentricSubdivision.space}
-    {haff : ∀ s ∈ K.coordBarycentricSubdivision.faces, ∃ g : (ι → ℝ) →ᵃ[ℝ] (κ → ℝ),
-      EqOn (LinearEquiv.funCongrLeft ℝ ℝ e.symm) g (convexHull ℝ (s : Set (ι → ℝ)))} :
-    K.coordBarycentricSubdivision.map (LinearEquiv.funCongrLeft ℝ ℝ e.symm) hΦ haff =
+theorem mapAffineEquiv_funCongrLeft_coordBarycentricSubdivision
+    (h : K.toPreAbstractSimplicialComplex.map e.toEmbedding = L.toPreAbstractSimplicialComplex) :
+    K.coordBarycentricSubdivision.mapAffineEquiv
+        (LinearEquiv.funCongrLeft ℝ ℝ e.symm).toAffineEquiv =
       L.coordBarycentricSubdivision := by
-  classical
-  have hp : (LinearEquiv.funCongrLeft ℝ ℝ e.symm) ∘ K.coordFaceBarycenter =
-      L.coordFaceBarycenter ∘ faceOrderIsoOfMapEq h :=
-    funext (funCongrLeft_coordFaceBarycenter h)
-  refine Geometry.SimplicialComplex.ext (Set.ext fun t => ?_)
-  rw [
-    Geometry.SimplicialComplex.mem_map_faces, mem_coordBarycentricSubdivision_faces]
-  constructor
-  · rintro ⟨s, hs, hst⟩
-    obtain ⟨ρ, hne, hch, hρ⟩ := mem_coordBarycentricSubdivision_faces.mp hs
-    refine ⟨ρ.map (faceOrderIsoOfMapEq h).toEquiv.toEmbedding, hne.map, ?_, ?_⟩
-    · rw [Finset.coe_map]
-      exact hch.image (faceOrderIsoOfMapEq h)
-    · rw [← hst, Finset.coe_map, ← hρ, image_image, image_image]
-      exact congrArg (· '' (ρ : Set (Face K))) hp.symm
-  · rintro ⟨ρ, hne, hch, hρ⟩
-    refine ⟨(ρ.map (faceOrderIsoOfMapEq h).symm.toEquiv.toEmbedding).image K.coordFaceBarycenter,
-      image_mem_coordBarycentricSubdivision_faces_iff.mpr ⟨hne.map, ?_⟩, ?_⟩
-    · rw [Finset.coe_map]
-      exact hch.image (faceOrderIsoOfMapEq h).symm
-    · rw [Finset.coe_image, Finset.coe_map, image_image, image_image, ← hρ]
-      refine image_congr fun σ _ => ?_
-      simpa using congrFun hp ((faceOrderIsoOfMapEq h).symm σ)
+  rw [coordBarycentricSubdivision_def, coordBarycentricSubdivision_def]
+  refine mapAffineEquiv_imageComplex_of_map_eq ?_ _ (funext (funCongrLeft_coordFaceBarycenter h))
+  rw [TauCeti.PreAbstractSimplicialComplex.barycentricSubdivision_eq_orderComplex,
+    TauCeti.PreAbstractSimplicialComplex.barycentricSubdivision_eq_orderComplex]
+  exact TauCeti.AbstractSimplicialComplex.map_orderIso_orderComplex (faceOrderIsoOfMapEq h)
 
 end Relabel
 
