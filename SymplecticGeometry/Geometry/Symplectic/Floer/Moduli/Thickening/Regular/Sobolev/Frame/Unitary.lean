@@ -100,6 +100,8 @@ theorem cylinderUnitaryNormalization_def (z : ℝ × ℝ) :
         (Φ₀ z) :=
   (rfl)
 
+variable {x i Φ₀}
+
 /-- The unitary normalization along a cylinder carries multiplication by `Complex.I` to the
 almost complex structure of the flow line. -/
 theorem cylinderUnitaryNormalization_apply_I_smul (z : ℝ × ℝ) (v : F) :
@@ -108,8 +110,6 @@ theorem cylinderUnitaryNormalization_apply_I_smul (z : ℝ × ℝ) (v : F) :
         (x.cylinderUnitaryNormalization i e Φ₀ z v) := by
   rw [cylinderUnitaryNormalization_def]
   exact SmoothTwoForm.Tames.unitaryNormalizationAt_I_smul _ e _ _ v
-
-variable {x i Φ₀}
 
 /-- If `Φ₀ z` is invertible and carries multiplication by `Complex.I` to the structure of the flow
 line, its unitary normalization at `z` is invertible. -/
