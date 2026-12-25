@@ -50,8 +50,7 @@ In the namespace `SymplecticGeometry.Floer.Trajectory`:
 Both cases use the data of the shifted cylinders: the structures `σ.cylinderJ φ r_k` and the
 Hamiltonians `σ.cylinderKt φ r_k` at parameters `r_k` in a compact set `C`, uniform over a closed
 ball whose interior holds `Z`
-(`exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall`,
-`cylinderKt_eq_and_eventually_contMDiffOn_isComplexLinearMap_integrableOn_cylinderMap`), as in
+(`exists_isUniformFloerData_closedBall_forall_eventually_contMDiffOn_cylinderMap`), as in
 the proof of `exists_pos_forall_lt_forall_strictMono_tendsto_nhdsNE_of_isBubbleLevel_cylinderMap`.
 
 The proof of the root case adapts that of
@@ -180,17 +179,16 @@ theorem exists_pos_forall_tendsto_sphere_of_parent_eq_some_cylinderMap
         (𝓝 (e (T.sphere a (equivRealProdCLM.symm (T.w b))))) := by
   -- A parametrization of the simplex, parameters of the shifted cylinders in a compact set `C`,
   -- and data uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`.
-  obtain ⟨C, φ, r, S, _, _, _, hC, hrC, hr', -, hS, hF⟩ :=
-    exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall (x := x) he i c Z
+  obtain ⟨C, φ, r, S, _, _, _, hC, hrC, -, -, hS, hF, hreg⟩ :=
+    exists_isUniformFloerData_closedBall_forall_eventually_contMDiffOn_cylinderMap (x := x) he i c
+      Z
   obtain ⟨δ, hδ, hlim⟩ :=
     σ.isNondegenerate.exists_pos_forall_tendsto_sphere_of_parent_eq_some_parametric_of_forall_mem
       (J₀ := J₀) (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
   refine ⟨δ, hδ, fun η hη χ z hz m ↦ ?_⟩
   -- The Hamiltonians of the shifted cylinders are those of the data at the parameters `r_{χ k}`,
   -- and the shifted cylinders are smooth solutions of the Floer equation for these data.
-  obtain ⟨hK, hu, hfl, hint⟩ :=
-    cylinderKt_eq_and_eventually_contMDiffOn_isComplexLinearMap_integrableOn_cylinderMap φ
-      (fun k ↦ hr' (χ k)) 0 S
+  obtain ⟨hK, hu, hfl, hint⟩ := hreg χ
   rw [← hK]
   exact hlim hη (fun k ↦ hrC (χ k)) isOpen_ball ball_subset_closedBall (hS hz) hu hfl hint
 

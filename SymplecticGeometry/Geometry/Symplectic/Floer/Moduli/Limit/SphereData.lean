@@ -57,6 +57,10 @@ proof of the uniform bounds follows that of
   readings of smooth spheres, pseudoholomorphic for `σ.J b_k` with `b_k = φ p_k`, in a chart of
   the Riemann sphere are `C³`, solve the Floer equation for the data `σ.J (φ p_k)`, `0`, `0`, and
   have integrable energy density, in the form that the parametric theorems on bubble trees take.
+* `Floer.JHSimplex.exists_isUniformFloerData_closedBall_forall_eventually_contMDiffOn_onePoint`:
+  the data uniform over `C × closedBall 0 R` above, together with, for any such spheres,
+  parameters in `C` over their structures at which their readings have this regularity on the
+  preimage of the complex disc of radius `R`.
 
 ## References
 
@@ -207,6 +211,58 @@ theorem eventually_contMDiffOn_and_isComplexLinearMap_and_integrableOn_onePoint
     .of_forall fun k ↦
       (SmoothTwoForm.integrable_floerEnergyDensity_zero_of_exists_forall_eq_smul (hw k)
         hc).integrableOn⟩
+
+/-- **Uniform data and the regularity of the readings of spheres, in parametric form.** Let `M` be
+a compact manifold, `σ` a family of Floer data over the `n`-simplex, `e : M → F` a `C¹` map into a
+normed space, and `R` a radius. There are a compact set `C` of parameters, a map `φ` from the
+parameters to the simplex, constants `c₁`, `B` and a set `W` such that the structures
+`σ.J (φ p)`, the same at every domain point, with zero Hamiltonians, satisfy `IsUniformFloerData`
+on `W` over the window `C × closedBall 0 R`, the points of `ℝ²` whose complex coordinate has norm
+less than `R` lie in `closedBall 0 R`, and the following holds. Let `w_k` be smooth spheres,
+pseudoholomorphic for the complex structure of the Riemann sphere and the structures `σ.J b_k`,
+and let `c : ℂ → OnePoint ℂ` be the restriction to `ℂ` of a Möbius transformation. Then there are
+parameters `p_k ∈ C` with `φ p_k = b_k` such that, on the preimage of the complex disc of radius
+`R` and eventually in `k`, the readings `y ↦ w_k (c y)` in the real coordinates
+`Complex.equivRealProdCLM` are `C³`, solve the Floer equation for the structures `σ.J (φ p_k)`
+with zero Hamiltonians, and have integrable energy density.
+
+These are the data and the hypotheses on the maps that the parametric theorems on bubble levels
+and trees take; the data depend only on `σ`, `e` and `R`, not on the spheres. -/
+theorem exists_isUniformFloerData_closedBall_forall_eventually_contMDiffOn_onePoint
+    [CompactSpace M] (σ : JHSimplex ω n) {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) (R : ℝ) :
+    ∃ (C : Set (Fin (n + 1) → ℝ)) (φ : (Fin (n + 1) → ℝ) → orderPolytope (Fin n)) (c₁ B : ℝ)
+      (W : Set ((Fin (n + 1) → ℝ) × (ℝ × ℝ))),
+      IsCompact C ∧
+      σ.isNondegenerate.IsUniformFloerData e
+        (fun p _ x ↦ (σ.J (φ p)).almostComplexStructureAt x) (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) W
+        C (closedBall 0 R) c₁ B ∧
+      Complex.equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R ⊆ closedBall 0 R ∧
+      ∀ ⦃b : ℕ → orderPolytope (Fin n)⦄ ⦃w : ℕ → OnePoint ℂ → M⦄,
+      (∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k)) →
+      (∀ k, IsPseudoholomorphic
+        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k)) →
+      ∀ ⦃c : ℂ → OnePoint ℂ⦄, (∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ)) →
+      ∃ p : ℕ → Fin (n + 1) → ℝ, (∀ k, p k ∈ C) ∧ (∀ k, φ (p k) = b k) ∧
+        (∀ᶠ k in atTop, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3
+          (fun y ↦ w k (c (Complex.equivRealProdCLM.symm y)))
+          (Complex.equivRealProdCLM.symm ⁻¹' ball 0 R)) ∧
+        (∀ᶠ k in atTop, ∀ y ∈ Complex.equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R,
+          IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+            ((σ.J (φ (p k))).almostComplexStructureAt
+              (w k (c (Complex.equivRealProdCLM.symm y))))
+            (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+              (fun y ↦ w k (c (Complex.equivRealProdCLM.symm y))) y).toLinearMap) ∧
+        ∀ᶠ k in atTop, MeasureTheory.IntegrableOn
+          (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+            (fun y ↦ w k (c (Complex.equivRealProdCLM.symm y))))
+          (Complex.equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R) := by
+  obtain ⟨C, φ, c₁, B, W, hC, hφC, hF, hDR⟩ :=
+    σ.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall he R
+  refine ⟨C, φ, c₁, B, W, hC, hF, hDR, fun b w hw hhol c hc ↦ ?_⟩
+  obtain ⟨p, -, -, hpC, hφp, -⟩ := hφC b
+  exact ⟨p, hpC, hφp,
+    σ.eventually_contMDiffOn_and_isComplexLinearMap_and_integrableOn_onePoint hw hhol hφp hc _⟩
 
 end SymplecticGeometry.Floer.JHSimplex
 
