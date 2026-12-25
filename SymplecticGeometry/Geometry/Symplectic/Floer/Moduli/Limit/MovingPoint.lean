@@ -26,7 +26,7 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
   map of the level at `w`.
 * `SymplecticGeometry.Floer.ChartBubbleTreeLimit.tendsto_apply`: the readings of sphere
   components in one chart, at points `yₙ → y` of the disc of radius `2` off the bubbling points,
-  tend to the limit at `y`.
+  tend to the value of the limit `w` at `y`.
 * `TauCeti.SmoothTwoForm.BubbleTreeSpheres.tendsto_apply_sphere`: for a level `i` of a tree of
   spheres, with composed centres `cₙ` and scales `κₙ`, if `κₙ⁻¹ (yₙ - cₙ) → q` and `q` is not a
   bubbling point of the level, then `uₙ (yₙ)` tends to the sphere of the level at `q`.
@@ -96,14 +96,14 @@ namespace SymplecticGeometry.Floer
 
 /-- **The limit in one chart along moving points.** For a `ChartBubbleTreeLimit` `L` of maps
 `u k`, with an inducing `e`, and points `y k → y` with `y` in the disc of radius `2` and not a
-bubbling point, the values `u k (y k)` tend to the limit `L.v₀ y`. -/
+bubbling point, the values `u k (y k)` tend to the value of `w` at `y`. -/
 theorem ChartBubbleTreeLimit.tendsto_apply {M : Type} [TopologicalSpace M] [ChartedSpace H M]
     [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {e : M → F} {u : ℕ → ℝ × ℝ → M}
     {J : SmoothAlmostComplexStructure I M} {δ η : ℝ} {w : ℂ → M} {ρ : ℝ}
     (L : ChartBubbleTreeLimit ω J e δ η u w ρ) (he : IsInducing e)
     {y : ℕ → ℝ × ℝ} {y' : ℝ × ℝ} (hy : Tendsto y atTop (𝓝 y'))
     (hy' : equivRealProdCLM.symm y' ∈ ball (0 : ℂ) 2) (hZ : y' ∉ L.Z) :
-    Tendsto (fun k ↦ u k (y k)) atTop (𝓝 (L.v₀ y')) :=
+    Tendsto (fun k ↦ u k (y k)) atTop (𝓝 (w (equivRealProdCLM.symm y'))) :=
   L.tendstoLocallyC1On.tendsto_comp he
     ((isOpen_ball.preimage equivRealProdCLM.symm.continuous).sdiff L.Z.finite_toSet.isClosed)
     ⟨hy', hZ⟩ (L.contMDiffOn.continuousOn _ ⟨hy', hZ⟩) hy
