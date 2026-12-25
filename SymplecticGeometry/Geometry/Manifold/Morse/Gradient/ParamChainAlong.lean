@@ -43,6 +43,9 @@ outside these levels, the point of `u` is `p` or `q`, whose orbit is a single po
   every point of `u` on its orbits (`BoxChainData.chainOrbits`), provided that `u` rests, strictly
   between `f q` and `f p`, only at critical points of the boxes. This is the hypothesis of
   `BoxChainData.chainLevelPoints_eq_of_mem_brokenTrajectorySpace`.
+* `SymplecticGeometry.BoxChainData.IsGluingTower.exit_last_eq_c_of_runsAlongBrokenTrajectory`:
+  when the broken chain leaves its last box at its critical point `q`, so does every chain that
+  runs along the orbits of a broken trajectory to `q` against it.
 * `BoxChainData.IsGluingTower.eventually_exists_eq_c_of_brokenTrajectoryLevelPoint_eq`:
   when the critical points of `f` are isolated, every broken trajectory near the one that the
   broken chain records satisfies that proviso
@@ -372,6 +375,29 @@ theorem IsGluingTower.mem_chainOrbits_of_runsAlongBrokenTrajectory
     · -- `u` runs from the critical point of box `j₁` to that of box `j₂ > j₁`.
       have hj := hClt hj₁ hj₂ (hyI.1.trans hyI.2)
       exact hexit j₁ (by omega) (hCle (by omega) hj₂) le_rfl
+
+/-- **A chain along a broken trajectory that ends at the critical point of the last box leaves
+that box at it.** Let `P (0, s, v₀)` be the chain broken along the trajectory of a gluing tower
+`ht` through `n + 1` boxes, whose points on the levels `lv` record a broken trajectory from `p` to
+`q` (`BoxChainData.IsGluingTower.IsBrokenChainRecord`), and let `q = D.c (n + 1)` be the critical
+point of the last box, at which `P (0, s, v₀)` leaves it: `(D.B n).read (0, v₀) = D.c (n + 1)`.
+Then every chain `c` that runs along the orbits of a broken trajectory `u` from `p` to `q` against
+`P (0, s, v₀)` (`BoxChainData.RunsAlongBrokenTrajectory`) leaves its last box at `D.c (n + 1)`:
+the point of `u` on the level of `q` is `q`, whose orbit is `{q}`. -/
+theorem IsGluingTower.exit_last_eq_c_of_runsAlongBrokenTrajectory
+    {ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀} {y₀ : (D.B 0).stable} {s : Y}
+    {v₀ : (D.B n).unstable} {p q : M} (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
+    (hq : q = D.c (n + 1))
+    (hv₀ : (D.B n).read (0, v₀) = D.c (n + 1)) {u : lv ⁻¹' Ioo (f q) (f p) → M}
+    (hu : u ∈ (negGradientFlow g hf).brokenTrajectorySpace f lv p q) {c : Chains M (n + 1)}
+    (hcu : D.RunsAlongBrokenTrajectory (P (0, s, v₀)) lv p q u c) :
+    (c.2.2 (Fin.last n)).2 = D.c (n + 1) := by
+  have ho : ((P (0, s, v₀)).2.2 (Fin.last n)).2 = q := hb.exit_last_eq.trans (hv₀.trans hq.symm)
+  have h := hcu.exit_mem_orbit (Fin.last n) (by rw [ho]; exact ⟨le_rfl, hq ▸ hb.c_last_le⟩)
+  rw [ho, Flow.brokenTrajectoryLevelPoint_of_le_apply hf.continuous
+    (fun _ ↦ strictAnti_negGradientFlow g hf) (Flow.mem_brokenTrajectorySpace.1 hu).2 le_rfl] at h
+  obtain ⟨t, htc⟩ := (Flow.mem_orbit_iff _).1 h
+  rw [← htc, hq, negGradientFlow_eq_self g hf (hb.c_mem_criticalPoints n le_rfl)]
 
 /-- **Near the record of the broken chain, broken trajectories rest only at the critical points of
 the boxes.** Let the critical points of `f` be isolated, and let `P (0, s, v₀)` be the chain broken
