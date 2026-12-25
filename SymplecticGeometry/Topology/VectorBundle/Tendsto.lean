@@ -36,11 +36,11 @@ open scoped Topology
 
 namespace Filter.Tendsto
 
-section AddSub
+section Add
 
 variable {𝕜 B F : Type*} [NontriviallyNormedField 𝕜] [TopologicalSpace B]
   [NormedAddCommGroup F] [NormedSpace 𝕜 F] {E : B → Type*}
-  [∀ x, AddCommGroup (E x)] [∀ x, Module 𝕜 (E x)] [∀ x, TopologicalSpace (E x)]
+  [∀ x, AddCommMonoid (E x)] [∀ x, Module 𝕜 (E x)] [∀ x, TopologicalSpace (E x)]
   [TopologicalSpace (TotalSpace F E)] [FiberBundle F E] [VectorBundle 𝕜 F E]
   {α : Type*} {l : Filter α} {b : α → B} {s t : ∀ a, E (b a)} {b₀ : B} {s₀ t₀ : E b₀}
 
@@ -58,6 +58,16 @@ theorem add_totalSpace
   rw [(trivializationAt F E b₀).tendsto_mk_nhds_mk_iff 𝕜 hb] at hs ht ⊢
   exact ⟨hs.1, by simpa only [map_add] using hs.2.add ht.2⟩
 
+end Add
+
+section Sub
+
+variable {𝕜 B F : Type*} [NontriviallyNormedField 𝕜] [TopologicalSpace B]
+  [NormedAddCommGroup F] [NormedSpace 𝕜 F] {E : B → Type*}
+  [∀ x, AddCommGroup (E x)] [∀ x, Module 𝕜 (E x)] [∀ x, TopologicalSpace (E x)]
+  [TopologicalSpace (TotalSpace F E)] [FiberBundle F E] [VectorBundle 𝕜 F E]
+  {α : Type*} {l : Filter α} {b : α → B} {s t : ∀ a, E (b a)} {b₀ : B} {s₀ t₀ : E b₀}
+
 variable (𝕜) in
 include 𝕜 in
 /-- **The fibrewise difference passes to limits.** If `(b a, s a)` and `(b a, t a)` tend to
@@ -72,7 +82,7 @@ theorem sub_totalSpace
   rw [(trivializationAt F E b₀).tendsto_mk_nhds_mk_iff 𝕜 hb] at hs ht ⊢
   exact ⟨hs.1, by simpa only [map_sub] using hs.2.sub ht.2⟩
 
-end AddSub
+end Sub
 
 section Apply
 
