@@ -272,10 +272,11 @@ theorem contMDiff_cylinderStructureL_tangentBundle
   have hJ' := ContMDiff.clm_bundle_apply (F₂ := E) (E₂ := TangentSpace I) hJ
     ((hV.sub_sectionAlong hX).add_sectionAlong hS)
   -- The structure of the flow line, applied to the derivative of the Hamiltonian vector field.
-  have hJX := ((σ.contMDiff_toEndomorphism_J_flowLine (x.flowLine i)).comp
-    (contMDiff_id.prodMk hu)).clm_bundle_apply
-      ((σ.contMDiff_flowHamiltonianVectorFieldDeriv (x.flowLine i 0) ċ).comp
-        (contMDiff_id.prodMk hu))
+  have hJc := x.contMDiff_toEndomorphism_J_cylinderMap i
+  rw [PreTrajectory.cylinderMap_def] at hJc
+  have hJX := hJc.clm_bundle_apply
+    ((σ.contMDiff_flowHamiltonianVectorFieldDeriv (x.flowLine i 0) ċ).comp
+      (contMDiff_id.prodMk hu))
   refine (hJ'.sub_sectionAlong hJX).congr fun z ↦ ?_
   rw [cylinderStructureL_apply]
   -- The two sides differ only in the subtraction, taken in the tangent space on the left and in
