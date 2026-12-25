@@ -108,7 +108,9 @@ def localHomologyKPresheafPushforwardIso (f : C(X, Y)) (hf : IsHomeomorph f) (k 
     fun _ ↦ (localHomologyRestriction_comp_localHomologyMap R f _ _ k).trans
       (localHomologyMap_comp_localHomologyRestriction R f _ _ k).symm
 
-@[simp]
+-- Not `@[simp]`: `simp only` with this lemma leaves a goal `a = a` whose two sides have types
+-- that agree only after unfolding past reducible transparency (the objects of the K-presheaves
+-- at `K` against the local homology groups), so `simp` cannot close it.
 lemma localHomologyKPresheafPushforwardIso_hom_app (f : C(X, Y)) (hf : IsHomeomorph f) (k : ℕ)
     (K : (Compacts (TopCat.of Y))ᵒᵖ) :
     (localHomologyKPresheafPushforwardIso R f hf k).hom.app K =
@@ -116,11 +118,12 @@ lemma localHomologyKPresheafPushforwardIso_hom_app (f : C(X, Y)) (hf : IsHomeomo
   (rfl)
 
 /-! The four lemmas below let `simp` cancel `localHomologyKPresheafPushforwardIso` against its
-inverse after `localHomologyKPresheafPushforwardIso_hom_app` has rewritten the component of the
-isomorphism. As for `localHomologyKPresheafPullbackIso` below, the objects of the composites are
-given explicitly as the objects of the two K-presheaves at `K`, which `simp` leaves there; the
-`_assoc` forms are written out because `@[reassoc]` would give the middle object as the source or
-target of the map of local homology, which is only definitionally equal to it. -/
+inverse once `localHomologyKPresheafPushforwardIso_hom_app`, which is not a `simp` lemma and so is
+passed to `simp` by name, has rewritten the component of the isomorphism. As for
+`localHomologyKPresheafPullbackIso` below, the objects of the composites are given explicitly as
+the objects of the two K-presheaves at `K`, which `simp` leaves there; the `_assoc` forms are
+written out because `@[reassoc]` would give the middle object as the source or target of the map of
+local homology, which is only definitionally equal to it. -/
 
 /-- The map `Hₖ(X, X ∖ f⁻¹(K)) → Hₖ(Y, Y ∖ K)` induced by `f`, followed by the component at `K`
 of the inverse of `localHomologyKPresheafPushforwardIso`, is the identity. -/
@@ -199,7 +202,8 @@ lemma localHomologyKPresheafPushforwardIso_hom_comp {Z : Type w} [TopologicalSpa
 
 /-- `localHomologyKPresheafPushforwardIso` for the identity is the identity: the identity induces
 the identity on `Hₖ(X, X ∖ K)`. -/
-@[simp]
+-- Not `@[simp]`: `simp only` with this lemma leaves a goal `a = a` whose two sides have types
+-- that agree only after unfolding past reducible transparency, so `simp` cannot close it.
 lemma localHomologyKPresheafPushforwardIso_hom_id (hid : IsHomeomorph (ContinuousMap.id X))
     (k : ℕ) :
     (localHomologyKPresheafPushforwardIso R (ContinuousMap.id X) hid k).hom = 𝟙 _ := by
@@ -227,7 +231,9 @@ def localHomologyKPresheafPullbackIso {j : C(M, N)} (hj : IsOpenEmbedding j) (k 
       exact (localHomologyRestriction_comp_localHomologyMap R j _ _ k).trans
         (localHomologyMap_comp_localHomologyRestriction R j _ _ k).symm).symm
 
-@[simp]
+-- Not `@[simp]`: `simp only` with this lemma leaves a goal `a = a` whose two sides have types
+-- that agree only after unfolding past reducible transparency (the objects of the K-presheaves
+-- at `K` against the local homology groups), so `simp` cannot close it.
 lemma localHomologyKPresheafPullbackIso_inv_app {j : C(M, N)} (hj : IsOpenEmbedding j) (k : ℕ)
     (K : (Compacts (TopCat.of M))ᵒᵖ) :
     (localHomologyKPresheafPullbackIso R hj k).inv.app K =
@@ -244,10 +250,11 @@ lemma localHomologyKPresheafPullbackIso_hom_app {j : C(M, N)} (hj : IsOpenEmbedd
   (rfl)
 
 /-! The four lemmas below let `simp` cancel `localHomologyKPresheafPullbackIso` against its
-inverse after `localHomologyKPresheafPullbackIso_inv_app` has rewritten the inverse. The objects
-of the composites are given explicitly as those `simp` leaves there, the objects of the two
-K-presheaves at `K`, and not as `Hₖ(M, M ∖ K)` and `Hₖ(N, N ∖ j(K))`, which the map of local
-homology has as its source and target and which are only definitionally equal to them. -/
+inverse once `localHomologyKPresheafPullbackIso_inv_app`, which is not a `simp` lemma and so is
+passed to `simp` by name, has rewritten the inverse. The objects of the composites are given
+explicitly as those `simp` leaves there, the objects of the two K-presheaves at `K`, and not as
+`Hₖ(M, M ∖ K)` and `Hₖ(N, N ∖ j(K))`, which the map of local homology has as its source and target
+and which are only definitionally equal to them. -/
 
 /-- The component at `K` of `localHomologyKPresheafPullbackIso`, followed by the map
 `Hₖ(M, M ∖ K) → Hₖ(N, N ∖ j(K))` induced by `j`, is the identity. -/
@@ -569,7 +576,8 @@ lemma orientationKSheafPushforwardIso_hom_comp {P : Type w} [TopologicalSpace P]
     Category.id_comp]
 
 /-- `orientationKSheafPushforwardIso` for the identity is the identity. -/
-@[simp]
+-- Not `@[simp]`: `simp only` with this lemma leaves a goal `a = a` whose two sides have types
+-- that agree only after unfolding past reducible transparency, so `simp` cannot close it.
 lemma orientationKSheafPushforwardIso_hom_id (hid : IsHomeomorph (ContinuousMap.id M)) :
     haveI := ChartedSpace.locallyCompactSpace E M
     (orientationKSheafPushforwardIso V E (ContinuousMap.id M) hid).hom = 𝟙 _ := by
