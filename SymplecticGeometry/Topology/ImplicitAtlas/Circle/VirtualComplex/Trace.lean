@@ -133,9 +133,11 @@ theorem forget_map_obstructionCirclePair_map (B : Finset A) (g : (α : B) → Γ
       (obstructionPair ρ B).map (X := SingleObj.star _) (Y := SingleObj.star _) g :=
   CirclePair.forget_map_trivial_map _
 
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 /-- The element `g` of `Γ_B` acts on the obstruction circle pair by the external direct sum of
 the obstruction representations. -/
-@[simp]
 theorem forget_map_obstructionCirclePair_map_fst_apply (B : Finset A) (g : (α : B) → Γ α)
     (x : (α : B) → E α) :
     TopPair.Hom.fst (CirclePair.forget.map ((obstructionCirclePair ρ B).map
@@ -159,12 +161,16 @@ def obstructionCirclePairForgetIso (B : Finset A) :
   -- sends a pair and a map of pairs to themselves.
   Iso.refl _
 
-@[simp]
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 lemma obstructionCirclePairForgetIso_hom_app (B : Finset A) (Y : SingleObj ((α : B) → Γ α)) :
     (obstructionCirclePairForgetIso ρ B).hom.app Y = 𝟙 _ :=
   (rfl)
 
-@[simp]
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 lemma obstructionCirclePairForgetIso_inv_app (B : Finset A) (Y : SingleObj ((α : B) → Γ α)) :
     (obstructionCirclePairForgetIso ρ B).inv.app Y = 𝟙 _ :=
   (rfl)
@@ -356,12 +362,14 @@ theorem partialVirtualTrace_def (I : Finset A) {J : Finset A} (hJB : J ⊆ B) :
         (𝒮.deformationCirclePairToObstructionCirclePair I hJB) :=
   (rfl)
 
+-- Only the `_assoc` form is `@[simp]`: the morphism types here contain a structure projection
+-- that simp reduces in the goal but not when it indexes a lemma, so this form never matches.
 /-- **The equivariant traces form a cocone over the interval arrows.** For
 `I ⊆ I' ⊆ J' ⊆ J ⊆ B`, the interval arrow `R_IJ ⟶ R_I'J'`, weighted by `|Γ_(J ∖ J')|⁻¹`, at the
 greatest compact set of `X/S¹`, followed by the trace `|Γ_J'|⁻¹ · pr_e*` on `R_I'J'`, is the trace
 `|Γ_J|⁻¹ · pr_e*` on `R_IJ`: the comparisons of deformation circle pairs preserve the obstruction
 coordinate, and `|Γ_J'| · |Γ_(J ∖ J')| = |Γ_J|`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem partialVirtualComplexArrow_app_comp_partialVirtualTrace {I I' J J' : Finset A}
     (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B) :
     (𝒮.partialVirtualComplexArrow hJB k hΓ hII' hI'J' hJ'J).app (op ⊤) ≫
@@ -385,6 +393,8 @@ theorem partialVirtualComplexArrow_app_comp_partialVirtualTrace {I I' J J' : Fin
   rw [partialVirtualComplexArrow_def, NatTrans.app_smul, Linear.smul_comp, h₁,
     partialVirtualTrace_def, ← hw]
   exact smul_smul _ _ _
+
+attribute [simp] partialVirtualComplexArrow_app_comp_partialVirtualTrace_assoc
 
 /-- **The equivariant and ordinary partial traces commute with the comparison.** For `I` and
 `J ⊆ B`, the equivariant trace on `R_IJ` of the greatest compact set of `X/S¹`, followed by the
@@ -468,10 +478,12 @@ theorem globalTrace_def :
         fun _ _ _ ↦ 𝒮.partialVirtualComplexArrow_app_comp_partialVirtualTrace k hΓ _ _ _ _ :=
   (rfl)
 
+-- Only the `_assoc` form is `@[simp]`: the morphism types here contain a structure projection
+-- that simp reduces in the goal but not when it indexes a lemma, so this form never matches.
 variable (B) in
 /-- **The equivariant global trace on the top partial complex.** On the summand `R_BB` of the
 one-vertex flag `(B)`, the equivariant global trace is the trace `|Γ_B|⁻¹ · pr_e*` of `R_BB`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem virtualComplexTopι_app_globalTrace :
     (𝒮.virtualComplexTopι B k hΓ).app (op ⊤) ≫ 𝒮.globalTrace B k hΓ =
       𝒮.partialVirtualTrace k hΓ B (subset_refl B) := by
@@ -479,6 +491,8 @@ theorem virtualComplexTopι_app_globalTrace :
   -- The vertex lemma gives the trace at the one-point interval `[⊤, ⊤]`, whose ends are `B` by
   -- definition of `⊤` in `Set.Iic B`, so `exact` matches it with the trace of `R_BB`.
   exact TopCat.KPresheaf.intervalDiagramTotalVertexι_app_intervalDiagramTotalDesc _ _ ⊤ _ _ _
+
+attribute [simp] virtualComplexTopι_app_globalTrace_assoc
 
 variable (B) in
 /-- **The equivariant and ordinary global traces commute with the comparison** (Pardon,
