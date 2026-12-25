@@ -50,8 +50,8 @@ well, since that copy of Tau Ceti's file does not expose the body of `Diffeomorp
 * `Diffeomorph.coe_dilation`: the matrix of `Diffeomorph.dilation c` is `diag(c, 1)`.
 * `Diffeomorph.dilation_smul_zero`, `Diffeomorph.dilation_smul_invChart_symm`: the matrix
   `diag(c, 1)` fixes `0`, and reads as `w ↦ c⁻¹ * w` in the chart at `∞`.
-* `OnePoint.dilationFixingZeroInfty_mk0_apply`: the dilation by `c` acts as the matrix
-  `diag(c, 1)`.
+* `OnePoint.dilationFixingZeroInfty_apply`: the dilation by a unit `a` acts as the matrix
+  `diag(a, 1)`.
 
 ## References
 
@@ -152,16 +152,15 @@ theorem dilationFixingZeroInfty_symm_apply_coe (a : 𝕜ˣ) (z : 𝕜) :
       ((a⁻¹ * z : 𝕜) : OnePoint 𝕜) := by
   rw [← Diffeomorph.inv_apply, ← Subgroup.coe_inv, ← map_inv, dilationFixingZeroInfty_apply_coe]
 
-/-- **The dilation by `c` is the matrix `diag(c, 1)`**: the diffeomorphism
-`dilationFixingZeroInfty` of the unit `Units.mk0 c hc` acts on the projective line as the matrix
-`Diffeomorph.dilation ⟨c, hc⟩`. -/
-theorem dilationFixingZeroInfty_mk0_apply {c : 𝕜} (hc : c ≠ 0) (x : OnePoint 𝕜) :
-    (dilationFixingZeroInfty 𝕜 n (Units.mk0 c hc) :
-        OnePoint 𝕜 ≃ₘ^n⟮𝓘(𝕜), 𝓘(𝕜)⟯ OnePoint 𝕜) x = Diffeomorph.dilation ⟨c, hc⟩ • x := by
+/-- **The dilation by `a` is the matrix `diag(a, 1)`**: the diffeomorphism
+`dilationFixingZeroInfty` of a unit `a` acts on the projective line as the matrix
+`Diffeomorph.dilation ⟨a, a.ne_zero⟩`. -/
+theorem dilationFixingZeroInfty_apply (a : 𝕜ˣ) (x : OnePoint 𝕜) :
+    (dilationFixingZeroInfty 𝕜 n a : OnePoint 𝕜 ≃ₘ^n⟮𝓘(𝕜), 𝓘(𝕜)⟯ OnePoint 𝕜) x =
+      Diffeomorph.dilation ⟨(a : 𝕜), a.ne_zero⟩ • x := by
   induction x using OnePoint.rec with
   | infty => simp
-  | coe z =>
-    rw [dilationFixingZeroInfty_apply_coe, Diffeomorph.dilation_smul_coe, Units.val_mk0]
+  | coe z => rw [dilationFixingZeroInfty_apply_coe, Diffeomorph.dilation_smul_coe]
 
 /-- Distinct units give distinct dilations, since the dilation by `a` sends `1` to `a`. -/
 theorem dilationFixingZeroInfty_injective :
