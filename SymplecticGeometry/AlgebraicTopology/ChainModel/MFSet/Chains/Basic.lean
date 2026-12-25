@@ -135,9 +135,16 @@ built in the same way, with modules `ModuleCat.of R (R ⊗[ℤ] Y.intChains X n)
 differential `SymplecticGeometry.MFSet.chainsD`, and not as the image of the complex over `ℤ`
 under Mathlib's `ModuleCat.extendScalars (algebraMap ℤ R)`: the tensor product of that functor
 is taken over another `ℤ`-module structure on `R`, so its modules are `R ⊗[ℤ]` the chains only up
-to an isomorphism. For both complexes, `simp` does not use a lemma whose left side involves a
-linear map into or out of their modules, such as `SymplecticGeometry.MFSet.chainsLof R g x`,
-although `rw` does; lemmas whose types are only fixed by unification, such as `map_add`, apply.
+to an isomorphism.
+
+Before `simp` looks for a lemma on an application `φ.hom x` of a morphism `φ` of these modules,
+it reduces the module `↑(ModuleCat.of R M)` in the type of `φ.hom` to `M`, so it does not find a
+lemma stated on `φ.hom x` with that type unreduced. The lemmas on elements are therefore stated
+on linear maps between the modules `R ⊗[ℤ] Y.intChains X n`: the codomain of
+`SymplecticGeometry.MFSet.chainsLof` is that module, the maps of complexes are given by `simp`
+lemmas as `ModuleCat.ofHom` of a base change (`SymplecticGeometry.MFSet.chainsMap_f`), and the
+lemmas on their elements are stated on those base changes
+(`SymplecticGeometry.MFSet.baseChange_intChainsMap_chainsLof`).
 
 ## References
 
@@ -863,7 +870,7 @@ variable (R) in
 base change to `R` of `SymplecticGeometry.MFSet.intChainsLof`, an `R`-linear map from
 `R ⊗[ℤ]` the orientation module of the greatest stratum of the cell of `g`. -/
 def chainsLof {n : ℕ} (g : Y.Generator X n) :
-    R ⊗[ℤ] (Y.cell g.idx).orientation ⊤ →ₗ[R] (Y.chains X R).X n :=
+    R ⊗[ℤ] (Y.cell g.idx).orientation ⊤ →ₗ[R] R ⊗[ℤ] Y.intChains X n :=
   (Y.intChainsLof g).baseChange R
 
 variable (R) in

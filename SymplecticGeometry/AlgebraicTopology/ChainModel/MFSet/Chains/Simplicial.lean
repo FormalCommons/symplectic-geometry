@@ -354,7 +354,7 @@ but cannot rewrite the generator itself, on whose index the argument depends. -/
 theorem chainsLof_postcomp_simplicialGenerator {Y : TopCat.{u}} (f : X ⟶ Y)
     (σ : (TopCat.toSSet.obj X) _⦋n⦌) (r : R) :
     @DFunLike.coe (R ⊗[ℤ] (simplicial.cell (simplicialGenerator σ).idx).orientation ⊤ →ₗ[R]
-          (simplicial.chains Y R).X n)
+          R ⊗[ℤ] simplicial.intChains Y n)
         (R ⊗[ℤ] (simplicial.cell (simplicialGenerator σ).idx).orientation ⊤) _ _
         (chainsLof R ((simplicialGenerator σ).postcomp f.hom))
         (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) =
@@ -451,11 +451,16 @@ def simplicialChainsToSingular (n : ℕ) :
 
 /-- The map from the chains of the standard simplicial MF-set to the singular chains sends
 `r ⊗ k • e` in the summand of a generator `g`, where `e` is the standard generator, to `k` times
-the singular simplex of `g` with coefficient `r`. -/
+the singular simplex of `g` with coefficient `r`.
+
+The coercion of the linear map is written out with the domain `R ⊗[ℤ]` the chains over `ℤ`:
+`simp` reduces the domain `(simplicial.chains X R).X n` of the morphism to it before it looks
+for lemmas, and does not find one stated over the unreduced domain. -/
 @[simp]
 theorem simplicialChainsToSingular_chainsLof_tmul (g : simplicial.{u}.Generator X n) (r : R)
     (z : (simplicial.cell g.idx).orientation ⊤) :
-    (simplicialChainsToSingular X R n).hom (chainsLof R g (r ⊗ₜ z)) =
+    @DFunLike.coe (R ⊗[ℤ] simplicial.intChains X n →ₗ[R] ((singularChains R).obj X).X n) _ _ _
+        (simplicialChainsToSingular X R n).hom (chainsLof R g (r ⊗ₜ z)) =
       ((PLCell.stdSimplexOrientationEquiv
           (⊤ : (PLCell.simplex.{u} g.idx.down).Idx)).symm z : ℤ) •
         simplexChain (simplicialGeneratorEquiv X n g) r := by
@@ -472,10 +477,14 @@ def singularToSimplicialChains (n : ℕ) :
 
 /-- The map from the singular chains to the chains of the standard simplicial MF-set sends a
 singular simplex with coefficient `r` to `r` times the standard generator in the summand of its
-generator. -/
+generator.
+
+The coercion of the linear map is written out with the codomain `R ⊗[ℤ]` the chains over `ℤ`,
+for the reason given at `SymplecticGeometry.MFSet.simplicialChainsToSingular_chainsLof_tmul`. -/
 @[simp]
 theorem singularToSimplicialChains_simplexChain (σ : (TopCat.toSSet.obj X) _⦋n⦌) (r : R) :
-    (singularToSimplicialChains X R n).hom (simplexChain σ r) =
+    @DFunLike.coe (((singularChains R).obj X).X n →ₗ[R] R ⊗[ℤ] simplicial.intChains X n) _ _ _
+        (singularToSimplicialChains X R n).hom (simplexChain σ r) =
       chainsLof R (simplicialGenerator σ) (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) :=
   (chainsDesc_simplexChain (V := (simplicial.{u}.chains X R).X n) _ σ r).trans (by
     rw [← map_smul, TensorProduct.smul_tmul', smul_eq_mul, mul_one])
@@ -491,16 +500,8 @@ def simplicialChainsXIso (n : ℕ) :
   inv := singularToSimplicialChains X R n
   hom_inv_id := chains_hom_ext fun g => TensorProduct.AlgebraTensorModule.ext fun r z => by
     obtain ⟨k, rfl⟩ := PLCell.exists_zsmul_stdSimplexOrientation_eq z
-    -- `simp` does not use the lemmas on the summands of the chains of `simplicial` here (see the
-    -- implementation notes of `Chains/Basic.lean`), so they are rewritten with first.
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, ModuleCat.hom_comp, LinearMap.comp_apply,
-      simplicialChainsToSingular_chainsLof_tmul, map_zsmul, singularToSimplicialChains_simplexChain,
-      chainsLof_simplicialGenerator_simplicialGeneratorEquiv]
     simp [TensorProduct.tmul_smul]
-  inv_hom_id := ModuleCat.hom_ext (singularChains_linearMap_ext fun σ => by
-    rw [ModuleCat.hom_comp, LinearMap.comp_apply, singularToSimplicialChains_simplexChain,
-      simplicialChainsToSingular_chainsLof_tmul]
-    simp)
+  inv_hom_id := ModuleCat.hom_ext (singularChains_linearMap_ext fun σ => by simp)
 
 attribute [local instance] PLCell.fintypeCodimOne in
 /-- The map from the singular chains to the chains of the standard simplicial MF-set commutes
@@ -572,13 +573,8 @@ theorem singularChains_map_comp_simplicialChainsIso_inv {Y : TopCat.{u}} (f : X 
   refine ModuleCat.hom_ext (singularChains_linearMap_ext fun σ => ?_)
   -- `singularChainComplexFunctor_obj_map` would unfold the map of singular chains before
   -- `singularChains_map_f_simplexChain` applies.
-  -- `simp` does not use the lemmas on the summands of the chains of `simplicial` here (see the
-  -- implementation notes of `Chains/Basic.lean`), so they are rewritten with.
-  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ModuleCat.hom_comp, ModuleCat.hom_comp,
-    LinearMap.comp_apply, LinearMap.comp_apply, simplicialChainsIso_inv_f,
-    simplicialChainsIso_inv_f, singularToSimplicialChains_simplexChain,
-    chainsMap_f_chainsLof_apply, chainsLof_postcomp_simplicialGenerator]
-  rw [singularChains_map_f_simplexChain, singularToSimplicialChains_simplexChain]
+  simp [-singularChainComplexFunctor_obj_map, singularChains_map_f_simplexChain,
+    singularToSimplicialChains_simplexChain]
 
 /-- **The isomorphism of the chains of the standard simplicial MF-set with the singular chains is
 natural in the space**, for the maps of chains `SymplecticGeometry.MFSet.chainsMap`. -/

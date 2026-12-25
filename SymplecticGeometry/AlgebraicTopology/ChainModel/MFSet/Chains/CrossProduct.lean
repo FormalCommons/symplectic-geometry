@@ -688,7 +688,6 @@ theorem ιTensorObj_chainsProd_f (p q n : ℕ) (h : p + q = n) :
 /-- The cross product of complexes over `R` sends the element `[g, r ⊗ z] ⊗ [g', s ⊗ w]` of the
 summand of degrees `(p, q)` of the tensor product to the product of generators `g.prod g'`, read
 in degree `n`, at `r * s` times the product orientation of `z` and `w`. -/
-@[simp]
 theorem chainsProd_f_ιTensorObj_chainsLof_tmul {p q n : ℕ} (h : p + q = n)
     (g : Y.Generator X p) (g' : Y'.Generator X' q) (r s : R) (z : (Y.cell g.idx).orientation ⊤)
     (w : (Y'.cell g'.idx).orientation ⊤) :

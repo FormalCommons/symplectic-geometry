@@ -37,7 +37,7 @@ taking faces, so it induces a map of complexes. Over `R` this gives the functor
 * `SymplecticGeometry.MFSet.chainsMap_f_chainsLof`, `SymplecticGeometry.MFSet.chainsMap_id`,
   `SymplecticGeometry.MFSet.chainsMap_comp`: the map of chains over `R` sends the summand of a
   generator to that of its image, and is functorial; on elements, see
-  `SymplecticGeometry.MFSet.chainsMap_f_chainsLof_apply`.
+  `SymplecticGeometry.MFSet.baseChange_intChainsMap_chainsLof`.
 * `SymplecticGeometry.MFSet.chainsMap_comp_chainsMap_eq_id`: the maps of chains over `R` induced
   by a continuous map and by a left inverse of it compose to the identity. Its cases for a
   homeomorphism, `SymplecticGeometry.MFSet.chainsMap_homeomorph_hom_inv_id` and
@@ -249,6 +249,7 @@ theorem chainsMap_def (f : C(X, X')) :
 variable (R) in
 /-- The map of chains over `R` induced by `f`, in degree `n`, is the base change of
 `SymplecticGeometry.MFSet.intChainsMap`. -/
+@[simp]
 theorem chainsMap_f (f : C(X, X')) (n : ℕ) :
     (chainsMap (Y := Y) R f).f n = ModuleCat.ofHom ((Y.intChainsMap f n).baseChange R) :=
   (rfl)
@@ -269,13 +270,14 @@ theorem chainsMap_f_chainsLof (f : C(X, X')) {n : ℕ} (g : Y.Generator X n) :
     LinearMap.baseChange_tmul, intChainsMap_intChainsLof]
 
 variable (R) in
-/-- The map of chains over `R` induced by a continuous map `f` sends an element of the summand of
-a generator `g` to the same element of the summand of its image under `f`. -/
+/-- The base change of the map of chains over `ℤ` induced by a continuous map `f`, which is the
+map of chains over `R` (`SymplecticGeometry.MFSet.chainsMap_f`), sends an element of the summand
+of a generator `g` to the same element of the summand of its image under `f`. -/
 @[simp]
-theorem chainsMap_f_chainsLof_apply (f : C(X, X')) {n : ℕ} (g : Y.Generator X n)
+theorem baseChange_intChainsMap_chainsLof (f : C(X, X')) {n : ℕ} (g : Y.Generator X n)
     (x : R ⊗[ℤ] (Y.cell g.idx).orientation ⊤) :
-    ((chainsMap R f).f n).hom (chainsLof R g x) = chainsLof R (g.postcomp f) x :=
-  LinearMap.congr_fun (chainsMap_f_chainsLof R f g) x
+    (Y.intChainsMap f n).baseChange R (chainsLof R g x) = chainsLof R (g.postcomp f) x := by
+  rw [← chainsMap_f_apply, ← LinearMap.comp_apply, chainsMap_f_chainsLof]
 
 variable (R) in
 /-- The map of chains over `R` induced by the identity is the identity. -/
@@ -344,7 +346,7 @@ which sends the summand of each generator identically to the summand of its imag
 
 It is reducible so that `(chainsFunctor Y R).obj X` is seen as `Y.chains X R` in the implicit
 arguments left by `chainsFunctor_map`, where the lemmas about `SymplecticGeometry.MFSet.chainsMap`,
-such as `SymplecticGeometry.MFSet.chainsMap_f_chainsLof_apply`, then apply. -/
+such as `SymplecticGeometry.MFSet.chainsMap_f`, then apply. -/
 @[expose, reducible, simps]
 def chainsFunctor : TopCat.{v} ⥤ ChainComplex (ModuleCat.{max u v w} R) ℕ where
   obj X := Y.chains X R

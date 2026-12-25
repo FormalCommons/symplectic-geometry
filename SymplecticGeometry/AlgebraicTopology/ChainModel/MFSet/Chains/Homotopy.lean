@@ -183,6 +183,7 @@ def chainsPrismHomotopy :
 variable (X R) in
 /-- The prism homotopy over `R` is, in each pair of degrees, the base change of the prism
 homotopy over `ℤ`. -/
+@[simp]
 theorem chainsPrismHomotopy_hom (i j : ℕ) :
     (chainsPrismHomotopy.{u} X R).hom i j =
       ModuleCat.ofHom (((intChainComplexPrismHomotopy X).hom i j).hom.baseChange R) :=
@@ -221,7 +222,6 @@ variable (R) in
 /-- The prism homotopy over `R` sends an element `x` of the summand of a generator `g` of degree
 `n` to `(-1) ^ n` times the summand of the prism of `g`, applied to the base change of the map
 `z ↦ z × [0, 1]` of orientations at `x`. -/
-@[simp]
 theorem chainsPrismHomotopy_hom_chainsLof_apply {n : ℕ} (g : simplicial.{u}.Generator X n)
     (x : R ⊗[ℤ] (simplicial.{u}.cell g.idx).orientation ⊤) :
     ((chainsPrismHomotopy X R).hom n (n + 1)).hom (chainsLof R g x) =
