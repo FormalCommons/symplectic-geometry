@@ -4012,6 +4012,43 @@ Palais1960.
   arXiv:1309.2370 (its TeX source).
 - **Issue:** #18674.
 
+### Signs of the boundary maps of the virtual orientation sheaf on the charts
+
+- **Kind:** `difference`.
+- **Where:** `2JTFD` *Virtual orientation sheaf*, statement `TRYF2@1`, and
+  `C5TRZ` *Calculation of virtual cohomology*, statement `NHFBJ@1`, its
+  third point (the sequences of the pair $(X,\partial X)$); [Pardon2016],
+  Definition A.6.2, Remark 4.4.1 and Proposition 4.4.2.
+- **Difference:** Pardon gives orientation lines the parity of their
+  dimension and uses the Koszul rule (his sign convention in Appendix
+  A.1). In Remark 4.4.1 he says that the map $\mathfrak o_X\to i_*\mathfrak
+  o_{\partial X}$ is odd, or even with values in $i_*\mathfrak o_{\partial
+  X}\otimes\mathfrak o_{\mathbb R}$; on the chart at $I$ it is the
+  connecting map of $(X_I^{\rm reg},\partial X_I^{\rm reg})$ applied to the
+  first factor of $\mathfrak o_{X_I^{\rm reg}}\otimes\mathfrak
+  o_{E_I}^\vee$, and the graded comparisons of the charts commute with it.
+  The library's lines are ungraded, and its comparisons
+  (`chartOrientationSheafRestrictIso`) have no sign that depends on $\dim
+  X_I^{\rm reg}$, so they are the same for $\mathfrak o_X$ and for
+  $\mathfrak o_{\partial X}$. With them the unsigned chart maps at
+  $I\subseteq J$ differ by $(-1)^{\dim E_{J\setminus I}}$, as a comment
+  on #21026 showed. The design (`design/virtual-fundamental-class.md`, *The
+  boundary map of the virtual orientation sheaf*) therefore takes
+  $(-1)^{\dim E_I}$ times the connecting map on the chart at $I$
+  (`chartOrientationSheafBoundaryMap`), and glues these to
+  `virtualOrientationSheafBoundaryMap`. To translate: on the chart at
+  $I$, the library's boundary map is $(-1)^{\dim E_I}$ times Pardon's, with
+  his line $\mathfrak o_{\mathbb R}$ dropped; for $I=\varnothing$, as for a
+  manifold with boundary, the two agree. The identification of the long
+  exact sequences in `NHFBJ@1` holds up to the sign, depending only on
+  $d$, $\dim E_B$ and the convention of the cone, that
+  `absoluteVirtualCohomologyIso_naturality_boundary` states.
+- **Compared with:** [Pardon2016], arXiv:1309.2370v6, the TeX source of the
+  e-print: Definition A.6.2, Remark 4.4.1, Lemma 4.3.2 and the sign
+  convention of Appendix A.1; and the comment on #21026 for
+  the sign of the unsigned chart maps.
+- **Issue:** #26865.
+
 ### Small transverse divisors only for maps from curves
 
 - **Kind:** `difference`.
