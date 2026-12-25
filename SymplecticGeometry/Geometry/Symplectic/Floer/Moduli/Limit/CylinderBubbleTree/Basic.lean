@@ -134,8 +134,8 @@ theorem exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall
   obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ := exists_contDiffOn_forall_exists_eq_orderPolytope n
   replace hφ : ContDiffOn ℝ 2 (fun r ↦ (φ r : Fin n → ℝ)) U := hφ.of_le (by simp)
   choose r hrC hr' hKt using fun k ↦ (x k).exists_mem_cylinderKt_eq hφC (i k) (c k)
-  obtain ⟨S, c', B, -, hS, hF⟩ :=
-    σ.exists_pos_subset_ball_isUniformFloerData_cylinderJ_cylinderKt_closedBall hU hCU hφ he Z
+  obtain ⟨S, hS⟩ := Z.finite_toSet.isBounded.subset_ball 0
+  obtain ⟨c', B, hF⟩ := σ.exists_isUniformFloerData_cylinderJ_cylinderKt_closedBall hU hCU hφ he S
   exact ⟨C, φ, r, S, c', B, _, hC, hrC, hr', hKt, hS, hF⟩
 
 omit [I.Boundaryless] [CompactSpace M] in

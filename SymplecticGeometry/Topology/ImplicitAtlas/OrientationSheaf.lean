@@ -172,6 +172,12 @@ theorem coe_regLocusAct_apply (I : Finset A) (g : (α : I) → Γ α) (x : 𝒜.
     (𝒜.regLocusAct I g x : T I) = act I g x := by
   rw [regLocusAct_def, coe_restrictAct_apply]
 
+/-- A point of `X_I^reg` is fixed by `g ∈ Γ_I` acting on `X_I^reg` if and only if it is fixed
+by `g` acting on `X_I`. -/
+theorem regLocusAct_apply_eq_self_iff {I : Finset A} {g : (α : I) → Γ α} {x : 𝒜.regLocus I} :
+    𝒜.regLocusAct I g x = x ↔ act I g x = x := by
+  rw [Subtype.ext_iff, coe_regLocusAct_apply]
+
 /-- The regular zero set `Z_I = {x ∈ X_I^reg | s_I(x) = 0}`, as a subset of the regular locus:
 the points of `X_I^reg` in the zero set `Z_∅I` of all the Kuranishi maps `s_α`, `α ∈ I`. -/
 def regZeroSet (I : Finset A) : Set (𝒜.regLocus I) :=
@@ -491,7 +497,7 @@ def regLocusStalkMap {I : Finset A} (x : 𝒜.regLocus I) (g : (α : I) → Γ �
   letI := 𝒜.regLocusChartedSpace I
   orientationSheafStalkEndOfIsHomeomorph k (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
     (𝒜.regLocusAct I g).toContinuousMap (Homeomorph.isHomeomorph _) x
-    (Subtype.ext ((𝒜.coe_regLocusAct_apply I g x).trans hg))
+    (𝒜.regLocusAct_apply_eq_self_iff.2 hg)
 
 theorem regLocusStalkMap_def {I : Finset A} (x : 𝒜.regLocus I) (g : (α : I) → Γ α)
     (hg : act I g x = x) :
@@ -499,7 +505,7 @@ theorem regLocusStalkMap_def {I : Finset A} (x : 𝒜.regLocus I) (g : (α : I) 
       letI := 𝒜.regLocusChartedSpace I
       orientationSheafStalkEndOfIsHomeomorph k (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
         (𝒜.regLocusAct I g).toContinuousMap (Homeomorph.isHomeomorph _) x
-        (Subtype.ext ((𝒜.coe_regLocusAct_apply I g x).trans hg)) :=
+        (𝒜.regLocusAct_apply_eq_self_iff.2 hg) :=
   (rfl)
 
 /-- For `g ∈ Γ_I` fixing a point `x` of `X_I^reg` (`hg : regLocusAct I g x = x`), the action of
@@ -510,7 +516,7 @@ theorem stalkAction_regLocusOrientationSheafEquivariantStructure {I : Finset A}
     {x : 𝒜.regLocus I} {g : (α : I) → Γ α} (hg : 𝒜.regLocusAct I g x = x) :
     (𝒜.regLocusOrientationSheafEquivariantStructure k I).stalkAction hg =
       𝒜.regLocusStalkMap k x g
-        ((𝒜.coe_regLocusAct_apply I g x).symm.trans (congrArg Subtype.val hg)) := by
+        (𝒜.regLocusAct_apply_eq_self_iff.1 hg) := by
   rw [regLocusOrientationSheafEquivariantStructure_def, regLocusStalkMap_def]
   let := 𝒜.regLocusChartedSpace I
   exact stalkAction_orientationSheafEquivariantStructure k _ _ _
@@ -521,7 +527,7 @@ identity. -/
 theorem regLocusStalkMap_one {I : Finset A} (x : 𝒜.regLocus I) (h1 : act I 1 x = x) :
     𝒜.regLocusStalkMap k x 1 h1 = 𝟙 _ := by
   rw [← 𝒜.stalkAction_regLocusOrientationSheafEquivariantStructure k
-    (Subtype.ext ((𝒜.coe_regLocusAct_apply I 1 x).trans h1))]
+    (𝒜.regLocusAct_apply_eq_self_iff.2 h1)]
   exact EquivariantStructure.stalkAction_one _ _
 
 /-- If `g` and `h` fix `x`, the stalk map of `g * h` at `x` is that of `h` followed by that
@@ -531,11 +537,12 @@ theorem regLocusStalkMap_mul {I : Finset A} (x : 𝒜.regLocus I) (g h : (α : I
     (hg : act I g x = x) (hh : act I h x = x) (hgh : act I (g * h) x = x) :
     𝒜.regLocusStalkMap k x (g * h) hgh =
       𝒜.regLocusStalkMap k x h hh ≫ 𝒜.regLocusStalkMap k x g hg := by
-  have fix (g' : (α : I) → Γ α) (hg' : act I g' x = x) : 𝒜.regLocusAct I g' x = x :=
-    Subtype.ext ((𝒜.coe_regLocusAct_apply I g' x).trans hg')
-  rw [← 𝒜.stalkAction_regLocusOrientationSheafEquivariantStructure k (fix _ hgh),
-    ← 𝒜.stalkAction_regLocusOrientationSheafEquivariantStructure k (fix _ hh),
-    ← 𝒜.stalkAction_regLocusOrientationSheafEquivariantStructure k (fix _ hg)]
+  rw [← 𝒜.stalkAction_regLocusOrientationSheafEquivariantStructure k
+      (𝒜.regLocusAct_apply_eq_self_iff.2 hgh),
+    ← 𝒜.stalkAction_regLocusOrientationSheafEquivariantStructure k
+      (𝒜.regLocusAct_apply_eq_self_iff.2 hh),
+    ← 𝒜.stalkAction_regLocusOrientationSheafEquivariantStructure k
+      (𝒜.regLocusAct_apply_eq_self_iff.2 hg)]
   exact EquivariantStructure.stalkAction_mul _ _ _ _
 
 end TauCeti.ImplicitAtlasWithBoundary

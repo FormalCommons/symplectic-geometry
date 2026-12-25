@@ -8,12 +8,12 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformData
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
+import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
-import TauCeti.Analysis.Complex.EquivRealProd
 
 /-!
 # The Floer data of the sphere components over the simplex
@@ -167,8 +167,8 @@ theorem exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedB
     exists_isCompact_forall_exists_tendsto_subseq_orderPolytope n
   obtain ⟨c, B, hF⟩ := σ.exists_isUniformFloerData_J_comp_closedBall hU hCU (hφ.of_le (by simp))
     he R
-  exact ⟨C, φ, c, B, _, hC, hφC, hF, fun y hy ↦
-    setOf_norm_equivRealProdCLM_symm_le_subset_closedBall R (mem_ball_zero_iff.1 hy).le⟩
+  exact ⟨C, φ, c, B, _, hC, hφC, hF,
+    Complex.preimage_equivRealProdCLM_symm_ball_subset_closedBall R⟩
 
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
 /-- **The readings of the spheres solve the Floer equation for the data of the simplex.** Let
