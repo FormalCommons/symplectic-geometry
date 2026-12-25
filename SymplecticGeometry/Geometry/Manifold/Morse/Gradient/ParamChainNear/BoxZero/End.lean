@@ -20,7 +20,7 @@ Let `P` be the chart through `n + 1` boxes of the induction along a broken traje
 trajectory, `u₀` the broken trajectory from `p` to `q` that it records, with `p ≠ D.c 1`, and let
 the entrance point `e` of `P (0, s, v₀)` into box `0` be `(D.B 0).read (y₀, 0)`. This file treats
 the case `q = D.c 1`, which
-`BoxChainData.IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory`
+`IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_start_ne_c`
 leaves out: the broken trajectory ends at the critical point of box `0` (and then the tower has
 one box, since the critical values of its boxes decrease strictly), so the exit point `o` of
 `P (0, s, v₀)` lies on or below the level of `q`.
@@ -101,8 +101,8 @@ has a chain `c` through box `0` in `D'.paramChains Γ (Icc 0 a) 1` with box para
 entrance point is read in `S₀ ∩ N`, whose exit point lies in `V`, and which runs along the orbits
 of `u` against the piece of box `0` of `P (0, s, v₀)` (`BoxChainData.RunsAlongBrokenTrajectory`).
 This is the conclusion of
-`BoxChainData.IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory` in
-the case that it leaves out. -/
+`IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_start_ne_c`
+in the case that it leaves out. -/
 theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_end_eq_c
     (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)

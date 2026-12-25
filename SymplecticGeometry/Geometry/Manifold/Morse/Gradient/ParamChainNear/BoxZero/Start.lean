@@ -19,7 +19,7 @@ Let `P` be the chart through `n + 1` boxes of the induction along a broken traje
 (`SymplecticGeometry.BoxChainData.IsGluingTower`), `P (0, s, v₀)` the chain broken along that
 trajectory, and `u₀` the broken trajectory from `p` to `q` that it records. This file treats the
 case `p = D.c 1`, which
-`BoxChainData.IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory`
+`IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_start_ne_c`
 leaves out: the broken trajectory starts at the critical point of box `0`. The case
 `q = D.c 1`, where it ends there, is in `BoxZero/End.lean`.
 

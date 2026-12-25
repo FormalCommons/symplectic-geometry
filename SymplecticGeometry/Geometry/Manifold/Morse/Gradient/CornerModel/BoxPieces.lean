@@ -116,6 +116,21 @@ theorem boxPieces_updateBox_self (j : ℕ) (T : ℝ) (γ' : (D.B j).unstable →
   · rw [boxPieces_of_pos _ hτ, D.boxPieces_of_pos hτ, segmentPieces_updateBox_self]
   · rw [boxPieces_of_nonpos _ hτ, D.boxPieces_of_nonpos hτ, r_updateBox_self]
 
+/-- The pieces of box `j` with a parameter read the entrance radius and the radius only at box
+`j`: data that agree there give the same pieces. -/
+theorem boxPieces_congr {j : ℕ} {ρ₀ r T ρ₀' r' T' : ℕ → ℝ} (hρ₀ : ρ₀ j = ρ₀' j) (hr : r j = r' j)
+    (γ' : (D.B j).unstable → (D.B j).stable) (X : Set ((D.B j).stable × (D.B j).unstable))
+    (τ : ℝ) :
+    ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).boxPieces j γ' X τ =
+      ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).boxPieces j γ' X τ := by
+  rcases lt_or_ge 0 τ with hτ | hτ
+  · rw [boxPieces_of_pos _ hτ, boxPieces_of_pos _ hτ, segmentPieces_def, segmentPieces_def]
+    dsimp only
+    rw [hρ₀, hr]
+  · rw [boxPieces_of_nonpos _ hτ, boxPieces_of_nonpos _ hτ]
+    dsimp only
+    rw [hr]
+
 /-- The pieces of a box with a parameter are monotone in the set of exits. -/
 theorem boxPieces_mono {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable}
     {X Y : Set ((D.B j).stable × (D.B j).unstable)} (hXY : X ⊆ Y) (τ : ℝ) :

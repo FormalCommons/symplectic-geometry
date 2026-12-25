@@ -33,9 +33,18 @@ A sum `x + y` or a scalar multiple `b • x` of elements of `B ⊗[A] M`, writte
 `ModuleCat.baseChange_obj_add_tensorProduct` and their analogues for scalar multiplication write
 such sums and scalar multiples in `B ⊗[A] M`, and `ModuleCat.baseChange_obj_map_add` and
 `ModuleCat.baseChange_obj_map_smul` are `map_add` and `map_smul` for them, for every morphism out
-of `(baseChange A B).obj M`. With them, `simp` evaluates `(baseChange A B).map f` on binary sums
-`x + y` and on scalar multiples `b • x` by `b : B` of pure tensors. They do not cover negation,
-subtraction, finite sums or scalar multiples by elements of `A`.
+of `(baseChange A B).obj M`. The lemmas `ModuleCat.baseChange_obj_map_neg`,
+`ModuleCat.baseChange_obj_map_sub`, `ModuleCat.baseChange_obj_map_sum` and
+`ModuleCat.baseChange_obj_map_smul_eq_algebraMap_smul` do the same for negation, subtraction,
+finite sums and scalar multiples by `a : A`, with lemmas like the two above that write the terms
+in `B ⊗[A] M`; a morphism sends `a • x` to `algebraMap A B a • φ x`, since a `B`-module need not
+have an action of `A`. Where `simp` cancels such a combination to the `0` of `B ⊗[A] M`,
+`ModuleCat.baseChange_obj_map_zero` is `map_zero` for it. With them, `simp` evaluates
+`(baseChange A B).map f` on these combinations of pure tensors.
+
+Rewriting along an equivalence between `(baseChange A B).obj M` and `B ⊗[A] M` would not replace
+these lemmas: the terms that Lean elaborates mix the operations of `B ⊗[A] M` with the carrier
+as type, and a lemma for each operation is what lets `simp` match them.
 
 Mathlib's `ModuleCat.extendScalars` along `algebraMap A B` gives the same modules up to Tau Ceti's
 isomorphism `ModuleCat.extendScalarsAlgebraMapIso`, but its tensor product is taken over the
@@ -48,7 +57,9 @@ of the inverses of `ModuleCat.extendScalarsAlgebraMapIso`, and
 `ModuleCat.baseChangeRestrictScalarsAdj` is the adjunction between base change and restriction of
 scalars that it carries over from Mathlib's `ModuleCat.extendRestrictScalarsAdj`. Lemmas give the
 values of both on elements, as Mathlib does for its adjunction, and base change is an instance of
-`Functor.IsLeftAdjoint`.
+`Functor.IsLeftAdjoint`. The value of the counit on `b ⊗ n` is given twice, for `n` typed in `N`
+and in its restriction of scalars, so that `simp` also evaluates the counit on sums of pure
+tensors.
 -/
 
 public section
@@ -194,6 +205,103 @@ theorem baseChange_obj_map_smul {M : ModuleCat.{v} A} {N : ModuleCat.{max v w} B
     φ (b • x) = b • φ x :=
   map_smul φ.hom b x
 
+/-- The negation in the carrier of `(baseChange A B).obj M` of an element `x` of `B ⊗[A] M` is its
+negation in `B ⊗[A] M`. This is the analogue of `ModuleCat.baseChange_obj_add_tensorProduct` for
+negation. -/
+@[simp]
+theorem baseChange_obj_neg_tensorProduct {M : ModuleCat.{v} A} (x : B ⊗[A] M) :
+    @Neg.neg ((baseChange A B).obj M) _ x = @Neg.neg (B ⊗[A] M) _ x :=
+  rfl
+
+/-- A morphism `φ` out of `(baseChange A B).obj M` sends the negation `-x` in `B ⊗[A] M` to
+`-φ x`. This is `map_neg`, which does not apply here for the reason given in
+`ModuleCat.baseChange_obj_map_add`. -/
+@[simp]
+theorem baseChange_obj_map_neg {M : ModuleCat.{v} A} {N : ModuleCat.{max v w} B}
+    (φ : (baseChange A B).obj M ⟶ N) (x : B ⊗[A] M) :
+    φ (-x) = -φ x :=
+  map_neg φ.hom x
+
+/-- A difference `x - y` of elements of `B ⊗[A] M`, taken in `(baseChange A B).obj M`, is their
+difference in `B ⊗[A] M`. This is the analogue of `ModuleCat.baseChange_obj_add_eq_add` for
+subtraction. -/
+@[simp]
+theorem baseChange_obj_sub_eq_sub {M : ModuleCat.{v} A} (x y : B ⊗[A] M) :
+    @HSub.hSub (B ⊗[A] M) (B ⊗[A] M) ((baseChange A B).obj M) instHSub x y =
+      @HSub.hSub (B ⊗[A] M) (B ⊗[A] M) (B ⊗[A] M) instHSub x y :=
+  rfl
+
+/-- The difference in the carrier of `(baseChange A B).obj M` of two elements `x` and `y` of
+`B ⊗[A] M` is their difference in `B ⊗[A] M`. This is the analogue of
+`ModuleCat.baseChange_obj_add_tensorProduct` for subtraction. -/
+@[simp]
+theorem baseChange_obj_sub_tensorProduct {M : ModuleCat.{v} A} (x y : B ⊗[A] M) :
+    @HSub.hSub ((baseChange A B).obj M) ((baseChange A B).obj M) ((baseChange A B).obj M)
+        instHSub x y =
+      @HSub.hSub (B ⊗[A] M) (B ⊗[A] M) (B ⊗[A] M) instHSub x y :=
+  rfl
+
+/-- A morphism `φ` out of `(baseChange A B).obj M` sends a difference `x - y` in `B ⊗[A] M` to
+`φ x - φ y`. This is `map_sub`, which does not apply here for the reason given in
+`ModuleCat.baseChange_obj_map_add`. -/
+@[simp]
+theorem baseChange_obj_map_sub {M : ModuleCat.{v} A} {N : ModuleCat.{max v w} B}
+    (φ : (baseChange A B).obj M ⟶ N) (x y : B ⊗[A] M) :
+    φ (x - y) = φ x - φ y :=
+  map_sub φ.hom x y
+
+/-- A finite sum, in the carrier of `(baseChange A B).obj M`, of a family `g` of elements of
+`B ⊗[A] M` is its sum in `B ⊗[A] M`.
+
+Lean forms a sum `∑ i ∈ s, g i` written where an element of `(baseChange A B).obj M` is expected
+in that carrier, and `map_sum` for a morphism into `(baseChange A B).obj M` gives such sums too.
+This lemma writes both as sums in `B ⊗[A] M`, to which `ModuleCat.baseChange_obj_map_sum`
+applies. -/
+@[simp]
+theorem baseChange_obj_sum_eq_sum {M : ModuleCat.{v} A} {ι : Type*} (s : Finset ι)
+    (g : ι → B ⊗[A] M) :
+    @Finset.sum ι ((baseChange A B).obj M) _ s g = @Finset.sum ι (B ⊗[A] M) _ s g :=
+  rfl
+
+/-- A morphism `φ` out of `(baseChange A B).obj M` sends a finite sum `∑ i ∈ s, g i` in
+`B ⊗[A] M` to `∑ i ∈ s, φ (g i)`. This is `map_sum`, which does not apply here for the reason
+given in `ModuleCat.baseChange_obj_map_add`. -/
+@[simp]
+theorem baseChange_obj_map_sum {M : ModuleCat.{v} A} {N : ModuleCat.{max v w} B}
+    (φ : (baseChange A B).obj M ⟶ N) {ι : Type*} (s : Finset ι) (g : ι → B ⊗[A] M) :
+    φ (∑ i ∈ s, g i : B ⊗[A] M) = ∑ i ∈ s, φ (g i) :=
+  map_sum φ.hom g s
+
+/-- A scalar multiple `a • x` by `a : A` of an element `x` of `B ⊗[A] M`, taken in
+`(baseChange A B).obj M`, is the scalar multiple in `B ⊗[A] M`. This is the analogue of
+`ModuleCat.baseChange_obj_smul_eq_smul` for scalar multiplication by `A`, which the carrier of
+`(baseChange A B).obj M`, a `B`-module, does not have. -/
+@[simp]
+theorem baseChange_obj_smul_eq_smul_of_tower {M : ModuleCat.{v} A} (a : A) (x : B ⊗[A] M) :
+    @HSMul.hSMul A (B ⊗[A] M) ((baseChange A B).obj M) instHSMul a x =
+      @HSMul.hSMul A (B ⊗[A] M) (B ⊗[A] M) instHSMul a x :=
+  rfl
+
+/-- A morphism `φ` out of `(baseChange A B).obj M` sends a scalar multiple `a • x` by `a : A` in
+`B ⊗[A] M` to `algebraMap A B a • φ x`. This is `map_smul` for the scalar `algebraMap A B a`,
+whose action on `B ⊗[A] M` is that of `a`. -/
+@[simp]
+theorem baseChange_obj_map_smul_eq_algebraMap_smul {M : ModuleCat.{v} A} {N : ModuleCat.{max v w} B}
+    (φ : (baseChange A B).obj M ⟶ N) (a : A) (x : B ⊗[A] M) :
+    φ (a • x) = algebraMap A B a • φ x := by
+  rw [← algebraMap_smul B a x]
+  exact map_smul φ.hom _ x
+
+/-- A morphism `φ` out of `(baseChange A B).obj M` sends the `0` of `B ⊗[A] M` to `0`. This is
+`map_zero`, which does not apply here for the reason given in `ModuleCat.baseChange_obj_map_add`;
+`simp` produces this `0` when it cancels a difference, a sum or an `A`-scalar multiple of
+elements of `B ⊗[A] M`. -/
+@[simp]
+theorem baseChange_obj_map_zero {M : ModuleCat.{v} A} {N : ModuleCat.{max v w} B}
+    (φ : (baseChange A B).obj M ⟶ N) :
+    φ (0 : B ⊗[A] M) = 0 :=
+  map_zero φ.hom
+
 instance : (baseChange.{u, v, w} A B).Additive where
   map_add := hom_ext (LinearMap.baseChange_add _ _)
 
@@ -282,6 +390,23 @@ theorem baseChangeRestrictScalarsAdj_counit_app_apply_tmul (N : ModuleCat.{max v
   exact (congr_arg ((extendRestrictScalarsAdj (algebraMap A B)).counit.app N).hom
     (baseChangeIsoExtendScalars_hom_app_tmul A B _ b n)).trans
     (ExtendRestrictScalarsAdj.Counit.map_hom_apply ..)
+
+/-- The counit of `ModuleCat.baseChangeRestrictScalarsAdj` sends `b ⊗ n` to `b • n`, for `n` taken
+in the restriction of scalars of `N`.
+
+This is `ModuleCat.baseChangeRestrictScalarsAdj_counit_app_apply_tmul` for the pure tensors whose
+second factor has the type of the carrier of `(restrictScalars (algebraMap A B)).obj N`, which is
+that of `N` only by unfolding. Pure tensors of this form arise from sums: Lean elaborates each
+summand of `b ⊗ₜ n + b' ⊗ₜ n'` without the expected type, so `n` and `n'` must already have that
+type, and `map_add` then leaves the counit applied to `b ⊗ₜ n` and to `b' ⊗ₜ n'`. Its right-hand
+side has the form of Tau Ceti's `ModuleCat.extendRestrictScalarsAdj_counit_app_apply_tmul`. -/
+@[simp]
+theorem baseChangeRestrictScalarsAdj_counit_app_apply_tmul_restrictScalars
+    (N : ModuleCat.{max v w} B) (b : B) (n : (restrictScalars (algebraMap A B)).obj N) :
+    ConcreteCategory.hom (X := (baseChange A B).obj ((restrictScalars (algebraMap A B)).obj N))
+      (Y := N) ((baseChangeRestrictScalarsAdj A B).counit.app N) (b ⊗ₜ[A] n) =
+      b • (show N from n) :=
+  baseChangeRestrictScalarsAdj_counit_app_apply_tmul N b n
 
 instance : (baseChange.{u, max v w, w} A B).IsLeftAdjoint :=
   (baseChangeRestrictScalarsAdj A B).isLeftAdjoint

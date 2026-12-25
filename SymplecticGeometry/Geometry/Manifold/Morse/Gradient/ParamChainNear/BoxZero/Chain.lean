@@ -33,7 +33,7 @@ The proof is a case split over the three cases proved in
 `SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BoxZero.End` and
 `SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BoxZero.Start`:
 * `p ≠ D.c 1`, and the chain passes through more than one box or `q ≠ D.c 1`:
-  `IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory`;
+  `IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_start_ne_c`;
 * `p ≠ D.c 1` and `q = D.c 1`:
   `IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_end_eq_c`;
 * `p = D.c 1`, where the box parameter is `0` and the entrance point is read from `(y₀, 0)`:
@@ -41,8 +41,8 @@ The proof is a case split over the three cases proved in
 
 ## Main results
 
-* `IsGluingTower.eventually_exists_chain_boxZero_runsAlongBrokenTrajectory`: near `u₀`, a chain
-  through box `0` along the orbits of `u`.
+* `IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory`: near `u₀`, a
+  chain through box `0` along the orbits of `u`, wherever `u₀` starts and ends.
 
 ## References
 
@@ -101,7 +101,7 @@ chain `c` through box `0` in `D'.paramChains Γ (Icc 0 a) 1` with box parameter 
 entrance point is read in `S₀ ∩ N`, whose exit point lies in `V`, and which runs along the orbits
 of `u` against the piece of box `0` of `P (0, s, v₀)` (`BoxChainData.RunsAlongBrokenTrajectory`).
 -/
-theorem IsGluingTower.eventually_exists_chain_boxZero_runsAlongBrokenTrajectory
+theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory
     (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
     (he₀ : ((P (0, s, v₀)).2.2 0).1 = (D.B 0).read (y₀, 0)) (hΓ : Γ 0 = D.baseDisc)
@@ -138,8 +138,8 @@ theorem IsGluingTower.eventually_exists_chain_boxZero_runsAlongBrokenTrajectory
     exact ⟨hy₀, mem_of_mem_nhds hN⟩
   obtain ⟨hd, hH₀⟩ := hH₀ hp
   by_cases hnq : 0 < n ∨ q ≠ D.c 1
-  · exact ht.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory hb hisol hp he₀ hnq
-      hΓ hd hH₀ (hS₀ hp) hS₀r hΦ hρ₀ hρ₀r hnd hSt hUn ha hδ hV hN
+  · exact ht.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_start_ne_c hb hisol
+      hp he₀ hnq hΓ hd hH₀ (hS₀ hp) hS₀r hΦ hρ₀ hρ₀r hnd hSt hUn ha hδ hV hN
   · push Not at hnq
     exact ht.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_end_eq_c hb hisol hp
       hnq.2 he₀ hΓ hd hH₀ (hS₀ hp) hS₀r hρ₀ hρ₀r hSt ha hδ hV hN
