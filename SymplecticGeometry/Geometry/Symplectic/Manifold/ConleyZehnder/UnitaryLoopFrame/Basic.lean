@@ -24,6 +24,11 @@ as the limits at the ends of frames along Floer cylinders.
   unitary frames along `γ`. The condition on `ω` is Tau Ceti's
   `TauCeti.SmoothTwoForm.IsSymplecticFrame`.
 
+## Main results
+
+* `SymplecticGeometry.IsUnitaryLoopFrame.transport_symm_apply_eq_I_smul`: the structure `J (γ t)`,
+  carried to `F` by `ψ t`, is multiplication by `Complex.I`.
+
 ## References
 
 * [D. Salamon, *Lectures on Floer homology*][Salamon1999], Lecture 2 (unitary trivializations
@@ -73,6 +78,16 @@ theorem continuous (h : IsUnitaryLoopFrame ω J γ ψ) (v : F) :
 /-- A loop of unitary frames has period one at every time. -/
 theorem apply_add_one (h : IsUnitaryLoopFrame ω J γ ψ) (t : ℝ) : ψ (t + 1) = ψ t :=
   h.periodic t
+
+/-- A loop of unitary frames reads `J (γ t)` as multiplication by `Complex.I`: transporting the
+structure `J x`, at `x = γ t`, to `F` along an equivalence `e : F ≃ T_x M` that agrees with
+`ψ t` gives `v ↦ Complex.I • v`. -/
+theorem transport_symm_apply_eq_I_smul (h : IsUnitaryLoopFrame ω J γ ψ) {t : ℝ} {x : M}
+    (hx : γ t = x) (e : F ≃L[ℝ] TangentSpace I x) (he : ∀ v, e v = ψ t v) (v : F) :
+    (J.almostComplexStructureAt x).transport e.toLinearEquiv.symm v = Complex.I • v := by
+  subst hx
+  rw [AlmostComplexStructure.transport_symm_apply, J.almostComplexStructureAt_apply,
+    LinearEquiv.symm_apply_eq, ContinuousLinearEquiv.coe_toLinearEquiv, he, he, h.apply_I_smul]
 
 end IsUnitaryLoopFrame
 
