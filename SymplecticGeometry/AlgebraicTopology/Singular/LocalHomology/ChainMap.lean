@@ -146,9 +146,14 @@ def localChainKPresheafHomologyIsoOf {X : TopCat.{w}} (Z : Compacts X →o Set M
     fun _ ↦ (extendHomologyIso_hom_naturality _ _ hi).trans
       (congrArg (_ ≫ ·) (homologyMap_localChainRestriction R _ k))
 
+-- Not `@[simp]`: after this rewrite, the composites around the right side keep the folded
+-- objects of the left side, which agree with those of the right side only after unfolding, so
+-- `Category.comp_id`, `Category.id_comp` and the `cancelIso` simproc no longer match. `simp`
+-- would then fail on `x ≫ 𝟙 _ = x` and on `x ≫ y = 𝟙 _`, for the left sides `x` of this lemma
+-- and `y` of `localChainKPresheafHomologyIsoOf_inv_app`,
+-- which it proves while this lemma is untagged.
 -- Stated in the type of the right side: the left side's type agrees with it only after
 -- unfolding the functors, and `simp` needs the two to agree reducibly to close the goal.
-@[simp]
 lemma localChainKPresheafHomologyIsoOf_hom_app {X : TopCat.{w}} (Z : Compacts X →o Set M) (p : ℤ)
     (k : ℕ) {i : ℤ} (hi : p - k = i) (K : (Compacts X)ᵒᵖ) :
     Eq (α := ((localChainComplex R (Z K.unop)).extend
@@ -159,8 +164,8 @@ lemma localChainKPresheafHomologyIsoOf_hom_app {X : TopCat.{w}} (Z : Compacts X 
         (ComplexShape.embeddingUpIntLE p) hi).hom :=
   (rfl)
 
+-- Not `@[simp]`, for the reason given at `localChainKPresheafHomologyIsoOf_hom_app`.
 -- Stated in the type of the right side, as `localChainKPresheafHomologyIsoOf_hom_app`.
-@[simp]
 lemma localChainKPresheafHomologyIsoOf_inv_app {X : TopCat.{w}} (Z : Compacts X →o Set M) (p : ℤ)
     (k : ℕ) {i : ℤ} (hi : p - k = i) (K : (Compacts X)ᵒᵖ) :
     Eq (α := (localChainComplex R (Z K.unop)).homology k ⟶
@@ -184,9 +189,13 @@ def localChainKPresheafMap (hZ : ∀ K, j ⁻¹' Z' K ⊆ Z K) (p : ℤ) :
       ((congrArg (extendMap · _) (localChainMap_comp_localChainRestriction ..).symm).trans
         (extendMap_comp ..))
 
+-- Not `@[simp]`: after this rewrite, the composites around the right side keep the folded
+-- objects of the left side, which agree with those of the right side only after unfolding, so
+-- `Category.comp_id`, `Category.id_comp` and the `cancelIso` simproc no longer match. `simp`
+-- would then fail on `x ≫ 𝟙 _ = x` and on `𝟙 _ ≫ x = x`, for the left side `x`,
+-- which it proves while this lemma is untagged.
 -- Stated in the type of the right side: the left side's type agrees with it only after
 -- unfolding `localChainKPresheaf`, and `simp` needs the two to agree reducibly to close the goal.
-@[simp]
 lemma localChainKPresheafMap_app (hZ : ∀ K, j ⁻¹' Z' K ⊆ Z K) (p : ℤ) (K : (Compacts X)ᵒᵖ) :
     Eq (α := (localChainComplex R (Z K.unop)).extend (ComplexShape.embeddingUpIntLE p) ⟶
         (localChainComplex R (Z' K.unop)).extend (ComplexShape.embeddingUpIntLE p))
