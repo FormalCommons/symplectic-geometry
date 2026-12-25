@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLeve
 import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Level
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
-import TauCeti.Topology.Closure
 
 /-!
 # The gluing through several boxes: chains along the orbits of a broken trajectory
@@ -273,7 +272,7 @@ theorem IsGluingTower.mem_chainOrbits_of_runsAlongBrokenTrajectory
   have hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y) :=
     fun _ ↦ strictAnti_negGradientFlow g hf
   have hrec := (Flow.mem_brokenTrajectorySpace.1 hu).2
-  have hdense := subset_closure_range_domRestrict_preimage isOpen_Ioo hb.dense
+  have hdense := hb.subset_closure_range_domRestrict
   have ha : lv i ∈ Ioo (f q) (f p) := i.property
   have hLi : L (lv i) = u i :=
     Flow.brokenTrajectoryLevelPoint_apply_level hf.continuous hstrict hdense hrec i
