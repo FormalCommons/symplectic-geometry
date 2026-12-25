@@ -64,6 +64,35 @@ noncomputable section
 open Bundle Manifold
 open scoped ContDiff
 
+namespace ContinuousLinearMap
+
+variable {G W : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [AddCommGroup W] [Module ℝ W]
+  [TopologicalSpace W] [IsTopologicalAddGroup W] [ContinuousConstSMul ℝ W]
+
+/-- For an endomorphism `j` of a real topological vector space `W` with `j ∘ j = -1`, the
+`j`-linear part `½ (C - j ∘ C ∘ i)` of a real-linear map `C : G → W` is complex linear for `j`:
+it carries `Complex.I • v` to `j` of its value at `v`. -/
+theorem inv_two_smul_sub_comp_smulIEquiv_apply_I_smul {j : W →L[ℝ] W} (hj : ∀ w, j (j w) = -w)
+    (C : G →L[ℝ] W) (v : G) :
+    ((2⁻¹ : ℝ) • (C - (j ∘L C) ∘L (Complex.smulIEquiv G : G →L[ℝ] G))) (Complex.I • v) =
+      j (((2⁻¹ : ℝ) • (C - (j ∘L C) ∘L (Complex.smulIEquiv G : G →L[ℝ] G))) v) := by
+  simp only [smul_apply, sub_apply, comp_apply, ContinuousLinearEquiv.coe_coe,
+    Complex.smulIEquiv_apply, Complex.I_smul_I_smul, map_smul, map_sub, hj]
+  rw [map_neg, map_neg, sub_neg_eq_add, sub_neg_eq_add, add_comm]
+
+/-- For an endomorphism `j` of a real topological vector space `W` with `j ∘ j = -1`, a
+real-linear map `C : G → W` that is complex linear for `j` is its own `j`-linear part
+`½ (C - j ∘ C ∘ i)`. -/
+theorem inv_two_smul_sub_comp_smulIEquiv_eq_self {j : W →L[ℝ] W} (hj : ∀ w, j (j w) = -w)
+    {C : G →L[ℝ] W} (hC : ∀ v, C (Complex.I • v) = j (C v)) :
+    (2⁻¹ : ℝ) • (C - (j ∘L C) ∘L (Complex.smulIEquiv G : G →L[ℝ] G)) = C := by
+  ext v
+  simp only [smul_apply, sub_apply, comp_apply, ContinuousLinearEquiv.coe_coe,
+    Complex.smulIEquiv_apply, hC, hj, sub_neg_eq_add]
+  module
+
+end ContinuousLinearMap
+
 namespace TauCeti.SmoothAlmostComplexStructure
 
 open ContinuousLinearMap
@@ -79,20 +108,15 @@ theorem inv_two_smul_sub_comp_smulIEquiv_apply_I_smul (x : M) (C : G →L[ℝ] T
     ((2⁻¹ : ℝ) • (C - (J.toEndomorphism x ∘L C) ∘L (Complex.smulIEquiv G : G →L[ℝ] G)))
         (Complex.I • v) =
       J.toEndomorphism x (((2⁻¹ : ℝ) •
-        (C - (J.toEndomorphism x ∘L C) ∘L (Complex.smulIEquiv G : G →L[ℝ] G))) v) := by
-  simp only [smul_apply, sub_apply, comp_apply, ContinuousLinearEquiv.coe_coe,
-    Complex.smulIEquiv_apply, Complex.I_smul_I_smul, map_smul, map_sub, J.apply_apply]
-  rw [map_neg, map_neg, sub_neg_eq_add, sub_neg_eq_add, add_comm]
+        (C - (J.toEndomorphism x ∘L C) ∘L (Complex.smulIEquiv G : G →L[ℝ] G))) v) :=
+  ContinuousLinearMap.inv_two_smul_sub_comp_smulIEquiv_apply_I_smul (J.apply_apply x) C v
 
 /-- A real-linear map `C : G → T_x M` that is complex linear for `J` is its own `J`-linear part
 `½ (C - J ∘ C ∘ i)`. -/
 theorem inv_two_smul_sub_comp_smulIEquiv_eq_self {x : M} {C : G →L[ℝ] TangentSpace I x}
     (hC : ∀ v, C (Complex.I • v) = J.toEndomorphism x (C v)) :
-    (2⁻¹ : ℝ) • (C - (J.toEndomorphism x ∘L C) ∘L (Complex.smulIEquiv G : G →L[ℝ] G)) = C := by
-  ext v
-  simp only [smul_apply, sub_apply, comp_apply, ContinuousLinearEquiv.coe_coe,
-    Complex.smulIEquiv_apply, hC, J.apply_apply, sub_neg_eq_add]
-  module
+    (2⁻¹ : ℝ) • (C - (J.toEndomorphism x ∘L C) ∘L (Complex.smulIEquiv G : G →L[ℝ] G)) = C :=
+  ContinuousLinearMap.inv_two_smul_sub_comp_smulIEquiv_eq_self (J.apply_apply x) hC
 
 /-- Let `V` be a real normed space of finite dimension with an endomorphism `j`, `f : N → M` a
 map that is `Cⁿ` within a set `s` at `x` and sends `x` into the base set of a trivialization `e`
@@ -211,6 +235,30 @@ end TauCeti.SmoothAlmostComplexStructure
 
 open TauCeti ContinuousLinearMap
 
+/-- Let `j x : T_(ι x) M → T_(ι x) M` and `C x : G → T_(ι x) M` be families of real-linear maps
+along a map `ι : X → M` that is `Cⁿ` at `x₀`. If `j` and `C` are `Cⁿ` at `x₀` when read in tangent
+coordinates, then so is `x ↦ ½ (C x - j x ∘ C x ∘ i)`, the `j x`-linear part of `C x` when
+`j x ∘ j x = -1`. -/
+theorem ContMDiffAt.inTangentCoordinates_inv_two_smul_sub_comp_comp_smulIEquiv {n : ℕ∞}
+    {E H M G X EX HX : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+    {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+    [NormedAddCommGroup G] [NormedSpace ℂ G] [NormedAddCommGroup EX] [NormedSpace ℝ EX]
+    [TopologicalSpace HX] {IX : ModelWithCorners ℝ EX HX} [TopologicalSpace X]
+    [ChartedSpace HX X] {ι : X → M} {f : X → G}
+    {j : ∀ x, TangentSpace I (ι x) →L[ℝ] TangentSpace I (ι x)}
+    {C : ∀ x, G →L[ℝ] TangentSpace I (ι x)} {x₀ : X} (hι : ContMDiffAt IX I n ι x₀)
+    (hj : ContMDiffAt IX 𝓘(ℝ, E →L[ℝ] E) n (inTangentCoordinates I I ι ι j x₀) x₀)
+    (hC : ContMDiffAt IX 𝓘(ℝ, G →L[ℝ] E) n (inTangentCoordinates 𝓘(ℝ, G) I f ι C x₀) x₀) :
+    ContMDiffAt IX 𝓘(ℝ, G →L[ℝ] E) n
+      (inTangentCoordinates 𝓘(ℝ, G) I f ι (fun x ↦ (2⁻¹ : ℝ) • (C x -
+        (j x ∘L C x) ∘L (Complex.smulIEquiv G : G →L[ℝ] G))) x₀) x₀ := by
+  have hjC := (hj.inTangentCoordinates_comp 𝓘(ℝ, G) hι.continuousAt hC
+    ).inTangentCoordinates_clm_comp I
+    (f' := f) (U := fun _ ↦ (Complex.smulIEquiv G : G →L[ℝ] G)) contMDiffAt_const
+  refine ((contMDiffAt_const : ContMDiffAt IX 𝓘(ℝ, ℝ) n (fun _ ↦ (2⁻¹ : ℝ)) x₀).smul
+    (hC.sub hjC)).congr_of_eventuallyEq (Filter.Eventually.of_forall fun x ↦ ?_)
+  exact (inCoordinates_smul _ _).trans (congrArg _ (inCoordinates_sub _ _))
+
 /-- Let `J` be a smooth almost complex structure on `M` and `C x : G → T_(ι x) M` a family of
 real-linear maps along a map `ι : X → M` that is `Cⁿ` at `x₀`. If `C` is `Cⁿ` at `x₀` when read in
 tangent coordinates, then so is its `J`-linear part `x ↦ ½ (C x - J ∘ C x ∘ i)`. -/
@@ -229,9 +277,4 @@ theorem ContMDiffAt.inTangentCoordinates_inv_two_smul_sub_comp_smulIEquiv {n : �
       (inTangentCoordinates I I ι ι (fun x ↦ J.toEndomorphism (ι x)) x₀) x₀ :=
     ((contMDiffAt_hom_bundle _).1 (((J.toEndomorphism.contMDiff (ι x₀)).of_le
       (by exact_mod_cast le_top)).comp x₀ hι)).2
-  have hJC := (hJ.inTangentCoordinates_comp 𝓘(ℝ, G) hι.continuousAt hC
-    ).inTangentCoordinates_clm_comp I
-    (f' := f) (U := fun _ ↦ (Complex.smulIEquiv G : G →L[ℝ] G)) contMDiffAt_const
-  refine ((contMDiffAt_const : ContMDiffAt IX 𝓘(ℝ, ℝ) n (fun _ ↦ (2⁻¹ : ℝ)) x₀).smul
-    (hC.sub hJC)).congr_of_eventuallyEq (Filter.Eventually.of_forall fun x ↦ ?_)
-  exact (inCoordinates_smul _ _).trans (congrArg _ (inCoordinates_sub _ _))
+  exact hι.inTangentCoordinates_inv_two_smul_sub_comp_comp_smulIEquiv hJ hC
