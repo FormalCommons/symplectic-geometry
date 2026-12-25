@@ -70,8 +70,8 @@ taken along a subsequence on which parameters `p_k` of the structures, with `σ.
 and `p_k` in a compact set, converge
 (`SymplecticGeometry.exists_isCompact_forall_exists_tendsto_subseq_orderPolytope`). In each
 chart, as in that file, the readings solve the Floer equation for the uniform data of
-`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData` on a ball that holds the
-bubbling points. The attachment of a level to its parent is then the library's
+`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData` on a disc of `ℂ` about
+`0` that holds the bubbling points. The attachment of a level to its parent is then the library's
 `IsNondegenerate.exists_pos_forall_isAttached_sphere_parametric`, in the namespace
 `TauCeti.SmoothTwoForm`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeAttachment.lean`), which

@@ -58,12 +58,14 @@ The readings solve the Floer equation for the data `σ.J (φ p)`, `0`, `0` of
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData`, at parameters `p_k` with
 `φ p_k = b_k` in a compact set `C`, which converge along a subsequence
 (`SymplecticGeometry.exists_isCompact_forall_exists_tendsto_subseq_orderPolytope`); these data
-are uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`. The trees are
+are uniform over `C × closedBall 0 R`, for a radius `R` whose disc in `ℂ`, which lies in that
+ball, holds `Z` (`Complex.exists_subset_preimage_equivRealProdCLM_symm_ball`). The trees are
 those of `exists_pos_forall_le_exists_strictMono_isBubbleTree_onePoint` along that subsequence.
 To the tree at each point applies the library's
 `IsNondegenerate.exists_pos_forall_exists_isStable_of_isBubbleTree_parametric`
-(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/GhostLevel.lean`), on the domain
-`ball 0 S` that holds the bubbling points, with root centres `0`, root scales `1`, `w₀ = c₀ = z`.
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/GhostLevel.lean`), on that disc,
+read in the real coordinates, with root centres `0`, root scales `1`,
+`w₀ = c₀ = z`.
 Its hypotheses at the root are:
 
 * the concentration of the mass, with the error `g r` the energy of the limit `v` over
@@ -73,8 +75,8 @@ Its hypotheses at the root are:
   `v` is integrable near `z`;
 * the vanishing of the energy of the neck between the limit and the root,
   `exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_onePoint`
-  (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/SphereRootNeck.lean`), for a radius
-  whose disc in `ℂ` holds the bubbling points.
+  (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/SphereRootNeck.lean`), for the same
+  radius `R`.
 
 The gap is taken below the thresholds of these theorems, in both charts. This follows the proof of
 the library's
