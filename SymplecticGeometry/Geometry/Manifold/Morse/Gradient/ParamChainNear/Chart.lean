@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Ends
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainOrbitLimit
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainRecordEq
-import TauCeti.Topology.Closure
 
 /-!
 # The gluing through several boxes: a chart of the broken trajectories near a broken one
@@ -151,7 +150,7 @@ theorem IsGluingTower.isClosedEmbedding_chainLevelPoints_and_range_mem_nhdsWithi
       hb.lv_ne).isClosedEmbedding fun q q' hqq' ↦ ?_
     exact IsGluingTower.eq_of_chainLevelPoints_eq D ht hΓ hΦ hb.c_mem_criticalPoints hS₀y₀ hK0
       he huniq hb.strictAnti_c hxs hye hb.lv_ne
-      (subset_closure_range_domRestrict_preimage isOpen_Ioo hb.dense) hqq'
+      hb.subset_closure_range_domRestrict hqq'
   · rintro _ ⟨q, rfl⟩
     exact IsGluingTower.chainLevelPoints_mem_brokenTrajectorySpace D ht hΦ
       hb.c_mem_criticalPoints he (Flow.mem_brokenTrajectorySpace.1 hb.mem_brokenTrajectorySpace).1
