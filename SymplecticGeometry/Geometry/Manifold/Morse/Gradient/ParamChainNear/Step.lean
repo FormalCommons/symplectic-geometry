@@ -285,6 +285,21 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
         rw [hw₁ j hi] at h
         convert h using 2
         exact hb.exit_eq ⟨j, by omega⟩
+    filter_upwards [hpiece, IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_succ_mem_orbit
+      hb hisol ⟨k, by omega⟩] with u hpu horb
+    intro c hc hcδ hcU hcV hc0 hcu
+    -- `c` is a chain of the stage before the step.
+    have hc₁ : c ∈ ({ D with ρ₀ := ρ₀₁, r := r₁, T := T₁ } : BoxChainData g hf).paramChains Γ₁
+        (Icc 0 a₁) (k + 1) := by
+      rw [paramChains_congr D fun j hj ↦ hfield₁ j (by omega)]
+      exact pieceChains_mono _ (Icc_subset_Icc le_rfl (ha.trans ha'a)) _ hc
+    obtain ⟨t, ht0, htk, htε, hτ', y, hy, v, hv, hPv⟩ := hmove c hc₁
+      (fun j ↦ (hcδ j).trans_le (min_le_left _ _))
+      (fun j hj ↦ by simpa only [Nat.pos_iff_ne_zero.1 hj, ite_false] using hcU j)
+      (fun j hj ↦ by simpa only [Nat.ne_of_lt hj, ite_false] using hcV j) hc0
+    -- TODO: shrink `V₁` and `ε₁` above so that `v ∈ closedBall z ε'`; read the entrance of the
+    -- moved chain into box `k + 1` with `hs.exists_succDisc_eq`, apply `hpu` to it, and build
+    -- `c'` with `mem_pieceChains_snoc`.
     sorry
 
 end BoxChainData
