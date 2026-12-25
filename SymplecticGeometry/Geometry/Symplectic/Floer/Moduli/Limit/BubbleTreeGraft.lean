@@ -497,15 +497,15 @@ theorem two_le_natCard_graft_of_graftSphere_eq {u : T.ι → OnePoint ℂ → M}
     exact (hS k j (by simpa using hx)).trans
       (natCard_parent_eq_some_le_natCard_graft_inr T site pt S hpt hw k j)
 
-omit [Fintype κ] in
 /-- **A property of every sphere passes to the spheres of the grafted tree**: if it holds for
 each sphere `u a` of a level of `T` and each sphere `v k j` of a level of a grafted tree `S k`,
 it holds for each sphere `graftSphere u v x`. -/
 theorem forall_graftSphere_of_forall {P : (OnePoint ℂ → M) → Prop} {u : T.ι → OnePoint ℂ → M}
-    {v : (k : κ) → (S k).ι → OnePoint ℂ → M} (hu : ∀ a, P (u a)) (hv : ∀ k j, P (v k j)) :
-    ∀ x, P (graftSphere u v x)
-  | .inl a => hu a
-  | .inr ⟨k, j⟩ => hv k j
+    {v : (k : κ) → (S k).ι → OnePoint ℂ → M} (hu : ∀ a, P (u a)) (hv : ∀ k j, P (v k j))
+    (x : (T.graft site pt S hpt hw).ι) : P (graftSphere u v x) := by
+  induction x using graft_induction with
+  | inl a => simpa using hu a
+  | inr k j => simpa using hv k j
 
 /-- **A grafted tree `S k` is a subtree of the grafted tree, hanging under `site k`**: the map
 `graftInr k` on its levels is injective and sends its root to a child of `site k`, every level
@@ -524,7 +524,7 @@ theorem graftInr_subtree (u : T.ι → OnePoint ℂ → M) (v : (k : κ) → (S 
   ⟨T.graftInr_injective site pt S hpt hw k, graft_parent_graftInr_root T site pt S hpt hw k,
     graft_w_graftInr T site pt S hpt hw k, fun _ _ ↦ graft_parent_eq_some_graftInr_iff.trans
       ⟨fun ⟨j', h, h'⟩ ↦ ⟨j', h', h.symm⟩, fun ⟨j', h', h⟩ ↦ ⟨j', h.symm, h'⟩⟩,
-    graftSphere_graftInr site hpt hw u v k⟩
+    graftSphere_graftInr u v k⟩
 
 end Sphere
 

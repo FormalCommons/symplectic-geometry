@@ -73,18 +73,13 @@ private theorem injective_sumElim_inv {s t : Finset (ℝ × ℝ)} {r : ℝ} (hr 
     (ht0 : ∀ z ∈ t, equivRealProdCLM.symm z ≠ 0) :
     (Sum.elim (fun z : s ↦ z.val)
       fun z : t ↦ equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹).Injective := by
-  have key (z : s) (z' : t) : z.val ≠ equivRealProdCLM (equivRealProdCLM.symm z'.val)⁻¹ := by
-    intro h
-    have h₁ := hs z z.property
+  refine Function.Injective.sumElim Subtype.val_injective
+    (fun z z' h ↦ Subtype.ext (equivRealProdCLM.symm.injective ?_)) fun z z' h ↦ ?_
+  · simpa only [ContinuousLinearEquiv.symm_apply_apply, inv_inj] using
+      congrArg equivRealProdCLM.symm h
+  · have h₁ := hs z z.property
     rw [h, ContinuousLinearEquiv.symm_apply_apply, norm_inv] at h₁
     exact h₁.not_gt ((lt_inv_comm₀ (norm_pos_iff.2 (ht0 z' z'.property)) hr).1 (ht z' z'.property))
-  rintro (z | z) (z' | z') h
-  · exact congrArg _ (Subtype.ext h)
-  · exact absurd h (key z z')
-  · exact absurd h.symm (key z' z)
-  · refine congrArg _ (Subtype.ext (equivRealProdCLM.symm.injective ?_))
-    simpa only [Sum.elim_inr, ContinuousLinearEquiv.symm_apply_apply, inv_inj] using
-      congrArg equivRealProdCLM.symm h
 
 /-- **The tree of spheres of a sphere component's limit, with its trees at the bubbling points.**
 Let `L` be a `SphereBubbleTreeLimit` that does not bubble at `∞`. There are a rooted tree of bubble
@@ -172,13 +167,15 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
     (fun _ _ h ↦ by simp at h)
   let f := BubbleLevelTree.graftInr (BubbleLevelTree.single 0) (fun _ ↦ ()) pt S
     (fun _ _ _ h ↦ hpt h) (fun _ _ h ↦ by simp at h)
-  let u := BubbleLevelTree.graftSphere (T := BubbleLevelTree.single 0) (fun _ ↦ L.w₀) w
+  let u := BubbleLevelTree.graftSphere (T := BubbleLevelTree.single 0) (site := fun _ ↦ ())
+    (hpt := fun _ _ _ h ↦ hpt h) (hw := fun _ _ h ↦ by simp at h) (fun _ ↦ L.w₀) w
   -- Each tree at a bubbling point is a subtree of `T`, hanging from its root.
   have hsub (k : A ⊕ B) := BubbleLevelTree.graftInr_subtree (T := BubbleLevelTree.single 0)
-    (pt := pt) (S := S) (fun _ ↦ ()) (fun _ _ _ h ↦ hpt h) (fun _ _ h ↦ by simp at h)
+    (pt := pt) (S := S) (site := fun _ ↦ ()) (hpt := fun _ _ _ h ↦ hpt h)
+    (hw := fun _ _ h ↦ by simp at h)
     (fun _ ↦ L.w₀) w k
   refine ⟨T, u, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact BubbleLevelTree.graftSphere_graft_root ..
+  · simp [u, T]
   · refine BubbleLevelTree.forall_graftSphere_of_forall (fun _ ↦ L.contMDiff) fun k j ↦ ?_
     rcases k with z | z
     exacts [(SA z).contMDiff_sphere j, (SB z).contMDiff_sphere j]
@@ -186,7 +183,7 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
       fun k j ↦ ?_
     rcases k with z | z
     exacts [(SA z).isPseudoholomorphic_sphere j, (SB z).isPseudoholomorphic_sphere j]
-  · refine BubbleLevelTree.isAttached_graftSphere _ _ _
+  · refine BubbleLevelTree.isAttached_graftSphere
       (BubbleLevelTree.isAttached_iff.2 fun _ _ h ↦ by simp at h) (fun k ↦ ?_) (fun k ↦ ?_)
     · rcases k with z | z
       · exact (BubbleLevelTree.isAttached_recenter_iff _ _).2 (hSA z).2.2.1
