@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeCurve
 import Mathlib.Topology.MetricSpace.Bounded
 import SymplecticGeometry.Order.NestedOrDisjoint
-public import TauCeti.Order.NestedOrDisjoint
+import TauCeti.Order.NestedOrDisjoint
 import TauCeti.Analysis.GhostTree
 import TauCeti.Topology.MetricSpace.Bounded
 
@@ -58,8 +58,6 @@ its limit configuration has two points at distance one.
 * [D. McDuff and D. Salamon, *J-holomorphic curves and symplectic topology*][McDuffSalamon2012],
   the proof of Theorem 5.3.1 and Appendix D.
 -/
-
-public section
 
 open Filter Function Metric Set Topology TauCeti
 open scoped Finset
@@ -369,6 +367,15 @@ private theorem clusterTree_w (i : ClusterLevel 𝒞) :
 end clusterTree
 
 end ClusterLevels
+
+end SymplecticGeometry.Floer
+
+public section
+
+open Filter Function Metric Set Topology TauCeti
+open scoped Finset
+
+namespace SymplecticGeometry.Floer
 
 /-- **The tree of rescaled differences.** Let `z a ν`, for `a` in a finite type `s` with at least
 two elements, be points of the plane, pairwise distinct for each `ν`, that all tend to `q`. Along a
