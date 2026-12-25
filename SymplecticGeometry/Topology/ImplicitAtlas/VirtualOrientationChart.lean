@@ -94,9 +94,10 @@ and the descent of the pullback of an isomorphism `ι_I^* F ≅ 𝓛_I` is that 
   `regZeroSetSliceOrientationIso`.
 * `TauCeti.ImplicitAtlasWithBoundary.footprintPullbackIsoOfChartIso`: the isomorphism
   `ι_I^* F ≅ 𝓛_I` that an equivariant isomorphism `φ : ψ_I^* F ≅ 𝓕_I` descends to, described on
-  germs by `stalkFunctor_map_footprintPullbackIsoOfChartIso_hom_stalkPullbackIso_hom_germ`; its
-  pullback gives back `φ` (`pullbackCompIsoOfEq_symm_app_trans_footprintPullbackIsoOfChartIso`),
-  it is the only isomorphism that does (`footprintPullbackIsoOfChartIso_eq_of_eq`), and for
+  germs by `stalkFunctor_map_footprintPullbackIsoOfChartIso_hom_stalkPullbackIso_hom_germ`. For a
+  locally orientable atlas, its pullback gives back `φ`
+  (`pullbackCompIsoOfEq_symm_app_trans_footprintPullbackIsoOfChartIso`), it is the only
+  isomorphism that does (`footprintPullbackIsoOfChartIso_eq_iff`), and for
   `virtualOrientationSheafChartIso` it is `virtualOrientationSheafFootprintPullbackIso`
   (`footprintPullbackIsoOfChartIso_virtualOrientationSheafChartIso`).
 
@@ -448,8 +449,9 @@ on `q^* F` and `regZeroSetOrientationEquivariantStructure 𝒜 k I`. Then `ι^* 
 `TopCat.Sheaf.pullbackCompIsoOfEq`, identifies these with the invariant sections that make up
 `chartOrientationSheaf 𝒜 k I`
 (`SymplecticGeometry.EquivariantStructure.invariantPushforwardMapIso`). Pulled back along `p`, it
-gives back `φ` (`pullbackCompIsoOfEq_symm_app_trans_footprintPullbackIsoOfChartIso`), and for the
-virtual orientation sheaf and `virtualOrientationSheafChartIso` it is
+gives back `φ` when the atlas is locally orientable
+(`pullbackCompIsoOfEq_symm_app_trans_footprintPullbackIsoOfChartIso`), and then, for the virtual
+orientation sheaf and `virtualOrientationSheafChartIso`, it is
 `virtualOrientationSheafFootprintPullbackIso`
 (`footprintPullbackIsoOfChartIso_virtualOrientationSheafChartIso`). -/
 noncomputable def footprintPullbackIsoOfChartIso {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)}
@@ -541,6 +543,8 @@ theorem stalkFunctor_map_footprintPullbackIsoOfChartIso_hom_stalkPullbackIso_hom
   rw [Sheaf.germ_stalkPullbackIso_hom_apply, Presheaf.stalkFunctor_map_germ_apply]
   congr 1
   rw [footprintPullbackIsoOfChartIso_def]
+  -- `chartOrientationSheaf 𝒜 k I` is the sheaf of invariant sections only through
+  -- `chartOrientationSheaf_def`, so generalize it to substitute the equation
   revert t
   generalize 𝒜.chartOrientationSheaf_def k I = e
   revert e
@@ -594,11 +598,12 @@ theorem pullbackCompIsoOfEq_symm_app_trans_footprintPullbackIsoOfChartIso
     pullback_map_toInvariantPushforwardPullback_comp_fromPullbackInvariantPushforward_assoc,
     Iso.trans_hom, Iso.app_hom, Iso.app_hom, Iso.symm_hom, Iso.inv_hom_id_app_assoc]
 
-/-- **The descent of a pulled back isomorphism.** For a locally orientable atlas and an
-isomorphism `ψ : ι^* F ≅ chartOrientationSheaf 𝒜 k I` on `V_I`, if `φ` is the pullback of `ψ`
-along the footprint map, preceded by `TopCat.Sheaf.pullbackCompIsoOfEq` and followed by
-`chartOrientationSheafPullbackIso`, then `footprintPullbackIsoOfChartIso` of `φ` is `ψ`. -/
-theorem footprintPullbackIsoOfChartIso_eq_of_eq (h : 𝒜.IsLocallyOrientable)
+/-- **A descended chart isomorphism is characterized by its pullback.** For a locally orientable
+atlas, `footprintPullbackIsoOfChartIso` of `φ` is an isomorphism
+`ψ : ι^* F ≅ chartOrientationSheaf 𝒜 k I` on `V_I` exactly when the pullback of `ψ` along the
+footprint map, preceded by `TopCat.Sheaf.pullbackCompIsoOfEq` and followed by
+`chartOrientationSheafPullbackIso`, is `φ`. -/
+theorem footprintPullbackIsoOfChartIso_eq_iff (h : 𝒜.IsLocallyOrientable)
     {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)} {I : Finset A}
     (φ : (Sheaf.pullback _ (ofHom (𝒜.regZeroSetFootprint I) ≫
         ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj F ≅
@@ -609,11 +614,14 @@ theorem footprintPullbackIsoOfChartIso_eq_of_eq (h : 𝒜.IsLocallyOrientable)
         (TopCat.comp_apply_eq_of_apply_eq (𝒜.regZeroSetFootprint_restrictAction I) _))
       (𝒜.regZeroSetOrientationEquivariantStructure k I) φ.hom)
     (ψ : (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj F ≅
-      𝒜.chartOrientationSheaf k I)
-    (hψ : (Sheaf.pullbackCompIsoOfEq _ rfl).symm.app F ≪≫
+      𝒜.chartOrientationSheaf k I) :
+    𝒜.footprintPullbackIsoOfChartIso k φ hφ = ψ ↔
+      (Sheaf.pullbackCompIsoOfEq _ rfl).symm.app F ≪≫
         (Sheaf.pullback _ (ofHom (𝒜.regZeroSetFootprint I))).mapIso ψ ≪≫
-        𝒜.chartOrientationSheafPullbackIso k h I = φ) :
-    𝒜.footprintPullbackIsoOfChartIso k φ hφ = ψ := by
+        𝒜.chartOrientationSheafPullbackIso k h I = φ := by
+  refine ⟨?_, fun hψ ↦ ?_⟩
+  · rintro rfl
+    exact 𝒜.pullbackCompIsoOfEq_symm_app_trans_footprintPullbackIsoOfChartIso k h φ hφ
   subst hψ
   refine Iso.ext ?_
   simp only [footprintPullbackIsoOfChartIso_def, chartOrientationSheafPullbackIso_hom,
@@ -654,7 +662,7 @@ theorem footprintPullbackIsoOfChartIso_virtualOrientationSheafChartIso
     𝒜.footprintPullbackIsoOfChartIso k (𝒜.virtualOrientationSheafChartIso k h I)
         (𝒜.virtualOrientationSheafChartIso_equivariant k h I) =
       𝒜.virtualOrientationSheafFootprintPullbackIso k I :=
-  𝒜.footprintPullbackIsoOfChartIso_eq_of_eq k h _ _ _
+  (𝒜.footprintPullbackIsoOfChartIso_eq_iff k h _ _ _).2
     (𝒜.virtualOrientationSheafChartIso_def k h I).symm
 
 end TauCeti.ImplicitAtlasWithBoundary

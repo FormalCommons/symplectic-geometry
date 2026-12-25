@@ -50,9 +50,8 @@ is an isomorphism, and `F` is the pullback of its sheaf of invariant sections.
   on germs.
 * `pullback_map_invariantPushforwardMap_comp_fromPullbackInvariantPushforward` and
   `toInvariantPushforwardPullback_comp_invariantPushforwardMap`: it and the unit
-  `toInvariantPushforwardPullback` are natural; and the two triangle identities
-  `pullback_map_toInvariantPushforwardPullback_comp_fromPullbackInvariantPushforward` and
-  `toInvariantPushforwardPullback_comp_invariantPushforwardMap_fromPullbackInvariantPushforward`.
+  `toInvariantPushforwardPullback` are natural; and a triangle identity,
+  `pullback_map_toInvariantPushforwardPullback_comp_fromPullbackInvariantPushforward`.
 * `SymplecticGeometry.EquivariantStructure.isHom_fromPullbackInvariantPushforward`: it is an
   equivariant morphism (`EquivariantStructure.IsHom`).
 * `stalkFunctor_map_fromPullbackInvariantPushforward_injective` and
@@ -313,21 +312,6 @@ theorem pullback_map_toInvariantPushforwardPullback_comp_fromPullbackInvariantPu
   rw [fromPullbackInvariantPushforward_def, ← Adjunction.homEquiv_naturality_left_symm,
     toInvariantPushforwardPullback_comp_invariantPushforwardι, Adjunction.homEquiv_counit,
     Adjunction.left_triangle_components]
-
-/-- A triangle identity: for an equivariant sheaf `F` on `Y`, the unit
-`toInvariantPushforwardPullback` of its sheaf of invariant sections `(p_* F)^K`, followed by the
-morphism of invariant sections that `fromPullbackInvariantPushforward` induces, is the identity
-of `(p_* F)^K`. -/
-@[reassoc]
-theorem
-    toInvariantPushforwardPullback_comp_invariantPushforwardMap_fromPullbackInvariantPushforward :
-    toInvariantPushforwardPullback (e.invariantPushforward p hp) p hp ≫
-        invariantPushforwardMap p hp (e.fromPullbackInvariantPushforward p hp)
-          (e.isHom_fromPullbackInvariantPushforward p hp) = 𝟙 _ := by
-  rw [← cancel_mono (e.invariantPushforwardι p hp), Category.assoc,
-    invariantPushforwardMap_comp_invariantPushforwardι,
-    toInvariantPushforwardPullback_comp_invariantPushforwardι_assoc,
-    unit_app_comp_pushforward_map_fromPullbackInvariantPushforward, Category.id_comp]
 
 end Group
 
