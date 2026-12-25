@@ -506,13 +506,23 @@ found at its bubbling point. -/
 structure IsConstLevelsEmbedding (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M)
     {p : ℝ × ℝ} (P : BubbleLevelTree p) {t : Type*} (e : t ↪ P.ι) (A : R.ι) (m : M)
     (ρ : t → R.ι) (ιP : {x // x ∉ range e} → R.ι) : Prop where
+  /-- Distinct constant levels of `P` go to distinct levels of `R`. -/
   injective : Injective ιP
+  /-- A constant level of `P` without a parent, that is the root of `P`, goes to a child of
+  `A`. -/
   parent_eq_of_parent_eq_none : ∀ x, P.parent x.val = none → R.parent (ιP x) = some A
+  /-- A constant level of `P` whose parent is the constant level `x'` goes to a child of the
+  image of `x'`. -/
   parent_eq_of_parent_eq_some :
     ∀ x x', P.parent x.val = some x'.val → R.parent (ιP x) = some (ιP x')
+  /-- The image of a constant level of `P` has the bubbling point of that level. -/
   w_eq : ∀ x, R.w (ιP x) = P.w x.val
+  /-- The sphere of the image of a constant level of `P` is the constant map at `m`. -/
   sphere_eq : ∀ x, U (ιP x) = fun _ ↦ m
+  /-- The image of a constant level of `P` has at least two children in `R`. -/
   two_le_natCard : ∀ x, 2 ≤ Nat.card {r // R.parent r = some (ιP x)}
+  /-- For a leaf `e b` of `P` whose parent is the constant level `x`, the level `ρ b` of `R` is
+  a child of the image of `x`, with the bubbling point of `e b`. -/
   leaf : ∀ b x, P.parent (e b) = some x.val →
     R.parent (ρ b) = some (ιP x) ∧ R.w (ρ b) = P.w (e b)
 
