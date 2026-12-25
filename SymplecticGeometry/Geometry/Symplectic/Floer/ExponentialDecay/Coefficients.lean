@@ -145,7 +145,7 @@ theorem exists_norm_coefficients_le_of_norm_le_exp {r κ C : ℝ} (hr : 0 < r) (
   refine ⟨s₀, has₀, M₁ + M₂ + M₃, fun z hz ↦ ?_⟩
   obtain ⟨ha, hx⟩ := hs₀ z.re z.im hz
   have hwdef : (fun z : ℂ ↦ v (z.re, z.im)) = v ∘ equivRealProdCLM := funext fun z ↦ by simp
-  have hw := hv.differentiableAt_apply_re_im ha
+  have hw := hv.differentiableAt_apply_re_im (isOpen_Ioi.prod isOpen_univ) ⟨ha, mem_univ _⟩
   set x := v (z.re, z.im)
   obtain ⟨hD₁, hlip₁⟩ := hM₁ z.im x hx
   obtain ⟨hD₂, hlip₂⟩ := hM₂ z.im x hx
@@ -235,7 +235,7 @@ theorem exists_norm_fderiv_fderiv_coefficients_le_of_norm_le_exp {r κ C : ℝ} 
   refine ⟨s₀, has₀, 2 * (M₁ + M₂ + M₃), fun z hz ↦ ?_⟩
   obtain ⟨ha, hx⟩ := hs₀ z.re z.im hz
   have hwdef : (fun z : ℂ ↦ v (z.re, z.im)) = v ∘ equivRealProdCLM := funext fun z ↦ by simp
-  have hw := hv.contDiffAt_apply_re_im ha
+  have hw := hv.contDiffAt_apply_re_im (isOpen_Ioi.prod isOpen_univ) ⟨ha, mem_univ _⟩
   set x := v (z.re, z.im)
   have hcd {E' : Type _} [NormedAddCommGroup E'] [NormedSpace ℝ E'] {g : ℝ × F → E'}
       (hg : ContDiffOn ℝ 3 g U) : ContDiffAt ℝ 2 g (z.im, x) :=

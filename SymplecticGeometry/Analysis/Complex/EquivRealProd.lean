@@ -54,8 +54,8 @@ the real coordinates, is a proper map.
   chain rule for the same maps, from Tau Ceti's `TauCeti.fderiv_fderiv_comp_apply`, and two
   bounds on their second derivative.
 * `DifferentiableOn.differentiableAt_apply_re_im` and `ContDiffOn.contDiffAt_apply_re_im`: a map
-  that is differentiable, or `Cⁿ`, on a half-plane `Ioi a ×ˢ univ` of `ℝ × ℝ` is so at each `z`
-  with `a < z.re` when read on `ℂ`.
+  that is differentiable, or `Cⁿ`, on an open set `s` of `ℝ × ℝ` is so, read on `ℂ`, at each `z`
+  with `(z.re, z.im) ∈ s`.
 -/
 
 public section
@@ -284,33 +284,30 @@ theorem norm_fderiv_fderiv_comp_im_prod_le {g : ℝ × V → E} {w : ℂ → V} 
 
 end CompImProd
 
-section HalfPlane
+section ReIm
 
-open Set
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {u : ℝ × ℝ → E}
+  {s : Set (ℝ × ℝ)} {z : ℂ}
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {u : ℝ × ℝ → E} {a : ℝ} {z : ℂ}
-
-/-- A map that is differentiable on the half-plane `Ioi a ×ˢ univ` of `ℝ × ℝ`, read on `ℂ`, is
-differentiable at each `z` with `a < z.re`. -/
+/-- A map that is differentiable on an open set `s` of `ℝ × ℝ`, read on `ℂ`, is differentiable
+at each `z` with `(z.re, z.im) ∈ s`. -/
 theorem _root_.DifferentiableOn.differentiableAt_apply_re_im
-    (hu : DifferentiableOn ℝ u (Ioi a ×ˢ univ)) (hz : a < z.re) :
+    (hu : DifferentiableOn ℝ u s) (hs : IsOpen s) (hz : (z.re, z.im) ∈ s) :
     DifferentiableAt ℝ (fun y : ℂ ↦ u (y.re, y.im)) z := by
   have h : DifferentiableAt ℝ u (equivRealProdCLM z) := by
-    simpa using hu.differentiableAt ((isOpen_Ioi.prod isOpen_univ).mem_nhds
-      (show (z.re, z.im) ∈ Ioi a ×ˢ univ from ⟨hz, mem_univ _⟩))
+    simpa using hu.differentiableAt (hs.mem_nhds hz)
   simpa [Function.comp_def] using h.comp z equivRealProdCLM.differentiableAt
 
-/-- A map that is `Cⁿ` on the half-plane `Ioi a ×ˢ univ` of `ℝ × ℝ`, read on `ℂ`, is `Cⁿ` at
-each `z` with `a < z.re`. -/
+/-- A map that is `Cⁿ` on an open set `s` of `ℝ × ℝ`, read on `ℂ`, is `Cⁿ` at each `z` with
+`(z.re, z.im) ∈ s`. -/
 theorem _root_.ContDiffOn.contDiffAt_apply_re_im {n : WithTop ℕ∞}
-    (hu : ContDiffOn ℝ n u (Ioi a ×ˢ univ)) (hz : a < z.re) :
+    (hu : ContDiffOn ℝ n u s) (hs : IsOpen s) (hz : (z.re, z.im) ∈ s) :
     ContDiffAt ℝ n (fun y : ℂ ↦ u (y.re, y.im)) z := by
   have h : ContDiffAt ℝ n u (equivRealProdCLM z) := by
-    simpa using hu.contDiffAt ((isOpen_Ioi.prod isOpen_univ).mem_nhds
-      (show (z.re, z.im) ∈ Ioi a ×ˢ univ from ⟨hz, mem_univ _⟩))
+    simpa using hu.contDiffAt (hs.mem_nhds hz)
   simpa [Function.comp_def] using h.comp z equivRealProdCLM.contDiff.contDiffAt
 
-end HalfPlane
+end ReIm
 
 end Complex
 
