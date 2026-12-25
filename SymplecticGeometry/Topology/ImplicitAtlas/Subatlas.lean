@@ -234,6 +234,17 @@ theorem eq_relabel
     h₄ I J h x ((kuranishiZeroSet_relabelKuranishi f 𝒜.kuranishi I J) ▸ x.property)
   rfl
 
+omit [DecidableEq A'] in
+/-- If the regular footprints `V_I` with `I ⊆ S` cover `X`, then so do the footprints of the
+finite sets of indices of `S`, mapped into `A`. -/
+theorem iUnion_footprint_map_subtype_eq_univ {S : Set A}
+    (hS : ⋃ (I : Finset A) (_ : (I : Set A) ⊆ S), 𝒜.footprint I = univ) :
+    ⋃ I : Finset S, 𝒜.footprint (I.map (.subtype (· ∈ S))) = univ :=
+  eq_univ_of_forall fun y ↦ by
+    classical
+    obtain ⟨I, hIS, hy⟩ := mem_iUnion₂.1 (hS.ge (mem_univ y))
+    exact mem_iUnion.2 ⟨I.subtype (· ∈ S), by rwa [subtype_map_of_mem fun α hα ↦ hIS hα]⟩
+
 end ImplicitAtlas.Core
 
 /-- The core of Tau Ceti's relabelling of an implicit atlas is the relabelling of its core. -/
@@ -355,6 +366,7 @@ include hf in
 theorem iUnion_footprint_boundaryAtlas_map :
     ⋃ I : Finset A', 𝒜.boundaryAtlas.footprint (I.map f) = univ := by
   simp only [footprint_boundaryAtlas, ← preimage_iUnion, hf, Set.preimage_univ]
+
 /-- **The boundary atlas of the relabelling is the relabelling of the boundary atlas**, up to the
 isomorphism whose pieces are identities: both have thickenings `∂X_(f I)`, and the same Kuranishi
 maps, regular loci and footprint maps. -/
@@ -418,17 +430,6 @@ namespace ImplicitAtlasWithBoundary
 
 variable {bd : Set X} {d : ℤ} (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
 
-omit [DecidableEq A'] in
-/-- The regular footprints `V_I` with `I ⊆ S` cover `X` exactly when the footprints of the
-finite sets of `S`, mapped into `A`, do. -/
-theorem iUnion_footprint_map_subtype_eq_univ {S : Set A}
-    (hS : ⋃ (I : Finset A) (_ : (I : Set A) ⊆ S), 𝒜.footprint I = univ) :
-    ⋃ I : Finset S, 𝒜.footprint (I.map (.subtype (· ∈ S))) = univ :=
-  eq_univ_of_forall fun y ↦ by
-    classical
-    obtain ⟨I, hIS, hy⟩ := mem_iUnion₂.1 (hS.ge (mem_univ y))
-    exact mem_iUnion.2 ⟨I.subtype (· ∈ S), by rwa [subtype_map_of_mem fun α hα ↦ hIS hα]⟩
-
 /-- The **subatlas** of an implicit atlas with boundary on a set `S` of indices, when the regular
 footprints `V_I` with `I ⊆ S` cover `X`: the relabelling along the inclusion `S ↪ A`. -/
 noncomputable def restrict (S : Set A)
@@ -436,7 +437,7 @@ noncomputable def restrict (S : Set A)
     ImplicitAtlasWithBoundary (fun α : S ↦ Γ α) (fun α : S ↦ E α) (fun α : S ↦ ρ α)
       (fun I ↦ T (I.map (.subtype (· ∈ S))))
       (ImplicitAtlas.relabelAct (.subtype (· ∈ S)) act) X bd d :=
-  𝒜.relabel (.subtype (· ∈ S)) (𝒜.iUnion_footprint_map_subtype_eq_univ hS)
+  𝒜.relabel (.subtype (· ∈ S)) (𝒜.toCore.iUnion_footprint_map_subtype_eq_univ hS)
 
 /-- The subatlas on `S` is the relabelling of `𝒜` along the inclusion `S ↪ A`. -/
 theorem restrict_eq_relabel (S : Set A)
