@@ -13,7 +13,6 @@ public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Basic
 import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Flow
 import SymplecticGeometry.Geometry.Symplectic.Moser.Field
-import SymplecticGeometry.Geometry.Symplectic.Moser.Parameter
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Real
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Family
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.TimeExtension
@@ -121,8 +120,8 @@ over the parameter manifold and the families they make over parameter and time) 
 `TauCeti.SmoothTwoForm.exists_diffeomorph_prod_mpullback_eq_of_mextDeriv_eq_sub`
 (`Moser/Parameter.lean`), and it takes the time-one maps, jointly smooth in the parameter and
 the point, from
-`SymplecticGeometry.exists_contMDiff_diffeomorph_eq_timeDependentFlowOf_moserField` in the same
-file. Finally,
+`SymplecticGeometry.exists_contMDiff_diffeomorph_eq_timeDependentFlowOf_moserField`
+(`Moser/Field.lean`). Finally,
 `TauCeti.SmoothTwoForm.exists_diffeotopy_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub` is
 its case of a parameter in `[0, 1]`.
 

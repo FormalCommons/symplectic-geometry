@@ -9,9 +9,8 @@ import TauCeti.Geometry.Manifold.Diffeomorph.Family
 public import TauCeti.Geometry.Manifold.DifferentialForm.Closed.Basic
 public import TauCeti.Geometry.Manifold.TwoForm.Basic
 import TauCeti.Geometry.Symplectic.Manifold.Moser.Path
-public import SymplecticGeometry.Geometry.Symplectic.Moser.Field
+import SymplecticGeometry.Geometry.Symplectic.Moser.Field
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
-import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
 import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
@@ -29,7 +28,8 @@ The segments are run with the smooth step `Real.smoothTransition` as clock: the 
 these families need no cutoff. They are those of one family of two-forms over the points `(p, s)`
 of `P × ℝ` (`SymplecticGeometry.moserField`), hence jointly smooth in `(p, s, x)`. Their flows
 are complete because `N` is compact, and `χ_p` is the time-one map, jointly smooth in `(p, x)`
-by `TauCeti.contMDiff_timeDependentFlowDiffeomorph_param`; `Diffeomorph.prodCongrRight` turns
+by `SymplecticGeometry.exists_contMDiff_diffeomorph_eq_timeDependentFlowOf_moserField`
+(`Moser/Field.lean`); `Diffeomorph.prodCongrRight` turns
 the family `χ` into a diffeomorphism of `P × N`. For a fixed `p`, the field `X_{p,·}` is Tau
 Ceti's Moser vector field of the segment from `ω₀` to `σ_p` with the primitive `β_p`, so `χ_p`
 is the time-one map of Tau Ceti's Moser isotopy of that segment
@@ -50,11 +50,6 @@ on a closed manifold.
 
 ## Main results
 
-* `SymplecticGeometry.contMDiff_moserField_param`: the cut-off Moser fields of families of
-  forms over `P × ℝ` are jointly smooth in the parameter, the time and the point.
-* `SymplecticGeometry.exists_contMDiff_diffeomorph_eq_timeDependentFlowOf_moserField`: when
-  their suspensions are complete, their time-one maps are diffeomorphisms that depend smoothly
-  on the parameter.
 * `TauCeti.SmoothTwoForm.exists_diffeomorph_prod_mpullback_eq_of_mextDeriv_eq_sub`: Moser
   stability on a closed manifold, with a parameter in a manifold.
 
@@ -70,59 +65,6 @@ public section
 
 open Set TauCeti
 open scoped Manifold ContDiff
-
-namespace SymplecticGeometry
-
-section TimeOne
-
-variable {E H N : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  [TopologicalSpace N] [ChartedSpace H N] [IsManifold I ∞ N]
-  {EP HP P : Type*} [NormedAddCommGroup EP] [NormedSpace ℝ EP] [TopologicalSpace HP]
-  {IP : ModelWithCorners ℝ EP HP} [TopologicalSpace P] [ChartedSpace HP P] [IsManifold IP ∞ P]
-  {Ω : SmoothForm ((IP.prod 𝓘(ℝ, ℝ)).prod I) ((P × ℝ) × N) ℝ 2}
-  {B : SmoothForm ((IP.prod 𝓘(ℝ, ℝ)).prod I) ((P × ℝ) × N) ℝ 1} {ρ : (P × ℝ) × N → ℝ}
-
-/-- For families `Ω` and `B` of forms on `N` over the points `(p, s)` of `P × ℝ` and a smooth
-cutoff `ρ` such that the slice `Ω_{p,s}` is nondegenerate at `x` at every point `((p, s), x)` of
-the support of `ρ`, the cut-off Moser fields `X_{p,s} = moserField Ω B ρ (p, s)` are jointly
-smooth in `(p, s, x)`. -/
-theorem contMDiff_moserField_param (hρ : ContMDiff ((IP.prod 𝓘(ℝ, ℝ)).prod I) 𝓘(ℝ) ∞ ρ)
-    (hinv : ∀ q ∈ tsupport ρ, (SmoothTwoForm.flat
-      (SmoothForm.mpullback (Prod.mk q.1) (contMDiff_const.prodMk contMDiff_id) Ω)
-        q.2).IsInvertible) :
-    ContMDiff (IP.prod (𝓘(ℝ, ℝ).prod I)) I.tangent ∞
-      (fun q : P × ℝ × N ↦ (⟨q.2.2, moserField Ω B ρ (q.1, q.2.1) q.2.2⟩ : TangentBundle I N)) :=
-  (contMDiff_moserField Ω B hρ hinv).comp
-    ((contMDiff_fst.prodMk contMDiff_snd.fst).prodMk contMDiff_snd.snd)
-
-/-- **The time-one maps of a family of Moser fields over a parameter.** Let the model
-space of the boundaryless Hausdorff manifold `N` be finite-dimensional, and that of the
-boundaryless Hausdorff manifold `P` complete. For families `Ω` and `B` of forms on `N` over
-the points `(p, s)` of `P × ℝ` and a smooth cutoff `ρ` such that the slice `Ω_{p,s}` is
-nondegenerate at `x` at every point `((p, s), x)` of the support of `ρ`, if the suspension of
-every field `s ↦ moserField Ω B ρ (p, s)` is complete, then the time-one maps of these fields,
-from time `0`, are diffeomorphisms `χ_p` of `N` and `(p, x) ↦ χ_p x` is smooth. -/
-theorem exists_contMDiff_diffeomorph_eq_timeDependentFlowOf_moserField [I.Boundaryless]
-    [T2Space N] [CompleteSpace EP] [T2Space P] [BoundarylessManifold IP P]
-    (hρ : ContMDiff ((IP.prod 𝓘(ℝ, ℝ)).prod I) 𝓘(ℝ) ∞ ρ)
-    (hinv : ∀ q ∈ tsupport ρ, (SmoothTwoForm.flat
-      (SmoothForm.mpullback (Prod.mk q.1) (contMDiff_const.prodMk contMDiff_id) Ω)
-        q.2).IsInvertible)
-    (hc : ∀ p, IsCompleteVectorField
-      (timeDependentSuspensionField fun s ↦ moserField Ω B ρ (p, s))) :
-    ∃ χ : P → N ≃ₘ⟮I, I⟯ N, ContMDiff (IP.prod I) I ∞ (fun q : P × N ↦ χ q.1 q.2) ∧
-      ∀ p x, χ p x = timeDependentFlowOf (fun s ↦ moserField Ω B ρ (p, s)) 0 1 x := by
-  have hY := contMDiff_moserField_param (B := B) hρ hinv
-  exact ⟨fun p ↦ timeDependentFlowDiffeomorph (hc p) le_top
-      (hY.comp (contMDiff_const.prodMk contMDiff_id)) 0 1,
-    (contMDiff_timeDependentFlowDiffeomorph_param le_top hY hc 0).comp
-      (contMDiff_fst.prodMk (contMDiff_const.prodMk contMDiff_snd)),
-    fun _ _ ↦ timeDependentFlowDiffeomorph_apply ..⟩
-
-end TimeOne
-
-end SymplecticGeometry
 
 namespace TauCeti.SmoothTwoForm
 
