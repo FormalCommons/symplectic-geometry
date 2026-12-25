@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.PL.Triangulation.Basic
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
+import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Subcomplex
 
 /-!
 # Triangulations whose subcomplexes triangulate the closed strata of a map
@@ -35,11 +36,24 @@ PL triangulation is determined by its triangulation
 stratum consists of the faces whose points all lie in the closed stratum
 (`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.mem_subcomplex_iff`).
 
+A stratified PL triangulation `T` of `(M, t₀, stratum)` is carried along a piecewise-linear
+homeomorphism `φ : PLHomeomorph t₀ t₁` and an order isomorphism `e : I ≃o J` that `φ` respects,
+`stratum' (φ x) = e (stratum x)`, to one of `(N, t₁, stratum')`, `T.map φ e h`
+(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.map`). Its triangulation is
+that of `T` pushed forward along `φ` (`SymplecticGeometry.OrderedTriangulation.map`), with the
+vertices and the complex of `T`, and its subcomplex at `t : J` is that of `T` at `e.symm t`. The
+identity of `N` is piecewise linear from `t₁` to it: read back in `M`, it is `φ⁻¹` followed by
+the identity of `M` from `t₀` to the triangulation of `T`. Transport along the identity is the
+identity, transport along a composite is the composite of the transports, and `φ`, `φ.symm` give
+inverse bijections
+(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.mapEquiv`).
+
 Cells (`SymplecticGeometry.PLCell`, in
 `SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Basic.lean`) have fields of this form, and
 their PL triangulations (`SymplecticGeometry.PLCell.PLTriangulation`, in
 `SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/PLTriangulation/Basic.lean`) are stratified
-PL triangulations.
+PL triangulations. The transports of PL triangulations of a cell and of its boundary along an
+isomorphism of cells are instances of `StratifiedPLTriangulation.map`.
 
 ## Main definitions
 
@@ -48,28 +62,40 @@ PL triangulations.
 * `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.toPLHomeomorph`: the
   identity, as a piecewise-linear homeomorphism from the reference triangulation to a stratified
   PL triangulation.
+* `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.map`,
+  `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.mapEquiv`: the transport of
+  a stratified PL triangulation along a piecewise-linear homeomorphism and an order isomorphism of
+  the strata, and the bijection it gives.
 
 ## Main results
 
 * `SymplecticGeometry.OrderedTriangulation.preimage_Iic_of_stratum_le_iff`,
+  `SymplecticGeometry.OrderedTriangulation.isClosed_preimage_Iic_of_stratum_le_iff`,
   `SymplecticGeometry.OrderedTriangulation.mem_iff_of_stratum_le_iff`,
   `SymplecticGeometry.OrderedTriangulation.le_of_stratum_le_iff`,
   `SymplecticGeometry.OrderedTriangulation.apply_top_of_stratum_le_iff`: a family of subcomplexes
   that triangulates the closed strata of a map gives each closed stratum as the image of a
-  polyhedron, has as faces the faces whose points lie in the closed stratum, is monotone, and is
-  the whole complex at a greatest index.
+  polyhedron, so that the closed strata are closed, has as faces the faces whose points lie in
+  the closed stratum, is monotone, and is the whole complex at a greatest index.
 * `SymplecticGeometry.OrderedTriangulation.eq_of_stratum_le_iff`: two such families for the same
   map in the same triangulation are equal.
 * `SymplecticGeometry.OrderedTriangulation.map_eq_of_stratum_le_iff`: two such families for the
   same map, in two triangulations, correspond under a bijection of vertices that induces the
   identity.
 * `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.preimage_Iic`,
+  `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.isClosed_preimage_Iic`,
   `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.subcomplex_mono`,
   `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.subcomplex_top`,
   `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.mem_subcomplex_iff`: these
   facts for a stratified PL triangulation.
 * `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.ext`: a stratified PL
   triangulation is determined by its triangulation.
+* `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.map_refl`,
+  `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.map_map`,
+  `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.map_symm_map`,
+  `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.map_map_symm`: transport
+  along the identity is the identity, transport along a composite is the composite of the
+  transports, and transport along the inverses undoes it.
 
 ## References
 
@@ -110,6 +136,15 @@ theorem preimage_Iic_of_stratum_le_iff
     stratum ⁻¹' Iic s = t.e '' AbstractSimplicialComplex.realizationPolyhedron t.K (L s) := by
   rw [t.e.image_eq_preimage_symm]
   exact Set.ext fun x => h x s
+
+/-- If `stratum x ≤ s` exactly when `t.e.symm x` lies in the polyhedron of `L s`, then the closed
+strata of `stratum` are closed. -/
+theorem isClosed_preimage_Iic_of_stratum_le_iff
+    (h : ∀ x s, stratum x ≤ s ↔
+      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
+    (s : I) : IsClosed (stratum ⁻¹' Iic s) := by
+  rw [t.preimage_Iic_of_stratum_le_iff h, AbstractSimplicialComplex.realizationPolyhedron_def]
+  exact t.e.isClosedMap _ (AbstractSimplicialComplex.isClosed_setOf_support_mem _)
 
 /-- If `stratum x ≤ s` exactly when `t.e.symm x` lies in the polyhedron of `L s`, then
 `stratum x ≤ s` exactly when the support of the barycentric coordinates of `t.e.symm x` is a face
@@ -267,6 +302,11 @@ theorem preimage_Iic (s : I) :
         (T.subcomplex s) :=
   T.triangulation.preimage_Iic_of_stratum_le_iff T.stratum_le_iff s
 
+include T in
+/-- The closed strata of a map with a stratified PL triangulation are closed. -/
+theorem isClosed_preimage_Iic (s : I) : IsClosed (stratum ⁻¹' Iic s) :=
+  T.triangulation.isClosed_preimage_Iic_of_stratum_le_iff T.stratum_le_iff s
+
 /-- A point lies in the closed stratum of `s` exactly when the support of its barycentric
 coordinates in a stratified PL triangulation is a face of the subcomplex of `s`. -/
 theorem stratum_le_iff_support_mem (x : M) (s : I) :
@@ -310,6 +350,126 @@ triangulating complex. -/
 theorem subcomplex_top [OrderTop I] :
     T.subcomplex ⊤ = T.triangulation.K.toPreAbstractSimplicialComplex :=
   T.triangulation.apply_top_of_stratum_le_iff T.subcomplex_le T.stratum_le_iff
+
+end StratifiedPLTriangulation
+
+/-! ### Transport along piecewise-linear homeomorphisms -/
+
+namespace StratifiedPLTriangulation
+
+variable {N P : Type u} [TopologicalSpace N] [TopologicalSpace P] {J : Type*} {K : Type*}
+  [Preorder J] [Preorder K] {t₀ : OrderedTriangulation M} {t₁ : OrderedTriangulation N}
+  {t₂ : OrderedTriangulation P} {stratum : M → I} {stratum' : N → J} {stratum'' : P → K}
+
+/-- The **transport of a stratified PL triangulation** `T` along a piecewise-linear homeomorphism
+`φ` and an order isomorphism `e` of the strata that `φ` respects: the triangulation of `T` pushed
+forward along `φ`, with the subcomplex of `T` at `e.symm t` as the subcomplex of `t`. The body is
+exposed so that its triangulation and subcomplexes are these by definition. -/
+@[expose]
+def map (T : t₀.StratifiedPLTriangulation stratum) (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
+    (h : ∀ x, stratum' (φ x) = e (stratum x)) : t₁.StratifiedPLTriangulation stratum' where
+  triangulation := T.triangulation.map φ.toHomeomorph
+  isPLMap_id := by
+    rw [isPLMap_map_right_iff, Function.comp_id, PLHomeomorph.coe_toHomeomorph_symm]
+    exact T.isPLMap_id.comp φ.symm.isPLMap
+  subcomplex t := T.subcomplex (e.symm t)
+  subcomplex_le _ := T.subcomplex_le _
+  stratum_le_iff y t := by
+    have := T.stratum_le_iff (φ.symm y) (e.symm t)
+    rw [OrderIso.le_symm_apply, ← h, PLHomeomorph.apply_symm_apply] at this
+    rw [map_e, Homeomorph.symm_trans_apply, PLHomeomorph.coe_toHomeomorph_symm]
+    -- The complex of the push-forward is that of `T` by the definition of
+    -- `OrderedTriangulation.map`, which states it in no lemma.
+    exact this
+
+variable (T : t₀.StratifiedPLTriangulation stratum)
+
+/-- The triangulation of the transport of `T` along `φ` is that of `T`, pushed forward along
+`φ`. -/
+@[simp]
+theorem map_triangulation (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
+    (h : ∀ x, stratum' (φ x) = e (stratum x)) :
+    (T.map φ e h).triangulation = T.triangulation.map φ.toHomeomorph :=
+  (rfl)
+
+/-- The subcomplex of `t` in the transport of `T` along `φ` and `e` is the subcomplex of
+`e.symm t` in `T`. -/
+theorem map_subcomplex (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
+    (h : ∀ x, stratum' (φ x) = e (stratum x)) (t : J) :
+    (T.map φ e h).subcomplex t = T.subcomplex (e.symm t) :=
+  (rfl)
+
+/-- A simplex lies in the subcomplex of `t` in the transport of `T` along `φ` and `e` exactly
+when it lies in the subcomplex of `e.symm t` in `T`. -/
+@[simp]
+theorem mem_map_subcomplex_iff (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
+    (h : ∀ x, stratum' (φ x) = e (stratum x)) (t : J) (σ : Finset (T.map φ e h).triangulation.ι) :
+    σ ∈ (T.map φ e h).subcomplex t ↔ σ ∈ T.subcomplex (e.symm t) :=
+  Iff.rfl
+
+/-- A simplex over the vertices of `T` lies in the subcomplex of `t` in the transport of `T` along
+`φ` and `e` exactly when it lies in the subcomplex of `e.symm t` in `T`: this is
+`mem_map_subcomplex_iff` for a simplex typed over the vertex type of `T` rather than over that of
+its transport. -/
+@[simp]
+theorem mem_map_subcomplex_iff' (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
+    (h : ∀ x, stratum' (φ x) = e (stratum x)) (t : J) (σ : Finset T.triangulation.ι) :
+    σ ∈ (T.map φ e h).subcomplex t ↔ σ ∈ T.subcomplex (e.symm t) :=
+  Iff.rfl
+
+/-- Transport along the identity is the identity. -/
+@[simp]
+theorem map_refl (h : ∀ x, stratum (PLHomeomorph.refl t₀ x) = OrderIso.refl I (stratum x)) :
+    T.map (PLHomeomorph.refl t₀) (OrderIso.refl I) h = T :=
+  ext <| by rw [map_triangulation, PLHomeomorph.refl_toHomeomorph, OrderedTriangulation.map_refl]
+
+/-- Transport along `φ` and `e`, then along `ψ` and `e'`, is transport along `φ.trans ψ` and
+`e.trans e'`. -/
+@[simp]
+theorem map_map (φ : PLHomeomorph t₀ t₁) (e : I ≃o J) (h : ∀ x, stratum' (φ x) = e (stratum x))
+    (ψ : PLHomeomorph t₁ t₂) (e' : J ≃o K) (h' : ∀ y, stratum'' (ψ y) = e' (stratum' y)) :
+    (T.map φ e h).map ψ e' h' = T.map (φ.trans ψ) (e.trans e') (fun x => by
+      rw [PLHomeomorph.trans_apply, h', h, OrderIso.trans_apply]) :=
+  ext <| by
+    rw [map_triangulation, map_triangulation, map_triangulation, PLHomeomorph.trans_toHomeomorph,
+      OrderedTriangulation.map_map]
+
+/-- Transport along `φ` and `e`, then along their inverses, is the identity. -/
+theorem map_symm_map (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
+    (h : ∀ x, stratum' (φ x) = e (stratum x)) :
+    (T.map φ e h).map φ.symm e.symm (PLHomeomorph.stratum_symm_apply h) = T :=
+  ext <| by
+    rw [map_triangulation, map_triangulation, OrderedTriangulation.map_map,
+      PLHomeomorph.symm_toHomeomorph, Homeomorph.self_trans_symm, OrderedTriangulation.map_refl]
+
+/-- Transport along the inverses of `φ` and `e`, then along `φ` and `e`, is the identity. -/
+theorem map_map_symm (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
+    (h : ∀ x, stratum' (φ x) = e (stratum x)) (T : t₁.StratifiedPLTriangulation stratum') :
+    (T.map φ.symm e.symm (PLHomeomorph.stratum_symm_apply h)).map φ e h = T :=
+  ext <| by
+    rw [map_triangulation, map_triangulation, OrderedTriangulation.map_map,
+      PLHomeomorph.symm_toHomeomorph, Homeomorph.symm_trans_self, OrderedTriangulation.map_refl]
+
+/-- The **bijection of stratified PL triangulations** that a piecewise-linear homeomorphism `φ`
+and an order isomorphism `e` of the strata that it respects give: the transport along `φ` and
+`e`, with the transport along their inverses as inverse. -/
+def mapEquiv (φ : PLHomeomorph t₀ t₁) (e : I ≃o J) (h : ∀ x, stratum' (φ x) = e (stratum x)) :
+    t₀.StratifiedPLTriangulation stratum ≃ t₁.StratifiedPLTriangulation stratum' where
+  toFun T := T.map φ e h
+  invFun T := T.map φ.symm e.symm (PLHomeomorph.stratum_symm_apply h)
+  left_inv T := T.map_symm_map φ e h
+  right_inv T := map_map_symm φ e h T
+
+@[simp]
+theorem mapEquiv_apply (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
+    (h : ∀ x, stratum' (φ x) = e (stratum x)) : mapEquiv φ e h T = T.map φ e h :=
+  (rfl)
+
+@[simp]
+theorem mapEquiv_symm_apply (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
+    (h : ∀ x, stratum' (φ x) = e (stratum x)) (T : t₁.StratifiedPLTriangulation stratum') :
+    (mapEquiv φ e h).symm T = T.map φ.symm e.symm (PLHomeomorph.stratum_symm_apply h) :=
+  (rfl)
 
 end StratifiedPLTriangulation
 
