@@ -68,6 +68,9 @@ Facts about inner product spaces that complement Mathlib's
   `v` with the components of a pair.
 * `LinearIsometryEquiv.inner_symm_one_left`: a linear isometry `e` of an inner product space onto
   its scalar field is `v ↦ ⟪e.symm 1, v⟫`.
+* `ContinuousLinearMap.im_inner_add_smul_I_smul_id_add_eq_zero`: on a complex inner product
+  space, multiplication by `i` is skew for `Im ⟪·, ·⟫`, so adding a real multiple of
+  `Complex.I • ContinuousLinearMap.id ℝ F` to a map that is skew for `Im ⟪·, ·⟫` keeps it so.
 
 ## References
 
@@ -288,6 +291,21 @@ theorem real_inner_I_smul_smul_add_smul (u : L) (a b c d : ℝ) :
   simp only [inner_add_left, inner_add_right, inner_neg_left, real_inner_smul_left,
     real_inner_smul_right, h1, h2, h3, h4]
   ring
+
+/-- **Shifting by a real multiple of `i` keeps a map infinitesimally symplectic** for
+`Im ⟪·, ·⟫`: multiplication by `i` is skew for the Hermitian product. -/
+theorem _root_.ContinuousLinearMap.im_inner_add_smul_I_smul_id_add_eq_zero {F : Type*}
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F] {T : F →L[ℝ] F}
+    (hT : ∀ v w, (inner ℂ (T v) w).im + (inner ℂ v (T w)).im = 0) (r : ℝ) (v w : F) :
+    (inner ℂ ((T + r • Complex.I • ContinuousLinearMap.id ℝ F) v) w).im +
+      (inner ℂ v ((T + r • Complex.I • ContinuousLinearMap.id ℝ F) w)).im = 0 := by
+  have hI : (inner ℂ (r • Complex.I • v) w).im + (inner ℂ v (r • Complex.I • w)).im = 0 := by
+    rw [← Complex.coe_smul, ← Complex.coe_smul, inner_smul_left, inner_smul_left,
+      inner_smul_right, inner_smul_right]
+    simp
+  simp only [add_apply, smul_apply, ContinuousLinearMap.id_apply, inner_add_left, inner_add_right,
+    Complex.add_im]
+  linarith [hT v w]
 
 end ComplexScalars
 

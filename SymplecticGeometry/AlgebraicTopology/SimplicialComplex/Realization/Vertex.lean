@@ -11,6 +11,7 @@ public import TauCeti.Analysis.Convex.SimplicialComplex.Map
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Convex
 import SymplecticGeometry.Data.Finsupp.Basic
+import SymplecticGeometry.Order.Hom.Lift
 
 /-!
 # The vertices of a geometric complex as a type
@@ -344,18 +345,14 @@ def mapLinearOrder (hN : L.map f hf haff = N) : LinearOrder (Vertex N) :=
 `mapLinearOrder` that it carries to `N`. -/
 def orderIsoMap (hN : L.map f hf haff = N) :
     @OrderIso (Vertex L) (Vertex N) _ (mapLinearOrder L hN).toLE :=
-  letI := mapLinearOrder L hN
-  { toEquiv := (equivMap L hf haff).trans (Equiv.cast (congrArg Vertex hN))
-    map_rel_iff' {v w} := by
-      -- The order of `N` is lifted along the inverse of this bijection (`LinearOrder.lift'`).
-      change Equiv.symm _ (Equiv.trans _ _ v) ≤ Equiv.symm _ (Equiv.trans _ _ w) ↔ v ≤ w
-      simp only [Equiv.symm_apply_apply] }
+  -- `mapLinearOrder` is the order that this bijection carries from `Vertex L`.
+  ((equivMap L hf haff).trans (Equiv.cast (congrArg Vertex hN))).toOrderIsoLift
 
 /-- The bijection underlying `orderIsoMap` is `equivMap`, read in `Vertex N` along
 `L.map f hf haff = N`. -/
 theorem orderIsoMap_toEquiv (hN : L.map f hf haff = N) :
     (orderIsoMap L hN).toEquiv = (equivMap L hf haff).trans (Equiv.cast (congrArg Vertex hN)) :=
-  (rfl)
+  Equiv.toOrderIsoLift_toEquiv _
 
 /-- The order isomorphism `orderIsoMap` sends a vertex `v` of `L` to `f v`. -/
 @[simp]
