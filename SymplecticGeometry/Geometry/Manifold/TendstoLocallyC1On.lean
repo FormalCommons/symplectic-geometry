@@ -30,6 +30,8 @@ manifold `M` converges to a map `v` in `C¹` on compact subsets. This file names
 * `SymplecticGeometry.TendstoLocallyC1On.mono`: the convergence passes to a subset.
 * `SymplecticGeometry.TendstoLocallyC1On.comp_tendsto`: and to a finer filter of indices, such as
   along a subsequence.
+* `SymplecticGeometry.TendstoLocallyC1On.tendsto_comp`: on an open set and through an inducing
+  `e`, the maps converge along points that converge in the set, where the limit is continuous.
 
 ## References
 
@@ -84,6 +86,16 @@ theorem comp_tendsto (h : TendstoLocallyC1On I e u v l s) {l' : Filter κ} {g : 
   tendstoLocallyUniformlyOn_comp := h.tendstoLocallyUniformlyOn_comp.comp_tendsto hg
   tendsto_apply y hy := (h.tendsto_apply y hy).comp hg
   tendstoLocallyUniformlyOn_fderiv α := (h.tendstoLocallyUniformlyOn_fderiv α).comp_tendsto hg
+
+/-- **Convergence along moving points.** Let the maps `u k` converge to `v` in `C¹_loc` on an
+open set `s`, read through an inducing `e`. If `y k → x` along `l`, with `x ∈ s` and `v`
+continuous within `s` at `x`, then `u k (y k) → v x`. -/
+theorem tendsto_comp (h : TendstoLocallyC1On I e u v l s) (he : IsInducing e) (hs : IsOpen s)
+    {x : G} (hx : x ∈ s) (hv : ContinuousWithinAt v s x) {y : ι → G}
+    (hy : Tendsto y l (𝓝 x)) : Tendsto (fun k ↦ u k (y k)) l (𝓝 (v x)) := by
+  rw [he.tendsto_nhds_iff]
+  exact h.tendstoLocallyUniformlyOn_comp.tendsto_comp
+    (he.continuous.continuousAt.comp_continuousWithinAt hv) hx (by rwa [hs.nhdsWithin_eq hx])
 
 end TendstoLocallyC1On
 
