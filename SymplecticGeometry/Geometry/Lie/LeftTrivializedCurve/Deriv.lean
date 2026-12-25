@@ -165,6 +165,15 @@ theorem HasLeftTrivializedDerivOn.mono (hg : HasLeftTrivializedDerivOn g ξ s) {
   let ⟨v, hgv, hv⟩ := hg t (hs' ht)
   ⟨v, hgv.mono hs', hv⟩
 
+/-- The condition is local: it holds on `s` if each point of `s` has a neighbourhood on which it
+holds. -/
+theorem hasLeftTrivializedDerivOn_of_locally
+    (h : ∀ t ∈ s, ∃ U ∈ 𝓝 t, HasLeftTrivializedDerivOn g ξ U) :
+    HasLeftTrivializedDerivOn g ξ s := fun t ht ↦ by
+  obtain ⟨U, hU, hg⟩ := h t ht
+  obtain ⟨v, hgv, hv⟩ := hg t (mem_of_mem_nhds hU)
+  exact ⟨v, (hgv.hasMFDerivAt hU).hasMFDerivWithinAt, hv⟩
+
 /-- A curve that is differentiable within `s` at each point of `s` has a left-trivialized
 derivative on `s`: at `t`, its velocity `Manifold.curveVelocityWithin I g s t` within `s`
 translated to the identity by `(g t)⁻¹`. -/
