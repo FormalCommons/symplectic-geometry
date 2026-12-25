@@ -21,6 +21,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
 import SymplecticGeometry.MeasureTheory.Integral.ConcentrationLimit
 import SymplecticGeometry.MeasureTheory.Measure.Prod
 import TauCeti.Geometry.Symplectic.Floer.Compactness.RemovableSingularity.Discrete
+import TauCeti.Topology.MetricSpace.SeparatedBalls
 
 /-!
 # The sphere limit over the bubbling points, and the energy
@@ -82,6 +83,12 @@ On each disc, whose closure lies in `|z| < 2` and whose boundary meets no bubbli
 energies converge to that of the limit plus the masses inside
 (`MeasureTheory.tendsto_setIntegral_of_tendstoLocallyUniformlyOn_sdiff_finset`), and the limit
 reading agrees with that of the limit sphere off the bubbling points.
+
+The compactness theorem states the convergence for a limit `v` in each chart; the regularity,
+the convergence and the masses hold as well for the reading of the smooth limit sphere, which
+agrees with `v` on the open set `D \ Z` and, for small `ε`, on the punctured ball about each
+bubbling point. The masses are set to `0` off the bubbling points in `|z| < r` (resp.
+`|z| < r⁻¹`), so that the energy is the sum of all of them.
 
 For trajectories, a sphere component composed with a pseudoholomorphic diffeomorphism is smooth
 and pseudoholomorphic for the structure of `σ` at its point of attachment
@@ -415,6 +422,70 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] [CompactSpace M]
   {ω : SmoothTwoForm I M} {n : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
+omit [FiniteDimensional ℝ E] [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
+open scoped Classical in
+/-- One chart of `exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset`: the convergence, the
+regularity and the masses of maps `u k` towards a limit `v` hold for any `u₀` that agrees with `v`
+on `D_2 \ Z` (`D_s` being `|z| < s` in the real coordinates `Complex.equivRealProdCLM`), since
+that set is open and, for small `ε`, holds the punctured ball about each bubbling point; and the
+masses may be taken to vanish off the points of `Z` in `D_ρ`. -/
+private theorem exists_tendstoLocallyC1On_of_eqOn {e : M → F} {u : ℕ → ℝ × ℝ → M}
+    {u₀ v : ℝ × ℝ → M} {Z : Finset (ℝ × ℝ)} {m : ℝ × ℝ → ℝ} {δ ρ : ℝ}
+    (hZ : ↑Z ⊆ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2)
+    (heq : ∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z, u₀ y = v y)
+    (hv : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 v (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z))
+    (hconv : TendstoLocallyC1On I e u v atTop (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z))
+    (hint : MeasureTheory.IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v)
+      (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z))
+    (hdens : TendstoLocallyUniformlyOn
+      (fun k ↦ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u k))
+      (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) atTop
+      (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z))
+    (hm : ∀ z ∈ Z, z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ → δ ≤ m z ∧
+      ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
+          ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u k) y) atTop
+        (𝓝 (m z + ∫ y in ball z ε \ {z}, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y))) :
+    ∃ m₀ : ℝ × ℝ → ℝ,
+      ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 u₀ (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∧
+      TendstoLocallyC1On I e u u₀ atTop (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∧
+      MeasureTheory.IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) u₀)
+        (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∧
+      TendstoLocallyUniformlyOn
+        (fun k ↦ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u k))
+        (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) u₀) atTop
+        (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∧
+      support m₀ ⊆ ↑Z ∩ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ ∧
+      (∀ z ∈ Z, z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ → δ ≤ m₀ z ∧
+        ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
+            ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u k) y) atTop
+          (𝓝 (m₀ z + ∫ y in ball z ε \ {z},
+            ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) u₀ y))) ∧
+      ∑ z ∈ Z with z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ, m z = ∑ z ∈ Z, m₀ z := by
+  have hD : IsOpen (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2) :=
+    isOpen_ball.preimage equivRealProdCLM.symm.continuous
+  have hO : IsOpen (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) :=
+    hD.sdiff Z.finite_toSet.isClosed
+  have hvu : EqOn v u₀ (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) :=
+    fun y hy ↦ (heq y hy).symm
+  have hρ := SmoothTwoForm.eqOn_floerEnergyDensity_of_eqOn (Ks := fun _ _ ↦ 0)
+    (Kt := fun _ _ ↦ 0) (ω := ω) hO hvu
+  have hm₀ : ∀ z ∈ Z, z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ →
+      (↑Z ∩ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ).indicator m z = m z :=
+    fun z hz hzρ ↦ indicator_of_mem (⟨hz, hzρ⟩ : z ∈ (↑Z ∩ _ : Set (ℝ × ℝ))) m
+  refine ⟨(↑Z ∩ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ).indicator m, hv.congr heq,
+    hconv.congr_right hO hvu, SmoothTwoForm.integrableOn_floerEnergyDensity_of_eqOn hO hint hvu,
+    hdens.congr_right hρ, support_indicator_subset, fun z hz hzρ ↦ ?_, ?_⟩
+  · rw [hm₀ z hz hzρ]
+    refine ⟨(hm z hz hzρ).1, ?_⟩
+    -- For small `ε`, the punctured ball about `z` lies in `D_2 \ Z`.
+    obtain ⟨ε₀, hε₀, -, hball⟩ := exists_pos_ball_subset_and_ball_sdiff_singleton_subset_sdiff
+      hD Z.finite_toSet (hZ hz)
+    filter_upwards [(hm z hz hzρ).2, Ioo_mem_nhdsGT hε₀] with ε h hε
+    rwa [← MeasureTheory.setIntegral_congr_fun (measurableSet_ball.diff (measurableSet_singleton z))
+      (hρ.mono ((sdiff_subset_sdiff_left (ball_subset_ball hε.2.le)).trans hball))]
+  · rw [Finset.sum_filter]
+    exact Finset.sum_congr rfl fun z hz ↦ by simp [indicator_apply, hz]
+
 open scoped Classical in
 /-- **The limit of the sphere components of a sequence of trajectories, and their energies.** Let
 `σ` be a family of Floer data over the `n`-simplex on a compact boundaryless manifold `M`, and
@@ -429,20 +500,21 @@ attachment of `v_k`, so that the sphere `w_k = x_k.sphereMap hv_k ∘ g_k` is ps
 `σ.J b_k`. Write `D_s` for the Euclidean disc `|z| < s` in the real coordinates
 `Complex.equivRealProdCLM`. Then there are a subsequence `ψ`, a limit `b₀` of the `b_k` along it, a
 radius `r ∈ (1, 2)`, finite sets `Z ⊆ D_2` and `Z' ⊆ D_2` of bubbling points, none on the circles
-`|z| = r` and `|z| = r⁻¹` respectively, maps `v₀`, `v₀'`, masses `m`, `m'`, and a smooth sphere
-`w₀`, pseudoholomorphic for the complex structure of the Riemann sphere and `σ.J b₀`, such that,
-along the subsequence,
+`|z| = r` and `|z| = r⁻¹` respectively, masses `m`, `m'`, and a smooth sphere `w₀`,
+pseudoholomorphic for the complex structure of the Riemann sphere and `σ.J b₀`, such that, along
+the subsequence,
 
-* off `Z`, the readings of the `w_k` in the affine chart converge to `v₀` pointwise, locally
-  uniformly after `e`, and with the derivatives of their expressions in every chart of `M`; `v₀`
-  is `C¹` there and is the reading of `w₀`, its energy density is integrable there, and the energy
-  densities of the readings converge locally uniformly to it; and likewise in the chart
-  `invChart.symm` at `∞`, off `Z'`, with `v₀'`;
-* every point `z` of `Z` in `D_r` carries a mass `m z ≥ δ`: for small `ε > 0`, the energies of the
-  affine readings of the `w_k` over `ball z ε` converge to `m z` plus the energy of `v₀` over the
-  punctured ball; and likewise every point of `Z'` in `D_{r⁻¹}`, with `m'` and `v₀'`;
+* off `Z`, the readings of the `w_k` in the affine chart converge to the reading of `w₀` there
+  pointwise, locally uniformly after `e`, and with the derivatives of their expressions in every
+  chart of `M`; that reading is `C¹` on `D_2 \ Z`, its energy density is integrable there, and
+  the energy densities of the readings of the `w_k` converge locally uniformly to it; and likewise
+  in the chart `invChart.symm` at `∞`, off `Z'`;
+* `m` vanishes off the points of `Z` in `D_r`, and every such point `z` carries the mass
+  `m z ≥ δ`: for small `ε > 0`, the energies of the affine readings of the `w_k` over `ball z ε`
+  converge to `m z` plus the energy of the reading of `w₀` over the punctured ball; and likewise
+  `m'` and the points of `Z'` in `D_{r⁻¹}`, in the chart at `∞`;
 * the energies `Trajectory.sphereEnergy` of the `v_k` converge to the energy of `w₀` plus the
-  masses of the points of `Z` in `D_r` and of `Z'` in `D_{r⁻¹}`. -/
+  masses of the points of `Z` and of `Z'`. -/
 theorem exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset (σ : JHSimplex ω n)
     {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ > 0, ∀ ⦃γx : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1⦄
@@ -455,7 +527,7 @@ theorem exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset (σ : JHSimpl
         (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (g k)) →
       (∀ k, (x k).energy ≤ E₀) →
       ∃ (ψ : ℕ → ℕ) (b₀ : orderPolytope (Fin n)) (r : ℝ) (Z Z' : Finset (ℝ × ℝ))
-        (v₀ v₀' : ℝ × ℝ → M) (m m' : ℝ × ℝ → ℝ) (w₀ : OnePoint ℂ → M),
+        (m m' : ℝ × ℝ → ℝ) (w₀ : OnePoint ℂ → M),
         StrictMono ψ ∧
         Tendsto (fun k ↦ ((x (ψ k)).flowLine ((x (ψ k)).domain.attachedIndex (v (ψ k)))).curve
           (OnePoint.cylinderCoord ((x (ψ k)).domain.attachmentPoint (v (ψ k)))).1) atTop
@@ -468,55 +540,62 @@ theorem exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset (σ : JHSimpl
         ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w₀ ∧
         IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
           (σ.J b₀) w₀ ∧
-        (∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z,
-          w₀ (equivRealProdCLM.symm y) = v₀ y) ∧
-        (∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z',
-          w₀ (invChart.symm (equivRealProdCLM.symm y)) = v₀' y) ∧
         -- The convergence off the bubbling points in the affine chart.
-        ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 v₀ (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∧
+        ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 (fun y ↦ w₀ (equivRealProdCLM.symm y))
+          (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∧
         TendstoLocallyC1On I e
-          (fun k y ↦ (x (ψ k)).sphereMap (hv (ψ k)) (g (ψ k) (equivRealProdCLM.symm y))) v₀
+          (fun k y ↦ (x (ψ k)).sphereMap (hv (ψ k)) (g (ψ k) (equivRealProdCLM.symm y)))
+          (fun y ↦ w₀ (equivRealProdCLM.symm y))
           atTop (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∧
-        MeasureTheory.IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀)
+        MeasureTheory.IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+            fun y ↦ w₀ (equivRealProdCLM.symm y))
           (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∧
         TendstoLocallyUniformlyOn
           (fun k ↦ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
             (fun y ↦ (x (ψ k)).sphereMap (hv (ψ k)) (g (ψ k) (equivRealProdCLM.symm y))))
-          (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀) atTop
+          (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+            fun y ↦ w₀ (equivRealProdCLM.symm y)) atTop
           (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∧
         -- The convergence off the bubbling points in the chart at `∞`.
-        ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 v₀' (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z') ∧
+        ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 (fun y ↦ w₀ (invChart.symm (equivRealProdCLM.symm y)))
+          (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z') ∧
         TendstoLocallyC1On I e
           (fun k y ↦ (x (ψ k)).sphereMap (hv (ψ k))
-            (g (ψ k) (invChart.symm (equivRealProdCLM.symm y)))) v₀'
+            (g (ψ k) (invChart.symm (equivRealProdCLM.symm y))))
+          (fun y ↦ w₀ (invChart.symm (equivRealProdCLM.symm y)))
           atTop (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z') ∧
-        MeasureTheory.IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀')
+        MeasureTheory.IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+            fun y ↦ w₀ (invChart.symm (equivRealProdCLM.symm y)))
           (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z') ∧
         TendstoLocallyUniformlyOn
           (fun k ↦ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
             (fun y ↦ (x (ψ k)).sphereMap (hv (ψ k))
               (g (ψ k) (invChart.symm (equivRealProdCLM.symm y)))))
-          (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀') atTop
+          (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+            fun y ↦ w₀ (invChart.symm (equivRealProdCLM.symm y))) atTop
           (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z') ∧
         -- The masses and the energy.
+        support m ⊆ ↑Z ∩ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r ∧
+        support m' ⊆ ↑Z' ∩ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹ ∧
         (∀ z ∈ Z, z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r → δ ≤ m z ∧
           ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
               ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
                 (fun y ↦ (x (ψ k)).sphereMap (hv (ψ k)) (g (ψ k) (equivRealProdCLM.symm y))) y)
             atTop (𝓝 (m z + ∫ y in ball z ε \ {z},
-              ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀ y))) ∧
+              ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+                (fun y ↦ w₀ (equivRealProdCLM.symm y)) y))) ∧
         (∀ z ∈ Z', z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹ → δ ≤ m' z ∧
           ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
               ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
                 (fun y ↦ (x (ψ k)).sphereMap (hv (ψ k))
                   (g (ψ k) (invChart.symm (equivRealProdCLM.symm y)))) y)
             atTop (𝓝 (m' z + ∫ y in ball z ε \ {z},
-              ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀' y))) ∧
+              ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+                (fun y ↦ w₀ (invChart.symm (equivRealProdCLM.symm y))) y))) ∧
         Tendsto (fun k ↦ (x (ψ k)).sphereEnergy (hv (ψ k))) atTop
           (𝓝 (ω.energy (σ.J b₀) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
               (complexCurveOrientation ℂ (OnePoint ℂ)) w₀ +
-            ((∑ z ∈ Z with z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r, m z) +
-              ∑ z ∈ Z' with z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹, m' z))) := by
+            ((∑ z ∈ Z, m z) + ∑ z ∈ Z', m' z))) := by
   obtain ⟨δ, hδ, H⟩ := σ.exists_pos_forall_tendsto_onePoint_subseq_off_finset he he_inj
   refine ⟨δ, hδ, fun γx γy β x v hv g E₀ hg hE ↦ ?_⟩
   -- The spheres `w k` are smooth and pseudoholomorphic, with the energies of the `v k`.
@@ -537,8 +616,14 @@ theorem exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset (σ : JHSimpl
     (fun k ↦ hwC (ψ k)) (fun k ↦ hwhol (ψ k)) hw₀C hw₀hol ((inv_lt_one_of_one_lt₀ one_lt_two).trans
       hr1) hr2 hZr hZr' hdens hdens' hw₀ hw₀' (fun z hz hzr ↦ (hm z hz hzr).2)
     (fun z hz hzr ↦ (hm' z hz hzr).2)
-  exact ⟨ψ, b₀, r, Z, Z', v₀, v₀', m, m', w₀, hψ, hb, hr1, hr2, hZ, hZ', hZr, hZr', hw₀C, hw₀hol,
-    hw₀, hw₀', hv₀, hconv, hint, hdens, hv₀', hconv', hint', hdens', hm, hm',
+  -- Move the limits from `v₀` and `v₀'` to the readings of `w₀`.
+  obtain ⟨m₀, hu₀, hconv₀, hint₀, hdens₀, hsupp, hm₀, hsum⟩ :=
+    exists_tendstoLocallyC1On_of_eqOn hZ hw₀ hv₀ hconv hint hdens hm
+  obtain ⟨m₀', hu₀', hconv₀', hint₀', hdens₀', hsupp', hm₀', hsum'⟩ :=
+    exists_tendstoLocallyC1On_of_eqOn hZ' hw₀' hv₀' hconv' hint' hdens' hm'
+  rw [hsum, hsum'] at hlim
+  exact ⟨ψ, b₀, r, Z, Z', m₀, m₀', w₀, hψ, hb, hr1, hr2, hZ, hZ', hZr, hZr', hw₀C, hw₀hol,
+    hu₀, hconv₀, hint₀, hdens₀, hu₀', hconv₀', hint₀', hdens₀', hsupp, hsupp', hm₀, hm₀',
     hlim.congr fun k ↦ hwE (ψ k)⟩
 
 end SymplecticGeometry.Floer.Trajectory
