@@ -426,7 +426,7 @@ private theorem forall_flow_neg_mem_Icc_one_of_fst_eq_zero_of_norm_lt
       exact hΦ.fst_apply_zero_left (-s) ⟨by linarith [hs.2], by linarith⟩ x.2 hx.2
     refine ⟨hfst, ?_⟩
     simpa [hΦ.apply_apply_neg s hx hsK] using hexp s ⟨h, hs.2⟩ _ hsK hfst
-  -- Near a point of the backward orbit in the box, the orbit stays in the open box.
+  -- A point of the backward orbit in the box lies in the open box, so the orbit stays in the box.
   have hall := hΦ.forall_apply_neg_mem_of_forall_mem_ball hx le_rfl fun s hs hsK ↦ by
     obtain ⟨h1, h2⟩ := hin s hs hsK
     exact ⟨by simp [h1, hr], mem_ball_zero_iff.2 (h2.trans_lt hxr)⟩
