@@ -50,22 +50,6 @@ namespace SymplecticGeometry
 
 section Periodic
 
-/-- The image of `univ ×ˢ s` under `(t, y) ↦ (t, κ (t, y))`, for `κ` `1`-periodic in `t`, is
-invariant under the shift by `1` in the first variable. -/
-private theorem mk_add_one_mem_image_iff {F M : Type*} {κ : ℝ × F → M}
-    (hκper : ∀ t y, κ (t + 1, y) = κ (t, y)) (t : ℝ) (m : M) (s : Set F) :
-    (t + 1, m) ∈ (fun p ↦ (p.1, κ p)) '' (univ ×ˢ s) ↔
-      (t, m) ∈ (fun p ↦ (p.1, κ p)) '' (univ ×ˢ s) := by
-  have h : ∀ t, (t, m) ∈ (fun p ↦ (p.1, κ p)) '' (univ ×ˢ s) ↔ ∃ y ∈ s, κ (t, y) = m := by
-    intro t
-    constructor
-    · rintro ⟨⟨t', y⟩, ⟨-, hy⟩, h⟩
-      obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-      exact ⟨y, hy, rfl⟩
-    · rintro ⟨y, hy, rfl⟩
-      exact ⟨(t, y), ⟨mem_univ _, hy⟩, rfl⟩
-  simp only [h, hκper]
-
 variable {F E H : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
   [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H}
@@ -119,9 +103,7 @@ theorem exists_contDiffOn_eq_apply_of_tendsto_atTop
         fun _ h ↦ eq_true h)
     -- by compactness of `[0, 1]` and periodicity, the convergence is uniform in `t`
     have h := tendsto_pure.1 <| Periodic.tendsto_prod_top_of_forall_mem_Icc one_pos
-      (fun z ↦ propext (by
-        simp only [hw, hu1]
-        exact mk_add_one_mem_image_iff hκper z.2 (u z) _))
+      (fun z ↦ propext (by simp [hw, hu1, hΨ, hκper]))
       hnear
     filter_upwards [mem_prod_top.1 h] with s hs t
     exact of_eq_true (hs t)
@@ -162,8 +144,7 @@ theorem exists_contDiffOn_eq_apply_of_tendsto_atTop
         simp only [hΨ, hκper]
         exact Prod.ext (by simp [h1]) h2
       rw [← hqz, ← hqz', hΛ, hΨinj.leftInvOn_invFunOn hq, hΨinj.leftInvOn_invFunOn hq']
-    · have hmem' : (t + 1, u (s, t)) ∉ Ψ '' S :=
-        (mk_add_one_mem_image_iff hκper t _ _).not.2 hmem
+    · have hmem' : (t + 1, u (s, t)) ∉ Ψ '' S := by simpa [hΨ, S, hκper] using hmem
       rw [hΛ, invFunOn_neg hmem, invFunOn_neg hmem']
   · intro s hs t
     exact hv_eq hrρ _ (ha s hs.le t)
