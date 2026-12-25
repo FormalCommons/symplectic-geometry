@@ -243,7 +243,7 @@ theorem exists_contMDiffAt_inTangentCoordinates_isInvertible_coprod_of_continuou
     (j := fun x ↦ J.toEndomorphism (ι x))
     (fun x₀ ↦ ((contMDiffAt_hom_bundle _).1
       ((J.toEndomorphism.contMDiff (ι x₀)).comp x₀ (hι x₀))).2)
-    (fun x ↦ J.apply_apply (ι x)) hL hB₀ hB₀I hB₀L
+    (fun x ↦ J.square_neg (ι x)) hL hB₀ hB₀I hB₀L
 
 /-- **A smooth complex complement along a map from a contractible manifold.** Let `ι : X → M` be
 a smooth map from a contractible σ-compact Hausdorff finite-dimensional manifold into a real

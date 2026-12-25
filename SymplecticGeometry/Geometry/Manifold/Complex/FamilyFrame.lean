@@ -113,7 +113,7 @@ theorem exists_continuous_complexFrame_of_continuousAt_inTangentCoordinates
     (hdim : finrank ℝ E = 2 * finrank ℂ F) {f : Y → M} (hf : Continuous f)
     {J : ∀ y, TangentSpace I (f y) →L[ℝ] TangentSpace I (f y)}
     (hJ : ∀ y₀, ContinuousAt (inTangentCoordinates I I f f J y₀) y₀)
-    (hJJ : ∀ y v, J y (J y v) = -v) :
+    (hJJ : ∀ y, (J y).comp (J y) = -ContinuousLinearMap.id ℝ (TangentSpace I (f y))) :
     ∃ φ : ∀ y, F ≃L[ℝ] TangentSpace I (f y),
       Continuous (fun q : Y × F ↦ (⟨f q.1, φ q.1 q.2⟩ : TangentBundle I M)) ∧
       ∀ y v, φ y (Complex.I • v) = J y (φ y v) := by
@@ -139,7 +139,7 @@ theorem exists_continuous_complexFrame_of_continuousAt_inTangentCoordinates
   have hK : Continuous K := SymplecticGeometry.Bundle.continuous_frame_symm_comp hφ
     (L := fun y ↦ J y ∘L (φ y : E →L[ℝ] TangentSpace I (f y))) hL
   have hKK (y : Y) (w : E) : K y (K y w) = -w := by
-    simp [K, hJJ]
+    simpa [K] using congr(((φ y).symm : TangentSpace I (f y) →L[ℝ] E) ($(hJJ y) (φ y w)))
   -- `K` is a continuous complex structure on the trivial bundle `Y × E`.
   let Kc : TauCeti.Bundle.ContinuousComplexStructure E (Bundle.Trivial Y E) :=
     .ofContinuous (V := Bundle.Trivial Y E) K
@@ -190,7 +190,8 @@ private theorem exists_mem_nhds_frame_near_of_family
     {j : ∀ x, TangentSpace I (ι x) →L[ℝ] TangentSpace I (ι x)}
     (hj : ∀ x₀, ContMDiffAt IX 𝓘(ℝ, E →L[ℝ] E) ∞
       (inTangentCoordinates I I ι ι j x₀) x₀)
-    (hjj : ∀ x v, j x (j x v) = -v) {f₁ : X → G₁} {L : X → G₁ →L[ℝ] E}
+    (hjj : ∀ x, (j x).comp (j x) = -ContinuousLinearMap.id ℝ (TangentSpace I (ι x)))
+    {f₁ : X → G₁} {L : X → G₁ →L[ℝ] E}
     (hL : ∀ x₀, ContMDiffAt IX 𝓘(ℝ, G₁ →L[ℝ] E) ∞
       (inTangentCoordinates 𝓘(ℝ, G₁) I f₁ ι L x₀) x₀)
     {B₀ : X → G₂ →L[ℝ] E}
@@ -225,8 +226,8 @@ private theorem exists_mem_nhds_frame_near_of_family
   -- `complexLinearPart` for multiplication by `i` on `G₂` and `j y`.
   let i₂ : G₂ →ₗ[ℝ] G₂ := (Complex.smulIEquiv G₂ : G₂ →L[ℝ] G₂).toLinearMap
   have hi₂ : i₂ ∘ₗ i₂ = -LinearMap.id := LinearMap.ext fun v ↦ by simp [i₂, Complex.I_smul_I_smul]
-  have hjj' (y : X) : (j y).toLinearMap ∘ₗ (j y).toLinearMap = -LinearMap.id :=
-    LinearMap.ext (hjj y)
+  have hjj' (y : X) : (j y).toLinearMap ∘ₗ (j y).toLinearMap = -LinearMap.id := by
+    simpa using congrArg ContinuousLinearMap.toLinearMap (hjj y)
   let C (y : X) : G₂ →L[ℝ] TangentSpace I (ι y) := R y ∘L B₀ x₀
   let s' (y : X) : G₂ →L[ℝ] TangentSpace I (ι y) := (2⁻¹ : ℝ) •
     (C y - (j y ∘L C y) ∘L (Complex.smulIEquiv G₂ : G₂ →L[ℝ] G₂))
@@ -320,7 +321,8 @@ theorem exists_contMDiffAt_inTangentCoordinates_isInvertible_coprod_of_continuou
     {j : ∀ x, TangentSpace I (ι x) →L[ℝ] TangentSpace I (ι x)}
     (hj : ∀ x₀, ContMDiffAt IX 𝓘(ℝ, E →L[ℝ] E) ∞
       (inTangentCoordinates I I ι ι j x₀) x₀)
-    (hjj : ∀ x v, j x (j x v) = -v) {f₁ : X → G₁}
+    (hjj : ∀ x, (j x).comp (j x) = -ContinuousLinearMap.id ℝ (TangentSpace I (ι x)))
+    {f₁ : X → G₁}
     {L : ∀ x, G₁ →L[ℝ] TangentSpace I (ι x)}
     (hL : ∀ x₀, ContMDiffAt IX 𝓘(ℝ, G₁ →L[ℝ] E) ∞
       (inTangentCoordinates 𝓘(ℝ, G₁) I f₁ ι L x₀) x₀)
@@ -395,7 +397,8 @@ theorem exists_contMDiffAt_inTangentCoordinates_complexFrame_of_continuous
     {J : ∀ x, TangentSpace I (ι x) →L[ℝ] TangentSpace I (ι x)}
     (hJ : ∀ x₀, ContMDiffAt IX 𝓘(ℝ, E →L[ℝ] E) ∞
       (inTangentCoordinates I I ι ι J x₀) x₀)
-    (hJJ : ∀ x v, J x (J x v) = -v) {B₀ : ∀ x, G →L[ℝ] TangentSpace I (ι x)}
+    (hJJ : ∀ x, (J x).comp (J x) = -ContinuousLinearMap.id ℝ (TangentSpace I (ι x)))
+    {B₀ : ∀ x, G →L[ℝ] TangentSpace I (ι x)}
     (hB₀ : Continuous fun q : X × G ↦ (⟨ι q.1, B₀ q.1 q.2⟩ : TangentBundle I M))
     (hB₀I : ∀ x v, B₀ x (Complex.I • v) = J x (B₀ x v))
     (hB₀L : ∀ x, (B₀ x).IsInvertible) :
@@ -441,7 +444,7 @@ theorem exists_contMDiffAt_inTangentCoordinates_complexFrame
     {J : ∀ x, TangentSpace I (ι x) →L[ℝ] TangentSpace I (ι x)}
     (hJ : ∀ x₀, ContMDiffAt IX 𝓘(ℝ, E →L[ℝ] E) ∞
       (inTangentCoordinates I I ι ι J x₀) x₀)
-    (hJJ : ∀ x v, J x (J x v) = -v) :
+    (hJJ : ∀ x, (J x).comp (J x) = -ContinuousLinearMap.id ℝ (TangentSpace I (ι x))) :
     ∃ ψ : ∀ x, G →L[ℝ] TangentSpace I (ι x),
       (∀ (f : X → G) x₀, ContMDiffAt IX 𝓘(ℝ, G →L[ℝ] E) ∞
         (inTangentCoordinates 𝓘(ℝ, G) I f ι ψ x₀) x₀) ∧
