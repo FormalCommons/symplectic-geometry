@@ -945,7 +945,8 @@ the files of `Thickening/Regular/` and `Thickening/Unfoldable.lean`.
     type) and their regular loci `regLocus Jfam β ↑I`;
   - the obstruction spaces lifted to `Type 1`, the universe of the index
     type, the thickened spaces and `moduli`, since the orientation sheaves
-    of `Topology/ImplicitAtlas/OrientationSheaf.lean` ask for all of them
+    of `Topology/ImplicitAtlas/OrientationSheaf.lean`, `Topology/ImplicitAtlas/OverlapOrientation.lean` and
+    `Topology/ImplicitAtlas/VirtualOrientationSheaf.lean` ask for all of them
     in one universe while `Datum.E` is in `Type`:
     `UnfoldableDatum.E α := ULift.{1} α.val.E`, with Mathlib's
     `ULift.normedAddCommGroup`, `ULift.normedSpace` and
@@ -1891,7 +1892,8 @@ and *Virtual fundamental class*.
   (the universe of the index type, the thickened spaces, `moduli` and the
   lifted obstruction spaces `UnfoldableDatum.E` of
   `Thickening/Unfoldable.lean`, all of which the declarations of
-  `Topology/ImplicitAtlas/OrientationSheaf.lean` ask for in the universe
+  `Topology/ImplicitAtlas/OrientationSheaf.lean`, `Topology/ImplicitAtlas/OverlapOrientation.lean` and
+  `Topology/ImplicitAtlas/VirtualOrientationSheaf.lean` ask for in the universe
   of `k`) in which the orders of the groups are invertible, and an
   implicit atlas with boundary `𝒜` on `moduli Jfam g n β` with the data
   of `Gromov.lean`: `atlasWithBoundary`,
@@ -1996,7 +1998,7 @@ and its independence of $J$ is an equality of functionals. ERRATA entry:
   manifolds and the virtual orientation sheaf with its characterizing
   isomorphisms on charts
   (`AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean` and
-  `Topology/ImplicitAtlas/OrientationSheaf.lean`); the virtual
+  `Topology/ImplicitAtlas/VirtualOrientationSheaf.lean`); the virtual
   fundamental class, the union of two atlases with one index set, and the
   class's disjoint-union and cobordism properties (`VirtualClass/Basic.lean`,
   `Topology/ImplicitAtlas/Union.lean`, `VirtualClass/Properties.lean`).
@@ -2135,8 +2137,8 @@ In order; each names what it waits for.
 10. `ImplicitAtlas.lean`: `virtualDim`, `atlas` and `atlasWithBoundary`
     over `UnfoldableDatum 𝒰`, local
     orientability, `GluingOrientation` and the trivialization. Waits for
-    7, 8, 8i, 8j, 9g, `Topology/ImplicitAtlas/OrientationSheaf.lean` of *Virtual
-    fundamental class* (#17424), for `GluingOrientation`, and
+    7, 8, 8i, 8j, 9g, `Topology/ImplicitAtlas/OverlapOrientation.lean` and
+    `Topology/ImplicitAtlas/VirtualOrientationSheaf.lean` of *Virtual fundamental class* (#17424), for `GluingOrientation`, and
     `Topology/ImplicitAtlas/Union.lean` of *Virtual fundamental class*
     (#17430), for the boundary atlas of `atlasWithBoundary`.
 11. `ImplicitAtlas.lean`: `GluingOrientation.restrictEnd`,
