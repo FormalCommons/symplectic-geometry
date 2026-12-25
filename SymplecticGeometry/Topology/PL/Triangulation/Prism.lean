@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Convex.ConvexSpace.PathConnectedSpaceStdSimplex
 public import SymplecticGeometry.Topology.PL.Triangulation.Prod
 public import SymplecticGeometry.Topology.PL.Triangulation.Retriangulation
+public import SymplecticGeometry.Topology.PL.Triangulation.Restrict.Basic
 public import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Prism
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
 import SymplecticGeometry.Topology.Homeomorph.SetProd
@@ -40,6 +41,16 @@ The identity of `M × Δ¹` is piecewise linear from this triangulation to the p
 coordinates each is an affine function of the point of `(s.ι → ℝ) × ℝ` that a point of the
 realization represents.
 
+Where the faces of the prism complex at level `c` are those of the copy of the complex of a
+retriangulation `L` there, as `restrict_prismComplex_zero` (with `L = default`) and
+`restrict_prismComplex_one` (with `L = r`) say for the two ends, the vertex `(v, c)` of the
+subcomplex at level `c` corresponds to the vertex `v` of `L`
+(`OrderedTriangulation.Retriangulation.prismLevelVerticesEquiv`). This bijection carries faces
+onto faces, and the piecewise-linear homeomorphism that it gives from the restriction of the
+prism to that subcomplex to `L.toOrderedTriangulation` is the first projection: in the
+barycentric coordinates of `s`, both sides send a point to the combination of the first
+coordinates of the vertices of its support, weighted by its barycentric coordinates.
+
 ## Main definitions
 
 * `OrderedTriangulation.Retriangulation.prismComplex`: the prism complex in `(s.ι → ℝ) × ℝ`.
@@ -48,6 +59,9 @@ realization represents.
 * `OrderedTriangulation.Retriangulation.prism`: the ordered triangulation of `M × Δ¹`.
 * `OrderedTriangulation.Retriangulation.prismLevel`: the faces of the prism with all their
   vertices at a given level, a full subcomplex of the prism.
+* `OrderedTriangulation.Retriangulation.prismLevelVerticesEquiv`: the vertices of the subcomplex
+  at level `c` correspond to those of a retriangulation `L` whose copy at level `c` is the
+  prism complex there.
 
 ## Main results
 
@@ -61,6 +75,11 @@ realization represents.
 * `OrderedTriangulation.Retriangulation.image_e_realizationPolyhedron_prismLevel`: at level `0`
   or `1`, the polyhedron of `prismLevel` is the end `M × {c}` of `M × Δ¹`, as
   `OrderedTriangulation.restrict` asks.
+* `OrderedTriangulation.Retriangulation.map_prismLevelVerticesEquiv`,
+  `OrderedTriangulation.Retriangulation.coe_ofVertexEquiv_prismLevelVerticesEquiv`: this
+  correspondence carries the faces of the subcomplex onto those of `L`, and the
+  piecewise-linear homeomorphism that it gives onto `L.toOrderedTriangulation` is the first
+  projection.
 
 ## Implementation notes
 
@@ -263,6 +282,10 @@ def prism : OrderedTriangulation (M × StdSimplex ℝ (Fin 2)) where
   e := (Vertex.realizationHomeomorph r.prismComplex).trans r.prismHomeomorph
 
 @[simp]
+theorem prism_K : r.prism.K = Vertex.vertexScheme r.prismComplex :=
+  (rfl)
+
+@[simp]
 theorem prism_e :
     r.prism.e = (Vertex.realizationHomeomorph r.prismComplex).trans r.prismHomeomorph :=
   (rfl)
@@ -380,6 +403,100 @@ theorem image_e_realizationPolyhedron_prismLevel_one :
     r.prism.e '' realizationPolyhedron r.prism.K (r.prismLevel 1) =
       {x | x.2 = StdSimplex.single 1} := by
   simpa using r.image_e_realizationPolyhedron_prismLevel (c := 1) (Or.inr rfl)
+
+/-! ### An end of the prism compared with a retriangulation -/
+
+variable {r} {L : s.Retriangulation} {c : ℝ}
+
+/-- The vertices of the subcomplex of the prism at level `c` are the vertices of the prism at
+level `c`. -/
+theorem mem_vertices_prismLevel_iff {p : r.prism.ι} :
+    p ∈ (r.prismLevel c).vertices ↔ p.val.2 = c := by
+  rw [PreAbstractSimplicialComplex.mem_vertices, mem_prismLevel_iff]
+  simp only [Finset.mem_singleton, forall_eq]
+  exact and_iff_right (by exact r.prism.K.singleton_mem p)
+
+/-- If the prism complex at level `c` is the copy of the complex of a retriangulation `L` there,
+the vertices of the subcomplex of the prism at level `c` correspond to the vertices of `L`: a
+vertex `(v, c)` corresponds to `v`. -/
+def prismLevelVerticesEquiv (h : r.prismComplex.restrict {p | p.2 = c} = L.complex.atLevel c) :
+    (r.prismLevel c).vertices ≃ L.complex.Vertex where
+  toFun p := ⟨p.val.val.1,
+    (Geometry.SimplicialComplex.mk_mem_vertices_iff_of_restrict_eq_atLevel h).mp <| by
+      rw [show (p.val.val.1, c) = p.val.val from
+        Prod.ext rfl (mem_vertices_prismLevel_iff.mp p.property).symm]
+      exact p.val.property⟩
+  invFun v := ⟨⟨(v.val, c),
+    (Geometry.SimplicialComplex.mk_mem_vertices_iff_of_restrict_eq_atLevel h).mpr v.property⟩,
+    mem_vertices_prismLevel_iff.mpr rfl⟩
+  left_inv p := Subtype.ext <| Vertex.ext <|
+    Prod.ext rfl (mem_vertices_prismLevel_iff.mp p.property).symm
+  right_inv _ := rfl
+
+@[simp]
+theorem prismLevelVerticesEquiv_apply_val
+    (h : r.prismComplex.restrict {p | p.2 = c} = L.complex.atLevel c)
+    (p : (r.prismLevel c).vertices) : (prismLevelVerticesEquiv h p).val = p.val.val.1 :=
+  (rfl)
+
+@[simp]
+theorem prismLevelVerticesEquiv_symm_apply_val_val
+    (h : r.prismComplex.restrict {p | p.2 = c} = L.complex.atLevel c) (v : L.complex.Vertex) :
+    ((prismLevelVerticesEquiv h).symm v).val.val = (v.val, c) :=
+  (rfl)
+
+/-- If the prism complex at level `c` is the copy of the complex of a retriangulation `L` there,
+the bijection `prismLevelVerticesEquiv` carries the faces of the subcomplex of the prism at
+level `c`, as a complex on its own vertices, onto those of the vertex scheme of `L`. This is the
+hypothesis of `OrderedTriangulation.PLHomeomorph.ofVertexEquiv` for the restriction of the prism
+to that subcomplex and `L.toOrderedTriangulation`. -/
+theorem map_prismLevelVerticesEquiv
+    (h : r.prismComplex.restrict {p | p.2 = c} = L.complex.atLevel c) :
+    (r.prismLevel c).toComplexOnVertices.toPreAbstractSimplicialComplex.map
+        (prismLevelVerticesEquiv h).toEmbedding =
+      (Vertex.vertexScheme L.complex).toPreAbstractSimplicialComplex := by
+  ext σ
+  rw [PreAbstractSimplicialComplex.mem_faces, PreAbstractSimplicialComplex.mem_faces,
+    Equiv.coe_toEmbedding, PreAbstractSimplicialComplex.mem_map_equiv_iff,
+    AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex,
+    PreAbstractSimplicialComplex.mem_toComplexOnVertices_iff, mem_prismLevel_iff,
+    AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex, prism_K,
+    Vertex.mem_vertexScheme_iff, Vertex.mem_vertexScheme_iff,
+    ← Geometry.SimplicialComplex.map_sectL_mem_faces_iff_of_restrict_eq_atLevel h]
+  simp only [Finset.map_map]
+  refine (and_iff_left ?_).trans (Iff.of_eq (congrArg (· ∈ _) (congrArg (Finset.map · σ) ?_)))
+  · simp
+  · exact Function.Embedding.ext fun v => by simp
+
+/-- **An end of the prism is the retriangulation there.** If the prism complex at level `c` is
+the copy of the complex of a retriangulation `L` there, the piecewise-linear homeomorphism given
+by `prismLevelVerticesEquiv`, from the restriction of the prism to its subcomplex at level `c` to
+the triangulation of `M` by `L`, is the first projection: it sends `x` to `x.1`. -/
+theorem coe_ofVertexEquiv_prismLevelVerticesEquiv
+    (h : r.prismComplex.restrict {p | p.2 = c} = L.complex.atLevel c)
+    {A : Set (M × StdSimplex ℝ (Fin 2))}
+    (hA : A = r.prism.e '' realizationPolyhedron r.prism.K (r.prismLevel c)) :
+    ⇑(PLHomeomorph.ofVertexEquiv (s := r.prism.restrict (r.prismLevel c) (r.prismLevel_le c) A hA)
+        (t := L.toOrderedTriangulation) (prismLevelVerticesEquiv h)
+        (map_prismLevelVerticesEquiv h)) = fun x : A => (x : M × StdSimplex ℝ (Fin 2)).1 := by
+  funext x
+  refine s.coord_injective ?_
+  set F := PLHomeomorph.ofVertexEquiv (s := r.prism.restrict (r.prismLevel c) (r.prismLevel_le c)
+    A hA) (t := L.toOrderedTriangulation) (prismLevelVerticesEquiv h)
+    (map_prismLevelVerticesEquiv h)
+  have hL := L.coord_toOrderedTriangulation_e_apply (L.toOrderedTriangulation.e.symm (F x))
+  rw [Homeomorph.apply_symm_apply, Vertex.realizationToAmbient_realizationHomeomorph,
+    PLHomeomorph.e_symm_ofVertexEquiv_apply_val, Finsupp.linearCombination_mapDomain] at hL
+  have hP := r.coord_prismHomeomorph_fst
+    (Vertex.realizationHomeomorph _ (r.prism.e.symm (x : M × StdSimplex ℝ (Fin 2))))
+  rw [← Homeomorph.trans_apply, ← prism_e, Homeomorph.apply_symm_apply,
+    Vertex.realizationToAmbient_realizationHomeomorph,
+    ← restrict_e_symm_val _ (r.prismLevel_le c) hA x, Finsupp.linearCombination_mapDomain] at hP
+  rw [hL, hP, ← LinearMap.fst_apply (R := ℝ),
+    Finsupp.apply_linearCombination]
+  exact congrArg (Finsupp.linearCombination ℝ · _) (funext fun p => by
+    rw [Function.comp_apply, Function.comp_apply, LinearMap.fst_apply]
+    exact prismLevelVerticesEquiv_apply_val h p)
 
 end Retriangulation
 
