@@ -97,6 +97,74 @@ private lemma eq_of_contMDiffOn_of_alongCurve_add_eq_zero [ContMDiffCovariantDer
       (by simp))
     (fun t ht ↦ hV₀ t (hSU ht).1) (fun t ht ↦ hW₀ t (hSU ht).2) ha hb h
 
+/-- Around each parameter `t` there is a symmetric open interval on which solutions exist,
+smooth there, with any value at any of its parameters. -/
+private lemma exists_pos_forall_exists_contMDiffOn_Ioo_alongCurve_add_eq_zero
+    [ContMDiffCovariantDerivative cov ∞] {γ : ℝ → M} (hγ : ContMDiff 𝓘(ℝ) I ∞ γ)
+    {A : ∀ s, TangentSpace I (γ s) →L[ℝ] TangentSpace I (γ s)}
+    (hA : ContMDiff 𝓘(ℝ) (I.prod 𝓘(ℝ, E →L[ℝ] E)) ∞ (fun s ↦ TotalSpace.mk' (E →L[ℝ] E)
+      (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) (γ s) (A s)))
+    (t : ℝ) :
+    ∃ ε > 0, ∀ t' ∈ Ioo (t - ε) (t + ε), ∀ w : TangentSpace I (γ t'),
+      ∃ W : ∀ s, TangentSpace I (γ s), W t' = w ∧
+        ContMDiffOn 𝓘(ℝ) I.tangent ∞ (fun s ↦ TotalSpace.mk' E (γ s) (W s))
+          (Ioo (t - ε) (t + ε)) ∧
+        ∀ s ∈ Ioo (t - ε) (t + ε), cov.alongCurve γ W s + A s (W s) = 0 := by
+  have : ContMDiffVectorBundle (∞ + 1) E (TangentSpace I : M → Type _) I :=
+    .of_le (n := ∞) (by simp)
+  obtain ⟨U, hU, htU, h⟩ := exists_isOpen_forall_exists_contMDiffOn_alongCurve_add_eq_zero cov
+    (fun x ↦ contMDiffCovariantDerivativeOn_of_isOpen cov
+      (trivializationAt E (TangentSpace I) x).open_baseSet) hγ hA t
+  obtain ⟨ε, hε, hεU⟩ := Metric.isOpen_iff.1 hU t htU
+  rw [Real.ball_eq_Ioo] at hεU
+  refine ⟨ε, hε, fun t' ht' w ↦ ?_⟩
+  obtain ⟨W, hWt, hW, hW₀⟩ := h t' (hεU ht') w
+  exact ⟨W, hWt, hW.mono hεU, fun s hs ↦ hW₀ s (hεU hs)⟩
+
+/-- Two solutions, smooth on `Ioo a b` and on `Ioo c d`, that agree at a point `p` of both
+intervals glue to a solution smooth on `Ioo (min a c) (max b d)` that equals the first one on
+`Ioo a b`. -/
+private lemma exists_contMDiffOn_Ioo_min_max_alongCurve_add_eq_zero
+    [ContMDiffCovariantDerivative cov 0] {γ : ℝ → M} (hγ : ContMDiff 𝓘(ℝ) I ∞ γ)
+    {A : ∀ s, TangentSpace I (γ s) →L[ℝ] TangentSpace I (γ s)}
+    (hA : ContMDiff 𝓘(ℝ) (I.prod 𝓘(ℝ, E →L[ℝ] E)) ∞ (fun s ↦ TotalSpace.mk' (E →L[ℝ] E)
+      (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) (γ s) (A s)))
+    {a b c d p : ℝ} {V W : ∀ s, TangentSpace I (γ s)}
+    (hV : ContMDiffOn 𝓘(ℝ) I.tangent ∞ (fun s ↦ TotalSpace.mk' E (γ s) (V s)) (Ioo a b))
+    (hV₀ : ∀ s ∈ Ioo a b, cov.alongCurve γ V s + A s (V s) = 0)
+    (hW : ContMDiffOn 𝓘(ℝ) I.tangent ∞ (fun s ↦ TotalSpace.mk' E (γ s) (W s)) (Ioo c d))
+    (hW₀ : ∀ s ∈ Ioo c d, cov.alongCurve γ W s + A s (W s) = 0)
+    (hpab : p ∈ Ioo a b) (hpcd : p ∈ Ioo c d) (hp : V p = W p) :
+    ∃ V' : ∀ s, TangentSpace I (γ s), (∀ s ∈ Ioo a b, V' s = V s) ∧
+      ContMDiffOn 𝓘(ℝ) I.tangent ∞ (fun s ↦ TotalSpace.mk' E (γ s) (V' s))
+        (Ioo (min a c) (max b d)) ∧
+      ∀ s ∈ Ioo (min a c) (max b d), cov.alongCurve γ V' s + A s (V' s) = 0 := by
+  -- `V` and `W` agree on the overlap of their intervals.
+  have hVW : ∀ r ∈ Ioo a b ∩ Ioo c d, V r = W r := fun r hr ↦
+    eq_of_contMDiffOn_of_alongCurve_add_eq_zero cov hγ hA isOpen_Ioo isOpen_Ioo
+      ((convex_Ioo a b).inter (convex_Ioo c d)).isPreconnected
+      subset_rfl hV hV₀ hW hW₀ ⟨hpab, hpcd⟩ hr hp
+  classical
+  let V' : ∀ s, TangentSpace I (γ s) := fun s ↦ if s ∈ Ioo a b then V s else W s
+  have hV'V : ∀ r ∈ Ioo a b, V' r = V r := fun r hr ↦ by simp only [V', hr, ↓reduceIte]
+  have hV'W : ∀ r ∈ Ioo c d, V' r = W r := fun r hr ↦ by
+    by_cases hr' : r ∈ Ioo a b
+    · rw [hV'V r hr', hVW r ⟨hr', hr⟩]
+    · simp only [V', hr', ↓reduceIte]
+  -- On the union of the two intervals, `V'` is smooth and solves the equation.
+  have hV' : ∀ r ∈ Ioo a b ∪ Ioo c d,
+      ContMDiffAt 𝓘(ℝ) I.tangent ∞ (fun s ↦ TotalSpace.mk' E (γ s) (V' s)) r ∧
+        cov.alongCurve γ V' r + A r (V' r) = 0 := by
+    rintro r (hr | hr)
+    · exact contMDiffAt_and_alongCurve_add_eq_zero_of_eventuallyEq cov
+        (eventually_of_mem (isOpen_Ioo.mem_nhds hr) hV'V)
+        ((hV r hr).contMDiffAt (isOpen_Ioo.mem_nhds hr)) (hV₀ r hr)
+    · exact contMDiffAt_and_alongCurve_add_eq_zero_of_eventuallyEq cov
+        (eventually_of_mem (isOpen_Ioo.mem_nhds hr) hV'W)
+        ((hW r hr).contMDiffAt (isOpen_Ioo.mem_nhds hr)) (hW₀ r hr)
+  rw [Ioo_union_Ioo' (hpcd.1.trans hpab.2) (hpab.1.trans hpcd.2)] at hV'
+  exact ⟨V', hV'V, fun r hr ↦ (hV' r hr).1.contMDiffWithinAt, fun r hr ↦ (hV' r hr).2⟩
+
 /-- **Global solutions of the equation of parallel transport with a term of order zero.** Let
 `cov` be a smooth covariant derivative on `TM`, `γ : ℝ → M` a smooth curve, and
 `A s : T_(γ s) M →L[ℝ] T_(γ s) M` endomorphisms along `γ` that form a smooth map into the bundle
@@ -120,27 +188,13 @@ theorem exists_contMDiff_alongCurve_add_eq_zero [ContMDiffCovariantDerivative co
     .of_le (n := ∞) (by simp)
   have : ContMDiffCovariantDerivative cov 0 :=
     ContMDiffCovariantDerivative.of_le (n := ∞) inferInstance (by simp)
-  have hloc := exists_isOpen_forall_exists_contMDiffOn_alongCurve_add_eq_zero cov
-    (fun x ↦ contMDiffCovariantDerivativeOn_of_isOpen cov
-      (trivializationAt E (TangentSpace I) x).open_baseSet) hγ hA
+  have hball := exists_pos_forall_exists_contMDiffOn_Ioo_alongCurve_add_eq_zero cov hγ hA
   -- A solution on `U` with value `v` at `s₀`.
   let Sol (U : Set ℝ) (V : ∀ s, TangentSpace I (γ s)) : Prop := V s₀ = v ∧
     ContMDiffOn 𝓘(ℝ) I.tangent ∞ (fun s ↦ TotalSpace.mk' E (γ s) (V s)) U ∧
     ∀ s ∈ U, cov.alongCurve γ V s + A s (V s) = 0
   -- The parameters that lie, with `s₀`, in an open interval carrying such a solution.
   let T : Set ℝ := {t | ∃ a b, s₀ ∈ Ioo a b ∧ t ∈ Ioo a b ∧ ∃ V, Sol (Ioo a b) V}
-  -- Around each `t`, an open interval on which solutions exist with any value at any parameter.
-  have hball (t : ℝ) : ∃ ε > 0, ∀ t' ∈ Ioo (t - ε) (t + ε), ∀ w : TangentSpace I (γ t'),
-      ∃ W : ∀ s, TangentSpace I (γ s), W t' = w ∧
-        ContMDiffOn 𝓘(ℝ) I.tangent ∞ (fun s ↦ TotalSpace.mk' E (γ s) (W s))
-          (Ioo (t - ε) (t + ε)) ∧
-        ∀ s ∈ Ioo (t - ε) (t + ε), cov.alongCurve γ W s + A s (W s) = 0 := by
-    obtain ⟨U, hU, htU, h⟩ := hloc t
-    obtain ⟨ε, hε, hεU⟩ := Metric.isOpen_iff.1 hU t htU
-    rw [Real.ball_eq_Ioo] at hεU
-    refine ⟨ε, hε, fun t' ht' w ↦ ?_⟩
-    obtain ⟨W, hWt, hW, hW₀⟩ := h t' (hεU ht') w
-    exact ⟨W, hWt, hW.mono hεU, fun s hs ↦ hW₀ s (hεU hs)⟩
   have hTo : IsOpen T := isOpen_iff_mem_nhds.2 fun t ⟨a, b, hs₀, ht, hV⟩ ↦
     mem_of_superset (Ioo_mem_nhds ht.1 ht.2) fun t' ht' ↦ ⟨a, b, hs₀, ht', hV⟩
   have hTc : IsClosed T := by
@@ -150,36 +204,12 @@ theorem exists_contMDiff_alongCurve_add_eq_zero [ContMDiffCovariantDerivative co
     have ht'ε : t' ∈ Ioo (t - ε) (t + ε) := by
       rw [← Real.ball_eq_Ioo, Metric.mem_ball, dist_comm]; exact htt'
     obtain ⟨W, hWt', hW, hW₀⟩ := hW t' ht'ε (V t')
-    -- `V` and `W` agree on the overlap of their intervals.
-    have hVW : ∀ r ∈ Ioo a b ∩ Ioo (t - ε) (t + ε), V r = W r := fun r hr ↦
-      eq_of_contMDiffOn_of_alongCurve_add_eq_zero cov hγ hA isOpen_Ioo isOpen_Ioo
-        ((convex_Ioo a b).inter (convex_Ioo _ _)).isPreconnected
-        subset_rfl hV hV₀ hW hW₀ ⟨ht'ab, ht'ε⟩ hr hWt'.symm
-    classical
-    let V' : ∀ s, TangentSpace I (γ s) := fun s ↦ if s ∈ Ioo a b then V s else W s
-    have hV'V : ∀ r ∈ Ioo a b, V' r = V r := fun r hr ↦ by simp only [V', hr, ↓reduceIte]
-    have hV'W : ∀ r ∈ Ioo (t - ε) (t + ε), V' r = W r := fun r hr ↦ by
-      by_cases hr' : r ∈ Ioo a b
-      · rw [hV'V r hr', hVW r ⟨hr', hr⟩]
-      · simp only [V', hr', ↓reduceIte]
-    have hunion : Ioo a b ∪ Ioo (t - ε) (t + ε) = Ioo (min a (t - ε)) (max b (t + ε)) :=
-      Ioo_union_Ioo' (ht'ε.1.trans ht'ab.2) (ht'ab.1.trans ht'ε.2)
-    -- On the union of the two intervals, `V'` is smooth and solves the equation.
-    have hV' : ∀ r ∈ Ioo a b ∪ Ioo (t - ε) (t + ε),
-        ContMDiffAt 𝓘(ℝ) I.tangent ∞ (fun s ↦ TotalSpace.mk' E (γ s) (V' s)) r ∧
-          cov.alongCurve γ V' r + A r (V' r) = 0 := by
-      rintro r (hr | hr)
-      · exact contMDiffAt_and_alongCurve_add_eq_zero_of_eventuallyEq cov
-          (eventually_of_mem (isOpen_Ioo.mem_nhds hr) hV'V)
-          ((hV r hr).contMDiffAt (isOpen_Ioo.mem_nhds hr)) (hV₀ r hr)
-      · exact contMDiffAt_and_alongCurve_add_eq_zero_of_eventuallyEq cov
-          (eventually_of_mem (isOpen_Ioo.mem_nhds hr) hV'W)
-          ((hW r hr).contMDiffAt (isOpen_Ioo.mem_nhds hr)) (hW₀ r hr)
-    rw [hunion] at hV'
-    refine ⟨min a (t - ε), max b (t + ε), hunion ▸ Or.inl hs₀,
-      hunion ▸ Or.inr ⟨by linarith, by linarith⟩, V', ?_, fun r hr ↦ (hV' r hr).1.contMDiffWithinAt,
-      fun r hr ↦ (hV' r hr).2⟩
-    rw [hV'V s₀ hs₀, hVs₀]
+    obtain ⟨V', hV'V, hV', hV'₀⟩ := exists_contMDiffOn_Ioo_min_max_alongCurve_add_eq_zero cov
+      hγ hA hV hV₀ hW hW₀ ht'ab ht'ε hWt'.symm
+    have hmem : ∀ r ∈ Ioo a b ∪ Ioo (t - ε) (t + ε), r ∈ Ioo (min a (t - ε)) (max b (t + ε)) :=
+      fun r hr ↦ (Ioo_union_Ioo' (ht'ε.1.trans ht'ab.2) (ht'ab.1.trans ht'ε.2)) ▸ hr
+    exact ⟨_, _, hmem s₀ (.inl hs₀), hmem t (.inr ⟨by linarith, by linarith⟩), V',
+      (hV'V s₀ hs₀).trans hVs₀, hV', hV'₀⟩
   have hT : T = univ := by
     refine IsClopen.eq_univ ⟨hTc, hTo⟩ ⟨s₀, ?_⟩
     obtain ⟨ε, hε, hW⟩ := hball s₀
