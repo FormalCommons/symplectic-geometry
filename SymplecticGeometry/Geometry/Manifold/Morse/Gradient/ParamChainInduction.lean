@@ -98,9 +98,6 @@ by the step.
   of the chart, then all these times vanish. The members record the slice coordinates of the
   entrance points, which lie in the complements `H` of the steps, and at each box
   `Flow.exists_forall_eq_zero_of_apply_flow_mem_of_isCompl` makes the time vanish.
-* `SymplecticGeometry.BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow`: the
-  uniqueness of the partner: two values of the chart on its cube, near the broken chain, one of
-  which is the other moved along its orbits by small times, are at the same parameter.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.eq_of_apply_eq_flowMove`: the uniqueness of
   the partner for any times at the boxes `1, …, k` and anywhere on the cube of the chart. Each
   step of the induction records a set that holds the entrance points of its chart into the new
@@ -1112,46 +1109,6 @@ theorem exists_forall_eq_zero_of_apply_eq
       · exact htk1
       · exact htk i hi
 
-/-- **Uniqueness of the partner.** For a chart `P` of the induction through the first `k + 1`
-boxes, whose steps start from the exit points `w j`, there are `ε > 0` and sets `N j` of points,
-for `1 ≤ j ≤ k` a neighbourhood of the point `φ (T j) (w (j - 1))` at which the orbit of
-`w (j - 1)` enters box `j` (`φ` the negative gradient flow), with the following property. Let `q`
-and `q'` be points of the cube `[0, a] ^ (k + 1) × S × closedBall 0 (r k)` of the chart, such that
-the piece `j` of `P q` enters box `j` at a point of `N j` for `1 ≤ j ≤ k`, and let `t j` be times
-with `|t j| < ε`, `t 0 = 0` and `t j = 0` for `j > k`. If `P q'` is the chain `P q` moved by these
-times, `(P q).flowMove φ t` (`BoxChainData.Chains.flowMove`), with the same first point, the box
-parameters `(P q).2.1 j * exp (t j - t (j + 1))` and the pieces
-`(φ (t j) ((P q).2.2 j).1, φ (t (j + 1)) ((P q).2.2 j).2)`, then `q' = q`.
-
-So the partner that `BoxChainData.IsGluingTower.exists_eq_negGradientFlow_of_mem_paramChains`
-gives to a chain near the broken chain is unique for small times: it is one point of the cube. -/
-theorem exists_forall_eq_of_apply_eq_negGradientFlow
-    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) :
-    ∃ ε > (0 : ℝ), ∃ N : ℕ → Set M,
-      (∀ j < k, N (j + 1) ∈ 𝓝 (negGradientFlow g hf (T (j + 1)) (w j))) ∧
-      ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
-      ∀ q' ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
-        (∀ j : Fin (k + 1), 0 < (j : ℕ) → ((P q).2.2 j).1 ∈ N j) →
-        ∀ t : ℕ → ℝ, t 0 = 0 → (∀ j, k < j → t j = 0) → (∀ j, |t j| < ε) →
-        P q' = (P q).flowMove (negGradientFlow g hf) t → q' = q := by
-  obtain ⟨ε, hε, N, hN, huniq⟩ := ht.exists_forall_eq_zero_of_apply_eq
-  have hgc := ht.isGluingChart
-  refine ⟨ε, hε, N, hN, fun q hq q' hq' hqN t ht0 htk htε hPq ↦ ?_⟩
-  have hμ : μ (P q) = m ((P q).2.1, q.2.1) := by
-    rw [hgc.isParamChart.snd_fst q hq]
-    exact hgc.hasChainExitGraphs.apply_eq q.1 hq.1 q.2.1 hq.2.1 q.2.2 hq.2.2
-  have hμ' := hgc.hasChainExitGraphs.apply_eq q'.1 hq'.1 q'.2.1 hq'.2.1 q'.2.2 hq'.2.2
-  have hτ' := hgc.isParamChart.snd_fst q' hq'
-  rw [hPq] at hμ' hτ'
-  rw [← hτ'] at hμ'
-  -- All the times vanish, so the move is the identity.
-  have h0 : t = 0 := funext fun j ↦ by
-    rcases Nat.eq_zero_or_pos j with rfl | hj
-    · exact ht0
-    · exact huniq (P q) q.2.1 hq.2.1 hμ hqN t htk htε q'.2.1 hq'.2.1 hμ' j hj
-  rw [h0, Chains.flowMove_zero] at hPq
-  exact hgc.isParamChart.injOn hq' hq hPq
-
 /-- **The times of a move between two values of the chart vanish, for any times.** For a chart
 `P` of the induction through the first `k + 1` boxes, let `q` and `q'` be points of its cube
 `[0, a] ^ (k + 1) × S × closedBall 0 (r k)` and `t j` times with `t j = 0` for `j > k`. If `P q'`
@@ -1224,8 +1181,9 @@ first `k + 1` boxes, let `q` and `q'` be points of its cube
 `j > k`. If `P q'` is the chain `P q` moved by these times, `(P q).flowMove φ t`
 (`BoxChainData.Chains.flowMove`, `φ` the negative gradient flow), then `q' = q`.
 
-Unlike `BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow`, there is no
-bound on the times and no condition on where the chains enter the boxes. -/
+There is no bound on the times and no condition on where the chains enter the boxes. So the
+partner that `BoxChainData.IsGluingTower.exists_eq_negGradientFlow_of_mem_paramChains` gives to
+a chain near the broken chain is one point of the cube. -/
 theorem eq_of_apply_eq_flowMove (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀)
     {q q' : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable}
     (hq : q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)))
@@ -1281,9 +1239,8 @@ into its set of members every chain of `D'` near the broken chain whose entrance
 `BoxChainData.IsGluingTower.exists_eq_negGradientFlow_of_mem_paramChains`, such a chain with small
 box parameters, its entrance points and the exit points before them moved along their orbits by
 small times, is a value of `P` at box parameters in the cube of the tower; by
-`BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow`, that value is unique for
-small times, and by `BoxChainData.IsGluingTower.eq_of_apply_eq_flowMove` it is unique
-whatever the times. -/
+`BoxChainData.IsGluingTower.eq_of_apply_eq_flowMove`, that value is unique whatever the inner
+times. -/
 theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n : ℕ)
     (hc : ∀ j ≤ n, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (j + 1)) = 0)
     (hnd : ∀ j < n, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1 + 1)))
