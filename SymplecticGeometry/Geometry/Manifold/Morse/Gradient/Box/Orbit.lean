@@ -66,6 +66,9 @@ second where they enter the next one.
   coordinate minus `z₀`, read in the kernel of `P`, at the point `B.read (0, z₀)` of the unstable
   axis, as `NegGradientBoxChart.contMDiffAt_readStable_and_isCompl_span_mvfderiv` gives them for
   the stable coordinate at an entrance point.
+* `SymplecticGeometry.NegGradientBoxChart.contMDiffAt_readStable_sub_and_isCompl_span_mvfderiv`:
+  the same four hypotheses for the stable coordinate minus `y₀` at the point `B.read (y₀, 0)`,
+  where that coordinate moves with nonzero velocity.
 * `SymplecticGeometry.NegGradientBoxChart.exists_continuousOn_readStable_flow_mem_iff`: the time
   at which the orbit of a point near `B.read (y₀, 0)` crosses the slice `y₀ + H₀` of stable
   vectors, from `Flow.exists_continuousOn_apply_flow_mem_of_isCompl` applied to the stable
@@ -76,7 +79,8 @@ second where they enter the next one.
 * `SymplecticGeometry.NegGradientBoxChart.exists_mem_nhds_forall_eq_zero_of_readStable_mem` and
   `SymplecticGeometry.NegGradientBoxChart.exists_mem_nhds_forall_eq_zero_of_unstableEquivKer_mem`:
   near `B.read (y₀, 0)`, or near `B.read (0, z₀)`, two points of one orbit on the slice are
-  equal, with no bound on the time between them.
+  equal, with no bound on the time between them, by
+  `SymplecticGeometry.exists_mem_nhds_forall_eq_zero_of_apply_negGradientFlow_mem_of_isCompl`.
 
 ## References
 
@@ -378,6 +382,44 @@ theorem contMDiffAt_readUnstable_and_isCompl_span_mvfderiv {ρ : ℝ}
     · rw [← hread, h, readUnstable_self]
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- **The stable coordinate near an entrance point is a slice transverse to the field.** Let `y₀`
+be a stable vector with `B.addL (y₀, 0)` in the target of `B.q`, `e = B.read (y₀, 0)`, and `d` the
+velocity at time `0` of the stable coordinate along the orbit of `e` under the negative gradient
+flow. Let `d ≠ 0`, and let `H₀` be a complement of the line `ℝ ∙ d` in the stable space. Then the
+stable coordinate minus `y₀` is `C¹` at `e`, sends `e` into `H₀`, and has at `e` a nonzero
+derivative along `-∇f`, whose line is complementary to `H₀`: these are the hypotheses of
+`Flow.exists_continuousOn_apply_flow_mem_of_isCompl` for this map, `e`, `H₀` and the field
+`-∇f`. -/
+theorem contMDiffAt_readStable_sub_and_isCompl_span_mvfderiv {y₀ : B.stable}
+    (hy₀t : B.addL (y₀, 0) ∈ B.q.target)
+    (hd : deriv (fun t ↦ B.readStable (negGradientFlow g hf t (B.read (y₀, 0)))) 0 ≠ 0)
+    {H₀ : Submodule ℝ B.stable}
+    (hH₀ : IsCompl (ℝ ∙ deriv (fun t ↦ B.readStable (negGradientFlow g hf t (B.read (y₀, 0)))) 0)
+      H₀) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, B.stable) 1 (fun p ↦ B.readStable p - y₀) (B.read (y₀, 0)) ∧
+      B.readStable (B.read (y₀, 0)) - y₀ ∈ H₀ ∧
+      mvfderiv 𝓘(ℝ, E) (fun p ↦ B.readStable p - y₀) (B.read (y₀, 0))
+        (-Manifold.mgradient 𝓘(ℝ, E) f (B.read (y₀, 0))) ≠ 0 ∧
+      IsCompl (ℝ ∙ mvfderiv 𝓘(ℝ, E) (fun p ↦ B.readStable p - y₀) (B.read (y₀, 0))
+        (-Manifold.mgradient 𝓘(ℝ, E) f (B.read (y₀, 0)))) H₀ := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  -- The shifted stable coordinate is `C¹` near `e` and vanishes at `e`.
+  have hπ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, B.stable) 1 (fun p ↦ B.readStable p - y₀)
+      (B.read (y₀, 0)) :=
+    ((B.contMDiffOn_readStable.of_le one_le_two).contMDiffAt
+      (B.q.open_source.mem_nhds (B.read_mem_source hy₀t))).sub contMDiffAt_const
+  -- Its derivative along `-∇f` is the velocity `d` of the stable coordinate along the orbit.
+  have hderiv : mvfderiv 𝓘(ℝ, E) (fun p ↦ B.readStable p - y₀) (B.read (y₀, 0))
+      (-Manifold.mgradient 𝓘(ℝ, E) f (B.read (y₀, 0))) =
+      deriv (fun t ↦ B.readStable (negGradientFlow g hf t (B.read (y₀, 0)))) 0 := by
+    rw [mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow g hf
+      (hπ.mdifferentiableAt one_ne_zero), deriv_sub_const]
+  refine ⟨hπ, ?_, hderiv ▸ hd, hderiv ▸ hH₀⟩
+  rw [B.readStable_read hy₀t, sub_self]
+  exact H₀.zero_mem
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- **The orbits near an entrance point cross a slice of stable vectors.** Let `y₀` be a stable
 vector with `B.addL (y₀, 0)` in the target of `B.q`, `e = B.read (y₀, 0)`, and `d` the velocity at
 time `0` of the stable coordinate along the orbit of `e` under the negative gradient flow `φ`.
@@ -397,23 +439,11 @@ theorem exists_continuousOn_readStable_flow_mem_iff {y₀ : B.stable}
       ∀ p ∈ U, |t₀ p| < ε ∧ negGradientFlow g hf (t₀ p) p ∈ B.q.source ∧ ∀ s, |s| < ε →
         (B.readStable (negGradientFlow g hf s p) - y₀ ∈ H₀ ↔ s = t₀ p) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  set e := B.read (y₀, 0)
-  -- The shifted stable coordinate `π = readStable - y₀` is `C¹` near `e` and vanishes at `e`.
-  have hπ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, B.stable) 1 (fun p ↦ B.readStable p - y₀) e :=
-    ((B.contMDiffOn_readStable.of_le one_le_two).contMDiffAt
-      (B.q.open_source.mem_nhds (B.read_mem_source hy₀t))).sub contMDiffAt_const
-  have hπe : B.readStable e - y₀ = 0 := by
-    rw [B.readStable_read hy₀t, sub_self]
-  -- Its derivative along `-∇f` is the velocity `d` of the stable coordinate along the orbit.
-  have hderiv : mvfderiv 𝓘(ℝ, E) (fun p ↦ B.readStable p - y₀) e
-      (-Manifold.mgradient 𝓘(ℝ, E) f e) =
-      deriv (fun t ↦ B.readStable (negGradientFlow g hf t e)) 0 := by
-    rw [mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow g hf
-      (hπ.mdifferentiableAt one_ne_zero), deriv_sub_const]
+  obtain ⟨hπ, hπe, hw, hK⟩ := B.contMDiffAt_readStable_sub_and_isCompl_span_mvfderiv hy₀t hd hH₀
   obtain ⟨ε, hε, U, hU, heU, t₀, ht₀e, ht₀U, ht₀⟩ :=
     Flow.exists_continuousOn_apply_flow_mem_of_isCompl
       (Manifold.contMDiff_neg_mgradient_one hf) (flowOf_neg_mgradient_eq_negGradientFlow g hf) hπ
-      (hπe ▸ H₀.zero_mem) (hderiv ▸ hd) (hderiv ▸ hH₀)
+      hπe hw hK
   -- Shrink `U` to the points that the flow for the time `t₀` moves into the source of `B.q`.
   have hcont : ContinuousOn (fun p ↦ negGradientFlow g hf (t₀ p) p) U :=
     (negGradientFlow g hf).cont'.comp_continuousOn (ht₀U.prodMk continuousOn_id)
@@ -469,13 +499,14 @@ theorem eventually_exists_negGradientFlow_readStable_mem {y₀ : B.stable}
   filter_upwards [hU₁e, hσ, hF hU, hR hV] with x hx hxσ hxU hxV
   exact ⟨t₀ x, hxσ, hxU, (ht₀ x hx).2.1, hxV⟩
 
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- **Two points of one orbit on the slice `y₀ + H₀` near `B.read (y₀, 0)` are equal.** Under
 the hypotheses of `NegGradientBoxChart.exists_continuousOn_readStable_flow_mem_iff`, the point
 `B.read (y₀, 0)` has a neighbourhood `W` such that, if `p` and `φ s p` both lie in `W` and both
 have their stable coordinate in the slice `y₀ + H₀`, then `s = 0`, for the negative gradient
-flow `φ`. The time `s` is not assumed small: near a point that is not critical, an orbit cannot
-leave `W` and come back (`SymplecticGeometry.exists_mem_nhds_forall_abs_lt_of_negGradientFlow_mem`).
--/
+flow `φ`. The time `s` is not assumed small: this is
+`SymplecticGeometry.exists_mem_nhds_forall_eq_zero_of_apply_negGradientFlow_mem_of_isCompl` for
+the stable coordinate minus `y₀`. -/
 theorem exists_mem_nhds_forall_eq_zero_of_readStable_mem {y₀ : B.stable}
     (hy₀t : B.addL (y₀, 0) ∈ B.q.target)
     (hd : deriv (fun t ↦ B.readStable (negGradientFlow g hf t (B.read (y₀, 0)))) 0 ≠ 0)
@@ -484,16 +515,9 @@ theorem exists_mem_nhds_forall_eq_zero_of_readStable_mem {y₀ : B.stable}
       H₀) :
     ∃ W ∈ 𝓝 (B.read (y₀, 0)), ∀ p ∈ W, ∀ s, negGradientFlow g hf s p ∈ W →
       B.readStable p - y₀ ∈ H₀ → B.readStable (negGradientFlow g hf s p) - y₀ ∈ H₀ → s = 0 := by
-  obtain ⟨ε, hε, U, hU, heU, t₀, -, -, ht₀⟩ :=
-    B.exists_continuousOn_readStable_flow_mem_iff hy₀t hd hH₀
-  -- The point read from `(y₀, 0)` is not critical, since its stable coordinate moves.
-  have hcrit : B.read (y₀, 0) ∉ criticalPoints 𝓘(ℝ, E) f := fun hc ↦ hd (by
-    simp only [negGradientFlow_eq_self g hf hc, deriv_const'])
-  obtain ⟨V, hV, hVε⟩ := exists_mem_nhds_forall_abs_lt_of_negGradientFlow_mem (g := g) hf hcrit hε
-  refine ⟨U ∩ V, inter_mem (hU.mem_nhds heU) hV, fun p hp s hs hp0 hps ↦ ?_⟩
-  -- Both `0` and `s` are small times at which the orbit of `p` meets the slice.
-  have h0 := ((ht₀ p hp.1).2.2 0 (by rwa [abs_zero])).1 (by rwa [Flow.map_zero_apply])
-  exact (((ht₀ p hp.1).2.2 s (hVε p hp.2 s hs.2)).1 hps).trans h0.symm
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  obtain ⟨hπ, hπe, hw, hK⟩ := B.contMDiffAt_readStable_sub_and_isCompl_span_mvfderiv hy₀t hd hH₀
+  exact exists_mem_nhds_forall_eq_zero_of_apply_negGradientFlow_mem_of_isCompl g hf hπ hπe hw hK
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- **Two points of one orbit on the slice `ι (v - z₀) ∈ H` near `B.read (0, z₀)` are equal.**
@@ -514,22 +538,10 @@ theorem exists_mem_nhds_forall_eq_zero_of_unstableEquivKer_mem {ρ : ℝ}
     ∃ W ∈ 𝓝 (B.read (0, z₀)), ∀ p ∈ W, ∀ s, negGradientFlow g hf s p ∈ W →
       B.unstableEquivKer (B.readUnstable p - z₀) ∈ H →
       B.unstableEquivKer (B.readUnstable (negGradientFlow g hf s p) - z₀) ∈ H → s = 0 := by
-  obtain ⟨ε, hε, U, hUo, hxU, hτ⟩ := by
-    let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    obtain ⟨hπ, hπ0, hw, hK⟩ :=
-      B.contMDiffAt_readUnstable_and_isCompl_span_mvfderiv hU hz hzρ hz₀ hzU hH
-    exact Flow.exists_forall_eq_zero_of_apply_flow_mem_of_isCompl
-      (Manifold.contMDiff_neg_mgradient_one hf) (flowOf_neg_mgradient_eq_negGradientFlow g hf) hπ
-      hπ0 hw hK
-  -- The point read from `(0, z₀)` is not critical: in the unstable set of `c`, it would be `c`,
-  -- whose unstable coordinate is `0 ≠ z₀`.
-  have hcrit : B.read (0, z₀) ∉ criticalPoints 𝓘(ℝ, E) f := fun hc ↦ hz₀ (by
-    have h := B.readUnstable_read hz
-    rwa [Flow.eq_of_mem_unstableSet (negGradientFlow_eq_self g hf hc) hzU, B.readUnstable_self,
-      eq_comm] at h)
-  obtain ⟨V, hV, hVε⟩ := exists_mem_nhds_forall_abs_lt_of_negGradientFlow_mem (g := g) hf hcrit hε
-  exact ⟨U ∩ V, inter_mem (hUo.mem_nhds hxU) hV, fun p hp s hs hpH hpsH ↦
-    hτ p hp.1 hpH s (hVε p hp.2 s hs.2) hpsH⟩
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  obtain ⟨hπ, hπ0, hw, hK⟩ :=
+    B.contMDiffAt_readUnstable_and_isCompl_span_mvfderiv hU hz hzρ hz₀ hzU hH
+  exact exists_mem_nhds_forall_eq_zero_of_apply_negGradientFlow_mem_of_isCompl g hf hπ hπ0 hw hK
 
 end NegGradientBoxChart
 
