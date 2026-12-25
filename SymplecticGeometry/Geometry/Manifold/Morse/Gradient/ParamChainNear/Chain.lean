@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainAlong
+import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Level
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BoxZero.Chain
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Step
@@ -231,21 +232,15 @@ theorem IsGluingTower.param_last_eq_zero_of_runsAlongBrokenTrajectory
       exact ⟨h.1, h.2.trans_le hc⟩
   refine hτ.1.antisymm' (not_lt.1 fun hpos ↦ ?_)
   -- For a positive parameter, the last piece runs along an orbit, so it enters at `D.c (n + 1)`.
-  have hpiece := ((mem_pieceChains_iff _).1 hc (Fin.last n)).2.1
-  rw [boxPieces_of_pos _ hpos] at hpiece
-  have hflow := snd_eq_negGradientFlow_fst_of_mem_segmentPieces _ (hΦ.of_le ht.r_le)
-    (neg_nonneg.2 (Real.log_nonpos hτ.1 hτ.2)) hpiece
-  rw [ht.exit_last_eq_c_of_runsAlongBrokenTrajectory hb hq hv₀ hu hcu] at hflow
-  have hent : (c.2.2 (Fin.last n)).1 = D.c (n + 1) := by
-    rw [← (negGradientFlow g hf).map_neg_apply_map (-Real.log (c.2.1 (Fin.last n)))
-      (c.2.2 (Fin.last n)).1, ← hflow, hcrit]
+  have hent : (c.2.2 (Fin.last n)).1 = D.c (n + 1) :=
+    fst_eq_c_of_snd_eq_c_of_mem_paramChains _ (hΦ.of_le ht.r_le) hc ⟨hpos, hτ.2⟩
+      (hb.c_mem_criticalPoints n le_rfl)
+      (ht.exit_last_eq_c_of_runsAlongBrokenTrajectory hb hq hv₀ hu hcu)
   -- But it lies on the orbit of the point of `u` on the level of the entrance point of
   -- `P (0, s, v₀)`, which is then `D.c (n + 1)`, on the level of `q`.
   have h := hcu.entrance_mem_orbit (Fin.last n) (Ioo_subset_Icc_self he)
   rw [hent] at h
-  obtain ⟨t, htc⟩ := (Flow.mem_orbit_iff _).1 h
-  have hL := congrArg (negGradientFlow g hf (-t)) htc
-  rw [Flow.map_neg_apply_map, hcrit] at hL
+  have hL := Flow.eq_of_fixed_of_mem_orbit hcrit h
   have hlev := apply_brokenTrajectoryLevelPoint_negGradientFlow g hf hu (Ioo_subset_Icc_self he)
   rw [hL] at hlev
   exact he.1.ne (by rw [hq]; exact hlev)
