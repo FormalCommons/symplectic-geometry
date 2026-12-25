@@ -9,11 +9,12 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import Mathlib.Analysis.Complex.Basic
 
 import Mathlib.Analysis.Convex.Contractible
-import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import SymplecticGeometry.Analysis.Normed.Ring.ContDiffCurve
 import SymplecticGeometry.Geometry.Manifold.Complex.FamilyFrame
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousLinearMapAt
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import TauCeti.Analysis.Matrix.GeneralLinearGroup.Connected
+import TauCeti.Analysis.Normed.Operator.ComplexLinearPart
 import TauCeti.Topology.Algebra.Module.ComplexSmulI
 import TauCeti.Topology.Algebra.Module.Equiv.RestrictScalars
 import TauCeti.Topology.Algebra.Order.Floor
@@ -32,11 +33,13 @@ The proof starts from a smooth complex frame `ψ₀` along `γ` on all of `ℝ`
 (`SymplecticGeometry.exists_contMDiffAt_inTangentCoordinates_complexFrame`). Its shift
 `t ↦ ψ₀ (t - 1)` is another one, since `γ` and `J` have period one, so the two differ by a smooth
 family `h t = ψ₀(t)⁻¹ ∘ ψ₀(t - 1)` of complex automorphisms of `F`
-(`SymplecticGeometry.contMDiffAt_inverse_comp_of_inTangentCoordinates`). The units of `F →L[ℂ] F`
+(`Bundle.contDiffAt_continuousLinearEquiv_symm_comp_of_contMDiffAt`). The units of `F →L[ℂ] F`
 are path connected (Tau Ceti's `TauCeti.instPathConnectedSpaceUnitsContinuousLinearMap`),
-so `h(1/2)` is joined to the identity by a smooth path, constant near its ends
-(`Units.exists_contDiff_curve`). Composing `ψ₀` with `h` at a reparametrized time and with this
-path gives a smooth complex frame `ψ₁` equal to `ψ₀` for `t ≤ 1/3` and to its shift for `t ≥ 2/3`,
+so `h`, read as a family of complex-linear maps through Tau Ceti's
+`ContinuousLinearMap.complexLinearPartL`, is reached from the identity: there is a smooth family
+`c t` of complex automorphisms with `c t = 1` for `t ≤ 1/3` and `c t = h t` for `t ≥ 2/3`
+(`Units.exists_contDiff_eq_one_eq`). The composite `ψ₁ t = ψ₀ t ∘ c t` is then a smooth complex
+frame equal to `ψ₀` for `t ≤ 1/3` and to its shift for `t ≥ 2/3`,
 so that `ψ₁ (s + 1) = ψ₁ s` near `s = 0`. Its periodic extension `t ↦ ψ₁ (fract t)` is then the
 frame sought: near every point it agrees with an integer translate of `ψ₁` (Tau Ceti's
 `TauCeti.apply_fract_snd_eventuallyEq`), as in the proof of Tau Ceti's
@@ -69,64 +72,42 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [FiniteDimensional ℂ F]
 
-/-- A smooth function of time that is constant `1/2` for `t ≤ 1/2` and the identity for
-`t ≥ 2/3`. -/
-private def reparam (t : ℝ) : ℝ := 1 / 2 + Real.smoothTransition (6 * t - 3) * (t - 1 / 2)
-
-private theorem contDiff_reparam : ContDiff ℝ ∞ reparam := by
-  unfold reparam
-  have := (Real.smoothTransition.contDiff (n := ⊤)).comp (contDiff_const.mul contDiff_id |>.sub
-    contDiff_const : ContDiff ℝ ∞ fun t : ℝ ↦ 6 * t - 3)
-  exact contDiff_const.add (this.mul (contDiff_id.sub contDiff_const))
-
-private theorem reparam_of_le {t : ℝ} (ht : t ≤ 1 / 2) : reparam t = 1 / 2 := by
-  rw [reparam, Real.smoothTransition.zero_of_nonpos (by linarith)]
-  ring
-
-private theorem reparam_of_ge {t : ℝ} (ht : 2 / 3 ≤ t) : reparam t = t := by
-  rw [reparam, Real.smoothTransition.one_of_one_le (by linarith)]
-  ring
-
 /-- A smooth family `h t` of invertible real-linear maps of `F` commuting with `i` is reached from
 the identity: there is a smooth family `c t` of such maps with `c t = 1` for `t ≤ 1/3` and
-`c t = h t` for `t ≥ 2/3`. It is `h (reparam t)` composed with a smooth path of complex
-automorphisms from `h(1/2)⁻¹` to the identity. -/
+`c t = h t` for `t ≥ 2/3`. This is `Units.exists_contDiff_eq_one_eq` in `F →L[ℂ] F`, applied to
+the complex-linear maps `h t`, lifted smoothly by Tau Ceti's
+`ContinuousLinearMap.complexLinearPartL`. -/
 private theorem exists_contDiff_eq_id_eq {h : ℝ → F →L[ℝ] F} (hh : ContDiff ℝ ∞ h)
     (hhL : ∀ t, (h t).IsInvertible) (hhI : ∀ t v, h t (Complex.I • v) = Complex.I • h t v) :
     ∃ c : ℝ → F →L[ℝ] F, ContDiff ℝ ∞ c ∧ (∀ t, (c t).IsInvertible) ∧
       (∀ t v, c t (Complex.I • v) = Complex.I • c t v) ∧
       (∀ t ≤ 1 / 3, c t = ContinuousLinearMap.id ℝ F) ∧ ∀ t, 2 / 3 ≤ t → c t = h t := by
   have : CompleteSpace F := FiniteDimensional.completeSpace ℂ F
-  -- A smooth path `P` of complex automorphisms from `h (1/2)⁻¹` to the identity.
-  obtain ⟨eh, heh⟩ := hhL (1 / 2)
-  have hehI (v : F) : eh (Complex.I • v) = Complex.I • eh v := by
-    have := hhI (1 / 2) v
-    rwa [← heh] at this
-  let U : F ≃L[ℂ] F := eh.complexOfMapISmul hehI
-  obtain ⟨P, hP, hPU, hP₀, hP₁⟩ := Units.exists_contDiff_curve (n := ⊤)
-    ((ContinuousLinearEquiv.unitsEquiv ℂ F).symm U.symm) 1
-  let q : ℝ → F →L[ℝ] F := fun t ↦ (P (6 * t - 2)).restrictScalars ℝ
-  have hqL (t : ℝ) : (q t).IsInvertible := by
-    obtain ⟨u, hu⟩ := hPU (6 * t - 2)
+  -- The maps `h t` as complex-linear maps.
+  have hCv (t : ℝ) (v : F) : (h t).complexLinearPart v = h t v := by
+    rw [ContinuousLinearMap.complexLinearPart_apply, hhI, smul_smul, Complex.I_mul_I, neg_one_smul,
+      sub_neg_eq_add, ← two_smul ℝ (h t v), smul_smul]
+    norm_num
+  have hCh (t : ℝ) : ((h t).complexLinearPart).restrictScalars ℝ = h t :=
+    ContinuousLinearMap.ext (hCv t)
+  have hCU (t : ℝ) : IsUnit (h t).complexLinearPart := by
+    obtain ⟨e, he⟩ := hhL t
+    have heI (v : F) : e (Complex.I • v) = Complex.I • e v := by
+      simpa only [← he, ContinuousLinearEquiv.coe_coe] using hhI t v
+    refine ⟨(ContinuousLinearEquiv.unitsEquiv ℂ F).symm (e.complexOfMapISmul heI), ?_⟩
+    ext v
+    rw [hCv, ← he, ← ContinuousLinearEquiv.unitsEquiv_apply, MulEquiv.apply_symm_apply,
+      ContinuousLinearEquiv.complexOfMapISmul_apply, ContinuousLinearEquiv.coe_coe]
+  obtain ⟨c, hc, hcU, hc₀, hc₁⟩ := Units.exists_contDiff_eq_one_eq (n := ⊤)
+    (h := fun t ↦ complexLinearPartL (h t)) (complexLinearPartL.contDiff.comp hh :)
+    (by simpa only [complexLinearPartL_apply] using hCU)
+  refine ⟨fun t ↦ (c t).restrictScalars ℝ, (restrictScalarsL ℂ F F ℝ ℝ).contDiff.comp hc,
+    fun t ↦ ?_, fun t v ↦ by simp, fun t ht ↦ by ext v; simp [hc₀ t ht], fun t ht ↦ ?_⟩
+  · obtain ⟨u, hu⟩ := hcU t
     refine IsInvertible.restrictScalars ⟨ContinuousLinearEquiv.unitsEquiv ℂ F u, ?_⟩
     ext v
     simp [← hu, ContinuousLinearEquiv.unitsEquiv_apply]
-  refine ⟨fun t ↦ h (reparam t) ∘L q t, (hh.comp contDiff_reparam).clm_comp
-    ((ContinuousLinearMap.restrictScalarsL ℂ F F ℝ ℝ).contDiff.comp
-      (hP.comp ((contDiff_const.mul contDiff_id).sub contDiff_const))),
-    fun t ↦ (hhL _).comp (hqL t), fun t v ↦ by simp [q, hhI], fun t ht ↦ ?_, fun t ht ↦ ?_⟩
-  · have hqt : q t = (eh.symm : F →L[ℝ] F) := by
-      ext v
-      rw [ContinuousLinearMap.coe_restrictScalars', hP₀ (6 * t - 2) (by linarith),
-        ← ContinuousLinearEquiv.unitsEquiv_apply, MulEquiv.apply_symm_apply]
-      simp [U]
-    simp only [reparam_of_le (show t ≤ 1 / 2 by linarith), hqt, ← heh]
-    ext v
-    simp
-  · have hqt : q t = ContinuousLinearMap.id ℝ F := by
-      ext v
-      simp [q, hP₁ (6 * t - 2) (by linarith)]
-    simp only [reparam_of_ge ht, hqt, ContinuousLinearMap.comp_id]
+  · simp only [hc₁ t ht, complexLinearPartL_apply, hCh]
 
 variable (F) in
 /-- Along a smooth loop `γ` of period one with a smooth periodic family `J` of complex structures,
@@ -144,6 +125,8 @@ private theorem exists_complexFrame_add_one_eq (hdim : finrank ℝ E = 2 * finra
       (∀ t, (ψ₁ t).IsInvertible) ∧ (∀ t v, ψ₁ t (Complex.I • v) = J t (ψ₁ t v)) ∧
       ∀ s, -(1 / 3) ≤ s → s ≤ 1 / 3 → ψ₁ (s + 1) = ψ₁ s := by
   have : CompleteSpace F := FiniteDimensional.completeSpace ℂ F
+  have : IsManifold 𝓘(ℝ, E) (∞ + 1) M := IsManifold.of_le (n := ∞) (by simp)
+  have : FiniteDimensional ℝ F := Module.Finite.trans ℂ F
   -- A smooth complex frame `ψ₀` along `γ`, and its shift `ψ₂`.
   obtain ⟨ψ₀', hψ₀', hψ₀I, hψ₀L⟩ := exists_contMDiffAt_inTangentCoordinates_complexFrame
     (IX := 𝓘(ℝ)) (G := F) hdim hγ hJ hJJ
@@ -175,9 +158,23 @@ private theorem exists_complexFrame_add_one_eq (hdim : finrank ℝ E = 2 * finra
   have hψ₂L (t : ℝ) : (ψ₂ t).IsInvertible := hψ₀L (t - 1)
   -- The transition `h t = ψ₀(t)⁻¹ ∘ ψ₂(t)`, a smooth family of complex automorphisms of `F`.
   let h : ℝ → F →L[ℝ] F := fun t ↦ (ψ₀ t).inverse ∘L ψ₂ t
-  have hh : ContDiff ℝ ∞ h := contDiff_iff_contDiffAt.2 fun t₀ ↦ contMDiffAt_iff_contDiffAt.1
-    (contMDiffAt_inverse_comp_of_inTangentCoordinates 𝓘(ℝ, E) hγ.continuous.continuousAt
-      (hψ₀ t₀) (hψ₂ t₀) (hψ₀L' t₀))
+  have hv {ψ : ℝ → F →L[ℝ] E} (hψ : ∀ t₀, ContMDiffAt 𝓘(ℝ) 𝓘(ℝ, F →L[ℝ] E) ∞
+      (inTangentCoordinates 𝓘(ℝ, F) 𝓘(ℝ, E) (fun _ ↦ (0 : F)) γ ψ t₀) t₀) (w : F) :
+      ContMDiff 𝓘(ℝ) 𝓘(ℝ, E).tangent ∞ fun t ↦ (⟨γ t, ψ t w⟩ : TangentBundle 𝓘(ℝ, E) M) :=
+    (contMDiff_of_contMDiffAt_inTangentCoordinates 𝓘(ℝ, E) hγ hψ).comp
+      (contMDiff_id.prodMk contMDiff_const)
+  let A (t : ℝ) : F ≃L[ℝ] TangentSpace 𝓘(ℝ, E) (γ t) := (hψ₀L' t).choose
+  have hA (t : ℝ) : (A t : F →L[ℝ] TangentSpace 𝓘(ℝ, E) (γ t)) = ψ₀ t := (hψ₀L' t).choose_spec
+  have hh : ContDiff ℝ ∞ h := contDiff_iff_contDiffAt.2 fun t₀ ↦
+    (Bundle.contDiffAt_continuousLinearEquiv_symm_comp_of_contMDiffAt (f := γ) (A := A)
+      (ψ := ψ₂) (fun v ↦ by
+        have := hv hψ₀ v t₀
+        simp only [← hA] at this
+        exact this)
+      (fun w ↦ hv hψ₂ w t₀)).congr_of_eventuallyEq
+      (Eventually.of_forall fun t ↦ by
+        simp only [h, ← hA]
+        exact congrArg (· ∘L ψ₂ t) (ContinuousLinearMap.inverse_equiv (A t)))
   have hψ₀h (t : ℝ) : ψ₀ t ∘L h t = ψ₂ t := by
     simp only [h, ← ContinuousLinearMap.comp_assoc, (hψ₀L' t).self_comp_inverse,
       ContinuousLinearMap.id_comp]
@@ -236,10 +233,7 @@ theorem exists_contMDiff_periodic_complexFrame (hdim : finrank ℝ E = 2 * finra
     have hγm : γ (t - ⌊t₀⌋) = γ t := by simpa using hγp.sub_int_mul_eq (x := t) ⌊t₀⌋
     simp only [Function.comp_apply, id_eq] at ht ⊢
     rw [hγm, ht]
-  · have hJm : J (Int.fract t) = J t := by
-      rw [← Int.self_sub_floor]
-      simpa only [mul_one] using hJp.sub_int_mul_eq (x := t) ⌊t⌋
-    simp only [hψ₁I, hJm]
+  · simp only [hψ₁I, hJp.apply_fract t]
 
 end SymplecticGeometry
 
