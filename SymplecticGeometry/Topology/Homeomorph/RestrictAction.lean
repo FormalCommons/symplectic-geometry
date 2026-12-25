@@ -120,7 +120,8 @@ theorem restrictAction_def (ρ : G →* (Y ≃ₜ Y)) (Z : Set Y) (hZ : ∀ g, S
     restrictAction ρ Z hZ = ρ.restrictHomeomorph Z hZ :=
   (rfl)
 
-@[simp]
+-- Not `@[simp]`: the types in this left-hand side contain `(TopCat.of Z).carrier`, which simp
+-- reduces to `Z` in the goal but not when it indexes a lemma, so it never matches.
 theorem restrictAction_apply_coe (ρ : G →* (Y ≃ₜ Y)) (Z : Set Y)
     (hZ : ∀ g, Set.MapsTo (ρ g) Z Z) (g : G) (z : TopCat.of Z) :
     (restrictAction ρ Z hZ g z : Y) = ρ g z := (rfl)
