@@ -145,9 +145,11 @@ def genusZeroFibreHomeomorph (b : GenusZeroBase r) :
   (TreeCurve.fiberHomeomorph (isStable_genusZeroTree b)).trans
     (Homeomorph.setCongr (preimage_proj_toModuli_genusZeroTree b))
 
+-- Not `@[simp]`: the key of the left side keeps projections of structure-valued terms
+-- (`#discr_tree_simp_key` shows them) that `simp` reduces in the goal, so `simp` does not find
+-- the lemma, not even on its own statement.
 /-- The image of a point `z` under `genusZeroFibreHomeomorph b` is its image under
 `fiberHomeomorph`, as a point of `Moduli (Option (Fin 2 ⊕ Fin r))`. -/
-@[simp]
 theorem coe_genusZeroFibreHomeomorph (b : GenusZeroBase r)
     (z : GluedCurve (genusZeroTree b).toAuxiliaryMarkedCurve.data) :
     (genusZeroFibreHomeomorph b z : Moduli (Option (Fin 2 ⊕ Fin r))) =

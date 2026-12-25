@@ -144,9 +144,11 @@ def threePointedSphereHomeomorph (b : CurveChartModel 0 3 0) :
     (GluedCurve.continuous_lift _ _ (fun f ↦ isEmptyElim f) (continuous_sigma fun _ ↦
       (continuous_const.prodMk continuous_id).subtype_mk _))
 
+-- Not `@[simp]`: the key of the left side keeps projections of structure-valued terms
+-- (`#discr_tree_simp_key` shows them) that `simp` reduces in the goal, so `simp` does not find
+-- the lemma, not even on its own statement.
 /-- The homeomorphism `threePointedSphereHomeomorph b` sends the class of a point `z` of the
 normalization to `(b, z)`. -/
-@[simp]
 theorem coe_threePointedSphereHomeomorph_mk (b : CurveChartModel 0 3 0)
     (z : Σ i, threePointedSphere.X i) :
     (threePointedSphereHomeomorph b (Quotient.mk _ z) : CurveChartModel 0 3 0 × OnePoint ℂ) =
