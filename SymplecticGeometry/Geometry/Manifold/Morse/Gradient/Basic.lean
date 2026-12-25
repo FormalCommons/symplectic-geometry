@@ -38,7 +38,8 @@ properties. The Morse–Smale condition for it is in
   `SymplecticGeometry.negGradientFlow_apply_eq_self_of_forall_apply_eq`); in particular a point
   whose orbit converges to the same point `x` in both time directions is `x`
   (`SymplecticGeometry.eq_of_mem_unstableSet_inter_stableSet_negGradientFlow`). Its rest points are
-  the critical points (`SymplecticGeometry.forall_negGradientFlow_eq_self_iff`), so they are
+  the critical points (`SymplecticGeometry.forall_negGradientFlow_eq_self_iff`,
+  `SymplecticGeometry.setOf_forall_negGradientFlow_eq_self`), so they are
   isolated when the critical points are
   (`SymplecticGeometry.eventually_forall_negGradientFlow_eq_self_imp_eq`,
   `SymplecticGeometry.forall_eventually_forall_negGradientFlow_eq_self_imp_eq`), and near a point
@@ -171,6 +172,11 @@ theorem forall_negGradientFlow_eq_self_iff (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ
   have := strictAnti_negGradientFlow_of_notMem_criticalPoints g hf hp zero_lt_one
   simp only [h] at this
   exact lt_irrefl _ this
+
+/-- The set of rest points of the negative gradient flow is the set of critical points of `f`. -/
+theorem setOf_forall_negGradientFlow_eq_self (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) :
+    {p : M | ∀ t, negGradientFlow g hf t p = p} = criticalPoints 𝓘(ℝ, E) f :=
+  Set.ext fun _ ↦ forall_negGradientFlow_eq_self_iff g hf
 
 /-- **Orbits near a point that is not critical cross each level at most once.** If `x` is not a
 critical point of `f`, then for every point `y` near `x` the orbit of `y` under the negative
