@@ -140,6 +140,8 @@ theorem cylinderComplexFrame_apply_I_smul (z : ℝ × ℝ) (v : F) :
       σ.J ((x.flowLine i).curve z.1) (x.cylinderMap i z) (x.cylinderComplexFrame i hdim z v) :=
   (x.exists_cylinderComplexFrame i hdim).choose_spec.2.2.2.1 z v
 
+-- `x` and `i` are explicit here: the conclusion is an `∃`, so no goal determines them.
+variable (x i) in
 /-- **The complex frame along a cylinder is a transport along the lines of fixed `t`.** There is
 a smooth torsion-free covariant derivative `cov` on `TM` such that, for each `t` and `v`, the field
 `r ↦ x.cylinderComplexFrame i hdim (r, t) v` along the line `r ↦ x.cylinderMap i (r, t)` solves
