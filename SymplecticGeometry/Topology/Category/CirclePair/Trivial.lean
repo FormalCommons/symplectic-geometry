@@ -89,12 +89,19 @@ of `TopPair`, by identities. -/
 def trivialCompForgetIso : trivial.{u} ⋙ forget ≅ 𝟭 TopPair.{u} :=
   Iso.refl _
 
-@[simp]
+-- Not `@[simp]`: rewriting a component to `𝟙 Q` inside a composite leaves the composite's objects
+-- as `(trivial ⋙ forget).obj Q` and `(𝟭 TopPair).obj Q`, which agree with `Q` only after
+-- unfolding `trivial` and `forget`, so `Category.id_comp`, `Category.comp_id` and
+-- `Iso.hom_inv_id_app` no longer match, and `simp` would fail on
+-- `trivialCompForgetIso.hom.app Q ≫ trivialCompForgetIso.inv.app Q = 𝟙 _`, which it proves
+-- through `Iso.hom_inv_id_app` while this lemma is untagged.
+/-- The components of `trivialCompForgetIso` are identities. -/
 lemma trivialCompForgetIso_hom_app (Q : TopPair.{u}) :
     Eq (α := Q ⟶ Q) (trivialCompForgetIso.hom.app Q) (𝟙 Q) :=
   (rfl)
 
-@[simp]
+-- Not `@[simp]`, for the reason given at `trivialCompForgetIso_hom_app`.
+/-- The inverses of the components of `trivialCompForgetIso` are identities. -/
 lemma trivialCompForgetIso_inv_app (Q : TopPair.{u}) :
     Eq (α := Q ⟶ Q) (trivialCompForgetIso.inv.app Q) (𝟙 Q) :=
   (rfl)

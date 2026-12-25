@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Family
 import TauCeti.Geometry.Symplectic.Hamiltonian.CanonicalTransformation
 import TauCeti.Geometry.Manifold.Flow.TimeDependent.Complete
 import SymplecticGeometry.Topology.VectorBundle.Basic
+import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
 
 /-!
 # The cut-off Moser field of a family of two-forms
@@ -71,6 +72,11 @@ that flow result: `IsCouplingForm.timeDependentFlowOf_prodIccMoserField_smul`
 * `SymplecticGeometry.contMDiff_moserField_lineMapFamily`: for the segment `s ↦ W + s • D`, the
   field is jointly smooth where `ρ` is smooth and `W + s • D` is nondegenerate on the support
   of `ρ`.
+* `SymplecticGeometry.contMDiff_moserField_param`: for forms on `(P × ℝ) × N`, the fields over
+  a parameter `p` and a time `s` are jointly smooth in `(p, s, x)`.
+* `SymplecticGeometry.exists_contMDiff_diffeomorph_eq_timeDependentFlowOf_moserField`: when
+  their suspensions are complete, their time-one maps are diffeomorphisms of `N` that depend
+  smoothly on the parameter.
 * `SymplecticGeometry.moserField_rate_eq_zero`: Moser's equation at a point `y` near which
   `ρ(t, ·) = 1` and `σ_t` is nondegenerate, where `σ_t` is closed and `∂_t σ_t = dβ_t`.
 * `TauCeti.SmoothTwoForm.mpullback_timeDependentFlowOf_moserField_lineMapFamily_apply_of_contDiff`:
@@ -436,6 +442,59 @@ theorem moserField_rate_eq_zero {σ : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ ×
     contMDiff_const.prodMk contMDiff_id
   rw [Pi.add_apply, ← SmoothForm.coe_timeDeriv, ← SmoothForm.coe_mpullback _ hs,
     ← SmoothForm.coe_mpullback _ hs, hL, add_neg_cancel]
+
+end SymplecticGeometry
+
+namespace SymplecticGeometry
+
+section TimeOne
+
+variable {E H N : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  [TopologicalSpace N] [ChartedSpace H N] [IsManifold I ∞ N]
+  {EP HP P : Type*} [NormedAddCommGroup EP] [NormedSpace ℝ EP] [TopologicalSpace HP]
+  {IP : ModelWithCorners ℝ EP HP} [TopologicalSpace P] [ChartedSpace HP P] [IsManifold IP ∞ P]
+  {Ω : SmoothForm ((IP.prod 𝓘(ℝ, ℝ)).prod I) ((P × ℝ) × N) ℝ 2}
+  {B : SmoothForm ((IP.prod 𝓘(ℝ, ℝ)).prod I) ((P × ℝ) × N) ℝ 1} {ρ : (P × ℝ) × N → ℝ}
+
+/-- For families `Ω` and `B` of forms on `N` over the points `(p, s)` of `P × ℝ` and a smooth
+cutoff `ρ` such that the slice `Ω_{p,s}` is nondegenerate at `x` at every point `((p, s), x)` of
+the support of `ρ`, the cut-off Moser fields `X_{p,s} = moserField Ω B ρ (p, s)` are jointly
+smooth in `(p, s, x)`. -/
+theorem contMDiff_moserField_param (hρ : ContMDiff ((IP.prod 𝓘(ℝ, ℝ)).prod I) 𝓘(ℝ) ∞ ρ)
+    (hinv : ∀ q ∈ tsupport ρ, (SmoothTwoForm.flat
+      (SmoothForm.mpullback (Prod.mk q.1) (contMDiff_const.prodMk contMDiff_id) Ω)
+        q.2).IsInvertible) :
+    ContMDiff (IP.prod (𝓘(ℝ, ℝ).prod I)) I.tangent ∞
+      (fun q : P × ℝ × N ↦ (⟨q.2.2, moserField Ω B ρ (q.1, q.2.1) q.2.2⟩ : TangentBundle I N)) :=
+  (contMDiff_moserField Ω B hρ hinv).comp
+    ((contMDiff_fst.prodMk contMDiff_snd.fst).prodMk contMDiff_snd.snd)
+
+/-- **The time-one maps of a family of Moser fields over a parameter.** Let the model
+space of the boundaryless Hausdorff manifold `N` be finite-dimensional, and that of the
+boundaryless Hausdorff manifold `P` complete. For families `Ω` and `B` of forms on `N` over
+the points `(p, s)` of `P × ℝ` and a smooth cutoff `ρ` such that the slice `Ω_{p,s}` is
+nondegenerate at `x` at every point `((p, s), x)` of the support of `ρ`, if the suspension of
+every field `s ↦ moserField Ω B ρ (p, s)` is complete, then the time-one maps of these fields,
+from time `0`, are diffeomorphisms `χ_p` of `N` and `(p, x) ↦ χ_p x` is smooth. -/
+theorem exists_contMDiff_diffeomorph_eq_timeDependentFlowOf_moserField [I.Boundaryless]
+    [T2Space N] [CompleteSpace EP] [T2Space P] [BoundarylessManifold IP P]
+    (hρ : ContMDiff ((IP.prod 𝓘(ℝ, ℝ)).prod I) 𝓘(ℝ) ∞ ρ)
+    (hinv : ∀ q ∈ tsupport ρ, (SmoothTwoForm.flat
+      (SmoothForm.mpullback (Prod.mk q.1) (contMDiff_const.prodMk contMDiff_id) Ω)
+        q.2).IsInvertible)
+    (hc : ∀ p, IsCompleteVectorField
+      (timeDependentSuspensionField fun s ↦ moserField Ω B ρ (p, s))) :
+    ∃ χ : P → N ≃ₘ⟮I, I⟯ N, ContMDiff (IP.prod I) I ∞ (fun q : P × N ↦ χ q.1 q.2) ∧
+      ∀ p x, χ p x = timeDependentFlowOf (fun s ↦ moserField Ω B ρ (p, s)) 0 1 x := by
+  have hY := contMDiff_moserField_param (B := B) hρ hinv
+  exact ⟨fun p ↦ timeDependentFlowDiffeomorph (hc p) le_top
+      (hY.comp (contMDiff_const.prodMk contMDiff_id)) 0 1,
+    (contMDiff_timeDependentFlowDiffeomorph_param le_top hY hc 0).comp
+      (contMDiff_fst.prodMk (contMDiff_const.prodMk contMDiff_snd)),
+    fun _ _ ↦ timeDependentFlowDiffeomorph_apply ..⟩
+
+end TimeOne
 
 end SymplecticGeometry
 

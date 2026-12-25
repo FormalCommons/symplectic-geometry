@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderFrozenTerm
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongCurve.Basic
+import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 
 /-!
 # The cylinder linearization as the covariant Floer linearization plus lower-order terms
@@ -39,6 +40,10 @@ vectors of the obstruction spaces.
   linearization is `floerLinearization cov` applied to `v.cylinderVariation i`, plus the term of
   order zero `x.cylinderFrozenDeriv i z cov` applied to `v.cylinderVariation i z`, plus
   `cylinderFiniteTerm` of the variation at the extra marks, `deriv v.χ 0` and `deriv v.e 0`.
+* `Floer.ThickenedTrajectory.exists_cylinderFiniteTerm_eq_zero`: the term of finite rank is the
+  zero map for `|s|` large; it has period one in `t` (`cylinderFiniteTerm_add_one`) and is smooth
+  along the cylinder into the tangent bundle on each vector
+  (`contMDiff_cylinderFiniteTerm_tangentBundle`).
 
 The term of order zero is the covariant derivative in the target point of the frozen
 perturbation terms. It depends on `cov`, as `floerLinearization cov` does at a map that does not
@@ -118,6 +123,76 @@ theorem cylinderFiniteTerm_apply (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ
       x.cylinderStructureL w i z (Q.1.2 i) + x.cylinderFrozenFieldL i z Q.2 +
         x.cylinderMarkL w i z Q.1 :=
   (rfl)
+
+/-- The term of finite rank on a cylinder has period one in `t`, as each of its three parts
+does. -/
+@[simp]
+theorem cylinderFiniteTerm_add_one (i : Fin (x.domain.length + 1)) (s t : ℝ) :
+    x.cylinderFiniteTerm w i (s, t + 1) = x.cylinderFiniteTerm w i (s, t) := by
+  refine ContinuousLinearMap.ext fun Q ↦ ?_
+  rw [cylinderFiniteTerm_apply, cylinderFiniteTerm_apply, cylinderStructureL_add_one,
+    cylinderFrozenFieldL_add_one, cylinderMarkL_add_one]
+
+/-- The term of finite rank on a cylinder is the zero map at every point where its three parts
+are. -/
+theorem cylinderFiniteTerm_eq_zero {i : Fin (x.domain.length + 1)} {z : ℝ × ℝ}
+    (hJ : x.cylinderStructureL w i z = 0) (hP : x.cylinderFrozenField i z = 0)
+    (hm : x.cylinderMarkL w i z = 0) : x.cylinderFiniteTerm w i z = 0 := by
+  refine ContinuousLinearMap.ext fun Q ↦ ?_
+  rw [cylinderFiniteTerm_apply, hJ, hm, cylinderFrozenFieldL_apply, hP]
+  simp only [zero_apply, LinearMap.zero_apply, Pi.zero_apply]
+  -- The zeros are those of the tangent space at the point and of `E`, which agree by definition.
+  exact (add_zero _).trans (add_zero _)
+
+/-- **The term of finite rank vanishes near `+∞`**: for `s` large,
+`x.cylinderFiniteTerm w i (s, t)` is the zero map for every `t`, since its three parts are
+(`eventually_cylinderStructureL_eq_zero_atTop`, `eventually_cylinderFrozenField_eq_zero_atTop`,
+`eventually_cylinderMarkL_eq_zero_atTop`). -/
+theorem eventually_cylinderFiniteTerm_eq_zero_atTop (i : Fin (x.domain.length + 1)) :
+    ∀ᶠ s in atTop, ∀ t, x.cylinderFiniteTerm w i (s, t) = 0 := by
+  filter_upwards [x.eventually_cylinderStructureL_eq_zero_atTop w i,
+    x.eventually_cylinderFrozenField_eq_zero_atTop i,
+    x.eventually_cylinderMarkL_eq_zero_atTop w i] with s hJ hP hm t
+  exact x.cylinderFiniteTerm_eq_zero w (hJ t) (hP t) (hm t)
+
+/-- **The term of finite rank vanishes near `-∞`**: for `-s` large,
+`x.cylinderFiniteTerm w i (s, t)` is the zero map for every `t`. -/
+theorem eventually_cylinderFiniteTerm_eq_zero_atBot (i : Fin (x.domain.length + 1)) :
+    ∀ᶠ s in atBot, ∀ t, x.cylinderFiniteTerm w i (s, t) = 0 := by
+  filter_upwards [x.eventually_cylinderStructureL_eq_zero_atBot w i,
+    x.eventually_cylinderFrozenField_eq_zero_atBot i,
+    x.eventually_cylinderMarkL_eq_zero_atBot w i] with s hJ hP hm t
+  exact x.cylinderFiniteTerm_eq_zero w (hJ t) (hP t) (hm t)
+
+/-- **The term of finite rank vanishes outside a compact part of the cylinder**: there is `R` such
+that `x.cylinderFiniteTerm w i z` is the zero map whenever `R ≤ |z.1|`. -/
+theorem exists_cylinderFiniteTerm_eq_zero (i : Fin (x.domain.length + 1)) :
+    ∃ R : ℝ, ∀ z : ℝ × ℝ, R ≤ |z.1| → x.cylinderFiniteTerm w i z = 0 := by
+  obtain ⟨R₁, h₁⟩ := eventually_atTop.1 (x.eventually_cylinderFiniteTerm_eq_zero_atTop w i)
+  obtain ⟨R₂, h₂⟩ := eventually_atBot.1 (x.eventually_cylinderFiniteTerm_eq_zero_atBot w i)
+  refine ⟨max R₁ (-R₂), fun z hz ↦ ?_⟩
+  rcases le_abs'.1 hz with h | h
+  · exact h₂ z.1 (by linarith [le_max_right R₁ (-R₂)]) z.2
+  · exact h₁ z.1 (le_of_max_le_left h) z.2
+
+/-- **The term of finite rank is smooth along the cylinder.** For fixed `Q = ((vs, ċ), ė)`, the
+map that sends coordinates `z` on the cylinder `i` to the vector `x.cylinderFiniteTerm w i z Q` at
+the point `x.u (cylinderPoint i z)` is smooth from `ℝ × ℝ` to the tangent bundle of `M`. -/
+theorem contMDiff_cylinderFiniteTerm_tangentBundle (i : Fin (x.domain.length + 1))
+    (Q : ((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) ×
+      (∀ α : A, α.val.2.E)) :
+    ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞) fun z : ℝ × ℝ ↦
+      (⟨x.u (x.domain.cylinderPoint i z), x.cylinderFiniteTerm w i z Q⟩ :
+        TangentBundle I M) := by
+  have hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) fun z ↦ x.u (x.domain.cylinderPoint i z) := by
+    simpa only [PreTrajectory.cylinderMap_def] using x.contMDiff_cylinderMap i
+  have hP := (x.contMDiff_uncurry_cylinderFrozenField i Q.2).comp (contMDiff_id.prodMk hu)
+  refine ((ContMDiff.add_sectionAlong (x.contMDiff_cylinderStructureL_tangentBundle w i (Q.1.2 i))
+    hP).add_sectionAlong (x.contMDiff_cylinderMarkL_tangentBundle w i Q.1)).congr fun z ↦ ?_
+  rw [cylinderFiniteTerm_apply, cylinderFrozenFieldL_apply]
+  -- The frozen field is read at the components of `(z, x.u (cylinderPoint i z))`, and the sums are
+  -- taken in the tangent space on one side and in `E` on the other, which agree by definition.
+  rfl
 
 variable {x}
 

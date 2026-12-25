@@ -11,7 +11,6 @@ public import TauCeti.Geometry.Manifold.TwoForm.Basic
 import TauCeti.Geometry.Symplectic.Manifold.Moser.Path
 import SymplecticGeometry.Geometry.Symplectic.Moser.Field
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
-import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
 import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
@@ -29,7 +28,8 @@ The segments are run with the smooth step `Real.smoothTransition` as clock: the 
 these families need no cutoff. They are those of one family of two-forms over the points `(p, s)`
 of `P × ℝ` (`SymplecticGeometry.moserField`), hence jointly smooth in `(p, s, x)`. Their flows
 are complete because `N` is compact, and `χ_p` is the time-one map, jointly smooth in `(p, x)`
-by `TauCeti.contMDiff_timeDependentFlowDiffeomorph_param`; `Diffeomorph.prodCongrRight` turns
+by `SymplecticGeometry.exists_contMDiff_diffeomorph_eq_timeDependentFlowOf_moserField`
+(`Moser/Field.lean`); `Diffeomorph.prodCongrRight` turns
 the family `χ` into a diffeomorphism of `P × N`. For a fixed `p`, the field `X_{p,·}` is Tau
 Ceti's Moser vector field of the segment from `ω₀` to `σ_p` with the primitive `β_p`, so `χ_p`
 is the time-one map of Tau Ceti's Moser isotopy of that segment
@@ -124,23 +124,19 @@ theorem exists_diffeomorph_prod_mpullback_eq_of_mextDeriv_eq_sub
     exact hnd q.1 x _ (Real.smoothTransition.mem_Icc _)
   -- The Moser fields `Y p s`, jointly smooth in `(p, s, x)`, with no cutoff.
   set Y : P → ℝ → (x : N) → TangentSpace I x := fun p s ↦ moserField Ω B (fun _ ↦ 1) (p, s)
-  have hY : ContMDiff (IP.prod (𝓘(ℝ, ℝ).prod I)) I.tangent ∞
-      (fun q : P × ℝ × N ↦ (⟨q.2.2, Y q.1 q.2.1 q.2.2⟩ : TangentBundle I N)) :=
-    (contMDiff_moserField Ω B contMDiff_const fun q _ ↦ hinv q.1 q.2).comp
-      ((contMDiff_fst.prodMk contMDiff_snd.fst).prodMk contMDiff_snd.snd)
   have hYp (p : P) : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent ∞
       (fun q : ℝ × N ↦ (⟨q.2, Y p q.1 q.2⟩ : TangentBundle I N)) :=
-    hY.comp (contMDiff_const.prodMk contMDiff_id)
+    (contMDiff_moserField_param contMDiff_const fun q _ ↦ hinv q.1 q.2).comp
+      (contMDiff_const.prodMk contMDiff_id)
   have hcY (p : P) : IsCompleteVectorField (timeDependentSuspensionField (Y p)) :=
     isCompleteVectorField_timeDependentSuspensionField_of_compactSpace
       ((hYp p).of_le (m := 1) (by simp))
-  -- `χ_p` is the time-one map of the flow of `Y p`.
-  set χ : P → N ≃ₘ⟮I, I⟯ N := fun p ↦ timeDependentFlowDiffeomorph (hcY p) le_top (hYp p) 0 1
-  have hχ (p : P) (x : N) : χ p x = timeDependentFlowOf (Y p) 0 1 x :=
-    timeDependentFlowDiffeomorph_apply _ _ _ _ _ _
-  let Φ : (P × N) ≃ₘ⟮IP.prod I, IP.prod I⟯ (P × N) :=
-    Diffeomorph.prodCongrRight χ ((contMDiff_timeDependentFlowDiffeomorph_param le_top hY hcY
-      0).comp (contMDiff_fst.prodMk (contMDiff_const.prodMk contMDiff_snd))) (by simp)
+  -- `χ_p` is the time-one map of the flow of `Y p`, jointly smooth in `(p, x)`.
+  obtain ⟨χ, hχC, hχ⟩ :
+      ∃ χ : P → N ≃ₘ⟮I, I⟯ N, _ ∧ ∀ p x, χ p x = timeDependentFlowOf (Y p) 0 1 x :=
+    exists_contMDiff_diffeomorph_eq_timeDependentFlowOf_moserField contMDiff_const
+      (fun q _ ↦ hinv q.1 q.2) hcY
+  let Φ : (P × N) ≃ₘ⟮IP.prod I, IP.prod I⟯ (P × N) := Diffeomorph.prodCongrRight χ hχC (by simp)
   -- For each `p`, `χ_p` is the time-one map of Tau Ceti's Moser isotopy of the segment from
   -- `ω₀` to `σ_p` with the primitive `β_p`.
   have hndp (p : P) : ∀ s ∈ Icc (0 : ℝ) 1, IsNondegenerate (ω₀ + s • (σ' p - ω₀)) :=

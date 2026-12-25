@@ -146,6 +146,13 @@ theorem parent_root : T.parent T.root = none :=
 theorem parent_ne_some_self (i : T.ι) : T.parent i ≠ some i :=
   fun h ↦ T.wellFounded_parent.irrefl.irrefl i h
 
+/-- A level with two distinct children has at least two children. -/
+theorem two_le_natCard_of_parent_eq_some {i₁ i₂ j : T.ι} (hne : i₁ ≠ i₂)
+    (h₁ : T.parent i₁ = some j) (h₂ : T.parent i₂ = some j) :
+    2 ≤ Nat.card {b // T.parent b = some j} :=
+  Finite.one_lt_card_iff_nontrivial.2 <|
+    nontrivial_of_ne ⟨i₁, h₁⟩ ⟨i₂, h₂⟩ (Subtype.coe_ne_coe.1 hne)
+
 /-- The level `root` is an ancestor of every level: every level reaches the root in finitely many
 steps from a level to its parent. -/
 theorem isAncestor_root (i : T.ι) : IsAncestor T.parent T.root i := by

@@ -1562,8 +1562,8 @@ solutions of the linear equation.
   *Decay of the cylinder maps at the ends*, below).
 - `FiniteTermDecay.lean`, importing `Comparison.lean` and `Frame/Basic.lean`:
   `Φ.exists_norm_inverse_comp_cylinderFiniteTerm_le_exp w` for
-  `Φ : x.CylinderFrame i F`: there are `C` and `λ > 0` with
-  `‖(Φ z).inverse ∘L x.cylinderFiniteTerm w i z‖ ≤ C * Real.exp (-λ * |z.1|)`
+  `Φ : x.CylinderFrame i F`: for every rate `μ` there is `C` with
+  `‖(Φ z).inverse ∘L x.cylinderFiniteTerm w i z‖ ≤ C * Real.exp (-μ * |z.1|)`
   for all `z`, `ContinuousLinearMap.inverse` being a true inverse since
   `Φ z` is invertible. Both `Φ z` and the value of the finite term are
   read in the chart at `x.u (cylinderPoint i z)`, so the composite does
