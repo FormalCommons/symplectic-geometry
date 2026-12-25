@@ -13,10 +13,12 @@ public import Mathlib.Algebra.Module.Submodule.Defs
 
 Let `p i` be a submodule of an additive group `M i`, over a ring, for each index `i`. The direct sum
 `⨁ i, p i` is an additive commutative group, by `DirectSum.instAddCommGroup` applied to the groups
-`Submodule.addCommGroup (p i)`. When the ambient module `M i` depends on `i`, instance search does
-not find this structure through the nested search of instances such as `LinearMap.instSub`: there
-it fails to unify `AddCommGroup ↥(?p i)` with the summands. Without the instance below, linear
-maps into such a direct sum cannot be subtracted.
+`Submodule.addCommGroup (p i)`. Instance search can miss this structure in nested searches,
+such as the one in `LinearMap.instSub`, where it fails to unify `AddCommGroup ↥(?p i)` with the
+summands. This happens when the ambient type of each summand is an expression in `i` with a group
+instance of its own, as for submodules of `α i →₀ ℤ` or of `Fin (d i) → ℤ`, and so for the
+orientation modules behind `MFSet.intChains`. The instance below lets linear maps into such direct
+sums be subtracted.
 
 ## Main definitions
 
