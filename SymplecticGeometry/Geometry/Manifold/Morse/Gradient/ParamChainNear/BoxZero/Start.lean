@@ -97,9 +97,7 @@ theorem IsGluingTower.eventually_exists_read_zero_mem_orbit_exit_zero
     (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
     (hp : p = D.c 1) (hΦ : D.ReadsFlow) (hr : 0 < D.r 0)
-    (hUn : ∀ y ∈ closedBall (0 : (D.B 0).stable) (D.r 0) ×ˢ
-        closedBall (0 : (D.B 0).unstable) (D.r 0),
-      (D.B 0).read y ∈ (negGradientFlow g hf).unstableSet (D.c 1) → y.1 = 0)
+    (hUn : (D.B 0).UnstableSetOnFactor (D.r 0))
     {V : Set M} (hV : V ∈ 𝓝 ((P (0, s, v₀)).2.2 0).2) :
     ∀ᶠ u in 𝓝[(negGradientFlow g hf).brokenTrajectorySpace f lv p q]
         D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p),
@@ -111,10 +109,7 @@ theorem IsGluingTower.eventually_exists_read_zero_mem_orbit_exit_zero
               ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f ((P (0, s, v₀)).2.2 0).2))) := by
   subst hp
   set φ := negGradientFlow g hf
-  have hread : MapsTo (D.B 0).addL
-      (closedBall (0 : (D.B 0).stable) (D.r 0) ×ˢ closedBall (0 : (D.B 0).unstable) (D.r 0))
-      (D.B 0).q.target :=
-    ht.r_zero ▸ ht.mapsTo_addL (Nat.zero_le n)
+  have hread := ht.mapsTo_addL_zero
   have hcrit : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f := hb.c_mem_criticalPoints 0 (Nat.zero_le n)
   -- The broken chain leaves box `0` at a point `(D.B 0).read (0, v₁)` of the unstable factor, so
   -- the points of the unstable set of `D.c 1` near it have a point on their orbit read on the
@@ -123,7 +118,7 @@ theorem IsGluingTower.eventually_exists_read_zero_mem_orbit_exit_zero
   obtain ⟨v₁, hv₁, ho⟩ : ∃ v₁ ∈ closedBall (0 : (D.B 0).unstable) (r 0),
       ((P (0, s, v₀)).2.2 0).2 = (D.B 0).read (0, v₁) := hb.exists_exit_eq_read 0
   have hexit := D.eventually_exists_read_zero_eq_negGradientFlow_mem hΦ hr le_rfl
-    (ht.r_zero ▸ ht.isBoxFlow (Nat.zero_le n)) hread hUn
+    ht.isBoxFlow_zero hread hUn
     ((mem_closedBall_zero_iff.1 hv₁).trans (ht.r_le 0)) (ho ▸ hV)
   rw [← ho] at hexit
   have hL : ∀ u, φ.brokenTrajectoryLevelPoint f (D.c 1) q
@@ -190,9 +185,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
     (hp : p = D.c 1) (hΓ : Γ 0 = D.baseDisc) (hy₀ : ‖y₀‖ ≤ D.r 0) (hΦ : D.ReadsFlow)
     (hr : 0 < D.r 0)
-    (hUn : ∀ y ∈ closedBall (0 : (D.B 0).stable) (D.r 0) ×ˢ
-        closedBall (0 : (D.B 0).unstable) (D.r 0),
-      (D.B 0).read y ∈ (negGradientFlow g hf).unstableSet (D.c 1) → y.1 = 0)
+    (hUn : (D.B 0).UnstableSetOnFactor (D.r 0))
     {a : ℝ} (ha : 0 ≤ a) {V : Set M} (hV : V ∈ 𝓝 ((P (0, s, v₀)).2.2 0).2) :
     ∀ᶠ u in 𝓝[(negGradientFlow g hf).brokenTrajectorySpace f lv p q]
         D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p),
