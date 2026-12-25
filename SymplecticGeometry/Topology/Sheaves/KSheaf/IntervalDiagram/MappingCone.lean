@@ -125,9 +125,8 @@ is `mappingCone.inr ((φ.app I).app K)`. -/
 -- Not `@[simp]`: after this rewrite, the composites around the right side keep the folded
 -- objects of the left side, which agree with those of the right side only after unfolding, so
 -- `Category.comp_id`, `Category.id_comp` and the `cancelIso` simproc no longer match. `simp`
--- would then fail on `x ≫ 𝟙 _ = x` and on `𝟙 _ ≫ x ≫ 𝟙 _ ≫ h = x ≫ h`, for the left side `x`,
--- which it proves while this lemma is untagged. With the tag, `simp` proves
--- `x ≫ h = mappingCone.inr _ ≫ h`, which it does not prove untagged.
+-- would then fail on `x ≫ 𝟙 _ = x` and on `𝟙 _ ≫ x = x`, for the left side `x`, which it
+-- proves while this lemma is untagged.
 -- Stated in the type of the right side, as `intervalDiagramMappingCone_map` is.
 lemma intervalDiagramMappingConeInr_app_app (I : (NonemptyInterval S)ᵒᵖ)
     (K : (Compacts X)ᵒᵖ) :
