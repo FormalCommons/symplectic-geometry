@@ -796,18 +796,6 @@ private noncomputable def chartOrientationSheafOpensIso {I J : Finset A} (h : I 
     (𝒜.chartOrientationSheaf k J).obj.mapIso
       (eqToIso (𝒜.functor_obj_map_obj_footprintInterIso hWI)).op.symm
 
-/-- For equal opens `W = W'` of `X`, the comparisons `chartOrientationSheafOpensIso` over them
-agree up to the identifications of sections over equal opens. -/
-private theorem chartOrientationSheafOpensIso_hom_congr {I J : Finset A} (h : I ⊆ J)
-    {W W' : Opens (TopCat.of X)} (e : W = W') (hWI : (W : Set X) ⊆ 𝒜.footprint I)
-    (hWJ : (W : Set X) ⊆ 𝒜.footprint J) (hWI' : (W' : Set X) ⊆ 𝒜.footprint I)
-    (hWJ' : (W' : Set X) ⊆ 𝒜.footprint J) :
-    (𝒜.chartOrientationSheafOpensIso k h W hWI hWJ).hom =
-      eqToHom (by rw [e]) ≫ (𝒜.chartOrientationSheafOpensIso k h W' hWI' hWJ').hom ≫
-        eqToHom (by rw [e]) := by
-  subst e
-  simp
-
 /-- **The comparison of the chart orientation sheaves on an open `U ⊆ V_I ∩ V_J` of `X`**, for
 `I ⊆ J`. With `ι_I : V_I → X` the inclusion of the regular footprint, this is the isomorphism
 from the restriction to `U` of the pushforward `ι_I_* (chartOrientationSheaf 𝒜 k I)` to the
