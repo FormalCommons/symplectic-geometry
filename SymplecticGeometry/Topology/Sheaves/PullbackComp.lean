@@ -112,6 +112,8 @@ functors, whose hypotheses hold for the same reason.
   sections, it sends the image of a section under the units for `g` and `f` to its image under
   the units for `g'` and `f'`
   (`TopCat.Sheaf.pullbackCompIsoOfComm_hom_app_hom_app_pullbackPushforwardUnit_app_apply`).
+  On stalks, read through `TopCat.Sheaf.stalkPullbackIso`, it identifies the stalks at equal
+  points (`TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfComm_hom_app`).
 -/
 
 public section
@@ -671,6 +673,25 @@ theorem pullbackCompIsoOfComm_inv_app_hom_app_pullbackPushforwardUnit_app_apply
   exact (ConcreteCategory.comp_apply _ _ _).symm.trans ((ConcreteCategory.congr_hom
     (congrArg (fun φ ↦ φ.hom.app (op ((Opens.map f).obj ((Opens.map g).obj U))))
       ((pullbackCompIsoOfComm A w).hom_inv_id_app F)) _).trans (ConcreteCategory.id_apply _))
+
+/-- On stalks, the identification `f^* g^* F ≅ f'^* g'^* F` of
+`TopCat.Sheaf.pullbackCompIsoOfComm` at a point `x` of `W`: read through
+`TopCat.Sheaf.stalkPullbackIso` twice on both sides, where the stalks become those of `F` at
+`g (f x)` and at `g' (f' x)`, it is the identification `eqToHom` of the stalks of `F` at these
+equal points. -/
+@[reassoc]
+theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfComm_hom_app
+    (w : f ≫ g = f' ≫ g') (F : Z.Sheaf A) (x : W) :
+    (stalkPullbackIso _ g F (f x)).hom ≫ (stalkPullbackIso _ f ((pullback A g).obj F) x).hom ≫
+        (Presheaf.stalkFunctor A x).map ((pullbackCompIsoOfComm A w).hom.app F).hom =
+      eqToHom (congrArg F.presheaf.stalk (ConcreteCategory.congr_hom w x)) ≫
+        (stalkPullbackIso _ g' F (f' x)).hom ≫
+          (stalkPullbackIso _ f' ((pullback A g').obj F) x).hom := by
+  have h := stalkFunctor_map_pullbackCompIsoOfEq_hom_app_comp_inv_app_comp_stalkPullbackIso_inv
+    f g f' g' w rfl F x
+  rw [← Category.assoc, Iso.comp_inv_eq, Iso.comp_inv_eq] at h
+  rw [pullbackCompIsoOfComm_hom_app, h]
+  simp
 
 end Square
 
