@@ -18,6 +18,7 @@ import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.OfContMDiff
 import SymplecticGeometry.Geometry.Manifold.Distribution.Horizontal
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.UniqueDifferential
+import TauCeti.Geometry.Manifold.MFDeriv.Basic
 import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!
@@ -669,8 +670,8 @@ theorem mfderiv_proj_transportedCylinder (hD : IsEhresmannConnection IM IB ∞ p
       ((mfderiv 𝓘(ℝ, ℝ × ℝ) IB Δ (s, t)).comp L) :=
     (hΔ.mdifferentiableAt (by simp) (x := (s, t))).hasMFDerivAt.comp (s, t, θ)
       (L.hasMFDerivAt (x := (s, t, θ)))
-  refine (mfderiv_comp_apply (s, t, θ) (hf.mdifferentiableAt (by simp)) hC w).symm.trans ?_
-  rw [(hL.congr_of_eventuallyEq_abuse heq).mfderiv]
+  rw [TauCeti.mfderiv_apply_mfderiv_of_eventuallyEq_comp heq (hf.mdifferentiableAt (by simp)) hC w,
+    hL.mfderiv]
   -- The vector `w` is typed as a tangent vector of `ℝ × ℝ × ℝ`, so `comp_apply` does not
   -- rewrite; `L` sends `w` to `(w.1, w.2.1)` by definition.
   rfl
