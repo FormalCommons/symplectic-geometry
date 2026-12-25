@@ -7,7 +7,11 @@ module
 
 public import TauCeti.Analysis.Sobolev.Circle.OfContinuousMap
 public import TauCeti.Topology.Instances.AddCircle.Coe
+public import TauCeti.Analysis.Calculus.PeriodicDeriv
+import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+import TauCeti.Analysis.Calculus.FDeriv.Prod
+import TauCeti.Analysis.Calculus.ParametricIntegral.Basic
 
 /-!
 # Parseval's identity and norm bounds for continuous loops
@@ -34,6 +38,11 @@ inequality.
   has norm at most `K` in `H⁰`.
 * `TauCeti.CircleSobolev.norm_ofContinuousMap_le_mul_add`: Minkowski's inequality in the form
   `‖f‖ ≤ ε ‖g‖ + K` in `H⁰`, for continuous loops with `‖f x‖ ≤ ε ‖g x‖ + K` pointwise.
+* `TauCeti.CircleSobolev.hasDerivAt_real_inner_ofContinuousMap_liftCurry`: for a `C¹` map `ζ` on
+  `ℝ × ℝ`, the inner product of a fixed continuous loop with the slice `ζ (s, ·)` is
+  differentiable in `s`, with derivative its inner product with the slice of `∂ₛζ`. The proof
+  differentiates under the integral over a period, by
+  `intervalIntegral.hasDerivAt_integral_of_continuousOn_deriv`.
 
 The passage from the mean over the circle to an integral over a period follows Tau Ceti's
 `TauCeti.CircleSobolev.integral_norm_sq_eq_mul_norm_ofContinuousMap_sq`.
@@ -136,5 +145,29 @@ theorem norm_ofContinuousMap_le_mul_add {f : C(AddCircle T, F)} {g : C(AddCircle
   rw [map_add, map_smul]
   refine (norm_add_le _ _).trans (add_le_add ?_ hw)
   rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hε]
+
+/-- **Differentiating the slice pairing.** For a continuous loop `g` of period `T` and a `C¹` map
+`ζ` on `ℝ × ℝ` of period `T` in the second variable, the real inner product in `H⁰` of `g` with the
+slice `ζ (s, ·)` is differentiable in `s`, with derivative the inner product of `g` with the slice
+of `∂ₛζ = fderiv ℝ ζ · (1, 0)`. -/
+theorem hasDerivAt_real_inner_ofContinuousMap_liftCurry (g : C(AddCircle T, F)) {ζ : ℝ × ℝ → F}
+    (hζ : ContDiff ℝ 1 ζ) (hper : ∀ s t, ζ (s, t + T) = ζ (s, t)) (s : ℝ) :
+    HasDerivAt (fun s ↦ inner ℝ (ofContinuousMap T g)
+        (ofContinuousMap T (AddCircle.liftCurry ζ hζ.continuous hper s)))
+      (inner ℝ (ofContinuousMap T g) (ofContinuousMap T (AddCircle.liftCurry
+        (fun z ↦ fderiv ℝ ζ z (1, 0)) ((hζ.continuous_fderiv one_ne_zero).clm_apply
+          continuous_const) (fun s t ↦ by rw [fderiv_add_snd_of_periodic_snd hper]) s))) s := by
+  simp only [real_inner_ofContinuousMap_eq_intervalIntegral, AddCircle.liftCurry_apply_coe]
+  have hg : Continuous fun t : ℝ ↦ g t := g.continuous.comp (AddCircle.continuous_mk' T)
+  refine HasDerivAt.const_mul _ (intervalIntegral.hasDerivAt_integral_of_continuousOn_deriv
+    (f := fun s t ↦ (inner ℂ (g t) (ζ (s, t))).re)
+    (f' := fun s t ↦ (inner ℂ (g t) (fderiv ℝ ζ (s, t) (1, 0))).re)
+    Filter.univ_mem ?_ (fun t _ s _ ↦ ?_) ?_)
+  · exact (Complex.continuous_re.comp ((hg.comp continuous_snd).inner hζ.continuous)).continuousOn
+  · simpa [Function.comp_def] using Complex.reCLM.hasFDerivAt.comp_hasDerivAt s
+      ((hasDerivAt_const s (g t : F)).inner ℂ
+        (hasDerivAt_slice_left ((hζ.differentiable one_ne_zero) (s, t))))
+  · exact (Complex.continuous_re.comp ((hg.comp continuous_snd).inner
+      ((hζ.continuous_fderiv one_ne_zero).clm_apply continuous_const))).continuousOn
 
 end TauCeti.CircleSobolev
