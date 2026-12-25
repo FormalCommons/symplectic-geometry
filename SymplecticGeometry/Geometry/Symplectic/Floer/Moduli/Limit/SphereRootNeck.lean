@@ -96,9 +96,10 @@ The vanishing of the neck energy is the library's
 the three bounds above. Its data are `σ.J (φ p)`, `0`, `0` at parameters `p_k` with `φ p_k = b_k`
 in a compact set `C`, uniform over a window `C × closedBall 0 R` fixed before the spheres, on
 the preimage of the complex disc of radius `R`
-(`Floer.JHSimplex.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall`),
-so that its threshold does not depend on the spheres. These data, with the parameters of given
-spheres and the three bounds, are
+(`Floer.JHSimplex.exists_isUniformFloerData_closedBall_forall_eventually_contMDiffOn_onePoint`,
+which gives the parameters of given spheres and the regularity of their readings too), so that
+its threshold does not depend on the spheres. These data, with the parameters, the regularity
+and the three bounds, are
 `exists_isUniformFloerData_closedBall_forall_isBubbleLevel_onePoint`.
 
 The limit of the values at points of the neck follows the proof of
@@ -391,19 +392,15 @@ theorem exists_isUniformFloerData_closedBall_forall_isBubbleLevel_onePoint
               ‖y - equivRealProdCLM.symm (s' k)‖ ≤ 3 * (R' * ε' k) / 2},
             ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
               (fun y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (equivRealProdCLM y) < η') := by
-  -- Data uniform over a window `C × closedBall 0 R` that does not depend on the spheres, for a
-  -- parametrization `φ` of the simplex by a compact set `C`.
-  obtain ⟨C, φ, c₁, B, W, hC, hφC, hF, hDR⟩ :=
-    σ.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall he R
+  -- Data uniform over a window `C × closedBall 0 R` that does not depend on the spheres, and
+  -- parameters of the structures of the spheres at which the readings solve the Floer equation.
+  obtain ⟨C, φ, c₁, B, W, hC, hF, hDR, hreg⟩ :=
+    σ.exists_isUniformFloerData_closedBall_forall_eventually_contMDiffOn_onePoint he R
   refine ⟨C, φ, c₁, B, W, hC, hF, hDR, fun b w hw hhol c hc V hV Z v m hvint hm χ hχ z hz hzV J₀
     ε' s' Z' v' q' m' a hl ↦ ?_⟩
-  -- Parameters of the structures of the spheres, and the root-neck bounds.
-  obtain ⟨p, -, -, hpC, hφp, -⟩ := hφC b
-  obtain ⟨hsm, hlin, -⟩ :=
-    σ.eventually_contMDiffOn_and_isComplexLinearMap_and_integrableOn_onePoint
-      (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (fun k ↦ hφp (χ k)) hc
-      (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
-  exact ⟨p ∘ χ, fun k ↦ hpC (χ k), fun k ↦ hφp (χ k), hsm, hlin,
+  obtain ⟨p, hpC, hφp, hsm, hlin, -⟩ :=
+    hreg (b := b ∘ χ) (w := fun k ↦ w (χ k)) (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) hc
+  exact ⟨p, hpC, hφp, hsm, hlin,
     σ.eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint he.continuous he_inj hw hhol hc
       hV hvint hm hχ hz hzV hl⟩
 
