@@ -129,11 +129,13 @@ def equivOfEq {L' : SimplicialComplex 𝕜 E} (h : L = L') : Vertex L ≃ Vertex
   left_inv _ := rfl
   right_inv _ := rfl
 
+variable {L} in
 @[simp]
 theorem equivOfEq_apply_val {L' : SimplicialComplex 𝕜 E} (h : L = L') (v : Vertex L) :
     (equivOfEq h v).val = v.val :=
   (rfl)
 
+variable {L} in
 @[simp]
 theorem equivOfEq_symm {L' : SimplicialComplex 𝕜 E} (h : L = L') :
     (equivOfEq h).symm = equivOfEq h.symm :=
