@@ -75,12 +75,12 @@ variable (x : ThickenedTrajectory σ p q β h 𝔰 A) (i : Fin (x.domain.length 
 
 /-- The structures of the flow line `x.flowLine i` at the points of the cylinder `i`, as a smooth
 map into the endomorphism bundle of `TM`. -/
-private theorem contMDiff_toEndomorphism_J_cylinderMap :
+theorem contMDiff_toEndomorphism_J_cylinderMap :
     ContMDiff 𝓘(ℝ, ℝ × ℝ) (I.prod 𝓘(ℝ, E →L[ℝ] E)) (⊤ : ℕ∞) fun z : ℝ × ℝ ↦
       TotalSpace.mk' (E →L[ℝ] E) (E := fun y : M ↦ TangentSpace I y →L[ℝ] TangentSpace I y)
         (x.cylinderMap i z) ((σ.J ((x.flowLine i).curve z.1)).toEndomorphism (x.cylinderMap i z)) :=
   ((σ.contMDiff_toEndomorphism_J_flowLine (x.flowLine i)).comp
-    (contMDiff_id.prodMk (x.contMDiff_cylinderMap i))).of_le (by exact_mod_cast le_top)
+    (contMDiff_id.prodMk (x.contMDiff_cylinderMap i)))
 
 private theorem exists_cylinderComplexFrame
     (hdim : Module.finrank ℝ E = 2 * Module.finrank ℂ F) :
