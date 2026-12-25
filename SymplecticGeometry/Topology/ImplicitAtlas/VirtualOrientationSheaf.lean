@@ -34,6 +34,12 @@ sheaves into the virtual orientation sheaf of `X`, the sheaf of families of sect
   `I ⊆ I` is the identity, a consequence of the cocycle identity.
 * `restrictAlongInclusion_map_chartOrientationSheafRestrictIso_hom`: the comparison on an open
   `V ≤ U` is the restriction to `V` of the comparison on `U`.
+* `TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafTransitionIso 𝒜 k I J U`: for any
+  finite `I`, `J` and `U ⊆ V_I ∩ V_J`, the comparison of the restrictions to `U` of `ι_I_* 𝓛_I`
+  and `ι_J_* 𝓛_J` through `ι_(I ∪ J)_* 𝓛_(I ∪ J)`. It is `chartOrientationSheafRestrictIso` for
+  `I ⊆ J` (`chartOrientationSheafTransitionIso_of_subset`), satisfies the cocycle identity
+  (`chartOrientationSheafTransitionIso_trans`), and its inverse is the comparison of `J` with `I`
+  (`chartOrientationSheafTransitionIso_symm`).
 * `TauCeti.ImplicitAtlasWithBoundary.virtualOrientationSheaf 𝒜 k`: the sheaf `𝔬_X` of compatible
   families, the multiequalizer in sheaves of `k`-modules on `X` of the `ι_I_* 𝓛_I`, over all
   finite `I`, cut out by one condition for each `ChartOverlap`: an inclusion `I ⊆ J` with an open
@@ -236,6 +242,108 @@ theorem restrictAlongInclusion_map_chartOrientationSheafRestrictIso_hom {I J : F
   rw [← ConcreteCategory.comp_apply, ← NatTrans.comp_app, ← ObjectProperty.FullSubcategory.comp_hom,
     Iso.inv_hom_id_app, ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app,
     ConcreteCategory.id_apply]
+
+/-! ### The comparison of any two sets of indices -/
+
+/-- **The comparison of the chart orientation sheaves of any two sets of indices.** For finite
+`I`, `J` and an open `U` of `X` inside `V_I ∩ V_J`, the open `U` lies in `V_(I ∪ J)`
+(`footprint_inter_footprint_subset_footprint_union`), and the restrictions to `U` of `ι_I_* 𝓛_I`
+and `ι_J_* 𝓛_J` are compared through that of `ι_(I ∪ J)_* 𝓛_(I ∪ J)`: by the comparison
+`chartOrientationSheafRestrictIso` for `I ⊆ I ∪ J`, followed by the inverse of the one for
+`J ⊆ I ∪ J`. For `I ⊆ J` it is `chartOrientationSheafRestrictIso`
+(`chartOrientationSheafTransitionIso_of_subset`). -/
+noncomputable def chartOrientationSheafTransitionIso (I J : Finset A) (U : Opens (TopCat.of X))
+    (hUI : (U : Set X) ⊆ 𝒜.footprint I) (hUJ : (U : Set X) ⊆ 𝒜.footprint J) :
+    U.sheafRestrict.obj ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal
+        (𝒜.footprint I)))).obj (𝒜.chartOrientationSheaf k I)) ≅
+      U.sheafRestrict.obj ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal
+        (𝒜.footprint J)))).obj (𝒜.chartOrientationSheaf k J)) :=
+  𝒜.chartOrientationSheafRestrictIso k Finset.subset_union_left U hUI
+      (fun _ hx ↦ 𝒜.footprint_inter_footprint_subset_footprint_union I J ⟨hUI hx, hUJ hx⟩) ≪≫
+    (𝒜.chartOrientationSheafRestrictIso k Finset.subset_union_right U hUJ
+      (fun _ hx ↦ 𝒜.footprint_inter_footprint_subset_footprint_union I J ⟨hUI hx, hUJ hx⟩)).symm
+
+theorem chartOrientationSheafTransitionIso_def (I J : Finset A) (U : Opens (TopCat.of X))
+    (hUI : (U : Set X) ⊆ 𝒜.footprint I) (hUJ : (U : Set X) ⊆ 𝒜.footprint J)
+    (hU : (U : Set X) ⊆ 𝒜.footprint (I ∪ J)) :
+    𝒜.chartOrientationSheafTransitionIso k I J U hUI hUJ =
+      𝒜.chartOrientationSheafRestrictIso k Finset.subset_union_left U hUI hU ≪≫
+        (𝒜.chartOrientationSheafRestrictIso k Finset.subset_union_right U hUJ hU).symm :=
+  (rfl)
+
+/-- **The comparison may be taken through any larger set of indices.** For `I ⊆ L`, `J ⊆ L` and
+an open `U` of `X` inside `V_I ∩ V_J ∩ V_L`, the comparison of the restrictions to `U` of
+`ι_I_* 𝓛_I` and `ι_J_* 𝓛_J` is `chartOrientationSheafRestrictIso` for `I ⊆ L` followed by the
+inverse of the one for `J ⊆ L`. -/
+theorem chartOrientationSheafTransitionIso_eq {I J L : Finset A} (hIL : I ⊆ L) (hJL : J ⊆ L)
+    (U : Opens (TopCat.of X)) (hUI : (U : Set X) ⊆ 𝒜.footprint I)
+    (hUJ : (U : Set X) ⊆ 𝒜.footprint J) (hUL : (U : Set X) ⊆ 𝒜.footprint L) :
+    𝒜.chartOrientationSheafTransitionIso k I J U hUI hUJ =
+      𝒜.chartOrientationSheafRestrictIso k hIL U hUI hUL ≪≫
+        (𝒜.chartOrientationSheafRestrictIso k hJL U hUJ hUL).symm := by
+  have hU : (U : Set X) ⊆ 𝒜.footprint (I ∪ J) :=
+    fun _ hx ↦ 𝒜.footprint_inter_footprint_subset_footprint_union I J ⟨hUI hx, hUJ hx⟩
+  rw [𝒜.chartOrientationSheafTransitionIso_def k I J U hUI hUJ hU,
+    𝒜.chartOrientationSheafRestrictIso_trans k Finset.subset_union_left
+      (Finset.union_subset hIL hJL) U hUI hU hUL,
+    𝒜.chartOrientationSheafRestrictIso_trans k Finset.subset_union_right
+      (Finset.union_subset hIL hJL) U hUJ hU hUL]
+  ext1
+  simp
+
+/-- **For `I ⊆ J`, the comparison is `chartOrientationSheafRestrictIso`.** -/
+theorem chartOrientationSheafTransitionIso_of_subset {I J : Finset A} (h : I ⊆ J)
+    (U : Opens (TopCat.of X)) (hUI : (U : Set X) ⊆ 𝒜.footprint I)
+    (hUJ : (U : Set X) ⊆ 𝒜.footprint J) :
+    𝒜.chartOrientationSheafTransitionIso k I J U hUI hUJ =
+      𝒜.chartOrientationSheafRestrictIso k h U hUI hUJ := by
+  rw [𝒜.chartOrientationSheafTransitionIso_eq k h subset_rfl U hUI hUJ hUJ,
+    chartOrientationSheafRestrictIso_refl]
+  exact Iso.trans_refl _
+
+/-- The comparison of the restrictions to `U` of `ι_I_* 𝓛_I` with itself is the identity. -/
+@[simp]
+theorem chartOrientationSheafTransitionIso_self (I : Finset A) (U : Opens (TopCat.of X))
+    (hU : (U : Set X) ⊆ 𝒜.footprint I) :
+    𝒜.chartOrientationSheafTransitionIso k I I U hU hU = Iso.refl _ := by
+  rw [𝒜.chartOrientationSheafTransitionIso_of_subset k subset_rfl,
+    chartOrientationSheafRestrictIso_refl]
+
+/-- **The cocycle identity of the comparisons.** For finite `I`, `J`, `K` and an open `U` of `X`
+inside `V_I ∩ V_J ∩ V_K`, the comparison of `I` with `J` followed by that of `J` with `K` is the
+comparison of `I` with `K`. -/
+@[simp]
+theorem chartOrientationSheafTransitionIso_trans (I J K : Finset A) (U : Opens (TopCat.of X))
+    (hUI : (U : Set X) ⊆ 𝒜.footprint I) (hUJ : (U : Set X) ⊆ 𝒜.footprint J)
+    (hUK : (U : Set X) ⊆ 𝒜.footprint K) :
+    𝒜.chartOrientationSheafTransitionIso k I J U hUI hUJ ≪≫
+        𝒜.chartOrientationSheafTransitionIso k J K U hUJ hUK =
+      𝒜.chartOrientationSheafTransitionIso k I K U hUI hUK := by
+  have hU : (U : Set X) ⊆ 𝒜.footprint (I ∪ J ∪ K) := fun _ hx ↦
+    𝒜.footprint_inter_footprint_subset_footprint_union _ K
+      ⟨𝒜.footprint_inter_footprint_subset_footprint_union I J ⟨hUI hx, hUJ hx⟩, hUK hx⟩
+  have hI : I ⊆ I ∪ J ∪ K := Finset.subset_union_left.trans Finset.subset_union_left
+  have hJ : J ⊆ I ∪ J ∪ K := Finset.subset_union_right.trans Finset.subset_union_left
+  have hK : K ⊆ I ∪ J ∪ K := Finset.subset_union_right
+  rw [𝒜.chartOrientationSheafTransitionIso_eq k hI hJ U hUI hUJ hU,
+    𝒜.chartOrientationSheafTransitionIso_eq k hJ hK U hUJ hUK hU,
+    𝒜.chartOrientationSheafTransitionIso_eq k hI hK U hUI hUK hU]
+  ext1
+  simp
+
+/-- The inverse of the comparison of `I` with `J` is the comparison of `J` with `I`. -/
+@[simp]
+theorem chartOrientationSheafTransitionIso_symm (I J : Finset A) (U : Opens (TopCat.of X))
+    (hUI : (U : Set X) ⊆ 𝒜.footprint I) (hUJ : (U : Set X) ⊆ 𝒜.footprint J) :
+    (𝒜.chartOrientationSheafTransitionIso k I J U hUI hUJ).symm =
+      𝒜.chartOrientationSheafTransitionIso k J I U hUJ hUI := by
+  have hU : (U : Set X) ⊆ 𝒜.footprint (I ∪ J) :=
+    fun _ hx ↦ 𝒜.footprint_inter_footprint_subset_footprint_union I J ⟨hUI hx, hUJ hx⟩
+  rw [𝒜.chartOrientationSheafTransitionIso_def k I J U hUI hUJ hU,
+    𝒜.chartOrientationSheafTransitionIso_eq k Finset.subset_union_right Finset.subset_union_left
+      U hUJ hUI hU]
+  ext1
+  simp
 
 /-! ### The sheaf of compatible families -/
 
