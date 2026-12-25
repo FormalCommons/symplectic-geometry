@@ -237,15 +237,12 @@ theorem IsNondegenerate.exists_pos_forall_tendsto_sphere_of_parent_eq_some_param
     (T.compStrictMono hψ hP) ((T.isBalanced_compStrictMono_iff hψ hP).2 hT) hij
     (y := y ∘ ns ∘ ψ₁ ∘ ψ₂)
     (by
-      simpa only [BubbleTreeSpheres.compStrictMono_toBubbleTreeLevels,
-        BubbleTreeLevels.levelCoord_compStrictMono, BubbleTreeLevels.compStrictMono_w,
-        comp_def] using hy.comp hψ.tendsto_atTop)
-    (by
-      simpa only [BubbleTreeSpheres.compStrictMono_toBubbleTreeLevels,
-        BubbleTreeLevels.levelCoord_compStrictMono, comp_def] using hy'.comp hψ.tendsto_atTop)
-  simpa only [BubbleTreeSpheres.compStrictMono_sphere,
-    BubbleTreeSpheres.compStrictMono_toBubbleTreeLevels, BubbleTreeLevels.compStrictMono_w,
-    comp_def] using h
+      rw [BubbleTreeSpheres.compStrictMono_w,
+        BubbleTreeSpheres.tendsto_levelCoord_compStrictMono_iff]
+      exact hy.comp hψ.tendsto_atTop)
+    ((BubbleTreeSpheres.tendsto_norm_levelCoord_compStrictMono_iff T hψ hP).2
+      (hy'.comp hψ.tendsto_atTop))
+  rwa [BubbleTreeSpheres.compStrictMono_sphere, BubbleTreeSpheres.compStrictMono_w] at h
 
 end TauCeti.SmoothTwoForm
 
