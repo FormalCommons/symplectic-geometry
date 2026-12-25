@@ -256,9 +256,10 @@ variable (D) in
 and for chart radii `ρ` and `ρ'`, the hypotheses of
 `BoxChainData.IsParamChart.exists_succ_of_brokenChain` on the boxes `k` and `k + 1` and the
 critical points `c (k + 1)` and `c (k + 2)`:
-* the hypotheses `BoxChainData.IsSuccStep` of `BoxChainData.IsParamChart.exists_succ` on the
-  Morse data at `c (k + 1)` and `c (k + 2)` and on the charts of the boxes `k` and `k + 1` on
-  the closed balls of radii `ρ` and `ρ'`, which it extends, and `c (k + 1) ≠ c (k + 2)`;
+* `BoxChainData.IsSuccStep`, which this structure extends: the hypotheses of
+  `BoxChainData.IsParamChart.exists_succ` on the Morse data at `c (k + 1)` and `c (k + 2)` and on
+  the charts of the boxes `k` and `k + 1` on the closed balls of radii `ρ` and `ρ'`;
+* `c (k + 1) ≠ c (k + 2)`;
 * `r (k + 1) > 0`, and the box of radius `r (k + 1)` lies in the target of the chart of box
   `k + 1`, which reads its stable and unstable factors into the stable and unstable sets of
   `c (k + 2)`;
