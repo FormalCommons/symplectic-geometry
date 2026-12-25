@@ -42,6 +42,8 @@ compatibility of the isomorphisms of MF-sets with faces does [Pardon2016, §8.7.
   equality of cells is the cast on points and on indices.
 * `PLCell.eqToHom_face_apply_coe`, `PLCell.eqToHom_face_idxIso_apply_coe`: the isomorphism
   between faces at equal strata is the identity on points and on indices.
+* `PLCell.Iso.face_toPLHomeomorph`: the piecewise-linear homeomorphism of a face of an
+  isomorphism is the restriction of that of the isomorphism.
 * `PLCell.Iso.face_apply_coe`, `PLCell.Iso.inv_face_apply_coe`,
   `PLCell.Iso.face_idxIso_apply_coe`: the maps of points and of indices of a face of an
   isomorphism.
@@ -128,6 +130,15 @@ def face (f : X ⟶ Y) (s : X.Idx) : X.face s ⟶ Y.face (Iso.idxIso f s) where
   stratum_apply' x := Subtype.ext <|
     (congrArg Y.stratum ((OrderedTriangulation.PLHomeomorph.coe_restrict_apply _ _ _ _ _ _ x).trans
       (congrFun (coe_toPLHomeomorph f) x.val))).trans (f.stratum_apply x.val)
+
+/-- The piecewise-linear homeomorphism of the face of an isomorphism of cells `f` at `s` is that
+of `f`, restricted to the closed strata of `s` and of `f.idxIso s`. -/
+theorem face_toPLHomeomorph (f : X ⟶ Y) (s : X.Idx) :
+    (face f s).toPLHomeomorph = f.toPLHomeomorph.restrict (X.subcomplex_le s) (X.preimage_Iic s)
+      (Y.subcomplex_le _) (Y.preimage_Iic _) fun x => by
+        rw [coe_toPLHomeomorph, mem_preimage, mem_preimage, mem_Iic, mem_Iic, stratum_apply,
+          OrderIso.le_iff_le] :=
+  (rfl)
 
 /-- The face of an isomorphism of cells maps a point to its image under the isomorphism. -/
 @[simp]

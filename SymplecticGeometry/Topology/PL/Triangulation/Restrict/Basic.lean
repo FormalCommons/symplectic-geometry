@@ -65,6 +65,8 @@ glue along such pieces (`Geometry.SimplicialComplex.isPLOn_of_space_cover`).
   `OrderedTriangulation.isPLMap_of_restrict_of_restrict`: a map out of `M` is piecewise linear
   when its restrictions to the polyhedra of finitely many (or two) subcomplexes that cover `M`
   are.
+* `OrderedTriangulation.map_restrict`: restricting to a subcomplex and then pushing forward along
+  a homeomorphism is restricting the push-forward to the same subcomplex.
 
 ## References
 
@@ -273,6 +275,15 @@ def restrictTopPLHomeomorph :
 
 @[simp]
 theorem coe_restrictTopPLHomeomorph : ⇑s.restrictTopPLHomeomorph = Subtype.val :=
+  (rfl)
+
+/-- **Restriction commutes with push-forward.** Let `f : M ≃ₜ N` map `A` onto a set `C`
+that is the image of the polyhedron of `P` under the triangulation homeomorphism of the
+push-forward `s.map f`. Then the restriction of `s` to `P`, pushed forward along the homeomorphism
+from `A` to `C` given by `f`, is the restriction of `s.map f` to `P`, on `C`. -/
+theorem map_restrict {N : Type u} [TopologicalSpace N] (f : M ≃ₜ N) {C : Set N}
+    (hC : C = (s.map f).e '' realizationPolyhedron (s.map f).K P) (h : ∀ x, x ∈ A ↔ f x ∈ C) :
+    (s.restrict P hP A hA).map (f.subtype h) = (s.map f).restrict P hP C hC :=
   (rfl)
 
 namespace PLHomeomorph
