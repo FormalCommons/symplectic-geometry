@@ -27,8 +27,7 @@ at each point `p` that is the limit of several `y b` a tree `P p` of constant le
 `e p b` are the `b` with `q b = p`:
 
 * a tree `S b` whose point `y b` is the only one tending to `q b` is grafted onto `i` at `q b`
-  (`SymplecticGeometry.Floer.BubbleLevelTree.hangSingles`, a
-  `SymplecticGeometry.Floer.BubbleLevelTree.graft`);
+  (`SymplecticGeometry.Floer.BubbleLevelTree.graft`);
 * at a point `p` that is the limit of several `y b`, the leaves of `P p` are replaced by the trees
   `S b` (`SymplecticGeometry.Floer.BubbleLevelTree.replaceLeaves`), and the result is grafted
   onto `i` at `p`.
@@ -36,7 +35,8 @@ at each point `p` that is the limit of several `y b` a tree `P p` of constant le
 The levels of `T`, of the trees `S b` and the constant levels of the trees `P p` are seen in it
 through the embeddings `hangInl`, `hangInr` and `hangConst`, and its spheres are `hangSphere`:
 those of `T` and of the `S b`, and the constant map at the value of the sphere of `i` at `p` on
-the constant levels of `P p`.
+the constant levels of `P p`. Every level of `hang` is seen through one of the three embeddings
+(`SymplecticGeometry.Floer.BubbleLevelTree.hang_induction`).
 
 `SymplecticGeometry.Floer.BubbleLevelTree.exists_strictMono_isRescalingTree_graft` takes for `P p`
 the tree of rescaled differences of the points tending to `p`
@@ -144,7 +144,7 @@ variable (P : ∀ p : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}}, BubbleLev
 
 /-- **Trees hung on a level of a tree, at points that do not bubble.** For each `b` in `s`, the
 tree `S b` hangs from the level `i` of `T`: if `q b` is the image of no other `b'`, its root is a
-child of `i` found at `q b` (`hangSingles`); otherwise, for `p = q b`, the tree `P p` hangs from
+child of `i` found at `q b` (`graft`); otherwise, for `p = q b`, the tree `P p` hangs from
 `i` at `p`, with the tree `S b` in place of its leaf `e p b` (`replaceLeaves`). -/
 def hang : BubbleLevelTree w₀ :=
   (T.hangSingles i q hqw S).graft
