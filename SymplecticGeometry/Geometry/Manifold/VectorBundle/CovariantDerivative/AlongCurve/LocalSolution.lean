@@ -10,9 +10,10 @@ public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCu
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Geometry.Manifold.VectorBundle.Hom
 import Mathlib.Geometry.Manifold.VectorBundle.Tangent
-import SymplecticGeometry.Analysis.ODE.DysonSeries
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.SectionAlongMap.Hom
 import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
+import TauCeti.Analysis.ODE.Propagator
+import TauCeti.Analysis.ODE.Regularity
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Chart
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongCurve.Basic
 
@@ -37,9 +38,9 @@ applied to the chart velocity of `γ` and of the reading of `A s`; this uses Tau
 independence of the along-curve derivative, `CovariantDerivative.symmL_alongCurveInChartWithin`,
 and `TauCeti.Manifold.sectionCoord_clm_apply` for the reading of `A s (V s)`. The coefficient `P`
 is smooth there, and agrees near `s₀` with a globally smooth coefficient (Tau Ceti's
-`ContDiffOn.exists_contDiff_eventuallyEq_of_finiteDimensional`), whose left Dyson series
-`TauCeti.dysonSeriesLeft`, started at `s₀`, gives the solution
-(`SymplecticGeometry.exists_contDiff_hasDerivAt_clm_apply`). Tau Ceti's
+`ContDiffOn.exists_contDiff_eventuallyEq_of_finiteDimensional`), whose propagator
+`TauCeti.propagator`, started at `s₀`, gives the solution (`TauCeti.hasDerivAt_propagator_left`),
+smooth by `TauCeti.contDiff_succ_of_hasDerivAt_clm_apply`. Tau Ceti's
 `TauCeti.Manifold.IsNormalDomain.radialParallelCoefficients` solves the parallel equation of the
 Levi-Civita connection along radial geodesics in the same way, in an orthonormal frame.
 
@@ -163,12 +164,17 @@ theorem exists_contMDiffOn_alongCurve_add_eq_zero
   have hP : ContDiffOn ℝ ∞ P O :=
     ((((ContinuousLinearMap.flipₗᵢ ℝ E E E).contDiff.comp_contDiffOn hΓ).clm_apply
       (hu.deriv_of_isOpen hO le_rfl)).add hÂ).neg
-  -- A globally smooth coefficient that agrees with `P` near `s₀`, and the Dyson solution.
+  -- A globally smooth coefficient that agrees with `P` near `s₀`, and the solution given by its
+  -- propagator from `s₀`.
   obtain ⟨g, hg, -, hgP⟩ :=
     hP.exists_contDiff_eventuallyEq_of_finiteDimensional (hO.mem_nhds hs₀)
-  obtain ⟨y, hy₀, hy, hyd⟩ := SymplecticGeometry.exists_contDiff_hasDerivAt_clm_apply (n := ⊤) hg
-    s₀ (e.continuousLinearMapAt ℝ x v)
-  replace hyd : ContDiff ℝ ∞ y := hyd.of_le le_self_add
+  set y : ℝ → E := fun s ↦ TauCeti.propagator g s s₀ (e.continuousLinearMapAt ℝ x v)
+  have hy (s : ℝ) : HasDerivAt y (g s (y s)) s := by
+    simpa [y] using (TauCeti.hasDerivAt_propagator_left hg.continuous s₀ s).clm_apply
+      (hasDerivAt_const s (e.continuousLinearMapAt ℝ x v))
+  have hy₀ : y s₀ = e.continuousLinearMapAt ℝ x v := by simp [y, TauCeti.propagator_self]
+  have hyd : ContDiff ℝ ∞ y :=
+    (TauCeti.contDiff_succ_of_hasDerivAt_clm_apply (n := ⊤) hg hy).of_le le_self_add
   -- The field with reading `y` in the trivialization at `γ s₀`.
   set V : ∀ s, TangentSpace I (γ s) := fun s ↦ e.symmL ℝ (γ s) (y s)
   have hcoord (s : ℝ) (hs : s ∈ O) : sectionCoord ℝ (F := E) γ V x s = y s := by
