@@ -994,6 +994,22 @@ theorem IsBrokenEndChainsChart.runsAlongBroken {bs be : Bool} {k : ℕ}
     D.RunsAlongBroken (e q : Chains M (n + 1)) bs be xs ye :=
   he.isPadEndsChart.runsAlongBroken (he.le_size.trans ha₀) he.ends q
 
+omit [TopologicalSpace Y] in
+variable {D} in
+/-- **The box parameters of a chart of the chains of the ends lie in `[0, 1]`.** Let `e` be a
+chart of the chains of the ends `D.brokenEndChains G bs be a K`
+(`BoxChainData.IsBrokenEndChainsChart`), for a size `a₀ ≤ 1` of the cube. Then each box parameter
+of each chain `e q` lies in `Icc 0 1`. -/
+theorem IsBrokenEndChainsChart.param_mem_Icc {bs be : Bool} {k : ℕ}
+    {hk : n + 1 = bs.toNat + k + be.toNat} {a : ℝ} {K : Set (D.B n).unstable}
+    {xs ye : M}
+    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) → D.brokenEndChains G bs be a K}
+    (he : D.IsBrokenEndChainsChart Γ P hk a₀ xs ye e) (ha₀ : a₀ ≤ 1)
+    (q : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)) (i : Fin (n + 1)) :
+    (e q : Chains M (n + 1)).2.1 i ∈ Icc (0 : ℝ) 1 :=
+  have h := ((mem_brokenEndChains_iff _).1 (e q).property).2.1 i (mem_univ i)
+  ⟨h.1, h.2.trans (he.le_size.trans ha₀)⟩
+
 variable {D} in
 /-- **The chains of a chart of the chains of the ends are chains of the induction.** Let `P` be
 the chart through `n + 1` boxes of the induction (`BoxChainData.IsGluingTower`), for the data `D'`
