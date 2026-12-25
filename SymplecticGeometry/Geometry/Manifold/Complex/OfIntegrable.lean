@@ -15,6 +15,7 @@ import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import TauCeti.Geometry.Symplectic.Complex.Module.Conjugacy
+import SymplecticGeometry.Topology.Homeomorph.Subtype.Basic
 
 /-!
 # The complex manifold of an integrable almost complex structure
@@ -362,7 +363,7 @@ theorem range_val (hK : K.IsIntegrable) : Set.range (val hK) = O :=
 /-- The map `e : N → M` is an open embedding. -/
 theorem isOpenEmbedding_val (hK : K.IsIntegrable) : Topology.IsOpenEmbedding (val hK) := by
   rw [val_def]
-  exact O.isOpen.isOpenEmbedding_subtypeVal.comp (homeomorph hK).isOpenEmbedding
+  exact (homeomorph hK).isOpenEmbedding_coe_subtype O.isOpen
 
 /-- The lift to the complex manifold `N` of a map `g` into `M` with values in `O`: the map into
 `N` whose composite with `e : N → M` is `g` (`val_comp_lift`). -/
