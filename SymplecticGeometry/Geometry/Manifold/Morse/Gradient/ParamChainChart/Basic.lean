@@ -593,8 +593,8 @@ theorem IsParamChart.mem_segmentPieces_of_pos {Y : Type*} [TopologicalSpace Y] {
     (hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a) {y : Y} (hy : y ∈ S) {v : (D.B n).unstable}
     (hv : v ∈ closedBall 0 (D.r n)) {i : Fin (n + 1)} (hi : 0 < τ i) :
     (P (τ, y, v)).2.2 i ∈ D.segmentPieces i
-      (Γ i (P (τ, y, v)).1 (fun l : Fin i ↦ τ (Fin.castLE i.isLt.le l))
-        (fun l : Fin i ↦ (P (τ, y, v)).2.2 (Fin.castLE i.isLt.le l)) (τ i))
+      (Γ i (P (τ, y, v)).1 (Fin.take i i.isLt.le τ)
+        (Fin.take i i.isLt.le (P (τ, y, v)).2.2) (τ i))
       univ (-Real.log (τ i)) := by
   have h := (D.mem_pieceChains_iff.1 (hP.mem_paramChains (τ, y, v) ⟨hτ, hy, hv⟩) i).2.1
   rw [hP.snd_fst_apply τ hτ y hy v hv, D.boxPieces_of_pos hi] at h
@@ -622,8 +622,8 @@ def IsPadEndsChart {Y : Type*} {n : ℕ}
     (∀ i : Fin (n + 1), 0 < Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i →
       (e q : Chains M (n + 1)).2.2 i ∈ D.segmentPieces i
         (Γ i (e q : Chains M (n + 1)).1
-          (fun l : Fin i ↦ Fin.padEnds (Nat.le.intro hk.symm) q.val.1 (Fin.castLE i.isLt.le l))
-          (fun l : Fin i ↦ (e q : Chains M (n + 1)).2.2 (Fin.castLE i.isLt.le l))
+          (Fin.take i i.isLt.le (Fin.padEnds (Nat.le.intro hk.symm) q.val.1))
+          (Fin.take i i.isLt.le (e q : Chains M (n + 1)).2.2)
           (Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i))
         univ (-Real.log (Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i))) ∧
     ∀ i : Fin (n + 1), Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i = 0 ↔
@@ -641,9 +641,8 @@ theorem isPadEndsChart_def {Y : Type*} {n : ℕ}
         (∀ i : Fin (n + 1), 0 < Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i →
           (e q : Chains M (n + 1)).2.2 i ∈ D.segmentPieces i
             (Γ i (e q : Chains M (n + 1)).1
-              (fun l : Fin i ↦
-                Fin.padEnds (Nat.le.intro hk.symm) q.val.1 (Fin.castLE i.isLt.le l))
-              (fun l : Fin i ↦ (e q : Chains M (n + 1)).2.2 (Fin.castLE i.isLt.le l))
+              (Fin.take i i.isLt.le (Fin.padEnds (Nat.le.intro hk.symm) q.val.1))
+              (Fin.take i i.isLt.le (e q : Chains M (n + 1)).2.2)
               (Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i))
             univ (-Real.log (Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i))) ∧
         ∀ i : Fin (n + 1), Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i = 0 ↔

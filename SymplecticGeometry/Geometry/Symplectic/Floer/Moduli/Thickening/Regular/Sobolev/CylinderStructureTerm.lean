@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Struct
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MarkTerm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
 public import TauCeti.Geometry.Manifold.MFDeriv.Curve
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderFrozenTerm
 import TauCeti.Geometry.Manifold.MFDeriv.Parametric.Basic
@@ -61,7 +60,7 @@ cylinder.
   terms on a fixed vector, whose mark terms vanish along `x.u`
   (`Floer.ThickenedTrajectory.regCylinderTerm_self`,
   `Floer.ThickeningDatum.contMDiff_uncurry_cylinderPerturbation_tangentBundle`), the structure
-  of the flow line (`Floer.JHSimplex.contMDiff_toEndomorphism_J_flowLine`), and the two
+  of the flow line (`Floer.PreTrajectory.contMDiff_toEndomorphism_J_cylinderMap`), and the two
   derivatives, jointly in the time and the point
   (`Floer.JHSimplex.contMDiff_flowStructureDeriv_prod`,
   `Floer.JHSimplex.contMDiff_flowHamiltonianVectorFieldDeriv`).
@@ -272,10 +271,11 @@ theorem contMDiff_cylinderStructureL_tangentBundle
   have hJ' := ContMDiff.clm_bundle_apply (F₂ := E) (E₂ := TangentSpace I) hJ
     ((hV.sub_sectionAlong hX).add_sectionAlong hS)
   -- The structure of the flow line, applied to the derivative of the Hamiltonian vector field.
-  have hJX := ((σ.contMDiff_toEndomorphism_J_flowLine (x.flowLine i)).comp
-    (contMDiff_id.prodMk hu)).clm_bundle_apply
-      ((σ.contMDiff_flowHamiltonianVectorFieldDeriv (x.flowLine i 0) ċ).comp
-        (contMDiff_id.prodMk hu))
+  have hJc := x.contMDiff_toEndomorphism_J_cylinderMap i
+  rw [PreTrajectory.cylinderMap_def] at hJc
+  have hJX := hJc.clm_bundle_apply
+    ((σ.contMDiff_flowHamiltonianVectorFieldDeriv (x.flowLine i 0) ċ).comp
+      (contMDiff_id.prodMk hu))
   refine (hJ'.sub_sectionAlong hJX).congr fun z ↦ ?_
   rw [cylinderStructureL_apply]
   -- The two sides differ only in the subtraction, taken in the tangent space on the left and in
