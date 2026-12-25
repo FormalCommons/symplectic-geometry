@@ -12,7 +12,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.AllNeckT
 
 `AllNeckTrees.lean` builds, from a tree `T : BubbleLevelTree w₀`, trees `R j` of constant levels
 for the levels `j` in the range of `n : s → T.ι`, and trees `S a` for the components `a : s`, the
-tree `T.spliceAllNeckTrees n hroot hleaf S`. This file puts spheres on it. Given spheres `u` on
+tree `T.spliceAllNeckTrees n hleaf S`. This file puts spheres on it. Given spheres `u` on
 the levels of `T` and `V a` on those of `S a`, the new tree carries `u i` on each level `i` of
 `T`, `V a k` on each level `k` of `S a`, and the constant map at `u j ∞` on each level of `R j`
 that it keeps. These are the spheres
@@ -39,11 +39,6 @@ The spheres `spliceNecksSphere` of `spliceNecks` and their lemmas are in
   every level with a constant sphere has at least two children, when this holds on `T`, on every
   `S a` and on the levels of the `R j`.
 
-## Implementation notes
-
-The proofs follow those of `isAttached_spliceNeckTrees`, `sum_spliceNeckTrees` and
-`two_le_natCard_spliceNeckTrees_of_forall_eq`, for all the necks at once.
-
 ## References
 
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
@@ -64,7 +59,7 @@ section spliceAllNeckTrees
 
 variable {T : BubbleLevelTree w₀} {s : Type} {n : s → T.ι}
   {R : (j : T.ι) → BubbleLevelTree (T.w j)} {e : (j : T.ι) → Option {a // n a = j} ↪ (R j).ι}
-  {hroot : ∀ j, (R j).root ∉ range (e j)} {hleaf : ∀ j x r, (R j).parent r ≠ some (e j x)}
+  {hleaf : ∀ j x r, (R j).parent r ≠ some (e j x)}
   [Fintype s] {w₁ : ℝ × ℝ} {S : s → BubbleLevelTree w₁}
 
 /-- The sphere of a level of `T` in the tree with the trees of components hung in all its necks
@@ -72,7 +67,7 @@ is its sphere `u i`. -/
 theorem replaceLeavesSphere_spliceAllNeckTreesInl (u : T.ι → OnePoint ℂ → M)
     (V : (a : s) → (S a).ι → OnePoint ℂ → M) (i : T.ι) :
     replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V
-      (T.spliceAllNeckTreesInl n hroot hleaf S i) = u i := by
+      (T.spliceAllNeckTreesInl n hleaf S i) = u i := by
   rw [replaceLeavesSphere_replaceLeavesInl, spliceNecksSphere_spliceNecksInl]
 
 /-- The sphere of a level of `R j` in the tree with the trees of components hung in all its
@@ -81,7 +76,7 @@ theorem replaceLeavesSphere_spliceAllNeckTreesNeck (u : T.ι → OnePoint ℂ �
     (V : (a : s) → (S a).ι → OnePoint ℂ → M) {j : T.ι} (hj : j ∈ range n) (r : (R j).ι)
     (hr : r ∉ range (e j)) :
     replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V
-      (T.spliceAllNeckTreesNeck n hroot hleaf S hj r hr) = fun _ ↦ u j ∞ := by
+      (T.spliceAllNeckTreesNeck n hleaf S hj r hr) = fun _ ↦ u j ∞ := by
   rw [replaceLeavesSphere_replaceLeavesInl, spliceNecksSphere_spliceNecksInr]
 
 /-- **The spheres of the tree with the trees of components hung in all its necks are attached**
@@ -90,7 +85,7 @@ the value at `∞` of the sphere of the level `n a` above whose neck it hangs. -
 theorem isAttached_spliceAllNeckTrees {u : T.ι → OnePoint ℂ → M}
     {V : (a : s) → (S a).ι → OnePoint ℂ → M} (hu : T.IsAttached u)
     (hV : ∀ a, (S a).IsAttached (V a)) (hVroot : ∀ a, V a (S a).root ∞ = u (n a) ∞) :
-    (T.spliceAllNeckTrees n hroot hleaf S).IsAttached
+    (T.spliceAllNeckTrees n hleaf S).IsAttached
       (replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V) :=
   isAttached_replaceLeavesSphere (isAttached_spliceNecksSphere_const hu) hV fun a ↦ by
     rw [hVroot, rangeNeckLeaf_apply, spliceNecksSphere_spliceNecksInr]
@@ -103,12 +98,12 @@ over the spheres of `T` plus its sums over the spheres of the trees `S a`. It ho
 theorem sum_spliceAllNeckTrees {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β)
     (u : T.ι → OnePoint ℂ → M) (V : (a : s) → (S a).ι → OnePoint ℂ → M)
     (hf : ∀ j ∈ range n, f (fun _ ↦ u j ∞) = 0)
-    {_ : Fintype (T.spliceAllNeckTrees n hroot hleaf S).ι} :
-    ∑ x : (T.spliceAllNeckTrees n hroot hleaf S).ι,
+    {_ : Fintype (T.spliceAllNeckTrees n hleaf S).ι} :
+    ∑ x : (T.spliceAllNeckTrees n hleaf S).ι,
         f (replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V x) =
       ∑ i, f (u i) + ∑ a, ∑ k, f (V a k) := by
   classical
-  have h : ∑ x : (T.spliceAllNeckTrees n hroot hleaf S).ι,
+  have h : ∑ x : (T.spliceAllNeckTrees n hleaf S).ι,
         f (replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V x) +
         ∑ a, f (spliceNecksSphere u (fun (j : range n) _ _ ↦ u j ∞) (T.rangeNeckLeaf n hleaf a)) =
       ∑ i, f (spliceNecksSphere u (fun (j : range n) _ _ ↦ u j ∞) i) + ∑ a, ∑ k, f (V a k) :=
@@ -127,10 +122,10 @@ theorem two_le_natCard_spliceAllNeckTrees_of_forall_eq
     {u : T.ι → OnePoint ℂ → M} {V : (a : s) → (S a).ι → OnePoint ℂ → M}
     (hT : ∀ i, (∀ z z', u i z = u i z') → 2 ≤ Nat.card {b // T.parent b = some i})
     (hS : ∀ a k, (∀ z z', V a k z = V a k z') → 2 ≤ Nat.card {b // (S a).parent b = some k})
-    (x : (T.spliceAllNeckTrees n hroot hleaf S).ι)
+    (x : (T.spliceAllNeckTrees n hleaf S).ι)
     (hx : ∀ z z', replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V x z =
       replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V x z') :
-    2 ≤ Nat.card {b // (T.spliceAllNeckTrees n hroot hleaf S).parent b = some x} := by
+    2 ≤ Nat.card {b // (T.spliceAllNeckTrees n hleaf S).parent b = some x} := by
   refine two_le_natCard_replaceLeaves_of_replaceLeavesSphere_eq (fun y hy hcst ↦ ?_) hS x hx
   induction y using spliceNecks_induction with
   | inl i =>
