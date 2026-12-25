@@ -82,10 +82,12 @@ complement in `ker P` of the line spanned by the velocity at time `0` of
 
 Then for every `δ > 0`, all neighbourhoods `N j` of the entrance points of `P (0, s, v₀)` into the
 boxes `0 < j ≤ n`, `V j` of its exit points from the boxes `j ≤ n`, and `N₀` of `y₀`, every
-broken trajectory `u` from `p` to `q` near `u₀` has a chain `c` with the properties listed in
-`IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajectory`, whose last exit
-point has, moreover, its unstable coordinate `v` in the set `{v | ι (v - v₀) ∈ H}` and in the
-closed ball of radius `ε` about `v₀`. -/
+broken trajectory `u` from `p` to `q` near `u₀` has a chain `c` with all the properties listed in
+`IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajectory`, its two conclusions
+at the ends included, whose last exit point has, moreover, its unstable coordinate `v` in the set
+`{v | ι (v - v₀) ∈ H}` and in the closed ball of radius `ε` about `v₀`. The conclusion at an end
+`q = D.c (n + 1)` holds vacuously: as `v₀ ≠ 0`, the point `(D.B n).read (0, v₀)` is not
+`D.c (n + 1)`. -/
 theorem
     IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajectory_and_readUnstable_mem
     (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
@@ -119,6 +121,9 @@ theorem
         (∀ j, c.2.1 j < δ) ∧ (∀ j : Fin (n + 1), 0 < (j : ℕ) → (c.2.2 j).1 ∈ N j) ∧
         (∀ j : Fin (n + 1), (c.2.2 j).2 ∈ V j) ∧ (D.B 0).readStable (c.2.2 0).1 ∈ S₀ ∩ N₀ ∧
         D.RunsAlongBrokenTrajectory (P (0, s, v₀)) lv p q u c ∧
+        (p = D.c 1 → c.2.1 0 = 0 ∧ (c.2.2 0).1 = (D.B 0).read (y₀, 0)) ∧
+        (q = D.c (n + 1) → (D.B n).read (0, v₀) = D.c (n + 1) →
+          c.2.1 (Fin.last n) = 0 ∧ (c.2.2 (Fin.last n)).2 = D.c (n + 1)) ∧
         (D.B n).readUnstable (c.2.2 (Fin.last n)).2 ∈
           {v | (D.B n).unstableEquivKer (v - v₀) ∈ H} ∩ closedBall v₀ ε := by
   set φ := negGradientFlow g hf
@@ -171,7 +176,7 @@ theorem
     hΓ hy₀ hS₀r hH₀ hS₀ hΦ hρ₀ hρ₀r hnd hSt hUn
     (lt_min hδ₁ (by positivity : 0 < δ / Real.exp 2)) (N := fun j ↦ N₁ j ∩ NE j)
     (V := fun j ↦ VE j ∩ if j < n then V₁ j else N') hNc hVc hN₀]
-    with u ⟨c, hc, hcδ, hcN, hcV, hc0, hcu, _⟩
+    with u ⟨c, hc, hcδ, hcN, hcV, hc0, hcu, hcs, _⟩
   have hcL : (c.2.2 (Fin.last n)).2 ∈ N' := by
     simpa only [Fin.val_last, lt_irrefl, ↓reduceIte] using (hcV (Fin.last n)).2
   obtain ⟨t, ht0, -, htε, hτa, y, hy, v, hv, hvH, hrd, hPc⟩ :=
@@ -180,11 +185,25 @@ theorem
   obtain ⟨hmδ, hmN, hmV⟩ := hmove c t (fun j ↦ (param_mem_of_mem_pieceChains _ hc j).1)
     (fun j ↦ (hcδ j).trans_le (min_le_right _ _)) (fun j hj ↦ (hcN j hj).2)
     (fun j ↦ (hcV j).1) htε
-  refine ⟨c.flowMove φ t, ?_, hmδ, hmN, fun j ↦ (hmV j).1, ?_, hcu.flowMove t, ?_⟩
+  refine ⟨c.flowMove φ t, ?_, hmδ, hmN, fun j ↦ (hmV j).1, ?_, hcu.flowMove t, ?_, ?_, ?_⟩
   · rw [← hPc]
     exact ht.isGluingChart.isParamChart.mem_paramChains _ ⟨hτa, hy, hv⟩
   · rw [Chains.flowMove_snd_snd_zero_fst φ ht0]
     exact hc0
+  · -- The time `t 0 = 0` keeps the entrance point into box `0`, and the box parameter `0`
+    -- stays `0`.
+    intro hp
+    obtain ⟨hs0, hse⟩ := hcs hp
+    refine ⟨?_, ?_⟩
+    · simp only [Chains.flowMove_snd_fst, hs0, zero_mul]
+    · rw [Chains.flowMove_snd_snd_zero_fst φ ht0]
+      exact hse
+  · -- The point read from `(0, v₀)` has unstable coordinate `v₀ ≠ 0`, so it is not the critical
+    -- point `D.c (n + 1)`.
+    intro _ hread
+    refine absurd ?_ hv₀
+    have h := (D.B n).readUnstable_read hz
+    rwa [hread, (D.B n).readUnstable_self, eq_comm] at h
   · have hL := (hmV (Fin.last n)).2
     simp only [Fin.val_last, ↓reduceIte, mem_preimage] at hL
     rw [hrd] at hL ⊢
