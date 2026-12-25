@@ -106,9 +106,10 @@ restatements for an open subset `s` given as a set with `hs : IsOpen s` are in
   `locallyConstantSieve_opensGrothendieckTopology_iff'`: the same, with the constant sheaf on the
   smaller open in place of the restriction of the constant sheaf on `X`.
 * `CategoryTheory.Sheaf.isLocallyConstantIn_of_sheafRestrict`: a sheaf whose restrictions to the
-  opens of a cover are locally constant is locally constant. An open `W` of `U` and its image `V`
-  in `X` are homeomorphic, and restricting to `U` and then to `W` is restricting to `V`, up to the
-  pushforward along that homeomorphism.
+  opens of a cover are locally constant is locally constant. An open `W` of `U` is its image `V`
+  in `X` seen as an open of `U`, and restricting to `U` and then to `W` is restricting to `V`, up
+  to the pushforward along the homeomorphism of `W` onto `V`; this is Tau Ceti's
+  `TopologicalSpace.Opens.nestedRestrictionIso`.
 * `CategoryTheory.Sheaf.IsLocallyConstantIn.pullback`: the pullback of a locally constant sheaf
   along a continuous map is locally constant, with values in the same object property.
 
@@ -899,33 +900,20 @@ lemma isLocallyConstantIn_of_sheafRestrict
   obtain ⟨U, hxU, hU⟩ := h x
   rw [isLocallyConstantIn_opensGrothendieckTopology_iff] at hU
   obtain ⟨W, hxW, M, hM, ⟨e⟩⟩ := hU ⟨x, hxU⟩
-  -- the image `V` of `W` in `X`, and the homeomorphism of `W` onto it
+  -- the image `V` of `W` in `X` lies in `U`, and `W` is `V` seen as an open of `U`
   let V : Opens X := U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj W
-  let g : TopCat.of W ⟶ TopCat.of V :=
-    TopCat.ofHom ⟨fun y ↦ ⟨y.val.val, y.val, y.property, rfl⟩, by fun_prop⟩
-  let := Functor.isContinuous_comp W.isOpenEmbedding_ofHomVal.isOpenMap.functor
-    U.isOpenEmbedding_ofHomVal.isOpenMap.functor (Opens.grothendieckTopology (TopCat.of W))
-    (Opens.grothendieckTopology (TopCat.of U)) (Opens.grothendieckTopology X)
-  -- restricting to `U`, then to `W`, and pushing forward along `g` is restricting to `V`: both
-  -- send an open `D` of `V` to its image in `X`
-  let r := Functor.sheafPushforwardContinuousComp' (F := Opens.map g)
-      (G := W.isOpenEmbedding_ofHomVal.isOpenMap.functor ⋙
-        U.isOpenEmbedding_ofHomVal.isOpenMap.functor)
-      (FG := V.isOpenEmbedding_ofHomVal.isOpenMap.functor)
-      (NatIso.ofComponents (fun D ↦ eqToIso (by
-        ext z
-        constructor
-        · rintro ⟨_, ⟨w, hw, rfl⟩, rfl⟩
-          exact ⟨g w, hw, rfl⟩
-        · rintro ⟨v, hv, rfl⟩
-          obtain ⟨u, hu, huv⟩ := v.property
-          have hg : g ⟨u, hu⟩ = v := Subtype.ext huv
-          exact ⟨u, ⟨⟨u, hu⟩, show g ⟨u, hu⟩ ∈ D from hg ▸ hv, rfl⟩, huv⟩)) (by intros; rfl)) A
-      (Opens.grothendieckTopology (TopCat.of V))
-      (Opens.grothendieckTopology (TopCat.of W)) (Opens.grothendieckTopology X)
-  exact ⟨V, ⟨⟨x, hxU⟩, hxW, rfl⟩, M, hM, ⟨(r.app F).symm ≪≫ (TopCat.Sheaf.pushforward A g).mapIso
-    (e ≪≫ W.sheafRestrict.mapIso ((U.constantSheafCompSheafRestrictIso A).app M).symm) ≪≫
-    r.app _⟩⟩
+  have hVU : V ≤ U := by
+    rintro _ ⟨y, -, rfl⟩
+    exact y.property
+  have hW : Opens.relativeOpen hVU = W := by
+    ext y
+    exact ⟨fun ⟨z, hz, hzy⟩ ↦ Subtype.ext hzy ▸ hz, fun hy ↦ ⟨y, hy, rfl⟩⟩
+  rw [← hW] at e
+  exact ⟨V, ⟨⟨x, hxU⟩, hxW, rfl⟩, M, hM, ⟨((Opens.nestedRestrictionIso hVU).app F).symm ≪≫
+    (Opens.relativeSheafEquivalence hVU).functor.mapIso
+      (e ≪≫ ((Opens.relativeOpen hVU).sheafRestrict (X := TopCat.of U)).mapIso
+        ((U.constantSheafCompSheafRestrictIso A).app M).symm) ≪≫
+    (Opens.nestedRestrictionIso hVU).app _⟩⟩
 
 section Pullback
 

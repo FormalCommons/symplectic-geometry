@@ -944,15 +944,16 @@ theorem virtualOrientationSheafFootprintIso_trans_chartOrientationSheafRestrictI
   rw [← 𝒜.chartOrientationSheafTransitionIso_of_subset k h U hUI hUJ,
     virtualOrientationSheafFootprintIso_trans_chartOrientationSheafTransitionIso]
 
+variable {𝒜} in
 /-- **The virtual orientation sheaf is locally constant.** For a locally orientable implicit
 atlas with boundary `𝒜` and a commutative ring `k`, the virtual orientation sheaf `𝔬_X` is
 locally constant with value `k`: every point of `X` has an open neighbourhood on which `𝔬_X` is
 isomorphic to the constant sheaf `k`. Over each footprint `V_I`, `𝔬_X` is the chart orientation
 sheaf `𝓛_I` (`virtualOrientationSheafFootprintIso`), which is locally constant
 (`IsLocallyOrientable.chartOrientationSheaf_isLocallyConstant`), and the footprints cover `X`.
+The orders of the groups `Γ_α` need not be invertible in `k`.
 
-Milestone: *Virtual orientation sheaf* (`2JTFD`, `TRYF2@1`), local constancy. Unlike the plan,
-the theorem does not ask the orders of the groups `Γ_α` to be invertible in `k`. -/
+Milestone: *Virtual orientation sheaf* (`2JTFD`, `TRYF2@1`), local constancy. -/
 theorem IsLocallyOrientable.virtualOrientationSheaf_isLocallyConstant
     (h : 𝒜.IsLocallyOrientable) :
     (𝒜.virtualOrientationSheaf k).IsLocallyConstantIn
