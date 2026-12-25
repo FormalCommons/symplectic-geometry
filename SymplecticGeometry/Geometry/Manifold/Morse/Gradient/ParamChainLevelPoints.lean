@@ -386,6 +386,43 @@ theorem exit_zero_mem_Ico (hnq : 0 < n ∨ q ≠ D.c 1) :
     rw [Fin.val_zero, zero_add] at h₂
     exact ⟨h₁, h₂⟩
 
+/-- If the broken chain passes through more than one box, or if `q ≠ D.c 1`, the level of its
+exit point from box `0` lies strictly above that of `q`. -/
+theorem lt_exit_zero (hnq : 0 < n ∨ q ≠ D.c 1) :
+    f q < f ((P (0, s, v₀)).2.2 0).2 := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · have h := hb.exit_last_mem_Ioo (hnq.resolve_left (lt_irrefl 0))
+    rw [Fin.last_zero] at h
+    exact h.1
+  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+    have h := (hb.exit_castSucc_mem_Ioo 0).1
+    rw [Fin.castSucc_zero] at h
+    exact (hb.le_c ⟨1, by omega⟩).trans_lt h
+
+/-- The levels of the critical points of the boxes after box `0` lie strictly below the level of
+the exit point of the broken chain from box `0`. -/
+theorem c_lt_exit_zero {j : ℕ} (hj : j ≤ n) (hj0 : 0 < j) :
+    f (D.c (j + 1)) < f ((P (0, s, v₀)).2.2 0).2 := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  have h := (hb.exit_castSucc_mem_Ioo 0).1
+  rw [Fin.castSucc_zero] at h
+  exact (hb.strictAnti_c.antitone (a := ⟨1, by omega⟩) (b := ⟨j, by omega⟩)
+    (Fin.mk_le_mk.2 hj0)).trans_lt h
+
+/-- The exit point of the broken chain from box `0` lies on the orbit of `(D.B 0).read (0, v₀)`
+if the chain passes through box `0` alone, and on the orbit of `x 0` otherwise. -/
+theorem exit_zero_mem_orbit :
+    ((P (0, s, v₀)).2.2 0).2 ∈ (negGradientFlow g hf).orbit ((D.B n).read (0, v₀)) ∨
+      ∃ j < n, ((P (0, s, v₀)).2.2 0).2 ∈ (negGradientFlow g hf).orbit (x j) := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · have h := hb.exit_last_mem_orbit
+    rw [Fin.last_zero] at h
+    exact Or.inl h
+  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+    have h := hb.exit_castSucc_mem_orbit 0
+    rw [Fin.castSucc_zero] at h
+    exact Or.inr ⟨0, by omega, h⟩
+
 end IsGluingTower.IsBrokenChainRecord
 
 variable {D}
