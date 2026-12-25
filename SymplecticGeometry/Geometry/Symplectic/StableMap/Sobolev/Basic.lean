@@ -106,8 +106,8 @@ For a splitting `S`, this file defines
 sections of `C^{k+1}` sections that read as the variation of a smooth family respecting the nodes,
 and on the parameter direction of that family, `sobolevL` gives the Sobolev forms of the vertical
 linearization along the family. Its proof uses
-`TauCeti.IsRealCauchyRiemannOperator.coe_sobolevSuccL_ofContMDiffSection`: the realization of
-`D i` at order `k + 1` agrees with `D i` on `C^{k+1}` sections.
+`TauCeti.IsRealCauchyRiemannOperator.coe_sobolevSuccL_ofContMDiffSection_add`: the realization
+of `D i` at order `k + 1` agrees with `D i` on `C^{k+1}` sections, with a smooth form added.
 
 ### Implementation notes
 
@@ -475,21 +475,13 @@ theorem sobolevL_ofContMDiffSection (S : LinearizationSplitting G d η u₀ e₀
     funext z
     rw [sobolevEvalL_apply, SobolevSection.toSection_ofContMDiffSection,
       SmoothAlmostComplexStructure.pullbackFiberEquivModel_apply, hξ]
-  set κ : Cₛ^((k : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] G, fun y : C i ↦
-      TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber y⟯ :=
-    ContMDiffSection.ofLE (by simp) (S.K i (fun z ↦ variation I u z, deriv e 0)) with hκ
-  have hD : ∀ y, S.D i (ξ i) y = (σ i - κ) y := fun y ↦ ContinuousLinearMap.ext fun v ↦
-    (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y |>.injective <| by
-      have h := S.linearization_eq u e hu0 he0 hu he hn i (ξ i) (hξ i) y v
-      rw [map_add, ← hσ] at h
-      simp only [ContMDiffSection.coe_sub, Pi.sub_apply, sub_apply, map_sub, h,
-        hκ, ContMDiffSection.coe_ofLE, add_sub_cancel_right]
-  have hsum : σ i - κ + κ = σ i := ContMDiffSection.ext fun y ↦ by
-    rw [ContMDiffSection.coe_add, ContMDiffSection.coe_sub, Pi.add_apply, Pi.sub_apply,
-      sub_add_cancel]
-  rw [sobolevL_apply, Submodule.coe_add, coe_sobolevK, hval,
-    IsRealCauchyRiemannOperator.coe_sobolevSuccL_ofContMDiffSection _ _ _ _ _ _ hD,
-    ← hκ, ← map_add, hsum]
+  rw [sobolevL_apply, Submodule.coe_add, coe_sobolevK, hval]
+  refine IsRealCauchyRiemannOperator.coe_sobolevSuccL_ofContMDiffSection_add _ _ _ _ _ _
+    fun y ↦ ContinuousLinearMap.ext fun v ↦
+      (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y |>.injective ?_
+  have h := S.linearization_eq u e hu0 he0 hu he hn i (ξ i) (hξ i) y v
+  rw [map_add, ← hσ] at h
+  rw [add_apply, map_add, ContMDiffSection.coe_ofLE, h]
 
 /-- **The Sobolev realization is Fredholm.** For finitely many components and nodes and
 `1 < p < ∞`, the Sobolev realization `sobolevL` of a splitting, from the node subspace of

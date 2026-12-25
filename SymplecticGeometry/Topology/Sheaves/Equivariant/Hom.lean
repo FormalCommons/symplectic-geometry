@@ -56,9 +56,10 @@ functorial in `φ`.
   case `IsHom.of_comp_pullbackAction` for a morphism between two pullbacks; the
   criterion `IsHom.of_pullbackPushforwardUnit_app` for a morphism from a pullback, checked on the
   images of sections under the unit of the pullback adjunction; and
-  `IsHom.pullbackCompIsoOfEq_inv_app` and `IsHom.pullbackCompIsoOfEq_hom_app` for the
-  identification of the pullbacks along two composable equivariant maps, which
-  `TopCat.comp_apply_eq_of_semiconj_of_semiconj` shows to compose to an equivariant map;
+  `IsHom.pullbackCompIsoOfEq_inv_app_of_eq` and `IsHom.pullbackCompIsoOfEq_hom_app_of_eq` for the
+  identification of the pullbacks along two composable equivariant maps `p`, `p'` and an
+  equivariant map `q` equal to `p ≫ p'` (for `q = p ≫ p'` itself,
+  `TopCat.comp_apply_eq_of_semiconj_of_semiconj` gives the equivariance of `q`);
   `IsHom.pullbackCompIsoOfComm_hom_app` and `IsHom.pullbackCompIsoOfComm_inv_app` for the
   identification of the two iterated pullbacks around a commutative square; and
   `IsHom.restrict_pullbackCompIsoOfComm_hom_app` and `IsHom.restrict_pullbackCompIsoOfComm_inv_app`
@@ -70,8 +71,9 @@ functorial in `φ`.
   equivariant for the trivial structures; `EquivariantStructure.pullback_trivial`, the
   structure pulled back from a trivial one is trivial; and
   `EquivariantStructure.isHom_pullbackCompIsoOfEq_inv_app_pullback_trivial`, for a map `p`
-  constant on the orbits and any map `r`, the identification `(p ≫ r)^* F'' ≅ p^* r^* F''` is
-  equivariant for the structures pulled back from the trivial ones, and so is its inverse
+  constant on the orbits, any map `r` and a map `q` equal to `p ≫ r`, the identification
+  `q^* F'' ≅ p^* r^* F''` is equivariant for the structures pulled back from the trivial ones,
+  and so is its inverse
   (`EquivariantStructure.isHom_pullbackCompIsoOfEq_hom_app_pullback_trivial`).
 * `SymplecticGeometry.EquivariantStructure.IsHom.twist`,
   `SymplecticGeometry.EquivariantStructure.isHom_twist_sheafCompose_map_pre_app` and
@@ -425,39 +427,6 @@ private theorem comp_pullbackAction_of_pullbackPushforwardUnit
   rw [comap_iso, comap_iso]
   exact (congrArg (_ ≫ _ ≫ ·) inner).trans (congrArg (_ ≫ ·) (Category.assoc _ _ _).symm)
 
-/-- The identification `(p ≫ p')^* F'' ≅ p^* p'^* F''` of the two pullbacks of a `G''`-equivariant
-sheaf, the inverse of the isomorphism of `TopCat.Sheaf.pullbackCompIsoOfEq`, is equivariant: from
-the structure of the pullback along `p ≫ p'`, equivariant along `π' ∘ π`, to that of the pullback
-along `p` of the pullback along `p'`, restricted along `π`. -/
-theorem IsHom.pullbackCompIsoOfEq_inv_app :
-    IsHom ((e''.comap (π'.comp π)).pullback (p ≫ p')
-        (comp_apply_eq_of_semiconj_of_semiconj π π' p p' hp hp'))
-      (((e''.comap π').pullback p' hp').comap π |>.pullback p hp)
-      ((Sheaf.pullbackCompIsoOfEq A (f := p) (g := p') rfl).inv.app F'') :=
-  .of_comp_pullbackAction _ hp _ (comp_pullbackAction_of_pullbackPushforwardUnit hp hp' _
-    (Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app p p' F''))
-
-/-- The isomorphism `p^* p'^* F'' ≅ (p ≫ p')^* F''` of `TopCat.Sheaf.pullbackCompIsoOfEq` is
-equivariant: from the structure of the pullback along `p` of the pullback along `p'`, restricted
-along `π`, to that of the pullback along `p ≫ p'`, equivariant along `π' ∘ π`. -/
-theorem IsHom.pullbackCompIsoOfEq_hom_app :
-    IsHom (((e''.comap π').pullback p' hp').comap π |>.pullback p hp)
-      ((e''.comap (π'.comp π)).pullback (p ≫ p')
-        (comp_apply_eq_of_semiconj_of_semiconj π π' p p' hp hp'))
-      ((Sheaf.pullbackCompIsoOfEq A (f := p) (g := p') rfl).hom.app F'') :=
-  IsHom.inv (φ := ((Sheaf.pullbackCompIsoOfEq A (f := p) (g := p') rfl).app F'').symm)
-    (IsHom.pullbackCompIsoOfEq_inv_app hp hp')
-
-/-- The isomorphism `p^* p'^* F'' ≅ q^* F''` of `TopCat.Sheaf.pullbackCompIsoOfEq`, for a map `q`
-equal to `p ≫ p'`, is equivariant: from the structure of the pullback along `p` of the pullback
-along `p'`, restricted along `π`, to that of the pullback along `q`, equivariant along `π' ∘ π`. -/
-theorem IsHom.pullbackCompIsoOfEq_hom_app_of_eq {q : Y ⟶ Y''}
-    (hq : ∀ g y, q (ρ g y) = (ρ''.comp (π'.comp π)) g (q y)) (h : p ≫ p' = q) :
-    IsHom (((e''.comap π').pullback p' hp').comap π |>.pullback p hp)
-      ((e''.comap (π'.comp π)).pullback q hq) ((Sheaf.pullbackCompIsoOfEq A h).hom.app F'') := by
-  subst h
-  exact IsHom.pullbackCompIsoOfEq_hom_app hp hp'
-
 /-- The inverse `q^* F'' ≅ p^* p'^* F''` of the isomorphism of `TopCat.Sheaf.pullbackCompIsoOfEq`,
 for a map `q` equal to `p ≫ p'`, is equivariant, from the structure of the pullback along `q` to
 that of the pullback along `p` of the pullback along `p'`. -/
@@ -467,7 +436,18 @@ theorem IsHom.pullbackCompIsoOfEq_inv_app_of_eq {q : Y ⟶ Y''}
       (((e''.comap π').pullback p' hp').comap π |>.pullback p hp)
       ((Sheaf.pullbackCompIsoOfEq A h).inv.app F'') := by
   subst h
-  exact IsHom.pullbackCompIsoOfEq_inv_app hp hp'
+  exact .of_comp_pullbackAction _ hp _ (comp_pullbackAction_of_pullbackPushforwardUnit hp hp' _
+    (Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app p p' F''))
+
+/-- The isomorphism `p^* p'^* F'' ≅ q^* F''` of `TopCat.Sheaf.pullbackCompIsoOfEq`, for a map `q`
+equal to `p ≫ p'`, is equivariant: from the structure of the pullback along `p` of the pullback
+along `p'`, restricted along `π`, to that of the pullback along `q`, equivariant along `π' ∘ π`. -/
+theorem IsHom.pullbackCompIsoOfEq_hom_app_of_eq {q : Y ⟶ Y''}
+    (hq : ∀ g y, q (ρ g y) = (ρ''.comp (π'.comp π)) g (q y)) (h : p ≫ p' = q) :
+    IsHom (((e''.comap π').pullback p' hp').comap π |>.pullback p hp)
+      ((e''.comap (π'.comp π)).pullback q hq) ((Sheaf.pullbackCompIsoOfEq A h).hom.app F'') :=
+  IsHom.inv (φ := ((Sheaf.pullbackCompIsoOfEq A h).app F'').symm)
+    (IsHom.pullbackCompIsoOfEq_inv_app_of_eq hp hp' hq h)
 
 end PullbackComp
 
@@ -481,37 +461,41 @@ variable {G : Type*} [Group G] {Y Y' Y'' : TopCat.{u}} {ρ : G →* (Y ≃ₜ Y)
   [(CategoryTheory.forget A).ReflectsIsomorphisms] (F'' : Y''.Sheaf A) {p : Y ⟶ Y'}
   (r : Y' ⟶ Y'') (hp : ∀ g y, p (ρ g y) = p y)
 
-/-- For a map `p : Y ⟶ Y'` with `p ∘ ρ g = p` for all `g` and any map `r : Y' ⟶ Y''`, the
-identification `(p ≫ r)^* F'' ≅ p^* r^* F''` of `TopCat.Sheaf.pullbackCompIsoOfEq` is equivariant
-for the structures pulled back from the trivial ones of `F''` on `Y''` and of `r^* F''` on
-`Y'`. -/
-theorem isHom_pullbackCompIsoOfEq_inv_app_pullback_trivial :
-    IsHom ((trivial (1 : G →* (Y'' ≃ₜ Y'')) F'' fun _ ↦ rfl).pullback (p ≫ r)
-        (apply_eq_one_apply_of_apply_eq (p ≫ r) (TopCat.comp_apply_eq_of_apply_eq hp r)))
+/-- For a map `p : Y ⟶ Y'` with `p ∘ ρ g = p` for all `g`, any map `r : Y' ⟶ Y''` and a
+map `q` equal to `p ≫ r`, the identification `q^* F'' ≅ p^* r^* F''` of
+`TopCat.Sheaf.pullbackCompIsoOfEq` is equivariant for the structures pulled back from the trivial
+ones of `F''` on `Y''` and of `r^* F''` on `Y'`. -/
+theorem isHom_pullbackCompIsoOfEq_inv_app_pullback_trivial {q : Y ⟶ Y''} (hq : p ≫ r = q) :
+    IsHom ((trivial (1 : G →* (Y'' ≃ₜ Y'')) F'' fun _ ↦ rfl).pullback q
+        (apply_eq_one_apply_of_apply_eq q (hq ▸ TopCat.comp_apply_eq_of_apply_eq hp r)))
       ((trivial (1 : G →* (Y' ≃ₜ Y')) ((Sheaf.pullback A r).obj F'') fun _ ↦ rfl).pullback p
         (apply_eq_one_apply_of_apply_eq p hp))
-      ((Sheaf.pullbackCompIsoOfEq A (f := p) (g := r) rfl).inv.app F'') := by
-  -- the case of `IsHom.pullbackCompIsoOfEq_inv_app` for the trivial actions on `Y'` and `Y''`
+      ((Sheaf.pullbackCompIsoOfEq A hq).inv.app F'') := by
+  subst hq
+  -- the case of `IsHom.pullbackCompIsoOfEq_inv_app_of_eq` for the trivial actions on `Y'` and `Y''`
   -- and the identity of `G`, where the structure pulled back along `r` is the trivial one by
   -- `pullback_trivial`
-  have h := IsHom.pullbackCompIsoOfEq_inv_app (e'' := trivial (1 : G →* (Y'' ≃ₜ Y'')) F''
+  have hr : ∀ (g : G) (y : Y'), r ((1 : G →* (Y' ≃ₜ Y')) g y) =
+      ((1 : G →* (Y'' ≃ₜ Y'')).comp (MonoidHom.id G)) g (r y) := fun _ _ ↦ by simp
+  have h := IsHom.pullbackCompIsoOfEq_inv_app_of_eq (e'' := trivial (1 : G →* (Y'' ≃ₜ Y'')) F''
     fun _ ↦ rfl) (π := MonoidHom.id G) (π' := MonoidHom.id G) (ρ' := 1) (p := p) (p' := r)
-    (apply_eq_one_apply_of_apply_eq p hp) fun _ _ ↦ by simp
+    (apply_eq_one_apply_of_apply_eq p hp) hr
+    (comp_apply_eq_of_semiconj_of_semiconj _ _ _ _ (apply_eq_one_apply_of_apply_eq p hp) hr) rfl
   rwa [MonoidHom.id_comp, comap_id, comap_id,
     pullback_trivial r F'' (σ := 1) (ρ := 1) (fun _ ↦ rfl) (fun _ ↦ rfl)] at h
 
-/-- For a map `p : Y ⟶ Y'` with `p ∘ ρ g = p` for all `g` and any map `r : Y' ⟶ Y''`, the
-identification `p^* r^* F'' ≅ (p ≫ r)^* F''` of `TopCat.Sheaf.pullbackCompIsoOfEq` is equivariant
-for the structures pulled back from the trivial ones of `r^* F''` on `Y'` and of `F''` on
-`Y''`. -/
-theorem isHom_pullbackCompIsoOfEq_hom_app_pullback_trivial :
+/-- For a map `p : Y ⟶ Y'` with `p ∘ ρ g = p` for all `g`, any map `r : Y' ⟶ Y''` and a
+map `q` equal to `p ≫ r`, the identification `p^* r^* F'' ≅ q^* F''` of
+`TopCat.Sheaf.pullbackCompIsoOfEq` is equivariant for the structures pulled back from the trivial
+ones of `r^* F''` on `Y'` and of `F''` on `Y''`. -/
+theorem isHom_pullbackCompIsoOfEq_hom_app_pullback_trivial {q : Y ⟶ Y''} (hq : p ≫ r = q) :
     IsHom ((trivial (1 : G →* (Y' ≃ₜ Y')) ((Sheaf.pullback A r).obj F'') fun _ ↦ rfl).pullback p
         (apply_eq_one_apply_of_apply_eq p hp))
-      ((trivial (1 : G →* (Y'' ≃ₜ Y'')) F'' fun _ ↦ rfl).pullback (p ≫ r)
-        (apply_eq_one_apply_of_apply_eq (p ≫ r) (TopCat.comp_apply_eq_of_apply_eq hp r)))
-      ((Sheaf.pullbackCompIsoOfEq A (f := p) (g := r) rfl).hom.app F'') :=
-  IsHom.inv (φ := ((Sheaf.pullbackCompIsoOfEq A (f := p) (g := r) rfl).app F'').symm)
-    (isHom_pullbackCompIsoOfEq_inv_app_pullback_trivial F'' r hp)
+      ((trivial (1 : G →* (Y'' ≃ₜ Y'')) F'' fun _ ↦ rfl).pullback q
+        (apply_eq_one_apply_of_apply_eq q (hq ▸ TopCat.comp_apply_eq_of_apply_eq hp r)))
+      ((Sheaf.pullbackCompIsoOfEq A hq).hom.app F'') :=
+  IsHom.inv (φ := ((Sheaf.pullbackCompIsoOfEq A hq).app F'').symm)
+    (isHom_pullbackCompIsoOfEq_inv_app_pullback_trivial F'' r hp hq)
 
 end PullbackTrivial
 
@@ -548,8 +532,8 @@ theorem IsHom.pullbackCompIsoOfComm_hom_app (w : f ≫ g = f' ≫ g')
       IsHom ((e''.comap σ).pullback (f' ≫ g') hq)
         (((e''.comap πg').pullback g' hg').comap πf' |>.pullback f' hf')
         ((Sheaf.pullbackCompIsoOfEq A (f := f') (g := g') rfl).inv.app F'') := by
-    rintro _ rfl _
-    exact IsHom.pullbackCompIsoOfEq_inv_app hf' hg'
+    rintro _ rfl hq
+    exact IsHom.pullbackCompIsoOfEq_inv_app_of_eq hf' hg' hq rfl
   exact (IsHom.pullbackCompIsoOfEq_hom_app_of_eq hf hg
     (hπ ▸ comp_apply_eq_of_semiconj_of_semiconj πf' πg' f' g' hf' hg') w).comp (key _ hπ.symm _)
 

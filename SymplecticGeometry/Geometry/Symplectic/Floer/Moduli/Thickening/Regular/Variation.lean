@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.FamilyVariation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineVariation
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
@@ -187,6 +188,17 @@ theorem ext {v₁ v₂ : x.Variation} (hu : v₁.u = v₂.u) (he : v₁.e = v₂
   cases he
   cases hs
   rfl
+
+/-- The points `χ τ` of the simplex of a variation have derivative `deriv v.χ τ` at every
+parameter `τ`. -/
+theorem hasDerivAt_χ (τ : ℝ) : HasDerivAt v.χ (deriv v.χ τ) τ :=
+  (v.contDiff_χ.differentiable (by simp) τ).hasDerivAt
+
+/-- The point `χ τ i` of the simplex of the cylinder `i` of a variation has derivative
+`deriv v.χ τ i` at every parameter `τ`. -/
+theorem hasDerivAt_χ_apply (τ : ℝ) (i : Fin (x.domain.length + 1)) :
+    HasDerivAt (fun τ ↦ v.χ τ i) (deriv v.χ τ i) τ :=
+  hasDerivAt_pi.1 (v.hasDerivAt_χ τ) i
 
 /-! ### The flow lines of a variation -/
 

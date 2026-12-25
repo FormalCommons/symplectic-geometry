@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.AllNeckTreeSpheres
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostClusterTree
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeGraft
 
 /-!
 # Trees of components in all necks of a tree, along one subsequence
@@ -20,19 +19,14 @@ coordinates of the level above `n a`, the centre `p (n a) ν` of the level `n a`
 `SymplecticGeometry.Floer.BubbleLevelTree.exists_strictMono_isRescalingTree_spliceAllNeckTrees`
 finds one subsequence along which every neck `j` in the range of `n` has a tree `R j` of rescaled
 differences of these points, and shows that
-the tree `T.spliceAllNeckTrees n _ _ S` built from them (`AllNeckTrees.lean`) has attached
-spheres, stable inserted levels, and the sum of energies of `T` and of the trees `S a`. It is the
-one-neck theorem
-`SymplecticGeometry.Floer.BubbleLevelTree.exists_strictMono_isRescalingTree_spliceNeckTrees`
-(`NeckComponentTrees.lean`) for all necks at once.
+the tree `T.spliceAllNeckTrees n _ S` built from them (`AllNeckTrees.lean`) has attached
+spheres, stable inserted levels, and the sum of energies of `T` and of the trees `S a`.
 
 The trees of the necks in the range of `n` come along one subsequence from
 `SymplecticGeometry.Floer.exists_strictMono_forall_bubbleLevelTree_of_tendsto`
 (`GhostClusterTree.lean`), with the points of the neck of `j` indexed by
-`Option {a // n a = j}`. The construction asks for a tree `R j` with a
-leaf other than its root at every level `j` of `T`; at a level outside the range of `n`, whose
-neck holds the centre alone and has no tree of rescaled differences, any such tree does, since
-the construction reads only the trees of the levels in the range of `n`.
+`Option {a // n a = j}`. The construction asks for these trees only at the levels in the range
+of `n`, indexed by `j : range n`.
 
 ## Main results
 
@@ -54,19 +48,6 @@ open scoped OnePoint
 
 namespace SymplecticGeometry.Floer.BubbleLevelTree
 
-/-- A tree pinned at `q` with an embedding of a subsingleton type whose image is a leaf other than
-the root: the tree `single 0` grafted onto `single q`. -/
-private theorem exists_embedding_root_notMem_range_of_subsingleton (q : ℝ × ℝ) (α : Type)
-    [Subsingleton α] :
-    ∃ (R : BubbleLevelTree q) (e : α ↪ R.ι), R.root ∉ range e ∧ ∀ x r, R.parent r ≠ some (e x) :=
-  ⟨(single q).graft (fun _ : Unit ↦ ()) (fun _ ↦ 0) (fun _ ↦ single 0)
-      (fun _ _ _ _ ↦ rfl) (fun _ _ h ↦ by simp at h),
-    ⟨fun _ ↦ graftInr _ _ _ _ _ _ () (), fun _ _ _ ↦ Subsingleton.elim _ _⟩,
-    fun ⟨_, h⟩ ↦ graftInr_ne_graftInl _ _ _ _ _ _ _ _ _ (h.trans (graft_root ..)),
-    fun _ _ h ↦ by
-      obtain ⟨_, -, h⟩ := graft_parent_eq_some_graftInr_iff.1 h
-      simp at h⟩
-
 /-- **The trees of components hung in all necks of a tree, along one subsequence.** Let
 `T : BubbleLevelTree w₀`, and let `n : s → T.ι`, for a finite type `s`, send each component `a`
 to the level `n a` above whose neck it falls. Let `p j ν` be the centre of the level `j` and
@@ -74,13 +55,13 @@ to the level `n a` above whose neck it falls. Let `p j ν` be the centre of the 
 every `ν` and every level `j`, let `p j ν` and the points `y a ν` with `n a = j` be pairwise
 distinct, and let `p (n a)` and `y a` tend to `T.w (n a)`.
 
-Then along one subsequence `φ` there are, for each level `j`, a tree `R j` pinned at `T.w j` with
-an embedding `e j` of `Option {a // n a = j}` (`none` for the centre of `j`) whose root is not in
-its range and whose image consists of leaves, and centres `c j` and scales `ε j` of its levels,
-such that for each `j` in the range of `n` they form a tree of rescaled differences of the centre
-of `j` and the points of the components in its neck (`IsRescalingTree`). For trees `S a` with
+Then along one subsequence `φ` there are, for each level `j` in the range of `n`, a tree `R j`
+pinned at `T.w j` with an embedding `e j` of `Option {a // n a = j}` (`none` for the centre of
+`j`) whose image consists of leaves, and centres `c j` and scales `ε j` of its levels, that
+form a tree of rescaled differences of the centre of `j` and the points of the components in its
+neck (`IsRescalingTree`). For trees `S a` with
 attached spheres `V a` whose roots take at `∞` the value at `∞` of attached spheres `u` of `T` on
-`n a`, the tree `T.spliceAllNeckTrees n _ _ S`, which puts `R j` into the neck above each `j` in
+`n a`, the tree `T.spliceAllNeckTrees n _ S`, which puts `R j` into the neck above each `j` in
 the range of `n` and hangs `S a` at the leaf of the component `a`, has the following properties
 for the spheres `replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V`
 (those of `T` on the levels of `T`, those of `S a` on the levels of `S a`, and the constant map
@@ -102,30 +83,30 @@ theorem exists_strictMono_isRescalingTree_spliceAllNeckTrees {w₀ : ℝ × ℝ}
     (hinj : ∀ j ν, Injective fun x : Option {a // n a = j} ↦ x.elim (p j ν) (y · ν))
     (hp : ∀ a, Tendsto (p (n a)) atTop (𝓝 (T.w (n a))))
     (hy : ∀ a, Tendsto (y a) atTop (𝓝 (T.w (n a)))) :
-    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ (R : (j : T.ι) → BubbleLevelTree (T.w j))
-      (e : (j : T.ι) → Option {a // n a = j} ↪ (R j).ι) (c : (j : T.ι) → (R j).ι → ℕ → ℝ × ℝ)
-      (ε : (j : T.ι) → (R j).ι → ℕ → ℝ) (hroot : ∀ j, (R j).root ∉ range (e j))
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ (R : (j : range n) → BubbleLevelTree (T.w j))
+      (e : (j : range n) → Option {a // n a = j} ↪ (R j).ι)
+      (c : (j : range n) → (R j).ι → ℕ → ℝ × ℝ) (ε : (j : range n) → (R j).ι → ℕ → ℝ)
       (hleaf : ∀ j x r, (R j).parent r ≠ some (e j x)),
-      (∀ j ∈ range n, (R j).IsRescalingTree (fun x ν ↦ x.elim (p j ν) (y · ν)) (T.w j) φ (e j)
+      (∀ j, (R j).IsRescalingTree (fun x ν ↦ x.elim (p j ν) (y · ν)) (T.w j) φ (e j)
         (c j) (ε j)) ∧
       ∀ {w₁ : ℝ × ℝ} (S : s → BubbleLevelTree w₁) {M : Type*} {u : T.ι → OnePoint ℂ → M}
         {V : (a : s) → (S a).ι → OnePoint ℂ → M}, T.IsAttached u →
         (∀ a, (S a).IsAttached (V a)) → (∀ a, V a (S a).root ∞ = u (n a) ∞) →
-        (T.spliceAllNeckTrees n hroot hleaf S).IsAttached
+        (T.spliceAllNeckTrees n hleaf S).IsAttached
             (replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V) ∧
-          (∀ j (hj : j ∈ range n) r hr, 2 ≤ Nat.card {x //
-            (T.spliceAllNeckTrees n hroot hleaf S).parent x =
-              some (T.spliceAllNeckTreesNeck n hroot hleaf S hj r hr)}) ∧
+          (∀ j r hr, 2 ≤ Nat.card {x //
+            (T.spliceAllNeckTrees n hleaf S).parent x =
+              some (T.spliceAllNeckTreesNeck n hleaf S j r hr)}) ∧
           ((∀ i, (∀ z z', u i z = u i z') → 2 ≤ Nat.card {b // T.parent b = some i}) →
             (∀ a k, (∀ z z', V a k z = V a k z') →
               2 ≤ Nat.card {b // (S a).parent b = some k}) →
             ∀ x, (∀ z z',
               replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V x z =
                 replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V x z') →
-            2 ≤ Nat.card {b // (T.spliceAllNeckTrees n hroot hleaf S).parent b = some x}) ∧
+            2 ≤ Nat.card {b // (T.spliceAllNeckTrees n hleaf S).parent b = some x}) ∧
           ∀ {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β),
             (∀ j ∈ range n, f (fun _ ↦ u j ∞) = 0) →
-            ∑ x : (T.spliceAllNeckTrees n hroot hleaf S).ι,
+            ∑ x : (T.spliceAllNeckTrees n hleaf S).ι,
                 f (replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V x) =
               ∑ i, f (u i) + ∑ a, ∑ k, f (V a k) := by
   classical
@@ -139,26 +120,12 @@ theorem exists_strictMono_isRescalingTree_spliceAllNeckTrees {w₀ : ℝ × ℝ}
       cases x with
       | none => exact hp a
       | some b => simpa only [Option.elim_some, b.property] using hy b.val
-  -- At a level outside the range of `n`, any tree with a leaf other than its root does.
-  have key (j : T.ι) : ∃ (R : BubbleLevelTree (T.w j)) (e : Option {a // n a = j} ↪ R.ι)
-      (c : R.ι → ℕ → ℝ × ℝ) (ε : R.ι → ℕ → ℝ), R.root ∉ range e ∧
-        (∀ x r, R.parent r ≠ some (e x)) ∧ (j ∈ range n →
-          R.IsRescalingTree (fun x ν ↦ x.elim (p j ν) (y · ν)) (T.w j) φ e c ε) := by
-    by_cases hj : j ∈ range n
-    · obtain ⟨R, e, c, ε, h⟩ := hP ⟨j, hj⟩
-      exact ⟨R, e, c, ε, h.root_notMem_range, h.parent_ne_some_apply, fun _ ↦ h⟩
-    · have : IsEmpty {a // n a = j} := ⟨fun a ↦ hj ⟨a.val, a.property⟩⟩
-      obtain ⟨R, e, hroot, hleaf⟩ :=
-        exists_embedding_root_notMem_range_of_subsingleton (T.w j) (Option {a // n a = j})
-      exact ⟨R, e, fun _ _ ↦ 0, fun _ _ ↦ 0, hroot, hleaf, fun h ↦ absurd h hj⟩
-  choose R e c ε hroot hleaf hR using key
-  have hR2 (j : T.ι) (hj : j ∈ range n) (r : (R j).ι) (hr : r ∉ range (e j)) :
-      2 ≤ Nat.card {b // (R j).parent b = some r} :=
-    (hR j hj).two_le_natCard hr
-  exact ⟨φ, hφ, R, e, c, ε, hroot, hleaf, hR, fun S _ u V hu hV hVroot ↦
+  choose R e c ε hR using hP
+  exact ⟨φ, hφ, R, e, c, ε, fun j ↦ (hR j).parent_ne_some_apply, hR, fun S _ u V hu hV hVroot ↦
     ⟨isAttached_spliceAllNeckTrees hu hV hVroot,
-      fun j hj r hr ↦ two_le_natCard_spliceAllNeckTrees_neck (hR2 j hj) hj r hr,
-      fun hT hS ↦ two_le_natCard_spliceAllNeckTrees_of_forall_eq hR2 hT hS,
+      fun j r hr ↦ two_le_natCard_spliceAllNeckTrees_neck (fun _ ↦ (hR j).two_le_natCard) r hr,
+      fun hT hS ↦ two_le_natCard_spliceAllNeckTrees_of_forall_eq
+        (fun j _ ↦ (hR j).two_le_natCard) hT hS,
       fun f hf ↦ sum_spliceAllNeckTrees f u V hf⟩⟩
 
 end SymplecticGeometry.Floer.BubbleLevelTree

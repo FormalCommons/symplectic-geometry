@@ -59,8 +59,6 @@ component and for the levels of the trees at its bubbling points.
 
 ## Main results
 
-* `SymplecticGeometry.Floer.BubbleLevelTree.exists_strictMono_forall_isRescalingTree`: along one
-  subsequence, a tree of rescaled differences at every point that is the limit of several `y b`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.exists_strictMono_isRescalingTree_graft`: the trees
   `S b` hung on the level `i` of `T` at the limits of the points `y b`.
 
@@ -79,24 +77,6 @@ open Complex (equivRealProdCLM)
 namespace SymplecticGeometry.Floer.BubbleLevelTree
 
 variable {w₀ : ℝ × ℝ} {M : Type*}
-
-/-- **Trees of rescaled differences at every point of collision, along one subsequence.** Let
-`y b ν`, for `b` in a finite type `s`, be points of the plane, pairwise distinct for each `ν`,
-with `y b ν → q b`. Then along one subsequence `φ`, at every point `p` that is the limit of at
-least two of them, the points `y b` with `q b = p` form a tree of rescaled differences pinned at
-`p` (`SymplecticGeometry.Floer.exists_strictMono_bubbleLevelTree_of_tendsto`). -/
-theorem exists_strictMono_forall_isRescalingTree {s : Type} [Finite s] {y : s → ℕ → ℝ × ℝ}
-    (hy : ∀ ν, Injective (y · ν)) {q : s → ℝ × ℝ} (hq : ∀ b, Tendsto (y b) atTop (𝓝 (q b))) :
-    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ p, 1 < Nat.card {b // q b = p} →
-      ∃ (P : BubbleLevelTree p) (e : {b // q b = p} ↪ P.ι) (c : P.ι → ℕ → ℝ × ℝ)
-        (ε : P.ι → ℕ → ℝ), P.IsRescalingTree (fun (b : {b // q b = p}) ν ↦ y b ν) p φ e c ε := by
-  have : ∀ p : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}}, Nontrivial {b // q b = p.val} :=
-    fun p ↦ Finite.one_lt_card_iff_nontrivial.1 p.property
-  obtain ⟨φ, hφ, hP⟩ := exists_strictMono_forall_bubbleLevelTree_of_tendsto
-    (κ := {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}}) (α := fun p ↦ {b // q b = p.val})
-    (z := fun _ b ν ↦ y b ν) (q := Subtype.val) (fun _ ν _ _ h ↦ Subtype.ext (hy ν h))
-    fun _ b ↦ by simpa only [b.property] using hq b.val
-  exact ⟨φ, hφ, fun p hp ↦ hP ⟨p, hp⟩⟩
 
 section Hang
 
@@ -288,6 +268,18 @@ theorem hang_parent_hangInl (a : T.ι) :
   rw [hang_parent_eq, hangInl_apply, graft_parent_graftInl, graft_parent_graftInl, Option.map_map]
   exact congrArg (fun g ↦ Option.map g (T.parent a))
     (funext fun x ↦ (hangInl_apply T i q hqw S P e hl hleaf x).symm)
+
+/-- In `hang`, the children of a level `a ≠ i` of `T` are the children of `a` in `T`. -/
+theorem exists_eq_hangInl_of_hang_parent_eq_some {r : (T.hang i q hqw S P e hl hleaf).ι}
+    {a : T.ι} (h : (T.hang i q hqw S P e hl hleaf).parent r =
+      some (T.hangInl i q hqw S P e hl hleaf a)) (ha : a ≠ i) :
+    ∃ j, r = T.hangInl i q hqw S P e hl hleaf j ∧ T.parent j = some a := by
+  rw [hang_parent_eq, hangInl_apply] at h
+  rcases graft_parent_eq_some_graftInl_iff.1 h with ⟨y, rfl, hy⟩ | ⟨k, hk, -⟩
+  · rcases graft_parent_eq_some_graftInl_iff.1 hy with ⟨j, rfl, hj⟩ | ⟨k, hk, -⟩
+    · exact ⟨j, (hangInl_apply ..).symm, hj⟩
+    · exact (ha hk.symm).elim
+  · exact (ha (graftInl_injective _ _ _ _ _ _ hk).symm).elim
 
 /-- A level of `T` keeps its bubbling point in `hang`. -/
 @[simp]
@@ -491,6 +483,7 @@ Then along a subsequence `φ` there are a tree `R` with spheres `U`, and embeddi
 levels of `T` and `ιS b` of those of each `S b` into the levels of `R`, such that
 
 * `T` is a subtree of `R` containing its root, with its parents, bubbling points and spheres;
+* a level of `T` other than `i` has no other children in `R` than its children in `T`;
 * each `S b` is a subtree of `R`, with the parents and spheres of its levels and the bubbling
   points of those other than its root;
 * the spheres `U` are attached;
@@ -515,6 +508,7 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Fintype s] (T : Bubb
       (ιT : T.ι ↪ R.ι) (ιS : ∀ b, (S b).ι ↪ R.ι),
       R.root = ιT T.root ∧ (∀ a, R.parent (ιT a) = (T.parent a).map ιT) ∧
       (∀ a, R.w (ιT a) = T.w a) ∧ (∀ a, U (ιT a) = u a) ∧
+      (∀ r a, R.parent r = some (ιT a) → a ≠ i → ∃ j, r = ιT j ∧ T.parent j = some a) ∧
       (∀ b j j', (S b).parent j = some j' → R.parent (ιS b j) = some (ιS b j')) ∧
       (∀ b j, j ≠ (S b).root → R.w (ιS b j) = (S b).w j) ∧ (∀ b j, U (ιS b j) = V b j) ∧
       R.IsAttached U ∧
@@ -536,8 +530,13 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Fintype s] (T : Bubb
         ∀ x, (∀ z z', U x z = U x z') → 2 ≤ Nat.card {r // R.parent r = some x}) ∧
       ∀ {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β), (∀ m, f (fun _ ↦ m) = 0) →
         ∑ x ∈ @Finset.univ _ R.fintype, f (U x) = ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) := by
-  obtain ⟨φ, hφ, hP⟩ := exists_strictMono_forall_isRescalingTree hy hq
-  choose P e c ε hR using fun p : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}} ↦ hP p.val p.property
+  have : ∀ p : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}}, Nontrivial {b // q b = p.val} :=
+    fun p ↦ Finite.one_lt_card_iff_nontrivial.1 p.property
+  obtain ⟨φ, hφ, hP⟩ := exists_strictMono_forall_bubbleLevelTree_of_tendsto
+    (κ := {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}}) (α := fun p ↦ {b // q b = p.val})
+    (z := fun _ b ν ↦ y b ν) (q := Subtype.val) (fun _ ν _ _ h ↦ Subtype.ext (hy ν h))
+    fun _ b ↦ by simpa only [b.property] using hq b.val
+  choose P e c ε hR using hP
   have hl (p) (b : {b // q b = p.val}) : e p b ≠ (P p).root :=
     fun h ↦ (hR p).root_notMem_range ⟨b, h⟩
   have hleaf (p) := (hR p).parent_ne_some_apply
@@ -545,6 +544,7 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Fintype s] (T : Bubb
     T.hangInl i q hqw S P e hl hleaf, T.hangInr i q hqw S P e hl hleaf,
     hang_root T i q hqw S P e hl hleaf, hang_parent_hangInl T i q hqw S P e hl hleaf,
     hang_w_hangInl T i q hqw S P e hl hleaf, hangSphere_hangInl T i q hqw S P e hl hleaf u V,
+    fun _ _ ↦ exists_eq_hangInl_of_hang_parent_eq_some T i q hqw S P e hl hleaf,
     fun _ _ _ ↦ hang_parent_hangInr_of_parent_eq_some T i q hqw S P e hl hleaf,
     fun _ _ ↦ hang_w_hangInr T i q hqw S P e hl hleaf,
     hangSphere_hangInr T i q hqw S P e hl hleaf u V, isAttached_hangSphere hu hV hVq,

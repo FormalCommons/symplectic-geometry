@@ -21,9 +21,9 @@ whenever it is defined, such as for `L` finitely presented
 (`ModuleCat.preservesFilteredColimits_ihom`).
 
 The proof checks the equivariance on the images of sections under the unit of the adjunction
-between pullback and pushforward, as `EquivariantStructure.IsHom.pullbackCompIsoOfEq_inv_app`
-does for the identification of iterated pullbacks: there the comparison morphism is `Hom(L, -)`
-applied to the unit
+between pullback and pushforward, as
+`EquivariantStructure.IsHom.pullbackCompIsoOfEq_inv_app_of_eq` does for the identification of
+iterated pullbacks: there the comparison morphism is `Hom(L, -)` applied to the unit
 (`TopCat.Sheaf.pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app`),
 and the actions of `g` on both sides are `Hom(L, -)` applied to the action on `F`, precomposed
 with `τ(g)`.
