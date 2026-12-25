@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
-import SymplecticGeometry.Algebra.Order.Ring.Canonical
 
 /-!
 # A flow on a box, forward and backward in time
@@ -86,12 +85,8 @@ theorem norm_snd_le_norm_snd_apply [CompleteSpace Eᵤ] (hΦ : IsBoxFlow Φ r) :
 unstable coordinate. -/
 theorem norm_snd_lt_norm_snd_apply [CompleteSpace Eᵤ] (hΦ : IsBoxFlow Φ r) :
     ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      q.2 ≠ 0 → ‖q.2‖ < ‖(Φ s q).2‖ := fun s hs q hq hq0 ↦ by
-  obtain ⟨S, hS⟩ := hΦ.exists_flowBoxEstimates
-  obtain ⟨k, m, ε, B, -, hm, hmS, -, hF⟩ := hS.exists_boxEstimates s hs
-  have h := mul_norm_snd_le_norm_snd_apply hF.snd_apply_zero_right hF.norm_snd_sub_sub_le
-    (zero_lt_one.trans hm) (add_le_of_add_mul_one_add_le hmS) hq
-  exact (lt_mul_of_one_lt_left (norm_pos_iff.2 hq0) (by exact_mod_cast hm)).trans_le h
+      q.2 ≠ 0 → ‖q.2‖ < ‖(Φ s q).2‖ :=
+  hΦ.exists_flowBoxEstimates.choose_spec.norm_snd_lt_norm_snd_apply
 
 /-- A flow on a box is a flow on every smaller box. -/
 theorem mono {r' : ℝ} (hΦ : IsBoxFlow Φ r) (hr : r' ≤ r) : IsBoxFlow Φ r' :=
