@@ -100,12 +100,8 @@ private theorem IsGluingTower.exists_nhds_eventually_exists_mem_boxPieces_succ
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
     (hΦ : D.ReadsFlow) {k : ℕ} (hk : k + 1 ≤ n)
     (hnd : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (k + 1 + 1)))
-    (hSB : ∀ y ∈ closedBall (0 : (D.B (k + 1)).stable) (r (k + 1)) ×ˢ
-        closedBall (0 : (D.B (k + 1)).unstable) (r (k + 1)),
-      (D.B (k + 1)).read y ∈ (negGradientFlow g hf).stableSet (D.c (k + 1 + 1)) → y.2 = 0)
-    (hUB : ∀ y ∈ closedBall (0 : (D.B (k + 1)).stable) (r (k + 1)) ×ˢ
-        closedBall (0 : (D.B (k + 1)).unstable) (r (k + 1)),
-      (D.B (k + 1)).read y ∈ (negGradientFlow g hf).unstableSet (D.c (k + 1 + 1)) → y.1 = 0)
+    (hSB : (D.B (k + 1)).StableSetOnFactor (r (k + 1)))
+    (hUB : (D.B (k + 1)).UnstableSetOnFactor (r (k + 1)))
     (hr : 0 < r (k + 1)) {δ : ℝ} (hδ : 0 < δ) {V : Set M}
     (hV : V ∈ 𝓝 ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).2) :
     ∃ Ne ∈ 𝓝 ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).1,
@@ -168,27 +164,9 @@ private theorem IsGluingTower.exists_nhds_eventually_exists_mem_boxPieces_succ
       by_contra hq
       exact hnq (Or.inr (by rw [hn]; exact hq))
     clear hnq
-    have hc : D.c (k + 1 + 1) ∈ criticalPoints 𝓘(ℝ, E) f := hb.c_mem_criticalPoints (k + 1) hk
-    -- The broken chain passes through no critical point strictly between `q` and `e`.
-    have hnone : ∀ q' ∈ criticalPoints 𝓘(ℝ, E) f, (negGradientFlow g hf).brokenTrajectoryLevelPoint
-        f p q ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv)
-        (D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p)) (f q') = q' →
-        f q' ∉ Ioc (f (D.c (k + 1 + 1))) (f ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).1) := by
-      intro q' hq'c hq' hI
-      obtain ⟨j, hj, rfl⟩ :=
-        IsGluingTower.exists_eq_c_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq hb hq'c
-          ⟨hq ▸ hI.1, hI.2.trans_lt (hfe.2.trans_le (hb.c_le ⟨k, by omega⟩))⟩ hq'
-      have hkj : k < j := by
-        by_contra hjk
-        exact (hI.2.trans_lt hfe.2).not_ge
-          (hb.strictAnti_c.antitone (show (⟨j, by omega⟩ : Fin (n + 1)) ≤ ⟨k, by omega⟩ from
-            Fin.mk_le_mk.2 (not_lt.1 hjk)))
-      obtain rfl : j = k + 1 := by omega
-      exact lt_irrefl _ hI.1
     refine ⟨univ, univ_mem, ?_⟩
-    filter_upwards [eventually_brokenTrajectoryLevelPoint_negGradientFlow_mem_stableSet g hf hisol
-        hb.dense hb.mem_brokenTrajectorySpace hc
-        ⟨hb.le_entrance _, hfe.2.le.trans (hb.c_le ⟨k, by omega⟩)⟩ hfe.1 hnone,
+    filter_upwards [IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_mem_stableSet hb
+        hisol ⟨k + 1, by omega⟩ (hfe.2.le.trans (hb.c_le ⟨k, by omega⟩)) hfe.1,
       self_mem_nhdsWithin] with u hstab hu
     -- The broken trajectory `u` ends at `q`.
     have hLq : ∀ {a : ℝ}, a ≤ f q → (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
@@ -211,7 +189,7 @@ private theorem IsGluingTower.exists_nhds_eventually_exists_mem_boxPieces_succ
         (negGradientFlow g hf).stableSet (D.c (k + 1 + 1)) := by
       obtain ⟨t', ht'⟩ := (Flow.mem_orbit_iff _).1 hzo
       exact ht' ▸ (Flow.apply_mem_stableSet_iff _ t').2 (hstab hLc)
-    obtain rfl : z₂ = 0 := hSB _ hz hzs
+    obtain rfl : z₂ = 0 := hSB.snd_eq_zero hz hzs
     refine ⟨0, _, le_rfl, hδ, mem_of_mem_nhds hV, fun hI ↦ ?_,
       fun _ _ _ ↦ ⟨hzs, hb.exit_mem_unstableSet ⟨k + 1, by omega⟩, hLc⟩, ?_⟩
     · rw [ho_eq hI.1, hLq le_rfl]
@@ -248,12 +226,8 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
     (hΦ : D.ReadsFlow) {k : ℕ} (hk : k + 1 ≤ n)
     (hnd : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (k + 1 + 1)))
-    (hSB : ∀ y ∈ closedBall (0 : (D.B (k + 1)).stable) (r (k + 1)) ×ˢ
-        closedBall (0 : (D.B (k + 1)).unstable) (r (k + 1)),
-      (D.B (k + 1)).read y ∈ (negGradientFlow g hf).stableSet (D.c (k + 1 + 1)) → y.2 = 0)
-    (hUB : ∀ y ∈ closedBall (0 : (D.B (k + 1)).stable) (r (k + 1)) ×ˢ
-        closedBall (0 : (D.B (k + 1)).unstable) (r (k + 1)),
-      (D.B (k + 1)).read y ∈ (negGradientFlow g hf).unstableSet (D.c (k + 1 + 1)) → y.1 = 0)
+    (hSB : (D.B (k + 1)).StableSetOnFactor (r (k + 1)))
+    (hUB : (D.B (k + 1)).UnstableSetOnFactor (r (k + 1)))
     {δ : ℝ} (hδ : 0 < δ) {ε : ℝ} (hε : 0 < ε) {N : Set M}
     (hN : N ∈ 𝓝 ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).1) {V : Set M}
     (hV : V ∈ 𝓝 ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).2) :
