@@ -17,6 +17,7 @@ public import TauCeti.Geometry.Manifold.Flow.Periodic
 public import TauCeti.Geometry.Manifold.Flow.TimeDependent
 public import TauCeti.Geometry.Manifold.MFDeriv.Curve
 import SymplecticGeometry.Analysis.Calculus.DifferentialForm.Poincare
+import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
 import TauCeti.Geometry.Manifold.ContMDiff.Prod
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Derivative
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ModelSpace
@@ -130,7 +131,9 @@ proof follows that of Tau Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.perturbe
 * `SymplecticGeometry.Floer.loopChart_timeDependentFlowOf_hamiltonianVectorField`: the family
   conjugates the time-dependent flows, `κ (t, φ'_{s,t} z) = φ_{s,t} (κ (s, z))`, along a
   trajectory of `X_{H'}` that stays in `U`, by uniqueness of solutions
-  (`TauCeti.timeDependentFlowOf_eq_of_hasMFDerivAt`); and
+  (`TauCeti.timeDependentFlowOf_eq_of_hasMFDerivAt`). The argument is that of Tau Ceti's
+  `MDifferentiable.apply_timeDependentFlowOf`, for a family of maps defined on `U` in place of
+  one map that relates the two fields everywhere; and
   `SymplecticGeometry.Floer.eventually_loopChart_timeDependentFlowOf_hamiltonianVectorField`:
   near a solution `y` of `X_{H'}` that stays in `U` on `[a, b]`, the same holds for all `z` near
   `y s` and all times in `[a, b]`.
@@ -750,38 +753,19 @@ theorem loopChart_timeDependentFlowOf_hamiltonianVectorField [T2Space M]
       timeDependentFlowOf (fun u ↦ θ.hamiltonianVectorField (H u)) s t (κ (s, z)) := by
   set X' : ℝ → F → F := fun u ↦ ω₀.hamiltonianVectorField (H' u)
   set φ : ℝ → F := fun u ↦ timeDependentFlowOf (I := 𝓘(ℝ, F)) X' s u z
-  -- The times at which the trajectory of `z` is defined and lies in `U` form an open set `O`.
-  set O := {u | ((s, u), z) ∈ timeDependentFlowDomain (I := 𝓘(ℝ, F)) X' ∧ φ u ∈ U}
-  have hO : IsOpen O :=
-    ((contMDiffOn_timeDependentFlowOf le_rfl hX').continuousOn.comp
-      (by fun_prop : Continuous fun u : ℝ ↦ ((s, u), z)).continuousOn fun _ hu ↦ hu
-      ).isOpen_inter_preimage
-      ((isOpen_timeDependentFlowDomain hX').preimage (by fun_prop)) hU
-  -- `O` contains `uIcc s t`, hence an open interval `Ioo a b` around it.
-  have hz : uIcc s t ⊆ O := fun u hu ↦
-    ⟨uIcc_subset_setOf_mem_timeDependentFlowDomain hdom hu, hzU u hu⟩
-  have hst : min s t ≤ max s t := min_le_max
-  obtain ⟨a, ha, haO⟩ := exists_Ioc_subset_of_mem_nhds
-    (hO.mem_nhds (hz ⟨le_rfl, hst⟩)) ⟨min s t - 1, by linarith⟩
-  obtain ⟨b, hb, hbO⟩ := exists_Ico_subset_of_mem_nhds
-    (hO.mem_nhds (hz ⟨hst, le_rfl⟩)) ⟨max s t + 1, by linarith⟩
-  have habO : Ioo a b ⊆ O := fun u hu ↦ by
-    rcases le_total u (min s t) with h | h
-    · exact haO ⟨hu.1, h⟩
-    rcases le_total (max s t) u with h' | h'
-    · exact hbO ⟨h', hu.2⟩
-    · exact hz ⟨h, h'⟩
+  -- The trajectory of `z` is defined and lies in `U` on an open interval around `uIcc s t`.
+  obtain ⟨a, b, hab, habO⟩ :=
+    exists_Ioo_forall_mem_timeDependentFlowDomain_and_mem hX' hU hdom hzU
   -- On `Ioo a b`, the curve `u ↦ κ (u, φ'_{s,u} z)` solves the equation of `X`.
   have hγ : ∀ u ∈ Ioo a b, HasMFDerivAt 𝓘(ℝ, ℝ) I (fun u ↦ κ (u, φ u)) u
       ((1 : ℝ →L[ℝ] ℝ).smulRight (θ.hamiltonianVectorField (H u) (κ (u, φ u)))) := fun u hu ↦ by
     have hy : HasFDerivAt φ ((1 : ℝ →L[ℝ] ℝ).smulRight (X' u (φ u)) : ℝ →L[ℝ] F) u :=
-      hasMFDerivAt_iff_hasFDerivAt.1 (hasMFDerivAt_timeDependentFlowOf hX' (habO hu).1)
+      hasMFDerivAt_iff_hasFDerivAt.1 (hasMFDerivAt_timeDependentFlowOf hX' (habO u hu).1)
     replace hy : HasDerivAt φ (X' u (φ u)) u := by simpa using hy.hasDerivAt
-    exact hasMFDerivAt_loopChart_hamiltonianVectorField hθc hU hU₀ hκ hinv hsymp hσ (habO hu).2
-      hy (hH u _) (hH' u _ (habO hu).2)
-  have hs : s ∈ Ioo a b := ⟨ha.trans_le (min_le_left s t), (le_max_left s t).trans_lt hb⟩
-  have ht : t ∈ Ioo a b := ⟨ha.trans_le (min_le_right s t), (le_max_right s t).trans_lt hb⟩
-  have h := timeDependentFlowOf_eq_of_hasMFDerivAt hX hγ hs ht
+    exact hasMFDerivAt_loopChart_hamiltonianVectorField hθc hU hU₀ hκ hinv hsymp hσ (habO u hu).2
+      hy (hH u _) (hH' u _ (habO u hu).2)
+  have h := timeDependentFlowOf_eq_of_hasMFDerivAt hX hγ (hab left_mem_uIcc)
+    (hab right_mem_uIcc)
   rwa [show φ s = z from timeDependentFlowOf_self _ _ _, eq_comm] at h
 
 /-- **The flows of `H'` and `H` are conjugate by the family near an orbit.** Under the hypotheses
