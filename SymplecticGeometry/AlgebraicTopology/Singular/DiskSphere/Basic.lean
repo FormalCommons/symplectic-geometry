@@ -285,11 +285,16 @@ theorem uliftIntCoordinateDiskClass_def (m : ℕ) :
 /-- The comparison `TopPair.singularHomologyUliftIso` of the coefficients `ULift.{u} ℤ` over `ℤ`
 with the ring `ULift.{u} ℤ` sends `TauCeti.uliftIntCoordinateDiskClass m` to the coordinate disc
 class over that ring. -/
+-- Stated in the type of the right side: the left side lies in a restriction of scalars,
+-- whose carrier is the homology of the disc pair only up to unfolding, and `simp` needs the two
+-- to agree reducibly to close the goal.
 @[simp]
 theorem singularHomologyUliftIso_hom_uliftIntCoordinateDiskClass (m : ℕ) :
-    (TopPair.singularHomologyUliftIso.{u} ℤ (diskBoundaryPair.{u} m) m).hom
-        (uliftIntCoordinateDiskClass m) =
-      coordinateDiskClass (ULift.{u} ℤ) m := by
+    Eq (α := (diskBoundaryPair.{u} m).singularHomology (C := ModuleCat.{u} (ULift.{u} ℤ))
+        (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) m)
+      ((TopPair.singularHomologyUliftIso.{u} ℤ (diskBoundaryPair.{u} m) m).hom
+        (uliftIntCoordinateDiskClass m))
+      (coordinateDiskClass (ULift.{u} ℤ) m) := by
   rw [uliftIntCoordinateDiskClass_def]
   -- The target of the comparison is the restriction of scalars of the relative homology of the
   -- disc pair, whose carrier is that homology only up to unfolding.
