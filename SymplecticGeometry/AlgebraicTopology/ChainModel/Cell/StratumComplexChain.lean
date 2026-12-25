@@ -100,7 +100,9 @@ theorem stratumComplexVerticesEquiv_symm_mk_single (v : (X.subcomplex s).vertice
     Subtype.ext (coe_stratumComplexVerticesEquiv_apply s v).symm
 
 /-- The linear order on the vertices of the stratum complex of `s` that orders the points
-`Pi.single v 1` as the vertices `v` are ordered in `X.triangulation.ι`. -/
+`Pi.single v 1` as the vertices `v` are ordered in `X.triangulation.ι`. It is not an instance:
+the vertices, a subset of `X.triangulation.ι → ℝ`, already carry the pointwise partial order, which
+instance search would find first. -/
 abbrev stratumComplexVerticesLinearOrder : LinearOrder (X.stratumComplex s).vertices :=
   LinearOrder.lift' (stratumComplexVerticesEquiv s).symm
     (stratumComplexVerticesEquiv s).symm.injective
