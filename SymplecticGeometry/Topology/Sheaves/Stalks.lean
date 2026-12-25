@@ -143,6 +143,14 @@ theorem germ_eqToHom_stalk {F G : X.Presheaf C} (h : F = G) (U : Opens X) (x : X
   subst h
   simp
 
+/-- For an equality `e : x = y` of points, the identification `eqToHom` of the stalks of `F` at `x`
+and at `y` that `e` gives sends the germ at `x` of a section over `U` to its germ at `y`. -/
+@[reassoc, elementwise]
+theorem germ_comp_eqToHom_stalk (F : X.Presheaf C) {x y : X} (e : x = y) (U : Opens X)
+    (hx : x ∈ U) : F.germ U x hx ≫ eqToHom (congrArg F.stalk e) = F.germ U y (e ▸ hx) := by
+  subst e
+  simp
+
 /-- For an inducing map `f : X ⟶ Y`, a presheaf `F` on `X` and a point `x` of `X`, the stalk of
 the pushforward `f_* F` at `f x` is isomorphic to the stalk of `F` at `x`, by Mathlib's comparison
 map `TopCat.Presheaf.stalkPushforward`.
