@@ -10,9 +10,9 @@ public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCu
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Geometry.Manifold.VectorBundle.Hom
 import Mathlib.Geometry.Manifold.VectorBundle.Tangent
+import SymplecticGeometry.Analysis.ODE.DysonSeries
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.SectionAlongMap.Hom
 import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
-import TauCeti.Analysis.ODE.DysonSeries
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Chart
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongCurve.Basic
 
@@ -38,7 +38,8 @@ independence of the along-curve derivative, `CovariantDerivative.symmL_alongCurv
 and `TauCeti.Manifold.sectionCoord_clm_apply` for the reading of `A s (V s)`. The coefficient `P`
 is smooth there, and agrees near `s₀` with a globally smooth coefficient (Tau Ceti's
 `ContDiffOn.exists_contDiff_eventuallyEq_of_finiteDimensional`), whose left Dyson series
-`TauCeti.dysonSeriesLeft`, started at `s₀`, gives the solution. Tau Ceti's
+`TauCeti.dysonSeriesLeft`, started at `s₀`, gives the solution
+(`SymplecticGeometry.exists_contDiff_hasDerivAt_clm_apply`). Tau Ceti's
 `TauCeti.Manifold.IsNormalDomain.radialParallelCoefficients` solves the parallel equation of the
 Levi-Civita connection along radial geodesics in the same way, in an orthonormal frame.
 
@@ -103,7 +104,7 @@ theorem alongCurve_add_apply_eq_symmL {γ : 𝕜 → M} (V : ∀ r, TangentSpace
     hγ.mdifferentiableWithinAt hVs, alongCurveInChartWithin_apply, derivWithin_univ,
     derivWithin_univ, sectionCoord_clm_apply γ A V hx hx, map_add _ (_ + _)]
   congr 1
-  rw [sectionCoord_apply, Trivialization.symmL_continuousLinearMapAt _ hx]
+  exact (symmL_sectionCoord γ (fun r ↦ A r (V r)) x s hx).symm
 
 end Chart
 
@@ -165,17 +166,9 @@ theorem exists_contMDiffOn_alongCurve_add_eq_zero
   -- A globally smooth coefficient that agrees with `P` near `s₀`, and the Dyson solution.
   obtain ⟨g, hg, -, hgP⟩ :=
     hP.exists_contDiff_eventuallyEq_of_finiteDimensional (hO.mem_nhds hs₀)
-  have hgs : Continuous fun r ↦ g (s₀ + r) :=
-    hg.continuous.comp (continuous_const.add continuous_id)
-  set w₀ : E := e.continuousLinearMapAt ℝ x v
-  set y : ℝ → E := fun s ↦ TauCeti.dysonSeriesLeft (fun r ↦ g (s₀ + r)) (s - s₀) w₀
-  have hy (s : ℝ) : HasDerivAt y (g s (y s)) s := by
-    have := (TauCeti.hasDerivAt_dysonSeriesLeft_apply hgs w₀ (s - s₀)).comp_sub_const s s₀
-    simpa only [add_sub_cancel] using this
-  have hyd : ContDiff ℝ ∞ y := by
-    have h := TauCeti.contDiff_dysonSeriesLeft (n := ⊤) (p := fun r ↦ g (s₀ + r))
-      (hg.comp (contDiff_const.add contDiff_id))
-    exact ((h.of_le le_self_add).clm_apply contDiff_const).comp (contDiff_id.sub contDiff_const)
+  obtain ⟨y, hy₀, hy, hyd⟩ := SymplecticGeometry.exists_contDiff_hasDerivAt_clm_apply (n := ⊤) hg
+    s₀ (e.continuousLinearMapAt ℝ x v)
+  replace hyd : ContDiff ℝ ∞ y := hyd.of_le le_self_add
   -- The field with reading `y` in the trivialization at `γ s₀`.
   set V : ∀ s, TangentSpace I (γ s) := fun s ↦ e.symmL ℝ (γ s) (y s)
   have hcoord (s : ℝ) (hs : s ∈ O) : sectionCoord ℝ (F := E) γ V x s = y s := by
@@ -190,7 +183,7 @@ theorem exists_contMDiffOn_alongCurve_add_eq_zero
   refine ⟨interior {s | g s = P s} ∩ O, isOpen_interior.inter hO,
     ⟨mem_interior_iff_mem_nhds.2 hgP, hs₀⟩, V, ?_,
     fun s hs ↦ (hsmooth s hs.2).contMDiffWithinAt, fun s hs ↦ ?_⟩
-  · simpa [V, y, w₀] using e.symmL_continuousLinearMapAt (R := ℝ) hs₀ v
+  · simpa [V, hy₀] using e.symmL_continuousLinearMapAt (R := ℝ) hs₀ v
   have hgPs : g s = P s := interior_subset hs.1
   rw [alongCurve_add_apply_eq_symmL cov V A hs.2 ((hγ s).mdifferentiableAt (by simp))
     ((hsmooth s hs.2).mdifferentiableAt (by simp)), (hcoordEv s hs.2).deriv_eq, (hy s).deriv,

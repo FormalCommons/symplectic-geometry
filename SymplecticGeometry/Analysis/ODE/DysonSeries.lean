@@ -11,7 +11,7 @@ public import TauCeti.Analysis.Calculus.ContinuousMap.Local
 /-!
 # Naturality and smooth parameter dependence of the Dyson series
 
-This file adds two facts about Tau Ceti's Dyson series `TauCeti.dysonSeries p t`, the solution of
+This file adds facts about Tau Ceti's Dyson series `TauCeti.dysonSeries p t`, the solution of
 `Γ' = Γ p` with `Γ 0 = 1` in a real Banach algebra, and its left version
 `TauCeti.dysonSeriesLeft p t`, the solution of `Γ' = p Γ`.
 
@@ -24,6 +24,8 @@ This file adds two facts about Tau Ceti's Dyson series `TauCeti.dysonSeries p t`
   Ceti's `TauCeti.contDiff_parametric_dysonSeriesLeft` gives this for the left series when `x`
   ranges over a whole Banach space; this file adds parameters in an open set `U` of a normed space
   that need not be complete, and the right series `dysonSeries`.
+* **Solutions with any initial time.** For a path `g` of operators, the left series of a shifted
+  path solves `y' = g y` with a given value at a given time, and is smooth if `g` is.
 
 The proof of the second fact rescales time: `dysonSeries p t` is the value at time `1` of the
 Dyson series of the path `s ↦ t • p (t * s)` on `[0, 1]`. On the Banach space of continuous paths
@@ -53,6 +55,10 @@ Ceti's smoothness of superposition operators (`ContinuousMap.contDiffAt_mkD_comp
   time. For the left series and a parameter in a whole Banach space, Tau Ceti has
   `TauCeti.contDiff_parametric_dysonSeriesLeft`; the version on an open set here, with
   `U = univ`, also covers parameters in a normed space that is not complete.
+* `SymplecticGeometry.exists_contDiff_hasDerivAt_clm_apply`: a `Cⁿ` linear equation
+  `y' = g y` on a Banach space has a `Cⁿ⁺¹` solution with any initial time and value, the left
+  Dyson series started at that time. Tau Ceti's `TauCeti.exists_isInvertible_hasDerivAt_clm_Icc`
+  shifts time in the same way.
 
 ## References
 
@@ -384,5 +390,25 @@ theorem contDiff_parametric_dysonSeries {n : ℕ∞} {p : E → ℝ → B}
   exact contDiffOn_parametric_dysonSeries isOpen_univ hp
 
 end Parametric
+
+section Solution
+
+variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
+
+/-- **Smooth solutions of a linear equation with any initial time.** For a `Cⁿ` path
+`g : ℝ → X →L[ℝ] X` of operators on a real Banach space, a time `s₀` and a vector `w₀`, there is a
+`Cⁿ⁺¹` curve `y` with `y s₀ = w₀` and `y' s = g s (y s)` at every time `s`: the left Dyson series
+of the shifted path `r ↦ g (s₀ + r)` at time `s - s₀`, applied to `w₀`. -/
+theorem exists_contDiff_hasDerivAt_clm_apply {n : ℕ∞} {g : ℝ → X →L[ℝ] X}
+    (hg : ContDiff ℝ n g) (s₀ : ℝ) (w₀ : X) :
+    ∃ y : ℝ → X, y s₀ = w₀ ∧ (∀ s, HasDerivAt y (g s (y s)) s) ∧ ContDiff ℝ (n + 1) y := by
+  have hgs : ContDiff ℝ n fun r ↦ g (s₀ + r) := hg.comp (contDiff_const.add contDiff_id)
+  refine ⟨fun s ↦ dysonSeriesLeft (fun r ↦ g (s₀ + r)) (s - s₀) w₀, by simp, fun s ↦ ?_,
+    ((contDiff_dysonSeriesLeft hgs).clm_apply contDiff_const).comp
+      (contDiff_id.sub contDiff_const)⟩
+  simpa only [add_sub_cancel] using
+    (hasDerivAt_dysonSeriesLeft_apply hgs.continuous w₀ (s - s₀)).comp_sub_const s s₀
+
+end Solution
 
 end SymplecticGeometry
