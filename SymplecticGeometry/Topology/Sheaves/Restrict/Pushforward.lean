@@ -147,7 +147,8 @@ lemma restrictAlongInclusionSheafRestrictPushforwardIso_hom_naturality {W U W' :
         (restrictAlongInclusion h₂).map g := by
   rw [restrictAlongInclusionSheafRestrictPushforwardIso_hom,
     restrictAlongInclusionSheafRestrictPushforwardIso_hom,
-    sheafRestrictionCompositionIso_hom_app_inv_app_naturality_assoc, ← Functor.map_comp,
+    sheafRestrictionCompositionIso_hom_naturality_assoc,
+    sheafRestrictionCompositionIso_inv_naturality_assoc, ← Functor.map_comp,
     sheafRestrictPushforwardIso_hom_naturality, Functor.map_comp]
   simp only [Category.assoc]
 
@@ -171,7 +172,8 @@ theorem restrictAlongInclusion_map_sheafRestrict_map_homEquiv {W U : Opens X}
     (g := (W.sheafRestrictPushforwardAdjunction A).homEquiv F G x)).symm
   rw [Equiv.symm_apply_apply, sheafRestrictPushforwardAdjunction_counit_app] at hx
   rw [restrictAlongInclusionSheafRestrictPushforwardIso_hom,
-    sheafRestrictionCompositionIso_hom_app_inv_app_naturality_assoc, ← Functor.map_comp, hx]
+    sheafRestrictionCompositionIso_hom_naturality_assoc,
+    sheafRestrictionCompositionIso_inv_naturality_assoc, ← Functor.map_comp, hx]
 
 variable (A) in
 /-- For opens `W` and `U` of `X` and a sheaf `F` on `X`, the restriction to `W ⊓ U` of the
