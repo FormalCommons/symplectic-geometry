@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
-import SymplecticGeometry.Algebra.Order.Floor.Semiring
+import SymplecticGeometry.Algebra.Order.Archimedean.Basic
 
 /-!
 # A flow on a box, forward and backward in time
