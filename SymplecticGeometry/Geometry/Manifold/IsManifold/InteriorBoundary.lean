@@ -10,7 +10,7 @@ public import TauCeti.Geometry.Manifold.Boundary.Interior
 public import Mathlib.Topology.Category.TopCat.Basic
 public import Mathlib.Topology.IsLocalHomeomorph
 import SymplecticGeometry.Geometry.Manifold.IsManifold.ChartBall
-import SymplecticGeometry.Topology.Homeomorph.SubtypeUniv
+import SymplecticGeometry.Topology.Homeomorph.Subtype.Univ
 import TauCeti.Geometry.Manifold.Boundary.Basic
 import TauCeti.Geometry.Manifold.Boundary.Invariance
 import TauCeti.Topology.IsLocalHomeomorph.Basic

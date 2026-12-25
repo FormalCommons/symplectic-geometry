@@ -7,8 +7,8 @@ module
 
 public import TauCeti.AlgebraicTopology.FundamentalGroup.ComplSingleton
 import Mathlib.Geometry.Manifold.HasGroupoid
-import SymplecticGeometry.Topology.Homeomorph.SubtypeCompl
-import SymplecticGeometry.Topology.Homeomorph.SubtypeUniv
+import SymplecticGeometry.Topology.Homeomorph.Subtype.Compl
+import SymplecticGeometry.Topology.Homeomorph.Subtype.Univ
 import TauCeti.AlgebraicTopology.FundamentalGroup.HomotopyEquiv
 import TauCeti.Geometry.Manifold.Connected
 import TauCeti.Topology.Homeomorph.SetCongr

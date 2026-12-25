@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 import SymplecticGeometry.Data.Finset.Pi
 import SymplecticGeometry.Topology.Category.TopCat.CodRestrict
-import SymplecticGeometry.Topology.Homeomorph.SubtypeInter
+import SymplecticGeometry.Topology.Homeomorph.Subtype.Inter
 
 /-!
 # The footprint map over the overlap of two regular footprints
