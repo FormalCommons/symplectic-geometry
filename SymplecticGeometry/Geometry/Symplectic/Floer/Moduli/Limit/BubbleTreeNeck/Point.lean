@@ -48,10 +48,10 @@ The first theorem takes the hypotheses on the neck of the library's
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeAttachment.lean`) does for
 `IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel_parametric`: the composed centres of the
 child tend to `c₀`, so the annuli about them eventually lie in `Ω`. The second gets the bounds of
-`IsSmallNeck` at the level `i` and the point `T.w j` from `IsBubbleRootProperty.isSmallNeck`,
-for the `IsNeckRootProperty` of `IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric`,
-as the proof of the library's `IsNondegenerate.exists_pos_forall_isAttachedChild_parametric`
-does. The level `j` is a child level of `i` at `T.w j`, and the field `unit` of
+`IsSmallNeck` at the level `i` and the point `T.w j` from the library's
+`IsNondegenerate.exists_pos_forall_isSmallNeck_parametric`
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeEnergy.lean`).
+The level `j` is a child level of `i` at `T.w j`, and the field `unit` of
 `BubbleTreeLevels.IsBalanced` says that its unit disc keeps the mass of `T.w j` up to the gap.
 
 ## References
@@ -173,19 +173,15 @@ theorem IsNondegenerate.exists_pos_forall_tendsto_sphere_of_parent_eq_some_param
       Tendsto (fun n ↦ ‖T.levelCoord j n (y n)‖) atTop atTop →
       Tendsto (fun n ↦ e (u n (y n))) atTop
         (𝓝 (e (T.sphere i (equivRealProdCLM.symm (T.w j))))) := by
-  obtain ⟨δ₁, hδ₁, hP⟩ := hω.exists_pos_forall_isNeckRootProperty_parametric he he_inj hC hD hF
+  obtain ⟨δ₁, hδ₁, hsn⟩ := hω.exists_pos_forall_isSmallNeck_parametric he he_inj hC hD hF
   obtain ⟨δ₂, hδ₂, hlim⟩ :=
     hω.exists_pos_forall_tendsto_parent_of_isSmallNeck_parametric (J₀ := J₀) he he_inj hC hD hF
   refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun p p₀ u Ω η c₀ s₀ ε₀ w₀ m hη hp hpC hΩ hΩD hc₀ hu hfl
     hint T hT i j hij y hy hy' ↦ ?_⟩
-  have hPη := hP (J₀ := J₀) (hη.trans_le (min_le_left _ _)) hp hpC hΩ hΩD hc₀ hu hfl hint
-  have hJt : ∀ᶠ n in atTop, ∀ y ∈ Ω, ∀ x, (hω.symplecticFormAt x).Tames (J (p n) y x) :=
-    hpC.mono fun n hn y hy x ↦ hF.tames _ hn y (hΩD hy) x
   -- The bounds of `IsSmallNeck` on the necks below the level `i` at `T.w j`, with threshold
-  -- `min δ₁ δ₂`, as in `IsNondegenerate.exists_pos_forall_isAttachedChild_parametric`.
-  have hsn := hPη.isSmallNeck hη (fun _ _ _ _ _ _ _ _ _ _ hc hPc ↦ .of_forall
-    (hc.eventually_integrableOn_floerEnergyDensity_ball_of_isConvergentRoot hω (hΩ.mem_nhds hc₀)
-      hJt hfl hint hPc)) (T.isBubbleLevel i) (T.prop i) (T.mapsTo_w i hij)
+  -- `min δ₁ δ₂`.
+  have hsn := hsn (J₀ := J₀) hη (min_le_left _ _) hp hpC hΩ hΩD hc₀ hu hfl hint
+    (T.isBubbleLevel i) (T.prop i) _ (T.mapsTo_w i hij)
   -- The level `j` is a child level of `i` at `T.w j`, whose unit disc keeps the mass of `T.w j`
   -- up to `η`.
   have hc := T.isBubbleLevel j
