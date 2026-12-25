@@ -562,10 +562,9 @@ namespace is named.
   `deformationSpace`, `deformationSupport`), commuting with
   `deformationAction`.
 - Restriction to subatlases and to shrinkings of charts
-  (`CircleEquivariantAtlas.subatlas`, for atlases without boundary, the
-  only ones that Tau Ceti restricts, and `.shrink`), along Tau Ceti's
-  `Subatlas.lean` and `Shrinking.lean`, which the independence argument
-  needs.
+  (`CircleEquivariantAtlas.subatlas`, for atlases with boundary, and
+  `.shrink`), along this library's `Topology/ImplicitAtlas/Subatlas.lean` and
+  Tau Ceti's `Shrinking.lean`, which the independence argument needs.
 - `CircleEquivariantAtlas.orientationSheafAction`: the lift of the action
   to part 68's virtual orientation sheaf of a locally orientable atlas,
   through its characterizing isomorphisms on the charts.
