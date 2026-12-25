@@ -33,12 +33,6 @@ right underlying space, but its simplices need not lie in simplices of the coord
 * `OrderedTriangulation.PLHomeomorph.ofSpaceEq`: the identity of `M`, as a piecewise-linear
   homeomorphism from `ofSpaceEq` to `s`.
 
-## Main results
-
-* `OrderedTriangulation.isPLMap_vertexScheme_of_coord_eq`: for a triangulation by the vertex
-  scheme of a geometric complex, a map whose barycentric coordinates are an affine function of the
-  represented point is piecewise linear.
-
 ## Implementation notes
 
 `homeomorphOfSpaceEq` follows Tau Ceti's
@@ -62,30 +56,7 @@ namespace SymplecticGeometry
 
 namespace OrderedTriangulation
 
-universe u v
-
-/-- **A map that is affine in the represented points is piecewise linear.** Let `M` be
-triangulated by the vertex scheme of a geometric complex `L` in a real vector space `E`, on the
-vertices of `L` as a type of their own, through a homeomorphism `e`. If a map `f : M → N` reads,
-in the barycentric coordinates of a triangulation `t` of `N`, as an affine map `A` of the point
-of `E` that a point of the realization represents, then `f` is piecewise linear: in barycentric
-coordinates it is `A` composed with the linear map sending each vertex of `L` to its point. -/
-theorem isPLMap_vertexScheme_of_coord_eq {M E : Type u} {N : Type v} [TopologicalSpace M]
-    [TopologicalSpace N] [AddCommGroup E] [Module ℝ E] {L : Geometry.SimplicialComplex ℝ E}
-    [LinearOrder L.Vertex] [Finite L.Vertex] (e : Realization (Vertex.vertexScheme L) ≃ₜ M)
-    {t : OrderedTriangulation N} {f : M → N} (A : E →ᵃ[ℝ] (t.ι → ℝ))
-    (hf : ∀ y, t.coord (f (e y)) =
-      A (L.realizationToAmbient (Vertex.realizationHomeomorph L y))) :
-    IsPLMap ⟨L.Vertex, Vertex.vertexScheme L, e⟩ t f := by
-  have := Fintype.ofFinite L.Vertex
-  have := Fintype.ofFinite t.ι
-  let G : (L.Vertex → ℝ) →ᵃ[ℝ] (t.ι → ℝ) :=
-    A.comp (Fintype.linearCombination ℝ (Vertex.val : L.Vertex → E)).toAffineMap
-  refine isPLMap_iff.mpr
-    ⟨G, TauCeti.isPLOn_continuousAffineMap ⟨G, G.continuous_of_finiteDimensional⟩ _,
-      fun y => ?_⟩
-  rw [← coord_apply, hf, Vertex.realizationToAmbient_realizationHomeomorph]
-  simp [G, ← Finsupp.linearCombination_eq_fintype_linearCombination_apply]
+universe u
 
 variable {M : Type u} [TopologicalSpace M] (s : OrderedTriangulation M)
   {L : Geometry.SimplicialComplex ℝ (s.ι → ℝ)}

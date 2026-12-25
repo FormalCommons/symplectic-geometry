@@ -11,6 +11,7 @@ public import TauCeti.Topology.Triangulable.Basic
 public import Mathlib.Topology.Instances.AddCircle.Defs
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ImageComplex
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.MapEquiv
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Vertex
 import SymplecticGeometry.Topology.Algebra.Monoid.FunOnFinite
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Star.Basic
 import Mathlib.Topology.Instances.AddCircle.Real
@@ -87,6 +88,9 @@ and in `Prod.lean` its subtraction. Piecewise linearity is local in this sense f
 * `OrderedTriangulation.isPLMap_id`, `OrderedTriangulation.isPLMap_const`,
   `OrderedTriangulation.IsPLMap.comp`, `OrderedTriangulation.IsPLMap.continuous`,
   `OrderedTriangulation.IsPLMap.symm`.
+* `OrderedTriangulation.isPLMap_vertexScheme_of_coord_eq`: for a triangulation by the vertex
+  scheme of a geometric complex, a map whose barycentric coordinates are an affine function of the
+  represented point is piecewise linear.
 * `OrderedTriangulation.IsPLMap.exists_injOn_image_eq`: an injective piecewise-linear map is,
   in barycentric coordinates, a piecewise-linear map that is injective on the coordinates of its
   source and maps them onto those of its image.
@@ -401,6 +405,30 @@ theorem isPLMap_const (s : OrderedTriangulation M) (t : OrderedTriangulation N) 
     s.IsPLMap t fun _ => y :=
   ⟨fun _ => ((t.e.symm y).val : t.ι → ℝ),
     TauCeti.isPLOn_continuousAffineMap (ContinuousAffineMap.const ℝ _ _) _, fun _ => rfl⟩
+
+open Geometry.SimplicialComplex (Vertex) in
+/-- **A map that is affine in the represented points is piecewise linear.** Let `M` be
+triangulated by the vertex scheme of a geometric complex `L` in a real vector space `E`, on the
+vertices of `L` as a type of their own, through a homeomorphism `e`. If a map `f : M → N` reads,
+in the barycentric coordinates of a triangulation `t` of `N`, as an affine map `A` of the point
+of `E` that a point of the realization represents, then `f` is piecewise linear: in barycentric
+coordinates it is `A` composed with the linear map sending each vertex of `L` to its point. -/
+theorem isPLMap_vertexScheme_of_coord_eq {E : Type u} [AddCommGroup E] [Module ℝ E]
+    {L : Geometry.SimplicialComplex ℝ E} [LinearOrder L.Vertex] [Finite L.Vertex]
+    (e : Realization (Vertex.vertexScheme L) ≃ₜ M)
+    {t : OrderedTriangulation N} {f : M → N} (A : E →ᵃ[ℝ] (t.ι → ℝ))
+    (hf : ∀ y, t.coord (f (e y)) =
+      A (L.realizationToAmbient (Vertex.realizationHomeomorph L y))) :
+    IsPLMap ⟨L.Vertex, Vertex.vertexScheme L, e⟩ t f := by
+  have := Fintype.ofFinite L.Vertex
+  have := Fintype.ofFinite t.ι
+  let G : (L.Vertex → ℝ) →ᵃ[ℝ] (t.ι → ℝ) :=
+    A.comp (Fintype.linearCombination ℝ (Vertex.val : L.Vertex → E)).toAffineMap
+  refine isPLMap_iff.mpr
+    ⟨G, TauCeti.isPLOn_continuousAffineMap ⟨G, G.continuous_of_finiteDimensional⟩ _,
+      fun y => ?_⟩
+  rw [← coord_apply, hf, Vertex.realizationToAmbient_realizationHomeomorph]
+  simp [G, ← Finsupp.linearCombination_eq_fintype_linearCombination_apply]
 
 /-- Piecewise-linear maps compose. -/
 theorem IsPLMap.comp {s : OrderedTriangulation M} {t : OrderedTriangulation N}
