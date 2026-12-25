@@ -574,8 +574,8 @@ theorem IsGluingTower.continuous_chainLevelPoints
   have hτ : ∀ p i, (e p : Chains M (n + 1)).2.1 i ∈ Icc (0 : ℝ) 1 :=
     he.param_mem_Icc ht.isGluingChart.le_one
   -- The orbits of a chain do not depend on the fields `ρ₀`, `r` and `T` of the data.
-  have hD : ∀ c : Chains M (n + 1), D'.chainOrbits c = D.chainOrbits c := fun c ↦ by
-    rw [chainOrbits_def, chainOrbits_def]
+  have hD : ∀ c : Chains M (n + 1), D'.chainOrbits c = D.chainOrbits c :=
+    D.chainOrbits_eq_of_c_eq rfl
   -- Each chain of the ends meets each of the levels on its orbits.
   have hspec : ∀ q (i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))),
       D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
