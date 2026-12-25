@@ -18,7 +18,6 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTre
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Energy
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData
 public import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
-import TauCeti.Analysis.Complex.EquivRealProd
 
 /-!
 # The sphere limit with its attached trees of spheres, along one subsequence
@@ -192,8 +191,6 @@ private theorem exists_pos_forall_sphere_infty_eq_of_reading (σ : JHSimplex ω 
   -- A disc of `ℂ` about `0` whose real coordinates hold `Z`, and data uniform over
   -- `C × closedBall 0 R`, which holds that disc.
   obtain ⟨R, hZR⟩ := exists_subset_preimage_equivRealProdCLM_symm_ball Z.finite_toSet.isBounded
-  have hDR : equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R ⊆ closedBall 0 R := fun y hy ↦
-    setOf_norm_equivRealProdCLM_symm_le_subset_closedBall R (mem_ball_zero_iff.1 hy).le
   obtain ⟨c₀, B, hF⟩ := σ.exists_isUniformFloerData_J_comp_closedBall hU hCU hφ he R
   -- The thresholds of the attachment of a level to its parent and of the root to the limit.
   obtain ⟨δa, hδa, hatt⟩ :=
@@ -207,8 +204,9 @@ private theorem exists_pos_forall_sphere_infty_eq_of_reading (σ : JHSimplex ω 
         (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (p := p ∘ χ) (fun _ ↦ rfl) hc
         (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
     exact hatt (p := p ∘ χ) (hηδ.trans_le (min_le_left _ _)) (hp.comp hχ.tendsto_atTop)
-      (.of_forall fun k ↦ hpC _) (isOpen_ball.preimage equivRealProdCLM.symm.continuous) hDR
-      (hZR (Finset.mem_coe.2 hz)) hsm hlin hint T hT
+      (.of_forall fun k ↦ hpC _) (isOpen_ball.preimage equivRealProdCLM.symm.continuous)
+      (preimage_equivRealProdCLM_symm_ball_subset_closedBall R) (hZR (Finset.mem_coe.2 hz)) hsm
+      hlin hint T hT
   · -- The root is a level of the identity rescaling at `z` that keeps the mass `m z` up to `η`.
     have hl := T.isBubbleLevel T.root
     rw [T.s_root, T.ε_root, T.w_root] at hl

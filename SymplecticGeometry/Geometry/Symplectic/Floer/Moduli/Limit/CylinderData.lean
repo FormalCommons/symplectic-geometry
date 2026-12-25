@@ -83,10 +83,8 @@ one family of parameters then carries the data of every cylinder of every trajec
   as the structure `TauCeti.SmoothTwoForm.IsNondegenerate.IsUniformFloerData` for the data `0`,
   `σ.cylinderKt φ` and `σ.cylinderJ φ` on `U × ℝ²`, over every window of parameters in `U` and
   of domain points, with one pair of constants for all windows.
-* `Floer.JHSimplex.exists_isUniformFloerData_cylinderJ_cylinderKt_closedBall` and
-  `Floer.JHSimplex.exists_pos_subset_ball_isUniformFloerData_cylinderJ_cylinderKt_closedBall`:
-  for a set `C ⊆ U`, the same data over the window `C × closedBall 0 S`, for a given radius `S`,
-  or for a radius `S > 0` whose open ball holds a given finite set `Z`.
+* `Floer.JHSimplex.exists_isUniformFloerData_cylinderJ_cylinderKt_closedBall`: for a set `C ⊆ U`,
+  the same data over the window `C × closedBall 0 S`, for a given radius `S`.
 * `Floer.Trajectory.continuous_floerEnergyDensity_cylinderKt_cylinderMap`: the energy densities of
   the shifted cylinders are continuous.
 * `Floer.Trajectory.exists_mem_cylinderKt_eq`: if `φ` sends a set `C` onto the simplex, every
@@ -353,24 +351,6 @@ theorem exists_isUniformFloerData_cylinderJ_cylinderKt_closedBall [CompactSpace 
       (σ.cylinderKt φ) (U ×ˢ univ) C (closedBall 0 S) c B := by
   obtain ⟨c, B, hF⟩ := σ.exists_isUniformFloerData_cylinderJ_cylinderKt hU hφ he
   exact ⟨c, B, hF.mono hCU (subset_univ _)⟩
-
-/-- **The data along the shifted cylinders over a set of parameters and a ball about a finite
-set.** On a compact manifold `M`, for a `C¹` map `e : M → F` into a normed space, a map `φ` that
-is `C²` on an open set `U` of parameters, a set `C ⊆ U` and a finite set `Z` of `ℝ²`, there are a
-radius `S > 0` with `Z ⊆ ball 0 S` and constants `c` and `B` such that the data `σ.cylinderJ φ`,
-`0`, `σ.cylinderKt φ` satisfy `IsUniformFloerData` on `U × ℝ²` over the window
-`C × closedBall 0 S`. The radius is positive even for `Z = ∅`, so the window is not empty when
-`C` is not. -/
-theorem exists_pos_subset_ball_isUniformFloerData_cylinderJ_cylinderKt_closedBall
-    [CompactSpace M] [NormedAddCommGroup P] [NormedSpace ℝ P] (σ : JHSimplex ω n)
-    {φ : P → orderPolytope (Fin n)} {U C : Set P} (hU : IsOpen U) (hCU : C ⊆ U)
-    (hφ : ContDiffOn ℝ 2 (fun p ↦ (φ p : Fin n → ℝ)) U) {F : Type*} [NormedAddCommGroup F]
-    [NormedSpace ℝ F] {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) (Z : Finset (ℝ × ℝ)) :
-    ∃ S c B, 0 < S ∧ (Z : Set (ℝ × ℝ)) ⊆ ball 0 S ∧ σ.isNondegenerate.IsUniformFloerData e
-      (σ.cylinderJ φ) (fun _ _ _ ↦ 0) (σ.cylinderKt φ) (U ×ˢ univ) C (closedBall 0 S) c B := by
-  obtain ⟨S, hS, hZS⟩ := Z.finite_toSet.isBounded.subset_ball_lt 0 (0 : ℝ × ℝ)
-  obtain ⟨c, B, hF⟩ := σ.exists_isUniformFloerData_cylinderJ_cylinderKt_closedBall hU hCU hφ he S
-  exact ⟨S, c, B, hS, hZS, hF⟩
 
 end JHSimplex
 
