@@ -123,7 +123,8 @@ theorem isPLMap_boundaryCollar :
     rw [sum_collarUpperWeight_of_isUpperSet ht1 x.nonneg
       (by rw [Finset.coe_univ]; exact isUpperSet_univ), total_of_fintype, min_eq_left]
     linarith [t.total_fin_two]
-  rw [Homeomorph.apply_symm_apply, OrderedTriangulation.coe_stdSimplex_e_symm_apply]
+  rw [Homeomorph.apply_symm_apply, OrderedTriangulation.coord_apply,
+    OrderedTriangulation.coe_stdSimplex_e_symm_apply]
   ext v
   rw [hF, h0, h1, weights_boundaryCollar_apply (ι := ι), collarWeight_def (ι := ι)]
   simp only [h1, hsum]
