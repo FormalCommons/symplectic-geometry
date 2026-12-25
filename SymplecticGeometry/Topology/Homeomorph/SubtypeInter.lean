@@ -98,7 +98,7 @@ theorem preimageValComm_apply_coe_coe (x : (Subtype.val ⁻¹' t : Set s)) :
 
 /-- The inverse of `Homeomorph.Set.preimageValComm s t` is `Homeomorph.Set.preimageValComm t s`. -/
 @[simp]
-theorem symm_preimageValComm : (preimageValComm s t).symm = preimageValComm t s :=
+theorem preimageValComm_symm : (preimageValComm s t).symm = preimageValComm t s :=
   (rfl)
 
 /-- As a bijection, `Homeomorph.Set.preimageValComm` is Tau Ceti's `Equiv.subtypeSubtypeComm`

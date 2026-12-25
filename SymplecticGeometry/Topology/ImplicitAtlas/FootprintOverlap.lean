@@ -192,7 +192,7 @@ theorem coe_footprintInterIso_hom_apply (I J : Finset A) (x : TopCat.of (𝒜.fo
 theorem footprintInterIso_inv (I J : Finset A) :
     (𝒜.footprintInterIso I J).inv = (𝒜.footprintInterIso J I).hom :=
   congrArg (fun e ↦ ofHom (Homeomorph.toContinuousMap e))
-    (Homeomorph.Set.symm_preimageValComm (𝒜.footprint J) (𝒜.footprint I))
+    (Homeomorph.Set.preimageValComm_symm (𝒜.footprint J) (𝒜.footprint I))
 
 end TauCeti.ImplicitAtlasWithBoundary
 
