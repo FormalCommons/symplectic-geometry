@@ -442,6 +442,13 @@ theorem mem_segmentPieces {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable}
   · rintro ⟨w, hw, hseg, hX, rfl⟩
     exact ⟨_, ⟨t, rfl, w, hw, hseg, hX, rfl⟩, rfl⟩
 
+/-- The pieces of box `j` do not read its transition time: for the data whose box `j` keeps its
+entrance radius and its radius, they are those of `D`. -/
+theorem segmentPieces_updateBox_self (j : ℕ) (T : ℝ) (γ' : (D.B j).unstable → (D.B j).stable)
+    (X : Set ((D.B j).stable × (D.B j).unstable)) (t : ℝ) :
+    (D.updateBox j (D.ρ₀ j) (D.r j) T).segmentPieces j γ' X t = D.segmentPieces j γ' X t := by
+  rw [segmentPieces_def, segmentPieces_def, ρ₀_updateBox_self, r_updateBox_self]
+
 /-- The pieces of a box are monotone in the set of exits. -/
 theorem segmentPieces_mono {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable}
     {X Y : Set ((D.B j).stable × (D.B j).unstable)} (hXY : X ⊆ Y) (t : ℝ) :
