@@ -278,21 +278,21 @@ theorem coe_restrictTopPLHomeomorph : ⇑s.restrictTopPLHomeomorph = Subtype.val
   (rfl)
 
 /-- **Restriction commutes with transport.** Let `f : M ≃ₜ N` be a homeomorphism and let
-`g : A ≃ₜ B` map each point of `A` as `f` does, where `B` is the image of the polyhedron of `P`
+`g : A ≃ₜ C` map each point of `A` as `f` does, where `C` is the image of the polyhedron of `P`
 in the transport `s.map f`. Then transporting the restriction of `s` to `P` along `g` gives the
 restriction of `s.map f` to `P`. -/
-theorem map_restrict {N : Type u} [TopologicalSpace N] (f : M ≃ₜ N) {B : Set N}
-    (hB : B = (s.map f).e '' realizationPolyhedron (s.map f).K P) (g : A ≃ₜ B)
+theorem map_restrict {N : Type u} [TopologicalSpace N] (f : M ≃ₜ N) {C : Set N}
+    (hC : C = (s.map f).e '' realizationPolyhedron (s.map f).K P) (g : A ≃ₜ C)
     (hg : ∀ x, (g x : N) = f x) :
-    (s.restrict P hP A hA).map g = (s.map f).restrict P hP B hB := by
-  have he : ((s.restrict P hP A hA).map g).e = ((s.map f).restrict P hP B hB).e :=
+    (s.restrict P hP A hA).map g = (s.map f).restrict P hP C hC := by
+  have he : ((s.restrict P hP A hA).map g).e = ((s.map f).restrict P hP C hC).e :=
     Homeomorph.ext fun y => Subtype.ext <| by
       rw [map_e, Homeomorph.trans_apply, hg, coe_restrict_e_apply, coe_restrict_e_apply, map_e,
         Homeomorph.trans_apply]
   -- Both sides have the vertices `P.vertices` and the complex `P.toComplexOnVertices` by the
   -- exposed definitions of `map` and `restrict`, so they differ at most in the homeomorphism.
   exact congrArg (fun e => ({ ι := P.vertices, K := P.toComplexOnVertices, e := e } :
-    OrderedTriangulation B)) he
+    OrderedTriangulation C)) he
 
 namespace PLHomeomorph
 

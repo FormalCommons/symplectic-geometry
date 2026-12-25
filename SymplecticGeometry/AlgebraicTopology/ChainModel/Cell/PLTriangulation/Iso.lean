@@ -343,7 +343,8 @@ theorem restrictBoundary_map (f : X ⟶ Y) :
       (T.restrictBoundary T.boundarySubcomplex_le T.boundary_eq_image).map f := by
   -- The boundary subcomplex of `T` is a subcomplex of the transport of `T` with the boundary of
   -- `Y` as polyhedron, since the transport has the complex of `T` and the triangulation of `T`
-  -- followed by `f`. These are so by the exposed definition of `map`, which `exact` unfolds.
+  -- followed by `f`, by the exposed definition of `map`, which unfolds when `hY` is passed to
+  -- `restrictBoundary_eq` below.
   have hY : Y.boundary = (T.triangulation.e.trans f.toPLHomeomorph.toHomeomorph) ''
       AbstractSimplicialComplex.realizationPolyhedron T.triangulation.K T.boundarySubcomplex := by
     rw [← Iso.image_boundary f, T.boundary_eq_image, Set.image_image]
