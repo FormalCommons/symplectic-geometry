@@ -14,11 +14,14 @@ import TauCeti.Topology.ContinuousMap.Glue.ClosedEmbeddings
 # Gluing two ordered triangulations along a common subcomplex
 
 Let `M` be the union of two closed sets `A` and `B`, triangulated by ordered triangulations `s`
-of `A` and `t` of `B`. Suppose that subcomplexes `P ≤ s.K` and `Q ≤ t.K` triangulate `A ∩ B`
-compatibly: an order isomorphism `φ` of their vertices carries the faces of `P` to faces of `Q`,
-the points of `A` that lie in `B` are those on the polyhedron of `P`, and a point of `A ∩ B` has
-the same barycentric coordinates in `s` and in `t` up to `φ`. Suppose also that `P` is full in
-`s.K`: a face of `s.K` whose vertices are vertices of `P` is a face of `P`. These data form a
+of `A` and `t` of `B`. Suppose that a subcomplex `P ≤ s.K` triangulates `A ∩ B`: the points of
+`A` that lie in `B` are those on the polyhedron of `P`. Suppose that a subcomplex `Q ≤ t.K`
+receives it: an order isomorphism `φ` from the vertices of `P` to those of `Q` carries the faces
+of `P` to faces of `Q`, and a point on the polyhedron of `P` has the same barycentric coordinates
+in `s` and in `t` up to `φ`. Nothing asks that `Q` triangulate `A ∩ B` too: its polyhedron may be
+larger, as when `A` is an arc of two edges, `B` an arc of one edge with the same endpoints, `P`
+the two endpoints and `Q` all of `t.K`. Suppose also that `P` is full in `s.K`: a face of `s.K`
+whose vertices are vertices of `P` is a face of `P`. These data form a
 `SymplecticGeometry.OrderedTriangulation.GlueData A B`.
 
 From them we build an ordered triangulation `GlueData.triangulation` of `M`:
@@ -93,9 +96,10 @@ universe u
 variable {M : Type u} [TopologicalSpace M]
 
 /-- **Data for gluing two ordered triangulations along a common subcomplex.** The space `M` is
-the union of closed sets `A` and `B`, triangulated by `s` and `t`. Subcomplexes `P ≤ s.K` and
-`Q ≤ t.K` are identified by an order isomorphism `φ` of their vertices that carries faces of `P`
-to faces of `Q`; the points of `A` that lie in `B` are the images of the polyhedron of `P`; the
+the union of closed sets `A` and `B`, triangulated by `s` and `t`. An order isomorphism `φ` from
+the vertices of a subcomplex `P ≤ s.K` to those of a subcomplex `Q ≤ t.K` carries faces of `P`
+to faces of `Q`; the points of `A` that lie in `B` are the images of the polyhedron of `P`, while
+`Q` need only contain the images of the faces of `P`; the
 point of `|s.K|` with barycentric coordinates `w` on the vertices of `P` and the point of `|t.K|`
 with the coordinates `w` pushed forward along `φ` are the same point of `M`; and `P` is full in
 `s.K`. -/
@@ -139,23 +143,16 @@ theorem le_iff_le_of_inl_eq_inr {a a' : D.s.ι} {b b' : D.t.ι}
   rw [Subtype.coe_le_coe, ← OrderIso.toEquiv_symm, OrderIso.coe_toEquiv, OrderIso.le_iff_le,
     Subtype.mk_le_mk]
 
+/-- There is a linear order on the glued vertices in which the vertices of `s` and of `t` keep
+their orders: `φ` preserves the order, so the two orders agree on the vertices that come from
+both. -/
+theorem exists_linearOrder :
+    ∃ o : LinearOrder (GlueVertex D.s.ι D.Q),
+      @StrictMono _ _ _ o.toPreorder inl ∧ @StrictMono _ _ _ o.toPreorder (inr D.φ.toEquiv) :=
+  exists_linearOrder_strictMono_of_le_iff_le inl_injective (inr_injective D.φ.toEquiv)
+    fun _ _ _ _ ↦ D.le_iff_le_of_inl_eq_inr
+
 /-! ### The glued homeomorphism -/
-
-/-- The inclusion of `A` into `M`, read through `s`, is a closed embedding. -/
-theorem isClosedEmbedding_coe_s_e : IsClosedEmbedding (fun x ↦ (D.s.e x : M)) :=
-  D.isClosed_left.isClosedEmbedding_subtypeVal.comp D.s.e.isClosedEmbedding
-
-/-- The inclusion of `B` into `M`, read through `t`, is a closed embedding. -/
-theorem isClosedEmbedding_coe_t_e : IsClosedEmbedding (fun y ↦ (D.t.e y : M)) :=
-  D.isClosed_right.isClosedEmbedding_subtypeVal.comp D.t.e.isClosedEmbedding
-
-/-- The inclusion of `A` into `M`, read through `s`, has range `A`. -/
-theorem range_coe_s_e : range (fun x ↦ (D.s.e x : M)) = A := by
-  rw [range_comp' Subtype.val, Homeomorph.range_coe, image_univ, Subtype.range_coe]
-
-/-- The inclusion of `B` into `M`, read through `t`, has range `B`. -/
-theorem range_coe_t_e : range (fun y ↦ (D.t.e y : M)) = B := by
-  rw [range_comp' Subtype.val, Homeomorph.range_coe, image_univ, Subtype.range_coe]
 
 /-- A point of `|s.K|` and a point of `|t.K|` that `s.e` and `t.e` send to the same point of `M`
 go to the same point of the realization of the glued complex. -/
@@ -188,8 +185,9 @@ theorem realizationGlueInl_eq_realizationGlueInr_iff (x : Realization D.s.K)
     (realizationGlueInl D.s.K D.t.K D.φ.toEquiv x : Realization (glue D.s.K D.t.K D.φ.toEquiv)) =
         realizationGlueInr D.s.K D.t.K D.φ.toEquiv y ↔ (D.s.e x : M) = D.t.e y :=
   ⟨fun h ↦ apply_eq_apply_of_realizationGlueInl_eq_realizationGlueInr D.P_le D.Q_le D.map_φ_le
-      D.full ⟨fun x ↦ (D.s.e x : M), D.isClosedEmbedding_coe_s_e.continuous⟩
-      ⟨fun y ↦ (D.t.e y : M), D.isClosedEmbedding_coe_t_e.continuous⟩ D.e_eq_e h,
+      D.full ⟨fun x ↦ (D.s.e x : M), (D.s.isClosedEmbedding_coe_e D.isClosed_left).continuous⟩
+      ⟨fun y ↦ (D.t.e y : M), (D.t.isClosedEmbedding_coe_e D.isClosed_right).continuous⟩
+      D.e_eq_e h,
     D.realizationGlueInl_eq_realizationGlueInr_of_e_eq⟩
 
 /-- The homeomorphism from the realization of the glued complex onto `M` that is `s.e` on the
@@ -197,8 +195,9 @@ piece of `s.K` and `t.e` on the piece of `t.K`. -/
 def realizationHomeomorph : Realization (glue D.s.K D.t.K D.φ.toEquiv) ≃ₜ M :=
   Homeomorph.ofIsClosedEmbeddings (isClosedEmbedding_realizationGlueInl _ _ _)
     (isClosedEmbedding_realizationGlueInr _ _ _)
-    (range_realizationGlueInl_union_range_realizationGlueInr _ _ _) D.isClosedEmbedding_coe_s_e
-    D.isClosedEmbedding_coe_t_e (by rw [D.range_coe_s_e, D.range_coe_t_e, D.union_eq_univ])
+    (range_realizationGlueInl_union_range_realizationGlueInr _ _ _)
+    (D.s.isClosedEmbedding_coe_e D.isClosed_left) (D.t.isClosedEmbedding_coe_e D.isClosed_right)
+    (by rw [D.s.range_coe_e, D.t.range_coe_e, D.union_eq_univ])
     D.realizationGlueInl_eq_realizationGlueInr_iff
 
 /-- The glued homeomorphism is `s.e` on the piece of `s.K`. -/
@@ -227,8 +226,7 @@ triangulation agree by definition. -/
 def triangulation : OrderedTriangulation M where
   ι := GlueVertex D.s.ι D.Q
   linearOrder :=
-    let o := (exists_linearOrder_strictMono_of_le_iff_le inl_injective
-      (inr_injective D.φ.toEquiv) fun _ _ _ _ ↦ D.le_iff_le_of_inl_eq_inr).choose
+    let o := D.exists_linearOrder.choose
     { o with
       toDecidableEq := inferInstanceAs (DecidableEq (GlueVertex D.s.ι D.Q))
       compare_eq_compareOfLessAndEq := fun a b ↦ by
@@ -239,13 +237,11 @@ def triangulation : OrderedTriangulation M where
 /-- The vertices of `s` enter the glued triangulation in their order. -/
 theorem strictMono_inl :
     StrictMono (β := D.triangulation.ι) (inl : D.s.ι → GlueVertex D.s.ι D.Q) :=
-  (exists_linearOrder_strictMono_of_le_iff_le inl_injective
-    (inr_injective D.φ.toEquiv) fun _ _ _ _ ↦ D.le_iff_le_of_inl_eq_inr).choose_spec.1
+  D.exists_linearOrder.choose_spec.1
 
 /-- The vertices of `t` enter the glued triangulation in their order. -/
 theorem strictMono_inr : StrictMono (β := D.triangulation.ι) (inr D.φ.toEquiv) :=
-  (exists_linearOrder_strictMono_of_le_iff_le inl_injective
-    (inr_injective D.φ.toEquiv) fun _ _ _ _ ↦ D.le_iff_le_of_inl_eq_inr).choose_spec.2
+  D.exists_linearOrder.choose_spec.2
 
 /-- The faces of the glued triangulation are the images of the faces of `s.K` under `inl` and of
 the faces of `t.K` under `inr φ`. -/
@@ -254,6 +250,11 @@ theorem mem_triangulation_K_iff {σ : Finset (GlueVertex D.s.ι D.Q)} :
       (∃ τ ∈ D.s.K, τ.image inl = σ) ∨
         ∃ τ ∈ D.t.K, τ.image (inr D.φ.toEquiv) = σ :=
   mem_glue_iff _ _ _
+
+/-- The complex of the glued triangulation is the abstract complex glued from `s.K` and `t.K`
+along `φ`. -/
+theorem triangulation_K : D.triangulation.K = glue D.s.K D.t.K D.φ.toEquiv :=
+  (rfl)
 
 /-- The homeomorphism of the glued triangulation is that of the realization of the glued
 complex onto `M`. -/
@@ -278,7 +279,7 @@ theorem triangulation_e_realizationGlueInr (y : Realization D.t.K) :
 pushed forward along `inl`. -/
 theorem triangulation_e_symm_coe_left_val (x : A) :
     (D.triangulation.e.symm x).val = Finsupp.mapDomain inl (D.s.e.symm x).val := by
-  have : D.triangulation.e.symm x = 
+  have : D.triangulation.e.symm x =
       (realizationGlueInl D.s.K D.t.K D.φ.toEquiv (D.s.e.symm x) :
         Realization (glue D.s.K D.t.K D.φ.toEquiv)) :=
     D.triangulation.e.symm_apply_eq.mpr <| by
@@ -289,7 +290,7 @@ theorem triangulation_e_symm_coe_left_val (x : A) :
 pushed forward along `inr φ`. -/
 theorem triangulation_e_symm_coe_right_val (y : B) :
     (D.triangulation.e.symm y).val = Finsupp.mapDomain (inr D.φ.toEquiv) (D.t.e.symm y).val := by
-  have : D.triangulation.e.symm y = 
+  have : D.triangulation.e.symm y =
       (realizationGlueInr D.s.K D.t.K D.φ.toEquiv (D.t.e.symm y) :
         Realization (glue D.s.K D.t.K D.φ.toEquiv)) :=
     D.triangulation.e.symm_apply_eq.mpr <| by
@@ -322,15 +323,15 @@ theorem eq_image_e_realizationPolyhedron_left :
     A = D.triangulation.e '' realizationPolyhedron D.triangulation.K D.leftSubcomplex := by
   have : realizationPolyhedron D.triangulation.K D.leftSubcomplex =
       range (fun x ↦ (realizationGlueInl D.s.K D.t.K D.φ.toEquiv x :
-        Realization (glue D.s.K D.t.K D.φ.toEquiv))) := by
-    rw [range_comp' Subtype.val, Homeomorph.range_coe, image_univ, Subtype.range_coe]
-    -- The two polyhedra differ only in the type in which the image complex is stated.
-    rfl
+        Realization (glue D.s.K D.t.K D.φ.toEquiv))) :=
+    -- The two polyhedra differ only in the type, `triangulation.ι` or `GlueVertex s.ι Q`, in
+    -- which the image complex is stated.
+    (range_realizationGlueInl _ _ _).symm
   rw [this]
   ext m
   constructor
   · intro hm
-    obtain ⟨x, hx⟩ : m ∈ range (fun x ↦ (D.s.e x : M)) := D.range_coe_s_e.symm ▸ hm
+    obtain ⟨x, hx⟩ : m ∈ range (fun x ↦ (D.s.e x : M)) := D.s.range_coe_e.symm ▸ hm
     exact ⟨_, ⟨x, rfl⟩, (D.triangulation_e_realizationGlueInl x).trans hx⟩
   · rintro ⟨_, ⟨x, rfl⟩, rfl⟩
     rw [D.triangulation_e_realizationGlueInl]
@@ -342,15 +343,15 @@ theorem eq_image_e_realizationPolyhedron_right :
     B = D.triangulation.e '' realizationPolyhedron D.triangulation.K D.rightSubcomplex := by
   have : realizationPolyhedron D.triangulation.K D.rightSubcomplex =
       range (fun y ↦ (realizationGlueInr D.s.K D.t.K D.φ.toEquiv y :
-        Realization (glue D.s.K D.t.K D.φ.toEquiv))) := by
-    rw [range_comp' Subtype.val, Homeomorph.range_coe, image_univ, Subtype.range_coe]
-    -- The two polyhedra differ only in the type in which the image complex is stated.
-    rfl
+        Realization (glue D.s.K D.t.K D.φ.toEquiv))) :=
+    -- The two polyhedra differ only in the type, `triangulation.ι` or `GlueVertex s.ι Q`, in
+    -- which the image complex is stated.
+    (range_realizationGlueInr _ _ _).symm
   rw [this]
   ext m
   constructor
   · intro hm
-    obtain ⟨y, hy⟩ : m ∈ range (fun y ↦ (D.t.e y : M)) := D.range_coe_t_e.symm ▸ hm
+    obtain ⟨y, hy⟩ : m ∈ range (fun y ↦ (D.t.e y : M)) := D.t.range_coe_e.symm ▸ hm
     exact ⟨_, ⟨y, rfl⟩, (D.triangulation_e_realizationGlueInr y).trans hy⟩
   · rintro ⟨_, ⟨y, rfl⟩, rfl⟩
     rw [D.triangulation_e_realizationGlueInr]
