@@ -1822,7 +1822,7 @@ charts of `Floer.TendstoLoopC1` (`Limit/LoopC1Dist.lean`).
 **Files.**
 
 - `SymplecticGeometry/Geometry/Symplectic/Darboux/Loop.lean`:
-  `TauCeti.SmoothTwoForm.IsClosed.exists_periodic_isSymplecticMapOn_mfderiv_eq`.
+  `TauCeti.SmoothForm.IsClosed.exists_periodic_isSymplecticMapOn_mfderiv_eq`.
   For `ω` closed on a boundaryless, Hausdorff, σ-compact `M`,
   `ω₀ : TauCeti.SymplecticForm F` on a finite-dimensional real normed space
   `F`, a smooth

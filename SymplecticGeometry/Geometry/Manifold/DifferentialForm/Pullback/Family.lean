@@ -107,20 +107,10 @@ theorem contDiffOn_mpullback_prodMk (η : SmoothForm I M G k) {κ : P × V → M
   let L := ContinuousAlternatingMap.compContinuousLinearMapCLM (ι := Fin k) (F := G)
     (ContinuousLinearMap.inr ℝ P V)
   refine (L.contDiff.comp_contDiffOn (contDiffOn_mpullback η hU hκ)).congr fun ⟨p, y⟩ hq ↦ ?_
-  -- the derivative of `κ (p, ·)` at `y` is that of `κ` at `(p, y)` on the second factor
-  have hm : mfderiv 𝓘(ℝ, V) I (fun y ↦ κ (p, y)) y =
-      (mfderiv 𝓘(ℝ, P × V) I κ (p, y)).comp (ContinuousLinearMap.inr ℝ P V) :=
-    (((hκ _ hq).contMDiffAt (hU.mem_nhds hq)).mdifferentiableAt (by simp)).hasMFDerivAt.comp y
-      (hasFDerivAt_prodMk_right p y).hasMFDerivAt |>.mfderiv
-  ext v
-  refine (TauCeti.mpullback_apply (I := 𝓘(ℝ, V)) (I' := I) (fun y ↦ κ (p, y)) η.val y v).trans
-    (Eq.trans ?_ (TauCeti.mpullback_apply (I := 𝓘(ℝ, P × V)) (I' := I) (F := G) κ η.val (p, y)
-      _).symm)
-  simp only [hm]
-  -- both sides apply the same derivative to `v`, once through `comp` and once through `∘`, in
-  -- tangent spaces that are `V` and `P × V` by definition; `ContinuousLinearMap.comp_apply`
-  -- does not fire across these identifications
-  rfl
+  exact (TauCeti.mpullback_comp_apply_of_hasFDerivAt (F := G) (u := κ)
+    (hasFDerivAt_prodMk_right p y)
+    (((hκ _ hq).contMDiffAt (hU.mem_nhds hq)).mdifferentiableAt (by simp)) η.val).trans
+    (ContinuousAlternatingMap.compContinuousLinearMapCLM_apply _ _).symm
 
 end ModelSpace
 

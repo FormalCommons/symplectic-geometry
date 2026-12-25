@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Manifold.LoopChart
 import SymplecticGeometry.Geometry.Symplectic.Darboux.PeriodicMoser
 import TauCeti.Geometry.Manifold.ContMDiff.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Family
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ModelSpace
 import TauCeti.Topology.IsLocalHomeomorph.Basic
 
@@ -21,7 +22,7 @@ Let `θ` be a closed two-form on a σ-compact Hausdorff boundaryless manifold `M
 smooth loop of period `1`, which need not be embedded, and `Φ t : F → T_{γ t} M` a smooth loop of
 linear isomorphisms of period `1`, where `F` is a real vector space of finite dimension with a
 symplectic form `ω₀`, and `Φ t` carries `ω₀` to `θ` at `γ t`. Then
-`TauCeti.SmoothTwoForm.IsClosed.exists_periodic_isSymplecticMapOn_mfderiv_eq` gives a radius
+`TauCeti.SmoothForm.IsClosed.exists_periodic_isSymplecticMapOn_mfderiv_eq` gives a radius
 `ρ > 0` and a map `κ : ℝ × F → M`, smooth on `ℝ × B(0, ρ)` and of period `1` in `t`, such that
 each `κ t = κ (t, ·)` sends `0` to `γ t` with derivative `Φ t` there, is injective with open image
 on `B(0, ρ)`, and pulls `θ` back to `ω₀` there.
@@ -38,7 +39,7 @@ with `χ_t^* σ_t = ω₀` on a common ball, and `κ t = κ⁰ t ∘ χ_t`.
 
 ## Main results
 
-* `TauCeti.SmoothTwoForm.IsClosed.exists_periodic_isSymplecticMapOn_mfderiv_eq`: a smooth
+* `TauCeti.SmoothForm.IsClosed.exists_periodic_isSymplecticMapOn_mfderiv_eq`: a smooth
   periodic family of Darboux charts along a loop with a prescribed derivative at the loop.
 
 ## References
@@ -52,7 +53,7 @@ public section
 open Set Function Metric SymplecticGeometry
 open scoped Manifold ContDiff Topology
 
-namespace TauCeti.SmoothTwoForm.IsClosed
+namespace TauCeti.SmoothForm.IsClosed
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
@@ -114,30 +115,15 @@ theorem exists_periodic_isSymplecticMapOn_mfderiv_eq {θ : SmoothTwoForm I M} (h
       (v 0) (v 1)).trans ?_
     rw [hκd t, ← hκγ t]
     exact (SmoothBundleForm.eval₂_apply θ _ _ _).symm
-  have hnd : (MultilinearMap.toBilinMap ω₀a.toMultilinearMap).Nondegenerate := by
-    have h : MultilinearMap.toBilinMap ω₀a.toMultilinearMap = ω₀.toBilinForm :=
-      LinearMap.ext₂ fun v w ↦ by
-        rw [MultilinearMap.toBilinMap_apply]
-        exact hω₀a v w
-    rw [h]
-    exact ω₀.nondegenerate
+  have hnd : (MultilinearMap.toBilinMap ω₀a.toMultilinearMap).Nondegenerate :=
+    SmoothForm.bilinFormAt_def ω₀.constSmooth 0 ▸
+      ω₀.isNondegenerate_constSmooth.nondegenerate_bilinFormAt 0
   obtain ⟨χ, hχs, hχp, hχ0, hχd, ρ, hρ, hχρ⟩ :=
     exists_periodic_diffeomorph_compContinuousLinearMap_fderiv_eq_of_extDeriv_eq_zero
       hr hσp hσ hdσ hσ0 hnd
-  -- the chain rule for `κ t = κ⁰ t ∘ χ_t` on the small ball
-  have hchain : ∀ t, ∀ y ∈ ball (0 : F) ρ,
-      mfderiv 𝓘(ℝ, F) I (fun y ↦ κ₀ (t, χ t y)) y =
-        (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ₀ (t, y)) (χ t y)).comp (fderiv ℝ (χ t) y) := by
-    intro t y hy
-    have hχy : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, F) (χ t) y :=
-      (χ t).contMDiff.mdifferentiableAt (by simp)
-    have h := mfderiv_comp (I' := 𝓘(ℝ, F)) y
-      ((hκt t _ ((hχρ t).1 hy)).mdifferentiableAt (by simp)) hχy
-    rw [mfderiv_eq_fderiv] at h
-    exact h
   refine ⟨ρ, hρ, fun q ↦ κ₀ (q.1, χ q.1 q.2), ?_, fun t y ↦ ?_, fun t ↦ ?_, fun t ↦ ?_,
     fun t y₁ hy₁ y₂ hy₂ h ↦ (χ t).injective (hκinj t ((hχρ t).1 hy₁) ((hχρ t).1 hy₂) h),
-    fun t ↦ ?_, fun t ↦ isSymplecticMapOn_iff.2 fun y hy v w ↦ ?_⟩
+    fun t ↦ ?_, fun t ↦ SmoothTwoForm.isSymplecticMapOn_iff.2 fun y hy v w ↦ ?_⟩
   · have h : ContMDiff (𝓘(ℝ).prod 𝓘(ℝ, F)) (𝓘(ℝ).prod 𝓘(ℝ, F)) ∞
         (fun q : ℝ × F ↦ (q.1, χ q.1 q.2)) :=
       contMDiff_fst.prodMk (contMDiff_prod_modelWithCornersSelf_iff.2 hχs.contMDiff)
@@ -153,19 +139,16 @@ theorem exists_periodic_isSymplecticMapOn_mfderiv_eq {θ : SmoothTwoForm I M} (h
   · have hopen : IsOpen (χ t '' ball 0 ρ) := (χ t).toHomeomorph.isOpenMap _ isOpen_ball
     rw [← image_image (fun y ↦ κ₀ (t, y)) (χ t)]
     exact ((hκloc t).isLocalHomeomorphOn.mono (image_subset_iff.2 (hχρ t).1)).isOpen_image hopen
-  · refine Eq.trans ?_ (ω₀.constSmooth_apply y v w).symm
-    refine Eq.trans ?_ ((congrArg (fun α ↦ α ![v, w]) ((hχρ t).2 y hy)).trans (hω₀a v w))
-    rw [hchain t y hy]
-    refine (SmoothBundleForm.eval₂_apply θ _ _ _).trans (Eq.trans ?_
-      (ContinuousAlternatingMap.compContinuousLinearMap_apply _ _ _).symm)
-    refine Eq.trans ?_ (TauCeti.mpullback_apply (I := 𝓘(ℝ, F)) (I' := I) (fun y ↦ κ₀ (t, y))
-      θ.val (χ t y) _).symm
-    congr 1
-    ext i
-    -- both sides apply the composite derivative to `v` and `w`; `ContinuousLinearMap.comp_apply`
-    -- does not fire, since the composite lands in a tangent space of `M`
-    fin_cases i <;> rfl
+  · have hg : HasFDerivAt (χ t) (fderiv ℝ (χ t) y) y :=
+      ((contMDiff_iff_contDiff.1 (χ t).contMDiff).differentiable (by simp) y).hasFDerivAt
+    -- the pullback of `θ` along `κ t = κ⁰ t ∘ χ_t` at `y` is `ω₀a`
+    have h := congrArg (fun α ↦ α ![v, w])
+      ((TauCeti.mpullback_comp_apply_of_hasFDerivAt (u := fun y ↦ κ₀ (t, y)) hg
+        ((hκt t _ ((hχρ t).1 hy)).mdifferentiableAt (by simp)) θ.val).trans ((hχρ t).2 y hy))
+    rw [TauCeti.mpullback_apply_pair] at h
+    exact (SmoothBundleForm.eval₂_apply θ _ _ _).trans
+      (h.trans ((hω₀a v w).trans (ω₀.constSmooth_apply y v w).symm))
 
-end TauCeti.SmoothTwoForm.IsClosed
+end TauCeti.SmoothForm.IsClosed
 
 end
