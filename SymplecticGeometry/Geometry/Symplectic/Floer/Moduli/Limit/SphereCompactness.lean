@@ -13,12 +13,10 @@ public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Surface
 public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
-import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Parametric
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Basic
-import TauCeti.Analysis.Complex.EquivRealProd
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 import TauCeti.MeasureTheory.Integral.EnergyConcentration
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
@@ -48,13 +46,14 @@ are at most `E₀`.
 ## Proof
 
 Over a parametrization `φ` of the simplex, `C²` on an open set and onto the simplex from a compact
-set, with parameters `p_ν` such that `φ p_ν = b_ν`, converging along a subsequence
-(`SymplecticGeometry.exists_isCompact_forall_exists_tendsto_subseq_orderPolytope`), each reading
-of `w_ν` solves the unperturbed Floer equation for the data `p ↦ σ.J (φ p)` at `p_ν`
+set `C` (`SymplecticGeometry.exists_isCompact_forall_exists_tendsto_subseq_orderPolytope`), with
+parameters `p_ν` such that `φ p_ν = b_ν`, converging along a subsequence, each reading of `w_ν`
+solves the unperturbed Floer equation for the data `p ↦ σ.J (φ p)` at `p_ν`
 (`TauCeti.SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_forall_eq`
-and its analogue for the chart at `∞`). These data are uniform
-(`Floer.JHSimplex.exists_isUniformFloerData_J_comp_closedBall`), so the parametric
-compactness theorem
+and its analogue for the chart at `∞`). These data are uniform over `C × closedBall 0 2`, with
+`C` and `φ` fixed before the spheres
+(`Floer.JHSimplex.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall`),
+so the parametric compactness theorem
 `exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_subseq_off_finset_parametric`, in
 the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`, applies to both readings, along one
 subsequence, with one threshold. The radius `r` avoids the finitely many radii of the bubbling
@@ -245,10 +244,8 @@ theorem exists_pos_forall_tendsto_onePoint_subseq_off_finset (σ : JHSimplex ω 
           ∑ z ∈ Z' with z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹, m' z) ≤ E₀ := by
   classical
   -- The parametrization of the simplex and the threshold of the parametric theorem.
-  obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ :=
-    exists_isCompact_forall_exists_tendsto_subseq_orderPolytope n
-  obtain ⟨c, B, hF⟩ :=
-    σ.exists_isUniformFloerData_J_comp_closedBall hU hCU (hφ.of_le (by norm_cast)) he 2
+  obtain ⟨C, φ, c, B, _, hC, hφC, hF, hD2D⟩ :=
+    σ.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall he 2
   open SmoothTwoForm.IsNondegenerate in
   obtain ⟨δ, hδ, hpar⟩ := (
   exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_subseq_off_finset_parametric
@@ -258,8 +255,6 @@ theorem exists_pos_forall_tendsto_onePoint_subseq_off_finset (σ : JHSimplex ω 
   refine ⟨δ, hδ, fun b w E₀ hw hhol hE ↦ ?_⟩
   set D : ℝ → Set (ℝ × ℝ) := fun s ↦ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) s
   have hDo (s : ℝ) : IsOpen (D s) := isOpen_ball.preimage equivRealProdCLM.symm.continuous
-  have hD2D : D 2 ⊆ closedBall 0 2 := fun _ hy ↦
-    setOf_norm_equivRealProdCLM_symm_le_subset_closedBall 2 (mem_ball_zero_iff.1 hy).le
   -- The two readings of the spheres.
   set u : ℕ → ℝ × ℝ → M := fun k y ↦ w k (equivRealProdCLM.symm y) with hu_def
   set u' : ℕ → ℝ × ℝ → M := fun k y ↦ w k (invChart.symm (equivRealProdCLM.symm y))
