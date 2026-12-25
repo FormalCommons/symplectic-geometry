@@ -263,6 +263,43 @@ theorem flagPoint_rev_parentDart_of_parent_eq_some {v u : {v // v ∉ range D.cy
   rw [SerreGraph.src_rev, SerreGraph.tgt_rev, src_parentDart, parent_eq_some_iff.1 h] at h'
   exact h'.symm
 
+/-! ### Distinct components are attached at distinct points -/
+
+/-- Two components that are not cylinders, whose branches toward their attached cylinders end at
+the same component, at the same point of it, are equal. -/
+theorem eq_of_tgt_parentDart_eq_of_flagPoint_rev_eq {v₁ v₂ : {v // v ∉ range D.cylinders}}
+    (ht : (serreGraph D.data).tgt (D.parentDart v₁) = (serreGraph D.data).tgt (D.parentDart v₂))
+    (hf : (flagPoint D.data ((serreGraph D.data).rev (D.parentDart v₁))).2 =
+      (flagPoint D.data ((serreGraph D.data).rev (D.parentDart v₂))).2) :
+    v₁ = v₂ := by
+  have h := flagPoint_injective D.data <| Sigma.ext ((serreGraph_src _).symm.trans <|
+    (SerreGraph.src_rev _ _).trans <| ht.trans <| (SerreGraph.src_rev _ _).symm.trans <|
+      serreGraph_src _) (heq_of_eq hf)
+  have := congrArg (serreGraph D.data).src ((serreGraph D.data).rev_injective h)
+  rw [src_parentDart, src_parentDart] at this
+  exact Subtype.ext this
+
+/-- **Distinct children are attached at distinct points.** Two children of one component `u`, at
+the same point of `u`, are equal. -/
+theorem eq_of_flagPointToward_eq_of_parent_eq_some {v₁ v₂ u : {v // v ∉ range D.cylinders}}
+    (h₁ : D.parent v₁ = some u) (h₂ : D.parent v₂ = some u)
+    (h : D.flagPointToward u.val v₁.val = D.flagPointToward u.val v₂.val) : v₁ = v₂ :=
+  eq_of_tgt_parentDart_eq_of_flagPoint_rev_eq
+    ((parent_eq_some_iff.1 h₁).trans (parent_eq_some_iff.1 h₂).symm)
+    (by rw [flagPoint_rev_parentDart_of_parent_eq_some h₁,
+      flagPoint_rev_parentDart_of_parent_eq_some h₂, h])
+
+/-- **Distinct roots are attached at distinct points.** Two components without parent, attached
+to the cylinder of the same index at the same point, are equal. -/
+theorem eq_of_attachmentPoint_eq_of_parent_eq_none {v₁ v₂ : {v // v ∉ range D.cylinders}}
+    (h₁ : D.parent v₁ = none) (h₂ : D.parent v₂ = none)
+    (hi : D.attachedIndex v₁ = D.attachedIndex v₂)
+    (h : D.attachmentPoint v₁ = D.attachmentPoint v₂) : v₁ = v₂ := by
+  refine eq_of_tgt_parentDart_eq_of_flagPoint_rev_eq ?_ ?_
+  · rw [parent_eq_none_iff.1 h₁, parent_eq_none_iff.1 h₂, ← cylinders_attachedIndex,
+      ← cylinders_attachedIndex, hi]
+  · rw [← attachmentPoint_of_parent_eq_none h₁, ← attachmentPoint_of_parent_eq_none h₂, h]
+
 /-! ### The parent map has no cycles -/
 
 /-- **The parent is one step closer to the cylinder.** The distance in the dual tree from the
