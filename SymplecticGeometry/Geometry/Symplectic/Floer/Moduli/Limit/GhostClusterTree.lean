@@ -590,16 +590,15 @@ Let `κ` be a finite type and, for each `k : κ`, let `z k a ν`, for `a` in a f
 at least two elements, be points of the plane, pairwise distinct for each `ν`, that all tend to
 `q k`. Then along one subsequence `φ` there are, for every `k`, a rooted tree of bubble levels
 `P` pinned at `q k`, an embedding `e` of `α k` into its levels, and centres `c` and scales `ε` of
-its levels that form a tree of rescaled differences of `z k`.
-
-The trees are found by `SymplecticGeometry.Floer.exists_strictMono_bubbleLevelTree_of_tendsto`
-along nested subsequences, which `TauCeti.extraction_forall_mem_finset` turns into one. -/
+its levels that form a tree of rescaled differences of `z k`. -/
 theorem exists_strictMono_forall_bubbleLevelTree_of_tendsto {κ : Type*} [Finite κ]
     {α : κ → Type} [∀ k, Finite (α k)] [∀ k, Nontrivial (α k)] {z : (k : κ) → α k → ℕ → ℝ × ℝ}
     (hz : ∀ k ν, Injective (z k · ν)) {q : κ → ℝ × ℝ}
     (hq : ∀ k a, Tendsto (z k a) atTop (𝓝 (q k))) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ k, ∃ (P : BubbleLevelTree (q k)) (e : α k ↪ P.ι)
       (c : P.ι → ℕ → ℝ × ℝ) (ε : P.ι → ℕ → ℝ), P.IsRescalingTree (z k) (q k) φ e c ε := by
+  -- Find each tree with `exists_strictMono_bubbleLevelTree_of_tendsto` along nested
+  -- subsequences, and pass to one subsequence with `extraction_forall_mem_finset`.
   have := Fintype.ofFinite κ
   obtain ⟨φ, hφ, hP⟩ := extraction_forall_mem_finset (s := Finset.univ)
     (P := fun k φ ↦ ∃ (P : BubbleLevelTree (q k)) (e : α k ↪ P.ι) (c : P.ι → ℕ → ℝ × ℝ)

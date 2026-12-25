@@ -19,8 +19,7 @@ coordinates of the level above `n a`, the centre `p (n a) ν` of the level `n a`
 
 `SymplecticGeometry.Floer.BubbleLevelTree.exists_strictMono_isRescalingTree_spliceAllNeckTrees`
 finds one subsequence along which every neck `j` in the range of `n` has a tree `R j` of rescaled
-differences of these points
-(`SymplecticGeometry.Floer.exists_strictMono_bubbleLevelTree_option_of_tendsto`), and shows that
+differences of these points, and shows that
 the tree `T.spliceAllNeckTrees n _ _ S` built from them (`AllNeckTrees.lean`) has attached
 spheres, stable inserted levels, and the sum of energies of `T` and of the trees `S a`. It is the
 one-neck theorem
