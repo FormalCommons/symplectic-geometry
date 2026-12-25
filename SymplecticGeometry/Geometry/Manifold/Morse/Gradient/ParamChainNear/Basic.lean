@@ -46,7 +46,7 @@ broken trajectories by the continuity of the points on levels and of transit tim
 fact that nearby broken trajectories break only at critical points of `u₀`
 (`Morse/Gradient/BrokenTrajectory/Level.lean`); in a box, the only such critical point between
 the levels of the entrance and exit points is that of the box
-(`BoxChainData.IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq`, in
+(`BoxChainData.IsGluingTower.eq_c_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq`, in
 `Morse/Gradient/ParamChainLevelPoints.lean`).
 No hypothesis is made on where the values of the critical points of `f` through which `u₀` does
 not pass lie relative to the levels of the boxes.
@@ -186,7 +186,7 @@ theorem IsGluingTower.eventually_brokenTrajectoryTransitTime_entrance_exit_eq_to
       (Or.inr (Or.inr (Or.inr ⟨j, by omega, rfl⟩))) ⟨ho.trans hc.1.le, hc.2.le.trans he⟩)
     (hb.c_mem_criticalPoints j (by omega)) ⟨ho.trans (hc.1.trans hc.2).le, he⟩
     ⟨ho, (hc.1.trans hc.2).le.trans he⟩ hc fun _ hq'c hq' hfq' ↦ congrArg f
-      (IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq hb j hq'c hq' hfq')
+      (IsGluingTower.eq_c_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq hb j hq'c hq' hfq')
 
 /-- **Near the broken chain, a broken trajectory through the critical point of a box runs into it
 from the level of the entrance point.** Under the hypotheses of
@@ -209,7 +209,7 @@ theorem IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_mem_stableS
     hb.mem_brokenTrajectorySpace
     (hb.c_mem_criticalPoints j (by omega)) ⟨hb.le_entrance j, he⟩ hce
     fun q' hq'c hq' hfq' ↦ hfq'.1.ne' (congrArg f
-      (IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq hb j hq'c hq'
+      (IsGluingTower.eq_c_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq hb j hq'c hq'
         ⟨(hb.exit_le_c j).trans hfq'.1.le, hfq'.2⟩))
 
 /-- **Near the broken chain, a broken trajectory through the critical point of a box runs out of it
@@ -233,7 +233,7 @@ theorem IsGluingTower.eventually_brokenTrajectoryLevelPoint_exit_mem_unstableSet
     hb.mem_brokenTrajectorySpace
     (hb.c_mem_criticalPoints j (by omega)) ⟨ho, hoc.le.trans (hb.c_le j)⟩ hoc
     fun q' hq'c hq' hfq' ↦ hfq'.2.ne (congrArg f
-      (IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq hb j hq'c hq'
+      (IsGluingTower.eq_c_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq hb j hq'c hq'
         ⟨hfq'.1, hfq'.2.le.trans (hb.c_le_entrance j)⟩))
 
 /-- **Near the broken chain, the transit time along its orbits is finite.** Under the hypotheses
