@@ -30,7 +30,7 @@ from the pullback along `f` of the structure of `j_* F` to the pushforward along
 pullback of `e` along `f'`. The proof checks this on the images of sections under the unit of the
 pullback adjunction (`EquivariantStructure.IsHom.of_pullbackPushforwardUnit_app`), where the base
 change morphism is the unit along `f'` followed by a restriction
-(`TopCat.Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app'`).
+(`TopCat.Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app`).
 For a subset `Z` of `Y` that each `ρ g` maps into itself, the square of the inclusions
 `i : Z → Y`, `i₁ : j ⁻¹' Z → Y₁` with `j` and its restriction `j_Z : j ⁻¹' Z → Z` gives the case
 of the restriction to `Z` of the structure of `j_* F` and the pushforward along `j_Z` of the
@@ -48,7 +48,8 @@ restriction of `e`.
   equivariant morphism is equivariant.
 * `SymplecticGeometry.EquivariantStructure.invariantPushforwardCompIso`: for a `G`-invariant map
   `p : Y ⟶ X`, the invariant sections of `(j ≫ p)_* F` for `e` are those of `p_* j_* F` for the
-  pushforward structure.
+  pushforward structure, naturally in equivariant morphisms
+  (`EquivariantStructure.invariantPushforwardMap_comp_invariantPushforwardCompIso_hom`).
 * `SymplecticGeometry.EquivariantStructure.invariantPushforwardPushforwardIsoOfComm`: for
   `G`-invariant maps `p₁ : Y₁ ⟶ X₁` and `p : Y ⟶ X` and a map `i : X₁ ⟶ X` with
   `p₁ ≫ i = j ≫ p`, the isomorphism `i_* (p₁_* F)^G ≅ (p_* j_* F)^G`, with its value on sections
@@ -250,6 +251,7 @@ noncomputable def invariantPushforwardCompIso (hj : ∀ g y, j (σ g y) = ρ g (
 /-- The isomorphism `invariantPushforwardCompIso`, followed by the inclusion of the invariant
 sections into `p_* j_* F`, is the inclusion into `(j ≫ p)_* F` followed by the identification
 `TopCat.Sheaf.pushforwardComp`. -/
+@[reassoc]
 theorem invariantPushforwardCompIso_hom_comp_invariantPushforwardι
     (hj : ∀ g y, j (σ g y) = ρ g (j y)) (hp : ∀ g y, p (ρ g y) = p y) :
     (e.invariantPushforwardCompIso j p hj hp).hom ≫
@@ -281,6 +283,31 @@ theorem coe_invariantPushforwardObjEquiv_invariantPushforwardCompIso_hom_app_app
     Sheaf.pushforwardComp_hom_app_hom_app_comp_pushforwardObjObjIso_hom] at key
   rw [coe_invariantPushforwardObjEquiv_apply, coe_invariantPushforwardObjEquiv_apply]
   simpa only [ConcreteCategory.comp_apply] using ConcreteCategory.congr_hom key s
+
+section Naturality
+
+variable {F₁ F₂ : Y₁.Sheaf (ModuleCat.{u} k)} {e₁ : EquivariantStructure σ F₁}
+  {e₂ : EquivariantStructure σ F₂} {φ : F₁ ⟶ F₂}
+
+/-- The isomorphism `invariantPushforwardCompIso` of `((j ≫ p)_* F)^G` with `(p_* j_* F)^G` is
+natural in equivariant morphisms `φ : F₁ ⟶ F₂`: it takes the morphism of invariant sections of
+`(j ≫ p)_* F₁` and `(j ≫ p)_* F₂` that `φ` induces to the one of `p_* j_* F₁` and `p_* j_* F₂`
+that the pushforward `j_* φ` induces. -/
+@[reassoc]
+theorem invariantPushforwardMap_comp_invariantPushforwardCompIso_hom (hφ : IsHom e₁ e₂ φ)
+    (hj : ∀ g y, j (σ g y) = ρ g (j y)) (hp : ∀ g y, p (ρ g y) = p y) :
+    invariantPushforwardMap (j ≫ p) (fun g y ↦ by simp [hj, hp]) φ hφ ≫
+        (e₂.invariantPushforwardCompIso j p hj hp).hom =
+      (e₁.invariantPushforwardCompIso j p hj hp).hom ≫
+        invariantPushforwardMap p hp ((Sheaf.pushforward _ j).map φ) (hφ.pushforward j hj) := by
+  rw [← Iso.inv_comp_eq]
+  refine invariantPushforwardMap_unique _ _ (hφ.pushforward j hj) _ ?_
+  rw [Category.assoc, Category.assoc, invariantPushforwardCompIso_hom_comp_invariantPushforwardι,
+    invariantPushforwardMap_comp_invariantPushforwardι_assoc,
+    (Sheaf.pushforwardComp _ j p).hom.naturality φ, Functor.comp_map,
+    ← invariantPushforwardCompIso_hom_comp_invariantPushforwardι_assoc, Iso.inv_hom_id_assoc]
+
+end Naturality
 
 variable {X₁ : TopCat.{u}} (p₁ : Y₁ ⟶ X₁) (i : X₁ ⟶ X)
 
@@ -340,25 +367,10 @@ theorem pushforward_map_invariantPushforwardMap_comp_invariantPushforwardPushfor
         (e₂.invariantPushforwardPushforwardIsoOfComm j p p₁ i hj hp₁ hp h).hom =
       (e₁.invariantPushforwardPushforwardIsoOfComm j p p₁ i hj hp₁ hp h).hom ≫
         invariantPushforwardMap p hp ((Sheaf.pushforward _ j).map φ) (hφ.pushforward j hj) := by
-  ext ⟨U⟩ : 3
-  ext s
-  obtain ⟨t, rfl⟩ :=
-    (ConcreteCategory.bijective_of_isIso
-      (Sheaf.pushforwardObjObjIso i (e₁.invariantPushforward p₁ hp₁) U).inv).2 s
-  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
-    ConcreteCategory.comp_apply]
-  rw [← ConcreteCategory.comp_apply (Sheaf.pushforwardObjObjIso i _ U).inv,
-    Sheaf.pushforwardObjObjIso_inv_comp_pushforward_map_hom_app, ConcreteCategory.comp_apply]
-  refine ((e₂.pushforward j hj).invariantPushforwardObjEquiv p hp U).injective
-    (Subtype.val_injective ((ConcreteCategory.bijective_of_isIso
-      (Sheaf.pushforwardObjObjIso j F₂ ((Opens.map p).obj U)).hom).1 ?_))
-  rw [coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIsoOfComm_hom_app_apply,
-    coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply,
-    coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply,
-    ← ConcreteCategory.comp_apply (((Sheaf.pushforward _ j).map φ).hom.app _),
-    Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom, ConcreteCategory.comp_apply,
-    coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIsoOfComm_hom_app_apply,
-    NatTrans.naturality_apply]
+  rw [invariantPushforwardPushforwardIsoOfComm_def, invariantPushforwardPushforwardIsoOfComm_def,
+    Iso.trans_hom, Iso.trans_hom,
+    pushforward_map_invariantPushforwardMap_comp_invariantPushforwardPushforwardIso_hom_assoc,
+    Category.assoc, invariantPushforwardMap_comp_invariantPushforwardCompIso_hom]
 
 end Invariants
 
@@ -394,7 +406,7 @@ theorem IsHom.pullbackPushforwardBaseChange_app (h : f' ≫ j = j' ≫ f)
   -- over `j⁻¹ U` and a restriction
   simp only [Category.assoc, Iso.inv_hom_id, Iso.inv_hom_id_assoc, Category.comp_id,
     Sheaf.pushforwardObjObjIso_hom_naturality,
-    Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app'_assoc]
+    Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app_assoc]
   refine congrArg (_ ≫ ·) ?_
   -- the action of `g` on `f'^* F`, moved before the restriction, against the unit over `j⁻¹ U`
   rw [(e.pullbackAction f' hf' g).hom.naturality_assoc,

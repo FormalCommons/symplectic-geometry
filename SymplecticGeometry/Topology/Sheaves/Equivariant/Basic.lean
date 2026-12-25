@@ -863,6 +863,7 @@ noncomputable def invariantPushforwardPushforwardIso (hp : ∀ g y, p (ρ g y) =
 invariant sections into `q_* F`, is the pushforward along `f` of the inclusion into `p_* F`,
 followed by the identification `TopCat.Sheaf.pushforwardCompIsoOfEq` of `f_* p_* F` with
 `q_* F`. -/
+@[reassoc]
 theorem invariantPushforwardPushforwardIso_hom_comp_invariantPushforwardι
     (hp : ∀ g y, p (ρ g y) = p y) (hpq : p ≫ f = q) :
     (e.invariantPushforwardPushforwardIso p hp hpq).hom ≫

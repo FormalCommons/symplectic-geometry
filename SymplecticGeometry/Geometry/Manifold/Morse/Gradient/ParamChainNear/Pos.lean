@@ -190,7 +190,7 @@ theorem IsGluingTower.exists_nhds_eventually_mem_segmentPieces
   -- The entrance point is not critical, and the crossing time of its level is continuous there
   -- and vanishes.
   have hecrit : e ∉ criticalPoints 𝓘(ℝ, E) f := fun hcrit ↦ hc.2.ne' (congrArg f
-    (Flow.eq_of_mem_stableSet (negGradientFlow_eq_self g hf hcrit) hS))
+    (eq_of_mem_criticalPoints_of_mem_stableSet_negGradientFlow g hf hcrit hS))
   have hanti_e : StrictAnti fun t ↦ f (φ t e) :=
     strictAnti_negGradientFlow_of_notMem_criticalPoints g hf hecrit
   have hne : φ 1 e ≠ e := fun h1 ↦ (hanti_e zero_lt_one).ne (by simp only [h1, Flow.map_zero_apply])
