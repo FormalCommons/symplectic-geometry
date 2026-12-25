@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainReco
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLimits
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainRestPoints
 import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Unique
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
 
 /-!
 # The gluing through several boxes: chains with the same record
@@ -40,6 +41,10 @@ boxes then run along the same orbits, piece by piece.
   `SymplecticGeometry.BoxChainData.exists_entrance_zero_mem_unstableSet_inter_stableSet`: chains
   with box parameter `0` at the same boxes leave each box, and enter box `0` if `bs` is false,
   with the same limits in both directions of time.
+* `SymplecticGeometry.BoxChainData.exists_entrance_mem_unstableSet_inter_stableSet_of_ne_zero`:
+  for a chain that runs along a broken trajectory, with the values of `f` at the boxes and the ends
+  as above, the entrance point into a box of nonzero parameter runs from above the level of the
+  critical point of the box to below it, so it is not a rest point.
 * `SymplecticGeometry.BoxChainData.exists_negGradientFlow_eq_of_orbit_eq`: if `c` and `c'`
   have box parameter `0` at the same boxes and run along broken trajectories with the same rest
   points and components on the same orbits, then times `t` move the points of `c` onto those of
@@ -52,6 +57,11 @@ boxes then run along the same orbits, piece by piece.
   the same for two values `e q`, `e q'` of a chart of the chains of the ends
   (`BoxChainData.IsBrokenEndChainsChart`), as `BoxChainData.exists_homeomorph_brokenEndChains`
   gives it, for the chart of the induction (`BoxChainData.IsGluingTower`).
+* `SymplecticGeometry.BoxChainData.param_eq_mul_exp_of_negGradientFlow_eq` and
+  `SymplecticGeometry.BoxChainData.IsGluingTower.param_eq_mul_exp_of_negGradientFlow_eq`: if
+  moreover each piece of nonzero box parameter `τ` is a piece of its box of box time
+  `-Real.log τ`, then the box parameters of the two chains differ by the factors
+  `Real.exp (t j - t (j + 1))` by which `BoxChainData.Chains.flowMove` multiplies them.
 
 The first follows from the uniqueness of a broken trajectory with a given record on dense
 levels (`Flow.length_eq_of_chain_of_chain`, `Flow.eq_of_chain_of_chain`,
@@ -65,6 +75,13 @@ into box `0`, lies in an unstable and a stable set that only the boxes of parame
 companions), and two points with the same limits on the two broken trajectories lie on one orbit
 (`Flow.mem_orbit_of_chain_of_orbit_eq`). The entrance points into the later boxes follow, as both
 chains follow the flow.
+
+For the box parameters, the exit point of a piece of box parameter `τ > 0` is the image of its
+entrance point under the flow for the time `-Real.log τ`. So the exit point of `c'` is reached
+from the entrance point of `c` both after the time `t j - Real.log τ'` and after the time
+`t (j + 1) - Real.log τ`. That entrance point lies in the unstable set and the stable set of two
+points at different levels of `f`, along whose orbit `f` strictly decreases, so the two times
+agree.
 
 ## References
 
@@ -317,6 +334,74 @@ theorem exists_entrance_zero_mem_unstableSet_inter_stableSet (hΦ : D.ReadsFlow)
     entrance_mem_unstableSet_first hfol' hflow' hrun'.param_zero_eq_zero
       hrun'.fst_mem_unstableSet (fun l hl ↦ absurd hl (Fin.not_lt_zero l)) hj, hsb'⟩
 
+/-- **The entrance point into a box of nonzero parameter runs across the level of its critical
+point.** Let `c` be a chain through `n + 1` boxes that follows the flow
+(`BoxChainData.FollowsFlow`) and runs along a broken trajectory between `xs` and `ye`
+(`BoxChainData.RunsAlongBroken`). Let the values `f (D.c (i + 1))` strictly decrease in `i`, with
+`f (D.c 1) < f xs` if `bs` is false and `f ye < f (D.c (n + 1))` if `be` is false. If the box
+parameter of `c` at box `j` is not `0`, then the entrance point into box `j` lies in the unstable
+set of a point `a` and the stable set of a point `b` with `f b < f (D.c (j + 1)) < f a`: the
+critical point of the last box before `j`, or the first end `xs`, and the critical point of the
+first box after `j`, or the last end `ye`, whichever have box parameter `0`. In particular it is
+not a rest point of the flow. -/
+theorem exists_entrance_mem_unstableSet_inter_stableSet_of_ne_zero (hΦ : D.ReadsFlow)
+    {c : Chains M (n + 1)} (hfol : D.FollowsFlow c) {bs be : Bool} {xs ye : M}
+    (hrun : D.RunsAlongBroken c bs be xs ye)
+    (hanti : StrictAnti fun i : Fin (n + 1) ↦ f (D.c (i + 1)))
+    (hxs : bs = false → f (D.c 1) < f xs) (hye : be = false → f ye < f (D.c (n + 1)))
+    {j : Fin (n + 1)} (hj : c.2.1 j ≠ 0) :
+    ∃ a b, f b < f (D.c (j + 1)) ∧ f (D.c (j + 1)) < f a ∧
+      (c.2.2 j).1 ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b := by
+  have hflow := exists_negGradientFlow_fst_eq_snd_of_mem_segmentPieces hΦ
+    hrun.exists_mem_segmentPieces
+  have hzero := hrun.mem_stableSet_unstableSet
+  -- The unstable set is that of the last box `i < j` of parameter `0`, or of the first end.
+  have hu : ∃ a, f (D.c (j + 1)) < f a ∧ (c.2.2 j).1 ∈ (negGradientFlow g hf).unstableSet a := by
+    by_cases h : ∃ i, i < j ∧ c.2.1 i = 0
+    · obtain ⟨i, ⟨hij, hi⟩, hmax⟩ := wellFounded_gt.has_min {i | i < j ∧ c.2.1 i = 0} h
+      exact ⟨_, hanti hij, entrance_mem_unstableSet_of_lt hfol hflow hzero hij hi
+        fun l hil hlj h0 ↦ hmax l ⟨hlj, h0⟩ hil⟩
+    · push Not at h
+      have hb : bs = false := by
+        cases hbs : bs with
+        | false => rfl
+        | true =>
+          rcases (Fin.zero_le j).eq_or_lt with h0 | h0
+          · exact absurd (h0 ▸ hrun.param_zero_eq_zero hbs) hj
+          · exact absurd (hrun.param_zero_eq_zero hbs) (h 0 h0)
+      refine ⟨xs, ?_, by
+        simpa [hb] using entrance_mem_unstableSet_first hfol hflow hrun.param_zero_eq_zero
+          hrun.fst_mem_unstableSet h (by simp [hb])⟩
+      have h0 : f (D.c (j + 1)) ≤ f (D.c 1) := by simpa using hanti.antitone (Fin.zero_le j)
+      exact h0.trans_lt (hxs hb)
+  -- The stable set is that of the first box `i > j` of parameter `0`, or of the last end.
+  have hs : ∃ b, f b < f (D.c (j + 1)) ∧ (c.2.2 j).1 ∈ (negGradientFlow g hf).stableSet b := by
+    by_cases h : ∃ i, j < i ∧ c.2.1 i = 0
+    · obtain ⟨i, ⟨hji, hi⟩, hmin⟩ := wellFounded_lt.has_min {i | j < i ∧ c.2.1 i = 0} h
+      refine ⟨_, hanti hji, entrance_mem_stableSet_of_le hfol hflow hzero hji.le hi
+        fun l hjl hli h0 ↦ ?_⟩
+      rcases hjl.eq_or_lt with rfl | hjl
+      · exact hj h0
+      · exact hmin l ⟨hjl, h0⟩ hli
+    · push Not at h
+      have hne : ∀ l, j ≤ l → c.2.1 l ≠ 0 := fun l hjl ↦ by
+        rcases hjl.eq_or_lt with rfl | hjl
+        · exact hj
+        · exact h l hjl
+      have hb : be = false := by
+        cases hbe : be with
+        | false => rfl
+        | true => exact absurd (hrun.param_last_eq_zero hbe) (hne _ (Fin.le_last j))
+      refine ⟨ye, ?_, by
+        simpa [hb] using entrance_mem_stableSet_last hfol hflow hrun.param_last_eq_zero
+          hrun.exit_last_mem_stableSet hne⟩
+      have h0 : f (D.c (n + 1)) ≤ f (D.c (j + 1)) := by
+        simpa using hanti.antitone (Fin.le_last j)
+      exact (hye hb).trans_le h0
+  obtain ⟨a, ha, hua⟩ := hu
+  obtain ⟨b, hb, hsb⟩ := hs
+  exact ⟨a, b, hb, ha, hua, hsb⟩
+
 /-- **Two chains along the same broken trajectory run along the same orbits, piece by piece.** Let
 `c` and `c'` be chains through `n + 1` boxes that follow the flow (`BoxChainData.FollowsFlow`),
 which run along broken trajectories between the same ends (`BoxChainData.RunsAlongBroken` with
@@ -445,6 +530,70 @@ theorem exists_negGradientFlow_eq_of_chainLevelPoints_eq (hΦ : D.ReadsFlow)
     (D.param_eq_zero_iff_of_chainLevelPoints_eq hΦ hT hT' hcrit hrun hrun' hanti hxs hye hlv
       hdense heq) hxne hz hcov hz' hcov' horb
 
+/-- **Two chains whose points differ by the times `t` have box parameters that differ by the
+`flowMove` factor.** Let `c` be a chain through `n + 1` boxes that follows the flow
+(`BoxChainData.FollowsFlow`) and runs along a broken trajectory between `xs` and `ye`
+(`BoxChainData.RunsAlongBroken`), where the values `f (D.c (i + 1))` strictly decrease in `i`,
+with `f (D.c 1) < f xs` if `bs` is false and `f ye < f (D.c (n + 1))` if `be` is false. Let `c'`
+be a chain with box parameter `0` at the same boxes as `c`. Let the box parameters of both chains
+lie in `[0, 1]`, and let the piece of either chain at each box `j` of nonzero parameter `τ` be a
+piece of box `j` of box time `-Real.log τ` (`BoxChainData.segmentPieces`). If times `t` move the
+entrance point of `c` into each box `j` onto that of `c'` by `t j`, except into box `0` if `bs`,
+and the exit point from each box `j` by `t (j + 1)`, except from the last box if `be`, then the
+box parameters of `c'` are those of `c` times `Real.exp (t j - t (j + 1))`, as
+`BoxChainData.Chains.flowMove` moves them. -/
+theorem param_eq_mul_exp_of_negGradientFlow_eq (hΦ : D.ReadsFlow)
+    {c c' : Chains M (n + 1)} (hfol : D.FollowsFlow c) {bs be : Bool} {xs ye : M}
+    (hrun : D.RunsAlongBroken c bs be xs ye)
+    (hanti : StrictAnti fun i : Fin (n + 1) ↦ f (D.c (i + 1)))
+    (hxs : bs = false → f (D.c 1) < f xs) (hye : be = false → f ye < f (D.c (n + 1)))
+    (hτ : ∀ j, c.2.1 j ∈ Icc (0 : ℝ) 1) (hτ' : ∀ j, c'.2.1 j ∈ Icc (0 : ℝ) 1)
+    (hseg : ∀ j : Fin (n + 1), c.2.1 j ≠ 0 → ∃ (γ' : (D.B j).unstable → (D.B j).stable)
+      (X : Set ((D.B j).stable × (D.B j).unstable)),
+        c.2.2 j ∈ D.segmentPieces j γ' X (-Real.log (c.2.1 j)))
+    (hseg' : ∀ j : Fin (n + 1), c'.2.1 j ≠ 0 → ∃ (γ' : (D.B j).unstable → (D.B j).stable)
+      (X : Set ((D.B j).stable × (D.B j).unstable)),
+        c'.2.2 j ∈ D.segmentPieces j γ' X (-Real.log (c'.2.1 j)))
+    (hparam : ∀ i, c.2.1 i = 0 ↔ c'.2.1 i = 0) {t : ℕ → ℝ}
+    (hent : ∀ j : Fin (n + 1), ¬(bs = true ∧ j = 0) →
+      (c'.2.2 j).1 = negGradientFlow g hf (t j) (c.2.2 j).1)
+    (hexit : ∀ j : Fin (n + 1), ¬(be = true ∧ j = Fin.last n) →
+      (c'.2.2 j).2 = negGradientFlow g hf (t (j + 1)) (c.2.2 j).2)
+    (j : Fin (n + 1)) :
+    c'.2.1 j = c.2.1 j * Real.exp (t j - t ((j : ℕ) + 1)) := by
+  set φ := negGradientFlow g hf
+  by_cases h0 : c.2.1 j = 0
+  · rw [h0, zero_mul]
+    exact (hparam j).1 h0
+  have h0' : c'.2.1 j ≠ 0 := mt (hparam j).2 h0
+  have hpos : 0 < c.2.1 j := (hτ j).1.lt_of_ne' h0
+  have hpos' : 0 < c'.2.1 j := (hτ' j).1.lt_of_ne' h0'
+  have hbs : ¬(bs = true ∧ j = 0) := by
+    rintro ⟨hb, rfl⟩
+    exact h0 (hrun.param_zero_eq_zero hb)
+  have hbe : ¬(be = true ∧ j = Fin.last n) := by
+    rintro ⟨hb, rfl⟩
+    exact h0 (hrun.param_last_eq_zero hb)
+  -- Each piece runs along its orbit for the time `-Real.log` of its parameter.
+  obtain ⟨γ, X, hq⟩ := hseg j h0
+  obtain ⟨γ', X', hq'⟩ := hseg' j h0'
+  have hx := D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ
+    (neg_nonneg.2 (Real.log_nonpos hpos.le (hτ j).2)) hq
+  have hx' := D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ
+    (neg_nonneg.2 (Real.log_nonpos hpos'.le (hτ' j).2)) hq'
+  -- So the exit point of `c'` is reached from the entrance point of `c` in two ways.
+  have key : φ (-Real.log (c'.2.1 j) + t j) (c.2.2 j).1 =
+      φ (t (j + 1) + -Real.log (c.2.1 j)) (c.2.2 j).1 := by
+    rw [Flow.map_add, Flow.map_add, ← hx, ← hent j hbs, ← hx', hexit j hbe]
+  -- The entrance point of `c` is not a rest point, so the two times agree.
+  obtain ⟨a, b, hb, ha, hab⟩ :=
+    D.exists_entrance_mem_unstableSet_inter_stableSet_of_ne_zero hΦ hfol hrun hanti hxs hye h0
+  have htime := (strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf
+    (fun h ↦ (hb.trans ha).ne' (congrArg f h)) hab).injective (congrArg f key)
+  rw [← Real.exp_log hpos', ← Real.exp_log hpos, ← Real.exp_add]
+  congr 1
+  linarith
+
 section GluingTower
 
 variable {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable}
@@ -557,6 +706,67 @@ theorem IsGluingTower.exists_negGradientFlow_eq_of_chainLevelPoints_eq
     ((D.chainLevelPoints_eq_of_c_eq (D' := { D with ρ₀ := ρ₀, r := r, T := T }) rfl _ _ _ _).trans
       (heq.trans (D.chainLevelPoints_eq_of_c_eq (D' := { D with ρ₀ := ρ₀, r := r, T := T }) rfl
         _ _ _ _).symm))
+
+/-- **Two chains of the ends whose points differ by the times `t` have box parameters that differ
+by the `flowMove` factor.** Let `P` be the chart through `n + 1` boxes of the induction
+(`BoxChainData.IsGluingTower`), for the data `D'` of `D` with the fields `ρ₀`, `r` and `T`, where
+the maps `Φ j` of `D` read the flow in their boxes and the boxes sit at critical points. Let `e`
+be a chart of the chains of the ends `D'.brokenEndChains G bs be a K`
+(`BoxChainData.IsBrokenEndChainsChart`), for the size `a₀` of the cube, as
+`BoxChainData.exists_homeomorph_brokenEndChains` gives it. Put `xs' = D.c 1` if `bs` and
+`xs' = xs` otherwise, and `ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise. Let the values
+`f (D.c (i + 1))` strictly decrease in `i`, with `f (D.c 1) < f xs` if `bs` is false and
+`f ye < f (D.c (n + 1))` if `be` is false. Let the levels of `lv` strictly between `f ye'` and
+`f xs'` be dense in `Ioo (f ye') (f xs')`, and none of them a critical value of `f`, and let the
+points of `e q` and of `e q'` on these levels be the same. If times `t` move the entrance point of
+`e q` into each box `j` onto that of `e q'` by `t j`, except into box `0` if `bs`, and the exit
+point from each box `j` by `t (j + 1)`, except from the last box if `be`, as
+`BoxChainData.IsGluingTower.exists_negGradientFlow_eq_of_chainLevelPoints_eq` gives them, then
+the box parameters of `e q'` are those of `e q` times `Real.exp (t j - t (j + 1))`, as
+`BoxChainData.Chains.flowMove` moves them. -/
+theorem IsGluingTower.param_eq_mul_exp_of_negGradientFlow_eq
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀)
+    (hΦ : D.ReadsFlow)
+    (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {bs be : Bool} {k : ℕ}
+    {hk : n + 1 = bs.toNat + k + be.toNat} {a : ℝ} {K : Set (D.B n).unstable} {xs ye : M}
+    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
+    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
+      a₀ xs ye e)
+    (hanti : StrictAnti fun i : Fin (n + 1) ↦ f (D.c (i + 1)))
+    (hxs : bs = false → f (D.c 1) < f xs) (hye : be = false → f ye < f (D.c (n + 1)))
+    (hlv : ∀ i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)),
+      ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i)
+    (hdense : Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ⊆
+      closure (range fun i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ↦
+        lv i))
+    {q q' : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)}
+    (heq : D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
+        (f (cond bs (D.c 1) xs)) =
+      D.chainLevelPoints (e q' : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
+        (f (cond bs (D.c 1) xs)))
+    {t : ℕ → ℝ}
+    (hent : ∀ j : Fin (n + 1), ¬(bs = true ∧ j = 0) →
+      ((e q' : Chains M (n + 1)).2.2 j).1 =
+        negGradientFlow g hf (t j) ((e q : Chains M (n + 1)).2.2 j).1)
+    (hexit : ∀ j : Fin (n + 1), ¬(be = true ∧ j = Fin.last n) →
+      ((e q' : Chains M (n + 1)).2.2 j).2 =
+        negGradientFlow g hf (t (j + 1)) ((e q : Chains M (n + 1)).2.2 j).2)
+    (j : Fin (n + 1)) :
+    (e q' : Chains M (n + 1)).2.1 j =
+      (e q : Chains M (n + 1)).2.1 j * Real.exp (t j - t ((j : ℕ) + 1)) := by
+  have hτ : ∀ p, ∀ i, (e p : Chains M (n + 1)).2.1 i ∈ Icc (0 : ℝ) 1 := fun p i ↦ by
+    obtain ⟨h0, h1⟩ := ((mem_brokenEndChains_iff _).1 (e p).property).2.1 i (mem_univ i)
+    exact ⟨h0, h1.trans (he.le_size.trans ht.isGluingChart.le_one)⟩
+  exact BoxChainData.param_eq_mul_exp_of_negGradientFlow_eq
+    ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf) (hΦ.of_le ht.r_le)
+    (BoxChainData.followsFlow_of_mem_pieceChains _
+      (ht.mem_paramChains_of_isBrokenEndChainsChart he q))
+    (he.runsAlongBroken ht.isGluingChart.le_one q) hanti hxs hye (hτ q) (hτ q')
+    (he.isPadEndsChart.exists_mem_segmentPieces_of_ne_zero q)
+    (he.isPadEndsChart.exists_mem_segmentPieces_of_ne_zero q')
+    (IsGluingTower.param_eq_zero_iff_of_chainLevelPoints_eq D ht hΦ hcrit he hanti hxs hye hlv
+      hdense heq) hent hexit j
 
 end GluingTower
 
