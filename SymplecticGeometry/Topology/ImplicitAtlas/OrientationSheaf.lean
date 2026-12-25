@@ -16,6 +16,7 @@ public import SymplecticGeometry.Topology.Sheaves.Compose
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Representation
 public import TauCeti.RepresentationTheory.Pi.External
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
+import SymplecticGeometry.Topology.ImplicitAtlas.Basic
 
 /-!
 # The orientation sheaves of the charts of an implicit atlas with boundary
@@ -174,9 +175,10 @@ theorem coe_regLocusAct_apply (I : Finset A) (g : (α : I) → Γ α) (x : 𝒜.
 
 /-- A point of `X_I^reg` is fixed by `g ∈ Γ_I` acting on `X_I^reg` if and only if it is fixed
 by `g` acting on `X_I`. -/
+@[simp]
 theorem regLocusAct_apply_eq_self_iff {I : Finset A} {g : (α : I) → Γ α} {x : 𝒜.regLocus I} :
     𝒜.regLocusAct I g x = x ↔ act I g x = x := by
-  rw [Subtype.ext_iff, coe_regLocusAct_apply]
+  rw [regLocusAct_def, restrictAct_apply_eq_self_iff]
 
 /-- The regular zero set `Z_I = {x ∈ X_I^reg | s_I(x) = 0}`, as a subset of the regular locus:
 the points of `X_I^reg` in the zero set `Z_∅I` of all the Kuranishi maps `s_α`, `α ∈ I`. -/
