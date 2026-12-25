@@ -609,7 +609,7 @@ retriangulation, followed by the inverse of `defaultVerticesOrderIso`. -/
 theorem prismLevelZeroOrderIso_toEquiv :
     r.prismLevelZeroOrderIso.toEquiv =
       (prismLevelVerticesEquiv (L := default) r.restrict_prismComplex_zero).trans
-        defaultVerticesOrderIso.symm.toEquiv :=
+        defaultVerticesOrderIso.toEquiv.symm :=
   (rfl)
 
 /-- The order isomorphism `prismLevelZeroOrderIso` carries the faces of the subcomplex of the

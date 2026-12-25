@@ -321,10 +321,8 @@ theorem coe_default_e_symm_apply (x : M) :
 onto those of `s`. -/
 theorem map_defaultVerticesOrderIso_symm :
     (default : s.Retriangulation).toOrderedTriangulation.K.toPreAbstractSimplicialComplex.map
-        defaultVerticesOrderIso.symm.toEquiv.toEmbedding = s.K.toPreAbstractSimplicialComplex := by
-  rw [← map_defaultVerticesOrderIso, Equiv.coe_toEmbedding, Equiv.coe_toEmbedding,
-    PreAbstractSimplicialComplex.map_map, OrderIso.toEquiv_symm, Equiv.symm_comp_self,
-    PreAbstractSimplicialComplex.map_id]
+        defaultVerticesOrderIso.toEquiv.symm.toEmbedding = s.K.toPreAbstractSimplicialComplex :=
+  PreAbstractSimplicialComplex.map_symm_of_map_eq _ map_defaultVerticesOrderIso
 
 /-- The piecewise-linear homeomorphism given by `defaultVerticesOrderIso`, from `s` to the
 trivial retriangulation, is the identity of `M`. -/
@@ -339,9 +337,10 @@ theorem coe_ofVertexEquiv_defaultVerticesOrderIso :
 
 /-- The piecewise-linear homeomorphism given by the inverse of `defaultVerticesOrderIso`, from
 the trivial retriangulation to `s`, is the identity of `M`. -/
+@[simp]
 theorem coe_ofVertexEquiv_defaultVerticesOrderIso_symm :
     ⇑(PLHomeomorph.ofVertexEquiv (s := (default : s.Retriangulation).toOrderedTriangulation)
-      (t := s) defaultVerticesOrderIso.symm.toEquiv map_defaultVerticesOrderIso_symm) = id :=
+      (t := s) defaultVerticesOrderIso.toEquiv.symm map_defaultVerticesOrderIso_symm) = id :=
   funext fun x => s.e.symm.injective <| Subtype.ext <| by
     rw [PLHomeomorph.e_symm_ofVertexEquiv_apply_val, id, coe_default_e_symm_apply,
       ← Finsupp.mapDomain_comp]
