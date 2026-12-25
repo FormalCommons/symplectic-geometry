@@ -96,10 +96,7 @@ theorem isPLMap_boundaryCollar :
           ring }, fun _ _ => by
         rw [LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk]⟩
   refine OrderedTriangulation.isPLMap_iff.mpr
-    ⟨F, TauCeti.isPLOn_continuousAffineMap F.toContinuousAffineMap _, fun y => ?_⟩
-  obtain ⟨⟨x, t⟩, rfl⟩ : ∃ p, ((OrderedTriangulation.stdSimplex ι).prod
-      (OrderedTriangulation.stdSimplex (Fin 2))).e.symm p = y :=
-    ⟨_, Homeomorph.symm_apply_apply _ _⟩
+    ⟨F, TauCeti.isPLOn_continuousAffineMap F.toContinuousAffineMap _, fun ⟨x, t⟩ => ?_⟩
   -- The coordinate of `(x, t)` at the upper vertex `(u, 1)` is the mass `collarUpperWeight` taken
   -- at `u`: the sum over the vertices above `u` in the support of the weights of `x` is the sum
   -- over all vertices above `u`.
@@ -123,7 +120,7 @@ theorem isPLMap_boundaryCollar :
     rw [sum_collarUpperWeight_of_isUpperSet ht1 x.nonneg
       (by rw [Finset.coe_univ]; exact isUpperSet_univ), total_of_fintype, min_eq_left]
     linarith [t.total_fin_two]
-  rw [Homeomorph.apply_symm_apply, OrderedTriangulation.coord_apply,
+  rw [OrderedTriangulation.coord_apply, OrderedTriangulation.coord_apply,
     OrderedTriangulation.coe_stdSimplex_e_symm_apply]
   ext v
   rw [hF, h0, h1, weights_boundaryCollar_apply (ι := ι), collarWeight_def (ι := ι)]
