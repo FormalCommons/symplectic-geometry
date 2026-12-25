@@ -90,6 +90,7 @@ theorem mem_atLevel_faces :
 
 /-- A finite set `σ` is a face of `K` exactly when its copy at height `c` is a face of the copy
 of `K` there. -/
+@[simp]
 theorem map_sectL_mem_atLevel_faces_iff {σ : Finset E} :
     σ.map (Function.Embedding.sectL E c) ∈ (K.atLevel c).faces ↔ σ ∈ K.faces := by
   rw [mem_atLevel_faces]
@@ -99,6 +100,7 @@ theorem map_sectL_mem_atLevel_faces_iff {σ : Finset E} :
 
 /-- The point `(v, c)` is a vertex of the copy of `K` at height `c` exactly when `v` is a vertex
 of `K`. -/
+@[simp]
 theorem mk_mem_atLevel_vertices_iff {v : E} :
     (v, c) ∈ (K.atLevel c).vertices ↔ v ∈ K.vertices := by
   rw [mem_vertices, mem_vertices, ← map_sectL_mem_atLevel_faces_iff (K := K), Finset.map_singleton,
