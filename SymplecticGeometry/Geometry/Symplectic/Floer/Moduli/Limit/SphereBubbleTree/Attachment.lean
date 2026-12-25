@@ -24,10 +24,11 @@ the affine chart, with bubbling points `Z`, and the chart `OnePoint.invChart.sym
 bubbling points `Z'`. This file shows that, for a gap small enough, these trees can be chosen along
 one subsequence with all their levels attached (`TauCeti.SmoothTwoForm.IsAttachedBubbleTree`): at
 every level and every bubbling point `z'` of it, the sphere of each child level at `z'` that keeps
-the mass there up to the gap has, at infinity, the value of the parent at `z'`. When moreover the
-readings converge off the bubbling points to the readings of a continuous sphere `w₀`, the root of
-the tree at a bubbling point `z` is attached to `w₀`: the value of `w₀` at the point of the Riemann
-sphere with coordinate `z` is the limit at infinity of the root.
+the mass there up to the gap has, at infinity, the value of the parent at `z'`. It also gives the
+two steps which show that, when moreover the readings converge off the bubbling points to the
+readings of a continuous sphere `w₀`, the root of the tree at a bubbling point `z` is attached to
+`w₀`: the value of `w₀` at the point of the Riemann sphere with coordinate `z` is the limit at
+infinity of the root.
 
 ## Main results
 
@@ -43,15 +44,14 @@ In the namespace `SymplecticGeometry.Floer.JHSimplex`:
 * `exists_pos_forall_le_exists_strictMono_isAttachedBubbleTree_onePoint`: there is `η₁ > 0` such
   that for every gap `0 < η ≤ η₁` there is one subsequence along which the bubbling points of both
   charts carry attached bubble trees of their masses with gap `η`;
-* `exists_pos_forall_le_exists_strictMono_isAttachedBubbleTree_and_eq_onePoint`: the same, and if
-  the readings converge off the bubbling points to the readings of a continuous sphere `w₀`, every
-  level at a bubbling point whose unit disc keeps the mass up to `η`, such as the root of the tree
-  there, has the value of `w₀` at that point as its limit at infinity.
+* `eq_of_tendsto_nhdsNE`: if the reading of a continuous sphere `w₀` in a chart
+  tends to `q` near a point `z`, away from `z`, then `q` is the value of `w₀` at `z`.
 
-The sphere `V'` of a level, as in
-`TauCeti.SmoothTwoForm.IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint`, has `V' ∞`
-equal to the limit `q'` of the level at infinity, so the last theorem says that `V' ∞` is the value
-of `w₀` at the bubbling point.
+Together, the first and the last say that a level whose unit disc keeps the mass of its bubbling
+point up to a small gap, such as the root of a tree there, has the value of `w₀` at that point as
+its limit at infinity;
+`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Limit`
+draws this conclusion for the roots of its trees.
 
 ## Proof
 
@@ -259,113 +259,20 @@ theorem exists_pos_forall_le_exists_strictMono_isAttachedBubbleTree_onePoint
       (hT' z hz hzV) le_rfl⟩
 
 /-- **A limit at a point of a reading of a continuous sphere is its value there.** Let
-`w₀ : OnePoint ℂ → X` be continuous, `c : ℂ → OnePoint ℂ` the restriction to `ℂ` of a Möbius
-transformation, `V` an open set of `ℝ × ℝ` and `Z` a finite set, and let `v` agree on `V \ Z` with
-the reading `y ↦ w₀ (c y)` of `w₀`, in the real coordinates `Complex.equivRealProdCLM`. If `X`
-is Hausdorff, and `v y → q` as `y → z`, `y ≠ z`, at a point `z ∈ V`, then `w₀ (c z) = q`. -/
-theorem eq_of_tendsto_nhdsNE_of_forall_eq {X : Type*} [TopologicalSpace X] [T2Space X]
+`w₀ : OnePoint ℂ → X` be continuous, with `X` Hausdorff, and `c : ℂ → OnePoint ℂ` the restriction
+to `ℂ` of a Möbius transformation. If the reading `y ↦ w₀ (c y)` of `w₀`, in the real coordinates
+`Complex.equivRealProdCLM`, tends to `q` as `y → z`, `y ≠ z`, then `w₀ (c z) = q`. -/
+theorem eq_of_tendsto_nhdsNE {X : Type*} [TopologicalSpace X] [T2Space X]
     {w₀ : OnePoint ℂ → X} (hw₀ : Continuous w₀) {c : ℂ → OnePoint ℂ}
-    (hc : ∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ)) {V : Set (ℝ × ℝ)} (hV : IsOpen V)
-    {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → X}
-    (hwv : ∀ y ∈ V \ ↑Z, w₀ (c (equivRealProdCLM.symm y)) = v y) {z : ℝ × ℝ} (hzV : z ∈ V)
-    {q : X} (hq : Tendsto v (𝓝[≠] z) (𝓝 q)) : w₀ (c (equivRealProdCLM.symm z)) = q := by
+    (hc : ∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ)) {z : ℝ × ℝ} {q : X}
+    (hq : Tendsto (fun y ↦ w₀ (c (equivRealProdCLM.symm y))) (𝓝[≠] z) (𝓝 q)) :
+    w₀ (c (equivRealProdCLM.symm z)) = q := by
   obtain ⟨g, hg⟩ := hc
   have hcont : Continuous fun y : ℝ × ℝ ↦ w₀ (c (equivRealProdCLM.symm y)) := by
     simp only [hg]
     exact hw₀.comp ((contMDiff_const_smul (I := 𝓘(ℝ, ℂ)) (n := 1) g).continuous.comp
       (continuous_coe.comp equivRealProdCLM.symm.continuous))
-  have hZz : ∀ᶠ y in 𝓝[≠] z, y ∈ V \ ↑Z :=
-    nhdsNE_of_nhdsNE_sdiff_finite (nhdsWithin_le_nhds (hV.mem_nhds hzV)) inferInstance
-  exact tendsto_nhds_unique_of_eventuallyEq ((hcont.tendsto z).mono_left nhdsWithin_le_nhds) hq
-    (hZz.mono hwv)
-
-/-- **The root of each attached bubble tree is attached to the limit sphere.** Under the
-hypotheses of `exists_pos_forall_le_exists_strictMono_isAttachedBubbleTree_onePoint`, let
-`w₀ : OnePoint ℂ → M` be continuous, and suppose that, at every `y ∈ V \ Z`, the affine readings
-`w_k y` converge to `v y` and `w₀ y = v y`, and that, at every `y ∈ V' \ Z'`, the readings
-`w_k (invChart.symm y)` at `∞` converge to `v' y` and `w₀ (invChart.symm y) = v' y`. There is
-`η₁ > 0` such that for every gap `0 < η ≤ η₁` there is one subsequence `χ` along which:
-
-* every point `z` of `Z` in `V` carries a bubble tree of mass `m z` with mass gap `η` whose levels
-  are attached, for the affine readings of the `w_{χ k}`, the zero Hamiltonians and the structure
-  `σ.J b₀`; and every level at `z` of these readings, with limit `q'` at infinity, whose unit disc
-  carries an energy `a` with `m z ≤ a + η`, such as the root of that tree, is attached to `w₀`:
-  `w₀ z = q'`;
-* likewise at every point `z` of `Z'` in `V'`, for the readings at `∞` and the masses `m'`, with
-  `w₀ (invChart.symm z) = q'`.
-
-Here `z` is read in `ℂ` through `Complex.equivRealProdCLM`. In terms of the sphere `V''` of such a
-level, as in `TauCeti.SmoothTwoForm.IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint`,
-which has `V'' ∞ = q'`, the conclusion says that `V'' ∞` is the value of `w₀` at the bubbling
-point. -/
-theorem exists_pos_forall_le_exists_strictMono_isAttachedBubbleTree_and_eq_onePoint
-    (σ : JHSimplex ω n) (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
-    {b : ℕ → orderPolytope (Fin n)} {b₀ : orderPolytope (Fin n)} (hb : Tendsto b atTop (𝓝 b₀))
-    {w : ℕ → OnePoint ℂ → M} (hw : ∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k))
-    (hhol : ∀ k, IsPseudoholomorphic
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k))
-    {V V' : Set (ℝ × ℝ)} (hV : IsOpen V) (hV' : IsOpen V') {Z Z' : Finset (ℝ × ℝ)}
-    {v v' : ℝ × ℝ → M} {m m' : ℝ × ℝ → ℝ}
-    (hvint : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) (V \ ↑Z))
-    (hvint' : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v') (V' \ ↑Z'))
-    (hm : ∀ z ∈ Z, z ∈ V → ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
-        ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
-          (fun y ↦ w k (equivRealProdCLM.symm y)) y) atTop
-      (𝓝 (m z + ∫ y in ball z ε \ {z}, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y)))
-    (hm' : ∀ z ∈ Z', z ∈ V' → ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
-        ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
-          (fun y ↦ w k (invChart.symm (equivRealProdCLM.symm y))) y) atTop
-      (𝓝 (m' z + ∫ y in ball z ε \ {z},
-        ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v' y)))
-    (hm₀ : ∀ z ∈ Z, z ∈ V → 0 < m z) (hm₀' : ∀ z ∈ Z', z ∈ V' → 0 < m' z)
-    {w₀ : OnePoint ℂ → M} (hw₀ : Continuous w₀)
-    (hv : ∀ y ∈ V \ ↑Z,
-      Tendsto (fun k ↦ w k (equivRealProdCLM.symm y)) atTop (𝓝 (v y)))
-    (hv' : ∀ y ∈ V' \ ↑Z',
-      Tendsto (fun k ↦ w k (invChart.symm (equivRealProdCLM.symm y))) atTop (𝓝 (v' y)))
-    (hw₀v : ∀ y ∈ V \ ↑Z, w₀ (equivRealProdCLM.symm y) = v y)
-    (hw₀v' : ∀ y ∈ V' \ ↑Z', w₀ (invChart.symm (equivRealProdCLM.symm y)) = v' y) :
-    ∃ η₁ > 0, ∀ ⦃η : ℝ⦄, 0 < η → η ≤ η₁ → ∃ χ : ℕ → ℕ, StrictMono χ ∧
-      (∀ z ∈ Z, z ∈ V →
-        SmoothTwoForm.IsAttachedBubbleTree ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J b₀) e η
-          (fun k y ↦ w (χ k) (equivRealProdCLM.symm y)) (fun _ ↦ 0) (fun _ ↦ 1) z (m z) ∧
-        ∀ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄ ⦃Z'' : Finset (ℝ × ℝ)⦄ ⦃v'' : ℝ × ℝ → M⦄ ⦃q' : M⦄
-          ⦃m'' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
-          SmoothTwoForm.IsBubbleLevel ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J b₀) e
-            (fun k y ↦ w (χ k) (equivRealProdCLM.symm y)) (fun _ ↦ 0) (fun _ ↦ 1) z ε' s' Z''
-            v'' q' m'' a →
-          m z ≤ a + η → w₀ (equivRealProdCLM.symm z) = q') ∧
-      (∀ z ∈ Z', z ∈ V' →
-        SmoothTwoForm.IsAttachedBubbleTree ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J b₀) e η
-          (fun k y ↦ w (χ k) (invChart.symm (equivRealProdCLM.symm y))) (fun _ ↦ 0)
-          (fun _ ↦ 1) z (m' z) ∧
-        ∀ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄ ⦃Z'' : Finset (ℝ × ℝ)⦄ ⦃v'' : ℝ × ℝ → M⦄ ⦃q' : M⦄
-          ⦃m'' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
-          SmoothTwoForm.IsBubbleLevel ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J b₀) e
-            (fun k y ↦ w (χ k) (invChart.symm (equivRealProdCLM.symm y))) (fun _ ↦ 0)
-            (fun _ ↦ 1) z ε' s' Z'' v'' q' m'' a →
-          m' z ≤ a + η → w₀ (invChart.symm (equivRealProdCLM.symm z)) = q') := by
-  -- The thresholds for the attachment of a level to the limit, in each chart.
-  have hc : ∃ g : GL (Fin 2) ℂ, ∀ z : ℂ, (z : OnePoint ℂ) = g • (z : OnePoint ℂ) :=
-    exists_forall_coe_eq_smul
-  obtain ⟨δr, hδr, hroot⟩ := σ.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_onePoint he
-    he_inj hw hhol hc hV hvint hm hv
-  obtain ⟨δr', hδr', hroot'⟩ := σ.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_onePoint he
-    he_inj hw hhol ⟨_, invChart_symm_eq_smul⟩ hV' hvint' hm' hv'
-  obtain ⟨η₁, hη₁, htree⟩ := σ.exists_pos_forall_le_exists_strictMono_isAttachedBubbleTree_onePoint
-    he he_inj hb hw hhol hV hV' hvint hvint' hm hm' hm₀ hm₀'
-  have hδ : 0 < min δr δr' := lt_min hδr hδr'
-  have : T2Space M := .of_injective_continuous he_inj he.continuous
-  refine ⟨min η₁ (min δr δr' / 2), lt_min hη₁ (half_pos hδ), fun η hη hηη₁ ↦ ?_⟩
-  have hηδ : η < min δr δr' := (hηη₁.trans (min_le_right _ _)).trans_lt (half_lt_self hδ)
-  obtain ⟨χ, hχ, hT, hT'⟩ := htree hη (hηη₁.trans (min_le_left _ _))
-  exact ⟨χ, hχ,
-    fun z hz hzV ↦ ⟨hT z hz hzV, fun ε' s' Z'' v'' q' m'' a hl hmη ↦
-      eq_of_tendsto_nhdsNE_of_forall_eq hw₀ hc hV hw₀v hzV
-        (hroot hχ hz hzV hl hmη (hηδ.trans_le (min_le_left _ _)))⟩,
-    fun z hz hzV ↦ ⟨hT' z hz hzV, fun ε' s' Z'' v'' q' m'' a hl hmη ↦
-      eq_of_tendsto_nhdsNE_of_forall_eq hw₀ ⟨_, invChart_symm_eq_smul⟩ hV'
-        hw₀v' hzV (hroot' hχ hz hzV hl hmη (hηδ.trans_le (min_le_right _ _)))⟩⟩
+  exact tendsto_nhds_unique ((hcont.tendsto z).mono_left nhdsWithin_le_nhds) hq
 
 end SymplecticGeometry.Floer.JHSimplex
 

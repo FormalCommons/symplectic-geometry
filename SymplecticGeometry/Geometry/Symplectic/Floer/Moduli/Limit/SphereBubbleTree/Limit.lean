@@ -78,7 +78,7 @@ at `z` whose normalisation keeps the mass of `z` up to the gap (the field `unit`
 `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsBalanced`), so the reading of `w₀`, the limit of the
 readings, tends to the value of the root at `∞` near `z`
 (`Floer.JHSimplex.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_onePoint`), and that is the
-value of `w₀` at `z` (`Floer.JHSimplex.eq_of_tendsto_nhdsNE_of_forall_eq`). The gap is taken
+value of `w₀` at `z` (`Floer.JHSimplex.eq_of_tendsto_nhdsNE`). The gap is taken
 below the thresholds of these theorems in both charts.
 
 For trajectories, the limit sphere, the bubbling points and their masses come from
@@ -219,7 +219,7 @@ private theorem exists_pos_forall_sphere_infty_eq_of_reading (σ : JHSimplex ω 
     rw [T.mass_root] at hunit
     rw [T.sphere_infty]
     have : T2Space M := .of_injective_continuous he_inj he.continuous
-    exact (eq_of_tendsto_nhdsNE_of_forall_eq hw₀ hc hV (Z := Z) (fun _ _ ↦ rfl) hzV
+    exact (eq_of_tendsto_nhdsNE hw₀ hc
       (hroot hχ hz hzV hl hunit (hηδ.trans_le (min_le_right _ _)))).symm
 
 /-- **The bubble trees of spheres over the simplex, with their spheres attached.** Under the
