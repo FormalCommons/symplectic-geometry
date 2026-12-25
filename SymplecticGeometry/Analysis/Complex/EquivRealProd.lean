@@ -5,8 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.Calculus.FDeriv.Prod
 public import Mathlib.Analysis.Complex.Basic
 public import TauCeti.Analysis.Complex.ClosedAnnulus
+import Mathlib.Analysis.Calculus.FDeriv.Comp
+import Mathlib.Analysis.Complex.OperatorNorm
+import Mathlib.Analysis.Normed.Operator.Prod
 import TauCeti.Analysis.Complex.EquivRealProd
 
 /-!
@@ -37,7 +41,11 @@ the real coordinates, is a proper map.
 * `Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem`: the same for discs of each small
   enough fixed radius;
 * `Complex.tendsto_equivRealProdCLM_smul_cocompact`: the homothety `w ↦ k w`, `k ≠ 0`, read in
-  the real coordinates, tends to infinity at infinity.
+  the real coordinates, tends to infinity at infinity;
+* `Complex.fderiv_comp_im_prod`, `Complex.norm_fderiv_comp_im_prod_le` and
+  `Complex.norm_fderiv_comp_im_prod_le_of_norm_fderiv_apply_le`: the chain rule for
+  `z ↦ g (z.im, w z)`, a map on `ℝ × V` read on `ℂ` along its first coordinate, and two bounds
+  on its derivative.
 -/
 
 public section
@@ -131,6 +139,52 @@ theorem tendsto_equivRealProdCLM_smul_cocompact {k : ℝ} (hk : k ≠ 0) :
     Tendsto (fun w : ℂ ↦ equivRealProdCLM (k • w)) (cocompact ℂ) (cocompact (ℝ × ℝ)) :=
   equivRealProdCLM.toHomeomorph.isClosedEmbedding.tendsto_cocompact.comp
     (Homeomorph.smulOfNeZero k hk).isClosedEmbedding.tendsto_cocompact
+
+section CompImProd
+
+variable {V E : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddCommGroup E]
+  [NormedSpace ℝ E]
+
+/-- The chain rule for `z ↦ g (z.im, w z)`, a map on `ℝ × V` read on `ℂ` along its first
+coordinate. -/
+theorem fderiv_comp_im_prod {g : ℝ × V → E} {w : ℂ → V} {z : ℂ}
+    (hg : DifferentiableAt ℝ g (z.im, w z)) (hw : DifferentiableAt ℝ w z) :
+    fderiv ℝ (fun z ↦ g (z.im, w z)) z = fderiv ℝ g (z.im, w z) ∘L (imCLM.prod (fderiv ℝ w z)) :=
+  (hg.hasFDerivAt.comp z (imCLM.hasFDerivAt.prodMk hw.hasFDerivAt)).fderiv
+
+/-- The derivative of `z ↦ g (z.im, w z)` is at most `‖Dg‖ (1 + ‖Dw‖)`. -/
+theorem norm_fderiv_comp_im_prod_le {g : ℝ × V → E} {w : ℂ → V} {z : ℂ}
+    (hg : DifferentiableAt ℝ g (z.im, w z)) (hw : DifferentiableAt ℝ w z) :
+    ‖fderiv ℝ (fun z ↦ g (z.im, w z)) z‖ ≤ ‖fderiv ℝ g (z.im, w z)‖ * (1 + ‖fderiv ℝ w z‖) := by
+  rw [fderiv_comp_im_prod hg hw]
+  refine (ContinuousLinearMap.opNorm_comp_le _ _).trans
+    (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
+  rw [ContinuousLinearMap.opNorm_prod, Prod.norm_def, imCLM_norm]
+  exact max_le (le_add_of_nonneg_right (norm_nonneg _)) (le_add_of_nonneg_left zero_le_one)
+
+/-- The derivative of `z ↦ g (z.im, w z)` is at most `B + ‖Dg‖ ‖Dw‖`, where `B` bounds the
+derivative `∂ₜ g = Dg (1, 0)` of `g` in its first variable at `(z.im, w z)`. This is sharper
+than `norm_fderiv_comp_im_prod_le` where `∂ₜ g` is small, as near `ℝ × {0}` for a `g` that
+vanishes there. -/
+theorem norm_fderiv_comp_im_prod_le_of_norm_fderiv_apply_le {g : ℝ × V → E} {w : ℂ → V}
+    {z : ℂ} {B : ℝ} (hg : DifferentiableAt ℝ g (z.im, w z)) (hw : DifferentiableAt ℝ w z)
+    (hB : ‖fderiv ℝ g (z.im, w z) (1, 0)‖ ≤ B) :
+    ‖fderiv ℝ (fun z ↦ g (z.im, w z)) z‖ ≤ B + ‖fderiv ℝ g (z.im, w z)‖ * ‖fderiv ℝ w z‖ := by
+  have hB0 : 0 ≤ B := (norm_nonneg _).trans hB
+  rw [fderiv_comp_im_prod hg hw]
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun h ↦ ?_
+  have hsplit : (imCLM.prod (fderiv ℝ w z)) h =
+      h.im • ((1 : ℝ), (0 : V)) + (0, fderiv ℝ w z h) := by
+    ext <;> simp
+  rw [ContinuousLinearMap.comp_apply, hsplit, map_add, map_smul, add_mul]
+  refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
+  · rw [norm_smul, Real.norm_eq_abs, mul_comm]
+    exact mul_le_mul hB (abs_im_le_norm h) (abs_nonneg _) hB0
+  · refine (ContinuousLinearMap.le_opNorm _ _).trans ?_
+    rw [Prod.norm_def, norm_zero, max_eq_right (norm_nonneg _), mul_assoc]
+    exact mul_le_mul_of_nonneg_left (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _)
+
+end CompImProd
 
 end Complex
 

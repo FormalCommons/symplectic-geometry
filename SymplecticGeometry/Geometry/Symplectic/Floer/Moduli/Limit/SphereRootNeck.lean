@@ -6,14 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Basic
-import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Energy
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.NeckPoint
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData
 import SymplecticGeometry.MeasureTheory.Measure.Prod
-import TauCeti.Analysis.Complex.EquivRealProd
 
 /-!
 # The neck between a limit sphere and the root level of a bubble tree
@@ -99,10 +97,10 @@ The limit of the values at points of the neck follows the proof of
 library's `IsNondegenerate.exists_pos_forall_tendsto_of_isBubbleLevel_zero_one`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/NeckPoint.lean`) in place of the
 energy bound, fed with the same three bounds. Its data are uniform over a window
-`C × closedBall 0 R` fixed before the spheres
-(`Floer.JHSimplex.exists_isUniformFloerData_J_comp_closedBall`, with the `C` and `φ` of
-`SymplecticGeometry.exists_contDiffOn_forall_exists_eq_orderPolytope`), on the preimage of the
-complex disc of radius `R`, so that its threshold does not depend on the spheres.
+`C × closedBall 0 R` fixed before the spheres, on the preimage of the complex disc of radius
+`R`
+(`Floer.JHSimplex.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall`),
+so that its threshold does not depend on the spheres.
 
 ## References
 
@@ -419,22 +417,20 @@ theorem exists_pos_forall_tendsto_of_isBubbleLevel_onePoint
       Tendsto (fun k ↦ e (w (χ k) (c (equivRealProdCLM.symm (y k))))) atTop (𝓝 (e q')) := by
   -- Data uniform over a window `C × closedBall 0 R` that does not depend on the spheres, for a
   -- parametrization `φ` of the simplex by a compact set `C`.
-  obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ := exists_contDiffOn_forall_exists_eq_orderPolytope n
-  obtain ⟨c₁, B, hF⟩ := σ.exists_isUniformFloerData_J_comp_closedBall hU hCU (hφ.of_le (by simp))
-    he R
+  obtain ⟨C, φ, c₁, B, _, hC, hφC, hF, hDR⟩ :=
+    σ.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall he R
   obtain ⟨δ₀, hδ₀, hneck⟩ :=
     σ.isNondegenerate.exists_pos_forall_tendsto_of_isBubbleLevel_zero_one
       (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 R) hF
   refine ⟨δ₀, hδ₀, fun b w hw hhol c hc V hV Z v m hvint hm χ hχ z hz hzV hzR J₀ ε' s' Z' v' q' m'
     a hl η δ hmη hηδ hδ y hy hy' ↦ ?_⟩
-  choose p hpC hφp using fun k ↦ hφC (b k)
+  obtain ⟨p, -, -, hpC, hφp, -⟩ := hφC b
   obtain ⟨hout, hann, hin⟩ :=
     σ.eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint he.continuous he_inj hw hhol hc
       hV hvint hm hχ hz hzV hl
   exact hneck (p := p ∘ χ) (U := equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R) hl hδ
     (.of_forall fun k ↦ hpC (χ k)) (isOpen_ball.preimage equivRealProdCLM.symm.continuous)
-    (fun y hy ↦
-      setOf_norm_equivRealProdCLM_symm_le_subset_closedBall R (mem_ball_zero_iff.1 hy).le) hzR
+    hDR hzR
     (.of_forall fun k ↦
       ((contMDiff_of_onePoint_of_exists_forall_eq_smul (hw (χ k)) hc).of_le
         (by simp)).contMDiffOn)

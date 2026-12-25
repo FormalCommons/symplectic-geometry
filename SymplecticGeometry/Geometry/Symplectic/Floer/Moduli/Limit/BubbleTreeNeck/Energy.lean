@@ -29,6 +29,11 @@ result is first stated for any centres `σₙ`, outer scales `κₙ` and ratios 
 
 ## Main results
 
+In the namespace `SymplecticGeometry`:
+
+* `eventually_nhdsGT_eventually_forall_annulus_mem`: about centres `σₙ → z`, the annuli of outer
+  radius `2 ρ` eventually lie in a given neighbourhood of `z`, for every small enough `ρ > 0`.
+
 In the namespace `TauCeti.SmoothTwoForm`:
 
 * `IsNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_floer_nested_parametric`:
@@ -58,7 +63,8 @@ at `R` are the necks above at `8 R`.
 
 For a level at the centres `0` and the scales `1`, the outer scales are `1`, the ratios are its
 scales, and the annuli eventually lie in a fixed open set about its root point since its centres
-converge to that point (`Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem`, in
+converge to that point (`SymplecticGeometry.eventually_nhdsGT_eventually_forall_annulus_mem`, from
+`Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem` in
 `SymplecticGeometry/Analysis/Complex/EquivRealProd.lean`).
 
 ## References
@@ -74,6 +80,25 @@ open Filter Function MeasureTheory Set Topology
 open scoped Manifold
 
 open Complex (equivRealProdCLM)
+
+namespace SymplecticGeometry
+
+/-- **Annuli about converging centres eventually lie in a neighbourhood of the limit.** Let the
+centres `σₙ` tend to `z`, let `U` be a neighbourhood of `z` and let `ε''ₙ` be any sequence. Then
+for every small enough `ρ > 0`, the annuli `2 ε''ₙ ≤ |w - σₙ| ≤ 2 ρ` of `ℂ`, read in the real
+coordinates, eventually lie in `U`. This is the hypothesis `hsub` of `exists_pos_neck_of_annulus`
+for the sets `Ωₙ = U` and the outer scales `κₙ = 1`. -/
+theorem eventually_nhdsGT_eventually_forall_annulus_mem {σ : ℕ → ℝ × ℝ} {z : ℝ × ℝ}
+    {U : Set (ℝ × ℝ)} (hσ : Tendsto σ atTop (𝓝 z)) (hU : U ∈ 𝓝 z) (ε'' : ℕ → ℝ) :
+    ∀ᶠ ρ in 𝓝[>] 0, ∀ᶠ n in atTop,
+      ∀ w ∈ {w : ℂ | 2 * (1 * ε'' n) ≤ ‖w - equivRealProdCLM.symm (σ n)‖ ∧
+          ‖w - equivRealProdCLM.symm (σ n)‖ ≤ 2 * (ρ * 1)}, equivRealProdCLM w ∈ U := by
+  filter_upwards [eventually_nhdsGT_zero_mul_left two_pos
+    (Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem hσ hU)] with ρ hρ
+  filter_upwards [hρ] with n hn w hw
+  exact hn w (by simpa only [mul_one] using hw.2)
+
+end SymplecticGeometry
 
 namespace TauCeti.SmoothTwoForm
 
@@ -283,14 +308,8 @@ theorem
   refine ⟨δ₀, hδ₀, fun _ _ _ _ p u U z ε' s' _ _ _ _ _ δ hc hδ hp hU hUD hzU hu hfl hout hann hin
     η' hη' ↦ ?_⟩
   -- For small `ρ`, the annuli `|w - s'ₙ| ≤ 2 ρ` eventually lie in `U`.
-  have hsub : ∀ᶠ ρ in 𝓝[>] (0 : ℝ), ∀ᶠ n in atTop,
-      ∀ w ∈ {w : ℂ | 2 * (1 * ε' n) ≤ ‖w - equivRealProdCLM.symm (s' n)‖ ∧
-        ‖w - equivRealProdCLM.symm (s' n)‖ ≤ 2 * (ρ * 1)}, equivRealProdCLM w ∈ U := by
-    filter_upwards [eventually_nhdsGT_zero_mul_left two_pos
-      (Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem hc.tendsto_center
-        (hU.mem_nhds hzU))] with ρ hρ
-    filter_upwards [hρ] with n hn w hw
-    exact hn w (by simpa only [mul_one] using hw.2)
+  have hsub := SymplecticGeometry.eventually_nhdsGT_eventually_forall_annulus_mem
+    hc.tendsto_center (hU.mem_nhds hzU) ε'
   have h := hneck (p := p) (u := u) (Ω := fun _ ↦ U) (σ := s') (κ := fun _ ↦ 1) (ε'' := ε')
     hc.tendsto_scale (.of_forall fun _ ↦ one_pos) hδ hp (.of_forall fun _ ↦ hU)
     (.of_forall fun _ ↦ hUD) hu hfl ?_ hsub ?_ ?_ η' hη'

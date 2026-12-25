@@ -6,8 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Ring.Periodic
+public import Mathlib.Analysis.Normed.Group.Basic
 public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Algebra.Field.Periodic
+import TauCeti.Topology.Instances.Real.Periodic
 
 /-!
 # Compact range of a family that is periodic in a real parameter
@@ -18,6 +20,10 @@ with `x` in a compact space, has compact range
 period. This is the parametrised version of Mathlib's `Function.Periodic.compact_of_continuous`,
 whose proof it adapts; Tau Ceti's `Function.Periodic.exists_bound_of_continuous_uncurry` gives
 only a bound on the norm.
+
+That Tau Ceti bound, applied on a compact subspace, bounds a map `g` on `ℝ × V` that is
+continuous on `univ ×ˢ K` for a compact `K` and periodic in its first variable
+(`IsCompact.exists_forall_norm_le_of_continuousOn_of_periodic`).
 -/
 
 public section
@@ -42,3 +48,17 @@ theorem Periodic.isCompact_range_uncurry {X α : Type*} [TopologicalSpace X] [Co
   exact (isCompact_uIcc.prod isCompact_univ).image hf
 
 end Function
+
+/-- A map `g` on `ℝ × V`, continuous on `univ ×ˢ K` for a compact `K` and periodic in its first
+variable with a nonzero period, is bounded in norm on `univ ×ˢ K`. This is Tau Ceti's
+`Function.Periodic.exists_bound_of_continuous_uncurry` applied on the compact space `K`. -/
+theorem IsCompact.exists_forall_norm_le_of_continuousOn_of_periodic {V E : Type*}
+    [TopologicalSpace V] [SeminormedAddGroup E] {g : ℝ × V → E} {K : Set V} (hK : IsCompact K)
+    {c : ℝ} (hc : c ≠ 0) (hg : ContinuousOn g (univ ×ˢ K))
+    (hper : ∀ t x, g (t + c, x) = g (t, x)) :
+    ∃ M, 0 ≤ M ∧ ∀ t, ∀ x ∈ K, ‖g (t, x)‖ ≤ M := by
+  have : CompactSpace K := isCompact_iff_compactSpace.1 hK
+  obtain ⟨B, hB⟩ := Function.Periodic.exists_bound_of_continuous_uncurry
+    (f := fun t (x : K) ↦ g (t, x)) (fun t ↦ funext fun x ↦ hper t x) hc
+    (hg.comp_continuous (by fun_prop) fun p ↦ ⟨mem_univ _, p.2.property⟩)
+  exact ⟨max B 0, le_max_right _ _, fun t x hx ↦ (hB t ⟨x, hx⟩).trans (le_max_left _ _)⟩
