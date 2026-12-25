@@ -7,8 +7,9 @@ module
 
 public import Mathlib.Topology.VectorBundle.Hom
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Chart
-import Mathlib.Analysis.ODE.ExistUnique
-import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.ChristoffelMap
+import TauCeti.Analysis.Calculus.ContDiff.Differentiable
+import TauCeti.Analysis.ODE.ExistUnique
 
 /-!
 # Uniqueness for linear equations along a curve
@@ -26,9 +27,9 @@ reading `v` of `V`, where `P(t)` is `A t` read in the trivialization plus the Ch
 Tau Ceti's chart independence of the along-curve derivative,
 `CovariantDerivative.symmL_alongCurveInChartWithin`. Near each parameter `t₁`, in the chart at
 `γ t₁`, the coefficient `P` is bounded, since `A` and `γ'` are continuous there and the
-Christoffel map of a continuous connection is continuous (Tau Ceti's
-`TauCeti.Manifold.contMDiffOn_christoffelMap`). Mathlib's uniqueness theorem for Lipschitz ODEs
-(`ODE_solution_unique_of_mem_Icc_left` and `ODE_solution_unique_of_mem_Icc_right`) then shows
+Christoffel map of a continuous connection is continuous
+(`CovariantDerivative.continuousAt_christoffelMap`). Tau Ceti's uniqueness theorem for Lipschitz
+ODEs, `ODE.eqOn_Icc_of_lipschitzOnWith`, then shows
 that two solutions agree near `t₁` exactly when they agree at `t₁`, and
 `IsPreconnected.induction₂` spreads this over the parameter set. The metric case with `A = 0` is
 Tau Ceti's `CovariantDerivative.IsMetricCompatible.eq_of_alongCurve_eq_zero_of_mdifferentiableAt`,
@@ -129,22 +130,13 @@ private lemma eventually_eq_iff_of_alongCurve_add_eq_zero {γ : ℝ → M}
       (christoffelMap (Module.finBasis ℝ E) hcov (γ t)).flip (deriv (extChartAt I x ∘ γ) t)
   have hx : x ∈ e.baseSet := FiberBundle.mem_baseSet_trivializationAt E (TangentSpace I) x
   -- The coefficient `P` is continuous at `t₁`.
-  have hΓ : ContinuousAt (christoffelMap (Module.finBasis ℝ E) hcov) x := by
-    have : ContMDiffCovariantDerivativeOn E 0 cov.toFun e.baseSet :=
-      cov.contMDiffCovariantDerivativeOn_of_isOpen e.open_baseSet
-    have : ContMDiffVectorBundle (0 + 1) E (TangentSpace I : M → Type _) I := by
-      rw [zero_add]; infer_instance
-    exact (contMDiffOn_christoffelMap (Module.finBasis ℝ E) hcov (n := 0)).continuousOn
-      |>.continuousAt (e.open_baseSet.mem_nhds hx)
   have hc : ContDiffAt ℝ 1 (extChartAt I x ∘ γ) t₁ :=
     (contMDiffAt_extChartAt.comp t₁ hγ).contDiffAt
-  have hc' : ContinuousAt (fun t ↦ deriv (extChartAt I x ∘ γ) t) t₁ := by
-    simp_rw [← fderiv_apply_one_eq_deriv]
-    exact (hc.continuousAt_fderiv one_ne_zero).clm_apply continuousAt_const
+  have hΓ := cov.continuousAt_christoffelMap (Module.finBasis ℝ E) e hx
   have hP : ContinuousAt P t₁ :=
     ((continuousAt_hom_bundle (σ := RingHom.id ℝ) _).1 hA).2.add
       ((((ContinuousLinearMap.flipₗᵢ ℝ E E E).continuous.continuousAt.comp
-        (hΓ.comp hγ.continuousAt)) :).clm_apply hc')
+        (hΓ.comp hγ.continuousAt)) :).clm_apply (hc.continuousAt_deriv one_ne_zero))
   -- On a small interval around `t₁`, `γ` stays in the base set and `P` is bounded.
   obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff_ball.1
     (Filter.Eventually.and (hγ.continuousAt.preimage_mem_nhds (e.open_baseSet.mem_nhds hx))
@@ -172,25 +164,15 @@ private lemma eventually_eq_iff_of_alongCurve_add_eq_zero {γ : ℝ → M}
     intro r₁ h₁ r₂ h₂ hr
     have hsub : Icc r₁ r₂ ⊆ J ∩ S :=
       subset_inter (Icc_subset_Ioo h₁.1.1 h₂.1.2) (hS.Icc_subset h₁.2 h₂.2)
-    have hfc : ContinuousOn f (Icc r₁ r₂) := fun r hr ↦
-      (hf r (hsub hr)).continuousAt.continuousWithinAt
-    have hgc : ContinuousOn g (Icc r₁ r₂) := fun r hr ↦
-      (hg r (hsub hr)).continuousAt.continuousWithinAt
-    constructor
-    · intro h
-      exact ODE_solution_unique_of_mem_Icc_right (s := fun _ ↦ univ)
-        (fun r hr ↦ hlip r (hsub (Ico_subset_Icc_self hr)).1) hfc
-        (fun r hr ↦ (hf r (hsub (Ico_subset_Icc_self hr))).hasDerivWithinAt)
-        (fun _ _ ↦ mem_univ _) hgc
-        (fun r hr ↦ (hg r (hsub (Ico_subset_Icc_self hr))).hasDerivWithinAt)
-        (fun _ _ ↦ mem_univ _) h (right_mem_Icc.2 hr)
-    · intro h
-      exact ODE_solution_unique_of_mem_Icc_left (s := fun _ ↦ univ)
-        (fun r hr ↦ hlip r (hsub (Ioc_subset_Icc_self hr)).1) hfc
-        (fun r hr ↦ (hf r (hsub (Ioc_subset_Icc_self hr))).hasDerivWithinAt)
-        (fun _ _ ↦ mem_univ _) hgc
-        (fun r hr ↦ (hg r (hsub (Ioc_subset_Icc_self hr))).hasDerivWithinAt)
-        (fun _ _ ↦ mem_univ _) h (left_mem_Icc.2 hr)
+    have key : ∀ c ∈ Icc r₁ r₂, f c = g c → EqOn f g (Icc r₁ r₂) := fun c hc ↦
+      ODE.eqOn_Icc_of_lipschitzOnWith (v := fun t ↦ ⇑(-P t)) (s := fun _ ↦ univ)
+        (fun r hr ↦ hlip r (hsub (Ioo_subset_Icc_self hr)).1) hc
+        (fun r hr ↦ (hf r (hsub hr)).continuousAt.continuousWithinAt)
+        (fun r hr ↦ hf r (hsub (Ioo_subset_Icc_self hr))) (fun _ _ ↦ mem_univ _)
+        (fun r hr ↦ (hg r (hsub hr)).continuousAt.continuousWithinAt)
+        (fun r hr ↦ hg r (hsub (Ioo_subset_Icc_self hr))) (fun _ _ ↦ mem_univ _)
+    exact ⟨fun h ↦ key _ (left_mem_Icc.2 hr) h (right_mem_Icc.2 hr),
+      fun h ↦ key _ (right_mem_Icc.2 hr) h (left_mem_Icc.2 hr)⟩
   -- In the base set, two fields agree exactly where their readings agree.
   have hread : ∀ t, γ t ∈ e.baseSet → (V t = W t ↔ f t = g t) := fun t ht ↦ by
     simp only [f, g, sectionCoord_apply]
