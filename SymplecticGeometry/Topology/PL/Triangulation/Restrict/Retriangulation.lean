@@ -220,7 +220,7 @@ theorem mem_realizationPolyhedron_subcomplexOver_iff_e_symm_mem
     y ∈ realizationPolyhedron r.toOrderedTriangulation.K (r.subcomplexOver A) ↔
       t.e.symm (r.toOrderedTriangulation.e y) ∈ t.K.realizationPolyhedron A := by
   rw [← AbstractSimplicialComplex.coe_mem_space_coordSubcomplex_iff (t.e.symm _),
-    coe_e_symm_toOrderedTriangulation_e_apply]
+    ← coord_apply, coord_toOrderedTriangulation_e_apply]
   exact mem_realizationPolyhedron_subcomplexOver_iff y
 
 /-- **The subcomplex over `A` is a pseudomanifold exactly when `A` is.** For a subcomplex `A`

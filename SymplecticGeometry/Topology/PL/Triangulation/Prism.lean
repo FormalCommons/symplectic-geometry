@@ -53,7 +53,7 @@ realization represents.
 
 * `OrderedTriangulation.Retriangulation.restrict_prismComplex_zero`,
   `OrderedTriangulation.Retriangulation.restrict_prismComplex_one`: the two ends of the prism.
-* `OrderedTriangulation.Retriangulation.coe_e_symm_prismHomeomorph_fst`,
+* `OrderedTriangulation.Retriangulation.coord_prismHomeomorph_fst`,
   `OrderedTriangulation.Retriangulation.coe_homeomorphI_prismHomeomorph_snd`: the homeomorphism
   read in coordinates.
 * `OrderedTriangulation.Retriangulation.isPLMap_id_prism`: the identity of `M × Δ¹` is piecewise
@@ -234,10 +234,9 @@ def prismHomeomorph :
 /-- In the coordinates of `s`, the first component of `prismHomeomorph` is the first coordinate
 of the point of `(s.ι → ℝ) × ℝ` that a point of the realization represents. -/
 @[simp]
-theorem coe_e_symm_prismHomeomorph_fst (y : Realization r.prismComplex.vertexScheme) :
-    ((s.e.symm (r.prismHomeomorph y).1).val : s.ι → ℝ) =
+theorem coord_prismHomeomorph_fst (y : Realization r.prismComplex.vertexScheme) :
+    s.coord (r.prismHomeomorph y).1 =
       (r.prismComplex.realizationToAmbient y).1 := by
-  rw [← coord_apply]
   simp [prismHomeomorph]
 
 /-- Read through `Convexity.StdSimplex.homeomorphI`, the second component of `prismHomeomorph` is
@@ -274,8 +273,8 @@ theorem isPLMap_prism_fst : r.prism.IsPLMap s Prod.fst :=
   -- `r.prism` is, by definition, the triangulation by `Vertex.vertexScheme r.prismComplex`
   -- through `(Vertex.realizationHomeomorph r.prismComplex).trans r.prismHomeomorph`.
   isPLMap_vertexScheme_of_coord_eq _ (LinearMap.fst ℝ (s.ι → ℝ) ℝ).toAffineMap fun y => by
-    rw [Homeomorph.trans_apply, coord_apply, coe_e_symm_prismHomeomorph_fst,
-      LinearMap.coe_toAffineMap, LinearMap.fst_apply]
+    rw [Homeomorph.trans_apply, coord_prismHomeomorph_fst, LinearMap.coe_toAffineMap,
+      LinearMap.fst_apply]
 
 /-- Read through `Convexity.StdSimplex.homeomorphI`, the second component of the point of
 `M × Δ¹` given by a point `y` of the realization of the prism is the mean of the levels of the

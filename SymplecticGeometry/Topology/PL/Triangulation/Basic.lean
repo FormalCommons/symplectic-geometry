@@ -332,6 +332,11 @@ theorem coord_injective (s : OrderedTriangulation M) : Function.Injective s.coor
   rw [coord_def]
   exact (injective_realization_coe s.K).comp s.e.symm.injective
 
+/-- Two points have the same barycentric coordinates exactly when they are equal. -/
+@[simp]
+theorem coord_inj (s : OrderedTriangulation M) {x y : M} : s.coord x = s.coord y ↔ x = y :=
+  s.coord_injective.eq_iff
+
 /-- The barycentric coordinates of the points of the space fill the polyhedron of the coordinate
 complex of `s.K`. -/
 @[simp]
@@ -384,13 +389,13 @@ map of coordinate spaces which is piecewise linear on the coordinate image of th
 def IsPLMap (s : OrderedTriangulation M) (t : OrderedTriangulation N) (f : M → N) : Prop :=
   ∃ F : (s.ι → ℝ) → (t.ι → ℝ),
     TauCeti.IsPLOn F (range fun y : Realization s.K => (y.val : s.ι → ℝ)) ∧
-      ∀ y : Realization s.K, F (y.val : s.ι → ℝ) = ((t.e.symm (f (s.e y))).val : t.ι → ℝ)
+      ∀ y : Realization s.K, F (y.val : s.ι → ℝ) = t.coord (f (s.e y))
 
 /-- The witness characterization of `OrderedTriangulation.IsPLMap`. -/
 theorem isPLMap_iff {s : OrderedTriangulation M} {t : OrderedTriangulation N} {f : M → N} :
     s.IsPLMap t f ↔ ∃ F : (s.ι → ℝ) → (t.ι → ℝ),
       TauCeti.IsPLOn F (range fun y : Realization s.K => (y.val : s.ι → ℝ)) ∧
-        ∀ y : Realization s.K, F (y.val : s.ι → ℝ) = ((t.e.symm (f (s.e y))).val : t.ι → ℝ) :=
+        ∀ y : Realization s.K, F (y.val : s.ι → ℝ) = t.coord (f (s.e y)) :=
   Iff.rfl
 
 /-- The identity is piecewise linear from an ordered triangulation to itself. -/
@@ -403,7 +408,7 @@ coordinates it is a constant map. -/
 @[simp]
 theorem isPLMap_const (s : OrderedTriangulation M) (t : OrderedTriangulation N) (y : N) :
     s.IsPLMap t fun _ => y :=
-  ⟨fun _ => ((t.e.symm y).val : t.ι → ℝ),
+  ⟨fun _ => t.coord y,
     TauCeti.isPLOn_continuousAffineMap (ContinuousAffineMap.const ℝ _ _) _, fun _ => rfl⟩
 
 open Geometry.SimplicialComplex (Vertex) in
@@ -427,7 +432,7 @@ theorem isPLMap_vertexScheme_of_coord_eq {E : Type u} [AddCommGroup E] [Module �
   refine isPLMap_iff.mpr
     ⟨G, TauCeti.isPLOn_continuousAffineMap ⟨G, G.continuous_of_finiteDimensional⟩ _,
       fun y => ?_⟩
-  rw [← coord_apply, hf, Vertex.realizationToAmbient_realizationHomeomorph]
+  rw [hf, Vertex.realizationToAmbient_realizationHomeomorph]
   simp [G, ← Finsupp.linearCombination_eq_fintype_linearCombination_apply]
 
 /-- Piecewise-linear maps compose. -/
@@ -438,8 +443,9 @@ theorem IsPLMap.comp {s : OrderedTriangulation M} {t : OrderedTriangulation N}
   obtain ⟨G, hG, hGg⟩ := hg
   refine ⟨G ∘ F, hG.comp hF ?_, fun y => ?_⟩
   · rintro _ ⟨y, rfl⟩
-    exact ⟨t.e.symm (f (s.e y)), (hFf y).symm⟩
-  · simp [hFf, hGg]
+    exact ⟨t.e.symm (f (s.e y)), ((hFf y).trans (t.coord_apply _)).symm⟩
+  · obtain ⟨z, hz⟩ := t.e.surjective (f (s.e y))
+    rw [Function.comp_apply, hFf, ← hz, coord_e_apply, hGg, hz, Function.comp_apply]
 
 /-- A piecewise-linear map is continuous. -/
 theorem IsPLMap.continuous {s : OrderedTriangulation M} {t : OrderedTriangulation N} {f : M → N}
@@ -448,7 +454,7 @@ theorem IsPLMap.continuous {s : OrderedTriangulation M} {t : OrderedTriangulatio
   -- Read `f` on the realizations; in coordinates it is the continuous map `F`.
   have hcoord : Continuous fun y : Realization s.K => t.coord (f (s.e y)) :=
     (hF.continuousOn.comp_continuous (continuous_realization_coe s.K)
-      fun y => mem_range_self y).congr fun y => (hFf y).trans (t.coord_apply _).symm
+      fun y => mem_range_self y).congr hFf
   -- Barycentric coordinates are a closed embedding.
   exact s.e.comp_continuous_iff'.mp (t.isClosedEmbedding_coord.continuous_iff.mpr hcoord)
 
@@ -461,17 +467,18 @@ theorem IsPLMap.exists_injOn_image_eq {s : OrderedTriangulation M} {t : OrderedT
     {f : M → N} (hf : s.IsPLMap t f) (hinj : Function.Injective f) :
     ∃ F : (s.ι → ℝ) → (t.ι → ℝ),
       TauCeti.IsPLOn F (range fun y : Realization s.K => (y.val : s.ι → ℝ)) ∧
-        (∀ x, F (s.e.symm x).val = (t.e.symm (f x)).val) ∧
+        (∀ x, F (s.coord x) = t.coord (f x)) ∧
         InjOn F (range fun y : Realization s.K => (y.val : s.ι → ℝ)) ∧
-        F '' range (fun y : Realization s.K => (y.val : s.ι → ℝ)) =
-          range fun x => ((t.e.symm (f x)).val : t.ι → ℝ) := by
+        F '' range (fun y : Realization s.K => (y.val : s.ι → ℝ)) = range (t.coord ∘ f) := by
   obtain ⟨F, hF, hFf⟩ := hf
-  refine ⟨F, hF, fun x => by simpa using hFf (s.e.symm x), ?_, ?_⟩
+  refine ⟨F, hF, fun x => ?_, ?_, ?_⟩
+  · obtain ⟨y, rfl⟩ := s.e.surjective x
+    rw [coord_e_apply, hFf]
   · -- Barycentric coordinates are injective, and so is `f`.
     rintro _ ⟨y, rfl⟩ _ ⟨y', rfl⟩ h
     rw [hFf, hFf] at h
     obtain rfl : y = y' :=
-      s.e.injective (hinj (t.coord_injective (by rwa [coord_apply, coord_apply])))
+      s.e.injective (hinj (t.coord_injective h))
     rfl
   · rw [← range_comp, ← s.e.surjective.range_comp]
     exact congrArg range (funext fun y => by simp [hFf])
@@ -485,8 +492,7 @@ piecewise affine on its image. -/
 theorem IsPLMap.exists_isPLOn_leftInverse {s : OrderedTriangulation M}
     {t : OrderedTriangulation N} {f : M → N} (hf : s.IsPLMap t f) (hinj : Function.Injective f) :
     ∃ G : (t.ι → ℝ) → (s.ι → ℝ),
-      TauCeti.IsPLOn G (range fun x => ((t.e.symm (f x)).val : t.ι → ℝ)) ∧
-        ∀ x, G (t.e.symm (f x)).val = ((s.e.symm x).val : s.ι → ℝ) := by
+      TauCeti.IsPLOn G (range (t.coord ∘ f)) ∧ ∀ x, G (t.coord (f x)) = s.coord x := by
   -- The coordinate spaces are normed with the sup norm, which needs `Fintype` instances.
   have := Fintype.ofFinite s.ι
   have := Fintype.ofFinite t.ι
@@ -498,7 +504,8 @@ theorem IsPLMap.exists_isPLOn_leftInverse {s : OrderedTriangulation M}
     (by rwa [hL]) (by rwa [hL])
   rw [hL, himage] at hpa
   refine ⟨G, hpa.isPLOn, fun x => ?_⟩
-  rw [← hFf, hG (mem_range_self _)]
+  obtain ⟨y, rfl⟩ := s.e.surjective x
+  rw [← hFf, coord_e_apply, hG (mem_range_self _)]
 
 /-- **An injective piecewise-linear map is a closed embedding**, as a continuous injection from a
 compact space to a Hausdorff one, so a homeomorphism onto its image. -/
@@ -515,13 +522,10 @@ whole space, whose barycentric coordinates are the coordinate image of `t.K`. -/
 theorem IsPLMap.symm {s : OrderedTriangulation M} {t : OrderedTriangulation N} {f : M ≃ₜ N}
     (hf : s.IsPLMap t f) : t.IsPLMap s f.symm := by
   obtain ⟨G, hG, hGf⟩ := hf.exists_isPLOn_leftInverse f.injective
-  have hrange : (range fun x => ((t.e.symm (f x)).val : t.ι → ℝ)) =
-      range fun z : Realization t.K => (z.val : t.ι → ℝ) := by
-    rw [← space_coordComplex, ← t.range_coord, ← f.surjective.range_comp t.coord]
-    exact congrArg range (funext fun x => (t.coord_apply (f x)).symm)
+  have hrange : range (t.coord ∘ f) = range fun z : Realization t.K => (z.val : t.ι → ℝ) := by
+    rw [← space_coordComplex, ← t.range_coord, f.surjective.range_comp]
   refine ⟨G, hrange ▸ hG, fun z => ?_⟩
-  have hz : (z.val : t.ι → ℝ) = (t.e.symm (f (f.symm (t.e z)))).val := by simp
-  rw [hz, hGf]
+  simpa using hGf (f.symm (t.e z))
 
 /-- Transporting the source triangulation along `g` replaces the map by its composite with
 `g`. -/
@@ -552,12 +556,12 @@ theorem isPLMap_of_locally {s : OrderedTriangulation M} {t : OrderedTriangulatio
       ∃ F : (s.ι → ℝ) → (t.ι → ℝ),
         TauCeti.IsPLOn F ((range fun y : Realization s.K => (y.val : s.ι → ℝ)) ∩ V) ∧
           ∀ y' : Realization s.K, (y'.val : s.ι → ℝ) ∈ V →
-            F y'.val = ((t.e.symm (f (s.e y'))).val : t.ι → ℝ)) :
+            F y'.val = t.coord (f (s.e y'))) :
     s.IsPLMap t f := by
   let G : (s.ι → ℝ) → (t.ι → ℝ) :=
     Function.extend (fun y : Realization s.K => (y.val : s.ι → ℝ))
-      (fun y => ((t.e.symm (f (s.e y))).val : t.ι → ℝ)) 0
-  have hG (y : Realization s.K) : G y.val = ((t.e.symm (f (s.e y))).val : t.ι → ℝ) :=
+      (fun y => t.coord (f (s.e y))) 0
+  have hG (y : Realization s.K) : G y.val = t.coord (f (s.e y)) :=
     (injective_realization_coe s.K).extend_apply _ _ y
   refine ⟨G, TauCeti.isPLOn_of_locally fun x hx => ?_, hG⟩
   obtain ⟨y, rfl⟩ := hx
@@ -770,7 +774,7 @@ theorem isPLMap_of_mapDomain {s : OrderedTriangulation M} {t : OrderedTriangulat
   refine ⟨FunOnFinite.continuousLinearMap ℝ ℝ φ, ?_, fun y => ?_⟩
   · exact TauCeti.isPLOn_continuousAffineMap
       (FunOnFinite.continuousLinearMap ℝ ℝ φ).toContinuousAffineMap _
-  · rw [hf, FunOnFinite.continuousLinearMap_coe]
+  · rw [coord_apply, hf, FunOnFinite.continuousLinearMap_coe]
 
 /-- If a map, read through the triangulations, is the realization of a simplicial map `φ`, then
 the barycentric coordinates of the image of a point are those of the point, pushed forward along
@@ -1184,7 +1188,7 @@ theorem isPLMap_addCircle_of_locally {s : OrderedTriangulation M} {f : M → Add
   obtain ⟨V, hV, hyV, F, hF, hFf⟩ := h y
   refine ⟨V, hV, hyV, addCircleCoord ∘ F,
     (isPLOn_addCircleCoord univ).comp hF fun _ _ => mem_univ _, fun y' hy' => ?_⟩
-  rw [hFf y' hy', addCircle_e_symm_apply]
+  rw [hFf y' hy', coord_apply, addCircle_e_symm_apply]
   exact (coe_addCircleHomeomorph_symm_coe _).symm
 
 /-- Each translation of the triangulated circle is piecewise linear. -/

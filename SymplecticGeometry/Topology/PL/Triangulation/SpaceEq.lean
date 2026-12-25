@@ -74,11 +74,10 @@ def homeomorphOfSpaceEq (hL : L.faces.Finite) (h : L.space = s.K.coordComplex.sp
 /-- In the barycentric coordinates of `s`, the homeomorphism `homeomorphOfSpaceEq` is the
 comparison map of the realization of the vertex scheme of `L` into the coordinate space. -/
 @[simp]
-theorem coe_e_symm_homeomorphOfSpaceEq_apply (hL : L.faces.Finite)
+theorem coord_homeomorphOfSpaceEq_apply (hL : L.faces.Finite)
     (h : L.space = s.K.coordComplex.space) (y : Realization L.vertexScheme) :
-    ((s.e.symm (s.homeomorphOfSpaceEq hL h y)).val : s.ι → ℝ) = L.realizationToAmbient y := by
-  rw [← coord_apply, homeomorphOfSpaceEq, Homeomorph.trans_apply,
-    coord_coordComplexHomeomorph_apply]
+    s.coord (s.homeomorphOfSpaceEq hL h y) = L.realizationToAmbient y := by
+  rw [homeomorphOfSpaceEq, Homeomorph.trans_apply, coord_coordComplexHomeomorph_apply]
   simp [Homeomorph.setCongr]
 
 /-- The ordered triangulation of `M` given by a finite geometric complex `L` in the coordinate
@@ -114,8 +113,7 @@ theorem isPLMap_id_ofSpaceEq (hL : L.faces.Finite) (h : L.space = s.K.coordCompl
   -- `s.ofSpaceEq L hL h` is, by definition, the triangulation by `Vertex.vertexScheme L` through
   -- `(Vertex.realizationHomeomorph L).trans (s.homeomorphOfSpaceEq hL h)`.
   exact isPLMap_vertexScheme_of_coord_eq _ (AffineMap.id ℝ (s.ι → ℝ)) fun y => by
-    rw [id, Homeomorph.trans_apply, coord_apply, coe_e_symm_homeomorphOfSpaceEq_apply,
-      AffineMap.id_apply]
+    rw [id, Homeomorph.trans_apply, coord_homeomorphOfSpaceEq_apply, AffineMap.id_apply]
 
 /-- The identity of `M` is piecewise linear from `s` to `s.ofSpaceEq L hL h`. -/
 theorem isPLMap_id_ofSpaceEq_symm (hL : L.faces.Finite) (h : L.space = s.K.coordComplex.space) :

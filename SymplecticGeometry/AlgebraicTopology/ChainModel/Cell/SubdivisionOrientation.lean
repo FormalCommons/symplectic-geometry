@@ -87,13 +87,13 @@ theorem realizationPolyhedronPairMap_stratumSimplicialMap_comp :
   -- The closed stratum pairs of `(ofRetriangulation r).toPLCell` and of `X` agree by definition;
   -- the lemma is taken for `X`, whose triangulation the right side is computed in.
   refine closedStratumPair_hom_ext X fun x ↦ ?_
-  refine Eq.trans ?_ (coe_e_symm_subdivisionPairHom_fst_apply _ _ x).symm
+  refine Eq.trans ?_ (coord_subdivisionPairHom_fst_apply _ _ x).symm
   rw [TopPair.Hom.fst_comp, TopCat.comp_app, realizationPolyhedronPairIso_hom_fst_apply]
   -- The vertex type and the triangulating complex of `(ofRetriangulation r).toPLCell` are those
   -- of `r.toOrderedTriangulation` only by definition, so `rw` does not see the map of pairs of
   -- polyhedra in this goal.
   erw [coe_realizationPolyhedronPairMap_fst_apply]
-  exact (r.coe_e_symm_toOrderedTriangulation_e_apply _).trans
+  exact (r.coord_toOrderedTriangulation_e_apply _).trans
     (realizationToAmbient_realizationHomeomorph_stratumSimplicialMap_realizationMap r s _)
 
 variable [LinearOrder (r.complex.restrictConvexHull (X.stratumComplex s).space).vertices]

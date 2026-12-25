@@ -161,7 +161,8 @@ theorem realizationPolyhedronPairMap_faceSimplicialMap_comp (u : (X.face s).Idx)
   rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopCat.comp_app, TopCat.comp_app,
     realizationPolyhedronPairIso_hom_fst_apply, faceClosedStratumPairHom_fst_apply,
     realizationPolyhedronPairIso_hom_fst_apply, coe_realizationPolyhedronPairMap_fst_apply,
-    Homeomorph.symm_apply_apply, SimplicialMap.realizationMap_val, symm_face_e_val,
+    OrderedTriangulation.coord_e_apply, SimplicialMap.realizationMap_val,
+    OrderedTriangulation.coord_apply, symm_face_e_val,
     coe_faceSimplicialMap]
 
 /-- **The isomorphism of a face in singular homology.** Under the identifications of the
