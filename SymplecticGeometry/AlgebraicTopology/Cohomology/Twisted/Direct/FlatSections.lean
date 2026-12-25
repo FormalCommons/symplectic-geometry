@@ -80,12 +80,15 @@ lemma flatSubmoduleCone_pt (A : Set X) :
     (flatSubmoduleCone L A).pt = ModuleCat.of R (L.flatSubmodule A) :=
   rfl
 
--- Not `@[simp]`: the types in its left-hand side contain projections, such as the carrier of
--- `TopCat.of ↥A`, that `simp` reduces in the goal but not in the keys of a lemma, so `simp` would
--- never try it.
+-- A pre-simp lemma, as in `SymplecticGeometry.Topology.Sheaves.FlatSections`: `simp` rewrites
+-- the fibres of the restricted system in the types of its left-hand side.
+-- Stated with the equation at the type of its right-hand side, which the type of the left-hand
+-- side unfolds to only at default transparency: otherwise `simp` cannot close the equation that
+-- the rewrite leaves.
+@[simp↓]
 lemma flatSubmoduleCone_π_app_apply (A : Set X) (x : FundamentalGroupoid (TopCat.of ↥A))
     (s : L.flatSubmodule A) :
-    (flatSubmoduleCone L A).π.app x s = s.val x.as :=
+    @Eq (L.obj ⟨x.as.val⟩) ((flatSubmoduleCone L A).π.app x s) (s.val x.as) :=
   L.constHomEquivFlatSubmodule_symm_apply_app A (ModuleCat.of R (L.flatSubmodule A))
     LinearMap.id x s
 
@@ -132,12 +135,18 @@ lemma cohomology₀IsoFlatSubmodule_hom_apply_coe (A : Set X)
       (isLimitFlatSubmoduleCone L A) (FundamentalGroupoid.mk x)) c
 
 /-- The value at `x` of the class given by a flat section `s` is `s x`. -/
--- Not `@[simp]`: the types in its left-hand side contain projections, such as the carriers of
--- `ModuleCat.of R (L.flatSubmodule A)` and of `TopCat.of ↥A`, that `simp` reduces in the goal but
--- not in the keys of a lemma, so `simp` would never try it.
+-- A pre-simp lemma, as in `SymplecticGeometry.Topology.Sheaves.FlatSections`: `simp` rewrites
+-- the fibres of the restricted system in the types of its left-hand side.
+-- Stated with the equation at the type of its right-hand side, which the type of the left-hand
+-- side unfolds to only at default transparency: otherwise `simp` cannot close the equation that
+-- the rewrite leaves.
+@[simp↓]
 lemma cohomology₀Eval_cohomology₀IsoFlatSubmodule_inv_apply (A : Set X)
     (s : L.flatSubmodule A) (x : A) :
-    cohomology₀Eval _ x ((cohomology₀IsoFlatSubmodule L A).inv s) = s.val x := by
+    @Eq (L.obj ⟨x.val⟩)
+      (cohomology₀Eval ((pullback (X := TopCat.of ↥A) (ContinuousMap.subtypeVal A)).obj L) x
+        ((cohomology₀IsoFlatSubmodule L A).inv s))
+      (s.val x) := by
   rw [← cohomology₀IsoFlatSubmodule_hom_apply_coe, Iso.inv_hom_id_apply]
 
 /-- Restricting a class in zeroth cohomology from an open set `W` to an open set `V ≤ W` and
@@ -183,19 +192,30 @@ def restrictCohomologyPresheafZeroIso :
 `x`. -/
 -- A pre-simp lemma, as in `SymplecticGeometry.Topology.Sheaves.FlatSections`: `simp` rewrites
 -- the fibres of the restricted system in the types of its left-hand side.
+-- Stated with the equation at the type of its right-hand side, which the type of the left-hand
+-- side unfolds to only at default transparency: otherwise `simp` cannot close the equation that
+-- the rewrite leaves.
 @[simp↓]
 lemma restrictCohomologyPresheafZeroIso_hom_app_apply_coe (V : (Opens X)ᵒᵖ)
     (c : (restrictCohomologyPresheaf L 0).obj V) (x : V.unop) :
-    ((restrictCohomologyPresheafZeroIso L).hom.app V c).val x = cohomology₀Eval _ x c :=
+    @Eq (((pullback (X := TopCat.of ↥(V.unop : Set X)) (ContinuousMap.subtypeVal _)).obj L).obj ⟨x⟩)
+      (((restrictCohomologyPresheafZeroIso L).hom.app V c).val x) (cohomology₀Eval _ x c) :=
   cohomology₀IsoFlatSubmodule_hom_apply_coe L _ c x
 
 /-- The value at `x` of the class given by a flat section `s` over `V` is `s x`. -/
--- Not `@[simp]`: the types in its left-hand side contain projections, such as the carrier of
--- `TopCat.of ↥(V.unop : Set X)`, that `simp` reduces in the goal but not in the keys of a lemma,
--- so `simp` would never try it.
+-- A pre-simp lemma, as in `SymplecticGeometry.Topology.Sheaves.FlatSections`: `simp` rewrites
+-- the fibres of the restricted system in the types of its left-hand side.
+-- Stated with the equation at the type of its right-hand side, which the type of the left-hand
+-- side unfolds to only at default transparency: otherwise `simp` cannot close the equation that
+-- the rewrite leaves.
+@[simp↓]
 lemma cohomology₀Eval_restrictCohomologyPresheafZeroIso_inv_app_apply (V : (Opens X)ᵒᵖ)
     (s : L.flatSectionsPresheaf.obj V) (x : V.unop) :
-    cohomology₀Eval _ x ((restrictCohomologyPresheafZeroIso L).inv.app V s) = s.val x :=
+    @Eq (L.obj ⟨x.val⟩)
+      (cohomology₀Eval
+        ((pullback (X := TopCat.of ↥(V.unop : Set X)) (ContinuousMap.subtypeVal _)).obj L) x
+        ((restrictCohomologyPresheafZeroIso L).inv.app V s))
+      (s.val x) :=
   cohomology₀Eval_cohomology₀IsoFlatSubmodule_inv_apply L _ s x
 
 /-- The isomorphism `restrictCohomologyPresheafZeroIso` is natural in the local system: it takes
@@ -263,13 +283,18 @@ lemma toSheafify_sheafifyRestrictCohomologyPresheafZeroIso_hom_hom
 `c` over `V` in the sheafification is the value of `c` at `x`. -/
 -- A pre-simp lemma, as in `SymplecticGeometry.Topology.Sheaves.FlatSections`: `simp` rewrites
 -- the fibres of the restricted system in the types of its left-hand side.
+-- Stated with the equation at the type of its right-hand side, which the type of the left-hand
+-- side unfolds to only at default transparency: otherwise `simp` cannot close the equation that
+-- the rewrite leaves.
 @[simp↓]
 lemma sheafifyRestrictCohomologyPresheafZeroIso_hom_hom_app_toSheafify_apply_coe
     [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{max v w} R)] (V : (Opens X)ᵒᵖ)
     (c : (restrictCohomologyPresheaf L 0).obj V) (x : V.unop) :
-    ((sheafifyRestrictCohomologyPresheafZeroIso L).hom.hom.app V
-      ((toSheafify (Opens.grothendieckTopology X) (restrictCohomologyPresheaf L 0)).app V c)).val
-        x = cohomology₀Eval _ x c := by
+    @Eq (((pullback (X := TopCat.of ↥(V.unop : Set X)) (ContinuousMap.subtypeVal _)).obj L).obj ⟨x⟩)
+      (((sheafifyRestrictCohomologyPresheafZeroIso L).hom.hom.app V
+        ((toSheafify (Opens.grothendieckTopology X) (restrictCohomologyPresheaf L 0)).app V c)).val
+          x)
+      (cohomology₀Eval _ x c) := by
   rw [← ModuleCat.comp_apply, ← NatTrans.comp_app,
     toSheafify_sheafifyRestrictCohomologyPresheafZeroIso_hom_hom]
   -- The `eqToHom` of the `rfl`-equation `flatSectionsSheaf_presheaf` is the identity by

@@ -98,10 +98,14 @@ lemma restrictCochainComplexPresheaf_obj (V : (Opens X)ᵒᵖ) :
     (restrictCochainComplexPresheaf L).obj V = L.restrictCochainComplex (V.unop : Set X) :=
   rfl
 
+-- Stated with the equation at the type of its right-hand side, which the type of the left-hand
+-- side unfolds to only at default transparency: otherwise `simp` cannot close the equation that
+-- the rewrite leaves.
 @[simp]
 lemma restrictCochainComplexPresheaf_map {V W : (Opens X)ᵒᵖ} (f : V ⟶ W) :
-    (restrictCochainComplexPresheaf L).map f =
-      L.subsetCochainComplexPullback (SetLike.coe_subset_coe.2 (leOfHom f.unop)) :=
+    @Eq (L.restrictCochainComplex (V.unop : Set X) ⟶ L.restrictCochainComplex (W.unop : Set X))
+      ((restrictCochainComplexPresheaf L).map f)
+      (L.subsetCochainComplexPullback (SetLike.coe_subset_coe.2 (leOfHom f.unop))) :=
   rfl
 
 /-- The presheaf of singular cohomology `V ↦ H^q(V; L|V)` on the open sets of `X`, with values
@@ -120,11 +124,16 @@ lemma restrictCohomologyPresheaf_obj (q : ℕ) (V : (Opens X)ᵒᵖ) :
       (L.restrictCochainComplex (V.unop : Set X)).homology q :=
   rfl
 
+-- Stated with the equation at the type of its right-hand side, which the type of the left-hand
+-- side unfolds to only at default transparency: otherwise `simp` cannot close the equation that
+-- the rewrite leaves.
 @[simp]
 lemma restrictCohomologyPresheaf_map (q : ℕ) {V W : (Opens X)ᵒᵖ} (f : V ⟶ W) :
-    (restrictCohomologyPresheaf L q).map f =
-      HomologicalComplex.homologyMap
-        (L.subsetCochainComplexPullback (SetLike.coe_subset_coe.2 (leOfHom f.unop))) q :=
+    @Eq ((L.restrictCochainComplex (V.unop : Set X)).homology q ⟶
+        (L.restrictCochainComplex (W.unop : Set X)).homology q)
+      ((restrictCohomologyPresheaf L q).map f)
+      (HomologicalComplex.homologyMap
+        (L.subsetCochainComplexPullback (SetLike.coe_subset_coe.2 (leOfHom f.unop))) q) :=
   rfl
 
 /-- The restriction map of `restrictCohomologyPresheaf L q` from `W` to `V ≤ W` is the pullback
@@ -154,10 +163,15 @@ def restrictCochainComplexPresheafMap :
   naturality _ _ f := (subsetCochainComplexPullback_coefficient_naturality η
     (SetLike.coe_subset_coe.2 (leOfHom f.unop))).symm
 
+-- Stated with the equation at the type of its right-hand side, which the type of the left-hand
+-- side unfolds to only at default transparency: otherwise `simp` cannot close the equation that
+-- the rewrite leaves.
 @[simp]
 lemma restrictCochainComplexPresheafMap_app (V : (Opens X)ᵒᵖ) :
-    (restrictCochainComplexPresheafMap η).app V = cochainComplexCoefficientMap
-      ((pullback (X := TopCat.of ↥(V.unop : Set X)) (ContinuousMap.subtypeVal _)).map η) :=
+    @Eq (L.restrictCochainComplex (V.unop : Set X) ⟶ K.restrictCochainComplex (V.unop : Set X))
+      ((restrictCochainComplexPresheafMap η).app V)
+      (cochainComplexCoefficientMap
+        ((pullback (X := TopCat.of ↥(V.unop : Set X)) (ContinuousMap.subtypeVal _)).map η)) :=
   (rfl)
 
 variable (L) in
@@ -185,10 +199,16 @@ def restrictCohomologyPresheafMap (q : ℕ) :
     restrictCohomologyPresheaf L q ⟶ restrictCohomologyPresheaf K q :=
   Functor.whiskerRight (restrictCochainComplexPresheafMap η) _
 
+-- Stated with the equation at the type of its right-hand side, which the type of the left-hand
+-- side unfolds to only at default transparency: otherwise `simp` cannot close the equation that
+-- the rewrite leaves.
 @[simp]
 lemma restrictCohomologyPresheafMap_app (q : ℕ) (V : (Opens X)ᵒᵖ) :
-    (restrictCohomologyPresheafMap η q).app V = cohomologyCoefficientMap
-      ((pullback (X := TopCat.of ↥(V.unop : Set X)) (ContinuousMap.subtypeVal _)).map η) q := by
+    @Eq ((L.restrictCochainComplex (V.unop : Set X)).homology q ⟶
+        (K.restrictCochainComplex (V.unop : Set X)).homology q)
+      ((restrictCohomologyPresheafMap η q).app V)
+      (cohomologyCoefficientMap
+        ((pullback (X := TopCat.of ↥(V.unop : Set X)) (ContinuousMap.subtypeVal _)).map η) q) := by
   rw [restrictCohomologyPresheafMap, Functor.whiskerRight_app,
     HomologicalComplex.homologyFunctor_map, restrictCochainComplexPresheafMap_app]
   exact (cohomologyCoefficientMap_eq _ q).symm
@@ -240,12 +260,17 @@ lemma restrictIntCochainComplexPresheaf_obj (V : (Opens X)ᵒᵖ) :
       (L.restrictCochainComplex (V.unop : Set X)).extend ComplexShape.embeddingUpNat :=
   (rfl)
 
+-- Stated with the equation at the type of its right-hand side, which the type of the left-hand
+-- side unfolds to only at default transparency: otherwise `simp` cannot close the equation that
+-- the rewrite leaves.
 @[simp]
 lemma restrictIntCochainComplexPresheaf_map {V W : (Opens X)ᵒᵖ} (f : V ⟶ W) :
-    (restrictIntCochainComplexPresheaf L).map f =
-      HomologicalComplex.extendMap
+    @Eq ((L.restrictCochainComplex (V.unop : Set X)).extend ComplexShape.embeddingUpNat ⟶
+        (L.restrictCochainComplex (W.unop : Set X)).extend ComplexShape.embeddingUpNat)
+      ((restrictIntCochainComplexPresheaf L).map f)
+      (HomologicalComplex.extendMap
         (L.subsetCochainComplexPullback (SetLike.coe_subset_coe.2 (leOfHom f.unop)))
-        ComplexShape.embeddingUpNat :=
+        ComplexShape.embeddingUpNat) :=
   (rfl)
 
 /-- In a degree `n : ℕ`, the restriction map of `restrictIntCochainComplexPresheaf L` is that of
@@ -275,11 +300,16 @@ def restrictIntCochainComplexPresheafMap :
     restrictIntCochainComplexPresheaf L ⟶ restrictIntCochainComplexPresheaf K :=
   Functor.whiskerRight (restrictCochainComplexPresheafMap η) _
 
+-- Stated with the equation at the type of its right-hand side, which the type of the left-hand
+-- side unfolds to only at default transparency: otherwise `simp` cannot close the equation that
+-- the rewrite leaves.
 @[simp]
 lemma restrictIntCochainComplexPresheafMap_app (V : (Opens X)ᵒᵖ) :
-    (restrictIntCochainComplexPresheafMap η).app V =
-      HomologicalComplex.extendMap ((restrictCochainComplexPresheafMap η).app V)
-        ComplexShape.embeddingUpNat :=
+    @Eq (((restrictCochainComplexPresheaf L).obj V).extend ComplexShape.embeddingUpNat ⟶
+        ((restrictCochainComplexPresheaf K).obj V).extend ComplexShape.embeddingUpNat)
+      ((restrictIntCochainComplexPresheafMap η).app V)
+      (HomologicalComplex.extendMap ((restrictCochainComplexPresheafMap η).app V)
+        ComplexShape.embeddingUpNat) :=
   (rfl)
 
 variable (L) in
