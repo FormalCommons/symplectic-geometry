@@ -10,6 +10,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousLinearMapAt
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Diffeomorph
 import TauCeti.Geometry.Manifold.Riemannian.Geodesic.Normal.Uniform
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
+import TauCeti.Topology.MetricSpace.Thickening
 
 /-!
 # A periodic family of charts along a loop with a prescribed first-order jet
@@ -27,12 +28,13 @@ The map is `κ (t, y) = exp_{γ t} (Φ t y)`, for the exponential map of a smoot
 `exists_contMDiff_tangentBundle_curves`. Its smoothness in `(t, y)` comes from that of `exp` on the
 tangent bundle (`TauCeti.Manifold.contMDiffOn_riemannianExp_tangentBundle`) and the joint
 smoothness of `(t, y) ↦ Φ t y` in the tangent bundle
-(`Bundle.contMDiff_totalSpace_mk_apply_of_contMDiff`). Since `γ` is periodic, the compact set
-`γ '' [0, 1]` is all of its image, so one radius `r > 0` makes the ball `B(0, r)` of every
-`T_{γ t} M` a normal domain
+(`Bundle.contMDiff_totalSpace_mk_apply_of_contMDiff`). Since `γ` is continuous and periodic, its
+image is compact (`Function.Periodic.compact_of_continuous`), so one radius `r > 0` makes the ball
+`B(0, r)` of every `T_{γ t} M` a normal domain
 (`IsCompact.exists_pos_exists_isOpen_superset_forall_isNormalDomain_ball`), on which `exp` is
-injective and a local diffeomorphism. By compactness of `[0, 1] × {0}` and periodicity, some
-`ρ > 0` gives `‖Φ t y‖ < r` for all `t` and `‖y‖ < ρ`. The derivative of `exp_p` at `0` is the
+injective and a local diffeomorphism. The open set of `(t, y)` with `‖Φ t y‖ < r` is periodic in
+`t` and contains `ℝ × {0}`, so it contains a band `ℝ × B(0, ρ)` for some `ρ > 0`
+(`IsCompact.exists_univ_prod_thickening_subset_open`). The derivative of `exp_p` at `0` is the
 identity (`TauCeti.Manifold.hasMFDerivAt_riemannianExp_zero`), so that of `κ t` at `0` is `Φ t`.
 
 ## Main results
@@ -96,40 +98,30 @@ theorem exists_loopChart {γ : ℝ → M} {Φ : ℝ → F →L[ℝ] E}
   have hmk : ∀ b b' : M, b = b' → ∀ v : E,
       (TotalSpace.mk' E b v : TangentBundle I M) = TotalSpace.mk' E b' v := by
     rintro b _ rfl v; rfl
-  have hZper : ∀ (n : ℤ) t y, Z (t - n • (1 : ℝ), y) = Z (t, y) := fun n t y ↦ by
-    simp only [Z, hΦ.sub_zsmul_eq n]
-    exact hmk _ _ (hγ.sub_zsmul_eq n) _
-  -- a uniform normal radius `r` along the compact set `γ '' [0, 1]`
-  obtain ⟨r, hr, U, -, hKU, hnorm⟩ := (isCompact_Icc.image hγc :
-    IsCompact (γ '' Icc (0 : ℝ) 1)).exists_pos_exists_isOpen_superset_forall_isNormalDomain_ball
-      (I := I) (M := M)
-  have hnormal : ∀ t, IsNormalDomain I M (γ t) (ball 0 r) := fun t ↦ by
-    have ht : toIcoMod zero_lt_one 0 t ∈ Ico 0 1 := by
-      simpa using toIcoMod_mem_Ico zero_lt_one 0 t
-    have h := hnorm _ (hKU ⟨_, Ico_subset_Icc_self ht, rfl⟩)
-    rwa [toIcoMod, hγ.sub_zsmul_eq] at h
-  -- a radius `δ` with `Φ t y` in the ball of radius `r` for `‖y‖ < δ`, by compactness of a period
-  obtain ⟨δ, hδ, hthick⟩ := (isCompact_Icc.prod isCompact_singleton :
-      IsCompact (Icc (0 : ℝ) 1 ×ˢ {(0 : F)})).exists_thickening_subset_open
+  have hZp : Function.Periodic (fun t y ↦ Z (t, y)) 1 := fun t ↦ funext fun y ↦ by
+    simp only [Z, hΦ t]
+    exact hmk _ _ (hγ t) _
+  -- a uniform normal radius `r` along the compact image of the periodic loop
+  obtain ⟨r, hr, U, -, hKU, hnorm⟩ := (hγ.compact_of_continuous one_ne_zero hγc
+    ).exists_pos_exists_isOpen_superset_forall_isNormalDomain_ball (I := I) (M := M)
+  have hnormal : ∀ t, IsNormalDomain I M (γ t) (ball 0 r) := fun t ↦
+    hnorm _ (hKU (mem_range_self t))
+  -- a radius `δ` with `Φ t y` in the ball of radius `r` for `‖y‖ < δ`, by periodicity
+  obtain ⟨δ, hδ, hsub⟩ :=
+    (isCompact_singleton (x := (0 : F))).exists_univ_prod_thickening_subset_open
     (isOpen_lt ((TauCeti.continuous_norm_bundle E (TangentSpace I)).comp hZ.continuous)
       continuous_const : IsOpen {p : ℝ × F | ‖(Z p).snd‖ < r})
+    (fun t y k h ↦ by
+      have hk : Z (t + k, y) = Z (t, y) := by simpa using congrFun (hZp.int_mul k t) y
+      rwa [mem_ofPred_eq, hk])
     (by
       rintro ⟨t, y⟩ ⟨-, rfl⟩
       rw [mem_ofPred_eq]
       have h0 : (Z (t, 0)).snd = 0 := map_zero (Φ t)
       rw [h0, norm_zero]
       exact hr)
-  have hball : ∀ t y, y ∈ ball (0 : F) δ →
-      ‖(Z (t, y)).snd‖ < r := by
-    intro t y hy
-    have ht : toIcoMod zero_lt_one 0 t ∈ Ico 0 1 := by
-      simpa using toIcoMod_mem_Ico zero_lt_one 0 t
-    have hmem : (toIcoMod zero_lt_one 0 t, y) ∈ thickening δ (Icc (0 : ℝ) 1 ×ˢ {(0 : F)}) :=
-      mem_thickening_iff.2 ⟨(toIcoMod zero_lt_one 0 t, 0),
-        ⟨Ico_subset_Icc_self ht, rfl⟩, by simpa [Prod.dist_eq] using hy⟩
-    have h := hthick hmem
-    rw [mem_ofPred_eq, toIcoMod, hZper] at h
-    exact h
+  have hball : ∀ t y, y ∈ ball (0 : F) δ → ‖(Z (t, y)).snd‖ < r := fun t y hy ↦
+    hsub ⟨mem_univ t, by rwa [thickening_singleton]⟩
   -- `Φ t` as a linear isomorphism onto the tangent space at `γ t`
   let e : ∀ t, F ≃L[ℝ] TangentSpace I (γ t) := fun t ↦
     (LinearEquiv.ofBijective (Φ t : F →ₗ[ℝ] E) (hΦb t)).toContinuousLinearEquiv
@@ -152,7 +144,7 @@ theorem exists_loopChart {γ : ℝ → M} {Φ : ℝ → F →L[ℝ] E}
       (riemannianExp_zero _), fun t ↦ ?_, fun t y₁ hy₁ y₂ hy₂ h ↦
       (hΦb t).1 ((hnormal t).injOn (mem_ball_zero_iff.2 (hball t y₁ hy₁))
         (mem_ball_zero_iff.2 (hball t y₂ hy₂)) h), ?_⟩
-  · have h1 : Z (t + 1, y) = Z (t, y) := by simpa using hZper (-1) t y
+  · have h1 : Z (t + 1, y) = Z (t, y) := congrFun (hZp t) y
     exact congrArg (fun z : TangentBundle I M ↦ riemannianExp I M z.proj z.snd) h1
   · refine (hderiv t).mfderiv.trans (ContinuousLinearMap.ext fun v ↦ ?_)
     -- `ContinuousLinearMap.comp_apply` does not fire: the composite lands in a tangent space
