@@ -137,8 +137,8 @@ theorem exists_stage (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a S G P A m �
       (hs.hasChainExitGraphs.apply_eq 0 h0 (y, t) hb.s_mem v₀ (by
         rw [r_updateBox_self]
         simpa only [Function.update_self] using hb.v₀_mem_closedBall))
-    have hent := hb.followsFlow.entrance_succ (Fin.last k)
-    rw [hb.exit_eq (Fin.last k), Fin.succ_last] at hent
+    have hent := hb.entrance_succ_eq (Fin.last k)
+    rw [Fin.succ_last] at hent
     simp only [Fin.val_last, Function.update_self] at hent hmem
     rw [hent, hπ0] at hmem
     subst hmem
