@@ -108,7 +108,9 @@ morphisms of MF-sets in `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.C
   `SymplecticGeometry.MFSet.intChainsLof_face_face`: a face of a face of a generator is a face of
   the generator, with the composite of the incidence maps as coefficient.
 * `SymplecticGeometry.MFSet.intDifferential_comp_intDifferential`: the differential squares to
-  zero.
+  zero; `SymplecticGeometry.MFSet.intDifferential_intDifferential` and
+  `SymplecticGeometry.MFSet.ofHom_intDifferential_comp_ofHom_intDifferential` state the same
+  applied to a chain and as morphisms of `ℤ`-modules, for `simp`.
 * `SymplecticGeometry.MFSet.intChainComplex_d_intChainsLof`: the differential of the complex of
   chains on the summand of a generator.
 * `SymplecticGeometry.MFSet.chains_hom_ext`: morphisms out of the chains over `R` agree when they
@@ -675,6 +677,7 @@ theorem intDifferential_intChainsLof_face {n : ℕ} (g : Y.Generator X (n + 2))
 
 /-- The **differential squares to zero**: the composite of the differentials of the chains of an
 MF-set over `ℤ`, from degree `n + 2` to degree `n`, vanishes. -/
+@[simp]
 theorem intDifferential_comp_intDifferential (n : ℕ) :
     Y.intDifferential X n ∘ₗ Y.intDifferential X (n + 1) = 0 := by
   refine intChains_hom_ext (M := Y.intChains X n) fun g => LinearMap.ext fun z => ?_
@@ -694,6 +697,19 @@ theorem intDifferential_comp_intDifferential (n : ℕ) :
         (Y.faceOrientationEquiv g.idx t).toLinearMap) z)
   exact (LinearMap.comp_apply _ _ _).symm
 
+/-- The differential squares to zero, applied to a chain `x` of degree `n + 2`. -/
+@[simp]
+theorem intDifferential_intDifferential (n : ℕ) (x : Y.intChains X (n + 2)) :
+    Y.intDifferential X n (Y.intDifferential X (n + 1) x) = 0 :=
+  LinearMap.congr_fun (Y.intDifferential_comp_intDifferential n) x
+
+/-- The differential squares to zero, as a composite of morphisms of `ℤ`-modules. -/
+@[reassoc (attr := simp)]
+theorem ofHom_intDifferential_comp_ofHom_intDifferential (n : ℕ) :
+    ModuleCat.ofHom (Y.intDifferential X (n + 1)) ≫ ModuleCat.ofHom (Y.intDifferential X n) =
+      0 := by
+  rw [← ModuleCat.ofHom_comp, intDifferential_comp_intDifferential, ModuleCat.ofHom_zero]
+
 end Differential
 
 /-! ### The complex of chains -/
@@ -706,9 +722,8 @@ see it as one term after they unfold the complex. -/
 def intChainComplexD (i j : ℕ) :
     ModuleCat.of ℤ (Y.intChains X i) ⟶ ModuleCat.of ℤ (Y.intChains X j) :=
   (ChainComplex.of (fun n => ModuleCat.of ℤ (Y.intChains X n))
-    (fun n => ModuleCat.ofHom (Y.intDifferential X n)) fun n => by
-      rw [← ModuleCat.ofHom_comp, intDifferential_comp_intDifferential]
-      rfl).d i j
+    (fun n => ModuleCat.ofHom (Y.intDifferential X n))
+    Y.ofHom_intDifferential_comp_ofHom_intDifferential).d i j
 
 /-- `SymplecticGeometry.MFSet.intChainComplexD` from degree `n + 1` to degree `n` is
 `SymplecticGeometry.MFSet.intDifferential`. -/
@@ -739,8 +754,8 @@ abbrev intChainComplex : ChainComplex (ModuleCat.{max u v} ℤ) ℕ where
   shape _ _ h := intChainComplexD_eq_zero h
   d_comp_d' := by
     rintro _ _ k rfl rfl
-    rw [intChainComplexD_succ, intChainComplexD_succ, ← ModuleCat.ofHom_comp,
-      intDifferential_comp_intDifferential, ModuleCat.ofHom_zero]
+    rw [intChainComplexD_succ, intChainComplexD_succ,
+      ofHom_intDifferential_comp_ofHom_intDifferential]
 
 /-- Two consecutive differentials `SymplecticGeometry.MFSet.intChainComplexD` compose to zero. -/
 @[reassoc (attr := simp)]

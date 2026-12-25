@@ -97,15 +97,18 @@ theorem deformationPairHom_comp_deformationPairToObstructionPair (I : Finset A) 
 
 variable (k : Type u) [CommRing k] (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (d : ℤ)
 
+-- So that simp can use it, the point `⊤` is stated in `Compacts X` rather than in a type with
+-- `(TopCat.of X).carrier`, which simp reduces in the goal but not when it indexes a lemma.
 /-- **The map of partial virtual complexes of a shrinking commutes with the traces**
 (`TauCeti.ImplicitAtlas.Core.partialVirtualTrace`): on the partial virtual complexes of the whole
 space, the trace `|Γ_J|⁻¹ · pr_e*` of `𝒜` after the map is the trace of `𝒜'`. Both land in the
 invariant chains of the same obstruction pair `(E_B, E_B ∖ 0)`, with the same weight, since the
 groups and obstruction spaces of `𝒜'` are those of `𝒜`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem partialVirtualComplexHom_app_comp_partialVirtualTrace (I : Finset A) {J B : Finset A}
     (hJB : J ⊆ B) :
-    (S.partialVirtualComplexHom k d I hJB).app (op ⊤) ≫ 𝒜.partialVirtualTrace k hΓ d I hJB =
+    (S.partialVirtualComplexHom k d I hJB).app (@op (Compacts X) ⊤) ≫
+        𝒜.partialVirtualTrace k hΓ d I hJB =
       𝒜'.partialVirtualTrace k hΓ d I hJB := by
   have h := congrArg (invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).map
     (S.deformationPairHom_comp_deformationPairToObstructionPair I hJB)
@@ -117,14 +120,16 @@ end Shrinking
 
 variable (k : Type u) [CommRing k] (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (d : ℤ)
 
+-- So that simp can use it, the point `⊤` is stated in `Compacts X` rather than in a type with
+-- `(TopCat.of X).carrier`, which simp reduces in the goal but not when it indexes a lemma.
 /-- **The map of virtual cochain complexes of a shrinking commutes with the global traces**: the
 component `C_vir^{𝒜'}(X; B) ⟶ C_vir^𝒜(X; B)` at the whole space `X` of the map of virtual
 complexes, followed by the global trace `C_vir^𝒜(X; B) ⟶ T_B` of `𝒜`, is the global trace of
 `𝒜'`. Both traces land in the invariant chains `T_B` of the same obstruction pair
 `(E_B, E_B ∖ 0)`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem virtualComplexShrinking_comp_globalTrace (B : Finset A) :
-    (virtualComplexShrinking S k hΓ d B).app (op ⊤) ≫ 𝒜.globalTrace k hΓ d B =
+    (virtualComplexShrinking S k hΓ d B).app (@op (Compacts X) ⊤) ≫ 𝒜.globalTrace k hΓ d B =
       𝒜'.globalTrace k hΓ d B := by
   rw [virtualComplexShrinking_def, globalTrace_eq_intervalDiagramTotalDesc,
     globalTrace_eq_intervalDiagramTotalDesc]

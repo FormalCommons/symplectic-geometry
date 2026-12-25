@@ -10,7 +10,7 @@ import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
-# Continuity of a partial derivative within a set, with a parameter in a manifold
+# Regularity of a partial derivative within a set, with a parameter in a manifold
 
 Let `F : V → N → F'` be a function of a point `z` of a normed space `V` and a point of a manifold
 `N`, that is `Cⁿ` with `1 ≤ n` on `S ×ˢ K` for a set `S ⊆ V` of unique differentiability and any
@@ -23,6 +23,13 @@ adapts Tau Ceti's `ContMDiffAt.fderiv_right`, the same argument for `fderiv` and
 `ContMDiffAt.mfderiv`, to a derivative within a set. Tau Ceti's
 `ContMDiffOn.continuousOn_derivWithin_fst` is the case `V = 𝕜 = F' = ℝ`, read through
 `derivWithin`, and has the same proof.
+
+Also, if `F : (V × E) → X → F'` is `Cⁿ` with `m + 1 ≤ n` on
+`(univ ×ˢ (extChartAt I α).target) ×ˢ S`, the derivative within `S` in the last variable at a
+point of `S` where `S` has unique derivatives, with a chart coordinate of a point of `N` in the
+slot of `E`, is `Cᵐ` on `univ ×ˢ (extChartAt I α).source`
+(`ContDiffOn.contMDiffOn_fderivWithin_extChartAt`), by Mathlib's
+`ContDiffWithinAt.fderivWithin''` in the chart.
 -/
 
 public section
@@ -58,3 +65,33 @@ theorem ContMDiffOn.continuousOn_fderivWithin_fst {S : Set V} (hS : UniqueDiffOn
   erw [inTangentCoordinates_model_space (I := 𝓘(𝕜, V)) (I' := 𝓘(𝕜, F'))] at h
   refine h.continuousWithinAt.congr (fun _ _ ↦ ?_) ?_ <;>
     exact (mfderivWithin_eq_fderivWithin' (fun z ↦ F z _) S _).symm
+
+omit [IsManifold I 1 N] in
+/-- **Smoothness of a partial derivative within a set, read in a chart.** Let
+`F : (V × E) → X → F'` be `Cⁿ` on `(univ ×ˢ (extChartAt I α).target) ×ˢ S`, for a set `S`, a
+point `z₀` of `S` at which `S` has unique derivatives, and a point `α` of `N`. Then the derivative
+within `S` in the last variable at `z₀`, with the chart coordinate of a point `y` of `N` in the
+slot of `E`, `(v, y) ↦ fderivWithin 𝕜 (F (v, extChartAt I α y)) S z₀`, is `Cᵐ` on
+`univ ×ˢ (extChartAt I α).source` for `m + 1 ≤ n`. -/
+theorem ContDiffOn.contMDiffOn_fderivWithin_extChartAt {X : Type*} [NormedAddCommGroup X]
+    [NormedSpace 𝕜 X] {S : Set X} {z₀ : X} (hS : UniqueDiffWithinAt 𝕜 S z₀) (hz₀ : z₀ ∈ S) {α : N}
+    {F : V × E → X → F'} {m n : WithTop ℕ∞} [IsManifold I m N]
+    (hF : ContDiffOn 𝕜 n (Function.uncurry F) ((univ ×ˢ (extChartAt I α).target) ×ˢ S))
+    (hmn : m + 1 ≤ n) :
+    ContMDiffOn (𝓘(𝕜, V).prod I) 𝓘(𝕜, X →L[𝕜] F') m
+      (fun p : V × N ↦ fderivWithin 𝕜 (F (p.1, extChartAt I α p.2)) S z₀)
+      (univ ×ˢ (extChartAt I α).source) := by
+  -- In the chart, the derivative is `Cᵐ` on `univ ×ˢ (extChartAt I α).target`.
+  have hD : ContDiffOn 𝕜 m (fun x : V × E ↦ fderivWithin 𝕜 (F x) S z₀)
+      (univ ×ˢ (extChartAt I α).target) := fun x hx ↦
+    ContDiffWithinAt.fderivWithin'' (g := fun _ ↦ z₀)
+      (by rw [insert_eq_of_mem hx]; exact hF _ ⟨hx, hz₀⟩) contDiffWithinAt_const
+      (Filter.Eventually.of_forall fun _ ↦ hS) hmn
+      (Filter.mem_of_superset self_mem_nhdsWithin (image_subset_iff.2 fun _ _ ↦ hz₀))
+  -- The parameter and the chart at `α`, as a map of `V × N` to `V × E`.
+  have hφ : ContMDiffOn (𝓘(𝕜, V).prod I) 𝓘(𝕜, V × E) m
+      (fun p : V × N ↦ (p.1, extChartAt I α p.2)) (univ ×ˢ (extChartAt I α).source) :=
+    contMDiffOn_fst.prodMk_space (contMDiffOn_extChartAt.comp contMDiffOn_snd
+      fun _ (hp : _ ∈ univ ×ˢ _) ↦ by rw [← extChartAt_source I]; exact hp.2)
+  exact hD.contMDiffOn.comp hφ fun p (hp : p ∈ univ ×ˢ _) ↦
+    mk_mem_prod (mem_univ p.1) ((extChartAt I α).map_source hp.2)
