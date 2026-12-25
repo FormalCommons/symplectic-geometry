@@ -14,6 +14,7 @@ public import TauCeti.Topology.Sheaves.Over
 import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
 import TauCeti.CategoryTheory.ConcreteCategory.Basic
 import SymplecticGeometry.Topology.Sheaves.Restrict.Pushforward
+public import SymplecticGeometry.Topology.Sheaves.ExtensionByZero
 
 /-!
 # The virtual orientation sheaf
@@ -79,6 +80,16 @@ sheaves into the virtual orientation sheaf of `X`, the sheaf of families of sect
   `ι_J_* 𝓛_J` is a pushforward from `V_J`. These components are compatible because the
   comparisons satisfy the cocycle identity
   (`isCompatibleOrientationFamilyOn_chartOrientationSheafTransitionLift`).
+* `virtualOrientationRelBoundary 𝒜 k`: the virtual orientation sheaf relative to the boundary,
+  `j_! j^* 𝔬_X` for the inclusion `j` of the interior `X ∖ ∂X` (`baseInteriorOpens`, open since
+  `∂X` is closed by Tau Ceti's `isClosed_baseBoundary`), built with
+  `TopCat.Sheaf.extendByZeroRestrictFunctor` as for a manifold in
+  `SymplecticGeometry.orientationRelBoundarySheafIso`. The counit of the adjunction between
+  extension by zero and restriction is the monomorphism `virtualOrientationRelBoundaryι` into
+  `𝔬_X`, an isomorphism on stalks off `∂X`
+  (`isIso_stalkFunctor_map_virtualOrientationRelBoundaryι`), and the stalks of
+  `virtualOrientationRelBoundary 𝒜 k` vanish on `∂X`
+  (`isZero_stalk_virtualOrientationRelBoundary`).
 
 The cocycle identity is proved on germs, on the regular zero set `Z_K`. Two sections of `𝓛_K`
 agree when the `Γ_K`-invariant sections of `𝓕_K = o_(X_K^reg) ⊗ o_(E_K)^∨` that they are have
@@ -935,6 +946,84 @@ theorem virtualOrientationSheafFootprintIso_trans_chartOrientationSheafRestrictI
       𝒜.virtualOrientationSheafFootprintIso k J U hUJ := by
   rw [← 𝒜.chartOrientationSheafTransitionIso_of_subset k h U hUI hUJ,
     virtualOrientationSheafFootprintIso_trans_chartOrientationSheafTransitionIso]
+
+/-! ### The virtual orientation sheaf relative to the boundary -/
+
+/-- The interior `X ∖ ∂X` of the base of an implicit atlas with boundary, an open set of `X` since
+the boundary `∂X` is closed (`isClosed_baseBoundary`). -/
+def baseInteriorOpens : Opens (TopCat.of X) :=
+  ⟨bdᶜ, 𝒜.isClosed_baseBoundary.isOpen_compl⟩
+
+@[simp]
+theorem coe_baseInteriorOpens : (𝒜.baseInteriorOpens : Set X) = bdᶜ :=
+  (rfl)
+
+@[simp]
+theorem mem_baseInteriorOpens {x : X} : x ∈ 𝒜.baseInteriorOpens ↔ x ∉ bd :=
+  Iff.rfl
+
+/-- **The virtual orientation sheaf relative to the boundary** `𝔬_(X rel ∂X) = j_! j^* 𝔬_X`, for
+`𝔬_X = virtualOrientationSheaf 𝒜 k` and `j` the inclusion of the interior `X ∖ ∂X`
+(`baseInteriorOpens`): the extension by zero of the restriction of `𝔬_X` to `X ∖ ∂X`. For a
+manifold with boundary, the relative orientation sheaf is the sheaf so built from the
+orientation sheaf (`SymplecticGeometry.orientationRelBoundarySheafIso`).
+
+Milestone: *Virtual orientation sheaf* (`2JTFD`, `TRYF2@1`): the sheaf relative to the
+boundary. -/
+noncomputable def virtualOrientationRelBoundary :
+    TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of X) :=
+  (Sheaf.extendByZeroRestrictFunctor (𝒜.virtualOrientationSheaf k)).obj 𝒜.baseInteriorOpens
+
+theorem virtualOrientationRelBoundary_def :
+    𝒜.virtualOrientationRelBoundary k =
+      (𝒜.baseInteriorOpens.extendByZero (ModuleCat.{w} k)).obj
+        (𝒜.baseInteriorOpens.sheafRestrict.obj (𝒜.virtualOrientationSheaf k)) :=
+  (rfl)
+
+/-- The morphism `j_! j^* 𝔬_X ⟶ 𝔬_X` from the virtual orientation sheaf relative to the boundary
+to the virtual orientation sheaf: the counit of the adjunction between extension by zero and
+restriction along the inclusion `j` of `X ∖ ∂X`. -/
+noncomputable def virtualOrientationRelBoundaryι :
+    𝒜.virtualOrientationRelBoundary k ⟶ 𝒜.virtualOrientationSheaf k :=
+  eqToHom (𝒜.virtualOrientationRelBoundary_def k) ≫
+    (𝒜.baseInteriorOpens.extendByZeroAdjunction (ModuleCat.{w} k)).counit.app
+      (𝒜.virtualOrientationSheaf k)
+
+theorem virtualOrientationRelBoundaryι_def :
+    𝒜.virtualOrientationRelBoundaryι k =
+      eqToHom (𝒜.virtualOrientationRelBoundary_def k) ≫
+        (𝒜.baseInteriorOpens.extendByZeroAdjunction (ModuleCat.{w} k)).counit.app
+          (𝒜.virtualOrientationSheaf k) :=
+  (rfl)
+
+/-- The virtual orientation sheaf relative to the boundary is a subsheaf of the virtual
+orientation sheaf: `virtualOrientationRelBoundaryι` is a monomorphism. -/
+instance mono_virtualOrientationRelBoundaryι : Mono (𝒜.virtualOrientationRelBoundaryι k) := by
+  rw [virtualOrientationRelBoundaryι_def]
+  have := Opens.mono_extendByZeroAdjunction_counit_app 𝒜.baseInteriorOpens
+    (𝒜.virtualOrientationSheaf k)
+  infer_instance
+
+/-- The restriction of `virtualOrientationRelBoundaryι` to `X ∖ ∂X` is an isomorphism. -/
+instance isIso_sheafRestrict_map_virtualOrientationRelBoundaryι :
+    IsIso (𝒜.baseInteriorOpens.sheafRestrict.map (𝒜.virtualOrientationRelBoundaryι k)) := by
+  rw [virtualOrientationRelBoundaryι_def, Functor.map_comp]
+  have := Opens.isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app_self
+    𝒜.baseInteriorOpens (𝒜.virtualOrientationSheaf k)
+  infer_instance
+
+/-- At a point off the boundary, `virtualOrientationRelBoundaryι` is an isomorphism on stalks. -/
+theorem isIso_stalkFunctor_map_virtualOrientationRelBoundaryι {x : X} (hx : x ∉ bd) :
+    IsIso ((Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
+      (𝒜.virtualOrientationRelBoundaryι k).hom) :=
+  Opens.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map _ _ (𝒜.mem_baseInteriorOpens.2 hx)
+
+/-- At a point of the boundary, the stalk of the virtual orientation sheaf relative to the
+boundary is zero. -/
+theorem isZero_stalk_virtualOrientationRelBoundary {x : X} (hx : x ∈ bd) :
+    IsZero ((𝒜.virtualOrientationRelBoundary k).presheaf.stalk x) := by
+  rw [virtualOrientationRelBoundary_def]
+  exact Opens.isZero_stalk_extendByZero_obj _ _ fun h ↦ (𝒜.mem_baseInteriorOpens.1 h) hx
 
 end TauCeti.ImplicitAtlasWithBoundary
 

@@ -31,8 +31,12 @@ that the counit restricts to an isomorphism on `U`, hence on stalks at points of
 (`TopologicalSpace.Opens.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map`). At a point outside
 `U`, both stalks are zero (`TopologicalSpace.Opens.isZero_stalk_extendByZero_obj`).
 
-For such an `F` and an isomorphism `e : j^* F ≅ G` with a sheaf `G` on `U`, the inverse of the
-counit followed by `j_! e` is an isomorphism `F ≅ j_! G`
+For every sheaf `F`, the counit is a monomorphism, since it is an isomorphism on the stalks at the
+points of `U` and its source has zero stalks elsewhere
+(`TopologicalSpace.Opens.mono_extendByZeroAdjunction_counit_app`).
+
+For an `F` whose stalks vanish outside `U` and an isomorphism `e : j^* F ≅ G` with a sheaf `G`
+on `U`, the inverse of the counit followed by `j_! e` is an isomorphism `F ≅ j_! G`
 (`TopologicalSpace.Opens.isoExtendByZeroObj`). Followed by `j_! ψ` and the counit at `F'`, for a
 morphism `ψ : G → j^* F'`, it restricts on `U` to `e` followed by `ψ`
 (`TopologicalSpace.Opens.sheafRestrict_map_isoExtendByZeroObj_hom_comp`); conversely, a morphism
@@ -272,6 +276,23 @@ theorem isIso_extendByZeroAdjunction_counit_app {FC : C → C → Type*} {CC : C
   · exact U.isIso_stalkFunctor_map_extendByZeroAdjunction_counit_app F hx
   · exact ⟨(hF x hx).to_ _, (U.isZero_stalk_extendByZero_obj _ hx).eq_of_src _ _,
       (hF x hx).eq_of_src _ _⟩
+
+/-- For a sheaf `F` on `X`, with values in a concrete category whose forgetful functor preserves
+limits and filtered colimits and reflects isomorphisms, the counit `j_! j^* F → F` of the
+adjunction between extension by zero and restriction along the inclusion `j` of an open subset
+`U` is a monomorphism: it is an isomorphism on the stalks at the points of `U`, and the stalks of
+`j_! j^* F` vanish at the other points. -/
+instance mono_extendByZeroAdjunction_counit_app {FC : C → C → Type*} {CC : C → Type v}
+    [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)] [ConcreteCategory.{v} C FC] [HasLimits C]
+    [PreservesLimits (CategoryTheory.forget C)]
+    [PreservesFilteredColimits (CategoryTheory.forget C)]
+    [(CategoryTheory.forget C).ReflectsIsomorphisms] (F : X.Sheaf C) :
+    Mono ((U.extendByZeroAdjunction C).counit.app F) := by
+  refine (TopCat.Presheaf.mono_iff_stalk_mono _).2 fun x ↦ ?_
+  by_cases hx : x ∈ U
+  · have := U.isIso_stalkFunctor_map_extendByZeroAdjunction_counit_app F hx
+    infer_instance
+  · exact (U.isZero_stalk_extendByZero_obj _ hx).mono _
 
 section IsoExtendByZeroObj
 
