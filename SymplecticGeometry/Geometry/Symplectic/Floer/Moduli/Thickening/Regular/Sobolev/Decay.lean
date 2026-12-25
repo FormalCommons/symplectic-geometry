@@ -14,8 +14,8 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.So
 # Linear exponential decay in a cylinder frame
 
 Let `Φ : x.CylinderFrame i F` be a frame along the cylinder `i` of a thickened Floer trajectory,
-with coefficient field `Φ.frameCoeff` and limit loops `Φ.limitLoopAtBot`, `Φ.limitLoopAtTop`. Let
-`ζ : ℝ × ℝ → F` be a `C¹` map of period one in `t`, bounded near an end, on which the operator of
+with coefficient field `Φ.frameCoeff` and limit loops `Φ.limitLoopAtBot`, `Φ.limitLoopAtTop`. Take
+a `1`-periodic `C¹` map `ζ : ℝ × ℝ → F`, bounded near an end, on which the operator of
 `Φ.frameCoeff` decays like `e^{-ν |s|}` there. If `0 ≤ μ ≤ ν` and the loops
 `Φ.limitLoopAtTop - δ i` (at `+∞`), resp. `Φ.limitLoopAtBot + δ i` (at `-∞`), have return maps
 without eigenvalue one for every `δ ∈ [0, μ]`, then `ζ` decays pointwise like `e^{-μ |s|}` near
