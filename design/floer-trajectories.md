@@ -1660,7 +1660,7 @@ solutions of the linear equation.
   `isClosed_sobolevDomain`, the codomain
   $\prod_i$ `Lp F p stripMeasure` $\times\prod_a$
   `zeroOneSobolevSections (𝒜 a) volume p 0`, and
-  `x.sobolevL w Φ 𝒜 κ p : x.sobolevDomain Φ 𝒜 κ p →L[ℝ] …`, on the
+  `x.sobolevL w Φ hf 𝒜 κ p : x.sobolevDomain Φ 𝒜 κ p →L[ℝ] …`, on the
   cylinder `i` the operator of `frameCoeff Φ - deriv κ • fst` plus
   $e^{\kappa}\Phi^{-1}$ of the finite term, on the sphere `a` the
   `sobolevSuccL` of the Cauchy–Riemann operator plus the finite term;
