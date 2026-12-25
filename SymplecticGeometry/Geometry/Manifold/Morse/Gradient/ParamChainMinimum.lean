@@ -6,6 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainInduction
+import SymplecticGeometry.Analysis.SpecialFunctions.Exp
+import SymplecticGeometry.Geometry.Manifold.Flow.TransverseSlice
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.LastExit
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 
@@ -28,6 +31,15 @@ proves this, and gives the compact set of last free coordinates `v` that the clo
 gluing at such an end takes: the points of the closed ball of radius `ε` about `z₀` in an affine
 subspace `z₀ + H₁` of the unstable subspace of box `k`.
 
+Every chain near the broken chain whose last exit point is near the point read from `(0, z₀)`
+has a partner whose last free coordinate lies on such a slice, when `H₁` is a complement of the
+direction of the flow there: take the partner of
+`SymplecticGeometry.BoxChainData.IsGluingTower.exists_eq_negGradientFlow_of_mem_paramChains`,
+and move its last exit point along its orbit onto the slice (`ParamChainMove/LastExit.lean`). The
+unstable coordinate of box `k` is transverse to the flow at that point
+(`SymplecticGeometry.NegGradientBoxChart.contMDiffAt_readUnstable_and_isCompl_span_mvfderiv`),
+so a small time does it.
+
 ## Main results
 
 * `SymplecticGeometry.BoxChainData.HasChainExitGraphs.exists_forall_snd_last_mem_stableSet`: the
@@ -40,6 +52,8 @@ subspace `z₀ + H₁` of the unstable subspace of box `k`.
   the same for a chart of the induction over the boxes
   (`SymplecticGeometry.BoxChainData.IsGluingTower`), such as the one that
   `SymplecticGeometry.BoxChainData.exists_isParamChart_of_brokenChain` returns.
+* `BoxChainData.IsGluingTower.exists_eq_negGradientFlow_of_mem_paramChains_of_mem_unstableSet`:
+  the existence of a partner whose last free coordinate lies on that slice.
 
 ## References
 
@@ -167,6 +181,141 @@ theorem exists_isCompact_forall_snd_last_mem_stableSet
           ((P (τ, y, v)).2.2 (Fin.last k)).2 ∈ Flow.stableSet (negGradientFlow g hf) c :=
   ht.isGluingChart.hasChainExitGraphs.exists_isCompact_forall_snd_last_mem_stableSet
     ht.isGluingChart.mapsTo_addL hc hind hz₀ hz₀c H₁
+
+/-- **Existence of the partner on the slice, with the last exit moved.** For a chart `P` of the
+induction through the first `k + 1` boxes, let
+`z₀ ≠ 0` with `‖z₀‖ < r k`, whose point `x₀` read in box `k` from `(0, z₀)` lies in the unstable
+set of the critical point `c (k + 1)`, inside a ball of radius `ρ` on which the box reads that
+unstable set in `ker P`, and `H` a complement in `ker P` of the line spanned by the velocity at
+time `0` of `ι (readUnstable (φ t x₀) - z₀)` (`ι` the identification `unstableEquivKer`, `φ` the
+negative gradient flow). Let each `Φ j` read the flow in box `j` (`BoxChainData.ReadsFlow`) and
+let `ε > 0`.
+
+Then there are `δ > 0`, sets `N j` and `V j` as in
+`BoxChainData.IsGluingTower.exists_eq_negGradientFlow_of_mem_paramChains`, and a neighbourhood
+`N'` of `x₀`, with the following property. Let `c` be a chain through the first `k + 1` boxes,
+for the data with the fields `ρ₀`, `r`, `T` and the discs `Γ` of the chart, with box parameters
+in `[0, a]` and below `δ`, whose piece `j` enters box `j` at a point of `N j` for `1 ≤ j ≤ k`,
+leaves box `j` at a point of `V j` for `j < k` and leaves box `k` at a point of `N'`, and whose
+entrance point into box `0` has its stable reading in `S₀`. Then there are times `t j` with
+`|t j| < ε`, `t 0 = 0` and `t j = 0` for `j > k + 1` such that the chain `c.flowMove φ t`
+(`BoxChainData.Chains.flowMove`) has its box parameters `τ'` in `[0, a]` and is `P (τ', y, v)`
+for some `y ∈ S` and `‖v‖ ≤ r k` with `ι (v - z₀) ∈ H`; the unstable coordinate of its last
+exit point is `v`.
+
+The times are those of the partner of
+`BoxChainData.IsGluingTower.exists_eq_negGradientFlow_of_mem_paramChains`, whose last exit
+point is that of `c`, with `t (k + 1)` replaced by the time `s` at which the orbit of that point
+meets the slice `ι (readUnstable · - z₀) ∈ H`. For points near `x₀`, such a time `s` with
+`|s|` small comes from `Flow.eventually_exists_abs_lt_apply_flow_mem_of_isCompl`, with the
+transversality of `NegGradientBoxChart.contMDiffAt_readUnstable_and_isCompl_span_mvfderiv`; the
+last exit point of the partner is moved by `s` with
+`BoxChainData.IsGluingTower.exists_forall_update_negGradientFlow_eq_of_abs_lt`. -/
+theorem exists_eq_negGradientFlow_of_mem_paramChains_of_mem_unstableSet (hΦ : D.ReadsFlow)
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) {ρ : ℝ}
+    (hU : ∀ v ∈ closedBall (0 : E) ρ, (D.B k).q.symm v ∈
+      Flow.unstableSet (negGradientFlow g hf) (D.c (k + 1)) → (D.B k).P v = 0)
+    {z₀ : (D.B k).unstable} (hz₀ : ‖z₀‖ < r k)
+    (hzρ : ‖((D.B k).unstableEquivKer z₀ : E)‖ < ρ) (hz₀0 : z₀ ≠ 0)
+    (hzU : (D.B k).read (0, z₀) ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (k + 1)))
+    {H : Submodule ℝ (LinearMap.ker ((D.B k).P : E →ₗ[ℝ] E))}
+    (hH : IsCompl (ℝ ∙ deriv (fun t ↦ (D.B k).unstableEquivKer
+      ((D.B k).readUnstable (negGradientFlow g hf t ((D.B k).read (0, z₀))) - z₀)) 0) H)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ δ > (0 : ℝ), ∃ N : ℕ → Set M,
+      (∀ j < k, N (j + 1) ∈ 𝓝 (negGradientFlow g hf (T (j + 1)) (w j))) ∧
+      ∃ V : ℕ → Set M, (∀ j < k, V j ∈ 𝓝 (w j)) ∧
+      ∃ N' ∈ 𝓝 ((D.B k).read (0, z₀)),
+      ∀ c ∈ ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).paramChains Γ (Icc 0 a)
+          (k + 1),
+        (∀ j, c.2.1 j < δ) → (∀ j : Fin (k + 1), 0 < (j : ℕ) → (c.2.2 j).1 ∈ N j) →
+        (∀ j : Fin (k + 1), (j : ℕ) < k → (c.2.2 j).2 ∈ V j) →
+        (c.2.2 (Fin.last k)).2 ∈ N' →
+        (D.B 0).readStable (c.2.2 0).1 ∈ S₀ →
+        ∃ t : ℕ → ℝ, t 0 = 0 ∧ (∀ j, k + 1 < j → t j = 0) ∧ (∀ j, |t j| < ε) ∧
+          (c.flowMove (negGradientFlow g hf) t).2.1 ∈ univ.pi (fun _ ↦ Icc 0 a) ∧
+          ∃ y ∈ S, ∃ v ∈ closedBall (0 : (D.B k).unstable) (r k),
+            (D.B k).unstableEquivKer (v - z₀) ∈ H ∧
+            (D.B k).readUnstable ((c.flowMove (negGradientFlow g hf) t).2.2 (Fin.last k)).2 = v ∧
+            P ((c.flowMove (negGradientFlow g hf) t).2.1, y, v) =
+              c.flowMove (negGradientFlow g hf) t := by
+  have hgc := ht.isGluingChart
+  have hE := hgc.hasChainExitGraphs
+  have hz : (D.B k).addL (0, z₀) ∈ (D.B k).q.target :=
+    hgc.mapsTo_addL ⟨mem_closedBall_self ((norm_nonneg z₀).trans hz₀.le),
+      mem_closedBall_zero_iff.2 hz₀.le⟩
+  -- The bounds of the move of the last exit point.
+  obtain ⟨η, hη, ε₀, hε₀, δ₀, hδ₀, hmove⟩ :=
+    ht.exists_forall_update_negGradientFlow_eq_of_abs_lt hΦ hz₀
+  -- Last exit points near the point read from `(0, z₀)` have last free coordinate near `z₀`.
+  obtain ⟨Vk, hVk, hVkv⟩ := hE.exists_mem_nhds_norm_sub_lt_of_le_exp hgc.mapsTo_addL
+    (mem_closedBall_zero_iff.2 hz₀.le) hε₀
+  -- Near the point read from `(0, z₀)`, the orbits meet the slice `ι (readUnstable · - z₀) ∈ H`
+  -- at a small time.
+  have hτs : ∀ᶠ x in 𝓝 ((D.B k).read (0, z₀)), ∃ s, |s| < min η (ε / 2) ∧
+      (D.B k).unstableEquivKer ((D.B k).readUnstable (negGradientFlow g hf s x) - z₀) ∈ H := by
+    let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    obtain ⟨hπ, hπ0, -, hK⟩ := (D.B k).contMDiffAt_readUnstable_and_isCompl_span_mvfderiv hU hz hzρ
+      hz₀0 hzU hH
+    exact Flow.eventually_exists_abs_lt_apply_flow_mem_of_isCompl (contMDiff_neg_mgradient_one hf)
+      (flowOf_neg_mgradient_eq_negGradientFlow g hf) hπ hπ0 hK (lt_min hη (half_pos hε))
+  obtain ⟨δ₁, hδ₁, N, hN, V, hV, hpart⟩ :=
+    ht.exists_eq_negGradientFlow_of_mem_paramChains hΦ (half_pos hε)
+  refine ⟨min δ₁ (min δ₀ (Real.exp (-T₀)) / Real.exp ε),
+    lt_min hδ₁ (div_pos (lt_min hδ₀ (Real.exp_pos _)) (Real.exp_pos _)), N, hN, V, hV,
+    Vk ∩ {x | ∃ s, |s| < min η (ε / 2) ∧
+      (D.B k).unstableEquivKer ((D.B k).readUnstable (negGradientFlow g hf s x) - z₀) ∈ H},
+    inter_mem hVk hτs, ?_⟩
+  intro c hc hcδ hcN hcV hcN' h0
+  -- The partner, with the times `t`, whose last exit point is that of `c`.
+  obtain ⟨t, ht0, htk, htε, hτ'a, y, hy, v, hv, hPv⟩ :=
+    hpart c hc (fun j ↦ (hcδ j).trans_le (min_le_left _ _)) hcN hcV h0
+  set φ := negGradientFlow g hf
+  set τ' := (c.flowMove φ t).2.1 with hτ'
+  have htk1 : t (k + 1) = 0 := htk _ (Nat.lt_succ_self k)
+  have hlast : τ' (Fin.last k) < min δ₀ (Real.exp (-T₀)) := by
+    rw [hτ', Chains.flowMove_snd_fst]
+    refine Real.mul_exp_sub_lt_of_lt_div_exp (param_mem_of_mem_pieceChains _ hc _).1
+      ((hcδ _).trans_le (min_le_right _ _)) ?_
+    rw [Fin.val_last, htk1, sub_zero]
+    linarith [le_abs_self (t k), htε k]
+  have hend : ((c.flowMove φ t).2.2 (Fin.last k)).2 = (c.2.2 (Fin.last k)).2 := by
+    rw [Chains.flowMove_snd_snd]
+    simp only [Fin.val_last, htk1, Flow.map_zero_apply]
+  have hvz : ‖v - z₀‖ < ε₀ := hVkv τ' hτ'a (hlast.le.trans (min_le_right _ _)) y hy v hv
+    (by rw [hPv, hend]; exact hcN'.1)
+  -- Move the last exit point of the partner by a time `s` taking its orbit to the slice.
+  obtain ⟨s, hs, hsH⟩ := hcN'.2
+  obtain ⟨hτ''a, hτ''T, v'', hv'', hmv⟩ := hmove τ' hτ'a (hlast.trans_le (min_le_left _ _)) y hy
+    v hvz s (hs.trans_le (min_le_left _ _))
+  have ht' : t + Pi.single (k + 1) s = Function.update t (k + 1) s := by
+    rw [Pi.update_eq_sub_add_single, htk1, Pi.single_zero, sub_zero]
+  rw [hPv, Chains.flowMove_flowMove, ht'] at hmv
+  set τ'' := Function.update τ' (Fin.last k) (τ' (Fin.last k) * Real.exp (-s)) with hτ''
+  have hτ''mem : τ'' ∈ univ.pi fun _ ↦ Icc 0 a :=
+    (update_mem_pi_iff_of_mem hτ'a).2 fun _ ↦ hτ''a
+  have hτ''k : τ'' (Fin.last k) ≤ Real.exp (-T₀) := by
+    rw [hτ'', Function.update_self]
+    exact hτ''T
+  have hsnd : (c.flowMove φ (Function.update t (k + 1) s)).2.1 = τ'' := by
+    rw [hmv]
+    exact hgc.isParamChart.snd_fst_apply τ'' hτ''mem y hy v'' hv''
+  -- The unstable coordinate of the new last exit point is `v''`, on the slice.
+  have hrd := hE.readUnstable_snd_last_of_le_exp hgc.mapsTo_addL hτ''mem hτ''k hy hv''
+  rw [← hmv, Chains.flowMove_snd_snd] at hrd
+  simp only [Fin.val_last, Function.update_self] at hrd
+  refine ⟨Function.update t (k + 1) s, by rw [Function.update_of_ne (by omega), ht0],
+    fun j hj ↦ by rw [Function.update_of_ne (by omega), htk j (by omega)], fun j ↦ ?_,
+    hsnd ▸ hτ''mem, y, hy, v'', hv'', ?_, ?_, by rw [hsnd, hmv]⟩
+  · rw [Function.update_apply]
+    split_ifs
+    · exact hs.trans_le ((min_le_right _ _).trans (half_le_self hε.le))
+    · exact (htε j).trans (half_lt_self hε)
+  · rw [← hrd]
+    exact hsH
+  · rw [Chains.flowMove_snd_snd]
+    simpa only [Fin.val_last, Function.update_self] using hrd
+
 
 end IsGluingTower
 
