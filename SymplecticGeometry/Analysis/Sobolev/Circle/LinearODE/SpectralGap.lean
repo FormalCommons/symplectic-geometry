@@ -52,19 +52,28 @@ namespace TauCeti
 
 namespace CircleSobolev
 
-variable (T : ℝ) [Fact (0 < T)] {F : Type u} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
-  [FiniteDimensional ℂ F] (S : C(AddCircle T, F →L[ℝ] F))
+variable (T : ℝ) [Fact (0 < T)]
+
+section NormedSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+  (S : C(AddCircle T, E →L[ℝ] E))
 
 /-- **Eigenvalues of the asymptotic operator are non-invertible shifts.** If a nonzero `a ∈ H¹`
 satisfies `A a = λ a` for the asymptotic operator `A = J₀ (d/dt - S_t)`, then the loop operator
 `ζ ↦ ζ' - (S_t - λ J₀) ζ` of the shifted loop is not invertible from `H¹` to `H⁰`. -/
-theorem not_isInvertible_loopOperator_sub_smul_const_I {a : CircleSobolev 1 F} (ha : a ≠ 0)
+theorem not_isInvertible_loopOperator_sub_smul_const_I {a : CircleSobolev 1 E} (ha : a ≠ 0)
     {lam : ℝ} (h : I • loopOperator T S a = lam • inclusion zero_le_one a) :
     ¬ (loopOperator T
-      (S - lam • ContinuousMap.const _ (I • ContinuousLinearMap.id ℝ F))).IsInvertible := by
+      (S - lam • ContinuousMap.const _ (I • ContinuousLinearMap.id ℝ E))).IsInvertible := by
   rw [← ContinuousLinearMap.isInvertible_I_smul_iff, I_smul_loopOperator_sub_smul_const_I]
   refine fun hL ↦ ha (hL.injective ?_)
   simp [h]
+
+end NormedSpace
+
+variable {F : Type u} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
+  (S : C(AddCircle T, F →L[ℝ] F))
 
 /-- **A spectral gap of the asymptotic operator around `[0, μ]`.** Let every `S_t` be
 infinitesimally symplectic for `ω₀ = Im ⟪·, ·⟫`, let `0 ≤ μ`, and let the loop operator
@@ -82,17 +91,9 @@ theorem exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc
   have := FiniteDimensional.completeSpace ℂ F
   -- The shifts at which the loop operator is invertible form an open set containing `[0, μ]`.
   set U : Set ℝ := {δ | (loopOperator T
-    (S - δ • ContinuousMap.const _ (I • ContinuousLinearMap.id ℝ F))).IsInvertible} with hU
-  have hUo : IsOpen U := by
-    have hU' : U = (fun δ : ℝ ↦ I • loopOperator T S -
-        δ • (inclusion (E := F) zero_le_one).restrictScalars ℝ) ⁻¹'
-          {L | L.IsInvertible} := by
-      ext δ
-      simp only [hU, Set.mem_ofPred_eq, Set.mem_preimage, ← I_smul_loopOperator_sub_smul_const_I,
-        ContinuousLinearMap.isInvertible_I_smul_iff]
-    rw [hU']
-    exact ContinuousLinearMap.isOpen_setOfPred_isInvertible.preimage
-      (continuous_const.sub (continuous_id.smul continuous_const))
+    (S - δ • ContinuousMap.const _ (I • ContinuousLinearMap.id ℝ F))).IsInvertible}
+  have hUo : IsOpen U := ContinuousLinearMap.isOpen_setOfPred_isInvertible.preimage
+    ((continuous_loopOperator T).comp (continuous_const.sub (continuous_id.smul continuous_const)))
   obtain ⟨ε, hε, hεU⟩ := hUo.exists_pos_Ioo_subset_of_Icc_subset hL
   have h0 : (loopOperator T S).IsInvertible := by
     convert hL 0 ⟨le_rfl, hμ⟩ using 2
