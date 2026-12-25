@@ -38,6 +38,18 @@ is a PL triangulation of the boundary
 itself it is the boundary triangulation
 (`SymplecticGeometry.PLCell.PLTriangulation.restrictBoundary_refl`).
 
+Conversely, an ordered triangulation `t` of a cell `X` (for which the identity is piecewise
+linear from the triangulation of `X`) is a PL triangulation of `X` as soon as a subcomplex `P`
+with the boundary as polyhedron is identified with a PL triangulation `T` of the boundary: by an
+equivalence `F` of vertices that carries the faces of the restriction of `t` to `P` onto those
+of `T` and induces the identity of the boundary
+(`SymplecticGeometry.PLCell.PLTriangulation.ofBoundaryEquiv`). Its subcomplex of a proper stratum
+is that of `T`, carried into `t` along `F.symm`, since the barycentric coordinates of a point of
+the boundary in `t` are those in `T`, carried along `F.symm`
+(`SymplecticGeometry.PLCell.PLTriangulation.e_symm_val_eq_mapDomain_comp_symm`); its restriction
+to the boundary is `T`, up to `F`
+(`SymplecticGeometry.PLCell.PLTriangulation.map_restrictBoundary_ofBoundaryEquiv_subcomplex`).
+
 An isomorphism of cells `f : X ⟶ Y` restricts to a piecewise-linear homeomorphism of the
 boundaries (`SymplecticGeometry.PLCell.Iso.boundaryPLHomeomorph`) that maps closed strata to
 closed strata through `f.idxIso`
@@ -62,6 +74,9 @@ subcomplexes, that Pardon's proof of [Pardon2016, Lemma 8.7.7] extends over the 
   triangulation of a cell that triangulates the boundary.
 * `SymplecticGeometry.PLCell.PLTriangulation.restrictBoundary`: the restriction of a PL
   triangulation of a cell to the boundary.
+* `SymplecticGeometry.PLCell.PLTriangulation.ofBoundaryEquiv`: a PL triangulation of a cell
+  from an ordered triangulation whose boundary subcomplex is identified with a PL triangulation of
+  the boundary.
 * `SymplecticGeometry.PLCell.BoundaryPLTriangulation.map`,
   `SymplecticGeometry.PLCell.BoundaryPLTriangulation.mapEquiv`: the transport of PL
   triangulations of the boundary along an isomorphism of cells, and the equivalence it gives.
