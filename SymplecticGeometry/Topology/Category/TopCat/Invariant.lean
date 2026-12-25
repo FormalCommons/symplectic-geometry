@@ -15,8 +15,8 @@ public import Mathlib.Topology.Homeomorph.Defs
 Let a monoid `M` act on a space `Y` by homeomorphisms, through `ρ : M →* (Y ≃ₜ Y)`. This file
 records the morphism `TopCat.actionHom ρ g : Y ⟶ Y` of each `ρ g`, with how it meets the monoid
 structure and preimages of opens, and lemmas on maps that are invariant, `q (ρ g y) = q y`, or
-equivariant along a monoid hom. The former are used wherever sheaves are pushed forward along
-such maps, the latter wherever sheaves are pulled back along them.
+equivariant along a monoid hom. Invariant maps are used wherever sheaves are pushed forward
+along such maps, equivariant maps wherever sheaves are pulled back along them.
 
 ## Main definitions and results
 
@@ -39,9 +39,10 @@ such maps, the latter wherever sheaves are pulled back along them.
   `π'`, compose to a map that is equivariant along `π'.comp π`.
 * `TopCat.apply_ker_apply_eq_of_semiconj`: for a map equivariant along a hom `π` out of a group,
   the kernel of `π` acts along its fibres.
-* `TopCat.exists_comp_apply_eq_one_of_comp_apply_eq`: for equivariant maps `p` and `p'` along
-  `π` and `π'`, with `π` onto, if the fibres of `p` and of `p'` lie in orbits of the kernels of
-  `π` and `π'`, then those of `p ≫ p'` lie in orbits of the kernel of `π'.comp π`.
+* `TopCat.exists_comp_apply_eq_one_of_comp_apply_eq`: for a map `p` equivariant along a
+  surjective monoid hom `π` and any map `p'` out of its target, if the fibres of `p` lie in orbits
+  of the kernel of `π` and those of `p'` in orbits of the kernel of a monoid hom `π'`, then those
+  of `p ≫ p'` lie in orbits of the kernel of `π'.comp π`.
 -/
 
 public section
@@ -173,10 +174,10 @@ theorem apply_ker_apply_eq_of_semiconj {G : Type*} [Group G] {Y' : TopCat.{u}}
   rintro ⟨g, hg⟩ y
   simp [hp, MonoidHom.mem_ker.1 hg]
 
-/-- Let `p` and `p'` be equivariant along `π : G →* G'` and `π' : G' →* M`, with `π` surjective.
-If each fibre of `p` lies in an orbit of the kernel of `π`, and each fibre of `p'` lies in an
-orbit of the kernel of `π'`, then each fibre of `p ≫ p'` lies in an orbit of the kernel of
-`π' ∘ π`. -/
+/-- Let `p : Y₁ ⟶ Y₂` be equivariant along a surjective monoid hom `π : G →* G'`, let
+`p' : Y₂ ⟶ Y` be any map, and let `π' : G' →* M`. If each fibre of `p` lies in an orbit of the
+kernel of `π`, and each fibre of `p'` lies in an orbit of the kernel of `π'` (acting on `Y₂`),
+then each fibre of `p ≫ p'` lies in an orbit of the kernel of `π' ∘ π`. -/
 theorem exists_comp_apply_eq_one_of_comp_apply_eq {G G' : Type*} [Monoid G] [Monoid G']
     {Y₁ Y₂ : TopCat.{u}} {σ₁ : G →* (Y₁ ≃ₜ Y₁)} {σ₂ : G' →* (Y₂ ≃ₜ Y₂)} {π : G →* G'}
     {π' : G' →* M} {p : Y₁ ⟶ Y₂} {p' : Y₂ ⟶ Y} (hp : ∀ g y, p (σ₁ g y) = (σ₂.comp π) g (p y))
