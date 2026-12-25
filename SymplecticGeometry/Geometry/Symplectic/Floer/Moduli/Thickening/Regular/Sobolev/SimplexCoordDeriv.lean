@@ -73,10 +73,8 @@ domain, the simplex coordinate of the flow lines `v.flowLine τ` has velocity
 theorem hasDerivAt_simplexCoord_flowLine (z : x.domain.punctured) :
     HasDerivAt (fun τ ↦ x.domain.simplexCoord (v.flowLine τ) z)
       (x.domain.simplexCoordDeriv (fun i ↦ x.flowLine i 0) z (deriv v.χ 0)) 0 := by
-  have hv : HasDerivAt v.χ (deriv v.χ 0) 0 :=
-    (v.contDiff_χ.differentiable (by simp) 0).hasDerivAt
   have h := (v.χ_zero ▸ x.domain.hasFDerivWithinAt_simplexCoordThrough z
-    fun i ↦ (x.flowLine i).apply_mem_orderPolytope 0).comp_hasDerivAt 0 hv
+    fun i ↦ (x.flowLine i).apply_mem_orderPolytope 0).comp_hasDerivAt 0 (v.hasDerivAt_χ 0)
     (.of_forall fun τ i _ ↦ v.mem_orderPolytope τ i)
   refine (v.χ_zero ▸ h).congr_of_eventuallyEq (.of_forall fun τ ↦ ?_)
   simp only [Function.comp_apply, ← TrajectoryDomain.simplexCoordThrough_apply_zero,

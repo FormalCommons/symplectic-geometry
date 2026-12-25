@@ -20,7 +20,6 @@ import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Analysis.Sobolev.Strip.WindowDecay
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Decay
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.FiniteTermDecay
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Limit.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Variation
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Sobolev.NodeSubspace
@@ -152,6 +151,9 @@ two pieces on each cylinder and on each sphere.
   times the jet of `η` plus `κ' e^{κ} η` in the `∂ₛ` slot (`TauCeti.StripSobolev.jet_smul_fst`),
   which `weightedCoeff` cancels, and
   `CylinderFrame.frameCoeff_jet_toEquiv_symm_cylinderVariation` reads the rest.
+* `CylinderFrame.continuous_inverse_comp_cylinderFiniteTerm`: the term of finite rank read in a
+  frame, `z ↦ (Φ z).inverse ∘L x.cylinderFiniteTerm w i z`, is continuous; unlike the operator
+  norm of the term itself, it does not depend on the charts of `M`.
 * `CylinderFrame.memLp_exp_smul_inverse_comp_cylinderFiniteTerm`,
   `CylinderFrame.coeFn_weightedFiniteTermL`:
   for a continuous weight the weighted finite term, as an operator-valued section, lies in every
@@ -480,8 +482,9 @@ theorem weightedCoeff_apply_apply (κ : ℝ → ℝ) (z : ℝ × ℝ) (v : F × 
 
 /-- **The weighted coefficient field is essentially bounded** on the strip when the weight has
 bounded derivative: `frameCoeff Φ` is (`memLp_frameCoeff`), and so is `κ'(s) • fst`. -/
-theorem memLp_weightedCoeff [FiniteDimensional ℝ F] {κ : ℝ → ℝ} {C : ℝ}
+theorem memLp_weightedCoeff {κ : ℝ → ℝ} {C : ℝ}
     (hκ : ∀ s, ‖deriv κ s‖ ≤ C) : MemLp (Φ.weightedCoeff κ) ∞ StripSobolev.stripMeasure := by
+  have := Φ.finiteDimensional
   -- The type is given so that `MemLp.sub` takes the normed structure of the operators.
   refine MemLp.sub (E := F × F × F →L[ℝ] F) Φ.memLp_frameCoeff
     (memLp_top_of_bound ?_ C (Eventually.of_forall fun z ↦ ?_))
@@ -512,12 +515,27 @@ theorem weightedOperatorL_apply (κ : ℝ → ℝ) (p : ℝ≥0∞) [Fact (1 ≤
   (rfl)
 
 /-- For a weight with bounded derivative, the elliptic part acts pointwise on the jet of `ζ`. -/
-theorem coeFn_weightedOperatorL [FiniteDimensional ℝ F] {κ : ℝ → ℝ} {C : ℝ}
+theorem coeFn_weightedOperatorL {κ : ℝ → ℝ} {C : ℝ}
     (hκ : ∀ s, ‖deriv κ s‖ ≤ C) (p : ℝ≥0∞) [Fact (1 ≤ p)] (ζ : CylinderSobolev.W1p F p) :
     Φ.weightedOperatorL κ p ζ =ᵐ[StripSobolev.stripMeasure]
       fun z ↦ Φ.weightedCoeff κ z ((ζ : Lp (F × F × F) p StripSobolev.stripMeasure) z) := by
   rw [weightedOperatorL_apply]
   exact coeFn_jetOperator (Φ.memLp_weightedCoeff hκ) _
+
+/-- **The term of finite rank read in a frame is continuous** in the point of the cylinder, as a
+map into the continuous linear maps to `F`: on each vector it is the reading in the frame of a
+vector field along the cylinder that is continuous into the tangent bundle
+(`contMDiff_cylinderFiniteTerm_tangentBundle`, `CylinderFrame.continuous_toEquiv_symm_apply`),
+and its domain is finite-dimensional. Both `Φ z` and the value of the term are read in the chart
+at `x.u (cylinderPoint i z)`, so the composite does not depend on the charts of `M`. -/
+theorem continuous_inverse_comp_cylinderFiniteTerm :
+    Continuous fun z ↦ (Φ z).inverse ∘L x.cylinderFiniteTerm w i z := by
+  refine continuous_clm_apply.2 fun Q ↦ ?_
+  simp only [ContinuousLinearMap.comp_apply, ← Φ.coe_toEquiv, ContinuousLinearMap.inverse_equiv,
+    ContinuousLinearEquiv.coe_coe]
+  exact Φ.continuous_toEquiv_symm_apply (V := fun z ↦ x.cylinderFiniteTerm w i z Q)
+    ((x.contMDiff_cylinderFiniteTerm_tangentBundle w i Q).continuous.congr fun z ↦
+      by rw [PreTrajectory.cylinderMap_def])
 
 /-- For a continuous weight `κ`, the weighted term of finite rank as an operator-valued section,
 `z ↦ e^{κ(s)} (Φ z)⁻¹ ∘ x.cylinderFiniteTerm w i z`, lies in every `Lᵖ` of the strip: it is
@@ -709,7 +727,7 @@ vanishes for `|z.1|` large, the elliptic part `weightedOperatorL` on the weighte
 variation plus the term of finite rank `weightedFiniteTermL` on the variation at the extra marks,
 `deriv v.χ 0` and `deriv v.e 0`, is almost everywhere the weighted reading
 `z ↦ e^{κ(s)} (Φ i z)⁻¹ (x.cylinderLinearization w v i z)` of the cylinder linearization. -/
-theorem Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL [FiniteDimensional ℝ F]
+theorem Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL
     {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ} {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ)
     {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ⊤) (v : x.Variation) (i : Fin (x.domain.length + 1))
     (hv : ∃ R, ∀ z : ℝ × ℝ, R ≤ |z.1| → x.cylinderLinearization w v i z = 0) :
@@ -796,8 +814,7 @@ difference of two coordinates equal at `τ = 0`, have a local extremum at `τ = 
 derivative vanishes. -/
 theorem Variation.deriv_χ_zero_mem_flowLineDirections (v : x.Variation) :
     deriv v.χ 0 ∈ x.flowLineDirections := by
-  have hχ (i) : HasDerivAt (fun τ ↦ v.χ τ i) (deriv v.χ 0 i) 0 :=
-    hasDerivAt_pi.1 (v.contDiff_χ.differentiable (by simp) 0).hasDerivAt i
+  have hχ := v.hasDerivAt_χ_apply 0
   have h₀ (i) : v.χ 0 i = x.flowLine i 0 := by simp
   refine fun i ↦ ⟨fun j hj ↦ ?_, fun j k hjk ↦ ?_⟩
   · exact (hχ i).apply_eq_zero_of_mem_orderPolytope (v.mem_orderPolytope · i) (h₀ i ▸ hj)
@@ -1141,29 +1158,16 @@ theorem sphereSobolevSuccL_add_sphereSobolevK_of_variation (v : x.Variation)
         sphereSobolevK hf 𝒜 p w ((fun z ↦ v.mapVariation z, deriv v.χ 0), deriv v.e 0) :
         SobolevSection 𝒜.tangentHom volume p 0) =
       SobolevSection.ofContMDiffSection 𝒜.tangentHom volume p 0 η := by
-  set κ : Cₛ^((0 : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] G, fun y : OnePoint ℂ ↦
-      TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ]
-        ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
-          (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
-            f).Fiber y⟯ :=
-    ContMDiffSection.ofLE (by simp)
-      (x.sphereSplittingForm w G hf ((fun z ↦ v.mapVariation z, deriv v.χ 0), deriv v.e 0))
-    with hκ
-  have hD : ∀ y, inhomogeneousLinearizedCauchyRiemannOperator f
-      (σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
-        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1))
-      (x.sphereFrozenTerm ha x.e) ξ y = (η - κ) y := fun y ↦ ContinuousLinearMap.ext fun ζ ↦
-    ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
-      (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
-        f).fiberEquiv y |>.injective <| by
-      have h := sphereLinearization_eq_add (w := w) v hf hξ y ζ
-      rw [← hη, ← fiberEquiv_sphereSplittingForm_apply G hf] at h
-      simp only [ContMDiffSection.coe_sub, Pi.sub_apply, sub_apply, map_sub,
-        h, hκ, ContMDiffSection.coe_ofLE]
-      exact (add_sub_cancel_right _ _).symm
-  have hsum : η - κ + κ = η := sub_add_cancel η κ
-  rw [coe_sphereSobolevSuccL_ofContMDiffSection hf 𝒜 p 0 hD,
-    coe_sphereSobolevK, ← hκ, ← map_add, hsum]
+  rw [coe_sphereSobolevK, sphereSobolevSuccL_def]
+  refine IsRealCauchyRiemannOperator.coe_sobolevSuccL_ofContMDiffSection_add _ _ _ _ _ _
+    fun y ↦ ContinuousLinearMap.ext fun ζ ↦
+      ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
+          f).fiberEquiv y |>.injective ?_
+  have h := sphereLinearization_eq_add (w := w) v hf hξ y ζ
+  rw [← hη, ← fiberEquiv_sphereSplittingForm_apply G hf] at h
+  rw [add_apply, map_add, ContMDiffSection.coe_ofLE]
+  exact h.symm
 
 end SphereComponent
 
@@ -1191,8 +1195,7 @@ reads the values at the points of a splitting. On `sobolevDomain` this value doe
 the point chosen over `z`, since the values at the two points of each node of the punctured domain
 agree there. -/
 def sobolevPointEvalL :
-    SobolevProduct F 𝒜 p →L[ℝ]
-      ((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E) :=
+    SobolevProduct F 𝒜 p →L[ℝ] x.FiniteDirections :=
   ((ContinuousLinearMap.pi fun z : x.extraMarks ↦
       sobolevEvalL Φ 𝒜 κ p (z.val.val.out : Σ _ : x.domain.V, OnePoint ℂ)).prod
     ((ContinuousLinearMap.fst ℝ _ _).comp

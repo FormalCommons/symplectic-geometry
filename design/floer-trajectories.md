@@ -1516,7 +1516,7 @@ solutions of the linear equation.
   - the operator norm of `x.cylinderFiniteTerm w i z` depends on the
     chart that `ChartedSpace E M` picks at `x.u (cylinderPoint i z)`, and
     rescaling those charts along a sequence of points makes it unbounded,
-    so it is read in a frame, in `FiniteTermDecay.lean`.
+    so it is read in a frame, in `Weighted.lean`.
 - `SphereComparison.lean`: `x.sphereLinearization_eq_add`, on each
   sphere the derivative at the fixed structure `J_a` is a smooth real
   Cauchy–Riemann operator on `(J_a).pullbackComplexStructure (x.u on a)`
@@ -1566,16 +1566,6 @@ solutions of the linear equation.
   and its first derivatives decay exponentially there, in the charts
   `extChartAt` at the points of the orbit (`Sobolev/EndDecay.lean`, in
   *Decay of the cylinder maps at the ends*, below).
-- `FiniteTermDecay.lean`, importing `Comparison.lean` and `Frame/Basic.lean`:
-  `Φ.continuous_inverse_comp_cylinderFiniteTerm w` for
-  `Φ : x.CylinderFrame i F`: the map
-  `z ↦ (Φ z).inverse ∘L x.cylinderFiniteTerm w i z` is continuous,
-  `ContinuousLinearMap.inverse` being a true inverse since `Φ z` is
-  invertible. Both `Φ z` and the value of the finite term are read in the
-  chart at `x.u (cylinderPoint i z)`, so the composite does not depend on
-  the charts of `M`. With `exists_cylinderFiniteTerm_eq_zero`, this gives
-  `Weighted.lean` what it needs to put $e^{\kappa}\Phi^{-1}$ of the finite
-  term into `sobolevL` (`memLp_exp_smul_inverse_comp_cylinderFiniteTerm`).
 - `Decay.lean`: linear exponential decay in a frame, the reading for
   `frameCoeff Φ` of a general statement that sits in a general Floer
   file, `Floer/ExponentialDecay/Linear.lean` (a folder of that name if it
@@ -1637,6 +1627,11 @@ solutions of the linear equation.
   with no eigenvalue one. The finite term needs no condition, since it
   vanishes for `|z.1|` large (`exists_cylinderFiniteTerm_eq_zero`); the
   spheres are compact and need no rate.
+  `Φ.continuous_inverse_comp_cylinderFiniteTerm w`: the finite term read
+  in the frame, `z ↦ (Φ z).inverse ∘L x.cylinderFiniteTerm w i z`, is
+  continuous, and does not depend on the charts of `M`; with
+  `exists_cylinderFiniteTerm_eq_zero` it puts $e^{\kappa}\Phi^{-1}$ of the
+  finite term into every `Lᵖ` (`memLp_exp_smul_inverse_comp_cylinderFiniteTerm`).
   `exists_isAdmissibleWeight`: every `δ > 0` small enough is admissible,
   since the return maps depend continuously on `δ'` and are nondegenerate
   at `δ' = 0`. Then `x.sobolevDomain Φ 𝒜 κ p`,
@@ -1702,11 +1697,10 @@ Issues of the comparison, in build order:
 4. `Sobolev/FrameExists.lean`. Waits for 3 and for issue 5 of the decay at
    the ends (`Sobolev/EndDecay.lean`); split again if it is large.
 5. `Sobolev/Decay.lean`. Waits for 3.
-6. `Sobolev/Weighted.lean`. Waits for 2, 5 and 9.
+6. `Sobolev/Weighted.lean`. Waits for 2 and 5.
 7. `Sobolev/Fredholm.lean`. Waits for 6.
 8. `Sobolev/Regularity.lean`. Waits for 7 and for issue 8 of the regular
    locus (`Regular/RegLocus.lean`).
-9. `Sobolev/FiniteTermDecay.lean`. Waits for 3.
 
 #### Decay of the cylinder maps at the ends (`Sobolev/EndDecay.lean`)
 
