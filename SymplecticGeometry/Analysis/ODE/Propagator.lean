@@ -81,10 +81,8 @@ theorem contDiffOn_parametric_propagator {n : ℕ∞} {U : Set X} (hU : IsOpen U
         (contDiff_snd.fst.sub contDiff_snd.snd)).contDiffOn
       (by intro q hq; exact ⟨⟨hq.1, mem_univ _⟩, mem_univ _⟩)
   refine hD.congr fun q hq ↦ ?_
-  have hgx : Continuous (g q.1) := by
-    rw [← continuousOn_univ]
-    exact hg.continuousOn.comp (continuous_const.prodMk continuous_id).continuousOn
-      fun u _ ↦ ⟨hq.1, mem_univ u⟩
+  have hgx : Continuous (g q.1) :=
+    continuousOn_univ.1 (hg.continuousOn.uncurry_left q.1 hq.1)
   exact propagator_eq_dysonSeriesLeft hgx q.2.1 q.2.2
 
 /-- **Smooth dependence of the propagator on a parameter.** If a family of coefficients
