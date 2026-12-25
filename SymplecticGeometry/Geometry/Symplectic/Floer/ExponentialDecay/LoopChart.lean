@@ -480,8 +480,7 @@ theorem mfderiv_apply_hamiltonianVectorField_add_loopChartField {κ : ℝ × F �
     -- `h ∘ κ t - K` is the pointwise difference `fun x ↦ h (κ (t, x)) - K x`
     rfl
   rw [hsub, hY, sub_add_cancel, ← SymplecticForm.hamiltonianVectorField_constSmooth]
-  exact hsymp.mfderiv_hamiltonianVectorField_comp hy hκ hinv.surjective
-    ((SymplecticForm.isNondegenerate_constSmooth ω₀).isInvertible_flat y) hh
+  exact hsymp.mfderiv_hamiltonianVectorField_comp hy hκ hinv hh
 
 /-- **The perturbed derivative read in the family.** Let `t = z.2`, `κ` be differentiable at
 `(t, v z)`, with `d κ_t (v z)` invertible and `κ t` symplectic from `ω₀` to `θ` on a set `U`
