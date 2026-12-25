@@ -35,7 +35,7 @@ least `f p`, so the conditions on them are met by the chain with box parameter `
 box `0` at `(D.B 0).read (y₀, 0)`. Its exit point is the point of `u` on the level of the exit
 point of `P (0, s, v₀)`, which lies in the unstable set of `D.c 1`, moved back a little along
 its orbit so that box `0` reads it on its unstable factor
-(`BoxChainData.exists_read_zero_eq_negGradientFlow_neg_mem_interior`,
+(`BoxChainData.exists_read_zero_eq_negGradientFlow_neg_mem_nhds`,
 `NegGradientBoxChart.eventually_exists_read_zero_eq_of_mem_unstableSet`).
 
 The proof puts together:
@@ -300,43 +300,31 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
   have hy₀r : ‖y₀‖ ≤ D.r 0 :=
     mem_closedBall_zero_iff.1 (hS₀r (mem_of_mem_nhdsWithin (by simp) hS₀))
   -- The broken chain leaves box `0` at a point read on the unstable factor.
-  have hmem0 : ((0 : Fin (n + 1) → ℝ), s, v₀) ∈ (univ.pi fun _ ↦ Icc 0 a₀) ×ˢ
-      (S ×ˢ closedBall (0 : (D.B n).unstable)
-        (({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).r n)) :=
-    ⟨fun _ _ ↦ ⟨le_rfl, ht.isGluingChart.isParamChart.pos.le⟩, hb.s_mem, hb.v₀_mem_closedBall⟩
-  have hτP : (P (0, s, v₀)).2.1 = 0 := ht.isGluingChart.isParamChart.snd_fst _ hmem0
-  obtain ⟨v₁, hv₁, hP0⟩ := BoxChainData.exists_apply_eq_of_mem_paramChains _
-    (ht.isGluingChart.isParamChart.mem_paramChains _ hmem0) (j := 0) (by rw [hτP, Pi.zero_apply])
+  obtain ⟨v₁, hv₁, hP0⟩ := hb.exists_exit_zero_eq_read
   have hfe := hb.entrance_zero_mem_Ioo hp
-  have hoq := hb.exit_zero_mem_Ico hnq
+  have hoq := hb.exit_zero_mem_Ioo hnq
   have hc : f (D.c 1) ∈ Ioo (f ((P (0, s, v₀)).2.2 0).2) (f ((P (0, s, v₀)).2.2 0).1) :=
     ⟨hoq.2, hfe.1⟩
   obtain ⟨N', hN', hpiece⟩ := ht.exists_nhds_eventually_exists_mem_boxPieces hb hisol hΦ 0 hr
-    (ht.r_zero ▸ ht.isBoxFlow (Nat.zero_le n)) hread hnd hSt hUn hfe.2.le hoq.1 hc hy₀r he₀
+    (ht.r_zero ▸ ht.isBoxFlow (Nat.zero_le n)) hread hnd hSt hUn hfe.2.le hoq.1.le hc hy₀r he₀
     (hb.entrance_mem_stableSet 0) ((mem_closedBall_zero_iff.1 hv₁).trans (ht.r_le 0))
-    (congrArg Prod.snd hP0) (hb.exit_mem_unstableSet 0) (lt_min ha hδ) hV
+    hP0 (hb.exit_mem_unstableSet 0) (lt_min ha hδ) hV
   filter_upwards [ht.eventually_exists_read_mem_orbit_entrance_zero hb hisol hp he₀ hd hH₀ hS₀
       hS₀r hρ₀ hρ₀r hN' hN, hpiece,
     IsGluingTower.eventually_brokenTrajectoryTransitTime_entrance_exit_eq_top_iff hb hisol 0
-      hfe.2.le hoq.1 hc,
+      hfe.2.le hoq.1.le hc,
     IsGluingTower.eventually_brokenTrajectoryLevelPoint_fst_mem_orbit hb hisol hp]
     with u ⟨z, hzK, hzρ, hzN, hzo, hzS⟩ hpiece hiff hfst
   obtain ⟨b, y, hb0, hbδ, hbT, hyV, hyo, hb0S, hp'⟩ := hpiece z hzK hzρ hzN hzo (fun _ ↦ z.1) rfl
-  -- The first point of the chain, and its entrance disc of box `0`, the constant disc `z.1`.
+  -- The chain with first point `x₀`, whose entrance disc of box `0` is the constant disc `z.1`.
   set x₀ := φ (-T 0) ((D.B 0).read z) with hx₀
-  have hx₀e : φ (T 0) x₀ = (D.B 0).read z := Flow.map_apply_map_neg _ _ _
-  have hγ : ∀ (τ : Fin 0 → ℝ) (p' : Fin 0 → M × M) (t : ℝ),
-      Γ 0 x₀ τ p' t = fun _ ↦ z.1 := by
-    intro τ p' t
-    rw [hΓ, D.baseDisc_eq_of_negGradientFlow_eq_read (hread hzK) (by rw [← ht.T_zero, hx₀e])]
-  refine ⟨(x₀, fun _ ↦ b, fun _ ↦ ((D.B 0).read z, y)), (mem_pieceChains_succ _).2
-      ⟨mem_pieceChains_zero _ _, ⟨hb0, (hbδ.trans_le (min_le_left _ _)).le⟩, ?_,
-        by rw [chainEnd_zero]; exact hx₀e.symm⟩,
+  refine ⟨(x₀, fun _ ↦ b, fun _ ↦ ((D.B 0).read z, y)),
+      BoxChainData.mem_paramChains_one_of_eq_baseDisc
+        ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf)
+        (hΓ.trans (D.baseDisc_eq_of_T_eq ht.T_zero).symm) (hread hzK) (I := Icc 0 a)
+        ⟨hb0, (hbδ.trans_le (min_le_left _ _)).le⟩ ((ht.boxPieces_zero _ _ _).symm ▸ hp'),
       hbδ.trans_le (min_le_right _ _), by rwa [(D.B 0).readStable_read (hread hzK)], hyV,
       ⟨fun hI ↦ ?_, fun _ _ ↦ hzo, fun _ _ ↦ hyo, fun j _ _ hT ↦ ?_⟩⟩
-  · dsimp only
-    rw [hγ, ht.boxPieces_zero]
-    exact hp'
   · -- The first point lies on the orbit of the point of `u` on the level of that of the chain.
     have h1 := hfst hI
     rw [← Flow.orbit_eq_iff] at h1
@@ -381,26 +369,14 @@ theorem IsGluingTower.eventually_exists_read_zero_mem_orbit_exit_zero
     ht.r_zero ▸ ht.mapsTo_addL (Nat.zero_le n)
   have hcrit : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f := hb.c_mem_criticalPoints 0 (Nat.zero_le n)
   -- The broken chain leaves box `0` at a point `(D.B 0).read (0, v₁)` of the unstable factor.
-  have hmem0 : ((0 : Fin (n + 1) → ℝ), s, v₀) ∈ (univ.pi fun _ ↦ Icc 0 a₀) ×ˢ
-      (S ×ˢ closedBall (0 : (D.B n).unstable)
-        (({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).r n)) :=
-    ⟨fun _ _ ↦ ⟨le_rfl, ht.isGluingChart.isParamChart.pos.le⟩, hb.s_mem, hb.v₀_mem_closedBall⟩
-  have hτP : (P (0, s, v₀)).2.1 = 0 := ht.isGluingChart.isParamChart.snd_fst _ hmem0
-  obtain ⟨v₁, hv₁, hP0⟩ := BoxChainData.exists_apply_eq_of_mem_paramChains _
-    (ht.isGluingChart.isParamChart.mem_paramChains _ hmem0) (j := 0) (by rw [hτP, Pi.zero_apply])
-  have ho : ((P (0, s, v₀)).2.2 0).2 = (D.B 0).read (0, v₁) := congrArg Prod.snd hP0
-  have hv₁r : ‖v₁‖ ≤ r 0 := mem_closedBall_zero_iff.1 hv₁
   -- Flowing back a little, a point `(D.B 0).read (0, v')` with `‖v'‖ < D.r 0` on the orbit of the
   -- exit point, with `V` still a neighbourhood of it.
-  obtain ⟨σ, v', hv'r, hv'eq, hv'V⟩ : ∃ σ : ℝ, ∃ v' : (D.B 0).unstable, ‖v'‖ < D.r 0 ∧
-      (D.B 0).read (0, v') = φ (-σ) ((P (0, s, v₀)).2.2 0).2 ∧ V ∈ 𝓝 ((D.B 0).read (0, v')) := by
-    by_cases hv0 : v₁ = 0
-    · refine ⟨0, v₁, lt_of_eq_of_lt (norm_eq_zero.2 hv0) hr,
-        by rw [neg_zero, Flow.map_zero_apply, ho], ho ▸ hV⟩
-    · obtain ⟨σ, -, v', hlt, heq, hint⟩ := D.exists_read_zero_eq_negGradientFlow_neg_mem_interior
-        hΦ (ht.r_le 0) (ht.isBoxFlow (Nat.zero_le n)) hv₁r hv0 (ho ▸ hV)
-      exact ⟨σ, v', hlt.trans_le (hv₁r.trans (ht.r_le 0)), by rw [heq, ho],
-        mem_interior_iff_mem_nhds.1 hint⟩
+  obtain ⟨v₁, hv₁, ho⟩ := hb.exists_exit_zero_eq_read
+  obtain ⟨σ, -, v', hv'r, hv'eq, hv'V⟩ := D.exists_read_zero_eq_negGradientFlow_neg_mem_nhds hΦ
+    (r₁ := r 0) (ht.r_zero ▸ hr) (ht.r_le 0) (ht.isBoxFlow (Nat.zero_le n))
+    (mem_closedBall_zero_iff.1 hv₁) (ho ▸ hV)
+  rw [← ho] at hv'eq
+  replace hv'r : ‖v'‖ < D.r 0 := hv'r.trans_le (ht.r_le 0)
   have hov : φ (-σ) ((P (0, s, v₀)).2.2 0).2 ∈ φ.unstableSet (D.c 1) :=
     Flow.isInvariant_unstableSet _ _ (-σ) (hb.exit_mem_unstableSet 0)
   have hL : ∀ u, φ.brokenTrajectoryLevelPoint f (D.c 1) q
@@ -409,8 +385,7 @@ theorem IsGluingTower.eventually_exists_read_zero_mem_orbit_exit_zero
   by_cases hnq : 0 < n ∨ q ≠ D.c 1
   · -- The point of `u` on the level of the exit point comes from `D.c 1` and tends to the exit
     -- point; flowed back by `σ`, it is read on the unstable factor.
-    have hqo := hb.lt_exit_zero hnq
-    have hoc := (hb.exit_zero_mem_Ico hnq).2
+    obtain ⟨hqo, hoc⟩ := hb.exit_zero_mem_Ioo hnq
     have hoI : f ((P (0, s, v₀)).2.2 0).2 ∈ Icc (f q) (f (D.c 1)) := ⟨hqo.le, hoc.le⟩
     have hz : ((P (0, s, v₀)).2.2 0).2 ∈ φ.orbit ((D.B 0).read (y₀, 0)) ∨
         (∃ j < n, ((P (0, s, v₀)).2.2 0).2 ∈ φ.orbit (x j)) ∨
@@ -507,20 +482,18 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
       (Flow.isInvariant_stableSet _ _ t hb.read_mem_stableSet) hle
     rw [hyc, Flow.brokenTrajectoryLevelPoint_of_apply_le le_rfl, ← hyc, Flow.orbit_eq_iff]
     exact (Flow.mem_orbit_iff _).2 ⟨-t, Flow.map_neg_apply_map _ _ _⟩
-  -- The first point of the chain, and its entrance disc of box `0`, the constant disc `y₀`.
+  -- The chain with first point `x₀`, whose entrance disc of box `0` is the constant disc `y₀`.
   set x₀ := φ (-T 0) z with hx₀
-  have hx₀e : φ (T 0) x₀ = z := Flow.map_apply_map_neg _ _ _
-  have hγ : ∀ (τ : Fin 0 → ℝ) (p' : Fin 0 → M × M) (t : ℝ),
-      Γ 0 x₀ τ p' t = fun _ ↦ y₀ := by
-    intro τ p' t
-    rw [hΓ, D.baseDisc_eq_of_negGradientFlow_eq_read (hread hzK) (by rw [← ht.T_zero, hx₀e])]
-  refine ⟨(x₀, fun _ ↦ 0, fun _ ↦ (z, (D.B 0).read (0, w))), (mem_pieceChains_succ _).2
-      ⟨mem_pieceChains_zero _ _, ⟨le_rfl, ha⟩, ?_, by rw [chainEnd_zero]; exact hx₀e.symm⟩,
+  have hpiece : (z, (D.B 0).read (0, w)) ∈ D.boxPieces 0 (fun _ ↦ y₀) univ 0 := by
+    rw [D.boxPieces_of_nonpos le_rfl]
+    exact ⟨w, hw, mem_univ _, rfl⟩
+  refine ⟨(x₀, fun _ ↦ 0, fun _ ↦ (z, (D.B 0).read (0, w))),
+      BoxChainData.mem_paramChains_one_of_eq_baseDisc
+        ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf)
+        (hΓ.trans (D.baseDisc_eq_of_T_eq ht.T_zero).symm) (hread hzK) (I := Icc 0 a) ⟨le_rfl, ha⟩
+        ((ht.boxPieces_zero _ _ _).symm ▸ hpiece),
       rfl, rfl, hwV, hwU,
       ⟨fun hI ↦ ?_, fun _ hI ↦ ?_, fun _ hI ↦ hwo hI, fun j _ _ _ ↦ ?_⟩⟩
-  · dsimp only
-    rw [hγ, ht.boxPieces_zero, D.boxPieces_of_nonpos le_rfl]
-    exact ⟨w, hw, mem_univ _, rfl⟩
   · -- The first point of `P (0, s, v₀)` lies on the orbit of `z`, at a level at least `f p`.
     rw [← horb _ hb.fst_mem_orbit hI.2, hx₀]
     exact (Flow.mem_orbit_iff _).2 ⟨_, rfl⟩

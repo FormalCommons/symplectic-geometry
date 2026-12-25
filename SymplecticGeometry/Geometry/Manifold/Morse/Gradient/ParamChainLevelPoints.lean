@@ -62,6 +62,8 @@ one to the other (`Flow.exitTime_preimage_Ici_apply_flow`).
   `BoxChainData.IsGluingTower.IsBrokenChain.exit_le_c`: the broken chain enters each box on the
   stable set of its critical point and leaves it on the unstable set, so the level of that
   critical point lies between those of the exit and entrance points.
+* `BoxChainData.IsGluingTower.IsBrokenChain.exists_exit_zero_eq_read`: the broken chain leaves
+  box `0` at a point read on its unstable factor.
 * `BoxChainData.IsGluingTower.IsBrokenChain.c_le_read`: the level of `(D.B 0).read (y₀, 0)` is
   at least that of the critical point `D.c 1` into which it runs.
 * `BoxChainData.IsGluingTower.IsBrokenChainRecord.le_read`,
@@ -254,6 +256,20 @@ theorem exit_mem_unstableSet (j : Fin (n + 1)) :
     (fun _ _ ↦ ⟨le_rfl, ht.isGluingChart.isParamChart.pos.le⟩) s hb.s_mem v₀
       hb.v₀_mem_closedBall j).1 rfl).2
 
+/-- The broken chain leaves box `0` at the point read from `(0, v₁)`, for some `v₁` with
+`‖v₁‖ ≤ r 0`. -/
+theorem exists_exit_zero_eq_read :
+    ∃ v₁ ∈ closedBall (0 : (D.B 0).unstable) (r 0),
+      ((P (0, s, v₀)).2.2 0).2 = (D.B 0).read (0, v₁) := by
+  have hmem0 : ((0 : Fin (n + 1) → ℝ), s, v₀) ∈ (univ.pi fun _ ↦ Icc 0 a₀) ×ˢ
+      (S ×ˢ closedBall (0 : (D.B n).unstable)
+        (({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).r n)) :=
+    ⟨fun _ _ ↦ ⟨le_rfl, ht.isGluingChart.isParamChart.pos.le⟩, hb.s_mem, hb.v₀_mem_closedBall⟩
+  have hτP : (P (0, s, v₀)).2.1 = 0 := ht.isGluingChart.isParamChart.snd_fst _ hmem0
+  obtain ⟨v₁, hv₁, hP0⟩ := BoxChainData.exists_apply_eq_of_mem_paramChains _
+    (ht.isGluingChart.isParamChart.mem_paramChains _ hmem0) (j := 0) (by rw [hτP, Pi.zero_apply])
+  exact ⟨v₁, hv₁, congrArg Prod.snd hP0⟩
+
 /-- The level of the critical point `D.c (j + 1)` of box `j ≤ n` is at most that of the entrance
 point of the broken chain into that box. -/
 theorem c_le_entrance (j : Fin (n + 1)) : f (D.c (j + 1)) ≤ f ((P (0, s, v₀)).2.2 j).1 :=
@@ -372,32 +388,19 @@ theorem le_exit_castSucc (j : Fin n) : f q ≤ f ((P (0, s, v₀)).2.2 j.castSuc
   (hb.le_c j.succ).trans (hb.exit_castSucc_mem_Ioo j).1.le
 
 /-- If the broken chain passes through more than one box, or if `q ≠ D.c 1`, the level of its exit
-point from box `0` is at least that of `q` and below that of `D.c 1`. -/
-theorem exit_zero_mem_Ico (hnq : 0 < n ∨ q ≠ D.c 1) :
-    f ((P (0, s, v₀)).2.2 0).2 ∈ Ico (f q) (f (D.c 1)) := by
+point from box `0` lies strictly between those of `q` and `D.c 1`. -/
+theorem exit_zero_mem_Ioo (hnq : 0 < n ∨ q ≠ D.c 1) :
+    f ((P (0, s, v₀)).2.2 0).2 ∈ Ioo (f q) (f (D.c 1)) := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · have h := hb.exit_last_mem_Ioo (hnq.resolve_left (lt_irrefl 0))
     rw [Fin.last_zero] at h
-    exact Ioo_subset_Ico_self h
+    exact h
   · obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
-    have h₁ := hb.le_exit_castSucc 0
-    have h₂ := (hb.exit_castSucc_mem_Ioo 0).2
-    rw [Fin.castSucc_zero] at h₁ h₂
-    rw [Fin.val_zero, zero_add] at h₂
-    exact ⟨h₁, h₂⟩
-
-/-- If the broken chain passes through more than one box, or if `q ≠ D.c 1`, the level of its
-exit point from box `0` lies strictly above that of `q`. -/
-theorem lt_exit_zero (hnq : 0 < n ∨ q ≠ D.c 1) :
-    f q < f ((P (0, s, v₀)).2.2 0).2 := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · have h := hb.exit_last_mem_Ioo (hnq.resolve_left (lt_irrefl 0))
-    rw [Fin.last_zero] at h
-    exact h.1
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-    have h := (hb.exit_castSucc_mem_Ioo 0).1
+    have h := hb.exit_castSucc_mem_Ioo 0
     rw [Fin.castSucc_zero] at h
-    exact (hb.le_c ⟨1, by omega⟩).trans_lt h
+    have h₂ := h.2
+    rw [Fin.val_zero, zero_add] at h₂
+    exact ⟨(hb.le_c ⟨1, by omega⟩).trans_lt h.1, h₂⟩
 
 /-- The levels of the critical points of the boxes after box `0` lie strictly below the level of
 the exit point of the broken chain from box `0`. -/

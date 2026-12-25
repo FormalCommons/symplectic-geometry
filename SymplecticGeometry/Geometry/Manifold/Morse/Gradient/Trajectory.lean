@@ -14,7 +14,6 @@ public import TauCeti.Geometry.Manifold.PullbackGroupoid
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
-import TauCeti.Dynamics.Flow.Lyapunov
 import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import TauCeti.Geometry.Manifold.IsManifold.Basic
@@ -136,37 +135,19 @@ theorem mem_Ioo_of_mem_unstableSet_inter_stableSet_negGradientFlow
   Flow.mem_Ioo_of_mem_unstableSet_inter_stableSet (fun _ ↦ strictAnti_negGradientFlow g hf)
     hf.continuous.continuousAt hf.continuous.continuousAt hab hz
 
-/-- **A point of the unstable set of `a` at a level at least `f a` is `a`.** Along the orbit of a
-point that the negative gradient flow moves, `f` strictly decreases, and on the unstable set of
-`a` it stays below `f a`; so the point is a rest point, hence `a`. -/
+/-- **A point of the unstable set of `a` at a level at least `f a` is `a`.** For the negative
+gradient flow of `f`, a point `z` of `Wᵘ(a)` with `f a ≤ f z` is `a`. -/
 theorem eq_of_mem_unstableSet_of_le_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
-    (hz : z ∈ (negGradientFlow g hf).unstableSet a) (hle : f a ≤ f z) : z = a := by
-  by_contra hne
-  have hmove : ∃ t, negGradientFlow g hf t z ≠ z := by
-    by_contra! h
-    exact hne (Flow.eq_of_mem_unstableSet h hz)
-  have h1 := strictAnti_negGradientFlow g hf hmove (neg_lt_zero.2 zero_lt_one)
-  have h2 := Flow.le_of_mem_unstableSet_of_antitone
-    ((Flow.apply_mem_unstableSet_iff _ (-1)).2 hz) hf.continuous.continuousAt
-    (antitone_negGradientFlow g hf _)
-  simp only [Flow.map_zero_apply] at h1
-  linarith
+    (hz : z ∈ (negGradientFlow g hf).unstableSet a) (hle : f a ≤ f z) : z = a :=
+  Flow.eq_of_mem_unstableSet_of_le (fun _ ↦ strictAnti_negGradientFlow g hf)
+    hf.continuous.continuousAt hz hle
 
-/-- **A point of the stable set of `a` at a level at most `f a` is `a`.** Along the orbit of a
-point that the negative gradient flow moves, `f` strictly decreases, and on the stable set of `a`
-it stays above `f a`; so the point is a rest point, hence `a`. -/
+/-- **A point of the stable set of `a` at a level at most `f a` is `a`.** For the negative
+gradient flow of `f`, a point `z` of `Wˢ(a)` with `f z ≤ f a` is `a`. -/
 theorem eq_of_mem_stableSet_of_le_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
-    (hz : z ∈ (negGradientFlow g hf).stableSet a) (hle : f z ≤ f a) : z = a := by
-  by_contra hne
-  have hmove : ∃ t, negGradientFlow g hf t z ≠ z := by
-    by_contra! h
-    exact hne (Flow.eq_of_mem_stableSet h hz)
-  have h1 := strictAnti_negGradientFlow g hf hmove zero_lt_one
-  have h2 := Flow.le_of_mem_stableSet_of_antitone
-    ((Flow.apply_mem_stableSet_iff _ 1).2 hz) hf.continuous.continuousAt
-    (antitone_negGradientFlow g hf _)
-  simp only [Flow.map_zero_apply] at h1
-  linarith
+    (hz : z ∈ (negGradientFlow g hf).stableSet a) (hle : f z ≤ f a) : z = a :=
+  Flow.eq_of_mem_stableSet_of_le (fun _ ↦ strictAnti_negGradientFlow g hf)
+    hf.continuous.continuousAt hz hle
 
 /-- **A trajectory between two distinct points crosses each intermediate level once.** The orbit
 of a point `z` that runs from `a` to `b ≠ a` under the negative gradient flow of `f` meets the
