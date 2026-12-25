@@ -333,8 +333,8 @@ theorem isPLMap_collarPushParam :
     have hw : (collarPushParam q).weights 0 + (collarPushParam q).weights 1 = 1 := by
       have h := (collarPushParam q).total
       rwa [Finsupp.sum_fintype _ _ (fun _ => rfl), Fin.sum_univ_two] at h
-    refine Eq.trans ?_ (congrArg DFunLike.coe
-      (OrderedTriangulation.coe_stdSimplex_e_symm_apply (collarPushParam q))).symm
+    refine Eq.trans ?_ ((OrderedTriangulation.coord_apply _ _).trans (congrArg DFunLike.coe
+      (OrderedTriangulation.coe_stdSimplex_e_symm_apply (collarPushParam q)))).symm
     refine funext fun i : Fin 2 => ?_
     simp only [Function.comp_apply, hL, cornerRounding_apply]
     fin_cases i

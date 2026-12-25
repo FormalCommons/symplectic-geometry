@@ -118,9 +118,8 @@ theorem isPLMap_id_ofSpaceEq (hL : L.faces.Finite) (h : L.space = s.K.coordCompl
       (Vertex.val : L.Vertex → s.ι → ℝ)).toContinuousLinearMap
   have key (y : Realization (Vertex.vertexScheme L)) :
       F (y.val : L.Vertex → ℝ) =
-        ((s.e.symm (s.homeomorphOfSpaceEq hL h
-          (Vertex.realizationHomeomorph L y))).val : s.ι → ℝ) := by
-    rw [coe_e_symm_homeomorphOfSpaceEq_apply,
+        s.coord (s.homeomorphOfSpaceEq hL h (Vertex.realizationHomeomorph L y)) := by
+    rw [coord_apply, coe_e_symm_homeomorphOfSpaceEq_apply,
       Geometry.SimplicialComplex.realizationToAmbient_apply,
       Vertex.realizationHomeomorph_apply_val,
       Finsupp.linearCombination_mapDomain, Finsupp.linearCombination_apply,

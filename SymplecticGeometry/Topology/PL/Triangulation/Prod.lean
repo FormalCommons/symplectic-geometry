@@ -361,15 +361,14 @@ theorem IsPLMap.prodMk {s : OrderedTriangulation M} {s' : OrderedTriangulation M
     (FunOnFinite.continuousLinearMap ℝ ℝ fun p : (s'.prod t').ι => (ofLex p).1).prod
       (FunOnFinite.continuousLinearMap ℝ ℝ fun p : (s'.prod t').ι => (ofLex p).2)
   -- On the realization of the product, `μ` reads the coordinates of the two factors.
-  have hμ (y : Realization (s'.prod t').K) : μ y.val =
-      (((s'.e.symm ((s'.prod t').e y).1).val : s'.ι → ℝ),
-        ((t'.e.symm ((s'.prod t').e y).2).val : t'.ι → ℝ)) :=
-    (symm_prod_e_val_eq_marginals s' t' y).symm
+  have hμ (y : Realization (s'.prod t').K) :
+      μ y.val = (s'.coord ((s'.prod t').e y).1, t'.coord ((s'.prod t').e y).2) := by
+    rw [coord_apply, coord_apply, symm_prod_e_val_eq_marginals]
   -- `μ` is injective on `R`: a point of the product is determined by its two factors.
   have hinj : InjOn μ R := by
     rintro _ ⟨y, rfl⟩ _ ⟨y', rfl⟩ h
-    rw [hμ, hμ, Prod.mk.injEq, ← coord_apply, ← coord_apply, ← coord_apply, ← coord_apply] at h
-    rw [(s'.prod t').e.injective (Prod.ext (s'.coord_injective h.1) (t'.coord_injective h.2))]
+    rw [hμ, hμ, Prod.mk.injEq, coord_inj, coord_inj] at h
+    rw [(s'.prod t').e.injective (Prod.ext h.1 h.2)]
   obtain ⟨H, hH⟩ : ∃ H, LeftInvOn H μ R := ⟨_, hinj.leftInvOn_invFunOn⟩
   have hpa := Geometry.SimplicialComplex.isPiecewiseAffineOn_image_of_leftInvOn hLfin
     (TauCeti.isPLOn_continuousAffineMap μ.toContinuousAffineMap _) (by rwa [hL])
@@ -382,7 +381,7 @@ theorem IsPLMap.prodMk {s : OrderedTriangulation M} {s' : OrderedTriangulation M
     ⟨H ∘ fun z => (F z, G z), hpa.isPLOn.comp (hF.prodMk hG) ?_, fun y => ?_⟩
   · rintro _ ⟨y, rfl⟩
     exact ⟨_, mem_range_self _, (hpt y).symm⟩
-  · rw [Function.comp_apply, hpt, hH (mem_range_self _)]
+  · rw [Function.comp_apply, hpt, hH (mem_range_self _), coord_apply]
 
 /-- **A product of piecewise-linear maps is piecewise linear.** If `f` is piecewise linear from
 `s` to `s'` and `g` from `t` to `t'`, then `Prod.map f g` is piecewise linear from `s.prod t` to

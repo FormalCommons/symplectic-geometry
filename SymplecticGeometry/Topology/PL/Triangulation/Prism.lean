@@ -269,6 +269,7 @@ theorem isPLMap_prism_fst : r.prism.IsPLMap s Prod.fst := by
       (Fintype.linearCombination ℝ (Vertex.val : r.prismComplex.Vertex → _)).toContinuousLinearMap
   refine isPLMap_iff.mpr ⟨F, TauCeti.isPLOn_continuousAffineMap F.toContinuousAffineMap _,
     fun y => ?_⟩
+  rw [coord_apply]
   -- The realization of `r.prism.K` is that of `Vertex.vertexScheme r.prismComplex` by definition.
   change F (y.val : r.prismComplex.Vertex → ℝ) =
     ((s.e.symm (r.prismHomeomorph (Vertex.realizationHomeomorph r.prismComplex y)).1).val :
@@ -287,6 +288,7 @@ theorem isPLMap_prism_snd : r.prism.IsPLMap (stdSimplex (Fin 2)) Prod.snd := by
       (![1 - v.val.2, v.val.2] : Fin 2 → ℝ)).toContinuousLinearMap
   refine isPLMap_iff.mpr ⟨F, TauCeti.isPLOn_continuousAffineMap F.toContinuousAffineMap _,
     fun y => ?_⟩
+  rw [coord_apply]
   -- The realization of `r.prism.K` is that of `Vertex.vertexScheme r.prismComplex` by definition.
   change F (y.val : r.prismComplex.Vertex → ℝ) =
     ((((stdSimplex (Fin 2)).e.symm

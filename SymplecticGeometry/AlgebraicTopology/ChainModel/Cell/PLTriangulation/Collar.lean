@@ -132,10 +132,7 @@ theorem exists_isSubdivision_map_space_eq (c : X.BoundaryCollar) (T : X.Boundary
         (P.map F hF haff).space = X.triangulation.coord '' range c := by
   obtain ⟨P, F, hF, haff, hP, hPf, hFc, hPc⟩ :=
     (c.isPLMap_prod_stdSimplex T).exists_isSubdivision_map_space_eq c.injective
-  refine ⟨P, F, hF, haff, hP, hPf, fun p => ?_, ?_⟩
-  · rw [OrderedTriangulation.coord_apply, OrderedTriangulation.coord_apply, hFc]
-  · rw [hPc, ← range_comp]
-    exact congrArg range (funext fun p => (X.triangulation.coord_apply (c p)).symm)
+  exact ⟨P, F, hF, haff, hP, hPf, hFc, by rw [hPc, range_comp]⟩
 
 /-- **Level `1` of the collar is a subcomplex of the image complex.** Let `P` and `F` be as in
 `exists_isSubdivision_map_space_eq`: `P` subdivides the coordinate complex of the product of

@@ -119,15 +119,12 @@ abbrev closedStratumPair (s : X.Idx) : TopPair.{u} :=
     (preimage_mono Iio_subset_Iic_self)
 
 /-- Two maps of pairs into `X.closedStratumPair s` are equal when, at every point, the
-barycentric coordinates of their images under the inverse of the triangulation homeomorphism
-agree. -/
+barycentric coordinates of their images for the triangulation of `X` agree. -/
 theorem closedStratumPair_hom_ext {s : X.Idx} {P : TopPair.{u}} {f g : P ⟶ X.closedStratumPair s}
-    (h : ∀ x, ⇑(X.triangulation.e.symm (TopPair.Hom.fst f x).val).val =
-      ⇑(X.triangulation.e.symm (TopPair.Hom.fst g x).val).val) :
+    (h : ∀ x, X.triangulation.coord (TopPair.Hom.fst f x).val =
+      X.triangulation.coord (TopPair.Hom.fst g x).val) :
     f = g :=
-  TopPair.ofInclusion_hom_ext fun x ↦
-    X.triangulation.coord_injective <| (X.triangulation.coord_apply _).trans <|
-      (h x).trans (X.triangulation.coord_apply _).symm
+  TopPair.ofInclusion_hom_ext fun x ↦ X.triangulation.coord_injective (h x)
 
 variable {X} in
 /-- The triangulation homeomorphism identifies the pair of polyhedra of subcomplexes `L ≤ M` of

@@ -169,19 +169,19 @@ that `F` reads in barycentric coordinates is the piecewise-linear homeomorphism 
 bijection of vertices `vertexEquivOfMapEq h`. -/
 theorem coe_ofVertexEquiv_vertexEquivOfMapEq {f : M → N}
     (h : r.complex.map F hF haff = r'.complex)
-    (hf : ∀ x, F (s.e.symm x).val = (t.e.symm (f x)).val) :
+    (hf : ∀ x, F (s.coord x) = t.coord (f x)) :
     ⇑(PLHomeomorph.ofVertexEquiv (s := r.toOrderedTriangulation) (t := r'.toOrderedTriangulation)
       (vertexEquivOfMapEq h) (map_vertexEquivOfMapEq h)) = f := by
   funext x
   refine t.coord_injective ?_
-  rw [coord_apply, coord_apply]
+  rw [← hf, coord_apply, coord_apply]
   have hid : ∀ σ ∈ r'.complex.faces, ∃ g : (t.ι → ℝ) →ᵃ[ℝ] (t.ι → ℝ),
       EqOn id g (convexHull ℝ (σ : Set (t.ι → ℝ))) := fun _ _ =>
     ⟨AffineMap.id ℝ _, fun _ _ => by rw [AffineMap.coe_id]⟩
   have hv := PLHomeomorph.e_symm_ofVertexEquiv_apply_val (s := r.toOrderedTriangulation)
     (t := r'.toOrderedTriangulation) (vertexEquivOfMapEq h) (map_vertexEquivOfMapEq h) x
   refine (apply_coe_e_symm_val r' hid _).trans ((linearExtension_apply _ _).trans ?_)
-  rw [← hf, apply_coe_e_symm_val r haff, hv]
+  rw [apply_coe_e_symm_val r haff, hv]
   -- As in `apply_coe_e_symm_val`, the vertex types are those of the retriangulations only by
   -- definition, so the right side and the push-forward are rewritten by terms.
   refine .trans ?_ (linearExtension_apply _ _).symm
@@ -205,8 +205,7 @@ theorem exists_isSubdivision_map_space_eq {f : M → N} (hf : s.IsPLMap t f)
       (hF : InjOn F K.space) (haff : ∀ σ ∈ K.faces, ∃ g : (s.ι → ℝ) →ᵃ[ℝ] (t.ι → ℝ),
         EqOn F g (convexHull ℝ (σ : Set (s.ι → ℝ)))),
       K.IsSubdivision s.K.coordComplex ∧ K.faces.Finite ∧
-        (∀ x, F (s.e.symm x).val = (t.e.symm (f x)).val) ∧
-        (K.map F hF haff).space = range fun x => ((t.e.symm (f x)).val : t.ι → ℝ) := by
+        (∀ x, F (s.coord x) = t.coord (f x)) ∧ (K.map F hF haff).space = range (t.coord ∘ f) := by
   have := Fintype.ofFinite s.ι
   obtain ⟨F, hF, hFf, hFinj, himage⟩ := hf.exists_injOn_image_eq hinj
   rw [← space_coordComplex] at hF hFinj himage
@@ -239,8 +238,7 @@ theorem exists_retriangulation_ofVertexEquiv_eq (f : PLHomeomorph s t) :
     f.isPLMap_coe.exists_isSubdivision_map_space_eq (EquivLike.injective f)
   -- `F` carries the polyhedron of `s` onto that of `t`, since `f` is surjective.
   have hspace : (K.map F hinj haff).space = t.K.coordComplex.space := by
-    rw [hrange, ← t.range_coord, ← (EquivLike.surjective f).range_comp t.coord]
-    exact congrArg range (funext fun x => (t.coord_apply (f x)).symm)
+    rw [hrange, ← t.range_coord, (EquivLike.surjective f).range_comp]
   obtain ⟨L, hLK, hLt, hLfin⟩ :=
     Geometry.SimplicialComplex.exists_finite_isSubdivision_isSubdivision
       (Geometry.SimplicialComplex.finite_faces_map_iff.2 hKfin) t.K.finite_faces_coordComplex hspace
