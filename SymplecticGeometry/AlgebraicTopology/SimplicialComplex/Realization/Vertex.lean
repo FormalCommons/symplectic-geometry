@@ -247,6 +247,12 @@ theorem equivMap_symm_apply_val (w : Vertex (L.map f hf haff)) :
   conv_rhs => rw [← Equiv.apply_symm_apply (equivMap L hf haff) w, equivMap_apply_val]
   exact (hf.leftInvOn_invFunOn (L.vertices_subset_space (Vertex.property _))).symm
 
+-- Not `@[simp]`: the head of its left side is the variable `f` (`warning.simp.varHead`).
+/-- The map `f` sends the preimage under `equivMap` of a vertex `w` of the image to `w`. -/
+theorem apply_equivMap_symm_apply_val (w : Vertex (L.map f hf haff)) :
+    f ((equivMap L hf haff).symm w).val = w.val := by
+  rw [← equivMap_apply_val L hf haff, Equiv.apply_symm_apply]
+
 variable {L hf haff} in
 /-- The points of the image of a finite set of vertices under `equivMap` are the images under `f`
 of their points. -/
