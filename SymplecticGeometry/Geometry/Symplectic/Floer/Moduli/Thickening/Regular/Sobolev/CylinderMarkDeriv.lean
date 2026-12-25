@@ -131,8 +131,7 @@ cylinder (`TrajectoryDomain.segmentCylinderTermLinearMap`) of the mark terms of 
 directions `markVelocity x α (vs, ċ)`. -/
 def cylinderMarkLinearMap (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
     (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
-    ((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) →ₗ[ℝ]
-      TangentSpace I (x.u (x.domain.cylinderPoint i z)) :=
+    x.MarkDirections →ₗ[ℝ] TangentSpace I (x.u (x.domain.cylinderPoint i z)) :=
   (LinearMap.applyₗ ((1, 0) : ℝ × ℝ) +
       ((σ.J ((x.flowLine i).curve z.1)).toEndomorphism
         (x.u (x.domain.cylinderPoint i z))).toLinearMap ∘ₗ LinearMap.applyₗ ((0, 1) : ℝ × ℝ)) ∘ₗ
@@ -145,7 +144,7 @@ variable (x) in
 @[simp]
 theorem cylinderMarkLinearMap_apply (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
     (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ)
-    (P : (x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) :
+    (P : x.MarkDirections) :
     x.cylinderMarkLinearMap w i z P =
       (∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
           (x.markTermIn w α (x.e α) z' (x.u (x.domain.cylinderPoint i z))
@@ -167,7 +166,7 @@ cylinder of the mark terms of `x.e α` in the directions `markVelocity x α (vs,
 `vs` and the value are read in `E`, which is each tangent space of `M` by definition, so that the
 map has an operator norm. -/
 def cylinderMarkL (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)) (i : Fin (x.domain.length + 1))
-    (z : ℝ × ℝ) : ((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) →L[ℝ] E :=
+    (z : ℝ × ℝ) : x.MarkDirections →L[ℝ] E :=
   -- The mark terms act on the tangent spaces, which are `E` only by definition, so the map is
   -- built into the tangent space at `y` and its type is then given.
   show _ →L[ℝ] E from LinearMap.toContinuousLinearMap (x.cylinderMarkLinearMap w i z)
@@ -177,7 +176,7 @@ variable (x) in
 @[simp]
 theorem cylinderMarkL_apply (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
     (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ)
-    (P : (x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) :
+    (P : x.MarkDirections) :
     x.cylinderMarkL w i z P =
       (∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦
           (x.markTermIn w α (x.e α) z' (x.u (x.domain.cylinderPoint i z))
@@ -199,7 +198,7 @@ point `x.u (cylinderPoint i z)` is smooth from `ℝ × ℝ` to the tangent bundl
 particular it is continuous. -/
 theorem contMDiff_cylinderMarkL_tangentBundle (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
     (i : Fin (x.domain.length + 1))
-    (P : (x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) :
+    (P : x.MarkDirections) :
     ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞) fun z : ℝ × ℝ ↦
       (⟨x.u (x.domain.cylinderPoint i z), x.cylinderMarkL w i z P⟩ : TangentBundle I M) := by
   refine ((σ.contMDiff_sum_add_toEndomorphism_J_flowLine (x.flowLine i)
