@@ -163,39 +163,37 @@ theorem periodic_loopChartForm (σ : F [⋀^Fin 2]→L[ℝ] ℝ) {κ : ℝ × F 
   ext y
   rw [loopChartForm_def, loopChartForm_def, periodic_loopChartField hκ t]
 
-variable [IsManifold I ∞ M]
-
 /-- Where `d κ_t (y)` is invertible and `κ t` pulls the two-form `θ` back to `σ` at `y`, the
 one-form `ι_{Y_t} σ` at `y` is the contraction of `θ` along `κ t` and the velocity
 `∂ₜ κ (t, ·)`: its value on `v` is `θ (∂ₜ κ (t, y), d κ_t (y) v)`. -/
-theorem loopChartForm_eq_contractionAlongMap {θ : SmoothForm I M ℝ 2}
+theorem loopChartForm_eq_contractionAlongMap {θ : RoughForm I M ℝ 2}
     {σ : F [⋀^Fin 2]→L[ℝ] ℝ} {κ : ℝ × F → M} {t : ℝ} {y : F}
     (hinv : (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible)
-    (hσ : mpullback 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) θ.val y = σ) :
+    (hσ : mpullback 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) θ y = σ) :
     loopChartForm I σ κ t y = contractionAlongMap 𝓘(ℝ, F) I (fun y ↦ κ (t, y))
-      (fun y ↦ curveVelocity I (fun u ↦ κ (u, y)) t) θ.val y := by
-  ext v
-  refine Eq.trans ?_ (contractionAlongMap_apply _ _ θ.val y v).symm
-  rw [← mfderiv_apply_loopChartField hinv, loopChartForm_def,
-    ContinuousAlternatingMap.curryLeft_apply_apply, ← hσ]
-  refine (mpullback_apply _ θ.val y _).trans ?_
-  congr 1
-  funext i
-  cases i using Fin.cases <;> simp
+      (fun y ↦ curveVelocity I (fun u ↦ κ (u, y)) t) θ y := by
+  rw [contractionAlongMap_apply_eq_curryLeft, loopChartForm_def, ← hσ,
+    mpullback_apply_eq_compContinuousLinearMapCLM,
+    ContinuousAlternatingMap.compContinuousLinearMapCLM_apply]
+  refine (ContinuousAlternatingMap.curryLeft_compContinuousLinearMap (E := F) (F := E) _ _ _).trans
+    ?_
+  congr 2
+  exact mfderiv_apply_loopChartField hinv
+
+variable [IsManifold I ∞ M]
 
 /-- **The one-form `ι_{Y_t} σ` is closed.** Let `θ` be a closed two-form on `M`, `U` an open
-subset of `F`, and `κ` a family that is `C²` at each point of `ℝ × U`, with `d κ_t` invertible on
-`U` and each `κ t` pulling `θ` back to the constant form `σ` on `U`. Then `d (ι_{Y_t} σ) = 0` on
-`U`: the derivative in `t` of `(κ t)^* θ = σ` vanishes, and by Cartan's formula for a moving map
-it is `d (ι_{Y_t} σ)` on `U`. -/
+subset of `F` containing `y`, and `κ` a family that is `C²` at `(t, y)`, with `d κ_t` invertible
+on `U` and each `κ u` pulling `θ` back to the constant form `σ` on `U`. Then
+`d (ι_{Y_t} σ) = 0` at `y`: the derivative in `t` of `(κ t)^* θ = σ` vanishes, and by Cartan's
+formula for a moving map it is `d (ι_{Y_t} σ)` near `y`. -/
 theorem extDeriv_loopChartForm_eq_zero {θ : SmoothForm I M ℝ 2} (hθ : θ.IsClosed)
     {σ : F [⋀^Fin 2]→L[ℝ] ℝ} {κ : ℝ × F → M} {U : Set F} (hU : IsOpen U)
-    (hκ : ∀ t, ∀ y ∈ U, ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, F)) I 2 κ (t, y))
-    (hinv : ∀ t, ∀ y ∈ U, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible)
     (hσ : ∀ t, ∀ y ∈ U, mpullback 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) θ.val y = σ)
-    {t : ℝ} {y : F} (hy : y ∈ U) :
+    {t : ℝ} {y : F} (hy : y ∈ U) (hκ : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, F)) I 2 κ (t, y))
+    (hinv : ∀ z ∈ U, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) z).IsInvertible) :
     extDeriv (loopChartForm I σ κ t) y = 0 := by
-  have hd := hasDerivAt_mpullback_family (p := fun u y ↦ κ (u, y)) (hκ t y hy)
+  have hd := hasDerivAt_mpullback_family (p := fun u y ↦ κ (u, y)) hκ
     ((θ.contMDiff (κ (t, y))).of_le (by simp))
   have h0 := (hasDerivAt_const t σ).unique <| hd.congr_of_eventuallyEq (f₁ := fun _ : ℝ ↦ σ)
     (Filter.Eventually.of_forall fun u ↦ (hσ u y hy).symm)
@@ -203,7 +201,7 @@ theorem extDeriv_loopChartForm_eq_zero {θ : SmoothForm I M ℝ 2} (hθ : θ.IsC
     mextDeriv_eq_extDeriv] at h0
   refine (Filter.EventuallyEq.extDeriv_eq ?_).trans h0.symm
   filter_upwards [hU.mem_nhds hy] with z hz
-  exact loopChartForm_eq_contractionAlongMap (hinv t z hz) (hσ t z hz)
+  exact loopChartForm_eq_contractionAlongMap (θ := θ.val) (hinv z hz) (hσ t z hz)
 
 /-- **The one-form `ι_{Y_t} σ` is jointly smooth.** Let `U` be an open subset of `F` and `κ` a
 family that is smooth on `ℝ × U`, with `d κ_t` invertible on `U` and each `κ t` pulling the
@@ -231,7 +229,7 @@ theorem contDiffOn_loopChartForm {θ : SmoothForm I M ℝ 2} {σ : F [⋀^Fin 2]
   -- the value of the pull-back, typed on `TangentSpace`, read as a flat alternating map
   change _ = L A
   ext v
-  rw [loopChartForm_eq_contractionAlongMap (hinv t y hy) (hσ t y hy)]
+  rw [loopChartForm_eq_contractionAlongMap (θ := θ.val) (hinv t y hy) (hσ t y hy)]
   refine (contractionAlongMap_apply _ _ θ.val y v).trans ?_
   simp only [L, ContinuousLinearMap.coe_comp, Function.comp_apply,
     ContinuousAlternatingMap.compContinuousLinearMapCLM_apply, ContinuousLinearMap.apply_apply,
