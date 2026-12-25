@@ -11,9 +11,9 @@ public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Hom
 public import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Continuous
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Pullback
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hom
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
+import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Pullback
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 
@@ -139,7 +139,7 @@ theorem contMDiff_smul_comp_hom_pullback_fst
         (-(2⁻¹ : ℝ) • (J z.2 z.1).comp
           ((cov.pullback (J := 𝓘(ℝ)) (ContinuousMap.ofClass (γ z.2))).hom
             (cov.pullback (J := 𝓘(ℝ)) (ContinuousMap.ofClass (γ z.2))) (J z.2) z.1 (1 : ℝ)))) :=
-  (hJ.clm_bundle_comp (contMDiff_hom_pullback_fst cov γ hJ)).clm_bundle_const_smul _
+  contMDiff_const.smul_totalSpace (hJ.clm_bundle_comp (contMDiff_hom_pullback_fst cov γ hJ))
 
 end CovariantDerivative
 
