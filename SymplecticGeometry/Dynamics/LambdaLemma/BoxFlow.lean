@@ -152,35 +152,37 @@ theorem eventually_forall_apply_mem_and_tendsto [CompleteSpace Eᵤ] (hΦ : IsBo
     (∀ᶠ z in 𝓝[closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r] q,
       ∀ u ∈ Icc 0 T, Φ u z ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
       Tendsto (Φ T) (𝓝[closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r] q) (𝓝 (Φ T q)) := by
-  -- By induction in steps of length at most one. The time-`v` maps keep the slab `‖x‖ ≤ r`, so
-  -- a short orbit segment can leave the box only through its unstable side, which points near
-  -- the axis orbit do not reach (`SymplecticGeometry.forall_mem_box_of_mem_box`).
+  -- By induction in steps of length at most one, on the claim that orbit segments near `q` lie
+  -- in the box. The time-`v` maps keep the slab `‖x‖ ≤ r`, so a short orbit segment can leave the
+  -- box only through its unstable side, which points near the axis orbit do not reach
+  -- (`SymplecticGeometry.forall_mem_box_of_mem_box`). Limits of the flow along such segments
+  -- come from `SymplecticGeometry.IsBoxSemiflow.tendsto_flow_of_forall_flow_mem`.
   set K := closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r
   have hr : 0 ≤ r := (norm_nonneg _).trans (mem_closedBall_zero_iff.1 hq.2)
+  have : (𝓝[K] q).NeBot := mem_closure_iff_nhdsWithin_neBot.1 (subset_closure hq)
   have hstab : ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ K, ‖(Φ v x).1‖ ≤ r := fun v hv x hx ↦
     (hΦ.norm_fst_apply_le v hv x hx).trans (mem_closedBall_zero_iff.1 hx.1)
-  refine forall_mem_Icc_of_step one_pos (P := fun u ↦ (∀ᶠ z in 𝓝[K] q, ∀ w ∈ Icc 0 u, Φ w z ∈ K) ∧
-      Tendsto (Φ u) (𝓝[K] q) (𝓝 (Φ u q))) ⟨?_, ?_⟩ (fun u hu v hv _ ⟨hA, hB⟩ ↦ ?_) T
-    ⟨hT, le_rfl⟩
-  · filter_upwards [self_mem_nhdsWithin] with z hz w hw
-    rw [show w = 0 from le_antisymm hw.2 hw.1, hΦ.map_zero z hz]
-    exact hz
-  · rw [hΦ.map_zero q hq]
-    exact (tendsto_id.mono_left nhdsWithin_le_nhds).congr'
-      (eventually_nhdsWithin_of_forall fun z hz ↦ (hΦ.map_zero z hz).symm)
-  -- The axis orbit at time `u` is a point `p` of the box on the stable axis, near which the
-  -- time-`v` map is continuous within the box.
-  obtain ⟨hp, hp0⟩ := hΦ.apply_mem_and_snd_apply_eq_zero hq hq0 hu
-  have hv' : v ∈ Icc (0 : ℝ) 1 := ⟨hv.1.le, hv.2⟩
-  have hcv : ContinuousOn (Φ v) K :=
-    hΦ.continuousOn_Icc_zero_one.comp (f := fun x ↦ (v, x)) (by fun_prop) fun x hx ↦ ⟨hv', hx⟩
-  have hu1 : ∀ᶠ z in 𝓝[K] q, Φ u z ∈ K := hA.mono fun z hz ↦ hz u ⟨hu, le_rfl⟩
-  have hlim : Tendsto (fun z ↦ Φ v (Φ u z)) (𝓝[K] q) (𝓝 (Φ v (Φ u q))) :=
-    (hcv _ hp).tendsto.comp (tendsto_nhdsWithin_iff.2 ⟨hB, hu1⟩)
-  have hsplit : ∀ᶠ z in 𝓝[K] q, Φ (v + u) z = Φ v (Φ u z) := by
-    filter_upwards [hu1, self_mem_nhdsWithin] with z hz hzK using hΦ.map_add v u z hzK hz
-  refine ⟨?_, ?_⟩
-  · -- Near `q`, the time-`v` map sends `Φ u z` into the box: its stable coordinate stays in the
+  have hlimit : ∀ {u : ℝ}, 0 ≤ u → (∀ᶠ z in 𝓝[K] q, ∀ w ∈ Icc 0 u, Φ w z ∈ K) →
+      Tendsto (Φ u) (𝓝[K] q) (𝓝 (Φ u q)) := fun hu hA ↦
+    (hΦ.isBoxSemiflow.tendsto_flow_of_forall_flow_mem (x := id) (U := 𝓝[K] q)
+      hΦ.continuousOn_Icc_zero_one tendsto_const_nhds (tendsto_id.mono_left nhdsWithin_le_nhds)
+      self_mem_nhdsWithin (hA.mono fun _ h ↦ ⟨hu, h⟩)).2
+  have hseg : ∀ᶠ z in 𝓝[K] q, ∀ u ∈ Icc 0 T, Φ u z ∈ K := by
+    refine forall_mem_Icc_of_step one_pos (P := fun u ↦ ∀ᶠ z in 𝓝[K] q, ∀ w ∈ Icc 0 u, Φ w z ∈ K)
+      ?_ (fun u hu v hv _ hA ↦ ?_) T ⟨hT, le_rfl⟩
+    · filter_upwards [self_mem_nhdsWithin] with z hz w hw
+      rw [show w = 0 from le_antisymm hw.2 hw.1, hΦ.map_zero z hz]
+      exact hz
+    -- The axis orbit at time `u` is a point `p` of the box on the stable axis, near which the
+    -- time-`v` map is continuous within the box.
+    obtain ⟨hp, hp0⟩ := hΦ.apply_mem_and_snd_apply_eq_zero hq hq0 hu
+    have hv' : v ∈ Icc (0 : ℝ) 1 := ⟨hv.1.le, hv.2⟩
+    have hcv : ContinuousOn (Φ v) K :=
+      hΦ.continuousOn_Icc_zero_one.comp (f := fun x ↦ (v, x)) (by fun_prop) fun x hx ↦ ⟨hv', hx⟩
+    have hu1 : ∀ᶠ z in 𝓝[K] q, Φ u z ∈ K := hA.mono fun z hz ↦ hz u ⟨hu, le_rfl⟩
+    have hlim : Tendsto (fun z ↦ Φ v (Φ u z)) (𝓝[K] q) (𝓝 (Φ v (Φ u q))) :=
+      (hcv _ hp).tendsto.comp (tendsto_nhdsWithin_iff.2 ⟨hlimit hu hA, hu1⟩)
+    -- Near `q`, the time-`v` map sends `Φ u z` into the box: its stable coordinate stays in the
     -- slab, and its unstable one is close to that of `Φ v p`, which is zero.
     have hmem : ∀ᶠ z in 𝓝[K] q, Φ v (Φ u z) ∈ K := by
       have hvp : (Φ v (Φ u q)).2 = 0 := hΦ.snd_apply_eq_zero v hv _ hp hp0
@@ -206,8 +208,7 @@ theorem eventually_forall_apply_mem_and_tendsto [CompleteSpace Eᵤ] (hΦ : IsBo
       hΦ.snd_apply_eq_zero hΦ.norm_snd_lt_norm_snd_apply hv' hzv (w - u)
       ⟨by linarith, by linarith [hw.2]⟩
     rwa [← hΦ.map_add (w - u) u z hzK hz, sub_add_cancel] at hseg
-  · rw [hΦ.map_add v u q hq hp]
-    exact hlim.congr' (hsplit.mono fun z h ↦ h.symm)
+  exact ⟨hseg, hlimit hT hseg⟩
 
 end IsBoxFlow
 
