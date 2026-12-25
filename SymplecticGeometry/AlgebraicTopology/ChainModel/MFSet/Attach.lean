@@ -149,15 +149,14 @@ def faces (C : PLCell.{u}) : MFSet.{u} where
 
 variable (C : PLCell.{u})
 
-@[simp]
+-- Not `@[simp]`, as for the next two lemmas: `simp` reduces the projections of the reducible
+-- structure literal `faces C` before it looks up lemmas, so it never uses them.
 theorem faces_ι : (faces C).ι = C.Idx :=
   (rfl)
 
-@[simp]
 theorem faces_cell (s : (faces C).ι) : (faces C).cell s = C.face s :=
   (rfl)
 
-@[simp]
 theorem faces_faceIdx (s : (faces C).ι) (t : ((faces C).cell s).Idx) :
     (faces C).faceIdx s t = t.val :=
   (rfl)
@@ -179,16 +178,15 @@ def boundary : MFSet.{u} :=
 def boundaryι : boundary C ⟶ faces C :=
   restrictι _ _ _
 
--- Not `@[simp]`: `simp` reduces the projection `(boundary C).ι` of the reducible `boundary C`
--- to `↥{s | s ≠ ⊤}` before it looks up lemmas, so it never finds this left-hand side.
+-- Not `@[simp]`, as for the lemmas below up to `boundaryι_iso`: `simp` reduces the projections
+-- of the reducible `boundary C` and `boundaryι C`, such as `(boundary C).ι` to `↥{s | s ≠ ⊤}`,
+-- before it looks up lemmas, so it never finds these left-hand sides.
 theorem boundary_ι : (boundary C).ι = {s : C.Idx // s ≠ ⊤} :=
   (rfl)
 
-@[simp]
 theorem boundary_cell (s : (boundary C).ι) : (boundary C).cell s = C.face s.val :=
   (rfl)
 
-@[simp]
 theorem boundary_faceIdx_coe (s : (boundary C).ι) (t : ((boundary C).cell s).Idx) :
     ((boundary C).faceIdx s t).val = t.val :=
   (rfl)
@@ -197,11 +195,9 @@ theorem boundary_faceIso (s : (boundary C).ι) (t : ((boundary C).cell s).Idx) :
     (boundary C).faceIso s t = C.faceFaceIso s.val t :=
   (rfl)
 
-@[simp]
 theorem boundaryι_map (s : (boundary C).ι) : (boundaryι C).map s = s.val :=
   (rfl)
 
-@[simp]
 theorem boundaryι_iso (s : (boundary C).ι) : (boundaryι C).iso s = 𝟙 (C.face s.val) :=
   (rfl)
 
@@ -233,12 +229,12 @@ def facesMap (f : C ⟶ C') : faces C ⟶ faces C' where
   map_faceIdx s t := (PLCell.Iso.face_idxIso_apply_coe f s t).symm
   faceIso_comp_iso s t := (PLCell.Iso.face_face f s t).symm
 
-@[simp]
+-- Not `@[simp]`, as for the next lemma: `simp` reduces the projections of the reducible
+-- structure literal `facesMap f` before it looks up lemmas, so it never uses them.
 theorem facesMap_map (f : C ⟶ C') (s : (faces C).ι) :
     (facesMap f).map s = PLCell.Iso.idxIso f s :=
   (rfl)
 
-@[simp]
 theorem facesMap_iso (f : C ⟶ C') (s : (faces C).ι) : (facesMap f).iso s = PLCell.Iso.face f s :=
   (rfl)
 
@@ -263,7 +259,7 @@ faces `SymplecticGeometry.MFSet.faces C`, and an isomorphism of cells `f` to
 
 It is reducible, like `SymplecticGeometry.MFSet.facesMap`, so that the lemmas about
 `SymplecticGeometry.MFSet.facesMap` apply to `facesFunctor.map f`. -/
-@[expose, reducible, simps obj map]
+@[expose, reducible, simps -isSimp obj map]
 def facesFunctor : PLCell.{u} ⥤ MFSet.{u} where
   obj := faces
   map := facesMap
@@ -314,7 +310,7 @@ boundary `SymplecticGeometry.MFSet.boundary C`, and an isomorphism of cells `f` 
 
 It is reducible, like `SymplecticGeometry.MFSet.boundaryMap`, so that the lemmas about
 `SymplecticGeometry.MFSet.boundaryMap` apply to `boundaryFunctor.map f`. -/
-@[expose, reducible, simps obj map]
+@[expose, reducible, simps -isSimp obj map]
 def boundaryFunctor : PLCell.{u} ⥤ MFSet.{u} where
   obj := boundary
   map := boundaryMap
@@ -352,12 +348,12 @@ def facesHom (Y : MFSet.{u}) (i : Y.ι) : faces (Y.cell i) ⟶ Y where
   map_faceIdx s t := (Y.faceIdx_faceIdx i s t).symm
   faceIso_comp_iso s t := (Y.faceIso_faceIso i s t).symm
 
-@[simp]
+-- Not `@[simp]`, as for the next lemma: `simp` reduces the projections of the reducible
+-- structure literal `Y.facesHom i` before it looks up lemmas, so it never uses them.
 theorem facesHom_map (Y : MFSet.{u}) (i : Y.ι) (s : (faces (Y.cell i)).ι) :
     (Y.facesHom i).map s = Y.faceIdx i s :=
   (rfl)
 
-@[simp]
 theorem facesHom_iso (Y : MFSet.{u}) (i : Y.ι) (s : (faces (Y.cell i)).ι) :
     (Y.facesHom i).iso s = Y.faceIso i s :=
   (rfl)
