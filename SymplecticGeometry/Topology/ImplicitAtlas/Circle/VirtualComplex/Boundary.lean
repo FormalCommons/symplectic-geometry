@@ -33,7 +33,8 @@ partial virtual complexes, with circle pairs and the equivariant chains
   one for points typed as `∂ₓD`, and a primed one for points typed as the ambient space of the
   circle pair, which goes through `deformationBoundaryCirclePairHomeomorph` and
   `deformationBoundaryCirclePairFunctorHomeomorph`; with the primed forms, `ext; simp` proves
-  their laws.
+  their laws. As there, lemmas such as `forget_obj_deformationBoundaryCirclePair_fst_eq_iff`
+  retype equations stated in that ambient space as equations in `∂ₓD`.
 * **As K-presheaves on `X/S¹`.** Through the preimages `π⁻¹(K)` of compact sets of the quotient,
   these form the K-presheaf `deformationBoundaryCirclePairPresheaf`, which is
   `CirclePair.supportPairPresheaf` of the supports on the physical boundary, with the inclusion
@@ -171,6 +172,17 @@ theorem deformationBoundaryCirclePairHomeomorph_symm_apply (I : Finset A) {J B :
     (𝒮.deformationBoundaryCirclePairHomeomorph hK I hJB).symm p = p :=
   (rfl)
 
+/-- An equation between points of `∂ₓD`, read in the ambient space of the pair underlying
+`deformationBoundaryCirclePair`, is one in `∂ₓD`. As a `simp` lemma it retypes such an equation,
+so that `simp` closes it once its two sides agree, as `CirclePair.forget_obj_of_fst_eq_iff` does
+for the circle pairs `CirclePair.of`. -/
+@[simp]
+theorem forget_obj_deformationBoundaryCirclePair_fst_eq_iff (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) (a b : 𝒜.deformationBoundary I hJB) :
+    Eq (α := (CirclePair.forget.obj (𝒮.deformationBoundaryCirclePair hK I hJB)).fst) a b ↔
+      a = b :=
+  Iff.rfl
+
 /-- The circle acts on the boundary circle pair of `K` by `deformationBoundaryCircleAction`. -/
 @[simp]
 theorem act_deformationBoundaryCirclePair_fst_apply (I : Finset A) {J B : Finset A}
@@ -244,6 +256,17 @@ theorem deformationBoundaryCirclePairFunctorHomeomorph_symm_apply (I : Finset A)
     (p : 𝒜.deformationBoundary I hJB) :
     (𝒮.deformationBoundaryCirclePairFunctorHomeomorph hK I hJB Y).symm p = p :=
   (rfl)
+
+/-- An equation between points of `∂ₓD`, read in the ambient space of the pair underlying the value
+of `deformationBoundaryCirclePairFunctor` at `Y`, is one in `∂ₓD`, as in
+`forget_obj_deformationBoundaryCirclePair_fst_eq_iff`. -/
+@[simp]
+theorem forget_obj_deformationBoundaryCirclePairFunctor_obj_fst_eq_iff (I : Finset A)
+    {J B : Finset A} (hJB : J ⊆ B) (Y : SingleObj ((α : B) → Γ α))
+    (a b : 𝒜.deformationBoundary I hJB) :
+    Eq (α := (CirclePair.forget.obj
+      ((𝒮.deformationBoundaryCirclePairFunctor hK I hJB).obj Y)).fst) a b ↔ a = b :=
+  Iff.rfl
 
 /-- The element `g` of `Γ_B` acts on the boundary circle pair of `K` by the map of pairs induced
 by `g • ·`. -/
