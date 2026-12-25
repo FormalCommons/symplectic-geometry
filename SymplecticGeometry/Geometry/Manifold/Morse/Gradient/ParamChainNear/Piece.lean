@@ -87,13 +87,15 @@ and `o` in the unstable set of `D.c (j + 1)`.
 
 Then for every `δ > 0` and every neighbourhood `V` of `o` there is a neighbourhood `N` of `e`
 with the following property. Let `u` be a broken trajectory from `p` to `q` near the one recorded
-by `P (0, s, v₀)`, `z` a point of the box of radius `r₁` with `‖z.2‖ ≤ D.ρ₀ j` that box `j`
+by `P (0, s, v₀)`, `z` a point of the box of radius `r₁` with `‖z.2‖ ≤ ρ₁` that box `j`
 reads in `N` on the orbit of the point of `u` on the level of `e`, and `γ'` a disc with
 `γ' z.2 = z.1`. Then there are a parameter `b ∈ [0, δ)` and a point `y ∈ V` on the orbit of the
 point of `u` on the level of `o` such that `((D.B j).read z, y)` is a piece of box `j` at
-parameter `b` with any exit (`BoxChainData.boxPieces`) along `γ'`; `b = 0` exactly when the
-transit time of `u` from the level of `e` to the level of `o` is `∞`, and then `(D.B j).read z`
-lies in the stable and `y` in the unstable set of `D.c (j + 1)`. -/
+parameter `b` with any exit (`BoxChainData.boxPieces`) along `γ'`, for the data whose box `j` has
+the radius `r₁` and the entrance radius `ρ₁` (`BoxChainData.updateBox`; the transition time `T₁`
+is not read); `b = 0` exactly when the transit time of `u` from the level of `e` to the level of
+`o` is `∞`, and then `(D.B j).read z` lies in the stable and `y` in the unstable set of
+`D.c (j + 1)`. -/
 theorem IsGluingTower.exists_nhds_eventually_exists_mem_boxPieces
     (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
@@ -117,13 +119,13 @@ theorem IsGluingTower.exists_nhds_eventually_exists_mem_boxPieces
     {v₁ : (D.B j).unstable} (hv₁ : ‖v₁‖ ≤ r₁)
     (ho₁ : ((P (0, s, v₀)).2.2 j).2 = (D.B j).read (0, v₁))
     (hU : ((P (0, s, v₀)).2.2 j).2 ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
-    {δ : ℝ} (hδ : 0 < δ) {V : Set M} (hV : V ∈ 𝓝 ((P (0, s, v₀)).2.2 j).2) :
+    (ρ₁ T₁ : ℝ) {δ : ℝ} (hδ : 0 < δ) {V : Set M} (hV : V ∈ 𝓝 ((P (0, s, v₀)).2.2 j).2) :
     ∃ N ∈ 𝓝 ((P (0, s, v₀)).2.2 j).1,
       ∀ᶠ u in 𝓝[(negGradientFlow g hf).brokenTrajectorySpace f lv p q]
           D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p),
         ∀ z ∈ closedBall (0 : (D.B j).stable) r₁ ×ˢ
             closedBall (0 : (D.B j).unstable) r₁,
-          ‖z.2‖ ≤ D.ρ₀ j → (D.B j).read z ∈ N →
+          ‖z.2‖ ≤ ρ₁ → (D.B j).read z ∈ N →
           (D.B j).read z ∈ (negGradientFlow g hf).orbit
               ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
                 ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f ((P (0, s, v₀)).2.2 j).1)) →
@@ -138,13 +140,13 @@ theorem IsGluingTower.exists_nhds_eventually_exists_mem_boxPieces
                   ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f ((P (0, s, v₀)).2.2 j).2)) ∧
               (b = 0 → (D.B j).read z ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) ∧
                 y ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1))) ∧
-              ((D.B j).read z, y) ∈ D.boxPieces j γ' univ b := by
+              ((D.B j).read z, y) ∈ (D.updateBox j ρ₁ r₁ T₁).boxPieces j γ' univ b := by
   obtain ⟨N, hN, hpos⟩ := ht.exists_nhds_eventually_mem_segmentPieces hb hisol hΦ j hr hr₁
-    hΦj hread hnd he ho hc hy₁ he₁ hS hv₁ ho₁ hU (1 - Real.log δ) hV
+    hΦj hread hnd he ho hc hy₁ he₁ hS hv₁ ho₁ hU ρ₁ T₁ (1 - Real.log δ) hV
   refine ⟨N, hN, ?_⟩
   filter_upwards [hpos,
     IsGluingTower.eventually_exists_mem_boxPieces_zero hb hisol hΦ j hr hr₁ hΦj hread hSB hUB
-      he ho hc hv₁ ho₁ hV,
+      he ho hc hv₁ ho₁ ρ₁ T₁ hV,
     IsGluingTower.eventually_brokenTrajectoryTransitTime_entrance_exit_eq_top_iff
       hb hisol j he ho hc,
     IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_mem_stableSet hb hisol j he ho
@@ -168,7 +170,7 @@ theorem IsGluingTower.exists_nhds_eventually_exists_mem_boxPieces
     · calc Real.exp (-t) ≤ Real.exp (Real.log δ - 1) := Real.exp_le_exp.2 (by linarith)
         _ < Real.exp (Real.log δ) := Real.exp_lt_exp.2 (by linarith)
         _ = δ := Real.exp_log hδ
-    · rw [D.boxPieces_of_pos hb0, Real.log_exp, neg_neg]
+    · rw [boxPieces_of_pos _ hb0, Real.log_exp, neg_neg]
       exact hpc γ' hγ'
 
 end BoxChainData

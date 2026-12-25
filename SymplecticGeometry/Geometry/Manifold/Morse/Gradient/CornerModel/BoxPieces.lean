@@ -107,6 +107,15 @@ theorem boxPieces_updateBox_of_ne {j k : ℕ} (hkj : k ≠ j) (ρ r T : ℝ)
       ρ₀_updateBox_of_ne _ hkj, r_updateBox_of_ne _ hkj]
   · rw [boxPieces_of_nonpos _ hτ, D.boxPieces_of_nonpos hτ, r_updateBox_of_ne _ hkj]
 
+/-- The pieces of box `j` with a parameter do not read its transition time: for the data whose
+box `j` keeps its entrance radius and its radius, they are those of `D`. -/
+theorem boxPieces_updateBox_self (j : ℕ) (T : ℝ) (γ' : (D.B j).unstable → (D.B j).stable)
+    (X : Set ((D.B j).stable × (D.B j).unstable)) (τ : ℝ) :
+    (D.updateBox j (D.ρ₀ j) (D.r j) T).boxPieces j γ' X τ = D.boxPieces j γ' X τ := by
+  rcases lt_or_ge 0 τ with hτ | hτ
+  · rw [boxPieces_of_pos _ hτ, D.boxPieces_of_pos hτ, segmentPieces_updateBox_self]
+  · rw [boxPieces_of_nonpos _ hτ, D.boxPieces_of_nonpos hτ, r_updateBox_self]
+
 /-- The pieces of a box with a parameter are monotone in the set of exits. -/
 theorem boxPieces_mono {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable}
     {X Y : Set ((D.B j).stable × (D.B j).unstable)} (hXY : X ⊆ Y) (τ : ℝ) :

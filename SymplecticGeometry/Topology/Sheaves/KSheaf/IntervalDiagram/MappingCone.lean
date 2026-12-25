@@ -99,9 +99,13 @@ lemma intervalDiagramMappingCone_obj (I : (NonemptyInterval S)ᵒᵖ) :
 
 /-- The arrows of the cone diagram are the maps of mapping cones induced by the arrows of `D` and
 `D'`. -/
+-- Not `@[simp]`: after this rewrite, the composites around the right side keep the folded
+-- objects of the left side, which agree with those of the right side only after unfolding, so
+-- `Category.comp_id`, `Category.id_comp` and the `cancelIso` simproc no longer match. `simp`
+-- would then fail on `D.map e.hom ≫ D.map e.inv = 𝟙 _`, for `D = intervalDiagramMappingCone φ`,
+-- which it proves while this lemma is untagged.
 -- Stated in the type of the right side, which is that of the left side only up to unfolding:
 -- `simp` closes the goal `a = a` that a rewrite leaves only when the equation has the type of `a`.
-@[simp]
 lemma intervalDiagramMappingCone_map {I J : (NonemptyInterval S)ᵒᵖ} (f : I ⟶ J) :
     Eq (α := NatTrans.mappingConeFunctor (φ.app I) ⟶ NatTrans.mappingConeFunctor (φ.app J))
       ((intervalDiagramMappingCone φ).map f)
@@ -118,8 +122,12 @@ def intervalDiagramMappingConeInr : D' ⟶ intervalDiagramMappingCone φ where
 
 /-- The component of `intervalDiagramMappingConeInr φ` at an interval `I` and a compact set `K`
 is `mappingCone.inr ((φ.app I).app K)`. -/
+-- Not `@[simp]`: after this rewrite, the composites around the right side keep the folded
+-- objects of the left side, which agree with those of the right side only after unfolding, so
+-- `Category.comp_id`, `Category.id_comp` and the `cancelIso` simproc no longer match. `simp`
+-- would then fail on `x ≫ 𝟙 _ = x` and on `𝟙 _ ≫ x = x`, for the left side `x`, which it
+-- proves while this lemma is untagged.
 -- Stated in the type of the right side, as `intervalDiagramMappingCone_map` is.
-@[simp]
 lemma intervalDiagramMappingConeInr_app_app (I : (NonemptyInterval S)ᵒᵖ)
     (K : (Compacts X)ᵒᵖ) :
     Eq (α := (D'.obj I).obj K ⟶ mappingCone ((φ.app I).app K))
