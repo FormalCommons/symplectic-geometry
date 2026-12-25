@@ -171,8 +171,10 @@ theorem deformationBoundaryCirclePairHomeomorph_symm_apply (I : Finset A) {J B :
     (𝒮.deformationBoundaryCirclePairHomeomorph hK I hJB).symm p = p :=
   (rfl)
 
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 /-- The circle acts on the boundary circle pair of `K` by `deformationBoundaryCircleAction`. -/
-@[simp]
 theorem act_deformationBoundaryCirclePair_fst_apply (I : Finset A) {J B : Finset A}
     (hJB : J ⊆ B) (z : Circle) (p : 𝒜.deformationBoundary I hJB) :
     TopPair.Hom.fst (CirclePair.act (𝒮.deformationBoundaryCirclePair hK I hJB) z) p =
@@ -263,8 +265,10 @@ theorem forget_map_deformationBoundaryCirclePairFunctor_map (I : Finset A) {J B 
   CirclePair.forget_map_ofActionFunctor_map (TopCat.of (𝒜.deformationBoundary I hJB)) _
     (𝒮.mapsTo_smul_compl_preimage_deformationSupport hK I hJB) _ g
 
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 /-- The element `g` of `Γ_B` acts on the boundary circle pair of `K` by `g • ·`. -/
-@[simp]
 theorem forget_map_deformationBoundaryCirclePairFunctor_map_fst_apply (I : Finset A)
     {J B : Finset A} (hJB : J ⊆ B) (g : (α : B) → Γ α) (p : 𝒜.deformationBoundary I hJB) :
     TopPair.Hom.fst (CirclePair.forget.map ((𝒮.deformationBoundaryCirclePairFunctor hK I hJB).map
@@ -314,8 +318,10 @@ theorem deformationBoundaryCirclePairRestriction_def (I : Finset A) {J B : Finse
         (Set.compl_subset_compl.2 (Set.preimage_mono (Core.deformationSupport_mono h))) :=
   (rfl)
 
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 /-- The restriction of the boundary circle pairs is the identity on `∂ₓD`. -/
-@[simp]
 theorem forget_map_deformationBoundaryCirclePairRestriction_app_fst_apply (I : Finset A)
     {J B : Finset A} (hJB : J ⊆ B) (h : K ⊆ L) (Y : SingleObj ((α : B) → Γ α))
     (p : 𝒜.deformationBoundary I hJB) :
@@ -357,8 +363,10 @@ def deformationBoundaryCirclePairInclusion (I : Finset A) {J B : Finset A} (hJB 
     (fun z p ↦ 𝒮.coe_deformationBoundaryCircleAction_apply z p)
     (fun g p ↦ SubMulAction.val_smul g p) fun _ hp ↦ hp
 
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 /-- The inclusion of the boundary circle pairs is the inclusion `∂ₓD ⟶ D_(I,J,B)`. -/
-@[simp]
 theorem forget_map_deformationBoundaryCirclePairInclusion_app_fst_apply (I : Finset A)
     {J B : Finset A} (hJB : J ⊆ B) (Y : SingleObj ((α : B) → Γ α))
     (p : 𝒜.deformationBoundary I hJB) :
@@ -407,9 +415,11 @@ def deformationBoundaryCirclePairArrow {I I' J J' B : Finset A} (hII' : I ⊆ I'
     (𝒜.deformationBoundaryMap_smul hII' hI'J' hJ'J hJB)
     (𝒜.mapsTo_deformationBoundaryMap_compl_preimage_deformationSupport hII' hI'J' hJ'J hJB K)
 
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 /-- The comparison of the boundary circle pairs is the comparison map of physical boundary
 pieces. -/
-@[simp]
 theorem forget_map_deformationBoundaryCirclePairArrow_app_fst_apply {I I' J J' B : Finset A}
     (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B)
     (Y : SingleObj ((α : B) → Γ α)) (p : 𝒜.deformationBoundary I hJB) :
@@ -610,7 +620,9 @@ theorem deformationBoundaryCirclePairPresheafArrow_self (hIJ : I ⊆ J) :
     exact 𝒮.deformationBoundaryCirclePairArrow_self
       (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _)) hIJ hJB)
 
-@[reassoc (attr := simp)]
+-- Only the `_assoc` form is `@[simp]`: the morphism types here contain a structure projection
+-- that simp reduces in the goal but not when it indexes a lemma, so this form never matches.
+@[reassoc]
 theorem
     deformationBoundaryCirclePairPresheafArrow_comp_deformationBoundaryCirclePairPresheafArrow
     {I' I'' J' J'' : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J)
@@ -623,6 +635,9 @@ theorem
     exact 𝒮.deformationBoundaryCirclePairArrow_comp_deformationBoundaryCirclePairArrow
       (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _)) hII' hI'J' hJ'J hI'I'' hI''J''
       hJ''J' hJB)
+
+attribute [simp]
+  deformationBoundaryCirclePairPresheafArrow_comp_deformationBoundaryCirclePairPresheafArrow_assoc
 
 /-- The comparisons of the boundary circle pairs commute with their inclusions, as maps of
 K-presheaves on `X/S¹`. -/
