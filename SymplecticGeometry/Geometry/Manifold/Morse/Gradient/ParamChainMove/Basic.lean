@@ -43,8 +43,8 @@ this case `ParamChainChart/Basic.lean` defines a second property of `P`,
 `k` pieces do not depend on `v`. The chart at box `0` has it. Under it, moving the exit point
 along its orbit only moves `v`: forward, the flow of box `k` keeps the unstable axis
 (`SymplecticGeometry.fst_flow_eq_zero_of_forall_flow_mem`); backward, a point of that axis
-strictly inside the box has a preimage on it
-(`SymplecticGeometry.exists_forall_flow_mem_and_flow_eq_of_norm_lt`). The entrance point of the
+in the box has a preimage on it
+(`SymplecticGeometry.exists_forall_flow_mem_and_flow_eq_of_norm_le`). The entrance point of the
 last piece is the image of the end of the first `k` pieces under the transition, so it does not
 change either.
 
@@ -614,8 +614,8 @@ theorem IsIndependentOfExitAtBrokenLast.exists_update_negGradientFlow_eq_of_nonp
       (∀ u ∈ Icc 0 (-t), D.Φ k u (0, v'') ∈ closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k)) ∧
       D.Φ k (-t) (0, v'') = (0, v) ∧
       (P (τ, y, v)).flowMove (negGradientFlow g hf) (Pi.single (k + 1) t) = P (τ, y, v'') := by
-  obtain ⟨v'', hv'', hseg, hΦeq⟩ := exists_forall_flow_mem_and_flow_eq_of_norm_lt
-    hΦk.toIsBoxLocalFlow (fun s hs q hq _ ↦ hΦk.norm_snd_le_norm_snd_apply s hs q hq) hv
+  obtain ⟨v'', hv'', hseg, hΦeq⟩ := exists_forall_flow_mem_and_flow_eq_of_norm_le
+    hΦk.toIsBoxLocalFlow (fun s hs q hq _ ↦ hΦk.norm_snd_le_norm_snd_apply s hs q hq) hv.le
     (neg_nonneg.2 ht)
   have hvr : v ∈ closedBall (0 : (D.B k).unstable) (D.r k) := mem_closedBall_zero_iff.2 hv.le
   refine ⟨v'', hv'', hseg, hΦeq,

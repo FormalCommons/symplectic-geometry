@@ -191,7 +191,7 @@ theorem IsGluingTower.runsAlongBrokenTrajectory_chainLevelPoints
       (Or.inl hb.fst_mem_orbit) hfz]
     exact Flow.mem_orbit_self _ _
   entrance_mem_orbit j he := by
-    rw [IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_entrance_eq hb j he]
+    rw [IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_entrance_eq hb j he.2]
     exact Flow.mem_orbit_self _ _
   exit_mem_orbit j ho := by
     rw [IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_exit_eq hb j ho]

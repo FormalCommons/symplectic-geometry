@@ -37,8 +37,9 @@ the form in which the convergence at the ends of a Floer trajectory is stated.
   the values `φ (u (s, t))` and the derivatives `d(φ ∘ u)(s, t)` converge uniformly on `S`;
   `tendsto_loopC1Dist_prod_nhds`: if `S` is a neighbourhood of `t₀`, the distance then tends to
   `0` jointly as `s` runs along the filter and `t → t₀`, and then so do the derivatives of the
-  cylinder in each direction, to those of the stationary cylinder
-  (`tendsto_fderiv_apply_of_tendstoUniformlyOn_loopC1Dist`).
+  cylinder in each direction, to those of the stationary cylinder: their difference tends to `0`
+  (`tendsto_fderiv_apply_sub_of_tendstoUniformlyOn_loopC1Dist`), and where `(φ ∘ x)'` is
+  continuous at `t₀` they converge (`tendsto_fderiv_apply_of_tendstoUniformlyOn_loopC1Dist`).
 * `loopC1Dist_comp_neg_fst`: reflecting the cylinder in `s` reflects the distance.
 * `loopC1Dist_eq_of_comp_eq`, `loopC1Dist_comp_le`: the distance depends only on `φ ∘ u` and
   `φ ∘ x`, and following `φ` by a continuous linear map `L` multiplies it by at most `‖L‖`.
@@ -158,6 +159,22 @@ theorem tendsto_loopC1Dist_prod_nhds {l : Filter ℝ} {S : Set ℝ} {t₀ : ℝ}
 
 open scoped Topology in
 /-- If the `C¹` distance through `φ` between `u (s, ·)` and `x` tends to `0` along `l`, uniformly
+on a neighbourhood `S` of `t₀`, then for each direction `v` the difference
+`d(φ ∘ u)(s, t) v - v.2 • (φ ∘ x)'(t)` tends to `0` as `s` runs along `l` and `t → t₀`. -/
+theorem tendsto_fderiv_apply_sub_of_tendstoUniformlyOn_loopC1Dist {l : Filter ℝ} {S : Set ℝ}
+    {t₀ : ℝ} (hS : S ∈ 𝓝 t₀) (h : TendstoUniformlyOn (loopC1Dist φ u x) 0 l S) (v : ℝ × ℝ) :
+    Tendsto (fun p : ℝ × ℝ ↦ fderiv ℝ (φ ∘ u) p v - v.2 • deriv (φ ∘ x) p.2)
+      (l ×ˢ 𝓝 t₀) (𝓝 0) := by
+  refine tendsto_zero_iff_norm_tendsto_zero.2 (squeeze_zero (fun _ ↦ norm_nonneg _)
+    (fun p ↦ ?_) (by simpa using (tendsto_loopC1Dist_prod_nhds hS h).mul_const ‖v‖))
+  have hv : fderiv ℝ (φ ∘ u) p v - v.2 • deriv (φ ∘ x) p.2 = (fderiv ℝ (φ ∘ u) p -
+      (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (φ ∘ x) p.2)) v := by simp
+  rw [hv]
+  exact ((fderiv ℝ (φ ∘ u) p - _).le_opNorm v).trans
+    (mul_le_mul_of_nonneg_right (norm_fderiv_sub_le_loopC1Dist p.1 p.2) (norm_nonneg v))
+
+open scoped Topology in
+/-- If the `C¹` distance through `φ` between `u (s, ·)` and `x` tends to `0` along `l`, uniformly
 on a neighbourhood `S` of `t₀`, and the derivative of `φ ∘ x` is continuous at `t₀`, then for each
 direction `v` the derivative `d(φ ∘ u)(s, t) v` tends to `v.2 • (φ ∘ x)'(t₀)` as `s` runs along `l`
 and `t → t₀`; this limit is the derivative in the direction `v` of the stationary cylinder
@@ -167,16 +184,8 @@ theorem tendsto_fderiv_apply_of_tendstoUniformlyOn_loopC1Dist {l : Filter ℝ} {
     (hx : ContinuousAt (deriv (φ ∘ x)) t₀) (v : ℝ × ℝ) :
     Tendsto (fun p : ℝ × ℝ ↦ fderiv ℝ (φ ∘ u) p v) (l ×ˢ 𝓝 t₀)
       (𝓝 (v.2 • deriv (φ ∘ x) t₀)) := by
-  have h0 : Tendsto (fun p : ℝ × ℝ ↦ fderiv ℝ (φ ∘ u) p v - v.2 • deriv (φ ∘ x) p.2)
-      (l ×ˢ 𝓝 t₀) (𝓝 0) := by
-    refine tendsto_zero_iff_norm_tendsto_zero.2 (squeeze_zero (fun _ ↦ norm_nonneg _)
-      (fun p ↦ ?_) (by simpa using (tendsto_loopC1Dist_prod_nhds hS h).mul_const ‖v‖))
-    have hv : fderiv ℝ (φ ∘ u) p v - v.2 • deriv (φ ∘ x) p.2 = (fderiv ℝ (φ ∘ u) p -
-        (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (φ ∘ x) p.2)) v := by simp
-    rw [hv]
-    exact ((fderiv ℝ (φ ∘ u) p - _).le_opNorm v).trans
-      (mul_le_mul_of_nonneg_right (norm_fderiv_sub_le_loopC1Dist p.1 p.2) (norm_nonneg v))
-  simpa using h0.add ((hx.tendsto.comp tendsto_snd).const_smul v.2)
+  simpa using (tendsto_fderiv_apply_sub_of_tendstoUniformlyOn_loopC1Dist hS h v).add
+    ((hx.tendsto.comp tendsto_snd).const_smul v.2)
 
 /-- Reflecting the cylinder in `s` reflects the `C¹` distance: the distance between the cylinder
 `(s, t) ↦ u (-s, t)` and `x` at `(s, t)` is that between `u` and `x` at `(-s, t)`. -/
@@ -329,14 +338,14 @@ theorem tendsto_deriv_slice_right_of_tendstoUniformlyOn_loopC1Dist {I : ModelWit
   exact (hasDerivAt_slice_right hdiff).deriv.symm
 
 /-- **`C¹` convergence of loops in a chart makes the derivatives along `s` tend to `0`.** Let `u`
-be a differentiable cylinder and `x` a `C¹` loop, and suppose that, as `s` runs along a filter `l`,
+be a differentiable cylinder and `x` a loop, and suppose that, as `s` runs along a filter `l`,
 the points `u (s, t)` eventually lie in the source of the extended chart `φ` at `x t₀` for
 `t ∈ [t₀ - ρ, t₀ + ρ]`, and the `C¹` distance `loopC1Dist φ u x` tends to `0` uniformly there.
 Then the derivative at `s` of `s ↦ φ (u (s, t))` tends to `0` as `s` runs along `l` and
 `t → t₀`. -/
 theorem tendsto_deriv_slice_left_of_tendstoUniformlyOn_loopC1Dist {I : ModelWithCorners ℝ E H}
     [IsManifold I 1 M] {l : Filter ℝ} {t₀ ρ : ℝ} (hρ : 0 < ρ)
-    (hu : MDifferentiable 𝓘(ℝ, ℝ × ℝ) I u) (hx : ContMDiff 𝓘(ℝ) I 1 x)
+    (hu : MDifferentiable 𝓘(ℝ, ℝ × ℝ) I u)
     (hsrc : ∀ᶠ s in l, ∀ t ∈ Set.Icc (t₀ - ρ) (t₀ + ρ), u (s, t) ∈ (extChartAt I (x t₀)).source)
     (hconv : TendstoUniformlyOn (loopC1Dist (extChartAt I (x t₀)) u x) 0 l
       (Set.Icc (t₀ - ρ) (t₀ + ρ))) :
@@ -344,10 +353,8 @@ theorem tendsto_deriv_slice_left_of_tendstoUniformlyOn_loopC1Dist {I : ModelWith
       (𝓝 0) := by
   have hIcc : Set.Icc (t₀ - ρ) (t₀ + ρ) ∈ 𝓝 t₀ := Icc_mem_nhds (by linarith) (by linarith)
   -- The derivatives along `s` tend to that of the stationary cylinder, which is `0`.
-  have hder := tendsto_fderiv_apply_of_tendstoUniformlyOn_loopC1Dist hIcc hconv
-    (((hx t₀).contDiffAt_extChartAt_comp (mem_extChartAt_source _)).continuousAt_deriv
-      one_ne_zero) (1, 0)
-  rw [zero_smul] at hder
+  have hder := tendsto_fderiv_apply_sub_of_tendstoUniformlyOn_loopC1Dist hIcc hconv (1, 0)
+  simp only [zero_smul, sub_zero] at hder
   refine hder.congr' ?_
   have hsrc' : ∀ᶠ p in l ×ˢ 𝓝 t₀, u p ∈ (extChartAt I (x t₀)).source :=
     mem_prod_iff_right.2 ⟨_, hIcc, hsrc⟩
@@ -436,16 +443,16 @@ theorem TendstoLoopC1.tendsto_deriv_extChartAt_comp_slice_right {I : ModelWithCo
   exact tendsto_deriv_slice_right_of_tendstoUniformlyOn_loopC1Dist hρ hu hx hsrc hconv
 
 /-- **`C¹` convergence of loops makes the derivatives along `s` tend to `0` in a chart.** If the
-loops `u (s, ·)` of a differentiable cylinder converge to a `C¹` loop `x` in `C¹` in the charts at
+loops `u (s, ·)` of a differentiable cylinder converge to a loop `x` in `C¹` in the charts at
 the points of `x`, as `s` runs along `l`, then the derivative at `s` of `s ↦ φ (u (s, t))`, with
 `φ` the extended chart at `x t₀`, tends to `0` as `s` runs along `l` and `t → t₀`. -/
 theorem TendstoLoopC1.tendsto_deriv_extChartAt_comp_slice_left {I : ModelWithCorners ℝ E H}
     [IsManifold I 1 M] {l : Filter ℝ} (h : TendstoLoopC1 I u x l)
-    (hu : MDifferentiable 𝓘(ℝ, ℝ × ℝ) I u) (hx : ContMDiff 𝓘(ℝ) I 1 x) (t₀ : ℝ) :
+    (hu : MDifferentiable 𝓘(ℝ, ℝ × ℝ) I u) (t₀ : ℝ) :
     Tendsto (fun p : ℝ × ℝ ↦ deriv (extChartAt I (x t₀) ∘ fun s ↦ u (s, p.2)) p.1) (l ×ˢ 𝓝 t₀)
       (𝓝 0) := by
   obtain ⟨ρ, hρ, hsrc, hconv⟩ := tendstoLoopC1_iff.1 h t₀
-  exact tendsto_deriv_slice_left_of_tendstoUniformlyOn_loopC1Dist hρ hu hx hsrc hconv
+  exact tendsto_deriv_slice_left_of_tendstoUniformlyOn_loopC1Dist hρ hu hsrc hconv
 
 /-- **`C¹` convergence of loops in the tangent bundle gives that of the base loops.** If the loops
 of a cylinder `z ↦ (u z, ξ z)` in the tangent bundle converge in `C¹` to a loop

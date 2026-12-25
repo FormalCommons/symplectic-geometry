@@ -374,7 +374,7 @@ theorem contMDiffAt_readUnstable_and_isCompl_span_mvfderiv {ρ : ℝ}
     rw [deriv_sub_const]
     refine B.deriv_comp_unstableEquivKer_readUnstable_negGradientFlow_ne_zero hU hx₀ ?_ hzU
       fun h ↦ hz₀ ?_
-    · rwa [B.apply_read hz, addL_apply_eq_add, map_zero, Submodule.coe_zero, zero_add]
+    · rwa [B.apply_read hz, addL_zero_left]
     · rw [← hread, h, readUnstable_self]
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
