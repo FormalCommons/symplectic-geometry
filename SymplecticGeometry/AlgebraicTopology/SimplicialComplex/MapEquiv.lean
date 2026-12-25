@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Maps
 
 /-!
@@ -85,20 +86,13 @@ open TauCeti.SetLike
 
 variable {K e} {L : AbstractSimplicialComplex κ}
 
-/-- If `e` maps the faces of `K` onto those of `L`, the image under `e` of a finite set is a face
-of `L` exactly when the set is a face of `K`. -/
-theorem map_mem_iff_of_map_eq
-    (h : K.toPreAbstractSimplicialComplex.map e.toEmbedding = L.toPreAbstractSimplicialComplex)
-    {σ : Finset ι} : σ.map e.toEmbedding ∈ L ↔ σ ∈ K := by
-  rw [← mem_toPreAbstractSimplicialComplex, ← h, Finset.map_eq_image]
-  exact PreAbstractSimplicialComplex.image_mem_map_iff e.injective
-
 /-- The order isomorphism `σ ↦ e '' σ` from the faces of `K` onto those of `L`, for an equivalence
 of vertices `e` that maps the faces of `K` onto those of `L`. -/
 def faceOrderIsoOfMapEq
     (h : K.toPreAbstractSimplicialComplex.map e.toEmbedding = L.toPreAbstractSimplicialComplex) :
     Face K ≃o Face L where
-  toEquiv := e.finsetCongr.subtypeEquiv fun _ => (map_mem_iff_of_map_eq h).symm
+  toEquiv := e.finsetCongr.subtypeEquiv fun _ =>
+    (PreAbstractSimplicialComplex.map_mem_iff_of_map_eq h).symm
   map_rel_iff' {σ τ} := by
     rw [face_le_iff, face_le_iff]
     exact Finset.map_subset_map

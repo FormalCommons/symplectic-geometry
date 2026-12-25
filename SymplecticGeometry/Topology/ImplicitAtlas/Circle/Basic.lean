@@ -9,7 +9,7 @@ public import Mathlib.Analysis.Complex.Circle
 public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
 public import TauCeti.Topology.ImplicitAtlas.Boundary.DeformationSpace
 public import TauCeti.Topology.ImplicitAtlas.DeformationSpace.Basic
-public import TauCeti.Topology.ImplicitAtlas.Subatlas
+public import SymplecticGeometry.Topology.ImplicitAtlas.Subatlas
 public import SymplecticGeometry.Topology.Homeomorph.RestrictAction
 
 /-!
@@ -56,19 +56,21 @@ equivariance of the footprint maps
   (`SymplecticGeometry.CircleEquivariantAtlas.deformationBoundarySMulCommClass`).
 * `SymplecticGeometry.CircleEquivariantAtlas.relabel` and
   `SymplecticGeometry.CircleEquivariantAtlas.subatlas`: the restriction of an equivariant
-  structure on an implicit atlas without boundary to its relabellings
-  (`TauCeti.ImplicitAtlas.relabel`) and to its subatlases (`TauCeti.ImplicitAtlas.restrict`).
+  structure on an implicit atlas with boundary to its relabellings
+  (`TauCeti.ImplicitAtlasWithBoundary.relabel`) and to its subatlases
+  (`TauCeti.ImplicitAtlasWithBoundary.restrict`).
 
 The invariance of the deformation spaces under the circle is proved as Tau Ceti proves their
 invariance under `Γ_B` for `TauCeti.ImplicitAtlas.Core.deformationAction`.
 
-Tau Ceti relabels and restricts only atlases without boundary, so `relabel` and `subatlas` are
-stated for those, seen as atlases with empty boundary
-(`TauCeti.ImplicitAtlas.toImplicitAtlasWithBoundary`). As in Tau Ceti's
+The relabellings and subatlases of atlases with boundary are those of
+`SymplecticGeometry.Topology.ImplicitAtlas.Subatlas`; for an atlas without boundary, seen with
+empty boundary, they agree with Tau Ceti's
+(`TauCeti.ImplicitAtlas.toImplicitAtlasWithBoundary_relabel`). As in Tau Ceti's
 `TauCeti.ImplicitAtlas.IsLocallyOrientable.restrict`, the subatlas is reduced to the relabelling
-along the inclusion of the indices (`TauCeti.ImplicitAtlas.restrict_eq_relabel`): `subatlas` has
-the actions of that relabelling, so that `circleAct_subatlas` holds by definition, and each of
-its conditions is carried over along that equality.
+along the inclusion of the indices (`TauCeti.ImplicitAtlasWithBoundary.restrict_eq_relabel`):
+`subatlas` has the actions of that relabelling, so that `circleAct_subatlas` holds by definition,
+and each of its conditions is carried over along that equality.
 
 ## References
 
@@ -425,64 +427,58 @@ end CircleEquivariantAtlas
 
 namespace CircleEquivariantAtlas
 
-variable {𝒜 : ImplicitAtlas Γ E ρ T act X d} [MulAction Circle X] [ContinuousSMul Circle X]
+variable {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} [MulAction Circle X]
+  [ContinuousSMul Circle X]
 
 variable {A' : Type*} [DecidableEq A'] (f : A' ↪ A)
   (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ)
 
-/-- The restriction of a circle-equivariant structure on an implicit atlas `𝒜` to its
-relabelling `𝒜.relabel f hf` along an embedding `f` of index types: the thickening of the
+/-- The restriction of a circle-equivariant structure on an implicit atlas with boundary `𝒜` to
+its relabelling `𝒜.relabel f hf` along an embedding `f` of index types: the thickening of the
 relabelled atlas at `I` is the thickening of `𝒜` at `f I`, with the same action. -/
-noncomputable def relabel (𝒮 : CircleEquivariantAtlas 𝒜.toImplicitAtlasWithBoundary) :
-    CircleEquivariantAtlas (𝒜.relabel f hf).toImplicitAtlasWithBoundary where
+noncomputable def relabel (𝒮 : CircleEquivariantAtlas 𝒜) :
+    CircleEquivariantAtlas (𝒜.relabel f hf) where
   circleAct I := 𝒮.circleAct (I.map f)
   continuous_circleAct I := 𝒮.continuous_circleAct _
   circleAct_act I z g x := by
     rw [relabelAct_apply]
     exact 𝒮.circleAct_act _ z _ x
   baseHomeomorph_circleAct z x := by
-    have H := 𝒮.baseHomeomorph_circleAct z x
-    rw [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary] at H ⊢
-    rw [baseHomeomorph_relabel]
-    exact H
+    rw [ImplicitAtlasWithBoundary.baseHomeomorph_relabel]
+    exact 𝒮.baseHomeomorph_circleAct z x
   kuranishi_circleAct I α z x := by
-    have H := 𝒮.kuranishi_circleAct _ ⟨f α, Finset.mem_map_of_mem _ α.property⟩ z x
-    rw [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary] at H ⊢
-    rw [kuranishi_relabel, relabelKuranishi_apply, relabelKuranishi_apply]
-    exact H
-  footprintMap_circleAct I J h z := by
-    have H := 𝒮.footprintMap_circleAct (Finset.map_subset_map (f := f).2 h) z
-    rw [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary] at H
-    rw [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary]
-    intro x hx
-    rw [footprintMap_relabel, footprintMap_relabel]
-    exact H ⟨x.val, _⟩ _
+    rw [ImplicitAtlasWithBoundary.kuranishi_relabel, relabelKuranishi_apply,
+      relabelKuranishi_apply]
+    exact 𝒮.kuranishi_circleAct _ ⟨f α, Finset.mem_map_of_mem _ α.property⟩ z x
+  footprintMap_circleAct I J h z x hx := by
+    rw [ImplicitAtlasWithBoundary.footprintMap_relabel,
+      ImplicitAtlasWithBoundary.footprintMap_relabel]
+    exact 𝒮.footprintMap_circleAct (Finset.map_subset_map.2 h) z ⟨x.val, _⟩ _
   circleAct_mem_regLocus I z x := by
-    have H := 𝒮.circleAct_mem_regLocus (I.map f) z x
-    rw [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary] at H ⊢
-    rw [regLocus_relabel]
-    exact H
-  circleAct_mem_boundary I z x hx := by
-    rw [ImplicitAtlas.boundary_toImplicitAtlasWithBoundary] at hx
-    exact hx.elim
+    rw [ImplicitAtlasWithBoundary.regLocus_relabel]
+    exact 𝒮.circleAct_mem_regLocus (I.map f) z x
+  circleAct_mem_boundary I z x := by
+    rw [ImplicitAtlasWithBoundary.boundary_relabel]
+    exact 𝒮.circleAct_mem_boundary (I.map f) z x
 
 @[simp]
-theorem circleAct_relabel (𝒮 : CircleEquivariantAtlas 𝒜.toImplicitAtlasWithBoundary)
-    (I : Finset A') : (𝒮.relabel f hf).circleAct I = 𝒮.circleAct (I.map f) :=
+theorem circleAct_relabel (𝒮 : CircleEquivariantAtlas 𝒜) (I : Finset A') :
+    (𝒮.relabel f hf).circleAct I = 𝒮.circleAct (I.map f) :=
   (rfl)
 
-/-- The restriction of a circle-equivariant structure on an implicit atlas `𝒜` to the subatlas
-`𝒜.restrict S hS` on a set `S` of indices whose footprints cover: the thickening of the subatlas
-at `I` is the thickening of `𝒜` at the image of `I`, with the same action. -/
-noncomputable def subatlas (𝒮 : CircleEquivariantAtlas 𝒜.toImplicitAtlasWithBoundary)
-    (S : Set A) (hS : ⋃ (I : Finset A) (_ : (I : Set A) ⊆ S), 𝒜.footprint I = univ) :
-    CircleEquivariantAtlas (𝒜.restrict S hS).toImplicitAtlasWithBoundary :=
+/-- The restriction of a circle-equivariant structure on an implicit atlas with boundary `𝒜` to
+the subatlas `𝒜.restrict S hS` on a set `S` of indices whose footprints cover: the thickening of
+the subatlas at `I` is the thickening of `𝒜` at the image of `I`, with the same action. -/
+noncomputable def subatlas (𝒮 : CircleEquivariantAtlas 𝒜) (S : Set A)
+    (hS : ⋃ (I : Finset A) (_ : (I : Set A) ⊆ S), 𝒜.footprint I = univ) :
+    CircleEquivariantAtlas (𝒜.restrict S hS) :=
   have hS' : ⋃ I : Finset S, 𝒜.footprint (I.map (.subtype (· ∈ S))) = univ := by
-    simpa only [footprint_restrict] using (𝒜.restrict S hS).iUnion_footprint
-  -- `restrict` is not exposed outside Tau Ceti's module, so `restrict_eq_relabel` holds here
-  -- only as a propositional equality: the actions are those of the relabelling, and each
-  -- condition on them is moved along that equality.
-  have h := congrArg ImplicitAtlas.toImplicitAtlasWithBoundary (restrict_eq_relabel 𝒜 S hS hS')
+    simpa only [ImplicitAtlasWithBoundary.footprint_restrict] using
+      (𝒜.restrict S hS).iUnion_footprint
+  -- `restrict` is not exposed outside its module, so `restrict_eq_relabel` holds here only as a
+  -- propositional equality: the actions are those of the relabelling, and each condition on
+  -- them is moved along that equality.
+  have h := 𝒜.restrict_eq_relabel S hS hS'
   { circleAct := (𝒮.relabel _ hS').circleAct
     continuous_circleAct := (𝒮.relabel _ hS').continuous_circleAct
     circleAct_act := (𝒮.relabel _ hS').circleAct_act
@@ -493,9 +489,9 @@ noncomputable def subatlas (𝒮 : CircleEquivariantAtlas 𝒜.toImplicitAtlasWi
     circleAct_mem_boundary := by rw [h]; exact (𝒮.relabel _ hS').circleAct_mem_boundary }
 
 @[simp]
-theorem circleAct_subatlas (𝒮 : CircleEquivariantAtlas 𝒜.toImplicitAtlasWithBoundary)
-    (S : Set A) (hS : ⋃ (I : Finset A) (_ : (I : Set A) ⊆ S), 𝒜.footprint I = univ)
-    (I : Finset S) : (𝒮.subatlas S hS).circleAct I = 𝒮.circleAct (I.map (.subtype (· ∈ S))) :=
+theorem circleAct_subatlas (𝒮 : CircleEquivariantAtlas 𝒜) (S : Set A)
+    (hS : ⋃ (I : Finset A) (_ : (I : Set A) ⊆ S), 𝒜.footprint I = univ) (I : Finset S) :
+    (𝒮.subatlas S hS).circleAct I = 𝒮.circleAct (I.map (.subtype (· ∈ S))) :=
   (rfl)
 
 end CircleEquivariantAtlas
