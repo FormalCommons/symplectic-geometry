@@ -155,9 +155,11 @@ theorem
         T.IsAttached T.sphere ∧
         Tendsto v (𝓝[≠] z) (𝓝 (T.sphere T.root ∞)) := by
   -- A parametrization of the simplex, parameters of the shifted cylinders in a compact set `C`,
-  -- and data uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`.
-  obtain ⟨C, φ, r, S, _, _, _, hC, hrC, hr', hKt, hS, hF⟩ :=
-    exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall (x := x) he i c Z
+  -- and data uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`, at
+  -- which the shifted cylinders are smooth solutions of the Floer equation along any subsequence.
+  obtain ⟨C, φ, r, S, _, _, _, hC, hrC, hr', hKt, hS, hF, hreg⟩ :=
+    exists_isUniformFloerData_closedBall_forall_eventually_contMDiffOn_cylinderMap (x := x) he i c
+      Z
   -- The thresholds: of the spheres of a tree, of the attachment of a level to the limit, and of
   -- the attachment of the levels with a convergent root to their children, for each of the
   -- finitely many frozen structures.
@@ -205,9 +207,7 @@ theorem
   -- The Hamiltonians of the shifted cylinders are those of the data at the parameters `r_{χ k}`,
   -- and the shifted cylinders are smooth solutions of the Floer equation for these data, with
   -- energy densities integrable on balls.
-  obtain ⟨hK, hu, hfl, hint⟩ :=
-    cylinderKt_eq_and_eventually_contMDiffOn_isComplexLinearMap_integrableOn_cylinderMap φ
-      (fun k ↦ hr' (χ k)) 0 S
+  obtain ⟨hK, hu, hfl, hint⟩ := hreg χ
   rw [← hK] at hTz hlim hsphz ⊢
   -- Every level whose root is an `IsConvergentRoot` for `z` is attached to its children.
   have hattz := hatt z (p := fun k ↦ r (χ k)) (Ω := ball 0 S) (c₀ := z)

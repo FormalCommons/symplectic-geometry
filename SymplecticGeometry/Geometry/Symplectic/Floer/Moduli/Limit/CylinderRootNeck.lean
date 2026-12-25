@@ -92,7 +92,8 @@ The vanishing of the neck energy is the library's
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Energy.lean`), fed with
 the three bounds above. Its data are `σ.cylinderJ φ`, `0` and `σ.cylinderKt φ` at the parameters
 `rₖ`, uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`
-(`exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall`), with the open ball, which
+(`exists_isUniformFloerData_closedBall_forall_eventually_contMDiffOn_cylinderMap`, which gives
+the regularity and the Floer equation of the shifted cylinders too), with the open ball, which
 holds `z`, as the domain. These data, with the level and the three bounds written for them, are
 `exists_isUniformFloerData_closedBall_forall_isBubbleLevel_cylinderMap`, which the library's
 `exists_pos_forall_lt_forall_strictMono_tendsto_nhdsNE_of_isBubbleLevel_cylinderMap`
@@ -344,19 +345,18 @@ theorem exists_isUniformFloerData_closedBall_forall_isBubbleLevel_cylinderMap
             (fun w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2))
             (equivRealProdCLM w) < η') := by
   -- A parametrization of the simplex, parameters of the shifted cylinders in a compact set `C`,
-  -- and data uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`.
-  obtain ⟨C, φ, r, S, c', B, W, hC, hrC, hr', hKt, hS, hF⟩ :=
-    exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall (x := x) he i c Z
+  -- and data uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`. Along
+  -- any subsequence, the Hamiltonians of the shifted cylinders are those of the data at the
+  -- parameters, and the shifted cylinders are smooth solutions of the Floer equation for them.
+  obtain ⟨C, φ, r, S, c', B, W, hC, hrC, -, hKt, hS, hF, hreg⟩ :=
+    exists_isUniformFloerData_closedBall_forall_eventually_contMDiffOn_cylinderMap (x := x) he i c
+      Z
   refine ⟨C, φ, r, S, c', B, W, hC, hrC, hKt, hS, hF,
     fun χ hχ z hz J₀ ε' s' Z' v' q' m' a hl ↦ ?_⟩
   obtain ⟨hout, hann, hin⟩ :=
     eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap he.continuous he_inj hZ hvper
       hvint hm hχ hz hl
-  -- The Hamiltonians of the shifted cylinders are those of the data at the parameters `r_{χ k}`,
-  -- and the shifted cylinders are smooth solutions of the Floer equation for these data.
-  obtain ⟨hK, hu, hfl, -⟩ :=
-    cylinderKt_eq_and_eventually_contMDiffOn_isComplexLinearMap_integrableOn_cylinderMap φ
-      (fun k ↦ hr' (χ k)) 0 S
+  obtain ⟨hK, hu, hfl, -⟩ := hreg χ
   exact ⟨hK ▸ hl, hu, hfl, by simpa only [hKt] using hout,
     fun η δ hmη hηδ ↦ by simpa only [hKt] using hann hmη hηδ, by simpa only [hKt] using hin⟩
 
