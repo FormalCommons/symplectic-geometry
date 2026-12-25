@@ -61,13 +61,14 @@ the cylinder on a smaller simplex by the naturality of `PLCell.orientationCylind
 (`PLCell.Iso.orientationEquiv_cylinder_orientationCylinderInterval`). These are the terms
 `∂z × I` of the boundary of a prism above.
 
-The boundary of the prism of a chain `x` assembles these three computations
-(`SymplecticGeometry.MFSet.intDifferential_intChainsPrism`): the strata of codimension one of the
-cylinder `Δᵏ × Δ¹` are the end `⊤ × {0}`, the end `σ × {1}` for the set `σ` of all vertices, and
+The boundary of the prism map assembles these three computations
+(`SymplecticGeometry.MFSet.intDifferential_comp_intChainsPrism`): the strata of codimension one of
+the cylinder `Δᵏ × Δ¹` are the end `⊤ × {0}`, the end `σ × {1}` for the set `σ` of all vertices, and
 the strata `V × Δ¹` for `V` of codimension one in `Δᵏ`
-(`SymplecticGeometry.PLCell.finsum_codimOne_cylinder`), so that
-`∂ (P x) = (-1) ^ n (ι₁ x - ι₀ x) + P (∂ x)` in degree `n`, where the last term is absent for
-`n = 0` (`SymplecticGeometry.MFSet.intDifferential_intChainsPrism_zero`).
+(`SymplecticGeometry.PLCell.finsum_codimOne_cylinder`), so that, as linear maps,
+`∂ ∘ P = (-1) ^ n • (ι₁ - ι₀) + P ∘ ∂` in degree `n`, where the last term is absent for `n = 0`
+(`SymplecticGeometry.MFSet.intDifferential_comp_intChainsPrism_zero`). These are proved on the
+summands of the generators by `SymplecticGeometry.MFSet.intChains_hom_ext`.
 
 ## Main definitions
 
@@ -93,9 +94,12 @@ the strata `V × Δ¹` for `V` of codimension one in `Δᵏ`
   `V × Δ¹`, with its coefficient, as a chain.
 * `SymplecticGeometry.MFSet.intDifferential_intChainsLof_prism`: the boundary of the prism of a
   generator, as the faces at the two ends and a sum over the faces along the interval.
+* `SymplecticGeometry.MFSet.intDifferential_comp_intChainsPrism`,
+  `SymplecticGeometry.MFSet.intDifferential_comp_intChainsPrism_zero`: the boundary of the prism
+  map, `∂ ∘ P = (-1) ^ n • (ι₁ - ι₀) + P ∘ ∂` in degree `n`, as an equality of linear maps.
 * `SymplecticGeometry.MFSet.intDifferential_intChainsPrism`,
-  `SymplecticGeometry.MFSet.intDifferential_intChainsPrism_zero`: the boundary of the prism of a
-  chain, `∂ (P x) = (-1) ^ n (ι₁ x - ι₀ x) + P (∂ x)` in degree `n`.
+  `SymplecticGeometry.MFSet.intDifferential_intChainsPrism_zero`: the same on a chain `x`,
+  `∂ (P x) = (-1) ^ n (ι₁ x - ι₀ x) + P (∂ x)`.
 
 ## References
 
@@ -494,51 +498,59 @@ theorem intDifferential_intChainsLof_prism {n : ℕ} (g : simplicial.{u}.Generat
     neg_smul, smul_sub]
   abel
 
-/-- **The boundary of the prism in degree `0`.** On a chain `x` of degree `0` of the standard
-simplicial MF-set, the differential of its prism `P x` is the difference of the images of `x`
-under the maps of chains induced by the inclusions `simplicialCylinderι₁` and
-`simplicialCylinderι₀` of the two ends: `∂ (P x) = ι₁ x - ι₀ x`. -/
+variable (X) in
+/-- **The boundary of the prism in degree `0`.** The differential of the cylinder after the prism
+map, from the chains of degree `0` of the standard simplicial MF-set, is the difference of the
+maps of chains induced by the inclusions `simplicialCylinderι₁` and `simplicialCylinderι₀` of the
+two ends: `∂ ∘ P = ι₁ - ι₀`. -/
+theorem intDifferential_comp_intChainsPrism_zero :
+    simplicialCylinder.{u}.intDifferential X 0 ∘ₗ intChainsPrism.{u} X 0 =
+      intChainsPushforward simplicialCylinderι₁ 0 -
+        intChainsPushforward simplicialCylinderι₀ 0 := by
+  refine intChains_hom_ext fun g => LinearMap.ext fun z => ?_
+  have hn : (simplex.{u} g.idx.down).dim ⊤ = 0 := g.dim_top
+  -- The standard simplex `Δ⁰` has no stratum of codimension one.
+  have : IsEmpty {V : (simplex.{u} g.idx.down).Idx //
+      (simplex.{u} g.idx.down).dim ⊤ = (simplex.{u} g.idx.down).dim V + 1} :=
+    ⟨fun V => by have := V.property; omega⟩
+  simp only [LinearMap.comp_apply, LinearMap.sub_apply]
+  rw [intChainsPrism_intChainsLof, intDifferential_intChainsLof_prism, pow_zero, one_smul,
+    finsum_of_isEmpty, add_zero]
+
+/-- The boundary of the prism in degree `0`, on a chain `x`: `∂ (P x) = ι₁ x - ι₀ x`. -/
 theorem intDifferential_intChainsPrism_zero (x : simplicial.{u}.intChains X 0) :
     simplicialCylinder.intDifferential X 0 (intChainsPrism X 0 x) =
       intChainsPushforward simplicialCylinderι₁ 0 x -
-        intChainsPushforward simplicialCylinderι₀ 0 x := by
-  classical
-  induction x using DirectSum.induction_on with
-  | zero => simp only [map_zero, sub_zero]
-  | of g z =>
-    have hn : (simplex.{u} g.idx.down).dim ⊤ = 0 := g.dim_top
-    -- The standard simplex `Δ⁰` has no stratum of codimension one.
-    have : IsEmpty {V : (simplex.{u} g.idx.down).Idx //
-        (simplex.{u} g.idx.down).dim ⊤ = (simplex.{u} g.idx.down).dim V + 1} :=
-      ⟨fun V => by have := V.property; omega⟩
-    rw [← DirectSum.lof_eq_of ℤ, ← intChainsLof_def, intChainsPrism_intChainsLof,
-      intDifferential_intChainsLof_prism, pow_zero, one_smul, finsum_of_isEmpty, add_zero]
-  | add x y hx hy =>
-    rw [map_add, map_add, hx, hy, map_add, map_add]
-    abel
+        intChainsPushforward simplicialCylinderι₀ 0 x :=
+  LinearMap.congr_fun (intDifferential_comp_intChainsPrism_zero X) x
 
-/-- **The boundary of the prism.** On a chain `x` of degree `n + 1` of the standard simplicial
-MF-set, the differential of its prism `P x` is `(-1) ^ (n + 1)` times the difference of the
-images of `x` under the maps of chains induced by the inclusions `simplicialCylinderι₁` and
-`simplicialCylinderι₀` of the two ends, plus the prism of the differential of `x`:
-`∂ (P x) = (-1) ^ (n + 1) (ι₁ x - ι₀ x) + P (∂ x)`. This is the boundary of a prism
+variable (X) in
+/-- **The boundary of the prism.** The differential of the cylinder after the prism map, from the
+chains of degree `n + 1` of the standard simplicial MF-set, is `(-1) ^ (n + 1)` times the
+difference of the maps of chains induced by the inclusions `simplicialCylinderι₁` and
+`simplicialCylinderι₀` of the two ends, plus the prism map after the differential:
+`∂ ∘ P = (-1) ^ (n + 1) • (ι₁ - ι₀) + P ∘ ∂`. This is the boundary of a prism
 `∂(z × I) = ∂z × I + (-1) ^ (n + 1) (z × 1 - z × 0)` in the proof of [Pardon2016, Lemma 8.7.7]. -/
+theorem intDifferential_comp_intChainsPrism (n : ℕ) :
+    simplicialCylinder.{u}.intDifferential X (n + 1) ∘ₗ intChainsPrism.{u} X (n + 1) =
+      (-1 : ℤ) ^ (n + 1) • (intChainsPushforward simplicialCylinderι₁ (n + 1) -
+          intChainsPushforward simplicialCylinderι₀ (n + 1)) +
+        intChainsPrism X n ∘ₗ simplicial.intDifferential X n := by
+  refine intChains_hom_ext fun g => LinearMap.ext fun z => ?_
+  simp only [LinearMap.comp_apply, LinearMap.add_apply, LinearMap.smul_apply,
+    LinearMap.sub_apply]
+  rw [intChainsPrism_intChainsLof, intDifferential_intChainsLof_prism, intDifferential_intChainsLof,
+    map_finsum _ (Set.toFinite _)]
+  exact congrArg _ (finsum_congr fun V => intChainsLof_face_prism_interval g V.val V.property z)
+
+/-- The boundary of the prism, on a chain `x` of degree `n + 1`:
+`∂ (P x) = (-1) ^ (n + 1) (ι₁ x - ι₀ x) + P (∂ x)`. -/
 theorem intDifferential_intChainsPrism {n : ℕ} (x : simplicial.{u}.intChains X (n + 1)) :
     simplicialCylinder.intDifferential X (n + 1) (intChainsPrism X (n + 1) x) =
       (-1 : ℤ) ^ (n + 1) • (intChainsPushforward simplicialCylinderι₁ (n + 1) x -
           intChainsPushforward simplicialCylinderι₀ (n + 1) x) +
-        intChainsPrism X n (simplicial.intDifferential X n x) := by
-  classical
-  induction x using DirectSum.induction_on with
-  | zero => simp only [map_zero, sub_zero, smul_zero, add_zero]
-  | of g z =>
-    rw [← DirectSum.lof_eq_of ℤ, ← intChainsLof_def, intChainsPrism_intChainsLof,
-      intDifferential_intChainsLof_prism, intDifferential_intChainsLof,
-      map_finsum _ (Set.toFinite _)]
-    exact congrArg _ (finsum_congr fun V => intChainsLof_face_prism_interval g V.val V.property z)
-  | add x y hx hy =>
-    rw [map_add, map_add, hx, hy, map_add, map_add, map_add, map_add]
-    module
+        intChainsPrism X n (simplicial.intDifferential X n x) :=
+  LinearMap.congr_fun (intDifferential_comp_intChainsPrism X n) x
 
 end MFSet
 
