@@ -372,6 +372,67 @@ theorem continuous_of_continuousAt_inTangentCoordinates {G X : Type*} [NormedAdd
         ⟨continuousAt_const, by simpa using continuousAt_snd⟩)
       (hg.comp continuous_fst).continuousAt
 
+/-- The smooth analogue of `continuous_of_continuousAt_inTangentCoordinates`: a family of maps
+`ϕ x` from a normed space `G` into the tangent spaces `T_(g x) M`, along a `Cⁿ` map `g`, that is
+`Cⁿ` at each `x₀` when read in the tangent coordinates at `x₀`, is `Cⁿ` as a map `X × G → TM`. -/
+theorem contMDiff_of_contMDiffAt_inTangentCoordinates {n : WithTop ℕ∞} [IsManifold I (n + 1) M]
+    {G X EX HX : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G] [NormedAddCommGroup EX]
+    [NormedSpace 𝕜 EX] [TopologicalSpace HX] {IX : ModelWithCorners 𝕜 EX HX}
+    [TopologicalSpace X] [ChartedSpace HX X] {f : X → G} {g : X → M}
+    {ϕ : ∀ x, G →L[𝕜] TangentSpace I (g x)} (hg : ContMDiff IX I n g)
+    (hϕ : ∀ x₀, ContMDiffAt IX 𝓘(𝕜, G →L[𝕜] E) n
+      (inTangentCoordinates 𝓘(𝕜, G) I f g ϕ x₀) x₀) :
+    ContMDiff (IX.prod 𝓘(𝕜, G)) I.tangent n
+      fun q : X × G ↦ (⟨g q.1, ϕ q.1 q.2⟩ : TangentBundle I M) := by
+  intro q₀
+  have hv : ContMDiffAt (IX.prod 𝓘(𝕜, G)) 𝓘(𝕜, G).tangent n
+      (fun q : X × G ↦ (⟨(0 : G), q.2⟩ : TangentBundle 𝓘(𝕜, G) G)) q₀ :=
+    Bundle.contMDiffAt_totalSpace_iff.2 ⟨contMDiffAt_const, by simpa using contMDiffAt_snd⟩
+  exact ContMDiffAt.clm_apply_of_inCoordinates (F₁ := G) (F₂ := E)
+    (E₁ := TangentSpace 𝓘(𝕜, G)) (E₂ := TangentSpace I) (b₁ := fun _ : X × G ↦ (0 : G))
+    (b₂ := fun q : X × G ↦ g q.1) (v := fun q : X × G ↦ q.2)
+    ((inTangentCoordinates_model_space_source I f 0 g ϕ q₀.1 ▸ hϕ q₀.1).comp q₀ contMDiffAt_fst)
+    hv (hg.comp contMDiff_fst).contMDiffAt
+
+/-- The transition between two families of maps `A x`, `B x` from a complete normed space `G`
+into the tangent spaces `T_(g x) M`: if both are `Cⁿ` at `x₀` when read in the tangent
+coordinates at `x₀`, `g` is continuous at `x₀` and `A x₀` is invertible, then
+`x ↦ (A x)⁻¹ ∘ B x`, a family of endomorphisms of `G`, is `Cⁿ` at `x₀`. -/
+theorem contMDiffAt_inverse_comp_of_inTangentCoordinates {n : WithTop ℕ∞}
+    {G X EX HX : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G] [CompleteSpace G]
+    [NormedAddCommGroup EX] [NormedSpace 𝕜 EX] [TopologicalSpace HX]
+    {IX : ModelWithCorners 𝕜 EX HX} [TopologicalSpace X] [ChartedSpace HX X] {f : X → G}
+    {g : X → M} {A B : ∀ x, G →L[𝕜] TangentSpace I (g x)} {x₀ : X} (hg : ContinuousAt g x₀)
+    (hA : ContMDiffAt IX 𝓘(𝕜, G →L[𝕜] E) n (inTangentCoordinates 𝓘(𝕜, G) I f g A x₀) x₀)
+    (hB : ContMDiffAt IX 𝓘(𝕜, G →L[𝕜] E) n (inTangentCoordinates 𝓘(𝕜, G) I f g B x₀) x₀)
+    (hA₀ : (A x₀).IsInvertible) :
+    ContMDiffAt IX 𝓘(𝕜, G →L[𝕜] G) n (fun x ↦ (A x).inverse ∘L B x) x₀ := by
+  have hO : g ⁻¹' (chartAt H (g x₀)).source ∈ 𝓝 x₀ :=
+    hg.preimage_mem_nhds ((chartAt H (g x₀)).open_source.mem_nhds (mem_chart_source H (g x₀)))
+  have hT (x : X) (hx : g x ∈ (chartAt H (g x₀)).source) :
+      (tangentCoordChange I (g x) (g x₀) (g x)).IsInvertible :=
+    isInvertible_tangentCoordChange I (mem_extChartAt_source (g x)) (by rwa [extChartAt_source])
+  have hAx (x : X) (hx : g x ∈ (chartAt H (g x₀)).source) :=
+    inTangentCoordinates_eq_tangentCoordChange_comp I (f := f) A hx
+  have hBx (x : X) (hx : g x ∈ (chartAt H (g x₀)).source) :=
+    inTangentCoordinates_eq_tangentCoordChange_comp I (f := f) B hx
+  -- In coordinates, `A` is invertible at `x₀`, so its inverse is `Cⁿ` there.
+  obtain ⟨e, he⟩ : (inTangentCoordinates 𝓘(𝕜, G) I f g A x₀ x₀).IsInvertible := by
+    rw [hAx x₀ (mem_chart_source H _)]
+    exact (hT x₀ (mem_chart_source H _)).comp hA₀
+  have hi := (contDiffAt_map_inverse (n := n) e).contMDiffAt
+  rw [he] at hi
+  refine ((hi.comp x₀ hA).clm_comp hB).congr_of_eventuallyEq ?_
+  -- The tangent coordinate changes cancel.
+  filter_upwards [hO] with x hx
+  obtain ⟨eT, heT⟩ := hT x hx
+  simp only [Function.comp_apply, hAx x hx, hBx x hx, ← heT]
+  have hinvT := ContinuousLinearMap.inverse_equiv_comp
+    (e := (eT : TangentSpace I (g x) ≃L[𝕜] E)) (f := A x)
+  ext v
+  rw [hinvT]
+  exact congrArg (A x).inverse (eT.symm_apply_apply (B x v)).symm
+
 /-- Carry a fixed map `C : G → E`, read in the chart at `ι x₀`, to the tangent spaces along `ι`:
 `y ↦ tangentCoordChange I (ι x₀) (ι y) (ι y) ∘ C`. If `ι` is `Cⁿ` at `y₁` and `ι y₁` lies in the
 source of the chart at `ι x₀`, this family is `Cⁿ` at `y₁` in tangent coordinates. -/
