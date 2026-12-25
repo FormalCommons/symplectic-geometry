@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 import SymplecticGeometry.Data.Finset.Pi
+import SymplecticGeometry.Topology.Homeomorph.SubtypeInter
 
 /-!
 # The footprint map over the overlap of two regular footprints
@@ -178,27 +179,20 @@ theorem mem_footprintInter {I J : Finset A} {x : TopCat.of (𝒜.footprint I)} :
 each point of `X`, as an isomorphism of `TopCat`. -/
 def footprintInterIso (I J : Finset A) :
     TopCat.of (𝒜.footprintInter J I) ≅ TopCat.of (𝒜.footprintInter I J) :=
-  isoOfHomeo
-    { toFun x := ⟨⟨x.val.val, x.property⟩, x.val.property⟩
-      invFun x := ⟨⟨x.val.val, x.property⟩, x.val.property⟩
-      left_inv _ := rfl
-      right_inv _ := rfl
-      continuous_toFun :=
-        ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _).subtype_mk _
-      continuous_invFun :=
-        ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _).subtype_mk _ }
+  isoOfHomeo (Homeomorph.Set.preimageValComm (𝒜.footprint J) (𝒜.footprint I))
 
 /-- The homeomorphism `footprintInterIso I J` keeps each point of `X`. -/
 @[simp]
 theorem coe_footprintInterIso_hom_apply (I J : Finset A) (x : TopCat.of (𝒜.footprintInter J I)) :
     (((𝒜.footprintInterIso I J).hom x : 𝒜.footprint I) : X) = (x : 𝒜.footprint J) :=
-  (rfl)
+  Homeomorph.Set.preimageValComm_apply_coe_coe _ _ x
 
 /-- The inverse of `footprintInterIso I J` is `footprintInterIso J I`. -/
 @[simp]
 theorem footprintInterIso_inv (I J : Finset A) :
     (𝒜.footprintInterIso I J).inv = (𝒜.footprintInterIso J I).hom :=
-  (rfl)
+  congrArg (fun e ↦ ofHom (Homeomorph.toContinuousMap e))
+    (Homeomorph.Set.preimageValComm_symm (𝒜.footprint J) (𝒜.footprint I))
 
 end TauCeti.ImplicitAtlasWithBoundary
 

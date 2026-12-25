@@ -42,8 +42,10 @@ by the step.
   on the broken trajectory, the same through the first `k + 2` boxes, with the slices cut
   to a complement of the line of the velocity of the slice coordinate along the orbit, and with
   the slice coordinate, the exit coordinate of the new discs and the reachability clause of
-  `BoxChainData.IsParamChart.exists_succ`. The slice coordinate, cut to that complement, is a
-  section transverse to the flow at the entrance point of the new box, in the form that
+  `BoxChainData.IsParamChart.exists_succ`, and with the entrance points of the new chains into
+  the new box in any neighbourhood of the entrance point given in advance. The slice coordinate,
+  cut to that complement, is a section transverse to the flow at the entrance point of the new
+  box, in the form that
   `Flow.exists_continuousOn_apply_flow_mem_of_isCompl` asks for. The step also gives the
   properties of the new box at the radius it picks, and of the new chart, that
   `BoxChainData.IsSuccChart.exists_eq_negGradientFlow_snoc_of_mem_nhds` asks for.
@@ -255,8 +257,8 @@ are the separate clauses of `exists_flowBoxEstimates_comp_negGradientFlow_comp_s
 clauses of `IsBoxFlow` are those that `NegGradientBoxChart.exists_isBoxRead`
 gives, and do not follow from `BoxChainData.ReadsFlow`, which reads the flow only forward.
 
-Write `x₀` for the point of the exit vector `z`. Then there are an entrance radius
-`ρ₂ ∈ (0, r')`, a radius `r' ∈ (0, r (k + 1)]` and a transition time `T` of box `k + 1` such
+Write `x₀` for the point of the exit vector `z`. Then there are a radius `r' ∈ (0, r (k + 1)]`
+and a transition time `T` of box `k + 1` such
 that the entrance point `φ T x₀` is read by the chart of box `k + 1` in the range of its
 projection, as the vector `z₀`, and, for the tangent space `V` that `T` gives
 (`NegGradientBoxChart.transportedTangent`) and the slice space `W = V.comap inl`, there are a
@@ -265,7 +267,8 @@ complement `C` of `W` and the slice coordinate `pr`, the projection of `w - z₀
 orbit through `φ T x₀`, such that `π = pr ∘ readStable` (`readStable` of box `k + 1`) is `C¹`
 at `φ T x₀` with `π (φ T x₀) ∈ H`, and its derivative there along `-∇f`, for the metric `g`, is
 nonzero and spans a line complementary to `H` (the hypotheses of
-`Flow.exists_continuousOn_apply_flow_mem_of_isCompl`); and `δ₁' > 0`, `τ₁ > 0`, `a' ∈ (0, a]` with
+`Flow.exists_continuousOn_apply_flow_mem_of_isCompl`); and, for every neighbourhood `O` of
+`φ T x₀`, an entrance radius `ρ₂ ∈ (0, r')`, `δ₁' > 0`, `τ₁ > 0`, `a' ∈ (0, a]` with
 `a' ≤ τ₁`, `T₁`, discs `Γ'`, exit graphs `h₁`, a map `P'`, `ε' > 0` and an exit coordinate `ν`
 that form a step through box `k + 1` for `D' = D.updateBox (k + 1) ρ₂ r' T`
 (`BoxChainData.IsSuccChart`), with the compact set `S' = S × (closedBall 0 δ₁' ∩ H)` of
@@ -283,6 +286,9 @@ forms of its clauses that the partner lemma uses come from the lemmas of `IsBoxF
 chart of box `k + 1` reads the box. Of the new chart: the discs `Γ'` map the closed ball of
 radius `ρ₂` into the closed ball of radius `r'`, and its member map
 `(τ', y, s) ↦ (τ' k, m (Fin.init τ', y), s)` does not depend on the last box parameter.
+Finally, every chain `P' q`, for `q` in the cube
+`[0, a'] ^ (k + 2) × (S × (closedBall 0 δ₁' ∩ H)) × closedBall 0 r'`, enters box `k + 1` at a
+point of `O`.
 
 The entrance radius is strictly below `r'`, so that the unstable coordinates `‖w‖ ≤ ρ₂` of
 the entrance discs lie in the open ball of radius `r'`, as the room hypothesis of
@@ -339,7 +345,7 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
     {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
     {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
     {T₀ : ℝ} (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀) :
-    ∃ ρ₂ r' T : ℝ, ∃ C : Submodule ℝ (LinearMap.range ((D.B (k + 1)).P : E →ₗ[ℝ] E)),
+    ∃ r' T : ℝ, ∃ C : Submodule ℝ (LinearMap.range ((D.B (k + 1)).P : E →ₗ[ℝ] E)),
     ∃ hC : IsCompl (((D.B k).transportedTangent (D.B (k + 1)) T
         ((D.B k).unstableEquivKer z)).comap (LinearMap.inl ℝ _ _)) C,
     ∃ pr : (D.B (k + 1)).stable → (((D.B k).transportedTangent (D.B (k + 1)) T
@@ -367,7 +373,8 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
           (negGradientFlow g hf T ((D.B k).q.symm ((D.B k).unstableEquivKer z)))
           (-mgradient 𝓘(ℝ, E) f
             (negGradientFlow g hf T ((D.B k).q.symm ((D.B k).unstableEquivKer z))))) H) ∧
-    ∃ δ₁' > (0 : ℝ), ∃ τ₁ > (0 : ℝ), ∃ a' ∈ Ioc 0 a, ∃ T₁ : ℝ,
+    ∀ O ∈ 𝓝 (negGradientFlow g hf T ((D.B k).q.symm ((D.B k).unstableEquivKer z))),
+    ∃ ρ₂ : ℝ, ∃ δ₁' > (0 : ℝ), ∃ τ₁ > (0 : ℝ), ∃ a' ∈ Ioc 0 a, ∃ T₁ : ℝ,
     ∃ Γ' : ℝ → X → (((D.B k).transportedTangent (D.B (k + 1)) T
         ((D.B k).unstableEquivKer z)).comap (LinearMap.inl ℝ _ _)) → (D.B (k + 1)).unstable →
       (D.B (k + 1)).stable,
@@ -391,13 +398,15 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
           closedBall 0 ((D.updateBox (k + 1) ρ₂ r' T).r (k + 1))))) δ₁' τ₁ a' T₁ Γ' h₁ P' ε' ν ∧
       (∀ p ∈ Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁',
         MapsTo (Γ' p.1 p.2.1 p.2.2) (closedBall 0 ρ₂) (closedBall 0 r')) ∧
-      ∀ τ ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ s ∈ Icc 0 a',
+      (∀ τ ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ s ∈ Icc 0 a',
         ∀ y : Y × (((D.B k).transportedTangent (D.B (k + 1)) T
           ((D.B k).unstableEquivKer z)).comap (LinearMap.inl ℝ _ _)),
         y ∈ S ×ˢ (closedBall 0 δ₁' ∩ H) →
         (Function.update τ (Fin.last (k + 1)) s (Fin.last k).castSucc,
             m (Fin.init (Function.update τ (Fin.last (k + 1)) s), y.1), y.2) =
-          (τ (Fin.last k).castSucc, m (Fin.init τ, y.1), y.2) := by
+          (τ (Fin.last k).castSucc, m (Fin.init τ, y.1), y.2)) ∧
+      ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ ((S ×ˢ (closedBall 0 δ₁' ∩ H)) ×ˢ closedBall 0 r'),
+        ((P' q).2.2 (Fin.last (k + 1))).1 ∈ O := by
   set x₀ := (D.B k).q.symm ((D.B k).unstableEquivKer z)
   -- The slope `L'` and the time `T₂`, from the step with the slope chosen first.
   obtain ⟨L', T₂, -, Hs⟩ := IsParamChart.exists_succ D hMS hc hc' hnd' hind hind' hρ' hρq hU hρq'
@@ -425,16 +434,6 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
   obtain ⟨C, hC, pr, hpr, Hs⟩ := Hs hlt hPT hTz rfl
   have hread'' := hread'.mono (prod_mono (closedBall_subset_closedBall hr'.2)
     (closedBall_subset_closedBall hr'.2)) subset_rfl
-  obtain ⟨δ₁', hδ₁', δ₂', hδ₂', Hs⟩ := Hs r' hr'.2 hread'' hbox.isBoxSemiflow
-    hbox.continuousOn_Icc_zero_one
-    (fun y hy ↦ hSs y (hy.trans hr'.2)) (fun y hy ↦ hUu y (hy.trans hr'.2)) hR
-  -- The entrance radius `ρ₂`, strictly below `r'`, so that the entrance disc leaves room in the
-  -- box of radius `r'`.
-  set ρ₂ := min δ₂' (r' / 2)
-  have hρ₂ : ρ₂ ∈ Ioo 0 r' :=
-    ⟨lt_min hδ₂' (half_pos hr'.1), (min_le_right _ _).trans_lt (half_lt_self hr'.1)⟩
-  obtain ⟨τ₁, hτ₁, a', ha', T₁, Γ', h₁, P', ε', hε', ν, hs⟩ :=
-    Hs ρ₂ ⟨hρ₂.1, min_le_min le_rfl (half_le_self hr'.1.le)⟩ hLS hΦs hΦ₁ hκ hθ hθS hS
   -- The complement `H` of the line of the velocity of the slice coordinate; the cut to `H` is
   -- by `IsParamChart.mono` and `HasChainExitGraphs.mono`.
   obtain ⟨H, hH⟩ := Submodule.exists_isCompl (ℝ ∙ deriv (fun t ↦ pr ((D.B (k + 1)).readStable
@@ -444,8 +443,19 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
   have hsl := (D.B k).contMDiffAt_readStable_and_isCompl_span_mvfderiv (D.B (k + 1)) hcc
     (hρq hzρ') hzρ ((hU _ hzρ').2 ((D.B k).unstableEquivKer z).property) (fun w hw ↦ (hU w hw).1)
     (fun w hw ↦ (hS' w hw).1) hz hsrc hPT hTρ hC hpr hH
-  refine ⟨ρ₂, r', T, C, hC, pr, ⟨hPT, hpr⟩, H, hH, hsl, δ₁', hδ₁', τ₁, hτ₁, a', ha', T₁, Γ', h₁, P',
-    ε', hε', ν, hρ₂, hr'.1, hr'.2, hbox, hread'',
+  refine ⟨r', T, C, hC, pr, ⟨hPT, hpr⟩, H, hH, hsl, fun O hO ↦ ?_⟩
+  obtain ⟨δ₁', hδ₁', δ₂', hδ₂', Hs⟩ := Hs r' hr'.2 hread'' hbox.isBoxSemiflow
+    hbox.continuousOn_Icc_zero_one
+    (fun y hy ↦ hSs y (hy.trans hr'.2)) (fun y hy ↦ hUu y (hy.trans hr'.2)) hR O hO
+  -- The entrance radius `ρ₂`, strictly below `r'`, so that the entrance disc leaves room in the
+  -- box of radius `r'`.
+  set ρ₂ := min δ₂' (r' / 2)
+  have hρ₂ : ρ₂ ∈ Ioo 0 r' :=
+    ⟨lt_min hδ₂' (half_pos hr'.1), (min_le_right _ _).trans_lt (half_lt_self hr'.1)⟩
+  obtain ⟨τ₁, hτ₁, a', ha', T₁, Γ', h₁, P', ε', hε', ν, hs, hO'⟩ :=
+    Hs ρ₂ ⟨hρ₂.1, min_le_min le_rfl (half_le_self hr'.1.le)⟩ hLS hΦs hΦ₁ hκ hθ hθS hS
+  refine ⟨ρ₂, δ₁', hδ₁', τ₁, hτ₁, a', ha', T₁, Γ', h₁, P', ε', hε', ν, hρ₂, hr'.1, hr'.2, hbox,
+    hread'',
     { hs with
       isParamChart := hs.isParamChart.mono (hP.isCompact.prod
         ((isCompact_closedBall _ _).inter_right H.isClosed_of_finiteDimensional))
@@ -457,7 +467,8 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
         hs.isIndependentOfExitAtBrokenLast.mono (prod_mono subset_rfl inter_subset_left) },
     hs.mapsTo_closedBall,
     fun τ _ s _ y _ ↦ by
-      rw [Function.update_of_ne (Fin.castSucc_ne_last _), Fin.init_update_last]⟩
+      rw [Function.update_of_ne (Fin.castSucc_ne_last _), Fin.init_update_last],
+    fun q hq ↦ hO' q ⟨hq.1, ⟨hq.2.1.1, hq.2.1.2.1⟩, hq.2.2⟩⟩
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- The fields of the data after a step of the induction: replacing the entrance radius, the
@@ -1264,8 +1275,7 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
         (fun w hw ↦ (hU k (by omega) w hw).1) (hx k (by omega)) (hx' k (by omega))
         (hpos k (by omega))
     -- The step at box `k + 1`, applied to the data with the boxes `1, …, k` already changed.
-    obtain ⟨ρ₂, r'', T, C, hC, pr, ⟨_, hpr⟩, H, -, ⟨hπ, -, hw, hK⟩, δ₁', hδ₁', τ₁, -, a', ha', T₁,
-      Γ', h₁, P', ε', hε', ν, hρ₂, -, hr''le, hbox, hread₁, hs, -, -⟩ :=
+    obtain ⟨r'', T, C, hC, pr, ⟨_, hpr⟩, H, -, ⟨hπ, -, hw, hK⟩, Hs⟩ :=
       IsParamChart.exists_succ_of_brokenChain (D := { D with ρ₀ := ρ₀k, r := rk, T := Tk }) hMS
         (hc k (by omega)) (hc (k + 1) le_rfl) (hnd k (by omega)) (hind k (by omega))
         (hind' k (by omega)) (hρ' k (by omega)) (hρq k (by omega)) (hU k (by omega))
@@ -1276,6 +1286,8 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
         (fun y hy ↦ hSs (k + 1) le_rfl y (hy.trans hk1.le))
         (fun y hy ↦ hUu (k + 1) le_rfl y (hy.trans hk1.le)) (hflow k (by omega))
         (hest k (by omega)) hgc.isParamChart hgc.hasChainExitGraphs
+    obtain ⟨ρ₂, δ₁', hδ₁', τ₁, -, a', ha', T₁, Γ', h₁, P', ε', hε', ν, hρ₂, -, hr''le, hbox,
+      hread₁, hs, -, -, -⟩ := Hs univ univ_mem
     obtain ⟨hf₁, hf₂, hf₃, hf₄⟩ :=
       update_fields (T := T) hagree hpos hle hρ₀k hρ₂ (hr''le.trans_eq hk1)
     refine ⟨Function.update ρ₀k (k + 1) ρ₂, Function.update rk (k + 1) r'',

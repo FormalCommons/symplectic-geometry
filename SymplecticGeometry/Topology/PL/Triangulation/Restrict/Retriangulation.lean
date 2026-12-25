@@ -211,7 +211,7 @@ theorem mem_realizationPolyhedron_subcomplexOver_iff_e_symm_mem
     (y : Realization r.toOrderedTriangulation.K) :
     y ∈ realizationPolyhedron r.toOrderedTriangulation.K (r.subcomplexOver A) ↔
       t.e.symm (r.toOrderedTriangulation.e y) ∈ t.K.realizationPolyhedron A := by
-  rw [← AbstractSimplicialComplex.coe_mem_space_coordSubcomplex_iff,
+  rw [← AbstractSimplicialComplex.coe_mem_space_coordSubcomplex_iff (t.e.symm _),
     coe_e_symm_toOrderedTriangulation_e_apply]
   exact mem_realizationPolyhedron_subcomplexOver_iff y
 

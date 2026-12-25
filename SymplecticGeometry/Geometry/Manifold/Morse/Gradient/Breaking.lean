@@ -161,7 +161,7 @@ theorem exists_subseq_tendsto_broken_of_tendsto_mem_stableSet_negGradientFlow
     Flow.exists_subseq_tendsto_broken_of_tendsto_mem_stableSet_of_antitone hf.continuous
       (antitone_negGradientFlow g hf)
       (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf)
-      (hfin.subset fun _ ↦ (forall_negGradientFlow_eq_self_iff g hf).1)
+      (hfin.subset (setOf_forall_negGradientFlow_eq_self g hf).subset)
       hy hv hvr
   exact ⟨k, x, z, s, n, hn, hx0, hxk,
     fun i ↦ (forall_negGradientFlow_eq_self_iff g hf).1 (hxc i), h⟩
@@ -192,7 +192,7 @@ theorem exists_subseq_tendsto_broken_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E
   obtain ⟨k, x, z, s, n, hn, hx0, hxk, hxc, h⟩ :=
     Flow.exists_subseq_tendsto_broken_of_antitone hf.continuous (antitone_negGradientFlow g hf)
       (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf)
-      (hfin.subset fun _ ↦ (forall_negGradientFlow_eq_self_iff g hf).1) hu
+      (hfin.subset (setOf_forall_negGradientFlow_eq_self g hf).subset) hu
   exact ⟨k, x, z, s, n, hn, hx0, hxk,
     fun i ↦ (forall_negGradientFlow_eq_self_iff g hf).1 (hxc i), h⟩
 
