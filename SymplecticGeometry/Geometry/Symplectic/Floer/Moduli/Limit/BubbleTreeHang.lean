@@ -301,6 +301,18 @@ theorem hang_parent_hangInl (a : T.ι) :
   exact congrArg (fun g ↦ Option.map g (T.parent a))
     (funext fun x ↦ (hangInl_apply T i q hqw S P e hl hleaf x).symm)
 
+/-- In `hang`, the children of a level `a ≠ i` of `T` are the children of `a` in `T`. -/
+theorem exists_eq_hangInl_of_hang_parent_eq_some {r : (T.hang i q hqw S P e hl hleaf).ι}
+    {a : T.ι} (h : (T.hang i q hqw S P e hl hleaf).parent r =
+      some (T.hangInl i q hqw S P e hl hleaf a)) (ha : a ≠ i) :
+    ∃ j, r = T.hangInl i q hqw S P e hl hleaf j ∧ T.parent j = some a := by
+  rw [hang_parent_eq, hangInl_apply] at h
+  rcases graft_parent_eq_some_graftInl_iff.1 h with ⟨y, rfl, hy⟩ | ⟨k, hk, -⟩
+  · rcases graft_parent_eq_some_graftInl_iff.1 hy with ⟨j, rfl, hj⟩ | ⟨k, hk, -⟩
+    · exact ⟨j, (hangInl_apply ..).symm, hj⟩
+    · exact (ha hk.symm).elim
+  · exact (ha (graftInl_injective _ _ _ _ _ _ hk).symm).elim
+
 /-- A level of `T` keeps its bubbling point in `hang`. -/
 @[simp]
 theorem hang_w_hangInl (a : T.ι) :
@@ -503,6 +515,7 @@ Then along a subsequence `φ` there are a tree `R` with spheres `U`, and embeddi
 levels of `T` and `ιS b` of those of each `S b` into the levels of `R`, such that
 
 * `T` is a subtree of `R` containing its root, with its parents, bubbling points and spheres;
+* a level of `T` other than `i` has no other children in `R` than its children in `T`;
 * each `S b` is a subtree of `R`, with the parents and spheres of its levels and the bubbling
   points of those other than its root;
 * the spheres `U` are attached;
@@ -527,6 +540,7 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Fintype s] (T : Bubb
       (ιT : T.ι ↪ R.ι) (ιS : ∀ b, (S b).ι ↪ R.ι),
       R.root = ιT T.root ∧ (∀ a, R.parent (ιT a) = (T.parent a).map ιT) ∧
       (∀ a, R.w (ιT a) = T.w a) ∧ (∀ a, U (ιT a) = u a) ∧
+      (∀ r a, R.parent r = some (ιT a) → a ≠ i → ∃ j, r = ιT j ∧ T.parent j = some a) ∧
       (∀ b j j', (S b).parent j = some j' → R.parent (ιS b j) = some (ιS b j')) ∧
       (∀ b j, j ≠ (S b).root → R.w (ιS b j) = (S b).w j) ∧ (∀ b j, U (ιS b j) = V b j) ∧
       R.IsAttached U ∧
@@ -557,6 +571,7 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Fintype s] (T : Bubb
     T.hangInl i q hqw S P e hl hleaf, T.hangInr i q hqw S P e hl hleaf,
     hang_root T i q hqw S P e hl hleaf, hang_parent_hangInl T i q hqw S P e hl hleaf,
     hang_w_hangInl T i q hqw S P e hl hleaf, hangSphere_hangInl T i q hqw S P e hl hleaf u V,
+    fun _ _ ↦ exists_eq_hangInl_of_hang_parent_eq_some T i q hqw S P e hl hleaf,
     fun _ _ _ ↦ hang_parent_hangInr_of_parent_eq_some T i q hqw S P e hl hleaf,
     fun _ _ ↦ hang_w_hangInr T i q hqw S P e hl hleaf,
     hangSphere_hangInr T i q hqw S P e hl hleaf u V, isAttached_hangSphere hu hV hVq,

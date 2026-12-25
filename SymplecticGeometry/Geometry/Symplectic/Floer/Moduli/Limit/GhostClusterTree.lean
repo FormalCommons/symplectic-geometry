@@ -63,6 +63,8 @@ its limit configuration has two points at distance one.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.comp_strictMono`,
   `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.of_comp`: such a tree stays one
   along a further subsequence, and one for a subsequence of the points is one for the points.
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.comp_equiv`: such a tree, reindexed
+  by an equivalence of the index type of the points.
 
 ## References
 
@@ -477,6 +479,24 @@ theorem of_comp {φ₀ : ℕ → ℕ} (hφ₀ : Injective φ₀)
       simpa only [comp_apply, hl] using h.tendsto_scale_div hi hij
     tendsto_point := fun hj ↦ by simpa only [comp_apply, hl] using h.tendsto_point hj
     two_le_natCard := h.two_le_natCard }
+
+/-- **A tree of rescaled differences, reindexed by an equivalence** `σ : s' ≃ s`: the points
+`z (σ a)` form the same tree, with the embedding `e ∘ σ`. -/
+theorem comp_equiv (h : T.IsRescalingTree z q φ e c ε) {s' : Type*} (σ : s' ≃ s) :
+    T.IsRescalingTree (fun a ν ↦ z (σ a) ν) q φ (σ.toEmbedding.trans e) c ε := by
+  have hr : range (σ.toEmbedding.trans e) = range e := σ.surjective.range_comp e
+  exact
+  { root_notMem_range := hr ▸ h.root_notMem_range
+    parent_ne_some_apply := fun a ↦ h.parent_ne_some_apply (σ a)
+    notMem_range_of_parent_apply_eq_some := fun hj ↦
+      hr ▸ h.notMem_range_of_parent_apply_eq_some hj
+    scale_pos := fun hj ↦ h.scale_pos (hr ▸ hj)
+    tendsto_scale := fun hj ↦ h.tendsto_scale (hr ▸ hj)
+    tendsto_center_root := h.tendsto_center_root
+    tendsto_center := fun {_} hi {_} hij ↦ h.tendsto_center (hr ▸ hi) hij
+    tendsto_scale_div := fun {_} hi {_} hij ↦ h.tendsto_scale_div (hr ▸ hi) hij
+    tendsto_point := fun hj ↦ h.tendsto_point hj
+    two_le_natCard := fun hj ↦ h.two_le_natCard (hr ▸ hj) }
 
 end IsRescalingTree
 end BubbleLevelTree
