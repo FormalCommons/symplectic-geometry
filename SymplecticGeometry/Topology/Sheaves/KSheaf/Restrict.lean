@@ -117,7 +117,7 @@ component on a compact `L ⊆ V` is its component on `f(L)`. -/
 -- `(toPresheafPullbackIso hf F).inv.app (op V) ≫ x = ((pullback f).obj F).kRestrict V L hL`,
 -- which it proves while this lemma is untagged.
 -- Stated in the type of the right side, which is that of the left side only up to unfolding
--- `pullback`, so that `simp` closes the goal it leaves after rewriting with it. The objects of the
+-- `pullback`, so that `simp only` with this lemma proves its statement. The objects of the
 -- composite are pinned to those of the left side, so that the `_assoc` form is unchanged.
 @[reassoc]
 theorem toPresheafPullbackIso_hom_app_kRestrict (V : Opens Y) (L : Compacts Y)

@@ -48,6 +48,10 @@ The proof puts together:
 * `BoxChainData.IsGluingTower.eventually_brokenTrajectoryLevelPoint_fst_mem_orbit`: near `u₀`,
   the point of `u` on the level of the first point of `P (0, s, v₀)` lies on the orbit of its
   point on the level of the entrance point into box `0`.
+* `BoxChainData.IsGluingTower.mem_paramChains_one_and_fst_mem_orbit`: the chain through box `0`
+  from a piece of box `0` along `BoxChainData.baseDisc`, with its first point on the orbit of the
+  point of `u` on the level of the first point of `P (0, s, v₀)`; all the chains of this file, of
+  `BoxZero/Start.lean` and of `BoxZero/End.lean` are built this way.
 * `BoxChainData.IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory`:
   near `u₀`, a chain through box `0` along the orbits of `u`.
 * `BoxChainData.IsGluingTower.eventually_exists_read_mem_orbit_entrance_zero`: near `u₀`, a point
@@ -195,6 +199,54 @@ theorem IsGluingTower.eventually_exists_read_mem_orbit_entrance_zero
   · rw [hreadz]
     exact (Flow.mem_orbit_iff _).2 ⟨σ, rfl⟩
 
+variable (ht) in
+include ht in
+/-- **The chain through box `0` from a point of box `0`, with its first point on an orbit of the
+broken trajectory.** Let `ht` be a gluing tower whose entrance disc of box `0` is
+`BoxChainData.baseDisc`, let `D'` be the data `D` with the fields `ρ₀`, `r`, `T` of the tower, let
+`z` lie in the box of radius `D.r 0`, and let `((D.B 0).read z, y)` be a piece of box `0` for `D`
+with parameter `b ∈ I` along the constant disc `z.1`. Let `(D.B 0).read z` lie on the orbit of
+a point `w`, and let the point of `u` on the level of the first point of `P (0, s, v₀)` lie on the
+orbit of `w` when that level is in `[f q, f p]`.
+
+Then the chain through box `0` with first point `x₀ = negGradientFlow g hf (-T 0) ((D.B 0).read z)`,
+box parameter `b` and that piece lies in `D'.paramChains Γ I 1`, and `x₀` lies on the orbit
+of the point of `u` on the level of the first point of `P (0, s, v₀)` when that level is in
+`[f q, f p]`: this is the clause `BoxChainData.RunsAlongBrokenTrajectory.fst_mem_orbit` for that
+chain against the piece of box `0` of `P (0, s, v₀)`. -/
+theorem IsGluingTower.mem_paramChains_one_and_fst_mem_orbit (hΓ : Γ 0 = D.baseDisc)
+    {z : (D.B 0).stable × (D.B 0).unstable}
+    (hzK : z ∈
+      closedBall (0 : (D.B 0).stable) (D.r 0) ×ˢ closedBall (0 : (D.B 0).unstable) (D.r 0))
+    {I : Set ℝ} {b : ℝ} (hbI : b ∈ I) {y : M}
+    (hy : ((D.B 0).read z, y) ∈ D.boxPieces 0 (fun _ ↦ z.1) univ b)
+    {u : lv ⁻¹' Ioo (f q) (f p) → M} {w : M}
+    (hzo : (D.B 0).read z ∈ (negGradientFlow g hf).orbit w)
+    (hfst : f (P (0, s, v₀)).1 ∈ Icc (f q) (f p) →
+      (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+          ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f (P (0, s, v₀)).1) ∈
+        (negGradientFlow g hf).orbit w) :
+    ((negGradientFlow g hf (-T 0) ((D.B 0).read z), fun _ ↦ b, fun _ ↦ ((D.B 0).read z, y)) :
+        Chains M 1) ∈
+        ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).paramChains Γ I 1 ∧
+      (f (P (0, s, v₀)).1 ∈ Icc (f q) (f p) →
+        negGradientFlow g hf (-T 0) ((D.B 0).read z) ∈ (negGradientFlow g hf).orbit
+          ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+            ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f (P (0, s, v₀)).1))) := by
+  have hread : MapsTo (D.B 0).addL
+      (closedBall (0 : (D.B 0).stable) (D.r 0) ×ˢ closedBall (0 : (D.B 0).unstable) (D.r 0))
+      (D.B 0).q.target :=
+    ht.r_zero ▸ ht.mapsTo_addL (Nat.zero_le n)
+  refine ⟨BoxChainData.mem_paramChains_one_of_eq_baseDisc
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf)
+      (hΓ.trans (D.baseDisc_eq_of_T_eq ht.T_zero).symm) (hread hzK) hbI
+      ((ht.boxPieces_zero _ _ _).symm ▸ hy), fun hI ↦ ?_⟩
+  -- The orbit of `x₀` is that of `(D.B 0).read z`, hence that of `w`.
+  have h1 := hfst hI
+  rw [← Flow.orbit_eq_iff] at h1
+  rw [h1, ← (Flow.orbit_eq_iff _).2 hzo]
+  exact (Flow.mem_orbit_iff _).2 ⟨_, rfl⟩
+
 /-- **Near the broken chain, a chain through box `0` along a broken trajectory that starts above
 box `0`.** Let the critical points of `f` be isolated, let `P (0, s, v₀)` be the chain broken
 along the trajectory of a gluing tower `ht`, whose points on the levels `lv` record a broken
@@ -248,7 +300,6 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
         D.RunsAlongBrokenTrajectory
           (((P (0, s, v₀)).1, fun _ ↦ (P (0, s, v₀)).2.1 0, fun _ ↦ (P (0, s, v₀)).2.2 0) :
             Chains M 1) lv p q u c := by
-  set φ := negGradientFlow g hf
   have hr : 0 < D.r 0 := hρ₀.trans_le hρ₀r
   have hread : MapsTo (D.B 0).addL
       (closedBall (0 : (D.B 0).stable) (D.r 0) ×ˢ closedBall (0 : (D.B 0).unstable) (D.r 0))
@@ -275,22 +326,15 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
     with u ⟨z, hzK, hzρ, hzN, hzo, hzS⟩ hpiece hiff hfst
   obtain ⟨b, y, hb0, hbδ, hbT, hyV, hyo, hb0S, hp'⟩ := hpiece z hzK hzρ hzN hzo (fun _ ↦ z.1) rfl
   replace hp' := (D.boxPieces_updateBox_self _ _ _ _ _).subset hp'
-  -- The chain with first point `x₀`, whose entrance disc of box `0` is the constant disc `z.1`.
-  set x₀ := φ (-T 0) ((D.B 0).read z) with hx₀
-  refine ⟨(x₀, fun _ ↦ b, fun _ ↦ ((D.B 0).read z, y)),
-      BoxChainData.mem_paramChains_one_of_eq_baseDisc
-        ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf)
-        (hΓ.trans (D.baseDisc_eq_of_T_eq ht.T_zero).symm) (hread hzK) (I := Icc 0 a)
-        ⟨hb0, (hbδ.trans_le (min_le_left _ _)).le⟩ ((ht.boxPieces_zero _ _ _).symm ▸ hp'),
-      hbδ.trans_le (min_le_right _ _), by rwa [(D.B 0).readStable_read (hread hzK)], hyV,
-      ⟨fun hI ↦ ?_, fun _ _ ↦ hzo, fun _ _ ↦ hyo, fun j _ _ hT ↦ ?_⟩⟩
-  · -- The first point lies on the orbit of the point of `u` on the level of that of the chain.
-    have h1 := hfst hI
-    rw [← Flow.orbit_eq_iff] at h1
-    rw [h1, ← (Flow.orbit_eq_iff _).2 hzo, hx₀]
-    exact (Flow.mem_orbit_iff _).2 ⟨_, rfl⟩
-  · obtain rfl := Subsingleton.elim j 0
-    exact ⟨(hb0S (hbT.2 hT)).1, (hb0S (hbT.2 hT)).2, hiff.1 hT⟩
+  -- The chain with first point `negGradientFlow g hf (-T 0) ((D.B 0).read z)`, whose entrance
+  -- disc of box `0` is the constant disc `z.1`.
+  obtain ⟨hmem, hx₀⟩ := ht.mem_paramChains_one_and_fst_mem_orbit hΓ hzK
+    (I := Icc 0 a) ⟨hb0, (hbδ.trans_le (min_le_left _ _)).le⟩ hp' hzo hfst
+  refine ⟨_, hmem, hbδ.trans_le (min_le_right _ _),
+      by rwa [(D.B 0).readStable_read (hread hzK)], hyV,
+      ⟨hx₀, fun _ _ ↦ hzo, fun _ _ ↦ hyo, fun j _ _ hT ↦ ?_⟩⟩
+  obtain rfl := Subsingleton.elim j 0
+  exact ⟨(hb0S (hbT.2 hT)).1, (hb0S (hbT.2 hT)).2, hiff.1 hT⟩
 
 end BoxChainData
 

@@ -116,6 +116,26 @@ theorem totalIsoProdRight_inv_fst_apply (x : (forget.obj (total.obj P)).fst) :
   (TopPair.ofSubsetProdRightIso_inv_fst_apply _ _ _).trans
     (TopPair.ofSubsetIso_inv_fst_apply (Homeomorph.refl _) _ x)
 
+/-- `totalIsoProdRight_hom_fst_apply` for `x` typed as a point of the target, such as the right
+side of `totalIsoProdRight_inv_fst_apply`: with it, `simp` proves that `hom` undoes `inv` on
+points. -/
+@[simp]
+theorem totalIsoProdRight_hom_fst_apply' (x : (forget.obj (total.obj P)).fst) :
+    Eq (α := (forget.obj (total.obj P)).fst) (TopPair.Hom.fst (totalIsoProdRight P).hom x) x :=
+  totalIsoProdRight_hom_fst_apply P x
+
+/-- `totalIsoProdRight_inv_fst_apply` for `x` typed as a point of the source, such as the right
+side of `totalIsoProdRight_hom_fst_apply`: with it, `simp` proves that `inv` undoes `hom` on
+points. -/
+@[simp]
+theorem totalIsoProdRight_inv_fst_apply'
+    (x : ((TopPair.ofSubset (Set.range (forget.obj P).map)).prodRight
+      (TopCat.of (ULift.{u} circleUniversalSpace))).fst) :
+    Eq (α := ((TopPair.ofSubset (Set.range (forget.obj P).map)).prodRight
+      (TopCat.of (ULift.{u} circleUniversalSpace))).fst)
+      (TopPair.Hom.fst (totalIsoProdRight P).inv x) x :=
+  totalIsoProdRight_inv_fst_apply P x
+
 /-! ### The section of the projection -/
 
 /-- **The section of the projection $E(Y) \to Y$ at a point $e$ of $ES^1$**: the map of pairs

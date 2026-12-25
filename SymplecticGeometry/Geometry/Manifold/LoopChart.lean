@@ -7,10 +7,10 @@ module
 
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousLinearMapAt
+import SymplecticGeometry.Topology.Compactness.Periodic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Diffeomorph
 import TauCeti.Geometry.Manifold.Riemannian.Geodesic.Normal.Uniform
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
-import TauCeti.Topology.MetricSpace.Thickening
 
 /-!
 # A periodic family of charts along a loop with a prescribed first-order jet
@@ -32,9 +32,9 @@ smoothness of `(t, y) ↦ Φ t y` in the tangent bundle
 image is compact (`Function.Periodic.compact_of_continuous`), so one radius `r > 0` makes the ball
 `B(0, r)` of every `T_{γ t} M` a normal domain
 (`IsCompact.exists_pos_exists_isOpen_superset_forall_isNormalDomain_ball`), on which `exp` is
-injective and a local diffeomorphism. The open set of `(t, y)` with `‖Φ t y‖ < r` is periodic in
-`t` and contains `ℝ × {0}`, so it contains a band `ℝ × B(0, ρ)` for some `ρ > 0`
-(`IsCompact.exists_univ_prod_thickening_subset_open`). The derivative of `exp_p` at `0` is the
+injective and a local diffeomorphism. The function `(t, y) ↦ ‖Φ t y‖` is continuous,
+`1`-periodic in `t` and vanishes at `y = 0`, so one radius `ρ > 0` gives `‖Φ t y‖ < r` for every
+`t` and `‖y‖ < ρ` (`Function.Periodic.exists_ball_mapsTo`). The derivative of `exp_p` at `0` is the
 identity (`TauCeti.Manifold.hasMFDerivAt_riemannianExp_zero`), so that of `κ t` at `0` is `Φ t`.
 
 ## Main results
@@ -107,28 +107,20 @@ theorem exists_loopChart {γ : ℝ → M} {Φ : ℝ → F →L[ℝ] E}
   have hnormal : ∀ t, IsNormalDomain I M (γ t) (ball 0 r) := fun t ↦
     hnorm _ (hKU (mem_range_self t))
   -- a radius `δ` with `Φ t y` in the ball of radius `r` for `‖y‖ < δ`, by periodicity
-  obtain ⟨δ, hδ, hsub⟩ :=
-    (isCompact_singleton (x := (0 : F))).exists_univ_prod_thickening_subset_open
-    (isOpen_lt ((TauCeti.continuous_norm_bundle E (TangentSpace I)).comp hZ.continuous)
-      continuous_const : IsOpen {p : ℝ × F | ‖(Z p).snd‖ < r})
-    (fun t y k h ↦ by
-      have hk : Z (t + k, y) = Z (t, y) := by simpa using congrFun (hZp.int_mul k t) y
-      rwa [mem_ofPred_eq, hk])
-    (by
-      rintro ⟨t, y⟩ ⟨-, rfl⟩
-      rw [mem_ofPred_eq]
+  obtain ⟨δ, hδ, hball⟩ := Function.Periodic.exists_ball_mapsTo
+    (f := fun t y ↦ ‖(Z (t, y)).snd‖)
+    (fun t ↦ funext fun y ↦ congrArg (fun z : TangentBundle I M ↦ ‖z.snd‖) (congrFun (hZp t) y))
+    one_ne_zero ((TauCeti.continuous_norm_bundle E (TangentSpace I)).comp hZ.continuous)
+    isOpen_Iio (x₀ := (0 : F)) fun t ↦ by
       have h0 : (Z (t, 0)).snd = 0 := map_zero (Φ t)
-      rw [h0, norm_zero]
-      exact hr)
-  have hball : ∀ t y, y ∈ ball (0 : F) δ → ‖(Z (t, y)).snd‖ < r := fun t y hy ↦
-    hsub ⟨mem_univ t, by rwa [thickening_singleton]⟩
+      simpa [h0] using hr
   -- `Φ t` as a linear isomorphism onto the tangent space at `γ t`
   let e : ∀ t, F ≃L[ℝ] TangentSpace I (γ t) := fun t ↦
     (LinearEquiv.ofBijective (Φ t : F →ₗ[ℝ] E) (hΦb t)).toContinuousLinearEquiv
   have hloc : ∀ t, IsLocalDiffeomorphOn 𝓘(ℝ, F) I ∞
       (fun y ↦ riemannianExp I M (γ t) (Φ t y)) (ball 0 δ) := fun t y ↦
     (Diffeomorph.isLocalDiffeomorphAt_comp_diffeomorph_iff (e t).toDiffeomorph le_rfl).2
-      ((hnormal t).isLocalDiffeomorphOn ⟨e t y, mem_ball_zero_iff.2 (hball t y y.property)⟩)
+      ((hnormal t).isLocalDiffeomorphOn ⟨e t y, mem_ball_zero_iff.2 (hball t y.property)⟩)
   have hderiv : ∀ t, HasMFDerivAt 𝓘(ℝ, F) I (fun y ↦ riemannianExp I M (γ t) (Φ t y)) 0
       ((NormedSpace.fromTangentSpace (0 : TangentSpace I (γ t))).toContinuousLinearMap.comp
         (e t : F →L[ℝ] TangentSpace I (γ t))) := fun t ↦ by
@@ -139,11 +131,11 @@ theorem exists_loopChart {γ : ℝ → M} {Φ : ℝ → F →L[ℝ] E}
     exact hg.comp 0 (e t : F →L[ℝ] TangentSpace I (γ t)).hasMFDerivAt
   refine ⟨δ, hδ, fun p ↦ riemannianExp I M (γ p.1) (Φ p.1 p.2),
     (contMDiffOn_riemannianExp_tangentBundle).comp hZ.contMDiffOn
-      fun p hp ↦ (hnormal p.1).subset_expDomain (mem_ball_zero_iff.2 (hball p.1 p.2 hp.2)),
+      fun p hp ↦ (hnormal p.1).subset_expDomain (mem_ball_zero_iff.2 (hball p.1 hp.2)),
     fun t y ↦ ?_, fun t ↦ (congrArg (riemannianExp I M (γ t)) (map_zero (Φ t))).trans
       (riemannianExp_zero _), fun t ↦ ?_, fun t y₁ hy₁ y₂ hy₂ h ↦
-      (hΦb t).1 ((hnormal t).injOn (mem_ball_zero_iff.2 (hball t y₁ hy₁))
-        (mem_ball_zero_iff.2 (hball t y₂ hy₂)) h), ?_⟩
+      (hΦb t).1 ((hnormal t).injOn (mem_ball_zero_iff.2 (hball t hy₁))
+        (mem_ball_zero_iff.2 (hball t hy₂)) h), ?_⟩
   · have h1 : Z (t + 1, y) = Z (t, y) := congrFun (hZp t) y
     exact congrArg (fun z : TangentBundle I M ↦ riemannianExp I M z.proj z.snd) h1
   · refine (hderiv t).mfderiv.trans (ContinuousLinearMap.ext fun v ↦ ?_)
