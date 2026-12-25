@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Data.Fintype.BigOperators
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeCurve
+import SymplecticGeometry.Combinatorics.ParentForest
 
 /-!
 # Splicing rooted trees of bubble levels into several levels of another at once
@@ -41,6 +42,15 @@ the levels stand for.
   points, on `SpliceNecksLevel`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.spliceNecksSphere`: the spheres of `spliceNecks`,
   given spheres `u` on `T` and `v k` on each `R k`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.spliceNecksLeaf`: when the leaf `l k` is `e k none`
+  for an embedding `e k` of `Option (σ k)` onto leaves of `R k`, the other leaves `e k (some x)`,
+  as levels of `spliceNecks`. It is neither the root (`spliceNecksLeaf_ne_root`) nor a parent
+  (`spliceNecks_parent_ne_some_spliceNecksLeaf`), and no level of `T` or of an `R k` outside the
+  range of `e k` is in its range (`spliceNecksInl_notMem_range_spliceNecksLeaf`,
+  `spliceNecksInr_notMem_range_spliceNecksLeaf`); a level `r ≠ e k none` of `R k` is in its
+  range exactly when `r` is in that of `e k` (`spliceNecksInr_mem_range_spliceNecksLeaf_iff`).
+  These are the leaves that `replaceLeaves` replaces by trees in `NeckComponentTrees.lean` and
+  `AllNeckTrees.lean`.
 
 ## Main results
 
@@ -70,7 +80,7 @@ A level `r` of `R k` and the level `ν k`, read as `l k`, find their parents in 
 founded since it maps into the lexicographic product of that of `T`, read through the map that
 sends the levels of `R k` to `ν k`, and of that of the trees `R k`, below which the levels of `T`
 are put. The leaves `l k` are left out of the type of levels from the start. The children
-counts come from `natCard_parent_eq_some_le_of_dite`.
+counts come from `SymplecticGeometry.natCard_parent_eq_some_le_of_injective_of_ne`.
 
 ## References
 
@@ -668,7 +678,7 @@ theorem natCard_parent_eq_some_le_natCard_spliceNecks_inl (i : T.ι) :
     Nat.card {b // T.parent b = some i} ≤
       Nat.card {x // (T.spliceNecks ν l hν hleaf).parent x =
         some (T.spliceNecksInl ν l hν hleaf i)} := by
-  refine T.natCard_parent_eq_some_le_of_dite (fun b ↦ ∃ m, ν m = b ∧ (R m).root ≠ l m)
+  refine natCard_parent_eq_some_le_of_injective_of_ne (fun b ↦ ∃ m, ν m = b ∧ (R m).root ≠ l m)
     (fun b ↦ T.spliceNecksInr ν l hν hleaf b.property.choose
       ⟨(R b.property.choose).root, b.property.choose_spec.2⟩)
     (fun b ↦ T.spliceNecksInl ν l hν hleaf b.val) (fun b b' e ↦ ?_)
@@ -689,7 +699,7 @@ theorem natCard_parent_eq_some_le_natCard_spliceNecks_inr (k : κ) (r : {r : (R 
     Nat.card {b // (R k).parent b = some r.val} ≤
       Nat.card {x // (T.spliceNecks ν l hν hleaf).parent x =
         some (T.spliceNecksInr ν l hν hleaf k r)} :=
-  (R k).natCard_parent_eq_some_le_of_dite (· = l k)
+  natCard_parent_eq_some_le_of_injective_of_ne (· = l k)
     (fun _ ↦ T.spliceNecksInl ν l hν hleaf (ν k))
     (fun b ↦ T.spliceNecksInr ν l hν hleaf k ⟨b.val, b.property⟩)
     (fun b b' _ ↦ Subtype.ext (b.property.trans b'.property.symm))
@@ -699,6 +709,85 @@ theorem natCard_parent_eq_some_le_natCard_spliceNecks_inr (k : κ) (r : {r : (R 
     fun b hb ↦ spliceNecks_parent_spliceNecksInr_of_parent_eq_some (r := ⟨b.val, b.property⟩) hb
 
 end spliceNecks
+
+/-! ### The other leaves of the spliced trees -/
+
+section spliceNecksLeaf
+
+variable (T : BubbleLevelTree w₀) {κ : Type} (ν : κ → T.ι) (hν : Injective ν)
+  {R : (k : κ) → BubbleLevelTree (T.w (ν k))} {σ : κ → Type}
+  {e : (k : κ) → Option (σ k) ↪ (R k).ι} (hleaf : ∀ k x r, (R k).parent r ≠ some (e k x))
+
+/-- **The other leaves of the spliced trees.** Each tree `R k` comes with an embedding `e k` of
+`Option (σ k)` onto leaves of `R k`, and is spliced in at the level `ν k` at its leaf
+`e k none`. For `x : σ k`, the leaf `e k (some x)` of `R k` is a level of the spliced tree; this
+is the embedding of all these leaves into its levels. -/
+def spliceNecksLeaf :
+    (Σ k, σ k) ↪ (T.spliceNecks ν (fun k ↦ e k none) hν fun k ↦ hleaf k none).ι where
+  toFun x := T.spliceNecksInr ν _ hν _ x.1
+    ⟨e x.1 (some x.2), fun h ↦ Option.some_ne_none _ ((e x.1).injective h)⟩
+  inj' := by
+    rintro ⟨k, x⟩ ⟨k', x'⟩ h
+    obtain ⟨rfl, h⟩ := (spliceNecksInr_inj ..).1 h
+    obtain rfl := Option.some_injective _ ((e k).injective (congrArg Subtype.val (eq_of_heq h)))
+    rfl
+
+/-- The other leaf `x` of the spliced trees is the level `e x.1 (some x.2)` of `R x.1`. -/
+@[simp]
+theorem spliceNecksLeaf_apply (x : Σ k, σ k) :
+    T.spliceNecksLeaf ν hν hleaf x = T.spliceNecksInr ν _ hν _ x.1
+      ⟨e x.1 (some x.2), fun h ↦ Option.some_ne_none _ ((e x.1).injective h)⟩ :=
+  (rfl)
+
+/-- A level of `T` is not one of the other leaves of the spliced trees. -/
+theorem spliceNecksInl_notMem_range_spliceNecksLeaf (i : T.ι) :
+    T.spliceNecksInl ν _ hν _ i ∉ range (T.spliceNecksLeaf ν hν hleaf) := by
+  rintro ⟨x, h⟩
+  exact spliceNecksInr_ne_spliceNecksInl _ _ _ _ _ _ _ _ h
+
+/-- A level of `R k` outside the range of `e k` is not one of the other leaves of the spliced
+trees. -/
+theorem spliceNecksInr_notMem_range_spliceNecksLeaf {k : κ} {r : (R k).ι}
+    (hr : r ∉ range (e k)) :
+    T.spliceNecksInr ν _ hν _ k ⟨r, fun h ↦ hr ⟨none, h.symm⟩⟩ ∉
+      range (T.spliceNecksLeaf ν hν hleaf) := by
+  rintro ⟨⟨k', x⟩, h⟩
+  obtain ⟨rfl, h⟩ := (spliceNecksInr_inj ..).1 h
+  exact hr ⟨_, congrArg Subtype.val (eq_of_heq h)⟩
+
+/-- **The levels of `R k` that are other leaves of the spliced trees**: a level `r ≠ e k none` of
+`R k` is one of the other leaves of the spliced trees exactly when it is in the range of
+`e k`. -/
+theorem spliceNecksInr_mem_range_spliceNecksLeaf_iff {k : κ} {r : (R k).ι} (hr : r ≠ e k none) :
+    T.spliceNecksInr ν _ hν _ k ⟨r, hr⟩ ∈ range (T.spliceNecksLeaf ν hν hleaf) ↔
+      r ∈ range (e k) := by
+  refine ⟨fun h ↦ not_not.1 fun h' ↦
+    T.spliceNecksInr_notMem_range_spliceNecksLeaf ν hν hleaf h' h, ?_⟩
+  rintro ⟨_ | x, rfl⟩
+  · exact (hr rfl).elim
+  · exact ⟨⟨k, x⟩, rfl⟩
+
+/-- **The other leaves of the spliced trees are not its root**, when the root of no `R k` is in
+the range of `e k`. -/
+theorem spliceNecksLeaf_ne_root (hroot : ∀ k, (R k).root ∉ range (e k)) (x : Σ k, σ k) :
+    T.spliceNecksLeaf ν hν hleaf x ≠ (T.spliceNecks ν _ hν fun k ↦ hleaf k none).root := by
+  by_cases h : ∃ k, ν k = T.root
+  · obtain ⟨k, hk⟩ := h
+    rw [spliceNecks_root_of_eq hk fun h' ↦ hroot k ⟨none, h'.symm⟩]
+    exact fun he ↦ T.spliceNecksInr_notMem_range_spliceNecksLeaf ν hν hleaf (hroot k) ⟨x, he⟩
+  · rw [spliceNecks_root_of_forall fun k hk ↦ (h ⟨k, hk⟩).elim]
+    exact fun he ↦ T.spliceNecksInl_notMem_range_spliceNecksLeaf ν hν hleaf T.root ⟨x, he⟩
+
+/-- **The other leaves of the spliced trees are leaves of it.** -/
+theorem spliceNecks_parent_ne_some_spliceNecksLeaf (x : Σ k, σ k)
+    (b : (T.spliceNecks ν _ hν fun k ↦ hleaf k none).ι) :
+    (T.spliceNecks ν _ hν fun k ↦ hleaf k none).parent b ≠
+      some (T.spliceNecksLeaf ν hν hleaf x) := by
+  intro h
+  rcases spliceNecks_parent_eq_some_spliceNecksInr_iff.1 h with ⟨hp, -⟩ | ⟨r, hr, -⟩
+  exacts [hleaf _ _ _ hp, hleaf _ _ _ hr]
+
+end spliceNecksLeaf
 
 section Sphere
 
