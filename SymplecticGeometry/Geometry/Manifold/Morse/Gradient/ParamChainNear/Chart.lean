@@ -16,7 +16,7 @@ import TauCeti.Topology.Closure
 Let `P` be the chart through `n + 1` boxes of the induction along a broken trajectory
 (`SymplecticGeometry.BoxChainData.IsGluingTower`), `P (0, s, v₀)` the chain broken along that
 trajectory, `u₀` the broken trajectory from `xs'` to `ye'` that it records, and `e` a
-homeomorphism from the cube `[0, a] ^ k × (S × K)` onto the chains of the ends
+continuous surjection from the cube `[0, a] ^ k × (S × K)` onto the chains of the ends
 (`SymplecticGeometry.BoxChainData.IsBrokenEndChainsChart`), as
 `SymplecticGeometry.BoxChainData.exists_homeomorph_brokenEndChains` gives them. This file shows
 that sending `q` to the broken trajectory whose orbits `e q` runs along, read through its points
@@ -80,8 +80,8 @@ where the maps `Φ j` of `D` read the flow in their boxes, the critical points o
 isolated, and the boxes satisfy the hypotheses of
 `IsGluingTower.eventually_exists_chainLevelPoints_eq_of_isBrokenEndChainsChart`. Put
 `xs' = D.c 1` if `bs` and `xs' = xs` otherwise, `ye' = D.c (n + 1)` if `be` and `ye' = ye`
-otherwise, let the values `f (D.c (i + 1))` strictly decrease in `i`, with `f (D.c 1) < f xs` if
-`bs` is false and `f ye < f (D.c (n + 1))` if `be` is false, and let the broken chain
+otherwise, let `f (D.c 1) < f xs` if `bs` is false and `f ye < f (D.c (n + 1))` if `be` is
+false, and let the broken chain
 `P (0, s, v₀)` record a broken trajectory `u₀` from `xs'` to `ye'` on the levels `lv`
 (`BoxChainData.IsGluingTower.IsBrokenChainRecord`). Let `e` be a continuous surjective chart of
 the chains of the ends `D'.brokenEndChains G bs be a K` (`BoxChainData.IsBrokenEndChainsChart`)
@@ -107,7 +107,6 @@ theorem IsGluingTower.isClosedEmbedding_chainLevelPoints_and_range_mem_nhdsWithi
       (e q' : Chains M (n + 1)) =
         (negGradientFlow g hf (t 0) (e q : Chains M (n + 1)).1,
           ((e q : Chains M (n + 1)).flowMove (negGradientFlow g hf) t).2) → q' = q)
-    (hanti : StrictAnti fun i : Fin (n + 1) ↦ f (D.c (i + 1)))
     (hxs : bs = false → f (D.c 1) < f xs) (hye : be = false → f ye < f (D.c (n + 1)))
     (hb : ht.IsBrokenChainRecord y₀ s v₀ lv (cond bs (D.c 1) xs) (cond be (D.c (n + 1)) ye))
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
@@ -151,21 +150,12 @@ theorem IsGluingTower.isClosedEmbedding_chainLevelPoints_and_range_mem_nhdsWithi
     refine (IsGluingTower.continuous_chainLevelPoints D ht hΦ hb.c_mem_criticalPoints he hec
       hb.lv_ne).isClosedEmbedding fun q q' hqq' ↦ ?_
     exact IsGluingTower.eq_of_chainLevelPoints_eq D ht hΓ hΦ hb.c_mem_criticalPoints hS₀y₀ hK0
-      he huniq hanti hxs hye hb.lv_ne
+      he huniq hb.strictAnti_c hxs hye hb.lv_ne
       (subset_closure_range_domRestrict_preimage isOpen_Ioo hb.dense) hqq'
-  · -- The two ends are distinct, since `f` is strictly larger at the first.
-    have hlt : f (cond be (D.c (n + 1)) ye) < f (cond bs (D.c 1) xs) := by
-      have hle : f (D.c (n + 1)) ≤ f (D.c 1) := by
-        simpa using hanti.antitone (Fin.zero_le (Fin.last n))
-      cases bs <;> cases be
-      · exact (hye rfl).trans (hle.trans_lt (hxs rfl))
-      · exact hle.trans_lt (hxs rfl)
-      · exact (hye rfl).trans_le hle
-      · have hn : 0 < n := by simp only [Bool.toNat_true] at hk; omega
-        simpa using hanti (Fin.mk_lt_mk.2 hn : (0 : Fin (n + 1)) < Fin.last n)
-    rintro _ ⟨q, rfl⟩
+  · rintro _ ⟨q, rfl⟩
     exact IsGluingTower.chainLevelPoints_mem_brokenTrajectorySpace D ht hΦ
-      hb.c_mem_criticalPoints he (fun h ↦ hlt.ne' (by rw [h])) hb.lv_ne q
+      hb.c_mem_criticalPoints he (Flow.mem_brokenTrajectorySpace.1 hb.mem_brokenTrajectorySpace).1
+      hb.lv_ne q
   · -- Every broken trajectory near `u₀` is the record of a chain of the ends.
     filter_upwards [IsGluingTower.eventually_exists_chainLevelPoints_eq_of_isBrokenEndChainsChart
       he hes ha hb hisol he₀ hΓ hy₀ hS₀r hH₀ hS₀ hΦ hρ₀ hρ₀r hnd hSt hUn hv₀ hK0 hK]
