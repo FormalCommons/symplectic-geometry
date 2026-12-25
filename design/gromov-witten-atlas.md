@@ -749,7 +749,8 @@ the comparison of #19138 and Tau Ceti's
   (hη : ∀ i e, ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞ fun v ↦
     (⟨u₀ ⟨i, v.proj⟩, η.toFun u₀ ⟨i, v.proj⟩ e v.snd⟩ : TangentBundle I M)) :
   LinearizationSplitting G d η u₀ 0 hu₀`, for `[I.Boundaryless]`.
-- `sobolevDomain E A p k d hkp`, for
+- In `Sobolev/NodeSubspace.lean`, which this file imports:
+  `sobolevDomain E A p k d hkp`, for
   `hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p`: the submodule of
   `(∀ i, SobolevSection (A i) volume p (k + 1)) × E` of the pairs whose
   sections agree at the nodes; `isClosed_sobolevDomain`.
