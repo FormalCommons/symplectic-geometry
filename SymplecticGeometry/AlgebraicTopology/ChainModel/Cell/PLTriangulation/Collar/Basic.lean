@@ -146,6 +146,8 @@ the cell along level `1`.
   that of `c (x, single 1)` carries `L₁` onto `N`.
 * `SymplecticGeometry.PLCell.BoundaryCollar.coe_prism_e_apply`: the homeomorphism of the moved
   prism, followed by the inclusion into `X`, is `c` after that of `r.prism`.
+* `SymplecticGeometry.PLCell.BoundaryCollar.image_prism_e_realizationPolyhedron_prismLevel`:
+  level `0` or `1` of the moved prism is that level of the collar.
 * `SymplecticGeometry.PLCell.BoundaryCollar.image_prism_e_realizationPolyhedron_prismLevel_zero`,
   `SymplecticGeometry.PLCell.BoundaryCollar.coe_ofVertexEquiv_prismLevelZeroOrderIso_apply`:
   level `0` of the moved prism is the boundary, triangulated by `T.triangulation`.
@@ -628,6 +630,21 @@ theorem prism_e_symm_apply (p : X.boundary × Convexity.StdSimplex ℝ (Fin 2)) 
   rw [prism_e, Homeomorph.symm_trans_apply]
   exact congrArg r.prism.e.symm (c.isClosedEmbedding.isEmbedding.toHomeomorph_symm_apply p)
 
+/-- **An end of the moved prism is that level of the collar.** At level `t = 0` or `t = 1`, the
+polyhedron of the subcomplex `r.prismLevel t` of the prism moved onto the image of the collar is,
+under its triangulation homeomorphism, the set of points `c (x, homeomorphI.symm t)`. -/
+theorem image_prism_e_realizationPolyhedron_prismLevel {t : unitInterval} (ht : t = 0 ∨ t = 1) :
+    (c.prism r).e '' realizationPolyhedron (c.prism r).K (r.prismLevel t) =
+      Subtype.val ⁻¹' range fun x => c (x, Convexity.StdSimplex.homeomorphI.symm t) := by
+  refine (r.prism.image_map_e_realizationPolyhedron (P := r.prismLevel t) _).trans ?_
+  rw [r.image_e_realizationPolyhedron_prismLevel ht]
+  ext z
+  obtain ⟨p, rfl⟩ := c.isClosedEmbedding.isEmbedding.toHomeomorph.surjective z
+  rw [(Homeomorph.injective _).mem_set_image, mem_ofPred_eq, mem_preimage,
+    Topology.IsEmbedding.toHomeomorph_apply_coe]
+  refine ⟨fun hp => ⟨p.1, by rw [← hp]⟩, fun ⟨x, hx⟩ => ?_⟩
+  exact (congrArg Prod.snd (c.injective hx)).symm
+
 /-- **Level `0` of the moved prism is the boundary.** The polyhedron of the subcomplex
 `r.prismLevel 0` of the prism moved onto the image of the collar is, under its triangulation
 homeomorphism, the set of points of `range c` that lie in the boundary of `X`: the points
@@ -635,17 +652,8 @@ homeomorphism, the set of points of `range c` that lie in the boundary of `X`: t
 theorem image_prism_e_realizationPolyhedron_prismLevel_zero :
     (c.prism r).e '' realizationPolyhedron (c.prism r).K (r.prismLevel 0) =
       Subtype.val ⁻¹' X.boundary := by
-  refine (r.prism.image_map_e_realizationPolyhedron (P := r.prismLevel 0) _).trans ?_
-  rw [r.image_e_realizationPolyhedron_prismLevel_zero]
-  ext z
-  obtain ⟨p, rfl⟩ := c.isClosedEmbedding.isEmbedding.toHomeomorph.surjective z
-  rw [(Homeomorph.injective _).mem_set_image, mem_ofPred_eq, mem_preimage,
-    Topology.IsEmbedding.toHomeomorph_apply_coe]
-  refine ⟨fun hp => ?_, fun hp => ?_⟩
-  · rw [← Prod.mk.eta (p := p), show p.2 = _ from hp, c.apply_single_zero]
-    exact p.1.property
-  · exact (congrArg Prod.snd (c.injective ((c.apply_single_zero ⟨_, hp⟩).trans rfl :
-      c (⟨c p, hp⟩, Convexity.StdSimplex.single 0) = c p))).symm
+  simpa [c.apply_single_zero] using
+    c.image_prism_e_realizationPolyhedron_prismLevel r (t := 0) (Or.inl rfl)
 
 /-- **Level `1` of the moved prism is level `1` of the collar.** The polyhedron of the subcomplex
 `r.prismLevel 1` of the prism moved onto the image of the collar is, under its triangulation
@@ -653,14 +661,7 @@ homeomorphism, the set of points `c (x, single 1)`. -/
 theorem image_prism_e_realizationPolyhedron_prismLevel_one :
     (c.prism r).e '' realizationPolyhedron (c.prism r).K (r.prismLevel 1) =
       Subtype.val ⁻¹' range fun x => c (x, Convexity.StdSimplex.single 1) := by
-  refine (r.prism.image_map_e_realizationPolyhedron (P := r.prismLevel 1) _).trans ?_
-  rw [r.image_e_realizationPolyhedron_prismLevel_one]
-  ext z
-  obtain ⟨p, rfl⟩ := c.isClosedEmbedding.isEmbedding.toHomeomorph.surjective z
-  rw [(Homeomorph.injective _).mem_set_image, mem_ofPred_eq, mem_preimage,
-    Topology.IsEmbedding.toHomeomorph_apply_coe]
-  refine ⟨fun hp => ⟨p.1, by rw [← hp]⟩, fun ⟨x, hx⟩ => ?_⟩
-  exact (congrArg Prod.snd (c.injective hx)).symm
+  simpa using c.image_prism_e_realizationPolyhedron_prismLevel r (t := 1) (Or.inr rfl)
 
 /-- **Level `0` of the moved prism is `T`.** The piecewise-linear homeomorphism given by the
 order isomorphism `prismLevelZeroOrderIso`, from the restriction of the prism moved onto the
