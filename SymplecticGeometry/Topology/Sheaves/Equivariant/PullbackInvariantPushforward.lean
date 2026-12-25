@@ -48,9 +48,8 @@ is an isomorphism, and `F` is the pullback of its sheaf of invariant sections.
   pushforward is `invariantPushforwardι`.
 * `stalkFunctor_map_fromPullbackInvariantPushforward_stalkPullbackIso_hom_germ`: its description
   on germs.
-* `pullback_map_invariantPushforwardMap_comp_fromPullbackInvariantPushforward` and
-  `toInvariantPushforwardPullback_comp_invariantPushforwardMap`: it and the unit
-  `toInvariantPushforwardPullback` are natural; and a triangle identity,
+* `pullback_map_invariantPushforwardMap_comp_fromPullbackInvariantPushforward`: it is natural;
+  and a triangle identity with the unit `toInvariantPushforwardPullback`,
   `pullback_map_toInvariantPushforwardPullback_comp_fromPullbackInvariantPushforward`.
 * `SymplecticGeometry.EquivariantStructure.isHom_fromPullbackInvariantPushforward`: it is an
   equivariant morphism (`EquivariantStructure.IsHom`).
@@ -284,27 +283,10 @@ theorem pullbackInvariantPushforwardIso_hom [Finite K] [T2Space Y] (hopen : IsOp
     (e.pullbackInvariantPushforwardIso p hp hopen horb hstab).hom =
       e.fromPullbackInvariantPushforward p hp := (rfl)
 
-/-- The unit `F' ⟶ p_* p^* F'`, as the morphism `toInvariantPushforwardPullback` into the
-invariant sections, is natural in the sheaf `F'` on `Y'`: for `ψ : F' ⟶ G'`, it intertwines `ψ`
-with the morphism of invariant sections that the pullback `p^* ψ` induces, which is equivariant
-for the structures `pullbackTrivial`. -/
-@[reassoc]
-theorem toInvariantPushforwardPullback_comp_invariantPushforwardMap
-    {F' G' : Y'.Sheaf (ModuleCat.{u} k)} (ψ : F' ⟶ G') :
-    toInvariantPushforwardPullback F' p hp ≫
-        invariantPushforwardMap p hp ((Sheaf.pullback _ p).map ψ)
-          ((isHom_trivial _ ψ).pullback _ _) =
-      ψ ≫ toInvariantPushforwardPullback G' p hp := by
-  rw [← cancel_mono ((pullbackTrivial G' p hp).invariantPushforwardι p hp), Category.assoc,
-    invariantPushforwardMap_comp_invariantPushforwardι,
-    toInvariantPushforwardPullback_comp_invariantPushforwardι_assoc, Category.assoc,
-    toInvariantPushforwardPullback_comp_invariantPushforwardι]
-  exact ((Sheaf.pullbackPushforwardAdjunction _ p).unit.naturality ψ).symm
-
 /-- A triangle identity: for a sheaf `F'` on `Y'`, the pullback along `p` of the unit
 `toInvariantPushforwardPullback`, followed by `fromPullbackInvariantPushforward` for the structure
 `pullbackTrivial` on `p^* F'`, is the identity of `p^* F'`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem pullback_map_toInvariantPushforwardPullback_comp_fromPullbackInvariantPushforward
     (F' : Y'.Sheaf (ModuleCat.{u} k)) :
     (Sheaf.pullback _ p).map (toInvariantPushforwardPullback F' p hp) ≫

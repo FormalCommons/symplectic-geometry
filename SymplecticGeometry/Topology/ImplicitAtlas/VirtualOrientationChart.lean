@@ -71,7 +71,8 @@ of `Γ_I`-invariant sections of `p_* p^* ι_I^* F`
 with those of `p_* 𝓕_I`, that is with `𝓛_I`. For a locally orientable atlas, its pullback along
 `p` gives back `φ`, by the triangle identities of `toInvariantPushforwardPullback` and
 `fromPullbackInvariantPushforward` (in `Topology/Sheaves/Equivariant/PullbackInvariantPushforward`);
-and the descent of the pullback of an isomorphism `ι_I^* F ≅ 𝓛_I` is that isomorphism, so that
+and it is the only isomorphism `ι_I^* F ≅ 𝓛_I` that does so, since pullback along the onto map
+`p` is faithful, as the stalks show (`TopCat.Sheaf.hom_ext_of_stalkFunctor_map`), so that
 `virtualOrientationSheafChartIso` descends to `virtualOrientationSheafFootprintPullbackIso`.
 
 ## Main definitions and results
@@ -622,37 +623,19 @@ theorem footprintPullbackIsoOfChartIso_eq_iff (h : 𝒜.IsLocallyOrientable)
   refine ⟨?_, fun hψ ↦ ?_⟩
   · rintro rfl
     exact 𝒜.pullbackCompIsoOfEq_symm_app_trans_footprintPullbackIsoOfChartIso k h φ hφ
-  subst hψ
-  refine Iso.ext ?_
-  simp only [footprintPullbackIsoOfChartIso_def, chartOrientationSheafPullbackIso_hom,
-    Iso.trans_hom, Iso.app_hom, Iso.symm_hom, Iso.hom_inv_id_app_assoc,
-    Functor.mapIso_hom, eqToIso.hom, EquivariantStructure.invariantPushforwardMapIso_hom,
-    EquivariantStructure.invariantPushforwardPullbackIso_hom]
-  have hC := 𝒜.isHom_chartOrientationSheafPullbackIso_hom k h I
-  rw [chartOrientationSheafPullbackIso_hom] at hC
-  rw [EquivariantStructure.invariantPushforwardMap_comp _ _
-      ((EquivariantStructure.isHom_trivial _ ψ.hom).pullback _ _) hC, Category.assoc,
-    EquivariantStructure.toInvariantPushforwardPullback_comp_invariantPushforwardMap_assoc]
-  conv_rhs => rw [← Category.comp_id ψ.hom]
-  congr 1
-  -- `chartOrientationSheaf 𝒜 k I` is the sheaf of invariant sections only through
-  -- `chartOrientationSheaf_def`, so generalize it to substitute the equation
-  revert hC
-  generalize 𝒜.chartOrientationSheaf_def k I = e
-  revert e
-  generalize 𝒜.chartOrientationSheaf k I = L
-  rintro rfl hC
-  -- `@`: the instance `mono_invariantPushforwardι` is not found for this structure
-  rw [← @cancel_mono _ _ _ _ _
-    ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardι _
-      (𝒜.regZeroSetFootprint_restrictAction I))
-    (EquivariantStructure.mono_invariantPushforwardι _ _ _)]
-  simp only [Category.assoc, eqToHom_refl, Category.id_comp]
-  rw [EquivariantStructure.invariantPushforwardMap_comp_invariantPushforwardι,
-    EquivariantStructure.toInvariantPushforwardPullback_comp_invariantPushforwardι_assoc,
-    Functor.map_comp, CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id,
-    Category.id_comp,
-    EquivariantStructure.unit_app_comp_pushforward_map_fromPullbackInvariantPushforward]
+  -- pullback along the footprint map, which is onto, is faithful: compare the stalks
+  have hp : (Sheaf.pullback _ (ofHom (𝒜.regZeroSetFootprint I))).map
+      (𝒜.footprintPullbackIsoOfChartIso k φ hφ).hom =
+        (Sheaf.pullback _ (ofHom (𝒜.regZeroSetFootprint I))).map ψ.hom := by
+    simpa using congrArg Iso.hom
+      ((𝒜.pullbackCompIsoOfEq_symm_app_trans_footprintPullbackIsoOfChartIso k h φ hφ).trans
+        hψ.symm)
+  refine Iso.ext (Sheaf.hom_ext_of_stalkFunctor_map fun x ↦ ?_)
+  obtain ⟨y, rfl⟩ := 𝒜.surjective_regZeroSetFootprint I x
+  rw [← cancel_mono (Sheaf.stalkPullbackIso _ (ofHom (𝒜.regZeroSetFootprint I)) _ y).hom]
+  exact (Sheaf.stalkPullbackIso_hom_naturality (ofHom (𝒜.regZeroSetFootprint I)) _ y).trans
+    ((congrArg (fun f ↦ _ ≫ (Presheaf.stalkFunctor _ y).map f.hom) hp).trans
+      (Sheaf.stalkPullbackIso_hom_naturality (ofHom (𝒜.regZeroSetFootprint I)) _ y).symm)
 
 /-- **The descended chart isomorphism of the virtual orientation sheaf.** For a locally orientable
 atlas, `footprintPullbackIsoOfChartIso` of `virtualOrientationSheafChartIso` is
