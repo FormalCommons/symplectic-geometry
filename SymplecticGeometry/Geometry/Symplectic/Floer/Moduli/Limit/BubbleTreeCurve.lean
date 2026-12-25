@@ -141,9 +141,14 @@ theorem ext {T T' : BubbleLevelTree w₀} (hι : T.ι = T'.ι) (hroot : T.root �
 theorem parent_root : T.parent T.root = none :=
   (T.parent_eq_none_iff _).2 rfl
 
+/-- Every level other than `root` has a parent, in the form `Option.isSome` that `Option.get`
+asks for. -/
+theorem isSome_parent {i : T.ι} (h : i ≠ T.root) : (T.parent i).isSome :=
+  Option.isSome_iff_ne_none.2 (mt (T.parent_eq_none_iff i).1 h)
+
 /-- Every level other than `root` has a parent. -/
 theorem exists_parent_eq_some {i : T.ι} (h : i ≠ T.root) : ∃ j, T.parent i = some j :=
-  Option.ne_none_iff_exists'.1 (mt (T.parent_eq_none_iff i).1 h)
+  Option.isSome_iff_exists.1 (T.isSome_parent h)
 
 /-- No level is its own parent. -/
 @[simp]
@@ -169,8 +174,7 @@ root: it glues the point `w i`, read in `ℂ` through `Complex.equivRealProdCLM`
 the parent of `i` (its first point) to the point `∞` of the sphere of `i` (its second point).
 The flag points are distinct since distinct children of a level have distinct points `w`. -/
 def nodeData : FlagPairData T.ι {i // i ≠ T.root} (fun _ ↦ OnePoint ℂ) where
-  fst f := (T.parent f.val).get
-    (Option.isSome_iff_ne_none.2 (mt (T.parent_eq_none_iff f.val).1 f.property))
+  fst f := (T.parent f.val).get (T.isSome_parent f.property)
   snd f := f.val
   fstPt f := (equivRealProdCLM.symm (T.w f.val) : ℂ)
   sndPt _ := ∞
@@ -178,10 +182,8 @@ def nodeData : FlagPairData T.ι {i // i ≠ T.root} (fun _ ↦ OnePoint ℂ) wh
     rintro ⟨f, _ | _⟩ ⟨g, _ | _⟩ h <;>
       simp only [flagPointOf_false, flagPointOf_true, Sigma.mk.injEq, heq_eq_eq] at h
     · obtain ⟨hfg, hwfg⟩ := h
-      have hf := (Option.some_get
-        (Option.isSome_iff_ne_none.2 (mt (T.parent_eq_none_iff _).1 f.property))).symm
-      have hg := (Option.some_get
-        (Option.isSome_iff_ne_none.2 (mt (T.parent_eq_none_iff _).1 g.property))).symm
+      have hf := (Option.some_get (T.isSome_parent f.property)).symm
+      have hg := (Option.some_get (T.isSome_parent g.property)).symm
       rw [← hfg] at hg
       rw [Subtype.ext
         (T.injOn_w _ hf hg (equivRealProdCLM.symm.injective (OnePoint.coe_injective hwfg)))]
