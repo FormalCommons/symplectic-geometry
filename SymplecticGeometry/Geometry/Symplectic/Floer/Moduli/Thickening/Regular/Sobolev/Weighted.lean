@@ -38,7 +38,9 @@ that of `Φ.limitLoopAtTop - δ i`. This file fixes which rates `δ` are allowed
 * `CylinderFrame.coe_shiftedLimitLoopAtBot`, `CylinderFrame.coe_shiftedLimitLoopAtTop`: the
   shifted loops in the form of the hypotheses of `Sobolev/Decay.lean`.
 * `CylinderFrame.im_inner_shiftedLimitLoopAtBot_add_eq_zero` and its version at `+∞`: the shifted
-  loops stay infinitesimally symplectic.
+  loops stay infinitesimally symplectic, by
+  `ContinuousLinearMap.im_inner_add_smul_I_smul_id_add_eq_zero`: adding a real multiple of
+  `Complex.I • ContinuousLinearMap.id ℝ F` keeps a map infinitesimally symplectic.
 * `ThickenedTrajectory.exists_isAdmissibleWeight`: every small enough `δ > 0` is the rate of an
   admissible weight. The return maps of the shifted loops depend continuously on the shift and are
   nondegenerate at shift `0` (Tau Ceti's
@@ -49,8 +51,6 @@ that of `Φ.limitLoopAtTop - δ i`. This file fixes which rates `δ` are allowed
 
 ## References
 
-* [D. Salamon, *Lectures on Floer homology*][Salamon1999], Lecture 2 (weighted spaces at
-  degenerate ends, shifting the asymptotic operator).
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], §10 and Appendix C.
 -/
@@ -246,8 +246,8 @@ theorem exists_norm_inverse_comp_cylinderFiniteTerm_le_exp (Φ : ∀ i, x.Cylind
   exact ⟨C', fun i z ↦ (hC i z).trans
     (mul_le_mul_of_nonneg_right (hC' i) (Real.exp_pos _).le)⟩
 
-/-- **Small rates are admissible.** There is `δ₀ > 0` such that every `δ ∈ (0, δ₀)` is the rate of
-an admissible weight `κ`, namely `κ = δ * smoothedAbs 1`. -/
+/-- **Small rates are admissible.** For frames `Φ i` along the cylinders, there is `δ₀ > 0` such
+that every `δ ∈ (0, δ₀)` is the rate of an admissible weight `κ`. -/
 theorem exists_isAdmissibleWeight (Φ : ∀ i, x.CylinderFrame i F) :
     ∃ δ₀ > 0, ∀ δ ∈ Ioo 0 δ₀, ∃ κ : ℝ → ℝ, IsAdmissibleWeight w Φ κ δ := by
   have hev : ∀ᶠ δ' in 𝓝 (0 : ℝ), ∀ i,
