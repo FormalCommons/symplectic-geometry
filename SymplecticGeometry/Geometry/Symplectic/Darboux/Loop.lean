@@ -30,7 +30,8 @@ The proof starts from the periodic family of charts `κ⁰` with the right `1`-j
 (`SymplecticGeometry.exists_loopChart`). The forms `σ_t = (κ⁰ t)^* θ` on the ball of that family
 are closed (`TauCeti.SmoothForm.IsClosed.extDeriv_mpullback_eq_zero`), equal `ω₀` at `0`, and are
 jointly smooth in `(t, y)`, being the restrictions to `F` of the pullback of `θ` along `κ⁰` on
-`ℝ × F` (`TauCeti.SmoothForm.contDiffOn_mpullback_prodMk`). Moser's argument for such a periodic family
+`ℝ × F` (`TauCeti.SmoothForm.contDiffOn_mpullback_prodMk`). Moser's argument for such a
+periodic family
 (`exists_periodic_diffeomorph_compContinuousLinearMap_fderiv_eq_of_extDeriv_eq_zero`)
 gives diffeomorphisms `χ_t` of `F`, periodic in `t`, fixing `0` with derivative the identity there,
 with `χ_t^* σ_t = ω₀` on a common ball, and `κ t = κ⁰ t ∘ χ_t`.
@@ -62,11 +63,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- **A periodic family of Darboux charts along a loop.** Let `θ` be a closed two-form on a
 σ-compact Hausdorff boundaryless smooth manifold `M`, `F` a real vector space of finite
 dimension with a symplectic form `ω₀`, `γ : ℝ → M` of period `1`, and `Φ t : F →L[ℝ] E` of
-period `1` and bijective, with each `t ↦ Φ t v`, read in `T_{γ t} M`, smooth in the tangent bundle, and with
-`θ (Φ t v, Φ t w) = ω₀ (v, w)` at `γ t`. Then there are `ρ > 0` and `κ : ℝ × F → M`, smooth on
-`univ ×ˢ ball 0 ρ`, with `κ (t + 1, y) = κ (t, y)`, `κ (t, 0) = γ t` and the derivative of
-`κ (t, ·)` at `0` equal to `Φ t`, such that each `κ (t, ·)` is injective on `ball 0 ρ`, has an
-open image, and is a symplectic map there from the constant form `ω₀` to `θ`. -/
+period `1` and bijective, with each `t ↦ Φ t v`, read in `T_{γ t} M`, smooth in the tangent
+bundle, and with `θ (Φ t v, Φ t w) = ω₀ (v, w)` at `γ t`. Then there are `ρ > 0` and
+`κ : ℝ × F → M`, smooth on `univ ×ˢ ball 0 ρ`, with `κ (t + 1, y) = κ (t, y)`, `κ (t, 0) = γ t`
+and the derivative of `κ (t, ·)` at `0` equal to `Φ t`, such that each `κ (t, ·)` is injective on
+`ball 0 ρ`, has an open image, and is a symplectic map there from the constant form `ω₀` to
+`θ`. -/
 theorem exists_periodic_isSymplecticMapOn_mfderiv_eq {θ : SmoothTwoForm I M} (hθ : θ.IsClosed)
     (ω₀ : SymplecticForm F) {γ : ℝ → M} {Φ : ℝ → F →L[ℝ] E}
     (hγ : Periodic γ 1) (hΦ : Periodic Φ 1)
