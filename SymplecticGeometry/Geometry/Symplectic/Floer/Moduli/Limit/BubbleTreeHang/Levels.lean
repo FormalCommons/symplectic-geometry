@@ -87,8 +87,9 @@ private theorem exists_injective_comp_of_equiv {R₁ R : BubbleLevelTree w₀}
   · rw [hpar, k2 _ ⟨x'.val, hr ▸ x'.property⟩ hx, Option.map_some]
   · rw [hw, k3]
   · rw [hU, k4]
-  · exact (k5 _).trans <| R₁.natCard_parent_eq_some_le_of_injective (fun r ↦ ι r.val)
-      (fun _ _ h ↦ Subtype.ext (ι.injective h)) fun r ↦ by rw [hpar, r.property, Option.map_some]
+  · exact (k5 _).trans <| Nat.card_le_card_of_injective _ <| Subtype.coind_injective
+      (f := fun r : {r // R₁.parent r = some (ιP _)} ↦ ι r.val)
+      (fun r ↦ by rw [hpar, r.property, Option.map_some]) fun _ _ h ↦ Subtype.ext (ι.injective h)
   · obtain ⟨b, rfl⟩ := σ.surjective b
     simp only [Embedding.trans_apply, Equiv.coe_toEmbedding, Equiv.symm_apply_apply] at hx ⊢
     obtain ⟨e1, e2⟩ := k6 b ⟨x.val, hr ▸ x.property⟩ hx
