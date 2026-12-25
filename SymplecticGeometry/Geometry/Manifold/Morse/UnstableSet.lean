@@ -445,8 +445,8 @@ theorem exists_globalFlow_eq_of_mem_unstableSet (hXφ : ∀ y ∈ φ.toChart.sou
   have hA : A ≠ 0 := by
     rintro hA0
     have ha0 : a = 0 := by simpa [A] using hA0
-    rw [haT, ha0, map_zero, φ.toChart_symm_zero, φ.globalFlow_self hX hXc hXφ] at hx'
-    exact hxp hx'
+    exact hxp <| Flow.eq_of_fixed_of_mem_orbit (φ.globalFlow_self hX hXc hXφ)
+      ((Flow.mem_orbit_iff _).2 ⟨T, by rw [haT, ha0, map_zero, φ.toChart_symm_zero]⟩)
   set n := ‖A‖
   have hn : 0 < n := norm_pos_iff.2 hA
   set c := (ρ / n) • A
