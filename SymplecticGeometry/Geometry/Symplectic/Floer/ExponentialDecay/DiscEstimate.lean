@@ -32,8 +32,8 @@ estimate asks `F` to be an inner product space.
 
 * `SymplecticGeometry.Floer.exists_norm_coefficients_le_ball_of_floer`: for every `δ > 0` and
   every radius `R` there are `s₁`, `M` and `B` such that, on `ball c R` with `s₁ ≤ c.re`, `A`
-  is within `δ` of `i`, `‖DA‖ ≤ M`, `A` and `f` are of class `C²`, and `‖w‖`, `‖f‖` and `‖Df‖`
-  are at most `B e^{-κ c.re}`.
+  is within `δ` of `i`, `‖DA‖ ≤ M`, `A` and `f` are of class `C²`, and `‖w‖`, `‖Dw‖`, `‖f‖` and
+  `‖Df‖` are at most `B e^{-κ c.re}`.
 * `SymplecticGeometry.Floer.exists_eLpNorm_fderiv_fderiv_apply_le_exp_of_floer`: for every
   radius `ρ` there are `s₁` and `C'` with
   `‖D(∂ₑw)‖_{L⁴(closedBall c ρ)} ≤ C' e^{-κ c.re}` whenever `s₁ ≤ c.re` and `‖e‖ ≤ 1`.
@@ -78,8 +78,8 @@ on `univ ×ˢ ball 0 r` and `1`-periodic in `t`, with `J' t 0 = i`, and let `v` 
 `A z = J'(z.im, v (z.re, z.im))` and `f z = A z (X'(z.im, v (z.re, z.im)))`. Then for every
 `δ > 0` and every radius `R` there are `s₁`, `M` and `B` such that for every `c` with
 `s₁ ≤ c.re`, on `ball c R`: `w` is smooth, `A` and `f` are of class `C²`, `w` solves
-`∂ₛw + A z ∂ₜw = f z`, `A z` is within `δ` of `i`, `‖DA‖ ≤ M`, and `‖w‖`, `‖f‖` and `‖Df‖` are
-at most `B e^{-κ c.re}`. -/
+`∂ₛw + A z ∂ₜw = f z`, `A z` is within `δ` of `i`, `‖DA‖ ≤ M`, and `‖w‖`, `‖Dw‖`, `‖f‖` and
+`‖Df‖` are at most `B e^{-κ c.re}`. -/
 theorem exists_norm_coefficients_le_ball_of_floer {r κ C : ℝ} (hr : 0 < r) (hκ : 0 < κ)
     (hJ : ContDiffOn ℝ 2
       (fun p : ℝ × F ↦ LinearMap.toContinuousLinearMap (J' p.1 p.2).toLinearMap)
@@ -108,6 +108,8 @@ theorem exists_norm_coefficients_le_ball_of_floer {r κ C : ℝ} (hr : 0 < r) (h
       (∀ z ∈ ball c R, ‖fderiv ℝ (fun z : ℂ ↦
         LinearMap.toContinuousLinearMap (J' z.im (v (z.re, z.im))).toLinearMap) z‖ ≤ M) ∧
       (∀ z ∈ ball c R, ‖(v ∘ equivRealProdCLM) z‖ ≤ (B : ℝ) * Real.exp (-(κ * c.re))) ∧
+      (∀ z ∈ ball c R,
+        ‖fderiv ℝ (v ∘ equivRealProdCLM) z‖ ≤ (B : ℝ) * Real.exp (-(κ * c.re))) ∧
       (∀ z ∈ ball c R,
         ‖J' z.im (v (z.re, z.im)) (X' (z.im, v (z.re, z.im)))‖ ≤ (B : ℝ) * Real.exp (-(κ * c.re))) ∧
       (∀ z ∈ ball c R, ‖fderiv ℝ (fun z : ℂ ↦
@@ -200,7 +202,7 @@ theorem exists_norm_coefficients_le_ball_of_floer {r κ C : ℝ} (hr : 0 < r) (h
   have hcoef : ∀ z ∈ ball c R, _ := fun z hz ↦
     hC₁ z ((le_max_left _ _).trans (le_of_lt (hballW hz)))
   refine ⟨by rw [← hw_eq]; exact hwW.mono hballW, hAW.mono hballW, hfW.mono hballW,
-    fun z hz ↦ fderiv_one_add_eq_of_floer (heq _ _ (hWa z (hballW hz))), ?_, ?_, ?_, ?_, ?_⟩
+    fun z hz ↦ fderiv_one_add_eq_of_floer (heq _ _ (hWa z (hballW hz))), ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro z hz w'
     have hz' := hballW hz
     refine ((hcoef z hz).1 w').trans ?_
@@ -223,6 +225,10 @@ theorem exists_norm_coefficients_le_ball_of_floer {r κ C : ℝ} (hr : 0 < r) (h
           exact le_of_lt hz'
   · intro z hz
     simpa using ((hWv z (hballW hz)).trans (hCP z hz)).trans hPB
+  · intro z hz
+    refine ((hdw z (hballW hz)).trans (mul_le_mul_of_nonneg_left (hCP z hz) hL)).trans ?_
+    calc L * P ≤ (1 + C₀) * (1 + L) * P := mul_le_mul_of_nonneg_right (by nlinarith) hP0
+      _ = B := rfl
   · intro z hz
     refine ((hcoef z hz).2.2.1.trans ?_).trans hC₀P
     exact mul_le_mul (le_max_left _ _) ((hWv z (hballW hz)).trans (hCP z hz)) (norm_nonneg _)
@@ -279,7 +285,7 @@ theorem exists_eLpNorm_fderiv_fderiv_apply_le_exp_of_floer {r κ C : ℝ} (ρ : 
   -- The translates by `c` of the discs about `0` are the discs about `c`.
   have hball : (· - c) ⁻¹' ball (0 : ℂ) R = ball c R := by ext; simp [dist_eq]
   have hcball : (· - c) ⁻¹' closedBall (0 : ℂ) ρ = closedBall c ρ := by ext; simp [dist_eq]
-  obtain ⟨hw, hA, hf, hfl, hAI, hdA, hwB, hfB, hdfB⟩ := hB c hc
+  obtain ⟨hw, hA, hf, hfl, hAI, hdA, hwB, -, hfB, hdfB⟩ := hB c hc
   have hmain := hK c (v ∘ equivRealProdCLM) _ _ (by rwa [hball])
     (by rw [hball]; exact hA.differentiableOn (by norm_num)) (by rwa [hball]) (by rwa [hball])
     (by rwa [hball]) e he

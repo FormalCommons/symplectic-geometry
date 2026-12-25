@@ -34,6 +34,10 @@ compares the derivatives of `f` with those of its partial derivatives.
   order `n` of `∂₁f` and `∂_I f`. The pointwise bound comes from Tau Ceti's
   `ContDiff.iteratedFDeriv_fderiv_apply` and
   `ContinuousLinearMap.norm_apply_le_norm_one_add_norm_I`.
+* `ContDiffAt.norm_fderiv_fderiv_le_add_fderiv_apply_one_I`: the same pointwise bound for the
+  second derivative of a map that is only `C²` at the point, from Tau Ceti's
+  `ContDiffAt.hasFDerivAt_fderiv_apply` and
+  `ContinuousLinearMap.norm_apply_le_norm_one_add_norm_I`.
 -/
 
 public section
@@ -55,6 +59,17 @@ theorem ContDiffAt.fderiv_comp_fderiv_apply {E F G : Type*} [NormedAddCommGroup 
       (hf.hasFDerivAt_fderiv_apply le_rfl b).fderiv, flip_apply]
   rw [← hsymm, show (fun y ↦ L (fderiv ℝ f y)) = L ∘ fderiv ℝ f from rfl,
     (L.hasFDerivAt.comp x (hf.hasFDerivAt_fderiv le_rfl)).fderiv, comp_apply]
+
+/-- The second derivative at `z` of a map `f` on the plane that is `C²` at `z` has norm at most the
+sum of the norms of the derivatives at `z` of its partial derivatives `∂₁f` and `∂_I f`. -/
+theorem ContDiffAt.norm_fderiv_fderiv_le_add_fderiv_apply_one_I {G : Type*}
+    [NormedAddCommGroup G] [NormedSpace ℝ G] {f : ℂ → G} {z : ℂ} (hf : ContDiffAt ℝ 2 f z) :
+    ‖fderiv ℝ (fderiv ℝ f) z‖ ≤
+      ‖fderiv ℝ (fun z ↦ fderiv ℝ f z 1) z‖ + ‖fderiv ℝ (fun z ↦ fderiv ℝ f z I) z‖ := by
+  rw [(hf.hasFDerivAt_fderiv_apply le_rfl 1).fderiv, (hf.hasFDerivAt_fderiv_apply le_rfl I).fderiv,
+    ← opNorm_flip]
+  refine opNorm_le_bound _ (by positivity) fun e ↦ ?_
+  simpa using (fderiv ℝ (fderiv ℝ f) z).flip.norm_apply_le_norm_one_add_norm_I e
 
 namespace ContDiff
 

@@ -72,7 +72,9 @@ For the attachment of a level to `v`, the threshold is that of the library's
 same data. That theorem applies to a level of the identity rescaling (centres `0`, scales `1`),
 whose limit off `z` is `v`, and takes the root-neck bounds of
 `eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap`, which hold along every
-subsequence, as they are. It gives the limit of `v` at `z` from the neck estimates, with no
+subsequence, in the form for these data that
+`Floer.Trajectory.exists_isUniformFloerData_closedBall_forall_isBubbleLevel_cylinderMap` gives
+with the data themselves. It gives the limit of `v` at `z` from the neck estimates, with no
 removal of singularities. The points `y ≠ z` near `z` do not lie over `Z`
 (`(y.1, Int.fract y.2) ∉ Z`), by `SymplecticGeometry.eventually_nhdsNE_fract_snd_notMem`.
 
@@ -262,30 +264,21 @@ theorem exists_pos_forall_lt_forall_strictMono_tendsto_nhdsNE_of_isBubbleLevel_c
         m z ≤ a + η → Tendsto v (𝓝[≠] z) (𝓝 q') := by
   -- A parametrization of the simplex, parameters of the shifted cylinders in a compact set `C`,
   -- and data uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`.
-  obtain ⟨C, φ, r, S, _, _, _, hC, hrC, hr', hKt, hS, hF⟩ :=
-    exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall (x := x) he i c Z
+  obtain ⟨C, φ, r, S, _, _, _, hC, hrC, -, hS, hF, hbd⟩ :=
+    exists_isUniformFloerData_closedBall_forall_isBubbleLevel_cylinderMap he he_inj hZ hvper
+      hvint hm
   -- The threshold for the attachment of a level of the identity rescaling to its limit off `z`.
   obtain ⟨δ, hδ, hroot⟩ :=
     σ.isNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_zero_one
       (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
   refine ⟨δ, hδ, fun η hηδ χ hχ z hz ε' s' Z' v' q' m' a hlev hmη ↦ ?_⟩
-  -- The root-neck bounds hold along every subsequence.
-  obtain ⟨hout, hann, hin⟩ :=
-    eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap he.continuous he_inj hZ
-      hvper hvint hm hχ hz hlev
-  -- The Hamiltonians of the shifted cylinders are those of the data at the parameters `r_{χ k}`,
-  -- and the shifted cylinders are smooth solutions of the Floer equation for these data.
-  obtain ⟨hK, hu, hfl, -⟩ :=
-    cylinderKt_eq_and_eventually_contMDiffOn_isComplexLinearMap_integrableOn_cylinderMap φ
-      (fun k ↦ hr' (χ k)) 0 S
-  have hlev' := hlev
-  rw [← hK] at hlev'
+  -- The level for the data at the parameters `r_{χ k}`, the regularity and the Floer equation of
+  -- the shifted cylinders, and the root-neck bounds, along every subsequence.
+  obtain ⟨hlev', hu, hfl, hout, hann, hin⟩ := hbd hχ hz hlev
   -- The level is attached to the identity rescaling, of centres `0` and scales `1`, whose limit
   -- off `z` is `v`.
   refine hroot (p := fun k ↦ r (χ k)) hlev' le_rfl (.of_forall fun k ↦ hrC (χ k))
-    isOpen_ball ball_subset_closedBall (hS hz) hu hfl
-    (by simpa only [hKt] using hout) (by simpa only [hKt] using hann hmη hηδ)
-    (by simpa only [hKt] using hin) ?_
+    isOpen_ball ball_subset_closedBall (hS hz) hu hfl hout (hann hmη hηδ) hin ?_
   -- Near `z`, the points other than `z` do not lie over `Z`, and there the shifted cylinders
   -- converge to `v`.
   filter_upwards [eventually_nhdsNE_fract_snd_notMem Z z] with y hy
