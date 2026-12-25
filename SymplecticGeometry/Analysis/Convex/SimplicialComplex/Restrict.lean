@@ -56,8 +56,7 @@ Mathlib and Tau Ceti do not state.
   `Geometry.SimplicialComplex.exists_space_eq_union`, which does them inline.
 * `Geometry.SimplicialComplex.space_restrictConvexHull_of_isClosed`: for such `L` and `M`, a
   subcomplex `A ≤ M` and a closed set `Q` containing `|L| \ |M|` and `|A|` and meeting `|M|`
-  only in `|A|`, the simplices of `L` lying in `Q` triangulate `|L| ∩ Q`. Applied to the closure
-  of `|L| \ |M|`, this makes that closure the space of a subcomplex of `L`.
+  only in `|A|`, the simplices of `L` lying in `Q` triangulate `|L| ∩ Q`.
 
 ## References
 
@@ -192,8 +191,7 @@ theorem isSubdivision_restrictConvexHull_space {L M : SimplicialComplex ℝ E}
 simplex meets a closed simplex of `M` lie in that closed simplex, let `A ≤ M`, and let `Q` be a
 closed set that contains `|L| \ |M|` and `|A|` and meets `|M|` only in `|A|`. Then the simplices
 of `L` lying in `Q` triangulate `|L| ∩ Q`. -/
-theorem space_restrictConvexHull_of_isClosed [FiniteDimensional ℝ E]
-    {L M : SimplicialComplex ℝ E} {Q : Set E}
+theorem space_restrictConvexHull_of_isClosed {L M : SimplicialComplex ℝ E} {Q : Set E}
     (hLM : ∀ s ∈ L.faces, ∀ u ∈ M.faces,
       (intrinsicInterior ℝ (convexHull ℝ (s : Set E)) ∩ convexHull ℝ (u : Set E)).Nonempty →
         convexHull ℝ (s : Set E) ⊆ convexHull ℝ (u : Set E))
@@ -214,7 +212,8 @@ theorem space_restrictConvexHull_of_isClosed [FiniteDimensional ℝ E]
     have hsub : intrinsicInterior ℝ (convexHull ℝ (s : Set E)) ⊆ Q := fun z hz =>
       hLMQ ⟨convexHull_subset_space hs (intrinsicInterior_subset hz), fun hzM => hM ⟨z, hz, hzM⟩⟩
     have hcl := closure_minimal hsub hQ
-    rwa [(convex_convexHull ℝ _).closure_intrinsicInterior,
+    rwa [(convex_convexHull ℝ _).closure_intrinsicInterior_eq_closure_of_nonempty_intrinsicInterior
+      ⟨_, L.centroid_mem_intrinsicInterior_convexHull hs⟩,
       (s.finite_toSet.isClosed_convexHull ℝ).closure_eq] at hcl
 
 /-- **Subdividing a finite complex along a subcomplex of its space.** For finite complexes `K`
