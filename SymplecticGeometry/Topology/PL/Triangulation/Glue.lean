@@ -42,6 +42,14 @@ is `s` and `t` up to relabelling the vertices: the order isomorphisms `GlueData.
 `GlueData.rightVertexIso` induce piecewise-linear homeomorphisms
 (`OrderedTriangulation.PLHomeomorph.ofVertexEquiv`) that are the identity of `A` and of `B`.
 
+So a map `f : M → N` is piecewise linear from the glued triangulation to a triangulation `r` of
+`N` as soon as its restrictions to `A` and `B` are piecewise linear from `s` and `t`
+(`GlueData.isPLMap_of_isPLMap_comp_val`): by `OrderedTriangulation.isPLMap_of_restrict_of_restrict`
+it suffices to check this on the two pieces, where `f` is its restriction composed with the
+inverse of a relabelling. For `f = id`, the identity of `M` is piecewise linear from the glued
+triangulation to any triangulation of `M` in which both pieces sit piecewise linearly
+(`GlueData.isPLMap_id_of_isPLMap_val`).
+
 Fullness of `P` cannot be dropped: if `A` and `B` are two arcs meeting in their endpoints, each
 triangulated by one edge, and `P`, `Q` are the two endpoints, then both edges have the same two
 glued vertices and the glued complex is a single edge, not a circle.
@@ -70,6 +78,12 @@ glued vertices and the glued complex is a single edge, not a circle.
 * `SymplecticGeometry.OrderedTriangulation.GlueData.coe_restrictLeftPLHomeomorph`,
   `SymplecticGeometry.OrderedTriangulation.GlueData.coe_restrictRightPLHomeomorph`: the
   restrictions to the two pieces are `s` and `t` up to the relabelling of vertices.
+* `SymplecticGeometry.OrderedTriangulation.GlueData.isPLMap_of_isPLMap_comp_val`: a map out of
+  `M` is piecewise linear from the glued triangulation if its restrictions to `A` and `B` are
+  piecewise linear from `s` and `t`.
+* `SymplecticGeometry.OrderedTriangulation.GlueData.isPLMap_id_of_isPLMap_val`: the identity of
+  `M` is piecewise linear from the glued triangulation to any triangulation of `M` for which the
+  inclusions of `A` and `B` are piecewise linear from `s` and `t`.
 
 ## References
 
@@ -436,6 +450,42 @@ theorem coe_restrictRightPLHomeomorph : ⇑D.restrictRightPLHomeomorph = id := b
   exact (congrArg (Finsupp.mapDomain · _)
     (D.t.K.val_comp_equivVerticesMap (inr_injective D.φ.toEquiv))).trans
     (D.triangulation_e_symm_coe_right_val y).symm
+
+/-- The inverse of the relabelling `restrictLeftPLHomeomorph` is the identity of `A`. -/
+@[simp]
+theorem coe_restrictLeftPLHomeomorph_symm : ⇑D.restrictLeftPLHomeomorph.symm = id :=
+  funext fun x => (congrFun D.coe_restrictLeftPLHomeomorph _).symm.trans
+    (D.restrictLeftPLHomeomorph.apply_symm_apply x)
+
+/-- The inverse of the relabelling `restrictRightPLHomeomorph` is the identity of `B`. -/
+@[simp]
+theorem coe_restrictRightPLHomeomorph_symm : ⇑D.restrictRightPLHomeomorph.symm = id :=
+  funext fun y => (congrFun D.coe_restrictRightPLHomeomorph _).symm.trans
+    (D.restrictRightPLHomeomorph.apply_symm_apply y)
+
+/-! ### Comparison with other triangulations -/
+
+/-- **Maps out of the glued triangulation.** A map `f : M → N` is piecewise linear from the
+glued triangulation to an ordered triangulation `r` of `N` if its restrictions to `A` and to `B`
+are piecewise linear from `s` and from `t` to `r`. -/
+theorem isPLMap_of_isPLMap_comp_val {N : Type*} [TopologicalSpace N]
+    {r : OrderedTriangulation N} {f : M → N}
+    (hA : D.s.IsPLMap r (f ∘ Subtype.val)) (hB : D.t.IsPLMap r (f ∘ Subtype.val)) :
+    D.triangulation.IsPLMap r f := by
+  refine D.triangulation.isPLMap_of_restrict_of_restrict D.leftSubcomplex_le
+    D.rightSubcomplex_le D.eq_image_e_realizationPolyhedron_left
+    D.eq_image_e_realizationPolyhedron_right D.union_eq_univ ?_ ?_
+  · simpa using hA.comp D.restrictLeftPLHomeomorph.symm.isPLMap_coe
+  · simpa using hB.comp D.restrictRightPLHomeomorph.symm.isPLMap_coe
+
+/-- **The identity is piecewise linear from the glued triangulation.**
+If `r` is an ordered triangulation of `M` such that the inclusions of `A` and of `B` into `M`
+are piecewise linear from `s` and from `t` to `r`, then the identity of `M` is piecewise linear
+from the glued triangulation to `r`. -/
+theorem isPLMap_id_of_isPLMap_val {r : OrderedTriangulation M}
+    (hA : D.s.IsPLMap r Subtype.val) (hB : D.t.IsPLMap r Subtype.val) :
+    D.triangulation.IsPLMap r id :=
+  D.isPLMap_of_isPLMap_comp_val hA hB
 
 end GlueData
 
