@@ -12,7 +12,6 @@ public import SymplecticGeometry.Topology.PL.Triangulation.Restrict.Basic
 public import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Prism
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
 import SymplecticGeometry.Topology.Homeomorph.SetProd
-import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Finite
 import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
@@ -241,19 +240,15 @@ theorem prismVertex_le_iff_of_level_one {p q : r.prismComplex.Vertex} (hp₁ : p
 /-! ### The triangulation of `M × Δ¹` -/
 
 /-- The homeomorphism from the realization of the vertex scheme of the prism complex onto
-`M × Δ¹`: the realization onto the underlying space `|s| × [0, 1]`, followed by `s.e` read in
-the coordinates of `s` on the first factor, and by the inverse of
+`M × Δ¹`: the realization onto the underlying space `|s| × [0, 1]`, followed by
+`OrderedTriangulation.coordComplexHomeomorph` on the first factor, and by the inverse of
 `Convexity.StdSimplex.homeomorphI` on the second. -/
 def prismHomeomorph :
     Realization r.prismComplex.vertexScheme ≃ₜ M × StdSimplex ℝ (Fin 2) :=
-  haveI := Fintype.ofFinite s.ι
   haveI : Finite r.prismComplex.faces := r.finite_faces_prismComplex.to_subtype
   ((r.prismComplex.realizationHomeomorph (locallyFinite_of_finite _)).trans
-    ((Homeomorph.setCongr (r.space_prismComplex.trans (by rw [space_coordComplex]))).trans
-      (Homeomorph.Set.prod _ _))).trans
-    (Homeomorph.prodCongr
-      ((s.K.realizationHomeomorphRange s.K.toPreAbstractSimplicialComplex.finite_faces).symm.trans
-        s.e) StdSimplex.homeomorphI.symm)
+    ((Homeomorph.setCongr r.space_prismComplex).trans (Homeomorph.Set.prod _ _))).trans
+    (Homeomorph.prodCongr s.coordComplexHomeomorph StdSimplex.homeomorphI.symm)
 
 /-- In the coordinates of `s`, the first component of `prismHomeomorph` is the first coordinate
 of the point of `(s.ι → ℝ) × ℝ` that a point of the realization represents. -/
@@ -261,7 +256,7 @@ of the point of `(s.ι → ℝ) × ℝ` that a point of the realization represen
 theorem coord_prismHomeomorph_fst (y : Realization r.prismComplex.vertexScheme) :
     s.coord (r.prismHomeomorph y).1 =
       (r.prismComplex.realizationToAmbient y).1 := by
-  simp [coord_apply, prismHomeomorph]
+  simp [prismHomeomorph]
 
 /-- Read through `Convexity.StdSimplex.homeomorphI`, the second component of `prismHomeomorph` is
 the second coordinate of the point of `(s.ι → ℝ) × ℝ` that a point of the realization
@@ -297,18 +292,12 @@ theorem prism_e :
 
 /-- The first projection is piecewise linear from the prism to `s`: in barycentric coordinates
 it is the first coordinate of the represented point, a linear function. -/
-theorem isPLMap_prism_fst : r.prism.IsPLMap s Prod.fst := by
-  have := Fintype.ofFinite s.ι
-  have := Fintype.ofFinite r.prismComplex.Vertex
-  let F : (r.prismComplex.Vertex → ℝ) →L[ℝ] (s.ι → ℝ) :=
-    (ContinuousLinearMap.fst ℝ (s.ι → ℝ) ℝ).comp
-      (Fintype.linearCombination ℝ (Vertex.val : r.prismComplex.Vertex → _)).toContinuousLinearMap
-  refine isPLMap_iff.mpr ⟨F, TauCeti.isPLOn_continuousAffineMap F.toContinuousAffineMap _,
-    fun y => ?_⟩
-  rw [prism_e, Homeomorph.trans_apply, coord_prismHomeomorph_fst,
-    Vertex.realizationToAmbient_realizationHomeomorph,
-    Finsupp.linearCombination_apply, Finsupp.sum_fintype _ _ (by simp), Prod.fst_sum]
-  simp [F, Fintype.linearCombination_apply]
+theorem isPLMap_prism_fst : r.prism.IsPLMap s Prod.fst :=
+  -- `r.prism` is, by definition, the triangulation by `Vertex.vertexScheme r.prismComplex`
+  -- through `(Vertex.realizationHomeomorph r.prismComplex).trans r.prismHomeomorph`.
+  isPLMap_vertexScheme_of_coord_eq _ (LinearMap.fst ℝ (s.ι → ℝ) ℝ).toAffineMap fun y => by
+    rw [Homeomorph.trans_apply, coord_prismHomeomorph_fst, LinearMap.coe_toAffineMap,
+      LinearMap.fst_apply]
 
 /-- Read through `Convexity.StdSimplex.homeomorphI`, the second component of the point of
 `M × Δ¹` given by a point `y` of the realization of the prism is the mean of the levels of the
@@ -324,41 +313,19 @@ theorem coe_homeomorphI_prism_e_snd (y : Realization r.prism.K) :
 
 /-- The second projection is piecewise linear from the prism to `stdSimplex (Fin 2)`: in
 barycentric coordinates the weights of the second factor are `1 - t` and `t`, for `t` the second
-coordinate of the represented point, a linear function on the realization. -/
-theorem isPLMap_prism_snd : r.prism.IsPLMap (stdSimplex (Fin 2)) Prod.snd := by
-  have := Fintype.ofFinite r.prismComplex.Vertex
-  let F : (r.prismComplex.Vertex → ℝ) →L[ℝ] (Fin 2 → ℝ) :=
-    (Fintype.linearCombination ℝ fun v : r.prismComplex.Vertex =>
-      (![1 - v.val.2, v.val.2] : Fin 2 → ℝ)).toContinuousLinearMap
-  refine isPLMap_iff.mpr ⟨F, TauCeti.isPLOn_continuousAffineMap F.toContinuousAffineMap _,
-    fun y => ?_⟩
-  rw [coord_apply]
-  -- The realization of `r.prism.K` is that of `Vertex.vertexScheme r.prismComplex` by definition.
-  change F (y.val : r.prismComplex.Vertex → ℝ) =
-    ((((stdSimplex (Fin 2)).e.symm
-      (r.prismHomeomorph (Vertex.realizationHomeomorph r.prismComplex y)).2).val : Fin 2 →₀ ℝ) :
-        Fin 2 → ℝ)
-  set x := (r.prismHomeomorph (Vertex.realizationHomeomorph r.prismComplex y)).2
-  have h1 : x.weights 1 = ∑ v : r.prismComplex.Vertex, (y.val : _ → ℝ) v * v.val.2 := by
-    rw [← StdSimplex.homeomorphI_apply_coe]
-    have h := r.coe_homeomorphI_prism_e_snd y
-    rw [prism_e, Homeomorph.trans_apply] at h
-    exact h.trans (Finsupp.sum_of_support_subset _
-      (Finset.subset_univ (α := r.prismComplex.Vertex) _) _ (by simp))
-  have hsum : ∑ v : r.prismComplex.Vertex, (y.val : _ → ℝ) v = 1 := by
-    -- The vertex type of `r.prism` is `r.prismComplex.Vertex` by definition.
-    let : Fintype r.prism.ι := ‹Fintype r.prismComplex.Vertex›
-    exact Realization.sum_eq_one_of_support_subset _ y (Finset.subset_univ _)
-  have h0 : x.weights 0 = 1 - x.weights 1 := eq_sub_of_add_eq x.total_fin_two
-  rw [coe_stdSimplex_e_symm_apply]
-  ext i
-  fin_cases i
-  · simp only [F, LinearMap.coe_toContinuousLinearMap', Fintype.linearCombination_apply,
-      Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Fin.zero_eta, Fin.isValue,
-      Matrix.cons_val_zero, h0, h1, mul_sub, mul_one, Finset.sum_sub_distrib, hsum]
-  · simp only [F, LinearMap.coe_toContinuousLinearMap', Fintype.linearCombination_apply,
-      Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Fin.mk_one, Fin.isValue,
-      Matrix.cons_val_one, Matrix.cons_val_fin_one, h1]
+coordinate of the represented point, an affine function of that point. -/
+theorem isPLMap_prism_snd : r.prism.IsPLMap (stdSimplex (Fin 2)) Prod.snd :=
+  -- `r.prism` is, by definition, the triangulation by `Vertex.vertexScheme r.prismComplex`
+  -- through `(Vertex.realizationHomeomorph r.prismComplex).trans r.prismHomeomorph`.
+  isPLMap_vertexScheme_of_coord_eq _ ((AffineMap.lineMap (![1, 0] : Fin 2 → ℝ) ![0, 1]).comp
+      (LinearMap.snd ℝ (s.ι → ℝ) ℝ).toAffineMap) fun y => by
+    rw [Homeomorph.trans_apply, AffineMap.comp_apply, LinearMap.coe_toAffineMap,
+      LinearMap.snd_apply, ← coe_homeomorphI_prismHomeomorph_snd, StdSimplex.homeomorphI_apply_coe,
+      coord_apply, coe_stdSimplex_e_symm_apply, AffineMap.lineMap_apply_module]
+    generalize (r.prismHomeomorph (Vertex.realizationHomeomorph r.prismComplex y)).2 = x
+    -- The vertex type of `stdSimplex (Fin 2)` is `Fin 2` by definition.
+    refine funext fun i : Fin 2 => ?_
+    fin_cases i <;> simp [eq_sub_of_add_eq x.total_fin_two]
 
 /-- **The prism is PL-equivalent to the product.** The identity of `M × Δ¹` is piecewise linear
 from the prism over a retriangulation `r` of `s` to the product triangulation
