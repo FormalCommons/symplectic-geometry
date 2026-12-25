@@ -9,8 +9,10 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic.IntervalCases
+import SymplecticGeometry.Topology.Compactness.Periodic
 import TauCeti.Analysis.Calculus.FDeriv.Remainder
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
+import TauCeti.Analysis.Calculus.PeriodicDeriv
 import TauCeti.Topology.Compactness.Normed
 
 /-!
@@ -68,6 +70,12 @@ of holonomic approximation in [EliashbergMishachev2002], Chapter 3.
 * `SymplecticGeometry.norm_iteratedFDeriv_sub_const_le_mul_pow`: bounds on `f z`, `Df(z)` and
   `D²f(z)` of the size of an error at scale `r` give, for each `i ≤ 2` and each constant `c`, a
   bound on `‖Dⁱ(f - c)(z)‖` of the form `A r ^ (2 - i)`.
+* `SymplecticGeometry.norm_sub_apply_zero_le_of_norm_fderiv_le`: for a map `g` on `ℝ × E`, a
+  bound `M` on `‖Dg‖` along `{t} × closedBall 0 r'` gives `‖g (t, x) - g (t, 0)‖ ≤ M ‖x‖` there.
+* `SymplecticGeometry.exists_norm_fderiv_le_and_norm_sub_apply_zero_le`: for `g` of class `C¹`
+  on `univ ×ˢ ball 0 r` and periodic in its first variable, one constant gives both bounds on
+  `univ ×ˢ closedBall 0 r'`, `r' < r`. The periodicity of `Dg` is Tau Ceti's
+  `TauCeti.fderiv_add_fst_of_apply_add_eq_add`.
 
 ## References
 
@@ -379,6 +387,48 @@ theorem norm_iteratedFDeriv_sub_const_le_mul_pow {f : E → F} {z : E} {r C κ :
     have : 0 ≤ ‖c‖ / r ^ 2 := by positivity
     simp only [Nat.sub_self, pow_zero, mul_one]
     nlinarith [mul_nonneg hC this, div_nonneg hκ hr.le]
+
+open Metric Set in
+/-- If `g` is differentiable with `‖Dg‖ ≤ M` at the points `(t, y)`, `y ∈ closedBall 0 r'`,
+then `‖g (t, x) - g (t, 0)‖ ≤ M ‖x‖` for `x ∈ closedBall 0 r'`. -/
+theorem norm_sub_apply_zero_le_of_norm_fderiv_le {g : ℝ × E → F} {t r' M : ℝ}
+    (hg : ∀ y ∈ closedBall (0 : E) r', DifferentiableAt ℝ g (t, y))
+    (hM : ∀ y ∈ closedBall (0 : E) r', ‖fderiv ℝ g (t, y)‖ ≤ M) {x : E}
+    (hx : x ∈ closedBall (0 : E) r') : ‖g (t, x) - g (t, 0)‖ ≤ M * ‖x‖ := by
+  have h0 : (0 : E) ∈ closedBall (0 : E) r' :=
+    mem_closedBall_self (dist_nonneg.trans (mem_closedBall.1 hx))
+  have hd : ∀ y ∈ closedBall (0 : E) r', HasFDerivAt (fun y ↦ g (t, y))
+      (fderiv ℝ g (t, y) ∘L ContinuousLinearMap.inr ℝ ℝ E) y := fun y hy ↦
+    (hg y hy).hasFDerivAt.comp y (hasFDerivAt_prodMk_right t y)
+  have := (convex_closedBall (0 : E) r').norm_image_sub_le_of_norm_hasFDerivWithin_le (C := M)
+    (fun y hy ↦ (hd y hy).hasFDerivWithinAt) (fun y hy ↦ ?_) h0 hx
+  · simpa using this
+  · refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
+    calc ‖fderiv ℝ g (t, y)‖ * ‖ContinuousLinearMap.inr ℝ ℝ E‖
+        ≤ ‖fderiv ℝ g (t, y)‖ * 1 :=
+          mul_le_mul_of_nonneg_left (ContinuousLinearMap.norm_inr_le_one ℝ ℝ E) (norm_nonneg _)
+      _ ≤ M := by simpa using hM y hy
+
+open Metric Set in
+/-- A map that is `C¹` on `univ ×ˢ ball 0 r ⊆ ℝ × E` and periodic in its first variable, with a
+nonzero period, has, for `r' < r`, a constant `M` that bounds its derivative on
+`univ ×ˢ closedBall 0 r'` and with `‖g (t, x) - g (t, 0)‖ ≤ M ‖x‖` there. -/
+theorem exists_norm_fderiv_le_and_norm_sub_apply_zero_le [ProperSpace E] {g : ℝ × E → F}
+    {r r' c : ℝ} (hr' : r' < r) (hc : c ≠ 0) (hg : ContDiffOn ℝ 1 g (univ ×ˢ ball 0 r))
+    (hper : ∀ t x, g (t + c, x) = g (t, x)) :
+    ∃ M, 0 ≤ M ∧ ∀ t, ∀ x ∈ closedBall (0 : E) r',
+      ‖fderiv ℝ g (t, x)‖ ≤ M ∧ ‖g (t, x) - g (t, 0)‖ ≤ M * ‖x‖ := by
+  have hU : IsOpen ((univ : Set ℝ) ×ˢ ball (0 : E) r) := isOpen_univ.prod isOpen_ball
+  obtain ⟨M, hM0, hM⟩ :=
+    (isCompact_closedBall (0 : E) r').exists_forall_norm_le_of_continuousOn_of_periodic
+      hc ((hg.continuousOn_fderiv_of_isOpen hU le_rfl).mono
+        (prod_mono subset_rfl (closedBall_subset_ball hr')))
+      (TauCeti.fderiv_add_fst_of_apply_add_eq_add (d := 0) fun ⟨s, y⟩ ↦ by
+        simpa [Prod.mk_add_mk] using hper s y)
+  refine ⟨M, hM0, fun t x hx ↦ ⟨hM t x hx,
+    norm_sub_apply_zero_le_of_norm_fderiv_le (fun y hy ↦ ?_) (hM t) hx⟩⟩
+  exact (hg.differentiableOn one_ne_zero).differentiableAt
+    (hU.mem_nhds ⟨mem_univ _, closedBall_subset_ball hr' hy⟩)
 
 end SymplecticGeometry
 
