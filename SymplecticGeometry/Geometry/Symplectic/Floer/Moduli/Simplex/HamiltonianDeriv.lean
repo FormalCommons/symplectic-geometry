@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Congr
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.PartialFDerivWithin
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
@@ -21,8 +22,9 @@ Let `σ : Floer.JHSimplex ω n` be a family of Floer data over the `n`-simplex
 `Floer.SimplexFlowLine.through c _` of a point `c` of the simplex, and take at `q` the Hamiltonian
 vector field of the Hamiltonian `σ.flowLineHamiltonian` along that line at `(s₀, t)`, that is of
 `-σ.H (simplexFlow n s₀ c) t`. This file shows that the resulting vector of `T_q M` depends
-smoothly on `c`, jointly with `q`, and names its derivative in `c`. It is the counterpart for the
-Hamiltonian term of the Floer equation of `Floer.JHSimplex.flowStructure`
+smoothly on `c`, jointly with `q`, names its derivative in `c`, and shows that this derivative is
+smooth jointly in `(s₀, t)` and `q`. It is the counterpart for the Hamiltonian term of the Floer
+equation of `Floer.JHSimplex.flowStructure`
 (`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.StructureDeriv`), and its proofs
 follow those of that file.
 
@@ -61,6 +63,14 @@ follow those of that file.
   point of a flow line `ℓ`, the derivative is `0` for `s₀` (respectively `-s₀`) large, in every
   direction and for every `t` and `q`, as for `Floer.JHSimplex.flowStructureDeriv`: the
   Hamiltonian of `σ` is constant near each vertex.
+* `Floer.JHSimplex.contMDiff_flowHamiltonianVectorFieldDeriv`: for fixed `c₀` and `ċ`, the
+  derivatives `σ.flowHamiltonianVectorFieldDeriv s t q c₀ ċ` are smooth jointly in the domain point
+  `(s, t)` and the point `q`, as a map of `(ℝ × ℝ) × M` to the tangent bundle of `M`. As for
+  `Floer.JHSimplex.contMDiff_flowStructureDeriv_prod`: in the trivialization at a point of `M`,
+  the derivative is the derivative within the simplex, in the starting point, of the Hamiltonian
+  vector fields read in the chart, which are jointly smooth in the domain point, the starting point
+  and the point of the chart (`Floer.contDiffOn_simplexFlow`), and such a derivative is smooth in
+  the other variables (`ContDiffOn.contMDiffOn_fderivWithin_extChartAt`).
 
 ## References
 
@@ -226,6 +236,90 @@ theorem eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atBot (σ : JHSimplex
       vertexH_def]
   rw [flowHamiltonianVectorFieldDeriv_def,
     h.fderivWithin_eq_zero_of_mem (ℓ.apply_mem_orderPolytope 0)]
+
+/-- In the trivialization at `α` of the tangent bundle, at a point `q` of the source of the chart
+at `α`, the derivative of the Hamiltonian vector field along the flow lines is the derivative
+within the simplex, in the starting point, of the Hamiltonian vector fields along the flow lines
+read in the chart at `α`, as one family over the domain point and the starting point. -/
+private theorem trivializationAt_flowHamiltonianVectorFieldDeriv (σ : JHSimplex ω n) (z : ℝ × ℝ)
+    {α q : M} (hq : q ∈ (extChartAt I α).source) {c₀ : Fin n → ℝ}
+    (hc₀ : c₀ ∈ orderPolytope (Fin n)) (ċ : Fin n → ℝ) :
+    (trivializationAt E (TangentSpace I) α
+        ⟨q, σ.flowHamiltonianVectorFieldDeriv z.1 z.2 q c₀ ċ⟩).2 =
+      fderivWithin ℝ (fun c ↦ ω.hamiltonianVectorFieldInChartAt α
+        (fun p : (ℝ × ℝ) × (Fin n → ℝ) ↦ -σ.H (SimplexFlowLine.curveThrough p.1.1 p.2) p.1.2)
+        ((z, c), extChartAt I α q)) (orderPolytope (Fin n)) c₀ ċ := by
+  -- Reading a vector of `T_q M` in the trivialization at `α` is linear.
+  -- The tangent space at `q` is `E`, the type of the Hamiltonian vector fields along the flow
+  -- lines.
+  set Φ : E →L[ℝ] E := (trivializationAt E (TangentSpace I) α).continuousLinearMapAt ℝ q
+  have hqb : q ∈ (trivializationAt E (TangentSpace I) α).baseSet := by
+    rwa [TangentBundle.trivializationAt_baseSet, ← extChartAt_source I]
+  -- On the simplex, the reading in the chart at `α` is `Φ` of the Hamiltonian vector field along
+  -- the flow lines.
+  have hEq : EqOn (fun c ↦ ω.hamiltonianVectorFieldInChartAt α
+      (fun p : (ℝ × ℝ) × (Fin n → ℝ) ↦ -σ.H (SimplexFlowLine.curveThrough p.1.1 p.2) p.1.2)
+      ((z, c), extChartAt I α q)) (Φ ∘ σ.flowHamiltonianVectorField z.1 z.2 q)
+      (orderPolytope (Fin n)) := fun c hc ↦ by
+    dsimp only [Φ]
+    rw [comp_apply, flowHamiltonianVectorField_of_mem σ z.1 z.2 q hc, flowLineHamiltonian_through,
+      SmoothTwoForm.hamiltonianVectorFieldInChartAt_apply, (extChartAt I α).left_inv hq]
+    -- The two sides differ only in the type of `Φ`: maps of `E` on the right, and of its synonym
+    -- `TangentSpace I q` on the left.
+    rfl
+  rw [((Φ.hasFDerivAt.comp_hasFDerivWithinAt c₀
+    (σ.hasFDerivWithinAt_flowHamiltonianVectorField z.1 z.2 q hc₀)).congr' hEq hc₀).fderivWithin
+      (uniqueDiffOn_convex convex_orderPolytope interior_orderPolytope_nonempty c₀ hc₀),
+    ContinuousLinearMap.comp_apply]
+  exact (Bundle.Trivialization.continuousLinearMapAt_apply_of_mem ℝ _ hqb _).symm
+
+/-- **The derivative of the Hamiltonian vector field along the flow lines is smooth jointly in the
+domain point and the point of `M`.** For a starting point `c₀` and a direction `ċ`, the vectors
+`σ.flowHamiltonianVectorFieldDeriv s t q c₀ ċ` of `T_q M` form a smooth map from `(ℝ × ℝ) × M`
+to the tangent bundle of `M`, lying over the projection to `M`. -/
+theorem contMDiff_flowHamiltonianVectorFieldDeriv (σ : JHSimplex ω n) (c₀ ċ : Fin n → ℝ) :
+    ContMDiff (𝓘(ℝ, ℝ × ℝ).prod I) I.tangent (⊤ : ℕ∞) fun p : (ℝ × ℝ) × M ↦
+      (⟨p.2, σ.flowHamiltonianVectorFieldDeriv p.1.1 p.1.2 p.2 c₀ ċ⟩ : TangentBundle I M) := by
+  by_cases hc₀ : c₀ ∈ orderPolytope (Fin n)
+  swap
+  · -- Off the simplex, which is closed, the derivative within it is `0`.
+    refine ((Bundle.contMDiff_zeroSection ℝ (TangentSpace I : M → Type _)).comp
+      contMDiff_snd).congr fun p ↦ ?_
+    rw [flowHamiltonianVectorFieldDeriv_def, fderivWithin_zero_of_notMem_closure
+      (by rwa [isClosed_orderPolytope.closure_eq])]
+    -- The zero section at `p.2` is the zero of `TangentSpace I p.2`, a synonym of `E`.
+    rfl
+  rintro ⟨z₀, q₀⟩
+  rw [Bundle.contMDiffAt_totalSpace_iff]
+  refine ⟨contMDiffAt_snd, ?_⟩
+  -- The Hamiltonian vector fields along the flow lines, read in the chart at `q₀`, are smooth on
+  -- the domain times the simplex times the chart target; so is their derivative within the
+  -- simplex in the starting point, as a function of the domain point and the point of `M` near
+  -- `q₀`.
+  set G := ω.hamiltonianVectorFieldInChartAt q₀
+    (fun p : (ℝ × ℝ) × (Fin n → ℝ) ↦ -σ.H (SimplexFlowLine.curveThrough p.1.1 p.2) p.1.2)
+  have hg : ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : (ℝ × ℝ) × (Fin n → ℝ) ↦ (SimplexFlowLine.curveThrough p.1.1 p.2 : Fin n → ℝ))
+      (univ ×ˢ orderPolytope (Fin n)) :=
+    ((contDiffOn_simplexFlow n ⊤).comp (contDiff_fst.fst.prodMk contDiff_snd).contDiffOn
+      fun _ (hp : _ ∈ univ ×ˢ _) ↦ ⟨mem_univ _, hp.2⟩).congr fun p hp ↦
+        SimplexFlowLine.coe_curveThrough_of_mem p.1.1 hp.2
+  have hG : ContDiffOn ℝ (⊤ : ℕ∞) G
+      ((univ ×ˢ orderPolytope (Fin n)) ×ˢ (extChartAt I q₀).target) :=
+    σ.contDiffOn_hamiltonianVectorFieldInChartAt_neg_H_comp hg
+      (contDiff_fst.snd.contDiffOn (s := univ ×ˢ orderPolytope (Fin n))) q₀
+  have hD := ContDiffOn.contMDiffOn_fderivWithin_extChartAt (I := I) (m := (⊤ : ℕ∞))
+    (uniqueDiffOn_convex convex_orderPolytope interior_orderPolytope_nonempty c₀ hc₀) hc₀
+    (F := fun (x : (ℝ × ℝ) × E) c ↦ G ((x.1, c), x.2))
+    (hG.comp ((contDiff_fst.fst.prodMk contDiff_snd).prodMk contDiff_fst.snd).contDiffOn
+      fun _ (hp : _ ∈ (univ ×ˢ (extChartAt I q₀).target) ×ˢ orderPolytope (Fin n)) ↦
+        ⟨⟨mem_univ _, hp.2⟩, hp.1.2⟩) (by simp)
+  have hU : univ ×ˢ (extChartAt I q₀).source ∈ 𝓝 (z₀, q₀) :=
+    prod_mem_nhds Filter.univ_mem (extChartAt_source_mem_nhds q₀)
+  refine (((hD _ (mem_of_mem_nhds hU)).contMDiffAt hU).clm_apply
+    (contMDiffAt_const (c := ċ))).congr_of_eventuallyEq ?_
+  filter_upwards [hU] with p hp
+  exact trivializationAt_flowHamiltonianVectorFieldDeriv σ p.1 hp.2 hc₀ ċ
 
 end SymplecticGeometry.Floer.JHSimplex
 
