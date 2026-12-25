@@ -28,6 +28,12 @@ result is first stated for any centres `σₙ`, outer scales `κₙ` and ratios 
 
 ## Main results
 
+In the namespace `SymplecticGeometry`:
+
+* `exists_pos_neck_of_annulus`: the bounds `annulus` and `inner` about centres `σₙ`, with the
+  annuli in sets `Ωₙ`, give some `ρ > 0` for which they hold at the inner scale `8 κₙ ε''ₙ`, with
+  the threshold `δ₀`.
+
 In the namespace `TauCeti.SmoothTwoForm`:
 
 * `IsNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_floer_nested_parametric`:
@@ -49,9 +55,11 @@ This is the library's
 `IsNondegenerate.exists_pos_forall_eventually_setIntegral_annulus_lt_of_floer_nested_parametric`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Compactness/Neck/Energy.lean`), applied about the
 centres `σₙ` with the child scales `8 κₙ ε''ₙ` and the outer scales `κₙ`. The ratio of the two is
-`8 ε''ₙ`, which tends to `0⁺`. With these scales the annulus of that theorem is the one of the
-bound `annulus`, its outer collars are those of the bound `outer`, and its inner collars at `R`
-are those of the bound `inner` at `8 R`; its necks at `R` are the necks above at `8 R`.
+`8 ε''ₙ`, which tends to `0⁺` (`Filter.Tendsto.const_mul_mul_div_nhdsGT_zero`). With these
+scales the annulus of that theorem is the one of the bound `annulus`, its outer collars are those
+of the bound `outer`, and its inner collars at `R` are those of the bound `inner` at `8 R`, as
+`SymplecticGeometry.exists_pos_neck_of_annulus` says; its necks at `R` are the necks above at
+`8 R`.
 
 For a level at the centres `0` and the scales `1`, the outer scales are `1`, the ratios are its
 scales, and the annuli eventually lie in a fixed open set about its root point since its centres
