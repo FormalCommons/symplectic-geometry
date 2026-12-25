@@ -200,20 +200,29 @@ theorem sheafStalkIso_eq_stalkIso (F : KSheaf C X) (x : X) : sheafStalkIso F x =
   (rfl)
 
 /-- `sheafStalkIso F x` sends the germ at `x` of a section over `U` to its component on `{x}`. -/
-@[reassoc (attr := simp), elementwise (attr := simp)]
+-- Not `@[simp]`: the two sides have the same type only by unfolding the sheaf of `F`, whose
+-- sections over `U` are those of `F.obj.toPresheaf`. `simp` rewrites with this lemma but then
+-- cannot close the goal it leaves, and stating it in the type of the right side would change the
+-- `_assoc` and `_apply` forms. Those close their own statements under `simp` and keep the tag.
+@[reassoc, elementwise]
 theorem germ_sheafStalkIso_hom (F : KSheaf C X) (x : X) (U : Opens X) (hx : x ∈ U) :
     ((sheafEquivKSheaf C X).inverse.obj F).presheaf.germ U x hx ≫ (sheafStalkIso F x).hom =
       F.obj.kRestrict U {x} (Set.singleton_subset_iff.2 hx) :=
   germ_stalkIso_hom F x U hx
 
+attribute [simp] germ_sheafStalkIso_hom_assoc germ_sheafStalkIso_hom_apply
+
 /-- `(sheafStalkIso F x).inv` sends the component on `{x}` of a section over `U` to its germ at
 `x`. -/
-@[reassoc (attr := simp), elementwise (attr := simp)]
+-- Not `@[simp]`, for the reason given at `germ_sheafStalkIso_hom`.
+@[reassoc, elementwise]
 theorem kRestrict_sheafStalkIso_inv (F : KSheaf C X) (x : X) (U : Opens X)
     (h : (({x} : Compacts X) : Set X) ⊆ U) :
     F.obj.kRestrict U {x} h ≫ (sheafStalkIso F x).inv =
       ((sheafEquivKSheaf C X).inverse.obj F).presheaf.germ U x (Set.singleton_subset_iff.1 h) :=
   kRestrict_stalkIso_inv F x U h
+
+attribute [simp] kRestrict_sheafStalkIso_inv_assoc kRestrict_sheafStalkIso_inv_apply
 
 /-- The isomorphisms `sheafStalkIso` are natural in the K-sheaf: the map on stalks at `x` of the
 sheaf of a morphism of K-sheaves `φ` is the component of `φ` on `{x}`. -/
