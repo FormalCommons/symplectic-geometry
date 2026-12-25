@@ -575,8 +575,8 @@ theorem floerEnergyDensity_loopChart_of_hasFDerivAt {κ : ℝ × F → M} {v : �
 
 /-- **A Hamiltonian orbit read in a family of charts.** Let `κ t` be symplectic from `ω₀` to `θ`
 on a set `U` containing `y t`, `κ` differentiable at `(t, y t)` with `d κ_t (y t)` invertible,
-`θ` nondegenerate at `κ (t, y t)` and `H t` differentiable there. Let `K` have derivative
-`ι_{Y_t (y t)} σ` at `y t`, for a constant two-form `σ` that agrees with `ω₀` on pairs, and let
+and `H t` differentiable at `κ (t, y t)`. Let `K` have derivative `ι_{Y_t (y t)} σ` at `y t`,
+for a constant two-form `σ` that agrees with `ω₀` on pairs, and let
 `H' t` agree near `y t` with `H t ∘ κ t - K`. If the curve `y : ℝ → F` has derivative
 `X_{H'_t} (y t)` at `t`, for `ω₀`, then the curve `s ↦ κ (s, y s)` has derivative
 `X_{H_t} (κ (t, y t))` at `t`, for `θ`. -/
@@ -585,8 +585,7 @@ theorem hasMFDerivAt_loopChart_hamiltonianVectorField_of_hasFDerivAt {κ : ℝ �
     (hsymp : SmoothTwoForm.IsSymplecticMapOn ω₀.constSmooth θ (fun x ↦ κ (t, x)) U)
     (hyU : y t ∈ U) (hκ : MDifferentiableAt (𝓘(ℝ).prod 𝓘(ℝ, F)) I κ (t, y t))
     (hinv : (mfderiv 𝓘(ℝ, F) I (fun x ↦ κ (t, x)) (y t)).IsInvertible)
-    (hθ : (θ.flat (κ (t, y t))).IsInvertible) {H : ℝ → M → ℝ}
-    (hH : MDifferentiableAt I 𝓘(ℝ) (H t) (κ (t, y t))) {σ : F [⋀^Fin 2]→L[ℝ] ℝ}
+    {H : ℝ → M → ℝ} (hH : MDifferentiableAt I 𝓘(ℝ) (H t) (κ (t, y t))) {σ : F [⋀^Fin 2]→L[ℝ] ℝ}
     (hσ : ∀ a b, σ ![a, b] = ω₀ a b) {K : F → ℝ}
     (hK : HasFDerivAt K ((ContinuousAlternatingMap.ofSubsingleton ℝ F ℝ (0 : Fin 1)).symm
       (loopChartForm I σ κ t (y t))) (y t))
@@ -597,7 +596,7 @@ theorem hasMFDerivAt_loopChart_hamiltonianVectorField_of_hasFDerivAt {κ : ℝ �
   have hγ : MDifferentiableAt 𝓘(ℝ, ℝ) I (fun s ↦ κ (s, y s)) t :=
     hκ.comp t (mdifferentiableAt_id.prodMk hy.differentiableAt.mdifferentiableAt)
   have hX := mfderiv_apply_hamiltonianVectorField_add_loopChartField hsymp hyU
-    (hκ.comp (y t) (mdifferentiableAt_const.prodMk mdifferentiableAt_id)) hinv hθ hH hσ hK hH'
+    (hκ.comp (y t) (mdifferentiableAt_const.prodMk mdifferentiableAt_id)) hinv hH hσ hK hH'
   rw [← hX, ← hy.deriv, ← curveVelocity_comp_eq_mfderiv_apply_add_loopChartField hκ
     hy.differentiableAt hinv]
   exact hasMFDerivAt_curveVelocity hγ
@@ -671,8 +670,8 @@ theorem floerEnergyDensity_loopChart (hθc : θ.IsClosed) (hU : IsOpen U)
 where `H' t` agrees near `y t` with `H t ∘ κ t - K_t`, `K_t = loopChartHamiltonian I σ κ t`, and
 `H t` is differentiable at `κ (t, y t)`. Then the curve `s ↦ κ (s, y s)` has derivative
 `X_{H_t} (κ (t, y t))` at `t`, for `θ`. -/
-theorem hasMFDerivAt_loopChart_hamiltonianVectorField (hθc : θ.IsClosed)
-    (hθn : θ.IsNondegenerate) (hU : IsOpen U) (hU₀ : StarConvex ℝ 0 U)
+theorem hasMFDerivAt_loopChart_hamiltonianVectorField (hθc : θ.IsClosed) (hU : IsOpen U)
+    (hU₀ : StarConvex ℝ 0 U)
     (hκ : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I ∞ κ (univ ×ˢ U))
     (hinv : ∀ t, ∀ y ∈ U, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible)
     (hsymp : ∀ t, SmoothTwoForm.IsSymplecticMapOn ω₀.constSmooth θ (fun y ↦ κ (t, y)) U)
@@ -685,7 +684,7 @@ theorem hasMFDerivAt_loopChart_hamiltonianVectorField (hθc : θ.IsClosed)
   hasMFDerivAt_loopChart_hamiltonianVectorField_of_hasFDerivAt (hsymp t) hyU
     (((hκ _ ⟨mem_univ _, hyU⟩).contMDiffAt
       ((isOpen_univ.prod hU).mem_nhds ⟨mem_univ _, hyU⟩)).mdifferentiableAt (by simp))
-    (hinv t (y t) hyU) (hθn.isInvertible_flat _) hH hσ
+    (hinv t (y t) hyU) hH hσ
     (hasFDerivAt_loopChartHamiltonian hθc hU hU₀ hκ hinv
       (fun t _ hy ↦ ((hsymp t).mpullback_apply hy).trans
         (SymplecticForm.constSmooth_val_eq hσ _)) t hyU) hy hH'
@@ -697,8 +696,8 @@ theorem hasMFDerivAt_loopChart_hamiltonianVectorField (hθc : θ.IsClosed)
 `H t ∘ κ t - K_t`, `K_t = loopChartHamiltonian I σ κ t`, and `H t` is differentiable at
 `κ (t, y t)`. Then `t ↦ κ (t, y t)` is a `1`-periodic solution of the Hamiltonian field `X_{H_t}`
 of `θ`. -/
-theorem mem_periodicSolutions_loopChart (hθc : θ.IsClosed) (hθn : θ.IsNondegenerate)
-    (hU : IsOpen U) (hU₀ : StarConvex ℝ 0 U)
+theorem mem_periodicSolutions_loopChart (hθc : θ.IsClosed) (hU : IsOpen U)
+    (hU₀ : StarConvex ℝ 0 U)
     (hκ : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I ∞ κ (univ ×ˢ U))
     (hinv : ∀ t, ∀ y ∈ U, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible)
     (hsymp : ∀ t, SmoothTwoForm.IsSymplecticMapOn ω₀.constSmooth θ (fun y ↦ κ (t, y)) U)
@@ -708,7 +707,7 @@ theorem mem_periodicSolutions_loopChart (hθc : θ.IsClosed) (hθn : θ.IsNondeg
     (hH : ∀ t, MDifferentiableAt I 𝓘(ℝ) (H t) (κ (t, y t)))
     (hH' : ∀ t, H' t =ᶠ[𝓝 (y t)] fun x ↦ H t (κ (t, x)) - loopChartHamiltonian I σ κ t x) :
     (fun t ↦ κ (t, y t)) ∈ periodicSolutions (fun t ↦ θ.hamiltonianVectorField (H t)) 1 :=
-  mem_periodicSolutions.2 ⟨fun t ↦ hasMFDerivAt_loopChart_hamiltonianVectorField hθc hθn hU hU₀
+  mem_periodicSolutions.2 ⟨fun t ↦ hasMFDerivAt_loopChart_hamiltonianVectorField hθc hU hU₀
     hκ hinv hsymp hσ (hyU t) (hy t) (hH t) (hH' t), fun t ↦ by rw [hy₁ t, hper]⟩
 
 end Closed
