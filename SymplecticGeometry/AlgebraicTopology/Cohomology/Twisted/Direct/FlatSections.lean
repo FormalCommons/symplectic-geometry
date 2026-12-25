@@ -80,9 +80,9 @@ lemma flatSubmoduleCone_pt (A : Set X) :
     (flatSubmoduleCone L A).pt = ModuleCat.of R (L.flatSubmodule A) :=
   rfl
 
--- A pre-simp lemma, as in `SymplecticGeometry.Topology.Sheaves.FlatSections`: `simp` rewrites
--- the fibres of the restricted system in the types of its left-hand side.
-@[simp↓]
+-- Not `@[simp]`: the types in its left-hand side contain projections, such as the carrier of
+-- `TopCat.of ↥A`, that `simp` reduces in the goal but not in the keys of a lemma, so `simp` would
+-- never try it.
 lemma flatSubmoduleCone_π_app_apply (A : Set X) (x : FundamentalGroupoid (TopCat.of ↥A))
     (s : L.flatSubmodule A) :
     (flatSubmoduleCone L A).π.app x s = s.val x.as :=
@@ -120,7 +120,9 @@ def cohomology₀IsoFlatSubmodule (A : Set X) :
   (isLimitCohomology₀Cone _).conePointUniqueUpToIso (isLimitFlatSubmoduleCone L A)
 
 /-- The value at `x` of the flat section given by a class is the value of the class at `x`. -/
-@[simp]
+-- Not `@[simp]`: the types in its left-hand side contain projections, such as the carrier of
+-- `ModuleCat.of R (L.flatSubmodule A)`, that `simp` reduces in the goal but not in the keys of a
+-- lemma, so `simp` would never try it.
 lemma cohomology₀IsoFlatSubmodule_hom_apply_coe (A : Set X)
     (c : ((pullback (X := TopCat.of ↥A) (ContinuousMap.subtypeVal A)).obj L).cohomology 0)
     (x : A) :
@@ -130,9 +132,9 @@ lemma cohomology₀IsoFlatSubmodule_hom_apply_coe (A : Set X)
       (isLimitFlatSubmoduleCone L A) (FundamentalGroupoid.mk x)) c
 
 /-- The value at `x` of the class given by a flat section `s` is `s x`. -/
--- A pre-simp lemma, as in `SymplecticGeometry.Topology.Sheaves.FlatSections`: `simp` rewrites
--- the fibres of the restricted system in the types of its left-hand side.
-@[simp↓]
+-- Not `@[simp]`: the types in its left-hand side contain projections, such as the carriers of
+-- `ModuleCat.of R (L.flatSubmodule A)` and of `TopCat.of ↥A`, that `simp` reduces in the goal but
+-- not in the keys of a lemma, so `simp` would never try it.
 lemma cohomology₀Eval_cohomology₀IsoFlatSubmodule_inv_apply (A : Set X)
     (s : L.flatSubmodule A) (x : A) :
     cohomology₀Eval _ x ((cohomology₀IsoFlatSubmodule L A).inv s) = s.val x := by
@@ -188,9 +190,9 @@ lemma restrictCohomologyPresheafZeroIso_hom_app_apply_coe (V : (Opens X)ᵒᵖ)
   cohomology₀IsoFlatSubmodule_hom_apply_coe L _ c x
 
 /-- The value at `x` of the class given by a flat section `s` over `V` is `s x`. -/
--- A pre-simp lemma, as in `SymplecticGeometry.Topology.Sheaves.FlatSections`: `simp` rewrites
--- the fibres of the restricted system in the types of its left-hand side.
-@[simp↓]
+-- Not `@[simp]`: the types in its left-hand side contain projections, such as the carrier of
+-- `TopCat.of ↥(V.unop : Set X)`, that `simp` reduces in the goal but not in the keys of a lemma,
+-- so `simp` would never try it.
 lemma cohomology₀Eval_restrictCohomologyPresheafZeroIso_inv_app_apply (V : (Opens X)ᵒᵖ)
     (s : L.flatSectionsPresheaf.obj V) (x : V.unop) :
     cohomology₀Eval _ x ((restrictCohomologyPresheafZeroIso L).inv.app V s) = s.val x :=
