@@ -41,9 +41,10 @@ place of two and continuity in place of smoothness.
 ## Main results
 
 * `SymplecticGeometry.BoxChainData.IsSuccChart`: the conclusion of the step through box `k + 1`,
-  with named fields: the new parametrization with its exit graphs, the broken chain, the
-  transport of the exits onto the new discs, the bound of the discs, the covering of the exit
-  vectors near `z`, and the reachability of the chains that continue an old one.
+  with named fields: the new parametrization with its exit graphs, the broken chain, the old
+  chain that each new one continues, the transport of the exits onto the new discs, the bound of
+  the discs, the covering of the exit vectors near `z`, and the reachability of the chains that
+  continue an old one.
 * `SymplecticGeometry.BoxChainData.IsParamChart.exists_succ`: the step through box `k + 1` turns
   a parametrization with exit graphs into one through one more box, with the slope bound of box
   `k + 1` chosen before its radius and its transition time.
@@ -459,6 +460,9 @@ first `k + 1` boxes, with exit graphs `h` of box `k` over `A` and broken chain a
   exit when the last box parameter vanishes (`BoxChainData.IsIndependentOfExitAtBrokenLast`);
 * at `τ' = 0`, for `y ∈ S`, `s = 0` and `‖v'‖ ≤ r'`, the chain `P' (0, (y, 0), v')` has the first
   point and the first `k + 1` pieces of the broken chain `P (0, y, z)`;
+* on the whole cube `[0, a'] ^ (k + 2) × S' × closedBall 0 r'`, each chain `P' (τ', (y, s), v')`
+  has the first point and the first `k + 1` pieces of a chain `P (Fin.init τ', y, v)` with
+  `‖v‖ ≤ r k`;
 * for every member `(τ, p, s)` of `[0, τ₁] × A × closedBall 0 δ₁'` and `‖u‖ ≤ ρ₂`, the exit
   vector `ν τ p s u` has norm at most `r k`, the transition `negGradientFlow g hf T` carries the
   point read from `(h p τ (ν τ p s u), ν τ p s u)` in box `k` to the point read from
@@ -506,6 +510,10 @@ structure IsSuccChart
   broken : ∀ y ∈ S, ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) r',
     (P' (0, (y, 0), v')).1 = (P (0, y, z)).1 ∧
       Fin.init (P' (0, (y, 0), v')).2.2 = (P (0, y, z)).2.2
+  exists_init_eq : ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ (S' ×ˢ closedBall 0 r'),
+    ∃ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
+      (P' q).1 = (P (Fin.init q.1, q.2.1.1, v)).1 ∧
+        Fin.init (P' q).2.2 = (P (Fin.init q.1, q.2.1.1, v)).2.2
   exit_mem : ∀ q ∈ Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : W) δ₁',
     ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) ρ₂,
     ν q.1 q.2.1 q.2.2 u ∈ closedBall (0 : (D.B k).unstable) (D.r k)
@@ -787,6 +795,13 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
       isDeterminedByLastEntrance := h3
       isIndependentOfExitAtBrokenLast := h4
       broken := h5
+      -- The first pieces continue `P` at the exit vector `ν (τ' k) (m (Fin.init τ', y)) s u`.
+      exists_init_eq := by
+        rintro ⟨τ', ⟨y, s⟩, v'⟩ ⟨hτ', ⟨hy, hs⟩, hv'⟩
+        obtain ⟨u, hu, hσ, -⟩ := hsucc.exists_entrance τ' hτ' y hy s hs v' hv'
+        obtain ⟨h1, -, h3⟩ := hsucc.apply_eq τ' ((y, s), v')
+        rw [hσ] at h1 h3
+        exact ⟨_, (hνT _ (hm (x := (τ', y, s)) ⟨hτ', hy, hs⟩) u hu).1.1, h1, h3⟩
       exit_mem := fun q hq u hu ↦ (hνT q hq u hu).1.1
       negGradientFlow_read_eq := fun q hq u hu ↦ (hνT q hq u hu).1.2
       pr_disc := fun q hq u hu ↦ (hνT q hq u hu).2
