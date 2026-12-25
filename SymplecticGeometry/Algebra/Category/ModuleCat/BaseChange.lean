@@ -25,8 +25,16 @@ uses the lemmas about functors and natural transformations on it. The carrier of
 `ModuleCat.baseChange_obj_eq_iff`, `ModuleCat.baseChange_obj_comp_apply` and
 `ModuleCat.baseChange_obj_id_apply` restate those three for this carrier. With them, `simp`
 closes an equation whose two sides are both typed as `B ⊗[A] M`, and evaluates the images of
-composites and of identities on such elements. They do not make `map_add` or `map_smul` apply
-to a sum or a scalar multiple formed in `B ⊗[A] M` and taken in the carrier.
+composites and of identities on such elements.
+
+A sum `x + y` or a scalar multiple `b • x` of elements of `B ⊗[A] M`, written in
+`(baseChange A B).obj M`, is formed with the operations of `B ⊗[A] M`, so `map_add` and
+`map_smul` do not apply to it. `ModuleCat.baseChange_obj_add_eq_add`,
+`ModuleCat.baseChange_obj_add_tensorProduct` and their analogues for scalar multiplication write
+such sums and scalar multiples in `B ⊗[A] M`, and `ModuleCat.baseChange_obj_hom_add` and
+`ModuleCat.baseChange_obj_hom_smul` are `map_add` and `map_smul` for them, for every morphism out
+of `(baseChange A B).obj M`. With them, `simp` evaluates `(baseChange A B).map f` on sums and
+scalar multiples of pure tensors.
 
 Mathlib's `ModuleCat.extendScalars` along `algebraMap A B` gives the same modules up to Tau Ceti's
 isomorphism `ModuleCat.extendScalarsAlgebraMapIso`, but its tensor product is taken over the
@@ -116,6 +124,74 @@ This is `id_eq`, which `simp` does not apply here for the reason given in
 theorem baseChange_obj_id_apply {M : ModuleCat.{v} A} (x : B ⊗[A] M) :
     @id ((baseChange A B).obj M) x = x :=
   rfl
+
+/-- A sum `x + y` of elements of `B ⊗[A] M`, taken in `(baseChange A B).obj M`, is their sum in
+`B ⊗[A] M`.
+
+When `x + y` is written where an element of `(baseChange A B).obj M` is expected, Lean forms it
+with the addition of `B ⊗[A] M` but gives it the type of the object's carrier, as on the left.
+No lemma about additive maps applies to that term; this lemma rewrites it to the sum on the right,
+to which `ModuleCat.baseChange_obj_hom_add` applies. -/
+@[simp]
+theorem baseChange_obj_add_eq_add {M : ModuleCat.{v} A} (x y : B ⊗[A] M) :
+    @HAdd.hAdd (B ⊗[A] M) (B ⊗[A] M) ((baseChange A B).obj M) instHAdd x y =
+      @HAdd.hAdd (B ⊗[A] M) (B ⊗[A] M) (B ⊗[A] M) instHAdd x y :=
+  rfl
+
+/-- The sum in the carrier of `(baseChange A B).obj M` of two elements `x` and `y` of `B ⊗[A] M`
+is their sum in `B ⊗[A] M`.
+
+`map_add` for a morphism into `(baseChange A B).obj M` gives such sums, for example of the images
+of two pure tensors under `(baseChange A B).map f` once `ModuleCat.baseChange_map_tmul` has
+evaluated them. This lemma writes them as sums in `B ⊗[A] M`, as
+`ModuleCat.baseChange_obj_add_eq_add` writes the sums that Lean forms, so that `simp` can compare
+the two. -/
+@[simp]
+theorem baseChange_obj_add_tensorProduct {M : ModuleCat.{v} A} (x y : B ⊗[A] M) :
+    @HAdd.hAdd ((baseChange A B).obj M) ((baseChange A B).obj M) ((baseChange A B).obj M)
+        instHAdd x y =
+      @HAdd.hAdd (B ⊗[A] M) (B ⊗[A] M) (B ⊗[A] M) instHAdd x y :=
+  rfl
+
+/-- A scalar multiple `b • x` of an element `x` of `B ⊗[A] M`, taken in `(baseChange A B).obj M`,
+is the scalar multiple in `B ⊗[A] M`. This is the analogue of `ModuleCat.baseChange_obj_add_eq_add`
+for scalar multiplication by `B`. -/
+@[simp]
+theorem baseChange_obj_smul_eq_smul {M : ModuleCat.{v} A} (b : B) (x : B ⊗[A] M) :
+    @HSMul.hSMul B (B ⊗[A] M) ((baseChange A B).obj M) instHSMul b x =
+      @HSMul.hSMul B (B ⊗[A] M) (B ⊗[A] M) instHSMul b x :=
+  rfl
+
+/-- The scalar multiple in the carrier of `(baseChange A B).obj M` of an element `x` of
+`B ⊗[A] M` is the scalar multiple in `B ⊗[A] M`. This is the analogue of
+`ModuleCat.baseChange_obj_add_tensorProduct` for scalar multiplication by `B`. -/
+@[simp]
+theorem baseChange_obj_smul_tensorProduct {M : ModuleCat.{v} A} (b : B) (x : B ⊗[A] M) :
+    @HSMul.hSMul B ((baseChange A B).obj M) ((baseChange A B).obj M) instHSMul b x =
+      @HSMul.hSMul B (B ⊗[A] M) (B ⊗[A] M) instHSMul b x :=
+  rfl
+
+/-- A morphism `φ` out of `(baseChange A B).obj M` sends a sum `x + y` in `B ⊗[A] M` to
+`φ x + φ y`.
+
+This is `map_add`, which does not apply here since `x + y` is not formed in the carrier of
+`(baseChange A B).obj M`. -/
+@[simp]
+theorem baseChange_obj_hom_add {M : ModuleCat.{v} A} {N : ModuleCat.{max v w} B}
+    (φ : (baseChange A B).obj M ⟶ N) (x y : B ⊗[A] M) :
+    φ (x + y) = φ x + φ y :=
+  map_add φ.hom x y
+
+/-- A morphism `φ` out of `(baseChange A B).obj M` sends a scalar multiple `b • x` in `B ⊗[A] M`
+to `b • φ x`.
+
+This is `map_smul`, which does not apply here for the reason given in
+`ModuleCat.baseChange_obj_hom_add`. -/
+@[simp]
+theorem baseChange_obj_hom_smul {M : ModuleCat.{v} A} {N : ModuleCat.{max v w} B}
+    (φ : (baseChange A B).obj M ⟶ N) (b : B) (x : B ⊗[A] M) :
+    φ (b • x) = b • φ x :=
+  map_smul φ.hom b x
 
 instance : (baseChange.{u, v, w} A B).Additive where
   map_add := hom_ext (LinearMap.baseChange_add _ _)
