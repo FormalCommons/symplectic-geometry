@@ -408,7 +408,15 @@ line of a comment with `axiom`.
   `private` one that *Files* allows. So after each move of Tau Ceti
   (*Leave the setup alone*, below), issues "Use Tau Ceti `<commit>`:
   `<directory>`" go through what the move brought, remove the library's
-  versions, and move every use to Tau Ceti's. A declaration of the library
+  versions, and move every use to Tau Ceti's. Such an issue is not split
+  in advance: one pull request does its whole directory, so that main
+  changes once for it, and a job that cannot finish hands that pull request
+  over as a draft. Once the pull request changes more than 40 files, or
+  adds more than the 2000 lines of *Keep pull requests focused*, the job
+  still finishes the folder it is on, even if that takes the pull request
+  further past either limit, and stops there. It then creates a new issue
+  of the same form for the rest of the directory, blocked by the issue
+  that the pull request closes. A declaration of the library
   never has the full name of one of Tau Ceti's public declarations, in a
   Tau Ceti module that the library imports or in any other: a file that
   imports both would not load, unless both are theorems with the same
@@ -485,8 +493,12 @@ line of a comment with `axiom`.
   Tau Ceti now has. A move is never split, and may go over the 2000 lines of
   the next rule; CI checks that it changes the setup only as Tau Ceti does.
 - **Keep pull requests focused.** One pull request does one issue, and adds
-  at most 2000 lines. If an issue is too big for that, split it into smaller
-  issues instead.
+  at most 2000 lines, except a move and an issue "Use Tau Ceti `<commit>`:
+  `<directory>`", which may go over as *Leave the setup alone* and *Use
+  what exists*, above, say. If an issue is too big for that, split it into
+  smaller issues instead, unless it is a move, which is never split, or an
+  issue "Use Tau Ceti `<commit>`: `<directory>`", which is not split up
+  front.
 
 ## Errors in the plan and its sources
 
