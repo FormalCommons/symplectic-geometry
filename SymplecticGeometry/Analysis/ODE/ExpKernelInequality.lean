@@ -8,6 +8,7 @@ module
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import TauCeti.MeasureTheory.Integral.Bochner.Basic
 
 /-!
 # Exponential decay from an integral inequality with exponential kernels
@@ -18,7 +19,7 @@ Let `f ≥ 0` be bounded on `[s₀, ∞)` and satisfy, for `s ≥ s₀`,
 `  + ∫ σ in Ioi s, exp (-γ₂ * (σ - s)) * h σ`,
 
 where `h σ ≤ ε σ * f σ + C * exp (-ν * σ)`, the coefficient `ε` is bounded above and tends to
-`0` at `+∞`, `μ < γ₁`, `0 < γ₂` and `μ < ν`. Then `f s ≤ C' * exp (-μ * s)` for some `C'`.
+`0` at `+∞`, `μ < γ₁`, `0 < γ₂` and `μ ≤ ν`. Then `f s ≤ C' * exp (-μ * s)` for some `C'`.
 This is the inequality that variation of constants gives for the norm of a solution of
 `ζ' = -A ζ + g`, with a forward kernel for the part of the spectrum of `A` above `μ`, a backward
 kernel for its negative part, and `‖g‖ ≤ ε ‖ζ‖ + C e^{-ν s}`. Floer theory meets it when
@@ -29,13 +30,15 @@ coefficient `ε` is at most `η`, and before it `ε * f` is bounded by a multipl
 For each cutoff `R`, the supremum `M` of `e^{μ min(s, R)} f(s)` over `s ≥ s₀` is finite because
 `f` is bounded, and the integral inequality bounds it by `A + M / 2`, with `A` independent of
 `R`; taking `R = s` gives the decay. No integrability of `h` is assumed: an integral of a
-function that is not integrable is `0` in Lean, and the bounds below use only integrable
-majorants.
+function that is not integrable is `0` in Lean, and the kernel bounds compare it only with
+nonnegative integrable majorants, by Tau Ceti's
+`TauCeti.MeasureTheory.integral_mono_of_integral_nonneg`.
 
 ## Main results
 
-* `MeasureTheory.setIntegral_le_of_forall_le_of_nonneg`: an integral is at most that of a
-  nonnegative integrable function above it, without integrability of the smaller function.
+* `SymplecticGeometry.intervalIntegral_exp_kernel_le`,
+  `SymplecticGeometry.setIntegral_Ioi_exp_kernel_le`: bounds on the forward and the backward
+  exponential-kernel integrals of a function bounded above.
 * `SymplecticGeometry.exists_le_mul_exp_neg_of_le_integral_exp_kernel`: the decay estimate.
 -/
 
@@ -43,33 +46,73 @@ public section
 
 open Set Filter Topology MeasureTheory Real
 
-namespace MeasureTheory
-
-/-- An integral over `s` is at most that of a function `v`, nonnegative and integrable on `s`,
-that lies above the integrand on `s`. The smaller function need not be integrable: if it is not,
-its integral is `0`. -/
-theorem setIntegral_le_of_forall_le_of_nonneg {α : Type*} [MeasurableSpace α] {μ : Measure α}
-    {s : Set α} (hs : MeasurableSet s) {u v : α → ℝ} (hv : IntegrableOn v s μ)
-    (hv0 : ∀ x ∈ s, 0 ≤ v x) (huv : ∀ x ∈ s, u x ≤ v x) :
-    ∫ x in s, u x ∂μ ≤ ∫ x in s, v x ∂μ := by
-  by_cases hu : IntegrableOn u s μ
-  · exact setIntegral_mono_on hu hv hs huv
-  · rw [integral_undef hu]
-    exact setIntegral_nonneg hs hv0
-
-end MeasureTheory
-
 namespace SymplecticGeometry
+
+/-- The forward exponential kernel: if `μ < γ`, `0 ≤ B` and `h σ ≤ B * exp (μ * (s - σ))` for
+`σ ∈ (s₀, s]`, then `∫ σ in s₀..s, exp (-γ * (s - σ)) * h σ ≤ B / (γ - μ)`. The function `h`
+need not be integrable. -/
+theorem intervalIntegral_exp_kernel_le {h : ℝ → ℝ} {s₀ s μ γ B : ℝ} (hs : s₀ ≤ s)
+    (hγ : μ < γ) (hB : 0 ≤ B) (hh : ∀ σ ∈ Ioc s₀ s, h σ ≤ B * exp (μ * (s - σ))) :
+    ∫ σ in s₀..s, exp (-γ * (s - σ)) * h σ ≤ B / (γ - μ) := by
+  have hγμ : 0 < γ - μ := sub_pos.2 hγ
+  set c := B * exp (-(γ - μ) * s) with hc_def
+  have hint : ∀ σ ∈ Ioc s₀ s, exp (-γ * (s - σ)) * h σ ≤ c * exp ((γ - μ) * σ) := by
+    intro σ hσ
+    calc exp (-γ * (s - σ)) * h σ ≤ exp (-γ * (s - σ)) * (B * exp (μ * (s - σ))) :=
+          mul_le_mul_of_nonneg_left (hh σ hσ) (exp_pos _).le
+      _ = B * exp (-(γ - μ) * s + (γ - μ) * σ) := by
+          rw [mul_left_comm, ← exp_add]; ring_nf
+      _ = c * exp ((γ - μ) * σ) := by rw [exp_add, hc_def, mul_assoc]
+  have hiic : IntegrableOn (fun σ ↦ c * exp ((γ - μ) * σ)) (Iic s) :=
+    (integrableOn_exp_mul_Iic hγμ s).const_mul c
+  have hpos : ∀ σ, 0 ≤ c * exp ((γ - μ) * σ) := fun σ ↦ by positivity
+  rw [intervalIntegral.integral_of_le hs]
+  calc ∫ σ in Ioc s₀ s, exp (-γ * (s - σ)) * h σ
+      ≤ ∫ σ in Ioc s₀ s, c * exp ((γ - μ) * σ) :=
+        TauCeti.MeasureTheory.integral_mono_of_integral_nonneg
+          ((ae_restrict_iff' measurableSet_Ioc).2 (.of_forall hint))
+          (hiic.mono_set Ioc_subset_Iic_self)
+          (setIntegral_nonneg measurableSet_Ioc fun σ _ ↦ hpos σ)
+    _ ≤ ∫ σ in Iic s, c * exp ((γ - μ) * σ) :=
+        setIntegral_mono_set hiic (.of_forall hpos) (.of_forall fun _ hx ↦ Ioc_subset_Iic_self hx)
+    _ = B * exp (-(γ - μ) * s + (γ - μ) * s) / (γ - μ) := by
+        rw [integral_const_mul, integral_exp_mul_Iic hγμ, hc_def, exp_add]; ring
+    _ = B / (γ - μ) := by rw [show -(γ - μ) * s + (γ - μ) * s = 0 by ring, exp_zero, mul_one]
+
+/-- The backward exponential kernel: if `0 < γ`, `0 ≤ B` and `h σ ≤ B` for `σ > s`, then
+`∫ σ in Ioi s, exp (-γ * (σ - s)) * h σ ≤ B / γ`. The function `h` need not be integrable. -/
+theorem setIntegral_Ioi_exp_kernel_le {h : ℝ → ℝ} {s γ B : ℝ} (hγ : 0 < γ) (hB : 0 ≤ B)
+    (hh : ∀ σ ∈ Ioi s, h σ ≤ B) :
+    ∫ σ in Ioi s, exp (-γ * (σ - s)) * h σ ≤ B / γ := by
+  set c := B * exp (γ * s) with hc_def
+  have hioi : IntegrableOn (fun σ ↦ c * exp (-γ * σ)) (Ioi s) :=
+    (integrableOn_exp_mul_Ioi (neg_lt_zero.2 hγ) s).const_mul c
+  have hint : ∀ σ ∈ Ioi s, exp (-γ * (σ - s)) * h σ ≤ c * exp (-γ * σ) := by
+    intro σ hσ
+    calc exp (-γ * (σ - s)) * h σ ≤ exp (-γ * (σ - s)) * B :=
+          mul_le_mul_of_nonneg_left (hh σ hσ) (exp_pos _).le
+      _ = c * exp (-γ * σ) := by
+          rw [hc_def, show -γ * (σ - s) = γ * s + -γ * σ by ring, exp_add]; ring
+  calc ∫ σ in Ioi s, exp (-γ * (σ - s)) * h σ
+      ≤ ∫ σ in Ioi s, c * exp (-γ * σ) :=
+        TauCeti.MeasureTheory.integral_mono_of_integral_nonneg
+          ((ae_restrict_iff' measurableSet_Ioi).2 (.of_forall hint)) hioi
+          (setIntegral_nonneg measurableSet_Ioi fun σ _ ↦ by positivity)
+    _ = B * exp (γ * s + -γ * s) / γ := by
+        rw [integral_const_mul, integral_exp_mul_Ioi (neg_lt_zero.2 hγ), hc_def, neg_div_neg_eq,
+          exp_add]
+        ring
+    _ = B / γ := by rw [show γ * s + -γ * s = 0 by ring, exp_zero, mul_one]
 
 /-- **Exponential decay from an integral inequality with exponential kernels.** Let `f` be
 nonnegative and bounded on `[s₀, ∞)`, let `ε` be bounded above on `[s₀, ∞)` with `ε → 0` at
-`+∞`, and let `h σ ≤ ε σ * f σ + C * exp (-ν * σ)` for `σ ≥ s₀`. If `μ < γ₁`, `0 < γ₂`, `μ < ν`
+`+∞`, and let `h σ ≤ ε σ * f σ + C * exp (-ν * σ)` for `σ ≥ s₀`. If `μ < γ₁`, `0 < γ₂`, `μ ≤ ν`
 and, for every `s ≥ s₀`,
 `f s ≤ K * exp (-γ₁ * (s - s₀)) + ∫ σ in s₀..s, exp (-γ₁ * (s - σ)) * h σ`
 `  + ∫ σ in Ioi s, exp (-γ₂ * (σ - s)) * h σ`,
 then `f s ≤ C' * exp (-μ * s)` for some `C'` and every `s ≥ s₀`. -/
 theorem exists_le_mul_exp_neg_of_le_integral_exp_kernel {f ε h : ℝ → ℝ}
-    {s₀ μ γ₁ γ₂ ν K C : ℝ} (hγ₁ : μ < γ₁) (hγ₂ : 0 < γ₂) (hν : μ < ν)
+    {s₀ μ γ₁ γ₂ ν K C : ℝ} (hγ₁ : μ < γ₁) (hγ₂ : 0 < γ₂) (hν : μ ≤ ν)
     (hf0 : ∀ s ≥ s₀, 0 ≤ f s) (hfB : BddAbove (f '' Ici s₀))
     (hεB : BddAbove (ε '' Ici s₀)) (hε : Tendsto ε atTop (𝓝 0))
     (hh : ∀ σ ≥ s₀, h σ ≤ ε σ * f σ + C * exp (-ν * σ))
@@ -87,7 +130,6 @@ theorem exists_le_mul_exp_neg_of_le_integral_exp_kernel {f ε h : ℝ → ℝ}
       _ ≤ max B 0 * exp (μ * s₀) * exp (-μ * s) := by
           gcongr
           nlinarith [hs]
-  have hγ₁μ : 0 < γ₁ - μ := sub_pos.2 hγ₁
   set L := 1 / (γ₁ - μ) + 1 / γ₂ with hL_def
   have hL : 0 < L := by positivity
   set η := 1 / (2 * L) with hη_def
@@ -148,73 +190,25 @@ theorem exists_le_mul_exp_neg_of_le_integral_exp_kernel {f ε h : ℝ → ℝ}
         mul_le_mul_of_nonneg_left e1 (by positivity)
       rw [hQ_def]
       linear_combination hh σ hσ + hεf σ hσ + hC + h1 + h2
-    -- The forward integral.
+    have hQ0 : 0 ≤ Q := by rw [hQ_def]; positivity
     have hfwd : ∀ s ≥ s₀,
         ∫ σ in s₀..s, exp (-γ₁ * (s - σ)) * h σ ≤ Q * exp (-μ * min s R) / (γ₁ - μ) := by
-      intro s hs
-      set c := Q * exp (-μ * min s R) * exp (-(γ₁ - μ) * s) with hc_def
-      have hint : ∀ σ ∈ Icc s₀ s, exp (-γ₁ * (s - σ)) * h σ ≤ c * exp ((γ₁ - μ) * σ) := by
-        intro σ hσ
-        have hm : min s R - min σ R ≤ s - σ := by
-          simp only [min_def]; split_ifs <;> linarith [hσ.2]
-        have e2 : exp (-μ * min σ R) ≤ exp (-μ * min s R) * exp (μ * (s - σ)) := by
-          rw [← exp_add]
-          exact exp_le_exp.2 (by nlinarith [mul_le_mul_of_nonneg_left hm hμ])
-        have e3 : exp (-γ₁ * (s - σ)) * exp (μ * (s - σ)) =
-            exp (-(γ₁ - μ) * s) * exp ((γ₁ - μ) * σ) := by
-          rw [← exp_add, ← exp_add]; ring_nf
-        calc exp (-γ₁ * (s - σ)) * h σ ≤ exp (-γ₁ * (s - σ)) * (Q * exp (-μ * min σ R)) :=
-              mul_le_mul_of_nonneg_left (hhQ σ hσ.1) (exp_pos _).le
-          _ ≤ exp (-γ₁ * (s - σ)) * (Q * (exp (-μ * min s R) * exp (μ * (s - σ)))) := by
-              gcongr
-          _ = Q * exp (-μ * min s R) * (exp (-γ₁ * (s - σ)) * exp (μ * (s - σ))) := by ring
-          _ = c * exp ((γ₁ - μ) * σ) := by rw [e3, hc_def]; ring
-      have hiic : IntegrableOn (fun σ ↦ c * exp ((γ₁ - μ) * σ)) (Iic s) :=
-        (integrableOn_exp_mul_Iic hγ₁μ s).const_mul c
-      have hexp : exp (-(γ₁ - μ) * s) * exp ((γ₁ - μ) * s) = 1 := by
-        rw [← exp_add, ← exp_zero]; congr 1; ring
-      rw [intervalIntegral.integral_of_le hs]
-      calc ∫ σ in Ioc s₀ s, exp (-γ₁ * (s - σ)) * h σ
-          ≤ ∫ σ in Ioc s₀ s, c * exp ((γ₁ - μ) * σ) :=
-            setIntegral_le_of_forall_le_of_nonneg measurableSet_Ioc
-              (hiic.mono_set Ioc_subset_Iic_self) (fun σ _ ↦ by positivity)
-              (fun σ hσ ↦ hint σ (Ioc_subset_Icc_self hσ))
-        _ ≤ ∫ σ in Iic s, c * exp ((γ₁ - μ) * σ) :=
-            setIntegral_mono_set hiic (Eventually.of_forall fun σ ↦ by positivity)
-              (Eventually.of_forall fun _ hx ↦ Ioc_subset_Iic_self hx)
-        _ = c * (exp ((γ₁ - μ) * s) / (γ₁ - μ)) := by
-            rw [integral_const_mul, integral_exp_mul_Iic hγ₁μ]
-        _ = Q * exp (-μ * min s R) * (exp (-(γ₁ - μ) * s) * exp ((γ₁ - μ) * s)) / (γ₁ - μ) := by
-            rw [hc_def]; ring
-        _ = Q * exp (-μ * min s R) / (γ₁ - μ) := by rw [hexp, mul_one]
-    -- The backward integral.
+      refine fun s hs ↦ intervalIntegral_exp_kernel_le hs hγ₁ (by positivity) fun σ hσ ↦ ?_
+      have hm : min s R - min σ R ≤ s - σ := by
+        simp only [min_def]; split_ifs <;> linarith [hσ.2]
+      have e2 : exp (-μ * min σ R) ≤ exp (-μ * min s R) * exp (μ * (s - σ)) := by
+        rw [← exp_add]
+        exact exp_le_exp.2 (by nlinarith [mul_le_mul_of_nonneg_left hm hμ])
+      calc h σ ≤ Q * exp (-μ * min σ R) := hhQ σ hσ.1.le
+        _ ≤ Q * (exp (-μ * min s R) * exp (μ * (s - σ))) := by gcongr
+        _ = Q * exp (-μ * min s R) * exp (μ * (s - σ)) := by ring
     have hbwd : ∀ s ≥ s₀,
         ∫ σ in Ioi s, exp (-γ₂ * (σ - s)) * h σ ≤ Q * exp (-μ * min s R) / γ₂ := by
-      intro s hs
-      set c := Q * exp (-μ * min s R) * exp (γ₂ * s) with hc_def
-      have hioi : IntegrableOn (fun σ ↦ c * exp (-γ₂ * σ)) (Ioi s) :=
-        (integrableOn_exp_mul_Ioi (neg_lt_zero.2 hγ₂) s).const_mul c
-      have hint : ∀ σ ∈ Ioi s, exp (-γ₂ * (σ - s)) * h σ ≤ c * exp (-γ₂ * σ) := by
-        intro σ hσ
-        have hσ' : s ≤ σ := (mem_Ioi.1 hσ).le
-        have e2 : exp (-μ * min σ R) ≤ exp (-μ * min s R) :=
-          exp_le_exp.2 (by nlinarith [min_le_min_right R hσ'])
-        calc exp (-γ₂ * (σ - s)) * h σ ≤ exp (-γ₂ * (σ - s)) * (Q * exp (-μ * min σ R)) :=
-              mul_le_mul_of_nonneg_left (hhQ σ (hs.trans hσ')) (exp_pos _).le
-          _ ≤ exp (-γ₂ * (σ - s)) * (Q * exp (-μ * min s R)) := by gcongr
-          _ = c * exp (-γ₂ * σ) := by
-              rw [hc_def, show -γ₂ * (σ - s) = γ₂ * s + -γ₂ * σ by ring, exp_add]; ring
-      have hexp : exp (γ₂ * s) * exp (-γ₂ * s) = 1 := by
-        rw [← exp_add, ← exp_zero]; congr 1; ring
-      calc ∫ σ in Ioi s, exp (-γ₂ * (σ - s)) * h σ
-          ≤ ∫ σ in Ioi s, c * exp (-γ₂ * σ) :=
-            setIntegral_le_of_forall_le_of_nonneg measurableSet_Ioi hioi
-              (fun σ _ ↦ by positivity) hint
-        _ = c * (-exp (-γ₂ * s) / -γ₂) := by
-            rw [integral_const_mul, integral_exp_mul_Ioi (neg_lt_zero.2 hγ₂)]
-        _ = Q * exp (-μ * min s R) * (exp (γ₂ * s) * exp (-γ₂ * s)) / γ₂ := by
-            rw [hc_def, neg_div_neg_eq]; ring
-        _ = Q * exp (-μ * min s R) / γ₂ := by rw [hexp, mul_one]
+      refine fun s hs ↦ setIntegral_Ioi_exp_kernel_le hγ₂ (by positivity) fun σ hσ ↦ ?_
+      have hσ' : s ≤ σ := (mem_Ioi.1 hσ).le
+      calc h σ ≤ Q * exp (-μ * min σ R) := hhQ σ (hs.trans hσ')
+        _ ≤ Q * exp (-μ * min s R) :=
+          mul_le_mul_of_nonneg_left (exp_le_exp.2 (by nlinarith [min_le_min_right R hσ'])) hQ0
     -- The integral inequality bounds the weighted supremum by `A + M / 2`.
     have hbound : ∀ s ≥ s₀, exp (μ * min s R) * f s ≤ A + M / 2 := by
       intro s hs
@@ -235,7 +229,9 @@ theorem exists_le_mul_exp_neg_of_le_integral_exp_kernel {f ε h : ℝ → ℝ}
             mul_le_mul_of_nonneg_left hfs (exp_pos _).le
         _ = (max K 0 * exp (μ * s₀) + Q * L) * (exp (μ * min s R) * exp (-μ * min s R)) := by
             ring
-        _ = A + η * L * M := by rw [← exp_add, hA_def, hQ_def]; simp; ring
+        _ = A + η * L * M := by
+            rw [← exp_add, show μ * min s R + -μ * min s R = 0 by ring, exp_zero, hA_def, hQ_def]
+            ring
         _ = A + M / 2 := by rw [hηL]; ring
     have hMle : M ≤ A + M / 2 := csSup_le hSne (by rintro _ ⟨s, hs, rfl⟩; exact hbound s hs)
     intro s hs
