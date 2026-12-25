@@ -47,6 +47,11 @@ pseudoholomorphic for the structures `σ.J b_k`, read in a chart `c` that is the
   `exists_pos_forall_le_exists_strictMono_isBubbleTreeNeck_onePoint`, in both charts, along one
   subsequence, together with the three bounds at every level of the rescalings at centres `0` and
   scales `1` at each bubbling point, such as the root level of the tree there;
+* `exists_isUniformFloerData_closedBall_forall_isBubbleLevel_onePoint`: for each radius `R`, data
+  uniform over a window `C × closedBall 0 R` that depend only on `σ`, `e` and `R`, together with,
+  for any such spheres, along any subsequence and for any such level at `z ∈ Z ∩ V`, parameters of
+  the structures of the spheres in `C`, the regularity and the Floer equation of the readings, and
+  the three bounds above. The next two theorems start from it;
 * `exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_onePoint`: for each radius
   `R` there is `δ₀ > 0`, depending only on `σ`, `e` and `R`, such that for any such spheres,
   along any subsequence and for any such level at a point `z` of the disc of radius `R` whose
@@ -92,7 +97,9 @@ the three bounds above. Its data are `σ.J (φ p)`, `0`, `0` at parameters `p_k`
 in a compact set `C`, uniform over a window `C × closedBall 0 R` fixed before the spheres, on
 the preimage of the complex disc of radius `R`
 (`Floer.JHSimplex.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall`),
-so that its threshold does not depend on the spheres.
+so that its threshold does not depend on the spheres. These data, with the parameters of given
+spheres and the three bounds, are
+`exists_isUniformFloerData_closedBall_forall_isBubbleLevel_onePoint`.
 
 The limit of the values at points of the neck follows the proof of
 `exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_onePoint` above, with the
@@ -315,6 +322,91 @@ theorem exists_pos_forall_le_exists_strictMono_isBubbleTreeNeck_and_annulus_oneP
         ⟨_, invChart_symm_eq_smul⟩ hV' hvint' hm' hχ hz hzV hl
     exact ⟨houter, fun hmη ↦ hannulus hmη hηδ, hinner⟩
 
+/-- **Uniform data and the root-neck bounds in parametric form, for spheres.** Let `σ` be a
+family of Floer data over the `n`-simplex on a compact boundaryless manifold, `e : M → F` an
+injective `C¹` map and `R` a radius. There are a compact set `C` of parameters, a map `φ` from
+the parameters to the simplex, constants `c₁`, `B` and a set `W` such that the structures
+`σ.J (φ p)`, the same at every domain point, with zero Hamiltonians, satisfy `IsUniformFloerData`
+on `W` over the window `C × closedBall 0 R`, the points of `ℝ²` whose complex coordinate has norm
+less than `R` lie in `closedBall 0 R`, and the following holds. Let the spheres `w_k`, the chart
+`c`, the open set `V`, the finite set `Z`, the map `v` and the masses `m` be as in
+`eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint`, and write `u_k y = w_k (c y)`. Let
+`χ` be a subsequence, `z ∈ Z ∩ V`, and let a level of the rescalings `y ↦ u_{χ k}(0 + 1 • y)` at
+`z` be given, for the zero Hamiltonians and a structure `J₀`. Then there are parameters `p_k ∈ C`
+such that, on the preimage of the complex disc of radius `R` and eventually in `k`, the `u_{χ k}`
+are `C³` and solve the Floer equation for the structures `σ.J (φ p_k)`, and the bounds of
+`eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint` on the outer collars, the annulus
+and the inner collars hold.
+
+These are the data and the hypotheses on the maps and the neck that the library's parametric
+theorems on the neck between the identity rescaling and a level take, such as
+`IsNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_zero_one`;
+the data depend only on `σ`, `e` and `R`. -/
+theorem exists_isUniformFloerData_closedBall_forall_isBubbleLevel_onePoint
+    (σ : JHSimplex ω n) (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) (R : ℝ) :
+    ∃ (C : Set (Fin (n + 1) → ℝ)) (φ : (Fin (n + 1) → ℝ) → orderPolytope (Fin n)) (c₁ B : ℝ)
+      (W : Set ((Fin (n + 1) → ℝ) × (ℝ × ℝ))),
+      IsCompact C ∧
+      σ.isNondegenerate.IsUniformFloerData e
+        (fun p _ x ↦ (σ.J (φ p)).almostComplexStructureAt x) (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) W
+        C (closedBall 0 R) c₁ B ∧
+      equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R ⊆ closedBall 0 R ∧
+      ∀ ⦃b : ℕ → orderPolytope (Fin n)⦄ ⦃w : ℕ → OnePoint ℂ → M⦄,
+      (∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k)) →
+      (∀ k, IsPseudoholomorphic
+        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k)) →
+      ∀ ⦃c : ℂ → OnePoint ℂ⦄, (∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ)) →
+      ∀ ⦃V : Set (ℝ × ℝ)⦄, IsOpen V → ∀ ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃m : ℝ × ℝ → ℝ⦄,
+      IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) (V \ ↑Z) →
+      (∀ z ∈ Z, z ∈ V → ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
+          ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+            (fun y ↦ w k (c (equivRealProdCLM.symm y))) y) atTop
+        (𝓝 (m z + ∫ y in ball z ε \ {z}, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y))) →
+      ∀ ⦃χ : ℕ → ℕ⦄, StrictMono χ → ∀ ⦃z : ℝ × ℝ⦄, z ∈ Z → z ∈ V →
+      ∀ ⦃J₀ : SmoothAlmostComplexStructure I M⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
+        ⦃Z' : Finset (ℝ × ℝ)⦄ ⦃v' : ℝ × ℝ → M⦄ ⦃q' : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
+      SmoothTwoForm.IsBubbleLevel ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e
+        (fun k y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (fun _ ↦ 0) (fun _ ↦ 1) z ε' s' Z' v'
+        q' m' a →
+      ∃ p : ℕ → Fin (n + 1) → ℝ, (∀ k, p k ∈ C) ∧
+        (∀ᶠ k in atTop, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3
+          (fun y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (equivRealProdCLM.symm ⁻¹' ball 0 R)) ∧
+        (∀ᶠ k in atTop, ∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R,
+          IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+            ((σ.J (φ (p k))).almostComplexStructureAt (w (χ k) (c (equivRealProdCLM.symm y))))
+            (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+              (fun y ↦ w (χ k) (c (equivRealProdCLM.symm y))) y).toLinearMap) ∧
+        (∀ η' > 0, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ k in atTop,
+          ∫ y in {y : ℂ | r / 2 ≤ ‖y - equivRealProdCLM.symm (s' k)‖ ∧
+              ‖y - equivRealProdCLM.symm (s' k)‖ ≤ 3 * r / 2},
+            ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+              (fun y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (equivRealProdCLM y) < η') ∧
+        (∀ ⦃η δ : ℝ⦄, m z ≤ a + η → η < δ → ∀ᶠ ρ in 𝓝[>] 0, ∀ᶠ k in atTop,
+          ∫ y in {y : ℂ | 2 * ε' k ≤ ‖y - equivRealProdCLM.symm (s' k)‖ ∧
+              ‖y - equivRealProdCLM.symm (s' k)‖ ≤ 2 * ρ},
+            ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+              (fun y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (equivRealProdCLM y) < δ) ∧
+        (∀ η' > 0, ∀ᶠ R' in atTop, ∀ᶠ k in atTop,
+          ∫ y in {y : ℂ | R' * ε' k / 2 ≤ ‖y - equivRealProdCLM.symm (s' k)‖ ∧
+              ‖y - equivRealProdCLM.symm (s' k)‖ ≤ 3 * (R' * ε' k) / 2},
+            ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+              (fun y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (equivRealProdCLM y) < η') := by
+  -- Data uniform over a window `C × closedBall 0 R` that does not depend on the spheres, for a
+  -- parametrization `φ` of the simplex by a compact set `C`.
+  obtain ⟨C, φ, c₁, B, W, hC, hφC, hF, hDR⟩ :=
+    σ.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall he R
+  refine ⟨C, φ, c₁, B, W, hC, hF, hDR, fun b w hw hhol c hc V hV Z v m hvint hm χ hχ z hz hzV J₀
+    ε' s' Z' v' q' m' a hl ↦ ?_⟩
+  -- Parameters of the structures of the spheres, and the root-neck bounds.
+  obtain ⟨p, -, -, hpC, hφp, -⟩ := hφC b
+  obtain ⟨hsm, hlin, -⟩ :=
+    σ.eventually_contMDiffOn_and_isComplexLinearMap_and_integrableOn_onePoint
+      (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (fun k ↦ hφp (χ k)) hc
+      (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
+  exact ⟨p ∘ χ, fun k ↦ hpC (χ k), hsm, hlin,
+    σ.eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint he.continuous he_inj hw hhol hc
+      hV hvint hm hχ hz hzV hl⟩
+
 /-- **No energy is lost in the neck between a limit sphere and a root level.** Let `σ` be a
 family of Floer data over the `n`-simplex on a compact boundaryless manifold, `e : M → F` an
 injective `C¹` map and `R` a radius. There is `δ₀ > 0` with the following property. Let the spheres
@@ -360,24 +452,17 @@ theorem exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_onePoi
             (fun y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (equivRealProdCLM y) < η' := by
   -- Data uniform over a window `C × closedBall 0 R` that does not depend on the spheres, for a
   -- parametrization `φ` of the simplex by a compact set `C`.
-  obtain ⟨C, φ, c₁, B, _, hC, hφC, hF, hDR⟩ :=
-    σ.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall he R
+  obtain ⟨C, φ, c₁, B, _, hC, hF, hDR, hbd⟩ :=
+    σ.exists_isUniformFloerData_closedBall_forall_isBubbleLevel_onePoint he he_inj R
   obtain ⟨δ₀, hδ₀, hneck⟩ :=
     σ.isNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_zero_one
       (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 R) hF
   refine ⟨δ₀, hδ₀, fun b w hw hhol c hc V hV Z v m hvint hm χ hχ z hz hzV hzR J₀ ε' s' Z' v' q' m'
     a hl η δ hmη hηδ hδ ↦ ?_⟩
-  obtain ⟨p, -, -, hpC, hφp, -⟩ := hφC b
-  obtain ⟨hout, hann, hin⟩ :=
-    σ.eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint he.continuous he_inj hw hhol hc
-      hV hvint hm hχ hz hzV hl
-  obtain ⟨hsm, hlin, -⟩ :=
-    σ.eventually_contMDiffOn_and_isComplexLinearMap_and_integrableOn_onePoint
-      (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (fun k ↦ hφp (χ k)) hc
-      (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
-  exact hneck (p := p ∘ χ) (U := equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R) hl hδ
-    (.of_forall fun k ↦ hpC (χ k)) (isOpen_ball.preimage equivRealProdCLM.symm.continuous)
-    hDR hzR hsm hlin hout (hann hmη hηδ) hin
+  obtain ⟨p, hpC, hsm, hlin, hout, hann, hin⟩ := hbd hw hhol hc hV hvint hm hχ hz hzV hl
+  exact hneck (p := p) (U := equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R) hl hδ (.of_forall hpC)
+    (isOpen_ball.preimage equivRealProdCLM.symm.continuous) hDR hzR hsm hlin hout (hann hmη hηδ)
+    hin
 
 /-- **Points in the neck between a limit sphere and a root level tend to the level's value at
 `∞`.** Let `σ` be a family of Floer data over the `n`-simplex on a compact boundaryless manifold,
@@ -418,24 +503,17 @@ theorem exists_pos_forall_tendsto_of_isBubbleLevel_onePoint
       Tendsto (fun k ↦ e (w (χ k) (c (equivRealProdCLM.symm (y k))))) atTop (𝓝 (e q')) := by
   -- Data uniform over a window `C × closedBall 0 R` that does not depend on the spheres, for a
   -- parametrization `φ` of the simplex by a compact set `C`.
-  obtain ⟨C, φ, c₁, B, _, hC, hφC, hF, hDR⟩ :=
-    σ.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall he R
+  obtain ⟨C, φ, c₁, B, _, hC, hF, hDR, hbd⟩ :=
+    σ.exists_isUniformFloerData_closedBall_forall_isBubbleLevel_onePoint he he_inj R
   obtain ⟨δ₀, hδ₀, hneck⟩ :=
     σ.isNondegenerate.exists_pos_forall_tendsto_of_isBubbleLevel_zero_one
       (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 R) hF
   refine ⟨δ₀, hδ₀, fun b w hw hhol c hc V hV Z v m hvint hm χ hχ z hz hzV hzR J₀ ε' s' Z' v' q' m'
     a hl η δ hmη hηδ hδ y hy hy' ↦ ?_⟩
-  obtain ⟨p, -, -, hpC, hφp, -⟩ := hφC b
-  obtain ⟨hout, hann, hin⟩ :=
-    σ.eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint he.continuous he_inj hw hhol hc
-      hV hvint hm hχ hz hzV hl
-  obtain ⟨hsm, hlin, -⟩ :=
-    σ.eventually_contMDiffOn_and_isComplexLinearMap_and_integrableOn_onePoint
-      (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (fun k ↦ hφp (χ k)) hc
-      (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
-  exact hneck (p := p ∘ χ) (U := equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R) hl hδ
-    (.of_forall fun k ↦ hpC (χ k)) (isOpen_ball.preimage equivRealProdCLM.symm.continuous)
-    hDR hzR hsm hlin hout (hann hmη hηδ) hin hy hy'
+  obtain ⟨p, hpC, hsm, hlin, hout, hann, hin⟩ := hbd hw hhol hc hV hvint hm hχ hz hzV hl
+  exact hneck (p := p) (U := equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R) hl hδ (.of_forall hpC)
+    (isOpen_ball.preimage equivRealProdCLM.symm.continuous) hDR hzR hsm hlin hout (hann hmη hηδ)
+    hin hy hy'
 
 end SymplecticGeometry.Floer.JHSimplex
 
