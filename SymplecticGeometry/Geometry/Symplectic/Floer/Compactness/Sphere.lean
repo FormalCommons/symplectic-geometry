@@ -113,9 +113,12 @@ The proof of the change of variables follows that of Tau Ceti's
 Composing a Möbius transformation `A` with a dilation `D : z ↦ λ z`, which fixes `∞`, changes the
 reading in the chart at `∞` by the scaling `y ↦ λ⁻¹ y` of the plane. The density of the rescaled
 reading is the scaled density (`TauCeti.SmoothTwoForm.floerEnergyDensity_rescale`), so by the
-change of variables `LinearMap.integral_image_affine` the integral of its absolute value over a
-bounded set `S` is that of the absolute value of a fixed integrable density over the image of `S`,
-which lies in a small ball about `0` for large `λ`. So that integral can be made as small as
+change of variables `LinearMap.integral_image_affine`
+(`SmoothTwoForm.setIntegral_abs_floerEnergyDensity_rescale`, the sibling for the absolute value of
+Tau Ceti's `TauCeti.SmoothTwoForm.setIntegral_floerEnergyDensity_rescale`, and proved as it is)
+the integral of its absolute value over a bounded set `S` is that of the absolute value of a
+fixed integrable density over the image of `S`, which lies in a small ball about `0` for large
+`λ`. So that integral can be made as small as
 wanted, keeping the value at `∞`
 (`SmoothTwoForm.exists_smul_infty_eq_and_setIntegral_abs_floerEnergyDensity_zero_invChart_lt`).
 
@@ -141,6 +144,8 @@ wanted, keeping the value at `∞`
   the energies of non-overlapping parts of the two readings add up to at most that of the sphere.
 * `SmoothTwoForm.energy_eq_setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_inv`: the
   energy of the sphere is that of the two complementary discs.
+* `SmoothTwoForm.setIntegral_abs_floerEnergyDensity_rescale`: the integral of the absolute value
+  of the energy density is invariant under the rescaling `w ↦ c + ε w`.
 * `SmoothTwoForm.exists_smul_infty_eq_and_setIntegral_abs_floerEnergyDensity_zero_invChart_lt`: a
   Möbius reparametrization, with its value at `∞` kept, can be chosen so that the absolute value
   of the energy density of a smooth sphere has as small an integral as wanted over a given bounded
@@ -583,6 +588,23 @@ theorem energy_eq_setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_
     (floerEnergyDensity_zero ω v y).symm)
 
 omit [FiniteDimensional ℝ E] [I.Boundaryless] in
+/-- **The absolute energy density of a rescaled map.** The integral over a set `s` of the absolute
+value of the energy density of the rescaled map `w ↦ u(c + ε w)` for the rescaled perturbation
+`ε K(c + ε w)` is the integral of the absolute value of the energy density of `u` for `K` over the
+image `c + ε • s`. As for `setIntegral_floerEnergyDensity_rescale`, this is the affine change of
+variables `LinearMap.integral_image_affine`, and needs neither measurability of `s` nor
+`ε ≠ 0`. -/
+theorem setIntegral_abs_floerEnergyDensity_rescale (ω : SmoothTwoForm I M)
+    {Ks Kt : ℝ × ℝ → M → ℝ} {u : ℝ × ℝ → M} {c : ℝ × ℝ} {ε : ℝ} (s : Set (ℝ × ℝ)) :
+    ∫ w in s, |ω.floerEnergyDensity (fun w x ↦ ε * Ks (c + ε • w) x)
+        (fun w x ↦ ε * Kt (c + ε • w) x) (fun w ↦ u (c + ε • w)) w| =
+      ∫ z in (fun w ↦ c + ε • w) '' s, |ω.floerEnergyDensity Ks Kt u z| := by
+  have h := LinearMap.integral_image_affine (ε • LinearMap.id) c
+    (fun z ↦ |ω.floerEnergyDensity Ks Kt u z|) s volume
+  simp only [LinearMap.smul_apply, LinearMap.id_apply] at h
+  simp [h, ω.floerEnergyDensity_rescale, LinearMap.det_smul, abs_mul]
+
+omit [FiniteDimensional ℝ E] [I.Boundaryless] in
 /-- **A Möbius reparametrization of a smooth sphere, with the same value at `∞`, has little energy
 over a bounded part of its chart at `∞`.** Let `w` be a smooth map of the Riemann sphere, `A` a
 Möbius transformation, `S` a bounded set of the plane and `c > 0`. Then there is a Möbius
@@ -619,9 +641,9 @@ theorem exists_smul_infty_eq_and_setIntegral_abs_floerEnergyDensity_zero_invChar
     (by simp [hμ.ne'])
   have hD : D • (∞ : OnePoint ℂ) = ∞ := by simp [D, smul_infty_eq_self_iff]
   have hread : (fun y ↦ w ((A * D) • invChart.symm (equivRealProdCLM.symm y))) =
-      fun y ↦ v (0 + μ • y) := by
+      fun y ↦ v (μ • y) := by
     funext y
-    simp only [v, zero_add, _root_.map_smul, Complex.real_smul, mul_smul]
+    simp only [v, _root_.map_smul, Complex.real_smul, mul_smul]
     congr 2
     rw [← invChart_symm_eq_smul]
     rcases eq_or_ne (equivRealProdCLM.symm y) 0 with h | h
@@ -632,18 +654,9 @@ theorem exists_smul_infty_eq_and_setIntegral_abs_floerEnergyDensity_zero_invChar
       simp [D, mul_comm]
   refine ⟨A * D, by rw [mul_smul, hD], ?_⟩
   -- The integral of `|·|` of the rescaled density over `S` is that of `|f|` over the image of `S`.
-  have himage : ∫ y in S, |ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
-      (fun y ↦ v (0 + μ • y)) y| = ∫ y in (fun y ↦ μ • y) '' S, |f y| := by
-    have h := LinearMap.integral_image_affine (μ • LinearMap.id) 0 (fun y ↦ |f y|) S volume
-    have hd := fun y ↦ ω.floerEnergyDensity_rescale (Ks := fun _ _ ↦ 0) (Kt := fun _ _ ↦ 0)
-      (u := v) (c := (0 : ℝ × ℝ)) (ε := μ) (w := y)
-    simp only [mul_zero] at hd
-    simp only [zero_add, LinearMap.smul_apply, LinearMap.id_apply] at h
-    rw [h]
-    refine integral_congr_ae (.of_forall fun y ↦ ?_)
-    beta_reduce
-    rw [hd, zero_add, abs_mul, LinearMap.det_smul, LinearMap.det_id, mul_one, smul_eq_mul,
-      Module.finrank_prod, Module.finrank_self, one_add_one_eq_two, abs_pow, abs_of_pos hμ]
+  have himage := ω.setIntegral_abs_floerEnergyDensity_rescale (Ks := fun _ _ ↦ 0)
+    (Kt := fun _ _ ↦ 0) (u := v) (c := 0) (ε := μ) S
+  simp only [mul_zero, zero_add] at himage
   rw [hread, himage]
   -- The image of `S` lies in the ball of radius `ε` about `0`.
   have hsub : (fun y ↦ μ • y) '' S ⊆ Metric.ball 0 ε := by
