@@ -447,7 +447,8 @@ theorem forall_flow_neg_mem_of_fst_eq_zero
   -- Join steps of length at most one over `[0, t]`.
   refine forall_mem_Icc_of_step (t := t) (P := fun u ↦ Φ (-u) x ∈ closedBall (0 : Eₛ) r ×ˢ
       closedBall (0 : Eᵤ) r ∧ (Φ (-u) x).1 = 0 ∧ ‖(Φ (-u) x).2‖ ≤ ‖x.2‖)
-    (by simpa [hΦ.map_zero x hx, hx0] using hx) (fun u _ v hv _ ⟨huK, hu0, hur⟩ ↦ ?_) t ⟨ht, le_rfl⟩
+    one_pos (by simpa [hΦ.map_zero x hx, hx0] using hx) (fun u _ v hv _ ⟨huK, hu0, hur⟩ ↦ ?_) t
+    ⟨ht, le_rfl⟩
   -- One more step of length `v ≤ 1` backward, from `Φ (-u) x`.
   obtain ⟨h1, h2, h3⟩ := forall_flow_neg_mem_Icc_one_of_fst_eq_zero hΦ hexp hu0
     (hur.trans_lt hxr) v ⟨hv.1.le, hv.2⟩

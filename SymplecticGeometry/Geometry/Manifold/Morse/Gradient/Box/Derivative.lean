@@ -180,7 +180,7 @@ theorem mapsConeGraphs_of_forall_hasFDerivAt
   refine forall_mem_Icc_of_step (P := fun u ↦ ContinuousLinearMap.MapsConeGraphs
       (((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
         (fderiv ℝ (B.q ∘ negGradientFlow g hf u ∘ B.q.symm) (B.addL x))).comp B.addL) S)
-    ?_ (fun u hu v hv huv hP ↦ ?_) t ⟨ht, le_rfl⟩
+    one_pos ?_ (fun u hu v hv huv hP ↦ ?_) t ⟨ht, le_rfl⟩
   · -- At time zero the derivative, read in `B.stable × B.unstable`, is the identity.
     have hid : (((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
         (fderiv ℝ (B.q ∘ negGradientFlow g hf 0 ∘ B.q.symm) (B.addL x))).comp B.addL) =

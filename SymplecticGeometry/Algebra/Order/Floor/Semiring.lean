@@ -12,7 +12,7 @@ import Mathlib.Tactic.Linarith
 import TauCeti.Algebra.Order.Floor.Semifield
 
 /-!
-# The cells of a uniform mesh, and induction in steps of length at most one
+# The cells of a uniform mesh, and induction in steps of bounded length
 
 A supplement to `Mathlib.Algebra.Order.Floor.Semiring`: in a linearly ordered field with a floor,
 the closed intervals `[a + j h, a + (j + 1) h]`, `j < N`, of the mesh of step `h > 0` cover
@@ -23,9 +23,11 @@ has such a mesh with cells as small as wanted (`SymplecticGeometry.exists_mesh_I
 Its number of cells and its step come from Tau Ceti's `TauCeti.exists_eq_natCast_mul_of_pos`,
 which writes `(b - a) / h₀` as `N τ` with `0 < τ < 1`.
 
-In a linearly ordered ring with a floor, which need not be a field, a property that holds at `0`,
-and passes from `u ≥ 0` to `v + u` for each `v ∈ (0, 1]` with `u + v ≤ t`, holds on all of `[0, t]`
-(`SymplecticGeometry.forall_mem_Icc_of_step`). The proof is an induction on `⌈u⌉₊`.
+In the same setting, for `h > 0`, a property that holds at `0`, and passes from `u ≥ 0` to
+`v + u` for each `v ∈ (0, h]` with `u + v ≤ t`, holds on all of `[0, t]`
+(`SymplecticGeometry.forall_mem_Icc_of_step`). The proof is an induction on `⌈u / h⌉₊`. A field
+is needed for an arbitrary `h`: in a non-archimedean ordered ring, steps of an infinitesimal
+length never reach `1`.
 -/
 
 public section
@@ -68,16 +70,16 @@ theorem exists_mesh_Icc {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRi
   exact ⟨le_add_of_nonneg_right (mul_nonneg h₂ hh.le),
     by nlinarith [mul_le_mul_of_nonneg_right h₁ hh.le]⟩
 
-/-- **Induction on `[0, t]` in steps of length at most one.** In a linearly ordered ring with a
-floor, if `P 0` holds, and `P u` implies `P (v + u)` whenever `0 ≤ u`, `0 < v ≤ 1` and
-`u + v ≤ t`, then `P u` holds for every `u ∈ [0, t]`. -/
-theorem forall_mem_Icc_of_step {K : Type*} [Ring K] [LinearOrder K] [IsStrictOrderedRing K]
-    [FloorSemiring K] {t : K} {P : K → Prop} (h0 : P 0)
-    (hstep : ∀ u ≥ (0 : K), ∀ v ∈ Ioc (0 : K) 1, u + v ≤ t → P u → P (v + u)) :
+/-- **Induction on `[0, t]` in steps of length at most `h`.** In a linearly ordered field with a
+floor, let `h > 0`. If `P 0` holds, and `P u` implies `P (v + u)` whenever `0 ≤ u`, `0 < v ≤ h`
+and `u + v ≤ t`, then `P u` holds for every `u ∈ [0, t]`. -/
+theorem forall_mem_Icc_of_step {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+    [FloorSemiring K] {t h : K} {P : K → Prop} (hh : 0 < h) (h0 : P 0)
+    (hstep : ∀ u ≥ (0 : K), ∀ v ∈ Ioc (0 : K) h, u + v ≤ t → P u → P (v + u)) :
     ∀ u ∈ Icc 0 t, P u := by
-  -- By induction on `n`, `P u` holds at every `u ∈ [0, t]` with `u ≤ n`.
-  suffices h : ∀ n : ℕ, ∀ u ∈ Icc 0 t, u ≤ n → P u from
-    fun u hu ↦ h ⌈u⌉₊ u hu (Nat.le_ceil u)
+  -- By induction on `n`, `P u` holds at every `u ∈ [0, t]` with `u ≤ n h`.
+  suffices H : ∀ n : ℕ, ∀ u ∈ Icc 0 t, u ≤ n * h → P u from
+    fun u hu ↦ H ⌈u / h⌉₊ u hu ((div_le_iff₀ hh).1 (Nat.le_ceil _))
   intro n
   induction n with
   | zero =>
@@ -86,12 +88,13 @@ theorem forall_mem_Icc_of_step {K : Type*} [Ring K] [LinearOrder K] [IsStrictOrd
     exact h0
   | succ n ih =>
     rintro u ⟨hu0, hut⟩ hu
-    rcases le_or_gt u n with hun | hnu
+    rcases le_or_gt u (n * h) with hun | hnu
     · exact ih u ⟨hu0, hut⟩ hun
-    · have hv : u - n ∈ Ioc (0 : K) 1 :=
-        ⟨sub_pos.2 hnu, sub_le_iff_le_add'.2 (by exact_mod_cast hu)⟩
-      have hnt : (n : K) ∈ Icc 0 t := ⟨n.cast_nonneg, hnu.le.trans hut⟩
-      have := hstep n n.cast_nonneg (u - n) hv (by rwa [add_sub_cancel]) (ih n hnt le_rfl)
+    · have hnh : (0 : K) ≤ n * h := mul_nonneg n.cast_nonneg hh.le
+      have hv : u - n * h ∈ Ioc (0 : K) h :=
+        ⟨sub_pos.2 hnu, sub_le_iff_le_add'.2 (by push_cast at hu; linarith)⟩
+      have := hstep _ hnh (u - n * h) hv (by rwa [add_sub_cancel])
+        (ih _ ⟨hnh, hnu.le.trans hut⟩ le_rfl)
       rwa [sub_add_cancel] at this
 
 end SymplecticGeometry
