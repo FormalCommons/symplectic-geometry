@@ -28,16 +28,13 @@ map `W_IJ → Z_I`) to the preimage `φ_J⁻¹ U_J`, which has the same points a
 
 ## Main definitions and results
 
-* For the inclusion `j : φ_J⁻¹ U_J → W_IJ`, which is
-  `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapInclusion h`, the squares
-  `j ≫ w = (φ_J⁻¹ U_J → Z_J)` (`regZeroSetOverlapInclusion_comp_ofHom_subtypeVal`) and
-  `j ≫ ψ = p ≫ (φ_I⁻¹ U_I → Z_I)`
-  (`regZeroSetOverlapInclusion_comp_ofHom_regZeroSetSliceFootprint`), and its equivariance
-  `regZeroSetOverlapInclusion_restrictAction`.
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapOrientationIso h`: the isomorphism from
   the restriction of `𝓕_J` to `φ_J⁻¹ U_J` to the pullback along `p` of the restriction of `𝓕_I`
-  to `φ_I⁻¹ U_I`, the pullback along `j` of `regZeroSetSliceOrientationIso h` between the
-  identifications of iterated pullbacks for the two squares
+  to `φ_I⁻¹ U_I`, the pullback along the inclusion
+  `j = TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapInclusion h : φ_J⁻¹ U_J → W_IJ` of
+  `regZeroSetSliceOrientationIso h` between the identifications of iterated pullbacks for the
+  squares `regZeroSetOverlapInclusion_comp_ofHom_subtypeVal` and
+  `regZeroSetOverlapInclusion_comp_ofHom_regZeroSetSliceFootprint` of `FootprintOverlap.lean`
   (`regZeroSetOverlapOrientationIso_def`).
 * `TauCeti.ImplicitAtlasWithBoundary.isHom_regZeroSetOverlapOrientationIso_hom`: it is
   `Γ_J`-equivariant, with `Γ_J` acting on the target through the restriction `Γ_J → Γ_I`.
@@ -68,49 +65,6 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
   {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
-
-/-- For `I ⊆ J`, the inclusion of the preimage of `U_J` into `W_IJ`, followed by the inclusion of
-`W_IJ` into `Z_J`, is the inclusion of the preimage of `U_J` into `Z_J`. -/
-theorem regZeroSetOverlapInclusion_comp_ofHom_subtypeVal {I J : Finset A} (h : I ⊆ J) :
-    𝒜.regZeroSetOverlapInclusion h ≫ ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) =
-      ofHom (ContinuousMap.subtypeVal
-        ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I) :
-          Set (𝒜.regZeroSet J))) := by
-  rw [regZeroSetOverlapInclusion_def, ← ofHom_comp, ContinuousMap.subtypeVal_comp_inclusion]
-
-/-- For `I ⊆ J`, the inclusion of the preimage of `U_J` into `W_IJ`, followed by the footprint map
-`ψ_IJ : W_IJ → Z_I`, is the footprint map `regZeroSetOverlapHom h` onto the preimage of `U_I`,
-followed by the inclusion of that preimage into `Z_I`. -/
-theorem regZeroSetOverlapInclusion_comp_ofHom_regZeroSetSliceFootprint {I J : Finset A}
-    (h : I ⊆ J) :
-    𝒜.regZeroSetOverlapInclusion h ≫ ofHom (𝒜.regZeroSetSliceFootprint h) =
-      𝒜.regZeroSetOverlapHom h ≫ ofHom (ContinuousMap.subtypeVal
-        ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj (𝒜.footprintInter I J) :
-          Set (𝒜.regZeroSet I))) := by
-  ext x
-  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.hom_ofHom,
-    ConcreteCategory.hom_ofHom, ContinuousMap.subtypeVal_apply, coe_regZeroSetOverlapHom_apply]
-
-/-- For `I ⊆ J`, the inclusion of the preimage of `U_J` into `W_IJ` intertwines the actions of
-`Γ_J` on both, restricted from its action on `Z_J`. -/
-theorem regZeroSetOverlapInclusion_restrictAction {I J : Finset A} (h : I ⊆ J)
-    (g : (α : J) → Γ α)
-    (x : TopCat.of ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I))) :
-    𝒜.regZeroSetOverlapInclusion h
-        (restrictAction (Y := TopCat.of (𝒜.regZeroSet J))
-          (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regZeroSet J)
-            (𝒜.mapsTo_regLocusAct_regZeroSet J)) _
-          (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint J))
-            (𝒜.regZeroSetFootprint_restrictAction J) (𝒜.footprintInter J I)) g x) =
-      restrictAction (Y := TopCat.of (𝒜.regZeroSet J))
-        (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regZeroSet J)
-          (𝒜.mapsTo_regLocusAct_regZeroSet J))
-        (𝒜.regZeroSetSlice h) (𝒜.mapsTo_restrictAction_regZeroSetSlice h) g
-        (𝒜.regZeroSetOverlapInclusion h x) := by
-  refine Subtype.ext ?_
-  rw [restrictAction_apply_coe,
-    coe_regZeroSetOverlapInclusion_apply, coe_regZeroSetOverlapInclusion_apply,
-    restrictAction_apply_coe]
 
 variable (k : Type w) [CommRing k]
 
