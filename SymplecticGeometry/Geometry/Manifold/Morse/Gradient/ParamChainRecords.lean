@@ -959,25 +959,6 @@ theorem IsPadEndsChart.runsAlongBroken {bs be : Bool} {k : ℕ}
   exact ⟨γ', X, _, neg_nonneg.2 (Real.log_nonpos (hτ i (mem_univ i)).1
     ((hτ i (mem_univ i)).2.trans ha)), hseg⟩
 
-omit [TopologicalSpace Y] in
-variable {D} in
-/-- **The points of the cube behind a chart of the chains of the ends.** Let `e` be a map from
-`[0, a] ^ k × (S × K)` to the chains of the ends `D.brokenEndChains G bs be a K` that is a chart
-`P` with zeros put at the ends of its box parameters (`BoxChainData.IsPadEndsChart`). For
-`a ≤ a₀` and `K` in the closed ball of radius `R`, the point
-`(Fin.padEnds _ q.1, q.2)` at which `P` takes the value `e q` lies in the cube
-`[0, a₀] ^ (n + 1) × S × closedBall 0 R`. -/
-theorem IsPadEndsChart.mem_cube {bs be : Bool} {k : ℕ} {hk : n + 1 = bs.toNat + k + be.toNat}
-    {a : ℝ} (ha : a ≤ a₀) {K : Set (D.B n).unstable} {R : ℝ} (hK : K ⊆ closedBall 0 R)
-    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) → D.brokenEndChains G bs be a K}
-    (he : D.IsPadEndsChart Γ P hk e) (q : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)) :
-    (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) ∈
-      (univ.pi fun _ ↦ Icc 0 a₀) ×ˢ (S ×ˢ closedBall 0 R) := by
-  obtain ⟨-, hpar, -, -⟩ := isPadEndsChart_def.1 he q
-  have hτ' : ∀ i, Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i ∈ Icc 0 a := fun i ↦
-    hpar ▸ ((mem_brokenEndChains_iff _).1 (e q).property).2.1 i (mem_univ i)
-  exact ⟨fun i _ ↦ ⟨(hτ' i).1, (hτ' i).2.trans ha⟩, q.property.2.1, hK q.property.2.2⟩
-
 variable {D} in
 /-- **The chains of the ends are chains of the chart.** Let `P` be the chart through `n + 1`
 boxes of the induction (`BoxChainData.IsGluingTower`), for the data `D'` of `D` with the fields

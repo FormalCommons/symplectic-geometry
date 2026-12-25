@@ -51,7 +51,7 @@ parametrization `SymplecticGeometry.exists_continuousOn_flow_mem_box_and_flow_me
   `BoxChainData.eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_paramChains`,
   `BoxChainData.eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_paramChains_last`:
   so a parameter in `[0, 1]` vanishes exactly when its box is broken.
-* `SymplecticGeometry.BoxChainData.snd_eq_c_of_mem_paramChains`: a box with parameter `0`
+* `SymplecticGeometry.BoxChainData.snd_eq_c_of_mem_paramChains`: a box with parameter `≤ 0`
   whose exit point has unstable reading `0` is left at its critical point.
 * `SymplecticGeometry.BoxChainData.eq_of_mem_paramChains`: a chain with box parameters is
   determined by its first point, its parameters and its exit points at the boxes with
