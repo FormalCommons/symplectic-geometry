@@ -33,8 +33,7 @@ covariant derivative along `γ` is taken from Tau Ceti's pullback connection
 (`CovariantDerivative.hom`), in the direction `1`. For the zero-order term
 `A s = -½ J s ∘ D_s J` (`CovariantDerivative.complexLinearTermAlongCurve`), the operator
 `D / ds + A` is Tau Ceti's `CovariantDerivative.complexLinearPart` of `cov.pullback γ` in the
-direction `1`
-(`CovariantDerivative.complexLinearPart_pullback_apply_one`, through
+direction `1` (`CovariantDerivative.complexLinearPart_pullback_apply_one`, through
 `CovariantDerivative.pullback_apply_one`). Tau Ceti's
 `CovariantDerivative.complexLinearPart_apply_comm` then says that `J` commutes with it, so that
 transport for this term carries `J s₀` to `J s`

@@ -27,8 +27,8 @@ The frame `Φ₀ (s, t)` is the transport of `ψ t` from `0` to `s` along the li
 by `CovariantDerivative.transportAlongCurve`, for a smooth covariant derivative `cov` on `TM`
 (`CovariantDerivative.exists_contMDiffCovariantDerivative_isTorsionFree`) and the zero-order term
 `A = -½ J ∘ D_s J` (`CovariantDerivative.complexLinearTermAlongCurve`), where `D_s J` is the
-covariant derivative of `J` along the line. The operator
-`D / ds + A` is the complex-linear part of the pullback of `cov` along the line, which preserves
+covariant derivative of `J` along the line. The operator `D / ds + A` is the complex-linear part
+of the pullback of `cov` along the line, which preserves
 `J`; this is the `J`-preserving connection `∇ - ½ J (∇ J)` of McDuff and Salamon
 [McDuffSalamon2012], §3.1, read along each line, since `J` need not come from a structure on `M`.
 
