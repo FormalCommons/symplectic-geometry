@@ -235,19 +235,15 @@ theorem replaceLeavesSphere_spliceSphere_neckSphere (u : T.ι → OnePoint ℂ �
     (replaceLeavesSphere (spliceSphere u (neckSphere e v (u j ∞))) V :
         (T.spliceNeckTrees j hroot hleaf S).ι → OnePoint ℂ → M) =
       replaceLeavesSphere (spliceSphere u fun _ _ ↦ u j ∞) V := by
-  funext x
-  induction x using replaceLeaves_induction with
-  | inl i hi =>
-    rw [replaceLeavesSphere_replaceLeavesInl, replaceLeavesSphere_replaceLeavesInl]
-    induction i using splice_induction with
-    | inl a => rw [spliceSphere_spliceInl, spliceSphere_spliceInl]
-    | inr r =>
-      rw [spliceSphere_spliceInr, spliceSphere_spliceInr]
-      refine neckSphere_of_ne e v _ fun a h ↦ hi ⟨a, ?_⟩
-      rw [neckLeaf_apply]
-      congr 1
-      exact Subtype.ext h
-  | inr a k => rw [replaceLeavesSphere_replaceLeavesInr, replaceLeavesSphere_replaceLeavesInr]
+  refine replaceLeavesSphere_congr (fun i hi ↦ ?_) V
+  induction i using splice_induction with
+  | inl a => rw [spliceSphere_spliceInl, spliceSphere_spliceInl]
+  | inr r =>
+    rw [spliceSphere_spliceInr, spliceSphere_spliceInr]
+    refine neckSphere_of_ne e v _ fun a h ↦ hi ⟨a, ?_⟩
+    rw [neckLeaf_apply]
+    congr 1
+    exact Subtype.ext h
 
 /-- The sphere of a level of `T` in the new tree is its sphere `u i`. -/
 theorem replaceLeavesSphere_spliceNeckTreesInl (u : T.ι → OnePoint ℂ → M)
@@ -308,9 +304,11 @@ theorem sum_spliceNeckTrees {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ �
         f (replaceLeavesSphere (spliceSphere u fun _ _ ↦ u j ∞) V x) =
       ∑ i, f (u i) + ∑ a, ∑ k, f (V a k) := by
   classical
-  have h := @sum_replaceLeavesSphere_add_sum _ _ _ (T.neckLeaf j hleaf)
-    (T.neckLeaf_ne_root j hleaf hroot) (T.splice_parent_ne_some_neckLeaf j hleaf) _ _ S _ _ _ f
-    (spliceSphere u fun _ _ ↦ u j ∞) V ‹_›
+  have h : ∑ x : (T.spliceNeckTrees j hroot hleaf S).ι,
+        f (replaceLeavesSphere (spliceSphere u fun _ _ ↦ u j ∞) V x) +
+        ∑ a, f (spliceSphere u (fun _ _ ↦ u j ∞) (T.neckLeaf j hleaf a)) =
+      ∑ i, f (spliceSphere u (fun _ _ ↦ u j ∞) i) + ∑ a, ∑ k, f (V a k) :=
+    sum_replaceLeavesSphere_add_sum ..
   simp only [neckLeaf_apply, spliceSphere_spliceInr, hf, Finset.sum_const_zero, add_zero] at h
   rw [h, sum_spliceSphere]
   simp [hf]
