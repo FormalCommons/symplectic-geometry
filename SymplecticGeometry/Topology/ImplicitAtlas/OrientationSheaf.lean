@@ -66,6 +66,9 @@ the obstruction spaces in one universe `Type w` (the sheaves of
   (`TauCeti.ImplicitAtlasWithBoundary.exists_restrictAction_eq_of_regZeroSetFootprint_eq`);
 * `TauCeti.ImplicitAtlas.Core.regZeroSetToBase`: the footprint map followed by the inclusion of
   `V_I`, the map `Z_I ⟶ X` of `TopCat` along which sheaves on `X` are pulled back to `Z_I`;
+  the preimage of an open set under it (`TauCeti.ImplicitAtlas.Core.map_regZeroSetToBase_obj`);
+  its images cover `X` (`TauCeti.ImplicitAtlas.Core.exists_regZeroSetToBase_eq`); it is
+  invariant under `Γ_I` (`TauCeti.ImplicitAtlasWithBoundary.regZeroSetToBase_restrictAction`);
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOrientationSheaf`: the orientation sheaf of
   `X_I^reg` pulled back to `Z_I`;
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure`: the

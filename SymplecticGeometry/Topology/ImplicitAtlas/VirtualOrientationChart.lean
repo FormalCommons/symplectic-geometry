@@ -619,8 +619,8 @@ open `U` of `X`, the morphism `F ⟶ ι_* (chartOrientationSheaf 𝒜 k I)` that
 `TopCat.Sheaf.pullbackPushforwardAdjunction` attaches to `footprintPullbackIsoOfChartIso` sends `σ`
 to the section that, read (`TopCat.Sheaf.pushforward_obj_obj_obj`, `chartOrientationSheaf_def`,
 `SymplecticGeometry.EquivariantStructure.invariantPushforwardObjEquiv`) as a `Γ_I`-invariant
-section of `o_(X_I^reg) ⊗ o_(E_I)^∨` over `q⁻¹ U`, is the image under `φ` of the pullback of `σ`
-along `q`. -/
+section of `o_(X_I^reg) ⊗ o_(E_I)^∨` over `p⁻¹ (ι⁻¹ U)`, is the image under `φ` of the pullback
+of `σ` along `q`, restricted from `q⁻¹ U` to the equal open set `p⁻¹ (ι⁻¹ U)`. -/
 theorem coe_invariantPushforwardObjEquiv_homEquiv_footprintPullbackIsoOfChartIso_hom_app_apply
     {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)} {I : Finset A}
     (φ : (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj F ≅
@@ -681,7 +681,8 @@ of `footprintPullbackIsoOfChartIso` on the stalks at a point `x` of `V_I` sends 
 a section `σ` of `F` over an open `U` of `X` to the germ at `x` of the section `t` of
 `chartOrientationSheaf 𝒜 k I` over `ι⁻¹ U` that is, read (`chartOrientationSheaf_def`,
 `SymplecticGeometry.EquivariantStructure.invariantPushforwardObjEquiv`) as a `Γ_I`-invariant
-section of `o_(X_I^reg) ⊗ o_(E_I)^∨` over `q⁻¹ U`, the image under `φ` of the pullback of `σ`. -/
+section of `o_(X_I^reg) ⊗ o_(E_I)^∨` over `p⁻¹ (ι⁻¹ U)`, the image under `φ` of the pullback of
+`σ`, restricted from `q⁻¹ U` to the equal open set `p⁻¹ (ι⁻¹ U)`. -/
 theorem stalkFunctor_map_footprintPullbackIsoOfChartIso_hom_stalkPullbackIso_hom_germ
     {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)} {I : Finset A}
     (φ : (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj F ≅
