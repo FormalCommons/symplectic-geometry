@@ -131,9 +131,11 @@ morphisms of MF-sets in `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.C
 morphisms of its modules as chains, and apply lemmas such as `map_add` and `ModuleCat.hom_ofHom` to
 them. Its differential is the separate definition `SymplecticGeometry.MFSet.intChainComplexD`, so
 that unfolding the complex leaves a head symbol that carries the complex's own `simp` lemmas:
-`SymplecticGeometry.MFSet.intChainComplexD_succ`, and
+`SymplecticGeometry.MFSet.intChainComplexD_succ`;
 `SymplecticGeometry.MFSet.intChainComplexD_comp_intChainComplexD`, which takes the place of
-`HomologicalComplex.d_comp_d` once `simp` has unfolded the complex. The complex over `R` is an
+`HomologicalComplex.d_comp_d` once `simp` has unfolded the complex; and
+`SymplecticGeometry.MFSet.intChainComplexD_eq_zero`, which takes the place of
+`HomologicalComplex.shape` there, with the same hypothesis. The complex over `R` is an
 extension of scalars, whose modules are `R ⊗[ℤ]` the chains only through
 `SymplecticGeometry.MFSet.chainsXIso`.
 
@@ -716,11 +718,12 @@ theorem intChainComplexD_succ (n : ℕ) :
   ChainComplex.of_d (fun n => ModuleCat.of ℤ (Y.intChains X n))
     (fun n => ModuleCat.ofHom (Y.intDifferential X n)) n
 
-/-- `SymplecticGeometry.MFSet.intChainComplexD` is zero between degrees `i` and `j` unless
-`i = j + 1`. -/
-theorem intChainComplexD_eq_zero {i j : ℕ} (h : i ≠ j + 1) : Y.intChainComplexD X i j = 0 := by
+/-- `SymplecticGeometry.MFSet.intChainComplexD` is zero between degrees `i` and `j` that
+`ComplexShape.down ℕ` does not relate, that is, unless `i = j + 1`. -/
+theorem intChainComplexD_eq_zero {i j : ℕ} (h : ¬ (ComplexShape.down ℕ).Rel i j) :
+    Y.intChainComplexD X i j = 0 := by
   unfold intChainComplexD
-  exact HomologicalComplex.shape _ _ _ (Ne.symm h)
+  exact HomologicalComplex.shape _ _ _ h
 
 variable (Y X) in
 /-- The **complex of chains** of an MF-set `Y` on a space `X` over `ℤ`: the `ℤ`-modules of
@@ -733,7 +736,7 @@ elements and morphisms of its modules. -/
 abbrev intChainComplex : ChainComplex (ModuleCat.{max u v} ℤ) ℕ where
   X n := ModuleCat.of ℤ (Y.intChains X n)
   d := Y.intChainComplexD X
-  shape i j h := intChainComplexD_eq_zero (Ne.symm h)
+  shape _ _ h := intChainComplexD_eq_zero h
   d_comp_d' := by
     rintro _ _ k rfl rfl
     rw [intChainComplexD_succ, intChainComplexD_succ, ← ModuleCat.ofHom_comp,
