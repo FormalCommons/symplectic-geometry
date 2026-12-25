@@ -44,6 +44,10 @@ the box on a level in between (`Flow.brokenTrajectoryTransitTime_eq_top_iff`), a
 the exit point of one box to the entrance point of the next, it is the time `τ` that the flow
 takes from one to the other (`Flow.exitTime_preimage_Ici_apply_flow`).
 
+Last, the file shows that the chain broken along the trajectory that
+`SymplecticGeometry.BoxChainData.exists_homeomorph_brokenEndChains` produces is such a record,
+since `f` drops strictly along the broken trajectory, so that its ends differ.
+
 ## Main results
 
 * `SymplecticGeometry.BoxChainData.IsGluingTower.IsBrokenChain`: `P (0, s, v₀)` is the chain
@@ -89,6 +93,14 @@ takes from one to the other (`Flow.exitTime_preimage_Ici_apply_flow`).
 * `BoxChainData.IsGluingTower.eq_c_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq`: in a box,
   between the levels of the entrance and exit points, it passes through no critical point other
   than that of the box.
+* `BoxChainData.IsGluingTower.IsBrokenChain.apply_cond_lt_apply_cond`: the level of the start of
+  the broken trajectory lies strictly above that of its end.
+* `BoxChainData.IsGluingTower.isBrokenChainRecord_of_isBrokenEndChainsChart`: for a chart of the
+  chains of the ends, the broken chain at the corner `0` of its cube records a broken trajectory
+  between the ends.
+* `SymplecticGeometry.BoxChainData.exists_homeomorph_brokenEndChains_isBrokenChainRecord`: the
+  conclusions of `BoxChainData.exists_homeomorph_brokenEndChains`, for a tower whose chain broken
+  along the trajectory records a broken trajectory between the ends.
 
 ## References
 
@@ -100,11 +112,13 @@ takes from one to the other (`Flow.exitTime_preimage_Ici_apply_flow`).
 public section
 
 open Bundle Set TauCeti TauCeti.Manifold
-open scoped ContDiff Manifold
+open scoped ContDiff Manifold NNReal
+
+universe u
 
 namespace SymplecticGeometry
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+variable {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
   [CompactSpace M] [T2Space M]
   {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
@@ -341,6 +355,49 @@ it runs. -/
 theorem c_le_read : f (D.c 1) ≤ f ((D.B 0).read (y₀, 0)) :=
   Flow.le_of_mem_stableSet_of_antitone hb.read_mem_stableSet hf.continuous.continuousAt
     (antitone_negGradientFlow g hf _)
+
+/-- **The level of the start of the broken chain lies strictly above that of the end.** Put
+`xs' = D.c 1` if `bs` and `xs' = xs` otherwise, and `ye' = D.c (n + 1)` if `be` and `ye' = ye`
+otherwise, with `n + 1 = bs.toNat + k + be.toNat`. If `P (0, s, v₀)` is the chain of the tower
+broken along its trajectory, `(D.B 0).read (y₀, 0)` comes from `xs` and is not a critical
+point of `f` when `bs` is false, and the point `x n` runs from `D.c (n + 1)` to
+`ye ≠ D.c (n + 1)` when `be` is false, then `f ye' < f xs'`. -/
+theorem apply_cond_lt_apply_cond {bs be : Bool} {k : ℕ}
+    (hk : n + 1 = bs.toNat + k + be.toNat) {xs ye : M}
+    (hxs : bs = false → (D.B 0).read (y₀, 0) ∈ (negGradientFlow g hf).unstableSet xs ∧
+      (D.B 0).read (y₀, 0) ∉ criticalPoints 𝓘(ℝ, E) f)
+    (hye : be = false → x n ∈ (negGradientFlow g hf).unstableSet (D.c (n + 1)) ∧
+      Tendsto (fun t ↦ negGradientFlow g hf t (x n)) atTop (𝓝 ye) ∧ D.c (n + 1) ≠ ye) :
+    f (cond be (D.c (n + 1)) ye) < f (cond bs (D.c 1) xs) := by
+  set φ := negGradientFlow g hf
+  -- The levels of the critical points of the first and the last box.
+  have hcn : f (D.c (n + 1)) ≤ f (D.c 1) := by
+    simpa using hb.strictAnti_c.antitone (a := 0) (b := Fin.last n) (Fin.zero_le _)
+  -- At a maximum, `f` drops strictly from `xs` to `D.c 1`, through `(D.B 0).read (y₀, 0)`.
+  have hstart : bs = false → f (D.c 1) < f xs := fun hbs ↦ by
+    obtain ⟨hu, hnc⟩ := hxs hbs
+    have hanti := strictAnti_negGradientFlow_of_notMem_criticalPoints g hf hnc
+    have h1 : f (D.c 1) ≤ f (φ 1 ((D.B 0).read (y₀, 0))) :=
+      Flow.le_of_mem_stableSet_of_antitone ((Flow.apply_mem_stableSet_iff φ 1).2
+        hb.read_mem_stableSet) hf.continuous.continuousAt (antitone_negGradientFlow g hf _)
+    have h2 : f (φ (-1) ((D.B 0).read (y₀, 0))) ≤ f xs :=
+      Flow.le_of_mem_unstableSet_of_antitone ((Flow.apply_mem_unstableSet_iff φ (-1)).2 hu)
+        hf.continuous.continuousAt (antitone_negGradientFlow g hf _)
+    have h3 := hanti (show (-1 : ℝ) < 1 by norm_num)
+    exact h1.trans_lt (h3.trans_le h2)
+  -- At a minimum, `f` drops strictly from `D.c (n + 1)` to `ye`, along the orbit of `x n`.
+  have hend : be = false → f ye < f (D.c (n + 1)) := fun hbe ↦ by
+    obtain ⟨hu, hs, hne⟩ := hye hbe
+    have h := mem_Ioo_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hne
+      ⟨hu, Flow.mem_stableSet.2 hs⟩
+    exact h.1.trans h.2
+  cases bs <;> cases be
+  · exact (hend rfl).trans_le (hcn.trans_lt (hstart rfl)).le
+  · exact hcn.trans_lt (hstart rfl)
+  · exact (hend rfl).trans_le hcn
+  · -- With a box at each end, there are at least two boxes.
+    have hn : 0 < n := by simp at hk; omega
+    simpa using hb.strictAnti_c (a := 0) (b := Fin.last n) (Fin.mk_lt_mk.2 hn)
 
 end IsGluingTower.IsBrokenChain
 
@@ -700,6 +757,240 @@ theorem IsGluingTower.eq_c_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq
         ⟨(hb.le_c j).trans_lt hgt, hq'p⟩ hq'
     have hkj : (⟨k, by omega⟩ : Fin (n + 1)) < j := hb.strictAnti_c.lt_iff_gt.1 hgt
     exact absurd hfq'.2 (hb.entrance_lt_c_of_lt (Fin.lt_def.1 hkj)).not_ge
+
+/-- **The broken chain of the chains of the ends records a broken trajectory.** Let `P` be the
+chart through `n + 1` boxes of a gluing tower `ht` along the points `x j`
+(`BoxChainData.IsGluingTower`), for the data `D'` of `D` with the fields `ρ₀`, `r`, `T` of the
+tower, where the maps `Φ j` of `D` read the flow in their boxes, and let `e` be a chart of the
+chains of the ends `D'.brokenEndChains G bs be a K` (`BoxChainData.IsBrokenEndChainsChart`) with
+`0 ≤ a`. Put `xs' = D.c 1` if `bs` and `xs' = xs` otherwise, `ye' = D.c (n + 1)` if `be` and
+`ye' = ye` otherwise. Assume:
+* the points `D.c (j + 1)`, `j ≤ n`, are critical; `(D.B 0).read (y₀, 0)` tends to `D.c 1`, and
+  `(D.B n).read (0, v₀)` comes from `D.c (n + 1)`;
+* for `j < n`, `x j` runs from `D.c (j + 1)` to `D.c (j + 2) ≠ D.c (j + 1)`;
+* if `bs` is false, `(D.B 0).read (y₀, 0)` comes from `xs` and is not a critical point of `f`;
+* if `be` is false, `x n` runs from `D.c (n + 1)` to `ye ≠ D.c (n + 1)`, and
+  `(D.B n).read (0, v₀)` lies on its orbit;
+* `s ∈ S`, `v₀ ∈ K`, and `P (0, s, v₀)` starts on the orbit of `(D.B 0).read (y₀, 0)`, leaves
+  box `j < n` at `w j` and the last box at `(D.B n).read (0, v₀)`;
+* the levels `lv` are dense between `f ye'` and `f xs'`, and none of them in between is a
+  critical value of `f`.
+
+Then `P (0, s, v₀)` is the chain broken along the trajectory, and its points on the levels `lv`
+record a broken trajectory from `xs'` to `ye'` (`BoxChainData.IsGluingTower.IsBrokenChainRecord`).
+`BoxChainData.exists_homeomorph_brokenEndChains_isBrokenChainRecord` applies it to the data of
+`BoxChainData.exists_homeomorph_brokenEndChains`. -/
+theorem IsGluingTower.isBrokenChainRecord_of_isBrokenEndChainsChart
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀) (hΦ : D.ReadsFlow)
+    (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {y₀ : (D.B 0).stable} {s : Y}
+    {v₀ : (D.B n).unstable}
+    (hy₀ : (D.B 0).read (y₀, 0) ∈ (negGradientFlow g hf).stableSet (D.c 1))
+    (hu : (D.B n).read (0, v₀) ∈ (negGradientFlow g hf).unstableSet (D.c (n + 1)))
+    (hx : ∀ j < n, x j ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (j + 1)))
+    (hx' : ∀ j < n, Tendsto (fun t ↦ negGradientFlow g hf t (x j)) atTop (𝓝 (D.c (j + 1 + 1))))
+    (hcc : ∀ j < n, D.c (j + 1) ≠ D.c (j + 1 + 1)) {bs be : Bool} {k : ℕ}
+    {hk : n + 1 = bs.toNat + k + be.toNat} {a : ℝ} {K : Set (D.B n).unstable} {xs ye : M}
+    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
+    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
+      a₀ xs ye e) (ha : 0 ≤ a)
+    (hxs : bs = false → (D.B 0).read (y₀, 0) ∈ (negGradientFlow g hf).unstableSet xs)
+    (hnc : bs = false → (D.B 0).read (y₀, 0) ∉ criticalPoints 𝓘(ℝ, E) f)
+    (hye : be = false → x n ∈ (negGradientFlow g hf).unstableSet (D.c (n + 1)) ∧
+      Tendsto (fun t ↦ negGradientFlow g hf t (x n)) atTop (𝓝 ye) ∧ D.c (n + 1) ≠ ye ∧
+      ∃ t, (D.B n).read (0, v₀) = negGradientFlow g hf t (x n))
+    (hs : s ∈ S) (hv₀ : v₀ ∈ K)
+    (hfst : ∃ t, (P (0, s, v₀)).1 = negGradientFlow g hf t ((D.B 0).read (y₀, 0)))
+    (hexit : ∀ j : Fin n, ((P (0, s, v₀)).2.2 j.castSucc).2 = w j)
+    (hlast : ((P (0, s, v₀)).2.2 (Fin.last n)).2 = (D.B n).read (0, v₀))
+    (hdense : Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ⊆ closure (range lv))
+    (hlv : ∀ i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)),
+      ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i) :
+    ht.IsBrokenChainRecord y₀ s v₀ lv (cond bs (D.c 1) xs) (cond be (D.c (n + 1)) ye) := by
+  have hb : ht.IsBrokenChain y₀ s v₀ :=
+    { s_mem := hs
+      v₀_mem_closedBall := he.subset_closedBall hv₀
+      exists_fst_eq := hfst
+      exit_eq := hexit
+      exit_last_eq := hlast
+      read_mem_stableSet := hy₀
+      x_mem_unstableSet := hx
+      tendsto_x := hx'
+      c_ne := hcc
+      read_mem_unstableSet := hu }
+  have hne := hb.apply_cond_lt_apply_cond hk (fun hbs ↦ ⟨hxs hbs, hnc hbs⟩)
+    fun hbe ↦ ⟨(hye hbe).1, (hye hbe).2.1, (hye hbe).2.2.1⟩
+  -- The broken chain is the value of `e` at the corner `0` of the cube.
+  have hq : ((0 : Fin k → ℝ), s, v₀) ∈ (univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) :=
+    ⟨fun _ _ ↦ ⟨le_rfl, ha⟩, hs, hv₀⟩
+  have he₀ : (e ⟨_, hq⟩ : Chains M (n + 1)) = P (0, s, v₀) := by
+    rw [(isPadEndsChart_def.1 he.isPadEndsChart _).1, Fin.padEnds_zero]
+  have hmem := IsGluingTower.chainLevelPoints_mem_brokenTrajectorySpace D ht hΦ hcrit he
+    (fun h ↦ hne.ne (congrArg f h).symm) hlv ⟨_, hq⟩
+  rw [he₀] at hmem
+  refine
+    { hb with
+      c_mem_criticalPoints := hcrit
+      p_eq_or := ?_
+      q_eq_or := ?_
+      dense := hdense
+      lv_ne := hlv
+      mem_brokenTrajectorySpace := hmem }
+  · cases bs
+    · exact Or.inr (hxs rfl)
+    · exact Or.inl rfl
+  · cases be
+    · obtain ⟨-, hs, -, t, ht⟩ := hye rfl
+      refine Or.inr ?_
+      rw [ht, Flow.apply_mem_stableSet_iff]
+      exact Flow.mem_stableSet.2 hs
+    · exact Or.inl rfl
+
+variable (D) in
+/-- **The chains of the ends of a broken trajectory, with the record of the broken chain.** Under
+the hypotheses of `BoxChainData.exists_homeomorph_brokenEndChains`, and for levels `lv` that are
+dense between `f ye'` and `f xs'` and of which none in between is a critical value of `f`, where
+`xs' = D.c 1` if `bs` and `xs' = xs` otherwise, `ye' = D.c (n + 1)` if `be` and `ye' = ye`
+otherwise, the conclusions of that theorem hold for a gluing tower `ht` such that moreover the
+chain `P (0, ι y₀, v₀)` broken along the trajectory records a broken trajectory from `xs'` to
+`ye'` on the levels `lv` (`BoxChainData.IsGluingTower.IsBrokenChainRecord`), for `v₀ = 0` if `be`
+and for the exit vector `v₀ = z₀` on the last orbit otherwise. -/
+theorem exists_homeomorph_brokenEndChains_isBrokenChainRecord (hMS : IsMorseSmaleGradient g f)
+    (bs be : Bool) {n k : ℕ} (hk : n + 1 = bs.toNat + k + be.toNat)
+    (hc : ∀ j ≤ n, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (j + 1)) = 0)
+    (hnd : ∀ j < n, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1 + 1)))
+    (hind : ∀ j < n, 0 < manifoldMorseIndex 𝓘(ℝ, E) f (D.c (j + 1 + 1)))
+    (hind' : ∀ j < n, manifoldMorseIndex 𝓘(ℝ, E) f (D.c (j + 1 + 1)) < Module.finrank ℝ E)
+    {ρ ρ' : ℕ → ℝ} (hρ : ∀ j < n, 0 < ρ j) (hρ' : ∀ j < n, 0 < ρ' j)
+    (hρq : ∀ j < n, closedBall (0 : E) (ρ j) ⊆ (D.B j).q.target)
+    (hU : ∀ j < n, ∀ w ∈ closedBall (0 : E) (ρ j),
+      ((D.B j).q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (j + 1)) ↔
+        (D.B j).P w = 0))
+    (hρq' : ∀ j < n, closedBall (0 : E) (ρ' j) ⊆ (D.B (j + 1)).q.target)
+    (hS' : ∀ j < n, ∀ w ∈ closedBall (0 : E) (ρ' j),
+      ((D.B (j + 1)).q.symm w ∈ Flow.stableSet (negGradientFlow g hf) (D.c (j + 1 + 1)) ↔
+        w ∈ range (D.B (j + 1)).P))
+    (hcc : ∀ j < n, D.c (j + 1) ≠ D.c (j + 1 + 1))
+    (hΦ : D.ReadsFlow) (hr : ∀ j < n, 0 < D.r (j + 1))
+    (hread : ∀ j ≤ n, MapsTo (D.B j).addL
+      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
+      (D.B j).q.target)
+    (hSs : ∀ j ≤ n, ∀ y : (D.B j).stable, ‖y‖ ≤ D.r j →
+      (D.B j).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)))
+    (hUu : ∀ j ≤ n, ∀ y : (D.B j).unstable, ‖y‖ ≤ D.r j →
+      (D.B j).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
+    (hΦ₀ : IsBoxFlow (D.Φ 0) (D.r 0))
+    {σ : ℝ≥0} (hΦs : FlowBoxEstimates (D.Φ 0) (D.r 0) σ)
+    {κ ε : ℝ≥0} {L : (D.B 0).unstable ≃L[ℝ] (D.B 0).unstable}
+    (hΦ₁ : SlabBoxEstimates (D.Φ 0 1) (D.r 0) κ ε L)
+    {θ : ℝ≥0} (hκ : κ < 1) (hθ : 1 < θ)
+    (hθσ : θ + ε * (1 + σ) ≤ ‖(L.symm : (D.B 0).unstable →L[ℝ] (D.B 0).unstable)‖₊⁻¹)
+    (hσ : κ * σ + ε ≤ θ * σ) (hρ₀ : 0 < D.ρ₀ 0) (hρ₀r : D.ρ₀ 0 ≤ D.r 0)
+    (hflow : ∀ j < n, ∀ᶠ δ in 𝓝[>] 0, IsBoxFlow (D.Φ (j + 1)) δ)
+    (hest : ∀ j < n, ∀ σ : ℝ≥0, 0 < σ → ∃ (κ θ ε S₁ : ℝ≥0)
+      (L : (D.B (j + 1)).unstable ≃L[ℝ] (D.B (j + 1)).unstable),
+      κ < 1 ∧ 1 < θ ∧ σ ≤ S₁ ∧
+      θ + ε * (1 + S₁) ≤
+        ‖(L.symm : (D.B (j + 1)).unstable →L[ℝ] (D.B (j + 1)).unstable)‖₊⁻¹ ∧
+      κ * S₁ + ε ≤ θ * S₁ ∧
+      ∀ᶠ δ in 𝓝[>] 0, FlowBoxEstimates (D.Φ (j + 1)) δ S₁ ∧
+        SlabBoxEstimates (D.Φ (j + 1) 1) δ κ ε L)
+    {x : ℕ → M} (hx : ∀ j < n, x j ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (j + 1)))
+    (hx' : ∀ j < n, Tendsto (fun t ↦ negGradientFlow g hf t (x j)) atTop (𝓝 (D.c (j + 1 + 1))))
+    (hΓ : Γ 0 = D.baseDisc)
+    {y₀ : (D.B 0).stable} (hy₀ : y₀ ≠ 0) (hy₀r : ‖y₀‖ < D.r 0) {xs : M}
+    (hxs : bs = false → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f xs ∧
+      manifoldMorseIndex 𝓘(ℝ, E) f xs = Module.finrank ℝ E ∧
+      (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target ∧
+      (D.B 0).read (y₀, 0) ∈ (negGradientFlow g hf).unstableSet xs)
+    (H₀ : Submodule ℝ (D.B 0).stable)
+    (hH₀ : bs = false →
+      deriv (fun t ↦ (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0 ≠ 0 ∧
+      IsCompl (ℝ ∙ deriv (fun t ↦
+        (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0) H₀)
+    {ye : M}
+    (hye : be = false → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f ye ∧
+      manifoldMorseIndex 𝓘(ℝ, E) f ye = 0 ∧
+      x n ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (n + 1)) ∧
+      Tendsto (fun t ↦ negGradientFlow g hf t (x n)) atTop (𝓝 ye) ∧ 0 < ρ n ∧
+      (∀ w ∈ closedBall (0 : E) (ρ n),
+        (D.B n).q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (n + 1)) →
+          (D.B n).P w = 0) ∧ D.c (n + 1) ≠ ye)
+    {I : Type*} {lv : I → ℝ}
+    (hdense : Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ⊆ closure (range lv))
+    (hlv : ∀ i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)),
+      ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i) :
+    ∃ (ρ₁ : ℝ) (ρ₀' r' T' : ℕ → ℝ)
+      (Γ' : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable →
+        (D.B j).stable)
+      (w : ℕ → M) (S₀ : Set (D.B 0).stable) (Y : Type u) (_ : TopologicalSpace Y) (S : Set Y)
+      (ι : (D.B 0).stable → Y) (b : ℝ) (G : Set (Chains M (n + 1)))
+      (P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1))
+      (X : Type u) (_ : TopologicalSpace X) (A : Set X) (m : (Fin (n + 1) → ℝ) × Y → X)
+      (μ : Chains M (n + 1) → X) (γ : X → (D.B n).unstable → (D.B n).stable)
+      (h : X → ℝ → (D.B n).unstable → (D.B n).stable) (T₀ a : ℝ) (K : Set (D.B n).unstable),
+      0 < ρ₁ ∧ ρ₁ ≤ D.ρ₀ 0 ∧
+      ∃ ht : ({ D with ρ₀ := Function.update D.ρ₀ 0 ρ₁ } : BoxChainData g hf).IsGluingTower x S₀
+        w ρ₀' r' T' Γ' n b S G P A m μ γ h T₀,
+      Γ' 0 = ({ D with ρ₀ := Function.update D.ρ₀ 0 ρ₁ } : BoxChainData g hf).baseDisc ∧
+      IsCompact S₀ ∧ y₀ ∈ S₀ ∧ (bs = true → S₀ = {y₀}) ∧
+      (bs = false → S₀ ⊆ {y | y - y₀ ∈ H₀} ∧ S₀ ∈ 𝓝[{y | y - y₀ ∈ H₀}] y₀) ∧
+      (∀ y ∈ S₀, ι y ∈ S ∧ ∀ v ∈ closedBall (0 : (D.B n).unstable) (r' n),
+        (P (0, ι y, v)).1 = negGradientFlow g hf (-D.T 0) ((D.B 0).read (y, 0)) ∧
+        ((P (0, ι y, v)).2.2 0).1 = (D.B 0).read (y, 0) ∧
+        (∀ j : Fin n, ((P (0, ι y, v)).2.2 j.castSucc).2 = w j) ∧
+        ((P (0, ι y, v)).2.2 (Fin.last n)).2 = (D.B n).read (0, v)) ∧
+      0 < a ∧ IsCompact S ∧ IsCompact K ∧ (be = true → K = {0} ∧
+        ht.IsBrokenChainRecord y₀ (ι y₀) 0 lv (cond bs (D.c 1) xs) (cond be (D.c (n + 1)) ye)) ∧
+      (be = false → ∃ (z₀ : (D.B n).unstable) (t ε : ℝ)
+        (H : Submodule ℝ (LinearMap.ker ((D.B n).P : E →ₗ[ℝ] E))),
+        (D.B n).read (0, z₀) = negGradientFlow g hf t (x n) ∧ ‖z₀‖ < r' n ∧
+        ‖((D.B n).unstableEquivKer z₀ : E)‖ < ρ n ∧ z₀ ≠ 0 ∧ 0 < ε ∧
+        IsCompl (ℝ ∙ deriv (fun t ↦ (D.B n).unstableEquivKer
+          ((D.B n).readUnstable (negGradientFlow g hf t ((D.B n).read (0, z₀))) - z₀)) 0) H ∧
+        K = {v | (D.B n).unstableEquivKer (v - z₀) ∈ H} ∩ closedBall z₀ ε ∧
+        ht.IsBrokenChainRecord y₀ (ι y₀) z₀ lv (cond bs (D.c 1) xs) (cond be (D.c (n + 1)) ye)) ∧
+      ∃ e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) ≃ₜ
+          ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).brokenEndChains G bs
+            be a K,
+        ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).IsBrokenEndChainsChart Γ' P
+          hk b xs ye e ∧
+        ∀ q q' (t : ℕ → ℝ), (bs = true → t 0 = 0) → (be = true → t (n + 1) = 0) →
+            (e q' : Chains M (n + 1)) =
+              (negGradientFlow g hf (t 0) (e q : Chains M (n + 1)).1,
+                ((e q : Chains M (n + 1)).flowMove (negGradientFlow g hf) t).2) → q' = q := by
+  obtain ⟨ρ₁, ρ₀', r', T', Γ', w, S₀, Y, _, S, ι, b, G, P, X, _, A, m, μ, γ, h, T₀, a, K, hρ₁,
+      hρ₁le, ht, hΓ', hS₀c, hy₀S₀, hS₀t, hS₀f, hbr, ha, hSc, hKc, hK0, hKz, e, he, heq⟩ :=
+    D.exists_homeomorph_brokenEndChains hMS bs be hk hc hnd hind hind' hρ hρ' hρq hU hρq' hS' hcc
+      hΦ hr hread hSs hUu hΦ₀ hΦs hΦ₁ hκ hθ hθσ hσ hρ₀ hρ₀r hflow hest hx hx' hΓ hy₀ hy₀r hxs H₀
+      hH₀ hye
+  -- At a maximum, the point read from `(y₀, 0)` is not a rest point: its orbit moves.
+  have hnc : bs = false → (D.B 0).read (y₀, 0) ∉ criticalPoints 𝓘(ℝ, E) f := fun hbs hc ↦ by
+    have hfix := (forall_negGradientFlow_eq_self_iff g hf).2 hc
+    refine (hH₀ hbs).1 ?_
+    simp only [hfix, deriv_const]
+  -- The record at an exit vector in `K` that lies on the last orbit when `be` is false.
+  have hrec (v₀ : (D.B n).unstable) (hv₀ : v₀ ∈ K)
+      (hv₀t : be = false → ∃ t, (D.B n).read (0, v₀) = negGradientFlow g hf t (x n)) :
+      ht.IsBrokenChainRecord y₀ (ι y₀) v₀ lv (cond bs (D.c 1) xs) (cond be (D.c (n + 1)) ye) := by
+    have hv₀r := he.subset_closedBall hv₀
+    obtain ⟨hs, hP⟩ := hbr y₀ hy₀S₀
+    obtain ⟨hfst, -, hexit, hlast⟩ := hP v₀ hv₀r
+    exact ht.isBrokenChainRecord_of_isBrokenEndChainsChart (hΦ.of_le fun _ ↦ le_rfl)
+      (fun j hj ↦ mem_criticalPoints_iff_mfderiv_eq_zero.2 (hc j hj))
+      (hSs 0 (Nat.zero_le _) y₀ hy₀r.le)
+      (hUu n le_rfl v₀ ((mem_closedBall_zero_iff.1 hv₀r).trans (ht.r_le n))) hx hx' hcc he ha.le
+      (fun hbs ↦ (hxs hbs).2.2.2) hnc
+      (fun hbe ↦ ⟨(hye hbe).2.2.1, (hye hbe).2.2.2.1, (hye hbe).2.2.2.2.2.2, hv₀t hbe⟩) hs hv₀
+      ⟨_, hfst⟩ hexit hlast hdense hlv
+  refine ⟨ρ₁, ρ₀', r', T', Γ', w, S₀, Y, inferInstance, S, ι, b, G, P, X, inferInstance, A, m, μ,
+    γ, h, T₀, a, K, hρ₁, hρ₁le, ht, hΓ', hS₀c, hy₀S₀, hS₀t, hS₀f, hbr, ha, hSc, hKc,
+    fun hbe ↦ ⟨hK0 hbe, hrec 0 (by simp [hK0 hbe]) fun h ↦ by simp [hbe] at h⟩, fun hbe ↦ ?_, e,
+    he, heq⟩
+  obtain ⟨z₀, t, ε, H, hz₀, hz₀r, hz₀ρ, hz₀0, hε, hH, hK⟩ := hKz hbe
+  refine ⟨z₀, t, ε, H, hz₀, hz₀r, hz₀ρ, hz₀0, hε, hH, hK, hrec z₀ ?_ fun _ ↦ ⟨t, hz₀⟩⟩
+  rw [hK]
+  exact ⟨by simp, mem_closedBall_self hε.le⟩
 
 end BoxChainData
 
