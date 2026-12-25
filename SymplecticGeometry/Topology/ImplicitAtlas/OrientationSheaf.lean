@@ -210,6 +210,25 @@ theorem surjective_regZeroSetFootprint (I : Finset A) :
   obtain ⟨x, hx, rfl⟩ := 𝒜.mem_footprint.1 hy
   exact ⟨⟨⟨x, hx⟩, x.property⟩, rfl⟩
 
+/-- The footprint map `Z_I → V_I` is open. The regular zero set `Z_I` is an open subset of the
+zero set `Z_∅I`, since `X_I^reg` is open in `X_I`, and the footprint map `ψ_∅I` of the atlas is
+open (`TauCeti.ImplicitAtlas.Core.isOpenMap_footprintMap`). -/
+theorem isOpenMap_regZeroSetFootprint (I : Finset A) :
+    IsOpenMap (𝒜.regZeroSetFootprint I) := by
+  -- the inclusion of `Z_I` into `Z_∅I`
+  let j : 𝒜.regZeroSet I → kuranishiZeroSet 𝒜.kuranishi ∅ I :=
+    fun x ↦ ⟨x.val, 𝒜.mem_regZeroSet.1 x.property⟩
+  have hj : IsOpenMap j := by
+    refine Topology.IsInducing.isOpenMap ?_ ?_
+    · have hval : Subtype.val ∘ j = Subtype.val ∘ Subtype.val := rfl
+      refine .of_comp (by fun_prop) continuous_subtypeVal ?_
+      rw [hval]
+      exact Topology.IsInducing.subtypeVal.comp Topology.IsInducing.subtypeVal
+    · convert (𝒜.isOpen_regLocus I).preimage continuous_subtypeVal
+      exact Set.ext fun x ↦
+        ⟨fun ⟨y, hy⟩ ↦ hy ▸ y.val.property, fun hx ↦ ⟨⟨⟨x, hx⟩, x.property⟩, rfl⟩⟩
+  exact (𝒜.baseHomeomorph.isOpenMap.comp ((𝒜.isOpenMap_footprintMap _).comp hj)).subtype_mk _
+
 /-- The footprint map `Z_I → V_I` is invariant under `Γ_I`. -/
 theorem regZeroSetFootprint_regLocusAct (I : Finset A) (g : (α : I) → Γ α)
     (x : 𝒜.regZeroSet I) :
