@@ -6,27 +6,20 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Basic
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.CategoryTheory.Limits.IsLimit
-public import Mathlib.CategoryTheory.Sites.Whiskering
 public import Mathlib.CategoryTheory.SingleObj
-public import Mathlib.RepresentationTheory.Basic
 public import Mathlib.Topology.Sheaves.Functors
-public import SymplecticGeometry.CategoryTheory.Sites.Continuous
-public import SymplecticGeometry.CategoryTheory.Sites.Whiskering
-public import SymplecticGeometry.Topology.Homeomorph.RestrictAction
 public import SymplecticGeometry.Topology.Sheaves.FixedPoints
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
-public import SymplecticGeometry.Topology.Sheaves.Stalks
 import Mathlib.Algebra.Category.ModuleCat.Colimits
 import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 import Mathlib.Algebra.Category.ModuleCat.Limits
 import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
-import SymplecticGeometry.Topology.Sheaves.Presheaf
+import SymplecticGeometry.Topology.Sheaves.Stalks
 import TauCeti.Algebra.Category.ModuleCat.Invariants
 
 /-!
-# Equivariant sheaves, invariant sections of a pushforward, pullbacks, and twists by a line
+# Equivariant sheaves and invariant sections of a pushforward
 
 Let a monoid `G` act on a space `Y` by homeomorphisms, through a monoid hom
 `ρ : G →* (Y ≃ₜ Y)`. A `G`-equivariant structure on a sheaf `F` on `Y` is a family of
@@ -42,23 +35,6 @@ It is the subsheaf `TopCat.Sheaf.fixedPoints` of `p_* F`, built in
 `SymplecticGeometry/Topology/Sheaves/FixedPoints.lean`, of the sections that these endomorphisms
 fix.
 
-For an action `σ` of `G` on a second space `X` and a continuous map `f : X → Y` with
-`f ∘ σ(g) = ρ(g) ∘ f` for all `g`, the pullback `f^* F` of a `G`-equivariant sheaf is
-`G`-equivariant. Since the sections of `f^* F` are not explicit, the action of `g` is built
-through the adjunction `f^* ⊣ f_*`: the morphism `f^* F ⟶ σ(g)_* f^* F` is the transpose of
-`F ≅ ρ(g)_* F ⟶ ρ(g)_* f_* f^* F = f_* σ(g)_* f^* F`, the isomorphism of `g` followed by the
-pushforward of the unit. Two morphisms out of `f^* F` agree as soon as they agree after the
-unit, which reduces the conditions on `1` and on products to the corresponding conditions for
-`F`. For a group `G`, the morphism of `g⁻¹` gives the inverse. The case of the inclusion of a
-subset `Z` that every `ρ g` maps into itself is the restriction of `F` to `Z`, with the
-restricted action.
-
-For a commutative ring `k`, a group `G`, and a `k`-module `L` on which `G` acts linearly, a
-`G`-equivariant sheaf of `k`-modules `F` can be twisted by the dual of `L`: the sheaf `Hom(L, F)`,
-whose sections over `V` are the linear maps `L → F(V)`, is a sheaf because `Hom(L, -)` is a right
-adjoint, and `g` acts on it by `φ ↦ e_g ∘ φ ∘ g⁻¹`. For `L` finitely generated and projective it
-is the tensor product of `F` with the dual of `L`, sectionwise, by Mathlib's `dualTensorHomEquiv`.
-
 ## Main declarations
 
 * `SymplecticGeometry.EquivariantStructure`: a `G`-equivariant structure on a sheaf, with the
@@ -71,6 +47,9 @@ is the tensor product of `F` with the dual of `L`, sectionwise, by Mathlib's `du
   `EquivariantStructure.pushforwardAction_mul`), a monoid hom
   `EquivariantStructure.pushforwardActionHom` to the endomorphisms of `p_* F`, and so a functor
   `SingleObj G ⥤ X.Sheaf (ModuleCat k)` by `CategoryTheory.SingleObj.functor`.
+* `SymplecticGeometry.EquivariantStructure.translate`: the translate by `g` of a section of `F`
+  over `p⁻¹ U`, the action of `g` on the sections of `p_* F` over `U` read as sections of `F`
+  (`EquivariantStructure.pushforwardObjObjIso_hom_pushforwardAction_app_apply`).
 * `SymplecticGeometry.EquivariantStructure.invariantPushforward`: the sheaf of invariant sections
   of `p_* F`. Its sections over `U` are identified, by
   `EquivariantStructure.invariantPushforwardObjEquiv`, with the submodule
@@ -90,41 +69,8 @@ is the tensor product of `F` with the dual of `L`, sectionwise, by Mathlib's `du
   (`EquivariantStructure.invariantPushforwardPushforwardIso`), restricting sections along
   `p⁻¹ (f⁻¹ D) = q⁻¹ D`; its inverse restricts them back along the same equality
   (`coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIso_inv_app_apply`).
-* `SymplecticGeometry.EquivariantStructure.pullbackAction`: for a map `f` with
-  `f ∘ σ(g) = ρ(g) ∘ f`, the morphism `f^* F ⟶ σ(g)_* f^* F` by which `g` acts on the pullback,
-  characterized on the images of sections of `F` under the unit
-  (`EquivariantStructure.pullbackPushforwardUnit_app_comp_pullbackAction_app`) and on germs
-  (`EquivariantStructure.pullbackAction_hom_app_germ_stalkPullbackIso_inv`): there `g` acts
-  through the equivariant structure of `F`.
-* `SymplecticGeometry.EquivariantStructure.pullback`: for a group `G`, the equivariant structure
-  of `f^* F`, whose isomorphism of `g` has inverse `pullbackAction`, read through
-  `TopCat.Sheaf.pushforwardObjIso` (`EquivariantStructure.pullback_iso_inv`), and is the action
-  of `g⁻¹` on sections
-  (`EquivariantStructure.pullback_iso_hom_app`).
-* `SymplecticGeometry.EquivariantStructure.restrict`: the restriction of an equivariant sheaf to
-  a subset that each `ρ g` maps into itself, for the restricted action `TopCat.restrictAction`
-  (`EquivariantStructure.restrict_def`), with its action on stalks
-  (`EquivariantStructure.restrict_iso_inv_app_germ_stalkPullbackIso_inv`).
-* `SymplecticGeometry.EquivariantStructure.twist`: the equivariant structure of the twist
-  `Hom(L, F)` of an equivariant sheaf `F` by the dual of a module `L` with a linear action, with the
-  action on sections (`EquivariantStructure.twist_iso_hom_app_apply`, and
-  `EquivariantStructure.twistIso_inv_app` for its inverse) and as a morphism of sheaves
-  (`EquivariantStructure.homMk_twistIso_hom`); for `L = k` with the trivial action, the
-  identification `CategoryTheory.Sheaf.sheafComposeIhomUnitIso` of `Hom(k, F)` with
-  `F` intertwines it with the structure of `F`
-  (`EquivariantStructure.twist_trivial_iso_hom_app_comp`). Restricting along a group hom
-  commutes with twisting (`EquivariantStructure.comap_twist`).
 
 ## Implementation notes
-
-The sections of a sheaf pushforward `σ(g)_* f^* F` over `V` are those of `f^* F` over
-`σ(g)⁻¹ V` only after unfolding `TopCat.Sheaf.pushforward`. So the components of `pullbackAction`
-are composed with the identification `TopCat.Sheaf.pushforwardObjObjIso` in the statements about
-them, and `pullbackIso` reads `pullbackAction` through `TopCat.Sheaf.pushforwardObjIso`; then
-every statement and every goal of the proofs typechecks without unfolding. The morphisms of
-sheaves between pushforwards that the proofs compare with `pullbackAction` are composites of
-components of `TopCat.Sheaf.pushforwardId`, `TopCat.Sheaf.pushforwardEq` and
-`TopCat.Sheaf.pushforwardComp`, whose components are stated through the same identification.
 
 `EquivariantStructure.invariantSubmodule` is a submodule of the sections of `F` over `p⁻¹ U`
 rather than of those of `p_* F` over `U`: `simp` rewrites the type of the latter into the former
@@ -185,6 +131,19 @@ theorem actionHom_eq_id {g : G} (h : ρ g = 1) : actionHom ρ g = 𝟙 Y := by
 theorem map_actionHom_obj_of_eq_one {g : G} (h : ρ g = 1) (V : Opens Y) :
     (Opens.map (actionHom ρ g)).obj V = V := by
   rw [actionHom_eq_id ρ h, Opens.map_id_obj]
+
+section Group
+
+variable {G : Type*} [Group G] {X : TopCat.{u}}
+
+/-- For a group action, `σ(g⁻¹)⁻¹ (σ(g)⁻¹ V) = V`. -/
+theorem map_actionHom_inv_map_actionHom_obj (σ : G →* (X ≃ₜ X)) (g : G) (V : Opens X) :
+    (Opens.map (actionHom σ g⁻¹)).obj ((Opens.map (actionHom σ g)).obj V) = V := by
+  rw [← Opens.map_comp_obj, ← actionHom_mul, mul_inv_cancel, actionHom_one]
+  -- `Opens.map (𝟙 X)` is the identity functor by definition
+  rfl
+
+end Group
 
 section Invariant
 
@@ -441,6 +400,36 @@ theorem pushforwardAction_app (hp : ∀ g y, p (ρ g y) = p y) (g : G) (U : Open
     ((Category.id_comp _).trans (Category.comp_id _)).symm).trans
     (congrArg₂ (fun a b ↦ a ≫ _ ≫ _ ≫ b) (Sheaf.pushforwardObjObjIso_hom_def p F U).symm
       (Sheaf.pushforwardObjObjIso_inv_def p F U).symm)
+/-- The translate by `g` of a section `s` of `F` over `p⁻¹ U`, for a map `p` with `p ∘ ρ g = p`:
+`s`, read as a section over `ρ(g)⁻¹ (p⁻¹ U) = p⁻¹ U`, mapped by the isomorphism of `g`. It is
+the action of `g` on the sections of `p_* F` over `U`, read through
+`TopCat.Sheaf.pushforwardObjObjIso` (`pushforwardObjObjIso_hom_pushforwardAction_app_apply`). -/
+def translate (hp : ∀ g y, p (ρ g y) = p y) (g : G) (U : Opens X) :
+    F.obj.obj (op ((Opens.map p).obj U)) →ₗ[k] F.obj.obj (op ((Opens.map p).obj U)) :=
+  (F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) ≫
+    (e.iso g).hom.app (op ((Opens.map p).obj U))).hom
+
+theorem translate_def (hp : ∀ g y, p (ρ g y) = p y) (g : G) (U : Opens X) :
+    e.translate p hp g U =
+      (F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) ≫
+        (e.iso g).hom.app (op ((Opens.map p).obj U))).hom :=
+  (rfl)
+
+theorem translate_apply (hp : ∀ g y, p (ρ g y) = p y) (g : G) (U : Opens X)
+    (s : F.obj.obj (op ((Opens.map p).obj U))) :
+    e.translate p hp g U s = (e.iso g).hom.app (op ((Opens.map p).obj U))
+      (F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) s) := by
+  rw [translate_def, ModuleCat.hom_comp, LinearMap.comp_apply]
+
+/-- Read through `TopCat.Sheaf.pushforwardObjObjIso` as sections of `F` over `p⁻¹ U`, the action
+of `g` on the sections of `p_* F` over `U` is the translate by `g`. -/
+theorem pushforwardObjObjIso_hom_pushforwardAction_app_apply (hp : ∀ g y, p (ρ g y) = p y)
+    (g : G) (U : Opens X) (s : ((Sheaf.pushforward _ p).obj F).obj.obj (op U)) :
+    (Sheaf.pushforwardObjObjIso p F U).hom ((e.pushforwardAction p hp g).app (op U) s) =
+      e.translate p hp g U ((Sheaf.pushforwardObjObjIso p F U).hom s) := by
+  rw [pushforwardAction_app, translate_def]
+  simp only [ConcreteCategory.comp_apply, Iso.inv_hom_id_apply]
+
 
 /-- If `ρ(g)` fixes every open set and the isomorphism of `g` maps each section of `F` over
 `ρ(g)⁻¹ V = V` to itself, then `g` acts on `p_* F` as the identity. -/
@@ -468,6 +457,25 @@ theorem pushforwardAction_mul (hp : ∀ g y, p (ρ g y) = p y) (g h : G) :
   rw [iso_mul_hom_app, Category.assoc, ← (e.iso h).hom.naturality_assoc,
     Presheaf.pushforward_obj_map, ← Functor.map_comp_assoc, ← Functor.map_comp_assoc]
   exact congrArg (· ≫ _) (congrArg F.obj.map (Subsingleton.elim _ _))
+
+/-- The translate by the unit of `G` is the identity. -/
+@[simp]
+theorem translate_one (hp : ∀ g y, p (ρ g y) = p y) (U : Opens X) :
+    e.translate p hp 1 U = LinearMap.id := by
+  ext s
+  rw [← (Sheaf.pushforwardObjObjIso p F U).inv_hom_id_apply s,
+    ← pushforwardObjObjIso_hom_pushforwardAction_app_apply, pushforwardAction_one,
+    NatTrans.id_app, LinearMap.id_apply, ConcreteCategory.id_apply]
+
+/-- Translating by `g * h` is translating by `h`, then by `g`. -/
+theorem translate_mul (hp : ∀ g y, p (ρ g y) = p y) (g h : G) (U : Opens X) :
+    e.translate p hp (g * h) U = e.translate p hp g U ∘ₗ e.translate p hp h U := by
+  ext s
+  rw [LinearMap.comp_apply, ← (Sheaf.pushforwardObjObjIso p F U).inv_hom_id_apply s,
+    ← pushforwardObjObjIso_hom_pushforwardAction_app_apply,
+    ← pushforwardObjObjIso_hom_pushforwardAction_app_apply,
+    ← pushforwardObjObjIso_hom_pushforwardAction_app_apply, pushforwardAction_mul,
+    NatTrans.comp_app, ConcreteCategory.comp_apply]
 
 /-- The action commutes with pushing forward further: for continuous maps `f : X ⟶ Z` and
 `q : Y ⟶ Z` with `p ≫ f = q`, the identification `TopCat.Sheaf.pushforwardCompIsoOfEq` of
@@ -616,19 +624,15 @@ theorem invariantSubmodule_def (hp : ∀ g y, p (ρ g y) = p y) (U : Opens X) :
   (rfl)
 
 /-- A section `s` of `F` over `p⁻¹ U` lies in `invariantSubmodule`, that is, is an invariant
-section over `U`, if and only if every `g` fixes it: identified with a section over
-`ρ(g)⁻¹ (p⁻¹ U) = p⁻¹ U`, the isomorphism of `g` maps it to itself. -/
+section over `U`, if and only if every `g` fixes it: its translate by `g` is `s`. -/
 theorem mem_invariantSubmodule_iff (hp : ∀ g y, p (ρ g y) = p y) (U : Opens X)
     (s : F.obj.obj (op ((Opens.map p).obj U))) :
-    s ∈ e.invariantSubmodule p hp U ↔
-      ∀ g, (e.iso g).hom.app (op ((Opens.map p).obj U))
-        (F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) s) = s := by
+    s ∈ e.invariantSubmodule p hp U ↔ ∀ g, e.translate p hp g U s = s := by
   rw [invariantSubmodule_def, Submodule.mem_map_equiv, Iso.toLinearEquiv_symm,
     Iso.toLinearEquiv_apply, Iso.symm_hom]
   refine Sheaf.mem_fixedPointsSubmodule_iff.trans (forall_congr' fun g ↦ ?_)
-  rw [pushforwardAction_app, ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.comp_apply,
-    Iso.inv_hom_id_apply]
-  exact (ConcreteCategory.bijective_of_isIso _).injective.eq_iff
+  have hinj := (ConcreteCategory.bijective_of_isIso (Sheaf.pushforwardObjObjIso p F U).hom).1
+  rw [← hinj.eq_iff, pushforwardObjObjIso_hom_pushforwardAction_app_apply, Iso.inv_hom_id_apply]
 
 /-- A section `s` of `F` over `p⁻¹ U` is invariant if and only if, for every `g`, the inverse of
 the isomorphism of `g` maps it to its restriction to `ρ(g)⁻¹ (p⁻¹ U) = p⁻¹ U`. -/
@@ -638,7 +642,9 @@ theorem mem_invariantSubmodule_iff_iso_inv (hp : ∀ g y, p (ρ g y) = p y) (U :
       ∀ g, (e.iso g).inv.app (op ((Opens.map p).obj U)) s =
         F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) s := by
   rw [mem_invariantSubmodule_iff]
-  refine forall_congr' fun g ↦ ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  refine forall_congr' fun g ↦ ?_
+  rw [translate_apply]
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · conv_lhs => rw [← h]
     exact ((e.iso g).app _).hom_inv_id_apply _
   · rw [← h]
@@ -709,7 +715,7 @@ theorem map_eq_zero_of_mem_invariantSubmodule (hp : ∀ g y, p (ρ g y) = p y) {
     {N M : Opens Y} (hN : N ≤ (Opens.map p).obj U) (h0 : F.obj.map (homOfLE hN).op d = 0)
     (hM : M ≤ (Opens.map p).obj U) (g : G) (hMN : (Opens.map (actionHom ρ g)).obj M ≤ N) :
     F.obj.map (homOfLE hM).op d = 0 := by
-  rw [← (e.mem_invariantSubmodule_iff p hp U d).1 hd g]
+  rw [← (e.mem_invariantSubmodule_iff p hp U d).1 hd g, translate_apply]
   refine e.iso_hom_app_map_eq_zero g _ (hN.trans (map_actionHom_obj_map_obj p hp g U).ge) ?_
     hM hMN
   rw [← ConcreteCategory.comp_apply, ← F.obj.map_comp]
@@ -914,521 +920,7 @@ theorem eq_zero_of_mem_invariantSubmodule (hp : ∀ g y, p (ρ g y) = p y) {U : 
 
 end InvariantsZero
 
-section Pullback
-
-variable {ρ} {X : TopCat.{u}} {σ : G →* (X ≃ₜ X)}
-  {A : Type*} [Category.{u} A] {FA : A → A → Type*} {CA : A → Type u}
-  [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)] [ConcreteCategory.{u} A FA] [Limits.HasColimits A]
-  [Limits.HasLimits A] [Limits.PreservesLimits (CategoryTheory.forget A)]
-  [Limits.PreservesFilteredColimits (CategoryTheory.forget A)]
-  [(CategoryTheory.forget A).ReflectsIsomorphisms]
-  {F : Y.Sheaf A} (e : EquivariantStructure ρ F) (f : X ⟶ Y)
-
-/-- The transpose `F ⟶ f_* σ(g)_* f^* F` of the action of `g` on the pullback `f^* F`: the
-isomorphism `F ≅ ρ(g)_* F` of `g`, followed by the pushforward along `ρ g` of the unit
-`F ⟶ f_* f^* F`, read through `f ∘ σ(g) = ρ(g) ∘ f`. -/
-noncomputable def pullbackActionTranspose (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) :
-    F.obj ⟶ (Presheaf.pushforward A f).obj
-      ((Presheaf.pushforward A (actionHom σ g)).obj ((Sheaf.pullback A f).obj F).obj) :=
-  (e.iso g).inv ≫ (Presheaf.pushforward A (actionHom ρ g)).map (Sheaf.pullbackPushforwardUnit f F) ≫
-    (Presheaf.Pushforward.comp f (actionHom ρ g) _).inv ≫
-      (Presheaf.pushforwardEq (actionHom_comp_eq_comp_actionHom f hf g).symm _).hom ≫
-        (Presheaf.Pushforward.comp (actionHom σ g) f _).hom
-
-/-- On sections over `U`, `pullbackActionTranspose` is the inverse of the isomorphism of `g`
-followed by the unit over `ρ(g)⁻¹ U`, read over `f⁻¹ (ρ(g)⁻¹ U) = σ(g)⁻¹ (f⁻¹ U)`. -/
-theorem pullbackActionTranspose_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) (U : Opens Y) :
-    (e.pullbackActionTranspose f hf g).app (op U) =
-      (e.iso g).inv.app (op U) ≫
-        (Sheaf.pullbackPushforwardUnit f F).app (op ((Opens.map (actionHom ρ g)).obj U)) ≫
-          ((Sheaf.pullback A f).obj F).obj.map
-            (eqToHom (congrArg op (map_map_actionHom_obj f hf g U))) := by
-  rw [pullbackActionTranspose, NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app,
-    NatTrans.comp_app, Presheaf.pushforwardEq_hom_app]
-  -- the comparisons of pushforwards along composites are identities only after unfolding the
-  -- pushforwards, so the goals that `Pushforward.comp_hom_app` would produce are ill-typed
-  exact whisker_eq _ (whisker_eq _ ((Category.id_comp _).trans (Category.comp_id _)))
-
-/-- The action of `g` on the pullback `f^* F` of a `G`-equivariant sheaf `F` along a map
-`f` with `f ∘ σ(g) = ρ(g) ∘ f`, as a morphism `f^* F ⟶ σ(g)_* f^* F`: the morphism that the
-adjunction between pullback and pushforward attaches to `pullbackActionTranspose`. -/
-noncomputable def pullbackAction (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) :
-    (Sheaf.pullback A f).obj F ⟶
-      (Sheaf.pushforward A (actionHom σ g)).obj ((Sheaf.pullback A f).obj F) :=
-  ((Sheaf.pullbackPushforwardAdjunction A f).homEquiv _ _).symm
-    (ObjectProperty.homMk (e.pullbackActionTranspose f hf g))
-
-theorem pullbackAction_def (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) :
-    e.pullbackAction f hf g =
-      ((Sheaf.pullbackPushforwardAdjunction A f).homEquiv _ _).symm
-        (ObjectProperty.homMk (e.pullbackActionTranspose f hf g)) := (rfl)
-
-/-- `pullbackAction` is the transpose of `pullbackActionTranspose`: the unit followed by the
-pushforward of `pullbackAction` is `pullbackActionTranspose`. -/
-theorem pullbackPushforwardUnit_comp_pullbackAction (hf : ∀ g x, f (σ g x) = ρ g (f x))
-    (g : G) : Sheaf.pullbackPushforwardUnit f F ≫
-      (Presheaf.pushforward A f).map (e.pullbackAction f hf g).hom =
-        e.pullbackActionTranspose f hf g :=
-  Sheaf.pullbackPushforwardUnit_comp_homEquiv_symm f _
-
-/-- On the image under the unit `F ⟶ f_* f^* F` of a section of `F` over `U`, `g` acts on the
-pullback through `e`: by the inverse of the isomorphism of `g`, followed by the unit over
-`ρ(g)⁻¹ U`. The sections of `σ(g)_* f^* F` over `f⁻¹ U` are read through
-`TopCat.Sheaf.pushforwardObjObjIso` as those of `f^* F` over `σ(g)⁻¹ (f⁻¹ U)`. -/
-@[reassoc]
-theorem pullbackPushforwardUnit_app_comp_pullbackAction_app (hf : ∀ g x, f (σ g x) = ρ g (f x))
-    (g : G) (U : Opens Y) :
-    (Sheaf.pullbackPushforwardUnit f F).app (op U) ≫
-      (e.pullbackAction f hf g).hom.app (op ((Opens.map f).obj U)) ≫
-        (Sheaf.pushforwardObjObjIso (actionHom σ g) _ _).hom =
-      (e.iso g).inv.app (op U) ≫
-        (Sheaf.pullbackPushforwardUnit f F).app (op ((Opens.map (actionHom ρ g)).obj U)) ≫
-          ((Sheaf.pullback A f).obj F).obj.map
-            (eqToHom (congrArg op (map_map_actionHom_obj f hf g U))) :=
-  -- `pushforwardObjObjIso` is an identity, and the component of the pushforward along `f` of a
-  -- morphism is its component on preimages only after unfolding, so this is a term
-  (congrArg (_ ≫ _ ≫ ·) (Sheaf.pushforwardObjObjIso_hom_def _ _ _)).trans <|
-    (Category.assoc _ _ _).symm.trans <| (Category.comp_id _).trans <|
-      (NatTrans.congr_app (e.pullbackPushforwardUnit_comp_pullbackAction f hf g) (op U)).trans
-        (e.pullbackActionTranspose_app f hf g U)
-
-/-- The element `1` acts on the pullback by the identity: on sections over `V`, its action,
-read through `TopCat.Sheaf.pushforwardObjObjIso`, is the restriction along `σ(1)⁻¹ V = V`. -/
-theorem pullbackAction_hom_app_of_eq_one (hf : ∀ g x, f (σ g x) = ρ g (f x)) {g : G}
-    (hg : g = 1) (V : Opens X) :
-    (e.pullbackAction f hf g).hom.app (op V) ≫
-        (Sheaf.pushforwardObjObjIso (actionHom σ g) _ V).hom =
-      ((Sheaf.pullback A f).obj F).obj.map
-        (eqToHom (congrArg op (by rw [hg]; exact (map_actionHom_one_obj σ V).symm))) := by
-  subst hg
-  -- the restriction along `σ(1)⁻¹ W = W`, as a morphism of sheaves
-  have hβ_app (W : Opens X) :
-      ((Sheaf.pushforwardId A).inv.app ((Sheaf.pullback A f).obj F) ≫
-          (Sheaf.pushforwardEq A (actionHom_one σ).symm).hom.app _).hom.app (op W) ≫
-        (Sheaf.pushforwardObjObjIso (actionHom σ 1) _ W).hom =
-      ((Sheaf.pullback A f).obj F).obj.map
-        (eqToHom (congrArg op (map_actionHom_one_obj σ W).symm)) := by
-    rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc,
-      Sheaf.pushforwardEq_hom_app_hom_app_comp_pushforwardObjObjIso_hom,
-      Sheaf.pushforwardId_inv_app_hom_app_comp_pushforwardObjObjIso_hom_assoc, ← Functor.map_comp,
-      eqToHom_trans]
-  have hβ : e.pullbackAction f hf 1 = (Sheaf.pushforwardId A).inv.app _ ≫
-      (Sheaf.pushforwardEq A (actionHom_one σ).symm).hom.app _ := by
-    refine Sheaf.pullback_hom_ext f (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
-    rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app,
-      Presheaf.pushforward_map_app,
-      ← cancel_mono (Sheaf.pushforwardObjObjIso (actionHom σ 1) _ ((Opens.map f).obj U)).hom,
-      Category.assoc, Category.assoc, pullbackPushforwardUnit_app_comp_pullbackAction_app,
-      iso_one_inv_app, hβ_app, (Sheaf.pullbackPushforwardUnit f F).naturality_assoc,
-      Presheaf.pushforward_obj_map, ← Functor.map_comp]
-    exact congrArg (_ ≫ ·) (congrArg _ (Subsingleton.elim _ _))
-  rw [hβ]
-  exact hβ_app V
-
-/-- The action of `g * h` on the pullback, on sections over `V`, is that of `g` over `V` followed by
-that of `h` over `σ(g)⁻¹ V`, each read through `TopCat.Sheaf.pushforwardObjObjIso`, and the
-restriction along `σ(h)⁻¹ (σ(g)⁻¹ V) = σ(g h)⁻¹ V`. -/
-@[reassoc]
-theorem pullbackAction_mul_hom_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g h : G)
-    (V : Opens X) :
-    (e.pullbackAction f hf (g * h)).hom.app (op V) ≫
-        (Sheaf.pushforwardObjObjIso (actionHom σ (g * h)) _ V).hom =
-      (e.pullbackAction f hf g).hom.app (op V) ≫
-        (Sheaf.pushforwardObjObjIso (actionHom σ g) _ V).hom ≫
-        (e.pullbackAction f hf h).hom.app (op ((Opens.map (actionHom σ g)).obj V)) ≫
-        (Sheaf.pushforwardObjObjIso (actionHom σ h) _ _).hom ≫
-          ((Sheaf.pullback A f).obj F).obj.map
-            (eqToHom (congrArg op (map_actionHom_mul_obj σ g h V).symm)) := by
-  have hcomp : e.pullbackAction f hf (g * h) =
-      e.pullbackAction f hf g ≫
-        (Sheaf.pushforward A (actionHom σ g)).map (e.pullbackAction f hf h) ≫
-          (Sheaf.pushforwardCompIsoOfEq A (actionHom_mul σ g h).symm).hom.app _ := by
-    refine Sheaf.pullback_hom_ext f (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
-    rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app,
-      Presheaf.pushforward_map_app, ObjectProperty.FullSubcategory.comp_hom,
-      ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, NatTrans.comp_app,
-      ← cancel_mono
-        (Sheaf.pushforwardObjObjIso (actionHom σ (g * h)) _ ((Opens.map f).obj U)).hom]
-    simp only [Category.assoc]
-    rw [Sheaf.pushforwardCompIsoOfEq_hom_app_hom_app_comp_pushforwardObjObjIso_hom,
-      Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom_assoc,
-      pullbackPushforwardUnit_app_comp_pullbackAction_app_assoc,
-      pullbackPushforwardUnit_app_comp_pullbackAction_app, iso_mul_inv_app_assoc,
-      (e.pullbackAction f hf h).hom.naturality_assoc,
-      Sheaf.pushforwardObjObjIso_hom_naturality_assoc]
-    -- the naturality square names the open `f⁻¹ (ρ(g)⁻¹ U)` as `(Opens.map f).op.obj _`
-    simp only [Functor.op_obj, Opposite.unop_op]
-    rw [pullbackPushforwardUnit_app_comp_pullbackAction_app_assoc,
-      (Sheaf.pullbackPushforwardUnit f F).naturality_assoc, Presheaf.pushforward_obj_map]
-    simp only [← Functor.map_comp]
-    exact congrArg (_ ≫ _ ≫ _ ≫ ·) (congrArg _ (Subsingleton.elim _ _))
-  rw [hcomp, ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
-    NatTrans.comp_app, NatTrans.comp_app, Category.assoc, Category.assoc,
-    Sheaf.pushforwardCompIsoOfEq_hom_app_hom_app_comp_pushforwardObjObjIso_hom,
-    Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom_assoc]
-
-/-- For `g * h = 1`, the action of `g` followed by that of `h`, each read through
-`TopCat.Sheaf.pushforwardObjObjIso`, is the restriction of the sections of the pullback over `V`
-to those over `σ(h)⁻¹ (σ(g)⁻¹ V) = V`. -/
-@[reassoc]
-theorem pullbackAction_hom_app_comp_hom_app_of_mul_eq_one (hf : ∀ g x, f (σ g x) = ρ g (f x))
-    {g h : G} (hgh : g * h = 1) (V : Opens X) :
-    (e.pullbackAction f hf g).hom.app (op V) ≫
-      (Sheaf.pushforwardObjObjIso (actionHom σ g) _ V).hom ≫
-      (e.pullbackAction f hf h).hom.app (op ((Opens.map (actionHom σ g)).obj V)) ≫
-      (Sheaf.pushforwardObjObjIso (actionHom σ h) _ _).hom =
-      ((Sheaf.pullback A f).obj F).obj.map (eqToHom (congrArg op
-        ((map_actionHom_obj_of_eq_one σ (by rw [hgh, map_one]) V).symm.trans
-          (map_actionHom_mul_obj σ g h V)))) := by
-  rw [← cancel_mono (((Sheaf.pullback A f).obj F).obj.map
-      (eqToHom (congrArg op (map_actionHom_mul_obj σ g h V).symm))),
-    Category.assoc, Category.assoc, Category.assoc, ← e.pullbackAction_mul_hom_app f hf g h V,
-    e.pullbackAction_hom_app_of_eq_one f hf hgh, ← Functor.map_comp]
-  exact congrArg _ (Subsingleton.elim _ _)
-
-/-- On germs, `g` acts on the pullback through `e`: for a section `s` of `F` over `U` and a point
-`x` with `σ g x ∈ f⁻¹ U`, the germ at `x` of the image under `pullbackAction` of the pullback of
-`s`, read as a section over `σ(g)⁻¹ (f⁻¹ U)` through `TopCat.Sheaf.pushforwardObjObjIso` and in
-the stalk of `F` at `f x` through `TopCat.Sheaf.stalkPullbackIso`, is the germ at `f x` of the
-image of `s` under the inverse of the isomorphism of `g` of `e`. -/
-theorem pullbackAction_hom_app_germ_stalkPullbackIso_inv (hf : ∀ g x, f (σ g x) = ρ g (f x))
-    (g : G) (U : Opens Y) (x : X)
-    (hx : x ∈ (Opens.map (actionHom σ g)).obj ((Opens.map f).obj U)) :
-    (Sheaf.pullbackPushforwardUnit f F).app (op U) ≫
-      (e.pullbackAction f hf g).hom.app (op ((Opens.map f).obj U)) ≫
-        (Sheaf.pushforwardObjObjIso (actionHom σ g) _ _).hom ≫
-        ((Sheaf.pullback A f).obj F).presheaf.germ _ x hx ≫ (Sheaf.stalkPullbackIso _ f F x).inv =
-      (e.iso g).inv.app (op U) ≫ F.presheaf.germ ((Opens.map (actionHom ρ g)).obj U) (f x)
-        (by simpa [actionHom, ← hf] using hx) := by
-  rw [pullbackPushforwardUnit_app_comp_pullbackAction_app_assoc]
-  -- the restriction followed by the germ is a germ, and its image in the stalk of `F` is a germ
-  refine whisker_eq _ (Eq.trans ?_ (Sheaf.germ_stalkPullbackIso_inv f F x _
-    (by rwa [map_map_actionHom_obj f hf])))
-  exact whisker_eq _ (Presheaf.germ_res'_assoc _ _ _ _ _)
-
-end Pullback
-
-section Twist
-
-variable {G : Type*} [Group G] {ρ : G →* (Y ≃ₜ Y)} {k : Type u} [CommRing k]
-  {F : Y.Sheaf (ModuleCat.{u} k)} {L : Type u} [AddCommGroup L] [Module k L]
-
-/-- The isomorphism of `g` of the twist of `F` by a module `L` with a linear action `σ`: on
-sections over `V`, it maps `φ : L ⟶ F(ρ(g)⁻¹ V)` to `σ(g⁻¹) ≫ φ ≫ e_g`, where `e_g` is the
-isomorphism of `g` of `e` (`twist_iso_hom_app_apply`). -/
-def twistIso (e : EquivariantStructure ρ F) (σ : Representation k G L) (g : G) :
-    (Presheaf.pushforward _ (actionHom ρ g)).obj
-        ((sheafCompose _ (ihom (ModuleCat.of k L))).obj F).obj ≅
-      ((sheafCompose _ (ihom (ModuleCat.of k L))).obj F).obj :=
-  Functor.isoWhiskerRight (e.iso g) (ihom (ModuleCat.of k L)) ≪≫
-    Functor.isoWhiskerLeft F.obj (MonoidalClosed.internalHom.mapIso
-      (LinearMap.GeneralLinearGroup.toLinearEquiv (σ.asGroupHom g⁻¹)).toModuleIso.op)
-
-@[simp]
-theorem twistIso_hom_app (e : EquivariantStructure ρ F) (σ : Representation k G L) (g : G)
-    (V : Opens Y) :
-    (e.twistIso σ g).hom.app (op V) =
-      (ihom (ModuleCat.of k L)).map ((e.iso g).hom.app (op V)) ≫
-        (MonoidalClosed.pre (ModuleCat.ofHom (σ g⁻¹))).app (F.obj.obj (op V)) :=
-  (rfl)
-
-/-- On sections over `V`, the inverse of the isomorphism of `g` of the twist maps
-`φ : L ⟶ F(V)` to `σ(g) ≫ φ ≫ e_g⁻¹`, where `e_g` is the isomorphism of `g` of `e`. -/
-@[simp]
-theorem twistIso_inv_app (e : EquivariantStructure ρ F) (σ : Representation k G L) (g : G)
-    (V : Opens Y) :
-    (e.twistIso σ g).inv.app (op V) =
-      (MonoidalClosed.pre (ModuleCat.ofHom (σ g))).app (F.obj.obj (op V)) ≫
-        (ihom (ModuleCat.of k L)).map ((e.iso g).inv.app (op V)) := by
-  rw [← cancel_epi ((e.twistIso σ g).hom.app (op V)), Iso.hom_inv_id_app, twistIso_hom_app,
-    Category.assoc, ← NatTrans.comp_app_assoc, ← MonoidalClosed.pre_map, ← ModuleCat.ofHom_comp,
-    ← Module.End.mul_eq_comp, ← map_mul, inv_mul_cancel, map_one, Module.End.one_eq_id,
-    ModuleCat.ofHom_id, MonoidalClosed.pre_id, NatTrans.id_app, Category.id_comp,
-    ← Functor.map_comp, Iso.hom_inv_id_app, CategoryTheory.Functor.map_id]
-  simp only [sheafCompose_obj_obj, Presheaf.pushforward_obj_obj, Functor.comp_obj]
-
-/-- As a morphism of sheaves, the isomorphism of `g` of the twist is `Hom(L, -)` applied to the
-isomorphism of `g` of `e`, read through
-`CategoryTheory.Functor.sheafPushforwardContinuousCompSheafComposeIso`, followed by the
-precomposition with `σ(g⁻¹)`. -/
-theorem homMk_twistIso_hom (e : EquivariantStructure ρ F) (σ : Representation k G L) (g : G) :
-    ObjectProperty.homMk (P := Presheaf.IsSheaf _)
-        (X := (Sheaf.pushforward _ (actionHom ρ g)).obj
-          ((sheafCompose _ (ihom (ModuleCat.of k L))).obj F))
-        (Y := (sheafCompose _ (ihom (ModuleCat.of k L))).obj F) (e.twistIso σ g).hom =
-      (Functor.sheafPushforwardContinuousCompSheafComposeIso (Opens.map (actionHom ρ g))
-          (ihom (ModuleCat.of k L)) _ _).inv.app F ≫
-        (sheafCompose _ (ihom (ModuleCat.of k L))).map
-          (ObjectProperty.homMk (P := Presheaf.IsSheaf _)
-            (X := (Sheaf.pushforward _ (actionHom ρ g)).obj F) (Y := F) (e.iso g).hom) ≫
-        (sheafCompose_map _ (MonoidalClosed.pre (ModuleCat.ofHom (σ g⁻¹)))).app F := by
-  refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun ⟨V⟩ ↦ ?_))
-  rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
-    NatTrans.comp_app, NatTrans.comp_app,
-    Functor.sheafPushforwardContinuousCompSheafComposeIso_inv_app_hom_app]
-  -- the components of `homMk` and of the morphisms of `Hom(L, -)` are, by definition, those of
-  -- the morphisms of presheaves and `ihom L` applied to them: the right side of `twistIso_hom_app`
-  exact (twistIso_hom_app e σ g V).trans (Category.id_comp _).symm
-
-/-- **The twist of an equivariant sheaf of modules by the dual of a line.** For a commutative ring
-`k`, a group `G` acting on `Y` through `ρ`, a sheaf of `k`-modules `F` with a `G`-equivariant
-structure `e`, and a `k`-module `L` with a linear action `σ` of `G`, the sheaf
-`Hom(L, F) = (sheafCompose _ (ihom L)).obj F`, whose sections over `V` are the linear maps
-`L ⟶ F(V)` with the restriction maps of `F`, gets the `G`-equivariant structure whose isomorphism
-of `g` maps `φ : L ⟶ F(ρ(g)⁻¹ V)` to `σ(g⁻¹) ≫ φ ≫ e_g` (`twist_iso_hom_app_apply`).
-
-This is the twist `F ⊗ L^∨` of `F` by the dual `L^∨ = Hom(L, k)` with the contragredient action:
-for `L` finitely generated and projective, Mathlib's map `dualTensorHom : L^∨ ⊗ M → Hom(L, M)`,
-`λ ⊗ s ↦ (v ↦ λ(v) • s)`, is bijective (`dualTensorHomEquiv`), and with `M = F(V)` it commutes
-with the restriction maps and with the actions. For every `L`, `Hom(L, F)` is a sheaf, as
-`Hom(L, -)` preserves limits, which the sectionwise tensor product with `L^∨` need not do. -/
-def twist (e : EquivariantStructure ρ F) (σ : Representation k G L) :
-    EquivariantStructure ρ ((sheafCompose _ (ihom (ModuleCat.of k L))).obj F) :=
-  mk' ρ (e.twistIso σ)
-    (fun V ↦ by
-      rw [twistIso_hom_app, e.iso_one_hom_app, inv_one, map_one, Module.End.one_eq_id,
-        ModuleCat.ofHom_id, MonoidalClosed.pre_id, NatTrans.id_app, Category.comp_id]
-      simp only [sheafCompose_obj_obj, Functor.comp_map])
-    fun g h V ↦ by
-      rw [twistIso_hom_app, twistIso_hom_app, twistIso_hom_app, e.iso_mul_hom_app, mul_inv_rev,
-        map_mul, Module.End.mul_eq_comp, ModuleCat.ofHom_comp, MonoidalClosed.pre_map,
-        NatTrans.comp_app, Functor.map_comp, Functor.map_comp]
-      simp only [Category.assoc, sheafCompose_obj_obj, Functor.comp_map]
-      rw [(MonoidalClosed.pre (ModuleCat.ofHom (σ h⁻¹))).naturality_assoc]
-
-@[simp]
-theorem twist_iso (e : EquivariantStructure ρ F) (σ : Representation k G L) (g : G) :
-    (e.twist σ).iso g = e.twistIso σ g :=
-  (rfl)
-
-/-- On a section `φ : L ⟶ F(ρ(g)⁻¹ V)`, the isomorphism of `g` of the twist is
-`v ↦ e_g (φ (σ(g⁻¹) v))`. -/
-theorem twist_iso_hom_app_apply (e : EquivariantStructure ρ F) (σ : Representation k G L)
-    (g : G) (V : Opens Y)
-    (φ : ModuleCat.of k L ⟶ F.obj.obj (op ((Opens.map (actionHom ρ g)).obj V))) :
-    (((e.twist σ).iso g).hom.app (op V) φ).hom =
-      ((e.iso g).hom.app (op V)).hom ∘ₗ φ.hom ∘ₗ σ g⁻¹ :=
-  (rfl)
-
-/-- Twisting commutes with restricting along a group hom `π : H →* G`: the restriction of the
-twist of `e` by `σ` is the twist of the restriction of `e` by the restricted action `σ ∘ π`. -/
-theorem comap_twist {H : Type*} [Group H] (e : EquivariantStructure ρ F)
-    (σ : Representation k G L) (π : H →* G) :
-    (e.twist σ).comap π = (e.comap π).twist (σ.comp π) := by
-  ext h : 2
-  refine Iso.ext (NatTrans.ext (funext fun ⟨V⟩ ↦ ?_))
-  rw [comap_iso, twist_iso, twist_iso, twistIso_hom_app, twistIso_hom_app, comap_iso,
-    MonoidHom.comp_apply, map_inv π]
-
-/-- For the trivial action of `G` on `k`, the identification of `Hom(k, F)` with `F`
-(`CategoryTheory.Sheaf.sheafComposeIhomUnitIso`) intertwines the isomorphism of `g` of the twisted
-structure with that of `e`: twisting by `k` with the trivial action changes nothing. -/
-theorem twist_trivial_iso_hom_app_comp (e : EquivariantStructure ρ F) (g : G) (V : Opens Y) :
-    ((e.twist (Representation.trivial k G k)).iso g).hom.app (op V) ≫
-        (Sheaf.sheafComposeIhomUnitIso F).hom.hom.app (op V) =
-      (Sheaf.sheafComposeIhomUnitIso F).hom.hom.app (op ((Opens.map (actionHom ρ g)).obj V)) ≫
-        (e.iso g).hom.app (op V) := by
-  ext φ
-  -- a term: a section of `Hom(k, F)` is a linear map out of `k` only after unfolding, so the
-  -- goals that `rw` would produce do not typecheck without it
-  exact (Sheaf.sheafComposeIhomUnitIso_hom_hom_app_apply _ _ _).trans
-    ((congrArg (fun f ↦ f 1) (e.twist_iso_hom_app_apply _ g V φ)).trans
-      (congrArg ((e.iso g).hom.app (op V))
-        (Sheaf.sheafComposeIhomUnitIso_hom_hom_app_apply _ _ _).symm))
-
-end Twist
-
 end EquivariantStructure
-
-end SymplecticGeometry
-
-namespace SymplecticGeometry
-
-open TopCat
-
-section Group
-
-variable {G : Type*} [Group G] {X Y : TopCat.{u}}
-
-/-- For a group action, `σ(g⁻¹)⁻¹ (σ(g)⁻¹ V) = V`. -/
-theorem map_actionHom_inv_map_actionHom_obj (σ : G →* (X ≃ₜ X)) (g : G) (V : Opens X) :
-    (Opens.map (actionHom σ g⁻¹)).obj ((Opens.map (actionHom σ g)).obj V) = V := by
-  rw [← Opens.map_comp_obj, ← actionHom_mul, mul_inv_cancel, actionHom_one]
-  -- `Opens.map (𝟙 X)` is the identity functor by definition
-  rfl
-
-namespace EquivariantStructure
-
-variable {σ : G →* (X ≃ₜ X)} {ρ : G →* (Y ≃ₜ Y)}
-  {A : Type*} [Category.{u} A] {FA : A → A → Type*} {CA : A → Type u}
-  [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)] [ConcreteCategory.{u} A FA] [Limits.HasColimits A]
-  [Limits.HasLimits A] [Limits.PreservesLimits (CategoryTheory.forget A)]
-  [Limits.PreservesFilteredColimits (CategoryTheory.forget A)]
-  [(CategoryTheory.forget A).ReflectsIsomorphisms]
-  {F : Y.Sheaf A} (e : EquivariantStructure ρ F) (f : X ⟶ Y)
-
-/-- The isomorphism `σ(g)_* f^* F ≅ f^* F` of the equivariant structure on the pullback: its
-inverse is `pullbackAction` of `g`, read through `TopCat.Sheaf.pushforwardObjIso`, and on sections
-over `V` its forward map is `pullbackAction` of `g⁻¹` over `σ(g)⁻¹ V`, followed by the restriction
-along `σ(g⁻¹)⁻¹ (σ(g)⁻¹ V) = V`. -/
-noncomputable def pullbackIso (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) :
-    (Presheaf.pushforward A (actionHom σ g)).obj ((Sheaf.pullback A f).obj F).obj ≅
-      ((Sheaf.pullback A f).obj F).obj where
-  hom :=
-    { app V := (e.pullbackAction f hf g⁻¹).hom.app (op ((Opens.map (actionHom σ g)).obj V.unop)) ≫
-        (Sheaf.pushforwardObjObjIso (actionHom σ g⁻¹) _ _).hom ≫
-        ((Sheaf.pullback A f).obj F).obj.map
-          (eqToHom (congrArg op (map_actionHom_inv_map_actionHom_obj σ g V.unop)))
-      naturality V W i := by
-        rw [Presheaf.pushforward_obj_map, (e.pullbackAction f hf g⁻¹).hom.naturality_assoc,
-          Sheaf.pushforwardObjObjIso_hom_naturality_assoc]
-        simp only [Category.assoc, ← Functor.map_comp]
-        exact congrArg (_ ≫ _ ≫ ·) (congrArg _ (Subsingleton.elim _ _)) }
-  inv := (e.pullbackAction f hf g).hom ≫ (Sheaf.pushforwardObjIso (actionHom σ g) _).hom
-  hom_inv_id := by
-    refine NatTrans.ext (funext fun ⟨V⟩ ↦ ?_)
-    rw [NatTrans.comp_app, NatTrans.comp_app, NatTrans.id_app, Sheaf.pushforwardObjIso_hom_app]
-    simp only [Category.assoc]
-    rw [(e.pullbackAction f hf g).hom.naturality_assoc,
-      Sheaf.pushforwardObjObjIso_hom_naturality,
-      pullbackAction_hom_app_comp_hom_app_of_mul_eq_one_assoc e f hf (inv_mul_cancel g)]
-    exact Presheaf.map_comp_map_eq_id _ _ _
-  inv_hom_id := by
-    refine NatTrans.ext (funext fun ⟨V⟩ ↦ ?_)
-    rw [NatTrans.comp_app, NatTrans.comp_app, NatTrans.id_app, Sheaf.pushforwardObjIso_hom_app]
-    simp only [Category.assoc]
-    rw [pullbackAction_hom_app_comp_hom_app_of_mul_eq_one_assoc e f hf (mul_inv_cancel g)]
-    exact Presheaf.map_comp_map_eq_id _ _ _
-
-theorem pullbackIso_inv (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) :
-    (e.pullbackIso f hf g).inv =
-      (e.pullbackAction f hf g).hom ≫ (Sheaf.pushforwardObjIso (actionHom σ g) _).hom := (rfl)
-
-/-- On sections over `V`, the inverse of `pullbackIso` of `g` is the action of `g` over `V`,
-read through `TopCat.Sheaf.pushforwardObjObjIso`. -/
-@[reassoc]
-theorem pullbackIso_inv_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) (V : Opens X) :
-    (e.pullbackIso f hf g).inv.app (op V) =
-      (e.pullbackAction f hf g).hom.app (op V) ≫
-        (Sheaf.pushforwardObjObjIso (actionHom σ g) _ V).hom := by
-  rw [pullbackIso_inv, NatTrans.comp_app, Sheaf.pushforwardObjIso_hom_app]
-
-/-- On sections over `V`, the forward map of `pullbackIso` of `g` is the action of `g⁻¹` over
-`σ(g)⁻¹ V`, read through `TopCat.Sheaf.pushforwardObjObjIso`, followed by the restriction along
-`σ(g⁻¹)⁻¹ (σ(g)⁻¹ V) = V`. -/
-theorem pullbackIso_hom_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) (V : Opens X) :
-    (e.pullbackIso f hf g).hom.app (op V) =
-      (e.pullbackAction f hf g⁻¹).hom.app (op ((Opens.map (actionHom σ g)).obj V)) ≫
-        (Sheaf.pushforwardObjObjIso (actionHom σ g⁻¹) _ _).hom ≫
-        ((Sheaf.pullback A f).obj F).obj.map
-          (eqToHom (congrArg op (map_actionHom_inv_map_actionHom_obj σ g V))) := (rfl)
-
-/-- The pullback `f^* F` of a `G`-equivariant sheaf `F` along a `G`-equivariant map `f` is
-`G`-equivariant: the isomorphism `σ(g)_* f^* F ≅ f^* F` of `g` is `pullbackIso`, whose inverse
-`pullbackAction` is characterized on the images of sections of `F` by
-`pullbackPushforwardUnit_app_comp_pullbackAction_app`: there `g` acts through `e`. -/
-noncomputable def pullback (hf : ∀ g x, f (σ g x) = ρ g (f x)) :
-    EquivariantStructure σ ((Sheaf.pullback A f).obj F) :=
-  mk' σ (e.pullbackIso f hf)
-    (fun V ↦ by
-      rw [← cancel_epi ((e.pullbackIso f hf 1).inv.app (op V)), Iso.inv_hom_id_app,
-        pullbackIso_inv_app, e.pullbackAction_hom_app_of_eq_one f hf rfl]
-      exact (Presheaf.map_comp_map_eq_id _ _ _).symm)
-    (fun g h V ↦ by
-      rw [← cancel_epi ((e.pullbackIso f hf (g * h)).inv.app (op V)), Iso.inv_hom_id_app,
-        pullbackIso_inv_app, Category.assoc, e.pullbackAction_mul_hom_app_assoc f hf g h V]
-      simp only [Presheaf.map_comp_map_eq_id_assoc]
-      rw [← pullbackIso_inv_app_assoc e f hf g, ← pullbackIso_inv_app_assoc e f hf h,
-        Iso.inv_hom_id_app_assoc, Iso.inv_hom_id_app])
-
-theorem pullback_iso_inv (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) :
-    ((e.pullback f hf).iso g).inv =
-      (e.pullbackAction f hf g).hom ≫ (Sheaf.pushforwardObjIso (actionHom σ g) _).hom := (rfl)
-
-/-- On the image under the unit `F ⟶ f_* f^* F` of a section of `F` over `U`, the inverse of the
-isomorphism of `g` of `pullback` is the inverse of the isomorphism of `g` of `e`, followed by the
-unit over `ρ(g)⁻¹ U` and the restriction along `f⁻¹ (ρ(g)⁻¹ U) = σ(g)⁻¹ (f⁻¹ U)`. -/
-@[reassoc]
-theorem pullbackPushforwardUnit_app_comp_pullback_iso_inv_app
-    (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) (U : Opens Y) :
-    (Sheaf.pullbackPushforwardUnit f F).app (op U) ≫
-        ((e.pullback f hf).iso g).inv.app (op ((Opens.map f).obj U)) =
-      (e.iso g).inv.app (op U) ≫
-        (Sheaf.pullbackPushforwardUnit f F).app (op ((Opens.map (actionHom ρ g)).obj U)) ≫
-          ((Sheaf.pullback A f).obj F).obj.map
-            (eqToHom (congrArg op (map_map_actionHom_obj f hf g U))) := by
-  rw [pullback_iso_inv, NatTrans.comp_app, Sheaf.pushforwardObjIso_hom_app]
-  exact e.pullbackPushforwardUnit_app_comp_pullbackAction_app f hf g U
-
-/-- On sections over `V`, the isomorphism of `g` of `pullback` is the action of `g⁻¹` over
-`σ(g)⁻¹ V`, read through `TopCat.Sheaf.pushforwardObjObjIso`, followed by the restriction along
-`σ(g⁻¹)⁻¹ (σ(g)⁻¹ V) = V`. -/
-theorem pullback_iso_hom_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) (V : Opens X) :
-    ((e.pullback f hf).iso g).hom.app (op V) =
-      (e.pullbackAction f hf g⁻¹).hom.app (op ((Opens.map (actionHom σ g)).obj V)) ≫
-        (Sheaf.pushforwardObjObjIso (actionHom σ g⁻¹) _ _).hom ≫
-        ((Sheaf.pullback A f).obj F).obj.map
-          (eqToHom (congrArg op (map_actionHom_inv_map_actionHom_obj σ g V))) := (rfl)
-
-/-- The restriction of a `G`-equivariant sheaf `F` on `Y` to a subset `Z` that each `ρ g` maps
-into itself: the pullback of `F` along the inclusion `Z → Y`, with the equivariant structure
-`EquivariantStructure.pullback` for the restricted action `TopCat.restrictAction ρ Z hZ`. -/
-noncomputable def restrict (Z : Set Y) (hZ : ∀ g, Set.MapsTo (ρ g) Z Z) :
-    EquivariantStructure (restrictAction ρ Z hZ)
-      ((Sheaf.pullback A (ofHom (ContinuousMap.subtypeVal Z))).obj F) :=
-  e.pullback _ (ofHom_subtypeVal_restrictAction ρ Z hZ)
-
-theorem restrict_def (Z : Set Y) (hZ : ∀ g, Set.MapsTo (ρ g) Z Z) :
-    e.restrict Z hZ =
-      e.pullback (ofHom (ContinuousMap.subtypeVal Z)) (ofHom_subtypeVal_restrictAction ρ Z hZ) :=
-  (rfl)
-
-theorem restrict_iso_inv (Z : Set Y) (hZ : ∀ g, Set.MapsTo (ρ g) Z Z) (g : G) :
-    ((e.restrict Z hZ).iso g).inv =
-      (e.pullbackAction _ (ofHom_subtypeVal_restrictAction ρ Z hZ) g).hom ≫
-        (Sheaf.pushforwardObjIso (actionHom (restrictAction ρ Z hZ) g) _).hom := (rfl)
-
-/-- On stalks, `g` acts on the restriction of `F` to `Z` through `e`: for a section `s` of `F`
-over `U` and a point `z` of `Z` with `ρ g z ∈ U`, the germ at `z` of the image of the
-restriction of `s` under the inverse of the isomorphism of `g`, read in the stalk of `F` at `z`
-through `TopCat.Sheaf.stalkPullbackIso`, is the germ at `z` of the image of `s` under the
-inverse of the isomorphism of `g` of `e`. -/
-theorem restrict_iso_inv_app_germ_stalkPullbackIso_inv (Z : Set Y)
-    (hZ : ∀ g, Set.MapsTo (ρ g) Z Z) (g : G) (U : Opens Y) (z : TopCat.of Z)
-    (hz : z ∈ (Opens.map (actionHom (restrictAction ρ Z hZ) g)).obj
-      ((Opens.map (ofHom (ContinuousMap.subtypeVal Z))).obj U)) :
-    (Sheaf.pullbackPushforwardUnit (ofHom (ContinuousMap.subtypeVal Z)) F).app (op U) ≫
-      ((e.restrict Z hZ).iso g).inv.app
-          (op ((Opens.map (ofHom (ContinuousMap.subtypeVal Z))).obj U)) ≫
-        ((Sheaf.pullback A (ofHom (ContinuousMap.subtypeVal Z))).obj F).presheaf.germ _ z hz ≫
-          (Sheaf.stalkPullbackIso _ (ofHom (ContinuousMap.subtypeVal Z)) F z).inv =
-      (e.iso g).inv.app (op U) ≫ F.presheaf.germ ((Opens.map (actionHom ρ g)).obj U)
-        (ofHom (ContinuousMap.subtypeVal Z) z)
-        (by rw [← map_map_actionHom_obj _ (ofHom_subtypeVal_restrictAction ρ Z hZ)] at hz
-            exact hz) := by
-  rw [restrict_iso_inv, NatTrans.comp_app, Sheaf.pushforwardObjIso_hom_app, Category.assoc]
-  exact e.pullbackAction_hom_app_germ_stalkPullbackIso_inv _ _ g U z hz
-
-end EquivariantStructure
-
-/-- The germ description of the restriction, for a sheaf of modules restricted to an open subset
-`W` that the action maps into itself. -/
-example {k : Type u} [CommRing k] {G : Type*} [Group G] {Y : TopCat.{u}} {ρ : G →* (Y ≃ₜ Y)}
-    {F : Y.Sheaf (ModuleCat.{u} k)} (e : EquivariantStructure ρ F) (W : Opens Y)
-    (hW : ∀ g, Set.MapsTo (ρ g) W W) (g : G) (U : Opens Y) (z : TopCat.of (W : Set Y))
-    (hz : z ∈ (Opens.map (actionHom (restrictAction ρ W hW) g)).obj
-      ((Opens.map (ofHom (ContinuousMap.subtypeVal (W : Set Y)))).obj U))
-    (hz' : (z : Y) ∈ (Opens.map (actionHom ρ g)).obj U) :
-    (Sheaf.pullbackPushforwardUnit (ofHom (ContinuousMap.subtypeVal (W : Set Y))) F).app (op U) ≫
-      ((e.restrict W hW).iso g).inv.app
-          (op ((Opens.map (ofHom (ContinuousMap.subtypeVal (W : Set Y)))).obj U)) ≫
-        ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (W : Set Y)))).obj F).presheaf.germ
-            _ z hz ≫
-          (Sheaf.stalkPullbackIso _ (ofHom (ContinuousMap.subtypeVal (W : Set Y))) F z).inv =
-      (e.iso g).inv.app (op U) ≫ F.presheaf.germ ((Opens.map (actionHom ρ g)).obj U) (z : Y) hz' :=
-  e.restrict_iso_inv_app_germ_stalkPullbackIso_inv W hW g U z hz
-
-end Group
 
 end SymplecticGeometry
 

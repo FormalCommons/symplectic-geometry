@@ -626,6 +626,8 @@ theorem mem_invariantSubmodule_regZeroSetOrientationEquivariantStructure_iff (I 
   refine ((𝒜.regZeroSetOrientationEquivariantStructure k I).mem_invariantSubmodule_iff
     (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) U φ).trans ?_
   refine forall_congr' fun g ↦ ?_
+  refine (Eq.congr_left ((𝒜.regZeroSetOrientationEquivariantStructure k I).translate_apply
+    (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) g U φ)).trans ?_
   rw [regZeroSetOrientationEquivariantStructure_def]
   exact ModuleCat.hom_ext_iff.trans
     (Eq.congr_left (EquivariantStructure.twist_iso_hom_app_apply _ _ g _ _))
