@@ -1822,21 +1822,22 @@ charts of `Floer.TendstoLoopC1` (`Limit/LoopC1Dist.lean`).
 **Files.**
 
 - `SymplecticGeometry/Geometry/Symplectic/Darboux/Loop.lean`:
-  `TauCeti.SmoothTwoForm.IsSymplectic.exists_loopDarbouxChart`. For `ω`
-  symplectic on a boundaryless `M`, `F` a finite-dimensional complex inner
-  product space with `Module.finrank ℝ E = Module.finrank ℝ F`, a smooth
+  `TauCeti.SmoothForm.IsClosed.exists_periodic_isSymplecticMapOn_mfderiv_eq`.
+  For `ω` closed on a boundaryless, Hausdorff, σ-compact `M`,
+  `ω₀ : TauCeti.SymplecticForm F` on a finite-dimensional real normed space
+  `F`, a smooth
   `1`-periodic `γ : ℝ → M` and `Φ : ℝ → F →L[ℝ] E`, smooth into the tangent
   bundle on each vector, `1`-periodic, invertible and carrying
-  `Im ⟪·, ·⟫` to `ω` at `γ t`: there are `ρ > 0` and `κ : ℝ × F → M`, smooth
+  `ω₀` to `ω` at `γ t`: there are `ρ > 0` and `κ : ℝ × F → M`, smooth
   on `univ ×ˢ ball 0 ρ`, with `κ (t + 1, y) = κ (t, y)`, `κ (t, 0) = γ t`,
   `mfderiv` of `κ t` at `0` equal to `Φ t`, `κ t` injective on `ball 0 ρ`
-  with open image, and `ω.eval₂ (κ (t, y))` of the derivatives of `κ t`
-  equal to `Im ⟪·, ·⟫` on the ball. Route: a periodic family `κ⁰ t` with the
+  with open image, and `κ t` a symplectic map from `ω₀.constSmooth` to `ω`
+  on the ball (`IsSymplecticMapOn`). Route: a periodic family `κ⁰ t` with the
   right value and derivative at `0`, built from the exponential map of a
   smooth Riemannian metric as in `exists_contMDiff_tangentBundle_curves`
   (`Geometry/Manifold/VectorBundle/Tangent/CurveFamily.lean`), injective on
   a common ball by the inverse function theorem and compactness of a
-  period; the forms `σ_t = (κ⁰ t)^* ω` equal `ω₀ = Im ⟪·, ·⟫` at `0`, and the
+  period; the forms `σ_t = (κ⁰ t)^* ω` equal `ω₀` at `0`, and the
   radial primitive `β_t` of `σ_t - ω₀` vanishes to second order there; then
   Moser's argument with the parameter `t` for the segments
   `ω₀ + s (σ_t - ω₀)`, as in the library's
