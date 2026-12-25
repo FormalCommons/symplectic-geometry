@@ -46,6 +46,8 @@ the homeomorphism `f = footprintInterIso I J : U_J ≅ U_I` that keeps each poin
   (`regZeroSetOverlapOrientationIso_def`).
 * `TauCeti.ImplicitAtlasWithBoundary.isHom_regZeroSetOverlapOrientationIso_hom`: it is
   `Γ_J`-equivariant, with `Γ_J` acting on the target through the restriction `Γ_J → Γ_I`.
+  On stalks it is the map of `regZeroSetSliceOrientationIso h` at the same point of `W_IJ`
+  (`stalkPullbackIso_hom_comp_stalkFunctor_map_regZeroSetOverlapOrientationIso_hom`).
 * `TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafOverlapIso h`: the isomorphism, on
   `U_I`, from the `Γ_I`-invariant sections of the pushforward of the restriction of `𝓕_I` to
   `φ_I⁻¹ U_I` to the pushforward along `f` of the `Γ_J`-invariant sections of the pushforward of
@@ -62,6 +64,11 @@ the homeomorphism `f = footprintInterIso I J : U_J ≅ U_I` that keeps each poin
   on sections it restricts an invariant section of `𝓕_I` to `φ_I⁻¹ U_I` and then acts as
   `chartOrientationSheafOverlapIso h` does
   (`coe_invariantPushforwardObjEquiv_chartOrientationSheafIso_hom_app_apply`).
+* `stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientationSheafIso`:
+  on germs, at a point `z` of `W_IJ` over an open `V` of `U_I`, the map of
+  `regZeroSetSliceOrientationIso h` on stalks sends the germ at `w z` of the invariant section of
+  `𝓕_J` given by the image of a section `s` under `chartOrientationSheafIso h` to the germ at
+  `ψ z` of the invariant section of `𝓕_I` given by `s`.
 
 Neither local orientability nor the invertibility of the orders of the groups `Γ_α` is used.
 
