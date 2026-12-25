@@ -149,6 +149,8 @@ theorem intervalDiagramRestrictionCocone_pt :
 
 /-- The leg at an interval `x` of the cocone given by a compatible family of maps is the member
 `f x` of the family in chain degrees. -/
+-- Stated in the type of the right side, which is that of the left side only up to unfolding:
+-- `simp` closes the goal `a = a` that a rewrite leaves only when the equation has the type of `a`.
 @[simp]
 theorem intervalDiagramRestrictionCocone_ι_app (x : (NonemptyInterval S)ᵒᵖ) :
     Eq (α := ((D.obj x).obj K).restriction (embeddingUpIntLE N) ⟶

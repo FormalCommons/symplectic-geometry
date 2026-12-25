@@ -282,6 +282,8 @@ end Comp
 
 /-- Tau Ceti's comparison `pushforwardSheafEquivKSheafFunctorIso` for the identity of `X` is the
 identity. -/
+-- Stated in the type of the right side, which is that of the left side only up to unfolding:
+-- `simp` closes the goal `a = a` that a rewrite leaves only when the equation has the type of `a`.
 @[simp]
 theorem pushforwardSheafEquivKSheafFunctorIso_hom_app_id (P : Sheaf C X) :
     Eq (α := (sheafEquivKSheaf C X).functor.obj ((pushforward C (𝟙 X)).obj P) ⟶
@@ -297,6 +299,7 @@ theorem pushforwardSheafEquivKSheafFunctorIso_hom_app_id (P : Sheaf C X) :
     (Category.comp_id _).symm
 
 /-- `sheafEquivKSheafInversePushforwardIso` for the identity of `X` is the identity. -/
+-- Stated in the type of the right side, as `pushforwardSheafEquivKSheafFunctorIso_hom_app_id` is.
 @[simp]
 theorem sheafEquivKSheafInversePushforwardIso_hom_app_id (F : KSheaf C X) :
     Eq (α := (pushforward C (𝟙 X)).obj ((sheafEquivKSheaf C X).inverse.obj F) ⟶

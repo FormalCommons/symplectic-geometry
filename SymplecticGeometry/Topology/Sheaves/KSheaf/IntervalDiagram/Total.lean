@@ -76,6 +76,8 @@ def intervalDiagramTotalTruncIso : intervalDiagramTotal D N ≅ intervalDiagramT
     (fun {K _} h ↦ IntervalDiagram.totalExtendTruncIso_hom_naturality
       (D ⋙ (evaluation _ _).obj K) N N' (Functor.whiskerLeft D ((evaluation _ _).map h)))
 
+-- Stated in the type of the right side, which is that of the left side only up to unfolding:
+-- `simp` closes the goal `a = a` that a rewrite leaves only when the equation has the type of `a`.
 @[simp]
 theorem intervalDiagramTotalTruncIso_hom_app (K : (Compacts X)ᵒᵖ) :
     Eq (α := (IntervalDiagram.total ((D ⋙ (evaluation _ _).obj K) ⋙
@@ -86,6 +88,7 @@ theorem intervalDiagramTotalTruncIso_hom_app (K : (Compacts X)ᵒᵖ) :
       (IntervalDiagram.totalExtendTruncIso (D ⋙ (evaluation _ _).obj K) N N').hom :=
   (rfl)
 
+-- Stated in the type of the right side, as `intervalDiagramTotalTruncIso_hom_app` is.
 @[simp]
 theorem intervalDiagramTotalTruncIso_inv_app (K : (Compacts X)ᵒᵖ) :
     Eq (α := (IntervalDiagram.total ((D ⋙ (evaluation _ _).obj K) ⋙
@@ -161,6 +164,7 @@ def intervalDiagramTotalPushforwardIso :
       (pushforward f pf).obj (intervalDiagramTotal D N) :=
   Iso.refl _
 
+-- Stated in the type of the right side, as `intervalDiagramTotalTruncIso_hom_app` is.
 @[simp]
 theorem intervalDiagramTotalPushforwardIso_hom_app (K : (Compacts Y)ᵒᵖ) :
     Eq (α := (intervalDiagramTotal (D ⋙ pushforward f pf) N).obj K ⟶
@@ -168,6 +172,7 @@ theorem intervalDiagramTotalPushforwardIso_hom_app (K : (Compacts Y)ᵒᵖ) :
       ((intervalDiagramTotalPushforwardIso f pf D N).hom.app K) (𝟙 _) :=
   (rfl)
 
+-- Stated in the type of the right side, as `intervalDiagramTotalTruncIso_hom_app` is.
 @[simp]
 theorem intervalDiagramTotalPushforwardIso_inv_app (K : (Compacts Y)ᵒᵖ) :
     Eq (α := ((pushforward f pf).obj (intervalDiagramTotal D N)).obj K ⟶

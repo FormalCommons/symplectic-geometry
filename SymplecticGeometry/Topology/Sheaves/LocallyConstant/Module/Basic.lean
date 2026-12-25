@@ -234,6 +234,8 @@ theorem locallyConstantModuleCatSheafFunctor_obj (M : ModuleCat.{w} k) :
     (locallyConstantModuleCatSheafFunctor X k).obj M = locallyConstantModuleCatSheaf X k M :=
   rfl
 
+-- Stated in the type of the right side, which is that of the left side only up to unfolding:
+-- `simp` closes the goal `a = a` that a rewrite leaves only when the equation has the type of `a`.
 @[simp]
 theorem locallyConstantModuleCatSheafFunctor_map {M N : ModuleCat.{w} k} (f : M ⟶ N) :
     Eq (α := locallyConstantModuleCatSheaf X k M ⟶ locallyConstantModuleCatSheaf X k N)

@@ -99,6 +99,8 @@ lemma intervalDiagramMappingCone_obj (I : (NonemptyInterval S)ᵒᵖ) :
 
 /-- The arrows of the cone diagram are the maps of mapping cones induced by the arrows of `D` and
 `D'`. -/
+-- Stated in the type of the right side, which is that of the left side only up to unfolding:
+-- `simp` closes the goal `a = a` that a rewrite leaves only when the equation has the type of `a`.
 @[simp]
 lemma intervalDiagramMappingCone_map {I J : (NonemptyInterval S)ᵒᵖ} (f : I ⟶ J) :
     Eq (α := NatTrans.mappingConeFunctor (φ.app I) ⟶ NatTrans.mappingConeFunctor (φ.app J))
@@ -116,6 +118,7 @@ def intervalDiagramMappingConeInr : D' ⟶ intervalDiagramMappingCone φ where
 
 /-- The component of `intervalDiagramMappingConeInr φ` at an interval `I` and a compact set `K`
 is `mappingCone.inr ((φ.app I).app K)`. -/
+-- Stated in the type of the right side, as `intervalDiagramMappingCone_map` is.
 @[simp]
 lemma intervalDiagramMappingConeInr_app_app (I : (NonemptyInterval S)ᵒᵖ)
     (K : (Compacts X)ᵒᵖ) :

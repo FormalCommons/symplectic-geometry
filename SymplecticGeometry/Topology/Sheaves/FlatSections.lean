@@ -158,6 +158,13 @@ each, one side is well typed only once `constantFunctor`, `pullback` or a subtyp
 after `simp` rewrites with the lemma, the equation that is left is not type-correct at instance
 transparency, and `simp` cannot close it, although its two sides are syntactically equal.
 
+Several tagged lemmas whose two sides have types that agree only up to unfolding, such as the
+value lemma `flatSubmodulePullback_apply` and the `@[simp]` lemma `flatSectionsPresheaf_map_apply`,
+are stated in the type of their right-hand side, by `Eq (α := …)`. After a rewrite, `simp` closes
+the goal `a = a` that is left only when the equation has the type of `a` without unfolding plain
+definitions such as `pullback`, `constantFunctor` or `flatSectionsPresheaf`; in the type of the
+left-hand side, `simp only` would not prove such a lemma's own statement.
+
 An equation between flat sections of the constant system needs more. `simp` also rewrites, by
 `constantFunctor_obj_obj`, the type that `=` carries as its first argument, and afterwards the type
 of `s` no longer agrees with that argument up to reducible unfolding; so `eq_self` does not apply,
