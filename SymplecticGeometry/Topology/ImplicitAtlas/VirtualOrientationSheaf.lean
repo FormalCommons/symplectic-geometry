@@ -210,9 +210,7 @@ theorem restrictAlongInclusion_map_chartOrientationSheafRestrictIso_hom {I J : F
   rw [← Iso.app_inv, Iso.inv_comp_eq]
   ext D : 3
   induction D using Opposite.rec with | op D => ?_
-  have hD : U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj ((Opens.inclusionSites hVU).obj D) =
-      V.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D :=
-    ((Opens.inclusionSitesCompIso hVU).app D).to_eq
+  have hD := Opens.functor_obj_inclusionSites_obj hVU D
   rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
     NatTrans.comp_app, NatTrans.comp_app, Iso.app_hom,
     Opens.sheafRestrictionCompositionIso_hom_app_hom_app,

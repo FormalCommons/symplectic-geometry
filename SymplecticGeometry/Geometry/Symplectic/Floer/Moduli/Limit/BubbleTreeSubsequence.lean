@@ -195,6 +195,11 @@ theorem compStrictMono_toBubbleTreeLevels :
 theorem compStrictMono_sphere : (T.compStrictMono hχ hP).sphere = T.sphere :=
   rfl
 
+/-- Along a subsequence, the point of its parent level at which a level of a tree of spheres is
+found does not change. -/
+theorem compStrictMono_w (j : T.ι) : (T.compStrictMono hχ hP).w j = T.w j :=
+  rfl
+
 /-- The spheres of a family of levels along a subsequence are attached at the nodes of its tree
 exactly when those of the family are: the tree and the spheres are the same. -/
 theorem isAttached_compStrictMono_iff :
