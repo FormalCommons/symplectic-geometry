@@ -54,6 +54,8 @@ refinement.
 * `OrderedTriangulation.Retriangulation.coe_default_e_symm_apply`: the barycentric coordinates
   of a point in the trivial retriangulation are its coordinates in `s`, moved along
   `v ↦ Pi.single v 1`.
+* `OrderedTriangulation.Retriangulation.map_defaultVerticesOrderIso`: `defaultVerticesOrderIso`
+  carries the faces of `s` onto those of the trivial retriangulation.
 
 ## References
 
@@ -248,6 +250,35 @@ theorem default_mk_single_le_mk_single_iff {v w : s.ι}
     (⟨_, hv⟩ : (default : s.Retriangulation).toOrderedTriangulation.ι) ≤ ⟨_, hw⟩ ↔ v ≤ w :=
   defaultVerticesOrderIso.symm.le_iff_le.symm.trans <| by
     rw [defaultVerticesOrderIso_symm_mk_single, defaultVerticesOrderIso_symm_mk_single]
+
+/-- The order isomorphism `defaultVerticesOrderIso` carries the faces of `s` onto those of the
+trivial retriangulation: a set of vertices `σ` of `s` is a face exactly when the standard basis
+vectors `Pi.single v 1` of its vertices span a face of the coordinate complex. -/
+theorem map_defaultVerticesOrderIso :
+    s.K.toPreAbstractSimplicialComplex.map defaultVerticesOrderIso.toEquiv.toEmbedding =
+      (default : s.Retriangulation).toOrderedTriangulation.K.toPreAbstractSimplicialComplex := by
+  classical
+  ext σ
+  rw [PreAbstractSimplicialComplex.mem_faces, PreAbstractSimplicialComplex.mem_faces,
+    Equiv.coe_toEmbedding, PreAbstractSimplicialComplex.mem_map_equiv_iff,
+    AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex,
+    AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex]
+  -- The complex of `default.toOrderedTriangulation` is `Vertex.vertexScheme s.K.coordComplex` by
+  -- definition.
+  change _ ↔ σ ∈ Vertex.vertexScheme s.K.coordComplex
+  rw [Vertex.mem_vertexScheme_iff, AbstractSimplicialComplex.mem_coordComplex_faces]
+  have hσ : ((σ.map ⟨Vertex.val, Vertex.val_injective⟩ : Finset (s.ι → ℝ)) : Set (s.ι → ℝ)) =
+      (fun v => Pi.single v (1 : ℝ)) '' ((σ.map defaultVerticesOrderIso.symm.toEquiv.toEmbedding :
+        Finset s.ι) : Set s.ι) := by
+    ext x
+    simp only [Finset.coe_map, Set.mem_image, Finset.mem_coe, Function.Embedding.coeFn_mk,
+      exists_exists_and_eq_and]
+    refine exists_congr fun v => and_congr_right fun _ => ?_
+    rw [← defaultVerticesOrderIso_apply_val, OrderIso.coe_toEquiv,
+      OrderIso.apply_symm_apply]
+  refine ⟨fun h => ⟨_, h, hσ.symm⟩, fun ⟨τ, hτ, h⟩ => ?_⟩
+  exact Finset.coe_inj.mp ((Set.image_injective.mpr
+    (Pi.single_left_injective (one_ne_zero : (1 : ℝ) ≠ 0))) (h.trans hσ)) ▸ hτ
 
 /-- The barycentric coordinates of a point `x` of `M` in the trivial retriangulation are its
 barycentric coordinates in `s`, moved along `defaultVerticesOrderIso`: the coefficient of the

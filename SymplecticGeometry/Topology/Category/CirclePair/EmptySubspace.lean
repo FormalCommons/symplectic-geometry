@@ -131,6 +131,20 @@ instance isEmpty_forget_obj_sndPair_snd : IsEmpty (forget.obj (sndPair P)).snd :
   letI := sndContinuousSMul P
   sndPair_def P ▸ isEmpty_forget_obj_ofSpace_snd _
 
+/-- An equation between points of the ambient space `Y` of `P`, read in the ambient space of
+`forget.obj (fstPair P)`, is one in `Y`, as in `forget_obj_of_fst_eq_iff`. -/
+@[simp]
+lemma forget_obj_fstPair_fst_eq_iff (a b : (forget.obj P).fst) :
+    Eq (α := (forget.obj (fstPair P)).fst) a b ↔ a = b :=
+  Iff.rfl
+
+/-- An equation between points of the subspace `Y'` of `P`, read in the ambient space of
+`forget.obj (sndPair P)`, is one in `Y'`, as in `forget_obj_of_fst_eq_iff`. -/
+@[simp]
+lemma forget_obj_sndPair_fst_eq_iff (a b : (forget.obj P).snd) :
+    Eq (α := (forget.obj (sndPair P)).fst) a b ↔ a = b :=
+  Iff.rfl
+
 /-- On the ambient space `Y` of `(Y, ∅)`, `Circle` acts as on that of `P`. -/
 @[simp]
 lemma fst_act_fstPair_apply (g : Circle) (x : (forget.obj (fstPair P)).fst) :
@@ -217,6 +231,15 @@ section Of
 
 variable (Y : TopCat.{u}) [MulAction Circle Y] [ContinuousSMul Circle Y] (S : Set Y)
   (hS : ∀ g : Circle, Set.MapsTo (g • ·) S S)
+
+/-- An equation between points of `Y`, read in the ambient space of
+`forget.obj (fstPair (of Y S hS))`, is one in `Y`. `forget_obj_fstPair_fst_eq_iff` does not apply
+to points typed as those of `Y`, since `Y` is the ambient space of `forget.obj (of Y S hS)` only
+after unfolding; it does apply to points typed as those of that ambient space. -/
+@[simp]
+lemma forget_obj_fstPair_of_fst_eq_iff (a b : Y) :
+    Eq (α := (forget.obj (fstPair (of Y S hS))).fst) a b ↔ a = b :=
+  Iff.rfl
 
 /-- In the circle pair `(Y, ∅)` of `(Y, S)` and in `ofSpace Y`, `Circle` acts by the same maps of
 pairs. -/

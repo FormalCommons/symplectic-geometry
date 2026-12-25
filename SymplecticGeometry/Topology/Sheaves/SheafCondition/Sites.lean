@@ -107,6 +107,14 @@ theorem mem_map_ofHomVal_obj {V : Opens X} {x : U} :
 theorem isOpenEmbedding_ofHomVal : Topology.IsOpenEmbedding U.ofHomVal :=
   U.isOpenEmbedding
 
+/-- The image in `X` of an open `D` of `U`, under the image functor of the inclusion
+`U.ofHomVal`, lies in `U`. This is Tau Ceti's `TopologicalSpace.Opens.isOpenEmbedding_obj_le`, as an
+inclusion of sets and with the image functor in the form that `Opens.sheafRestrict` uses. -/
+theorem coe_isOpenEmbedding_ofHomVal_functor_obj_subset (D : Opens U) :
+    ((isOpenEmbedding_ofHomVal U).isOpenMap.functor.obj D : Set X) ⊆ U := by
+  rintro _ ⟨x, -, rfl⟩
+  exact x.property
+
 end Inclusion
 
 /-- The image functor of the inclusion of an open subset `U`, in the form that
