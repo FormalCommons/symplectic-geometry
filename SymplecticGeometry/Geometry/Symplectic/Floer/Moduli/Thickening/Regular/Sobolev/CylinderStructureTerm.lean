@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Struct
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MarkTerm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
 public import TauCeti.Geometry.Manifold.MFDeriv.Curve
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderFrozenTerm
 import TauCeti.Geometry.Manifold.MFDeriv.Parametric.Basic
@@ -61,7 +60,7 @@ cylinder.
   terms on a fixed vector, whose mark terms vanish along `x.u`
   (`Floer.ThickenedTrajectory.regCylinderTerm_self`,
   `Floer.ThickeningDatum.contMDiff_uncurry_cylinderPerturbation_tangentBundle`), the structure
-  of the flow line (`Floer.JHSimplex.contMDiff_toEndomorphism_J_flowLine`), and the two
+  of the flow line (`Floer.PreTrajectory.contMDiff_toEndomorphism_J_cylinderMap`), and the two
   derivatives, jointly in the time and the point
   (`Floer.JHSimplex.contMDiff_flowStructureDeriv_prod`,
   `Floer.JHSimplex.contMDiff_flowHamiltonianVectorFieldDeriv`).
