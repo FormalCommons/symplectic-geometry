@@ -75,8 +75,8 @@ bubbling points. The attachment of a level to its parent is then the library's
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeAttachment.lean`), which
 needs the parameters to converge. The root of the tree at `z` is a level of the identity rescaling
 at `z` whose normalisation keeps the mass of `z` up to the gap (the field `unit` of
-`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsBalanced`), so the limit `v` of the readings tends to the
-value of the root at `∞` near `z`
+`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsBalanced`), so the reading of `w₀`, the limit of the
+readings, tends to the value of the root at `∞` near `z`
 (`Floer.JHSimplex.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_onePoint`), and that is the
 value of `w₀` at `z` (`Floer.JHSimplex.eq_of_tendsto_nhdsNE_of_forall_eq`). The gap is taken
 below the thresholds of these theorems in both charts.
@@ -157,10 +157,10 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 /-- One chart of `exists_pos_forall_le_exists_strictMono_bubbleTreeSpheres_onePoint`: for the
 readings `y ↦ w_k (c y)` of smooth spheres `w_k`, pseudoholomorphic for the structures
 `σ.J (φ (p k))` with `p k ∈ C` and `p k → p₀`, in a map `c` that is the restriction to `ℂ` of a
-Möbius transformation, converging off `Z` to `v`, the reading of a continuous sphere `w₀`, there
-is, for every structure `J₀` on `M`, a `δ₀ > 0` such that, along any subsequence and for every gap
-`η < δ₀`, every balanced `BubbleTreeSpheres` for `J₀` at a bubbling point `z ∈ Z ∩ V` of mass
-`m z` has each sphere attached to its parent, and its root attached to `w₀`. -/
+Möbius transformation, converging off `Z` to the reading `y ↦ w₀ (c y)` of a continuous sphere
+`w₀`, there is, for every structure `J₀` on `M`, a `δ₀ > 0` such that, along any subsequence
+and for every gap `η < δ₀`, every balanced `BubbleTreeSpheres` for `J₀` at a bubbling point
+`z ∈ Z ∩ V` of mass `m z` has each sphere attached to its parent, and its root attached to `w₀`. -/
 private theorem exists_pos_forall_sphere_infty_eq_of_reading (σ : JHSimplex ω n)
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {U C : Set (Fin (n + 1) → ℝ)} {φ : (Fin (n + 1) → ℝ) → orderPolytope (Fin n)} (hU : IsOpen U)
@@ -171,16 +171,17 @@ private theorem exists_pos_forall_sphere_infty_eq_of_reading (σ : JHSimplex ω 
     (hhol : ∀ k, IsPseudoholomorphic
       (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (φ (p k))) (w k))
     {c : ℂ → OnePoint ℂ} (hc : ∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ))
-    {V : Set (ℝ × ℝ)} (hV : IsOpen V) {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {m : ℝ × ℝ → ℝ}
-    (hvint : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) (V \ ↑Z))
+    {V : Set (ℝ × ℝ)} (hV : IsOpen V) {Z : Finset (ℝ × ℝ)} {m : ℝ × ℝ → ℝ}
+    {w₀ : OnePoint ℂ → M} (hw₀ : Continuous w₀)
+    (hvint : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+      (fun y ↦ w₀ (c (equivRealProdCLM.symm y)))) (V \ ↑Z))
     (hm : ∀ z ∈ Z, z ∈ V → ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
         ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
           (fun y ↦ w k (c (equivRealProdCLM.symm y))) y) atTop
-      (𝓝 (m z + ∫ y in ball z ε \ {z}, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y)))
-    (hv : ∀ y ∈ V \ ↑Z,
-      Tendsto (fun k ↦ w k (c (equivRealProdCLM.symm y))) atTop (𝓝 (v y)))
-    {w₀ : OnePoint ℂ → M} (hw₀ : Continuous w₀)
-    (hw₀v : ∀ y ∈ V \ ↑Z, w₀ (c (equivRealProdCLM.symm y)) = v y)
+      (𝓝 (m z + ∫ y in ball z ε \ {z}, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+        (fun y ↦ w₀ (c (equivRealProdCLM.symm y))) y)))
+    (hv : ∀ y ∈ V \ ↑Z, Tendsto (fun k ↦ w k (c (equivRealProdCLM.symm y))) atTop
+      (𝓝 (w₀ (c (equivRealProdCLM.symm y)))))
     (J₀ : SmoothAlmostComplexStructure I M) :
     ∃ δ₀ > 0, ∀ ⦃χ : ℕ → ℕ⦄, StrictMono χ → ∀ ⦃η : ℝ⦄, η < δ₀ → ∀ ⦃z : ℝ × ℝ⦄, z ∈ Z → z ∈ V →
       ∀ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e
@@ -218,14 +219,14 @@ private theorem exists_pos_forall_sphere_infty_eq_of_reading (σ : JHSimplex ω 
     rw [T.mass_root] at hunit
     rw [T.sphere_infty]
     have : T2Space M := .of_injective_continuous he_inj he.continuous
-    exact (eq_of_tendsto_nhdsNE_of_forall_eq hw₀ hc hV hw₀v hzV
+    exact (eq_of_tendsto_nhdsNE_of_forall_eq hw₀ hc hV (Z := Z) (fun _ _ ↦ rfl) hzV
       (hroot hχ hz hzV hl hunit (hηδ.trans_le (min_le_right _ _)))).symm
 
 /-- **The bubble trees of spheres over the simplex, with their spheres attached.** Under the
 hypotheses of `exists_pos_forall_le_exists_strictMono_isBubbleTree_and_eq_sum_energy_onePoint`,
 let `w₀ : OnePoint ℂ → M` be continuous, and suppose that, at every `y ∈ V \ Z`, the affine
-readings `w_k y` converge to `v y` and `w₀ y = v y`, and that, at every `y ∈ V' \ Z'`, the readings
-`w_k (invChart.symm y)` at `∞` converge to `v' y` and `w₀ (invChart.symm y) = v' y`. There is
+readings `w_k y` converge to `w₀ y`, and that, at every `y ∈ V' \ Z'`, the readings
+`w_k (invChart.symm y)` at `∞` converge to `w₀ (invChart.symm y)`. There is
 `η₁ > 0` such that for every gap `η` with `0 < η ≤ η₁` there is one subsequence `χ` along which
 every point `z` of `Z` in `V` carries a `TauCeti.SmoothTwoForm.BubbleTreeSpheres` `T` of the affine
 readings of the `w_{χ k}`, for the zero Hamiltonians, the structure `σ.J b₀`, the root at `z` with
@@ -251,26 +252,26 @@ theorem exists_pos_forall_le_exists_strictMono_bubbleTreeSpheres_onePoint
     (hhol : ∀ k, IsPseudoholomorphic
       (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k))
     {V V' : Set (ℝ × ℝ)} (hV : IsOpen V) (hV' : IsOpen V') {Z Z' : Finset (ℝ × ℝ)}
-    {v v' : ℝ × ℝ → M} {m m' : ℝ × ℝ → ℝ}
-    (hvint : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) (V \ ↑Z))
-    (hvint' : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v') (V' \ ↑Z'))
+    {m m' : ℝ × ℝ → ℝ} {w₀ : OnePoint ℂ → M} (hw₀ : Continuous w₀)
+    (hvint : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+      (fun y ↦ w₀ (equivRealProdCLM.symm y))) (V \ ↑Z))
+    (hvint' : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+      (fun y ↦ w₀ (invChart.symm (equivRealProdCLM.symm y)))) (V' \ ↑Z'))
     (hm : ∀ z ∈ Z, z ∈ V → ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
         ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
           (fun y ↦ w k (equivRealProdCLM.symm y)) y) atTop
-      (𝓝 (m z + ∫ y in ball z ε \ {z}, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y)))
+      (𝓝 (m z + ∫ y in ball z ε \ {z}, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+        (fun y ↦ w₀ (equivRealProdCLM.symm y)) y)))
     (hm' : ∀ z ∈ Z', z ∈ V' → ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
         ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
           (fun y ↦ w k (invChart.symm (equivRealProdCLM.symm y))) y) atTop
-      (𝓝 (m' z + ∫ y in ball z ε \ {z},
-        ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v' y)))
+      (𝓝 (m' z + ∫ y in ball z ε \ {z}, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+        (fun y ↦ w₀ (invChart.symm (equivRealProdCLM.symm y))) y)))
     (hm₀ : ∀ z ∈ Z, z ∈ V → 0 < m z) (hm₀' : ∀ z ∈ Z', z ∈ V' → 0 < m' z)
-    {w₀ : OnePoint ℂ → M} (hw₀ : Continuous w₀)
-    (hv : ∀ y ∈ V \ ↑Z,
-      Tendsto (fun k ↦ w k (equivRealProdCLM.symm y)) atTop (𝓝 (v y)))
-    (hv' : ∀ y ∈ V' \ ↑Z',
-      Tendsto (fun k ↦ w k (invChart.symm (equivRealProdCLM.symm y))) atTop (𝓝 (v' y)))
-    (hw₀v : ∀ y ∈ V \ ↑Z, w₀ (equivRealProdCLM.symm y) = v y)
-    (hw₀v' : ∀ y ∈ V' \ ↑Z', w₀ (invChart.symm (equivRealProdCLM.symm y)) = v' y) :
+    (hv : ∀ y ∈ V \ ↑Z, Tendsto (fun k ↦ w k (equivRealProdCLM.symm y)) atTop
+      (𝓝 (w₀ (equivRealProdCLM.symm y))))
+    (hv' : ∀ y ∈ V' \ ↑Z', Tendsto (fun k ↦ w k (invChart.symm (equivRealProdCLM.symm y))) atTop
+      (𝓝 (w₀ (invChart.symm (equivRealProdCLM.symm y))))) :
     ∃ η₁ > 0, ∀ ⦃η : ℝ⦄, 0 < η → η ≤ η₁ → ∃ χ : ℕ → ℕ, StrictMono χ ∧
       (∀ z ∈ Z, z ∈ V →
         HasAttachedBubbleTree ω (σ.J b₀) e η (fun k y ↦ w (χ k) (equivRealProdCLM.symm y)) z
@@ -300,12 +301,12 @@ theorem exists_pos_forall_le_exists_strictMono_bubbleTreeSpheres_onePoint
       hvint hvint' hmψ hmψ' hm₀ hm₀'
   obtain ⟨δ, hδ, hatt⟩ := exists_pos_forall_sphere_infty_eq_of_reading σ he he_inj hU hCU hC hφ
     (p := p ∘ ψ₀) (fun k ↦ hpC _) hp₀ (w := fun k ↦ w (ψ₀ k)) (fun k ↦ hw _) hhol'
-    (c := fun z : ℂ ↦ (z : OnePoint ℂ)) exists_forall_coe_eq_smul hV hvint hmψ
-    (fun y hy ↦ (hv y hy).comp hψ₀.tendsto_atTop) hw₀ hw₀v (σ.J b₀)
+    (c := fun z : ℂ ↦ (z : OnePoint ℂ)) exists_forall_coe_eq_smul hV hw₀ hvint hmψ
+    (fun y hy ↦ (hv y hy).comp hψ₀.tendsto_atTop) (σ.J b₀)
   obtain ⟨δ', hδ', hatt'⟩ := exists_pos_forall_sphere_infty_eq_of_reading σ he he_inj hU hCU hC
     hφ (p := p ∘ ψ₀) (fun k ↦ hpC _) hp₀ (w := fun k ↦ w (ψ₀ k)) (fun k ↦ hw _) hhol'
-    ⟨_, invChart_symm_eq_smul⟩ hV' hvint' hmψ' (fun y hy ↦ (hv' y hy).comp hψ₀.tendsto_atTop)
-    hw₀ hw₀v' (σ.J b₀)
+    ⟨_, invChart_symm_eq_smul⟩ hV' hw₀ hvint' hmψ'
+    (fun y hy ↦ (hv' y hy).comp hψ₀.tendsto_atTop) (σ.J b₀)
   have hδδ : 0 < min δ δ' := lt_min hδ hδ'
   refine ⟨min η₁ (min δ δ' / 2), lt_min hη₁ (half_pos hδδ), fun η hη hηη₁ ↦ ?_⟩
   have hηδ : η < min δ δ' := (hηη₁.trans (min_le_right _ _)).trans_lt (half_lt_self hδδ)
@@ -601,12 +602,11 @@ theorem exists_pos_forall_exists_forall_le_exists_strictMono_sphereBubbleTreeLim
     preimage_mono (ball_subset_ball hr')
   obtain ⟨η₁, hη₁, htree⟩ :=
     σ.exists_pos_forall_le_exists_strictMono_bubbleTreeSpheres_onePoint he he_inj hb hw hhol hD
-      hD' hvint hvint' (fun z hz hzr ↦ (hm z hz hzr).2) (fun z hz hzr ↦ (hm' z hz hzr).2)
-      (fun z hz hzr ↦ hδ.trans_le (hm z hz hzr).1) (fun z hz hzr ↦ hδ.trans_le (hm' z hz hzr).1)
-      hw₀C.continuous
+      hD' hw₀C.continuous hvint hvint' (fun z hz hzr ↦ (hm z hz hzr).2)
+      (fun z hz hzr ↦ (hm' z hz hzr).2) (fun z hz hzr ↦ hδ.trans_le (hm z hz hzr).1)
+      (fun z hz hzr ↦ hδ.trans_le (hm' z hz hzr).1)
       (fun y hy ↦ hconv.tendsto_apply y (sdiff_subset_sdiff_left hsub hy))
       (fun y hy ↦ hconv'.tendsto_apply y (sdiff_subset_sdiff_left hsub' hy))
-      (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
   refine ⟨b₀, r, w₀, Z, Z', m, m', η₁, hη₁, fun η hη hηη₁ ↦ ?_⟩
   obtain ⟨χ, hχ, hT, hT'⟩ := htree hη hηη₁
   have hχt := hχ.tendsto_atTop
