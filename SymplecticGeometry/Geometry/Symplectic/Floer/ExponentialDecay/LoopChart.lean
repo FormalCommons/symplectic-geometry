@@ -17,6 +17,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Contraction
 public import TauCeti.Geometry.Manifold.Flow.Periodic
 public import TauCeti.Geometry.Manifold.Flow.TimeDependent
 public import TauCeti.Geometry.Manifold.MFDeriv.Curve
+public import TauCeti.Geometry.Manifold.MFDeriv.FixedPoint
 import SymplecticGeometry.Analysis.Calculus.DifferentialForm.Poincare
 import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
 import SymplecticGeometry.Geometry.Manifold.Flow.VariationalEquation
@@ -147,6 +148,17 @@ proof follows that of Tau Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.perturbe
   conjugacy above at `t = 1`, differentiated at `y 0` with the chain rule, with
   the library's `TauCeti.mfderiv_timeDependentFlowOf_eq_dysonSeriesLeft`
   (`Geometry/Manifold/Flow/VariationalEquation.lean`) on the side of `F`.
+* `SymplecticGeometry.Floer.hamiltonianVectorField_eq_zero_of_hasMFDerivAt_loopChart`: if the
+  curve `s ↦ κ (s, z)` follows `X_H` at `t`, then `X_{H'_t} (z) = 0`, since `d κ_t (z)` already
+  sends `Y_t (z)` to `X_{H_t} (κ (t, z))`; and
+  `SymplecticGeometry.Floer.const_mem_periodicSolutions_loopChart`: if `κ (t, z) = γ t` for an
+  orbit `γ` of `X_H`, as `z = 0` for the family along `γ`, the constant curve `z` is a
+  `1`-periodic solution of `X_{H'}`.
+* `SymplecticGeometry.Floer.isNondegenerateFixedPt_timeDependentFlowOf_iff_loopChart`: for such
+  `z`, and `κ (1, ·) = κ (0, ·)`, `γ 0` is a nondegenerate fixed point of the time-one map of
+  `X_H` exactly when the left Dyson series of `t ↦ D X_{H'_t} (z)` over `[0, 1]` fixes no
+  nonzero vector, the form of nondegeneracy in Tau Ceti's vector-space decay theorem. It is the
+  conjugacy above for the constant orbit `z`.
 
 ## References
 
@@ -909,6 +921,128 @@ theorem mfderiv_loopChart_comp_dysonSeriesLeft [T2Space M] [BoundarylessManifold
   -- `h` is the claim, with values typed in the tangent space at `κ (0, φ'_{0,1} (y 0))` rather
   -- than at `κ (0, y 0)`; both are `E` by definition.
   exact h
+
+/-- **A point that the family carries along an orbit is a zero of `X_{H'}`.** Under the
+hypotheses of `SymplecticGeometry.Floer.hasMFDerivAt_loopChart_hamiltonianVectorField` on `θ`,
+`U`, `κ` and `σ`, let `z ∈ U` be such that the curve `s ↦ κ (s, z)` has derivative
+`X_{H_t} (κ (t, z))` at `t`, for `θ`, with `H t` differentiable at `κ (t, z)` and `H' t` equal
+to `H t ∘ κ t - K_t` near `z`, `K_t = loopChartHamiltonian I σ κ t`. Then the Hamiltonian
+field `X_{H'_t}` of `ω₀` vanishes at `z`: the velocity `Y_t (z)` of the family already carries
+the whole of `X_{H_t}`. -/
+theorem hamiltonianVectorField_eq_zero_of_hasMFDerivAt_loopChart (hθc : θ.IsClosed)
+    (hU : IsOpen U) (hU₀ : StarConvex ℝ 0 U)
+    (hκ : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I ∞ κ (univ ×ˢ U))
+    (hinv : ∀ t, ∀ y ∈ U, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible)
+    (hsymp : ∀ t, SmoothTwoForm.IsSymplecticMapOn ω₀.constSmooth θ (fun y ↦ κ (t, y)) U)
+    (hσ : ∀ a b, σ ![a, b] = ω₀ a b) {H : ℝ → M → ℝ} {H' : ℝ → F → ℝ} {t : ℝ} {z : F}
+    (hz : z ∈ U)
+    (hγ : HasMFDerivAt 𝓘(ℝ, ℝ) I (fun s ↦ κ (s, z)) t
+      ((1 : ℝ →L[ℝ] ℝ).smulRight (θ.hamiltonianVectorField (H t) (κ (t, z)))))
+    (hH : MDifferentiableAt I 𝓘(ℝ) (H t) (κ (t, z)))
+    (hH' : H' t =ᶠ[𝓝 z] fun x ↦ H t (κ (t, x)) - loopChartHamiltonian I σ κ t x) :
+    ω₀.hamiltonianVectorField (H' t) z = 0 := by
+  have hκt : MDifferentiableAt 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) z :=
+    (((hκ _ ⟨mem_univ _, hz⟩).contMDiffAt
+      ((isOpen_univ.prod hU).mem_nhds ⟨mem_univ _, hz⟩)).mdifferentiableAt (by simp)).comp
+        z (mdifferentiableAt_const.prodMk mdifferentiableAt_id)
+  have hX := mfderiv_apply_hamiltonianVectorField_add_loopChartField (hsymp t) hz hκt
+    (hinv t z hz) hH hσ
+    (hasFDerivAt_loopChartHamiltonian_of_isSymplecticMapOn hθc hU hU₀ hκ hinv hsymp hσ t hz) hH'
+  -- `d κ_t (z)` sends `Y_t (z)` to the velocity of `s ↦ κ (s, z)`, which is `X_{H_t} (κ (t, z))`.
+  have hY : mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) z (loopChartField (F := F) I κ t z) =
+      θ.hamiltonianVectorField (H t) (κ (t, z)) := by
+    rw [mfderiv_apply_loopChartField (hinv t z hz), ← curveVelocityWithin_univ]
+    exact curveVelocityWithin_eq_of_hasMFDerivWithinAt hγ.hasMFDerivWithinAt uniqueDiffWithinAt_univ
+  refine (hinv t z hz).bijective.injective (Eq.trans ?_ (map_zero _).symm)
+  exact add_eq_right.1 (((map_add _ _ _).symm.trans hX).trans hY.symm)
+
+/-- **A point fixed by the family along an orbit is a constant orbit of `H'`.** Under the
+hypotheses of `SymplecticGeometry.Floer.hamiltonianVectorField_eq_zero_of_hasMFDerivAt_loopChart`
+at every time, let `z ∈ U` be such that `κ (t, z) = γ t` for an orbit `γ` of `X_H`, for `θ`, as
+for the periodic family of Darboux charts of
+`TauCeti.SmoothForm.IsClosed.exists_periodic_isSymplecticMapOn_mfderiv_eq` along `γ` at
+`z = 0`. Then the constant curve `z` is a `1`-periodic solution of the Hamiltonian field
+`X_{H'_t}` of `ω₀`. -/
+theorem const_mem_periodicSolutions_loopChart (hθc : θ.IsClosed)
+    (hU : IsOpen U) (hU₀ : StarConvex ℝ 0 U)
+    (hκ : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I ∞ κ (univ ×ˢ U))
+    (hinv : ∀ t, ∀ y ∈ U, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible)
+    (hsymp : ∀ t, SmoothTwoForm.IsSymplecticMapOn ω₀.constSmooth θ (fun y ↦ κ (t, y)) U)
+    (hσ : ∀ a b, σ ![a, b] = ω₀ a b) {H : ℝ → M → ℝ} {H' : ℝ → F → ℝ} {z : F} (hz : z ∈ U)
+    {γ : ℝ → M}
+    (hγ : ∀ t, HasMFDerivAt 𝓘(ℝ, ℝ) I γ t
+      ((1 : ℝ →L[ℝ] ℝ).smulRight (θ.hamiltonianVectorField (H t) (γ t))))
+    (hκγ : ∀ t, κ (t, z) = γ t) (hH : ∀ t, MDifferentiableAt I 𝓘(ℝ) (H t) (γ t))
+    (hH' : ∀ t, H' t =ᶠ[𝓝 z] fun x ↦ H t (κ (t, x)) - loopChartHamiltonian I σ κ t x) :
+    (fun _ ↦ z) ∈
+      periodicSolutions (I := 𝓘(ℝ, F)) (fun t ↦ ω₀.hamiltonianVectorField (H' t)) 1 := by
+  obtain rfl : γ = fun t ↦ κ (t, z) := funext fun t ↦ (hκγ t).symm
+  refine mem_periodicSolutions.2 ⟨fun t ↦ ?_, fun _ ↦ rfl⟩
+  rw [hamiltonianVectorField_eq_zero_of_hasMFDerivAt_loopChart hθc hU hU₀ hκ hinv hsymp hσ hz
+    (hγ t) (hH t) (hH' t)]
+  exact hasMFDerivAt_iff_hasFDerivAt.2 (hasDerivAt_const t z).hasFDerivAt
+
+/-- **A nondegenerate orbit reads as a nondegenerate stationary point.** Under the hypotheses of
+`SymplecticGeometry.Floer.mfderiv_loopChart_comp_dysonSeriesLeft`, let `z ∈ U` be such that
+`κ (t, z) = γ t` for an orbit `γ` of `X_H`, for `θ`, as for the periodic family of Darboux charts of
+`TauCeti.SmoothForm.IsClosed.exists_periodic_isSymplecticMapOn_mfderiv_eq` along `γ` at `z = 0`.
+Then `γ 0` is a nondegenerate fixed point of the time-one map `φ_{0,1}` of `X_H` exactly when the
+linearized return map `dysonSeriesLeft (fun t ↦ D X'_t (z)) 1` of the constant orbit `z` of
+`X' = X_{H'}` (`SymplecticGeometry.Floer.const_mem_periodicSolutions_loopChart`) fixes no
+nonzero vector, the nondegeneracy hypothesis of Tau Ceti's
+`TauCeti.SymplecticForm.exists_pos_eventually_norm_sub_add_norm_fderiv_sub_smulRight_le_exp`.
+The two return maps are conjugate by the invertible map `d κ_0 (z)`. -/
+theorem isNondegenerateFixedPt_timeDependentFlowOf_iff_loopChart [T2Space M]
+    [BoundarylessManifold I M] (hθc : θ.IsClosed) (hU : IsOpen U) (hU₀ : StarConvex ℝ 0 U)
+    (hκ : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I ∞ κ (univ ×ˢ U))
+    (hinv : ∀ t, ∀ y ∈ U, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible)
+    (hsymp : ∀ t, SmoothTwoForm.IsSymplecticMapOn ω₀.constSmooth θ (fun y ↦ κ (t, y)) U)
+    (hσ : ∀ a b, σ ![a, b] = ω₀ a b) (hκ₁ : ∀ z, κ (1, z) = κ (0, z))
+    {H : ℝ → M → ℝ} {H' : ℝ → F → ℝ}
+    (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
+      (fun p : ℝ × M ↦ (⟨p.2, θ.hamiltonianVectorField (H p.1) p.2⟩ : TangentBundle I M)))
+    (hX' : ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, F)) 𝓘(ℝ, F).tangent 1
+      (fun p : ℝ × F ↦
+        (⟨p.2, ω₀.hamiltonianVectorField (H' p.1) p.2⟩ : TangentBundle 𝓘(ℝ, F) F)))
+    (hH : ∀ t, MDifferentiable I 𝓘(ℝ) (H t))
+    (hH' : ∀ t, ∀ x ∈ U,
+      H' t =ᶠ[𝓝 x] fun x ↦ H t (κ (t, x)) - loopChartHamiltonian I σ κ t x)
+    {z : F} (hz : z ∈ U) {γ : ℝ → M}
+    (hγ : ∀ t, HasMFDerivAt 𝓘(ℝ, ℝ) I γ t
+      ((1 : ℝ →L[ℝ] ℝ).smulRight (θ.hamiltonianVectorField (H t) (γ t))))
+    (hκγ : ∀ t, κ (t, z) = γ t) :
+    IsNondegenerateFixedPt I (timeDependentFlowOf (fun t ↦ θ.hamiltonianVectorField (H t)) 0 1)
+        (γ 0) ↔
+      ∀ v : F, dysonSeriesLeft (fun t ↦ fderiv ℝ (ω₀.hamiltonianVectorField (H' t)) z) 1 v = v →
+        v = 0 := by
+  obtain rfl : γ = fun t ↦ κ (t, z) := funext fun t ↦ (hκγ t).symm
+  have hX'z : ∀ t, ω₀.hamiltonianVectorField (H' t) z = 0 := fun t ↦
+    hamiltonianVectorField_eq_zero_of_hasMFDerivAt_loopChart hθc hU hU₀ hκ hinv hsymp hσ hz
+      (hγ t) (hH t _) (hH' t z hz)
+  have hconj := mfderiv_loopChart_comp_dysonSeriesLeft hθc hU hU₀ hκ hinv hsymp hσ hκ₁ hX hX' hH
+    hH' (y := fun _ ↦ z) (fun t ↦ by simpa only [hX'z] using hasDerivAt_const t z)
+    (fun _ ↦ hz) rfl
+  dsimp only
+  set A : F →L[ℝ] E := mfderiv 𝓘(ℝ, F) I (fun z ↦ κ (0, z)) z
+  have hA : A.IsInvertible := hinv 0 z hz
+  set P' : F →L[ℝ] F := dysonSeriesLeft (fun t ↦ fderiv ℝ (ω₀.hamiltonianVectorField (H' t)) z) 1
+  set P : E →L[ℝ] E :=
+    mfderiv I I (timeDependentFlowOf (fun t ↦ θ.hamiltonianVectorField (H t)) 0 1) (κ (0, z))
+  -- `A ∘ P' = P ∘ A`, read on a vector.
+  have hAP : ∀ v, A (P' v) = P (A v) := fun v ↦ congrArg (fun L : F →L[ℝ] E ↦ L v) hconj
+  rw [isNondegenerateFixedPt_iff]
+  constructor
+  · rintro ⟨-, -, hnd⟩ v hv
+    refine hA.bijective.injective ((hnd (A v) ?_).trans (map_zero A).symm)
+    exact (hAP v).symm.trans (congrArg A hv)
+  · refine fun hnd ↦ ⟨?_, ?_, fun w hw ↦ ?_⟩
+    · exact (timeDependentFlowOf_eq_of_forall_hasMFDerivAt hX hγ 0 1).trans (hκ₁ z)
+    · have : FiniteDimensional ℝ E := hA.toContinuousLinearEquiv.toLinearEquiv.finiteDimensional
+      have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
+      exact mdifferentiableAt_timeDependentFlowOf hX
+        (mem_timeDependentFlowDomain_of_forall_hasMFDerivAt hγ 0 1)
+    · obtain ⟨v, rfl⟩ := hA.bijective.surjective w
+      exact (congrArg A (hnd v (hA.bijective.injective ((hAP v).trans hw)))).trans (map_zero A)
 
 end Closed
 
