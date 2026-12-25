@@ -58,6 +58,10 @@ space, and along a map into the base; the proof here follows that one: near each
 base set of the trivialization of `V'` at that point, Tau Ceti's
 `TauCeti.Manifold.contMDiffOn_hom_of_localFrame` tests the outer and then the inner linear maps
 on the local frame.
+
+Multiplying a field `A y : V (b y) →L W (b y)` of linear maps along a map `b` by a constant
+scalar keeps it `C^n` (`ContMDiff.clm_bundle_const_smul` and its `At` form), as Tau Ceti's
+`ContMDiff.clm_bundle_neg` does for negation.
 -/
 
 public section
@@ -344,5 +348,44 @@ theorem TauCeti.Manifold.contMDiffOn_bilinear_bundle_of_localFrame {ι : Type*}
   exact (contMDiffWithinAt_inter (e'.open_baseSet.mem_nhds hx')).1 (h x ⟨hx, hx'⟩)
 
 end Bilinear
+
+section ConstSMul
+
+variable {𝕜 B M F₁ F₂ : Type*} [NontriviallyNormedField 𝕜]
+  {EB HB EM HM : Type*} [NormedAddCommGroup EB] [NormedSpace 𝕜 EB]
+  [TopologicalSpace HB] {IB : ModelWithCorners 𝕜 EB HB} [TopologicalSpace B]
+  [ChartedSpace HB B] [NormedAddCommGroup EM] [NormedSpace 𝕜 EM]
+  [TopologicalSpace HM] {IM : ModelWithCorners 𝕜 EM HM} [TopologicalSpace M]
+  [ChartedSpace HM M] [NormedAddCommGroup F₁] [NormedSpace 𝕜 F₁]
+  [NormedAddCommGroup F₂] [NormedSpace 𝕜 F₂] {V : B → Type*} {W : B → Type*}
+  [∀ b, AddCommGroup (V b)] [∀ b, Module 𝕜 (V b)] [∀ b, TopologicalSpace (V b)]
+  [∀ b, AddCommGroup (W b)] [∀ b, Module 𝕜 (W b)] [∀ b, TopologicalSpace (W b)]
+  [∀ b, IsTopologicalAddGroup (W b)] [∀ b, ContinuousSMul 𝕜 (W b)]
+  [TopologicalSpace (TotalSpace F₁ V)] [FiberBundle F₁ V] [VectorBundle 𝕜 F₁ V]
+  [TopologicalSpace (TotalSpace F₂ W)] [FiberBundle F₂ W] [VectorBundle 𝕜 F₂ W]
+  {n : WithTop ℕ∞} {b : M → B} {A : ∀ y, V (b y) →L[𝕜] W (b y)}
+
+/-- Multiplying a hom-bundle field along a map by a constant scalar preserves its regularity at a
+point. -/
+theorem ContMDiffAt.clm_bundle_const_smul (c : 𝕜) {x : M}
+    (hA : ContMDiffAt IM (IB.prod 𝓘(𝕜, F₁ →L[𝕜] F₂)) n
+      (fun y ↦ TotalSpace.mk' (F₁ →L[𝕜] F₂) (E := fun z ↦ V z →L[𝕜] W z) (b y) (A y)) x) :
+    ContMDiffAt IM (IB.prod 𝓘(𝕜, F₁ →L[𝕜] F₂)) n
+      (fun y ↦ TotalSpace.mk' (F₁ →L[𝕜] F₂) (E := fun z ↦ V z →L[𝕜] W z) (b y) (c • A y)) x := by
+  rw [contMDiffAt_hom_bundle] at hA ⊢
+  refine ⟨hA.1, ?_⟩
+  exact ((c • ContinuousLinearMap.id 𝕜 (F₁ →L[𝕜] F₂)).contMDiff.contMDiffAt.comp x
+    hA.2).congr_of_eventuallyEq
+    (.of_forall fun y ↦ by simp [ContinuousLinearMap.inCoordinates_smul])
+
+/-- Multiplying a hom-bundle field along a map by a constant scalar preserves its regularity. -/
+theorem ContMDiff.clm_bundle_const_smul (c : 𝕜)
+    (hA : ContMDiff IM (IB.prod 𝓘(𝕜, F₁ →L[𝕜] F₂)) n
+      (fun y ↦ TotalSpace.mk' (F₁ →L[𝕜] F₂) (E := fun z ↦ V z →L[𝕜] W z) (b y) (A y))) :
+    ContMDiff IM (IB.prod 𝓘(𝕜, F₁ →L[𝕜] F₂)) n
+      (fun y ↦ TotalSpace.mk' (F₁ →L[𝕜] F₂) (E := fun z ↦ V z →L[𝕜] W z) (b y) (c • A y)) :=
+  fun x ↦ (hA x).clm_bundle_const_smul c
+
+end ConstSMul
 
 end
