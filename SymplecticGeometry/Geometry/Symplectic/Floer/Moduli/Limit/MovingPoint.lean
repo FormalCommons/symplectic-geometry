@@ -45,7 +45,7 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
   the reparametrized sphere components, at points of the Riemann sphere that tend to a point off
   the bubbling points of one of its two charts, tend to the limit sphere at that point.
 
-All of them come from `TendstoLocallyUniformlyOn.tendsto_comp_of_isOpen`, the ones in a chart
+All of them come from `TendstoLocallyUniformlyOn.tendsto_comp_of_mem_nhds`, the ones in a chart
 through `SymplecticGeometry.TendstoLocallyC1On.tendsto_comp`.
 
 ## References
@@ -80,8 +80,9 @@ theorem IsBubbleLevel.tendsto_apply_add_smul {Ks Kt : ℕ → ℝ × ℝ → M �
     {w : ℕ → ℝ × ℝ} {w' : ℝ × ℝ} (hw : Tendsto w atTop (𝓝 w')) (hw' : w' ∉ Z) :
     Tendsto (fun n ↦ u n (s n + ε n • s' n + (ε n * ε' n) • w n)) atTop (𝓝 (v w')) := by
   rw [he.tendsto_nhds_iff]
-  exact h.tendstoLocallyUniformlyOn.tendsto_comp_of_isOpen Z.finite_toSet.isClosed.isOpen_compl
-    hw' (he.continuous.comp h.contMDiff.continuous).continuousWithinAt hw
+  exact h.tendstoLocallyUniformlyOn.tendsto_comp_of_mem_nhds
+    (Z.finite_toSet.isClosed.isOpen_compl.mem_nhds hw')
+    (he.continuous.comp h.contMDiff.continuous).continuousWithinAt hw
 
 section BubbleTree
 

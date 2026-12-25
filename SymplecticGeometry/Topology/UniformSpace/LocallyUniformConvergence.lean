@@ -19,19 +19,20 @@ follows from these limits (Tau Ceti's `TauCeti.continuousOn_of_tendsto_prod`), s
 assumed. The proof takes the steps that Tau Ceti's
 `TauCeti.tendsto_intervalIntegral_of_tendsto_prod` takes inline for an interval.
 
-Conversely, if `F i → f` locally uniformly on an open set `s`, then the values `F i (y i)` at
-points `y i → x ∈ s` tend to `f x` where `f` is continuous at `x`, as it is when the `F i` are
-continuous on `s`. On an open set, a limit within `s` at `x` is a limit at `x`, so this is
-Mathlib's `TendstoLocallyUniformlyOn.tendsto_comp` with `𝓝[s] x` replaced by `𝓝 x`.
+Conversely, if `F i → f` locally uniformly on a neighbourhood `s` of `x`, then the values
+`F i (y i)` at points `y i → x` tend to `f x` where `f` is continuous at `x`, as it is when the
+`F i` are continuous on `s`. On a neighbourhood of `x`, a limit within `s` at `x` is a limit at
+`x`, so this is Mathlib's `TendstoLocallyUniformlyOn.tendsto_comp` with `𝓝[s] x` replaced by
+`𝓝 x`.
 
 ## Main results
 
 * `IsCompact.tendstoUniformlyOn_of_forall_tendsto`: joint limits at each point of a compact set
   give uniform convergence on it.
-* `TendstoLocallyUniformlyOn.tendsto_comp_of_isOpen`: on an open set, the values at points that
-  converge in the set tend to the value of the limit, where the limit is continuous.
-* `TendstoLocallyUniformlyOn.tendsto_comp_of_isOpen_of_frequently_continuousOn`: the same where
-  the maps, rather than the limit, are continuous on the set.
+* `TendstoLocallyUniformlyOn.tendsto_comp_of_mem_nhds`: on a neighbourhood of `x`, the values at
+  points that tend to `x` tend to the value of the limit at `x`, where the limit is continuous.
+* `TendstoLocallyUniformlyOn.tendsto_comp_of_mem_nhds_of_frequently_continuousOn`: the same where
+  the maps, rather than the limit, are continuous on the neighbourhood.
 -/
 
 public section
@@ -53,24 +54,24 @@ theorem IsCompact.tendstoUniformlyOn_of_forall_tendsto {α β ι : Type*} [Topol
     (hf x hx).tendsto.comp tendsto_snd
   exact (hfx.prodMk_nhds (h x hx)).mono_right (nhds_le_uniformity (f x))
 
-/-- **Locally uniform convergence along moving points, on an open set.** Let `F i → f` locally
-uniformly on an open set `s`, along `l`. If `y i → x` along `l`, with `x ∈ s` and `f` continuous
-within `s` at `x`, then `F i (y i) → f x`. -/
-theorem TendstoLocallyUniformlyOn.tendsto_comp_of_isOpen {ι α β : Type*} [TopologicalSpace α]
-    [UniformSpace β] {F : ι → α → β} {f : α → β} {l : Filter ι} {s : Set α}
-    (h : TendstoLocallyUniformlyOn F f l s) (hs : IsOpen s) {x : α} (hx : x ∈ s)
+/-- **Locally uniform convergence along moving points, on a neighbourhood.** Let `F i → f`
+locally uniformly on a neighbourhood `s` of `x`, along `l`. If `y i → x` along `l` and `f` is
+continuous within `s` at `x`, then `F i (y i) → f x`. -/
+theorem TendstoLocallyUniformlyOn.tendsto_comp_of_mem_nhds {ι α β : Type*}
+    [TopologicalSpace α] [UniformSpace β] {F : ι → α → β} {f : α → β} {l : Filter ι} {s : Set α}
+    (h : TendstoLocallyUniformlyOn F f l s) {x : α} (hs : s ∈ 𝓝 x)
     (hf : ContinuousWithinAt f s x) {y : ι → α} (hy : Tendsto y l (𝓝 x)) :
     Tendsto (fun i ↦ F i (y i)) l (𝓝 (f x)) :=
-  h.tendsto_comp hf hx (by rwa [hs.nhdsWithin_eq hx])
+  h.tendsto_comp hf (mem_of_mem_nhds hs) (by rwa [nhdsWithin_eq_nhds.2 hs])
 
-/-- **Locally uniform limits of continuous maps along moving points, on an open set.** Let
-`F i → f` locally uniformly on an open set `s`, along `l`, with `F i` continuous on `s` for
-frequently many `i`. If `y i → x` along `l`, with `x ∈ s`, then `F i (y i) → f x`. -/
-theorem TendstoLocallyUniformlyOn.tendsto_comp_of_isOpen_of_frequently_continuousOn
+/-- **Locally uniform limits of continuous maps along moving points, on a neighbourhood.** Let
+`F i → f` locally uniformly on a neighbourhood `s` of `x`, along `l`, with `F i` continuous on
+`s` for frequently many `i`. If `y i → x` along `l`, then `F i (y i) → f x`. -/
+theorem TendstoLocallyUniformlyOn.tendsto_comp_of_mem_nhds_of_frequently_continuousOn
     {ι α β : Type*} [TopologicalSpace α] [UniformSpace β] {F : ι → α → β} {f : α → β}
-    {l : Filter ι} {s : Set α} (h : TendstoLocallyUniformlyOn F f l s) (hs : IsOpen s)
-    (hc : ∃ᶠ i in l, ContinuousOn (F i) s) {x : α} (hx : x ∈ s) {y : ι → α}
+    {l : Filter ι} {s : Set α} (h : TendstoLocallyUniformlyOn F f l s)
+    (hc : ∃ᶠ i in l, ContinuousOn (F i) s) {x : α} (hs : s ∈ 𝓝 x) {y : ι → α}
     (hy : Tendsto y l (𝓝 x)) : Tendsto (fun i ↦ F i (y i)) l (𝓝 (f x)) :=
-  h.tendsto_comp_of_isOpen hs hx (h.continuousOn hc x hx) hy
+  h.tendsto_comp_of_mem_nhds hs (h.continuousOn hc x (mem_of_mem_nhds hs)) hy
 
 end
