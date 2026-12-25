@@ -386,6 +386,14 @@ and `chartOrientationSheafIso h` is evaluated on the opens of `V_I ∩ V_J` that
 `ι_I_* 𝓛_I` and `ι_J_* 𝓛_J` on `X`, so that the comparisons of all three pairs over
 `U ⊆ V_I ∩ V_J ∩ V_K` are isomorphisms between sheaves on the one space `U`. -/
 
+/-- Let `W` be an open of `X` inside `V_J`. Its preimage under the inclusion `V_I → X` lies in
+`U_I = footprintInter I J`. -/
+theorem map_subtypeVal_obj_le_footprintInter {I J : Finset A} {W : Opens (TopCat.of X)}
+    (hW : (W : Set X) ⊆ 𝒜.footprint J) :
+    (Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj W ≤
+      𝒜.footprintInter I J :=
+  fun _ hx ↦ 𝒜.mem_footprintInter.2 (hW hx)
+
 /-- Let `U` be an open of `X` inside `V_J`, and `D` an open of `U`. The preimage under the
 inclusion `V_I → X` of the image of `D` in `X` lies in `U_I = footprintInter I J`, so it is the
 image in `V_I` of its own preimage in `U_I`. -/
@@ -396,13 +404,9 @@ theorem functor_obj_map_obj_footprintInter {I J : Finset A} {U : Opens (TopCat.o
         ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
           (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D))) =
       (Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
-        (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D) := by
-  ext x
-  refine ⟨?_, fun hx ↦ ⟨⟨x, ?_⟩, hx, rfl⟩⟩
-  · rintro ⟨y, hy, rfl⟩
-    exact hy
-  · obtain ⟨y, -, hy⟩ := hx
-    exact 𝒜.mem_footprintInter.2 (hU ((congrArg (· ∈ (U : Set X)) hy).mp y.property))
+        (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D) :=
+  Opens.functor_obj_map_ofHomVal_obj_of_le _ <| 𝒜.map_subtypeVal_obj_le_footprintInter <|
+    fun _ ⟨y, _, e⟩ ↦ e ▸ hU y.property
 
 /-- Let `U` be an open of `X` inside `V_I`, and `D` an open of `U`. Take the open of
 `U_I = footprintInter I J` over the image of `D` in `X`, its preimage under the homeomorphism
@@ -423,8 +427,9 @@ theorem functor_obj_map_obj_footprintInterIso {I J : Finset A} {U : Opens (TopCa
     have hy' : (((𝒜.footprintInterIso I J).hom y : 𝒜.footprint I) : X) ∈
         U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D := hy
     rwa [𝒜.coe_footprintInterIso_hom_apply] at hy'
-  · obtain ⟨y, -, hy⟩ := hx
-    exact 𝒜.mem_footprintInter.2 (hU ((congrArg (· ∈ (U : Set X)) hy).mp y.property))
+  · exact 𝒜.map_subtypeVal_obj_le_footprintInter
+      (W := U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D)
+      (fun _ ⟨y, _, e⟩ ↦ e ▸ hU y.property) hx
   · -- membership in a preimage is membership of the image, by definition
     change (((𝒜.footprintInterIso I J).hom ⟨x, _⟩ : 𝒜.footprint I) : X) ∈
       U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D

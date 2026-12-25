@@ -45,6 +45,8 @@ on the empty open set.
   `V` along it exactly when it lies in `V`.
 * `TopologicalSpace.Opens.isOpenEmbedding_ofHomVal`: the inclusion of an open `U`, in the form
   that `Opens.sheafRestrict` uses, is an open embedding.
+* `TopologicalSpace.Opens.functor_obj_map_ofHomVal_obj_of_le`: an open inside `U` is the image of
+  its preimage in `U`.
 * `TopologicalSpace.Opens.isContinuous_functor_isOpenEmbedding_ofHomVal`: its image functor is
   continuous for the Grothendieck topologies of open covers.
 * `TopCat.Sheaf.hom_ext_of_isEmpty`: two morphisms of sheaves on an empty space are equal.
@@ -106,6 +108,13 @@ theorem mem_map_ofHomVal_obj {V : Opens X} {x : U} :
 `TopCat.ofHom` of `Subtype.val`, as in the definition of `Opens.sheafRestrict`. -/
 theorem isOpenEmbedding_ofHomVal : Topology.IsOpenEmbedding U.ofHomVal :=
   U.isOpenEmbedding
+
+/-- An open `W` of `X` inside `U` is the image under the inclusion `U.ofHomVal` of its own
+preimage in `U`. Without `W ≤ U`, the image is only `U ⊓ W`. -/
+theorem functor_obj_map_ofHomVal_obj_of_le {W : Opens X} (hW : W ≤ U) :
+    U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj ((Opens.map U.ofHomVal).obj W) = W := by
+  ext x
+  exact ⟨fun ⟨_, hy, e⟩ ↦ e ▸ hy, fun hx ↦ ⟨⟨x, hW hx⟩, hx, rfl⟩⟩
 
 end Inclusion
 
