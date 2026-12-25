@@ -29,7 +29,8 @@ proper map.
   inclusions of the vertices `TopCat.KPresheaf.intervalDiagramTotalVertexι`
   (`intervalDiagramTotalVertexι_comp_intervalDiagramTotalTruncIso_hom`). The maps out of the flag
   total induced by a compatible family of maps, formed at `N` and at `N'`, agree through it
-  (`intervalDiagramTotalTruncIso_hom_app_intervalDiagramTotalDesc`).
+  (`intervalDiagramTotalTruncIso_hom_app_intervalDiagramTotalDesc`,
+  `intervalDiagramTotalTruncIso_inv_app_intervalDiagramTotalDesc`).
 * **The pushforward.** For a proper map `f : X ⟶ Y`, the flag total of the diagram pushed forward
   along `f` (Mathlib's `TopCat.KPresheaf.pushforward`) is the pushforward of the flag total:
   `TopCat.KPresheaf.intervalDiagramTotalPushforwardIso`, whose components are identities. It is
@@ -76,9 +77,16 @@ def intervalDiagramTotalTruncIso : intervalDiagramTotal D N ≅ intervalDiagramT
     (fun {K _} h ↦ IntervalDiagram.totalExtendTruncIso_hom_naturality
       (D ⋙ (evaluation _ _).obj K) N N' (Functor.whiskerLeft D ((evaluation _ _).map h)))
 
--- Stated in the type of the right side, which is that of the left side only up to unfolding:
--- `simp` closes the goal `a = a` that a rewrite leaves only when the equation has the type of `a`.
-@[simp]
+-- Not `@[simp]`: after this rewrite, the composites around the right side keep the folded
+-- objects of the left side, which agree with those of the right side only after unfolding, so
+-- `Category.comp_id`, `Category.id_comp` and the `cancelIso` simproc no longer match. `simp`
+-- would then fail on `x ≫ 𝟙 _ = x`, on `𝟙 _ ≫ x = x` and on `x ≫ y = 𝟙 _`, for the left sides `x`
+-- of this lemma and `y` of `intervalDiagramTotalTruncIso_inv_app`, which it proves while this
+-- lemma is untagged.
+-- Stated in the type of the right side, which is that of the left side only up to unfolding, so
+-- that `simp only` with this lemma proves its statement. A goal stated in the type of the left
+-- side is left at `b = b` after the rewrite, since `simp` closes that only in the type of `b`;
+-- `rw` closes it.
 theorem intervalDiagramTotalTruncIso_hom_app (K : (Compacts X)ᵒᵖ) :
     Eq (α := (IntervalDiagram.total ((D ⋙ (evaluation _ _).obj K) ⋙
           (embeddingUpIntLE N).restrictionFunctor C)).extend (embeddingUpIntLE N) ⟶
@@ -88,8 +96,8 @@ theorem intervalDiagramTotalTruncIso_hom_app (K : (Compacts X)ᵒᵖ) :
       (IntervalDiagram.totalExtendTruncIso (D ⋙ (evaluation _ _).obj K) N N').hom :=
   (rfl)
 
+-- Not `@[simp]`, for the reason given at `intervalDiagramTotalTruncIso_hom_app`.
 -- Stated in the type of the right side, as `intervalDiagramTotalTruncIso_hom_app` is.
-@[simp]
 theorem intervalDiagramTotalTruncIso_inv_app (K : (Compacts X)ᵒᵖ) :
     Eq (α := (IntervalDiagram.total ((D ⋙ (evaluation _ _).obj K) ⋙
           (embeddingUpIntLE N').restrictionFunctor C)).extend (embeddingUpIntLE N') ⟶
@@ -135,7 +143,7 @@ theorem intervalDiagramTotalMap_comp_intervalDiagramTotalTruncIso_hom
 truncation degree: for a cochain complex `T` strictly supported in degrees `≤ N` and `≤ N'`, the
 identification of the flag totals formed at `N` and at `N'`, followed by the map formed at `N'`,
 is the map formed at `N`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem intervalDiagramTotalTruncIso_hom_app_intervalDiagramTotalDesc (K : (Compacts X)ᵒᵖ)
     {T : CochainComplex C ℤ} [T.IsStrictlyLE N] [T.IsStrictlyLE N']
     (f : ∀ x, (D.obj x).obj K ⟶ T) (hf : ∀ ⦃x y⦄ (g : x ⟶ y), (D.map g).app K ≫ f y = f x) :
@@ -145,6 +153,18 @@ theorem intervalDiagramTotalTruncIso_hom_app_intervalDiagramTotalDesc (K : (Comp
     intervalDiagramTotalDesc_def]
   exact IntervalDiagram.totalExtendTruncIso_hom_extendMap_totalDesc (N := N) (N' := N')
     (intervalDiagramCocone K f hf)
+
+/-- The identification of the flag totals formed at `N'` and at `N` (the inverse of
+`intervalDiagramTotalTruncIso`), followed by the map out of the flag total formed at `N` induced
+by a compatible family of maps, is the map formed at `N'`. -/
+@[reassoc (attr := simp)]
+theorem intervalDiagramTotalTruncIso_inv_app_intervalDiagramTotalDesc (K : (Compacts X)ᵒᵖ)
+    {T : CochainComplex C ℤ} [T.IsStrictlyLE N] [T.IsStrictlyLE N']
+    (f : ∀ x, (D.obj x).obj K ⟶ T) (hf : ∀ ⦃x y⦄ (g : x ⟶ y), (D.map g).app K ≫ f y = f x) :
+    (intervalDiagramTotalTruncIso D N N').inv.app K ≫ intervalDiagramTotalDesc D N K f hf =
+      intervalDiagramTotalDesc D N' K f hf := by
+  rw [← intervalDiagramTotalTruncIso_hom_app_intervalDiagramTotalDesc D N N' K f hf,
+    Iso.inv_hom_id_app_assoc]
 
 end Truncation
 
