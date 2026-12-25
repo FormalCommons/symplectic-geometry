@@ -38,12 +38,6 @@ is `R` and the leaf is `l`. This file states its API in terms of `j`, `R` and `l
   `R` other than `l` (`splice_induction`).
 * `SymplecticGeometry.Floer.BubbleLevelTree.spliceSphere`: the maps on the spheres of its levels
   given by maps `u` on those of `T` and `v` on those of `R`.
-* `SymplecticGeometry.Floer.BubbleLevelTree.spliceLeaf`: for an embedding `e` of `Option s` onto
-  leaves of `R`, with `l = e none`, the other leaves `e (some a)` as levels of the spliced tree:
-  `spliceNecksLeaf` at `Unit`, with its lemmas (`spliceLeaf_ne_root`,
-  `splice_parent_ne_some_spliceLeaf`, `spliceInl_notMem_range_spliceLeaf`,
-  `spliceInr_notMem_range_spliceLeaf`, `spliceInr_mem_range_spliceLeaf_iff`) read off from those
-  of `spliceNecksLeaf`.
 
 ## Main results
 
@@ -91,7 +85,6 @@ their statements are matched.
 
 public noncomputable section
 
-open Set
 open scoped OnePoint
 open Complex (equivRealProdCLM)
 
@@ -291,63 +284,8 @@ theorem splice_parent_eq_some_spliceInr_iff {x : (T.splice j R l hleaf).ι}
 /-- **A leaf of `R` other than `l` stays a leaf of the spliced tree.** -/
 theorem splice_parent_ne_some_spliceInr {r : {r : R.ι // r ≠ l}}
     (hr : ∀ b, R.parent b ≠ some r.val) (b : (T.splice j R l hleaf).ι) :
-    (T.splice j R l hleaf).parent b ≠ some (T.spliceInr j R l hleaf r) := fun h ↦ by
-  rcases splice_parent_eq_some_spliceInr_iff.1 h with ⟨r₀, -, h⟩ | ⟨-, h⟩
-  exacts [hr _ h, hr _ h]
-
-section spliceLeaf
-
-variable (T j R) {s : Type} {e : Option s ↪ R.ι} (hle : ∀ a r, R.parent r ≠ some (e a))
-
-/-- **The other leaves of the spliced tree**: for an embedding `e` of `Option s` onto leaves of
-`R`, with `R` spliced in at its leaf `e none`, the leaf `e (some a)` of `R`, as a level of the
-spliced tree. It is `spliceNecksLeaf` for the single tree `R`, indexed by `Unit`. -/
-def spliceLeaf : s ↪ (T.splice j R (e none) (hle none)).ι :=
-  (Function.Embedding.sigmaMk (β := fun _ : Unit ↦ s) ()).trans
-    (T.spliceNecksLeaf (fun _ : Unit ↦ j) (fun _ _ _ ↦ rfl) (e := fun _ ↦ e) fun _ ↦ hle)
-
-/-- The other leaf `a` of the spliced tree is the level `e (some a)` of `R`. -/
-@[simp]
-theorem spliceLeaf_apply (a : s) :
-    T.spliceLeaf j R hle a = T.spliceInr j R (e none) (hle none)
-      ⟨e (some a), fun h ↦ Option.some_ne_none a (e.injective h)⟩ :=
-  T.spliceNecksLeaf_apply (fun _ : Unit ↦ j) _ (fun _ ↦ hle) ⟨(), a⟩
-
-/-- The other leaves of the spliced tree are not its root, when the root of `R` is not in the
-range of `e`. -/
-theorem spliceLeaf_ne_root (hroot : R.root ∉ range e) (a : s) :
-    T.spliceLeaf j R hle a ≠ (T.splice j R (e none) (hle none)).root :=
-  T.spliceNecksLeaf_ne_root _ _ (fun _ ↦ hle) (fun _ ↦ hroot) ⟨(), a⟩
-
-/-- The other leaves of the spliced tree are leaves of it. -/
-theorem splice_parent_ne_some_spliceLeaf (a : s) (b : (T.splice j R (e none) (hle none)).ι) :
-    (T.splice j R (e none) (hle none)).parent b ≠ some (T.spliceLeaf j R hle a) :=
-  T.spliceNecks_parent_ne_some_spliceNecksLeaf _ _ (fun _ ↦ hle) ⟨(), a⟩ b
-
-/-- A level of `T` is not one of the other leaves of the spliced tree. -/
-theorem spliceInl_notMem_range_spliceLeaf (i : T.ι) :
-    T.spliceInl j R (e none) (hle none) i ∉ range (T.spliceLeaf j R hle) := fun ⟨a, h⟩ ↦
-  T.spliceNecksInl_notMem_range_spliceNecksLeaf _ _ (fun _ ↦ hle) i ⟨⟨(), a⟩, h⟩
-
-/-- A level of `R` outside the range of `e` is not one of the other leaves of the spliced
-tree. -/
-theorem spliceInr_notMem_range_spliceLeaf {r : R.ι} (hr : r ∉ range e) :
-    T.spliceInr j R (e none) (hle none) ⟨r, fun h ↦ hr ⟨none, h.symm⟩⟩ ∉
-      range (T.spliceLeaf j R hle) := fun ⟨a, h⟩ ↦
-  T.spliceNecksInr_notMem_range_spliceNecksLeaf _ _ (fun _ ↦ hle) (k := ()) hr ⟨⟨(), a⟩, h⟩
-
-/-- A level `r ≠ e none` of `R` is one of the other leaves of the spliced tree exactly when it is
-in the range of `e`. -/
-theorem spliceInr_mem_range_spliceLeaf_iff {r : R.ι} (hr : r ≠ e none) :
-    T.spliceInr j R (e none) (hle none) ⟨r, hr⟩ ∈ range (T.spliceLeaf j R hle) ↔
-      r ∈ range e :=
-  ⟨fun ⟨a, h⟩ ↦ (T.spliceNecksInr_mem_range_spliceNecksLeaf_iff _ _ (fun _ ↦ hle) (k := ())
-    hr).1 ⟨⟨(), a⟩, h⟩, fun h ↦
-      have ⟨⟨_, a⟩, h⟩ := (T.spliceNecksInr_mem_range_spliceNecksLeaf_iff _ _ (fun _ ↦ hle)
-        (k := ()) hr).2 h
-      ⟨a, h⟩⟩
-
-end spliceLeaf
+    (T.splice j R l hleaf).parent b ≠ some (T.spliceInr j R l hleaf r) :=
+  spliceNecks_parent_ne_some_spliceNecksInr (R := fun _ ↦ R) (k := ()) hr b
 
 section Sphere
 

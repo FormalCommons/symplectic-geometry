@@ -234,12 +234,9 @@ theorem e_symm_comp_apply_val (g : Y ⟶ Z) (e' : Y.triangulation.ι ≃ Z.trian
 the triangulating complex of `X` onto those of `Y`. -/
 theorem map_triangulation_K_eq :
     X.triangulation.K.toPreAbstractSimplicialComplex.map e.toEmbedding =
-      Y.triangulation.K.toPreAbstractSimplicialComplex := by
-  refine SetLike.ext fun σ => ?_
-  obtain ⟨τ, rfl⟩ : ∃ τ, τ.map e.toEmbedding = σ :=
-    ⟨σ.map e.symm.toEmbedding, by simp [Finset.map_map]⟩
-  rw [map_mem_triangulation_K_iff (φ := e.toEmbedding) f he, Finset.map_eq_image]
-  exact PreAbstractSimplicialComplex.image_mem_map_iff e.injective
+      Y.triangulation.K.toPreAbstractSimplicialComplex :=
+  PreAbstractSimplicialComplex.map_eq_iff_forall_map_mem_iff.mpr fun _ =>
+    map_mem_triangulation_K_iff (φ := e.toEmbedding) f he
 
 /-- The order isomorphism `σ ↦ e '' σ` of the faces of the triangulating complexes of `X` and
 `Y`, for an equivalence of vertices `e` that realizes an isomorphism of cells `f`: the order
@@ -287,11 +284,8 @@ theorem map_triangulation_K_eq_of_vertexEquiv (g : X.triangulation.ι ≃ Y.tria
     (hg : ∀ σ, σ.map g.toEmbedding ∈ Y.subcomplex ⊤ ↔ σ ∈ X.subcomplex ⊤) :
     X.triangulation.K.toPreAbstractSimplicialComplex.map g.toEmbedding =
       Y.triangulation.K.toPreAbstractSimplicialComplex := by
-  refine SetLike.ext fun σ => ?_
-  obtain ⟨τ, rfl⟩ : ∃ τ, τ.map g.toEmbedding = σ :=
-    ⟨σ.map g.symm.toEmbedding, by simp [Finset.map_map]⟩
-  rw [← Y.subcomplex_top, hg, X.subcomplex_top, Finset.map_eq_image]
-  exact PreAbstractSimplicialComplex.image_mem_map_iff g.injective
+  rw [← X.subcomplex_top, ← Y.subcomplex_top]
+  exact PreAbstractSimplicialComplex.map_eq_iff_forall_map_mem_iff.mpr hg
 
 variable (g : X.triangulation.ι ≃ Y.triangulation.ι) (h : X.Idx ≃o Y.Idx)
   (hg : ∀ s σ, σ.map g.toEmbedding ∈ Y.subcomplex (h s) ↔ σ ∈ X.subcomplex s)
