@@ -53,8 +53,6 @@ give, the spheres stay attached.
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.isAttached_splice_neckSphere`: the spheres of the
   spliced tree are attached.
-* `SymplecticGeometry.Floer.BubbleLevelTree.splice_parent_ne_some_of_val_eq`: the components are
-  leaves of the spliced tree.
 * `SymplecticGeometry.Floer.BubbleLevelTree.sum_splice_neckSphere`: a sum over the spheres of
   the spliced tree of a function that vanishes on the constant map, such as the energy, is the
   sum over `T` plus the sum over the components.
@@ -62,7 +60,9 @@ give, the spheres stay attached.
   subsequence, the tree of rescaled differences of the centre of `j` and the points of the
   components, spliced into the neck above `j`, with these properties; every inserted constant
   level has at least two children there
-  (`SymplecticGeometry.Floer.BubbleLevelTree.natCard_parent_eq_some_le_natCard_splice_inr`).
+  (`SymplecticGeometry.Floer.BubbleLevelTree.natCard_parent_eq_some_le_natCard_splice_inr`), and
+  the components are leaves of it
+  (`SymplecticGeometry.Floer.BubbleLevelTree.splice_parent_ne_some_inr`).
 
 ## References
 
@@ -74,7 +74,6 @@ public noncomputable section
 
 open Filter Function Set Topology
 open scoped OnePoint
-open Complex (equivRealProdCLM)
 
 namespace SymplecticGeometry.Floer.BubbleLevelTree
 
@@ -114,13 +113,13 @@ theorem neckSphere_of_notMem_range (e : Option s ↪ R.ι) (v : s → OnePoint �
     {r : R.ι} (hr : r ∉ range e) : neckSphere e v m r = fun _ ↦ m :=
   neckSphere_of_ne e v m fun a h ↦ hr ⟨some a, h⟩
 
-/-- **The spheres of `neckSphere` are attached** when the levels in the range of `e` have no
-children and every sphere `v a` takes the value `m` at `∞`. -/
+/-- **The spheres of `neckSphere` are attached** when the levels `e (some a)` of the
+components have no children and every sphere `v a` takes the value `m` at `∞`. -/
 theorem isAttached_neckSphere {e : Option s ↪ R.ι} {v : s → OnePoint ℂ → M} {m : M}
-    (hleaf : ∀ a r, R.parent r ≠ some (e a)) (hv : ∀ a, v a ∞ = m) :
+    (hleaf : ∀ a r, R.parent r ≠ some (e (some a))) (hv : ∀ a, v a ∞ = m) :
     R.IsAttached (neckSphere e v m) := by
   refine isAttached_iff.2 fun r p hrp ↦ ?_
-  rw [neckSphere_of_ne e v m fun a h ↦ hleaf (some a) r (h ▸ hrp)]
+  rw [neckSphere_of_ne e v m fun a h ↦ hleaf a r (h ▸ hrp)]
   by_cases hr : ∃ a, e (some a) = r
   · obtain ⟨a, rfl⟩ := hr
     rw [neckSphere_apply_some, hv]
@@ -141,26 +140,11 @@ theorem isAttached_splice_neckSphere (hroot : R.root ∉ range e)
     (hleaf : ∀ a r, R.parent r ≠ some (e a)) {u : T.ι → OnePoint ℂ → M}
     (hu : T.IsAttached u) {v : s → OnePoint ℂ → M} (hv : ∀ a, v a ∞ = u j ∞) :
     (T.splice j R (e none) (hleaf none)).IsAttached (spliceSphere u (neckSphere e v (u j ∞))) := by
-  refine isAttached_spliceSphere hu (isAttached_neckSphere hleaf hv) (fun i hi ↦ ?_)
-    fun p hp ↦ ?_
+  refine isAttached_spliceSphere hu (isAttached_neckSphere (fun a ↦ hleaf (some a)) hv)
+    (fun i hi ↦ ?_) fun p hp ↦ ?_
   · rw [neckSphere_of_notMem_range e v _ hroot]
     exact hu.apply_infty hi
   · rw [neckSphere_of_ne e v _ fun a h ↦ hleaf (some a) (e none) (h ▸ hp)]
-
-/-- **The components are leaves of the spliced tree**: no level has the level of a component as
-its parent, when no level of `R` has the level of an element of `Option s` as its parent. -/
-theorem splice_parent_ne_some_of_val_eq (hleaf : ∀ a r, R.parent r ≠ some (e a)) {a : s}
-    {x : (T.splice j R (e none) (hleaf none)).ι} (hx : x.val = .inr (e (some a)))
-    (b : (T.splice j R (e none) (hleaf none)).ι) :
-    (T.splice j R (e none) (hleaf none)).parent b ≠ some x := by
-  intro h
-  have hne : e (some a) ≠ e none := fun h ↦ Option.some_ne_none a (e.injective h)
-  rcases splice_parent_eq_some_iff.1 h with h | ⟨-, h⟩ <;> rw [hx] at h <;>
-    rcases insertParent_eq_some_inr_iff.1 h with ⟨r, -, hr⟩ | ⟨-, h⟩
-  · exact hleaf (some a) r hr
-  · exact hne h
-  · exact hleaf (some a) r hr
-  · exact hne h
 
 /-- **The sum over the spheres of the spliced tree is unchanged apart from the components.** For
 a function `f` of the spheres that vanishes on the constant map at `u j ∞`, such as the energy,
@@ -229,11 +213,13 @@ theorem exists_strictMono_isRescalingTree_splice {s : Type} [Fintype s] [Nonempt
     (fun a ↦ a.rec hp hy) (T.w j)
   refine ⟨φ, hφ, R, e, c, ε, hR, hR.parent_ne_some_apply,
     isAttached_splice_neckSphere hR.root_notMem_range hR.parent_ne_some_apply hu hv,
-    ?_, fun _ _ ⟨_, hx⟩ ↦ splice_parent_ne_some_of_val_eq _ hx _,
-    fun f hf ↦ sum_splice_neckSphere _ f u v hf⟩
-  rintro ⟨_, hx⟩ ⟨r, hr, rfl⟩
-  exact (hR.two_le_natCard hr).trans
-    (natCard_parent_eq_some_le_natCard_splice_inr fun h ↦ hr ⟨none, h.symm⟩)
+    ?_, ?_, fun f hf ↦ sum_splice_neckSphere _ f u v hf⟩
+  · rintro ⟨_, hx⟩ ⟨r, hr, rfl⟩
+    exact (hR.two_le_natCard hr).trans
+      (natCard_parent_eq_some_le_natCard_splice_inr fun h ↦ hr ⟨none, h.symm⟩)
+  · rintro ⟨_, hx⟩ b ⟨a, rfl⟩
+    exact splice_parent_ne_some_inr (hR.parent_ne_some_apply (some a))
+      (fun h ↦ Option.some_ne_none a (e.injective h)) b
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
