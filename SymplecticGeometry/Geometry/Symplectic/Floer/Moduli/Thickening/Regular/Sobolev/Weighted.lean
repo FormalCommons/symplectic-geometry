@@ -12,6 +12,7 @@ public import TauCeti.Analysis.Sobolev.Cylinder.W1p
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Morrey
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.FiniteTermDecay
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Sobolev.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.SmoothedAbs
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import TauCeti.Geometry.Symplectic.Floer.AsymptoticOperator
@@ -50,8 +51,9 @@ domain of the weighted realization of the linearization.
   directions of the flow lines lie in `flowLineDirections` and whose node differences vanish
   (`mem_sobolevDomain_iff`). It follows the stable-map version `StableMap.sobolevDomain`, with a
   structure `J_a` on each sphere, that of the flow line at the point of attachment of `a`, and
-  with the weighted cylinders. The exponent satisfies `2 < p`, so that the sections have
-  continuous representatives.
+  with the weighted cylinders; on the spheres, the values are those of the stable-map evaluation
+  `StableMap.sobolevEvalL`, with the structure `J_a` on the sphere `a`. The exponent satisfies
+  `2 < p`, so that the sections have continuous representatives.
 
 ## Main results
 
@@ -407,7 +409,8 @@ variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimension
 `M`, of an element `(ζ, ξ, c, ė)` of the product of the weighted spaces: on a cylinder `i`, the
 weighted value `Φ i z₀ (e^{-κ(s₀)} ζ_i(z₀))` at the cylinder coordinates `z₀ = (s₀, t₀)` of
 `z.2`, with `t₀ ∈ [0, 1)` (`CylinderFrame.weightedEvalL`); on a sphere `a`, the value at `z.2` of
-the continuous representative of `ξ a`, which exists since `2 < p`. The coordinates carry meaning
+the continuous representative of `ξ a`, which exists since `2 < p`, as the stable-map evaluation
+`StableMap.sobolevEvalL` with the structure `J_a` on the sphere `a`. The coordinates carry meaning
 only where `z.2` is neither `0` nor `∞`. -/
 def sobolevEvalL (z : Σ _ : x.domain.V, OnePoint ℂ) :
     ((∀ _ : Fin (x.domain.length + 1), CylinderSobolev.W1p F p) ×
@@ -419,13 +422,9 @@ def sobolevEvalL (z : Σ _ : x.domain.V, OnePoint ℂ) :
         (AddCircle.equivIco 1 0 (OnePoint.cylinderCoord z.2).2 : ℝ))).comp
       ((ContinuousLinearMap.proj (x.domain.attachedIndex z.1)).comp (ContinuousLinearMap.fst ℝ _ _))
   else
-    (((σ.J ((x.flowLine (x.domain.attachedIndex z.1)).curve
-      (OnePoint.cylinderCoord (x.domain.attachmentPoint z.1)).1)).pullbackFiberEquivModel
-        (f ⟨z.1, hz⟩) z.2 : _ →L[ℝ] E).comp
-      (SobolevSection.evalL (SobolevSection.HasContinuousRepresentatives.of_two_lt_mul
-        (by simpa using (Fact.out : 2 < p))) z.2)).comp
-      ((ContinuousLinearMap.proj (⟨z.1, hz⟩ : {a // a ∉ range x.domain.cylinders})).comp
-        ((ContinuousLinearMap.fst ℝ _ _).comp (ContinuousLinearMap.snd ℝ _ _)))
+    (StableMap.sobolevEvalL 𝒜 p 0 (by simpa using (Fact.out : 2 < p))
+      (⟨⟨z.1, hz⟩, z.2⟩ : Σ _ : {a // a ∉ range x.domain.cylinders}, OnePoint ℂ)).comp
+      ((ContinuousLinearMap.fst ℝ _ _).comp (ContinuousLinearMap.snd ℝ _ _))
 
 /-- On a cylinder, the value at a point is the weighted value at its cylinder coordinates. -/
 theorem sobolevEvalL_of_mem_range {z : Σ _ : x.domain.V, OnePoint ℂ}
@@ -469,9 +468,8 @@ theorem sobolevEvalL_of_notMem_range {z : Σ _ : x.domain.V, OnePoint ℂ}
         (OnePoint.cylinderCoord (x.domain.attachmentPoint z.1)).1)).pullbackFiberEquivModel
           (f ⟨z.1, hz⟩) z.2 (SobolevSection.toSection (u.2.1 ⟨z.1, hz⟩) z.2) := by
   rw [show sobolevEvalL Φ 𝒜 κ p z = _ from dite_eq_right hz]
-  simp only [ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.proj_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
-    SobolevSection.evalL_apply, ContinuousLinearEquiv.coe_coe]
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_fst',
+    ContinuousLinearMap.coe_snd', StableMap.sobolevEvalL_apply]
 
 /-- The differences of the values at the two points of each node of the domain that lies in the
 punctured domain, that is, each node that is not between two consecutive cylinders: at such a
