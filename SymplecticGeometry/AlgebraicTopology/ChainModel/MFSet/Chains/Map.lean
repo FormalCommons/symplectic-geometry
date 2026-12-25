@@ -210,9 +210,7 @@ variable (Y) in
 theorem intChainComplexMap_id : Y.intChainComplexMap (ContinuousMap.id X) = 𝟙 _ := by
   ext n : 1
   rw [intChainComplexMap_f, HomologicalComplex.id_f, intChainsMap_id]
-  -- This is `ModuleCat.ofHom_id`, which does not unify syntactically here: the objects of
-  -- `intChainComplex` and the instances of `intChains` match its own only up to unfolding.
-  rfl
+  exact ModuleCat.ofHom_id
 
 variable (Y) in
 /-- The map of complexes of chains over `ℤ` induced by a composite is the composite of the maps of
@@ -223,9 +221,7 @@ theorem intChainComplexMap_comp (f : C(X, X')) (f' : C(X', X'')) :
   ext n : 1
   rw [intChainComplexMap_f, HomologicalComplex.comp_f, intChainComplexMap_f,
     intChainComplexMap_f, intChainsMap_comp]
-  -- This is `ModuleCat.ofHom_comp`, which does not unify syntactically here: the objects of
-  -- `intChainComplex` and the instances of `intChains` match its own only up to unfolding.
-  rfl
+  exact ModuleCat.ofHom_comp _ _
 
 section Chains
 
