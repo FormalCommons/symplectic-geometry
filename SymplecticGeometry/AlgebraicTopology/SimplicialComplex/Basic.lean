@@ -90,6 +90,9 @@ Supplementary API for Mathlib's abstract simplicial complexes.
   precomplex has as faces the finite sets whose images under `e.symm` are faces.
 * `PreAbstractSimplicialComplex.map_symm_of_map_eq`: if relabelling `K` along an equivalence
   `e` gives `L`, then relabelling `L` along `e.symm` gives back `K`.
+* `PreAbstractSimplicialComplex.map_mem_iff_of_map_eq`: if relabelling `K` along an equivalence
+  `e` gives `L`, then the image under `e` of a finite set is a face of `L` exactly when the set
+  is a face of `K`.
 * `PreAbstractSimplicialComplex.map_eq_iff_forall_map_mem_iff`: relabelling `K` along an
   equivalence `e` gives `L` exactly when `σ ↦ e '' σ` sends the faces of `K`, and only those, to
   faces of `L`.
@@ -483,13 +486,20 @@ theorem map_symm_of_map_eq [DecidableEq ι] [DecidableEq κ] (e : ι ≃ κ)
     L.map e.symm.toEmbedding = K := by
   rw [← h, Equiv.coe_toEmbedding, Equiv.coe_toEmbedding, map_map, Equiv.symm_comp_self, map_id]
 
+/-- If relabelling `K` along an equivalence `e` gives `L`, the image under `e` of a finite set is a
+face of `L` exactly when the set is a face of `K`. -/
+theorem map_mem_iff_of_map_eq [DecidableEq κ] {e : ι ≃ κ} {K : PreAbstractSimplicialComplex ι}
+    {L : PreAbstractSimplicialComplex κ} (h : K.map e.toEmbedding = L) {σ : Finset ι} :
+    σ.map e.toEmbedding ∈ L ↔ σ ∈ K := by
+  rw [← h, Finset.map_eq_image]
+  exact image_mem_map_iff e.injective
+
 /-- Relabelling `K` along an equivalence `e` gives `L` exactly when, for every finite set `σ`, the
 image of `σ` under `e` is a face of `L` if and only if `σ` is a face of `K`. -/
 theorem map_eq_iff_forall_map_mem_iff [DecidableEq κ] {e : ι ≃ κ}
     {K : PreAbstractSimplicialComplex ι} {L : PreAbstractSimplicialComplex κ} :
     K.map e.toEmbedding = L ↔ ∀ σ : Finset ι, σ.map e.toEmbedding ∈ L ↔ σ ∈ K := by
-  refine ⟨fun h σ => by rw [← h, Finset.map_eq_image]; exact image_mem_map_iff e.injective,
-    fun h => SetLike.ext fun σ => ?_⟩
+  refine ⟨fun h _ => map_mem_iff_of_map_eq h, fun h => SetLike.ext fun σ => ?_⟩
   rw [Equiv.coe_toEmbedding, mem_map_equiv_iff, ← h, Finset.map_map,
     Function.Embedding.equiv_symm_toEmbedding_trans_toEmbedding, Finset.map_refl]
 
