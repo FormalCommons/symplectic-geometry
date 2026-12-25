@@ -98,6 +98,8 @@ isomorphism, which carries faces onto faces.
 * `OrderedTriangulation.Retriangulation.image_e_realizationPolyhedron_prismLevel`: at level `0`
   or `1`, the polyhedron of `prismLevel` is the end `M × {c}` of `M × Δ¹`, as
   `OrderedTriangulation.restrict` asks.
+* `OrderedTriangulation.Retriangulation.mem_prismLevel_of_subset_vertices`: the subcomplex at
+  each level is full in the prism.
 * `OrderedTriangulation.Retriangulation.map_prismLevelVerticesEquiv`,
   `OrderedTriangulation.Retriangulation.coe_ofVertexEquiv_prismLevelVerticesEquiv`: this
   correspondence carries the faces of the subcomplex onto those of `L`, and the
@@ -445,6 +447,13 @@ theorem mem_vertices_prismLevel_iff {p : r.prism.ι} :
   rw [PreAbstractSimplicialComplex.mem_vertices, mem_prismLevel_iff]
   simp only [Finset.mem_singleton, forall_eq]
   exact and_iff_right (by exact r.prism.K.singleton_mem p)
+
+/-- The subcomplex of the prism at level `c` is full in the prism: a face of the prism whose
+vertices are all vertices of the subcomplex is a face of the subcomplex, in the form of the
+field `OrderedTriangulation.GlueData.full`. -/
+theorem mem_prismLevel_of_subset_vertices (σ : Finset r.prism.ι) (hσ : σ ∈ r.prism.K)
+    (hv : (σ : Set r.prism.ι) ⊆ (r.prismLevel c).vertices) : σ ∈ r.prismLevel c :=
+  (r.mem_prismLevel_iff).2 ⟨hσ, fun _ hp ↦ mem_vertices_prismLevel_iff.1 (hv hp)⟩
 
 /-- If the prism complex at level `c` is the copy of the complex of a retriangulation `L` there,
 the vertices of the subcomplex of the prism at level `c` correspond to the vertices of `L`: a

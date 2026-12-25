@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLevelPoints
+import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Level
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
 import TauCeti.Topology.Closure
@@ -396,8 +397,9 @@ theorem IsGluingTower.exit_last_eq_c_of_runsAlongBrokenTrajectory
   have h := hcu.exit_mem_orbit (Fin.last n) (by rw [ho]; exact ⟨le_rfl, hq ▸ hb.c_last_le⟩)
   rw [ho, Flow.brokenTrajectoryLevelPoint_of_le_apply hf.continuous
     (fun _ ↦ strictAnti_negGradientFlow g hf) (Flow.mem_brokenTrajectorySpace.1 hu).2 le_rfl] at h
-  obtain ⟨t, htc⟩ := (Flow.mem_orbit_iff _).1 h
-  rw [← htc, hq, negGradientFlow_eq_self g hf (hb.c_mem_criticalPoints n le_rfl)]
+  subst hq
+  exact Flow.eq_of_mem_orbit_of_fixed
+    (negGradientFlow_eq_self g hf (hb.c_mem_criticalPoints n le_rfl)) h
 
 /-- **Near the record of the broken chain, broken trajectories rest only at the critical points of
 the boxes.** Let the critical points of `f` be isolated, and let `P (0, s, v₀)` be the chain broken
