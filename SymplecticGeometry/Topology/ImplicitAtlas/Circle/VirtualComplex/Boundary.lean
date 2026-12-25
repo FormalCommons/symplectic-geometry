@@ -171,14 +171,13 @@ theorem deformationBoundaryCirclePairHomeomorph_symm_apply (I : Finset A) {J B :
     (𝒮.deformationBoundaryCirclePairHomeomorph hK I hJB).symm p = p :=
   (rfl)
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
 /-- The circle acts on the boundary circle pair of `K` by `deformationBoundaryCircleAction`. -/
+@[simp]
 theorem act_deformationBoundaryCirclePair_fst_apply (I : Finset A) {J B : Finset A}
     (hJB : J ⊆ B) (z : Circle) (p : 𝒜.deformationBoundary I hJB) :
-    TopPair.Hom.fst (CirclePair.act (𝒮.deformationBoundaryCirclePair hK I hJB) z) p =
-      𝒮.deformationBoundaryCircleAction I hJB z p :=
+    Eq (α := 𝒜.deformationBoundary I hJB)
+      (TopPair.Hom.fst (CirclePair.act (𝒮.deformationBoundaryCirclePair hK I hJB) z) p)
+      (𝒮.deformationBoundaryCircleAction I hJB z p) :=
   letI := 𝒮.deformationBoundaryMulAction I hJB
   haveI := 𝒮.deformationBoundaryContinuousSMul I hJB
   (CirclePair.of_act_fst_apply _ _ (𝒮.mapsTo_smul_compl_preimage_deformationSupport hK I hJB) z
@@ -265,14 +264,13 @@ theorem forget_map_deformationBoundaryCirclePairFunctor_map (I : Finset A) {J B 
   CirclePair.forget_map_ofActionFunctor_map (TopCat.of (𝒜.deformationBoundary I hJB)) _
     (𝒮.mapsTo_smul_compl_preimage_deformationSupport hK I hJB) _ g
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
 /-- The element `g` of `Γ_B` acts on the boundary circle pair of `K` by `g • ·`. -/
+@[simp]
 theorem forget_map_deformationBoundaryCirclePairFunctor_map_fst_apply (I : Finset A)
     {J B : Finset A} (hJB : J ⊆ B) (g : (α : B) → Γ α) (p : 𝒜.deformationBoundary I hJB) :
-    TopPair.Hom.fst (CirclePair.forget.map ((𝒮.deformationBoundaryCirclePairFunctor hK I hJB).map
-      (X := SingleObj.star _) (Y := SingleObj.star _) g)) p = g • p :=
+    Eq (α := 𝒜.deformationBoundary I hJB)
+      (TopPair.Hom.fst (CirclePair.forget.map ((𝒮.deformationBoundaryCirclePairFunctor hK I hJB).map
+        (X := SingleObj.star _) (Y := SingleObj.star _) g)) p) (g • p) :=
   letI := 𝒮.deformationBoundaryMulAction I hJB
   haveI := 𝒮.deformationBoundaryContinuousSMul I hJB
   haveI := 𝒮.deformationBoundarySMulCommClass I hJB
@@ -318,15 +316,13 @@ theorem deformationBoundaryCirclePairRestriction_def (I : Finset A) {J B : Finse
         (Set.compl_subset_compl.2 (Set.preimage_mono (Core.deformationSupport_mono h))) :=
   (rfl)
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
 /-- The restriction of the boundary circle pairs is the identity on `∂ₓD`. -/
+@[simp]
 theorem forget_map_deformationBoundaryCirclePairRestriction_app_fst_apply (I : Finset A)
     {J B : Finset A} (hJB : J ⊆ B) (h : K ⊆ L) (Y : SingleObj ((α : B) → Γ α))
     (p : 𝒜.deformationBoundary I hJB) :
-    TopPair.Hom.fst (CirclePair.forget.map
-      ((𝒮.deformationBoundaryCirclePairRestriction hK hL I hJB h).app Y)) p = p :=
+    Eq (α := 𝒜.deformationBoundary I hJB) (TopPair.Hom.fst (CirclePair.forget.map
+      ((𝒮.deformationBoundaryCirclePairRestriction hK hL I hJB h).app Y)) p) p :=
   letI := 𝒮.deformationBoundaryMulAction I hJB
   haveI := 𝒮.deformationBoundaryContinuousSMul I hJB
   haveI := 𝒮.deformationBoundarySMulCommClass I hJB
@@ -363,15 +359,13 @@ def deformationBoundaryCirclePairInclusion (I : Finset A) {J B : Finset A} (hJB 
     (fun z p ↦ 𝒮.coe_deformationBoundaryCircleAction_apply z p)
     (fun g p ↦ SubMulAction.val_smul g p) fun _ hp ↦ hp
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
 /-- The inclusion of the boundary circle pairs is the inclusion `∂ₓD ⟶ D_(I,J,B)`. -/
+@[simp]
 theorem forget_map_deformationBoundaryCirclePairInclusion_app_fst_apply (I : Finset A)
     {J B : Finset A} (hJB : J ⊆ B) (Y : SingleObj ((α : B) → Γ α))
     (p : 𝒜.deformationBoundary I hJB) :
-    TopPair.Hom.fst (CirclePair.forget.map
-      ((𝒮.deformationBoundaryCirclePairInclusion hK I hJB).app Y)) p = p.val := by
+    Eq (α := 𝒜.deformationSpace I hJB) (TopPair.Hom.fst (CirclePair.forget.map
+      ((𝒮.deformationBoundaryCirclePairInclusion hK I hJB).app Y)) p) p.val := by
   let := 𝒮.deformationBoundaryMulAction I hJB
   have := 𝒮.deformationBoundaryContinuousSMul I hJB
   have := 𝒮.deformationBoundarySMulCommClass I hJB
@@ -415,17 +409,15 @@ def deformationBoundaryCirclePairArrow {I I' J J' B : Finset A} (hII' : I ⊆ I'
     (𝒜.deformationBoundaryMap_smul hII' hI'J' hJ'J hJB)
     (𝒜.mapsTo_deformationBoundaryMap_compl_preimage_deformationSupport hII' hI'J' hJ'J hJB K)
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
 /-- The comparison of the boundary circle pairs is the comparison map of physical boundary
 pieces. -/
+@[simp]
 theorem forget_map_deformationBoundaryCirclePairArrow_app_fst_apply {I I' J J' B : Finset A}
     (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B)
     (Y : SingleObj ((α : B) → Γ α)) (p : 𝒜.deformationBoundary I hJB) :
-    TopPair.Hom.fst (CirclePair.forget.map
-      ((𝒮.deformationBoundaryCirclePairArrow hK hII' hI'J' hJ'J hJB).app Y)) p =
-      𝒜.deformationBoundaryMap hII' hI'J' hJ'J hJB p := by
+    Eq (α := 𝒜.deformationBoundary I' (hJ'J.trans hJB)) (TopPair.Hom.fst (CirclePair.forget.map
+      ((𝒮.deformationBoundaryCirclePairArrow hK hII' hI'J' hJ'J hJB).app Y)) p)
+      (𝒜.deformationBoundaryMap hII' hI'J' hJ'J hJB p) := by
   let := 𝒮.deformationBoundaryMulAction I hJB
   have := 𝒮.deformationBoundaryContinuousSMul I hJB
   have := 𝒮.deformationBoundarySMulCommClass I hJB

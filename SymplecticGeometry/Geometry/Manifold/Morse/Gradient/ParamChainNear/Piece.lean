@@ -140,8 +140,8 @@ theorem IsGluingTower.exists_nhds_eventually_exists_mem_boxPieces
     hΦj hread hnd he ho hc hy₁ he₁ hS hv₁ ho₁ hU (1 - Real.log δ) hV
   refine ⟨N, hN, ?_⟩
   filter_upwards [hpos,
-    IsGluingTower.eventually_exists_mem_boxPieces_zero hb hisol hΦ j hΦj hr hread hSB hUB he ho
-      hc hv₁ ho₁ hV,
+    IsGluingTower.eventually_exists_mem_boxPieces_zero hb hisol hΦ j hr le_rfl hΦj hread hSB hUB
+      he ho hc hv₁ ho₁ hV,
     IsGluingTower.eventually_brokenTrajectoryTransitTime_entrance_exit_eq_top_iff
       hb hisol j he ho hc,
     IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_mem_stableSet hb hisol j he ho

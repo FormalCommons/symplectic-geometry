@@ -98,22 +98,20 @@ def totalIsoProdRight :
     TopPair.ofSubsetIso (B' := totalSubset P) (Homeomorph.refl _)
       fun x ↦ (mem_totalSubset_iff x).symm
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
+@[simp]
 theorem totalIsoProdRight_hom_fst_apply
     (x : ((TopPair.ofSubset (Set.range (forget.obj P).map)).prodRight
       (TopCat.of (ULift.{u} circleUniversalSpace))).fst) :
-    TopPair.Hom.fst (totalIsoProdRight P).hom x = (x : totalSpace P) :=
+    Eq (α := ((TopPair.ofSubset (Set.range (forget.obj P).map)).prodRight
+      (TopCat.of (ULift.{u} circleUniversalSpace))).fst)
+      (TopPair.Hom.fst (totalIsoProdRight P).hom x) x :=
   -- The composite of the two isomorphisms is applied pointwise by definition.
   (TopPair.ofSubsetIso_hom_fst_apply (Homeomorph.refl _) _ _).trans
     (TopPair.ofSubsetProdRightIso_hom_fst_apply _ _ x)
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
+@[simp]
 theorem totalIsoProdRight_inv_fst_apply (x : (forget.obj (total.obj P)).fst) :
-    TopPair.Hom.fst (totalIsoProdRight P).inv x = (x : totalSpace P) :=
+    Eq (α := (forget.obj (total.obj P)).fst) (TopPair.Hom.fst (totalIsoProdRight P).inv x) x :=
   -- As in `totalIsoProdRight_hom_fst_apply`.
   (TopPair.ofSubsetProdRightIso_inv_fst_apply _ _ _).trans
     (TopPair.ofSubsetIso_inv_fst_apply (Homeomorph.refl _) _ x)
@@ -131,11 +129,10 @@ def projSection : forget.obj P ⟶ forget.obj (total.obj P) :=
     (TopCat.ofHom ((ContinuousMap.id _).prodMk (ContinuousMap.const _ (ULift.up e))))
     fun y hy ↦ (mem_totalSubset_iff (y, ULift.up e)).2 hy
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
+@[simp]
 theorem projSection_fst_apply (y : (forget.obj P).fst) :
-    TopPair.Hom.fst (projSection P e) y = ((y, ULift.up e) : totalSpace P) :=
+    Eq (α := (forget.obj P).fst × ULift.{u} circleUniversalSpace)
+      (TopPair.Hom.fst (projSection P e) y) (y, ULift.up e) :=
   -- `projSection` is `TopPair.toOfSubset` by definition, and the map it is built from sends `y`
   -- to `(y, e)` by definition.
   TopPair.toOfSubset_fst_apply (B' := totalSubset P) _ _ y
