@@ -73,7 +73,7 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} (k : Type w) [CommRing k]
 
-/-- **The stabilizers act trivially on the stalks of `o_(X_I^reg) ⊗ o_(E_I)^∨`.** In a locally
+/-- **Stabilizers fix the stalks of `o_(X_I^reg) ⊗ o_(E_I)^∨`.** In a locally
 orientable atlas with boundary, an element `g ∈ Γ_I` that fixes a point `z` of the regular zero
 set `Z_I` acts by the identity on the stalk at `z` of the equivariant sheaf
 `regZeroSetOrientationEquivariantStructure 𝒜 k I`, over every commutative ring `k`. -/
