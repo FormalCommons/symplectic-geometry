@@ -80,7 +80,7 @@ lemma act_trivial_obj (Q : TopPair.{u}) (g : Circle) :
 /-- The map of pairs underlying `trivial.map f` is `f`. -/
 @[simp]
 lemma forget_map_trivial_map {Q Q' : TopPair.{u}} (f : Q ⟶ Q') :
-    forget.map (trivial.map f) = f :=
+    Eq (α := Q ⟶ Q') (forget.map (trivial.map f)) f :=
   (rfl)
 
 /-- **The trivial action is a section of the forgetful functor**: the pair underlying the circle
@@ -90,11 +90,13 @@ def trivialCompForgetIso : trivial.{u} ⋙ forget ≅ 𝟭 TopPair.{u} :=
   Iso.refl _
 
 @[simp]
-lemma trivialCompForgetIso_hom_app (Q : TopPair.{u}) : trivialCompForgetIso.hom.app Q = 𝟙 Q :=
+lemma trivialCompForgetIso_hom_app (Q : TopPair.{u}) :
+    Eq (α := Q ⟶ Q) (trivialCompForgetIso.hom.app Q) (𝟙 Q) :=
   (rfl)
 
 @[simp]
-lemma trivialCompForgetIso_inv_app (Q : TopPair.{u}) : trivialCompForgetIso.inv.app Q = 𝟙 Q :=
+lemma trivialCompForgetIso_inv_app (Q : TopPair.{u}) :
+    Eq (α := Q ⟶ Q) (trivialCompForgetIso.inv.app Q) (𝟙 Q) :=
   (rfl)
 
 /-- A map of pairs `f` from the pair underlying a circle pair `P` to a pair `Q`, which does not
@@ -110,7 +112,8 @@ def homMkTrivial {P : CirclePair.{u}} {Q : TopPair.{u}} (f : forget.obj P ⟶ Q)
 
 @[simp]
 lemma forget_map_homMkTrivial {P : CirclePair.{u}} {Q : TopPair.{u}} (f : forget.obj P ⟶ Q)
-    (hf : ∀ g : Circle, act P g ≫ f = f) : forget.map (homMkTrivial f hf) = f :=
+    (hf : ∀ g : Circle, act P g ≫ f = f) :
+    Eq (α := forget.obj P ⟶ Q) (forget.map (homMkTrivial f hf)) f :=
   forget_map_homMk _ _
 
 end CirclePair
