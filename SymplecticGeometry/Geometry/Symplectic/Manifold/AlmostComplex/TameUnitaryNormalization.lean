@@ -8,7 +8,12 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.TameHermitian
 public import SymplecticGeometry.LinearAlgebra.Symplectic.TameUnitaryNormalization
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Geometry.Manifold.Algebra.LieGroup
+import Mathlib.Geometry.Manifold.Algebra.SMul
 import SymplecticGeometry.LinearAlgebra.Complex.LinearIndependent
+import TauCeti.Geometry.Manifold.VectorBundle.Scalar
+import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 
 /-!
 # Unitary normalization of a complex frame on the tangent space of a tame structure
@@ -27,10 +32,21 @@ The Gram–Schmidt outputs at `x` are given by a recursion that involves only th
 product at `x` and the complex structure of `J_x`
 (`TauCeti.SmoothTwoForm.Tames.gramSchmidtAt_eq_sub_sum`,
 `TauCeti.SmoothTwoForm.Tames.gramSchmidtNormedAt_eq_smul`), with positive squared norms
-(`TauCeti.SmoothTwoForm.Tames.re_hermitianCoreAt_inner_gramSchmidtAt_self_pos`). The regularity
-of `Φ` in the point and in the structure follows from this recursion and the regularity results
-of `SymplecticGeometry/Geometry/Symplectic/Manifold/AlmostComplex/TameHermitian.lean`, without
-the normed structures that the Hermitian product puts on `T_x M`.
+(`TauCeti.SmoothTwoForm.Tames.re_hermitianCoreAt_inner_gramSchmidtAt_self_pos`).
+
+For a family of tame structures `J p`, maps `q : N → P`, `b : N → M` and a family `Φ₀ y`, the
+normalizations `Φ y` of `Φ₀ y` for `J (q y)` at `b y` are as regular, on each vector, as the
+fields `y ↦ Φ₀ y v` and the endomorphisms `J (q y)` at `b y`, provided that `Φ₀ y₀` is
+injective and complex linear for `J (q y₀)`. The tangent bundle with a varying structure is not
+one Hermitian bundle, so this is proved by induction on the index from the recursion above, with
+the two regularity results of `TameHermitian.lean` in this folder for the Hermitian products
+and the complex multiples, and without the normed structures that the Hermitian product puts on
+`T_x M`. The proof of `TauCeti.SmoothTwoForm.contMDiffWithinAt_gramSchmidtAt` is adapted from
+that of the library's `ContMDiffWithinAt.gramSchmidt_bundle_complex`
+(`SymplecticGeometry/Geometry/Manifold/VectorBundle/Hermitian/Frame.lean`), itself adapted from
+Tau Ceti's `ContMDiffWithinAt.gramSchmidt_bundle`, and the step to the normalized outputs
+follows `ContMDiffWithinAt.gramSchmidtNormed_bundle_complex`, with the norm written as the
+square root of the real part of the Hermitian product.
 
 ## Main definitions and results
 
@@ -50,6 +66,13 @@ the normed structures that the Hermitian product puts on `T_x M`.
   `Φ₀` with `Φ₀ (i • v) = J_x (Φ₀ v)` carries a family of `F` that is linearly independent over
   `ℂ` to one of `T_x M` that is linearly independent for `J_x`, as the positivity of the squared
   norms needs.
+* `TauCeti.SmoothTwoForm.contMDiffWithinAt_gramSchmidtAt`,
+  `TauCeti.SmoothTwoForm.contMDiffWithinAt_gramSchmidtNormedAt`: for a family of tame structures,
+  the Gram–Schmidt outputs of tangent fields along a map are as regular as the fields and the
+  structures, where the fields are linearly independent.
+* `TauCeti.SmoothTwoForm.contMDiffWithinAt_unitaryNormalizationAt`,
+  `TauCeti.SmoothTwoForm.contMDiffOn_unitaryNormalizationAt`: the same for the unitary
+  normalization of a family `Φ₀ y`, within a set at a point and on a set.
 
 ## References
 
@@ -253,5 +276,137 @@ theorem linearIndependent_comp_of_map_I_smul {ι : Type*} {b : ι → F}
   exact hΦ₀ v
 
 end TauCeti.SmoothAlmostComplexStructure
+
+open Bundle
+open scoped Manifold
+
+namespace TauCeti.SmoothTwoForm
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M]
+  {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+  {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N]
+  {ω : SmoothTwoForm I M} {P : Type*} {J : P → SmoothAlmostComplexStructure I M} {q : N → P}
+  {b : N → M} {s : Set N} {y₀ : N} {n : WithTop ℕ∞} [ENat.LEInfty n]
+  {ι : Type*} [LinearOrder ι] [LocallyFiniteOrderBot ι]
+
+/-- **Regularity of the Gram–Schmidt process for a family of tame structures.** Let `J p` be
+smooth almost complex structures, depending on a parameter `p`, each tamed by `ω`, and let `f i`
+be tangent fields along a map `y ↦ (q y, b y)`. If the fields `f i` and the endomorphisms
+`J (q y)` at `b y` are `C^n` within `s` at `y₀`, and the vectors `f i y₀` are linearly
+independent over `ℂ` for the complex structure of `J (q y₀)` at `b y₀`, then each output
+`Tames.gramSchmidtAt` of the fields, for `J (q y)` at `b y`, is `C^n` within `s` at `y₀`. -/
+theorem contMDiffWithinAt_gramSchmidtAt (hτ : ∀ p, ω.Tames (J p))
+    {f : ι → ∀ y : N, TangentSpace I (b y)}
+    (hJ : ContMDiffWithinAt I' (I.prod 𝓘(ℝ, E →L[ℝ] E)) n
+      (fun y ↦ TotalSpace.mk' (E →L[ℝ] E) (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x)
+        (b y) ((J (q y)).toEndomorphism (b y))) s y₀)
+    (hf : ∀ i, ContMDiffWithinAt I' I.tangent n (fun y ↦ TotalSpace.mk' E (b y) (f i y)) s y₀)
+    (hli : letI := ((J (q y₀)).almostComplexStructureAt (b y₀)).complexModule
+      LinearIndependent ℂ (fun i ↦ f i y₀)) (j : ι) :
+    ContMDiffWithinAt I' I.tangent n
+      (fun y ↦ TotalSpace.mk' E (b y) ((hτ (q y)).gramSchmidtAt (b y) (fun i ↦ f i y) j)) s y₀ := by
+  induction j using WellFoundedLT.induction with
+  | ind j ih =>
+    have hb : ContMDiffWithinAt I' I n b s y₀ :=
+      (contMDiff_proj (TangentSpace I)).contMDiffAt.comp_contMDiffWithinAt y₀ (hf j)
+    -- The coefficient of the `i`-th output in the recursion for the `j`-th one.
+    have hc (i : ι) (hi : i < j) : ContMDiffWithinAt I' 𝓘(ℝ, ℂ) n (fun y ↦
+        letI := ((J (q y)).almostComplexStructureAt (b y)).complexModule
+        @inner ℂ _ ((hτ (q y)).hermitianCoreAt (b y)).toInner
+            ((hτ (q y)).gramSchmidtAt (b y) (fun i ↦ f i y) i) (f j y) /
+          ((@inner ℂ _ ((hτ (q y)).hermitianCoreAt (b y)).toInner
+            ((hτ (q y)).gramSchmidtAt (b y) (fun i ↦ f i y) i)
+            ((hτ (q y)).gramSchmidtAt (b y) (fun i ↦ f i y) i)).re : ℂ)) s y₀ := by
+      have hd := (Complex.reCLM.contMDiff.contMDiffAt.comp_contMDiffWithinAt y₀
+        (contMDiffWithinAt_hermitianCoreAt_inner hτ hJ (ih i hi) (ih i hi))).inv₀
+        (Tames.re_hermitianCoreAt_inner_gramSchmidtAt_self_pos _ _ hli i).ne'
+      refine (hd.smul (contMDiffWithinAt_hermitianCoreAt_inner hτ hJ (ih i hi) (hf j))).congr
+        (fun y _ ↦ ?_) ?_ <;>
+      simp only [Pi.smul_apply', Function.comp_apply, Complex.reCLM_apply, Complex.real_smul,
+        Complex.ofReal_inv, div_eq_inv_mul]
+    refine ((hf j).sub_sectionAlong (ContMDiffWithinAt.sum_sectionAlong (Iio j) _ hb
+      fun i hi ↦ SmoothAlmostComplexStructure.contMDiffWithinAt_complexModule_smul
+        (hc i (mem_Iio.1 hi)) hJ (ih i (mem_Iio.1 hi)))).congr (fun y _ ↦ ?_) ?_ <;>
+    rw [Tames.gramSchmidtAt_eq_sub_sum]
+
+/-- **Regularity of the normalized Gram–Schmidt process for a family of tame structures.** Under
+the hypotheses of `TauCeti.SmoothTwoForm.contMDiffWithinAt_gramSchmidtAt`, each normalized output
+`Tames.gramSchmidtNormedAt` of the fields, for `J (q y)` at `b y`, is `C^n` within `s` at
+`y₀`. -/
+theorem contMDiffWithinAt_gramSchmidtNormedAt (hτ : ∀ p, ω.Tames (J p))
+    {f : ι → ∀ y : N, TangentSpace I (b y)}
+    (hJ : ContMDiffWithinAt I' (I.prod 𝓘(ℝ, E →L[ℝ] E)) n
+      (fun y ↦ TotalSpace.mk' (E →L[ℝ] E) (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x)
+        (b y) ((J (q y)).toEndomorphism (b y))) s y₀)
+    (hf : ∀ i, ContMDiffWithinAt I' I.tangent n (fun y ↦ TotalSpace.mk' E (b y) (f i y)) s y₀)
+    (hli : letI := ((J (q y₀)).almostComplexStructureAt (b y₀)).complexModule
+      LinearIndependent ℂ (fun i ↦ f i y₀)) (j : ι) :
+    ContMDiffWithinAt I' I.tangent n
+      (fun y ↦ TotalSpace.mk' E (b y) ((hτ (q y)).gramSchmidtNormedAt (b y) (fun i ↦ f i y) j))
+      s y₀ := by
+  have hg := contMDiffWithinAt_gramSchmidtAt hτ hJ hf hli j
+  have hpos := Tames.re_hermitianCoreAt_inner_gramSchmidtAt_self_pos (hτ (q y₀)) (b y₀) hli j
+  have hre := Complex.reCLM.contMDiff.contMDiffAt.comp_contMDiffWithinAt y₀
+    (contMDiffWithinAt_hermitianCoreAt_inner hτ hJ hg hg)
+  have hsqrt := ((Real.contDiffAt_sqrt hpos.ne').contMDiffAt.comp_contMDiffWithinAt y₀ hre).inv₀
+    (Real.sqrt_pos.2 hpos).ne'
+  refine (hsqrt.smul_totalSpace hg).congr (fun y _ ↦ ?_) ?_ <;>
+  rw [Tames.gramSchmidtNormedAt_eq_smul] <;> simp only [Function.comp_apply, Complex.reCLM_apply]
+
+variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [Fintype ι]
+
+/-- **Regularity of the unitary normalization for a family of tame structures.** Let `J p` be
+smooth almost complex structures, depending on a parameter `p`, each tamed by `ω`, and let
+`Φ₀ y : F → E` be real-linear maps, read as maps into the tangent spaces at `b y`. If the fields
+`y ↦ Φ₀ y v` and the endomorphisms `J (q y)` at `b y` are `C^n` within `s` at `y₀`, and at `y₀`
+the map `Φ₀ y₀` is injective with `Φ₀ y₀ (i • v) = J (q y₀) (b y₀) (Φ₀ y₀ v)`, then for each `v`
+the field `y ↦ Φ y v` is `C^n` within `s` at `y₀`, where `Φ y` is the unitary normalization
+`Tames.unitaryNormalizationAt` of `Φ₀ y` for `J (q y)` at `b y`. -/
+theorem contMDiffWithinAt_unitaryNormalizationAt (hτ : ∀ p, ω.Tames (J p))
+    (e : OrthonormalBasis ι ℂ F) {Φ₀ : N → F →L[ℝ] E}
+    (hJ : ContMDiffWithinAt I' (I.prod 𝓘(ℝ, E →L[ℝ] E)) n
+      (fun y ↦ TotalSpace.mk' (E →L[ℝ] E) (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x)
+        (b y) ((J (q y)).toEndomorphism (b y))) s y₀)
+    (hΦ : ∀ v, ContMDiffWithinAt I' I.tangent n
+      (fun y ↦ TotalSpace.mk' E (E := TangentSpace I) (b y) (Φ₀ y v)) s y₀)
+    (hinj : Function.Injective (Φ₀ y₀))
+    (hΦ₀ : ∀ v, Φ₀ y₀ (Complex.I • v) = J (q y₀) (b y₀) (Φ₀ y₀ v)) (v : F) :
+    ContMDiffWithinAt I' I.tangent n
+      (fun y ↦ TotalSpace.mk' E (E := TangentSpace I) (b y)
+        ((hτ (q y)).unitaryNormalizationAt e (b y) (Φ₀ y) v))
+      s y₀ := by
+  have hli := SmoothAlmostComplexStructure.linearIndependent_comp_of_map_I_smul
+    e.orthonormal.linearIndependent hinj hΦ₀
+  have hb : ContMDiffWithinAt I' I n b s y₀ :=
+    (contMDiff_proj (TangentSpace I)).contMDiffAt.comp_contMDiffWithinAt y₀ (hΦ v)
+  refine (ContMDiffWithinAt.sum_sectionAlong univ _ hb fun k _ ↦
+    SmoothAlmostComplexStructure.contMDiffWithinAt_complexModule_smul
+      (contMDiffWithinAt_const (c := inner ℂ (e k) v)) hJ
+      (contMDiffWithinAt_gramSchmidtNormedAt hτ hJ (f := fun i y ↦ Φ₀ y (e i))
+        (fun i ↦ hΦ (e i)) hli k)).congr (fun y _ ↦ ?_) ?_ <;>
+  rw [Tames.unitaryNormalizationAt_apply]
+
+/-- **Regularity of the unitary normalization for a family of tame structures, on a set.** If
+the fields `y ↦ Φ₀ y v` and the endomorphisms `J (q y)` at `b y` are `C^n` on `s`, and on `s`
+each `Φ₀ y` is injective with `Φ₀ y (i • v) = J (q y) (b y) (Φ₀ y v)`, then for each `v` the
+field `y ↦ Φ y v` of the unitary normalizations `Tames.unitaryNormalizationAt` is `C^n` on
+`s`. -/
+theorem contMDiffOn_unitaryNormalizationAt (hτ : ∀ p, ω.Tames (J p))
+    (e : OrthonormalBasis ι ℂ F) {Φ₀ : N → F →L[ℝ] E}
+    (hJ : ContMDiffOn I' (I.prod 𝓘(ℝ, E →L[ℝ] E)) n
+      (fun y ↦ TotalSpace.mk' (E →L[ℝ] E) (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x)
+        (b y) ((J (q y)).toEndomorphism (b y))) s)
+    (hΦ : ∀ v, ContMDiffOn I' I.tangent n
+      (fun y ↦ TotalSpace.mk' E (E := TangentSpace I) (b y) (Φ₀ y v)) s)
+    (hinj : ∀ y ∈ s, Function.Injective (Φ₀ y))
+    (hΦ₀ : ∀ y ∈ s, ∀ v, Φ₀ y (Complex.I • v) = J (q y) (b y) (Φ₀ y v)) (v : F) :
+    ContMDiffOn I' I.tangent n
+      (fun y ↦ TotalSpace.mk' E (E := TangentSpace I) (b y)
+        ((hτ (q y)).unitaryNormalizationAt e (b y) (Φ₀ y) v)) s :=
+  fun y hy ↦ contMDiffWithinAt_unitaryNormalizationAt hτ e (hJ y hy) (fun w ↦ hΦ w y hy)
+    (hinj y hy) (hΦ₀ y hy) v
+
+end TauCeti.SmoothTwoForm
 
 end
