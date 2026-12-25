@@ -155,6 +155,17 @@ theorem exists_parent_eq_some {i : T.ι} (h : i ≠ T.root) : ∃ j, T.parent i 
 theorem parent_ne_some_self (i : T.ι) : T.parent i ≠ some i :=
   fun h ↦ T.wellFounded_parent.irrefl.irrefl i h
 
+/-- A level differs from its parent. -/
+theorem ne_of_parent_eq_some {i j : T.ι} (h : T.parent i = some j) : j ≠ i := by
+  rintro rfl
+  exact T.parent_ne_some_self _ h
+
+/-- The parent of a level is not a level without children. -/
+theorem ne_of_forall_parent_ne_some {T : BubbleLevelTree w₀} {l : T.ι}
+    (hleaf : ∀ r, T.parent r ≠ some l) {i j : T.ι} (h : T.parent i = some j) : j ≠ l := by
+  rintro rfl
+  exact hleaf i h
+
 /-- A level with two distinct children has at least two children. -/
 theorem two_le_natCard_of_parent_eq_some {i₁ i₂ j : T.ι} (hne : i₁ ≠ i₂)
     (h₁ : T.parent i₁ = some j) (h₂ : T.parent i₂ = some j) :
