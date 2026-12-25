@@ -5,7 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.Sheaves.Equivariant
+public import SymplecticGeometry.Topology.Sheaves.Equivariant.Basic
+public import SymplecticGeometry.Topology.Sheaves.Stalks
 
 /-!
 # The action on the stalk at a fixed point of an equivariant sheaf

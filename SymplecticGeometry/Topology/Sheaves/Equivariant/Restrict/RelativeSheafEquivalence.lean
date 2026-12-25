@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.Sheaves.Equivariant
+public import SymplecticGeometry.Topology.Sheaves.Equivariant.Basic
 public import TauCeti.Topology.Sheaves.Over
 
 /-!

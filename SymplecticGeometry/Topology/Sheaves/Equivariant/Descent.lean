@@ -8,7 +8,7 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 public import Mathlib.Algebra.Category.ModuleCat.Limits
-public import SymplecticGeometry.Topology.Sheaves.Equivariant
+public import SymplecticGeometry.Topology.Sheaves.Equivariant.Pullback
 import SymplecticGeometry.CategoryTheory.Sites.Sheaf
 
 /-!

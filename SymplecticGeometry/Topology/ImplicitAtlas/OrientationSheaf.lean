@@ -616,19 +616,21 @@ theorem mem_invariantSubmodule_regZeroSetOrientationEquivariantStructure_iff (I 
     φ ∈ (𝒜.regZeroSetOrientationEquivariantStructure k I).invariantSubmodule
         (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) U ↔
       ∀ g : (α : I) → Γ α,
-        ((((𝒜.regLocusOrientationSheafEquivariantStructure k I).restrict (𝒜.regZeroSet I)
-            (𝒜.mapsTo_regLocusAct_regZeroSet I)).iso g).hom.app
-              (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj U))).hom ∘ₗ
-          ((𝒜.regZeroSetOrientationSheaf k I).obj.map
-            (eqToHom (congrArg op (map_actionHom_obj_map_obj _
-              (𝒜.regZeroSetFootprint_restrictAction I) g U).symm))).hom ∘ₗ φ.hom ∘ₗ
+        ((𝒜.regLocusOrientationSheafEquivariantStructure k I).restrict (𝒜.regZeroSet I)
+            (𝒜.mapsTo_regLocusAct_regZeroSet I)).translate (ofHom (𝒜.regZeroSetFootprint I))
+            (𝒜.regZeroSetFootprint_restrictAction I) g U ∘ₗ φ.hom ∘ₗ
           (Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k g⁻¹ = φ.hom := by
   refine ((𝒜.regZeroSetOrientationEquivariantStructure k I).mem_invariantSubmodule_iff
     (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) U φ).trans ?_
   refine forall_congr' fun g ↦ ?_
+  refine (Eq.congr_left ((𝒜.regZeroSetOrientationEquivariantStructure k I).translate_apply
+    (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) g U φ)).trans ?_
   rw [regZeroSetOrientationEquivariantStructure_def]
-  exact ModuleCat.hom_ext_iff.trans
-    (Eq.congr_left (EquivariantStructure.twist_iso_hom_app_apply _ _ g _ _))
+  refine ModuleCat.hom_ext_iff.trans (Eq.congr_left
+    ((EquivariantStructure.twist_iso_hom_app_apply _ _ g _ _).trans ?_))
+  rw [EquivariantStructure.translate_def, ModuleCat.hom_comp, LinearMap.comp_assoc]
+  -- the restriction maps of `sheafCompose _ (ihom L)` are those of `ihom L`, by definition
+  exact congrArg (_ ∘ₗ · ∘ₗ _) (ModuleCat.ihom_map_hom _ φ)
 
 /-- **The slice comparison of orientation sheaves over the regular zeros**, for `I ⊆ J`. Write
 `W_IJ = regZeroSetSlice h ⊆ Z_J`, `w : W_IJ → Z_J` for the inclusion,

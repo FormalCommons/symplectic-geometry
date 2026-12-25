@@ -16,7 +16,7 @@ Let `π : G →* G'` be a surjective hom of groups acting on spaces `Y` and `Y'`
 `ρ : G →* (Y ≃ₜ Y)` and `ρ' : G' →* (Y' ≃ₜ Y')`, and let `p : Y ⟶ Y'` be a map with
 `p ∘ ρ g = ρ' (π g) ∘ p`. A `G'`-equivariant sheaf of modules `F'` on `Y'` restricts to a
 `G`-equivariant sheaf for the action `ρ' ∘ π` (`EquivariantStructure.comap`, in
-`SymplecticGeometry.Topology.Sheaves.Equivariant`), so its pullback
+`SymplecticGeometry.Topology.Sheaves.Equivariant.Basic`), so its pullback
 `p^* F'` is `G`-equivariant (`EquivariantStructure.pullback`). For a map `q : Y' ⟶ X` with
 `q ∘ ρ' g' = q`, the unit `F' ⟶ p_* p^* F'` maps the `G'`-invariant sections of `q_* F'` to
 `G`-invariant sections of `(q ∘ p)_* p^* F'`
