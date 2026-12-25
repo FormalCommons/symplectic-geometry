@@ -29,6 +29,9 @@ cylinder linearization with its term of finite rank taken off.
   period one in `t`.
 * `Floer.ThickenedTrajectory.CylinderFrame.tendsto_toEquiv_symm_cylinderVariation`: they tend
   to `0` as `|s| → ∞`.
+* `Floer.ThickenedTrajectory.CylinderFrame.contDiff_exp_smul_inverse_cylinderVariation` and
+  `Floer.ThickenedTrajectory.CylinderFrame.exp_smul_inverse_cylinderVariation_add_one`: for a
+  smooth `κ`, the coordinates multiplied by `e^{κ(s)}` are smooth and have period one in `t`.
 * `Floer.ThickenedTrajectory.CylinderFrame.frameCoeff_jet_toEquiv_symm_cylinderVariation`: on
   the jet of the coordinates, the coefficient field `CylinderFrame.frameCoeff Φ` is the reading
   in the frame of `x.cylinderLinearization w v i z` minus that of `x.cylinderFiniteTerm w i z`.
@@ -127,6 +130,28 @@ theorem frameCoeff_jet_toEquiv_symm_cylinderVariation
   rw [hζ, Φ.apply_toEquiv_symm_apply z (v.cylinderVariation i z),
     ContinuousLinearEquiv.apply_symm_apply]
   exact (add_sub_cancel_right (G := E) _ _).symm
+
+/-- The coordinates of a variation in a frame, written with `(Φ z).inverse`, are those written
+with the inverse of `Φ.toEquiv z`. -/
+theorem inverse_cylinderVariation_eq_toEquiv_symm :
+    (fun z ↦ (Φ z).inverse (v.cylinderVariation i z)) =
+      fun z ↦ (Φ.toEquiv z).symm (v.cylinderVariation i z) :=
+  funext fun z ↦ Φ.inverse_apply z _
+
+/-- For a smooth weight `κ`, the weighted reading `z ↦ e^{κ(s)} (Φ z)⁻¹ (v.cylinderVariation i z)`
+of a variation on the cylinder is smooth. -/
+theorem contDiff_exp_smul_inverse_cylinderVariation {κ : ℝ → ℝ} (hκ : ContDiff ℝ (⊤ : ℕ∞) κ) :
+    ContDiff ℝ (⊤ : ℕ∞) fun z ↦ Real.exp (κ z.1) • (Φ z).inverse (v.cylinderVariation i z) :=
+  (Real.contDiff_exp.comp (hκ.comp contDiff_fst)).smul
+    (Φ.inverse_cylinderVariation_eq_toEquiv_symm v ▸ Φ.contDiff_toEquiv_symm_cylinderVariation v)
+
+/-- The weighted reading of a variation on the cylinder has period one in `t`. -/
+theorem exp_smul_inverse_cylinderVariation_add_one (κ : ℝ → ℝ) (s t : ℝ) :
+    Real.exp (κ s) • (Φ (s, t + 1)).inverse (v.cylinderVariation i (s, t + 1)) =
+      Real.exp (κ s) • (Φ (s, t)).inverse (v.cylinderVariation i (s, t)) := by
+  rw [Φ.inverse_apply (s, t + 1) (v.cylinderVariation i (s, t + 1)),
+    Φ.inverse_apply (s, t) (v.cylinderVariation i (s, t)),
+    Φ.toEquiv_symm_cylinderVariation_add_one]
 
 end CylinderFrame
 

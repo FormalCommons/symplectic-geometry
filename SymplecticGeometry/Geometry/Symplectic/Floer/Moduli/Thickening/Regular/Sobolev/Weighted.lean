@@ -65,12 +65,13 @@ two pieces on each cylinder and on each sphere.
 * `ThickenedTrajectory.Variation.weightedCylinderVariation`: for an admissible weight, the
   element of `W1p F p` that `Variation.cylinderVariation_mem_W1p` gives, the class of the jet of
   `z ↦ e^{κ(s)} (Φ i z)⁻¹ (v.cylinderVariation i z)` (`Variation.coeFn_weightedCylinderVariation`).
+* `ThickenedTrajectory.SobolevProduct F 𝒜 p`: the product of `W1p F p` over the cylinders, of
+  `SobolevSection (𝒜 a) volume p 1` over the spheres `a`, of the directions of the flow lines and
+  of the directions of the obstruction spaces.
 * `ThickenedTrajectory.sobolevEvalL` and `ThickenedTrajectory.sobolevNodeDiffL`: the value, read in
-  `E`, at a point of the normalization of the domain, of an element of the product of `W1p F p`
-  over the cylinders, of `SobolevSection (𝒜 a) volume p 1` over the spheres `a`, of the
-  directions of the flow lines and of the directions of the obstruction spaces; and the
-  differences of these values at the two points of each node that is not between two consecutive
-  cylinders.
+  `E`, at a point of the normalization of the domain, of an element of `SobolevProduct F 𝒜 p`; and
+  the differences of these values at the two points of each node that is not between two
+  consecutive cylinders.
 * `ThickenedTrajectory.sobolevDomain Φ 𝒜 κ p`: the subspace of that product of the elements whose
   directions of the flow lines lie in `flowLineDirections` and whose node differences vanish
   (`mem_sobolevDomain_iff`). It follows the stable-map version `StableMap.sobolevDomain`, with a
@@ -595,9 +596,8 @@ theorem Variation.cylinderVariation_mem_W1p {Φ : ∀ i, x.CylinderFrame i F} {�
         stripMeasure,
       hj.toLp _ ∈ CylinderSobolev.W1p F p := by
   set ζ : ℝ × ℝ → F := fun z ↦ (Φ i z).inverse (v.cylinderVariation i z)
-  have hζeq : ζ = fun z ↦ ((Φ i).toEquiv z).symm (v.cylinderVariation i z) := by
-    funext z
-    exact (Φ i).inverse_apply z _
+  have hζeq : ζ = fun z ↦ ((Φ i).toEquiv z).symm (v.cylinderVariation i z) :=
+    (Φ i).inverse_cylinderVariation_eq_toEquiv_symm v
   have hζ : ContDiff ℝ (⊤ : ℕ∞) ζ := hζeq ▸ (Φ i).contDiff_toEquiv_symm_cylinderVariation v
   have hper : ∀ s t, ζ (s, t + 1) = ζ (s, t) :=
     hζeq ▸ (Φ i).toEquiv_symm_cylinderVariation_add_one v
@@ -642,40 +642,13 @@ theorem Variation.cylinderVariation_mem_W1p {Φ : ∀ i, x.CylinderFrame i F} {�
   obtain ⟨c, hc⟩ := exists_le_mul_abs_add_of_deriv_le (h.contDiff.differentiable (by simp))
     h.pos.le (fun s hs ↦ ((hR₀ s).1 hs).ge) (fun s hs ↦ ((hR₀ s).2 hs).le)
   obtain ⟨L, hL⟩ := h.exists_norm_deriv_le
-  have hd : ContDiff ℝ 2 fun z : ℝ × ℝ ↦ Real.exp (κ z.1) • ζ z :=
-    ((Real.contDiff_exp.comp (h.contDiff.comp contDiff_fst)).smul hζ).of_le (by norm_cast)
   have hj := StripSobolev.memLp_jet_exp_smul_of_eLpNorm_le
     (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne' hp (hζ.of_le (by norm_cast))
     (h.contDiff.of_le (by norm_cast))
     (fun s ↦ (Real.norm_eq_abs _).symm.le.trans (hL s)) hδμ hc hC₀ hC₁
-  exact ⟨hj, CylinderSobolev.toLp_jet_mem_W1p hp hd
-    (fun s t ↦ by simp only [hper]) hj⟩
-
-namespace CylinderFrame
-
-variable {i : Fin (x.domain.length + 1)} (Φ : x.CylinderFrame i F)
-
-/-- For a smooth weight `κ`, the weighted reading `z ↦ e^{κ(s)} (Φ z)⁻¹ (v.cylinderVariation i z)`
-of a variation on the cylinder is smooth. -/
-theorem contDiff_exp_smul_inverse_cylinderVariation {κ : ℝ → ℝ} (hκ : ContDiff ℝ (⊤ : ℕ∞) κ)
-    (v : x.Variation) :
-    ContDiff ℝ (⊤ : ℕ∞) fun z ↦ Real.exp (κ z.1) • (Φ z).inverse (v.cylinderVariation i z) := by
-  have he : (fun z ↦ Real.exp (κ z.1) • (Φ z).inverse (v.cylinderVariation i z)) =
-      fun z ↦ Real.exp (κ z.1) • (Φ.toEquiv z).symm (v.cylinderVariation i z) :=
-    funext fun z ↦ congrArg _ (Φ.inverse_apply z _)
-  rw [he]
-  exact (Real.contDiff_exp.comp (hκ.comp contDiff_fst)).smul
-    (Φ.contDiff_toEquiv_symm_cylinderVariation v)
-
-/-- The weighted reading of a variation on the cylinder has period one in `t`. -/
-theorem exp_smul_inverse_cylinderVariation_add_one (κ : ℝ → ℝ) (v : x.Variation) (s t : ℝ) :
-    Real.exp (κ s) • (Φ (s, t + 1)).inverse (v.cylinderVariation i (s, t + 1)) =
-      Real.exp (κ s) • (Φ (s, t)).inverse (v.cylinderVariation i (s, t)) := by
-  rw [Φ.inverse_apply (s, t + 1) (v.cylinderVariation i (s, t + 1)),
-    Φ.inverse_apply (s, t) (v.cylinderVariation i (s, t)),
-    Φ.toEquiv_symm_cylinderVariation_add_one]
-
-end CylinderFrame
+  exact ⟨hj, CylinderSobolev.toLp_jet_mem_W1p hp
+    (((Φ i).contDiff_exp_smul_inverse_cylinderVariation v h.contDiff).of_le (by norm_cast))
+    ((Φ i).exp_smul_inverse_cylinderVariation_add_one v κ) hj⟩
 
 open StripSobolev (jet stripMeasure)
 
@@ -722,8 +695,8 @@ theorem Variation.coe_continuousValue_weightedCylinderVariation [CompleteSpace F
     ⇑(CylinderSobolev.continuousValue p (v.weightedCylinderVariation w h hp i hv)) =
       fun z ↦ Real.exp (κ z.1) • (Φ i z).inverse (v.cylinderVariation i z) :=
   CylinderSobolev.coe_continuousValue_eq_of_ae_eq_jet hp2 hp
-    ((Φ i).contDiff_exp_smul_inverse_cylinderVariation h.contDiff v).continuous
-    ((Φ i).exp_smul_inverse_cylinderVariation_add_one κ v) _
+    ((Φ i).contDiff_exp_smul_inverse_cylinderVariation v h.contDiff).continuous
+    ((Φ i).exp_smul_inverse_cylinderVariation_add_one v κ) _
     (v.coeFn_weightedCylinderVariation w h hp i hv)
 
 /-- **The cylinder component of the weighted realization on a variation.** For an admissible
@@ -749,9 +722,7 @@ theorem Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL [FiniteDimensi
       ((fun z ↦ v.mapVariation z, deriv v.χ 0), deriv v.e 0),
     v.coeFn_weightedCylinderVariation w h hp i hv] with z h₁ h₂ h₃ h₄
   rw [h₁, Pi.add_apply, h₂, h₃, h₄]
-  have he : (fun z ↦ (Φ i z).inverse (v.cylinderVariation i z)) =
-      fun z ↦ ((Φ i).toEquiv z).symm (v.cylinderVariation i z) :=
-    funext fun z ↦ (Φ i).inverse_apply z _
+  have he := (Φ i).inverse_cylinderVariation_eq_toEquiv_symm v
   -- The jet of `e^{κ} η` is `e^{κ}` times the jet of `η`, plus `κ' e^{κ} η` in the `∂ₛ` slot.
   have hjet := StripSobolev.jet_smul_fst (β := fun s ↦ Real.exp (κ s))
     (ξ := fun z ↦ (Φ i z).inverse (v.cylinderVariation i z))
@@ -826,6 +797,20 @@ variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimension
         (f a)).Fiber)
   (κ : ℝ → ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] [Fact (2 < p)]
 
+variable (F) in
+omit [Fact (2 < p)] in
+/-- **The product of the weighted spaces** of a thickened trajectory `x`, of which
+`sobolevDomain Φ 𝒜 κ p` is a subspace: the elements `(ζ, ξ, c, ė)` made of an element `ζ i` of
+`W1p F p` for each cylinder `i`, which stands for the section `Φ i (e^{-κ} ζ i)` of the weighted
+space, a Sobolev section `ξ a` in `SobolevSection (𝒜 a) volume p 1` for each sphere `a`, directions
+`c : Fin (x.domain.length + 1) → Fin n → ℝ` of the starting points of the flow lines, and
+directions `ė α` in the obstruction space of each datum `α`. As a product of normed spaces, it is
+one too. -/
+abbrev SobolevProduct :=
+  (∀ _ : Fin (x.domain.length + 1), CylinderSobolev.W1p F p) ×
+    (∀ a, SobolevSection (𝒜 a) volume p 1) ×
+    (Fin (x.domain.length + 1) → Fin n → ℝ) × (∀ α : A, α.val.2.E)
+
 /-- The value at a point `z` of the normalization of the domain, read in the model space `E` of
 `M`, of an element `(ζ, ξ, c, ė)` of the product of the weighted spaces: on a cylinder `i`, the
 weighted value `Φ i z₀ (e^{-κ(s₀)} ζ_i(z₀))` at the cylinder coordinates `z₀ = (s₀, t₀)` of
@@ -833,10 +818,7 @@ weighted value `Φ i z₀ (e^{-κ(s₀)} ζ_i(z₀))` at the cylinder coordinate
 the continuous representative of `ξ a`, which exists since `2 < p`, as the stable-map evaluation
 `StableMap.sobolevEvalL` with the structure `J_a` on the sphere `a`. The coordinates carry meaning
 only where `z.2` is neither `0` nor `∞`. -/
-def sobolevEvalL (z : Σ _ : x.domain.V, OnePoint ℂ) :
-    ((∀ _ : Fin (x.domain.length + 1), CylinderSobolev.W1p F p) ×
-      (∀ a, SobolevSection (𝒜 a) volume p 1) ×
-      (Fin (x.domain.length + 1) → Fin n → ℝ) × (∀ α : A, α.val.2.E)) →L[ℝ] E :=
+def sobolevEvalL (z : Σ _ : x.domain.V, OnePoint ℂ) : SobolevProduct F 𝒜 p →L[ℝ] E :=
   if hz : z.1 ∈ range x.domain.cylinders then
     ((Φ (x.domain.attachedIndex z.1)).weightedEvalL κ p
       ((OnePoint.cylinderCoord z.2).1,
@@ -862,10 +844,7 @@ theorem sobolevEvalL_of_mem_range {z : Σ _ : x.domain.V, OnePoint ℂ}
 `Φ i z₀ (e^{-κ(s₀)} ζ_i(z₀))` of its section `ζ_i = u.1 i` on the cylinder `i` of the point,
 at the cylinder coordinates `z₀ = (s₀, t₀)` of `z.2`, with `t₀ ∈ [0, 1)`. -/
 theorem sobolevEvalL_apply_of_mem_range {z : Σ _ : x.domain.V, OnePoint ℂ}
-    (hz : z.1 ∈ range x.domain.cylinders)
-    (u : (∀ _ : Fin (x.domain.length + 1), CylinderSobolev.W1p F p) ×
-      (∀ a, SobolevSection (𝒜 a) volume p 1) ×
-      (Fin (x.domain.length + 1) → Fin n → ℝ) × (∀ α : A, α.val.2.E)) :
+    (hz : z.1 ∈ range x.domain.cylinders) (u : SobolevProduct F 𝒜 p) :
     sobolevEvalL Φ 𝒜 κ p z u =
       Φ (x.domain.attachedIndex z.1)
         ((OnePoint.cylinderCoord z.2).1,
@@ -880,10 +859,7 @@ theorem sobolevEvalL_apply_of_mem_range {z : Σ _ : x.domain.V, OnePoint ℂ}
 /-- On a sphere, the value at a point is the value of the continuous representative of the
 section on that sphere, read in `E`. -/
 theorem sobolevEvalL_of_notMem_range {z : Σ _ : x.domain.V, OnePoint ℂ}
-    (hz : z.1 ∉ range x.domain.cylinders)
-    (u : (∀ _ : Fin (x.domain.length + 1), CylinderSobolev.W1p F p) ×
-      (∀ a, SobolevSection (𝒜 a) volume p 1) ×
-      (Fin (x.domain.length + 1) → Fin n → ℝ) × (∀ α : A, α.val.2.E)) :
+    (hz : z.1 ∉ range x.domain.cylinders) (u : SobolevProduct F 𝒜 p) :
     sobolevEvalL Φ 𝒜 κ p z u =
       (σ.J ((x.flowLine (x.domain.attachedIndex z.1)).curve
         (OnePoint.cylinderCoord (x.domain.attachmentPoint z.1)).1)).pullbackFiberEquivModel
@@ -897,19 +873,14 @@ punctured domain, that is, each node that is not between two consecutive cylinde
 flag `f`, the value at `flagPoint (f, false)` minus the value at `flagPoint (f, true)`, both read
 in `E` (`ThickenedTrajectory.sobolevEvalL`). -/
 def sobolevNodeDiffL :
-    ((∀ _ : Fin (x.domain.length + 1), CylinderSobolev.W1p F p) ×
-      (∀ a, SobolevSection (𝒜 a) volume p 1) ×
-      (Fin (x.domain.length + 1) → Fin n → ℝ) × (∀ α : A, α.val.2.E)) →L[ℝ]
+    SobolevProduct F 𝒜 p →L[ℝ]
       ({f : x.domain.Flag // Quotient.mk (gluedRelSetoid x.domain.data)
         (flagPoint x.domain.data (f, false)) ∈ x.domain.punctured} → E) :=
   ContinuousLinearMap.pi fun f ↦ sobolevEvalL Φ 𝒜 κ p (flagPoint x.domain.data (f.val, false)) -
     sobolevEvalL Φ 𝒜 κ p (flagPoint x.domain.data (f.val, true))
 
 @[simp]
-theorem sobolevNodeDiffL_apply
-    (u : (∀ _ : Fin (x.domain.length + 1), CylinderSobolev.W1p F p) ×
-      (∀ a, SobolevSection (𝒜 a) volume p 1) ×
-      (Fin (x.domain.length + 1) → Fin n → ℝ) × (∀ α : A, α.val.2.E))
+theorem sobolevNodeDiffL_apply (u : SobolevProduct F 𝒜 p)
     (f : {f : x.domain.Flag // Quotient.mk (gluedRelSetoid x.domain.data)
         (flagPoint x.domain.data (f, false)) ∈ x.domain.punctured}) :
     sobolevNodeDiffL Φ 𝒜 κ p u f =
@@ -927,10 +898,7 @@ sections take equal values, in `E`, at the two points of each node outside the n
 consecutive cylinders. On a cylinder `i` the value at the point `z₀` is
 `Φ i z₀ (e^{-κ(z₀.1)} ζ_i(z₀))`, the value of the section `Φ i η` with `ζ_i = e^{κ} η`
 (`ThickenedTrajectory.sobolevEvalL`). It is closed (`isClosed_sobolevDomain`). -/
-def sobolevDomain :
-    Submodule ℝ ((∀ _ : Fin (x.domain.length + 1), CylinderSobolev.W1p F p) ×
-      (∀ a, SobolevSection (𝒜 a) volume p 1) ×
-      (Fin (x.domain.length + 1) → Fin n → ℝ) × (∀ α : A, α.val.2.E)) :=
+def sobolevDomain : Submodule ℝ (SobolevProduct F 𝒜 p) :=
   (sobolevNodeDiffL Φ 𝒜 κ p).ker ⊓ x.flowLineDirections.comap
     ((LinearMap.fst ℝ _ _).comp ((LinearMap.snd ℝ _ _).comp (LinearMap.snd ℝ _ _)))
 
@@ -943,10 +911,7 @@ variable {Φ 𝒜 κ p} in
 /-- An element is in the domain exactly when its sections take equal values at the two points of
 each node in the punctured domain, and its directions of the flow lines lie in
 `x.flowLineDirections`. -/
-theorem mem_sobolevDomain_iff
-    {u : (∀ _ : Fin (x.domain.length + 1), CylinderSobolev.W1p F p) ×
-      (∀ a, SobolevSection (𝒜 a) volume p 1) ×
-      (Fin (x.domain.length + 1) → Fin n → ℝ) × (∀ α : A, α.val.2.E)} :
+theorem mem_sobolevDomain_iff {u : SobolevProduct F 𝒜 p} :
     u ∈ sobolevDomain Φ 𝒜 κ p ↔
       (∀ f : x.domain.Flag, Quotient.mk (gluedRelSetoid x.domain.data)
           (flagPoint x.domain.data (f, false)) ∈ x.domain.punctured →
@@ -961,10 +926,7 @@ theorem mem_sobolevDomain_iff
 /-- **The domain of the weighted realization is closed**, as the intersection of the kernel of
 the node differences with the preimage of a subspace of a finite-dimensional space. -/
 theorem isClosed_sobolevDomain :
-    IsClosed (sobolevDomain Φ 𝒜 κ p :
-      Set ((∀ _ : Fin (x.domain.length + 1), CylinderSobolev.W1p F p) ×
-        (∀ a, SobolevSection (𝒜 a) volume p 1) ×
-        (Fin (x.domain.length + 1) → Fin n → ℝ) × (∀ α : A, α.val.2.E))) := by
+    IsClosed (sobolevDomain Φ 𝒜 κ p : Set (SobolevProduct F 𝒜 p)) := by
   rw [sobolevDomain_def, Submodule.coe_inf]
   exact (sobolevNodeDiffL Φ 𝒜 κ p).isClosed_ker.inter
     ((Submodule.isClosed_of_finiteDimensional _).preimage
@@ -1090,9 +1052,7 @@ reads the values at the points of a splitting. On `sobolevDomain` this value doe
 the point chosen over `z`, since the values at the two points of each node of the punctured domain
 agree there. -/
 def sobolevPointEvalL :
-    ((∀ _ : Fin (x.domain.length + 1), CylinderSobolev.W1p F p) ×
-      (∀ a, SobolevSection (𝒜 a) volume p 1) ×
-      (Fin (x.domain.length + 1) → Fin n → ℝ) × (∀ α : A, α.val.2.E)) →L[ℝ]
+    SobolevProduct F 𝒜 p →L[ℝ]
       ((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E) :=
   ((ContinuousLinearMap.pi fun z : x.extraMarks ↦
       sobolevEvalL Φ 𝒜 κ p (z.val.val.out : Σ _ : x.domain.V, OnePoint ℂ)).prod
@@ -1104,10 +1064,7 @@ def sobolevPointEvalL :
 /-- The argument of the terms of finite rank: the values at the extra marks, the directions of
 the flow lines and the directions `ė`. -/
 @[simp]
-theorem sobolevPointEvalL_apply
-    (u : (∀ _ : Fin (x.domain.length + 1), CylinderSobolev.W1p F p) ×
-      (∀ a, SobolevSection (𝒜 a) volume p 1) ×
-      (Fin (x.domain.length + 1) → Fin n → ℝ) × (∀ α : A, α.val.2.E)) :
+theorem sobolevPointEvalL_apply (u : SobolevProduct F 𝒜 p) :
     sobolevPointEvalL Φ 𝒜 κ p u =
       ((fun z : x.extraMarks ↦
         sobolevEvalL Φ 𝒜 κ p (z.val.val.out : Σ _ : x.domain.V, OnePoint ℂ) u, u.2.2.1),
