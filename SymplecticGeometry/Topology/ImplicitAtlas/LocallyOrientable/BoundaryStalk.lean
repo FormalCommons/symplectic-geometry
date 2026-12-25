@@ -95,7 +95,7 @@ theorem regLocusStalkMap_eq_intCast_smul_of_mem_boundary
   rw [Int.cast_smul_eq_zsmul,
     orientationSheafStalkEndOfIsHomeomorph_halfSpaceOrSelf_eq_zsmul_iff k
       e.toContinuousMap (Homeomorph.isHomeomorph _) y
-      (Subtype.ext ((𝒜.coe_regLocusAct_apply I g x).trans hg)),
+      (𝒜.regLocusAct_apply_eq_self_iff.2 hg),
     ← Int.cast_smul_eq_zsmul k]
   have hdim : 𝒜.regLocusDim I - 1 = n := by rw [regLocusDim_def]; omega
   rw [hdim]
