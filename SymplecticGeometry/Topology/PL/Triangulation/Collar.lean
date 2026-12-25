@@ -298,14 +298,15 @@ theorem isPLMap_collarPushParam :
       (OrderedTriangulation.stdSimplex (Fin 2))).K) :=
     OrderedTriangulation.coord_prod_e_eq_marginals (OrderedTriangulation.stdSimplex (Fin 2))
       (OrderedTriangulation.stdSimplex (Fin 2)) y
-  simp only [ContinuousLinearMap.prod_apply, Prod.mk.injEq, OrderedTriangulation.coord_apply,
+  simp only [OrderedTriangulation.marginals_apply, Prod.mk.injEq, OrderedTriangulation.coord_apply,
     OrderedTriangulation.coe_stdSimplex_e_symm_apply] at h
   -- The parameters of the two factors, and the corner-rounding map, in coordinates.
   let L : (Fin 2 ×ₗ Fin 2 → ℝ) →L[ℝ] ℝ × ℝ :=
-    ((ContinuousLinearMap.proj 1).comp
-      (FunOnFinite.continuousLinearMap ℝ ℝ fun p : Fin 2 ×ₗ Fin 2 => (ofLex p).1)).prod
-      (((ContinuousLinearMap.proj 1).comp (FunOnFinite.continuousLinearMap ℝ ℝ
-        fun p : Fin 2 ×ₗ Fin 2 => (ofLex p).2)).smulRight (1 / 4 : ℝ))
+    ((ContinuousLinearMap.proj (1 : Fin 2)).comp (OrderedTriangulation.marginalFst
+      (OrderedTriangulation.stdSimplex (Fin 2)) (OrderedTriangulation.stdSimplex (Fin 2)))).prod
+      (((ContinuousLinearMap.proj (1 : Fin 2)).comp
+        (OrderedTriangulation.marginalSnd (OrderedTriangulation.stdSimplex (Fin 2))
+          (OrderedTriangulation.stdSimplex (Fin 2)))).smulRight (1 / 4 : ℝ))
   -- The affine map `r ↦ (1 - r, r)` onto the line of `Δ¹`.
   let B : ℝ →ᴬ[ℝ] (Fin 2 → ℝ) :=
     ContinuousAffineMap.lineMap (Pi.single 0 1) (Pi.single 1 1)

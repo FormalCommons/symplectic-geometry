@@ -72,12 +72,12 @@ second marginal, and level `1` is where it vanishes, an extreme subset (Tau Ceti
 `LinearMap.isExtreme_setOf_eq_of_le`), so
 `Geometry.SimplicialComplex.space_restrictConvexHull_of_isExtreme` applies.
 The first marginal sends the coordinate vector of `(x, y)` to that of `x`
-(`OrderedTriangulation.continuousLinearMap_ofLex_fst_coord_prod`), so it is injective on level
+(`OrderedTriangulation.marginalFst_coord`), so it is injective on level
 `1`, and it carries each simplex of the coordinate complex of the product onto one of the
 coordinate complex of the first factor. So a subdivision of the subcomplex on level `1` of a
 subdivision of the coordinate complex of the product is carried to a subdivision of the
 coordinate complex of the first factor
-(`OrderedTriangulation.isSubdivision_map_continuousLinearMap_ofLex_fst`).
+(`OrderedTriangulation.isSubdivision_map_marginalFst`).
 
 For ordered triangulations `s'` of `M'` and `t'` of `N'`, a pair `fun x => (f x, g x)` of
 piecewise-linear maps is piecewise linear into the product triangulation `s'.prod t'`
@@ -94,8 +94,8 @@ simplex (`OrderedTriangulation.prodComm_e_apply`, `OrderedTriangulation.prodAsso
 The content is that the identification of the realization of the staircase product with the
 product of the realizations is piecewise linear in the direction from the product of the
 realizations. In barycentric coordinates the other direction is the linear map that takes the
-two marginals, and it is injective on the coordinate image of the staircase product, which is
-the polyhedron of a finite geometric complex. So, as in the proof of
+two marginals (`OrderedTriangulation.marginals`), and it is injective on the coordinate image of
+the staircase product, which is the polyhedron of a finite geometric complex. So, as in the proof of
 `OrderedTriangulation.IsPLMap.symm`, Tau Ceti's
 `Geometry.SimplicialComplex.isPiecewiseAffineOn_image_of_leftInvOn` makes a left inverse of it
 piecewise affine on the image, which is the product of the coordinate images of the factors.
@@ -111,13 +111,19 @@ maps (`OrderedTriangulation.isPLMap_addCircle_sub`).
 * `OrderedTriangulation.prod`: the product of two ordered triangulations.
 * `OrderedTriangulation.prodComm`, `OrderedTriangulation.prodAssoc`: the symmetry and the
   associator of products, as piecewise-linear homeomorphisms.
+* `OrderedTriangulation.marginalFst`, `OrderedTriangulation.marginalSnd`,
+  `OrderedTriangulation.marginals`: the two marginals on the coordinate space of a product, and
+  their pair, as continuous linear maps.
 
 ## Main results
 
 * `OrderedTriangulation.isPLMap_fst`, `OrderedTriangulation.isPLMap_snd`: the projections of a
   product are piecewise linear.
 * `OrderedTriangulation.coord_prod_e_eq_marginals`: the coordinates of the two factors of a
-  point of a product are its image under the continuous linear map that takes the two marginals.
+  point of a product are the marginals of its coordinates.
+* `OrderedTriangulation.marginals_coord`, `OrderedTriangulation.marginalFst_coord`,
+  `OrderedTriangulation.marginalSnd_coord`: the marginals of the coordinate vector of `(x, y)` are
+  the coordinate vectors of `x` and of `y`.
 * `OrderedTriangulation.prod_e_symm_val_eq_of_marginals`: a point of the realization of a product
   whose marginals are the coordinates of `x` and `y` is the point of `(x, y)`.
 * `OrderedTriangulation.prod_stdSimplex_e_symm_val`,
@@ -127,6 +133,9 @@ maps (`OrderedTriangulation.isPLMap_addCircle_sub`).
 * `OrderedTriangulation.space_restrictConvexHull_range_prod_stdSimplex_coord_single_one`: level
   `1` of the product with `Δ¹` is the polyhedron of a subcomplex of every complex with the
   polyhedron of the coordinate complex.
+* `OrderedTriangulation.isSubdivision_map_marginalFst`: a subdivision of level `1` of a
+  subdivision of the coordinate complex of the product with `Δ¹` is carried by the first marginal
+  to a subdivision of the coordinate complex of the first factor.
 * `OrderedTriangulation.prod_e_symm_val_of_mapDomain`: barycentric coordinates of a product are
   natural in monotone maps of the vertices of the factors.
 * `OrderedTriangulation.IsPLMap.prodMk`: a pair of piecewise-linear maps is piecewise linear
@@ -225,20 +234,92 @@ theorem prod_e_symm_snd_val (p : M' × N') :
   conv_lhs => rw [← (s.prod t).e.apply_symm_apply p]
   exact symm_prod_e_snd_val s t _
 
-/-- The first marginal of the barycentric coordinates of a point `p` of `M' × N'` for `s.prod t`
-is the vector of barycentric coordinates of `p.1` for `s`. -/
-theorem continuousLinearMap_ofLex_fst_coord_prod (p : M' × N') :
-    FunOnFinite.continuousLinearMap ℝ ℝ (fun q : (s.prod t).ι => (ofLex q).1)
-      ((s.prod t).coord p) = s.coord p.1 := by
-  rw [coord_apply, coord_apply, FunOnFinite.continuousLinearMap_coe, prod_e_symm_fst_val]
+/-- The first marginal on the coordinate space of `s.prod t`: it sums a vector over the second
+factor, sending `c` to `fun i => ∑ j, c (toLex (i, j))`. -/
+def marginalFst : ((s.prod t).ι → ℝ) →L[ℝ] (s.ι → ℝ) :=
+  FunOnFinite.continuousLinearMap ℝ ℝ fun q : (s.prod t).ι => (ofLex q).1
+
+/-- The second marginal on the coordinate space of `s.prod t`: it sums a vector over the first
+factor, sending `c` to `fun j => ∑ i, c (toLex (i, j))`. -/
+def marginalSnd : ((s.prod t).ι → ℝ) →L[ℝ] (t.ι → ℝ) :=
+  FunOnFinite.continuousLinearMap ℝ ℝ fun q : (s.prod t).ι => (ofLex q).2
+
+/-- The two marginals on the coordinate space of `s.prod t`, as one continuous linear map. -/
+def marginals : ((s.prod t).ι → ℝ) →L[ℝ] (s.ι → ℝ) × (t.ι → ℝ) :=
+  (marginalFst s t).prod (marginalSnd s t)
+
+theorem marginalFst_def :
+    marginalFst s t = FunOnFinite.continuousLinearMap ℝ ℝ fun q : (s.prod t).ι => (ofLex q).1 :=
+  (rfl)
+
+theorem marginalSnd_def :
+    marginalSnd s t = FunOnFinite.continuousLinearMap ℝ ℝ fun q : (s.prod t).ι => (ofLex q).2 :=
+  (rfl)
+
+theorem marginals_def : marginals s t = (marginalFst s t).prod (marginalSnd s t) :=
+  (rfl)
+
+@[simp]
+theorem marginals_apply (c : (s.prod t).ι → ℝ) :
+    marginals s t c = (marginalFst s t c, marginalSnd s t c) :=
+  (rfl)
+
+/-- On a finitely supported vector, the first marginal pushes the weights forward along the
+first projection of the vertices. -/
+theorem marginalFst_coe (c : (s.prod t).ι →₀ ℝ) :
+    marginalFst s t ⇑c = ⇑(Finsupp.mapDomain (fun q => (ofLex q).1) c) := by
+  rw [marginalFst_def, FunOnFinite.continuousLinearMap_coe]
+
+/-- On a finitely supported vector, the second marginal pushes the weights forward along the
+second projection of the vertices. -/
+theorem marginalSnd_coe (c : (s.prod t).ι →₀ ℝ) :
+    marginalSnd s t ⇑c = ⇑(Finsupp.mapDomain (fun q => (ofLex q).2) c) := by
+  rw [marginalSnd_def, FunOnFinite.continuousLinearMap_coe]
+
+/-- The first marginal sends the vertex `Pi.single q 1` of the coordinate space of `s.prod t` to
+the vertex `Pi.single (ofLex q).1 1`. -/
+theorem marginalFst_single [DecidableEq (s.prod t).ι] [DecidableEq s.ι] (q : (s.prod t).ι) :
+    marginalFst s t (Pi.single q 1) = Pi.single (ofLex q).1 1 := by
+  rw [marginalFst_def, FunOnFinite.coe_continuousLinearMap, FunOnFinite.linearMap_piSingle]
+
+/-- The coordinates of the two factors of a point of the product, read in the triangulations of
+`M'` and `N'`, are the image of the coordinates of the point under the two marginals. -/
+theorem coord_prod_e_eq_marginals (y : Realization (s.prod t).K) :
+    (s.coord ((s.prod t).e y).1, t.coord ((s.prod t).e y).2) = marginals s t y.val := by
+  rw [coord_apply, coord_apply, symm_prod_e_fst_val, symm_prod_e_snd_val, marginals_apply,
+    marginalFst_coe, marginalSnd_coe]
+
+/-- The two marginals of the coordinate vector of a point `p` of `M' × N'` for `s.prod t` are the
+coordinate vectors of `p.1` for `s` and of `p.2` for `t`. -/
+theorem marginals_coord (p : M' × N') :
+    marginals s t ((s.prod t).coord p) = (s.coord p.1, t.coord p.2) := by
+  obtain ⟨y, rfl⟩ := (s.prod t).e.surjective p
+  rw [coord_e_apply, coord_prod_e_eq_marginals]
+
+/-- The first marginal of the coordinate vector of a point `p` of `M' × N'` for `s.prod t` is the
+coordinate vector of `p.1` for `s`. -/
+@[simp]
+theorem marginalFst_coord (p : M' × N') : marginalFst s t ((s.prod t).coord p) = s.coord p.1 :=
+  congrArg Prod.fst (marginals_coord s t p)
+
+/-- The second marginal of the coordinate vector of a point `p` of `M' × N'` for `s.prod t` is
+the coordinate vector of `p.2` for `t`. -/
+@[simp]
+theorem marginalSnd_coord (p : M' × N') : marginalSnd s t ((s.prod t).coord p) = t.coord p.2 :=
+  congrArg Prod.snd (marginals_coord s t p)
+
+/-- The two marginals are injective on the coordinate vectors of the points of `M' × N'`. -/
+theorem injOn_marginals_range_coord : InjOn (marginals s t) (range (s.prod t).coord) := by
+  rintro _ ⟨p, rfl⟩ _ ⟨p', rfl⟩ h
+  rw [marginals_coord, marginals_coord, Prod.mk.injEq, coord_inj, coord_inj] at h
+  rw [Prod.ext h.1 h.2]
 
 /-- The first marginal is injective on the coordinate vectors of the points `(x, y)` with a fixed
 second coordinate `y`. -/
-theorem injOn_continuousLinearMap_ofLex_fst_range_coord_prod (y : N') :
-    InjOn (FunOnFinite.continuousLinearMap ℝ ℝ fun q : (s.prod t).ι => (ofLex q).1)
-      (range fun x => (s.prod t).coord (x, y)) := by
+theorem injOn_marginalFst_range_coord (y : N') :
+    InjOn (marginalFst s t) (range fun x => (s.prod t).coord (x, y)) := by
   rintro _ ⟨x, rfl⟩ _ ⟨x', rfl⟩ h
-  simp only [continuousLinearMap_ofLex_fst_coord_prod] at h
+  simp only [marginalFst_coord] at h
   rw [s.coord_injective h]
 
 open scoped Classical in
@@ -246,10 +327,9 @@ open scoped Classical in
 simplex of the coordinate complex of `s`: it sends the vertex `Pi.single q 1` to
 `Pi.single (ofLex q).1 1`, and the first projection of a simplex of the ordered product is a
 simplex of `s.K`. -/
-theorem image_continuousLinearMap_ofLex_fst_mem_coordComplex_faces
+theorem image_marginalFst_mem_coordComplex_faces
     {ρ : Finset ((s.prod t).ι → ℝ)} (hρ : ρ ∈ (s.prod t).K.coordComplex.faces) :
-    ρ.image (FunOnFinite.continuousLinearMap ℝ ℝ fun q : (s.prod t).ι => (ofLex q).1) ∈
-      s.K.coordComplex.faces := by
+    ρ.image (marginalFst s t) ∈ s.K.coordComplex.faces := by
   classical
   obtain ⟨ω, hω, hωρ⟩ := mem_coordComplex_faces.1 hρ
   refine mem_coordComplex_faces.2 ⟨ω.image fun q : (s.prod t).ι => (ofLex q).1, ?_, ?_⟩
@@ -258,7 +338,7 @@ theorem image_continuousLinearMap_ofLex_fst_mem_coordComplex_faces
     rwa [Finset.image_image] at h
   · simp only [Finset.coe_image]
     rw [← hωρ, image_image, image_image]
-    simp
+    simp [marginalFst_single]
 
 /-- A point `p` of `M' × N'` corresponds, under the product triangulation `s.prod t`, to a point
 of the polyhedron of the staircase product of `A` and `B` exactly when `p.1` corresponds under
@@ -272,17 +352,6 @@ theorem prod_e_symm_mem_realizationPolyhedron_orderedProdLex_iff (p : M' × N')
   rw [prod_e_apply, Prod.ext_iff] at h
   rw [← h.1, ← h.2, Homeomorph.symm_apply_apply, Homeomorph.symm_apply_apply]
   exact mem_realizationPolyhedron_orderedProdLex_iff s.K t.K _ _
-
-/-- The coordinates of the two factors of a point of the product, read in the triangulations of
-`M'` and `N'`, are the image of the coordinates of the point under the continuous linear map of
-coordinate spaces that takes the two marginals. -/
-theorem coord_prod_e_eq_marginals (y : Realization (s.prod t).K) :
-    (s.coord ((s.prod t).e y).1, t.coord ((s.prod t).e y).2) =
-      ((FunOnFinite.continuousLinearMap ℝ ℝ fun p : (s.prod t).ι => (ofLex p).1).prod
-        (FunOnFinite.continuousLinearMap ℝ ℝ fun p : (s.prod t).ι => (ofLex p).2)) y.val := by
-  rw [coord_apply, coord_apply, symm_prod_e_fst_val, symm_prod_e_snd_val,
-    ContinuousLinearMap.prod_apply, FunOnFinite.continuousLinearMap_coe,
-    FunOnFinite.continuousLinearMap_coe]
 
 /-- A point of the realization of the product is determined by its two marginals: if `c` is the
 coordinate vector of a point of the realization of `s.prod t` whose two marginals are the
@@ -399,27 +468,18 @@ theorem IsPLMap.prodMk {s : OrderedTriangulation M} {s' : OrderedTriangulation M
   set R := range (s'.prod t').coord
   obtain ⟨L, hLfin, hL⟩ := (s'.prod t').K.exists_space_eq_range_coe
   rw [← space_coordComplex, ← range_coord] at hL
-  -- The two marginals, as a linear map of coordinate spaces.
-  let μ : ((s'.prod t').ι → ℝ) →L[ℝ] (s'.ι → ℝ) × (t'.ι → ℝ) :=
-    (FunOnFinite.continuousLinearMap ℝ ℝ fun p : (s'.prod t').ι => (ofLex p).1).prod
-      (FunOnFinite.continuousLinearMap ℝ ℝ fun p : (s'.prod t').ι => (ofLex p).2)
-  -- On the coordinates of a point of the product, `μ` reads the coordinates of its two factors.
-  have hμ (p : M' × N') : μ ((s'.prod t').coord p) = (s'.coord p.1, t'.coord p.2) := by
-    obtain ⟨y, rfl⟩ := (s'.prod t').e.surjective p
-    rw [coord_e_apply, coord_prod_e_eq_marginals]
-  -- `μ` is injective on `R`: a point of the product is determined by its two factors.
-  have hinj : InjOn μ R := by
-    rintro _ ⟨p, rfl⟩ _ ⟨p', rfl⟩ h
-    rw [hμ, hμ, Prod.mk.injEq, coord_inj, coord_inj] at h
-    rw [Prod.ext h.1 h.2]
-  obtain ⟨H, hH⟩ : ∃ H, LeftInvOn H μ R := ⟨_, hinj.leftInvOn_invFunOn⟩
+  -- The two marginals are injective on `R`: a point of the product is determined by its two
+  -- factors.
+  obtain ⟨H, hH⟩ : ∃ H, LeftInvOn H (marginals s' t') R :=
+    ⟨_, (injOn_marginals_range_coord s' t').leftInvOn_invFunOn⟩
   have hpa := Geometry.SimplicialComplex.isPiecewiseAffineOn_image_of_leftInvOn hLfin
-    (TauCeti.isPLOn_continuousAffineMap μ.toContinuousAffineMap _) (by rwa [hL])
+    (TauCeti.isPLOn_continuousAffineMap (marginals s' t').toContinuousAffineMap _)
+    (by rwa [hL])
   rw [hL] at hpa
   -- The point of the product over a point of `M`, and its coordinates.
   have hpt (y : Realization s.K) :
-      (F y.val, G y.val) = μ ((s'.prod t').coord (f (s.e y), g (s.e y))) := by
-    rw [hμ, hFf, hGg]
+      (F y.val, G y.val) = marginals s' t' ((s'.prod t').coord (f (s.e y), g (s.e y))) := by
+    rw [marginals_coord, hFf, hGg]
   refine isPLMap_iff.mpr
     ⟨H ∘ fun z => (F z, G z), hpa.isPLOn.comp (hF.prodMk hG) ?_, fun y => ?_⟩
   · rintro _ ⟨y, rfl⟩
@@ -756,15 +816,14 @@ theorem space_restrictConvexHull_range_prod_stdSimplex_coord_single_one
   have := Fintype.ofFinite (s.prod (stdSimplex (Fin 2))).ι
   -- Minus the total weight of the lower vertices, as a linear function of the coordinates.
   set f : ((s.prod (stdSimplex (Fin 2))).ι → ℝ) →ₗ[ℝ] ℝ :=
-    -(LinearMap.proj (0 : Fin 2) ∘ₗ (FunOnFinite.continuousLinearMap ℝ ℝ
-      fun p : (s.prod (stdSimplex (Fin 2))).ι => (ofLex p).2).toLinearMap) with hf_def
+    -(LinearMap.proj (0 : Fin 2) ∘ₗ (marginalSnd s (stdSimplex (Fin 2))).toLinearMap) with hf_def
   -- At a point of the realization it is minus the weight at `0` of its second coordinate.
   have hf (y : Realization (s.prod (stdSimplex (Fin 2))).K) :
       f y.val = -((s.prod (stdSimplex (Fin 2))).e y).2.weights 0 := by
     have h := symm_prod_e_snd_val s (stdSimplex (Fin 2)) y
     rw [coe_stdSimplex_e_symm_apply] at h
     rw [h, hf_def, LinearMap.neg_apply, LinearMap.comp_apply, ContinuousLinearMap.coe_coe,
-      FunOnFinite.continuousLinearMap_coe, LinearMap.proj_apply]
+      marginalSnd_coe, LinearMap.proj_apply]
   have hle : ∀ z ∈ P.space, f z ≤ 0 := by
     rw [hP, space_coordComplex]
     rintro _ ⟨y, rfl⟩
@@ -796,18 +855,16 @@ made of the simplices lying in the set of coordinate vectors of the points `(x, 
 first marginal, which sends the coordinate vector of `(x, single 1)` to that of `x`, is injective
 on the polyhedron of `M`, and the image complex of `M` under it subdivides the coordinate complex
 of `s`. -/
-theorem isSubdivision_map_continuousLinearMap_ofLex_fst
+theorem isSubdivision_map_marginalFst
     {P M : Geometry.SimplicialComplex ℝ ((s.prod (stdSimplex (Fin 2))).ι → ℝ)}
     (hP : P.IsSubdivision (s.prod (stdSimplex (Fin 2))).K.coordComplex)
     (hM : M.IsSubdivision (P.restrictConvexHull (range fun x =>
       (s.prod (stdSimplex (Fin 2))).coord (x, Convexity.StdSimplex.single 1)))) :
-    (M.map (FunOnFinite.continuousLinearMap ℝ ℝ
-        fun q : (s.prod (stdSimplex (Fin 2))).ι => (ofLex q).1)
-      ((injOn_continuousLinearMap_ofLex_fst_range_coord_prod s _ _).mono
+    (M.map (marginalFst s (stdSimplex (Fin 2)))
+      ((injOn_marginalFst_range_coord s _ _).mono
         (hM.space_eq.trans
           (space_restrictConvexHull_range_prod_stdSimplex_coord_single_one s hP.space_eq)).le)
-      fun _ _ => ⟨(FunOnFinite.continuousLinearMap ℝ ℝ
-        fun q : (s.prod (stdSimplex (Fin 2))).ι => (ofLex q).1).toLinearMap.toAffineMap,
+      fun _ _ => ⟨(marginalFst s (stdSimplex (Fin 2))).toLinearMap.toAffineMap,
           fun _ _ => rfl⟩).IsSubdivision s.K.coordComplex := by
   classical
   refine ⟨?_, fun τ hτ => ?_⟩
@@ -816,17 +873,16 @@ theorem isSubdivision_map_continuousLinearMap_ofLex_fst
     rw [Geometry.SimplicialComplex.space_map, hM.space_eq,
       space_restrictConvexHull_range_prod_stdSimplex_coord_single_one s hP.space_eq,
       ← range_comp, ← range_coord]
-    exact congrArg range (funext fun x => continuousLinearMap_ofLex_fst_coord_prod s _ _)
+    exact congrArg range (funext fun x => marginalFst_coord s _ _)
   · -- A simplex of `M` lies in a simplex of `P`, hence in a simplex `ρ` of the coordinate
     -- complex of the product, and its image lies in the image of `ρ`.
     obtain ⟨σ, hσ, hστ⟩ := Geometry.SimplicialComplex.mem_map_faces.1 hτ
     obtain ⟨σ₁, hσ₁, hσσ₁⟩ := hM.exists_convexHull_subset hσ
     obtain ⟨ρ, hρ, hσ₁ρ⟩ := hP.exists_convexHull_subset
       (Geometry.SimplicialComplex.mem_restrictConvexHull_faces.1 hσ₁).1
-    refine ⟨_, image_continuousLinearMap_ofLex_fst_mem_coordComplex_faces s _ hρ, ?_⟩
-    have hπ : IsLinearMap ℝ (FunOnFinite.continuousLinearMap ℝ ℝ
-        fun q : (s.prod (stdSimplex (Fin 2))).ι => (ofLex q).1) :=
-      (FunOnFinite.continuousLinearMap ℝ ℝ _).toLinearMap.isLinear
+    refine ⟨_, image_marginalFst_mem_coordComplex_faces s _ hρ, ?_⟩
+    have hπ : IsLinearMap ℝ (marginalFst s (stdSimplex (Fin 2))) :=
+      (marginalFst s (stdSimplex (Fin 2))).toLinearMap.isLinear
     rw [← hστ, Finset.coe_image, ← hπ.image_convexHull, ← hπ.image_convexHull]
     exact image_mono (hσσ₁.trans hσ₁ρ)
 
@@ -838,12 +894,12 @@ end StdSimplexOne
 theorem isPLMap_addCircle_sub :
     (addCircle.prod addCircle).IsPLMap addCircle fun p => p.1 - p.2 := by
   -- The two marginals of barycentric coordinates on the product, as linear maps.
-  set A₁ := FunOnFinite.continuousLinearMap ℝ ℝ fun p : Fin 3 ×ₗ Fin 3 => (ofLex p).1
-  set A₂ := FunOnFinite.continuousLinearMap ℝ ℝ fun p : Fin 3 ×ₗ Fin 3 => (ofLex p).2
+  set A₁ : (Fin 3 ×ₗ Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ) := marginalFst addCircle addCircle
+  set A₂ : (Fin 3 ×ₗ Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ) := marginalSnd addCircle addCircle
   -- The coordinates of the two factors of a point of the product.
   have h (y : Realization (addCircle.prod addCircle).K) :=
     coord_prod_e_eq_marginals addCircle addCircle y
-  simp only [ContinuousLinearMap.prod_apply, Prod.mk.injEq, coord_apply] at h
+  simp only [marginals_apply, Prod.mk.injEq, coord_apply] at h
   have h₁ (y : Realization (addCircle.prod addCircle).K) :
       ((addCircle.e.symm ((addCircle.prod addCircle).e y).1).val : Fin 3 → ℝ) = A₁ y.val :=
     (h y).1
