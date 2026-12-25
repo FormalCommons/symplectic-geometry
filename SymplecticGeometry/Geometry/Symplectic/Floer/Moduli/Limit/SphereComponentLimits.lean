@@ -63,9 +63,10 @@ subsequence.
 ## Proof
 
 The components are treated one at a time: the theorem for one component is applied along the
-subsequence found for the earlier ones, with a gap of the trees below its threshold, and the
-earlier conclusions pass to the new subsequence. As there are finitely many components, one
-subsequence serves all (`TauCeti.extraction_forall_mem_finset`).
+subsequence found for the earlier ones, with a gap of the trees below its threshold and below
+`θ b₀`, for the limit point `b₀` of the simplex that the theorem gives before the gap is chosen,
+and the earlier conclusions pass to the new subsequence. As there are finitely many components,
+one subsequence serves all (`TauCeti.extraction_forall_mem_finset`).
 
 Nothing is merged here: a child whose point on its parent tends to a bubbling point of the parent,
 or to the limit of the point of a sibling, is recorded as it is; a later step merges such
@@ -116,8 +117,9 @@ is `δ > 0` with the following property.
 Let `x ν` be stable trajectories of type `(σ, γx, γy, β)`, for any `γx`, `γy` and `β`, of energy
 at most `E₀`, and `L` levels along them, the level `l` on the cylinder `c ν l` of `x ν` with the
 shift `τ ν l`, such that no energy is lost between the levels, as in
-`exists_strictMono_parent_eq_optionMap_attachedIndex_eq`, and let `η₀ > 0`. Then there are a
-strictly monotone `φ : ℕ → ℕ`, a number `k`, a map `p : Fin k → Option (Fin k)`, equivalences
+`exists_strictMono_parent_eq_optionMap_attachedIndex_eq`, let `η₀ > 0`, and let `θ` be a
+positive function on the simplex. Then there are a strictly monotone `φ : ℕ → ℕ`, a number `k`,
+a map `p : Fin k → Option (Fin k)`, equivalences
 `f ν` between `Fin k` and the components of the domain of `x (φ ν)` that are not cylinders,
 levels `i a`, reals `s₀ a`, points `t₀ a` of the circle, diffeomorphisms `g ν a` of the Riemann
 sphere, points `ζ a b` of the Riemann sphere and gaps `η a` such that:
@@ -131,7 +133,9 @@ sphere, points `ζ a b` of the Riemann sphere and gaps `η a` such that:
   `ζ a b`; for a child `b` of `a`, this is the point where `b` is attached to `a`;
 * for every `a`, `0 < η a ≤ η₀`, and the components `f ν a`, read through `g ν a`, have a limit
   sphere with bubbling points, masses at least `δ`, trees of spheres balanced for `η a` and the
-  convergence of their energies (`SphereBubbleTreeLimit`);
+  convergence of their energies (`SphereBubbleTreeLimit`), whose limit point `b₀` of the simplex
+  has `η a ≤ θ b₀`; so the gap meets a threshold that depends on the structure `σ.J b₀` of the
+  trees;
 * for every `a`, the centre `0` of the chart at `∞` is not a bubbling point of that limit, and the
   values of the components `f ν a` at their node toward their parent, the points `g ν a ∞`,
   tend to the value at `∞` of the limit sphere.
@@ -148,7 +152,7 @@ theorem exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeL
       (∀ ν, (x ν).energy ≤ E₀) → ∀ ⦃L : ℕ⦄ (c : ∀ ν, Fin L → Fin ((x ν).domain.length + 1))
       (τ : ℕ → Fin L → ℝ), (∀ ε > 0, ∃ R ν₀, ∀ ν ≥ ν₀,
         (x ν).energyOn (fun j ↦ {s | ∀ l, c ν l = j → R < |s - τ ν l|}) < ε) →
-      ∀ ⦃η₀ : ℝ⦄, 0 < η₀ →
+      ∀ ⦃η₀ : ℝ⦄, 0 < η₀ → ∀ ⦃θ : orderPolytope (Fin n) → ℝ⦄, (∀ b, 0 < θ b) →
       ∃ (φ : ℕ → ℕ) (k : ℕ) (p : Fin k → Option (Fin k))
         (f : ∀ ν, Fin k ≃ {v // v ∉ range (x (φ ν)).domain.cylinders})
         (i : Fin k → Fin L) (s₀ : Fin k → ℝ) (t₀ : Fin k → AddCircle (1 : ℝ))
@@ -172,13 +176,13 @@ theorem exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeL
         -- Each component: its limit sphere, bubbling points, masses, energy and trees.
         -- No component bubbles at `∞`, so its values at the node tend to its limit sphere's.
         ∀ a, 0 < η a ∧ η a ≤ η₀ ∧ ∃ L : SphereBubbleTreeLimit e δ (η a) (fun ν ↦ x (φ ν))
-          (fun ν ↦ f ν a) (fun ν ↦ g ν a), (0 : ℝ × ℝ) ∉ L.atInfty.Z ∧
+          (fun ν ↦ f ν a) (fun ν ↦ g ν a), η a ≤ θ L.b₀ ∧ (0 : ℝ × ℝ) ∉ L.atInfty.Z ∧
           Tendsto (fun ν ↦ (x (φ ν)).sphereMap (f ν a).property (g ν a ∞)) atTop
             (𝓝 (L.w₀ ∞)) := by
   have : T2Space M := .of_injective_continuous he_inj he.continuous
   obtain ⟨δ, hδ, H⟩ :=
     exists_pos_forall_exists_forall_le_exists_strictMono_sphereBubbleTreeLimit σ he he_inj
-  refine ⟨δ, hδ, fun γx γy β E₀ x hx hE L c τ hlost η₀ hη₀ ↦ ?_⟩
+  refine ⟨δ, hδ, fun γx γy β E₀ x hx hE L c τ hlost η₀ hη₀ θ hθ ↦ ?_⟩
   -- The combinatorial type and the levels, along `φ₀`.
   obtain ⟨φ₀, k, p, f₀, i, s₀, t₀, hφ₀, hp, hlev⟩ :=
     exists_strictMono_parent_eq_optionMap_attachedIndex_eq hω x hx hE c τ hlost
@@ -209,24 +213,30 @@ theorem exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeL
   choose ζ _ hζ using fun ab ↦ hζ ab (mem_univ ab)
   -- Every component along one further subsequence `ψ`, treating them one at a time.
   obtain ⟨ψ, hψ, hQ⟩ := extraction_forall_mem_finset (s := Finset.univ)
-    (P := fun a ψ ↦ ∃ η, 0 < η ∧ η ≤ η₀ ∧ Nonempty (SphereBubbleTreeLimit e δ η
-      (fun ν ↦ x (φ₀ (χ (ψ ν)))) (fun ν ↦ f₀ (χ (ψ ν)) a) (fun ν ↦ G (χ (ψ ν)) a)))
+    (P := fun a ψ ↦ ∃ η, 0 < η ∧ η ≤ η₀ ∧ ∃ L : SphereBubbleTreeLimit e δ η
+      (fun ν ↦ x (φ₀ (χ (ψ ν)))) (fun ν ↦ f₀ (χ (ψ ν)) a) (fun ν ↦ G (χ (ψ ν)) a), η ≤ θ L.b₀)
     (fun a _ ψ _ ↦ by
-      obtain ⟨_, _, _, _, _, _, _, η₁, hη₁, h⟩ := H (γx := fun _ ↦ γx) (γy := fun _ ↦ γy)
+      -- The limit point `b₀` of the simplex is known before the gap is chosen, so the gap can
+      -- be taken below `θ b₀`.
+      obtain ⟨b₀, _, _, _, _, _, _, η₁, hη₁, h⟩ := H (γx := fun _ ↦ γx) (γy := fun _ ↦ γy)
         (β := fun _ ↦ β) (x := fun ν ↦ x (φ₀ (χ (ψ ν))))
         (fun ν ↦ f₀ (χ (ψ ν)) a) (g := fun ν ↦ G (χ (ψ ν)) a) (fun _ ↦ hGhol _ _)
         (fun _ ↦ hE _)
-      obtain ⟨χ', hχ', L, -⟩ := h (lt_min hη₀ hη₁) (min_le_right _ _)
-      exact ⟨χ', hχ', min η₀ η₁, lt_min hη₀ hη₁, min_le_left _ _, ⟨L⟩⟩)
-    fun _ _ _ _ hχ' ⟨η, hη, hηη₀, ⟨h⟩⟩ ↦ ⟨η, hη, hηη₀, ⟨h.compStrictMono hχ'⟩⟩
+      have hpos : 0 < min (min η₀ (θ b₀)) η₁ := lt_min (lt_min hη₀ (hθ b₀)) hη₁
+      obtain ⟨χ', hχ', L, hLb, -⟩ := h hpos (min_le_right _ _)
+      exact ⟨χ', hχ', _, hpos, (min_le_left _ _).trans (min_le_left _ _), L,
+        hLb.symm ▸ (min_le_left _ _).trans (min_le_right _ _)⟩)
+    fun _ _ _ _ hχ' ⟨η, hη, hηη₀, L, hL⟩ ↦
+      ⟨η, hη, hηη₀, L.compStrictMono hχ', by rwa [SphereBubbleTreeLimit.compStrictMono_b₀]⟩
   choose η hη hηη₀ hQ using fun a ↦ hQ a (Finset.mem_univ a)
   -- No component bubbles at `∞`: its readings have energy less than `δ / 2` on the unit ball of
   -- the chart at `∞`, while every bubbling point carries a mass of at least `δ`.
   have hinfty (a : Fin k) : ∃ L : SphereBubbleTreeLimit e δ (η a) (fun ν ↦ x (φ₀ (χ (ψ ν))))
-      (fun ν ↦ f₀ (χ (ψ ν)) a) (fun ν ↦ G (χ (ψ ν)) a), (0 : ℝ × ℝ) ∉ L.atInfty.Z ∧
+      (fun ν ↦ f₀ (χ (ψ ν)) a) (fun ν ↦ G (χ (ψ ν)) a), η a ≤ θ L.b₀ ∧
+      (0 : ℝ × ℝ) ∉ L.atInfty.Z ∧
       Tendsto (fun ν ↦ (x (φ₀ (χ (ψ ν)))).sphereMap (f₀ (χ (ψ ν)) a).property
         (G (χ (ψ ν)) a ∞)) atTop (𝓝 (L.w₀ ∞)) := by
-    obtain ⟨L⟩ := hQ a
+    obtain ⟨L, hLθ⟩ := hQ a
     have h0 : (0 : ℝ × ℝ) ∉ L.atInfty.Z := by
       refine L.atInfty.notMem_Z_of_setIntegral_le (by simpa using L.one_lt_r.trans' one_pos)
         one_pos (half_lt_self hδ) (.of_forall fun ν ↦ ?_)
@@ -239,14 +249,14 @@ theorem exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeL
         (SmoothTwoForm.integrable_floerEnergyDensity_zero_of_exists_forall_eq_smul (ω := ω) hw
           ⟨_, invChart_symm_eq_smul⟩).integrableOn,
         ((le_abs_self _).trans abs_integral_le_integral_abs).trans (hGsmall _ a).le⟩
-    exact ⟨L, h0, L.tendsto_sphereMap_infty h0⟩
-  choose L hL0 hL using hinfty
+    exact ⟨L, hLθ, h0, L.tendsto_sphereMap_infty h0⟩
+  choose L hLθ hL0 hL using hinfty
   have hχψ := (hχ.comp hψ).tendsto_atTop
   exact ⟨φ₀ ∘ χ ∘ ψ, k, p, fun ν ↦ f₀ (χ (ψ ν)), i, s₀, t₀, fun ν ↦ G (χ (ψ ν)),
     fun a b ↦ ζ (a, b), η, hφ₀.comp (hχ.comp hψ), fun ν ↦ hp _,
     fun a ↦ ⟨fun ν ↦ (hlev a).1 _, (hlev a).2.1.comp hχψ, (hlev a).2.2.comp hχψ⟩,
     fun ν a ↦ ⟨hG _ _, hGhol _ _⟩, fun a b ↦ (hζ (a, b)).comp hψ.tendsto_atTop,
-    fun a ↦ ⟨hη a, hηη₀ a, L a, hL0 a, hL a⟩⟩
+    fun a ↦ ⟨hη a, hηη₀ a, L a, hLθ a, hL0 a, hL a⟩⟩
 
 end Trajectory
 
