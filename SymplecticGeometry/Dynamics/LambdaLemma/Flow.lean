@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Dynamics.Flow.BoxSemiflow
 public import SymplecticGeometry.Dynamics.LambdaLemma.GraphTransform
-import SymplecticGeometry.Algebra.Order.Floor.Semiring
+import SymplecticGeometry.Algebra.Order.Archimedean.Basic
 import SymplecticGeometry.Algebra.Order.Ring.Canonical
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Order.IntermediateValue

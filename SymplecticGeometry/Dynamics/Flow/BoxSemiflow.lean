@@ -10,7 +10,7 @@ public import Mathlib.Topology.MetricSpace.ProperSpace
 import Mathlib.Tactic.Linarith
 import Mathlib.Topology.Algebra.Group.ContinuousDiv
 import Mathlib.Topology.Algebra.Ring.Real
-import SymplecticGeometry.Algebra.Order.Floor.Semiring
+import SymplecticGeometry.Algebra.Order.Archimedean.Basic
 import SymplecticGeometry.Topology.ContinuousOn
 
 /-!
