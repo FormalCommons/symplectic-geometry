@@ -61,10 +61,11 @@ The level `j` is a child level of `i` at `T.w j`, and the field `unit` of
 The third reduces to the second by compactness of `C`: along a further subsequence of every
 subsequence the parameters converge (`IsCompact.tendsto_subseq`), the tree passes to it
 (`BubbleTreeSpheres.compStrictMono`, since `IsConvergentRoot c₀` passes to subsequences by
-`SymplecticGeometry.IsConvergentRoot.comp_tendsto`), and the limit along the whole sequence
-follows (`Filter.tendsto_of_subseq_tendsto`). This is the subsequence argument of the library's
+`SymplecticGeometry.IsConvergentRoot.comp_strictMono`), and the limit along the whole sequence
+follows (`Filter.tendsto_of_subseq_tendsto`). The library's
 `Floer.JHSimplex.exists_pos_forall_tendsto_sphere_of_parent_eq_some_onePoint`
-(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/SphereBubbleTree/Neck.lean`).
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/SphereBubbleTree/Neck.lean`) applies
+the third.
 
 ## References
 
@@ -222,20 +223,18 @@ theorem IsNondegenerate.exists_pos_forall_tendsto_sphere_of_parent_eq_some_param
     hω.exists_pos_forall_tendsto_sphere_of_parent_eq_some_parametric (J₀ := J₀) he he_inj hC hD hF
   refine ⟨δ₀, hδ₀, fun p u Ω η c₀ s₀ ε₀ w₀ m hη hpC hΩ hΩD hc₀ hu hfl hint T hT i j hij y hy
     hy' ↦ ?_⟩
-  have hP : ∀ ⦃ψ : ℕ → ℕ⦄, StrictMono ψ → ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w' : ℝ × ℝ⦄,
-      IsConvergentRoot c₀ s ε w' → IsConvergentRoot c₀ (s ∘ ψ) (ε ∘ ψ) w' :=
-    fun _ hψ _ _ _ h ↦ h.comp_tendsto hψ.tendsto_atTop
   -- Along a further subsequence of every subsequence, the parameters converge in `C`, and the
   -- theorem for converging parameters applies to the tree along it.
   refine tendsto_of_subseq_tendsto fun ns hns ↦ ?_
   obtain ⟨ψ₁, -, hψ₁⟩ := strictMono_subseq_of_tendsto_atTop hns
   obtain ⟨p₀, -, ψ₂, hψ₂, hp₀⟩ := hC.tendsto_subseq fun n ↦ hpC (ns (ψ₁ n))
   have hψ : StrictMono (ns ∘ ψ₁ ∘ ψ₂) := hψ₁.comp hψ₂
+  have hP := IsConvergentRoot.comp_strictMono (c₀ := c₀) hψ
   refine ⟨ψ₁ ∘ ψ₂, ?_⟩
   have h := hlim (p := p ∘ ns ∘ ψ₁ ∘ ψ₂) (u := u ∘ ns ∘ ψ₁ ∘ ψ₂) hη hp₀
     (.of_forall fun _ ↦ hpC _) hΩ hΩD hc₀ (hψ.tendsto_atTop.eventually hu)
     (hψ.tendsto_atTop.eventually hfl) (hψ.tendsto_atTop.eventually hint)
-    (T.compStrictMono hψ (hP hψ)) ((T.isBalanced_compStrictMono_iff hψ (hP hψ)).2 hT) hij
+    (T.compStrictMono hψ hP) ((T.isBalanced_compStrictMono_iff hψ hP).2 hT) hij
     (y := y ∘ ns ∘ ψ₁ ∘ ψ₂)
     (by
       simpa only [BubbleTreeSpheres.compStrictMono_toBubbleTreeLevels,
