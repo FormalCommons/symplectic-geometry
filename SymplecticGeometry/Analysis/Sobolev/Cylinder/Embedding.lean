@@ -15,6 +15,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Window
 import TauCeti.Analysis.Sobolev.Cylinder.Morrey
 import TauCeti.Analysis.Sobolev.Leibniz
+import TauCeti.MeasureTheory.Function.Lp.LIntegralRpow
 import TauCeti.MeasureTheory.Function.LpSeminorm.AddMeasure
 import TauCeti.MeasureTheory.Measure.Haar.Prod.Basic
 
@@ -51,12 +52,14 @@ Gagliardo–Nirenberg–Sobolev inequality (`MeasureTheory.eLpNorm_le_eLpNorm_fd
 this by the `Lᵖ(U)` norm of `jet ξ`, and Hölder's inequality by its `L²(U)` norm. On the window
 itself, `L^q` is bounded by `L^{2q}` since the window has measure one. This local step follows
 Tau Ceti's `TauCeti.CylinderSobolev.exists_enorm_le_mul_eLpNorm_jet_restrict_ball`, with
-Gagliardo–Nirenberg–Sobolev in place of Morrey. For `ξ` of period one in `t`, the ball `U` lies in
-three periods of a window of width two
-(`TauCeti.CylinderSobolev.setLIntegral_ball_le_three_mul_setLIntegral_Ioo_prod_of_periodic`), which
-the three unit windows cover (`MeasureTheory.eLpNorm_restrict_le_sum_of_subset_iUnion`); the `Lᵖ`
-form of that step adapts Tau Ceti's
-`TauCeti.CylinderSobolev.eLpNorm_restrict_ball_le_two_mul_of_periodic`.
+Gagliardo–Nirenberg–Sobolev in place of Morrey; its cut-off step has the shape of Tau Ceti's
+`TauCeti.Manifold.exists_mem_nhds_eLpNorm_restrict_le_mul_eLpNorm_mgradient_add`. For `ξ` of
+period one in `t`, the ball `U` lies in three periods of a window of width two
+(`TauCeti.CylinderSobolev.setLIntegral_ball_le_three_mul_setLIntegral_Ioo_prod_of_periodic`, taken
+to `Lᵖ` norms by `TauCeti.eLpNorm_le_eLpNorm_of_lintegral_rpow_le`), which the three unit windows
+cover (`MeasureTheory.eLpNorm_restrict_le_sum_of_subset_iUnion`). For the exponential bounds, the
+windows near a compact interval are handled by
+`MeasureTheory.exists_eLpNorm_le_mul_exp_of_setLIntegral_sq_le`, applied to `jet ξ`.
 
 ## References
 
@@ -82,25 +85,14 @@ theorem eLpNorm_restrict_ball_le_three_mul_of_periodic {E : Type*} [NormedAddCom
     {p : ℝ≥0} (hp : 1 ≤ p) (z : ℝ × ℝ) :
     eLpNorm f p (volume.restrict (ball z 1)) ≤
       3 * eLpNorm f p (volume.restrict (Ioo (z.1 - 1) (z.1 + 1) ×ˢ Icc 0 1)) := by
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
-  have hp1 : 1 / (p : ℝ) ≤ 1 := by
-    rw [div_le_one (by positivity)]
-    exact_mod_cast hp
-  rw [eLpNorm_nnreal_eq_lintegral hp0 hf.aestronglyMeasurable,
-    eLpNorm_nnreal_eq_lintegral hp0 hf.aestronglyMeasurable]
-  set W := Ioo (z.1 - 1) (z.1 + 1) ×ˢ Icc (0 : ℝ) 1
-  calc (∫⁻ y in ball z 1, ‖f y‖ₑ ^ (p : ℝ)) ^ (1 / (p : ℝ))
-      ≤ (3 * ∫⁻ y in W, ‖f y‖ₑ ^ (p : ℝ)) ^ (1 / (p : ℝ)) := by
-        gcongr
-        exact setLIntegral_ball_le_three_mul_setLIntegral_Ioo_prod_of_periodic
-          (fun s t ↦ by rw [hper]) z
-    _ = 3 ^ (1 / (p : ℝ)) * (∫⁻ y in W, ‖f y‖ₑ ^ (p : ℝ)) ^ (1 / (p : ℝ)) :=
-        ENNReal.mul_rpow_of_nonneg _ _ (by positivity)
-    _ ≤ 3 * (∫⁻ y in W, ‖f y‖ₑ ^ (p : ℝ)) ^ (1 / (p : ℝ)) := by
-        gcongr
-        calc (3 : ℝ≥0∞) ^ (1 / (p : ℝ)) ≤ 3 ^ (1 : ℝ) :=
-              ENNReal.rpow_le_rpow_of_exponent_le (by norm_num) hp1
-          _ = 3 := ENNReal.rpow_one 3
+  have h3 : (3 : ℝ≥0∞) ≤ ENNReal.ofReal (3 ^ (p : ℝ)) := by
+    rw [← ENNReal.ofReal_ofNat]
+    exact ENNReal.ofReal_le_ofReal
+      (Real.self_le_rpow_of_one_le (by norm_num) (by exact_mod_cast hp))
+  simpa using TauCeti.eLpNorm_le_eLpNorm_of_lintegral_rpow_le (c := 3) (by norm_num)
+    ENNReal.coe_ne_top hf.aestronglyMeasurable (w := f)
+    ((setLIntegral_ball_le_three_mul_setLIntegral_Ioo_prod_of_periodic
+      (fun s t ↦ by rw [hper]) z).trans (by gcongr; simpa using h3))
 
 /-- **The Sobolev embedding on unit windows, local form.** For `1 ≤ q < ∞` there is a constant
 `C` such that every `C¹` map `ξ : ℝ × ℝ → V` satisfies, for every `s`,
@@ -258,50 +250,56 @@ theorem exists_eLpNorm_le_mul_exp_of_eLpNorm_jet_le [FiniteDimensional ℝ V] {q
     ∃ C : ℝ, ∀ s ∈ T, eLpNorm ξ q (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) ≤
       ENNReal.ofReal (C * Real.exp (l * s)) := by
   obtain ⟨K, hK⟩ := exists_eLpNorm_le_mul_add_eLpNorm_jet (V := V) hq
-  obtain ⟨B, hB⟩ := (isCompact_Icc.prod (isCompact_Icc (a := (0 : ℝ)) (b := 1)))
-    |>.exists_bound_of_continuousOn (s := Icc s₁ (s₂ + 1) ×ˢ Icc 0 1) hξ.continuous.continuousOn
-  have hN : ∀ r ∈ T, eLpNorm (jet ξ) 2 (volume.restrict (Icc r (r + 1) ×ˢ Icc 0 1)) ≤
-      ENNReal.ofReal (|A| * Real.exp (l * r)) := fun r hr ↦
-    (hjet r hr).trans (ENNReal.ofReal_le_ofReal (by gcongr; exact le_abs_self A))
-  refine ⟨K * |A| * (Real.exp (-l) + 1 + Real.exp l) + |B| * Real.exp (|l| * max |s₁| |s₂|),
-    fun s hs ↦ ?_⟩
-  by_cases hs' : s ∈ Icc s₁ s₂
-  · -- Near `[s₁, s₂]`, the bound `‖ξ‖ ≤ B` on a window of measure one.
-    refine (eLpNorm_le_of_ae_bound hξ.continuous.aestronglyMeasurable (C := |B|)
-      (ae_restrict_of_forall_mem (measurableSet_Icc.prod measurableSet_Icc) fun z hz ↦
-        (hB z ⟨⟨hs'.1.trans hz.1.1, hz.1.2.trans (by linarith [hs'.2])⟩, hz.2⟩).trans
-          (le_abs_self B))).trans ?_
-    rw [Measure.restrict_apply_univ, Real.volume_prod_Icc_zero_one, Real.volume_Icc,
-      add_sub_cancel_left, ENNReal.ofReal_one, ENNReal.one_rpow, one_mul]
-    refine ENNReal.ofReal_le_ofReal ?_
-    have habs : |s| ≤ max |s₁| |s₂| := abs_le_max_abs_abs hs'.1 hs'.2
-    have h : 1 ≤ Real.exp (|l| * max |s₁| |s₂|) * Real.exp (l * s) := by
-      rw [← Real.exp_add]
-      refine Real.one_le_exp ?_
-      nlinarith [neg_abs_le (l * s), abs_mul l s, abs_nonneg l]
-    calc |B| ≤ |B| * (Real.exp (|l| * max |s₁| |s₂|) * Real.exp (l * s)) :=
-          le_mul_of_one_le_right (abs_nonneg B) h
+  -- The windows at `r` with `r`, `r + 1` or `r - 1` in `T`; away from `[s₁ - 1, s₂ + 1]`, these
+  -- `r` lie in `T`.
+  set T' : Set ℝ := {r | r ∈ T ∨ r + 1 ∈ T ∨ r - 1 ∈ T}
+  have hfar : ∀ r ∈ T', r ∉ Icc (s₁ - 1) (s₂ + 1) →
+      ∫⁻ z in Icc r (r + 1) ×ˢ Icc 0 1, ‖jet ξ z‖ₑ ^ (2 : ℝ) ≤
+        ENNReal.ofReal (A ^ 2) * ENNReal.ofReal (Real.exp (2 * (l * r))) := by
+    intro r hr hr'
+    have hrT : r ∈ T := by
+      rcases hr with hr | hr | hr
+      · exact hr
+      · have h : r + 1 ∉ Icc s₁ s₂ := fun h ↦ hr' ⟨by linarith [h.1], by linarith [h.2]⟩
+        simpa using (hT _ hr h).1
+      · have h : r - 1 ∉ Icc s₁ s₂ := fun h ↦ hr' ⟨by linarith [h.1], by linarith [h.2]⟩
+        simpa using (hT _ hr h).2
+    have h := hjet r hrT
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+      (continuous_jet hξ).aestronglyMeasurable, ENNReal.toReal_ofNat] at h
+    calc ∫⁻ z in Icc r (r + 1) ×ˢ Icc 0 1, ‖jet ξ z‖ₑ ^ (2 : ℝ)
+        = ((∫⁻ z in Icc r (r + 1) ×ˢ Icc 0 1, ‖jet ξ z‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ)) ^ (2 : ℝ) := by
+          rw [← ENNReal.rpow_mul]; norm_num
+      _ ≤ ENNReal.ofReal (A * Real.exp (l * r)) ^ (2 : ℝ) := by gcongr
       _ ≤ _ := by
-          rw [add_mul]
-          exact le_add_of_nonneg_of_le (by positivity) (le_of_eq (by ring))
-  · -- Elsewhere, the embedding on windows and the bounds of the jet on three windows.
-    obtain ⟨h₁, h₂⟩ := hT s hs hs'
-    have h₃ := hN (s + 1) h₂
-    rw [show s + 1 + 1 = s + 2 by ring] at h₃
-    have h₀ := hN (s - 1) h₁
-    rw [sub_add_cancel] at h₀
-    refine (hK hξ hper s).trans ((mul_le_mul' le_rfl
-      (add_le_add (add_le_add h₀ (hN s hs)) h₃)).trans ?_)
-    rw [← ENNReal.ofReal_add (by positivity) (by positivity),
-      ← ENNReal.ofReal_add (by positivity) (by positivity), ← ENNReal.ofReal_coe_nnreal,
-      ← ENNReal.ofReal_mul K.coe_nonneg]
-    refine ENNReal.ofReal_le_ofReal ?_
-    have e₁ : Real.exp (l * (s - 1)) = Real.exp (-l) * Real.exp (l * s) := by
-      rw [← Real.exp_add]; ring_nf
-    have e₃ : Real.exp (l * (s + 1)) = Real.exp l * Real.exp (l * s) := by
-      rw [← Real.exp_add]; ring_nf
-    rw [e₁, e₃, add_mul]
-    exact le_add_of_le_of_nonneg (le_of_eq (by ring)) (by positivity)
+          rw [ENNReal.rpow_two, ← ENNReal.ofReal_mul (sq_nonneg A)]
+          rcases le_total 0 (A * Real.exp (l * r)) with h | h
+          · rw [← ENNReal.ofReal_pow h, mul_pow, ← Real.exp_natCast_mul]
+            norm_num
+          · simp [ENNReal.ofReal_of_nonpos h]
+  obtain ⟨C₀, hC₀⟩ := MeasureTheory.exists_eLpNorm_le_mul_exp_of_setLIntegral_sq_le
+    (continuous_jet hξ) ENNReal.ofReal_ne_top hfar
+  have hN : ∀ r ∈ T', eLpNorm (jet ξ) 2 (volume.restrict (Icc r (r + 1) ×ˢ Icc 0 1)) ≤
+      ENNReal.ofReal (|C₀| * Real.exp (l * r)) := fun r hr ↦
+    (hC₀ 2 le_rfl r hr).trans (ENNReal.ofReal_le_ofReal (by gcongr; exact le_abs_self C₀))
+  refine ⟨K * |C₀| * (Real.exp (-l) + 1 + Real.exp l), fun s hs ↦ ?_⟩
+  have h₃ := hN (s + 1) (Or.inr (Or.inr (by simpa using hs)))
+  rw [show s + 1 + 1 = s + 2 by ring] at h₃
+  have h₀ := hN (s - 1) (Or.inr (Or.inl (by simpa using hs)))
+  rw [sub_add_cancel] at h₀
+  refine (hK hξ hper s).trans ((mul_le_mul' le_rfl
+    (add_le_add (add_le_add h₀ (hN s (Or.inl hs))) h₃)).trans ?_)
+  rw [← ENNReal.ofReal_add (by positivity) (by positivity),
+    ← ENNReal.ofReal_add (by positivity) (by positivity), ← ENNReal.ofReal_coe_nnreal,
+    ← ENNReal.ofReal_mul K.coe_nonneg]
+  refine ENNReal.ofReal_le_ofReal (le_of_eq ?_)
+  have e₁ : Real.exp (l * (s - 1)) = Real.exp (-l) * Real.exp (l * s) := by
+    rw [← Real.exp_add]; ring_nf
+  have e₃ : Real.exp (l * (s + 1)) = Real.exp l * Real.exp (l * s) := by
+    rw [← Real.exp_add]; ring_nf
+  rw [e₁, e₃]
+  ring
+
 
 end TauCeti.CylinderSobolev
 

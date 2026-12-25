@@ -360,7 +360,7 @@ theorem exists_eLpNorm_le_mul_exp_atBot {S : C(AddCircle (1 : ℝ), F →L[ℝ] 
     have h := hCp 2 le_rfl (r + 1) (by linarith [mem_Iic.1 hr])
     rw [add_sub_cancel_right] at h
     refine h.trans_eq (congrArg ENNReal.ofReal ?_)
-    rw [mul_add, Real.exp_add]
+    rw [mul_add, mul_one, Real.exp_add]
     ring
   obtain ⟨Cq, hCq⟩ :=
     CylinderSobolev.exists_eLpNorm_le_mul_exp_of_eLpNorm_jet_le hq hζ hζper hT hjet
