@@ -603,8 +603,9 @@ and for chart radii `ρ` and `ρ'`:
   lies in the target of the chart of box `k + 1`, which reads the stable set of `c (k + 2)` there
   as the range of `P`.
 
-These are the hypotheses of `BoxChainData.IsParamChart.exists_succ` on the boxes and the critical
-points, apart from those on the exit vector `z`; `BoxChainData.IsBrokenChainStep` extends them. -/
+These are the hypotheses of `BoxChainData.IsParamChart.exists_succ` on the critical points
+`c (k + 1)`, `c (k + 2)` and on the charts of boxes `k` and `k + 1` on the closed balls of radii
+`ρ` and `ρ'`; `BoxChainData.IsBrokenChainStep` extends them. -/
 structure IsSuccStep (k : ℕ) (ρ ρ' : ℝ) : Prop where
   mfderiv_eq_zero : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (k + 1)) = 0
   mfderiv_eq_zero_succ : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (k + 1 + 1)) = 0
