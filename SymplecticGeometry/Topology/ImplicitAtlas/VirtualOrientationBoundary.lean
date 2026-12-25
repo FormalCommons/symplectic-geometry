@@ -31,9 +31,11 @@ boundary `∂X` and its map to `𝔬_X`.
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definitions
-  4.1.1–4.1.3 (the implicit atlas, its charts and the slices) and Definition A.6.2 (the
-  orientation sheaf).
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 4.1.3
+  (where the virtual orientation sheaf relative to the boundary is defined as `j_! j^* 𝔬_X`) and
+  Definition A.6.2 (the manifold case: the relative orientation sheaf of a manifold with boundary,
+  built from its orientation sheaf by extension by zero, which the docstring of
+  `virtualOrientationRelBoundary` compares with).
 -/
 
 public section
