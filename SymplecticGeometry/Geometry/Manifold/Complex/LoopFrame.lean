@@ -84,20 +84,20 @@ private theorem exists_contDiff_eq_id_eq {h : ℝ → F →L[ℝ] F} (hh : ContD
       (∀ t ≤ 1 / 3, c t = ContinuousLinearMap.id ℝ F) ∧ ∀ t, 2 / 3 ≤ t → c t = h t := by
   have : CompleteSpace F := FiniteDimensional.completeSpace ℂ F
   -- The maps `h t` as complex-linear maps.
-  have hCv (t : ℝ) (v : F) : (h t).complexLinearPart v = h t v := by
-    rw [ContinuousLinearMap.complexLinearPart_apply, hhI, smul_smul, Complex.I_mul_I, neg_one_smul,
-      sub_neg_eq_add, ← two_smul ℝ (h t v), smul_smul]
-    norm_num
-  have hCh (t : ℝ) : ((h t).complexLinearPart).restrictScalars ℝ = h t :=
-    ContinuousLinearMap.ext (hCv t)
+  have hCe (t : ℝ) : (h t).complexLinearPart = (h t).complexOfMapISmul (hhI t) := by
+    rw [← complexLinearPart_restrictScalars ((h t).complexOfMapISmul (hhI t)),
+      restrictScalars_complexOfMapISmul]
+  have hCh (t : ℝ) : ((h t).complexLinearPart).restrictScalars ℝ = h t := by
+    rw [hCe, restrictScalars_complexOfMapISmul]
   have hCU (t : ℝ) : IsUnit (h t).complexLinearPart := by
     obtain ⟨e, he⟩ := hhL t
     have heI (v : F) : e (Complex.I • v) = Complex.I • e v := by
       simpa only [← he, ContinuousLinearEquiv.coe_coe] using hhI t v
     refine ⟨(ContinuousLinearEquiv.unitsEquiv ℂ F).symm (e.complexOfMapISmul heI), ?_⟩
     ext v
-    rw [hCv, ← he, ← ContinuousLinearEquiv.unitsEquiv_apply, MulEquiv.apply_symm_apply,
-      ContinuousLinearEquiv.complexOfMapISmul_apply, ContinuousLinearEquiv.coe_coe]
+    rw [hCe, coe_complexOfMapISmul, ← he, ← ContinuousLinearEquiv.unitsEquiv_apply,
+      MulEquiv.apply_symm_apply, ContinuousLinearEquiv.complexOfMapISmul_apply,
+      ContinuousLinearEquiv.coe_coe]
   obtain ⟨c, hc, hcU, hc₀, hc₁⟩ := Units.exists_contDiff_eq_one_eq (n := ⊤)
     (h := fun t ↦ complexLinearPartL (h t)) (complexLinearPartL.contDiff.comp hh :)
     (by simpa only [complexLinearPartL_apply] using hCU)

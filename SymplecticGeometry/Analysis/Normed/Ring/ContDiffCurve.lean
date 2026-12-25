@@ -31,7 +31,7 @@ there is a `C^n` family `c t` of units with `c t = 1` for `t ≤ 1/3` and `c t =
 its value at `1/2` up to that time, times a curve of units from `h(1/2)⁻¹` to `1`.
 
 For a finite-dimensional complex normed space `F`, the units of `F →L[ℂ] F` are path connected by
-Tau Ceti's `TauCeti.instPathConnectedSpaceUnitsContinuousLinearMap`, so the theorem applies to
+Tau Ceti's `TauCeti.instPathConnectedSpaceUnitsContinuousLinearMap`, so both theorems apply to
 `R = F →L[ℂ] F` by instance inference: smooth paths of complex automorphisms, constant near their
 ends.
 -/
