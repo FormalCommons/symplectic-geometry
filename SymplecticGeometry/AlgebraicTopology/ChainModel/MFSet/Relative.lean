@@ -202,7 +202,7 @@ theorem isSplitMono_chainsMap_f {f : C(X, X')} (hf : Function.Injective f) (n : 
     refine IsSplitMono.mk' ⟨ModuleCat.ofHom (intChainsRetraction f n), ?_⟩
     rw [intChainComplexMap_f]
     exact ModuleCat.hom_ext (intChainsRetraction_comp_intChainsMap hf n)
-  rw [chainsMap_f, ← intChainComplexMap_f]
+  rw [chainsMap_def, Functor.mapHomologicalComplex_map_f]
   exact IsSplitMono.mk' (this.exists_splitMono.some.map _)
 
 variable (R) in

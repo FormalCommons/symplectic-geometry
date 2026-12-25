@@ -135,10 +135,14 @@ noncomputable def toSmallSingularSubcomplexPair {X : TopCat.{w}} {ι : Type*} (U
 
 /-- On the singular simplices of `A`, the map of singular pairs
 `(X, A) ⟶ (X, X.smallSingularSubcomplex U)` is their inclusion into the small simplices. -/
+-- Stated in the type of the right side: the left side's type agrees with it only after
+-- unfolding `TopPair.toSSetPair` and `SSetPair`, and `simp` needs the two to agree reducibly to
+-- close the goal. The same holds for `toSmallSingularSubcomplexPair_right`.
 @[simp]
 lemma toSmallSingularSubcomplexPair_left {X : TopCat.{w}} {ι : Type*} (U : ι → Set X)
     {A : Set X} {i : ι} (h : A ⊆ U i) :
-    (toSmallSingularSubcomplexPair U h).left = toSmallSingularSubcomplex U h :=
+    Eq (α := toSSet.obj (TopCat.of A) ⟶ (X.smallSingularSubcomplex U).toSSet)
+      (toSmallSingularSubcomplexPair U h).left (toSmallSingularSubcomplex U h) :=
   (rfl)
 
 /-- The map of singular pairs `(X, A) ⟶ (X, X.smallSingularSubcomplex U)` is the identity on the
@@ -146,7 +150,8 @@ singular simplicial set of `X`. -/
 @[simp]
 lemma toSmallSingularSubcomplexPair_right {X : TopCat.{w}} {ι : Type*} (U : ι → Set X)
     {A : Set X} {i : ι} (h : A ⊆ U i) :
-    (toSmallSingularSubcomplexPair U h).right = 𝟙 _ :=
+    Eq (α := toSSet.obj X ⟶ toSSet.obj X) (toSmallSingularSubcomplexPair U h).right
+      (𝟙 (toSSet.obj X)) :=
   (rfl)
 
 /-- The chain map of `TopCat.toSmallSingularSubcomplexPair` takes the quotient map from the chains
