@@ -31,6 +31,9 @@ outside these levels, the point of `u` is `p` or `q`, whose orbit is a single po
 * `SymplecticGeometry.BoxChainData.IsGluingTower.runsAlongBrokenTrajectory_chainLevelPoints`: the
   chain broken along the trajectory of a gluing tower runs along the orbits of the broken
   trajectory that it records, against itself.
+* `SymplecticGeometry.BoxChainData.RunsAlongBrokenTrajectory.flowMove`,
+  `SymplecticGeometry.BoxChainData.RunsAlongBrokenTrajectory.init`: the condition is kept when the
+  chain is moved along its orbits and when it is restricted to its first boxes.
 
 ## References
 
@@ -94,6 +97,46 @@ structure RunsAlongBrokenTrajectory (b : Chains M k) (lv : ι → ℝ) (p q : M)
       (c.2.2 j).2 ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) ∧
       (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
         ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f (D.c (j + 1))) = D.c (j + 1)
+
+namespace RunsAlongBrokenTrajectory
+
+variable {D} {lv : ι → ℝ} {p q : M} {u : lv ⁻¹' Ioo (f q) (f p) → M}
+
+/-- **Moving a chain along its orbits.** If a chain `c` runs along the orbits of a broken
+trajectory `u` against `b`, then so does `c` moved along the flow by any times `t`
+(`BoxChainData.Chains.flowMove`): each of its points moves along its own orbit, and the stable and
+unstable sets of a point are invariant under the flow. With `t = Pi.single (k' + 1) τ`, for a
+chain through `k' + 1` boxes, only the last exit point and the last box parameter move
+(`BoxChainData.Chains.flowMove_single_last`). -/
+theorem flowMove {b c : Chains M k} (hc : D.RunsAlongBrokenTrajectory b lv p q u c)
+    (t : ℕ → ℝ) : D.RunsAlongBrokenTrajectory b lv p q u (c.flowMove (negGradientFlow g hf) t) where
+  fst_mem_orbit hb := by
+    rw [Chains.flowMove_fst]
+    exact hc.fst_mem_orbit hb
+  entrance_mem_orbit j hb := by
+    rw [Chains.flowMove_snd_snd]
+    exact Flow.mem_orbit_of_mem_orbit _ _ (hc.entrance_mem_orbit j hb)
+  exit_mem_orbit j hb := by
+    rw [Chains.flowMove_snd_snd]
+    exact Flow.mem_orbit_of_mem_orbit _ _ (hc.exit_mem_orbit j hb)
+  of_transitTime_eq_top j he ho hT := by
+    obtain ⟨hs, hu, hL⟩ := hc.of_transitTime_eq_top j he ho hT
+    rw [Chains.flowMove_snd_snd]
+    exact ⟨Flow.isInvariant_stableSet _ _ _ hs, Flow.isInvariant_unstableSet _ _ _ hu, hL⟩
+
+/-- **Restricting a chain to its first boxes.** If a chain `c` through `k + 1` boxes runs along
+the orbits of a broken trajectory `u` against `b`, then its restriction to its first `k` boxes
+runs along them against the restriction of `b`. -/
+theorem init {b c : Chains M (k + 1)} (hc : D.RunsAlongBrokenTrajectory b lv p q u c) :
+    D.RunsAlongBrokenTrajectory (b.1, Fin.init b.2.1, Fin.init b.2.2) lv p q u
+      (c.1, Fin.init c.2.1, Fin.init c.2.2) where
+  fst_mem_orbit := hc.fst_mem_orbit
+  entrance_mem_orbit j := by simpa only [Fin.init_def] using hc.entrance_mem_orbit j.castSucc
+  exit_mem_orbit j := by simpa only [Fin.init_def] using hc.exit_mem_orbit j.castSucc
+  of_transitTime_eq_top j := by
+    simpa only [Fin.init_def, Fin.val_castSucc] using hc.of_transitTime_eq_top j.castSucc
+
+end RunsAlongBrokenTrajectory
 
 variable {D} {n : ℕ}
   [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
