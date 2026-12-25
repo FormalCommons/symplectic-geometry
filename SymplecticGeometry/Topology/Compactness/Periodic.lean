@@ -10,6 +10,7 @@ public import Mathlib.Analysis.Normed.Group.Basic
 public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Algebra.Field.Periodic
 import TauCeti.Topology.Instances.Real.Periodic
+import SymplecticGeometry.Topology.MetricSpace.Tube
 
 /-!
 # Compact range of a family that is periodic in a real parameter
@@ -24,6 +25,10 @@ only a bound on the norm.
 That Tau Ceti bound, applied on a compact subspace, bounds a map `g` on `ℝ × V` that is
 continuous on `univ ×ˢ K` for a compact `K` and periodic in its first variable
 (`IsCompact.exists_forall_norm_le_of_continuousOn_of_periodic`).
+
+A family `f t`, periodic in `t ∈ ℝ` and jointly continuous, that sends a point `x₀` into an open
+set `U` for every `t` sends one ball about `x₀` into `U` for every `t`
+(`Function.Periodic.exists_ball_mapsTo`), by the tube lemma over one period.
 -/
 
 public section
@@ -46,6 +51,22 @@ theorem Periodic.isCompact_range_uncurry {X α : Type*} [TopologicalSpace X] [Co
     exact ⟨(t', x), ⟨ht', mem_univ x⟩, by simp [hft]⟩
   rw [this]
   exact (isCompact_uIcc.prod isCompact_univ).image hf
+
+/-- A family `f t x`, periodic in `t ∈ ℝ` with a nonzero period and jointly continuous in
+`(t, x)`, that sends `x₀` into an open set `U` for every `t`, sends one ball about `x₀` into `U`
+for every `t`. -/
+theorem Periodic.exists_ball_mapsTo {X Y : Type*} [PseudoMetricSpace X] [TopologicalSpace Y]
+    {f : ℝ → X → Y} {c : ℝ} (hp : Periodic f c) (hc : c ≠ 0) (hf : Continuous (uncurry f))
+    {U : Set Y} (hU : IsOpen U) {x₀ : X} (h0 : ∀ t, f t x₀ ∈ U) :
+    ∃ ρ > 0, ∀ t, MapsTo (f t) (Metric.ball x₀ ρ) U := by
+  obtain ⟨ρ, hρ, hρU⟩ := (isCompact_uIcc (a := 0) (b := c)).exists_prod_ball_subset (y := x₀)
+    (hU.preimage hf) fun ⟨t, x⟩ ⟨_, (hx : x = x₀)⟩ ↦ hx ▸ h0 t
+  refine ⟨ρ, hρ, fun t x hx ↦ ?_⟩
+  have himage := hp.image_uIcc hc 0
+  rw [zero_add] at himage
+  obtain ⟨t', ht', hft⟩ : f t ∈ f '' uIcc 0 c := himage.symm ▸ mem_range_self t
+  rw [← hft]
+  exact hρU (mk_mem_prod ht' hx)
 
 end Function
 

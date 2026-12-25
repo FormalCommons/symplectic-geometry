@@ -157,15 +157,11 @@ private theorem exists_pos_forall_exists_bubbleTreeSpheres_of_reading (σ : JHSi
       ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y) (𝓝[>] 0) (𝓝 0) :=
     IntegrableAtFilter.tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero ⟨V, hV.mem_nhds hzV,
       hvint.congr_set_ae (sdiff_null_ae_eq_self (Z.finite_toSet.measure_zero _)).symm⟩
+  obtain ⟨hsm, hlin⟩ := σ.eventually_contMDiffOn_and_isComplexLinearMap_onePoint
+    (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (p := p ∘ χ) (fun _ ↦ rfl) hc (ball 0 S)
   refine hsum (p := p ∘ χ) (Ω := ball 0 S) (c₀ := z) hT hη (hηδ.trans_le (min_le_left _ _))
     (hm₀ z hz hzV) (hp.comp hχ.tendsto_atTop) (.of_forall fun k ↦ hpC _) isOpen_ball
-    ball_subset_closedBall (hS hz)
-    (.of_forall fun k ↦
-      ((contMDiff_of_onePoint_of_exists_forall_eq_smul (hw (χ k)) hc).of_le
-        (by simp)).contMDiffOn)
-    (.of_forall fun k y _ ↦
-      SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_exists_forall_eq_smul ω (hhol (χ k))
-        hc y)
+    ball_subset_closedBall (hS hz) hsm hlin
     (.of_forall fun k ↦ (SmoothTwoForm.integrable_floerEnergyDensity_zero_of_exists_forall_eq_smul
       (hw (χ k)) hc).integrableOn)
     (IsConvergentRoot.zero_one z) hg0 ?_

@@ -51,6 +51,16 @@ prism to that subcomplex to `L.toOrderedTriangulation` is the first projection: 
 barycentric coordinates of `s`, both sides send a point to the combination of the first
 coordinates of the vertices of its support, weighted by its barycentric coordinates.
 
+At the two ends this correspondence also respects the orders of the vertices, since the prism
+orders its vertices at level `0` as those of `s` and at level `1` as those of `r`. So the
+restriction of the prism to its subcomplex at level `1` is `r.toOrderedTriangulation`, and the
+one at level `0` is `s`, each up to an order-preserving relabelling of the vertices under which
+the comparison map is the first projection
+(`OrderedTriangulation.Retriangulation.coe_ofVertexEquiv_prismLevelOneOrderIso`,
+`OrderedTriangulation.Retriangulation.coe_ofVertexEquiv_prismLevelZeroOrderIso`). At level `0`
+the relabelling goes through the trivial retriangulation, whose vertices `Pi.single v 1` are
+ordered as the vertices `v` of `s` (`Retriangulation.defaultVerticesOrderIso`).
+
 ## Main definitions
 
 * `OrderedTriangulation.Retriangulation.prismComplex`: the prism complex in `(s.ι → ℝ) × ℝ`.
@@ -62,6 +72,9 @@ coordinates of the vertices of its support, weighted by its barycentric coordina
 * `OrderedTriangulation.Retriangulation.prismLevelVerticesEquiv`: the vertices of the subcomplex
   at level `c` correspond to those of a retriangulation `L` whose copy at level `c` is the
   prism complex there.
+* `OrderedTriangulation.Retriangulation.prismLevelOneOrderIso`,
+  `OrderedTriangulation.Retriangulation.prismLevelZeroOrderIso`: the vertices of the subcomplex
+  at level `1` are ordered as those of `r`, and those at level `0` as those of `s`.
 
 ## Main results
 
@@ -80,6 +93,11 @@ coordinates of the vertices of its support, weighted by its barycentric coordina
   correspondence carries the faces of the subcomplex onto those of `L`, and the
   piecewise-linear homeomorphism that it gives onto `L.toOrderedTriangulation` is the first
   projection.
+* `OrderedTriangulation.Retriangulation.map_prismLevelOneOrderIso`,
+  `OrderedTriangulation.Retriangulation.coe_ofVertexEquiv_prismLevelOneOrderIso`,
+  `OrderedTriangulation.Retriangulation.map_prismLevelZeroOrderIso`,
+  `OrderedTriangulation.Retriangulation.coe_ofVertexEquiv_prismLevelZeroOrderIso`: the ends of
+  the prism are `r` at level `1` and `s` at level `0`, up to these order isomorphisms.
 
 ## Implementation notes
 
@@ -497,6 +515,134 @@ theorem coe_ofVertexEquiv_prismLevelVerticesEquiv
   exact congrArg (Finsupp.linearCombination ℝ · _) (funext fun p => by
     rw [Function.comp_apply, Function.comp_apply, LinearMap.fst_apply]
     exact prismLevelVerticesEquiv_apply_val h p)
+
+/-! ### The two ends of the prism with their vertex orders -/
+
+variable (r)
+
+/-- The vertices of the subcomplex of the prism at level `1` are ordered as the vertices of `r`:
+the bijection `prismLevelVerticesEquiv` for `L = r`, which sends the vertex `(v, 1)` to `v`, is
+an order isomorphism. -/
+def prismLevelOneOrderIso : (r.prismLevel 1).vertices ≃o r.complex.Vertex where
+  toEquiv := prismLevelVerticesEquiv r.restrict_prismComplex_one
+  map_rel_iff' {p q} :=
+    (r.prismVertex_le_iff_of_level_one (mem_vertices_prismLevel_iff.mp p.property)
+      (mem_vertices_prismLevel_iff.mp q.property)
+      (prismLevelVerticesEquiv r.restrict_prismComplex_one p).property
+      (prismLevelVerticesEquiv r.restrict_prismComplex_one q).property).symm
+
+@[simp]
+theorem prismLevelOneOrderIso_toEquiv :
+    r.prismLevelOneOrderIso.toEquiv = prismLevelVerticesEquiv r.restrict_prismComplex_one :=
+  (rfl)
+
+@[simp]
+theorem prismLevelOneOrderIso_apply_val (p : (r.prismLevel 1).vertices) :
+    (r.prismLevelOneOrderIso p).val = p.val.val.1 :=
+  (rfl)
+
+@[simp]
+theorem prismLevelOneOrderIso_symm_apply_val_val (v : r.complex.Vertex) :
+    (r.prismLevelOneOrderIso.symm v).val.val = (v.val, 1) :=
+  (rfl)
+
+/-- The order isomorphism `prismLevelOneOrderIso` carries the faces of the subcomplex of the
+prism at level `1`, as a complex on its own vertices, onto those of `r.toOrderedTriangulation`. -/
+theorem map_prismLevelOneOrderIso :
+    (r.prismLevel 1).toComplexOnVertices.toPreAbstractSimplicialComplex.map
+        r.prismLevelOneOrderIso.toEquiv.toEmbedding =
+      r.toOrderedTriangulation.K.toPreAbstractSimplicialComplex :=
+  map_prismLevelVerticesEquiv r.restrict_prismComplex_one
+
+/-- **The end of the prism at level `1` is `r`.** The piecewise-linear homeomorphism given by the
+order isomorphism `prismLevelOneOrderIso`, from the restriction of the prism to its subcomplex
+at level `1` to `r.toOrderedTriangulation`, sends `x` to `x.1`. -/
+theorem coe_ofVertexEquiv_prismLevelOneOrderIso {A : Set (M × StdSimplex ℝ (Fin 2))}
+    (hA : A = r.prism.e '' realizationPolyhedron r.prism.K (r.prismLevel 1)) :
+    ⇑(PLHomeomorph.ofVertexEquiv (s := r.prism.restrict (r.prismLevel 1) (r.prismLevel_le 1) A hA)
+        (t := r.toOrderedTriangulation) r.prismLevelOneOrderIso.toEquiv
+        r.map_prismLevelOneOrderIso) = fun x : A => (x : M × StdSimplex ℝ (Fin 2)).1 :=
+  coe_ofVertexEquiv_prismLevelVerticesEquiv r.restrict_prismComplex_one hA
+
+/-- The vertices of the subcomplex of the prism at level `0` are ordered as the vertices of `s`:
+the vertex `(Pi.single v 1, 0)` corresponds to `v`. This is the bijection
+`prismLevelVerticesEquiv` for the trivial retriangulation, followed by the inverse of
+`Retriangulation.defaultVerticesOrderIso`. -/
+def prismLevelZeroOrderIso : (r.prismLevel 0).vertices ≃o s.ι where
+  toEquiv := (prismLevelVerticesEquiv (L := default) r.restrict_prismComplex_zero).trans
+    defaultVerticesOrderIso.symm.toEquiv
+  map_rel_iff' {p q} := by
+    have key (p : (r.prismLevel 0).vertices) : p.val.val = (Pi.single
+        (defaultVerticesOrderIso.symm
+          (prismLevelVerticesEquiv (L := default) r.restrict_prismComplex_zero p)) 1, 0) := by
+      refine Prod.ext ?_ (mem_vertices_prismLevel_iff.mp p.property)
+      rw [← defaultVerticesOrderIso_apply_val, OrderIso.apply_symm_apply,
+        prismLevelVerticesEquiv_apply_val]
+    exact (r.prismVertex_le_iff_of_level_zero (key p) (key q)).symm
+
+/-- The order isomorphism `prismLevelZeroOrderIso` is the bijection `prismLevelVerticesEquiv`
+for the trivial retriangulation, followed by the inverse of `defaultVerticesOrderIso`. -/
+theorem prismLevelZeroOrderIso_apply (p : (r.prismLevel 0).vertices) :
+    r.prismLevelZeroOrderIso p = defaultVerticesOrderIso.symm
+      (prismLevelVerticesEquiv (L := default) r.restrict_prismComplex_zero p) :=
+  (rfl)
+
+/-- The vertex of the subcomplex of the prism at level `0` that corresponds to the vertex `v`
+of `s` is `(Pi.single v 1, 0)`. -/
+@[simp]
+theorem prismLevelZeroOrderIso_symm_apply_val_val (v : s.ι) :
+    (r.prismLevelZeroOrderIso.symm v).val.val = (Pi.single v 1, 0) :=
+  -- `defaultVerticesOrderIso` is not exposed here, so its value is read off its lemma.
+  congrArg (·, (0 : ℝ)) (defaultVerticesOrderIso_apply_val v)
+
+/-- The first coordinate of the vertex `p` of the subcomplex of the prism at level `0` is the
+standard basis vector `Pi.single v 1` of the vertex `v` of `s` that `prismLevelZeroOrderIso`
+sends `p` to. -/
+@[simp]
+theorem single_prismLevelZeroOrderIso_apply (p : (r.prismLevel 0).vertices) :
+    Pi.single (r.prismLevelZeroOrderIso p) (1 : ℝ) = p.val.val.1 := by
+  simpa using congrArg Prod.fst
+    (r.prismLevelZeroOrderIso_symm_apply_val_val (r.prismLevelZeroOrderIso p)).symm
+
+/-- The order isomorphism `prismLevelZeroOrderIso` carries the faces of the subcomplex of the
+prism at level `0`, as a complex on its own vertices, onto those of `s`. -/
+theorem map_prismLevelZeroOrderIso :
+    (r.prismLevel 0).toComplexOnVertices.toPreAbstractSimplicialComplex.map
+        r.prismLevelZeroOrderIso.toEquiv.toEmbedding = s.K.toPreAbstractSimplicialComplex := by
+  have hg := map_prismLevelVerticesEquiv (L := default) r.restrict_prismComplex_zero
+  have hd := congrArg (·.map (defaultVerticesOrderIso (s := s)).symm) map_defaultVerticesOrderIso
+  simp only [Equiv.coe_toEmbedding, PreAbstractSimplicialComplex.map_map] at hg hd
+  rw [Equiv.coe_toEmbedding, show ⇑r.prismLevelZeroOrderIso.toEquiv =
+      ⇑defaultVerticesOrderIso.symm ∘ ⇑(prismLevelVerticesEquiv (L := default)
+        r.restrict_prismComplex_zero) from funext r.prismLevelZeroOrderIso_apply,
+    ← PreAbstractSimplicialComplex.map_map, hg]
+  refine hd.symm.trans ?_
+  rw [show ⇑defaultVerticesOrderIso.symm ∘ ⇑(defaultVerticesOrderIso (s := s)).toEquiv = id from
+    funext defaultVerticesOrderIso.symm_apply_apply, PreAbstractSimplicialComplex.map_id]
+
+/-- **The end of the prism at level `0` is `s`.** The piecewise-linear homeomorphism given by the
+order isomorphism `prismLevelZeroOrderIso`, from the restriction of the prism to its subcomplex
+at level `0` to `s`, sends `x` to `x.1`. -/
+theorem coe_ofVertexEquiv_prismLevelZeroOrderIso {A : Set (M × StdSimplex ℝ (Fin 2))}
+    (hA : A = r.prism.e '' realizationPolyhedron r.prism.K (r.prismLevel 0)) :
+    ⇑(PLHomeomorph.ofVertexEquiv (s := r.prism.restrict (r.prismLevel 0) (r.prismLevel_le 0) A hA)
+        (t := s) r.prismLevelZeroOrderIso.toEquiv r.map_prismLevelZeroOrderIso) =
+      fun x : A => (x : M × StdSimplex ℝ (Fin 2)).1 := by
+  funext x
+  refine s.e.symm.injective (Subtype.ext ?_)
+  have h₁ := congrFun (coe_ofVertexEquiv_prismLevelVerticesEquiv (L := default)
+    r.restrict_prismComplex_zero hA) x
+  have h₂ := PLHomeomorph.e_symm_ofVertexEquiv_apply_val
+    (s := r.prism.restrict (r.prismLevel 0) (r.prismLevel_le 0) A hA)
+    (t := (default : s.Retriangulation).toOrderedTriangulation) _
+    (map_prismLevelVerticesEquiv (L := default) r.restrict_prismComplex_zero) x
+  rw [h₁, coe_default_e_symm_apply] at h₂
+  rw [PLHomeomorph.e_symm_ofVertexEquiv_apply_val]
+  refine Finsupp.mapDomain_injective defaultVerticesOrderIso.injective ?_
+  rw [h₂, ← Finsupp.mapDomain_comp]
+  exact congrArg (Finsupp.mapDomain · _) (funext fun p => by
+    rw [Function.comp_apply, OrderIso.coe_toEquiv, prismLevelZeroOrderIso_apply,
+      OrderIso.apply_symm_apply])
 
 end Retriangulation
 

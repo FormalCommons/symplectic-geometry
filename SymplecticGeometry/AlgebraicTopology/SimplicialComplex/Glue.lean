@@ -137,6 +137,16 @@ theorem inr_injective : Function.Injective (inr φ) := by
 theorem inr_inj {u v : κ} : inr φ u = inr φ v ↔ u = v :=
   (inr_injective φ).eq_iff
 
+/-- A vertex `u` of `ι` and an element `v` of `κ` are the same glued vertex exactly when `v` is a
+vertex of `Q` and `u` is `φ.symm v`. -/
+theorem inl_eq_inr_iff {u : ι} {v : κ} :
+    inl u = inr φ v ↔ ∃ h : v ∈ Q.vertices, u = φ.symm ⟨v, h⟩ := by
+  by_cases h : v ∈ Q.vertices
+  · rw [inr_of_mem φ h, inl_inj]
+    exact ⟨fun huv ↦ ⟨h, huv⟩, fun ⟨_, huv⟩ ↦ huv⟩
+  · rw [inr_of_notMem φ h]
+    exact ⟨fun huv ↦ (inl_ne_sum_inr _ _ huv).elim, fun ⟨h', _⟩ ↦ (h h').elim⟩
+
 /-- Every glued vertex comes from `ι` or from `κ`. -/
 theorem range_inl_union_range_inr : Set.range inl ∪ Set.range (inr φ) = Set.univ := by
   refine Set.eq_univ_of_forall fun w ↦ ?_
