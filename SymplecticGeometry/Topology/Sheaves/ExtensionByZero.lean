@@ -285,11 +285,11 @@ theorem isIso_extendByZeroAdjunction_counit_app {FC : C → C → Type*} {CC : C
   · exact ⟨(hF x hx).to_ _, (U.isZero_stalk_extendByZero_obj _ hx).eq_of_src _ _,
       (hF x hx).eq_of_src _ _⟩
 
-/-- For a sheaf `F` on `X`, with values in a concrete category whose forgetful functor preserves
-limits and filtered colimits and reflects isomorphisms, the counit `j_! j^* F → F` of the
-adjunction between extension by zero and restriction along the inclusion `j` of an open subset
-`U` is a monomorphism: it is an isomorphism on the stalks at the points of `U`, and the stalks of
-`j_! j^* F` vanish at the other points.
+/-- For a sheaf `F` on a space `TopCat.of Y`, with values in a concrete category whose forgetful
+functor preserves limits and filtered colimits and reflects isomorphisms, the counit
+`j_! j^* F → F` of the adjunction between extension by zero and restriction along the inclusion
+`j` of an open subset `U` is a monomorphism: it is an isomorphism on the stalks at the points of
+`U`, and the stalks of `j_! j^* F` vanish at the other points.
 
 The space is written `TopCat.of Y`, as in
 `isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app_self`, so that instance search finds
