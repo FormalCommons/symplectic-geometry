@@ -9,10 +9,10 @@ public import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.Unit
 public import TauCeti.Geometry.Manifold.Flow.Periodic
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 import SymplecticGeometry.Geometry.Manifold.Flow.LinearizedFlowAlong
+import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.PeriodicOrbitFrame
 import TauCeti.Analysis.Calculus.ContinuousLinearMapInverse
 import TauCeti.Geometry.Symplectic.Floer.Sobolev.UnitaryFrame
-import TauCeti.Geometry.Symplectic.Hamiltonian.LinearizedFlow
-import TauCeti.Geometry.Symplectic.QuasiPeriodicFrame
+import TauCeti.Geometry.Symplectic.SymplecticTransport
 
 /-!
 # Loops of unitary frames along periodic Hamiltonian orbits
@@ -25,16 +25,15 @@ right real dimension. The orbit need not be nondegenerate.
 
 The construction has three steps.
 
-1. The derivative `P` of the time-one map at `γ 0` preserves `ω` at `γ 0`, so Tau Ceti's
-   `TauCeti.SymplecticForm.exists_contDiff_frame_comp_add_one` gives a smooth family of
-   symplectic frames `Ψ t : F → T_(γ 0) M` with `P ∘ Ψ (t + 1) = Ψ t`.
-2. Transported along `γ` by the linearized flow `Φ t = dφ_{0,t}(γ 0)`, which preserves `ω`
-   (`TauCeti.SmoothTwoForm.eval₂_linearizedFlowAlong`) and satisfies `Φ (t + 1) = Φ t ∘ P`
-   (`TauCeti.linearizedFlowAlong_add_period_apply`), the frames `φ t = Φ t ∘ Ψ t` along `γ` are
-   symplectic, of period one, and smooth into the tangent bundle
+1. `TauCeti.SmoothTwoForm.exists_contDiff_symplecticFrame_linearizedFlowAlong_add_one` gives a
+   smooth family `Ψ t : F → T_(γ 0) M` such that, with `Φ t = dφ_{0,t}(γ 0)` the linearized
+   flow, the frames `φ t = Φ t ∘ Ψ t` along `γ` are symplectic and of period one.
+2. These frames are smooth into the tangent bundle
    (`TauCeti.contMDiff_totalSpaceMk_linearizedFlowAlong_prod`).
-3. The structures `K t = φ t⁻¹ ∘ J (γ t) ∘ φ t` on `F` are compatible with `Im ⟪·, ·⟫` and smooth
-   in `t`, since `Φ t⁻¹ ∘ J (γ t) ∘ Φ t` is (`TauCeti.contDiff_linearizedFlowAlong_symm_comp`).
+3. The structures `K t = φ t⁻¹ ∘ J (γ t) ∘ φ t` on `F`, transported from `J (γ t)` along `φ t⁻¹`
+   (`TauCeti.AlmostComplexStructure.transport`), are compatible with `Im ⟪·, ·⟫`
+   (`TauCeti.SymplecticForm.Compatible.transport`) and smooth in `t`, since `Φ t⁻¹ ∘ J (γ t) ∘ Φ t`
+   is (`TauCeti.contDiff_linearizedFlowAlong_symm_comp`).
    Tau Ceti's `TauCeti.SymplecticForm.exists_unitaryFrame` gives unitary frames `U (K t)`, smooth
    in `K t`, and `ψ t = φ t ∘ U (K t)` is the loop of unitary frames.
 
@@ -62,40 +61,6 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [IsManifold I (⊤ : ℕ∞) M] [T2Space M] [I.Boundaryless]
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
   {ω : SmoothTwoForm I M} {X : ℝ → (x : M) → TangentSpace I x} {γ : ℝ → M}
-
-/-- Steps 1 and 2: a smooth family `Ψ t` of frames at `γ 0` whose transport `Φ t ∘ Ψ t` by the
-linearized flow is a symplectic frame along `γ` of period one. -/
-private theorem exists_contDiff_frame_linearizedFlowAlong (hω : ω.IsClosed)
-    (hωn : ω.IsNondegenerate) {G : ℝ → M → ℝ} (hXG : ∀ t, ω.IsHamiltonianVectorField (G t) (X t))
-    (hG : ∀ t, ContMDiff I 𝓘(ℝ) 2 (G t)) (hper : Periodic X 1)
-    (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
-      (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
-    (hXs : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 2
-      (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
-    (hγ : ∀ u, HasMFDerivAt 𝓘(ℝ, ℝ) I γ u ((1 : ℝ →L[ℝ] ℝ).smulRight (X u (γ u))))
-    (hγ1 : γ 1 = γ 0) (hF : Module.finrank ℝ F = Module.finrank ℝ E) :
-    ∃ Ψ : ℝ → F →L[ℝ] E, ContDiff ℝ (⊤ : ℕ∞) Ψ ∧ (∀ t, (Ψ t).IsInvertible) ∧
-      (∀ t v w, ω.eval₂ (γ t) (linearizedFlowAlong hX hγ t (Ψ t v))
-        (linearizedFlowAlong hX hγ t (Ψ t w)) = (inner ℂ v w).im) ∧
-      ∀ t v, linearizedFlowAlong hX hγ (t + 1) (Ψ (t + 1) v) =
-        linearizedFlowAlong hX hγ t (Ψ t v) := by
-  let σ : SymplecticForm E := hωn.symplecticFormAt (γ 0)
-  have hΦω (t : ℝ) (a b : E) :
-      ω.eval₂ (γ t) (linearizedFlowAlong hX hγ t a) (linearizedFlowAlong hX hγ t b) = σ a b :=
-    (SmoothTwoForm.eval₂_linearizedFlowAlong hω hXG hG hXs hγ t a b).trans
-      (hωn.symplecticFormAt_apply (γ 0) a b).symm
-  let P : E →L[ℝ] E := mfderiv I I (timeDependentFlowOf X 0 1) (γ 0)
-  have hΦP (t : ℝ) (v : E) :
-      linearizedFlowAlong hX hγ (t + 1) v = linearizedFlowAlong hX hγ t (P v) :=
-    linearizedFlowAlong_add_period_apply hX hγ hper hγ1 t v
-  have hP (u v : E) : σ (P u) (P v) = σ u v := by
-    have hΦ1 (w : E) : linearizedFlowAlong hX hγ 1 w = P w := linearizedFlowAlong_apply hX hγ 1 w
-    have h := hΦω 1 u v
-    rw [hΦ1, hΦ1, hγ1] at h
-    exact (hωn.symplecticFormAt_apply (γ 0) (P u) (P v)).trans h
-  obtain ⟨Ψ, hΨ, hΨi, hΨσ, hΨP⟩ := σ.exists_contDiff_frame_comp_add_one hF P hP
-  refine ⟨Ψ, hΨ, hΨi, fun t v w ↦ by rw [hΦω, hΨσ], fun t v ↦ ?_⟩
-  rw [hΦP, ← ContinuousLinearMap.comp_apply P, hΨP]
 
 /-- Step 3, first half: for a symplectic frame `φ t = Φ t ∘ Ψ t` along `γ` of period one, with `Ψ`
 smooth, the structures `K t = φ t⁻¹ ∘ J (γ t) ∘ φ t` on `F` are compatible with `Im ⟪·, ·⟫`,
@@ -133,26 +98,27 @@ private theorem exists_compatible_conj_frame {J : SmoothAlmostComplexStructure I
   -- see through that, so the composite is unfolded by the term below.
   have hAv (t : ℝ) (w : E) : Φ t (A t w) = J (γ t) (Φ t w) :=
     (Φ t).apply_symm_apply _
-  -- The structures `K t = φ t⁻¹ ∘ J (γ t) ∘ φ t`.
-  let L : ℝ → F →L[ℝ] F := fun t ↦
-    ((φ t).inverse ∘L (J.toEndomorphism (γ t) : E →L[ℝ] E) ∘L φ t : F →L[ℝ] F)
-  have hφL (t : ℝ) (v : F) : φ t (L t v) = J (γ t) (φ t v) :=
-    (hφi t).self_apply_inverse _
-  have hL (t : ℝ) (v : F) : L t (L t v) = -v := by
-    refine hφinj t ?_
-    rw [hφL, hφL]
-    exact (J.apply_apply (γ t) (φ t v)).trans (map_neg (φ t) v).symm
-  let K : ℝ → AlmostComplexStructure F := fun t ↦ .ofLinearMap (L t) (hL t)
+  -- The structures `K t = φ t⁻¹ ∘ J (γ t) ∘ φ t`, transported from `J (γ t)` along `φ t⁻¹`.
+  let e (t : ℝ) : F ≃L[ℝ] TangentSpace I (γ t) := (hφi t).toContinuousLinearEquiv
+  have he (t : ℝ) (v : F) : e t v = φ t v := (hφi t).toContinuousLinearEquiv_apply v
+  let K : ℝ → AlmostComplexStructure F := fun t ↦
+    (J.almostComplexStructureAt (γ t)).transport (e t).symm.toLinearEquiv
   have hφK (t : ℝ) (v : F) : φ t (K t v) = J (γ t) (φ t v) := by
-    rw [AlmostComplexStructure.ofLinearMap_apply, hφL]
+    have hK : K t v = (e t).symm (J (γ t) (e t v)) :=
+      (AlmostComplexStructure.transport_apply _ _ v).trans
+        (congrArg (e t).symm (J.almostComplexStructureAt_apply (γ t) _))
+    rw [hK, ← he]
+    exact ((e t).apply_symm_apply _).trans (congrArg (J (γ t)) (he t v))
   refine ⟨K, fun t ↦ ?_, ?_, fun t ↦ ?_, hφK⟩
-  · -- `φ t` carries `K t` to `J (γ t)` and `Im ⟪·, ·⟫` to `ω`.
-    refine .of_tames (((imInnerSymplecticForm F).invariant_iff _).2 fun v w ↦ ?_) fun v hv ↦ ?_
-    · rw [imInnerSymplecticForm_apply, imInnerSymplecticForm_apply, ← hφω, ← hφω, hφK, hφK]
-      exact hJ.invariant.apply (γ t) _ _
-    · rw [imInnerSymplecticForm_apply, ← hφω, hφK]
-      exact SmoothTwoForm.tames_iff.1 hJ.tames (γ t) (φ t v) fun h ↦
-        hv (hφinj t (h.trans (map_zero _).symm))
+  · -- `φ t` carries `Im ⟪·, ·⟫` to `ω`, so `φ t⁻¹` carries `ω` at `γ t` to `Im ⟪·, ·⟫`.
+    have hσ : SymplecticForm.IsSymplectomorphism (imInnerSymplecticForm F)
+        (hJ.isNondegenerate.symplecticFormAt (γ t)) (e t).toLinearEquiv :=
+      SymplecticForm.isSymplectomorphism_iff.2 fun v w ↦ by
+        rw [SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply, imInnerSymplecticForm_apply]
+        -- `e t` is applied through its underlying linear equivalence, which `he` does not match.
+        exact (congrArg₂ (ω.eval₂ (γ t)) (he t v) (he t w)).trans (hφω t v w)
+    rw [← SymplecticForm.isSymplectomorphism_iff_transport_eq.1 hσ.symm]
+    exact (hJ.compatibleAt (γ t)).transport _
   · -- `K t = Ψ t⁻¹ ∘ A t ∘ Ψ t`.
     have h : (fun t ↦ (K t).toLinearMap.toContinuousLinearMap) =
         fun t ↦ (Ψ t).inverse ∘L A t ∘L Ψ t := by
@@ -187,8 +153,10 @@ theorem exists_isUnitaryLoopFrame (hω : ω.IsClosed) {J : SmoothAlmostComplexSt
   obtain ⟨hγd, hγp⟩ := mem_periodicSolutions.1 hγ
   have hX1 := hX.of_le (show (1 : WithTop ℕ∞) ≤ (⊤ : ℕ∞) by simp)
   have hγ1 : γ 1 = γ 0 := by simpa using hγp 0
-  obtain ⟨Ψ, hΨ, hΨi, hΨω, hΨP⟩ := exists_contDiff_frame_linearizedFlowAlong hω
-    hJ.isNondegenerate hXG hG hper hX1 (hX.of_le (by simp)) hγd hγ1 hF
+  -- Step 1: `Ψ`, whose transport `Φ t ∘ Ψ t` is a symplectic frame of period one.
+  obtain ⟨Ψ, hΨ, hΨi, hΨω, hΨP⟩ :=
+    SmoothTwoForm.exists_contDiff_symplecticFrame_linearizedFlowAlong_add_one hω
+      hJ.isNondegenerate hXG hG hper hX1 (hX.of_le (by simp)) hγd hγ1 hF
   set Φ := linearizedFlowAlong hX1 hγd
   -- The symplectic frame `φ t = Φ t ∘ Ψ t` along `γ`.
   let φ : ℝ → F →L[ℝ] E := fun t ↦ ((Φ t).toContinuousLinearMap ∘L Ψ t : F →L[ℝ] E)
