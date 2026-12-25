@@ -271,7 +271,9 @@ lemma range_map_ofSubset_compl_subset {M : Type w} [TopologicalSpace M] {S T : S
 /-- **The class of a singular simplex in local homology** is compatible with the restriction
 `Hₙ₊₁(M, M ∖ T) ⟶ Hₙ₊₁(M, M ∖ S)` for `S ⊆ T`: a simplex whose faces avoid `T` has faces
 avoiding `S`. -/
-@[reassoc (attr := simp)]
+-- Not a `simp` lemma: `ofSubset` unfolds in the keys to a subtype of `(TopCat.of M).carrier`,
+-- which `simp` reduces to `M` in a goal but not in a lemma's keys, so `simp` would never try it.
+@[reassoc]
 lemma relClass_localHomologyRestriction {M : Type w} [TopologicalSpace M] {S T : Set M}
     (h : S ⊆ T) (σ : (TopCat.toSSet.obj (TopCat.of M)) _⦋n + 1⦌)
     (hσ : ∀ i, Set.range ((TopCat.of M).toSSetObjEquiv _ ((TopCat.toSSet.obj _).δ i σ)) ⊆
