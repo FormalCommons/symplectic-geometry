@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Data.Fintype.BigOperators
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeCurve
 
 /-!
@@ -21,11 +22,11 @@ other level, and `ν k` keeps its parent in `T`.
 
 Indexing the trees by `κ` rather than by the levels of `T` lets a single tree be spliced in with
 no cast: for `κ = Unit` and `ν = fun _ ↦ j`, the family is `fun _ ↦ R`, and the levels of
-`spliceNecks` are those of `T` and those of `R` other than `l`, as for
-`SymplecticGeometry.Floer.BubbleLevelTree.splice`; the `example`s at the end of the file give
-the root, the parents and the bubbling points in each of its cases. For a set `N` of levels, take
-`κ = N` and `ν = Subtype.val`, as `AllNeckTrees.lean` does to put trees of components into the
-necks above the levels of a tree of spheres. Nothing here depends on what the levels stand for.
+`spliceNecks` are those of `T` and those of `R` other than `l`. This is how
+`SymplecticGeometry.Floer.BubbleLevelTree.splice` of `BubbleTreeSplice.lean` is defined. For a
+set `N` of levels, take `κ = N` and `ν = Subtype.val`, as `AllNeckTrees.lean` does to put trees
+of components into the necks above the levels of a tree of spheres. Nothing here depends on what
+the levels stand for.
 
 ## Main definitions
 
@@ -38,6 +39,8 @@ necks above the levels of a tree of spheres. Nothing here depends on what the le
   `SymplecticGeometry.Floer.BubbleLevelTree.spliceNecksRoot`,
   `SymplecticGeometry.Floer.BubbleLevelTree.spliceNecksW`: its parent map, root and bubbling
   points, on `SpliceNecksLevel`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.spliceNecksSphere`: the spheres of `spliceNecks`,
+  given spheres `u` on `T` and `v k` on each `R k`.
 
 ## Main results
 
@@ -53,6 +56,11 @@ necks above the levels of a tree of spheres. Nothing here depends on what the le
 * `SymplecticGeometry.Floer.BubbleLevelTree.natCard_parent_eq_some_le_natCard_spliceNecks_inl`,
   `SymplecticGeometry.Floer.BubbleLevelTree.natCard_parent_eq_some_le_natCard_spliceNecks_inr`:
   no level loses children.
+* `SymplecticGeometry.Floer.BubbleLevelTree.isAttached_spliceNecksSphere`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.isAttached_spliceNecksSphere_const`: the spheres of
+  `spliceNecks` are attached.
+* `SymplecticGeometry.Floer.BubbleLevelTree.sum_spliceNecksSphere`: a sum over the spheres of
+  `spliceNecks` is the sum over `T` plus the sums over the levels that it keeps of the `R k`.
 
 ## Implementation notes
 
@@ -61,10 +69,7 @@ A level `r` of `R k` and the level `ν k`, read as `l k`, find their parents in 
 `l k` is a leaf, and otherwise the parent of `ν k` in `T`. The relation "is a child of" is well
 founded since it maps into the lexicographic product of that of `T`, read through the map that
 sends the levels of `R k` to `ν k`, and of that of the trees `R k`, below which the levels of `T`
-are put. This follows `insertAt` and `wellFounded_insertParent` of
-`BubbleTreeSplice.lean`, with the leaves `l k` left out of the type of levels from the start
-instead of being erased afterwards. The children counts follow
-`natCard_parent_eq_some_le_natCard_splice_inl` and `natCard_parent_eq_some_le_natCard_splice_inr`.
+are put. The leaves `l k` are left out of the type of levels from the start.
 
 ## References
 
@@ -75,6 +80,8 @@ instead of being erased afterwards. The children counts follow
 public noncomputable section
 
 open Function Set
+open scoped OnePoint
+open Complex (equivRealProdCLM)
 
 namespace SymplecticGeometry.Floer.BubbleLevelTree
 
@@ -703,79 +710,110 @@ theorem natCard_parent_eq_some_le_natCard_spliceNecks_inr (k : κ) (r : {r : (R 
 
 end spliceNecks
 
-/-! ### A single tree
+section Sphere
 
-For `κ = Unit` and `ν = fun _ ↦ j`, `spliceNecks` splices one tree `R` into the edge above the
-level `j` of `T`, at its leaf `l`, with no cast, as `splice` does. The following examples give
-its root, parents and bubbling points in each case of `splice`: `j` the root of `T` or not, and
-`l` the root of `R` or not. -/
+variable {M : Type*} {T : BubbleLevelTree w₀} {κ : Type} {ν : κ → T.ι}
+  {R : (k : κ) → BubbleLevelTree (T.w (ν k))} {l : (k : κ) → (R k).ι} {hν : Injective ν}
+  {hleaf : ∀ k r, (R k).parent r ≠ some (l k)}
 
-section single
+/-- **The spheres of the levels of `spliceNecks`**, given maps `u i` on the spheres of the levels
+`i` of `T` and `v k r` on those of the levels `r` of each tree `R k`. -/
+def spliceNecksSphere (u : T.ι → OnePoint ℂ → M) (v : (k : κ) → (R k).ι → OnePoint ℂ → M)
+    (x : (T.spliceNecks ν l hν hleaf).ι) : OnePoint ℂ → M :=
+  Sum.elim u (fun y ↦ v y.1 y.2.val) ((T.spliceNecksEquiv ν l hν hleaf).symm x)
 
-variable (T : BubbleLevelTree w₀) (j : T.ι) {R : BubbleLevelTree (T.w j)} {l : R.ι}
-  (hleaf : ∀ r, R.parent r ≠ some l)
+theorem spliceNecksSphere_def (u : T.ι → OnePoint ℂ → M)
+    (v : (k : κ) → (R k).ι → OnePoint ℂ → M) (x : (T.spliceNecks ν l hν hleaf).ι) :
+    spliceNecksSphere u v x =
+      Sum.elim u (fun y ↦ v y.1 y.2.val) ((T.spliceNecksEquiv ν l hν hleaf).symm x) :=
+  (rfl)
 
-local notation "S" =>
-  T.spliceNecks (fun _ : Unit ↦ j) (fun _ ↦ l) (fun _ _ _ ↦ rfl) (fun _ ↦ hleaf)
+/-- **The levels of `T` keep their spheres** in `spliceNecks`. -/
+@[simp]
+theorem spliceNecksSphere_spliceNecksInl (u : T.ι → OnePoint ℂ → M)
+    (v : (k : κ) → (R k).ι → OnePoint ℂ → M) (i : T.ι) :
+    spliceNecksSphere u v (T.spliceNecksInl ν l hν hleaf i) = u i := by
+  rw [spliceNecksSphere_def, ← spliceNecksEquiv_inl, Equiv.symm_apply_apply, Sum.elim_inl]
 
-/-- When `j` is not the root of `T`, the root is that of `T`, as in `splice_root_of_ne`. -/
-example (hj : j ≠ T.root) : (S).root = T.spliceNecksInl _ _ _ _ T.root :=
-  spliceNecks_root_of_forall fun _ h ↦ absurd h hj
+/-- The levels of the trees `R k` keep their spheres in `spliceNecks`. -/
+@[simp]
+theorem spliceNecksSphere_spliceNecksInr (u : T.ι → OnePoint ℂ → M)
+    (v : (k : κ) → (R k).ι → OnePoint ℂ → M) (k : κ) (r : {r : (R k).ι // r ≠ l k}) :
+    spliceNecksSphere u v (T.spliceNecksInr ν l hν hleaf k r) = v k r := by
+  rw [spliceNecksSphere_def, ← spliceNecksEquiv_inr, Equiv.symm_apply_apply, Sum.elim_inr]
 
-/-- When `j` is the root of `T` and `l` is not the root of `R`, the root is that of `R`, as in
-`splice_root_of_eq`. -/
-example (hl : l ≠ R.root) (hj : j = T.root) :
-    (S).root = T.spliceNecksInr _ _ _ _ () ⟨R.root, hl.symm⟩ :=
-  spliceNecks_root_of_eq hj hl.symm
+/-- **The spheres of `spliceNecks` are attached** when those of `T` and of every `R k` are
+attached and they agree at the new nodes: the sphere of the root of `R k` takes at `∞` the
+value of the sphere of the parent of `ν k` at `T.w (ν k)`, and the sphere of the parent of
+`l k` in `R k` takes at `(R k).w (l k)` the value of the sphere of `ν k` at `∞`. -/
+theorem isAttached_spliceNecksSphere {u : T.ι → OnePoint ℂ → M}
+    {v : (k : κ) → (R k).ι → OnePoint ℂ → M} (hu : T.IsAttached u)
+    (hv : ∀ k, (R k).IsAttached (v k))
+    (hroot : ∀ k i, T.parent (ν k) = some i →
+      v k (R k).root ∞ = u i (equivRealProdCLM.symm (T.w (ν k)) : ℂ))
+    (hlv : ∀ k p, (R k).parent (l k) = some p →
+      v k p (equivRealProdCLM.symm ((R k).w (l k)) : ℂ) = u (ν k) ∞) :
+    (T.spliceNecks ν l hν hleaf).IsAttached (spliceNecksSphere u v) := by
+  refine isAttached_iff.2 fun x y hxy ↦ ?_
+  induction x using spliceNecks_induction with
+  | inl i =>
+    rw [spliceNecksSphere_spliceNecksInl]
+    by_cases hi : ∃ k, ν k = i
+    · obtain ⟨k, rfl⟩ := hi
+      by_cases hl : l k = (R k).root
+      · rw [spliceNecks_parent_spliceNecksInl_self_of_eq_root hl] at hxy
+        obtain ⟨i, hi, rfl⟩ := Option.map_eq_some_iff.1 hxy
+        rw [spliceNecksSphere_spliceNecksInl, spliceNecks_w_spliceNecksInl_self_of_eq_root hl]
+        exact hu.apply_infty hi
+      · obtain ⟨p, hp⟩ := (R k).exists_parent_eq_some hl
+        rw [spliceNecks_parent_spliceNecksInl_self_of_parent_eq_some
+          (p := ⟨p, (R k).ne_of_parent_eq_some hp⟩) hp, Option.some_inj] at hxy
+        subst hxy
+        rw [spliceNecksSphere_spliceNecksInr, spliceNecks_w_spliceNecksInl_self]
+        exact (hlv k p hp).symm
+    · rw [spliceNecks_parent_spliceNecksInl_of_forall_ne (not_exists.1 hi)] at hxy
+      obtain ⟨k, hk, rfl⟩ := Option.map_eq_some_iff.1 hxy
+      rw [spliceNecksSphere_spliceNecksInl,
+        spliceNecks_w_spliceNecksInl_of_forall_ne (not_exists.1 hi)]
+      exact hu.apply_infty hk
+  | inr k r =>
+    rw [spliceNecksSphere_spliceNecksInr, spliceNecks_w_spliceNecksInr]
+    by_cases hr : r.val = (R k).root
+    · obtain ⟨r, hr'⟩ := r
+      obtain rfl : r = (R k).root := hr
+      rw [spliceNecks_parent_spliceNecksInr_root] at hxy
+      obtain ⟨i, hi, rfl⟩ := Option.map_eq_some_iff.1 hxy
+      rw [spliceNecksSphere_spliceNecksInl, w_root]
+      exact hroot k i hi
+    · obtain ⟨p, hp⟩ := (R k).exists_parent_eq_some hr
+      rw [spliceNecks_parent_spliceNecksInr_of_parent_eq_some
+        (r' := ⟨p, ne_of_forall_parent_ne_some (hleaf k) hp⟩) hp, Option.some_inj] at hxy
+      subst hxy
+      rw [spliceNecksSphere_spliceNecksInr]
+      exact (hv k).apply_infty hp
 
-/-- When `j` is the root of `T` and `l` is the root of `R`, the root is that of `T`, as in
-`splice_root_of_eq_of_eq`. -/
-example (hl : l = R.root) : (S).root = T.spliceNecksInl _ _ _ _ T.root :=
-  spliceNecks_root_of_forall fun _ _ ↦ hl
+/-- **Spheres of each `R k` that are all constant at the value of the sphere of `ν k` at `∞`**
+give, with attached spheres on `T`, attached spheres on `spliceNecks`. -/
+theorem isAttached_spliceNecksSphere_const {u : T.ι → OnePoint ℂ → M} (hu : T.IsAttached u) :
+    (T.spliceNecks ν l hν hleaf).IsAttached (spliceNecksSphere u fun k _ _ ↦ u (ν k) ∞) :=
+  isAttached_spliceNecksSphere hu (fun _ ↦ isAttached_const _ _)
+    (fun _ _ hi ↦ hu.apply_infty hi) fun _ _ _ ↦ rfl
 
-/-- The level `j` takes the parent of `l` in `R`, as in `splice_parent_spliceInl_self`. -/
-example {p : R.ι} (hp : R.parent l = some p) :
-    (S).parent (T.spliceNecksInl _ _ _ _ j) =
-      some (T.spliceNecksInr _ _ _ _ () ⟨p, R.ne_of_parent_eq_some hp⟩) :=
-  spliceNecks_parent_spliceNecksInl_self_of_parent_eq_some (k := ()) hp
+/-- **A sum over the spheres of `spliceNecks`** is the sum over the spheres of `T` plus the sum
+over the spheres of the levels `r ≠ l k` of the trees `R k`. It holds for any `Fintype`
+instance on the levels of `spliceNecks`. -/
+theorem sum_spliceNecksSphere {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β)
+    (u : T.ι → OnePoint ℂ → M) (v : (k : κ) → (R k).ι → OnePoint ℂ → M)
+    {_ : Fintype (T.spliceNecks ν l hν hleaf).ι} [Fintype (Σ k : κ, {r : (R k).ι // r ≠ l k})] :
+    ∑ x : (T.spliceNecks ν l hν hleaf).ι, f (spliceNecksSphere u v x) =
+      ∑ i, f (u i) + ∑ y : Σ k : κ, {r : (R k).ι // r ≠ l k}, f (v y.1 y.2) := by
+  refine ((Fintype.sum_bijective (T.spliceNecksEquiv ν l hν hleaf)
+    (T.spliceNecksEquiv ν l hν hleaf).bijective
+    (Sum.elim (fun i ↦ f (u i)) fun y ↦ f (v y.1 y.2)) _ ?_).symm.trans
+    (Fintype.sum_sum_type _))
+  rintro (i | ⟨k, r⟩) <;> simp
 
-/-- When `l` is the root of `R`, the level `j` keeps its parent in `T`, as in
-`splice_parent_spliceInl_self_of_eq_root`. -/
-example (hl : l = R.root) :
-    (S).parent (T.spliceNecksInl _ _ _ _ j) = (T.parent j).map (T.spliceNecksInl _ _ _ _) :=
-  spliceNecks_parent_spliceNecksInl_self_of_eq_root (k := ()) hl
-
-/-- A level of `T` other than `j` keeps its parent, as in `splice_parent_spliceInl_of_ne`. -/
-example {a : T.ι} (h : a ≠ j) :
-    (S).parent (T.spliceNecksInl _ _ _ _ a) = (T.parent a).map (T.spliceNecksInl _ _ _ _) :=
-  spliceNecks_parent_spliceNecksInl_of_forall_ne fun _ ↦ h.symm
-
-/-- The root of `R` takes the parent of `j` in `T`, as in `splice_parent_spliceInr_root`. -/
-example (hl : R.root ≠ l) :
-    (S).parent (T.spliceNecksInr _ _ _ _ () ⟨R.root, hl⟩) =
-      (T.parent j).map (T.spliceNecksInl _ _ _ _) :=
-  spliceNecks_parent_spliceNecksInr_root hl
-
-/-- A level of `R` other than `l` keeps its parent, as in
-`splice_parent_spliceInr_of_parent_eq_some`. -/
-example {r : {r : R.ι // r ≠ l}} {r' : R.ι} (h : R.parent r = some r') :
-    (S).parent (T.spliceNecksInr _ _ _ _ () r) =
-      some (T.spliceNecksInr _ _ _ _ () ⟨r', ne_of_forall_parent_ne_some hleaf h⟩) :=
-  spliceNecks_parent_spliceNecksInr_of_parent_eq_some (k := ()) h
-
-/-- The level `j` takes the bubbling point of `l` in `R`, as in `splice_w_spliceInl_self`. -/
-example : (S).w (T.spliceNecksInl _ _ _ _ j) = R.w l :=
-  spliceNecks_w_spliceNecksInl_self ()
-
-/-- A level of `T` other than `j` keeps its bubbling point, as in `splice_w_spliceInl_of_ne`. -/
-example {a : T.ι} (h : a ≠ j) : (S).w (T.spliceNecksInl _ _ _ _ a) = T.w a :=
-  spliceNecks_w_spliceNecksInl_of_forall_ne fun _ ↦ h.symm
-
-/-- A level of `R` other than `l` keeps its bubbling point, as in `splice_w_spliceInr`. -/
-example (r : {r : R.ι // r ≠ l}) : (S).w (T.spliceNecksInr _ _ _ _ () r) = R.w r :=
-  spliceNecks_w_spliceNecksInr (R := fun _ ↦ R) (l := fun _ ↦ l) () r
-
-end single
+end Sphere
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
