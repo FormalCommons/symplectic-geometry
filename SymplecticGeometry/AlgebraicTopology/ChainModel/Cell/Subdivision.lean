@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.ToPLCell
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.BarycentricSubdivision
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoVertex
+import SymplecticGeometry.Topology.PL.Triangulation.Simplicial
 
 /-!
 # The barycentric subdivision of a cell
@@ -36,6 +38,19 @@ largest face of the chain comes first, as in Tau Ceti's `TauCeti.BarycentricSubd
 Tau Ceti's `AbstractSimplicialComplex.orderedBarycentricSubdivision` orders the vertices by the
 linear extension itself, so that there the rank increases along every simplex.
 
+An isomorphism of cells `f : X ⟶ Y` gives the isomorphism
+`SymplecticGeometry.PLCell.Iso.subdivision f` of the subdivisions, which is `f` on points. When
+an equivalence of vertices `e` realizes `f`, the map `σ ↦ e '' σ` of faces
+(`SymplecticGeometry.PLCell.Iso.faceOrderIso`) is an equivalence of the vertices of the
+subdivisions (`SymplecticGeometry.PLCell.Iso.subdivisionVertexEquiv`), which realizes
+`Iso.subdivision f` (`SymplecticGeometry.PLCell.Iso.e_symm_subdivision_apply_val`). It keeps the
+rank of a vertex, so it is strictly monotone on every simplex of the subdivision
+(`SymplecticGeometry.PLCell.Iso.strictMonoOn_subdivisionVertexEquiv`). In coordinates it is the
+linear map `LinearEquiv.funCongrLeft` along `e`, which carries the barycentric subdivision of `X`
+onto that of `Y` (`AbstractSimplicialComplex.map_coordBarycentricSubdivision`), so
+`Iso.subdivision f` is the piecewise-linear homeomorphism that this map induces
+(`SymplecticGeometry.OrderedTriangulation.Retriangulation.coe_ofVertexEquiv_vertexEquivOfMapEq`).
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.subdivision`: the barycentric subdivision of a cell, with its
@@ -45,6 +60,10 @@ linear extension itself, so that there the rank increases along every simplex.
 * `SymplecticGeometry.PLCell.subdivisionVertexEquiv`: the vertices of the subdivision are the
   faces of the triangulation of the cell.
 * `SymplecticGeometry.PLCell.subdivisionRank`: the rank of a vertex of the subdivision.
+* `SymplecticGeometry.PLCell.Iso.subdivision`: the isomorphism of the subdivisions given by an
+  isomorphism of cells.
+* `SymplecticGeometry.PLCell.Iso.subdivisionVertexEquiv`: the equivalence of the vertices of the
+  subdivisions given by an equivalence of vertices that realizes an isomorphism of cells.
 
 ## Main results
 
@@ -53,6 +72,10 @@ linear extension itself, so that there the rank increases along every simplex.
 * `SymplecticGeometry.PLCell.strictAntiOn_subdivisionRank`: on each simplex of the subdivision,
   the order of the vertices is that of strictly decreasing rank
   (`SymplecticGeometry.PLCell.subdivision_lt_iff_subdivisionRank_lt`).
+* `SymplecticGeometry.PLCell.Iso.e_symm_subdivision_apply_val`: `Iso.subdivisionVertexEquiv`
+  realizes `Iso.subdivision`.
+* `SymplecticGeometry.PLCell.Iso.strictMonoOn_subdivisionVertexEquiv`:
+  `Iso.subdivisionVertexEquiv` is strictly monotone on every simplex of the subdivision.
 
 ## References
 
@@ -267,6 +290,145 @@ theorem subdivision_lt_iff_subdivisionRank_lt {σ : Finset X.subdivision.triangu
     (hσ : σ ∈ X.subdivision.triangulation.K) {v w : X.subdivision.triangulation.ι} (hv : v ∈ σ)
     (hw : w ∈ σ) : v < w ↔ X.subdivisionRank w < X.subdivisionRank v :=
   ((X.strictAntiOn_subdivisionRank hσ).lt_iff_gt hw hv).symm
+
+/-! ### Isomorphisms of the subdivisions -/
+
+namespace Iso
+
+variable {X} {Y : PLCell.{u}} (f : X ⟶ Y)
+
+/-- The **isomorphism of the subdivisions** given by an isomorphism of cells `f : X ⟶ Y`: `f`
+read through the isomorphisms `subdivisionIso` of `X` and `Y` with their subdivisions, so that it
+maps a point to its image under `f`
+(`SymplecticGeometry.PLCell.Iso.subdivision_apply_subdivisionIso`). -/
+def subdivision : X.subdivision ⟶ Y.subdivision :=
+  inv X.subdivisionIso ≫ f ≫ Y.subdivisionIso
+
+theorem subdivision_def : subdivision f = inv X.subdivisionIso ≫ f ≫ Y.subdivisionIso :=
+  (rfl)
+
+/-- The isomorphism of the subdivisions given by `f` is `f` read through the isomorphisms
+`subdivisionIso`. -/
+@[reassoc]
+theorem subdivisionIso_comp_subdivision :
+    X.subdivisionIso ≫ subdivision f = f ≫ Y.subdivisionIso := by
+  rw [subdivision_def, IsIso.hom_inv_id_assoc]
+
+/-- The isomorphism of the subdivisions given by `f` maps a point to its image under `f`, read
+through the isomorphisms `subdivisionIso`, which are the identity on points. -/
+theorem subdivision_apply_subdivisionIso (x : X) :
+    subdivision f (X.subdivisionIso x) = Y.subdivisionIso (f x) := by
+  rw [← ConcreteCategory.comp_apply, subdivisionIso_comp_subdivision, ConcreteCategory.comp_apply]
+
+section VertexEquiv
+
+variable (e : X.triangulation.ι ≃ Y.triangulation.ι)
+  (he : ∀ x, (Y.triangulation.e.symm (f x)).val =
+    Finsupp.mapDomain e (X.triangulation.e.symm x).val)
+
+/-- The **equivalence of the vertices of the subdivisions** given by an equivalence of vertices
+`e` that realizes an isomorphism of cells `f`: the vertex of the subdivision of `X` at the
+barycenter of a face `σ` goes to the vertex of the subdivision of `Y` at the barycenter of
+`e '' σ` (`SymplecticGeometry.PLCell.Iso.faceOrderIso`). -/
+def subdivisionVertexEquiv : X.subdivision.triangulation.ι ≃ Y.subdivision.triangulation.ι :=
+  X.subdivisionVertexEquiv.trans
+    ((faceOrderIso f e he).toEquiv.trans Y.subdivisionVertexEquiv.symm)
+
+/-- The face of the image of a vertex under `subdivisionVertexEquiv f e he` is the image of its
+face under `faceOrderIso f e he`. -/
+@[simp]
+theorem subdivisionVertexEquiv_subdivisionVertexEquiv (v : X.subdivision.triangulation.ι) :
+    Y.subdivisionVertexEquiv (subdivisionVertexEquiv f e he v) =
+      faceOrderIso f e he (X.subdivisionVertexEquiv v) := by
+  simp [subdivisionVertexEquiv]
+
+/-- The equivalence `subdivisionVertexEquiv f e he` keeps the rank of a vertex. -/
+@[simp]
+theorem subdivisionRank_subdivisionVertexEquiv (v : X.subdivision.triangulation.ι) :
+    Y.subdivisionRank (subdivisionVertexEquiv f e he v) = X.subdivisionRank v := by
+  rw [subdivisionRank_def, subdivisionRank_def, subdivisionVertexEquiv_subdivisionVertexEquiv,
+    faceOrderIso_apply_val, Finset.card_map]
+
+/-- In coordinates, the equivalence `subdivisionVertexEquiv f e he` is the linear map
+`LinearEquiv.funCongrLeft` along `e`: the barycenter of a face `σ` goes to that of `e '' σ`. -/
+theorem val_subdivisionVertexEquiv_apply (v : X.subdivision.triangulation.ι) :
+    Vertex.val (subdivisionVertexEquiv f e he v) =
+      LinearEquiv.funCongrLeft ℝ ℝ e.symm (Vertex.val v) := by
+  classical
+  have hσ : faceOrderIso f e he (X.subdivisionVertexEquiv v) =
+      faceOrderIsoOfMapEq (map_triangulation_K_eq f e he) (X.subdivisionVertexEquiv v) :=
+    Subtype.ext (by rw [faceOrderIso_apply_val, faceOrderIsoOfMapEq_apply_val])
+  rw [← coordFaceBarycenter_subdivisionVertexEquiv, subdivisionVertexEquiv_subdivisionVertexEquiv,
+    hσ, ← funCongrLeft_coordFaceBarycenter, coordFaceBarycenter_subdivisionVertexEquiv]
+
+/-- The equivalence `subdivisionVertexEquiv f e he` maps a simplex of the subdivision of `X` to a
+simplex of the subdivision of `Y`. -/
+theorem map_subdivisionVertexEquiv_mem {σ : Finset X.subdivision.triangulation.ι}
+    (hσ : σ ∈ X.subdivision.triangulation.K) :
+    σ.map (subdivisionVertexEquiv f e he).toEmbedding ∈ Y.subdivision.triangulation.K := by
+  obtain ⟨hne, hch⟩ := X.mem_subdivision_triangulation_K_iff.mp hσ
+  refine Y.mem_subdivision_triangulation_K_iff.mpr ⟨hne.map, ?_⟩
+  have himage : Y.subdivisionVertexEquiv ''
+      ((σ.map (subdivisionVertexEquiv f e he).toEmbedding : Finset _) : Set _) =
+      faceOrderIso f e he '' (X.subdivisionVertexEquiv '' (σ : Set _)) := by
+    rw [Finset.coe_map, Equiv.coe_toEmbedding, Set.image_image, Set.image_image]
+    exact Set.image_congr fun v _ => subdivisionVertexEquiv_subdivisionVertexEquiv f e he v
+  rw [himage]
+  exact hch.image (faceOrderIso f e he)
+
+/-- **The equivalence of the vertices of the subdivisions is strictly monotone on faces.** On
+every simplex of the subdivision of `X`, the equivalence `subdivisionVertexEquiv f e he` is
+strictly monotone: it keeps the rank, and on a simplex the order is that of decreasing rank. -/
+theorem strictMonoOn_subdivisionVertexEquiv {σ : Finset X.subdivision.triangulation.ι}
+    (hσ : σ ∈ X.subdivision.triangulation.K) :
+    StrictMonoOn (subdivisionVertexEquiv f e he) σ := by
+  intro v hv w hw hvw
+  have hτ := map_subdivisionVertexEquiv_mem f e he hσ
+  have key := (subdivision_lt_iff_subdivisionRank_lt Y hτ (Finset.mem_map_of_mem _ hv)
+    (Finset.mem_map_of_mem _ hw)).mpr
+  simp only [Equiv.coe_toEmbedding, subdivisionRank_subdivisionVertexEquiv] at key
+  exact key <| (subdivision_lt_iff_subdivisionRank_lt X hσ hv hw).mp hvw
+
+/-- **The isomorphism of the subdivisions is realized by the equivalence of their vertices.** If
+an equivalence of vertices `e` realizes an isomorphism of cells `f`, the equivalence
+`subdivisionVertexEquiv f e he` realizes `subdivision f`: the barycentric coordinates of the image
+of a point in the subdivision of `Y` are those of the point in the subdivision of `X`, pushed
+forward along it. -/
+theorem e_symm_subdivision_apply_val (x : X.subdivision) :
+    (Y.subdivision.triangulation.e.symm (subdivision f x)).val =
+      Finsupp.mapDomain (subdivisionVertexEquiv f e he)
+        (X.subdivision.triangulation.e.symm x).val := by
+  classical
+  set Φ := LinearEquiv.funCongrLeft ℝ ℝ e.symm
+  have h := map_coordBarycentricSubdivision (map_triangulation_K_eq f e he)
+    (hΦ := Φ.injective.injOn)
+    (haff := fun _ _ => ⟨Φ.toLinearMap.toAffineMap, fun _ _ => rfl⟩)
+  have hf : ∀ x, Φ (X.triangulation.coord x) = Y.triangulation.coord (f x) := fun x => by
+    ext w
+    rw [LinearEquiv.funCongrLeft_apply, OrderedTriangulation.coord_apply,
+      OrderedTriangulation.coord_apply, he, Finsupp.mapDomain_equiv_apply]
+    rfl
+  have hc := OrderedTriangulation.Retriangulation.coe_ofVertexEquiv_vertexEquivOfMapEq
+    (r := X.subdivisionRetriangulation) (r' := Y.subdivisionRetriangulation) h hf
+  have hv := OrderedTriangulation.PLHomeomorph.e_symm_ofVertexEquiv_apply_val
+    (s := X.subdivisionRetriangulation.toOrderedTriangulation)
+    (t := Y.subdivisionRetriangulation.toOrderedTriangulation)
+    (OrderedTriangulation.Retriangulation.vertexEquivOfMapEq h)
+    (OrderedTriangulation.Retriangulation.map_vertexEquivOfMapEq h) x
+  rw [hc] at hv
+  have hg : ⇑(subdivisionVertexEquiv f e he) =
+      OrderedTriangulation.Retriangulation.vertexEquivOfMapEq h := funext fun v =>
+    Vertex.ext ((val_subdivisionVertexEquiv_apply f e he v).trans
+      (OrderedTriangulation.Retriangulation.vertexEquivOfMapEq_apply_val h v).symm)
+  have hx : subdivision f x = Y.subdivisionIso (f (inv X.subdivisionIso x)) := by
+    rw [subdivision_def, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply]
+  rw [hx, subdivisionIso_apply, hg]
+  exact (congrArg (fun z : X => (Y.subdivision.triangulation.e.symm (f z)).val)
+    (inv_subdivisionIso_apply X x)).trans hv
+
+end VertexEquiv
+
+end Iso
 
 end PLCell
 
