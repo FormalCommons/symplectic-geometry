@@ -555,6 +555,15 @@ theorem natCard_parent_eq_some_le_natCard_splice_inr {r : R.ι} (hr : r ≠ l) :
   · exact absurd e Sum.inr_ne_inl
   · exact Subtype.ext (Sum.inr_injective e)
 
+/-- **A leaf of `R` other than `l` stays a leaf of the spliced tree.** -/
+theorem splice_parent_ne_some_inr {r : R.ι} (hr : ∀ b, R.parent b ≠ some r) (hrl : r ≠ l)
+    (b : (T.splice j R l hleaf).ι) :
+    (T.splice j R l hleaf).parent b ≠ some ⟨.inr r, fun e ↦ hrl (Sum.inr_injective e)⟩ := by
+  intro h
+  rcases splice_parent_eq_some_iff.1 h with h | ⟨-, h⟩ <;>
+    rcases insertParent_eq_some_inr_iff.1 h with ⟨b, -, hb⟩ | ⟨-, h⟩
+  exacts [hr b hb, hrl h, hr b hb, hrl h]
+
 /-- **Splicing keeps constant levels stable**: if every level of `T`, and every level of `R`
 other than `l`, with a constant sphere has at least two children, so has every level of the
 spliced tree, since no level has fewer children there than in `T` or in `R`. -/

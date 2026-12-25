@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.TameHermitian
 public import SymplecticGeometry.LinearAlgebra.Symplectic.TameUnitaryNormalization
+public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.Geometry.Manifold.Algebra.LieGroup
 import Mathlib.Geometry.Manifold.Algebra.SMul
@@ -60,6 +61,8 @@ square root of the real part of the Hermitian product.
   `TauCeti.SmoothTwoForm.Tames.bijective_unitaryNormalizationAt` and
   `TauCeti.SmoothTwoForm.Tames.hermitianCoreAt_inner_unitaryNormalizationAt`: it is complex linear
   for `J_x`, is bijective, and carries the inner product of `F` to the Hermitian product.
+* `TauCeti.SmoothTwoForm.Tames.eval₂_unitaryNormalizationAt_of_invariant`: where `J_x` preserves
+  `ω_x`, it carries `Im ⟪·, ·⟫` on `F` to `ω_x`.
 * `TauCeti.SmoothTwoForm.Tames.unitaryNormalizationAt_congr`: it depends only on `ω`, `J`, `x`
   and `Φ₀`, not on the proof of tameness.
 * `TauCeti.SmoothAlmostComplexStructure.linearIndependent_comp_of_map_I_smul`: an injective
@@ -236,6 +239,17 @@ theorem hermitianCoreAt_inner_unitaryNormalizationAt (h : ω.Tames J)
   -- `unitaryNormalizationAt` is `unitaryNormalization` at `x` (`unitaryNormalizationAt_apply_eq`).
   exact SymplecticForm.Tames.inner_unitaryNormalization _ e hinj (fun v ↦
     (hΦ₀ v).trans (J.almostComplexStructureAt_apply x (Φ₀ v)).symm) u v
+
+/-- Where `J_x` preserves `ω_x`, if `Φ₀` is injective and `Φ₀ (i • v) = J_x (Φ₀ v)`, the unitary
+normalization at `x` carries the symplectic form `Im ⟪·, ·⟫` of `F` to `ω_x`. -/
+theorem eval₂_unitaryNormalizationAt_of_invariant (h : ω.Tames J) (e : OrthonormalBasis ι ℂ F)
+    {x : M} {Φ₀ : F →L[ℝ] E} (hinj : Function.Injective Φ₀)
+    (hΦ₀ : ∀ v, Φ₀ (Complex.I • v) = J x (Φ₀ v))
+    (hinv : ∀ v w : TangentSpace I x, ω.eval₂ x (J x v) (J x w) = ω.eval₂ x v w) (v w : F) :
+    ω.eval₂ x (h.unitaryNormalizationAt e x Φ₀ v) (h.unitaryNormalizationAt e x Φ₀ w) =
+      imInnerSymplecticForm F v w := by
+  rw [imInnerSymplecticForm_apply, ← h.hermitianCoreAt_inner_unitaryNormalizationAt e hinj hΦ₀ v w]
+  exact (h.im_hermitianCoreAt_inner_of_invariant hinv _ _).symm
 
 /-- **The unitary normalization depends only on the form, the structure, the point and `Φ₀`**:
 for equal two-forms, equal almost complex structures (equal as structures on all of `M`), equal
