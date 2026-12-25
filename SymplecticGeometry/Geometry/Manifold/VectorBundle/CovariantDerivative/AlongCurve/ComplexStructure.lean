@@ -148,9 +148,9 @@ theorem transportAlongCurve_apply_complexStructure
   simp [hanti, hJ2]
   module
 
-/-- **Transport for the complex-linear part of `∇` along a curve commutes with `J`.** Let `J`
-be an almost complex structure on `M`, `J x (J x w) = -w`, differentiable as a section of the
-endomorphism bundle. Then the transport along `γ` for the zero-order term
+/-- **Transport for the complex-linear part of `∇` along a curve commutes with `J`.** Suppose
+that `J` is a section of the endomorphism bundle of `TM`, differentiable everywhere, with
+`J x (J x w) = -w`. Then the transport along `γ` for the zero-order term
 `A s = -½ J (∇_(γ' s) J)`, smooth along `γ`, where `∇J` is the derivative of `J` for the
 connection that `cov` induces on endomorphisms, sends `J (γ s₀) v` to `J (γ s)` applied to the
 transport of `v`. The equation `D V / ds + A V = 0` is that of parallel transport for Tau Ceti's
