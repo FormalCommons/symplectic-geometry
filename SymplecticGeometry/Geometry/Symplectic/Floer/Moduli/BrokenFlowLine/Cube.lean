@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.BrokenFlowLine.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.CubeCurve
-import SymplecticGeometry.Analysis.Convex.OrderPolytope
+import SymplecticGeometry.Analysis.Convex.OrderPolytope.Basic
 
 /-!
 # Broken flow lines on a simplex form a cube

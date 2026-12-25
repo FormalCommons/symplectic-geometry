@@ -15,6 +15,7 @@ public import TauCeti.Analysis.Sobolev.JetOperator
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Morrey
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
+import SymplecticGeometry.Analysis.Convex.OrderPolytope.Deriv
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Analysis.Sobolev.Strip.WindowDecay
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder
@@ -145,6 +146,16 @@ two pieces on each cylinder and on each sphere.
   value at `Q`.
 * `ThickenedTrajectory.isClosed_sobolevDomain`, `ThickenedTrajectory.coFG_sobolevDomain`: the
   domain is closed and has finite codimension.
+* `ThickenedTrajectory.Variation.deriv_χ_zero_mem_flowLineDirections`: the velocity of the
+  starting points of the flow lines of a variation lies in `flowLineDirections`, since these
+  points stay in the order polytope.
+* `ThickenedTrajectory.sobolevEvalL_eq_mapVariation`,
+  `ThickenedTrajectory.Variation.mem_sobolevDomain`,
+  `ThickenedTrajectory.sobolevPointEvalL_eq_mapVariation`: for elements `ζ i` of `W1p F p` and
+  Sobolev sections `ξ a` that represent the variation of the map of a variation `v`, the values of
+  `(ζ, ξ, c, ė)` at the points of the punctured domain are the variation of the map there; so
+  `(ζ, ξ, deriv v.χ 0, ė)` lies in `sobolevDomain`, and `sobolevPointEvalL` of `(ζ, ξ, c, ė)` is
+  the argument `((v.mapVariation, c), ė)` of the terms of finite rank.
 
 ## Implementation notes
 
@@ -680,6 +691,23 @@ theorem mem_flowLineDirections_iff {c : Fin (x.domain.length + 1) → Fin n → 
         ∀ j k, x.flowLine i 0 j = x.flowLine i 0 k → c i j = c i k :=
   Iff.rfl
 
+/-- **The flow-line directions of a variation.** For a variation `v`, the velocity
+`deriv v.χ 0` of the starting points of the flow lines lies in `x.flowLineDirections`: each
+`v.χ τ i` stays in the order polytope, so a coordinate equal to `0` or `1` at `τ = 0`, and the
+difference of two coordinates equal at `τ = 0`, have a local extremum at `τ = 0`, where their
+derivative vanishes. -/
+theorem Variation.deriv_χ_zero_mem_flowLineDirections (v : x.Variation) :
+    deriv v.χ 0 ∈ x.flowLineDirections := by
+  have hχ (i) : HasDerivAt (fun τ ↦ v.χ τ i) (deriv v.χ 0 i) 0 :=
+    hasDerivAt_pi.1 (v.contDiff_χ.differentiable (by simp) 0).hasDerivAt i
+  have h₀ (i) : v.χ 0 i = x.flowLine i 0 := by simp
+  refine fun i ↦ ⟨fun j hj ↦ ?_, fun j k hjk ↦ ?_⟩
+  · exact (hχ i).apply_eq_zero_of_mem_orderPolytope (v.mem_orderPolytope · i) (h₀ i ▸ hj)
+  rcases le_total j k with hle | hle
+  · exact (hχ i).apply_eq_apply_of_mem_orderPolytope (v.mem_orderPolytope · i) hle (h₀ i ▸ hjk)
+  · exact ((hχ i).apply_eq_apply_of_mem_orderPolytope (v.mem_orderPolytope · i) hle
+      (h₀ i ▸ hjk.symm)).symm
+
 section SobolevDomain
 
 variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
@@ -817,6 +845,71 @@ theorem mem_sobolevDomain_iff {u : SobolevProduct F 𝒜 p} :
     ContinuousLinearMap.coe_coe, funext_iff, sobolevNodeDiffL_apply, Pi.zero_apply, sub_eq_zero,
     Subtype.forall, LinearMap.coe_comp, Function.comp_apply, LinearMap.snd_apply,
     LinearMap.fst_apply]
+
+variable {Φ 𝒜 κ p} in
+/-- **The value at a point of the element given by a variation.** Let `v` be a variation, `ζ i`
+elements of `W1p F p` whose continuous representatives are `e^{κ(s)} (Φ i z)⁻¹` of the cylinder
+variations of `v` (`hζ`), and `ξ a` Sobolev sections whose values, read in `E`, are the
+variations of the map of `v` on the spheres (`hξ`). At every point `z` of the normalization of
+the domain whose class lies in the punctured domain, the value `sobolevEvalL` of `(ζ, ξ, c, ė)`
+is the variation of the map of `v` at that class: on a cylinder the weight `e^{-κ} e^{κ}` and the
+frame `Φ i z ∘ (Φ i z)⁻¹` cancel. -/
+theorem sobolevEvalL_eq_mapVariation (v : x.Variation)
+    {ζ : ∀ _ : Fin (x.domain.length + 1), CylinderSobolev.W1p F p}
+    (hζ : ∀ i z, CylinderSobolev.continuousValue p (ζ i) z =
+      Real.exp (κ z.1) • (Φ i z).inverse (v.cylinderVariation i z))
+    {ξ : ∀ a, SobolevSection (𝒜 a) volume p 1}
+    (hξ : ∀ a y, (σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
+      (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackFiberEquivModel
+        (f a) y (SobolevSection.toSection (ξ a) y) =
+          v.mapVariation (x.domain.spherePoint a.property y))
+    (c : Fin (x.domain.length + 1) → Fin n → ℝ) (ė : ∀ α : A, α.val.2.E)
+    {z : Σ _ : x.domain.V, OnePoint ℂ}
+    (hz : Quotient.mk (gluedRelSetoid x.domain.data) z ∈ x.domain.punctured) :
+    sobolevEvalL Φ 𝒜 κ p z (ζ, ξ, c, ė) = v.mapVariation ⟨_, hz⟩ := by
+  obtain ⟨b, y⟩ := z
+  by_cases hb : b ∈ range x.domain.cylinders
+  · rw [sobolevEvalL_apply_of_mem_range Φ 𝒜 κ p hb]
+    simp only [hζ, smul_smul, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_smul]
+    refine (((Φ _).isInvertible _).self_apply_inverse _).trans ?_
+    rw [Variation.cylinderVariation_def]
+    -- The point of the cylinder with the coordinates of `y` is the class of `y`.
+    obtain ⟨j, rfl⟩ := hb
+    obtain ⟨q, hq⟩ := x.domain.exists_cylinderPoint_eq hz
+    have hc := congrArg (fun w : x.domain.punctured ↦ x.domain.cylinderCoord w) hq
+    simp only [TrajectoryDomain.cylinderCoord_cylinderPoint, TrajectoryDomain.cylinderCoord_mk,
+      TrajectoryDomain.sigmaCylinderCoord_cylinders] at hc
+    rw [← hq, TrajectoryDomain.attachedIndex_cylinders]
+    refine congrArg v.mapVariation (x.domain.cylinderPoint_eq_cylinderPoint_iff.2 ?_)
+    simp [← hc]
+  · rw [sobolevEvalL_of_notMem_range Φ 𝒜 κ p hb, hξ ⟨b, hb⟩ y,
+      show x.domain.spherePoint hb y = ⟨_, hz⟩ from Subtype.ext (x.domain.coe_spherePoint hb y)]
+
+variable {Φ 𝒜 κ p} in
+/-- **The element given by a variation lies in the domain.** For a variation `v`, elements `ζ i`
+of `W1p F p` and Sobolev sections `ξ a` that represent the variation of the map of `v` on the
+cylinders and on the spheres, as in `sobolevEvalL_eq_mapVariation`, the element
+`(ζ, ξ, deriv v.χ 0, ė)` lies in `sobolevDomain Φ 𝒜 κ p`: its values at the two points of a node
+are both the variation of the map at that node, and `deriv v.χ 0` lies in `x.flowLineDirections`
+(`Variation.deriv_χ_zero_mem_flowLineDirections`). -/
+theorem Variation.mem_sobolevDomain (v : x.Variation)
+    {ζ : ∀ _ : Fin (x.domain.length + 1), CylinderSobolev.W1p F p}
+    (hζ : ∀ i z, CylinderSobolev.continuousValue p (ζ i) z =
+      Real.exp (κ z.1) • (Φ i z).inverse (v.cylinderVariation i z))
+    {ξ : ∀ a, SobolevSection (𝒜 a) volume p 1}
+    (hξ : ∀ a y, (σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
+      (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackFiberEquivModel
+        (f a) y (SobolevSection.toSection (ξ a) y) =
+          v.mapVariation (x.domain.spherePoint a.property y))
+    (ė : ∀ α : A, α.val.2.E) :
+    (ζ, ξ, deriv v.χ 0, ė) ∈ sobolevDomain Φ 𝒜 κ p := by
+  refine mem_sobolevDomain_iff.2 ⟨fun e he ↦ ?_, v.deriv_χ_zero_mem_flowLineDirections⟩
+  have hmk : Quotient.mk (gluedRelSetoid x.domain.data) (flagPoint x.domain.data (e, false)) =
+      Quotient.mk (gluedRelSetoid x.domain.data) (flagPoint x.domain.data (e, true)) := by
+    rw [mk_flagPoint, mk_flagPoint]
+  rw [sobolevEvalL_eq_mapVariation v hζ hξ _ _ he,
+    sobolevEvalL_eq_mapVariation v hζ hξ _ _ (hmk ▸ he : _ ∈ x.domain.punctured)]
+  exact congrArg v.mapVariation (Subtype.ext hmk)
 
 /-- **The domain of the weighted realization is closed**, as the intersection of the kernel of
 the node differences with the preimage of a subspace of a finite-dimensional space. -/
@@ -1018,6 +1111,34 @@ theorem sobolevPointEvalL_apply (u : SobolevProduct F 𝒜 p) :
         sobolevEvalL Φ 𝒜 κ p (z.val.val.out : Σ _ : x.domain.V, OnePoint ℂ) u, u.2.2.1),
         u.2.2.2) :=
   (rfl)
+
+variable {Φ 𝒜 κ p} in
+/-- **The argument of the terms of finite rank on the element given by a variation.** For a
+variation `v`, elements `ζ i` of `W1p F p` and Sobolev sections `ξ a` that represent the variation
+of the map of `v` on the cylinders and on the spheres, as in `sobolevEvalL_eq_mapVariation`,
+`sobolevPointEvalL` sends `(ζ, ξ, c, ė)` to the variation of the map of `v` at the extra marks,
+`c` and `ė`. For `c = deriv v.χ 0` and `ė = deriv v.e 0`, this is the argument of the terms of
+finite rank in `cylinderLinearization_eq_floerLinearization_add` and `sphereLinearization_eq_add`.
+-/
+theorem sobolevPointEvalL_eq_mapVariation (v : x.Variation)
+    {ζ : ∀ _ : Fin (x.domain.length + 1), CylinderSobolev.W1p F p}
+    (hζ : ∀ i z, CylinderSobolev.continuousValue p (ζ i) z =
+      Real.exp (κ z.1) • (Φ i z).inverse (v.cylinderVariation i z))
+    {ξ : ∀ a, SobolevSection (𝒜 a) volume p 1}
+    (hξ : ∀ a y, (σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
+      (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackFiberEquivModel
+        (f a) y (SobolevSection.toSection (ξ a) y) =
+          v.mapVariation (x.domain.spherePoint a.property y))
+    (c : Fin (x.domain.length + 1) → Fin n → ℝ) (ė : ∀ α : A, α.val.2.E) :
+    sobolevPointEvalL Φ 𝒜 κ p (ζ, ξ, c, ė) =
+      ((fun z : x.extraMarks ↦ v.mapVariation z, c), ė) := by
+  rw [sobolevPointEvalL_apply]
+  refine congrArg (·, ė) (congrArg (·, c) (funext fun z ↦ ?_))
+  have hz : Quotient.mk (gluedRelSetoid x.domain.data) z.val.val.out ∈ x.domain.punctured := by
+    rw [Quotient.out_eq]
+    exact z.val.property
+  rw [sobolevEvalL_eq_mapVariation v hζ hξ c ė hz,
+    show (⟨_, hz⟩ : x.domain.punctured) = z.val from Subtype.ext (Quotient.out_eq _)]
 
 /-- **The weighted realization of the linearization** of a thickened trajectory `x`, for frames
 `Φ i` along the cylinders, smooth maps `f a` that agree with `x.u` on the spheres `a` (`hf`),

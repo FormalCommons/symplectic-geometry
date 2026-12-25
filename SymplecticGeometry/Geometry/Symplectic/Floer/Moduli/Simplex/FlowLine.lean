@@ -7,7 +7,7 @@ module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-public import SymplecticGeometry.Analysis.Convex.OrderPolytope
+public import SymplecticGeometry.Analysis.Convex.OrderPolytope.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Flow
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper

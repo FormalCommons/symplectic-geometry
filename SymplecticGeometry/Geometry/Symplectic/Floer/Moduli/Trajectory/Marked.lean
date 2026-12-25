@@ -10,7 +10,7 @@ public import SymplecticGeometry.Data.Fintype.Option
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.PreTrajectory
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Punctures
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
-import SymplecticGeometry.Analysis.Convex.OrderPolytope
+import SymplecticGeometry.Analysis.Convex.OrderPolytope.Basic
 import SymplecticGeometry.Order.Filter.Ultrafilter
 
 /-!
