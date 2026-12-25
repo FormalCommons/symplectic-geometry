@@ -68,10 +68,10 @@ variable {w₀ : ℝ × ℝ} {M : Type*}
 Then along one subsequence `φ` there are a tree `R` with spheres `U` and embeddings `ιT` of `T`
 and `ιS b` of the `S b` with every property of
 `exists_strictMono_isRescalingTree_graft_levels` but the last two, and in its necks above the
-levels `ιT j`, trees `Rn (ιT j)` with embeddings `e (ιT j)` of the centre (`none`) and of the
-points of the `a` with `n a = j`, which for `j` in the range of `n` are trees of rescaled
-differences of `p j` and these `z a` along `φ` (`IsRescalingTree`). For trees `N a` with attached
-spheres `W a` whose roots take at `∞` the value of `u (n a)` at `∞`, the tree
+levels `r` in the range of `ιT ∘ n`, trees `Rn r` with embeddings `e r` of the centre (`none`)
+and of the points of the `a` with `ιT (n a) = r`, which for `r = ιT (n a)` are trees of rescaled
+differences of `p (n a)` and these points along `φ` (`IsRescalingTree`). For trees `N a`
+with attached spheres `W a` whose roots take at `∞` the value of `u (n a)` at `∞`, the tree
 `R.spliceAllNeckTrees (ιT ∘ n) _ _ N`, which puts these trees into the necks of `R` and hangs
 `N a` at the leaf of `a`, with the spheres of `R`, of the `N a` and constant ones on the other
 levels of the `Rn`:
@@ -119,19 +119,21 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
             (∀ x, 2 ≤ Nat.card {r // R.parent r = some (ιP x)}) ∧
             ∀ b x, P.parent (e b) = some x.val →
               R.parent (ιS b (S b).root) = some (ιP x) ∧ R.w (ιS b (S b).root) = P.w (e b)) ∧
-      ∃ (Rn : (r : R.ι) → BubbleLevelTree (R.w r))
-        (e : (r : R.ι) → Option {a // (ιT ∘ n) a = r} ↪ (Rn r).ι)
-        (c : (r : R.ι) → (Rn r).ι → ℕ → ℝ × ℝ) (ε : (r : R.ι) → (Rn r).ι → ℕ → ℝ)
+      ∃ (Rn : (r : range (ιT ∘ n)) → BubbleLevelTree (R.w r))
+        (e : (r : range (ιT ∘ n)) → Option {a // (ιT ∘ n) a = r} ↪ (Rn r).ι)
+        (c : (r : range (ιT ∘ n)) → (Rn r).ι → ℕ → ℝ × ℝ)
+        (ε : (r : range (ιT ∘ n)) → (Rn r).ι → ℕ → ℝ)
         (hroot : ∀ r, (Rn r).root ∉ range (e r)) (hleaf : ∀ r x k, (Rn r).parent k ≠ some (e r x)),
-        (∀ j ∈ range n, (Rn (ιT j)).IsRescalingTree (fun x ν ↦ x.elim (p j ν) (z ·.val ν))
-          (T.w j) φ (e (ιT j)) (c (ιT j)) (ε (ιT j))) ∧
+        (∀ a, (Rn ⟨ιT (n a), a, rfl⟩).IsRescalingTree
+          (fun x ν ↦ x.elim (p (n a) ν) (z ·.val ν)) (T.w (n a)) φ (e ⟨ιT (n a), a, rfl⟩)
+          (c ⟨ιT (n a), a, rfl⟩) (ε ⟨ιT (n a), a, rfl⟩)) ∧
         ∀ {w₁ : ℝ × ℝ} (N : t → BubbleLevelTree w₁) {W : (a : t) → (N a).ι → OnePoint ℂ → M},
           (∀ a, (N a).IsAttached (W a)) → (∀ a, W a (N a).root ∞ = u (n a) ∞) →
           (R.spliceAllNeckTrees (ιT ∘ n) hroot hleaf N).IsAttached
               (replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞) W) ∧
-            (∀ r (hr : r ∈ range (ιT ∘ n)) k hk, 2 ≤ Nat.card {x //
+            (∀ r k hk, 2 ≤ Nat.card {x //
               (R.spliceAllNeckTrees (ιT ∘ n) hroot hleaf N).parent x =
-                some (R.spliceAllNeckTreesNeck (ιT ∘ n) hroot hleaf N hr k hk)}) ∧
+                some (R.spliceAllNeckTreesNeck (ιT ∘ n) hroot hleaf N r k hk)}) ∧
             ((∀ a, (∀ z z', u a z = u a z') → 2 ≤ Nat.card {r // T.parent r = some a}) →
               (∀ b j, (∀ z z', V b j z = V b j z') →
                 2 ≤ Nat.card {r // (S b).parent r = some j}) →
@@ -176,12 +178,11 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
       (fun a ↦ by rw [comp_apply, h3]; exact (hz a).comp hφ₁.tendsto_atTop)
   refine ⟨φ₁ ∘ φ₂, hφ₁.comp hφ₂, R, U, ιT, ιS, h1, h2, h3, h4, hcov, h5, h6, h7, hU, h9,
     fun a p hp ↦ ?_, Rn, e,
-    fun r k m ↦ c r k (invFun φ₁ m), fun r k m ↦ ε r k (invFun φ₁ m), hroot, hleaf, fun j hj ↦ ?_,
+    fun r k m ↦ c r k (invFun φ₁ m), fun r k m ↦ ε r k (invFun φ₁ m), hroot, hleaf, fun a ↦ ?_,
     fun N W hW hWroot ↦ ?_⟩
   · obtain ⟨P, e, c, ε, hP, hιP⟩ := h10 a p hp
     exact ⟨P, e, c, ε, hP.comp_strictMono hφ₂, hιP⟩
-  · obtain ⟨a, rfl⟩ := hj
-    have := hRn (ιT (n a)) ⟨a, rfl⟩
+  · have := hRn ⟨ιT (n a), a, rfl⟩
     rw [hp'T] at this
     rw [← h3]
     exact IsRescalingTree.of_comp
