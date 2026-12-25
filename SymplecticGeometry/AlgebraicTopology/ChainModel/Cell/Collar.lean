@@ -455,10 +455,9 @@ triangulation of `∂X × Δ¹`. -/
 theorem exists_isPLOn_leftInverse (c : X.BoundaryCollar) :
     ∃ G : (X.triangulation.ι → ℝ) →
         ((X.boundaryTriangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).ι → ℝ),
-      TauCeti.IsPLOn G (range fun p => ((X.triangulation.e.symm (c p)).val : _ → ℝ)) ∧
-        ∀ p, G (X.triangulation.e.symm (c p)).val =
-          (((X.boundaryTriangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).e.symm
-            p).val : _ → ℝ) :=
+      TauCeti.IsPLOn G (range (X.triangulation.coord ∘ c)) ∧
+        ∀ p, G (X.triangulation.coord (c p)) =
+          (X.boundaryTriangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).coord p :=
   c.isPLMap.exists_isPLOn_leftInverse c.injective
 
 /-- A collar of the boundary is the inclusion of the boundary at the vertex `0` of `Δ¹`. -/

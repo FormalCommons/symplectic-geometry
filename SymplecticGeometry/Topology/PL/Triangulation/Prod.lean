@@ -109,7 +109,7 @@ maps (`OrderedTriangulation.isPLMap_addCircle_sub`).
 
 * `OrderedTriangulation.isPLMap_fst`, `OrderedTriangulation.isPLMap_snd`: the projections of a
   product are piecewise linear.
-* `OrderedTriangulation.symm_prod_e_val_eq_marginals`: the coordinates of the two factors of a
+* `OrderedTriangulation.coord_prod_e_eq_marginals`: the coordinates of the two factors of a
   point of a product are its image under the continuous linear map that takes the two marginals.
 * `OrderedTriangulation.prod_e_symm_val_eq_of_marginals`: a point of the realization of a product
   whose marginals are the coordinates of `x` and `y` is the point of `(x, y)`.
@@ -234,13 +234,13 @@ theorem prod_e_symm_mem_realizationPolyhedron_orderedProdLex_iff (p : M' × N')
 /-- The coordinates of the two factors of a point of the product, read in the triangulations of
 `M'` and `N'`, are the image of the coordinates of the point under the continuous linear map of
 coordinate spaces that takes the two marginals. -/
-theorem symm_prod_e_val_eq_marginals (y : Realization (s.prod t).K) :
-    (((s.e.symm ((s.prod t).e y).1).val : s.ι → ℝ),
-        ((t.e.symm ((s.prod t).e y).2).val : t.ι → ℝ)) =
+theorem coord_prod_e_eq_marginals (y : Realization (s.prod t).K) :
+    (s.coord ((s.prod t).e y).1, t.coord ((s.prod t).e y).2) =
       ((FunOnFinite.continuousLinearMap ℝ ℝ fun p : (s.prod t).ι => (ofLex p).1).prod
         (FunOnFinite.continuousLinearMap ℝ ℝ fun p : (s.prod t).ι => (ofLex p).2)) y.val := by
-  rw [symm_prod_e_fst_val, symm_prod_e_snd_val, ContinuousLinearMap.prod_apply,
-    FunOnFinite.continuousLinearMap_coe, FunOnFinite.continuousLinearMap_coe]
+  rw [coord_apply, coord_apply, symm_prod_e_fst_val, symm_prod_e_snd_val,
+    ContinuousLinearMap.prod_apply, FunOnFinite.continuousLinearMap_coe,
+    FunOnFinite.continuousLinearMap_coe]
 
 /-- A point of the realization of the product is determined by its two marginals: if `c` is the
 coordinate vector of a point of the realization of `s.prod t` whose two marginals are the
@@ -354,30 +354,30 @@ theorem IsPLMap.prodMk {s : OrderedTriangulation M} {s' : OrderedTriangulation M
   obtain ⟨F, hF, hFf⟩ := isPLMap_iff.mp hf
   obtain ⟨G, hG, hGg⟩ := isPLMap_iff.mp hg
   -- The coordinate image of the product triangulation, the polyhedron of a finite complex.
-  set R := range fun y : Realization (s'.prod t').K => (y.val : (s'.prod t').ι → ℝ)
+  set R := range (s'.prod t').coord
   obtain ⟨L, hLfin, hL⟩ := (s'.prod t').K.exists_space_eq_range_coe
+  rw [← space_coordComplex, ← range_coord] at hL
   -- The two marginals, as a linear map of coordinate spaces.
   let μ : ((s'.prod t').ι → ℝ) →L[ℝ] (s'.ι → ℝ) × (t'.ι → ℝ) :=
     (FunOnFinite.continuousLinearMap ℝ ℝ fun p : (s'.prod t').ι => (ofLex p).1).prod
       (FunOnFinite.continuousLinearMap ℝ ℝ fun p : (s'.prod t').ι => (ofLex p).2)
-  -- On the realization of the product, `μ` reads the coordinates of the two factors.
-  have hμ (y : Realization (s'.prod t').K) : μ y.val =
-      (((s'.e.symm ((s'.prod t').e y).1).val : s'.ι → ℝ),
-        ((t'.e.symm ((s'.prod t').e y).2).val : t'.ι → ℝ)) :=
-    (symm_prod_e_val_eq_marginals s' t' y).symm
+  -- On the coordinates of a point of the product, `μ` reads the coordinates of its two factors.
+  have hμ (p : M' × N') : μ ((s'.prod t').coord p) = (s'.coord p.1, t'.coord p.2) := by
+    obtain ⟨y, rfl⟩ := (s'.prod t').e.surjective p
+    rw [coord_e_apply, coord_prod_e_eq_marginals]
   -- `μ` is injective on `R`: a point of the product is determined by its two factors.
   have hinj : InjOn μ R := by
-    rintro _ ⟨y, rfl⟩ _ ⟨y', rfl⟩ h
-    rw [hμ, hμ, Prod.mk.injEq, ← coord_apply, ← coord_apply, ← coord_apply, ← coord_apply] at h
-    rw [(s'.prod t').e.injective (Prod.ext (s'.coord_injective h.1) (t'.coord_injective h.2))]
+    rintro _ ⟨p, rfl⟩ _ ⟨p', rfl⟩ h
+    rw [hμ, hμ, Prod.mk.injEq, coord_inj, coord_inj] at h
+    rw [Prod.ext h.1 h.2]
   obtain ⟨H, hH⟩ : ∃ H, LeftInvOn H μ R := ⟨_, hinj.leftInvOn_invFunOn⟩
   have hpa := Geometry.SimplicialComplex.isPiecewiseAffineOn_image_of_leftInvOn hLfin
     (TauCeti.isPLOn_continuousAffineMap μ.toContinuousAffineMap _) (by rwa [hL])
   rw [hL] at hpa
   -- The point of the product over a point of `M`, and its coordinates.
-  have hpt (y : Realization s.K) : (F y.val, G y.val) = μ
-      ((s'.prod t').e.symm (f (s.e y), g (s.e y))).val := by
-    rw [hμ, Homeomorph.apply_symm_apply, hFf, hGg]
+  have hpt (y : Realization s.K) :
+      (F y.val, G y.val) = μ ((s'.prod t').coord (f (s.e y), g (s.e y))) := by
+    rw [hμ, hFf, hGg]
   refine isPLMap_iff.mpr
     ⟨H ∘ fun z => (F z, G z), hpa.isPLOn.comp (hF.prodMk hG) ?_, fun y => ?_⟩
   · rintro _ ⟨y, rfl⟩
@@ -760,8 +760,8 @@ theorem isPLMap_addCircle_sub :
   set A₂ := FunOnFinite.continuousLinearMap ℝ ℝ fun p : Fin 3 ×ₗ Fin 3 => (ofLex p).2
   -- The coordinates of the two factors of a point of the product.
   have h (y : Realization (addCircle.prod addCircle).K) :=
-    symm_prod_e_val_eq_marginals addCircle addCircle y
-  simp only [ContinuousLinearMap.prod_apply, Prod.mk.injEq] at h
+    coord_prod_e_eq_marginals addCircle addCircle y
+  simp only [ContinuousLinearMap.prod_apply, Prod.mk.injEq, coord_apply] at h
   have h₁ (y : Realization (addCircle.prod addCircle).K) :
       ((addCircle.e.symm ((addCircle.prod addCircle).e y).1).val : Fin 3 → ℝ) = A₁ y.val :=
     (h y).1

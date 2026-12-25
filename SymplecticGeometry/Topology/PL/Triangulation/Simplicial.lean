@@ -83,15 +83,15 @@ the linear extension, over the realization of `r.toOrderedTriangulation`, of the
 vertices of `r`, evaluated at the barycentric coordinates of `x` in `r.toOrderedTriangulation`.
 For `G = id` this expresses the coordinates of `x` in `s` through those in
 `r.toOrderedTriangulation`. -/
-theorem apply_coe_e_symm_val {E : Type*} [AddCommGroup E] [Module ℝ E] (r : s.Retriangulation)
+theorem apply_coord {E : Type*} [AddCommGroup E] [Module ℝ E] (r : s.Retriangulation)
     {G : (s.ι → ℝ) → E}
     (hG : ∀ σ ∈ r.complex.faces, ∃ g : (s.ι → ℝ) →ᵃ[ℝ] E,
       EqOn G g (convexHull ℝ (σ : Set (s.ι → ℝ)))) (x : M) :
-    G (s.e.symm x).val =
+    G (s.coord x) =
       r.toOrderedTriangulation.K.linearExtension (fun v : Vertex r.complex => G v.val)
         (r.toOrderedTriangulation.e.symm x) := by
   classical
-  have h := coe_e_symm_homeomorph_apply r (r.homeomorph.symm x)
+  have h := coord_homeomorph_apply r (r.homeomorph.symm x)
   rw [Homeomorph.apply_symm_apply] at h
   have hG' : ∀ σ ∈ r.complex.vertexScheme, ∃ g : (s.ι → ℝ) →ᵃ[ℝ] E,
       EqOn G g (convexHull ℝ (Subtype.val '' (σ : Set r.complex.vertices))) := fun σ hσ => by
@@ -169,20 +169,20 @@ that `F` reads in barycentric coordinates is the piecewise-linear homeomorphism 
 bijection of vertices `vertexEquivOfMapEq h`. -/
 theorem coe_ofVertexEquiv_vertexEquivOfMapEq {f : M → N}
     (h : r.complex.map F hF haff = r'.complex)
-    (hf : ∀ x, F (s.e.symm x).val = (t.e.symm (f x)).val) :
+    (hf : ∀ x, F (s.coord x) = t.coord (f x)) :
     ⇑(PLHomeomorph.ofVertexEquiv (s := r.toOrderedTriangulation) (t := r'.toOrderedTriangulation)
       (vertexEquivOfMapEq h) (map_vertexEquivOfMapEq h)) = f := by
   funext x
   refine t.coord_injective ?_
-  rw [coord_apply, coord_apply]
+  rw [← hf]
   have hid : ∀ σ ∈ r'.complex.faces, ∃ g : (t.ι → ℝ) →ᵃ[ℝ] (t.ι → ℝ),
       EqOn id g (convexHull ℝ (σ : Set (t.ι → ℝ))) := fun _ _ =>
     ⟨AffineMap.id ℝ _, fun _ _ => by rw [AffineMap.coe_id]⟩
   have hv := PLHomeomorph.e_symm_ofVertexEquiv_apply_val (s := r.toOrderedTriangulation)
     (t := r'.toOrderedTriangulation) (vertexEquivOfMapEq h) (map_vertexEquivOfMapEq h) x
-  refine (apply_coe_e_symm_val r' hid _).trans ((linearExtension_apply _ _).trans ?_)
-  rw [← hf, apply_coe_e_symm_val r haff, hv]
-  -- As in `apply_coe_e_symm_val`, the vertex types are those of the retriangulations only by
+  refine (apply_coord r' hid _).trans ((linearExtension_apply _ _).trans ?_)
+  rw [apply_coord r haff, hv]
+  -- As in `apply_coord`, the vertex types are those of the retriangulations only by
   -- definition, so the right side and the push-forward are rewritten by terms.
   refine .trans ?_ (linearExtension_apply _ _).symm
   exact (Finsupp.linearCombination_mapDomain _ _ _).trans
@@ -216,10 +216,8 @@ theorem exists_isSubdivision_map_space_eq {f : M → N} (hf : s.IsPLMap t f)
       EqOn F g (convexHull ℝ (σ : Set (s.ι → ℝ))) := fun σ hσ => by
     obtain ⟨A, hA⟩ := hA σ hσ
     exact ⟨A.toAffineMap, hA⟩
-  refine ⟨K, F, by rwa [hK.space_eq], haff, hK, hKfin, fun x => ?_, ?_⟩
-  · rw [coord_apply, coord_apply, hFf]
-  · rw [Geometry.SimplicialComplex.space_map, hK.space_eq, himage, ← range_comp]
-    exact congrArg range (funext fun x => (t.coord_apply (f x)).symm)
+  refine ⟨K, F, by rwa [hK.space_eq], haff, hK, hKfin, hFf, ?_⟩
+  rw [Geometry.SimplicialComplex.space_map, hK.space_eq, himage, range_comp]
 
 end IsPLMap
 
@@ -252,8 +250,7 @@ theorem exists_retriangulation_ofVertexEquiv_eq (f : PLHomeomorph s t) :
     ⟨Retriangulation.ofIsSubdivision K' hK'fin (hK'K.trans hK), by simp⟩
   obtain ⟨r', rfl⟩ : ∃ r' : t.Retriangulation, r'.complex = L :=
     ⟨Retriangulation.ofIsSubdivision L hLfin hLt, by simp⟩
-  exact ⟨r, r', _, _, Retriangulation.coe_ofVertexEquiv_vertexEquivOfMapEq hK'L fun x => by
-    rw [← coord_apply, ← coord_apply, hFf]⟩
+  exact ⟨r, r', _, _, Retriangulation.coe_ofVertexEquiv_vertexEquivOfMapEq hK'L hFf⟩
 
 end PLHomeomorph
 
