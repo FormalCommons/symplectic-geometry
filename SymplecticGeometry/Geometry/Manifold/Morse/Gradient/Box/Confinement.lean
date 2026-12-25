@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
 import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import SymplecticGeometry.Analysis.ODE.ConeCondition
@@ -54,6 +55,10 @@ the stable component need not decrease along orbits, even of a linear flow.
 * `SymplecticGeometry.exists_pos_forall_mem_box_of_negGradientFlow_comp_symm_eq_of_metric`: the
   case of the norm of the metric at `a` on both factors. It uses
   `TauCeti.IsManifoldNondegenerateCriticalPoint.exists_pos_inner_apply_le_of_neg_mgradient`.
+* `NegGradientBoxChart.exists_pos_forall_exists_mem_box_of_negGradientFlow_read_eq`:
+  the same in the coordinates of a box chart `B`, where the box is
+  `closedBall 0 r ×ˢ closedBall 0 r` in `B.stable × B.unstable`, normed as subspaces of the
+  tangent space at the critical point with the metric there.
 
 ## References
 
@@ -220,6 +225,51 @@ theorem exists_pos_forall_mem_box_of_negGradientFlow_comp_symm_eq_of_metric
       (ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) a) (ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) a) hc
       (by simpa only [ContinuousLinearEquiv.coe_coe] using h₁)
       (by simpa only [ContinuousLinearEquiv.coe_coe] using h₂)
+
+namespace NegGradientBoxChart
+
+variable {g} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {c : M}
+
+/-- **A passage through a box chart stays in the box, in box coordinates.** Let `B` be a box chart
+at a nondegenerate critical point `c`, and give `B.stable` and `B.unstable` the norms of the metric
+`g` at `c`. Then there is `r₀ > 0` such that for every `r ≤ r₀`, if `z` and `z'` lie in the box
+`closedBall 0 r ×ˢ closedBall 0 r` of `B.stable × B.unstable` and the negative gradient flow
+carries `B.read z` to `B.read z'` in time `t`, then at every time `s ∈ [0, t]` the orbit of
+`B.read z` is `B.read y` for some `y` in the same box with `B.addL y ∈ B.q.target`, so that the
+orbit point lies in the chart's image of the box. -/
+theorem exists_pos_forall_exists_mem_box_of_negGradientFlow_read_eq
+    (B : NegGradientBoxChart g hf c) (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∃ r₀ > 0, ∀ r, r ≤ r₀ →
+      ∀ z ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r,
+      ∀ z' ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r, ∀ t,
+      negGradientFlow g hf t (B.read z) = B.read z' →
+      ∀ s ∈ Icc 0 t, ∃ y ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r,
+        B.addL y ∈ B.q.target ∧ negGradientFlow g hf s (B.read z) = B.read y := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  let ι : E ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c := (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
+  -- A pair lies in the box of radius `r` exactly when its image `v` under `B.addL` has both
+  -- components `P v` and `(1 - P) v` of norm at most `r` for the metric at `c`.
+  have hbox (r : ℝ) (v : E) :
+      B.addLEquiv.symm v ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r ↔
+        ‖ι (B.P v)‖ ≤ r ∧ ‖ι ((1 - B.P) v)‖ ≤ r := by
+    simp [mem_prod, ← Submodule.norm_coe,
+      coe_addLEquiv_symm_apply_fst, coe_addLEquiv_symm_apply_snd, ι]
+  obtain ⟨K, α, hα, hs, hu⟩ := B.exists_dichotomy
+  obtain ⟨r₀, hr₀, h⟩ := exists_pos_forall_mem_box_of_negGradientFlow_comp_symm_eq_of_metric g hf
+    hc B.coe_A B.isIdempotentElem_P B.commute_A_P hα hs hu B.mem_maximalAtlas_one B.mem_source
+    B.apply_self B.hasFDerivAt
+  refine ⟨r₀, hr₀, fun r hr z hz z' hz' t hzz' s hst ↦ ?_⟩
+  rw [← B.addLEquiv_symm_addL z, hbox] at hz
+  rw [← B.addLEquiv_symm_addL z', hbox] at hz'
+  rw [read_def, read_def] at hzz'
+  obtain ⟨hsrc, h₁, h₂⟩ := h r hr _ _ t hz.1 hz.2 hz'.1 hz'.2 hzz' s hst
+  rw [read_def]
+  exact ⟨B.addLEquiv.symm (B.q (negGradientFlow g hf s (B.q.symm (B.addL z)))),
+    (hbox r _).2 ⟨h₁, h₂⟩, by simpa using B.q.map_source hsrc,
+    (B.read_eq_of_addL_eq_apply hsrc (B.addL_addLEquiv_symm _)).symm⟩
+
+end NegGradientBoxChart
 
 end SymplecticGeometry
 
