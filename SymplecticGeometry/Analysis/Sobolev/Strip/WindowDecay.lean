@@ -7,39 +7,43 @@ module
 
 public import TauCeti.Analysis.Sobolev.Strip.Jet
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.Cover
+import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.MeasureTheory.Function.LpSeminorm.AddMeasure
 
 /-!
 # Weighted `Lᵖ` bounds on the strip from decaying window norms
 
-A function whose `Lᵖ` norms on the pieces of a countable cover decay geometrically lies in `Lᵖ`.
-On the strip `ℝ × [0, 1]`, with its measure `TauCeti.StripSobolev.stripMeasure`, this turns
-exponentially decaying bounds on the windows `[s, s + 1] × [0, 1]` into global integrability, also
-after multiplication by an exponential weight of smaller rate.
+On the strip `ℝ × [0, 1]`, with its measure `TauCeti.StripSobolev.stripMeasure`, this file turns
+exponentially decaying bounds on the `Lᵖ` norms over the windows `[s, s + 1] × [0, 1]` into global
+integrability, also after multiplication by an exponential weight of smaller rate.
 
 ## Main results
 
-* `MeasureTheory.memLp_restrict_of_subset_iUnion_of_eLpNorm_le_geometric`: if a set is covered by
-  sets `S n` on which the `Lᵖ` norm of `f` is at most `K rⁿ`, with `0 ≤ r < 1` and `0 < p < ∞`,
-  then `f` is in `Lᵖ` on that set.
+* `MeasureTheory.eLpNorm_exp_mul_norm_restrict_Icc_prod_le`: on a window `[s, s + 1] × t`, a
+  weight `e^{κ(σ)}` with `κ σ ≤ δ |σ| + c` raises the `Lᵖ` norm by at most a factor
+  `e^{δ |s| + |δ| + c}`.
+* `TauCeti.StripSobolev.memLp_stripMeasure_of_eLpNorm_le_exp`: a continuous function whose window
+  norms are at most `C₀ e^{-ε s}` for `s ≥ s₀` and `C₁ e^{ε s}` for `s ≤ s₁`, with `0 < ε` and
+  `0 < p < ∞`, is in `Lᵖ` of the strip.
 * `TauCeti.StripSobolev.memLp_jet_exp_smul_of_eLpNorm_le`: let `ζ` be `C¹` and `κ` be `C¹` with
-  bounded derivative and `κ s ≤ δ |s| + c`. If the `Lᵖ` norms of `jet ζ` on the windows
-  `[s, s + 1] × [0, 1]` are at most `C₀ e^{-μ s}` for `s ≥ s₀` and `C₁ e^{μ s}` for `s ≤ s₁`, with
-  `δ < μ` and `0 < p < ∞`, then the jet of `e^{κ(s)} ζ` is in `Lᵖ` of the strip.
+  bounded derivative and `κ s ≤ δ |s| + c`. If the `Lᵖ` norms of `jet ζ` on the windows are at
+  most `C₀ e^{-μ s}` for `s ≥ s₀` and `C₁ e^{μ s}` for `s ≤ s₁`, with `δ < μ` and `0 < p < ∞`,
+  then the jet of `e^{κ(s)} ζ` is in `Lᵖ` of the strip.
 
 ## Proof
 
-The jet of `e^{κ(s)} ζ` is `e^{κ(s)} jet ζ` plus `e^{κ(s)} κ'(s) ζ` in the `s` slot
-(`TauCeti.StripSobolev.jet_smul_fst`), so its norm is at most `(1 + L) e^{κ(s)} ‖jet ζ‖` when
-`|κ'| ≤ L`. On the window at `s` the weight is at most `e^{δ |s| + |δ| + c}`, so the windows beyond
-`max s₀ 0` and below `min s₁ 0` contribute geometric series of ratio `e^{-(μ - δ)}`, and the
-compact middle part is covered by continuity. Tau Ceti's
+The two ends of the strip are covered by unit windows on which the norms decay geometrically, so
+`MeasureTheory.memLp_restrict_of_subset_iUnion_of_eLpNorm_le_geometric` applies to each. The
+compact middle part is covered by continuity (Tau Ceti's
+`ContinuousOn.memLp_restrict_of_subset_isCompact`), and Tau Ceti's
 `MeasureTheory.MemLp.restrict_of_subset_iUnion` glues the three parts.
 
-The summation over the cover takes the steps of Tau Ceti's `TauCeti.lintegral_le_of_shells`
-(monotonicity in the set, `MeasureTheory.lintegral_iUnion_le`, a geometric series), for a cover
-of a set rather than of the support and with the bounds on `Lᵖ` norms rather than on integrals.
+The jet of `e^{κ(s)} ζ` is `e^{κ(s)} jet ζ` plus `e^{κ(s)} κ'(s) ζ` in the `s` slot
+(`TauCeti.StripSobolev.jet_smul_fst`), so its norm is at most `(1 + L) e^{κ(s)} ‖jet ζ‖` when
+`|κ'| ≤ L`. On the window at `s` the weight is at most `e^{δ |s| + |δ| + c}`, which turns bounds
+of rate `μ` on `jet ζ` into bounds of rate `μ - δ` on the weighted norm.
+
 The arguments are standard and follow no particular published source.
 -/
 
@@ -50,60 +54,20 @@ open scoped ENNReal
 
 namespace MeasureTheory
 
-variable {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E] {μ : Measure α} {p : ℝ≥0∞}
+variable {β E : Type*} [MeasurableSpace β] [NormedAddCommGroup E] {p : ℝ≥0∞}
 
-/-- **`Lᵖ` from geometrically decaying norms on a cover.** If `T ⊆ ⋃ n, S n`, `f` is almost
-everywhere strongly measurable on `T`, and the `Lᵖ` norm of `f` on `S n` is at most `K rⁿ` with
-`0 ≤ r < 1`, then `f` is in `Lᵖ` on `T`, for `0 < p < ∞`. -/
-theorem memLp_restrict_of_subset_iUnion_of_eLpNorm_le_geometric {f : α → E} {T : Set α}
-    {S : ℕ → Set α} (hp0 : p ≠ 0) (hp : p ≠ ∞) (hf : AEStronglyMeasurable f (μ.restrict T))
-    (hT : T ⊆ ⋃ n, S n) {K r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1)
-    (h : ∀ n, eLpNorm f p (μ.restrict (S n)) ≤ ENNReal.ofReal (K * r ^ n)) :
-    MemLp f p (μ.restrict T) := by
-  have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  rw [memLp_iff_lintegral_rpow_eNorm_lt_top hp0 hp hf]
-  have hTS : T ⊆ ⋃ n, T ∩ S n := by
-    intro x hx
-    obtain ⟨n, hn⟩ := mem_iUnion.1 (hT hx)
-    exact mem_iUnion.2 ⟨n, hx, hn⟩
-  calc ∫⁻ x in T, ‖f x‖ₑ ^ p.toReal ∂μ ≤ ∫⁻ x in ⋃ n, T ∩ S n, ‖f x‖ₑ ^ p.toReal ∂μ :=
-        lintegral_mono_set hTS
-    _ ≤ ∑' n, ∫⁻ x in T ∩ S n, ‖f x‖ₑ ^ p.toReal ∂μ := lintegral_iUnion_le _ _
-    _ ≤ ∑' n, ENNReal.ofReal K ^ p.toReal * (ENNReal.ofReal r ^ p.toReal) ^ n := by
-        refine tsum_le_tsum fun n ↦ ?_
-        have hfn : AEStronglyMeasurable f (μ.restrict (T ∩ S n)) :=
-          hf.mono_measure (Measure.restrict_mono inter_subset_left le_rfl)
-        have hle : eLpNorm f p (μ.restrict (T ∩ S n)) ≤
-            ENNReal.ofReal K * ENNReal.ofReal r ^ n := by
-          refine (eLpNorm_mono_measure f (Measure.restrict_mono inter_subset_right le_rfl)).trans
-            ((h n).trans_eq ?_)
-          rw [← ENNReal.ofReal_pow hr0, ← ENNReal.ofReal_mul' (pow_nonneg hr0 n)]
-        rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hfn] at hle
-        calc ∫⁻ x in T ∩ S n, ‖f x‖ₑ ^ p.toReal ∂μ
-            = ((∫⁻ x in T ∩ S n, ‖f x‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal)) ^ p.toReal := by
-              rw [← ENNReal.rpow_mul, one_div_mul_cancel hq.ne', ENNReal.rpow_one]
-          _ ≤ (ENNReal.ofReal K * ENNReal.ofReal r ^ n) ^ p.toReal := by gcongr
-          _ = _ := by
-              rw [ENNReal.mul_rpow_of_nonneg _ _ hq.le, ← ENNReal.rpow_natCast,
-                ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul, mul_comm p.toReal]
-    _ = ENNReal.ofReal K ^ p.toReal * (1 - ENNReal.ofReal r ^ p.toReal)⁻¹ := by
-        rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric]
-    _ < ∞ := by
-        refine ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg hq.le ENNReal.ofReal_ne_top) ?_
-        refine ENNReal.inv_lt_top.2 (tsub_pos_of_lt ?_)
-        exact ENNReal.rpow_lt_one (ENNReal.ofReal_lt_one.2 hr1) hq
-/-- **A weight on a window.** On the window `[s, s + 1] × [0, 1]`, a weight `e^{κ(σ)}` with
+/-- **A weight on a window.** On the window `[s, s + 1] × t`, a weight `e^{κ(σ)}` with
 `κ σ ≤ δ |σ| + c` multiplies the `Lᵖ` norm of `g` by at most `e^{δ |s| + |δ| + c}`. -/
-theorem eLpNorm_exp_mul_norm_restrict_Icc_prod_le {g : ℝ × ℝ → E} {s : ℝ}
-    (hg : AEStronglyMeasurable g (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1))) {κ : ℝ → ℝ}
-    (hκ : Continuous κ) {δ c : ℝ} (hκle : ∀ σ, κ σ ≤ δ * |σ| + c) :
-    eLpNorm (fun z ↦ Real.exp (κ z.1) * ‖g z‖) p
-        (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) ≤
+theorem eLpNorm_exp_mul_norm_restrict_Icc_prod_le {ν : Measure (ℝ × β)} {t : Set β}
+    (ht : MeasurableSet t) {g : ℝ × β → E} {s : ℝ}
+    (hg : AEStronglyMeasurable g (ν.restrict (Icc s (s + 1) ×ˢ t))) {κ : ℝ → ℝ}
+    (hκ : Measurable κ) {δ c : ℝ} (hκle : ∀ σ, κ σ ≤ δ * |σ| + c) :
+    eLpNorm (fun z ↦ Real.exp (κ z.1) * ‖g z‖) p (ν.restrict (Icc s (s + 1) ×ˢ t)) ≤
       ENNReal.ofReal (Real.exp (δ * |s| + |δ| + c)) *
-        eLpNorm g p (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) := by
+        eLpNorm g p (ν.restrict (Icc s (s + 1) ×ˢ t)) := by
   refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul
-    ((Real.continuous_exp.comp (hκ.comp continuous_fst)).aestronglyMeasurable.mul hg.norm) ?_ p
-  refine ae_restrict_of_forall_mem (measurableSet_Icc.prod measurableSet_Icc) fun z hz ↦ ?_
+    ((Real.measurable_exp.comp (hκ.comp measurable_fst)).aestronglyMeasurable.mul hg.norm) ?_ p
+  refine ae_restrict_of_forall_mem (measurableSet_Icc.prod ht) fun z hz ↦ ?_
   simp only [Pi.mul_apply, Function.comp_apply]
   rw [Real.norm_of_nonneg (mul_nonneg (Real.exp_pos _).le (norm_nonneg _))]
   gcongr
@@ -121,7 +85,64 @@ end MeasureTheory
 
 namespace TauCeti.StripSobolev
 
-variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {p : ℝ≥0∞}
+variable {E V : Type*} [NormedAddCommGroup E] [NormedAddCommGroup V] [NormedSpace ℝ V]
+  {p : ℝ≥0∞}
+
+/-- One end of the strip: a function whose norms on the windows `[x n, x n + 1] × [0, 1]` are at
+most `C e^{k - ε n}`, with `0 < ε`, is in `Lᵖ` on any set that these windows cover. -/
+private lemma memLp_restrict_of_eLpNorm_window_le {h : ℝ × ℝ → E} (hp0 : p ≠ 0) (hp : p ≠ ∞)
+    {T : Set (ℝ × ℝ)} (hh : AEStronglyMeasurable h (volume.restrict T)) {x : ℕ → ℝ}
+    (hT : T ⊆ ⋃ n, Icc (x n) (x n + 1) ×ˢ Icc 0 1) {ε C k : ℝ} (hε : 0 < ε)
+    (hwin : ∀ n : ℕ, eLpNorm h p (volume.restrict (Icc (x n) (x n + 1) ×ˢ Icc 0 1)) ≤
+      ENNReal.ofReal (C * Real.exp (k - ε * n))) :
+    MemLp h p (volume.restrict T) := by
+  refine memLp_restrict_of_subset_iUnion_of_eLpNorm_le_geometric hp0 hp hh hT
+    (Real.exp_pos _).le (Real.exp_lt_one_iff.2 (neg_neg_of_pos hε)) (K := C * Real.exp k)
+    fun n ↦ (hwin n).trans_eq ?_
+  rw [sub_eq_add_neg, Real.exp_add, ← Real.exp_natCast_mul, mul_assoc, mul_neg, mul_comm ε]
+
+/-- **`Lᵖ` on the strip from exponentially decaying window norms.** A continuous function whose
+`Lᵖ` norms on the windows `[s, s + 1] × [0, 1]` are at most `C₀ e^{-ε s}` for `s ≥ s₀` and at most
+`C₁ e^{ε s}` for `s ≤ s₁`, with `0 < ε`, is in `Lᵖ` of the strip, for `0 < p < ∞`. -/
+theorem memLp_stripMeasure_of_eLpNorm_le_exp (hp0 : p ≠ 0) (hp : p ≠ ∞) {h : ℝ × ℝ → E}
+    (hh : Continuous h) {ε s₀ s₁ C₀ C₁ : ℝ} (hε : 0 < ε)
+    (htop : ∀ s ≥ s₀, eLpNorm h p (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) ≤
+      ENNReal.ofReal (C₀ * Real.exp (-ε * s)))
+    (hbot : ∀ s ≤ s₁, eLpNorm h p (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) ≤
+      ENNReal.ofReal (C₁ * Real.exp (ε * s))) :
+    MemLp h p stripMeasure := by
+  have hA : MemLp h p (volume.restrict (Ici s₀ ×ˢ Icc 0 1)) := by
+    refine memLp_restrict_of_eLpNorm_window_le (x := fun n ↦ s₀ + n) (k := -ε * s₀) hp0 hp
+      hh.aestronglyMeasurable ?_ hε fun n ↦
+        (htop _ (le_add_of_nonneg_right n.cast_nonneg)).trans_eq (by ring_nf)
+    rintro z ⟨hz1, hz2⟩
+    have hz : 0 ≤ z.1 - s₀ := sub_nonneg.2 hz1
+    refine mem_iUnion.2 ⟨⌊z.1 - s₀⌋₊, ⟨?_, ?_⟩, hz2⟩
+    · linarith [Nat.floor_le hz]
+    · linarith [Nat.lt_floor_add_one (z.1 - s₀)]
+  have hB : MemLp h p (volume.restrict (Iic s₁ ×ˢ Icc 0 1)) := by
+    refine memLp_restrict_of_eLpNorm_window_le (x := fun n ↦ s₁ - n - 1) (k := ε * (s₁ - 1))
+      hp0 hp hh.aestronglyMeasurable ?_ hε fun n ↦
+        (hbot _ (by linarith [n.cast_nonneg (α := ℝ)])).trans_eq (by ring_nf)
+    rintro z ⟨hz1, hz2⟩
+    have hz : 0 ≤ s₁ - z.1 := sub_nonneg.2 hz1
+    refine mem_iUnion.2 ⟨⌊s₁ - z.1⌋₊, ⟨?_, ?_⟩, hz2⟩
+    · linarith [Nat.lt_floor_add_one (s₁ - z.1)]
+    · linarith [Nat.floor_le hz]
+  have hM : MemLp h p (volume.restrict (Icc s₁ s₀ ×ˢ Icc 0 1)) :=
+    hh.continuousOn.memLp_restrict_of_subset_isCompact (isCompact_Icc.prod isCompact_Icc)
+      (measurableSet_Icc.prod measurableSet_Icc) subset_rfl p
+  refine MemLp.restrict_of_subset_iUnion
+    (t := ![Iic s₁ ×ˢ Icc 0 1, Icc s₁ s₀ ×ˢ Icc 0 1, Ici s₀ ×ˢ Icc 0 1]) ?_ ?_
+  · rintro z ⟨-, hz2⟩
+    rcases le_total z.1 s₁ with h1 | h1
+    · exact mem_iUnion.2 ⟨0, h1, hz2⟩
+    rcases le_total z.1 s₀ with h2 | h2
+    · exact mem_iUnion.2 ⟨1, ⟨h1, h2⟩, hz2⟩
+    · exact mem_iUnion.2 ⟨2, h2, hz2⟩
+  · intro i
+    fin_cases i
+    exacts [hB, hM, hA]
 
 /-- **The jet of an exponentially weighted section.** If `κ` is differentiable at `z.1` with
 `|κ'(z.1)| ≤ L` and `ζ` is differentiable at `z`, then the jet of `w ↦ e^{κ(w.1)} ζ w` at `z` has
@@ -158,90 +179,33 @@ theorem memLp_jet_exp_smul_of_eLpNorm_le (hp0 : p ≠ 0) (hp : p ≠ ∞) {ζ : 
     (hbot : ∀ s ≤ s₁, eLpNorm (jet ζ) p (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) ≤
       ENNReal.ofReal (C₁ * Real.exp (μ * s))) :
     MemLp (jet fun z ↦ Real.exp (κ z.1) • ζ z) p stripMeasure := by
-  set h : ℝ × ℝ → ℝ := fun z ↦ Real.exp (κ z.1) * ‖jet ζ z‖ with hh
   have hjc : Continuous (jet ζ) := continuous_jet hζ
   have hκc : Continuous κ := hκ.continuous
-  have hhc : Continuous h :=
-    (Real.continuous_exp.comp (hκc.comp continuous_fst)).mul hjc.norm
   have hwin (s : ℝ) := eLpNorm_exp_mul_norm_restrict_Icc_prod_le (p := p) (s := s)
-    hjc.aestronglyMeasurable hκc hκle
-  set ε := μ - δ
-  have hε0 : 0 < ε := sub_pos.2 hδμ
-  have hr0 : 0 ≤ Real.exp (-ε) := (Real.exp_pos _).le
-  have hr1 : Real.exp (-ε) < 1 := Real.exp_lt_one_iff.2 (neg_neg_of_pos hε0)
-  set a := max s₀ 0
-  set b := min s₁ 0
-  -- The end `s ≥ a`.
-  have hA : MemLp h p (volume.restrict (Ici a ×ˢ Icc 0 1)) := by
-    refine memLp_restrict_of_subset_iUnion_of_eLpNorm_le_geometric
-      (S := fun n : ℕ ↦ Icc (a + n) (a + n + 1) ×ˢ Icc 0 1) hp0 hp hhc.aestronglyMeasurable
-      ?_ hr0 hr1 (K := C₀ * Real.exp (|δ| + c - ε * a)) fun n ↦ ?_
-    · rintro z ⟨hz1, hz2⟩
-      have hz : 0 ≤ z.1 - a := sub_nonneg.2 hz1
-      refine mem_iUnion.2 ⟨⌊z.1 - a⌋₊, ⟨?_, ?_⟩, hz2⟩
-      · linarith [Nat.floor_le hz]
-      · linarith [Nat.lt_floor_add_one (z.1 - a)]
-    · have hs : 0 ≤ a + n := by positivity
-      refine (hwin (a + n)).trans ?_
-      refine (mul_le_mul_right (htop _ (le_add_of_le_of_nonneg (le_max_left _ _)
-        n.cast_nonneg)) _).trans_eq ?_
-      rw [← ENNReal.ofReal_mul (Real.exp_pos _).le, abs_of_nonneg hs, ← Real.exp_natCast_mul]
+    (ν := volume) (t := Icc (0 : ℝ) 1)
+    measurableSet_Icc hjc.aestronglyMeasurable hκc.measurable hκle
+  -- The weighted norm `e^{κ(s)} ‖jet ζ‖` has window bounds of rate `μ - δ`.
+  have hstrip : MemLp (fun z ↦ Real.exp (κ z.1) * ‖jet ζ z‖) p stripMeasure := by
+    refine memLp_stripMeasure_of_eLpNorm_le_exp hp0 hp
+      ((Real.continuous_exp.comp (hκc.comp continuous_fst)).mul hjc.norm) (sub_pos.2 hδμ)
+      (s₀ := max s₀ 0) (s₁ := min s₁ 0) (C₀ := C₀ * Real.exp (|δ| + c))
+      (C₁ := C₁ * Real.exp (|δ| + c)) (fun s hs ↦ ?_) fun s hs ↦ ?_
+    · refine (hwin s).trans ((mul_le_mul_right (htop s (le_of_max_le_left hs)) _).trans_eq ?_)
+      rw [← ENNReal.ofReal_mul (Real.exp_pos _).le, abs_of_nonneg (le_of_max_le_right hs)]
       congr 1
       rw [mul_left_comm, ← Real.exp_add, mul_assoc, ← Real.exp_add]
-      congr 2
-      simp only [ε, a]
-      ring
-  -- The end `s ≤ b`.
-  have hB : MemLp h p (volume.restrict (Iic b ×ˢ Icc 0 1)) := by
-    refine memLp_restrict_of_subset_iUnion_of_eLpNorm_le_geometric
-      (S := fun n : ℕ ↦ Icc (b - n - 1) (b - n - 1 + 1) ×ˢ Icc 0 1) hp0 hp
-      hhc.aestronglyMeasurable ?_ hr0 hr1 (K := C₁ * Real.exp (|δ| + c + ε * (b - 1)))
-      fun n ↦ ?_
-    · rintro z ⟨hz1, hz2⟩
-      have hz : 0 ≤ b - z.1 := sub_nonneg.2 hz1
-      refine mem_iUnion.2 ⟨⌊b - z.1⌋₊, ⟨?_, ?_⟩, hz2⟩
-      · linarith [Nat.lt_floor_add_one (b - z.1)]
-      · linarith [Nat.floor_le hz]
-    · have hs : b - n - 1 ≤ 0 := by
-        have : b ≤ 0 := min_le_right _ _
-        linarith [n.cast_nonneg (α := ℝ)]
-      refine (hwin (b - n - 1)).trans ?_
-      refine (mul_le_mul_right (hbot _ (by
-        have : b ≤ s₁ := min_le_left _ _
-        linarith [n.cast_nonneg (α := ℝ)])) _).trans_eq ?_
-      rw [← ENNReal.ofReal_mul (Real.exp_pos _).le, abs_of_nonpos hs, ← Real.exp_natCast_mul]
+      ring_nf
+    · refine (hwin s).trans ((mul_le_mul_right (hbot s (le_min_iff.1 hs).1) _).trans_eq ?_)
+      rw [← ENNReal.ofReal_mul (Real.exp_pos _).le, abs_of_nonpos (le_min_iff.1 hs).2]
       congr 1
       rw [mul_left_comm, ← Real.exp_add, mul_assoc, ← Real.exp_add]
-      congr 2
-      simp only [ε, b]
-      ring
-  -- The compact middle part.
-  have hM : MemLp h p (volume.restrict (Icc b a ×ˢ Icc 0 1)) := by
-    have hK : IsCompact (Icc b a ×ˢ Icc (0 : ℝ) 1) := isCompact_Icc.prod isCompact_Icc
-    have : IsFiniteMeasure (volume.restrict (Icc b a ×ˢ Icc (0 : ℝ) 1)) :=
-      isFiniteMeasure_restrict.2 hK.measure_lt_top.ne
-    obtain ⟨B, hB⟩ := hK.exists_bound_of_continuousOn hhc.continuousOn
-    exact MemLp.of_bound hhc.aestronglyMeasurable B
-      (ae_restrict_of_forall_mem (measurableSet_Icc.prod measurableSet_Icc) hB)
-  have hstrip : MemLp h p stripMeasure := by
-    refine MemLp.restrict_of_subset_iUnion
-      (t := ![Iic b ×ˢ Icc 0 1, Icc b a ×ˢ Icc 0 1, Ici a ×ˢ Icc 0 1]) ?_ ?_
-    · rintro z ⟨-, hz2⟩
-      rcases le_total z.1 b with h1 | h1
-      · exact mem_iUnion.2 ⟨0, h1, hz2⟩
-      rcases le_total z.1 a with h2 | h2
-      · exact mem_iUnion.2 ⟨1, ⟨h1, h2⟩, hz2⟩
-      · exact mem_iUnion.2 ⟨2, h2, hz2⟩
-    · intro i
-      fin_cases i
-      exacts [hB, hM, hA]
-  -- The pointwise bound on the jet of the weighted section.
+      ring_nf
   -- The pointwise bound on the jet of the weighted section.
   have hd : ContDiff ℝ 1 fun z : ℝ × ℝ ↦ Real.exp (κ z.1) • ζ z :=
     (Real.contDiff_exp.comp (hκ.comp contDiff_fst)).smul hζ
   refine hstrip.of_le_mul (c := 1 + L) (continuous_jet hd).aestronglyMeasurable
     (Filter.Eventually.of_forall fun z ↦ ?_)
-  rw [hh, Real.norm_of_nonneg (by positivity)]
+  rw [Real.norm_of_nonneg (by positivity)]
   exact norm_jet_exp_smul_le ((hκ.differentiable one_ne_zero) z.1)
     ((hζ.differentiable one_ne_zero) z) (hκ' z.1)
 
