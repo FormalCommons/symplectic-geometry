@@ -347,6 +347,12 @@ theorem coord_e_apply (s : OrderedTriangulation M) (y : Realization s.K) :
     s.coord (s.e y) = (y.val : s.ι → ℝ) := by
   rw [coord_apply, Homeomorph.symm_apply_apply]
 
+/-- Each point has a positive barycentric coordinate: it lies in the open star of some vertex. -/
+theorem exists_coord_pos (s : OrderedTriangulation M) (x : M) : ∃ i, 0 < s.coord x i := by
+  obtain ⟨i, hi⟩ := s.K.exists_mem_openStarRealization (s.e.symm x)
+  rw [mem_openStarRealization] at hi
+  exact ⟨i, by rwa [coord_apply]⟩
+
 /-- Distinct points have distinct barycentric coordinates. -/
 theorem coord_injective (s : OrderedTriangulation M) : Function.Injective s.coord := by
   rw [coord_def]
@@ -1203,13 +1209,6 @@ theorem addCircle_e_symm_apply (x : AddCircle (1 : ℝ)) :
     addCircle.e.symm x = addCircleHomeomorph.symm x :=
   (rfl)
 
-/-- Each point of the triangulated circle has a positive barycentric coordinate: it lies in the
-open star of some vertex. -/
-theorem exists_pos_addCircle_coord (x : AddCircle (1 : ℝ)) : ∃ j, 0 < addCircle.coord x j := by
-  obtain ⟨j, hj⟩ := addCircle.K.exists_mem_openStarRealization (addCircle.e.symm x)
-  rw [mem_openStarRealization] at hj
-  exact ⟨j, by rwa [coord_apply]⟩
-
 /-- Where the barycentric coordinate `j` of a point `x` of the triangulated circle is positive,
 the affine lift `addCircleLift j` of the barycentric coordinates of `x` recovers `x`. -/
 theorem coe_addCircleLift_coord {x : AddCircle (1 : ℝ)} {j : Fin 3}
@@ -1240,7 +1239,7 @@ theorem isPLMap_addCircle_add_const (a : AddCircle (1 : ℝ)) :
     addCircle.IsPLMap addCircle (· + a) := by
   induction a using QuotientAddGroup.induction_on with | H a => ?_
   refine isPLMap_addCircle_of_locally fun x => ?_
-  obtain ⟨j, hj⟩ := exists_pos_addCircle_coord x
+  obtain ⟨j, hj⟩ := addCircle.exists_coord_pos x
   refine ⟨{z | 0 < z j}, isOpen_lt continuous_const (continuous_apply j), hj,
     fun z => addCircleLift j z + a, ?_, fun x' hx' => ?_⟩
   · exact (TauCeti.isPLOn_continuousAffineMap

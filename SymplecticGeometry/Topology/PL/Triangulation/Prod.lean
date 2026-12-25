@@ -942,8 +942,8 @@ theorem isPLMap_addCircle_sub :
     marginalSnd_coord ..
   -- Each factor is read through an affine lift where the corresponding coordinate is positive.
   refine isPLMap_addCircle_of_locally fun p => ?_
-  obtain ⟨i, hi⟩ := exists_pos_addCircle_coord p.1
-  obtain ⟨j, hj⟩ := exists_pos_addCircle_coord p.2
+  obtain ⟨i, hi⟩ := addCircle.exists_coord_pos p.1
+  obtain ⟨j, hj⟩ := addCircle.exists_coord_pos p.2
   refine ⟨{z | 0 < A₁ z i} ∩ {z | 0 < A₂ z j},
     (isOpen_lt continuous_const ((continuous_apply i).comp A₁.continuous)).inter
       (isOpen_lt continuous_const ((continuous_apply j).comp A₂.continuous)),
