@@ -32,6 +32,7 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
 
 variable (k : Type w) [CommRing k]
 
+@[reassoc, elementwise]
 theorem stalkFunctor_map_regZeroSetSliceOrientationIso_trans_hom {I J K : Finset A}
     (hIJ : I ⊆ J) (hJK : J ⊆ K) (z : TopCat.of (𝒜.regZeroSetSlice (hIJ.trans hJK))) :
     (Sheaf.stalkPullbackIso _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice (hIJ.trans hJK))))
@@ -111,8 +112,42 @@ theorem chartOrientationSheafIso_trans {I J K : Finset A} (hIJ : I ⊆ J) (hJK :
     (ofHom (𝒜.regZeroSetFootprint K)) (𝒜.regZeroSetFootprint_restrictAction K) _).injective
   apply Subtype.ext
   refine TopCat.Presheaf.section_ext _ _ _ _ fun y hy ↦ ?_
-  trace_state
-  sorry
+  have hyU : (𝒜.regZeroSetFootprint K y : X) ∈ U := by
+    obtain ⟨a, -, ha⟩ := hy
+    exact (congrArg (· ∈ U) ha).mp a.property
+  have hIK : y ∈ 𝒜.regZeroSetSlice (hIJ.trans hJK) :=
+    (𝒜.mem_regZeroSetSlice_iff_footprint_mem _ y).2 (hUI hyU)
+  have hJK' : y ∈ 𝒜.regZeroSetSlice hJK := (𝒜.mem_regZeroSetSlice_iff_footprint_mem _ y).2 (hUJ hyU)
+  let z : TopCat.of (𝒜.regZeroSetSlice (hIJ.trans hJK)) := ⟨y, hIK⟩
+  apply (ConcreteCategory.bijective_of_isIso (Sheaf.stalkPullbackIso _
+    (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice (hIJ.trans hJK))))
+    ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : K) → E α))))).obj
+      (𝒜.regZeroSetOrientationSheaf k K)) z).hom).1
+  apply (ConcreteCategory.bijective_of_isIso ((Presheaf.stalkFunctor _ z).map
+    ((sheafToPresheaf _ _).map (𝒜.regZeroSetSliceOrientationIso k (hIJ.trans hJK)).hom))).1
+  apply (ConcreteCategory.bijective_of_isIso (Sheaf.stalkPullbackIso _
+    (ofHom (𝒜.regZeroSetSliceFootprint (hIJ.trans hJK)))
+    ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+      (𝒜.regZeroSetOrientationSheaf k I)) z).inv).1
+  symm
+  erw [𝒜.stalkFunctor_map_regZeroSetSliceOrientationIso_trans_hom_apply k hIJ hJK z]
+  erw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+    ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+    ConcreteCategory.comp_apply]
+  erw [𝒜.stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientationSheafRestrictIso k
+    hJK U hUJ hUK D _ (ofHom (ContinuousMap.inclusion
+      (𝒜.regZeroSetSlice_subset_regZeroSetSlice hIJ hJK)) z) hy]
+  erw [Iso.hom_inv_id_apply, Presheaf.germ_comp_eqToHom_stalk_apply]
+  erw [𝒜.stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientationSheafRestrictIso k
+    hIJ U hUI hUJ D s (ofHom (𝒜.regZeroSetSliceFootprintRestrict hIJ hJK) z) _]
+  erw [Iso.hom_inv_id_apply, Presheaf.germ_comp_eqToHom_stalk_apply]
+  erw [𝒜.stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientationSheafRestrictIso k
+    (hIJ.trans hJK) U hUI hUK D s z hy]
+  erw [Iso.hom_inv_id_apply]
+  all_goals first
+    | rfl
+    | exact ConcreteCategory.congr_hom (𝒜.ofHom_regZeroSetSliceFootprintRestrict_comp hIJ hJK) z
+    | exact (𝒜.coe_regZeroSetSliceFootprintRestrict_apply hIJ hJK z).symm
 
 end TauCeti.ImplicitAtlasWithBoundary
 
