@@ -142,12 +142,14 @@ theorem virtualComplexShrinking_comp_globalTrace (B : Finset A) :
   rw [Shrinking.partialVirtualDiagramHom_app]
   exact S.partialVirtualComplexHom_app_comp_partialVirtualTrace k hΓ d _ _
 
+-- As above, the point `⊤` is stated in `Compacts X` so that simp can use the lemma.
 /-- **The map of virtual cochain complexes of a shrinking commutes with the traces in the virtual
 dimension**: the map `H^d(C_vir^{𝒜'}(X; B)) ⟶ H^d(C_vir^𝒜(X; B))` that it induces, followed by the
 trace `τ_B : H_vir^d(X; B) ⟶ H^0(B_B)` of `𝒜`, is the trace of `𝒜'`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem homologyMap_virtualComplexShrinking_comp_globalTraceHomology (B : Finset A) :
-    HomologicalComplex.homologyMap ((virtualComplexShrinking S k hΓ d B).app (op ⊤)) d ≫
+    HomologicalComplex.homologyMap
+        ((virtualComplexShrinking S k hΓ d B).app (@op (Compacts X) ⊤)) d ≫
         𝒜.globalTraceHomology k hΓ d B =
       𝒜'.globalTraceHomology k hΓ d B := by
   rw [globalTraceHomology_def, globalTraceHomology_def, ← HomologicalComplex.homologyMap_comp_assoc,
