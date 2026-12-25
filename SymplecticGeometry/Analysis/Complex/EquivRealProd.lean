@@ -23,7 +23,8 @@ radii `κ a` and `κ b` about `σ` is also the image of the annulus `Complex.clo
 about `0` under `y ↦ σ + κ y`. Finally, if centres `sₖ` tend to `z`, radii `Rₖ` tend to `0` and
 `U` is a neighbourhood of `z`, then the discs `|w - sₖ| ≤ Rₖ` eventually lie in `U`, by Tau Ceti's
 `TauCeti.eventually_forall_equivRealProdCLM_mem_closedBall`; hence for all small enough `ρ > 0`
-the discs `|w - sₖ| ≤ ρ` eventually lie in `U`.
+the discs `|w - sₖ| ≤ ρ` eventually lie in `U`. The homothety `w ↦ k w` of `ℂ`, `k ≠ 0`, read in
+the real coordinates, is a proper map.
 
 ## Main results
 
@@ -34,7 +35,9 @@ the discs `|w - sₖ| ≤ ρ` eventually lie in `U`.
 * `Complex.eventually_forall_norm_sub_le_mem`: discs about converging centres, of radii tending
   to `0`, eventually lie in a neighbourhood of the limit;
 * `Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem`: the same for discs of each small
-  enough fixed radius.
+  enough fixed radius;
+* `Complex.tendsto_equivRealProdCLM_smul_cocompact`: the homothety `w ↦ k w`, `k ≠ 0`, read in
+  the real coordinates, tends to infinity at infinity.
 -/
 
 public section
@@ -121,6 +124,13 @@ theorem eventually_nhdsGT_eventually_forall_norm_sub_le_mem {ι : Type*} {l : Fi
       ‖w - equivRealProdCLM.symm (s k)‖ ≤ ρ → equivRealProdCLM w ∈ U :=
   (eventually_forall_norm_sub_le_mem (l := 𝓝[>] (0 : ℝ) ×ˢ l) (s := fun x ↦ s x.2)
     (R := Prod.fst) (hs.comp tendsto_snd) (tendsto_fst.mono_right nhdsWithin_le_nhds) hU).curry
+
+/-- For `k ≠ 0`, the homothety `w ↦ k w` of `ℂ` followed by the real coordinates is proper: it
+tends to infinity at infinity. -/
+theorem tendsto_equivRealProdCLM_smul_cocompact {k : ℝ} (hk : k ≠ 0) :
+    Tendsto (fun w : ℂ ↦ equivRealProdCLM (k • w)) (cocompact ℂ) (cocompact (ℝ × ℝ)) :=
+  equivRealProdCLM.toHomeomorph.isClosedEmbedding.tendsto_cocompact.comp
+    (Homeomorph.smulOfNeZero k hk).isClosedEmbedding.tendsto_cocompact
 
 end Complex
 
