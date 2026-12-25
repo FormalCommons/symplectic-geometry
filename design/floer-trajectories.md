@@ -1516,7 +1516,7 @@ solutions of the linear equation.
   - the operator norm of `x.cylinderFiniteTerm w i z` depends on the
     chart that `ChartedSpace E M` picks at `x.u (cylinderPoint i z)`, and
     rescaling those charts along a sequence of points makes it unbounded,
-    so its decay is stated in a frame, in `FiniteTermDecay.lean`.
+    so it is read in a frame, in `FiniteTermDecay.lean`.
 - `SphereComparison.lean`: `x.sphereLinearization_eq_add`, on each
   sphere the derivative at the fixed structure `J_a` is a smooth real
   Cauchy–Riemann operator on `(J_a).pullbackComplexStructure (x.u on a)`
@@ -1567,29 +1567,15 @@ solutions of the linear equation.
   `extChartAt` at the points of the orbit (`Sobolev/EndDecay.lean`, in
   *Decay of the cylinder maps at the ends*, below).
 - `FiniteTermDecay.lean`, importing `Comparison.lean` and `Frame/Basic.lean`:
-  `Φ.exists_norm_inverse_comp_cylinderFiniteTerm_le_exp w` for
-  `Φ : x.CylinderFrame i F`: for every rate `μ` there is `C` with
-  `‖(Φ z).inverse ∘L x.cylinderFiniteTerm w i z‖ ≤ C * Real.exp (-μ * |z.1|)`
-  for all `z`, `ContinuousLinearMap.inverse` being a true inverse since
-  `Φ z` is invertible. Both `Φ z` and the value of the finite term are
-  read in the chart at `x.u (cylinderPoint i z)`, so the composite does
-  not depend on the charts of `M`; its domain is read in the charts at
-  the finitely many values at the extra marks, which changes the norm
-  only by a constant. The frame is chosen over a metric on `TM`, such as
-  that of the tame structure, because `Weighted.lean` puts exactly
-  $e^{\kappa}\Phi^{-1}$ of the finite term into `sobolevL`, so the bound
-  is used as it stands. Proof: on `|z.1| ≤ R` by continuity of
-  `z ↦ (Φ z).inverse ∘L x.cylinderFiniteTerm w i z` and period one in
-  `t`; for `R ≤ |z.1|` the frame is unitary for `ω` and the structure
-  compatible, so `‖(Φ z).inverse v‖` is the length of `v` in the metric
-  $\omega(\cdot,J\cdot)$, and the part from the flow line vanishes for
-  `|s|` large as a linear map, in every direction
-  (`ThickenedTrajectory.eventually_cylinderStructureL_eq_zero_atTop` and
-  `_atBot`, from `JHSimplex.eventually_flowStructureDeriv_eq_zero_atTop`,
-  `JHSimplex.eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atTop`
-  and their versions at `-∞`), while the frozen-field and mark parts
-  decay, or vanish, with the perturbation forms near the punctures; the
-  docstring says which.
+  `Φ.continuous_inverse_comp_cylinderFiniteTerm w` for
+  `Φ : x.CylinderFrame i F`: the map
+  `z ↦ (Φ z).inverse ∘L x.cylinderFiniteTerm w i z` is continuous,
+  `ContinuousLinearMap.inverse` being a true inverse since `Φ z` is
+  invertible. Both `Φ z` and the value of the finite term are read in the
+  chart at `x.u (cylinderPoint i z)`, so the composite does not depend on
+  the charts of `M`. With `exists_cylinderFiniteTerm_eq_zero`, this gives
+  `Weighted.lean` what it needs to put $e^{\kappa}\Phi^{-1}$ of the finite
+  term into `sobolevL` (`memLp_exp_smul_inverse_comp_cylinderFiniteTerm`).
 - `Decay.lean`: linear exponential decay in a frame, the reading for
   `frameCoeff Φ` of a general statement that sits in a general Floer
   file, `Floer/ExponentialDecay/Linear.lean` (a folder of that name if it
