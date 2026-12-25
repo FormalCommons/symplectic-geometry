@@ -46,7 +46,10 @@ indices. This file builds the equivariant analogue of Tau Ceti's partial virtual
   forms: one for points typed as `D_(I,J,B)`, and a primed one for points typed as the ambient
   space of the circle pair, which goes through the identifications
   `deformationCirclePairHomeomorph` and `deformationCirclePairFunctorHomeomorph`; with the primed
-  forms, `ext; simp` proves their laws.
+  forms, `ext; simp` proves their laws. Lemmas such as
+  `forget_obj_deformationCirclePair_fst_eq_iff`, proved by `Iff.rfl`, retype an equation between
+  points of `D_(I,J,B)` stated in that ambient space as one in `D_(I,J,B)`, so that plain `simp`
+  closes such goals in either type.
 * **Invariant equivariant chains.** For an action `L` of a monoid `G` on a coefficient object and
   an action `P` of `G` on a circle pair, the limit of `circleChains.diagonalAction L P` is the
   complex of `G`-invariant equivariant chains; it is a functor of `P`
@@ -236,6 +239,16 @@ theorem deformationCirclePairHomeomorph_symm_apply (I : Finset A) {J B : Finset 
     (p : 𝒜.deformationSpace I hJB) : (𝒮.deformationCirclePairHomeomorph hK I hJB).symm p = p :=
   (rfl)
 
+/-- An equation between points of `D_(I,J,B)`, read in the ambient space of the pair underlying
+`deformationCirclePair`, is one in `D_(I,J,B)`. As a `simp` lemma it retypes such an equation, so
+that `simp` closes it once its two sides agree, as `CirclePair.forget_obj_of_fst_eq_iff` does for
+the circle pairs `CirclePair.of`. -/
+@[simp]
+theorem forget_obj_deformationCirclePair_fst_eq_iff (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
+    (a b : 𝒜.deformationSpace I hJB) :
+    Eq (α := (CirclePair.forget.obj (𝒮.deformationCirclePair hK I hJB)).fst) a b ↔ a = b :=
+  Iff.rfl
+
 /-- The circle acts on the deformation circle pair of `K` by `deformationCircleAction`. -/
 @[simp]
 theorem act_deformationCirclePair_fst_apply (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
@@ -304,6 +317,16 @@ theorem deformationCirclePairFunctorHomeomorph_symm_apply (I : Finset A) {J B : 
     (hJB : J ⊆ B) (Y : SingleObj ((α : B) → Γ α)) (p : 𝒜.deformationSpace I hJB) :
     (𝒮.deformationCirclePairFunctorHomeomorph hK I hJB Y).symm p = p :=
   (rfl)
+
+/-- An equation between points of `D_(I,J,B)`, read in the ambient space of the pair underlying the
+value of `deformationCirclePairFunctor` at `Y`, is one in `D_(I,J,B)`, as in
+`forget_obj_deformationCirclePair_fst_eq_iff`. -/
+@[simp]
+theorem forget_obj_deformationCirclePairFunctor_obj_fst_eq_iff (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) (Y : SingleObj ((α : B) → Γ α)) (a b : 𝒜.deformationSpace I hJB) :
+    Eq (α := (CirclePair.forget.obj ((𝒮.deformationCirclePairFunctor hK I hJB).obj Y)).fst) a b ↔
+      a = b :=
+  Iff.rfl
 
 /-- The element `g` of `Γ_B` acts on the deformation circle pair of `K` by the map of Tau Ceti's
 deformation pair functor. -/
