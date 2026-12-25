@@ -59,11 +59,12 @@ the lift is an integral curve exactly when the curve is a solution; and
 the flow, lifted through their clocks, are integral curves of the suspension for all times
 (`TauCeti.isMIntegralCurve_prodMk_timeDependentFlowOf`).
 
-On a complete normed model space, a trajectory that is defined and lies in an open set at all
-times between `s` and `t` does so on an open interval around these times
+A trajectory that is defined and lies in an open set at all times between `s` and `t` does so
+on an open interval around these times
 (`TauCeti.exists_Ioo_forall_mem_timeDependentFlowDomain_and_mem`): the times at which it is
-defined and in the set form an open set, by Tau Ceti's `TauCeti.contMDiffOn_timeDependentFlowOf`
-and `TauCeti.isOpen_timeDependentFlowDomain`, and Tau Ceti's
+defined and in the set form an open set, by Tau Ceti's
+`TauCeti.exists_Ioo_of_mem_timeDependentFlowDomain` and the continuity of the trajectory
+(`TauCeti.hasMFDerivAt_timeDependentFlowOf`), and Tau Ceti's
 `IsOpen.exists_Ioo_subset_of_uIcc_subset` finishes, as in
 `TauCeti.exists_Ioo_forall_mem_flowDomain_and_flowOf_mem` for autonomous flows.
 
@@ -331,13 +332,13 @@ section Open
 
 open Set
 
-variable [CompleteSpace E] [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M]
+variable [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M]
   {X : ℝ → (x : M) → TangentSpace I x} {s t : ℝ}
 
 /-- **A trajectory segment in an open set lies in a longer one.** If the trajectory of `x` from
-time `s` under a jointly `C¹` time-dependent field `X`, on a complete normed model space, is
-defined at time `t` and lies in an open set `U` at all times between `s` and `t`, then it is
-defined and lies in `U` at all times of an open interval containing those times. This is the
+time `s` under a jointly `C¹` time-dependent field `X` is defined at time `t` and lies in an
+open set `U` at all times between `s` and `t`, then it is defined and lies in `U` at all times of
+an open interval containing those times. This is the
 time-dependent analogue of `TauCeti.exists_Ioo_forall_mem_flowDomain_and_flowOf_mem`. -/
 theorem exists_Ioo_forall_mem_timeDependentFlowDomain_and_mem
     (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
@@ -347,10 +348,13 @@ theorem exists_Ioo_forall_mem_timeDependentFlowDomain_and_mem
     ∃ a b, uIcc s t ⊆ Ioo a b ∧ ∀ u ∈ Ioo a b,
       ((s, u), x) ∈ timeDependentFlowDomain X ∧ timeDependentFlowOf X s u x ∈ U := by
   have hO : IsOpen {u | ((s, u), x) ∈ timeDependentFlowDomain X ∧
-      timeDependentFlowOf X s u x ∈ U} :=
-    ((contMDiffOn_timeDependentFlowOf le_rfl hX).continuousOn.comp
-      (by fun_prop : Continuous fun u : ℝ ↦ ((s, u), x)).continuousOn fun _ hu ↦ hu
-      ).isOpen_inter_preimage ((isOpen_timeDependentFlowDomain hX).preimage (by fun_prop)) hU
+      timeDependentFlowOf X s u x ∈ U} := by
+    refine isOpen_iff_mem_nhds.2 fun u hu ↦ ?_
+    obtain ⟨a, b, -, hub, hab⟩ := exists_Ioo_of_mem_timeDependentFlowDomain hu.1
+    filter_upwards [Ioo_mem_nhds hub.1 hub.2,
+      (hasMFDerivAt_timeDependentFlowOf hX hu.1).continuousAt.preimage_mem_nhds
+        (hU.mem_nhds hu.2)] with w hw hwU
+    exact ⟨hab w hw, hwU⟩
   exact hO.exists_Ioo_subset_of_uIcc_subset fun u hu ↦
     ⟨uIcc_subset_setOf_mem_timeDependentFlowDomain hdom hu, hxU u hu⟩
 
