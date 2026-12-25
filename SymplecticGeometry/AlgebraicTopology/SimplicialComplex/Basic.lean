@@ -32,6 +32,8 @@ Supplementary API for Mathlib's abstract simplicial complexes.
   finite sets.
 * `PreAbstractSimplicialComplex.vertices_bot`, `PreAbstractSimplicialComplex.vertices_top`: the
   void precomplex has no vertices, and every element of `ι` is a vertex of the full one.
+* `AbstractSimplicialComplex.vertices_toPreAbstractSimplicialComplex`: every element of `ι` is a
+  vertex of an abstract simplicial complex on `ι`.
 * `PreAbstractSimplicialComplex.mem_vertices_map_iff`, `PreAbstractSimplicialComplex.vertices_map`:
   the vertices of the image `K.map f` are the images under `f` of the vertices of `K`; this is Tau
   Ceti's `PreAbstractSimplicialComplex.singleton_mem_map_iff` stated with `vertices`.
@@ -471,5 +473,16 @@ theorem mem_map_equiv_iff [DecidableEq κ] (e : ι ≃ κ) {K : PreAbstractSimpl
 end MapEquiv
 
 end PreAbstractSimplicialComplex
+
+namespace AbstractSimplicialComplex
+
+/-- Every element of `ι` is a vertex of an abstract simplicial complex on `ι`, since every
+singleton is a face. -/
+@[simp]
+theorem vertices_toPreAbstractSimplicialComplex {ι : Type*} (K : AbstractSimplicialComplex ι) :
+    K.toPreAbstractSimplicialComplex.vertices = Set.univ :=
+  Set.eq_univ_of_forall K.singleton_mem
+
+end AbstractSimplicialComplex
 
 end

@@ -77,8 +77,14 @@ lemma act_trivial_obj (Q : TopPair.{u}) (g : Circle) :
   exact (congrArg End.asHom (Action.trivialFunctor_obj_ρ_apply TopPair Circle Q g)).trans
     (End.one_asHom _)
 
+-- Not `@[simp]`: the rewritten map `f` keeps `forget.obj (trivial.obj Q)` and
+-- `forget.obj (trivial.obj Q')` as the objects of the composites around it, which agree with `Q`
+-- and `Q'` only after unfolding `trivial` and `forget`, so `Category.comp_id` and
+-- the `cancelIso` simproc no longer match. `simp` would then fail on
+-- `forget.map (trivial.map e.hom) ≫ forget.map (trivial.map e.inv) = 𝟙 _` and on
+-- `forget.map (trivial.map f) ≫ 𝟙 _ = forget.map (trivial.map f)`, which it proves through
+-- `cancelIso` and `Category.comp_id` while this lemma is untagged.
 /-- The map of pairs underlying `trivial.map f` is `f`. -/
-@[simp]
 lemma forget_map_trivial_map {Q Q' : TopPair.{u}} (f : Q ⟶ Q') :
     Eq (α := Q ⟶ Q') (forget.map (trivial.map f)) f :=
   (rfl)
@@ -117,7 +123,9 @@ def homMkTrivial {P : CirclePair.{u}} {Q : TopPair.{u}} (f : forget.obj P ⟶ Q)
     -- `rw [Category.comp_id]` cannot see the composite.
     exact (hf g).trans (Category.comp_id f).symm
 
-@[simp]
+-- Not `@[simp]`, for the reason given at `forget_map_trivial_map`: `simp` would fail on
+-- `forget.map (homMkTrivial f hf) ≫ 𝟙 _ = forget.map (homMkTrivial f hf)`.
+/-- The map of pairs underlying `homMkTrivial f hf` is `f`. -/
 lemma forget_map_homMkTrivial {P : CirclePair.{u}} {Q : TopPair.{u}} (f : forget.obj P ⟶ Q)
     (hf : ∀ g : Circle, act P g ≫ f = f) :
     Eq (α := forget.obj P ⟶ Q) (forget.map (homMkTrivial f hf)) f :=

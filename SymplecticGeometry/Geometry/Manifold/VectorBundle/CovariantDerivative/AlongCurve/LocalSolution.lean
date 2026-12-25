@@ -8,14 +8,10 @@ module
 public import Mathlib.Topology.VectorBundle.Hom
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
-import Mathlib.Geometry.Manifold.VectorBundle.Hom
-import Mathlib.Geometry.Manifold.VectorBundle.Tangent
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.SectionAlongMap.Hom
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.LinearEquation
 import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Analysis.ODE.Propagator
 import TauCeti.Analysis.ODE.Regularity
-import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Chart
-import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongCurve.Basic
 
 /-!
 # Local solutions of the linear equation of parallel transport along a curve
@@ -37,11 +33,10 @@ condition on `cov` is assumed.
 The proof reads the equation in the trivialization of `TM` at `γ s₀`. On the open set of
 parameters whose image lies in its base set, a field `V` with reading `y` solves the equation
 exactly when `y' = P(s) y`, where `-P(s)` is the sum of the Christoffel map of `cov` at `γ s`
-applied to the chart velocity of `γ` and of the reading of `A s`; this uses Tau Ceti's chart
-independence of the along-curve derivative, `CovariantDerivative.symmL_alongCurveInChartWithin`,
-and `TauCeti.Manifold.sectionCoord_clm_apply` for the reading of `A s (V s)`. The coefficient `P`
-is smooth there, and agrees near `s₀` with a globally smooth coefficient (Tau Ceti's
-`ContDiffOn.exists_contDiff_eventuallyEq_of_finiteDimensional`), whose propagator
+applied to the chart velocity of `γ` and of the reading of `A s`, by the chart reading
+`CovariantDerivative.alongCurve_add_apply_eq_symmL` of `AlongCurve/LinearEquation.lean`. The
+coefficient `P` is smooth there, and agrees near `s₀` with a globally smooth coefficient
+(Tau Ceti's `ContDiffOn.exists_contDiff_eventuallyEq_of_finiteDimensional`), whose propagator
 `TauCeti.propagator`, started at any parameter `t` of the open set where the two coefficients
 agree, gives the solution with a prescribed value at `t` (`TauCeti.hasDerivAt_propagator_left`),
 smooth by `TauCeti.contDiff_succ_of_hasDerivAt_clm_apply`. Tau Ceti's
@@ -50,10 +45,6 @@ Levi-Civita connection along radial geodesics in the same way, in an orthonormal
 
 ## Main results
 
-* `CovariantDerivative.alongCurve_add_apply_eq_symmL`: at a parameter where the curve and the
-  field are differentiable, `cov.alongCurve γ V s + A s (V s)` read in the trivialization of `TM`
-  at any point `x` whose base set contains `γ s`, as the derivative of the reading of `V` plus the
-  Christoffel term and the reading of `A s` applied to that of `V s`.
 * `CovariantDerivative.exists_isOpen_forall_exists_contMDiffOn_alongCurve_add_eq_zero`: every
   `s₀` has an open neighbourhood `U` on which the equation has a smooth solution with any value at
   any parameter of `U`.
@@ -74,47 +65,6 @@ open Bundle Filter Set TauCeti.Manifold
 open scoped ContDiff Manifold Topology
 
 namespace CovariantDerivative
-
-section Chart
-
-variable
-  {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
-  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] [FiniteDimensional 𝕜 E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 2 M]
-  [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I]
-  (cov : _root_.CovariantDerivative I E (fun x : M ↦ TangentSpace I x))
-
-/-- **The equation `D V + A V` read in a fixed chart.** Let `V` be a field along a curve `γ`
-and `A r` endomorphisms of `T_(γ r) M`. At a parameter `s` where `γ` and `r ↦ (γ r, V r)` are
-differentiable, and `γ s` lies in the base set of the trivialization of `TM` at `x`,
-`cov.alongCurve γ V s + A s (V s)` is the vector at `γ s` with coordinates `v' + Γ(v, u') + a v`
-in that trivialization, where `u` and `v` are the readings of `γ` and `V` at `x`, `Γ` is the
-Christoffel map of `cov` there, and `a` is the reading of `A`. -/
-theorem alongCurve_add_apply_eq_symmL {γ : 𝕜 → M} (V : ∀ r, TangentSpace I (γ r))
-    (A : ∀ r, TangentSpace I (γ r) →L[𝕜] TangentSpace I (γ r)) {x : M} {s : 𝕜}
-    (hx : γ s ∈ (trivializationAt E (TangentSpace I) x).baseSet)
-    (hγ : MDifferentiableAt 𝓘(𝕜) I γ s)
-    (hV : MDifferentiableAt 𝓘(𝕜) I.tangent (fun r ↦ TotalSpace.mk' E (γ r) (V r)) s) :
-    cov.alongCurve γ V s + A s (V s) =
-      (trivializationAt E (TangentSpace I) x).symmL 𝕜 (γ s)
-        (deriv (sectionCoord 𝕜 (F := E) γ V x) s +
-          christoffelMap (Module.finBasis 𝕜 E)
-            (cov.isCovariantDerivativeOn (s := (trivializationAt E (TangentSpace I) x).baseSet))
-            (γ s) (sectionCoord 𝕜 (F := E) γ V x s) (deriv (extChartAt I x ∘ γ) s) +
-          sectionCoord 𝕜 (F := E →L[𝕜] E)
-            (V := fun x : M ↦ TangentSpace I x →L[𝕜] TangentSpace I x) γ A x s
-            (sectionCoord 𝕜 (F := E) γ V x s)) := by
-  have hVs : DifferentiableWithinAt 𝕜 (sectionCoord 𝕜 (F := E) γ V (γ s)) univ s :=
-    differentiableWithinAt_sectionCoord γ V hV.mdifferentiableWithinAt
-      (FiberBundle.mem_baseSet_trivializationAt E (TangentSpace I) (γ s))
-  rw [← alongCurveWithin_univ, ← symmL_alongCurveInChartWithin cov γ V hx
-    hγ.mdifferentiableWithinAt hVs, alongCurveInChartWithin_apply, derivWithin_univ,
-    derivWithin_univ, sectionCoord_clm_apply γ A V hx hx, map_add _ (_ + _)]
-  congr 1
-  exact (symmL_sectionCoord γ (fun r ↦ A r (V r)) x s hx).symm
-
-end Chart
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
