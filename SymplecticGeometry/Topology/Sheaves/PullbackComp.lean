@@ -212,22 +212,27 @@ theorem pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app (f : X
   exact congrArg (fun φ ↦ φ.hom.app (op ((Opens.map f).obj ((Opens.map g).obj U))))
     ((pullbackCompIsoOfEq A (f := f) (g := g) rfl).hom_inv_id_app F)
 
-/-- The image of a section `t` of `F` over an open set `U` of `Z` under the unit for `f ≫ g`,
-followed by the inverse of the isomorphism `f^* g^* F ≅ (f ≫ g)^* F` of
-`TopCat.Sheaf.pullbackCompIsoOfEq` over `(f ≫ g)⁻¹ U = f⁻¹ (g⁻¹ U)`, is the image of `t` under
-the unit for `g` and then under the unit for `f`. -/
+/-- The image of a section `t` of `F` over an open set `U` of `Z` under the unit for a map `h`
+equal to `f ≫ g`, followed by the inverse of the isomorphism `f^* g^* F ≅ h^* F` of
+`TopCat.Sheaf.pullbackCompIsoOfEq` over `h⁻¹ U`, is the image of `t` under the unit for `g` and
+then under the unit for `f`, restricted along `h⁻¹ U = f⁻¹ (g⁻¹ U)`. -/
 theorem pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app_apply (f : X ⟶ Y)
-    (g : Y ⟶ Z) (F : Z.Sheaf A) (U : Opens Z) (t : ToType (F.obj.obj (op U))) :
-    ((pullbackCompIsoOfEq A (f := f) (g := g) rfl).inv.app F).hom.app
-        (op ((Opens.map f).obj ((Opens.map g).obj U)))
-        ((pullbackPushforwardUnit (f ≫ g) F).app (op U) t) =
-      (pullbackPushforwardUnit f ((pullback A g).obj F)).app (op ((Opens.map g).obj U))
-        ((pullbackPushforwardUnit g F).app (op U) t) := by
-  have h := ConcreteCategory.congr_hom
+    (g : Y ⟶ Z) {h : X ⟶ Z} (hfg : f ≫ g = h) (F : Z.Sheaf A) (U : Opens Z)
+    (t : ToType (F.obj.obj (op U))) :
+    ((pullbackCompIsoOfEq A hfg).inv.app F).hom.app (op ((Opens.map h).obj U))
+        ((pullbackPushforwardUnit h F).app (op U) t) =
+      ((pullback A f).obj ((pullback A g).obj F)).obj.map
+          (eqToHom (congrArg (fun φ : X ⟶ Z ↦ op ((Opens.map φ).obj U)) hfg))
+        ((pullbackPushforwardUnit f ((pullback A g).obj F)).app (op ((Opens.map g).obj U))
+          ((pullbackPushforwardUnit g F).app (op U) t)) := by
+  subst hfg
+  have e := ConcreteCategory.congr_hom
     (pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app f g F U) t
+  rw [eqToHom_refl, CategoryTheory.Functor.map_id]
   -- the intermediate objects of the composites agree with those of the section only by unfolding
   -- the pushforward, so the composites are taken apart with explicit arguments
-  exact (ConcreteCategory.comp_apply _ _ t).symm.trans (h.trans (ConcreteCategory.comp_apply _ _ t))
+  exact (ConcreteCategory.comp_apply _ _ t).symm.trans
+    ((e.trans (ConcreteCategory.comp_apply _ _ t)).trans (ConcreteCategory.id_apply _).symm)
 
 /-- The image of a section `t` of `F` over an open set `U` of `Z` under the unit for `f ≫ g`,
 restricted along `(f ≫ g)⁻¹ U = f⁻¹ (g⁻¹ U)`, is the image under the isomorphism
@@ -612,9 +617,10 @@ theorem pullbackCompIsoOfComm_hom_app_hom_app_pullbackPushforwardUnit_app_apply
           ((pullbackPushforwardUnit h F).app (op U) t) := by
     rintro _ rfl
     exact (pullbackPushforwardUnit_comp_app_apply f g F U t).symm
+  have e := pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app_apply f' g' rfl F U t
+  rw [eqToHom_refl, CategoryTheory.Functor.map_id] at e
   rw [pullbackCompIsoOfComm_hom_app, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
-    ConcreteCategory.comp_apply, key w,
-    ← pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app_apply]
+    ConcreteCategory.comp_apply, key w, ← e.trans (ConcreteCategory.id_apply _)]
   -- the naturality of the inverse in the open set, stated with explicit objects, since the open
   -- sets `(f ≫ g)⁻¹ U` and `f⁻¹ (g⁻¹ U)` agree only by unfolding
   have hn := ConcreteCategory.congr_hom

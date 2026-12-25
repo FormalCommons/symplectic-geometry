@@ -70,8 +70,9 @@ functorial in `φ`.
   equivariant for the trivial structures; `EquivariantStructure.pullback_trivial`, the
   structure pulled back from a trivial one is trivial; and
   `EquivariantStructure.isHom_pullbackCompIsoOfEq_inv_app_pullback_trivial`, for a map `p`
-  constant on the orbits and any map `r`, the identification `(p ≫ r)^* F'' ≅ p^* r^* F''` is
-  equivariant for the structures pulled back from the trivial ones, and so is its inverse
+  constant on the orbits, any map `r` and a map `q` equal to `p ≫ r`, the identification
+  `q^* F'' ≅ p^* r^* F''` is equivariant for the structures pulled back from the trivial ones,
+  and so is its inverse
   (`EquivariantStructure.isHom_pullbackCompIsoOfEq_hom_app_pullback_trivial`).
 * `SymplecticGeometry.EquivariantStructure.IsHom.twist`,
   `SymplecticGeometry.EquivariantStructure.isHom_twist_sheafCompose_map_pre_app` and
@@ -486,16 +487,17 @@ variable {G : Type*} [Group G] {Y Y' Y'' : TopCat.{u}} {ρ : G →* (Y ≃ₜ Y)
   [(CategoryTheory.forget A).ReflectsIsomorphisms] (F'' : Y''.Sheaf A) {p : Y ⟶ Y'}
   (r : Y' ⟶ Y'') (hp : ∀ g y, p (ρ g y) = p y)
 
-/-- For a map `p : Y ⟶ Y'` with `p ∘ ρ g = p` for all `g` and any map `r : Y' ⟶ Y''`, the
-identification `(p ≫ r)^* F'' ≅ p^* r^* F''` of `TopCat.Sheaf.pullbackCompIsoOfEq` is equivariant
-for the structures pulled back from the trivial ones of `F''` on `Y''` and of `r^* F''` on
-`Y'`. -/
-theorem isHom_pullbackCompIsoOfEq_inv_app_pullback_trivial :
-    IsHom ((trivial (1 : G →* (Y'' ≃ₜ Y'')) F'' fun _ ↦ rfl).pullback (p ≫ r)
-        (apply_eq_one_apply (p ≫ r) (TopCat.comp_apply_eq_of_apply_eq hp r)))
+/-- For a map `p : Y ⟶ Y'` with `p ∘ ρ g = p` for all `g`, any map `r : Y' ⟶ Y''` and a
+map `q` equal to `p ≫ r`, the identification `q^* F'' ≅ p^* r^* F''` of
+`TopCat.Sheaf.pullbackCompIsoOfEq` is equivariant for the structures pulled back from the trivial
+ones of `F''` on `Y''` and of `r^* F''` on `Y'`. -/
+theorem isHom_pullbackCompIsoOfEq_inv_app_pullback_trivial {q : Y ⟶ Y''} (hq : p ≫ r = q) :
+    IsHom ((trivial (1 : G →* (Y'' ≃ₜ Y'')) F'' fun _ ↦ rfl).pullback q
+        (apply_eq_one_apply q (hq ▸ TopCat.comp_apply_eq_of_apply_eq hp r)))
       ((trivial (1 : G →* (Y' ≃ₜ Y')) ((Sheaf.pullback A r).obj F'') fun _ ↦ rfl).pullback p
         (apply_eq_one_apply p hp))
-      ((Sheaf.pullbackCompIsoOfEq A (f := p) (g := r) rfl).inv.app F'') := by
+      ((Sheaf.pullbackCompIsoOfEq A hq).inv.app F'') := by
+  subst hq
   -- the case of `IsHom.pullbackCompIsoOfEq_inv_app` for the trivial actions on `Y'` and `Y''`
   -- and the identity of `G`, where the structure pulled back along `r` is the trivial one by
   -- `pullback_trivial`
@@ -505,18 +507,18 @@ theorem isHom_pullbackCompIsoOfEq_inv_app_pullback_trivial :
   rwa [MonoidHom.id_comp, comap_id, comap_id,
     pullback_trivial r F'' (σ := 1) (ρ := 1) (fun _ ↦ rfl) (fun _ ↦ rfl)] at h
 
-/-- For a map `p : Y ⟶ Y'` with `p ∘ ρ g = p` for all `g` and any map `r : Y' ⟶ Y''`, the
-identification `p^* r^* F'' ≅ (p ≫ r)^* F''` of `TopCat.Sheaf.pullbackCompIsoOfEq` is equivariant
-for the structures pulled back from the trivial ones of `r^* F''` on `Y'` and of `F''` on
-`Y''`. -/
-theorem isHom_pullbackCompIsoOfEq_hom_app_pullback_trivial :
+/-- For a map `p : Y ⟶ Y'` with `p ∘ ρ g = p` for all `g`, any map `r : Y' ⟶ Y''` and a
+map `q` equal to `p ≫ r`, the identification `p^* r^* F'' ≅ q^* F''` of
+`TopCat.Sheaf.pullbackCompIsoOfEq` is equivariant for the structures pulled back from the trivial
+ones of `r^* F''` on `Y'` and of `F''` on `Y''`. -/
+theorem isHom_pullbackCompIsoOfEq_hom_app_pullback_trivial {q : Y ⟶ Y''} (hq : p ≫ r = q) :
     IsHom ((trivial (1 : G →* (Y' ≃ₜ Y')) ((Sheaf.pullback A r).obj F'') fun _ ↦ rfl).pullback p
         (apply_eq_one_apply p hp))
-      ((trivial (1 : G →* (Y'' ≃ₜ Y'')) F'' fun _ ↦ rfl).pullback (p ≫ r)
-        (apply_eq_one_apply (p ≫ r) (TopCat.comp_apply_eq_of_apply_eq hp r)))
-      ((Sheaf.pullbackCompIsoOfEq A (f := p) (g := r) rfl).hom.app F'') :=
-  IsHom.inv (φ := ((Sheaf.pullbackCompIsoOfEq A (f := p) (g := r) rfl).app F'').symm)
-    (isHom_pullbackCompIsoOfEq_inv_app_pullback_trivial F'' r hp)
+      ((trivial (1 : G →* (Y'' ≃ₜ Y'')) F'' fun _ ↦ rfl).pullback q
+        (apply_eq_one_apply q (hq ▸ TopCat.comp_apply_eq_of_apply_eq hp r)))
+      ((Sheaf.pullbackCompIsoOfEq A hq).hom.app F'') :=
+  IsHom.inv (φ := ((Sheaf.pullbackCompIsoOfEq A hq).app F'').symm)
+    (isHom_pullbackCompIsoOfEq_inv_app_pullback_trivial F'' r hp hq)
 
 end PullbackTrivial
 

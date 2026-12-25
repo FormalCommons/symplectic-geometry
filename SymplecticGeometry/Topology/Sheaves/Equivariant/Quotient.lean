@@ -433,13 +433,14 @@ theorem toInvariantPushforwardPullbackComp_comp_toInvariantPushforwardPullbackCo
     (p ≫ p' ≫ q) (comp_apply_eq_of_semiconj_of_apply_eq π hp
       (comp_apply_eq_of_semiconj_of_apply_eq π' hp' hq)) V).injective
   refine Subtype.ext ?_
-  have h5 := Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app_apply p p' F''
-    ((Opens.map q).obj V) (e''.invariantPushforwardObjEquiv q hq V s)
+  have h5 := Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app_apply p p'
+    rfl F'' ((Opens.map q).obj V) (e''.invariantPushforwardObjEquiv q hq V s)
+  rw [eqToHom_refl, CategoryTheory.Functor.map_id] at h5
   rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
     NatTrans.comp_app_apply,
     coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullbackComp_hom_app_apply,
     coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullbackComp_hom_app_apply]
-  refine h5.symm.trans ?_
+  refine (h5.trans (ConcreteCategory.id_apply _)).symm.trans ?_
   -- `ext` states the right side with `ModuleCat.Hom.hom`, which `rw` does not see as the
   -- `ConcreteCategory.hom` of `NatTrans.comp_app_apply`
   erw [NatTrans.comp_app_apply]
