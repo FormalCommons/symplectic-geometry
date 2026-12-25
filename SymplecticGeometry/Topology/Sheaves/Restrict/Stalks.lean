@@ -158,7 +158,8 @@ noncomputable def sheafRestrictStalkIso (F : X.Sheaf C) (x : U) :
 
 /-- `sheafRestrictStalkIso` sends the germ at `x` of a section of the restriction of `F` over an
 open `W` of `U` to the germ at `x` of the same section of `F` over the image of `W` in `X`. -/
-@[simp]
+-- Not `@[simp]`: the two sides have the same type only by unfolding `Opens.sheafRestrict`.
+-- `simp` rewrites with this lemma but then cannot close the goal it leaves.
 theorem germ_sheafRestrictStalkIso_hom (F : X.Sheaf C) (W : Opens U) (x : U) (hx : x ∈ W) :
     TopCat.Presheaf.germ (X := TopCat.of U) (U.sheafRestrict.obj F).obj W x hx ≫
         (U.sheafRestrictStalkIso F x).hom =
@@ -173,7 +174,7 @@ theorem germ_sheafRestrictStalkIso_hom (F : X.Sheaf C) (W : Opens U) (x : U) (hx
     ((OpenNhds.inclusion (x : X)).op ⋙ F.presheaf) (op ⟨W, hx⟩)
 
 /-- `germ_sheafRestrictStalkIso_hom` followed by a morphism `h` out of the stalk of `F`. -/
-@[simp]
+-- Not `@[simp]`, for the reason given at `germ_sheafRestrictStalkIso_hom`.
 theorem germ_sheafRestrictStalkIso_hom_assoc (F : X.Sheaf C) (W : Opens U) (x : U) (hx : x ∈ W)
     {Z : C} (h : F.presheaf.stalk (x : X) ⟶ Z) :
     TopCat.Presheaf.germ (X := TopCat.of U) (U.sheafRestrict.obj F).obj W x hx ≫
@@ -189,9 +190,9 @@ theorem germ_sheafRestrictStalkIso_hom_assoc (F : X.Sheaf C) (W : Opens U) (x : 
 
 /-- The inverse of `sheafRestrictStalkIso` sends the germ at `x` of a section of `F` over the image
 in `X` of an open `W` of `U` to the germ at `x` of the same section of the restriction of `F` over
-`W`. The hypothesis is the one that the germ on the left uses, so that `simp` can read it off that
-germ. -/
-@[simp]
+`W`. The hypothesis is the one that the germ on the left uses, so that a rewrite can read it off
+that germ. -/
+-- Not `@[simp]`, for the reason given at `germ_sheafRestrictStalkIso_hom`.
 theorem germ_sheafRestrictStalkIso_inv (F : X.Sheaf C) (W : Opens U) (x : U)
     (hx : (x : X) ∈ U.isOpenEmbedding_ofHomVal.functor.obj W) :
     F.presheaf.germ (U.isOpenEmbedding_ofHomVal.functor.obj W) x hx ≫
@@ -203,7 +204,7 @@ theorem germ_sheafRestrictStalkIso_inv (F : X.Sheaf C) (W : Opens U) (x : U)
 
 /-- `germ_sheafRestrictStalkIso_inv` followed by a morphism `h` out of the stalk at `x` of the
 restriction of `F` to `U`. -/
-@[simp]
+-- Not `@[simp]`, for the reason given at `germ_sheafRestrictStalkIso_hom`.
 theorem germ_sheafRestrictStalkIso_inv_assoc (F : X.Sheaf C) (W : Opens U) (x : U)
     (hx : (x : X) ∈ U.isOpenEmbedding_ofHomVal.functor.obj W) {Z : C}
     (h : TopCat.Presheaf.stalk (X := TopCat.of U) (U.sheafRestrict.obj F).obj x ⟶ Z) :
@@ -257,7 +258,9 @@ theorem sheafRestrictStalkMap_def {F G : X.Sheaf C}
 /-- For a morphism `φ` of the restrictions of `F` and `G` to `U` and an open `V` of `U`, the
 germ of `F` at a point `x` of the image of `V` in `X` followed by `sheafRestrictStalkMap φ x` is
 the component of `φ` at `V` followed by the germ of `G` at `x`. -/
-@[reassoc (attr := simp)]
+-- Not `@[simp]`, for the reason given at `germ_sheafRestrictStalkIso_hom`. The `_assoc` form does
+-- close its own statement under `simp`, and keeps the tag.
+@[reassoc]
 theorem germ_sheafRestrictStalkMap {F G : X.Sheaf C}
     (φ : U.sheafRestrict.obj F ⟶ U.sheafRestrict.obj G) (V : Opens U) (x : U)
     (hx : (x : X) ∈ U.isOpenEmbedding_ofHomVal.functor.obj V) :
@@ -266,6 +269,8 @@ theorem germ_sheafRestrictStalkMap {F G : X.Sheaf C}
       φ.hom.app (op V) ≫ G.presheaf.germ (U.isOpenEmbedding_ofHomVal.functor.obj V) x hx := by
   rw [sheafRestrictStalkMap_def, germ_sheafRestrictStalkIso_inv_assoc,
     TopCat.Presheaf.stalkFunctor_map_germ_assoc, germ_sheafRestrictStalkIso_hom]
+
+attribute [simp] germ_sheafRestrictStalkMap_assoc
 
 /-- For a morphism `f : F ⟶ G` of sheaves on `X` and a point `x` of `U`, the stalk map at `x` of
 the restriction of `f` to `U`, read through `sheafRestrictStalkIso`, is the stalk map of `f` at

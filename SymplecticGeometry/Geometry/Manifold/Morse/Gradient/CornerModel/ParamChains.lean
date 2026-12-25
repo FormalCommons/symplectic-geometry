@@ -51,6 +51,8 @@ parametrization `SymplecticGeometry.exists_continuousOn_flow_mem_box_and_flow_me
   `BoxChainData.eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_paramChains`,
   `BoxChainData.eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_paramChains_last`:
   so a parameter in `[0, 1]` vanishes exactly when its box is broken.
+* `SymplecticGeometry.BoxChainData.snd_eq_c_of_mem_paramChains`: a box with parameter `≤ 0`
+  whose exit point has unstable reading `0` is left at its critical point.
 * `SymplecticGeometry.BoxChainData.eq_of_mem_paramChains`: a chain with box parameters is
   determined by its first point, its parameters and its exit points at the boxes with
   parameter `0`, and
@@ -158,6 +160,23 @@ theorem exists_apply_eq_of_mem_paramChains {I : Set ℝ} {k : ℕ}
   rw [D.boxPieces_of_nonpos hj] at hq
   obtain ⟨y, hy, -, hq⟩ := hq
   exact ⟨y, hy, hq⟩
+
+/-- **A broken piece with exit on the stable factor leaves at the critical point.** Let box `j`
+read its box of radius `r j` inside its chart. In a chain with box parameters whose parameter
+`τ j` is `≤ 0`, if the exit point of box `j` has unstable reading `0`, then it is the critical
+point `c (j + 1)` of box `j`. -/
+theorem snd_eq_c_of_mem_paramChains {I : Set ℝ} {k : ℕ} {x : Chains M k}
+    (hx : x ∈ D.paramChains Γ I k) {j : Fin k} (hj : x.2.1 j ≤ 0)
+    (hread : MapsTo (D.B j).addL
+      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
+      (D.B j).q.target)
+    (h0 : (D.B j).readUnstable (x.2.2 j).2 = 0) : (x.2.2 j).2 = D.c (j + 1) := by
+  obtain ⟨y, hy, hq⟩ := D.exists_apply_eq_of_mem_paramChains hx hj
+  rw [hq] at h0 ⊢
+  rw [(D.B j).readUnstable_read (hread ⟨mem_closedBall_self (nonneg_of_mem_closedBall hy), hy⟩)]
+    at h0
+  obtain rfl : y = 0 := h0
+  simp only [Prod.mk_zero_zero, NegGradientBoxChart.read_zero]
 
 /-- **The entrance of a broken last piece is the centre of its disc.** In a chain through the
 first `k + 1` boxes with last box parameter `≤ 0`, let the entrance disc `γ'` that `Γ k` gives

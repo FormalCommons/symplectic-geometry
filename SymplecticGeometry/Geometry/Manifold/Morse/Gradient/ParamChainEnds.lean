@@ -30,6 +30,8 @@ a given compact set, which is `{0}` at an end with a box.
   the ends `BoxChainData.brokenEndChains` that is a chart with zeros put at the ends of its box
   parameters, whose chains start in the unstable set of `xs` and end in the stable set of `ye`
   where they are not broken, with the bounds on the cube that the chart of the induction needs.
+  `SymplecticGeometry.BoxChainData.IsPadEndsChart.mem_cube` places the points of the cube at
+  which the chart `P` takes its values.
 
 ## Main results
 
@@ -136,6 +138,26 @@ structure IsBrokenEndChainsChart {n : ℕ} {Y : Type*} {S : Set Y} {G : Set (Cha
     (bs = false → c.1 ∈ (negGradientFlow g hf).unstableSet xs) ∧
     (be = false → (c.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).stableSet ye)
   isPadEndsChart : D.IsPadEndsChart Γ P hk e
+
+variable {D} in
+/-- **The points of the cube behind a chart of the chains of the ends.** Let `e` be a map from
+`[0, a] ^ k × (S × K)` to the chains of the ends `D.brokenEndChains G bs be a K` that is a chart
+`P` with zeros put at the ends of its box parameters (`BoxChainData.IsPadEndsChart`). For
+`a ≤ a₀` and `K` in the closed ball of radius `R`, the point
+`(Fin.padEnds _ q.1, q.2)` at which `P` takes the value `e q` lies in the cube
+`[0, a₀] ^ (n + 1) × S × closedBall 0 R`. -/
+theorem IsPadEndsChart.mem_cube {n : ℕ} {Y : Type*} {S : Set Y} {G : Set (Chains M (n + 1))}
+    {P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1)} {bs be : Bool} {k : ℕ}
+    {hk : n + 1 = bs.toNat + k + be.toNat} {a a₀ : ℝ} (ha : a ≤ a₀) {K : Set (D.B n).unstable}
+    {R : ℝ} (hK : K ⊆ closedBall 0 R)
+    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) → D.brokenEndChains G bs be a K}
+    (he : D.IsPadEndsChart Γ P hk e) (q : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)) :
+    (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) ∈
+      (univ.pi fun _ ↦ Icc 0 a₀) ×ˢ (S ×ˢ closedBall 0 R) := by
+  obtain ⟨-, hpar, -, -⟩ := isPadEndsChart_def.1 he q
+  have hτ' : ∀ i, Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i ∈ Icc 0 a := fun i ↦
+    hpar ▸ ((mem_brokenEndChains_iff _).1 (e q).property).2.1 i (mem_univ i)
+  exact ⟨fun i _ ↦ ⟨(hτ' i).1, (hτ' i).2.trans ha⟩, q.property.2.1, hK q.property.2.2⟩
 
 variable {D} in
 /-- **The chains of the ends are the image of a face of the cube.** Let `P` be a chart of the
@@ -374,6 +396,7 @@ such that:
 * `P` is the chart of the induction over the boxes for the data of `D` with entrance radius
   `ρ₁` at box `0`, over the base set `S₀`, along the points `x j`, with exit points `w j`, cube
   size `b`, and the fields `ρ₀'`, `r'`, `T'` (`BoxChainData.IsGluingTower`);
+* the disc `Γ' 0` of box `0` is `BoxChainData.baseDisc` of that data;
 * `S₀ = {y₀}` if `bs` is true, and `S₀` is a neighbourhood of `y₀` in the slice `y₀ + H₀` if
   `bs` is false;
 * for `y ∈ S₀`, the parameter `ι y` lies in `S`, and for `‖v‖ ≤ r' n` the chain `P (0, ι y, v)`
@@ -484,6 +507,7 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
       0 < ρ₁ ∧ ρ₁ ≤ D.ρ₀ 0 ∧
       ({ D with ρ₀ := Function.update D.ρ₀ 0 ρ₁ } : BoxChainData g hf).IsGluingTower x S₀ w ρ₀'
         r' T' Γ' n b S G P A m μ γ h T₀ ∧
+      Γ' 0 = ({ D with ρ₀ := Function.update D.ρ₀ 0 ρ₁ } : BoxChainData g hf).baseDisc ∧
       IsCompact S₀ ∧ y₀ ∈ S₀ ∧ (bs = true → S₀ = {y₀}) ∧
       (bs = false → S₀ ⊆ {y | y - y₀ ∈ H₀} ∧ S₀ ∈ 𝓝[{y | y - y₀ ∈ H₀}] y₀) ∧
       (∀ y ∈ S₀, ι y ∈ S ∧ ∀ v ∈ closedBall (0 : (D.B n).unstable) (r' n),
@@ -548,13 +572,13 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
       (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) ∈
         (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S' ×ˢ closedBall (0 : (D.B n).unstable) (r' n)) ∧
       Fin.padEnds (Nat.le.intro hk.symm) q.val.1 (Fin.last n) < δ ∧ q.val.2.2 ∈ K := by
-    obtain ⟨hτ, hy, hv⟩ := q.property
-    have hτ' :=
-      Fin.padEnds_mem_univ_pi (s := Icc 0 a') (Nat.le.intro hk.symm) ⟨le_rfl, ha'.le⟩ hτ
-    exact ⟨⟨fun i _ ↦ Icc_subset_Icc_right ha'a (hτ' i (mem_univ i)), hy, hKr hv⟩,
-      (hτ' _ (mem_univ _)).2.trans_lt ha'δ, hv⟩
+    have hτ' := (IsPadEndsChart.mem_cube (D := { D with ρ₀ := ρ₀', r := r', T := T' }) le_rfl
+      hKr he' q).1
+    exact ⟨IsPadEndsChart.mem_cube (D := { D with ρ₀ := ρ₀', r := r', T := T' }) ha'a hKr he' q,
+      (hτ' _ (mem_univ _)).2.trans_lt ha'δ, q.property.2.2⟩
   refine ⟨min (D.ρ₀ 0) ρs, ρ₀', r', T', Γ', w, S₀, Y, inferInstance, S', ι, a, G, P, X,
-    inferInstance, A, m, μ, γ, h, T₀, a', K, lt_min hρ₀ hρs, min_le_left _ _, ht, hS₀c, hy₀S₀,
+    inferInstance, A, m, μ, γ, h, T₀, a', K, lt_min hρ₀ hρs, min_le_left _ _, ht, hΓ'.trans hΓ₁,
+    hS₀c, hy₀S₀,
     hS₀t, hS₀f, hbr, ha', hg.isParamChart.isCompact, hKc, hK0, hKz, e',
     ⟨ha'a, hKr, fun c hc ↦ ?_, he'⟩, fun q q' t ht0 htn hPq ↦ ?_⟩
   · rw [himg] at hc
