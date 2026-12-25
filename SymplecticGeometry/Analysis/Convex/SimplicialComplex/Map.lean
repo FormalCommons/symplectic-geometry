@@ -29,6 +29,8 @@ no side conditions. A linear equivalence `Φ` enters as `Φ.toAffineEquiv`.
   `Geometry.SimplicialComplex.space_mapAffineEquiv`,
   `Geometry.SimplicialComplex.vertices_mapAffineEquiv`: its faces, underlying space and vertices
   are the images of those of `K`.
+* `Geometry.SimplicialComplex.finite_faces_mapAffineEquiv_iff`: it has finitely many faces exactly
+  when `K` has.
 * `Geometry.SimplicialComplex.mapAffineEquiv_refl`,
   `Geometry.SimplicialComplex.mapAffineEquiv_trans`: functoriality.
 -/
@@ -78,6 +80,11 @@ the vertices of `K`. -/
 @[simp]
 theorem vertices_mapAffineEquiv : (K.mapAffineEquiv e).vertices = e '' K.vertices :=
   vertices_map
+
+/-- The image of `K` under an affine equivalence has finitely many faces exactly when `K` has. -/
+@[simp]
+theorem finite_faces_mapAffineEquiv_iff : (K.mapAffineEquiv e).faces.Finite ↔ K.faces.Finite :=
+  finite_faces_map_iff
 
 /-- The image of `K` under the identity is `K`. -/
 @[simp]

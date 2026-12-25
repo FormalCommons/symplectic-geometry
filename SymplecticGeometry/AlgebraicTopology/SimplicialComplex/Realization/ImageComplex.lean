@@ -34,7 +34,7 @@ subpolyhedron of the realization that a subcomplex spans, such as a closed strat
 geometric complex to which subdivisions of the coordinate complex can be restricted.
 
 Image complexes are natural: a map that carries the vertex data of `K` to that of a complex `K'`
-onto which a relabelling sends the faces of `K` carries the image complex of `K` onto that of
+onto which a map of vertices sends the faces of `K` carries the image complex of `K` onto that of
 `K'` (`AbstractSimplicialComplex.map_imageComplex_of_map_eq`). In particular a linear map of
 coordinates along an equivalence of vertices carries coordinate complexes to coordinate complexes.
 
@@ -53,8 +53,8 @@ coordinates along an equivalence of vertices carries coordinate complexes to coo
 
 * `AbstractSimplicialComplex.map_imageComplex_of_map_eq`,
   `AbstractSimplicialComplex.mapAffineEquiv_imageComplex_of_map_eq`: naturality of image
-  complexes. If `e` relabels the faces of `K` onto those of `K'` and `Φ ∘ p = q ∘ e`, then `Φ`
-  carries the image complex of `p` onto the image complex of `q`.
+  complexes. If the vertex map `e` sends the faces of `K` onto those of `K'` and
+  `Φ ∘ p = q ∘ e`, then `Φ` carries the image complex of `p` onto the image complex of `q`.
 * `AbstractSimplicialComplex.mapAffineEquiv_funCongrLeft_coordComplex`: the linear map of
   coordinates along an equivalence of vertices that carries `K` onto `L` carries the coordinate
   complex of `K` onto that of `L`.
@@ -89,8 +89,13 @@ decidable equality on `ι → ℝ`, as Tau Ceti's
 `AbstractSimplicialComplex.toPreAbstractSimplicialComplex_imageComplex` does for image complexes.
 
 `map_imageComplex_of_map_eq` generalizes Tau Ceti's `AbstractSimplicialComplex.map_imageComplex`,
-which keeps the complex `K` and asks `Φ` to be linear: here the complex may be relabelled, and `Φ`
-is any map for which Tau Ceti's `Geometry.SimplicialComplex.map` is defined.
+which keeps the complex `K` and asks `Φ` to be linear: here the complex may be sent along any map
+of vertices, and `Φ` is any map for which Tau Ceti's `Geometry.SimplicialComplex.map` is defined.
+
+## References
+
+* [C. P. Rourke, B. J. Sanderson,
+  *Introduction to Piecewise-Linear Topology*][RourkeSanderson1972], Chapter 2
 -/
 
 public section
@@ -110,9 +115,9 @@ variable {ι ι' E F : Type*} [DecidableEq ι'] [AddCommGroup E] [Module ℝ E] 
   {e : ι → ι'} {p : ι → E} {q : ι' → F} {hp : Function.Injective (K.linearExtension p)}
   {Φ : E → F}
 
-/-- **Naturality of image complexes.** Let `e` relabel the faces of `K` onto those of `K'`, and let
-`Φ` carry the vertex data `p` of `K` to the vertex data `q ∘ e`. Then any image under `Φ` of the
-image complex of `p` is the image complex of `q`. -/
+/-- **Naturality of image complexes.** Let the vertex map `e` send the faces of `K` onto those of
+`K'`, and let `Φ` carry the vertex data `p` of `K` to the vertex data `q ∘ e`. Then any image
+under `Φ` of the image complex of `p` is the image complex of `q`. -/
 theorem map_imageComplex_of_map_eq
     (he : K.toPreAbstractSimplicialComplex.map e = K'.toPreAbstractSimplicialComplex)
     (hq : Function.Injective (K'.linearExtension q)) (hΦ : Φ ∘ p = q ∘ e)
@@ -135,10 +140,10 @@ theorem map_imageComplex_of_map_eq
     obtain ⟨σ, hσ, rfl⟩ := hτ
     exact ⟨σ.image p, ⟨σ, hσ, Finset.coe_image.symm⟩, by rw [Finset.coe_image, himage, hτt]⟩
 
-/-- **Naturality of image complexes under an affine equivalence.** Let `e` relabel the faces of
-`K` onto those of `K'`, and let the affine equivalence `Φ` carry the vertex data `p` of `K` to
-the vertex data `q ∘ e`. Then `Φ` carries the image complex of `p` onto the image complex of
-`q`. -/
+/-- **Naturality of image complexes under an affine equivalence.** Let the vertex map `e` send
+the faces of `K` onto those of `K'`, and let the affine equivalence `Φ` carry the vertex data `p`
+of `K` to the vertex data `q ∘ e`. Then `Φ` carries the image complex of `p` onto the image
+complex of `q`. -/
 theorem mapAffineEquiv_imageComplex_of_map_eq {Φ : E ≃ᵃ[ℝ] F}
     (he : K.toPreAbstractSimplicialComplex.map e = K'.toPreAbstractSimplicialComplex)
     (hq : Function.Injective (K'.linearExtension q)) (hΦ : Φ ∘ p = q ∘ e) :
