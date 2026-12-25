@@ -420,7 +420,7 @@ open scoped Classical in
 the cell of `g` (`SymplecticGeometry.MFSet.simplicialChainsDesc_chainsLof_tmul`). -/
 def simplicialChainsDesc {M : ModuleCat.{u} R} (f : simplicial.{u}.Generator X n → M) :
     (simplicial.{u}.chains X R).X n ⟶ M :=
-  (simplicial.chainsXIso X R n).hom ≫ ModuleCat.ofHom (LinearMap.liftBaseChange R
+  ModuleCat.ofHom (LinearMap.liftBaseChange R
     (DirectSum.toModule ℤ _ M fun g =>
       LinearMap.toSpanSingleton ℤ M (f g) ∘ₗ
         ((PLCell.stdSimplexOrientationEquiv
@@ -436,8 +436,8 @@ theorem simplicialChainsDesc_chainsLof_tmul {M : ModuleCat.{u} R}
       ((PLCell.stdSimplexOrientationEquiv
           (⊤ : (PLCell.simplex.{u} g.idx.down).Idx)).symm z : ℤ) • r • f g := by
   classical
-  rw [chainsLof_apply, LinearMap.baseChange_tmul, simplicialChainsDesc, ModuleCat.hom_comp,
-    LinearMap.comp_apply, Iso.inv_hom_id_apply, ModuleCat.hom_ofHom, LinearMap.liftBaseChange_tmul,
+  rw [chainsLof_apply, LinearMap.baseChange_tmul, simplicialChainsDesc, ModuleCat.hom_ofHom,
+    LinearMap.liftBaseChange_tmul,
     intChainsLof_def, DirectSum.toModule_lof, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearMap.toSpanSingleton_apply, smul_comm]
 
@@ -491,8 +491,16 @@ def simplicialChainsXIso (n : ℕ) :
   inv := singularToSimplicialChains X R n
   hom_inv_id := chains_hom_ext fun g => TensorProduct.AlgebraTensorModule.ext fun r z => by
     obtain ⟨k, rfl⟩ := PLCell.exists_zsmul_stdSimplexOrientation_eq z
+    -- `simp` does not use the lemmas on the summands of the chains of `simplicial` here (see
+    -- `SymplecticGeometry.MFSet.chains`), so they are rewritten with first.
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, ModuleCat.hom_comp, LinearMap.comp_apply,
+      simplicialChainsToSingular_chainsLof_tmul, map_zsmul, singularToSimplicialChains_simplexChain,
+      chainsLof_simplicialGenerator_simplicialGeneratorEquiv]
     simp [TensorProduct.tmul_smul]
-  inv_hom_id := ModuleCat.hom_ext (singularChains_linearMap_ext fun σ => by simp)
+  inv_hom_id := ModuleCat.hom_ext (singularChains_linearMap_ext fun σ => by
+    rw [ModuleCat.hom_comp, LinearMap.comp_apply, singularToSimplicialChains_simplexChain,
+      simplicialChainsToSingular_chainsLof_tmul]
+    simp)
 
 attribute [local instance] PLCell.fintypeCodimOne in
 /-- The map from the singular chains to the chains of the standard simplicial MF-set commutes
@@ -564,8 +572,13 @@ theorem singularChains_map_comp_simplicialChainsIso_inv {Y : TopCat.{u}} (f : X 
   refine ModuleCat.hom_ext (singularChains_linearMap_ext fun σ => ?_)
   -- `singularChainComplexFunctor_obj_map` would unfold the map of singular chains before
   -- `singularChains_map_f_simplexChain` applies.
-  simp [-singularChainComplexFunctor_obj_map, singularChains_map_f_simplexChain,
-    singularToSimplicialChains_simplexChain]
+  -- `simp` does not use the lemmas on the summands of the chains of `simplicial` here (see
+  -- `SymplecticGeometry.MFSet.chains`), so they are rewritten with.
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ModuleCat.hom_comp, ModuleCat.hom_comp,
+    LinearMap.comp_apply, LinearMap.comp_apply, simplicialChainsIso_inv_f,
+    simplicialChainsIso_inv_f, singularToSimplicialChains_simplexChain,
+    chainsMap_f_chainsLof_apply, chainsLof_postcomp_simplicialGenerator]
+  rw [singularChains_map_f_simplexChain, singularToSimplicialChains_simplexChain]
 
 /-- **The isomorphism of the chains of the standard simplicial MF-set with the singular chains is
 natural in the space**, for the maps of chains `SymplecticGeometry.MFSet.chainsMap`. -/

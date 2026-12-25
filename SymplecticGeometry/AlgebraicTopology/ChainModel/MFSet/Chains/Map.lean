@@ -225,43 +225,39 @@ theorem intChainComplexMap_comp (f : C(X, X')) (f' : C(X', X'')) :
 
 section Chains
 
-open scoped TensorProduct ChangeOfRings
+open scoped TensorProduct
 
 universe w
 
 variable {R : Type w} [CommRing R]
 
 variable (R) in
-/-- The map of chains over `R` induced by a continuous map `f : X → X'`: the extension of scalars
-to `R` of `SymplecticGeometry.MFSet.intChainComplexMap`. -/
+/-- The map of chains over `R` induced by a continuous map `f : X → X'`: the base change to `R`
+of `SymplecticGeometry.MFSet.intChainComplexMap`, its image under `ModuleCat.baseChange`. -/
 @[expose]
 def chainsMap (f : C(X, X')) : Y.chains X R ⟶ Y.chains X' R :=
-  ((ModuleCat.extendScalars (algebraMap ℤ R)).mapHomologicalComplex _).map
+  ((ModuleCat.baseChange ℤ R).mapHomologicalComplex _).map
     (Y.intChainComplexMap f)
 
 variable (R) in
 /-- `SymplecticGeometry.MFSet.chainsMap` unfolded. -/
 theorem chainsMap_def (f : C(X, X')) :
     chainsMap (Y := Y) R f =
-      ((ModuleCat.extendScalars (algebraMap ℤ R)).mapHomologicalComplex _).map
-        (Y.intChainComplexMap f) :=
+      ((ModuleCat.baseChange ℤ R).mapHomologicalComplex _).map (Y.intChainComplexMap f) :=
   (rfl)
 
 variable (R) in
-/-- The map of chains over `R` induced by `f`, in degree `n`, is the extension of scalars of
+/-- The map of chains over `R` induced by `f`, in degree `n`, is the base change of
 `SymplecticGeometry.MFSet.intChainsMap`. -/
 theorem chainsMap_f (f : C(X, X')) (n : ℕ) :
-    (chainsMap (Y := Y) R f).f n =
-      (ModuleCat.extendScalars (algebraMap ℤ R)).map (ModuleCat.ofHom (Y.intChainsMap f n)) :=
+    (chainsMap (Y := Y) R f).f n = ModuleCat.ofHom ((Y.intChainsMap f n).baseChange R) :=
   (rfl)
 
-/-- The map of chains over `R` induced by a continuous map `f`, read through
-`SymplecticGeometry.MFSet.chainsXIso`, is the base change of the map of chains over `ℤ`. -/
-theorem chainsMap_f_chainsXIso_inv (f : C(X, X')) (n : ℕ) (x : R ⊗[ℤ] Y.intChains X n) :
-    ((chainsMap R f).f n).hom ((Y.chainsXIso X R n).inv x) =
-      (Y.chainsXIso X' R n).inv ((Y.intChainsMap f n).baseChange R x) := by
-  rw [chainsMap_f]
-  exact extendScalars_map_chainsXIso_inv _ x
+/-- The map of chains over `R` induced by a continuous map `f` on an element `x` is the base
+change of the map of chains over `ℤ` at `x`. -/
+theorem chainsMap_f_apply (f : C(X, X')) (n : ℕ) (x : R ⊗[ℤ] Y.intChains X n) :
+    ((chainsMap R f).f n).hom x = (Y.intChainsMap f n).baseChange R x := by
+  rw [chainsMap_f, ModuleCat.hom_ofHom]
 
 variable (R) in
 /-- The map of chains over `R` induced by a continuous map `f` sends the summand of a generator
@@ -269,7 +265,7 @@ variable (R) in
 theorem chainsMap_f_chainsLof (f : C(X, X')) {n : ℕ} (g : Y.Generator X n) :
     ((chainsMap R f).f n).hom ∘ₗ chainsLof R g = chainsLof R (g.postcomp f) := by
   refine TensorProduct.AlgebraTensorModule.ext fun r z => ?_
-  rw [LinearMap.comp_apply, chainsLof_tmul, chainsLof_tmul, chainsMap_f_chainsXIso_inv,
+  rw [LinearMap.comp_apply, chainsLof_tmul, chainsLof_tmul, chainsMap_f_apply,
     LinearMap.baseChange_tmul, intChainsMap_intChainsLof]
 
 variable (R) in
@@ -286,7 +282,8 @@ variable (R) in
 @[simp]
 theorem chainsMap_id : chainsMap (Y := Y) R (ContinuousMap.id X) = 𝟙 _ := by
   rw [chainsMap_def, intChainComplexMap_id, CategoryTheory.Functor.map_id]
-  -- The chains over `R` are by definition (`chains_def`) the image of the chains over `ℤ`.
+  -- The chains over `R` are the image of the chains over `ℤ`
+  -- (`chains_eq_mapHomologicalComplex`), by definition.
   rfl
 
 variable (R) in
@@ -295,7 +292,8 @@ variable (R) in
 theorem chainsMap_comp (f : C(X, X')) (f' : C(X', X'')) :
     chainsMap (Y := Y) R (f'.comp f) = chainsMap R f ≫ chainsMap R f' := by
   rw [chainsMap_def, intChainComplexMap_comp, CategoryTheory.Functor.map_comp]
-  -- The chains over `R` are by definition (`chains_def`) the image of the chains over `ℤ`.
+  -- The chains over `R` are the image of the chains over `ℤ`
+  -- (`chains_eq_mapHomologicalComplex`), by definition.
   rfl
 
 variable (R) in
