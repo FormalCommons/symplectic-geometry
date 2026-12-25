@@ -15,9 +15,9 @@ Given a linear order on `α` and a bijection `e : α ≃ β`, the linear order t
 preimages. This file states the `≤` and `<` of that order (`Equiv.lift'_symm_le_iff`,
 `Equiv.lift'_symm_lt_iff`), and packages `e` as an order isomorphism `α ≃o β` for it
 (`Equiv.toOrderIsoLift`), with the lemmas giving its coercion to a function and its application,
-the same two for its inverse, and its underlying bijection, and states that `e` is strictly
-monotone for that order (`Equiv.strictMono_lift'_symm`), so that users of the lifted order need
-not unfold `LinearOrder.lift'` themselves.
+the same two for its inverse, and its underlying bijection, and states that `e` and `e.symm` are
+strictly monotone for that order (`Equiv.strictMono_lift'_symm`, `Equiv.strictMono_symm_lift'`), so
+that users of the lifted order need not unfold `LinearOrder.lift'` themselves.
 
 The order isomorphism is Mathlib's `RelIso.preimage` for `e.symm` and `≤`, inverted: the `≤` of
 `LinearOrder.lift' e.symm _` is by definition the preimage of `≤` under `e.symm`. Mathlib's
@@ -87,6 +87,12 @@ theorem strictMono_lift'_symm :
   simpa using
     @OrderIso.strictMono α β _ (LinearOrder.lift' e.symm e.symm.injective).toPreorder
       e.toOrderIsoLift
+
+/-- The inverse of a bijection `e : α ≃ β` out of a linear order is strictly monotone for the
+linear order that `e` carries to `β`. -/
+theorem strictMono_symm_lift' :
+    @StrictMono β α (LinearOrder.lift' e.symm e.symm.injective).toPreorder _ e.symm :=
+  fun _ _ => (e.lift'_symm_lt_iff).1
 
 end Equiv
 

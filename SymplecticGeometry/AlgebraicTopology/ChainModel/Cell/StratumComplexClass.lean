@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StratumComplexChain
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.SubdivisionOrientation
 import SymplecticGeometry.AlgebraicTopology.ChainModel.RetriangulationFundamentalChain
+import SymplecticGeometry.Order.Hom.Lift
 
 /-!
 # The singular class of the chain of an orientation on the stratum complex
@@ -188,11 +189,8 @@ theorem orientationEquivSingularHomology_stratumComplexChain (z : X.orientation 
   let := stratumComplexVerticesLinearOrder s
   have hfm : @StrictMono _ _ (stratumComplexVerticesLinearOrder s).toPreorder _
       fun v : (X.stratumComplex s).vertices =>
-      ((stratumComplexVerticesEquiv s).symm v : X.triangulation.ι) := fun v w hvw =>
-    -- The order is lifted along the inverse bijection, so its comparisons are those of the
-    -- preimages.
-    Set.subtypeVal_strictMono _ (show (stratumComplexVerticesEquiv s).symm v <
-      (stratumComplexVerticesEquiv s).symm w from hvw)
+      ((stratumComplexVerticesEquiv s).symm v : X.triangulation.ι) := fun _ _ hvw =>
+    Set.subtypeVal_strictMono _ ((stratumComplexVerticesEquiv s).strictMono_symm_lift' hvw)
   refine orientationEquivSingularHomology_eq_of_eq (X.stratumComplex s)
     (default_complex_restrictConvexHull_space_stratumComplex s) _
     (fun v => by
