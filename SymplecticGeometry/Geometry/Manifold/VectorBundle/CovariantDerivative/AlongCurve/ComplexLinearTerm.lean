@@ -20,9 +20,9 @@ of `T_(γ s) M`. The endomorphisms `J s` along `γ` have a covariant derivative 
 derivative of `J` for the connection that Tau Ceti's pullback connection
 `CovariantDerivative.pullback` of `cov` along `γ` induces on endomorphisms
 (`CovariantDerivative.hom`), in the direction `1`. This file names the endomorphisms
-`-½ J s ∘ D_s J` (`CovariantDerivative.complexLinearTermAlongCurve`). When `J` is a complex
-structure, `D / ds` plus this term is the complex-linear part of the pullback connection, and the
-transport along `γ` for this zero-order term commutes with `J`
+`-½ J s ∘ D_s J` (`CovariantDerivative.complexLinearTermAlongCurve`). For any `J`, `D / ds` plus
+this term is the complex-linear part of the pullback connection. When `J` is a complex structure,
+the transport along `γ` for this zero-order term commutes with `J`
 (`CovariantDerivative.transportAlongCurve_apply_complexStructure`).
 
 When `J` is a field of endomorphisms of `TM` read along `γ`, the term is `-½ J (∇_(γ' s) J)`
@@ -79,7 +79,7 @@ theorem complexLinearTermAlongCurve_def (γ : C^∞⟮𝓘(ℝ), ℝ; I, M⟯)
 /-- **The zero-order term for a field on `M`.** If `J` is a field of endomorphisms of `TM`,
 differentiable at `γ s`, then the zero-order term of `J` read along `γ` is `-½ J (∇_(γ' s) J)`,
 where `∇J` is the derivative of `J` for the connection that `cov` induces on endomorphisms. -/
-theorem complexLinearTermAlongCurve_comp [T2Space M] (γ : C^∞⟮𝓘(ℝ), ℝ; I, M⟯)
+theorem complexLinearTermAlongCurve_comp (γ : C^∞⟮𝓘(ℝ), ℝ; I, M⟯)
     {J : ∀ x : M, TangentSpace I x →L[ℝ] TangentSpace I x} {s : ℝ}
     (hJ : MDifferentiableAt I (I.prod 𝓘(ℝ, E →L[ℝ] E)) (fun y ↦ TotalSpace.mk' (E →L[ℝ] E)
       (E := fun z : M ↦ TangentSpace I z →L[ℝ] TangentSpace I z) y (J y)) (γ s)) :
