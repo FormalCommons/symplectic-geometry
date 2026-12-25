@@ -180,12 +180,11 @@ theorem exists_pos_forall_tendsto_sphere_of_parent_eq_some_onePoint (σ : JHSimp
   refine ⟨δ₀, hδ₀, fun b w hw hhol c hc η z m hη hz T hT i j hij y hy hy' ↦ ?_⟩
   -- Parameters in `C` over the `b k`, which need not converge.
   obtain ⟨p, -, -, hpC, hφp, -⟩ := hφC b
-  obtain ⟨hsm, hlin⟩ := σ.eventually_contMDiffOn_and_isComplexLinearMap_onePoint hw hhol hφp hc
-    (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
+  obtain ⟨hsm, hlin, hint⟩ :=
+    σ.eventually_contMDiffOn_and_isComplexLinearMap_and_integrableOn_onePoint hw hhol hφp hc
+      (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
   exact hlim (p := p) hη hpC (isOpen_ball.preimage equivRealProdCLM.symm.continuous) hDR hz hsm
-    hlin (.of_forall fun k ↦
-      (SmoothTwoForm.integrable_floerEnergyDensity_zero_of_exists_forall_eq_smul (hw k)
-        hc).integrableOn) T hT hij hy hy'
+    hlin hint T hT hij hy hy'
 
 /-- **Points in the necks of the trees of a limit in one chart.** Let `σ` be a family of Floer data
 over the simplex, `e : M → F` an injective `C¹` map and `J₀` a structure on `M`. There is

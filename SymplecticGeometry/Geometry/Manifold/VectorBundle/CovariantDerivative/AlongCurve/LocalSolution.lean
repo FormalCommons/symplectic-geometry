@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Topology.VectorBundle.Hom
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Basic
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.ChartCoefficient
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.LinearEquation
 import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Analysis.ODE.Propagator
@@ -35,7 +35,10 @@ parameters whose image lies in its base set, a field `V` with reading `y` solves
 exactly when `y' = P(s) y`, where `-P(s)` is the sum of the Christoffel map of `cov` at `γ s`
 applied to the chart velocity of `γ` and of the reading of `A s`, by the chart reading
 `CovariantDerivative.alongCurve_add_apply_eq_symmL` of `AlongCurve/LinearEquation.lean`. The
-coefficient `P` is smooth there, and agrees near `s₀` with a globally smooth coefficient
+coefficient `P` is smooth there, by
+`CovariantDerivative.contDiffOn_neg_sectionCoord_add_christoffelMap_flip_fderiv` of
+`AlongCurve/ChartCoefficient.lean` for the direction `1 : ℝ`, and agrees near `s₀` with a
+globally smooth coefficient
 (Tau Ceti's `ContDiffOn.exists_contDiff_eventuallyEq_of_finiteDimensional`), whose propagator
 `TauCeti.propagator`, started at any parameter `t` of the open set where the two coefficients
 agree, gives the solution with a prescribed value at `t` (`TauCeti.hasDerivAt_propagator_left`),
@@ -96,32 +99,13 @@ theorem exists_isOpen_forall_exists_contMDiffOn_alongCurve_add_eq_zero
   set O := γ ⁻¹' e.baseSet
   have hO : IsOpen O := e.open_baseSet.preimage hγ.continuous
   have hs₀ : s₀ ∈ O := FiberBundle.mem_baseSet_trivializationAt E (TangentSpace I) x
-  -- The chart reading of the curve, the Christoffel term and the zero-order term.
-  set u : ℝ → E := extChartAt I x ∘ γ
-  have hu : ContDiffOn ℝ ∞ u O := fun s hs ↦
-    ((contMDiffAt_extChartAt' (by
-      rw [← TangentBundle.trivializationAt_baseSet (I := I)]; exact hs)).comp s
-        (hγ s)).contDiffAt.contDiffWithinAt
-  set Γ := christoffelMap (Module.finBasis ℝ E) (cov.isCovariantDerivativeOn (s := e.baseSet))
-  have hΓ : ContDiffOn ℝ ∞ (fun s ↦ Γ (γ s)) O := by
-    have := hcov x
-    have : ContMDiffVectorBundle (∞ + 1) E (TangentSpace I : M → Type _) I :=
-      .of_le (n := ∞) (by simp)
-    have h := contMDiffOn_christoffelMap (n := ∞) (Module.finBasis ℝ E)
-      (cov.isCovariantDerivativeOn (s := e.baseSet))
-    exact (contMDiffOn_iff_contDiffOn.1
-      (h.comp hγ.contMDiffOn (fun s hs ↦ hs)))
-  set Â : ℝ → E →L[ℝ] E := sectionCoord ℝ (F := E →L[ℝ] E)
-    (V := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) γ A x
-  have hÂ : ContDiffOn ℝ ∞ Â O := fun s hs ↦
-    ((contDiffWithinAt_sectionCoord_iff
-      (V := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) γ A (hγ s).contMDiffWithinAt
-        (by simp only [hom_trivializationAt_baseSet]; exact ⟨hs, hs⟩)).2
-          (hA s).contMDiffWithinAt).mono (subset_univ _)
-  set P : ℝ → E →L[ℝ] E := fun s ↦ -((Γ (γ s)).flip (deriv u s) + Â s)
+  -- The coefficient of the equation read in the trivialization at `γ s₀`, smooth on `O`.
+  set P : ℝ → E →L[ℝ] E := fun s ↦ -(sectionCoord ℝ (F := E →L[ℝ] E)
+      (V := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) γ A x s +
+    (christoffelMap (Module.finBasis ℝ E) (cov.isCovariantDerivativeOn (s := e.baseSet))
+      (γ s)).flip (fderiv ℝ (extChartAt I x ∘ γ) s 1))
   have hP : ContDiffOn ℝ ∞ P O :=
-    ((((ContinuousLinearMap.flipₗᵢ ℝ E E E).contDiff.comp_contDiffOn hΓ).clm_apply
-      (hu.deriv_of_isOpen hO le_rfl)).add hÂ).neg
+    contDiffOn_neg_sectionCoord_add_christoffelMap_flip_fderiv cov (hcov x) hγ hA 1
   -- A globally smooth coefficient that agrees with `P` near `s₀`. The open set is the interior
   -- of the set where they agree, inside `O`; it does not depend on the initial data.
   obtain ⟨g, hg, -, hgP⟩ :=
@@ -153,7 +137,7 @@ theorem exists_isOpen_forall_exists_contMDiffOn_alongCurve_add_eq_zero
   rw [alongCurve_add_apply_eq_symmL cov V A hs.2 ((hγ s).mdifferentiableAt (by simp))
     ((hsmooth s hs.2).mdifferentiableAt (by simp)), (hcoordEv s hs.2).deriv_eq, (hy s).deriv,
     hcoord s hs.2, hgPs]
-  simp [P, Γ, Â, u]
+  simp [P, add_comm]
 
 /-- **Local solutions of the equation of parallel transport with a term of order zero.** Let
 `cov` be a covariant derivative on `TM`, smooth on the base set of each trivialization

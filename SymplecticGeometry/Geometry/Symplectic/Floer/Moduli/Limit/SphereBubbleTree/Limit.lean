@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEnergy
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeSubsequence
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbling
+import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
@@ -17,6 +18,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTre
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Energy
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData
 public import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
+import TauCeti.Analysis.Complex.EquivRealProd
 
 /-!
 # The sphere limit with its attached trees of spheres, along one subsequence
@@ -68,8 +70,8 @@ taken along a subsequence on which parameters `p_k` of the structures, with `σ.
 and `p_k` in a compact set, converge
 (`SymplecticGeometry.exists_isCompact_forall_exists_tendsto_subseq_orderPolytope`). In each
 chart, as in that file, the readings solve the Floer equation for the uniform data of
-`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData` on a ball that holds the
-bubbling points. The attachment of a level to its parent is then the library's
+`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData` on a disc of `ℂ` about
+`0` that holds the bubbling points. The attachment of a level to its parent is then the library's
 `IsNondegenerate.exists_pos_forall_isAttached_sphere_parametric`, in the namespace
 `TauCeti.SmoothTwoForm`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeAttachment.lean`), which
@@ -187,26 +189,26 @@ private theorem exists_pos_forall_sphere_infty_eq_of_reading (σ : JHSimplex ω 
           (fun _ ↦ 1) z (m z), T.IsBalanced η →
         T.IsAttached T.sphere ∧
         T.sphere T.root ∞ = w₀ (c (equivRealProdCLM.symm z)) := by
-  -- Data uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`.
-  obtain ⟨S, c₀, B, -, hS, hF⟩ :=
-    σ.exists_pos_subset_ball_isUniformFloerData_J_comp_closedBall hU hCU hφ he Z
+  -- A disc of `ℂ` about `0` whose real coordinates hold `Z`, and data uniform over
+  -- `C × closedBall 0 R`, which holds that disc.
+  obtain ⟨R, hZR⟩ := exists_subset_preimage_equivRealProdCLM_symm_ball Z.finite_toSet.isBounded
+  have hDR : equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R ⊆ closedBall 0 R := fun y hy ↦
+    setOf_norm_equivRealProdCLM_symm_le_subset_closedBall R (mem_ball_zero_iff.1 hy).le
+  obtain ⟨c₀, B, hF⟩ := σ.exists_isUniformFloerData_J_comp_closedBall hU hCU hφ he R
   -- The thresholds of the attachment of a level to its parent and of the root to the limit.
   obtain ⟨δa, hδa, hatt⟩ :=
     σ.isNondegenerate.exists_pos_forall_isAttached_sphere_parametric (J₀ := J₀)
-      (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
-  obtain ⟨R, -, hZR⟩ :=
-    (Z.finite_toSet.image equivRealProdCLM.symm).isBounded.subset_ball_lt 0 (0 : ℂ)
+      (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 R) hF
   obtain ⟨δb, hδb, hroot⟩ :=
     σ.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_onePoint he he_inj R
   refine ⟨min δa δb, lt_min hδa hδb, fun χ hχ η hηδ z hz hzV T hT ↦ ⟨?_, ?_⟩⟩
-  · obtain ⟨hsm, hlin⟩ := σ.eventually_contMDiffOn_and_isComplexLinearMap_onePoint
-      (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (p := p ∘ χ) (fun _ ↦ rfl) hc (ball 0 S)
-    exact hatt (p := p ∘ χ) (Ω := ball 0 S) (hηδ.trans_le (min_le_left _ _))
-      (hp.comp hχ.tendsto_atTop) (.of_forall fun k ↦ hpC _) isOpen_ball ball_subset_closedBall
-      (hS hz) hsm hlin
-      (.of_forall fun k ↦ (SmoothTwoForm.integrable_floerEnergyDensity_zero_of_exists_forall_eq_smul
-        (hw (χ k)) hc).integrableOn)
-      T hT
+  · obtain ⟨hsm, hlin, hint⟩ :=
+      σ.eventually_contMDiffOn_and_isComplexLinearMap_and_integrableOn_onePoint
+        (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (p := p ∘ χ) (fun _ ↦ rfl) hc
+        (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
+    exact hatt (p := p ∘ χ) (hηδ.trans_le (min_le_left _ _)) (hp.comp hχ.tendsto_atTop)
+      (.of_forall fun k ↦ hpC _) (isOpen_ball.preimage equivRealProdCLM.symm.continuous) hDR
+      (hZR (Finset.mem_coe.2 hz)) hsm hlin hint T hT
   · -- The root is a level of the identity rescaling at `z` that keeps the mass `m z` up to `η`.
     have hl := T.isBubbleLevel T.root
     rw [T.s_root, T.ε_root, T.w_root] at hl
@@ -221,7 +223,7 @@ private theorem exists_pos_forall_sphere_infty_eq_of_reading (σ : JHSimplex ω 
       exact hw₀.comp ((continuous_const_smul g).comp
         (continuous_coe.comp equivRealProdCLM.symm.continuous))
     exact tendsto_nhds_unique (hroot (b := φ ∘ p) hw hhol ⟨g, hg⟩ hV hvint hm hv hχ hz hzV
-        (hZR (mem_image_of_mem _ (Finset.mem_coe.2 hz))) hl hunit
+        (hZR (Finset.mem_coe.2 hz)) hl hunit
         (hηδ.trans_le (min_le_right _ _)))
       ((hcont.tendsto z).mono_left nhdsWithin_le_nhds)
 

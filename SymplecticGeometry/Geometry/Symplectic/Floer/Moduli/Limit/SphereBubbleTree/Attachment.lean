@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeAttachment
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Basic
+import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereRootNeck
@@ -64,8 +65,8 @@ fixed before the spheres that holds the preimage of the complex disc of radius `
 so that the thresholds do not depend on the spheres.
 In the chart `c = (g • ·)`, the reading of `w_k` is the affine reading of the sphere
 `x ↦ w_k (g • x)`, which is smooth and solves the equation on the whole plane
-(`Floer.JHSimplex.eventually_contMDiffOn_and_isComplexLinearMap_onePoint`). The levels of a
-tree with small neck energy are then attached by the library's
+(`Floer.JHSimplex.eventually_contMDiffOn_and_isComplexLinearMap_and_integrableOn_onePoint`).
+The levels of a tree with small neck energy are then attached by the library's
 `IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric` (in the
 namespace `TauCeti.SmoothTwoForm`), with root centres `0`, root scales `1` and `c₀ = z`, and the
 trees with small neck energy are those of
@@ -146,9 +147,10 @@ theorem exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_onePoint (σ : JHSimpl
   refine ⟨δ₀, hδ₀, fun b w hw hhol c hc V hV Z v m hvint hm hv χ hχ z hz hzV hzR J₀ ε' s' Z' v' q'
     m' a hl η hmη hηδ ↦ ?_⟩
   obtain ⟨p, -, -, hpC, hφp, -⟩ := hφC b
-  obtain ⟨hsm, hlin⟩ := σ.eventually_contMDiffOn_and_isComplexLinearMap_onePoint
-    (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (fun k ↦ hφp (χ k)) hc
-    (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
+  obtain ⟨hsm, hlin, -⟩ :=
+    σ.eventually_contMDiffOn_and_isComplexLinearMap_and_integrableOn_onePoint
+      (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (fun k ↦ hφp (χ k)) hc
+      (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
   obtain ⟨hout, hann, hin⟩ :=
     σ.eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint he.continuous he_inj hw hhol hc
       hV hvint hm hχ hz hzV hl
@@ -202,9 +204,10 @@ theorem exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_onePoint (σ 
       hF
   refine ⟨δ₀, hδ₀, fun b w hw hhol c hc χ z hzR η δ m htree hδ ↦ ?_⟩
   obtain ⟨p, -, -, hpC, hφp, -⟩ := hφC b
-  obtain ⟨hsm, hlin⟩ := σ.eventually_contMDiffOn_and_isComplexLinearMap_onePoint
-    (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (fun k ↦ hφp (χ k)) hc
-    (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
+  obtain ⟨hsm, hlin, -⟩ :=
+    σ.eventually_contMDiffOn_and_isComplexLinearMap_and_integrableOn_onePoint
+      (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (fun k ↦ hφp (χ k)) hc
+      (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
   exact hatt (p := p ∘ χ) htree hδ (.of_forall fun k ↦ hpC (χ k))
     (isOpen_ball.preimage equivRealProdCLM.symm.continuous) hDR hzR hsm hlin
     (IsConvergentRoot.zero_one z)
@@ -246,10 +249,10 @@ theorem exists_pos_forall_le_exists_strictMono_isAttachedBubbleTree_onePoint
           (fun _ ↦ 1) z (m' z)) := by
   -- One attachment threshold for the points of both charts, over a disc of `ℂ` that holds them,
   -- and trees with neck energy below it.
-  obtain ⟨R, -, hZR⟩ :=
-    ((Z ∪ Z').finite_toSet.image equivRealProdCLM.symm).isBounded.subset_ball_lt 0 (0 : ℂ)
+  obtain ⟨R, hZR⟩ :=
+    exists_subset_preimage_equivRealProdCLM_symm_ball (Z ∪ Z').finite_toSet.isBounded
   have hR {z : ℝ × ℝ} (hz : z ∈ Z ∪ Z') : z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R :=
-    hZR (mem_image_of_mem _ (Finset.mem_coe.2 hz))
+    hZR (Finset.mem_coe.2 hz)
   obtain ⟨δ₀, hδ₀, hatt⟩ :=
     σ.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_onePoint he he_inj (σ.J b₀) R
   obtain ⟨η₁, hη₁, htree⟩ := σ.exists_pos_forall_le_exists_strictMono_isBubbleTreeNeck_onePoint he
