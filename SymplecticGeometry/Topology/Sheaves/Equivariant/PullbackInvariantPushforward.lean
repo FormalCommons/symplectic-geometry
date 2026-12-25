@@ -24,6 +24,14 @@ that comes from the trivial action of `K` on `Y'`
 This is the counterpart, on the side of the counit, of
 `EquivariantStructure.toInvariantPushforwardPullback`, which treats the unit.
 
+When `p` is moreover an open map whose fibres are the `K`-orbits, the morphism is injective on
+stalks, so a monomorphism. An invariant section whose image has zero germ at `y` vanishes near `y`,
+hence, being invariant, near every point of the orbit of `y`
+(`EquivariantStructure.map_eq_zero_of_mem_invariantSubmodule`), so over the image of a
+neighbourhood of `y`, which is an open neighbourhood of `p y`. The argument is the one of
+`EquivariantStructure.exists_pullbackPushforwardUnit_app_eq` in `Equivariant/Descent.lean`. No
+finiteness of `K` is needed.
+
 ## Main definitions and results
 
 * `SymplecticGeometry.EquivariantStructure.fromPullbackInvariantPushforward`: the morphism
@@ -34,6 +42,9 @@ This is the counterpart, on the side of the counit, of
   on germs.
 * `SymplecticGeometry.EquivariantStructure.isHom_fromPullbackInvariantPushforward`: it is an
   equivariant morphism (`EquivariantStructure.IsHom`).
+* `stalkFunctor_map_fromPullbackInvariantPushforward_injective` and
+  `mono_fromPullbackInvariantPushforward`: for an open map whose fibres are the orbits, the
+  morphism is injective on stalks and a monomorphism.
 
 ## References
 
@@ -108,6 +119,59 @@ theorem stalkFunctor_map_fromPullbackInvariantPushforward_stalkPullbackIso_hom_g
         (e.invariantPushforwardObjEquiv p hp V t : F.obj.obj (op ((Opens.map p).obj V))) := by
   rw [Sheaf.germ_stalkPullbackIso_hom_apply, Presheaf.stalkFunctor_map_germ_apply,
     fromPullbackInvariantPushforward_hom_app_pullbackPushforwardUnit_app_apply]
+
+/-- For an open map `p` whose fibres are the `K`-orbits, an invariant section `t` over `V` whose
+image in `F` over `p⁻¹ V` has zero germ at a point `y` has zero germ at `p y`: it vanishes near
+`y`, hence by invariance near every point of the orbit of `y`, hence over the image of a
+neighbourhood of `y`, which is open. -/
+theorem germ_eq_zero_of_germ_invariantPushforwardObjEquiv_eq_zero (hopen : IsOpenMap p)
+    (horb : ∀ y z, p y = p z → ∃ g, ρ g y = z) (V : Opens Y') (y : Y) (hy : p y ∈ V)
+    (t : (e.invariantPushforward p hp).obj.obj (op V))
+    (h : F.presheaf.germ ((Opens.map p).obj V) y (Opens.mem_map.2 hy)
+      (e.invariantPushforwardObjEquiv p hp V t : F.obj.obj (op ((Opens.map p).obj V))) = 0) :
+    (e.invariantPushforward p hp).presheaf.germ V (p y) hy t = 0 := by
+  obtain ⟨N, hyN, iN, _, hN⟩ := F.presheaf.germ_eq y (Opens.mem_map.2 hy) (Opens.mem_map.2 hy) _ 0
+    (h.trans (map_zero _).symm)
+  rw [map_zero] at hN
+  let W : Opens Y' := ⟨p '' N, hopen _ N.isOpen⟩
+  have hNW : N ≤ (Opens.map p).obj W := fun n hn ↦ ⟨n, hn, rfl⟩
+  have hWV : W ≤ V := by
+    rintro _ ⟨n, hn, rfl⟩
+    exact iN.le hn
+  rw [← Presheaf.germ_res_apply _ (homOfLE hWV) (p y) ⟨y, hyN, rfl⟩]
+  refine (congrArg _ ?_).trans (map_zero _)
+  refine (e.invariantPushforwardObjEquiv p hp W).injective (Subtype.ext ?_)
+  rw [map_zero, coe_invariantPushforwardObjEquiv_map_apply, Submodule.coe_zero]
+  -- the restriction of `t` to `p⁻¹ W` is invariant and vanishes on `N`, whose translates cover
+  -- `p⁻¹ W`
+  refine e.eq_zero_of_mem_invariantSubmodule p hp (e.map_mem_invariantSubmodule p hp _
+    (Subtype.property _)) hNW ?_ fun z ⟨n, hn, hnz⟩ ↦ ⟨n, hn, horb n z hnz⟩
+  rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
+  exact (congrArg (fun φ ↦ F.obj.map φ _) (Subsingleton.elim _ _)).trans hN
+
+/-- For an open map `p` whose fibres are the `K`-orbits, `fromPullbackInvariantPushforward` is
+injective on the stalk at every point of `Y`. -/
+theorem stalkFunctor_map_fromPullbackInvariantPushforward_injective (hopen : IsOpenMap p)
+    (horb : ∀ y z, p y = p z → ∃ g, ρ g y = z) (y : Y) :
+    Function.Injective
+      ((Presheaf.stalkFunctor _ y).map (e.fromPullbackInvariantPushforward p hp).hom) := by
+  set i := Sheaf.stalkPullbackIso (ModuleCat k) p (e.invariantPushforward p hp) y
+  rw [← Function.Injective.of_comp_iff' _ (ConcreteCategory.bijective_of_isIso i.hom),
+    ← ConcreteCategory.coe_comp, injective_iff_map_eq_zero]
+  intro x hx
+  obtain ⟨V, hy, t, rfl⟩ := Presheaf.exists_germ_eq _ x
+  rw [ConcreteCategory.comp_apply,
+    stalkFunctor_map_fromPullbackInvariantPushforward_stalkPullbackIso_hom_germ] at hx
+  exact e.germ_eq_zero_of_germ_invariantPushforwardObjEquiv_eq_zero p hp hopen horb V y hy t hx
+
+/-- For an open map `p` whose fibres are the `K`-orbits, `fromPullbackInvariantPushforward` is a
+monomorphism of sheaves. -/
+theorem mono_fromPullbackInvariantPushforward (hopen : IsOpenMap p)
+    (horb : ∀ y z, p y = p z → ∃ g, ρ g y = z) :
+    Mono (e.fromPullbackInvariantPushforward p hp) :=
+  have (y : Y) := ConcreteCategory.mono_of_injective _
+    (e.stalkFunctor_map_fromPullbackInvariantPushforward_injective p hp hopen horb y)
+  Presheaf.mono_of_stalk_mono _
 
 end Monoid
 
