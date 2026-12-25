@@ -181,7 +181,6 @@ theorem IsGluingChart.brokenEndChains_eq_image {X Y : Type*} [TopologicalSpace X
     D.brokenEndChains G bs be a' K =
       P '' {q | q.1 ∈ univ.pi (fun _ ↦ Icc 0 a') ∧ (bs = true → q.1 0 = 0) ∧
         (be = true → q.1 (Fin.last n) = 0) ∧ q.2.1 ∈ S ∧ q.2.2 ∈ K} := by
-  obtain ⟨e, he⟩ := hg.isParamChart.exists_homeomorph
   have hI : Icc (0 : ℝ) a' ⊆ Icc 0 a := Icc_subset_Icc_right ha
   -- On the cube, the last exit point of `P (τ, y, v)` has unstable reading `v`.
   have hread : ∀ τ ∈ univ.pi (fun _ : Fin (n + 1) ↦ Icc 0 a'), ∀ y ∈ S,
@@ -192,9 +191,8 @@ theorem IsGluingChart.brokenEndChains_eq_image {X Y : Type*} [TopologicalSpace X
   ext c
   constructor
   · rintro ⟨hc, hτ, hbs, hbe, hcK⟩
-    obtain ⟨⟨⟨τ, y, v⟩, hq⟩, hqc⟩ := e.surjective ⟨c, hc⟩
-    obtain rfl : P (τ, y, v) = c := (he _).symm.trans (congrArg Subtype.val hqc)
-    obtain ⟨hτa, hy, hv⟩ := hq
+    rw [← hg.isParamChart.image_eq_closure] at hc
+    obtain ⟨⟨τ, y, v⟩, ⟨hτa, hy, hv⟩, rfl⟩ := hc
     have hτc := hg.isParamChart.snd_fst_apply τ hτa y hy v hv
     rw [hτc] at hτ hbs hbe
     rw [hread τ hτ y hy v hv] at hcK
