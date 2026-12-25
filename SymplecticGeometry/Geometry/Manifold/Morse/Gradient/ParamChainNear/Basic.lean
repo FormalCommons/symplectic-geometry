@@ -333,11 +333,11 @@ theorem IsGluingTower.tendsto_toReal_brokenTrajectoryTransitTime_exit_entrance (
       antitone_negGradientFlow g hf _ hneg.le
     rwa [hτe, Flow.map_zero_apply] at h)
   have ha : f ((P (0, s, v₀)).2.2 j.castSucc).2 ∈ Icc (f q) (f p) := ⟨hb.le_exit_castSucc j, ho⟩
+  rw [← hτe] at heo ⊢
   have h := continuousOn_brokenTrajectoryTransitTime_negGradientFlow g hf hisol hb.dense ha heo
     _ hb.mem_brokenTrajectorySpace
-  rw [ContinuousWithinAt,
-    IsGluingTower.brokenTrajectoryTransitTime_chainLevelPoints_exit_entrance_eq_ofReal hb j hτe
-      ho] at h
+  rw [ContinuousWithinAt, IsGluingTower.brokenTrajectoryTransitTime_chainLevelPoints_eq_ofReal hb
+    (Or.inr (Or.inl ⟨j, j.isLt, hb.exit_castSucc_mem_orbit j⟩)) ha heo] at h
   have hlim := (ENNReal.tendsto_toReal ENNReal.ofReal_ne_top).comp h
   rw [ENNReal.toReal_ofReal hτ] at hlim
   exact hlim
