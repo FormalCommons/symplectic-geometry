@@ -12,6 +12,7 @@ public import TauCeti.Analysis.Convex.SimplicialComplex.Restrict
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Convex
 import SymplecticGeometry.Data.Finsupp.Basic
+import SymplecticGeometry.Order.Extension.Common
 import SymplecticGeometry.Order.Hom.Lift
 
 /-!
@@ -34,8 +35,9 @@ image, which have no order of their own.
 
 For a subcomplex `N ≤ R`, the vertices of `N` are vertices of `R`
 (`Geometry.SimplicialComplex.Vertex.inclusion`, which is injective). So an order on the vertices
-of `N` extends to a linear order on the vertices of `R`: apply
-`exists_linearOrder_strictMono_of_injective` to `Vertex.inclusion_injective`.
+of `N` extends to a linear order on the vertices of `R`
+(`Geometry.SimplicialComplex.Vertex.extendLinearOrder`, chosen by
+`exists_linearOrder_strictMono_of_injective`), for which `inclusion` is strictly monotone.
 Carried along this inclusion, the vertex scheme of `N` is a subcomplex of that of `R`; when `N`
 is the restriction `R.restrict B` to a set `B`, it is made of the faces of the vertex scheme of
 `R` whose vertices lie in `B`. For an order of `R` that extends that of `N`,
@@ -62,6 +64,8 @@ the vertices of that subcomplex, and carries the faces of the one onto those of 
   isomorphism for it.
 * `Geometry.SimplicialComplex.Vertex.inclusion`: for a subcomplex `N ≤ R`, the inclusion of the
   vertices of `N` into those of `R`.
+* `Geometry.SimplicialComplex.Vertex.extendLinearOrder`: for a subcomplex `N ≤ R`, a linear order
+  on the vertices of `R` that extends one on the vertices of `N` along `inclusion`.
 
 ## Main results
 
@@ -431,6 +435,20 @@ theorem inclusion_val (h : N ≤ R) (v : Vertex N) : (inclusion h v).val = v.val
 theorem inclusion_injective (h : N ≤ R) : Function.Injective (inclusion h) :=
   fun v w hvw => Vertex.ext <| by
     rw [← inclusion_val h v, ← inclusion_val h w, hvw]
+
+/-- For a subcomplex `N ≤ R` and a linear order on the vertices of `N`, a linear order on the
+vertices of `R` for which `inclusion` is strictly monotone
+(`strictMono_inclusion_extendLinearOrder`). It is chosen, and is not an instance. -/
+@[implicit_reducible]
+def extendLinearOrder (h : N ≤ R) [LinearOrder (Vertex N)] : LinearOrder (Vertex R) :=
+  (exists_linearOrder_strictMono_of_injective (inclusion_injective h)).choose
+
+/-- The inclusion of the vertices of a subcomplex `N ≤ R` is strictly monotone for a linear order
+on the vertices of `N` and the order `extendLinearOrder` that extends it to those of `R`. -/
+theorem strictMono_inclusion_extendLinearOrder (h : N ≤ R) [LinearOrder (Vertex N)] :
+    letI := extendLinearOrder h
+    StrictMono (inclusion h) :=
+  (exists_linearOrder_strictMono_of_injective (inclusion_injective h)).choose_spec
 
 variable [DecidableEq (Vertex R)]
 
