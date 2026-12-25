@@ -323,9 +323,10 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Fintype s] (T : Bubb
         (hleaf := (hR p).parent_ne_some_apply) (S := fun b ↦ S b.val)
         (fun _ _ ↦ u i (equivRealProdCLM.symm p.val : ℂ)) (fun b ↦ V b.val) x) =
         ∑ b : {b // q b = p.val}, ∑ j, f (V b j) := by
-      simpa [hf] using sum_replaceLeavesSphere_add_sum (T := P p) (l := e p) (hl := hl p)
-        (hleaf := (hR p).parent_ne_some_apply) (S := fun b ↦ S b.val) f
-        (fun _ _ ↦ u i (equivRealProdCLM.symm p.val : ℂ)) (fun b ↦ V b.val)
+      simpa only [hf, Finset.sum_const_zero, add_zero, zero_add] using
+        sum_replaceLeavesSphere_add_sum (T := P p) (l := e p) (hl := hl p)
+          (hleaf := (hR p).parent_ne_some_apply) (S := fun b ↦ S b.val) f
+          (fun _ _ ↦ u i (equivRealProdCLM.symm p.val : ℂ)) (fun b ↦ V b.val)
     rw [sum_graftSphere, sum_graftSphere, Fintype.sum_congr _ _ h₂, add_assoc,
       Fintype.sum_eq_sum_add_sum_sum_fiber q fun b ↦ ∑ j, f (V b j)]
 
