@@ -85,8 +85,7 @@ theorem hasDerivAt_hamiltonianVectorField_flowLine (i : Fin (x.domain.length + 1
     HasDerivAt
       (fun τ ↦ ω.hamiltonianVectorField (σ.flowLineHamiltonian (v.flowLine τ i) (s₀, t)) y)
       (σ.flowHamiltonianVectorFieldDeriv s₀ t y (x.flowLine i 0) (deriv v.χ 0 i)) 0 := by
-  have hcτ : HasDerivAt (fun τ ↦ v.χ τ i) (deriv v.χ 0 i) 0 :=
-    hasDerivAt_pi.1 ((v.contDiff_χ.differentiable (by simp)).differentiableAt.hasDerivAt) i
+  have hcτ := v.hasDerivAt_χ_apply 0 i
   have hF := σ.hasFDerivWithinAt_flowHamiltonianVectorField s₀ t y (v.mem_orderPolytope 0 i)
   have h := (hF.comp_hasDerivWithinAt 0 hcτ.hasDerivWithinAt
     fun τ _ ↦ v.mem_orderPolytope τ i).hasDerivAt Filter.univ_mem

@@ -796,8 +796,7 @@ difference of two coordinates equal at `τ = 0`, have a local extremum at `τ = 
 derivative vanishes. -/
 theorem Variation.deriv_χ_zero_mem_flowLineDirections (v : x.Variation) :
     deriv v.χ 0 ∈ x.flowLineDirections := by
-  have hχ (i) : HasDerivAt (fun τ ↦ v.χ τ i) (deriv v.χ 0 i) 0 :=
-    hasDerivAt_pi.1 (v.contDiff_χ.differentiable (by simp) 0).hasDerivAt i
+  have hχ := v.hasDerivAt_χ_apply 0
   have h₀ (i) : v.χ 0 i = x.flowLine i 0 := by simp
   refine fun i ↦ ⟨fun j hj ↦ ?_, fun j k hjk ↦ ?_⟩
   · exact (hχ i).apply_eq_zero_of_mem_orderPolytope (v.mem_orderPolytope · i) (h₀ i ▸ hj)
