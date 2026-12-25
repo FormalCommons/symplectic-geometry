@@ -241,11 +241,16 @@ theorem equivMap_apply_val (v : Vertex L) : (equivMap L hf haff v).val = f v.val
 
 /-- The inverse of `equivMap` sends a vertex of the image to its preimage under `f` in the space
 of `L`. -/
-@[simp]
 theorem equivMap_symm_apply_val (w : Vertex (L.map f hf haff)) :
     ((equivMap L hf haff).symm w).val = Function.invFunOn f L.space w.val := by
   conv_rhs => rw [← Equiv.apply_symm_apply (equivMap L hf haff) w, equivMap_apply_val]
   exact (hf.leftInvOn_invFunOn (L.vertices_subset_space (Vertex.property _))).symm
+
+/-- The inverse of `equivMap` sends the image `f v` of a vertex `v` of `L` back to `v`. -/
+@[simp]
+theorem equivMap_symm_mk_apply (v : Vertex L) (h) :
+    (equivMap L hf haff).symm ⟨f v.val, h⟩ = v :=
+  (equivMap L hf haff).symm_apply_eq.2 (Vertex.ext (equivMap_apply_val L hf haff v))
 
 -- Not `@[simp]`: the head of its left side is the variable `f` (`warning.simp.varHead`).
 /-- The map `f` sends the preimage under `equivMap` of a vertex `w` of the image to `w`. -/
