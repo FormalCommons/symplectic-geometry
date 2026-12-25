@@ -40,6 +40,10 @@ vectors of the obstruction spaces.
   linearization is `floerLinearization cov` applied to `v.cylinderVariation i`, plus the term of
   order zero `x.cylinderFrozenDeriv i z cov` applied to `v.cylinderVariation i z`, plus
   `cylinderFiniteTerm` of the variation at the extra marks, `deriv v.χ 0` and `deriv v.e 0`.
+* `Floer.ThickenedTrajectory.exists_cylinderFiniteTerm_eq_zero`: the term of finite rank is the
+  zero map for `|s|` large; it has period one in `t` (`cylinderFiniteTerm_add_one`) and is smooth
+  along the cylinder into the tangent bundle on each vector
+  (`contMDiff_cylinderFiniteTerm_tangentBundle`).
 
 The term of order zero is the covariant derivative in the target point of the frozen
 perturbation terms. It depends on `cov`, as `floerLinearization cov` does at a map that does not
