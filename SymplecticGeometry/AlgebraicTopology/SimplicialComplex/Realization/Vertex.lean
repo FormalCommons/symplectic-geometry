@@ -12,7 +12,6 @@ public import TauCeti.Analysis.Convex.SimplicialComplex.Restrict
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Convex
 import SymplecticGeometry.Data.Finsupp.Basic
-import SymplecticGeometry.Order.Extension.Common
 import SymplecticGeometry.Order.Hom.Lift
 
 /-!
@@ -34,8 +33,9 @@ A linear order on the vertices of `L` is carried along this identification to th
 image, which have no order of their own.
 
 For a subcomplex `N ≤ R`, the vertices of `N` are vertices of `R`
-(`Geometry.SimplicialComplex.Vertex.inclusion`). A linear order on the vertices of `N` extends to
-the vertices of `R`, by the common linear extension `exists_linearOrder_strictMono_of_le_iff_le`.
+(`Geometry.SimplicialComplex.Vertex.inclusion`, which is injective). So an order on the vertices
+of `N` extends to a linear order on the vertices of `R`: apply
+`exists_linearOrder_strictMono_of_injective` to `Vertex.inclusion_injective`.
 Carried along this inclusion, the vertex scheme of `N` is a subcomplex of that of `R`; when `N`
 is the restriction `R.restrict B` to a set `B`, it is made of the faces of the vertex scheme of
 `R` whose vertices lie in `B`. For an order of `R` that extends that of `N`,
@@ -75,8 +75,6 @@ the vertices of that subcomplex, and carries the faces of the one onto those of 
   scheme of `L` onto those of the vertex scheme of the image.
 * `Geometry.SimplicialComplex.Vertex.apply_linearCombination_val`: `f` keeps the barycentric
   coordinates of a point, read on the vertices along `equivMap`.
-* `Geometry.SimplicialComplex.Vertex.exists_linearOrder_strictMono_inclusion`: a linear order on
-  the vertices of a subcomplex extends to the vertices of the complex.
 * `Geometry.SimplicialComplex.Vertex.mem_map_inclusion_iff_of_restrict_eq`: for
   `R.restrict B = N`, the vertex scheme of `N`, carried along `inclusion`, is made of the faces of
   the vertex scheme of `R` whose vertices lie in `B`.
@@ -433,16 +431,6 @@ theorem inclusion_val (h : N ≤ R) (v : Vertex N) : (inclusion h v).val = v.val
 theorem inclusion_injective (h : N ≤ R) : Function.Injective (inclusion h) :=
   fun v w hvw => Vertex.ext <| by
     rw [← inclusion_val h v, ← inclusion_val h w, hvw]
-
-/-- **Extending a vertex order from a subcomplex.** For a subcomplex `N ≤ R`, every linear order on
-the vertices of `N` extends to one on the vertices of `R`: there is a linear order on `Vertex R`
-for which the inclusion of vertices is strictly monotone. -/
-theorem exists_linearOrder_strictMono_inclusion [LinearOrder (Vertex N)] (h : N ≤ R) :
-    ∃ _ : LinearOrder (Vertex R), StrictMono (inclusion h) := by
-  obtain ⟨o, hmono, -⟩ := exists_linearOrder_strictMono_of_le_iff_le (inclusion_injective h)
-    (inclusion_injective h) fun _ _ _ _ hab hab' => by
-      rw [inclusion_injective h hab, inclusion_injective h hab']
-  exact ⟨o, hmono⟩
 
 variable [DecidableEq (Vertex R)]
 
