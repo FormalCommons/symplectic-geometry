@@ -205,19 +205,19 @@ theorem mul_norm_snd_le_norm_snd_apply [CompleteSpace Eᵤ]
   simpa [hF₂₀ x.1 hx.1] using this
 
 omit [NormedSpace ℝ Eᵤ] in
-/-- **The cone condition for vectors.** Let `k S + ε ≤ m S`, and let `v`, `w` be vectors of
+/-- **The cone condition for vectors.** Let `k S + ε ≤ m S'`, and let `v`, `w` be vectors of
 `Eₛ × Eᵤ` with `‖w.1‖ ≤ k ‖v.1‖ + ε ‖v.2‖` and `m ‖v.2‖ ≤ ‖w.2‖`. If `v` lies in the unstable cone
-`‖v.1‖ ≤ S ‖v.2‖`, then so does `w`. -/
-theorem norm_fst_le_of_mul_norm_snd_le {m S : ℝ≥0} (hS : k * S + ε ≤ m * S)
+`‖v.1‖ ≤ S ‖v.2‖`, then `w` lies in the cone `‖w.1‖ ≤ S' ‖w.2‖`. -/
+theorem norm_fst_le_of_mul_norm_snd_le {m S S' : ℝ≥0} (hS : k * S + ε ≤ m * S')
     {v w : Eₛ × Eᵤ} (h₁ : ‖w.1‖ ≤ k * ‖v.1‖ + ε * ‖v.2‖) (h₂ : m * ‖v.2‖ ≤ ‖w.2‖)
-    (hv : ‖v.1‖ ≤ S * ‖v.2‖) : ‖w.1‖ ≤ S * ‖w.2‖ := by
-  have hS' : (k : ℝ) * S + ε ≤ m * S := by exact_mod_cast hS
+    (hv : ‖v.1‖ ≤ S * ‖v.2‖) : ‖w.1‖ ≤ S' * ‖w.2‖ := by
+  have hS' : (k : ℝ) * S + ε ≤ m * S' := by exact_mod_cast hS
   calc ‖w.1‖ ≤ k * ‖v.1‖ + ε * ‖v.2‖ := h₁
     _ ≤ k * (S * ‖v.2‖) + ε * ‖v.2‖ := by gcongr
     _ = (k * S + ε) * ‖v.2‖ := by ring
-    _ ≤ (m * S) * ‖v.2‖ := by gcongr
-    _ = S * (m * ‖v.2‖) := by ring
-    _ ≤ S * ‖w.2‖ := by gcongr
+    _ ≤ (m * S') * ‖v.2‖ := by gcongr
+    _ = S' * (m * ‖v.2‖) := by ring
+    _ ≤ S' * ‖w.2‖ := by gcongr
 
 /-- **The cone step for vectors.** Let `m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹` and `k S + ε ≤ m S`, and let `v`,
 `w` be vectors of `Eₛ × Eᵤ` with `‖w.1‖ ≤ k ‖v.1‖ + ε ‖v.2‖` and
