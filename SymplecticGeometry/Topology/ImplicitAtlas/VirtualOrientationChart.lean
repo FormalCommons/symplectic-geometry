@@ -142,9 +142,8 @@ theorem virtualOrientationSheafChartIso_def (h : 𝒜.IsLocallyOrientable) (I : 
 `SymplecticGeometry.EquivariantStructure.IsHom.inv`. -/
 theorem virtualOrientationSheafChartIso_equivariant (h : 𝒜.IsLocallyOrientable) (I : Finset A) :
     EquivariantStructure.IsHom
-      (EquivariantStructure.pullbackTrivial (𝒜.virtualOrientationSheaf k) _ fun g y ↦ by
-        rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
-          𝒜.regZeroSetFootprint_restrictAction I])
+      (EquivariantStructure.pullbackTrivial (𝒜.virtualOrientationSheaf k) _
+        (TopCat.comp_apply_eq_of_apply_eq (𝒜.regZeroSetFootprint_restrictAction I) _))
       (𝒜.regZeroSetOrientationEquivariantStructure k I)
       (𝒜.virtualOrientationSheafChartIso k h I).hom := by
   rw [virtualOrientationSheafChartIso_def, Iso.trans_hom, Iso.trans_hom]
