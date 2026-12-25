@@ -83,7 +83,10 @@ punctured domain of `D`.
 
 The reading on a sphere of a family that depends smoothly on a point of `M`, on each component of
 the segment, is smooth on every component of `D`
-(`SymplecticGeometry.Floer.TrajectoryDomain.contMDiff_segmentSphereTerm_tangentBundle`).
+(`SymplecticGeometry.Floer.TrajectoryDomain.contMDiff_segmentSphereTerm_tangentBundle`). If its
+reading on the sphere of a cylinder is smooth, then so is its reading on that cylinder, in the
+coordinates `(s, t)` and on a fixed vector of `ℝ × ℝ`
+(`SymplecticGeometry.Floer.TrajectoryDomain.contMDiff_uncurry_segmentCylinderTerm_tangentBundle`).
 
 Each term agrees with the pullback along `segmentMap`
 (`SymplecticGeometry.Floer.ThickeningDatum.cylinderPerturbation_apply_of_mem`,
@@ -352,6 +355,35 @@ theorem contMDiff_segmentSphereTerm_tangentBundle
       fun p ↦ ?_
     rw [segmentSphereTerm_of_notMem _ hv]
     simp only [Function.comp_apply, Bundle.zeroSection, LinearMap.zero_apply]
+
+open scoped TauCeti.ComplexManifold in
+/-- **The reading on a cylinder of a smooth family is smooth.** Let `f q` be a family of linear
+maps on the segment for each point `q` of a manifold `M`, with values in the tangent space of `M`
+at `q`, whose reading `segmentSphereTerm` on the cylinder `i` of `D`, applied to a tangent vector
+`w` at `z` and seen as a function of `w` and `q`, is `C^n` from `T(OnePoint ℂ) × M` to `TM`. Then
+for every vector `v` of `ℝ × ℝ`, the map sending coordinates `p` on the cylinder and a point `q`
+of `M` to the reading `segmentCylinderTerm` of `f q` at `p`, applied to `v`, is `C^n` from
+`(ℝ × ℝ) × M` to `TM`: it is the reading on the sphere applied to the tangent vector
+`OnePoint.cylinderExpDeriv p v`, which is smooth in `p`
+(`OnePoint.contMDiff_cylinderExpDeriv_tangentBundle`). The hypothesis holds when `f` is smooth on
+each component of the segment (`contMDiff_segmentSphereTerm_tangentBundle`). -/
+theorem contMDiff_uncurry_segmentCylinderTerm_tangentBundle
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {I : ModelWithCorners ℝ F F}
+    {M : Type*} [TopologicalSpace M] [ChartedSpace F M] [IsManifold I 1 M] {n : WithTop ℕ∞}
+    (f : ∀ q : M, ∀ z : Σ _ : (D.segment a b h).V, OnePoint ℂ,
+      TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I q)
+    {i : Fin (D.length + 1)}
+    (hf : ContMDiff (𝓘(ℝ, ℂ).tangent.prod I) I.tangent n
+      fun p : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ) × M ↦
+        (⟨p.2, D.segmentSphereTerm h (f p.2) (D.cylinders i) p.1.proj p.1.snd⟩ :
+          TangentBundle I M))
+    (v : ℝ × ℝ) :
+    ContMDiff (𝓘(ℝ, ℝ × ℝ).prod I) I.tangent n fun q : (ℝ × ℝ) × M ↦
+      (⟨q.2, D.segmentCylinderTerm h (f q.2) i q.1 v⟩ : TangentBundle I M) := by
+  refine (hf.comp (((OnePoint.contMDiff_cylinderExpDeriv_tangentBundle v).comp
+      contMDiff_fst).prodMk contMDiff_snd)).congr fun q ↦ ?_
+  rw [segmentCylinderTerm_def]
+  simp only [Function.comp_apply, LinearMap.comp_apply, ContinuousLinearMap.coe_coe]
 
 end TrajectoryDomain
 
