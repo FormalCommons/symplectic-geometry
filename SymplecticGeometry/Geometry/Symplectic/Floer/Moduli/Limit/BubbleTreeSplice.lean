@@ -167,8 +167,8 @@ theorem insertParent_eq_some_inr_iff_eq_inl (hleaf : ∀ r, R.parent r ≠ some 
 
 /-- The root of `insertAt` is the root of `T` when `j` is not the root of `T`. -/
 theorem insertRoot_of_ne (h : j ≠ T.root) : insertRoot T j R = .inl T.root := by
-  rw [insertRoot, Option.ne_none_iff_exists'.1 (mt (T.parent_eq_none_iff j).1 h) |>.choose_spec,
-    Option.elim_some]
+  obtain ⟨i, hi⟩ := T.exists_parent_eq_some h
+  rw [insertRoot, hi, Option.elim_some]
 
 /-- The root of `insertAt` is the root of `R` when `j` is the root of `T`. -/
 theorem insertRoot_of_eq (h : j = T.root) : insertRoot T j R = .inr R.root := by
