@@ -604,21 +604,23 @@ theorem single_prismLevelZeroOrderIso_apply (p : (r.prismLevel 0).vertices) :
   simpa using congrArg Prod.fst
     (r.prismLevelZeroOrderIso_symm_apply_val_val (r.prismLevelZeroOrderIso p)).symm
 
+/-- The bijection underlying `prismLevelZeroOrderIso` is `prismLevelVerticesEquiv` for the trivial
+retriangulation, followed by the inverse of `defaultVerticesOrderIso`. -/
+theorem prismLevelZeroOrderIso_toEquiv :
+    r.prismLevelZeroOrderIso.toEquiv =
+      (prismLevelVerticesEquiv (L := default) r.restrict_prismComplex_zero).trans
+        defaultVerticesOrderIso.symm.toEquiv :=
+  (rfl)
+
 /-- The order isomorphism `prismLevelZeroOrderIso` carries the faces of the subcomplex of the
 prism at level `0`, as a complex on its own vertices, onto those of `s`. -/
 theorem map_prismLevelZeroOrderIso :
     (r.prismLevel 0).toComplexOnVertices.toPreAbstractSimplicialComplex.map
         r.prismLevelZeroOrderIso.toEquiv.toEmbedding = s.K.toPreAbstractSimplicialComplex := by
-  have hg := map_prismLevelVerticesEquiv (L := default) r.restrict_prismComplex_zero
-  have hd := congrArg (·.map (defaultVerticesOrderIso (s := s)).symm) map_defaultVerticesOrderIso
-  simp only [Equiv.coe_toEmbedding, PreAbstractSimplicialComplex.map_map] at hg hd
-  rw [Equiv.coe_toEmbedding, show ⇑r.prismLevelZeroOrderIso.toEquiv =
-      ⇑defaultVerticesOrderIso.symm ∘ ⇑(prismLevelVerticesEquiv (L := default)
-        r.restrict_prismComplex_zero) from funext r.prismLevelZeroOrderIso_apply,
-    ← PreAbstractSimplicialComplex.map_map, hg]
-  refine hd.symm.trans ?_
-  rw [show ⇑defaultVerticesOrderIso.symm ∘ ⇑(defaultVerticesOrderIso (s := s)).toEquiv = id from
-    funext defaultVerticesOrderIso.symm_apply_apply, PreAbstractSimplicialComplex.map_id]
+  rw [prismLevelZeroOrderIso_toEquiv, Equiv.coe_toEmbedding, Equiv.coe_trans,
+    ← PreAbstractSimplicialComplex.map_map, ← Equiv.coe_toEmbedding,
+    map_prismLevelVerticesEquiv, ← Equiv.coe_toEmbedding]
+  exact map_defaultVerticesOrderIso_symm
 
 /-- **The end of the prism at level `0` is `s`.** The piecewise-linear homeomorphism given by the
 order isomorphism `prismLevelZeroOrderIso`, from the restriction of the prism to its subcomplex
@@ -628,21 +630,13 @@ theorem coe_ofVertexEquiv_prismLevelZeroOrderIso {A : Set (M × StdSimplex ℝ (
     ⇑(PLHomeomorph.ofVertexEquiv (s := r.prism.restrict (r.prismLevel 0) (r.prismLevel_le 0) A hA)
         (t := s) r.prismLevelZeroOrderIso.toEquiv r.map_prismLevelZeroOrderIso) =
       fun x : A => (x : M × StdSimplex ℝ (Fin 2)).1 := by
-  funext x
-  refine s.e.symm.injective (Subtype.ext ?_)
-  have h₁ := congrFun (coe_ofVertexEquiv_prismLevelVerticesEquiv (L := default)
-    r.restrict_prismComplex_zero hA) x
-  have h₂ := PLHomeomorph.e_symm_ofVertexEquiv_apply_val
-    (s := r.prism.restrict (r.prismLevel 0) (r.prismLevel_le 0) A hA)
-    (t := (default : s.Retriangulation).toOrderedTriangulation) _
-    (map_prismLevelVerticesEquiv (L := default) r.restrict_prismComplex_zero) x
-  rw [h₁, coe_default_e_symm_apply] at h₂
-  rw [PLHomeomorph.e_symm_ofVertexEquiv_apply_val]
-  refine Finsupp.mapDomain_injective defaultVerticesOrderIso.injective ?_
-  rw [h₂, ← Finsupp.mapDomain_comp]
-  exact congrArg (Finsupp.mapDomain · _) (funext fun p => by
-    rw [Function.comp_apply, OrderIso.coe_toEquiv, prismLevelZeroOrderIso_apply,
-      OrderIso.apply_symm_apply])
+  -- `rw` cannot rewrite the bijection, on which the face hypothesis depends; `simp` carries the
+  -- hypothesis along.
+  simp only [prismLevelZeroOrderIso_toEquiv]
+  rw [PLHomeomorph.ofVertexEquiv_trans _ _ (map_prismLevelVerticesEquiv _)
+      map_defaultVerticesOrderIso_symm, PLHomeomorph.coe_trans,
+    coe_ofVertexEquiv_defaultVerticesOrderIso_symm,
+    coe_ofVertexEquiv_prismLevelVerticesEquiv r.restrict_prismComplex_zero hA, Function.id_comp]
 
 end Retriangulation
 

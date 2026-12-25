@@ -76,7 +76,10 @@ and in `Prod.lean` its subtraction. Piecewise linearity is local in this sense f
   ordered type `ι`, triangulated by the full complex on `ι`.
 * `OrderedTriangulation.IsPLMap`: piecewise-linear maps between triangulated spaces.
 * `OrderedTriangulation.PLHomeomorph`: piecewise-linear homeomorphisms, with `refl`, `symm` and
-  `trans`, and `PLHomeomorph.ofVertexEquiv`, given by an equivalence of vertices.
+  `trans`, and `PLHomeomorph.ofVertexEquiv`, given by an equivalence of vertices, which takes
+  identities, inverses and composites of equivalences to those of piecewise-linear
+  homeomorphisms (`PLHomeomorph.ofVertexEquiv_refl`, `PLHomeomorph.ofVertexEquiv_symm`,
+  `PLHomeomorph.ofVertexEquiv_trans`).
 * `OrderedTriangulation.addCircle`: the circle `AddCircle 1`, triangulated by the boundary of
   the standard `2`-simplex.
 
@@ -842,6 +845,44 @@ theorem e_symm_ofVertexEquiv_apply_val {s : OrderedTriangulation M} {t : Ordered
     (t.e.symm (ofVertexEquiv g hK x)).val = Finsupp.mapDomain g (s.e.symm x).val := by
   rw [← coe_toHomeomorph, ofVertexEquiv_toHomeomorph, Homeomorph.trans_apply,
     Homeomorph.trans_apply, Homeomorph.symm_apply_apply, realizationEquivOfMapEq_apply_val]
+
+/-- The piecewise-linear homeomorphism given by the identity of the vertices is the identity. -/
+@[simp]
+theorem ofVertexEquiv_refl {s : OrderedTriangulation M}
+    (hK : s.K.toPreAbstractSimplicialComplex.map (Equiv.refl s.ι).toEmbedding =
+      s.K.toPreAbstractSimplicialComplex) :
+    ofVertexEquiv (Equiv.refl s.ι) hK = PLHomeomorph.refl s :=
+  ext fun x => s.e.symm.injective <| Subtype.ext <| by
+    rw [e_symm_ofVertexEquiv_apply_val, Equiv.coe_refl, Finsupp.mapDomain_id, coe_refl, id]
+
+/-- The piecewise-linear homeomorphism given by the inverse of an equivalence of vertices is the
+inverse of the one given by the equivalence. -/
+theorem ofVertexEquiv_symm {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    (g : s.ι ≃ t.ι) (hK : s.K.toPreAbstractSimplicialComplex.map g.toEmbedding =
+      t.K.toPreAbstractSimplicialComplex)
+    (hK' : t.K.toPreAbstractSimplicialComplex.map g.symm.toEmbedding =
+      s.K.toPreAbstractSimplicialComplex) :
+    ofVertexEquiv g.symm hK' = (ofVertexEquiv g hK).symm :=
+  ext fun y => by
+    rw [eq_comm, ← coe_toHomeomorph_symm, Homeomorph.symm_apply_eq, coe_toHomeomorph]
+    refine t.e.symm.injective (Subtype.ext ?_)
+    rw [e_symm_ofVertexEquiv_apply_val, e_symm_ofVertexEquiv_apply_val, ← Finsupp.mapDomain_comp,
+      Equiv.self_comp_symm, Finsupp.mapDomain_id]
+
+/-- The piecewise-linear homeomorphism given by a composite of equivalences of vertices is the
+composite of those given by the two equivalences. -/
+theorem ofVertexEquiv_trans {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    {u : OrderedTriangulation P} (g : s.ι ≃ t.ι) (h : t.ι ≃ u.ι)
+    (hg : s.K.toPreAbstractSimplicialComplex.map g.toEmbedding =
+      t.K.toPreAbstractSimplicialComplex)
+    (hh : t.K.toPreAbstractSimplicialComplex.map h.toEmbedding =
+      u.K.toPreAbstractSimplicialComplex)
+    (hgh : s.K.toPreAbstractSimplicialComplex.map (g.trans h).toEmbedding =
+      u.K.toPreAbstractSimplicialComplex) :
+    ofVertexEquiv (g.trans h) hgh = (ofVertexEquiv g hg).trans (ofVertexEquiv h hh) :=
+  ext fun x => u.e.symm.injective <| Subtype.ext <| by
+    rw [e_symm_ofVertexEquiv_apply_val, trans_apply, e_symm_ofVertexEquiv_apply_val,
+      e_symm_ofVertexEquiv_apply_val, ← Finsupp.mapDomain_comp, Equiv.coe_trans]
 
 end PLHomeomorph
 
