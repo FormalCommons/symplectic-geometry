@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeSubsequence
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Parent
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Coordinates
 import TauCeti.Topology.Compactification.OnePoint.Nhds
 import TauCeti.Topology.Sequences.Basic
 
@@ -40,8 +40,8 @@ are compared with the distances between their centres.
 
 At a level that sees `y` at `q`, the readings of `a` at `y ν` tend to the sphere of the level at
 `q` (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.tendsto_apply_sphere`). As the value of `b` at its
-node toward `a` is the value of `a` at its node toward `b`
-(`SymplecticGeometry.Floer.Trajectory.sphereMap_flagPointToward_of_parent_eq_some`), the limit
+node toward `a` is the value of `a` at its node toward `b`, both points being one point of the
+domain (`SymplecticGeometry.Floer.TrajectoryDomain.spherePoint_flagPoint_parentDart`), the limit
 of `b` at that node, `∞` in the reparametrizations of
 `Floer.Trajectory.exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeLimit`,
 is that value of the sphere of the level.
@@ -92,28 +92,6 @@ namespace BubbleTreeLevels
 
 variable (T : BubbleTreeLevels ω Ks Kt J₀ e u P s₀ ε₀ w₀ m)
 
-/-- **The reading of a point of the plane at a level.** For a level `i` of `T`, with composed
-centres `cₙ = T.s i n + T.ε i n • T.s' i n` and composed scales `κₙ = T.ε i n * T.ε' i n`, the
-point `y` read in the rescaled plane of the level at step `n`, `κₙ⁻¹ • (y - cₙ)`. -/
-noncomputable def levelCoord (i : T.ι) (n : ℕ) (y : ℝ × ℝ) : ℝ × ℝ :=
-  (T.ε i n * T.ε' i n)⁻¹ • (y - (T.s i n + T.ε i n • T.s' i n))
-
-theorem levelCoord_def (i : T.ι) (n : ℕ) (y : ℝ × ℝ) :
-    T.levelCoord i n y = (T.ε i n * T.ε' i n)⁻¹ • (y - (T.s i n + T.ε i n • T.s' i n)) :=
-  (rfl)
-
-/-- **The reading at a child level.** If `j` is the child of `i`, and the composed scale of `i`
-at step `n` is not zero, the reading of `y` at `j` is the reading at `i`, recentred at `T.s' j n`
-and rescaled by `(T.ε' j n)⁻¹`. -/
-theorem levelCoord_of_parent_eq_some {i j : T.ι} (h : T.parent j = Option.some i) {n : ℕ}
-    (hn : T.ε i n * T.ε' i n ≠ 0) (y : ℝ × ℝ) :
-    T.levelCoord j n y = (T.ε' j n)⁻¹ • (T.levelCoord i n y - T.s' j n) := by
-  rw [levelCoord_def, levelCoord_def, T.s_eq_of_parent_eq_some h, T.ε_eq_of_parent_eq_some h,
-    show y - (T.s i n + T.ε i n • T.s' i n + (T.ε i n * T.ε' i n) • T.s' j n) =
-      y - (T.s i n + T.ε i n • T.s' i n) - (T.ε i n * T.ε' i n) • T.s' j n by abel,
-    mul_inv_rev, mul_smul, smul_sub (T.ε i n * T.ε' i n)⁻¹, smul_smul, inv_mul_cancel₀ hn,
-    one_smul]
-
 /-- **The level that sees a point at a finite point, or the neck in which it falls.** For a
 countable family of sequences `y k` of points of the plane, there is one subsequence `φ` along
 which, for every `k`, one of the following holds, where `T.levelCoord i n` reads a point at the
@@ -146,12 +124,7 @@ theorem exists_strictMono_level {κ : Type*} [Countable κ] (y : κ → ℕ → 
       Tendsto (fun n ↦ ‖T.levelCoord i (φ n) (y k (φ n))‖) atTop atTop := by
     have h' := hζ (k, i)
     rw [h] at h'
-    have hc : Tendsto (fun n ↦ T.levelCoord i (φ n) (y k (φ n))) atTop
-        (coclosedCompact (ℝ × ℝ)) := by
-      rw [← comap_coe_nhds_infty, tendsto_comap_iff]
-      exact h'
-    rw [coclosedCompact_eq_cocompact] at hc
-    exact tendsto_norm_cocompact_atTop.comp hc
+    exact tendsto_norm_cobounded_atTop.comp (tendsto_coe_infty_iff_tendsto_cobounded.1 h')
   have hfin (i : T.ι) {q : ℝ × ℝ} (h : ζ (k, i) = q) :
       Tendsto (fun n ↦ T.levelCoord i (φ n) (y k (φ n))) atTop (𝓝 q) := by
     have h' := hζ (k, i)
@@ -206,7 +179,7 @@ theorem exists_strictMono_level [T2Space M] {c : ℝ × ℝ}
     fun _ _ _ h ↦ h.comp_tendsto hφ.tendsto_atTop
   have hlim := (T.compStrictMono hφ hP).tendsto_apply_sphere he i
     (((T.compStrictMono hφ hP).prop i).eventually_pos.mono fun _ h ↦ h.ne')
-    (y := fun n ↦ y k (φ n)) (q := q) (by simpa [BubbleTreeLevels.levelCoord_def] using hy) hq
+    (y := fun n ↦ y k (φ n)) (q := q) (by simpa using hy) hq
   refine tendsto_nhds_unique (f := fun n ↦ u (φ n) (y k (φ n)))
     ((hv k).comp hφ.tendsto_atTop) ?_
   simpa using hlim
@@ -224,34 +197,6 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
   {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
   {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
-
-namespace PreTrajectory
-
-/-- **The value at a node toward a child.** If `u` is the parent of the component `v`, the map of
-`u` at its point toward `v` agrees with the map of `v` at its point toward its parent, the flag
-point of `TrajectoryDomain.parentDart`: both points are the node that joins `u` and `v`. -/
-theorem sphereMap_flagPointToward_of_parent_eq_some (x : PreTrajectory σ γx γy β)
-    {u v : {v // v ∉ range x.domain.cylinders}} (h : x.domain.parent v = Option.some u) :
-    x.sphereMap u.property (x.domain.flagPointToward u.val v.val) =
-      x.sphereMap v.property (flagPoint x.domain.data (x.domain.parentDart v)).2 := by
-  rw [← TrajectoryDomain.flagPoint_rev_parentDart_of_parent_eq_some h, sphereMap_apply,
-    sphereMap_apply]
-  congr 1
-  apply Subtype.ext
-  rw [TrajectoryDomain.coe_spherePoint, TrajectoryDomain.coe_spherePoint]
-  set e := x.domain.parentDart v
-  have h₁ : (⟨v.val, (flagPoint x.domain.data e).2⟩ : Σ _ : x.domain.V, OnePoint ℂ) =
-      flagPoint x.domain.data e :=
-    (flagPoint_eq_mk_of_serreGraph_src_eq (TrajectoryDomain.src_parentDart v)).symm
-  have h₂ : (⟨u.val, (flagPoint x.domain.data ((serreGraph x.domain.data).rev e)).2⟩ :
-      Σ _ : x.domain.V, OnePoint ℂ) = flagPoint x.domain.data ((serreGraph x.domain.data).rev e) :=
-    (flagPoint_eq_mk_of_serreGraph_src_eq (by
-      rw [SerreGraph.src_rev]; exact TrajectoryDomain.parent_eq_some_iff.1 h)).symm
-  rw [h₁, h₂]
-  -- The reverse of `e` is `(e.1, !e.2)` (`serreGraph_rev`), over the same node.
-  exact (mk_flagPoint _ (e.1, !e.2)).trans (mk_flagPoint _ e).symm
-
-end PreTrajectory
 
 namespace Trajectory
 
@@ -299,7 +244,9 @@ theorem exists_strictMono_level_of_parent_eq_some [T2Space M] {x : ℕ → Traje
         Tendsto (fun n ↦ ‖T.levelCoord j (φ n) (y k (φ n))‖) atTop atTop :=
   T.exists_strictMono_level he y fun k ↦ (hv k).congr' <| (hy k).mono fun ν h ↦ by
     dsimp only
-    rw [hg', ← PreTrajectory.sphereMap_flagPointToward_of_parent_eq_some _ (hab k ν), h]
+    -- Both values are those of `x ν` at the node joining `a ν` and `b k ν`.
+    rw [hg', h, PreTrajectory.sphereMap_apply, PreTrajectory.sphereMap_apply,
+      TrajectoryDomain.spherePoint_flagPoint_parentDart _ (hab k ν)]
 
 end Trajectory
 
