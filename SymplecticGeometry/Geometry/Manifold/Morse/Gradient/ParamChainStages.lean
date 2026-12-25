@@ -45,7 +45,7 @@ public section
 
 universe u
 
-open Bundle Filter Metric Set Topology TauCeti TauCeti.Manifold
+open Bundle Metric Set TauCeti TauCeti.Manifold
 open scoped ContDiff Manifold
 
 namespace SymplecticGeometry
