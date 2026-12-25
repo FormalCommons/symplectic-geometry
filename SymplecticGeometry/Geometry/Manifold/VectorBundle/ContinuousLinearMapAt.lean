@@ -17,7 +17,7 @@ fibres of a vector bundle `V` along a map `f : N → B` out of a manifold. This 
 each vector `L x v` moves `C^n` in the total space, then the family, read in the trivialization of
 `V` at `f x₀` through `Trivialization.continuousLinearMapAt`, is a `C^n` family of maps
 `G →L[𝕜] F` into the model fibre; that the map `(x, y) ↦ L x y` from `N × G` to the total space
-is then jointly `C^n`; and that a family of maps, or of points of the fibres, written relative to
+is then jointly `C^n`; and that a family of points of the fibres, or of maps, written relative to
 a moving family of isomorphisms onto the fibres is `C^n` as well.
 
 The first statement reads each `L x v` in the trivialization by Mathlib's
@@ -30,7 +30,8 @@ coordinate of `L x y` is that family evaluated at `y`, which is `C^n` by Mathlib
 `ContMDiffAt.clm_apply`. For the last statement, the reading of a family of isomorphisms `A x` in
 the trivialization stays invertible near `x₀`, so its inverse is `C^n` by Mathlib's
 `ContinuousLinearMap.IsInvertible.contDiffAt_map_inverse`, and the trivialization cancels in
-`(A x)⁻¹ ∘ ψ x` and in `(A x)⁻¹ (s x)`.
+`(A x)⁻¹ (s x)`. The case of a family of maps `(A x)⁻¹ ∘ ψ x` out of a finite-dimensional space
+follows, vector by vector, by `TauCeti.contMDiffAt_clm_apply`.
 
 ## Main results
 
@@ -42,10 +43,10 @@ the trivialization stays invertible near `x₀`, so its inverse is `C^n` by Math
 * `Bundle.contMDiffAt_totalSpace_mk_apply_of_contMDiffAt` and
   `Bundle.contMDiff_totalSpace_mk_apply_of_contMDiff`: for such a family, `(x, y) ↦ L x y` is
   jointly `C^n` as a map into the total space.
-* `Bundle.contDiffAt_continuousLinearEquiv_symm_comp_of_contMDiffAt`: for two such families, the
-  first made of isomorphisms `A x`, the family `(A x)⁻¹ ∘ ψ x` is `C^n`;
-  `Bundle.contDiffAt_continuousLinearEquiv_symm_apply_of_contMDiffAt` is the same for the
-  coordinates `(A x)⁻¹ (s x)` of a point `s x` of the fibres.
+* `Bundle.contDiffAt_continuousLinearEquiv_symm_apply_of_contMDiffAt`: for such a family made of
+  isomorphisms `A x`, and a point `s x` of the fibres moving `C^n`, the coordinates
+  `(A x)⁻¹ (s x)` are `C^n`; `Bundle.contDiffAt_continuousLinearEquiv_symm_comp_of_contMDiffAt`
+  is the same for a second family `ψ x` of maps, giving `(A x)⁻¹ ∘ ψ x`.
 -/
 
 public section
@@ -127,35 +128,6 @@ theorem contMDiff_totalSpace_mk_apply_of_contMDiff {f : N → B} {L : ∀ x, G �
       (fun p : N × G ↦ TotalSpace.mk' F (f p.1) (L p.1 p.2)) :=
   fun p ↦ contMDiffAt_totalSpace_mk_apply_of_contMDiffAt (fun v ↦ hL v p.1) p.2
 
-variable {G' : Type*} [NormedAddCommGroup G'] [NormedSpace 𝕜 G'] [FiniteDimensional 𝕜 G']
-
-/-- **A frame relative to a moving frame of a vector bundle.** Let `A x : G ≃ V (f x)` and
-`ψ x : G' → V (f x)` be linear maps from finite-dimensional spaces into the fibres of a vector
-bundle along a map `f : D → B`, the `A x` isomorphisms, such that each vector `A x v` and `ψ x w`
-moves `C^n` in the total space at `x₀`. Then `x ↦ (A x)⁻¹ ∘ ψ x`, a family of maps
-`G' →L[𝕜] G`, is `C^n` at `x₀`. -/
-theorem contDiffAt_continuousLinearEquiv_symm_comp_of_contMDiffAt {f : D → B}
-    {A : ∀ x, G ≃L[𝕜] V (f x)} {ψ : ∀ x, G' →L[𝕜] V (f x)} {x₀ : D}
-    (hA : ∀ v, ContMDiffAt 𝓘(𝕜, D) (IB.prod 𝓘(𝕜, F)) n
-      (fun x ↦ TotalSpace.mk' F (f x) (A x v)) x₀)
-    (hψ : ∀ w, ContMDiffAt 𝓘(𝕜, D) (IB.prod 𝓘(𝕜, F)) n
-      (fun x ↦ TotalSpace.mk' F (f x) (ψ x w)) x₀) :
-    ContDiffAt 𝕜 n (fun x ↦ ((A x).symm : V (f x) →L[𝕜] G).comp (ψ x)) x₀ := by
-  have : CompleteSpace G := FiniteDimensional.completeSpace 𝕜 G
-  set e := trivializationAt F V (f x₀)
-  have hf : ∀ᶠ x in 𝓝 x₀, f x ∈ e.baseSet :=
-    (contMDiffAt_totalSpace_iff.1 (hA 0)).1.continuousAt.eventually
-      (FiberBundle.eventually_mem_baseSet_trivializationAt F V (f x₀))
-  have hinv := e.isInvertible_continuousLinearMapAt_comp (R := 𝕜)
-    (mem_baseSet_trivializationAt F V (f x₀)) (A x₀)
-  refine ((hinv.contDiffAt_map_inverse.comp x₀
-    (contDiffAt_continuousLinearMapAt_comp_of_contMDiffAt (L := fun x ↦ (A x : G →L[𝕜] V (f x)))
-      hA)).clm_comp
-    (contDiffAt_continuousLinearMapAt_comp_of_contMDiffAt hψ)).congr_of_eventuallyEq ?_
-  filter_upwards [hf] with x hx
-  ext w
-  exact (e.inverse_continuousLinearMapAt_comp_apply hx (A x) (ψ x w)).symm
-
 /-- **A point of the fibres read in a moving frame of a vector bundle.** Let
 `A x : G ≃ V (f x)` be isomorphisms from a finite-dimensional space onto the fibres of a vector
 bundle along a map `f : D → B`, and `s x ∈ V (f x)`, such that each vector `A x v`, and the point
@@ -181,6 +153,25 @@ theorem contDiffAt_continuousLinearEquiv_symm_apply_of_contMDiffAt {f : D → B}
   filter_upwards [hf] with x hx
   rw [Function.comp_apply, ← e.continuousLinearMapAt_apply_of_mem 𝕜 hx (s x)]
   exact (e.inverse_continuousLinearMapAt_comp_apply hx (A x) (s x)).symm
+
+variable {G' : Type*} [NormedAddCommGroup G'] [NormedSpace 𝕜 G'] [FiniteDimensional 𝕜 G']
+
+/-- **A frame relative to a moving frame of a vector bundle.** Let `A x : G ≃ V (f x)` and
+`ψ x : G' → V (f x)` be linear maps from finite-dimensional spaces into the fibres of a vector
+bundle along a map `f : D → B`, the `A x` isomorphisms, such that each vector `A x v` and `ψ x w`
+moves `C^n` in the total space at `x₀`. Then `x ↦ (A x)⁻¹ ∘ ψ x`, a family of maps
+`G' →L[𝕜] G`, is `C^n` at `x₀`. -/
+theorem contDiffAt_continuousLinearEquiv_symm_comp_of_contMDiffAt {f : D → B}
+    {A : ∀ x, G ≃L[𝕜] V (f x)} {ψ : ∀ x, G' →L[𝕜] V (f x)} {x₀ : D}
+    (hA : ∀ v, ContMDiffAt 𝓘(𝕜, D) (IB.prod 𝓘(𝕜, F)) n
+      (fun x ↦ TotalSpace.mk' F (f x) (A x v)) x₀)
+    (hψ : ∀ w, ContMDiffAt 𝓘(𝕜, D) (IB.prod 𝓘(𝕜, F)) n
+      (fun x ↦ TotalSpace.mk' F (f x) (ψ x w)) x₀) :
+    ContDiffAt 𝕜 n (fun x ↦ ((A x).symm : V (f x) →L[𝕜] G).comp (ψ x)) x₀ := by
+  have : CompleteSpace G := FiniteDimensional.completeSpace 𝕜 G
+  exact contMDiffAt_iff_contDiffAt.1 (TauCeti.contMDiffAt_clm_apply.2 fun w ↦
+    contMDiffAt_iff_contDiffAt.2
+      (contDiffAt_continuousLinearEquiv_symm_apply_of_contMDiffAt hA (hψ w)))
 
 end Bundle
 
