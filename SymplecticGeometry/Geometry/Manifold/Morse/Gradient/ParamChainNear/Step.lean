@@ -384,7 +384,15 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
     · simpa only [Fin.snoc_last] using hbδ.trans_le (min_le_left _ _)
     · simpa only [Fin.snoc_last, ← hentr] using hexit.2.1
     · simpa only [Fin.snoc_last] using hybV
-    · sorry
+    · have hlast' : (Fin.castLE (by omega) (Fin.last (k + 1)) : Fin (n + 1)) = ⟨k + 1, by omega⟩ :=
+        rfl
+      refine RunsAlongBrokenTrajectory.of_init ?_ (fun _ ↦ ?_) (fun _ ↦ ?_) (fun _ _ hT ↦ ?_)
+      · rw [Chains.init_snoc, Chains.init_mk]
+        exact hcu.flowMove t
+      · simpa only [Fin.snoc_last, hlast'] using hzo
+      · simpa only [Fin.snoc_last, hlast'] using hybo
+      · simp only [Fin.snoc_last, hlast', Fin.val_last] at hT ⊢
+        exact ⟨(hb0S (hbT.2 hT)).1, (hb0S (hbT.2 hT)).2, hiff.1 hT⟩
 
 end BoxChainData
 
