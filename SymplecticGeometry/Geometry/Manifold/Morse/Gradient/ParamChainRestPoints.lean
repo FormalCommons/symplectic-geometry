@@ -45,6 +45,11 @@ is needed.
   broken trajectory from `xs' = cond bs (D.c 1) xs` to `ye' = cond be (D.c (n + 1)) ye` along the
   orbits of `D.replaceEnds bs be c`, for a chain under the hypotheses
   of `BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_runsAlongBroken`.
+* `SymplecticGeometry.BoxChainData.exists_entrance_mem_unstableSet_inter_stableSet_of_ne_zero`:
+  for a chain that runs along a broken trajectory, where the values of `f` at the critical points
+  of the boxes strictly decrease and lie strictly below `f xs` and above `f ye` at the ends that
+  are not broken, the entrance point into a box of nonzero parameter runs from above the level of
+  the critical point of the box to below it, so it is not a rest point.
 
 ## References
 
@@ -237,6 +242,75 @@ theorem range_eq_of_brokenTrajectory_replaceEnds [RiemannianBundle
     (fun i hi ↦ D.fst_mem_stableSet_and_snd_mem_unstableSet_replaceEnds hcrit₁ hcritₙ
       hrun.mem_stableSet_unstableSet bs be (D.params_replaceEnds bs be c ▸ hi))
     hye' hx0 hxl hxne hz hzc hcov
+
+/-- **The entrance point into a box of nonzero parameter runs across the level of its critical
+point.** Let `c` be a chain through `n + 1` boxes that follows the flow
+(`BoxChainData.FollowsFlow`) and runs along a broken trajectory between `xs` and `ye`
+(`BoxChainData.RunsAlongBroken`). Let the values `f (D.c (i + 1))` strictly decrease in `i`, with
+`f (D.c 1) < f xs` if `bs` is false and `f ye < f (D.c (n + 1))` if `be` is false. If the box
+parameter of `c` at box `j` is not `0`, then the entrance point into box `j` lies in the unstable
+set of a point `a` and the stable set of a point `b` with `f b < f (D.c (j + 1)) < f a`: the
+critical point of the last box before `j`, or the first end `xs`, and the critical point of the
+first box after `j`, or the last end `ye`, whichever have box parameter `0`. In particular it is
+not a rest point of the flow. -/
+theorem exists_entrance_mem_unstableSet_inter_stableSet_of_ne_zero
+    [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] (hΦ : D.ReadsFlow)
+    (hfol : D.FollowsFlow c) {bs be : Bool} {xs ye : M}
+    (hrun : D.RunsAlongBroken c bs be xs ye)
+    (hanti : StrictAnti fun i : Fin (n + 1) ↦ f (D.c (i + 1)))
+    (hxs : bs = false → f (D.c 1) < f xs) (hye : be = false → f ye < f (D.c (n + 1)))
+    {j : Fin (n + 1)} (hj : c.2.1 j ≠ 0) :
+    ∃ a b, f b < f (D.c (j + 1)) ∧ f (D.c (j + 1)) < f a ∧
+      (c.2.2 j).1 ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b := by
+  have hflow := exists_negGradientFlow_fst_eq_snd_of_mem_segmentPieces hΦ
+    hrun.exists_mem_segmentPieces
+  have hzero := hrun.mem_stableSet_unstableSet
+  -- The unstable set is that of the last box `i < j` of parameter `0`, or of the first end.
+  have hu : ∃ a, f (D.c (j + 1)) < f a ∧ (c.2.2 j).1 ∈ (negGradientFlow g hf).unstableSet a := by
+    by_cases h : ∃ i, i < j ∧ c.2.1 i = 0
+    · obtain ⟨i, ⟨hij, hi⟩, hmax⟩ := wellFounded_gt.has_min {i | i < j ∧ c.2.1 i = 0} h
+      exact ⟨_, hanti hij, entrance_mem_unstableSet_of_lt hfol hflow hzero hij hi
+        fun l hil hlj h0 ↦ hmax l ⟨hlj, h0⟩ hil⟩
+    · push Not at h
+      have hb : bs = false := by
+        cases hbs : bs with
+        | false => rfl
+        | true =>
+          rcases (Fin.zero_le j).eq_or_lt with h0 | h0
+          · exact absurd (h0 ▸ hrun.param_zero_eq_zero hbs) hj
+          · exact absurd (hrun.param_zero_eq_zero hbs) (h 0 h0)
+      refine ⟨xs, ?_, by
+        simpa [hb] using entrance_mem_unstableSet_first hfol hflow hrun.param_zero_eq_zero
+          hrun.fst_mem_unstableSet h (by simp [hb])⟩
+      have h0 : f (D.c (j + 1)) ≤ f (D.c 1) := by simpa using hanti.antitone (Fin.zero_le j)
+      exact h0.trans_lt (hxs hb)
+  -- The stable set is that of the first box `i > j` of parameter `0`, or of the last end.
+  have hs : ∃ b, f b < f (D.c (j + 1)) ∧ (c.2.2 j).1 ∈ (negGradientFlow g hf).stableSet b := by
+    by_cases h : ∃ i, j < i ∧ c.2.1 i = 0
+    · obtain ⟨i, ⟨hji, hi⟩, hmin⟩ := wellFounded_lt.has_min {i | j < i ∧ c.2.1 i = 0} h
+      refine ⟨_, hanti hji, entrance_mem_stableSet_of_le hfol hflow hzero hji.le hi
+        fun l hjl hli h0 ↦ ?_⟩
+      rcases hjl.eq_or_lt with rfl | hjl
+      · exact hj h0
+      · exact hmin l ⟨hjl, h0⟩ hli
+    · push Not at h
+      have hne : ∀ l, j ≤ l → c.2.1 l ≠ 0 := fun l hjl ↦ by
+        rcases hjl.eq_or_lt with rfl | hjl
+        · exact hj
+        · exact h l hjl
+      have hb : be = false := by
+        cases hbe : be with
+        | false => rfl
+        | true => exact absurd (hrun.param_last_eq_zero hbe) (hne _ (Fin.le_last j))
+      refine ⟨ye, ?_, by
+        simpa [hb] using entrance_mem_stableSet_last hfol hflow hrun.param_last_eq_zero
+          hrun.exit_last_mem_stableSet hne⟩
+      have h0 : f (D.c (n + 1)) ≤ f (D.c (j + 1)) := by
+        simpa using hanti.antitone (Fin.le_last j)
+      exact (hye hb).trans_le h0
+  obtain ⟨a, ha, hua⟩ := hu
+  obtain ⟨b, hb, hsb⟩ := hs
+  exact ⟨a, b, hb, ha, hua, hsb⟩
 
 end BoxChainData
 
