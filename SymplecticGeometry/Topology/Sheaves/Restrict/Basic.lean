@@ -36,6 +36,8 @@ restatements for an open subset `s` given as a set with `hs : IsOpen s` are in
 
 ## Main declarations
 
+* `TopologicalSpace.Opens.preservesLimitsOfShape_sheafRestrict`: restriction of sheaves to an
+  open preserves the limits that the category of values has.
 * `Topology.IsOpenEmbedding.functorCompMapIso`: for an open embedding `f`, taking images under `f`
   and then preimages is isomorphic to the identity functor on opens.
 * `Topology.IsOpenEmbedding.pushforwardCompSheafPushforwardIso`: for an open embedding `f`, the
@@ -270,6 +272,19 @@ lemma eqToHom_sheafRestrict_obj_obj_obj'_apply {FA : A → A → Type*} {CA : A 
     (s : ToType ((U.sheafRestrict.obj F).obj.obj (op V))) :
     eqToHom (U.sheafRestrict_obj_obj_obj' F V) s = s :=
   (ConcreteCategory.congr_hom (eqToHom_refl _ _) s).trans (ConcreteCategory.id_apply s)
+
+/-- Restriction of sheaves to an open `U` preserves the limits of each shape that `A` has: it is
+the pushforward along a continuous functor, so this is Tau Ceti's
+`CategoryTheory.Functor.preservesLimitsOfShape_sheafPushforwardContinuous`, which instance search
+finds only once `Opens.sheafRestrict` is unfolded. -/
+-- stated for `TopCat.of X`, as Tau Ceti's `Opens.sheafRestrict_additive`: instance search reduces
+-- `↑(TopCat.of X)` to `X` in the categories of sheaves, so a statement for a bundled space would
+-- not be found for `TopCat.of X`
+instance preservesLimitsOfShape_sheafRestrict {X : Type u} [TopologicalSpace X] (U : Opens X)
+    {J : Type*} [Category* J] [Limits.HasLimitsOfShape J A] :
+    Limits.PreservesLimitsOfShape J (U.sheafRestrict (X := TopCat.of X) (C := A)) := by
+  unfold sheafRestrict
+  infer_instance
 
 end SheafRestrict
 
