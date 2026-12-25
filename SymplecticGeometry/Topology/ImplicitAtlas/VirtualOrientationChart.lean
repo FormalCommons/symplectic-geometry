@@ -129,6 +129,12 @@ direction. For a locally orientable atlas, the pullback of this morphism along `
   `ψ_I : Z_I → X`, and is an isomorphism once they all are. These maps cover `X`
   (`exists_regZeroSetFootprint_eq`), so this is the case of
   `TopCat.Sheaf.jointlyFaithful_pullback` and `TopCat.Sheaf.jointlyReflectIsomorphisms_pullback`.
+* `TauCeti.ImplicitAtlasWithBoundary.existsUnique_virtualOrientationSheafIso`: for a locally
+  orientable atlas, a sheaf `F` with a compatible family of equivariant isomorphisms
+  `ψ_I^* F ≅ 𝓕_I` is isomorphic to `𝔬_X` by exactly one isomorphism that carries them to the
+  chart isomorphisms. The existence is `virtualOrientationSheafHomOfChartIso`, an isomorphism by
+  the second criterion above (`isIso_virtualOrientationSheafHomOfChartIso`), and the uniqueness
+  is the first criterion.
 
 Neither the invertibility of the orders of the groups `Γ_α` nor any hypothesis on `X` is used.
 
@@ -1000,6 +1006,65 @@ theorem isIso_of_isIso_pullback_regZeroSetToBase_map
     (h : ∀ I : Finset A, IsIso ((Sheaf.pullback _ (𝒜.regZeroSetToBase I)).map f)) :
     IsIso f :=
   (Sheaf.jointlyReflectIsomorphisms_pullback _ 𝒜.exists_regZeroSetFootprint_eq).isIso_iff f |>.2 h
+
+/-- **The morphism from a family of chart isomorphisms is an isomorphism.** For a locally
+orientable atlas, `virtualOrientationSheafHomOfChartIso` is an isomorphism: its pullback along each
+`ψ_I : Z_I → X` is `φ I` followed by the inverse of `virtualOrientationSheafChartIso`
+(`pullback_map_virtualOrientationSheafHomOfChartIso_comp_virtualOrientationSheafChartIso_hom`), and
+these pullbacks detect isomorphisms (`isIso_of_isIso_pullback_regZeroSetToBase_map`). -/
+theorem isIso_virtualOrientationSheafHomOfChartIso (h : 𝒜.IsLocallyOrientable)
+    {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)}
+    (φ : ∀ I : Finset A, (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj F ≅
+      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+        (𝒜.regZeroSetOrientationSheaf k I))
+    (hφ : ∀ I, EquivariantStructure.IsHom
+      (EquivariantStructure.pullbackTrivial F _
+        (TopCat.comp_apply_eq_of_apply_eq (𝒜.regZeroSetFootprint_restrictAction I) _))
+      (𝒜.regZeroSetOrientationEquivariantStructure k I) (φ I).hom)
+    (hc : 𝒜.IsCompatibleChartIsoFamily k φ) :
+    IsIso (𝒜.virtualOrientationSheafHomOfChartIso k φ hφ hc) :=
+  𝒜.isIso_of_isIso_pullback_regZeroSetToBase_map k _ fun I ↦ by
+    rw [(Iso.eq_comp_inv _).2
+      (𝒜.pullback_map_virtualOrientationSheafHomOfChartIso_comp_virtualOrientationSheafChartIso_hom
+        k h φ hφ hc I)]
+    infer_instance
+
+/-- **Uniqueness of the virtual orientation sheaf.** Let `𝒜` be a locally orientable atlas with
+boundary on `X`, and `F` a sheaf of `k`-modules on `X` with isomorphisms
+`φ I : ψ_I^* F ≅ o_(X_I^reg) ⊗ o_(E_I)^∨` on the regular zero sets `Z_I`, over all finite `I`,
+that commute with the action of `Γ_I` and are compatible with the slice maps
+(`IsCompatibleChartIsoFamily`). Then there is exactly one isomorphism
+`e : F ≅ virtualOrientationSheaf 𝒜 k` whose pullback along each `ψ_I`, followed by
+`virtualOrientationSheafChartIso`, is `φ I`. Its forward map is
+`virtualOrientationSheafHomOfChartIso` (`isIso_virtualOrientationSheafHomOfChartIso`).
+
+Unlike [Pardon2016], Definition 4.1.3, this asks neither that the orders of the groups `Γ_α` be
+invertible in `k` nor anything of `X`.
+
+Milestone: *Virtual orientation sheaf* (`2JTFD`, `TRYF2@1`), the uniqueness of the virtual
+orientation sheaf up to unique isomorphism. -/
+theorem existsUnique_virtualOrientationSheafIso (h : 𝒜.IsLocallyOrientable)
+    {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)}
+    (φ : ∀ I : Finset A, (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj F ≅
+      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+        (𝒜.regZeroSetOrientationSheaf k I))
+    (hφ : ∀ I, EquivariantStructure.IsHom
+      (EquivariantStructure.pullbackTrivial F _
+        (TopCat.comp_apply_eq_of_apply_eq (𝒜.regZeroSetFootprint_restrictAction I) _))
+      (𝒜.regZeroSetOrientationEquivariantStructure k I) (φ I).hom)
+    (hc : 𝒜.IsCompatibleChartIsoFamily k φ) :
+    ∃! e : F ≅ 𝒜.virtualOrientationSheaf k, ∀ I : Finset A,
+      (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).mapIso e ≪≫
+        𝒜.virtualOrientationSheafChartIso k h I = φ I := by
+  have := 𝒜.isIso_virtualOrientationSheafHomOfChartIso k h φ hφ hc
+  have hφI :=
+    𝒜.pullback_map_virtualOrientationSheafHomOfChartIso_comp_virtualOrientationSheafChartIso_hom
+      k h φ hφ hc
+  refine ⟨asIso (𝒜.virtualOrientationSheafHomOfChartIso k φ hφ hc), fun I ↦ Iso.ext ?_,
+    fun e he ↦ Iso.ext <| 𝒜.hom_ext_of_pullback_regZeroSetToBase_map k fun I ↦ ?_⟩
+  · rw [Iso.trans_hom, Functor.mapIso_hom, asIso_hom, hφI]
+  · rw [← cancel_mono (𝒜.virtualOrientationSheafChartIso k h I).hom, asIso_hom, hφI, ← he I,
+      Iso.trans_hom, Functor.mapIso_hom]
 
 end TauCeti.ImplicitAtlasWithBoundary
 

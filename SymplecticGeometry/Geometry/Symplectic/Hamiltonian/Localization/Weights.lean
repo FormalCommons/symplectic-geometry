@@ -362,17 +362,12 @@ theorem exists_isTangentWeights [ContMDiffSMul (𝓡 1) I ∞ Circle M]
     have hcomm : (Φ.symm ∘ fun x ↦ g • x) =ᶠ[𝓝 p] R ∘ Φ.symm := by
       filter_upwards [Φ.open_target.mem_nhds hp] with y hy
       rw [Function.comp_apply, Function.comp_apply, h.symm_smul g hy, ← hRa, C.apply_symm_apply]
-    have hd := congrArg (· v) ((R.hasMFDerivAt.comp p
-      ((Φ.symm.mdifferentiableAt (by simp) hp).hasMFDerivAt)).congr_of_eventuallyEq_abuse
-        hcomm).mfderiv
-    rw [mfderiv_comp_of_apply_eq_self (Φ.symm.mdifferentiableAt (by simp) hp)
-        ((ContMDiffSMul.contMDiff_const_smul (I := 𝓡 1) (n := ∞) g).mdifferentiableAt
-          (by simp)) (h.smul_eq g)] at hd
-    -- `R ∘L dΦ⁻¹` is a composition through the tangent spaces of `StdSpace (Fin m)`, which are
-    -- `StdSpace (Fin m)` itself; applied to `v`, it is `R (dΦ⁻¹ v)`.
     have hd' : mfderiv I 𝓘(ℝ, StdSpace (Fin m)) Φ.symm p
         (mfderiv I I (fun x : M ↦ g • x) p v) = R (mfderiv I 𝓘(ℝ, StdSpace (Fin m)) Φ.symm p v) :=
-      hd
+      mfderiv_apply_mfderiv_of_apply_eq_self_of_eventuallyEq
+        (Φ.symm.mdifferentiableAt (by simp) hp)
+        ((ContMDiffSMul.contMDiff_const_smul (I := 𝓡 1) (n := ∞) g).mdifferentiableAt
+          (by simp)) (h.smul_eq g) hcomm v
     have hχ (j : Fin m) : (χ j g : ℂ) = Complex.exp (2 * π * k j * t * Complex.I) := by
       rw [show g = mulInvariantExp (I := 𝓡 1) (t • circlePeriodOneGenerator) from
           (mulInvariantExp_smul_circlePeriodOneGenerator t).symm, h.apply_mulInvariantExp,
