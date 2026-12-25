@@ -104,7 +104,8 @@ vertex. -/
 @[simp]
 theorem restrictProdVertexEmb_apply_fst
     (v : ↥(PreAbstractSimplicialComplex.vertices (ι := (s.prod t).ι) (P.orderedProdLex Q))) :
-    f (ofLex (restrictProdVertexEmb s t f g f' g' hff' hgg' v)).1 = (ofLex v.val).1 :=
+    f (ofLex (α := s'.ι × t'.ι) (restrictProdVertexEmb s t f g f' g' hff' hgg' v)).1 =
+      (ofLex (α := s.ι × t.ι) v.val).1 :=
   hff' _
 
 /-- The splitting of the vertices of the restriction of `s.prod t` to `P.orderedProdLex Q` sends
@@ -113,7 +114,8 @@ vertex. -/
 @[simp]
 theorem restrictProdVertexEmb_apply_snd
     (v : ↥(PreAbstractSimplicialComplex.vertices (ι := (s.prod t).ι) (P.orderedProdLex Q))) :
-    g (ofLex (restrictProdVertexEmb s t f g f' g' hff' hgg' v)).2 = (ofLex v.val).2 :=
+    g (ofLex (α := s'.ι × t'.ι) (restrictProdVertexEmb s t f g f' g' hff' hgg' v)).2 =
+      (ofLex (α := s.ι × t.ι) v.val).2 :=
   hgg' _
 
 /-- Followed by `Prod.map f g`, the splitting of the vertices of the restriction of `s.prod t` to
