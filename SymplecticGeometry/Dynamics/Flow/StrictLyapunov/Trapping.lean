@@ -11,7 +11,6 @@ import Mathlib.Topology.Order.Monotone
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Breaking
 import SymplecticGeometry.Dynamics.Flow.Tube
-import TauCeti.Dynamics.Flow.Lyapunov
 
 /-!
 # Orbits that lose little height stay close to where they start
@@ -128,21 +127,15 @@ If `f q ≤ f u` and `φ (-t) u ∈ K` for every `t > 0`, then `u = q`: otherwis
 theorem eq_of_forall_apply_neg_mem_of_le {q u : M} {K : Set M} (hK : IsClosed K)
     (hKq : ∀ y ∈ K, (∀ t, φ t y = y) → y = q) (hu : ∀ t, 0 < t → φ (-t) u ∈ K)
     (hfu : f q ≤ f u) : u = q := by
-  have hanti := fun y ↦ antitone_apply_of_strictAnti (hstrict y)
-  by_cases hfix : ∀ t, φ t u = u
-  · exact hKq u (hfix (-1) ▸ hu 1 one_pos) hfix
-  push Not at hfix
   -- The backward orbit of `φ (-1) u` stays in `K`, so it converges to `q`.
   obtain ⟨p, rfl, hp⟩ := exists_mem_unstableSet_of_forall_mem_of_antitone hf
-    (hanti (φ (-1) u))
+    (antitone_apply_of_strictAnti (hstrict (φ (-1) u)))
     (fun y hy t ↦ apply_eq_self_of_forall_apply_eq_of_strictAnti (hstrict y) hy t) hK
     (finite_singleton q) hKq (w := φ (-1) u) fun t ht ↦ by
       rw [← map_add]
       simpa only [neg_neg] using hu (-(t + -1)) (by linarith)
-  have h₁ := hstrict u hfix (show (-1 : ℝ) < 0 by norm_num)
-  have h₂ := le_of_mem_unstableSet_of_antitone hp hf.continuousAt (hanti _)
-  simp only [map_zero_apply] at h₁
-  exact absurd (h₁.trans_le h₂) hfu.not_gt
+  exact eq_of_mem_unstableSet_of_le hstrict hf.continuousAt
+    ((apply_mem_unstableSet_iff _ _).1 hp) hfu
 
 /-- **Near an isolated rest point, an orbit staying at or above its level stays close.** Let `f` be
 continuous and strictly decreasing along the orbit of each point that `φ` moves, on a compact

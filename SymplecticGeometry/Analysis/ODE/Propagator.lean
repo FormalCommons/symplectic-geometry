@@ -33,6 +33,10 @@ coefficient `u ↦ g x (u + s)` is then a `Cⁿ` family in the parameter `(x, s)
 * `SymplecticGeometry.contDiffOn_parametric_propagator`,
   `SymplecticGeometry.contDiff_parametric_propagator`: `Cⁿ` dependence of the propagator on a
   parameter, in an open set or in the whole space, and on both times.
+* `SymplecticGeometry.contDiffAt_of_hasDerivAt_clm_apply`: a family of solutions of a `Cⁿ`
+  family of linear equations, over an open interval of times, is `Cⁿ` jointly in the time and the
+  parameter at `(s, t₁)` as soon as its values at one time of the interval are `Cⁿ` in the
+  parameter at `t₁`.
 
 ## References
 
@@ -93,6 +97,38 @@ theorem contDiff_parametric_propagator {n : ℕ∞} {g : X → ℝ → E →L[�
     ContDiff ℝ n (fun q : X × ℝ × ℝ ↦ TauCeti.propagator (g q.1) q.2.1 q.2.2) := by
   rw [← contDiffOn_univ, ← univ_prod_univ] at hg ⊢
   exact contDiffOn_parametric_propagator isOpen_univ hg
+
+/-- **Smoothness in a parameter spreads along the time.** Let `g : ℝ × X → E →L[ℝ] E` be `Cⁿ`,
+let `J ⊆ ℝ` be open and convex and `W ⊆ X` open, and let `y : ℝ × X → E` be such that, for every
+`t ∈ W`, the function `y (·, t)` has derivative `g (r, t) (y (r, t))` at every `r ∈ J`. If
+`t ↦ y (s', t)` is `Cⁿ` at `t₁ ∈ W` for some `s' ∈ J`, then `y` is `Cⁿ` at `(s, t₁)` for every
+`s ∈ J`. -/
+theorem contDiffAt_of_hasDerivAt_clm_apply {n : ℕ∞} {g : ℝ × X → E →L[ℝ] E}
+    (hg : ContDiff ℝ n g) {J : Set ℝ} (hJ : IsOpen J) (hJc : Convex ℝ J) {W : Set X}
+    (hW : IsOpen W) {y : ℝ × X → E}
+    (hy : ∀ r ∈ J, ∀ t ∈ W, HasDerivAt (fun q ↦ y (q, t)) (g (r, t) (y (r, t))) r)
+    {s' : ℝ} (hs' : s' ∈ J) {t₁ : X} (ht₁ : t₁ ∈ W)
+    (hy' : ContDiffAt ℝ n (fun t ↦ y (s', t)) t₁) {s : ℝ} (hs : s ∈ J) :
+    ContDiffAt ℝ n y (s, t₁) := by
+  -- On `J ×ˢ W`, the value at `(r, t)` is the propagator from `s'` to `r` applied to the value
+  -- at `(s', t)`.
+  have hprop : ∀ p ∈ J ×ˢ W,
+      y p = TauCeti.propagator (fun r ↦ g (r, p.2)) p.1 s' (y (s', p.2)) := by
+    rintro ⟨r, t⟩ ⟨hr, ht⟩
+    have hsub : uIcc s' r ⊆ J := hJc.ordConnected.uIcc_subset hs' hr
+    refine TauCeti.eq_propagator_apply_of_hasDerivAt (P := fun q ↦ g (q, t))
+      (x := fun q ↦ y (q, t))
+      (hg.continuous.comp (continuous_id.prodMk continuous_const)).integrableOn_Icc
+      left_mem_uIcc right_mem_uIcc fun q hq ↦ hy q (hsub ?_) t ht
+    rwa [Icc_min_max] at hq
+  have hF : ContDiffAt ℝ n
+      (fun p : ℝ × X ↦ TauCeti.propagator (fun r ↦ g (r, p.2)) p.1 s' (y (s', p.2))) (s, t₁) :=
+    ((contDiff_parametric_propagator (g := fun t r ↦ g (r, t))
+      (hg.comp (contDiff_snd.prodMk contDiff_fst))).comp
+        (contDiff_snd.prodMk (contDiff_fst.prodMk contDiff_const))).contDiffAt.clm_apply
+      (hy'.comp (f := Prod.snd) (s, t₁) contDiffAt_snd)
+  exact hF.congr_of_eventuallyEq
+    (Filter.eventually_of_mem ((hJ.prod hW).mem_nhds ⟨hs, ht₁⟩) hprop)
 
 end SymplecticGeometry
 

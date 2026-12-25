@@ -5,12 +5,15 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.FDeriv.Prod
 public import Mathlib.Analysis.Complex.Basic
 public import TauCeti.Analysis.Complex.ClosedAnnulus
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Complex.OperatorNorm
 import Mathlib.Analysis.Normed.Operator.Prod
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Prod.Basic
+import TauCeti.Analysis.Calculus.SecondDerivative
 import TauCeti.Analysis.Complex.EquivRealProd
 
 /-!
@@ -46,6 +49,13 @@ the real coordinates, is a proper map.
   `Complex.norm_fderiv_comp_im_prod_le_of_norm_fderiv_apply_le`: the chain rule for
   `z ↦ g (z.im, w z)`, a map on `ℝ × V` read on `ℂ` along its first coordinate, and two bounds
   on its derivative.
+* `Complex.fderiv_fderiv_comp_im_prod_apply`, `Complex.norm_fderiv_fderiv_comp_im_prod_le` and
+  `Complex.norm_fderiv_fderiv_comp_im_prod_le_of_norm_fderiv_fderiv_apply_le`: the second-order
+  chain rule for the same maps, from Tau Ceti's `TauCeti.fderiv_fderiv_comp_apply`, and two
+  bounds on their second derivative.
+* `DifferentiableOn.differentiableAt_apply_re_im` and `ContDiffOn.contDiffAt_apply_re_im`: a map
+  that is differentiable, or `Cⁿ`, on an open set `s` of `ℝ × ℝ` is so, read on `ℂ`, at each `z`
+  with `(z.re, z.im) ∈ s`.
 -/
 
 public section
@@ -184,7 +194,120 @@ theorem norm_fderiv_comp_im_prod_le_of_norm_fderiv_apply_le {g : ℝ × V → E}
     rw [Prod.norm_def, norm_zero, max_eq_right (norm_nonneg _), mul_assoc]
     exact mul_le_mul_of_nonneg_left (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _)
 
+/-- **The second-order chain rule for `z ↦ g (z.im, w z)`.** For `g` and `w` of class `C²`, the
+second derivative of `z ↦ g (z.im, w z)` at `z` in the directions `h` and `k` is
+`D²g (h.im, Dw h) (k.im, Dw k) + Dg (0, D²w (h, k))`. -/
+theorem fderiv_fderiv_comp_im_prod_apply {g : ℝ × V → E} {w : ℂ → V} {z : ℂ}
+    (hg : ContDiffAt ℝ 2 g (z.im, w z)) (hw : ContDiffAt ℝ 2 w z) (h k : ℂ) :
+    fderiv ℝ (fderiv ℝ fun y ↦ g (y.im, w y)) z h k =
+      fderiv ℝ (fderiv ℝ g) (z.im, w z) (h.im, fderiv ℝ w z h) (k.im, fderiv ℝ w z k) +
+        fderiv ℝ g (z.im, w z) (0, fderiv ℝ (fderiv ℝ w) z h k) := by
+  have him : ContDiffAt ℝ 2 (fun y : ℂ ↦ y.im) z := imCLM.contDiff.contDiffAt
+  have h1 : fderiv ℝ (fun y : ℂ ↦ (y.im, w y)) z = imCLM.prod (fderiv ℝ w z) :=
+    (imCLM.hasFDerivAt.prodMk (hw.differentiableAt (by norm_num)).hasFDerivAt).fderiv
+  have h2 := imCLM.fderiv_fderiv
+  rw [show ⇑imCLM = fun y : ℂ ↦ y.im from funext imCLM_apply] at h2
+  have := TauCeti.fderiv_fderiv_comp_apply (φ := fun y : ℂ ↦ (y.im, w y)) hg (him.prodMk hw) h k
+  rw [SymplecticGeometry.fderiv_fderiv_prodMk_apply him hw, h1, h2] at this
+  simpa [Function.comp_def] using this
+
+/-- The second derivative of `z ↦ g (z.im, w z)` is at most
+`B + ‖D²g‖ (2 ‖Dw‖ + ‖Dw‖²) + ‖Dg‖ ‖D²w‖`, where `B` bounds the second derivative
+`∂ₜ∂ₜ g = D²g (1, 0) (1, 0)` of `g` in its first variable at `(z.im, w z)`. This is sharper than
+`Complex.norm_fderiv_fderiv_comp_im_prod_le` where `∂ₜ∂ₜ g` is small, as near `ℝ × {0}` for a `g`
+that vanishes there. -/
+theorem norm_fderiv_fderiv_comp_im_prod_le_of_norm_fderiv_fderiv_apply_le {g : ℝ × V → E}
+    {w : ℂ → V} {z : ℂ} {B : ℝ} (hg : ContDiffAt ℝ 2 g (z.im, w z)) (hw : ContDiffAt ℝ 2 w z)
+    (hB : ‖fderiv ℝ (fderiv ℝ g) (z.im, w z) (1, 0) (1, 0)‖ ≤ B) :
+    ‖fderiv ℝ (fderiv ℝ fun y ↦ g (y.im, w y)) z‖ ≤
+      B + ‖fderiv ℝ (fderiv ℝ g) (z.im, w z)‖ * (2 * ‖fderiv ℝ w z‖ + ‖fderiv ℝ w z‖ ^ 2) +
+        ‖fderiv ℝ g (z.im, w z)‖ * ‖fderiv ℝ (fderiv ℝ w) z‖ := by
+  set Q := fderiv ℝ (fderiv ℝ g) (z.im, w z)
+  set L := fderiv ℝ w z
+  set e : ℝ × V := (1, 0)
+  have hB0 : 0 ≤ B := (norm_nonneg _).trans hB
+  refine ContinuousLinearMap.opNorm_le_bound₂ _ (by positivity) fun h k ↦ ?_
+  have hp (u : ℂ) : ‖((0 : ℝ), L u)‖ ≤ ‖L‖ * ‖u‖ := by
+    rw [Prod.norm_def, norm_zero, max_eq_right (norm_nonneg _)]
+    exact L.le_opNorm u
+  -- The part of the bound that comes from `D²g`: split `(u.im, L u)` as `u.im • e + (0, L u)`.
+  have hQ : ‖Q (h.im, L h) (k.im, L k)‖ ≤ (B + ‖Q‖ * (2 * ‖L‖ + ‖L‖ ^ 2)) * ‖h‖ * ‖k‖ := by
+    have hsplit (u : ℂ) : ((u.im, L u) : ℝ × V) = u.im • e + (0, L u) := by
+      ext <;> simp [e]
+    have he : ‖e‖ = 1 := by simp [e, Prod.norm_def]
+    have hh := abs_im_le_norm h
+    have hk := abs_im_le_norm k
+    have t1 := Q.le_opNorm₂ e (0, L k)
+    have t2 := Q.le_opNorm₂ (0, L h) e
+    have t3 := Q.le_opNorm₂ (0, L h) (0, L k)
+    rw [he] at t1 t2
+    have := hp h
+    have := hp k
+    rw [hsplit h, hsplit k]
+    simp only [map_add, map_smul, add_apply, smul_apply]
+    have a1 : ‖h.im • Q e e + Q (0, L h) e‖ ≤ ‖h‖ * B + ‖Q‖ * (‖L‖ * ‖h‖) := by
+      refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
+      · rw [norm_smul, Real.norm_eq_abs]; gcongr
+      · refine t2.trans ?_; rw [mul_one]; gcongr
+    have a2 : ‖h.im • Q e (0, L k)‖ ≤ ‖h‖ * (‖Q‖ * (‖L‖ * ‖k‖)) := by
+      rw [norm_smul, Real.norm_eq_abs]; gcongr; refine t1.trans ?_; rw [mul_one]; gcongr
+    have a3 : ‖Q (0, L h) (0, L k)‖ ≤ ‖Q‖ * (‖L‖ * ‖h‖) * (‖L‖ * ‖k‖) := t3.trans (by gcongr)
+    refine (norm_add_le _ _).trans ((add_le_add (norm_smul_le _ _)
+      ((norm_add_le _ _).trans (add_le_add a2 a3))).trans ?_)
+    rw [Real.norm_eq_abs]
+    have := mul_le_mul hk a1 (norm_nonneg _) (norm_nonneg _)
+    have : 0 ≤ ‖Q‖ := norm_nonneg Q
+    have : 0 ≤ ‖L‖ := norm_nonneg L
+    nlinarith [norm_nonneg h, norm_nonneg k, mul_nonneg (norm_nonneg h) (norm_nonneg k)]
+  have t4 := (fderiv ℝ g (z.im, w z)).le_opNorm ((0 : ℝ), fderiv ℝ (fderiv ℝ w) z h k)
+  have t5 := (fderiv ℝ (fderiv ℝ w) z).le_opNorm₂ h k
+  have t6 : ‖((0 : ℝ), fderiv ℝ (fderiv ℝ w) z h k)‖ = ‖fderiv ℝ (fderiv ℝ w) z h k‖ := by
+    simp [Prod.norm_def]
+  rw [t6] at t4
+  rw [fderiv_fderiv_comp_im_prod_apply hg hw]
+  refine (norm_add_le _ _).trans ?_
+  have := norm_nonneg (fderiv ℝ g (z.im, w z))
+  nlinarith [mul_le_mul_of_nonneg_left t5 this]
+
+/-- The second derivative of `z ↦ g (z.im, w z)` is at most
+`‖D²g‖ (1 + ‖Dw‖)² + ‖Dg‖ ‖D²w‖`. -/
+theorem norm_fderiv_fderiv_comp_im_prod_le {g : ℝ × V → E} {w : ℂ → V} {z : ℂ}
+    (hg : ContDiffAt ℝ 2 g (z.im, w z)) (hw : ContDiffAt ℝ 2 w z) :
+    ‖fderiv ℝ (fderiv ℝ fun y ↦ g (y.im, w y)) z‖ ≤
+      ‖fderiv ℝ (fderiv ℝ g) (z.im, w z)‖ * (1 + ‖fderiv ℝ w z‖) ^ 2 +
+        ‖fderiv ℝ g (z.im, w z)‖ * ‖fderiv ℝ (fderiv ℝ w) z‖ := by
+  have hB := (fderiv ℝ (fderiv ℝ g) (z.im, w z)).le_opNorm₂ ((1 : ℝ), (0 : V)) (1, 0)
+  have he : ‖((1 : ℝ), (0 : V))‖ = 1 := by simp [Prod.norm_def]
+  rw [he, mul_one, mul_one] at hB
+  refine (norm_fderiv_fderiv_comp_im_prod_le_of_norm_fderiv_fderiv_apply_le hg hw hB).trans_eq ?_
+  ring
+
 end CompImProd
+
+section ReIm
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {u : ℝ × ℝ → E}
+  {s : Set (ℝ × ℝ)} {z : ℂ}
+
+/-- A map that is differentiable on an open set `s` of `ℝ × ℝ`, read on `ℂ`, is differentiable
+at each `z` with `(z.re, z.im) ∈ s`. -/
+theorem _root_.DifferentiableOn.differentiableAt_apply_re_im
+    (hu : DifferentiableOn ℝ u s) (hs : IsOpen s) (hz : (z.re, z.im) ∈ s) :
+    DifferentiableAt ℝ (fun y : ℂ ↦ u (y.re, y.im)) z := by
+  have h : DifferentiableAt ℝ u (equivRealProdCLM z) := by
+    simpa using hu.differentiableAt (hs.mem_nhds hz)
+  simpa [Function.comp_def] using h.comp z equivRealProdCLM.differentiableAt
+
+/-- A map that is `Cⁿ` on an open set `s` of `ℝ × ℝ`, read on `ℂ`, is `Cⁿ` at each `z` with
+`(z.re, z.im) ∈ s`. -/
+theorem _root_.ContDiffOn.contDiffAt_apply_re_im {n : WithTop ℕ∞}
+    (hu : ContDiffOn ℝ n u s) (hs : IsOpen s) (hz : (z.re, z.im) ∈ s) :
+    ContDiffAt ℝ n (fun y : ℂ ↦ u (y.re, y.im)) z := by
+  have h : ContDiffAt ℝ n u (equivRealProdCLM z) := by
+    simpa using hu.contDiffAt (hs.mem_nhds hz)
+  simpa [Function.comp_def] using h.comp z equivRealProdCLM.contDiff.contDiffAt
+
+end ReIm
 
 end Complex
 
