@@ -32,7 +32,8 @@ In a T1 space, a rest point in `Wᵘ(a) ∩ Wˢ(b)` forces `a = b`
 its limits are the point itself (Tau Ceti's `Flow.eq_of_mem_unstableSet` and
 `Flow.eq_of_mem_stableSet`). For the same reason, the flow moves every point `x ≠ p` of the stable
 or unstable set of `p` (`Flow.exists_apply_ne_of_mem_stableSet_of_ne`,
-`Flow.exists_apply_ne_of_mem_unstableSet_of_ne`).
+`Flow.exists_apply_ne_of_mem_unstableSet_of_ne`), and every point of `Wᵘ(a) ∩ Wˢ(b)` with
+`a ≠ b` (`Flow.exists_apply_ne_of_mem_unstableSet_inter_stableSet_of_ne`).
 
 Each point of the stable set of `p` is the image, under the flow at minus some natural number
 `n`, of a point of the stable set in a given neighbourhood of `p`
@@ -77,6 +78,12 @@ fixed by every time map of a flow `φ` of `ℝ` lies in `Wᵘ(a) ∩ Wˢ(b)`, th
 theorem eq_of_mem_unstableSet_inter_stableSet_of_forall_eq [T1Space α] {φ : Flow ℝ α}
     {a b x : α} (hx : ∀ t, φ t x = x) (h : x ∈ unstableSet φ a ∩ stableSet φ b) : a = b :=
   (eq_of_mem_unstableSet hx h.1).symm.trans (eq_of_mem_stableSet hx h.2)
+
+/-- **The flow moves a point on an orbit between two different points.** In a T1 space, if `x`
+lies in `Wᵘ(a) ∩ Wˢ(b)` for a flow `φ` of `ℝ` and `a ≠ b`, then `φ t x ≠ x` for some time `t`. -/
+theorem exists_apply_ne_of_mem_unstableSet_inter_stableSet_of_ne [T1Space α] {φ : Flow ℝ α}
+    {a b x : α} (h : x ∈ unstableSet φ a ∩ stableSet φ b) (hab : a ≠ b) : ∃ t, φ t x ≠ x :=
+  not_forall.1 fun hx ↦ hab (eq_of_mem_unstableSet_inter_stableSet_of_forall_eq hx h)
 
 /-- **The flow moves a point of a stable set other than its limit.** In a T1 space, if `x ≠ p`
 lies in the stable set of `p` under a flow `φ` of `ℝ`, then `φ t x ≠ x` for some time `t`. -/

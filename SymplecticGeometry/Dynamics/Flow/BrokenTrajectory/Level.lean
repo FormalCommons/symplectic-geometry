@@ -637,9 +637,8 @@ theorem brokenTrajectoryLevelPoint_eq_of_forall_mem_orbit
   have hrecₙ : ∀ i t, f (φ t zₙ) = c i → w i = φ t zₙ := fun i t ↦
     hrec i _ (Or.inr (Or.inr (isInvariant_orbit _ _ t (mem_orbit_self _ _))))
   -- A point `x j` is moved, since its ends differ.
-  have hxmove : ∀ j, ∃ s, φ s (x j) ≠ x j := fun j ↦ by
-    by_contra! hfix
-    exact hqne j (eq_of_mem_unstableSet_inter_stableSet_of_forall_eq hfix (hx j))
+  have hxmove : ∀ j, ∃ s, φ s (x j) ≠ x j := fun j ↦
+    exists_apply_ne_of_mem_unstableSet_inter_stableSet_of_ne (hx j) (hqne j)
   -- The rest points `q l`.
   have hq : ∀ l, f (q l) ∈ Icc (f r) (f p) → L (f (q l)) = q l := by
     intro l hl
@@ -715,9 +714,8 @@ theorem brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet_of_mem
     φ.brokenTrajectoryLevelPoint f p r c w b ∈
       φ.unstableSet q₁ ∩ φ.stableSet q₂ ∩ f ⁻¹' {b} := by
   have hmove : ∃ s, φ s (φ.brokenTrajectoryLevelPoint f p r c w a) ≠
-      φ.brokenTrajectoryLevelPoint f p r c w a := by
-    by_contra! hfix
-    exact hq (eq_of_mem_unstableSet_inter_stableSet_of_forall_eq hfix hm)
+      φ.brokenTrajectoryLevelPoint f p r c w a :=
+    exists_apply_ne_of_mem_unstableSet_inter_stableSet_of_ne hm hq
   obtain ⟨t, rfl⟩ := exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
     (hf.comp (φ.continuous_eval_const _)) hf.continuousAt hf.continuousAt hm
     ⟨hb.1, hb.2⟩
@@ -812,9 +810,8 @@ theorem brokenTrajectoryLevelPoint_eq_of_eq {w' : ι → M}
     (hb : b ∈ Ioo (f q₂) (f q₁)) :
     φ.brokenTrajectoryLevelPoint f p r c w b = φ.brokenTrajectoryLevelPoint f p r c w' b := by
   have hmove : ∃ s, φ s (φ.brokenTrajectoryLevelPoint f p r c w a) ≠
-      φ.brokenTrajectoryLevelPoint f p r c w a := by
-    by_contra! hfix
-    exact hq (eq_of_mem_unstableSet_inter_stableSet_of_forall_eq hfix hm)
+      φ.brokenTrajectoryLevelPoint f p r c w a :=
+    exists_apply_ne_of_mem_unstableSet_inter_stableSet_of_ne hm hq
   obtain ⟨t, rfl⟩ := exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
     (hf.comp (φ.continuous_eval_const _)) hf.continuousAt hf.continuousAt hm
     ⟨hb.1, hb.2⟩
@@ -1046,9 +1043,8 @@ private theorem tendsto_of_isLevelPoint_of_flow (hdense : Ioo (f r) (f p) ⊆ cl
   refine tendsto_def.2 fun U hU ↦ ?_
   -- `φ` moves the point `φ t₀ (z j)`, which lies on an orbit joining two distinct rest points.
   have hmz := isInvariant_unstableSet_inter_stableSet φ _ _ t₀ (hz j)
-  have hmove : ∃ s, φ s (φ t₀ (z j)) ≠ φ t₀ (z j) := by
-    by_contra! hfix
-    exact hxne j (eq_of_mem_unstableSet_inter_stableSet_of_forall_eq hfix hmz)
+  have hmove : ∃ s, φ s (φ t₀ (z j)) ≠ φ t₀ (z j) :=
+    exists_apply_ne_of_mem_unstableSet_inter_stableSet_of_ne hmz (hxne j)
   -- Shrink `U` to a closed neighbourhood containing no rest point.
   obtain ⟨U₁, ⟨hU₁, hU₁c⟩, hU₁U⟩ := (closed_nhds_basis _).mem_iff.1
     (inter_mem hU ((isClosed_setOf_forall_apply_eq φ).compl_mem_nhds
