@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.LinearAlgebra.Symplectic.TameHermitian
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import TauCeti.Geometry.Manifold.DifferentialForm.Smooth
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 
@@ -32,9 +33,11 @@ operations, sums, and real functions of the products such as the norms.
 
 The regularity of the structures is asked for as that of the section `y ↦ J (p y)` at `b y` of
 the bundle of endomorphisms of `TM`. A family whose readings in the charts of `M`
-(`TauCeti.Floer.almostComplexInChartAt`) are `Cⁿ`, as in `Floer.JHSimplex`, gives such sections
-by `TauCeti.Floer.contMDiffAt_inCoordinates_of_contDiffWithinAt_almostComplexInChartAt`
-(`SymplecticGeometry/Geometry/Symplectic/Floer/Chart.lean`); for the structures of
+(`TauCeti.Floer.almostComplexInChartAt`) are `Cⁿ`, as in `Floer.JHSimplex`, has `Cⁿ` readings of
+`J` in the trivializations of that bundle, by
+`TauCeti.Floer.contMDiffAt_inCoordinates_of_contDiffWithinAt_almostComplexInChartAt`
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Chart.lean`), and these give such sections by
+Mathlib's `contMDiffAt_hom_bundle`; for the structures of
 `Floer.JHSimplex` along a smooth map this is `Floer.JHSimplex.contMDiff_toEndomorphism_J_comp`.
 
 ## Main definitions and results
@@ -55,9 +58,9 @@ by `TauCeti.Floer.contMDiffAt_inCoordinates_of_contDiffWithinAt_almostComplexInC
   multiple of a section for a family of structures.
 
 Both rest on `TauCeti.SmoothBundleForm.contMDiffWithinAt_eval₂`, with its scalar form
-`TauCeti.SmoothTwoForm.contMDiffWithinAt_eval₂`: evaluating a smooth two-form on two sections
-along a map is as regular as the sections, within a set at a point. Its statement and proof are
-adapted from Tau Ceti's `TauCeti.SmoothBundleForm.contMDiffAt_eval₂`, which is stated at a point.
+`TauCeti.SmoothTwoForm.contMDiffWithinAt_eval₂`, in
+`SymplecticGeometry/Geometry/Manifold/DifferentialForm/Smooth.lean`: evaluating a smooth
+two-form on two sections along a map is as regular as the sections, within a set at a point.
 
 ## References
 
@@ -76,48 +79,6 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M]
   {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
   {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N]
-
-namespace SmoothBundleForm
-
-variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-  {V : M → Type*} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)]
-  [∀ x, TopologicalSpace (V x)] [TopologicalSpace (TotalSpace F V)]
-  [FiberBundle F V] [VectorBundle ℝ F V]
-  [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
-
-/-- Evaluating a smooth bundle-valued two-form on two tangent fields along a map, both `C^n`
-within a set at a point, is `C^n` within that set at that point. -/
-theorem contMDiffWithinAt_eval₂ {n : WithTop ℕ∞} [ENat.LEInfty n]
-    (φ : SmoothBundleForm I F V 2) {b : N → M} {U W : ∀ y : N, TangentSpace I (b y)}
-    {s : Set N} {y₀ : N}
-    (hU : ContMDiffWithinAt I' I.tangent n (fun y ↦ TotalSpace.mk' E (b y) (U y)) s y₀)
-    (hW : ContMDiffWithinAt I' I.tangent n (fun y ↦ TotalSpace.mk' E (b y) (W y)) s y₀) :
-    ContMDiffWithinAt I' (I.prod 𝓘(ℝ, F)) n
-      (fun y ↦ TotalSpace.mk' F (b y) (φ.eval₂ (b y) (U y) (W y))) s y₀ := by
-  have hb : ContMDiffWithinAt I' I n b s y₀ :=
-    (contMDiff_proj (TangentSpace I)).contMDiffAt.comp_contMDiffWithinAt y₀ hU
-  have hφ := ((φ.toContMDiffSection.contMDiff.of_le ENat.LEInfty.out) (b y₀)).comp_contMDiffWithinAt
-    y₀ hb
-  have hφ' : ContMDiffWithinAt I' (I.prod 𝓘(ℝ, E [⋀^Fin 2]→L[ℝ] F)) n
-      (fun y ↦ TotalSpace.mk' (E [⋀^Fin 2]→L[ℝ] F)
-        (E := fun x ↦ TangentSpace I x [⋀^Fin 2]→L[ℝ] V x) (b y)
-        (φ.toContMDiffSection (b y))) s y₀ := by
-    simpa only [Function.comp_def] using hφ
-  have happly := ContMDiffWithinAt.continuousAlternatingMap_bundle_apply
-    (b := b) (v := fun i ↦ ![U, W] i) hφ'
-    (fun i ↦ by
-      fin_cases i
-      · exact hU
-      · exact hW)
-  convert happly using 1
-  funext y
-  congr 1
-  rw [eval₂_apply, SmoothBundleForm.toContMDiffSection_apply]
-  congr 1
-  funext i
-  fin_cases i <;> rfl
-
-end SmoothBundleForm
 
 namespace SmoothTwoForm
 
@@ -207,17 +168,6 @@ section Regularity
 
 variable {P : Type*} {J : P → SmoothAlmostComplexStructure I M} {q : N → P} {b : N → M}
   {s : Set N} {y₀ : N} {n : WithTop ℕ∞}
-
-/-- Evaluating a smooth two-form on two tangent fields along a map, both `C^n` within a set at a
-point, gives a real function that is `C^n` within that set at that point. -/
-theorem contMDiffWithinAt_eval₂ [ENat.LEInfty n] (σ : SmoothTwoForm I M)
-    {U W : ∀ y : N, TangentSpace I (b y)}
-    (hU : ContMDiffWithinAt I' I.tangent n (fun y ↦ TotalSpace.mk' E (b y) (U y)) s y₀)
-    (hW : ContMDiffWithinAt I' I.tangent n (fun y ↦ TotalSpace.mk' E (b y) (W y)) s y₀) :
-    ContMDiffWithinAt I' 𝓘(ℝ) n (fun y ↦ σ.eval₂ (b y) (U y) (W y)) s y₀ := by
-  have h := SmoothBundleForm.contMDiffWithinAt_eval₂ σ hU hW
-  rw [Bundle.contMDiffWithinAt_totalSpace_iff] at h
-  simpa using h.2
 
 /-- **Regularity of the Hermitian products of a family of tame structures.** Let `J p` be smooth
 almost complex structures, depending on a parameter `p`, each tamed by `ω`, and let `v`, `w` be
