@@ -524,12 +524,25 @@ lemma cechSingularBicomplexRowIso_hom_f_pi_π_f_apply (q p : ℕ) (a : Fin (p + 
 /-- The inverse of the component of `cechSingularBicomplexRowIso` in Čech degree `p` keeps the
 factor at each tuple `a`: followed by `(cechSingularBicomplexπ L U p a).f q`, it is the
 projection of the product to the factor at `a`. -/
+-- Stated in the type of the right side, which is that of the left side only up to unfolding
+-- `cechSingularBicomplex`, so that `simp` closes the goal it leaves after rewriting with it. The
+-- objects of the composite are pinned to those of the left side, so that the `_assoc` form is
+-- unchanged.
 @[reassoc (attr := simp)]
 lemma cechSingularBicomplexRowIso_inv_f_cechSingularBicomplexπ_f (q p : ℕ)
     (a : Fin (p + 1) → ι) :
-    (cechSingularBicomplexRowIso L U q).inv.f p ≫ (cechSingularBicomplexπ L U p a).f q =
-      (Pi.π (fun a : Fin (p + 1) → ι ↦
-        restrictCochainComplex L (openCoverTupleIntersection U a)) a).f q := by
+    Eq (α := (∏ᶜ fun a : Fin (p + 1) → ι ↦
+        restrictCochainComplex L (openCoverTupleIntersection U a)).X q ⟶
+          (restrictCochainComplex L (openCoverTupleIntersection U a)).X q)
+      (CategoryStruct.comp
+        (X := ((AlgebraicTopology.alternatingCofaceMapComplex _).obj
+          (cechSingularCosimplicial L U ⋙ HomologicalComplex.eval _ _ q)).X p)
+        (Y := (((HomologicalComplex.eval _ _ q).mapHomologicalComplex _).obj
+          (cechSingularBicomplex L U)).X p)
+        (Z := (restrictCochainComplex L (openCoverTupleIntersection U a)).X q)
+        ((cechSingularBicomplexRowIso L U q).inv.f p) ((cechSingularBicomplexπ L U p a).f q))
+      ((Pi.π (fun a : Fin (p + 1) → ι ↦
+        restrictCochainComplex L (openCoverTupleIntersection U a)) a).f q) := by
   rw [cechSingularBicomplexRowIso_inv_f]
   -- Here `cechSingularBicomplex` unfolds, so the `eqToHom` is the identity by definition.
   exact Category.id_comp _

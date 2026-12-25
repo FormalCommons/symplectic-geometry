@@ -35,6 +35,11 @@ What remains is moving the twists past the pullbacks along `j` and `q`, which is
 `TopCat.Sheaf.pullbackSheafComposeIso_sheafComposeIhomTensorIso_trans` from
 `SymplecticGeometry.Topology.Sheaves.Compose`.
 
+On stalks, the same law is
+`TauCeti.ImplicitAtlasWithBoundary.stalkFunctor_map_regZeroSetSliceOrientationIso_trans_hom`:
+the map of the isomorphism for `I ⊆ K` at a point `z` of `W_IK` is the map for `J ⊆ K` at `z`
+followed by the map for `I ⊆ J` at `q z`.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -142,6 +147,77 @@ theorem regZeroSetSliceOrientationIso_trans_hom_eq :
   -- the composite law gives the precomposition and the twist by the cross identification as two
   -- steps, `hΦ` as one twist by their composite
   rw [sheafCompose_comp, NatTrans.comp_app, Category.assoc]
+
+/-- **The composition law of the twisted orientation sheaves on `W_IK`, on stalks.** Let
+`I ⊆ J ⊆ K`, `z` a point of `W_IK`, `j z` the same point of `W_JK` and `q z` its image in `W_IJ`
+under the restriction of `ψ_JK`. Read through Tau Ceti's `TopCat.Sheaf.stalkPullbackIso` for the
+inclusions of the slices and for the footprint maps, the map of `regZeroSetSliceOrientationIso` for
+`I ⊆ K` on the stalks at `z` is the map for `J ⊆ K` on the stalks at `j z` followed by the map for
+`I ⊆ J` on the stalks at `q z`, between the identifications of the stalks of `𝓖_J` at the equal
+points `ψ_JK (j z)` and `q z` of `Z_J`, and of `𝓖_I` at the equal points `ψ_IJ (q z)` and
+`ψ_IK z` of `Z_I`. This is `regZeroSetSliceOrientationIso_trans_hom_eq` on stalks. -/
+@[reassoc, elementwise]
+theorem stalkFunctor_map_regZeroSetSliceOrientationIso_trans_hom {I J K : Finset A}
+    (hIJ : I ⊆ J) (hJK : J ⊆ K) (z : TopCat.of (𝒜.regZeroSetSlice (hIJ.trans hJK))) :
+    (Sheaf.stalkPullbackIso _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice (hIJ.trans hJK))))
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : K) → E α))))).obj
+          (𝒜.regZeroSetOrientationSheaf k K)) z).hom ≫
+      (Presheaf.stalkFunctor _ z).map (𝒜.regZeroSetSliceOrientationIso k (hIJ.trans hJK)).hom.hom ≫
+      (Sheaf.stalkPullbackIso _ (ofHom (𝒜.regZeroSetSliceFootprint (hIJ.trans hJK)))
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+          (𝒜.regZeroSetOrientationSheaf k I)) z).inv =
+    (Sheaf.stalkPullbackIso _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice hJK)))
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : K) → E α))))).obj
+          (𝒜.regZeroSetOrientationSheaf k K))
+        (ofHom (ContinuousMap.inclusion
+          (𝒜.regZeroSetSlice_subset_regZeroSetSlice hIJ hJK)) z)).hom ≫
+      (Presheaf.stalkFunctor _ _).map (𝒜.regZeroSetSliceOrientationIso k hJK).hom.hom ≫
+      (Sheaf.stalkPullbackIso _ (ofHom (𝒜.regZeroSetSliceFootprint hJK))
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
+          (𝒜.regZeroSetOrientationSheaf k J))
+        (ofHom (ContinuousMap.inclusion
+          (𝒜.regZeroSetSlice_subset_regZeroSetSlice hIJ hJK)) z)).inv ≫
+      eqToHom (congrArg (Presheaf.stalk (Sheaf.presheaf ((sheafCompose _ (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj (𝒜.regZeroSetOrientationSheaf k J))))
+        ((TopCat.comp_app _ _ z).symm.trans ((ConcreteCategory.congr_hom
+          (𝒜.ofHom_inclusion_comp_regZeroSetSliceFootprint hIJ hJK) z).trans
+          (TopCat.comp_app _ _ z)))) ≫
+      (Sheaf.stalkPullbackIso _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice hIJ)))
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
+          (𝒜.regZeroSetOrientationSheaf k J))
+        (ofHom (𝒜.regZeroSetSliceFootprintRestrict hIJ hJK) z)).hom ≫
+      (Presheaf.stalkFunctor _ _).map (𝒜.regZeroSetSliceOrientationIso k hIJ).hom.hom ≫
+      (Sheaf.stalkPullbackIso _ (ofHom (𝒜.regZeroSetSliceFootprint hIJ))
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+          (𝒜.regZeroSetOrientationSheaf k I))
+        (ofHom (𝒜.regZeroSetSliceFootprintRestrict hIJ hJK) z)).inv ≫
+      eqToHom (congrArg (Presheaf.stalk (Sheaf.presheaf ((sheafCompose _ (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj (𝒜.regZeroSetOrientationSheaf k I))))
+        ((TopCat.comp_app _ _ z).symm.trans (ConcreteCategory.congr_hom
+          (𝒜.ofHom_regZeroSetSliceFootprintRestrict_comp hIJ hJK) z))) := by
+  rw [𝒜.regZeroSetSliceOrientationIso_trans_hom_eq hIJ hJK k]
+  simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Category.assoc]
+  -- the pullback of `𝓖_K` along the inclusion of `W_IK` and along `j` followed by the inclusion
+  -- of `W_JK` agree only up to unfolding, which `rw` does not see
+  open Sheaf in
+  erw [stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq_assoc]
+  rw [← Sheaf.stalkPullbackIso_hom_naturality_assoc]
+  have L :=
+    Sheaf.stalkFunctor_map_pullbackCompIsoOfEq_hom_app_comp_inv_app_comp_stalkPullbackIso_inv
+    (ofHom (ContinuousMap.inclusion (𝒜.regZeroSetSlice_subset_regZeroSetSlice hIJ hJK)))
+    (ofHom (𝒜.regZeroSetSliceFootprint hJK)) (ofHom (𝒜.regZeroSetSliceFootprintRestrict hIJ hJK))
+    (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice hIJ))) rfl
+    (𝒜.ofHom_inclusion_comp_regZeroSetSliceFootprint hIJ hJK).symm
+    ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
+      (𝒜.regZeroSetOrientationSheaf k J)) z
+  rw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp] at L
+  simp only [← Category.assoc] at L
+  rw [Iso.comp_inv_eq] at L
+  simp only [Category.assoc] at L
+  rw [Sheaf.stalkFunctor_map_pullbackCompIsoOfEq_hom_app_comp_stalkPullbackIso_inv_of_comp_eq,
+    Sheaf.stalkPullbackIso_inv_naturality_assoc, reassoc_of% L]
+  simp only [Iso.hom_inv_id_assoc]
+  exact (congrArg (· ≫ _) (eqToHom_refl _ rfl)).trans (Category.id_comp _)
 
 end TauCeti.ImplicitAtlasWithBoundary
 

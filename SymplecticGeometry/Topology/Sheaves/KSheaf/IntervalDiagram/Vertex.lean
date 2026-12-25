@@ -112,7 +112,7 @@ variable {D} (K : (Compacts X)ᵒᵖ) {T : CochainComplex C ℤ} (f : ∀ x, (D.
 -- `TauCeti.IntervalDiagram.extendMap_totalDesc_comp_inv_πStupidTrunc_naturality`.
 /-- The cocone over the diagram `I ↦ D[I](K)` given by a family of maps `f x : D[x](K) ⟶ T`
 compatible with the arrows of `D`: its point is `T` and its legs are the maps `f x`. -/
-@[expose, reducible, simps]
+@[expose, reducible]
 def intervalDiagramCocone : Cocone (D ⋙ (evaluation _ _).obj K) where
   pt := T
   ι.app := f
@@ -147,10 +147,14 @@ theorem intervalDiagramRestrictionCocone_pt :
 
 /-- The leg at an interval `x` of the cocone given by a compatible family of maps is the member
 `f x` of the family in chain degrees. -/
+-- Stated in the type of the right side, which is that of the left side only up to unfolding:
+-- `simp` closes the goal `a = a` that a rewrite leaves only when the equation has the type of `a`.
 @[simp]
 theorem intervalDiagramRestrictionCocone_ι_app (x : (NonemptyInterval S)ᵒᵖ) :
-    (intervalDiagramRestrictionCocone N K f hf).ι.app x =
-      HomologicalComplex.restrictionMap (f x) (embeddingUpIntLE N) :=
+    Eq (α := ((D.obj x).obj K).restriction (embeddingUpIntLE N) ⟶
+        T.restriction (embeddingUpIntLE N))
+      ((intervalDiagramRestrictionCocone N K f hf).ι.app x)
+      (HomologicalComplex.restrictionMap (f x) (embeddingUpIntLE N)) :=
   (rfl)
 
 end Cocone
