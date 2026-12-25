@@ -96,9 +96,12 @@ sheaves of abelian groups, and the proof follows it.
   local step.
 * `TopCat.Sheaf.stalkPullbackIso_inv_naturality`: the inverse of the isomorphism is natural in
   `F`, and `TopCat.Sheaf.stalkPullbackIso_hom_naturality`: the same for the isomorphism.
-* `TopCat.Sheaf.stalkFunctor_map_homEquiv_symm_eq_stalkPushforward`: for any `f`, the stalk map at
-  `x` of the transpose `f^* F ⟶ G` of `g : F ⟶ f_* G` is that of `g` at `f x`, followed by
-  `TopCat.Presheaf.stalkPushforward`.
+* `TopCat.Sheaf.germ_stalkPullbackIso_hom_stalkFunctor_map_homEquiv_symm` and its form on
+  elements `TopCat.Sheaf.germ_stalkPullbackIso_hom_stalkFunctor_map_homEquiv_symm_apply`: for any
+  `f`, through `stalkPullbackIso`, the transpose `f^* F ⟶ G` of `g : F ⟶ f_* G` sends the germ at
+  `f x` of a section `s` of `F` to the germ at `x` of `g s`; and
+  `TopCat.Sheaf.stalkFunctor_map_homEquiv_symm_eq_stalkPushforward`: its stalk map at `x` is that
+  of `g` at `f x`, followed by `TopCat.Presheaf.stalkPushforward`.
 * `TopCat.Sheaf.stalkFunctor_map_homEquiv_symm`: for an inducing `f`, the stalk maps of the
   transpose `f^* F ⟶ G` of `g : F ⟶ f_* G` are those of `g`, and
   `TopCat.Sheaf.isIso_homEquiv_symm_of_isIso_stalkFunctor_map`: the transpose is an isomorphism
@@ -631,6 +634,39 @@ theorem stalkPullbackIso_inv_naturality (f : X ⟶ Y) {F G : Y.Sheaf A} (α : F 
   rw [← cancel_epi (stalkPullbackIso _ f F x).hom, Iso.hom_inv_id_assoc,
     ← stalkPullbackIso_hom_naturality_assoc, Iso.hom_inv_id, Category.comp_id]
 
+/-- For a continuous map `f : X ⟶ Y`, through `stalkPullbackIso`, the morphism `f^* F ⟶ G` that
+the adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction` attaches to `g : F ⟶ f_* G` sends
+the germ at `f x` of a section `s` of `F` over `U` to the germ at `x` of the section `g s` of `G`
+over `f⁻¹ U`. -/
+@[reassoc]
+theorem germ_stalkPullbackIso_hom_stalkFunctor_map_homEquiv_symm (f : X ⟶ Y) {F : Y.Sheaf A}
+    {G : X.Sheaf A} (g : F ⟶ (pushforward A f).obj G) (x : X) (U : Opens Y) (hx : f x ∈ U) :
+    F.presheaf.germ U (f x) hx ≫ (stalkPullbackIso _ f F x).hom ≫
+        (Presheaf.stalkFunctor A x).map
+          (((pullbackPushforwardAdjunction A f).homEquiv F G).symm g).hom =
+      g.hom.app (op U) ≫ G.presheaf.germ ((Opens.map f).obj U) x (Opens.mem_map.2 hx) := by
+  rw [germ_stalkPullbackIso_hom_assoc, Presheaf.stalkFunctor_map_germ,
+    pullbackPushforwardUnit_app_comp_homEquiv_symm_app_assoc]
+  -- `rfl`: the lemmas above leave the germ map of `G.obj`, which is that of its underlying
+  -- presheaf `TopCat.Sheaf.presheaf`, an abbreviation
+  rfl
+
+/-- `germ_stalkPullbackIso_hom_stalkFunctor_map_homEquiv_symm` on elements: the stalk map at `x`
+of the morphism `f^* F ⟶ G` that the adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction`
+attaches to `g : F ⟶ f_* G` sends the image under `stalkPullbackIso` of the germ at `f x` of a
+section `s` of `F` over `U` to the germ at `x` of the section `g s` of `G` over `f⁻¹ U`. -/
+theorem germ_stalkPullbackIso_hom_stalkFunctor_map_homEquiv_symm_apply (f : X ⟶ Y)
+    {F : Y.Sheaf A} {G : X.Sheaf A} (g : F ⟶ (pushforward A f).obj G) (x : X) (U : Opens Y)
+    (hx : f x ∈ U) (s : ToType (F.presheaf.obj (op U))) :
+    (Presheaf.stalkFunctor A x).map
+        (((pullbackPushforwardAdjunction A f).homEquiv F G).symm g).hom
+        ((stalkPullbackIso _ f F x).hom (F.presheaf.germ U (f x) hx s)) =
+      G.presheaf.germ ((Opens.map f).obj U) x (Opens.mem_map.2 hx) (g.hom.app (op U) s) := by
+  have h := ConcreteCategory.congr_hom
+    (germ_stalkPullbackIso_hom_stalkFunctor_map_homEquiv_symm f g x U hx) s
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at h
+  exact h.trans (ConcreteCategory.comp_apply _ _ s)
+
 /-- For a continuous map `f : X ⟶ Y`, the morphism `f^* F ⟶ G` that the adjunction
 `TopCat.Sheaf.pullbackPushforwardAdjunction` attaches to a morphism `g : F ⟶ f_* G` acts on the
 stalks at `x` as the inverse of `stalkPullbackIso`, then the map of `g` on the stalks at `f x`,
@@ -645,8 +681,7 @@ theorem stalkFunctor_map_homEquiv_symm_eq_stalkPushforward (f : X ⟶ Y) {F : Y.
         G.presheaf.stalkPushforward A f x := by
   rw [← cancel_epi (stalkPullbackIso _ f F x).hom, Iso.hom_inv_id_assoc]
   refine Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
-  rw [germ_stalkPullbackIso_hom_assoc, Presheaf.stalkFunctor_map_germ,
-    pullbackPushforwardUnit_app_comp_homEquiv_symm_app_assoc]
+  rw [germ_stalkPullbackIso_hom_stalkFunctor_map_homEquiv_symm]
   refine Eq.trans ?_ (Presheaf.stalkFunctor_map_germ_assoc _ _ _ _ _).symm
   exact whisker_eq _ (Presheaf.stalkPushforward_germ A f G.presheaf U x hx).symm
 
