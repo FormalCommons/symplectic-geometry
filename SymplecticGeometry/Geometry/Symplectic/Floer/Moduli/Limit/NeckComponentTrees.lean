@@ -285,8 +285,7 @@ theorem two_le_natCard_spliceNeckTrees_of_forall_eq
   induction y using splice_induction with
   | inl i =>
     rw [spliceSphere_spliceInl] at hcst
-    exact (hT i hcst).trans (natCard_parent_eq_some_le_natCard_splice_inl
-      (fun h ↦ hroot ⟨none, h⟩) i)
+    exact (hT i hcst).trans (natCard_parent_eq_some_le_natCard_splice_inl i)
   | inr r =>
     refine (hR r.val fun ⟨a, ha⟩ ↦ ?_).trans (natCard_parent_eq_some_le_natCard_splice_inr r)
     cases a with
