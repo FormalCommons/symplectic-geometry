@@ -588,7 +588,7 @@ theorem coe_invariantPushforwardObjEquiv_footprintPullbackIsoOfChartIso_hom_app_
   revert e
   generalize 𝒜.chartOrientationSheaf k I = L
   rintro rfl
-  -- the statement uses of `q` only that it is `p ≫ ι` and `Γ_I`-invariant, so generalize it
+  -- the statement uses `q` only through `q = p ≫ ι` and its `Γ_I`-invariance, so generalize it
   revert φ hφ
   generalize 𝒜.regZeroSetToBase_restrictAction I = hr
   generalize 𝒜.map_regZeroSetToBase_obj I U = hU
