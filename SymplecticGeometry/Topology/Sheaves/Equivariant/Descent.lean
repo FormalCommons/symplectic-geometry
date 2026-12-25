@@ -30,7 +30,7 @@ pushforward of its pullback. The action need not be free. Injectivity on section
 `t` over `p⁻¹ V` agrees near a point `y` with the pullback of a section `s` of `F'` whose germ
 at `p y` corresponds to that of `t` at `y`; the difference of `t` and the pullback of `s` is
 invariant, so it vanishes on all translates of that neighbourhood of `y`
-(`EquivariantStructure.map_eq_zero_of_mem_invariantSubmodule`), which cover the preimage of its
+(`EquivariantStructure.eq_zero_of_mem_invariantSubmodule`), which cover the preimage of its
 image, an open neighbourhood of `p y` since `p` is open.
 
 ## Main definitions and results
@@ -184,19 +184,10 @@ theorem exists_pullbackPushforwardUnit_app_eq (hopen : IsOpenMap p)
       rfl
     rw [map_sub, sub_eq_zero, h1, h2]
     exact hN
-  refine Presheaf.section_ext _ _ _ 0 fun z hz ↦ ?_
-  obtain ⟨n, hn, hnz⟩ := hz
+  refine (pullbackTrivial F' p hp).eq_zero_of_mem_invariantSubmodule p hp hd hNW h0 ?_
+  rintro z ⟨n, hn, hnz⟩
   obtain ⟨g, rfl⟩ := horb n z hnz
-  let M : Opens Y := (Opens.map (actionHom ρ g⁻¹)).obj N
-  have hzM : ρ g n ∈ M := by
-    rw [← SetLike.mem_coe, Opens.map_coe]
-    simpa [← Homeomorph.mul_apply] using hn
-  have hM : M ≤ (Opens.map p).obj W := fun w hw ↦ ⟨_, hw, hp _ _⟩
-  have hMN : (Opens.map (actionHom ρ g)).obj M ≤ N := by
-    simpa only [inv_inv] using (map_actionHom_inv_map_actionHom_obj ρ g⁻¹ N).le
-  rw [map_zero, ← Presheaf.germ_res_apply _ (homOfLE hM) _ hzM,
-    (pullbackTrivial F' p hp).map_eq_zero_of_mem_invariantSubmodule p hp hd hNW h0 hM g hMN,
-    map_zero]
+  exact ⟨n, hn, g, rfl⟩
 
 /-- For a surjective open map `p` whose fibres are the `K`-orbits,
 `toInvariantPushforwardPullback` is bijective on sections. -/

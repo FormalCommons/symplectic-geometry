@@ -14,7 +14,8 @@ import TauCeti.Topology.Homeomorph.SetCongr
 /-!
 # Maps of topological pairs
 
-Supplements to Tau Ceti's `TauCeti/Topology/Category/TopPair.lean`: homotopies of maps of
+Supplements to Tau Ceti's `TauCeti/Topology/Category/TopPair.lean`: the cancellation of the maps
+of ambient spaces of an isomorphism of pairs against those of its inverse, homotopies of maps of
 pairs, where maps of pairs send subspaces, where isomorphisms of pairs of the form `(X, A)`
 send points, how the associator of `TopCat` matches the subspaces of iterated products of
 pairs, how the product of the complements of two points, as pairs, is the complement of a
@@ -133,6 +134,36 @@ open CategoryTheory
 universe w
 
 namespace TopPair
+
+/-- For an isomorphism of pairs `e : P ≅ Q`, the map of ambient spaces of `e.hom` followed by
+that of `e.inv` is the identity of `P.fst`. -/
+@[reassoc (attr := simp), elementwise (attr := simp)]
+lemma Hom.fst_hom_inv_id {P Q : TopPair.{w}} (e : P ≅ Q) :
+    Hom.fst e.hom ≫ Hom.fst e.inv = 𝟙 P.fst := by
+  rw [← Hom.fst_comp, e.hom_inv_id, Hom.fst_id]
+
+/-- For an isomorphism of pairs `e : P ≅ Q`, the map of ambient spaces of `e.inv` followed by
+that of `e.hom` is the identity of `Q.fst`. -/
+@[reassoc (attr := simp), elementwise (attr := simp)]
+lemma Hom.fst_inv_hom_id {P Q : TopPair.{w}} (e : P ≅ Q) :
+    Hom.fst e.inv ≫ Hom.fst e.hom = 𝟙 Q.fst := by
+  rw [← Hom.fst_comp, e.inv_hom_id, Hom.fst_id]
+
+/-- For a natural isomorphism `α : F ≅ G` of functors into pairs, the map of ambient spaces of
+the component `α.hom.app X` followed by that of `α.inv.app X` is the identity of `(F.obj X).fst`.
+-/
+@[reassoc (attr := simp), elementwise (attr := simp)]
+lemma Hom.fst_hom_inv_id_app {C : Type*} [Category C] {F G : C ⥤ TopPair.{w}} (α : F ≅ G)
+    (X : C) : Hom.fst (α.hom.app X) ≫ Hom.fst (α.inv.app X) = 𝟙 (F.obj X).fst := by
+  rw [← Hom.fst_comp, Iso.hom_inv_id_app, Hom.fst_id]
+
+/-- For a natural isomorphism `α : F ≅ G` of functors into pairs, the map of ambient spaces of
+the component `α.inv.app X` followed by that of `α.hom.app X` is the identity of `(G.obj X).fst`.
+-/
+@[reassoc (attr := simp), elementwise (attr := simp)]
+lemma Hom.fst_inv_hom_id_app {C : Type*} [Category C] {F G : C ⥤ TopPair.{w}} (α : F ≅ G)
+    (X : C) : Hom.fst (α.inv.app X) ≫ Hom.fst (α.hom.app X) = 𝟙 (G.obj X).fst := by
+  rw [← Hom.fst_comp, Iso.inv_hom_id_app, Hom.fst_id]
 
 namespace Homotopic
 
@@ -672,9 +703,7 @@ theorem iso_ofSubset_hom_fst_mapsTo_compl {X Y : TopCat.{w}} {A : Set X} {B : Se
   intro x hx hy
   have hmaps := mapsTo_range_map_of_hom (P := ofSubset B) e.inv
   rw [range_ofSubset_map] at hmaps
-  have hinv : Hom.fst e.inv (Hom.fst e.hom x) = x :=
-    ConcreteCategory.congr_hom (congrArg (fun f => Hom.fst f) e.hom_inv_id) x
-  exact hx (hinv ▸ hmaps hy)
+  exact hx (Hom.fst_hom_inv_id_apply e x ▸ hmaps hy)
 
 /-- An isomorphism of pairs `(M, M ∖ {x}) ≅ (N, N ∖ {y})` sends `x` to `y`. -/
 theorem iso_ofSubset_compl_singleton_hom_fst_apply {M N : Type w}
@@ -995,8 +1024,8 @@ theorem ofSubsetMap_inv_tensorHom_comp_inv_comp_eq {X X₁ Y : TopCat.{w}} {A₁
   refine hom_ext_of_fst _ ?_
   subst hφ
   rw [Hom.fst_comp, Hom.fst_comp, ofSubsetMap_fst, ofSubsetMap_fst, ofSubsetMap_fst,
-    ← Category.assoc, tensorHom_comp_tensorHom, ← Hom.fst_comp, Iso.inv_hom_id, Hom.fst_id,
-    Hom.fst_id, Category.comp_id, id_tensorHom_id]
+    ← Category.assoc, tensorHom_comp_tensorHom, Hom.fst_inv_hom_id, Hom.fst_id, Category.comp_id,
+    id_tensorHom_id]
   exact Category.id_comp _
 
 /-- The pair `(X × Y, (X ∖ {x}) × Y ∪ X × (Y ∖ {y}))`, the product of the pairs `(X, X ∖ {x})`
