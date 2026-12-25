@@ -883,6 +883,119 @@ theorem chartOrientationSheafRestrictIso_hom_hom_app {I J : Finset A} (h : I ⊆
         eqToHom (U.sheafRestrict_obj_obj_obj' _ D).symm :=
   (rfl)
 
+theorem ofHom_regZeroSetSliceFootprint_apply_mem_map_map {I J : Finset A} (h : I ⊆ J)
+    {W : Opens (TopCat.of X)} {z : TopCat.of (𝒜.regZeroSetSlice h)}
+    (hz : ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) z ∈
+      (Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj
+        ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint J)))).obj W)) :
+    ofHom (𝒜.regZeroSetSliceFootprint h) z ∈ (Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
+      ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj W) := by
+  -- membership in a preimage is membership of the image, by definition
+  change (𝒜.regZeroSetFootprint I (𝒜.regZeroSetSliceFootprint h z) : X) ∈ W
+  rw [𝒜.coe_regZeroSetFootprint_regZeroSetSliceFootprint h z]
+  exact hz
+
+theorem stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientationSheafRestrictIso
+    {I J : Finset A} (h : I ⊆ J) (U : Opens (TopCat.of X)) (hUI : (U : Set X) ⊆ 𝒜.footprint I)
+    (hUJ : (U : Set X) ⊆ 𝒜.footprint J) (D : Opens U)
+    (s : (U.sheafRestrict.obj ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal
+        (𝒜.footprint I)))).obj (𝒜.chartOrientationSheaf k I))).obj.obj (op D))
+    (z : TopCat.of (𝒜.regZeroSetSlice h))
+    (hz : ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) z ∈
+      (Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj
+        ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint J)))).obj
+          (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D))) :
+    (Presheaf.stalkFunctor _ z).map (𝒜.regZeroSetSliceOrientationIso k h).hom.hom
+      ((Sheaf.stalkPullbackIso _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))
+        ((sheafCompose _ (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
+          (𝒜.regZeroSetOrientationSheaf k J)) z).hom
+        (Presheaf.germ (Sheaf.presheaf ((sheafCompose _ (ihom (ModuleCat.of k
+            (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
+            (𝒜.regZeroSetOrientationSheaf k J)))
+          _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) z) hz
+          ((𝒜.regZeroSetOrientationEquivariantStructure k J).invariantPushforwardObjEquiv
+            (ofHom (𝒜.regZeroSetFootprint J)) (𝒜.regZeroSetFootprint_restrictAction J) _
+            ((eqToHom (𝒜.chartOrientationSheaf_def k J)).hom.app _ (eqToHom (Sheaf.pushforward_obj_obj_obj (ofHom (ContinuousMap.subtypeVal (𝒜.footprint J)))
+              (𝒜.chartOrientationSheaf k J) (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D))
+              (eqToHom (U.sheafRestrict_obj_obj_obj' ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal
+                (𝒜.footprint J)))).obj (𝒜.chartOrientationSheaf k J)) D)
+                ((𝒜.chartOrientationSheafRestrictIso k h U hUI hUJ).hom.hom.app (op D) s))))).val)) =
+      (Sheaf.stalkPullbackIso _ (ofHom (𝒜.regZeroSetSliceFootprint h))
+        ((sheafCompose _ (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+          (𝒜.regZeroSetOrientationSheaf k I)) z).hom
+        (Presheaf.germ (Sheaf.presheaf ((sheafCompose _ (ihom (ModuleCat.of k
+            (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+            (𝒜.regZeroSetOrientationSheaf k I)))
+          _ (ofHom (𝒜.regZeroSetSliceFootprint h) z)
+          (𝒜.ofHom_regZeroSetSliceFootprint_apply_mem_map_map h hz)
+          ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
+            (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) _
+            ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app _ (eqToHom (Sheaf.pushforward_obj_obj_obj (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))
+              (𝒜.chartOrientationSheaf k I) (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D))
+              (eqToHom (U.sheafRestrict_obj_obj_obj' ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal
+                (𝒜.footprint I)))).obj (𝒜.chartOrientationSheaf k I)) D) s)))).val) := by
+  have hz₀ : ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) z ∈
+      (Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj
+        ((𝒜.footprintInter J I).isOpenEmbedding_ofHomVal.isOpenMap.functor.obj
+          ((Opens.map (𝒜.footprintInterIso I J).hom).obj
+            ((Opens.map (𝒜.footprintInter I J).ofHomVal).obj
+              ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
+                (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D))))) := by
+    rw [𝒜.functor_obj_map_obj_footprintInterIso hUI D]
+    exact hz
+  have key := 𝒜.stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientationSheafIso k h
+    _ ((eqToHom (U.sheafRestrict_obj_obj_obj' ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal
+        (𝒜.footprint I)))).obj (𝒜.chartOrientationSheaf k I)) D) ≫
+      eqToHom (Sheaf.pushforward_obj_obj_obj (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))
+        (𝒜.chartOrientationSheaf k I) (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D)) ≫
+      (𝒜.chartOrientationSheaf k I).obj.map
+        (eqToHom (𝒜.functor_obj_map_obj_footprintInter hUJ D)).op ≫
+      eqToHom ((𝒜.footprintInter I J).sheafRestrict_obj_obj_obj' (𝒜.chartOrientationSheaf k I)
+        ((Opens.map (𝒜.footprintInter I J).ofHomVal).obj
+          ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
+            (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D)))).symm) s) z hz₀
+  rw [← Presheaf.germ_res_apply' _ ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).op.map
+      (eqToHom (𝒜.functor_obj_map_obj_footprintInterIso hUI D).symm).op) _ hz,
+    ← EquivariantStructure.coe_invariantPushforwardObjEquiv_map_apply] at key
+  rw [← Presheaf.germ_res_apply' _ ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).op.map
+      (eqToHom (𝒜.functor_obj_map_obj_footprintInter hUJ D)).op) _
+      (𝒜.ofHom_regZeroSetSliceFootprint_apply_mem h hz₀),
+    ← EquivariantStructure.coe_invariantPushforwardObjEquiv_map_apply]
+  -- the eqToHom's below are identities of section objects that agree only after unfolding
+  have hc : ∀ {M N : ModuleCat.{w} k} (e : M = N) (x : M), HEq (eqToHom e x) x := by
+    intro M N e x
+    subst e
+    rfl
+  have hmap : ∀ {Y : TopCat.{w}} {F G : Y.Sheaf (ModuleCat.{w} k)} (e : F = G)
+      {V W : (Opens Y)ᵒᵖ} (g : V ⟶ W) (a : F.obj.obj V) (b : G.obj.obj V), HEq a b →
+      HEq (F.obj.map g a) (G.obj.map g b) := by
+    intro Y F G e V W g a b hab
+    subst e
+    rw [eq_of_heq hab]
+  have hs : ∀ {Y : TopCat.{w}} {F G : Y.Sheaf (ModuleCat.{w} k)} (e : F = G) (V : (Opens Y)ᵒᵖ)
+      (x : F.obj.obj V), HEq ((eqToHom e).hom.app V x) x := by
+    intro Y F G e V x
+    subst e
+    rfl
+  convert key using 5
+  · rw [chartOrientationSheafRestrictIso_hom_hom_app]
+    simp only [ConcreteCategory.comp_apply, Sheaf.eqToHom_hom_app, eqToHom_map,
+      Sheaf.pushforwardObjObjIso_hom_def]
+    congr 1
+    apply eq_of_heq
+    refine (hc _ _).trans ((hc _ _).trans ((hc _ _).trans ((hc _ _).trans ((hc _ _).trans ?_))))
+    refine hmap (𝒜.chartOrientationSheaf_def k J) _ _ _ ?_
+    refine (hc _ _).trans ((hc _ _).trans ?_)
+    refine HEq.symm ((hc _ _).trans ((hs _ _ _).trans ?_))
+    exact heq_of_eq (ConcreteCategory.id_apply _)
+  · simp only [ConcreteCategory.comp_apply, eqToHom_map]
+    apply eq_of_heq
+    refine HEq.trans ?_ (((hc _ _).trans ((hs _ _ _).trans (hc _ _))).symm)
+    refine hmap (𝒜.chartOrientationSheaf_def k I).symm _ _ _ ?_
+    exact (hs _ _ _).trans ((hc _ _).trans ((hc _ _).trans ((hc _ _).trans (hc _ _)).symm))
+
 end TauCeti.ImplicitAtlasWithBoundary
 
 end
