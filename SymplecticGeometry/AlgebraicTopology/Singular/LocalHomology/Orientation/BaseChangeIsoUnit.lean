@@ -46,9 +46,9 @@ variable (V : Type w) [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensio
   (k : Type w) [CommRing k]
 
 /-- **The orientation line is the monoidal unit.** Over a commutative ring `k`, the scalar
-extension `k ⊗ o_V` of the orientation module of a finite-dimensional real normed space `V` is
-isomorphic to the unit `k` of `ModuleCat k`, by the coordinate in the basis
-`1 ⊗ g`, for the generator `g` selected by the identity chart (`TauCeti.orientationModuleBasis`).
+extension `k ⊗ o_V` of the orientation module of `V`, with `V` real, normed and of finite
+dimension, is isomorphic to the unit `k` of `ModuleCat k`, by the coordinate in the basis `1 ⊗ g`,
+for the generator `g` selected by the identity chart (`TauCeti.orientationModuleBasis`).
 -/
 def baseChangeOrientationModuleIsoUnit :
     ModuleCat.of k (k ⊗[ℤ] orientationModule V) ≅ 𝟙_ (ModuleCat.{w} k) :=
