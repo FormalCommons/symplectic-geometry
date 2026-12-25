@@ -180,9 +180,7 @@ theorem exists_pos_forall_exists_strictMono_level_of_parent_eq_some {e : M → F
   have hw (m : ℕ) := ((x (φ m)).contMDiff_sphereMap (a (φ m)).property).comp (g (φ m)).contMDiff
   have hhol (m : ℕ) :=
     ((x (φ m)).isPseudoholomorphic_sphereMap (a (φ m)).property).comp (hg (φ m))
-  have hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄,
-      IsConvergentRoot z s ε w → IsConvergentRoot z (s ∘ φ) (ε ∘ φ) w :=
-    fun _ _ _ h ↦ h.comp_tendsto hφ.tendsto_atTop
+  have hP := IsConvergentRoot.comp_strictMono (c₀ := z) hφ
   have hTb' := (T.isBalanced_compStrictMono_iff hφ hP).2 hTb
   refine ⟨φ, hφ, fun k ↦ (h k).imp id (Or.imp (fun hr ↦ ⟨hr, ?_⟩)
     fun ⟨i, j, hij, hwj, hi, hj⟩ ↦ ⟨i, j, hij, hwj, hi, hj, ?_⟩)⟩

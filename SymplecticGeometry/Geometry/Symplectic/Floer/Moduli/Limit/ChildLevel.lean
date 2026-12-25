@@ -174,9 +174,7 @@ theorem exists_strictMono_level [T2Space M] {c : ℝ × ℝ}
   refine ⟨φ, hφ, fun k ↦ (h k).imp_left fun ⟨i, q, hq, hy⟩ ↦ ⟨i, q, hq, hy, ?_⟩⟩
   -- Along `φ`, the tree `T` is a tree of the maps `u ∘ φ`, at whose level `i` the moving-point
   -- lemma gives the limit of `u (φ n) (y k (φ n))`.
-  have hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄,
-      IsConvergentRoot c s ε w → IsConvergentRoot c (s ∘ φ) (ε ∘ φ) w :=
-    fun _ _ _ h ↦ h.comp_tendsto hφ.tendsto_atTop
+  have hP := IsConvergentRoot.comp_strictMono (c₀ := c) hφ
   have hlim := (T.compStrictMono hφ hP).tendsto_apply_sphere he i
     (((T.compStrictMono hφ hP).prop i).eventually_pos.mono fun _ h ↦ h.ne')
     (y := fun n ↦ y k (φ n)) (q := q) (by simpa using hy) hq

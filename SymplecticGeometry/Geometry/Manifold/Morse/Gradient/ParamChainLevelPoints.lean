@@ -314,6 +314,17 @@ theorem entrance_succ_mem_Ioo (j : Fin n) :
     f ((P (0, s, v₀)).2.2 j.succ).1 ∈ Ioo (f (D.c (j + 1 + 1))) (f (D.c (j + 1))) :=
   hb.mem_Ioo_of_mem_orbit_x j.isLt (hb.entrance_succ_mem_orbit j)
 
+/-- The level of the entrance point of the broken chain into box `j ≤ n` lies strictly below the
+levels of the critical points `D.c (k + 1)` of the earlier boxes `k < j`. -/
+theorem entrance_lt_c_of_lt {j : Fin (n + 1)} {k : ℕ} (hkj : k < j) :
+    f ((P (0, s, v₀)).2.2 j).1 < f (D.c (k + 1)) := by
+  obtain ⟨j', rfl⟩ : ∃ j' : Fin n, j'.succ = j :=
+    ⟨⟨j - 1, by omega⟩, Fin.ext (by simp only [Fin.val_succ]; omega)⟩
+  rw [Fin.val_succ] at hkj
+  exact (hb.entrance_succ_mem_Ioo j').2.trans_le
+    (hb.strictAnti_c.antitone (a := ⟨k, by omega⟩) (b := ⟨j', by omega⟩)
+      (Fin.mk_le_mk.2 (by omega)))
+
 /-- The level of `(D.B 0).read (y₀, 0)` is at least that of the critical point `D.c 1` into which
 it runs. -/
 theorem c_le_read : f (D.c 1) ≤ f ((D.B 0).read (y₀, 0)) :=
@@ -353,6 +364,15 @@ theorem entrance_zero_mem_Ioo (hp : p ≠ D.c 1) :
   exact mem_Ioo_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hp
     (Flow.isInvariant_unstableSet_inter_stableSet _ _ _ t
       ⟨hb.p_eq_or.resolve_left hp, hb.read_mem_stableSet⟩)
+
+/-- The level of the entrance point of the broken chain into box `j ≤ n` lies strictly below that
+of `p`, unless `j = 0` and `p = D.c 1`. -/
+theorem entrance_lt (j : Fin (n + 1)) (hj : j ≠ 0 ∨ p ≠ D.c 1) :
+    f ((P (0, s, v₀)).2.2 j).1 < f p := by
+  rcases eq_or_ne j 0 with rfl | hj0
+  · exact (hb.entrance_zero_mem_Ioo (hj.resolve_left (not_not.2 rfl))).2
+  · exact (hb.entrance_lt_c_of_lt (k := 0) (Fin.pos_iff_ne_zero.2 hj0)).trans_le
+      hb.c_one_le
 
 /-- If `q ≠ D.c (n + 1)`, the level of the exit point of the broken chain from its last box lies
 strictly between the levels of `q` and `D.c (n + 1)`. -/

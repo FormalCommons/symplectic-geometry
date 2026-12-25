@@ -191,13 +191,12 @@ theorem IsGluingTower.eventually_brokenTrajectoryTransitTime_entrance_exit_eq_to
 /-- **Near the broken chain, a broken trajectory through the critical point of a box runs into it
 from the level of the entrance point.** Under the hypotheses of
 `BoxChainData.IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq`, let the critical points
-of `f` be isolated, and let `e` and `o` be the entrance and exit points of `P (0, s, v₀)` for
-its box `j ≤ n`, with `f e ≤ f p`, `f q ≤ f o` and `f (D.c (j + 1)) < f e`. Then for every broken
-trajectory `u` from `p` to `q` near the one recorded by `P (0, s, v₀)` that passes through
-`D.c (j + 1)`, the point of `u` on the level of `e` lies in the stable set of `D.c (j + 1)`. -/
+of `f` be isolated, and let `e` be the entrance point of `P (0, s, v₀)` into its box `j ≤ n`, with
+`f e ≤ f p` and `f (D.c (j + 1)) < f e`. Then for every broken trajectory `u` from `p` to `q` near
+the one recorded by `P (0, s, v₀)` that passes through `D.c (j + 1)`, the point of `u` on the level
+of `e` lies in the stable set of `D.c (j + 1)`. -/
 theorem IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_mem_stableSet
-    (j : Fin (n + 1))
-    (he : f ((P (0, s, v₀)).2.2 j).1 ≤ f p) (ho : f q ≤ f ((P (0, s, v₀)).2.2 j).2)
+    (j : Fin (n + 1)) (he : f ((P (0, s, v₀)).2.2 j).1 ≤ f p)
     (hce : f (D.c (j + 1)) < f ((P (0, s, v₀)).2.2 j).1) :
     ∀ᶠ u in 𝓝[(negGradientFlow g hf).brokenTrajectorySpace f lv p q]
         D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p),
@@ -206,15 +205,23 @@ theorem IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_mem_stableS
         (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
             ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f ((P (0, s, v₀)).2.2 j).1) ∈
           (negGradientFlow g hf).stableSet (D.c (j + 1)) := by
-  have hoc := hb.exit_le_c j
   refine eventually_brokenTrajectoryLevelPoint_negGradientFlow_mem_stableSet g hf hisol hb.dense
     hb.mem_brokenTrajectorySpace
-    (hb.c_mem_criticalPoints j (by omega)) ⟨ho.trans (hoc.trans hce.le), he⟩ hce
+    (hb.c_mem_criticalPoints j (by omega)) ⟨hb.le_entrance j, he⟩ hce
     fun q' hq'c hq' hfq' ↦ ?_
-  have := IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq hb j he ho hq'c hq'
-    ⟨hoc.trans hfq'.1.le, hfq'.2⟩
-  rw [this] at hfq'
-  exact lt_irrefl _ hfq'.1
+  -- A critical point that the record passes through, above `D.c (j + 1)` and not above the
+  -- entrance point, lies below `p`; so it is the critical point of an earlier box, whose level
+  -- lies above the entrance point.
+  have hq'p : f q' < f p := by
+    by_cases hj : j ≠ 0 ∨ p ≠ D.c 1
+    · exact hfq'.2.trans_lt (hb.entrance_lt j hj)
+    · obtain ⟨rfl, rfl⟩ : j = 0 ∧ p = D.c 1 := by tauto
+      exact absurd (hfq'.1.trans_le (hfq'.2.trans he)) (lt_irrefl _)
+  obtain ⟨k, hk, rfl⟩ :=
+    IsGluingTower.exists_eq_c_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq hb hq'c
+      ⟨(hb.le_c j).trans_lt hfq'.1, hq'p⟩ hq'
+  have hkj : (⟨k, by omega⟩ : Fin (n + 1)) < j := hb.strictAnti_c.lt_iff_gt.1 hfq'.1
+  exact (hb.entrance_lt_c_of_lt (Fin.lt_def.1 hkj)).not_ge hfq'.2
 
 /-- **Near the broken chain, a broken trajectory through the critical point of a box runs out of it
 to the level of the exit point.** Under the hypotheses of

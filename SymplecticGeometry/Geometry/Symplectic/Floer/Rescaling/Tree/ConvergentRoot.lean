@@ -26,7 +26,9 @@ In the namespace `SymplecticGeometry`:
 * `IsConvergentRoot`: a root of rescalings with eventually positive converging scales, whose
   point at the root tends to a given `c₀`;
 * `IsConvergentRoot.zero_one`: the trivial root `(0, 1, z)` is a converging root about `z`;
-* `IsConvergentRoot.comp_tendsto`: a converging root stays one along a subsequence.
+* `IsConvergentRoot.comp_tendsto`: a converging root stays one along a subsequence;
+* `IsConvergentRoot.comp_strictMono`: the same for a strictly increasing `φ`, in the form that
+  `TauCeti.SmoothTwoForm.BubbleTreeSpheres.compStrictMono` takes.
 
 In the namespace `TauCeti.SmoothTwoForm`:
 
@@ -71,6 +73,15 @@ theorem IsConvergentRoot.comp_tendsto {c₀ : ℝ × ℝ} {s : ℕ → ℝ × �
     (h : IsConvergentRoot c₀ s ε w₀) {φ : ℕ → ℕ} (hφ : Tendsto φ atTop atTop) :
     IsConvergentRoot c₀ (s ∘ φ) (ε ∘ φ) w₀ :=
   ⟨hφ.eventually h.eventually_pos, h.exists_tendsto.imp fun _ h₀ ↦ h₀.comp hφ, h.tendsto.comp hφ⟩
+
+/-- A converging root about `c₀` stays one along a strictly increasing `φ`. With `hφ` first and
+the root strict-implicit, `IsConvergentRoot.comp_strictMono hφ` is the hypothesis on the property
+of the roots under which a tree of spheres is read along `φ`
+(`TauCeti.SmoothTwoForm.BubbleTreeSpheres.compStrictMono`). -/
+theorem IsConvergentRoot.comp_strictMono {c₀ : ℝ × ℝ} {φ : ℕ → ℕ} (hφ : StrictMono φ)
+    ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ (h : IsConvergentRoot c₀ s ε w₀) :
+    IsConvergentRoot c₀ (s ∘ φ) (ε ∘ φ) w₀ :=
+  h.comp_tendsto hφ.tendsto_atTop
 
 end SymplecticGeometry
 
