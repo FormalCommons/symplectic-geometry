@@ -296,9 +296,9 @@ theorem isPLMap_collarPushParam :
       (OrderedTriangulation.stdSimplex (Fin 2)) collarPushParam := by
   have h (y : Realization ((OrderedTriangulation.stdSimplex (Fin 2)).prod
       (OrderedTriangulation.stdSimplex (Fin 2))).K) :=
-    OrderedTriangulation.symm_prod_e_val_eq_marginals (OrderedTriangulation.stdSimplex (Fin 2))
+    OrderedTriangulation.coord_prod_e_eq_marginals (OrderedTriangulation.stdSimplex (Fin 2))
       (OrderedTriangulation.stdSimplex (Fin 2)) y
-  simp only [ContinuousLinearMap.prod_apply, Prod.mk.injEq,
+  simp only [ContinuousLinearMap.prod_apply, Prod.mk.injEq, OrderedTriangulation.coord_apply,
     OrderedTriangulation.coe_stdSimplex_e_symm_apply] at h
   -- The parameters of the two factors, and the corner-rounding map, in coordinates.
   let L : (Fin 2 ×ₗ Fin 2 → ℝ) →L[ℝ] ℝ × ℝ :=
@@ -332,8 +332,8 @@ theorem isPLMap_collarPushParam :
       rw [← StdSimplex.homeomorphI_apply_coe, coe_homeomorphI_collarPushParam]
     have hw : (collarPushParam q).weights 0 + (collarPushParam q).weights 1 = 1 :=
       (collarPushParam q).total_fin_two
-    refine Eq.trans ?_ (congrArg DFunLike.coe
-      (OrderedTriangulation.coe_stdSimplex_e_symm_apply (collarPushParam q))).symm
+    refine Eq.trans ?_ ((OrderedTriangulation.coord_apply _ _).trans (congrArg DFunLike.coe
+      (OrderedTriangulation.coe_stdSimplex_e_symm_apply (collarPushParam q)))).symm
     refine funext fun i : Fin 2 => ?_
     simp only [Function.comp_apply, hL, cornerRounding_apply]
     fin_cases i
