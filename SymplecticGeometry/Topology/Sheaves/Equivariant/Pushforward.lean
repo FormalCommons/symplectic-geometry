@@ -48,7 +48,8 @@ restriction of `e`.
   equivariant morphism is equivariant.
 * `SymplecticGeometry.EquivariantStructure.invariantPushforwardCompIso`: for a `G`-invariant map
   `p : Y ⟶ X`, the invariant sections of `(j ≫ p)_* F` for `e` are those of `p_* j_* F` for the
-  pushforward structure.
+  pushforward structure, naturally in equivariant morphisms
+  (`EquivariantStructure.invariantPushforwardMap_comp_invariantPushforwardCompIso_hom`).
 * `SymplecticGeometry.EquivariantStructure.invariantPushforwardPushforwardIsoOfComm`: for
   `G`-invariant maps `p₁ : Y₁ ⟶ X₁` and `p : Y ⟶ X` and a map `i : X₁ ⟶ X` with
   `p₁ ≫ i = j ≫ p`, the isomorphism `i_* (p₁_* F)^G ≅ (p_* j_* F)^G`, with its value on sections
@@ -210,7 +211,8 @@ theorem pushforwardAction_pushforward (hj : ∀ g y, j (σ g y) = ρ g (j y))
     (hp : ∀ g y, p (ρ g y) = p y) (g : G) :
     (e.pushforward j hj).pushforwardAction p hp g =
       ((Sheaf.pushforwardComp _ j p).inv.app F).hom ≫
-        e.pushforwardAction (j ≫ p) (fun g y ↦ by simp [hj, hp]) g ≫
+        e.pushforwardAction (j ≫ p)
+          (comp_apply_eq_of_semiconj_of_apply_eq (MonoidHom.id G) hj hp) g ≫
         ((Sheaf.pushforwardComp _ j p).hom.app F).hom := by
   refine NatTrans.ext (funext fun ⟨U⟩ ↦ ?_)
   rw [NatTrans.comp_app, NatTrans.comp_app, pushforwardAction_app, pushforwardAction_app,
@@ -231,10 +233,11 @@ is that of `p_* j_* F` for the pushforward structure, through the identification
 actions (`pushforwardAction_pushforward`). -/
 noncomputable def invariantPushforwardCompIso (hj : ∀ g y, j (σ g y) = ρ g (j y))
     (hp : ∀ g y, p (ρ g y) = p y) :
-    e.invariantPushforward (j ≫ p) (fun g y ↦ by simp [hj, hp]) ≅
+    e.invariantPushforward (j ≫ p) (comp_apply_eq_of_semiconj_of_apply_eq (MonoidHom.id G) hj hp) ≅
       (e.pushforward j hj).invariantPushforward p hp :=
   Limits.IsLimit.conePointsIsoOfNatIso
-    (e.isLimitInvariantPushforwardCone (j ≫ p) (fun g y ↦ by simp [hj, hp]))
+    (e.isLimitInvariantPushforwardCone (j ≫ p)
+      (comp_apply_eq_of_semiconj_of_apply_eq (MonoidHom.id G) hj hp))
     ((e.pushforward j hj).isLimitInvariantPushforwardCone p hp)
     (NatIso.ofComponents (fun _ ↦ (Sheaf.pushforwardComp _ j p).app F) fun g ↦ by
       simp only [SingleObj.functor_map, pushforwardActionHom_apply_asHom, Iso.app_hom]
@@ -248,11 +251,13 @@ noncomputable def invariantPushforwardCompIso (hj : ∀ g y, j (σ g y) = ρ g (
 /-- The isomorphism `invariantPushforwardCompIso`, followed by the inclusion of the invariant
 sections into `p_* j_* F`, is the inclusion into `(j ≫ p)_* F` followed by the identification
 `TopCat.Sheaf.pushforwardComp`. -/
+@[reassoc]
 theorem invariantPushforwardCompIso_hom_comp_invariantPushforwardι
     (hj : ∀ g y, j (σ g y) = ρ g (j y)) (hp : ∀ g y, p (ρ g y) = p y) :
     (e.invariantPushforwardCompIso j p hj hp).hom ≫
         (e.pushforward j hj).invariantPushforwardι p hp =
-      e.invariantPushforwardι (j ≫ p) (fun g y ↦ by simp [hj, hp]) ≫
+      e.invariantPushforwardι (j ≫ p)
+          (comp_apply_eq_of_semiconj_of_apply_eq (MonoidHom.id G) hj hp) ≫
         (Sheaf.pushforwardComp _ j p).hom.app F :=
   Limits.IsLimit.conePointsIsoOfNatIso_hom_comp _ _ _ (SingleObj.star G)
 
@@ -262,12 +267,14 @@ an invariant section of `F` over `(j ≫ p)⁻¹ U` to its restriction along the
 with `j⁻¹ (p⁻¹ U)`. -/
 theorem coe_invariantPushforwardObjEquiv_invariantPushforwardCompIso_hom_app_apply
     (hj : ∀ g y, j (σ g y) = ρ g (j y)) (hp : ∀ g y, p (ρ g y) = p y) (U : Opens X)
-    (s : (e.invariantPushforward (j ≫ p) (fun g y ↦ by simp [hj, hp])).obj.obj (op U)) :
+    (s : (e.invariantPushforward (j ≫ p)
+      (comp_apply_eq_of_semiconj_of_apply_eq (MonoidHom.id G) hj hp)).obj.obj (op U)) :
     (Sheaf.pushforwardObjObjIso j F ((Opens.map p).obj U)).hom
         ((e.pushforward j hj).invariantPushforwardObjEquiv p hp U
           ((e.invariantPushforwardCompIso j p hj hp).hom.hom.app (op U) s)) =
       F.obj.map (eqToHom (congrArg op (Opens.map_comp_obj j p U)))
-        (e.invariantPushforwardObjEquiv (j ≫ p) (fun g y ↦ by simp [hj, hp]) U s :
+        (e.invariantPushforwardObjEquiv (j ≫ p)
+          (comp_apply_eq_of_semiconj_of_apply_eq (MonoidHom.id G) hj hp) U s :
           F.obj.obj (op ((Opens.map (j ≫ p)).obj U))) := by
   have key := congrArg (fun φ ↦ φ.hom.app (op U) ≫ (Sheaf.pushforwardObjObjIso p _ U).hom ≫
       (Sheaf.pushforwardObjObjIso j F ((Opens.map p).obj U)).hom)
@@ -276,6 +283,31 @@ theorem coe_invariantPushforwardObjEquiv_invariantPushforwardCompIso_hom_app_app
     Sheaf.pushforwardComp_hom_app_hom_app_comp_pushforwardObjObjIso_hom] at key
   rw [coe_invariantPushforwardObjEquiv_apply, coe_invariantPushforwardObjEquiv_apply]
   simpa only [ConcreteCategory.comp_apply] using ConcreteCategory.congr_hom key s
+
+section Naturality
+
+variable {F₁ F₂ : Y₁.Sheaf (ModuleCat.{u} k)} {e₁ : EquivariantStructure σ F₁}
+  {e₂ : EquivariantStructure σ F₂} {φ : F₁ ⟶ F₂}
+
+/-- The isomorphism `invariantPushforwardCompIso` of `((j ≫ p)_* F)^G` with `(p_* j_* F)^G` is
+natural in equivariant morphisms `φ : F₁ ⟶ F₂`: it takes the morphism of invariant sections of
+`(j ≫ p)_* F₁` and `(j ≫ p)_* F₂` that `φ` induces to the one of `p_* j_* F₁` and `p_* j_* F₂`
+that the pushforward `j_* φ` induces. -/
+@[reassoc]
+theorem invariantPushforwardMap_comp_invariantPushforwardCompIso_hom (hφ : IsHom e₁ e₂ φ)
+    (hj : ∀ g y, j (σ g y) = ρ g (j y)) (hp : ∀ g y, p (ρ g y) = p y) :
+    invariantPushforwardMap (j ≫ p) (fun g y ↦ by simp [hj, hp]) φ hφ ≫
+        (e₂.invariantPushforwardCompIso j p hj hp).hom =
+      (e₁.invariantPushforwardCompIso j p hj hp).hom ≫
+        invariantPushforwardMap p hp ((Sheaf.pushforward _ j).map φ) (hφ.pushforward j hj) := by
+  rw [← Iso.inv_comp_eq]
+  refine invariantPushforwardMap_unique _ _ (hφ.pushforward j hj) _ ?_
+  rw [Category.assoc, Category.assoc, invariantPushforwardCompIso_hom_comp_invariantPushforwardι,
+    invariantPushforwardMap_comp_invariantPushforwardι_assoc,
+    (Sheaf.pushforwardComp _ j p).hom.naturality φ, Functor.comp_map,
+    ← invariantPushforwardCompIso_hom_comp_invariantPushforwardι_assoc, Iso.inv_hom_id_assoc]
+
+end Naturality
 
 variable {X₁ : TopCat.{u}} (p₁ : Y₁ ⟶ X₁) (i : X₁ ⟶ X)
 
@@ -335,25 +367,10 @@ theorem pushforward_map_invariantPushforwardMap_comp_invariantPushforwardPushfor
         (e₂.invariantPushforwardPushforwardIsoOfComm j p p₁ i hj hp₁ hp h).hom =
       (e₁.invariantPushforwardPushforwardIsoOfComm j p p₁ i hj hp₁ hp h).hom ≫
         invariantPushforwardMap p hp ((Sheaf.pushforward _ j).map φ) (hφ.pushforward j hj) := by
-  ext ⟨U⟩ : 3
-  ext s
-  obtain ⟨t, rfl⟩ :=
-    (ConcreteCategory.bijective_of_isIso
-      (Sheaf.pushforwardObjObjIso i (e₁.invariantPushforward p₁ hp₁) U).inv).2 s
-  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
-    ConcreteCategory.comp_apply]
-  rw [← ConcreteCategory.comp_apply (Sheaf.pushforwardObjObjIso i _ U).inv,
-    Sheaf.pushforwardObjObjIso_inv_comp_pushforward_map_hom_app, ConcreteCategory.comp_apply]
-  refine ((e₂.pushforward j hj).invariantPushforwardObjEquiv p hp U).injective
-    (Subtype.val_injective ((ConcreteCategory.bijective_of_isIso
-      (Sheaf.pushforwardObjObjIso j F₂ ((Opens.map p).obj U)).hom).1 ?_))
-  rw [coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIsoOfComm_hom_app_apply,
-    coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply,
-    coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply,
-    ← ConcreteCategory.comp_apply (((Sheaf.pushforward _ j).map φ).hom.app _),
-    Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom, ConcreteCategory.comp_apply,
-    coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIsoOfComm_hom_app_apply,
-    NatTrans.naturality_apply]
+  rw [invariantPushforwardPushforwardIsoOfComm_def, invariantPushforwardPushforwardIsoOfComm_def,
+    Iso.trans_hom, Iso.trans_hom,
+    pushforward_map_invariantPushforwardMap_comp_invariantPushforwardPushforwardIso_hom_assoc,
+    Category.assoc, invariantPushforwardMap_comp_invariantPushforwardCompIso_hom]
 
 end Invariants
 

@@ -659,7 +659,6 @@ theorem IsGluingTower.exists_eq_c_of_brokenTrajectoryLevelPoint_chainLevelPoints
       (D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p)) (f z) = z) :
     ∃ j ≤ n, z = D.c (j + 1) := by
   set φ := negGradientFlow g hf
-  have hfix : ∀ t, φ t z = z := (forall_negGradientFlow_eq_self_iff g hf).2 hzc
   -- A point of the orbits of the broken chain on the level of `z` is `z`.
   have hm : ∀ {y : M}, (y ∈ φ.orbit ((D.B 0).read (y₀, 0)) ∨ (∃ j < n, y ∈ φ.orbit (x j)) ∨
       y ∈ φ.orbit ((D.B n).read (0, v₀)) ∨ ∃ j ≤ n, D.c (j + 1) = y) → f y = f z → z = y :=
@@ -677,7 +676,7 @@ theorem IsGluingTower.exists_eq_c_of_brokenTrajectoryLevelPoint_chainLevelPoints
     obtain ⟨t, ht⟩ := Flow.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet (hcont _)
       hf.continuous.continuousAt hf.continuous.continuousAt ⟨hp, hb.read_mem_stableSet⟩
       ⟨htop, hfz.2⟩
-    have hzp : z = p := Flow.eq_of_mem_unstableSet hfix
+    have hzp : z = p := eq_of_mem_criticalPoints_of_mem_unstableSet_negGradientFlow g hf hzc
       (hm (Or.inl ((Flow.mem_orbit_iff _).2 ⟨t, rfl⟩)) ht ▸ Flow.isInvariant_unstableSet φ p t hp)
     exact absurd (hzp ▸ hfz.2) (lt_irrefl _)
   by_cases hbot : f z < f (D.c (n + 1))
@@ -687,7 +686,7 @@ theorem IsGluingTower.exists_eq_c_of_brokenTrajectoryLevelPoint_chainLevelPoints
     obtain ⟨t, ht⟩ := Flow.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet (hcont _)
       hf.continuous.continuousAt hf.continuous.continuousAt ⟨hb.read_mem_unstableSet, hq⟩
       ⟨hfz.1, hbot⟩
-    have hzq : z = q := Flow.eq_of_mem_stableSet hfix
+    have hzq : z = q := eq_of_mem_criticalPoints_of_mem_stableSet_negGradientFlow g hf hzc
       (hm (Or.inr (Or.inr (Or.inl ((Flow.mem_orbit_iff _).2 ⟨t, rfl⟩)))) ht ▸
         Flow.isInvariant_stableSet φ q t hq)
     exact absurd (hzq ▸ hfz.1) (lt_irrefl _)
@@ -699,7 +698,7 @@ theorem IsGluingTower.exists_eq_c_of_brokenTrajectoryLevelPoint_chainLevelPoints
     (a := f z) (by simpa using ⟨not_lt.1 hbot, not_lt.1 htop⟩)
   rcases hm' with ⟨l, rfl⟩ | ⟨j, t, rfl⟩
   · exact ⟨l, by omega, hm (Or.inr (Or.inr (Or.inr ⟨l, by omega, rfl⟩))) hfm'⟩
-  · refine ⟨j, by omega, Flow.eq_of_mem_unstableSet hfix ?_⟩
+  · refine ⟨j, by omega, eq_of_mem_criticalPoints_of_mem_unstableSet_negGradientFlow g hf hzc ?_⟩
     rw [hm (Or.inr (Or.inl ⟨j, j.isLt, (Flow.mem_orbit_iff _).2 ⟨t, rfl⟩⟩)) hfm']
     exact Flow.isInvariant_unstableSet φ _ t (hb.x_mem_unstableSet_inter_stableSet j.isLt).1
 
