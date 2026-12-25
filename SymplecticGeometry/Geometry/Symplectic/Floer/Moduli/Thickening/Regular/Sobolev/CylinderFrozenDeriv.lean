@@ -41,7 +41,8 @@ variation of `x` is a covariant one, which depends on the connection. This file 
 * `ThickenedTrajectory.contMDiff_uncurry_cylinderFrozenField`,
   `ThickenedTrajectory.contMDiff_cylinderFrozenField`: the field is smooth jointly in `z` and the
   point of `M`, by `ThickeningDatum.contMDiff_uncurry_cylinderPerturbation_tangentBundle` and
-  `Floer.JHSimplex.contMDiff_toEndomorphism_J_flowLine`, and so smooth on `M` for each `z`;
+  `Floer.JHSimplex.contMDiff_sum_add_toEndomorphism_J_flowLine`, and so smooth on `M` for each
+  `z`;
 * `ThickenedTrajectory.eventually_cylinderFrozenField_eq_zero_atTop`,
   `ThickenedTrajectory.eventually_cylinderFrozenField_eq_zero_atBot`: the field, as a linear map
   of `e`, is zero at `(s, t)` for `s` large and for `s` small enough, since the perturbation terms
@@ -197,17 +198,12 @@ and the point of `M`**: `(z, y) ↦ x.cylinderFrozenField i z e y` is a smooth m
 theorem contMDiff_uncurry_cylinderFrozenField (e : ∀ α : A, α.val.2.E) :
     ContMDiff (𝓘(ℝ, ℝ × ℝ).prod I) I.tangent (⊤ : ℕ∞)
       fun q : (ℝ × ℝ) × M ↦ (⟨q.2, x.cylinderFrozenField i q.1 e q.2⟩ : TangentBundle I M) := by
-  have hP (w : ℝ × ℝ) : ContMDiff (𝓘(ℝ, ℝ × ℝ).prod I) I.tangent (⊤ : ℕ∞)
-      fun q : (ℝ × ℝ) × M ↦
-        (⟨q.2, (∑ α : A, α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) (e α)
-          (x.φ α) (fun _ ↦ q.2) i q.1) w⟩ : TangentBundle I M) := by
-    simp only [LinearMap.sum_apply]
-    exact ContMDiff.sum_sectionAlong Finset.univ _ contMDiff_snd fun α _ ↦
-      α.val.2.contMDiff_uncurry_cylinderPerturbation_tangentBundle (x.start_lt_stop α)
-        (x.marking α) (e α) (x.φ α) i w
   simp only [cylinderFrozenField_apply]
-  exact (hP (1, 0)).add_sectionAlong
-    ((σ.contMDiff_toEndomorphism_J_flowLine (x.flowLine i)).clm_bundle_apply (hP (0, 1)))
+  exact σ.contMDiff_sum_add_toEndomorphism_J_flowLine (x.flowLine i)
+    (fun (α : A) z y ↦ α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) (e α)
+      (x.φ α) (fun _ ↦ y) i z)
+    fun α w ↦ α.val.2.contMDiff_uncurry_cylinderPerturbation_tangentBundle (x.start_lt_stop α)
+      (x.marking α) (e α) (x.φ α) i w
 
 /-- **The frozen perturbation field on a cylinder is smooth**, as a section of the tangent
 bundle of `M`. -/

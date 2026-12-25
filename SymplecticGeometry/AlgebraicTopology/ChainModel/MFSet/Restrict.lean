@@ -91,15 +91,14 @@ def restrict : MFSet.{u} where
   faceIdx_faceIdx i s t := Subtype.ext (Y.faceIdx_faceIdx i.val s t)
   faceIso_faceIso i s t := Y.faceIso_faceIso i.val s t
 
-@[simp]
+-- Not `@[simp]`, as for the next two lemmas: `simp` reduces the projections of the reducible
+-- structure literal `Y.restrict S hS` before it looks up lemmas, so it never uses them.
 theorem restrict_ι : (Y.restrict S hS).ι = S :=
   (rfl)
 
-@[simp]
 theorem restrict_cell (i : (Y.restrict S hS).ι) : (Y.restrict S hS).cell i = Y.cell i.val :=
   (rfl)
 
-@[simp]
 theorem restrict_faceIdx_coe (i : (Y.restrict S hS).ι) (s : ((Y.restrict S hS).cell i).Idx) :
     ((Y.restrict S hS).faceIdx i s).val = Y.faceIdx i.val s :=
   (rfl)
@@ -119,11 +118,11 @@ def restrictι : Y.restrict S hS ⟶ Y where
   map_faceIdx i s := (Hom.id Y).map_faceIdx i.val s
   faceIso_comp_iso i s := (Hom.id Y).faceIso_comp_iso i.val s
 
-@[simp]
+-- Not `@[simp]`, as for the next lemma: `simp` reduces the projections of the reducible
+-- structure literal `Y.restrictι S hS` before it looks up lemmas, so it never uses them.
 theorem restrictι_map (i : (Y.restrict S hS).ι) : (Y.restrictι S hS).map i = i.val :=
   (rfl)
 
-@[simp]
 theorem restrictι_iso (i : (Y.restrict S hS).ι) : (Y.restrictι S hS).iso i = 𝟙 (Y.cell i.val) :=
   (rfl)
 
@@ -142,12 +141,12 @@ def restrictLift (φ : X ⟶ Y) (h : ∀ x, φ.map x ∈ S) : X ⟶ Y.restrict S
   map_faceIdx x s := Subtype.ext (φ.map_faceIdx x s)
   faceIso_comp_iso x s := φ.faceIso_comp_iso x s
 
-@[simp]
+-- Not `@[simp]`, as for the next lemma: `simp` reduces the projections of the reducible
+-- structure literal `restrictLift φ h` before it looks up lemmas, so it never uses them.
 theorem restrictLift_map_coe (φ : X ⟶ Y) (h : ∀ x, φ.map x ∈ S) (x : X.ι) :
     ((restrictLift (hS := hS) φ h).map x).val = φ.map x :=
   (rfl)
 
-@[simp]
 theorem restrictLift_iso (φ : X ⟶ Y) (h : ∀ x, φ.map x ∈ S) (x : X.ι) :
     (restrictLift (hS := hS) φ h).iso x = φ.iso x :=
   (rfl)

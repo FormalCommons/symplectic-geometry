@@ -495,17 +495,11 @@ of degree `q` of `Y'` agree when they agree on the tensor products of the elemen
 theorem chains_tensor_hom_ext {M : Type*} [AddCommMonoid M] [Module R M] {p q : ℕ}
     {f f' : (Y.chains X R).X p ⊗[R] (Y'.chains X' R).X q →ₗ[R] M}
     (h : ∀ (a : Y.intChains X p) (b : Y'.intChains X' q),
-      f ((Y.chainsXIso X R p).inv (1 ⊗ₜ a) ⊗ₜ (Y'.chainsXIso X' R q).inv (1 ⊗ₜ b)) =
-        f' ((Y.chainsXIso X R p).inv (1 ⊗ₜ a) ⊗ₜ (Y'.chainsXIso X' R q).inv (1 ⊗ₜ b))) :
+      f ((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b)) = f' ((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b))) :
     f = f' := by
-  have key := LinearMap.ext_one_tmul₂ (σ := RingHom.id R)
-    (g₁ := ((TensorProduct.mk R _ _).compl₁₂ (Y.chainsXIso X R p).inv.hom
-      (Y'.chainsXIso X' R q).inv.hom).compr₂ f)
-    (g₂ := ((TensorProduct.mk R _ _).compl₁₂ (Y.chainsXIso X R p).inv.hom
-      (Y'.chainsXIso X' R q).inv.hom).compr₂ f') (by simpa using h)
-  exact TensorProduct.ext' fun x y => by
-    simpa using LinearMap.congr_fun₂ key ((Y.chainsXIso X R p).hom x)
-      ((Y'.chainsXIso X' R q).hom y)
+  exact TensorProduct.ext (LinearMap.ext_one_tmul₂ (σ := RingHom.id R)
+    (g₁ := (TensorProduct.mk R _ _).compr₂ f) (g₂ := (TensorProduct.mk R _ _).compr₂ f')
+    (by simpa using h))
 
 variable (Y Y' X X' R) in
 /-- The **cross product** of chains over `R` of degree `p` of `Y` on `X` and of degree `q` of `Y'`
@@ -514,35 +508,27 @@ base change of `SymplecticGeometry.MFSet.intChainsCross`, which sends `(r ⊗ a)
 `(r * s) ⊗ (a × b)`. -/
 def chainsCross (p q n : ℕ) (h : p + q = n) :
     (Y.chains X R).X p ⊗[R] (Y'.chains X' R).X q →ₗ[R] ((Y.prod Y').chains (X × X') R).X n :=
-  ((Y.prod Y').chainsXIso (X × X') R n).inv.hom ∘ₗ
-    (intChainsCross Y Y' X X' p q n h).baseChange R ∘ₗ
+  (intChainsCross Y Y' X X' p q n h).baseChange R ∘ₗ
     (TensorProduct.AlgebraTensorModule.distribBaseChange ℤ R (Y.intChains X p)
-      (Y'.intChains X' q)).symm.toLinearMap ∘ₗ
-    TensorProduct.map (Y.chainsXIso X R p).hom.hom (Y'.chainsXIso X' R q).hom.hom
+      (Y'.intChains X' q)).symm.toLinearMap
 
 variable (Y Y' X X' R) in
 /-- `SymplecticGeometry.MFSet.chainsCross` unfolded. -/
 theorem chainsCross_def (p q n : ℕ) (h : p + q = n) :
     chainsCross Y Y' X X' R p q n h =
-      ((Y.prod Y').chainsXIso (X × X') R n).inv.hom ∘ₗ
-        (intChainsCross Y Y' X X' p q n h).baseChange R ∘ₗ
+      (intChainsCross Y Y' X X' p q n h).baseChange R ∘ₗ
         (TensorProduct.AlgebraTensorModule.distribBaseChange ℤ R (Y.intChains X p)
-          (Y'.intChains X' q)).symm.toLinearMap ∘ₗ
-        TensorProduct.map (Y.chainsXIso X R p).hom.hom (Y'.chainsXIso X' R q).hom.hom :=
+          (Y'.intChains X' q)).symm.toLinearMap :=
   (rfl)
 
 /-- The cross product over `R` sends `(r ⊗ a) ⊗ (s ⊗ b)` to `(r * s) ⊗ (a × b)`, where `a × b` is
 the cross product over `ℤ`. -/
 theorem chainsCross_tmul_tmul {p q n : ℕ} (h : p + q = n) (r s : R) (a : Y.intChains X p)
     (b : Y'.intChains X' q) :
-    chainsCross Y Y' X X' R p q n h
-        ((Y.chainsXIso X R p).inv (r ⊗ₜ a) ⊗ₜ (Y'.chainsXIso X' R q).inv (s ⊗ₜ b)) =
-      ((Y.prod Y').chainsXIso (X × X') R n).inv
-        ((r * s) ⊗ₜ intChainsCross Y Y' X X' p q n h (a ⊗ₜ b)) := by
-  rw [chainsCross_def, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-    TensorProduct.map_tmul, Iso.inv_hom_id_apply, Iso.inv_hom_id_apply,
-    LinearEquiv.coe_toLinearMap, TensorProduct.AlgebraTensorModule.distribBaseChange_symm_tmul,
-    LinearMap.baseChange_tmul]
+    chainsCross Y Y' X X' R p q n h ((r ⊗ₜ a) ⊗ₜ (s ⊗ₜ b)) =
+      (r * s) ⊗ₜ intChainsCross Y Y' X X' p q n h (a ⊗ₜ b) := by
+  rw [chainsCross_def, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    TensorProduct.AlgebraTensorModule.distribBaseChange_symm_tmul, LinearMap.baseChange_tmul]
 
 /-- The cross product over `R` of `[g, r ⊗ z]` and `[g', s ⊗ w]` is the product of generators
 `g.prod g'`, read in degree `n`, at `r * s` times the product orientation of `z` and `w`. -/
@@ -570,13 +556,13 @@ theorem chains_d_comp_chainsCross {p q n : ℕ} (h : p + 1 + (q + 1) = n + 1) :
   refine chains_tensor_hom_ext fun a b => ?_
   rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.comp_apply, LinearMap.comp_apply,
     LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearMap.lTensor_tmul, chainsCross_tmul_tmul,
-    chains_d_chainsXIso_inv, LinearMap.baseChange_tmul, chains_d_chainsXIso_inv,
-    LinearMap.baseChange_tmul, chainsCross_tmul_tmul, chains_d_chainsXIso_inv,
+    chains_d_apply, LinearMap.baseChange_tmul, chains_d_apply,
+    LinearMap.baseChange_tmul, chainsCross_tmul_tmul, chains_d_apply,
     LinearMap.baseChange_tmul, chainsCross_tmul_tmul, mul_one,
     ← LinearMap.comp_apply ((Y.prod Y').intDifferential (X × X') n),
     intDifferential_comp_intChainsCross h, LinearMap.add_apply, LinearMap.smul_apply,
     LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearMap.lTensor_tmul,
-    tmul_add, map_add, tmul_smul, map_zsmul]
+    tmul_add, tmul_smul]
 
 /-- The Leibniz rule for the cross product of chains over `R` of degrees `0` and `q + 1`. -/
 theorem chains_d_comp_chainsCross_zero_left {q n : ℕ} (h : 0 + (q + 1) = n + 1) :
@@ -586,7 +572,7 @@ theorem chains_d_comp_chainsCross_zero_left {q n : ℕ} (h : 0 + (q + 1) = n + 1
         ((Y'.chains X' R).d (q + 1) q).hom.lTensor ((Y.chains X R).X 0) := by
   refine chains_tensor_hom_ext fun a b => ?_
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.lTensor_tmul, chainsCross_tmul_tmul,
-    chains_d_chainsXIso_inv, LinearMap.baseChange_tmul, chains_d_chainsXIso_inv,
+    chains_d_apply, LinearMap.baseChange_tmul, chains_d_apply,
     LinearMap.baseChange_tmul, chainsCross_tmul_tmul, mul_one,
     ← LinearMap.comp_apply ((Y.prod Y').intDifferential (X × X') n),
     intDifferential_comp_intChainsCross_zero_left h, LinearMap.comp_apply,
@@ -600,7 +586,7 @@ theorem chains_d_comp_chainsCross_zero_right {p n : ℕ} (h : p + 1 + 0 = n + 1)
         ((Y.chains X R).d (p + 1) p).hom.rTensor ((Y'.chains X' R).X 0) := by
   refine chains_tensor_hom_ext fun a b => ?_
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.rTensor_tmul, chainsCross_tmul_tmul,
-    chains_d_chainsXIso_inv, LinearMap.baseChange_tmul, chains_d_chainsXIso_inv,
+    chains_d_apply, LinearMap.baseChange_tmul, chains_d_apply,
     LinearMap.baseChange_tmul, chainsCross_tmul_tmul, mul_one,
     ← LinearMap.comp_apply ((Y.prod Y').intDifferential (X × X') n),
     intDifferential_comp_intChainsCross_zero_right h, LinearMap.comp_apply,
@@ -618,8 +604,8 @@ theorem chainsPushforward_f_comp_chainsCross {Z Z' : MFSet.{u}} (f : Y ⟶ Z) (f
           ((chainsPushforward X' R f').f q).hom := by
   refine chains_tensor_hom_ext fun a b => ?_
   rw [LinearMap.comp_apply, LinearMap.comp_apply, TensorProduct.map_tmul, chainsCross_tmul_tmul,
-    chainsPushforward_f_chainsXIso_inv, chainsPushforward_f_chainsXIso_inv,
-    chainsPushforward_f_chainsXIso_inv, LinearMap.baseChange_tmul, LinearMap.baseChange_tmul,
+    chainsPushforward_f_apply, chainsPushforward_f_apply,
+    chainsPushforward_f_apply, LinearMap.baseChange_tmul, LinearMap.baseChange_tmul,
     LinearMap.baseChange_tmul, chainsCross_tmul_tmul,
     ← LinearMap.comp_apply (intChainsPushforward (prodMap f f') n),
     intChainsPushforward_comp_intChainsCross, LinearMap.comp_apply, TensorProduct.map_tmul]
@@ -634,7 +620,7 @@ theorem chainsMap_prodMap_f_comp_chainsCross {X₁ : Type v} {X₁' : Type w} [T
         TensorProduct.map ((chainsMap R f).f p).hom ((chainsMap R f').f q).hom := by
   refine chains_tensor_hom_ext fun a b => ?_
   rw [LinearMap.comp_apply, LinearMap.comp_apply, TensorProduct.map_tmul, chainsCross_tmul_tmul,
-    chainsMap_f_chainsXIso_inv, chainsMap_f_chainsXIso_inv, chainsMap_f_chainsXIso_inv,
+    chainsMap_f_apply, chainsMap_f_apply, chainsMap_f_apply,
     LinearMap.baseChange_tmul, LinearMap.baseChange_tmul, LinearMap.baseChange_tmul,
     chainsCross_tmul_tmul, ← LinearMap.comp_apply ((Y.prod Y').intChainsMap (f.prodMap f') n),
     intChainsMap_prodMap_comp_intChainsCross, LinearMap.comp_apply, TensorProduct.map_tmul]
@@ -667,12 +653,7 @@ def chainsProd : Y.chains X R ⊗ Y'.chains X' R ⟶ (Y.prod Y').chains (X × X'
           HomologicalComplex.mapBifunctor.D₂ _ _ (curriedTensor _) (ComplexShape.down ℕ)
             (n + 1) n :=
       HomologicalComplex.mapBifunctor.d_eq _ _ _ _ _ _
-    -- `erw`: the modules of `(Y.prod Y').chains (X × X') R` are extensions of scalars whose module
-    -- structures agree with those `rw` infers only after unfolding `chains`, so `rw` sees an
-    -- ill-typed goal; `exact` closes the goals below by the Leibniz rule, as
-    -- `ModuleCat.hom_comp`, `ModuleCat.hom_whiskerLeft` and `ModuleCat.hom_whiskerRight` are
-    -- `rfl`.
-    erw [HomologicalComplex.ι_mapBifunctorDesc_assoc]
+    rw [HomologicalComplex.ι_mapBifunctorDesc_assoc]
     rw [← Category.assoc, hd, Preadditive.comp_add, Preadditive.add_comp]
     have h' : p + q = n + 1 := h
     rcases p with _ | p <;> rcases q with _ | q
@@ -681,16 +662,16 @@ def chainsProd : Y.chains X R ⊗ Y'.chains X' R ⟶ (Y.prod Y').chains (X × X'
       rw [ChainComplex.ιTensorObj_D₁_zero, Limits.zero_comp, zero_add,
         ChainComplex.ιTensorObj_D₂_succ, Preadditive.zsmul_comp, Category.assoc, pow_zero,
         one_smul]
-      erw [HomologicalComplex.ι_mapBifunctorDesc]
+      rw [HomologicalComplex.ι_mapBifunctorDesc]
       exact ModuleCat.hom_ext (chains_d_comp_chainsCross_zero_left h')
     · obtain rfl : p = n := by omega
       rw [ChainComplex.ιTensorObj_D₂_zero, Limits.zero_comp, add_zero,
         ChainComplex.ιTensorObj_D₁_succ, Category.assoc]
-      erw [HomologicalComplex.ι_mapBifunctorDesc]
+      rw [HomologicalComplex.ι_mapBifunctorDesc]
       exact ModuleCat.hom_ext (chains_d_comp_chainsCross_zero_right h')
     · rw [ChainComplex.ιTensorObj_D₁_succ, ChainComplex.ιTensorObj_D₂_succ, Category.assoc,
         Preadditive.zsmul_comp, Category.assoc]
-      erw [HomologicalComplex.ι_mapBifunctorDesc, HomologicalComplex.ι_mapBifunctorDesc]
+      rw [HomologicalComplex.ι_mapBifunctorDesc, HomologicalComplex.ι_mapBifunctorDesc]
       exact ModuleCat.hom_ext (chains_d_comp_chainsCross h')
 
 /-- On the summand of degrees `(p, q)` of the tensor product, the cross product of complexes over
@@ -707,7 +688,6 @@ theorem ιTensorObj_chainsProd_f (p q n : ℕ) (h : p + q = n) :
 /-- The cross product of complexes over `R` sends the element `[g, r ⊗ z] ⊗ [g', s ⊗ w]` of the
 summand of degrees `(p, q)` of the tensor product to the product of generators `g.prod g'`, read
 in degree `n`, at `r * s` times the product orientation of `z` and `w`. -/
-@[simp]
 theorem chainsProd_f_ιTensorObj_chainsLof_tmul {p q n : ℕ} (h : p + q = n)
     (g : Y.Generator X p) (g' : Y'.Generator X' q) (r s : R) (z : (Y.cell g.idx).orientation ⊤)
     (w : (Y'.cell g'.idx).orientation ⊤) :
@@ -905,19 +885,14 @@ elements `1 ⊗ a`, `1 ⊗ b` and `1 ⊗ c`, for chains `a`, `b` and `c` over `�
 theorem chains_tensor_tensor_hom_ext {M : Type*} [AddCommMonoid M] [Module R M] {p q r : ℕ}
     {f f' : ((Y.chains X R).X p ⊗[R] (Y'.chains X' R).X q) ⊗[R] (Y''.chains X'' R).X r →ₗ[R] M}
     (h : ∀ (a : Y.intChains X p) (b : Y'.intChains X' q) (c : Y''.intChains X'' r),
-      f (((Y.chainsXIso X R p).inv (1 ⊗ₜ a) ⊗ₜ (Y'.chainsXIso X' R q).inv (1 ⊗ₜ b)) ⊗ₜ
-          (Y''.chainsXIso X'' R r).inv (1 ⊗ₜ c)) =
-        f' (((Y.chainsXIso X R p).inv (1 ⊗ₜ a) ⊗ₜ (Y'.chainsXIso X' R q).inv (1 ⊗ₜ b)) ⊗ₜ
-          (Y''.chainsXIso X'' R r).inv (1 ⊗ₜ c))) :
+      f (((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b)) ⊗ₜ (1 ⊗ₜ c)) = f' (((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b)) ⊗ₜ (1 ⊗ₜ c))) :
     f = f' := by
   refine TensorProduct.ext (chains_tensor_hom_ext fun a b => LinearMap.ext fun y => ?_)
-  obtain ⟨y, rfl⟩ : ∃ y', (Y''.chainsXIso X'' R r).inv y' = y :=
-    ⟨_, Iso.hom_inv_id_apply _ y⟩
   induction y using TensorProduct.inductionOn with
   | tmul s c =>
     rw [← mul_one s, ← smul_eq_mul, ← TensorProduct.smul_tmul', map_smul]
     simpa using congrArg (s • ·) (h a b c)
-  | add y y' hy hy' => rw [map_add, map_add, map_add, hy, hy']
+  | add y y' hy hy' => rw [map_add, map_add, hy, hy']
 
 /-- The left side of `SymplecticGeometry.MFSet.chainsCross_assoc` on `(1 ⊗ a) ⊗ (1 ⊗ b) ⊗
 (1 ⊗ c)`: `1` tensored with the left side of `SymplecticGeometry.MFSet.intChainsCross_assoc` on
@@ -929,15 +904,13 @@ private theorem chainsMap_chainsPushforward_chainsCross_chainsCross_tmul {p q r 
         (((chainsPushforward ((X × X') × X'') R (prodAssoc Y Y' Y'').hom).f n).hom
           (chainsCross (Y.prod Y') Y'' (X × X') X'' R m r n hn
             ((chainsCross Y Y' X X' R p q m hm
-              ((Y.chainsXIso X R p).inv (1 ⊗ₜ a) ⊗ₜ (Y'.chainsXIso X' R q).inv (1 ⊗ₜ b))) ⊗ₜ
-              (Y''.chainsXIso X'' R r).inv (1 ⊗ₜ c)))) =
-      ((Y.prod (Y'.prod Y'')).chainsXIso (X × X' × X'') R n).inv
-        (1 ⊗ₜ (Y.prod (Y'.prod Y'')).intChainsMap (Homeomorph.prodAssoc X X' X'').toContinuousMap n
+              ((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b))) ⊗ₜ (1 ⊗ₜ c)))) =
+      1 ⊗ₜ (Y.prod (Y'.prod Y'')).intChainsMap (Homeomorph.prodAssoc X X' X'').toContinuousMap n
           (intChainsPushforward (prodAssoc Y Y' Y'').hom n
             (intChainsCross (Y.prod Y') Y'' (X × X') X'' m r n hn
-              (intChainsCross Y Y' X X' p q m hm (a ⊗ₜ b) ⊗ₜ c)))) := by
-  rw [chainsCross_tmul_tmul, chainsCross_tmul_tmul, chainsPushforward_f_chainsXIso_inv,
-    LinearMap.baseChange_tmul, chainsMap_f_chainsXIso_inv, LinearMap.baseChange_tmul, mul_one,
+              (intChainsCross Y Y' X X' p q m hm (a ⊗ₜ b) ⊗ₜ c))) := by
+  rw [chainsCross_tmul_tmul, chainsCross_tmul_tmul, chainsPushforward_f_apply,
+    LinearMap.baseChange_tmul, chainsMap_f_apply, LinearMap.baseChange_tmul, mul_one,
     mul_one]
 
 /-- **Associativity of the cross product** of chains over `R`: the base change of
@@ -984,13 +957,10 @@ theorem chainsProd_assoc :
   have h' : p + q + r = n := h
   rw [mapBifunctor₁₂.ι_eq_whiskerRight _ _ _ p q r (p + q) n rfl h']
   simp only [comp_f, Category.assoc, ι_whiskerRight_assoc, ιTensorObj_chainsProd_f_assoc]
-  rw [ι_ι_associator_hom_assoc _ _ _ p q r (p + q) (q + r) n rfl rfl h' (by omega),
+  rw [ι_ι_associator_hom_assoc (Y.chains X R) (Y'.chains X' R) (Y''.chains X'' R) p q r (p + q)
+      (q + r) n rfl rfl h' (by omega),
     ι_whiskerLeft_assoc, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc]
-  -- `erw`: the summands `(Y.chains X R).X p ⊗ (Y'.chains X' R).X q` and
-  -- `(Y'.chains X' R).X q ⊗ (Y''.chains X'' R).X r` are reached here through the monoidal
-  -- structure of `ModuleCat`, which agrees with the domain of `ιTensorObj_chainsProd_f` only
-  -- after unfolding, as in `chainsProd`.
-  erw [ιTensorObj_chainsProd_f, ιTensorObj_chainsProd_f, ιTensorObj_chainsProd_f]
+  rw [ιTensorObj_chainsProd_f, ιTensorObj_chainsProd_f, ιTensorObj_chainsProd_f]
   refine ModuleCat.hom_ext ?_
   simp only [ModuleCat.hom_comp, ModuleCat.hom_whiskerRight, ModuleCat.hom_whiskerLeft,
     ModuleCat.hom_hom_associator, ModuleCat.hom_ofHom, LinearMap.comp_assoc]
