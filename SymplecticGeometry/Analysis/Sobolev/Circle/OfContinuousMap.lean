@@ -10,14 +10,16 @@ public import TauCeti.Topology.Instances.AddCircle.Coe
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 /-!
-# Parseval's identity for continuous loops as an integral over a period
+# Parseval's identity and norm bounds for continuous loops
 
 Tau Ceti's `TauCeti.CircleSobolev.ofContinuousMap T` sends a continuous loop on `AddCircle T` to
 its sequence of Fourier coefficients in `CircleSobolev 0 F`, and `real_inner_ofContinuousMap`
 writes the inner product of two such classes as a mean over the circle. This file writes that
 mean as `T⁻¹` times an integral over `[0, T]`, and states the result for the loops
 `AddCircle.liftCurry ζ hζ hper y`, the slices `ζ (y, ·)` of a map `ζ : Y × ℝ → F` of period `T`
-in the second variable.
+in the second variable. It also compares the norms in `CircleSobolev 0` of loops through
+pointwise bounds on their values: equal pointwise norms, a constant bound, and Minkowski's
+inequality.
 
 ## Main results
 
@@ -26,6 +28,10 @@ in the second variable.
 * `TauCeti.CircleSobolev.real_inner_ofContinuousMap_liftCurry`,
   `TauCeti.CircleSobolev.norm_ofContinuousMap_liftCurry_sq`: the same for slices, and the squared
   norm of a slice.
+* `TauCeti.CircleSobolev.norm_ofContinuousMap_eq_of_forall_norm_eq`: two loops, possibly with
+  values in different spaces, with the same pointwise norms have the same norm in `H⁰`.
+* `TauCeti.CircleSobolev.norm_ofContinuousMap_le_of_forall_norm_le_const`: a loop bounded by `K`
+  has norm at most `K` in `H⁰`.
 * `TauCeti.CircleSobolev.norm_ofContinuousMap_le_mul_add`: Minkowski's inequality in the form
   `‖f‖ ≤ ε ‖g‖ + K` in `H⁰`, for continuous loops with `‖f x‖ ≤ ε ‖g x‖ + K` pointwise.
 
