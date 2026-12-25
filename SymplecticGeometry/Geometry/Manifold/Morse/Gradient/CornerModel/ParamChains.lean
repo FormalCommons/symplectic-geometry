@@ -138,14 +138,7 @@ theorem paramChains_congr {I : Set ℝ} {ρ₀ r T ρ₀' r' T' : ℕ → ℝ}
     refine and_congr (Set.ext_iff.1 (paramChains_congr (k := k) fun j hj ↦ hk j (by omega)) _)
       (and_congr Iff.rfl (and_congr ?_ (by dsimp only; rw [hT])))
     dsimp only
-    rw [hΓ]
-    rcases lt_or_ge 0 (x.2.1 (Fin.last k)) with hτ | hτ
-    · rw [boxPieces_of_pos _ hτ, boxPieces_of_pos _ hτ, segmentPieces_def, segmentPieces_def]
-      dsimp only
-      rw [hρ₀, hr]
-    · rw [boxPieces_of_nonpos _ hτ, boxPieces_of_nonpos _ hτ]
-      dsimp only
-      rw [hr]
+    rw [hΓ, boxPieces_congr D hρ₀ hr]
 
 variable (Γ) in
 /-- The chains with box parameters in `I` along the entrance discs `Γ`, closed off at their last
