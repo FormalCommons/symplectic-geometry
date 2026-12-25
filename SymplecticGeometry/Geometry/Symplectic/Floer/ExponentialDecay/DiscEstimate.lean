@@ -18,14 +18,15 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Equation
 /-!
 # `L⁴` decay of the second derivatives of a Floer half-cylinder on discs
 
-Let `F` be a finite-dimensional complex inner product space, `J' : ℝ → F → AlmostComplexStructure F`
+Let `F` be a finite-dimensional complex normed space, `J' : ℝ → F → AlmostComplexStructure F`
 and `X' : ℝ × F → F` of class `C²` on `univ ×ˢ ball 0 r` and `1`-periodic in `t`, with
 `J' t 0 = i`. Let `v : ℝ × ℝ → F` be smooth on the half-cylinder `s > a`, solve Floer's equation
 `∂ₛv + J'(t, v) (∂ₜv - X'(t, v)) = 0` there, and satisfy
 `‖v (s, t)‖ + ‖Dv (s, t)‖ ≤ C e^{-κ s}` with `κ > 0`. Read on `ℂ`, `w = v ∘ equivRealProdCLM`
 solves `∂ₛw + A z ∂ₜw = f z` (`SymplecticGeometry.Floer.fderiv_one_add_eq_of_floer`). This file
 shows that the `L⁴` norm of the derivative of each `∂ₑw`, `‖e‖ ≤ 1`, on a closed disc of fixed
-radius about `c` decays like `e^{-κ c.re}`.
+radius about `c` decays like `e^{-κ c.re}`. The pointwise bounds hold for any such `F`; the `L⁴`
+estimate asks `F` to be an inner product space.
 
 ## Main results
 
@@ -65,7 +66,9 @@ namespace SymplecticGeometry
 
 namespace Floer
 
-variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
+section NormedSpace
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [FiniteDimensional ℂ F]
   {J' : ℝ → F → AlmostComplexStructure F} {X' : ℝ × F → F} {v : ℝ × ℝ → F} {a : ℝ}
 
 /-- **Pointwise bounds for a Floer half-cylinder on discs.** Let `J'` and `X'` be of class `C²`
@@ -89,7 +92,7 @@ theorem exists_norm_coefficients_le_ball_of_floer {r κ C : ℝ} (hr : 0 < r) (h
       J' t (v (s, t)) (fderiv ℝ v (s, t) (0, 1) - X' (t, v (s, t))) = 0)
     (hdecay : ∀ s t, a < s → ‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ ≤ C * Real.exp (-(κ * s)))
     {δ : ℝ} (hδ : 0 < δ) (R : ℝ) :
-    ∃ s₁ : ℝ, ∃ M : ℝ≥0, ∃ B : ℝ, ∀ c : ℂ, s₁ ≤ c.re →
+    ∃ s₁ : ℝ, ∃ M B : ℝ≥0, ∀ c : ℂ, s₁ ≤ c.re →
       ContDiffOn ℝ ∞ (v ∘ equivRealProdCLM) (ball c R) ∧
       ContDiffOn ℝ 2 (fun z : ℂ ↦
         LinearMap.toContinuousLinearMap (J' z.im (v (z.re, z.im))).toLinearMap) (ball c R) ∧
@@ -104,12 +107,12 @@ theorem exists_norm_coefficients_le_ball_of_floer {r κ C : ℝ} (hr : 0 < r) (h
           δ * ‖w'‖) ∧
       (∀ z ∈ ball c R, ‖fderiv ℝ (fun z : ℂ ↦
         LinearMap.toContinuousLinearMap (J' z.im (v (z.re, z.im))).toLinearMap) z‖ ≤ M) ∧
-      (∀ z ∈ ball c R, ‖(v ∘ equivRealProdCLM) z‖ ≤ B * Real.exp (-(κ * c.re))) ∧
+      (∀ z ∈ ball c R, ‖(v ∘ equivRealProdCLM) z‖ ≤ (B : ℝ) * Real.exp (-(κ * c.re))) ∧
       (∀ z ∈ ball c R,
-        ‖J' z.im (v (z.re, z.im)) (X' (z.im, v (z.re, z.im)))‖ ≤ B * Real.exp (-(κ * c.re))) ∧
+        ‖J' z.im (v (z.re, z.im)) (X' (z.im, v (z.re, z.im)))‖ ≤ (B : ℝ) * Real.exp (-(κ * c.re))) ∧
       (∀ z ∈ ball c R, ‖fderiv ℝ (fun z : ℂ ↦
         J' z.im (v (z.re, z.im)) (X' (z.im, v (z.re, z.im)))) z‖ ≤
-          B * Real.exp (-(κ * c.re))) := by
+          (B : ℝ) * Real.exp (-(κ * c.re))) := by
   set U : Set (ℝ × F) := univ ×ˢ ball 0 r
   set A : ℂ → F →L[ℝ] F :=
     fun z ↦ LinearMap.toContinuousLinearMap (J' z.im (v (z.re, z.im))).toLinearMap
@@ -162,7 +165,7 @@ theorem exists_norm_coefficients_le_ball_of_floer {r κ C : ℝ} (hr : 0 < r) (h
       (mul_le_mul_of_nonneg_right ?_ hL)
     simpa using hdvdecay _ _ (hWa z hz)
   refine ⟨s₄ + R, Real.toNNReal (C₀ * (1 + L * (|C| * Real.exp (-(κ * s₄))))),
-    (1 + C₀) * (1 + L) * (|C| * Real.exp (κ * R)), fun c hc ↦ ?_⟩
+    Real.toNNReal ((1 + C₀) * (1 + L) * (|C| * Real.exp (κ * R))), fun c hc ↦ ?_⟩
   have hre : ∀ z ∈ ball c R, c.re - R < z.re := fun z hz ↦ by
     have := (abs_re_le_norm (z - c)).trans_lt (mem_ball_iff_norm.1 hz)
     rw [sub_re] at this
@@ -187,7 +190,8 @@ theorem exists_norm_coefficients_le_ball_of_floer {r κ C : ℝ} (hr : 0 < r) (h
       (1 + C₀) * (1 + L) * P := by
     simp only [P]
     ring
-  rw [hB]
+  have hB0 : 0 ≤ (1 + C₀) * (1 + L) * (|C| * Real.exp (κ * R)) := by positivity
+  rw [Real.coe_toNNReal _ hB0, hB]
   set B := (1 + C₀) * (1 + L) * P
   have hPB : P ≤ B := le_mul_of_one_le_left hP0 (by nlinarith)
   have hC₀P : C₀ * P ≤ B := by
@@ -232,6 +236,13 @@ theorem exists_norm_coefficients_le_ball_of_floer {r κ C : ℝ} (hr : 0 < r) (h
       _ = (C₀ * (1 + L)) * P := by ring
       _ ≤ B := mul_le_mul_of_nonneg_right (by nlinarith) hP0
 
+end NormedSpace
+
+section InnerProductSpace
+
+variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
+  {J' : ℝ → F → AlmostComplexStructure F} {X' : ℝ × F → F} {v : ℝ × ℝ → F} {a : ℝ}
+
 /-- **`L⁴` decay of the second derivatives of a Floer half-cylinder on discs.** Let `J'` and
 `X'` be of class `C²` on `univ ×ˢ ball 0 r` and `1`-periodic in `t`, with `J' t 0 = i`, and let
 `v` be smooth on `Ioi a ×ˢ univ`, solve `∂ₛv + J'(t, v) (∂ₜv - X'(t, v)) = 0` there, and satisfy
@@ -263,7 +274,7 @@ theorem exists_eLpNorm_fderiv_fderiv_apply_le_exp_of_floer {r κ C : ℝ} (ρ : 
     hJ0 hv heq hdecay (NNReal.coe_pos.2 hδ) R
   obtain ⟨K, hK⟩ := hest isOpen_ball (isCompact_closedBall 0 ρ) (closedBall_subset_ball
     (lt_add_one ρ)) M
-  refine ⟨s₁, K * 3 * (volume (ball (0 : ℂ) R) ^ (4 : ℝ≥0∞).toReal⁻¹).toReal * max B 0,
+  refine ⟨s₁, K * 3 * (volume (ball (0 : ℂ) R) ^ (4 : ℝ≥0∞).toReal⁻¹).toReal * B,
     fun c hc e he ↦ ?_⟩
   -- The translates by `c` of the discs about `0` are the discs about `c`.
   have hball : (· - c) ⁻¹' ball (0 : ℂ) R = ball c R := by ext; simp [dist_eq]
@@ -274,9 +285,7 @@ theorem exists_eLpNorm_fderiv_fderiv_apply_le_exp_of_floer {r κ C : ℝ} (ρ : 
     (by rwa [hball]) e he
   rw [hball, hcball] at hmain
   -- The `L⁴` norms over `ball c R`.
-  set E := max B 0 * Real.exp (-(κ * c.re))
-  have hE : ∀ x : ℝ, x ≤ B * Real.exp (-(κ * c.re)) → x ≤ E := fun x hx ↦
-    hx.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.exp_pos _).le)
+  set E := (B : ℝ) * Real.exp (-(κ * c.re))
   set V := volume (ball (0 : ℂ) R) ^ (4 : ℝ≥0∞).toReal⁻¹
   have hV : V ≠ (∞ : ℝ≥0∞) :=
     ENNReal.rpow_ne_top_of_nonneg (by simp) MeasureTheory.measure_ball_lt_top.ne
@@ -286,10 +295,9 @@ theorem exists_eLpNorm_fderiv_fderiv_apply_le_exp_of_floer {r κ C : ℝ} (ρ : 
     refine (eLpNorm_le_of_ae_bound (hg.aestronglyMeasurable measurableSet_ball)
       (ae_restrict_of_forall_mem measurableSet_ball hgB)).trans_eq ?_
     rw [Measure.restrict_apply_univ, Measure.addHaar_ball_center]
-  have hw' := hLp _ hw.continuousOn fun z hz ↦ hE _ (hwB z hz)
-  have hf' := hLp _ hf.continuousOn fun z hz ↦ hE _ (hfB z hz)
-  have hdf := hLp _ (hf.continuousOn_fderiv_of_isOpen isOpen_ball (by norm_num))
-    fun z hz ↦ hE _ (hdfB z hz)
+  have hw' := hLp _ hw.continuousOn hwB
+  have hf' := hLp _ hf.continuousOn hfB
+  have hdf := hLp _ (hf.continuousOn_fderiv_of_isOpen isOpen_ball (by norm_num)) hdfB
   calc _ ≤ (K : ℝ≥0∞) * (V * ENNReal.ofReal E + V * ENNReal.ofReal E +
         V * ENNReal.ofReal E) := hmain.trans (by gcongr)
     _ = ENNReal.ofReal (K * (3 * (V.toReal * E))) := by
@@ -303,6 +311,8 @@ theorem exists_eLpNorm_fderiv_fderiv_apply_le_exp_of_floer {r κ C : ℝ} (ρ : 
         congr 1
         simp only [E]
         ring
+
+end InnerProductSpace
 
 end Floer
 
