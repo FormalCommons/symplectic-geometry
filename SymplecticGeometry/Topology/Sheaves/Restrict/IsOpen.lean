@@ -77,9 +77,11 @@ restriction map of `G` along the equality of `V` with the preimage of its image,
 `eqToHom`s of `Opens.sheafRestrict_obj_obj_obj'` and `TopCat.Sheaf.pushforward_obj_obj_obj`, as in
 `Opens.sheafRestrictPushforwardIso_hom_hom_app`. -/
 @[simp]
+-- `op V` is typed in `Opens s`, not `Opens (TopCat.of s)`: `simp` reduces `(TopCat.of s).carrier`
+-- to `s` in a goal but not in the keys of a lemma, which would then never match.
 lemma sheafRestrictPushforwardIso_hom_hom_app (G : (TopCat.of s).Sheaf A)
     (V : Opens (TopCat.of s)) :
-    (hs.sheafRestrictPushforwardIso G).hom.hom.app (op V) =
+    (hs.sheafRestrictPushforwardIso G).hom.hom.app (op V : (Opens s)ᵒᵖ) =
       eqToHom (Opens.sheafRestrict_obj_obj_obj' ⟨s, hs⟩ _ V) ≫
         eqToHom (TopCat.Sheaf.pushforward_obj_obj_obj (TopCat.ofHom (ContinuousMap.subtypeVal s))
           G (hs.isOpenEmbedding_subtypeVal.isOpenMap.functor.obj V)) ≫
@@ -92,9 +94,11 @@ map of `G` along the equality of the preimage of the image of `V` with `V`, foll
 `eqToHom`s of `TopCat.Sheaf.pushforward_obj_obj_obj` and `Opens.sheafRestrict_obj_obj_obj'`, as in
 `Opens.sheafRestrictPushforwardIso_inv_hom_app`. -/
 @[simp]
+-- `op V` is typed in `Opens s`, not `Opens (TopCat.of s)`: `simp` reduces `(TopCat.of s).carrier`
+-- to `s` in a goal but not in the keys of a lemma, which would then never match.
 lemma sheafRestrictPushforwardIso_inv_hom_app (G : (TopCat.of s).Sheaf A)
     (V : Opens (TopCat.of s)) :
-    (hs.sheafRestrictPushforwardIso G).inv.hom.app (op V) =
+    (hs.sheafRestrictPushforwardIso G).inv.hom.app (op V : (Opens s)ᵒᵖ) =
       G.obj.map (eqToHom (Opens.map_functor_eq' (TopCat.ofHom (ContinuousMap.subtypeVal s))
           hs.isOpenEmbedding_subtypeVal V)).op ≫
         eqToHom (TopCat.Sheaf.pushforward_obj_obj_obj (TopCat.ofHom (ContinuousMap.subtypeVal s))

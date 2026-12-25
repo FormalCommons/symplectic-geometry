@@ -198,9 +198,12 @@ variable {C}
 `Y` is the restriction map of `G` along the equality of the image of `V` in `Y` with the image
 under `f` of its preimage in `X`. -/
 @[simp]
+-- `op V` is typed in `Opens` of the open itself, not of its `TopCat.of`: `simp` reduces
+-- `(TopCat.of _).carrier` in a goal but not in the keys of a lemma, which would then never match.
 lemma sheafPullbackCompPushforwardIso_hom_app_hom_app (G : Y.Sheaf C)
     (V : Opens (hf.isOpenMap.functor.obj ⊤)) :
-    ((hf.sheafPullbackCompPushforwardIso C).hom.app G).hom.app (op V) =
+    ((hf.sheafPullbackCompPushforwardIso C).hom.app G).hom.app
+      (op V : (Opens (hf.isOpenMap.functor.obj ⊤))ᵒᵖ) =
       G.obj.map (eqToHom (hf.functor_obj_map_isoFunctorObjTop_hom V).symm).op := by
   exact Functor.sheafPushforwardContinuousComp'_hom_app_hom_app _ _ _ _ _ _ _
 
@@ -208,9 +211,12 @@ lemma sheafPullbackCompPushforwardIso_hom_app_hom_app (G : Y.Sheaf C)
 `Y` is the restriction map of `G` along the equality of the image under `f` of the preimage of `V`
 in `X` with the image of `V` in `Y`. -/
 @[simp]
+-- `op V` is typed in `Opens` of the open itself, not of its `TopCat.of`: `simp` reduces
+-- `(TopCat.of _).carrier` in a goal but not in the keys of a lemma, which would then never match.
 lemma sheafPullbackCompPushforwardIso_inv_app_hom_app (G : Y.Sheaf C)
     (V : Opens (hf.isOpenMap.functor.obj ⊤)) :
-    ((hf.sheafPullbackCompPushforwardIso C).inv.app G).hom.app (op V) =
+    ((hf.sheafPullbackCompPushforwardIso C).inv.app G).hom.app
+      (op V : (Opens (hf.isOpenMap.functor.obj ⊤))ᵒᵖ) =
       G.obj.map (eqToHom (hf.functor_obj_map_isoFunctorObjTop_hom V)).op := by
   exact Functor.sheafPushforwardContinuousComp'_inv_app_hom_app _ _ _ _ _ _ _
 

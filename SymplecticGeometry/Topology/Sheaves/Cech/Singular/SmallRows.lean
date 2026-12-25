@@ -184,7 +184,8 @@ lemma cochainComplexEval_cechSingularExtraCodegeneracy (p q : ℕ)
   rfl
 
 /-- The value of the retraction on a small simplex `σ`. -/
-@[simp]
+-- Not `@[simp]`: an implicit argument of its left side holds `(TopCat.of _).carrier`, which `simp`
+-- reduces in a goal but not in the keys of a lemma, so `simp` never uses it. It is used by `rw`.
 lemma smallCochainComplexOfFamilyEval_cechSingularSmallRetraction (q : ℕ)
     (x : ((cechSingularCosimplicial L U).obj ⦋0⦌).X q)
     (σ : (Y.smallSingularSubcomplex (fun i ↦ (U i : Set Y)) : SSet) _⦋q⦌) :
