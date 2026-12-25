@@ -864,8 +864,11 @@ radius `D.r k`, such that `negGradientFlow g hf T` carries the point read from
 `(h p τ (ν τ p s u), ν τ p s u)` to the point read from `(Γ' τ p s u, u)`, and such that `ν` takes
 every value near `z` at small `τ`, with `s` and `u` in balls as small as one likes. These are the
 data that `SymplecticGeometry.exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow` gives.
+Let `O` be a neighbourhood in `M` of the point read from `(Γ' 0 p 0 0, 0)` for every `p ∈ A`.
 
-Then there are `τ₁ ∈ (0, τ₀]`, `δ₁' ∈ (0, δ₁]` and `δ₂' ∈ (0, δ₂]` such that, for every entrance
+Then there are `τ₁ ∈ (0, τ₀]`, `δ₁' ∈ (0, δ₁]` and `δ₂' ∈ (0, δ₂]` such that the point read from
+`(Γ' τ p s u, u)` lies in `O` for all `τ ∈ [0, τ₁]`, `p ∈ A`, `‖s‖ ≤ δ₁'` and `‖u‖ ≤ δ₂'`, and
+such that, for every entrance
 radius `ρ₂ ∈ (0, min δ₂' r']` of box `k + 1`, written `D'` for `D` with `ρ₀ (k + 1) = ρ₂`,
 `r (k + 1) = r'` and `T (k + 1) = T`, there are `τ₃ ∈ (0, τ₁]` and `ε' > 0` such that, for
 `τ ∈ [0, τ₃]` and `p ∈ A`, every `v` with `‖v - z‖ ≤ ε'` is `ν τ p s u` for some `‖s‖ ≤ δ₁'` and
@@ -925,6 +928,7 @@ theorem exists_continuousOn_mem_paramChains_succ_of_discs {k : ℕ} (hΦ : D.Rea
         Γ' x.1.1 x.1.2 x.2.1 x.2.2)
       ((Icc 0 τ₀ ×ˢ A) ×ˢ closedBall 0 δ₁ ×ˢ closedBall 0 δ₂))
     (hΓ0 : ∀ p ∈ A, Γ' 0 p 0 0 ∈ ball 0 r' \ {0})
+    {O : Set M} (hO : ∀ p ∈ A, O ∈ 𝓝 ((D.B (k + 1)).read (Γ' 0 p 0 0, 0)))
     {pr : (D.B (k + 1)).stable → W}
     (hpr : ∀ τ ∈ Icc 0 τ₀, ∀ p ∈ A, ∀ s ∈ closedBall (0 : W) δ₁,
       ∀ v ∈ closedBall (0 : (D.B (k + 1)).unstable) δ₂, pr (Γ' τ p s v) = s)
@@ -949,7 +953,11 @@ theorem exists_continuousOn_mem_paramChains_succ_of_discs {k : ℕ} (hΦ : D.Rea
     (hPh : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
       ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
         ((P (τ, y, v)).2.2 (Fin.last k)).2 = (D.B k).read (h (m (τ, y)) (τ (Fin.last k)) v, v)) :
-    ∃ τ₁ ∈ Ioc 0 τ₀, ∃ δ₁' ∈ Ioc 0 δ₁, ∃ δ₂' ∈ Ioc 0 δ₂, ∀ ρ₂ ∈ Ioc 0 (min δ₂' r'),
+    ∃ τ₁ ∈ Ioc 0 τ₀, ∃ δ₁' ∈ Ioc 0 δ₁, ∃ δ₂' ∈ Ioc 0 δ₂,
+      (∀ q ∈ Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : W) δ₁',
+        ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) δ₂',
+          (D.B (k + 1)).read (Γ' q.1 q.2.1 q.2.2 u, u) ∈ O) ∧
+      ∀ ρ₂ ∈ Ioc 0 (min δ₂' r'),
       ∃ τ₃ ∈ Ioc 0 τ₁, ∃ ε' > (0 : ℝ),
       (∀ τ ∈ Icc 0 τ₃, ∀ p ∈ A, ∀ v ∈ closedBall z ε',
         ∃ s ∈ closedBall (0 : W) δ₁',
@@ -1027,10 +1035,28 @@ theorem exists_continuousOn_mem_paramChains_succ_of_discs {k : ℕ} (hΦ : D.Rea
                 x = P' (τ', (y, s), v') := by
   -- The discs over the compact set of members are entrance discs of box `k + 1` that miss the
   -- critical point, since the disc of `s = 0` at `τ = 0` passes over `0` through a point `≠ 0`.
-  obtain ⟨τ₁, hτ₁, δ₁', hδ₁', δ₂', hδ₂', hball⟩ :=
+  -- The point read from `(Γ' τ p s u, u)` depends continuously on `((τ, p), s, u)`, so it stays
+  -- in `O` near `τ = 0`, `s = 0`, `u = 0`.
+  obtain ⟨τ₁, hτ₁, δ₁', hδ₁', δ₂', hδ₂', hNO, hball⟩ :=
     exists_lipschitzOnWith_mapsTo_of_isCompact hτ₀ hδ₁ hδ₂ hΓL hΓc hA subset_rfl
       (isOpen_ball.sdiff isClosed_singleton) hΓ0
-  refine ⟨τ₁, hτ₁, δ₁', hδ₁', δ₂', hδ₂', fun ρ₂ hρ₂ ↦ ?_⟩
+      (N := {x | (D.B (k + 1)).read (Γ' x.1.1 x.1.2 x.2.1 x.2.2, x.2.2) ∈ O}) fun p hp ↦ by
+        have hmem : ((0 : ℝ), p) ∈ Icc 0 τ₀ ×ˢ A := ⟨left_mem_Icc.2 hτ₀.le, hp⟩
+        have hr'0 : 0 < r' := pos_of_mem_ball (hΓ0 p hp).1
+        have hread0 : ContinuousAt (D.B (k + 1)).read (Γ' 0 p 0 0, 0) :=
+          ((D.B (k + 1)).continuousOn_read hread').continuousAt (prod_mem_nhds
+            (closedBall_mem_nhds_of_mem (hΓ0 p hp).1) (closedBall_mem_nhds _ hr'0))
+        have hcont : ContinuousWithinAt
+            (fun x : (ℝ × X) × W × (D.B (k + 1)).unstable ↦
+              (D.B (k + 1)).read (Γ' x.1.1 x.1.2 x.2.1 x.2.2, x.2.2))
+            ((Icc 0 τ₀ ×ˢ A) ×ˢ closedBall 0 δ₁ ×ˢ closedBall 0 δ₂) ((0, p), 0, 0) :=
+          ContinuousAt.comp_continuousWithinAt (x := ((0, p), 0, 0))
+            (f := fun x : (ℝ × X) × W × (D.B (k + 1)).unstable ↦
+              (Γ' x.1.1 x.1.2 x.2.1 x.2.2, x.2.2)) hread0
+            ((hΓc ((0, p), 0, 0) ⟨hmem, mem_closedBall_self hδ₁.le,
+              mem_closedBall_self hδ₂.le⟩).prodMk continuousWithinAt_snd.snd)
+        exact hcont.preimage_mem_nhdsWithin (hO p hp)
+  refine ⟨τ₁, hτ₁, δ₁', hδ₁', δ₂', hδ₂', fun q hq u hu ↦ hNO q hq u hu, fun ρ₂ hρ₂ ↦ ?_⟩
   -- The exit coordinate `ν` covers the exits near `z` with `‖s‖ ≤ δ₁'` and `‖u‖ ≤ ρ₂`.
   obtain ⟨τ₃, hτ₃, ε', hε', hcov⟩ := hcover δ₁' hδ₁'.1 ρ₂ hρ₂.1
   refine ⟨min τ₁ τ₃, ⟨lt_min hτ₁.1 hτ₃.1, min_le_left _ _⟩, ε', hε',
