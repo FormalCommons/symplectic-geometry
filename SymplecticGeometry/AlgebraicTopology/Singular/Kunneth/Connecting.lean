@@ -158,14 +158,24 @@ def shufflePairShortComplexMap :
     (congrArg (fun f ↦ shuffleRel X Y A R S ≫ TopPair.singularChainComplexMap f (R ⊗ S))
       (TauCeti.TopTriple.totalToOuter_app_ofSubset _).symm)).symm
 
+-- Stated in the type of the right side: the left side's type agrees with it only after
+-- unfolding `tensorLeftShortComplex` and the short complex of the triple, and `simp` needs the
+-- two to agree reducibly to close the goal. The same holds for `shufflePairShortComplexMap_τ₂`.
 @[simp]
 theorem shufflePairShortComplexMap_τ₁ :
-    (shufflePairShortComplexMap X Y A B R S).τ₁ = shuffleRel X (TopPair.ofSubset B).snd A R S ≫
-      TopPair.singularChainComplexMap (TopPair.prodExcisionFst A B) (R ⊗ S) := (rfl)
+    Eq (α := (TopPair.ofSubset A).singularChainComplex R ⊗
+        (TopCat.toSSet.obj (TopPair.ofSubset B).snd).chainComplex S ⟶
+        (TauCeti.TopTriple.innerPair.obj (TopPair.prodUnionTripleFst A B)).singularChainComplex
+          (R ⊗ S))
+      (shufflePairShortComplexMap X Y A B R S).τ₁
+      (shuffleRel X (TopPair.ofSubset B).snd A R S ≫
+        TopPair.singularChainComplexMap (TopPair.prodExcisionFst A B) (R ⊗ S)) := (rfl)
 
 @[simp]
 theorem shufflePairShortComplexMap_τ₂ :
-    (shufflePairShortComplexMap X Y A B R S).τ₂ = shuffleRel X Y A R S := (rfl)
+    Eq (α := (TopPair.ofSubset A).singularChainComplex R ⊗ (TopCat.toSSet.obj Y).chainComplex S ⟶
+        (TopPair.ofSubset (fst X Y ⁻¹' A)).singularChainComplex (R ⊗ S))
+      (shufflePairShortComplexMap X Y A B R S).τ₂ (shuffleRel X Y A R S) := (rfl)
 
 @[simp]
 theorem shufflePairShortComplexMap_τ₃ :
