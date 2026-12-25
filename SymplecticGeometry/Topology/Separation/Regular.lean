@@ -8,16 +8,20 @@ module
 public import Mathlib.Topology.Separation.Regular
 
 /-!
-# Separating neighbourhoods of finitely many points inside a product neighbourhood
+# Neighbourhoods in regular spaces
 
 In a regular `T₁` space, a family `p : ι → X` of distinct points, indexed by a finite type,
 has open neighbourhoods `N k` of the points `p k` whose closures contain no other point of the
 family and lie in given neighbourhoods `P k` of the points, and whose product lies in a given
 neighbourhood of `p` in `ι → X`.
 
+For a continuous section `s` of a continuous map `π : X → B` to a regular space, the points near
+the image of `s` that lie over points near `b` are near `s b`.
+
 ## Main results
 
 * `exists_isOpen_nhds_pi_separating`: such neighbourhoods exist.
+* `nhdsSet_range_inf_comap_nhds_le`: the statement on sections.
 -/
 
 public section
@@ -49,5 +53,22 @@ theorem exists_isOpen_nhds_pi_separating {ι X : Type*} [Finite ι] [Topological
     fun j k hjk h ↦ (hCs k (hcl k h)).1.2 j hjk rfl,
     fun k z hz ↦ (hCs k (hcl k hz)).2,
     fun y hy ↦ hst fun k _ ↦ (hCs k (interior_subset (hy k trivial))).1.1⟩
+
+/-- Let `s` be a continuous section of a continuous map `π : X → B` to a regular space. A point
+that is close to the image of `s` and lies over a point close to `b` is close to `s b`: the
+filter of neighbourhoods of the image of `s`, restricted to the preimage of the neighbourhoods of
+`b`, is finer than the neighbourhoods of `s b`. -/
+theorem nhdsSet_range_inf_comap_nhds_le {X B : Type*} [TopologicalSpace X] [TopologicalSpace B]
+    [RegularSpace B] {π : X → B} {s : B → X} (hπ : Continuous π) (hs : Continuous s)
+    (hπs : ∀ b, π (s b) = b) (b : B) : 𝓝ˢ (range s) ⊓ comap π (𝓝 b) ≤ 𝓝 (s b) := by
+  refine (nhds_basis_opens (s b)).ge_iff.2 fun U ⟨hbU, hU⟩ ↦ ?_
+  obtain ⟨C, hC, hCc, hCU⟩ :=
+    exists_mem_nhds_isClosed_subset (hs.continuousAt.preimage_mem_nhds (hU.mem_nhds hbU))
+  refine mem_inf_of_inter ((hU.union (hCc.isOpen_compl.preimage hπ)).mem_nhdsSet.2 ?_)
+    (preimage_mem_comap hC) fun y ⟨hy, hyC⟩ ↦ hy.resolve_right (not_not_intro hyC)
+  rintro _ ⟨c, rfl⟩
+  by_cases hc : c ∈ C
+  · exact Or.inl (hCU hc)
+  · exact Or.inr (by simpa [hπs] using hc)
 
 end

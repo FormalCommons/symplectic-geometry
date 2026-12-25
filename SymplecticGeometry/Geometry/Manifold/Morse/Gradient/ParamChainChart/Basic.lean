@@ -582,6 +582,20 @@ theorem IsParamChart.exists_homeomorph {Y : Type*} [TopologicalSpace Y] {k : ℕ
   rw [closure_Ioc hP.pos.ne]
 
 variable {D} in
+/-- A parametrization `P` of a set `G` of chains by the corner cube
+`[0, a] ^ (k + 1) × S × closedBall 0 (r k)` (`BoxChainData.IsParamChart`) maps each point of
+that cube into the closure of `G`. -/
+theorem IsParamChart.apply_mem_closure {Y : Type*} [TopologicalSpace Y] {k : ℕ} {a : ℝ}
+    {S : Set Y} {G : Set (Chains M (k + 1))}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
+    (hP : D.IsParamChart Γ k a S G P) {q : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable}
+    (hq : q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k))) :
+    P q ∈ closure G := by
+  obtain ⟨e, he⟩ := hP.exists_homeomorph
+  rw [← he ⟨q, hq⟩]
+  exact (e ⟨q, hq⟩).property
+
+variable {D} in
 /-- The pieces of the chains of a parametrization (`BoxChainData.IsParamChart`) at a positive
 box parameter: for `(τ, y, v)` in the cube with `0 < τ i`, the piece `i` of `P (τ, y, v)` is a
 piece of box `i` of box time `-Real.log (τ i)` (`BoxChainData.segmentPieces`), along the
