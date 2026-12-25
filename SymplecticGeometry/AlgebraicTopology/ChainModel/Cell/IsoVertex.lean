@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Basic
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.MapEquiv
 
 /-!
 # Isomorphisms of cells realized by a map of vertices
@@ -229,24 +230,32 @@ theorem e_symm_comp_apply_val (g : Y ⟶ Z) (e' : Y.triangulation.ι ≃ Z.trian
       Finsupp.mapDomain (e.trans e') (X.triangulation.e.symm x).val := by
   rw [ConcreteCategory.comp_apply, he', he, ← Finsupp.mapDomain_comp, Equiv.coe_trans]
 
+/-- If an equivalence of vertices `e` realizes an isomorphism of cells `f`, it maps the faces of
+the triangulating complex of `X` onto those of `Y`. -/
+theorem map_triangulation_K_eq :
+    X.triangulation.K.toPreAbstractSimplicialComplex.map e.toEmbedding =
+      Y.triangulation.K.toPreAbstractSimplicialComplex := by
+  refine SetLike.ext fun σ => ?_
+  obtain ⟨τ, rfl⟩ : ∃ τ, τ.map e.toEmbedding = σ :=
+    ⟨σ.map e.symm.toEmbedding, by simp [Finset.map_map]⟩
+  rw [map_mem_triangulation_K_iff (φ := e.toEmbedding) f he, Finset.map_eq_image]
+  exact PreAbstractSimplicialComplex.image_mem_map_iff e.injective
+
 /-- The order isomorphism `σ ↦ e '' σ` of the faces of the triangulating complexes of `X` and
-`Y`, for an equivalence of vertices `e` that realizes an isomorphism of cells `f`. -/
-def faceOrderIso : Face X.triangulation.K ≃o Face Y.triangulation.K where
-  toEquiv := e.finsetCongr.subtypeEquiv fun _ =>
-    (map_mem_triangulation_K_iff (φ := e.toEmbedding) f he).symm
-  map_rel_iff' {σ τ} := by
-    rw [face_le_iff, face_le_iff]
-    exact Finset.map_subset_map
+`Y`, for an equivalence of vertices `e` that realizes an isomorphism of cells `f`: the order
+isomorphism `AbstractSimplicialComplex.faceOrderIsoOfMapEq` of `map_triangulation_K_eq`. -/
+def faceOrderIso : Face X.triangulation.K ≃o Face Y.triangulation.K :=
+  faceOrderIsoOfMapEq (map_triangulation_K_eq f e he)
 
 @[simp]
 theorem faceOrderIso_apply_val (σ : Face X.triangulation.K) :
     (faceOrderIso f e he σ).val = σ.val.map e.toEmbedding :=
-  (rfl)
+  faceOrderIsoOfMapEq_apply_val _ σ
 
 @[simp]
 theorem faceOrderIso_symm_apply_val (τ : Face Y.triangulation.K) :
     ((faceOrderIso f e he).symm τ).val = τ.val.map e.symm.toEmbedding :=
-  (rfl)
+  faceOrderIsoOfMapEq_symm_apply_val _ τ
 
 /-- The order isomorphism of faces given by `e` maps a face of the triangulating complex of `X`
 into the subcomplex of `f.idxIso s` exactly when the face lies in the subcomplex of `s`. -/
