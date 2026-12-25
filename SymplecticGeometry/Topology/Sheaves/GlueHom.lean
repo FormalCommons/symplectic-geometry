@@ -180,7 +180,8 @@ variable (hU : IsOpenCover U) (hφ : AgreeOnOverlaps φ)
 
 /-- The component of the glued morphism at the image of an open `V` of `U i` is the component of
 `φ i` at `V`. -/
-@[simp]
+-- Not `@[simp]`: the right side has the type of the left only by unfolding `Opens.sheafRestrict`.
+-- `simp` rewrites with this lemma but then cannot close the goal it leaves.
 theorem glueHom_hom_app (i : ι) (V : Opens (U i)) :
     (glueHom hU φ hφ).hom.app (op ((U i).isOpenEmbedding_ofHomVal.functor.obj V)) =
       (φ i).hom.app (op V) :=
