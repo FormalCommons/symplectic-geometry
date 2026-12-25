@@ -30,6 +30,8 @@ manifold `M` converges to a map `v` in `C¹` on compact subsets. This file names
 * `SymplecticGeometry.TendstoLocallyC1On.mono`: the convergence passes to a subset.
 * `SymplecticGeometry.TendstoLocallyC1On.comp_tendsto`: and to a finer filter of indices, such as
   along a subsequence.
+* `SymplecticGeometry.TendstoLocallyC1On.congr_right`: on an open set, the convergence depends
+  only on the values of the limit on that set.
 * `SymplecticGeometry.TendstoLocallyC1On.tendsto_comp`: on an open set and through an inducing
   `e`, the maps converge along points that converge in the set, where the limit is continuous.
 
@@ -69,7 +71,7 @@ structure TendstoLocallyC1On (e : M → F) (u : ι → G → M) (v : G → M) (l
 
 namespace TendstoLocallyC1On
 
-variable {I} {e : M → F} {u : ι → G → M} {v : G → M} {l : Filter ι} {s t : Set G}
+variable {I} {e : M → F} {u : ι → G → M} {v v' : G → M} {l : Filter ι} {s t : Set G}
 
 /-- Convergence in `C¹_loc` on `s` gives it on every subset of `s`. -/
 theorem mono (h : TendstoLocallyC1On I e u v l s) (hts : t ⊆ s) :
@@ -86,6 +88,18 @@ theorem comp_tendsto (h : TendstoLocallyC1On I e u v l s) {l' : Filter κ} {g : 
   tendstoLocallyUniformlyOn_comp := h.tendstoLocallyUniformlyOn_comp.comp_tendsto hg
   tendsto_apply y hy := (h.tendsto_apply y hy).comp hg
   tendstoLocallyUniformlyOn_fderiv α := (h.tendstoLocallyUniformlyOn_fderiv α).comp_tendsto hg
+
+/-- Convergence in `C¹_loc` on an open set `s` depends only on the values of the limit on `s`:
+it passes to a limit `v'` that agrees with `v` on `s`. -/
+theorem congr_right (h : TendstoLocallyC1On I e u v l s) (hs : IsOpen s) (hv : EqOn v v' s) :
+    TendstoLocallyC1On I e u v' l s where
+  tendstoLocallyUniformlyOn_comp :=
+    h.tendstoLocallyUniformlyOn_comp.congr_right fun _ hy ↦ congrArg e (hv hy)
+  tendsto_apply y hy := hv hy ▸ h.tendsto_apply y hy
+  tendstoLocallyUniformlyOn_fderiv α := by
+    rw [← hv.inter_preimage_eq]
+    exact (h.tendstoLocallyUniformlyOn_fderiv α).congr_right fun y hy ↦
+      (hv.comp_left.eventuallyEq_of_mem (hs.mem_nhds hy.1)).fderiv_eq
 
 /-- **Convergence along moving points.** Let the maps `u k` converge to `v` in `C¹_loc` on an
 open set `s`, read through an inducing `e`. If `y k → x` along `l`, with `x ∈ s` and `v`

@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Linearization
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.InhomogeneousPerturbation
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.Geometry.Symplectic.StableMap.LinearizedOperator
 import SymplecticGeometry.Geometry.Symplectic.StableMap.PerturbationDeriv
@@ -110,8 +111,7 @@ theorem hasDerivAt_sectionInChart_inhomogeneousTermInChart (hn : 1 ≤ n)
         (extChartAt I (u 0 ⟨i, x⟩) (u 0 ⟨i, x⟩))
         (deriv (fun t ↦ extChartAt I (u 0 ⟨i, x⟩) (u t ⟨i, x⟩)) 0)) 0 := by
   have hg : DifferentiableAt ℝ (fun t ↦ extChartAt I (u 0 ⟨i, x⟩) (u t ⟨i, x⟩)) 0 :=
-    mdifferentiableAt_iff_differentiableAt.1
-      ((mdifferentiableAt_extChartAt (mem_chart_source H' (u 0 ⟨i, x⟩))).comp 0 hu)
+    hu.differentiableAt_extChartAt_comp (mem_extChartAt_source _)
   have hB : DifferentiableAt ℝ
       (inhomogeneousTermInChart J ν x (u 0 ⟨i, x⟩) (extChartAt 𝓘(ℝ, ℂ) x x))
       (extChartAt I (u 0 ⟨i, x⟩) (u 0 ⟨i, x⟩)) :=
