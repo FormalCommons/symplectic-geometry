@@ -18,22 +18,27 @@ that sends `M` to `B ⊗[A] M`, with the `B`-module structure that the algebra s
 a linear map `f` to its base change `f.baseChange B`, which sends `b ⊗ m` to `b ⊗ f m`
 (`ModuleCat.baseChange_map_tmul`). It is additive.
 
-The functor is reducible, so the carrier of `(baseChange A B).obj M` is `B ⊗[A] M` at reducible
-transparency, and `simp` sees through it: the generic lemmas `map_add`, `map_sub`, `map_neg`,
-`map_zero`, `map_sum`, `map_nsmul`, `map_zsmul` and `map_smul`, and `eq_self`,
-`Function.comp_apply` and `id_eq`, apply to morphisms out of `(baseChange A B).obj M` and to
-elements of `B ⊗[A] M` taken in it, also where Lean forms a combination of such elements with the
-operations of `B ⊗[A] M` but gives it the carrier as type. So `simp` evaluates
-`(baseChange A B).map f`, and every morphism out of `(baseChange A B).obj M`, on sums, differences,
-negations, multiples and finite sums of pure tensors without a lemma for each operation. A
-morphism `φ` sends a scalar multiple `a • x` by `a : A` to `algebraMap A B a • φ x`, since a
-`B`-module need not have an action of `A`
+The functor is a definition marked `instance_reducible`: Lean unfolds it when it unifies
+instances, but not at reducible transparency. So `simp` keeps `(baseChange A B).map f`, and the
+lemmas about functors and natural transformations, such as `Functor.map_comp`, `Functor.map_zero`
+and naturality, apply to it under `simp` and `rw`. Yet the instances of the carrier of
+`(baseChange A B).obj M` agree with those of `B ⊗[A] M` at instance transparency, so the generic
+lemmas `map_add`, `map_sub`, `map_neg`, `map_zero`, `map_sum`, `map_nsmul`, `map_zsmul` and
+`map_smul` apply to morphisms out of `(baseChange A B).obj M`, also where Lean forms a combination
+of elements of `B ⊗[A] M` with the operations of `B ⊗[A] M` but gives it the carrier as type. So
+`simp` evaluates `(baseChange A B).map f`, and every morphism out of `(baseChange A B).obj M`, on
+sums, differences, negations, multiples and finite sums of pure tensors without a lemma for each
+operation. A morphism `φ` sends a scalar multiple `a • x` by `a : A` to `algebraMap A B a • φ x`,
+since a `B`-module need not have an action of `A`
 (`ModuleCat.baseChange_obj_map_smul_eq_algebraMap_smul`).
 
-`simp` puts `(baseChange A B).obj M` in the form `of B (B ⊗[A] M)` (`ModuleCat.baseChange_obj`).
-A lemma about a morphism out of it whose left-hand side `simp` should find states the type of the
-linear map explicitly, as `ModuleCat.baseChange_obj_map_smul_eq_algebraMap_smul` and the lemmas on
-the counit below do.
+In the types of the terms it visits, `simp` writes `(baseChange A B).obj M` as `of B (B ⊗[A] M)`
+(`ModuleCat.baseChange_obj`), whose carrier is `B ⊗[A] M` by reduction. A `simp` lemma that
+applies a morphism out of or into `(baseChange A B).obj M` to an element therefore gives the
+type of the linear map explicitly, with `B ⊗[A] M` in place of the carrier, so that `simp` finds
+it: so do `ModuleCat.baseChange_map_tmul`, `ModuleCat.baseChange_obj_map_smul_eq_algebraMap_smul`
+and the lemmas below on the isomorphism with extension of scalars and on the counit. `rw` uses
+them too.
 
 Mathlib's `ModuleCat.extendScalars` along `algebraMap A B` gives the same modules up to Tau Ceti's
 isomorphism `ModuleCat.extendScalarsAlgebraMapIso`, but its tensor product is taken over the
@@ -67,8 +72,8 @@ variable (A : Type u) (B : Type w) [CommRing A] [CommRing B] [Algebra A B]
 
 /-- **Base change** to an `A`-algebra `B`, as a functor from `A`-modules to `B`-modules: it sends
 `M` to `B ⊗[A] M` and a linear map `f` to `f.baseChange B`. -/
-@[simps obj]
-abbrev baseChange : ModuleCat.{v} A ⥤ ModuleCat.{max v w} B where
+@[expose, instance_reducible, simps obj]
+def baseChange : ModuleCat.{v} A ⥤ ModuleCat.{max v w} B where
   obj M := of B (B ⊗[A] M)
   map f := ofHom (f.hom.baseChange B)
   map_id _ := hom_ext LinearMap.baseChange_id
@@ -88,9 +93,14 @@ theorem baseChange_map_ofHom {M N : Type v} [AddCommGroup M] [Module A M] [AddCo
     (baseChange A B).map (ofHom f) = ofHom (f.baseChange B) :=
   (rfl)
 
-/-- The image of a morphism `f` under `ModuleCat.baseChange` sends `b ⊗ m` to `b ⊗ f m`. -/
+/-- The image of a morphism `f` under `ModuleCat.baseChange` sends `b ⊗ m` to `b ⊗ f m`.
+
+The type of the linear map is given explicitly, as `B ⊗[A] M →ₗ[B] B ⊗[A] N`, so that `simp`
+finds the lemma once it has written the objects as `of B (B ⊗[A] _)`. -/
+@[simp]
 theorem baseChange_map_tmul {M N : ModuleCat.{v} A} (f : M ⟶ N) (b : B) (m : M) :
-    (baseChange A B).map f (b ⊗ₜ m) = b ⊗ₜ f m :=
+    DFunLike.coe (F := B ⊗[A] M →ₗ[B] B ⊗[A] N) (ConcreteCategory.hom ((baseChange A B).map f))
+      (b ⊗ₜ m) = b ⊗ₜ f m :=
   LinearMap.baseChange_tmul ..
 
 /-- A morphism `φ` out of `(baseChange A B).obj M` sends a scalar multiple `a • x` by `a : A` in
@@ -138,18 +148,27 @@ theorem baseChangeIsoExtendScalars_inv_app (M : ModuleCat.{v} A) :
   (rfl)
 
 /-- `ModuleCat.baseChangeIsoExtendScalars` sends `b ⊗ m` in `B ⊗[A] M` to `b ⊗ m` in the extension
-of scalars of `M`. -/
+of scalars of `M`.
+
+The type of the linear map is given explicitly, so that `simp` finds the lemma. -/
 @[simp]
 theorem baseChangeIsoExtendScalars_hom_app_tmul (M : ModuleCat.{v} A) (b : B) (m : M) :
-    (baseChangeIsoExtendScalars A B).hom.app M (b ⊗ₜ m) = b ⊗ₜ[A, algebraMap A B] m :=
+    DFunLike.coe (F := B ⊗[A] M →ₗ[B] (extendScalars (algebraMap A B)).obj M)
+      (ConcreteCategory.hom ((baseChangeIsoExtendScalars A B).hom.app M)) (b ⊗ₜ m) =
+      b ⊗ₜ[A, algebraMap A B] m :=
   extendScalarsAlgebraMapIso_inv_tmul M b m
 
 /-- The inverse of `ModuleCat.baseChangeIsoExtendScalars` sends `b ⊗ m` in the extension of scalars
-of `M` to `b ⊗ m` in `B ⊗[A] M`. -/
+of `M` to `b ⊗ m` in `B ⊗[A] M`.
+
+The types of the linear map and of its argument are given explicitly, so that `simp` finds the
+lemma: without the second, Lean would take the type of `b ⊗ m` as that of the argument. -/
 @[simp]
 theorem baseChangeIsoExtendScalars_inv_app_tmul (M : ModuleCat.{v} A) (b : B) (m : M) :
-    (baseChangeIsoExtendScalars A B).inv.app M (b ⊗ₜ[A, algebraMap A B] m) =
-      (b ⊗ₜ[A] m : B ⊗[A] M) :=
+    DFunLike.coe (F := (extendScalars (algebraMap A B)).obj M →ₗ[B] B ⊗[A] M)
+      (α := (extendScalars (algebraMap A B)).obj M)
+      (ConcreteCategory.hom ((baseChangeIsoExtendScalars A B).inv.app M))
+      (b ⊗ₜ[A, algebraMap A B] m) = b ⊗ₜ[A] m :=
   extendScalarsAlgebraMapIso_hom_tmul M b m
 
 /-- Base change to an `A`-algebra `B` is left adjoint to restriction of scalars along
