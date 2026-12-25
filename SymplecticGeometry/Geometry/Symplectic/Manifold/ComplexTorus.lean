@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.Torus.Basic
 import SymplecticGeometry.Algebra.Module.ZLattice.Complex
 import TauCeti.LinearAlgebra.Determinant.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 
 /-!
 # Complex tori as standard symplectic tori
@@ -257,8 +258,7 @@ theorem eval₂_torusSymplecticForm_mfderiv_latticeTorusCover_pos
   -- The tangent vectors `1` and `I` are elaborated in `ℂ`, not in `TangentSpace 𝓘(ℝ, ℂ) z`, so
   -- the evaluation lemmas only match up to that identification.
   erw [SmoothForm.eval₂_mpullback] at h
-  have hc := SymplecticForm.constSmooth_apply stdComplexSymplecticForm z (1 : ℂ) I
-  erw [SmoothBundleForm.eval₂_apply] at hc
+  have hc := SymplecticForm.constSmooth_val_apply_pair stdComplexSymplecticForm z (1 : ℂ) I
   rw [h]
   erw [SmoothBundleForm.eval₂_apply]
   simp only [SmoothBundleForm.smul_apply, smul_apply, hc,
