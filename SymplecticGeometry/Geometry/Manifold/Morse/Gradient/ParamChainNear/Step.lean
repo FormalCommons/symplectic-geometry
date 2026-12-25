@@ -192,7 +192,58 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
     simp only [Function.update_self] at hρ₂e hr'e hT'e hΓe
     have hwk : (D.B k).q.symm ((D.B k).unstableEquivKer z) = w k := by
       simpa only [Function.update_self] using hw k k.lt_succ_self
-    trace_state
+    -- The broken chain leaves box `k` at `w k` and enters box `k + 1` at `φ (T (k + 1)) (w k)`.
+    have hok : ((P (0, s, v₀)).2.2 ⟨k, by omega⟩).2 = w k := hb.exit_eq ⟨k, by omega⟩
+    have hek : ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).1 =
+        negGradientFlow g hf (T (k + 1)) (w k) := by
+      have h := hb.followsFlow.entrance_succ ⟨k, by omega⟩
+      rw [hb.exit_eq ⟨k, by omega⟩] at h
+      exact h
+    have ha₀ : 0 < a₀ := ht.isGluingChart.isParamChart.pos
+    have hr : 0 < r (k + 1) := hr'e ▸ hρ₂.trans hρ₂r
+    have hfe := hb.entrance_succ_mem_Ioo ⟨k, by omega⟩
+    -- TODO: the case `k + 1 = n` and `q = D.c (n + 1)`, where the broken chain may leave the
+    -- last box at its critical point; it needs the analogue for box `k + 1` of
+    -- `IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_eq`.
+    by_cases hnq : k + 1 < n ∨ q ≠ D.c (n + 1)
+    swap
+    · sorry
+    have hoq : f q ≤ f ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).2 ∧
+        f ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).2 < f (D.c (k + 1 + 1)) := by
+      rcases hk.lt_or_eq with hkn | rfl
+      · have h := hb.exit_castSucc_mem_Ioo ⟨k + 1, hkn⟩
+        exact ⟨hb.le_exit_castSucc ⟨k + 1, hkn⟩, h.2⟩
+      · have h := hb.exit_last_mem_Ioo (hnq.resolve_left (lt_irrefl _))
+        exact ⟨h.1.le, h.2⟩
+    -- The broken chain enters box `k + 1` at a point read as `(y₁, 0)`, `‖y₁‖ ≤ r (k + 1)`, and
+    -- leaves it at a point read as `(0, v₁)`.
+    obtain ⟨y₁, hy₁, he₁⟩ : ∃ y₁ : (D.B (k + 1)).stable, ‖y₁‖ ≤ r (k + 1) ∧
+        ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).1 = (D.B (k + 1)).read (y₁, 0) := by
+      sorry
+    obtain ⟨v₁, hv₁, ho₁⟩ := hb.exists_exit_eq_read ⟨k + 1, by omega⟩
+    obtain ⟨Ne, hNe, hpiece⟩ := ht.exists_nhds_eventually_exists_mem_boxPieces hb hisol hΦ
+      ⟨k + 1, by omega⟩ hr (ht.r_le (k + 1)) (ht.isBoxFlow hk) (ht.mapsTo_addL hk) hnd hSB hUB
+      (hfe.2.le.trans (hb.c_le ⟨k, by omega⟩)) hoq.1 ⟨hoq.2, hfe.1⟩ hy₁ he₁
+      (hb.entrance_mem_stableSet ⟨k + 1, by omega⟩) (mem_closedBall_zero_iff.1 hv₁) ho₁
+      (hb.exit_mem_unstableSet ⟨k + 1, by omega⟩) (ρ₀ (k + 1)) (T (k + 1)) (lt_min hδ ha₀) hV
+    -- TODO: the piece of box `k + 1` along `u`, from
+    -- `IsGluingTower.exists_nhds_eventually_exists_mem_boxPieces` at the radius `r (k + 1)` and
+    -- the entrance radius `ρ₀ (k + 1)`, with `δ` replaced by `min δ a₀`. It gives a
+    -- neighbourhood `Ne` of the entrance point of box `k + 1`.
+    -- TODO: by continuity of `(t, y) ↦ φ (T (k + 1)) (φ t y)` at `(0, w k)`, and of the unstable
+    -- reading of box `k` at `w k = (D.B k).q.symm ((D.B k).unstableEquivKer z)`, choose `ε₁ > 0`
+    -- and `V₁ ∈ 𝓝 (w k)` with `φ (T (k + 1)) (φ t y) ∈ N ∩ Ne` and the unstable reading of
+    -- `φ t y` in `closedBall z ε'` for `|t| < ε₁`, `y ∈ V₁`.
+    -- TODO: apply `exists_eq_negGradientFlow_of_mem_paramChains hΦ hprev` with
+    -- `ε = min ε₁ 1`, and take `δ' = min δ₀ (min a₀ a' * exp (-2))`, `U (j + 1) = N₀ (j + 1)`,
+    -- `V' j = V₀ j` for `j < k`, `V' k = V₁`. The fields of `hprev` agree with those of `ht`
+    -- at the boxes `j ≤ k` (`hfield₁`, `paramChains_congr`) and `a₀ ≤ a' ≤ a₁`.
+    -- TODO: for `u` near `u₀` (the piece lemma and
+    -- `IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_succ_mem_orbit`) and a chain
+    -- `c`: move `c` onto `P₁ (τ', y, v)`, read its entrance into box `k + 1` with
+    -- `hs.exists_succDisc_eq`, append the piece with `mem_pieceChains_snoc` (`hΓe` gives the
+    -- disc, `boxPieces_congr` the data), and conclude with
+    -- `RunsAlongBrokenTrajectory.of_init` and `RunsAlongBrokenTrajectory.flowMove`.
     sorry
 
 end BoxChainData
