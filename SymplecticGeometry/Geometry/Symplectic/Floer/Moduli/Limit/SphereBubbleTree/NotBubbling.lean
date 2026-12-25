@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Limit
+import TauCeti.Topology.MetricSpace.SeparatedBalls
 
 /-!
 # Points that do not bubble in the limit of a sphere component
@@ -50,31 +51,26 @@ variable {J : SmoothAlmostComplexStructure I M} {e : M → F} {δ η : ℝ} {u :
 omit [FiniteDimensional ℝ E] in
 /-- **A point with little energy near it does not bubble.** Let `z` lie in the disc of radius `ρ`
 and `s > 0`. If, for all large `k`, the energy density of `u k` (for the zero Hamiltonians) is
-nonnegative and integrable on `ball z s` with integral at most `c`, where `c < δ`, and the energy
-density of the limit `L.v₀` is nonnegative on the punctured ball `ball z s \ {z}`, then `z` is not
+nonnegative and integrable on `ball z s` with integral at most `c`, where `c < δ`, then `z` is not
 a bubbling point of `L`. -/
 theorem notMem_Z_of_setIntegral_le {z : ℝ × ℝ}
     (hz : z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ) {s c : ℝ} (hs : 0 < s) (hc : c < δ)
     (hu : ∀ᶠ k in atTop,
       (∀ y ∈ ball z s, 0 ≤ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u k) y) ∧
       IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u k)) (ball z s) ∧
-      ∫ y in ball z s, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u k) y ≤ c)
-    (hv : ∀ y ∈ ball z s \ {z}, 0 ≤ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) L.v₀ y) :
+      ∫ y in ball z s, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u k) y ≤ c) :
     z ∉ L.Z := by
   intro hZ
-  obtain ⟨ε, hε, hεs⟩ :=
-    ((L.tendsto_setIntegral_ball z hZ hz).and (Ioo_mem_nhdsGT hs)).exists
-  have hsub : ball z ε ⊆ ball z s := ball_subset_ball hεs.2.le
-  have hle : ∀ᶠ k in atTop,
-      ∫ y in ball z ε, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u k) y ≤ c :=
-    hu.mono fun k ⟨hnn, hint, hlec⟩ ↦
-      (setIntegral_mono_set hint ((ae_restrict_iff' measurableSet_ball).2 (.of_forall hnn))
-        (.of_forall hsub)).trans hlec
-  have hlim := le_of_tendsto hε hle
-  have hnn : 0 ≤ ∫ y in ball z ε \ {z},
-      ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) L.v₀ y :=
-    setIntegral_nonneg (measurableSet_ball.diff (measurableSet_singleton z))
-      fun y hy ↦ hv y ⟨hsub hy.1, hy.2⟩
+  obtain ⟨r, hr, -, hrZ⟩ := exists_pos_ball_subset_and_ball_sdiff_singleton_subset_sdiff
+    (isOpen_ball.preimage equivRealProdCLM.symm.continuous) L.Z.finite_toSet (L.subset_ball hZ)
+  have hle : ∀ᶠ ε in 𝓝[>] 0, L.m z + ∫ y in ball z ε \ {z},
+      ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) L.v₀ y ≤ c := by
+    filter_upwards [L.tendsto_setIntegral_ball z hZ hz, Ioo_mem_nhdsGT hs] with ε hε hεs
+    refine le_of_tendsto hε (hu.mono fun k ⟨hnn, hint, hlec⟩ ↦ ?_)
+    exact (setIntegral_mono_set hint ((ae_restrict_iff' measurableSet_ball).2 (.of_forall hnn))
+      (.of_forall (ball_subset_ball hεs.2.le))).trans hlec
+  have hlim := le_of_tendsto (tendsto_const_nhds.add
+    (tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero hr (L.integrableOn.mono_set hrZ))) hle
   linarith [L.le_mass z hZ hz]
 
 end ChartBubbleTreeLimit
