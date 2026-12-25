@@ -196,11 +196,11 @@ theorem isPLMap_restrict_right_iff {N : Type*} [TopologicalSpace N] {r : Ordered
     ContinuousLinearMap.pi fun v => ContinuousLinearMap.proj v.val
   refine isPLMap_iff.mpr ⟨L ∘ F,
     (TauCeti.isPLOn_continuousAffineMap L.toContinuousAffineMap univ).comp hF
-      (fun _ _ => mem_univ _), fun y => funext fun v => ?_⟩
+      (fun _ _ => mem_univ _), fun x => funext fun v => ?_⟩
   -- The vertex `v` of the restriction is a vertex of `P`, at which `L` evaluates.
-  rw [coord_apply]
-  exact (congrArg (· v.val) ((hFf y).trans (s.coord_apply _))).trans
-    (s.restrict_e_symm_apply hP hA (f (r.e y)) (v : P.vertices)).symm
+  rw [coord_apply (s.restrict P hP A hA)]
+  exact (congrArg (· v.val) ((hFf x).trans (s.coord_apply _))).trans
+    (s.restrict_e_symm_apply hP hA (f x) (v : P.vertices)).symm
 
 /-- **Gluing piecewise-linear maps along subcomplexes.** Let finitely many subcomplexes `P j` of
 `s.K` be given, and let `A j ⊆ M` be the image under `s.e` of the polyhedron of `P j`. If the sets
@@ -226,34 +226,31 @@ theorem isPLMap_of_forall_restrict {N : Type*} [TopologicalSpace N] {t : Ordered
     have hmem (y : Realization s.K) (hy : y ∈ realizationPolyhedron s.K (P j)) : s.e y ∈ A j :=
       hA j ▸ mem_image_of_mem _ hy
     have hL (y : Realization s.K) (hy : y ∈ realizationPolyhedron s.K (P j)) :
-        L y.val = (((s.restrict (P j) (hP j) (A j) (hA j)).e.symm ⟨s.e y, hmem y hy⟩).val :
-          (P j).vertices → ℝ) :=
+        L y.val = (s.restrict (P j) (hP j) (A j) (hA j)).coord ⟨s.e y, hmem y hy⟩ :=
       funext fun v => by
-        rw [restrict_e_symm_apply]
+        rw [coord_apply, restrict_e_symm_apply]
         simp [L]
     refine ⟨F ∘ L, hF.comp (TauCeti.isPLOn_continuousAffineMap L.toContinuousAffineMap _)
       fun z hz => ?_, fun y hy => ?_⟩
     · rw [space_coordSubcomplex] at hz
       obtain ⟨y, hy, rfl⟩ := hz
-      exact ⟨_, (hL y hy).symm⟩
-    · rw [Function.comp_apply, hL y hy, hFf, Function.comp_apply, Homeomorph.apply_symm_apply]
+      exact ⟨⟨s.e y, hmem y hy⟩, (hL y hy).symm⟩
+    · rw [Function.comp_apply, hL y hy, hFf, Function.comp_apply]
   choose G hG hGf using key
-  -- The map read in coordinates, defined on the coordinate image of the realization.
-  let H : (s.ι → ℝ) → (t.ι → ℝ) :=
-    Function.extend (fun y : Realization s.K => (y.val : s.ι → ℝ))
-      (fun y => t.coord (f (s.e y))) 0
-  have hH (y : Realization s.K) : H y.val = t.coord (f (s.e y)) :=
-    (injective_realization_coe s.K).extend_apply _ _ y
-  refine isPLMap_iff.2 ⟨H, Geometry.SimplicialComplex.isPLOn_of_space_cover
-    (fun j => s.K.coordSubcomplex (P j))
-    (fun j => s.K.finite_faces_coordComplex.subset (coordSubcomplex_le _)) ?_ fun j => ?_, hH⟩
+  -- The map read in coordinates, defined on the barycentric coordinates of the points of `M`.
+  let H : (s.ι → ℝ) → (t.ι → ℝ) := Function.extend s.coord (fun x => t.coord (f x)) 0
+  have hH (x : M) : H (s.coord x) = t.coord (f x) := s.coord_injective.extend_apply _ _ x
+  refine isPLMap_iff.2 ⟨H, ?_, hH⟩
+  rw [range_coord, space_coordComplex]
+  refine Geometry.SimplicialComplex.isPLOn_of_space_cover (fun j => s.K.coordSubcomplex (P j))
+    (fun j => s.K.finite_faces_coordComplex.subset (coordSubcomplex_le _)) ?_ fun j => ?_
   · rintro _ ⟨y, rfl⟩
     obtain ⟨j, hj⟩ := mem_iUnion.1 (hcov.symm ▸ mem_univ (s.e y) : s.e y ∈ ⋃ j, A j)
     rw [hA j, s.e.injective.mem_set_image] at hj
     exact mem_iUnion.2 ⟨j, (coe_mem_space_coordSubcomplex_iff y).2 hj⟩
   · refine ((hG j).mono inter_subset_right).congr ?_
     rintro _ ⟨⟨y, rfl⟩, hy⟩
-    rw [hH, hGf j y ((coe_mem_space_coordSubcomplex_iff y).1 hy)]
+    rw [hGf j y ((coe_mem_space_coordSubcomplex_iff y).1 hy), ← hH, coord_e_apply]
 
 /-- **Gluing piecewise-linear maps along two subcomplexes.** If the images `A` and `B` under
 `s.e` of the polyhedra of two subcomplexes `P` and `Q` of `s.K` cover `M`, and the restrictions of
