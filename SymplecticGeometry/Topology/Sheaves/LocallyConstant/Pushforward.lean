@@ -100,13 +100,16 @@ constant function `g` on `U` to the section of `g` composed with the restriction
 -- A pre-simp lemma: `simp` rewrites the sections of the pushforward in the implicit arguments of
 -- the left-hand side to sections over `f⁻¹(U)`, after which an ordinary `simp` lemma no longer
 -- matches.
+-- Stated in the type of the right side, which is that of the left side only up to unfolding:
+-- `simp` closes the goal `a = a` that a rewrite leaves only when the equation has the type of `a`.
 @[simp↓]
 theorem Hom.locallyConstantModuleCatComap_hom_app_objEquiv (U : (Opens Y)ᵒᵖ)
     (g : LocallyConstant U.unop M) :
-    (f.locallyConstantModuleCatComap k M).hom.app U
-        (locallyConstantModuleCatSheafObjEquiv Y k M U g) =
-      locallyConstantModuleCatSheafObjEquiv X k M (op ((Opens.map f).obj U.unop))
-        (g.comap (f.hom.restrictPreimage U.unop)) := by
+    Eq (α := (locallyConstantModuleCatSheaf X k M).presheaf.obj (op ((Opens.map f).obj U.unop)))
+      ((f.locallyConstantModuleCatComap k M).hom.app U
+        (locallyConstantModuleCatSheafObjEquiv Y k M U g))
+      (locallyConstantModuleCatSheafObjEquiv X k M (op ((Opens.map f).obj U.unop))
+        (g.comap (f.hom.restrictPreimage U.unop))) := by
   -- The component is, by definition, the composite of the inverse of the equivalence on `Y`,
   -- composition with `f`, and the equivalence on `X`.
   change locallyConstantModuleCatSheafObjEquiv X k M (op ((Opens.map f).obj U.unop))
