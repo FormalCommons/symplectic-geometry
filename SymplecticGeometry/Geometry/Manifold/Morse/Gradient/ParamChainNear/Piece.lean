@@ -105,12 +105,8 @@ theorem IsGluingTower.exists_nhds_eventually_exists_mem_boxPieces
       (closedBall (0 : (D.B j).stable) r₁ ×ˢ closedBall (0 : (D.B j).unstable) r₁)
       (D.B j).q.target)
     (hnd : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1)))
-    (hSB : ∀ y ∈ closedBall (0 : (D.B j).stable) r₁ ×ˢ
-        closedBall (0 : (D.B j).unstable) r₁,
-      (D.B j).read y ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) → y.2 = 0)
-    (hUB : ∀ y ∈ closedBall (0 : (D.B j).stable) r₁ ×ˢ
-        closedBall (0 : (D.B j).unstable) r₁,
-      (D.B j).read y ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) → y.1 = 0)
+    (hSB : (D.B j).StableSetOnFactor r₁)
+    (hUB : (D.B j).UnstableSetOnFactor r₁)
     (he : f ((P (0, s, v₀)).2.2 j).1 ≤ f p) (ho : f q ≤ f ((P (0, s, v₀)).2.2 j).2)
     (hc : f (D.c (j + 1)) ∈ Ioo (f ((P (0, s, v₀)).2.2 j).2) (f ((P (0, s, v₀)).2.2 j).1))
     {y₁ : (D.B j).stable} (hy₁ : ‖y₁‖ ≤ r₁)

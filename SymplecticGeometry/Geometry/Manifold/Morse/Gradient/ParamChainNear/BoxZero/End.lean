@@ -115,9 +115,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
       (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0) H₀)
     (hS₀ : S₀ ∈ 𝓝[{y | y - y₀ ∈ H₀}] y₀) (hS₀r : S₀ ⊆ closedBall 0 (D.r 0))
     (hρ₀ : 0 < D.ρ₀ 0) (hρ₀r : D.ρ₀ 0 ≤ D.r 0)
-    (hSt : ∀ y ∈ closedBall (0 : (D.B 0).stable) (D.r 0) ×ˢ
-        closedBall (0 : (D.B 0).unstable) (D.r 0),
-      (D.B 0).read y ∈ (negGradientFlow g hf).stableSet (D.c 1) → y.2 = 0)
+    (hSt : (D.B 0).StableSetOnFactor (D.r 0))
     {a δ : ℝ} (ha : 0 < a) (hδ : 0 < δ) {V : Set M} (hV : V ∈ 𝓝 ((P (0, s, v₀)).2.2 0).2)
     {N : Set (D.B 0).stable} (hN : N ∈ 𝓝 y₀) :
     ∀ᶠ u in 𝓝[(negGradientFlow g hf).brokenTrajectorySpace f lv p q]
@@ -131,10 +129,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
   set φ := negGradientFlow g hf
   have hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y) :=
     fun _ ↦ strictAnti_negGradientFlow g hf
-  have hread : MapsTo (D.B 0).addL
-      (closedBall (0 : (D.B 0).stable) (D.r 0) ×ˢ closedBall (0 : (D.B 0).unstable) (D.r 0))
-      (D.B 0).q.target :=
-    ht.r_zero ▸ ht.mapsTo_addL (Nat.zero_le n)
+  have hread := ht.mapsTo_addL_zero
   -- The broken chain leaves box `0` at a point read on the unstable factor.
   obtain ⟨v₁, hv₁, hP0⟩ := hb.exists_exit_eq_read 0
   have hfe := hb.entrance_zero_mem_Ioo hp
@@ -161,7 +156,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
   have hzs : (D.B 0).read z ∈ φ.stableSet (D.c 1) := by
     obtain ⟨t', ht'⟩ := (Flow.mem_orbit_iff _).1 hzo
     exact ht' ▸ (Flow.apply_mem_stableSet_iff _ t').2 (hstab (hq ▸ hLq le_rfl))
-  have hz2 : z.2 = 0 := hSt z hzK hzs
+  have hz2 : z.2 = 0 := hSt.snd_eq_zero hzK hzs
   -- The piece `((D.B 0).read z, o)` of box `0` at parameter `0`, and the chain with first point
   -- `φ (-T 0) ((D.B 0).read z)`, whose entrance disc of box `0` is the constant disc `z.1`.
   have hpiece : ((D.B 0).read z, o) ∈ D.boxPieces 0 (fun _ ↦ z.1) univ 0 := by

@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Category.TopCat.CodRestrict
-public import SymplecticGeometry.Topology.Homeomorph.SubtypeInter
+public import SymplecticGeometry.Topology.Homeomorph.Subtype.Inter
 public import TauCeti.AlgebraicTopology.Singular.Excision
 public import TauCeti.AlgebraicTopology.Singular.Reduced
 public import SymplecticGeometry.Topology.Category.TopPair

@@ -103,10 +103,8 @@ theorem IsGluingTower.eventually_exists_mem_boxPieces_zero
     (hread : MapsTo (D.B j).addL
       (closedBall (0 : (D.B j).stable) r₁ ×ˢ closedBall (0 : (D.B j).unstable) r₁)
       (D.B j).q.target)
-    (hS : ∀ y ∈ closedBall (0 : (D.B j).stable) r₁ ×ˢ closedBall (0 : (D.B j).unstable) r₁,
-      (D.B j).read y ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) → y.2 = 0)
-    (hU : ∀ y ∈ closedBall (0 : (D.B j).stable) r₁ ×ˢ closedBall (0 : (D.B j).unstable) r₁,
-      (D.B j).read y ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) → y.1 = 0)
+    (hS : (D.B j).StableSetOnFactor r₁)
+    (hU : (D.B j).UnstableSetOnFactor r₁)
     (he : f ((P (0, s, v₀)).2.2 j).1 ≤ f p) (ho : f q ≤ f ((P (0, s, v₀)).2.2 j).2)
     (hc : f (D.c (j + 1)) ∈ Ioo (f ((P (0, s, v₀)).2.2 j).2) (f ((P (0, s, v₀)).2.2 j).1))
     {y₁ : (D.B j).unstable} (hy₁ : ‖y₁‖ ≤ r₁)
@@ -151,7 +149,7 @@ theorem IsGluingTower.eventually_exists_mem_boxPieces_zero
   -- A point read on the orbit of the point of `u` on the level of `e` lies on the stable factor.
   obtain ⟨t', ht'⟩ := (Flow.mem_orbit_iff _).1 hzo
   have hz2 : z.2 = 0 :=
-    hS z hz (ht' ▸ (Flow.apply_mem_stableSet_iff _ t').2 (hentr hcu))
+    hS.snd_eq_zero hz (ht' ▸ (Flow.apply_mem_stableSet_iff _ t').2 (hentr hcu))
   rw [boxPieces_of_nonpos _ le_rfl, r_updateBox_self]
   refine ⟨y, hy, mem_univ _, Prod.ext ?_ rfl⟩
   rw [← hz2, hγ']
