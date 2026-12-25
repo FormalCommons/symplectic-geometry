@@ -10,7 +10,9 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.O
 public import Mathlib.CategoryTheory.Limits.Shapes.Multiequalizer
 public import Mathlib.CategoryTheory.Sites.Limits
 public import Mathlib.Algebra.Category.ModuleCat.Limits
+public import TauCeti.Topology.Sheaves.Over
 import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
+import TauCeti.CategoryTheory.ConcreteCategory.Basic
 
 /-!
 # The virtual orientation sheaf
@@ -28,6 +30,10 @@ sheaves into the virtual orientation sheaf of `X`, the sheaf of families of sect
 * `TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafRestrictIso_trans`: the cocycle
   identity. For `I ⊆ J ⊆ K` and `U ⊆ V_I ∩ V_J ∩ V_K`, the comparison for `I ⊆ K` is the
   comparison for `I ⊆ J` followed by the one for `J ⊆ K`.
+* `TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafRestrictIso_refl`: the comparison for
+  `I ⊆ I` is the identity, a consequence of the cocycle identity.
+* `restrictAlongInclusion_map_chartOrientationSheafRestrictIso_hom`: the comparison on an open
+  `V ≤ U` is the restriction to `V` of the comparison on `U`.
 * `TauCeti.ImplicitAtlasWithBoundary.virtualOrientationSheaf 𝒜 k`: the sheaf `𝔬_X` of compatible
   families, the multiequalizer in sheaves of `k`-modules on `X` of the `ι_I_* 𝓛_I`, over all
   finite `I`, cut out by one condition for each `ChartOverlap`: an inclusion `I ⊆ J` with an open
@@ -145,6 +151,91 @@ theorem chartOrientationSheafRestrictIso_trans {I J K : Finset A} (hIJ : I ⊆ J
   erw [Iso.hom_inv_id_apply]
   -- the two germs differ only in their proofs of membership
   rfl
+
+/-- **The comparison for `I ⊆ I` is the identity.** For an open `U` of `X` inside `V_I`, the
+comparison `chartOrientationSheafRestrictIso` of the restriction of `ι_I_* 𝓛_I` to `U` with
+itself, for the inclusion `I ⊆ I`, is the identity. It follows from the cocycle identity
+`chartOrientationSheafRestrictIso_trans` for `I ⊆ I ⊆ I`, which says that this isomorphism is
+idempotent. -/
+@[simp]
+theorem chartOrientationSheafRestrictIso_refl {I : Finset A} (U : Opens (TopCat.of X))
+    (hU : (U : Set X) ⊆ 𝒜.footprint I) :
+    𝒜.chartOrientationSheafRestrictIso k subset_rfl U hU hU = Iso.refl _ := by
+  have h := 𝒜.chartOrientationSheafRestrictIso_trans k (subset_refl I) subset_rfl U hU hU hU
+  ext1
+  simpa using (congrArg (fun e ↦ e.hom ≫
+    (𝒜.chartOrientationSheafRestrictIso k subset_rfl U hU hU).inv) h).symm
+
+/-- **The comparison commutes with shrinking the open.** Let `I ⊆ J`, `U` an open of `X` inside
+`V_I ∩ V_J`, and `V ≤ U` another open. Restricting the comparison
+`chartOrientationSheafRestrictIso h U` on `U` to `V`, the restrictions to `V` of the restrictions
+to `U` being identified with the restrictions to `V` by Tau Ceti's
+`TopologicalSpace.Opens.sheafRestrictionCompositionIso`, gives the comparison
+`chartOrientationSheafRestrictIso h V` on `V`. -/
+theorem restrictAlongInclusion_map_chartOrientationSheafRestrictIso_hom {I J : Finset A}
+    (h : I ⊆ J) {U V : Opens (TopCat.of X)} (hVU : V ≤ U) (hUI : (U : Set X) ⊆ 𝒜.footprint I)
+    (hUJ : (U : Set X) ⊆ 𝒜.footprint J) :
+    (Opens.sheafRestrictionCompositionIso hVU).inv.app _ ≫
+        (Opens.restrictAlongInclusion hVU).map
+          (𝒜.chartOrientationSheafRestrictIso k h U hUI hUJ).hom ≫
+        (Opens.sheafRestrictionCompositionIso hVU).hom.app _ =
+      (𝒜.chartOrientationSheafRestrictIso k h V (fun _ hx ↦ hUI (hVU hx))
+        (fun _ hx ↦ hUJ (hVU hx))).hom := by
+  ext D : 3
+  induction D using Opposite.rec with | op D => ?_
+  refine ConcreteCategory.hom_ext _ _ fun s ↦ ?_
+  -- the images in `X` of `D` and of `D` seen as an open of `U` are the same open
+  have hD : U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj ((Opens.inclusionSites hVU).obj D) =
+      V.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D :=
+    le_antisymm ((Opens.inclusionSitesCompIso hVU).hom.app D).le
+      ((Opens.inclusionSitesCompIso hVU).inv.app D).le
+  refine Eq.trans ?_ (ConcreteCategory.congr_hom
+    (𝒜.chartOrientationSheafRestrictIso_hom_hom_app k h V _ _ D).symm s)
+  rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
+    NatTrans.comp_app, NatTrans.comp_app]
+  simp only [ConcreteCategory.comp_apply]
+  apply eq_of_heq
+  -- The two sides are the same chain of restriction maps and of a component of
+  -- `chartOrientationSheafIso h`, at opens that are equal by `hD`; they are compared as
+  -- heterogeneous equalities, link by link.
+  have hc : ∀ (F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of X)) y,
+      ((Opens.sheafRestrictionCompositionIso hVU).hom.app F).hom.app (op D) y ≍ y := by
+    intro F y
+    rw [Opens.sheafRestrictionCompositionIso_hom_app_hom_app,
+      Subsingleton.elim ((Opens.inclusionSitesCompIso hVU).inv.app D).op
+        (eqToHom (congrArg op hD)), eqToHom_map]
+    exact TauCeti.eqToHom_apply_heq _ _
+  have happ : ∀ {W W' : (Opens (TopCat.of (𝒜.footprintInter I J)))ᵒᵖ} (_ : W = W') y y',
+      y ≍ y' → (𝒜.chartOrientationSheafIso k h).hom.hom.app W y ≍
+        (𝒜.chartOrientationSheafIso k h).hom.hom.app W' y' := by
+    rintro W _ rfl y _ ⟨⟩
+    rfl
+  have hU := fun y ↦ ConcreteCategory.congr_hom (𝒜.chartOrientationSheafRestrictIso_hom_hom_app k
+    h U hUI hUJ ((Opens.inclusionSites hVU).obj D)) y
+  simp only [ConcreteCategory.comp_apply] at hU
+  refine (hc _ _).trans ((heq_of_eq (hU _)).trans ?_)
+  repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
+  refine HEq.symm ?_
+  repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
+  refine HEq.symm ?_
+  refine Functor.map_apply_heq _ (by rw [hD]) (by rw [hD]) (Subsingleton.helim (by rw [hD]) _ _) ?_
+  repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
+  refine HEq.symm ?_
+  repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
+  refine HEq.symm ?_
+  refine happ (by rw [hD]) _ _ ?_
+  repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
+  refine HEq.symm ?_
+  repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
+  refine HEq.symm ?_
+  refine Functor.map_apply_heq _ (by rw [hD]) (by rw [hD]) (Subsingleton.helim (by rw [hD]) _ _) ?_
+  repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
+  refine HEq.symm ?_
+  repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
+  refine (heq_of_eq ?_).trans (hc _ _)
+  rw [← ConcreteCategory.comp_apply, ← NatTrans.comp_app, ← ObjectProperty.FullSubcategory.comp_hom,
+    Iso.inv_hom_id_app, ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app,
+    ConcreteCategory.id_apply]
 
 /-! ### The sheaf of compatible families -/
 
