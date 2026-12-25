@@ -139,8 +139,7 @@ theorem two_le_natCard_spliceAllNeckTrees_of_forall_eq
   | inr j r =>
     obtain ⟨j, hj⟩ := j
     obtain ⟨r, hr⟩ := r
-    exact (hR j hj r (notMem_range_of_spliceNecksInr_notMem_range_rangeNeckLeaf _ _ _ hj hr
-      hy)).trans
+    exact (hR j hj r ((spliceNecksInr_mem_range_rangeNeckLeaf_iff _ _ _ hj hr).not.1 hy)).trans
       (natCard_parent_eq_some_le_natCard_spliceNecks_inr (ν := Subtype.val) (R := fun j ↦ R j)
         ⟨j, hj⟩ ⟨r, hr⟩)
 

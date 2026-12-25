@@ -30,8 +30,6 @@ spheres `neckSphere e v (u j ∞)` of `R` for any spheres `v a` on the leaves
 
 ## Main definitions
 
-* `SymplecticGeometry.Floer.BubbleLevelTree.neckLeaf`: the leaves `e (some a)` of `R`, as levels
-  of the spliced tree.
 * `SymplecticGeometry.Floer.BubbleLevelTree.spliceNeckTrees`: the tree `R` spliced into the neck
   above `j`, with the leaf of each component `a` replaced by `S a`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.spliceNeckTreesInl`,
@@ -81,56 +79,6 @@ namespace SymplecticGeometry.Floer.BubbleLevelTree
 variable {w₀ : ℝ × ℝ} (T : BubbleLevelTree w₀) (j : T.ι) {R : BubbleLevelTree (T.w j)} {s : Type}
   {e : Option s ↪ R.ι}
 
-section neckLeaf
-
-variable (hleaf : ∀ a r, R.parent r ≠ some (e a))
-
-/-- **The leaves of the components in the spliced tree**: the level `e (some a)` of `R`, as a
-level of the tree `T.splice j R (e none) _` that puts `R` into the neck above `j`. -/
-def neckLeaf : s ↪ (T.splice j R (e none) (hleaf none)).ι where
-  toFun a := T.spliceInr j R (e none) (hleaf none)
-    ⟨e (some a), fun h ↦ Option.some_ne_none a (e.injective h)⟩
-  inj' _ _ h := Option.some_injective _ <| e.injective <|
-    congrArg Subtype.val (T.spliceInr_injective j R _ _ h)
-
-@[simp]
-theorem neckLeaf_apply (a : s) :
-    T.neckLeaf j hleaf a = T.spliceInr j R (e none) (hleaf none)
-      ⟨e (some a), fun h ↦ Option.some_ne_none a (e.injective h)⟩ :=
-  (rfl)
-
-/-- The leaves of the components are not the root of the spliced tree, when the root of `R` is
-not in the range of `e`. -/
-theorem neckLeaf_ne_root (hroot : R.root ∉ range e) (a : s) :
-    T.neckLeaf j hleaf a ≠ (T.splice j R (e none) (hleaf none)).root := by
-  intro h
-  obtain ⟨p, hp⟩ := R.exists_parent_eq_some fun h' ↦ hroot ⟨some a, h'⟩
-  have h₀ := (T.splice j R (e none) (hleaf none)).parent_root
-  rw [← h, neckLeaf_apply, splice_parent_spliceInr_of_parent_eq_some hp] at h₀
-  exact Option.some_ne_none _ h₀
-
-/-- The leaves of the components are leaves of the spliced tree. -/
-theorem splice_parent_ne_some_neckLeaf (a : s) (b : (T.splice j R (e none) (hleaf none)).ι) :
-    (T.splice j R (e none) (hleaf none)).parent b ≠ some (T.neckLeaf j hleaf a) :=
-  splice_parent_ne_some_spliceInr (hleaf (some a)) b
-
-/-- A level of `T` is not a leaf of a component in the spliced tree. -/
-theorem spliceInl_notMem_range_neckLeaf (i : T.ι) :
-    T.spliceInl j R (e none) (hleaf none) i ∉ range (T.neckLeaf j hleaf) := by
-  rintro ⟨a, h⟩
-  rw [neckLeaf_apply] at h
-  exact spliceInr_ne_spliceInl _ _ _ _ _ _ _ h
-
-/-- A level of `R` outside the range of `e` is not a leaf of a component in the spliced tree. -/
-theorem spliceInr_notMem_range_neckLeaf {r : R.ι} (hr : r ∉ range e) :
-    T.spliceInr j R (e none) (hleaf none) ⟨r, fun h ↦ hr ⟨none, h.symm⟩⟩ ∉
-      range (T.neckLeaf j hleaf) := by
-  rintro ⟨a, h⟩
-  rw [neckLeaf_apply, spliceInr_inj, Subtype.mk.injEq] at h
-  exact hr ⟨some a, h⟩
-
-end neckLeaf
-
 variable (hroot : R.root ∉ range e) (hleaf : ∀ a r, R.parent r ≠ some (e a)) [Fintype s]
   {w₁ : ℝ × ℝ} (S : s → BubbleLevelTree w₁)
 
@@ -139,16 +87,16 @@ the neck above `j`, with `j` in place of its leaf `e none`, and the leaf `e (som
 component is replaced by the tree `S a`: its root takes the parent and the bubbling point of
 `e (some a)`. -/
 abbrev spliceNeckTrees : BubbleLevelTree w₀ :=
-  (T.splice j R (e none) (hleaf none)).replaceLeaves (T.neckLeaf j hleaf)
-    (T.neckLeaf_ne_root j hleaf hroot) (T.splice_parent_ne_some_neckLeaf j hleaf) S
+  (T.splice j R (e none) (hleaf none)).replaceLeaves (T.spliceLeaf j R hleaf)
+    (T.spliceLeaf_ne_root j R hleaf hroot) (T.splice_parent_ne_some_spliceLeaf j R hleaf) S
 
 /-- A level of `T`, as a level of `T.spliceNeckTrees j hroot hleaf S`. -/
 abbrev spliceNeckTreesInl (i : T.ι) : (T.spliceNeckTrees j hroot hleaf S).ι :=
-  replaceLeavesInl _ _ _ _ S _ (T.spliceInl_notMem_range_neckLeaf j hleaf i)
+  replaceLeavesInl _ _ _ _ S _ (T.spliceInl_notMem_range_spliceLeaf j R hleaf i)
 
 /-- A level of `R` outside the range of `e`, as a level of `T.spliceNeckTrees j hroot hleaf S`. -/
 abbrev spliceNeckTreesNeck (r : R.ι) (hr : r ∉ range e) : (T.spliceNeckTrees j hroot hleaf S).ι :=
-  replaceLeavesInl _ _ _ _ S _ (T.spliceInr_notMem_range_neckLeaf j hleaf hr)
+  replaceLeavesInl _ _ _ _ S _ (T.spliceInr_notMem_range_spliceLeaf j R hleaf hr)
 
 /-- A level of the tree `S a`, as a level of `T.spliceNeckTrees j hroot hleaf S`. -/
 abbrev spliceNeckTreesInr (a : s) (k : (S a).ι) : (T.spliceNeckTrees j hroot hleaf S).ι :=
@@ -197,13 +145,15 @@ theorem spliceNeckTrees_parent_spliceNeckTreesInr_root {a : s} {p : R.ι}
     (T.spliceNeckTrees j hroot hleaf S).parent (T.spliceNeckTreesInr j hroot hleaf S a (S a).root) =
       some (T.spliceNeckTreesNeck j hroot hleaf S p
         (R.notMem_range_of_parent_eq_some e hleaf hp)) :=
-  replaceLeaves_parent_replaceLeavesInr_root (splice_parent_spliceInr_of_parent_eq_some hp)
+  replaceLeaves_parent_replaceLeavesInr_root <| by
+    rw [spliceLeaf_apply]
+    exact splice_parent_spliceInr_of_parent_eq_some hp
 
 /-- The root of `S a` has in the new tree the bubbling point of `e (some a)` in `R`. -/
 theorem spliceNeckTrees_w_spliceNeckTreesInr_root (a : s) :
     (T.spliceNeckTrees j hroot hleaf S).w (T.spliceNeckTreesInr j hroot hleaf S a (S a).root) =
       R.w (e (some a)) := by
-  rw [replaceLeaves_w_replaceLeavesInr_root, neckLeaf_apply, splice_w_spliceInr]
+  rw [replaceLeaves_w_replaceLeavesInr_root, spliceLeaf_apply, splice_w_spliceInr]
 
 /-- **An inserted constant level keeps its children**: a level of `R` outside the range of `e`
 has in the new tree at least as many children as in `R`. -/
@@ -213,7 +163,7 @@ theorem natCard_parent_eq_some_le_natCard_spliceNeckTrees_neck (r : R.ι) (hr : 
         some (T.spliceNeckTreesNeck j hroot hleaf S r hr)} :=
   (natCard_parent_eq_some_le_natCard_splice_inr (T := T) (hleaf := hleaf none) _).trans
     (natCard_parent_eq_some_le_natCard_replaceLeaves_parent_eq_some_inl _ _ _ _ S _
-      (T.spliceInr_notMem_range_neckLeaf j hleaf hr))
+      (T.spliceInr_notMem_range_spliceLeaf j R hleaf hr))
 
 /-- **Every inserted constant level has at least two children** in the new tree, when every level
 of `R` outside the range of `e` has at least two children in `R`. -/
@@ -241,7 +191,7 @@ theorem replaceLeavesSphere_spliceSphere_neckSphere (u : T.ι → OnePoint ℂ �
   | inr r =>
     rw [spliceSphere_spliceInr, spliceSphere_spliceInr]
     refine neckSphere_of_ne e v _ fun a h ↦ hi ⟨a, ?_⟩
-    rw [neckLeaf_apply]
+    rw [spliceLeaf_apply]
     congr 1
     exact Subtype.ext h
 
@@ -267,7 +217,7 @@ theorem isAttached_spliceNeckTrees {u : T.ι → OnePoint ℂ → M}
     (T.spliceNeckTrees j hroot hleaf S).IsAttached
       (replaceLeavesSphere (spliceSphere u fun _ _ ↦ u j ∞) V) :=
   isAttached_replaceLeavesSphere (isAttached_spliceSphere_const hu) hV fun a ↦ by
-    rw [hVroot, neckLeaf_apply, spliceSphere_spliceInr]
+    rw [hVroot, spliceLeaf_apply, spliceSphere_spliceInr]
 
 /-- **Constant levels stay stable in the new tree**: when every level of `R` outside the range of
 `e` has at least two children in `R`, and every level of `T` and of every `S a` with a constant
@@ -290,7 +240,7 @@ theorem two_le_natCard_spliceNeckTrees_of_forall_eq
     refine (hR r.val fun ⟨a, ha⟩ ↦ ?_).trans (natCard_parent_eq_some_le_natCard_splice_inr r)
     cases a with
     | none => exact r.property ha.symm
-    | some a => exact hy ⟨a, by rw [neckLeaf_apply]; congr 1; exact Subtype.ext ha⟩
+    | some a => exact hy ⟨a, by rw [spliceLeaf_apply]; congr 1; exact Subtype.ext ha⟩
 
 /-- **The sum over the spheres of the new tree.** For a function `f` of the spheres that vanishes
 on the constant map at `u j ∞`, such as the energy, the sum of `f` over the spheres of the new
@@ -305,10 +255,10 @@ theorem sum_spliceNeckTrees {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ �
   classical
   have h : ∑ x : (T.spliceNeckTrees j hroot hleaf S).ι,
         f (replaceLeavesSphere (spliceSphere u fun _ _ ↦ u j ∞) V x) +
-        ∑ a, f (spliceSphere u (fun _ _ ↦ u j ∞) (T.neckLeaf j hleaf a)) =
+        ∑ a, f (spliceSphere u (fun _ _ ↦ u j ∞) (T.spliceLeaf j R hleaf a)) =
       ∑ i, f (spliceSphere u (fun _ _ ↦ u j ∞) i) + ∑ a, ∑ k, f (V a k) :=
     sum_replaceLeavesSphere_add_sum ..
-  simp only [neckLeaf_apply, spliceSphere_spliceInr, hf, Finset.sum_const_zero, add_zero] at h
+  simp only [spliceLeaf_apply, spliceSphere_spliceInr, hf, Finset.sum_const_zero, add_zero] at h
   rw [h, sum_spliceSphere]
   simp [hf]
 
