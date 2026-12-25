@@ -578,6 +578,35 @@ theorem floerEnergyDensity_loopChart_of_hasFDerivAt {κ : ℝ × F → M} {v : �
     perturbedMFDeriv_comp_loopChart hsymp hvU hκ hv hinv hθ hH hσ hK hH']
   exact (hsymp.apply hvU _ _).trans (SymplecticForm.constSmooth_apply ω₀ _ _ _)
 
+/-- **A Hamiltonian orbit read in a family of charts.** Let `κ t` be symplectic from `ω₀` to `θ`
+on a set `U` containing `y t`, `κ` differentiable at `(t, y t)` with `d κ_t (y t)` invertible,
+`θ` nondegenerate at `κ (t, y t)` and `H t` differentiable there. Let `K` have derivative
+`ι_{Y_t (y t)} σ` at `y t`, for a constant two-form `σ` that agrees with `ω₀` on pairs, and let
+`H' t` agree near `y t` with `H t ∘ κ t - K`. If the curve `y : ℝ → F` has derivative
+`X_{H'_t} (y t)` at `t`, for `ω₀`, then the curve `s ↦ κ (s, y s)` has derivative
+`X_{H_t} (κ (t, y t))` at `t`, for `θ`. -/
+theorem hasMFDerivAt_loopChart_hamiltonianVectorField_of_hasFDerivAt {κ : ℝ × F → M}
+    {y : ℝ → F} {t : ℝ} {U : Set F}
+    (hsymp : SmoothTwoForm.IsSymplecticMapOn ω₀.constSmooth θ (fun x ↦ κ (t, x)) U)
+    (hyU : y t ∈ U) (hκ : MDifferentiableAt (𝓘(ℝ).prod 𝓘(ℝ, F)) I κ (t, y t))
+    (hinv : (mfderiv 𝓘(ℝ, F) I (fun x ↦ κ (t, x)) (y t)).IsInvertible)
+    (hθ : (θ.flat (κ (t, y t))).IsInvertible) {H : ℝ → M → ℝ}
+    (hH : MDifferentiableAt I 𝓘(ℝ) (H t) (κ (t, y t))) {σ : F [⋀^Fin 2]→L[ℝ] ℝ}
+    (hσ : ∀ a b, σ ![a, b] = ω₀ a b) {K : F → ℝ}
+    (hK : HasFDerivAt K ((ContinuousAlternatingMap.ofSubsingleton ℝ F ℝ (0 : Fin 1)).symm
+      (loopChartForm I σ κ t (y t))) (y t))
+    {H' : ℝ → F → ℝ} (hy : HasDerivAt y (ω₀.hamiltonianVectorField (H' t) (y t)) t)
+    (hH' : H' t =ᶠ[𝓝 (y t)] fun x ↦ H t (κ (t, x)) - K x) :
+    HasMFDerivAt 𝓘(ℝ, ℝ) I (fun s ↦ κ (s, y s)) t
+      ((1 : ℝ →L[ℝ] ℝ).smulRight (θ.hamiltonianVectorField (H t) (κ (t, y t)))) := by
+  have hγ : MDifferentiableAt 𝓘(ℝ, ℝ) I (fun s ↦ κ (s, y s)) t :=
+    hκ.comp t (mdifferentiableAt_id.prodMk hy.differentiableAt.mdifferentiableAt)
+  have hX := mfderiv_apply_hamiltonianVectorField_add_loopChartField hsymp hyU
+    (hκ.comp (y t) (mdifferentiableAt_const.prodMk mdifferentiableAt_id)) hinv hθ hH hσ hK hH'
+  rw [← hX, ← hy.deriv, ← curveVelocity_comp_eq_mfderiv_apply_add_loopChartField hκ
+    hy.differentiableAt hinv]
+  exact hasMFDerivAt_curveVelocity hγ
+
 section Closed
 
 variable [FiniteDimensional ℝ E] {κ : ℝ × F → M} {U : Set F} {σ : F [⋀^Fin 2]→L[ℝ] ℝ}
@@ -657,21 +686,14 @@ theorem hasMFDerivAt_loopChart_hamiltonianVectorField (hθc : θ.IsClosed)
     (hH : MDifferentiableAt I 𝓘(ℝ) (H t) (κ (t, y t)))
     (hH' : H' t =ᶠ[𝓝 (y t)] fun x ↦ H t (κ (t, x)) - loopChartHamiltonian I σ κ t x) :
     HasMFDerivAt 𝓘(ℝ, ℝ) I (fun s ↦ κ (s, y s)) t
-      ((1 : ℝ →L[ℝ] ℝ).smulRight (θ.hamiltonianVectorField (H t) (κ (t, y t)))) := by
-  have hκt : MDifferentiableAt (𝓘(ℝ).prod 𝓘(ℝ, F)) I κ (t, y t) :=
-    ((hκ _ ⟨mem_univ _, hyU⟩).contMDiffAt
-      ((isOpen_univ.prod hU).mem_nhds ⟨mem_univ _, hyU⟩)).mdifferentiableAt (by simp)
-  have hγ : MDifferentiableAt 𝓘(ℝ, ℝ) I (fun s ↦ κ (s, y s)) t :=
-    hκt.comp t (mdifferentiableAt_id.prodMk hy.differentiableAt.mdifferentiableAt)
-  have hX := mfderiv_apply_hamiltonianVectorField_add_loopChartField (hsymp t) hyU
-    (hκt.comp (y t) (mdifferentiableAt_const.prodMk mdifferentiableAt_id)) (hinv t (y t) hyU)
-    (hθn.isInvertible_flat _) hH hσ
+      ((1 : ℝ →L[ℝ] ℝ).smulRight (θ.hamiltonianVectorField (H t) (κ (t, y t)))) :=
+  hasMFDerivAt_loopChart_hamiltonianVectorField_of_hasFDerivAt (hsymp t) hyU
+    (((hκ _ ⟨mem_univ _, hyU⟩).contMDiffAt
+      ((isOpen_univ.prod hU).mem_nhds ⟨mem_univ _, hyU⟩)).mdifferentiableAt (by simp))
+    (hinv t (y t) hyU) (hθn.isInvertible_flat _) hH hσ
     (hasFDerivAt_loopChartHamiltonian hθc hU hU₀ hκ hinv
       (fun t _ hy ↦ ((hsymp t).mpullback_apply hy).trans
-        (SymplecticForm.constSmooth_val_eq hσ _)) t hyU) hH'
-  rw [← hX, ← hy.deriv, ← curveVelocity_comp_eq_mfderiv_apply_add_loopChartField hκt
-    hy.differentiableAt (hinv t (y t) hyU)]
-  exact hasMFDerivAt_curveVelocity hγ
+        (SymplecticForm.constSmooth_val_eq hσ _)) t hyU) hy hH'
 
 /-- **Periodic orbits read in a periodic family of Darboux charts.** Under the hypotheses of
 `SymplecticGeometry.Floer.isComplexLinearMap_perturbedFDeriv_loopChart_iff` on `θ`, `U`, `κ` and
