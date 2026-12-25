@@ -93,8 +93,14 @@ variable {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenEmbedding f)
 noncomputable def isoFunctorObjTop : X ≅ TopCat.of (hf.isOpenMap.functor.obj ⊤) :=
   TopCat.isoOfHomeo ((Homeomorph.Set.univ X).symm.trans (hf.isEmbedding.homeomorphImage _))
 
+/-- The isomorphism `hf.isoFunctorObjTop` sends `x` to `f x`. -/
+-- The map is read in `C(X, hf.isOpenMap.functor.obj ⊤)`, without `TopCat.of` around the
+-- image: `simp` reduces `(TopCat.of _).carrier` in goals but not in the keys of a lemma, so it
+-- finds the lemma only in this form.
 @[simp]
-theorem coe_isoFunctorObjTop_hom_apply (x : X) : (hf.isoFunctorObjTop.hom x : Y) = f x :=
+theorem coe_isoFunctorObjTop_hom_apply (x : X) :
+    (DFunLike.coe (F := C(X, hf.isOpenMap.functor.obj ⊤))
+      (ConcreteCategory.hom hf.isoFunctorObjTop.hom) x : Y) = f x :=
   (rfl)
 
 /-- The open embedding `f` is the homeomorphism onto its image followed by the inclusion of the

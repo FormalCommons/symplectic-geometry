@@ -123,17 +123,27 @@ theorem preimageRelativeOpenIso_def :
   (rfl)
 
 /-- `preimageRelativeOpenIso` sends a point to the same point of `Y`. -/
+-- The point and the map are typed without `TopCat.of`, with the category of `Functor.obj`
+-- given as `Opens ↥U`: `simp` reduces `(TopCat.of _).carrier` in goals but not in the keys of
+-- a lemma, so it finds the lemma only in this form.
 @[simp]
 theorem coe_preimageRelativeOpenIso_hom_apply
-    (w : TopCat.of ((Opens.map (U.ofHomRestrictPreimage q)).obj (relativeOpen h))) :
-    ((preimageRelativeOpenIso q h).hom w : Y) = (w.val : Y) := by
+    (w : @Functor.obj (Opens U) _ (Opens ((Opens.map q).obj U)) _
+      (Opens.map (U.ofHomRestrictPreimage q)) (relativeOpen h)) :
+    (DFunLike.coe (F := C(@Functor.obj (Opens U) _ (Opens ((Opens.map q).obj U)) _
+        (Opens.map (U.ofHomRestrictPreimage q)) (relativeOpen h), (Opens.map q).obj U'))
+      (ConcreteCategory.hom (preimageRelativeOpenIso q h).hom) w : Y) = (w.val : Y) := by
   rw [preimageRelativeOpenIso_def]
   exact congrArg Subtype.val (relativeOpenIso_hom_apply ((Opens.map q).monotone h) w)
 
 /-- The inverse of `preimageRelativeOpenIso` sends a point to the same point of `Y`. -/
+-- The point and the map are typed without `TopCat.of`, for the reason given at
+-- `coe_preimageRelativeOpenIso_hom_apply`.
 @[simp]
-theorem coe_coe_preimageRelativeOpenIso_inv_apply (w : TopCat.of ((Opens.map q).obj U')) :
-    (((preimageRelativeOpenIso q h).inv w).val : Y) = w := by
+theorem coe_coe_preimageRelativeOpenIso_inv_apply (w : (Opens.map q).obj U') :
+    ((DFunLike.coe (F := C((Opens.map q).obj U', @Functor.obj (Opens U) _
+        (Opens ((Opens.map q).obj U)) _ (Opens.map (U.ofHomRestrictPreimage q)) (relativeOpen h)))
+      (ConcreteCategory.hom (preimageRelativeOpenIso q h).inv) w).val : Y) = w := by
   rw [preimageRelativeOpenIso_def]
   exact congrArg (fun x ↦ (x.val : Y)) (relativeOpenIso_inv_apply ((Opens.map q).monotone h) w)
 
