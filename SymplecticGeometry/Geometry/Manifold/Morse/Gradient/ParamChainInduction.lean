@@ -1352,23 +1352,12 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
         (fun y hy ↦ hUu (k + 1) le_rfl y (hy.trans hk1.le)) (hflow k (by omega))
         (hest k (by omega)) hgc.isParamChart hgc.hasChainExitGraphs
     have hπ0 := (D.B (k + 1)).apply_readStable_eq_zero_of_forall_eq_projectionOnto hC hpr
-    -- Near the entrance point into box `k + 1`, an orbit meets the slice `pr ∘ readStable ∈ H` at
-    -- most once in a time `|t| < ε₁`, and two points of one orbit are joined by such a time, as
-    -- the entrance point is not critical.
-    obtain ⟨ε₁, hε₁, U, hU, hxU, hτ⟩ := by
-      let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-      exact Flow.exists_forall_eq_zero_of_apply_flow_mem_of_isCompl
-        (contMDiff_neg_mgradient_one hf)
-        (flowOf_neg_mgradient_eq_negGradientFlow g hf) hπ (hπ0 ▸ H.zero_mem) hw hK
-    have hcrit : negGradientFlow g hf T ((D.B k).q.symm ((D.B k).unstableEquivKer z)) ∉
-        criticalPoints 𝓘(ℝ, E) f := by
-      let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-      exact fun hcr ↦ hw (by
-        rw [mgradient_eq_zero_iff.2 (mem_criticalPoints.1 hcr), neg_zero, map_zero])
-    obtain ⟨V, hV, hVε⟩ :=
-      exists_mem_nhds_forall_abs_lt_of_negGradientFlow_mem (g := g) hf hcrit hε₁
+    -- Near the entrance point into box `k + 1`, two points of one orbit on the slice
+    -- `pr ∘ readStable ∈ H` are equal.
+    obtain ⟨N, hN, hNeq⟩ := exists_mem_nhds_forall_eq_zero_of_apply_negGradientFlow_mem_of_isCompl
+      g hf hπ (hπ0 ▸ H.zero_mem) hw hK
     obtain ⟨ρ₂, δ₁', hδ₁', τ₁, -, a', ha', T₁, Γ', h₁, P', ε', hε', ν, hρ₂, -, hr''le, hbox,
-      hread₁, hs, -, -, hO⟩ := Hs (U ∩ V) (inter_mem (hU.mem_nhds hxU) hV)
+      hread₁, hs, -, -, hO⟩ := Hs N hN
     obtain ⟨hf₁, hf₂, hf₃, hf₄⟩ :=
       update_fields (T := T) hagree hpos hle hρ₀k hρ₂ (hr''le.trans_eq hk1)
     refine ⟨Function.update ρ₀k (k + 1) ρ₂, Function.update rk (k + 1) r'',
@@ -1376,8 +1365,7 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
       _, (Function.update_of_ne (by omega) _ _).trans hΓk, _, _, _, _, fun y ↦ (ι y, 0), _, _,
       P', _, _, _, _, _, _, _, _,
       .succ ht hzr ⟨t₀, hzx⟩ hs hρ₂.1 hρ₂.2 (hr''le.trans_eq hk1) ha'.1 ha'.2 hε' hδ₁' hπ
-        hπ0 hK hw hbox hread₁ hO (fun y hy s hys hyH hsH ↦
-          hτ y hy.1 hyH s (hVε y hy.2 s hys.2) hsH), fun y hy ↦ ?_⟩
+        hπ0 hK hw hbox hread₁ hO hNeq, fun y hy ↦ ?_⟩
     -- The broken chain at `τ = 0`: its first `k + 1` pieces are those of `P (0, ι y, z)`.
     obtain ⟨hyS, hyv⟩ := hbr y hy
     refine ⟨⟨hyS, mem_closedBall_self hδ₁'.le, H.zero_mem⟩, fun v hv ↦ ?_⟩

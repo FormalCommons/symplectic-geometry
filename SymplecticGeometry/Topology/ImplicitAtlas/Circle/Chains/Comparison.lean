@@ -490,15 +490,20 @@ theorem inr_thomComparison_app (P : CirclePair.{u}) :
   rw [thomComparison_app, inr_def, thomComparisonApp]
   exact CochainComplex.mappingCone.inr_desc _ _ _ _
 
+-- Only the `_assoc` form is `@[simp]`: the type of the right-hand side agrees with the type of
+-- the equation only after unfolding definitions, not reducibly, so rewriting with this form
+-- leaves a goal `a = a` that simp does not close.
 /-- On the chains of the total pair, from cochain degree `p + 1` to `p`, the comparison map is the
 component of the extended homotopy `thomComparisonHomotopy R P`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem inl_v_thomComparison_app_f (P : CirclePair.{u}) (p : ℤ) :
     (inl R P).v (p + 1) p (add_neg_cancel_right p 1) ≫ ((thomComparison R).app P).f p =
       ((thomComparisonHomotopy R P).extend (ComplexShape.embeddingUpIntLE 1)).hom (p + 1) p := by
   rw [thomComparison_app, inl_v]
   -- The two statements differ only in how the objects of the composition are written.
   exact inl_v_thomComparisonApp_f R P p
+
+attribute [simp] inl_v_thomComparison_app_f_assoc
 
 open MonoidalCategory in
 /-- **The zero section followed by `thomCapMap` is the cap product with the Euler class.** For a
