@@ -512,19 +512,16 @@ theorem eventually_exists_read_zero_eq_negGradientFlow_mem (hΦ : D.ReadsFlow) {
   obtain ⟨hK, hfst, hlt⟩ := hΦj.apply_neg_mem_and_norm_snd_lt hy₀ hy0 hs
   -- The orbit of `Φ j (-s) (0, y₀)` over `[0, s]` is the backward orbit of `(0, y₀)`.
   have hseg : ∀ u ∈ Icc 0 s, D.Φ j u (D.Φ j (-s) (0, y₀)) ∈
-      closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j) := by
-    intro u hu
-    rw [← hΦj.map_add u (-s) _ h0 hK]
-    rcases hu.2.eq_or_lt with rfl | hus
-    · rw [add_neg_cancel, hΦj.map_zero _ h0]
-      exact h0
-    · rw [show u + -s = -(s - u) by ring]
-      exact (hΦj.apply_neg_mem_and_norm_snd_lt hy₀ hy0
-        ⟨sub_pos.2 hus, by linarith [hs.2, hu.1]⟩).1
+      closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j) :=
+    fun u hu ↦ by
+      rw [← hΦj.map_add u (-s) _ h0 hK, show u + -s = -(s - u) by ring]
+      exact (forall_flow_neg_mem_of_fst_eq_zero hΦj.toIsBoxLocalFlow
+        (fun v hv x hx _ ↦ hΦj.norm_snd_le_norm_snd_apply v hv x hx) (x := (0, y₀)) rfl hy₀
+        (s - u) (sub_nonneg.2 hu.2)).1
   have hw : (D.B j).read (0, (D.Φ j (-s) (0, y₀)).2) = φ (-s) o := by
     have h := D.read_eq_negGradientFlow_read_of_nonpos hΦ (neg_nonpos.2 hs.1.le)
       (by rwa [neg_neg])
-    rw [neg_neg, ← hΦj.map_add s (-s) _ h0 hK, add_neg_cancel, hΦj.map_zero _ h0] at h
+    rw [neg_neg, hΦj.apply_apply_neg s h0 hK] at h
     rw [← h]
     exact congrArg _ (Prod.ext hfst.symm rfl)
   have h1 := D.eventually_exists_read_zero_eq_of_mem_unstableSet hread hU (heq ▸ hlt)

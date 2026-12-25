@@ -105,35 +105,14 @@ theorem apply_neg_mem_and_norm_snd_lt [CompleteSpace Eᵤ] (hΦ : IsBoxFlow Φ r
     (hy : ‖y‖ ≤ r) (hy0 : y ≠ 0) {s : ℝ} (hs : s ∈ Ioc (0 : ℝ) 1) :
     Φ (-s) (0, y) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r ∧
       (Φ (-s) (0, y)).1 = 0 ∧ ‖(Φ (-s) (0, y)).2‖ < ‖y‖ := by
-  set K := closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r
-  have hr : 0 ≤ r := (norm_nonneg y).trans hy
-  have hy' : ((0 : Eₛ), y) ∈ K := ⟨mem_closedBall_self hr, mem_closedBall_zero_iff.2 hy⟩
-  have hs' : -s ∈ Icc (-1 : ℝ) 1 := ⟨by linarith [hs.2], by linarith [hs.1]⟩
-  -- `Φ (-s) (0, c • y)` lies in the box for `0 ≤ c < 1`, hence at `c = 1` by continuity.
-  have hK : Φ (-s) (0, y) ∈ K := by
-    have hcK : ∀ c ∈ Icc (0 : ℝ) 1, ((0 : Eₛ), c • y) ∈ K := fun c hc ↦
-      ⟨mem_closedBall_self hr, mem_closedBall_zero_iff.2 (by
-        rw [norm_smul, Real.norm_of_nonneg hc.1]
-        exact (mul_le_of_le_one_left (norm_nonneg y) hc.2).trans hy)⟩
-    have hcont : ContinuousOn (fun c : ℝ ↦ Φ (-s) (0, c • y)) (Icc 0 1) :=
-      hΦ.continuousOn.comp (by fun_prop) fun c hc ↦ mk_mem_prod hs' (hcK c hc)
-    have hIcc : Icc (0 : ℝ) 1 ∈ 𝓝[<] 1 :=
-      mem_of_superset (Ico_mem_nhdsLT zero_lt_one) Ico_subset_Icc_self
-    have ht : Tendsto (fun c : ℝ ↦ Φ (-s) (0, c • y)) (𝓝[<] 1) (𝓝 (Φ (-s) (0, y))) := by
-      simpa using ((hcont 1 ⟨zero_le_one, le_rfl⟩).tendsto).mono_left (nhdsWithin_le_of_mem hIcc)
-    refine (isClosed_closedBall.prod isClosed_closedBall).mem_of_tendsto ht ?_
-    filter_upwards [Ico_mem_nhdsLT zero_lt_one] with c hc
-    have hcy : ‖c • y‖ < r := by
-      rw [norm_smul, Real.norm_of_nonneg hc.1]
-      exact (mul_lt_of_lt_one_left (norm_pos_iff.2 hy0) hc.2).trans_le hy
-    exact (forall_flow_neg_mem_of_fst_eq_zero hΦ.toIsBoxLocalFlow
-      (fun v hv x hx _ ↦ hΦ.norm_snd_le_norm_snd_apply v hv x hx) (x := (0, c • y)) rfl hcy
-      s hs.1.le).1
-  refine ⟨hK, hΦ.fst_apply_zero_left (-s) hs' y hy'.2, ?_⟩
+  have hy' : ((0 : Eₛ), y) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
+    ⟨mem_closedBall_self ((norm_nonneg y).trans hy), mem_closedBall_zero_iff.2 hy⟩
+  obtain ⟨hK, hfst, -⟩ := forall_flow_neg_mem_of_fst_eq_zero hΦ.toIsBoxLocalFlow
+    (fun v hv x hx _ ↦ hΦ.norm_snd_le_norm_snd_apply v hv x hx) (x := (0, y)) rfl hy s hs.1.le
+  refine ⟨hK, hfst, ?_⟩
   -- The time-`s` map carries `Φ (-s) (0, y)` back to `(0, y)`, and strictly expands its
   -- unstable coordinate, which is nonzero since the time-`s` map keeps the stable axis.
-  have hback : Φ s (Φ (-s) (0, y)) = (0, y) := by
-    rw [← hΦ.map_add s (-s) _ hy' hK, add_neg_cancel, hΦ.map_zero _ hy']
+  have hback := hΦ.apply_apply_neg s hy' hK
   have h0 : (Φ (-s) (0, y)).2 ≠ 0 := fun h0 ↦ hy0 (by
     simpa [hback] using hΦ.snd_apply_eq_zero s hs _ hK h0)
   simpa [hback] using hΦ.norm_snd_lt_norm_snd_apply s hs _ hK h0
