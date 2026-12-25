@@ -1,0 +1,192 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
+public import Mathlib.Algebra.Homology.Additive
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.MapEquiv
+public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
+public import TauCeti.AlgebraicTopology.SimplicialComplex.ChainComplex
+public import TauCeti.AlgebraicTopology.SimplicialComplex.OrderComplex
+import Mathlib.CategoryTheory.Monoidal.Preadditive
+import TauCeti.Data.Finset.Sort
+
+/-!
+# The flag complex of a constant interval diagram
+
+Let `S` be a partially ordered set, `R` a commutative ring and `G` an `R`-module. The flag complex
+`TauCeti.IntervalDiagram.flagComplex` of the constant interval diagram with value `G` has, in
+degree `p`, one copy of `G` for each flag `s₀ < ⋯ < sₚ` of `S`, and its differential is the
+alternating sum of the deletions of a vertex, with identity arrows. These are the simplicial
+chains of the nerve of `S` with coefficients in `G`. This file makes that precise.
+
+The nerve of `S` is Tau Ceti's order complex `TauCeti.AbstractSimplicialComplex.orderComplex S`.
+Ordered simplicial chains need a linear order on the vertices, and flags are finite sets of
+`LinearExtension S`, so the order complex is relabelled along `TauCeti.linearExtensionEquiv` with
+`AbstractSimplicialComplex.mapEquiv`; this is `TauCeti.IntervalDiagram.flagOrderComplex S`. Its
+faces are exactly the flags (`TauCeti.IntervalDiagram.mem_flagOrderComplex_iff`), and on a flag the
+order of `LinearExtension S` is that of `S` (`TauCeti.IntervalDiagram.IsFlag.le_iff`), so the
+`k`-th vertex of a flag is the same in both complexes and so is the sign `(-1) ^ k` of its
+deletion.
+
+Tau Ceti's ordered simplicial chain complex `TauCeti.orderedSimplicialChainComplex` has
+coefficients in the ring `R`; the chains with coefficients in `G` are its image under the functor
+`- ⊗[R] G`, applied in each degree (`CategoryTheory.Functor.mapHomologicalComplex`).
+
+## Main definitions
+
+* `TauCeti.IntervalDiagram.flagOrderComplex`: the order complex of `S` on the vertices
+  `LinearExtension S`.
+* `TauCeti.IntervalDiagram.constFlagComplexIso`: the isomorphism of chain complexes between the
+  flag complex of the constant interval diagram with value `G` and the ordered simplicial chains
+  of `flagOrderComplex S` tensored with `G`.
+
+## Main results
+
+* `TauCeti.IntervalDiagram.mem_flagOrderComplex_iff`: the faces of `flagOrderComplex S` are the
+  flags.
+* `TauCeti.IntervalDiagram.flagComplexι_constFlagComplexIso_hom_f`: the isomorphism sends the
+  summand `G` of a flag `s` to the chains `c ⊗ₜ g` on the cell `c` with vertex set `s`.
+* `TauCeti.IntervalDiagram.constFlagComplexIso_inv_f_tmul`: its inverse sends `r • c ⊗ₜ g` to
+  `r • g` in the summand of the vertex set of `c`.
+* `TauCeti.IntervalDiagram.constFlagComplexIso_hom_naturality`: the isomorphism is natural in `G`.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Appendix A.7.
+* A. Hatcher, *Algebraic Topology*, Section 2.1.
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory Limits MonoidalCategory Opposite Finset TensorProduct
+
+universe u
+
+namespace TauCeti
+
+namespace IntervalDiagram
+
+variable (S : Type u) [PartialOrder S]
+
+/-- The order complex of a partially ordered set `S`, with its vertices relabelled as the
+elements of the linear extension `LinearExtension S`: a finite set of `LinearExtension S` is a face
+exactly when it is nonempty and its elements are pairwise comparable in `S`, that is, when it is a
+flag (`TauCeti.IntervalDiagram.mem_flagOrderComplex_iff`). -/
+def flagOrderComplex : _root_.AbstractSimplicialComplex (LinearExtension S) :=
+  (AbstractSimplicialComplex.orderComplex S).mapEquiv linearExtensionEquiv
+
+lemma flagOrderComplex_def :
+    flagOrderComplex S =
+      (AbstractSimplicialComplex.orderComplex S).mapEquiv linearExtensionEquiv := (rfl)
+
+variable {S}
+
+/-- The faces of the relabelled order complex of `S` are the flags of `S`. -/
+@[simp]
+lemma mem_flagOrderComplex_iff {s : Finset (LinearExtension S)} :
+    s ∈ flagOrderComplex S ↔ IsFlag s := by
+  classical
+  rw [flagOrderComplex_def, _root_.AbstractSimplicialComplex.mem_mapEquiv_iff_image_symm_mem,
+    AbstractSimplicialComplex.mem_orderComplex_iff', coe_linearExtensionEquiv_symm]
+  simp only [image_nonempty, mem_image, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
+  exact ⟨fun h ↦ ⟨h.1, h.2⟩, fun h ↦ ⟨h.nonempty, h.total⟩⟩
+
+/-- The cell of `flagOrderComplex S` with vertex set a flag `s` with `p + 1` vertices. -/
+def flagCell {p : ℕ} {s : Finset (LinearExtension S)} (hs : IsFlag s) (hp : #s = p + 1) :
+    _root_.AbstractSimplicialComplex.RealizationCell (flagOrderComplex S) p :=
+  ⟨⟨s, mem_flagOrderComplex_iff.2 hs⟩, hp⟩
+
+@[simp]
+lemma flagCell_val_val {p : ℕ} {s : Finset (LinearExtension S)} (hs : IsFlag s)
+    (hp : #s = p + 1) : (flagCell hs hp).val.val = s := (rfl)
+
+/-- The vertex set of a cell of `flagOrderComplex S` is a flag. -/
+lemma isFlag_cell {p : ℕ}
+    (c : _root_.AbstractSimplicialComplex.RealizationCell (flagOrderComplex S) p) :
+    IsFlag c.val.val :=
+  mem_flagOrderComplex_iff.1 c.val.property
+
+/-- Every cell of `flagOrderComplex S` is the cell of its vertex set. -/
+@[simp]
+lemma flagCell_val_val_eq {p : ℕ}
+    (c : _root_.AbstractSimplicialComplex.RealizationCell (flagOrderComplex S) p) :
+    flagCell (isFlag_cell c) c.property = c := (rfl)
+
+variable (S) (R : Type u) [CommRing R] (G : ModuleCat.{u} R)
+
+variable {S R G}
+
+/-- The summand `G` of a flag `s` with `p + 1` vertices goes to the chains `c ⊗ₜ g` on the cell
+`c` with vertex set `s`: the degree `p` component of `constFlagComplexIso`, before the
+identification of the modules of ordered chains with the terms of Tau Ceti's complex. -/
+def constFlagComplexXHom (p : ℕ) :
+    (flagComplex ((Functor.const (NonemptyInterval S)ᵒᵖ).obj G)).X p ⟶
+      ModuleCat.of R (TauCeti.OrderedSimplicialChain (flagOrderComplex S) R p ⊗[R] G) :=
+  flagComplexDesc _ fun _ hs hp ↦
+    ModuleCat.ofHom (TensorProduct.mk R _ G (Finsupp.single (flagCell hs hp) (1 : R)))
+
+@[reassoc (attr := simp)]
+lemma flagComplexι_constFlagComplexXHom {p : ℕ} {s : Finset (LinearExtension S)}
+    (hs : IsFlag s) (hp : #s = p + 1) :
+    flagComplexι ((Functor.const (NonemptyInterval S)ᵒᵖ).obj G) hs hp ≫
+        constFlagComplexXHom p =
+      ModuleCat.ofHom (TensorProduct.mk R _ G (Finsupp.single (flagCell hs hp) (1 : R))) :=
+  flagComplexι_flagComplexDesc _ _ hs hp
+
+/-- The inverse of `constFlagComplexXHom`: `r • c ⊗ₜ g` goes to `r • g` in the summand of the
+vertex set of the cell `c`. -/
+def constFlagComplexXInv (p : ℕ) :
+    ModuleCat.of R (TauCeti.OrderedSimplicialChain (flagOrderComplex S) R p ⊗[R] G) ⟶
+      (flagComplex ((Functor.const (NonemptyInterval S)ᵒᵖ).obj G)).X p :=
+  ModuleCat.ofHom <| TensorProduct.lift <| Finsupp.lsum R fun c ↦
+    LinearMap.toSpanSingleton R _
+      (flagComplexι ((Functor.const (NonemptyInterval S)ᵒᵖ).obj G) (isFlag_cell c)
+        c.property).hom
+
+/-- The inverse of `constFlagComplexXHom` sends `r • c ⊗ₜ g`, for the cell `c` of a flag `s`, to
+`r • g` in the summand of `s`. Every cell is the cell of its vertex set
+(`TauCeti.IntervalDiagram.flagCell_val_val_eq`). -/
+@[simp]
+lemma constFlagComplexXInv_tmul {p : ℕ} {s : Finset (LinearExtension S)} (hs : IsFlag s)
+    (hp : #s = p + 1) (r : R) (g : G) :
+    (constFlagComplexXInv p).hom (Finsupp.single (flagCell hs hp) r ⊗ₜ g) =
+      (flagComplexι ((Functor.const (NonemptyInterval S)ᵒᵖ).obj G) hs hp).hom (r • g) := by
+  rw [constFlagComplexXInv, ModuleCat.hom_ofHom, TensorProduct.lift.tmul, Finsupp.lsum_single,
+    LinearMap.toSpanSingleton_apply, LinearMap.smul_apply, map_smul]
+  -- the cell of `s` has vertex set `s` by definition
+  rfl
+
+/-- The degree `p` term of the flag complex of the constant interval diagram with value `G` is
+the module of ordered `p`-chains of `flagOrderComplex S` tensored with `G`. -/
+def constFlagComplexXIso (p : ℕ) :
+    (flagComplex ((Functor.const (NonemptyInterval S)ᵒᵖ).obj G)).X p ≅
+      ModuleCat.of R (TauCeti.OrderedSimplicialChain (flagOrderComplex S) R p ⊗[R] G) where
+  hom := constFlagComplexXHom p
+  inv := constFlagComplexXInv p
+  hom_inv_id := by
+    refine flagComplex_hom_ext _ fun s hs hp ↦ ?_
+    rw [flagComplexι_constFlagComplexXHom_assoc, Category.comp_id]
+    ext g
+    rw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom]
+    exact (constFlagComplexXInv_tmul (G := G) hs hp 1 g).trans (by rw [one_smul])
+  inv_hom_id := by
+    refine ModuleCat.hom_ext (TensorProduct.ext' fun x g ↦ ?_)
+    induction x using Finsupp.induction_linear with
+    | zero => simp
+    | add x y hx hy => simp_all [TensorProduct.add_tmul]
+    | single c r =>
+      rw [← flagCell_val_val_eq c, ModuleCat.hom_comp, LinearMap.comp_apply,
+        constFlagComplexXInv_tmul, ← LinearMap.comp_apply, ← ModuleCat.hom_comp,
+        flagComplexι_constFlagComplexXHom]
+      simp [TensorProduct.smul_tmul']
+
+end IntervalDiagram
+
+end TauCeti
