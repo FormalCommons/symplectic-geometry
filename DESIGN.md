@@ -666,7 +666,7 @@ part 75 defines and part 76 uses.
 | Implicit atlas, with boundary, with a cell-like stratification; local orientability | `TauCeti.ImplicitAtlas`, `TauCeti.ImplicitAtlasWithBoundary`, `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification`, `TauCeti.ImplicitAtlas.IsLocallyOrientable` (`Topology/ImplicitAtlas/`) | Tau Ceti |
 | Virtual cochain complexes, the map $s_*$ | `TauCeti.ImplicitAtlas.Core.virtualComplex`, `TauCeti.ImplicitAtlasWithBoundary.absoluteVirtualComplex`, `TauCeti.ImplicitAtlas.Core.globalTrace` | Tau Ceti |
 | Homotopy K-sheaf, pure homotopy K-sheaf; homotopy colimit over a finite poset | `TopCat.KPresheaf.IsHomotopyKSheaf`, `TopCat.KPresheaf.IsPure`; `TauCeti.IntervalDiagram.total` | Tau Ceti |
-| Virtual orientation sheaf $\mathfrak o_X$, virtual fundamental class | `Topology/ImplicitAtlas/OrientationSheaf.lean`, `Topology/ImplicitAtlas/VirtualClass/Basic.lean` | *Virtual fundamental class* |
+| Virtual orientation sheaf $\mathfrak o_X$, virtual fundamental class | `Topology/ImplicitAtlas/VirtualOrientationSheaf.lean`, `Topology/ImplicitAtlas/VirtualClass/Basic.lean` | *Virtual fundamental class* |
 | Flow category diagram, its implicit atlases and homology groups | `AlgebraicTopology/FlowCategory/` | *Flow category diagrams* |
 | Stable genus-zero curves $\overline{\mathcal M}_{0,N}$ with universal curves | `AlgebraicGeometry/Curves/StableCurve/` | *Stable curves* |
 | Negative gradient flow of a function for a smooth metric; the Morse–Smale condition for it | `SymplecticGeometry.negGradientFlow` (`Geometry/Manifold/Morse/Gradient/Basic.lean`), `SymplecticGeometry.IsMorseSmaleGradient` (`Geometry/Manifold/Morse/Gradient/MorseSmale.lean`) | *Hamiltonian Floer cohomology* |
@@ -4238,7 +4238,7 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
 
 - **Files:** `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean`
   (the orientation sheaves $\mathfrak o_M$ and $\mathfrak o_{M\,\mathrm{rel}\,\partial}$
-  of a manifold with boundary); under `Topology/ImplicitAtlas/`: `OrientationSheaf.lean`
+  of a manifold with boundary); under `Topology/ImplicitAtlas/`: `VirtualOrientationSheaf.lean`
   (the virtual orientation sheaf
   $\mathfrak o_X$ of a locally orientable atlas with its characterizing
   isomorphisms on the charts), `VirtualCohomology.lean` (the virtual
@@ -4917,7 +4917,7 @@ written, and its Mathlib.
 | *Poincaré–Lefschetz duality for closed subsets* (`97HF4`, `7GXWP@1`) | *Homotopy K-sheaves* (`LocalHomology/Duality.lean`). Existing inputs: `TauCeti.isHomotopyKSheaf_localChainKPresheaf_coe`, `TauCeti.isPure_localChainKPresheaf_coe_halfSpace`. |
 | *Homotopy colimit over a finite partially ordered set* (`9J86N`, `6DBAK@1`) | *Homotopy K-sheaves* (`IntervalDiagram/Cochain.lean`, for the homotopy colimit of $\mathbb Z$-graded complexes; `IntervalDiagram/Product/Basic.lean`, for the product). Existing in part: the diagrams are `TauCeti.IntervalDiagram`, and the homotopy colimit of diagrams of $\mathbb N$-graded chain complexes, the bounded case, is `TauCeti.IntervalDiagram.total`. |
 | *Gluing pure homotopy sheaves* (`R4NBB`, `TX7RC@1`) | *Homotopy K-sheaves* (`IntervalDiagram/Cochain.lean`, for the first two statements; `Pure/GluingIso.lean`, for the purity and the isomorphism with $H^0$). Existing in part, in the bounded case of diagrams of $\mathbb N$-graded chain complexes: the first two statements are `TauCeti.IntervalDiagram.quasiIso_totalMap` and `TauCeti.IntervalDiagram.quasiIso_vertexι_top`, and the purity in the third is `TopCat.KPresheaf.isPure_comp_intervalDiagramTotalFunctor_comp_extendFunctor_of_inter_subset_sup`. |
-| *Virtual orientation sheaf* (`2JTFD`, `TRYF2@1`) | *Virtual fundamental class* (`AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean` and `Topology/ImplicitAtlas/OrientationSheaf.lean`). Existing in part: local orientability is `TauCeti.ImplicitAtlas.IsLocallyOrientable`. |
+| *Virtual orientation sheaf* (`2JTFD`, `TRYF2@1`) | *Virtual fundamental class* (`AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean` and `Topology/ImplicitAtlas/VirtualOrientationSheaf.lean`). Existing in part: local orientability is `TauCeti.ImplicitAtlas.IsLocallyOrientable`. |
 | *Virtual cochain complexes* (`XZYGS`, `CF3FA@1`) | *Virtual fundamental class*. Existing in part: the deformation spaces, the complexes and the map $s_*$ are `Topology/ImplicitAtlas/DeformationSpace/`, `TauCeti.ImplicitAtlas.Core.virtualComplex`, `TauCeti.ImplicitAtlasWithBoundary.absoluteVirtualComplex` and `TauCeti.ImplicitAtlas.Core.globalTrace`; the design file checks them against the released statement. |
 | *Calculation of virtual cohomology* (`C5TRZ`, `NHFBJ@1`) | *Virtual fundamental class* (`VirtualCohomology.lean`). Existing input: `TauCeti.ImplicitAtlas.Core.isHomotopyKSheaf_virtualComplex`. |
 | *Virtual fundamental class* (`2CW15`, `K62P0@1`) | *Virtual fundamental class* (`VirtualClass/Basic.lean`). Existing input: `TauCeti.ImplicitAtlas.Core.globalTraceHomology`. |

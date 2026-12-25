@@ -276,12 +276,11 @@ composite (`chartOrientationSheafOverlapIso_def`) of
 
 * `SymplecticGeometry.EquivariantStructure.invariantPushforwardPullbackCompIso` for the quotient
   map `p = regZeroSetOverlapHom h` by the kernel of the restriction `Γ_J → Γ_I`;
-* the identification of the pushforwards along `p ≫ q_I = q_J ≫ f`
-  (`regZeroSetOverlapHom_comp_ofHomRestrictPreimage`);
 * the map of invariant pushforwards that the inverse of the `Γ_J`-equivariant isomorphism
   `regZeroSetOverlapOrientationIso h` induces;
 * the inverse of `SymplecticGeometry.EquivariantStructure.invariantPushforwardPushforwardIso`
-  for `f`.
+  for `f`, along the square `q_J ≫ f = p ≫ q_I`
+  (`regZeroSetOverlapHom_comp_ofHomRestrictPreimage`).
 
 On sections it is described by `chartOrientationSheafOverlapIso_hom_app_apply`. Neither local
 orientability nor the invertibility of the orders of the groups `Γ_α` is assumed. -/
@@ -303,15 +302,10 @@ noncomputable def chartOrientationSheafOverlapIso {I J : Finset A} (h : I ⊆ J)
       (Finset.surjective_restrict₂MonoidHom Γ h) (𝒜.isOpenMap_regZeroSetOverlapHom h)
       (𝒜.surjective_regZeroSetOverlapHom h)
       (𝒜.exists_restrictAction_eq_of_regZeroSetOverlapHom_eq h) ≪≫
-    EquivariantStructure.invariantPushforwardIsoOfEq _ _
-      -- `by`: the type of `y` is known only once the source of the composite is elaborated
-      (fun g y ↦ by
-        exact congrArg (𝒜.footprintInterIso I J).hom
-          (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction J) _ g y))
-      (𝒜.regZeroSetOverlapHom_comp_ofHomRestrictPreimage h) ≪≫
     (EquivariantStructure.invariantPushforwardMapIso _ _ (𝒜.regZeroSetOverlapOrientationIso k h)
       (𝒜.isHom_regZeroSetOverlapOrientationIso_hom k h)).symm ≪≫
-    (EquivariantStructure.invariantPushforwardPushforwardIso _ _ _ _ rfl).symm
+    (EquivariantStructure.invariantPushforwardPushforwardIso _ _ _ _
+      (𝒜.regZeroSetOverlapHom_comp_ofHomRestrictPreimage h).symm).symm
 
 theorem chartOrientationSheafOverlapIso_def {I J : Finset A} (h : I ⊆ J) :
     𝒜.chartOrientationSheafOverlapIso k h =
@@ -321,16 +315,11 @@ theorem chartOrientationSheafOverlapIso_def {I J : Finset A} (h : I ⊆ J) :
           (Finset.surjective_restrict₂MonoidHom Γ h) (𝒜.isOpenMap_regZeroSetOverlapHom h)
           (𝒜.surjective_regZeroSetOverlapHom h)
           (𝒜.exists_restrictAction_eq_of_regZeroSetOverlapHom_eq h) ≪≫
-        EquivariantStructure.invariantPushforwardIsoOfEq _ _
-          (fun g y ↦ by
-            exact congrArg (𝒜.footprintInterIso I J).hom
-              (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction J) _
-                g y))
-          (𝒜.regZeroSetOverlapHom_comp_ofHomRestrictPreimage h) ≪≫
         (EquivariantStructure.invariantPushforwardMapIso _ _
           (𝒜.regZeroSetOverlapOrientationIso k h)
           (𝒜.isHom_regZeroSetOverlapOrientationIso_hom k h)).symm ≪≫
-        (EquivariantStructure.invariantPushforwardPushforwardIso _ _ _ _ rfl).symm :=
+        (EquivariantStructure.invariantPushforwardPushforwardIso _ _ _ _
+          (𝒜.regZeroSetOverlapHom_comp_ofHomRestrictPreimage h).symm).symm :=
   (rfl)
 
 /-- **The sections of the comparison over `V_I ∩ V_J`, on the preimages.** Let `V` be open in
@@ -406,11 +395,9 @@ theorem chartOrientationSheafOverlapIso_hom_app_apply {I J : Finset A} (h : I �
   rw [coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIso_inv_app_apply,
     invariantPushforwardMapIso_inv,
     coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply,
-    coe_invariantPushforwardObjEquiv_invariantPushforwardIsoOfEq_hom_app_apply,
     coe_invariantPushforwardObjEquiv_invariantPushforwardPullbackCompIso_hom_app_apply]
-  -- `erw`: the remaining restriction is along the equality of `(Opens.map (q_J ≫ f)).obj V`
-  -- with `(Opens.map q_J).obj ((Opens.map f).obj V)`, which holds only by unfolding `Opens.map`
-  erw [eqToHom_refl, CategoryTheory.Functor.map_id, ConcreteCategory.id_apply]
+  exact (ConcreteCategory.congr_hom
+    ((𝒜.regZeroSetOverlapOrientationIso k h).inv.hom.naturality _) _).symm
 
 /-- **The comparison of the chart orientation sheaves over `V_I ∩ V_J`**, for `I ⊆ J`. With
 `U_I = footprintInter I J`, the open `V_I ∩ V_J` of the regular footprint `V_I`, and
