@@ -230,19 +230,16 @@ lemma flagComplex_d_constFlagComplexXHom (p : ℕ) :
   dsimp only [Functor.const_obj_obj, Functor.const_obj_map]
   simp only [Category.id_comp, ModuleCat.hom_sum, ModuleCat.hom_zsmul, LinearMap.sum_apply,
     LinearMap.smul_apply, ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply,
-    TensorProduct.mk_apply, LinearMap.rTensor_tmul, OrderedSimplicialChain.boundary_single,
-    TensorProduct.sum_tmul, TensorProduct.smul_tmul']
-  symm
-  refine Fintype.sum_equiv (s.orderIsoOfFin (by omega)).toEquiv _ _ fun j ↦ ?_
-  have hj : #{x ∈ s | x < ((s.orderIsoOfFin hp).toEquiv j : LinearExtension S)} = j := by
-    convert card_filter_lt_orderEmbOfFin s hp j using 4
-    exact coe_orderIsoOfFin_apply s hp j
-  rw [hj]
-  simp only [OrderIso.coe_toEquiv, coe_orderIsoOfFin_apply, face_flagCell]
+    TensorProduct.mk_apply, LinearMap.rTensor_tmul,
+    OrderedSimplicialChain.boundary_single_eq_sum_vertices, TensorProduct.sum_tmul,
+    TensorProduct.smul_tmul']
+  refine Fintype.sum_congr _ _ fun v ↦ ?_
   rw [← Int.cast_smul_eq_zsmul R]
   push_cast
-  -- the two cells agree up to the proofs of their properties
-  rfl
+  congr 3
+  exact (_root_.AbstractSimplicialComplex.RealizationCell.ext
+    (((flagCell hs hp).face_val_orderIsoOfFin_symm v).trans
+      (flagCell_val_val _ _).symm)).symm
 
 variable (S R G)
 

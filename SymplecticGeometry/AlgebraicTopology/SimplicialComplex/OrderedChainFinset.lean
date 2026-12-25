@@ -34,10 +34,13 @@ finite sets, where no complex and no dimension is fixed.
   functions supported on faces of `K` with `n + 1` elements.
 * `TauCeti.OrderedSimplicialChain.mem_supportedOn_iff_toFinsetFinsupp`: a chain is supported on
   `M` exactly when its function is supported on faces of `M`.
-* `TauCeti.OrderedSimplicialChain.toFinsetFinsupp_boundary`: it carries the boundary
-  `TauCeti.OrderedSimplicialChain.boundary` to `TauCeti.IntervalDiagram.flagFaceSum`. The `j`-th
-  face of a cell removes the vertex with exactly `j` smaller vertices in the cell
-  (`AbstractSimplicialComplex.RealizationCell.card_filter_lt_vertexEmbedding`).
+* `TauCeti.OrderedSimplicialChain.toFinsetFinsupp_boundary_single`: for any ring of
+  coefficients, the function of the boundary of a multiple of a cell `c` is a signed sum of the
+  vertex set of `c` with one vertex removed, by
+  `TauCeti.OrderedSimplicialChain.boundary_single_eq_sum_vertices`.
+* `TauCeti.OrderedSimplicialChain.toFinsetFinsupp_boundary`: with integer coefficients, it
+  carries the boundary `TauCeti.OrderedSimplicialChain.boundary` to
+  `TauCeti.IntervalDiagram.flagFaceSum`.
 * `TauCeti.OrderedSimplicialChain.toFinsetFinsupp_map_of_strictMonoOn`: for a simplicial map that
   is strictly increasing on every face, it carries the chain map to `Finsupp.mapDomain` of the
   image of finite sets under the vertex map.
@@ -166,6 +169,18 @@ end Semiring
 
 variable [LinearOrder ι]
 
+/-- The function on finite sets of the boundary of a multiple of a cell `c` is the sum, over the
+vertices `v` of `c`, of `(-1) ^ k` times that multiple of the vertex set of `c` without `v`, where
+`k` is the number of vertices of `c` below `v`. -/
+theorem toFinsetFinsupp_boundary_single {R : Type*} [Ring R] {n : ℕ}
+    (c : RealizationCell K (n + 1)) (r : R) :
+    toFinsetFinsupp R n (boundary R n (Finsupp.single c r)) =
+      ∑ v ∈ c.val.val, (-1 : R) ^ #{w ∈ c.val.val | w < v} •
+        Finsupp.single (c.val.val.erase v) r := by
+  rw [boundary_single_eq_sum_vertices, map_sum, ← sum_coe_sort c.val.val]
+  refine sum_congr rfl fun v _ ↦ ?_
+  rw [map_smul, toFinsetFinsupp_single, RealizationCell.face_val_orderIsoOfFin_symm]
+
 /-- The function on finite sets of the boundary of an ordered chain with integer coefficients is
 the face operator `TauCeti.IntervalDiagram.flagFaceSum` applied to the function of the chain. -/
 theorem toFinsetFinsupp_boundary {n : ℕ} (x : OrderedSimplicialChain K ℤ (n + 1)) :
@@ -176,11 +191,7 @@ theorem toFinsetFinsupp_boundary {n : ℕ} (x : OrderedSimplicialChain K ℤ (n 
   | add x y hx hy => simp only [map_add, hx, hy]
   | single c a =>
     rw [toFinsetFinsupp_single, IntervalDiagram.flagFaceSum_single_of_two_le
-      (by rw [c.property]; omega), boundary_single, map_sum, smul_sum,
-      ← c.map_vertexEmbedding, sum_map, c.map_vertexEmbedding]
-    refine sum_congr rfl fun j _ ↦ ?_
-    rw [map_zsmul, toFinsetFinsupp_single, RealizationCell.face_val,
-      RealizationCell.card_filter_lt_vertexEmbedding]
+      (by rw [c.property]; omega), toFinsetFinsupp_boundary_single, smul_sum]
     simp only [Finsupp.smul_single, smul_eq_mul, one_mul, mul_comm]
 
 /-- The face operator vanishes on the function of an ordered `0`-chain, whose support consists of

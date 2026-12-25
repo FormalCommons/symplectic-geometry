@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.AlgebraicTopology.SimplicialComplex.Basic
+public import TauCeti.AlgebraicTopology.SimplicialComplex.ChainComplex
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Cell
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Restriction
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Basic
@@ -14,7 +15,8 @@ import TauCeti.Data.Finset.Sort
 /-!
 # Abstract simplicial complexes
 
-Supplementary API for Mathlib's abstract simplicial complexes.
+Supplementary API for Mathlib's abstract simplicial complexes, their cells and the boundary of
+Tau Ceti's ordered simplicial chains on them.
 
 ## Main definitions
 
@@ -67,6 +69,12 @@ Supplementary API for Mathlib's abstract simplicial complexes.
   `AbstractSimplicialComplex.RealizationCell.card_filter_lt_vertexEmbedding`: the vertex
   enumeration of a cell is the increasing enumeration `Finset.orderEmbOfFin` of its vertex set,
   so its `j`-th vertex has exactly `j` smaller vertices in the cell.
+* `AbstractSimplicialComplex.RealizationCell.face_val_orderIsoOfFin_symm`: the face of a cell at
+  the position of a vertex `v` in increasing order deletes `v`.
+* `TauCeti.OrderedSimplicialChain.boundary_single_eq_sum_vertices`: the boundary of a multiple of
+  a cell is a sum over its vertices `v`, with the face without `v` and the sign `(-1) ^ k` for the
+  number `k` of vertices below `v`; Tau Ceti's `OrderedSimplicialChain.boundary_single`, for any
+  ring of coefficients, reindexed by the vertices.
 * `AbstractSimplicialComplex.RealizationCell.val_val_mem_of_subset`,
   `AbstractSimplicialComplex.RealizationCell.val_val_face_mem`: a cell whose vertices lie among
   those of a cell of a precomplex `M`, such as a face, is a cell of `M`.
@@ -157,6 +165,12 @@ theorem card_filter_lt_vertexEmbedding (c : RealizationCell K n) (j : Fin (n + 1
     (c.val.val.filter (· < c.vertexEmbedding j)).card = j := by
   rw [coe_vertexEmbedding, Finset.card_filter_lt_orderEmbOfFin]
 
+/-- The face of a cell that deletes the vertex at the position of `v` in increasing order is the
+cell without `v`. -/
+theorem face_val_orderIsoOfFin_symm (c : RealizationCell K (n + 1)) (v : c.val.val) :
+    (c.face ((c.val.val.orderIsoOfFin c.property).symm v)).val.val = c.val.val.erase v := by
+  rw [face_val, coe_vertexEmbedding, ← Finset.coe_orderIsoOfFin_apply, OrderIso.apply_symm_apply]
+
 /-- Each face of a cell of `M` is a cell of `M`. -/
 theorem val_val_face_mem {M : PreAbstractSimplicialComplex α} (c : RealizationCell K (n + 1))
     (hc : c.val.val ∈ M) (j : Fin (n + 2)) : (c.face j).val.val ∈ M :=
@@ -165,6 +179,28 @@ theorem val_val_face_mem {M : PreAbstractSimplicialComplex α} (c : RealizationC
 end LinearOrder
 
 end AbstractSimplicialComplex.RealizationCell
+
+namespace TauCeti.OrderedSimplicialChain
+
+open _root_.AbstractSimplicialComplex Finset
+
+variable {α : Type*} [LinearOrder α] {K : _root_.AbstractSimplicialComplex α} {R : Type*} [Ring R]
+  {n : ℕ}
+
+/-- The boundary of a multiple of a cell `c` as a sum over its vertices: the vertex `v` contributes
+the face of `c` without `v` (`RealizationCell.face_val_orderIsoOfFin_symm`), with the sign
+`(-1) ^ k` for the number `k` of vertices of `c` below `v`. This is Tau Ceti's `boundary_single`
+reindexed by the vertices of `c` in increasing order. -/
+theorem boundary_single_eq_sum_vertices (c : RealizationCell K (n + 1)) (r : R) :
+    boundary R n (Finsupp.single c r) =
+      ∑ v : c.val.val, (-1 : R) ^ #{w ∈ c.val.val | w < v.val} •
+        Finsupp.single (c.face ((c.val.val.orderIsoOfFin c.property).symm v)) r := by
+  rw [boundary_single]
+  refine Fintype.sum_equiv (c.val.val.orderIsoOfFin c.property).toEquiv _ _ fun j ↦ ?_
+  rw [OrderIso.coe_toEquiv, OrderIso.symm_apply_apply, Finset.coe_orderIsoOfFin_apply,
+    ← RealizationCell.coe_vertexEmbedding, RealizationCell.card_filter_lt_vertexEmbedding]
+
+end TauCeti.OrderedSimplicialChain
 
 namespace PreAbstractSimplicialComplex
 
