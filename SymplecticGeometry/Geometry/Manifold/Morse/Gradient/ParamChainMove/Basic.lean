@@ -139,8 +139,11 @@ theorem fst_eq_and_init_eq_of_mem_paramChains_succ (hΦ : D.ReadsFlow) {I : Set 
     (he : (x.2.2 (Fin.last k)).1 = (x'.2.2 (Fin.last k)).1) :
     x.1 = x'.1 ∧ Fin.init x.2.2 = Fin.init x'.2.2 := by
   have h := D.eq_of_mem_paramChains_of_chainEnd_eq hΦ hI (D.mem_pieceChains_succ.1 hx).1
-    (D.mem_pieceChains_succ.1 hx').1 h₂ (D.chainEnd_init_eq_of_mem_pieceChains_succ hx hx' he) h₃
-  simp only [Prod.mk.injEq] at h
+    (D.mem_pieceChains_succ.1 hx').1 (by simpa only [Chains.init_snd_fst] using h₂)
+    (by simpa only [Chains.init_fst, Chains.init_snd_snd] using
+      D.chainEnd_init_eq_of_mem_pieceChains_succ hx hx' he)
+    (by simpa only [Chains.init_snd_fst, Chains.init_snd_snd] using h₃)
+  simp only [Chains.init_def, Prod.mk.injEq] at h
   exact ⟨h.1, h.2.2⟩
 
 variable {D} in
