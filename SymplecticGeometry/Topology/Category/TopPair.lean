@@ -137,14 +137,14 @@ namespace TopPair
 
 /-- For an isomorphism of pairs `e : P ≅ Q`, the map of ambient spaces of `e.hom` followed by
 that of `e.inv` is the identity of `P.fst`. -/
-@[reassoc (attr := simp)]
+@[reassoc (attr := simp), elementwise (attr := simp)]
 lemma Hom.fst_hom_inv_id {P Q : TopPair.{w}} (e : P ≅ Q) :
     Hom.fst e.hom ≫ Hom.fst e.inv = 𝟙 P.fst := by
   rw [← Hom.fst_comp, e.hom_inv_id, Hom.fst_id]
 
 /-- For an isomorphism of pairs `e : P ≅ Q`, the map of ambient spaces of `e.inv` followed by
 that of `e.hom` is the identity of `Q.fst`. -/
-@[reassoc (attr := simp)]
+@[reassoc (attr := simp), elementwise (attr := simp)]
 lemma Hom.fst_inv_hom_id {P Q : TopPair.{w}} (e : P ≅ Q) :
     Hom.fst e.inv ≫ Hom.fst e.hom = 𝟙 Q.fst := by
   rw [← Hom.fst_comp, e.inv_hom_id, Hom.fst_id]
@@ -152,7 +152,7 @@ lemma Hom.fst_inv_hom_id {P Q : TopPair.{w}} (e : P ≅ Q) :
 /-- For a natural isomorphism `α : F ≅ G` of functors into pairs, the map of ambient spaces of
 the component `α.hom.app X` followed by that of `α.inv.app X` is the identity of `(F.obj X).fst`.
 -/
-@[reassoc (attr := simp)]
+@[reassoc (attr := simp), elementwise (attr := simp)]
 lemma Hom.fst_hom_inv_id_app {C : Type*} [Category C] {F G : C ⥤ TopPair.{w}} (α : F ≅ G)
     (X : C) : Hom.fst (α.hom.app X) ≫ Hom.fst (α.inv.app X) = 𝟙 (F.obj X).fst := by
   rw [← Hom.fst_comp, Iso.hom_inv_id_app, Hom.fst_id]
@@ -160,7 +160,7 @@ lemma Hom.fst_hom_inv_id_app {C : Type*} [Category C] {F G : C ⥤ TopPair.{w}} 
 /-- For a natural isomorphism `α : F ≅ G` of functors into pairs, the map of ambient spaces of
 the component `α.inv.app X` followed by that of `α.hom.app X` is the identity of `(G.obj X).fst`.
 -/
-@[reassoc (attr := simp)]
+@[reassoc (attr := simp), elementwise (attr := simp)]
 lemma Hom.fst_inv_hom_id_app {C : Type*} [Category C] {F G : C ⥤ TopPair.{w}} (α : F ≅ G)
     (X : C) : Hom.fst (α.inv.app X) ≫ Hom.fst (α.hom.app X) = 𝟙 (G.obj X).fst := by
   rw [← Hom.fst_comp, Iso.inv_hom_id_app, Hom.fst_id]
@@ -703,9 +703,7 @@ theorem iso_ofSubset_hom_fst_mapsTo_compl {X Y : TopCat.{w}} {A : Set X} {B : Se
   intro x hx hy
   have hmaps := mapsTo_range_map_of_hom (P := ofSubset B) e.inv
   rw [range_ofSubset_map] at hmaps
-  have hinv : Hom.fst e.inv (Hom.fst e.hom x) = x :=
-    ConcreteCategory.congr_hom (Hom.fst_hom_inv_id e) x
-  exact hx (hinv ▸ hmaps hy)
+  exact hx (Hom.fst_hom_inv_id_apply e x ▸ hmaps hy)
 
 /-- An isomorphism of pairs `(M, M ∖ {x}) ≅ (N, N ∖ {y})` sends `x` to `y`. -/
 theorem iso_ofSubset_compl_singleton_hom_fst_apply {M N : Type w}
