@@ -340,8 +340,8 @@ end StratifiedPLTriangulation
 
 namespace StratifiedPLTriangulation
 
-variable {N P : Type u} [TopologicalSpace N] [TopologicalSpace P] {J K : Type v} [Preorder J]
-  [Preorder K] {t₀ : OrderedTriangulation M} {t₁ : OrderedTriangulation N}
+variable {N P : Type u} [TopologicalSpace N] [TopologicalSpace P] {J : Type*} {K : Type*}
+  [Preorder J] [Preorder K] {t₀ : OrderedTriangulation M} {t₁ : OrderedTriangulation N}
   {t₂ : OrderedTriangulation P} {stratum : M → I} {stratum' : N → J} {stratum'' : P → K}
 
 /-- The **transport of a stratified PL triangulation** `T` along a piecewise-linear homeomorphism
