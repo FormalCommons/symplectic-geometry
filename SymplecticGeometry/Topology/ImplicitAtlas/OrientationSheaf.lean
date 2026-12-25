@@ -36,10 +36,12 @@ in the sense of `SymplecticGeometry.EquivariantStructure`, on the orientation sh
 and `iso_mul` of the structure are its conditions on the identity and on products. Neither local
 orientability nor the invertibility of the orders of the groups `Γ_α` is assumed. At a point `x`
 of `X_I^reg` fixed by `g`, the transport along `g` is an endomorphism `σ_g` of the stalk at `x`:
-`TauCeti.ImplicitAtlasWithBoundary.regLocusStalkMap`, which respects the identity and products
-(`regLocusStalkMap_one`, `regLocusStalkMap_mul`). It is the stalk action
+`TauCeti.ImplicitAtlasWithBoundary.regLocusStalkMap`. It is the stalk action
 `SymplecticGeometry.EquivariantStructure.stalkAction` of that equivariant structure
-(`stalkAction_regLocusOrientationSheafEquivariantStructure`).
+(`stalkAction_regLocusOrientationSheafEquivariantStructure`), so it respects the identity and
+products (`regLocusStalkMap_one`, `regLocusStalkMap_mul`) by
+`SymplecticGeometry.EquivariantStructure.stalkAction_one` and
+`SymplecticGeometry.EquivariantStructure.stalkAction_mul`.
 
 The other action of `Γ_I` that the orientation sheaf of the atlas is built from, on the
 orientation line `k ⊗ o_(E_I)` of the obstruction space `E_I = ∏_(α ∈ I) E_α`, is Tau Ceti's:
@@ -480,30 +482,6 @@ theorem regLocusStalkMap_def {I : Finset A} (x : 𝒜.regLocus I) (g : (α : I) 
         (Subtype.ext ((𝒜.coe_regLocusAct_apply I g x).trans hg)) :=
   (rfl)
 
-/-- The identity of `Γ_I` acts on every stalk of the orientation sheaf of `X_I^reg` as the
-identity. -/
-@[simp]
-theorem regLocusStalkMap_one {I : Finset A} (x : 𝒜.regLocus I) (h1 : act I 1 x = x) :
-    𝒜.regLocusStalkMap k x 1 h1 = 𝟙 _ := by
-  have h : (𝒜.regLocusAct I 1).toContinuousMap = ContinuousMap.id _ :=
-    ContinuousMap.ext fun y ↦ Subtype.ext (by simp)
-  simp only [regLocusStalkMap_def, h, orientationSheafStalkEndOfIsHomeomorph_id]
-
-/-- If `g` and `h` fix `x`, the stalk map of `g * h` at `x` is that of `h` followed by that
-of `g`. -/
-@[reassoc]
-theorem regLocusStalkMap_mul {I : Finset A} (x : 𝒜.regLocus I) (g h : (α : I) → Γ α)
-    (hg : act I g x = x) (hh : act I h x = x) (hgh : act I (g * h) x = x) :
-    𝒜.regLocusStalkMap k x (g * h) hgh =
-      𝒜.regLocusStalkMap k x h hh ≫ 𝒜.regLocusStalkMap k x g hg := by
-  have e : (𝒜.regLocusAct I (g * h)).toContinuousMap =
-      (𝒜.regLocusAct I g).toContinuousMap.comp (𝒜.regLocusAct I h).toContinuousMap :=
-    ContinuousMap.ext fun y ↦ Subtype.ext (by simp)
-  simp only [regLocusStalkMap_def, e]
-  let := 𝒜.regLocusChartedSpace I
-  exact orientationSheafStalkEndOfIsHomeomorph_comp k
-    (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) _ _ _ _ _ _ _ _
-
 /-- For `g ∈ Γ_I` fixing a point `x` of `X_I^reg` (`hg : regLocusAct I g x = x`), the action of
 `g` on the stalk at `x` through the equivariant structure
 `regLocusOrientationSheafEquivariantStructure` is the stalk map `regLocusStalkMap` of `g` at `x`,
@@ -516,6 +494,29 @@ theorem stalkAction_regLocusOrientationSheafEquivariantStructure {I : Finset A}
   rw [regLocusOrientationSheafEquivariantStructure_def, regLocusStalkMap_def]
   let := 𝒜.regLocusChartedSpace I
   exact stalkAction_orientationSheafEquivariantStructure k _ _ _
+
+/-- The identity of `Γ_I` acts on every stalk of the orientation sheaf of `X_I^reg` as the
+identity. -/
+@[simp]
+theorem regLocusStalkMap_one {I : Finset A} (x : 𝒜.regLocus I) (h1 : act I 1 x = x) :
+    𝒜.regLocusStalkMap k x 1 h1 = 𝟙 _ := by
+  rw [← 𝒜.stalkAction_regLocusOrientationSheafEquivariantStructure k
+    (Subtype.ext ((𝒜.coe_regLocusAct_apply I 1 x).trans h1))]
+  exact EquivariantStructure.stalkAction_one _ _
+
+/-- If `g` and `h` fix `x`, the stalk map of `g * h` at `x` is that of `h` followed by that
+of `g`. -/
+@[reassoc]
+theorem regLocusStalkMap_mul {I : Finset A} (x : 𝒜.regLocus I) (g h : (α : I) → Γ α)
+    (hg : act I g x = x) (hh : act I h x = x) (hgh : act I (g * h) x = x) :
+    𝒜.regLocusStalkMap k x (g * h) hgh =
+      𝒜.regLocusStalkMap k x h hh ≫ 𝒜.regLocusStalkMap k x g hg := by
+  have fix (g' : (α : I) → Γ α) (hg' : act I g' x = x) : 𝒜.regLocusAct I g' x = x :=
+    Subtype.ext ((𝒜.coe_regLocusAct_apply I g' x).trans hg')
+  rw [← 𝒜.stalkAction_regLocusOrientationSheafEquivariantStructure k (fix _ hgh),
+    ← 𝒜.stalkAction_regLocusOrientationSheafEquivariantStructure k (fix _ hh),
+    ← 𝒜.stalkAction_regLocusOrientationSheafEquivariantStructure k (fix _ hg)]
+  exact EquivariantStructure.stalkAction_mul _ _ _ _
 
 end TauCeti.ImplicitAtlasWithBoundary
 

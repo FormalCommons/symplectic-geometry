@@ -88,6 +88,8 @@ and in `Prod.lean` its subtraction. Piecewise linearity is local in this sense f
 * `OrderedTriangulation.isPLMap_id`, `OrderedTriangulation.isPLMap_const`,
   `OrderedTriangulation.IsPLMap.comp`, `OrderedTriangulation.IsPLMap.continuous`,
   `OrderedTriangulation.IsPLMap.symm`.
+* `OrderedTriangulation.isPLMap_iff_isPLOn_extend`: a map is piecewise linear exactly when its
+  reading in barycentric coordinates, extended by `0`, is piecewise linear on `range s.coord`.
 * `OrderedTriangulation.isPLMap_vertexScheme_of_coord_eq`: for a triangulation by the vertex
   scheme of a geometric complex, a map whose barycentric coordinates are an affine function of the
   represented point is piecewise linear.
@@ -130,9 +132,9 @@ homeomorphism, the first taking its injectivity and image steps, and `IsPLMap.sy
 from the second.
 
 The standard simplex `stdSimplex`, `isTriangulable`, `coord` and `PLHomeomorph` with their
-API are not taken from Tau Ceti, nor are `isPLMap_const`, `isPLMap_of_mapDomain`,
-`isPLMap_of_realizationMap`, `e_symm_val_of_realizationMap`, `PLHomeomorph.ofVertexEquiv`, the
-circle and `isPLMap_of_locally`.
+API are not taken from Tau Ceti, nor are `isPLMap_iff_isPLOn_extend`, `isPLMap_const`,
+`isPLMap_of_mapDomain`, `isPLMap_of_realizationMap`, `e_symm_val_of_realizationMap`,
+`PLHomeomorph.ofVertexEquiv`, the circle and `isPLMap_of_locally`.
 
 ## References
 
@@ -345,6 +347,12 @@ theorem coord_e_apply (s : OrderedTriangulation M) (y : Realization s.K) :
     s.coord (s.e y) = (y.val : s.ι → ℝ) := by
   rw [coord_apply, Homeomorph.symm_apply_apply]
 
+/-- Each point has a positive barycentric coordinate: it lies in the open star of some vertex. -/
+theorem exists_coord_pos (s : OrderedTriangulation M) (x : M) : ∃ i, 0 < s.coord x i := by
+  obtain ⟨i, hi⟩ := s.K.exists_mem_openStarRealization (s.e.symm x)
+  rw [mem_openStarRealization] at hi
+  exact ⟨i, by rwa [coord_apply]⟩
+
 /-- Distinct points have distinct barycentric coordinates. -/
 theorem coord_injective (s : OrderedTriangulation M) : Function.Injective s.coord := by
   rw [coord_def]
@@ -421,6 +429,18 @@ theorem isPLMap_iff {s : OrderedTriangulation M} {t : OrderedTriangulation N} {f
     s.IsPLMap t f ↔ ∃ F : (s.ι → ℝ) → (t.ι → ℝ),
       TauCeti.IsPLOn F (range s.coord) ∧ ∀ x, F (s.coord x) = t.coord (f x) :=
   Iff.rfl
+
+/-- A map `f` is piecewise linear for `s` and `t` exactly when its reading in barycentric
+coordinates, extended by `0` off `range s.coord`, is piecewise linear on `range s.coord`. The
+extension is a canonical witness: any other agrees with it on `range s.coord`. -/
+theorem isPLMap_iff_isPLOn_extend {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    {f : M → N} :
+    s.IsPLMap t f ↔ TauCeti.IsPLOn (Function.extend s.coord (t.coord ∘ f) 0) (range s.coord) := by
+  have hext (x : M) : Function.extend s.coord (t.coord ∘ f) 0 (s.coord x) = t.coord (f x) :=
+    s.coord_injective.extend_apply _ _ x
+  refine ⟨fun ⟨F, hF, hFf⟩ => hF.congr ?_, fun h => ⟨_, h, hext⟩⟩
+  rintro _ ⟨x, rfl⟩
+  rw [hext, hFf]
 
 /-- The identity is piecewise linear from an ordered triangulation to itself. -/
 @[simp]
@@ -576,14 +596,12 @@ theorem isPLMap_of_locally {s : OrderedTriangulation M} {t : OrderedTriangulatio
       ∃ F : (s.ι → ℝ) → (t.ι → ℝ), TauCeti.IsPLOn F (range s.coord ∩ V) ∧
         ∀ x', s.coord x' ∈ V → F (s.coord x') = t.coord (f x')) :
     s.IsPLMap t f := by
-  let G : (s.ι → ℝ) → (t.ι → ℝ) := Function.extend s.coord (fun x => t.coord (f x)) 0
-  have hG (x : M) : G (s.coord x) = t.coord (f x) := s.coord_injective.extend_apply _ _ x
-  refine ⟨G, TauCeti.isPLOn_of_locally fun _ hx => ?_, hG⟩
+  refine isPLMap_iff_isPLOn_extend.2 (TauCeti.isPLOn_of_locally fun _ hx => ?_)
   obtain ⟨x, rfl⟩ := hx
   obtain ⟨V, hV, hxV, F, hF, hFf⟩ := h x
   refine ⟨V, hV, hxV, hF.congr ?_⟩
   rintro _ ⟨⟨x', rfl⟩, hx'⟩
-  rw [hG, hFf x' hx']
+  rw [s.coord_injective.extend_apply, Function.comp_apply, hFf x' hx']
 
 /-! ### Piecewise-linear homeomorphisms -/
 
@@ -712,6 +730,12 @@ theorem symm_comp_self (f : PLHomeomorph s t) : ⇑f.symm ∘ ⇑f = id :=
 @[simp]
 theorem self_comp_symm (f : PLHomeomorph s t) : ⇑f ∘ ⇑f.symm = id :=
   funext f.apply_symm_apply
+
+/-- If a piecewise-linear homeomorphism between two triangulations of the same space is the
+identity map, then so is its inverse. -/
+theorem coe_symm_eq_id {s' : OrderedTriangulation M} {f : PLHomeomorph s s'} (h : ⇑f = id) :
+    ⇑f.symm = id :=
+  funext fun x => (congrFun h _).symm.trans (f.apply_symm_apply x)
 
 @[simp]
 theorem symm_symm (f : PLHomeomorph s t) : f.symm.symm = f :=
@@ -1191,41 +1215,45 @@ theorem addCircle_e_symm_apply (x : AddCircle (1 : ℝ)) :
     addCircle.e.symm x = addCircleHomeomorph.symm x :=
   (rfl)
 
+/-- Where the barycentric coordinate `j` of a point `x` of the triangulated circle is positive,
+the affine lift `addCircleLift j` of the barycentric coordinates of `x` recovers `x`. -/
+theorem coe_addCircleLift_coord {x : AddCircle (1 : ℝ)} {j : Fin 3}
+    (hj : 0 < addCircle.coord x j) :
+    ((addCircleLift j (addCircle.coord x) : ℝ) : AddCircle (1 : ℝ)) = x := by
+  rw [coord_apply] at hj ⊢
+  conv_rhs => rw [← addCircle.e.apply_symm_apply x]
+  rw [addCircle_e_apply]
+  exact (addCircleHomeomorph_apply _ hj).symm
+
 /-- A map into the triangulated circle is piecewise linear as soon as, near each point of the
-coordinate image of the source realization, it lifts to `ℝ` through a map of the barycentric
-coordinates that is piecewise linear there. -/
+barycentric coordinates of each point of the source, it lifts to `ℝ` through a map of the
+barycentric coordinates that is piecewise linear there. -/
 theorem isPLMap_addCircle_of_locally {s : OrderedTriangulation M} {f : M → AddCircle (1 : ℝ)}
-    (h : ∀ y : Realization s.K, ∃ V : Set (s.ι → ℝ), IsOpen V ∧ (y.val : s.ι → ℝ) ∈ V ∧
-      ∃ F : (s.ι → ℝ) → ℝ,
-        TauCeti.IsPLOn F ((range fun y : Realization s.K => (y.val : s.ι → ℝ)) ∩ V) ∧
-          ∀ y' : Realization s.K, (y'.val : s.ι → ℝ) ∈ V → f (s.e y') = F y'.val) :
+    (h : ∀ x : M, ∃ V : Set (s.ι → ℝ), IsOpen V ∧ s.coord x ∈ V ∧
+      ∃ F : (s.ι → ℝ) → ℝ, TauCeti.IsPLOn F (range s.coord ∩ V) ∧
+        ∀ x', s.coord x' ∈ V → f x' = F (s.coord x')) :
     s.IsPLMap addCircle f := by
   refine isPLMap_of_locally fun x => ?_
-  obtain ⟨y, rfl⟩ := s.e.surjective x
-  obtain ⟨V, hV, hyV, F, hF, hFf⟩ := h y
-  rw [← space_coordComplex, ← range_coord] at hF
-  refine ⟨V, hV, by rwa [coord_e_apply], addCircleCoord ∘ F,
+  obtain ⟨V, hV, hxV, F, hF, hFf⟩ := h x
+  refine ⟨V, hV, hxV, addCircleCoord ∘ F,
     (isPLOn_addCircleCoord univ).comp hF fun _ _ => mem_univ _, fun x' hx' => ?_⟩
-  obtain ⟨y', rfl⟩ := s.e.surjective x'
-  rw [coord_e_apply] at hx' ⊢
-  rw [hFf y' hx', coord_apply, addCircle_e_symm_apply]
+  rw [hFf x' hx', coord_apply addCircle, addCircle_e_symm_apply]
   exact (coe_addCircleHomeomorph_symm_coe _).symm
 
 /-- Each translation of the triangulated circle is piecewise linear. -/
 theorem isPLMap_addCircle_add_const (a : AddCircle (1 : ℝ)) :
     addCircle.IsPLMap addCircle (· + a) := by
   induction a using QuotientAddGroup.induction_on with | H a => ?_
-  refine isPLMap_addCircle_of_locally fun y => ?_
-  obtain ⟨j, hj⟩ := addCircle.K.exists_mem_openStarRealization y
-  rw [mem_openStarRealization] at hj
+  refine isPLMap_addCircle_of_locally fun x => ?_
+  obtain ⟨j, hj⟩ := addCircle.exists_coord_pos x
   refine ⟨{z | 0 < z j}, isOpen_lt continuous_const (continuous_apply j), hj,
-    fun z => addCircleLift j z + a, ?_, fun y' hy' => ?_⟩
+    fun z => addCircleLift j z + a, ?_, fun x' hx' => ?_⟩
   · exact (TauCeti.isPLOn_continuousAffineMap
       (addCircleLift j + ContinuousAffineMap.const ℝ (Fin 3 → ℝ) a) _).congr fun z _ => by simp
-  · rw [addCircle_e_apply, addCircleHomeomorph_apply y' hy', AddCircle.coe_add]
+  · conv_lhs => rw [← coe_addCircleLift_coord hx']
     -- `QuotientAddGroup.induction_on` writes `a` through the quotient map of `ℝ ⧸ zmultiples 1`,
-    -- which is the coercion to `AddCircle 1` by definition.
-    rfl
+    -- which is the coercion to `AddCircle 1` by definition: the `rfl` that ends `rw` sees this.
+    rw [AddCircle.coe_add]
 
 end Circle
 

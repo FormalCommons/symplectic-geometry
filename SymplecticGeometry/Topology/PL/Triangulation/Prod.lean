@@ -934,44 +934,30 @@ theorem isPLMap_addCircle_sub :
   -- The two marginals of barycentric coordinates on the product, as linear maps.
   set A₁ : (Fin 3 ×ₗ Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ) := marginalFst addCircle addCircle
   set A₂ : (Fin 3 ×ₗ Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ) := marginalSnd addCircle addCircle
-  -- The coordinates of the two factors of a point of the product.
-  have h (y : Realization (addCircle.prod addCircle).K) :=
-    coord_prod_e_eq_marginals addCircle addCircle y
-  simp only [marginals_apply, Prod.mk.injEq, coord_apply] at h
-  have h₁ (y : Realization (addCircle.prod addCircle).K) :
-      ((addCircle.e.symm ((addCircle.prod addCircle).e y).1).val : Fin 3 → ℝ) = A₁ y.val :=
-    (h y).1
-  have h₂ (y : Realization (addCircle.prod addCircle).K) :
-      ((addCircle.e.symm ((addCircle.prod addCircle).e y).2).val : Fin 3 → ℝ) = A₂ y.val :=
-    (h y).2
+  have h₁ (p : AddCircle (1 : ℝ) × AddCircle (1 : ℝ)) :
+      A₁ ((addCircle.prod addCircle).coord p) = addCircle.coord p.1 :=
+    marginalFst_coord ..
+  have h₂ (p : AddCircle (1 : ℝ) × AddCircle (1 : ℝ)) :
+      A₂ ((addCircle.prod addCircle).coord p) = addCircle.coord p.2 :=
+    marginalSnd_coord ..
   -- Each factor is read through an affine lift where the corresponding coordinate is positive.
-  have hfac (x : AddCircle (1 : ℝ)) {i : Fin 3}
-      (hi : 0 < ((addCircle.e.symm x).val : Fin 3 → ℝ) i) :
-      x = (addCircleLift i (addCircle.e.symm x).val : ℝ) := by
-    conv_lhs => rw [← addCircle.e.apply_symm_apply x]
-    exact addCircleHomeomorph_apply _ hi
-  refine isPLMap_addCircle_of_locally fun y => ?_
-  obtain ⟨i, hi⟩ := addCircle.K.exists_mem_openStarRealization
-    (addCircle.e.symm ((addCircle.prod addCircle).e y).1)
-  obtain ⟨j, hj⟩ := addCircle.K.exists_mem_openStarRealization
-    (addCircle.e.symm ((addCircle.prod addCircle).e y).2)
-  rw [mem_openStarRealization] at hi hj
+  refine isPLMap_addCircle_of_locally fun p => ?_
+  obtain ⟨i, hi⟩ := addCircle.exists_coord_pos p.1
+  obtain ⟨j, hj⟩ := addCircle.exists_coord_pos p.2
   refine ⟨{z | 0 < A₁ z i} ∩ {z | 0 < A₂ z j},
     (isOpen_lt continuous_const ((continuous_apply i).comp A₁.continuous)).inter
       (isOpen_lt continuous_const ((continuous_apply j).comp A₂.continuous)),
-    ⟨hi.trans_eq (congrFun (h₁ y) i), hj.trans_eq (congrFun (h₂ y) j)⟩,
-    fun z => addCircleLift i (A₁ z) - addCircleLift j (A₂ z), ?_, fun y' hy' => ?_⟩
+    ⟨by rwa [mem_ofPred_eq, h₁], by rwa [mem_ofPred_eq, h₂]⟩,
+    fun z => addCircleLift i (A₁ z) - addCircleLift j (A₂ z), ?_, fun p' hp' => ?_⟩
   · exact (TauCeti.isPLOn_continuousAffineMap
       ((addCircleLift i).comp A₁.toContinuousAffineMap -
         (addCircleLift j).comp A₂.toContinuousAffineMap) _).congr fun z _ => by simp
-  · have hy₁ := lt_of_lt_of_eq (show 0 < A₁ y'.val i from hy'.1) (congrFun (h₁ y') i).symm
-    have hy₂ := lt_of_lt_of_eq (show 0 < A₂ y'.val j from hy'.2) (congrFun (h₂ y') j).symm
-    calc _ = ((addCircleLift i (addCircle.e.symm ((addCircle.prod addCircle).e y').1).val : ℝ) :
-          AddCircle (1 : ℝ)) -
-          (addCircleLift j (addCircle.e.symm ((addCircle.prod addCircle).e y').2).val : ℝ) := by
-          rw [← hfac _ hy₁, ← hfac _ hy₂]
-      _ = _ := by
-          rw [h₁, h₂, ← AddCircle.coe_sub]
+  · obtain ⟨hp₁, hp₂⟩ := hp'
+    rw [mem_ofPred_eq, h₁] at hp₁
+    rw [mem_ofPred_eq, h₂] at hp₂
+    dsimp only
+    rw [h₁, h₂, AddCircle.coe_sub, coe_addCircleLift_coord hp₁,
+      coe_addCircleLift_coord hp₂]
 
 end OrderedTriangulation
 
