@@ -356,17 +356,23 @@ lie at level `c`, that is, the full subcomplex of the prism on its vertices at l
 def prismLevel (c : ℝ) : PreAbstractSimplicialComplex r.prism.ι :=
   (r.prism.K.toPreAbstractSimplicialComplex.restrict {p | p.val.2 = c}).map Subtype.val
 
+theorem prismLevel_def (c : ℝ) :
+    r.prismLevel c =
+      (r.prism.K.toPreAbstractSimplicialComplex.restrict {p | p.val.2 = c}).map Subtype.val :=
+  (rfl)
+
 /-- A set of vertices is a face of the subcomplex of the prism at level `c` exactly when it is a
 face of the prism all of whose vertices lie at level `c`. So this subcomplex is full: it has
 every face of the prism whose vertices all lie at level `c`. -/
+@[simp]
 theorem mem_prismLevel_iff {c : ℝ} {σ : Finset r.prism.ι} :
     σ ∈ r.prismLevel c ↔ σ ∈ r.prism.K ∧ ∀ p ∈ σ, p.val.2 = c := by
-  simp only [prismLevel, PreAbstractSimplicialComplex.mem_map_restrict_iff,
+  simp only [prismLevel_def, PreAbstractSimplicialComplex.mem_map_restrict_iff,
     mem_toPreAbstractSimplicialComplex, Set.subset_ofPred, Finset.mem_coe]
 
 /-- The subcomplex of the prism at level `c` is a subcomplex of the prism. -/
 theorem prismLevel_le (c : ℝ) : r.prismLevel c ≤ r.prism.K.toPreAbstractSimplicialComplex :=
-  fun _ hσ => (r.mem_prismLevel_iff.mp hσ).1
+  r.prismLevel_def c ▸ PreAbstractSimplicialComplex.map_val_restrict_le _ _
 
 /-- At level `0` or `1`, the polyhedron of the subcomplex of the prism at that level is, under
 the triangulation homeomorphism of the prism, the end `M × {c}` of `M × Δ¹`. -/
