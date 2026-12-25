@@ -591,9 +591,9 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
   have hρ₁ : D₁.ρ₀ 0 = min (D.ρ₀ 0) ρs := Function.update_self 0 (min (D.ρ₀ 0) ρs) D.ρ₀
   obtain ⟨ρ₀', r', T', -, hpos, -, -, Γ', hΓ', w, Y, _, S', ι, a, G, P, X, _, A, m, μ, γ,
       h, T₀, ht, hbr⟩ :=
-    D₁.exists_isParamChart_of_brokenChain hMS n (hB.withρ₀ _) (hρ₁ ▸ lt_min hρ₀ hρs)
+    D₁.exists_isParamChart_of_brokenChain hMS n (hB.with_ρ₀ _) (hρ₁ ▸ lt_min hρ₀ hρs)
       (hρ₁ ▸ (min_le_left _ _).trans hρ₀r) hS₀c hS₀0 hS₀r
-  have hΓ₁ : Γ 0 = D₁.baseDisc := (hB.withρ₀ D₁.ρ₀).Γ_zero
+  have hΓ₁ : Γ 0 = D₁.baseDisc := (hB.with_ρ₀ D₁.ρ₀).Γ_zero
   have hg := ht.isGluingChart
   -- The last free coordinates: `{0}` at an end with a box, a slice at a minimum, small enough
   -- that the last exit points of two chains on one orbit are equal.

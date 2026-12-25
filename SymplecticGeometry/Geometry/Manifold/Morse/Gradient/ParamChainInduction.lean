@@ -39,7 +39,7 @@ by the step.
   trajectory under which `SymplecticGeometry.BoxChainData.exists_isParamChart_of_brokenChain`
   builds the chart of the induction, but those on the entrance radius of box `0` and on the base
   set. None of them reads the entrance radii
-  (`SymplecticGeometry.BoxChainData.IsBrokenChainSetup.withρ₀`).
+  (`SymplecticGeometry.BoxChainData.IsBrokenChainSetup.with_ρ₀`).
 
 ## Main results
 
@@ -1180,7 +1180,7 @@ the base set:
 * `Γ 0` is the base disc `D.baseDisc`.
 
 None of these hypotheses reads `D.ρ₀`, so they pass to the data with other entrance radii
-(`BoxChainData.IsBrokenChainSetup.withρ₀`), and to fewer boxes
+(`BoxChainData.IsBrokenChainSetup.with_ρ₀`), and to fewer boxes
 (`BoxChainData.IsBrokenChainSetup.of_le`). -/
 structure IsBrokenChainSetup (n : ℕ) (ρ ρ' : ℕ → ℝ) (x : ℕ → M) : Prop where
   mfderiv_eq_zero : ∀ j ≤ n, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (j + 1)) = 0
@@ -1259,7 +1259,7 @@ theorem of_le (hD : D.IsBrokenChainSetup Γ n ρ ρ' x) {m : ℕ} (hmn : m ≤ n
 
 /-- The setting of the gluing through the first `n + 1` boxes does not read the entrance radii:
 it holds for the data `D` with any other entrance radii `ρ₀`. -/
-theorem withρ₀ (hD : D.IsBrokenChainSetup Γ n ρ ρ' x) (ρ₀ : ℕ → ℝ) :
+theorem with_ρ₀ (hD : D.IsBrokenChainSetup Γ n ρ ρ' x) (ρ₀ : ℕ → ℝ) :
     ({ D with ρ₀ := ρ₀ } : BoxChainData g hf).IsBrokenChainSetup Γ n ρ ρ' x :=
   { hD with
     readsFlow := hD.readsFlow.of_le (ρ₀ := ρ₀) (r := D.r) (T := D.T) fun _ ↦ le_rfl
