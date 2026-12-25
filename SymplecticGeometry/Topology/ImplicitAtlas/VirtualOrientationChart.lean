@@ -586,6 +586,66 @@ theorem coe_invariantPushforwardObjEquiv_footprintPullbackIsoOfChartIso_hom_app_
         _ _)
 
 open EquivariantStructure in
+/-- **A descended chart isomorphism, on sections, through the adjunction.** Write `q : Z_I → X`
+for the footprint map followed by the inclusion `ι` of `V_I`. For a section `σ` of `F` over an
+open `U` of `X`, the morphism `F ⟶ ι_* (chartOrientationSheaf 𝒜 k I)` that
+`TopCat.Sheaf.pullbackPushforwardAdjunction` attaches to `footprintPullbackIsoOfChartIso` sends `σ`
+to the section that, read (`TopCat.Sheaf.pushforward_obj_obj_obj`, `chartOrientationSheaf_def`,
+`SymplecticGeometry.EquivariantStructure.invariantPushforwardObjEquiv`) as a `Γ_I`-invariant
+section of `o_(X_I^reg) ⊗ o_(E_I)^∨` over `q⁻¹ U`, is the image under `φ` of the pullback of `σ`
+along `q`. -/
+theorem coe_invariantPushforwardObjEquiv_homEquiv_footprintPullbackIsoOfChartIso_hom_app_apply
+    {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)} {I : Finset A}
+    (φ : (Sheaf.pullback _ (ofHom (𝒜.regZeroSetFootprint I) ≫
+        ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj F ≅
+      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+        (𝒜.regZeroSetOrientationSheaf k I))
+    (hφ : EquivariantStructure.IsHom
+      (EquivariantStructure.pullbackTrivial F _
+        (TopCat.comp_apply_eq_of_apply_eq (𝒜.regZeroSetFootprint_restrictAction I) _))
+      (𝒜.regZeroSetOrientationEquivariantStructure k I) φ.hom)
+    (U : Opens (TopCat.of X)) (σ : F.obj.obj (op U)) :
+    ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
+        (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) _
+        ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app _
+          (eqToHom (Sheaf.pushforward_obj_obj_obj
+            (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I))) (𝒜.chartOrientationSheaf k I) U)
+            ((((Sheaf.pullbackPushforwardAdjunction _
+              (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).homEquiv _ _)
+                (𝒜.footprintPullbackIsoOfChartIso k φ hφ).hom).hom.app (op U) σ))) :
+        ((sheafCompose _
+          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+            (𝒜.regZeroSetOrientationSheaf k I)).obj.obj
+          (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
+            ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj U)))) =
+      φ.hom.hom.app _ ((Sheaf.pullbackPushforwardUnit (ofHom (𝒜.regZeroSetFootprint I) ≫
+        ofHom (ContinuousMap.subtypeVal (𝒜.footprint I))) F).app (op U) σ) := by
+  rw [← 𝒜.coe_invariantPushforwardObjEquiv_footprintPullbackIsoOfChartIso_hom_app_apply k φ hφ]
+  congr 3
+  -- the adjoint is the unit followed by the pushforward, whose components are those of the map
+  rw [Adjunction.homEquiv_unit, Sheaf.pullbackPushforwardUnit_def]
+  rfl
+
+open EquivariantStructure in
+/-- Reading a section of `chartOrientationSheaf 𝒜 k I` (`chartOrientationSheaf_def`,
+`SymplecticGeometry.EquivariantStructure.invariantPushforwardObjEquiv`) as a `Γ_I`-invariant
+section of `o_(X_I^reg) ⊗ o_(E_I)^∨` is injective. -/
+theorem injective_coe_invariantPushforwardObjEquiv_chartOrientationSheaf (I : Finset A)
+    (V : Opens (TopCat.of (𝒜.footprint I))) :
+    Function.Injective fun t : (𝒜.chartOrientationSheaf k I).obj.obj (op V) ↦
+      ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
+          (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) V
+          ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app (op V) t) :
+        ((sheafCompose _
+          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+            (𝒜.regZeroSetOrientationSheaf k I)).obj.obj
+          (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj V))) := by
+  intro a b hab
+  have := (EquivariantStructure.invariantPushforwardObjEquiv _ _ _ _).injective (Subtype.ext hab)
+  simp only [ObjectProperty.eqToHom_hom, eqToHom_app] at this
+  exact (ConcreteCategory.bijective_of_isIso _).1 this
+
+open EquivariantStructure in
 /-- **A descended chart isomorphism, on germs.** Write `q : Z_I → X` for the footprint map
 followed by the inclusion `ι` of `V_I`. Through `TopCat.Sheaf.stalkPullbackIso` along `ι`, the map
 of `footprintPullbackIsoOfChartIso` on the stalks at a point `x` of `V_I` sends the germ at `x` of
@@ -625,12 +685,9 @@ theorem stalkFunctor_map_footprintPullbackIsoOfChartIso_hom_stalkPullbackIso_hom
         (Opens.mem_map.2 hx) t := by
   rw [Sheaf.germ_stalkPullbackIso_hom_apply, Presheaf.stalkFunctor_map_germ_apply]
   congr 1
-  have e := (EquivariantStructure.invariantPushforwardObjEquiv _ _ _ _).injective
-    (Subtype.ext (ht.trans
-      (𝒜.coe_invariantPushforwardObjEquiv_footprintPullbackIsoOfChartIso_hom_app_apply k φ hφ U
-        σ).symm))
-  simp only [ObjectProperty.eqToHom_hom, eqToHom_app] at e
-  exact ((ConcreteCategory.bijective_of_isIso _).1 e).symm
+  exact (𝒜.injective_coe_invariantPushforwardObjEquiv_chartOrientationSheaf k I _ (ht.trans
+    (𝒜.coe_invariantPushforwardObjEquiv_footprintPullbackIsoOfChartIso_hom_app_apply k φ hφ U
+      σ).symm)).symm
 
 open EquivariantStructure in
 /-- **A descended chart isomorphism gives back the chart isomorphism.** For a locally orientable
@@ -780,62 +837,19 @@ theorem isCompatibleOrientationFamily_homEquiv_footprintPullbackIsoOfChartIso
   ext ⟨D⟩ σ
   -- the section of the restriction of `ι_K_* 𝓛_K` to `U` that `σ` is sent to is, read as an
   -- invariant section of `𝓕_K`, the image under `φ K` of the pullback of `σ`
-  have hK : ∀ K : Finset A,
-      ((𝒜.regZeroSetOrientationEquivariantStructure k K).invariantPushforwardObjEquiv
-          (ofHom (𝒜.regZeroSetFootprint K)) (𝒜.regZeroSetFootprint_restrictAction K) _
-          ((eqToHom (𝒜.chartOrientationSheaf_def k K)).hom.app _
-            (eqToHom (Sheaf.pushforward_obj_obj_obj
-              (ofHom (ContinuousMap.subtypeVal (𝒜.footprint K)))
-              (𝒜.chartOrientationSheaf k K) (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D))
-            (eqToHom (U.sheafRestrict_obj_obj_obj' ((Sheaf.pushforward _
-              (ofHom (ContinuousMap.subtypeVal (𝒜.footprint K)))).obj
-                (𝒜.chartOrientationSheaf k K)) D)
-              ((U.sheafRestrict.map (((Sheaf.pullbackPushforwardAdjunction _
-                (ofHom (ContinuousMap.subtypeVal (𝒜.footprint K)))).homEquiv _ _)
-                  (𝒜.footprintPullbackIsoOfChartIso k (φ K) (hφ K)).hom)).hom.app (op D) σ)))) :
-          ((sheafCompose _
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : K) → E α))))).obj
-              (𝒜.regZeroSetOrientationSheaf k K)).obj.obj
-            (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint K))).obj
-              ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint K)))).obj
-                (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D))))) =
-        (φ K).hom.hom.app _ ((Sheaf.pullbackPushforwardUnit (ofHom (𝒜.regZeroSetFootprint K) ≫
-          ofHom (ContinuousMap.subtypeVal (𝒜.footprint K))) F).app _
-            (eqToHom (U.sheafRestrict_obj_obj_obj' F D) σ)) := by
-    intro K
-    rw [← 𝒜.coe_invariantPushforwardObjEquiv_footprintPullbackIsoOfChartIso_hom_app_apply k (φ K)
-      (hφ K)]
-    congr 3
-    -- the adjoint is the unit followed by the pushforward, whose components are those of the map
-    rw [Adjunction.homEquiv_unit, Sheaf.pullbackPushforwardUnit_def]
-    rfl
+  have hK := fun K : Finset A ↦
+    𝒜.coe_invariantPushforwardObjEquiv_homEquiv_footprintPullbackIsoOfChartIso_hom_app_apply k
+      (φ K) (hφ K) (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D)
+      (eqToHom (U.sheafRestrict_obj_obj_obj' F D) σ)
   -- read a section of the restriction of `ι_J_* 𝓛_J` to `U` over `D` as a section of `𝓕_J`
-  have hinj : ∀ a b : (U.sheafRestrict.obj ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal
-        (𝒜.footprint J)))).obj (𝒜.chartOrientationSheaf k J))).obj.obj (op D),
-      ((𝒜.regZeroSetOrientationEquivariantStructure k J).invariantPushforwardObjEquiv
-          (ofHom (𝒜.regZeroSetFootprint J)) (𝒜.regZeroSetFootprint_restrictAction J) _
-          ((eqToHom (𝒜.chartOrientationSheaf_def k J)).hom.app _
-            (eqToHom (Sheaf.pushforward_obj_obj_obj
-              (ofHom (ContinuousMap.subtypeVal (𝒜.footprint J)))
-              (𝒜.chartOrientationSheaf k J) (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D))
-            (eqToHom (U.sheafRestrict_obj_obj_obj' ((Sheaf.pushforward _
-              (ofHom (ContinuousMap.subtypeVal (𝒜.footprint J)))).obj
-                (𝒜.chartOrientationSheaf k J)) D) a)))).val =
-      ((𝒜.regZeroSetOrientationEquivariantStructure k J).invariantPushforwardObjEquiv
-          (ofHom (𝒜.regZeroSetFootprint J)) (𝒜.regZeroSetFootprint_restrictAction J) _
-          ((eqToHom (𝒜.chartOrientationSheaf_def k J)).hom.app _
-            (eqToHom (Sheaf.pushforward_obj_obj_obj
-              (ofHom (ContinuousMap.subtypeVal (𝒜.footprint J)))
-              (𝒜.chartOrientationSheaf k J) (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D))
-            (eqToHom (U.sheafRestrict_obj_obj_obj' ((Sheaf.pushforward _
-              (ofHom (ContinuousMap.subtypeVal (𝒜.footprint J)))).obj
-                (𝒜.chartOrientationSheaf k J)) D) b)))).val → a = b := by
-    intro a b hab
-    have := (EquivariantStructure.invariantPushforwardObjEquiv _ _ _ _).injective (Subtype.ext hab)
-    simp only [ObjectProperty.eqToHom_hom, eqToHom_app] at this
-    exact (ConcreteCategory.bijective_of_isIso _).1 ((ConcreteCategory.bijective_of_isIso _).1
-      ((ConcreteCategory.bijective_of_isIso _).1 this))
-  apply hinj
+  apply (ConcreteCategory.bijective_of_isIso (eqToHom (U.sheafRestrict_obj_obj_obj'
+    ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal (𝒜.footprint J)))).obj
+      (𝒜.chartOrientationSheaf k J)) D))).1
+  apply (ConcreteCategory.bijective_of_isIso (eqToHom (Sheaf.pushforward_obj_obj_obj
+    (ofHom (ContinuousMap.subtypeVal (𝒜.footprint J))) (𝒜.chartOrientationSheaf k J)
+    (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D)))).1
+  apply 𝒜.injective_coe_invariantPushforwardObjEquiv_chartOrientationSheaf k J
+  beta_reduce
   refine Presheaf.section_ext _ _ _ _ fun y hy ↦ ?_
   obtain ⟨z, rfl⟩ : ∃ z : 𝒜.regZeroSetSlice h,
       ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) z = y :=
@@ -849,7 +863,8 @@ theorem isCompatibleOrientationFamily_homEquiv_footprintPullbackIsoOfChartIso
     (𝒜.regZeroSetSliceOrientationIso k h).hom.hom)).1
   rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, ConcreteCategory.comp_apply,
     stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientationSheafRestrictIso,
-    hK I, hK J]
+    Opens.eqToHom_sheafRestrict_obj_obj_obj'_sheafRestrict_map_hom_app_apply,
+    Opens.eqToHom_sheafRestrict_obj_obj_obj'_sheafRestrict_map_hom_app_apply, hK I, hK J]
   -- on germs, `φ K` of the pullback of `σ` is `φ K` on the stalks, after `stalkPullbackIso`
   have hg : ∀ (K : Finset A) (y : TopCat.of (𝒜.regZeroSet K))
       (hy : y ∈ (Opens.map (ofHom (𝒜.regZeroSetFootprint K))).obj
@@ -956,7 +971,7 @@ theorem virtualOrientationSheafHomOfChartIso_def {F : (TopCat.of X).Sheaf (Modul
 /-- The `I`-th component of `virtualOrientationSheafHomOfChartIso` is the morphism
 `F ⟶ ι_I_* 𝓛_I` that `TopCat.Sheaf.pullbackPushforwardAdjunction` attaches to
 `footprintPullbackIsoOfChartIso` of `φ I`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem virtualOrientationSheafHomOfChartIso_π {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)}
     (φ : ∀ I : Finset A, (Sheaf.pullback _ (ofHom (𝒜.regZeroSetFootprint I) ≫
         ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj F ≅
