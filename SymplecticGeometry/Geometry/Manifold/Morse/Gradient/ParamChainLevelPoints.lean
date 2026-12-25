@@ -879,6 +879,18 @@ theorem exists_homeomorph_brokenEndChains_isBrokenChainRecord (hMS : IsMorseSmal
       (D.B j).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)))
     (hUu : ∀ j ≤ n, ∀ y : (D.B j).unstable, ‖y‖ ≤ D.r j →
       (D.B j).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
+    (hrρ : ∀ j < n, MapsTo (D.B j).addL
+      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
+      (closedBall 0 (ρ j)))
+    (hrρ' : ∀ j < n, MapsTo (D.B (j + 1)).addL
+      (closedBall (0 : (D.B (j + 1)).stable) (D.r (j + 1)) ×ˢ
+        closedBall (0 : (D.B (j + 1)).unstable) (D.r (j + 1)))
+      (closedBall 0 (ρ' j)))
+    (hrρn : be = false → MapsTo (D.B n).addL
+      (closedBall (0 : (D.B n).stable) (D.r n) ×ˢ closedBall (0 : (D.B n).unstable) (D.r n))
+      (closedBall 0 (ρ n)))
+    (hSt₀ : (D.B 0).StableSetOnFactor (D.r 0))
+    (hUnn : be = true → (D.B n).UnstableSetOnFactor (D.r n))
     (hΦ₀ : IsBoxFlow (D.Φ 0) (D.r 0))
     {σ : ℝ≥0} (hΦs : FlowBoxEstimates (D.Φ 0) (D.r 0) σ)
     {κ ε : ℝ≥0} {L : (D.B 0).unstable ≃L[ℝ] (D.B 0).unstable}
@@ -940,6 +952,7 @@ theorem exists_homeomorph_brokenEndChains_isBrokenChainRecord (hMS : IsMorseSmal
         ((P (0, ι y, v)).2.2 0).1 = (D.B 0).read (y, 0) ∧
         (∀ j : Fin n, ((P (0, ι y, v)).2.2 j.castSucc).2 = w j) ∧
         ((P (0, ι y, v)).2.2 (Fin.last n)).2 = (D.B n).read (0, v)) ∧
+      (∀ j ≤ n, (D.B j).StableSetOnFactor (r' j) ∧ (D.B j).UnstableSetOnFactor (r' j)) ∧
       0 < a ∧ IsCompact S ∧ IsCompact K ∧ (be = true → K = {0} ∧
         ht.IsBrokenChainRecord y₀ (ι y₀) 0 lv (cond bs (D.c 1) xs) (cond be (D.c (n + 1)) ye)) ∧
       (be = false → ∃ (z₀ : (D.B n).unstable) (t ε : ℝ)
@@ -960,10 +973,10 @@ theorem exists_homeomorph_brokenEndChains_isBrokenChainRecord (hMS : IsMorseSmal
               (negGradientFlow g hf (t 0) (e q : Chains M (n + 1)).1,
                 ((e q : Chains M (n + 1)).flowMove (negGradientFlow g hf) t).2) → q' = q := by
   obtain ⟨ρ₁, ρ₀', r', T', Γ', w, S₀, Y, _, S, ι, b, G, P, X, _, A, m, μ, γ, h, T₀, a, K, hρ₁,
-      hρ₁le, ht, hΓ', hS₀c, hy₀S₀, hS₀t, hS₀f, hbr, ha, hSc, hKc, hK0, hKz, e, he, heq⟩ :=
+      hρ₁le, ht, hΓ', hS₀c, hy₀S₀, hS₀t, hS₀f, hbr, hfac, ha, hSc, hKc, hK0, hKz, e, he, heq⟩ :=
     D.exists_homeomorph_brokenEndChains hMS bs be hk hc hnd hind hind' hρ hρ' hρq hU hρq' hS' hcc
-      hΦ hr hread hSs hUu hΦ₀ hΦs hΦ₁ hκ hθ hθσ hσ hρ₀ hρ₀r hflow hest hx hx' hΓ hy₀ hy₀r hxs H₀
-      hH₀ hye
+      hΦ hr hread hSs hUu hrρ hrρ' hrρn hSt₀ hUnn hΦ₀ hΦs hΦ₁ hκ hθ hθσ hσ hρ₀ hρ₀r hflow hest
+      hx hx' hΓ hy₀ hy₀r hxs H₀ hH₀ hye
   -- At a maximum, the point read from `(y₀, 0)` is not a rest point: its orbit moves.
   have hnc : bs = false → (D.B 0).read (y₀, 0) ∉ criticalPoints 𝓘(ℝ, E) f := fun hbs hc ↦ by
     have hfix := (forall_negGradientFlow_eq_self_iff g hf).2 hc
@@ -984,7 +997,7 @@ theorem exists_homeomorph_brokenEndChains_isBrokenChainRecord (hMS : IsMorseSmal
       (fun hbe ↦ ⟨(hye hbe).2.2.1, (hye hbe).2.2.2.1, (hye hbe).2.2.2.2.2.2, hv₀t hbe⟩) hs hv₀
       ⟨_, hfst⟩ hexit hlast hdense hlv
   refine ⟨ρ₁, ρ₀', r', T', Γ', w, S₀, Y, inferInstance, S, ι, b, G, P, X, inferInstance, A, m, μ,
-    γ, h, T₀, a, K, hρ₁, hρ₁le, ht, hΓ', hS₀c, hy₀S₀, hS₀t, hS₀f, hbr, ha, hSc, hKc,
+    γ, h, T₀, a, K, hρ₁, hρ₁le, ht, hΓ', hS₀c, hy₀S₀, hS₀t, hS₀f, hbr, hfac, ha, hSc, hKc,
     fun hbe ↦ ⟨hK0 hbe, hrec 0 (by simp [hK0 hbe]) fun h ↦ by simp [hbe] at h⟩, fun hbe ↦ ?_, e,
     he, heq⟩
   obtain ⟨z₀, t, ε, H, hz₀, hz₀r, hz₀ρ, hz₀0, hε, hH, hK⟩ := hKz hbe
