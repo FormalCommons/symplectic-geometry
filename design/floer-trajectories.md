@@ -1628,9 +1628,9 @@ solutions of the linear equation.
   is at most `C_p exp (-μ s)` by Hölder, Mathlib's
   `MeasureTheory.eLpNorm_le_eLpNorm_fderiv_of_le` on a cut-off translate
   then puts `ζ` in every `L^q` on windows with the same rate, and the
-  local estimate again gives every `p < ∞`; Morrey's estimate on windows
-  (`TauCeti.CylinderSobolev.exists_enorm_rpow_le_setLIntegral_jet`, also
-  `private` there) gives the pointwise bound. The module docstring
+  local estimate again gives every `p < ∞`; Morrey's estimate on unit balls
+  (`TauCeti.CylinderSobolev.exists_enorm_le_mul_eLpNorm_jet_restrict_ball`,
+  public there) gives the pointwise bound. The module docstring
   credits only the method: the proof follows the linear argument of
   Salamon's lectures (`Salamon1999`).
   Tau Ceti's `TauCeti.Geometry.Symplectic.Floer.ExponentialDecay` proves

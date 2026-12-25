@@ -41,6 +41,9 @@ gives.
   ‖jet ξ‖_{L²(W_{s + 1})})`, where `W_r = [r, r + 1] × [0, 1]`.
 * `TauCeti.CylinderSobolev.exists_eLpNorm_le_mul_exp_of_eLpNorm_jet_le`: bounds
   `‖jet ξ‖_{L²(W_r)} ≤ A e^{l r}` give bounds `‖ξ‖_{L^q(W_s)} ≤ C e^{l s}`.
+* `TauCeti.CylinderSobolev.exists_norm_le_mul_exp_of_eLpNorm_jet_le`: for `2 < p < ∞`, bounds
+  `‖jet ξ‖_{Lᵖ(W_r)} ≤ A e^{l r}` give pointwise bounds `‖ξ (s, t)‖ ≤ C e^{l s}`, by Morrey's
+  estimate on unit balls (`TauCeti.CylinderSobolev.exists_enorm_le_mul_eLpNorm_jet_restrict_ball`).
 
 ## Proof
 
@@ -61,10 +64,16 @@ cover (`MeasureTheory.eLpNorm_restrict_le_sum_of_subset_iUnion`). For the expone
 windows near a compact interval are handled by
 `MeasureTheory.exists_eLpNorm_le_mul_exp_of_setLIntegral_rpow_le`, applied to `jet ξ`.
 
+The pointwise bounds, for `p > 2`, follow the proof of Tau Ceti's private
+`TauCeti.CylinderSobolev.exists_enorm_rpow_le_setLIntegral_jet`: Morrey's estimate on the unit ball
+about `z`, which lies in three periods of the window `(z.1 - 1, z.1 + 1) × [0, 1]`; that window is
+covered by the two unit windows `W_{z.1 - 1}` and `W_{z.1}`.
+
 ## References
 
 * L. C. Evans, *Partial Differential Equations*, §5.6.1, on the Gagliardo–Nirenberg–Sobolev
   inequality.
+* L. C. Evans, *Partial Differential Equations*, §5.6.2, Theorem 4, on Morrey's inequality.
 -/
 
 public section
@@ -301,6 +310,48 @@ theorem exists_eLpNorm_le_mul_exp_of_eLpNorm_jet_le [FiniteDimensional ℝ V] {q
   rw [e₁, e₃]
   ring
 
+/-- **Pointwise exponential bounds of a section from window bounds of its jet.** Fix `2 < p < ∞`
+and a `C¹` map `ξ : ℝ × ℝ → V`, periodic in `t` with period one. Suppose that, for every `r` in a
+set `T`, `‖jet ξ‖_{Lᵖ(W_r)} ≤ A e^{l r}`, where `W_r = [r, r + 1] × [0, 1]`. Then there is `C`
+such that `‖ξ z‖ ≤ C e^{l z.1}` at every point `z` with `z.1 - 1 ∈ T` and `z.1 ∈ T`. -/
+theorem exists_norm_le_mul_exp_of_eLpNorm_jet_le [CompleteSpace V] {p : ℝ≥0} (hp : 2 < p)
+    {ξ : ℝ × ℝ → V} (hξ : ContDiff ℝ 1 ξ) (hper : ∀ s t, ξ (s, t + 1) = ξ (s, t))
+    {T : Set ℝ} {l A : ℝ}
+    (hjet : ∀ r ∈ T, eLpNorm (jet ξ) p (volume.restrict (Icc r (r + 1) ×ˢ Icc 0 1)) ≤
+      ENNReal.ofReal (A * Real.exp (l * r))) :
+    ∃ C : ℝ, ∀ z : ℝ × ℝ, z.1 - 1 ∈ T → z.1 ∈ T → ‖ξ z‖ ≤ C * Real.exp (l * z.1) := by
+  obtain ⟨K, hK⟩ := exists_enorm_le_mul_eLpNorm_jet_restrict_ball (V := V) hp
+  have hp1 : (1 : ℝ≥0) ≤ p := (one_lt_two.trans hp).le
+  have hN : ∀ r ∈ T, eLpNorm (jet ξ) p (volume.restrict (Icc r (r + 1) ×ˢ Icc 0 1)) ≤
+      ENNReal.ofReal (|A| * Real.exp (l * r)) := fun r hr ↦
+    (hjet r hr).trans (ENNReal.ofReal_le_ofReal (by gcongr; exact le_abs_self A))
+  refine ⟨3 * K * |A| * (Real.exp (-l) + 1), fun z h₀ h₁ ↦ ?_⟩
+  -- The window `(z.1 - 1, z.1 + 1) × [0, 1]` is covered by `W_{z.1 - 1}` and `W_{z.1}`.
+  have hcover : Ioo (z.1 - 1) (z.1 + 1) ×ˢ Icc (0 : ℝ) 1 ⊆
+      Icc (z.1 - 1) (z.1 - 1 + 1) ×ˢ Icc 0 1 ∪ Icc z.1 (z.1 + 1) ×ˢ Icc 0 1 := by
+    rintro ⟨a, b⟩ ⟨⟨ha₁, ha₂⟩, hb⟩
+    rcases le_total a z.1 with h | h
+    · exact Or.inl ⟨⟨ha₁.le, by linarith⟩, hb⟩
+    · exact Or.inr ⟨⟨h, ha₂.le⟩, hb⟩
+  have hwin : eLpNorm (jet ξ) p (volume.restrict (Ioo (z.1 - 1) (z.1 + 1) ×ˢ Icc 0 1)) ≤
+      ENNReal.ofReal (|A| * Real.exp (l * (z.1 - 1))) +
+        ENNReal.ofReal (|A| * Real.exp (l * z.1)) :=
+    ((eLpNorm_mono_measure _ ((Measure.restrict_mono_set _ hcover).trans
+      (Measure.restrict_union_le _ _))).trans
+      (eLpNorm_add_measure_le _ (by exact_mod_cast hp1))).trans
+      (add_le_add (hN _ h₀) (hN _ h₁))
+  have h := (hK hξ z).trans (mul_le_mul' le_rfl
+    ((eLpNorm_restrict_ball_le_three_mul_of_periodic (continuous_jet hξ).stronglyMeasurable
+      (jet_add_one_of_periodic hper) hp1 z).trans (mul_le_mul' le_rfl hwin)))
+  rw [← ENNReal.ofReal_add (by positivity) (by positivity), ← ENNReal.ofReal_ofNat,
+    ← ENNReal.ofReal_mul (by norm_num), ← ENNReal.ofReal_coe_nnreal,
+    ← ENNReal.ofReal_mul K.coe_nonneg, ← ofReal_norm,
+    ENNReal.ofReal_le_ofReal_iff (by positivity)] at h
+  refine h.trans_eq ?_
+  have e : Real.exp (l * (z.1 - 1)) = Real.exp (-l) * Real.exp (l * z.1) := by
+    rw [← Real.exp_add]; ring_nf
+  rw [e]
+  ring
 
 end TauCeti.CylinderSobolev
 
