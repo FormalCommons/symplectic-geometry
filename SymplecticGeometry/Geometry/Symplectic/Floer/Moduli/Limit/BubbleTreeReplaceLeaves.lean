@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeGraft
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeRestrict
 
 /-!
 # Replacing leaves of a rooted tree of bubble levels by trees
@@ -32,11 +33,11 @@ tree, since no level loses children.
 
 ## Main definitions
 
-* `SymplecticGeometry.Floer.BubbleLevelTree.restrict`: the tree on a set of levels that holds the
-  root and is closed under taking parents.
 * `SymplecticGeometry.Floer.BubbleLevelTree.replaceLeaves`: the tree with the leaves `l a`
   replaced by the trees `S a`; its levels are `replaceLeavesInl i hi` for the levels `i` of `T`
   that are not leaves `l a`, and `replaceLeavesInr a j` for the levels `j` of `S a`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.replaceLeavesEquiv`: its levels are matched with the
+  sum of the levels of `T` other than the `l a` and of the levels of all the `S a`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.replaceLeavesSphere`: the maps on the spheres of its
   levels given by maps `u` on those of `T` and `V a` on those of `S a`.
 
@@ -72,89 +73,10 @@ public noncomputable section
 
 open Set
 open scoped OnePoint
-open Complex (equivRealProdCLM)
 
 namespace SymplecticGeometry.Floer.BubbleLevelTree
 
 variable {w₀ : ℝ × ℝ} (T : BubbleLevelTree w₀)
-
-/-! ### The tree on a set of levels closed under taking parents -/
-
-section restrict
-
-/-- The parent map of `T.restrict P hroot hP`: the parent in `T` of a level of `P`, which lies in
-`P` by `hP`. -/
-def restrictParent (P : Set T.ι) (hP : ∀ ⦃i j⦄, T.parent i = some j → i ∈ P → j ∈ P) (i : P) :
-    Option P :=
-  (T.parent i.val).pmap (fun j hj ↦ ⟨j, hj⟩) fun _ h ↦ hP h i.property
-
-/-- A level of `P` has the parent `j` under `restrictParent` exactly when it has it in `T`. -/
-@[simp]
-theorem restrictParent_eq_some_iff {P : Set T.ι}
-    {hP : ∀ ⦃i j⦄, T.parent i = some j → i ∈ P → j ∈ P} {i j : P} :
-    T.restrictParent P hP i = some j ↔ T.parent i.val = some j.val := by
-  rw [restrictParent, Option.pmap_eq_some_iff]
-  constructor
-  · rintro ⟨k, -, hik, rfl⟩
-    exact hik
-  · exact fun h ↦ ⟨j.val, hP h i.property, h, rfl⟩
-
-/-- **The tree on a set `P` of levels** that holds the root and the parent of each of its levels:
-its levels are those of `P`, with their parents and bubbling points in `T`.
-
-It is a plain definition: its levels are matched with `P` by `restrictEquiv`, and its root,
-parent map and bubbling points are computed by `restrict_root`, `restrict_parent_eq_some_iff` and
-`restrict_w`. -/
-def restrict (P : Set T.ι) (hroot : T.root ∈ P)
-    (hP : ∀ ⦃i j⦄, T.parent i = some j → i ∈ P → j ∈ P) : BubbleLevelTree w₀ where
-  ι := P
-  fintype := Fintype.ofFinite _
-  root := ⟨T.root, hroot⟩
-  parent := T.restrictParent P hP
-  parent_eq_none_iff i := by
-    rw [restrictParent, Option.pmap_eq_none_iff, T.parent_eq_none_iff, Subtype.ext_iff]
-  wellFounded_parent :=
-    Subrelation.wf (r := InvImage (fun i j ↦ T.parent i = some j) Subtype.val)
-      (fun h ↦ T.restrictParent_eq_some_iff.1 h) (InvImage.wf _ T.wellFounded_parent)
-  w i := T.w i.val
-  w_root := T.w_root
-  injOn_w j _ hi _ hi' e := Subtype.ext <|
-    T.injOn_w j.val (T.restrictParent_eq_some_iff.1 hi) (T.restrictParent_eq_some_iff.1 hi') e
-
-variable {T} {P : Set T.ι} {hroot : T.root ∈ P}
-  {hP : ∀ ⦃i j⦄, T.parent i = some j → i ∈ P → j ∈ P}
-
-/-- The levels of `T.restrict P hroot hP` are those of `P`. -/
-def restrictEquiv : (T.restrict P hroot hP).ι ≃ P :=
-  Equiv.refl _
-
-/-- The root of the tree on `P` is the root of `T`. -/
-@[simp]
-theorem restrict_root : restrictEquiv (T.restrict P hroot hP).root = ⟨T.root, hroot⟩ :=
-  (rfl)
-
-/-- A level of the tree on `P` has the parent `j` exactly when it has it in `T`. -/
-@[simp]
-theorem restrict_parent_eq_some_iff {i j : (T.restrict P hroot hP).ι} :
-    (T.restrict P hroot hP).parent i = some j ↔
-      T.parent (restrictEquiv i).val = some (restrictEquiv j).val :=
-  T.restrictParent_eq_some_iff (hP := hP)
-
-/-- The levels of the tree on `P` keep their bubbling points. -/
-@[simp]
-theorem restrict_w (i : (T.restrict P hroot hP).ι) :
-    (T.restrict P hroot hP).w i = T.w (restrictEquiv i).val :=
-  (rfl)
-
-/-- **Spheres stay attached on the tree on `P`**, which has the parents and bubbling points of
-`T`. -/
-theorem IsAttached.restrict {M : Type*} {u : T.ι → OnePoint ℂ → M} (hu : T.IsAttached u) :
-    (T.restrict P hroot hP).IsAttached fun i ↦ u (restrictEquiv i).val :=
-  isAttached_iff.2 fun _ _ h ↦ by
-    rw [restrict_w]
-    exact hu.apply_infty (restrict_parent_eq_some_iff.1 h)
-
-end restrict
 
 /-! ### Replacing leaves by trees -/
 
@@ -186,8 +108,9 @@ private def leafParent (a : s) : (eraseLeaves T l hl hleaf).ι :=
     T.notMem_range_of_parent_eq_some l hleaf (Option.some_get _).symm⟩
 
 private theorem parent_eq_some_leafParent (a : s) :
-    T.parent (l a) = some (restrictEquiv (leafParent T l hl hleaf a)).val :=
-  (Option.some_get _).symm
+    T.parent (l a) = some (restrictEquiv (leafParent T l hl hleaf a)).val := by
+  rw [leafParent, Equiv.apply_symm_apply]
+  exact (Option.some_get _).symm
 
 private theorem leafParent_injOn (a a' : s)
     (h : leafParent T l hl hleaf a = leafParent T l hl hleaf a') (hw : T.w (l a) = T.w (l a')) :
@@ -199,7 +122,7 @@ private theorem w_ne_of_parent_eq_some_leafParent (a : s) (b : (eraseLeaves T l 
     (h : (eraseLeaves T l hl hleaf).parent b = some (leafParent T l hl hleaf a)) :
     (eraseLeaves T l hl hleaf).w b ≠ T.w (l a) := fun e ↦
   (restrictEquiv b).property ⟨a, (T.injOn_w _ (restrict_parent_eq_some_iff.1 h)
-    (T.parent_eq_some_leafParent l hl hleaf a) e).symm⟩
+    (T.parent_eq_some_leafParent l hl hleaf a) ((restrict_w b).symm.trans e)).symm⟩
 
 variable [Fintype s] {w₁ : ℝ × ℝ} (S : s → BubbleLevelTree w₁)
 
@@ -224,6 +147,47 @@ def replaceLeavesInl (i : T.ι) (hi : i ∉ range l) : (T.replaceLeaves l hl hle
 def replaceLeavesInr (a : s) (j : (S a).ι) : (T.replaceLeaves l hl hleaf S).ι :=
   graftInr _ _ _ _ _ _ a j
 
+/-- **The levels of the tree with the leaves replaced** are the levels of `T` other than the
+leaves `l a` and those of the trees `S a`. -/
+def replaceLeavesEquiv :
+    (T.replaceLeaves l hl hleaf S).ι ≃ {i // i ∉ range l} ⊕ Σ a, (S a).ι :=
+  (graftEquiv ..).symm.trans (Equiv.sumCongr restrictEquiv (Equiv.refl _))
+
+@[simp]
+theorem replaceLeavesEquiv_replaceLeavesInl (i : T.ι) (hi : i ∉ range l) :
+    T.replaceLeavesEquiv l hl hleaf S (T.replaceLeavesInl l hl hleaf S i hi) = .inl ⟨i, hi⟩ := by
+  -- `replaceLeavesEquiv` and `replaceLeavesInl` are `graftEquiv` and `graftInl` of this file's
+  -- grafted tree, whose `symm` and `inl` cancel by `graftEquiv_symm_graftInl`.
+  exact (congrArg (Equiv.sumCongr restrictEquiv (Equiv.refl _))
+    (graftEquiv_symm_graftInl (S := fun a ↦ (S a).recenter (T.w (l a))) ..)).trans
+      (by rw [Equiv.sumCongr_apply, Sum.map_inl, Equiv.apply_symm_apply])
+
+@[simp]
+theorem replaceLeavesEquiv_replaceLeavesInr (a : s) (j : (S a).ι) :
+    T.replaceLeavesEquiv l hl hleaf S (T.replaceLeavesInr l hl hleaf S a j) = .inr ⟨a, j⟩ := by
+  -- As for `replaceLeavesEquiv_replaceLeavesInl`, by `graftEquiv_symm_graftInr`.
+  exact (congrArg (Equiv.sumCongr restrictEquiv (Equiv.refl _))
+    (graftEquiv_symm_graftInr (S := fun a ↦ (S a).recenter (T.w (l a))) ..)).trans
+      (by rw [Equiv.sumCongr_apply, Sum.map_inr, Equiv.refl_apply])
+
+@[simp]
+theorem replaceLeavesEquiv_symm_inl (i : {i // i ∉ range l}) :
+    (T.replaceLeavesEquiv l hl hleaf S).symm (.inl i) =
+      T.replaceLeavesInl l hl hleaf S i.val i.property := by
+  rw [Equiv.symm_apply_eq, replaceLeavesEquiv_replaceLeavesInl]
+
+@[simp]
+theorem replaceLeavesEquiv_symm_inr (x : Σ a, (S a).ι) :
+    (T.replaceLeavesEquiv l hl hleaf S).symm (.inr x) =
+      T.replaceLeavesInr l hl hleaf S x.1 x.2 := by
+  rw [Equiv.symm_apply_eq, replaceLeavesEquiv_replaceLeavesInr]
+
+/-- A level of the grafted tree that `replaceLeaves` is built as, coming from `T`. -/
+private theorem graftInl_eq_replaceLeavesInl (i : (eraseLeaves T l hl hleaf).ι) :
+    graftInl _ _ _ (fun a ↦ (S a).recenter (T.w (l a))) _ _ i =
+      T.replaceLeavesInl l hl hleaf S (restrictEquiv i).val (restrictEquiv i).property := by
+  rw [replaceLeavesInl, Subtype.coe_eta, Equiv.symm_apply_apply]
+
 variable {T l hl hleaf S}
 
 /-- **Induction on the levels of the tree with the leaves replaced**: a property holds on all of
@@ -234,10 +198,19 @@ theorem replaceLeaves_induction {motive : (T.replaceLeaves l hl hleaf S).ι → 
     (inr : ∀ a j, motive (T.replaceLeavesInr l hl hleaf S a j))
     (x : (T.replaceLeaves l hl hleaf S).ι) : motive x := by
   induction x using graft_induction with
-  | inl i => exact inl (restrictEquiv i).val (restrictEquiv i).property
+  | inl i =>
+    rw [graftInl_eq_replaceLeavesInl]
+    exact inl _ _
   | inr a j => exact inr a j
 
 variable (T l hl hleaf S)
+
+/-- The levels of `T` other than the leaves embed in the new tree. -/
+theorem replaceLeavesInl_injective :
+    Function.Injective fun i : {i // i ∉ range l} ↦
+      T.replaceLeavesInl l hl hleaf S i.val i.property :=
+  fun i i₂ h ↦ by
+    simpa using congrArg (T.replaceLeavesEquiv l hl hleaf S) h
 
 @[simp]
 theorem replaceLeavesInl_inj {i i' : T.ι} {hi : i ∉ range l} {hi' : i' ∉ range l} :
@@ -273,8 +246,10 @@ theorem replaceLeavesInr_ne_replaceLeavesInl (a : s) (j : (S a).ι) (i : T.ι)
 @[simp]
 theorem replaceLeaves_root :
     (T.replaceLeaves l hl hleaf S).root =
-      T.replaceLeavesInl l hl hleaf S T.root (T.root_notMem_range l hl) :=
-  graft_root (S := fun a ↦ (S a).recenter (T.w (l a))) ..
+      T.replaceLeavesInl l hl hleaf S T.root (T.root_notMem_range l hl) := by
+  refine (graft_root (S := fun a ↦ (S a).recenter (T.w (l a))) ..).trans
+    ((graftInl_eq_replaceLeavesInl T l hl hleaf S _).trans ?_)
+  exact (T.replaceLeavesInl_inj l hl hleaf S).2 (by rw [restrict_root])
 
 variable {T l hl hleaf S}
 
@@ -317,7 +292,8 @@ theorem replaceLeaves_parent_eq_some_replaceLeavesInl_iff {x : (T.replaceLeaves 
   refine ⟨fun hx ↦ ?_, ?_⟩
   · rcases (graft_parent_eq_some_graftInl_iff
       (S := fun a ↦ (S a).recenter (T.w (l a)))).1 hx with ⟨i, rfl, hi⟩ | ⟨a, ha, rfl⟩
-    · refine .inl ⟨(restrictEquiv i).val, (restrictEquiv i).property, rfl, ?_⟩
+    · refine .inl ⟨(restrictEquiv i).val, (restrictEquiv i).property,
+        graftInl_eq_replaceLeavesInl T l hl hleaf S i, ?_⟩
       simpa using restrict_parent_eq_some_iff.1 hi
     · refine .inr ⟨a, ?_, rfl⟩
       rw [T.parent_eq_some_leafParent l hl hleaf a, ha, Equiv.apply_symm_apply]
@@ -402,21 +378,33 @@ spheres of the levels `i` of `T` and `V a j` on those of the levels `j` of each 
 maps `u (l a)` on the replaced leaves are not used. -/
 def replaceLeavesSphere (u : T.ι → OnePoint ℂ → M) (V : (a : s) → (S a).ι → OnePoint ℂ → M) :
     (T.replaceLeaves l hl hleaf S).ι → OnePoint ℂ → M :=
-  graftSphere (fun i ↦ u (restrictEquiv i).val) V
+  Sum.elim (fun i ↦ u i.val) (fun x ↦ V x.1 x.2) ∘ T.replaceLeavesEquiv l hl hleaf S
 
 /-- The sphere of a level of `T` in the new tree is its sphere `u i`. -/
 @[simp]
 theorem replaceLeavesSphere_replaceLeavesInl (u : T.ι → OnePoint ℂ → M)
     (V : (a : s) → (S a).ι → OnePoint ℂ → M) (i : T.ι) (hi : i ∉ range l) :
     replaceLeavesSphere u V (T.replaceLeavesInl l hl hleaf S i hi) = u i := by
-  simp [replaceLeavesSphere, replaceLeavesInl]
+  simp [replaceLeavesSphere]
 
 /-- The sphere of a level of `S a` in the new tree is its sphere `V a j`. -/
 @[simp]
 theorem replaceLeavesSphere_replaceLeavesInr (u : T.ι → OnePoint ℂ → M)
     (V : (a : s) → (S a).ι → OnePoint ℂ → M) (a : s) (j : (S a).ι) :
     replaceLeavesSphere u V (T.replaceLeavesInr l hl hleaf S a j) = V a j := by
-  simp [replaceLeavesSphere, replaceLeavesInr]
+  simp [replaceLeavesSphere]
+
+/-- The spheres of the new tree are those of the grafted tree that it is built as. -/
+private theorem replaceLeavesSphere_eq_graftSphere (u : T.ι → OnePoint ℂ → M)
+    (V : (a : s) → (S a).ι → OnePoint ℂ → M) :
+    replaceLeavesSphere u V = graftSphere (T := eraseLeaves T l hl hleaf)
+      (S := fun a ↦ (S a).recenter (T.w (l a))) (fun i ↦ u (restrictEquiv i).val) V := by
+  funext x
+  induction x using replaceLeaves_induction with
+  | inl i hi =>
+    rw [replaceLeavesSphere_replaceLeavesInl, replaceLeavesInl, graftSphere_graftInl,
+      Equiv.apply_symm_apply]
+  | inr a j => rw [replaceLeavesSphere_replaceLeavesInr, replaceLeavesInr, graftSphere_graftInr]
 
 /-- **The sphere of the root of the new tree** is that of the root of `T`. -/
 theorem replaceLeavesSphere_root (u : T.ι → OnePoint ℂ → M)
@@ -431,16 +419,11 @@ theorem isAttached_replaceLeavesSphere {u : T.ι → OnePoint ℂ → M}
     {V : (a : s) → (S a).ι → OnePoint ℂ → M} (hu : T.IsAttached u)
     (hV : ∀ a, (S a).IsAttached (V a)) (hroot : ∀ a, V a (S a).root ∞ = u (l a) ∞) :
     (T.replaceLeaves l hl hleaf S).IsAttached (replaceLeavesSphere u V) := by
-  refine isAttached_iff.2 fun x y hxy ↦ ?_
-  induction y using replaceLeaves_induction with
-  | inl j hj =>
-    rcases replaceLeaves_parent_eq_some_replaceLeavesInl_iff.1 hxy with
-      ⟨i, hi, rfl, h⟩ | ⟨a, h, rfl⟩
-    · simpa using hu.apply_infty h
-    · simpa [hroot] using hu.apply_infty h
-  | inr a j =>
-    obtain ⟨j', rfl, hj'⟩ := replaceLeaves_parent_eq_some_replaceLeavesInr_iff.1 hxy
-    simpa [replaceLeaves_w_replaceLeavesInr_of_parent_eq_some hj'] using (hV a).apply_infty hj'
+  rw [replaceLeavesSphere_eq_graftSphere]
+  exact isAttached_graftSphere (hu := hu.restrict)
+    (hv := fun a ↦ (isAttached_recenter_iff ..).2 (hV a))
+    (hroot := fun a ↦ (hroot a).trans
+      (hu.apply_infty (T.parent_eq_some_leafParent l hl hleaf a)))
 
 /-- **A sum over the spheres of the tree with the leaves replaced**, plus the terms of the
 replaced leaves `l a`, is the sum over the spheres of `T` plus the sums over the spheres of the
@@ -452,8 +435,9 @@ theorem sum_replaceLeavesSphere_add_sum {β : Type*} [AddCommMonoid β]
       ∑ i, f (u i) + ∑ a, ∑ j, f (V a j) := by
   classical
   have h : ∑ x : (T.replaceLeaves l hl hleaf S).ι, f (replaceLeavesSphere u V x) =
-      ∑ i : (eraseLeaves T l hl hleaf).ι, f (u (restrictEquiv i).val) + ∑ a, ∑ j, f (V a j) :=
-    sum_graftSphere (S := fun a ↦ (S a).recenter (T.w (l a))) (f := f)
+      ∑ i : (eraseLeaves T l hl hleaf).ι, f (u (restrictEquiv i).val) + ∑ a, ∑ j, f (V a j) := by
+    rw [replaceLeavesSphere_eq_graftSphere]
+    exact sum_graftSphere (S := fun a ↦ (S a).recenter (T.w (l a))) (f := f)
       (u := fun i ↦ u (restrictEquiv i).val) (v := V) ..
   have hc : ∑ i : (eraseLeaves T l hl hleaf).ι, f (u (restrictEquiv i).val) +
       ∑ a, f (u (l a)) = ∑ i, f (u i) := by
