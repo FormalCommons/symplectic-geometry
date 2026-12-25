@@ -63,7 +63,8 @@ variable {w₀ : ℝ × ℝ} {M : Type*}
 section spliceAllNeckTrees
 
 variable {T : BubbleLevelTree w₀} {s : Type} {n : s → T.ι}
-  {R : (j : T.ι) → BubbleLevelTree (T.w j)} {e : (j : T.ι) → Option {a // n a = j} ↪ (R j).ι}
+  {R : (j : range n) → BubbleLevelTree (T.w j)}
+  {e : (j : range n) → Option {a // n a = j} ↪ (R j).ι}
   {hroot : ∀ j, (R j).root ∉ range (e j)} {hleaf : ∀ j x r, (R j).parent r ≠ some (e j x)}
   [Fintype s] {w₁ : ℝ × ℝ} {S : s → BubbleLevelTree w₁}
 
@@ -78,10 +79,10 @@ theorem replaceLeavesSphere_spliceAllNeckTreesInl (u : T.ι → OnePoint ℂ →
 /-- The sphere of a level of `R j` in the tree with the trees of components hung in all its
 necks is the constant map at `u j ∞`. -/
 theorem replaceLeavesSphere_spliceAllNeckTreesNeck (u : T.ι → OnePoint ℂ → M)
-    (V : (a : s) → (S a).ι → OnePoint ℂ → M) {j : T.ι} (hj : j ∈ range n) (r : (R j).ι)
+    (V : (a : s) → (S a).ι → OnePoint ℂ → M) (j : range n) (r : (R j).ι)
     (hr : r ∉ range (e j)) :
     replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V
-      (T.spliceAllNeckTreesNeck n hroot hleaf S hj r hr) = fun _ ↦ u j ∞ := by
+      (T.spliceAllNeckTreesNeck n hroot hleaf S j r hr) = fun _ ↦ u j ∞ := by
   rw [replaceLeavesSphere_replaceLeavesInl, spliceNecksSphere_spliceNecksInr]
 
 /-- **The spheres of the tree with the trees of components hung in all its necks are attached**
@@ -123,7 +124,7 @@ necks**: when every level of each `R j`, for `j` in the range of `n`, outside th
 has at least two children in `R j`, and every level of `T` and of every `S a` with a constant
 sphere has at least two children, so has every level of the new tree with a constant sphere. -/
 theorem two_le_natCard_spliceAllNeckTrees_of_forall_eq
-    (hR : ∀ j ∈ range n, ∀ r ∉ range (e j), 2 ≤ Nat.card {b // (R j).parent b = some r})
+    (hR : ∀ j, ∀ r ∉ range (e j), 2 ≤ Nat.card {b // (R j).parent b = some r})
     {u : T.ι → OnePoint ℂ → M} {V : (a : s) → (S a).ι → OnePoint ℂ → M}
     (hT : ∀ i, (∀ z z', u i z = u i z') → 2 ≤ Nat.card {b // T.parent b = some i})
     (hS : ∀ a k, (∀ z z', V a k z = V a k z') → 2 ≤ Nat.card {b // (S a).parent b = some k})
@@ -137,11 +138,9 @@ theorem two_le_natCard_spliceAllNeckTrees_of_forall_eq
     rw [spliceNecksSphere_spliceNecksInl] at hcst
     exact (hT i hcst).trans (natCard_parent_eq_some_le_natCard_spliceNecks_inl i)
   | inr j r =>
-    obtain ⟨j, hj⟩ := j
     obtain ⟨r, hr⟩ := r
-    exact (hR j hj r ((spliceNecksInr_mem_range_rangeNeckLeaf_iff _ _ _ hj hr).not.1 hy)).trans
-      (natCard_parent_eq_some_le_natCard_spliceNecks_inr (ν := Subtype.val) (R := fun j ↦ R j)
-        ⟨j, hj⟩ ⟨r, hr⟩)
+    exact (hR j r ((spliceNecksInr_mem_range_rangeNeckLeaf_iff _ _ _ hr).not.1 hy)).trans
+      (natCard_parent_eq_some_le_natCard_spliceNecks_inr (ν := Subtype.val) (R := R) j ⟨r, hr⟩)
 
 end spliceAllNeckTrees
 
