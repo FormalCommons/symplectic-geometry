@@ -6,10 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeSubsequence
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.ChildLevel
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree.Neck
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Coordinates
 
 /-!
 # Root components whose attachment point tends to a bubbling point of the limit cylinder
@@ -46,16 +44,17 @@ The proof follows that of
 `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_strictMono_level_of_parent_eq_some`
 (`ChildNeck.lean`), with the cylinders in place of the sphere component. The value of a root
 component at its node toward its cylinder is the value of the cylinder at the attachment point
-(`SymplecticGeometry.Floer.TrajectoryDomain.spherePoint_flagPoint_parentDart_of_parent_eq_none`),
+(`SymplecticGeometry.Floer.PreTrajectory.sphereMap_flagPoint_parentDart_of_parent_eq_none`),
 as in the proof of
 `SymplecticGeometry.Floer.Trajectory.eq_of_tendsto_sphereMap_parentDart_of_parent_eq_none`; so the
 values `u_{χ k} (y_{χ k})` converge to the limits of the components. The descent through the
-levels is `TauCeti.SmoothTwoForm.BubbleTreeSpheres.exists_strictMono_level`
-(`ChildLevel.lean`), stated for any tree with convergent roots. In the necks, the values tend to
-the sphere above: this is
+levels and the limits in the necks are
+`TauCeti.SmoothTwoForm.BubbleTreeSpheres.exists_strictMono_level_and_eq_sphere`
+(`ChildLevel.lean`), stated for any attached balanced tree with convergent roots, which
+`ChildNeck.lean` uses too. It takes the limits in the necks along every subsequence: in the
+necks, the values tend to the sphere above, by
 `Trajectory.exists_pos_forall_tendsto_nhdsNE_and_tendsto_sphere_cylinderMap`
-(`CylinderBubbleTree/Neck.lean`), applied to the tree along the further subsequence
-(`TauCeti.SmoothTwoForm.BubbleTreeSpheres.compStrictMono`).
+(`CylinderBubbleTree/Neck.lean`), which also gives the limit of `v` at `z`.
 
 ## Main results
 
@@ -159,49 +158,20 @@ theorem exists_pos_forall_exists_strictMono_level_of_parent_eq_none
   obtain ⟨η₁, hη₁, hneck⟩ :=
     exists_pos_forall_tendsto_nhdsNE_and_tendsto_sphere_cylinderMap he he_inj hZ hvper hvint hm hv
   refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hTb hTa κ _ a hpar hidx y hy hyz q hq ↦ ?_⟩
-  -- The value of a root component at its node toward its cylinder is the value of the shifted
-  -- cylinder at the shifted attachment coordinates.
-  have hval (l : κ) (k : ℕ) : (x k).sphereMap (a l k).property
-      (flagPoint (x k).domain.data ((x k).domain.parentDart (a l k))).2 =
-      (x k).cylinderMap (i k) (c k + (y l k).1, (y l k).2) := by
-    rw [PreTrajectory.sphereMap_apply, PreTrajectory.cylinderMap_apply, ← hidx l k,
-      (x k).domain.spherePoint_flagPoint_parentDart_of_parent_eq_none (hpar l k)
-        (p := (c k + (y l k).1, (y l k).2)) (hy l k)]
+  -- The values of the root components at their node toward the cylinder are the values of the
+  -- shifted cylinders at the shifted attachment coordinates.
   have hq' (l : κ) : Tendsto (fun k ↦ (x (χ k)).cylinderMap (i (χ k))
       (c (χ k) + (y l (χ k)).1, (y l (χ k)).2)) atTop (𝓝 (q l)) :=
-    ((hq l).comp hχ.tendsto_atTop).congr fun k ↦ hval l (χ k)
-  obtain ⟨φ, hφ, h⟩ := T.exists_strictMono_level hind (fun l k ↦ y l (χ k)) hq'
-  -- Along `φ`, the values converge to `e (q l)`, and `T` is a tree of the rescalings along
-  -- `χ ∘ φ`, balanced for `η`.
-  have hqe (l : κ) : Tendsto (fun k ↦ e ((x (χ (φ k))).cylinderMap (i (χ (φ k)))
-      (c (χ (φ k)) + (y l (χ (φ k))).1, (y l (χ (φ k))).2))) atTop (𝓝 (e (q l))) :=
-    (hind.continuous.tendsto _).comp ((hq' l).comp hφ.tendsto_atTop)
-  have hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄,
-      IsConvergentRoot z s ε w → IsConvergentRoot z (s ∘ φ) (ε ∘ φ) w :=
-    fun _ _ _ h ↦ h.comp_tendsto hφ.tendsto_atTop
-  have hTb' := (T.isBalanced_compStrictMono_iff hφ hP).2 hTb
-  obtain ⟨hvz, hroot, hlev⟩ := hneck hη (hχ.comp hφ) hz (T.compStrictMono hφ hP) hTb'
-  refine ⟨φ, hφ, fun l ↦ (h l).imp id (Or.imp (fun hr ↦ ⟨hr, ?_⟩)
-    fun ⟨j, j', hjj, hwj, hj, hj'⟩ ↦ ⟨j, j', hjj, hwj, hj, hj', ?_⟩)⟩
-  · -- In the root neck, the values tend to the root sphere at `∞`.
-    have hlim := hroot ((hyz l).comp (hχ.comp hφ).tendsto_atTop)
-      (hr.congr fun k ↦ congrArg norm
-        (T.levelCoord_compStrictMono hφ hP T.root k (y l (χ (φ k)))).symm)
-    rw [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_sphere] at hlim hvz
-    have hq'' := he_inj (tendsto_nhds_unique (hqe l) hlim)
-    exact ⟨hq'' ▸ hvz, hq''⟩
-  · -- In the neck below `j'`, the values tend to the sphere of `j` at `T.w j'`.
-    have hlim := hlev hjj
-      (by simpa only [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_toBubbleTreeLevels,
-        SmoothTwoForm.BubbleTreeLevels.levelCoord_compStrictMono,
-        SmoothTwoForm.BubbleTreeLevels.compStrictMono_w, comp_def] using hj)
-      (by simpa only [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_toBubbleTreeLevels,
-        SmoothTwoForm.BubbleTreeLevels.levelCoord_compStrictMono, comp_def] using hj')
-    simp only [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_sphere,
-      SmoothTwoForm.BubbleTreeSpheres.compStrictMono_toBubbleTreeLevels,
-      SmoothTwoForm.BubbleTreeLevels.compStrictMono_w] at hlim
-    have hq'' := he_inj (tendsto_nhds_unique (hqe l) hlim)
-    exact ⟨hq'', hq''.trans (hTa.apply_infty hjj).symm⟩
+    ((hq l).comp hχ.tendsto_atTop).congr fun k ↦
+      (PreTrajectory.sphereMap_flagPoint_parentDart_of_parent_eq_none _ (hpar l (χ k))
+        (p := (c (χ k) + (y l (χ k)).1, (y l (χ k)).2)) (hy l (χ k))).trans (by rw [hidx l (χ k)])
+  obtain ⟨φ, hφ, h⟩ := T.exists_strictMono_level_and_eq_sphere hind hTb hTa
+    (fun l ↦ (hyz l).comp hχ.tendsto_atTop) hq'
+    (fun φ hφ T' hT' _ hy' hr ↦ (hneck hη (hχ.comp hφ) hz T' hT').2.1 hy' hr)
+    (fun φ hφ T' hT' _ _ hij _ hi hj ↦ (hneck hη (hχ.comp hφ) hz T' hT').2.2 hij hi hj)
+  -- The limit of `v` at `z` is the value of the root sphere at `∞`.
+  have hvz := (hneck hη hχ hz T hTb).1
+  exact ⟨φ, hφ, fun l ↦ (h l).imp id (Or.imp_left fun ⟨hr, hq''⟩ ↦ ⟨hr, hq'' ▸ hvz, hq''⟩)⟩
 
 end SymplecticGeometry.Floer.Trajectory
 

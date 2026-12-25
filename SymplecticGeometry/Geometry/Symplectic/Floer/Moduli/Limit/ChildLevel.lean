@@ -62,6 +62,10 @@ grouped.
   the neck above the root, or in the neck between a level and its child at a bubbling point.
 * `TauCeti.SmoothTwoForm.BubbleTreeSpheres.exists_strictMono_level`: the same, with the limit of
   the maps at the points in the first case.
+* `TauCeti.SmoothTwoForm.BubbleTreeSpheres.exists_strictMono_level_and_eq_sphere`: the same for an
+  attached balanced tree, with the limit of the maps at the points in the neck cases too, given
+  the limits in the necks along every subsequence. The neck limits of trees of the readings of a
+  sphere component and of trees of shifted cylinders supply these.
 * `SymplecticGeometry.Floer.Trajectory.exists_strictMono_level_of_parent_eq_some`: for children of
   a sphere component, the limit of each child at its node toward the parent, in the first case, is
   the value of the sphere of the level at the point.
@@ -183,6 +187,73 @@ theorem exists_strictMono_level [T2Space M] {c : ℝ × ℝ}
   refine tendsto_nhds_unique (f := fun n ↦ u (φ n) (y k (φ n)))
     ((hv k).comp hφ.tendsto_atTop) ?_
   simpa using hlim
+
+/-- **The level or the neck that sees a point, with the limit of the maps there.** Let `T` be a
+tree of spheres of the maps `uₙ` whose roots converge to `c`, balanced for `η`, whose spheres are
+attached to each other, with an inducing `e`, and `y k` a countable family of sequences of points
+tending to `c` at which the values `uₙ (y k n)` tend to `v k`. Suppose that, along every
+subsequence `φ` and for every tree `T'` of the maps `u ∘ φ` balanced for `η`, the values after `e`
+at points in the neck above the root of `T'` tend to the root sphere at `∞`, and those at points
+in the neck between a level `i` and its child level `j` tend to the sphere of `i` at `T'.w j`.
+
+Then there is one subsequence `φ` along which, for every `k`, one of the alternatives of
+`TauCeti.SmoothTwoForm.BubbleTreeSpheres.exists_strictMono_level` holds, with, in the root neck,
+`v k` the value of the root sphere at `∞`, and in the neck below `j`, `v k` the value of the
+sphere of `i` at `T.w j` and of the sphere of `j` at `∞`. -/
+theorem exists_strictMono_level_and_eq_sphere [T2Space M] {c : ℝ × ℝ} {η : ℝ}
+    (T : BubbleTreeSpheres ω Ks Kt J₀ e u (IsConvergentRoot c) s₀ ε₀ w₀ m) (he : IsInducing e)
+    (hTb : T.IsBalanced η) (hTa : T.IsAttached T.sphere)
+    {κ : Type*} [Countable κ] {y : κ → ℕ → ℝ × ℝ} (hyc : ∀ k, Tendsto (y k) atTop (𝓝 c))
+    {v : κ → M} (hv : ∀ k, Tendsto (fun n ↦ u n (y k n)) atTop (𝓝 (v k)))
+    (hroot : ∀ ⦃φ : ℕ → ℕ⦄, StrictMono φ →
+      ∀ T' : BubbleTreeSpheres ω (Ks ∘ φ) (Kt ∘ φ) J₀ e (u ∘ φ) (IsConvergentRoot c) (s₀ ∘ φ)
+        (ε₀ ∘ φ) w₀ m, T'.IsBalanced η → ∀ ⦃y' : ℕ → ℝ × ℝ⦄, Tendsto y' atTop (𝓝 c) →
+      Tendsto (fun n ↦ ‖T'.levelCoord T'.root n (y' n)‖) atTop atTop →
+      Tendsto (fun n ↦ e (u (φ n) (y' n))) atTop (𝓝 (e (T'.sphere T'.root ∞))))
+    (hchild : ∀ ⦃φ : ℕ → ℕ⦄, StrictMono φ →
+      ∀ T' : BubbleTreeSpheres ω (Ks ∘ φ) (Kt ∘ φ) J₀ e (u ∘ φ) (IsConvergentRoot c) (s₀ ∘ φ)
+        (ε₀ ∘ φ) w₀ m, T'.IsBalanced η → ∀ ⦃i j : T'.ι⦄, T'.parent j = Option.some i →
+      ∀ ⦃y' : ℕ → ℝ × ℝ⦄, Tendsto (fun n ↦ T'.levelCoord i n (y' n)) atTop (𝓝 (T'.w j)) →
+      Tendsto (fun n ↦ ‖T'.levelCoord j n (y' n)‖) atTop atTop →
+      Tendsto (fun n ↦ e (u (φ n) (y' n))) atTop
+        (𝓝 (e (T'.sphere i (equivRealProdCLM.symm (T'.w j)))))) :
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ k,
+      (∃ i, ∃ q ∉ T.Z i, Tendsto (fun n ↦ T.levelCoord i (φ n) (y k (φ n))) atTop (𝓝 q) ∧
+        v k = T.sphere i (equivRealProdCLM.symm q)) ∨
+      (Tendsto (fun n ↦ ‖T.levelCoord T.root (φ n) (y k (φ n))‖) atTop atTop ∧
+        v k = T.sphere T.root ∞) ∨
+      ∃ i j, T.parent j = Option.some i ∧ T.w j ∈ T.Z i ∧
+        Tendsto (fun n ↦ T.levelCoord i (φ n) (y k (φ n))) atTop (𝓝 (T.w j)) ∧
+        Tendsto (fun n ↦ ‖T.levelCoord j (φ n) (y k (φ n))‖) atTop atTop ∧
+        v k = T.sphere i (equivRealProdCLM.symm (T.w j)) ∧ v k = T.sphere j ∞ := by
+  obtain ⟨φ, hφ, h⟩ := T.exists_strictMono_level he y hv
+  -- Along `φ`, the values converge to `e (v k)`, and `T` is a tree of the maps `u ∘ φ`, balanced
+  -- for `η`.
+  have hve (k : κ) : Tendsto (fun n ↦ e (u (φ n) (y k (φ n)))) atTop (𝓝 (e (v k))) :=
+    (he.continuous.tendsto _).comp ((hv k).comp hφ.tendsto_atTop)
+  have hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄,
+      IsConvergentRoot c s ε w → IsConvergentRoot c (s ∘ φ) (ε ∘ φ) w :=
+    fun _ _ _ h ↦ h.comp_tendsto hφ.tendsto_atTop
+  have hTb' := (T.isBalanced_compStrictMono_iff hφ hP).2 hTb
+  refine ⟨φ, hφ, fun k ↦ (h k).imp id (Or.imp (fun hr ↦ ⟨hr, ?_⟩)
+    fun ⟨i, j, hij, hwj, hi, hj⟩ ↦ ⟨i, j, hij, hwj, hi, hj, ?_⟩)⟩
+  · -- In the root neck, the values tend to the root sphere at `∞`.
+    have hlim := hroot hφ (T.compStrictMono hφ hP) hTb' ((hyc k).comp hφ.tendsto_atTop)
+      (hr.congr fun n ↦ congrArg norm
+        (T.levelCoord_compStrictMono hφ hP T.root n (y k (φ n))).symm)
+    rw [compStrictMono_sphere] at hlim
+    exact he.injective (tendsto_nhds_unique (hve k) hlim)
+  · -- In the neck below `j`, the values tend to the sphere of `i` at `T.w j`.
+    have hlim := hchild hφ (T.compStrictMono hφ hP) hTb' hij
+      (by simpa only [compStrictMono_toBubbleTreeLevels,
+        BubbleTreeLevels.levelCoord_compStrictMono, BubbleTreeLevels.compStrictMono_w,
+        comp_def] using hi)
+      (by simpa only [compStrictMono_toBubbleTreeLevels,
+        BubbleTreeLevels.levelCoord_compStrictMono, comp_def] using hj)
+    simp only [compStrictMono_sphere, compStrictMono_toBubbleTreeLevels,
+      BubbleTreeLevels.compStrictMono_w] at hlim
+    have hv' := he.injective (tendsto_nhds_unique (hve k) hlim)
+    exact ⟨hv', hv'.trans (hTa.apply_infty hij).symm⟩
 
 end BubbleTreeSpheres
 

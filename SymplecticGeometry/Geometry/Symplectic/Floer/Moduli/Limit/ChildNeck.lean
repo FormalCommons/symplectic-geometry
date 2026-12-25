@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Limit
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Parent
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeSubsequence
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.ChildLevel
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Neck
 
@@ -41,21 +40,25 @@ the children that fall in the same neck are found together.
 
 ## Proof
 
-Along the subsequence of `exists_strictMono_level_of_parent_eq_some`, the values of `a` at the
-point of a child are its values at its node toward `a`, since both are one point of the domain
+The values of `a` at the point of a child are its values at its node toward `a`, since both are
+one point of the domain
 (`SymplecticGeometry.Floer.PreTrajectory.sphereMap_flagPoint_parentDart_of_parent_eq_some`),
-and they converge to the limit of the child. At the points of a neck, the neck carries little
-energy, and the values tend to the value of the sphere above: this is
+and they converge to the limit of the child. The descent through the levels, and the passage to
+the tree along a subsequence, are
+`TauCeti.SmoothTwoForm.BubbleTreeSpheres.exists_strictMono_level_and_eq_sphere`
+(`ChildLevel.lean`), which takes the limits in the necks along every subsequence. At the points
+of a neck, the neck carries little energy, and the values tend to the value of the sphere above:
+this is
 `SymplecticGeometry.Floer.JHSimplex.exists_pos_forall_tendsto_sphere_root_of_chartBubbleTreeLimit`
 for the root neck, and
 `SymplecticGeometry.Floer.JHSimplex.exists_pos_forall_tendsto_sphere_of_parent_eq_some_onePoint`
 for the neck below a level
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/SphereBubbleTree/Neck.lean`), applied
-to the limit and to the tree along the subsequence
-(`SymplecticGeometry.Floer.ChartBubbleTreeLimit.compStrictMono`,
-`TauCeti.SmoothTwoForm.BubbleTreeSpheres.compStrictMono`). The gap of the tree must lie below a
-threshold that depends on `σ`, `e` and the structure `J₀` of the tree, as it does for the limits
-of `Floer.Trajectory.exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeLimit`
+to the limit along the subsequence
+(`SymplecticGeometry.Floer.ChartBubbleTreeLimit.compStrictMono`). The gap of the tree must lie
+below a threshold that depends on `σ`, `e` and the structure `J₀` of the tree, as it does for
+the limits of
+`Floer.Trajectory.exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeLimit`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/SphereComponentLimits.lean`), whose
 gaps are bounded by any positive function of the limit point of the simplex.
 
@@ -163,52 +166,27 @@ theorem exists_pos_forall_exists_strictMono_level_of_parent_eq_some {e : M → F
     JHSimplex.exists_pos_forall_tendsto_sphere_of_parent_eq_some_onePoint σ he he_inj J₀ 2
   refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun x a κ _ b hab g hg g' hg' v hv c hc δ η v₀ ρ L hη z hz
     hzρ T hTb hTa hTr y hyz hy ↦ ?_⟩
-  obtain ⟨φ, hφ, h⟩ := exists_strictMono_level_of_parent_eq_some hab hg' hv
-    (c := fun y ↦ c (equivRealProdCLM.symm y)) hy T hind
-  -- The values of `a` at the point of a child converge, along `φ`, to the limit of the child.
-  have hva (k : κ) : Tendsto (fun m ↦ e ((x (φ m)).sphereMap (a (φ m)).property
-      (g (φ m) (c (equivRealProdCLM.symm (y k (φ m))))))) atTop (𝓝 (e (v k))) := by
-    have h₁ : Tendsto (fun ν ↦ (x ν).sphereMap (a ν).property
-        (g ν (c (equivRealProdCLM.symm (y k ν))))) atTop (𝓝 (v k)) :=
-      (hv k).congr' <| (hy k).mono fun ν hν ↦ by
-        -- Both values are those of `x ν` at the node joining `a ν` and `b k ν`.
-        dsimp only
-        rw [hg', hν, PreTrajectory.sphereMap_flagPoint_parentDart_of_parent_eq_some _ (hab k ν)]
-    exact (hind.continuous.tendsto _).comp (h₁.comp hφ.tendsto_atTop)
-  -- The readings of `a` along `φ` are those of the spheres of `x ∘ φ`, smooth and
+  -- The values of `a` at the point of a child converge to the limit of the child.
+  have hva (k : κ) : Tendsto (fun ν ↦ (x ν).sphereMap (a ν).property
+      (g ν (c (equivRealProdCLM.symm (y k ν))))) atTop (𝓝 (v k)) :=
+    (hv k).congr' <| (hy k).mono fun ν hν ↦ by
+      -- Both values are those of `x ν` at the node joining `a ν` and `b k ν`.
+      dsimp only
+      rw [hg', hν, PreTrajectory.sphereMap_flagPoint_parentDart_of_parent_eq_some _ (hab k ν)]
+  -- The readings of `a` along a subsequence `φ` are those of the spheres of `x ∘ φ`, smooth and
   -- pseudoholomorphic for the structures of `σ` at their attachment points.
-  have hw (m : ℕ) := ((x (φ m)).contMDiff_sphereMap (a (φ m)).property).comp (g (φ m)).contMDiff
-  have hhol (m : ℕ) :=
+  have hw (φ : ℕ → ℕ) (m : ℕ) :=
+    ((x (φ m)).contMDiff_sphereMap (a (φ m)).property).comp (g (φ m)).contMDiff
+  have hhol (φ : ℕ → ℕ) (m : ℕ) :=
     ((x (φ m)).isPseudoholomorphic_sphereMap (a (φ m)).property).comp (hg (φ m))
-  have hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄,
-      IsConvergentRoot z s ε w → IsConvergentRoot z (s ∘ φ) (ε ∘ φ) w :=
-    fun _ _ _ h ↦ h.comp_tendsto hφ.tendsto_atTop
-  have hTb' := (T.isBalanced_compStrictMono_iff hφ hP).2 hTb
-  refine ⟨φ, hφ, fun k ↦ (h k).imp id (Or.imp (fun hr ↦ ⟨hr, ?_⟩)
-    fun ⟨i, j, hij, hwj, hi, hj⟩ ↦ ⟨i, j, hij, hwj, hi, hj, ?_⟩)⟩
-  · -- In the root neck, the values tend to the root sphere at `∞`.
-    have hlim := hroot (w := fun m p ↦ (x (φ m)).sphereMap (a (φ m)).property (g (φ m) p))
-      hw hhol hc (L.compStrictMono hφ) (hη.trans_le (min_le_left _ _)) hz hzρ
-      (T.compStrictMono hφ hP) hTb' ((hyz k).comp hφ.tendsto_atTop)
-      (hr.congr fun m ↦ congrArg norm
-        (T.levelCoord_compStrictMono hφ hP T.root m (y k (φ m))).symm)
-    rw [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_sphere] at hlim
-    have hv' := he_inj (tendsto_nhds_unique (hva k) hlim)
-    exact ⟨hv'.trans hTr, hv'⟩
-  · -- In the neck below `j`, the values tend to the sphere of `i` at `T.w j`.
-    have hlim := hpar (w := fun m p ↦ (x (φ m)).sphereMap (a (φ m)).property (g (φ m) p))
-      hw hhol hc (hη.trans_le (min_le_right _ _)) (L.subset_ball hz) (T.compStrictMono hφ hP)
-      hTb' hij
-      (by simpa only [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_toBubbleTreeLevels,
-        SmoothTwoForm.BubbleTreeLevels.levelCoord_compStrictMono,
-        SmoothTwoForm.BubbleTreeLevels.compStrictMono_w, comp_def] using hi)
-      (by simpa only [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_toBubbleTreeLevels,
-        SmoothTwoForm.BubbleTreeLevels.levelCoord_compStrictMono, comp_def] using hj)
-    simp only [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_sphere,
-      SmoothTwoForm.BubbleTreeSpheres.compStrictMono_toBubbleTreeLevels,
-      SmoothTwoForm.BubbleTreeLevels.compStrictMono_w] at hlim
-    have hv' := he_inj (tendsto_nhds_unique (hva k) hlim)
-    exact ⟨hv', hv'.trans (hTa.apply_infty hij).symm⟩
+  obtain ⟨φ, hφ, h⟩ := T.exists_strictMono_level_and_eq_sphere hind hTb hTa hyz hva
+    (fun φ hφ T' hT' _ hy' hr ↦ hroot (w := fun m p ↦ (x (φ m)).sphereMap (a (φ m)).property
+      (g (φ m) p)) (hw φ) (hhol φ) hc (L.compStrictMono hφ) (hη.trans_le (min_le_left _ _)) hz
+      hzρ T' hT' hy' hr)
+    (fun φ _ T' hT' _ _ hij _ hi hj ↦ hpar (w := fun m p ↦ (x (φ m)).sphereMap (a (φ m)).property
+      (g (φ m) p)) (hw φ) (hhol φ) hc (hη.trans_le (min_le_right _ _)) (L.subset_ball hz) T' hT'
+      hij hi hj)
+  exact ⟨φ, hφ, fun k ↦ (h k).imp id (Or.imp_left fun ⟨hr, hv'⟩ ↦ ⟨hr, hv'.trans hTr, hv'⟩)⟩
 
 end SymplecticGeometry.Floer.Trajectory
 

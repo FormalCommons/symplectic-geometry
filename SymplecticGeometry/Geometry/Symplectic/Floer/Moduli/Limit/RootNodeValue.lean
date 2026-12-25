@@ -9,7 +9,6 @@ public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Limit
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.NotBubbling
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Coordinates
 import SymplecticGeometry.Topology.Instances.AddCircle.Lift
 import SymplecticGeometry.Topology.UniformSpace.LocallyUniformConvergence
 import TauCeti.MeasureTheory.Measure.BubblingSet
@@ -40,7 +39,7 @@ limit cylinder at the limit of the attachment points.
 
 ## Proof
 
-By `SymplecticGeometry.Floer.TrajectoryDomain.spherePoint_flagPoint_parentDart_of_parent_eq_none`,
+By `SymplecticGeometry.Floer.PreTrajectory.sphereMap_flagPoint_parentDart_of_parent_eq_none`,
 the node of a root is the point of its cylinder at the attachment coordinates, so the values at the
 node are values of the shifted cylinders at the shifted attachment coordinates. These coordinates
 converge, once `t` is lifted to `ℝ` by lifts that converge to `t₁`
@@ -105,8 +104,8 @@ theorem eq_of_tendsto_sphereMap_parentDart_of_parent_eq_none
       (flagPoint (x ν).domain.data ((x ν).domain.parentDart (v ν))).2 =
       (x ν).cylinderMap (j ν)
         (τ ν + ((cylinderCoord ((x ν).domain.attachmentPoint (v ν))).1 - τ ν), t' ν) := by
-    rw [PreTrajectory.sphereMap_apply, add_sub_cancel, PreTrajectory.cylinderMap_apply, ← hj ν,
-      (x ν).domain.spherePoint_flagPoint_parentDart_of_parent_eq_none (hv ν) (p := (_, t' ν))
+    rw [add_sub_cancel, ← hj ν,
+      PreTrajectory.sphereMap_flagPoint_parentDart_of_parent_eq_none _ (hv ν) (p := (_, t' ν))
         (Prod.ext rfl (hcoe ν).symm)]
   -- They converge to `w (s₀, t₁)`, as `(s₀, t₁)` is not a bubbling point.
   have hlim := hw.tendsto_comp_of_mem_nhds_of_frequently_continuousOn
