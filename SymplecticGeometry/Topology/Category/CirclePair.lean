@@ -104,10 +104,12 @@ must be continuous is the ambient space `TopPair.fst`, so the property is stated
   the ambient space would stay open, and `simp only` would not prove the lemma's own statement.
   A goal stated in the ambient space would stay open in the same way after the rewrite. So for
   each such ambient space there is a `simp` lemma, proved by `Iff.rfl`, that retypes an equation
-  between points of `X` or `Y × Z` stated in it as one in `X` or `Y × Z`, such as
-  `forget_obj_of_fst_eq_iff` and `forget_obj_prodObj_fst_eq_iff`; with them, plain `simp` closes
-  such goals in either type. `simp` indexes these lemmas by the type of the equation, so each
-  applies only to equations in its own ambient space.
+  between points of `X` or `Y × Z` (or between subsets) stated in it as one in `X` or `Y × Z`,
+  such as `forget_obj_of_fst_eq_iff` and `forget_obj_prodObj_fst_eq_iff`; where the right sides
+  of the primed lemmas are typed as points of the ambient space of another circle pair, a primed
+  lemma retypes the equation to that space. With them, plain `simp` closes such goals in either
+  type. `simp` indexes these lemmas by the type of the equation, so each applies only to
+  equations in its own ambient space.
 
 ## References
 
@@ -865,7 +867,7 @@ lemma forget_obj_supportPairPresheaf_obj_obj_fst_eq_iff (K : ιᵒᵖ) (Y : Sing
     Eq (α := (forget.obj (((supportPairPresheaf X Z hZ hGZ).obj K).obj Y)).fst) a b ↔ a = b :=
   Iff.rfl
 
-/-- An equation between points of the ambient space of `forget.obj (of X (Z K)ᶜ _)`, read in
+/-- An equation between points of the ambient space of `forget.obj (of X (Z K.unop)ᶜ _)`, read in
 that of a value of `supportPairPresheaf X Z hZ hGZ` at `K`, is one in the former, as in
 `forget_obj_ofActionFunctor_obj_fst_eq_iff'`. -/
 @[simp]
