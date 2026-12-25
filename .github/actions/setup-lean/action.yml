@@ -60,15 +60,17 @@ runs:
         echo "build=lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}" >> "$GITHUB_OUTPUT"
         .github/tauceti-cache.sh --imports > "$RUNNER_TEMP/tauceti-imports.txt"
         echo "imports=$(sha256sum "$RUNNER_TEMP/tauceti-imports.txt" | cut -c1-16)" >> "$GITHUB_OUTPUT"
+    # The script is downloaded to a file first, with retries and a time limit
+    # for each try: the file server answers HTTP 503 now and then, and that
+    # one failed download fails the whole run. A download piped into `sh`
+    # cannot be retried safely: `sh` has already read what arrived before the
+    # error.
     - name: install elan
       if: inputs.names-only != 'true'
       shell: bash
-      # The script is downloaded to a file first, with retries: the file
-      # server answers HTTP 503 or 429 now and then, and that one failed
-      # download fails the whole run. A download piped into `sh` cannot be
-      # retried.
       run: |
-        curl -sSfL --retry 5 --retry-delay 5 --retry-all-errors \
+        curl -sSfL --connect-timeout 10 --max-time 60 \
+          --retry 5 --retry-delay 5 --retry-all-errors \
           -o "$RUNNER_TEMP/elan-init.sh" \
           https://raw.githubusercontent.com/leanprover/elan/v4.2.4/elan-init.sh
         sh "$RUNNER_TEMP/elan-init.sh" -y --no-modify-path --default-toolchain none
