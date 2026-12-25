@@ -286,7 +286,10 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
         convert h using 2
         exact hb.exit_eq ⟨j, by omega⟩
     filter_upwards [hpiece, IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_succ_mem_orbit
-      hb hisol ⟨k, by omega⟩] with u hpu horb
+      hb hisol ⟨k, by omega⟩,
+    IsGluingTower.eventually_brokenTrajectoryTransitTime_entrance_exit_eq_top_iff hb hisol
+      ⟨k + 1, by omega⟩ (hfe.2.le.trans (hb.c_le ⟨k, by omega⟩)) hoq.1 ⟨hoq.2, hfe.1⟩]
+    with u hpu horb hiff
     intro c hc hcδ hcU hcV hc0 hcu
     -- `c` is a chain of the stage before the step.
     have hc₁ : c ∈ ({ D with ρ₀ := ρ₀₁, r := r₁, T := T₁ } : BoxChainData g hf).paramChains Γ₁
@@ -353,7 +356,35 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
         mem_closedBall_zero_iff.2 ((mem_closedBall_zero_iff.1 hu'box.2).trans
           (hρ₂e ▸ hr'e ▸ hρ₂r.le))⟩
       (mem_closedBall_zero_iff.1 hu'box.2) (hentr ▸ hexit.2.2) hzo _ rfl
-    sorry
+    -- The moved chain is a chain of the tower through `k + 1` boxes.
+    have hmoved : c.flowMove (negGradientFlow g hf) t ∈
+        ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).paramChains Γ (Icc 0 a₀)
+          (k + 1) := by
+      have h := hprev.isGluingChart.isParamChart.mem_paramChains
+        ((c.flowMove (negGradientFlow g hf) t).2.1, y, v) ⟨hτ', hy, hv⟩
+      rw [hPv, paramChains_congr D fun j hj ↦ hfield₁ j (by omega)] at h
+      refine (mem_pieceChains_iff _).2 fun j ↦ ⟨⟨(hτ' j (mem_univ _)).1, ?_⟩,
+        ((mem_pieceChains_iff _).1 h j).2⟩
+      exact (hτsmall j).trans ((min_le_left _ _).trans (min_le_left _ _))
+    have hΓb : Γ (k + 1) (c.flowMove (negGradientFlow g hf) t).1
+        (c.flowMove (negGradientFlow g hf) t).2.1 (c.flowMove (negGradientFlow g hf) t).2.2 b =
+        Γ' ((Chains.flowMove (negGradientFlow g hf) t c).2.1 (Fin.last k))
+          (m₁ ((Chains.flowMove (negGradientFlow g hf) t c).2.1, y)) s' := by
+      rw [← hΓe, hdisc]
+    refine ⟨t, ((c.flowMove (negGradientFlow g hf) t).1,
+      Fin.snoc (c.flowMove (negGradientFlow g hf) t).2.1 b,
+      Fin.snoc (c.flowMove (negGradientFlow g hf) t).2.2 ((D.B (k + 1)).read
+        (Γ' ((Chains.flowMove (negGradientFlow g hf) t c).2.1 (Fin.last k))
+          (m₁ ((Chains.flowMove (negGradientFlow g hf) t c).2.1, y)) s' u', u'), yb)), ?_,
+      Chains.init_snoc _ _ _ _ _, ?_, ?_, ?_, ?_⟩
+    · refine (mem_pieceChains_snoc _).2 ⟨hmoved, ⟨hb0, (hbδ.trans_le (min_le_right _ _)).le⟩, ?_,
+        by rw [chainEnd_succ]; exact hentr.symm⟩
+      rw [hΓb]
+      exact (boxPieces_congr D (by simp) (by simp) _ _ _).subset hpc
+    · simpa only [Fin.snoc_last] using hbδ.trans_le (min_le_left _ _)
+    · simpa only [Fin.snoc_last, ← hentr] using hexit.2.1
+    · simpa only [Fin.snoc_last] using hybV
+    · sorry
 
 end BoxChainData
 
