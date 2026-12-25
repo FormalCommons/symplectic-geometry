@@ -107,8 +107,7 @@ is the sum of the motion of the structure and the Hamiltonian of the flow line i
 (`cylinderFiniteTerm_apply`). The vectors `vs` and the value are read in `E`, which is each
 tangent space of `M` by definition, so that the map has an operator norm. -/
 def cylinderFiniteTerm (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
-    (((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) →L[ℝ]
-      E :=
+    x.FiniteDirections →L[ℝ] E :=
   (x.cylinderStructureL w i z).comp
       ((ContinuousLinearMap.proj i).comp
         ((ContinuousLinearMap.snd ℝ _ _).comp (ContinuousLinearMap.fst ℝ _ _))) +
@@ -118,7 +117,7 @@ def cylinderFiniteTerm (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
 /-- The value of the term of finite rank on a cylinder at `((vs, ċ), ė)`. -/
 @[simp]
 theorem cylinderFiniteTerm_apply (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ)
-    (Q : ((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) :
+    (Q : x.FiniteDirections) :
     x.cylinderFiniteTerm w i z Q =
       x.cylinderStructureL w i z (Q.1.2 i) + x.cylinderFrozenFieldL i z Q.2 +
         x.cylinderMarkL w i z Q.1 :=
@@ -179,8 +178,7 @@ theorem exists_cylinderFiniteTerm_eq_zero (i : Fin (x.domain.length + 1)) :
 map that sends coordinates `z` on the cylinder `i` to the vector `x.cylinderFiniteTerm w i z Q` at
 the point `x.u (cylinderPoint i z)` is smooth from `ℝ × ℝ` to the tangent bundle of `M`. -/
 theorem contMDiff_cylinderFiniteTerm_tangentBundle (i : Fin (x.domain.length + 1))
-    (Q : ((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) ×
-      (∀ α : A, α.val.2.E)) :
+    (Q : x.FiniteDirections) :
     ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞) fun z : ℝ × ℝ ↦
       (⟨x.u (x.domain.cylinderPoint i z), x.cylinderFiniteTerm w i z Q⟩ :
         TangentBundle I M) := by

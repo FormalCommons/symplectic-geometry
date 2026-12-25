@@ -498,8 +498,7 @@ in `Lᵖ` of the section `z ↦ e^{κ(s)} (Φ z)⁻¹ (x.cylinderFiniteTerm w i 
 the operator-valued section (`memLp_exp_smul_inverse_comp_cylinderFiniteTerm`). It is `0` by
 convention when `κ` is not continuous. -/
 def weightedFiniteTermL (κ : ℝ → ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] :
-    (((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) →L[ℝ]
-      Lp F p StripSobolev.stripMeasure :=
+    x.FiniteDirections →L[ℝ] Lp F p StripSobolev.stripMeasure :=
   if hκ : Continuous κ then
     ContinuousLinearMap.flip
       ((ContinuousLinearMap.apply ℝ F).compLpL₂ p StripSobolev.stripMeasure)
@@ -511,16 +510,14 @@ theorem weightedFiniteTermL_def (κ : ℝ → ℝ) (p : ℝ≥0∞) [Fact (1 ≤
     Φ.weightedFiniteTermL w κ p =
       if hκ : Continuous κ then
         ContinuousLinearMap.flip
-          ((ContinuousLinearMap.apply ℝ F (E' := ((x.extraMarks → E) ×
-            (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E))).compLpL₂ p
-              StripSobolev.stripMeasure)
+          ((ContinuousLinearMap.apply ℝ F (E' := x.FiniteDirections)).compLpL₂ p
+            StripSobolev.stripMeasure)
             ((Φ.memLp_exp_smul_inverse_comp_cylinderFiniteTerm w hκ p).toLp _)
       else 0 :=
   (rfl)
 
 theorem weightedFiniteTermL_apply_of_continuous {κ : ℝ → ℝ} (hκ : Continuous κ) (p : ℝ≥0∞)
-    [Fact (1 ≤ p)] (Q : ((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) ×
-      (∀ α : A, α.val.2.E)) :
+    [Fact (1 ≤ p)] (Q : x.FiniteDirections) :
     Φ.weightedFiniteTermL w κ p Q = (ContinuousLinearMap.apply ℝ F Q).compLp
       ((Φ.memLp_exp_smul_inverse_comp_cylinderFiniteTerm w hκ p).toLp _) := by
   rw [weightedFiniteTermL_def, dite_eq_left hκ, ContinuousLinearMap.flip_apply,
@@ -533,8 +530,7 @@ theorem weightedFiniteTermL_of_not_continuous {κ : ℝ → ℝ} (hκ : ¬ Conti
 /-- For a continuous weight, the weighted term of finite rank on `Q` is almost everywhere the
 section `z ↦ e^{κ(s)} (Φ z)⁻¹ (x.cylinderFiniteTerm w i z Q)`. -/
 theorem coeFn_weightedFiniteTermL {κ : ℝ → ℝ} (hκ : Continuous κ) (p : ℝ≥0∞) [Fact (1 ≤ p)]
-    (Q : ((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) ×
-      (∀ α : A, α.val.2.E)) :
+    (Q : x.FiniteDirections) :
     Φ.weightedFiniteTermL w κ p Q =ᵐ[StripSobolev.stripMeasure]
       fun z ↦ Real.exp (κ z.1) • (Φ z).inverse (x.cylinderFiniteTerm w i z Q) := by
   rw [Φ.weightedFiniteTermL_apply_of_continuous w hκ]
@@ -827,8 +823,7 @@ smooth map `f` that agrees with `x.u` on `a` and a finite bundle atlas `𝒜` of
 Sobolev `(0,1)`-form of order `0` (`TauCeti.smoothZeroOneSectionsToSobolev`). It is continuous
 since its domain is finite-dimensional. -/
 def sphereSobolevK :
-    (((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) ×
-      (∀ α : A, α.val.2.E)) →L[ℝ] zeroOneSobolevSections 𝒜 volume p 0 :=
+    x.FiniteDirections →L[ℝ] zeroOneSobolevSections 𝒜 volume p 0 :=
   LinearMap.toContinuousLinearMap <| smoothZeroOneSectionsToSobolev 𝒜 p ∘ₗ
     (x.sphereSplittingForm w G hf).codRestrict _ fun Q ↦
       mem_smoothZeroOneSections_iff.2 (isZeroOneForm_sphereSplittingForm G hf Q)
@@ -836,8 +831,7 @@ def sphereSobolevK :
 /-- The term of finite rank of the sphere component at `Q` is the Sobolev section of order `0` of
 the smooth form `x.sphereSplittingForm w G hf Q`. -/
 theorem coe_sphereSobolevK
-    (Q : ((x.extraMarks → E) ×
-      (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) :
+    (Q : x.FiniteDirections) :
     (sphereSobolevK hf 𝒜 p w Q : SobolevSection 𝒜.tangentHom volume p 0) =
       SobolevSection.ofContMDiffSection 𝒜.tangentHom volume p 0
         (ContMDiffSection.ofLE (by simp) (x.sphereSplittingForm w G hf Q)) :=
