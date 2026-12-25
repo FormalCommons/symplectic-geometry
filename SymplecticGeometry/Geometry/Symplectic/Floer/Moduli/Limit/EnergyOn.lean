@@ -36,7 +36,7 @@ pseudoholomorphic sphere for the structures of `σ` has energy at least `ħ`, th
 `S` is at least `ħ` as soon as some sphere component is attached at a point of `S`. Below that
 component in the forest of sphere components
 (`SymplecticGeometry.Floer.TrajectoryDomain.parent`) lies a leaf, a component that is no
-component's parent (`TauCeti.exists_isAncestor_forall_parent_ne`).
+component's parent (`SymplecticGeometry.exists_isAncestor_forall_parent_ne`).
 It is attached to the same cylinder at the same point, so it is counted. Its degree in the dual
 tree is at most one
 (`SymplecticGeometry.Floer.TrajectoryDomain.degree_le_one_of_forall_parent_ne`), while a trivial
@@ -180,7 +180,7 @@ theorem IsStable.le_energyOn (hx : x.IsStable) {ħ : ℝ} (hħ : σ.IsSphereEner
       S (x.domain.attachedIndex v)) :
     ħ ≤ x.energyOn S := by
   obtain ⟨w, hvw, hw⟩ :=
-    TauCeti.exists_isAncestor_forall_parent_ne x.domain.wellFounded_parent ⟨v, hv⟩
+    exists_isAncestor_forall_parent_ne x.domain.wellFounded_parent ⟨v, hv⟩
   have hwS : (OnePoint.cylinderCoord (x.domain.attachmentPoint w)).1 ∈
       S (x.domain.attachedIndex w) := by
     rw [← x.domain.attachedIndex_of_isAncestor hvw, ← x.domain.attachmentPoint_of_isAncestor hvw]
