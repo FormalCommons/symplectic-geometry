@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEnergy
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Basic
+import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
@@ -15,6 +16,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereRootNeck
 import SymplecticGeometry.MeasureTheory.Integral.PuncturedBall
 import SymplecticGeometry.MeasureTheory.Measure.Prod
+import TauCeti.Analysis.Complex.EquivRealProd
 
 /-!
 # No energy is lost on the necks of the bubble trees of spheres over the simplex
@@ -138,16 +140,16 @@ private theorem exists_pos_forall_exists_bubbleTreeSpheres_of_reading (σ : JHSi
           (fun k y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (IsConvergentRoot z) (fun _ ↦ 0)
           (fun _ ↦ 1) z (m z),
         T.IsBalanced η ∧ T.IsStable := by
-  -- Data uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`.
-  obtain ⟨S, c₀, B, -, hS, hF⟩ :=
-    σ.exists_pos_subset_ball_isUniformFloerData_J_comp_closedBall hU hCU hφ he Z
-  -- The thresholds of the sum over a tree and of the neck at the root, the latter over a disc of
-  -- `ℂ` that holds `Z`.
+  -- A disc of `ℂ` about `0` whose real coordinates hold `Z`, and data uniform over
+  -- `C × closedBall 0 R`, which holds that disc.
+  obtain ⟨R, hZR⟩ := exists_subset_preimage_equivRealProdCLM_symm_ball Z.finite_toSet.isBounded
+  have hDR : equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R ⊆ closedBall 0 R := fun y hy ↦
+    setOf_norm_equivRealProdCLM_symm_le_subset_closedBall R (mem_ball_zero_iff.1 hy).le
+  obtain ⟨c₀, B, hF⟩ := σ.exists_isUniformFloerData_J_comp_closedBall hU hCU hφ he R
+  -- The thresholds of the sum over a tree and of the neck at the root, over that disc.
   obtain ⟨δa, hδa, hsum⟩ :=
     σ.isNondegenerate.exists_pos_forall_exists_isStable_of_isBubbleTree_parametric
-      (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
-  obtain ⟨R, -, hZR⟩ :=
-    (Z.finite_toSet.image equivRealProdCLM.symm).isBounded.subset_ball_lt 0 (0 : ℂ)
+      (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 R) hF
   obtain ⟨δb, hδb, hneck⟩ :=
     σ.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_onePoint he he_inj R
   refine ⟨min δa δb, lt_min hδa hδb, fun χ hχ J₀ η hη hηδ z hz hzV hT ↦ ?_⟩
@@ -157,21 +159,21 @@ private theorem exists_pos_forall_exists_bubbleTreeSpheres_of_reading (σ : JHSi
       ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y) (𝓝[>] 0) (𝓝 0) :=
     IntegrableAtFilter.tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero ⟨V, hV.mem_nhds hzV,
       hvint.congr_set_ae (sdiff_null_ae_eq_self (Z.finite_toSet.measure_zero _)).symm⟩
-  obtain ⟨hsm, hlin⟩ := σ.eventually_contMDiffOn_and_isComplexLinearMap_onePoint
-    (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (p := p ∘ χ) (fun _ ↦ rfl) hc (ball 0 S)
-  refine hsum (p := p ∘ χ) (Ω := ball 0 S) (c₀ := z) hT hη (hηδ.trans_le (min_le_left _ _))
-    (hm₀ z hz hzV) (hp.comp hχ.tendsto_atTop) (.of_forall fun k ↦ hpC _) isOpen_ball
-    ball_subset_closedBall (hS hz) hsm hlin
-    (.of_forall fun k ↦ (SmoothTwoForm.integrable_floerEnergyDensity_zero_of_exists_forall_eq_smul
-      (hw (χ k)) hc).integrableOn)
-    (IsConvergentRoot.zero_one z) hg0 ?_
+  obtain ⟨hsm, hlin, hint⟩ :=
+    σ.eventually_contMDiffOn_and_isComplexLinearMap_and_integrableOn_onePoint
+      (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (p := p ∘ χ) (fun _ ↦ rfl) hc
+      (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
+  refine hsum (p := p ∘ χ) (c₀ := z) hT hη (hηδ.trans_le (min_le_left _ _))
+    (hm₀ z hz hzV) (hp.comp hχ.tendsto_atTop) (.of_forall fun k ↦ hpC _)
+    (isOpen_ball.preimage equivRealProdCLM.symm.continuous) hDR (hZR (Finset.mem_coe.2 hz)) hsm
+    hlin hint (IsConvergentRoot.zero_one z) hg0 ?_
     ⟨fun ε' s' Z' v' q' m' a hl hmη η' hη' ↦ ?_⟩
   · -- The mass concentrates at `z`.
     filter_upwards [hm z hz hzV] with ε hε
     simpa only [zero_add, one_smul, one_mul, comp_def] using hε.comp hχ.tendsto_atTop
   · -- The neck between the limit and a root level.
     simpa only [zero_add, one_smul, one_mul, mul_one] using
-      hneck hw hhol hc hV hvint hm hχ hz hzV (hZR (mem_image_of_mem _ (Finset.mem_coe.2 hz))) hl
+      hneck hw hhol hc hV hvint hm hχ hz hzV (hZR (Finset.mem_coe.2 hz)) hl
         hmη (hηδ.trans_le (min_le_right _ _)) le_rfl η' hη'
 
 /-- **No energy is lost on the necks of the bubble trees of spheres over the simplex.** Under the

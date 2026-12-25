@@ -28,7 +28,8 @@ about `0` under `y ↦ σ + κ y`. Finally, if centres `sₖ` tend to `z`, radii
 `U` is a neighbourhood of `z`, then the discs `|w - sₖ| ≤ Rₖ` eventually lie in `U`, by Tau Ceti's
 `TauCeti.eventually_forall_equivRealProdCLM_mem_closedBall`; hence for all small enough `ρ > 0`
 the discs `|w - sₖ| ≤ ρ` eventually lie in `U`. The homothety `w ↦ k w` of `ℂ`, `k ≠ 0`, read in
-the real coordinates, is a proper map.
+the real coordinates, is a proper map. A bounded set of `ℝ × ℝ` lies in the real coordinates of
+a disc about `0`.
 
 ## Main results
 
@@ -42,6 +43,8 @@ the real coordinates, is a proper map.
   enough fixed radius;
 * `Complex.tendsto_equivRealProdCLM_smul_cocompact`: the homothety `w ↦ k w`, `k ≠ 0`, read in
   the real coordinates, tends to infinity at infinity;
+* `Complex.exists_subset_preimage_equivRealProdCLM_symm_ball`: a bounded set of `ℝ × ℝ` lies in
+  the real coordinates of a disc of `ℂ` about `0`;
 * `Complex.fderiv_comp_im_prod`, `Complex.norm_fderiv_comp_im_prod_le` and
   `Complex.norm_fderiv_comp_im_prod_le_of_norm_fderiv_apply_le`: the chain rule for
   `z ↦ g (z.im, w z)`, a map on `ℝ × V` read on `ℂ` along its first coordinate, and two bounds
@@ -139,6 +142,14 @@ theorem tendsto_equivRealProdCLM_smul_cocompact {k : ℝ} (hk : k ≠ 0) :
     Tendsto (fun w : ℂ ↦ equivRealProdCLM (k • w)) (cocompact ℂ) (cocompact (ℝ × ℝ)) :=
   equivRealProdCLM.toHomeomorph.isClosedEmbedding.tendsto_cocompact.comp
     (Homeomorph.smulOfNeZero k hk).isClosedEmbedding.tendsto_cocompact
+
+/-- A bounded set of `ℝ × ℝ`, such as a finite one, lies in the real coordinates of a disc of
+`ℂ` about `0`: some radius `R` has an open disc whose preimage under the real coordinates holds
+it. -/
+theorem exists_subset_preimage_equivRealProdCLM_symm_ball {s : Set (ℝ × ℝ)}
+    (hs : Bornology.IsBounded s) : ∃ R, s ⊆ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R := by
+  obtain ⟨R, hR⟩ := (equivRealProdCLM.symm.lipschitzWith.isBounded_image hs).subset_ball 0
+  exact ⟨R, Set.image_subset_iff.1 hR⟩
 
 section CompImProd
 

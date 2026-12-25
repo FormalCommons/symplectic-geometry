@@ -371,9 +371,10 @@ theorem exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_onePoi
   obtain ⟨hout, hann, hin⟩ :=
     σ.eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint he.continuous he_inj hw hhol hc
       hV hvint hm hχ hz hzV hl
-  obtain ⟨hsm, hlin⟩ := σ.eventually_contMDiffOn_and_isComplexLinearMap_onePoint
-    (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (fun k ↦ hφp (χ k)) hc
-    (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
+  obtain ⟨hsm, hlin, -⟩ :=
+    σ.eventually_contMDiffOn_and_isComplexLinearMap_and_integrableOn_onePoint
+      (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (fun k ↦ hφp (χ k)) hc
+      (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
   exact hneck (p := p ∘ χ) (U := equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R) hl hδ
     (.of_forall fun k ↦ hpC (χ k)) (isOpen_ball.preimage equivRealProdCLM.symm.continuous)
     hDR hzR hsm hlin hout (hann hmη hηδ) hin
@@ -428,9 +429,10 @@ theorem exists_pos_forall_tendsto_of_isBubbleLevel_onePoint
   obtain ⟨hout, hann, hin⟩ :=
     σ.eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint he.continuous he_inj hw hhol hc
       hV hvint hm hχ hz hzV hl
-  obtain ⟨hsm, hlin⟩ := σ.eventually_contMDiffOn_and_isComplexLinearMap_onePoint
-    (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (fun k ↦ hφp (χ k)) hc
-    (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
+  obtain ⟨hsm, hlin, -⟩ :=
+    σ.eventually_contMDiffOn_and_isComplexLinearMap_and_integrableOn_onePoint
+      (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (fun k ↦ hφp (χ k)) hc
+      (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
   exact hneck (p := p ∘ χ) (U := equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R) hl hδ
     (.of_forall fun k ↦ hpC (χ k)) (isOpen_ball.preimage equivRealProdCLM.symm.continuous)
     hDR hzR hsm hlin hout (hann hmη hηδ) hin hy hy'
