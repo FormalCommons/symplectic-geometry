@@ -266,14 +266,13 @@ theorem coe_default_e_symm_apply (x : M) :
     Finsupp.mapDomain e (s.e.symm x).val
   set y := (Vertex.realizationHomeomorph _).symm ((default : s.Retriangulation).homeomorph.symm x)
   have h := coe_e_symm_homeomorph_apply default (Vertex.realizationHomeomorph _ y)
-  rw [Geometry.SimplicialComplex.realizationToAmbient_apply, Vertex.realizationHomeomorph_apply_val,
-    Finsupp.linearCombination_mapDomain, Homeomorph.apply_symm_apply, Homeomorph.apply_symm_apply,
-    ← AbstractSimplicialComplex.linearExtension_single_apply,
+  rw [Vertex.realizationToAmbient_realizationHomeomorph, Homeomorph.apply_symm_apply,
+    Homeomorph.apply_symm_apply, ← AbstractSimplicialComplex.linearExtension_single_apply,
     AbstractSimplicialComplex.linearExtension_apply] at h
-  have hv : Subtype.val ∘ Vertex.equivVertices (default : s.Retriangulation).complex =
+  have hv : (Vertex.val : Vertex (default : s.Retriangulation).complex → s.ι → ℝ) =
       (fun v : s.ι => (Pi.single v 1 : s.ι → ℝ)) ∘ e.symm :=
     funext fun v => by
-      rw [Function.comp_apply, Function.comp_apply, Vertex.coe_equivVertices_apply]
+      rw [Function.comp_apply]
       exact (congrArg Vertex.val (e.apply_symm_apply v)).symm.trans
         (defaultVerticesOrderIso_apply_val (e.symm v))
   rw [hv, ← Finsupp.linearCombination_mapDomain] at h

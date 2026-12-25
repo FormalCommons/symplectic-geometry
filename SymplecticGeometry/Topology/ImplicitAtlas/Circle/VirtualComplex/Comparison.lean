@@ -194,20 +194,24 @@ def deformationCirclePairForgetIso (I : Finset A) {J B : Finset A} (hJB : J ⊆ 
     exact (Category.comp_id _).trans
       ((𝒮.forget_map_deformationCirclePairFunctor_map hK I hJB g).trans (Category.id_comp _).symm)
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Iso.hom_inv_id_app`, `Category.id_comp` and
+-- `Category.comp_id` then no longer apply, so `simp` would stop cancelling it against the
+-- component of the inverse.
 theorem deformationCirclePairForgetIso_hom_app (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
     (Y : SingleObj ((α : B) → Γ α)) :
-    (𝒮.deformationCirclePairForgetIso hK I hJB).hom.app Y = 𝟙 _ :=
+    Eq (α := (𝒜.deformationPairFunctor I hJB K).obj Y ⟶ (𝒜.deformationPairFunctor I hJB K).obj Y)
+      ((𝒮.deformationCirclePairForgetIso hK I hJB).hom.app Y) (𝟙 _) :=
   (rfl)
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Iso.hom_inv_id_app`, `Category.id_comp` and
+-- `Category.comp_id` then no longer apply, so `simp` would stop cancelling it against the
+-- component of the inverse.
 theorem deformationCirclePairForgetIso_inv_app (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
     (Y : SingleObj ((α : B) → Γ α)) :
-    (𝒮.deformationCirclePairForgetIso hK I hJB).inv.app Y = 𝟙 _ :=
+    Eq (α := (𝒜.deformationPairFunctor I hJB K).obj Y ⟶ (𝒜.deformationPairFunctor I hJB K).obj Y)
+      ((𝒮.deformationCirclePairForgetIso hK I hJB).inv.app Y) (𝟙 _) :=
   (rfl)
 
 include hL in
@@ -282,12 +286,20 @@ def deformationCirclePairPresheafForgetIso :
   CirclePair.supportPairPresheafForgetIso _ _ _ _ _ _ _
     (𝒜.deformationSupportHom_properPreimage_orbitRelQuotientMk I hJB)
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Iso.hom_inv_id_app`, `Category.id_comp` and
+-- `Category.comp_id` then no longer apply, so `simp` would stop cancelling it against the
+-- component of the inverse.
 theorem deformationCirclePairPresheafForgetIso_hom_app
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
-    (𝒮.deformationCirclePairPresheafForgetIso I hJB).hom.app K =
+    Eq (α := (𝒮.deformationCirclePairFunctor
+          (MulAction.smul_preimage_orbitRel_mk
+            (K.unop : Set (MulAction.orbitRel.Quotient Circle X)))
+          I hJB ⋙ CirclePair.forget) ⟶
+        (𝒜.deformationPairFunctor I hJB
+          (Quotient.mk (MulAction.orbitRel Circle X) ⁻¹'
+            (K.unop : Set (MulAction.orbitRel.Quotient Circle X)))))
+      ((𝒮.deformationCirclePairPresheafForgetIso I hJB).hom.app K)
       (𝒮.deformationCirclePairForgetIso (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _))
         I hJB).hom := by
   let := 𝒮.deformationMulAction I hJB
@@ -302,12 +314,20 @@ theorem deformationCirclePairPresheafForgetIso_hom_app
   -- `D_(I,J,B)` is the identity of the one pair.
   exact TopPair.ofSubsetMap_id _
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Iso.hom_inv_id_app`, `Category.id_comp` and
+-- `Category.comp_id` then no longer apply, so `simp` would stop cancelling it against the
+-- component of the inverse.
 theorem deformationCirclePairPresheafForgetIso_inv_app
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
-    (𝒮.deformationCirclePairPresheafForgetIso I hJB).inv.app K =
+    Eq (α := (𝒜.deformationPairFunctor I hJB
+          (Quotient.mk (MulAction.orbitRel Circle X) ⁻¹'
+            (K.unop : Set (MulAction.orbitRel.Quotient Circle X)))) ⟶
+        (𝒮.deformationCirclePairFunctor
+          (MulAction.smul_preimage_orbitRel_mk
+            (K.unop : Set (MulAction.orbitRel.Quotient Circle X)))
+          I hJB ⋙ CirclePair.forget))
+      ((𝒮.deformationCirclePairPresheafForgetIso I hJB).inv.app K)
       (𝒮.deformationCirclePairForgetIso (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _))
         I hJB).inv := by
   let := 𝒮.deformationMulAction I hJB
@@ -480,12 +500,16 @@ def partialComparisonDiagram :
   app x := 𝒮.partialComparison x.unop.fst.val x.unop.snd.property k
   naturality _ _ _ := 𝒮.partialVirtualComplexArrow_comp_partialComparison _ k hΓ _ _ _
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Category.id_comp`, `Category.comp_id` and
+-- `NatTrans.naturality` then no longer apply.
 theorem partialComparisonDiagram_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
-    (𝒮.partialComparisonDiagram B k hΓ).app x =
-      𝒮.partialComparison x.unop.fst.val x.unop.snd.property k :=
+    Eq (α := 𝒮.partialVirtualComplex x.unop.fst.val x.unop.snd.property k ⟶
+        (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).obj
+          (𝒜.partialVirtualComplex k d x.unop.fst.val x.unop.snd.property))
+      ((𝒮.partialComparisonDiagram B k hΓ).app x)
+      (𝒮.partialComparison x.unop.fst.val x.unop.snd.property k) :=
   (rfl)
 
 /-- The values of the pushforward along `π : X → X/S¹` of Tau Ceti's diagram of partial virtual
@@ -664,16 +688,17 @@ theorem deformationBoundaryCirclePairPresheafForgetIso_inv_app_app
     (CirclePair.supportPairPresheafForgetIso_inv_app _ _ _ _ _ _ _ _ K)).trans
     (CirclePair.supportPairPresheafObjForgetIso_inv_app _ _ _ _ _ _ _ _ Y)
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
+-- Not `@[simp]`: `simp` would rewrite this map to `𝟙 _` inside a composite that stays typed at
+-- the objects before unfolding, where `Category.id_comp` and `Category.comp_id` then no longer
+-- apply.
 /-- On ambient spaces, the components of `deformationBoundaryCirclePairPresheafForgetIso` are the
 identity of `∂ₓD`. -/
 theorem deformationBoundaryCirclePairPresheafForgetIso_hom_app_app_fst
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ)
     (Y : SingleObj ((α : B) → Γ α)) :
-    TopPair.Hom.fst (((𝒮.deformationBoundaryCirclePairPresheafForgetIso I hJB).hom.app K).app Y) =
-      𝟙 _ :=
+    Eq (α := TopCat.of (𝒜.deformationBoundary I hJB) ⟶ TopCat.of (𝒜.deformationBoundary I hJB))
+      (TopPair.Hom.fst (((𝒮.deformationBoundaryCirclePairPresheafForgetIso I hJB).hom.app K).app Y))
+      (𝟙 _) :=
   letI := 𝒮.deformationBoundaryMulAction I hJB
   haveI := 𝒮.deformationBoundaryContinuousSMul I hJB
   haveI := 𝒮.deformationBoundarySMulCommClass I hJB
@@ -681,16 +706,17 @@ theorem deformationBoundaryCirclePairPresheafForgetIso_hom_app_app_fst
     (CirclePair.supportPairPresheafForgetIso_hom_app _ _ _ _ _ _ _ _ K)).trans
       (CirclePair.supportPairPresheafObjForgetIso_hom_app_fst _ _ _ _ _ _ _ _ Y)
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
+-- Not `@[simp]`: `simp` would rewrite this map to `𝟙 _` inside a composite that stays typed at
+-- the objects before unfolding, where `Category.id_comp` and `Category.comp_id` then no longer
+-- apply.
 /-- On ambient spaces, the inverses of the components of
 `deformationBoundaryCirclePairPresheafForgetIso` are the identity of `∂ₓD`. -/
 theorem deformationBoundaryCirclePairPresheafForgetIso_inv_app_app_fst
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ)
     (Y : SingleObj ((α : B) → Γ α)) :
-    TopPair.Hom.fst (((𝒮.deformationBoundaryCirclePairPresheafForgetIso I hJB).inv.app K).app Y) =
-      𝟙 _ :=
+    Eq (α := TopCat.of (𝒜.deformationBoundary I hJB) ⟶ TopCat.of (𝒜.deformationBoundary I hJB))
+      (TopPair.Hom.fst (((𝒮.deformationBoundaryCirclePairPresheafForgetIso I hJB).inv.app K).app Y))
+      (𝟙 _) :=
   letI := 𝒮.deformationBoundaryMulAction I hJB
   haveI := 𝒮.deformationBoundaryContinuousSMul I hJB
   haveI := 𝒮.deformationBoundarySMulCommClass I hJB
@@ -1025,12 +1051,16 @@ def absolutePartialComparisonDiagram :
     rw [absolutePartialVirtualDiagram_map]
     exact 𝒮.absolutePartialVirtualComplexArrow_comp_absolutePartialComparison _ k hΓ _ _ _
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Category.id_comp`, `Category.comp_id` and
+-- `NatTrans.naturality` then no longer apply.
 theorem absolutePartialComparisonDiagram_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
-    (𝒮.absolutePartialComparisonDiagram B k hΓ).app x =
-      𝒮.absolutePartialComparison x.unop.fst.val x.unop.snd.property k :=
+    Eq (α := 𝒮.absolutePartialVirtualComplex x.unop.fst.val x.unop.snd.property k ⟶
+        (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).obj
+          (𝒜.absolutePartialVirtualComplex k x.unop.fst.val x.unop.snd.property))
+      ((𝒮.absolutePartialComparisonDiagram B k hΓ).app x)
+      (𝒮.absolutePartialComparison x.unop.fst.val x.unop.snd.property k) :=
   (rfl)
 
 /-- **The comparison maps commute with the restrictions, as maps of interval diagrams**: the

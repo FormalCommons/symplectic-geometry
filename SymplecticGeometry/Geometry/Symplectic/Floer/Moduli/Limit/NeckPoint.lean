@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeAttachment
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Neck.Attachment
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Neck.Middle
+import SymplecticGeometry.Topology.Algebra.Order.Field
 import TauCeti.Analysis.Complex.EquivRealProd
 
 /-!
@@ -48,7 +49,7 @@ For every `ε > 0`, for all large `R` and then all small `r > 0`, the middles
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Compactness/Neck/Attachment.lean`). Their inner
 ends meet the level rescaled by `k` near infinity (`IsBubbleLevel.eventually_tendsto_comp_smul`
 and `IsBubbleLevel.tendsto_comp_smul_cocompact`, with the ratio of the scales from
-`IsBubbleLevel.tendsto_const_mul_mul_scale_div`), so they are mapped close to `q''`
+`Filter.Tendsto.const_mul_mul_div_nhdsGT_zero`), so they are mapped close to `q''`
 (`SymplecticGeometry.forall_eventually_dist_lt_annulus_of_forall_eventually_dist_lt_rescale`), and
 the points `yₙ` eventually lie in them
 (`SymplecticGeometry.tendsto_of_forall_eventually_dist_lt_annulus`, which adapts the argument of
@@ -142,7 +143,7 @@ theorem IsNondegenerate.exists_pos_forall_tendsto_of_isBubbleLevel_parametric
   refine ⟨δ, hδ, fun J₀ p u Ω c' κ z ε'' s'' Z'' v'' q'' m'' a'' ρ k y hch hκ0 hρ hk hp hΩ hΩD
     hu hfl hAΩ hE hin hout hy hy' ↦ ?_⟩
   -- The ratio of the bubble scale `k κₙ ε''ₙ` to the outer scale `κₙ` tends to `0⁺`.
-  have hk' := hch.tendsto_const_mul_mul_scale_div hκ0 hk
+  have hk' := hch.tendsto_scale.const_mul_mul_div_nhdsGT_zero hκ0 hk
   -- The middles of the neck are eventually mapped close to `q''`: near infinity, the level,
   -- rescaled by `k`, converges to `w ↦ v''(k w)`.
   have hmid :=
