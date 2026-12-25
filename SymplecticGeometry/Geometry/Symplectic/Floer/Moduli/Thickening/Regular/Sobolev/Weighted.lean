@@ -14,6 +14,7 @@ public import TauCeti.Analysis.Sobolev.Cylinder.W1p
 public import TauCeti.Analysis.Sobolev.JetOperator
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Morrey
+import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Analysis.Sobolev.Strip.WindowDecay
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder
@@ -111,8 +112,6 @@ domain of the weighted realization of the linearization, with its two pieces on 
   bounded derivative, so that `CylinderFrame.memLp_weightedCoeff` applies to it: the weighted
   coefficient field is essentially bounded, and `weightedOperatorL` acts pointwise
   (`CylinderFrame.coeFn_weightedOperatorL`).
-* `ThickenedTrajectory.IsAdmissibleWeight.exists_le_mul_abs_add`: an admissible weight of rate
-  `δ` is at most `δ |s| + c`.
 * `ThickenedTrajectory.Variation.cylinderVariation_mem_W1p`: for an admissible weight, a variation
   whose cylinder linearization vanishes near the ends has, on each cylinder, its reading in the
   frame times `e^{κ}` in `W1p F p`, for `1 ≤ p < ∞`. Near the ends the operator of
@@ -426,50 +425,6 @@ theorem IsAdmissibleWeight.exists_norm_deriv_le {Φ : ∀ i, x.CylinderFrame i F
     (eventually_atBot.2 ⟨-R, fun s hs ↦ (hR s).1 hs⟩)
     (eventually_atTop.2 ⟨R, fun s hs ↦ (hR s).2 hs⟩)
 
-variable {w} in
-/-- **Linear growth of an admissible weight**: an admissible weight of rate `δ` grows at most like
-`δ |s|`, that is, `κ s ≤ δ |s| + c` for some `c` and every `s`. Outside a compact interval `κ` has
-slope `∓δ`, and on that interval it is bounded. -/
-theorem IsAdmissibleWeight.exists_le_mul_abs_add {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ}
-    {δ : ℝ} (h : IsAdmissibleWeight w Φ κ δ) : ∃ c, ∀ s, κ s ≤ δ * |s| + c := by
-  obtain ⟨R₀, hR₀⟩ := h.exists_deriv_eq
-  set R := max R₀ 0
-  have hκ : Differentiable ℝ κ := h.contDiff.differentiable (by simp)
-  -- `κ s - δ s` is antitone on `[R, ∞)` and `κ s + δ s` is monotone on `(-∞, -R]`.
-  have htop : AntitoneOn (fun s ↦ κ s - δ * s) (Ici R) := by
-    refine antitoneOn_of_deriv_nonpos (convex_Ici R) (hκ.sub (by fun_prop)).continuous.continuousOn
-      (hκ.sub (by fun_prop)).differentiableOn fun s hs ↦ ?_
-    rw [interior_Ici] at hs
-    rw [deriv_fun_sub (hκ s) (by fun_prop), deriv_const_mul_field', deriv_id'',
-      (hR₀ s).2 ((le_max_left _ _).trans hs.le)]
-    simp
-  have hbot : MonotoneOn (fun s ↦ κ s + δ * s) (Iic (-R)) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Iic _) (hκ.add (by fun_prop)).continuous.continuousOn
-      (hκ.add (by fun_prop)).differentiableOn fun s hs ↦ ?_
-    rw [interior_Iic] at hs
-    rw [deriv_fun_add (hκ s) (by fun_prop), deriv_const_mul_field', deriv_id'',
-      (hR₀ s).1 (hs.le.trans (neg_le_neg (le_max_left _ _)))]
-    simp
-  obtain ⟨K, hK⟩ := (isCompact_Icc (a := -R) (b := R)).bddAbove_image
-    h.contDiff.continuous.continuousOn
-  have hR : 0 ≤ R := le_max_right _ _
-  refine ⟨max (max (κ R - δ * R) (κ (-R) - δ * R)) K, fun s ↦ ?_⟩
-  have hδ := h.pos.le
-  rcases le_or_gt R s with hs | hs
-  · have := htop (mem_Ici.2 le_rfl) hs hs
-    rw [abs_of_nonneg (hR.trans hs)]
-    simp only at this
-    linarith [le_max_left (max (κ R - δ * R) (κ (-R) - δ * R)) K,
-      le_max_left (κ R - δ * R) (κ (-R) - δ * R)]
-  rcases le_or_gt s (-R) with hs' | hs'
-  · have := hbot hs' (mem_Iic.2 le_rfl) hs'
-    rw [abs_of_nonpos (hs'.trans (neg_nonpos.2 hR))]
-    simp only at this
-    linarith [le_max_left (max (κ R - δ * R) (κ (-R) - δ * R)) K,
-      le_max_right (κ R - δ * R) (κ (-R) - δ * R)]
-  · have := hK (mem_image_of_mem κ ⟨hs'.le, hs.le⟩)
-    linarith [le_max_right (max (κ R - δ * R) (κ (-R) - δ * R)) K, mul_nonneg hδ (abs_nonneg s)]
-
 open MeasureTheory NodalGluing
 open scoped ContDiff ENNReal Manifold TauCeti.ComplexManifold VectorBundle.ComplexToReal
 
@@ -664,7 +619,9 @@ theorem Variation.cylinderVariation_mem_W1p {Φ : ∀ i, x.CylinderFrame i F} {�
     (fun z hz ↦ hM z (le_neg.1 hz |>.trans (neg_le_abs _)))
     (fun z hz ↦ by rw [hop z (le_neg.1 hz |>.trans (neg_le_abs _))]; simp) hp
   -- The weight grows at most at rate `δ` and has bounded derivative.
-  obtain ⟨c, hc⟩ := h.exists_le_mul_abs_add
+  obtain ⟨R₀, hR₀⟩ := h.exists_deriv_eq
+  obtain ⟨c, hc⟩ := exists_le_mul_abs_add_of_deriv_le (h.contDiff.differentiable (by simp))
+    h.pos.le (fun s hs ↦ ((hR₀ s).1 hs).ge) (fun s hs ↦ ((hR₀ s).2 hs).le)
   obtain ⟨L, hL⟩ := h.exists_norm_deriv_le
   have hd : ContDiff ℝ 2 fun z : ℝ × ℝ ↦ Real.exp (κ z.1) • ζ z :=
     ((Real.contDiff_exp.comp (h.contDiff.comp contDiff_fst)).smul hζ).of_le (by norm_cast)
