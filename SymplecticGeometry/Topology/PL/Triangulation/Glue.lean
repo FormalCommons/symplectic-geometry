@@ -389,47 +389,48 @@ abbrev restrictRight : OrderedTriangulation B :=
     D.eq_image_e_realizationPolyhedron_right
 
 /-- The vertices of `s` as the vertices of the piece of `s.K`, in their order. -/
-def leftVertexIso : D.s.ι ≃o D.leftSubcomplex.vertices where
-  toEquiv := D.s.K.equivVerticesMap inl_injective
-  map_rel_iff' {a b} := by
-    rw [← Subtype.coe_le_coe, coe_equivVerticesMap_apply, coe_equivVerticesMap_apply]
-    exact D.strictMono_inl.le_iff_le
+def leftVertexIso : D.s.ι ≃o D.leftSubcomplex.vertices :=
+  D.s.K.orderIsoVerticesMap D.strictMono_inl
 
 /-- The vertices of `t` as the vertices of the piece of `t.K`, in their order. -/
-def rightVertexIso : D.t.ι ≃o D.rightSubcomplex.vertices where
-  toEquiv := D.t.K.equivVerticesMap (inr_injective D.φ.toEquiv)
-  map_rel_iff' {a b} := by
-    rw [← Subtype.coe_le_coe, coe_equivVerticesMap_apply, coe_equivVerticesMap_apply]
-    exact D.strictMono_inr.le_iff_le
+def rightVertexIso : D.t.ι ≃o D.rightSubcomplex.vertices :=
+  D.t.K.orderIsoVerticesMap D.strictMono_inr
+
+theorem leftVertexIso_def : D.leftVertexIso = D.s.K.orderIsoVerticesMap D.strictMono_inl :=
+  (rfl)
+
+theorem rightVertexIso_def : D.rightVertexIso = D.t.K.orderIsoVerticesMap D.strictMono_inr :=
+  (rfl)
 
 @[simp]
-theorem coe_leftVertexIso_apply (v : D.s.ι) : (D.leftVertexIso v : D.triangulation.ι) = inl v :=
-  D.s.K.coe_equivVerticesMap_apply inl_injective v
+theorem coe_leftVertexIso_apply (v : D.s.ι) :
+    (D.leftVertexIso v : D.triangulation.ι) = inl v := by
+  rw [leftVertexIso_def, coe_orderIsoVerticesMap_apply]
 
 @[simp]
 theorem coe_rightVertexIso_apply (v : D.t.ι) :
-    (D.rightVertexIso v : D.triangulation.ι) = inr D.φ.toEquiv v :=
-  D.t.K.coe_equivVerticesMap_apply (inr_injective D.φ.toEquiv) v
+    (D.rightVertexIso v : D.triangulation.ι) = inr D.φ.toEquiv v := by
+  rw [rightVertexIso_def, coe_orderIsoVerticesMap_apply]
 
 /-- The piecewise-linear homeomorphism from `s` to the restriction of the glued triangulation to
 the piece of `s.K` given by relabelling the vertices along `leftVertexIso`. It is the identity
 of `A` (`coe_restrictLeftPLHomeomorph`). -/
 def restrictLeftPLHomeomorph : PLHomeomorph D.s D.restrictLeft :=
   PLHomeomorph.ofVertexEquiv D.leftVertexIso.toEquiv <| by
-    rw [Equiv.coe_toEmbedding]
-    convert D.s.K.map_equivVerticesMap (V := GlueVertex D.s.ι D.Q) inl_injective
-    -- The vertex equivalence is `equivVerticesMap` by definition.
-    rfl
+    rw [Equiv.coe_toEmbedding, leftVertexIso_def]
+    -- `convert` matches the `DecidableEq` instances on the vertices: the order's here, the
+    -- subtype's in `map_orderIsoVerticesMap`.
+    convert D.s.K.map_orderIsoVerticesMap D.strictMono_inl
 
 /-- The piecewise-linear homeomorphism from `t` to the restriction of the glued triangulation to
 the piece of `t.K` given by relabelling the vertices along `rightVertexIso`. It is the identity
 of `B` (`coe_restrictRightPLHomeomorph`). -/
 def restrictRightPLHomeomorph : PLHomeomorph D.t D.restrictRight :=
   PLHomeomorph.ofVertexEquiv D.rightVertexIso.toEquiv <| by
-    rw [Equiv.coe_toEmbedding]
-    convert D.t.K.map_equivVerticesMap (inr_injective D.φ.toEquiv)
-    -- The vertex equivalence is `equivVerticesMap` by definition.
-    rfl
+    rw [Equiv.coe_toEmbedding, rightVertexIso_def]
+    -- `convert` matches the `DecidableEq` instances on the vertices: the order's here, the
+    -- subtype's in `map_orderIsoVerticesMap`.
+    convert D.t.K.map_orderIsoVerticesMap D.strictMono_inr
 
 /-- **The glued triangulation restricts to `s`.** Relabelling the vertices of `s` along
 `leftVertexIso` gives the restriction of the glued triangulation to the piece of `s.K`: the
@@ -440,7 +441,8 @@ theorem coe_restrictLeftPLHomeomorph : ⇑D.restrictLeftPLHomeomorph = id := by
   refine D.restrictLeft.e.symm.injective (Subtype.ext ?_)
   refine Finsupp.mapDomain_injective Subtype.val_injective ?_
   rw [restrictLeftPLHomeomorph, PLHomeomorph.e_symm_ofVertexEquiv_apply_val, id,
-    D.triangulation.restrict_e_symm_val, ← Finsupp.mapDomain_comp]
+    D.triangulation.restrict_e_symm_val, ← Finsupp.mapDomain_comp, leftVertexIso_def,
+    orderIsoVerticesMap_toEquiv]
   exact (congrArg (Finsupp.mapDomain · _) (D.s.K.val_comp_equivVerticesMap inl_injective)).trans
     (D.triangulation_e_symm_coe_left_val x).symm
 
@@ -453,7 +455,8 @@ theorem coe_restrictRightPLHomeomorph : ⇑D.restrictRightPLHomeomorph = id := b
   refine D.restrictRight.e.symm.injective (Subtype.ext ?_)
   refine Finsupp.mapDomain_injective Subtype.val_injective ?_
   rw [restrictRightPLHomeomorph, PLHomeomorph.e_symm_ofVertexEquiv_apply_val, id,
-    D.triangulation.restrict_e_symm_val, ← Finsupp.mapDomain_comp]
+    D.triangulation.restrict_e_symm_val, ← Finsupp.mapDomain_comp, rightVertexIso_def,
+    orderIsoVerticesMap_toEquiv]
   exact (congrArg (Finsupp.mapDomain · _)
     (D.t.K.val_comp_equivVerticesMap (inr_injective D.φ.toEquiv))).trans
     (D.triangulation_e_symm_coe_right_val y).symm
