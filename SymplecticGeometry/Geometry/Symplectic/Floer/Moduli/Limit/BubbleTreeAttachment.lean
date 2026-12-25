@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformData
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEnergy
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Energy
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Neck.Attachment
 import TauCeti.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
@@ -102,7 +101,7 @@ from `SymplecticGeometry.exists_pos_neck_zero_one_of_root_neck`: for small `ρ` 
 at most `2 ρ` about the centres eventually lie in `U`
 (`Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem`), and the library's
 `SymplecticGeometry.exists_pos_neck_of_annulus`
-(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Energy.lean`) chooses
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Basic.lean`) chooses
 one such `ρ` and reads the bounds at the scale `8 ε'ₙ`.
 `IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel_parametric` applies
 `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_parametric` with the parent at
