@@ -68,7 +68,8 @@ functors, whose hypotheses hold for the same reason.
   `f ≫ g` through the units for `g` and `f`, the isomorphism `g^* ⋙ f^* ≅ (f ≫ g)^*` and
   `TopCat.Sheaf.pushforwardComp`.
 * `TopCat.Sheaf.pullbackPushforwardUnit_comp_app`: the same on sections over an open set `U`
-  of `Z`, and `TopCat.Sheaf.pullbackPushforwardUnit_comp_app_apply`: what it does to a section.
+  of `Z`, and `TopCat.Sheaf.pullbackPushforwardUnit_comp_app_apply`: what it does to a section,
+  for a map `h` equal to `f ≫ g`.
 * `TopCat.Sheaf.pullbackPushforwardAdjunction_id_unit_app_comp_pushforward_map`: the unit of the
   adjunction for `𝟙 Y` through the isomorphism `(𝟙 Y)^* ≅ 𝟭` and `TopCat.Sheaf.pushforwardId`,
   and `TopCat.Sheaf.pullbackPushforwardAdjunction_id_unit_app`: the unit itself, through the
@@ -77,10 +78,9 @@ functors, whose hypotheses hold for the same reason.
   on sections, with the inverse of the isomorphism `g^* ⋙ f^* ≅ (f ≫ g)^*` on the left side, and
   `TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app_apply`: what it
   does to a section.
-* `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app`: the
-  isomorphism `(f ≫ g)^* F ≅ f^* g^* F` on stalks, read through `TopCat.Sheaf.stalkPullbackIso`,
-  and (`..._of_comp_eq`) the same for a map `h` equal to `f ≫ g`, where the stalks at `h x` and
-  `g (f x)` are identified.
+* `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq`:
+  the isomorphism `h^* F ≅ f^* g^* F`, for a map `h` equal to `f ≫ g`, on stalks, read through
+  `TopCat.Sheaf.stalkPullbackIso`, where the stalks at `h x` and `g (f x)` are identified.
 * `TopCat.Sheaf.stalkFunctor_map_pullbackCompIsoOfEq_hom_app_comp_stalkPullbackIso_inv_of_comp_eq`:
   the isomorphism `f^* g^* F ≅ h^* F`, for a map `h` equal to `f ≫ g`, on stalks, read through
   the inverses of `TopCat.Sheaf.stalkPullbackIso`.
@@ -234,18 +234,20 @@ theorem pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app_apply 
   exact (ConcreteCategory.comp_apply _ _ t).symm.trans
     ((e.trans (ConcreteCategory.comp_apply _ _ t)).trans (ConcreteCategory.id_apply _).symm)
 
-/-- The image of a section `t` of `F` over an open set `U` of `Z` under the unit for `f ≫ g`,
-restricted along `(f ≫ g)⁻¹ U = f⁻¹ (g⁻¹ U)`, is the image under the isomorphism
-`f^* g^* F ≅ (f ≫ g)^* F` of `TopCat.Sheaf.pullbackCompIsoOfEq` of the image of `t` under the unit
-for `g` and then under the unit for `f`. -/
-theorem pullbackPushforwardUnit_comp_app_apply (f : X ⟶ Y) (g : Y ⟶ Z) (F : Z.Sheaf A) (U : Opens Z)
-    (t : ToType (F.obj.obj (op U))) :
-    ((pullback A (f ≫ g)).obj F).obj.map (eqToHom (congrArg op (Opens.map_comp_obj f g U)))
-        ((pullbackPushforwardUnit (f ≫ g) F).app (op U) t) =
-      ((pullbackCompIsoOfEq A (f := f) (g := g) rfl).hom.app F).hom.app
+/-- The image of a section `t` of `F` over an open set `U` of `Z` under the unit for a map `h`
+equal to `f ≫ g`, restricted along `h⁻¹ U = f⁻¹ (g⁻¹ U)`, is the image under the isomorphism
+`f^* g^* F ≅ h^* F` of `TopCat.Sheaf.pullbackCompIsoOfEq` of the image of `t` under the unit for
+`g` and then under the unit for `f`. -/
+theorem pullbackPushforwardUnit_comp_app_apply (f : X ⟶ Y) (g : Y ⟶ Z) {h : X ⟶ Z}
+    (hfg : f ≫ g = h) (F : Z.Sheaf A) (U : Opens Z) (t : ToType (F.obj.obj (op U))) :
+    ((pullback A h).obj F).obj.map
+          (eqToHom (congrArg (fun φ : X ⟶ Z ↦ op ((Opens.map φ).obj U)) hfg.symm))
+        ((pullbackPushforwardUnit h F).app (op U) t) =
+      ((pullbackCompIsoOfEq A hfg).hom.app F).hom.app
           (op ((Opens.map f).obj ((Opens.map g).obj U)))
         ((pullbackPushforwardUnit f ((pullback A g).obj F)).app (op ((Opens.map g).obj U))
           ((pullbackPushforwardUnit g F).app (op U) t)) := by
+  subst hfg
   have h := ConcreteCategory.congr_hom (pullbackPushforwardUnit_comp_app f g F U) t
   rw [ConcreteCategory.comp_apply] at h
   -- the intermediate objects of the composite agree with those of the section only by unfolding
@@ -353,28 +355,6 @@ theorem pullbackCompIsoOfEq_inv_app_comp_id {f : X ⟶ Y} (e : f ≫ 𝟙 Y = f)
     (pullbackCompIsoOfEq A e).inv.app F = (pullback A f).map ((pullbackIdIso A Y).inv.app F) := by
   simp [pullbackCompIsoOfEq_comp_id]
 
-/-- On stalks, the isomorphism `(f ≫ g)^* F ≅ f^* g^* F`, the inverse of
-`TopCat.Sheaf.pullbackCompIsoOfEq` at `F`, is the identity: read through
-`TopCat.Sheaf.stalkPullbackIso`, the stalks of both sheaves at a point `x` of `X` are the stalk of
-`F` at `g (f x)`, and the map between them is the identity. -/
-@[reassoc]
-theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app (f : X ⟶ Y)
-    (g : Y ⟶ Z) (F : Z.Sheaf A) (x : X) :
-    (stalkPullbackIso _ (f ≫ g) F x).hom ≫
-        (Presheaf.stalkFunctor A x).map
-          ((pullbackCompIsoOfEq A (f := f) (g := g) rfl).inv.app F).hom =
-      (stalkPullbackIso _ g F (f x)).hom ≫ (stalkPullbackIso _ f ((pullback A g).obj F) x).hom := by
-  refine Presheaf.stalk_hom_ext _ fun U hU ↦ ?_
-  rw [germ_stalkPullbackIso_hom_assoc, Presheaf.stalkFunctor_map_germ]
-  -- the point `(f ≫ g) x` is `g (f x)` only up to unfolding
-  rw [show F.presheaf.germ U ((f ≫ g) x) hU = F.presheaf.germ U (g (f x)) hU from rfl]
-  rw [germ_stalkPullbackIso_hom_assoc, germ_stalkPullbackIso_hom]
-  -- the unit for `f ≫ g`, followed by the inverse of the isomorphism, is the unit for `g` and
-  -- then for `f`
-  exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
-    (pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app f g F U)).trans
-      (Category.assoc _ _ _))
-
 /-- On stalks, the isomorphism `h^* F ≅ f^* g^* F`, the inverse of
 `TopCat.Sheaf.pullbackCompIsoOfEq` at `F` for a map `h` equal to `f ≫ g`: read through
 `TopCat.Sheaf.stalkPullbackIso`, the stalk of `h^* F` at a point `x` of `X` is the stalk of `F` at
@@ -391,7 +371,16 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_o
           (stalkPullbackIso _ f ((pullback A g).obj F) x).hom := by
   subst hfg
   rw [eqToHom_refl, Category.id_comp]
-  exact stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app f g F x
+  refine Presheaf.stalk_hom_ext _ fun U hU ↦ ?_
+  rw [germ_stalkPullbackIso_hom_assoc, Presheaf.stalkFunctor_map_germ]
+  -- the point `(f ≫ g) x` is `g (f x)` only up to unfolding
+  rw [show F.presheaf.germ U ((f ≫ g) x) hU = F.presheaf.germ U (g (f x)) hU from rfl]
+  rw [germ_stalkPullbackIso_hom_assoc, germ_stalkPullbackIso_hom]
+  -- the unit for `f ≫ g`, followed by the inverse of the isomorphism, is the unit for `g` and
+  -- then for `f`
+  exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
+    (pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app f g F U)).trans
+      (Category.assoc _ _ _))
 
 /-- On stalks, the isomorphism `f^* g^* F ≅ h^* F` of `TopCat.Sheaf.pullbackCompIsoOfEq` at `F`,
 for a map `h` equal to `f ≫ g`: read through the inverses of `TopCat.Sheaf.stalkPullbackIso`,
@@ -466,9 +455,9 @@ theorem stalkPullbackIso_ofHom_comp_hom_comp_stalkFunctor_map_pullbackCompIsoOfE
     Iso.symm_hom, Functor.mapIso_hom]
   -- `TopCat.ofHom (g.comp f)` is `TopCat.ofHom f ≫ TopCat.ofHom g` (`TopCat.ofHom_comp`) only by
   -- definition, and it occurs in the types of the stalks, so the lemma is applied by `trans`
-  refine (stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_assoc
-    (TopCat.ofHom f)
-    (TopCat.ofHom g) F x _).trans ?_
+  refine (stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq_assoc
+    (TopCat.ofHom f) (TopCat.ofHom g) rfl F x _).trans ?_
+  rw [eqToHom_refl, Category.id_comp]
   -- this closes the goal up to `TopCat.ofHom f x = f x` (`TopCat.ofHom_apply`), which holds by
   -- definition
   exact whisker_eq _ (stalkPullbackIso_hom_naturality_assoc (TopCat.ofHom f) α.hom x _).symm
@@ -607,20 +596,11 @@ theorem pullbackCompIsoOfComm_hom_app_hom_app_pullbackPushforwardUnit_app_apply
           (eqToHom (congrArg (fun φ : W ⟶ Z ↦ op ((Opens.map φ).obj U)) w.symm))
         ((pullbackPushforwardUnit f' ((pullback A g').obj F)).app (op ((Opens.map g').obj U))
           ((pullbackPushforwardUnit g' F).app (op U) t)) := by
-  have key : ∀ {h : W ⟶ Z} (e : f ≫ g = h),
-      ((pullbackCompIsoOfEq A e).hom.app F).hom.app
-          (op ((Opens.map f).obj ((Opens.map g).obj U)))
-          ((pullbackPushforwardUnit f ((pullback A g).obj F)).app (op ((Opens.map g).obj U))
-            ((pullbackPushforwardUnit g F).app (op U) t)) =
-        ((pullback A h).obj F).obj.map
-          (eqToHom (congrArg (fun φ : W ⟶ Z ↦ op ((Opens.map φ).obj U)) e.symm))
-          ((pullbackPushforwardUnit h F).app (op U) t) := by
-    rintro _ rfl
-    exact (pullbackPushforwardUnit_comp_app_apply f g F U t).symm
   have e := pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app_apply f' g' rfl F U t
   rw [eqToHom_refl, CategoryTheory.Functor.map_id] at e
   rw [pullbackCompIsoOfComm_hom_app, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
-    ConcreteCategory.comp_apply, key w, ← e.trans (ConcreteCategory.id_apply _)]
+    ConcreteCategory.comp_apply, ← pullbackPushforwardUnit_comp_app_apply f g w,
+    ← e.trans (ConcreteCategory.id_apply _)]
   -- the naturality of the inverse in the open set, stated with explicit objects, since the open
   -- sets `(f ≫ g)⁻¹ U` and `f⁻¹ (g⁻¹ U)` agree only by unfolding
   have hn := ConcreteCategory.congr_hom
