@@ -11,9 +11,11 @@ public import Mathlib.CategoryTheory.Limits.Shapes.Multiequalizer
 public import Mathlib.CategoryTheory.Sites.Limits
 public import Mathlib.Algebra.Category.ModuleCat.Limits
 public import TauCeti.Topology.Sheaves.Over
+public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Boundary
 import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
 import TauCeti.CategoryTheory.ConcreteCategory.Basic
 import SymplecticGeometry.Topology.Sheaves.Restrict.Pushforward
+import SymplecticGeometry.Topology.ImplicitAtlas.ChartOrientationLocallyConstant
 
 /-!
 # The virtual orientation sheaf
@@ -79,6 +81,12 @@ sheaves into the virtual orientation sheaf of `X`, the sheaf of families of sect
   `ι_J_* 𝓛_J` is a pushforward from `V_J`. These components are compatible because the
   comparisons satisfy the cocycle identity
   (`isCompatibleOrientationFamilyOn_chartOrientationSheafTransitionLift`).
+* `IsLocallyOrientable.virtualOrientationSheaf_isLocallyConstant`:
+  for a locally orientable atlas, `𝔬_X` is locally constant with value `k`. Over `V_I` it is
+  `𝓛_I`, by `virtualOrientationSheafFootprintIso` and `IsOpen.sheafRestrictPushforwardIso`, which
+  is locally constant by `IsLocallyOrientable.chartOrientationSheaf_isLocallyConstant`; the
+  footprints cover `X`, and local constancy is local
+  (`CategoryTheory.Sheaf.isLocallyConstantIn_of_sheafRestrict`).
 
 The cocycle identity is proved on germs, on the regular zero set `Z_K`. Two sections of `𝓛_K`
 agree when the `Γ_K`-invariant sections of `𝓕_K = o_(X_K^reg) ⊗ o_(E_K)^∨` that they are have
@@ -90,9 +98,9 @@ both sides into the germ of the section on the `I` side, once the comparison for
 stalks is written as the two others
 (`stalkFunctor_map_regZeroSetSliceOrientationIso_trans_hom`).
 
-Neither local orientability nor the invertibility of the orders of the groups `Γ_α` is used, not
-even for the isomorphisms over the footprints; they are needed only for the identifications of
-`𝔬_X` with sheaves on the charts.
+The invertibility of the orders of the groups `Γ_α` is not used. Local orientability is used only
+for the local constancy of `𝔬_X`, not for its construction or the isomorphisms over the
+footprints.
 
 ## References
 
@@ -935,6 +943,27 @@ theorem virtualOrientationSheafFootprintIso_trans_chartOrientationSheafRestrictI
       𝒜.virtualOrientationSheafFootprintIso k J U hUJ := by
   rw [← 𝒜.chartOrientationSheafTransitionIso_of_subset k h U hUI hUJ,
     virtualOrientationSheafFootprintIso_trans_chartOrientationSheafTransitionIso]
+
+/-- **The virtual orientation sheaf is locally constant.** For a locally orientable implicit
+atlas with boundary `𝒜` and a commutative ring `k`, the virtual orientation sheaf `𝔬_X` is
+locally constant with value `k`: every point of `X` has an open neighbourhood on which `𝔬_X` is
+isomorphic to the constant sheaf `k`. Over each footprint `V_I`, `𝔬_X` is the chart orientation
+sheaf `𝓛_I` (`virtualOrientationSheafFootprintIso`), which is locally constant
+(`IsLocallyOrientable.chartOrientationSheaf_isLocallyConstant`), and the footprints cover `X`.
+
+Milestone: *Virtual orientation sheaf* (`2JTFD`, `TRYF2@1`), local constancy. Unlike the plan,
+the theorem does not ask the orders of the groups `Γ_α` to be invertible in `k`. -/
+theorem IsLocallyOrientable.virtualOrientationSheaf_isLocallyConstant
+    (h : 𝒜.IsLocallyOrientable) :
+    (𝒜.virtualOrientationSheaf k).IsLocallyConstantIn
+      (Opens.grothendieckTopology (TopCat.of X))
+      (ObjectProperty.singleton (ModuleCat.of k k)).isoClosure := by
+  refine Sheaf.isLocallyConstantIn_of_sheafRestrict _ _ fun x ↦ ?_
+  obtain ⟨I, hI⟩ := Set.mem_iUnion.1 (𝒜.iUnion_footprint.symm ▸ Set.mem_univ x)
+  exact ⟨⟨_, 𝒜.isOpen_footprint I⟩, hI,
+    (h.chartOrientationSheaf_isLocallyConstant k I).of_iso
+      (((𝒜.isOpen_footprint I).sheafRestrictPushforwardIso _).symm ≪≫
+        (𝒜.virtualOrientationSheafFootprintIso k I _ subset_rfl).symm)⟩
 
 end TauCeti.ImplicitAtlasWithBoundary
 
