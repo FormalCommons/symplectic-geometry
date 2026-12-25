@@ -85,9 +85,7 @@ theorem pushforwardIso_hom_app (hj : ∀ g y, j (σ g y) = ρ g (j y)) (g : G) (
     NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforwardEq_hom_app, Functor.mapIso_hom,
     Presheaf.pushforward_map_app', Sheaf.pushforwardObjObjIso_hom_def,
     Sheaf.pushforwardObjObjIso_inv_def]
-  -- the components of `Pushforward.comp` are identities only after unfolding the pushforwards
-  exact ((Category.id_comp _).trans (whisker_eq _ (Category.id_comp _))).trans
-    ((Category.id_comp _).trans (whisker_eq _ (Category.comp_id _))).symm
+  simp
 
 /-- On sections over `V`, read through `TopCat.Sheaf.pushforwardObjObjIso` as sections of `F`,
 the inverse of `pushforwardIso` of `g` applies the inverse of the isomorphism of `g` of `e` over
@@ -179,9 +177,10 @@ variable {G : Type*} [Monoid G] {Y₁ Y : TopCat.{u}} {σ : G →* (Y₁ ≃ₜ 
 structure is the action of `g` on `(j ≫ p)_* F` for `e`, read through the identification
 `TopCat.Sheaf.pushforwardComp` of `(j ≫ p)_* F` with `p_* j_* F`. -/
 theorem pushforwardAction_pushforward (hj : ∀ g y, j (σ g y) = ρ g (j y))
-    (hp : ∀ g y, p (ρ g y) = p y) (hjp : ∀ g y, (j ≫ p) (σ g y) = (j ≫ p) y) (g : G) :
+    (hp : ∀ g y, p (ρ g y) = p y) (g : G) :
     (e.pushforward j hj).pushforwardAction p hp g =
-      ((Sheaf.pushforwardComp _ j p).inv.app F).hom ≫ e.pushforwardAction (j ≫ p) hjp g ≫
+      ((Sheaf.pushforwardComp _ j p).inv.app F).hom ≫
+        e.pushforwardAction (j ≫ p) (fun g y ↦ by simp [hj, hp]) g ≫
         ((Sheaf.pushforwardComp _ j p).hom.app F).hom := by
   refine NatTrans.ext (funext fun ⟨U⟩ ↦ ?_)
   rw [NatTrans.comp_app, NatTrans.comp_app, pushforwardAction_app, pushforwardAction_app,
