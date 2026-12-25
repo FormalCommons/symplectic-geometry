@@ -35,8 +35,8 @@ exponential decay argument for solutions of linear Floer equations at a nondegen
 the library takes from [RobbinSalamon2001] and [Salamon1999]. Here the norm is bounded through
 the finite partial sums of the squares of the coefficients, by the Cauchy–Schwarz and Bessel
 inequalities (`Orthonormal.abs_sum_mul_mul_inner_le`) and Parseval's identity
-(`HilbertBasis.norm_le_of_sum_sq_inner_le`), rather than through an integral with values in `ℓ²`,
-so no separability of the Hilbert space is needed.
+(`HilbertBasis.norm_le_of_sum_norm_inner_sq_le`), rather than through an integral with values in
+`ℓ²`, so no separability of the Hilbert space is needed.
 
 ## Main results
 
@@ -273,7 +273,8 @@ theorem norm_le_of_hasDerivWithinAt_inner (b : HilbertBasis ι ℝ H) {lam : ι 
       (setIntegral_nonneg measurableSet_Ioi fun σ _ ↦ by positivity)
   -- Every finite partial sum `S` of the squares of the coefficients satisfies `S ≤ √S * R`, so
   -- `S ≤ R ^ 2`, and Parseval concludes.
-  refine b.norm_le_of_sum_sq_inner_le hR0 fun T ↦ ?_
+  refine b.norm_le_of_sum_norm_inner_sq_le hR0 fun T ↦ ?_
+  simp only [Real.norm_eq_abs, sq_abs]
   have hle := b.sum_sq_inner_le hc hs hgm hMg hy hyM hwCont hw hw'Cont hw' hmode T
   set N := √(∑ i ∈ T, ⟪b i, u s⟫ ^ 2)
   have hN : 0 ≤ N := Real.sqrt_nonneg _
