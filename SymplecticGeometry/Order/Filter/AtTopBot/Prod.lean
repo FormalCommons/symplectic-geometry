@@ -6,11 +6,14 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Order.Filter.AtTopBot.Defs
+public import Mathlib.Algebra.Order.Group.Unbundled.Abs
+public import Mathlib.Algebra.Order.Monoid.Defs
+import Mathlib.Order.Filter.AtTopBot.Group
 public import Mathlib.Order.Filter.Prod
 import TauCeti.Topology.Order.ProjIcc
 
 /-!
-# Limits of a map on a product clamped in its first coordinate
+# The ends of a product in its first coordinate
 
 Let `f : ι × α → β`, with `ι` linearly ordered, tend to `l'` as the first coordinate tends to
 `-∞` and the second along a filter `l`. Stopping the first coordinate at a value `b`, that is
@@ -21,6 +24,11 @@ limit (`Filter.Tendsto.comp_min_fst_atBot`). The same holds at `+∞` for the ma
 These are the versions on a product of Tau Ceti's one-variable `Filter.Tendsto.comp_min_atBot`
 and `Filter.Tendsto.comp_max_atTop` (`TauCeti/Topology/Order/ProjIcc.lean`), from which they are
 proved.
+
+On `G × β`, with `G` a linearly ordered additive group, the filter of `|z.1| → ∞` is the sum of
+the two ends `atBot ×ˢ ⊤` and `atTop ×ˢ ⊤` (`Filter.comap_abs_fst_atTop`), so a limit as
+`|z.1| → ∞` can be proved at each end separately. This is the version on a product of Mathlib's
+`Filter.comap_abs_atTop`, from which it is proved.
 -/
 
 public section
@@ -44,5 +52,16 @@ theorem comp_max_fst_atTop (h : Tendsto f (atTop ×ˢ l) l') (b : ι) :
   h.comp ((tendsto_id.comp_max_atTop b).prodMap tendsto_id)
 
 end Filter.Tendsto
+
+namespace Filter
+
+/-- On `G × β`, the filter of `|z.1| → ∞` is the sum of the two ends, `z.1 → -∞` and
+`z.1 → +∞`, with no condition on `z.2`. -/
+theorem comap_abs_fst_atTop {G β : Type*} [AddCommGroup G] [LinearOrder G]
+    [IsOrderedAddMonoid G] :
+    comap (fun z : G × β ↦ |z.1|) atTop = atBot ×ˢ ⊤ ⊔ atTop ×ˢ ⊤ := by
+  rw [prod_top, prod_top, ← comap_sup, ← comap_abs_atTop, comap_comap, Function.comp_def]
+
+end Filter
 
 end
