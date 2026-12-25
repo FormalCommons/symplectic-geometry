@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import TauCeti.Topology.Compactification.OnePoint.Stabilizer
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.FixingSubgroup
+import all SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.FixingSubgroup
 
 /-!
 # Dilations of the projective line and biholomorphisms of the Riemann sphere fixing `0` and `∞`
@@ -25,7 +26,11 @@ fixes `0` and `∞` is a dilation `z ↦ a * z` by a unit `a : ℂˣ`. This is t
 `OnePoint.pglFixingZeroInftyEquiv`.
 
 The same dilation, as the matrix `Diffeomorph.dilation c = diag(c, 1)` acting on `OnePoint 𝕜`,
-fixes `0`, and in the chart `invChart` at `∞` it reads as the scaling by `c⁻¹`.
+fixes `0`, and in the chart `invChart` at `∞` it reads as the scaling by `c⁻¹`; the diffeomorphism
+`dilationFixingZeroInfty` of a unit `c` acts as this matrix. The file imports
+`SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.FixingSubgroup` with `import all` as
+well, since that copy of Tau Ceti's file does not expose the body of `Diffeomorph.dilation`, which
+`Diffeomorph.coe_dilation` states.
 
 ## Main definitions
 
@@ -42,8 +47,11 @@ fixes `0`, and in the chart `invChart` at `∞` it reads as the scaling by `c⁻
   give distinct dilations.
 * `OnePoint.dilationFixingZeroInfty_surjective`: over `ℂ`, every biholomorphism fixing `0` and `∞`
   is a dilation.
+* `Diffeomorph.coe_dilation`: the matrix of `Diffeomorph.dilation c` is `diag(c, 1)`.
 * `Diffeomorph.dilation_smul_zero`, `Diffeomorph.dilation_smul_invChart_symm`: the matrix
   `diag(c, 1)` fixes `0`, and reads as `w ↦ c⁻¹ * w` in the chart at `∞`.
+* `OnePoint.dilationFixingZeroInfty_mk0_apply`: the dilation by `c` acts as the matrix
+  `diag(c, 1)`.
 
 ## References
 
@@ -71,7 +79,15 @@ theorem exists_apply_coe_eq_mul (f : OnePoint ℂ ≃ₘ^n⟮𝓘(ℂ), 𝓘(ℂ
 
 section DilationMatrix
 
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [DecidableEq 𝕜]
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+
+/-- The matrix of the dilation `Diffeomorph.dilation c` is `diag(c, 1)`. -/
+@[simp]
+theorem coe_dilation (c : ({0}ᶜ : Set 𝕜)) :
+    (dilation c : Matrix (Fin 2) (Fin 2) 𝕜) = !![(c : 𝕜), 0; 0, 1] :=
+  (rfl)
+
+variable [DecidableEq 𝕜]
 
 attribute [simp] dilation_smul_coe dilation_smul_infty
 
@@ -135,6 +151,17 @@ theorem dilationFixingZeroInfty_symm_apply_coe (a : 𝕜ˣ) (z : 𝕜) :
     (dilationFixingZeroInfty 𝕜 n a : OnePoint 𝕜 ≃ₘ^n⟮𝓘(𝕜), 𝓘(𝕜)⟯ OnePoint 𝕜).symm z =
       ((a⁻¹ * z : 𝕜) : OnePoint 𝕜) := by
   rw [← Diffeomorph.inv_apply, ← Subgroup.coe_inv, ← map_inv, dilationFixingZeroInfty_apply_coe]
+
+/-- **The dilation by `c` is the matrix `diag(c, 1)`**: the diffeomorphism
+`dilationFixingZeroInfty` of the unit `Units.mk0 c hc` acts on the projective line as the matrix
+`Diffeomorph.dilation ⟨c, hc⟩`. -/
+theorem dilationFixingZeroInfty_mk0_apply {c : 𝕜} (hc : c ≠ 0) (x : OnePoint 𝕜) :
+    (dilationFixingZeroInfty 𝕜 n (Units.mk0 c hc) :
+        OnePoint 𝕜 ≃ₘ^n⟮𝓘(𝕜), 𝓘(𝕜)⟯ OnePoint 𝕜) x = Diffeomorph.dilation ⟨c, hc⟩ • x := by
+  induction x using OnePoint.rec with
+  | infty => simp
+  | coe z =>
+    rw [dilationFixingZeroInfty_apply_coe, Diffeomorph.dilation_smul_coe, Units.val_mk0]
 
 /-- Distinct units give distinct dilations, since the dilation by `a` sends `1` to `a`. -/
 theorem dilationFixingZeroInfty_injective :
