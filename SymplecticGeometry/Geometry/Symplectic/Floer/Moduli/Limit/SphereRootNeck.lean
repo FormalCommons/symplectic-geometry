@@ -47,10 +47,11 @@ pseudoholomorphic for the structures `σ.J b_k`, read in a chart `c` that is the
   `exists_pos_forall_le_exists_strictMono_isBubbleTreeNeck_onePoint`, in both charts, along one
   subsequence, together with the three bounds at every level of the rescalings at centres `0` and
   scales `1` at each bubbling point, such as the root level of the tree there;
-* `exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_onePoint`: there is
-  `δ₀ > 0` such that, along any subsequence and for any such level whose unit disc keeps the mass
-  `m z` up to a gap `η < δ ≤ δ₀`, the necks between the limit and the level carry vanishing
-  energy: the hypothesis `hneck₀` of
+* `exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_onePoint`: for each radius
+  `R` there is `δ₀ > 0`, depending only on `σ`, `e` and `R`, such that for any such spheres,
+  along any subsequence and for any such level at a point `z` of the disc of radius `R` whose
+  unit disc keeps the mass `m z` up to a gap `η < δ ≤ δ₀`, the necks between the limit and the
+  level carry vanishing energy: the hypothesis `hneck₀` of
   `TauCeti.SmoothTwoForm.IsBubbleTree.exists_eq_sum_integral_of_tendsto` at the centres `0` and
   the scales `1`;
 * `exists_pos_forall_tendsto_of_isBubbleLevel_onePoint`: for each radius `R` there is `δ₀ > 0`,
@@ -88,19 +89,16 @@ The vanishing of the neck energy is the library's
 `IsNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_zero_one`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Energy.lean`), fed with
 the three bounds above. Its data are `σ.J (φ p)`, `0`, `0` at parameters `p_k` with `φ p_k = b_k`
-in a compact set `C`, uniform over `C × D` for a closed ball `D` about `0` whose interior, the
-domain of the solutions, holds `Z`
-(`Floer.JHSimplex.exists_isCompact_forall_eq_isUniformFloerData_closedBall`).
+in a compact set `C`, uniform over a window `C × closedBall 0 R` fixed before the spheres, on
+the preimage of the complex disc of radius `R`
+(`Floer.JHSimplex.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall`),
+so that its threshold does not depend on the spheres.
 
 The limit of the values at points of the neck follows the proof of
 `exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_onePoint` above, with the
 library's `IsNondegenerate.exists_pos_forall_tendsto_of_isBubbleLevel_zero_one`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/NeckPoint.lean`) in place of the
-energy bound, fed with the same three bounds. Its data are uniform over a window
-`C × closedBall 0 R` fixed before the spheres, on the preimage of the complex disc of radius
-`R`
-(`Floer.JHSimplex.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall`),
-so that its threshold does not depend on the spheres.
+energy bound, fed with the same three bounds and the same data.
 
 ## References
 
@@ -317,58 +315,65 @@ theorem exists_pos_forall_le_exists_strictMono_isBubbleTreeNeck_and_annulus_oneP
         ⟨_, invChart_symm_eq_smul⟩ hV' hvint' hm' hχ hz hzV hl
     exact ⟨houter, fun hmη ↦ hannulus hmη hηδ, hinner⟩
 
-/-- **No energy is lost in the neck between a limit sphere and a root level.** Let `σ`, `e`, the
-spheres `w_k`, the chart `c`, the open set `V`, the finite set `Z`, the map `v` and the masses `m`
-be as in `eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint`, with `e` moreover `C¹`,
-and write `u_k y = w_k (c y)`. There is `δ₀ > 0` with the following property. Let `χ` be a
-subsequence, `z ∈ Z ∩ V`, and let a level of the rescalings `y ↦ u_{χ k}(0 + 1 • y)` at `z` have
-scales `ε'ₖ`, centres `s'ₖ` and unit-disc energy `a`, for the zero Hamiltonians and a structure
-`J₀`. If `m z ≤ a + η` for some `η < δ` with `δ ≤ δ₀`, then for every `η' > 0`, for large `R` and
-then small `r > 0`, the necks `R ε'ₖ ≤ |y - s'ₖ| ≤ r` of `ℂ`, read through
-`Complex.equivRealProdCLM`, eventually carry energy less than `η'`.
+/-- **No energy is lost in the neck between a limit sphere and a root level.** Let `σ` be a
+family of Floer data over the `n`-simplex on a compact boundaryless manifold, `e : M → F` an
+injective `C¹` map and `R` a radius. There is `δ₀ > 0` with the following property. Let the spheres
+`w_k`, the chart `c`, the open set `V`, the finite set `Z`, the map `v` and the masses `m` be as in
+`eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint`, and write `u_k y = w_k (c y)`. Let
+`χ` be a subsequence, `z ∈ Z ∩ V` a point whose complex coordinate has norm less than `R`, and let
+a level of the rescalings `y ↦ u_{χ k}(0 + 1 • y)` at `z` have scales `ε'ₖ`, centres `s'ₖ` and
+unit-disc energy `a`, for the zero Hamiltonians and a structure `J₀`. If `m z ≤ a + η` for some
+`η < δ` with `δ ≤ δ₀`, then for every `η' > 0`, for large `R'` and then small `r > 0`, the necks
+`R' ε'ₖ ≤ |y - s'ₖ| ≤ r` of `ℂ`, read through `Complex.equivRealProdCLM`, eventually carry energy
+less than `η'`.
 
 This is the hypothesis `hneck₀` of
 `TauCeti.SmoothTwoForm.IsBubbleTree.exists_eq_sum_integral_of_tendsto` at the centres `0` and the
-scales `1`, with `0 + 1 • s'ₖ`, `1 * ε'ₖ` and `r * 1` simplified. The threshold `δ₀` does not depend
-on `J₀`, the subsequence or the level. -/
+scales `1`, with `0 + 1 • s'ₖ`, `1 * ε'ₖ` and `r * 1` simplified. The threshold `δ₀` depends only
+on `σ`, `e` and `R`: not on the spheres, the parameters `b_k`, `Z`, `J₀`, the subsequence or the
+level. -/
 theorem exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_onePoint
-    (σ : JHSimplex ω n) (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
-    {b : ℕ → orderPolytope (Fin n)} {w : ℕ → OnePoint ℂ → M}
-    (hw : ∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k))
-    (hhol : ∀ k, IsPseudoholomorphic
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k))
-    {c : ℂ → OnePoint ℂ} (hc : ∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ))
-    {V : Set (ℝ × ℝ)} (hV : IsOpen V) {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {m : ℝ × ℝ → ℝ}
-    (hvint : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) (V \ ↑Z))
-    (hm : ∀ z ∈ Z, z ∈ V → ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
-        ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
-          (fun y ↦ w k (c (equivRealProdCLM.symm y))) y) atTop
-      (𝓝 (m z + ∫ y in ball z ε \ {z}, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y))) :
-    ∃ δ₀ > 0, ∀ ⦃χ : ℕ → ℕ⦄, StrictMono χ → ∀ ⦃z : ℝ × ℝ⦄, z ∈ Z → z ∈ V →
+    (σ : JHSimplex ω n) (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) (R : ℝ) :
+    ∃ δ₀ > 0, ∀ ⦃b : ℕ → orderPolytope (Fin n)⦄ ⦃w : ℕ → OnePoint ℂ → M⦄,
+      (∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k)) →
+      (∀ k, IsPseudoholomorphic
+        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k)) →
+      ∀ ⦃c : ℂ → OnePoint ℂ⦄, (∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ)) →
+      ∀ ⦃V : Set (ℝ × ℝ)⦄, IsOpen V → ∀ ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃m : ℝ × ℝ → ℝ⦄,
+      IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) (V \ ↑Z) →
+      (∀ z ∈ Z, z ∈ V → ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
+          ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+            (fun y ↦ w k (c (equivRealProdCLM.symm y))) y) atTop
+        (𝓝 (m z + ∫ y in ball z ε \ {z}, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y))) →
+      ∀ ⦃χ : ℕ → ℕ⦄, StrictMono χ → ∀ ⦃z : ℝ × ℝ⦄, z ∈ Z → z ∈ V →
+      z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R →
       ∀ ⦃J₀ : SmoothAlmostComplexStructure I M⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
         ⦃Z' : Finset (ℝ × ℝ)⦄ ⦃v' : ℝ × ℝ → M⦄ ⦃q' : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
       SmoothTwoForm.IsBubbleLevel ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e
         (fun k y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (fun _ ↦ 0) (fun _ ↦ 1) z ε' s' Z' v'
         q' m' a →
       ∀ ⦃η δ : ℝ⦄, m z ≤ a + η → η < δ → δ ≤ δ₀ →
-      ∀ η' > 0, ∀ᶠ R in atTop, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ k in atTop,
-        ∫ y in {y : ℂ | R * ε' k ≤ ‖y - equivRealProdCLM.symm (s' k)‖ ∧
+      ∀ η' > 0, ∀ᶠ R' in atTop, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ k in atTop,
+        ∫ y in {y : ℂ | R' * ε' k ≤ ‖y - equivRealProdCLM.symm (s' k)‖ ∧
             ‖y - equivRealProdCLM.symm (s' k)‖ ≤ r},
           ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
             (fun y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (equivRealProdCLM y) < η' := by
-  -- A parametrization of the simplex, parameters `p k` in a compact set `C` with
-  -- `φ (p k) = b k`, and data uniform over `C × D` for a closed ball `D` whose interior holds `Z`.
-  obtain ⟨C, φ, p, S, c₀, B, _, hC, hpC, hφp, hS, hF⟩ :=
-    σ.exists_isCompact_forall_eq_isUniformFloerData_closedBall he b Z
+  -- Data uniform over a window `C × closedBall 0 R` that does not depend on the spheres, for a
+  -- parametrization `φ` of the simplex by a compact set `C`.
+  obtain ⟨C, φ, c₁, B, _, hC, hφC, hF, hDR⟩ :=
+    σ.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall he R
   obtain ⟨δ₀, hδ₀, hneck⟩ :=
     σ.isNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_zero_one
-      (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
-  refine ⟨δ₀, hδ₀, fun χ hχ z hz hzV J₀ ε' s' Z' v' q' m' a hl η δ hmη hηδ hδ ↦ ?_⟩
+      (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 R) hF
+  refine ⟨δ₀, hδ₀, fun b w hw hhol c hc V hV Z v m hvint hm χ hχ z hz hzV hzR J₀ ε' s' Z' v' q' m'
+    a hl η δ hmη hηδ hδ ↦ ?_⟩
+  obtain ⟨p, -, -, hpC, hφp, -⟩ := hφC b
   obtain ⟨hout, hann, hin⟩ :=
     σ.eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint he.continuous he_inj hw hhol hc
       hV hvint hm hχ hz hzV hl
-  exact hneck (p := p ∘ χ) (U := ball 0 S) hl hδ (.of_forall fun k ↦ hpC (χ k)) isOpen_ball
-    ball_subset_closedBall (hS hz)
+  exact hneck (p := p ∘ χ) (U := equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R) hl hδ
+    (.of_forall fun k ↦ hpC (χ k)) (isOpen_ball.preimage equivRealProdCLM.symm.continuous)
+    hDR hzR
     (.of_forall fun k ↦
       ((contMDiff_of_onePoint_of_exists_forall_eq_smul (hw (χ k)) hc).of_le
         (by simp)).contMDiffOn)
