@@ -79,6 +79,8 @@ morphisms of MF-sets in `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.C
   dimension.
 * `SymplecticGeometry.MFSet.faceOrientationEquiv`: the transport of orientations from a stratum of
   a cell to the greatest stratum of the cell of its face.
+* `SymplecticGeometry.MFSet.intChainComplexD`: the differential of the complex of chains over `ℤ`,
+  between any two degrees.
 * `SymplecticGeometry.MFSet.intChainComplex`: the complex of `ℤ`-modules of chains.
 * `SymplecticGeometry.MFSet.chains`: the complex of chains with coefficients in a commutative
   ring `R`.
@@ -121,6 +123,21 @@ morphisms of MF-sets in `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.C
   the base change of the differential over `ℤ`.
 * `SymplecticGeometry.MFSet.chainsLof_eq_of_idx_eq`: the inclusions over `R` of the summands of
   two equal generators differ by the base change of the transport of orientations.
+
+## Implementation notes
+
+`SymplecticGeometry.MFSet.intChainComplex` is reducible, and its module in degree `n` is
+`ModuleCat.of ℤ (Y.intChains X n)` itself, so that `simp` and `rw` see the elements and the
+morphisms of its modules as chains, and apply lemmas such as `map_add` and `ModuleCat.hom_ofHom` to
+them. Its differential is the separate definition `SymplecticGeometry.MFSet.intChainComplexD`, so
+that unfolding the complex leaves a head symbol that carries the complex's own `simp` lemmas:
+`SymplecticGeometry.MFSet.intChainComplexD_succ`;
+`SymplecticGeometry.MFSet.intChainComplexD_comp_intChainComplexD`, which takes the place of
+`HomologicalComplex.d_comp_d` once `simp` has unfolded the complex; and
+`SymplecticGeometry.MFSet.intChainComplexD_eq_zero`, which takes the place of
+`HomologicalComplex.shape` there, with the same hypothesis. The complex over `R` is an
+extension of scalars, whose modules are `R ⊗[ℤ]` the chains only through
+`SymplecticGeometry.MFSet.chainsXIso`.
 
 ## References
 
@@ -682,15 +699,54 @@ end Differential
 /-! ### The complex of chains -/
 
 variable (Y X) in
-/-- The **complex of chains** of an MF-set `Y` on a space `X` over `ℤ`: the `ℤ`-modules of
-chains `SymplecticGeometry.MFSet.intChains`, with the differential
-`SymplecticGeometry.MFSet.intDifferential` from degree `n + 1` to degree `n`. -/
-@[expose]
-def intChainComplex : ChainComplex (ModuleCat.{max u v} ℤ) ℕ :=
-  ChainComplex.of (fun n => ModuleCat.of ℤ (Y.intChains X n))
+/-- The differential of the complex of chains `SymplecticGeometry.MFSet.intChainComplex` from
+degree `i` to degree `j`: `SymplecticGeometry.MFSet.intDifferential` when `i = j + 1`, and zero
+otherwise. It is a definition of its own, and not a field of that complex, so that `simp` and `rw`
+see it as one term after they unfold the complex. -/
+def intChainComplexD (i j : ℕ) :
+    ModuleCat.of ℤ (Y.intChains X i) ⟶ ModuleCat.of ℤ (Y.intChains X j) :=
+  (ChainComplex.of (fun n => ModuleCat.of ℤ (Y.intChains X n))
     (fun n => ModuleCat.ofHom (Y.intDifferential X n)) fun n => by
       rw [← ModuleCat.ofHom_comp, intDifferential_comp_intDifferential]
-      rfl
+      rfl).d i j
+
+/-- `SymplecticGeometry.MFSet.intChainComplexD` from degree `n + 1` to degree `n` is
+`SymplecticGeometry.MFSet.intDifferential`. -/
+@[simp]
+theorem intChainComplexD_succ (n : ℕ) :
+    Y.intChainComplexD X (n + 1) n = ModuleCat.ofHom (Y.intDifferential X n) :=
+  ChainComplex.of_d (fun n => ModuleCat.of ℤ (Y.intChains X n))
+    (fun n => ModuleCat.ofHom (Y.intDifferential X n)) n
+
+/-- `SymplecticGeometry.MFSet.intChainComplexD` is zero between degrees `i` and `j` that
+`ComplexShape.down ℕ` does not relate, that is, unless `i = j + 1`. -/
+theorem intChainComplexD_eq_zero {i j : ℕ} (h : ¬ (ComplexShape.down ℕ).Rel i j) :
+    Y.intChainComplexD X i j = 0 := by
+  unfold intChainComplexD
+  exact HomologicalComplex.shape _ _ _ h
+
+variable (Y X) in
+/-- The **complex of chains** of an MF-set `Y` on a space `X` over `ℤ`: the `ℤ`-modules of
+chains `SymplecticGeometry.MFSet.intChains`, with the differential
+`SymplecticGeometry.MFSet.intDifferential` from degree `n + 1` to degree `n`.
+
+It is reducible, and gives its modules as `ModuleCat.of ℤ (Y.intChains X n)`, so that `simp` and
+`rw` with lemmas about the chains, such as `map_add` or `ModuleCat.hom_ofHom`, apply to the
+elements and morphisms of its modules. -/
+abbrev intChainComplex : ChainComplex (ModuleCat.{max u v} ℤ) ℕ where
+  X n := ModuleCat.of ℤ (Y.intChains X n)
+  d := Y.intChainComplexD X
+  shape _ _ h := intChainComplexD_eq_zero h
+  d_comp_d' := by
+    rintro _ _ k rfl rfl
+    rw [intChainComplexD_succ, intChainComplexD_succ, ← ModuleCat.ofHom_comp,
+      intDifferential_comp_intDifferential, ModuleCat.ofHom_zero]
+
+/-- Two consecutive differentials `SymplecticGeometry.MFSet.intChainComplexD` compose to zero. -/
+@[reassoc (attr := simp)]
+theorem intChainComplexD_comp_intChainComplexD (i j k : ℕ) :
+    Y.intChainComplexD X i j ≫ Y.intChainComplexD X j k = 0 :=
+  (Y.intChainComplex X).d_comp_d i j k
 
 /-- The module of the complex of chains in degree `n` is the module of chains of degree `n`. -/
 theorem intChainComplex_X (n : ℕ) :
@@ -699,11 +755,9 @@ theorem intChainComplex_X (n : ℕ) :
 
 /-- The differential of the complex of chains from degree `n + 1` to degree `n` is
 `SymplecticGeometry.MFSet.intDifferential`. -/
-@[simp]
 theorem intChainComplex_d (n : ℕ) :
     (Y.intChainComplex X).d (n + 1) n = ModuleCat.ofHom (Y.intDifferential X n) :=
-  ChainComplex.of_d (fun n => ModuleCat.of ℤ (Y.intChains X n))
-    (fun n => ModuleCat.ofHom (Y.intDifferential X n)) n
+  intChainComplexD_succ n
 
 /-- The differential of the complex of chains on the summand of a generator `g`: the sum, over the
 strata `s` of codimension one of its cell, of the inclusions of the summands of the faces of `g`
@@ -713,7 +767,7 @@ theorem intChainComplex_d_intChainsLof {n : ℕ} (g : Y.Generator X (n + 1))
     ((Y.intChainComplex X).d (n + 1) n).hom (Y.intChainsLof g z) =
       ∑ᶠ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
         Y.intChainsLof (g.face s.val s.property) (Y.faceCoeff g.idx s.val s.property z) := by
-  rw [intChainComplex_d]
+  rw [intChainComplex_d, ModuleCat.hom_ofHom]
   exact Y.intDifferential_intChainsLof g z
 /-! ### The complex of chains over a commutative ring -/
 
