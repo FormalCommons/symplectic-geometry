@@ -161,6 +161,7 @@ collar, the prism over `r` moved there, glued along its subcomplex at level `1`;
 the cell, the triangulation given by `R`, with its vertices ordered by `restVertexOrder`, glued
 along the vertex scheme of its restriction `N` to level `1`, carried to the vertices of `R`. The
 vertex `(v, 1)` of the prism is identified with the vertex `G v` of `N`. -/
+@[expose]
 def glueData (hGN : r.complex.map G hG haffG = N)
     (hGc : ∀ x, G (T.triangulation.coord x) =
       X.triangulation.coord (c (x, Convexity.StdSimplex.single 1)))
@@ -223,6 +224,83 @@ def glueData (hGN : r.complex.map G hG haffG = N)
       funext v
       simp only [Function.comp_apply, OrderIso.trans_apply, coe_orderIsoVerticesMap_apply,
         Geometry.SimplicialComplex.Vertex.inclusion_val] }
+
+
+variable (hGN : r.complex.map G hG haffG = N)
+  (hGc : ∀ x, G (T.triangulation.coord x) =
+    X.triangulation.coord (c (x, Convexity.StdSimplex.single 1)))
+  (hRf : R.faces.Finite)
+  (hRQ : R.space = X.triangulation.coord ''
+    (c '' {q | (Convexity.StdSimplex.homeomorphI q.2 : ℝ) < 1})ᶜ)
+  (hRN : R.restrict
+    (X.triangulation.coord '' range fun x => c (x, Convexity.StdSimplex.single 1)) = N)
+
+/-- The triangulation of the image of the collar in `glueData` is the prism over `r` moved
+there. -/
+theorem glueData_s : (c.glueData r hGN hGc hRf hRQ hRN).s = c.prism r :=
+  (rfl)
+
+/-- The triangulation of the rest of the cell in `glueData` is the one given by `R`, with its
+vertices ordered by `restVertexOrder`. -/
+theorem glueData_t :
+    (c.glueData r hGN hGc hRf hRQ hRN).t =
+      letI := restVertexOrder r hGN (le_of_restrict_eq hRN)
+      X.triangulation.ofSpaceEqImage R hRf hRQ :=
+  (rfl)
+
+/-- **The glued triangulation is piecewise linear into `X`.** The identity of `X` is piecewise
+linear from the triangulation glued from `glueData` to `X.triangulation`: the inclusions of the
+image of the collar and of the rest of the cell are piecewise linear from the moved prism and
+from the triangulation given by `R`. -/
+theorem isPLMap_id_glueData_triangulation :
+    (c.glueData r hGN hGc hRf hRQ hRN).triangulation.IsPLMap X.triangulation id :=
+  letI := restVertexOrder r hGN (le_of_restrict_eq hRN)
+  GlueData.isPLMap_id_of_isPLMap_val _ (c.isPLMap_prism_val r)
+    (X.triangulation.isPLMap_val_ofSpaceEqImage hRf hRQ)
+
+/-- **`X.triangulation` is piecewise linear into the glued triangulation.** The identity of `X`
+is piecewise linear from `X.triangulation` to the triangulation glued from `glueData`. -/
+theorem isPLMap_id_glueData_triangulation_symm :
+    X.triangulation.IsPLMap (c.glueData r hGN hGc hRf hRQ hRN).triangulation id :=
+  IsPLMap.symm (f := Homeomorph.refl X) (c.isPLMap_id_glueData_triangulation r hGN hGc hRf hRQ hRN)
+
+omit hGN hGc hRf hRQ hRN in
+/-- **The collar's prism glues to the rest of the cell.** For every collar `c` and PL
+triangulation `T` of the boundary there are data as in `glueData`: a retriangulation `r` of
+`T.triangulation`, a map `G` carrying `r.complex` onto `N` and reading level `1` of the collar,
+and a finite complex `R` on the coordinates of the rest of the cell restricting to `N` on level
+`1`. The identity of `X` is piecewise linear from `X.triangulation` to the glued triangulation.
+-/
+theorem exists_isPLMap_id_glueData_triangulation (T : X.BoundaryPLTriangulation) :
+    ∃ (r : T.triangulation.Retriangulation)
+      (G : (T.triangulation.ι → ℝ) → (X.triangulation.ι → ℝ)) (hG : InjOn G r.complex.space)
+      (haffG : ∀ σ ∈ r.complex.faces, ∃ g : (T.triangulation.ι → ℝ) →ᵃ[ℝ]
+        (X.triangulation.ι → ℝ), EqOn G g (convexHull ℝ (σ : Set _)))
+      (N R : Geometry.SimplicialComplex ℝ (X.triangulation.ι → ℝ))
+      (hGN : r.complex.map G hG haffG = N)
+      (hGc : ∀ x, G (T.triangulation.coord x) =
+        X.triangulation.coord (c (x, Convexity.StdSimplex.single 1)))
+      (hRf : R.faces.Finite)
+      (hRQ : R.space = X.triangulation.coord ''
+        (c '' {q | (Convexity.StdSimplex.homeomorphI q.2 : ℝ) < 1})ᶜ)
+      (hRN : R.restrict
+        (X.triangulation.coord '' range fun x => c (x, Convexity.StdSimplex.single 1)) = N),
+      X.triangulation.IsPLMap (c.glueData r hGN hGc hRf hRQ hRN).triangulation id := by
+  obtain ⟨P, F, hF, haff, hP, hPf, hFc, hPc⟩ := c.exists_isSubdivision_map_space_eq T
+  obtain ⟨N, R, hNf, hN, hRf, hRQ, hRN⟩ :=
+    c.exists_isSubdivision_space_eq_restrict_eq T hF haff hP hPf hFc hPc
+  obtain ⟨L₁, G, hG, haffG, hL₁f, hL₁, hGc, hGN⟩ :=
+    c.exists_isSubdivision_coordComplex_map_eq T hF haff hP hFc hN
+  -- The retriangulation with complex `L₁`; `G` reads it as it reads `L₁`.
+  let r := Retriangulation.ofIsSubdivision L₁ (hL₁f.2 hNf) hL₁
+  obtain ⟨hG', haffG', hGN'⟩ : ∃ (hG' : InjOn G r.complex.space)
+      (haffG' : ∀ σ ∈ r.complex.faces, ∃ g : (T.triangulation.ι → ℝ) →ᵃ[ℝ]
+        (X.triangulation.ι → ℝ), EqOn G g (convexHull ℝ (σ : Set (T.triangulation.ι → ℝ)))),
+      r.complex.map G hG' haffG' = N := by
+    rw [Retriangulation.ofIsSubdivision_complex]
+    exact ⟨hG, haffG, hGN⟩
+  exact ⟨r, G, hG', haffG', N, R, hGN', hGc, hRf, hRQ, hRN,
+    c.isPLMap_id_glueData_triangulation_symm r hGN' hGc hRf hRQ hRN⟩
 
 end BoundaryCollar
 
