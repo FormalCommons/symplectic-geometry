@@ -1,0 +1,466 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
+public import TauCeti.Topology.ImplicitAtlas.Subatlas
+import Mathlib.Topology.OpenPartialHomeomorph.Constructions
+
+/-!
+# Relabelling and subatlases of implicit atlases with boundary
+
+Let `𝒜` be an implicit atlas with boundary indexed by `A`, and `f : A' ↪ A` an embedding of
+index types such that the regular footprints `V_(f I)`, for finite `I ⊆ A'`, cover `X`. The
+*relabelling* `TauCeti.ImplicitAtlasWithBoundary.relabel 𝒜 f hf` is the atlas with boundary
+indexed by `A'` with group `Γ_(f α)`, obstruction space `E_(f α)` and Kuranishi map `s_(f α)` at
+`α ∈ A'`, thickening `X_(f I)`, boundary `∂X_(f I)` and footprint maps `ψ_(f I)(f J)`, on the
+same space `X` with the same boundary `∂X`. Its local product models at `I ⊆ J` are those of `𝒜`
+at `f I ⊆ f J`. The *subatlas* `TauCeti.ImplicitAtlasWithBoundary.restrict 𝒜 S hS` on a set
+`S ⊆ A` of indices is the relabelling along the inclusion `S ↪ A` [Pardon2016, §5.2].
+
+Tau Ceti relabels only implicit atlases without boundary (`TauCeti.ImplicitAtlas.relabel` and
+`TauCeti.ImplicitAtlas.restrict`). An atlas with boundary extends `TauCeti.ImplicitAtlas.Core`
+and not `TauCeti.ImplicitAtlas`, so the relabelling is built here in two steps:
+
+* `TauCeti.ImplicitAtlas.Core.relabel` relabels the data and axioms other than the local product
+  models. For an implicit atlas it is the core of Tau Ceti's relabelling
+  (`TauCeti.ImplicitAtlas.toCore_relabel`).
+* `TauCeti.ImplicitAtlasWithBoundary.relabel` adds the boundaries `∂X_(f I)` and checks the
+  boundary axioms and the local product models at `f I ⊆ f J`. For an atlas without boundary it
+  is Tau Ceti's relabelling, viewed as an atlas with empty boundary
+  (`TauCeti.ImplicitAtlas.toImplicitAtlasWithBoundary_relabel`).
+
+The construction of `TauCeti.ImplicitAtlas.Core.relabel` and of the product models follows Tau
+Ceti's `TauCeti.ImplicitAtlas.relabel`, field by field: the footprint map is `ψ_(f I)(f J)`
+composed with the identification of the equal zero sets
+(`TauCeti.ImplicitAtlas.kuranishiZeroSet_relabelKuranishi`), and the coordinates of `E_(J \ I)`
+are reordered along `J \ I ≃ f J \ f I`.
+
+The boundary atlas of the relabelling is the relabelling of the boundary atlas, up to the
+isomorphism `TauCeti.ImplicitAtlasWithBoundary.boundaryAtlasRelabelIso`, whose pieces are
+identities: the two atlases have the same thickenings `∂X_(f I)` and the same data, but their
+actions are built in two different orders, `restrictAct` after `relabelAct` and the reverse.
+
+## Main definitions
+
+* `TauCeti.ImplicitAtlas.Core.relabel`: the relabelling of the core of an implicit atlas.
+* `TauCeti.ImplicitAtlasWithBoundary.relabel`: the relabelling of an implicit atlas with boundary.
+* `TauCeti.ImplicitAtlasWithBoundary.restrict`: the subatlas on a set of indices.
+* `TauCeti.ImplicitAtlasWithBoundary.boundaryAtlasRelabelIso`: the boundary atlas of the
+  relabelling is isomorphic to the relabelling of the boundary atlas.
+
+## Main results
+
+* `TauCeti.ImplicitAtlas.toCore_relabel`,
+  `TauCeti.ImplicitAtlas.toImplicitAtlasWithBoundary_relabel`: agreement with Tau Ceti's
+  relabelling.
+* `TauCeti.ImplicitAtlasWithBoundary.footprint_relabel`,
+  `TauCeti.ImplicitAtlasWithBoundary.footprint_restrict`: the footprints of a relabelled atlas
+  and of a subatlas are those of `𝒜`.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Definition 3.2.1 and §5.2.
+-/
+
+public section
+
+open Set Topology
+open Finset hiding range
+
+namespace TauCeti
+
+variable {A A' : Type*} [DecidableEq A] [DecidableEq A'] (f : A' ↪ A)
+  {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type*} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type*} [TopologicalSpace X]
+
+namespace ImplicitAtlas.Core
+
+variable (𝒜 : ImplicitAtlas.Core Γ E ρ T act X)
+
+/-- The **relabelling** of the core of an implicit atlas along an embedding `f : A' ↪ A` of index
+types, when the regular footprints `V_(f I)` cover `X`. At `α ∈ A'` and finite `I ⊆ J ⊆ A'` its
+group, obstruction space and Kuranishi map are `Γ_(f α)`, `E_(f α)` and `s_(f α)`, and its
+thickening, regular locus and footprint map are `X_(f I)`, `X_(f I)^reg` and `ψ_(f I)(f J)`. -/
+noncomputable def relabel (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ) :
+    ImplicitAtlas.Core (fun α ↦ Γ (f α)) (fun α ↦ E (f α)) (fun α ↦ ρ (f α))
+      (fun I ↦ T (I.map f)) (relabelAct f act) X where
+  baseHomeomorph := 𝒜.baseHomeomorph
+  kuranishi := relabelKuranishi f 𝒜.kuranishi
+  continuous_kuranishi I α := by
+    rw [show relabelKuranishi f 𝒜.kuranishi I α = _ from
+      funext (relabelKuranishi_apply f 𝒜.kuranishi I α)]
+    exact 𝒜.continuous_kuranishi _ _
+  kuranishi_act I α g x := by
+    rw [relabelKuranishi_apply, relabelKuranishi_apply, relabelAct_apply, 𝒜.kuranishi_act,
+      MulEquiv.piFinsetMap_apply_mk]
+  regLocus I := 𝒜.regLocus (I.map f)
+  isOpen_regLocus I := 𝒜.isOpen_regLocus _
+  act_mem_regLocus I g x hx := by
+    rw [relabelAct_apply]
+    exact 𝒜.act_mem_regLocus _ _ x hx
+  footprintMap I J h := 𝒜.footprintMap (map_subset_map.2 h) ∘
+    Homeomorph.setCongr (kuranishiZeroSet_relabelKuranishi f 𝒜.kuranishi I J)
+  continuous_footprintMap _ _ h :=
+    (𝒜.continuous_footprintMap _).comp (Homeomorph.setCongr _).continuous
+  footprintMap_act I J h g x hx := by
+    simp only [Function.comp_apply, relabelAct_apply]
+    exact (𝒜.footprintMap_act (map_subset_map.2 h) _ ⟨x.val, _⟩ _).trans
+      (congrArg (fun γ ↦ act (I.map f) γ _) (MulEquiv.restrict₂_piFinsetMap Γ f h g))
+  footprintMap_self I x := 𝒜.footprintMap_self _ x
+  footprintMap_footprintMap I J K hIJ hJK x hx hx' :=
+    𝒜.footprintMap_footprintMap (map_subset_map.2 hIJ) (map_subset_map.2 hJK) ⟨x.val, _⟩ _ _
+  kuranishi_footprintMap I J h x α := by
+    rw [relabelKuranishi_apply, relabelKuranishi_apply]
+    exact 𝒜.kuranishi_footprintMap (map_subset_map.2 h) ⟨x.val, _⟩
+      ⟨f α, mem_map_of_mem f α.property⟩
+  isOpen_range_footprintMap I J h := by
+    rw [(Homeomorph.setCongr _).surjective.range_comp]
+    exact 𝒜.isOpen_range_footprintMap _
+  range_footprintMap_inter I J₁ J₂ h₁ h₂ := by
+    simp only [(Homeomorph.setCongr _).surjective.range_comp]
+    rw [𝒜.range_footprintMap_inter]
+    exact 𝒜.range_footprintMap_eq_of_eq _ _ (map_union J₁ J₂).symm
+  footprintMap_mem_range_iff I J K hIJ hJK x := by
+    simp only [(Homeomorph.setCongr _).surjective.range_comp]
+    exact 𝒜.footprintMap_mem_range_iff (map_subset_map.2 hIJ) (map_subset_map.2 hJK) ⟨x.val, _⟩
+  isQuotientMap_footprintMap I J h := by
+    -- `ψ_IJ` corestricted to its image is that of `ψ_(f I)(f J)`, up to the identifications of
+    -- the equal zero sets and of the equal images.
+    have hr := (Homeomorph.setCongr
+      (kuranishiZeroSet_relabelKuranishi f 𝒜.kuranishi I J)).surjective.range_comp
+        (𝒜.footprintMap (map_subset_map.2 h))
+    have key : rangeFactorization (𝒜.footprintMap (map_subset_map.2 h) ∘
+          Homeomorph.setCongr (kuranishiZeroSet_relabelKuranishi f 𝒜.kuranishi I J)) =
+        Homeomorph.setCongr hr.symm ∘
+          rangeFactorization (𝒜.footprintMap (map_subset_map.2 h)) ∘
+            Homeomorph.setCongr (kuranishiZeroSet_relabelKuranishi f 𝒜.kuranishi I J) :=
+      (rfl)
+    rw [key]
+    exact (Homeomorph.setCongr _).isQuotientMap.comp
+      ((𝒜.isQuotientMap_footprintMap _).comp (Homeomorph.setCongr _).isQuotientMap)
+  footprintMap_eq_footprintMap_iff I J h x y := by
+    let Φ := MulEquiv.piFinsetMap Γ f J
+    refine (𝒜.footprintMap_eq_footprintMap_iff (map_subset_map.2 h) ⟨x.val, _⟩ ⟨y.val, _⟩).trans
+      ⟨fun ⟨g, hg, hgx⟩ ↦ ⟨Φ.symm g, ?_, ?_⟩, fun ⟨g, hg, hgx⟩ ↦ ⟨Φ g, ?_, ?_⟩⟩
+    · rw [← (MulEquiv.piFinsetMap Γ f I).map_eq_one_iff, ← MulEquiv.restrict₂_piFinsetMap,
+        MulEquiv.apply_symm_apply, hg]
+    · simpa [Φ, relabelAct_apply] using hgx
+    · rw [MulEquiv.restrict₂_piFinsetMap Γ f h g, hg, map_one]
+    · rwa [relabelAct_apply] at hgx
+  mem_regLocus_of_footprintMap_mem I J h x hx :=
+    𝒜.mem_regLocus_of_footprintMap_mem (map_subset_map.2 h) ⟨x.val, _⟩ hx
+  eq_one_of_act_eq I J h x hx g hg hgx := by
+    refine (MulEquiv.piFinsetMap Γ f J).map_eq_one_iff.1 <|
+      𝒜.eq_one_of_act_eq (map_subset_map.2 h) ⟨x.val, _⟩ hx _ ?_ (by rwa [relabelAct_apply] at hgx)
+    rw [MulEquiv.restrict₂_piFinsetMap Γ f h g, hg, map_one]
+  exists_footprintMap_eq y := by
+    obtain ⟨I, hI⟩ := mem_iUnion.1 (hf.ge (mem_univ y))
+    obtain ⟨x, hx, hxy⟩ := 𝒜.mem_footprint.1 hI
+    exact ⟨I, ⟨x.val, (kuranishiZeroSet_relabelKuranishi f 𝒜.kuranishi ∅ I).symm ▸ x.property⟩,
+      hx, hxy⟩
+
+variable (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ)
+
+/-- The base identification of the relabelled core is that of `𝒜`. -/
+@[simp]
+theorem baseHomeomorph_relabel : (𝒜.relabel f hf).baseHomeomorph = 𝒜.baseHomeomorph :=
+  (rfl)
+
+/-- The Kuranishi maps of the relabelled core are `s_(f α) : X_(f J) → E_(f α)`. -/
+@[simp]
+theorem kuranishi_relabel : (𝒜.relabel f hf).kuranishi = relabelKuranishi f 𝒜.kuranishi :=
+  (rfl)
+
+/-- The regular loci of the relabelled core are `X_(f I)^reg`. -/
+@[simp]
+theorem regLocus_relabel (I : Finset A') : (𝒜.relabel f hf).regLocus I = 𝒜.regLocus (I.map f) :=
+  (rfl)
+
+/-- The zero sets of the relabelled core are those of `𝒜`: `Z_IJ = Z_(f I)(f J)`. -/
+theorem kuranishiZeroSet_relabel (I J : Finset A') :
+    kuranishiZeroSet (T := fun J ↦ T (J.map f)) (E := fun α ↦ E (f α))
+        (𝒜.relabel f hf).kuranishi I J =
+      kuranishiZeroSet 𝒜.kuranishi (I.map f) (J.map f) := by
+  rw [kuranishi_relabel]
+  exact kuranishiZeroSet_relabelKuranishi f 𝒜.kuranishi I J
+
+/-- The footprint maps of the relabelled core are those of `𝒜`: `ψ_IJ = ψ_(f I)(f J)`. -/
+theorem footprintMap_relabel {I J : Finset A'} (h : I ⊆ J)
+    (x : kuranishiZeroSet (T := fun J ↦ T (J.map f)) (E := fun α ↦ E (f α))
+      (𝒜.relabel f hf).kuranishi I J) :
+    (𝒜.relabel f hf).footprintMap h x =
+      𝒜.footprintMap (map_subset_map.2 h) ⟨x.val, 𝒜.kuranishiZeroSet_relabel f hf I J ▸ x.property⟩
+          :=
+  (rfl)
+
+/-- The footprints of the relabelled core are those of `𝒜`: `V_I = V_(f I)`. -/
+@[simp]
+theorem footprint_relabel (I : Finset A') :
+    (𝒜.relabel f hf).footprint I = 𝒜.footprint (I.map f) := by
+  ext y
+  simp only [mem_footprint]
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    exact ⟨⟨x.val, 𝒜.kuranishiZeroSet_relabel f hf ∅ I ▸ x.property⟩, hx, rfl⟩
+  · rintro ⟨x, hx, rfl⟩
+    exact ⟨⟨x.val, (𝒜.kuranishiZeroSet_relabel f hf ∅ I).symm ▸ x.property⟩, hx, rfl⟩
+
+/-- A core with the base identification, Kuranishi maps, regular loci and footprint maps of the
+relabelling of `𝒜` is the relabelling of `𝒜`. -/
+theorem eq_relabel
+    (C : ImplicitAtlas.Core (fun α ↦ Γ (f α)) (fun α ↦ E (f α)) (fun α ↦ ρ (f α))
+      (fun I ↦ T (I.map f)) (relabelAct f act) X)
+    (h₁ : C.baseHomeomorph = 𝒜.baseHomeomorph) (h₂ : C.kuranishi = relabelKuranishi f 𝒜.kuranishi)
+    (h₃ : ∀ I, C.regLocus I = 𝒜.regLocus (I.map f))
+    (h₄ : ∀ (I J : Finset A') (h : I ⊆ J)
+      (x : kuranishiZeroSet (T := fun J ↦ T (J.map f)) (E := fun α ↦ E (f α)) C.kuranishi I J)
+      (hx : x.val ∈ kuranishiZeroSet 𝒜.kuranishi (I.map f) (J.map f)),
+        C.footprintMap h x = 𝒜.footprintMap (map_subset_map.2 h) ⟨x.val, hx⟩) :
+    C = 𝒜.relabel f hf := by
+  obtain ⟨b, k, _, _, r, _, _, ψ, _⟩ := C
+  obtain rfl : r = _ := funext h₃
+  dsimp only at h₁ h₂ h₄
+  subst h₁ h₂
+  obtain rfl : ψ = _ := funext fun I ↦ funext fun J ↦ funext fun h ↦ funext fun x ↦
+    h₄ I J h x ((kuranishiZeroSet_relabelKuranishi f 𝒜.kuranishi I J) ▸ x.property)
+  rfl
+
+end ImplicitAtlas.Core
+
+/-- The core of Tau Ceti's relabelling of an implicit atlas is the relabelling of its core. -/
+theorem ImplicitAtlas.toCore_relabel {d : ℤ} (𝒜 : ImplicitAtlas Γ E ρ T act X d)
+    (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ) :
+    (𝒜.relabel f hf).toCore = 𝒜.toCore.relabel f hf :=
+  -- Tau Ceti's relabelling is opaque here, so its data are compared through its API.
+  𝒜.toCore.eq_relabel f hf _ (𝒜.baseHomeomorph_relabel f hf) (𝒜.kuranishi_relabel f hf)
+    (𝒜.regLocus_relabel f hf) fun _ _ h x _ ↦ 𝒜.footprintMap_relabel f hf h x
+
+namespace ImplicitAtlasWithBoundary
+
+variable {bd : Set X} {d : ℤ} (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
+
+/-- Two implicit atlases with boundary are equal when they have the same core and the same
+boundaries. -/
+@[ext]
+theorem ext {𝒜₁ 𝒜₂ : ImplicitAtlasWithBoundary Γ E ρ T act X bd d}
+    (h : 𝒜₁.toCore = 𝒜₂.toCore) (hb : ∀ I, 𝒜₁.boundary I = 𝒜₂.boundary I) : 𝒜₁ = 𝒜₂ := by
+  obtain ⟨C₁, b₁⟩ := 𝒜₁
+  obtain ⟨C₂, b₂⟩ := 𝒜₂
+  dsimp only at h hb
+  subst h
+  obtain rfl := funext hb
+  rfl
+
+/-- The **relabelling** of an implicit atlas with boundary along an embedding `f : A' ↪ A` of
+index types, when the regular footprints `V_(f I)` cover `X`: the relabelled core
+`TauCeti.ImplicitAtlas.Core.relabel`, with boundaries `∂X_(f I)`, on the same space `X` with the
+same boundary `∂X`. Its local product models at `I ⊆ J` are those of `𝒜` at `f I ⊆ f J`. -/
+noncomputable def relabel (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ) :
+    ImplicitAtlasWithBoundary (fun α ↦ Γ (f α)) (fun α ↦ E (f α)) (fun α ↦ ρ (f α))
+      (fun I ↦ T (I.map f)) (ImplicitAtlas.relabelAct f act) X bd d where
+  toCore := 𝒜.toCore.relabel f hf
+  boundary I := 𝒜.boundary (I.map f)
+  isClosed_boundary I := 𝒜.isClosed_boundary _
+  act_mem_boundary I g x hx := by
+    rw [ImplicitAtlas.relabelAct_apply]
+    exact 𝒜.act_mem_boundary _ _ x hx
+  boundary_empty := 𝒜.boundary_empty
+  footprintMap_mem_boundary_iff I J h x :=
+    𝒜.footprintMap_mem_boundary_iff (map_subset_map.2 h) ⟨x.val, _⟩
+  exists_openPartialHomeomorph I J h x hx := by
+    -- The indices `J \ I` correspond to the indices `f J \ f I` of the original atlas.
+    let σ : ↥(J \ I) ≃ ↥(J.map f \ I.map f) :=
+      ((J \ I).equivMap f).trans (Equiv.subtypeEquivRight fun _ ↦ by rw [map_sdiff])
+    let Ψ := Homeomorph.piCongrLeft (Y := fun α : ↥(J.map f \ I.map f) ↦ E α) σ
+    -- Both sides are `s_(f α)(y)` for `α ∈ J \ I`, since `σ α` is `f α` by definition.
+    have key : ∀ (y : T (J.map f)) (v : (α : ↥(J.map f \ I.map f)) → E α),
+        v = kuranishiSdiff 𝒜.kuranishi (I.map f) (J.map f) y →
+          (Ψ.symm v : (α : ↥(J \ I)) → E (f α)) = kuranishiSdiff (T := fun J ↦ T (J.map f))
+            (E := fun α ↦ E (f α))
+            (ImplicitAtlas.relabelKuranishi f 𝒜.kuranishi) I J y := by
+      rintro y v rfl
+      refine funext fun α ↦ ?_
+      rw [kuranishiSdiff_apply, ImplicitAtlas.relabelKuranishi_apply]
+      exact kuranishiSdiff_apply _ _ _ _ _
+    rcases 𝒜.exists_openPartialHomeomorph (map_subset_map.2 h) ⟨x.val, _⟩ hx with
+      ⟨n, hn, e, hxe, hbd, he⟩ | ⟨n, hn, e, hxe, hbd, he⟩
+    · exact Or.inl ⟨n, by rw [hn, sum_map], e.transHomeomorph ((Homeomorph.refl _).prodCongr
+        Ψ.symm), hxe, hbd, fun y hy ↦ key y _ (he y hy)⟩
+    · exact Or.inr ⟨n, by rw [hn, sum_map], e.transHomeomorph ((Homeomorph.refl _).prodCongr
+        Ψ.symm), hxe, hbd, fun y hy ↦ key y _ (he y hy)⟩
+
+variable (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ)
+
+/-- The core of the relabelling is the relabelling of the core. -/
+theorem toCore_relabel : (𝒜.relabel f hf).toCore = 𝒜.toCore.relabel f hf :=
+  (rfl)
+
+/-- The base identification of the relabelled atlas is that of `𝒜`. -/
+@[simp]
+theorem baseHomeomorph_relabel : (𝒜.relabel f hf).baseHomeomorph = 𝒜.baseHomeomorph :=
+  (rfl)
+
+/-- The Kuranishi maps of the relabelled atlas are `s_(f α) : X_(f J) → E_(f α)`. -/
+@[simp]
+theorem kuranishi_relabel :
+    (𝒜.relabel f hf).kuranishi = ImplicitAtlas.relabelKuranishi f 𝒜.kuranishi :=
+  (rfl)
+
+/-- The regular loci of the relabelled atlas are `X_(f I)^reg`. -/
+@[simp]
+theorem regLocus_relabel (I : Finset A') : (𝒜.relabel f hf).regLocus I = 𝒜.regLocus (I.map f) :=
+  (rfl)
+
+/-- The zero sets of the relabelled atlas are those of `𝒜`: `Z_IJ = Z_(f I)(f J)`. -/
+theorem kuranishiZeroSet_relabel (I J : Finset A') :
+    kuranishiZeroSet (T := fun J ↦ T (J.map f)) (E := fun α ↦ E (f α))
+        (𝒜.relabel f hf).kuranishi I J =
+      kuranishiZeroSet 𝒜.kuranishi (I.map f) (J.map f) := by
+  rw [kuranishi_relabel]
+  exact ImplicitAtlas.kuranishiZeroSet_relabelKuranishi f 𝒜.kuranishi I J
+
+/-- The footprint maps of the relabelled atlas are those of `𝒜`: `ψ_IJ = ψ_(f I)(f J)`. -/
+theorem footprintMap_relabel {I J : Finset A'} (h : I ⊆ J)
+    (x : kuranishiZeroSet (T := fun J ↦ T (J.map f)) (E := fun α ↦ E (f α))
+      (𝒜.relabel f hf).kuranishi I J) :
+    (𝒜.relabel f hf).footprintMap h x =
+      𝒜.footprintMap (map_subset_map.2 h)
+        ⟨x.val, 𝒜.kuranishiZeroSet_relabel f hf I J ▸ x.property⟩ :=
+  (rfl)
+
+/-- The boundaries of the relabelled atlas are `∂X_(f I)`. -/
+@[simp]
+theorem boundary_relabel (I : Finset A') : (𝒜.relabel f hf).boundary I = 𝒜.boundary (I.map f) :=
+  (rfl)
+
+/-- The footprints of the relabelled atlas are those of `𝒜`: `V_I = V_(f I)`. -/
+@[simp]
+theorem footprint_relabel (I : Finset A') :
+    (𝒜.relabel f hf).footprint I = 𝒜.footprint (I.map f) := by
+  rw [toCore_relabel, ImplicitAtlas.Core.footprint_relabel]
+
+omit [DecidableEq A'] in
+include hf in
+/-- The regular footprints of the boundary atlas, indexed through `f`, cover `∂X` when those of
+`𝒜` cover `X`. -/
+theorem iUnion_footprint_boundaryAtlas_map :
+    ⋃ I : Finset A', 𝒜.boundaryAtlas.footprint (I.map f) = univ := by
+  simp only [footprint_boundaryAtlas, ← preimage_iUnion, hf, Set.preimage_univ]
+/-- **The boundary atlas of the relabelling is the relabelling of the boundary atlas**, up to the
+isomorphism whose pieces are identities: both have thickenings `∂X_(f I)`, and the same Kuranishi
+maps, regular loci and footprint maps. -/
+noncomputable def boundaryAtlasRelabelIso :
+    (𝒜.relabel f hf).boundaryAtlas.toCore.Iso
+      (𝒜.boundaryAtlas.relabel f (𝒜.iUnion_footprint_boundaryAtlas_map f hf)).toCore where
+  groupEquiv _ := MulEquiv.refl _
+  obstructionEquiv _ := LinearEquiv.refl ℝ _
+  obstructionEquiv_rep _ _ _ := rfl
+  thickeningHomeomorph I := Homeomorph.setCongr (𝒜.boundary_relabel f hf I)
+  thickeningHomeomorph_act I g x := by
+    ext
+    simp [Homeomorph.setCongr, ImplicitAtlas.relabelAct_apply]
+  baseHomeomorph_thickeningHomeomorph x := by
+    ext
+    rw [ImplicitAtlas.baseHomeomorph_relabel]
+    exact (coe_baseHomeomorph_boundaryAtlas 𝒜 _).trans
+      (coe_baseHomeomorph_boundaryAtlas (𝒜.relabel f hf) x).symm
+  kuranishi_thickeningHomeomorph I α x := by
+    simp [Homeomorph.setCongr]
+  thickeningHomeomorph_mem_regLocus_iff I x := by
+    simp [Homeomorph.setCongr]
+  footprintMap_thickeningHomeomorph I J h x hx := by
+    ext
+    simp [Homeomorph.setCongr, ImplicitAtlas.footprintMap_relabel, footprintMap_relabel]
+
+/-- The pieces `Φ_I` of `boundaryAtlasRelabelIso` are the identity of `∂X_(f I)`. -/
+@[simp]
+theorem coe_boundaryAtlasRelabelIso_thickeningHomeomorph (I : Finset A')
+    (x : (𝒜.relabel f hf).boundary I) :
+    ((𝒜.boundaryAtlasRelabelIso f hf).thickeningHomeomorph I x : T (I.map f)) = x :=
+  (rfl)
+
+@[simp]
+theorem boundaryAtlasRelabelIso_groupEquiv (α : A') :
+    (𝒜.boundaryAtlasRelabelIso f hf).groupEquiv α = MulEquiv.refl _ :=
+  (rfl)
+
+@[simp]
+theorem boundaryAtlasRelabelIso_obstructionEquiv (α : A') :
+    (𝒜.boundaryAtlasRelabelIso f hf).obstructionEquiv α = LinearEquiv.refl ℝ _ :=
+  (rfl)
+
+end ImplicitAtlasWithBoundary
+
+/-- **Agreement with Tau Ceti's relabelling.** For an implicit atlas without boundary, the
+relabelling as an atlas with empty boundary is Tau Ceti's relabelling, viewed as an atlas with
+empty boundary. -/
+theorem ImplicitAtlas.toImplicitAtlasWithBoundary_relabel {d : ℤ}
+    (𝒜 : ImplicitAtlas Γ E ρ T act X d) (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ) :
+    𝒜.toImplicitAtlasWithBoundary.relabel f (by simpa using hf) =
+      (𝒜.relabel f hf).toImplicitAtlasWithBoundary := by
+  ext I
+  · rw [ImplicitAtlasWithBoundary.toCore_relabel,
+      (𝒜.relabel f hf).toCore_toImplicitAtlasWithBoundary, toCore_relabel]
+    congr 1
+    exact 𝒜.toCore_toImplicitAtlasWithBoundary
+  · simp
+
+namespace ImplicitAtlasWithBoundary
+
+variable {bd : Set X} {d : ℤ} (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
+
+omit [DecidableEq A'] in
+/-- The regular footprints `V_I` with `I ⊆ S` cover `X` exactly when the footprints of the
+finite sets of `S`, mapped into `A`, do. -/
+theorem iUnion_footprint_map_subtype_eq_univ {S : Set A}
+    (hS : ⋃ (I : Finset A) (_ : (I : Set A) ⊆ S), 𝒜.footprint I = univ) :
+    ⋃ I : Finset S, 𝒜.footprint (I.map (.subtype (· ∈ S))) = univ :=
+  eq_univ_of_forall fun y ↦ by
+    classical
+    obtain ⟨I, hIS, hy⟩ := mem_iUnion₂.1 (hS.ge (mem_univ y))
+    exact mem_iUnion.2 ⟨I.subtype (· ∈ S), by rwa [subtype_map_of_mem fun α hα ↦ hIS hα]⟩
+
+/-- The **subatlas** of an implicit atlas with boundary on a set `S` of indices, when the regular
+footprints `V_I` with `I ⊆ S` cover `X`: the relabelling along the inclusion `S ↪ A`. -/
+noncomputable def restrict (S : Set A)
+    (hS : ⋃ (I : Finset A) (_ : (I : Set A) ⊆ S), 𝒜.footprint I = univ) :
+    ImplicitAtlasWithBoundary (fun α : S ↦ Γ α) (fun α : S ↦ E α) (fun α : S ↦ ρ α)
+      (fun I ↦ T (I.map (.subtype (· ∈ S))))
+      (ImplicitAtlas.relabelAct (.subtype (· ∈ S)) act) X bd d :=
+  𝒜.relabel (.subtype (· ∈ S)) (𝒜.iUnion_footprint_map_subtype_eq_univ hS)
+
+/-- The subatlas on `S` is the relabelling of `𝒜` along the inclusion `S ↪ A`. -/
+theorem restrict_eq_relabel (S : Set A)
+    (hS : ⋃ (I : Finset A) (_ : (I : Set A) ⊆ S), 𝒜.footprint I = univ)
+    (hS' : ⋃ I : Finset S, 𝒜.footprint (I.map (.subtype (· ∈ S))) = univ) :
+    𝒜.restrict S hS = 𝒜.relabel (.subtype (· ∈ S)) hS' :=
+  (rfl)
+
+/-- The boundaries of the subatlas on `S` are those of `𝒜`. -/
+@[simp]
+theorem boundary_restrict (S : Set A)
+    (hS : ⋃ (I : Finset A) (_ : (I : Set A) ⊆ S), 𝒜.footprint I = univ) (I : Finset S) :
+    (𝒜.restrict S hS).boundary I = 𝒜.boundary (I.map (.subtype (· ∈ S))) :=
+  (rfl)
+
+/-- The footprints of the subatlas on `S` are those of `𝒜`. -/
+@[simp]
+theorem footprint_restrict (S : Set A)
+    (hS : ⋃ (I : Finset A) (_ : (I : Set A) ⊆ S), 𝒜.footprint I = univ) (I : Finset S) :
+    (𝒜.restrict S hS).footprint I = 𝒜.footprint (I.map (.subtype (· ∈ S))) :=
+  footprint_relabel ..
+
+end ImplicitAtlasWithBoundary
+
+end TauCeti
+
+end
