@@ -487,13 +487,12 @@ attribute [local instance] CirclePair.mulAction CirclePair.continuousSMul
 
 variable {P Q : CirclePair.{u}}
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
 /-- `Circle` acts on $E(Y)$ diagonally: by the action of `P` on the first factor and by that of
 $ES^1$ on the second. -/
+@[simp]
 lemma total_act_fst_apply (g : Circle) (x : (forget.obj (total.obj P)).fst) :
-    TopPair.Hom.fst (act (total.obj P) g) x = (TopPair.Hom.fst (act P g) x.1, g • x.2) :=
+    Eq (α := (forget.obj P).fst × ULift.{u} circleUniversalSpace)
+      (TopPair.Hom.fst (act (total.obj P) g) x) (TopPair.Hom.fst (act P g) x.1, g • x.2) :=
   (of_act_fst_apply (totalSpace P) (totalSubset P) (mapsTo_smul_totalSubset P) g x).trans
     (Prod.ext (smul_fst P g x) (Prod.smul_snd g x))
 
@@ -502,11 +501,10 @@ lemma total_map_fst (f : P ⟶ Q) :
   rw [forget_map_total]
   exact TopPair.ofSubsetMap_fst _ _
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
+@[simp]
 lemma total_map_fst_apply (f : P ⟶ Q) (x : (forget.obj (total.obj P)).fst) :
-    TopPair.Hom.fst (forget.map (total.map f)) x = (TopPair.Hom.fst (forget.map f) x.1, x.2) :=
+    Eq (α := (forget.obj Q).fst × ULift.{u} circleUniversalSpace)
+      (TopPair.Hom.fst (forget.map (total.map f)) x) (TopPair.Hom.fst (forget.map f) x.1, x.2) :=
   (ConcreteCategory.congr_hom (total_map_fst f) x).trans (totalSpaceMap_apply f x)
 
 variable (P) in
@@ -538,11 +536,9 @@ lemma base_map (f : P ⟶ Q) :
 lemma base_map_fst (f : P ⟶ Q) : TopPair.Hom.fst (base.map f) = baseSpaceMap f :=
   TopPair.ofSubsetMap_fst _ _
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
+@[simp]
 lemma base_map_fst_apply (f : P ⟶ Q) (x : (base.obj P).fst) :
-    TopPair.Hom.fst (base.map f) x = baseSpaceMap f x :=
+    Eq (α := baseSpace Q) (TopPair.Hom.fst (base.map f) x) (baseSpaceMap f x) :=
   ConcreteCategory.congr_hom (base_map_fst f) x
 
 variable (P) in

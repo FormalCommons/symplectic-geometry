@@ -283,7 +283,8 @@ L_I\cong\mathcal L_J$ on $V_I\cap V_J$ for $I\subset J$ (the footprint maps are 
 homeomorphisms on the regular zeros, Tau Ceti's
 `isLocalHomeomorphOn_footprintMap`), and
 `virtualOrientationSheaf` is the sheaf of compatible families: the limit,
-over the pairs $I\subset J$ of finite sets, of the pushforwards of the
+over the pairs $I\subset J$ of finite sets and the opens of $V_I\cap V_J$,
+of the pushforwards of the
 $\mathcal L_I$, which Mathlib's limits of sheaves make a sheaf. Local
 orientability and the invertibility of the orders make $\mathcal L_I$ a
 line bundle on $V_I$ whose pullback to $Z_I$ is $\mathfrak o_{X_I^{\rm
