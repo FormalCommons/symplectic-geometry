@@ -134,7 +134,8 @@ instance isEmpty_forget_obj_sndPair_snd : IsEmpty (forget.obj (sndPair P)).snd :
 /-- On the ambient space `Y` of `(Y, ∅)`, `Circle` acts as on that of `P`. -/
 @[simp]
 lemma fst_act_fstPair_apply (g : Circle) (x : (forget.obj (fstPair P)).fst) :
-    TopPair.Hom.fst (act (fstPair P) g) x = TopPair.Hom.fst (act P g) x :=
+    Eq (α := (forget.obj P).fst) (TopPair.Hom.fst (act (fstPair P) g) x)
+      (TopPair.Hom.fst (act P g) x) :=
   letI := mulAction P
   letI := continuousSMul P
   (ofSpace_act_fst_apply (forget.obj P).fst g x).trans (smul_def P g x)
@@ -142,7 +143,8 @@ lemma fst_act_fstPair_apply (g : Circle) (x : (forget.obj (fstPair P)).fst) :
 /-- On the ambient space `Y'` of `(Y', ∅)`, `Circle` acts as on the subspace of `P`. -/
 @[simp]
 lemma fst_act_sndPair_apply (g : Circle) (x : (forget.obj (sndPair P)).fst) :
-    TopPair.Hom.fst (act (sndPair P) g) x = TopPair.Hom.snd (act P g) x :=
+    Eq (α := (forget.obj P).snd) (TopPair.Hom.fst (act (sndPair P) g) x)
+      (TopPair.Hom.snd (act P g) x) :=
   letI := sndMulAction P
   letI := sndContinuousSMul P
   (ofSpace_act_fst_apply (forget.obj P).snd g x).trans (sndSmul_def P g x)
@@ -250,13 +252,13 @@ lemma forget_map_fstPairOfIsoOfSpace_inv :
 /-- On ambient spaces, `fstPairOfIsoOfSpace Y S hS` is the identity of `Y`. -/
 @[simp]
 lemma forget_map_fstPairOfIsoOfSpace_hom_fst_apply (x : Y) :
-    TopPair.Hom.fst (forget.map (fstPairOfIsoOfSpace Y S hS).hom) x = x :=
+    Eq (α := Y) (TopPair.Hom.fst (forget.map (fstPairOfIsoOfSpace Y S hS).hom) x) x :=
   (rfl)
 
 /-- On ambient spaces, the inverse of `fstPairOfIsoOfSpace Y S hS` is the identity of `Y`. -/
 @[simp]
 lemma forget_map_fstPairOfIsoOfSpace_inv_fst_apply (x : Y) :
-    TopPair.Hom.fst (forget.map (fstPairOfIsoOfSpace Y S hS).inv) x = x :=
+    Eq (α := Y) (TopPair.Hom.fst (forget.map (fstPairOfIsoOfSpace Y S hS).inv) x) x :=
   (rfl)
 
 /-- On ambient spaces, `fstPairOfIsoOfSpace Y S hS` is the identity of `Y`, read through
@@ -275,8 +277,9 @@ through `ofSpaceHomeomorph` and `ofHomeomorph`. Unlike
 ambient space of `forget.obj (ofSpace Y)`. -/
 @[simp]
 lemma forget_map_fstPairOfIsoOfSpace_inv_fst_apply' (x : (forget.obj (ofSpace Y)).fst) :
-    TopPair.Hom.fst (forget.map (fstPairOfIsoOfSpace Y S hS).inv) x =
-      (ofHomeomorph Y S hS).symm (ofSpaceHomeomorph Y x) := by
+    Eq (α := (forget.obj (of Y S hS)).fst)
+      (TopPair.Hom.fst (forget.map (fstPairOfIsoOfSpace Y S hS).inv) x)
+      ((ofHomeomorph Y S hS).symm (ofSpaceHomeomorph Y x)) := by
   rw [ofHomeomorph_symm_apply, ofSpaceHomeomorph_apply]
   exact forget_map_fstPairOfIsoOfSpace_inv_fst_apply Y S hS x
 
