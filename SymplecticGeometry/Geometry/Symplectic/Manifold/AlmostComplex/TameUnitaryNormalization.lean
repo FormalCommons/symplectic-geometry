@@ -8,10 +8,10 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.TameHermitian
 public import SymplecticGeometry.LinearAlgebra.Symplectic.TameUnitaryNormalization
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Geometry.Manifold.Algebra.LieGroup
 import Mathlib.Geometry.Manifold.Algebra.SMul
 import SymplecticGeometry.LinearAlgebra.Complex.LinearIndependent
+import TauCeti.Geometry.Manifold.ContMDiff.Sqrt
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 
@@ -349,8 +349,7 @@ theorem contMDiffWithinAt_gramSchmidtNormedAt (hτ : ∀ p, ω.Tames (J p))
   have hpos := Tames.re_hermitianCoreAt_inner_gramSchmidtAt_self_pos (hτ (q y₀)) (b y₀) hli j
   have hre := Complex.reCLM.contMDiff.contMDiffAt.comp_contMDiffWithinAt y₀
     (contMDiffWithinAt_hermitianCoreAt_inner hτ hJ hg hg)
-  have hsqrt := ((Real.contDiffAt_sqrt hpos.ne').contMDiffAt.comp_contMDiffWithinAt y₀ hre).inv₀
-    (Real.sqrt_pos.2 hpos).ne'
+  have hsqrt := (hre.sqrt hpos.ne').inv₀ (Real.sqrt_pos.2 hpos).ne'
   refine (hsqrt.smul_totalSpace hg).congr (fun y _ ↦ ?_) ?_ <;>
   rw [Tames.gramSchmidtNormedAt_eq_smul] <;> simp only [Function.comp_apply, Complex.reCLM_apply]
 
