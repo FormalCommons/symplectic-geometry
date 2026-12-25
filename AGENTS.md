@@ -414,9 +414,15 @@ line of a comment with `axiom`.
   over as a draft. Once the pull request changes more than 40 files, or
   adds more than the 2000 lines of *Keep pull requests focused*, the job
   still finishes the folder it is on, even if that takes the pull request
-  further past either limit, and stops there. It then creates a new issue
-  of the same form for the rest of the directory, blocked by the issue
-  that the pull request closes. A declaration of the library
+  further past either limit, and stops there. That folder is one of Tau
+  Ceti, not of the library: the job takes the issue's Tau Ceti files one
+  immediate subfolder of `TauCeti/<directory>/` at a time, with the files
+  directly in `TauCeti/<directory>/` as one more such folder, and finishes
+  the one whose files it was checking, wherever in the library its edits
+  fall. It then creates a new issue of the same form for the rest of the
+  directory, blocked by the issue that the pull request closes. The new
+  issue lists the Tau Ceti files that are left and names the folders that
+  are done. A declaration of the library
   never has the full name of one of Tau Ceti's public declarations, in a
   Tau Ceti module that the library imports or in any other: a file that
   imports both would not load, unless both are theorems with the same
