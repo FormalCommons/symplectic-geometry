@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.RegLocus
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
-import SymplecticGeometry.Topology.Homeomorph.Subtype
+import SymplecticGeometry.Topology.Homeomorph.Subtype.Basic
 
 /-!
 # The thickened section in a chart and a trivialization

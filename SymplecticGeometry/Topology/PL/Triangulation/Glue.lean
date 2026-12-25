@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Glue
 public import SymplecticGeometry.Topology.PL.Triangulation.Restrict.Basic
 public import SymplecticGeometry.Order.Extension.Common
+import SymplecticGeometry.Topology.Homeomorph.Subtype.Basic
 import TauCeti.Topology.ContinuousMap.Glue.ClosedEmbeddings
 
 /-!
@@ -185,8 +186,11 @@ theorem realizationGlueInl_eq_realizationGlueInr_iff (x : Realization D.s.K)
     (realizationGlueInl D.s.K D.t.K D.φ.toEquiv x : Realization (glue D.s.K D.t.K D.φ.toEquiv)) =
         realizationGlueInr D.s.K D.t.K D.φ.toEquiv y ↔ (D.s.e x : M) = D.t.e y :=
   ⟨fun h ↦ apply_eq_apply_of_realizationGlueInl_eq_realizationGlueInr D.P_le D.Q_le D.map_φ_le
-      D.full ⟨fun x ↦ (D.s.e x : M), (D.s.isClosedEmbedding_coe_e D.isClosed_left).continuous⟩
-      ⟨fun y ↦ (D.t.e y : M), (D.t.isClosedEmbedding_coe_e D.isClosed_right).continuous⟩
+      D.full
+      ⟨fun x ↦ (D.s.e x : M),
+        (D.s.e.isClosedEmbedding_coe_subtype D.isClosed_left).continuous⟩
+      ⟨fun y ↦ (D.t.e y : M),
+        (D.t.e.isClosedEmbedding_coe_subtype D.isClosed_right).continuous⟩
       D.e_eq_e h,
     D.realizationGlueInl_eq_realizationGlueInr_of_e_eq⟩
 
@@ -196,8 +200,9 @@ def realizationHomeomorph : Realization (glue D.s.K D.t.K D.φ.toEquiv) ≃ₜ M
   Homeomorph.ofIsClosedEmbeddings (isClosedEmbedding_realizationGlueInl _ _ _)
     (isClosedEmbedding_realizationGlueInr _ _ _)
     (range_realizationGlueInl_union_range_realizationGlueInr _ _ _)
-    (D.s.isClosedEmbedding_coe_e D.isClosed_left) (D.t.isClosedEmbedding_coe_e D.isClosed_right)
-    (by rw [D.s.range_coe_e, D.t.range_coe_e, D.union_eq_univ])
+    (D.s.e.isClosedEmbedding_coe_subtype D.isClosed_left)
+    (D.t.e.isClosedEmbedding_coe_subtype D.isClosed_right)
+    (by rw [D.s.e.range_coe_subtype, D.t.e.range_coe_subtype, D.union_eq_univ])
     D.realizationGlueInl_eq_realizationGlueInr_iff
 
 /-- The glued homeomorphism is `s.e` on the piece of `s.K`. -/
@@ -331,7 +336,8 @@ theorem eq_image_e_realizationPolyhedron_left :
   ext m
   constructor
   · intro hm
-    obtain ⟨x, hx⟩ : m ∈ range (fun x ↦ (D.s.e x : M)) := D.s.range_coe_e.symm ▸ hm
+    obtain ⟨x, hx⟩ : m ∈ range (fun x ↦ (D.s.e x : M)) :=
+      D.s.e.range_coe_subtype.symm ▸ hm
     exact ⟨_, ⟨x, rfl⟩, (D.triangulation_e_realizationGlueInl x).trans hx⟩
   · rintro ⟨_, ⟨x, rfl⟩, rfl⟩
     rw [D.triangulation_e_realizationGlueInl]
@@ -351,7 +357,8 @@ theorem eq_image_e_realizationPolyhedron_right :
   ext m
   constructor
   · intro hm
-    obtain ⟨y, hy⟩ : m ∈ range (fun y ↦ (D.t.e y : M)) := D.t.range_coe_e.symm ▸ hm
+    obtain ⟨y, hy⟩ : m ∈ range (fun y ↦ (D.t.e y : M)) :=
+      D.t.e.range_coe_subtype.symm ▸ hm
     exact ⟨_, ⟨y, rfl⟩, (D.triangulation_e_realizationGlueInr y).trans hy⟩
   · rintro ⟨_, ⟨y, rfl⟩, rfl⟩
     rw [D.triangulation_e_realizationGlueInr]

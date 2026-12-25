@@ -35,6 +35,7 @@ variable {X M : Type*} [TopologicalSpace X] [TopologicalSpace M] {A : Set M}
 
 /-- The range of a homeomorphism `e : X ≃ₜ A` onto a subset `A` of `M`, followed by the inclusion
 of `A` into `M`, is `A`. -/
+@[simp]
 theorem range_coe_subtype (e : X ≃ₜ A) : range (fun x ↦ (e x : M)) = A :=
   (e.surjective.range_comp Subtype.val).trans Subtype.range_coe
 

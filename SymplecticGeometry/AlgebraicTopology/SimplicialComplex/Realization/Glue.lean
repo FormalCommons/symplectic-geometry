@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Glue
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
-import SymplecticGeometry.Topology.Homeomorph.Subtype
+import SymplecticGeometry.Topology.Homeomorph.Subtype.Basic
 import TauCeti.Topology.ContinuousMap.Glue.ClosedEmbeddings
 
 /-!
