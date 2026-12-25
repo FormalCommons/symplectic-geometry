@@ -9,6 +9,7 @@ public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Trivialization
 public import TauCeti.Topology.Sheaves.KSheaf.Equivalence
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module.Stalks
+import SymplecticGeometry.GroupTheory.GroupAction.Hom
 
 /-!
 # Trivializing the sheaf of a K-sheaf by a constant section
@@ -109,10 +110,9 @@ theorem bijective_smul_germ_toPresheafLiftConst (hσ : ∀ x : X, IsIso (σ.app 
     Function.Bijective fun c : k ↦
       c • ((sheafEquivKSheaf (ModuleCat.{u} k) X).inverse.obj F).presheaf.germ ⊤ x (Opens.mem_top x)
         (F.obj.toPresheafLiftConst ⊤ σ (1 : k)) := by
-  refine (Function.Bijective.of_comp_iff'
-    (ConcreteCategory.bijective_of_isIso (stalkIso F x).hom) _).1 ?_
+  refine ((ConcreteCategory.bijective_of_isIso (stalkIso F x).hom).bijective_smul_map_iff _).1 ?_
   have hb := ConcreteCategory.bijective_of_isIso (σ.app (op {x}))
-  rw [← funext (stalkIso_hom_smul_germ_toPresheafLiftConst (σ := σ) x)] at hb
+  simp only [← funext (stalkIso_hom_smul_germ_toPresheafLiftConst (σ := σ) x), map_smul] at hb
   exact hb
 
 /-- **A K-sheaf with a constant section that is an isomorphism at every point is constant.** If a
