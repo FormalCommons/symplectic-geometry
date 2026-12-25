@@ -26,8 +26,6 @@ map `ζ`, `1`-periodic in `t` and bounded near `+∞`, with `‖a z (jet ζ z)�
 
 ## Main results
 
-* `SymplecticGeometry.Floer.eventually_norm_stationaryJetCoeff_apply_le`: near an end, the
-  stationary operator is bounded on a jet `v` by `a` plus `‖v.1‖`.
 * `SymplecticGeometry.Floer.exists_setLIntegral_enorm_jet_sq_le_mul_exp`: the local `L²` estimate
   on a window, for a map on which the stationary operator is bounded by `R e^{κ s} + ‖ζ‖` and
   whose slices have `L²` norms at most `Q e^{2 κ s}`.
@@ -67,27 +65,6 @@ open TauCeti.StripSobolev (jet jet_apply continuous_jet)
 open scoped ENNReal NNReal
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
-
-/-- **The order-zero term near an end.** If `a` is `1`-periodic in `t`, has principal part
-`(0, b, c) ↦ b + i c` and tends to the stationary operator of a loop `S` uniformly in
-`t ∈ [0, 1]` along a filter `l`, then eventually along `l`,
-`‖v.2.1 + i (v.2.2 - S_t v.1)‖ ≤ ‖a (s, t) v‖ + ‖v.1‖` for every `t` and every
-`v = (v.1, v.2.1, v.2.2)`. -/
-theorem eventually_norm_stationaryJetCoeff_apply_le {S : C(AddCircle (1 : ℝ), F →L[ℝ] F)}
-    {a : ℝ × ℝ → F × F × F →L[ℝ] F} {l : Filter ℝ} (hper : ∀ s t, a (s, t + 1) = a (s, t))
-    (ha : ∀ z b c, a z (0, b, c) = b + I • c)
-    (hlim : TendstoUniformlyOn (fun s t ↦ a (s, t))
-      (fun t ↦ stationaryJetCoeff (fun _ ↦ AlmostComplexStructure.ofComplexModule F)
-        (fun t : ℝ ↦ S t) (0, t)) l (Icc 0 1)) :
-    ∀ᶠ s in l, ∀ t (v : F × F × F),
-      ‖stationaryJetCoeff (fun _ ↦ AlmostComplexStructure.ofComplexModule F) (fun t : ℝ ↦ S t)
-        (s, t) v‖ ≤ ‖a (s, t) v‖ + ‖v.1‖ := by
-  obtain ⟨ε, -, hε, hεb⟩ := exists_eventually_norm_stationaryJetCoeff_apply_le
-    (J := fun _ ↦ AlmostComplexStructure.ofComplexModule F) (S := fun t : ℝ ↦ S t)
-    (fun t ↦ by simp) hper (fun z b c ↦ by rw [ha, AlmostComplexStructure.ofComplexModule_apply])
-    hlim
-  filter_upwards [hε.eventually (eventually_le_nhds zero_lt_one), hεb] with s hs1 hs t v
-  exact (hs t v).trans (by gcongr; exact mul_le_of_le_one_left (norm_nonneg _) hs1)
 
 /-- **The local `L²` estimate near an exponentially decaying end.** There is a constant `A` such
 that, if `ζ` is `C¹` and `1`-periodic in `t`, and on `(c - 2, c + 2) × [0, 1]` both
@@ -209,7 +186,10 @@ theorem exists_eLpNorm_jet_le_mul_exp_atTop {S : C(AddCircle (1 : ℝ), F →L[�
         ENNReal.ofReal (Cp * Real.exp (-μ * s)) := by
   obtain ⟨C', hC'⟩ := exists_intervalIntegral_norm_sq_le_mul_exp_atTop hS hμ hμν hdet hper ha
     hlim hζ hζper hM hC
-  have hev := eventually_norm_stationaryJetCoeff_apply_le hper ha hlim
+  have hev := eventually_norm_stationaryJetCoeff_apply_le
+    (J := fun _ ↦ AlmostComplexStructure.ofComplexModule F) (S := fun t : ℝ ↦ S t)
+    (fun t ↦ by simp) hper (fun z b c ↦ by rw [ha, AlmostComplexStructure.ofComplexModule_apply])
+    hlim
   obtain ⟨s₁, hs₁⟩ := eventually_atTop.1 hev
   obtain ⟨A, hA, hAu⟩ := exists_setLIntegral_enorm_jet_sq_le_mul_exp (F := F) S
   set m := max (max s₀ s₁) 0
@@ -266,7 +246,10 @@ theorem exists_eLpNorm_jet_le_mul_exp_atBot {S : C(AddCircle (1 : ℝ), F →L[�
         ENNReal.ofReal (Cp * Real.exp (μ * s)) := by
   obtain ⟨C', hC'⟩ := exists_intervalIntegral_norm_sq_le_mul_exp_atBot hS hμ hμν hdet hper ha
     hlim hζ hζper hM hC
-  have hev := eventually_norm_stationaryJetCoeff_apply_le hper ha hlim
+  have hev := eventually_norm_stationaryJetCoeff_apply_le
+    (J := fun _ ↦ AlmostComplexStructure.ofComplexModule F) (S := fun t : ℝ ↦ S t)
+    (fun t ↦ by simp) hper (fun z b c ↦ by rw [ha, AlmostComplexStructure.ofComplexModule_apply])
+    hlim
   obtain ⟨s₁, hs₁⟩ := eventually_atBot.1 hev
   obtain ⟨A, hA, hAu⟩ := exists_setLIntegral_enorm_jet_sq_le_mul_exp (F := F) S
   set m := min (min s₀ s₁) 0
