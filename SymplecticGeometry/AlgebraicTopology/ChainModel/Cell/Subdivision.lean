@@ -27,18 +27,19 @@ The vertices of the subdivision are the barycenters of the faces of the triangul
 simplex of the subdivision exactly when it is nonempty and its faces form a chain under inclusion
 (`SymplecticGeometry.PLCell.mem_subdivision_triangulation_K_iff`).
 
-The vertices are ordered by **decreasing rank**: by the order dual of Mathlib's linear extension
-`LinearExtension` of inclusion of faces, so that a larger face comes first. Tau Ceti's
-`AbstractSimplicialComplex.orderedBarycentricSubdivision` orders the vertices by the linear
-extension itself, that is by increasing rank. On every simplex of the subdivision the rank is
-strictly decreasing (`SymplecticGeometry.PLCell.strictAntiOn_subdivisionRank`): the barycenter of
-the largest face of the chain comes first, as in Tau Ceti's
-`TauCeti.BarycentricSubdivision.vertex`.
+The vertices are ordered by the order dual of Mathlib's `LinearExtension` of inclusion of faces:
+a vertex comes before the vertices of the proper faces of its face. This linear extension is
+chosen, so it compares two faces that do not contain one another in either order, whatever their
+ranks. Along every simplex of the subdivision, whose faces form a chain, the rank is strictly
+decreasing (`SymplecticGeometry.PLCell.strictAntiOn_subdivisionRank`): the barycenter of the
+largest face of the chain comes first, as in Tau Ceti's `TauCeti.BarycentricSubdivision.vertex`.
+Tau Ceti's `AbstractSimplicialComplex.orderedBarycentricSubdivision` orders the vertices by the
+linear extension itself, so that there the rank increases along every simplex.
 
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.subdivision`: the barycentric subdivision of a cell, with its
-  vertices ordered by decreasing rank.
+  vertices ordered by the order dual of a linear extension of inclusion of faces.
 * `SymplecticGeometry.PLCell.subdivisionIso`: the isomorphism of cells, whose map is the identity,
   from a cell to its subdivision.
 * `SymplecticGeometry.PLCell.subdivisionVertexEquiv`: the vertices of the subdivision are the
@@ -77,33 +78,11 @@ universe u
 
 variable (X : PLCell.{u})
 
-/-- The vertices of the barycentric subdivision of the coordinate complex of the triangulation of
-a cell `X`, as a type of their own, are the faces of the triangulating complex of `X`: a vertex is
-the barycenter of its face. These are the vertices of the subdivision `X.subdivision` of `X`. -/
-def subdivisionVertexEquiv :
-    Vertex X.triangulation.K.coordBarycentricSubdivision ≃ Face X.triangulation.K :=
-  (X.triangulation.K.coordBarycentricSubdivisionVerticesEquiv.trans
-    (Vertex.equivVertices _).symm).symm
-
-/-- A vertex of the subdivision of `X` is the barycenter of its face. -/
-@[simp]
-theorem subdivisionVertexEquiv_symm_apply_val (σ : Face X.triangulation.K) :
-    (X.subdivisionVertexEquiv.symm σ).val = X.triangulation.K.coordFaceBarycenter σ := by
-  rw [subdivisionVertexEquiv, Equiv.symm_symm, Equiv.trans_apply,
-    Vertex.equivVertices_symm_apply_val, coe_coordBarycentricSubdivisionVerticesEquiv_apply]
-
-/-- A vertex of the subdivision of `X`, as a point of the coordinate space, is the barycenter of
-its face. -/
-theorem coordFaceBarycenter_subdivisionVertexEquiv
-    (v : Vertex X.triangulation.K.coordBarycentricSubdivision) :
-    X.triangulation.K.coordFaceBarycenter (X.subdivisionVertexEquiv v) = v.val := by
-  rw [← subdivisionVertexEquiv_symm_apply_val, Equiv.symm_apply_apply]
-
 /-- The **retriangulation of a cell by the barycentric subdivision**: the barycentric subdivision
-of the coordinate complex of the triangulation of `X`, with its vertices ordered by decreasing
-rank, through the order dual of a linear extension of inclusion of faces. The body is exposed
-so that its complex, and so the vertex type of `X.subdivision`, is the barycentric subdivision by
-definition, the domain of `SymplecticGeometry.PLCell.subdivisionVertexEquiv`. -/
+of the coordinate complex of the triangulation of `X`, with its vertices ordered by the order dual
+of a linear extension of inclusion of their faces. The body is exposed so that its complex, and
+so the vertex type of `X.subdivision`, is the barycentric subdivision by definition, the domain of
+`SymplecticGeometry.PLCell.subdivisionVertexEquiv`. -/
 @[expose]
 def subdivisionRetriangulation : X.triangulation.Retriangulation where
   complex := X.triangulation.K.coordBarycentricSubdivision
@@ -112,9 +91,12 @@ def subdivisionRetriangulation : X.triangulation.Retriangulation where
     classical
     exact X.triangulation.K.isSubdivision_coordBarycentricSubdivision
   linearOrder := LinearOrder.lift'
-    (fun v => toDual (toLinearExtension (X.subdivisionVertexEquiv v)))
+    (fun v =>
+      toDual (toLinearExtension (X.triangulation.K.coordBarycentricSubdivisionVertexEquiv.symm v)))
     -- `toLinearExtension` is the identity of the type synonym `LinearExtension`.
-    (toDual.injective.comp (X.subdivisionVertexEquiv.injective.comp fun _ _ h => h))
+    (toDual.injective.comp
+      (X.triangulation.K.coordBarycentricSubdivisionVertexEquiv.symm.injective.comp
+        fun _ _ h => h))
 
 @[simp]
 theorem subdivisionRetriangulation_complex :
@@ -123,10 +105,11 @@ theorem subdivisionRetriangulation_complex :
 
 /-- The **barycentric subdivision of a cell** `X`: the cell with the underlying space, strata and
 dimensions of `X`, triangulated by the barycentric subdivision of the coordinate complex of the
-triangulation of `X`, with its vertices ordered by decreasing rank. Its subcomplexes are the
-stratum subcomplexes of this retriangulation. The body is exposed, and `implicit_reducible`, so
-that the vertex type of its triangulation is that of the retriangulation by definition. -/
-@[expose, implicit_reducible]
+triangulation of `X`, with its vertices ordered by the order dual of a linear extension of
+inclusion of their faces. Its subcomplexes are the stratum subcomplexes of this retriangulation.
+The body is exposed so that the vertex type of its triangulation is that of the retriangulation
+by definition. -/
+@[expose]
 def subdivision : PLCell.{u} :=
   (PLTriangulation.ofRetriangulation X.subdivisionRetriangulation).toPLCell
 
@@ -187,6 +170,29 @@ theorem subdivisionIso_idxIso : X.subdivisionIso.idxIso = OrderIso.refl X.Idx :=
 
 /-! ### Vertices and their rank -/
 
+/-- The vertices of the subdivision of a cell `X` are the faces of the triangulating complex of
+`X`: a vertex is the barycenter of its face. This is
+`AbstractSimplicialComplex.coordBarycentricSubdivisionVertexEquiv`, read on the vertex type of the
+triangulation of `X.subdivision`. -/
+def subdivisionVertexEquiv : X.subdivision.triangulation.ι ≃ Face X.triangulation.K :=
+  -- The vertex type of the triangulation of `X.subdivision` is that of the barycentric
+  -- subdivision by definition.
+  X.triangulation.K.coordBarycentricSubdivisionVertexEquiv.symm
+
+/-- A vertex of the subdivision of `X` is the barycenter of its face. -/
+@[simp]
+theorem subdivisionVertexEquiv_symm_apply_val (σ : Face X.triangulation.K) :
+    Vertex.val (X.subdivisionVertexEquiv.symm σ) = X.triangulation.K.coordFaceBarycenter σ :=
+  -- `X.subdivisionVertexEquiv` is the inverse of this bijection by definition.
+  X.triangulation.K.coordBarycentricSubdivisionVertexEquiv_apply_val σ
+
+/-- A vertex of the subdivision of `X`, as a point of the coordinate space, is the barycenter of
+its face. -/
+@[simp]
+theorem coordFaceBarycenter_subdivisionVertexEquiv (v : X.subdivision.triangulation.ι) :
+    X.triangulation.K.coordFaceBarycenter (X.subdivisionVertexEquiv v) = Vertex.val v := by
+  rw [← subdivisionVertexEquiv_symm_apply_val, Equiv.symm_apply_apply]
+
 /-- The order of the vertices of the subdivision of `X` is the order dual of a linear extension
 of inclusion of their faces. -/
 theorem subdivision_le_iff {v w : X.subdivision.triangulation.ι} :
@@ -198,29 +204,28 @@ theorem subdivision_le_iff {v w : X.subdivision.triangulation.ι} :
 extension of inclusion of their faces. -/
 theorem subdivision_lt_iff {v w : X.subdivision.triangulation.ι} :
     v < w ↔ toLinearExtension (X.subdivisionVertexEquiv w) <
-      toLinearExtension (X.subdivisionVertexEquiv v) := by
-  rw [lt_iff_le_not_ge, lt_iff_le_not_ge, subdivision_le_iff, subdivision_le_iff]
+      toLinearExtension (X.subdivisionVertexEquiv v) :=
+  Iff.rfl
 
 /-- A finite set of vertices of the subdivision of a cell `X` is a simplex exactly when it is
 nonempty and its faces form a chain under inclusion. -/
 theorem mem_subdivision_triangulation_K_iff {σ : Finset X.subdivision.triangulation.ι} :
     σ ∈ X.subdivision.triangulation.K ↔
       σ.Nonempty ∧
-        IsChain (· ≤ ·) (X.subdivisionVertexEquiv '' (σ : Set X.subdivision.triangulation.ι)) := by
-  classical
-  suffices h : ∀ τ : Finset (Vertex X.triangulation.K.coordBarycentricSubdivision),
-      τ ∈ Vertex.vertexScheme X.triangulation.K.coordBarycentricSubdivision ↔
-        τ.Nonempty ∧ IsChain (· ≤ ·) (X.subdivisionVertexEquiv '' τ) from
-    -- The complex of the triangulation of `X.subdivision` is the vertex scheme of the subdividing
-    -- complex by definition.
-    h σ
-  intro τ
-  have h : τ.map ⟨Vertex.val, Vertex.val_injective⟩ =
-      (τ.image X.subdivisionVertexEquiv).image X.triangulation.K.coordFaceBarycenter := by
-    rw [Finset.image_image, Finset.map_eq_image]
-    exact Finset.image_congr fun v _ => (X.coordFaceBarycenter_subdivisionVertexEquiv v).symm
-  rw [Vertex.mem_vertexScheme_iff, h, image_mem_coordBarycentricSubdivision_faces_iff,
-    Finset.image_nonempty, Finset.coe_image]
+        IsChain (· ≤ ·) (X.subdivisionVertexEquiv '' (σ : Set X.subdivision.triangulation.ι)) :=
+  -- The complex of the triangulation of `X.subdivision` is the vertex scheme of the barycentric
+  -- subdivision, and `X.subdivisionVertexEquiv` the inverse of its bijection, by definition.
+  mem_vertexScheme_coordBarycentricSubdivision_iff
+
+/-- The vertices of the subdivision of a cell `X` given by a finite set of faces of the
+triangulation of `X` form a simplex exactly when the set is nonempty and a chain under
+inclusion. -/
+theorem map_subdivisionVertexEquiv_symm_mem_subdivision_triangulation_K_iff
+    {ρ : Finset (Face X.triangulation.K)} :
+    ρ.map X.subdivisionVertexEquiv.symm.toEmbedding ∈ X.subdivision.triangulation.K ↔
+      ρ.Nonempty ∧ IsChain (· ≤ ·) (ρ : Set (Face X.triangulation.K)) := by
+  rw [mem_subdivision_triangulation_K_iff, Finset.map_nonempty, Finset.coe_map,
+    Equiv.coe_toEmbedding, Equiv.image_symm_image]
 
 /-- The **rank** of a vertex of the subdivision of a cell `X`: the dimension of the face of the
 triangulation of `X` whose barycenter it is. -/
@@ -230,6 +235,13 @@ def subdivisionRank (v : X.subdivision.triangulation.ι) : ℕ :=
 theorem subdivisionRank_def (v : X.subdivision.triangulation.ι) :
     X.subdivisionRank v = (X.subdivisionVertexEquiv v).val.card - 1 :=
   (rfl)
+
+/-- The rank of the vertex of the subdivision of `X` given by a face is the dimension of the
+face. -/
+@[simp]
+theorem subdivisionRank_symm_apply (σ : Face X.triangulation.K) :
+    X.subdivisionRank (X.subdivisionVertexEquiv.symm σ) = σ.val.card - 1 := by
+  rw [subdivisionRank_def, Equiv.apply_symm_apply]
 
 /-- **The vertices of a simplex of the subdivision are ordered by decreasing rank.** On every
 simplex of the triangulation of the subdivision of a cell, the rank of the vertices is strictly
@@ -243,9 +255,7 @@ theorem strictAntiOn_subdivisionRank {σ : Finset X.subdivision.triangulation.ι
   have hlt := X.subdivision_lt_iff.mp hvw
   rcases hch ⟨v, hv, rfl⟩ ⟨w, hw, rfl⟩ hne with hle | hle
   · exact absurd (toLinearExtension.monotone hle) (not_le.mpr hlt)
-  · have hss : (X.subdivisionVertexEquiv w).val ⊂ (X.subdivisionVertexEquiv v).val :=
-      Finset.ssubset_iff_subset_ne.mpr ⟨hle, fun h => hne (Subtype.ext h).symm⟩
-    have hcard := Finset.card_lt_card hss
+  · have hcard := Finset.card_strictMono (face_lt_iff.mp (lt_of_le_of_ne hle hne.symm))
     have hpos := (X.triangulation.K.isRelLowerSet_faces
       (X.subdivisionVertexEquiv w).property).1.card_pos
     rw [subdivisionRank_def, subdivisionRank_def]

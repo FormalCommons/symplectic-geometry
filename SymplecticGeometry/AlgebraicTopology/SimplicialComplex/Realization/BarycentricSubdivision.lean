@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ImageComplex
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Vertex
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.MapEquiv
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Subdivision.Homeomorph
 
@@ -29,6 +30,8 @@ inclusion.
   on the barycentric subdivision of `K`.
 * `AbstractSimplicialComplex.coordBarycentricSubdivisionVerticesEquiv`: the bijection
   `σ ↦ coordFaceBarycenter K σ` from the faces of `K` onto the vertices of the subdivision.
+* `AbstractSimplicialComplex.coordBarycentricSubdivisionVertexEquiv`: the same bijection, onto
+  the vertices as a type of their own (`Geometry.SimplicialComplex.Vertex`).
 
 ## Main results
 
@@ -38,6 +41,8 @@ inclusion.
   it has finitely many simplices.
 * `AbstractSimplicialComplex.image_mem_coordBarycentricSubdivision_faces_iff`: the barycenters of
   a finite set of faces span a simplex exactly when the set is a nonempty chain.
+* `AbstractSimplicialComplex.mem_vertexScheme_coordBarycentricSubdivision_iff`: the same for a
+  finite set of vertices, on the vertex scheme on `Geometry.SimplicialComplex.Vertex`.
 * `AbstractSimplicialComplex.injOn_card_of_image_mem_coordBarycentricSubdivision_faces`: the faces
   of the vertices of one simplex have pairwise distinct cardinalities, so the vertices of a simplex
   have pairwise distinct ranks.
@@ -65,6 +70,7 @@ public section
 noncomputable section
 
 open Set Function TauCeti.SetLike
+open Geometry.SimplicialComplex (Vertex)
 
 namespace AbstractSimplicialComplex
 
@@ -214,6 +220,53 @@ theorem coordBarycentricSubdivisionVerticesEquiv_symm_mk_coordFaceBarycenter (σ
     K.coordBarycentricSubdivisionVerticesEquiv.symm ⟨K.coordFaceBarycenter σ, h⟩ = σ :=
   K.coordBarycentricSubdivisionVerticesEquiv.symm_apply_eq.mpr <|
     Subtype.ext (K.coe_coordBarycentricSubdivisionVerticesEquiv_apply σ).symm
+
+/-- The bijection `σ ↦ coordFaceBarycenter K σ` from the faces of `K` onto the vertices of the
+barycentric subdivision of the coordinate complex, as a type of their own. -/
+def coordBarycentricSubdivisionVertexEquiv : Face K ≃ Vertex K.coordBarycentricSubdivision :=
+  K.coordBarycentricSubdivisionVerticesEquiv.trans (Vertex.equivVertices _).symm
+
+/-- The vertex of the barycentric subdivision given by a face is the barycenter of the face. -/
+@[simp]
+theorem coordBarycentricSubdivisionVertexEquiv_apply_val (σ : Face K) :
+    (K.coordBarycentricSubdivisionVertexEquiv σ).val = K.coordFaceBarycenter σ := by
+  rw [coordBarycentricSubdivisionVertexEquiv, Equiv.trans_apply,
+    Vertex.equivVertices_symm_apply_val, coe_coordBarycentricSubdivisionVerticesEquiv_apply]
+
+/-- A vertex of the barycentric subdivision is the barycenter of the face that it corresponds
+to. -/
+@[simp]
+theorem coordFaceBarycenter_coordBarycentricSubdivisionVertexEquiv_symm
+    (v : Vertex K.coordBarycentricSubdivision) :
+    K.coordFaceBarycenter (K.coordBarycentricSubdivisionVertexEquiv.symm v) = v.val := by
+  rw [← coordBarycentricSubdivisionVertexEquiv_apply_val, Equiv.apply_symm_apply]
+
+variable {K} in
+/-- A finite set of vertices of the barycentric subdivision of the coordinate complex is a face
+of its vertex scheme exactly when it is nonempty and the faces of `K` that its vertices
+correspond to form a chain under inclusion. -/
+theorem mem_vertexScheme_coordBarycentricSubdivision_iff
+    {τ : Finset (Vertex K.coordBarycentricSubdivision)} :
+    τ ∈ Vertex.vertexScheme K.coordBarycentricSubdivision ↔
+      τ.Nonempty ∧ IsChain (· ≤ ·) (K.coordBarycentricSubdivisionVertexEquiv.symm '' τ) := by
+  classical
+  have h : τ.map ⟨Vertex.val, Vertex.val_injective⟩ =
+      (τ.image K.coordBarycentricSubdivisionVertexEquiv.symm).image K.coordFaceBarycenter := by
+    rw [Finset.image_image, Finset.map_eq_image]
+    exact Finset.image_congr fun v _ =>
+      (K.coordFaceBarycenter_coordBarycentricSubdivisionVertexEquiv_symm v).symm
+  rw [Vertex.mem_vertexScheme_iff, h, image_mem_coordBarycentricSubdivision_faces_iff,
+    Finset.image_nonempty, Finset.coe_image]
+
+variable {K} in
+/-- The vertices of the barycentric subdivision given by a finite set of faces of `K` form a face
+of its vertex scheme exactly when the set is nonempty and a chain under inclusion. -/
+theorem map_mem_vertexScheme_coordBarycentricSubdivision_iff {ρ : Finset (Face K)} :
+    ρ.map K.coordBarycentricSubdivisionVertexEquiv.toEmbedding ∈
+        Vertex.vertexScheme K.coordBarycentricSubdivision ↔
+      ρ.Nonempty ∧ IsChain (· ≤ ·) (ρ : Set (Face K)) := by
+  rw [mem_vertexScheme_coordBarycentricSubdivision_iff, Finset.map_nonempty, Finset.coe_map,
+    Equiv.coe_toEmbedding, Equiv.symm_image_image]
 
 /-- For a finite vertex type, the barycentric subdivision of the coordinate complex has finitely
 many simplices. -/
