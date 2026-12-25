@@ -165,9 +165,9 @@ noncomputable def cechSingularSmallRetraction (q : ℕ) :
     (smallCochainComplexOfFamilyXIso L _ q).inv
 
 /-- The value of the extra codegeneracy on a simplex `τ`, at the tuple `a`. -/
--- `@[simp↓]`: Tau Ceti's `pullback_obj_obj` rewrites the fibre in the type of the left side first,
--- and the left side then no longer matches.
-@[simp↓]
+-- Not `@[simp]` or `@[simp↓]`: the right side is a value in a fibre of `L` used as one of a
+-- pullback of `L`, which holds only by unfolding `pullback`. As a post lemma it never matches; as a
+-- pre-simp lemma it rewrites, but `simp` then cannot close the goal it leaves.
 lemma cochainComplexEval_cechSingularExtraCodegeneracy (p q : ℕ)
     (x : ((cechSingularCosimplicial L U).obj ⦋p + 1⦌).X q) (a : Fin (p + 1) → ι)
     (τ : (TopCat.toSSet.obj (TopCat.of (openCoverTupleIntersection U a))) _⦋q⦌) :
@@ -184,7 +184,11 @@ lemma cochainComplexEval_cechSingularExtraCodegeneracy (p q : ℕ)
   rfl
 
 /-- The value of the retraction on a small simplex `σ`. -/
-@[simp]
+-- `@[simp↓]`: the keys of the left side keep the structure projections of
+-- `(cechSingularCosimplicial L U).obj ⦋0⦌` (an `abbrev` whose body is a `Functor.mk`) and of
+-- `⦋0⦌.len`. `simp` reduces those in a goal before it tries post lemmas, so the keys no longer
+-- match then (`simp -proj` does use the lemma); a pre-simp lemma is tried before that.
+@[simp↓]
 lemma smallCochainComplexOfFamilyEval_cechSingularSmallRetraction (q : ℕ)
     (x : ((cechSingularCosimplicial L U).obj ⦋0⦌).X q)
     (σ : (Y.smallSingularSubcomplex (fun i ↦ (U i : Set Y)) : SSet) _⦋q⦌) :
