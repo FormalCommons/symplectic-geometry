@@ -477,6 +477,10 @@ theorem apply_single_zero (c : X.BoundaryCollar) (x : X.boundary) :
   rw [h0] at h
   exact h
 
+/-- The boundary of `X` lies in the image of a collar of the boundary: `x = c (x, single 0)`. -/
+theorem boundary_subset_range (c : X.BoundaryCollar) : X.boundary ⊆ range c :=
+  fun x hx => ⟨(⟨x, hx⟩, Convexity.StdSimplex.single 0), c.apply_single_zero _⟩
+
 /-- Off `∂X × {0}`, a collar of the boundary is valued in the open greatest stratum: a point
 `c (x, t)` of the boundary is also `c (c (x, t), 0)`, so `t = 0` by injectivity. -/
 theorem stratum_apply_of_ne (c : X.BoundaryCollar) (x : X.boundary)
