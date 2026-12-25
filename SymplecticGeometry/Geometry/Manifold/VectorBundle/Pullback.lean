@@ -15,6 +15,7 @@ import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.TotalSpace.Basic
+import TauCeti.Topology.VectorBundle.Pullback.Hom
 import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
@@ -125,6 +126,13 @@ a family of maps `A x : V x → W (g x)` is a `Cⁿ` section of the bundle of ma
 `Bundle.Pullback.contMDiff_hom_section_iff_totalSpace`): Tau Ceti's
 `TauCeti.contMDiffAt_hom_bundle_iff` turns the section into the map of total spaces from `V` to
 `g *ᵖ W`, and Tau Ceti's `Bundle.Pullback.contMDiffAt_iff` reads that map through its lift to `W`.
+
+For differentiability at a point, a family of maps `A x : V (f x) → W (f x)` along a map `f`
+differentiable there is a differentiable section of the bundle of maps from `f *ᵖ V` to `f *ᵖ W`
+exactly when `x ↦ ⟨f x, A x⟩` is differentiable into the bundle of maps from `V` to `W`
+(`Bundle.Pullback.mdifferentiableAt_hom_section_iff`). Its proof is that of Tau Ceti's
+`Bundle.Pullback.contMDiffAt_hom_section_iff`, with Mathlib's `mdifferentiableAt_hom_bundle` in
+place of `contMDiffAt_hom_bundle`.
 
 ## References
 
@@ -814,5 +822,49 @@ theorem contMDiff_hom_section_iff_totalSpace (g : L) (hg : ContMDiff IX IC n g)
 end Bundle.Pullback
 
 end HomTotalSpace
+
+section HomSectionMDifferentiable
+
+variable {𝕜 B X F G K EB HB EX HX : Type*} [NontriviallyNormedField 𝕜]
+  [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] [TopologicalSpace HB]
+  {IB : ModelWithCorners 𝕜 EB HB} [TopologicalSpace B] [ChartedSpace HB B]
+  [NormedAddCommGroup EX] [NormedSpace 𝕜 EX] [TopologicalSpace HX]
+  {IX : ModelWithCorners 𝕜 EX HX} [TopologicalSpace X] [ChartedSpace HX X]
+  [NormedAddCommGroup F] [NormedSpace 𝕜 F] [NormedAddCommGroup G] [NormedSpace 𝕜 G]
+  {V W : B → Type*}
+  [∀ b, AddCommGroup (V b)] [∀ b, Module 𝕜 (V b)] [∀ b, TopologicalSpace (V b)]
+  [∀ b, AddCommGroup (W b)] [∀ b, Module 𝕜 (W b)] [∀ b, TopologicalSpace (W b)]
+  [∀ b, IsTopologicalAddGroup (W b)] [∀ b, ContinuousSMul 𝕜 (W b)]
+  [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle 𝕜 F V]
+  [TopologicalSpace (TotalSpace G W)] [FiberBundle G W] [VectorBundle 𝕜 G W]
+  [FunLike K X B] [ContinuousMapClass K X B]
+
+namespace Bundle.Pullback
+
+/-- Let `f : X → B` be continuous and differentiable at `x`, and let `A y : V (f y) → W (f y)` be
+a family of linear maps. Then `A` is differentiable at `x` as a section of the bundle of linear
+maps from `f *ᵖ V` to `f *ᵖ W` exactly when `y ↦ ⟨f y, A y⟩` is differentiable at `x` into the
+bundle of linear maps from `V` to `W`. -/
+theorem mdifferentiableAt_hom_section_iff (f : K) {x : X} (hf : MDifferentiableAt IX IB f x)
+    (A : ∀ x, V (f x) →L[𝕜] W (f x)) :
+    MDifferentiableAt IX (IX.prod 𝓘(𝕜, F →L[𝕜] G))
+        (fun x ↦ TotalSpace.mk' (F →L[𝕜] G)
+          (E := fun x ↦ ((f : X → B) *ᵖ V) x →L[𝕜] ((f : X → B) *ᵖ W) x) x (A x)) x ↔
+      MDifferentiableAt IX (IB.prod 𝓘(𝕜, F →L[𝕜] G))
+        (fun x ↦ TotalSpace.mk' (F →L[𝕜] G) (E := fun b ↦ V b →L[𝕜] W b) (f x) (A x)) x := by
+  -- Near `x`, the coordinates of `A` between the pull-backs are its coordinates between `V` and
+  -- `W` at the image points.
+  have heq :
+      (fun y ↦ ContinuousLinearMap.inCoordinates F ((f : X → B) *ᵖ V)
+        G ((f : X → B) *ᵖ W) x y x y (A y)) =ᶠ[nhds x]
+      (fun y ↦ ContinuousLinearMap.inCoordinates F V G W (f x) (f y) (f x) (f y) (A y)) :=
+    (eventually_inCoordinates_pullback_eq f x).mono fun y h ↦ h (A y)
+  rw [mdifferentiableAt_hom_bundle, mdifferentiableAt_hom_bundle]
+  exact ⟨fun h ↦ ⟨hf, h.2.congr_of_eventuallyEq heq.symm⟩,
+    fun h ↦ ⟨mdifferentiableAt_id, h.2.congr_of_eventuallyEq heq⟩⟩
+
+end Bundle.Pullback
+
+end HomSectionMDifferentiable
 
 end
