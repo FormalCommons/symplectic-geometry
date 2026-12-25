@@ -30,7 +30,7 @@ from the pullback along `f` of the structure of `j_* F` to the pushforward along
 pullback of `e` along `f'`. The proof checks this on the images of sections under the unit of the
 pullback adjunction (`EquivariantStructure.IsHom.of_pullbackPushforwardUnit_app`), where the base
 change morphism is the unit along `f'` followed by a restriction
-(`TopCat.Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app'`).
+(`TopCat.Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app`).
 For a subset `Z` of `Y` that each `ρ g` maps into itself, the square of the inclusions
 `i : Z → Y`, `i₁ : j ⁻¹' Z → Y₁` with `j` and its restriction `j_Z : j ⁻¹' Z → Z` gives the case
 of the restriction to `Z` of the structure of `j_* F` and the pushforward along `j_Z` of the
@@ -389,7 +389,7 @@ theorem IsHom.pullbackPushforwardBaseChange_app (h : f' ≫ j = j' ≫ f)
   -- over `j⁻¹ U` and a restriction
   simp only [Category.assoc, Iso.inv_hom_id, Iso.inv_hom_id_assoc, Category.comp_id,
     Sheaf.pushforwardObjObjIso_hom_naturality,
-    Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app'_assoc]
+    Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app_assoc]
   refine congrArg (_ ≫ ·) ?_
   -- the action of `g` on `f'^* F`, moved before the restriction, against the unit over `j⁻¹ U`
   rw [(e.pullbackAction f' hf' g).hom.naturality_assoc,
