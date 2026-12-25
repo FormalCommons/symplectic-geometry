@@ -11,6 +11,7 @@ public import Mathlib.Analysis.Normed.Operator.Fredholm.Basic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.Basic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.ZeroOneForm.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.Fredholm
+import SymplecticGeometry.Geometry.Symplectic.Floer.Sobolev.PathOfLoops
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Limit.Basic
 import TauCeti.Analysis.Fredholm.Pi
 import TauCeti.Analysis.Fredholm.Prod
@@ -54,6 +55,10 @@ rank factor through the finite-dimensional space `x.FiniteDirections`.
   weighted realization is Fredholm.
 
 ## Implementation notes
+
+The two identities for the shifted loops are read from Tau Ceti's
+`TauCeti.Floer.stationaryJetCoeff_sub_smul_fst_apply`, which Tau Ceti keeps `private` and the
+library copies in `SymplecticGeometry/Geometry/Symplectic/Floer/Sobolev/PathOfLoops.lean`.
 
 The assembly follows `StableMap.LinearizationSplitting.isFredholm_sobolevL` and the proof of the
 library's `ContinuousLinearMap.isFredholm_of_apply_eq_piMap_fst_add`, with two families of
@@ -103,14 +108,17 @@ theorem stationaryJetCoeff_shiftedLimitLoopAtBot [FiniteDimensional ℝ F] (δ' 
         (fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ' t) z =
       Floer.stationaryJetCoeff (fun _ ↦ AlmostComplexStructure.ofComplexModule F)
         (fun t : ℝ ↦ Φ.limitLoopAtBot t) z + δ' • ContinuousLinearMap.fst ℝ F (F × F) := by
+  have : FiniteDimensional ℂ F := Module.Finite.of_restrictScalars_finite ℝ ℂ F
   refine ContinuousLinearMap.ext fun v ↦ ?_
-  simp only [add_apply, smul_apply, Floer.stationaryJetCoeff_apply,
-    AlmostComplexStructure.ofComplexModule_apply, shiftedLimitLoopAtBot_apply,
-    ContinuousLinearMap.id_apply,
-    ContinuousLinearMap.coe_fst', smul_sub, smul_add]
-  rw [smul_comm Complex.I δ' (Complex.I • v.1), smul_smul, Complex.I_mul_I, neg_one_smul,
-    smul_neg]
-  abel
+  have h := Floer.stationaryJetCoeff_sub_smul_fst_apply (S := Φ.limitLoopAtBot)
+    (lam := fun _ ↦ -δ') z v
+  rw [show Floer.stationaryJetCoeff (fun _ ↦ AlmostComplexStructure.ofComplexModule F)
+      (fun t : ℝ ↦ Φ.limitLoopAtBot t) z + δ' • ContinuousLinearMap.fst ℝ F (F × F) =
+    Floer.stationaryJetCoeff (fun _ ↦ AlmostComplexStructure.ofComplexModule F)
+      (fun t : ℝ ↦ Φ.limitLoopAtBot t) z -
+        (fun _ : ℝ ↦ -δ') z.1 • ContinuousLinearMap.fst ℝ F (F × F) by module, h,
+    Floer.stationaryJetCoeff_apply, AlmostComplexStructure.ofComplexModule_apply]
+  simp [shiftedLimitLoopAtBot_apply]
 
 /-- Shifting the limit loop at `+∞` by `-δ' i` subtracts `δ' • fst` from the stationary field
 `∂ₛ + i (∂ₜ - S_t)`. -/
@@ -120,14 +128,11 @@ theorem stationaryJetCoeff_shiftedLimitLoopAtTop [FiniteDimensional ℝ F] (δ' 
         (fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ' t) z =
       Floer.stationaryJetCoeff (fun _ ↦ AlmostComplexStructure.ofComplexModule F)
         (fun t : ℝ ↦ Φ.limitLoopAtTop t) z - δ' • ContinuousLinearMap.fst ℝ F (F × F) := by
+  have : FiniteDimensional ℂ F := Module.Finite.of_restrictScalars_finite ℝ ℂ F
   refine ContinuousLinearMap.ext fun v ↦ ?_
-  simp only [sub_apply, smul_apply, Floer.stationaryJetCoeff_apply,
-    AlmostComplexStructure.ofComplexModule_apply, shiftedLimitLoopAtTop_apply,
-    ContinuousLinearMap.id_apply,
-    ContinuousLinearMap.coe_fst', smul_sub]
-  rw [smul_comm Complex.I δ' (Complex.I • v.1), smul_smul, Complex.I_mul_I, neg_one_smul,
-    smul_neg]
-  abel
+  rw [Floer.stationaryJetCoeff_sub_smul_fst_apply (S := Φ.limitLoopAtTop) (lam := fun _ ↦ δ'),
+    Floer.stationaryJetCoeff_apply, AlmostComplexStructure.ofComplexModule_apply]
+  simp [shiftedLimitLoopAtTop_apply]
 
 end CylinderFrame
 
