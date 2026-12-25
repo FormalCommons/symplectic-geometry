@@ -171,7 +171,7 @@ theorem isHom_regZeroSetSliceNormalOrientationIso_hom {I J : Finset A} (h : I �
       (e'' := orientationSheafEquivariantStructure k
         (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)) (𝒜.regLocusAct J))
       (π := MonoidHom.id _) (π' := MonoidHom.id _) hw hzJ
-      (EquivariantStructure.comp_apply_eq_comp_comp_apply _ _ _ _ hr hc)
+      (TopCat.comp_apply_eq_of_semiconj_of_semiconj _ _ _ _ hr hc)
       (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp h)).comp
     (EquivariantStructure.IsHom.pullbackCompIsoOfEq_inv_app
       (e'' := orientationSheafEquivariantStructure k
@@ -188,7 +188,7 @@ theorem isHom_regZeroSetSliceNormalOrientationIso_hom {I J : Finset A} (h : I �
       (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusAct I))
     (π := Finset.restrict₂MonoidHom Γ h) (π' := MonoidHom.id _)
     (𝒜.ofHom_regZeroSetSliceFootprint_restrictAction h) hzI
-    (EquivariantStructure.comp_apply_eq_comp_comp_apply (MonoidHom.id _)
+    (TopCat.comp_apply_eq_of_semiconj_of_semiconj (MonoidHom.id _)
       (Finset.restrict₂MonoidHom Γ h) _ _ hr hψC)
     (𝒜.ofHom_regZeroSetSliceFootprint_comp h)
   simp only [EquivariantStructure.comap_id] at h5

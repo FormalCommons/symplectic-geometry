@@ -161,13 +161,6 @@ theorem map_actionHom_obj_map_obj (hp : ∀ g y, p (ρ g y) = p y) (g : G) (U : 
     (Opens.map (actionHom ρ g)).obj ((Opens.map p).obj U) = (Opens.map p).obj U := by
   rw [← Opens.map_comp_obj, actionHom_comp_eq p hp g]
 
-/-- A map `p` with `p ∘ ρ g = p` for all `g` is equivariant for the trivial action of `G` on its
-target, the form of hypothesis that `EquivariantStructure.pullback` takes. -/
-theorem apply_eq_one_apply (hp : ∀ g y, p (ρ g y) = p y) :
-    ∀ g y, p (ρ g y) = (1 : G →* (X ≃ₜ X)) g (p y) := fun g y ↦ by
-  rw [MonoidHom.one_apply, Homeomorph.one_apply]
-  exact hp g y
-
 end Invariant
 
 section EquivariantMap
