@@ -417,21 +417,6 @@ This fails in general for the exit point from the last box `n`, which lies below
 theorem le_exit_castSucc (j : Fin n) : f q ≤ f ((P (0, s, v₀)).2.2 j.castSucc).2 :=
   (hb.le_c j.succ).trans (hb.exit_castSucc_mem_Ioo j).1.le
 
-/-- If the broken chain passes through more than one box, or if `q ≠ D.c 1`, the level of its exit
-point from box `0` lies strictly between those of `q` and `D.c 1`. -/
-theorem exit_zero_mem_Ioo (hnq : 0 < n ∨ q ≠ D.c 1) :
-    f ((P (0, s, v₀)).2.2 0).2 ∈ Ioo (f q) (f (D.c 1)) := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · have h := hb.exit_last_mem_Ioo (hnq.resolve_left (lt_irrefl 0))
-    rw [Fin.last_zero] at h
-    exact h
-  · obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
-    have h := hb.exit_castSucc_mem_Ioo 0
-    rw [Fin.castSucc_zero] at h
-    have h₂ := h.2
-    rw [Fin.val_zero, zero_add] at h₂
-    exact ⟨(hb.le_c ⟨1, by omega⟩).trans_lt h.1, h₂⟩
-
 /-- Unless `j` is the last box and `q` is its critical point `D.c (n + 1)`, the level of the exit
 point of the broken chain from box `j` lies strictly between those of `q` and `D.c (j + 1)`. -/
 theorem exit_mem_Ioo (j : Fin (n + 1)) (hnq : (j : ℕ) < n ∨ q ≠ D.c (n + 1)) :
@@ -441,6 +426,17 @@ theorem exit_mem_Ioo (j : Fin (n + 1)) (hnq : (j : ℕ) < n ∨ q ≠ D.c (n + 1
     exact ⟨(hb.le_c ⟨j + 1, by omega⟩).trans_lt h.1, h.2⟩
   · obtain rfl : j = Fin.last n := Fin.ext (by have := j.isLt; simp only [Fin.val_last]; omega)
     exact hb.exit_last_mem_Ioo (hnq.resolve_left (by simp))
+
+/-- If the broken chain passes through more than one box, or if `q ≠ D.c 1`, the level of its exit
+point from box `0` lies strictly between those of `q` and `D.c 1`: the case `j = 0` of
+`BoxChainData.IsGluingTower.IsBrokenChainRecord.exit_mem_Ioo`. -/
+theorem exit_zero_mem_Ioo (hnq : 0 < n ∨ q ≠ D.c 1) :
+    f ((P (0, s, v₀)).2.2 0).2 ∈ Ioo (f q) (f (D.c 1)) := by
+  have h := hb.exit_mem_Ioo 0 (by
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · exact Or.inr (hnq.resolve_left (lt_irrefl 0))
+    · exact Or.inl hn)
+  rwa [Fin.val_zero, zero_add] at h
 
 /-- The exit point of the broken chain from box `0` lies on the orbit of `(D.B 0).read (0, v₀)`
 if the chain passes through box `0` alone, and on the orbit of `x 0` otherwise. -/

@@ -53,7 +53,9 @@ shifted cylinders that the parametric theorems take, at these parameters and on 
 `cylinderKt_eq_and_eventually_contMDiffOn_isComplexLinearMap_integrableOn_cylinderMap`: the
 Hamiltonians are those along the flow lines, and, stated eventually in `k` as the parametric
 theorems take them, the shifted cylinders are `C³`, solve the Floer equation and have integrable
-energy densities.
+energy densities. The two together, with these hypotheses along any subsequence and on the open
+ball about `0` whose closure is the window of the data, are
+`exists_isUniformFloerData_closedBall_forall_eventually_contMDiffOn_cylinderMap`.
 
 ## Proof
 
@@ -179,6 +181,58 @@ theorem cylinderKt_eq_and_eventually_contMDiffOn_isComplexLinearMap_integrableOn
       (x k).isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt φ (i k) (hr' k) w,
     .of_forall fun k ↦ ((x k).continuous_floerEnergyDensity_cylinderKt_cylinderMap φ (r k) (i k)
       (c k)).continuousOn.integrableOn_ball⟩
+
+omit [I.Boundaryless] in
+/-- **Uniform data along the shifted cylinders and their regularity, in parametric form.** Let
+`M` be a compact manifold, `σ` a family of Floer data over the `n`-simplex, and `e : M → F` a
+`C¹` map into a normed space. For trajectories `x_k` of type `(σ, γx, γy k, β k)`, cylinders
+`i_k` of `x_k`, reals `c_k` and a finite set `Z` of `ℝ²`, write
+`u_k (s, t) = x_k.cylinderMap i_k (c_k + s, t)`. There are a compact set `C`, a map `φ`,
+parameters `r_k ∈ C`, a radius `S`, constants `c'`, `B` and a set `W` as in
+`exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall`, such that for every map
+`χ : ℕ → ℕ`:
+
+* the Hamiltonians `σ.cylinderKt φ r_{χ k}` at `(s, t)` are those along the flow line of the
+  cylinder `i_{χ k}` at `(c_{χ k} + s, t)`;
+* on `ball 0 S`, eventually in `k`, the `u_{χ k}` are `C³`, solve the Floer equation for the data
+  `σ.cylinderJ φ r_{χ k}`, `σ.cylinderKt φ r_{χ k} dt`, and have integrable energy densities for
+  these data.
+
+These are the data and the hypotheses on the maps that the parametric theorems on bubble levels
+and trees take, for the shifted cylinders; the data do not depend on `χ`. -/
+theorem exists_isUniformFloerData_closedBall_forall_eventually_contMDiffOn_cylinderMap
+    (he : ContMDiff I 𝓘(ℝ, F) 1 e)
+    {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1} {β
+        : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop γx)} {x : (k : ℕ) →
+        Trajectory σ γx (γy k) (β k)}
+    (i : (k : ℕ) → Fin ((x k).domain.length + 1)) (c : ℕ → ℝ) (Z : Finset (ℝ × ℝ)) :
+    ∃ (C : Set (Fin (n + 1) → ℝ)) (φ : (Fin (n + 1) → ℝ) → orderPolytope (Fin n))
+      (r : ℕ → Fin (n + 1) → ℝ) (S c' B : ℝ) (W : Set ((Fin (n + 1) → ℝ) × (ℝ × ℝ))),
+      IsCompact C ∧ (∀ k, r k ∈ C) ∧ (∀ k, (φ (r k) : Fin n → ℝ) = (x k).flowLine (i k) (c k)) ∧
+      (∀ k, σ.cylinderKt φ (r k) =
+        fun w ↦ σ.flowLineHamiltonian ((x k).flowLine (i k)) (c k + w.1, w.2)) ∧
+      (Z : Set (ℝ × ℝ)) ⊆ ball 0 S ∧
+      σ.isNondegenerate.IsUniformFloerData e (σ.cylinderJ φ) (fun _ _ _ ↦ 0) (σ.cylinderKt φ) W
+        C (closedBall 0 S) c' B ∧
+      ∀ χ : ℕ → ℕ,
+      (fun k ↦ σ.cylinderKt φ (r (χ k))) =
+          (fun k w ↦ σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2)) ∧
+        (∀ᶠ k in atTop, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3
+          (fun w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2))
+          (ball (0 : ℝ × ℝ) S)) ∧
+        (∀ᶠ k in atTop, ∀ w ∈ ball (0 : ℝ × ℝ) S,
+          IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+            (σ.cylinderJ φ (r (χ k)) w ((x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2)))
+            (ω.perturbedMFDeriv (fun _ _ ↦ 0) (σ.cylinderKt φ (r (χ k)))
+              (fun w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2)) w).toLinearMap) ∧
+        ∀ᶠ k in atTop, IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.cylinderKt φ (r (χ k)))
+          (fun w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2)))
+          (ball (0 : ℝ × ℝ) S) := by
+  obtain ⟨C, φ, r, S, c', B, W, hC, hrC, hr', hKt, hS, hF⟩ :=
+    exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall (x := x) he i c Z
+  exact ⟨C, φ, r, S, c', B, W, hC, hrC, hr', hKt, hS, hF, fun χ ↦
+    cylinderKt_eq_and_eventually_contMDiffOn_isComplexLinearMap_integrableOn_cylinderMap φ
+      (fun k ↦ hr' (χ k)) 0 S⟩
 
 /-- **Bubble trees with small neck energy at the bubbling points of the shifted cylinders of
 trajectories.** Let `M` be a compact boundaryless manifold, `σ` a family of Floer data over the
