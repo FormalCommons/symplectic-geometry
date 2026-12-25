@@ -203,14 +203,12 @@ theorem realizationToAmbient_realizationHomeomorph_stratumSimplicialMap_realizat
     r.complex.realizationToAmbient
         (Vertex.realizationHomeomorph r.complex ((stratumSimplicialMap r s).realizationMap y)) =
       (r.complex.restrictConvexHull (X.stratumComplex s).space).realizationToAmbient y := by
-  rw [Geometry.SimplicialComplex.realizationToAmbient_apply,
-    Geometry.SimplicialComplex.realizationToAmbient_apply,
-    Vertex.realizationHomeomorph_apply_val, SimplicialMap.realizationMap_val,
-    coe_stratumSimplicialMap, ← Finsupp.mapDomain_comp, Finsupp.linearCombination_mapDomain]
+  rw [Vertex.realizationToAmbient_realizationHomeomorph,
+    Geometry.SimplicialComplex.realizationToAmbient_apply, SimplicialMap.realizationMap_val,
+    coe_stratumSimplicialMap, Finsupp.linearCombination_mapDomain]
   congr 2
   funext v
-  rw [Function.comp_apply, Function.comp_apply, Vertex.coe_equivVertices_apply,
-    stratumVertexMap_apply_val]
+  rw [Function.comp_apply, stratumVertexMap_apply_val]
 
 end PLCell
 

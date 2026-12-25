@@ -23,8 +23,9 @@ of `s`: every element of `s` is a leaf attached to a constant level, the root is
 every constant level has at least two children, and the bubbling point of each level on its parent
 is the limit of the rescaled difference of its centre and its parent's centre, rescaled by the
 parent's scale. The scale of every constant level tends to `0`, a child's scale is infinitely
-smaller than its parent's, and the root's centres tend to `q`
-(`SymplecticGeometry.Floer.exists_strictMono_bubbleLevelTree_of_tendsto`).
+smaller than its parent's, and the root's centres tend to `q`. Such a tree, with its centres and
+scales, is a `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree`, and
+`SymplecticGeometry.Floer.exists_strictMono_bubbleLevelTree_of_tendsto` finds one.
 
 This is the combinatorial step of the rescaling argument at a point where marked points collide,
 as in the proof of Theorem 5.3.1 of [McDuffSalamon2012]: the first scale is the spread of all the
@@ -47,6 +48,11 @@ the scale of a child cluster over that of its parent tends to `0` by
 distinct points of its limit configuration because two of its points land together only inside a
 smaller cluster, which lies inside one child; and a cluster has at least two children because
 its limit configuration has two points at distance one.
+
+## Main definitions
+
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree`: a rooted tree of bubble levels, with
+  centres and scales of its levels, that is a tree of rescaled differences of given points.
 
 ## Main results
 
@@ -377,11 +383,13 @@ open scoped Finset
 
 namespace SymplecticGeometry.Floer
 
-/-- **The tree of rescaled differences.** Let `z a ν`, for `a` in a finite type `s` with at least
-two elements, be points of the plane, pairwise distinct for each `ν`, that all tend to `q`. Along a
-subsequence `φ` there are a rooted tree of bubble levels `T`, an embedding `e` of `s` into its
-levels, and for each level `j` centres `c j ν` and scales `ε j ν`, such that, calling the levels
-outside the range of `e` *constant levels*:
+namespace BubbleLevelTree
+
+variable {w₀ : ℝ × ℝ} {s : Type*}
+
+/-- **A tree of rescaled differences** of the points `z a ν ∈ ℝ × ℝ`, for `a ∈ s`, tending to `q`
+along the subsequence `φ`. The embedding `e` makes the elements of `s` levels of `T`; the other
+levels, the *constant levels*, have centres `c j ν` and scales `ε j ν`, and
 
 * the root is a constant level, an element of `s` has no child, and its parent is a constant
   level;
@@ -390,22 +398,50 @@ outside the range of `e` *constant levels*:
 * a constant level `i` with parent `j` has `(ε j (φ ν))⁻¹ • (c i (φ ν) - c j (φ ν)) → T.w i` and
   `ε i (φ ν) / ε j (φ ν) → 0`;
 * an element `a` of `s` with parent `j` has `(ε j (φ ν))⁻¹ • (z a (φ ν) - c j (φ ν)) → T.w (e a)`;
-* every constant level has two distinct children. -/
+* every constant level has at least two children.
+
+The centres and scales of the levels `e a` play no role. -/
+structure IsRescalingTree (T : BubbleLevelTree w₀) (z : s → ℕ → ℝ × ℝ) (q : ℝ × ℝ) (φ : ℕ → ℕ)
+    (e : s ↪ T.ι) (c : T.ι → ℕ → ℝ × ℝ) (ε : T.ι → ℕ → ℝ) : Prop where
+  /-- The root is a constant level. -/
+  root_notMem_range : T.root ∉ range e
+  /-- An element of `s` has no child. -/
+  parent_ne_some_apply (a : s) (i : T.ι) : T.parent i ≠ some (e a)
+  /-- The parent of an element of `s` is a constant level. -/
+  notMem_range_of_parent_apply_eq_some {a : s} {j : T.ι} (h : T.parent (e a) = some j) :
+    j ∉ range e
+  /-- The scales of a constant level are positive. -/
+  scale_pos {j : T.ι} (hj : j ∉ range e) (ν : ℕ) : 0 < ε j ν
+  /-- The scales of a constant level tend to `0` along `φ`. -/
+  tendsto_scale {j : T.ι} (hj : j ∉ range e) : Tendsto (fun ν ↦ ε j (φ ν)) atTop (𝓝 0)
+  /-- The centres of the root tend to `q` along `φ`. -/
+  tendsto_center_root : Tendsto (fun ν ↦ c T.root (φ ν)) atTop (𝓝 q)
+  /-- A constant level is found on its parent at the limit of the differences of their centres,
+  rescaled by the parent's scales. -/
+  tendsto_center {i : T.ι} (hi : i ∉ range e) {j : T.ι} (h : T.parent i = some j) :
+    Tendsto (fun ν ↦ (ε j (φ ν))⁻¹ • (c i (φ ν) - c j (φ ν))) atTop (𝓝 (T.w i))
+  /-- The scales of a constant level are infinitely smaller than those of its parent. -/
+  tendsto_scale_div {i : T.ι} (hi : i ∉ range e) {j : T.ι} (h : T.parent i = some j) :
+    Tendsto (fun ν ↦ ε i (φ ν) / ε j (φ ν)) atTop (𝓝 0)
+  /-- An element `a` of `s` is found on its parent at the limit of the differences of `z a` and
+  the parent's centres, rescaled by the parent's scales. -/
+  tendsto_point {a : s} {j : T.ι} (h : T.parent (e a) = some j) :
+    Tendsto (fun ν ↦ (ε j (φ ν))⁻¹ • (z a (φ ν) - c j (φ ν))) atTop (𝓝 (T.w (e a)))
+  /-- Every constant level has at least two children. -/
+  two_le_natCard {j : T.ι} (hj : j ∉ range e) : 2 ≤ Nat.card {b // T.parent b = some j}
+
+end BubbleLevelTree
+
+/-- **The tree of rescaled differences.** Let `z a ν`, for `a` in a finite type `s` with at least
+two elements, be points of the plane, pairwise distinct for each `ν`, that all tend to `q`. Along a
+subsequence `φ` there are a rooted tree of bubble levels `T`, an embedding `e` of `s` into its
+levels, and for each level `j` centres `c j ν` and scales `ε j ν`, that form a tree of rescaled
+differences of `z` (`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree`). -/
 theorem exists_strictMono_bubbleLevelTree_of_tendsto {s : Type} [Fintype s]
     (hs : 1 < Fintype.card s) {z : s → ℕ → ℝ × ℝ} (hz : ∀ ν, Injective (z · ν)) {q : ℝ × ℝ}
     (hq : ∀ a, Tendsto (z a) atTop (𝓝 q)) (w₀ : ℝ × ℝ) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ (T : BubbleLevelTree w₀) (e : s ↪ T.ι)
-      (c : T.ι → ℕ → ℝ × ℝ) (ε : T.ι → ℕ → ℝ),
-      T.root ∉ range e ∧ (∀ a i, T.parent i ≠ some (e a)) ∧
-      (∀ a j, T.parent (e a) = some j → j ∉ range e) ∧
-      (∀ j ∉ range e, (∀ ν, 0 < ε j ν) ∧ Tendsto (fun ν ↦ ε j (φ ν)) atTop (𝓝 0)) ∧
-      Tendsto (fun ν ↦ c T.root (φ ν)) atTop (𝓝 q) ∧
-      (∀ i ∉ range e, ∀ j, T.parent i = some j →
-        Tendsto (fun ν ↦ (ε j (φ ν))⁻¹ • (c i (φ ν) - c j (φ ν))) atTop (𝓝 (T.w i)) ∧
-        Tendsto (fun ν ↦ ε i (φ ν) / ε j (φ ν)) atTop (𝓝 0)) ∧
-      (∀ a j, T.parent (e a) = some j →
-        Tendsto (fun ν ↦ (ε j (φ ν))⁻¹ • (z a (φ ν) - c j (φ ν))) atTop (𝓝 (T.w (e a)))) ∧
-      ∀ j ∉ range e, ∃ i₁ i₂, i₁ ≠ i₂ ∧ T.parent i₁ = some j ∧ T.parent i₂ = some j := by
+      (c : T.ι → ℕ → ℝ × ℝ) (ε : T.ι → ℕ → ℝ), T.IsRescalingTree z q φ e c ε := by
   classical
   obtain ⟨φ, hφ, 𝒞, h𝒞, -, huniv⟩ :=
     exists_strictMono_isGhostTree (S := (Finset.univ : Finset s)) fun ν ↦ (hz ν).injOn
@@ -435,25 +471,33 @@ theorem exists_strictMono_bubbleLevelTree_of_tendsto {s : Type} [Fintype s]
     rw [clusterTree_w, levelW_of_levelParent_eq_some hi]
     exact hζlim P.val P.property _ (((levelParent_eq_some_iff hlam htwo).1 hi).1.subset
       (levelRep_mem hne i)) _ (levelRep_mem hne _)
+  -- The scales of a cluster are positive and tend to `0`.
+  have hscale {j : T.ι} (hj : j ∉ range e) :
+      (∀ ν, 0 < ε j ν) ∧ Tendsto (fun ν ↦ ε j (φ ν)) atTop (𝓝 0) := by
+    obtain ⟨C, rfl⟩ := (hrange j).1 hj
+    obtain ⟨k, hk, l, hl, hkl⟩ := Finset.one_lt_card.1 (htwo C.val C.property)
+    refine ⟨fun ν ↦ diam_pos ⟨z k ν, mem_image_of_mem _ hk, z l ν, mem_image_of_mem _ hl,
+      fun h ↦ hkl (hz ν h)⟩ (C.val.finite_toSet.image _).isBounded, ?_⟩
+    exact (tendsto_diam_image_finset_of_tendsto fun a _ ↦ hq a).comp hφ.tendsto_atTop
+  -- A cluster is found on its parent at the limit of its rescaled centres, at a smaller scale.
+  have hchild {i : T.ι} (hi : i ∉ range e) {j : T.ι} (h : T.parent i = some j) :
+      Tendsto (fun ν ↦ (ε j (φ ν))⁻¹ • (c i (φ ν) - c j (φ ν))) atTop (𝓝 (T.w i)) ∧
+        Tendsto (fun ν ↦ ε i (φ ν) / ε j (φ ν)) atTop (𝓝 0) := by
+    replace h := (clusterTree_parent _).symm.trans h
+    obtain ⟨C, rfl⟩ := (hrange i).1 hi
+    obtain ⟨P, rfl⟩ := levelParent_eq_some_inl h
+    exact ⟨hlim h, h𝒞.tendsto_diam_div_diam_of_ssubset P.property C.property
+      ((levelParent_eq_some_iff hlam htwo).1 h).1⟩
   refine ⟨φ, hφ, T, e, c, ε, (hrange _).2 ⟨_, clusterTree_root⟩, fun a i h ↦ ?_,
-    fun a j h ↦ ?_, fun j hj ↦ ?_, ?_, fun i hi j h ↦ ?_, fun a j h ↦ ?_, fun j hj ↦ ?_⟩
+    fun {a j} h ↦ ?_, fun hj ↦ (hscale hj).1, fun hj ↦ (hscale hj).2,
+    (hq _).comp hφ.tendsto_atTop, fun hi _ h ↦ (hchild hi h).1, fun hi _ h ↦ (hchild hi h).2,
+    fun {a j} h ↦ ?_, fun {j} hj ↦ ?_⟩
   · replace h := (clusterTree_parent _).symm.trans h
     obtain ⟨P, hP⟩ := levelParent_eq_some_inl h
     exact Sum.inr_ne_inl hP
   · replace h := (clusterTree_parent _).symm.trans h
     obtain ⟨P, rfl⟩ := levelParent_eq_some_inl h
     exact (hrange _).2 ⟨P, rfl⟩
-  · obtain ⟨C, rfl⟩ := (hrange j).1 hj
-    obtain ⟨k, hk, l, hl, hkl⟩ := Finset.one_lt_card.1 (htwo C.val C.property)
-    refine ⟨fun ν ↦ diam_pos ⟨z k ν, mem_image_of_mem _ hk, z l ν, mem_image_of_mem _ hl,
-      fun h ↦ hkl (hz ν h)⟩ (C.val.finite_toSet.image _).isBounded, ?_⟩
-    exact (tendsto_diam_image_finset_of_tendsto fun a _ ↦ hq a).comp hφ.tendsto_atTop
-  · exact (hq _).comp hφ.tendsto_atTop
-  · replace h := (clusterTree_parent _).symm.trans h
-    obtain ⟨C, rfl⟩ := (hrange i).1 hi
-    obtain ⟨P, rfl⟩ := levelParent_eq_some_inl h
-    exact ⟨hlim h, h𝒞.tendsto_diam_div_diam_of_ssubset P.property C.property
-      ((levelParent_eq_some_iff hlam htwo).1 h).1⟩
   · replace h := (clusterTree_parent _).symm.trans h
     obtain ⟨P, rfl⟩ := levelParent_eq_some_inl h
     exact hlim h
@@ -462,7 +506,8 @@ theorem exists_strictMono_bubbleLevelTree_of_tendsto {s : Type} [Fintype s]
     obtain ⟨k, hk, l, hl, hkl⟩ := hζone P.val P.property
     obtain ⟨i₁, hi₁, hk₁⟩ := exists_levelParent_eq_some_mem hlam htwo P hk
     obtain ⟨i₂, hi₂, hl₂⟩ := exists_levelParent_eq_some_mem hlam htwo P hl
-    refine ⟨i₁, i₂, ?_, (clusterTree_parent i₁).trans hi₁, (clusterTree_parent i₂).trans hi₂⟩
+    refine T.two_le_natCard_of_parent_eq_some ?_ ((clusterTree_parent i₁).trans hi₁)
+      ((clusterTree_parent i₂).trans hi₂)
     rintro rfl
     have hζ : ∀ P ∈ 𝒞, ∀ k ∈ P, ∀ l ∈ P, (∃ U ∈ 𝒞, U ⊂ P ∧ k ∈ U ∧ l ∈ U) → ζ P k = ζ P l :=
       fun P hP k hk l hl h ↦ (hζiff P hP k hk l hl).2 (.inr h)
