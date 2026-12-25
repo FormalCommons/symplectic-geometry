@@ -95,11 +95,14 @@ the stable and `o` in the unstable set of `D.c (j + 1)`.
 Then for every time `t₀` and every neighbourhood `V` of `o` there is a neighbourhood `N` of `e`
 with the following property. For every broken trajectory `u` from `p` to `q` near the one
 recorded by `P (0, s, v₀)` whose transit time from the level of `e` to the level of `o` is finite,
-and every point `z` of the box of radius `r₁` with `‖z.2‖ ≤ D.ρ₀ j` that box `j` reads in `N`
-on the orbit of the point of `u` on the level of `e`, there is a time `t ≥ t₀` such that the
-point `y` read from `D.Φ j t z` lies in `V` and on the orbit of the point of `u` on the level of
-`o`, and `((D.B j).read z, y)` is a piece of box `j` at the time `t` with any exit
-(`BoxChainData.segmentPieces`), along every disc `γ'` with `γ' z.2 = z.1`. -/
+and every point `z` of the box of radius `r₁` with `‖z.2‖ ≤ ρ₁` that box `j` reads in `N` on
+the orbit of the point of `u` on the level of `e`, there is a time `t ≥ t₀` such that the point
+`y` read from `D.Φ j t z` lies in `V` and on the orbit of the point of `u` on the level of `o`,
+and `((D.B j).read z, y)` is a piece of box `j` at the time `t` with any exit
+(`BoxChainData.segmentPieces`), along every disc `γ'` with `γ' z.2 = z.1`, for the data whose box
+`j` has the radius `r₁` and the entrance radius `ρ₁` (`BoxChainData.updateBox`; the transition
+time `T₁` is not read). For `ρ₁ = D.ρ₀ j` and `r₁ = D.r j` these are the pieces of `D`
+(`BoxChainData.segmentPieces_updateBox_self`). -/
 theorem IsGluingTower.exists_nhds_eventually_mem_segmentPieces
     (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
@@ -117,7 +120,7 @@ theorem IsGluingTower.exists_nhds_eventually_mem_segmentPieces
     {v₁ : (D.B j).unstable} (hv₁ : ‖v₁‖ ≤ r₁)
     (ho₁ : ((P (0, s, v₀)).2.2 j).2 = (D.B j).read (0, v₁))
     (hU : ((P (0, s, v₀)).2.2 j).2 ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
-    (t₀ : ℝ) {V : Set M} (hV : V ∈ 𝓝 ((P (0, s, v₀)).2.2 j).2) :
+    (ρ₁ T₁ t₀ : ℝ) {V : Set M} (hV : V ∈ 𝓝 ((P (0, s, v₀)).2.2 j).2) :
     ∃ N ∈ 𝓝 ((P (0, s, v₀)).2.2 j).1,
       ∀ᶠ u in 𝓝[(negGradientFlow g hf).brokenTrajectorySpace f lv p q]
           D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p),
@@ -126,7 +129,7 @@ theorem IsGluingTower.exists_nhds_eventually_mem_segmentPieces
             (f ((P (0, s, v₀)).2.2 j).2) ≠ ⊤ →
           ∀ z ∈ closedBall (0 : (D.B j).stable) r₁ ×ˢ
               closedBall (0 : (D.B j).unstable) r₁,
-            ‖z.2‖ ≤ D.ρ₀ j → (D.B j).read z ∈ N →
+            ‖z.2‖ ≤ ρ₁ → (D.B j).read z ∈ N →
             (D.B j).read z ∈ (negGradientFlow g hf).orbit
                 ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
                   ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f ((P (0, s, v₀)).2.2 j).1)) →
@@ -136,14 +139,11 @@ theorem IsGluingTower.exists_nhds_eventually_mem_segmentPieces
                 ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
                   ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f ((P (0, s, v₀)).2.2 j).2)) ∧
               ∀ γ' : (D.B j).unstable → (D.B j).stable, γ' z.2 = z.1 →
-                ((D.B j).read z, (D.B j).read (D.Φ j t z)) ∈ D.segmentPieces j γ' univ t := by
+                ((D.B j).read z, (D.B j).read (D.Φ j t z)) ∈
+                  (D.updateBox j ρ₁ r₁ T₁).segmentPieces j γ' univ t := by
   set φ := negGradientFlow g hf
   set e := ((P (0, s, v₀)).2.2 j).1
   set o := ((P (0, s, v₀)).2.2 j).2
-  -- The box of radius `r₁` lies in that of radius `D.r j`, where `segmentPieces` asks the orbit
-  -- to stay.
-  have hKD : closedBall (0 : (D.B j).stable) r₁ ×ˢ closedBall (0 : (D.B j).unstable) r₁ ⊆
-      closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) := by gcongr
   set K := closedBall (0 : (D.B j).stable) r₁ ×ˢ closedBall (0 : (D.B j).unstable) r₁
   have hoe : f o < f e := hc.1.trans hc.2
   -- The exit point is not the critical point, so `v₁ ≠ 0`.
@@ -264,8 +264,8 @@ theorem IsGluingTower.exists_nhds_eventually_mem_segmentPieces
   · rw [hΦt, hreadz']
     exact (Flow.mem_orbit_iff _).2 ⟨-s', rfl⟩
   · have hzγ : (γ' z.2, z.2) = z := Prod.ext hγ' rfl
-    exact D.mem_segmentPieces.2 ⟨z.2, mem_closedBall_zero_iff.2 hρ,
-      by rw [hzγ]; exact fun u hu ↦ hKD (hseg' u hu),
+    rw [mem_segmentPieces, ρ₀_updateBox_self, r_updateBox_self]
+    exact ⟨z.2, mem_closedBall_zero_iff.2 hρ, by rw [hzγ]; exact hseg',
       by rw [hzγ]; exact mem_univ _, by rw [hzγ]⟩
 
 end BoxChainData
