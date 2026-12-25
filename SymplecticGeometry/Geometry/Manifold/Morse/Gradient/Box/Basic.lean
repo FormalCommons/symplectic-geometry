@@ -554,6 +554,21 @@ theorem injOn_read {s : Set (B.stable × B.unstable)} (hs : MapsTo B.addL s B.q.
   rw [show B.read = B.q.symm ∘ B.addL from funext B.read_def]
   exact B.q.symm.injOn.comp B.addL_injective.injOn (B.q.symm_source ▸ hs)
 
+/-- **Pairs read ever closer to the critical point tend to `0`.** Let `w a` be pairs whose sum
+`B.addL (w a)` eventually lies in the target of the chart of the box chart `B`. If the points
+`B.read (w a)` tend to the critical point `c` along a filter, then `w a` tends to `0`. -/
+theorem tendsto_nhds_zero_of_tendsto_read {α : Type*} {l : Filter α}
+    {w : α → B.stable × B.unstable} (hw : ∀ᶠ a in l, B.addL (w a) ∈ B.q.target)
+    (h : Tendsto (fun a ↦ B.read (w a)) l (𝓝 c)) : Tendsto w l (𝓝 0) := by
+  -- The pair is recovered from the chart value of the point that it reads.
+  have hc : Tendsto (fun x ↦ B.addLEquiv.symm (B.q x)) (𝓝 c) (𝓝 0) := by
+    have := (B.addLEquiv.symm.continuous.continuousAt.comp
+      (B.q.continuousAt B.mem_source)).tendsto
+    rwa [Function.comp_apply, B.apply_self, map_zero] at this
+  refine (hc.comp h).congr' ?_
+  filter_upwards [hw] with a ha
+  rw [Function.comp_apply, B.apply_read ha, addLEquiv_symm_addL]
+
 /-- Let the chart of a box chart read its closed box of radius `r`. If a point `(y, w)` of that
 box reads as a point `(z, 0)` of the stable axis in the box, then `w = 0`. -/
 theorem eq_zero_of_read_eq_read_mk_zero

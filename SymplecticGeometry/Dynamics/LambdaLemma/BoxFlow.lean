@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
+import SymplecticGeometry.Algebra.Order.Floor.Semiring
 
 /-!
 # A flow on a box, forward and backward in time
@@ -34,6 +35,8 @@ this file bundles that structure with the box estimates.
 * `SymplecticGeometry.IsBoxFlow.apply_neg_mem_and_norm_snd_lt`: a short backward orbit from a
   nonzero point of the unstable axis in the box, its boundary included, stays in the box on that
   axis, with a strictly shorter unstable coordinate.
+* `SymplecticGeometry.IsBoxFlow.apply_mem_and_snd_eq_zero`: the forward orbit of a point of the
+  stable axis in the box stays in the box, on that axis.
 * `SymplecticGeometry.IsBoxFlow.mono`: a flow on a box is a flow on every smaller box.
 
 ## References
@@ -132,6 +135,21 @@ theorem apply_neg_mem_and_norm_snd_lt [CompleteSpace Eᵤ] (hΦ : IsBoxFlow Φ r
   have h0 : (Φ (-s) (0, y)).2 ≠ 0 := fun h0 ↦ hy0 (by
     simpa [hback] using hΦ.snd_apply_eq_zero s hs _ hK h0)
   simpa [hback] using hΦ.norm_snd_lt_norm_snd_apply s hs _ hK h0
+
+/-- **Forward from the stable axis, an orbit stays in the box.** Let `Φ` be a flow on the box of
+radius `r` (`SymplecticGeometry.IsBoxFlow`). For a point `q` of the box on the stable axis
+`y = 0` and every `t ≥ 0`, the point `Φ t q` lies in the box, on the stable axis. -/
+theorem apply_mem_and_snd_eq_zero (hΦ : IsBoxFlow Φ r) {q : Eₛ × Eᵤ}
+    (hq : q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) (hq0 : q.2 = 0) {t : ℝ}
+    (ht : 0 ≤ t) :
+    Φ t q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r ∧ (Φ t q).2 = 0 := by
+  obtain ⟨S, hS⟩ := hΦ.exists_flowBoxEstimates
+  -- Steps of length at most one, each kept in the box by the box estimates.
+  refine forall_mem_Icc_of_step (t := t) (P := fun u ↦
+      Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r ∧ (Φ u q).2 = 0) one_pos
+    (by rw [hΦ.map_zero q hq]; exact ⟨hq, hq0⟩) (fun u _ v hv _ ⟨huK, hu0⟩ ↦ ?_) t ⟨ht, le_rfl⟩
+  rw [hΦ.map_add v u q hq huK]
+  exact ⟨hS.apply_mem_of_snd_eq_zero v hv _ huK hu0, hΦ.snd_apply_eq_zero v hv _ huK hu0⟩
 
 end IsBoxFlow
 
