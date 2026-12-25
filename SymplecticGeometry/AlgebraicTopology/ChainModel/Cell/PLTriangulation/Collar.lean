@@ -96,6 +96,22 @@ identity from `r.prism` to the product. When the boundary is empty, all of these
 about empty spaces. This is the collar's side of the triangulation of a collared cell in Pardon's
 proof of [Pardon2016, Lemma 8.7.7].
 
+At level `1`, let `G` be injective on the space of `r.complex` and affine on its closed
+simplices, and let it send the coordinate vector of `x` to that of `c (x, single 1)`, as the map
+that `exists_isSubdivision_coordComplex_map_eq` gives does for `r.complex = L₁`. Then the
+vertex `(v, 1)` of the subcomplex at level `1` corresponds to the vertex `G v` of the image
+complex `N = r.complex.map G`
+(`OrderedTriangulation.Retriangulation.prismLevelOneMapOrderIso`), faces correspond to faces
+(`OrderedTriangulation.Retriangulation.map_prismLevelOneMapOrderIso`), and a point of level `1`
+of the moved prism has as coordinate vector in `X` the point with the same barycentric
+coordinates on the corresponding vertices of `N`
+(`SymplecticGeometry.PLCell.BoundaryCollar.coord_eq_linearCombination_prismLevelOneMapOrderIso`):
+on the level-`1` end of the prism the comparison map is the first projection
+(`OrderedTriangulation.Retriangulation.coe_ofVertexEquiv_prismLevelOneOrderIso`), and `G` keeps
+barycentric coordinates (`Geometry.SimplicialComplex.Vertex.apply_linearCombination_val`). This is
+the step of Pardon's proof of [Pardon2016, Lemma 8.7.7] that matches the collar with the rest of
+the cell along level `1`.
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.BoundaryCollar.prism`: the prism over a retriangulation of
@@ -133,6 +149,9 @@ proof of [Pardon2016, Lemma 8.7.7].
 * `SymplecticGeometry.PLCell.BoundaryCollar.image_prism_e_realizationPolyhedron_prismLevel_zero`,
   `SymplecticGeometry.PLCell.BoundaryCollar.coe_ofVertexEquiv_prismLevelZeroOrderIso_apply`:
   level `0` of the moved prism is the boundary, triangulated by `T.triangulation`.
+* `SymplecticGeometry.PLCell.BoundaryCollar.coord_eq_linearCombination_prismLevelOneMapOrderIso`:
+  level `1` of the moved prism is the image complex `N`, point by point in barycentric
+  coordinates.
 * `SymplecticGeometry.PLCell.BoundaryCollar.isPLMap_prism_val`: the inclusion of `range c`
   into `X` is piecewise linear from the moved prism to `X.triangulation`.
 
@@ -648,6 +667,62 @@ theorem coe_ofVertexEquiv_prismLevelZeroOrderIso_apply {A : Set (range c)}
     (Set.ext_iff.mp r.image_e_realizationPolyhedron_prismLevel_zero _).mp hw
   conv_rhs => rw [← h.apply_symm_apply z, Topology.IsEmbedding.toHomeomorph_apply_coe,
     ← Prod.mk.eta (p := h.symm z), h0, c.apply_single_zero]
+
+/-- **Level `1` of the moved prism is `N`, point by point.** Let `G` be injective on the space of
+`r.complex` and affine on each of its closed simplices, let it send the coordinate vector of each
+point `x` of the boundary to that of `c (x, single 1)`, and let `N` be the image complex
+`r.complex.map G`. Then a point `z` of the polyhedron of the subcomplex `r.prismLevel 1` of the
+prism moved onto the image of the collar has as coordinate vector in `X.triangulation` the point
+of the coordinate space with the barycentric coordinates of `z` in the restriction to that
+subcomplex, put on the corresponding vertices of `N` along `prismLevelOneMapOrderIso`. -/
+theorem coord_eq_linearCombination_prismLevelOneMapOrderIso
+    {G : (T.triangulation.ι → ℝ) → (X.triangulation.ι → ℝ)} {hG : InjOn G r.complex.space}
+    {haffG : ∀ σ ∈ r.complex.faces, ∃ g : (T.triangulation.ι → ℝ) →ᵃ[ℝ] (X.triangulation.ι → ℝ),
+      EqOn G g (convexHull ℝ (σ : Set _))}
+    {N : Geometry.SimplicialComplex ℝ (X.triangulation.ι → ℝ)}
+    (hGN : r.complex.map G hG haffG = N)
+    (hGc : ∀ x, G (T.triangulation.coord x) =
+      X.triangulation.coord (c (x, Convexity.StdSimplex.single 1)))
+    {A : Set (range c)}
+    (hA : A = (c.prism r).e '' realizationPolyhedron (c.prism r).K (r.prismLevel 1)) (z : A) :
+    X.triangulation.coord ((z : range c) : X) =
+      Finsupp.linearCombination ℝ Geometry.SimplicialComplex.Vertex.val
+        (Finsupp.mapDomain (r.prismLevelOneMapOrderIso hGN)
+          (((c.prism r).restrict (r.prismLevel 1) (r.prismLevel_le 1) A hA).e.symm z).val) := by
+  set h := c.isClosedEmbedding.isEmbedding.toHomeomorph
+  set w := ((c.prism r).restrict (r.prismLevel 1) (r.prismLevel_le 1) A hA).e.symm z
+  -- The point of `∂X × Δ¹` over `z` lies on level `1` of `r.prism`.
+  have hw : h.symm z ∈ r.prism.e '' realizationPolyhedron r.prism.K (r.prismLevel 1) :=
+    (r.prism.mem_iff_map_mem (P := r.prismLevel 1) rfl h hA _).mpr
+      (by rw [h.apply_symm_apply]; exact z.property)
+  have h1 : (h.symm z).2 = Convexity.StdSimplex.single 1 :=
+    (Set.ext_iff.mp r.image_e_realizationPolyhedron_prismLevel_one _).mp hw
+  -- Its first coordinate has, in `r`, the barycentric coordinates `w` moved to the vertices of `r`.
+  set Φ := PLHomeomorph.ofVertexEquiv
+    (s := (c.prism r).restrict (r.prismLevel 1) (r.prismLevel_le 1) A hA)
+    (t := r.toOrderedTriangulation) r.prismLevelOneOrderIso.toEquiv r.map_prismLevelOneOrderIso
+  have hΦ : Φ z = (h.symm z).1 := by
+    rw [r.prism.ofVertexEquiv_map_restrict_apply (r.prismLevel_le 1) rfl h hA,
+      r.coe_ofVertexEquiv_prismLevelOneOrderIso rfl]
+  set y := r.toOrderedTriangulation.e.symm (Φ z)
+  have hy : y.val = Finsupp.mapDomain r.prismLevelOneOrderIso w.val :=
+    PLHomeomorph.e_symm_ofVertexEquiv_apply_val _ _ _
+  -- The coordinate vector of the first coordinate in `T` is the point with these coordinates.
+  have hT : T.triangulation.coord (h.symm z).1 =
+      Finsupp.linearCombination ℝ Geometry.SimplicialComplex.Vertex.val y.val := by
+    rw [← hΦ, ← r.toOrderedTriangulation.e.apply_symm_apply (Φ z),
+      r.coord_toOrderedTriangulation_e_apply,
+      Geometry.SimplicialComplex.Vertex.realizationToAmbient_realizationHomeomorph]
+  -- `G` carries it to the coordinate vector of `z`, and keeps barycentric coordinates.
+  have hz : ((z : range c) : X) = c ((h.symm z).1, Convexity.StdSimplex.single 1) := by
+    conv_lhs => rw [← h.apply_symm_apply (z : range c)]
+    rw [Topology.IsEmbedding.toHomeomorph_apply_coe, ← h1]
+  subst hGN
+  rw [hz, ← hGc, hT,
+    Geometry.SimplicialComplex.Vertex.apply_linearCombination_val (hf := hG) (haff := haffG) y, hy,
+    ← Finsupp.mapDomain_comp]
+  exact congrArg _ (congrArg (Finsupp.mapDomain · _) (funext fun p =>
+    Geometry.SimplicialComplex.Vertex.ext (by simp)))
 
 /-- **The moved prism is piecewise linear into `X`.** The inclusion of the image of the collar
 into `X` is piecewise linear from the prism moved onto the image of the collar to the
