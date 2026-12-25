@@ -232,11 +232,16 @@ of `k`-modules on `X`. -/
 @[simp]
 theorem locallyConstantModuleCatSheafFunctor_obj (M : ModuleCat.{w} k) :
     (locallyConstantModuleCatSheafFunctor X k).obj M = locallyConstantModuleCatSheaf X k M :=
-  rfl
+  (rfl)
 
+-- Not `@[simp]`: after this rewrite, the composites around the right side keep the folded
+-- objects of the left side, which agree with those of the right side only after unfolding, so
+-- `Category.comp_id`, `Category.id_comp` and the `cancelIso` simproc no longer match. `simp`
+-- would then fail on `F.map f ≫ 𝟙 _ = F.map f` and on `F.map e.hom ≫ F.map e.inv = 𝟙 _`, for
+-- `F = locallyConstantModuleCatSheafFunctor X k`,
+-- which it proves while this lemma is untagged.
 -- Stated in the type of the right side, which is that of the left side only up to unfolding:
 -- `simp` closes the goal `a = a` that a rewrite leaves only when the equation has the type of `a`.
-@[simp]
 theorem locallyConstantModuleCatSheafFunctor_map {M N : ModuleCat.{w} k} (f : M ⟶ N) :
     Eq (α := locallyConstantModuleCatSheaf X k M ⟶ locallyConstantModuleCatSheaf X k N)
       ((locallyConstantModuleCatSheafFunctor X k).map f)
