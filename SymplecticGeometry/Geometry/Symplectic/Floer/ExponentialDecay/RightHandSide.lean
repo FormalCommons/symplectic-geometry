@@ -10,7 +10,7 @@ public import TauCeti.Analysis.Sobolev.Circle.OfContinuousMap
 public import TauCeti.Topology.Instances.AddCircle.Coe
 import TauCeti.Topology.UniformSpace.UniformConvergence.ENorm
 import TauCeti.Topology.UniformSpace.UniformConvergence.Periodic
-import SymplecticGeometry.Analysis.Normed.Operator.ProdFst
+import SymplecticGeometry.Analysis.Normed.Operator.Prod.Fst
 import SymplecticGeometry.Analysis.Sobolev.Circle.OfContinuousMap
 import SymplecticGeometry.Geometry.Symplectic.Floer.Sobolev.Stationary
 
