@@ -558,9 +558,12 @@ theorem natCard_parent_eq_some_le_natCard_splice_inr {r : R.ι} (hr : r ≠ l) :
 /-- **A leaf of `R` other than `l` stays a leaf of the spliced tree.** -/
 theorem splice_parent_ne_some_inr {r : R.ι} (hr : ∀ b, R.parent b ≠ some r) (hrl : r ≠ l)
     (b : (T.splice j R l hleaf).ι) :
-    (T.splice j R l hleaf).parent b ≠ some ⟨.inr r, fun e ↦ hrl (Sum.inr_injective e)⟩ := by
+    (T.splice j R l hleaf).parent b ≠
+      some (eraseEquiv.symm ⟨.inr r, fun e ↦ hrl (Sum.inr_injective e)⟩ :
+        (T.splice j R l hleaf).ι) := by
   intro h
-  rcases splice_parent_eq_some_iff.1 h with h | ⟨-, h⟩ <;>
+  rw [splice_parent_eq_some_iff, Equiv.apply_symm_apply] at h
+  rcases h with h | ⟨-, h⟩ <;>
     rcases insertParent_eq_some_inr_iff.1 h with ⟨b, -, hb⟩ | ⟨-, h⟩
   exacts [hr b hb, hrl h, hr b hb, hrl h]
 
