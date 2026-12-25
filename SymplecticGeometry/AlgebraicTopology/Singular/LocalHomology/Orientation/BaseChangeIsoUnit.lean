@@ -21,9 +21,11 @@ for the dual line.
 
 ## Main declarations
 
-* `TauCeti.baseChangeOrientationModuleIsoUnit`: the isomorphism `k ⊗ o_V ≅ 𝟙_ (ModuleCat k)`.
-* `TauCeti.baseChangeOrientationModuleIsoUnit_hom_apply_tmul`: it sends the generator `1 ⊗ g`
-  to `1`.
+* `TauCeti.baseChangeOrientationModuleEquivSelf`: the linear equivalence `k ⊗ o_V ≃ k`, which
+  sends `c ⊗ g` to `c`.
+* `TauCeti.baseChangeOrientationModuleIsoUnit`: the same map as an isomorphism from `k ⊗ o_V`
+  to `ModuleCat.of k k`, which is `𝟙_ (ModuleCat k)` by definition, with its `hom` and `inv`
+  lemmas.
 
 ## References
 
@@ -45,22 +47,53 @@ namespace TauCeti
 variable (V : Type w) [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
   (k : Type w) [CommRing k]
 
-/-- **The orientation line is the monoidal unit.** Over a commutative ring `k`, the scalar
+/-- **The coordinate of the orientation line.** Over a commutative ring `k`, the scalar
 extension `k ⊗ o_V` of the orientation module of `V`, with `V` real, normed and of finite
-dimension, is isomorphic to the unit `k` of `ModuleCat k`, by the coordinate in the basis `1 ⊗ g`,
-for the generator `g` selected by the identity chart (`TauCeti.orientationModuleBasis`).
--/
-def baseChangeOrientationModuleIsoUnit :
-    ModuleCat.of k (k ⊗[ℤ] orientationModule V) ≅ 𝟙_ (ModuleCat.{w} k) :=
-  (((orientationModuleBasis V).baseChange k).equivFun.trans
-    (LinearEquiv.funUnique Unit k k)).toModuleIso
+dimension, is identified with `k` by the coordinate in the basis `1 ⊗ g`, for the generator `g`
+selected by the identity chart (`TauCeti.orientationModuleBasis`). -/
+def baseChangeOrientationModuleEquivSelf : k ⊗[ℤ] orientationModule V ≃ₗ[k] k :=
+  ((orientationModuleBasis V).baseChange k).equivFun.trans (LinearEquiv.funUnique Unit k k)
 
-/-- The isomorphism `TauCeti.baseChangeOrientationModuleIsoUnit` sends `c ⊗ g` to `c`, for the
+/-- The coordinate `TauCeti.baseChangeOrientationModuleEquivSelf` sends `c ⊗ g` to `c`, for the
 generator `g` of the orientation module selected by the identity chart. -/
 @[simp]
-theorem baseChangeOrientationModuleIsoUnit_hom_apply_tmul (c : k) :
-    (baseChangeOrientationModuleIsoUnit V k).hom (c ⊗ₜ orientationModuleBasis V ()) = c := by
-  simp [baseChangeOrientationModuleIsoUnit]
+theorem baseChangeOrientationModuleEquivSelf_apply_tmul (c : k) :
+    baseChangeOrientationModuleEquivSelf V k (c ⊗ₜ orientationModuleBasis V ()) = c := by
+  simp [baseChangeOrientationModuleEquivSelf]
+
+/-- The inverse of `TauCeti.baseChangeOrientationModuleEquivSelf` sends `c` to `c ⊗ g`, for the
+generator `g` of the orientation module selected by the identity chart. -/
+@[simp]
+theorem baseChangeOrientationModuleEquivSelf_symm_apply (c : k) :
+    (baseChangeOrientationModuleEquivSelf V k).symm c = c ⊗ₜ orientationModuleBasis V () := by
+  rw [LinearEquiv.symm_apply_eq, baseChangeOrientationModuleEquivSelf_apply_tmul]
+
+/-- **The orientation line is the monoidal unit.** Over a commutative ring `k`, the scalar
+extension `k ⊗ o_V` of the orientation module of `V` is isomorphic to the unit `k` of
+`ModuleCat k`, by the coordinate `TauCeti.baseChangeOrientationModuleEquivSelf`.
+
+The target is written `ModuleCat.of k k`, which is `𝟙_ (ModuleCat k)` by definition, so that the
+`hom` and `inv` lemmas below are usable by `simp`; the isomorphism can be passed where an
+isomorphism with `𝟙_ (ModuleCat k)` is expected. -/
+def baseChangeOrientationModuleIsoUnit :
+    ModuleCat.of k (k ⊗[ℤ] orientationModule V) ≅ ModuleCat.of k k :=
+  (baseChangeOrientationModuleEquivSelf V k).toModuleIso
+
+/-- The forward map of `TauCeti.baseChangeOrientationModuleIsoUnit` is the coordinate
+`TauCeti.baseChangeOrientationModuleEquivSelf`, so it sends `c ⊗ g` to `c`. -/
+@[simp]
+theorem baseChangeOrientationModuleIsoUnit_hom :
+    (baseChangeOrientationModuleIsoUnit V k).hom =
+      ModuleCat.ofHom (baseChangeOrientationModuleEquivSelf V k).toLinearMap := by
+  rw [baseChangeOrientationModuleIsoUnit, LinearEquiv.toModuleIso_hom]
+
+/-- The inverse map of `TauCeti.baseChangeOrientationModuleIsoUnit` is the inverse of the
+coordinate `TauCeti.baseChangeOrientationModuleEquivSelf`, so it sends `c` to `c ⊗ g`. -/
+@[simp]
+theorem baseChangeOrientationModuleIsoUnit_inv :
+    (baseChangeOrientationModuleIsoUnit V k).inv =
+      ModuleCat.ofHom (baseChangeOrientationModuleEquivSelf V k).symm.toLinearMap := by
+  rw [baseChangeOrientationModuleIsoUnit, LinearEquiv.toModuleIso_inv]
 
 end TauCeti
 
