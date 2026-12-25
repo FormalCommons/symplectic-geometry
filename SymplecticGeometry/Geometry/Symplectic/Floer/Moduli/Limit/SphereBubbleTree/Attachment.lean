@@ -24,11 +24,10 @@ the affine chart, with bubbling points `Z`, and the chart `OnePoint.invChart.sym
 bubbling points `Z'`. This file shows that, for a gap small enough, these trees can be chosen along
 one subsequence with all their levels attached (`TauCeti.SmoothTwoForm.IsAttachedBubbleTree`): at
 every level and every bubbling point `z'` of it, the sphere of each child level at `z'` that keeps
-the mass there up to the gap has, at infinity, the value of the parent at `z'`. It also gives the
-two steps which show that, when moreover the readings converge off the bubbling points to the
-readings of a continuous sphere `w₀`, the root of the tree at a bubbling point `z` is attached to
-`w₀`: the value of `w₀` at the point of the Riemann sphere with coordinate `z` is the limit at
-infinity of the root.
+the mass there up to the gap has, at infinity, the value of the parent at `z'`. It also shows that,
+when moreover the readings converge off the bubbling points to a limit `v`, a level at a bubbling
+point `z` that keeps the mass of `z` up to a small gap, such as the root of a tree there, is
+attached to `v`: its limit at infinity is the limit of `v` at `z`.
 
 ## Main results
 
@@ -43,13 +42,10 @@ In the namespace `SymplecticGeometry.Floer.JHSimplex`:
   energy below `δ₀` is attached;
 * `exists_pos_forall_le_exists_strictMono_isAttachedBubbleTree_onePoint`: there is `η₁ > 0` such
   that for every gap `0 < η ≤ η₁` there is one subsequence along which the bubbling points of both
-  charts carry attached bubble trees of their masses with gap `η`;
-* `eq_of_tendsto_nhdsNE`: if the reading of a continuous sphere `w₀` in a chart
-  tends to `q` near a point `z`, away from `z`, then `q` is the value of `w₀` at `z`.
+  charts carry attached bubble trees of their masses with gap `η`.
 
-Together, the first and the last say that a level whose unit disc keeps the mass of its bubbling
-point up to a small gap, such as the root of a tree there, has the value of `w₀` at that point as
-its limit at infinity;
+When `v` is the reading of a continuous sphere `w₀`, continuity of `w₀` makes the limit in the
+first result the value of `w₀` at the bubbling point;
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Limit`
 draws this conclusion for the roots of its trees.
 
@@ -75,9 +71,7 @@ trees with small neck energy are those of
 A level of the rescalings at centres `0` and scales `1` is attached to the limit `v` of the readings
 by the library's `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_zero_one`,
 fed with the bounds of `eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint`, which hold
-along any subsequence. The value of `w₀` at the
-bubbling point is then the limit at infinity of the level, by continuity of `w₀`, read through the
-injective map `e` into a Hausdorff space.
+along any subsequence.
 
 ## References
 
@@ -257,22 +251,6 @@ theorem exists_pos_forall_le_exists_strictMono_isAttachedBubbleTree_onePoint
       (Finset.mem_union_left _ hz) (hT z hz hzV) le_rfl,
     fun z hz hzV ↦ hatt ⟨_, invChart_symm_eq_smul⟩ (Finset.mem_union_right _ hz)
       (hT' z hz hzV) le_rfl⟩
-
-/-- **A limit at a point of a reading of a continuous sphere is its value there.** Let
-`w₀ : OnePoint ℂ → X` be continuous, with `X` Hausdorff, and `c : ℂ → OnePoint ℂ` the restriction
-to `ℂ` of a Möbius transformation. If the reading `y ↦ w₀ (c y)` of `w₀`, in the real coordinates
-`Complex.equivRealProdCLM`, tends to `q` as `y → z`, `y ≠ z`, then `w₀ (c z) = q`. -/
-theorem eq_of_tendsto_nhdsNE {X : Type*} [TopologicalSpace X] [T2Space X]
-    {w₀ : OnePoint ℂ → X} (hw₀ : Continuous w₀) {c : ℂ → OnePoint ℂ}
-    (hc : ∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ)) {z : ℝ × ℝ} {q : X}
-    (hq : Tendsto (fun y ↦ w₀ (c (equivRealProdCLM.symm y))) (𝓝[≠] z) (𝓝 q)) :
-    w₀ (c (equivRealProdCLM.symm z)) = q := by
-  obtain ⟨g, hg⟩ := hc
-  have hcont : Continuous fun y : ℝ × ℝ ↦ w₀ (c (equivRealProdCLM.symm y)) := by
-    simp only [hg]
-    exact hw₀.comp ((contMDiff_const_smul (I := 𝓘(ℝ, ℂ)) (n := 1) g).continuous.comp
-      (continuous_coe.comp equivRealProdCLM.symm.continuous))
-  exact tendsto_nhds_unique ((hcont.tendsto z).mono_left nhdsWithin_le_nhds) hq
 
 end SymplecticGeometry.Floer.JHSimplex
 
