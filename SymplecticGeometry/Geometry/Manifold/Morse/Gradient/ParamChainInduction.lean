@@ -747,6 +747,14 @@ theorem ρ₀_zero (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ 
   | zero => rfl
   | succ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ih => rwa [Function.update_of_ne (by omega)]
 
+/-- The steps of the induction change only the boxes after `0`: the radius of box `0` is that of
+`D`. -/
+theorem r_zero (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) :
+    r 0 = D.r 0 := by
+  induction ht with
+  | zero => rfl
+  | succ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ih => rwa [Function.update_of_ne (by omega)]
+
 /-- The steps of the induction change only the boxes after `0`: the transition time of box `0`
 is that of `D`. -/
 theorem T_zero (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) :
