@@ -39,7 +39,8 @@ the Riemann sphere (the action of the identity of `GL (Fin 2) ℂ`) as chart, an
 with `OnePoint.invChart.symm`, a Möbius transformation by `OnePoint.invChart_symm_eq_smul`. The
 centres of a level converge to its point (`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_center`);
 at the root of `S`, whose centres are `0` and whose scales are `1`, the composed centre is the
-centre of the level itself. In the chart at `∞`, `z ≠ 0`, and `w ↦ 1 / w` is continuous at `z`.
+centre of the level itself. In the chart at `∞`, `z ≠ 0`, so `w ↦ 1 / w` is continuous at `z`
+(`TauCeti.Complex.contDiffAt_realChart_inv`).
 
 ## Main results
 
@@ -257,14 +258,14 @@ an injective `C¹` map. There is a positive function `δ₀` on the simplex with
 property.
 
 Let `x ν`, `a ν`, `g ν` and `L` be as in
-`exists_pos_forall_exists_strictMono_level_of_mem_affine_Z`, with gap `η < δ₀ L.b₀`, and suppose
-that `0` is not a bubbling point of `L.atInfty`. Let `z` be a bubbling point of `L.atInfty` with
-`|z| < L.r⁻¹`, so that `z ≠ 0`, `T : BubbleLevelTree 0` a tree with spheres `u`, the root sphere
-being `L.w₀`, and `S` a tree of spheres at `z` of the readings of `a ν` in the chart at `∞`
-(through `OnePoint.invChart.symm`), balanced for `η`, attached, whose root sphere takes at `∞` the
-value of `L.w₀` at the point `z` of the chart at `∞`, with a map `f` from the levels of `S` to
-those of `T` that sends the root of `S` to the point `1 / z` of the affine chart, keeps the points
-of the other levels and the parent relation, and carries the spheres of `S` to those of `T`. Let
+`exists_pos_forall_exists_strictMono_level_of_mem_affine_Z`, with gap `η < δ₀ L.b₀`. Let
+`z ≠ 0` be a bubbling point of `L.atInfty` with `|z| < L.r⁻¹`, `T : BubbleLevelTree 0` a tree
+with spheres `u`, the root sphere being `L.w₀`, and `S` a tree of spheres at `z` of the readings
+of `a ν` in the chart at `∞` (through `OnePoint.invChart.symm`), balanced for `η`, attached, whose
+root sphere takes at `∞` the value of `L.w₀` at the point `z` of the chart at `∞`, with a map `f`
+from the levels of `S` to those of `T` that sends the root of `S` to the point `1 / z` of the
+affine chart, keeps the points of the other levels and the parent relation, and carries the
+spheres of `S` to those of `T`. Let
 `b k ν`, `g' k ν` and `v k` be children of `a ν` as there, and let `y k ν`, tending to `z`, be the
 point of `b k ν` on `a ν` in the chart at `∞`, eventually. If `y' k ν` are those points in the
 affine chart, then `y k ν = 1 / y' k ν` serves, and `1 / y k ν = y' k ν`.
@@ -300,8 +301,9 @@ theorem exists_pos_forall_exists_strictMono_level_of_mem_atInfty_Z {e : M → F}
       ∀ ⦃v : κ → M⦄, (∀ k, Tendsto (fun ν ↦ (x ν).sphereMap (b k ν).property (g' k ν ∞)) atTop
         (𝓝 (v k))) →
       ∀ ⦃δ η : ℝ⦄ (L : SphereBubbleTreeLimit (γx := fun _ ↦ γx) (γy := fun _ ↦ γy)
-        (β := fun _ ↦ β) e δ η x a g), η < δ₀ L.b₀ → (0 : ℝ × ℝ) ∉ L.atInfty.Z →
-      ∀ ⦃z : ℝ × ℝ⦄, z ∈ L.atInfty.Z → ‖equivRealProdCLM.symm z‖ < L.r⁻¹ →
+        (β := fun _ ↦ β) e δ η x a g), η < δ₀ L.b₀ →
+      ∀ ⦃z : ℝ × ℝ⦄, z ∈ L.atInfty.Z → equivRealProdCLM.symm z ≠ 0 →
+      ‖equivRealProdCLM.symm z‖ < L.r⁻¹ →
       ∀ (T : BubbleLevelTree 0) ⦃u : T.ι → OnePoint ℂ → M⦄, u T.root = L.w₀ →
       ∀ (S : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
           (fun ν y ↦ (x ν).sphereMap (a ν).property
@@ -333,18 +335,16 @@ theorem exists_pos_forall_exists_strictMono_level_of_mem_atInfty_Z {e : M → F}
           Tendsto (fun n ↦ ‖S.levelCoord j (φ n) (y k (φ n))‖) atTop atTop ∧
           v k = u (f i) (equivRealProdCLM.symm (S.w j)) ∧ v k = u (f j) ∞ := by
   obtain ⟨δ₀, hδ₀, h⟩ := exists_pos_forall_exists_strictMono_level_of_mem_Z σ he he_inj
-  refine ⟨δ₀, hδ₀, fun x a κ _ b hab g hg g' hg' v hv δ η L hη hL z hz hzr T u hu S hSb hSa hSr f
+  refine ⟨δ₀, hδ₀, fun x a κ _ b hab g hg g' hg' v hv δ η L hη z hz hz₀ hzr T u hu S hSb hSa hSr f
     hfr hfw hfp hfu y hyz hy ↦ ?_⟩
   obtain ⟨φ, hφ, H⟩ := h hab hg hg' hv ⟨_, invChart_symm_eq_smul⟩ L.atInfty hη hz
     (mem_ball_zero_iff.2 hzr) T S hSb hSa hSr hfw hfp hfu hyz hy
   -- The point `z` is not `0`, so `w ↦ 1 / w`, in real coordinates, is continuous at `z`.
-  have hz₀ : equivRealProdCLM.symm z ≠ 0 := fun h ↦
-    hL (by rwa [← equivRealProdCLM.symm.map_eq_zero_iff.1 h])
   have hinv {w : ℕ → ℝ × ℝ} (hw : Tendsto w atTop (𝓝 z)) :
       Tendsto (fun n ↦ equivRealProdCLM (equivRealProdCLM.symm (w n))⁻¹) atTop
-        (𝓝 (T.w (f S.root))) :=
-    hfr ▸ equivRealProdCLM.continuous.continuousAt.tendsto.comp
-      ((tendsto_inv₀ hz₀).comp (equivRealProdCLM.symm.continuous.continuousAt.tendsto.comp hw))
+        (𝓝 (T.w (f S.root))) := by
+    simpa only [Function.comp_def, TauCeti.Complex.realChart_apply, hfr] using
+      (TauCeti.Complex.contDiffAt_realChart_inv hz₀ (n := 0)).continuousAt.tendsto.comp hw
   exact ⟨φ, hφ, fun k ↦ (H k).imp_right <| Or.imp_left fun ⟨hc, hr, hv₀, hvr⟩ ↦
     ⟨hinv hc, hinv ((hyz k).comp hφ.tendsto_atTop), hr, hu ▸ hv₀, hvr⟩⟩
 
