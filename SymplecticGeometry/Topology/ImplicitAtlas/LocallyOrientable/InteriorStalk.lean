@@ -81,7 +81,7 @@ theorem regLocusStalkMap_eq_intCast_smul
   set y : 𝓘.interior (𝒜.regLocus I) := ⟨x, hx⟩
   rw [Int.cast_smul_eq_zsmul, orientationSheafStalkEndOfIsHomeomorph_eq_zsmul_iff
     k 𝓘 e.toContinuousMap (Homeomorph.isHomeomorph _) y
-      (Subtype.ext ((𝒜.coe_regLocusAct_apply I g x).trans hg)),
+      (𝒜.regLocusAct_apply_eq_self_iff.2 hg),
     ← Int.cast_smul_eq_zsmul k]
   have hdim : Module.finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I)))) =
       n := by
