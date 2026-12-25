@@ -823,20 +823,14 @@ theorem chainsD_succ (n : ℕ) :
 `ComplexShape.down ℕ` does not relate, that is, unless `i = j + 1`. -/
 theorem chainsD_eq_zero {i j : ℕ} (h : ¬ (ComplexShape.down ℕ).Rel i j) :
     Y.chainsD X R i j = 0 := by
-  rw [chainsD, intChainComplexD_eq_zero h]
-  -- The zero morphism of `Functor.map_zero` is typed over `(ModuleCat.baseChange ℤ R).obj _`,
-  -- which is the module of `chainsD` only after unfolding the functor; `exact` sees through it.
-  exact Functor.map_zero _ _ _
+  rw [chainsD, intChainComplexD_eq_zero h, Functor.map_zero]
 
 /-- Two consecutive differentials `SymplecticGeometry.MFSet.chainsD` compose to zero. -/
 @[reassoc (attr := simp)]
 theorem chainsD_comp_chainsD (i j k : ℕ) :
     Y.chainsD X R i j ≫ Y.chainsD X R j k = 0 := by
-  -- `Functor.map_comp` is typed over `(ModuleCat.baseChange ℤ R).obj _`, which is the module of
-  -- `chainsD` only after unfolding the functor, so `rw` cannot use it; `exact` sees through it.
-  exact ((ModuleCat.baseChange ℤ R).map_comp _ _).symm.trans
-    (((ModuleCat.baseChange ℤ R).congr_map (intChainComplexD_comp_intChainComplexD i j k)).trans
-      (Functor.map_zero _ _ _))
+  rw [chainsD, chainsD, ← Functor.map_comp, intChainComplexD_comp_intChainComplexD,
+    Functor.map_zero]
 
 variable (Y X R) in
 /-- The **complex of chains** of an MF-set `Y` on a space `X` with coefficients in a commutative
