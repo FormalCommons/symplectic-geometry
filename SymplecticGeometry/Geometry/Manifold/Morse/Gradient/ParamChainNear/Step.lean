@@ -120,16 +120,124 @@ theorem IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_succ_mem_or
     rw [hu]
     exact Flow.mem_orbit_self _ _
 
+/-- **The broken chain enters each box after the first on its stable factor.** Let `P (0, s, v₀)`
+be the chain broken along the trajectory of a gluing tower through `n + 1` boxes
+(`BoxChainData.IsGluingTower.IsBrokenChain`). For every box `k + 1 ≤ n`, its entrance point into
+box `k + 1` is the point that box `k + 1` reads as `(y₁, 0)`, for some `y₁` in the closed ball of
+radius `r (k + 1)` of the stable factor. Compare
+`BoxChainData.IsGluingTower.IsBrokenChain.exists_exit_eq_read` for the exit points. -/
+theorem IsGluingTower.IsBrokenChain.exists_entrance_succ_eq_read
+    (hb : ht.IsBrokenChain y₀ s v₀) {k : ℕ} (hk : k + 1 ≤ n) :
+    ∃ y₁ : (D.B (k + 1)).stable, ‖y₁‖ ≤ r (k + 1) ∧
+      ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).1 = (D.B (k + 1)).read (y₁, 0) := by
+  obtain ⟨w₂, ρ₀₂, r₂, T₂, Γ₂, a₂, Y₂, _, S₂, G₂, P₂, X₂, _, A₂, m₂, μ₂, γ₂, h₂, T₀₂, ht₂, hfield,
+    hw, -, hbroken⟩ := ht.exists_stage hk
+  cases ht₂ with
+  | @succ w₁ ρ₀₁ r₁ T₁ Γ₁ _ a₁ Y₁ _ S₁ G₁ P₁ X₁ _ A₁ m₁ μ₁ γ₁ h₁ T₀₁ W _ _ _ z pr H ρ₂ r' T' δ₁'
+      τ₁ a' T₁' ε' G' Γ' h₁' P' ν N₁ hprev hz hzx hs hρ₂ hρ₂r hr' ha' ha'a hε' hδ₁' hπ hπ0 hK hw'
+      hbox hread hNP' hN₁ =>
+    obtain ⟨-, hr'e, hT'e, hΓe⟩ := hfield (k + 1) le_rfl
+    simp only [Function.update_self] at hr'e hT'e hΓe
+    have hwk : (D.B k).q.symm ((D.B k).unstableEquivKer z) = w k := by
+      simpa only [Function.update_self] using hw k k.lt_succ_self
+    have hok : ((P (0, s, v₀)).2.2 ⟨k, by omega⟩).2 = w k := hb.exit_eq ⟨k, by omega⟩
+    -- The broken chain through its first `k + 1` boxes is a value of the stage before the step.
+    obtain ⟨s₂, v₂, hb₂, hfst₂, hpieces₂⟩ := hbroken y₀ s v₀ hb
+    obtain ⟨v₃, hv₃, hfst₃, hinit₃⟩ := hs.exists_init_eq (0, s₂, v₂)
+      ⟨fun _ _ ↦ ⟨le_rfl, ha'.le⟩, hb₂.s_mem,
+        by simpa only [Function.update_self] using hb₂.v₀_mem_closedBall⟩
+    have hdom₃ : ((0 : Fin (k + 1) → ℝ), s₂.1, v₃) ∈ (univ.pi fun _ ↦ Icc 0 a₁) ×ˢ
+        (S₁ ×ˢ closedBall (0 : (D.B k).unstable) (r₁ k)) :=
+      ⟨fun _ _ ↦ ⟨le_rfl, hprev.isGluingChart.isParamChart.pos.le⟩, hb₂.s_mem.1, hv₃⟩
+    have hinit : (((P (0, s, v₀)).1, fun i : Fin (k + 1) ↦
+          (P (0, s, v₀)).2.1 (Fin.castLE (by omega) i),
+        fun i : Fin (k + 1) ↦ (P (0, s, v₀)).2.2 (Fin.castLE (by omega) i)) : Chains M (k + 1)) =
+        P₁ (0, s₂.1, v₃) := by
+      refine Prod.ext (hfst₂.symm.trans hfst₃) (Prod.ext ?_ ?_)
+      · rw [hprev.isGluingChart.isParamChart.snd_fst _ hdom₃,
+          ht.isGluingChart.isParamChart.snd_fst _ hb.zero_mem_domain]
+        rfl
+      · funext i
+        exact (hpieces₂ i.castSucc).symm.trans (congrFun hinit₃ i)
+    -- The entrance point is read from the disc of box `k + 1` at `0`.
+    obtain ⟨y₂, -, hP0⟩ := BoxChainData.exists_apply_eq_of_mem_paramChains _
+      (ht.isGluingChart.isParamChart.mem_paramChains _ hb.zero_mem_domain)
+      (j := ⟨k + 1, by omega⟩)
+      (by rw [ht.isGluingChart.isParamChart.snd_fst _ hb.zero_mem_domain]; exact le_rfl)
+    refine ⟨_, ?_, congrArg Prod.fst hP0⟩
+    have hΓ0 := congrFun (congrFun (congrFun (congrFun (congrFun hΓe.symm
+      (P (0, s, v₀)).1) (fun i : Fin (k + 1) ↦ (P (0, s, v₀)).2.1 (Fin.castLE (by omega) i)))
+      (fun i : Fin (k + 1) ↦ (P (0, s, v₀)).2.2 (Fin.castLE (by omega) i)))
+      ((P (0, s, v₀)).2.1 ⟨k + 1, by omega⟩)) 0
+    have hend : chainEnd (P (0, s, v₀)).1
+        (fun i : Fin (k + 1) ↦ (P (0, s, v₀)).2.2 (Fin.castLE (by omega) i)) = w k := by
+      rw [chainEnd_succ]
+      exact hok
+    have hτ0 : (P (0, s, v₀)).2.1 (Fin.castLE (by omega) (Fin.last k)) = 0 := by
+      rw [ht.isGluingChart.isParamChart.snd_fst _ hb.zero_mem_domain]
+      rfl
+    have hm := hprev.isGluingChart.hasChainExitGraphs.apply_eq 0 hdom₃.1 s₂.1 hb₂.s_mem.1 v₃ hv₃
+    -- `Γ` is indexed by `↑⟨k + 1, _⟩`, which is `k + 1` by definition.
+    erw [hΓ0, succDisc_apply, hinit, hm, T_updateBox_self, hend, hτ0, ← hwk, hπ0]
+    have h := hs.mapsTo_closedBall (0, m₁ (0, s₂.1), 0)
+      ⟨⟨le_rfl, ha'.le.trans hs.le_τ₁⟩,
+        hprev.isGluingChart.hasChainExitGraphs.mapsTo ⟨hdom₃.1, hb₂.s_mem.1⟩,
+        mem_closedBall_self hδ₁'.le⟩ (mem_closedBall_self hρ₂.le)
+    rw [← hr'e]
+    exact mem_closedBall_zero_iff.1 h
+
+omit [CompactSpace M] [T2Space M] in
+/-- Points near `x`, moved along a flow by small times, stay in a neighbourhood `U` of `x` and are
+carried by the time-`T` map into a neighbourhood `W` of the image of `x`. -/
+private theorem exists_flow_mem_of_mem_nhds (φ : Flow ℝ M) {x : M} {T : ℝ} {U W : Set M}
+    (hU : U ∈ 𝓝 x) (hW : W ∈ 𝓝 (φ T x)) :
+    ∃ ε > (0 : ℝ), ∃ V ∈ 𝓝 x, ∀ t, |t| < ε → ∀ y ∈ V, φ t y ∈ U ∧ φ T (φ t y) ∈ W := by
+  have hmem : (fun ty : ℝ × M ↦ φ ty.1 ty.2) ⁻¹' (U ∩ φ T ⁻¹' W) ∈ 𝓝 ((0 : ℝ), x) := by
+    refine (φ.continuous continuous_fst continuous_snd).continuousAt.preimage_mem_nhds ?_
+    rw [Flow.map_zero_apply]
+    exact inter_mem hU ((φ.continuous_toFun _).continuousAt.preimage_mem_nhds hW)
+  obtain ⟨U₀, hU₀, V, hV, hUV⟩ := mem_nhds_prod_iff.1 hmem
+  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1 hU₀
+  exact ⟨ε, hε, V, hV, fun t ht y hy ↦
+    hUV (mk_mem_prod (hball (by simpa [Real.dist_eq] using ht)) hy)⟩
+
+omit [CompactSpace M] [T2Space M] in
+/-- Moving a chain along a flow by times of absolute value `< 1` multiplies each box parameter by
+at most `exp 2`. -/
+private theorem flowMove_snd_fst_le {k : ℕ} (φ : Flow ℝ M) {c : Chains M k} {t : ℕ → ℝ} {δ : ℝ}
+    (hδ : 0 ≤ δ) (ht : ∀ j, |t j| < 1) (hc : ∀ j, c.2.1 j < δ * Real.exp (-2)) (j : Fin k) :
+    (c.flowMove φ t).2.1 j ≤ δ := by
+  have ht1 : t j - t ((j : ℕ) + 1) ≤ 2 := by
+    have h1 := (abs_lt.1 (ht j)).2
+    have h2 := (abs_lt.1 (ht ((j : ℕ) + 1))).1
+    linarith
+  rw [Chains.flowMove_snd_fst]
+  calc c.2.1 j * Real.exp (t j - t ((j : ℕ) + 1)) ≤ δ * Real.exp (-2) * Real.exp 2 :=
+        mul_le_mul (hc j).le (Real.exp_le_exp.2 ht1) (Real.exp_pos _).le (by positivity)
+    _ = δ := by rw [mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
+
+/-- The broken chain leaves box `k + 1` strictly below the level of its critical point and not
+below `q`, unless box `k + 1` is the last box and `q` is its critical point. -/
+private theorem exit_succ_mem_Ico (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q) {k : ℕ}
+    (hk : k + 1 ≤ n) (hnq : k + 1 < n ∨ q ≠ D.c (n + 1)) :
+    f q ≤ f ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).2 ∧
+      f ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).2 < f (D.c (k + 1 + 1)) := by
+  rcases hk.lt_or_eq with hkn | rfl
+  · exact ⟨hb.le_exit_castSucc ⟨k + 1, hkn⟩, (hb.exit_castSucc_mem_Ioo ⟨k + 1, hkn⟩).2⟩
+  · have h := hb.exit_last_mem_Ioo (hnq.resolve_left (lt_irrefl _))
+    exact ⟨h.1.le, h.2⟩
+
 /-- **Near the broken chain, a chain along a broken trajectory continues through one more box.**
 Let the critical points of `f` be isolated, let `P (0, s, v₀)` be the chain broken along the
 trajectory of a gluing tower `ht` through `n + 1` boxes, whose points on the levels `lv` record a
 broken trajectory `u₀` from `p` to `q` (`BoxChainData.IsGluingTower.IsBrokenChainRecord`), and let
 `D'` be the data `D` with the fields `ρ₀`, `r`, `T` of the tower. Let `k + 1 ≤ n`, and let
 `k + 1 < n` or `q ≠ D.c (n + 1)`, so that the broken chain does not end at the critical point of
-its last box `k + 1`. Let `D.Φ` read the flow in the boxes (`BoxChainData.ReadsFlow`), let `D.c (k + 2)` be a nondegenerate critical
-point, and let the points of the box `k + 1` of radius `r (k + 1)` whose reading lies in the
-stable, resp. unstable, set of `D.c (k + 2)` lie on the stable, resp. unstable, factor. Write
-`b` for the first point and the first `l` pieces of `P (0, s, v₀)`.
+its last box `k + 1`. Let `D.Φ` read the flow in the boxes (`BoxChainData.ReadsFlow`), let
+`D.c (k + 2)` be a nondegenerate critical point, and let the points of the box `k + 1` of
+radius `r (k + 1)` whose reading lies in the stable, resp. unstable, set of `D.c (k + 2)` lie on
+the stable, resp. unstable, factor. Write `b` for the first point and the first `l` pieces of
+`P (0, s, v₀)`.
 
 Then for every `δ > 0`, every neighbourhood `N` of the entrance point and `V` of the exit point
 of `P (0, s, v₀)` for box `k + 1`, there are `δ' > 0` and neighbourhoods `U j` of the entrance
@@ -207,61 +315,10 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
     have ha₀ : 0 < a₀ := ht.isGluingChart.isParamChart.pos
     have hr : 0 < r (k + 1) := hr'e ▸ hρ₂.trans hρ₂r
     have hfe := hb.entrance_succ_mem_Ioo ⟨k, by omega⟩
-    have hoq : f q ≤ f ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).2 ∧
-        f ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).2 < f (D.c (k + 1 + 1)) := by
-      rcases hk.lt_or_eq with hkn | rfl
-      · have h := hb.exit_castSucc_mem_Ioo ⟨k + 1, hkn⟩
-        exact ⟨hb.le_exit_castSucc ⟨k + 1, hkn⟩, h.2⟩
-      · have h := hb.exit_last_mem_Ioo (hnq.resolve_left (lt_irrefl _))
-        exact ⟨h.1.le, h.2⟩
-    -- The broken chain enters box `k + 1` at a point read as `(y₁, 0)`, `‖y₁‖ ≤ r (k + 1)`, and
-    -- leaves it at a point read as `(0, v₁)`.
-    obtain ⟨y₁, hy₁, he₁⟩ : ∃ y₁ : (D.B (k + 1)).stable, ‖y₁‖ ≤ r (k + 1) ∧
-        ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).1 = (D.B (k + 1)).read (y₁, 0) := by
-      -- The broken chain through its first `k + 1` boxes is a value of the stage before the step.
-      obtain ⟨s₂, v₂, hb₂, hfst₂, hpieces₂⟩ := hbroken y₀ s v₀ hb.toIsBrokenChain
-      obtain ⟨v₃, hv₃, hfst₃, hinit₃⟩ := hs.exists_init_eq (0, s₂, v₂)
-        ⟨fun _ _ ↦ ⟨le_rfl, ha'.le⟩, hb₂.s_mem,
-          by simpa only [Function.update_self] using hb₂.v₀_mem_closedBall⟩
-      have hdom₃ : ((0 : Fin (k + 1) → ℝ), s₂.1, v₃) ∈ (univ.pi fun _ ↦ Icc 0 a₁) ×ˢ
-          (S₁ ×ˢ closedBall (0 : (D.B k).unstable) (r₁ k)) :=
-        ⟨fun _ _ ↦ ⟨le_rfl, hprev.isGluingChart.isParamChart.pos.le⟩, hb₂.s_mem.1, hv₃⟩
-      have hinit : (((P (0, s, v₀)).1, fun i : Fin (k + 1) ↦
-            (P (0, s, v₀)).2.1 (Fin.castLE (by omega) i),
-          fun i : Fin (k + 1) ↦ (P (0, s, v₀)).2.2 (Fin.castLE (by omega) i)) : Chains M (k + 1)) =
-          P₁ (0, s₂.1, v₃) := by
-        refine Prod.ext (hfst₂.symm.trans hfst₃) (Prod.ext ?_ ?_)
-        · rw [hprev.isGluingChart.isParamChart.snd_fst _ hdom₃,
-            ht.isGluingChart.isParamChart.snd_fst _ hb.zero_mem_domain]
-          rfl
-        · funext i
-          exact (hpieces₂ i.castSucc).symm.trans (congrFun hinit₃ i)
-      -- The entrance point is read from the disc of box `k + 1` at `0`.
-      obtain ⟨y₂, -, hP0⟩ := BoxChainData.exists_apply_eq_of_mem_paramChains _
-        (ht.isGluingChart.isParamChart.mem_paramChains _ hb.zero_mem_domain)
-        (j := ⟨k + 1, by omega⟩)
-        (by rw [ht.isGluingChart.isParamChart.snd_fst _ hb.zero_mem_domain]; exact le_rfl)
-      refine ⟨_, ?_, congrArg Prod.fst hP0⟩
-      have hΓ0 := congrFun (congrFun (congrFun (congrFun (congrFun hΓe.symm
-        (P (0, s, v₀)).1) (fun i : Fin (k + 1) ↦ (P (0, s, v₀)).2.1 (Fin.castLE (by omega) i)))
-        (fun i : Fin (k + 1) ↦ (P (0, s, v₀)).2.2 (Fin.castLE (by omega) i)))
-        ((P (0, s, v₀)).2.1 ⟨k + 1, by omega⟩)) 0
-      have hend : chainEnd (P (0, s, v₀)).1
-          (fun i : Fin (k + 1) ↦ (P (0, s, v₀)).2.2 (Fin.castLE (by omega) i)) = w k := by
-        rw [chainEnd_succ]
-        exact hok
-      have hτ0 : (P (0, s, v₀)).2.1 (Fin.castLE (by omega) (Fin.last k)) = 0 := by
-        rw [ht.isGluingChart.isParamChart.snd_fst _ hb.zero_mem_domain]
-        rfl
-      have hm := hprev.isGluingChart.hasChainExitGraphs.apply_eq 0 hdom₃.1 s₂.1 hb₂.s_mem.1 v₃ hv₃
-      -- `Γ` is indexed by `↑⟨k + 1, _⟩`, which is `k + 1` by definition.
-      erw [hΓ0, succDisc_apply, hinit, hm, T_updateBox_self, hend, hτ0, ← hwk, hπ0]
-      have h := hs.mapsTo_closedBall (0, m₁ (0, s₂.1), 0)
-        ⟨⟨le_rfl, ha'.le.trans hs.le_τ₁⟩,
-          hprev.isGluingChart.hasChainExitGraphs.mapsTo ⟨hdom₃.1, hb₂.s_mem.1⟩,
-          mem_closedBall_self hδ₁'.le⟩ (mem_closedBall_self hρ₂.le)
-      rw [← hr'e]
-      exact mem_closedBall_zero_iff.1 h
+    have hoq := exit_succ_mem_Ico hb hk hnq
+    -- The broken chain enters box `k + 1` at a point read as `(y₁, 0)` and leaves it at a point
+    -- read as `(0, v₁)`.
+    obtain ⟨y₁, hy₁, he₁⟩ := hb.exists_entrance_succ_eq_read hk
     obtain ⟨v₁, hv₁, ho₁⟩ := hb.exists_exit_eq_read ⟨k + 1, by omega⟩
     obtain ⟨Ne, hNe, hpiece⟩ := ht.exists_nhds_eventually_exists_mem_boxPieces hb hisol hΦ
       ⟨k + 1, by omega⟩ hr (ht.r_le (k + 1)) (ht.isBoxFlow hk) (ht.mapsTo_addL hk) hnd hSB hUB
@@ -277,29 +334,14 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
     rw [(D.B k).read_zero_left, hwk] at hUv
     -- Points near `w k`, moved along their orbits by small times, stay in `Uv` and are carried by
     -- the transition into `N ∩ Ne`.
-    obtain ⟨ε₁, hε₁, V₁, hV₁, hV₁N⟩ : ∃ ε₁ > (0 : ℝ), ∃ V₁ ∈ 𝓝 (w k), ∀ t, |t| < ε₁ → ∀ y ∈ V₁,
-        negGradientFlow g hf t y ∈ Uv ∧
-          negGradientFlow g hf (T (k + 1)) (negGradientFlow g hf t y) ∈ N ∩ Ne := by
-      have hcont : Continuous fun ty : ℝ × M ↦ negGradientFlow g hf ty.1 ty.2 :=
-        (negGradientFlow g hf).continuous continuous_fst continuous_snd
-      have hmem : (fun ty : ℝ × M ↦ negGradientFlow g hf ty.1 ty.2) ⁻¹'
-          (Uv ∩ negGradientFlow g hf (T (k + 1)) ⁻¹' (N ∩ Ne)) ∈ 𝓝 ((0 : ℝ), w k) := by
-        refine hcont.continuousAt.preimage_mem_nhds ?_
-        rw [Flow.map_zero_apply]
-        refine inter_mem hUv
-          (((negGradientFlow g hf).continuous_toFun _).continuousAt.preimage_mem_nhds ?_)
-        rw [← hek]
-        exact inter_mem hN hNe
-      obtain ⟨U₀, hU₀, V₁, hV₁, hUV⟩ := mem_nhds_prod_iff.1 hmem
-      obtain ⟨ε₁, hε₁, hball⟩ := Metric.mem_nhds_iff.1 hU₀
-      exact ⟨ε₁, hε₁, V₁, hV₁, fun t ht y hy ↦
-        hUV (mk_mem_prod (hball (by simpa [Real.dist_eq] using ht)) hy)⟩
+    obtain ⟨ε₁, hε₁, V₁, hV₁, hV₁N⟩ := exists_flow_mem_of_mem_nhds (negGradientFlow g hf) hUv
+      (hek ▸ inter_mem hN hNe : N ∩ Ne ∈ 𝓝 (negGradientFlow g hf (T (k + 1)) (w k)))
     have hw₁ : ∀ j < k, w₁ j = w j := fun j hj ↦ by
       simpa only [Function.update_of_ne (Nat.ne_of_lt hj)] using hw j (by omega)
     -- The chains of the stage before the step near its broken chain are moved onto its values.
     obtain ⟨δ₀, hδ₀, N₀, hN₀, V₀, hV₀, hmove⟩ :=
       exists_eq_negGradientFlow_of_mem_paramChains hΦ hprev (lt_min hε₁ one_pos)
-    have ha₁ : 0 < a₂ := ha'
+    have : 0 < a₂ := ha'
     refine ⟨min δ₀ (min (min a₀ a₂) (Real.exp (-T₀₁)) * Real.exp (-2)), by positivity,
       fun j ↦ if j = 0 then univ else N₀ j, fun j ↦ if j = k then V₁ else V₀ j, fun j ↦ ?_,
       fun j ↦ ?_, ?_⟩
@@ -327,8 +369,9 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
         rw [hw₁ j hi] at h
         convert h using 2
         exact hb.exit_eq ⟨j, by omega⟩
-    filter_upwards [hpiece, IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_succ_mem_orbit
-      hb hisol ⟨k, by omega⟩,
+    filter_upwards [hpiece,
+      IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_succ_mem_orbit hb hisol
+        ⟨k, by omega⟩,
     IsGluingTower.eventually_brokenTrajectoryTransitTime_entrance_exit_eq_top_iff hb hisol
       ⟨k + 1, by omega⟩ (hfe.2.le.trans (hb.c_le ⟨k, by omega⟩)) hoq.1 ⟨hoq.2, hfe.1⟩]
     with u hpu horb hiff
@@ -344,20 +387,9 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
       (fun j hj ↦ by simpa only [Nat.ne_of_lt hj, ite_false] using hcV j) hc0
     -- The moved box parameters stay below `min (min a₀ a₂) (exp (-T₀₁))`.
     have hτsmall : ∀ j, (c.flowMove (negGradientFlow g hf) t).2.1 j ≤
-        min (min a₀ a₂) (Real.exp (-T₀₁)) := by
-      intro j
-      have hc0 : 0 ≤ c.2.1 j := (param_mem_of_mem_pieceChains _ hc j).1
-      have ht1 : t j - t ((j : ℕ) + 1) ≤ 2 := by
-        have h1 := (abs_lt.1 ((htε j).trans_le (min_le_right _ _))).2
-        have h2 := (abs_lt.1 ((htε ((j : ℕ) + 1)).trans_le (min_le_right _ _))).1
-        linarith
-      rw [Chains.flowMove_snd_fst]
-      calc c.2.1 j * Real.exp (t j - t ((j : ℕ) + 1))
-          ≤ min (min a₀ a₂) (Real.exp (-T₀₁)) * Real.exp (-2) * Real.exp 2 :=
-            mul_le_mul ((hcδ j).le.trans (min_le_right _ _)) (Real.exp_le_exp.2 ht1)
-              (Real.exp_pos _).le (by positivity)
-        _ = min (min a₀ a₂) (Real.exp (-T₀₁)) := by
-            rw [mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
+        min (min a₀ a₂) (Real.exp (-T₀₁)) :=
+      flowMove_snd_fst_le _ (by positivity) (fun j ↦ (htε j).trans_le (min_le_right _ _))
+        fun j ↦ (hcδ j).trans_le (min_le_right _ _)
     -- The exit vector `v` is close to `z`.
     have hexit : ((c.flowMove (negGradientFlow g hf) t).2.2 (Fin.last k)).2 ∈ Uv ∧
         negGradientFlow g hf (T (k + 1))
