@@ -8,10 +8,11 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformData
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEnergy
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Energy
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Neck.Attachment
 import TauCeti.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
-import TauCeti.Topology.Algebra.Order.Field
+import SymplecticGeometry.Topology.Algebra.Order.Field
 
 /-!
 # Attachment of the levels of a bubble tree, for data at converging parameters
@@ -30,11 +31,9 @@ between them, with a threshold that depends only on the data over `C × D`.
 
 In the namespace `TauCeti.SmoothTwoForm`:
 
-* `IsBubbleLevel.tendsto_const_mul_mul_scale_div`, `IsBubbleLevel.tendsto_comp_smul_cocompact` and
-  `IsBubbleLevel.eventually_tendsto_comp_smul`: a level read at `k` times its composed scale:
-  for `k > 0`, that scale is small against the outer scale; for `k ≠ 0`, the sphere
-  `w ↦ v (k w)` tends to the limit of the level at infinity, and the rescalings converge to it
-  near infinity;
+* `IsBubbleLevel.tendsto_comp_smul_cocompact` and `IsBubbleLevel.eventually_tendsto_comp_smul`: a
+  level read at `k ≠ 0` times its composed scale: the sphere `w ↦ v (k w)` tends to the limit of
+  the level at infinity, and the rescalings converge to it near infinity;
 * `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_parametric`: for data at
   parameters in `C`, a level at `z` of the rescalings at centres `c'ₙ` by scales `κₙ` has its limit
   at infinity as the limit at `z` of any map to which these rescalings converge off `z`, under
@@ -95,13 +94,16 @@ that do not depend on `n` and `k = 1`. The former reads the level in the form of
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Compactness/Neck/Attachment.lean`), in place of Tau
 Ceti's `IsNondegenerate.exists_pos_forall_eq_of_tendsto_rescale_of_floer_nested`: the bubble is
 the level at `c'ₙ + κₙ s''ₙ` by `k κₙ ε''ₙ`, converging near infinity to `w ↦ v''(k w)`, as the
-three `IsBubbleLevel` lemmas above say; the ratio of the scales comes from Tau Ceti's
-`TauCeti.tendsto_mul_nhdsGT_zero`, and the homothety by `k` is proper
+two `IsBubbleLevel` lemmas above say; the ratio of the scales tends to `0⁺` by the library's
+`Filter.Tendsto.const_mul_mul_div_nhdsGT_zero`, and the homothety by `k` is proper
 (`Complex.tendsto_equivRealProdCLM_smul_cocompact`).
 `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_zero_one` takes its hypotheses
-from `SymplecticGeometry.exists_pos_neck_zero_one_of_root_neck`, which chooses `ρ` so small that the
-annuli of radius at most `2 ρ` about the centres eventually lie in `U`
-(`Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem`).
+from `SymplecticGeometry.exists_pos_neck_zero_one_of_root_neck`: for small `ρ` the annuli of radius
+at most `2 ρ` about the centres eventually lie in `U`
+(`Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem`), and the library's
+`SymplecticGeometry.exists_pos_neck_of_annulus`
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Energy.lean`) chooses
+one such `ρ` and reads the bounds at the scale `8 ε'ₙ`.
 `IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel_parametric` applies
 `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_parametric` with the parent at
 `cₙ` by `κₙ` as outer rescaling, which converges off `Z` to `v`; since `v` is continuous at
@@ -112,15 +114,14 @@ The constant `k` is there for the trees of `IsBubbleTreeNeck`, whose annulus bou
 `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_zero_one`, whose annulus starts
 at `2 ε'ₙ`. The attachment at one level from the bounds of `IsSmallNeck` applies
 `IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel_parametric` with `k = 8` to every child
-level whose unit disc keeps the mass up to `η`. At a level whose root is an
-`IsConvergentRoot c₀`, the composed scales tend to `0` and the composed centres to `c₀`
-(`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul`), so the necks
-eventually lie in the neighbourhood of `c₀` on which the maps are solutions
-(`Complex.eventually_forall_norm_sub_le_mem`). The tree theorem applies this at each level of
+level whose unit disc keeps the mass up to `η`, with the hypotheses on the neck that
+`TauCeti.SmoothTwoForm.IsSmallNeck.exists_pos_neck_of_isConvergentRoot`
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Basic.lean`) gives:
+at a level whose root is an `IsConvergentRoot c₀`, the necks eventually lie in the neighbourhood
+of `c₀` on which the maps are solutions. The tree theorem applies this at each level of
 the tree (`IsBubbleTreeWith.imp_of_imp`); the unit condition of a child tree is the condition on
-its top level. The theorem for every level instead proves the bounds of `IsSmallNeck` at the
-level, by `IsBubbleRootProperty.isSmallNeck`, as the proof of
-`IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric` does. In a balanced
+its top level. The theorem for every level instead takes the bounds of `IsSmallNeck` at the
+level from `IsNondegenerate.exists_pos_forall_isSmallNeck_parametric`. In a balanced
 `BubbleTreeSpheres`, a level is a child level of its parent whose unit disc keeps the mass of
 its point up to `η`, by the field `unit` of `BubbleTreeLevels.IsBalanced`.
 
@@ -230,17 +231,6 @@ section Scale
 variable {ε' : ℕ → ℝ} {s' : ℕ → ℝ × ℝ} {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {q : M}
   {m' : ℝ × ℝ → ℝ} {a k : ℝ}
 
-/-- **The scale of a level against the outer scale.** For a level
-`IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` of the rescalings at centres `sₙ` by eventually
-positive scales `εₙ`, and `k > 0`, the ratio `k (εₙ ε'ₙ) / εₙ` of `k` times the composed scale to
-the outer scale tends to `0⁺`. -/
-theorem IsBubbleLevel.tendsto_const_mul_mul_scale_div
-    (h : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a) (hε : ∀ᶠ n in atTop, 0 < ε n)
-    (hk : 0 < k) :
-    Tendsto (fun n ↦ k * (ε n * ε' n) / ε n) atTop (𝓝[>] 0) :=
-  (TauCeti.tendsto_mul_nhdsGT_zero (.of_forall fun _ ↦ hk) tendsto_const_nhds
-    h.tendsto_scale).congr' (hε.mono fun n hn ↦ by rw [eq_div_iff hn.ne']; ring)
-
 /-- **The sphere of a level, rescaled, at infinity.** For a level
 `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` and `k ≠ 0`, the map `w ↦ v (k w)`, read in the
 complex coordinate `w`, tends to the limit `q` of the level at infinity. -/
@@ -311,21 +301,17 @@ theorem _root_.SymplecticGeometry.exists_pos_neck_zero_one_of_root_neck
           ‖w - equivRealProdCLM.symm (0 + (1 : ℝ) • s' n)‖ ∧
           ‖w - equivRealProdCLM.symm (0 + (1 : ℝ) • s' n)‖ ≤ 3 * (r * 1) / 2},
           g n (equivRealProdCLM w) < η) := by
-  -- The neck radius `ρ`, so small that the annuli of radius at most `2 ρ` eventually lie in `U`.
-  obtain ⟨ρ, hρE, hρ, hρU⟩ := (hann.and (eventually_mem_nhdsWithin.and
-    (eventually_nhdsGT_zero_mul_left two_pos
-      (Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem hs' hU)))).exists
-  simp only [zero_add, one_smul, one_mul, mul_one]
-  refine ⟨ρ, hρ, ?_, ?_, fun η hη ↦ ?_, hout⟩
-  · filter_upwards [hρU] with n hn w hw
-    exact hn w hw.2
-  · filter_upwards [hρE] with n hn
-    rw [show 8 * ε' n / 4 = 2 * ε' n by ring]
-    exact hn.trans_le hδ
-  · filter_upwards [(tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 8)).eventually
-      (hin η hη)] with R hR
-    simpa only [fun x : ℝ ↦ show R * (8 * x) = 8 * R * x by ring, id] using hR
-
+  -- For small `ρ`, the annuli of radius at most `2 ρ` about the centres eventually lie in `U`.
+  obtain ⟨ρ, hρ, hAU, hE, hin'⟩ := SymplecticGeometry.exists_pos_neck_of_annulus
+    (g := g) (Ω := fun _ ↦ U) (σ := fun n ↦ 0 + (1 : ℝ) • s' n) (κ := fun _ ↦ 1) (ε'' := ε') hδ
+    (by
+      filter_upwards [eventually_nhdsGT_zero_mul_left two_pos
+        (Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem hs' hU)] with ρ hρ
+      filter_upwards [hρ] with n hn w hw
+      exact hn w (by simpa only [zero_add, one_smul, mul_one] using hw.2))
+    (by simpa only [zero_add, one_smul, one_mul, mul_one] using hann)
+    (by simpa only [zero_add, one_smul, one_mul] using hin)
+  exact ⟨ρ, hρ, hAU, hE, hin', by simpa only [zero_add, one_smul, mul_one] using hout⟩
 
 variable {E H M F P : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M]
@@ -394,7 +380,8 @@ theorem IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_parame
   have hlim := h (s := fun n ↦ equivRealProdCLM.symm (c' n + κ n • s'' n))
     (c' := fun n ↦ equivRealProdCLM.symm (c' n)) (ε := fun n ↦ k * (κ n * ε'' n)) (κ := κ)
     (z₀ := equivRealProdCLM.symm z) (f := fun w ↦ f (equivRealProdCLM w))
-    (g := fun w ↦ v'' (equivRealProdCLM (k • w))) (hch.tendsto_const_mul_mul_scale_div hκ0 hk)
+    (g := fun w ↦ v'' (equivRealProdCLM (k • w)))
+    (hch.tendsto_scale.const_mul_mul_div_nhdsGT_zero hκ0 hk)
     hκ0 hρ hp hΩ hΩD hu hfl hAΩ hE hin hout ?_ ?_ (hch.eventually_tendsto_comp_smul hk.ne')
     (hch.tendsto_comp_smul_cocompact hk.ne')
   · rw [← map_equivRealProdCLM_nhdsNE z]
@@ -583,31 +570,10 @@ theorem IsNondegenerate.exists_pos_forall_isAttachedChild_of_isSmallNeck_paramet
     hω.exists_pos_forall_eq_of_isBubbleLevel_parametric (J₀ := J₀) he he_inj hC hD hF
   refine ⟨δ, hδ, fun p u Ω s ε w₀ ε' s' Z v q m' a η δ' c₀ z hlevel hP hneck hδ' hp hΩ hΩD hc₀
     hu hfl ↦ isAttachedChild_def.2 fun ε'' s'' Z'' v'' q'' m'' a'' hc hmη ↦ ?_⟩
-  have h8 : ∀ R x : ℝ, R * (8 * x) = 8 * R * x := fun _ _ ↦ by ring
-  have h84 : ∀ x : ℝ, 8 * x / 4 = 2 * x := fun _ ↦ by ring
-  -- The composed scales `κₙ = εₙ ε'ₙ` tend to `0⁺`, and the root of the child level at `z` is
-  -- again an `IsConvergentRoot` for `c₀`.
-  have hκ := (hlevel.tendsto_mul_scale_and_tendsto_add_smul hP).1
-  have hPc := hlevel.isConvergentRoot hP
-  obtain ⟨ρ, hρE, hρ⟩ := ((hneck.annulus hc hmη).and self_mem_nhdsWithin).exists
-  -- The composed centres `σₙ = cₙ + κₙ s''ₙ` of the child tend to `c₀`, so the annuli about them
-  -- of radii at most `2 ρ κₙ` eventually lie in `Ω`.
-  have hAΩ : ∀ᶠ n in atTop, ∀ w ∈ {w : ℂ | 8 * (ε n * ε' n * ε'' n) / 4 ≤
-      ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ∧
-      ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
-        2 * (ρ * (ε n * ε' n))}, equivRealProdCLM w ∈ Ω :=
-    (Complex.eventually_forall_norm_sub_le_mem
-      (hc.tendsto_mul_scale_and_tendsto_add_smul (hPc z)).2
-      (by simpa using ((tendsto_nhds_of_tendsto_nhdsWithin hκ).const_mul ρ).const_mul 2)
-      (hΩ.mem_nhds hc₀)).mono fun _ hn w hw ↦ hn w hw.2
-  refine hatt hlevel hc hP.eventually_pos hρ (by norm_num : (0 : ℝ) < 8) hp (.of_forall fun _ ↦ hΩ)
-    (.of_forall fun _ ↦ hΩD) hu hfl hAΩ ?_ (fun η' hη' ↦ ?_) (hneck.outer hc)
-  · filter_upwards [hρE] with n hn
-    simp only [h84]
-    exact hn.trans_le hδ'
-  · filter_upwards [(tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 8)).eventually
-      (hneck.inner hc η' hη')] with R hR
-    simpa only [h8, id] using hR
+  obtain ⟨ρ, hρ, hAΩ, hE, hin⟩ := hneck.exists_pos_neck_of_isConvergentRoot hlevel hP hc hmη
+  exact hatt hlevel hc hP.eventually_pos hρ (by norm_num : (0 : ℝ) < 8) hp (.of_forall fun _ ↦ hΩ)
+    (.of_forall fun _ ↦ hΩD) hu hfl (hAΩ _ (hΩ.mem_nhds hc₀))
+    (hE.mono fun _ hn ↦ hn.trans_le hδ') hin (hneck.outer hc)
 
 /-- **The necks of a bubble tree of solutions for data at converging parameters are attached.**
 Under the hypotheses on the data of
@@ -659,11 +625,7 @@ attached, for the mass gap `η`, to its children at each of its bubbling points
 
 Unlike `IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric`,
 no tree and no neck bounds are given: at each level the bounds of `IsSmallNeck` come from
-`IsBubbleRootProperty.isSmallNeck`, for the `IsNeckRootProperty` of
-`IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric`; the energy densities are
-integrable on the balls about the composed centres of the child levels since these balls
-eventually lie in `Ω`
-(`IsBubbleLevel.eventually_integrableOn_floerEnergyDensity_ball_of_isConvergentRoot`). -/
+`IsNondegenerate.exists_pos_forall_isSmallNeck_parametric`. -/
 theorem IsNondegenerate.exists_pos_forall_isAttachedChild_parametric
     (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
     (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hC : IsCompact C)
@@ -680,21 +642,14 @@ theorem IsNondegenerate.exists_pos_forall_isAttachedChild_parametric
         IsBubbleLevel ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u s ε w₀ ε' s' Z v q m' a →
         IsConvergentRoot c₀ s ε w₀ → ∀ z ∈ Z,
         IsAttachedChild ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε ε' s' v m' z := by
-  obtain ⟨δ₁, hδ₁, hP⟩ := hω.exists_pos_forall_isNeckRootProperty_parametric he he_inj hC hD hF
+  obtain ⟨δ₁, hδ₁, hsn⟩ := hω.exists_pos_forall_isSmallNeck_parametric he he_inj hC hD hF
   obtain ⟨δ₂, hδ₂, hatt⟩ :=
     hω.exists_pos_forall_isAttachedChild_of_isSmallNeck_parametric (J₀ := J₀) he he_inj hC hD hF
-  refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun p p₀ u Ω η c₀ hη hp hpC hΩ hΩD hc₀ hu hfl hint
-    s ε w₀ ε' s' Z v q m' a hl hr z hz ↦ ?_⟩
-  have hPη := hP (J₀ := J₀) (hη.trans_le (min_le_left _ _)) hp hpC hΩ hΩD hc₀ hu hfl hint
-  have hJt : ∀ᶠ n in atTop, ∀ y ∈ Ω, ∀ x, (hω.symplecticFormAt x).Tames (J (p n) y x) :=
-    hpC.mono fun n hn y hy x ↦ hF.tames _ hn y (hΩD hy) x
-  -- The bounds `outer`, `annulus` and `inner` on the necks below the level at `z`, with
-  -- threshold `min δ₁ δ₂`. The balls about the composed centres of a child level eventually lie
-  -- in `Ω`, where the energy densities are integrable.
-  have hsn := hPη.isSmallNeck hη (fun _ _ _ _ _ _ _ _ _ _ hc hPc ↦ .of_forall
-    (hc.eventually_integrableOn_floerEnergyDensity_ball_of_isConvergentRoot hω (hΩ.mem_nhds hc₀)
-      hJt hfl hint hPc)) hl hr hz
-  exact hatt hl hr hsn (min_le_right _ _) hpC hΩ hΩD hc₀ hu hfl
+  exact ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun p p₀ u Ω η c₀ hη hp hpC hΩ hΩD hc₀ hu hfl hint
+    s ε w₀ ε' s' Z v q m' a hl hr z hz ↦
+    hatt hl hr
+      (hsn (J₀ := J₀) (hη.trans_le (min_le_left _ _)) hη hp hpC hΩ hΩD hc₀ hu hfl hint hl hr z hz)
+      (min_le_right _ _) hpC hΩ hΩD hc₀ hu hfl⟩
 
 /-- **The spheres of a balanced family of levels with a convergent root are attached to their
 parents, for data at converging parameters in a compact window.** With the Floer data of

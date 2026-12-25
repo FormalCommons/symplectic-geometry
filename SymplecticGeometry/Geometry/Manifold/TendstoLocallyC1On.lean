@@ -33,8 +33,9 @@ manifold `M` converges to a map `v` in `C¹` on compact subsets. This file names
   along a subsequence.
 * `SymplecticGeometry.TendstoLocallyC1On.congr_right`: on an open set, the convergence depends
   only on the values of the limit on that set.
-* `SymplecticGeometry.TendstoLocallyC1On.tendsto_comp`: on an open set and through an inducing
-  `e`, the maps converge along points that converge in the set, where the limit is continuous.
+* `SymplecticGeometry.TendstoLocallyC1On.tendsto_comp`: on a neighbourhood of a point and through
+  an inducing `e`, the maps converge along points that converge to it, where the limit is
+  continuous.
 
 ## References
 
@@ -102,14 +103,14 @@ theorem congr_right (h : TendstoLocallyC1On I e u v l s) (hs : IsOpen s) (hv : E
     exact (h.tendstoLocallyUniformlyOn_fderiv α).congr_right fun y hy ↦
       (hv.comp_left.eventuallyEq_of_mem (hs.mem_nhds hy.1)).fderiv_eq
 
-/-- **Convergence along moving points.** Let the maps `u k` converge to `v` in `C¹_loc` on an
-open set `s`, read through an inducing `e`. If `y k → x` along `l`, with `x ∈ s` and `v`
+/-- **Convergence along moving points.** Let the maps `u k` converge to `v` in `C¹_loc` on a
+neighbourhood `s` of `x`, read through an inducing `e`. If `y k → x` along `l` and `v` is
 continuous within `s` at `x`, then `u k (y k) → v x`. -/
-theorem tendsto_comp (h : TendstoLocallyC1On I e u v l s) (he : IsInducing e) (hs : IsOpen s)
-    {x : G} (hx : x ∈ s) (hv : ContinuousWithinAt v s x) {y : ι → G}
+theorem tendsto_comp (h : TendstoLocallyC1On I e u v l s) (he : IsInducing e) {x : G}
+    (hs : s ∈ 𝓝 x) (hv : ContinuousWithinAt v s x) {y : ι → G}
     (hy : Tendsto y l (𝓝 x)) : Tendsto (fun k ↦ u k (y k)) l (𝓝 (v x)) := by
   rw [he.tendsto_nhds_iff]
-  exact h.tendstoLocallyUniformlyOn_comp.tendsto_comp_of_mem_nhds (hs.mem_nhds hx)
+  exact h.tendstoLocallyUniformlyOn_comp.tendsto_comp_of_mem_nhds hs
     (he.continuous.continuousAt.comp_continuousWithinAt hv) hy
 
 end TendstoLocallyC1On

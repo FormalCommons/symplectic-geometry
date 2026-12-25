@@ -9,6 +9,7 @@ public import Mathlib.Geometry.Convex.ConvexSpace.PathConnectedSpaceStdSimplex
 public import SymplecticGeometry.Topology.PL.Triangulation.Prod
 public import SymplecticGeometry.Topology.PL.Triangulation.Retriangulation
 public import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Prism
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
 import SymplecticGeometry.Topology.Homeomorph.SetProd
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Finite
 import TauCeti.Topology.Homeomorph.SetCongr
@@ -27,6 +28,13 @@ vertices are ordered first by level, then at level `0` as the vertices of `s` an
 as those of `r`; the complex given by `exists_prism_extending` may have vertices at other levels,
 and those are ordered among themselves by an arbitrary injection into a finite linear order.
 
+The faces of the prism with all vertices at level `0` or `1` form a subcomplex whose polyhedron
+is the end `M × {0}` or `M × {1}`
+(`OrderedTriangulation.Retriangulation.image_e_realizationPolyhedron_prismLevel`): the
+parameter in `[0, 1]` of a point is the mean of the levels of its vertices weighted by its
+barycentric coordinates, and every level lies in `[0, 1]`, so the mean is an endpoint exactly when
+every vertex of the support lies at that endpoint.
+
 The identity of `M × Δ¹` is piecewise linear from this triangulation to the product
 `s.prod (stdSimplex (Fin 2))` (`OrderedTriangulation.Retriangulation.isPLMap_id_prism`): by
 `OrderedTriangulation.IsPLMap.prodMk`, it suffices that both projections are, and in barycentric
@@ -39,6 +47,8 @@ realization represents.
 * `OrderedTriangulation.Retriangulation.prismHomeomorph`: the homeomorphism from the realization
   of its vertex scheme onto `M × Δ¹`.
 * `OrderedTriangulation.Retriangulation.prism`: the ordered triangulation of `M × Δ¹`.
+* `OrderedTriangulation.Retriangulation.prismLevel`: the faces of the prism with all their
+  vertices at a given level, a full subcomplex of the prism.
 
 ## Main results
 
@@ -49,6 +59,9 @@ realization represents.
   read in coordinates.
 * `OrderedTriangulation.Retriangulation.isPLMap_id_prism`: the identity of `M × Δ¹` is piecewise
   linear from `r.prism` to `s.prod (stdSimplex (Fin 2))`.
+* `OrderedTriangulation.Retriangulation.image_e_realizationPolyhedron_prismLevel`: at level `0`
+  or `1`, the polyhedron of `prismLevel` is the end `M × {c}` of `M × Δ¹`, as
+  `OrderedTriangulation.restrict` asks.
 
 ## Implementation notes
 
@@ -277,6 +290,18 @@ theorem isPLMap_prism_fst : r.prism.IsPLMap s Prod.fst := by
     Finsupp.linearCombination_apply, Finsupp.sum_fintype _ _ (by simp), Prod.fst_sum]
   simp [F, Fintype.linearCombination_apply]
 
+/-- Read through `Convexity.StdSimplex.homeomorphI`, the second component of the point of
+`M × Δ¹` given by a point `y` of the realization of the prism is the mean of the levels of the
+vertices of the prism complex, weighted by the barycentric coordinates of `y`. -/
+theorem coe_homeomorphI_prism_e_snd (y : Realization r.prism.K) :
+    (StdSimplex.homeomorphI (r.prism.e y).2 : ℝ) = y.val.sum fun p t => t * p.val.2 := by
+  rw [prism_e, Homeomorph.trans_apply, coe_homeomorphI_prismHomeomorph_snd,
+    Vertex.realizationToAmbient_realizationHomeomorph, Finsupp.linearCombination_apply]
+  simp only [Finsupp.sum, Prod.snd_sum, Prod.smul_snd, smul_eq_mul]
+  -- The two sides differ only in the vertex type, `r.prism.ι` or `r.prismComplex.Vertex`, which
+  -- are equal by definition.
+  rfl
+
 /-- The second projection is piecewise linear from the prism to `stdSimplex (Fin 2)`: in
 barycentric coordinates the weights of the second factor are `1 - t` and `t`, for `t` the second
 coordinate of the represented point, a linear function on the realization. -/
@@ -294,10 +319,11 @@ theorem isPLMap_prism_snd : r.prism.IsPLMap (stdSimplex (Fin 2)) Prod.snd := by
         Fin 2 → ℝ)
   set x := (r.prismHomeomorph (Vertex.realizationHomeomorph r.prismComplex y)).2
   have h1 : x.weights 1 = ∑ v : r.prismComplex.Vertex, (y.val : _ → ℝ) v * v.val.2 := by
-    rw [← StdSimplex.homeomorphI_apply_coe, coe_homeomorphI_prismHomeomorph_snd,
-      Vertex.realizationToAmbient_realizationHomeomorph, Finsupp.linearCombination_apply,
-      Finsupp.sum_fintype _ _ (by simp), Prod.snd_sum]
-    simp
+    rw [← StdSimplex.homeomorphI_apply_coe]
+    have h := r.coe_homeomorphI_prism_e_snd y
+    rw [prism_e, Homeomorph.trans_apply] at h
+    exact h.trans (Finsupp.sum_of_support_subset _
+      (Finset.subset_univ (α := r.prismComplex.Vertex) _) _ (by simp))
   have hsum : ∑ v : r.prismComplex.Vertex, (y.val : _ → ℝ) v = 1 := by
     -- The vertex type of `r.prism` is `r.prismComplex.Vertex` by definition.
     let : Fintype r.prism.ι := ‹Fintype r.prismComplex.Vertex›
@@ -318,6 +344,77 @@ from the prism over a retriangulation `r` of `s` to the product triangulation
 `s.prod (stdSimplex (Fin 2))`. -/
 theorem isPLMap_id_prism : r.prism.IsPLMap (s.prod (stdSimplex (Fin 2))) id :=
   r.isPLMap_prism_fst.prodMk r.isPLMap_prism_snd
+
+/-! ### The ends of the prism -/
+
+/-- Every vertex of the prism complex has its level in `[0, 1]`. -/
+theorem prismVertex_snd_mem_Icc (p : r.prismComplex.Vertex) : p.val.2 ∈ Icc (0 : ℝ) 1 :=
+  (r.space_prismComplex ▸ r.prismComplex.vertices_subset_space p.property).2
+
+/-- The **subcomplex of the prism at level `c`**: the faces of the prism all of whose vertices
+lie at level `c`, that is, the full subcomplex of the prism on its vertices at level `c`. -/
+def prismLevel (c : ℝ) : PreAbstractSimplicialComplex r.prism.ι :=
+  (r.prism.K.toPreAbstractSimplicialComplex.restrict {p | p.val.2 = c}).map Subtype.val
+
+theorem prismLevel_def (c : ℝ) :
+    r.prismLevel c =
+      (r.prism.K.toPreAbstractSimplicialComplex.restrict {p | p.val.2 = c}).map Subtype.val :=
+  (rfl)
+
+/-- A set of vertices is a face of the subcomplex of the prism at level `c` exactly when it is a
+face of the prism all of whose vertices lie at level `c`. So this subcomplex is full: it has
+every face of the prism whose vertices all lie at level `c`. -/
+@[simp]
+theorem mem_prismLevel_iff {c : ℝ} {σ : Finset r.prism.ι} :
+    σ ∈ r.prismLevel c ↔ σ ∈ r.prism.K ∧ ∀ p ∈ σ, p.val.2 = c := by
+  simp only [prismLevel_def, PreAbstractSimplicialComplex.mem_map_restrict_iff,
+    mem_toPreAbstractSimplicialComplex, Set.subset_ofPred, Finset.mem_coe]
+
+/-- The subcomplex of the prism at level `c` is a subcomplex of the prism. -/
+theorem prismLevel_le (c : ℝ) : r.prismLevel c ≤ r.prism.K.toPreAbstractSimplicialComplex :=
+  r.prismLevel_def c ▸ PreAbstractSimplicialComplex.map_val_restrict_le _ _
+
+/-- At level `0` or `1`, the polyhedron of the subcomplex of the prism at that level is, under
+the triangulation homeomorphism of the prism, the end `M × {c}` of `M × Δ¹`. -/
+theorem image_e_realizationPolyhedron_prismLevel {c : unitInterval} (hc : c = 0 ∨ c = 1) :
+    r.prism.e '' realizationPolyhedron r.prism.K (r.prismLevel c) =
+      {x | x.2 = StdSimplex.homeomorphI.symm c} := by
+  ext x
+  obtain ⟨y, rfl⟩ := r.prism.e.surjective x
+  rw [r.prism.e.injective.mem_set_image, mem_realizationPolyhedron, mem_prismLevel_iff,
+    mem_ofPred_eq, Homeomorph.eq_symm_apply, ← Subtype.coe_inj, coe_homeomorphI_prism_e_snd]
+  simp only [support_mem, true_and]
+  have hw (p) : 0 ≤ y.val p := Realization.nonneg _ y p
+  have hpos {p} (hp : p ∈ y.val.support) : 0 < y.val p :=
+    (hw p).lt_of_ne (Finsupp.mem_support_iff.mp hp).symm
+  rcases hc with rfl | rfl
+  · rw [Finsupp.sum, Set.Icc.coe_zero, Finset.sum_eq_zero_iff_of_nonneg fun p _ =>
+      mul_nonneg (hw p) (r.prismVertex_snd_mem_Icc p).1]
+    exact forall₂_congr fun p hp => by rw [mul_eq_zero, or_iff_right (hpos hp).ne']
+  · have hsum : (y.val.sum fun p t => t * p.val.2) =
+        1 - ∑ p ∈ y.val.support, y.val p * (1 - p.val.2) := by
+      rw [Finsupp.sum]
+      simp only [mul_sub, mul_one, Finset.sum_sub_distrib,
+        Realization.sum_eq_one_of_support_subset _ y subset_rfl]
+      ring
+    rw [hsum, Set.Icc.coe_one, sub_eq_self, Finset.sum_eq_zero_iff_of_nonneg fun p _ =>
+      mul_nonneg (hw p) (sub_nonneg.mpr (r.prismVertex_snd_mem_Icc p).2)]
+    exact forall₂_congr fun p hp => by
+      rw [mul_eq_zero, or_iff_right (hpos hp).ne', sub_eq_zero, eq_comm]
+
+/-- The polyhedron of the subcomplex of the prism at level `0` is, under the triangulation
+homeomorphism of the prism, the end `M × {single 0}` of `M × Δ¹`. -/
+theorem image_e_realizationPolyhedron_prismLevel_zero :
+    r.prism.e '' realizationPolyhedron r.prism.K (r.prismLevel 0) =
+      {x | x.2 = StdSimplex.single 0} := by
+  simpa using r.image_e_realizationPolyhedron_prismLevel (c := 0) (Or.inl rfl)
+
+/-- The polyhedron of the subcomplex of the prism at level `1` is, under the triangulation
+homeomorphism of the prism, the end `M × {single 1}` of `M × Δ¹`. -/
+theorem image_e_realizationPolyhedron_prismLevel_one :
+    r.prism.e '' realizationPolyhedron r.prism.K (r.prismLevel 1) =
+      {x | x.2 = StdSimplex.single 1} := by
+  simpa using r.image_e_realizationPolyhedron_prismLevel (c := 1) (Or.inr rfl)
 
 end Retriangulation
 

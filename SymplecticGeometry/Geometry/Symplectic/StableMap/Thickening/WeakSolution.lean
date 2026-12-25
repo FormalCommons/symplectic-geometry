@@ -12,6 +12,7 @@ import SymplecticGeometry.Analysis.Complex.CauchyRiemann.DerivativeBound
 import SymplecticGeometry.Analysis.Complex.CauchyRiemann.IsothermalChart
 import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreChart
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Presented
+import SymplecticGeometry.Topology.UniformSpace.LocallyUniformConvergence
 import TauCeti.Geometry.Manifold.ChartedSpace
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 import TauCeti.Topology.UniformSpace.UniformConvergence.Comp
@@ -70,7 +71,7 @@ the maps in the charts after `ε k`, which for large `k` sends the disc into one
 
 When `M` is pseudo-metrizable, the presented maps form a first countable space
 (`SymplecticGeometry.StableMap.PresentedMap.firstCountableTopology`), so this convergence along
-every sequence, with Mathlib's `TendstoUniformlyOn.tendsto_comp`, makes
+every sequence, with `TendstoLocallyUniformlyOn.tendsto_comp_of_mem_nhds`, makes
 `(c, w) ↦ fderiv ℝ (c.graphCoordInCharts α (σ α) R y₀) w` continuous at `(c₀, w₀)`:
 `PresentedMap.continuousAt_fderiv_graphCoordInCharts`.
 
@@ -455,10 +456,9 @@ theorem continuousAt_fderiv_graphCoordInCharts
   obtain ⟨U, hU, hwU, hC1, -, hD⟩ :=
     exists_isOpen_tendstoUniformlyOn_fderiv_graphCoordInCharts hJ hσ hR hw hγ hb hu
       ((continuous_fst.tendsto _).comp hx)
-  have hx₂ : Tendsto (fun k ↦ (x k).2) atTop (𝓝[U] w₀) := by
-    have h := (continuous_snd.tendsto _).comp hx
-    exact tendsto_nhdsWithin_iff.2 ⟨h, h.eventually_mem (hU.mem_nhds hwU)⟩
-  exact hD.tendsto_comp ((hC1.continuousOn_fderiv_of_isOpen hU le_rfl).continuousWithinAt hwU) hx₂
+  exact hD.tendstoLocallyUniformlyOn.tendsto_comp_of_mem_nhds (hU.mem_nhds hwU)
+    ((hC1.continuousOn_fderiv_of_isOpen hU le_rfl).continuousWithinAt hwU)
+    ((continuous_snd.tendsto _).comp hx)
 
 end PresentedMap
 

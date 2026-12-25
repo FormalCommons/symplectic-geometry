@@ -55,11 +55,7 @@ variable
   {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] [FiniteDimensional 𝕜 E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 2 M]
-
-section Apply
-
-variable [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I]
-  (cov : _root_.CovariantDerivative I E (fun x : M ↦ TangentSpace I x))
+  (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
 
 /-- **The equation `D V + A V` read in a fixed chart.** Let `V` be a field along a curve `γ`
 and `A r` endomorphisms of `T_(γ r) M`. At a parameter `s` where `γ` and `r ↦ (γ r, V r)` are
@@ -89,12 +85,6 @@ theorem alongCurve_add_apply_eq_symmL {γ : 𝕜 → M} (V : ∀ r, TangentSpace
     derivWithin_univ, sectionCoord_clm_apply γ A V hx hx, map_add _ (_ + _)]
   congr 1
   exact (symmL_sectionCoord γ (fun r ↦ A r (V r)) x s hx).symm
-
-end Apply
-
-section HasDerivAt
-
-variable (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
 
 /-- **The equation `D V / dt + A V = 0` in a chart.** Let `V` be a field along `γ` whose lift to
 the tangent bundle is differentiable at `t`, and suppose that `D V / dt + A t (V t) = 0` at `t`.
@@ -126,8 +116,6 @@ theorem hasDerivAt_sectionCoord_of_alongCurve_add_eq_zero {γ : 𝕜 → M}
   simp only [add_apply, ContinuousLinearMap.flip_apply]
   rw [neg_eq_iff_add_eq_zero, hcoord]
   abel
-
-end HasDerivAt
 
 end CovariantDerivative
 
