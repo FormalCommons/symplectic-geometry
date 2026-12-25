@@ -216,27 +216,28 @@ def hocolimSingleIso (A : IntervalDiagram S D) :
 `hocolimSingleIso` is the inclusion of the summand of `s` in the degree `p` term of the flag
 complex, up to the identifications of the degree `0` term of `HomologicalComplex.single` and of the
 degree `-p` term of the extension. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 lemma hocolimι_hocolimSingleIso_hom_f (A : IntervalDiagram S D) {s : Finset (LinearExtension S)}
-    (hs : IsFlag s) {p : ℕ} (hp : #s = p + 1) (n : ℤ) (h : n + p = 0)
-    (hn : (ComplexShape.embeddingUpIntLE 0).f p = n) :
+    (hs : IsFlag s) {p : ℕ} (hp : #s = p + 1) (n : ℤ) (h : n + p = 0) :
     hocolimι (A ⋙ HomologicalComplex.single D (ComplexShape.up ℤ) 0) hs hp n 0 h ≫
         (hocolimSingleIso A).hom.f n =
       (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 _).hom ≫ A.flagComplexι hs hp ≫
-        (A.flagComplex.extendXIso _ hn).inv :=
-  hocolimι_hocolimSingleXHom A hs hp n h hn
+        (A.flagComplex.extendXIso _ (show (ComplexShape.embeddingUpIntLE 0).f p = n by
+          simp; omega)).inv :=
+  hocolimι_hocolimSingleXHom A hs hp n h _
 
 /-- The inverse of `hocolimSingleIso` sends the summand of a flag `s` with `p + 1` vertices of the
 degree `p` term of the flag complex, placed in degree `n = -p`, to the summand of `s` of the
 homotopy colimit. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 lemma flagComplexι_extendXIso_inv_hocolimSingleIso_inv_f (A : IntervalDiagram S D)
     {s : Finset (LinearExtension S)} (hs : IsFlag s) {p : ℕ} (hp : #s = p + 1) (n : ℤ)
-    (h : n + p = 0) (hn : (ComplexShape.embeddingUpIntLE 0).f p = n) :
+    (hn : (ComplexShape.embeddingUpIntLE 0).f p = n) :
     A.flagComplexι hs hp ≫ (A.flagComplex.extendXIso _ hn).inv ≫ (hocolimSingleIso A).inv.f n =
       (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 _).inv ≫
-        hocolimι (A ⋙ HomologicalComplex.single D (ComplexShape.up ℤ) 0) hs hp n 0 h :=
-  flagComplexι_hocolimSingleXInv A hs hp n h hn
+        hocolimι (A ⋙ HomologicalComplex.single D (ComplexShape.up ℤ) 0) hs hp n 0
+          (by simp at hn; omega) :=
+  flagComplexι_hocolimSingleXInv A hs hp n _ hn
 
 /-- The isomorphism `hocolimSingleIso` is natural in the interval diagram. -/
 @[reassoc]
@@ -250,11 +251,10 @@ lemma hocolimSingleIso_hom_naturality {A B : IntervalDiagram S D} (α : A ⟶ B)
   · rw [hocolimι_single_comp_eq_zero A hs hp n q hq hq0,
       hocolimι_single_comp_eq_zero A hs hp n q hq hq0]
   obtain rfl : q = 0 := not_not.mp hq0
-  have hn : (ComplexShape.embeddingUpIntLE 0).f p = n := by simp; omega
   simp only [HomologicalComplex.comp_f, hocolimι_hocolimMap_assoc,
-    hocolimι_hocolimSingleIso_hom_f_assoc A hs hp n hq hn,
-    hocolimι_hocolimSingleIso_hom_f B hs hp n hq hn,
-    HomologicalComplex.extendMap_f _ _ hn, Iso.inv_hom_id_assoc,
+    hocolimι_hocolimSingleIso_hom_f_assoc, hocolimι_hocolimSingleIso_hom_f,
+    HomologicalComplex.extendMap_f _ _ (show (ComplexShape.embeddingUpIntLE 0).f p = n by
+      simp; omega), Iso.inv_hom_id_assoc,
     flagComplexι_flagComplexMap_f_assoc, Functor.whiskerRight_app,
     HomologicalComplex.single_map_f_self_assoc]
 
