@@ -93,8 +93,8 @@ hypotheses of the case of box `0`,
 `IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory`, and, for every
 box `j ≤ k`, that `D.c (j + 1)` is a nondegenerate critical point and that the points of the box
 `j` of radius `r j` whose reading lies in the stable, resp. unstable, set of `D.c (j + 1)` lie on
-the stable, resp. unstable, factor. Write `b` for the first point and the first `k + 1` pieces of
-`P (0, s, v₀)`.
+the stable, resp. unstable, factor. Write `b` for `P (0, s, v₀)` restricted to
+its first `k + 1` boxes (`BoxChainData.Chains.take`).
 
 Then for every `δ > 0`, all neighbourhoods `N j` of the entrance points of `b` into the boxes
 `0 < j ≤ k`, `V j` of its exit points from the boxes `j ≤ k`, and `N₀` of `y₀`, every broken
@@ -132,8 +132,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajector
         (∀ j, c.2.1 j < δ) ∧ (∀ j : Fin (k + 1), 0 < (j : ℕ) → (c.2.2 j).1 ∈ N j) ∧
         (∀ j : Fin (k + 1), (c.2.2 j).2 ∈ V j) ∧ (D.B 0).readStable (c.2.2 0).1 ∈ S₀ ∩ N₀ ∧
         D.RunsAlongBrokenTrajectory
-          (((P (0, s, v₀)).1, fun j ↦ (P (0, s, v₀)).2.1 (Fin.castLE (by omega) j),
-            fun j ↦ (P (0, s, v₀)).2.2 (Fin.castLE (by omega) j)) : Chains M (k + 1))
+          ((P (0, s, v₀)).take (k + 1) (by omega))
           lv p q u c ∧
         (p = D.c 1 → c.2.1 0 = 0 ∧ (c.2.2 0).1 = (D.B 0).read (y₀, 0)) := by
   induction k generalizing δ N V with
@@ -148,7 +147,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajector
     · rwa [Fin.fin_one_eq_zero j]
     · exact absurd hj (by rw [Fin.fin_one_eq_zero j]; exact lt_irrefl 0)
     · rwa [Fin.fin_one_eq_zero j]
-    · convert hcu using 3 <;> funext j <;> rw [Fin.fin_one_eq_zero j] <;> rfl
+    · exact hcu
   | succ k ih =>
     set φ := negGradientFlow g hf
     -- Small times move points near the entrance and exit points of the first `k + 1` pieces of
@@ -343,8 +342,8 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajector
   filter_upwards [ht.eventually_exists_mem_paramChains_runsAlongBrokenTrajectory_of_le hb hisol
     he₀ hΓ hy₀ hS₀r hH₀ hS₀ hΦ hρ₀ hρ₀r le_rfl hnd hSt hUn (lt_min hδ one_pos) hN hV hN₀,
     self_mem_nhdsWithin] with u ⟨c, hc, hcδ, hcN, hcV, hc0, hcu, hcs⟩ hu
-  -- `Fin.castLE le_rfl` is the identity, so the chain `b` of the general case is `P (0, s, v₀)`.
-  have hcu : D.RunsAlongBrokenTrajectory (P (0, s, v₀)) lv p q u c := hcu
+  -- Keeping all `n + 1` boxes, the chain `b` of the general case is `P (0, s, v₀)`.
+  rw [Chains.take_eq_self] at hcu
   refine ⟨c, hc, fun j ↦ (hcδ j).trans_le (min_le_left _ _), hcN, hcV, hc0, hcu, hcs,
     fun hq hv₀ ↦ ⟨?_, ht.exit_last_eq_c_of_runsAlongBrokenTrajectory hb hq hv₀ hu hcu⟩⟩
   by_cases hnp : 0 < n ∨ p ≠ D.c 1

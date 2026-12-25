@@ -96,19 +96,17 @@ theorem exists_norm_inverse_comp_cylinderFiniteTerm_le_exp (μ : ℝ) :
       ‖(Φ z).inverse ∘L x.cylinderFiniteTerm w i z‖ ≤ C * Real.exp (-μ * |z.1|) := by
   obtain ⟨R, hR⟩ := x.exists_cylinderFiniteTerm_eq_zero w i
   -- On the band `[-R, R] × ℝ` the composite is bounded, by periodicity in `t` and compactness.
-  obtain ⟨B, hB0, hB⟩ := isCompact_Icc.exists_forall_norm_le_of_continuousOn_of_periodic
-    (g := fun z : ℝ × ℝ ↦ (Φ z.swap).inverse ∘L x.cylinderFiniteTerm w i z.swap) one_ne_zero
-    ((Φ.continuous_inverse_comp_cylinderFiniteTerm w).comp continuous_swap).continuousOn
-    fun t s ↦ by simp only [Prod.swap_prod_mk, apply_add_one, cylinderFiniteTerm_add_one]
+  obtain ⟨B, hB0, hB⟩ := isCompact_Icc.exists_forall_norm_le_of_continuousOn_of_periodic_snd
+    (f := fun z ↦ (Φ z).inverse ∘L x.cylinderFiniteTerm w i z) (K := Icc (-R) R) one_ne_zero
+    (Φ.continuous_inverse_comp_cylinderFiniteTerm w).continuousOn
+    fun s t ↦ by simp only [apply_add_one, cylinderFiniteTerm_add_one]
   refine ⟨B * Real.exp (|-μ| * R), fun ⟨s, t⟩ ↦ ?_⟩
   by_cases hs : R ≤ |s|
   · rw [hR _ hs, ContinuousLinearMap.comp_zero, norm_zero]
     positivity
   have hsR : |s| ≤ R := (not_le.1 hs).le
-  have h := hB t s (abs_le.1 hsR)
-  rw [Prod.swap_prod_mk] at h
   rw [mul_assoc]
-  exact h.trans (le_mul_of_one_le_right hB0
+  exact (hB s (abs_le.1 hsR) t).trans (le_mul_of_one_le_right hB0
     (Real.one_le_exp_mul_exp_of_abs_le (by rwa [abs_abs])))
 
 end CylinderFrame

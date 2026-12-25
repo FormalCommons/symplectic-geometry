@@ -415,7 +415,7 @@ and the `J`-th components correspond under `chartOrientationSheafRestrictIso`
 limit of sheaves, it is a sheaf.
 
 Milestone: *Virtual orientation sheaf* (`2JTFD`, `TRYF2@1`): the sheaf; its isomorphisms with the
-chart orientation sheaves are not stated here. -/
+sheaves on the charts are `virtualOrientationSheafChartIso`. -/
 noncomputable def virtualOrientationSheaf :
     TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of X) :=
   multiequalizer (𝒜.virtualOrientationMulticospanIndex k)
