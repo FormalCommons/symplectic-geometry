@@ -79,7 +79,7 @@ coordinate complex of `T.triangulation`
 marginal sends the coordinate vector of `(x, single 1)` to that of `x`, so it is injective on
 level `1`, and it carries a subdivision of the subcomplex of `P` on level `1` to a subdivision of
 that coordinate complex
-(`OrderedTriangulation.isSubdivision_map_continuousLinearMap_ofLex_fst`). The inverse of the
+(`OrderedTriangulation.isSubdivision_map_marginalFst`). The inverse of the
 composite map from `N` to `L₁` sends the coordinate vector of `x` to that of `c (x, single 1)`,
 and carries `L₁` back onto `N`.
 
@@ -491,8 +491,7 @@ theorem exists_isSubdivision_coordComplex_map_eq (c : X.BoundaryCollar)
       (∀ x, G (T.triangulation.coord x) =
         X.triangulation.coord (c (x, Convexity.StdSimplex.single 1))) ∧
       L₁.map G hG haffG = N := by
-  set π := FunOnFinite.continuousLinearMap ℝ ℝ
-    fun q : (T.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).ι => (ofLex q).1
+  set π := T.triangulation.marginalFst (OrderedTriangulation.stdSimplex (Fin 2))
   -- The pullback `M` of `N` along the inverse of `F` on `|P|` subdivides level `1` of `P`.
   have hNP : N.space ⊆ F '' P.space :=
     hN.space_eq.trans_subset ((space_mono restrictConvexHull_le).trans (space_map ..).subset)
@@ -508,7 +507,7 @@ theorem exists_isSubdivision_coordComplex_map_eq (c : X.BoundaryCollar)
   -- injective on the polyhedron of `N`.
   have hπ : InjOn π (Function.invFunOn F P.space '' N.space) := by
     rw [← space_map (K := N) (hf := hHinj) (haff := hHaff), hMA]
-    exact T.triangulation.injOn_continuousLinearMap_ofLex_fst_range_coord_prod _ _
+    exact T.triangulation.injOn_marginalFst_range_coord _ _
   have hinj : InjOn (π ∘ Function.invFunOn F P.space) N.space :=
     hπ.comp hHinj (mapsTo_image _ _)
   have hπaff : ∀ σ ∈ N.faces, ∃ g : (X.triangulation.ι → ℝ) →ᵃ[ℝ] (T.triangulation.ι → ℝ),
@@ -520,10 +519,10 @@ theorem exists_isSubdivision_coordComplex_map_eq (c : X.BoundaryCollar)
     fun x => ?_, map_map_of_leftInvOn hinj.leftInvOn_invFunOn⟩
   · -- The complex is the image of `M` under the first marginal.
     rw [← map_map (K := N) (hf := hHinj) (haff := hHaff)
-      (hf₂ := (T.triangulation.injOn_continuousLinearMap_ofLex_fst_range_coord_prod _ _).mono
+      (hf₂ := (T.triangulation.injOn_marginalFst_range_coord _ _).mono
         hMA.le)
       (haff₂ := fun _ _ => ⟨π.toLinearMap.toAffineMap, fun _ _ => rfl⟩)]
-    exact T.triangulation.isSubdivision_map_continuousLinearMap_ofLex_fst hP hM
+    exact T.triangulation.isSubdivision_map_marginalFst hP hM
   · -- The composite sends the coordinate vector of `c (x, single 1)` to that of `x`.
     have hp : (T.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).coord
         (x, Convexity.StdSimplex.single 1) ∈ P.space :=
@@ -535,7 +534,7 @@ theorem exists_isSubdivision_coordComplex_map_eq (c : X.BoundaryCollar)
         (X.triangulation.coord (c (x, Convexity.StdSimplex.single 1))) =
           T.triangulation.coord x := by
       rw [Function.comp_apply, ← hFc, hF.leftInvOn_invFunOn hp,
-        T.triangulation.continuousLinearMap_ofLex_fst_coord_prod]
+        T.triangulation.marginalFst_coord]
     rw [← hx, hinj.leftInvOn_invFunOn hy]
 
 end BoundaryCollar

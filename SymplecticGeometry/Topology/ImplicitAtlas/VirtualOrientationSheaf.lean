@@ -197,63 +197,30 @@ theorem restrictAlongInclusion_map_chartOrientationSheafRestrictIso_hom {I J : F
         (Opens.restrictAlongInclusion hVU).map
           (𝒜.chartOrientationSheafRestrictIso k h U hUI hUJ).hom ≫
         (Opens.sheafRestrictionCompositionIso hVU).hom.app _ =
-      (𝒜.chartOrientationSheafRestrictIso k h V (fun _ hx ↦ hUI (hVU hx))
-        (fun _ hx ↦ hUJ (hVU hx))).hom := by
+      (𝒜.chartOrientationSheafRestrictIso k h V ((SetLike.coe_subset_coe.2 hVU).trans hUI)
+        ((SetLike.coe_subset_coe.2 hVU).trans hUJ)).hom := by
+  -- On an open `D` of `V`, the identifications by `sheafRestrictionCompositionIso` are `eqToHom`s,
+  -- and the two comparisons agree up to `eqToHom`s since `D` has the same image in `X` seen in `U`
+  -- or in `V` (`chartOrientationSheafRestrictIso_hom_hom_app_eq_of_functor_obj_eq`).
+  rw [← Iso.app_inv, Iso.inv_comp_eq]
   ext D : 3
   induction D using Opposite.rec with | op D => ?_
-  refine ConcreteCategory.hom_ext _ _ fun s ↦ ?_
-  -- the images in `X` of `D` and of `D` seen as an open of `U` are the same open
   have hD : U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj ((Opens.inclusionSites hVU).obj D) =
       V.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D :=
-    le_antisymm ((Opens.inclusionSitesCompIso hVU).hom.app D).le
-      ((Opens.inclusionSitesCompIso hVU).inv.app D).le
-  refine Eq.trans ?_ (ConcreteCategory.congr_hom
-    (𝒜.chartOrientationSheafRestrictIso_hom_hom_app k h V _ _ D).symm s)
+    ((Opens.inclusionSitesCompIso hVU).app D).to_eq
   rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
-    NatTrans.comp_app, NatTrans.comp_app]
-  simp only [ConcreteCategory.comp_apply]
-  apply eq_of_heq
-  -- The two sides are the same chain of restriction maps and of a component of
-  -- `chartOrientationSheafIso h`, at opens that are equal by `hD`; they are compared as
-  -- heterogeneous equalities, link by link.
-  have hc : ∀ (F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of X)) y,
-      ((Opens.sheafRestrictionCompositionIso hVU).hom.app F).hom.app (op D) y ≍ y := by
-    intro F y
-    rw [Opens.sheafRestrictionCompositionIso_hom_app_hom_app,
-      Subsingleton.elim ((Opens.inclusionSitesCompIso hVU).inv.app D).op
-        (eqToHom (congrArg op hD)), eqToHom_map]
-    exact TauCeti.eqToHom_apply_heq _ _
-  have happ : ∀ {W W' : (Opens (TopCat.of (𝒜.footprintInter I J)))ᵒᵖ} (_ : W = W') y y',
-      y ≍ y' → (𝒜.chartOrientationSheafIso k h).hom.hom.app W y ≍
-        (𝒜.chartOrientationSheafIso k h).hom.hom.app W' y' := by
-    rintro W _ rfl y _ ⟨⟩
-    rfl
-  have hU := fun y ↦ ConcreteCategory.congr_hom (𝒜.chartOrientationSheafRestrictIso_hom_hom_app k
-    h U hUI hUJ ((Opens.inclusionSites hVU).obj D)) y
-  simp only [ConcreteCategory.comp_apply] at hU
-  refine (hc _ _).trans ((heq_of_eq (hU _)).trans ?_)
-  repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-  refine HEq.symm ?_
-  repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-  refine HEq.symm ?_
-  refine Functor.map_apply_heq _ (by rw [hD]) (by rw [hD]) (Subsingleton.helim (by rw [hD]) _ _) ?_
-  repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-  refine HEq.symm ?_
-  repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-  refine HEq.symm ?_
-  refine happ (by rw [hD]) _ _ ?_
-  repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-  refine HEq.symm ?_
-  repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-  refine HEq.symm ?_
-  refine Functor.map_apply_heq _ (by rw [hD]) (by rw [hD]) (Subsingleton.helim (by rw [hD]) _ _) ?_
-  repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-  refine HEq.symm ?_
-  repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-  refine (heq_of_eq ?_).trans (hc _ _)
-  rw [← ConcreteCategory.comp_apply, ← NatTrans.comp_app, ← ObjectProperty.FullSubcategory.comp_hom,
-    Iso.inv_hom_id_app, ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app,
-    ConcreteCategory.id_apply]
+    NatTrans.comp_app, NatTrans.comp_app, Iso.app_hom,
+    Opens.sheafRestrictionCompositionIso_hom_app_hom_app,
+    Opens.sheafRestrictionCompositionIso_hom_app_hom_app,
+    Subsingleton.elim ((Opens.inclusionSitesCompIso hVU).inv.app D).op (eqToHom (congrArg op hD)),
+    eqToHom_map, eqToHom_map, Opens.restrictAlongInclusion_map_hom_app,
+    𝒜.chartOrientationSheafRestrictIso_hom_hom_app_eq_of_functor_obj_eq k h hUI hUJ
+      ((SetLike.coe_subset_coe.2 hVU).trans hUI) ((SetLike.coe_subset_coe.2 hVU).trans hUJ) hD]
+  -- The rewrites leave sections over `D` written both as sections of the restriction to `V` and
+  -- through `restrictAlongInclusion`, which agree only after unfolding: so `erw`, and the two
+  -- remaining `eqToHom`s, between the same objects up to that unfolding, agree by `rfl`.
+  erw [Category.assoc, Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
+  rfl
 
 /-! ### The comparison of any two sets of indices -/
 

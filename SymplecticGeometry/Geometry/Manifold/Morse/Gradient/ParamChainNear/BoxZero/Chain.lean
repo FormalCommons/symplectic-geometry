@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainAlong
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BoxZero.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BoxZero.End
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BoxZero.Start
 
 /-!
 # The gluing through several boxes: the chain through box `0` near a broken chain
@@ -28,14 +29,15 @@ above box `0` (`p ≠ D.c 1`), `S₀` is a neighbourhood of `y₀` in a slice `y
 the flow; when it starts at the critical point of box `0`, it is only asked that `y₀ ∈ S₀`.
 
 The proof is a case split over the three cases proved in
-`SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BoxZero.Basic` and
-`SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BoxZero.End`:
+`SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BoxZero.Basic`,
+`SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BoxZero.End` and
+`SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BoxZero.Start`:
 * `p ≠ D.c 1`, and the chain passes through more than one box or `q ≠ D.c 1`:
   `IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory`;
 * `p ≠ D.c 1` and `q = D.c 1`:
-  `IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_eq`;
+  `IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_end_eq_c`;
 * `p = D.c 1`, where the box parameter is `0` and the entrance point is read from `(y₀, 0)`:
-  `IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_eq_c`.
+  `IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_start_eq_c`.
 
 ## Main results
 
@@ -136,8 +138,9 @@ theorem IsGluingTower.eventually_exists_chain_boxZero_runsAlongBrokenTrajectory
         (D.B 0).q.target :=
       ht.r_zero ▸ ht.mapsTo_addL (Nat.zero_le n)
     have hr : 0 < D.r 0 := hρ₀.trans_le hρ₀r
-    filter_upwards [ht.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_eq_c hb
-      hisol hp hΓ hy₀r hΦ hr hUn ha.le hV] with u ⟨c, hc, hc0, hce, hcV, _, hcu⟩
+    filter_upwards
+      [ht.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_start_eq_c hb hisol hp
+        hΓ hy₀r hΦ hr hUn ha.le hV] with u ⟨c, hc, hc0, hce, hcV, _, hcu⟩
     refine ⟨c, hc, hc0 ▸ hδ, ?_, hcV, hcu⟩
     rw [hce, (D.B 0).readStable_read
       (hread ⟨mem_closedBall_zero_iff.2 hy₀r, mem_closedBall_self hr.le⟩)]
@@ -147,7 +150,7 @@ theorem IsGluingTower.eventually_exists_chain_boxZero_runsAlongBrokenTrajectory
   · exact ht.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory hb hisol hp he₀ hnq
       hΓ hd hH₀ (hS₀ hp) hS₀r hΦ hρ₀ hρ₀r hnd hSt hUn ha hδ hV hN
   · push Not at hnq
-    exact ht.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_eq hb hisol hp
+    exact ht.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_end_eq_c hb hisol hp
       hnq.2 he₀ hΓ hd hH₀ (hS₀ hp) hS₀r hρ₀ hρ₀r hSt ha hδ hV hN
 
 end BoxChainData
