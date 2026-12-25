@@ -713,6 +713,12 @@ theorem symm_comp_self (f : PLHomeomorph s t) : ⇑f.symm ∘ ⇑f = id :=
 theorem self_comp_symm (f : PLHomeomorph s t) : ⇑f ∘ ⇑f.symm = id :=
   funext f.apply_symm_apply
 
+/-- If a piecewise-linear homeomorphism between two triangulations of the same space is the
+identity map, then so is its inverse. -/
+theorem coe_symm_eq_id {s' : OrderedTriangulation M} {f : PLHomeomorph s s'} (h : ⇑f = id) :
+    ⇑f.symm = id :=
+  funext fun x => (congrFun h _).symm.trans (f.apply_symm_apply x)
+
 @[simp]
 theorem symm_symm (f : PLHomeomorph s t) : f.symm.symm = f :=
   (rfl)
