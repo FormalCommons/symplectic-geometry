@@ -86,15 +86,16 @@ pieces of that box.** Under the hypotheses of
 `BoxChainData.IsGluingTower.eventually_brokenTrajectoryTransitTime_entrance_exit_eq_top_iff`, let
 `e` and `o` be the entrance and exit points of `P (0, s, v₀)` for its box `j ≤ n`. Let `D.Φ j`
 read the flow in box `j` (`BoxChainData.ReadsFlow`) and be a flow on the box of radius
-`D.r j > 0` (`SymplecticGeometry.IsBoxFlow`), read by box `j` inside its chart, at a
-nondegenerate critical point `D.c (j + 1)`. Let `e` be read from `(y₁, 0)` and `o` from `(0, v₁)`,
-with `‖y₁‖, ‖v₁‖ ≤ D.r j`, and let `e` lie in the stable and `o` in the unstable set of
-`D.c (j + 1)`.
+`r₁`, `0 < r₁ ≤ D.r j` (`SymplecticGeometry.IsBoxFlow`), read by box `j` inside its chart, at a
+nondegenerate critical point `D.c (j + 1)`; the tower gives these at its radius `r j`
+(`BoxChainData.IsGluingTower.isBoxFlow`, `BoxChainData.IsGluingTower.mapsTo_addL`).
+Let `e` be read from `(y₁, 0)` and `o` from `(0, v₁)`, with `‖y₁‖, ‖v₁‖ ≤ r₁`, and let `e` lie in
+the stable and `o` in the unstable set of `D.c (j + 1)`.
 
 Then for every time `t₀` and every neighbourhood `V` of `o` there is a neighbourhood `N` of `e`
 with the following property. For every broken trajectory `u` from `p` to `q` near the one
 recorded by `P (0, s, v₀)` whose transit time from the level of `e` to the level of `o` is finite,
-and every point `z` of the box of radius `D.r j` with `‖z.2‖ ≤ D.ρ₀ j` that box `j` reads in `N`
+and every point `z` of the box of radius `r₁` with `‖z.2‖ ≤ D.ρ₀ j` that box `j` reads in `N`
 on the orbit of the point of `u` on the level of `e`, there is a time `t ≥ t₀` such that the
 point `y` read from `D.Φ j t z` lies in `V` and on the orbit of the point of `u` on the level of
 `o`, and `((D.B j).read z, y)` is a piece of box `j` at the time `t` with any exit
@@ -102,17 +103,18 @@ point `y` read from `D.Φ j t z` lies in `V` and on the orbit of the point of `u
 theorem IsGluingTower.exists_nhds_eventually_mem_segmentPieces
     (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
-    (hΦ : D.ReadsFlow) (j : Fin (n + 1)) (hΦj : IsBoxFlow (D.Φ j) (D.r j)) (hr : 0 < D.r j)
+    (hΦ : D.ReadsFlow) (j : Fin (n + 1)) {r₁ : ℝ} (hr : 0 < r₁) (hr₁ : r₁ ≤ D.r j)
+    (hΦj : IsBoxFlow (D.Φ j) r₁)
     (hread : MapsTo (D.B j).addL
-      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
+      (closedBall (0 : (D.B j).stable) r₁ ×ˢ closedBall (0 : (D.B j).unstable) r₁)
       (D.B j).q.target)
     (hnd : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1)))
     (he : f ((P (0, s, v₀)).2.2 j).1 ≤ f p) (ho : f q ≤ f ((P (0, s, v₀)).2.2 j).2)
     (hc : f (D.c (j + 1)) ∈ Ioo (f ((P (0, s, v₀)).2.2 j).2) (f ((P (0, s, v₀)).2.2 j).1))
-    {y₁ : (D.B j).stable} (hy₁ : ‖y₁‖ ≤ D.r j)
+    {y₁ : (D.B j).stable} (hy₁ : ‖y₁‖ ≤ r₁)
     (he₁ : ((P (0, s, v₀)).2.2 j).1 = (D.B j).read (y₁, 0))
     (hS : ((P (0, s, v₀)).2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)))
-    {v₁ : (D.B j).unstable} (hv₁ : ‖v₁‖ ≤ D.r j)
+    {v₁ : (D.B j).unstable} (hv₁ : ‖v₁‖ ≤ r₁)
     (ho₁ : ((P (0, s, v₀)).2.2 j).2 = (D.B j).read (0, v₁))
     (hU : ((P (0, s, v₀)).2.2 j).2 ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
     (t₀ : ℝ) {V : Set M} (hV : V ∈ 𝓝 ((P (0, s, v₀)).2.2 j).2) :
@@ -122,8 +124,8 @@ theorem IsGluingTower.exists_nhds_eventually_mem_segmentPieces
         (negGradientFlow g hf).brokenTrajectoryTransitTime f p q
             ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f ((P (0, s, v₀)).2.2 j).1)
             (f ((P (0, s, v₀)).2.2 j).2) ≠ ⊤ →
-          ∀ z ∈ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
-              closedBall (0 : (D.B j).unstable) (D.r j),
+          ∀ z ∈ closedBall (0 : (D.B j).stable) r₁ ×ˢ
+              closedBall (0 : (D.B j).unstable) r₁,
             ‖z.2‖ ≤ D.ρ₀ j → (D.B j).read z ∈ N →
             (D.B j).read z ∈ (negGradientFlow g hf).orbit
                 ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
@@ -138,7 +140,11 @@ theorem IsGluingTower.exists_nhds_eventually_mem_segmentPieces
   set φ := negGradientFlow g hf
   set e := ((P (0, s, v₀)).2.2 j).1
   set o := ((P (0, s, v₀)).2.2 j).2
-  set K := closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j)
+  -- The box of radius `r₁` lies in that of radius `D.r j`, where `segmentPieces` asks the orbit
+  -- to stay.
+  have hKD : closedBall (0 : (D.B j).stable) r₁ ×ˢ closedBall (0 : (D.B j).unstable) r₁ ⊆
+      closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) := by gcongr
+  set K := closedBall (0 : (D.B j).stable) r₁ ×ˢ closedBall (0 : (D.B j).unstable) r₁
   have hoe : f o < f e := hc.1.trans hc.2
   -- The exit point is not the critical point, so `v₁ ≠ 0`.
   have hv0 : v₁ ≠ 0 := by
@@ -148,25 +154,25 @@ theorem IsGluingTower.exists_nhds_eventually_mem_segmentPieces
   -- Flow `o` back for a short time `s'` that keeps it in `V`; the point of the box that is read
   -- there lies strictly inside the box.
   obtain ⟨s', -, v₂, hlt, hw, hs'V⟩ :=
-    D.exists_read_zero_eq_negGradientFlow_neg_mem_interior hΦ hΦj hv₁ hv0 (by rwa [ho₁] at hV)
+    D.exists_read_zero_eq_negGradientFlow_neg_mem_interior hΦ hr₁ hΦj hv₁ hv0 (by rwa [ho₁] at hV)
   rw [← ho₁] at hw
   rw [hw] at hs'V
-  have hv₂ : ‖v₂‖ < D.r j := hlt.trans_le hv₁
+  have hv₂ : ‖v₂‖ < r₁ := hlt.trans_le hv₁
   have hU₂ : (D.B j).read (0, v₂) ∈ φ.unstableSet (D.c (j + 1)) := by
     rw [hw]
     exact (Flow.apply_mem_unstableSet_iff φ (-s')).2 hU
   -- The passage through the box, from near `(y₁, 0)` to near `(0, v₂)`.
-  obtain ⟨N', hN', V', hV', T', hpass⟩ := hΦ.exists_forall_Φ_mem_box_and_Φ_eq hr le_rfl hΦj
+  obtain ⟨N', hN', V', hV', T', hpass⟩ := hΦ.exists_forall_Φ_mem_box_and_Φ_eq hr hr₁ hΦj
     hread hnd hy₁ (he₁ ▸ hS) hv₂.le hU₂
   -- Near `φ (-s') o`, points are read from pairs in `V'` strictly inside the box, and lie in `V`.
   have h02 : ((0 : (D.B j).stable), v₂) ∈ K :=
     ⟨mem_closedBall_self hr.le, mem_closedBall_zero_iff.2 hv₂.le⟩
-  have hball : ball (0 : (D.B j).stable) (D.r j) ×ˢ ball (0 : (D.B j).unstable) (D.r j) ∈
+  have hball : ball (0 : (D.B j).stable) r₁ ×ˢ ball (0 : (D.B j).unstable) r₁ ∈
       𝓝 (((0 : (D.B j).stable), v₂)) :=
     (isOpen_ball.prod isOpen_ball).mem_nhds ⟨mem_ball_self hr, mem_ball_zero_iff.2 hv₂⟩
   have hexit : ∀ᶠ x in 𝓝 (φ (-s') o), x ∈ (D.B j).q.source ∧
       (D.B j).addLEquiv.symm ((D.B j).q x) ∈ V' ∩
-        ball (0 : (D.B j).stable) (D.r j) ×ˢ ball (0 : (D.B j).unstable) (D.r j) ∧
+        ball (0 : (D.B j).stable) r₁ ×ˢ ball (0 : (D.B j).unstable) r₁ ∧
       x ∈ interior V := by
     have h1 := (D.B j).q.open_source.mem_nhds ((D.B j).read_mem_source (hread h02))
     have h2 := ((D.B j).tendsto_addLEquiv_symm_q_read (hread h02)).eventually
@@ -258,7 +264,8 @@ theorem IsGluingTower.exists_nhds_eventually_mem_segmentPieces
   · rw [hΦt, hreadz']
     exact (Flow.mem_orbit_iff _).2 ⟨-s', rfl⟩
   · have hzγ : (γ' z.2, z.2) = z := Prod.ext hγ' rfl
-    exact D.mem_segmentPieces.2 ⟨z.2, mem_closedBall_zero_iff.2 hρ, by rwa [hzγ],
+    exact D.mem_segmentPieces.2 ⟨z.2, mem_closedBall_zero_iff.2 hρ,
+      by rw [hzγ]; exact fun u hu ↦ hKD (hseg' u hu),
       by rw [hzγ]; exact mem_univ _, by rw [hzγ]⟩
 
 end BoxChainData

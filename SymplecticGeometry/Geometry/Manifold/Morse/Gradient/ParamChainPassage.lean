@@ -465,22 +465,24 @@ theorem eventually_exists_read_zero_eq_of_mem_unstableSet {j : ℕ}
 
 /-- **Backward from a point of the unstable factor, the flow on `M` is read strictly inside the
 box.** Let each `Φ j` read the flow in box `j` (`BoxChainData.ReadsFlow`), and let `Φ j` be a flow
-on the box of radius `r j` (`SymplecticGeometry.IsBoxFlow`). Let `y₀ ≠ 0` with `‖y₀‖ ≤ r j`, so
-that the point read from `(0, y₀)` may lie on the boundary of the box. Then for every
-neighbourhood `V` of that point there are a time `s > 0` and a point `y` with `‖y‖ < ‖y₀‖` such
-that the flow on `M` carries the point read from `(0, y₀)` in the time `-s` to the point read
+on the box of radius `r₁ ≤ D.r j` (`SymplecticGeometry.IsBoxFlow`). Let `y₀ ≠ 0` with
+`‖y₀‖ ≤ r₁`, so that the point read from `(0, y₀)` may lie on the boundary of that box. Then for
+every neighbourhood `V` of that point there are a time `s > 0` and a point `y` with `‖y‖ < ‖y₀‖`
+such that the flow on `M` carries the point read from `(0, y₀)` in the time `-s` to the point read
 from `(0, y)`, which lies in the interior of `V`. -/
 theorem exists_read_zero_eq_negGradientFlow_neg_mem_interior (hΦ : D.ReadsFlow) {j : ℕ}
-    (hΦj : IsBoxFlow (D.Φ j) (D.r j)) {y₀ : (D.B j).unstable} (hy₀ : ‖y₀‖ ≤ D.r j)
-    (hy0 : y₀ ≠ 0) {V : Set M} (hV : V ∈ 𝓝 ((D.B j).read (0, y₀))) :
+    {r₁ : ℝ} (hr₁ : r₁ ≤ D.r j) (hΦj : IsBoxFlow (D.Φ j) r₁) {y₀ : (D.B j).unstable}
+    (hy₀ : ‖y₀‖ ≤ r₁) (hy0 : y₀ ≠ 0) {V : Set M} (hV : V ∈ 𝓝 ((D.B j).read (0, y₀))) :
     ∃ s > 0, ∃ y : (D.B j).unstable, ‖y‖ < ‖y₀‖ ∧
       (D.B j).read (0, y) = negGradientFlow g hf (-s) ((D.B j).read (0, y₀)) ∧
       (D.B j).read (0, y) ∈ interior V := by
   set φ := negGradientFlow g hf
   set o := (D.B j).read (0, y₀)
   have h0 : ((0 : (D.B j).stable), y₀) ∈
-      closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j) :=
+      closedBall (0 : (D.B j).stable) r₁ ×ˢ closedBall (0 : (D.B j).unstable) r₁ :=
     ⟨mem_closedBall_self ((norm_nonneg _).trans hy₀), mem_closedBall_zero_iff.2 hy₀⟩
+  have hKD : closedBall (0 : (D.B j).stable) r₁ ×ˢ closedBall (0 : (D.B j).unstable) r₁ ⊆
+      closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) := by gcongr
   -- Flow back for a short time `s` that keeps the point in the interior of `V`.
   have hcont : Tendsto (fun s : ℝ ↦ φ (-s) o) (𝓝[>] 0) (𝓝 o) := by
     have h := (φ.continuous continuous_neg (continuous_const (y := o))).tendsto (0 : ℝ)
@@ -494,7 +496,7 @@ theorem exists_read_zero_eq_negGradientFlow_neg_mem_interior (hΦ : D.ReadsFlow)
     fun u hu ↦ (hΦj.apply_neg_mem_and_fst_eq_zero h0 rfl hu.1).1
   have hw : (D.B j).read (0, (D.Φ j (-s) (0, y₀)).2) = φ (-s) o := by
     have h := D.read_eq_negGradientFlow_read_of_nonpos hΦ (neg_nonpos.2 hs.1.le)
-      (by rwa [neg_neg])
+      (by rw [neg_neg]; exact fun u hu ↦ hKD (hseg u hu))
     rw [neg_neg, hback] at h
     rw [← h]
     exact congrArg _ (Prod.ext hfst.symm rfl)
@@ -535,7 +537,7 @@ theorem eventually_exists_read_zero_eq_negGradientFlow_mem (hΦ : D.ReadsFlow) {
     rw [norm_zero] at heq
     exact hr.ne heq
   obtain ⟨s, -, y', hlt, hw, hsV⟩ :=
-    D.exists_read_zero_eq_negGradientFlow_neg_mem_interior hΦ hΦj hy₀ hy0 hV
+    D.exists_read_zero_eq_negGradientFlow_neg_mem_interior hΦ le_rfl hΦj hy₀ hy0 hV
   have h1 := D.eventually_exists_read_zero_eq_of_mem_unstableSet hread hU (heq ▸ hlt)
   rw [hw] at h1 hsV
   have hc : Tendsto (φ (-s)) (𝓝 o) (𝓝 (φ (-s) o)) :=
