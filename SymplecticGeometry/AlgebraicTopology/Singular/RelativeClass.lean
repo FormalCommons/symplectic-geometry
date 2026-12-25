@@ -156,7 +156,10 @@ lemma relClass_singularHomologyMap {P' : TopPair.{w}} (f : P ⟶ P') :
 
 /-- For `B ⊆ B'`, the identity map of pairs `(X, B) ⟶ (X, B')` carries the class in
 `Hₙ₊₁(X, B)` of a singular simplex whose faces lie in `B` to its class in `Hₙ₊₁(X, B')`. -/
-@[reassoc (attr := simp), elementwise]
+-- Not a `simp` lemma: `simp` rewrites its left-hand side by `relClass_singularHomologyMap` first,
+-- and then cannot reduce `Hom.fst (ofSubsetMap (𝟙 X) h)` to the identity, since the face
+-- condition depends on it, so this lemma would never fire.
+@[reassoc, elementwise]
 lemma relClass_singularHomologyMap_ofSubsetMap_id {X : TopCat.{w}} {B B' : Set X}
     (h : Set.MapsTo (𝟙 X) B B') (σ : (TopCat.toSSet.obj X) _⦋n + 1⦌)
     (hσ : ∀ i, Set.range (X.toSSetObjEquiv _ ((TopCat.toSSet.obj X).δ i σ)) ⊆
