@@ -29,31 +29,43 @@ places of `T`:
   values is the value of the root sphere of `T` at `q`;
 * its point tends to a bubbling point of the affine chart, and the child is placed in a level or
   a neck of the tree grafted there, as
-  `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_strictMono_level_of_mem_affine_Z`
+  `exists_pos_forall_exists_strictMono_level_of_mem_affine_Z`
   (`BubblingPointChildren.lean`) says;
 * its point tends to a bubbling point of the chart at `∞`, and the child is placed as
-  `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_strictMono_level_of_mem_atInfty_Z`
+  `exists_pos_forall_exists_strictMono_level_of_mem_atInfty_Z`
   says.
 
 ## Proof
 
-The Riemann sphere is compact, so along a first subsequence the points of the finitely many
-children converge. A child whose limit is `∞` is in the first case. A child whose limit `q` is a
-finite point is, when `|q| ≤ L.r`, either at a bubbling point of the affine chart, or off the
-bubbling points of that chart, where the values of `a ν` converge to `L.w₀`
-(`SphereBubbleTreeLimit.tendsto_sphereMap_of_tendsto_coe`, `MovingPoint.lean`); no bubbling point
-lies on the circle of radius `L.r`. When `|q| > L.r`, the point `q⁻¹` of the chart at `∞` has
-norm less than `L.r⁻¹`, and the same holds there
-(`SphereBubbleTree.tendsto_sphereMap_of_tendsto_invChart_symm`). The children at each bubbling
-point are placed by the theorems of `BubblingPointChildren.lean`, applied along the first
-subsequence (`SphereBubbleTreeLimit.compStrictMono`,
-`TauCeti.SmoothTwoForm.BubbleTreeSpheres.compStrictMono`); since their conclusions persist along
-further subsequences, one subsequence serves for the finitely many bubbling points
-(`TauCeti.extraction_forall_mem_finset`).
+The Riemann sphere is compact, so along any subsequence the points of the finitely many children
+converge after a further one, and `extraction_forall_of_forall_tendsto`
+(`SymplecticGeometry/Topology/Sequences.lean`) reduces the statement to the children whose points
+tend to one point `q` along a subsequence `ψ`, since each case persists along further
+subsequences. Every point `q` is `∞`, a bubbling point of one of the two charts in its disc, or a
+point of `ℂ` off these (`SphereBubbleTreeLimit.eq_infty_or_exists_mem_Z_or_tendsto_sphereMap`): a
+finite point `w` with `|w| ≤ L.r` is read in the affine chart, where no bubbling point lies on the
+circle of radius `L.r`, and one with `|w| > L.r` in the chart at `∞`, where `|w⁻¹| < L.r⁻¹`. Off
+the bubbling points, the values of `a ν` converge to `L.w₀`
+(`SphereBubbleTreeLimit.tendsto_sphereMap_of_tendsto_coe` and
+`SphereBubbleTreeLimit.tendsto_sphereMap_of_tendsto_invChart_symm`, `MovingPoint.lean`). At a
+bubbling point, the theorems of `BubblingPointChildren.lean` are applied to the limit and the tree
+read along `ψ` (`SphereBubbleTreeLimit.compStrictMono`,
+`TauCeti.SmoothTwoForm.BubbleTreeSpheres.compStrictMono`), whose readings at a level are those of
+the tree at the steps of `ψ`.
 
 ## Main results
 
-* `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree`:
+In the namespace `SymplecticGeometry.Floer.Trajectory`:
+
+* `SphereBubbleTreeLimit.eq_infty_or_exists_mem_Z_or_tendsto_sphereMap`:
+  every point of the Riemann sphere is `∞`, a bubbling point of one of the two charts in its disc,
+  or a point at which the reparametrized components converge to the limit sphere along moving
+  points;
+* `exists_pos_forall_exists_strictMono_comp_level_of_mem_affine_Z` and
+  `exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_Z`:
+  the theorems of `BubblingPointChildren.lean` for children whose points, given in the Riemann
+  sphere, tend to the bubbling point only along a subsequence;
+* `exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree`:
   along one subsequence, each child of a finite family is in one of the four cases above.
 
 ## References
@@ -80,6 +92,7 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
   {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
 
+omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
 variable {σ} in
 /-- **The points of the Riemann sphere, sorted by the bubbling points of a sphere component's
 limit.** Let `L` be a `SphereBubbleTreeLimit` of the components `v ν` read through `g ν`, with
