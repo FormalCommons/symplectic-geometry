@@ -14,6 +14,7 @@ public import TauCeti.Analysis.PDE.SeibergWitten.RadialGauge
 public import TauCeti.Geometry.Manifold.DifferentialForm.Closed.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Contraction
 public import TauCeti.Geometry.Manifold.MFDeriv.Curve
+import SymplecticGeometry.Analysis.Calculus.DifferentialForm.Poincare
 import TauCeti.Geometry.Manifold.ContMDiff.Prod
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Derivative
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ModelSpace
@@ -50,10 +51,12 @@ as `d` of the contraction of `θ` along `κ t` and `∂ₜ κ`, which is `ι_{Y_
 is smooth in `(t, y)`, being read off the pull-back of `θ` along `κ` on `ℝ × F`, evaluated on
 `(1, 0)` and `(0, v)`.
 
-Its primitive vanishing at `0` is the correcting Hamiltonian `K_t`: where `U` is star-convex about
-`0`, Tau Ceti's Poincaré lemma `StarConvex.extDeriv_poincareHomotopy` makes the Poincaré homotopy
-operator with centre `0` of `ι_{Y_t} σ` a primitive of it, a zero-form, which we read as a
-function on `F` as Tau Ceti's radial phase `TauCeti.SeibergWitten.radialPhase` does. It is the term
+Its primitive vanishing at `0` is the correcting Hamiltonian `K_t`, Tau Ceti's radial phase
+`TauCeti.SeibergWitten.radialPhase` of `ι_{Y_t} σ` with centre `0`: the Poincaré homotopy operator
+of the one-form, a zero-form, read as a function on `F`. Where `U` is star-convex about `0`, it is
+a primitive of `ι_{Y_t} σ` by `StarConvex.hasFDerivAt_radialPhase`
+(`Analysis/Calculus/DifferentialForm/Poincare.lean`), and it is smooth in `(t, y)` by
+`Convex.contDiffOn_uncurry_radialPhase`. It is the term
 that corrects the Hamiltonian `H_t ∘ κ t` when Floer's equation on `M` is read in the charts
 `κ t`.
 
@@ -374,18 +377,9 @@ theorem hasFDerivAt_loopChartHamiltonian {θ : SmoothForm I M ℝ 2} (hθ : θ.I
     extDeriv_loopChartForm_eq_zero hθ hU hσ hz
       (((hκ _ ⟨mem_univ t, hz⟩).contMDiffAt
         ((isOpen_univ.prod hU).mem_nhds ⟨mem_univ t, hz⟩)).of_le (by simp)) (hinv t)
-  have hK : loopChartHamiltonian I σ κ t = SeibergWitten.radialPhase 0 (loopChartForm I σ κ t) :=
-    funext (loopChartHamiltonian_def I σ κ t)
-  have hd : DifferentiableAt ℝ (loopChartHamiltonian I σ κ t) y := by
-    rw [hK]
-    exact ((SeibergWitten.contDiffOn_radialPhase hU₀ hU hα).differentiableOn (by simp) y
-      hy).differentiableAt (hU.mem_nhds hy)
-  -- The Poincaré lemma, with the zero-form `K ι_{Y_t} σ` read as the function `K_t`.
-  have h := hU₀.extDeriv_poincareHomotopy hU (hα.of_le (by simp)) hdα hy
-  rw [funext (SeibergWitten.poincareHomotopy_eq_constOfIsEmpty_radialPhase 0 _),
-    extDeriv_constOfIsEmpty, ← hK] at h
-  rw [← h, Equiv.symm_apply_apply]
-  exact hd.hasFDerivAt
+  rw [show loopChartHamiltonian I σ κ t = SeibergWitten.radialPhase 0 (loopChartForm I σ κ t) from
+    funext (loopChartHamiltonian_def I σ κ t)]
+  exact hU₀.hasFDerivAt_radialPhase hU (hα.of_le (by simp)) hdα hy
 
 /-- **The correcting Hamiltonian is jointly smooth.** Let `U` be an open convex subset of `F`
 containing `0`, and `κ` a family that is smooth on `ℝ × U`, with `d κ_t` invertible on `U` and
@@ -400,10 +394,8 @@ theorem contDiffOn_loopChartHamiltonian {θ : SmoothForm I M ℝ 2} {σ : F [⋀
   have hα : ContDiffOn ℝ ∞ (uncurry (loopChartForm I σ κ)) (univ ×ˢ U) := by
     rw [uncurry_def]
     exact contDiffOn_loopChartForm hU hκ hinv hσ
-  refine ((ContinuousAlternatingMap.apply ℝ F ℝ ![]).contDiff.comp_contDiffOn
-    (Convex.contDiffOn_uncurry_poincareHomotopy (x₀ := (0 : F)) convex_univ uniqueDiffOn_univ hUc
-      hU.uniqueDiffOn hU₀ hα)).congr fun q _ ↦ ?_
-  simp [loopChartHamiltonian_def, SeibergWitten.poincareHomotopy_eq_constOfIsEmpty_radialPhase]
+  exact (convex_univ.contDiffOn_uncurry_radialPhase uniqueDiffOn_univ hUc hU.uniqueDiffOn hU₀
+    hα).congr fun q _ ↦ loopChartHamiltonian_def I σ κ q.1 q.2
 
 /-! ### Floer's equation read in the family -/
 
