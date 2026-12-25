@@ -12,6 +12,7 @@ import SymplecticGeometry.Analysis.Calculus.DifferentialForm.Poincare
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Neighborhood
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
+import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ModelSpace
 import TauCeti.Geometry.Symplectic.Manifold.RelativeMoser
 import TauCeti.Topology.MetricSpace.SeparatedBalls
@@ -249,9 +250,7 @@ theorem injective_mfderiv (hj : IsSymplecticBallEmbedding σ r j) (hr : 0 < r)
 /-- A symplectic embedding of `B(r)` is a symplectic map from `ω₀` to `σ` on the open ball. -/
 theorem isSymplecticMapOn (hj : IsSymplecticBallEmbedding σ r j) :
     SmoothTwoForm.IsSymplecticMapOn (stdForm (Fin n)).constSmooth σ j (ball 0 r) :=
-  SmoothTwoForm.isSymplecticMapOn_iff.2 fun _ hz v w ↦ by
-  rw [SmoothBundleForm.eval₂_apply, SmoothBundleForm.eval₂_apply, ← mpullback_apply_pair,
-    hj.mpullback_eq hz]
+  SmoothTwoForm.isSymplecticMapOn_iff_mpullback_apply.2 fun _ ↦ hj.mpullback_eq
 
 variable [FiniteDimensional ℝ E]
 

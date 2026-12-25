@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Geometry.Manifold.LoopChart
 import SymplecticGeometry.Geometry.Symplectic.Darboux.PeriodicMoser
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
+import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Family
@@ -122,7 +123,7 @@ theorem exists_periodic_isSymplecticMapOn_mfderiv_eq {θ : SmoothTwoForm I M} (h
       hr hσp hσ hdσ hσ0 hnd
   refine ⟨ρ, hρ, fun q ↦ κ₀ (q.1, χ q.1 q.2), ?_, fun t y ↦ ?_, fun t ↦ ?_, fun t ↦ ?_,
     fun t y₁ hy₁ y₂ hy₂ h ↦ (χ t).injective (hκinj t ((hχρ t).1 hy₁) ((hχρ t).1 hy₂) h),
-    fun t ↦ ?_, fun t ↦ SmoothTwoForm.isSymplecticMapOn_iff.2 fun y hy v w ↦ ?_⟩
+    fun t ↦ ?_, fun t ↦ SmoothTwoForm.isSymplecticMapOn_iff_mpullback_apply.2 fun y hy ↦ ?_⟩
   · have h : ContMDiff (𝓘(ℝ).prod 𝓘(ℝ, F)) (𝓘(ℝ).prod 𝓘(ℝ, F)) ∞
         (fun q : ℝ × F ↦ (q.1, χ q.1 q.2)) :=
       contMDiff_fst.prodMk (contMDiff_prod_modelWithCornersSelf_iff.2 hχs.contMDiff)
@@ -141,13 +142,13 @@ theorem exists_periodic_isSymplecticMapOn_mfderiv_eq {θ : SmoothTwoForm I M} (h
   · have hg : HasFDerivAt (χ t) (fderiv ℝ (χ t) y) y :=
       ((contMDiff_iff_contDiff.1 (χ t).contMDiff).differentiable (by simp) y).hasFDerivAt
     -- the pullback of `θ` along `κ t = κ⁰ t ∘ χ_t` at `y` is `ω₀a`
-    have h := congrArg (fun α ↦ α ![v, w])
-      ((TauCeti.mpullback_comp_apply_of_hasFDerivAt (u := fun y ↦ κ₀ (t, y)) hg
-        ((hκt t _ ((hχρ t).1 hy)).mdifferentiableAt (by simp)) θ.val).trans ((hχρ t).2 y hy))
-    rw [TauCeti.mpullback_apply_pair] at h
-    exact (SmoothBundleForm.eval₂_apply θ _ _ _).trans
-      (h.trans ((ω₀.constSmooth_val_apply_pair 0 v w).trans
-        (ω₀.constSmooth_apply y v w).symm))
+    refine ((TauCeti.mpullback_comp_apply_of_hasFDerivAt (u := fun y ↦ κ₀ (t, y)) hg
+        ((hκt t _ ((hχρ t).1 hy)).mdifferentiableAt (by simp)) θ.val).trans
+          ((hχρ t).2 y hy)).trans
+      (ContinuousAlternatingMap.ext_fin_two fun v w ↦
+        (ω₀.constSmooth_val_apply_pair 0 v w).trans ?_)
+    -- `ω₀a` is the value of the constant form `ω₀` at `0`, so also at `y`
+    exact (ω₀.constSmooth_apply y v w).symm.trans (SmoothBundleForm.eval₂_apply _ _ _ _)
 
 end TauCeti.SmoothForm.IsClosed
 
