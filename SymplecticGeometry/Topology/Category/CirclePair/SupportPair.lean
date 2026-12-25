@@ -119,8 +119,8 @@ lemma supportPairPresheafObjForgetIso_inv_app (K : ι) (P : SingleObj ((α : B) 
 -- leaves the composite's objects as the ambient spaces of the two pairs, which agree with
 -- `TopCat.of Y` only after unfolding the definitions of the pairs, so `Category.id_comp` and
 -- `Category.comp_id` no longer match, and `simp` would stop at `𝟙 (TopCat.of Y) ≫ g`. Untagged,
--- a composite of a component and its inverse still cancels by
--- `rw [← TopPair.Hom.fst_comp, Iso.hom_inv_id_app, TopPair.Hom.fst_id]`.
+-- a composite of a component and its inverse still cancels by `simp`, with
+-- `TopPair.Hom.fst_hom_inv_id_app`.
 /-- On ambient spaces, the components of `supportPairPresheafObjForgetIso` are the identity of
 `Y`. -/
 lemma supportPairPresheafObjForgetIso_hom_app_fst (K : ι) (P : SingleObj ((α : B) → Γ α)) :
