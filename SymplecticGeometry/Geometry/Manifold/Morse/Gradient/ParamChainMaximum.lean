@@ -235,32 +235,6 @@ variable {x : ℕ → M} {S₀ : Set (D.B 0).stable} {w : ℕ → M} {ρ₀ r T 
   {T₀ : ℝ}
 
 variable {D} in
-/-- **The chains of the induction start from the maximum.** Let `P` be a chart of the induction
-through the first `k + 1` boxes over a set `S₀` of stable vectors of box `0`
-(`BoxChainData.IsGluingTower`), with the entrance disc `Γ 0 = D.baseDisc` at box `0`, such as the
-chart that `BoxChainData.exists_isParamChart_of_brokenChain` returns for `Γ 0 = D.baseDisc`. If
-every point read in box `0` from `(y, v)`, with `y ∈ S₀` and `‖v‖ ≤ ρ`, lies in the unstable set
-of `c`, where `0 ≤ ρ` and the entrance radius `D.ρ₀ 0` of box `0` is at most `ρ`, as the base
-set and the radius of `BoxChainData.exists_isCompact_forall_read_mem_unstableSet` give for a
-maximum `c`, then the first point of `P q` lies in the unstable set of `c` for every point `q` of
-the cube `[0, a] ^ (k + 1) × S × closedBall 0 (r k)`. -/
-theorem fst_mem_unstableSet (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀)
-    {c : M} {ρ : ℝ} (hρ : 0 ≤ ρ) (hρ₀ : D.ρ₀ 0 ≤ ρ)
-    (hSU : ∀ y ∈ S₀, ∀ v : (D.B 0).unstable, ‖v‖ ≤ ρ →
-      (D.B 0).read (y, v) ∈ (negGradientFlow g hf).unstableSet c)
-    (hΓ : Γ 0 = D.baseDisc) :
-    ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
-      (P q).1 ∈ (negGradientFlow g hf).unstableSet c := by
-  intro q hq
-  -- Box `0` of the data of the chart is that of `D`, so its entrance disc is the base disc.
-  have hΓ' : Γ 0 = ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).baseDisc :=
-    hΓ.trans (D.baseDisc_eq_of_T_eq ht.T_zero).symm
-  exact
-    ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).fst_mem_unstableSet_of_mem_paramChains
-      hρ (ht.ρ₀_zero.trans_le hρ₀) hSU hΓ' (ht.isGluingChart.isParamChart.mem_paramChains q hq)
-      (ht.readStable_mem_of_mem q hq)
-
-variable {D} in
 /-- **The chains of the induction enter box `0` over the base set.** Let `P` be a chart of the
 induction through the first `k + 1` boxes over a set `S₀` of stable vectors of box `0`
 (`BoxChainData.IsGluingTower`), with the entrance disc `Γ 0 = D.baseDisc` at box `0`. If every
@@ -280,6 +254,29 @@ theorem snd_snd_zero_fst_mem (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G
   exact BoxChainData.snd_snd_zero_fst_mem_of_mem_paramChains { D with ρ₀ := ρ₀, r := r, T := T }
     hρ (ht.ρ₀_zero.trans_le hρ₀) hSZ hΓ' (ht.isGluingChart.isParamChart.mem_paramChains q hq)
     (ht.readStable_mem_of_mem q hq)
+
+variable {D} in
+/-- **The chains of the induction start from the maximum.** Let `P` be a chart of the induction
+through the first `k + 1` boxes over a set `S₀` of stable vectors of box `0`
+(`BoxChainData.IsGluingTower`), with the entrance disc `Γ 0 = D.baseDisc` at box `0`, such as the
+chart that `BoxChainData.exists_isParamChart_of_brokenChain` returns for `Γ 0 = D.baseDisc`. If
+every point read in box `0` from `(y, v)`, with `y ∈ S₀` and `‖v‖ ≤ ρ`, lies in the unstable set
+of `c`, where `0 ≤ ρ` and the entrance radius `D.ρ₀ 0` of box `0` is at most `ρ`, as the base
+set and the radius of `BoxChainData.exists_isCompact_forall_read_mem_unstableSet` give for a
+maximum `c`, then the first point of `P q` lies in the unstable set of `c` for every point `q` of
+the cube `[0, a] ^ (k + 1) × S × closedBall 0 (r k)`. -/
+theorem fst_mem_unstableSet (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀)
+    {c : M} {ρ : ℝ} (hρ : 0 ≤ ρ) (hρ₀ : D.ρ₀ 0 ≤ ρ)
+    (hSU : ∀ y ∈ S₀, ∀ v : (D.B 0).unstable, ‖v‖ ≤ ρ →
+      (D.B 0).read (y, v) ∈ (negGradientFlow g hf).unstableSet c)
+    (hΓ : Γ 0 = D.baseDisc) :
+    ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
+      (P q).1 ∈ (negGradientFlow g hf).unstableSet c := by
+  intro q hq
+  -- The entrance point into box `0` lies in the unstable set, and the first point on its orbit.
+  exact ((BoxChainData.followsFlow_of_mem_pieceChains _
+    (ht.isGluingChart.isParamChart.mem_paramChains q hq)).entrance_zero_mem_iff
+      (Flow.isInvariant_unstableSet _ _)).1 (ht.snd_snd_zero_fst_mem hρ hρ₀ hSU hΓ q hq)
 
 end IsGluingTower
 
