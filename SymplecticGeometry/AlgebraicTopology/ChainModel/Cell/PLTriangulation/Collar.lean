@@ -282,27 +282,23 @@ theorem exists_isSubdivision_space_eq_restrict_eq (c : X.BoundaryCollar)
     (hP : P.IsSubdivision
       (T.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).K.coordComplex)
     (hPf : P.faces.Finite)
-    (hFc : ∀ p, F ((T.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).e.symm p).val =
-      (X.triangulation.e.symm (c p)).val)
-    (hPc : (P.map F hF haff).space =
-      range fun p => ((X.triangulation.e.symm (c p)).val : X.triangulation.ι → ℝ)) :
+    (hFc : ∀ p, F ((T.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).coord p) =
+      X.triangulation.coord (c p))
+    (hPc : (P.map F hF haff).space = X.triangulation.coord '' range c) :
     ∃ N R : Geometry.SimplicialComplex ℝ (X.triangulation.ι → ℝ),
       N.faces.Finite ∧
-      N.IsSubdivision ((P.map F hF haff).restrictConvexHull (range fun x =>
-        ((X.triangulation.e.symm (c (x, Convexity.StdSimplex.single 1))).val :
-          X.triangulation.ι → ℝ))) ∧
+      N.IsSubdivision ((P.map F hF haff).restrictConvexHull
+        (X.triangulation.coord '' range fun x => c (x, Convexity.StdSimplex.single 1))) ∧
       R.faces.Finite ∧
-      R.space = (fun z => ((X.triangulation.e.symm z).val : X.triangulation.ι → ℝ)) ''
+      R.space = X.triangulation.coord ''
         (c '' {q | (Convexity.StdSimplex.homeomorphI q.2 : ℝ) < 1})ᶜ ∧
-      R.restrict (range fun x =>
-        ((X.triangulation.e.symm (c (x, Convexity.StdSimplex.single 1))).val :
-          X.triangulation.ι → ℝ)) = N := by
+      R.restrict
+        (X.triangulation.coord '' range fun x => c (x, Convexity.StdSimplex.single 1)) = N := by
   have := Fintype.ofFinite X.triangulation.ι
   obtain ⟨L, -, hLf, hLc, hLQ, -, hinter⟩ :=
     c.exists_isSubdivision_restrictConvexHull_range_compl T hF haff hP hPf hFc hPc
   have hA := c.space_restrictConvexHull_map_range_apply_single_one T hF haff hP hFc
-  set B := range fun x =>
-    ((X.triangulation.e.symm (c (x, Convexity.StdSimplex.single 1))).val : X.triangulation.ι → ℝ)
+  set B := X.triangulation.coord '' range fun x => c (x, Convexity.StdSimplex.single 1)
   -- Level `1` lies both in the coordinates of `range c` and in those of `Q`.
   have hBC := hinter ▸ inter_subset_left
   have hBQ := hinter ▸ inter_subset_right
