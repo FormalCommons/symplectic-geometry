@@ -1630,8 +1630,8 @@ solutions of the linear equation.
   local estimate again gives every `p < ∞`; Morrey's estimate on windows
   (`TauCeti.CylinderSobolev.exists_enorm_rpow_le_setLIntegral_jet`, also
   `private` there) gives the pointwise bound. The module docstring
-  credits the argument to Salamon's lectures (`Salamon1999`) or to
-  Robbin–Salamon, and says how its hypotheses and conclusion differ.
+  credits only the method: the proof follows the linear argument of
+  Salamon's lectures (`Salamon1999`).
   Tau Ceti's `TauCeti.Geometry.Symplectic.Floer.ExponentialDecay` proves
   decay for the nonlinear equation by an action argument, which does not
   apply here.
