@@ -14,7 +14,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData
 import SymplecticGeometry.MeasureTheory.Measure.Prod
 
 /-!
-# Energy of the neck between a limit sphere and the root level of a bubble tree
+# The neck between a limit sphere and the root level of a bubble tree
 
 The bubble trees of
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Basic` sit at the
@@ -31,7 +31,9 @@ This file bounds the energy of that neck: for annuli of `ℂ` about `s'ₖ`, rea
 `2 ε'ₖ ≤ |y - s'ₖ| ≤ 2 ρ` for small `ρ` when the mass `m z` exceeds the energy `a` of the unit
 disc of the level by `η < δ`, and small on the inner collars `R ε'ₖ / 2 ≤ |y - s'ₖ| ≤ 3 R ε'ₖ / 2`
 for large `R`. From these, below a threshold `δ₀` fixed in advance, the energy of the necks
-`R ε'ₖ ≤ |y - s'ₖ| ≤ r` tends to `0` for large `R` and then small `r`.
+`R ε'ₖ ≤ |y - s'ₖ| ≤ r` tends to `0` for large `R` and then small `r`. Below the same threshold
+`δ₀`, the neck also shrinks to the level's value `e q'` at `∞`: points `yₖ → z` with
+`‖(ε'ₖ)⁻¹ • (yₖ - s'ₖ)‖ → ∞` have values `e (u_k yₖ) → e q'`.
 
 ## Main results
 
