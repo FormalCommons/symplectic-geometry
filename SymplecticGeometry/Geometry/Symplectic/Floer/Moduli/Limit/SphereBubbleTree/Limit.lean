@@ -196,19 +196,16 @@ private theorem exists_pos_forall_sphere_infty_eq_of_reading (σ : JHSimplex ω 
   obtain ⟨δa, hδa, hatt⟩ :=
     σ.isNondegenerate.exists_pos_forall_isAttached_sphere_parametric (J₀ := J₀)
       (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
+  obtain ⟨R, -, hZR⟩ :=
+    (Z.finite_toSet.image equivRealProdCLM.symm).isBounded.subset_ball_lt 0 (0 : ℂ)
   obtain ⟨δb, hδb, hroot⟩ :=
-    σ.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_onePoint (b := φ ∘ p) he he_inj hw hhol
-      hc hV hvint hm hv
+    σ.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_onePoint he he_inj R
   refine ⟨min δa δb, lt_min hδa hδb, fun χ hχ η hηδ z hz hzV T hT ↦ ⟨?_, ?_⟩⟩
-  · exact hatt (p := p ∘ χ) (Ω := ball 0 S) (hηδ.trans_le (min_le_left _ _))
+  · obtain ⟨hsm, hlin⟩ := σ.eventually_contMDiffOn_and_isComplexLinearMap_onePoint
+      (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (p := p ∘ χ) (fun _ ↦ rfl) hc (ball 0 S)
+    exact hatt (p := p ∘ χ) (Ω := ball 0 S) (hηδ.trans_le (min_le_left _ _))
       (hp.comp hχ.tendsto_atTop) (.of_forall fun k ↦ hpC _) isOpen_ball ball_subset_closedBall
-      (hS hz)
-      (.of_forall fun k ↦
-        ((contMDiff_of_onePoint_of_exists_forall_eq_smul (hw (χ k)) hc).of_le
-          (by simp)).contMDiffOn)
-      (.of_forall fun k y _ ↦
-        SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_exists_forall_eq_smul ω
-          (hhol (χ k)) hc y)
+      (hS hz) hsm hlin
       (.of_forall fun k ↦ (SmoothTwoForm.integrable_floerEnergyDensity_zero_of_exists_forall_eq_smul
         (hw (χ k)) hc).integrableOn)
       T hT
@@ -225,7 +222,9 @@ private theorem exists_pos_forall_sphere_infty_eq_of_reading (σ : JHSimplex ω 
       simp only [hg]
       exact hw₀.comp ((continuous_const_smul g).comp
         (continuous_coe.comp equivRealProdCLM.symm.continuous))
-    exact tendsto_nhds_unique (hroot hχ hz hzV hl hunit (hηδ.trans_le (min_le_right _ _)))
+    exact tendsto_nhds_unique (hroot (b := φ ∘ p) hw hhol ⟨g, hg⟩ hV hvint hm hv hχ hz hzV
+        (hZR (mem_image_of_mem _ (Finset.mem_coe.2 hz))) hl hunit
+        (hηδ.trans_le (min_le_right _ _)))
       ((hcont.tendsto z).mono_left nhdsWithin_le_nhds)
 
 /-- **The bubble trees of spheres over the simplex, with their spheres attached.** Under the
