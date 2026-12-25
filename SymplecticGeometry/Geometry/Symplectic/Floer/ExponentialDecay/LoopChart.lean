@@ -37,7 +37,8 @@ Floer cylinders at their ends (see [Salamon1999], Lecture 2).
   For the family above, `d κ_t (y)` is invertible on the ball by
   `TauCeti.SmoothTwoForm.IsSymplecticMapOn.isInvertible_mfderiv`
   (`Manifold/SymplecticMap.lean`): each `κ t` is symplectic there from `ω₀.constSmooth`, and the
-  models `F` and `E` have the same finite dimension since each `κ t` is bijective.
+  models `F` and `E` have the same finite dimension since each `Φ t = d κ_t (0) : F →L[ℝ] E` is
+  bijective.
 * `SymplecticGeometry.Floer.periodic_loopChartField`: `Y` has period `c` in `t` when `κ` has.
 * `SymplecticGeometry.Floer.curveVelocity_comp_eq_mfderiv_apply_add_loopChartField`: the chain
   rule `∂ₜ (κ (t, v t)) = d κ_t (v t) (v' t + Y_t (v t))`, a case of Tau Ceti's
@@ -89,10 +90,8 @@ vector that `d κ_t (y)` sends to the velocity `∂ₜ κ (t, y)` of the family 
 theorem loopChartField_eq_iff {κ : ℝ × F → M} {t : ℝ} {y w : F}
     (h : (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible) :
     loopChartField (F := F) I κ t y = w ↔
-      mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y w = curveVelocity I (fun s ↦ κ (s, y)) t := by
-  refine ⟨fun hw ↦ hw ▸ mfderiv_apply_loopChartField h, fun hw ↦ ?_⟩
-  rw [loopChartField_def, ← hw]
-  exact h.inverse_apply_self w
+      mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y w = curveVelocity I (fun s ↦ κ (s, y)) t :=
+  h.inverse_apply_eq.trans eq_comm
 
 /-- The velocity field of a family of period `c` in the parameter has period `c`. -/
 theorem periodic_loopChartField {κ : ℝ × F → M} {c : ℝ} (hκ : ∀ t y, κ (t + c, y) = κ (t, y)) :
@@ -114,11 +113,8 @@ theorem curveVelocity_comp_eq_mfderiv_apply_add_loopChartField {κ : ℝ × F �
     curveVelocity I (fun s ↦ κ (s, v s)) t =
       mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) (v t)
         (deriv v t + loopChartField (F := F) I κ t (v t)) := by
-  refine (curveVelocity_apply_curve (f := Function.curry κ) hκ hv.mdifferentiableAt).trans ?_
-  -- Tau Ceti's lemma is stated for `Function.curry κ`; restate it with `κ`, as this goal is.
-  change curveVelocity I (fun s ↦ κ (s, v t)) t +
-      mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) (v t) (curveVelocity 𝓘(ℝ, F) v t) = _
-  rw [curveVelocity_eq_deriv, ← mfderiv_apply_loopChartField h, add_comm]
+  rw [curveVelocity_apply_curve (f := fun s y ↦ κ (s, y)) hκ hv.mdifferentiableAt,
+    curveVelocity_eq_deriv, ← mfderiv_apply_loopChartField h, add_comm]
   -- `map_add` does not rewrite here: the argument of `d κ_t (v t)` lives in
   -- `TangentSpace 𝓘(ℝ, F) (v t)`, which is `F` only up to unfolding.
   exact (map_add _ _ _).symm
