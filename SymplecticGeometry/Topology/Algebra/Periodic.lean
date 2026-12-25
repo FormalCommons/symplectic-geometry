@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Ring.Periodic
 public import Mathlib.Topology.Algebra.Monoid.Defs
 public import Mathlib.Topology.Separation.Hausdorff
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+import Mathlib.Algebra.Field.Periodic
 import Mathlib.Algebra.Order.Group.Pointwise.Interval
 import Mathlib.Algebra.Order.ToIntervalMod
 import Mathlib.Topology.Order.LeftRight
@@ -24,13 +25,16 @@ along `l` and `t' → t`, then `x` is periodic with period `c`.
 Conversely, let `f : α × ℝ → γ` have period `c > 0` in its second coordinate and `g` have period
 `c`. If `f` tends to `g t` along `l ×ˢ 𝓝[Icc 0 c] t` for every `t ∈ [0, c]`, then it also tends
 to `g t` along `l ×ˢ 𝓝 t`, at the ends of `[0, c]` too. If `f` tends to `g t` along `l ×ˢ 𝓝 t`
-for every `t ∈ [0, c)`, then it does so for every real `t`.
+for every `t ∈ [0, c)`, then it does so for every real `t`. If `f` tends to a filter `L` along
+`l ×ˢ 𝓝 t` for every `t ∈ [0, c]`, then it tends to `L` along `l ×ˢ ⊤`, uniformly in the second
+coordinate, since `[0, c]` is compact.
 
 ## Main results
 
 * `Function.Periodic.of_tendsto_prod`: the first statement above.
 * `Function.Periodic.tendsto_prod_nhds_of_tendsto_prod_nhdsWithin_Icc`: the second.
 * `Function.Periodic.tendsto_prod_nhds_of_forall_mem_Ico`: the third.
+* `Function.Periodic.tendsto_prod_top_of_forall_mem_Icc`: the fourth.
 -/
 
 public section
@@ -115,6 +119,20 @@ theorem tendsto_prod_nhds_of_forall_mem_Ico {γ : Type*} [TopologicalSpace γ] {
   rw [← hg.sub_zsmul_eq n]
   exact ((h _ hmem).comp hφ).congr fun z ↦
     Periodic.sub_zsmul_eq (f := fun t ↦ f (z.1, t)) (fun t ↦ hf (z.1, t)) n
+
+/-- Convergence at every time of one period is uniform in time: let `f : α × ℝ → γ` have period
+`c > 0` in its second coordinate. If `f` tends to `L` along `l ×ˢ 𝓝 t` for every `t ∈ [0, c]`,
+then it tends to `L` along `l ×ˢ ⊤`. -/
+theorem tendsto_prod_top_of_forall_mem_Icc {γ : Type*} {f : α × ℝ → γ} {l : Filter α}
+    {L : Filter γ} {c : ℝ} (hc : 0 < c) (hf : ∀ z : α × ℝ, f (z.1, z.2 + c) = f z)
+    (h : ∀ t ∈ Set.Icc 0 c, Tendsto f (l ×ˢ 𝓝 t) L) : Tendsto f (l ×ˢ ⊤) L := fun S hS ↦ by
+  obtain ⟨A, hA, B, hB, hAB⟩ := mem_prod_iff.1 <|
+    isCompact_Icc.mem_prod_nhdsSet_of_forall fun t ht ↦ h t ht hS
+  rw [mem_map, mem_prod_top]
+  filter_upwards [hA] with a ha t
+  obtain ⟨y, hy, he⟩ := Periodic.exists_mem_Ico₀ (f := fun t ↦ f (a, t)) (fun t ↦ hf (a, t)) hc t
+  rw [Set.mem_preimage, he]
+  exact hAB (Set.mk_mem_prod ha (subset_of_mem_nhdsSet hB (Set.Ico_subset_Icc_self hy)))
 
 end Function.Periodic
 
