@@ -241,7 +241,7 @@ theorem mpullback_latticeTorusCover_torusSymplecticForm :
   rw [SmoothForm.eval₂_mpullback, hd.mfderiv, eval₂_torusSymplecticForm]
   -- The tangent spaces of `ℂ` are `ℂ` itself, so `key` applies to the tangent vectors `v`, `w`.
   refine (key v w).trans ?_
-  rw [← SymplecticForm.constSmooth_apply stdComplexSymplecticForm z v w]
+  rw [← SymplecticForm.constSmooth_val_apply_pair stdComplexSymplecticForm z v w]
   simp [SmoothBundleForm.eval₂_apply]
 
 /-- For a positively oriented basis `b`, the standard form of the torus is positive on the images
