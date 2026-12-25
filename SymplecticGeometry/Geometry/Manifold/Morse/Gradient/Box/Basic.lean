@@ -634,6 +634,16 @@ theorem addL_apply_eq_add (x : B.stable × B.unstable) :
     B.addL x = (B.stableEquivRange x.1 : E) + B.unstableEquivKer x.2 := by
   simp [addL_apply]
 
+/-- A box chart reads the pair `(0, z)`, for an unstable vector `z`, as the image of `z` in the
+kernel of `P`. -/
+theorem addL_zero_left (z : B.unstable) : B.addL (0, z) = (B.unstableEquivKer z : E) := by
+  rw [addL_apply_eq_add, map_zero, Submodule.coe_zero, zero_add]
+
+/-- A box chart reads the pair `(w, 0)`, for a stable vector `w`, as the image of `w` in the
+range of `P`. -/
+theorem addL_zero_right (w : B.stable) : B.addL (w, 0) = (B.stableEquivRange w : E) := by
+  rw [addL_apply_eq_add, map_zero, Submodule.coe_zero, add_zero]
+
 /-- The point of `M` that a box chart reads as `x ∈ B.stable × B.unstable` is the image, under the
 inverse of the chart, of the sum in the model space of the images of `x.1` in the range and of
 `x.2` in the kernel of `P`. -/
@@ -644,12 +654,12 @@ theorem read_eq_symm_add (x : B.stable × B.unstable) :
 /-- The point of `M` that a box chart reads as the point `(0, z)` of the unstable subspace is the
 image, under the inverse of the chart, of the image of `z` in the kernel of `P`. -/
 theorem read_zero_left (z : B.unstable) : B.read (0, z) = B.q.symm (B.unstableEquivKer z) := by
-  rw [read_eq_symm_add, map_zero, Submodule.coe_zero, zero_add]
+  rw [read_def, addL_zero_left]
 
 /-- The point of `M` that a box chart reads as the point `(w, 0)` of the stable subspace is the
 image, under the inverse of the chart, of the image of `w` in the range of `P`. -/
 theorem read_zero_right (w : B.stable) : B.read (w, 0) = B.q.symm (B.stableEquivRange w) := by
-  rw [read_eq_symm_add, map_zero, Submodule.coe_zero, add_zero]
+  rw [read_def, addL_zero_right]
 
 /-- **The exit coordinate of a broken trajectory between two boxes.** Let the time-`T` map of the
 negative gradient flow carry the point of the unstable subspace of `B` with coordinate `z` to the
@@ -908,7 +918,7 @@ theorem stableEquivRange_symm_mk_eq_readStable {x : M} (hP : B.q x ∈ range B.P
 coordinate paired with `0`. -/
 theorem addL_readStable_zero {x : M} (hP : B.q x ∈ range B.P) :
     B.addL (B.readStable x, 0) = B.q x := by
-  rw [addL_apply_eq_add, stableEquivRange_readStable, map_zero, ZeroMemClass.coe_zero, add_zero]
+  rw [addL_zero_right, stableEquivRange_readStable]
   exact ContinuousLinearMap.IsIdempotentElem.apply_coe_range B.isIdempotentElem_P ⟨_, hP⟩
 
 /-- A point `x` of the source of a box chart whose chart value lies in the range of `P` is the

@@ -9,11 +9,9 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTr
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbling
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereLevel
 import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Mobius
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeSubsequence
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Limit
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Limit
 import TauCeti.Order.Filter.AtTopBot
 import TauCeti.Topology.Sequences.Basic
-public import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 
 /-!
 # The limits of the sphere components of a fixed combinatorial type, along one subsequence
@@ -27,7 +25,7 @@ component on a fixed level with converging attachment coordinates. This file fin
 further subsequence, the limit of every component of that forest at once.
 
 For a single component, the limit is that of
-`Floer.Trajectory.exists_pos_forall_exists_le_exists_strictMono_bubbleTreeSpheres_sphereMap`:
+`Floer.Trajectory.exists_pos_forall_exists_forall_le_exists_strictMono_sphereBubbleTreeLimit`:
 a smooth pseudoholomorphic limit sphere, its bubbling points in the two charts of the Riemann
 sphere with their masses, the convergence of the energy of the component to the energy of the
 limit plus the masses, and at each bubbling point a balanced, stable tree of spheres, attached to
@@ -61,16 +59,8 @@ Nothing is merged here: a child whose point on its parent tends to a bubbling po
 or to the limit of the point of a sibling, is recorded as it is; a later step merges such
 components.
 
-## Main definitions and results
+## Main results
 
-* `SymplecticGeometry.Floer.ChartBubbleTreeLimit`: the readings of sphere components in one chart
-  converge off finitely many bubbling points, which carry masses and attached trees of spheres.
-* `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit`: a sequence of reparametrized
-  sphere components converges to a limit sphere, in both charts, with the convergence of the
-  energy.
-* `Floer.Trajectory.exists_pos_forall_exists_strictMono_nonempty_sphereBubbleTreeLimit`:
-  for every gap small enough, a sequence of sphere components has such a limit along a
-  subsequence.
 * `Floer.Trajectory.exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeLimit`:
   along one subsequence, the sphere components have a fixed combinatorial type and fixed levels,
   and every one of them, read through the reparametrization above, has such a limit; the points
@@ -97,273 +87,8 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type}
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M]
   {ω : SmoothTwoForm I M} {n : ℕ} {F : Type*} [NormedAddCommGroup F]
-  {σ : JHSimplex ω n} {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
-  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
-
-/-! ### The limit of the readings of a sphere component in one chart -/
-
-/-- **The limit of the readings of a sphere component in one chart, with its trees of spheres.**
-For maps `u k : ℝ × ℝ → M`, the readings of sphere components in a chart of the Riemann sphere, a
-map `w : ℂ → M`, the reading of a limit sphere in that chart, a radius `ρ`, a bound `δ` and a
-gap `η`, write `D_s` for the Euclidean disc `|z| < s` in the real coordinates
-`Complex.equivRealProdCLM`. This structure gives a finite set `Z ⊆ D_2` of bubbling points, none
-on the circle `|z| = ρ`, a map `v₀` and masses `m`, such that:
-
-* off `Z`, on `D_2`, the map `v₀` is the reading of `w`, is `C¹` and has integrable energy
-  density, and the `u k` converge to it in the sense of `SymplecticGeometry.TendstoLocallyC1On`,
-  with their energy densities converging locally uniformly to that of `v₀`;
-* every point `z` of `Z` in `D_ρ` has mass `m z ≥ δ`: for small `ε > 0`, the energies of the
-  `u k` over `ball z ε` converge to `m z` plus the energy of `v₀` over the punctured ball;
-* every point `z` of `Z` in `D_ρ` carries a `TauCeti.SmoothTwoForm.BubbleTreeSpheres` `T` of the
-  `u k`, for the zero Hamiltonians, the structure `J`, the root at `z` with centres `0` and scales
-  `1` and the mass `m z`, which is balanced for `η` and stable, whose spheres are attached to each
-  other, and whose root sphere takes at `∞` the value of `w` at `z`. -/
-structure ChartBubbleTreeLimit (ω : SmoothTwoForm I M) (J : SmoothAlmostComplexStructure I M)
-    (e : M → F) (δ η : ℝ) (u : ℕ → ℝ × ℝ → M) (w : ℂ → M) (ρ : ℝ) where
-  /-- The bubbling points. -/
-  Z : Finset (ℝ × ℝ)
-  /-- The limit of the maps off the bubbling points. -/
-  v₀ : ℝ × ℝ → M
-  /-- The masses at the bubbling points. -/
-  m : ℝ × ℝ → ℝ
-  /-- The bubbling points lie in the disc of radius `2`. -/
-  subset_ball : ↑Z ⊆ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2
-  /-- No bubbling point lies on the circle of radius `ρ`. -/
-  norm_ne : ∀ z ∈ Z, ‖equivRealProdCLM.symm z‖ ≠ ρ
-  /-- Off the bubbling points, the limit is the reading of `w`. -/
-  apply_eq : ∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z,
-    w (equivRealProdCLM.symm y) = v₀ y
-  /-- The limit is `C¹` off the bubbling points. -/
-  contMDiffOn : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 v₀ (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z)
-  /-- The energy density of the limit is integrable off the bubbling points. -/
-  integrableOn : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀)
-    (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z)
-  /-- The masses of the bubbling points in the disc of radius `ρ` are at least `δ`. -/
-  le_mass : ∀ z ∈ Z, z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ → δ ≤ m z
-  /-- The maps converge to the limit in `C¹` off the bubbling points. -/
-  tendstoLocallyC1On : TendstoLocallyC1On I e u v₀ atTop
-    (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z)
-  /-- The energy densities converge locally uniformly off the bubbling points. -/
-  tendstoLocallyUniformlyOn_floerEnergyDensity : TendstoLocallyUniformlyOn
-    (fun k ↦ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u k))
-    (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀) atTop
-    (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z)
-  /-- Each bubbling point in the disc of radius `ρ` carries its mass. -/
-  tendsto_setIntegral_ball : ∀ z ∈ Z, z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ →
-    ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
-        ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u k) y)
-      atTop (𝓝 (m z + ∫ y in ball z ε \ {z},
-        ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀ y))
-  /-- Each bubbling point in the disc of radius `ρ` carries a balanced, stable tree of spheres,
-  attached to each other and, at the root, to `w`. -/
-  exists_bubbleTreeSpheres : ∀ z ∈ Z, z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ →
-    ∃ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J e u
-        (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m z),
-      T.IsBalanced η ∧ T.IsStable ∧ T.IsAttached T.sphere ∧
-      T.sphere T.root ∞ = w (equivRealProdCLM.symm z)
-
-namespace ChartBubbleTreeLimit
-
-variable {J : SmoothAlmostComplexStructure I M} {e : M → F} {δ η : ℝ} {u : ℕ → ℝ × ℝ → M}
-  {w : ℂ → M} {ρ : ℝ} (L : ChartBubbleTreeLimit ω J e δ η u w ρ) {χ : ℕ → ℕ} (hχ : StrictMono χ)
-
-/-- **The limit in one chart along a subsequence.** For a strictly increasing `χ : ℕ → ℕ`, a
-`ChartBubbleTreeLimit` of the maps `u k` gives one of the `u (χ k)`, with the same bubbling
-points, limit and masses, the trees read along `χ`
-(`TauCeti.SmoothTwoForm.BubbleTreeSpheres.compStrictMono`). -/
-@[expose] def compStrictMono : ChartBubbleTreeLimit ω J e δ η (u ∘ χ) w ρ where
-  Z := L.Z
-  v₀ := L.v₀
-  m := L.m
-  subset_ball := L.subset_ball
-  norm_ne := L.norm_ne
-  apply_eq := L.apply_eq
-  contMDiffOn := L.contMDiffOn
-  integrableOn := L.integrableOn
-  le_mass := L.le_mass
-  tendstoLocallyC1On := L.tendstoLocallyC1On.comp_tendsto hχ.tendsto_atTop
-  tendstoLocallyUniformlyOn_floerEnergyDensity :=
-    TendstoLocallyUniformlyOn.comp_tendsto
-      (F := fun k ↦ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u k))
-      L.tendstoLocallyUniformlyOn_floerEnergyDensity hχ.tendsto_atTop
-  tendsto_setIntegral_ball z hz hzρ :=
-    (L.tendsto_setIntegral_ball z hz hzρ).mono fun _ h ↦ h.comp hχ.tendsto_atTop
-  exists_bubbleTreeSpheres z hz hzρ := by
-    have hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄,
-        IsConvergentRoot z s ε w → IsConvergentRoot z (s ∘ χ) (ε ∘ χ) w :=
-      fun _ _ _ h ↦ h.comp_tendsto hχ.tendsto_atTop
-    obtain ⟨T, hTb, hTs, hTa, hTr⟩ := L.exists_bubbleTreeSpheres z hz hzρ
-    exact ⟨T.compStrictMono hχ hP, (T.isBalanced_compStrictMono_iff hχ hP).2 hTb,
-      (T.isStable_compStrictMono_iff hχ hP).2 hTs, hTa, hTr⟩
-
-omit [FiniteDimensional ℝ E] in
-@[simp]
-theorem compStrictMono_Z : (L.compStrictMono hχ).Z = L.Z :=
-  rfl
-
-omit [FiniteDimensional ℝ E] in
-@[simp]
-theorem compStrictMono_v₀ : (L.compStrictMono hχ).v₀ = L.v₀ :=
-  rfl
-
-omit [FiniteDimensional ℝ E] in
-@[simp]
-theorem compStrictMono_m : (L.compStrictMono hχ).m = L.m :=
-  rfl
-
-end ChartBubbleTreeLimit
 
 namespace Trajectory
-
-/-! ### The limit of one sphere component with its trees of spheres -/
-
-open scoped Classical in
-/-- **The limit of a sphere component with its trees of spheres.** For trajectories `x k`,
-components `v k` of their domains that are not cylinders, diffeomorphisms `g k` of the Riemann
-sphere, a bound `δ` and a gap `η`, write `w_k = (x k).sphereMap (v k).property ∘ g k` and `D_s`
-for the Euclidean disc `|z| < s` in the real coordinates `Complex.equivRealProdCLM`. This
-structure gives a point `b₀` of the simplex, a radius `r ∈ (1, 2)` and a smooth sphere `w₀`,
-pseudoholomorphic for the complex structure of the Riemann sphere and `σ.J b₀`, such that:
-
-* the point of the simplex at the attachment point of `v k` tends to `b₀`;
-* the readings of the `w_k` in the affine chart have the limit `w₀`, in the sense of
-  `SymplecticGeometry.Floer.ChartBubbleTreeLimit` for the radius `r`, with bubbling points `Z`
-  and masses `m` (`affine`); likewise their readings in the chart `invChart.symm` at `∞`, for the
-  radius `r⁻¹`, with bubbling points `Z'` and masses `m'` (`atInfty`); the masses are at least
-  `δ` and the trees balanced for `η`;
-* the energies `Trajectory.sphereEnergy` of the `v k` converge to the energy of `w₀` plus the
-  masses of the points of `Z` in `D_r` and of `Z'` in `D_{r⁻¹}`.
-
-These are the conclusions of
-`exists_pos_forall_exists_le_exists_strictMono_bubbleTreeSpheres_sphereMap` along a
-subsequence. -/
-structure SphereBubbleTreeLimit (e : M → F) (δ η : ℝ) (x : ℕ → Trajectory σ γx γy β)
-    (v : ∀ k, {v // v ∉ range (x k).domain.cylinders})
-    (g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ) where
-  /-- The limit point of the simplex. -/
-  b₀ : orderPolytope (Fin n)
-  /-- The radius that separates the two charts. -/
-  r : ℝ
-  /-- The limit sphere. -/
-  w₀ : OnePoint ℂ → M
-  /-- The radius is greater than `1`. -/
-  one_lt_r : 1 < r
-  /-- The radius is less than `2`. -/
-  r_lt_two : r < 2
-  /-- The limit sphere is smooth. -/
-  contMDiff : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w₀
-  /-- The limit sphere is pseudoholomorphic for `σ.J b₀`. -/
-  isPseudoholomorphic :
-    IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-      (σ.J b₀) w₀
-  /-- The point of the simplex at the attachment point tends to `b₀`. -/
-  tendsto_curve : Tendsto (fun k ↦ ((x k).flowLine ((x k).domain.attachedIndex (v k))).curve
-      (OnePoint.cylinderCoord ((x k).domain.attachmentPoint (v k))).1) atTop (𝓝 b₀)
-  /-- The limit in the affine chart. -/
-  affine : ChartBubbleTreeLimit ω (σ.J b₀) e δ η
-    (fun k y ↦ (x k).sphereMap (v k).property (g k (equivRealProdCLM.symm y))) (fun z ↦ w₀ z) r
-  /-- The limit in the chart at `∞`. -/
-  atInfty : ChartBubbleTreeLimit ω (σ.J b₀) e δ η
-    (fun k y ↦ (x k).sphereMap (v k).property (g k (invChart.symm (equivRealProdCLM.symm y))))
-    (fun z ↦ w₀ (invChart.symm z)) r⁻¹
-  /-- The energies converge to the energy of the limit sphere plus the masses. -/
-  tendsto_sphereEnergy : Tendsto (fun k ↦ (x k).sphereEnergy (v k).property) atTop
-    (𝓝 (ω.energy (σ.J b₀) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        (complexCurveOrientation ℂ (OnePoint ℂ)) w₀ +
-      ((∑ z ∈ affine.Z with z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r, affine.m z) +
-        ∑ z ∈ atInfty.Z with z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹, atInfty.m z)))
-
-namespace SphereBubbleTreeLimit
-
-variable {e : M → F} {δ η : ℝ} {x : ℕ → Trajectory σ γx γy β}
-  {v : ∀ k, {v // v ∉ range (x k).domain.cylinders}}
-  {g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
-  (L : SphereBubbleTreeLimit e δ η x v g) {χ : ℕ → ℕ} (hχ : StrictMono χ)
-
-/-- **The limit of a sphere component along a subsequence.** For a strictly increasing
-`χ : ℕ → ℕ`, a `SphereBubbleTreeLimit` of the components `v k` read through `g k` gives one of
-the `v (χ k)` read through `g (χ k)`: the limit point, the radius, the limit sphere, the bubbling
-points and the masses are the same, and the trees are read along `χ`
-(`SymplecticGeometry.Floer.ChartBubbleTreeLimit.compStrictMono`). -/
-@[expose] noncomputable def compStrictMono :
-    SphereBubbleTreeLimit e δ η (fun k ↦ x (χ k)) (fun k ↦ v (χ k)) (fun k ↦ g (χ k)) where
-  b₀ := L.b₀
-  r := L.r
-  w₀ := L.w₀
-  one_lt_r := L.one_lt_r
-  r_lt_two := L.r_lt_two
-  contMDiff := L.contMDiff
-  isPseudoholomorphic := L.isPseudoholomorphic
-  tendsto_curve := L.tendsto_curve.comp hχ.tendsto_atTop
-  affine := L.affine.compStrictMono hχ
-  atInfty := L.atInfty.compStrictMono hχ
-  tendsto_sphereEnergy := L.tendsto_sphereEnergy.comp hχ.tendsto_atTop
-
-@[simp]
-theorem compStrictMono_b₀ : (L.compStrictMono hχ).b₀ = L.b₀ :=
-  rfl
-
-@[simp]
-theorem compStrictMono_r : (L.compStrictMono hχ).r = L.r :=
-  rfl
-
-@[simp]
-theorem compStrictMono_w₀ : (L.compStrictMono hχ).w₀ = L.w₀ :=
-  rfl
-
-@[simp]
-theorem compStrictMono_affine : (L.compStrictMono hχ).affine = L.affine.compStrictMono hχ :=
-  rfl
-
-@[simp]
-theorem compStrictMono_atInfty : (L.compStrictMono hχ).atInfty = L.atInfty.compStrictMono hχ :=
-  rfl
-
-end SphereBubbleTreeLimit
-
-/-- **The limit of a sphere component, for every gap small enough.** Let `σ` be a family of Floer
-data over the `n`-simplex on a compact boundaryless manifold, and `e : M → F` an injective `C¹`
-map into a normed space. There is `δ > 0` such that for trajectories `x k` of energy at most `E₀`,
-components `v k` of their domains that are not cylinders, diffeomorphisms `g k` of the Riemann
-sphere that are pseudoholomorphic for its complex structure, and every `η₀ > 0`, there are a gap
-`0 < η ≤ η₀` and a subsequence along which the `v k`, read through the `g k`, have a limit with
-trees of spheres balanced for `η` and masses at least `δ` (`SphereBubbleTreeLimit e δ η`). -/
-theorem exists_pos_forall_exists_strictMono_nonempty_sphereBubbleTreeLimit [I.Boundaryless]
-    [CompactSpace M] [NormedSpace ℝ F] (σ : JHSimplex ω n) {e : M → F}
-    (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
-    ∃ δ > 0, ∀ ⦃γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1⦄
-      ⦃γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1⦄
-      ⦃β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)⦄
-      ⦃x : ℕ → Trajectory σ γx γy β⦄ (v : ∀ k, {v // v ∉ range (x k).domain.cylinders})
-      ⦃g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄ ⦃E₀ : ℝ⦄,
-      (∀ k, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (g k)) →
-      (∀ k, (x k).energy ≤ E₀) → ∀ ⦃η₀ : ℝ⦄, 0 < η₀ →
-      ∃ η, 0 < η ∧ η ≤ η₀ ∧ ∃ χ : ℕ → ℕ, StrictMono χ ∧
-        Nonempty (SphereBubbleTreeLimit e δ η (fun k ↦ x (χ k)) (fun k ↦ v (χ k))
-          (fun k ↦ g (χ k))) := by
-  obtain ⟨δ, hδ, H⟩ :=
-    exists_pos_forall_exists_le_exists_strictMono_bubbleTreeSpheres_sphereMap σ he he_inj
-  refine ⟨δ, hδ, fun γx γy β x v g E₀ hg hE η₀ hη₀ ↦ ?_⟩
-  obtain ⟨b₀, r, Z, Z', v₀, v₀', m, m', w₀, hr1, hr2, hZ, hZ', hZr, hZr', hw₀C, hw₀hol, hw₀,
-      hw₀', hv₀, hint, hv₀', hint', hmδ, hmδ', η₁, hη₁, htree⟩ :=
-    H (γx := fun _ ↦ γx) (γy := fun _ ↦ γy) (β := fun _ ↦ β) (x := x)
-      (v := fun k ↦ (v k).val) (fun k ↦ (v k).property) hg hE
-  obtain ⟨χ, hχ, hb, hconv, hdens, hconv', hdens', hm, hm', hlim, hT, hT'⟩ :=
-    htree (lt_min hη₀ hη₁) (min_le_right _ _)
-  exact ⟨min η₀ η₁, lt_min hη₀ hη₁, min_le_left _ _, χ, hχ,
-    ⟨{ b₀, r, w₀
-       one_lt_r := hr1
-       r_lt_two := hr2
-       contMDiff := hw₀C
-       isPseudoholomorphic := hw₀hol
-       tendsto_curve := hb
-       affine := ⟨Z, v₀, m, hZ, hZr, hw₀, hv₀, hint, hmδ, hconv, hdens, hm, hT⟩
-       atInfty := ⟨Z', v₀', m', hZ', hZr', hw₀', hv₀', hint', hmδ', hconv', hdens', hm', hT'⟩
-       tendsto_sphereEnergy := hlim }⟩⟩
-
-/-! ### All the sphere components along one subsequence -/
 
 /-- **The limits of the sphere components of a fixed combinatorial type, along one
 subsequence.** Let `σ` be a family of Floer data over the `n`-simplex for a closed two-form `ω` on
@@ -428,7 +153,7 @@ theorem exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeL
           (fun ν ↦ f ν a) (fun ν ↦ g ν a)) := by
   have : T2Space M := .of_injective_continuous he_inj he.continuous
   obtain ⟨δ, hδ, H⟩ :=
-    exists_pos_forall_exists_strictMono_nonempty_sphereBubbleTreeLimit σ he he_inj
+    exists_pos_forall_exists_forall_le_exists_strictMono_sphereBubbleTreeLimit σ he he_inj
   refine ⟨δ, hδ, fun γx γy β E₀ x hx hE L c τ hlost η₀ hη₀ ↦ ?_⟩
   -- The combinatorial type and the levels, along `φ₀`.
   obtain ⟨φ₀, k, p, f₀, i, s₀, t₀, hφ₀, hp, hlev⟩ :=
@@ -452,10 +177,12 @@ theorem exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeL
     (P := fun a ψ ↦ ∃ η, 0 < η ∧ η ≤ η₀ ∧ Nonempty (SphereBubbleTreeLimit e δ η
       (fun ν ↦ x (φ₀ (χ (ψ ν)))) (fun ν ↦ f₀ (χ (ψ ν)) a) (fun ν ↦ G (χ (ψ ν)) a)))
     (fun a _ ψ _ ↦ by
-      obtain ⟨η, hη, hηη₀, χ', hχ', h⟩ := H (x := fun ν ↦ x (φ₀ (χ (ψ ν))))
+      obtain ⟨_, _, _, _, _, _, _, _, _, η₁, hη₁, h⟩ := H (γx := fun _ ↦ γx) (γy := fun _ ↦ γy)
+        (β := fun _ ↦ β) (x := fun ν ↦ x (φ₀ (χ (ψ ν))))
         (fun ν ↦ f₀ (χ (ψ ν)) a) (g := fun ν ↦ G (χ (ψ ν)) a) (fun _ ↦ hGhol _ _)
-        (fun _ ↦ hE _) hη₀
-      exact ⟨χ', hχ', η, hη, hηη₀, h⟩)
+        (fun _ ↦ hE _)
+      obtain ⟨χ', hχ', L, -⟩ := h (lt_min hη₀ hη₁) (min_le_right _ _)
+      exact ⟨χ', hχ', min η₀ η₁, lt_min hη₀ hη₁, min_le_left _ _, ⟨L⟩⟩)
     fun _ _ _ _ hχ' ⟨η, hη, hηη₀, ⟨h⟩⟩ ↦ ⟨η, hη, hηη₀, ⟨h.compStrictMono hχ'⟩⟩
   choose η hη hηη₀ hQ using fun a ↦ hQ a (Finset.mem_univ a)
   have hχψ := (hχ.comp hψ).tendsto_atTop

@@ -40,6 +40,8 @@ the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
   `SymplecticGeometry.IsBoxLocalFlow.isBoxSemiflow_neg`: a flow on the box over the times
   `[-1, 1]`, such as a flow read through a chart (`Flow.IsBoxRead`), is a semiflow on the box,
   forward and backward in time.
+* `SymplecticGeometry.IsBoxLocalFlow.apply_apply_neg`: such a flow at time `t` undoes the flow at
+  time `-t` at a point of the box that the latter keeps in the box.
 * `SymplecticGeometry.IsBoxLocalFlow.continuousOn_Icc_zero_one`,
   `SymplecticGeometry.IsBoxLocalFlow.continuousOn_neg`: joint continuity of such a flow forward
   and backward in time over `[0, 1]`, and
@@ -423,6 +425,14 @@ theorem mono {r' : ℝ} (hΦ : IsBoxLocalFlow Φ r) (hr : r' ≤ r) :
       hΦ.fst_apply_zero_left s hs y (closedBall_subset_closedBall hr hy)
     snd_apply_zero_right := fun s hs x hx ↦
       hΦ.snd_apply_zero_right s hs x (closedBall_subset_closedBall hr hx) }
+
+/-- Under a flow on the box, `Φ t` undoes `Φ (-t)` at a point `x` of the box that `Φ (-t)` keeps
+in the box, for every real `t`. -/
+theorem apply_apply_neg (hΦ : IsBoxLocalFlow Φ r) (t : ℝ) {x : Eₛ × Eᵤ}
+    (hx : x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)
+    (ht : Φ (-t) x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
+    Φ t (Φ (-t) x) = x := by
+  rw [← hΦ.map_add t (-t) x hx ht, add_neg_cancel, hΦ.map_zero x hx]
 
 /-- Joint continuity of a flow on the box for times in `[0, 1]`. -/
 theorem continuousOn_Icc_zero_one (hΦ : IsBoxLocalFlow Φ r) :
