@@ -159,6 +159,46 @@ theorem init {b c : Chains M (k + 1)} (hc : D.RunsAlongBrokenTrajectory b lv p q
     simpa only [Chains.init_snd_snd, Fin.init_def, Fin.val_castSucc] using
       hc.of_transitTime_eq_top j.castSucc
 
+/-- **Extending a chain by one box.** A chain `c` through `k + 1` boxes runs along the orbits of
+a broken trajectory `u` against `b` if its restriction to its first `k` boxes runs along them
+against the restriction of `b`, and its last entrance and exit points satisfy the conditions of
+`BoxChainData.RunsAlongBrokenTrajectory` for the last box. This is the converse of
+`BoxChainData.RunsAlongBrokenTrajectory.init`. -/
+theorem of_init {b c : Chains M (k + 1)} (hc : D.RunsAlongBrokenTrajectory b.init lv p q u c.init)
+    (he : f (b.2.2 (Fin.last k)).1 ∈ Icc (f q) (f p) →
+      (c.2.2 (Fin.last k)).1 ∈ (negGradientFlow g hf).orbit
+        ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+          ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f (b.2.2 (Fin.last k)).1)))
+    (ho : f (b.2.2 (Fin.last k)).2 ∈ Icc (f q) (f p) →
+      (c.2.2 (Fin.last k)).2 ∈ (negGradientFlow g hf).orbit
+        ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+          ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f (b.2.2 (Fin.last k)).2)))
+    (htop : f (b.2.2 (Fin.last k)).1 ≤ f p → f q ≤ f (b.2.2 (Fin.last k)).2 →
+      (negGradientFlow g hf).brokenTrajectoryTransitTime f p q
+        ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f (b.2.2 (Fin.last k)).1)
+          (f (b.2.2 (Fin.last k)).2) = ⊤ →
+      (c.2.2 (Fin.last k)).1 ∈ (negGradientFlow g hf).stableSet (D.c (k + 1)) ∧
+        (c.2.2 (Fin.last k)).2 ∈ (negGradientFlow g hf).unstableSet (D.c (k + 1)) ∧
+        (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+          ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f (D.c (k + 1))) = D.c (k + 1)) :
+    D.RunsAlongBrokenTrajectory b lv p q u c where
+  fst_mem_orbit hb := by
+    simpa only [Chains.init_fst] using hc.fst_mem_orbit (by simpa only [Chains.init_fst] using hb)
+  entrance_mem_orbit j := by
+    induction j using Fin.lastCases with
+    | last => exact he
+    | cast i => simpa only [Chains.init_snd_snd, Fin.init_def] using hc.entrance_mem_orbit i
+  exit_mem_orbit j := by
+    induction j using Fin.lastCases with
+    | last => exact ho
+    | cast i => simpa only [Chains.init_snd_snd, Fin.init_def] using hc.exit_mem_orbit i
+  of_transitTime_eq_top j := by
+    induction j using Fin.lastCases with
+    | last => simpa only [Fin.val_last] using htop
+    | cast i =>
+      simpa only [Chains.init_snd_snd, Fin.init_def, Fin.val_castSucc] using
+        hc.of_transitTime_eq_top i
+
 end RunsAlongBrokenTrajectory
 
 variable {D} {n : ℕ}

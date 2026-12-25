@@ -75,6 +75,47 @@ variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   {ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀} {y₀ : (D.B 0).stable} {s : Y}
   {v₀ : (D.B n).unstable} {p q : M}
 
+/-- **Near the broken chain, the exit of one box and the entrance into the next stay on one
+orbit.** Let the critical points of `f` be isolated, and let `P (0, s, v₀)` be the chain broken
+along the trajectory of a gluing tower, whose points on the levels `lv` record a broken trajectory
+`u₀` from `p` to `q` (`BoxChainData.IsGluingTower.IsBrokenChainRecord`). For each box `j < n`,
+every broken trajectory `u` from `p` to `q` near `u₀` has its point on the level of the entrance
+point of `P (0, s, v₀)` into box `j + 1` on the orbit of its point on the level of the exit point
+of `P (0, s, v₀)` from box `j`. -/
+theorem IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_succ_mem_orbit
+    (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
+    (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
+    (j : Fin n) :
+    ∀ᶠ u in 𝓝[(negGradientFlow g hf).brokenTrajectorySpace f lv p q]
+        D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p),
+      (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+          ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f ((P (0, s, v₀)).2.2 j.succ).1) ∈
+        (negGradientFlow g hf).orbit ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+          ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f ((P (0, s, v₀)).2.2 j.castSucc).2)) := by
+  have hτ := hb.followsFlow.entrance_succ j
+  have hoI : f ((P (0, s, v₀)).2.2 j.castSucc).2 ∈ Icc (f q) (f p) :=
+    ⟨hb.le_exit_castSucc j, (hb.exit_castSucc_mem_Ioo j).2.le.trans (hb.c_le j.castSucc)⟩
+  have heI : f ((P (0, s, v₀)).2.2 j.succ).1 ∈ Icc (f q) (f p) :=
+    ⟨hb.le_entrance j.succ, (hb.entrance_succ_mem_Ioo j).2.le.trans (hb.c_le j.castSucc)⟩
+  rcases lt_trichotomy (f ((P (0, s, v₀)).2.2 j.succ).1) (f ((P (0, s, v₀)).2.2 j.castSucc).2)
+    with hlt | heq | hgt
+  · rw [hτ] at hlt ⊢
+    exact IsGluingTower.eventually_brokenTrajectoryLevelPoint_flow_mem_orbit hb hisol
+      (Or.inr (Or.inl ⟨j, j.isLt, hb.exit_castSucc_mem_orbit j⟩)) hoI hlt
+  · rw [heq]
+    exact Eventually.of_forall fun _ ↦ Flow.mem_orbit_self _ _
+  · have ho : negGradientFlow g hf
+        (-({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).T ((j : ℕ) + 1))
+        ((P (0, s, v₀)).2.2 j.succ).1 = ((P (0, s, v₀)).2.2 j.castSucc).2 := by
+      rw [hτ, Flow.map_neg_apply_map]
+    have h := IsGluingTower.eventually_brokenTrajectoryLevelPoint_flow_mem_orbit hb hisol
+      (Or.inr (Or.inl ⟨j, j.isLt, hb.entrance_succ_mem_orbit j⟩)) heI (by rwa [ho])
+    rw [ho] at h
+    filter_upwards [h] with u hu
+    rw [← Flow.orbit_eq_iff] at hu
+    rw [hu]
+    exact Flow.mem_orbit_self _ _
+
 /-- **Near the broken chain, a chain along a broken trajectory continues through one more box.**
 Let the critical points of `f` be isolated, let `P (0, s, v₀)` be the chain broken along the
 trajectory of a gluing tower `ht` through `n + 1` boxes, whose points on the levels `lv` record a
