@@ -277,7 +277,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
     le_rfl
     (ht.r_zero ▸ ht.isBoxFlow (Nat.zero_le n)) hread hnd hSt hUn hfe.2.le hoq.1.le hc hy₀r he₀
     (hb.entrance_mem_stableSet 0) ((mem_closedBall_zero_iff.1 hv₁).trans (ht.r_le 0))
-    hP0 (hb.exit_mem_unstableSet 0) (lt_min ha hδ) hV
+    hP0 (hb.exit_mem_unstableSet 0) (D.ρ₀ 0) (D.T 0) (lt_min ha hδ) hV
   filter_upwards [ht.eventually_exists_read_mem_orbit_entrance_zero hb hisol hp he₀ hd hH₀ hS₀
       hS₀r hρ₀ hρ₀r hN' hN, hpiece,
     IsGluingTower.eventually_brokenTrajectoryTransitTime_entrance_exit_eq_top_iff hb hisol 0
@@ -285,6 +285,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
     IsGluingTower.eventually_brokenTrajectoryLevelPoint_fst_mem_orbit hb hisol hp]
     with u ⟨z, hzK, hzρ, hzN, hzo, hzS⟩ hpiece hiff hfst
   obtain ⟨b, y, hb0, hbδ, hbT, hyV, hyo, hb0S, hp'⟩ := hpiece z hzK hzρ hzN hzo (fun _ ↦ z.1) rfl
+  replace hp' := (D.boxPieces_updateBox_self _ _ _ _ _).subset hp'
   -- The chain with first point `x₀`, whose entrance disc of box `0` is the constant disc `z.1`.
   set x₀ := φ (-T 0) ((D.B 0).read z) with hx₀
   refine ⟨(x₀, fun _ ↦ b, fun _ ↦ ((D.B 0).read z, y)),
