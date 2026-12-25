@@ -181,10 +181,6 @@ private theorem exists_contMDiffOn_mpullback_eq_of_path [FiniteDimensional ℝ E
   obtain ⟨U₀, hU₀, hKU₀, hj₀U⟩ := hj₀.exists_contMDiffOn
   have h0r : (0 : StdSpace (Fin n)) ∈ closedBall 0 r := mem_closedBall_self hr.le
   have h0U₀ : (0 : StdSpace (Fin n)) ∈ U₀ := hKU₀ h0r
-  have hω₀ (v w : StdSpace (Fin n)) :
-      (stdForm (Fin n)).constSmooth.val 0 ![v, w] = stdForm (Fin n) v w :=
-    (SmoothBundleForm.eval₂_apply _ _ _ _).symm.trans
-      (SymplecticForm.constSmooth_apply (stdForm (Fin n)) 0 v w)
   -- `ψ` pushes `c 0` along `c`, and `F s = ψ s ∘ j₀`.
   obtain ⟨ψ, hψ, hψ0, -, -, -, hψc⟩ := ContMDiff.exists_contMDiff_diffeomorph_forall_apply_eq hc
   have hψj (s : ℝ) : MDifferentiableAt 𝓘(ℝ, StdSpace (Fin n)) I (fun z ↦ ψ s (j₀ z)) 0 :=
@@ -212,10 +208,12 @@ private theorem exists_contMDiffOn_mpullback_eq_of_path [FiniteDimensional ℝ E
   have hψ0' : (fun z ↦ ψ 0 (j₀ z)) = j₀ := funext fun z ↦ hψ0 _
   obtain ⟨P, hP, hP0, hP1, hPF⟩ := exists_contDiff_path_mpullback_eq hσ hdim hU₀ h0U₀ hF hAinj
     (fun v w ↦ by
-      rw [hψ0', hj₀.mpullback_eq (mem_ball_self hr)]; exact hω₀ v w)
+      rw [hψ0', hj₀.mpullback_eq (mem_ball_self hr)]
+      exact SymplecticForm.constSmooth_val_apply_pair _ 0 v w)
     (B := B) fun v w ↦ by
       refine (mpullback_apply_pair _ _ _ (B v) (B w)).trans ?_
-      rw [hAB, hAB, ← hω₀, ← hj₁.mpullback_eq (mem_ball_self hr), hψ1]
+      rw [hAB, hAB, ← SymplecticForm.constSmooth_val_apply_pair (stdForm (Fin n)) 0,
+        ← hj₁.mpullback_eq (mem_ball_self hr), hψ1]
       exact (mpullback_apply_pair _ _ _ _ _).symm
   -- The family `k t = ψ t ∘ j₀ ∘ P t`, smooth where `P t z` stays in `U₀`.
   have hPc : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, StdSpace (Fin n))) 𝓘(ℝ, StdSpace (Fin n)) ∞
@@ -238,7 +236,7 @@ private theorem exists_contMDiffOn_mpullback_eq_of_path [FiniteDimensional ℝ E
     rw [hcomp, mpullback_comp_at (P t).differentiableAt.mdifferentiableAt
       (by rw [map_zero]; exact hψj t), mpullback_apply_pair, mfderiv_eq_fderiv', (P t).fderiv,
       map_zero]
-    exact (hPF t m₀ m₁).trans (hω₀ _ _).symm
+    exact (hPF t m₀ m₁).trans (SymplecticForm.constSmooth_val_apply_pair _ _ _ _).symm
   · -- `d (k 1)_0 = d (ψ 1 ∘ j₀)_0 ∘ B = d (j₁)_0`.
     have hcomp : (fun z ↦ ψ ((1 : unitInterval) : ℝ) (j₀ (P ((1 : unitInterval) : ℝ) z))) =
         (fun z ↦ ψ 1 (j₀ z)) ∘ B := by

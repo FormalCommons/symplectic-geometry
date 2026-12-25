@@ -19,6 +19,7 @@ import TauCeti.Geometry.Manifold.DifferentialForm.LocalPrimitive.Basic
 import TauCeti.Topology.MetricSpace.SeparatedBalls
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
+import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
@@ -403,7 +404,7 @@ theorem SymplecticForm.isLiouvilleVectorField_constSmooth_of_fderiv (σ : Symple
   have h (y : V) (u : Fin 2 → V) : W y u = σ (u 0) (u 1) := by
     have hu : u = ![u 0, u 1] := (FinVec.etaExpand_eq u).symm
     rw [hu]
-    exact (SmoothBundleForm.eval₂_apply _ _ _ _).symm.trans (σ.constSmooth_apply y (u 0) (u 1))
+    exact σ.constSmooth_val_apply_pair y (u 0) (u 1)
   have hc : W = fun _ ↦ W x := funext fun y ↦ by ext u; rw [h, h]
   rw [hc]
   simp only [fderiv_fun_const, zero_apply, h]
