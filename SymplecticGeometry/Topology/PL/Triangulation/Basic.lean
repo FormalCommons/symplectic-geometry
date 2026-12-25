@@ -464,8 +464,8 @@ theorem IsPLMap.symm {s : OrderedTriangulation M} {t : OrderedTriangulation N} {
   obtain ⟨G, hG, hGf⟩ := hf.exists_isPLOn_leftInverse f.injective
   have hrange : (range fun x => ((t.e.symm (f x)).val : t.ι → ℝ)) =
       range fun z : Realization t.K => (z.val : t.ι → ℝ) := by
-    rw [← (t.e.trans f.symm).surjective.range_comp]
-    exact congrArg range (funext fun z => by simp)
+    rw [← space_coordComplex, ← t.range_coord, ← f.surjective.range_comp t.coord]
+    exact congrArg range (funext fun x => (t.coord_apply (f x)).symm)
   refine ⟨G, hrange ▸ hG, fun z => ?_⟩
   have hz : (z.val : t.ι → ℝ) = (t.e.symm (f (f.symm (t.e z)))).val := by simp
   rw [hz, hGf]
