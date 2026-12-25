@@ -10,36 +10,49 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import TauCeti.Analysis.Calculus.DifferentialForm.Poincare
 public import TauCeti.Analysis.PDE.SeibergWitten.RadialGauge
 import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
-import TauCeti.Analysis.Calculus.DifferentialForm.Gradient
 
 /-!
-# Global primitives that vanish on a compact set
+# Primitives of closed forms on star-convex sets
 
-Let `s` be an open subset of a finite-dimensional real normed space `E`, star-convex about `x₀`,
-and `K ⊆ s` a compact set, star-convex about the same point. A closed form `ω` of positive degree
-on `s` that vanishes on `K` has a primitive near `K` that is defined and smooth on all of `E` and
-vanishes on `K` (`StarConvex.exists_contDiff_eqOn_zero_eventually_extDeriv_eq`).
+This file draws consequences from Tau Ceti's Poincaré lemma on star-convex sets, which is stated
+through the Poincaré homotopy operator `TauCeti.poincareHomotopy x₀`: in degree one it names a
+primitive of a closed one-form; in every positive degree it gives primitives that vanish on a
+compact set; and it bounds the order of vanishing of the homotopy operator at its centre.
 
-The primitive agrees near `K` with Tau Ceti's Poincaré homotopy operator
-`TauCeti.poincareHomotopy x₀ ω`, of which it is a smooth extension to `E`, given by Tau Ceti's
+## Closed one-forms
+
+Let `s` be an open subset of a real normed space `E`, star-convex about `x₀`, and `w` a closed
+`C¹` one-form on `s` with values in a complete normed space `F`. The homotopy operator turns `w`
+into a zero-form, which is a function `θ x = poincareHomotopy x₀ w x ![]`. Its derivative at each
+point of `s` is `w`, read as a continuous linear map
+(`StarConvex.hasFDerivAt_poincareHomotopy_apply`), by Tau Ceti's
+`StarConvex.extDeriv_poincareHomotopy` and Mathlib's `extDeriv_constOfIsEmpty`; the argument is that
+of Tau Ceti's `StarConvex.exists_contDiffOn_forall_hasFDerivAt_of_extDeriv_eq_zero_of_subset`,
+where the function stays inside an existential. When `w` is `C^r`, with `1 ≤ r`, the function `θ`
+is `C^(r+1)` on `s` (`StarConvex.contDiffOn_poincareHomotopy_apply`), as in Tau Ceti's
+`StarConvex.exists_contDiffOn_forall_hasFDerivAt_of_extDeriv_eq_zero`, so that closed one-forms on
+`s` are exact (`StarConvex.exists_contDiffOn_forall_fderiv_apply_eq_of_extDeriv_eq_zero`).
+
+For a real one-form `b`, the function `θ` is Tau Ceti's radial phase
+`TauCeti.SeibergWitten.radialPhase x₀ b`, so the radial phase of a closed form is a primitive of
+it (`StarConvex.hasFDerivAt_radialPhase`); and it is `C^r` in a parameter when `b` is
+(`Convex.contDiffOn_uncurry_radialPhase`, from Tau Ceti's
+`Convex.contDiffOn_uncurry_poincareHomotopy`). None of these results needs finite dimension.
+
+## Primitives that vanish on a compact set
+
+Let now `E` be finite-dimensional, and `K ⊆ s` a compact set, star-convex about the same point
+`x₀`. A closed form `ω` of positive degree on `s` that vanishes on `K` has a primitive near `K`
+that is defined and smooth on all of `E` and vanishes on `K`
+(`StarConvex.exists_contDiff_eqOn_zero_eventually_extDeriv_eq`).
+
+The primitive agrees near `K` with the homotopy operator `TauCeti.poincareHomotopy x₀ ω`, of
+which it is a smooth extension to `E`, given by Tau Ceti's
 `ContDiffOn.exists_contDiff_eventuallyEq_on_isCompact`. The homotopy operator vanishes on `K`
 because every segment from `x₀` to a point of `K` lies in `K`, where `ω` vanishes, and the
 extension vanishes wherever the homotopy operator does.
 
-In degree one, a closed `C^r` one-form `w` on `s`, with `1 ≤ r`, is the differential of a
-function `θ` that is `C^(r+1)` on `s`: `fderiv ℝ θ x (v 0) = w x v`
-(`StarConvex.exists_contDiffOn_forall_fderiv_apply_eq_of_extDeriv_eq_zero`). This is Tau Ceti's
-`StarConvex.exists_contDiffOn_forall_hasFDerivAt_of_extDeriv_eq_zero`, stated there for covector
-fields `E → E →L[ℝ] F`, carried to one-forms along `ContinuousAlternatingMap.ofSubsingletonLIE`.
-It needs no finite dimension.
-
-For a real one-form `b` the primitive has a name: Tau Ceti's radial phase
-`TauCeti.SeibergWitten.radialPhase x₀ b`, the Poincaré homotopy operator of `b` read as a
-function. Its derivative at each point of `s` is `b` when `b` is `C¹` and closed on `s`
-(`StarConvex.hasFDerivAt_radialPhase`, from Tau Ceti's
-`TauCeti.SeibergWitten.sub_ofSubsingleton_fderiv_radialPhase`), and it is `C^r` in a parameter
-when `b` is (`Convex.contDiffOn_uncurry_radialPhase`, from Tau Ceti's
-`Convex.contDiffOn_uncurry_poincareHomotopy`).
+## Order of vanishing at the centre
 
 At its centre, the homotopy operator gains one order of vanishing: if `ω = O(‖x - x₀‖ ^ k)`
 near `x₀`, then `poincareHomotopy x₀ ω = O(‖x - x₀‖ ^ (k + 1))` (`TauCeti.isBigO_poincareHomotopy`),
@@ -128,23 +141,65 @@ namespace StarConvex
 
 omit [FiniteDimensional ℝ E] in
 /-- **The radial primitive of a closed one-form.** Let `s` be open and star-convex about `x₀`,
-and `b` a real `C¹` one-form on `s` that is closed on `s`. Then Tau Ceti's radial phase
+and `w` an `F`-valued `C¹` one-form on `s` that is closed on `s`. Then the zero-form
+`TauCeti.poincareHomotopy x₀ w`, read as the function `θ x = poincareHomotopy x₀ w x ![]`, that is
+`θ x = ∫₀¹ w (x₀ + r (x - x₀)) (x - x₀) dr`, is a primitive of `w` on `s`: at each `x ∈ s` its
+derivative is `w x`, read as a continuous linear map. -/
+theorem hasFDerivAt_poincareHomotopy_apply {x₀ x : E} {s : Set E} (hs : StarConvex ℝ x₀ s)
+    (hso : IsOpen s) {w : E → E [⋀^Fin 1]→L[ℝ] F} (hw : ContDiffOn ℝ 1 w s)
+    (hdw : ∀ y ∈ s, extDeriv w y = 0) (hx : x ∈ s) :
+    HasFDerivAt (fun y ↦ TauCeti.poincareHomotopy x₀ w y ![])
+      ((ContinuousAlternatingMap.ofSubsingleton ℝ E F (0 : Fin 1)).symm (w x)) x := by
+  set θ : E → F := fun y ↦ TauCeti.poincareHomotopy x₀ w y ![]
+  have hθ : ContDiffOn ℝ 1 θ s :=
+    (ContinuousAlternatingMap.apply ℝ E F ![]).contDiff.comp_contDiffOn
+      (hs.contDiffOn_poincareHomotopy hso hw)
+  -- A zero-form is the constant alternating map with its value at the empty family.
+  have hK : TauCeti.poincareHomotopy x₀ w =
+      fun y ↦ ContinuousAlternatingMap.constOfIsEmpty ℝ E (Fin 0) (θ y) := by
+    funext y
+    ext v
+    simp [θ, Subsingleton.elim v ![]]
+  have h := hs.extDeriv_poincareHomotopy hso hw hdw hx
+  rw [hK, extDeriv_constOfIsEmpty] at h
+  rw [← h, Equiv.symm_apply_apply]
+  exact ((hθ.differentiableOn one_ne_zero x hx).differentiableAt (hso.mem_nhds hx)).hasFDerivAt
+
+omit [FiniteDimensional ℝ E] in
+/-- **The radial phase of a closed one-form is a primitive.** Let `s` be open and star-convex
+about `x₀`, and `b` a real `C¹` one-form on `s` that is closed on `s`. Then Tau Ceti's radial phase
 `TauCeti.SeibergWitten.radialPhase x₀ b`, `x ↦ ∫₀¹ b (x₀ + r (x - x₀)) (x - x₀) dr`, is a
 primitive of `b` on `s`: at each `x ∈ s` its derivative is `b x`, read as a continuous linear
-map. -/
+map. This is the real case of `StarConvex.hasFDerivAt_poincareHomotopy_apply`. -/
 theorem hasFDerivAt_radialPhase {x₀ x : E} {s : Set E} (hs : StarConvex ℝ x₀ s) (hso : IsOpen s)
     {b : E → E [⋀^Fin 1]→L[ℝ] ℝ} (hb : ContDiffOn ℝ 1 b s) (hdb : ∀ y ∈ s, extDeriv b y = 0)
     (hx : x ∈ s) :
     HasFDerivAt (TauCeti.SeibergWitten.radialPhase x₀ b)
       ((ContinuousAlternatingMap.ofSubsingleton ℝ E ℝ (0 : Fin 1)).symm (b x)) x := by
-  have hd : DifferentiableAt ℝ (TauCeti.SeibergWitten.radialPhase x₀ b) x :=
-    ((TauCeti.SeibergWitten.contDiffOn_radialPhase hs hso hb).differentiableOn one_ne_zero x
-      hx).differentiableAt (hso.mem_nhds hx)
-  have h := TauCeti.SeibergWitten.sub_ofSubsingleton_fderiv_radialPhase hs hso hb hx
-  rw [TauCeti.poincareHomotopy_congr (ω₂ := 0) fun y hy ↦ hdb y (hs.segment_subset hx hy),
-    TauCeti.poincareHomotopy_zero, Pi.zero_apply, sub_eq_zero] at h
-  rw [h, Equiv.symm_apply_apply]
-  exact hd.hasFDerivAt
+  have h : TauCeti.SeibergWitten.radialPhase x₀ b =
+      fun y ↦ TauCeti.poincareHomotopy x₀ b y ![] :=
+    funext fun y ↦ by simp [TauCeti.SeibergWitten.poincareHomotopy_eq_constOfIsEmpty_radialPhase]
+  rw [h]
+  exact hs.hasFDerivAt_poincareHomotopy_apply hso hb hdb hx
+
+omit [FiniteDimensional ℝ E] in
+/-- **The radial primitive of a closed one-form is one degree smoother than the form.** Let `s`
+be open and star-convex about `x₀`, and `w` an `F`-valued `C^r` one-form on `s`, with `1 ≤ r`,
+that is closed on `s`. Then the function `θ x = TauCeti.poincareHomotopy x₀ w x ![]` is `C^(r+1)`
+on `s`. -/
+theorem contDiffOn_poincareHomotopy_apply {x₀ : E} {s : Set E} (hs : StarConvex ℝ x₀ s)
+    (hso : IsOpen s) {r : ℕ∞} (hr : 1 ≤ r) {w : E → E [⋀^Fin 1]→L[ℝ] F}
+    (hw : ContDiffOn ℝ r w s) (hdw : ∀ x ∈ s, extDeriv w x = 0) :
+    ContDiffOn ℝ (r + 1) (fun y ↦ TauCeti.poincareHomotopy x₀ w y ![]) s := by
+  have hθ := fun (x : E) (hx : x ∈ s) ↦ hs.hasFDerivAt_poincareHomotopy_apply hso
+    (hw.of_le (by exact_mod_cast hr)) hdw hx
+  -- The derivative of the primitive is `w`, read linearly, which is `C^r`.
+  refine (contDiffOn_succ_iff_fderiv_of_isOpen hso).2
+    ⟨fun x hx ↦ (hθ x hx).differentiableAt.differentiableWithinAt, by simp, ?_⟩
+  refine ((ContinuousAlternatingMap.ofSubsingletonLIE (0 : Fin 1)).symm.contDiff.comp_contDiffOn
+    hw).congr fun x hx ↦ ?_
+  rw [(hθ x hx).fderiv, Function.comp_apply,
+    ContinuousAlternatingMap.ofSubsingletonLIE_symm_apply]
 
 omit [FiniteDimensional ℝ E] in
 /-- **Closed one-forms on star-convex sets are exact.** Let `s` be open and star-convex about
@@ -156,14 +211,11 @@ theorem exists_contDiffOn_forall_fderiv_apply_eq_of_extDeriv_eq_zero {x₀ : E} 
     (hdw : ∀ x ∈ s, extDeriv w x = 0) :
     ∃ θ : E → F, ContDiffOn ℝ (r + 1) θ s ∧ ∀ x ∈ s, ∀ v : Fin 1 → E,
       fderiv ℝ θ x (v 0) = w x v := by
-  set e := ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := E) (F := F) (0 : Fin 1)
-  have hew : (fun y ↦ e (e.symm (w y))) = w := funext fun y ↦ e.apply_symm_apply _
-  obtain ⟨θ, hθ, hθw⟩ := hs.exists_contDiffOn_forall_hasFDerivAt_of_extDeriv_eq_zero hso hr
-    (e.symm.contDiff.comp_contDiffOn hw) (hew ▸ hdw)
-  refine ⟨θ, hθ, fun x hx v ↦ ?_⟩
-  rw [(hθw x hx).fderiv, ← congrFun hew x]
-  simp only [e, Function.comp_apply, ContinuousAlternatingMap.ofSubsingletonLIE_apply,
-    ContinuousAlternatingMap.ofSubsingleton_apply_apply]
+  refine ⟨fun y ↦ TauCeti.poincareHomotopy x₀ w y ![],
+    hs.contDiffOn_poincareHomotopy_apply hso hr hw hdw, fun x hx v ↦ ?_⟩
+  rw [(hs.hasFDerivAt_poincareHomotopy_apply hso (hw.of_le (by exact_mod_cast hr)) hdw hx).fderiv,
+    ContinuousAlternatingMap.ofSubsingleton_symm_apply_apply]
+  exact congrArg (w x) (funext fun i ↦ by rw [Subsingleton.elim i 0])
 
 /-- Let `s` be open and star-convex about `x₀`, and `K ⊆ s` compact and star-convex about `x₀`.
 A `C^r` form `ω` of degree `n + 1` on `s`, with `1 ≤ r`, that is closed on `s` and vanishes on
