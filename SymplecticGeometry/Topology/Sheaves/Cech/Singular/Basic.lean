@@ -76,8 +76,8 @@ the complexes `TauCeti.LocalCoefficientSystem.restrictCochainComplex`.
   degree `q`, and lets results on alternating coface map complexes, such as Tau Ceti's
   `CategoryTheory.CosimplicialObject.Augmented.ExtraCodegeneracy.homotopyEquiv`, apply to a row. Its
   components keep the factor at each tuple (`cechSingularBicomplexRowIso_hom_f_pi_π_f`,
-  `cechSingularBicomplexRowIso_inv_f_cechSingularBicomplexπ_f`, which are simp lemmas, with their
-  `_assoc` and `_apply` forms). Elements of the terms of the cosimplicial module are compared
+  `cechSingularBicomplexRowIso_inv_f_cechSingularBicomplexπ_f`, with their `_assoc` and `_apply`
+  forms; the first is a simp lemma). Elements of the terms of the cosimplicial module are compared
   through their factors by `cechSingularCosimplicial_obj_X_ext`, and `cechSingularCosimplicialXLift`
   builds maps from a module into such a term out of their components.
 * `TauCeti.LocalCoefficientSystem.cechSingularTotal L U`: its total complex, with the sign
@@ -524,11 +524,16 @@ lemma cechSingularBicomplexRowIso_hom_f_pi_π_f_apply (q p : ℕ) (a : Fin (p + 
 /-- The inverse of the component of `cechSingularBicomplexRowIso` in Čech degree `p` keeps the
 factor at each tuple `a`: followed by `(cechSingularBicomplexπ L U p a).f q`, it is the
 projection of the product to the factor at `a`. -/
+-- Not `@[simp]`: after this rewrite, the composites around the right side keep the folded
+-- objects of the left side, which agree with those of the right side only after unfolding, so
+-- `Category.comp_id`, `Category.id_comp` and the `cancelIso` simproc no longer match. `simp`
+-- would then fail on `x ≫ 𝟙 _ = x` and on `𝟙 _ ≫ x = x`, for the left side `x`, which it proves
+-- while this lemma is untagged. The tag does not help with the statement in the type of the left
+-- side, or with that statement followed by a morphism: with it, `simp` stops there at `b = b`.
 -- Stated in the type of the right side, which is that of the left side only up to unfolding
--- `cechSingularBicomplex`, so that `simp` closes the goal it leaves after rewriting with it. The
--- objects of the composite are pinned to those of the left side, so that the `_assoc` form is
--- unchanged.
-@[reassoc (attr := simp)]
+-- `cechSingularBicomplex`, so that `simp only` with this lemma proves its statement. The objects
+-- of the composite are pinned to those of the left side, so that the `_assoc` form is unchanged.
+@[reassoc]
 lemma cechSingularBicomplexRowIso_inv_f_cechSingularBicomplexπ_f (q p : ℕ)
     (a : Fin (p + 1) → ι) :
     Eq (α := (∏ᶜ fun a : Fin (p + 1) → ι ↦
