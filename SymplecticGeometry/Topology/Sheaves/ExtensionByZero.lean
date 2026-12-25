@@ -133,9 +133,15 @@ theorem isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app {V W : Opens X
     (inferInstanceAs (IsIso ((restrictAlongInclusion h).map (W.sheafRestrict.map _))))
 
 /-- The restriction to an open subset `U` of the counit `j_! j^* F → F` of extension by zero along
-`U` is an isomorphism. -/
-instance isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app_self (U : Opens X)
-    (F : X.Sheaf D) : IsIso (U.sheafRestrict.map ((U.extendByZeroAdjunction D).counit.app F)) :=
+`U` is an isomorphism.
+
+The space is written `TopCat.of Y` so that instance search finds this for any space: `TopCat.of Y`
+unifies with every `X : TopCat`, while a statement for `X : TopCat` is keyed on the carrier of `X`
+as a projection, which instance search reduces away for a space written `TopCat.of Z`. -/
+instance isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app_self {Y : Type u}
+    [TopologicalSpace Y] [HasSheafify (Opens.grothendieckTopology (TopCat.of Y)) D]
+    (U : Opens (TopCat.of Y)) (F : (TopCat.of Y).Sheaf D) :
+    IsIso (U.sheafRestrict.map ((U.extendByZeroAdjunction D).counit.app F)) :=
   isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app le_rfl F
 
 /-- For open subsets `V ≤ W`, the counit `j_! j^* F → F` of extension by zero along `W` is an
@@ -283,12 +289,18 @@ theorem isIso_extendByZeroAdjunction_counit_app {FC : C → C → Type*} {CC : C
 limits and filtered colimits and reflects isomorphisms, the counit `j_! j^* F → F` of the
 adjunction between extension by zero and restriction along the inclusion `j` of an open subset
 `U` is a monomorphism: it is an isomorphism on the stalks at the points of `U`, and the stalks of
-`j_! j^* F` vanish at the other points. -/
+`j_! j^* F` vanish at the other points.
+
+The space is written `TopCat.of Y`, as in
+`isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app_self`, so that instance search finds
+this for any space, whether written `TopCat.of Z` or not. -/
 instance mono_extendByZeroAdjunction_counit_app {FC : C → C → Type*} {CC : C → Type v}
     [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)] [ConcreteCategory.{v} C FC] [HasLimits C]
     [PreservesLimits (CategoryTheory.forget C)]
     [PreservesFilteredColimits (CategoryTheory.forget C)]
-    [(CategoryTheory.forget C).ReflectsIsomorphisms] (F : X.Sheaf C) :
+    [(CategoryTheory.forget C).ReflectsIsomorphisms] {Y : Type v} [TopologicalSpace Y]
+    [HasSheafify (Opens.grothendieckTopology (TopCat.of Y)) C] (U : Opens (TopCat.of Y))
+    (F : (TopCat.of Y).Sheaf C) :
     Mono ((U.extendByZeroAdjunction C).counit.app F) := by
   refine (TopCat.Presheaf.mono_iff_stalk_mono _).2 fun x ↦ ?_
   by_cases hx : x ∈ U
