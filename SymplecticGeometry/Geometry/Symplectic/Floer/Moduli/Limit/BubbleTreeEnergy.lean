@@ -83,6 +83,10 @@ In the namespace `TauCeti.SmoothTwoForm`:
   `IsNeckRootProperty` for such data and a mass gap below that threshold, for the roots that are
   `IsConvergentRoot c₀`: eventually positive converging scales and centres tending to `c₀`; the
   previous theorem is proved from it.
+* `IsNondegenerate.exists_pos_forall_isSmallNeck_parametric`: for such data, a mass gap `η` and
+  a threshold `δ`, with `η` below both `δ` and the threshold of the previous theorem, the bounds of
+  `IsSmallNeck` with threshold `δ` at each bubbling point of a level whose root is an
+  `IsConvergentRoot` for `c₀`.
 
 ## Proof
 
@@ -872,6 +876,48 @@ theorem IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric
   exact hneckF (Ω := fun _ ↦ Ω) hc (hκ.eventually self_mem_nhdsWithin) le_rfl hpC
     (.of_forall fun _ ↦ hΩ) (.of_forall fun _ ↦ hΩD) hu hfl (hsn.outer hc) hAΩ
     (hsn.annulus hc hmη) (hsn.inner hc)
+
+/-- **The neck bounds at the bubbling points of a level, for solutions for data at parameters in a
+compact window.** With the Floer data of
+`IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric`, there is `δ₀ > 0`, depending
+only on the data, with the following property. Let `uₙ` be maps that, for all large `n`, are `C³`
+on an open set `Ω ⊆ D` and solve the Floer equation there for the data at parameters `pₙ → p₀`,
+eventually in `C`, with energy densities eventually integrable on `Ω`, and let `c₀ ∈ Ω` and
+`η < δ₀` and `η < δ`. Then every level `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` whose root is an
+`IsConvergentRoot` for `c₀` has, at each of its bubbling points `z ∈ Z`, the bounds of
+`IsSmallNeck` with threshold `δ`.
+
+The bounds come from `IsBubbleRootProperty.isSmallNeck`, for the `IsNeckRootProperty` of
+`IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric`; the energy densities are
+integrable on the balls about the composed centres of the child levels since these balls
+eventually lie in `Ω`
+(`IsBubbleLevel.eventually_integrableOn_floerEnergyDensity_ball_of_isConvergentRoot`). -/
+theorem IsNondegenerate.exists_pos_forall_isSmallNeck_parametric
+    (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
+    (he_inj : Function.Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)}
+    (hC : IsCompact C) (hD : IsCompact D) {c B : ℝ}
+    (hF : hω.IsUniformFloerData e J Ks Kt W C D c B) :
+    ∃ δ₀ > 0, ∀ ⦃J₀ : SmoothAlmostComplexStructure I M⦄ ⦃p : ℕ → P⦄ ⦃p₀ : P⦄
+      ⦃u : ℕ → ℝ × ℝ → M⦄ ⦃Ω : Set (ℝ × ℝ)⦄ ⦃η δ : ℝ⦄ ⦃c₀ : ℝ × ℝ⦄, η < δ₀ → η < δ →
+      Tendsto p atTop (𝓝 p₀) → (∀ᶠ n in atTop, p n ∈ C) → IsOpen Ω → Ω ⊆ D → c₀ ∈ Ω →
+      (∀ᶠ n in atTop, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3 (u n) Ω) →
+      (∀ᶠ n in atTop, ∀ y ∈ Ω, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+        (J (p n) y (u n y)) (ω.perturbedMFDeriv (Ks (p n)) (Kt (p n)) (u n) y).toLinearMap) →
+      (∀ᶠ n in atTop, IntegrableOn (ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n)) Ω) →
+      ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
+        ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
+        IsBubbleLevel ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u s ε w₀ ε' s' Z v q m' a →
+        IsConvergentRoot c₀ s ε w₀ → ∀ z ∈ Z,
+        IsSmallNeck ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η δ u s ε ε' s' v m' z := by
+  obtain ⟨δ₀, hδ₀, hP⟩ := hω.exists_pos_forall_isNeckRootProperty_parametric he he_inj hC hD hF
+  refine ⟨δ₀, hδ₀, fun J₀ p p₀ u Ω η δ c₀ hη₀ hη hp hpC hΩ hΩD hc₀ hu hfl hint
+    s ε w₀ ε' s' Z v q m' a hl hr z hz ↦ ?_⟩
+  have hJt : ∀ᶠ n in atTop, ∀ y ∈ Ω, ∀ x, (hω.symplecticFormAt x).Tames (J (p n) y x) :=
+    hpC.mono fun n hn y hy x ↦ hF.tames _ hn y (hΩD hy) x
+  exact (hP (J₀ := J₀) hη₀ hp hpC hΩ hΩD hc₀ hu hfl hint).isSmallNeck hη
+    (fun _ _ _ _ _ _ _ _ _ _ hc hPc ↦ .of_forall
+      (hc.eventually_integrableOn_floerEnergyDensity_ball_of_isConvergentRoot hω (hΩ.mem_nhds hc₀)
+        hJt hfl hint hPc)) hl hr hz
 
 /-- **No energy is lost on the necks of a bubble tree of solutions for data at parameters in a
 compact window.** Let the Floer data `J_p`, `K_{s,p}`, `K_{t,p}` be uniformly tame over a window

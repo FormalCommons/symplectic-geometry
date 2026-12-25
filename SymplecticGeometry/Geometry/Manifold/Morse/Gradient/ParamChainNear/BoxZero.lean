@@ -7,11 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainAlong
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBase
-import SymplecticGeometry.Dynamics.Flow.SuperlevelExit
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Level
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Entrance
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Piece
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
 
 /-!
 # The gluing through several boxes: the chain through box `0` near the broken chain
@@ -108,39 +105,6 @@ theorem IsGluingTower.eventually_brokenTrajectoryLevelPoint_fst_mem_orbit
             ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f (P (0, s, v₀)).1) ∈
           (negGradientFlow g hf).orbit ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
             ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f ((P (0, s, v₀)).2.2 0).1)) := by
-  set φ := negGradientFlow g hf
-  -- The flow moves every point of the orbit of `(D.B 0).read (y₀, 0)`, which runs from `p` to
-  -- `D.c 1`.
-  have hanti : ∀ z ∈ φ.orbit ((D.B 0).read (y₀, 0)), StrictAnti fun t ↦ f (φ t z) := by
-    intro z hz
-    obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1 hz
-    exact strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hp
-      (Flow.isInvariant_unstableSet_inter_stableSet φ _ _ t
-        ⟨hb.p_eq_or.resolve_left hp, hb.read_mem_stableSet⟩)
-  -- For two points `z₁` and `φ τ z₁` of that orbit, the transit time of `u₀` between their levels
-  -- is finite, hence so is that of `u`, and the points of `u` on these levels lie on one orbit.
-  have key : ∀ z₁ ∈ φ.orbit ((D.B 0).read (y₀, 0)), ∀ τ : ℝ, f z₁ ∈ Icc (f q) (f p) →
-      f (φ τ z₁) < f z₁ →
-      ∀ᶠ u in 𝓝[φ.brokenTrajectorySpace f lv p q]
-          D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p),
-        φ.brokenTrajectoryLevelPoint f p q ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u
-            (f (φ τ z₁)) ∈
-          φ.orbit (φ.brokenTrajectoryLevelPoint f p q ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u
-            (f z₁)) := by
-    intro z₁ hz₁ τ hI hlt
-    have hval : φ.brokenTrajectoryTransitTime f p q ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv)
-        (D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p)) (f z₁) (f (φ τ z₁)) =
-        ENNReal.ofReal τ := by
-      rw [Flow.brokenTrajectoryTransitTime_def,
-        IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq hb (Or.inl hz₁) hI]
-      exact Flow.exitTime_preimage_Ici_apply_flow (hanti z₁ hz₁) τ
-    have hcont := continuousOn_brokenTrajectoryTransitTime_negGradientFlow g hf hisol hb.dense hI
-      hlt _ hb.mem_brokenTrajectorySpace
-    rw [ContinuousWithinAt, hval] at hcont
-    filter_upwards [hcont.eventually_ne ENNReal.ofReal_ne_top, self_mem_nhdsWithin] with u hT hu
-    rw [brokenTrajectoryLevelPoint_negGradientFlow_eq_flow_transitTime g hf hb.dense hu hI hlt.le
-      hT]
-    exact (Flow.mem_orbit_iff _).2 ⟨_, rfl⟩
   by_cases hI : f (P (0, s, v₀)).1 ∈ Icc (f q) (f p)
   swap
   · exact Eventually.of_forall fun _ h ↦ absurd h hI
@@ -148,16 +112,19 @@ theorem IsGluingTower.eventually_brokenTrajectoryLevelPoint_fst_mem_orbit
   have hfeI : f ((P (0, s, v₀)).2.2 0).1 ∈ Icc (f q) (f p) :=
     ⟨hb.le_entrance 0, (hb.entrance_zero_mem_Ioo hp).2.le⟩
   rcases lt_trichotomy (f ((P (0, s, v₀)).2.2 0).1) (f (P (0, s, v₀)).1) with hlt | heq | hgt
-  · filter_upwards [key _ hb.fst_mem_orbit _ hI (by rwa [← hτ])] with u hu _
+  · filter_upwards [IsGluingTower.eventually_brokenTrajectoryLevelPoint_flow_mem_orbit hb hisol
+      (Or.inl hb.fst_mem_orbit) hI (by rwa [← hτ])] with u hu _
     rw [← hτ, ← Flow.orbit_eq_iff] at hu
     rw [hu]
     exact Flow.mem_orbit_self _ _
   · rw [heq]
     exact Eventually.of_forall fun _ _ ↦ Flow.mem_orbit_self _ _
-  · have hx₁ : φ (-({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).T 0)
+  · have hx₁ : negGradientFlow g hf
+        (-({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).T 0)
         ((P (0, s, v₀)).2.2 0).1 = (P (0, s, v₀)).1 := by
       rw [hτ, Flow.map_neg_apply_map]
-    filter_upwards [key _ hb.entrance_zero_mem_orbit _ hfeI (by rwa [hx₁])] with u hu _
+    filter_upwards [IsGluingTower.eventually_brokenTrajectoryLevelPoint_flow_mem_orbit hb hisol
+      (Or.inl hb.entrance_zero_mem_orbit) hfeI (by rwa [hx₁])] with u hu _
     rwa [hx₁] at hu
 
 /-- **Near the broken chain, an entrance point into box `0` on the slice of the tower.** Let the
@@ -297,6 +264,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
   have hc : f (D.c 1) ∈ Ioo (f ((P (0, s, v₀)).2.2 0).2) (f ((P (0, s, v₀)).2.2 0).1) :=
     ⟨hoq.2, hfe.1⟩
   obtain ⟨N', hN', hpiece⟩ := ht.exists_nhds_eventually_exists_mem_boxPieces hb hisol hΦ 0 hr
+    le_rfl
     (ht.r_zero ▸ ht.isBoxFlow (Nat.zero_le n)) hread hnd hSt hUn hfe.2.le hoq.1 hc hy₀r he₀
     (hb.entrance_mem_stableSet 0) ((mem_closedBall_zero_iff.1 hv₁).trans (ht.r_le 0))
     (congrArg Prod.snd hP0) (hb.exit_mem_unstableSet 0) (lt_min ha hδ) hV
