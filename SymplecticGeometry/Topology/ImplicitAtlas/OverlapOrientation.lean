@@ -10,6 +10,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.SliceEquivariant
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Restrict.Basic
 public import SymplecticGeometry.Algebra.Group.Pi.Finset
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Quotient
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 import TauCeti.CategoryTheory.ConcreteCategory.Basic
 
 /-!
@@ -708,12 +709,9 @@ theorem stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientation
     (e2 ▸ 𝒜.ofHom_regZeroSetSliceFootprint_apply_mem h hz) _)
   rw [key]
   -- the two identifications of stalks at the equal points `ψ (j z')` and `p z'` cancel
-  have hc : ∀ {M N : ModuleCat.{w} k} (e : M = N) (e' : N = M) (x : M),
-      eqToHom e' (eqToHom e x) = x := by
-    intro M N e e' x
-    subst e
-    rfl
-  exact (hc _ _ _).symm
+  exact ((ConcreteCategory.comp_apply _ _ _).symm.trans
+    ((ConcreteCategory.congr_hom (eqToHom_trans _ _) _).trans
+      ((ConcreteCategory.congr_hom (eqToHom_refl _ _) _).trans (ConcreteCategory.id_apply _)))).symm
 
 /-! ### The comparison on an open of `X` inside `V_I ∩ V_J`
 
@@ -971,17 +969,6 @@ theorem stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientation
       (eqToHom (𝒜.functor_obj_map_obj_footprintInter hUJ D)).op) _
       (𝒜.ofHom_regZeroSetSliceFootprint_apply_mem h hz₀),
     ← EquivariantStructure.coe_invariantPushforwardObjEquiv_map_apply]
-  -- the eqToHom's below are identities of section objects that agree only after unfolding
-  have hmap : ∀ {Y : TopCat.{w}} {F G : Y.Sheaf (ModuleCat.{w} k)} (_ : F = G)
-      {V W : (Opens Y)ᵒᵖ} (g : V ⟶ W) (a : F.obj.obj V) (b : G.obj.obj V), HEq a b →
-      HEq (F.obj.map g a) (G.obj.map g b) := by
-    intro Y F G e V W g a b hab
-    subst e
-    rw [eq_of_heq hab]
-  have hs : ∀ {Y : TopCat.{w}} {F G : Y.Sheaf (ModuleCat.{w} k)} (e : F = G) (V : (Opens Y)ᵒᵖ)
-      (x : F.obj.obj V), HEq ((eqToHom e).hom.app V x) x := fun e V x ↦ by
-    rw [Sheaf.eqToHom_hom_app]
-    exact TauCeti.eqToHom_apply_heq _ _
   convert key using 5
   · rw [chartOrientationSheafRestrictIso_hom_hom_app]
     simp only [ConcreteCategory.comp_apply, Sheaf.eqToHom_hom_app, eqToHom_map,
@@ -989,24 +976,24 @@ theorem stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientation
     congr 1
     apply eq_of_heq
     repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-    refine hmap (𝒜.chartOrientationSheaf_def k J) _ _ _ ?_
+    refine Functor.map_apply_heq_of_eq (congrArg (·.obj) (𝒜.chartOrientationSheaf_def k J)) _ ?_
     repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
     refine HEq.symm ?_
     repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-    refine (hs _ _ _).trans ?_
+    refine (Sheaf.eqToHom_hom_app_apply_heq _ _ _).trans ?_
     exact heq_of_eq (ConcreteCategory.id_apply _)
   · simp only [ConcreteCategory.comp_apply, eqToHom_map]
     apply eq_of_heq
     refine HEq.symm ?_
     repeat first
       | refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-      | refine (hs _ _ _).trans ?_
-    refine hmap (𝒜.chartOrientationSheaf_def k I) _ _ _ ?_
+      | refine (Sheaf.eqToHom_hom_app_apply_heq _ _ _).trans ?_
+    refine Functor.map_apply_heq_of_eq (congrArg (·.obj) (𝒜.chartOrientationSheaf_def k I)) _ ?_
     repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
     refine HEq.symm ?_
     repeat first
       | refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-      | refine (hs _ _ _).trans ?_
+      | refine (Sheaf.eqToHom_hom_app_apply_heq _ _ _).trans ?_
     rfl
 
 end TauCeti.ImplicitAtlasWithBoundary
