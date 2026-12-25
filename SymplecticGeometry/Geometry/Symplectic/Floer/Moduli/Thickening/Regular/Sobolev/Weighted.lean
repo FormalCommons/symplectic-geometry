@@ -983,9 +983,7 @@ theorem sphereSobolevSuccL_add_sphereSobolevK_of_variation (v : x.Variation)
       simp only [ContMDiffSection.coe_sub, Pi.sub_apply, sub_apply, map_sub,
         h, hκ, ContMDiffSection.coe_ofLE]
       exact (add_sub_cancel_right _ _).symm
-  have hsum : η - κ + κ = η := ContMDiffSection.ext fun y ↦ by
-    rw [ContMDiffSection.coe_add, ContMDiffSection.coe_sub, Pi.add_apply, Pi.sub_apply,
-      sub_add_cancel]
+  have hsum : η - κ + κ = η := sub_add_cancel η κ
   rw [coe_sphereSobolevSuccL_ofContMDiffSection hf 𝒜 p 0 hD,
     coe_sphereSobolevK, ← hκ, ← map_add, hsum]
 
