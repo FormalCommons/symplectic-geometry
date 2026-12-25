@@ -123,6 +123,8 @@ def chartOrientationSheafPullbackIso (h : 𝒜.IsLocallyOrientable)
               (𝒜.mapsTo_regLocusAct_regZeroSet I))
         refine isUnit_of_dvd_unit (Nat.cast_dvd_cast ?_)
           (TauCeti.isUnit_natCard_pi_iff.2 fun α : I ↦ hΓ α)
+        -- membership in `H` is `g • y = y` for the action of homeomorphisms by evaluation, which
+        -- is the condition of the subtype by definition
         exact Subgroup.card_subgroup_dvd_card H)
       fun hg ↦ h.stalkAction_regZeroSetOrientationEquivariantStructure k hg
 
