@@ -97,31 +97,6 @@ parameter `τ j` (`BoxChainData.boxPieces`) along the entrance disc `Γ j x₀ �
 noncomputable abbrev paramChains (I : Set ℝ) (k : ℕ) : Set (Chains M k) :=
   D.pieceChains (fun j x₀ τ p s ↦ D.boxPieces j (Γ j x₀ τ p s) univ s) I k
 
-/-- The chains through the first `k` boxes do not depend on the entrance radius, the radius and
-the transition time of a box `j ≥ k`: updating them leaves `BoxChainData.paramChains`
-unchanged. -/
-theorem paramChains_updateBox {I : Set ℝ} {j : ℕ} (ρ r T : ℝ) :
-    ∀ {k : ℕ}, k ≤ j →
-      (D.updateBox j ρ r T).paramChains Γ I k = D.paramChains Γ I k
-  | 0, _ => Set.ext fun x ↦ iff_of_true (mem_pieceChains_zero _ x) (mem_pieceChains_zero _ x)
-  | k + 1, hk => by
-    ext x
-    rw [mem_pieceChains_succ, mem_pieceChains_succ,
-      boxPieces_updateBox_of_ne (D := D) (by omega : k ≠ j),
-      T_updateBox_of_ne _ (by omega : k ≠ j)]
-    exact and_congr (Set.ext_iff.1 (paramChains_updateBox ρ r T (k := k) (by omega)) _) Iff.rfl
-
-/-- The chains through the first `k` boxes do not depend on the entrance discs `Γ i` of a box
-`i ≥ k`: replacing them leaves `BoxChainData.paramChains` unchanged. -/
-theorem paramChains_update_of_le {I : Set ℝ} {i : ℕ}
-    (Γᵢ : M → (Fin i → ℝ) → (Fin i → M × M) → ℝ → (D.B i).unstable → (D.B i).stable) :
-    ∀ {k : ℕ}, k ≤ i → D.paramChains (Function.update Γ i Γᵢ) I k = D.paramChains Γ I k
-  | 0, _ => Set.ext fun x ↦ iff_of_true (mem_pieceChains_zero _ x) (mem_pieceChains_zero _ x)
-  | k + 1, hk => by
-    ext x
-    rw [mem_pieceChains_succ, mem_pieceChains_succ, Function.update_of_ne (by omega : k ≠ i)]
-    exact and_congr (Set.ext_iff.1 (paramChains_update_of_le Γᵢ (k := k) (by omega)) _) Iff.rfl
-
 /-- The chains through the first `k` boxes read the entrance radii, the radii, the transition
 times and the entrance discs only at the boxes `j < k`: two choices of the fields `ρ₀`, `r`, `T`
 of `D` and of the discs that agree at these boxes give the same `BoxChainData.paramChains`. -/
@@ -139,6 +114,26 @@ theorem paramChains_congr {I : Set ℝ} {ρ₀ r T ρ₀' r' T' : ℕ → ℝ}
       (and_congr Iff.rfl (and_congr ?_ (by dsimp only; rw [hT])))
     dsimp only
     rw [hΓ, boxPieces_congr D hρ₀ hr]
+
+/-- The chains through the first `k` boxes do not depend on the entrance radius, the radius and
+the transition time of a box `j ≥ k`: updating them leaves `BoxChainData.paramChains`
+unchanged. This is the case of `BoxChainData.paramChains_congr` for `BoxChainData.updateBox`. -/
+theorem paramChains_updateBox {I : Set ℝ} {j : ℕ} (ρ r T : ℝ) {k : ℕ} (hk : k ≤ j) :
+    (D.updateBox j ρ r T).paramChains Γ I k = D.paramChains Γ I k :=
+  -- `D` is `{ D with ρ₀ := D.ρ₀, r := D.r, T := D.T }` by structure eta.
+  paramChains_congr (ρ₀' := D.ρ₀) (r' := D.r) (T' := D.T) D fun i hi ↦
+    ⟨ρ₀_updateBox_of_ne D (by omega) ρ r T, r_updateBox_of_ne D (by omega) ρ r T,
+      T_updateBox_of_ne D (by omega) ρ r T, rfl⟩
+
+/-- The chains through the first `k` boxes do not depend on the entrance discs `Γ i` of a box
+`i ≥ k`: replacing them leaves `BoxChainData.paramChains` unchanged. This is the case of
+`BoxChainData.paramChains_congr` with the same fields of `D`. -/
+theorem paramChains_update_of_le {I : Set ℝ} {i : ℕ}
+    (Γᵢ : M → (Fin i → ℝ) → (Fin i → M × M) → ℝ → (D.B i).unstable → (D.B i).stable) {k : ℕ}
+    (hk : k ≤ i) : D.paramChains (Function.update Γ i Γᵢ) I k = D.paramChains Γ I k :=
+  -- `D` is `{ D with ρ₀ := D.ρ₀, r := D.r, T := D.T }` by structure eta.
+  paramChains_congr (ρ₀ := D.ρ₀) (r := D.r) (T := D.T) (ρ₀' := D.ρ₀) (r' := D.r) (T' := D.T) D
+    fun j hj ↦ ⟨rfl, rfl, rfl, Function.update_of_ne (by omega) _ _⟩
 
 variable (Γ) in
 /-- The chains with box parameters in `I` along the entrance discs `Γ`, closed off at their last
