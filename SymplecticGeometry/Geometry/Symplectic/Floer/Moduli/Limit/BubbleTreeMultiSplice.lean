@@ -50,6 +50,9 @@ necks above the levels of a tree of spheres. Nothing here depends on what the le
   `SymplecticGeometry.Floer.BubbleLevelTree`): the root, and the parents and bubbling points of
   these levels; `spliceNecks_parent_eq_some_spliceNecksInl_iff` and
   `spliceNecks_parent_eq_some_spliceNecksInr_iff` give the children of each level.
+* `SymplecticGeometry.Floer.BubbleLevelTree.natCard_parent_eq_some_le_natCard_spliceNecks_inl`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.natCard_parent_eq_some_le_natCard_spliceNecks_inr`:
+  no level loses children.
 
 ## Implementation notes
 
@@ -60,7 +63,8 @@ founded since it maps into the lexicographic product of that of `T`, read throug
 sends the levels of `R k` to `ν k`, and of that of the trees `R k`, below which the levels of `T`
 are put. This follows `insertAt` and `wellFounded_insertParent` of
 `BubbleTreeSplice.lean`, with the leaves `l k` left out of the type of levels from the start
-instead of being erased afterwards.
+instead of being erased afterwards. The children counts follow
+`natCard_parent_eq_some_le_natCard_splice_inl` and `natCard_parent_eq_some_le_natCard_splice_inr`.
 
 ## References
 
@@ -648,6 +652,54 @@ theorem spliceNecks_w_spliceNecksInl_of_forall_ne {i : T.ι} (h : ∀ k, ν k �
 theorem spliceNecks_w_spliceNecksInr (k : κ) (r : {r : (R k).ι // r ≠ l k}) :
     (T.spliceNecks ν l hν hleaf).w (T.spliceNecksInr ν l hν hleaf k r) = (R k).w r := by
   rw [← spliceNecksEquiv_inr (k := k) (r := r), spliceNecks_w, spliceNecksW_inr]
+
+/-- **A level of `T` keeps its children in `spliceNecks`**: it has there at least as many
+children as in `T`, the root of `R m` standing for each child `ν m` whose leaf `l m` is not the
+root of `R m`. -/
+theorem natCard_parent_eq_some_le_natCard_spliceNecks_inl (i : T.ι) :
+    Nat.card {b // T.parent b = some i} ≤
+      Nat.card {x // (T.spliceNecks ν l hν hleaf).parent x =
+        some (T.spliceNecksInl ν l hν hleaf i)} := by
+  classical
+  refine Nat.card_le_card_of_injective (fun b ↦ if h : ∃ m, ν m = b.val ∧ (R m).root ≠ l m then
+      ⟨T.spliceNecksInr ν l hν hleaf h.choose ⟨(R h.choose).root, h.choose_spec.2⟩,
+        spliceNecks_parent_eq_some_spliceNecksInl_iff.2 <| .inr
+          ⟨h.choose, h.choose_spec.2, (congrArg T.parent h.choose_spec.1).trans b.property, rfl⟩⟩
+    else ⟨T.spliceNecksInl ν l hν hleaf b.val,
+      spliceNecks_parent_eq_some_spliceNecksInl_iff.2 <| .inl ⟨b.val, b.property,
+        fun m hm ↦ Classical.byContradiction fun hr ↦ h ⟨m, hm, fun he ↦ hr he.symm⟩, rfl⟩⟩)
+    fun b b' e ↦ ?_
+  have e := congrArg Subtype.val e
+  by_cases hb : ∃ m, ν m = b.val ∧ (R m).root ≠ l m <;>
+    by_cases hb' : ∃ m, ν m = b'.val ∧ (R m).root ≠ l m <;>
+    simp only [hb, hb', dite_true, dite_false] at e
+  · exact Subtype.ext (hb.choose_spec.1.symm.trans
+      ((congrArg ν ((spliceNecksInr_inj ..).1 e).1).trans hb'.choose_spec.1))
+  · exact absurd e (spliceNecksInr_ne_spliceNecksInl _ _ _ _ _ _ _ _)
+  · exact absurd e (spliceNecksInl_ne_spliceNecksInr _ _ _ _ _ _ _ _)
+  · exact Subtype.ext (spliceNecksInl_injective _ _ _ _ _ e)
+
+/-- **A level of `R k` other than `l k` keeps its children in `spliceNecks`**: it has there at
+least as many children as in `R k`, the level `ν k` standing for `l k` under the parent of
+`l k`. -/
+theorem natCard_parent_eq_some_le_natCard_spliceNecks_inr (k : κ) (r : {r : (R k).ι // r ≠ l k}) :
+    Nat.card {b // (R k).parent b = some r.val} ≤
+      Nat.card {x // (T.spliceNecks ν l hν hleaf).parent x =
+        some (T.spliceNecksInr ν l hν hleaf k r)} := by
+  classical
+  refine Nat.card_le_card_of_injective (fun b ↦ if h : b.val = l k then
+      ⟨T.spliceNecksInl ν l hν hleaf (ν k),
+        spliceNecks_parent_spliceNecksInl_self_of_parent_eq_some (h ▸ b.property :)⟩
+    else ⟨T.spliceNecksInr ν l hν hleaf k ⟨b.val, h⟩,
+      spliceNecks_parent_spliceNecksInr_of_parent_eq_some (r := ⟨b.val, h⟩) b.property⟩)
+    fun b b' e ↦ ?_
+  have e := congrArg Subtype.val e
+  by_cases hb : b.val = l k <;> by_cases hb' : b'.val = l k <;>
+    simp only [hb, hb', dite_true, dite_false] at e
+  · exact Subtype.ext (hb.trans hb'.symm)
+  · exact absurd e (spliceNecksInl_ne_spliceNecksInr _ _ _ _ _ _ _ _)
+  · exact absurd e (spliceNecksInr_ne_spliceNecksInl _ _ _ _ _ _ _ _)
+  · exact Subtype.ext (Subtype.mk.inj (spliceNecksInr_injective _ _ _ _ _ _ e))
 
 end spliceNecks
 
