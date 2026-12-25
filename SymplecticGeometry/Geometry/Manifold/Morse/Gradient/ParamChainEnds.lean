@@ -220,9 +220,10 @@ unstable set in `ker P`.
 Then there are a compact set `K` of unstable vectors of box `n` in the closed ball of radius
 `r' n` and `δ ∈ (0, e ^ (-T₀)]` such that:
 * `K = {0}` if `be`; otherwise `K` is the slice `ι (v - z₀) ∈ H` cut to a closed ball about
-  `z₀` of positive radius (`ι` the identification `unstableEquivKer`), for an exit vector `z₀`
-  whose point lies on the orbit of `x n` and a complement `H` in `ker P` of the line of the
-  velocity of `ι (readUnstable (φ t (read (0, z₀))) - z₀)` at `t = 0`;
+  `z₀` of positive radius (`ι` the identification `unstableEquivKer`), for a nonzero exit
+  vector `z₀` with `‖z₀‖ < r' n` and `‖ι z₀‖ < ρ`, whose point lies on the orbit of `x n`, and
+  a complement `H` in `ker P` of the line of the velocity of
+  `ι (readUnstable (φ t (read (0, z₀))) - z₀)` at `t = 0`;
 * if `be` is false, for box parameters in `[0, a]` with last one below `δ`, `y ∈ S'` and
   `v ∈ K`, the last exit point of `P (τ, y, v)` lies in the stable set of `ye`;
 * if `be` is false, for two points `q`, `q'` of the cube of the chart with last box parameters
@@ -256,7 +257,8 @@ theorem IsGluingTower.exists_isCompact_forall_snd_last_mem_stableSet_and_eq_zero
     IsCompact K ∧ K ⊆ closedBall 0 (r' n) ∧ (be = true → K = {0}) ∧
     (be = false → ∃ (z₀ : (D.B n).unstable) (t ε : ℝ)
       (H : Submodule ℝ (LinearMap.ker ((D.B n).P : E →ₗ[ℝ] E))),
-      (D.B n).read (0, z₀) = negGradientFlow g hf t (x n) ∧ 0 < ε ∧
+      (D.B n).read (0, z₀) = negGradientFlow g hf t (x n) ∧ ‖z₀‖ < r' n ∧
+      ‖((D.B n).unstableEquivKer z₀ : E)‖ < ρ ∧ z₀ ≠ 0 ∧ 0 < ε ∧
       IsCompl (ℝ ∙ deriv (fun t ↦ (D.B n).unstableEquivKer
         ((D.B n).readUnstable (negGradientFlow g hf t ((D.B n).read (0, z₀))) - z₀)) 0) H ∧
       K = {v | (D.B n).unstableEquivKer (v - z₀) ∈ H} ∩ closedBall z₀ ε) ∧
@@ -315,7 +317,8 @@ theorem IsGluingTower.exists_isCompact_forall_snd_last_mem_stableSet_and_eq_zero
       min δK (min δ₁ (Real.exp (-T₀))), lt_min hδK (lt_min hδ₁ (Real.exp_pos _)), hδ,
       (isCompact_closedBall z₀ _).inter_left (H₁.isClosed_setOf_sub_mem z₀), hKK.trans hKr,
       fun h ↦ absurd h (by decide),
-      fun _ ↦ ⟨z₀, t, min εK η, H, hz₀x, lt_min hεK hη, hH, rfl⟩,
+      fun _ ↦ ⟨z₀, t, min εK η, H, hz₀x, hz₀, hzρ, hz₀0, lt_min hεK hη, hH,
+        rfl⟩,
       fun _ τ hτ hτδ y hy v hv ↦ hKs τ hτ (hτδ.trans_le (min_le_left _ _)) y hy v (hKK hv),
       fun _ q hq q' hq' hqδ hq'δ hqK hq'K s hs ↦ ?_⟩
     -- The last exit points lie in `W`, with unstable coordinates their last free coordinates.
@@ -403,11 +406,12 @@ such that:
   is broken along the trajectory, as in `BoxChainData.exists_isParamChart_of_brokenChain`;
 * `0 < a ≤ b`, and `K` is a compact subset of the closed ball of radius `r' n`, equal to `{0}`
   if `be` is true, and if `be` is false equal to the intersection of the slice
-  `ι (v - z₀) ∈ H` with a closed ball about `z₀` of positive radius, for an exit vector `z₀` of
-  box `n` whose point lies on the orbit through `x n`, `ι` the identification
-  `unstableEquivKer` of the unstable space with `ker P`, and `H` a complement in `ker P` of the
-  line of the velocity of `ι (readUnstable (φ t (read (0, z₀))) - z₀)` at `t = 0`, `φ` the
-  negative gradient flow. The base set and `K` are small enough for the uniqueness below.
+  `ι (v - z₀) ∈ H` with a closed ball about `z₀` of positive radius, for a nonzero exit vector
+  `z₀` of box `n` with `‖z₀‖ < r' n` and `‖ι z₀‖ < ρ n`, whose point lies on the orbit through
+  `x n`, `ι` the identification `unstableEquivKer` of the unstable space with `ker P`, and `H` a
+  complement in `ker P` of the line of the velocity of `ι (readUnstable (φ t (read (0, z₀))) - z₀)`
+  at `t = 0`, `φ` the negative gradient flow. The base set and `K` are small enough for the
+  uniqueness below.
 
 For the data `D'` of `D` with the fields `ρ₀'`, `r'`, `T'`, every chain of
 `D'.brokenEndChains G bs be a K` starts in the unstable set of `xs` if `bs` is false and leaves
@@ -518,7 +522,8 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
       0 < a ∧ IsCompact S ∧ IsCompact K ∧ (be = true → K = {0}) ∧
       (be = false → ∃ (z₀ : (D.B n).unstable) (t ε : ℝ)
         (H : Submodule ℝ (LinearMap.ker ((D.B n).P : E →ₗ[ℝ] E))),
-        (D.B n).read (0, z₀) = negGradientFlow g hf t (x n) ∧ 0 < ε ∧
+        (D.B n).read (0, z₀) = negGradientFlow g hf t (x n) ∧ ‖z₀‖ < r' n ∧
+        ‖((D.B n).unstableEquivKer z₀ : E)‖ < ρ n ∧ z₀ ≠ 0 ∧ 0 < ε ∧
         IsCompl (ℝ ∙ deriv (fun t ↦ (D.B n).unstableEquivKer
           ((D.B n).readUnstable (negGradientFlow g hf t ((D.B n).read (0, z₀))) - z₀)) 0) H ∧
         K = {v | (D.B n).unstableEquivKer (v - z₀) ∈ H} ∩ closedBall z₀ ε) ∧

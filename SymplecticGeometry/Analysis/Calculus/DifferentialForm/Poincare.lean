@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.DifferentialForm.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import TauCeti.Analysis.Calculus.DifferentialForm.Poincare
+public import TauCeti.Analysis.PDE.SeibergWitten.RadialGauge
 import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Analysis.Calculus.DifferentialForm.Gradient
 
@@ -31,6 +32,14 @@ function `θ` that is `C^(r+1)` on `s`: `fderiv ℝ θ x (v 0) = w x v`
 `StarConvex.exists_contDiffOn_forall_hasFDerivAt_of_extDeriv_eq_zero`, stated there for covector
 fields `E → E →L[ℝ] F`, carried to one-forms along `ContinuousAlternatingMap.ofSubsingletonLIE`.
 It needs no finite dimension.
+
+For a real one-form `b` the primitive has a name: Tau Ceti's radial phase
+`TauCeti.SeibergWitten.radialPhase x₀ b`, the Poincaré homotopy operator of `b` read as a
+function. Its derivative at each point of `s` is `b` when `b` is `C¹` and closed on `s`
+(`StarConvex.hasFDerivAt_radialPhase`, from Tau Ceti's
+`TauCeti.SeibergWitten.sub_ofSubsingleton_fderiv_radialPhase`), and it is `C^r` in a parameter
+when `b` is (`Convex.contDiffOn_uncurry_radialPhase`, from Tau Ceti's
+`Convex.contDiffOn_uncurry_poincareHomotopy`).
 
 At its centre, the homotopy operator gains one order of vanishing: if `ω = O(‖x - x₀‖ ^ k)`
 near `x₀`, then `poincareHomotopy x₀ ω = O(‖x - x₀‖ ^ (k + 1))` (`TauCeti.isBigO_poincareHomotopy`),
@@ -118,6 +127,26 @@ end TauCeti
 namespace StarConvex
 
 omit [FiniteDimensional ℝ E] in
+/-- **The radial primitive of a closed one-form.** Let `s` be open and star-convex about `x₀`,
+and `b` a real `C¹` one-form on `s` that is closed on `s`. Then Tau Ceti's radial phase
+`TauCeti.SeibergWitten.radialPhase x₀ b`, `x ↦ ∫₀¹ b (x₀ + r (x - x₀)) (x - x₀) dr`, is a
+primitive of `b` on `s`: at each `x ∈ s` its derivative is `b x`, read as a continuous linear
+map. -/
+theorem hasFDerivAt_radialPhase {x₀ x : E} {s : Set E} (hs : StarConvex ℝ x₀ s) (hso : IsOpen s)
+    {b : E → E [⋀^Fin 1]→L[ℝ] ℝ} (hb : ContDiffOn ℝ 1 b s) (hdb : ∀ y ∈ s, extDeriv b y = 0)
+    (hx : x ∈ s) :
+    HasFDerivAt (TauCeti.SeibergWitten.radialPhase x₀ b)
+      ((ContinuousAlternatingMap.ofSubsingleton ℝ E ℝ (0 : Fin 1)).symm (b x)) x := by
+  have hd : DifferentiableAt ℝ (TauCeti.SeibergWitten.radialPhase x₀ b) x :=
+    ((TauCeti.SeibergWitten.contDiffOn_radialPhase hs hso hb).differentiableOn one_ne_zero x
+      hx).differentiableAt (hso.mem_nhds hx)
+  have h := TauCeti.SeibergWitten.sub_ofSubsingleton_fderiv_radialPhase hs hso hb hx
+  rw [TauCeti.poincareHomotopy_congr (ω₂ := 0) fun y hy ↦ hdb y (hs.segment_subset hx hy),
+    TauCeti.poincareHomotopy_zero, Pi.zero_apply, sub_eq_zero] at h
+  rw [h, Equiv.symm_apply_apply]
+  exact hd.hasFDerivAt
+
+omit [FiniteDimensional ℝ E] in
 /-- **Closed one-forms on star-convex sets are exact.** Let `s` be open and star-convex about
 `x₀`. A `C^r` one-form `w` on `s`, with `1 ≤ r`, that is closed on `s` is the differential of
 a function `θ` that is `C^(r+1)` on `s`: `fderiv ℝ θ x (v 0) = w x v` for `x ∈ s`. -/
@@ -159,5 +188,25 @@ theorem exists_contDiff_eqOn_zero_eventually_extDeriv_eq {x₀ : E} {s K : Set E
     hs.extDeriv_poincareHomotopy hso (hω.of_le (by exact_mod_cast hr)) hclosed hys]
 
 end StarConvex
+
+namespace Convex
+
+omit [FiniteDimensional ℝ E] in
+/-- **The radial primitive depends smoothly on a parameter.** Let `t ⊆ P` and `s ⊆ E` be convex
+with unique derivatives, and `x₀ ∈ s`. If a family `b p` of real one-forms on `E` is `C^r` in
+`(p, x)` on `t ×ˢ s`, then so is its radial phase `TauCeti.SeibergWitten.radialPhase x₀ (b p) x`.
+This is Tau Ceti's `Convex.contDiffOn_uncurry_poincareHomotopy` read through evaluation on the
+empty family of vectors. -/
+theorem contDiffOn_uncurry_radialPhase {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
+    {x₀ : E} {s : Set E} {t : Set P} {b : P → E → E [⋀^Fin 1]→L[ℝ] ℝ} (ht : Convex ℝ t)
+    (htu : UniqueDiffOn ℝ t) (hs : Convex ℝ s) (hsu : UniqueDiffOn ℝ s) (hx₀ : x₀ ∈ s)
+    {r : ℕ∞} (hb : ContDiffOn ℝ r (Function.uncurry b) (t ×ˢ s)) :
+    ContDiffOn ℝ r (fun q : P × E ↦ TauCeti.SeibergWitten.radialPhase x₀ (b q.1) q.2)
+      (t ×ˢ s) :=
+  ((ContinuousAlternatingMap.apply ℝ E ℝ ![]).contDiff.comp_contDiffOn
+    (ht.contDiffOn_uncurry_poincareHomotopy htu hs hsu hx₀ hb)).congr fun q _ ↦ by
+    simp [TauCeti.SeibergWitten.poincareHomotopy_eq_constOfIsEmpty_radialPhase]
+
+end Convex
 
 end
