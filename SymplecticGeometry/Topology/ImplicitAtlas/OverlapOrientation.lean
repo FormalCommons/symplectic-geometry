@@ -28,9 +28,10 @@ map `W_IJ → Z_I`) to the preimage `φ_J⁻¹ U_J`, which has the same points a
 
 ## Main definitions and results
 
-* `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapInclusion h`: the inclusion
-  `j : φ_J⁻¹ U_J → W_IJ`, with the squares `j ≫ w = (φ_J⁻¹ U_J → Z_J)`
-  (`regZeroSetOverlapInclusion_comp_ofHom_subtypeVal`) and `j ≫ ψ = p ≫ (φ_I⁻¹ U_I → Z_I)`
+* For the inclusion `j : φ_J⁻¹ U_J → W_IJ`, which is
+  `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapInclusion h`, the squares
+  `j ≫ w = (φ_J⁻¹ U_J → Z_J)` (`regZeroSetOverlapInclusion_comp_ofHom_subtypeVal`) and
+  `j ≫ ψ = p ≫ (φ_I⁻¹ U_I → Z_I)`
   (`regZeroSetOverlapInclusion_comp_ofHom_regZeroSetSliceFootprint`), and its equivariance
   `regZeroSetOverlapInclusion_restrictAction`.
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapOrientationIso h`: the isomorphism from
@@ -68,26 +69,6 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
 
-/-- For `I ⊆ J`, the inclusion of the preimage of `U_J = V_J ∩ V_I` in `Z_J` into the part
-`W_IJ = regZeroSetSlice h` of `Z_J`, as a morphism of `TopCat`; the two sets have the same
-points (`coe_map_footprintInter_eq_regZeroSetSlice`). -/
-def regZeroSetOverlapInclusion {I J : Finset A} (h : I ⊆ J) :
-    TopCat.of ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I)) ⟶
-      TopCat.of (𝒜.regZeroSetSlice h) :=
-  ofHom (ContinuousMap.inclusion (𝒜.coe_map_footprintInter_eq_regZeroSetSlice h).subset)
-
-theorem regZeroSetOverlapInclusion_def {I J : Finset A} (h : I ⊆ J) :
-    𝒜.regZeroSetOverlapInclusion h =
-      ofHom (ContinuousMap.inclusion (𝒜.coe_map_footprintInter_eq_regZeroSetSlice h).subset) :=
-  (rfl)
-
-/-- The inclusion `regZeroSetOverlapInclusion h` keeps each point of `Z_J`. -/
-@[simp]
-theorem coe_regZeroSetOverlapInclusion_apply {I J : Finset A} (h : I ⊆ J)
-    (x : TopCat.of ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I))) :
-    (𝒜.regZeroSetOverlapInclusion h x : 𝒜.regZeroSet J) = x :=
-  (rfl)
-
 /-- For `I ⊆ J`, the inclusion of the preimage of `U_J` into `W_IJ`, followed by the inclusion of
 `W_IJ` into `Z_J`, is the inclusion of the preimage of `U_J` into `Z_J`. -/
 theorem regZeroSetOverlapInclusion_comp_ofHom_subtypeVal {I J : Finset A} (h : I ⊆ J) :
@@ -109,8 +90,6 @@ theorem regZeroSetOverlapInclusion_comp_ofHom_regZeroSetSliceFootprint {I J : Fi
   ext x
   rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.hom_ofHom,
     ConcreteCategory.hom_ofHom, ContinuousMap.subtypeVal_apply, coe_regZeroSetOverlapHom_apply]
-  refine congrArg _ (congrArg _ (congrArg _ (Subtype.ext ?_)))
-  rw [coe_regZeroSetOverlapInclusion_apply, Set.coe_inclusion]
 
 /-- For `I ⊆ J`, the inclusion of the preimage of `U_J` into `W_IJ` intertwines the actions of
 `Γ_J` on both, restricted from its action on `Z_J`. -/
