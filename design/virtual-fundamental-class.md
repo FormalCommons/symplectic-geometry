@@ -643,8 +643,9 @@ For a locally orientable atlas with boundary `𝒜` on a Hausdorff `X`, with
 - `existsUnique_virtualOrientationSheafIso`: a sheaf with such a compatible
   family of equivariant isomorphisms is isomorphic to $\mathfrak o_X$ by a
   unique isomorphism compatible with them;
-- `virtualOrientationSheaf_isLocallyConstant`: $\mathfrak o_X$ is locally
-  isomorphic to the constant sheaf `k`;
+- `IsLocallyOrientable.virtualOrientationSheaf_isLocallyConstant`:
+  $\mathfrak o_X$ is locally
+  isomorphic to the constant sheaf `k`, without `hΓ` or a Hausdorff `X`;
 - `virtualOrientationRelBoundary 𝒜 k`, $j_!j^*\mathfrak o_X$ for the
   inclusion $j$ of $X\setminus\partial X$, with its definition lemma, and
   `virtualOrientationSheaf_shortExact`: the sequence $0\to\mathfrak
