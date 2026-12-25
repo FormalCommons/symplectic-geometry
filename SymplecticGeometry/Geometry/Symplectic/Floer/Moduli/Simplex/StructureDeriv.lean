@@ -259,14 +259,9 @@ theorem contMDiff_flowStructureDeriv_prod (σ : JHSimplex ω n) (c₀ ċ : Fin n
   set F := Floer.almostComplexInChartAt I q₀
     (fun (p : ℝ × (Fin n → ℝ)) x ↦
       (σ.J (SimplexFlowLine.curveThrough p.1 p.2)).almostComplexStructureAt x)
-  have hg : ContDiffOn ℝ (⊤ : ℕ∞)
-      (fun p : ℝ × (Fin n → ℝ) ↦ (SimplexFlowLine.curveThrough p.1 p.2 : Fin n → ℝ))
-      (univ ×ˢ orderPolytope (Fin n)) :=
-    (contDiffOn_simplexFlow n ⊤).congr fun p hp ↦
-      SimplexFlowLine.coe_curveThrough_of_mem p.1 hp.2
   have hF : ContDiffOn ℝ (⊤ : ℕ∞) F
       ((univ ×ˢ orderPolytope (Fin n)) ×ˢ (extChartAt I q₀).target) :=
-    σ.contDiffOn_almostComplexInChartAt_J_comp hg q₀
+    σ.contDiffOn_almostComplexInChartAt_J_comp SimplexFlowLine.contDiffOn_coe_curveThrough_prod q₀
   have hD := ContDiffOn.contMDiffOn_fderivWithin_extChartAt (I := I) (m := (⊤ : ℕ∞))
     (uniqueDiffOn_convex convex_orderPolytope interior_orderPolytope_nonempty c₀ hc₀) hc₀
     (F := fun (x : ℝ × E) c ↦ F ((x.1, c), x.2))

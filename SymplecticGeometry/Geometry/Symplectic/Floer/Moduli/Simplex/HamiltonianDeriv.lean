@@ -301,9 +301,9 @@ theorem contMDiff_flowHamiltonianVectorFieldDeriv (σ : JHSimplex ω n) (c₀ ċ
   have hg : ContDiffOn ℝ (⊤ : ℕ∞)
       (fun p : (ℝ × ℝ) × (Fin n → ℝ) ↦ (SimplexFlowLine.curveThrough p.1.1 p.2 : Fin n → ℝ))
       (univ ×ˢ orderPolytope (Fin n)) :=
-    ((contDiffOn_simplexFlow n ⊤).comp (contDiff_fst.fst.prodMk contDiff_snd).contDiffOn
-      fun _ (hp : _ ∈ univ ×ˢ _) ↦ ⟨mem_univ _, hp.2⟩).congr fun p hp ↦
-        SimplexFlowLine.coe_curveThrough_of_mem p.1.1 hp.2
+    SimplexFlowLine.contDiffOn_coe_curveThrough_prod.comp
+      (contDiff_fst.fst.prodMk contDiff_snd).contDiffOn
+      fun _ (hp : _ ∈ univ ×ˢ _) ↦ ⟨mem_univ _, hp.2⟩
   have hG : ContDiffOn ℝ (⊤ : ℕ∞) G
       ((univ ×ˢ orderPolytope (Fin n)) ×ˢ (extChartAt I q₀).target) :=
     σ.contDiffOn_hamiltonianVectorFieldInChartAt_neg_H_comp hg
