@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Analysis.Sobolev.Strip.Jet
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import SymplecticGeometry.Analysis.Sobolev.Strip.Jet
 import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.Cover
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.MeasureTheory.Function.LpSeminorm.AddMeasure
@@ -41,8 +42,9 @@ compact middle part is covered by continuity (Tau Ceti's
 
 The jet of `e^{κ(s)} ζ` is `e^{κ(s)} jet ζ` plus `e^{κ(s)} κ'(s) ζ` in the `s` slot
 (`TauCeti.StripSobolev.jet_smul_fst`), so its norm is at most `(1 + L) e^{κ(s)} ‖jet ζ‖` when
-`|κ'| ≤ L`. On the window at `s` the weight is at most `e^{δ |s| + |δ| + c}`, which turns bounds
-of rate `μ` on `jet ζ` into bounds of rate `μ - δ` on the weighted norm.
+`|κ'| ≤ L` (`TauCeti.StripSobolev.norm_jet_smul_fst_le`). On the window at `s` the weight is at
+most `e^{δ |s| + |δ| + c}`, which turns bounds of rate `μ` on `jet ζ` into bounds of rate
+`μ - δ` on the weighted norm.
 
 The arguments are standard and follow no particular published source.
 -/
@@ -150,20 +152,10 @@ norm at most `(1 + L) e^{κ(z.1)} ‖jet ζ z‖`. -/
 theorem norm_jet_exp_smul_le {κ : ℝ → ℝ} {ζ : ℝ × ℝ → V} {z : ℝ × ℝ} {L : ℝ}
     (hκ : DifferentiableAt ℝ κ z.1) (hζ : DifferentiableAt ℝ ζ z) (hL : |deriv κ z.1| ≤ L) :
     ‖jet (fun w ↦ Real.exp (κ w.1) • ζ w) z‖ ≤ (1 + L) * (Real.exp (κ z.1) * ‖jet ζ z‖) := by
-  have hv : ‖((0 : V), (Real.exp (κ z.1) * deriv κ z.1) • ζ z, (0 : V))‖ =
-      Real.exp (κ z.1) * |deriv κ z.1| * ‖ζ z‖ := by
-    have ha : 0 ≤ Real.exp (κ z.1) * |deriv κ z.1| * ‖ζ z‖ := by positivity
-    simp only [Prod.norm_def, norm_zero, norm_smul, Real.norm_eq_abs, abs_mul,
-      abs_of_pos (Real.exp_pos _)]
-    rw [max_eq_left ha, max_eq_right ha]
-  have h0 : Real.exp (κ z.1) * |deriv κ z.1| * ‖ζ z‖ ≤ L * (Real.exp (κ z.1) * ‖jet ζ z‖) := by
-    rw [mul_comm (Real.exp _), mul_assoc]
-    exact mul_le_mul hL (by gcongr; exact norm_le_norm_jet ζ z) (by positivity)
-      ((abs_nonneg _).trans hL)
-  rw [jet_smul_fst hκ.hasDerivAt.exp hζ]
-  refine (norm_add_le _ _).trans ?_
-  rw [norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le, hv]
-  linarith
+  refine (norm_jet_smul_fst_le hκ.hasDerivAt.exp hζ).trans ?_
+  rw [abs_mul, abs_of_pos (Real.exp_pos _), ← mul_one_add, mul_comm (1 + L), mul_assoc,
+    mul_assoc, mul_comm (1 + |deriv κ z.1|)]
+  gcongr
 
 /-- **Weighted `Lᵖ` integrability from exponentially decaying window bounds.** Let `ζ` be `C¹`
 on `ℝ × ℝ`, and `κ` be `C¹` with `|κ'| ≤ L` and `κ s ≤ δ |s| + c`, where `δ < μ`. If the `Lᵖ`
