@@ -27,6 +27,9 @@ only; no pointwise bound on `ξ` or `Dξ` enters.
 * `SymplecticGeometry.exists_eLpNorm_fderiv_fderiv_apply_le_eLpNorm`: for `1 < p < ∞`, every
   directional derivative `∂ₑξ` with `‖e‖ ≤ 1` satisfies
   `‖D(∂ₑξ)‖_{Lᵖ(K)} ≤ C (‖ξ‖_{Lᵖ(U)} + ‖f‖_{Lᵖ(U)} + ‖Df‖_{Lᵖ(U)})`.
+* `SymplecticGeometry.exists_eLpNorm_fderiv_fderiv_apply_closedBall_le_eLpNorm_ball`: the
+  second result for `K = closedBall c ρ` and `U = ball c R`, `ρ < R`, with a constant that does
+  not depend on the centre `c`, obtained by translating the case `c = 0`.
 * `SymplecticGeometry.exists_enorm_fderiv_le_eLpNorm`: for `2 < p < ∞`, at every point `z ∈ K`,
   `‖Dξ(z)‖ ≤ C (‖ξ‖_{Lᵖ(U)} + ‖f‖_{Lᵖ(U)} + ‖Df‖_{Lᵖ(U)})`.
 
@@ -186,6 +189,64 @@ theorem exists_eLpNorm_fderiv_fderiv_apply_le_eLpNorm {p : ℝ≥0∞} (hp : 1 <
         gcongr
         exact le_add_self
     _ = ((C₂ * (1 + (M + 1) * C₁) : ℝ≥0) : ℝ≥0∞) * S := by push_cast; ring
+
+/-- **Interior `Lᵖ` bound on second derivatives on balls about any centre.** For `1 < p < ∞`
+there is `δ > 0` with the following property. For radii `ρ < R` and `M ≥ 0` there is a constant
+`C`, the same for every centre `c`, such that whenever a map `ξ` smooth on `ball c R` solves
+`∂ₛξ + A(z) ∂ₜξ = f(z)` there, with `A` differentiable, `‖A z w - i w‖ ≤ δ ‖w‖` and `‖DA‖ ≤ M`
+on `ball c R`, every directional derivative `∂ₑξ` with `‖e‖ ≤ 1` satisfies
+`‖D(∂ₑξ)‖_{Lᵖ(closedBall c ρ)} ≤ C (‖ξ‖_{Lᵖ(ball c R)} + ‖f‖_{Lᵖ(ball c R)} +
+‖Df‖_{Lᵖ(ball c R)})`. This is `exists_eLpNorm_fderiv_fderiv_apply_le_eLpNorm` for the balls
+about `0`, carried to `c` by the translation `z ↦ z + c`, which preserves `volume`. -/
+theorem exists_eLpNorm_fderiv_fderiv_apply_closedBall_le_eLpNorm_ball {p : ℝ≥0∞} (hp : 1 < p)
+    (hp_top : p ≠ (∞ : ℝ≥0∞)) :
+    ∃ δ : ℝ≥0, 0 < δ ∧ ∀ ⦃ρ R : ℝ⦄, ρ < R → ∀ M : ℝ≥0,
+      ∃ C : ℝ≥0, ∀ (c : ℂ) (ξ f : ℂ → F) (A : ℂ → F →L[ℝ] F), ContDiffOn ℝ ∞ ξ (ball c R) →
+        DifferentiableOn ℝ A (ball c R) →
+        (∀ z ∈ ball c R, ∀ w, ‖A z w - I • w‖ ≤ δ * ‖w‖) →
+        (∀ z ∈ ball c R, ‖fderiv ℝ A z‖ ≤ M) →
+        (∀ z ∈ ball c R, fderiv ℝ ξ z 1 + A z (fderiv ℝ ξ z I) = f z) →
+        ∀ e : ℂ, ‖e‖ ≤ 1 →
+          eLpNorm (fderiv ℝ (fun z ↦ fderiv ℝ ξ z e)) p (volume.restrict (closedBall c ρ)) ≤
+            C * (eLpNorm ξ p (volume.restrict (ball c R)) +
+              eLpNorm f p (volume.restrict (ball c R)) +
+              eLpNorm (fderiv ℝ f) p (volume.restrict (ball c R))) := by
+  obtain ⟨δ, hδ, h⟩ := exists_eLpNorm_fderiv_fderiv_apply_le_eLpNorm (F := F) hp hp_top
+  refine ⟨δ, hδ, fun ρ R hρR M ↦ ?_⟩
+  obtain ⟨C, hC⟩ := h isOpen_ball (isCompact_closedBall 0 ρ) (closedBall_subset_ball hρR) M
+  refine ⟨C, fun c ξ f A hξ hA hAI hdA heq e he ↦ ?_⟩
+  -- The translation `z ↦ z + c` carries the balls about `0` to those about `c`.
+  have hball : ∀ r, (· + c) ⁻¹' ball c r = ball 0 r := fun r ↦ by ext; simp
+  have hcball : (· + c) ⁻¹' closedBall c ρ = closedBall 0 ρ := by ext; simp
+  have hmem : ∀ z ∈ ball (0 : ℂ) R, z + c ∈ ball c R := fun z hz ↦ by
+    simpa using hz
+  have htr {E : Type _} [NormedAddCommGroup E] (g : ℂ → E) (s : Set ℂ) (hs : MeasurableSet s) :
+      eLpNorm (fun z ↦ g (z + c)) p (volume.restrict ((· + c) ⁻¹' s)) =
+        eLpNorm g p (volume.restrict s) := by
+    have hme : MeasurableEmbedding (· + c : ℂ → ℂ) := (Homeomorph.addRight c).measurableEmbedding
+    have h := hme.eLpNorm_map_measure (g := g) (p := p) (μ := volume.restrict ((· + c) ⁻¹' s))
+    rw [((measurePreserving_add_right volume c).restrict_preimage hs).map_eq] at h
+    exact h.symm
+  have htrans : ContDiffOn ℝ ∞ (fun z : ℂ ↦ z + c) (ball 0 R) :=
+    (contDiff_id.add contDiff_const).contDiffOn
+  have hξ' : ContDiffOn ℝ ∞ (fun z ↦ ξ (z + c)) (ball 0 R) := hξ.comp htrans hmem
+  have hA' : DifferentiableOn ℝ (fun z ↦ A (z + c)) (ball 0 R) :=
+    hA.comp (htrans.differentiableOn (by simp)) hmem
+  have hdξ : ∀ z, fderiv ℝ (fun z ↦ ξ (z + c)) z = fderiv ℝ ξ (z + c) := fun z ↦
+    fderiv_comp_add_right c
+  have hdζ : fderiv ℝ (fun z ↦ fderiv ℝ (fun z ↦ ξ (z + c)) z e) =
+      fun z ↦ fderiv ℝ (fun z ↦ fderiv ℝ ξ z e) (z + c) := by
+    simp only [hdξ]
+    exact funext fun z ↦ fderiv_comp_add_right (f := fun z ↦ fderiv ℝ ξ z e) c
+  have hdf : fderiv ℝ (fun z ↦ f (z + c)) = fun z ↦ fderiv ℝ f (z + c) :=
+    funext fun z ↦ fderiv_comp_add_right c
+  have key := hC (fun z ↦ ξ (z + c)) (fun z ↦ f (z + c)) (fun z ↦ A (z + c)) hξ' hA'
+    (fun z hz ↦ hAI _ (hmem z hz))
+    (fun z hz ↦ by simpa only [fderiv_comp_add_right] using hdA _ (hmem z hz))
+    (fun z hz ↦ by simpa only [hdξ] using heq _ (hmem z hz)) e he
+  rw [hdζ, hdf, ← hcball, ← hball, htr _ _ measurableSet_closedBall,
+    htr _ _ measurableSet_ball, htr _ _ measurableSet_ball, htr _ _ measurableSet_ball] at key
+  exact key
 
 /-- **Pointwise interior `C¹` bound from `Lᵖ` norms.** For `2 < p < ∞` there is `δ > 0` with
 the following property. For `U ⊆ ℂ` open, `K ⊆ U` compact and `M ≥ 0` there is a constant `C`
