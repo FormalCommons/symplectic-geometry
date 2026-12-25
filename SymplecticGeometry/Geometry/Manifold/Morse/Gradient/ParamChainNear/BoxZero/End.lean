@@ -169,26 +169,17 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
     obtain ⟨t', ht'⟩ := (Flow.mem_orbit_iff _).1 hzo
     exact ht' ▸ (Flow.apply_mem_stableSet_iff _ t').2 (hstab (hq ▸ hLq le_rfl))
   have hz2 : z.2 = 0 := hSt.snd_eq_zero hzK hzs
-  -- The piece `((D.B 0).read z, o)` of box `0` at parameter `0` along the constant disc `z.1`.
+  -- The piece `((D.B 0).read z, o)` of box `0` at parameter `0`, and the chain with first point
+  -- `φ (-T 0) ((D.B 0).read z)`, whose entrance disc of box `0` is the constant disc `z.1`.
   have hpiece : ((D.B 0).read z, o) ∈ D.boxPieces 0 (fun _ ↦ z.1) univ 0 := by
     rw [D.boxPieces_of_nonpos le_rfl]
     refine ⟨v₁, (mem_closedBall_zero_iff.2 ((mem_closedBall_zero_iff.1 hv₁).trans (ht.r_le 0))),
       mem_univ _, Prod.ext ?_ hP0⟩
     rw [← hz2]
-  -- The chain with first point `x₀`, whose entrance disc of box `0` is the constant disc `z.1`.
-  set x₀ := φ (-T 0) ((D.B 0).read z) with hx₀
-  refine ⟨(x₀, fun _ ↦ 0, fun _ ↦ ((D.B 0).read z, o)),
-      BoxChainData.mem_paramChains_one_of_eq_baseDisc
-        ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf)
-        (hΓ.trans (D.baseDisc_eq_of_T_eq ht.T_zero).symm) (hread hzK) (I := Icc 0 a)
-        ⟨le_rfl, ha.le⟩ ((ht.boxPieces_zero _ _ _).symm ▸ hpiece),
-      hδ, by rwa [(D.B 0).readStable_read (hread hzK)], mem_of_mem_nhds hV,
-      ⟨fun hI ↦ ?_, fun _ _ ↦ hzo, fun j hI ↦ ?_, fun j _ _ _ ↦ ?_⟩⟩
-  · -- The first point lies on the orbit of the point of `u` on the level of that of the chain.
-    have h1 := hfst hI
-    rw [← Flow.orbit_eq_iff] at h1
-    rw [h1, ← (Flow.orbit_eq_iff _).2 hzo, hx₀]
-    exact (Flow.mem_orbit_iff _).2 ⟨_, rfl⟩
+  obtain ⟨hmem, hx₀⟩ :=
+    ht.mem_paramChains_one_and_fst_mem_orbit hΓ hzK (I := Icc 0 a) ⟨le_rfl, ha.le⟩ hpiece hzo hfst
+  refine ⟨_, hmem, hδ, by rwa [(D.B 0).readStable_read (hread hzK)], mem_of_mem_nhds hV,
+      ⟨hx₀, fun _ _ ↦ hzo, fun j hI ↦ ?_, fun j _ _ _ ↦ ?_⟩⟩
   · -- On the level of `q`, the exit point is `q`, the point of `u` there.
     obtain rfl := Subsingleton.elim j 0
     have hoq' := ho_eq hI.1
