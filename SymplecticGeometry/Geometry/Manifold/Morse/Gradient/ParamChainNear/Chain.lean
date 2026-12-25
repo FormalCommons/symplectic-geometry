@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainAlong
-import SymplecticGeometry.Analysis.SpecialFunctions.Exp
-import SymplecticGeometry.Dynamics.Flow.Tube
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BoxZero.Chain
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Step
 
@@ -28,7 +26,7 @@ The proof is an induction over the boxes. The base case is
 `IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory`, moves the chain through the
 first `k + 1` boxes along its orbits by small times and continues it through box `k + 1`. The
 times are chosen so small that the moved points stay in the neighbourhoods asked for, and the
-moved box parameters stay small (`Real.mul_exp_sub_lt_of_lt_div_exp`).
+moved box parameters stay small (`BoxChainData.Chains.exists_forall_flowMove_mem`).
 
 ## Main results
 
@@ -138,80 +136,44 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajector
     · convert hcu using 3 <;> funext j <;> rw [Fin.fin_one_eq_zero j] <;> rfl
   | succ k ih =>
     set φ := negGradientFlow g hf
-    -- Small times move points near the entrance and exit points of the first `k + 1` pieces of
-    -- the broken chain into `N` and `V`.
-    have key : ∀ (z : M) (W : Set M), W ∈ 𝓝 z →
-        ∃ I ∈ 𝓝 (0 : ℝ), ∃ W' ∈ 𝓝 z, ∀ t ∈ I, ∀ y ∈ W', φ t y ∈ W := fun z W hW ↦ by
-      obtain ⟨I, hI, W', hW', hIW⟩ := Filter.mem_prod_iff.1 (φ.eventually_apply_mem_of_mem_nhds hW)
-      exact ⟨I, hI, W', hW', fun t ht y hy ↦ hIW (mk_mem_prod ht hy)⟩
-    choose IE hIE WE hWE hE using fun (j : Fin (k + 1)) (hj : 0 < (j : ℕ)) ↦
-      key _ _ (hN j.castSucc hj)
-    choose IV hIV WV hWV hVW using fun j : Fin (k + 1) ↦ key _ _ (hV j.castSucc)
-    obtain ⟨ε, hε, hεI⟩ := Metric.mem_nhds_iff.1
-      (Filter.iInter_mem.2 fun j ↦ inter_mem (Filter.iInter_mem.2 (hIE j)) (hIV j))
+    -- Small times keep chains near the first `k + 1` pieces of the broken chain in `N` and `V`,
+    -- with box parameters `< δ`.
+    obtain ⟨ε, hε, -, NE, VE, hNE, hVE, hmove⟩ := Chains.exists_forall_flowMove_mem φ
+      (fun j : Fin (k + 1) ↦ (P (0, s, v₀)).2.2 (Fin.castLE (by omega) j)) δ
+      (fun j hj ↦ hN j.castSucc hj) (fun j ↦ hV j.castSucc)
     -- The step through box `k + 1`.
     obtain ⟨δ', hδ', U, V', hU, hV', hstep⟩ :=
       ht.eventually_exists_snoc_runsAlongBrokenTrajectory hb hisol hΦ hk (hnd (k + 1) le_rfl)
-        (hSt (k + 1) le_rfl) (hUn (k + 1) le_rfl) hδ (lt_min hε one_pos)
+        (hSt (k + 1) le_rfl) (hUn (k + 1) le_rfl) hδ hε
         (hN (Fin.last (k + 1)) (Nat.succ_pos k)) (hV (Fin.last (k + 1)))
-    -- The neighbourhoods asked of the chain through the first `k + 1` boxes.
-    let N₁ : ℕ → Set M := fun j ↦
-      if hj : j < k + 1 then U j ∩ ⋂ h0 : 0 < j, WE ⟨j, hj⟩ h0 else univ
-    let V₁ : ℕ → Set M := fun j ↦ if hj : j < k + 1 then V' j ∩ WV ⟨j, hj⟩ else univ
-    have hN₁ : ∀ j : Fin (k + 1), N₁ j = U j ∩ ⋂ h0 : 0 < (j : ℕ), WE j h0 := fun j ↦
-      dite_eq_left j.isLt
-    have hV₁ : ∀ j : Fin (k + 1), V₁ j = V' j ∩ WV j := fun j ↦ dite_eq_left j.isLt
     filter_upwards [ih (by omega) (fun j hj ↦ hnd j (by omega)) (fun j hj ↦ hSt j (by omega))
       (fun j hj ↦ hUn j (by omega)) (lt_min hδ' (by positivity : 0 < δ / Real.exp 2))
-      (N := N₁) (V := V₁)
-      (fun j hj ↦ (hN₁ j).symm ▸ inter_mem (hU j hj) (Filter.iInter_mem.2 (hWE j)))
-      (fun j ↦ (hV₁ j).symm ▸ inter_mem (hV' j) (hWV j)), hstep]
+      (N := fun j ↦ U j ∩ NE j) (V := fun j ↦ V' j ∩ VE j)
+      (fun j hj ↦ inter_mem (hU j hj) (hNE j hj)) (fun j ↦ inter_mem (hV' j) (hVE j)), hstep]
       with u ⟨c, hc, hcδ, hcN, hcV, hc0, hcu⟩ hu
-    have hcN' : ∀ j : Fin (k + 1), (hj : 0 < (j : ℕ)) → (c.2.2 j).1 ∈ U j ∩ WE j hj :=
-      fun j hj ↦ by
-        have h := hcN j hj
-        rw [hN₁] at h
-        exact ⟨h.1, mem_iInter.1 h.2 hj⟩
-    have hcV' : ∀ j : Fin (k + 1), (c.2.2 j).2 ∈ V' j ∩ WV j := fun j ↦ by
-      simpa only [hV₁] using hcV j
     obtain ⟨t, c', ht0, -, htε, hc', hinit, hδl, hNl, hVl, hc'u⟩ :=
-      hu c hc (fun j ↦ (hcδ j).trans_le (min_le_left _ _)) (fun j hj ↦ (hcN' j hj).1)
-        (fun j ↦ (hcV' j).1) hc0.1 hcu
-    have htI : ∀ i (j : Fin (k + 1)), t i ∈ (⋂ hj : 0 < (j : ℕ), IE j hj) ∩ IV j :=
-      fun i j ↦ mem_iInter.1 (hεI (by
-        rw [mem_ball_zero_iff, Real.norm_eq_abs]
-        exact (htε i).trans_le (min_le_left _ _))) j
-    have ht1 : ∀ i, |t i| < 1 := fun i ↦ (htε i).trans_le (min_le_right _ _)
-    -- The first `k + 1` pieces of `c'` are those of `c` moved by the times `t`.
-    have hc'τ : ∀ j : Fin (k + 1), c'.2.1 j.castSucc = c.2.1 j * Real.exp (t j - t (j + 1)) :=
-      fun j ↦ by
-        simpa only [Chains.init_snd_fst, Fin.init_def, Chains.flowMove_snd_fst] using
-          congrArg (fun c ↦ c.2.1 j) hinit
-    have hc'e : ∀ j : Fin (k + 1),
-        c'.2.2 j.castSucc = (φ (t j) (c.2.2 j).1, φ (t (j + 1)) (c.2.2 j).2) := fun j ↦ by
-      simpa only [Chains.init_snd_snd, Fin.init_def, Chains.flowMove_snd_snd] using
-        congrArg (fun c ↦ c.2.2 j) hinit
+      hu c hc (fun j ↦ (hcδ j).trans_le (min_le_left _ _)) (fun j hj ↦ (hcN j hj).1)
+        (fun j ↦ (hcV j).1) hc0.1 hcu
+    obtain ⟨hmδ, hmN, hmV⟩ := hmove c t (fun j ↦ (param_mem_of_mem_pieceChains _ hc j).1)
+      (fun j ↦ (hcδ j).trans_le (min_le_right _ _)) (fun j hj ↦ (hcN j hj).2)
+      (fun j ↦ (hcV j).2) htε
+    -- The first `k + 1` pieces of `c'` are those of `c.flowMove φ t`.
+    have hc'τ : ∀ j : Fin (k + 1), c'.2.1 j.castSucc = (c.flowMove φ t).2.1 j := fun j ↦ by
+      simpa only [Chains.init_snd_fst, Fin.init_def] using congrArg (fun c ↦ c.2.1 j) hinit
+    have hc'e : ∀ j : Fin (k + 1), c'.2.2 j.castSucc = (c.flowMove φ t).2.2 j := fun j ↦ by
+      simpa only [Chains.init_snd_snd, Fin.init_def] using congrArg (fun c ↦ c.2.2 j) hinit
     refine ⟨c', hc', fun j ↦ ?_, fun j hj ↦ ?_, fun j ↦ ?_, ?_, hc'u⟩
     · induction j using Fin.lastCases with
       | last => exact hδl
-      | cast j =>
-        rw [hc'τ j]
-        exact Real.mul_exp_sub_lt_of_lt_div_exp (param_mem_of_mem_pieceChains _ hc j).1
-          ((hcδ j).trans_le (min_le_right _ _))
-          (by linarith [(abs_lt.1 (ht1 j)).2, (abs_lt.1 (ht1 ((j : ℕ) + 1))).1])
+      | cast j => exact hc'τ j ▸ hmδ j
     · induction j using Fin.lastCases with
       | last => exact hNl
-      | cast j =>
-        rw [Fin.val_castSucc] at hj
-        rw [hc'e j]
-        exact hE j hj (t j) (mem_iInter.1 (htI _ j).1 hj) _ (hcN' j hj).2
+      | cast j => exact hc'e j ▸ hmN j hj
     · induction j using Fin.lastCases with
       | last => exact hVl
-      | cast j =>
-        rw [hc'e j]
-        exact hVW j _ (htI _ j).2 _ (hcV' j).2
-    · rw [← Fin.castSucc_zero, hc'e 0]
-      simpa only [Fin.val_zero, ht0, Flow.map_zero_apply] using hc0
+      | cast j => exact hc'e j ▸ hmV j
+    · rw [← Fin.castSucc_zero, hc'e 0, Chains.flowMove_snd_snd_zero_fst φ ht0]
+      exact hc0
 
 /-- **Near the broken chain, a chain through all boxes along a broken trajectory.** Let the
 critical points of `f` be isolated, let `P (0, s, v₀)` be the chain broken along the trajectory

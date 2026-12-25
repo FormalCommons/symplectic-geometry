@@ -200,8 +200,8 @@ leaves box `j` at a point of `V j` for `j < k` and leaves box `k` at a point of 
 entrance point into box `0` has its stable reading in `S₀`. Then there are times `t j` with
 `|t j| < ε`, `t 0 = 0` and `t j = 0` for `j > k + 1` such that the chain `c.flowMove φ t`
 (`BoxChainData.Chains.flowMove`) has its box parameters `τ'` in `[0, a]` and is `P (τ', y, v)`
-for some `y ∈ S` and `‖v‖ ≤ r k` with `ι (v - z₀) ∈ H`; the unstable coordinate `v'` of its last
-exit point also has `ι (v' - z₀) ∈ H`.
+for some `y ∈ S` and `‖v‖ ≤ r k` with `ι (v - z₀) ∈ H`; the unstable coordinate of its last
+exit point is `v`.
 
 The times are those of the partner of
 `BoxChainData.IsGluingTower.exists_eq_negGradientFlow_of_mem_paramChains`, whose last exit
@@ -236,8 +236,7 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains_of_mem_unstableSet (hΦ : D
           (c.flowMove (negGradientFlow g hf) t).2.1 ∈ univ.pi (fun _ ↦ Icc 0 a) ∧
           ∃ y ∈ S, ∃ v ∈ closedBall (0 : (D.B k).unstable) (r k),
             (D.B k).unstableEquivKer (v - z₀) ∈ H ∧
-            (D.B k).unstableEquivKer ((D.B k).readUnstable
-              ((c.flowMove (negGradientFlow g hf) t).2.2 (Fin.last k)).2 - z₀) ∈ H ∧
+            (D.B k).readUnstable ((c.flowMove (negGradientFlow g hf) t).2.2 (Fin.last k)).2 = v ∧
             P ((c.flowMove (negGradientFlow g hf) t).2.1, y, v) =
               c.flowMove (negGradientFlow g hf) t := by
   have hgc := ht.isGluingChart
@@ -315,7 +314,7 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains_of_mem_unstableSet (hΦ : D
   · rw [← hrd]
     exact hsH
   · rw [Chains.flowMove_snd_snd]
-    simpa only [Fin.val_last, Function.update_self] using hsH
+    simpa only [Fin.val_last, Function.update_self] using hrd
 
 
 end IsGluingTower

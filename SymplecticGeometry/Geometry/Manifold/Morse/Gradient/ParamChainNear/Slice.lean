@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Chain
-import SymplecticGeometry.Analysis.SpecialFunctions.Exp
-import SymplecticGeometry.Dynamics.Flow.Tube
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMinimum
 
 /-!
@@ -27,13 +25,13 @@ This file proves that the chains near `u₀` of
 chain is moved along its orbits onto a partner whose last free coordinate lies on the slice
 (`IsGluingTower.exists_eq_negGradientFlow_of_mem_paramChains_of_mem_unstableSet`,
 `ParamChainMinimum.lean`). The times of the move are small, so the moved chain keeps small box
-parameters (`Real.mul_exp_sub_lt_of_lt_div_exp`) and its entrance and exit points in the given
-neighbourhoods, as in the step of `ParamChainNear/Chain.lean`; it still runs along `u`
-(`BoxChainData.RunsAlongBrokenTrajectory.flowMove`).
+parameters and its entrance and exit points in the given neighbourhoods
+(`BoxChainData.Chains.exists_forall_flowMove_mem`), as in the step of `ParamChainNear/Chain.lean`;
+it still runs along `u` (`BoxChainData.RunsAlongBrokenTrajectory.flowMove`).
 
 ## Main results
 
-* `IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajectory_of_mem_unstableSet`:
+* `IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajectory_and_readUnstable_mem`:
   near `u₀`, a chain through all boxes along the orbits of `u`, whose last exit point has its
   unstable coordinate on the slice `ι (v - v₀) ∈ H` within distance `ε` of `v₀`.
 
@@ -88,7 +86,8 @@ broken trajectory `u` from `p` to `q` near `u₀` has a chain `c` with the prope
 `IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajectory`, whose last exit
 point has, moreover, its unstable coordinate `v` in the set `{v | ι (v - v₀) ∈ H}` and in the
 closed ball of radius `ε` about `v₀`. -/
-theorem IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajectory_of_mem_unstableSet
+theorem
+    IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajectory_and_readUnstable_mem
     (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
     (he₀ : ((P (0, s, v₀)).2.2 0).1 = (D.B 0).read (y₀, 0)) (hΓ : Γ 0 = D.baseDisc)
@@ -123,106 +122,73 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajector
         (D.B n).readUnstable (c.2.2 (Fin.last n)).2 ∈
           {v | (D.B n).unstableEquivKer (v - v₀) ∈ H} ∩ closedBall v₀ ε := by
   set φ := negGradientFlow g hf
-  -- The last exit point of the broken chain is the point read from `(0, v₀)`.
-  have hx₁ : ((P (0, s, v₀)).2.2 (Fin.last n)).2 = (D.B n).read (0, v₀) :=
-    hb.exit_last_eq
   have hz : (D.B n).addL (0, v₀) ∈ (D.B n).q.target :=
     ht.isGluingChart.mapsTo_addL ⟨mem_closedBall_self ((norm_nonneg v₀).trans hv₀r.le),
       mem_closedBall_zero_iff.2 hv₀r.le⟩
-  -- Points near that exit point have their unstable coordinate within `ε` of `v₀`.
+  -- Points near the last exit point of the broken chain, the point read from `(0, v₀)`, have
+  -- their unstable coordinate within `ε` of `v₀`.
   have hWr : (D.B n).readUnstable ⁻¹' closedBall v₀ ε ∈
       𝓝 ((P (0, s, v₀)).2.2 (Fin.last n)).2 := by
-    rw [hx₁]
+    rw [hb.exit_last_eq]
     refine ((D.B n).continuousOn_readUnstable.continuousAt
       ((D.B n).q.open_source.mem_nhds ((D.B n).read_mem_source hz))).preimage_mem_nhds ?_
     rw [(D.B n).readUnstable_read hz]
     exact closedBall_mem_nhds v₀ hε
-  -- Small times move points near the entrance and exit points of the broken chain into `N`,
-  -- `V` and the ball about `v₀`.
-  have key : ∀ (z : M) (W : Set M), W ∈ 𝓝 z →
-      ∃ I ∈ 𝓝 (0 : ℝ), ∃ W' ∈ 𝓝 z, ∀ t ∈ I, ∀ y ∈ W', φ t y ∈ W := fun z W hW ↦ by
-    obtain ⟨I, hI, W', hW', hIW⟩ := Filter.mem_prod_iff.1 (φ.eventually_apply_mem_of_mem_nhds hW)
-    exact ⟨I, hI, W', hW', fun t ht y hy ↦ hIW (mk_mem_prod ht hy)⟩
-  choose IE hIE WE hWE hE using fun (j : Fin (n + 1)) (hj : 0 < (j : ℕ)) ↦ key _ _ (hN j hj)
-  choose IV hIV WV hWV hVW using fun j : Fin (n + 1) ↦ key _ _ (hV j)
-  obtain ⟨IL, hIL, WL, hWL, hLW⟩ := key _ _ hWr
-  obtain ⟨ε₁, hε₁, hε₁I⟩ := Metric.mem_nhds_iff.1 (inter_mem
-    (Filter.iInter_mem.2 fun j ↦ inter_mem (Filter.iInter_mem.2 (hIE j)) (hIV j)) hIL)
-  -- The partner on the slice, for times below `min ε₁ 1`.
+  -- Small times keep chains near the broken chain in `N`, `V` and, at the last exit, in that
+  -- ball, with box parameters `< δ`.
+  obtain ⟨ε₁, hε₁, -, NE, VE, hNE, hVE, hmove⟩ := Chains.exists_forall_flowMove_mem φ
+    (fun j ↦ (P (0, s, v₀)).2.2 j) δ (N := N)
+    (V := fun j ↦ V j ∩ if j = n then (D.B n).readUnstable ⁻¹' closedBall v₀ ε else univ) hN
+    fun j ↦ inter_mem (hV j) (by
+      split_ifs with hj
+      · obtain rfl : j = Fin.last n := Fin.ext hj
+        exact hWr
+      · exact univ_mem)
+  -- The partner on the slice, for times below `ε₁`.
   obtain ⟨δ₁, hδ₁, N₁, hN₁, V₁, hV₁, N', hN', hpart⟩ :=
     ht.exists_eq_negGradientFlow_of_mem_paramChains_of_mem_unstableSet hΦ hU hv₀r hv₀ρ hv₀
-      hb.read_mem_unstableSet hH (lt_min hε₁ one_pos)
+      hb.read_mem_unstableSet hH hε₁
   -- The neighbourhoods asked of the chain before the move.
-  let Nc : ℕ → Set M := fun j ↦
-    if hj : j < n + 1 then N₁ j ∩ ⋂ h0 : 0 < j, WE ⟨j, hj⟩ h0 else univ
-  let Vc : ℕ → Set M := fun j ↦
-    if hj : j < n + 1 then WV ⟨j, hj⟩ ∩ (if j < n then V₁ j else N' ∩ WL) else univ
-  have hNc : ∀ j : Fin (n + 1), Nc j = N₁ j ∩ ⋂ h0 : 0 < (j : ℕ), WE j h0 := fun j ↦
-    dite_eq_left j.isLt
-  have hVc : ∀ j : Fin (n + 1), Vc j = WV j ∩ (if (j : ℕ) < n then V₁ j else N' ∩ WL) :=
-    fun j ↦ dite_eq_left j.isLt
-  have hNc_mem : ∀ j : Fin (n + 1), 0 < (j : ℕ) → Nc j ∈ 𝓝 ((P (0, s, v₀)).2.2 j).1 := by
+  have hNc : ∀ j : Fin (n + 1), 0 < (j : ℕ) → N₁ j ∩ NE j ∈ 𝓝 ((P (0, s, v₀)).2.2 j).1 := by
     intro j hj
-    rw [hNc]
-    refine inter_mem ?_ (Filter.iInter_mem.2 (hWE j))
-    obtain ⟨_ | i, hji⟩ := j
-    · exact absurd hj (lt_irrefl 0)
-    have hi : i < n := by omega
-    have h := hN₁ i hi
-    convert h using 2
-    have he := hb.followsFlow.entrance_succ ⟨i, hi⟩
-    rw [hb.exit_eq ⟨i, hi⟩] at he
-    exact he
-  have hVc_mem : ∀ j : Fin (n + 1), Vc j ∈ 𝓝 ((P (0, s, v₀)).2.2 j).2 := by
+    refine inter_mem ?_ (hNE j hj)
+    obtain ⟨i, rfl⟩ := Fin.exists_succ_eq.2 (Fin.pos_iff_ne_zero.1 hj)
+    rw [hb.entrance_succ_eq, Fin.val_succ]
+    exact hN₁ i i.isLt
+  have hVc : ∀ j : Fin (n + 1),
+      VE j ∩ (if (j : ℕ) < n then V₁ j else N') ∈ 𝓝 ((P (0, s, v₀)).2.2 j).2 := by
     intro j
-    rw [hVc]
-    refine inter_mem (hWV j) ?_
+    refine inter_mem (hVE j) ?_
     split_ifs with hj
-    · have h := hV₁ j hj
-      convert h using 2
-      exact hb.exit_eq ⟨j, hj⟩
-    · have hjl : j = Fin.last n := Fin.ext (by simp only [Fin.val_last]; omega)
-      subst hjl
-      exact inter_mem (hx₁ ▸ hN') hWL
+    · have hjl : j ≠ Fin.last n := by rintro rfl; simp at hj
+      obtain ⟨i, rfl⟩ := Fin.exists_castSucc_eq.2 hjl
+      rw [hb.exit_eq, Fin.val_castSucc]
+      exact hV₁ i i.isLt
+    · obtain rfl : j = Fin.last n := Fin.ext (by have := j.isLt; simp only [Fin.val_last]; omega)
+      rw [hb.exit_last_eq]
+      exact hN'
   filter_upwards [ht.eventually_exists_mem_paramChains_runsAlongBrokenTrajectory hb hisol he₀
     hΓ hy₀ hS₀r hH₀ hS₀ hΦ hρ₀ hρ₀r hnd hSt hUn
-    (lt_min hδ₁ (by positivity : 0 < δ / Real.exp 2)) hNc_mem hVc_mem hN₀]
+    (lt_min hδ₁ (by positivity : 0 < δ / Real.exp 2)) (N := fun j ↦ N₁ j ∩ NE j)
+    (V := fun j ↦ VE j ∩ if j < n then V₁ j else N') hNc hVc hN₀]
     with u ⟨c, hc, hcδ, hcN, hcV, hc0, hcu⟩
-  have hcN' : ∀ j : Fin (n + 1), (hj : 0 < (j : ℕ)) → (c.2.2 j).1 ∈ N₁ j ∩ WE j hj :=
-    fun j hj ↦ by
-      have h := hcN j hj
-      rw [hNc] at h
-      exact ⟨h.1, mem_iInter.1 h.2 hj⟩
-  have hcV' : ∀ j : Fin (n + 1), (c.2.2 j).2 ∈ WV j ∩
-      (if (j : ℕ) < n then V₁ j else N' ∩ WL) := fun j ↦ by
-    simpa only [hVc] using hcV j
-  have hcL : (c.2.2 (Fin.last n)).2 ∈ N' ∩ WL := by
-    have h := (hcV' (Fin.last n)).2
-    simpa only [Fin.val_last, lt_irrefl, ↓reduceIte] using h
-  obtain ⟨t, ht0, -, htε, hτa, y, hy, v, hv, -, hslice, hPc⟩ :=
-    hpart c hc (fun j ↦ (hcδ j).trans_le (min_le_left _ _)) (fun j hj ↦ (hcN' j hj).1)
-      (fun j hj ↦ by simpa only [hj, ↓reduceIte] using (hcV' j).2) hcL.1 hc0.1
-  have htI : ∀ i, t i ∈ ((⋂ j, (⋂ hj : 0 < ((j : Fin (n + 1)) : ℕ), IE j hj) ∩ IV j) ∩ IL) :=
-    fun i ↦ hε₁I (by
-      rw [mem_ball_zero_iff, Real.norm_eq_abs]
-      exact (htε i).trans_le (min_le_left _ _))
-  have ht1 : ∀ i, |t i| < 1 := fun i ↦ (htε i).trans_le (min_le_right _ _)
-  refine ⟨c.flowMove φ t, ?_, fun j ↦ ?_, fun j hj ↦ ?_, fun j ↦ ?_, ?_, hcu.flowMove t, ?_, ?_⟩
+  have hcL : (c.2.2 (Fin.last n)).2 ∈ N' := by
+    simpa only [Fin.val_last, lt_irrefl, ↓reduceIte] using (hcV (Fin.last n)).2
+  obtain ⟨t, ht0, -, htε, hτa, y, hy, v, hv, hvH, hrd, hPc⟩ :=
+    hpart c hc (fun j ↦ (hcδ j).trans_le (min_le_left _ _)) (fun j hj ↦ (hcN j hj).1)
+      (fun j hj ↦ by simpa only [hj, ↓reduceIte] using (hcV j).2) hcL hc0.1
+  obtain ⟨hmδ, hmN, hmV⟩ := hmove c t (fun j ↦ (param_mem_of_mem_pieceChains _ hc j).1)
+    (fun j ↦ (hcδ j).trans_le (min_le_right _ _)) (fun j hj ↦ (hcN j hj).2)
+    (fun j ↦ (hcV j).1) htε
+  refine ⟨c.flowMove φ t, ?_, hmδ, hmN, fun j ↦ (hmV j).1, ?_, hcu.flowMove t, ?_⟩
   · rw [← hPc]
     exact ht.isGluingChart.isParamChart.mem_paramChains _ ⟨hτa, hy, hv⟩
-  · rw [Chains.flowMove_snd_fst]
-    exact Real.mul_exp_sub_lt_of_lt_div_exp (param_mem_of_mem_pieceChains _ hc j).1
-      ((hcδ j).trans_le (min_le_right _ _))
-      (by linarith [(abs_lt.1 (ht1 j)).2, (abs_lt.1 (ht1 ((j : ℕ) + 1))).1])
-  · rw [Chains.flowMove_snd_snd]
-    exact hE j hj (t j) (mem_iInter.1 (mem_iInter.1 (htI j).1 j).1 hj) _ (hcN' j hj).2
-  · rw [Chains.flowMove_snd_snd]
-    exact hVW j _ (mem_iInter.1 (htI _).1 j).2 _ (hcV' j).1
-  · rw [Chains.flowMove_snd_snd]
-    simpa only [Fin.val_zero, ht0, Flow.map_zero_apply] using hc0
-  · exact hslice
-  · rw [Chains.flowMove_snd_snd]
-    exact hLW _ (htI _).2 _ hcL.2
+  · rw [Chains.flowMove_snd_snd_zero_fst φ ht0]
+    exact hc0
+  · have hL := (hmV (Fin.last n)).2
+    simp only [Fin.val_last, ↓reduceIte, mem_preimage] at hL
+    rw [hrd] at hL ⊢
+    exact ⟨hvH, hL⟩
 
 end BoxChainData
 

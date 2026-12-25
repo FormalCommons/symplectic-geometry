@@ -310,10 +310,8 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
       have hi : i < k := by omega
       have h := hN₀ i hi
       rw [(hfield₁ (i + 1) (by omega)).2.2.1, hw₁ i hi] at h
-      convert h using 2
-      have he := hb.followsFlow.entrance_succ ⟨i, by omega⟩
-      rw [hb.exit_eq ⟨i, by omega⟩] at he
-      exact he
+      rwa [show (Fin.castLE (by omega) ⟨i + 1, hji⟩ : Fin (n + 1)) = (⟨i, by omega⟩ : Fin n).succ
+        from Fin.ext (by simp), hb.entrance_succ_eq]
     · -- The neighbourhoods of the exit points.
       dsimp only
       split_ifs with hj

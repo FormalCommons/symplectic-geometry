@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import TauCeti.Dynamics.Flow.Stable
 import SymplecticGeometry.Analysis.SpecialFunctions.Exp
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.ContinuousOn
+import SymplecticGeometry.Dynamics.Flow.Tube
 
 /-!
 # Glued chains through several boxes
@@ -60,7 +61,8 @@ could not fill a neighbourhood of it in the corner model once `k ≥ 2`.
   box parameters changed to match; the identity for `t = 0` (`Chains.flowMove_zero`), and two
   moves compose by adding their times (`Chains.flowMove_flowMove`); it reads the times `t j`
   only for `j ≤ n` (`Chains.flowMove_congr`); times of absolute value `< ε` multiply the box
-  parameters by at most `exp (2 * ε)` (`Chains.flowMove_snd_fst_lt`). On a chain with one more
+  parameters by at most `exp (2 * ε)` (`Chains.flowMove_snd_fst_lt`), and small times keep a
+  chain near a reference chain (`Chains.exists_forall_flowMove_mem`). On a chain with one more
   piece at its end it is computed piece by piece (`Chains.flowMove_snoc`); with the times
   `Pi.single (k + 1) t`, it moves only the passage after box `k` (`Chains.flowMove_single_last`,
   `Chains.flowMove_single_snoc`).
@@ -304,6 +306,58 @@ theorem flowMove_snd_fst_lt (φ : Flow ℝ M) {t : ℕ → ℝ} {ε : ℝ} (ht :
   rw [flowMove_snd_fst]
   exact Real.mul_exp_sub_lt_of_lt_div_exp h0 hC
     (by linarith [le_abs_self (t j), neg_abs_le (t ((j : ℕ) + 1)), ht j, ht ((j : ℕ) + 1)])
+
+/-- **Small moves keep a chain near a reference chain.** Let `z j` be the entrance and exit points
+of a chain through `n` boxes, `δ > 0`, and let `N j` be neighbourhoods of the entrance points
+`(z j).1` into the boxes `0 < j`, and `V j` of the exit points `(z j).2`. Then there are `ε` with
+`0 < ε ≤ 1` and neighbourhoods `N' j` of the same entrance points and `V' j` of the same exit
+points such that, for every chain `c` with box parameters in `[0, δ / exp 2)`, entrance points into
+the boxes `0 < j` in `N' j` and exit points in `V' j`, and every family of times `t` with
+`|t i| < ε`, the moved chain `c.flowMove φ t` has box parameters `< δ`, entrance points into the
+boxes `0 < j` in `N j`, and exit points in `V j`. -/
+theorem exists_forall_flowMove_mem (φ : Flow ℝ M) (z : Fin n → M × M) (δ : ℝ) {N V : ℕ → Set M}
+    (hN : ∀ j : Fin n, 0 < (j : ℕ) → N j ∈ 𝓝 (z j).1) (hV : ∀ j : Fin n, V j ∈ 𝓝 (z j).2) :
+    ∃ ε > (0 : ℝ), ε ≤ 1 ∧ ∃ N' V' : ℕ → Set M,
+      (∀ j : Fin n, 0 < (j : ℕ) → N' j ∈ 𝓝 (z j).1) ∧ (∀ j : Fin n, V' j ∈ 𝓝 (z j).2) ∧
+      ∀ (c : Chains M n) (t : ℕ → ℝ), (∀ j, 0 ≤ c.2.1 j) → (∀ j, c.2.1 j < δ / Real.exp 2) →
+        (∀ j : Fin n, 0 < (j : ℕ) → (c.2.2 j).1 ∈ N' j) → (∀ j : Fin n, (c.2.2 j).2 ∈ V' j) →
+        (∀ i, |t i| < ε) →
+        (∀ j, (c.flowMove φ t).2.1 j < δ) ∧
+        (∀ j : Fin n, 0 < (j : ℕ) → ((c.flowMove φ t).2.2 j).1 ∈ N j) ∧
+        ∀ j : Fin n, ((c.flowMove φ t).2.2 j).2 ∈ V j := by
+  -- For each point, small times carry the points of a smaller neighbourhood into the given one.
+  choose IE hIE WE hWE hE using fun (j : Fin n) (hj : 0 < (j : ℕ)) ↦
+    Filter.mem_prod_iff.1 (φ.eventually_apply_mem_of_mem_nhds (hN j hj))
+  choose IV hIV WV hWV hVW using fun j : Fin n ↦
+    Filter.mem_prod_iff.1 (φ.eventually_apply_mem_of_mem_nhds (hV j))
+  obtain ⟨ε, hε, hεI⟩ := Metric.mem_nhds_iff.1
+    (Filter.iInter_mem.2 fun j ↦ inter_mem (Filter.iInter_mem.2 (hIE j)) (hIV j))
+  let NE : ℕ → Set M := fun j ↦ if hj : j < n then ⋂ h0 : 0 < j, WE ⟨j, hj⟩ h0 else univ
+  let VE : ℕ → Set M := fun j ↦ if hj : j < n then WV ⟨j, hj⟩ else univ
+  have hNE : ∀ j : Fin n, NE j = ⋂ h0 : 0 < (j : ℕ), WE j h0 := fun j ↦ dite_eq_left j.isLt
+  have hVE : ∀ j : Fin n, VE j = WV j := fun j ↦ dite_eq_left j.isLt
+  refine ⟨min ε 1, lt_min hε one_pos, min_le_right _ _, NE, VE,
+    fun j _ ↦ (hNE j).symm ▸ Filter.iInter_mem.2 (hWE j), fun j ↦ (hVE j).symm ▸ hWV j, ?_⟩
+  intro c t hc0 hcδ hcN hcV ht
+  have htI : ∀ i (j : Fin n), t i ∈ (⋂ hj : 0 < (j : ℕ), IE j hj) ∩ IV j := fun i j ↦
+    mem_iInter.1 (hεI (by
+      rw [mem_ball_zero_iff, Real.norm_eq_abs]
+      exact (ht i).trans_le (min_le_left _ _))) j
+  refine ⟨fun j ↦ flowMove_snd_fst_lt φ (fun i ↦ (ht i).trans_le (min_le_right _ _)) (hc0 j)
+    (by rw [mul_one]; exact hcδ j), fun j hj ↦ ?_, fun j ↦ ?_⟩
+  · have h := hcN j hj
+    rw [hNE] at h
+    rw [flowMove_snd_snd]
+    exact hE j hj (mk_mem_prod (mem_iInter.1 (htI _ j).1 hj) (mem_iInter.1 h hj))
+  · have h := hcV j
+    rw [hVE] at h
+    rw [flowMove_snd_snd]
+    exact hVW j (mk_mem_prod (htI _ j).2 h)
+
+/-- If `t 0 = 0`, the move `c.flowMove φ t` keeps the entrance point into box `0`. -/
+theorem flowMove_snd_snd_zero_fst (φ : Flow ℝ M) {t : ℕ → ℝ} (ht : t 0 = 0) {k : ℕ}
+    (c : Chains M (k + 1)) : ((c.flowMove φ t).2.2 0).1 = (c.2.2 0).1 := by
+  simp only [flowMove_snd_snd, Fin.val_zero, ht, Flow.map_zero_apply]
 
 /-- If `t 0 = 0`, moving the first point of `c.flowMove φ t` by `φ (t 0)` changes nothing. -/
 theorem mk_flowMove_snd_of_apply_zero (φ : Flow ℝ M) {t : ℕ → ℝ} (ht : t 0 = 0)
