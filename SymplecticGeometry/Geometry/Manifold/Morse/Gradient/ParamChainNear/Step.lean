@@ -273,8 +273,8 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
     have hok : ((P (0, s, v₀)).2.2 ⟨k, by omega⟩).2 = w k := hb.exit_eq ⟨k, by omega⟩
     have hek : ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).1 =
         negGradientFlow g hf (T (k + 1)) (w k) := by
-      rw [← hok]
-      exact hb.followsFlow.entrance_succ ⟨k, by omega⟩
+      rw [show (⟨k + 1, by omega⟩ : Fin (n + 1)) = (⟨k, by omega⟩ : Fin n).succ
+        from Fin.ext (by simp), hb.entrance_succ_eq]
     have ha₀ : 0 < a₀ := ht.isGluingChart.isParamChart.pos
     have hr : 0 < r (k + 1) := hr'e ▸ hρ₂.trans hρ₂r
     -- The piece of box `k + 1` along `u`.
@@ -319,8 +319,8 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
       · have hi : (j : ℕ) < k := by omega
         have h := hV₀ j hi
         rw [hw₁ j hi] at h
-        convert h using 2
-        exact hb.exit_eq ⟨j, by omega⟩
+        rwa [show (Fin.castLE (by omega) j : Fin (n + 1)) = (⟨j, by omega⟩ : Fin n).castSucc
+          from Fin.ext (by simp), hb.exit_eq]
     filter_upwards [hpiece,
       IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_succ_mem_orbit hb hisol
         ⟨k, by omega⟩]
