@@ -68,8 +68,9 @@ namespace SymplecticGeometry
 
 open TauCeti ContinuousLinearMap
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [FiniteDimensional ℂ F]
 
 /-- A smooth family `h t` of invertible real-linear maps of `F` commuting with `i` is reached from
@@ -114,18 +115,18 @@ variable (F) in
 there is a smooth complex frame `ψ₁` on all of `ℝ` that agrees with its shift by one near `0`:
 `ψ₁ (s + 1) = ψ₁ s` for `|s| ≤ 1/3`. -/
 private theorem exists_complexFrame_add_one_eq (hdim : finrank ℝ E = 2 * finrank ℂ F)
-    {γ : ℝ → M} (hγ : ContMDiff 𝓘(ℝ) 𝓘(ℝ, E) ∞ γ) (hγp : Function.Periodic γ 1)
+    {γ : ℝ → M} (hγ : ContMDiff 𝓘(ℝ) I ∞ γ) (hγp : Function.Periodic γ 1)
     {J : ℝ → E →L[ℝ] E}
     (hJ : ∀ t₀, ContMDiffAt 𝓘(ℝ) 𝓘(ℝ, E →L[ℝ] E) ∞
-      (inTangentCoordinates 𝓘(ℝ, E) 𝓘(ℝ, E) γ γ J t₀) t₀)
+      (inTangentCoordinates I I γ γ J t₀) t₀)
     (hJp : Function.Periodic J 1) (hJJ : ∀ t v, J t (J t v) = -v) :
     ∃ ψ₁ : ℝ → F →L[ℝ] E,
       (∀ t₀, ContMDiffAt 𝓘(ℝ) 𝓘(ℝ, F →L[ℝ] E) ∞
-        (inTangentCoordinates 𝓘(ℝ, F) 𝓘(ℝ, E) (fun _ ↦ (0 : F)) γ ψ₁ t₀) t₀) ∧
+        (inTangentCoordinates 𝓘(ℝ, F) I (fun _ ↦ (0 : F)) γ ψ₁ t₀) t₀) ∧
       (∀ t, (ψ₁ t).IsInvertible) ∧ (∀ t v, ψ₁ t (Complex.I • v) = J t (ψ₁ t v)) ∧
       ∀ s, -(1 / 3) ≤ s → s ≤ 1 / 3 → ψ₁ (s + 1) = ψ₁ s := by
   have : CompleteSpace F := FiniteDimensional.completeSpace ℂ F
-  have : IsManifold 𝓘(ℝ, E) (∞ + 1) M := IsManifold.of_le (n := ∞) (by simp)
+  have : IsManifold I (∞ + 1) M := IsManifold.of_le (n := ∞) (by simp)
   have : FiniteDimensional ℝ F := Module.Finite.trans ℂ F
   -- A smooth complex frame `ψ₀` along `γ`, and its shift `ψ₂`.
   obtain ⟨ψ₀', hψ₀', hψ₀I, hψ₀L⟩ := exists_contMDiffAt_inTangentCoordinates_complexFrame
@@ -133,21 +134,21 @@ private theorem exists_complexFrame_add_one_eq (hdim : finrank ℝ E = 2 * finra
   let ψ₀ : ℝ → F →L[ℝ] E := fun t ↦ ψ₀' t
   let ψ₂ : ℝ → F →L[ℝ] E := fun t ↦ ψ₀ (t - 1)
   have hψ₀ (t₀ : ℝ) : ContMDiffAt 𝓘(ℝ) 𝓘(ℝ, F →L[ℝ] E) ∞
-      (inTangentCoordinates 𝓘(ℝ, F) 𝓘(ℝ, E) (fun _ ↦ (0 : F)) γ ψ₀ t₀) t₀ :=
+      (inTangentCoordinates 𝓘(ℝ, F) I (fun _ ↦ (0 : F)) γ ψ₀ t₀) t₀ :=
     hψ₀' _ t₀
   have hγ1 (t : ℝ) : γ (t - 1) = γ t := hγp.sub_eq t
   have hψ₂ (t₀ : ℝ) : ContMDiffAt 𝓘(ℝ) 𝓘(ℝ, F →L[ℝ] E) ∞
-      (inTangentCoordinates 𝓘(ℝ, F) 𝓘(ℝ, E) (fun _ ↦ (0 : F)) γ ψ₂ t₀) t₀ := by
+      (inTangentCoordinates 𝓘(ℝ, F) I (fun _ ↦ (0 : F)) γ ψ₂ t₀) t₀ := by
     have hsub : ContMDiffAt 𝓘(ℝ) 𝓘(ℝ) ∞ (fun t : ℝ ↦ t - 1) t₀ :=
       (contDiff_id.sub contDiff_const).contMDiff.contMDiffAt
     refine ((hψ₀ (t₀ - 1)).comp t₀ hsub).congr_of_eventuallyEq ?_
-    have hO : γ ⁻¹' (chartAt E (γ t₀)).source ∈ 𝓝 t₀ :=
+    have hO : γ ⁻¹' (chartAt H (γ t₀)).source ∈ 𝓝 t₀ :=
       hγ.continuous.continuousAt.preimage_mem_nhds
-        ((chartAt E (γ t₀)).open_source.mem_nhds (mem_chart_source E (γ t₀)))
+        ((chartAt H (γ t₀)).open_source.mem_nhds (mem_chart_source H (γ t₀)))
     filter_upwards [hO] with t ht
-    have ht' : γ (t - 1) ∈ (chartAt E (γ (t₀ - 1))).source := by rwa [hγ1, hγ1]
-    refine (inTangentCoordinates_eq_tangentCoordChange_comp 𝓘(ℝ, E) (f := fun _ ↦ (0 : F))
-      ψ₂ ht).trans (Eq.trans ?_ (inTangentCoordinates_eq_tangentCoordChange_comp 𝓘(ℝ, E)
+    have ht' : γ (t - 1) ∈ (chartAt H (γ (t₀ - 1))).source := by rwa [hγ1, hγ1]
+    refine (inTangentCoordinates_eq_tangentCoordChange_comp I (f := fun _ ↦ (0 : F))
+      ψ₂ ht).trans (Eq.trans ?_ (inTangentCoordinates_eq_tangentCoordChange_comp I
         (f := fun _ ↦ (0 : F)) ψ₀ ht').symm)
     simp only [hγ1, ψ₂]
   -- `ψ₀` and `ψ₂` are complex frames for `J`.
@@ -159,12 +160,12 @@ private theorem exists_complexFrame_add_one_eq (hdim : finrank ℝ E = 2 * finra
   -- The transition `h t = ψ₀(t)⁻¹ ∘ ψ₂(t)`, a smooth family of complex automorphisms of `F`.
   let h : ℝ → F →L[ℝ] F := fun t ↦ (ψ₀ t).inverse ∘L ψ₂ t
   have hv {ψ : ℝ → F →L[ℝ] E} (hψ : ∀ t₀, ContMDiffAt 𝓘(ℝ) 𝓘(ℝ, F →L[ℝ] E) ∞
-      (inTangentCoordinates 𝓘(ℝ, F) 𝓘(ℝ, E) (fun _ ↦ (0 : F)) γ ψ t₀) t₀) (w : F) :
-      ContMDiff 𝓘(ℝ) 𝓘(ℝ, E).tangent ∞ fun t ↦ (⟨γ t, ψ t w⟩ : TangentBundle 𝓘(ℝ, E) M) :=
-    (contMDiff_of_contMDiffAt_inTangentCoordinates 𝓘(ℝ, E) hγ hψ).comp
+      (inTangentCoordinates 𝓘(ℝ, F) I (fun _ ↦ (0 : F)) γ ψ t₀) t₀) (w : F) :
+      ContMDiff 𝓘(ℝ) I.tangent ∞ fun t ↦ (⟨γ t, ψ t w⟩ : TangentBundle I M) :=
+    (contMDiff_of_contMDiffAt_inTangentCoordinates I hγ hψ).comp
       (contMDiff_id.prodMk contMDiff_const)
-  let A (t : ℝ) : F ≃L[ℝ] TangentSpace 𝓘(ℝ, E) (γ t) := (hψ₀L' t).choose
-  have hA (t : ℝ) : (A t : F →L[ℝ] TangentSpace 𝓘(ℝ, E) (γ t)) = ψ₀ t := (hψ₀L' t).choose_spec
+  let A (t : ℝ) : F ≃L[ℝ] TangentSpace I (γ t) := (hψ₀L' t).choose
+  have hA (t : ℝ) : (A t : F →L[ℝ] TangentSpace I (γ t)) = ψ₀ t := (hψ₀L' t).choose_spec
   have hh : ContDiff ℝ ∞ h := contDiff_iff_contDiffAt.2 fun t₀ ↦
     (Bundle.contDiffAt_continuousLinearEquiv_symm_comp_of_contMDiffAt (f := γ) (A := A)
       (ψ := ψ₂) (fun v ↦ by
@@ -186,7 +187,7 @@ private theorem exists_complexFrame_add_one_eq (hdim : finrank ℝ E = 2 * finra
   have hhL (t : ℝ) : (h t).IsInvertible := (hψ₀L' t).inverse.comp (hψ₂L t)
   -- The frame `ψ₁ t = ψ₀ t ∘ c t`, equal to `ψ₀` for `t ≤ 1/3` and to `ψ₂` for `t ≥ 2/3`.
   obtain ⟨c, hc, hcL, hcI, hc₀, hc₁⟩ := exists_contDiff_eq_id_eq hh hhL hhI
-  refine ⟨fun t ↦ ψ₀ t ∘L c t, fun t₀ ↦ ContMDiffAt.inTangentCoordinates_clm_comp 𝓘(ℝ, E)
+  refine ⟨fun t ↦ ψ₀ t ∘L c t, fun t₀ ↦ ContMDiffAt.inTangentCoordinates_clm_comp I
     (hψ₀ t₀) hc.contMDiff.contMDiffAt, fun t ↦ (hψ₀L' t).comp (hcL t),
     fun t v ↦ by simp only [ContinuousLinearMap.comp_apply, hcI, hψ₀I'], fun s hs₀ hs₁ ↦ ?_⟩
   simp only [hc₀ s hs₁, hc₁ (s + 1) (by linarith), hψ₀h, ContinuousLinearMap.comp_id, ψ₂,
@@ -199,24 +200,24 @@ For a finite-dimensional complex space `F` with `dim_ℝ E = 2 dim_ℂ F`, there
 real-linear maps `ψ t : F → T_(γ t) M`, of period one in `t`, smooth into the tangent bundle on
 each vector, with `ψ t (i v) = J t (ψ t v)`. -/
 theorem exists_contMDiff_periodic_complexFrame (hdim : finrank ℝ E = 2 * finrank ℂ F)
-    {γ : ℝ → M} (hγ : ContMDiff 𝓘(ℝ) 𝓘(ℝ, E) ∞ γ) (hγp : Function.Periodic γ 1)
+    {γ : ℝ → M} (hγ : ContMDiff 𝓘(ℝ) I ∞ γ) (hγp : Function.Periodic γ 1)
     {J : ℝ → E →L[ℝ] E}
     (hJ : ∀ t₀, ContMDiffAt 𝓘(ℝ) 𝓘(ℝ, E →L[ℝ] E) ∞
-      (inTangentCoordinates 𝓘(ℝ, E) 𝓘(ℝ, E) γ γ J t₀) t₀)
+      (inTangentCoordinates I I γ γ J t₀) t₀)
     (hJp : Function.Periodic J 1) (hJJ : ∀ t v, J t (J t v) = -v) :
     ∃ ψ : ℝ → F →L[ℝ] E, (∀ t, (ψ t).IsInvertible) ∧ Function.Periodic ψ 1 ∧
-      (∀ v, ContMDiff 𝓘(ℝ) 𝓘(ℝ, E).tangent ∞
-        fun t ↦ (⟨γ t, ψ t v⟩ : TangentBundle 𝓘(ℝ, E) M)) ∧
+      (∀ v, ContMDiff 𝓘(ℝ) I.tangent ∞
+        fun t ↦ (⟨γ t, ψ t v⟩ : TangentBundle I M)) ∧
       ∀ t v, ψ t (Complex.I • v) = J t (ψ t v) := by
-  have : IsManifold 𝓘(ℝ, E) (∞ + 1) M := IsManifold.of_le (n := ∞) (by simp)
+  have : IsManifold I (∞ + 1) M := IsManifold.of_le (n := ∞) (by simp)
   obtain ⟨ψ₁, hψ₁, hψ₁L, hψ₁I, hψ₁_add⟩ :=
     exists_complexFrame_add_one_eq F hdim hγ hγp hJ hJp hJJ
   -- The periodic extension of `ψ₁`.
   refine ⟨fun t ↦ ψ₁ (Int.fract t), fun t ↦ hψ₁L _, fun t ↦ by simp [Int.fract_add_one],
     fun v ↦ ?_, fun t v ↦ ?_⟩
-  · have hψ₁v : ContMDiff 𝓘(ℝ) 𝓘(ℝ, E).tangent ∞
-        fun t ↦ (⟨γ t, ψ₁ t v⟩ : TangentBundle 𝓘(ℝ, E) M) :=
-      (contMDiff_of_contMDiffAt_inTangentCoordinates 𝓘(ℝ, E) hγ hψ₁).comp
+  · have hψ₁v : ContMDiff 𝓘(ℝ) I.tangent ∞
+        fun t ↦ (⟨γ t, ψ₁ t v⟩ : TangentBundle I M) :=
+      (contMDiff_of_contMDiffAt_inTangentCoordinates I hγ hψ₁).comp
         (contMDiff_id.prodMk contMDiff_const)
     intro t₀
     have hsub : ContMDiffAt 𝓘(ℝ) 𝓘(ℝ) ∞ (fun t : ℝ ↦ t - ⌊t₀⌋) t₀ :=
