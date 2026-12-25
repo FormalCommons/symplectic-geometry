@@ -12,7 +12,7 @@ public import TauCeti.Geometry.Manifold.MFDeriv.FixedPoint
 public import TauCeti.Geometry.Symplectic.Floer.Chart
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
-import SymplecticGeometry.Analysis.Convex.OrderPolytope
+import SymplecticGeometry.Analysis.Convex.OrderPolytope.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.PartialFDerivWithin
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Order.ConditionallyCompleteLattice.Indexed

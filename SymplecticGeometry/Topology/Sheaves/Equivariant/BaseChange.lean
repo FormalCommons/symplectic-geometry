@@ -80,14 +80,17 @@ theorem pullbackAction_eq_pullback_map_comp_pullbackPushforwardBaseChange_app
   have h₃ := Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app A
     (f' := f) (i := actionHom ρ g) (i' := actionHom σ g) (f := f)
     (actionHom_comp_eq_comp_actionHom f hf g).symm F U
+  rw [Sheaf.pushforwardObjObjIso_hom_def, Sheaf.pushforwardObjObjIso_hom_def] at h₃
+  -- the identities in `h₃` are those of sections that agree only after unfolding the pushforwards
+  replace h₃ := (whisker_eq _ (Category.comp_id _)).symm.trans (h₃.trans (Category.id_comp _))
   rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app,
     Presheaf.pushforward_map_app, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
   refine (whisker_eq _ (Category.comp_id _).symm).trans (h₁.trans ?_)
   simp only [Opposite.unop_op]
-  rw [← reassoc_of% h₂, h₃]
+  rw [← reassoc_of% h₂]
   -- `homMk` of a morphism of presheaves has that morphism as its underlying morphism, and the
   -- presheaf of a sheaf is its `obj`; both hold by definition
-  rfl
+  exact (whisker_eq _ h₃).symm
 
 section Group
 
