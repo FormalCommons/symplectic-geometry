@@ -34,8 +34,8 @@ neighbourhood of `y`, which is an open neighbourhood of `p y`. The argument is t
 `EquivariantStructure.exists_pullbackPushforwardUnit_app_eq` in `Equivariant/Descent.lean`. No
 finiteness of `K` is needed.
 
-When moreover `K` is finite, `Y` is Hausdorff, and the stabilizer of each point `y` has an order
-invertible in `k` and acts by the identity on the stalk of `F` at `y`
+When moreover `K` is finite, `Y` is Hausdorff, and the stabilizer of each point `y` acts by the
+identity on the stalk of `F` at `y`
 (`EquivariantStructure.stalkAction`), the morphism is also onto on stalks, since every germ is the
 germ of an invariant section (`EquivariantStructure.exists_mem_invariantSubmodule_germ_eq`). So it
 is an isomorphism, and `F` is the pullback of its sheaf of invariant sections.
@@ -55,8 +55,7 @@ is an isomorphism, and `F` is the pullback of its sheaf of invariant sections.
   morphism is injective on stalks and a monomorphism.
 * `stalkFunctor_map_fromPullbackInvariantPushforward_surjective` and
   `isIso_fromPullbackInvariantPushforward`: when moreover `K` is finite, `Y` is Hausdorff and the
-  stabilizers act trivially on the stalks, with orders invertible in `k`, it is onto on stalks and
-  an isomorphism.
+  stabilizers act trivially on the stalks, it is onto on stalks and an isomorphism.
 * `SymplecticGeometry.EquivariantStructure.pullbackInvariantPushforwardIso`: the isomorphism
   `p^* (p_* F)^K ≅ F` in that case, with `pullbackInvariantPushforwardIso_hom`. Its forward map
   is equivariant by `isHom_fromPullbackInvariantPushforward`, and its inverse then by `IsHom.inv`.
@@ -216,17 +215,16 @@ theorem isHom_fromPullbackInvariantPushforward :
     exact congrArg (fun φ ↦ F.obj.map φ _) (Subsingleton.elim _ _)
 
 /-- Let `K` be finite, `Y` Hausdorff, and `p` an open map whose fibres are the `K`-orbits. At a
-point `y` whose stabilizer has an order invertible in `k` and acts by the identity on the stalk of
-`F` at `y`, the map of `fromPullbackInvariantPushforward` on the stalks at `y` is surjective. -/
+point `y` whose stabilizer acts by the identity on the stalk of `F` at `y`, the map of
+`fromPullbackInvariantPushforward` on the stalks at `y` is surjective. -/
 theorem stalkFunctor_map_fromPullbackInvariantPushforward_surjective [Finite K] [T2Space Y]
     (hopen : IsOpenMap p) (horb : ∀ y z, p y = p z → ∃ g, ρ g y = z) {y : Y}
-    (hunit : IsUnit (Nat.card {g : K // ρ g y = y} : k))
     (hstab : ∀ {g : K} (hg : ρ g y = y), e.stalkAction hg = 𝟙 _) :
     Function.Surjective
       ((Presheaf.stalkFunctor _ y).map (e.fromPullbackInvariantPushforward p hp).hom) := by
   intro x
   obtain ⟨V, hy, t, ht, rfl⟩ :=
-    e.exists_mem_invariantSubmodule_germ_eq p hp hopen horb hunit hstab x
+    e.exists_mem_invariantSubmodule_germ_eq p hp hopen horb hstab x
   refine ⟨(Sheaf.stalkPullbackIso (ModuleCat k) p (e.invariantPushforward p hp) y).hom
     ((e.invariantPushforward p hp).presheaf.germ V (p y) hy
       ((e.invariantPushforwardObjEquiv p hp V).symm ⟨t, ht⟩)), ?_⟩
@@ -234,41 +232,37 @@ theorem stalkFunctor_map_fromPullbackInvariantPushforward_surjective [Finite K] 
     LinearEquiv.apply_symm_apply]
 
 /-- Let `K` be finite, `Y` Hausdorff, and `p` an open map whose fibres are the `K`-orbits. If the
-stabilizer of every point has an order invertible in `k` and acts by the identity on the stalk of
-`F` at that point, then `fromPullbackInvariantPushforward` is an isomorphism. -/
+stabilizer of every point acts by the identity on the stalk of `F` at that point, then
+`fromPullbackInvariantPushforward` is an isomorphism. -/
 theorem isIso_fromPullbackInvariantPushforward [Finite K] [T2Space Y] (hopen : IsOpenMap p)
     (horb : ∀ y z, p y = p z → ∃ g, ρ g y = z)
-    (hunit : ∀ y, IsUnit (Nat.card {g : K // ρ g y = y} : k))
     (hstab : ∀ {g : K} {y : Y} (hg : ρ g y = y), e.stalkAction hg = 𝟙 _) :
     IsIso (e.fromPullbackInvariantPushforward p hp) :=
   have (y : Y) := (ConcreteCategory.isIso_iff_bijective _).2
     ⟨e.stalkFunctor_map_fromPullbackInvariantPushforward_injective p hp hopen horb y,
-      e.stalkFunctor_map_fromPullbackInvariantPushforward_surjective p hp hopen horb (hunit y)
-        hstab⟩
+      e.stalkFunctor_map_fromPullbackInvariantPushforward_surjective p hp hopen horb hstab⟩
   Presheaf.isIso_of_stalkFunctor_map_iso _
 
 /-- Let `K` be finite, `Y` Hausdorff, and `p` an open map whose fibres are the `K`-orbits. If the
-stabilizer of every point has an order invertible in `k` and acts by the identity on the stalk of
-`F` at that point, then `F` is the pullback `p^* (p_* F)^K` of its sheaf of invariant sections.
+stabilizer of every point acts by the identity on the stalk of `F` at that point, then `F` is the
+pullback `p^* (p_* F)^K` of its sheaf of invariant sections.
 The forward map is `fromPullbackInvariantPushforward` (`pullbackInvariantPushforwardIso_hom`),
 described on germs by
 `stalkFunctor_map_fromPullbackInvariantPushforward_stalkPullbackIso_hom_germ`, and it is
 equivariant (`isHom_fromPullbackInvariantPushforward`; `IsHom.inv` for the inverse). -/
 noncomputable def pullbackInvariantPushforwardIso [Finite K] [T2Space Y] (hopen : IsOpenMap p)
     (horb : ∀ y z, p y = p z → ∃ g, ρ g y = z)
-    (hunit : ∀ y, IsUnit (Nat.card {g : K // ρ g y = y} : k))
     (hstab : ∀ {g : K} {y : Y} (hg : ρ g y = y), e.stalkAction hg = 𝟙 _) :
     (Sheaf.pullback _ p).obj (e.invariantPushforward p hp) ≅ F :=
-  have := e.isIso_fromPullbackInvariantPushforward p hp hopen horb hunit hstab
+  have := e.isIso_fromPullbackInvariantPushforward p hp hopen horb hstab
   asIso (e.fromPullbackInvariantPushforward p hp)
 
 /-- The forward map of `pullbackInvariantPushforwardIso` is `fromPullbackInvariantPushforward`. -/
 @[simp]
 theorem pullbackInvariantPushforwardIso_hom [Finite K] [T2Space Y] (hopen : IsOpenMap p)
     (horb : ∀ y z, p y = p z → ∃ g, ρ g y = z)
-    (hunit : ∀ y, IsUnit (Nat.card {g : K // ρ g y = y} : k))
     (hstab : ∀ {g : K} {y : Y} (hg : ρ g y = y), e.stalkAction hg = 𝟙 _) :
-    (e.pullbackInvariantPushforwardIso p hp hopen horb hunit hstab).hom =
+    (e.pullbackInvariantPushforwardIso p hp hopen horb hstab).hom =
       e.fromPullbackInvariantPushforward p hp := (rfl)
 
 end Group
