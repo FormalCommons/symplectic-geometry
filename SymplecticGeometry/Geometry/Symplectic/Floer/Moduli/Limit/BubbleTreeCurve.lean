@@ -141,6 +141,10 @@ theorem ext {T T' : BubbleLevelTree w₀} (hι : T.ι = T'.ι) (hroot : T.root �
 theorem parent_root : T.parent T.root = none :=
   (T.parent_eq_none_iff _).2 rfl
 
+/-- Every level other than `root` has a parent. -/
+theorem exists_parent_eq_some {i : T.ι} (h : i ≠ T.root) : ∃ j, T.parent i = some j :=
+  Option.ne_none_iff_exists'.1 (mt (T.parent_eq_none_iff i).1 h)
+
 /-- No level is its own parent. -/
 @[simp]
 theorem parent_ne_some_self (i : T.ι) : T.parent i ≠ some i :=
