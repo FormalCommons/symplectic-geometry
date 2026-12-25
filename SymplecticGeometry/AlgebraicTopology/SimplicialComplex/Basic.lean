@@ -88,6 +88,8 @@ Supplementary API for Mathlib's abstract simplicial complexes.
   equivalence `e`, a precomplex has as faces the finite sets whose images under `e` are faces.
 * `PreAbstractSimplicialComplex.mem_map_equiv_iff`: relabelled along an equivalence `e`, a
   precomplex has as faces the finite sets whose images under `e.symm` are faces.
+* `PreAbstractSimplicialComplex.map_symm_of_map_eq`: if relabelling `K` along an equivalence
+  `e` gives `L`, then relabelling `L` along `e.symm` gives back `K`.
 -/
 
 public section
@@ -469,6 +471,14 @@ under the inverse `e.symm` are faces. -/
 theorem mem_map_equiv_iff [DecidableEq κ] (e : ι ≃ κ) {K : PreAbstractSimplicialComplex ι}
     {σ : Finset κ} : σ ∈ K.map e ↔ σ.map e.symm.toEmbedding ∈ K := by
   simpa only [Equiv.symm_symm] using mem_map_equiv_symm_iff e.symm (K := K) (σ := σ)
+
+/-- If relabelling `K` along an equivalence `e` gives `L`, then relabelling `L` along `e.symm`
+gives back `K`. -/
+theorem map_symm_of_map_eq [DecidableEq ι] [DecidableEq κ] (e : ι ≃ κ)
+    {K : PreAbstractSimplicialComplex ι} {L : PreAbstractSimplicialComplex κ}
+    (h : K.map e.toEmbedding = L) :
+    L.map e.symm.toEmbedding = K := by
+  rw [← h, Equiv.coe_toEmbedding, Equiv.coe_toEmbedding, map_map, Equiv.symm_comp_self, map_id]
 
 end MapEquiv
 

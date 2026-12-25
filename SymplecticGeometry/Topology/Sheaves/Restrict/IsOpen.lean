@@ -5,13 +5,15 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Topology.Sheaves.Restrict.Pushforward
 public import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
 
 /-!
 # Restricting sheaves to an open subset given as a set
 
-The declarations of `SymplecticGeometry.Topology.Sheaves.Restrict.Basic` and
-`SymplecticGeometry.Topology.Sheaves.Restrict.Stalks` for an open subset `s` of `X`, given as a
+The declarations of `SymplecticGeometry.Topology.Sheaves.Restrict.Basic`,
+`SymplecticGeometry.Topology.Sheaves.Restrict.Stalks` and
+`SymplecticGeometry.Topology.Sheaves.Restrict.Pushforward` for an open subset `s` of `X`, given as a
 set with `hs : IsOpen s`, with the inclusion written as `ContinuousMap.subtypeVal s`.
 
 ## Main declarations
@@ -31,6 +33,11 @@ set with `hs : IsOpen s`, with the inclusion written as `ContinuousMap.subtypeVa
   reassociate without unfolding.
   The unit is written the same way, as a restriction map of `F` followed by these two
   `eqToHom`s (`IsOpen.sheafRestrictPushforwardAdjunction_unit_app_hom_app`), as for opens.
+* `IsOpen.sheafRestrictPushforwardLift`, with
+  `IsOpen.restrictAlongInclusion_map_sheafRestrictPushforwardLift` and
+  `IsOpen.restrictAlongInclusion_map_sheafRestrictPushforwardLift_of_le`: the lift of
+  `SymplecticGeometry.Topology.Sheaves.Restrict.Pushforward` of a morphism on `s ⊓ U`, for the
+  open `⟨s, hs⟩`, as its `_def` lemma says.
 -/
 
 public section
@@ -190,6 +197,68 @@ lemma sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIso_hom (F : X.She
     (⟨s, hs⟩ : Opens X).sheafRestrict.map ((hs.sheafRestrictPushforwardAdjunction A).homEquiv F G
       (f ≫ (hs.sheafRestrictPushforwardIso G).hom)) = f :=
   Opens.sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIso_hom ⟨s, hs⟩ F G f
+
+/-! ### Lifting a morphism on `s ⊓ U`
+
+`TopologicalSpace.Opens.sheafRestrictPushforwardLift` and the lemmas about it, for the open
+`⟨s, hs⟩` and the pushforward along `TopCat.ofHom (ContinuousMap.subtypeVal s)`. -/
+
+section Lift
+
+variable {U : Opens X} {F : (TopCat.of U).Sheaf A} {G : (TopCat.of s).Sheaf A}
+
+/-- For an open subset `s` of `X`, an open `U` of `X`, a sheaf `F` on `U` and a sheaf `G` on `s`,
+the morphism from `F` to the restriction to `U` of the pushforward of `G` along
+`ContinuousMap.subtypeVal s` attached to a morphism `y` from the restriction of `F` to `s ⊓ U` to
+that of `G`: `TopologicalSpace.Opens.sheafRestrictPushforwardLift` for the open `⟨s, hs⟩`, as
+`IsOpen.sheafRestrictPushforwardLift_def` says. -/
+noncomputable def sheafRestrictPushforwardLift
+    (y : (Opens.restrictAlongInclusion (inf_le_right : (⟨s, hs⟩ : Opens X) ⊓ U ≤ U)).obj F ⟶
+      (Opens.restrictAlongInclusion (inf_le_left : (⟨s, hs⟩ : Opens X) ⊓ U ≤ ⟨s, hs⟩)).obj G) :
+    F ⟶ U.sheafRestrict.obj
+      ((TopCat.Sheaf.pushforward A (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj G) :=
+  Opens.sheafRestrictPushforwardLift (W := ⟨s, hs⟩) y
+
+/-- The morphism `IsOpen.sheafRestrictPushforwardLift` is
+`TopologicalSpace.Opens.sheafRestrictPushforwardLift` of the open `⟨s, hs⟩`. -/
+lemma sheafRestrictPushforwardLift_def
+    (y : (Opens.restrictAlongInclusion (inf_le_right : (⟨s, hs⟩ : Opens X) ⊓ U ≤ U)).obj F ⟶
+      (Opens.restrictAlongInclusion (inf_le_left : (⟨s, hs⟩ : Opens X) ⊓ U ≤ ⟨s, hs⟩)).obj G) :
+    hs.sheafRestrictPushforwardLift y = Opens.sheafRestrictPushforwardLift (W := ⟨s, hs⟩) y :=
+  (rfl)
+
+/-- The restriction to `s ⊓ U` of `IsOpen.sheafRestrictPushforwardLift y`, read as a morphism to
+the restriction of `G` to `s ⊓ U` through
+`TopologicalSpace.Opens.restrictAlongInclusionSheafRestrictPushforwardIso`, is `y`. -/
+@[reassoc]
+theorem restrictAlongInclusion_map_sheafRestrictPushforwardLift
+    (y : (Opens.restrictAlongInclusion (inf_le_right : (⟨s, hs⟩ : Opens X) ⊓ U ≤ U)).obj F ⟶
+      (Opens.restrictAlongInclusion (inf_le_left : (⟨s, hs⟩ : Opens X) ⊓ U ≤ ⟨s, hs⟩)).obj G) :
+    (Opens.restrictAlongInclusion (inf_le_right : (⟨s, hs⟩ : Opens X) ⊓ U ≤ U)).map
+        (hs.sheafRestrictPushforwardLift y) ≫
+        (Opens.restrictAlongInclusionSheafRestrictPushforwardIso (W := ⟨s, hs⟩) inf_le_right
+          inf_le_left G).hom =
+      y :=
+  Opens.restrictAlongInclusion_map_sheafRestrictPushforwardLift y
+
+/-- For an open `W' ≤ s ⊓ U`, the restriction to `W'` of `IsOpen.sheafRestrictPushforwardLift y`,
+read as in `IsOpen.restrictAlongInclusion_map_sheafRestrictPushforwardLift`, is the restriction of
+`y` from `s ⊓ U` to `W'`, the restrictions in two steps being identified with those at once by
+`TopologicalSpace.Opens.restrictAlongInclusionCompIso`. -/
+theorem restrictAlongInclusion_map_sheafRestrictPushforwardLift_of_le {W' : Opens X}
+    (h : W' ≤ (⟨s, hs⟩ : Opens X) ⊓ U)
+    (y : (Opens.restrictAlongInclusion (inf_le_right : (⟨s, hs⟩ : Opens X) ⊓ U ≤ U)).obj F ⟶
+      (Opens.restrictAlongInclusion (inf_le_left : (⟨s, hs⟩ : Opens X) ⊓ U ≤ ⟨s, hs⟩)).obj G) :
+    (Opens.restrictAlongInclusion (h.trans inf_le_right)).map
+        (hs.sheafRestrictPushforwardLift y) ≫
+        (Opens.restrictAlongInclusionSheafRestrictPushforwardIso (W := ⟨s, hs⟩)
+          (h.trans inf_le_right) (h.trans inf_le_left) G).hom =
+      (Opens.restrictAlongInclusionCompIso A inf_le_right h).inv.app F ≫
+        (Opens.restrictAlongInclusion h).map y ≫
+        (Opens.restrictAlongInclusionCompIso A inf_le_left h).hom.app G :=
+  Opens.restrictAlongInclusion_map_sheafRestrictPushforwardLift_of_le h y
+
+end Lift
 
 section Stalks
 

@@ -59,7 +59,7 @@ period one in `t`, the ball `U` lies in three periods of a window of width two
 to `Lᵖ` norms by `TauCeti.eLpNorm_le_eLpNorm_of_lintegral_rpow_le`), which the three unit windows
 cover (`MeasureTheory.eLpNorm_restrict_le_sum_of_subset_iUnion`). For the exponential bounds, the
 windows near a compact interval are handled by
-`MeasureTheory.exists_eLpNorm_le_mul_exp_of_setLIntegral_sq_le`, applied to `jet ξ`.
+`MeasureTheory.exists_eLpNorm_le_mul_exp_of_setLIntegral_rpow_le`, applied to `jet ξ`.
 
 ## References
 
@@ -277,11 +277,12 @@ theorem exists_eLpNorm_le_mul_exp_of_eLpNorm_jet_le [FiniteDimensional ℝ V] {q
           · rw [← ENNReal.ofReal_pow h, mul_pow, ← Real.exp_natCast_mul]
             norm_num
           · simp [ENNReal.ofReal_of_nonpos h]
-  obtain ⟨C₀, hC₀⟩ := MeasureTheory.exists_eLpNorm_le_mul_exp_of_setLIntegral_sq_le
-    (continuous_jet hξ) ENNReal.ofReal_ne_top hfar
+  obtain ⟨C₀, hC₀⟩ := MeasureTheory.exists_eLpNorm_le_mul_exp_of_setLIntegral_rpow_le
+    (continuous_jet hξ) (p₀ := 2) two_ne_zero ENNReal.ofReal_ne_top
+    (by simpa only [NNReal.coe_ofNat] using hfar)
   have hN : ∀ r ∈ T', eLpNorm (jet ξ) 2 (volume.restrict (Icc r (r + 1) ×ˢ Icc 0 1)) ≤
       ENNReal.ofReal (|C₀| * Real.exp (l * r)) := fun r hr ↦
-    (hC₀ 2 le_rfl r hr).trans (ENNReal.ofReal_le_ofReal (by gcongr; exact le_abs_self C₀))
+    (hC₀ 2 (by simp) r hr).trans (ENNReal.ofReal_le_ofReal (by gcongr; exact le_abs_self C₀))
   refine ⟨K * |C₀| * (Real.exp (-l) + 1 + Real.exp l), fun s hs ↦ ?_⟩
   have h₃ := hN (s + 1) (Or.inr (Or.inr (by simpa using hs)))
   rw [show s + 1 + 1 = s + 2 by ring] at h₃

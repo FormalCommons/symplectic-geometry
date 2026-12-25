@@ -32,7 +32,8 @@ about `0` under `y ↦ σ + κ y`. Finally, if centres `sₖ` tend to `z`, radii
 `TauCeti.eventually_forall_equivRealProdCLM_mem_closedBall`; hence for all small enough `ρ > 0`
 the discs `|w - sₖ| ≤ ρ` eventually lie in `U`. The homothety `w ↦ k w` of `ℂ`, `k ≠ 0`, read in
 the real coordinates, is a proper map. A bounded set of `ℝ × ℝ` lies in the real coordinates of
-a disc about `0`.
+a disc about `0`, and the open disc of radius `R` about `0` lies in the closed square of radius
+`R`.
 
 ## Main results
 
@@ -48,6 +49,8 @@ a disc about `0`.
   the real coordinates, tends to infinity at infinity;
 * `Complex.exists_subset_preimage_equivRealProdCLM_symm_ball`: a bounded set of `ℝ × ℝ` lies in
   the real coordinates of a disc of `ℂ` about `0`;
+* `Complex.preimage_equivRealProdCLM_symm_ball_subset_closedBall`: the open disc of radius `R`
+  about `0`, read in the real coordinates, lies in the closed square of radius `R`;
 * `Complex.fderiv_comp_im_prod`, `Complex.norm_fderiv_comp_im_prod_le` and
   `Complex.norm_fderiv_comp_im_prod_le_of_norm_fderiv_apply_le`: the chain rule for
   `z ↦ g (z.im, w z)`, a map on `ℝ × V` read on `ℂ` along its first coordinate, and two bounds
@@ -160,6 +163,13 @@ theorem exists_subset_preimage_equivRealProdCLM_symm_ball {s : Set (ℝ × ℝ)}
     (hs : Bornology.IsBounded s) : ∃ R, s ⊆ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R := by
   obtain ⟨R, hR⟩ := (equivRealProdCLM.symm.lipschitzWith.isBounded_image hs).subset_ball 0
   exact ⟨R, Set.image_subset_iff.1 hR⟩
+
+/-- The open disc of radius `R` about `0` of `ℂ`, read in the real coordinates, lies in the
+closed ball of radius `R` about `0` of `ℝ × ℝ`, a square for the sup norm. This is Tau Ceti's
+`TauCeti.setOf_norm_equivRealProdCLM_symm_le_subset_closedBall`, for the open disc. -/
+theorem preimage_equivRealProdCLM_symm_ball_subset_closedBall (R : ℝ) :
+    equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R ⊆ closedBall 0 R := fun _ hy ↦
+  TauCeti.setOf_norm_equivRealProdCLM_symm_le_subset_closedBall R (mem_ball_zero_iff.1 hy).le
 
 section CompImProd
 
