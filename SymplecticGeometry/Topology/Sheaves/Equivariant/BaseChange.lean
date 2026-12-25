@@ -72,25 +72,20 @@ theorem pullbackAction_eq_pullback_map_comp_pullbackPushforwardBaseChange_app
         (Sheaf.pullbackPushforwardBaseChange A (f' := f) (i := actionHom ρ g)
           (i' := actionHom σ g) (f := f) (actionHom_comp_eq_comp_actionHom f hf g).symm).app F := by
   refine Sheaf.pullback_hom_ext f (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
-  have h₁ := e.pullbackPushforwardUnit_app_comp_pullbackAction_app f hf g U
-  rw [Sheaf.pushforwardObjObjIso_hom_def] at h₁
-  have h₂ := Sheaf.pullbackPushforwardUnit_naturality_app f
-    (ObjectProperty.homMk (P := Presheaf.IsSheaf _) (X := F)
-      (Y := (Sheaf.pushforward A (actionHom ρ g)).obj F) (e.iso g).inv) U
-  have h₃ := Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app A
-    (f' := f) (i := actionHom ρ g) (i' := actionHom σ g) (f := f)
-    (actionHom_comp_eq_comp_actionHom f hf g).symm F U
-  rw [Sheaf.pushforwardObjObjIso_hom_def, Sheaf.pushforwardObjObjIso_hom_def] at h₃
-  -- the identities in `h₃` are those of sections that agree only after unfolding the pushforwards
-  replace h₃ := (whisker_eq _ (Category.comp_id _)).symm.trans (h₃.trans (Category.id_comp _))
-  rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app,
-    Presheaf.pushforward_map_app, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
-  refine (whisker_eq _ (Category.comp_id _).symm).trans (h₁.trans ?_)
-  simp only [Opposite.unop_op]
-  rw [← reassoc_of% h₂]
-  -- `homMk` of a morphism of presheaves has that morphism as its underlying morphism, and the
-  -- presheaf of a sheaf is its `obj`; both hold by definition
-  exact (whisker_eq _ h₃).symm
+  -- compared after the identification of the sections of `σ(g)_* f^* F` over `f⁻¹ U`, which the
+  -- characterizations of the action and of the base change morphism both end with
+  rw [NatTrans.comp_app, NatTrans.comp_app, ← cancel_mono (Sheaf.pushforwardObjObjIso
+    (actionHom σ g) ((Sheaf.pullback A f).obj F) ((Opens.map f).obj U)).hom]
+  rw [Presheaf.pushforward_map_app, Presheaf.pushforward_map_app,
+    ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc, Category.assoc,
+    Category.assoc, e.pullbackPushforwardUnit_app_comp_pullbackAction_app f hf g U,
+    ← Sheaf.pullbackPushforwardUnit_naturality_app_assoc,
+    Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app]
+  -- what is left is the identification of the sections of `ρ(g)_* F` over `U` after `homMk` of
+  -- the presheaf morphism `(e.iso g).inv`, whose target is the presheaf pushforward: this holds
+  -- only by unfolding the pushforward, so the identification is an identity here
+  exact (whisker_eq _ ((eq_whisker (Sheaf.pushforwardObjObjIso_hom_def _ _ _) _).trans
+    (Category.id_comp _))).symm
 
 section Group
 
