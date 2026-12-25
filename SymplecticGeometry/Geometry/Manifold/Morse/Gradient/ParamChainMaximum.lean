@@ -140,20 +140,15 @@ theorem snd_snd_zero_fst_mem_of_mem_paramChains {Z : Set M} {S : Set (D.B 0).sta
     (c.2.2 0).1 ∈ Z := by
   obtain ⟨-, hpiece, -⟩ := D.mem_pieceChains_iff.1 hc 0
   simp only [Fin.val_zero, hΓ] at hpiece
-  have hentr := (D.followsFlow_of_mem_pieceChains hc).entrance_zero
   -- The entrance disc is constant, equal to the stable coordinate `y` of the entrance point.
-  have hdisc : ∀ τ p t, D.baseDisc c.1 τ p t = fun _ ↦ (D.B 0).readStable (c.2.2 0).1 :=
-    fun τ p t ↦ funext fun u ↦ by rw [baseDisc_apply, ← hentr]
-  rw [hdisc] at hpiece
+  rw [D.baseDisc_eq_readStable_of_followsFlow (D.followsFlow_of_mem_pieceChains hc)] at hpiece
   -- The entrance point is read from `(y, w)` with `‖w‖ ≤ ρ`.
   rcases lt_or_ge 0 (c.2.1 0) with hτ | hτ
   · rw [D.boxPieces_of_pos hτ] at hpiece
     obtain ⟨w, hw, -, -, hq⟩ := D.mem_segmentPieces.1 hpiece
     rw [hq]
     exact hSZ _ hcS w ((mem_closedBall_zero_iff.1 hw).trans hρ₀)
-  · rw [D.boxPieces_of_nonpos hτ] at hpiece
-    obtain ⟨v, -, -, hq⟩ := hpiece
-    rw [hq]
+  · rw [D.snd_snd_zero_fst_eq_read_of_mem_paramChains hΓ hc hτ]
     exact hSZ _ hcS 0 (by rwa [norm_zero])
 
 /-- **The first point of a chain from a maximum.** Let the entrance disc of box `0` be

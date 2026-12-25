@@ -20,6 +20,11 @@ The convergence is locally uniform after an embedding `e : M → F`, so the maps
 through `e`, which is assumed to be inducing, so that convergence after `e` is convergence in `M`.
 On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbedding`).
 
+## Main definitions
+
+* `TauCeti.SmoothTwoForm.BubbleTreeLevels.levelCoord`: the reading `κₙ⁻¹ • (y - cₙ)` of a point
+  `y` of the plane at a level of a tree of levels with composed centres `cₙ` and scales `κₙ`.
+
 ## Main results
 
 * `TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_apply_add_smul`: at a level of a bubble tree, the
@@ -78,27 +83,65 @@ theorem IsBubbleLevel.tendsto_apply_add_smul {Ks Kt : ℕ → ℝ × ℝ → M �
     (he.continuous.comp h.contMDiff.continuous).continuousWithinAt hw'
     (by rwa [Z.finite_toSet.isClosed.isOpen_compl.nhdsWithin_eq hw'])
 
+section BubbleTree
+
+variable {Ks Kt : ℕ → ℝ × ℝ → M → ℝ} {J₀ : SmoothAlmostComplexStructure I M}
+  {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {w₀ : ℝ × ℝ} {m : ℝ}
+
+namespace BubbleTreeLevels
+
+variable (T : BubbleTreeLevels ω Ks Kt J₀ e u P s₀ ε₀ w₀ m)
+
+/-- **The reading of a point of the plane at a level.** For a level `i` of `T`, with composed
+centres `cₙ = T.s i n + T.ε i n • T.s' i n` and composed scales `κₙ = T.ε i n * T.ε' i n`, the
+point `y` read in the rescaled plane of the level at step `n`, `κₙ⁻¹ • (y - cₙ)`. -/
+noncomputable def levelCoord (i : T.ι) (n : ℕ) (y : ℝ × ℝ) : ℝ × ℝ :=
+  (T.ε i n * T.ε' i n)⁻¹ • (y - (T.s i n + T.ε i n • T.s' i n))
+
+theorem levelCoord_def (i : T.ι) (n : ℕ) (y : ℝ × ℝ) :
+    T.levelCoord i n y = (T.ε i n * T.ε' i n)⁻¹ • (y - (T.s i n + T.ε i n • T.s' i n)) :=
+  (rfl)
+
+/-- Along a subsequence `χ`, the reading at a level at step `n` is the reading of `T` at step
+`χ n`. -/
+@[simp]
+theorem levelCoord_compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono χ)
+    (hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, P s ε w → P (s ∘ χ) (ε ∘ χ) w)
+    (i : T.ι) (n : ℕ) (y : ℝ × ℝ) :
+    (T.compStrictMono hχ hP).levelCoord i n y = T.levelCoord i (χ n) y :=
+  (rfl)
+
+/-- **The reading at a child level.** If `j` is the child of `i`, and the composed scale of `i`
+at step `n` is not zero, the reading of `y` at `j` is the reading at `i`, recentred at `T.s' j n`
+and rescaled by `(T.ε' j n)⁻¹`. -/
+theorem levelCoord_of_parent_eq_some {i j : T.ι} (h : T.parent j = Option.some i) {n : ℕ}
+    (hn : T.ε i n * T.ε' i n ≠ 0) (y : ℝ × ℝ) :
+    T.levelCoord j n y = (T.ε' j n)⁻¹ • (T.levelCoord i n y - T.s' j n) := by
+  rw [levelCoord_def, levelCoord_def, T.s_eq_of_parent_eq_some h, T.ε_eq_of_parent_eq_some h]
+  obtain ⟨h₁, h₂⟩ := mul_ne_zero_iff.1 hn
+  match_scalars <;> field_simp
+
+end BubbleTreeLevels
+
 /-- **A level of a tree of spheres along moving points.** Let `T` be a tree of spheres of the
 maps `uₙ`, with an inducing `e`, and `i` a level of `T` whose scales `T.ε i n` are eventually
 nonzero, as they are for a converging root (`SymplecticGeometry.IsConvergentRoot.eventually_pos`).
-Write `cₙ = T.s i n + T.ε i n • T.s' i n` and `κₙ = T.ε i n * T.ε' i n` for the composed centres
-and scales of the level. If points `yₙ` satisfy `κₙ⁻¹ • (yₙ - cₙ) → q` and `q` is not a bubbling
-point of the level, then `uₙ (yₙ)` tends to the sphere of the level at `q`, read in the complex
-coordinate `Complex.equivRealProdCLM`. -/
-theorem BubbleTreeSpheres.tendsto_apply_sphere {Ks Kt : ℕ → ℝ × ℝ → M → ℝ}
-    {J₀ : SmoothAlmostComplexStructure I M} {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
-    {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {w₀ : ℝ × ℝ} {m : ℝ}
+If points `yₙ`, read at the level (`BubbleTreeLevels.levelCoord`), tend to `q`, and `q` is not a
+bubbling point of the level, then `uₙ (yₙ)` tends to the sphere of the level at `q`, read in the
+complex coordinate `Complex.equivRealProdCLM`. -/
+theorem BubbleTreeSpheres.tendsto_apply_sphere
     (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m) (he : IsInducing e) (i : T.ι)
     (hε : ∀ᶠ n in atTop, T.ε i n ≠ 0) {y : ℕ → ℝ × ℝ} {q : ℝ × ℝ}
-    (hy : Tendsto (fun n ↦ (T.ε i n * T.ε' i n)⁻¹ • (y n - (T.s i n + T.ε i n • T.s' i n)))
-      atTop (𝓝 q))
-    (hq : q ∉ T.Z i) :
+    (hy : Tendsto (fun n ↦ T.levelCoord i n (y n)) atTop (𝓝 q)) (hq : q ∉ T.Z i) :
     Tendsto (fun n ↦ u n (y n)) atTop (𝓝 (T.sphere i (equivRealProdCLM.symm q))) := by
   have hκ : ∀ᶠ n in atTop, T.ε i n * T.ε' i n ≠ 0 :=
     (hε.and ((T.isBubbleLevel i).tendsto_scale.eventually self_mem_nhdsWithin)).mono
       fun _ h ↦ mul_ne_zero h.1 (ne_of_gt h.2)
+  simp only [BubbleTreeLevels.levelCoord_def] at hy
   simpa using ((T.isBubbleLevel i).tendsto_apply_add_smul he hy hq).congr' <| hκ.mono fun n h ↦ by
     rw [smul_smul, mul_inv_cancel₀ h, one_smul, add_sub_cancel]
+
+end BubbleTree
 
 end TauCeti.SmoothTwoForm
 

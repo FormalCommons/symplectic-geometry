@@ -80,24 +80,6 @@ theorem flagPoint_eq_mk_of_serreGraph_src_eq {p : Flag × Bool} {v : ι}
     (h : (serreGraph d).src p = v) : flagPoint d p = ⟨v, (flagPoint d p).2⟩ :=
   Sigma.ext ((serreGraph_src p).symm.trans h) HEq.rfl
 
-/-- When all components have the same type, the two ends of a half-edge `p` of the Serre graph are
-glued: the point of `p` on its source and the point of its reverse on its target have the same
-class in the glued curve. -/
-theorem mk_src_flagPoint_eq_mk_tgt_flagPoint_rev (p : (serreGraph d).E) :
-    Quotient.mk (gluedRelSetoid d)
-        (⟨(serreGraph d).src p, (flagPoint d p).2⟩ : Σ _ : ι, Y) =
-      Quotient.mk (gluedRelSetoid d)
-        ⟨(serreGraph d).tgt p, (flagPoint d ((serreGraph d).rev p)).2⟩ := by
-  have h₁ : (⟨(serreGraph d).src p, (flagPoint d p).2⟩ : Σ _ : ι, Y) = flagPoint d p :=
-    (flagPoint_eq_mk_of_serreGraph_src_eq rfl).symm
-  have h₂ : (⟨(serreGraph d).tgt p, (flagPoint d ((serreGraph d).rev p)).2⟩ : Σ _ : ι, Y) =
-      flagPoint d ((serreGraph d).rev p) :=
-    (flagPoint_eq_mk_of_serreGraph_src_eq (SerreGraph.src_rev _ p)).symm
-  rw [h₁, h₂]
-  -- Both flag points lie over the node of `p.1`, as the reverse of `p` is `(p.1, !p.2)`
-  -- (`serreGraph_rev`).
-  exact (mk_flagPoint d p).trans (mk_flagPoint d (p.1, !p.2)).symm
-
 end ConstantFamily
 
 /-- Equality of the half-edges of the Serre graph is decidable when equality of nodes is. -/
