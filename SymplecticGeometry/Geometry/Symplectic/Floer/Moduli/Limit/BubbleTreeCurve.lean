@@ -58,6 +58,10 @@ of its ancestors (`TauCeti.exists_isAncestor_parent_eq_none`,
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.isAncestor_root`: the root is an ancestor of every
   level.
+* `SymplecticGeometry.Floer.BubbleLevelTree.natCard_parent_eq_some_le_of_injective`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.natCard_parent_eq_some_le_of_dite`: a level of another
+  tree has at least as many children as a level `i` when an injective map, or one given by
+  cases, sends the children of `i` to its children.
 * `SymplecticGeometry.Floer.BubbleLevelTree.nodeData_fst_eq_iff`,
   `SymplecticGeometry.Floer.BubbleLevelTree.nodeData_fstPt`,
   `SymplecticGeometry.Floer.BubbleLevelTree.nodeData_snd`,
@@ -172,6 +176,32 @@ theorem two_le_natCard_of_parent_eq_some {i₁ i₂ j : T.ι} (hne : i₁ ≠ i�
     2 ≤ Nat.card {b // T.parent b = some j} :=
   Finite.one_lt_card_iff_nontrivial.2 <|
     nontrivial_of_ne ⟨i₁, h₁⟩ ⟨i₂, h₂⟩ (Subtype.coe_ne_coe.1 hne)
+
+/-- **Children counted along an injective map**: an injective map from the children of a level
+`i` of `T` to the children of a level `i'` of a tree `T'` shows that `i'` has at least as many
+children as `i`. -/
+theorem natCard_parent_eq_some_le_of_injective {w₁ : ℝ × ℝ} {T' : BubbleLevelTree w₁}
+    {i : T.ι} {i' : T'.ι} (f : {b // T.parent b = some i} → T'.ι) (hf : Function.Injective f)
+    (hpar : ∀ b, T'.parent (f b) = some i') :
+    Nat.card {b // T.parent b = some i} ≤ Nat.card {x // T'.parent x = some i'} :=
+  Nat.card_le_card_of_injective (fun b ↦ ⟨f b, hpar b⟩) fun _ _ h ↦ hf (congrArg Subtype.val h)
+
+/-- **Children counted along a map given by cases**: let `f` and `g` be injective maps with
+disjoint ranges from the levels of `T` that satisfy `p` and from those that do not to the levels
+of a tree `T'`, each sending the children of `i` to children of `i'`. Then `i'` has at least as
+many children as `i`. -/
+theorem natCard_parent_eq_some_le_of_dite {w₁ : ℝ × ℝ} {T' : BubbleLevelTree w₁}
+    {i : T.ι} {i' : T'.ι} (p : T.ι → Prop) (f : {b // p b} → T'.ι)
+    (g : {b // ¬p b} → T'.ι) (hf : Function.Injective f) (hg : Function.Injective g)
+    (hfg : ∀ b b', f b ≠ g b') (hpf : ∀ b, T.parent b.val = some i → T'.parent (f b) = some i')
+    (hpg : ∀ b, T.parent b.val = some i → T'.parent (g b) = some i') :
+    Nat.card {b // T.parent b = some i} ≤ Nat.card {x // T'.parent x = some i'} := by
+  classical
+  exact T.natCard_parent_eq_some_le_of_injective
+    (fun b ↦ if h : p b.val then f ⟨b.val, h⟩ else g ⟨b.val, h⟩)
+    (fun _ _ e ↦ Subtype.ext (hf.dite p hg (hfg _ _) e)) fun b ↦ by
+      split_ifs
+      exacts [hpf _ b.property, hpg _ b.property]
 
 /-- The level `root` is an ancestor of every level: every level reaches the root in finitely many
 steps from a level to its parent. -/
