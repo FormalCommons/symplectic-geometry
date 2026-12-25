@@ -42,7 +42,8 @@ The proof is a case split over the three cases proved in
 ## Main results
 
 * `IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory`: near `u₀`, a
-  chain through box `0` along the orbits of `u`, wherever `u₀` starts and ends.
+  chain through box `0` along the orbits of `u`, wherever `u₀` starts and ends, with box
+  parameter `0` and entrance point `(D.B 0).read (y₀, 0)` when `u₀` starts at `D.c 1`.
 
 ## References
 
@@ -99,8 +100,8 @@ Then for all `a, δ > 0`, every neighbourhood `V` of the exit point of `P (0, s,
 and every neighbourhood `N` of `y₀`, every broken trajectory `u` from `p` to `q` near `u₀` has a
 chain `c` through box `0` in `D'.paramChains Γ (Icc 0 a) 1` with box parameter `< δ`, whose
 entrance point is read in `S₀ ∩ N`, whose exit point lies in `V`, and which runs along the orbits
-of `u` against the piece of box `0` of `P (0, s, v₀)` (`BoxChainData.RunsAlongBrokenTrajectory`).
--/
+of `u` against the piece of box `0` of `P (0, s, v₀)` (`BoxChainData.RunsAlongBrokenTrajectory`),
+and which, if `p = D.c 1`, has box parameter `0` and entrance point `(D.B 0).read (y₀, 0)`. -/
 theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory
     (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
@@ -123,7 +124,8 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
         c.2.1 0 < δ ∧ (D.B 0).readStable (c.2.2 0).1 ∈ S₀ ∩ N ∧ (c.2.2 0).2 ∈ V ∧
         D.RunsAlongBrokenTrajectory
           (((P (0, s, v₀)).1, fun _ ↦ (P (0, s, v₀)).2.1 0, fun _ ↦ (P (0, s, v₀)).2.2 0) :
-            Chains M 1) lv p q u c := by
+            Chains M 1) lv p q u c ∧
+        (p = D.c 1 → c.2.1 0 = 0 ∧ (c.2.2 0).1 = (D.B 0).read (y₀, 0)) := by
   rcases eq_or_ne p (D.c 1) with hp | hp
   · -- A start at the critical point of box `0`: the chain enters box `0` at `(D.B 0).read (y₀, 0)`
     -- with box parameter `0`.
@@ -132,11 +134,22 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
     filter_upwards
       [ht.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_start_eq_c hb hisol hp
         hΓ hy₀r hΦ hr hUn ha.le hV] with u ⟨c, hc, hc0, hce, hcV, _, hcu⟩
-    refine ⟨c, hc, hc0 ▸ hδ, ?_, hcV, hcu⟩
+    refine ⟨c, hc, hc0 ▸ hδ, ?_, hcV, hcu, fun _ ↦ ⟨hc0, hce⟩⟩
     rw [hce, (D.B 0).readStable_read
       (ht.mapsTo_addL_zero ⟨mem_closedBall_zero_iff.2 hy₀r, mem_closedBall_self hr.le⟩)]
     exact ⟨hy₀, mem_of_mem_nhds hN⟩
   obtain ⟨hd, hH₀⟩ := hH₀ hp
+  -- Away from the critical point of box `0`, the last conclusion holds vacuously.
+  suffices h : ∀ᶠ u in 𝓝[(negGradientFlow g hf).brokenTrajectorySpace f lv p q]
+      D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p),
+      ∃ c : Chains M 1,
+        c ∈ ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).paramChains Γ (Icc 0 a) 1 ∧
+        c.2.1 0 < δ ∧ (D.B 0).readStable (c.2.2 0).1 ∈ S₀ ∩ N ∧ (c.2.2 0).2 ∈ V ∧
+        D.RunsAlongBrokenTrajectory
+          (((P (0, s, v₀)).1, fun _ ↦ (P (0, s, v₀)).2.1 0, fun _ ↦ (P (0, s, v₀)).2.2 0) :
+            Chains M 1) lv p q u c by
+    filter_upwards [h] with u ⟨c, hc, hcδ, hc0, hcV, hcu⟩
+    exact ⟨c, hc, hcδ, hc0, hcV, hcu, fun h ↦ absurd h hp⟩
   by_cases hnq : 0 < n ∨ q ≠ D.c 1
   · exact ht.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_start_ne_c hb hisol
       hp he₀ hnq hΓ hd hH₀ (hS₀ hp) hS₀r hΦ hρ₀ hρ₀r hnd hSt hUn ha hδ hV hN

@@ -171,7 +171,7 @@ theorem
     hΓ hy₀ hS₀r hH₀ hS₀ hΦ hρ₀ hρ₀r hnd hSt hUn
     (lt_min hδ₁ (by positivity : 0 < δ / Real.exp 2)) (N := fun j ↦ N₁ j ∩ NE j)
     (V := fun j ↦ VE j ∩ if j < n then V₁ j else N') hNc hVc hN₀]
-    with u ⟨c, hc, hcδ, hcN, hcV, hc0, hcu⟩
+    with u ⟨c, hc, hcδ, hcN, hcV, hc0, hcu, _⟩
   have hcL : (c.2.2 (Fin.last n)).2 ∈ N' := by
     simpa only [Fin.val_last, lt_irrefl, ↓reduceIte] using (hcV (Fin.last n)).2
   obtain ⟨t, ht0, -, htε, hτa, y, hy, v, hv, hvH, hrd, hPc⟩ :=
