@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainPassage
 
 /-!
@@ -26,7 +26,7 @@ of `e` and out of it to the level of `o`
 `BoxChainData.IsGluingTower.eventually_brokenTrajectoryLevelPoint_exit_mem_unstableSet`):
 * a point of the box that the chart reads on the orbit of the point of `u` on the level of `e`
   lies in the stable set of `D.c (j + 1)`, so it lies on the stable factor when the points of the
-  box whose reading lies in that stable set are those of the stable factor;
+  box whose reading lies in that stable set lie on the stable factor;
 * the point of `u` on the level of `o` tends to `o`, and lies in the unstable set of
   `D.c (j + 1)`, so it has on its orbit a point near `o` on the unstable factor
   (`BoxChainData.eventually_exists_read_zero_eq_negGradientFlow_mem`), when `o` itself lies on
@@ -81,8 +81,8 @@ piece of that box at parameter `0`.** Under the hypotheses of
 `e` and `o` be the entrance and exit points of `P (0, s, v₀)` for its box `j ≤ n`. Let `D.Φ j`
 read the flow in box `j` (`BoxChainData.ReadsFlow`) and be a flow on the box of radius
 `D.r j > 0` (`SymplecticGeometry.IsBoxFlow`), read by box `j` inside its chart, and let the points
-of that box whose reading lies in the stable, resp. unstable, set of `D.c (j + 1)` be those on
-the stable, resp. unstable, factor. Let `o` be read from `(0, y₁)` with `‖y₁‖ ≤ D.r j`, and let
+of that box whose reading lies in the stable, resp. unstable, set of `D.c (j + 1)` lie on the
+stable, resp. unstable, factor. Let `o` be read from `(0, y₁)` with `‖y₁‖ ≤ D.r j`, and let
 `V` be a neighbourhood of `o`.
 
 Then for every broken trajectory `u` from `p` to `q` near the one recorded by `P (0, s, v₀)`
