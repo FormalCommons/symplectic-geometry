@@ -92,7 +92,7 @@ theorem norm_fst_flow_sub_le_of_forall_norm_fst_le [NormedSpace ℝ Eᵤ]
     (hqt : ∀ u ∈ Icc 0 (n + b), Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)
     (hpδ : ∀ j < n, ‖(Φ (j + b) p).1‖ ≤ δ) (hqδ : ∀ j < n, ‖(Φ (j + b) q).1‖ ≤ δ) :
     ‖(Φ (n + b) p).1 - (Φ (n + b) q).1‖ ≤
-      (S * (k / m) ^ n + c) * ‖(Φ (n + b) p).2 - (Φ (n + b) q).2‖ := by
+      ((S * (k / m) ^ n + c : ℝ≥0) : ℝ) * ‖(Φ (n + b) p).2 - (Φ (n + b) q).2‖ := by
   induction n with
   | zero =>
     simp only [Nat.cast_zero, zero_add, pow_zero, mul_one] at hpt hqt ⊢
@@ -118,22 +118,15 @@ theorem norm_fst_flow_sub_le_of_forall_norm_fst_le [NormedSpace ℝ Eᵤ]
       hΦ₁.mul_norm_snd_sub_le_and_norm_fst_sub_le hmS hS (hpt _ hmem) (hqt _ hmem) hcone
     have hx := hη _ (hpt _ hmem) _ (hqt _ hmem) (hpδ n n.lt_succ_self) (hqδ n n.lt_succ_self)
     -- The new slope bound: `k (S (k / m) ^ n + c) + η ≤ m (S (k / m) ^ (n + 1) + c)`.
-    have hm' : (m : ℝ) ≠ 0 := by exact_mod_cast hm.ne'
-    have hc' : (k : ℝ) * c + η ≤ m * c := by exact_mod_cast hc
-    have hkey : (k : ℝ) * (S * (k / m) ^ n + c) + η ≤ m * (S * (k / m) ^ (n + 1) + c) := by
-      have : (m : ℝ) * (S * (k / m) ^ (n + 1)) = k * (S * (k / m) ^ n) := by
-        rw [pow_succ]; field_simp
-      rw [mul_add (m : ℝ), this]
-      linarith
-    set yP := ‖(Φ (n + b) p).2 - (Φ (n + b) q).2‖
-    calc ‖(Φ 1 (Φ (n + b) p)).1 - (Φ 1 (Φ (n + b) q)).1‖
-        ≤ k * ‖(Φ (n + b) p).1 - (Φ (n + b) q).1‖ + η * yP := hx
-      _ ≤ k * ((S * (k / m) ^ n + c) * yP) + η * yP := by gcongr
-      _ = ((k : ℝ) * (S * (k / m) ^ n + c) + η) * yP := by ring
-      _ ≤ (m * (S * (k / m) ^ (n + 1) + c)) * yP := by gcongr
-      _ = (S * (k / m) ^ (n + 1) + c) * (m * yP) := by ring
-      _ ≤ (S * (k / m) ^ (n + 1) + c) * ‖(Φ 1 (Φ (n + b) p)).2 - (Φ 1 (Φ (n + b) q)).2‖ := by
-          gcongr
+    have hkey : k * (S * (k / m) ^ n + c) + η ≤ m * (S * (k / m) ^ (n + 1) + c) := by
+      have : m * (S * (k / m) ^ (n + 1)) = k * (S * (k / m) ^ n) := by
+        rw [pow_succ, mul_comm m, mul_assoc, mul_assoc, div_mul_cancel₀ _ hm.ne', ← mul_assoc,
+          mul_comm _ k]
+      rw [mul_add m, this, mul_add, add_assoc]
+      exact add_le_add le_rfl hc
+    exact norm_fst_le_of_mul_norm_snd_le (v := Φ (n + b) p - Φ (n + b) q)
+      (w := Φ 1 (Φ (n + b) p) - Φ 1 (Φ (n + b) q)) hkey (by simpa using hx) (by simpa using hy)
+      (by simpa using ih')
 
 /-- **The cone half of the boundary estimate, forward in time.** Let `Φ` be a semiflow on the box
 `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ` whose time-`s` maps, `0 < s ≤ 1`, keep the unstable cone
