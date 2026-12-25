@@ -75,7 +75,7 @@ slice, every point of the slice lies in the source of such a chart, so the count
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 4.1.3 (the
   virtual orientation sheaf, whose compatibility with the footprint maps `ψ_IJ` of an implicit atlas
-  involves the zero set of `s_(J∖I)` in `X_J^reg`, a slice of the kind studied here).
+  involves the zero set of `s_(J∖I)` in `X_J^reg` over `X_I^reg`, a slice of the kind studied here).
 -/
 
 public section

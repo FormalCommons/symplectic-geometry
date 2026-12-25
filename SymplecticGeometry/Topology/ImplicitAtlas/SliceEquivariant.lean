@@ -55,8 +55,8 @@ coordinate `s_(J∖I)` is `Γ_J`-equivariant by `TauCeti.ImplicitAtlas.Core.kura
   pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definitions 3.2.1
   (implicit atlases with boundary), 4.1.1 (the orientation line of a real vector space) and 4.1.3
   (the compatibility of the isomorphisms of the virtual orientation sheaf with the footprint maps
-  `ψ_IJ`, and the `Γ_I`-equivariance of those isomorphisms), and Definition A.6.2 (the orientation
-  sheaf of a manifold).
+  `ψ_IJ`, whose slice comparison on `W_IJ` is `Γ_J`-equivariant, with `Γ_J` acting on the `I` side
+  through `Γ_J → Γ_I`), and Definition A.6.2 (the orientation sheaf of a manifold).
 -/
 
 public section
