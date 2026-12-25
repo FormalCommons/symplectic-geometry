@@ -13,9 +13,9 @@ public import TauCeti.Geometry.Manifold.Flow.TimeDependent
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Invertible
 import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
+import SymplecticGeometry.Geometry.Manifold.VectorField.VectorSpace
 import TauCeti.Dynamics.Flow.Variational
 import TauCeti.Geometry.Manifold.Flow.Variational
-import TauCeti.Geometry.Manifold.VectorField.Regularity
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 
 /-!
@@ -171,10 +171,8 @@ theorem fderiv_timeDependentFlowOf_eq_dysonSeriesLeft
       dysonSeriesLeft (fun r ↦ fderiv ℝ (X (s + r)) (γ (s + r))) (t - s) := by
   have hγ' (u : ℝ) : HasMFDerivAt 𝓘(ℝ, ℝ) 𝓘(ℝ, E) γ u ((1 : ℝ →L[ℝ] ℝ).smulRight (X u (γ u))) :=
     (hγ u).hasFDerivAt.hasMFDerivAt
-  have hXc : ContDiff ℝ 1 (fun p : ℝ × E ↦ X p.1 p.2) := by
-    have h := (contMDiff_snd_tangentBundle_modelSpace E 𝓘(ℝ, E)).comp hX
-    rw [← modelWithCornersSelf_prod, chartedSpaceSelf_prod] at h
-    exact h.contDiff
+  have hXc : ContDiff ℝ 1 (Function.uncurry X) :=
+    contMDiff_tangentBundle_mk_prod_iff_contDiff_uncurry.1 hX
   have hA : Continuous fun r ↦ fderiv ℝ (X r) (γ r) :=
     (hXc.fderiv (contDiff_zero.2 (continuous_iff_continuousAt.2 fun u ↦
       (hγ u).continuousAt)) le_rfl).continuous
@@ -214,11 +212,9 @@ hypothesis `ContDiff ℝ 1 (uncurry X)`. -/
 theorem fderiv_timeDependentFlowOf_eq_dysonSeriesLeft_of_contDiff {X : ℝ → E → E}
     (hX : ContDiff ℝ 1 (Function.uncurry X)) (hγ : ∀ t, HasDerivAt γ (X t (γ t)) t) (s t : ℝ) :
     fderiv ℝ (timeDependentFlowOf (I := 𝓘(ℝ, E)) X s t) (γ s) =
-      dysonSeriesLeft (fun r ↦ fderiv ℝ (X (s + r)) (γ (s + r))) (t - s) := by
-  refine fderiv_timeDependentFlowOf_eq_dysonSeriesLeft ?_ hγ s t
-  have h : ContMDiff 𝓘(ℝ, ℝ × E) 𝓘(ℝ, E) 1 (Function.uncurry X) := hX.contMDiff
-  rw [modelWithCornersSelf_prod, ← chartedSpaceSelf_prod] at h
-  exact contMDiff_tangentBundle_mk_modelSpace contMDiff_snd h
+      dysonSeriesLeft (fun r ↦ fderiv ℝ (X (s + r)) (γ (s + r))) (t - s) :=
+  fderiv_timeDependentFlowOf_eq_dysonSeriesLeft
+    (contMDiff_tangentBundle_mk_prod_iff_contDiff_uncurry.2 hX) hγ s t
 
 end TauCeti
 
