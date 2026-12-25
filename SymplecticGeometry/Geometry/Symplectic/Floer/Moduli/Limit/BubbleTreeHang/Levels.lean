@@ -30,7 +30,9 @@ The trees of rescaled differences of the first step are passed to the later subs
 `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.comp_strictMono`, and those of the
 induction to the composed subsequence by
 `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.of_comp`; both are reindexed by
-`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.comp_equiv`.
+`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.comp_equiv`. The embeddings of their
+constant levels are moved to the final tree by
+`SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsEmbedding.exists_map_equiv`.
 
 ## Main results
 
@@ -53,49 +55,6 @@ namespace SymplecticGeometry.Floer.BubbleLevelTree
 
 variable {w₀ : ℝ × ℝ} {M : Type*}
 
-/-- A step of the proof of `exists_strictMono_isRescalingTree_graft_levels`: the embedding of
-the constant levels of a tree `P` of rescaled differences into `R₁`, moved along an embedding `ι`
-of `R₁` into `R` that keeps parents, bubbling points and spheres, and along an equivalence `σ`
-of the index types of the points. -/
-private theorem exists_injective_comp_of_equiv {R₁ R : BubbleLevelTree w₀}
-    {U₁ : R₁.ι → OnePoint ℂ → M} {U : R.ι → OnePoint ℂ → M} (ι : R₁.ι ↪ R.ι)
-    (hpar : ∀ r, R.parent (ι r) = (R₁.parent r).map ι) (hw : ∀ r, R.w (ι r) = R₁.w r)
-    (hU : ∀ r, U (ι r) = U₁ r) {p : ℝ × ℝ} {P : BubbleLevelTree p} {t t' : Type*}
-    {e : t ↪ P.ι} (σ : t ≃ t') {A : R₁.ι} {m : M} {ρ₁ : t → R₁.ι} {ρ : t' → R.ι}
-    (hρ : ∀ b, ρ (σ b) = ι (ρ₁ b))
-    (h : ∃ ιP : {x // x ∉ range e} → R₁.ι, Injective ιP ∧
-      (∀ x, P.parent x.val = none → R₁.parent (ιP x) = some A) ∧
-      (∀ x x', P.parent x.val = some x'.val → R₁.parent (ιP x) = some (ιP x')) ∧
-      (∀ x, R₁.w (ιP x) = P.w x.val) ∧ (∀ x, U₁ (ιP x) = fun _ ↦ m) ∧
-      (∀ x, 2 ≤ Nat.card {r // R₁.parent r = some (ιP x)}) ∧
-      ∀ b x, P.parent (e b) = some x.val → R₁.parent (ρ₁ b) = some (ιP x) ∧
-        R₁.w (ρ₁ b) = P.w (e b)) :
-    ∃ ιP : {x // x ∉ range (σ.symm.toEmbedding.trans e)} → R.ι, Injective ιP ∧
-      (∀ x, P.parent x.val = none → R.parent (ιP x) = some (ι A)) ∧
-      (∀ x x', P.parent x.val = some x'.val → R.parent (ιP x) = some (ιP x')) ∧
-      (∀ x, R.w (ιP x) = P.w x.val) ∧ (∀ x, U (ιP x) = fun _ ↦ m) ∧
-      (∀ x, 2 ≤ Nat.card {r // R.parent r = some (ιP x)}) ∧
-      ∀ b x, P.parent ((σ.symm.toEmbedding.trans e) b) = some x.val →
-        R.parent (ρ b) = some (ιP x) ∧ R.w (ρ b) = P.w ((σ.symm.toEmbedding.trans e) b) := by
-  obtain ⟨ιP, hinj, k1, k2, k3, k4, k5, k6⟩ := h
-  have hr : range (σ.symm.toEmbedding.trans e) = range e := σ.symm.surjective.range_comp e
-  refine ⟨fun x ↦ ι (ιP ⟨x.val, hr ▸ x.property⟩), fun x x' hx ↦ ?_, fun x hx ↦ ?_,
-    fun x x' hx ↦ ?_, fun x ↦ ?_, fun x ↦ ?_, fun x ↦ ?_, fun b x hx ↦ ?_⟩
-  · have := congrArg Subtype.val (hinj (ι.injective hx))
-    exact Subtype.ext this
-  · rw [hpar, k1 _ hx, Option.map_some]
-  · rw [hpar, k2 _ ⟨x'.val, hr ▸ x'.property⟩ hx, Option.map_some]
-  · rw [hw, k3]
-  · rw [hU, k4]
-  · exact (k5 _).trans <| Nat.card_le_card_of_injective _ <| Subtype.coind_injective
-      (f := fun r : {r // R₁.parent r = some (ιP _)} ↦ ι r.val)
-      (fun r ↦ by rw [hpar, r.property, Option.map_some]) fun _ _ h ↦ Subtype.ext (ι.injective h)
-  · obtain ⟨b, rfl⟩ := σ.surjective b
-    simp only [Embedding.trans_apply, Equiv.coe_toEmbedding, Equiv.symm_apply_apply] at hx ⊢
-    obtain ⟨e1, e2⟩ := k6 b ⟨x.val, hr ▸ x.property⟩ hx
-    rw [hρ, hpar, e1, hw, e2, Option.map_some]
-    exact ⟨rfl, rfl⟩
-
 /-- **Trees of spheres hung on several levels of a tree, along one subsequence.** Let `T` carry
 attached spheres `u`, and let each `b` of a finite type `s` come with a level `l b` of `T`, points
 `y b ν → q b` such that for each `ν` two distinct `b` on one level have distinct points, where
@@ -114,9 +73,10 @@ levels of `T` and `ιS b` of those of each `S b` into the levels of `R`, such th
   a child of `l b` found at `q b`;
 * at a point `p` that is the limit of the points `y b` of several `b` on one level `a`, there is
   a tree `P` of rescaled differences of these points along `φ` (`IsRescalingTree`) whose constant
-  levels embed in `R` through `ιP`: its root as a child of `a`, found at `p`, with its parents and
-  bubbling points, each with the constant sphere at the value of `u a` at `p` and with at least
-  two children; and the root of each such `S b` takes the place of the leaf of `b` in `P`;
+  levels embed in `R` through `ιP` (`IsConstLevelsEmbedding`): its root as a child of `a`, found
+  at `p`, with its parents and bubbling points, each with the constant sphere at the value of
+  `u a` at `p` and with at least two children; and the root of each such `S b` takes the place
+  of the leaf of `b` in `P`;
 * a level of `R` with a constant sphere has at least two children when this holds in `T` and in
   every `S b`;
 * the sum over the spheres of `R` of a function that vanishes on constant maps is the sum over
@@ -142,14 +102,8 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
         ∃ (P : BubbleLevelTree p) (e : {b // l b = a ∧ q b = p} ↪ P.ι)
           (c : P.ι → ℕ → ℝ × ℝ) (ε : P.ι → ℕ → ℝ),
           P.IsRescalingTree (fun (b : {b // l b = a ∧ q b = p}) ν ↦ y b ν) p φ e c ε ∧
-          ∃ ιP : {x // x ∉ range e} → R.ι, Injective ιP ∧
-            (∀ x, P.parent x.val = none → R.parent (ιP x) = some (ιT a)) ∧
-            (∀ x x', P.parent x.val = some x'.val → R.parent (ιP x) = some (ιP x')) ∧
-            (∀ x, R.w (ιP x) = P.w x.val) ∧
-            (∀ x, U (ιP x) = fun _ ↦ u a (equivRealProdCLM.symm p : ℂ)) ∧
-            (∀ x, 2 ≤ Nat.card {r // R.parent r = some (ιP x)}) ∧
-            ∀ b x, P.parent (e b) = some x.val →
-              R.parent (ιS b (S b).root) = some (ιP x) ∧ R.w (ιS b (S b).root) = P.w (e b)) ∧
+          ∃ ιP, R.IsConstLevelsEmbedding U P e (ιT a) (u a (equivRealProdCLM.symm p : ℂ))
+            (fun b ↦ ιS b (S b).root) ιP) ∧
       ((∀ a, (∀ z z', u a z = u a z') → 2 ≤ Nat.card {r // T.parent r = some a}) →
         (∀ b j, (∀ z z', V b j z = V b j z') → 2 ≤ Nat.card {r // (S b).parent r = some j}) →
         ∀ x, (∀ z z', U x z = U x z') → 2 ≤ Nat.card {r // R.parent r = some x}) ∧
@@ -222,24 +176,22 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
   · by_cases ha : a = a₀
     · subst ha
       let σ := Equiv.subtypeSubtypeEquivSubtypeInter (fun b ↦ l b = a) (fun b ↦ q b = p)
-      obtain ⟨P, e, c, ε, hR, hP⟩ := h10 p (by rwa [Nat.card_congr σ])
+      obtain ⟨P, e, c, ε, hR, ιP, hP⟩ := h10 p (by rwa [Nat.card_congr σ])
       exact ⟨P, σ.symm.toEmbedding.trans e, c, ε, (hR.comp_equiv σ.symm).comp_strictMono hφ₂,
-        exists_injective_comp_of_equiv ιT₂ g2 g3 g4 σ
-          (fun b ↦ by rw [Equiv.subtypeSubtypeEquivSubtypeInter_apply_coe, hS₁ _ b.val.property])
-          hP⟩
+        hP.exists_map_equiv ιT₂ g2 g3 g4 σ
+          (fun b ↦ by rw [Equiv.subtypeSubtypeEquivSubtypeInter_apply_coe, hS₁ _ b.val.property])⟩
     · let σ : {b : {b // l b ≠ a₀} // ιT₁ (l b) = ιT₁ a ∧ q b = p} ≃ {b // l b = a ∧ q b = p} :=
         (Equiv.subtypeEquivRight fun _ ↦ by rw [ιT₁.injective.eq_iff]).trans
         (Equiv.subtypeSubtypeEquivSubtype fun h ↦ h.1.trans_ne ha)
-      obtain ⟨P, e, c, ε, hR, hP⟩ := g10 (ιT₁ a) p (by rwa [Nat.card_congr σ])
+      obtain ⟨P, e, c, ε, hR, ιP, hP⟩ := g10 (ιT₁ a) p (by rwa [Nat.card_congr σ])
       rw [h4] at hP
       exact ⟨P, σ.symm.toEmbedding.trans e, _, _,
         (hR.of_comp (z := fun b ν ↦ y b.val.val ν) hφ₁.injective).comp_equiv σ.symm,
-        exists_injective_comp_of_equiv (Embedding.refl _) (fun _ ↦ by simp [Embedding.coe_refl])
+        hP.exists_map_equiv (Embedding.refl _) (fun _ ↦ by simp [Embedding.coe_refl])
           (fun _ ↦ by simp) (fun _ ↦ by simp) σ
           (fun b ↦ by
             rw [Equiv.trans_apply, Equiv.subtypeSubtypeEquivSubtype_apply_coe,
-              Equiv.subtypeEquivRight_apply_coe, hS₂ _ b.val.property, Embedding.coe_refl, id])
-          hP⟩
+              Equiv.subtypeEquivRight_apply_coe, hS₂ _ b.val.property, Embedding.coe_refl, id])⟩
   · rw [g12 f hf, h12 f hf, add_assoc,
       Fintype.sum_subtype_add_sum_subtype (fun b ↦ l b = a₀) fun b ↦ ∑ j, f (V b j)]
 

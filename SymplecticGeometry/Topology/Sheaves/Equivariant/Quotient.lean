@@ -51,7 +51,7 @@ section is `G'`-invariant.
   invariant section to its pullback along `p ≫ p'`, by
   `TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app`. The
   hypotheses of the isomorphism for `p ≫ p'` follow from those for `p` and `p'`
-  (`exists_comp_apply_eq_one_of_comp_apply_eq` for the fibres).
+  (`TopCat.exists_comp_apply_eq_one_of_comp_apply_eq` for the fibres).
 * `toInvariantPushforwardPullbackComp_comp_invariantPushforwardMap` and
   `invariantPushforwardPullbackCompIso_trans_invariantPushforwardMapIso`: both are natural in the
   equivariant sheaf `F'`, for the maps of invariant pushforwards
@@ -449,20 +449,6 @@ theorem toInvariantPushforwardPullbackComp_comp_toInvariantPushforwardPullbackCo
   exact congrArg _
     (coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullbackComp_hom_app_apply e''
       (π'.comp π) (p ≫ p') (comp_apply_eq_of_semiconj_of_semiconj π π' p p' hp hp') q hq V s).symm
-
-include hp in
-/-- If `π` is surjective, each fibre of `p` lies in an orbit of the kernel of `π`, and each fibre
-of `p'` lies in an orbit of the kernel of `π'`, then each fibre of `p ≫ p'` lies in an orbit of
-the kernel of `π' ∘ π`. -/
-theorem exists_comp_apply_eq_one_of_comp_apply_eq (hπ : Function.Surjective π)
-    (horb : ∀ y z, p y = p z → ∃ g : G, π g = 1 ∧ ρ g y = z)
-    (horb' : ∀ y z, p' y = p' z → ∃ g : G', π' g = 1 ∧ ρ' g y = z) :
-    ∀ y z, (p ≫ p') y = (p ≫ p') z → ∃ g : G, (π'.comp π) g = 1 ∧ ρ g y = z := by
-  intro y z h
-  obtain ⟨g', hg', hy⟩ := horb' (p y) (p z) h
-  obtain ⟨g₀, rfl⟩ := hπ g'
-  obtain ⟨g₁, hg₁, rfl⟩ := horb (ρ g₀ y) z (by rw [hp, MonoidHom.comp_apply, hy])
-  exact ⟨g₁ * g₀, by simp [hg₁, hg'], by simp⟩
 
 /-- `invariantPushforwardPullbackCompIso` composes: for two quotient maps `p` and `p'`, the
 isomorphism for `p'` followed by that for `p` is the isomorphism for `p ≫ p'` followed by the
