@@ -310,8 +310,8 @@ private theorem levelParent_eq_none_iff_eq_univ [Fintype s] (hs : 1 < Fintype.ca
 
 variable {ζ : Finset s → s → ℝ × ℝ}
 
-/-- If two points of a cluster `P` land together on `ζ P` only when they lie together in a
-smaller cluster, then a child of `P` lands where each of its points does. -/
+/-- If two points of a cluster `P` that lie together in a smaller cluster land at the same point
+of `ζ P`, then every point of a child of `P` lands where the child's representative does. -/
 private theorem apply_eq_apply_levelRep (hlam : ∀ S ∈ 𝒞, ∀ T ∈ 𝒞, NestedOrDisjoint S T)
     (htwo : ∀ C ∈ 𝒞, 1 < #C) (hne : ∀ C ∈ 𝒞, C.Nonempty)
     (hζ : ∀ P ∈ 𝒞, ∀ k ∈ P, ∀ l ∈ P, (∃ U ∈ 𝒞, U ⊂ P ∧ k ∈ U ∧ l ∈ U) → ζ P k = ζ P l)
