@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.Sheaves.Compose
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Stalk
-public import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist
+public import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Basic
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 
 /-!
@@ -62,6 +62,7 @@ variable {G : Type*} [Group G] {Y : TopCat.{u}} {ρ : G →* (Y ≃ₜ Y)} {k : 
 `TopCat.Presheaf.stalkCompIso`. Then the action of `g` on it for the twisted structure
 `e.twist σ` is `Hom(L, -)` applied to the action `e_g` of `g` on `F_y`, followed by
 precomposition with `σ(g⁻¹)`: it maps `φ : L ⟶ F_y` to `σ(g⁻¹) ≫ φ ≫ e_g`. -/
+@[reassoc]
 theorem twist_stalkAction_comp_stalkCompIso_hom :
     (e.twist σ).stalkAction hg ≫
         (Presheaf.stalkCompIso (ihom (ModuleCat.of k L)) y F.presheaf).hom =
