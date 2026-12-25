@@ -339,26 +339,15 @@ theorem natCard_parent_eq_some_le_natCard_replaceLeaves_parent_eq_some_inl (j : 
     (hj : j ∉ range l) :
     Nat.card {b // T.parent b = some j} ≤ Nat.card {x // (T.replaceLeaves l hl hleaf S).parent x =
       some (T.replaceLeavesInl l hl hleaf S j hj)} := by
-  classical
-  let f : {b // T.parent b = some j} → {x // (T.replaceLeaves l hl hleaf S).parent x =
-      some (T.replaceLeavesInl l hl hleaf S j hj)} := fun b ↦
-    if hb : b.val ∈ range l then
-      ⟨T.replaceLeavesInr l hl hleaf S hb.choose (S hb.choose).root,
-        replaceLeaves_parent_eq_some_replaceLeavesInl_iff.2 <| .inr
-          ⟨hb.choose, by rw [hb.choose_spec, b.property], rfl⟩⟩
-    else
-      ⟨T.replaceLeavesInl l hl hleaf S b.val hb,
-        replaceLeaves_parent_replaceLeavesInl_of_parent_eq_some hb b.property⟩
-  refine Nat.card_le_card_of_injective f fun b b' hbb' ↦ ?_
-  replace hbb' := congrArg Subtype.val hbb'
-  simp only [f] at hbb'
-  split_ifs at hbb' with hb hb'
-  all_goals dsimp only at hbb'
-  · rw [Subtype.ext_iff, ← hb.choose_spec, ← hb'.choose_spec,
-      ((T.replaceLeavesInr_inj l hl hleaf S).1 hbb').1]
-  · exact absurd hbb' (by simp)
-  · exact absurd hbb' (by simp)
-  · exact Subtype.ext ((T.replaceLeavesInl_inj l hl hleaf S).1 hbb')
+  refine T.natCard_parent_eq_some_le_of_dite (· ∈ range l)
+    (fun b ↦ T.replaceLeavesInr l hl hleaf S b.property.choose (S b.property.choose).root)
+    (fun b ↦ T.replaceLeavesInl l hl hleaf S b.val b.property) (fun b b' e ↦ ?_)
+    (fun b b' e ↦ Subtype.ext ((T.replaceLeavesInl_inj l hl hleaf S).1 e)) (fun _ _ ↦ by simp)
+    (fun b hb ↦ replaceLeaves_parent_eq_some_replaceLeavesInl_iff.2 <| .inr
+      ⟨b.property.choose, by rw [b.property.choose_spec, hb], rfl⟩)
+    fun b hb ↦ replaceLeaves_parent_replaceLeavesInl_of_parent_eq_some b.property hb
+  rw [Subtype.ext_iff, ← b.property.choose_spec, ← b'.property.choose_spec,
+    ((T.replaceLeavesInr_inj l hl hleaf S).1 e).1]
 
 /-- **A level of `S a` keeps its children**: it has in the new tree at least as many children as
 in `S a`. -/
