@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LocalFrame
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.ChristoffelMap
 
 /-!
 # Covariant derivatives of a family of sections along a continuous map
@@ -21,8 +22,8 @@ In the trivializations `e` of `V` and `eT` of `TM` at `g p₀`, the covariant de
 section with coordinates `G p` along the vector with coordinates `u p` has coordinates
 `d(G p)(v p) + Γ(G p, u p)` (Tau Ceti's `covariantDerivative_symm_comp_apply_symm_bundle`). The
 first term is continuous in `p` by `ContMDiffAt.continuousAt_mvfderiv_uncurry_apply`, and the
-Christoffel map `Γ` of a continuous connection is continuous by Tau Ceti's
-`contMDiffOn_bundleChristoffelMap`.
+Christoffel map `Γ` of a continuous connection is continuous by
+`CovariantDerivative.continuousAt_bundleChristoffelMap`.
 
 ## Main results
 
@@ -130,12 +131,8 @@ theorem continuousAt_family_apply {p₀ : P}
   -- The three terms of the coordinate formula are continuous at `p₀`.
   have hd : ContinuousAt (fun p ↦ mvfderiv I (G p) (g p) (v p)) p₀ :=
     hG.continuousAt_mvfderiv_uncurry_apply hv
-  have hΓ : ContinuousAt (bundleChristoffelMap b eT hcov) y₀ := by
-    have : ContMDiffCovariantDerivativeOn F 0 cov.toFun e.baseSet :=
-      cov.contMDiffCovariantDerivativeOn_of_isOpen e.open_baseSet
-    have : ContMDiffVectorBundle (0 + 1) F V I := by rwa [zero_add]
-    exact (TauCeti.Manifold.contMDiffOn_bundleChristoffelMap b eT hcov (n := 0)).continuousOn
-      |>.continuousAt ((e.open_baseSet.inter eT.open_baseSet).mem_nhds ⟨he, heT⟩)
+  have hΓ : ContinuousAt (bundleChristoffelMap b eT hcov) y₀ :=
+    cov.continuousAt_bundleChristoffelMap b e eT he heT
   have hGg : ContinuousAt (fun p ↦ G p (g p)) p₀ :=
     ContinuousAt.comp (f := fun p ↦ (p, g p)) hG.continuousAt hgraph
   have hu : ContinuousAt u p₀ :=
