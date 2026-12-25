@@ -74,8 +74,9 @@ of holonomic approximation in [EliashbergMishachev2002], Chapter 3.
   bound `M` on `‖Dg‖` along `{t} × closedBall 0 r'` gives `‖g (t, x) - g (t, 0)‖ ≤ M ‖x‖` there.
 * `SymplecticGeometry.exists_norm_fderiv_le_and_norm_sub_apply_zero_le`: for `g` of class `C¹`
   on `univ ×ˢ ball 0 r` and periodic in its first variable, one constant gives both bounds on
-  `univ ×ˢ closedBall 0 r'`, `r' < r`. The periodicity of `Dg` is Tau Ceti's
-  `TauCeti.fderiv_add_fst_of_apply_add_eq_add`.
+  `univ ×ˢ closedBall 0 r'`, `r' < r`. The periodicity of `Dg` is
+  `SymplecticGeometry.fderiv_add_fst_of_periodic_fst`: the first-coordinate form of Tau Ceti's
+  `TauCeti.fderiv_add_snd_of_periodic_snd`, whose proof it adapts.
 * `SymplecticGeometry.exists_norm_fderiv_le_and_norm_fderiv_fderiv_le`: for `g` of class `C²`
   there and periodic in its first variable, one constant bounds `Dg` and `D²g` on
   `univ ×ˢ closedBall 0 r'`.
@@ -240,7 +241,6 @@ theorem IsCompact.exists_pos_norm_taylor_sub_le {f : E → F} {G : E → E →L[
   · refine (SymplecticGeometry.norm_taylor_sub_taylor_le f G a x y).trans ?_
     rw [norm_sub_rev (G a)]
     gcongr
-
 
 /-- **The derivative of a map with bounded second derivative is Lipschitz.** Let `s` be a convex
 set with unique derivatives and `f` be `C²` on `s`, with `‖D²f‖ ≤ c` on `s` for the iterated
@@ -412,6 +412,16 @@ theorem norm_sub_apply_zero_le_of_norm_fderiv_le {g : ℝ × E → F} {t r' M : 
           mul_le_mul_of_nonneg_left (ContinuousLinearMap.norm_inr_le_one ℝ ℝ E) (norm_nonneg _)
       _ ≤ M := by simpa using hM y hy
 
+/-- A map on a product of period `c` in the first coordinate has a Fréchet derivative of period
+`c` in it. This is `Function.Periodic.fderiv` for the period `(c, 0)`. -/
+theorem fderiv_add_fst_of_periodic_fst {𝕜 E F G : Type*} [NontriviallyNormedField 𝕜]
+    [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+    [NormedAddCommGroup G] [NormedSpace 𝕜 G] {f : E × F → G} {c : E}
+    (hf : ∀ x y, f (x + c, y) = f (x, y)) (x : E) (y : F) :
+    fderiv 𝕜 f (x + c, y) = fderiv 𝕜 f (x, y) := by
+  have hp : Function.Periodic f (c, 0) := fun ⟨p, q⟩ ↦ by simpa using hf p q
+  simpa using hp.fderiv (x, y)
+
 open Metric Set in
 /-- A map that is `C¹` on `univ ×ˢ ball 0 r ⊆ ℝ × E` and periodic in its first variable, with a
 nonzero period, has, for `r' < r`, a constant `M` that bounds its derivative on
@@ -426,13 +436,11 @@ theorem exists_norm_fderiv_le_and_norm_sub_apply_zero_le [ProperSpace E] {g : �
     (isCompact_closedBall (0 : E) r').exists_forall_norm_le_of_continuousOn_of_periodic
       hc ((hg.continuousOn_fderiv_of_isOpen hU le_rfl).mono
         (prod_mono subset_rfl (closedBall_subset_ball hr')))
-      (TauCeti.fderiv_add_fst_of_apply_add_eq_add (d := 0) fun ⟨s, y⟩ ↦ by
-        simpa [Prod.mk_add_mk] using hper s y)
+      (fderiv_add_fst_of_periodic_fst hper)
   refine ⟨M, hM0, fun t x hx ↦ ⟨hM t x hx,
     norm_sub_apply_zero_le_of_norm_fderiv_le (fun y hy ↦ ?_) (hM t) hx⟩⟩
   exact (hg.differentiableOn one_ne_zero).differentiableAt
     (hU.mem_nhds ⟨mem_univ _, closedBall_subset_ball hr' hy⟩)
-
 
 open Metric Set in
 /-- A map that is `C²` on `univ ×ˢ ball 0 r ⊆ ℝ × E` and periodic in its first variable, with a
@@ -447,8 +455,7 @@ theorem exists_norm_fderiv_le_and_norm_fderiv_fderiv_le [ProperSpace E] {g : ℝ
     (hg.of_le (by norm_num)) hper
   obtain ⟨M', hM'0, hM'⟩ := exists_norm_fderiv_le_and_norm_sub_apply_zero_le hr' hc
     (hg.fderiv_of_isOpen (m := 1) (isOpen_univ.prod isOpen_ball) (by norm_num))
-    (TauCeti.fderiv_add_fst_of_apply_add_eq_add (d := 0) fun ⟨s, y⟩ ↦ by
-      simpa [Prod.mk_add_mk] using hper s y)
+    (fderiv_add_fst_of_periodic_fst hper)
   exact ⟨M + M', by positivity, fun t x hx ↦
     ⟨(hM t x hx).1.trans (by linarith), (hM' t x hx).1.trans (by linarith)⟩⟩
 

@@ -53,6 +53,9 @@ the real coordinates, is a proper map.
   `Complex.norm_fderiv_fderiv_comp_im_prod_le_of_norm_fderiv_fderiv_apply_le`: the second-order
   chain rule for the same maps, from Tau Ceti's `TauCeti.fderiv_fderiv_comp_apply`, and two
   bounds on their second derivative.
+* `DifferentiableOn.differentiableAt_apply_re_im` and `ContDiffOn.contDiffAt_apply_re_im`: a map
+  that is differentiable, or `Cⁿ`, on a half-plane `Ioi a ×ˢ univ` of `ℝ × ℝ` is so at each `z`
+  with `a < z.re` when read on `ℂ`.
 -/
 
 public section
@@ -191,7 +194,6 @@ theorem norm_fderiv_comp_im_prod_le_of_norm_fderiv_apply_le {g : ℝ × V → E}
     rw [Prod.norm_def, norm_zero, max_eq_right (norm_nonneg _), mul_assoc]
     exact mul_le_mul_of_nonneg_left (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _)
 
-
 /-- **The second-order chain rule for `z ↦ g (z.im, w z)`.** For `g` and `w` of class `C²`, the
 second derivative of `z ↦ g (z.im, w z)` at `z` in the directions `h` and `k` is
 `D²g (h.im, Dw h) (k.im, Dw k) + Dg (0, D²w (h, k))`. -/
@@ -203,10 +205,8 @@ theorem fderiv_fderiv_comp_im_prod_apply {g : ℝ × V → E} {w : ℂ → V} {z
   have him : ContDiffAt ℝ 2 (fun y : ℂ ↦ y.im) z := imCLM.contDiff.contDiffAt
   have h1 : fderiv ℝ (fun y : ℂ ↦ (y.im, w y)) z = imCLM.prod (fderiv ℝ w z) :=
     (imCLM.hasFDerivAt.prodMk (hw.differentiableAt (by norm_num)).hasFDerivAt).fderiv
-  have h2 : fderiv ℝ (fderiv ℝ fun y : ℂ ↦ y.im) = 0 := by
-    have : fderiv ℝ (fun y : ℂ ↦ y.im) = fun _ ↦ imCLM := funext fun _ ↦ imCLM.fderiv
-    ext1
-    simp [this]
+  have h2 := imCLM.fderiv_fderiv
+  rw [show ⇑imCLM = fun y : ℂ ↦ y.im from funext imCLM_apply] at h2
   have := TauCeti.fderiv_fderiv_comp_apply (φ := fun y : ℂ ↦ (y.im, w y)) hg (him.prodMk hw) h k
   rw [SymplecticGeometry.fderiv_fderiv_prodMk_apply him hw, h1, h2] at this
   simpa [Function.comp_def] using this
@@ -283,6 +283,34 @@ theorem norm_fderiv_fderiv_comp_im_prod_le {g : ℝ × V → E} {w : ℂ → V} 
   ring
 
 end CompImProd
+
+section HalfPlane
+
+open Set
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {u : ℝ × ℝ → E} {a : ℝ} {z : ℂ}
+
+/-- A map that is differentiable on the half-plane `Ioi a ×ˢ univ` of `ℝ × ℝ`, read on `ℂ`, is
+differentiable at each `z` with `a < z.re`. -/
+theorem _root_.DifferentiableOn.differentiableAt_apply_re_im
+    (hu : DifferentiableOn ℝ u (Ioi a ×ˢ univ)) (hz : a < z.re) :
+    DifferentiableAt ℝ (fun y : ℂ ↦ u (y.re, y.im)) z := by
+  have h : DifferentiableAt ℝ u (equivRealProdCLM z) := by
+    simpa using hu.differentiableAt ((isOpen_Ioi.prod isOpen_univ).mem_nhds
+      (show (z.re, z.im) ∈ Ioi a ×ˢ univ from ⟨hz, mem_univ _⟩))
+  simpa [Function.comp_def] using h.comp z equivRealProdCLM.differentiableAt
+
+/-- A map that is `Cⁿ` on the half-plane `Ioi a ×ˢ univ` of `ℝ × ℝ`, read on `ℂ`, is `Cⁿ` at
+each `z` with `a < z.re`. -/
+theorem _root_.ContDiffOn.contDiffAt_apply_re_im {n : WithTop ℕ∞}
+    (hu : ContDiffOn ℝ n u (Ioi a ×ˢ univ)) (hz : a < z.re) :
+    ContDiffAt ℝ n (fun y : ℂ ↦ u (y.re, y.im)) z := by
+  have h : ContDiffAt ℝ n u (equivRealProdCLM z) := by
+    simpa using hu.contDiffAt ((isOpen_Ioi.prod isOpen_univ).mem_nhds
+      (show (z.re, z.im) ∈ Ioi a ×ˢ univ from ⟨hz, mem_univ _⟩))
+  simpa [Function.comp_def] using h.comp z equivRealProdCLM.contDiff.contDiffAt
+
+end HalfPlane
 
 end Complex
 
