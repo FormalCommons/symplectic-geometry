@@ -189,15 +189,13 @@ theorem exists_pos_forall_tendsto_sphere_of_parent_eq_some_onePoint (σ : JHSimp
   obtain ⟨p, p₀, ψ₂, hpC, hφp, -, hψ₂, hp₀, -⟩ := hφC (b ∘ ns ∘ ψ₁)
   have hχ : StrictMono (ns ∘ ψ₁ ∘ ψ₂) := hψ₁.comp hψ₂
   refine ⟨ψ₁ ∘ ψ₂, ?_⟩
+  obtain ⟨hsm, hlin⟩ := σ.eventually_contMDiffOn_and_isComplexLinearMap_onePoint
+    (fun k ↦ hw ((ns ∘ ψ₁ ∘ ψ₂) k)) (fun k ↦ hhol ((ns ∘ ψ₁ ∘ ψ₂) k)) (fun k ↦ hφp (ψ₂ k)) hc
+    (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
   have h := hlim (p := p ∘ ψ₂) (p₀ := p₀)
     (u := fun k y ↦ w ((ns ∘ ψ₁ ∘ ψ₂) k) (c (equivRealProdCLM.symm y))) hη hp₀
     (.of_forall fun k ↦ hpC _) (isOpen_ball.preimage equivRealProdCLM.symm.continuous) hDR hz
-    (.of_forall fun k ↦
-      ((contMDiff_of_onePoint_of_exists_forall_eq_smul (hw _) hc).of_le (by simp)).contMDiffOn)
-    (.of_forall fun k y _ ↦ by
-      simpa only [comp_apply, hφp] using
-        SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_exists_forall_eq_smul ω
-          (hhol _) hc y)
+    hsm hlin
     (.of_forall fun k ↦ (SmoothTwoForm.integrable_floerEnergyDensity_zero_of_exists_forall_eq_smul
       (hw _) hc).integrableOn)
     (T.compStrictMono hχ (hP hχ)) ((T.isBalanced_compStrictMono_iff hχ (hP hχ)).2 hT) hij
