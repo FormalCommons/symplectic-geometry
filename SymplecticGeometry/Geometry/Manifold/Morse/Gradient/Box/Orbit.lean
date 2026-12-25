@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
+import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.TransverseSlice
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
@@ -198,9 +199,8 @@ theorem eventually_stableEquivRange_symm_mem_ball_diff {ρ : ℝ} (hρ : 0 < ρ)
     rw [B.stableEquivRange_symm_mk_eq_readStable hTP, mem_singleton_iff]
     intro h0
     rw [h0, Prod.mk_zero_zero, read_zero] at hTread
-    refine hxc ?_
-    rw [← Flow.fixed_of_mem_stableSet (Flow.mem_stableSet.2 hx) (-T), hTread,
-      Flow.map_neg_apply_map]
+    exact hxc (Flow.eq_of_fixed_of_mem_orbit
+      (Flow.fixed_of_mem_stableSet (Flow.mem_stableSet.2 hx)) ⟨T, hTread.symm⟩)
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- **An orbit read in a subspace has its velocity there.** Let `L` be a continuous linear map,

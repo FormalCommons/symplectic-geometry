@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import TauCeti.Dynamics.Flow.LevelCrossing
+import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
 import SymplecticGeometry.Topology.MetricSpace.Lipschitz
@@ -89,9 +90,7 @@ theorem contMDiffAt_levelCrossingTime_negGradientFlow (hf : ContMDiff 𝓘(ℝ, 
   -- is a rest point, and flowing back from it would give `x` itself.
   set T := Flow.levelCrossingTime (negGradientFlow g hf) f a x
   have hyc : negGradientFlow g hf T x ∉ criticalPoints 𝓘(ℝ, E) f := fun h ↦ hxc <| by
-    have hback := negGradientFlow_eq_self g hf h (-T)
-    rw [Flow.map_neg_apply_map] at hback
-    rwa [hback]
+    rwa [Flow.eq_of_fixed_of_mem_orbit (negGradientFlow_eq_self g hf h) (Flow.mem_orbit _ x T)]
   exact contMDiffAt_levelCrossingTime hn (contMDiff_neg_mgradient hfn) hcomplete
     (flowOf_neg_mgradient_eq_negGradientFlow g hf)
     (eventually_subsingleton_negGradientFlow_eq g hf hxc a) hx ((hfn.of_le le_self_add) _)
