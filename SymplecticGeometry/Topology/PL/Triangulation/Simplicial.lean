@@ -209,7 +209,7 @@ theorem exists_isSubdivision_map_space_eq {f : M → N} (hf : s.IsPLMap t f)
         (K.map F hF haff).space = t.coord '' range f := by
   have := Fintype.ofFinite s.ι
   obtain ⟨F, hF, hFf, hFinj, himage⟩ := hf.exists_injOn_image_eq hinj
-  rw [← space_coordComplex] at hF hFinj himage
+  rw [range_coord] at hF hFinj himage
   -- `F` is affine on each simplex of a finite subdivision `K` of the coordinate complex of `s`.
   obtain ⟨K, hK, hKfin, hA⟩ := hF.exists_isSubdivision_eqOn s.K.finite_faces_coordComplex
   have haff : ∀ σ ∈ K.faces, ∃ g : (s.ι → ℝ) →ᵃ[ℝ] (t.ι → ℝ),

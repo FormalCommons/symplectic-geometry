@@ -102,7 +102,7 @@ from `SymplecticGeometry.exists_pos_neck_zero_one_of_root_neck`: for small `ρ` 
 at most `2 ρ` about the centres eventually lie in `U`
 (`SymplecticGeometry.eventually_nhdsGT_eventually_forall_annulus_mem`), and the library's
 `SymplecticGeometry.exists_pos_neck_of_annulus`
-(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Energy.lean`) chooses
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Basic.lean`) chooses
 one such `ρ` and reads the bounds at the scale `8 ε'ₙ`.
 `IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel_parametric` applies
 `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_parametric` with the parent at
