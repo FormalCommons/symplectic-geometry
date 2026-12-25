@@ -455,6 +455,15 @@ theorem halfSpaceModelWithCorners_halfSpaceFunctionalOrZero {n : ℕ}
   | zero => exact absurd halfSpaceFunctionalOrZero_zero hf
   | succ m => rfl
 
+/-- Where the functional `halfSpaceFunctionalOrZero n` is nonzero, the model space has dimension
+`(n - 1) + 1`, the form of the dimension of a half-space whose boundary has dimension `n - 1`. -/
+theorem finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero {n : ℕ}
+    (hf : halfSpaceFunctionalOrZero.{w} n ≠ 0) :
+    Module.finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n))) = (n - 1) + 1 := by
+  cases n with
+  | zero => exact absurd halfSpaceFunctionalOrZero_zero hf
+  | succ m => simp
+
 /-- The kernel of `halfSpaceFunctionalOrZero n` has dimension `n - 1`: it is a hyperplane for
 `n ≥ 1`, and the zero space for `n = 0`. -/
 theorem finrank_ker_halfSpaceFunctionalOrZero (n : ℕ) :
