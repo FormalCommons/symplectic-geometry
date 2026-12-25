@@ -202,6 +202,7 @@ lemma face_flagCell {p : ℕ} {s : Finset (LinearExtension S)} (hs : IsFlag s)
 
 /-- Under `constFlagComplexXHom`, the differential of the flag complex of the constant interval
 diagram with value `G` is the ordered simplicial boundary tensored with `G`. -/
+@[reassoc]
 lemma flagComplex_d_constFlagComplexXHom (p : ℕ) :
     (flagComplex ((Functor.const (NonemptyInterval S)ᵒᵖ).obj G)).d (p + 1) p ≫
         constFlagComplexXHom p =
@@ -230,6 +231,47 @@ lemma flagComplex_d_constFlagComplexXHom (p : ℕ) :
     ← Int.cast_smul_eq_zsmul R]
   push_cast
   rfl
+
+variable (S R G)
+
+/-- The terms of Tau Ceti's ordered simplicial chain complex of `flagOrderComplex S`, tensored
+with `G`, are the modules of ordered chains tensored with `G`. -/
+def tensorOrderedChainXIso (p : ℕ) :
+    ModuleCat.of R (TauCeti.OrderedSimplicialChain (flagOrderComplex S) R p ⊗[R] G) ≅
+      (((tensorRight G).mapHomologicalComplex _).obj
+        (orderedSimplicialChainComplex (flagOrderComplex S) R)).X p :=
+  (tensorRight G).mapIso (eqToIso (orderedSimplicialChainComplex_X R p).symm)
+
+lemma tensorOrderedChainXIso_hom_d (p : ℕ) :
+    (tensorOrderedChainXIso S R G (p + 1)).hom ≫
+        (((tensorRight G).mapHomologicalComplex _).obj
+          (orderedSimplicialChainComplex (flagOrderComplex S) R)).d (p + 1) p =
+      ModuleCat.ofHom ((OrderedSimplicialChain.boundary R p).rTensor G) ≫
+        (tensorOrderedChainXIso S R G p).hom := by
+  simp only [tensorOrderedChainXIso, Functor.mapIso_hom, eqToIso.hom,
+    Functor.mapHomologicalComplex_obj_d, orderedSimplicialChainComplex_d, ← Functor.map_comp,
+    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+  rw [Functor.map_comp, ← (ModuleCat.hom_ext (by
+    simp [ModuleCat.hom_whiskerRight]) :
+      ModuleCat.ofHom ((OrderedSimplicialChain.boundary R p).rTensor G) =
+        (tensorRight G).map (ModuleCat.ofHom (OrderedSimplicialChain.boundary R p)))]
+
+/-- The flag complex of the constant interval diagram with value `G` on a partially ordered set
+`S` is isomorphic to the ordered simplicial chain complex of the order complex of `S`, with
+coefficients in `G`: Tau Ceti's complex `orderedSimplicialChainComplex (flagOrderComplex S) R`
+tensored with `G` in each degree. In degree `p`, the summand `G` of a flag `s` with `p + 1`
+vertices goes to the chains `c ⊗ₜ g` on the cell `c` with vertex set `s`
+(`TauCeti.IntervalDiagram.flagComplexι_constFlagComplexIso_hom_f`), and the isomorphism is natural
+in `G` (`TauCeti.IntervalDiagram.constFlagComplexIso_hom_naturality`). -/
+def constFlagComplexIso :
+    flagComplex ((Functor.const (NonemptyInterval S)ᵒᵖ).obj G) ≅
+      ((tensorRight G).mapHomologicalComplex _).obj
+        (orderedSimplicialChainComplex (flagOrderComplex S) R) :=
+  HomologicalComplex.Hom.isoOfComponents
+    (fun p ↦ constFlagComplexXIso p ≪≫ tensorOrderedChainXIso S R G p) <| by
+    rintro _ p rfl
+    rw [Iso.trans_hom, Iso.trans_hom, Category.assoc, tensorOrderedChainXIso_hom_d]
+    exact (flagComplex_d_constFlagComplexXHom_assoc p _).symm
 
 end IntervalDiagram
 
