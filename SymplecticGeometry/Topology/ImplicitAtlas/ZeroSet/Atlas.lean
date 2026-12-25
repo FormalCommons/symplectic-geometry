@@ -439,7 +439,8 @@ section OfTrivialization
 variable [ContMDiffVectorBundle ∞ F V IB] {n : ℕ}
 
 -- Exposed so that its rank is `n` by definition, which the statements of
--- `ofTrivialization_map` and `ofTrivialization_map_apply` need in order to type-check.
+-- `ofTrivialization_map`, `ofTrivialization_map_apply` and `ofTrivialization_map_apply'` need in
+-- order to type-check.
 /-- The **index of a trivialization**: for a trivialization `e` of `V` in its atlas and a
 continuous linear map `L : ℝ^n → F`, the index with domain `U = e.baseSet`, rank `n` and bundle
 map `λ(b) = e_b⁻¹ ∘ L`, which vanishes off `U` since `e.symmL` does. -/
@@ -480,6 +481,19 @@ theorem ofTrivialization_map (b : B) :
 /-- The bundle map of the index of a trivialization `e` and a map `L` takes `v` to `e_b⁻¹(L v)`. -/
 @[simp]
 theorem ofTrivialization_map_apply (b : B) (v : EuclideanSpace ℝ (Fin n)) :
+    (ofTrivialization (IB := IB) e L).map b v = e.symmL ℝ b (L v) :=
+  (rfl)
+
+-- `ofTrivialization_map_apply` with `v` in the obstruction space, so that simp also rewrites
+-- when `v` has type `Obstruction` or `EuclideanSpace ℝ (Fin rank)`: seeing that `rank` is `n`
+-- unfolds `ofTrivialization`, which simp does not do. This form does not apply to
+-- `v : EuclideanSpace ℝ (Fin n)`, so both are simp lemmas. Its priority is low so that
+-- `map_zero`, `map_add` and `map_smul` act on the bundle map first: once this lemma has fired,
+-- the argument of `L` has type `Obstruction`, and those lemmas no longer apply to `L`.
+/-- The bundle map of the index of a trivialization `e` and a map `L` takes a vector `v` of its
+obstruction space to `e_b⁻¹(L v)`. -/
+@[simp low]
+theorem ofTrivialization_map_apply' (b : B) (v : (ofTrivialization (IB := IB) e L).Obstruction) :
     (ofTrivialization (IB := IB) e L).map b v = e.symmL ℝ b (L v) :=
   (rfl)
 

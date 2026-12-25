@@ -1557,8 +1557,9 @@ solutions of the linear equation.
   $\omega(\cdot,J\cdot)$. Where the structure is compatible, for
   `R ≤ |z.1|`, that metric has imaginary part `ω`, so the frame is
   unitary for `ω` there. The frames converge at the ends because `∂ₛu`
-  decays exponentially there (`ExponentialDecay/Manifold.lean`, in a Darboux
-  chart around each orbit).
+  and its first derivatives decay exponentially there, in the charts
+  `extChartAt` at the points of the orbit (`Sobolev/EndDecay.lean`, in
+  *Decay of the cylinder maps at the ends*, below).
 - `FiniteTermDecay.lean`, importing `Comparison.lean` and `Frame/Basic.lean`:
   `Φ.exists_norm_inverse_comp_cylinderFiniteTerm_le_exp w` for
   `Φ : x.CylinderFrame i F`: there are `C` and `λ > 0` with
@@ -1707,13 +1708,235 @@ Issues of the comparison, in build order:
 1. `Sobolev/Comparison.lean`. Needs nothing new.
 2. `Sobolev/SphereComparison.lean`. Needs nothing new.
 3. `Sobolev/Frame/Basic.lean`. Waits for 1.
-4. `Sobolev/FrameExists.lean`. Waits for 3; split again if it is large.
+4. `Sobolev/FrameExists.lean`. Waits for 3 and for issue 5 of the decay at
+   the ends (`Sobolev/EndDecay.lean`); split again if it is large.
 5. `Sobolev/Decay.lean`. Waits for 3.
 6. `Sobolev/Weighted.lean`. Waits for 2, 5 and 9.
 7. `Sobolev/Fredholm.lean`. Waits for 6.
 8. `Sobolev/Regularity.lean`. Waits for 7 and for issue 8 of the regular
    locus (`Regular/RegLocus.lean`).
 9. `Sobolev/FiniteTermDecay.lean`. Waits for 3.
+
+#### Decay of the cylinder maps at the ends (`Sobolev/EndDecay.lean`)
+
+The convergence of the cylinder frames at the ends (`FrameExists.lean`,
+above) uses that `∂ₛu` and its first derivatives decay exponentially at
+the ends of each cylinder of a thickened trajectory `x`, uniformly in
+`t`. This subsection plans that decay, to first and to second order, in
+the charts in which the frames are read: the extended charts
+`extChartAt I (γ t₀)` at the points of the orbit `γ` of the end, the
+charts of `Floer.TendstoLoopC1` (`Limit/LoopC1Dist.lean`).
+
+**What exists, and what is missing.**
+
+- Tau Ceti's exponential `C¹` convergence on a manifold,
+  `TauCeti.SmoothTwoForm.IsNondegenerate.exists_pos_eventually_norm_sub_add_norm_fderiv_sub_smulRight_le_exp`
+  (`Floer/ExponentialDecay/Manifold.lean`), takes one partial
+  diffeomorphism `φ` into `V`, symplectic on a compact set `B` that holds
+  every loop of the end. Such a `φ` exists around an embedded orbit, but
+  an orbit of a time-dependent Hamiltonian may cross itself, and then no
+  single chart need contain a neighbourhood of it: on a surface, a
+  neighbourhood of a loop with several crossings can have genus. The other
+  users of that theorem in Tau Ceti (`Plane/ExponentialDecay/Manifold.lean`,
+  `PairOfPants/End/ExponentialDecay/Manifold.lean`,
+  `Cap/Asymptotic/Area.lean`) take the chart as a hypothesis too. The
+  vector-space form,
+  `TauCeti.SymplecticForm.exists_pos_eventually_norm_sub_add_norm_fderiv_sub_smulRight_le_exp`
+  (`Floer/ExponentialDecay.lean`), allows a structure `J'` and a Hamiltonian
+  `H'` that depend on `t`, for a constant form on `V`; this design reaches it
+  through a `1`-periodic family of Darboux charts centred on the orbit, so
+  that every nondegenerate orbit is covered, embedded or not.
+- Tau Ceti bounds the map and its first derivative only. For the second
+  derivatives it has the differentiated equation
+  (`TauCeti.fderiv_fderiv_apply_add_eq_of_forall_fderiv_add_eq`), the
+  interior `W^{2,p}` bound `TauCeti.exists_eLpNorm_fderiv_fderiv_apply_le`,
+  whose constant depends on bounds of the solution and is not linear in it,
+  the interior `Lᵖ` estimate
+  `TauCeti.exists_eLpNorm_fderiv_le_of_norm_sub_I_smul_le`, which is linear
+  (`‖Du‖_{Lᵖ(K)} ≤ C (‖(∂ₛu + J ∂ₜu)/2 + B u‖_{Lᵖ(U)} + ‖u‖_{Lᵖ(U)})` for
+  `J` within `δ` of `i` and `‖B‖ ≤ M`), and Morrey's inequality on balls
+  (`TauCeti.enorm_sub_le_of_mem_ball_of_finrank_lt`). The linear estimate is
+  applied to `ξ = ∂ₛv` and to its derivatives, as below.
+- The hypotheses on the ends hold for thickened trajectories with the
+  lemmas of the library: the structure and the Hamiltonian of the flow line
+  are those of the vertex near the ends
+  (`PreTrajectory.eventually_J_curve_eq_atTop`,
+  `PreTrajectory.eventually_flowLineHamiltonian_eq_atTop`, from
+  `JHSimplex.eventually_J_eq_vertexJ_of_tendsto`); the perturbation terms
+  vanish there (`ThickeningDatum.eventually_cylinderPerturbation_eq_zero_atTop`
+  and `_atBot`, `Thickening/Perturbation.lean`), so that the thickened
+  operator is the Floer operator
+  (`TrajectoryDomain.cylinderOperatorOfTerms_of_forall_eq_zero`); the map is
+  smooth and of period one (`PreTrajectory.contMDiff_cylinderMap`,
+  `PreTrajectory.cylinderMap_add_one`) and converges to the orbit
+  (`PreTrajectory.tendsto_cylinderMap_atTop`); the structure of the vertex
+  is compatible with `ω` (`JHSimplex.compatible_vertexJ`), its Hamiltonian
+  smooth and periodic (`JHSimplex.contMDiff_uncurry_vertexH`,
+  `JHSimplex.periodic_vertexH`), and its orbits nondegenerate
+  (`JHSimplex.nondegenerate`). Only Floer's equation for the data of the
+  vertex near the ends is missing: `Limit/TrajectoryEnds.lean` proves it for
+  a `Trajectory`, which a thickened trajectory with `A ≠ ∅` is not. Finite
+  energy needs no lemma of its own:
+  `Floer.integrableOn_floerEnergyDensity_Ici_prod_Icc` and its version at
+  `-∞` (`Limit/EndEnergy.lean`) take only a map that solves Floer's
+  equation near the end and converges to an orbit, so they apply to these
+  ends as they stand.
+- The linear decay of `Floer/ExponentialDecay/Linear.lean` is not used:
+  `ξ = ∂ₛv` decays pointwise already by Tau Ceti's theorem, and only its
+  derivatives are new.
+
+**Choices.**
+
+- **Periodic Darboux charts.** Along a `1`-periodic loop `γ` with a
+  `1`-periodic loop `Φ` of symplectic frames `F → T_{γ t}M`, for the form
+  `Im ⟪·, ·⟫` of a complex inner product space `F`, there is a smooth map
+  `κ : ℝ × F → M`, of period one in `t`, with `κ (t, 0) = γ t`, derivative
+  `Φ t` at `0` in `y`, and each `κ t` a symplectic embedding of a ball
+  `ball 0 ρ`, with `ρ` independent of `t`. The loop need not be embedded.
+- **The end read in these charts.** Taking `Φ` unitary for the structure
+  `J` of the vertex, `v (s, t) = (κ t)⁻¹ (u (s, t))` solves, for `s` large,
+  Floer's equation in `F` for `Im ⟪·, ·⟫`, the structures
+  `J'_t = (κ t)^* J`, with `J'_t 0 = i`, and the Hamiltonian
+  `H'_t = H_t ∘ κ t - K_t`. Here `K_t` is the primitive vanishing at `0`
+  of the closed one-form `ι_{Y_t} ω₀` on the ball, for the field
+  `Y_t = (d κ t)⁻¹ ∂ₜκ`, which is symplectic since every `κ t` pulls `ω` back
+  to `ω₀`; `K_t (y) = ∫₀¹ ω₀ (Y_t (r y), y) dr`. The orbit becomes the
+  stationary point `0`, nondegenerate since its return map is conjugate by
+  `Φ 0` to that of `γ`.
+- **Second order by the linear estimate.** Bounds on `D²v` come from the
+  equation that `ξ = ∂ₛv` solves, of the form
+  `∂ₛξ + J'(t, v) ∂ₜξ + B ξ = 0` with `B` bounded, through the linear
+  interior estimate on unit boxes, applied to `ξ` and then to its first
+  derivatives, and Morrey's inequality for `p = 4`. The right-hand sides
+  are linear in `ξ` and `Dξ`, so the rate of the first-order decay is
+  kept.
+- **Pointwise decay.** The transport argument of #26239 would need only
+  that `sup_t |∂ₛu|` and `sup_t |∂ₜ∂ₛu|` be integrable in `s`, but the
+  pointwise bound costs one more application of the same estimate and
+  is what #26237 asks, so it is the statement.
+- **General theorems first.** The chart family is symplectic geometry,
+  and the decay of a Floer half-cylinder at a nondegenerate orbit,
+  to second order, is a theorem about Floer's equation on a closed
+  manifold; only the last file mentions thickened trajectories.
+
+**Files.**
+
+- `SymplecticGeometry/Geometry/Symplectic/Darboux/Loop.lean`:
+  `TauCeti.SmoothTwoForm.IsSymplectic.exists_loopDarbouxChart`. For `ω`
+  symplectic on a boundaryless `M`, `F` a finite-dimensional complex inner
+  product space with `Module.finrank ℝ E = Module.finrank ℝ F`, a smooth
+  `1`-periodic `γ : ℝ → M` and `Φ : ℝ → F →L[ℝ] E`, smooth into the tangent
+  bundle on each vector, `1`-periodic, invertible and carrying
+  `Im ⟪·, ·⟫` to `ω` at `γ t`: there are `ρ > 0` and `κ : ℝ × F → M`, smooth
+  on `univ ×ˢ ball 0 ρ`, with `κ (t + 1, y) = κ (t, y)`, `κ (t, 0) = γ t`,
+  `mfderiv` of `κ t` at `0` equal to `Φ t`, `κ t` injective on `ball 0 ρ`
+  with open image, and `ω.eval₂ (κ (t, y))` of the derivatives of `κ t`
+  equal to `Im ⟪·, ·⟫` on the ball. Route: a periodic family `κ⁰ t` with the
+  right value and derivative at `0`, built from the exponential map of a
+  smooth Riemannian metric as in `exists_contMDiff_tangentBundle_curves`
+  (`Geometry/Manifold/VectorBundle/Tangent/CurveFamily.lean`), injective on
+  a common ball by the inverse function theorem and compactness of a
+  period; the forms `σ_t = (κ⁰ t)^* ω` equal `ω₀ = Im ⟪·, ·⟫` at `0`, and the
+  radial primitive `β_t` of `σ_t - ω₀` vanishes to second order there; then
+  Moser's argument with the parameter `t` for the segments
+  `ω₀ + s (σ_t - ω₀)`, as in the library's
+  `TauCeti.SmoothTwoForm.exists_diffeotopy_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub`
+  (`Moser/Family.lean`), but with periodic data on all of `ℝ` and a
+  cutoff that does not depend on `t`, so that the time-one maps `χ_t` are
+  periodic in `t`; they fix `0` with derivative the identity, and
+  `κ t = κ⁰ t ∘ χ_t`. The module docstring credits the declaration it
+  adapts. Split it again if the periodic Moser step is a pull request of
+  its own.
+- `SymplecticGeometry/Geometry/Symplectic/Floer/ExponentialDecay/LoopChart.lean`:
+  Floer's equation read in such a family. For `κ` as above, `K_t` as in
+  *Choices* (`Floer.loopChartHamiltonian κ`, with `loopChartHamiltonian_def`
+  and the identity `ι_{Y_t} ω₀ = d K_t` on the ball), and a map `u` with
+  `u (s, t) = κ (t, v (s, t))` and `v (s, t) ∈ ball 0 ρ`:
+  `Floer.isComplexLinearMap_perturbedFDeriv_loopChart_iff`, `u` solves
+  Floer's equation for `(J, H)` at `(s, t)` exactly when `v` solves it in
+  `F` for `((κ t)^* J, H_t ∘ κ t - K_t)`; the Floer energy densities agree;
+  and a `1`-periodic orbit `y` of `H' = H ∘ κ - K` in the ball is carried to
+  the orbit `t ↦ κ (t, y t)` of `H`, with conjugate linearized return maps.
+  Proof: the chain rule `∂ₜu = dκ_t (∂ₜv + Y_t (v))`, and
+  `(κ t)^* X_{H_t} = X_{H_t ∘ κ t}` since `κ t` is symplectic, with Tau Ceti's
+  sign `ι_X ω = dH`.
+- `SymplecticGeometry/Geometry/Symplectic/Floer/ExponentialDecay/SecondOrder.lean`:
+  `Floer.exists_norm_fderiv_fderiv_le_exp_of_floer`. Let `F` be a
+  finite-dimensional complex inner product space, `J' : ℝ → F →
+  AlmostComplexStructure F` and `X' : ℝ × F → F` smooth on
+  `univ ×ˢ ball 0 r` and `1`-periodic in `t`, with `J' t 0 = i`. Let `v` be
+  smooth on `Ioi a ×ˢ univ`, `1`-periodic in `t`, with values in
+  `ball 0 r`, solving `∂ₛv + J'(t, v) (∂ₜv - X'(t, v)) = 0`, and with
+  `‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ ≤ C * Real.exp (-(κ * s))`. Then there is
+  `C'` with `‖fderiv ℝ (fderiv ℝ v) (s, t)‖ ≤ C' * Real.exp (-(κ * s))`
+  for `s ≥ a + 1` and all `t`. Route, on the boxes
+  `(s - 1, s + 1) × (t - 1, t + 1)` read in `ℂ` by
+  `Complex.equivRealProdCLM`: by the differentiated equation, `ξ = ∂ₛv`
+  solves `∂ₛξ + J'(t, v) ∂ₜξ + B ξ = 0`, with `B` built from `DJ'`, `DX'`
+  and `dv`, bounded; for `s` large `J'(t, v)` is within the `δ` of the
+  linear estimate of `i`, since `v → 0`, so
+  `‖Dξ‖_{Lᵖ}` on the inner box is at most `C ‖ξ‖_{Lᵖ}` on the outer one,
+  hence at most `C e^{-κ s}`. Each first derivative `ζ = ∂ₑξ` solves the
+  same equation plus terms `(∂ₑJ') ∂ₜξ` and `(∂ₑB) ξ`; the first is bounded
+  by `‖dv‖ ‖Dξ‖`, the second by `‖ξ‖_∞` times `D²v`, whose `L⁴` norm on the
+  boxes is bounded by `TauCeti.exists_eLpNorm_fderiv_fderiv_apply_le`. So
+  `‖D²ξ‖_{L⁴} ≤ C e^{-κ s}`, and Morrey's inequality on balls bounds the
+  oscillation of `Dξ`, which with its `L⁴` bound gives
+  `|Dξ| ≤ C e^{-κ s}`: these are `∂ₛ∂ₛv` and `∂ₜ∂ₛv`. The remaining
+  `∂ₜ∂ₜv` is the derivative in `t` of `∂ₜv = X'(t, v) + J'(t, v) ξ`, and
+  `X'(t, 0) = 0` follows from the hypotheses by letting `s → ∞`. Credit
+  [McDuffSalamon2012], Appendix B.4, for the bootstrapping.
+- `SymplecticGeometry/Geometry/Symplectic/Floer/ExponentialDecay/HalfCylinder.lean`:
+  `Floer.exists_pos_eventually_loopC1Dist_add_norm_fderiv_fderiv_sub_le_exp_atTop`
+  and `_atBot`. Under the hypotheses of
+  `Floer.tendstoLoopC1_of_floer_of_tendsto_orbit_atTop`
+  (`Limit/EndConvergence.lean`), with `J₀` compatible with `ω` and the orbit
+  `γ` a nondegenerate fixed point of the return map: for every `t₀` there
+  are `ρ > 0`, `κ > 0` and `C` such that, with `φ = extChartAt I (γ t₀)`,
+  for `s` large and `t ∈ Icc (t₀ - ρ) (t₀ + ρ)`, `u (s, t)` lies in the
+  source of `φ` and
+  `loopC1Dist φ u γ s t + ‖fderiv ℝ (fderiv ℝ (φ ∘ u)) (s, t) -
+  fderiv ℝ (fderiv ℝ (fun z ↦ φ (γ z.2))) (s, t)‖ ≤ C * Real.exp (-(κ * s))`,
+  and the same at `-∞` with `Real.exp (κ * s)`. Proof at `+∞`: a periodic
+  symplectic frame along `γ` (Tau Ceti's
+  `TauCeti.SmoothTwoForm.exists_frame_loop_isInvertible_jetOperator_stationaryJetCoeff_of_isNondegenerateFixedPt`,
+  `Floer/CovariantLinearization/UnitaryFrame.lean`), made unitary for `J₀`
+  pointwise by `TauCeti.SymplecticForm.exists_unitaryFrame`
+  (`Floer/Sobolev/UnitaryFrame.lean`),
+  which keeps it symplectic; `Darboux/Loop.lean` for it; `LoopChart.lean`
+  to read `u` as `v` in `F`, for `s` large by the convergence of the loops;
+  Tau Ceti's vector-space theorem for `v` on a small closed ball `K`, where
+  the only orbit of `H'` is `0` because `γ` is isolated, being
+  nondegenerate, and the energy is finite by
+  `Floer.integrableOn_floerEnergyDensity_Ici_prod_Icc`; then
+  `SecondOrder.lean`. The bounds pass to `φ` through the smooth map
+  `T (t, y) = φ (κ (t, y))`, since `φ ∘ u = T (t, v)` and `φ ∘ γ = T (t, 0)`:
+  the chain rule bounds each difference by `C (‖v‖ + ‖dv‖ + ‖D²v‖)`. At
+  `-∞`, the reflection `(s, t) ↦ (-s, -t)` carries Floer cylinders for
+  `(J₀, H_t)` to Floer cylinders for `(J₀, -H_{-t})` and `γ` to
+  `t ↦ γ (-t)`, again a nondegenerate orbit. Credit [Salamon1999],
+  Lecture 2, for the exponential decay.
+- `SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Thickening/Regular/Sobolev/EndDecay.lean`:
+  `ThickenedTrajectory.eventually_isComplexLinearMap_perturbedMFDeriv_atTop`
+  and `_atBot`, Floer's equation for the data of the vertex of each end
+  near that end, from `cylinderOperatorOfTerms_eq_zero` and the lemmas
+  listed above, as `Limit/TrajectoryEnds.lean` does for trajectories; and
+  `ThickenedTrajectory.exists_pos_eventually_loopC1Dist_add_norm_fderiv_fderiv_sub_le_exp_atTop`
+  and `_atBot`, the statements of `HalfCylinder.lean` for
+  `x.cylinderMap i` and the orbit `(x.orbit i.succ).2.val` at `+∞`,
+  `(x.orbit i.castSucc).2.val` at `-∞`. In particular `∂ₛ`, `∂ₛ∂ₛ` and
+  `∂ₜ∂ₛ` of `φ ∘ x.cylinderMap i` are at most `C exp (-κ |s|)` near each
+  end, which is what #26239 uses.
+
+Issues of the decay at the ends, in build order:
+
+1. `Darboux/Loop.lean`. Needs nothing new; split again if the periodic
+   Moser step is large.
+2. `Floer/ExponentialDecay/SecondOrder.lean`. Needs nothing new.
+3. `Floer/ExponentialDecay/LoopChart.lean`. Waits for 1.
+4. `Floer/ExponentialDecay/HalfCylinder.lean`. Waits for 1, 2 and 3.
+5. `Sobolev/EndDecay.lean`. Waits for 4. The convergence of the frames
+   at the ends (#26239) waits for it.
 
 ### `GromovTopology.lean`: the Gromov topology
 
