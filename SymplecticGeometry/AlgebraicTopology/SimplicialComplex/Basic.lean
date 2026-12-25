@@ -90,6 +90,9 @@ Supplementary API for Mathlib's abstract simplicial complexes.
   precomplex has as faces the finite sets whose images under `e.symm` are faces.
 * `PreAbstractSimplicialComplex.map_symm_of_map_eq`: if relabelling `K` along an equivalence
   `e` gives `L`, then relabelling `L` along `e.symm` gives back `K`.
+* `PreAbstractSimplicialComplex.map_eq_iff_forall_map_mem_iff`: relabelling `K` along an
+  equivalence `e` gives `L` exactly when `σ ↦ e '' σ` sends the faces of `K`, and only those, to
+  faces of `L`.
 -/
 
 public section
