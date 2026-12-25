@@ -312,7 +312,6 @@ theorem chartOrientationSheafTransitionIso_self (I : Finset A) (U : Opens (TopCa
 /-- **The cocycle identity of the comparisons.** For finite `I`, `J`, `K` and an open `U` of `X`
 inside `V_I ∩ V_J ∩ V_K`, the comparison of `I` with `J` followed by that of `J` with `K` is the
 comparison of `I` with `K`. -/
-@[simp]
 theorem chartOrientationSheafTransitionIso_trans (I J K : Finset A) (U : Opens (TopCat.of X))
     (hUI : (U : Set X) ⊆ 𝒜.footprint I) (hUJ : (U : Set X) ⊆ 𝒜.footprint J)
     (hUK : (U : Set X) ⊆ 𝒜.footprint K) :
@@ -332,7 +331,6 @@ theorem chartOrientationSheafTransitionIso_trans (I J K : Finset A) (U : Opens (
   simp
 
 /-- The inverse of the comparison of `I` with `J` is the comparison of `J` with `I`. -/
-@[simp]
 theorem chartOrientationSheafTransitionIso_symm (I J : Finset A) (U : Opens (TopCat.of X))
     (hUI : (U : Set X) ⊆ 𝒜.footprint I) (hUJ : (U : Set X) ⊆ 𝒜.footprint J) :
     (𝒜.chartOrientationSheafTransitionIso k I J U hUI hUJ).symm =
