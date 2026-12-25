@@ -28,7 +28,9 @@ identifications of pushforwards along equal maps, along the identity, and along 
   equation form (`TopCat.Sheaf.pushforward_obj_obj_obj`), which can serve as the proof of an
   `eqToHom` and so merges with other `eqToHom`s under `eqToHom_trans_assoc`, and
   its naturality in `U` (`TopCat.Sheaf.pushforwardObjObjIso_hom_naturality`) and in the sheaf
-  (`TopCat.Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom`).
+  (`TopCat.Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom`), with its form for a
+  morphism of sheaves made by `ObjectProperty.homMk` from a morphism of presheaves into the
+  presheaf pushforward (`TopCat.Sheaf.homMk_hom_app_comp_pushforwardObjObjIso_hom`).
 * `TopCat.Sheaf.pushforwardObjIso`: the identification of the underlying presheaf of `f_* F` with
   the pushforward of the underlying presheaf of `F`.
 * `TopCat.Sheaf.preservesLimitsOfShape_pushforward`: the pushforward functor preserves the
@@ -181,6 +183,17 @@ theorem pushforwardObjObjIso_inv_comp_pushforward_map_hom_app (f : X ⟶ Y) {F F
       α.hom.app (op ((Opens.map f).obj U)) ≫ (pushforwardObjObjIso f F' U).inv := by
   rw [Iso.inv_comp_eq, ← Category.assoc, ← pushforward_map_hom_app_comp_pushforwardObjObjIso_hom,
     Category.assoc, Iso.hom_inv_id, Category.comp_id]
+
+/-- A morphism of presheaves `α : P ⟶ f_* F` into the presheaf pushforward of a sheaf `F` is a
+morphism of sheaves `P ⟶ f_* F` by `ObjectProperty.homMk`; on sections over `U`, read through
+`TopCat.Sheaf.pushforwardObjObjIso`, its component is that of `α`. -/
+@[reassoc]
+theorem homMk_hom_app_comp_pushforwardObjObjIso_hom (f : X ⟶ Y) {P : Y.Sheaf C}
+    {F : X.Sheaf C} (α : P.obj ⟶ (Presheaf.pushforward C f).obj F.obj) (U : Opens Y) :
+    (ObjectProperty.homMk α : P ⟶ (pushforward C f).obj F).hom.app (op U) ≫
+        (pushforwardObjObjIso f F U).hom = α.app (op U) :=
+  -- the identification is an identity, and the component of `homMk α` is that of `α`
+  Category.comp_id _
 
 /-- The pushforward of sheaves along a continuous map preserves the limits of every shape that
 `C` has, since limits of sheaves are computed on the underlying presheaves. It is Tau Ceti's
