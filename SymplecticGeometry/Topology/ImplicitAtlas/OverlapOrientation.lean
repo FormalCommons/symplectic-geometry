@@ -216,6 +216,7 @@ map. Read through Tau Ceti's `TopCat.Sheaf.stalkPullbackIso` for the inclusions
 `regZeroSetSliceOrientationIso h` on the stalks at `j z`, read through `stalkPullbackIso` for `w`
 and `ψ`, between the identifications of the stalks of `𝓕_J` at the equal points `z` and `w (j z)`
 of `Z_J`, and of `𝓕_I` at the equal points `ψ (j z)` and `p z` of `Z_I`. -/
+@[reassoc, elementwise]
 theorem stalkPullbackIso_hom_comp_stalkFunctor_map_regZeroSetOverlapOrientationIso_hom
     {I J : Finset A} (h : I ⊆ J)
     (z : TopCat.of ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I))) :
@@ -562,24 +563,6 @@ theorem coe_invariantPushforwardObjEquiv_chartOrientationSheafIso_hom_app_apply 
   rw [this, chartOrientationSheafOverlapIso_hom_app_apply,
     coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardIso_hom_app_apply]
 
-/-- A point `z` of `W_IJ = regZeroSetSlice h` whose footprint lies in the open `V` of
-`U_I = footprintInter I J` (read in `U_J` through `footprintInterIso I J`) is sent by the footprint
-map `ψ_IJ` to a point of `Z_I` whose footprint lies in `V`: both footprints are the same point of
-`X`. -/
-theorem ofHom_regZeroSetSliceFootprint_apply_mem {I J : Finset A} (h : I ⊆ J)
-    {V : Opens (𝒜.footprintInter I J)} {z : TopCat.of (𝒜.regZeroSetSlice h)}
-    (hz : ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) z ∈
-      (Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj
-        ((𝒜.footprintInter J I).isOpenEmbedding_ofHomVal.isOpenMap.functor.obj
-          ((Opens.map (𝒜.footprintInterIso I J).hom).obj V))) :
-    ofHom (𝒜.regZeroSetSliceFootprint h) z ∈ (Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
-      ((𝒜.footprintInter I J).isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V) := by
-  obtain ⟨a, ha, hae⟩ := hz
-  refine ⟨(𝒜.footprintInterIso I J).hom a, ha, Subtype.ext ?_⟩
-  exact (𝒜.coe_footprintInterIso_hom_apply I J a).trans ((congrArg Subtype.val hae).trans
-    (𝒜.coe_regZeroSetFootprint_regZeroSetSliceFootprint h z).symm)
-
-
 /-- **The comparison of the chart orientation sheaves over `V_I ∩ V_J`, on germs.** Let `V` be open
 in `U_I = footprintInter I J`, `s` a section over `V` of the restriction of
 `chartOrientationSheaf 𝒜 k I` to `U_I`, and `t` its image under `chartOrientationSheafIso h`, a
@@ -645,12 +628,8 @@ theorem stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientation
               (((𝒜.footprintInter I J).sheafRestrict.map
                 (eqToHom (𝒜.chartOrientationSheaf_def k I))).hom.app (op V) s))).val) := by
   -- `z` is the image of the point `z'` of `φ_J⁻¹ U_J` with the same underlying point
+  obtain ⟨z', rfl⟩ := 𝒜.surjective_regZeroSetOverlapInclusion h z
   obtain ⟨a, ha, hae⟩ := id hz
-  have hz' : (z : 𝒜.regZeroSet J) ∈
-      (Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I) :=
-    (congrArg (· ∈ 𝒜.footprintInter J I) hae).mp a.property
-  obtain ⟨z', rfl⟩ : ∃ z', 𝒜.regZeroSetOverlapInclusion h z' = z :=
-    ⟨⟨z, hz'⟩, Subtype.ext (𝒜.coe_regZeroSetOverlapInclusion_apply h ⟨z, hz'⟩)⟩
   have hq : (𝒜.footprintInter J I).ofHomRestrictPreimage (ofHom (𝒜.regZeroSetFootprint J)) z' =
       a := by
     refine Subtype.ext ?_
@@ -663,13 +642,6 @@ theorem stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientation
   have hzq : z' ∈ (Opens.map ((𝒜.footprintInter J I).ofHomRestrictPreimage
       (ofHom (𝒜.regZeroSetFootprint J)))).obj ((Opens.map (𝒜.footprintInterIso I J).hom).obj V) :=
     Opens.mem_map.2 (hq ▸ ha)
-  -- germs at equal points correspond under the identification of the stalks
-  have hg : ∀ {Y : TopCat.{w}} (F : Presheaf (ModuleCat.{w} k) Y) {x y : Y} (e : x = y)
-      {U : Opens Y} (hx : x ∈ U) (u), eqToHom (congrArg F.stalk e) (F.germ U x hx u) =
-        F.germ U y (e ▸ hx) u := by
-    intro Y F x y e U hx u
-    subst e
-    rfl
   -- the image of `s` under `chartOrientationSheafIso h`, read on `φ_J⁻¹ U_J`
   have hsec := 𝒜.coe_invariantPushforwardObjEquiv_chartOrientationSheafIso_hom_app_apply k h V s
   rw [← ConcreteCategory.comp_apply, Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom,
@@ -677,14 +649,9 @@ theorem stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientation
     ConcreteCategory.comp_apply] at hsec
   open EquivariantStructure in
   rw [coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardIso_hom_app_apply] at hsec
-  have hΩ : ∀ U x, (𝒜.regZeroSetOverlapOrientationIso k h).hom.hom.app U
-      ((𝒜.regZeroSetOverlapOrientationIso k h).inv.hom.app U x) = x := fun U x ↦ by
-    rw [← ConcreteCategory.comp_apply, ← NatTrans.comp_app,
-      ← ObjectProperty.FullSubcategory.comp_hom, Iso.inv_hom_id,
-      ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app, ConcreteCategory.id_apply]
   -- the stalk form of `regZeroSetOverlapOrientationIso h`, at the germ of `t̃`
-  have key := ConcreteCategory.congr_hom
-    (𝒜.stalkPullbackIso_hom_comp_stalkFunctor_map_regZeroSetOverlapOrientationIso_hom k h z')
+  have key :=
+    𝒜.stalkPullbackIso_hom_comp_stalkFunctor_map_regZeroSetOverlapOrientationIso_hom_apply k h z'
     (Presheaf.germ (Sheaf.presheaf ((sheafCompose _ (ihom (ModuleCat.of k
         (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
         (𝒜.regZeroSetOrientationSheaf k J)))
@@ -706,9 +673,14 @@ theorem stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientation
             ((Sheaf.pushforwardObjObjIso (𝒜.footprintInterIso I J).hom
               ((𝒜.footprintInter J I).sheafRestrict.obj (𝒜.chartOrientationSheaf k J))
               V).hom ((𝒜.chartOrientationSheafIso k h).hom.hom.app (op V) s))))).val)
-  simp only [ConcreteCategory.comp_apply] at key
-  rw [hg _ ((ConcreteCategory.congr_hom (𝒜.regZeroSetOverlapInclusion_comp_ofHom_subtypeVal h)
-      z').symm.trans (TopCat.comp_app _ _ z')), Sheaf.germ_stalkPullbackIso_hom_apply,
+  -- `regZeroSetOverlapOrientationIso h` followed by its inverse, on sections
+  have hΩ : ∀ U x, (𝒜.regZeroSetOverlapOrientationIso k h).hom.hom.app U
+      ((𝒜.regZeroSetOverlapOrientationIso k h).inv.hom.app U x) = x := fun U x ↦
+    ((sheafToPresheaf _ _).mapIso (𝒜.regZeroSetOverlapOrientationIso k h)).inv_hom_id_app_apply U x
+  rw [Presheaf.germ_comp_eqToHom_stalk_apply (Sheaf.presheaf ((sheafCompose _ (ihom (ModuleCat.of k
+      (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj (𝒜.regZeroSetOrientationSheaf k J)))
+      ((ConcreteCategory.congr_hom (𝒜.regZeroSetOverlapInclusion_comp_ofHom_subtypeVal h)
+        z').symm.trans (TopCat.comp_app _ _ z')), Sheaf.germ_stalkPullbackIso_hom_apply,
     ← Presheaf.germ_res_apply _ (homOfLE (Opens.map_restrictPreimage_obj_le
       (ofHom (𝒜.regZeroSetFootprint J)) (𝒜.footprintInter J I) _)) z' hzq, hsec,
     Presheaf.stalkFunctor_map_germ_apply, hΩ, Presheaf.germ_res_apply',
@@ -723,7 +695,8 @@ theorem stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientation
   refine (Iso.inv_hom_id_apply (Sheaf.stalkPullbackIso _ (ofHom (𝒜.regZeroSetSliceFootprint h))
     _ _) _).symm.trans ?_
   congr 1
-  refine Eq.trans ?_ (hg _ e2.symm (e2 ▸ 𝒜.ofHom_regZeroSetSliceFootprint_apply_mem h hz) _)
+  refine Eq.trans ?_ (Presheaf.germ_comp_eqToHom_stalk_apply _ e2.symm _
+    (e2 ▸ 𝒜.ofHom_regZeroSetSliceFootprint_apply_mem h hz) _)
   rw [key]
   -- the two identifications of stalks at the equal points `ψ (j z')` and `p z'` cancel
   have hc : ∀ {M N : ModuleCat.{w} k} (e : M = N) (e' : N = M) (x : M),
