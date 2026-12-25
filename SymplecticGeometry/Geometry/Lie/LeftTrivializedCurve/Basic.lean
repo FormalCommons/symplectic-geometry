@@ -93,13 +93,6 @@ theorem exists_hasLeftTrivializedDerivOn_univ [CompleteSpace E] [I.Boundaryless]
   have : LieGroup I 1 G := LieGroup.of_le (le_trans (by norm_num) hn)
   -- The property glued: `g` has left-trivialized derivative `ξ` on a neighbourhood of `r`.
   let p : ℝ → (ℝ → G) → Prop := fun r g ↦ ∃ U ∈ 𝓝 r, HasLeftTrivializedDerivOn g ξ U
-  -- On an open set, having the property at each point is having the derivative on the set.
-  have hpOn {s : Set ℝ} (hs : IsOpen s) {g : ℝ → G} (hg : ∀ r ∈ s, p r g) :
-      HasLeftTrivializedDerivOn g ξ s := by
-    refine (hasLeftTrivializedDerivOn_iff_of_isOpen hs).2 fun r hr ↦ ?_
-    obtain ⟨U, hU, hgU⟩ := hg r hr
-    exact (hasLeftTrivializedDerivOn_iff_of_isOpen isOpen_interior).1
-      (hgU.mono interior_subset) r (mem_interior_iff_mem_nhds.2 hU)
   have hp (r : ℝ) (f g : ℝ → G) (hfg : ∀ᶠ s in 𝓝 r, f s = g s) (hf : p r f) : p r g := by
     obtain ⟨U, hU, hfU⟩ := hf
     exact ⟨U ∩ {s | f s = g s}, inter_mem hU hfg,
@@ -112,12 +105,13 @@ theorem exists_hasLeftTrivializedDerivOn_univ [CompleteSpace E] [I.Boundaryless]
     exact ⟨f, hft', fun r hr ↦ ⟨_, isOpen_Ioo.mem_nhds hr, hf⟩⟩
   have huniq (a b : ℝ) (f g : ℝ → G) (hf : ∀ r ∈ Ioo a b, p r f) (hg : ∀ r ∈ Ioo a b, p r g)
       (t : ℝ) (ht : t ∈ Ioo a b) (hfg : f t = g t) : ∀ r ∈ Ioo a b, f r = g r :=
-    (hpOn isOpen_Ioo hf).eqOn (hpOn isOpen_Ioo hg) isPreconnected_Ioo ht hfg
+    (hasLeftTrivializedDerivOn_of_locally hf).eqOn (hasLeftTrivializedDerivOn_of_locally hg)
+      isPreconnected_Ioo ht hfg
   obtain ⟨δ, hδ, h⟩ := exists_pos_forall_mem_Ioo_exists_hasLeftTrivializedDerivOn hn hξ 0
   obtain ⟨f₀, hf₀, hf₀δ⟩ := h 0 ⟨by linarith, by linarith⟩ g₀
   obtain ⟨g, hg₀, hg⟩ := exists_forall_of_locally_exists_of_unique hp hex huniq
     (⟨Ioo (0 - δ) (0 + δ), Ioo_mem_nhds (by linarith) (by linarith), hf₀δ⟩ : p 0 f₀)
-  exact ⟨g, hg₀.trans hf₀, hpOn isOpen_univ fun r _ ↦ hg r⟩
+  exact ⟨g, hg₀.trans hf₀, hasLeftTrivializedDerivOn_of_locally fun r _ ↦ hg r⟩
 
 /-- **Existence and uniqueness.** For a continuous curve `ξ` in the Lie algebra of a Lie group of
 class `C²` modelled on a complete space with a boundaryless model, and `g₀ : G`, exactly one curve
