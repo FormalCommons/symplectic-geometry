@@ -133,8 +133,6 @@ one. -/
 @[simp]
 theorem zeroOrderCoeff_add_one (s t : ℝ) :
     Φ.zeroOrderCoeff cov (s, t + 1) = Φ.zeroOrderCoeff cov (s, t) := by
-  have hL : Φ.toEquiv (s, t + 1) = Φ.toEquiv (s, t) :=
-    ContinuousLinearEquiv.ext <| funext fun v ↦ by simp only [toEquiv_apply, apply_add_one]
   refine ContinuousLinearMap.ext fun v ↦ ?_
   have hD := SmoothTwoForm.floerLinearization_mk_add_period ω cov
     (J := fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y) (Ks := fun _ _ ↦ 0)
@@ -142,8 +140,8 @@ theorem zeroOrderCoeff_add_one (s t : ℝ) :
     (ξ := fun w ↦ Φ w v) (T := 1) (fun s t ↦ by rw [x.domain.cylinderPoint_add_one])
     (fun s t ↦ by rw [apply_add_one]) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
     (fun s t ↦ σ.flowLineHamiltonian_add_one _ s t) s t
-  rw [zeroOrderCoeff_apply, zeroOrderCoeff_apply, hL, hD, cylinderFrozenDeriv_add_one,
-    apply_add_one, x.domain.cylinderPoint_add_one i s t]
+  rw [zeroOrderCoeff_apply, zeroOrderCoeff_apply, toEquiv_add_one, hD,
+    cylinderFrozenDeriv_add_one, apply_add_one, x.domain.cylinderPoint_add_one i s t]
 
 /-- **The coefficient field of a cylinder frame for a connection.** For a connection `cov` on
 `TM`, with `D` Tau Ceti's covariant linearization of the Floer operator for the structure and
