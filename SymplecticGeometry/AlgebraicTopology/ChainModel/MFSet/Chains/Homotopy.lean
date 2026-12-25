@@ -43,6 +43,9 @@ chains does not depend, up to homotopy, on the morphism.
 
 * `SymplecticGeometry.MFSet.intChainComplexPrismHomotopy_hom_intChainsLof`: the homotopy over
   `ℤ` on the summand of a generator.
+* `SymplecticGeometry.MFSet.chainsPrismHomotopy_hom_chainsXIso_inv`,
+  `SymplecticGeometry.MFSet.chainsPrismHomotopy_hom_chainsLof_apply`: the homotopy over `R` as
+  the base change of the homotopy over `ℤ`, and on the summand of a generator.
 * `SymplecticGeometry.MFSet.IsSaturated.nonempty_homotopy_chainsPushforward`: the pushforwards
   of chains along two morphisms from `simplicial` into a saturated MF-set are chain homotopic.
 
@@ -58,6 +61,8 @@ public section
 noncomputable section
 
 open CategoryTheory
+
+open scoped TensorProduct
 
 namespace SymplecticGeometry
 
@@ -135,16 +140,10 @@ end `0`. From degree `n` to degree `n + 1` it is `(-1) ^ n` times the prism map
 `SymplecticGeometry.MFSet.intChainsPrism`. -/
 def intChainComplexPrismHomotopy :
     Homotopy (intChainComplexPushforward X simplicialCylinderι₁.{u})
-      (intChainComplexPushforward X simplicialCylinderι₀) where
-  hom := (Homotopy.nullHomotopy' (prismHomotopyComponent X)).hom
-  zero := (Homotopy.nullHomotopy' (prismHomotopyComponent X)).zero
-  comm i := by
-    have h := (Homotopy.nullHomotopy' (prismHomotopyComponent X)).comm i
-    have e := HomologicalComplex.congr_hom
-      (intChainComplexPushforward_sub_eq_nullHomotopicMap' (X := X)) i
-    rw [HomologicalComplex.zero_f_apply, add_zero] at h
-    rw [HomologicalComplex.sub_f_apply] at e
-    exact sub_eq_iff_eq_add.mp (e.trans h)
+      (intChainComplexPushforward X simplicialCylinderι₀) :=
+  Homotopy.equivSubZero.symm <|
+    (Homotopy.ofEq intChainComplexPushforward_sub_eq_nullHomotopicMap').trans
+      (Homotopy.nullHomotopy' _)
 
 variable (X) in
 /-- The prism homotopy over `ℤ` from degree `n` to degree `n + 1` is `(-1) ^ n` times the prism
@@ -152,11 +151,14 @@ map. -/
 theorem intChainComplexPrismHomotopy_hom (n : ℕ) :
     (intChainComplexPrismHomotopy.{u} X).hom n (n + 1) =
       ModuleCat.ofHom ((-1 : ℤ) ^ n • intChainsPrism X n) := by
-  rw [intChainComplexPrismHomotopy, Homotopy.nullHomotopy'_hom,
+  simp only [intChainComplexPrismHomotopy, Homotopy.equivSubZero, Equiv.coe_fn_symm_mk,
+    Homotopy.trans_hom, Homotopy.ofEq_hom, Pi.zero_apply, zero_add]
+  rw [Homotopy.nullHomotopy'_hom,
     dite_eq_left (show (ComplexShape.down ℕ).Rel (n + 1) n from rfl), prismHomotopyComponent_succ]
 
 /-- The prism homotopy over `ℤ` on the summand of a generator `g` of degree `n`: `(-1) ^ n` times
 the summand of the prism of `g`, on the orientation `z × [0, 1]`. -/
+@[simp]
 theorem intChainComplexPrismHomotopy_hom_intChainsLof {n : ℕ} (g : simplicial.{u}.Generator X n)
     (z : (simplicial.{u}.cell g.idx).orientation ⊤) :
     ((intChainComplexPrismHomotopy X).hom n (n + 1)).hom (simplicial.intChainsLof g z) =
@@ -191,6 +193,50 @@ theorem chainsPrismHomotopy_hom (i j : ℕ) :
       (ModuleCat.extendScalars (algebraMap ℤ R)).map
         ((intChainComplexPrismHomotopy X).hom i j) :=
   (rfl)
+
+variable (R) in
+/-- The prism homotopy over `R` from degree `n` to degree `n + 1`, read through
+`SymplecticGeometry.MFSet.chainsXIso`, is the base change of `(-1) ^ n` times the prism map. -/
+theorem chainsPrismHomotopy_hom_chainsXIso_inv (n : ℕ) (x : R ⊗[ℤ] simplicial.{u}.intChains X n) :
+    ((chainsPrismHomotopy X R).hom n (n + 1)).hom ((simplicial.chainsXIso X R n).inv x) =
+      (simplicialCylinder.chainsXIso X R (n + 1)).inv
+        (((-1 : ℤ) ^ n • intChainsPrism X n).baseChange R x) := by
+  rw [chainsPrismHomotopy_hom, intChainComplexPrismHomotopy_hom]
+  exact extendScalars_map_chainsXIso_inv _ x
+
+variable (R) in
+/-- The prism homotopy over `R` on the summand of a generator `g` of degree `n`: `(-1) ^ n` times
+the summand of the prism of `g`, after the base change of the map `z ↦ z × [0, 1]` of
+orientations. -/
+theorem chainsPrismHomotopy_hom_chainsLof {n : ℕ} (g : simplicial.{u}.Generator X n) :
+    ((chainsPrismHomotopy X R).hom n (n + 1)).hom ∘ₗ chainsLof R g =
+      (-1 : ℤ) ^ n • chainsLof R g.prism ∘ₗ
+        (((PLCell.simplex.{u} g.idx.down).orientationCylinderInterval ⊤).toLinearMap :
+          _ →ₗ[ℤ] (simplicialCylinder.{u}.cell g.prism.idx).orientation ⊤).baseChange
+          R := by
+  refine TensorProduct.AlgebraTensorModule.ext fun r z => ?_
+  rw [LinearMap.comp_apply, chainsLof_tmul, chainsPrismHomotopy_hom_chainsXIso_inv,
+    LinearMap.baseChange_tmul, LinearMap.smul_apply, intChainsPrism_intChainsLof,
+    TensorProduct.tmul_smul, map_zsmul, LinearMap.smul_apply]
+  -- The orientations of the prism of `g` are those of `interval ⊤` in the cylinder only up to
+  -- unfolding `simplicialCylinder`, so `rw` cannot rewrite inside the argument of `chainsLof`,
+  -- and `LinearMap.comp_apply`, `LinearMap.baseChange_tmul` and `chainsLof_tmul` are applied as a
+  -- term.
+  exact congrArg _ (chainsLof_tmul g.prism r _).symm
+
+variable (R) in
+/-- The prism homotopy over `R` sends an element `x` of the summand of a generator `g` of degree
+`n` to `(-1) ^ n` times the summand of the prism of `g`, applied to the base change of the map
+`z ↦ z × [0, 1]` of orientations at `x`. -/
+@[simp]
+theorem chainsPrismHomotopy_hom_chainsLof_apply {n : ℕ} (g : simplicial.{u}.Generator X n)
+    (x : R ⊗[ℤ] (simplicial.{u}.cell g.idx).orientation ⊤) :
+    ((chainsPrismHomotopy X R).hom n (n + 1)).hom (chainsLof R g x) =
+      (-1 : ℤ) ^ n • chainsLof R g.prism
+        ((((PLCell.simplex.{u} g.idx.down).orientationCylinderInterval ⊤).toLinearMap :
+          _ →ₗ[ℤ] (simplicialCylinder.{u}.cell g.prism.idx).orientation ⊤).baseChange
+          R x) :=
+  LinearMap.congr_fun (chainsPrismHomotopy_hom_chainsLof R g) x
 
 variable {Y : MFSet.{u}}
 
