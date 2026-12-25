@@ -167,8 +167,10 @@ the restriction map of `G` along the equality of `V` with the preimage of its im
 -- would then fail on `x ≫ 𝟙 _ = x` and on `x ≫ y = 𝟙 _`, for the left sides `x` of this lemma
 -- and `y` of `pushforwardCompSheafPushforwardIso_inv_app_hom_app`,
 -- which it proves while this lemma is untagged.
--- Stated in the type of the right side, which is that of the left side only up to unfolding:
--- `simp` closes the goal `a = a` that a rewrite leaves only when the equation has the type of `a`.
+-- Stated in the type of the right side, which is that of the left side only up to unfolding, so
+-- that `simp only` with this lemma proves its statement. A goal stated in the type of the left
+-- side is left at `b = b` after the rewrite, since `simp` closes that only in the type of `b`;
+-- `rw` closes it.
 lemma pushforwardCompSheafPushforwardIso_hom_app_hom_app (G : X.Sheaf A) (V : Opens X) :
     Eq (α := G.obj.obj (op ((Opens.map f).obj (hf.isOpenMap.functor.obj V))) ⟶ G.obj.obj (op V))
       (((hf.pushforwardCompSheafPushforwardIso A).hom.app G).hom.app (op V))

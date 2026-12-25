@@ -174,28 +174,17 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
     obtain ⟨t', ht'⟩ := (Flow.mem_orbit_iff _).1 hzo
     exact ht' ▸ (Flow.apply_mem_stableSet_iff _ t').2 (hstab (hq ▸ hLq le_rfl))
   have hz2 : z.2 = 0 := hSt z hzK hzs
-  -- The first point of the chain, and its entrance disc of box `0`, the constant disc `z.1`.
-  set x₀ := φ (-T 0) ((D.B 0).read z) with hx₀
-  have hx₀e : φ (T 0) x₀ = (D.B 0).read z := Flow.map_apply_map_neg _ _ _
-  have hγ : ∀ (τ : Fin 0 → ℝ) (p' : Fin 0 → M × M) (t : ℝ),
-      Γ 0 x₀ τ p' t = fun _ ↦ z.1 := by
-    intro τ p' t
-    rw [hΓ, D.baseDisc_eq_of_negGradientFlow_eq_read (hread hzK) (by rw [← ht.T_zero, hx₀e])]
-  refine ⟨(x₀, fun _ ↦ 0, fun _ ↦ ((D.B 0).read z, o)), (mem_pieceChains_succ _).2
-      ⟨mem_pieceChains_zero _ _, ⟨le_rfl, ha.le⟩, ?_, by rw [chainEnd_zero]; exact hx₀e.symm⟩,
-      hδ, by rwa [(D.B 0).readStable_read (hread hzK)], mem_of_mem_nhds hV,
-      ⟨fun hI ↦ ?_, fun _ _ ↦ hzo, fun j hI ↦ ?_, fun j _ _ _ ↦ ?_⟩⟩
-  · -- The piece `((D.B 0).read z, o)` of box `0` at parameter `0`.
-    dsimp only
-    rw [hγ, ht.boxPieces_zero, D.boxPieces_of_nonpos le_rfl]
+  -- The piece `((D.B 0).read z, o)` of box `0` at parameter `0`, and the chain with first point
+  -- `φ (-T 0) ((D.B 0).read z)`, whose entrance disc of box `0` is the constant disc `z.1`.
+  have hpiece : ((D.B 0).read z, o) ∈ D.boxPieces 0 (fun _ ↦ z.1) univ 0 := by
+    rw [D.boxPieces_of_nonpos le_rfl]
     refine ⟨v₁, (mem_closedBall_zero_iff.2 ((mem_closedBall_zero_iff.1 hv₁).trans (ht.r_le 0))),
       mem_univ _, Prod.ext ?_ hP0⟩
     rw [← hz2]
-  · -- The first point lies on the orbit of the point of `u` on the level of that of the chain.
-    have h1 := hfst hI
-    rw [← Flow.orbit_eq_iff] at h1
-    rw [h1, ← (Flow.orbit_eq_iff _).2 hzo, hx₀]
-    exact (Flow.mem_orbit_iff _).2 ⟨_, rfl⟩
+  obtain ⟨hmem, hx₀⟩ :=
+    ht.mem_paramChains_one_and_fst_mem_orbit hΓ hzK (I := Icc 0 a) ⟨le_rfl, ha.le⟩ hpiece hzo hfst
+  refine ⟨_, hmem, hδ, by rwa [(D.B 0).readStable_read (hread hzK)], mem_of_mem_nhds hV,
+      ⟨hx₀, fun _ _ ↦ hzo, fun j hI ↦ ?_, fun j _ _ _ ↦ ?_⟩⟩
   · -- On the level of `q`, the exit point is `q`, the point of `u` there.
     obtain rfl := Subsingleton.elim j 0
     have hoq' := ho_eq hI.1
