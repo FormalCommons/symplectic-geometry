@@ -26,7 +26,7 @@ the roots, in the form of `TauCeti.IsAncestor`.
 The distance in the dual tree to the attached cylinder drops by one from a component to its
 parent, so the relation "is a child of" is well founded, and following the parent map from any
 sphere component reaches `none` within as many steps as there are sphere components
-(`TauCeti.iterate_bind_parent_eq_none`).
+(`SymplecticGeometry.iterate_bind_parent_eq_none`).
 
 ## Main definitions
 
@@ -340,7 +340,7 @@ following the parent map for at least as many steps as there are such components
 theorem iterate_bind_parent_eq_none (v : {v // v ∉ range D.cylinders}) {n : ℕ}
     (hn : Nat.card {v // v ∉ range D.cylinders} ≤ n) :
     (fun o ↦ o.bind D.parent)^[n] (some v) = none :=
-  TauCeti.iterate_bind_parent_eq_none (D.wellFounded_parent) v hn
+  SymplecticGeometry.iterate_bind_parent_eq_none (D.wellFounded_parent) v hn
 
 /-! ### Leaves of the forest of sphere components -/
 
