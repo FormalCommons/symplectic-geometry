@@ -61,8 +61,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- **A periodic family of Darboux charts along a loop.** Let `θ` be a closed two-form on a
 σ-compact Hausdorff boundaryless smooth manifold `M`, `F` a real vector space of finite
-dimension with a symplectic form `ω₀`, `γ : ℝ → M` of period `1`, and `Φ t : F →L[ℝ] E` of period `1`
-and bijective, with each `t ↦ Φ t v`, read in `T_{γ t} M`, smooth in the tangent bundle, and with
+dimension with a symplectic form `ω₀`, `γ : ℝ → M` of period `1`, and `Φ t : F →L[ℝ] E` of
+period `1` and bijective, with each `t ↦ Φ t v`, read in `T_{γ t} M`, smooth in the tangent bundle, and with
 `θ (Φ t v, Φ t w) = ω₀ (v, w)` at `γ t`. Then there are `ρ > 0` and `κ : ℝ × F → M`, smooth on
 `univ ×ˢ ball 0 ρ`, with `κ (t + 1, y) = κ (t, y)`, `κ (t, 0) = γ t` and the derivative of
 `κ (t, ·)` at `0` equal to `Φ t`, such that each `κ (t, ·)` is injective on `ball 0 ρ`, has an
