@@ -167,8 +167,8 @@ theorem insertParent_eq_some_inr_iff_eq_inl (hleaf : ∀ r, R.parent r ≠ some 
 
 /-- The root of `insertAt` is the root of `T` when `j` is not the root of `T`. -/
 theorem insertRoot_of_ne (h : j ≠ T.root) : insertRoot T j R = .inl T.root := by
-  rw [insertRoot, Option.ne_none_iff_exists'.1 (mt (T.parent_eq_none_iff j).1 h) |>.choose_spec,
-    Option.elim_some]
+  obtain ⟨i, hi⟩ := T.exists_parent_eq_some h
+  rw [insertRoot, hi, Option.elim_some]
 
 /-- The root of `insertAt` is the root of `R` when `j` is the root of `T`. -/
 theorem insertRoot_of_eq (h : j = T.root) : insertRoot T j R = .inr R.root := by
@@ -526,6 +526,15 @@ theorem natCard_parent_eq_some_le_natCard_splice_inr {r : R.ι} (hr : r ≠ l) :
   · exact absurd e Sum.inl_ne_inr
   · exact absurd e Sum.inr_ne_inl
   · exact Subtype.ext (Sum.inr_injective e)
+
+/-- **A leaf of `R` other than `l` stays a leaf of the spliced tree.** -/
+theorem splice_parent_ne_some_inr {r : R.ι} (hr : ∀ b, R.parent b ≠ some r) (hrl : r ≠ l)
+    (b : (T.splice j R l hleaf).ι) :
+    (T.splice j R l hleaf).parent b ≠ some ⟨.inr r, fun e ↦ hrl (Sum.inr_injective e)⟩ := by
+  intro h
+  rcases splice_parent_eq_some_iff.1 h with h | ⟨-, h⟩ <;>
+    rcases insertParent_eq_some_inr_iff.1 h with ⟨b, -, hb⟩ | ⟨-, h⟩
+  exacts [hr b hb, hrl h, hr b hb, hrl h]
 
 /-- **Splicing keeps constant levels stable**: if every level of `T`, and every level of `R`
 other than `l`, with a constant sphere has at least two children, so has every level of the

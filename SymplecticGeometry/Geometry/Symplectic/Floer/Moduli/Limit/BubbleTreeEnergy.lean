@@ -374,7 +374,7 @@ composed rescaling of that level and with the mass of that bubbling point. -/
 theorem exists_parent (i : L.ι) (hi : i ≠ L.root) : ∃ j, L.w i ∈ L.Z j ∧
     L.s i = (fun n ↦ L.s j n + L.ε j n • L.s' j n) ∧ L.ε i = (fun n ↦ L.ε j n * L.ε' j n) ∧
     L.mass i = L.m' j (L.w i) := by
-  obtain ⟨j, hj⟩ := Option.ne_none_iff_exists'.1 (mt (L.parent_eq_none_iff i).1 hi)
+  obtain ⟨j, hj⟩ := L.exists_parent_eq_some hi
   exact ⟨j, L.mapsTo_w j hj, L.s_eq_of_parent_eq_some hj, L.ε_eq_of_parent_eq_some hj,
     L.mass_eq_of_parent_eq_some hj⟩
 

@@ -86,7 +86,7 @@ takes from one to the other (`Flow.exitTime_preimage_Ici_apply_flow`).
   when `f (φ τ z) < f z`.
 * `BoxChainData.IsGluingTower.exists_eq_c_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq`:
   strictly between `f q` and `f p`, it rests only at the critical points of the boxes.
-* `BoxChainData.IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq`: in a box,
+* `BoxChainData.IsGluingTower.eq_c_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq`: in a box,
   between the levels of the entrance and exit points, it passes through no critical point other
   than that of the box.
 
@@ -428,7 +428,7 @@ theorem exit_mem_Ioo (j : Fin (n + 1)) (hnq : (j : ℕ) < n ∨ q ≠ D.c (n + 1
   rcases lt_or_ge (j : ℕ) n with hj | hj
   · have h := hb.exit_castSucc_mem_Ioo ⟨j, hj⟩
     exact ⟨(hb.le_c ⟨j + 1, by omega⟩).trans_lt h.1, h.2⟩
-  · obtain rfl : j = Fin.last n := Fin.ext (by have := j.isLt; simp only [Fin.val_last]; omega)
+  · obtain rfl : j = Fin.last n := Fin.eq_last_of_not_lt (not_lt.2 hj)
     exact hb.exit_last_mem_Ioo (hnq.resolve_left (by simp))
 
 /-- If the broken chain passes through more than one box, or if `q ≠ D.c 1`, the level of its exit
@@ -654,7 +654,7 @@ let `e` and `o` be the entrance and exit points of `P (0, s, v₀)` for its box 
 broken trajectory recorded by `P (0, s, v₀)` passes through a critical point `q'` of `f` with
 `f q' ∈ [f o, f e]`, then `q'` is the critical point `D.c (j + 1)` of the box. Critical points of
 `f` through which it does not pass may have their values in `[f o, f e]`. -/
-theorem IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq
+theorem IsGluingTower.eq_c_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq
     {ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀} {y₀ : (D.B 0).stable} {s : Y}
     {v₀ : (D.B n).unstable} {p q : M} (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
     (j : Fin (n + 1)) {q' : M} (hq'c : q' ∈ criticalPoints 𝓘(ℝ, E) f)
@@ -671,8 +671,7 @@ theorem IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq
       · exact (hb.exit_mem_Ioo j hj).1.trans_le hfq'.1
       · obtain ⟨hjn, hq⟩ := not_or.1 hj
         obtain rfl := not_ne_iff.1 hq
-        obtain rfl : j = Fin.last n :=
-          Fin.ext (by have := j.isLt; simp only [Fin.val_last]; omega)
+        obtain rfl : j = Fin.last n := Fin.eq_last_of_not_lt hjn
         refine not_le.1 fun hle ↦ hlt.ne ?_
         rw [Flow.brokenTrajectoryLevelPoint_of_le_apply hf.continuous
           (fun _ ↦ strictAnti_negGradientFlow g hf)

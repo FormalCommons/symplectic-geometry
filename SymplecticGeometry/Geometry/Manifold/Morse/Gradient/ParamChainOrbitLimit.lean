@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainRecords
-import SymplecticGeometry.Dynamics.Flow.OrbitLimit
+import SymplecticGeometry.Dynamics.Flow.Orbit.Limit
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainOrbits
 import SymplecticGeometry.Order.Filter.Frequently
 import TauCeti.Dynamics.Flow.Lyapunov

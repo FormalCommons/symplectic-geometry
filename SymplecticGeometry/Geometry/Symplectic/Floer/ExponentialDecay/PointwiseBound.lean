@@ -99,21 +99,11 @@ theorem exists_norm_le_mul_exp_atBot {S : C(AddCircle (1 : ℝ), F →L[ℝ] F)}
     ∃ C' : ℝ, ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖ζ z‖ ≤ C' * Real.exp (μ * z.1) := by
   obtain ⟨Cp, hCp⟩ := exists_eLpNorm_jet_le_mul_exp_atBot_of_ne_top hS hμ hμν hdet hper ha hlim
     hζ hζper hM hC (p := (4 : ℝ≥0)) ENNReal.coe_ne_top
-  -- The windows `[s - 1, s] × [0, 1]`, `s ≤ s₀`, are the windows `[r, r + 1] × [0, 1]`,
-  -- `r ≤ s₀ - 1`.
-  have hCp' : ∀ r ∈ Iic (s₀ - 1),
-      eLpNorm (jet ζ) (4 : ℝ≥0) (volume.restrict (Icc r (r + 1) ×ˢ Icc 0 1)) ≤
-        ENNReal.ofReal (Cp * Real.exp μ * Real.exp (μ * r)) := fun r hr ↦ by
-    have h := hCp (r + 1) (by linarith [mem_Iic.1 hr])
-    rw [add_sub_cancel_right] at h
-    refine h.trans_eq (congrArg ENNReal.ofReal ?_)
-    rw [mul_add, mul_one, Real.exp_add]
-    ring
   obtain ⟨K, hK⟩ := CylinderSobolev.exists_norm_le_mul_exp_of_eLpNorm_jet_le
     (by norm_num : (2 : ℝ≥0) < 4) hζ hζper (T := Iic s₀) (s₁ := s₀ - 1) (s₂ := s₀)
     (fun r hr hr' ↦ ⟨mem_Iic.2 (by linarith [mem_Iic.1 hr]), mem_Iic.2 (by
       by_contra h; exact hr' ⟨by linarith, mem_Iic.1 hr⟩)⟩)
-    (fun r _ hr ↦ hCp' r (mem_Iic.2 (by linarith [mem_Iic.1 hr])))
+    (fun r _ hr ↦ hCp r (by linarith [mem_Iic.1 hr]))
   exact ⟨K, fun z hz ↦ hK z (mem_Iic.2 hz)⟩
 
 end SymplecticGeometry.Floer
