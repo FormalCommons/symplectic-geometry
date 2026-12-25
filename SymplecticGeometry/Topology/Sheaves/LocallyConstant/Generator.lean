@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.ConstantSheaf
 public import TauCeti.CategoryTheory.Sites.LocallyConstant.Basic
+import SymplecticGeometry.GroupTheory.GroupAction.Hom
 import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
 import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module.Stalks
 import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
@@ -27,9 +28,6 @@ In both, the stalks of the restriction of `F` to `U` are those of `F`
 
 ## Main results
 
-* `Function.Bijective.bijective_smul_map_iff`: a bijective linear map `f` carries a free
-  generator `a` of its source, one for which `c ↦ c • a` is bijective, to a free generator of
-  its target, and only free generators to free generators.
 * `TopCat.Sheaf.isLocallyConstantIn_iff_forall_exists_bijective_smul_germ`: `F` is locally
   constant with value `k` if and only if every point has an open neighbourhood `U` with a
   section over `U` that freely generates the stalks at the points of `U`.
@@ -43,22 +41,9 @@ open CategoryTheory Opposite TopologicalSpace
 
 universe u
 
-/-- For a bijective linear map `f`, the map `c ↦ c • f a` from the scalars is a bijection exactly
-when `c ↦ c • a` is. -/
-theorem Function.Bijective.bijective_smul_map_iff {R A B G : Type*} [Semiring R]
-    [AddCommMonoid A] [Module R A] [AddCommMonoid B] [Module R B] [FunLike G A B]
-    [LinearMapClass G R A B] {f : G} (hf : Function.Bijective f) (a : A) :
-    Function.Bijective (fun c : R ↦ c • f a) ↔ Function.Bijective fun c : R ↦ c • a := by
-  have : (fun c : R ↦ c • f a) = f ∘ fun c : R ↦ c • a := funext fun c ↦ (map_smul f c a).symm
-  rw [this, hf.of_comp_iff']
-
 namespace TopCat.Sheaf
 
 variable {X : TopCat.{u}} {k : Type u} [Ring k]
-
-/-- The image in `X` of the whole of an open subset `U`, as an open of `U`, lies in `U`. -/
-private theorem functor_obj_top_le (U : Opens X) : U.isOpenEmbedding_ofHomVal.functor.obj ⊤ ≤ U :=
-  fun _ ⟨w, _, hw⟩ ↦ hw ▸ w.property
 
 /-- For an open `U`, a global section `s` of the restriction of `F` to `U` and a point `z` of
 `U`, the germ of `s` at `z` freely generates the stalk of the restriction exactly when the germ at
@@ -106,7 +91,8 @@ theorem isLocallyConstantIn_iff_forall_exists_bijective_smul_germ
       smul_eq_mul, mul_one]
     exact Function.bijective_id
   · refine ⟨U, hx, _, ObjectProperty.le_isoClosure _ _ (ObjectProperty.ofObj_apply _ ()),
-      ⟨(constantSheafIsoOfBijective (s := F.presheaf.map (homOfLE (functor_obj_top_le U)).op s)
+      ⟨(constantSheafIsoOfBijective (s := F.presheaf.map (homOfLE <| SetLike.coe_subset_coe.1 <|
+        U.coe_isOpenEmbedding_ofHomVal_functor_obj_subset ⊤).op s)
         fun z ↦ (bijective_smul_germ_sheafRestrict_iff F U _ z).2 ?_).symm⟩⟩
     rw [Presheaf.germ_res_apply]
     exact hs z z.property

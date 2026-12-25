@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Stalk
+import SymplecticGeometry.GroupTheory.GroupAction.Hom
 import SymplecticGeometry.Topology.Sheaves.Equivariant.PullbackInvariantPushforward
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Generator
 import SymplecticGeometry.Topology.Sheaves.Equivariant.InvariantGerm
