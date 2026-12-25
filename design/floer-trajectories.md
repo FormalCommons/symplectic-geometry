@@ -1667,7 +1667,7 @@ solutions of the linear equation.
   `sobolevL_apply`, and `sobolevL_of_variation`: on a variation whose
   cylinder variations are in the weighted space, `sobolevL` gives the
   weighted readings of the two linearizations. From `Decay.lean`:
-  `Variation.memW1p_weighted`, the cylinder variation of a variation
+  `Variation.cylinderVariation_mem_W1p`, the cylinder variation of a variation
   whose linearizations are of compact support is in the weighted space,
   for an admissible weight: near the ends the operator of `frameCoeff Φ`
   on it is minus the finite term, at most `C exp (-λ |s|)` with `λ > δ`,
@@ -1699,7 +1699,7 @@ solutions of the linear equation.
   `χ + τ χ̇` and the vectors `e + τ ė`, as in
   `StableMap.isRealizedAt_of_contMDiff`. Conversely, if `x` is regular,
   the range of `sobolevL` is closed (`Fredholm.lean`) and contains the
-  smooth targets of compact support, by `Variation.memW1p_weighted` and
+  smooth targets of compact support, by `Variation.cylinderVariation_mem_W1p` and
   `sobolevL_of_variation`, which are dense in the codomain
   (`TauCeti.denseRange_smoothZeroOneSectionsToSobolev` on the spheres and
   smooth functions of compact support in `Lp` on the cylinders).

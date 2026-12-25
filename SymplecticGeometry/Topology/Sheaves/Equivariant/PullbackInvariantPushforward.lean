@@ -48,6 +48,9 @@ is an isomorphism, and `F` is the pullback of its sheaf of invariant sections.
   pushforward is `invariantPushforwardι`.
 * `stalkFunctor_map_fromPullbackInvariantPushforward_stalkPullbackIso_hom_germ`: its description
   on germs.
+* `pullback_map_invariantPushforwardMap_comp_fromPullbackInvariantPushforward`: it is natural;
+  and a triangle identity with the unit `toInvariantPushforwardPullback`,
+  `pullback_map_toInvariantPushforwardPullback_comp_fromPullbackInvariantPushforward`.
 * `SymplecticGeometry.EquivariantStructure.isHom_fromPullbackInvariantPushforward`: it is an
   equivariant morphism (`EquivariantStructure.IsHom`).
 * `stalkFunctor_map_fromPullbackInvariantPushforward_injective` and
@@ -187,6 +190,21 @@ theorem mono_fromPullbackInvariantPushforward (hopen : IsOpenMap p)
     (e.stalkFunctor_map_fromPullbackInvariantPushforward_injective p hp hopen horb y)
   Presheaf.mono_of_stalk_mono _
 
+/-- `fromPullbackInvariantPushforward` is natural in the equivariant sheaf: for an equivariant
+morphism `φ : F₁ ⟶ F₂`, the pullback of the induced morphism `invariantPushforwardMap` of the
+sheaves of invariant sections, followed by `fromPullbackInvariantPushforward` for `F₂`, is
+`fromPullbackInvariantPushforward` for `F₁` followed by `φ`. -/
+@[reassoc]
+theorem pullback_map_invariantPushforwardMap_comp_fromPullbackInvariantPushforward
+    {F₁ F₂ : Y.Sheaf (ModuleCat.{u} k)} {e₁ : EquivariantStructure ρ F₁}
+    {e₂ : EquivariantStructure ρ F₂} {φ : F₁ ⟶ F₂} (hφ : IsHom e₁ e₂ φ) :
+    (Sheaf.pullback _ p).map (invariantPushforwardMap p hp φ hφ) ≫
+        e₂.fromPullbackInvariantPushforward p hp =
+      e₁.fromPullbackInvariantPushforward p hp ≫ φ := by
+  rw [fromPullbackInvariantPushforward_def, fromPullbackInvariantPushforward_def,
+    ← Adjunction.homEquiv_naturality_left_symm, ← Adjunction.homEquiv_naturality_right_symm,
+    invariantPushforwardMap_comp_invariantPushforwardι]
+
 end Monoid
 
 section Group
@@ -264,6 +282,18 @@ theorem pullbackInvariantPushforwardIso_hom [Finite K] [T2Space Y] (hopen : IsOp
     (hstab : ∀ {g : K} {y : Y} (hg : ρ g y = y), e.stalkAction hg = 𝟙 _) :
     (e.pullbackInvariantPushforwardIso p hp hopen horb hstab).hom =
       e.fromPullbackInvariantPushforward p hp := (rfl)
+
+/-- A triangle identity: for a sheaf `F'` on `Y'`, the pullback along `p` of the unit
+`toInvariantPushforwardPullback`, followed by `fromPullbackInvariantPushforward` for the structure
+`pullbackTrivial` on `p^* F'`, is the identity of `p^* F'`. -/
+@[reassoc (attr := simp)]
+theorem pullback_map_toInvariantPushforwardPullback_comp_fromPullbackInvariantPushforward
+    (F' : Y'.Sheaf (ModuleCat.{u} k)) :
+    (Sheaf.pullback _ p).map (toInvariantPushforwardPullback F' p hp) ≫
+        (pullbackTrivial F' p hp).fromPullbackInvariantPushforward p hp = 𝟙 _ := by
+  rw [fromPullbackInvariantPushforward_def, ← Adjunction.homEquiv_naturality_left_symm,
+    toInvariantPushforwardPullback_comp_invariantPushforwardι, Adjunction.homEquiv_counit,
+    Adjunction.left_triangle_components]
 
 end Group
 
