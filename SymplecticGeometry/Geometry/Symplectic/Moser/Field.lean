@@ -10,6 +10,9 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Flow.Family
 public import TauCeti.Geometry.Symplectic.Manifold.Moser
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Family
+import TauCeti.Geometry.Manifold.DifferentialForm.Interior
+import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Family
 import TauCeti.Geometry.Symplectic.Hamiltonian.CanonicalTransformation
 import TauCeti.Geometry.Manifold.Flow.TimeDependent.Complete
@@ -59,6 +62,9 @@ that flow result: `IsCouplingForm.timeDependentFlowOf_prodIccMoserField_smul`
   one-form `-β` and cut-off `1`, the field pairs with `d Λ_t` as `β_t`, and
   `SymplecticGeometry.mpullback_apply_moserField_neg_self`: hence `β_t` vanishes on it, and
   `SymplecticGeometry.moserField_neg_apply_of_val_eq_interior`: it is `Y` where `β_t = ι_Y d Λ_t`.
+* `SymplecticGeometry.hasFDerivAt_mpullbackWithin_moserField`: where the slice `β_t` vanishes
+  to first order and `σ_t` is nondegenerate, the coordinate expression of the field in the chart
+  at that point has zero derivative there.
 * `SymplecticGeometry.mfderiv_moserField`: a diffeomorphism preserving the slices of `σ` and `β`
   and the cutoff carries the Moser field to itself.
 * `SymplecticGeometry.exists_isCompact_moserField_eq_zero`: for a cutoff with compact support,
@@ -80,7 +86,8 @@ that flow result: `IsCouplingForm.timeDependentFlowOf_prodIccMoserField_smul`
   `c = id`, with a primitive constant in the Moser time.
 
 The definition and the proofs adapt Tau Ceti's private `moserField`, `moserField_eq_zero`,
-`interior_moserField`, `interior_moserField_eq`, `contMDiff_moserField` and `moserRate_eq_zero`
+`interior_moserField`, `interior_moserField_eq`, `contMDiff_moserField`, `moserRate_eq_zero` and
+`hasFDerivAt_mpullbackWithin_moserField`
 (`TauCeti/Geometry/Symplectic/Manifold/RelativeMoser.lean`) from the segment
 reparametrized by `Real.smoothTransition`, a fixed primitive and a cutoff on `M` to a general
 family, a primitive depending on the parameter and a cutoff on `N × M`. The proof of joint
@@ -301,6 +308,96 @@ theorem interior_moserField_eq
       neg_zero, zero_smul]
     ext v
     simp
+
+/-- **The Moser field inherits a zero first jet from the one-form.** Let `t : N` and `x : M` be
+such that the flat map of the slice `σ_t` at `x` is invertible, the cutoff `ρ(t, ·)` is
+continuous at `x`, and the slice `β_t` vanishes at `x` and its coordinate expression in the chart
+at `x` has zero derivative at the chart point of `x`. Then the coordinate expression of the Moser
+field `X_t` in the chart at `x` also has zero derivative there.
+
+In the chart, `ι_{X_t} σ_t = -ρ(t, ·) β_t` expresses the coordinate field near the chart point as
+the image of the coordinate expression of `β_t` under the inverse flat maps of `σ_t`, which stay
+bounded there; so the coordinate field is `O(β_t) = o(z - z₀)`. -/
+theorem hasFDerivAt_mpullbackWithin_moserField [CompleteSpace E] [I.Boundaryless] {t : N} {x : M}
+    (hρ : ContinuousAt (fun y ↦ ρ (t, y)) x)
+    (hx : (SmoothTwoForm.flat
+      (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) σ) x).IsInvertible)
+    (hβx : (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) β).val x = 0)
+    (hβ : HasFDerivAt (RoughForm.inChartAt
+      (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) β).val x)
+        (0 : E →L[ℝ] E [⋀^Fin 1]→L[ℝ] ℝ) (extChartAt I x x)) :
+    HasFDerivAt (VectorField.mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm
+      (moserField σ β ρ t) (range I)) (0 : E →L[ℝ] E) (extChartAt I x x) := by
+  set z₀ := extChartAt I x x
+  set σt := SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) σ
+  set βt := SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) β
+  set V : E → E := VectorField.mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm
+    (moserField σ β ρ t) (range I)
+  -- The flat maps of the coordinate expression of the slice `σ_t`, and the coefficient `-ρ`.
+  set F : E → E →L[ℝ] E →L[ℝ] ℝ := fun z ↦ ContinuousAlternatingMap.flatL ℝ E ℝ
+    (RoughForm.inChartAt σt.val x z)
+  set κ : E → ℝ := fun z ↦ -ρ (t, (extChartAt I x).symm z)
+  have hFc : ContinuousAt F z₀ := by
+    have h := (σt.isSmoothForm.contDiffWithinAt_inChartAt_self x).continuousWithinAt
+    rw [I.range_eq_univ, continuousWithinAt_univ] at h
+    exact (ContinuousAlternatingMap.flatL ℝ E ℝ).continuous.continuousAt.comp h
+  have hF₀ : (F z₀).IsInvertible := by
+    simp only [F, z₀, RoughForm.inChartAt_extChartAt_self, ← SmoothTwoForm.flat_def]
+    exact hx
+  have hκc : ContinuousAt κ z₀ :=
+    (hρ.comp_of_eq (continuousAt_extChartAt_symm x) (extChartAt_to_inv x)).neg
+  -- Near `x` the flat maps of `σ_t` stay invertible.
+  have hinv : ∀ᶠ z in 𝓝 z₀, (SmoothTwoForm.flat σt ((extChartAt I x).symm z)).IsInvertible := by
+    have hO := (SmoothTwoForm.isOpen_setOfPred_isInvertible_flat_mpullback_prodMk σ).preimage
+      (Continuous.prodMk_right t)
+    have h : ∀ᶠ y in 𝓝 x, (SmoothTwoForm.flat σt y).IsInvertible := hO.mem_nhds hx
+    rw [← extChartAt_to_inv (I := I) x] at h
+    exact (continuousAt_extChartAt_symm x).eventually h
+  -- In the chart, `σ'_t♭(z) (X'_t(z)) = -ρ β'_t(z)`.
+  have hkey : ∀ᶠ z in 𝓝 z₀, ‖F z (V z)‖ = ‖κ z‖ * ‖RoughForm.inChartAt βt.val x z‖ := by
+    filter_upwards [extChartAt_target_mem_nhds x, hinv] with z hz hzinv
+    have h := RoughForm.inChartAt_interior (moserField σ β ρ t) σt.val hz
+    have h' : (RoughForm.interior (moserField σ β ρ t) σt.val).inChartAt x z =
+        κ z • RoughForm.inChartAt βt.val x z := by
+      ext v
+      rw [smul_apply, RoughForm.inChartAt_apply,
+        RoughForm.inChartAt_apply, interior_moserField σ β ρ hzinv,
+        smul_apply]
+    rw [h'] at h
+    refine (ContinuousAlternatingMap.norm_ofSubsingleton (ι := Fin 1) 0 _).symm.trans ?_
+    exact (congrArg norm (ContinuousAlternatingMap.ofSubsingleton_flatL_apply _ _)).trans
+      ((congrArg norm h.symm).trans (norm_smul _ _))
+  -- The inverses of `σ'_t♭(z)` are bounded near `z₀`, so `X'_t = O(β'_t)`.
+  set G : E → (E →L[ℝ] ℝ) →L[ℝ] E := fun z ↦ (F z).inverse
+  -- Name the operator norm instance: inferring it through the dual space times out.
+  let : NormedAddCommGroup ((E →L[ℝ] ℝ) →L[ℝ] E) := ContinuousLinearMap.toNormedAddCommGroup
+  have hGc : ContinuousAt G z₀ :=
+    (hF₀.contDiffAt_map_inverse (n := 0)).continuousAt.comp hFc
+  have hbig : V =O[𝓝 z₀] RoughForm.inChartAt βt.val x := by
+    refine Asymptotics.IsBigO.of_bound ((‖G z₀‖ + 1) * (‖κ z₀‖ + 1)) ?_
+    filter_upwards [hFc.eventually hF₀.eventually_nhds, hkey,
+      hGc.norm.eventually (gt_mem_nhds (lt_add_one ‖G z₀‖)),
+      hκc.norm.eventually (gt_mem_nhds (lt_add_one ‖κ z₀‖))] with z hzF hzk hzG hzκ
+    calc ‖V z‖ = ‖G z (F z (V z))‖ := by rw [hzF.inverse_apply_self]
+      _ ≤ ‖G z‖ * ‖F z (V z)‖ := (G z).le_opNorm _
+      _ = ‖G z‖ * (‖κ z‖ * ‖RoughForm.inChartAt βt.val x z‖) := by rw [hzk]
+      _ ≤ (‖G z₀‖ + 1) * ((‖κ z₀‖ + 1) * ‖RoughForm.inChartAt βt.val x z‖) := by
+        gcongr
+      _ = _ := by ring
+  -- The one-form vanishes to first order at `z₀`, hence so does `X'_t`.
+  have hβ₀ : RoughForm.inChartAt βt.val x z₀ = 0 :=
+    (RoughForm.inChartAt_extChartAt_self _ x).trans hβx
+  have hV₀ : V z₀ = 0 := by
+    have h : moserField σ β ρ t ((extChartAt I x).symm z₀) = 0 :=
+      moserField_eq_zero_of_apply_eq_zero (by rw [extChartAt_to_inv]; exact hβx)
+    simp only [V]
+    rw [VectorField.mpullbackWithin_apply, h, map_zero]
+    -- The zero of the tangent space of the model space is the zero of `E`.
+    rfl
+  have hβo := hβ.isLittleO
+  simp only [hβ₀, sub_zero, zero_apply] at hβo
+  exact .of_isLittleO (by
+    simpa only [hV₀, sub_zero, zero_apply] using hbig.trans_isLittleO hβo)
 
 /-- **The Moser field of invariant data is invariant.** If a diffeomorphism `g` of `M` preserves
 the slice `σ_t` of the two-form `σ`, the slice `β_t` of the one-form `β` and the cutoff
