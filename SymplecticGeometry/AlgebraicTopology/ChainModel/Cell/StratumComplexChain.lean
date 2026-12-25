@@ -11,6 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTop
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopCyclesRestrict
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
 import SymplecticGeometry.Data.Finset.Sort
+import SymplecticGeometry.Order.Hom.Lift
 
 /-!
 # The chain of an orientation on the stratum complex
@@ -110,11 +111,8 @@ is strictly increasing. The order is named, since the vertices also carry the po
 `X.triangulation.ι → ℝ`, which instance search would find first. -/
 theorem strictMono_stratumComplexVerticesEquiv :
     @StrictMono _ _ _ (stratumComplexVerticesLinearOrder s).toPartialOrder.toPreorder
-      (stratumComplexVerticesEquiv s) := fun v w hvw =>
-  -- The order is lifted along the inverse bijection, so its comparisons are those of the preimages.
-  show (stratumComplexVerticesEquiv s).symm (stratumComplexVerticesEquiv s v) <
-      (stratumComplexVerticesEquiv s).symm (stratumComplexVerticesEquiv s w) by
-    simpa only [Equiv.symm_apply_apply] using hvw
+      (stratumComplexVerticesEquiv s) := fun _ _ hvw =>
+  (Equiv.lift'_symm_lt_iff _).mpr (by simpa only [Equiv.symm_apply_apply] using hvw)
 
 /-- The bijection `stratumComplexVerticesEquiv` carries the faces of the restriction of the
 subcomplex of `s` to its vertices onto the faces of Tau Ceti's vertex scheme of the stratum complex
