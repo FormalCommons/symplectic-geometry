@@ -438,20 +438,6 @@ theorem mfderiv_comp_loopChart_apply {κ : ℝ × F → M} {v : ℝ × ℝ → F
 
 variable [FiniteDimensional ℝ F] {θ : SmoothTwoForm I M} {ω₀ : SymplecticForm F}
 
-/-- A map symplectic on `U` from the constant form `ω₀` to `θ` pulls `θ` back, at each point of
-`U`, to the constant two-form `σ` that agrees with `ω₀` on pairs. -/
-theorem _root_.TauCeti.SmoothTwoForm.IsSymplecticMapOn.mpullback_apply_eq_of_constSmooth
-    {φ : F → M} {U : Set F} (h : SmoothTwoForm.IsSymplecticMapOn ω₀.constSmooth θ φ U)
-    {σ : F [⋀^Fin 2]→L[ℝ] ℝ} (hσ : ∀ a b, σ ![a, b] = ω₀ a b) {y : F} (hy : y ∈ U) :
-    mpullback 𝓘(ℝ, F) I φ θ.val y = σ := by
-  rw [h.mpullback_apply hy]
-  ext u
-  have hu : u = ![u 0, u 1] := by
-    ext i
-    fin_cases i <;> rfl
-  exact (congrArg _ hu).trans (((SymplecticForm.constSmooth_val_apply_pair ω₀ y (u 0) (u 1)).trans
-    (hσ _ _).symm).trans (congrArg σ hu.symm))
-
 /-- **The Hamiltonian field read in the family.** Let `κ t` be symplectic from `ω₀` to `θ` on a
 set `U` containing `y`, differentiable at `y` with invertible differential, let `θ` be
 nondegenerate at `κ (t, y)`, `h` differentiable at `κ (t, y)`, and `K` differentiable at `y` with
@@ -623,7 +609,8 @@ theorem isComplexLinearMap_perturbedFDeriv_loopChart_iff (hθc : θ.IsClosed)
       ((isOpen_univ.prod hU).mem_nhds ⟨mem_univ _, hvU⟩)).mdifferentiableAt (by simp)) hv
     (hinv z.2 (v z) hvU) (hθn.isInvertible_flat _) hH hσ
     (hasFDerivAt_loopChartHamiltonian hθc hU hU₀ hκ hinv
-      (fun t _ hy ↦ (hsymp t).mpullback_apply_eq_of_constSmooth hσ hy) z.2 hvU) hH' J
+      (fun t _ hy ↦ ((hsymp t).mpullback_apply hy).trans
+        (SymplecticForm.constSmooth_val_eq hσ _)) z.2 hvU) hH' J
 
 /-- **The Floer energy density read in a periodic family of Darboux charts.** Under the
 hypotheses of `SymplecticGeometry.Floer.isComplexLinearMap_perturbedFDeriv_loopChart_iff`, the
@@ -645,7 +632,8 @@ theorem floerEnergyDensity_loopChart (hθc : θ.IsClosed) (hθn : θ.IsNondegene
       ((isOpen_univ.prod hU).mem_nhds ⟨mem_univ _, hvU⟩)).mdifferentiableAt (by simp)) hv
     (hinv z.2 (v z) hvU) (hθn.isInvertible_flat _) hH hσ
     (hasFDerivAt_loopChartHamiltonian hθc hU hU₀ hκ hinv
-      (fun t _ hy ↦ (hsymp t).mpullback_apply_eq_of_constSmooth hσ hy) z.2 hvU) hH'
+      (fun t _ hy ↦ ((hsymp t).mpullback_apply hy).trans
+        (SymplecticForm.constSmooth_val_eq hσ _)) z.2 hvU) hH'
 
 end Closed
 
