@@ -248,6 +248,23 @@ noncomputable def invariantPushforwardCompIso (hj : ∀ g y, j (σ g y) = ρ g (
         ObjectProperty.FullSubcategory.id_hom]
       exact (Category.id_comp _).symm)
 
+theorem invariantPushforwardCompIso_def (hj : ∀ g y, j (σ g y) = ρ g (j y))
+    (hp : ∀ g y, p (ρ g y) = p y) :
+    e.invariantPushforwardCompIso j p hj hp =
+      Limits.IsLimit.conePointsIsoOfNatIso
+        (e.isLimitInvariantPushforwardCone (j ≫ p)
+          (comp_apply_eq_of_semiconj_of_apply_eq (MonoidHom.id G) hj hp))
+        ((e.pushforward j hj).isLimitInvariantPushforwardCone p hp)
+        (NatIso.ofComponents (fun _ ↦ (Sheaf.pushforwardComp _ j p).app F) fun g ↦ by
+          simp only [SingleObj.functor_map, pushforwardActionHom_apply_asHom, Iso.app_hom]
+          ext1
+          rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
+            ObjectProperty.homMk_hom, ObjectProperty.homMk_hom, pushforwardAction_pushforward,
+            ← ObjectProperty.FullSubcategory.comp_hom_assoc, Iso.hom_inv_id_app,
+            ObjectProperty.FullSubcategory.id_hom]
+          exact (Category.id_comp _).symm) :=
+  (rfl)
+
 /-- The isomorphism `invariantPushforwardCompIso`, followed by the inclusion of the invariant
 sections into `p_* j_* F`, is the inclusion into `(j ≫ p)_* F` followed by the identification
 `TopCat.Sheaf.pushforwardComp`. -/

@@ -13,12 +13,12 @@ public import Mathlib.Topology.Sheaves.Functors
 public import SymplecticGeometry.Topology.Category.TopCat.Invariant
 public import SymplecticGeometry.Topology.Sheaves.FixedPoints
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
+public import TauCeti.Algebra.Category.ModuleCat.Invariants
 import Mathlib.Algebra.Category.ModuleCat.Colimits
 import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 import Mathlib.Algebra.Category.ModuleCat.Limits
 import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
 import SymplecticGeometry.Topology.Sheaves.Stalks
-import TauCeti.Algebra.Category.ModuleCat.Invariants
 
 /-!
 # Equivariant sheaves and invariant sections of a pushforward
@@ -858,6 +858,19 @@ noncomputable def invariantPushforwardPushforwardIso (hp : ∀ g y, p (ρ g y) =
     (NatIso.ofComponents (fun _ ↦ (Sheaf.pushforwardCompIsoOfEq _ hpq).app F) fun g ↦ by
       simp only [Functor.comp_map, SingleObj.functor_map, pushforwardActionHom_apply_asHom]
       exact e.pushforward_map_pushforwardAction_comp_pushforwardCompIsoOfEq_hom_app p hp hpq g)
+
+theorem invariantPushforwardPushforwardIso_def (hp : ∀ g y, p (ρ g y) = p y)
+    (hpq : p ≫ f = q) :
+    e.invariantPushforwardPushforwardIso p hp hpq =
+      Limits.IsLimit.conePointsIsoOfNatIso
+        (Limits.isLimitOfPreserves (Sheaf.pushforward _ f)
+          (e.isLimitInvariantPushforwardCone p hp))
+        (e.isLimitInvariantPushforwardCone q (hpq ▸ comp_apply_eq_of_apply_eq hp f))
+        (NatIso.ofComponents (fun _ ↦ (Sheaf.pushforwardCompIsoOfEq _ hpq).app F) fun g ↦ by
+          simp only [Functor.comp_map, SingleObj.functor_map, pushforwardActionHom_apply_asHom]
+          exact
+            e.pushforward_map_pushforwardAction_comp_pushforwardCompIsoOfEq_hom_app p hp hpq g) :=
+  (rfl)
 
 /-- The isomorphism `invariantPushforwardPushforwardIso`, followed by the inclusion of the
 invariant sections into `q_* F`, is the pushforward along `f` of the inclusion into `p_* F`,
