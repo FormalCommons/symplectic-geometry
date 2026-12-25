@@ -111,13 +111,8 @@ linearization along the family. Its proof uses
 
 ### Implementation notes
 
-The two points of a node may lie on different components, and then the values there lie in
-fibres of different bundles. All of these fibres are tangent spaces of `M`, and so `E'`, by
-definition, and the values are compared in `E'` through
-`TauCeti.SmoothAlmostComplexStructure.pullbackFiberEquivModel`.
-
-The real vector bundle structure of `u_i^*(TM, J_i)` is the restriction of scalars of its complex
-one, the library's scoped instance `VectorBundle.ComplexToReal.vectorBundle`.
+The real vector bundle structure of `V i = (f i)^*(TM, J)` is the restriction of scalars of its
+complex one, the library's scoped instance `VectorBundle.ComplexToReal.vectorBundle`.
 
 ## Fredholm property and the cokernel
 
