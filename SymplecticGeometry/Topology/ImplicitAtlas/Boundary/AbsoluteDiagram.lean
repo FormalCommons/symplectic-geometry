@@ -174,9 +174,11 @@ def boundaryPartialComplexDiagramInclusion :
   naturality _ _ _ :=
     (boundaryPartialComplexInclusion_comp_partialVirtualComplexArrow hΓ _ _ _ _).symm
 
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 /-- The component of the inclusion of the boundary chains, as a map of interval diagrams, at an
 interval `I ⊆ J` is the inclusion `i_* : N'_IJ ⟶ R_IJ`. -/
-@[simp]
 theorem boundaryPartialComplexDiagramInclusion_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     (𝒜.boundaryPartialComplexDiagramInclusion k hΓ B).app x =
       𝒜.boundaryPartialComplexInclusion k x.unop.fst.val x.unop.snd.property :=
@@ -213,17 +215,21 @@ def absolutePartialVirtualDiagramIsoMappingCone :
     -- The identities are those of the values of the two diagrams, which are the same.
     exact (Category.comp_id _).trans (h.trans (Category.id_comp _).symm)
 
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 /-- The component of `absolutePartialVirtualDiagramIsoMappingCone` at every interval is the
 identity of the absolute partial complex. -/
-@[simp]
 theorem absolutePartialVirtualDiagramIsoMappingCone_hom_app
     (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     (𝒜.absolutePartialVirtualDiagramIsoMappingCone k hΓ B).hom.app x = 𝟙 _ :=
   (rfl)
 
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 /-- The inverse of `absolutePartialVirtualDiagramIsoMappingCone` at every interval is the
 identity of the absolute partial complex. -/
-@[simp]
 theorem absolutePartialVirtualDiagramIsoMappingCone_inv_app
     (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     (𝒜.absolutePartialVirtualDiagramIsoMappingCone k hΓ B).inv.app x = 𝟙 _ :=
