@@ -194,14 +194,20 @@ def deformationCirclePairForgetIso (I : Finset A) {J B : Finset A} (hJB : J ⊆ 
     exact (Category.comp_id _).trans
       ((𝒮.forget_map_deformationCirclePairFunctor_map hK I hJB g).trans (Category.id_comp _).symm)
 
-@[simp]
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Iso.hom_inv_id_app`, `Category.id_comp` and
+-- `Category.comp_id` then no longer apply, so `simp` would stop cancelling it against the
+-- component of the inverse.
 theorem deformationCirclePairForgetIso_hom_app (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
     (Y : SingleObj ((α : B) → Γ α)) :
     Eq (α := (𝒜.deformationPairFunctor I hJB K).obj Y ⟶ (𝒜.deformationPairFunctor I hJB K).obj Y)
       ((𝒮.deformationCirclePairForgetIso hK I hJB).hom.app Y) (𝟙 _) :=
   (rfl)
 
-@[simp]
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Iso.hom_inv_id_app`, `Category.id_comp` and
+-- `Category.comp_id` then no longer apply, so `simp` would stop cancelling it against the
+-- component of the inverse.
 theorem deformationCirclePairForgetIso_inv_app (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
     (Y : SingleObj ((α : B) → Γ α)) :
     Eq (α := (𝒜.deformationPairFunctor I hJB K).obj Y ⟶ (𝒜.deformationPairFunctor I hJB K).obj Y)
@@ -280,14 +286,20 @@ def deformationCirclePairPresheafForgetIso :
   CirclePair.supportPairPresheafForgetIso _ _ _ _ _ _ _
     (𝒜.deformationSupportHom_properPreimage_orbitRelQuotientMk I hJB)
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, so `simp only` leaves a goal `a = a` open. Stating it in the type
--- of the right-hand side, by `Eq (α := …)`, does not typecheck either: the target of the left
--- side, the pushforward of Tau Ceti's deformation pairs at `K`, is the deformation pair of
--- `π⁻¹(K)` only after unfolding `Core.deformationSupport`, which Tau Ceti does not expose.
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Iso.hom_inv_id_app`, `Category.id_comp` and
+-- `Category.comp_id` then no longer apply, so `simp` would stop cancelling it against the
+-- component of the inverse.
 theorem deformationCirclePairPresheafForgetIso_hom_app
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
-    (𝒮.deformationCirclePairPresheafForgetIso I hJB).hom.app K =
+    Eq (α := (𝒮.deformationCirclePairFunctor
+          (MulAction.smul_preimage_orbitRel_mk
+            (K.unop : Set (MulAction.orbitRel.Quotient Circle X)))
+          I hJB ⋙ CirclePair.forget) ⟶
+        (𝒜.deformationPairFunctor I hJB
+          (Quotient.mk (MulAction.orbitRel Circle X) ⁻¹'
+            (K.unop : Set (MulAction.orbitRel.Quotient Circle X)))))
+      ((𝒮.deformationCirclePairPresheafForgetIso I hJB).hom.app K)
       (𝒮.deformationCirclePairForgetIso (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _))
         I hJB).hom := by
   let := 𝒮.deformationMulAction I hJB
@@ -302,14 +314,20 @@ theorem deformationCirclePairPresheafForgetIso_hom_app
   -- `D_(I,J,B)` is the identity of the one pair.
   exact TopPair.ofSubsetMap_id _
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, so `simp only` leaves a goal `a = a` open. Stating it in the type
--- of the right-hand side, by `Eq (α := …)`, does not typecheck either: the target of the left
--- side, the pushforward of Tau Ceti's deformation pairs at `K`, is the deformation pair of
--- `π⁻¹(K)` only after unfolding `Core.deformationSupport`, which Tau Ceti does not expose.
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Iso.hom_inv_id_app`, `Category.id_comp` and
+-- `Category.comp_id` then no longer apply, so `simp` would stop cancelling it against the
+-- component of the inverse.
 theorem deformationCirclePairPresheafForgetIso_inv_app
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
-    (𝒮.deformationCirclePairPresheafForgetIso I hJB).inv.app K =
+    Eq (α := (𝒜.deformationPairFunctor I hJB
+          (Quotient.mk (MulAction.orbitRel Circle X) ⁻¹'
+            (K.unop : Set (MulAction.orbitRel.Quotient Circle X)))) ⟶
+        (𝒮.deformationCirclePairFunctor
+          (MulAction.smul_preimage_orbitRel_mk
+            (K.unop : Set (MulAction.orbitRel.Quotient Circle X)))
+          I hJB ⋙ CirclePair.forget))
+      ((𝒮.deformationCirclePairPresheafForgetIso I hJB).inv.app K)
       (𝒮.deformationCirclePairForgetIso (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _))
         I hJB).inv := by
   let := 𝒮.deformationMulAction I hJB
@@ -668,9 +686,12 @@ theorem deformationBoundaryCirclePairPresheafForgetIso_inv_app_app
     (CirclePair.supportPairPresheafForgetIso_inv_app _ _ _ _ _ _ _ _ K)).trans
     (CirclePair.supportPairPresheafObjForgetIso_inv_app _ _ _ _ _ _ _ _ Y)
 
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Iso.hom_inv_id_app`, `Category.id_comp` and
+-- `Category.comp_id` then no longer apply, so `simp` would stop cancelling it against the
+-- component of the inverse.
 /-- On ambient spaces, the components of `deformationBoundaryCirclePairPresheafForgetIso` are the
 identity of `∂ₓD`. -/
-@[simp]
 theorem deformationBoundaryCirclePairPresheafForgetIso_hom_app_app_fst
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ)
     (Y : SingleObj ((α : B) → Γ α)) :
@@ -684,9 +705,12 @@ theorem deformationBoundaryCirclePairPresheafForgetIso_hom_app_app_fst
     (CirclePair.supportPairPresheafForgetIso_hom_app _ _ _ _ _ _ _ _ K)).trans
       (CirclePair.supportPairPresheafObjForgetIso_hom_app_fst _ _ _ _ _ _ _ _ Y)
 
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Iso.hom_inv_id_app`, `Category.id_comp` and
+-- `Category.comp_id` then no longer apply, so `simp` would stop cancelling it against the
+-- component of the inverse.
 /-- On ambient spaces, the inverses of the components of
 `deformationBoundaryCirclePairPresheafForgetIso` are the identity of `∂ₓD`. -/
-@[simp]
 theorem deformationBoundaryCirclePairPresheafForgetIso_inv_app_app_fst
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ)
     (Y : SingleObj ((α : B) → Γ α)) :

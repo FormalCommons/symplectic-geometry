@@ -159,13 +159,19 @@ def obstructionCirclePairForgetIso (B : Finset A) :
   -- sends a pair and a map of pairs to themselves.
   Iso.refl _
 
-@[simp]
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Iso.hom_inv_id_app`, `Category.id_comp` and
+-- `Category.comp_id` then no longer apply, so `simp` would stop cancelling it against the
+-- component of the inverse.
 lemma obstructionCirclePairForgetIso_hom_app (B : Finset A) (Y : SingleObj ((α : B) → Γ α)) :
     Eq (α := (obstructionPair ρ B).obj Y ⟶ (obstructionPair ρ B).obj Y)
       ((obstructionCirclePairForgetIso ρ B).hom.app Y) (𝟙 _) :=
   (rfl)
 
-@[simp]
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Iso.hom_inv_id_app`, `Category.id_comp` and
+-- `Category.comp_id` then no longer apply, so `simp` would stop cancelling it against the
+-- component of the inverse.
 lemma obstructionCirclePairForgetIso_inv_app (B : Finset A) (Y : SingleObj ((α : B) → Γ α)) :
     Eq (α := (obstructionPair ρ B).obj Y ⟶ (obstructionPair ρ B).obj Y)
       ((obstructionCirclePairForgetIso ρ B).inv.app Y) (𝟙 _) :=

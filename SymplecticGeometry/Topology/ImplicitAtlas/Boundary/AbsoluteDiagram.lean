@@ -215,9 +215,12 @@ def absolutePartialVirtualDiagramIsoMappingCone :
     -- The identities are those of the values of the two diagrams, which are the same.
     exact (Category.comp_id _).trans (h.trans (Category.id_comp _).symm)
 
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Iso.hom_inv_id_app`, `Category.id_comp` and
+-- `Category.comp_id` then no longer apply, so `simp` would stop cancelling it against the
+-- component of the inverse.
 /-- The component of `absolutePartialVirtualDiagramIsoMappingCone` at every interval is the
 identity of the absolute partial complex. -/
-@[simp]
 theorem absolutePartialVirtualDiagramIsoMappingCone_hom_app
     (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     Eq (α := (𝒜.absolutePartialVirtualDiagram k hΓ B).obj x ⟶
@@ -225,9 +228,12 @@ theorem absolutePartialVirtualDiagramIsoMappingCone_hom_app
       ((𝒜.absolutePartialVirtualDiagramIsoMappingCone k hΓ B).hom.app x) (𝟙 _) :=
   (rfl)
 
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Iso.hom_inv_id_app`, `Category.id_comp` and
+-- `Category.comp_id` then no longer apply, so `simp` would stop cancelling it against the
+-- component of the inverse.
 /-- The inverse of `absolutePartialVirtualDiagramIsoMappingCone` at every interval is the
 identity of the absolute partial complex. -/
-@[simp]
 theorem absolutePartialVirtualDiagramIsoMappingCone_inv_app
     (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     Eq (α := (TopCat.KPresheaf.intervalDiagramMappingCone

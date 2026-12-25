@@ -145,9 +145,12 @@ def partialVirtualDiagramReindexIso (B : Finset A) {d d' : ℤ} (n : ℤ) (h : d
     (fun x ↦ 𝒜.partialVirtualComplexReindexIso k x.unop.fst.val x.unop.snd.property n h)
     fun _ ↦ partialVirtualComplexArrow_comp_partialVirtualComplexReindexIso_hom hΓ _ _ _ _ n h
 
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Iso.hom_inv_id_app`, `Category.id_comp` and
+-- `Category.comp_id` then no longer apply, so `simp` would stop cancelling it against the
+-- component of the inverse.
 /-- The component of the reindexing of the partial virtual diagram at an interval `I ⊆ J` is the
 reindexing of the partial virtual complex `R_IJ`. -/
-@[simp]
 theorem partialVirtualDiagramReindexIso_hom_app (B : Finset A) {d d' : ℤ} (n : ℤ)
     (h : d + n = d') (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     Eq (α := 𝒜.partialVirtualComplex k d' x.unop.fst.val x.unop.snd.property ⟶
@@ -157,9 +160,12 @@ theorem partialVirtualDiagramReindexIso_hom_app (B : Finset A) {d d' : ℤ} (n :
       (𝒜.partialVirtualComplexReindexIso k x.unop.fst.val x.unop.snd.property n h).hom :=
   (rfl)
 
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Iso.hom_inv_id_app`, `Category.id_comp` and
+-- `Category.comp_id` then no longer apply, so `simp` would stop cancelling it against the
+-- component of the inverse.
 /-- The component of the inverse of the reindexing of the partial virtual diagram at an interval
 `I ⊆ J` is the inverse of the reindexing of the partial virtual complex `R_IJ`. -/
-@[simp]
 theorem partialVirtualDiagramReindexIso_inv_app (B : Finset A) {d d' : ℤ} (n : ℤ)
     (h : d + n = d') (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     Eq (α := 𝒜.partialVirtualComplex k d x.unop.fst.val x.unop.snd.property ⋙

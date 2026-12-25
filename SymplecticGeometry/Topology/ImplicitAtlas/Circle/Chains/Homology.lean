@@ -108,10 +108,13 @@ def baseChainsHomologyIso (j : ℕ) :
     Functor.isoWhiskerLeft base
       (eqToIso (TopPair.singularHomologyFunctor_eq_chainComplexFunctor (ModuleCat.of R R) j).symm)
 
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Iso.hom_inv_id_app`, `Category.id_comp` and
+-- `Category.comp_id` then no longer apply, so `simp` would stop cancelling it against the
+-- component of the inverse.
 /-- The component of `baseChainsHomologyIso` at a circle pair: the homology isomorphism of the
 extension along `embeddingUpIntLE 1`, then that of the extension along `embeddingDownNatAdd`, then
 the identification of the homology of the singular chain complex with singular homology. -/
-@[simp]
 theorem baseChainsHomologyIso_hom_app (j : ℕ) (P : CirclePair.{u}) :
     Eq (α := (((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
           (base.obj P)).extend (ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ)))).extend

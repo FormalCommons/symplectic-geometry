@@ -427,9 +427,12 @@ def boundaryPartialVirtualDiagramIso :
       exact boundaryPartialVirtualComplexIso_hom_app_comp_boundaryPartialComplexArrow_app 𝒜 hΓ
         _ _ _ _ K)
 
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Iso.hom_inv_id_app`, `Category.id_comp` and
+-- `Category.comp_id` then no longer apply, so `simp` would stop cancelling it against the
+-- component of the inverse.
 /-- The component of `boundaryPartialVirtualDiagramIso` at an interval `I ⊆ J` is the isomorphism
 `N_IJ ≅ N'_IJ[1]`. -/
-@[simp]
 theorem boundaryPartialVirtualDiagramIso_hom_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     Eq (α := 𝒜.boundaryPartialVirtualComplex k x.unop.fst.val x.unop.snd.property ⟶
         𝒜.boundaryPartialComplex k x.unop.fst.val x.unop.snd.property ⋙
@@ -438,9 +441,12 @@ theorem boundaryPartialVirtualDiagramIso_hom_app (x : (NonemptyInterval (Set.Iic
       (𝒜.boundaryPartialVirtualComplexIso k x.unop.fst.val x.unop.snd.property).hom :=
   (rfl)
 
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Iso.hom_inv_id_app`, `Category.id_comp` and
+-- `Category.comp_id` then no longer apply, so `simp` would stop cancelling it against the
+-- component of the inverse.
 /-- The component of the inverse of `boundaryPartialVirtualDiagramIso` at an interval `I ⊆ J` is
 the inverse of the isomorphism `N_IJ ≅ N'_IJ[1]`. -/
-@[simp]
 theorem boundaryPartialVirtualDiagramIso_inv_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     Eq (α := 𝒜.boundaryPartialComplex k x.unop.fst.val x.unop.snd.property ⋙
           shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (1 : ℤ) ⟶

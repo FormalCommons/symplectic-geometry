@@ -232,9 +232,11 @@ def lineBundlePairToThomPair [IsEmpty (CirclePair.forget.obj P).snd] :
     lineBundlePair.obj P ⟶ thomPair (ULift.{u} ℂ) (lineBundle P) :=
   TopPair.ofSubsetMap (𝟙 _) (by rw [lineBundleSubset_eq_empty]; exact Set.mapsTo_empty _ _)
 
+-- Not `@[simp]`: `simp` would rewrite this map to `𝟙 _` inside a composite that stays typed at
+-- the objects before unfolding, where `Category.id_comp` and `Category.comp_id` then no longer
+-- apply.
 variable (P) in
 /-- On total spaces, `lineBundlePairToThomPair P` is the identity. -/
-@[simp]
 theorem lineBundlePairToThomPair_fst [IsEmpty (CirclePair.forget.obj P).snd] :
     Eq (α := TopCat.of (TotalSpace (ULift.{u} ℂ) (lineBundle P)) ⟶
       TopCat.of (TotalSpace (ULift.{u} ℂ) (lineBundle P)))
