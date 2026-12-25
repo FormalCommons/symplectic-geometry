@@ -26,17 +26,21 @@ properties (`SymplecticGeometry.exists_contMDiff_periodic_complexFrame_prod`).
 The frame `Φ₀ (s, t)` is the transport of `ψ t` from `0` to `s` along the line `r ↦ u (r, t)`,
 by `CovariantDerivative.transportAlongCurve`, for a smooth covariant derivative `cov` on `TM`
 (`CovariantDerivative.exists_contMDiffCovariantDerivative_isTorsionFree`) and the zero-order term
-`A = -½ J ∘ D_s J`, where `D_s J` is the covariant derivative of `J` along the line. The operator
+`A = -½ J ∘ D_s J` (`CovariantDerivative.complexLinearTermAlongCurve`), where `D_s J` is the
+covariant derivative of `J` along the line. The operator
 `D / ds + A` is the complex-linear part of the pullback of `cov` along the line, which preserves
 `J`; this is the `J`-preserving connection `∇ - ½ J (∇ J)` of McDuff and Salamon
 [McDuffSalamon2012], §3.1, read along each line, since `J` need not come from a structure on `M`.
 
-* The term `A` is smooth in `(s, t)` by `CovariantDerivative.contMDiff_smul_comp_hom_pullback_fst`,
-  so the frame is smooth in `(s, t)` by `CovariantDerivative.contMDiff_transportAlongCurve_prod`.
+* The term `A` is smooth in `(s, t)` by
+  `CovariantDerivative.contMDiff_complexLinearTermAlongCurve_fst`, so the frame is smooth in
+  `(s, t)` by `CovariantDerivative.contMDiff_transportAlongCurve_prod`.
 * It is complex linear by `CovariantDerivative.transportAlongCurve_apply_complexStructure`.
 * It is invertible since transport is a linear equivalence of fibres.
 * It has period one in `t` since the lines at `t` and `t + 1`, the structures along them and the
-  initial frames agree, so that the transports agree.
+  initial frames agree, so that the zero-order terms agree
+  (`CovariantDerivative.complexLinearTermAlongCurve_congr`) and so do the transports
+  (`CovariantDerivative.transportAlongCurve_congr`).
 
 ## Main results
 
@@ -61,27 +65,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
-
-/-- The transport along a smooth curve `c` for the zero-order term `-½ j ∘ D_s j` depends only
-on `c` and `j`. -/
-private lemma transportAlongCurve_congr [T2Space M]
-    (cov : CovariantDerivative I E (fun x : M ↦ TangentSpace I x))
-    [CovariantDerivative.ContMDiffCovariantDerivative cov ∞] {c₁ c₂ : C^∞⟮𝓘(ℝ), ℝ; I, M⟯}
-    (hc : c₁ = c₂)
-    {j₁ j₂ : ℝ → E →L[ℝ] E} (hj : j₁ = j₂)
-    (h₁ : ContMDiff 𝓘(ℝ) (I.prod 𝓘(ℝ, E →L[ℝ] E)) ∞ (fun s ↦ TotalSpace.mk' (E →L[ℝ] E)
-      (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) (c₁ s)
-      (-(2⁻¹ : ℝ) • (j₁ s).comp ((cov.pullback (J := 𝓘(ℝ)) (ContinuousMap.ofClass c₁)).hom
-        (cov.pullback (J := 𝓘(ℝ)) (ContinuousMap.ofClass c₁)) j₁ s (1 : ℝ)))))
-    (h₂ : ContMDiff 𝓘(ℝ) (I.prod 𝓘(ℝ, E →L[ℝ] E)) ∞ (fun s ↦ TotalSpace.mk' (E →L[ℝ] E)
-      (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) (c₂ s)
-      (-(2⁻¹ : ℝ) • (j₂ s).comp ((cov.pullback (J := 𝓘(ℝ)) (ContinuousMap.ofClass c₂)).hom
-        (cov.pullback (J := 𝓘(ℝ)) (ContinuousMap.ofClass c₂)) j₂ s (1 : ℝ)))))
-    (s₀ s : ℝ) (v : E) :
-    cov.transportAlongCurve c₁.contMDiff h₁ s₀ s v =
-      cov.transportAlongCurve c₂.contMDiff h₂ s₀ s v := by
-  subst hc hj
-  rfl
 
 /-- **A periodic complex frame along a loop, transported along the lines of a family.** Let
 `u : ℝ × ℝ → M` and complex structures `J z` on `T_(u z) M`, `J z ∘ J z = -1`, be such that
@@ -113,13 +96,11 @@ theorem exists_contMDiff_periodic_complexFrame_prod [T2Space M] [SigmaCompactSpa
   -- The lines `s ↦ u (s, t)`, the structures along them, and the zero-order term.
   let γ : ℝ → C^∞⟮𝓘(ℝ), ℝ; I, M⟯ := fun t ↦ ⟨fun s ↦ u (s, t), hu'.comp (hι t)⟩
   let A : ∀ z, TangentSpace I (u z) →L[ℝ] TangentSpace I (u z) := fun z ↦
-    -(2⁻¹ : ℝ) • (J z).comp ((cov.pullback (J := 𝓘(ℝ)) (ContinuousMap.ofClass (γ z.2))).hom
-      (cov.pullback (J := 𝓘(ℝ)) (ContinuousMap.ofClass (γ z.2))) (fun s ↦ J (s, z.2)) z.1
-      (1 : ℝ))
+    cov.complexLinearTermAlongCurve (γ z.2) (fun s ↦ J (s, z.2)) z.1
   have hA : ContMDiff 𝓘(ℝ, ℝ × ℝ) (I.prod 𝓘(ℝ, E →L[ℝ] E)) ∞ (fun z ↦
       TotalSpace.mk' (E →L[ℝ] E) (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x)
         (u z) (A z)) :=
-    CovariantDerivative.contMDiff_smul_comp_hom_pullback_fst cov γ (J := fun t s ↦ J (s, t)) hJ
+    CovariantDerivative.contMDiff_complexLinearTermAlongCurve_fst cov γ (J := fun t s ↦ J (s, t)) hJ
   have hAt (t : ℝ) : ContMDiff 𝓘(ℝ) (I.prod 𝓘(ℝ, E →L[ℝ] E)) ∞ (fun s ↦
       TotalSpace.mk' (E →L[ℝ] E) (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x)
         (γ t s) (A (s, t))) :=
@@ -138,8 +119,10 @@ theorem exists_contMDiff_periodic_complexFrame_prod [T2Space M] [SigmaCompactSpa
     -- so `ContinuousLinearMap.comp_apply` does not rewrite it; `change` unfolds it.
     change T (s, t + 1) (ψ (t + 1) v) = T (s, t) (ψ t v)
     rw [hψp t]
-    exact transportAlongCurve_congr cov (ContMDiffMap.ext fun r ↦ hu r t)
-      (funext fun r ↦ hJp r t) (hAt (t + 1)) (hAt t) 0 s (ψ t v)
+    exact CovariantDerivative.transportAlongCurve_congr cov _ _ (hAt (t + 1)) (hAt t)
+      (funext fun r ↦ hu r t)
+      (CovariantDerivative.complexLinearTermAlongCurve_congr cov (c₁ := γ (t + 1)) (c₂ := γ t)
+        (ContMDiffMap.ext fun r ↦ hu r t) (funext fun r ↦ hJp r t)) 0 s (ψ t v)
   · have hJt (r : ℝ) : MDifferentiableAt 𝓘(ℝ) (I.prod 𝓘(ℝ, E →L[ℝ] E))
         (fun r ↦ TotalSpace.mk' (E →L[ℝ] E)
           (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) (γ t r) (J (r, t))) r :=
