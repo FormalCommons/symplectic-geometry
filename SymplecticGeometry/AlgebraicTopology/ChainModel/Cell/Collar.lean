@@ -103,6 +103,10 @@ uses it to extend triangulations from the boundary of a cell over the cell. Here
 
 ## Main results
 
+* `SymplecticGeometry.PLCell.Iso.boundaryPLHomeomorph_id`,
+  `SymplecticGeometry.PLCell.Iso.boundaryPLHomeomorph_comp`,
+  `SymplecticGeometry.PLCell.Iso.boundaryPLHomeomorph_inv`: the restriction to the boundaries
+  respects identities, composites and inverses.
 * `SymplecticGeometry.PLCell.BoundaryCollar.apply_single_zero`: a collar is the inclusion at `0`.
 * `SymplecticGeometry.PLCell.BoundaryCollar.stratum_apply_of_ne`: off `∂X × {0}`, a collar is
   valued in the open greatest stratum.
@@ -303,6 +307,26 @@ theorem coe_boundaryPLHomeomorph_symm_apply (f : X ⟶ Y) (y : Y.boundary) :
   have h := congrArg Subtype.val ((boundaryPLHomeomorph f).apply_symm_apply y)
   rw [coe_boundaryPLHomeomorph_apply] at h
   rw [← h, IsIso.hom_inv_id_apply]
+
+/-- The restriction of the identity of a cell to the boundary is the identity. -/
+@[simp]
+theorem boundaryPLHomeomorph_id :
+    boundaryPLHomeomorph (𝟙 X) = OrderedTriangulation.PLHomeomorph.refl X.boundaryTriangulation :=
+  OrderedTriangulation.PLHomeomorph.ext fun x => Subtype.ext <| by simp
+
+/-- The restriction of a composite of isomorphisms of cells to the boundaries is the composite
+of their restrictions. -/
+@[simp]
+theorem boundaryPLHomeomorph_comp {Z : PLCell.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    boundaryPLHomeomorph (f ≫ g) = (boundaryPLHomeomorph f).trans (boundaryPLHomeomorph g) :=
+  OrderedTriangulation.PLHomeomorph.ext fun x => Subtype.ext <| by simp
+
+/-- The restriction of the inverse of an isomorphism of cells to the boundaries is the inverse of
+its restriction. -/
+@[simp]
+theorem boundaryPLHomeomorph_inv (f : X ⟶ Y) :
+    boundaryPLHomeomorph (inv f) = (boundaryPLHomeomorph f).symm :=
+  OrderedTriangulation.PLHomeomorph.ext fun x => Subtype.ext <| by simp
 
 end Iso
 
