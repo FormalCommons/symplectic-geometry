@@ -162,11 +162,8 @@ theorem stalkFunctor_map_virtualOrientationSheafFootprintPullbackIso_hom_stalkPu
       (𝒜.chartOrientationSheaf k I).presheaf.germ
         ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj U) x
         (Opens.mem_map.2 hx) ((𝒜.virtualOrientationSheafπ k I).hom.app (op U) σ) := by
-  rw [Sheaf.germ_stalkPullbackIso_hom_apply, Presheaf.stalkFunctor_map_germ_apply,
-    virtualOrientationSheafFootprintPullbackIso_hom,
-    Sheaf.pullbackPushforwardUnit_app_comp_homEquiv_symm_app_apply]
-  -- `rfl`: the germ map of a sheaf is that of its underlying presheaf, `TopCat.Sheaf.presheaf`
-  rfl
+  rw [virtualOrientationSheafFootprintPullbackIso_hom,
+    Sheaf.germ_stalkPullbackIso_hom_stalkFunctor_map_homEquiv_symm_apply]
 
 /-- **The virtual orientation sheaf on a chart.** For a locally orientable atlas with boundary
 `𝒜`, the pullback of the virtual orientation sheaf `virtualOrientationSheaf 𝒜 k` along the map
