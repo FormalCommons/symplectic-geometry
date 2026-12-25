@@ -104,7 +104,7 @@ theorem TendstoLoopC1.tendsto_alongCurve_fst
         (hasDerivAt_prodMk_left p.1 p.2).differentiableAt.mdifferentiableAt)
     mdifferentiableAt_const (h.tendsto hX.continuous.continuousAt) ?_
   · simpa only [alongCurve_const_const] using hlim
-  have hd := h.tendsto_deriv_extChartAt_comp_slice_left (hU.mdifferentiable one_ne_zero) hX t₀
+  have hd := h.tendsto_deriv_extChartAt_comp_slice_left (hU.mdifferentiable one_ne_zero) t₀
   rwa [← deriv_const (0 : ℝ) (extChartAt I.tangent (X t₀) (X t₀))] at hd
 
 end SymplecticGeometry.Floer
