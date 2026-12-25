@@ -41,7 +41,8 @@ place of two and continuity in place of smoothness.
 ## Main results
 
 * `SymplecticGeometry.BoxChainData.IsSuccStep`: the hypotheses of the step through box `k + 1`
-  on the critical points `c (k + 1)`, `c (k + 2)` and on the charts of the boxes `k` and `k + 1`.
+  on the critical points `c (k + 1)`, `c (k + 2)` and on the charts of the boxes `k` and `k + 1`
+  on the closed balls of radii `ρ` and `ρ'`.
 * `SymplecticGeometry.BoxChainData.IsSuccChart`: the conclusion of the step through box `k + 1`,
   with named fields: the new parametrization with its exit graphs, the broken chain, the old
   chain that each new one continues, the transport of the exits onto the new discs, the bound of
@@ -628,7 +629,8 @@ by the cube `[0, a] ^ (k + 1) × S × closedBall 0 (r k)` (`BoxChainData.IsParam
 graphs `h` of box `k` along it for the member maps `m` and `μ`
 (`BoxChainData.HasChainExitGraphs`). Take the hypotheses of
 `BoxChainData.exists_continuousOn_mem_paramChains_succ` at the boxes `k` and `k + 1`, those on
-the boxes and the critical points as `BoxChainData.IsSuccStep`: in particular `c (k + 2)` is
+the critical points `c (k + 1)`, `c (k + 2)` and on the charts of boxes `k` and `k + 1` on the
+closed balls of radii `ρ` and `ρ'` as `BoxChainData.IsSuccStep`: in particular `c (k + 2)` is
 nondegenerate of Morse index neither `0` nor `finrank ℝ E`, and the orbit
 through the point `x` read from the exit vector `z` of box `k` tends to `c (k + 2)`.
 
