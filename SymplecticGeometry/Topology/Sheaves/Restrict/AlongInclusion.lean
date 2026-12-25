@@ -28,7 +28,8 @@ in two steps along `V' ≤ V ≤ U` with restricting at once.
 * `TopologicalSpace.Opens.sheafRestrictionCompositionIso_inv_app_hom_app`: the components of the
   inverse of `sheafRestrictionCompositionIso`, of which Tau Ceti states the forward direction.
 * `TopologicalSpace.Opens.restrictAlongInclusionCompIso`: for opens `V' ≤ V ≤ U`, restricting a
-  sheaf on `U` to `V` and then to `V'` is restricting it to `V'`, with its components.
+  sheaf on `U` to `V` and then to `V'` is restricting it to `V'`, with its components and its
+  naturality (`TopologicalSpace.Opens.restrictAlongInclusionCompIso_hom_naturality`).
 * `TopologicalSpace.Opens.restrictAlongInclusion_map_sheafRestrictionCompositionIso_hom_app`, with
   `TopologicalSpace.Opens.restrictAlongInclusionCompIso_inv_app_comp_restrictAlongInclusion_map` and
   `TopologicalSpace.Opens.sheafRestrictionCompositionIso_inv_app_comp_restrictAlongInclusion_map`:
@@ -194,6 +195,17 @@ lemma restrictAlongInclusionCompIso_inv_app_hom_app {V' : Opens X} (h₁ : V ≤
     (_ ≫= ((eqToHom_refl _ _ =≫ _).trans (Category.id_comp _))).trans <|
     (_ ≫= eqToHom_refl _ _).trans <| (Category.comp_id _).trans <|
     congrArg F.obj.map (Subsingleton.elim _ _)
+
+/-- The isomorphism `restrictAlongInclusionCompIso`, between restricting a sheaf on `U` to `V` and
+then to `V'` and restricting it to `V'` at once, is natural in the sheaf. -/
+@[reassoc]
+lemma restrictAlongInclusionCompIso_hom_naturality {V' : Opens X} (h₁ : V ≤ U) (h₂ : V' ≤ V)
+    {F G : (TopCat.of U).Sheaf A} (f : F ⟶ G) :
+    (restrictAlongInclusion h₂).map ((restrictAlongInclusion h₁).map f) ≫
+        (restrictAlongInclusionCompIso A h₁ h₂).hom.app G =
+      (restrictAlongInclusionCompIso A h₁ h₂).hom.app F ≫
+        (restrictAlongInclusion (h₂.trans h₁)).map f :=
+  (restrictAlongInclusionCompIso A h₁ h₂).hom.naturality f
 
 /-- **Restricting in two steps agrees with restricting at once.** Take opens `V' ≤ V ≤ U` of `X`
 and a sheaf `F` on `X`. Two maps go from `((F|_U)|_V)|_{V'}` to `F|_{V'}`. The first restricts the

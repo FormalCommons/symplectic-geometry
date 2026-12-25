@@ -34,10 +34,23 @@ set with `hs : IsOpen s`, with the inclusion written as `ContinuousMap.subtypeVa
   The unit is written the same way, as a restriction map of `F` followed by these two
   `eqToHom`s (`IsOpen.sheafRestrictPushforwardAdjunction_unit_app_hom_app`), as for opens.
 * `IsOpen.sheafRestrictPushforwardLift`, with
-  `IsOpen.restrictAlongInclusion_map_sheafRestrictPushforwardLift` and
-  `IsOpen.restrictAlongInclusion_map_sheafRestrictPushforwardLift_of_le`: the lift of
+  `IsOpen.restrictAlongInclusion_map_sheafRestrictPushforwardLift`,
+  `IsOpen.restrictAlongInclusion_map_sheafRestrictPushforwardLift_of_le`,
+  `IsOpen.comp_sheafRestrictPushforwardLift` and
+  `IsOpen.sheafRestrictPushforwardLift_restrictAlongInclusion_map`: the lift of
   `SymplecticGeometry.Topology.Sheaves.Restrict.Pushforward` of a morphism on `s ⊓ U`, for the
-  open `⟨s, hs⟩`, as its `_def` lemma says.
+  open `⟨s, hs⟩`, as its `_def` lemma says. It is unique by
+  `IsOpen.sheafRestrict_pushforward_hom_ext`, and its restrictions are read through
+  `IsOpen.restrictAlongInclusionSheafRestrictPushforwardIso`, the forms for `⟨s, hs⟩` of the
+  declarations of `Pushforward.lean`, stated for `ContinuousMap.subtypeVal s`.
+* `IsOpen.sheafRestrictPushforwardExtend`: for a sheaf `F` on `X`, a sheaf `G` on `s` and an open
+  `U` of `X`, the extension to `U` of a morphism between the restrictions to `s ⊓ U` of `F` and of
+  the pushforward `ι_* G`. Its restriction to every open `W ≤ U` inside `s` is the restriction of
+  the morphism (`IsOpen.restrictAlongInclusion_map_sheafRestrictPushforwardExtend`); it is natural
+  in `F` (`IsOpen.sheafRestrict_map_comp_sheafRestrictPushforwardExtend`), the extension of the
+  identity is the identity (`IsOpen.sheafRestrictPushforwardExtend_id`), and the extension of a
+  restriction to `s ⊓ U` is the restriction to `U`
+  (`IsOpen.sheafRestrictPushforwardExtend_sheafRestrict_map`).
 -/
 
 public section
@@ -207,6 +220,42 @@ section Lift
 
 variable {U : Opens X} {F : (TopCat.of U).Sheaf A} {G : (TopCat.of s).Sheaf A}
 
+/-- For an open subset `s` of `X`, an open `U` of `X`, an open `W' ≤ U` inside `s` and a sheaf `G`
+on `s`, the restriction to `W'` of the restriction to `U` of the pushforward of `G` along
+`ContinuousMap.subtypeVal s` is the restriction of `G` to `W'`:
+`TopologicalSpace.Opens.restrictAlongInclusionSheafRestrictPushforwardIso` for the open `⟨s, hs⟩`,
+as `IsOpen.restrictAlongInclusionSheafRestrictPushforwardIso_hom` says. -/
+noncomputable def restrictAlongInclusionSheafRestrictPushforwardIso {W' : Opens X} (h₁ : W' ≤ U)
+    (h₂ : W' ≤ ⟨s, hs⟩) (G : (TopCat.of s).Sheaf A) :
+    (Opens.restrictAlongInclusion h₁).obj (U.sheafRestrict.obj
+        ((TopCat.Sheaf.pushforward A (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj G)) ≅
+      (Opens.restrictAlongInclusion h₂).obj G :=
+  Opens.restrictAlongInclusionSheafRestrictPushforwardIso h₁ h₂ G
+
+/-- `IsOpen.restrictAlongInclusionSheafRestrictPushforwardIso` is the component of Tau Ceti's
+`sheafRestrictionCompositionIso` for `W' ≤ U`, followed by the inverse of that for `W' ≤ s` and by
+the restriction to `W'` of `IsOpen.sheafRestrictPushforwardIso`. -/
+lemma restrictAlongInclusionSheafRestrictPushforwardIso_hom {W' : Opens X} (h₁ : W' ≤ U)
+    (h₂ : W' ≤ ⟨s, hs⟩) (G : (TopCat.of s).Sheaf A) :
+    (hs.restrictAlongInclusionSheafRestrictPushforwardIso h₁ h₂ G).hom =
+      (Opens.sheafRestrictionCompositionIso h₁).hom.app
+          ((TopCat.Sheaf.pushforward A (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj G) ≫
+        (Opens.sheafRestrictionCompositionIso h₂).inv.app
+          ((TopCat.Sheaf.pushforward A (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj G) ≫
+        (Opens.restrictAlongInclusion h₂).map (hs.sheafRestrictPushforwardIso G).hom :=
+  Opens.restrictAlongInclusionSheafRestrictPushforwardIso_hom h₁ h₂ G
+
+/-- For an open subset `s` of `X` and an open `U` of `X`, two morphisms from a sheaf on `U` to the
+restriction to `U` of the pushforward of a sheaf `G` on `s` along `ContinuousMap.subtypeVal s` are
+equal when their restrictions to `s ⊓ U` are. -/
+theorem sheafRestrict_pushforward_hom_ext
+    {a a' : F ⟶ U.sheafRestrict.obj
+      ((TopCat.Sheaf.pushforward A (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj G)}
+    (h : (Opens.restrictAlongInclusion (inf_le_right : (⟨s, hs⟩ : Opens X) ⊓ U ≤ U)).map a =
+      (Opens.restrictAlongInclusion inf_le_right).map a') :
+    a = a' :=
+  Opens.sheafRestrict_pushforward_hom_ext (W := ⟨s, hs⟩) h
+
 /-- For an open subset `s` of `X`, an open `U` of `X`, a sheaf `F` on `U` and a sheaf `G` on `s`,
 the morphism from `F` to the restriction to `U` of the pushforward of `G` along
 `ContinuousMap.subtypeVal s` attached to a morphism `y` from the restriction of `F` to `s ⊓ U` to
@@ -229,15 +278,14 @@ lemma sheafRestrictPushforwardLift_def
 
 /-- The restriction to `s ⊓ U` of `IsOpen.sheafRestrictPushforwardLift y`, read as a morphism to
 the restriction of `G` to `s ⊓ U` through
-`TopologicalSpace.Opens.restrictAlongInclusionSheafRestrictPushforwardIso`, is `y`. -/
+`IsOpen.restrictAlongInclusionSheafRestrictPushforwardIso`, is `y`. -/
 @[reassoc]
 theorem restrictAlongInclusion_map_sheafRestrictPushforwardLift
     (y : (Opens.restrictAlongInclusion (inf_le_right : (⟨s, hs⟩ : Opens X) ⊓ U ≤ U)).obj F ⟶
       (Opens.restrictAlongInclusion (inf_le_left : (⟨s, hs⟩ : Opens X) ⊓ U ≤ ⟨s, hs⟩)).obj G) :
     (Opens.restrictAlongInclusion (inf_le_right : (⟨s, hs⟩ : Opens X) ⊓ U ≤ U)).map
         (hs.sheafRestrictPushforwardLift y) ≫
-        (Opens.restrictAlongInclusionSheafRestrictPushforwardIso (W := ⟨s, hs⟩) inf_le_right
-          inf_le_left G).hom =
+        (hs.restrictAlongInclusionSheafRestrictPushforwardIso inf_le_right inf_le_left G).hom =
       y :=
   Opens.restrictAlongInclusion_map_sheafRestrictPushforwardLift y
 
@@ -251,14 +299,148 @@ theorem restrictAlongInclusion_map_sheafRestrictPushforwardLift_of_le {W' : Open
       (Opens.restrictAlongInclusion (inf_le_left : (⟨s, hs⟩ : Opens X) ⊓ U ≤ ⟨s, hs⟩)).obj G) :
     (Opens.restrictAlongInclusion (h.trans inf_le_right)).map
         (hs.sheafRestrictPushforwardLift y) ≫
-        (Opens.restrictAlongInclusionSheafRestrictPushforwardIso (W := ⟨s, hs⟩)
-          (h.trans inf_le_right) (h.trans inf_le_left) G).hom =
+        (hs.restrictAlongInclusionSheafRestrictPushforwardIso (h.trans inf_le_right)
+          (h.trans inf_le_left) G).hom =
       (Opens.restrictAlongInclusionCompIso A inf_le_right h).inv.app F ≫
         (Opens.restrictAlongInclusion h).map y ≫
         (Opens.restrictAlongInclusionCompIso A inf_le_left h).hom.app G :=
   Opens.restrictAlongInclusion_map_sheafRestrictPushforwardLift_of_le h y
 
+/-- `IsOpen.sheafRestrictPushforwardLift` is natural in the sheaf on `U`: precomposing the lift of
+`y` with `φ : F' ⟶ F` lifts the restriction of `φ` to `s ⊓ U` followed by `y`. -/
+lemma comp_sheafRestrictPushforwardLift {F' : (TopCat.of U).Sheaf A} (φ : F' ⟶ F)
+    (y : (Opens.restrictAlongInclusion (inf_le_right : (⟨s, hs⟩ : Opens X) ⊓ U ≤ U)).obj F ⟶
+      (Opens.restrictAlongInclusion (inf_le_left : (⟨s, hs⟩ : Opens X) ⊓ U ≤ ⟨s, hs⟩)).obj G) :
+    φ ≫ hs.sheafRestrictPushforwardLift y =
+      hs.sheafRestrictPushforwardLift ((Opens.restrictAlongInclusion inf_le_right).map φ ≫ y) :=
+  Opens.comp_sheafRestrictPushforwardLift (W := ⟨s, hs⟩) φ y
+
+/-- Every morphism `a` from a sheaf on `U` to the restriction to `U` of the pushforward of `G` along
+`ContinuousMap.subtypeVal s` is the lift of its restriction to `s ⊓ U`, read through
+`IsOpen.restrictAlongInclusionSheafRestrictPushforwardIso`. -/
+@[simp]
+lemma sheafRestrictPushforwardLift_restrictAlongInclusion_map
+    (a : F ⟶ U.sheafRestrict.obj
+      ((TopCat.Sheaf.pushforward A (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj G)) :
+    hs.sheafRestrictPushforwardLift
+        ((Opens.restrictAlongInclusion (inf_le_right : (⟨s, hs⟩ : Opens X) ⊓ U ≤ U)).map a ≫
+          (hs.restrictAlongInclusionSheafRestrictPushforwardIso inf_le_right inf_le_left G).hom) =
+      a :=
+  Opens.sheafRestrictPushforwardLift_restrictAlongInclusion_map (W := ⟨s, hs⟩) a
+
 end Lift
+
+/-! ### Extending a morphism from `s ⊓ U` to `U`
+
+A morphism between the restrictions to `s ⊓ U` of a sheaf `F` on `X` and of the pushforward `ι_* G`
+of a sheaf `G` on `s` extends uniquely to a morphism between their restrictions to `U`, since
+`ι_* G` is a pushforward from `s`. -/
+
+section Extend
+
+variable {U : Opens X} {F F' : X.Sheaf A} {G : (TopCat.of s).Sheaf A}
+
+/-- **Extending a morphism from `s ⊓ U` to `U`.** For an open subset `s` of `X`, an open `U` of `X`,
+a sheaf `F` on `X` and a sheaf `G` on `s`, the morphism from the restriction of `F` to `U` to that
+of the pushforward `ι_* G` of `G` along `ContinuousMap.subtypeVal s`, attached to a morphism `φ`
+between their restrictions to `s ⊓ U`. Its restriction to every open `W ≤ U` inside `s` is the
+restriction of `φ` (`IsOpen.restrictAlongInclusion_map_sheafRestrictPushforwardExtend`), and it
+is `IsOpen.sheafRestrictPushforwardLift` of `φ`, read through Tau Ceti's
+`sheafRestrictionCompositionIso` and `IsOpen.sheafRestrictPushforwardIso`
+(`IsOpen.sheafRestrictPushforwardExtend_def`). -/
+noncomputable def sheafRestrictPushforwardExtend
+    (φ : ((⟨s, hs⟩ : Opens X) ⊓ U).sheafRestrict.obj F ⟶ ((⟨s, hs⟩ : Opens X) ⊓ U).sheafRestrict.obj
+      ((TopCat.Sheaf.pushforward A (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj G)) :
+    U.sheafRestrict.obj F ⟶ U.sheafRestrict.obj
+      ((TopCat.Sheaf.pushforward A (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj G) :=
+  hs.sheafRestrictPushforwardLift ((Opens.sheafRestrictionCompositionIso inf_le_right).hom.app F ≫
+    φ ≫ (Opens.sheafRestrictionCompositionIso inf_le_left).inv.app _ ≫
+    (Opens.restrictAlongInclusion inf_le_left).map (hs.sheafRestrictPushforwardIso G).hom)
+
+/-- `IsOpen.sheafRestrictPushforwardExtend φ` is the lift of `φ`, read as a morphism from the
+restriction to `s ⊓ U` of `F|_U` to that of `G` through Tau Ceti's `sheafRestrictionCompositionIso`
+and `IsOpen.sheafRestrictPushforwardIso`. -/
+lemma sheafRestrictPushforwardExtend_def
+    (φ : ((⟨s, hs⟩ : Opens X) ⊓ U).sheafRestrict.obj F ⟶ ((⟨s, hs⟩ : Opens X) ⊓ U).sheafRestrict.obj
+      ((TopCat.Sheaf.pushforward A (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj G)) :
+    hs.sheafRestrictPushforwardExtend φ =
+      hs.sheafRestrictPushforwardLift
+        ((Opens.sheafRestrictionCompositionIso inf_le_right).hom.app F ≫ φ ≫
+          (Opens.sheafRestrictionCompositionIso inf_le_left).inv.app _ ≫
+          (Opens.restrictAlongInclusion inf_le_left).map (hs.sheafRestrictPushforwardIso G).hom) :=
+  (rfl)
+
+/-- **The extension restricts to the morphism.** For an open `W ≤ U` inside `s`, the restriction to
+`W` of `IsOpen.sheafRestrictPushforwardExtend φ` is the restriction of `φ` from `s ⊓ U` to `W`, the
+restrictions in two steps being identified with those at once by Tau Ceti's
+`sheafRestrictionCompositionIso`. -/
+theorem restrictAlongInclusion_map_sheafRestrictPushforwardExtend {W : Opens X} (hWU : W ≤ U)
+    (hWs : W ≤ ⟨s, hs⟩)
+    (φ : ((⟨s, hs⟩ : Opens X) ⊓ U).sheafRestrict.obj F ⟶ ((⟨s, hs⟩ : Opens X) ⊓ U).sheafRestrict.obj
+      ((TopCat.Sheaf.pushforward A (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj G)) :
+    (Opens.restrictAlongInclusion hWU).map (hs.sheafRestrictPushforwardExtend φ) ≫
+        (Opens.sheafRestrictionCompositionIso hWU).hom.app _ =
+      (Opens.sheafRestrictionCompositionIso hWU).hom.app F ≫
+        (Opens.sheafRestrictionCompositionIso (le_inf hWs hWU)).inv.app F ≫
+        (Opens.restrictAlongInclusion (le_inf hWs hWU)).map φ ≫
+        (Opens.sheafRestrictionCompositionIso (le_inf hWs hWU)).hom.app _ := by
+  have h : W ≤ (⟨s, hs⟩ : Opens X) ⊓ U := le_inf hWs hWU
+  have key := hs.restrictAlongInclusion_map_sheafRestrictPushforwardLift_of_le h
+    ((Opens.sheafRestrictionCompositionIso inf_le_right).hom.app F ≫ φ ≫
+      (Opens.sheafRestrictionCompositionIso inf_le_left).inv.app _ ≫
+      (Opens.restrictAlongInclusion inf_le_left).map (hs.sheafRestrictPushforwardIso G).hom)
+  rw [restrictAlongInclusionSheafRestrictPushforwardIso_hom, ← sheafRestrictPushforwardExtend_def,
+    Functor.map_comp, Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc,
+    Category.assoc, Opens.restrictAlongInclusionCompIso_hom_naturality,
+    Opens.restrictAlongInclusionCompIso_inv_app_comp_restrictAlongInclusion_map_assoc] at key
+  refine (cancel_mono ((Opens.sheafRestrictionCompositionIso hWs).inv.app _ ≫
+    (Opens.restrictAlongInclusion hWs).map (hs.sheafRestrictPushforwardIso G).hom)).1 ?_
+  refine (Category.assoc _ _ _).trans (key.trans ?_)
+  have e : (Opens.restrictAlongInclusion h).map
+        ((Opens.sheafRestrictionCompositionIso inf_le_left).inv.app
+          ((TopCat.Sheaf.pushforward A (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj G)) ≫
+        (Opens.restrictAlongInclusionCompIso A inf_le_left h).hom.app _ =
+      (Opens.sheafRestrictionCompositionIso h).hom.app _ ≫
+        (Opens.sheafRestrictionCompositionIso hWs).inv.app _ := by
+    rw [← cancel_epi ((Opens.sheafRestrictionCompositionIso h).inv.app _),
+      Opens.sheafRestrictionCompositionIso_inv_app_comp_restrictAlongInclusion_map_assoc,
+      Iso.inv_hom_id_app_assoc]
+    simp
+  simp only [reassoc_of% e, Category.assoc]
+
+/-- `IsOpen.sheafRestrictPushforwardExtend` is natural in the sheaf on `X`: the restriction to `U`
+of `f : F' ⟶ F` followed by the extension of `φ` is the extension of the restriction of `f` to
+`s ⊓ U` followed by `φ`. -/
+lemma sheafRestrict_map_comp_sheafRestrictPushforwardExtend (f : F' ⟶ F)
+    (φ : ((⟨s, hs⟩ : Opens X) ⊓ U).sheafRestrict.obj F ⟶ ((⟨s, hs⟩ : Opens X) ⊓ U).sheafRestrict.obj
+      ((TopCat.Sheaf.pushforward A (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj G)) :
+    U.sheafRestrict.map f ≫ hs.sheafRestrictPushforwardExtend φ =
+      hs.sheafRestrictPushforwardExtend (((⟨s, hs⟩ : Opens X) ⊓ U).sheafRestrict.map f ≫ φ) := by
+  rw [sheafRestrictPushforwardExtend_def, sheafRestrictPushforwardExtend_def,
+    comp_sheafRestrictPushforwardLift, Opens.sheafRestrictionCompositionIso_hom_naturality_assoc,
+    Category.assoc]
+
+/-- The extension of the identity of the restriction to `s ⊓ U` of the pushforward of `G` is the
+identity of its restriction to `U`. -/
+@[simp]
+lemma sheafRestrictPushforwardExtend_id :
+    hs.sheafRestrictPushforwardExtend (𝟙 (((⟨s, hs⟩ : Opens X) ⊓ U).sheafRestrict.obj
+      ((TopCat.Sheaf.pushforward A (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj G))) =
+      𝟙 _ := by
+  conv_rhs => rw [← hs.sheafRestrictPushforwardLift_restrictAlongInclusion_map (𝟙 _)]
+  rw [sheafRestrictPushforwardExtend_def, CategoryTheory.Functor.map_id, Category.id_comp,
+    Category.id_comp, restrictAlongInclusionSheafRestrictPushforwardIso_hom]
+
+/-- The extension of the restriction to `s ⊓ U` of a morphism `g : F ⟶ ι_* G` is the restriction of
+`g` to `U`. -/
+@[simp]
+lemma sheafRestrictPushforwardExtend_sheafRestrict_map
+    (g : F ⟶ (TopCat.Sheaf.pushforward A (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj G) :
+    hs.sheafRestrictPushforwardExtend (((⟨s, hs⟩ : Opens X) ⊓ U).sheafRestrict.map g) =
+      U.sheafRestrict.map g := by
+  simpa using (hs.sheafRestrict_map_comp_sheafRestrictPushforwardExtend g (𝟙 _)).symm
+
+end Extend
 
 section Stalks
 
