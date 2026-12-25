@@ -73,6 +73,16 @@ which follows the steps of the proof of Tau Ceti's
 `Geometry.SimplicialComplex.IsSubdivision.existsUnique_isSubdivision_map_eq`, gives the pullback;
 `Geometry.SimplicialComplex.map_map_of_leftInvOn` shows that `F` carries it back onto `N`.
 
+Read through the coordinates of the boundary, the pullback becomes a subdivision `L₁` of the
+coordinate complex of `T.triangulation`
+(`SymplecticGeometry.PLCell.BoundaryCollar.exists_isSubdivision_coordComplex_map_eq`). The first
+marginal sends the coordinate vector of `(x, single 1)` to that of `x`, so it is injective on
+level `1`, and it carries a subdivision of the subcomplex of `P` on level `1` to a subdivision of
+that coordinate complex
+(`OrderedTriangulation.isSubdivision_map_continuousLinearMap_ofLex_fst`). The inverse of the
+composite map from `N` to `L₁` sends the coordinate vector of `x` to that of `c (x, single 1)`,
+and carries `L₁` back onto `N`.
+
 ## Main results
 
 * `SymplecticGeometry.PLCell.BoundaryCollar.isPLMap_prod_stdSimplex`: a collar is piecewise linear
@@ -96,6 +106,10 @@ which follows the steps of the proof of Tau Ceti's
 * `SymplecticGeometry.PLCell.BoundaryCollar.isSubdivision_map_invFunOn`: a subdivision of the
   subcomplex of `c(P)` on level `1` pulls back along the collar to a subdivision of the
   subcomplex of `P` on level `1`, which the collar carries back onto it.
+* `SymplecticGeometry.PLCell.BoundaryCollar.exists_isSubdivision_coordComplex_map_eq`: that
+  pullback, read through the coordinates of the boundary, is a subdivision `L₁` of the
+  coordinate complex of `T.triangulation`, and a map that sends the coordinate vector of `x` to
+  that of `c (x, single 1)` carries `L₁` onto `N`.
 
 ## References
 
@@ -434,6 +448,95 @@ theorem isSubdivision_map_invFunOn (c : X.BoundaryCollar)
   rw [c.coord_image_range_apply_single_one T hFc] at hN
   exact hN.isSubdivision_map_invFunOn_restrictConvexHull
     (hA ▸ space_restrictConvexHull_subset.trans inter_subset_left)
+
+open Geometry.SimplicialComplex in
+/-- **The pullback of a subdivision of level `1`, read in the boundary.** Let `P` and `F` be as
+in `exists_isSubdivision_map_space_eq`, and let `N` subdivide the subcomplex of `c(P) = P.map F`
+made of the simplices lying in the set of coordinate vectors of the points of `c(∂X × {1})`.
+There are a complex `L₁` in the coordinate space of `T.triangulation` and a map `G` from that
+space to the coordinate space of `X.triangulation`, injective on the polyhedron of `L₁` and
+affine on each of its closed simplices, such that
+
+* `L₁` has finitely many faces exactly when `N` has;
+* `L₁` subdivides the coordinate complex of `T.triangulation`;
+* `G` sends the coordinate vector of each point `x` of the boundary to that of
+  `c (x, single 1)`;
+* `G` carries `L₁` onto `N`.
+
+Here `L₁` is the image, under the first marginal, of the pullback `M` of `N` along `F`
+(`isSubdivision_map_invFunOn`), and `G` is the inverse, on the polyhedron of `N`, of the map that
+carries `N` onto `L₁`. When the boundary is empty, `N` and `L₁` are empty. -/
+theorem exists_isSubdivision_coordComplex_map_eq (c : X.BoundaryCollar)
+    (T : X.BoundaryPLTriangulation)
+    {P : Geometry.SimplicialComplex ℝ
+      ((T.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).ι → ℝ)}
+    {F : ((T.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).ι → ℝ) →
+      (X.triangulation.ι → ℝ)}
+    (hF : InjOn F P.space)
+    (haff : ∀ σ ∈ P.faces, ∃ g : ((T.triangulation.prod
+        (OrderedTriangulation.stdSimplex (Fin 2))).ι → ℝ) →ᵃ[ℝ] (X.triangulation.ι → ℝ),
+      EqOn F g (convexHull ℝ (σ : Set _)))
+    (hP : P.IsSubdivision
+      (T.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).K.coordComplex)
+    (hFc : ∀ p, F ((T.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).coord p) =
+      X.triangulation.coord (c p))
+    {N : Geometry.SimplicialComplex ℝ (X.triangulation.ι → ℝ)}
+    (hN : N.IsSubdivision ((P.map F hF haff).restrictConvexHull
+      (X.triangulation.coord '' range fun x => c (x, Convexity.StdSimplex.single 1)))) :
+    ∃ (L₁ : Geometry.SimplicialComplex ℝ (T.triangulation.ι → ℝ))
+      (G : (T.triangulation.ι → ℝ) → (X.triangulation.ι → ℝ)) (hG : InjOn G L₁.space)
+      (haffG : ∀ σ ∈ L₁.faces, ∃ g : (T.triangulation.ι → ℝ) →ᵃ[ℝ] (X.triangulation.ι → ℝ),
+        EqOn G g (convexHull ℝ (σ : Set _))),
+      (L₁.faces.Finite ↔ N.faces.Finite) ∧ L₁.IsSubdivision T.triangulation.K.coordComplex ∧
+      (∀ x, G (T.triangulation.coord x) =
+        X.triangulation.coord (c (x, Convexity.StdSimplex.single 1))) ∧
+      L₁.map G hG haffG = N := by
+  set π := FunOnFinite.continuousLinearMap ℝ ℝ
+    fun q : (T.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).ι => (ofLex q).1
+  -- The pullback `M` of `N` along the inverse of `F` on `|P|` subdivides level `1` of `P`.
+  have hNP : N.space ⊆ F '' P.space :=
+    hN.space_eq.trans_subset ((space_mono restrictConvexHull_le).trans (space_map ..).subset)
+  have hHinj : InjOn (Function.invFunOn F P.space) N.space :=
+    (Function.invFunOn_injOn_image F P.space).mono hNP
+  have hHaff := hN.simplexwise_affine_invFunOn_of_le_map restrictConvexHull_le
+  have hM := (c.isSubdivision_map_invFunOn T hF haff hP hFc hN).2.1
+  -- Level `1` of the product lies in the polyhedron of `P`, and is that of `M`.
+  have hA := T.triangulation.space_restrictConvexHull_range_prod_stdSimplex_coord_single_one
+    hP.space_eq
+  have hMA := hM.space_eq.trans hA
+  -- The first marginal is injective there, so its composite with the inverse of `F` is
+  -- injective on the polyhedron of `N`.
+  have hπ : InjOn π (Function.invFunOn F P.space '' N.space) := by
+    rw [← space_map (K := N) (hf := hHinj) (haff := hHaff), hMA]
+    exact T.triangulation.injOn_continuousLinearMap_ofLex_fst_range_coord_prod _ _
+  have hinj : InjOn (π ∘ Function.invFunOn F P.space) N.space :=
+    hπ.comp hHinj (mapsTo_image _ _)
+  have hπaff : ∀ σ ∈ N.faces, ∃ g : (X.triangulation.ι → ℝ) →ᵃ[ℝ] (T.triangulation.ι → ℝ),
+      EqOn (π ∘ Function.invFunOn F P.space) g (convexHull ℝ (σ : Set _)) := fun σ hσ => by
+    obtain ⟨g, hg⟩ := hHaff σ hσ
+    exact ⟨π.toLinearMap.toAffineMap.comp g, fun x hx => congrArg π (hg hx)⟩
+  refine ⟨N.map (π ∘ Function.invFunOn F P.space) hinj hπaff,
+    Function.invFunOn (π ∘ Function.invFunOn F P.space) N.space, _, _, finite_faces_map_iff, ?_,
+    fun x => ?_, map_map_of_leftInvOn hinj.leftInvOn_invFunOn⟩
+  · -- The complex is the image of `M` under the first marginal.
+    rw [← map_map (K := N) (hf := hHinj) (haff := hHaff)
+      (hf₂ := (T.triangulation.injOn_continuousLinearMap_ofLex_fst_range_coord_prod _ _).mono
+        hMA.le)
+      (haff₂ := fun _ _ => ⟨π.toLinearMap.toAffineMap, fun _ _ => rfl⟩)]
+    exact T.triangulation.isSubdivision_map_continuousLinearMap_ofLex_fst hP hM
+  · -- The composite sends the coordinate vector of `c (x, single 1)` to that of `x`.
+    have hp : (T.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).coord
+        (x, Convexity.StdSimplex.single 1) ∈ P.space :=
+      (hA ▸ space_restrictConvexHull_subset.trans inter_subset_left) ⟨x, rfl⟩
+    have hy : X.triangulation.coord (c (x, Convexity.StdSimplex.single 1)) ∈ N.space := by
+      rw [hN.space_eq, c.space_restrictConvexHull_map_range_apply_single_one T hF haff hP hFc]
+      exact ⟨_, ⟨x, rfl⟩, rfl⟩
+    have hx : (π ∘ Function.invFunOn F P.space)
+        (X.triangulation.coord (c (x, Convexity.StdSimplex.single 1))) =
+          T.triangulation.coord x := by
+      rw [Function.comp_apply, ← hFc, hF.leftInvOn_invFunOn hp,
+        T.triangulation.continuousLinearMap_ofLex_fst_coord_prod]
+    rw [← hx, hinj.leftInvOn_invFunOn hy]
 
 end BoundaryCollar
 
