@@ -15,7 +15,8 @@ public import TauCeti.Algebra.Category.ModuleCat.ChangeOfRings
 
 For an `A`-algebra `B`, `ModuleCat.baseChange A B` is the functor from `A`-modules to `B`-modules
 that sends `M` to `B ⊗[A] M`, with the `B`-module structure that the algebra structure gives, and
-a linear map `f` to its base change `f.baseChange B`. It is additive.
+a linear map `f` to its base change `f.baseChange B`, which sends `b ⊗ m` to `b ⊗ f m`
+(`ModuleCat.baseChange_map_tmul`). It is additive.
 
 Mathlib's `ModuleCat.extendScalars` along `algebraMap A B` gives the same modules up to Tau Ceti's
 isomorphism `ModuleCat.extendScalarsAlgebraMapIso`, but its tensor product is taken over the
@@ -74,7 +75,7 @@ theorem baseChange_map_ofHom {M N : Type v} [AddCommGroup M] [Module A M] [AddCo
 The left-hand side is the form that `simp` gives `(baseChange A B).map f (b ⊗ₜ m)` after
 `ModuleCat.hom_baseChange_map`: the base change of `f.hom`, typed as a map between the objects
 `(baseChange A B).obj M` and `(baseChange A B).obj N`, on which `LinearMap.baseChange_tmul` does not
-fire. Its source and target are given explicitly so that the lemma applies there. -/
+fire. Its source, target and element type are given explicitly so that the lemma applies there. -/
 @[simp]
 theorem baseChange_map_tmul {M N : ModuleCat.{v} A} (f : M ⟶ N) (b : B) (m : M) :
     DFunLike.coe (F := (baseChange A B).obj M →ₗ[B] (baseChange A B).obj N)
