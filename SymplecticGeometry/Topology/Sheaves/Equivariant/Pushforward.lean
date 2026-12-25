@@ -319,18 +319,10 @@ theorem pushforward_map_invariantPushforwardMap_comp_invariantPushforwardPushfor
   obtain ⟨t, rfl⟩ :=
     (ConcreteCategory.bijective_of_isIso
       (Sheaf.pushforwardObjObjIso i (e₁.invariantPushforward p₁ hp₁) U).inv).2 s
-  have hL : ((Sheaf.pushforward _ i).map (invariantPushforwardMap p₁ hp₁ φ hφ)).hom.app (op U)
-      ((Sheaf.pushforwardObjObjIso i (e₁.invariantPushforward p₁ hp₁) U).inv t) =
-      (Sheaf.pushforwardObjObjIso i (e₂.invariantPushforward p₁ hp₁) U).inv
-        ((invariantPushforwardMap p₁ hp₁ φ hφ).hom.app _ t) := by
-    apply (ConcreteCategory.bijective_of_isIso
-      (Sheaf.pushforwardObjObjIso i (e₂.invariantPushforward p₁ hp₁) U).hom).1
-    rw [Iso.inv_hom_id_apply, ← ConcreteCategory.comp_apply,
-      Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom, ConcreteCategory.comp_apply,
-      Iso.inv_hom_id_apply]
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
     ConcreteCategory.comp_apply]
-  rw [hL]
+  rw [← ConcreteCategory.comp_apply (Sheaf.pushforwardObjObjIso i _ U).inv,
+    Sheaf.pushforwardObjObjIso_inv_comp_pushforward_map_hom_app, ConcreteCategory.comp_apply]
   refine ((e₂.pushforward j hj).invariantPushforwardObjEquiv p hp U).injective
     (Subtype.val_injective ((ConcreteCategory.bijective_of_isIso
       (Sheaf.pushforwardObjObjIso j F₂ ((Opens.map p).obj U)).hom).1 ?_))
