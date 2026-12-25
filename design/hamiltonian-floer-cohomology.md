@@ -714,11 +714,12 @@ trajectory to a point whose depth is its number of breaks.
   The reading is then a homeomorphism onto a neighbourhood in the corner
   model, by `TauCeti.exists_homeomorph_cornerBall_of_injOn` (*The corner
   coordinates*, point 3, below). Injectivity off
-  the stratum comes from `CornerModel/`: the chains of
-  `BoxChainData.exists_homeomorph_brokenEndChains` read on the
-  level $b_s$ form Lipschitz graphs over the stratum with constants tending
-  to zero, and $\varphi_s$ is injective on them by the condition on its
-  derivative. Main statements:
+  the stratum comes from the joint graph (a) and the injectivity (b) of
+  that point, in `ParamChainNear/LevelGraph.lean`: the records of the
+  chains on all the levels together form a graph of small slope over the
+  product of the strata, and the maps $\varphi_s$ are injective on it by
+  the condition on their derivatives. The map `Λ` comes from (c) of that
+  point, in `ParamChainNear/LevelInverse.lean`. Main statements:
   `SymplecticGeometry.IsMorseSmaleGradient.exists_levelChart` (the level
   charts above, for every choice of the levels and of the maps
   $\varphi_s$),
