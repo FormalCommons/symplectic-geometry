@@ -33,6 +33,8 @@ each simplex `f` agrees with an affine map (`AbstractSimplicialComplex.apply_lin
 * `Geometry.SimplicialComplex.Vertex`: the vertices of `L`, as a type of their own.
 * `Geometry.SimplicialComplex.Vertex.equivVertices`: its identification with the subtype
   `L.vertices`.
+* `Geometry.SimplicialComplex.Vertex.equivOfEq`: the identification of the vertex types of equal
+  complexes.
 * `Geometry.SimplicialComplex.Vertex.vertexScheme`: the vertex scheme of `L`, relabelled onto
   `Vertex L`.
 * `Geometry.SimplicialComplex.Vertex.realizationHomeomorph`: the homeomorphism between its
@@ -118,6 +120,29 @@ theorem equivVertices_toEmbedding_trans_subtype :
 instance [Finite L.vertices] : Finite (Vertex L) :=
   (equivVertices L).finite_iff.2 ‹_›
 
+variable {L} in
+/-- Equal complexes have the same vertices: the bijection `Vertex L ≃ Vertex L'` along an equality
+`L = L'`, which keeps the point of each vertex. -/
+def equivOfEq {L' : SimplicialComplex 𝕜 E} (h : L = L') : Vertex L ≃ Vertex L' where
+  toFun v := ⟨v.val, h ▸ v.property⟩
+  invFun v := ⟨v.val, h ▸ v.property⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+@[simp]
+theorem equivOfEq_apply_val {L' : SimplicialComplex 𝕜 E} (h : L = L') (v : Vertex L) :
+    (equivOfEq h v).val = v.val :=
+  (rfl)
+
+@[simp]
+theorem equivOfEq_symm {L' : SimplicialComplex 𝕜 E} (h : L = L') :
+    (equivOfEq h).symm = equivOfEq h.symm :=
+  (rfl)
+
+@[simp]
+theorem equivOfEq_rfl : equivOfEq (rfl : L = L) = Equiv.refl (Vertex L) :=
+  (rfl)
+
 /-- The vertex scheme of `L` on `Vertex L`: Tau Ceti's `Geometry.SimplicialComplex.vertexScheme`,
 on the subtype `L.vertices`, relabelled along `equivVertices`. Its faces are the finite sets of
 vertices that span a simplex of `L` (`Geometry.SimplicialComplex.Vertex.mem_vertexScheme_iff`). -/
@@ -152,6 +177,15 @@ theorem mem_vertexScheme_iff {σ : Finset (Vertex L)} :
     AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex,
     SimplicialComplex.mem_vertexScheme_iff, Finset.map_map,
     equivVertices_toEmbedding_trans_subtype]
+
+variable {L} in
+/-- The relabelling `equivOfEq h` along an equality `L = L'` carries the vertex scheme of `L` onto
+that of `L'`. -/
+theorem map_equivOfEq {L' : SimplicialComplex 𝕜 E} [DecidableEq (Vertex L')] (h : L = L') :
+    (vertexScheme L).toPreAbstractSimplicialComplex.map (equivOfEq h).toEmbedding =
+      (vertexScheme L').toPreAbstractSimplicialComplex := by
+  subst h
+  rw [equivOfEq_rfl, Equiv.coe_toEmbedding, Equiv.coe_refl, PreAbstractSimplicialComplex.map_id]
 
 variable {L} in
 /-- Every simplex of `L` is the set of points of a finite set of vertices of `L`. -/
