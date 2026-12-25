@@ -176,6 +176,60 @@ theorem eventually_cylinderStructureL_eq_zero_atBot
     σ.eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atBot (x.flowLine i)] with s hJ hX t
   exact x.cylinderStructureL_eq_zero w (hJ _) (hX _ _)
 
+/-- **The motion of the structure and the Hamiltonian has period one in `t`**: so do the map of
+the cylinder, its velocity in `t`, the Hamiltonian of the flow line and its derivative in the
+starting point (`JHSimplex.flowHamiltonianVectorFieldDeriv_add_one`), and the regular terms of
+`x`, while the structure of the flow line depends only on `s`. -/
+@[simp]
+theorem cylinderStructureL_add_one (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
+    (i : Fin (x.domain.length + 1)) (s t : ℝ) :
+    x.cylinderStructureL w i (s, t + 1) = x.cylinderStructureL w i (s, t) := by
+  have hu : Function.Periodic (fun t ↦ x.u (x.domain.cylinderPoint i (s, t))) 1 :=
+    fun t ↦ congrArg x.u (x.domain.cylinderPoint_add_one i s t)
+  have hV : @Eq E (curveVelocity I (fun t ↦ x.u (x.domain.cylinderPoint i (s, t))) (t + 1))
+      (curveVelocity I (fun t ↦ x.u (x.domain.cylinderPoint i (s, t))) t) :=
+    hu.curveVelocity_add
+  -- The values lie in the tangent spaces at `x.u` of the points `(s, t + 1)` and `(s, t)`, which
+  -- are `E` only by definition; rewriting along the equality of these points makes the kernel
+  -- compare the two tangent spaces by unfolding the points. So the formula is written as a
+  -- function `F` of the point of `M` and of vectors of `E`, and the arguments are compared.
+  let T : ℝ → M → E := fun t' y ↦
+    (∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z ↦
+      α.val.2.chart.pullback (α.val.2.perturbation (x.e α)).val (x.φ α) (fun _ ↦ y) z) i (s, t'))
+      (0, 1)
+  have hS (t' : ℝ) : @Eq E
+      ((∑ α, x.regCylinderTerm w α (x.e α) x.u (x.domain.simplexCoord x.flowLine) i (s, t'))
+        (0, 1)) (T t' (x.u (x.domain.cylinderPoint i (s, t')))) := by
+    simp only [T, regCylinderTerm_self, ThickeningDatum.cylinderPerturbation_def]
+    -- The sums are taken in the tangent space and in `E`, which agree by definition.
+    rfl
+  have hT (y : M) : T (t + 1) y = T t y := by
+    simp only [T, TrajectoryDomain.segmentCylinderTerm_add_one]
+    -- The sums are taken in the tangent space and in `E`, which agree by definition.
+    rfl
+  refine ContinuousLinearMap.ext fun ċ ↦ ?_
+  let F : ℝ → M → E → E → E := fun t' y V S ↦
+    HSub.hSub (α := E) (β := E)
+      (σ.flowStructureDeriv s y (x.flowLine i 0) ċ
+        (HSub.hSub (α := E) (β := E) V
+          (ω.hamiltonianVectorField (σ.flowLineHamiltonian (x.flowLine i) (s, t')) y) + S))
+      ((σ.J ((x.flowLine i).curve s)).toEndomorphism y
+        (σ.flowHamiltonianVectorFieldDeriv s t' y (x.flowLine i 0) ċ))
+  have key (t' : ℝ) : x.cylinderStructureL w i (s, t') ċ =
+      F t' (x.u (x.domain.cylinderPoint i (s, t')))
+        (curveVelocity I (fun t ↦ x.u (x.domain.cylinderPoint i (s, t))) t')
+        (T t' (x.u (x.domain.cylinderPoint i (s, t')))) := by
+    rw [cylinderStructureL_apply, ← hS]
+    -- The two sides differ only by the projections of `(s, t')` and the types of the sums.
+    rfl
+  have hF (y : M) (V S : E) : F (t + 1) y V S = F t y V S := by
+    simp only [F, σ.flowLineHamiltonian_add_one, JHSimplex.flowHamiltonianVectorFieldDeriv_add_one]
+  rw [key (t + 1), key t]
+  refine ((hF _ _ _).trans ?_).trans
+    (congrArg (fun y ↦ F t y _ (T t y)) (hu t))
+  rw [hT]
+  exact congrArg (fun V ↦ F t _ V _) hV
+
 /-- **The motion of the structure and the Hamiltonian is smooth along the cylinder.** For a fixed
 direction `ċ`, the map that sends coordinates `z` on the cylinder `i` to the vector
 `x.cylinderStructureL w i z ċ` at the point `x.u (cylinderPoint i z)` is smooth from `ℝ × ℝ` to

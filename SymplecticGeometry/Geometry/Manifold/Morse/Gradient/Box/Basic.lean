@@ -116,6 +116,10 @@ The construction has two steps.
   forward orbit that converges to the critical point eventually lies in the source of the chart,
   in the stable set read as the range of `P`, and in the open box of every radius, where the
   chart reads it as `(readStable (φ t x), 0)`.
+* `SymplecticGeometry.NegGradientBoxChart.eventually_exists_read_zero_eq_of_mem_unstableSet`:
+  if the points of a box whose reading lies in the unstable set of `c` are those on the unstable
+  factor, then near a point of the open unstable factor, the points of the unstable set are read
+  on that factor.
 * `SymplecticGeometry.nonempty_negGradientBoxChart`: a `C³` function has a box chart at each of
   its nondegenerate critical points.
 
@@ -1083,6 +1087,38 @@ theorem eventually_negGradientFlow_mem_box_of_tendsto
     rw [B.q.left_inv hts]
     exact (Flow.apply_mem_stableSet_iff φ t).2 (Flow.mem_stableSet.2 hx)
   exact ⟨hts, htb, hP, hte, B.read_readStable_zero hts hP⟩
+
+/-- **Near the open unstable factor, the unstable set is read on it.** Let the box chart `B` read
+its box of radius `r₁` inside its chart, and let the points of that box whose reading lies in the
+unstable set of `c` be those on the unstable factor. For `‖y₀‖ < r₁`, every point near the point
+read from `(0, y₀)` that lies in the unstable set of `c` is read from a point `(0, y)` with
+`‖y‖ ≤ r₁`. -/
+theorem eventually_exists_read_zero_eq_of_mem_unstableSet
+    [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {r₁ : ℝ}
+    (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
+      B.q.target)
+    (hU : ∀ y ∈ closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁,
+      B.read y ∈ (negGradientFlow g hf).unstableSet c → y.1 = 0)
+    {y₀ : B.unstable} (hy₀ : ‖y₀‖ < r₁) :
+    ∀ᶠ x in 𝓝 (B.read (0, y₀)), x ∈ (negGradientFlow g hf).unstableSet c →
+      ∃ y ∈ closedBall (0 : B.unstable) r₁, B.read (0, y) = x := by
+  have hr : 0 < r₁ := (norm_nonneg _).trans_lt hy₀
+  have h0 : ((0 : B.stable), y₀) ∈
+      closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁ :=
+    ⟨mem_closedBall_self hr.le, mem_closedBall_zero_iff.2 hy₀.le⟩
+  have hsrc := B.read_mem_source (hread h0)
+  -- The two coordinates of a point near `read (0, y₀)` are near `(0, y₀)`.
+  have hball : ball (0 : B.stable) r₁ ×ˢ ball (0 : B.unstable) r₁ ∈ 𝓝 (((0 : B.stable), y₀)) :=
+    (isOpen_ball.prod isOpen_ball).mem_nhds ⟨mem_ball_self hr, mem_ball_zero_iff.2 hy₀⟩
+  filter_upwards [B.q.open_source.mem_nhds hsrc, B.tendsto_addLEquiv_symm_q_read (hread h0) hball]
+    with x hx hxφ hxU
+  rw [mem_preimage, addLEquiv_symm_q] at hxφ
+  have hxread := B.read_readStable_readUnstable hx
+  have hK : (B.readStable x, B.readUnstable x) ∈
+      closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁ :=
+    ⟨ball_subset_closedBall hxφ.1, ball_subset_closedBall hxφ.2⟩
+  have h1 : B.readStable x = 0 := hU _ hK (by rwa [hxread])
+  exact ⟨_, hK.2, by rw [← h1, hxread]⟩
 
 end NegGradientBoxChart
 
