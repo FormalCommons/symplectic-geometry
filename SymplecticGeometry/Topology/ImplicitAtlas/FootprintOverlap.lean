@@ -63,7 +63,7 @@ Tau Ceti's `TauCeti.ImplicitAtlas.Core.baseHomeomorph_footprintMap_mem_footprint
   `Finset.surjective_restrict₂MonoidHom`, in `SymplecticGeometry.Algebra.Group.Pi.Finset`.
 * `ofHom_regZeroSetSliceFootprint_apply_mem`: for an open `V` of `U_I`, `ψ_IJ` sends a point of
   `W_IJ` whose footprint lies in `V` to a point of `Z_I` whose footprint lies in `V`.
-* `ofHom_subtypeVal_regZeroSetSlice_comp_regZeroSetFootprint_comp`: the two maps `W_IJ → X`,
+* `ofHom_subtypeVal_regZeroSetSlice_comp_regZeroSetToBase`: the two maps `W_IJ → X`,
   through `Z_J` and through `ψ_IJ` and `Z_I`, are equal as morphisms of `TopCat`.
 
 ## References
@@ -449,15 +449,12 @@ theorem ofHom_regZeroSetSliceFootprint_apply_mem_map_map {I J : Finset A} (h : I
   exact hz
 
 /-- For `I ⊆ J`, the two maps from `W_IJ = regZeroSetSlice h` to `X` agree: the inclusion
-`W_IJ → Z_J` followed by the footprint map `Z_J → V_J` and the inclusion of `V_J`, and the footprint
-map `ψ_IJ : W_IJ → Z_I` followed by `Z_I → V_I` and the inclusion of `V_I`. This is
+`W_IJ → Z_J` followed by `regZeroSetToBase J : Z_J → X`, and the footprint map
+`ψ_IJ : W_IJ → Z_I` followed by `regZeroSetToBase I : Z_I → X`. This is
 `coe_regZeroSetFootprint_regZeroSetSliceFootprint` as an equation of morphisms of `TopCat`. -/
-theorem ofHom_subtypeVal_regZeroSetSlice_comp_regZeroSetFootprint_comp {I J : Finset A}
-    (h : I ⊆ J) :
-    ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) ≫
-        (ofHom (𝒜.regZeroSetFootprint J) ≫ ofHom (ContinuousMap.subtypeVal (𝒜.footprint J))) =
-      ofHom (𝒜.regZeroSetSliceFootprint h) ≫
-        (ofHom (𝒜.regZeroSetFootprint I) ≫ ofHom (ContinuousMap.subtypeVal (𝒜.footprint I))) := by
+theorem ofHom_subtypeVal_regZeroSetSlice_comp_regZeroSetToBase {I J : Finset A} (h : I ⊆ J) :
+    ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) ≫ 𝒜.regZeroSetToBase J =
+      ofHom (𝒜.regZeroSetSliceFootprint h) ≫ 𝒜.regZeroSetToBase I := by
   ext x
   exact (𝒜.coe_regZeroSetFootprint_regZeroSetSliceFootprint h x).symm
 
