@@ -282,9 +282,13 @@ end Comp
 
 /-- Tau Ceti's comparison `pushforwardSheafEquivKSheafFunctorIso` for the identity of `X` is the
 identity. -/
+-- Stated in the type of the right side, which is that of the left side only up to unfolding:
+-- `simp` closes the goal `a = a` that a rewrite leaves only when the equation has the type of `a`.
 @[simp]
 theorem pushforwardSheafEquivKSheafFunctorIso_hom_app_id (P : Sheaf C X) :
-    (pushforwardSheafEquivKSheafFunctorIso (𝟙 X) isProperMap_id).hom.app P = 𝟙 _ := by
+    Eq (α := (sheafEquivKSheaf C X).functor.obj ((pushforward C (𝟙 X)).obj P) ⟶
+        (sheafEquivKSheaf C X).functor.obj ((pushforward C (𝟙 X)).obj P))
+      ((pushforwardSheafEquivKSheafFunctorIso (𝟙 X) isProperMap_id).hom.app P) (𝟙 _) := by
   refine ObjectProperty.hom_ext _ ?_
   refine (pushforwardSheafEquivKSheafFunctorIso_hom_app_hom (𝟙 X) isProperMap_id P).trans ?_
   ext ⟨K⟩ : 2
@@ -295,9 +299,12 @@ theorem pushforwardSheafEquivKSheafFunctorIso_hom_app_id (P : Sheaf C X) :
     (Category.comp_id _).symm
 
 /-- `sheafEquivKSheafInversePushforwardIso` for the identity of `X` is the identity. -/
+-- Stated in the type of the right side, as `pushforwardSheafEquivKSheafFunctorIso_hom_app_id` is.
 @[simp]
 theorem sheafEquivKSheafInversePushforwardIso_hom_app_id (F : KSheaf C X) :
-    (sheafEquivKSheafInversePushforwardIso (𝟙 X) isProperMap_id).hom.app F = 𝟙 _ := by
+    Eq (α := (pushforward C (𝟙 X)).obj ((sheafEquivKSheaf C X).inverse.obj F) ⟶
+        (pushforward C (𝟙 X)).obj ((sheafEquivKSheaf C X).inverse.obj F))
+      ((sheafEquivKSheafInversePushforwardIso (𝟙 X) isProperMap_id).hom.app F) (𝟙 _) := by
   refine (sheafEquivKSheaf C X).functor.map_injective
     (((sheafEquivKSheaf_functor_map_sheafEquivKSheafInversePushforwardIso_hom_app _ _ F).trans
       ?_).trans ((sheafEquivKSheaf C X).functor.map_id _).symm)
