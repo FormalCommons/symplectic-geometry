@@ -15,6 +15,7 @@ public import TauCeti.Analysis.Sobolev.JetOperator
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Morrey
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
+import SymplecticGeometry.Analysis.Convex.OrderPolytope.Deriv
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Analysis.Sobolev.Strip.WindowDecay
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder
@@ -62,6 +63,9 @@ two pieces on each cylinder and on each sphere.
 * `CylinderFrame.weightedFiniteTermL w Φ κ p`: the term of finite rank of the weighted
   realization on the cylinder, sending `Q` to the class in `Lᵖ` of
   `z ↦ e^{κ(s)} (Φ z)⁻¹ (x.cylinderFiniteTerm w i z Q)`, for a continuous weight `κ`.
+* `ThickenedTrajectory.Variation.weightedCylinderVariation`: for an admissible weight, the
+  element of `W1p F p` that `Variation.cylinderVariation_mem_W1p` gives, the class of the jet of
+  `z ↦ e^{κ(s)} (Φ i z)⁻¹ (v.cylinderVariation i z)` (`Variation.coeFn_weightedCylinderVariation`).
 * `ThickenedTrajectory.SobolevProduct F 𝒜 p`: the product of `W1p F p` over the cylinders, of
   `SobolevSection (𝒜 a) volume p 1` over the spheres `a`, of the directions of the flow lines and
   of the directions of the obstruction spaces.
@@ -138,6 +142,16 @@ two pieces on each cylinder and on each sphere.
   (`IsAdmissibleWeight.exists_mem_Ioo_det_shiftedLimitLoop_ne_zero`); they sum against the weight
   (`TauCeti.StripSobolev.memLp_jet_exp_smul_of_eLpNorm_le`), and Tau Ceti's
   `TauCeti.CylinderSobolev.toLp_jet_mem_W1p` gives the class in `W1p F p`.
+* `ThickenedTrajectory.Variation.coe_continuousValue_weightedCylinderVariation`: for `2 < p`, the
+  continuous representative of the weighted cylinder variation is the weighted reading itself, by
+  Tau Ceti's `TauCeti.CylinderSobolev.coe_continuousValue_eq_of_ae_eq_jet`.
+* `ThickenedTrajectory.Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL`: on the weighted
+  cylinder variation and the variation at the extra marks, the cylinder component
+  `weightedOperatorL + weightedFiniteTermL` of the weighted realization is a.e.
+  `z ↦ e^{κ(s)} (Φ i z)⁻¹ (x.cylinderLinearization w v i z)`. The jet of `e^{κ} η` is `e^{κ}`
+  times the jet of `η` plus `κ' e^{κ} η` in the `∂ₛ` slot (`TauCeti.StripSobolev.jet_smul_fst`),
+  which `weightedCoeff` cancels, and
+  `CylinderFrame.frameCoeff_jet_toEquiv_symm_cylinderVariation` reads the rest.
 * `CylinderFrame.memLp_exp_smul_inverse_comp_cylinderFiniteTerm`,
   `CylinderFrame.coeFn_weightedFiniteTermL`:
   for a continuous weight the weighted finite term, as an operator-valued section, lies in every
@@ -145,6 +159,16 @@ two pieces on each cylinder and on each sphere.
   value at `Q`.
 * `ThickenedTrajectory.isClosed_sobolevDomain`, `ThickenedTrajectory.coFG_sobolevDomain`: the
   domain is closed and has finite codimension.
+* `ThickenedTrajectory.Variation.deriv_χ_zero_mem_flowLineDirections`: the velocity of the
+  starting points of the flow lines of a variation lies in `flowLineDirections`, since these
+  points stay in the order polytope.
+* `ThickenedTrajectory.sobolevEvalL_eq_mapVariation`,
+  `ThickenedTrajectory.Variation.mem_sobolevDomain`,
+  `ThickenedTrajectory.sobolevPointEvalL_eq_mapVariation`: for elements `ζ i` of `W1p F p` and
+  Sobolev sections `ξ a` that represent the variation of the map of a variation `v`, the values of
+  `(ζ, ξ, c, ė)` at the points of the punctured domain are the variation of the map there; so
+  `(ζ, ξ, deriv v.χ 0, ė)` lies in `sobolevDomain`, and `sobolevPointEvalL` of `(ζ, ξ, c, ė)` is
+  the argument `((v.mapVariation, c), ė)` of the terms of finite rank.
 
 ## Implementation notes
 
@@ -576,10 +600,8 @@ theorem Variation.cylinderVariation_mem_W1p {Φ : ∀ i, x.CylinderFrame i F} {�
         stripMeasure,
       hj.toLp _ ∈ CylinderSobolev.W1p F p := by
   set ζ : ℝ × ℝ → F := fun z ↦ (Φ i z).inverse (v.cylinderVariation i z)
-  have hζeq : ζ = fun z ↦ ((Φ i).toEquiv z).symm (v.cylinderVariation i z) := by
-    funext z
-    simp only [ζ, ← (Φ i).coe_toEquiv, ContinuousLinearMap.inverse_equiv,
-      ContinuousLinearEquiv.coe_coe]
+  have hζeq : ζ = fun z ↦ ((Φ i).toEquiv z).symm (v.cylinderVariation i z) :=
+    (Φ i).inverse_cylinderVariation_eq_toEquiv_symm v
   have hζ : ContDiff ℝ (⊤ : ℕ∞) ζ := hζeq ▸ (Φ i).contDiff_toEquiv_symm_cylinderVariation v
   have hper : ∀ s t, ζ (s, t + 1) = ζ (s, t) :=
     hζeq ▸ (Φ i).toEquiv_symm_cylinderVariation_add_one v
@@ -624,14 +646,101 @@ theorem Variation.cylinderVariation_mem_W1p {Φ : ∀ i, x.CylinderFrame i F} {�
   obtain ⟨c, hc⟩ := exists_le_mul_abs_add_of_deriv_le (h.contDiff.differentiable (by simp))
     h.pos.le (fun s hs ↦ ((hR₀ s).1 hs).ge) (fun s hs ↦ ((hR₀ s).2 hs).le)
   obtain ⟨L, hL⟩ := h.exists_norm_deriv_le
-  have hd : ContDiff ℝ 2 fun z : ℝ × ℝ ↦ Real.exp (κ z.1) • ζ z :=
-    ((Real.contDiff_exp.comp (h.contDiff.comp contDiff_fst)).smul hζ).of_le (by norm_cast)
   have hj := StripSobolev.memLp_jet_exp_smul_of_eLpNorm_le
     (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne' hp (hζ.of_le (by norm_cast))
     (h.contDiff.of_le (by norm_cast))
     (fun s ↦ (Real.norm_eq_abs _).symm.le.trans (hL s)) hδμ hc hC₀ hC₁
-  exact ⟨hj, CylinderSobolev.toLp_jet_mem_W1p hp hd
-    (fun s t ↦ by simp only [hper]) hj⟩
+  exact ⟨hj, CylinderSobolev.toLp_jet_mem_W1p hp
+    (((Φ i).contDiff_exp_smul_inverse_cylinderVariation v h.contDiff).of_le (by norm_cast))
+    ((Φ i).exp_smul_inverse_cylinderVariation_add_one v κ) hj⟩
+
+open StripSobolev (jet stripMeasure)
+
+/-- **The weighted cylinder variation.** For an admissible weight `κ` of rate `δ`, `1 ≤ p < ∞`,
+and a variation `v` whose cylinder linearization on the cylinder `i` vanishes for `|z.1|` large,
+the element of `TauCeti.CylinderSobolev.W1p F p` given by
+`Variation.cylinderVariation_mem_W1p`: the class of the jet of the weighted reading
+`z ↦ e^{κ(s)} (Φ i z)⁻¹ (v.cylinderVariation i z)` (`coe_weightedCylinderVariation`). -/
+def Variation.weightedCylinderVariation {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ} {δ : ℝ}
+    (h : IsAdmissibleWeight Φ κ δ) {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ⊤) (v : x.Variation)
+    (i : Fin (x.domain.length + 1))
+    (hv : ∃ R, ∀ z : ℝ × ℝ, R ≤ |z.1| → x.cylinderLinearization w v i z = 0) :
+    CylinderSobolev.W1p F p :=
+  ⟨_, (v.cylinderVariation_mem_W1p w h hp i hv).choose_spec⟩
+
+/-- The weighted cylinder variation is the class in `Lᵖ` of the jet of the weighted reading. -/
+theorem Variation.coe_weightedCylinderVariation {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ}
+    {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ⊤)
+    (v : x.Variation) (i : Fin (x.domain.length + 1))
+    (hv : ∃ R, ∀ z : ℝ × ℝ, R ≤ |z.1| → x.cylinderLinearization w v i z = 0)
+    (hj : MemLp (jet fun z ↦ Real.exp (κ z.1) • (Φ i z).inverse (v.cylinderVariation i z)) p
+      stripMeasure) :
+    (v.weightedCylinderVariation w h hp i hv : Lp (F × F × F) p stripMeasure) = hj.toLp _ :=
+  (rfl)
+
+/-- The weighted cylinder variation is almost everywhere the jet of the weighted reading. -/
+theorem Variation.coeFn_weightedCylinderVariation {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ}
+    {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ⊤)
+    (v : x.Variation) (i : Fin (x.domain.length + 1))
+    (hv : ∃ R, ∀ z : ℝ × ℝ, R ≤ |z.1| → x.cylinderLinearization w v i z = 0) :
+    (v.weightedCylinderVariation w h hp i hv : Lp (F × F × F) p stripMeasure) =ᵐ[stripMeasure]
+      jet fun z ↦ Real.exp (κ z.1) • (Φ i z).inverse (v.cylinderVariation i z) := by
+  obtain ⟨hj, -⟩ := v.cylinderVariation_mem_W1p w h hp i hv
+  rw [v.coe_weightedCylinderVariation w h hp i hv hj]
+  exact hj.coeFn_toLp
+
+/-- For `2 < p < ∞`, the continuous representative of the weighted cylinder variation is the
+weighted reading `z ↦ e^{κ(s)} (Φ i z)⁻¹ (v.cylinderVariation i z)` itself. -/
+theorem Variation.coe_continuousValue_weightedCylinderVariation [CompleteSpace F]
+    {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ} {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ)
+    {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp2 : 2 < p) (hp : p ≠ ⊤) (v : x.Variation)
+    (i : Fin (x.domain.length + 1))
+    (hv : ∃ R, ∀ z : ℝ × ℝ, R ≤ |z.1| → x.cylinderLinearization w v i z = 0) :
+    ⇑(CylinderSobolev.continuousValue p (v.weightedCylinderVariation w h hp i hv)) =
+      fun z ↦ Real.exp (κ z.1) • (Φ i z).inverse (v.cylinderVariation i z) :=
+  CylinderSobolev.coe_continuousValue_eq_of_ae_eq_jet hp2 hp
+    ((Φ i).contDiff_exp_smul_inverse_cylinderVariation v h.contDiff).continuous
+    ((Φ i).exp_smul_inverse_cylinderVariation_add_one v κ) _
+    (v.coeFn_weightedCylinderVariation w h hp i hv)
+
+/-- **The cylinder component of the weighted realization on a variation.** For an admissible
+weight `κ`, `1 ≤ p < ∞` and a variation `v` whose cylinder linearization on the cylinder `i`
+vanishes for `|z.1|` large, the elliptic part `weightedOperatorL` on the weighted cylinder
+variation plus the term of finite rank `weightedFiniteTermL` on the variation at the extra marks,
+`deriv v.χ 0` and `deriv v.e 0`, is almost everywhere the weighted reading
+`z ↦ e^{κ(s)} (Φ i z)⁻¹ (x.cylinderLinearization w v i z)` of the cylinder linearization. -/
+theorem Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL [FiniteDimensional ℝ F]
+    {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ} {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ)
+    {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ⊤) (v : x.Variation) (i : Fin (x.domain.length + 1))
+    (hv : ∃ R, ∀ z : ℝ × ℝ, R ≤ |z.1| → x.cylinderLinearization w v i z = 0) :
+    ⇑((Φ i).weightedOperatorL κ p (v.weightedCylinderVariation w h hp i hv) +
+        (Φ i).weightedFiniteTermL w κ p
+          ((fun z ↦ v.mapVariation z, deriv v.χ 0), deriv v.e 0)) =ᵐ[stripMeasure]
+      fun z ↦ Real.exp (κ z.1) • (Φ i z).inverse (x.cylinderLinearization w v i z) := by
+  obtain ⟨C, hC⟩ := h.exists_norm_deriv_le
+  filter_upwards [Lp.coeFn_add
+      ((Φ i).weightedOperatorL κ p (v.weightedCylinderVariation w h hp i hv))
+      ((Φ i).weightedFiniteTermL w κ p ((fun z ↦ v.mapVariation z, deriv v.χ 0), deriv v.e 0)),
+    (Φ i).coeFn_weightedOperatorL hC p (v.weightedCylinderVariation w h hp i hv),
+    (Φ i).coeFn_weightedFiniteTermL w h.contDiff.continuous p
+      ((fun z ↦ v.mapVariation z, deriv v.χ 0), deriv v.e 0),
+    v.coeFn_weightedCylinderVariation w h hp i hv] with z h₁ h₂ h₃ h₄
+  rw [h₁, Pi.add_apply, h₂, h₃, h₄]
+  have he := (Φ i).inverse_cylinderVariation_eq_toEquiv_symm v
+  -- The jet of `e^{κ} η` is `e^{κ}` times the jet of `η`, plus `κ' e^{κ} η` in the `∂ₛ` slot.
+  have hjet := StripSobolev.jet_smul_fst (β := fun s ↦ Real.exp (κ s))
+    (ξ := fun z ↦ (Φ i z).inverse (v.cylinderVariation i z))
+    ((Real.hasDerivAt_exp _).comp _ (h.contDiff.differentiable (by simp) z.1).hasDerivAt)
+    (he ▸ ((Φ i).contDiff_toEquiv_symm_cylinderVariation v).differentiable (by simp) z)
+  beta_reduce at hjet
+  rw [hjet, CylinderFrame.weightedCoeff_apply_apply, map_add, map_smul,
+    CylinderFrame.frameCoeff_apply_zero_fst, he,
+    (Φ i).frameCoeff_jet_toEquiv_symm_cylinderVariation v w,
+    (Φ i).inverse_apply z (x.cylinderLinearization w v i z),
+    (Φ i).inverse_apply z (v.cylinderVariation i z),
+    (Φ i).inverse_apply z (x.cylinderFiniteTerm w i z _)]
+  simp only [Prod.fst_add, Prod.smul_fst, StripSobolev.jet_apply, smul_zero, add_zero]
+  module
 
 variable [CompleteSpace F]
 
@@ -679,6 +788,23 @@ theorem mem_flowLineDirections_iff {c : Fin (x.domain.length + 1) → Fin n → 
       ∀ i, (∀ j, x.flowLine i 0 j = 0 ∨ x.flowLine i 0 j = 1 → c i j = 0) ∧
         ∀ j k, x.flowLine i 0 j = x.flowLine i 0 k → c i j = c i k :=
   Iff.rfl
+
+/-- **The flow-line directions of a variation.** For a variation `v`, the velocity
+`deriv v.χ 0` of the starting points of the flow lines lies in `x.flowLineDirections`: each
+`v.χ τ i` stays in the order polytope, so a coordinate equal to `0` or `1` at `τ = 0`, and the
+difference of two coordinates equal at `τ = 0`, have a local extremum at `τ = 0`, where their
+derivative vanishes. -/
+theorem Variation.deriv_χ_zero_mem_flowLineDirections (v : x.Variation) :
+    deriv v.χ 0 ∈ x.flowLineDirections := by
+  have hχ (i) : HasDerivAt (fun τ ↦ v.χ τ i) (deriv v.χ 0 i) 0 :=
+    hasDerivAt_pi.1 (v.contDiff_χ.differentiable (by simp) 0).hasDerivAt i
+  have h₀ (i) : v.χ 0 i = x.flowLine i 0 := by simp
+  refine fun i ↦ ⟨fun j hj ↦ ?_, fun j k hjk ↦ ?_⟩
+  · exact (hχ i).apply_eq_zero_of_mem_orderPolytope (v.mem_orderPolytope · i) (h₀ i ▸ hj)
+  rcases le_total j k with hle | hle
+  · exact (hχ i).apply_eq_apply_of_mem_orderPolytope (v.mem_orderPolytope · i) hle (h₀ i ▸ hjk)
+  · exact ((hχ i).apply_eq_apply_of_mem_orderPolytope (v.mem_orderPolytope · i) hle
+      (h₀ i ▸ hjk.symm)).symm
 
 section SobolevDomain
 
@@ -817,6 +943,71 @@ theorem mem_sobolevDomain_iff {u : SobolevProduct F 𝒜 p} :
     ContinuousLinearMap.coe_coe, funext_iff, sobolevNodeDiffL_apply, Pi.zero_apply, sub_eq_zero,
     Subtype.forall, LinearMap.coe_comp, Function.comp_apply, LinearMap.snd_apply,
     LinearMap.fst_apply]
+
+variable {Φ 𝒜 κ p} in
+/-- **The value at a point of the element given by a variation.** Let `v` be a variation, `ζ i`
+elements of `W1p F p` whose continuous representatives are `e^{κ(s)} (Φ i z)⁻¹` of the cylinder
+variations of `v` (`hζ`), and `ξ a` Sobolev sections whose values, read in `E`, are the
+variations of the map of `v` on the spheres (`hξ`). At every point `z` of the normalization of
+the domain whose class lies in the punctured domain, the value `sobolevEvalL` of `(ζ, ξ, c, ė)`
+is the variation of the map of `v` at that class: on a cylinder the weight `e^{-κ} e^{κ}` and the
+frame `Φ i z ∘ (Φ i z)⁻¹` cancel. -/
+theorem sobolevEvalL_eq_mapVariation (v : x.Variation)
+    {ζ : ∀ _ : Fin (x.domain.length + 1), CylinderSobolev.W1p F p}
+    (hζ : ∀ i z, CylinderSobolev.continuousValue p (ζ i) z =
+      Real.exp (κ z.1) • (Φ i z).inverse (v.cylinderVariation i z))
+    {ξ : ∀ a, SobolevSection (𝒜 a) volume p 1}
+    (hξ : ∀ a y, (σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
+      (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackFiberEquivModel
+        (f a) y (SobolevSection.toSection (ξ a) y) =
+          v.mapVariation (x.domain.spherePoint a.property y))
+    (c : Fin (x.domain.length + 1) → Fin n → ℝ) (ė : ∀ α : A, α.val.2.E)
+    {z : Σ _ : x.domain.V, OnePoint ℂ}
+    (hz : Quotient.mk (gluedRelSetoid x.domain.data) z ∈ x.domain.punctured) :
+    sobolevEvalL Φ 𝒜 κ p z (ζ, ξ, c, ė) = v.mapVariation ⟨_, hz⟩ := by
+  obtain ⟨b, y⟩ := z
+  by_cases hb : b ∈ range x.domain.cylinders
+  · rw [sobolevEvalL_apply_of_mem_range Φ 𝒜 κ p hb]
+    simp only [hζ, smul_smul, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_smul]
+    refine (((Φ _).isInvertible _).self_apply_inverse _).trans ?_
+    rw [Variation.cylinderVariation_def]
+    -- The point of the cylinder with the coordinates of `y` is the class of `y`.
+    obtain ⟨j, rfl⟩ := hb
+    obtain ⟨q, hq⟩ := x.domain.exists_cylinderPoint_eq hz
+    have hc := congrArg (fun w : x.domain.punctured ↦ x.domain.cylinderCoord w) hq
+    simp only [TrajectoryDomain.cylinderCoord_cylinderPoint, TrajectoryDomain.cylinderCoord_mk,
+      TrajectoryDomain.sigmaCylinderCoord_cylinders] at hc
+    rw [← hq, TrajectoryDomain.attachedIndex_cylinders]
+    refine congrArg v.mapVariation (x.domain.cylinderPoint_eq_cylinderPoint_iff.2 ?_)
+    simp [← hc]
+  · rw [sobolevEvalL_of_notMem_range Φ 𝒜 κ p hb, hξ ⟨b, hb⟩ y,
+      show x.domain.spherePoint hb y = ⟨_, hz⟩ from Subtype.ext (x.domain.coe_spherePoint hb y)]
+
+variable {Φ 𝒜 κ p} in
+/-- **The element given by a variation lies in the domain.** For a variation `v`, elements `ζ i`
+of `W1p F p` and Sobolev sections `ξ a` that represent the variation of the map of `v` on the
+cylinders and on the spheres, as in `sobolevEvalL_eq_mapVariation`, the element
+`(ζ, ξ, deriv v.χ 0, ė)` lies in `sobolevDomain Φ 𝒜 κ p`: its values at the two points of a node
+are both the variation of the map at that node, and `deriv v.χ 0` lies in `x.flowLineDirections`
+(`Variation.deriv_χ_zero_mem_flowLineDirections`). -/
+theorem Variation.mem_sobolevDomain (v : x.Variation)
+    {ζ : ∀ _ : Fin (x.domain.length + 1), CylinderSobolev.W1p F p}
+    (hζ : ∀ i z, CylinderSobolev.continuousValue p (ζ i) z =
+      Real.exp (κ z.1) • (Φ i z).inverse (v.cylinderVariation i z))
+    {ξ : ∀ a, SobolevSection (𝒜 a) volume p 1}
+    (hξ : ∀ a y, (σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
+      (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackFiberEquivModel
+        (f a) y (SobolevSection.toSection (ξ a) y) =
+          v.mapVariation (x.domain.spherePoint a.property y))
+    (ė : ∀ α : A, α.val.2.E) :
+    (ζ, ξ, deriv v.χ 0, ė) ∈ sobolevDomain Φ 𝒜 κ p := by
+  refine mem_sobolevDomain_iff.2 ⟨fun e he ↦ ?_, v.deriv_χ_zero_mem_flowLineDirections⟩
+  have hmk : Quotient.mk (gluedRelSetoid x.domain.data) (flagPoint x.domain.data (e, false)) =
+      Quotient.mk (gluedRelSetoid x.domain.data) (flagPoint x.domain.data (e, true)) := by
+    rw [mk_flagPoint, mk_flagPoint]
+  rw [sobolevEvalL_eq_mapVariation v hζ hξ _ _ he,
+    sobolevEvalL_eq_mapVariation v hζ hξ _ _ (hmk ▸ he : _ ∈ x.domain.punctured)]
+  exact congrArg v.mapVariation (Subtype.ext hmk)
 
 /-- **The domain of the weighted realization is closed**, as the intersection of the kernel of
 the node differences with the preimage of a subspace of a finite-dimensional space. -/
@@ -1018,6 +1209,34 @@ theorem sobolevPointEvalL_apply (u : SobolevProduct F 𝒜 p) :
         sobolevEvalL Φ 𝒜 κ p (z.val.val.out : Σ _ : x.domain.V, OnePoint ℂ) u, u.2.2.1),
         u.2.2.2) :=
   (rfl)
+
+variable {Φ 𝒜 κ p} in
+/-- **The argument of the terms of finite rank on the element given by a variation.** For a
+variation `v`, elements `ζ i` of `W1p F p` and Sobolev sections `ξ a` that represent the variation
+of the map of `v` on the cylinders and on the spheres, as in `sobolevEvalL_eq_mapVariation`,
+`sobolevPointEvalL` sends `(ζ, ξ, c, ė)` to the variation of the map of `v` at the extra marks,
+`c` and `ė`. For `c = deriv v.χ 0` and `ė = deriv v.e 0`, this is the argument of the terms of
+finite rank in `cylinderLinearization_eq_floerLinearization_add` and `sphereLinearization_eq_add`.
+-/
+theorem sobolevPointEvalL_eq_mapVariation (v : x.Variation)
+    {ζ : ∀ _ : Fin (x.domain.length + 1), CylinderSobolev.W1p F p}
+    (hζ : ∀ i z, CylinderSobolev.continuousValue p (ζ i) z =
+      Real.exp (κ z.1) • (Φ i z).inverse (v.cylinderVariation i z))
+    {ξ : ∀ a, SobolevSection (𝒜 a) volume p 1}
+    (hξ : ∀ a y, (σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
+      (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackFiberEquivModel
+        (f a) y (SobolevSection.toSection (ξ a) y) =
+          v.mapVariation (x.domain.spherePoint a.property y))
+    (c : Fin (x.domain.length + 1) → Fin n → ℝ) (ė : ∀ α : A, α.val.2.E) :
+    sobolevPointEvalL Φ 𝒜 κ p (ζ, ξ, c, ė) =
+      ((fun z : x.extraMarks ↦ v.mapVariation z, c), ė) := by
+  rw [sobolevPointEvalL_apply]
+  refine congrArg (·, ė) (congrArg (·, c) (funext fun z ↦ ?_))
+  have hz : Quotient.mk (gluedRelSetoid x.domain.data) z.val.val.out ∈ x.domain.punctured := by
+    rw [Quotient.out_eq]
+    exact z.val.property
+  rw [sobolevEvalL_eq_mapVariation v hζ hξ c ė hz,
+    show (⟨_, hz⟩ : x.domain.punctured) = z.val from Subtype.ext (Quotient.out_eq _)]
 
 /-- **The weighted realization of the linearization** of a thickened trajectory `x`, for frames
 `Φ i` along the cylinders, smooth maps `f a` that agree with `x.u` on the spheres `a` (`hf`),

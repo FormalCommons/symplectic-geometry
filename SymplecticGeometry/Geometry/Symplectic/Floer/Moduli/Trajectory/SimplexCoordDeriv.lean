@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.PreTrajectory
 import Mathlib.Analysis.Calculus.TangentCone.Pi
-import SymplecticGeometry.Analysis.Convex.OrderPolytope
+import SymplecticGeometry.Analysis.Convex.OrderPolytope.Basic
 
 /-!
 # The simplex coordinate as a function of the starting points of the flow lines
