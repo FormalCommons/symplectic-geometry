@@ -100,9 +100,9 @@ two `IsBubbleLevel` lemmas above say; the ratio of the scales tends to `0⁺` by
 `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_zero_one` takes its hypotheses
 from `SymplecticGeometry.exists_pos_neck_zero_one_of_root_neck`: for small `ρ` the annuli of radius
 at most `2 ρ` about the centres eventually lie in `U`
-(`Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem`), and the library's
+(`SymplecticGeometry.eventually_nhdsGT_eventually_forall_annulus_mem`), and the library's
 `SymplecticGeometry.exists_pos_neck_of_annulus`
-(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Energy.lean`) chooses
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Basic.lean`) chooses
 one such `ρ` and reads the bounds at the scale `8 ε'ₙ`.
 `IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel_parametric` applies
 `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_parametric` with the parent at
@@ -304,11 +304,8 @@ theorem _root_.SymplecticGeometry.exists_pos_neck_zero_one_of_root_neck
   -- For small `ρ`, the annuli of radius at most `2 ρ` about the centres eventually lie in `U`.
   obtain ⟨ρ, hρ, hAU, hE, hin'⟩ := SymplecticGeometry.exists_pos_neck_of_annulus
     (g := g) (Ω := fun _ ↦ U) (σ := fun n ↦ 0 + (1 : ℝ) • s' n) (κ := fun _ ↦ 1) (ε'' := ε') hδ
-    (by
-      filter_upwards [eventually_nhdsGT_zero_mul_left two_pos
-        (Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem hs' hU)] with ρ hρ
-      filter_upwards [hρ] with n hn w hw
-      exact hn w (by simpa only [zero_add, one_smul, mul_one] using hw.2))
+    (by simpa only [zero_add, one_smul] using
+      SymplecticGeometry.eventually_nhdsGT_eventually_forall_annulus_mem hs' hU ε')
     (by simpa only [zero_add, one_smul, one_mul, mul_one] using hann)
     (by simpa only [zero_add, one_smul, one_mul] using hin)
   exact ⟨ρ, hρ, hAU, hE, hin', by simpa only [zero_add, one_smul, mul_one] using hout⟩
