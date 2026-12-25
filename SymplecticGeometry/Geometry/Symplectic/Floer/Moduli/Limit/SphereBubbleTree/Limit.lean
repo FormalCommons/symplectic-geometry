@@ -433,6 +433,15 @@ omit [FiniteDimensional ℝ E] in
 theorem compStrictMono_m : (L.compStrictMono hχ).m = L.m :=
   rfl
 
+omit [FiniteDimensional ℝ E] in
+/-- **Only the bubbling points in the disc of radius `ρ` carry mass**: the sum of the masses of
+the bubbling points `z` with `|z| < ρ` is their sum over all of `Z`, since the masses vanish off
+that disc (`support_subset`). -/
+theorem sum_filter_norm_lt_eq_sum
+    [DecidablePred fun z : ℝ × ℝ ↦ ‖equivRealProdCLM.symm z‖ < ρ] :
+    ∑ z ∈ L.Z with ‖equivRealProdCLM.symm z‖ < ρ, L.m z = ∑ z ∈ L.Z, L.m z :=
+  Finset.sum_filter_of_ne fun _ _ hz ↦ mem_ball_zero_iff.1 (L.support_subset hz).2
+
 end ChartBubbleTreeLimit
 
 namespace Trajectory
