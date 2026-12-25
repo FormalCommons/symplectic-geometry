@@ -390,7 +390,7 @@ theorem IsPLMap.comp {s : OrderedTriangulation M} {t : OrderedTriangulation N}
   obtain ⟨G, hG, hGg⟩ := hg
   refine ⟨G ∘ F, hG.comp hF ?_, fun y => ?_⟩
   · rintro _ ⟨y, rfl⟩
-    exact ⟨t.e.symm (f (s.e y)), (hFf y).symm⟩
+    exact ⟨t.e.symm (f (s.e y)), ((hFf y).trans (t.coord_apply _)).symm⟩
   · obtain ⟨z, hz⟩ := t.e.surjective (f (s.e y))
     rw [Function.comp_apply, hFf, ← hz, coord_e_apply, hGg, hz, Function.comp_apply]
 
