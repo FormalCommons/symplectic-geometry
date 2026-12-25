@@ -23,10 +23,10 @@ operator of a loop `S` whose shifted loops `S - δ i`, `δ ∈ [0, μ]`, are non
 map `ζ`, `1`-periodic in `t` and bounded near `+∞`, with `‖a z (jet ζ z)‖ ≤ C e^{-ν s}` there,
 `0 ≤ μ ≤ ν`), there is one constant `C_p` such that the `Lᵖ` norm of `jet ζ` on the window
 `[s, s + 1] × [0, 1]` is at most `C_p e^{-μ s}` for every `p ≤ 2`, in particular every
-`1 ≤ p ≤ 2`, and every `s ≥ s₀`; and the same at `-∞`, on the windows `[s - 1, s] × [0, 1]`, with
-`e^{μ s}`. For every `1 ≤ q < ∞`, the `L^q` norm of `ζ` on these windows has bounds of the same
-form, with constants `C_q`, and so does the `Lᵖ` norm of `jet ζ` for every `p < ∞`, with
-constants `C_p` that depend on `p`.
+`1 ≤ p ≤ 2`, and every `s ≥ s₀`; and the same at `-∞`, on the windows `[s, s + 1] × [0, 1]` with
+`s ≤ s₀ - 1`, with `e^{μ s}`. For every `1 ≤ q < ∞`, the `L^q` norm of `ζ` on these windows has
+bounds of the same form, with constants `C_q`, and so does the `Lᵖ` norm of `jet ζ` for every
+`p < ∞`, with constants `C_p` that depend on `p`.
 
 ## Main results
 
@@ -68,8 +68,7 @@ windows, and the exponents `p < 2`, are handled by
 The `L^q` bounds of `ζ` follow from the `L²` bounds of `jet ζ` on the window and its two
 neighbours by the Sobolev embedding on windows of the cylinder, through
 `TauCeti.CylinderSobolev.exists_eLpNorm_le_mul_exp_of_eLpNorm_jet_le`, which bounds the windows
-next to `s₀`, where a neighbour leaves the range of the hypotheses, by the continuity of `ζ`; at
-`-∞` the windows `[s - 1, s] × [0, 1]` are reindexed as `[r, r + 1] × [0, 1]`.
+next to `s₀`, where a neighbour leaves the range of the hypotheses, by the continuity of `ζ`.
 
 For `p < ∞`, the local estimate is used again, with the exponent `P = max p 2`: the `L^P` bounds
 of `ζ` on four unit windows bound its `L^P` integral on the wider window
@@ -362,8 +361,8 @@ theorem exists_eLpNorm_jet_le_mul_exp_atTop {S : C(AddCircle (1 : ℝ), F →L[�
 
 /-- **Window `Lᵖ` bounds, `p ≤ 2`, at `-∞`.** Under the hypotheses of
 `SymplecticGeometry.Floer.exists_intervalIntegral_norm_sq_le_mul_exp_atBot`, there is `C_p` such
-that, for every `p ≤ 2` and every `s ≤ s₀`, the `Lᵖ` norm of `jet ζ` on the window
-`[s - 1, s] × [0, 1]` is at most `C_p e^{μ s}`. -/
+that, for every `p ≤ 2` and every `s ≤ s₀ - 1`, the `Lᵖ` norm of `jet ζ` on the window
+`[s, s + 1] × [0, 1]` is at most `C_p e^{μ s}`. -/
 theorem exists_eLpNorm_jet_le_mul_exp_atBot {S : C(AddCircle (1 : ℝ), F →L[ℝ] F)}
     (hS : ∀ t v w, (inner ℂ (S t v) w).im + (inner ℂ v (S t w)).im = 0) {μ ν : ℝ} (hμ : 0 ≤ μ)
     (hμν : μ ≤ ν)
@@ -378,8 +377,8 @@ theorem exists_eLpNorm_jet_le_mul_exp_atBot {S : C(AddCircle (1 : ℝ), F →L[�
     {s₀ M C : ℝ} (hM : ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖ζ z‖ ≤ M)
     (hC : ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖a z (jet ζ z)‖ ≤
       C * Real.exp (ν * z.1)) :
-    ∃ Cp : ℝ, ∀ p : ℝ≥0∞, p ≤ 2 → ∀ s ≤ s₀,
-      eLpNorm (jet ζ) p (volume.restrict (Icc (s - 1) s ×ˢ Icc 0 1)) ≤
+    ∃ Cp : ℝ, ∀ p : ℝ≥0∞, p ≤ 2 → ∀ s ≤ s₀ - 1,
+      eLpNorm (jet ζ) p (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) ≤
         ENNReal.ofReal (Cp * Real.exp (μ * s)) := by
   obtain ⟨C', hC'⟩ := exists_intervalIntegral_norm_sq_le_mul_exp_atBot hS hμ hμν hdet hper ha
     hlim hζ hζper hM hC
@@ -404,12 +403,7 @@ theorem exists_eLpNorm_jet_le_mul_exp_atBot {S : C(AddCircle (1 : ℝ), F →L[�
     (p₀ := 2) two_ne_zero
     (ENNReal.mul_ne_top (ENNReal.mul_ne_top hA ENNReal.ofReal_ne_top) ENNReal.ofReal_ne_top)
     (by simpa only [NNReal.coe_ofNat] using hfar)
-  refine ⟨Cp * Real.exp (-μ), fun p hp s hs ↦ ?_⟩
-  have h := hCp p (hp.trans_eq (by simp)) (s - 1) (by simp only [mem_Iic]; linarith)
-  rw [sub_add_cancel] at h
-  refine h.trans_eq (congrArg ENNReal.ofReal ?_)
-  rw [mul_assoc, ← Real.exp_add]
-  ring_nf
+  exact ⟨Cp, fun p hp s hs ↦ hCp p (hp.trans_eq (by simp)) s hs⟩
 
 /-- **Window `L^q` bounds of `ζ`, `q < ∞`, at `+∞`.** Under the hypotheses of
 `SymplecticGeometry.Floer.exists_eLpNorm_jet_le_mul_exp_atTop`, for every `1 ≤ q < ∞` there is
@@ -441,8 +435,8 @@ theorem exists_eLpNorm_le_mul_exp_atTop {S : C(AddCircle (1 : ℝ), F →L[ℝ] 
 
 /-- **Window `L^q` bounds of `ζ`, `q < ∞`, at `-∞`.** Under the hypotheses of
 `SymplecticGeometry.Floer.exists_eLpNorm_jet_le_mul_exp_atBot`, for every `1 ≤ q < ∞` there is
-`C_q` such that, for every `s ≤ s₀`, the `L^q` norm of `ζ` on the window `[s - 1, s] × [0, 1]` is
-at most `C_q e^{μ s}`. -/
+`C_q` such that, for every `s ≤ s₀ - 1`, the `L^q` norm of `ζ` on the window
+`[s, s + 1] × [0, 1]` is at most `C_q e^{μ s}`. -/
 theorem exists_eLpNorm_le_mul_exp_atBot {S : C(AddCircle (1 : ℝ), F →L[ℝ] F)}
     (hS : ∀ t v w, (inner ℂ (S t v) w).im + (inner ℂ v (S t w)).im = 0) {μ ν : ℝ} (hμ : 0 ≤ μ)
     (hμν : μ ≤ ν)
@@ -457,31 +451,16 @@ theorem exists_eLpNorm_le_mul_exp_atBot {S : C(AddCircle (1 : ℝ), F →L[ℝ] 
     {s₀ M C : ℝ} (hM : ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖ζ z‖ ≤ M)
     (hC : ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖a z (jet ζ z)‖ ≤
       C * Real.exp (ν * z.1)) {q : ℝ≥0} (hq : 1 ≤ q) :
-    ∃ Cq : ℝ, ∀ s ≤ s₀, eLpNorm ζ q (volume.restrict (Icc (s - 1) s ×ˢ Icc 0 1)) ≤
+    ∃ Cq : ℝ, ∀ s ≤ s₀ - 1, eLpNorm ζ q (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) ≤
       ENNReal.ofReal (Cq * Real.exp (μ * s)) := by
   obtain ⟨Cp, hCp⟩ := exists_eLpNorm_jet_le_mul_exp_atBot hS hμ hμν hdet hper ha hlim hζ hζper
     hM hC
-  -- The windows `[s - 1, s] × [0, 1]`, `s ≤ s₀`, are the windows `[r, r + 1] × [0, 1]`,
-  -- `r ≤ s₀ - 1`.
   have hT : ∀ r ∈ Iic (s₀ - 1), r ∉ Icc (s₀ - 2) (s₀ - 1) → r - 1 ∈ Iic (s₀ - 1) ∧
       r + 1 ∈ Iic (s₀ - 1) := fun r hr hr' ↦ by
     have h : r < s₀ - 2 := lt_of_not_ge fun h ↦ hr' ⟨h, hr⟩
     exact ⟨mem_Iic.2 (by linarith), mem_Iic.2 (by linarith)⟩
-  have hjet : ∀ r ∈ Iic (s₀ - 1), eLpNorm (jet ζ) 2 (volume.restrict (Icc r (r + 1) ×ˢ Icc 0 1)) ≤
-      ENNReal.ofReal (Cp * Real.exp μ * Real.exp (μ * r)) := fun r hr ↦ by
-    have h := hCp 2 le_rfl (r + 1) (by linarith [mem_Iic.1 hr])
-    rw [add_sub_cancel_right] at h
-    refine h.trans_eq (congrArg ENNReal.ofReal ?_)
-    rw [mul_add, mul_one, Real.exp_add]
-    ring
-  obtain ⟨Cq, hCq⟩ :=
-    CylinderSobolev.exists_eLpNorm_le_mul_exp_of_eLpNorm_jet_le hq hζ hζper hT hjet
-  refine ⟨Cq * Real.exp (-μ), fun s hs ↦ ?_⟩
-  have h := hCq (s - 1) (mem_Iic.2 (by linarith))
-  rw [sub_add_cancel] at h
-  refine h.trans_eq (congrArg ENNReal.ofReal ?_)
-  rw [mul_assoc, ← Real.exp_add]
-  ring_nf
+  exact CylinderSobolev.exists_eLpNorm_le_mul_exp_of_eLpNorm_jet_le hq hζ hζper hT
+    (fun r hr ↦ hCp 2 le_rfl r hr) |>.imp fun Cq hCq s hs ↦ hCq s (mem_Iic.2 hs)
 
 /-- **Window `Lᵖ` bounds of `jet ζ`, `p < ∞`, at `+∞`.** Under the hypotheses of
 `SymplecticGeometry.Floer.exists_eLpNorm_jet_le_mul_exp_atTop`, for every `p < ∞`, in particular
@@ -538,8 +517,8 @@ theorem exists_eLpNorm_jet_le_mul_exp_atTop_of_ne_top {S : C(AddCircle (1 : ℝ)
 
 /-- **Window `Lᵖ` bounds of `jet ζ`, `p < ∞`, at `-∞`.** Under the hypotheses of
 `SymplecticGeometry.Floer.exists_eLpNorm_jet_le_mul_exp_atBot`, for every `p < ∞`, in particular
-every `1 ≤ p < ∞`, there is `C_p` such that, for every `s ≤ s₀`, the `Lᵖ` norm of `jet ζ` on the
-window `[s - 1, s] × [0, 1]` is at most `C_p e^{μ s}`. -/
+every `1 ≤ p < ∞`, there is `C_p` such that, for every `s ≤ s₀ - 1`, the `Lᵖ` norm of `jet ζ` on
+the window `[s, s + 1] × [0, 1]` is at most `C_p e^{μ s}`. -/
 theorem exists_eLpNorm_jet_le_mul_exp_atBot_of_ne_top {S : C(AddCircle (1 : ℝ), F →L[ℝ] F)}
     (hS : ∀ t v w, (inner ℂ (S t v) w).im + (inner ℂ v (S t w)).im = 0) {μ ν : ℝ} (hμ : 0 ≤ μ)
     (hμν : μ ≤ ν)
@@ -554,7 +533,7 @@ theorem exists_eLpNorm_jet_le_mul_exp_atBot_of_ne_top {S : C(AddCircle (1 : ℝ)
     {s₀ M C : ℝ} (hM : ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖ζ z‖ ≤ M)
     (hC : ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖a z (jet ζ z)‖ ≤
       C * Real.exp (ν * z.1)) {p : ℝ≥0∞} (hp : p ≠ ∞) :
-    ∃ Cp : ℝ, ∀ s ≤ s₀, eLpNorm (jet ζ) p (volume.restrict (Icc (s - 1) s ×ˢ Icc 0 1)) ≤
+    ∃ Cp : ℝ, ∀ s ≤ s₀ - 1, eLpNorm (jet ζ) p (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) ≤
       ENNReal.ofReal (Cp * Real.exp (μ * s)) := by
   -- The bound for the exponent `P = max p 2` gives it for `p` on windows of measure one.
   set P : ℝ≥0 := max p.toNNReal 2
@@ -567,16 +546,7 @@ theorem exists_eLpNorm_jet_le_mul_exp_atBot_of_ne_top {S : C(AddCircle (1 : ℝ)
     hP.le
   obtain ⟨s₁, hs₀₁, hs₁⟩ := exists_norm_stationaryJetCoeff_jet_le_atBot (S := S) hμν hper ha hlim hC
   obtain ⟨A, hA, hAu⟩ := exists_setLIntegral_enorm_jet_rpow_le_mul_exp (F := F) S hP
-  -- The windows `[s - 1, s] × [0, 1]`, `s ≤ s₀`, are the windows `[r, r + 1] × [0, 1]`,
-  -- `r ≤ s₀ - 1`.
-  have hCq' : ∀ r ≤ s₀ - 1, eLpNorm ζ P (volume.restrict (Icc r (r + 1) ×ˢ Icc 0 1)) ≤
-      ENNReal.ofReal (Cq * Real.exp μ * Real.exp (μ * r)) := fun r hr ↦ by
-    have h := hCq (r + 1) (by linarith)
-    rw [add_sub_cancel_right] at h
-    refine h.trans_eq (congrArg ENNReal.ofReal ?_)
-    rw [mul_add, mul_one, Real.exp_add]
-    ring
-  set Q := 4 * |Cq * Real.exp μ| ^ (P : ℝ) * Real.exp (2 * P * |μ|)
+  set Q := 4 * |Cq| ^ (P : ℝ) * Real.exp (2 * P * |μ|)
   set E := A * ENNReal.ofReal ((4 * |C| ^ (P : ℝ) + |Q|) * Real.exp (2 * P * |μ|)) *
     ENNReal.ofReal (Real.exp (P * μ))
   have hfar : ∀ s ∈ Iic (s₀ - 1), s ∉ Icc (s₁ - 4) (s₀ - 1) →
@@ -586,7 +556,7 @@ theorem exists_eLpNorm_jet_le_mul_exp_atBot_of_ne_top {S : C(AddCircle (1 : ℝ)
     have hs4 : s < s₁ - 4 := lt_of_not_ge fun h ↦ hs' ⟨h, hs⟩
     -- The `L^P` bounds of `ζ` on four unit windows bound it on the window of width four.
     have hwide := setLIntegral_Ioo_prod_Icc_enorm_rpow_le_of_eLpNorm_le hζ.continuous hPne
-      (c := s + 1 / 2) fun r hr ↦ hCq' r (by
+      (c := s + 1 / 2) fun r hr ↦ hCq r (by
         simp only [mem_insert_iff, mem_singleton_iff] at hr
         rcases hr with rfl | rfl | rfl | rfl <;> linarith)
     refine (lintegral_mono_set (Set.prod_mono (Icc_subset_Ioo (by linarith) (by linarith))
@@ -600,12 +570,7 @@ theorem exists_eLpNorm_jet_le_mul_exp_atBot_of_ne_top {S : C(AddCircle (1 : ℝ)
   obtain ⟨Cp, hCp⟩ := exists_eLpNorm_le_mul_exp_of_setLIntegral_rpow_le (continuous_jet hζ)
     hPne (ENNReal.mul_ne_top (ENNReal.mul_ne_top hA ENNReal.ofReal_ne_top) ENNReal.ofReal_ne_top)
     hfar
-  refine ⟨Cp * Real.exp (-μ), fun s hs ↦ ?_⟩
-  have h := hCp p hpP (s - 1) (by simp only [mem_Iic]; linarith)
-  rw [sub_add_cancel] at h
-  refine h.trans_eq (congrArg ENNReal.ofReal ?_)
-  rw [mul_assoc, ← Real.exp_add]
-  ring_nf
+  exact ⟨Cp, fun s hs ↦ hCp p hpP s hs⟩
 
 end SymplecticGeometry.Floer
 
