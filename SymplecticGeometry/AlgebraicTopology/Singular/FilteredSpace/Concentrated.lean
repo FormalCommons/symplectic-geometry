@@ -367,16 +367,11 @@ private lemma cycles_exact (n : ℕ) :
         τ₃ := cyclesι (hX := hX) (R := R) n
         comm₁₂ := by
           dsimp only
-          -- The source of `φ.τ₁` is the total pair of `filteredSpaceBaseTriple`, which is the pair
-          -- `TopPair.ofInclusion` of `filteredSpaceCyclesι` only after unfolding
-          -- `TopTriple.totalPair`. `filteredSpaceCyclesι_comp_eqToHom` is stated over the latter
-          -- pair, so `rw` matches neither it nor `Category.id_comp` here, and the two sides agree
-          -- only up to that unfolding.
-          erw [← filteredSpaceCyclesι_comp_eqToHom R hX n
-            (congrArg (TopPair.singularHomology · R (n + 1))
-              (filteredSpace_ofInclusion_succ hX n).symm)]
-          simp only [cyclesι, eqToHom_trans, eqToIso.inv]
-          erw [Category.id_comp, Category.assoc, eqToHom_trans]
+          refine (Category.id_comp _).trans (Eq.trans ?_
+            (filteredSpaceCyclesι_comp_eqToHom_assoc R hX n
+              (congrArg (TopPair.singularHomology · R (n + 1))
+                (filteredSpace_ofInclusion_succ hX n).symm) _))
+          simp only [cyclesι, eqToIso.inv, eqToHom_trans]
           rfl
         comm₂₃ := by
           simp [cyclesι, filteredSpaceChainComplexD_eq_filteredSpaceBaseδ_comp] }
