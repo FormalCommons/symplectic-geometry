@@ -99,10 +99,10 @@ theorem exists_strictMono_forall_isRescalingTree {s : Type} [Finite s] {y : s �
         (c : P.ι → ℕ → ℝ × ℝ) (ε : P.ι → ℕ → ℝ),
         P.IsRescalingTree (fun (b : {b // q b = p.val}) ν ↦ y b ν) p.val φ e c ε)
     (fun p _ φ hφ ↦ by
+      have := Finite.one_lt_card_iff_nontrivial.1 p.property
       obtain ⟨ψ, hψ, P, e, c, ε, h⟩ :=
         exists_strictMono_bubbleLevelTree_of_tendsto (s := {b // q b = p.val})
           (z := fun b ν ↦ y b (φ ν)) (q := p.val)
-          (by rw [← Nat.card_eq_fintype_card]; exact p.property)
           (fun ν a a' h ↦ Subtype.ext (hy (φ ν) h))
           (fun b ↦ by simpa only [b.property, comp_def] using (hq b.val).comp hφ.tendsto_atTop)
           p.val
