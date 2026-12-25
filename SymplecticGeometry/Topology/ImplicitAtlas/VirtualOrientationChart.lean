@@ -81,6 +81,12 @@ is where the isomorphism for `I` takes the germ of `σ`.
 * `TauCeti.ImplicitAtlasWithBoundary.virtualOrientationSheafChartIso_footprint`: for `I ⊆ J`, the
   isomorphisms for `I` and `J` are compatible with `ψ_IJ` through
   `regZeroSetSliceOrientationIso`.
+* `TauCeti.ImplicitAtlasWithBoundary.hom_ext_of_pullback_regZeroSetFootprint_map` and
+  `TauCeti.ImplicitAtlasWithBoundary.isIso_of_isIso_pullback_regZeroSetFootprint_map`: a
+  morphism of sheaves of `k`-modules on `X` is determined by its pullbacks along the maps
+  `ψ_I : Z_I → X`, and is an isomorphism once they all are. These maps cover `X`
+  (`exists_regZeroSetFootprint_eq`), so this is the case of
+  `TopCat.Sheaf.jointlyFaithful_pullback` and `TopCat.Sheaf.jointlyReflectIsomorphisms_pullback`.
 
 Neither the invertibility of the orders of the groups `Γ_α` nor any hypothesis on `X` is used.
 
@@ -418,6 +424,31 @@ theorem virtualOrientationSheafChartIso_footprint (hA : 𝒜.IsLocallyOrientable
   -- `rfl`: as above, the two sides differ by the components of `Opens.sheafRestrict.map` and
   -- identity `eqToHom`s
   rfl
+
+/-- **Morphisms are determined on the charts.** Two morphisms `f g : F ⟶ G` of sheaves of
+`k`-modules on `X` are equal if their pullbacks along the maps `Z_I → X`, the footprint map
+followed by the inclusion of `V_I`, are equal for every finite set of indices `I`
+(`TopCat.Sheaf.jointlyFaithful_pullback`, since these maps cover `X`). -/
+theorem hom_ext_of_pullback_regZeroSetFootprint_map
+    {F G : (TopCat.of X).Sheaf (ModuleCat.{w} k)} {f g : F ⟶ G}
+    (h : ∀ I : Finset A, (Sheaf.pullback _ (ofHom (𝒜.regZeroSetFootprint I) ≫
+        ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).map f =
+      (Sheaf.pullback _ (ofHom (𝒜.regZeroSetFootprint I) ≫
+        ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).map g) :
+    f = g :=
+  (Sheaf.jointlyFaithful_pullback _ 𝒜.exists_regZeroSetFootprint_eq).map_injective h
+
+/-- **Isomorphisms are detected on the charts.** A morphism `f : F ⟶ G` of sheaves of `k`-modules
+on `X` is an isomorphism if its pullback along the map `Z_I → X`, the footprint map followed by
+the inclusion of `V_I`, is one for every finite set of indices `I`
+(`TopCat.Sheaf.jointlyReflectIsomorphisms_pullback`, since these maps cover `X`). -/
+theorem isIso_of_isIso_pullback_regZeroSetFootprint_map
+    {F G : (TopCat.of X).Sheaf (ModuleCat.{w} k)} (f : F ⟶ G)
+    (h : ∀ I : Finset A, IsIso ((Sheaf.pullback _ (ofHom (𝒜.regZeroSetFootprint I) ≫
+      ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).map f)) :
+    IsIso f :=
+  (Sheaf.jointlyReflectIsomorphisms_pullback _ 𝒜.exists_regZeroSetFootprint_eq).isIso_iff f |>.2 h
+
 end TauCeti.ImplicitAtlasWithBoundary
 
 end
