@@ -215,7 +215,7 @@ map. Read through Tau Ceti's `TopCat.Sheaf.stalkPullbackIso` for the inclusions
 `regZeroSetOverlapOrientationIso h` on the stalks at `z` is the map of
 `regZeroSetSliceOrientationIso h` on the stalks at `j z`, read through `stalkPullbackIso` for `w`
 and `ψ`, between the identifications of the stalks of `𝓕_J` at the equal points `z` and `w (j z)`
-of `Z_J`, and of `𝓕_I` at the equal points `ψ (j z)` and `p z` of `Z_I`. -
+of `Z_J`, and of `𝓕_I` at the equal points `ψ (j z)` and `p z` of `Z_I`. -/
 theorem stalkPullbackIso_hom_comp_stalkFunctor_map_regZeroSetOverlapOrientationIso_hom
     {I J : Finset A} (h : I ⊆ J)
     (z : TopCat.of ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I))) :
