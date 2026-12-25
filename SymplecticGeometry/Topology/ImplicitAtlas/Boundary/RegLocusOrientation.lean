@@ -101,7 +101,7 @@ theorem interior_regLocus_boundaryAtlas (I : Finset A) :
 /-- The manifold boundary of `X_I^reg` for the half-space model of
 `halfSpaceFunctionalOrZero (regLocusDim I)`, where this functional is nonzero, is that for the model
 `modelWithCornersHalfSpaceOrSelf (regLocusDim I)` of its charts. -/
-private theorem boundary_halfSpaceModelWithCorners_regLocus (I : Finset A)
+theorem boundary_halfSpaceModelWithCorners_regLocus (I : Finset A)
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
     letI := 𝒜.regLocusChartedSpace I
     ((halfSpaceFunctionalOrZero (𝒜.regLocusDim I)).halfSpaceModelWithCorners hf).boundary
@@ -125,6 +125,16 @@ def regLocusBoundaryHomeomorph (I : Finset A)
       (Homeomorph.setCongr ((𝒜.range_regLocusBoundaryInclusion I).trans
         (by rw [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary]))))
 
+theorem regLocusBoundaryHomeomorph_def (I : Finset A)
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
+    𝒜.regLocusBoundaryHomeomorph I hf =
+      letI := 𝒜.regLocusChartedSpace I
+      (Homeomorph.setCongr (𝒜.boundary_halfSpaceModelWithCorners_regLocus I hf)).trans
+        ((𝒜.isOpenEmbedding_regLocusBoundaryInclusion I).isEmbedding.toHomeomorph.trans
+          (Homeomorph.setCongr ((𝒜.range_regLocusBoundaryInclusion I).trans
+            (by rw [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary])))) :=
+  (rfl)
+
 /-- The homeomorphism `regLocusBoundaryHomeomorph` sends a point to itself. -/
 @[simp]
 theorem coe_regLocusBoundaryHomeomorph_apply (I : Finset A)
@@ -138,6 +148,16 @@ theorem coe_regLocusBoundaryHomeomorph_apply (I : Finset A)
   letI := 𝒜.regLocusChartedSpace I
   coe_regLocusBoundaryInclusion_apply 𝒜 I
     ⟨x, (𝒜.boundary_halfSpaceModelWithCorners_regLocus I hf) ▸ x.property⟩
+
+/-- The inverse of `regLocusBoundaryHomeomorph` sends a point to itself. -/
+@[simp]
+theorem coe_regLocusBoundaryHomeomorph_symm_apply (I : Finset A)
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0)
+    (y : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I) :
+    (((𝒜.regLocusBoundaryHomeomorph I hf).symm y : 𝒜.regLocus I) : T I) =
+      (y : 𝒜.boundary I) := by
+  conv_rhs => rw [← (𝒜.regLocusBoundaryHomeomorph I hf).apply_symm_apply y]
+  rw [coe_regLocusBoundaryHomeomorph_apply]
 
 /-- **The homeomorphism `regLocusBoundaryHomeomorph` is equivariant.** It intertwines the
 restriction to the manifold boundary (`Homeomorph.restrictModelWithCornersBoundary`) of the action
