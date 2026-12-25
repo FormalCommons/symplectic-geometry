@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.TameHermitian
 public import SymplecticGeometry.LinearAlgebra.Symplectic.TameUnitaryNormalization
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import SymplecticGeometry.LinearAlgebra.Complex.LinearIndependent
 
 /-!
 # Unitary normalization of a complex frame on the tangent space of a tame structure
@@ -38,12 +39,13 @@ the normed structures that the Hermitian product puts on `T_x M`.
 * `TauCeti.SmoothTwoForm.Tames.unitaryNormalizationAt`: the unitary normalization of `Φ₀` at
   `x`, with `TauCeti.SmoothTwoForm.Tames.unitaryNormalizationAt_apply` and
   `TauCeti.SmoothTwoForm.Tames.unitaryNormalizationAt_apply_basis`.
-* `TauCeti.SmoothTwoForm.Tames.unitaryNormalizationAt_I_smul`,
+* `TauCeti.SmoothTwoForm.Tames.unitaryNormalizationAt_smul`,
+  `TauCeti.SmoothTwoForm.Tames.unitaryNormalizationAt_I_smul`,
   `TauCeti.SmoothTwoForm.Tames.bijective_unitaryNormalizationAt` and
-  `TauCeti.SmoothTwoForm.Tames.hermitianCoreAt_inner_unitaryNormalizationAt`: it intertwines `i`
-  with `J_x`, is bijective, and carries the inner product of `F` to the Hermitian product.
-* `TauCeti.SmoothTwoForm.Tames.unitaryNormalizationAt_congr`: it depends only on `J`, `x` and
-  `Φ₀`.
+  `TauCeti.SmoothTwoForm.Tames.hermitianCoreAt_inner_unitaryNormalizationAt`: it is complex linear
+  for `J_x`, is bijective, and carries the inner product of `F` to the Hermitian product.
+* `TauCeti.SmoothTwoForm.Tames.unitaryNormalizationAt_congr`: it depends only on `ω`, `J`, `x`
+  and `Φ₀`, not on the proof of tameness.
 * `TauCeti.SmoothAlmostComplexStructure.linearIndependent_comp_of_map_I_smul`: an injective
   `Φ₀` with `Φ₀ (i • v) = J_x (Φ₀ v)` carries a family of `F` that is linearly independent over
   `ℂ` to one of `T_x M` that is linearly independent for `J_x`, as the positivity of the squared
@@ -168,6 +170,17 @@ theorem unitaryNormalizationAt_apply_basis (h : ω.Tames J) (e : OrthonormalBasi
   -- which `rw` cannot use here since `TangentSpace I x` is `E` only by unfolding.
   exact SymplecticForm.Tames.unitaryNormalization_apply_basis _ e _ k
 
+/-- The unitary normalization at `x` is complex linear for the complex structure of `J_x`. -/
+theorem unitaryNormalizationAt_smul (h : ω.Tames J) (e : OrthonormalBasis ι ℂ F) (x : M)
+    (Φ₀ : F →L[ℝ] E) (z : ℂ) (v : F) :
+    letI := (J.almostComplexStructureAt x).complexModule
+    -- `HSMul` is given its types, since `z • _` would look for a complex action on `E`.
+    (h.unitaryNormalizationAt e x Φ₀ (z • v) : TangentSpace I x) =
+      @HSMul.hSMul ℂ (TangentSpace I x) _ _ z (h.unitaryNormalizationAt e x Φ₀ v) := by
+  -- `unitaryNormalizationAt` is `unitaryNormalization` at `x` (`unitaryNormalizationAt_apply_eq`),
+  -- which `rw` cannot use here since `TangentSpace I x` is `E` only by unfolding.
+  exact SymplecticForm.Tames.unitaryNormalization_smul _ e _ z v
+
 /-- The unitary normalization at `x` intertwines multiplication by `i` on `F` with `J_x`. -/
 theorem unitaryNormalizationAt_I_smul (h : ω.Tames J) (e : OrthonormalBasis ι ℂ F) (x : M)
     (Φ₀ : F →L[ℝ] E) (v : F) :
@@ -201,15 +214,17 @@ theorem hermitianCoreAt_inner_unitaryNormalizationAt (h : ω.Tames J)
   exact SymplecticForm.Tames.inner_unitaryNormalization _ e hinj (fun v ↦
     (hΦ₀ v).trans (J.almostComplexStructureAt_apply x (Φ₀ v)).symm) u v
 
-/-- **The unitary normalization depends only on the structure, the point and `Φ₀`**: for equal
-structures, equal points and equal maps it is the same map, whichever proofs of tameness are
-given. So a family `Φ₀` that is periodic along a periodic map, for structures that agree at the
-corresponding points, has a periodic unitary normalization. -/
-theorem unitaryNormalizationAt_congr {J' : SmoothAlmostComplexStructure I M} (hJ : J = J')
-    (h : ω.Tames J) (h' : ω.Tames J') (e : OrthonormalBasis ι ℂ F) {x x' : M} (hx : x = x')
-    {Φ₀ Φ₀' : F →L[ℝ] E} (hΦ : Φ₀ = Φ₀') :
+/-- **The unitary normalization depends only on the form, the structure, the point and `Φ₀`**:
+for equal two-forms, equal almost complex structures (equal as structures on all of `M`), equal
+points and equal maps it is the same map, whichever proofs of tameness are given. So a family of
+structures with `J (t + 1) = J t`, say, and a family `Φ₀` with the same period have a periodic
+unitary normalization. -/
+theorem unitaryNormalizationAt_congr {ω' : SmoothTwoForm I M}
+    {J' : SmoothAlmostComplexStructure I M} (hω : ω = ω') (hJ : J = J') (h : ω.Tames J)
+    (h' : ω'.Tames J') (e : OrthonormalBasis ι ℂ F)
+    {x x' : M} (hx : x = x') {Φ₀ Φ₀' : F →L[ℝ] E} (hΦ : Φ₀ = Φ₀') :
     h.unitaryNormalizationAt e x Φ₀ = h'.unitaryNormalizationAt e x' Φ₀' := by
-  subst hJ hx hΦ
+  subst hω hJ hx hΦ
   rfl
 
 end TauCeti.SmoothTwoForm.Tames
@@ -227,10 +242,15 @@ theorem linearIndependent_comp_of_map_I_smul {ι : Type*} {b : ι → F}
     (hb : LinearIndependent ℂ b) {x : M} {Φ₀ : F →L[ℝ] E} (hinj : Function.Injective Φ₀)
     (hΦ₀ : ∀ v, Φ₀ (Complex.I • v) = J x (Φ₀ v)) :
     letI := (J.almostComplexStructureAt x).complexModule
-    LinearIndependent (M := TangentSpace I x) ℂ (fun k ↦ Φ₀ (b k)) :=
-  AlmostComplexStructure.linearIndependent_comp_of_map_I_smul (J := J.almostComplexStructureAt x)
-    (Φ₀ := Φ₀.toLinearMap) hb hinj fun v ↦
-      (hΦ₀ v).trans (J.almostComplexStructureAt_apply x (Φ₀ v)).symm
+    LinearIndependent (M := TangentSpace I x) ℂ (fun k ↦ Φ₀ (b k)) := by
+  let := (J.almostComplexStructureAt x).complexModule
+  have := (J.almostComplexStructureAt x).complexModule_isScalarTower
+  -- The `show` gives `Φ₀` the module structures of `T_x M`, which carry the complex structure of
+  -- `J_x`, in place of those of `E`.
+  refine LinearMap.linearIndependent_comp_of_map_I_smul
+    (u := show F →ₗ[ℝ] TangentSpace I x from Φ₀.toLinearMap) hinj (fun v ↦ ?_) hb
+  rw [(J.almostComplexStructureAt x).complexModule_I_smul, J.almostComplexStructureAt_apply]
+  exact hΦ₀ v
 
 end TauCeti.SmoothAlmostComplexStructure
 

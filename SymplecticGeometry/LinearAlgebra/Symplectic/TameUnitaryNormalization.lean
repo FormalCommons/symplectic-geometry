@@ -8,7 +8,9 @@ module
 public import SymplecticGeometry.LinearAlgebra.Symplectic.TameHermitian
 public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-import TauCeti.LinearAlgebra.Complex.Module
+import SymplecticGeometry.LinearAlgebra.Complex.LinearIndependent
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # Unitary normalization of a complex frame for a tame pair
@@ -43,8 +45,6 @@ parameter, never meets these structures.
   `TauCeti.SymplecticForm.Tames.inner_unitaryNormalization` and
   `TauCeti.SymplecticForm.Tames.bijective_unitaryNormalization`: `Φ` intertwines `i` with `J`,
   carries the inner product of `F` to the Hermitian product, and is bijective.
-* `TauCeti.AlmostComplexStructure.linearIndependent_comp_of_map_I_smul`: an injective real-linear
-  map with `Φ₀ (i • v) = J (Φ₀ v)` preserves linear independence over `ℂ`.
 
 ## References
 
@@ -54,35 +54,7 @@ parameter, never meets these structures.
 
 public section
 
-open Finset TauCeti.AlmostComplexStructure
-
-namespace TauCeti.AlmostComplexStructure
-
-variable {V F : Type*} [AddCommGroup V] [Module ℝ V] {J : AlmostComplexStructure V}
-  [AddCommGroup F] [Module ℝ F] [Module ℂ F] [IsScalarTower ℝ ℂ F] {Φ₀ : F →ₗ[ℝ] V}
-
-omit [IsScalarTower ℝ ℂ F] in
-/-- A real-linear map `Φ₀` from a complex vector space with `Φ₀ (i • v) = J (Φ₀ v)` commutes with
-multiplication by `i` for the complex structure of `J`. -/
-lemma map_I_smul_eq_complexModule_I_smul (hΦ₀ : ∀ v, Φ₀ (Complex.I • v) = J (Φ₀ v)) (v : F) :
-    letI := J.complexModule
-    Φ₀ (Complex.I • v) = Complex.I • Φ₀ v := by
-  rw [hΦ₀, J.complexModule_I_smul]
-
-/-- If the real-linear map `Φ₀` from a complex vector space is injective and intertwines
-multiplication by `i` with `J`, it carries a family that is linearly independent over `ℂ` to a
-family that is linearly independent over `ℂ` for the complex structure of `J`. -/
-theorem linearIndependent_comp_of_map_I_smul {ι : Type*} {b : ι → F} (hb : LinearIndependent ℂ b)
-    (hinj : Function.Injective Φ₀) (hΦ₀ : ∀ v, Φ₀ (Complex.I • v) = J (Φ₀ v)) :
-    letI := J.complexModule
-    LinearIndependent ℂ (Φ₀ ∘ b) := by
-  let := J.complexModule
-  have := J.complexModule_isScalarTower
-  have := hb.map' (Φ₀.complexOfMapISmul (map_I_smul_eq_complexModule_I_smul hΦ₀))
-    (LinearMap.ker_eq_bot.2 (by rwa [LinearMap.coe_complexOfMapISmul]))
-  rwa [LinearMap.coe_complexOfMapISmul] at this
-
-end TauCeti.AlmostComplexStructure
+open Finset
 
 namespace TauCeti.SymplecticForm.Tames
 
@@ -191,27 +163,24 @@ Gram–Schmidt outputs and `•` the complex structure of `J`. -/
 theorem unitaryNormalization_apply (h : ω.Tames J) (e : OrthonormalBasis ι ℂ F)
     (Φ₀ : F →ₗ[ℝ] V) (v : F) :
     letI := J.complexModule
-    h.unitaryNormalization e Φ₀ v = ∑ k, inner ℂ (e k) v • h.gramSchmidtNormed (Φ₀ ∘ e) k := by
+    h.unitaryNormalization e Φ₀ v =
+      ∑ k, inner ℂ (e k) v • h.gramSchmidtNormed (fun i ↦ Φ₀ (e i)) k := by
   let := J.complexModule
   have := J.complexModule_isScalarTower
   rw [unitaryNormalization, LinearMap.restrictScalars_apply, Module.Basis.constr_apply_fintype]
   simp only [Module.Basis.equivFun_apply, OrthonormalBasis.coe_toBasis_repr_apply,
     OrthonormalBasis.repr_apply_apply]
-  -- The two sides differ only by `Function.comp`.
-  rfl
 
 /-- The unitary normalization sends the `k`-th vector of the basis `e` to the `k`-th normalized
 Gram–Schmidt output of the vectors `Φ₀ (e i)`. -/
 @[simp]
 theorem unitaryNormalization_apply_basis (h : ω.Tames J) (e : OrthonormalBasis ι ℂ F)
     (Φ₀ : F →ₗ[ℝ] V) (k : ι) :
-    h.unitaryNormalization e Φ₀ (e k) = h.gramSchmidtNormed (Φ₀ ∘ e) k := by
+    h.unitaryNormalization e Φ₀ (e k) = h.gramSchmidtNormed (fun i ↦ Φ₀ (e i)) k := by
   let := J.complexModule
   have := J.complexModule_isScalarTower
   rw [unitaryNormalization, LinearMap.restrictScalars_apply, ← e.coe_toBasis,
     Module.Basis.constr_basis]
-  -- The two sides differ only by `Function.comp`.
-  rfl
 
 /-- The unitary normalization is complex linear for the complex structure of `J`. -/
 theorem unitaryNormalization_smul (h : ω.Tames J) (e : OrthonormalBasis ι ℂ F)
@@ -239,10 +208,12 @@ theorem inner_unitaryNormalization (h : ω.Tames J) (e : OrthonormalBasis ι ℂ
   let := J.complexModule
   let := h.hermitianCore.toNormedAddCommGroup
   let := InnerProductSpace.ofCore h.hermitianCore.toCore
-  have hon : Orthonormal ℂ (h.gramSchmidtNormed (Φ₀ ∘ e)) := by
+  have := J.complexModule_isScalarTower
+  have hon : Orthonormal ℂ (h.gramSchmidtNormed (fun i ↦ Φ₀ (e i))) := by
     rw [gramSchmidtNormed_def]
     exact InnerProductSpace.gramSchmidtNormed_orthonormal
-        (linearIndependent_comp_of_map_I_smul e.toBasis.linearIndependent hinj hΦ₀)
+      (Φ₀.linearIndependent_comp_of_map_I_smul hinj (fun v ↦ by rw [hΦ₀, J.complexModule_I_smul])
+        e.toBasis.linearIndependent)
   rw [unitaryNormalization_apply, unitaryNormalization_apply, ← e.sum_inner_mul_inner u v]
   refine (hon.inner_sum _ _ univ).trans (sum_congr rfl fun k _ ↦ ?_)
   rw [inner_conj_symm]
@@ -253,23 +224,19 @@ theorem bijective_unitaryNormalization (h : ω.Tames J) (e : OrthonormalBasis ι
     {Φ₀ : F →ₗ[ℝ] V} (hbij : Function.Bijective Φ₀) (hΦ₀ : ∀ v, Φ₀ (Complex.I • v) = J (Φ₀ v)) :
     Function.Bijective (h.unitaryNormalization e Φ₀) := by
   let := J.complexModule
-  have := J.complexModule_isScalarTower
   let := h.hermitianCore.toNormedAddCommGroup
   let := InnerProductSpace.ofCore h.hermitianCore.toCore
-  refine ⟨(injective_iff_map_eq_zero _).2 fun u hu ↦ ?_, fun w ↦ ?_⟩
-  · have := inner_unitaryNormalization h e hbij.1 hΦ₀ u u
-    rw [hu] at this
-    exact inner_self_eq_zero.1 (this.symm.trans (inner_zero_left _))
-  · obtain ⟨v, rfl⟩ := hbij.2 w
-    have hw : Φ₀ v ∈ Submodule.span ℂ (Set.range (h.gramSchmidtNormed (Φ₀ ∘ e))) := by
-      rw [gramSchmidtNormed_def, InnerProductSpace.span_gramSchmidtNormed_range,
-        InnerProductSpace.span_gramSchmidt, ← e.sum_repr v, map_sum]
-      exact Submodule.sum_mem _ fun k _ ↦ by
-        rw [Φ₀.map_smul_of_map_I_smul (map_I_smul_eq_complexModule_I_smul hΦ₀)]
-        exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨k, rfl⟩)
-    obtain ⟨c, hc⟩ := Submodule.mem_span_range_iff_exists_fun ℂ |>.1 hw
-    refine ⟨∑ k, c k • e k, ?_⟩
-    simp only [map_sum, unitaryNormalization_smul, unitaryNormalization_apply_basis, hc]
+  have hinj : Function.Injective (h.unitaryNormalization e Φ₀) :=
+    (injective_iff_map_eq_zero _).2 fun u hu ↦ by
+      have := inner_unitaryNormalization h e hbij.1 hΦ₀ u u
+      rw [hu] at this
+      exact inner_self_eq_zero.1 (this.symm.trans (inner_zero_left _))
+  -- Surjectivity follows by dimension, since `Φ₀` identifies `F` with `V` over `ℝ`.
+  have : FiniteDimensional ℂ F := .of_basis e.toBasis
+  have : FiniteDimensional ℝ F := .complexToReal F
+  have : FiniteDimensional ℝ V := .equiv (LinearEquiv.ofBijective Φ₀ hbij)
+  exact ⟨hinj, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
+    (LinearEquiv.ofBijective Φ₀ hbij).finrank_eq).1 hinj⟩
 
 end TauCeti.SymplecticForm.Tames
 
