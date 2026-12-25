@@ -47,6 +47,7 @@ of its ancestors (`TauCeti.exists_isAncestor_parent_eq_none`,
   which each child's sphere takes at `∞` the value of its parent's sphere at its point `w`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.recenter`: the same tree with its root pinned to
   another point.
+* `SymplecticGeometry.Floer.BubbleLevelTree.single`: the tree with a single level.
 * `SymplecticGeometry.Floer.BubbleLevelTree.nodeData`: the nodes of its tree of spheres.
 * `SymplecticGeometry.Floer.BubbleLevelTree.treeCurve`: its tree of spheres, with its mark at
   `∞` of the root's sphere.
@@ -336,6 +337,37 @@ theorem isAttached_recenter_iff {M : Type*} {u : T.ι → OnePoint ℂ → M} :
   rw [T.recenter_w_of_parent_eq_some w₁ h]
 
 end recenter
+
+section single
+
+/-- **The tree of bubble levels with a single level**, its root, pinned at `w₀`. It is reducible,
+so that its levels are seen to be `Unit`. -/
+abbrev single (w₀ : ℝ × ℝ) : BubbleLevelTree w₀ where
+  ι := Unit
+  root := ()
+  parent _ := none
+  parent_eq_none_iff _ := iff_of_true rfl rfl
+  wellFounded_parent := ⟨fun _ ↦ ⟨_, fun _ h ↦ by simp at h⟩⟩
+  w _ := w₀
+  w_root := rfl
+  injOn_w _ _ h := by simp at h
+
+/-- The levels of `single w₀` are `Unit`. -/
+@[simp]
+theorem single_ι : (single w₀).ι = Unit :=
+  rfl
+
+/-- The root of `single w₀` is its only level. -/
+@[simp]
+theorem single_root : (single w₀).root = () :=
+  rfl
+
+/-- The only level of `single w₀` has no parent. -/
+@[simp]
+theorem single_parent (i : (single w₀).ι) : (single w₀).parent i = none :=
+  rfl
+
+end single
 
 section lift
 
