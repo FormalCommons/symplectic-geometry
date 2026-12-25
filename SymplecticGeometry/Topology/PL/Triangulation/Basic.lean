@@ -858,6 +858,15 @@ theorem e_symm_ofVertexEquiv_apply_val {s : OrderedTriangulation M} {t : Ordered
   rw [← coe_toHomeomorph, ofVertexEquiv_toHomeomorph, Homeomorph.trans_apply,
     Homeomorph.trans_apply, Homeomorph.symm_apply_apply, realizationEquivOfMapEq_apply_val]
 
+/-- If the piecewise-linear homeomorphism given by an equivalence `g` of vertices is the identity,
+then the barycentric coordinates of each point for `t` are its coordinates for `s`, pushed forward
+along `g`. -/
+theorem e_symm_val_eq_mapDomain_of_coe_ofVertexEquiv_eq_id {s t : OrderedTriangulation M}
+    (g : s.ι ≃ t.ι) (hK : s.K.toPreAbstractSimplicialComplex.map g.toEmbedding =
+      t.K.toPreAbstractSimplicialComplex) (hg : ⇑(ofVertexEquiv g hK) = id) (x : M) :
+    (t.e.symm x).val = Finsupp.mapDomain g (s.e.symm x).val := by
+  rw [← e_symm_ofVertexEquiv_apply_val g hK x, hg, id]
+
 /-- The piecewise-linear homeomorphism given by the identity of the vertices is the identity. -/
 @[simp]
 theorem ofVertexEquiv_refl {s : OrderedTriangulation M}
