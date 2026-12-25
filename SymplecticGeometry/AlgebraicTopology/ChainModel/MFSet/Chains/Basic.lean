@@ -130,9 +130,12 @@ morphisms of MF-sets in `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.C
 `ModuleCat.of ℤ (Y.intChains X n)` itself, so that `simp` and `rw` see the elements and the
 morphisms of its modules as chains, and apply lemmas such as `map_add` and `ModuleCat.hom_ofHom` to
 them. Its differential is the separate definition `SymplecticGeometry.MFSet.intChainComplexD`, so
-that unfolding the complex leaves a term that `SymplecticGeometry.MFSet.intChainComplexD_succ`
-rewrites. The complex over `R` is an extension of scalars, whose modules are `R ⊗[ℤ]` the chains
-only through `SymplecticGeometry.MFSet.chainsXIso`.
+that unfolding the complex leaves a head symbol that carries the complex's own `simp` lemmas:
+`SymplecticGeometry.MFSet.intChainComplexD_succ`, and
+`SymplecticGeometry.MFSet.intChainComplexD_comp_intChainComplexD`, which takes the place of
+`HomologicalComplex.d_comp_d` once `simp` has unfolded the complex. The complex over `R` is an
+extension of scalars, whose modules are `R ⊗[ℤ]` the chains only through
+`SymplecticGeometry.MFSet.chainsXIso`.
 
 ## References
 
@@ -735,6 +738,12 @@ abbrev intChainComplex : ChainComplex (ModuleCat.{max u v} ℤ) ℕ where
     rintro _ _ k rfl rfl
     rw [intChainComplexD_succ, intChainComplexD_succ, ← ModuleCat.ofHom_comp,
       intDifferential_comp_intDifferential, ModuleCat.ofHom_zero]
+
+/-- Two consecutive differentials `SymplecticGeometry.MFSet.intChainComplexD` compose to zero. -/
+@[reassoc (attr := simp)]
+theorem intChainComplexD_comp_intChainComplexD (i j k : ℕ) :
+    Y.intChainComplexD X i j ≫ Y.intChainComplexD X j k = 0 :=
+  (Y.intChainComplex X).d_comp_d i j k
 
 /-- The module of the complex of chains in degree `n` is the module of chains of degree `n`. -/
 theorem intChainComplex_X (n : ℕ) :
