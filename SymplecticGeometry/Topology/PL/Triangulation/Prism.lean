@@ -441,32 +441,6 @@ theorem image_e_realizationPolyhedron_prismLevel_one :
 
 variable {r} {L : s.Retriangulation} {c : ℝ}
 
-/-- If the prism complex at level `c` is the copy of the complex of a retriangulation `L` there, a
-finite set `σ` of points of the coordinate space is a face of `L` exactly when its copy at
-level `c` is a face of the prism complex. -/
-theorem map_sectL_mem_prismComplex_faces_iff
-    (h : r.prismComplex.restrict {p | p.2 = c} = L.complex.atLevel c)
-    {σ : Finset (s.ι → ℝ)} :
-    σ.map (Function.Embedding.sectL _ c) ∈ r.prismComplex.faces ↔ σ ∈ L.complex.faces := by
-  have hlev : ((σ.map (Function.Embedding.sectL _ c) : Finset _) : Set ((s.ι → ℝ) × ℝ)) ⊆
-      {p | p.2 = c} := by
-    simp [Set.subset_def]
-  refine (and_iff_left hlev).symm.trans ?_
-  rw [← Geometry.SimplicialComplex.mem_restrict_faces, h,
-    Geometry.SimplicialComplex.mem_atLevel_faces]
-  refine ⟨fun ⟨τ, hτ, hτσ⟩ => ?_, fun hσ => ⟨σ, hσ, by simp⟩⟩
-  rw [Finset.coe_map] at hτσ
-  rwa [← Finset.coe_inj.mp ((Prod.mk_left_injective c).image_injective hτσ)]
-
-/-- If the prism complex at level `c` is the copy of the complex of a retriangulation `L` there,
-the point `(v, c)` is a vertex of the prism complex exactly when `v` is a vertex of `L`. -/
-theorem mk_mem_vertices_prismComplex_iff
-    (h : r.prismComplex.restrict {p | p.2 = c} = L.complex.atLevel c) {v : s.ι → ℝ} :
-    (v, c) ∈ r.prismComplex.vertices ↔ v ∈ L.complex.vertices := by
-  rw [Geometry.SimplicialComplex.mem_vertices, Geometry.SimplicialComplex.mem_vertices,
-    ← map_sectL_mem_prismComplex_faces_iff h, Finset.map_singleton,
-    Function.Embedding.sectL_apply]
-
 /-- The vertices of the subcomplex of the prism at level `c` are the vertices of the prism at
 level `c`. -/
 theorem mem_vertices_prismLevel_iff {p : r.prism.ι} :
@@ -480,11 +454,13 @@ the vertices of the subcomplex of the prism at level `c` correspond to the verti
 vertex `(v, c)` corresponds to `v`. -/
 def prismLevelVerticesEquiv (h : r.prismComplex.restrict {p | p.2 = c} = L.complex.atLevel c) :
     (r.prismLevel c).vertices ≃ L.complex.Vertex where
-  toFun p := ⟨p.val.val.1, (mk_mem_vertices_prismComplex_iff h).mp <| by
-    rw [show (p.val.val.1, c) = p.val.val from
-      Prod.ext rfl (mem_vertices_prismLevel_iff.mp p.property).symm]
-    exact p.val.property⟩
-  invFun v := ⟨⟨(v.val, c), (mk_mem_vertices_prismComplex_iff h).mpr v.property⟩,
+  toFun p := ⟨p.val.val.1,
+    (Geometry.SimplicialComplex.mk_mem_vertices_iff_of_restrict_eq_atLevel h).mp <| by
+      rw [show (p.val.val.1, c) = p.val.val from
+        Prod.ext rfl (mem_vertices_prismLevel_iff.mp p.property).symm]
+      exact p.val.property⟩
+  invFun v := ⟨⟨(v.val, c),
+    (Geometry.SimplicialComplex.mk_mem_vertices_iff_of_restrict_eq_atLevel h).mpr v.property⟩,
     mem_vertices_prismLevel_iff.mpr rfl⟩
   left_inv p := Subtype.ext <| Vertex.ext <|
     Prod.ext rfl (mem_vertices_prismLevel_iff.mp p.property).symm
@@ -519,7 +495,7 @@ theorem map_prismLevelVerticesEquiv
     PreAbstractSimplicialComplex.mem_toComplexOnVertices_iff, mem_prismLevel_iff,
     AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex, prism_K,
     Vertex.mem_vertexScheme_iff, Vertex.mem_vertexScheme_iff,
-    ← map_sectL_mem_prismComplex_faces_iff h]
+    ← Geometry.SimplicialComplex.map_sectL_mem_faces_iff_of_restrict_eq_atLevel h]
   simp only [Finset.map_map]
   refine (and_iff_left ?_).trans (Iff.of_eq (congrArg (· ∈ _) (congrArg (Finset.map · σ) ?_)))
   · simp
