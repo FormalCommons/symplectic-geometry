@@ -19,10 +19,10 @@ of the construction of a frame along the cylinder: the complex frame
 tame structure of the flow line, taken in the standard orthonormal basis of `F`.
 
 The complex frame `x.cylinderComplexFrame i hdim` is chosen from an existence statement, and this
-file uses only what that statement gives: its values are invertible, it is smooth into the
-tangent bundle on each vector, of period one in `t`, and complex linear for the structure of the
-flow line. The library does not yet state how it is built, as a transport along the lines of
-fixed `t`.
+file uses only four of its properties: its values are invertible, it is smooth into the tangent
+bundle on each vector, of period one in `t`, and complex linear for the structure of the flow
+line. That it is a transport along the lines of fixed `t`
+(`exists_alongCurve_cylinderComplexFrame_add_eq_zero`) is left for the limits at the ends.
 
 The result, `x.cylinderUnitaryFrame i hdim`, has every property that a
 `Floer.ThickenedTrajectory.CylinderFrame` (`Sobolev/Frame/Basic.lean`) asks for except the limits

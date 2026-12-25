@@ -14,9 +14,10 @@ Given a linear order on `α` and a bijection `e : α ≃ β`, the linear order t
 `β` is `LinearOrder.lift' e.symm e.symm.injective`: two elements of `β` compare as their
 preimages. This file states the `≤` and `<` of that order (`Equiv.lift'_symm_le_iff`,
 `Equiv.lift'_symm_lt_iff`), and packages `e` as an order isomorphism `α ≃o β` for it
-(`Equiv.toOrderIsoLift`), with the lemmas giving its application, its inverse and its
-underlying bijection, so that users of the lifted order need not unfold `LinearOrder.lift'`
-themselves.
+(`Equiv.toOrderIsoLift`), with the lemmas giving its coercion to a function and its application,
+the same two for its inverse, and its underlying bijection, and states that `e` is strictly
+monotone for that order (`Equiv.strictMono_lift'_symm`), so that users of the lifted order need
+not unfold `LinearOrder.lift'` themselves.
 
 The order isomorphism is Mathlib's `RelIso.preimage` for `e.symm` and `≤`, inverted: the `≤` of
 `LinearOrder.lift' e.symm _` is by definition the preimage of `≤` under `e.symm`. Mathlib's
@@ -50,9 +51,21 @@ on `β`, which may carry other orders, so the order of `β` is given explicitly.
 def toOrderIsoLift : @OrderIso α β _ (LinearOrder.lift' e.symm e.symm.injective).toLE :=
   (RelIso.preimage e.symm (· ≤ ·)).symm
 
+/-- As a function, `Equiv.toOrderIsoLift` is `e`. -/
+@[simp]
+theorem coe_toOrderIsoLift : ⇑e.toOrderIsoLift = e :=
+  (rfl)
+
 /-- `Equiv.toOrderIsoLift` sends `a` to `e a`. -/
 @[simp]
 theorem toOrderIsoLift_apply (a : α) : e.toOrderIsoLift a = e a :=
+  (rfl)
+
+/-- As a function, the inverse of `Equiv.toOrderIsoLift` is `e.symm`. -/
+@[simp]
+theorem coe_toOrderIsoLift_symm :
+    ⇑(@OrderIso.symm α β _ (LinearOrder.lift' e.symm e.symm.injective).toLE e.toOrderIsoLift) =
+      e.symm :=
   (rfl)
 
 /-- The inverse of `Equiv.toOrderIsoLift` sends `b` to `e.symm b`. -/
@@ -66,6 +79,14 @@ theorem toOrderIsoLift_symm_apply (b : β) :
 @[simp]
 theorem toOrderIsoLift_toEquiv : e.toOrderIsoLift.toEquiv = e :=
   (rfl)
+
+/-- A bijection `e : α ≃ β` out of a linear order is strictly monotone for the linear order that
+it carries to `β`. -/
+theorem strictMono_lift'_symm :
+    @StrictMono α β _ (LinearOrder.lift' e.symm e.symm.injective).toPreorder e := by
+  simpa using
+    @OrderIso.strictMono α β _ (LinearOrder.lift' e.symm e.symm.injective).toPreorder
+      e.toOrderIsoLift
 
 end Equiv
 

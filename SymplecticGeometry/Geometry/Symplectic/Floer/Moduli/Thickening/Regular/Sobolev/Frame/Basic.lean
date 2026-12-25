@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Bas
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.UnitaryLoopFrame.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongCurve.Basic
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousLinearMapAt
 import SymplecticGeometry.Topology.VectorBundle.Frame
 import TauCeti.Topology.FiberBundle.Separation
 
@@ -49,7 +50,8 @@ of `x` are read in a frame. This file defines these frames.
   `CylinderFrame.finiteDimensional`: `F` is then finite-dimensional over `ℝ`.
 * `CylinderFrame.continuous_toEquiv_symm_apply`: a vector field along the cylinder that is
   continuous into the tangent bundle has continuous coordinates `(Φ z)⁻¹ (V z)` in a frame,
-  although the values `Φ z` themselves are only compared through a trivialization of `TM`.
+  although the values `Φ z` themselves are only compared through a trivialization of `TM`;
+  `CylinderFrame.contDiff_toEquiv_symm_apply` is the same for `C^n` vector fields.
 * `CylinderFrame.differentiableAt_sectionCoord_fst`,
   `CylinderFrame.differentiableAt_sectionCoord_snd`:
   on a fixed vector, the coordinate readings of a frame along the two coordinate lines through a
@@ -237,6 +239,22 @@ theorem continuous_toEquiv_symm_apply {V : ∀ z : ℝ × ℝ, TangentSpace I (x
   -- `Φ.toEquiv z v` is `Φ z v`, with the fibre written `TangentSpace I _` rather than `E`.
   exact (Φ.contMDiff v).continuous.continuousAt.congr
     (.of_forall fun z ↦ congrArg (Bundle.TotalSpace.mk _) (Φ.toEquiv_apply z v).symm)
+
+/-- **A frame reads smooth vector fields smoothly.** For a vector field `V` along the cylinder
+that is `C^n` as a map into the tangent bundle, for some `n ≤ ∞`, the coordinates
+`(Φ z)⁻¹ (V z) ∈ F` of `V` in the frame are `C^n` in `z`. -/
+theorem contDiff_toEquiv_symm_apply {n : WithTop ℕ∞} (hn : n ≤ (⊤ : ℕ∞))
+    {V : ∀ z : ℝ × ℝ, TangentSpace I (x.cylinderMap i z)}
+    (hV : ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent n
+      fun z ↦ (⟨x.cylinderMap i z, V z⟩ : TangentBundle I M)) :
+    ContDiff ℝ n fun z ↦ (Φ.toEquiv z).symm (V z) := by
+  have := Φ.finiteDimensional
+  refine contDiff_iff_contDiffAt.2 fun z₀ ↦
+    Bundle.contDiffAt_continuousLinearEquiv_symm_apply_of_contMDiffAt (F := E) (IB := I)
+      (A := Φ.toEquiv) (fun v ↦ ?_) (hV z₀)
+  -- `Φ.toEquiv z v` is `Φ z v`, with the fibre written `TangentSpace I _` rather than `E`.
+  exact ((Φ.contMDiff v).of_le hn z₀).congr_of_eventuallyEq
+    (.of_forall fun z ↦ congrArg (Bundle.TotalSpace.mk _) (Φ.toEquiv_apply z v))
 
 /-- Along the line of fixed `t` through `z`, a frame applied to a fixed vector has differentiable
 coordinate readings in the trivialization of the tangent bundle at `x.u` of the point `z`. -/
