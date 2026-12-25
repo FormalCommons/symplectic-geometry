@@ -50,8 +50,10 @@ along a composite followed by the isomorphism of that composite: of `f ∘ σ g`
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definitions 4.1.3
-  and A.6.2.
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 4.1.3 (the
+  `Γ_I`-equivariance of the isomorphisms of the virtual orientation sheaf, which rests on the action
+  of `Γ_I` on the orientation sheaf of `X_I^reg`) and Definition A.6.2 (the orientation sheaf of a
+  manifold).
 -/
 
 public section
