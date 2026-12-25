@@ -102,6 +102,12 @@ must be continuous is the ambient space `TopPair.fst`, so the property is stated
   a goal `a = a` only when the type of the equation is that of `a` without unfolding plain
   (semireducible) definitions such as `CirclePair.forget` and `CirclePair.of`, so an equation in
   the ambient space would stay open, and `simp only` would not prove the lemma's own statement.
+  A goal stated in the ambient space would stay open in the same way after the rewrite. So for
+  each such ambient space there is a `simp` lemma, proved by `Iff.rfl`, that retypes an equation
+  between points of `X` or `Y × Z` stated in it as one in `X` or `Y × Z`, such as
+  `forget_obj_of_fst_eq_iff` and `forget_obj_prodObj_fst_eq_iff`; with them, plain `simp` closes
+  such goals in either type. `simp` indexes these lemmas by the type of the equation, so each
+  applies only to equations in its own ambient space.
 
 ## References
 
@@ -274,6 +280,20 @@ def of : CirclePair.{u} where
 @[simp]
 lemma forget_obj_of : forget.obj (of X S hS) = TopPair.ofSubset S := (rfl)
 
+/-- An equation between points of `X`, read in the ambient space of `forget.obj (of X S hS)`, is
+one in `X`. As a `simp` lemma it retypes such an equation, so that `simp` closes it once its two
+sides agree, as said in the module docstring. -/
+@[simp]
+lemma forget_obj_of_fst_eq_iff (a b : X) : Eq (α := (forget.obj (of X S hS)).fst) a b ↔ a = b :=
+  Iff.rfl
+
+/-- An equation between subsets of `X`, read as subsets of the ambient space of
+`forget.obj (of X S hS)`, is one between subsets of `X`, as in `forget_obj_of_fst_eq_iff`. -/
+@[simp]
+lemma forget_obj_of_fst_set_eq_iff (A B : Set X) :
+    Eq (α := Set (forget.obj (of X S hS)).fst) A B ↔ A = B :=
+  Iff.rfl
+
 /-- The subspace of the pair underlying the circle pair `(X, S)` is `S`. -/
 @[simp]
 lemma range_forget_obj_of_map :
@@ -387,6 +407,13 @@ def ofSpace : CirclePair.{u} :=
 lemma ofSpace_def : ofSpace X = of X ∅ fun _ ↦ Set.mapsTo_empty _ _ := (rfl)
 
 lemma forget_obj_ofSpace : forget.obj (ofSpace X) = TopPair.ofSubset (∅ : Set X) := (rfl)
+
+/-- An equation between points of `X`, read in the ambient space of `forget.obj (ofSpace X)`, is
+one in `X`, as in `forget_obj_of_fst_eq_iff`. -/
+@[simp]
+lemma forget_obj_ofSpace_fst_eq_iff (a b : X) :
+    Eq (α := (forget.obj (ofSpace X)).fst) a b ↔ a = b :=
+  Iff.rfl
 
 /-- The subspace of the absolute circle pair `(X, ∅)` is empty. -/
 instance isEmpty_forget_obj_ofSpace_snd : IsEmpty (forget.obj (ofSpace X)).snd :=
@@ -609,6 +636,23 @@ variable (S T U : Set X) (hS : ∀ g : Circle, Set.MapsTo (g • ·) S S)
 lemma ofActionFunctor_obj (Y : SingleObj G) : (ofActionFunctor X S hS hGS).obj Y = of X S hS :=
   (rfl)
 
+/-- An equation between points of `X`, read in the ambient space of the value of
+`ofActionFunctor X S hS hGS`, is one in `X`, as in `forget_obj_of_fst_eq_iff`. -/
+@[simp]
+lemma forget_obj_ofActionFunctor_obj_fst_eq_iff (Y : SingleObj G) (a b : X) :
+    Eq (α := (forget.obj ((ofActionFunctor X S hS hGS).obj Y)).fst) a b ↔ a = b :=
+  Iff.rfl
+
+/-- An equation between points of the ambient space of `forget.obj (of X S hS)`, read in that of
+the value of `ofActionFunctor X S hS hGS`, is one in the former. Unlike
+`forget_obj_ofActionFunctor_obj_fst_eq_iff`, this applies to points typed as those of the ambient
+space of `forget.obj (of X S hS)`, such as the right sides of the primed lemmas below. -/
+@[simp]
+lemma forget_obj_ofActionFunctor_obj_fst_eq_iff' (Y : SingleObj G)
+    (a b : (forget.obj (of X S hS)).fst) :
+    Eq (α := (forget.obj ((ofActionFunctor X S hS hGS).obj Y)).fst) a b ↔ a = b :=
+  Iff.rfl
+
 /-- An element `g` of `G` acts on the circle pair `(X, S)` by the morphism `ofHom` induced by
 `g • ·`. -/
 lemma ofActionFunctor_map (g : G) :
@@ -814,6 +858,22 @@ lemma supportPairPresheaf_obj (K : ιᵒᵖ) :
       ofActionFunctor X (Z K.unop)ᶜ (hZ · K.unop) (hGZ · K.unop) :=
   (rfl)
 
+/-- An equation between points of `X`, read in the ambient space of a value of
+`supportPairPresheaf X Z hZ hGZ`, is one in `X`, as in `forget_obj_of_fst_eq_iff`. -/
+@[simp]
+lemma forget_obj_supportPairPresheaf_obj_obj_fst_eq_iff (K : ιᵒᵖ) (Y : SingleObj G) (a b : X) :
+    Eq (α := (forget.obj (((supportPairPresheaf X Z hZ hGZ).obj K).obj Y)).fst) a b ↔ a = b :=
+  Iff.rfl
+
+/-- An equation between points of the ambient space of `forget.obj (of X (Z K)ᶜ _)`, read in
+that of a value of `supportPairPresheaf X Z hZ hGZ` at `K`, is one in the former, as in
+`forget_obj_ofActionFunctor_obj_fst_eq_iff'`. -/
+@[simp]
+lemma forget_obj_supportPairPresheaf_obj_obj_fst_eq_iff' (K : ιᵒᵖ) (Y : SingleObj G)
+    (a b : (forget.obj (of X (Z K.unop)ᶜ (hZ · K.unop))).fst) :
+    Eq (α := (forget.obj (((supportPairPresheaf X Z hZ hGZ).obj K).obj Y)).fst) a b ↔ a = b :=
+  Iff.rfl
+
 -- Not `@[simp]`: it changes the type of the map to one between the functors `ofActionFunctor`,
 -- after which `simp` applies neither the pointwise lemmas below nor those of
 -- `ofActionFunctorMap`, and no longer simplifies `f ≫ 𝟙 _` either.
@@ -897,6 +957,22 @@ with pair `(Z, Z')`, is `(Y × Z, Y' × Z ∪ Y × Z')`. -/
 lemma forget_obj_prodObj :
     forget.obj (prodObj P Q) = TopPair.ofSubset ((forget.obj P).prodSubspace Q) :=
   (rfl)
+
+/-- An equation between points of `Y × Z`, read in the ambient space of `forget.obj (prodObj P Q)`,
+for a circle pair `P` with ambient space `Y` and a pair `Q` with ambient space `Z`, is one in
+`Y × Z`, as in `forget_obj_of_fst_eq_iff`. -/
+@[simp]
+lemma forget_obj_prodObj_fst_eq_iff (a b : (forget.obj P).fst × Q.fst) :
+    Eq (α := (forget.obj (prodObj P Q)).fst) a b ↔ a = b :=
+  Iff.rfl
+
+/-- An equation between subsets of the product `Y ⊗ Z` of `TopCat`, read as subsets of the ambient
+space of `forget.obj (prodObj P Q)`, is one between subsets of `Y ⊗ Z`, as in
+`forget_obj_of_fst_set_eq_iff`. -/
+@[simp]
+lemma forget_obj_prodObj_fst_set_eq_iff (A B : Set ((forget.obj P).fst ⊗ Q.fst : TopCat.{u})) :
+    Eq (α := Set (forget.obj (prodObj P Q)).fst) A B ↔ A = B :=
+  Iff.rfl
 
 /-- The subspace of the pair underlying `prodObj P Q` is `TopPair.prodSubspace`. -/
 @[simp]
@@ -1057,6 +1133,24 @@ def prodAssoc :
             (act_prodObj_fst_apply P Q g x.1)).trans TopCat.associator_hom_apply)
         fun x ↦ (mem_prodSubspace_prodObj_iff P Q Q' x).1).hom.comm g
 
+/-- An equation between points of `(Y × Z) × W`, read in the ambient space of
+`forget.obj (prodObj (prodObj P Q) Q')`, is one in `(Y × Z) × W`. `forget_obj_prodObj_fst_eq_iff`
+retypes it only to `Y' × W`, where `Y'` is the ambient space of `forget.obj (prodObj P Q)`. -/
+@[simp]
+lemma forget_obj_prodObj_prodObj_fst_eq_iff (a b : ((forget.obj P).fst × Q.fst) × Q'.fst) :
+    Eq (α := (forget.obj (prodObj (prodObj P Q) Q')).fst) a b ↔ a = b :=
+  Iff.rfl
+
+/-- An equation between points of `Y × (Z × W)`, read in the ambient space of
+`forget.obj (prodObj P (TopPair.ofSubset (Q.prodSubspace Q')))`, is one in `Y × (Z × W)`.
+`forget_obj_prodObj_fst_eq_iff` retypes it only to `Y × (Z ⊗ W)`, with the product `⊗` of
+`TopCat`. -/
+@[simp]
+lemma forget_obj_prodObj_ofSubset_prodSubspace_fst_eq_iff
+    (a b : (forget.obj P).fst × (Q.fst × Q'.fst)) :
+    Eq (α := (forget.obj (prodObj P (TopPair.ofSubset (Q.prodSubspace Q')))).fst) a b ↔ a = b :=
+  Iff.rfl
+
 -- Not `@[simp]`, as for `forget_map_ofHom`.
 /-- The map of pairs underlying `(prodAssoc P Q Q').hom` is induced by the associator of
 `TopCat`. -/
@@ -1177,6 +1271,13 @@ with pair `(Z, Z')`, is `(Y × Z, Y' × Z ∪ Y × Z')`. -/
 lemma forget_obj_prod_obj :
     forget.obj (prod.obj X) = TopPair.ofSubset ((forget.obj X.1).prodSubspace X.2) :=
   forget_obj_prodObj X.1 X.2
+
+/-- An equation between points of `Y × Z`, read in the ambient space of
+`forget.obj (prod.obj X)`, is one in `Y × Z`, as in `forget_obj_prodObj_fst_eq_iff`. -/
+@[simp]
+lemma forget_obj_prod_obj_fst_eq_iff (a b : (forget.obj X.1).fst × X.2.fst) :
+    Eq (α := (forget.obj (prod.obj X)).fst) a b ↔ a = b :=
+  Iff.rfl
 
 /-- On the product of a circle pair `P` and a pair `Q`, an element `g` of `Circle` acts by
 `(y, z) ↦ (g • y, z)`, where `g • y` is the action of `g` on `P`. -/
