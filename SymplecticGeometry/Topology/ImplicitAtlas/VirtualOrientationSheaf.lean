@@ -20,9 +20,9 @@ gluing of these sheaves into the virtual orientation sheaf of `X`.
 
 ## Main results
 
-* `TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafIso_trans`: the cocycle identity. For
-  `I ⊆ J ⊆ K` and `U ⊆ V_I ∩ V_J ∩ V_K`, the comparison for `I ⊆ K` is the comparison for
-  `I ⊆ J` followed by the one for `J ⊆ K`.
+* `TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafRestrictIso_trans`: the cocycle
+  identity. For `I ⊆ J ⊆ K` and `U ⊆ V_I ∩ V_J ∩ V_K`, the comparison for `I ⊆ K` is the
+  comparison for `I ⊆ J` followed by the one for `J ⊆ K`.
 
 The proof is on germs, on the regular zero set `Z_K`. Two sections of `𝓛_K` agree when the
 `Γ_K`-invariant sections of `𝓕_K = o_(X_K^reg) ⊗ o_(E_K)^∨` that they are have the same germs.
@@ -66,7 +66,7 @@ variable (k : Type w) [CommRing k]
 `I ⊆ J ⊆ K` and `U` an open of `X` inside `V_I ∩ V_J ∩ V_K`. On `U`, the comparison
 `chartOrientationSheafRestrictIso` of the restrictions of `ι_I_* 𝓛_I` and `ι_K_* 𝓛_K` for
 `I ⊆ K` is the comparison for `I ⊆ J` followed by the comparison for `J ⊆ K`. -/
-theorem chartOrientationSheafIso_trans {I J K : Finset A} (hIJ : I ⊆ J) (hJK : J ⊆ K)
+theorem chartOrientationSheafRestrictIso_trans {I J K : Finset A} (hIJ : I ⊆ J) (hJK : J ⊆ K)
     (U : Opens (TopCat.of X)) (hUI : (U : Set X) ⊆ 𝒜.footprint I)
     (hUJ : (U : Set X) ⊆ 𝒜.footprint J) (hUK : (U : Set X) ⊆ 𝒜.footprint K) :
     𝒜.chartOrientationSheafRestrictIso k (hIJ.trans hJK) U hUI hUK =
