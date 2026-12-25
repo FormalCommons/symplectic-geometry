@@ -325,6 +325,13 @@ theorem entrance_lt_c_of_lt {j : Fin (n + 1)} {k : ℕ} (hkj : k < j) :
     (hb.strictAnti_c.antitone (a := ⟨k, by omega⟩) (b := ⟨j', by omega⟩)
       (Fin.mk_le_mk.2 (by omega)))
 
+/-- The level of the exit point of the broken chain from box `j ≤ n` lies strictly above the
+levels of the critical points `D.c (k + 1)` of the later boxes `j < k ≤ n`. -/
+theorem c_lt_exit_of_lt {j : Fin (n + 1)} {k : ℕ} (hjk : j < k) (hk : k ≤ n) :
+    f (D.c (k + 1)) < f ((P (0, s, v₀)).2.2 j).2 :=
+  (hb.strictAnti_c.antitone (a := ⟨j + 1, by omega⟩) (b := ⟨k, by omega⟩)
+    (Fin.mk_le_mk.2 hjk)).trans_lt (hb.exit_castSucc_mem_Ioo ⟨j, by omega⟩).1
+
 /-- The level of `(D.B 0).read (y₀, 0)` is at least that of the critical point `D.c 1` into which
 it runs. -/
 theorem c_le_read : f (D.c 1) ≤ f ((D.B 0).read (y₀, 0)) :=
@@ -434,16 +441,6 @@ theorem exit_mem_Ioo (j : Fin (n + 1)) (hnq : (j : ℕ) < n ∨ q ≠ D.c (n + 1
     exact ⟨(hb.le_c ⟨j + 1, by omega⟩).trans_lt h.1, h.2⟩
   · obtain rfl : j = Fin.last n := Fin.ext (by have := j.isLt; simp only [Fin.val_last]; omega)
     exact hb.exit_last_mem_Ioo (hnq.resolve_left (by simp))
-
-/-- The levels of the critical points of the boxes after box `0` lie strictly below the level of
-the exit point of the broken chain from box `0`. -/
-theorem c_lt_exit_zero {j : ℕ} (hj : j ≤ n) (hj0 : 0 < j) :
-    f (D.c (j + 1)) < f ((P (0, s, v₀)).2.2 0).2 := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  have h := (hb.exit_castSucc_mem_Ioo 0).1
-  rw [Fin.castSucc_zero] at h
-  exact (hb.strictAnti_c.antitone (a := ⟨1, by omega⟩) (b := ⟨j, by omega⟩)
-    (Fin.mk_le_mk.2 hj0)).trans_lt h
 
 /-- The exit point of the broken chain from box `0` lies on the orbit of `(D.B 0).read (0, v₀)`
 if the chain passes through box `0` alone, and on the orbit of `x 0` otherwise. -/

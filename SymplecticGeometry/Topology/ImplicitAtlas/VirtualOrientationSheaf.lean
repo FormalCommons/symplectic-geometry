@@ -577,13 +577,9 @@ theorem IsCompatibleOrientationFamily.sheafRestrict_map
     (hf : 𝒜.IsCompatibleOrientationFamily k f) (U : Opens (TopCat.of X)) :
     𝒜.IsCompatibleOrientationFamilyOn k U (fun I ↦ U.sheafRestrict.map (f I)) :=
   (𝒜.isCompatibleOrientationFamilyOn_def k U _).2 fun I J h W hWU hWI hWJ ↦ by
-    -- `sheafRestrictionCompositionIso` is natural; its source functor is a composite, so the
-    -- naturality square is stated with the two functors applied one after the other
-    have n : ∀ I : Finset A, (Opens.restrictAlongInclusion hWU).map (U.sheafRestrict.map (f I)) ≫
-          (Opens.sheafRestrictionCompositionIso hWU).hom.app _ =
-        (Opens.sheafRestrictionCompositionIso hWU).hom.app _ ≫ W.sheafRestrict.map (f I) :=
-      fun I ↦ (Opens.sheafRestrictionCompositionIso hWU).hom.naturality _
-    rw [reassoc_of% n, n, (𝒜.isCompatibleOrientationFamily_def k f).1 hf h W hWI hWJ]
+    rw [Opens.sheafRestrictionCompositionIso_hom_naturality_assoc,
+      Opens.sheafRestrictionCompositionIso_hom_naturality,
+      (𝒜.isCompatibleOrientationFamily_def k f).1 hf h W hWI hWJ]
 
 /-- **The components of a map into the restriction of the virtual orientation sheaf are
 compatible.** Let `U` be an open of `X` and `f` a map from a sheaf `F` on `U` to the restriction of
