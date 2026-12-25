@@ -43,10 +43,11 @@ The face of the prism at the end `1` is the image of `g` under the inclusion
 (`SymplecticGeometry.MFSet.intChainsLof_face_prism_atOne`): the term `z × 1` of the same
 boundary. The strata `σ × {1}` of the cylinder are indexed by the faces `σ` of the triangulation
 of `Δᵏ`, and only the set of all vertices gives a stratum of codimension one
-(`PLCell.coe_eq_univ_of_card_face_simplex_eq`). The sign comes from the incidence of the cylinder
-from `⊤ × Δ¹` to `σ × {1}` (`PLCell.orientationEquiv_cylinderFaceAtOneIso_incidence_atOne`), read
-on the standard simplex through `PLCell.cylinderFaceAtOneSimplexIso`, an increasing relabelling of
-vertices that keeps the standard generator
+(`PLCell.coe_eq_univ_of_cylinder_dim_top_eq_dim_atOne_add_one`). The sign comes from the incidence
+of the cylinder from `⊤ × Δ¹` to `σ × {1}`
+(`PLCell.orientationEquiv_cylinderFaceAtOneIso_incidence_atOne`), read on the standard simplex
+through `PLCell.cylinderFaceAtOneSimplexIso`, an increasing relabelling of vertices that keeps the
+standard generator
 (`PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation`).
 
 The face of the prism of a generator `g` of degree `n + 1` at the stratum `V × Δ¹` of the
@@ -333,16 +334,10 @@ theorem intChainsLof_face_prism_atOne {n : ℕ} (g : simplicial.{u}.Generator X 
       (-1 : ℤ) ^ n • simplicialCylinder.intChainsLof (g.pushforward simplicialCylinderι₁)
         (Iso.orientationEquiv (simplicialCylinderι₁.iso g.idx) (Iso.idxIso _).map_top z) := by
   have hn : g.idx.down = n := simplex_dim_top.symm.trans g.dim_top
-  -- The face `σ` has `n + 1` vertices, so it is the set of all vertices.
+  -- Only the set of all vertices gives a stratum `σ × {1}` of codimension one.
   obtain ⟨V, hV⟩ := σ
-  obtain rfl : V = (Finset.univ : Finset (ULift.{u} (Fin (g.idx.down + 1)))) := by
-    have h1 : (simplicialCylinder.{u}.cell g.prism.idx).dim ⊤ = n + 1 := g.dim_top_cylinder_cell
-    have h2 : (simplicialCylinder.{u}.cell g.prism.idx).dim
-        (atOne ⟨V, hV⟩ : (simplex.{u} g.idx.down).CylinderIdx) = V.card - 1 :=
-      cylinder_dim_atOne _
-    have h3 : V.card = V.card - 1 + 1 := card_face_simplex_eq ⟨V, hV⟩
-    have h4 : V.card = g.idx.down + 1 := by omega
-    exact coe_eq_univ_of_card_face_simplex_eq (σ := ⟨V, hV⟩) h4
+  obtain rfl : V = (Finset.univ : Finset (ULift.{u} (Fin (g.idx.down + 1)))) :=
+    coe_eq_univ_of_cylinder_dim_top_eq_dim_atOne_add_one (σ := ⟨V, hV⟩) hs
   have hι : Iso.orientationEquiv (simplicialCylinderι₁.iso g.idx) (Iso.idxIso _).map_top z = z :=
     (LinearEquiv.congr_fun (Iso.orientationEquiv_congr (simplicialCylinderι₁_iso g.idx) _
       (Iso.idxIso _).map_top) z).trans (LinearEquiv.congr_fun (Iso.orientationEquiv_id _ _) z)
@@ -494,35 +489,6 @@ theorem intDifferential_intChainsLof_prism {n : ℕ} (g : simplicial.{u}.Generat
     ((finsum_codimOne_cylinder (simplex.{u} g.idx.down) _).trans ?_)
   refine congrArg₂ (· + ·) ?_ rfl
   -- The only stratum `σ × {1}` of codimension one is that of the set of all vertices.
-  have hσ (σ : TauCeti.SetLike.Face (simplex.{u} g.idx.down).triangulation.K)
-      (h : (simplex.{u} g.idx.down).cylinder.dim ⊤ =
-        (simplex.{u} g.idx.down).cylinder.dim (atOne σ : (simplex.{u} g.idx.down).CylinderIdx) +
-          1) :
-      σ.val = (Finset.univ : Finset (ULift.{u} (Fin (g.idx.down + 1)))) := by
-    have h1 := cylinder_dim_top (simplex.{u} g.idx.down)
-    have h2 := cylinder_dim_atOne σ
-    have h3 := card_face_simplex_eq σ
-    have h4 : (simplex.{u} g.idx.down).dim ⊤ = g.idx.down := simplex_dim_top
-    exact coe_eq_univ_of_card_face_simplex_eq (by omega)
-  let univFace : TauCeti.SetLike.Face (simplex.{u} g.idx.down).triangulation.K :=
-    ⟨(Finset.univ : Finset (ULift.{u} (Fin (g.idx.down + 1)))),
-      TauCeti.AbstractSimplicialComplex.mem_top_iff.mpr Finset.univ_nonempty⟩
-  have : Unique {σ : TauCeti.SetLike.Face (simplex.{u} g.idx.down).triangulation.K //
-      (simplex.{u} g.idx.down).cylinder.dim ⊤ =
-        (simplex.{u} g.idx.down).cylinder.dim (atOne σ : (simplex.{u} g.idx.down).CylinderIdx) +
-          1} := by
-    refine @uniqueOfSubsingleton _
-      ⟨fun σ τ => Subtype.ext (Subtype.ext ((hσ _ σ.property).trans (hσ _ τ.property).symm))⟩
-      ⟨univFace, ?_⟩
-    have h1 := cylinder_dim_top (simplex.{u} g.idx.down)
-    have h2 : (simplex.{u} g.idx.down).cylinder.dim
-        (atOne univFace : (simplex.{u} g.idx.down).CylinderIdx) =
-          (Finset.univ : Finset (ULift.{u} (Fin (g.idx.down + 1)))).card - 1 :=
-      cylinder_dim_atOne univFace
-    have h3 : (Finset.univ : Finset (ULift.{u} (Fin (g.idx.down + 1)))).card = g.idx.down + 1 := by
-      rw [Finset.card_univ, Fintype.card_ulift, Fintype.card_fin]
-    have h4 : (simplex.{u} g.idx.down).dim ⊤ = g.idx.down := simplex_dim_top
-    omega
   refine (congrArg₂ (· + ·) (intChainsLof_face_prism_atZero_top g _ z)
     ((finsum_unique _).trans (intChainsLof_face_prism_atOne g _ _ z))).trans ?_
   rw [intChainsPushforward_intChainsLof, intChainsPushforward_intChainsLof, pow_succ, mul_neg_one,

@@ -34,8 +34,9 @@ of `SymplecticGeometry.PLCell.finsum_codimOne_prod` for products of cells.
 ## Main results
 
 * `SymplecticGeometry.PLCell.cylinder_dim_top_eq_dim_atZero_add_one_iff`,
+  `SymplecticGeometry.PLCell.cylinder_dim_top_eq_dim_atOne_add_one_iff`,
   `SymplecticGeometry.PLCell.cylinder_dim_top_eq_dim_interval_add_one_iff`: the strata of
-  codimension one of the cylinder at the end `0` and along the interval.
+  codimension one of the cylinder at the end `0`, at the end `1` and along the interval.
 * `SymplecticGeometry.PLCell.finsum_codimOne_cylinder`: a sum over the strata of codimension one of
   the cylinder is the term of `⊤ × {0}`, plus a sum over the strata at the end `1`, plus a sum over
   the strata of codimension one of the cell.
@@ -78,6 +79,15 @@ theorem cylinder_dim_top_eq_dim_interval_add_one_iff (s : X.Idx) :
       X.dim ⊤ = X.dim s + 1 := by
   rw [cylinder_dim_top, cylinder_dim_interval, Nat.add_right_cancel_iff]
 
+/-- The stratum `σ × {1}` of the cylinder has codimension one exactly when the face `σ` of the
+triangulation has `X.dim ⊤ + 1` vertices. -/
+theorem cylinder_dim_top_eq_dim_atOne_add_one_iff (σ : Face X.triangulation.K) :
+    X.cylinder.dim ⊤ = X.cylinder.dim (atOne σ : X.CylinderIdx) + 1 ↔
+      σ.val.card = X.dim ⊤ + 1 := by
+  rw [cylinder_dim_top, cylinder_dim_atOne]
+  have := (X.triangulation.K.isRelLowerSet_faces.prop_of_mem σ.property).card_pos
+  omega
+
 /-- The strata of codimension one of the cylinder on a cell: the end `⊤ × {0}`, in the summand
 `Unit`; the strata `σ × {1}` of codimension one; and the strata `s × Δ¹`, for `s` of codimension
 one in the cell. -/
@@ -107,6 +117,52 @@ def codimOneCylinderEquiv :
   right_inv := by
     rintro (_ | σ | s) <;> rfl
 
+/-- The summand `Unit` corresponds to the end `⊤ × {0}`. -/
+@[simp]
+theorem codimOneCylinderEquiv_symm_inl (u : Unit) :
+    (codimOneCylinderEquiv X).symm (Sum.inl u) =
+      ⟨(atZero ⊤ : X.CylinderIdx), (X.cylinder_dim_top_eq_dim_atZero_add_one_iff ⊤).mpr rfl⟩ :=
+  (rfl)
+
+/-- A face `σ` such that `σ × {1}` has codimension one corresponds to the stratum `σ × {1}`. -/
+@[simp]
+theorem codimOneCylinderEquiv_symm_inr_inl
+    (σ : {σ : Face X.triangulation.K //
+      X.cylinder.dim ⊤ = X.cylinder.dim (atOne σ : X.CylinderIdx) + 1}) :
+    (codimOneCylinderEquiv X).symm (Sum.inr (Sum.inl σ)) =
+      ⟨(atOne σ.val : X.CylinderIdx), σ.property⟩ :=
+  (rfl)
+
+/-- A stratum `s` of codimension one of the cell corresponds to the stratum `s × Δ¹`. -/
+@[simp]
+theorem codimOneCylinderEquiv_symm_inr_inr (s : {s : X.Idx // X.dim ⊤ = X.dim s + 1}) :
+    (codimOneCylinderEquiv X).symm (Sum.inr (Sum.inr s)) =
+      ⟨(interval s.val : X.CylinderIdx),
+        (X.cylinder_dim_top_eq_dim_interval_add_one_iff s.val).mpr s.property⟩ :=
+  (rfl)
+
+/-- The end `⊤ × {0}` goes to the summand `Unit`. -/
+@[simp]
+theorem codimOneCylinderEquiv_apply_atZero
+    (h : X.cylinder.dim ⊤ = X.cylinder.dim (atZero ⊤ : X.CylinderIdx) + 1) :
+    codimOneCylinderEquiv X ⟨(atZero ⊤ : X.CylinderIdx), h⟩ = Sum.inl () :=
+  (rfl)
+
+/-- A stratum `σ × {1}` of codimension one goes to the face `σ`. -/
+@[simp]
+theorem codimOneCylinderEquiv_apply_atOne (σ : Face X.triangulation.K)
+    (h : X.cylinder.dim ⊤ = X.cylinder.dim (atOne σ : X.CylinderIdx) + 1) :
+    codimOneCylinderEquiv X ⟨(atOne σ : X.CylinderIdx), h⟩ = Sum.inr (Sum.inl ⟨σ, h⟩) :=
+  (rfl)
+
+/-- A stratum `s × Δ¹` of codimension one goes to the stratum `s` of the cell. -/
+@[simp]
+theorem codimOneCylinderEquiv_apply_interval (s : X.Idx)
+    (h : X.cylinder.dim ⊤ = X.cylinder.dim (interval s : X.CylinderIdx) + 1) :
+    codimOneCylinderEquiv X ⟨(interval s : X.CylinderIdx), h⟩ =
+      Sum.inr (Sum.inr ⟨s, (X.cylinder_dim_top_eq_dim_interval_add_one_iff s).mp h⟩) :=
+  (rfl)
+
 /-- **The strata of codimension one of a cylinder.** A sum over the strata of codimension one of
 the cylinder on a cell is the term of the end `⊤ × {0}`, plus the sum over the strata `σ × {1}` of
 codimension one, plus the sum over the strata `s × Δ¹` for `s` of codimension one in the cell. -/
@@ -127,7 +183,8 @@ theorem finsum_codimOne_cylinder {M : Type*} [AddCommMonoid M]
   rw [finsum_eq_sum_of_fintype, finsum_eq_sum_of_fintype, finsum_eq_sum_of_fintype,
     ← (codimOneCylinderEquiv X).symm.sum_comp, Fintype.sum_sum_type, Fintype.sum_sum_type,
     Fintype.sum_unique, add_assoc]
-  rfl
+  simp only [codimOneCylinderEquiv_symm_inl, codimOneCylinderEquiv_symm_inr_inl,
+    codimOneCylinderEquiv_symm_inr_inr]
 
 end PLCell
 
