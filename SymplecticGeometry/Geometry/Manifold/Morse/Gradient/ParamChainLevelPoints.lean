@@ -513,6 +513,12 @@ theorem exit_zero_mem_orbit :
     rw [Fin.castSucc_zero] at h
     exact Or.inr ⟨0, by omega, h⟩
 
+/-- The levels `lv` that lie strictly between `f q` and `f p` are still dense between them: the
+form of the density of the levels that the lemmas on the recorded broken trajectory take. -/
+theorem subset_closure_range_domRestrict :
+    Ioo (f q) (f p) ⊆ closure (range ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv)) :=
+  subset_closure_range_domRestrict_preimage isOpen_Ioo hb.dense
+
 end IsGluingTower.IsBrokenChainRecord
 
 variable {D}
@@ -537,7 +543,7 @@ theorem IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq
       (D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p)) (f z) = z := by
   refine Flow.brokenTrajectoryLevelPoint_eq_of_forall_mem_orbit hf.continuous
     (fun _ ↦ strictAnti_negGradientFlow g hf)
-    (subset_closure_range_domRestrict_preimage isOpen_Ioo hb.dense)
+    hb.subset_closure_range_domRestrict
     (Flow.mem_brokenTrajectorySpace.1 hb.mem_brokenTrajectorySpace).2
     (value_lt_of_mem_brokenTrajectorySpace_negGradientFlow g hf hb.mem_brokenTrajectorySpace)
     (q := fun l : Fin (n + 1) ↦ D.c (l + 1)) (x := fun j : Fin n ↦ x j)
@@ -616,7 +622,7 @@ theorem IsGluingTower.brokenTrajectoryTransitTime_chainLevelPoints_entrance_exit
   have hoc := hb.exit_le_c j
   refine (Flow.brokenTrajectoryTransitTime_eq_top_iff hf.continuous
     (fun _ ↦ strictAnti_negGradientFlow g hf)
-    (subset_closure_range_domRestrict_preimage isOpen_Ioo hb.dense)
+    hb.subset_closure_range_domRestrict
     (Flow.mem_brokenTrajectorySpace.1 hb.mem_brokenTrajectorySpace).2
     ⟨ho.trans (hoc.trans hce), he⟩ (hoc.trans hce)).2 ⟨f (D.c (j + 1)), ⟨hoc, hce⟩, ?_⟩
   rw [IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq hb

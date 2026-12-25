@@ -70,8 +70,8 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {γx : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
   {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
   {β : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop (γx k))}
-  {e : M → F} {x : ∀ k, Trajectory σ (γx k) (γy k) (β k)} {s : Type} [Fintype s]
-  {v : s → ∀ k, {v // v ∉ range (x k).domain.cylinders}}
+  {e : M → F} {x : ∀ k, Trajectory σ (γx k) (γy k) (β k)} {s : Type} [Finite s]
+  [Nontrivial s] {v : s → ∀ k, {v // v ∉ range (x k).domain.cylinders}}
   {g : s → ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ} {δ η : s → ℝ}
 
 namespace Trajectory
@@ -90,7 +90,7 @@ an embedding `ι` of `s` into its levels, and centres `c` and scales `ε` of its
 tree of rescaled differences of the points `z a`, read in `ℝ × ℝ`, tending to `q`
 (`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree`); and the limit sphere of every `v a`
 takes at `∞` the value of the limit sphere of `u` at `ζ`. -/
-theorem exists_strictMono_bubbleLevelTree_of_parent_eq_some (hs : 1 < Fintype.card s)
+theorem exists_strictMono_bubbleLevelTree_of_parent_eq_some
     {δ' η' : ℝ} {u : ∀ k, {v // v ∉ range (x k).domain.cylinders}}
     {g' : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
     (Lv : ∀ a, SphereBubbleTreeLimit e (δ a) (η a) x (v a) (g a))
@@ -112,7 +112,7 @@ theorem exists_strictMono_bubbleLevelTree_of_parent_eq_some (hs : 1 < Fintype.ca
       (g' k).symm.injective <| (hz a k).trans <|
         (congrArg ζ' (equivRealProdCLM.injective hab)).trans (hz b k).symm
   obtain ⟨φ, hφ, T, ι, c, ε, hT⟩ :=
-    exists_strictMono_bubbleLevelTree_of_tendsto hs hinj
+    exists_strictMono_bubbleLevelTree_of_tendsto hinj
       (fun a ↦ (equivRealProdCLM.continuous.tendsto q).comp (hzq a)) (equivRealProdCLM q)
   refine ⟨φ, hφ, T, ι, c, ε, hT,
     fun a ↦ (Lv a).w₀_infty_eq_of_parent_eq_some Lu he (hp a) (hg a) (h0 a) ?_ ?_⟩
@@ -139,7 +139,7 @@ embedding `ι` of `s` into its levels, and centres `c` and scales `ε` of its le
 tree of rescaled differences of the points `y a` tending to `(s₀, t₁)`
 (`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree`); and the limit sphere of every `v a`
 takes at `∞` the value `w (s₀, t₁)`. -/
-theorem exists_strictMono_bubbleLevelTree_of_parent_eq_none (hs : 1 < Fintype.card s)
+theorem exists_strictMono_bubbleLevelTree_of_parent_eq_none
     (L : ∀ a, SphereBubbleTreeLimit e (δ a) (η a) x (v a) (g a))
     (hL : ∀ a, (0 : ℝ × ℝ) ∉ (L a).atInfty.Z)
     (hg : ∀ a k, g a k ∞ = (flagPoint (x k).domain.data ((x k).domain.parentDart (v a k))).2)
@@ -173,7 +173,7 @@ theorem exists_strictMono_bubbleLevelTree_of_parent_eq_none (hs : 1 < Fintype.ca
       (hroot a k) (hroot b k) ((hj a k).trans (hj b k).symm)
       (Prod.ext hab.1 (by rw [← hcoe, ← hcoe, hab.2]))
   obtain ⟨φ, hφ, T, ι, c, ε, hT⟩ :=
-    exists_strictMono_bubbleLevelTree_of_tendsto hs hinj
+    exists_strictMono_bubbleLevelTree_of_tendsto hinj
       (fun a ↦ (hs₀ a).prodMk_nhds (ht' a)) (s₀, t₁)
   exact ⟨y, fun a k ↦ ⟨rfl, hcoe a k⟩, φ, hφ, T, ι, c, ε, hT,
     fun a ↦ (L a).w₀_infty_eq_of_parent_eq_none (hL a) (hg a) (hroot a) (hj a) (hs₀ a) (ht₀ a) he
