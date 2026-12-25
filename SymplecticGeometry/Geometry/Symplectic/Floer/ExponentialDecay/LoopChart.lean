@@ -24,6 +24,7 @@ import SymplecticGeometry.Geometry.Manifold.Flow.VariationalEquation
 import TauCeti.Geometry.Manifold.ContMDiff.Prod
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Derivative
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ModelSpace
+import TauCeti.LinearAlgebra.Eigenspace.Transport
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
 public import TauCeti.Geometry.Symplectic.Transport
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
@@ -1022,27 +1023,25 @@ theorem isNondegenerateFixedPt_timeDependentFlowOf_iff_loopChart [T2Space M]
   have hconj := mfderiv_loopChart_comp_dysonSeriesLeft hθc hU hU₀ hκ hinv hsymp hσ hκ₁ hX hX' hH
     hH' (y := fun _ ↦ z) (fun t ↦ by simpa only [hX'z] using hasDerivAt_const t z)
     (fun _ ↦ hz) rfl
-  dsimp only
-  set A : F →L[ℝ] E := mfderiv 𝓘(ℝ, F) I (fun z ↦ κ (0, z)) z
-  have hA : A.IsInvertible := hinv 0 z hz
-  set P' : F →L[ℝ] F := dysonSeriesLeft (fun t ↦ fderiv ℝ (ω₀.hamiltonianVectorField (H' t)) z) 1
-  set P : E →L[ℝ] E :=
-    mfderiv I I (timeDependentFlowOf (fun t ↦ θ.hamiltonianVectorField (H t)) 0 1) (κ (0, z))
-  -- `A ∘ P' = P ∘ A`, read on a vector.
-  have hAP : ∀ v, A (P' v) = P (A v) := fun v ↦ congrArg (fun L : F →L[ℝ] E ↦ L v) hconj
-  rw [isNondegenerateFixedPt_iff]
-  constructor
-  · rintro ⟨-, -, hnd⟩ v hv
-    refine hA.bijective.injective ((hnd (A v) ?_).trans (map_zero A).symm)
-    exact (hAP v).symm.trans (congrArg A hv)
-  · refine fun hnd ↦ ⟨?_, ?_, fun w hw ↦ ?_⟩
-    · exact (timeDependentFlowOf_eq_of_forall_hasMFDerivAt hX hγ 0 1).trans (hκ₁ z)
-    · have : FiniteDimensional ℝ E := hA.toContinuousLinearEquiv.toLinearEquiv.finiteDimensional
-      have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
-      exact mdifferentiableAt_timeDependentFlowOf hX
-        (mem_timeDependentFlowDomain_of_forall_hasMFDerivAt hγ 0 1)
-    · obtain ⟨v, rfl⟩ := hA.bijective.surjective w
-      exact (congrArg A (hnd v (hA.bijective.injective ((hAP v).trans hw)))).trans (map_zero A)
+  obtain ⟨A, hA⟩ := hinv 0 z hz
+  rw [← hA] at hconj
+  have : FiniteDimensional ℝ E := A.toLinearEquiv.finiteDimensional
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
+  rw [isNondegenerateFixedPt_iff_not_hasEigenvalue_one
+    ((timeDependentFlowOf_eq_of_forall_hasMFDerivAt hX hγ 0 1).trans (hκ₁ z))
+    (mdifferentiableAt_timeDependentFlowOf hX
+      (mem_timeDependentFlowDomain_of_forall_hasMFDerivAt hγ 0 1))]
+  -- The two return maps are conjugate by `A`, so they have the same eigenvalues. `A` and the
+  -- return map in the chart are given on `F` and `E`, not on tangent spaces, whose module
+  -- instances would not match those of the goal.
+  refine (not_congr (hasEigenvalue_iff_of_intertwine (U := F) (W := E) (e := A.toLinearEquiv)
+    (f := (dysonSeriesLeft (fun t ↦ fderiv ℝ (ω₀.hamiltonianVectorField (H' t)) z) 1 :
+      F →L[ℝ] F).toLinearMap) (fun v ↦ congr($hconj v)) 1)).symm.trans ?_
+  refine ⟨fun hnd v hv ↦ by_contra fun hv₀ ↦ hnd ?_, fun hnd h ↦ ?_⟩
+  · exact Module.End.hasEigenvalue_of_hasEigenvector
+      ⟨Module.End.mem_eigenspace_iff.2 (hv.trans (one_smul ℝ v).symm), hv₀⟩
+  · obtain ⟨v, hv⟩ := h.exists_hasEigenvector
+    exact hv.2 (hnd v (hv.apply_eq_smul.trans (one_smul ℝ v)))
 
 end Closed
 
