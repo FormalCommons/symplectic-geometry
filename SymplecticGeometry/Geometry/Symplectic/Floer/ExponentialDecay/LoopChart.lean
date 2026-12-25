@@ -14,8 +14,10 @@ public import TauCeti.Analysis.PDE.SeibergWitten.RadialGauge
 public import TauCeti.Geometry.Manifold.DifferentialForm.Closed.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Contraction
 public import TauCeti.Geometry.Manifold.Flow.Periodic
+public import TauCeti.Geometry.Manifold.Flow.TimeDependent
 public import TauCeti.Geometry.Manifold.MFDeriv.Curve
 import SymplecticGeometry.Analysis.Calculus.DifferentialForm.Poincare
+import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
 import TauCeti.Geometry.Manifold.ContMDiff.Prod
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Derivative
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ModelSpace
@@ -127,6 +129,15 @@ proof follows that of Tau Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.perturbe
   `X_{H_t} (κ (t, y t))`; and `SymplecticGeometry.Floer.mem_periodicSolutions_loopChart`: if `κ`
   and `y` have period `1`, that curve is in Tau Ceti's `TauCeti.periodicSolutions` of the
   Hamiltonian field of `H` for `θ`.
+* `SymplecticGeometry.Floer.loopChart_timeDependentFlowOf_hamiltonianVectorField`: the family
+  conjugates the time-dependent flows, `κ (t, φ'_{s,t} z) = φ_{s,t} (κ (s, z))`, along a
+  trajectory of `X_{H'}` that stays in `U`, by uniqueness of solutions
+  (`TauCeti.timeDependentFlowOf_eq_of_hasMFDerivAt`). The argument is that of Tau Ceti's
+  `MDifferentiable.apply_timeDependentFlowOf`, for a family of maps defined on `U` in place of
+  one map that relates the two fields everywhere; and
+  `SymplecticGeometry.Floer.eventually_loopChart_timeDependentFlowOf_hamiltonianVectorField`:
+  near a solution `y` of `X_{H'}` that stays in `U` on `[a, b]`, the same holds for all `z` near
+  `y s` and all times in `[a, b]`.
 
 ## References
 
@@ -726,6 +737,96 @@ theorem mem_periodicSolutions_loopChart (hθc : θ.IsClosed) (hU : IsOpen U)
     (fun t ↦ κ (t, y t)) ∈ periodicSolutions (fun t ↦ θ.hamiltonianVectorField (H t)) 1 :=
   mem_periodicSolutions.2 ⟨fun t ↦ hasMFDerivAt_loopChart_hamiltonianVectorField hθc hU hU₀
     hκ hinv hsymp hσ (hyU t) (hy t) (hH t) (hH' t), fun t ↦ by rw [hy₁ t, hper]⟩
+
+/-- **The flows of `H'` and `H` are conjugate by the family.** Under the hypotheses of
+`SymplecticGeometry.Floer.isComplexLinearMap_perturbedFDeriv_loopChart_iff` on `θ`, `U`, `κ` and
+`σ`, let the Hamiltonian fields `X_t = X_{H_t}` of `θ` on `M` and `X'_t = X_{H'_t}` of `ω₀` on
+`F` be jointly `C¹` in `(t, x)`, each `H t` differentiable, and `H' t` equal to
+`H t ∘ κ t - K_t` near every point of `U`, with `K_t = loopChartHamiltonian I σ κ t`. If the
+trajectory `u ↦ φ'_{s,u} z` of `X'` from `z` at time `s` is defined at time `t` and stays in
+`U` for all `u` between `s` and `t`, then `κ (t, φ'_{s,t} z) = φ_{s,t} (κ (s, z))`, where `φ`
+and `φ'` are the maximal time-dependent flows `TauCeti.timeDependentFlowOf` of `X` and `X'`. -/
+theorem loopChart_timeDependentFlowOf_hamiltonianVectorField [T2Space M]
+    [BoundarylessManifold I M] (hθc : θ.IsClosed) (hU : IsOpen U) (hU₀ : StarConvex ℝ 0 U)
+    (hκ : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I ∞ κ (univ ×ˢ U))
+    (hinv : ∀ t, ∀ y ∈ U, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible)
+    (hsymp : ∀ t, SmoothTwoForm.IsSymplecticMapOn ω₀.constSmooth θ (fun y ↦ κ (t, y)) U)
+    (hσ : ∀ a b, σ ![a, b] = ω₀ a b) {H : ℝ → M → ℝ} {H' : ℝ → F → ℝ}
+    (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
+      (fun p : ℝ × M ↦ (⟨p.2, θ.hamiltonianVectorField (H p.1) p.2⟩ : TangentBundle I M)))
+    (hX' : ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, F)) 𝓘(ℝ, F).tangent 1
+      (fun p : ℝ × F ↦
+        (⟨p.2, ω₀.hamiltonianVectorField (H' p.1) p.2⟩ : TangentBundle 𝓘(ℝ, F) F)))
+    (hH : ∀ t, MDifferentiable I 𝓘(ℝ) (H t))
+    (hH' : ∀ t, ∀ x ∈ U,
+      H' t =ᶠ[𝓝 x] fun x ↦ H t (κ (t, x)) - loopChartHamiltonian I σ κ t x)
+    {s t : ℝ} {z : F}
+    (hdom : ((s, t), z) ∈
+      timeDependentFlowDomain (I := 𝓘(ℝ, F)) (fun u ↦ ω₀.hamiltonianVectorField (H' u)))
+    (hzU : ∀ u ∈ uIcc s t,
+      timeDependentFlowOf (I := 𝓘(ℝ, F)) (fun u ↦ ω₀.hamiltonianVectorField (H' u)) s u z ∈ U) :
+    κ (t, timeDependentFlowOf (I := 𝓘(ℝ, F))
+        (fun u ↦ ω₀.hamiltonianVectorField (H' u)) s t z) =
+      timeDependentFlowOf (fun u ↦ θ.hamiltonianVectorField (H u)) s t (κ (s, z)) := by
+  set X' : ℝ → F → F := fun u ↦ ω₀.hamiltonianVectorField (H' u)
+  set φ : ℝ → F := fun u ↦ timeDependentFlowOf (I := 𝓘(ℝ, F)) X' s u z
+  -- The trajectory of `z` is defined and lies in `U` on an open interval around `uIcc s t`.
+  obtain ⟨a, b, hab, habO⟩ :=
+    exists_Ioo_forall_mem_timeDependentFlowDomain_and_mem hX' hU hdom hzU
+  -- On `Ioo a b`, the curve `u ↦ κ (u, φ'_{s,u} z)` solves the equation of `X`.
+  have hγ : ∀ u ∈ Ioo a b, HasMFDerivAt 𝓘(ℝ, ℝ) I (fun u ↦ κ (u, φ u)) u
+      ((1 : ℝ →L[ℝ] ℝ).smulRight (θ.hamiltonianVectorField (H u) (κ (u, φ u)))) := fun u hu ↦ by
+    have hy : HasFDerivAt φ ((1 : ℝ →L[ℝ] ℝ).smulRight (X' u (φ u)) : ℝ →L[ℝ] F) u :=
+      hasMFDerivAt_iff_hasFDerivAt.1 (hasMFDerivAt_timeDependentFlowOf hX' (habO u hu).1)
+    replace hy : HasDerivAt φ (X' u (φ u)) u := by simpa using hy.hasDerivAt
+    exact hasMFDerivAt_loopChart_hamiltonianVectorField hθc hU hU₀ hκ hinv hsymp hσ (habO u hu).2
+      hy (hH u _) (hH' u _ (habO u hu).2)
+  have h := timeDependentFlowOf_eq_of_hasMFDerivAt hX hγ (hab left_mem_uIcc)
+    (hab right_mem_uIcc)
+  rwa [show φ s = z from timeDependentFlowOf_self _ _ _, eq_comm] at h
+
+/-- **The flows of `H'` and `H` are conjugate by the family near an orbit.** Under the hypotheses
+of `SymplecticGeometry.Floer.loopChart_timeDependentFlowOf_hamiltonianVectorField`, let `y` be a
+solution `y' u = X'_u (y u)` for all `u`, with `y u ∈ U` for `u ∈ [a, b]`, and `s ∈ [a, b]`. Then
+for `z` near `y s` and every `t ∈ [a, b]`, `κ (t, φ'_{s,t} z) = φ_{s,t} (κ (s, z))`. With
+`a = s = 0`, `b = 1` and `κ (1, ·) = κ (0, ·)`, the case `t = 1` reads
+`κ_0 ∘ φ'_{0,1} = φ_{0,1} ∘ κ_0` near `y 0`. -/
+theorem eventually_loopChart_timeDependentFlowOf_hamiltonianVectorField [T2Space M]
+    [BoundarylessManifold I M] (hθc : θ.IsClosed) (hU : IsOpen U) (hU₀ : StarConvex ℝ 0 U)
+    (hκ : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I ∞ κ (univ ×ˢ U))
+    (hinv : ∀ t, ∀ y ∈ U, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible)
+    (hsymp : ∀ t, SmoothTwoForm.IsSymplecticMapOn ω₀.constSmooth θ (fun y ↦ κ (t, y)) U)
+    (hσ : ∀ a b, σ ![a, b] = ω₀ a b) {H : ℝ → M → ℝ} {H' : ℝ → F → ℝ}
+    (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
+      (fun p : ℝ × M ↦ (⟨p.2, θ.hamiltonianVectorField (H p.1) p.2⟩ : TangentBundle I M)))
+    (hX' : ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, F)) 𝓘(ℝ, F).tangent 1
+      (fun p : ℝ × F ↦
+        (⟨p.2, ω₀.hamiltonianVectorField (H' p.1) p.2⟩ : TangentBundle 𝓘(ℝ, F) F)))
+    (hH : ∀ t, MDifferentiable I 𝓘(ℝ) (H t))
+    (hH' : ∀ t, ∀ x ∈ U,
+      H' t =ᶠ[𝓝 x] fun x ↦ H t (κ (t, x)) - loopChartHamiltonian I σ κ t x)
+    {y : ℝ → F} (hy : ∀ u, HasDerivAt y (ω₀.hamiltonianVectorField (H' u) (y u)) u)
+    {a b s : ℝ} (hyU : ∀ u ∈ Icc a b, y u ∈ U) (hs : s ∈ Icc a b) :
+    ∀ᶠ z in 𝓝 (y s), ∀ t ∈ Icc a b,
+      κ (t, timeDependentFlowOf (I := 𝓘(ℝ, F))
+          (fun u ↦ ω₀.hamiltonianVectorField (H' u)) s t z) =
+        timeDependentFlowOf (fun u ↦ θ.hamiltonianVectorField (H u)) s t (κ (s, z)) := by
+  set X' : ℝ → F → F := fun u ↦ ω₀.hamiltonianVectorField (H' u)
+  have hy' : ∀ u, HasMFDerivAt 𝓘(ℝ, ℝ) 𝓘(ℝ, F) y u ((1 : ℝ →L[ℝ] ℝ).smulRight (X' u (y u))) :=
+    fun u ↦ hasMFDerivAt_iff_hasFDerivAt.2 (hy u).hasFDerivAt
+  -- The points whose trajectory from time `s` is defined and in `U` at all times of `[a, b]`
+  -- form an open set, which contains `y s` since the trajectory of `y s` is `y`.
+  have hW := isOpen_setOf_forall_timeDependentFlowOf_mem (X := X') hX'
+    (isCompact_Icc (a := a) (b := b)) (isOpen_univ.prod hU) s
+  have hys : y s ∈ {z | ∀ u ∈ Icc a b,
+      ((s, u), z) ∈ timeDependentFlowDomain (I := 𝓘(ℝ, F)) X' ∧
+        (u, timeDependentFlowOf (I := 𝓘(ℝ, F)) X' s u z) ∈ univ ×ˢ U} := fun u hu ↦
+    ⟨mem_timeDependentFlowDomain_of_forall_hasMFDerivAt hy' s u, mem_univ _,
+      (timeDependentFlowOf_eq_of_forall_hasMFDerivAt hX' hy' s u).symm ▸ hyU u hu⟩
+  filter_upwards [hW.mem_nhds hys] with z hz t ht
+  have hsub : uIcc s t ⊆ Icc a b := uIcc_subset_Icc hs ht
+  exact loopChart_timeDependentFlowOf_hamiltonianVectorField hθc hU hU₀ hκ hinv hsymp hσ hX hX'
+    hH hH' (hz t ht).1 fun u hu ↦ (hz u (hsub hu)).2.2
 
 end Closed
 

@@ -99,9 +99,8 @@ disc, and `TauCeti.RoughForm.mpullback_eq_zero_of_tendsto_of_mpullback_eq_exp_sm
   open set of points whose orbits meet it.
 * `SymplecticGeometry.IsWeinsteinStructure.apply_le_of_mem_stableSet`: `f x ≤ f p` for every `x`
   in the stable set of `p`.
-* `SymplecticGeometry.IsWeinsteinStructure.apply_lt_of_mem_stableSet` and
-  `SymplecticGeometry.IsWeinsteinStructure.notMem_criticalPoints_of_mem_stableSet`: a point
-  `x ≠ p` of the stable set of `p` has `f x < f p` and is not a critical point;
+* `SymplecticGeometry.IsWeinsteinStructure.apply_lt_of_mem_stableSet`: a point `x ≠ p` of the
+  stable set of `p` has `f x < f p`;
   `SymplecticGeometry.IsWeinsteinStructure.strictMono_comp_flow_of_mem_stableSet`: `f` increases
   strictly along its orbit.
 * `IsWeinsteinStructure.exists_forall_flow_mem_source_and_norm_centeredExtChartAt_le`
@@ -180,10 +179,10 @@ disc, and `TauCeti.RoughForm.mpullback_eq_zero_of_tendsto_of_mpullback_eq_exp_sm
 Tau Ceti's pseudo-gradients decrease the function, while a Weinstein field increases it; the
 bound on the stable set is therefore `TauCeti.Flow.le_of_mem_stableSet_of_antitone` applied to
 `-f`. By `IsWeinsteinStructure.strictMono_comp_flow`, `f` increases strictly along every orbit
-that is not a rest point, and by `Flow.eq_of_mem_stableSet` the orbit of a point `x ≠ p` of the
-stable set of `p` is not one; the strict bound is then `Flow.lt_of_mem_stableSet_of_ne` applied
-to `-f`. The confinement near a
-critical point is `IsGradientLike.exists_forall_mem_source_and_norm_centeredExtChartAt_le`
+that is not a rest point, and by `Flow.exists_apply_ne_of_mem_stableSet_of_ne` the orbit of a
+point `x ≠ p` of the stable set of `p` is not one; the strict bound is then
+`Flow.lt_of_mem_stableSet_of_ne` applied to `-f`. The confinement near a critical point is
+`IsGradientLike.exists_forall_mem_source_and_norm_centeredExtChartAt_le`
 (`SymplecticGeometry.Geometry.Manifold.Morse.EnergyBarrier`), applied to the orbits of the flow;
 a nondegenerate critical point is isolated by Tau Ceti's
 `TauCeti.IsManifoldNondegenerateCriticalPoint.eventually_notMem_criticalPoints`.
@@ -325,21 +324,12 @@ theorem apply_le_of_mem_stableSet {p x : M} (hx : x ∈ hW.flow.stableSet p) : f
   simpa using Flow.le_of_mem_stableSet_of_antitone hx
     (hW.isGeneralizedMorse.contMDiff.continuous.neg.continuousAt) hanti
 
-/-- **No other critical point on a stable set.** A point `x ≠ p` of the stable set
-of `p` under the flow of a Weinstein structure `(ω, X, f)` is not a critical point of `f`. -/
-theorem notMem_criticalPoints_of_mem_stableSet {p x : M} (hx : x ∈ hW.flow.stableSet p)
-    (hxp : x ≠ p) : x ∉ criticalPoints 𝓘(ℝ, E) f := fun h ↦
-  hxp (Flow.eq_of_mem_stableSet (hW.flow_apply_of_mem_criticalPoints h) hx)
-
 /-- **The function increases strictly along an orbit of a stable set.** If the orbit of `x ≠ p`
 under the flow of a Weinstein structure `(ω, X, f)` tends to `p`, then `f` is strictly increasing
 along it. -/
 theorem strictMono_comp_flow_of_mem_stableSet {p x : M} (hx : x ∈ hW.flow.stableSet p)
     (hxp : x ≠ p) : StrictMono fun t ↦ f (hW.flow t x) :=
-  -- A point of the stable set of `p` that the flow fixes is `p`.
-  hW.strictMono_comp_flow <| by
-    by_contra! h
-    exact hxp (Flow.eq_of_mem_stableSet h hx)
+  hW.strictMono_comp_flow (Flow.exists_apply_ne_of_mem_stableSet_of_ne hx hxp)
 
 /-- **The function is strictly below its limit on a stable set.** If the orbit of `x ≠ p` under
 the flow of a Weinstein structure `(ω, X, f)` tends to `p`, then `f x < f p`. -/

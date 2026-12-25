@@ -52,6 +52,9 @@ rest points and `f` increases along every orbit.
   since `df(X)` is nonnegative.
 * `SymplecticGeometry.IsWeinsteinStructure.strictMono_comp_flow`: `f` is strictly increasing along
   each orbit that is not a rest point, since such an orbit meets no critical point.
+* `SymplecticGeometry.IsWeinsteinStructure.notMem_criticalPoints_of_mem_stableSet`: a point of
+  the stable set of `p` other than `p` is not a critical point of `f`, since critical points
+  are rest points and a rest point lies on no stable set but its own.
 
 ## Implementation notes
 
@@ -204,6 +207,12 @@ theorem strictMono_comp_flow {y : M} (hy : ∃ t, hW.flow t y ≠ y) :
   refine hW.isGradientLike.strictMono_comp (hW.isMIntegralCurve_flow y) fun t ht ↦ hs ?_
   have hfix := hW.flow_apply_of_mem_criticalPoints ht
   rw [Flow.eq_of_fixed_of_mem_orbit hfix ((Flow.mem_orbit_iff _).2 ⟨t, rfl⟩), hfix]
+
+/-- **No other critical point on a stable set.** A point `x ≠ p` of the stable set
+of `p` under the flow of a Weinstein structure `(ω, X, f)` is not a critical point of `f`. -/
+theorem notMem_criticalPoints_of_mem_stableSet {p x : M} (hx : x ∈ hW.flow.stableSet p)
+    (hxp : x ≠ p) : x ∉ criticalPoints 𝓘(ℝ, E) f := fun h ↦
+  hxp (Flow.eq_of_mem_stableSet (hW.flow_apply_of_mem_criticalPoints h) hx)
 
 
 end IsWeinsteinStructure

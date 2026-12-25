@@ -73,7 +73,6 @@ noncomputable def invariantPushforwardNestedRestrictIso :
       (invariantPushforwardRestrictRelativeOpenIso e hq h) ≪≫
     (e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U')).invariantPushforwardRelativeOpenIso h
       (comp_apply_eq_of_apply_eq (restrictPreimage_restrictAction_apply q hq U') _)
-      (restrictPreimage_restrictAction_apply q hq U')
       (by rw [Category.assoc, Iso.inv_hom_id, Category.comp_id])
 
 /-- The isomorphism `invariantPushforwardNestedRestrictIso` is the image under the functor of
@@ -85,7 +84,6 @@ theorem invariantPushforwardNestedRestrictIso_def :
           (invariantPushforwardRestrictRelativeOpenIso e hq h) ≪≫
         (e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U')).invariantPushforwardRelativeOpenIso h
           (comp_apply_eq_of_apply_eq (restrictPreimage_restrictAction_apply q hq U') _)
-          (restrictPreimage_restrictAction_apply q hq U')
           (by rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]) :=
   (rfl)
 
@@ -145,7 +143,6 @@ theorem coe_invariantPushforwardObjEquiv_invariantPushforwardNestedRestrictIso_i
   -- `invariantPushforwardRelativeOpenIso` sends `t`
   set x := ((e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U')).invariantPushforwardRelativeOpenIso
     h (comp_apply_eq_of_apply_eq (restrictPreimage_restrictAction_apply q hq U') _)
-    (restrictPreimage_restrictAction_apply q hq U')
     (by rw [Category.assoc, Iso.inv_hom_id, Category.comp_id])).inv.hom.app (op D) t
   have key :=
     coe_invariantPushforwardObjEquiv_invariantPushforwardRestrictRelativeOpenIso_inv_app_apply
