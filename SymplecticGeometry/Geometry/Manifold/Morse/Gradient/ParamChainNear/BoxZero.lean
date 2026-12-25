@@ -31,10 +31,9 @@ The file also treats the case `p = D.c 1`, where the broken trajectory starts at
 point of box `0`. The first point and the entrance point of `P (0, s, v₀)` then lie at levels at
 least `f p`, so the conditions on them are met by the chain with box parameter `0` that enters
 box `0` at `(D.B 0).read (y₀, 0)`. Its exit point is the point of `u` on the level of the exit
-point of `P (0, s, v₀)`, which lies in the unstable set of `D.c 1`, moved back a little along
-its orbit so that box `0` reads it on its unstable factor
-(`BoxChainData.exists_read_zero_eq_negGradientFlow_neg_mem_nhds`,
-`NegGradientBoxChart.eventually_exists_read_zero_eq_of_mem_unstableSet`).
+point of `P (0, s, v₀)`, which lies in the unstable set of `D.c 1`, moved along its orbit to a
+point that box `0` reads on its unstable factor
+(`BoxChainData.eventually_exists_read_zero_eq_negGradientFlow_mem`).
 
 The proof puts together:
 * the entrance of `u` into box `0` on the slice of the tower
@@ -337,23 +336,20 @@ theorem IsGluingTower.eventually_exists_read_zero_mem_orbit_exit_zero
       (D.B 0).q.target :=
     ht.r_zero ▸ ht.mapsTo_addL (Nat.zero_le n)
   have hcrit : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f := hb.c_mem_criticalPoints 0 (Nat.zero_le n)
-  -- The broken chain leaves box `0` at a point `(D.B 0).read (0, v₁)` of the unstable factor.
-  -- Flowing back a little, a point `(D.B 0).read (0, v')` with `‖v'‖ < D.r 0` on the orbit of the
-  -- exit point, with `V` still a neighbourhood of it.
+  -- The broken chain leaves box `0` at a point `(D.B 0).read (0, v₁)` of the unstable factor, so
+  -- the points of the unstable set of `D.c 1` near it have a point on their orbit read on the
+  -- unstable factor in `V`.
   obtain ⟨v₁, hv₁, ho⟩ := hb.exists_exit_zero_eq_read
-  obtain ⟨σ, -, v', hv'r, hv'eq, hv'V⟩ := D.exists_read_zero_eq_negGradientFlow_neg_mem_nhds hΦ
-    (r₁ := r 0) (ht.r_zero ▸ hr) (ht.r_le 0) (ht.isBoxFlow (Nat.zero_le n))
-    (mem_closedBall_zero_iff.1 hv₁) (ho ▸ hV)
-  rw [← ho] at hv'eq
-  replace hv'r : ‖v'‖ < D.r 0 := hv'r.trans_le (ht.r_le 0)
-  have hov : φ (-σ) ((P (0, s, v₀)).2.2 0).2 ∈ φ.unstableSet (D.c 1) :=
-    Flow.isInvariant_unstableSet _ _ (-σ) (hb.exit_mem_unstableSet 0)
+  have hexit := D.eventually_exists_read_zero_eq_negGradientFlow_mem hΦ hr le_rfl
+    (ht.r_zero ▸ ht.isBoxFlow (Nat.zero_le n)) hread hUn
+    ((mem_closedBall_zero_iff.1 hv₁).trans (ht.r_le 0)) (ho ▸ hV)
+  rw [← ho] at hexit
   have hL : ∀ u, φ.brokenTrajectoryLevelPoint f (D.c 1) q
       ((lv ⁻¹' Ioo (f q) (f (D.c 1))).domRestrict lv) u (f (D.c 1)) = D.c 1 :=
     fun _ ↦ Flow.brokenTrajectoryLevelPoint_of_apply_le le_rfl
   by_cases hnq : 0 < n ∨ q ≠ D.c 1
   · -- The point of `u` on the level of the exit point comes from `D.c 1` and tends to the exit
-    -- point; flowed back by `σ`, it is read on the unstable factor.
+    -- point, so a point of its orbit is read on the unstable factor.
     obtain ⟨hqo, hoc⟩ := hb.exit_zero_mem_Ioo hnq
     have hoI : f ((P (0, s, v₀)).2.2 0).2 ∈ Icc (f q) (f (D.c 1)) := ⟨hqo.le, hoc.le⟩
     have hz : ((P (0, s, v₀)).2.2 0).2 ∈ φ.orbit ((D.B 0).read (y₀, 0)) ∨
@@ -363,10 +359,8 @@ theorem IsGluingTower.eventually_exists_read_zero_mem_orbit_exit_zero
       rcases hb.exit_zero_mem_orbit with h | h
       · exact Or.inr (Or.inr (Or.inl h))
       · exact Or.inr (Or.inl h)
-    have htend := ((φ.continuous (continuous_const (y := -σ)) continuous_id).tendsto
-      ((P (0, s, v₀)).2.2 0).2).comp
-      (IsGluingTower.tendsto_brokenTrajectoryLevelPoint_chainLevelPoints hb hisol hz hoI)
-    rw [id, ← hv'eq] at htend
+    have htend :=
+      IsGluingTower.tendsto_brokenTrajectoryLevelPoint_chainLevelPoints hb hisol hz hoI
     have hunst := eventually_brokenTrajectoryLevelPoint_negGradientFlow_mem_unstableSet g hf hisol
       hb.dense hb.mem_brokenTrajectorySpace hcrit hoI hoc fun q' hq'c hq' hfq' ↦ by
         obtain ⟨j, hj, rfl⟩ :=
@@ -375,21 +369,20 @@ theorem IsGluingTower.eventually_exists_read_zero_mem_orbit_exit_zero
         rcases Nat.eq_zero_or_pos j with rfl | hj0
         · exact lt_irrefl _ hfq'.2
         · exact (hb.c_lt_exit_zero hj hj0).not_ge hfq'.1
-    filter_upwards [hunst, htend.eventually hv'V,
-      htend.eventually ((D.B 0).eventually_exists_read_zero_eq_of_mem_unstableSet hread hUn hv'r)]
-      with u hu hV' hR
-    have hyu := Flow.isInvariant_unstableSet _ _ (-σ) (hu (hL u))
-    obtain ⟨w, hw, hweq⟩ := hR hyu
-    exact ⟨w, hw, hweq ▸ hV', hweq ▸ hyu, fun _ ↦ hweq ▸ (Flow.mem_orbit_iff _).2 ⟨-σ, rfl⟩⟩
+    filter_upwards [hunst, htend.eventually hexit] with u hu hR
+    obtain ⟨t, w, hw, hweq, hwV⟩ := hR (hu (hL u))
+    exact ⟨w, hw, hwV, hweq ▸ Flow.isInvariant_unstableSet _ _ t (hu (hL u)),
+      fun _ ↦ hweq ▸ (Flow.mem_orbit_iff _).2 ⟨t, rfl⟩⟩
   · -- A chain through box `0` alone that ends at `D.c 1 = q`: the exit level lies in
     -- `[f q, f p]` only if the exit point is `D.c 1`.
     push Not at hnq
     obtain ⟨-, rfl⟩ := hnq
-    refine Eventually.of_forall fun u ↦ ⟨v', mem_closedBall_zero_iff.2 hv'r.le,
-      mem_of_mem_nhds hv'V, hv'eq ▸ hov, fun hoI ↦ ?_⟩
+    obtain ⟨t, w, hw, hweq, hwV⟩ := mem_of_mem_nhds hexit (hb.exit_mem_unstableSet 0)
+    refine Eventually.of_forall fun u ↦ ⟨w, hw, hwV,
+      hweq ▸ Flow.isInvariant_unstableSet _ _ t (hb.exit_mem_unstableSet 0), fun hoI ↦ ?_⟩
     have hoe : ((P (0, s, v₀)).2.2 0).2 = D.c 1 :=
       eq_of_mem_unstableSet_of_le_negGradientFlow g hf (hb.exit_mem_unstableSet 0) hoI.1
-    rw [hv'eq, hoe, negGradientFlow_eq_self g hf hcrit, hL u]
+    rw [hweq, hoe, negGradientFlow_eq_self g hf hcrit, hL u]
     exact Flow.mem_orbit_self _ _
 
 /-- **Near the broken chain, a chain through box `0` along a broken trajectory that starts at the

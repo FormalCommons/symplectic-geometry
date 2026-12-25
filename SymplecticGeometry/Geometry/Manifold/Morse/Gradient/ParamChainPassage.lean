@@ -466,25 +466,6 @@ theorem exists_read_zero_eq_negGradientFlow_neg_mem_interior (hΦ : D.ReadsFlow)
     exact congrArg _ (Prod.ext hfst.symm rfl)
   exact ⟨s, hs.1, _, hlt, hw, hw ▸ hsV⟩
 
-/-- **Backward from a point of the unstable factor, a point read strictly inside the box.** Let
-each `Φ j` read the flow in box `j` (`BoxChainData.ReadsFlow`), and let `Φ j` be a flow on the
-box of radius `r₁`, `0 < r₁ ≤ D.r j` (`SymplecticGeometry.IsBoxFlow`). Let `‖y₀‖ ≤ r₁`. Then
-for every neighbourhood `V` of the point read from `(0, y₀)` there are a time `s ≥ 0` and a
-point `y` with `‖y‖ < r₁` such that the flow on `M` carries the point read from `(0, y₀)` in the
-time `-s` to the point read from `(0, y)`, and `V` is a neighbourhood of that point. -/
-theorem exists_read_zero_eq_negGradientFlow_neg_mem_nhds (hΦ : D.ReadsFlow) {j : ℕ} {r₁ : ℝ}
-    (hr : 0 < r₁) (hr₁ : r₁ ≤ D.r j) (hΦj : IsBoxFlow (D.Φ j) r₁) {y₀ : (D.B j).unstable}
-    (hy₀ : ‖y₀‖ ≤ r₁) {V : Set M} (hV : V ∈ 𝓝 ((D.B j).read (0, y₀))) :
-    ∃ s ≥ 0, ∃ y : (D.B j).unstable, ‖y‖ < r₁ ∧
-      (D.B j).read (0, y) = negGradientFlow g hf (-s) ((D.B j).read (0, y₀)) ∧
-      V ∈ 𝓝 ((D.B j).read (0, y)) := by
-  by_cases hy0 : y₀ = 0
-  · subst hy0
-    exact ⟨0, le_rfl, 0, by rwa [norm_zero], by rw [neg_zero, Flow.map_zero_apply], hV⟩
-  · obtain ⟨s, hs, y, hlt, heq, hint⟩ :=
-      D.exists_read_zero_eq_negGradientFlow_neg_mem_interior hΦ hr₁ hΦj hy₀ hy0 hV
-    exact ⟨s, hs.le, y, hlt.trans_le hy₀, heq, mem_interior_iff_mem_nhds.1 hint⟩
-
 /-- **Points of the unstable set near a point of the unstable factor of a box.** Let each `Φ j`
 read the flow in box `j` (`BoxChainData.ReadsFlow`), let `Φ j` be a flow on the box of radius
 `r₁`, `0 < r₁ ≤ D.r j` (`SymplecticGeometry.IsBoxFlow`), read by box `j` inside its chart, and
