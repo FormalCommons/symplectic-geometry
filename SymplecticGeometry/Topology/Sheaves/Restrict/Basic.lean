@@ -159,19 +159,24 @@ variable {A}
 
 /-- On an open `V` of `X`, the isomorphism `pushforwardCompSheafPushforwardIso` at a sheaf `G` is
 the restriction map of `G` along the equality of `V` with the preimage of its image. -/
+-- Stated in the type of the right side, which is that of the left side only up to unfolding:
+-- `simp` closes the goal `a = a` that a rewrite leaves only when the equation has the type of `a`.
 @[simp]
 lemma pushforwardCompSheafPushforwardIso_hom_app_hom_app (G : X.Sheaf A) (V : Opens X) :
-    ((hf.pushforwardCompSheafPushforwardIso A).hom.app G).hom.app (op V) =
-      G.obj.map (eqToHom (Opens.map_functor_eq' f hf V).symm).op := by
+    Eq (α := G.obj.obj (op ((Opens.map f).obj (hf.isOpenMap.functor.obj V))) ⟶ G.obj.obj (op V))
+      (((hf.pushforwardCompSheafPushforwardIso A).hom.app G).hom.app (op V))
+      (G.obj.map (eqToHom (Opens.map_functor_eq' f hf V).symm).op) := by
   exact (Category.comp_id _).trans
     (Functor.sheafPushforwardContinuousComp'_hom_app_hom_app _ _ _ _ _ _ _)
 
 /-- On an open `V` of `X`, the inverse of `pushforwardCompSheafPushforwardIso` at a sheaf `G` is
 the restriction map of `G` along the equality of the preimage of the image of `V` with `V`. -/
+-- Stated in the type of the right side, as `pushforwardCompSheafPushforwardIso_hom_app_hom_app` is.
 @[simp]
 lemma pushforwardCompSheafPushforwardIso_inv_app_hom_app (G : X.Sheaf A) (V : Opens X) :
-    ((hf.pushforwardCompSheafPushforwardIso A).inv.app G).hom.app (op V) =
-      G.obj.map (eqToHom (Opens.map_functor_eq' f hf V)).op := by
+    Eq (α := G.obj.obj (op V) ⟶ G.obj.obj (op ((Opens.map f).obj (hf.isOpenMap.functor.obj V))))
+      (((hf.pushforwardCompSheafPushforwardIso A).inv.app G).hom.app (op V))
+      (G.obj.map (eqToHom (Opens.map_functor_eq' f hf V)).op) := by
   exact (Category.id_comp _).trans
     (Functor.sheafPushforwardContinuousComp'_inv_app_hom_app _ _ _ _ _ _ _)
 
