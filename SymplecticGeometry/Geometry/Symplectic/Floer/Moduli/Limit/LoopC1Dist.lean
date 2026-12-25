@@ -54,6 +54,8 @@ the form in which the convergence at the ends of a Floer trajectory is stated.
   that of `x` at `t₀`, in the tangent bundle. The velocity of a curve is read in the chart at
   `x t₀` as the derivative of the curve read in that chart (Tau Ceti's
   `TauCeti.tendsto_tangentBundle_mfderiv_of_tendsto_fderiv_extChartAt_comp`).
+  `tendsto_deriv_slice_right_of_tendstoUniformlyOn_loopC1Dist` gives that limit in the chart:
+  for a differentiable cylinder, the derivative of `t ↦ φ (u (s, t))` tends to `(φ ∘ x)'(t₀)`.
 * `TendstoLoopC1.of_tangentBundle`: if a differentiable cylinder in the tangent bundle converges
   in `C¹` to a differentiable loop there, its base cylinder converges to the base loop, since the
   chart of the tangent bundle reads the base point through the chart of `M` in its first
@@ -295,6 +297,35 @@ theorem TendstoLoopC1.unique [T2Space M] {I : ModelWithCorners ℝ E H} {l : Fil
 open scoped Manifold Topology
 open TauCeti TauCeti.Manifold
 
+/-- **`C¹` convergence of loops in a chart makes the derivatives along `t` converge.** Let `u` be
+a differentiable cylinder and `x` a `C¹` loop, and suppose that, as `s` runs along a filter `l`,
+the points `u (s, t)` eventually lie in the source of the extended chart `φ` at `x t₀` for
+`t ∈ [t₀ - ρ, t₀ + ρ]`, and the `C¹` distance `loopC1Dist φ u x` tends to `0` uniformly there.
+Then the derivative at `t` of `t ↦ φ (u (s, t))` tends to `(φ ∘ x)'(t₀)` as `s` runs along `l`
+and `t → t₀`. -/
+theorem tendsto_deriv_slice_right_of_tendstoUniformlyOn_loopC1Dist {I : ModelWithCorners ℝ E H}
+    [IsManifold I 1 M] {l : Filter ℝ} {t₀ ρ : ℝ} (hρ : 0 < ρ)
+    (hu : MDifferentiable 𝓘(ℝ, ℝ × ℝ) I u) (hx : ContMDiff 𝓘(ℝ) I 1 x)
+    (hsrc : ∀ᶠ s in l, ∀ t ∈ Set.Icc (t₀ - ρ) (t₀ + ρ), u (s, t) ∈ (extChartAt I (x t₀)).source)
+    (hconv : TendstoUniformlyOn (loopC1Dist (extChartAt I (x t₀)) u x) 0 l
+      (Set.Icc (t₀ - ρ) (t₀ + ρ))) :
+    Tendsto (fun p : ℝ × ℝ ↦ deriv (extChartAt I (x t₀) ∘ fun t ↦ u (p.1, t)) p.2) (l ×ˢ 𝓝 t₀)
+      (𝓝 (deriv (extChartAt I (x t₀) ∘ x) t₀)) := by
+  have hIcc : Set.Icc (t₀ - ρ) (t₀ + ρ) ∈ 𝓝 t₀ := Icc_mem_nhds (by linarith) (by linarith)
+  -- The derivatives along `t` converge, since `(φ ∘ x)'` is continuous at `t₀`.
+  have hder := tendsto_fderiv_apply_of_tendstoUniformlyOn_loopC1Dist hIcc hconv
+    (((hx t₀).contDiffAt_extChartAt_comp (mem_extChartAt_source _)).continuousAt_deriv
+      one_ne_zero) (0, 1)
+  rw [one_smul] at hder
+  refine hder.congr' ?_
+  have hsrc' : ∀ᶠ p in l ×ˢ 𝓝 t₀, u p ∈ (extChartAt I (x t₀)).source :=
+    mem_prod_iff_right.2 ⟨_, hIcc, hsrc⟩
+  filter_upwards [hsrc'] with ⟨s, t⟩ hp
+  have hdiff : DifferentiableAt ℝ (extChartAt I (x t₀) ∘ u) (s, t) :=
+    mdifferentiableAt_iff_differentiableAt.1 ((mdifferentiableAt_extChartAt
+      (by simpa using hp)).comp _ (hu _))
+  exact (hasDerivAt_slice_right hdiff).deriv.symm
+
 /-- **`C¹` convergence of loops in a chart gives convergence of their velocities in the tangent
 bundle.** Let `u` be a `C¹` cylinder and `x` a `C¹` loop, and suppose that, as `s` runs along a
 filter `l`, the points `u (s, t)` eventually lie in the source of the extended chart `e` at
@@ -313,9 +344,6 @@ theorem tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist {I : ModelWithCor
   -- The points converge.
   have hbase : Tendsto u (l ×ˢ 𝓝 t₀) (𝓝 (x t₀)) :=
     tendsto_of_tendstoUniformlyOn_loopC1Dist hρ hx.continuous.continuousAt hsrc hconv
-  set e := extChartAt I (x t₀)
-  have hIcc : Set.Icc (t₀ - ρ) (t₀ + ρ) ∈ 𝓝 t₀ := Icc_mem_nhds (by linarith) (by linarith)
-  have hsrc' : ∀ᶠ p in l ×ˢ 𝓝 t₀, u p ∈ e.source := mem_prod_iff_right.2 ⟨_, hIcc, hsrc⟩
   simp only [curveVelocity_apply]
   refine tendsto_tangentBundle_mfderiv_of_tendsto_fderiv_extChartAt_comp
     (Q := fun (p : ℝ × ℝ) t ↦ u (p.1, t)) (z := Prod.snd) hx.continuous.continuousAt
@@ -323,17 +351,8 @@ theorem tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist {I : ModelWithCor
       (hu.continuous.comp (continuous_const.prodMk continuous_id :
         Continuous fun t : ℝ ↦ (p.1, t))).continuousAt) hbase 1 ?_
   simp only [fderiv_apply_one_eq_deriv]
-  -- The derivatives along `t` converge, since `(e ∘ x)'` is continuous at `t₀`.
-  have hder := tendsto_fderiv_apply_of_tendstoUniformlyOn_loopC1Dist hIcc hconv
-    (((hx t₀).contDiffAt_extChartAt_comp (mem_extChartAt_source _)).continuousAt_deriv
-      one_ne_zero) (0, 1)
-  rw [one_smul] at hder
-  refine hder.congr' ?_
-  filter_upwards [hsrc'] with ⟨s, t⟩ hp
-  have hdiff : DifferentiableAt ℝ (e ∘ u) (s, t) :=
-    mdifferentiableAt_iff_differentiableAt.1 ((mdifferentiableAt_extChartAt
-      (by simpa [e] using hp)).comp _ (hu.mdifferentiable one_ne_zero _))
-  exact (hasDerivAt_slice_right hdiff).deriv.symm
+  exact tendsto_deriv_slice_right_of_tendstoUniformlyOn_loopC1Dist hρ
+    (hu.mdifferentiable one_ne_zero) hx hsrc hconv
 
 /-- **`C¹` convergence of loops in charts gives convergence of their velocities in the tangent
 bundle.** If the loops `u (s, ·)` of a `C¹` cylinder converge to a `C¹` loop `x` in `C¹` in the
@@ -382,13 +401,8 @@ theorem TendstoLoopC1.tendsto_deriv_extChartAt_comp_slice_right {I : ModelWithCo
     (hu : MDifferentiable 𝓘(ℝ, ℝ × ℝ) I u) (hx : ContMDiff 𝓘(ℝ) I 1 x) (t₀ : ℝ) :
     Tendsto (fun p : ℝ × ℝ ↦ deriv (extChartAt I (x t₀) ∘ fun t ↦ u (p.1, t)) p.2) (l ×ˢ 𝓝 t₀)
       (𝓝 (deriv (extChartAt I (x t₀) ∘ x) t₀)) := by
-  refine (one_smul ℝ (deriv (extChartAt I (x t₀) ∘ x) t₀) ▸
-    h.tendsto_fderiv_extChartAt_comp hx t₀ (0, 1)).congr' ?_
-  filter_upwards [h.eventually_mem_extChartAt_source hx.continuous.continuousAt] with ⟨s, t⟩ hp
-  have hdiff : DifferentiableAt ℝ (extChartAt I (x t₀) ∘ u) (s, t) :=
-    mdifferentiableAt_iff_differentiableAt.1 ((mdifferentiableAt_extChartAt
-      (by simpa using hp)).comp _ (hu _))
-  exact (hasDerivAt_slice_right hdiff).deriv.symm
+  obtain ⟨ρ, hρ, hsrc, hconv⟩ := tendstoLoopC1_iff.1 h t₀
+  exact tendsto_deriv_slice_right_of_tendstoUniformlyOn_loopC1Dist hρ hu hx hsrc hconv
 
 /-- **`C¹` convergence of loops makes the derivatives along `s` tend to `0` in a chart.** If the
 loops `u (s, ·)` of a differentiable cylinder converge to a `C¹` loop `x` in `C¹` in the charts at
