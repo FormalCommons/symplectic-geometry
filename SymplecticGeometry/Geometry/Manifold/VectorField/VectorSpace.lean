@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
+import TauCeti.Geometry.Manifold.ContMDiff.Prod
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 
 /-!
@@ -41,12 +42,8 @@ theorem contMDiff_tangentBundle_mk_prod_iff_contDiff_uncurry {X : F → E → E}
     ContMDiff (𝓘(𝕜, F).prod 𝓘(𝕜, E)) 𝓘(𝕜, E).tangent n
         (fun p : F × E ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle 𝓘(𝕜, E) E)) ↔
       ContDiff 𝕜 n (Function.uncurry X) := by
-  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · have h' := (contMDiff_snd_tangentBundle_modelSpace E 𝓘(𝕜, E)).comp h
-    rw [← modelWithCornersSelf_prod, chartedSpaceSelf_prod] at h'
-    exact h'.contDiff
-  · have h' : ContMDiff 𝓘(𝕜, F × E) 𝓘(𝕜, E) n (Function.uncurry X) := h.contMDiff
-    rw [modelWithCornersSelf_prod, ← chartedSpaceSelf_prod] at h'
-    exact contMDiff_tangentBundle_mk_modelSpace contMDiff_snd h'
+  rw [← contMDiff_iff_contDiff, ← contMDiff_prod_modelWithCornersSelf_iff]
+  exact ⟨(contMDiff_snd_tangentBundle_modelSpace E 𝓘(𝕜, E)).comp,
+    contMDiff_tangentBundle_mk_modelSpace contMDiff_snd⟩
 
 end
