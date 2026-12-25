@@ -141,6 +141,11 @@ theorem ext {T T' : BubbleLevelTree w₀} (hι : T.ι = T'.ι) (hroot : T.root �
 theorem parent_root : T.parent T.root = none :=
   (T.parent_eq_none_iff _).2 rfl
 
+/-- No level is its own parent. -/
+@[simp]
+theorem parent_ne_some_self (i : T.ι) : T.parent i ≠ some i :=
+  fun h ↦ T.wellFounded_parent.irrefl.irrefl i h
+
 /-- The level `root` is an ancestor of every level: every level reaches the root in finitely many
 steps from a level to its parent. -/
 theorem isAncestor_root (i : T.ι) : IsAncestor T.parent T.root i := by
