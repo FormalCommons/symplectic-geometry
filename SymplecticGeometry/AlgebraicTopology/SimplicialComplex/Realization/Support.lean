@@ -7,6 +7,8 @@ module
 
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Basic
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.Basic
+import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Subcomplex
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 
 /-!
 # Points of a realization with a given support
@@ -19,6 +21,7 @@ shows that the closed simplex is the closure of the open one, and says when Tau 
 a given face. It also names the polyhedron of a precomplex `M` in the realization, the set of
 points whose support is a face of `M`, shows that it grows with `M`, that a subcomplex of `K` is
 determined by its polyhedron, and that the polyhedron of `K` itself is the whole realization.
+Polyhedra are closed, and taking polyhedra turns `⊔` and `⊓` of precomplexes into `∪` and `∩`.
 
 ## Main results
 
@@ -26,6 +29,9 @@ determined by its polyhedron, and that the polyhedron of `K` itself is the whole
   realization of `K`, the set of points whose support is a face of `M`.
 * `AbstractSimplicialComplex.realizationPolyhedron_mono`: for precomplexes `P ≤ Q`, the
   polyhedron of `P` lies in that of `Q`.
+* `AbstractSimplicialComplex.isClosed_realizationPolyhedron`: polyhedra are closed.
+* `AbstractSimplicialComplex.realizationPolyhedron_sup`,
+  `AbstractSimplicialComplex.realizationPolyhedron_inf`: the polyhedra of `M ⊔ N` and `M ⊓ N`.
 * `AbstractSimplicialComplex.realizationPolyhedron_subset_realizationPolyhedron_iff`,
   `AbstractSimplicialComplex.realizationPolyhedron_inj`: for subcomplexes of `K`, the converse,
   so that two subcomplexes with the same polyhedron are equal.
@@ -85,6 +91,29 @@ theorem realizationPolyhedron_mono {K : AbstractSimplicialComplex ι}
     {P Q : PreAbstractSimplicialComplex ι} (h : P ≤ Q) :
     realizationPolyhedron K P ⊆ realizationPolyhedron K Q :=
   fun _ hx ↦ mem_of_le_of_mem h hx
+
+/-- The polyhedron of a precomplex is closed in the realization of `K`: this is Tau Ceti's
+`AbstractSimplicialComplex.isClosed_setOf_support_mem`. -/
+theorem isClosed_realizationPolyhedron (K : AbstractSimplicialComplex ι)
+    (M : PreAbstractSimplicialComplex ι) : IsClosed (realizationPolyhedron K M) := by
+  rw [realizationPolyhedron_def]
+  exact isClosed_setOf_support_mem M
+
+/-- The polyhedron of `M ⊔ N` is the union of the polyhedra of `M` and `N`. -/
+@[simp]
+theorem realizationPolyhedron_sup (K : AbstractSimplicialComplex ι)
+    (M N : PreAbstractSimplicialComplex ι) :
+    realizationPolyhedron K (M ⊔ N) = realizationPolyhedron K M ∪ realizationPolyhedron K N := by
+  ext x
+  simp only [mem_realizationPolyhedron, PreAbstractSimplicialComplex.mem_sup, mem_union]
+
+/-- The polyhedron of `M ⊓ N` is the intersection of the polyhedra of `M` and `N`. -/
+@[simp]
+theorem realizationPolyhedron_inf (K : AbstractSimplicialComplex ι)
+    (M N : PreAbstractSimplicialComplex ι) :
+    realizationPolyhedron K (M ⊓ N) = realizationPolyhedron K M ∩ realizationPolyhedron K N := by
+  ext x
+  simp only [mem_realizationPolyhedron, PreAbstractSimplicialComplex.mem_inf, mem_inter_iff]
 
 /-- For a subcomplex `P ≤ K`, the polyhedron of `P` in the realization of `K` lies in that of a
 precomplex `Q` exactly when `P ≤ Q`: every face of `P` is the support of a point of `|K|`, its
