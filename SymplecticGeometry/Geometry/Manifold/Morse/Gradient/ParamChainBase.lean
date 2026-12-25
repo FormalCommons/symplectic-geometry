@@ -40,6 +40,12 @@ The pieces themselves come from
 
 * `SymplecticGeometry.BoxChainData.baseDisc_eq_of_negGradientFlow_eq_read`: the disc is constant,
   equal to the stable coordinate of the entrance point.
+* `SymplecticGeometry.BoxChainData.baseDisc_eq_readStable_of_followsFlow`: on a chain that
+  follows the flow, the disc is constant, equal to the stable reading of its entrance point
+  into box `0`.
+* `SymplecticGeometry.BoxChainData.snd_snd_zero_fst_eq_read_of_mem_paramChains`: in any chain
+  through several boxes along this disc whose parameter at box `0` is `≤ 0`, the entrance point
+  into box `0` is read from `(y, 0)`, for its stable coordinate `y`.
 * `SymplecticGeometry.BoxChainData.exists_isParamChart_zero`: the chart at box `0`, with exit
   graphs along it, its broken chains at `τ = 0`, and its values on the whole cube, which are all
   the chains through box `0` with parameter in `[0, a]` and entrance point read in `S`.
@@ -99,6 +105,15 @@ theorem baseDisc_eq_of_negGradientFlow_eq_read {x₀ : M} {y : (D.B 0).stable}
   funext v
   rw [baseDisc_apply, hx₀, NegGradientBoxChart.readStable_read _ hq]
 
+/-- **The disc `BoxChainData.baseDisc` on a chain that follows the flow.** On a chain through
+the first `k + 1` boxes that follows the flow (`BoxChainData.FollowsFlow`), the disc
+`BoxChainData.baseDisc` is the constant disc at the stable reading of the entrance point into
+box `0`. -/
+theorem baseDisc_eq_readStable_of_followsFlow {k : ℕ} {c : Chains M (k + 1)}
+    (hc : D.FollowsFlow c) (τ : Fin 0 → ℝ) (p : Fin 0 → M × M) (t : ℝ) :
+    D.baseDisc c.1 τ p t = fun _ ↦ (D.B 0).readStable (c.2.2 0).1 :=
+  funext fun _ ↦ by rw [baseDisc_apply, hc.entrance_zero]
+
 variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable}
 
@@ -112,6 +127,18 @@ theorem mem_baseChains_iff {a : ℝ} {S : Set (D.B 0).stable} {x : Chains M 1} :
     x ∈ D.baseChains Γ a S ↔
       x ∈ D.paramChains Γ (Ioc 0 a) 1 ∧ (D.B 0).readStable (x.2.2 0).1 ∈ S :=
   Iff.rfl
+
+/-- **The entrance point into box `0` of a chain broken at box `0`.** Let the entrance disc of
+box `0` be `BoxChainData.baseDisc`. In a chain through the first `k + 1` boxes whose box
+parameter at box `0` is `≤ 0`, the entrance point into box `0` is the point that box `0` reads
+from `(y, 0)`, for `y` the stable reading of that entrance point. -/
+theorem snd_snd_zero_fst_eq_read_of_mem_paramChains (hΓ : Γ 0 = D.baseDisc) {I : Set ℝ} {k : ℕ}
+    {c : Chains M (k + 1)} (hc : c ∈ D.paramChains Γ I (k + 1)) (hτ : c.2.1 0 ≤ 0) :
+    (c.2.2 0).1 = (D.B 0).read ((D.B 0).readStable (c.2.2 0).1, 0) := by
+  obtain ⟨_, -, hq⟩ := D.exists_apply_eq_of_mem_paramChains hc hτ
+  have h := congrArg Prod.fst hq
+  simp only [Fin.val_zero, hΓ] at h
+  rwa [D.baseDisc_eq_readStable_of_followsFlow (D.followsFlow_of_mem_pieceChains hc)] at h
 
 /-- **The chart at box `0`.** Let box `0` read the flow (`BoxChainData.ReadsFlow`), read its box
 of radius `r 0` inside its chart, with the points of the stable factor in the stable set of
@@ -195,15 +222,6 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
     rw [hΓ, D.baseDisc_eq_of_negGradientFlow_eq_read (hrd y hy _ hw)
       (by rw [Flow.map_apply_map_neg, h1])]
     exact hpiece
-  -- On a chain through box `0`, `Γ 0` is the constant disc through the entrance point.
-  have hdisc : ∀ {x₀ : M} {τ : Fin 1 → ℝ} {p : Fin 1 → M × M},
-      (p 0).1 = negGradientFlow g hf (D.T 0) x₀ →
-      Γ 0 x₀ (Fin.init τ) (Fin.init p) (τ (Fin.last 0)) =
-        fun _ ↦ (D.B 0).readStable (p 0).1 := by
-    intro x₀ τ p hentr0
-    funext u
-    rw [hΓ, baseDisc_apply]
-    exact congrArg _ hentr0.symm
   -- The positive part of the cube goes onto `baseChains`.
   have himg : P '' ((univ.pi fun _ ↦ Ioc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r 0))) =
       D.baseChains Γ a S := by
@@ -217,7 +235,8 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
       obtain ⟨-, hτI, hpiece, -⟩ := D.mem_pieceChains_succ.1 hx
       have hentr0 : (p 0).1 = negGradientFlow g hf (D.T 0) x₀ :=
         (D.followsFlow_of_mem_pieceChains hx).entrance_zero
-      rw [hdisc hentr0] at hpiece
+      rw [hΓ, D.baseDisc_eq_readStable_of_followsFlow (D.followsFlow_of_mem_pieceChains hx)]
+        at hpiece
       obtain ⟨v, hv, hpv⟩ := hsurj _ hτI _ hxS _ hpiece
       have hpv0 : p 0 = F (τ 0, (D.B 0).readStable (p 0).1, v) := hpv
       have hτ : τ ∈ univ.pi fun _ : Fin 1 ↦ Ioc 0 a := fun i _ ↦ by
@@ -288,12 +307,13 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
     · have hentr0 : (p 0).1 = negGradientFlow g hf (D.T 0) x₀ :=
         (D.followsFlow_of_mem_pieceChains hx).entrance_zero
       obtain ⟨v, hv, hpv0⟩ := D.exists_apply_eq_of_mem_paramChains hx (j := 0) h0.ge
-      simp only [Fin.val_zero, hΓ, baseDisc_apply, ← hentr0] at hpv0
+      simp only [Fin.val_zero, hΓ,
+        D.baseDisc_eq_readStable_of_followsFlow (D.followsFlow_of_mem_pieceChains hx)] at hpv0
       refine ⟨(0, (D.B 0).readStable (p 0).1, v),
         ⟨fun _ _ ↦ ⟨le_rfl, (Real.exp_pos _).le⟩, hxS, hv⟩, ?_⟩
       rw [hbr _ hxS v hv]
       have he : (D.B 0).read ((D.B 0).readStable (p 0).1, 0) = (p 0).1 :=
-        (congrArg Prod.fst hpv0).symm
+        (D.snd_snd_zero_fst_eq_read_of_mem_paramChains hΓ hx h0.ge).symm
       refine Prod.ext ?_ (Prod.ext (funext fun i ↦ ?_) (funext fun i ↦ ?_)) <;> dsimp only
       · rw [he, hentr0, Flow.map_neg_apply_map]
       · rw [Fin.eq_zero i, Pi.zero_apply]

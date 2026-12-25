@@ -7,10 +7,12 @@ module
 
 public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Mobius
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.FixingSubgroup
 public import TauCeti.Geometry.Manifold.Instances.AddCircle
 public import TauCeti.RepresentationTheory.SU2.Basic
 import SymplecticGeometry.Analysis.Matrix.LinftyOpNorm
 import SymplecticGeometry.Geometry.Diffeomorphism.LieGroup
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Dilation
 import TauCeti.Analysis.Complex.Circle.Basic
 import TauCeti.Geometry.Manifold.Instances.AddCircle.Circle
 import TauCeti.Geometry.Manifold.Instances.OnePoint.FirstJet
@@ -41,6 +43,8 @@ the rotations by `e^{2πinθ}`, for `θ` in `AddCircle 1`, form the loop
 
 ## Main results
 
+* `OnePoint.circleToGL_eq_dilation`: the matrix `circleToGL u` is the dilation
+  `Diffeomorph.dilation` by `u⁻¹`.
 * `OnePoint.circle_smul_coe`, `OnePoint.circle_smul_infty`, `OnePoint.circle_smul_zero`: the
   rotation by `u` multiplies a finite point by `u⁻¹`, and fixes `∞` and `0`.
 * `OnePoint.mfderiv_circle_smul_zero_apply`, `OnePoint.mfderiv_circle_smul_infty_apply`: its
@@ -73,7 +77,8 @@ the rotations by `e^{2πinθ}`, for `θ` in `AddCircle 1`, form the loop
 ## Implementation notes
 
 The map `OnePoint.circleToGL` is Mathlib's `Matrix.GeneralLinearGroup.diagonal` of the family
-`(u⁻¹, 1)` of units.
+`(u⁻¹, 1)` of units, and is the dilation `Diffeomorph.dilation` by `u⁻¹`, from whose action on
+the points of `ℂ` and on `∞` those of the rotations follow.
 The joint smoothness of the circle action is that of the Möbius action of `GL(2, ℂ)` over `ℝ`
 (`OnePoint.instContMDiffSMulGLReal`, which restricts scalars in Tau Ceti's jointly analytic
 `OnePoint.instContMDiffSMul`), composed with the smooth map `OnePoint.circleToGL` by Mathlib's
@@ -134,6 +139,11 @@ theorem coe_circleToGL (u : Circle) :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [circleToGL]
 
+/-- The matrix `circleToGL u = diag(u⁻¹, 1)` is the dilation `Diffeomorph.dilation` by `u⁻¹`. -/
+theorem circleToGL_eq_dilation (u : Circle) :
+    circleToGL u = Diffeomorph.dilation ⟨(u : ℂ)⁻¹, inv_ne_zero u.coe_ne_zero⟩ :=
+  Units.ext <| by rw [coe_circleToGL, Diffeomorph.coe_dilation]
+
 /-- The circle acts on the Riemann sphere by the rotations `u • z = u⁻¹ * z`, the Möbius
 transformations of the matrices `diag(u⁻¹, 1)`. -/
 noncomputable instance circleAction : MulAction Circle (OnePoint ℂ) :=
@@ -146,18 +156,16 @@ theorem circle_smul_def (u : Circle) (x : OnePoint ℂ) : u • x = circleToGL u
 /-- The rotation by `u` multiplies a finite point of the sphere by `u⁻¹`. -/
 @[simp]
 theorem circle_smul_coe (u : Circle) (z : ℂ) : u • (z : OnePoint ℂ) = ((u : ℂ)⁻¹ * z : ℂ) := by
-  rw [circle_smul_def, smul_some_eq_ite]
-  simp
+  rw [circle_smul_def, circleToGL_eq_dilation, Diffeomorph.dilation_smul_coe]
 
 /-- The rotations fix the point at infinity. -/
 @[simp]
 theorem circle_smul_infty (u : Circle) : u • (∞ : OnePoint ℂ) = (∞ : OnePoint ℂ) := by
-  rw [circle_smul_def, smul_infty_eq_ite]
-  simp
+  rw [circle_smul_def, circleToGL_eq_dilation, Diffeomorph.dilation_smul_infty]
 
 /-- The rotations fix `0`. -/
 theorem circle_smul_zero (u : Circle) : u • ((0 : ℂ) : OnePoint ℂ) = (0 : ℂ) := by
-  simp
+  rw [circle_smul_def, circleToGL_eq_dilation, Diffeomorph.dilation_smul_zero]
 
 /-- **The rotation by `u` has derivative `u⁻¹` at `0`**: the real derivative at `0` of
 `z ↦ u • z`, read in the affine chart, is multiplication by `u⁻¹`. -/

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentLimits
+public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 
 /-!
 # The limit along moving points, off the bubbling points
@@ -19,6 +20,11 @@ The convergence is locally uniform after an embedding `e : M → F`, so the maps
 through `e`, which is assumed to be inducing, so that convergence after `e` is convergence in `M`.
 On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbedding`).
 
+## Main definitions
+
+* `TauCeti.SmoothTwoForm.BubbleTreeLevels.levelCoord`: the reading `κₙ⁻¹ • (y - cₙ)` of a point
+  `y` of the plane at a level of a tree of levels with composed centres `cₙ` and scales `κₙ`.
+
 ## Main results
 
 * `TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_apply_add_smul`: at a level of a bubble tree, the
@@ -30,8 +36,15 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
 * `TauCeti.SmoothTwoForm.BubbleTreeSpheres.tendsto_apply_sphere`: for a level `i` of a tree of
   spheres, with composed centres `cₙ` and scales `κₙ`, if `κₙ⁻¹ (yₙ - cₙ) → q` and `q` is not a
   bubbling point of the level, then `uₙ (yₙ)` tends to the sphere of the level at `q`.
+* `SymplecticGeometry.Floer.ChartBubbleTreeLimit.tendsto_apply_of_tendsto_symm`: the same for
+  maps on the domain of a chart, at points that tend to a point of the domain read off the
+  bubbling points in the chart.
+* `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.tendsto_sphereMap_of_tendsto_coe` and
+  `Floer.Trajectory.SphereBubbleTreeLimit.tendsto_sphereMap_of_tendsto_invChart_symm`:
+  the reparametrized sphere components, at points of the Riemann sphere that tend to a point off
+  the bubbling points of one of its two charts, tend to the limit sphere at that point.
 
-All of them come from Mathlib's `TendstoLocallyUniformlyOn.tendsto_comp`, the one in a chart
+All of them come from Mathlib's `TendstoLocallyUniformlyOn.tendsto_comp`, the ones in a chart
 through `SymplecticGeometry.TendstoLocallyC1On.tendsto_comp`.
 
 ## References
@@ -44,6 +57,8 @@ public section
 
 open Filter Metric Set Topology TauCeti
 open Complex (equivRealProdCLM)
+open OnePoint (affineChart affineChart_symm_apply invChart)
+open scoped Manifold
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} {F : Type*} [NormedAddCommGroup F]
@@ -68,27 +83,65 @@ theorem IsBubbleLevel.tendsto_apply_add_smul {Ks Kt : ℕ → ℝ × ℝ → M �
     (he.continuous.comp h.contMDiff.continuous).continuousWithinAt hw'
     (by rwa [Z.finite_toSet.isClosed.isOpen_compl.nhdsWithin_eq hw'])
 
+section BubbleTree
+
+variable {Ks Kt : ℕ → ℝ × ℝ → M → ℝ} {J₀ : SmoothAlmostComplexStructure I M}
+  {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {w₀ : ℝ × ℝ} {m : ℝ}
+
+namespace BubbleTreeLevels
+
+variable (T : BubbleTreeLevels ω Ks Kt J₀ e u P s₀ ε₀ w₀ m)
+
+/-- **The reading of a point of the plane at a level.** For a level `i` of `T`, with composed
+centres `cₙ = T.s i n + T.ε i n • T.s' i n` and composed scales `κₙ = T.ε i n * T.ε' i n`, the
+point `y` read in the rescaled plane of the level at step `n`, `κₙ⁻¹ • (y - cₙ)`. -/
+noncomputable def levelCoord (i : T.ι) (n : ℕ) (y : ℝ × ℝ) : ℝ × ℝ :=
+  (T.ε i n * T.ε' i n)⁻¹ • (y - (T.s i n + T.ε i n • T.s' i n))
+
+theorem levelCoord_def (i : T.ι) (n : ℕ) (y : ℝ × ℝ) :
+    T.levelCoord i n y = (T.ε i n * T.ε' i n)⁻¹ • (y - (T.s i n + T.ε i n • T.s' i n)) :=
+  (rfl)
+
+/-- Along a subsequence `χ`, the reading at a level at step `n` is the reading of `T` at step
+`χ n`. -/
+@[simp]
+theorem levelCoord_compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono χ)
+    (hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, P s ε w → P (s ∘ χ) (ε ∘ χ) w)
+    (i : T.ι) (n : ℕ) (y : ℝ × ℝ) :
+    (T.compStrictMono hχ hP).levelCoord i n y = T.levelCoord i (χ n) y :=
+  (rfl)
+
+/-- **The reading at a child level.** If `j` is the child of `i`, and the composed scale of `i`
+at step `n` is not zero, the reading of `y` at `j` is the reading at `i`, recentred at `T.s' j n`
+and rescaled by `(T.ε' j n)⁻¹`. -/
+theorem levelCoord_of_parent_eq_some {i j : T.ι} (h : T.parent j = Option.some i) {n : ℕ}
+    (hn : T.ε i n * T.ε' i n ≠ 0) (y : ℝ × ℝ) :
+    T.levelCoord j n y = (T.ε' j n)⁻¹ • (T.levelCoord i n y - T.s' j n) := by
+  rw [levelCoord_def, levelCoord_def, T.s_eq_of_parent_eq_some h, T.ε_eq_of_parent_eq_some h]
+  obtain ⟨h₁, h₂⟩ := mul_ne_zero_iff.1 hn
+  match_scalars <;> field_simp
+
+end BubbleTreeLevels
+
 /-- **A level of a tree of spheres along moving points.** Let `T` be a tree of spheres of the
 maps `uₙ`, with an inducing `e`, and `i` a level of `T` whose scales `T.ε i n` are eventually
 nonzero, as they are for a converging root (`SymplecticGeometry.IsConvergentRoot.eventually_pos`).
-Write `cₙ = T.s i n + T.ε i n • T.s' i n` and `κₙ = T.ε i n * T.ε' i n` for the composed centres
-and scales of the level. If points `yₙ` satisfy `κₙ⁻¹ • (yₙ - cₙ) → q` and `q` is not a bubbling
-point of the level, then `uₙ (yₙ)` tends to the sphere of the level at `q`, read in the complex
-coordinate `Complex.equivRealProdCLM`. -/
-theorem BubbleTreeSpheres.tendsto_apply_sphere {Ks Kt : ℕ → ℝ × ℝ → M → ℝ}
-    {J₀ : SmoothAlmostComplexStructure I M} {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
-    {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {w₀ : ℝ × ℝ} {m : ℝ}
+If points `yₙ`, read at the level (`BubbleTreeLevels.levelCoord`), tend to `q`, and `q` is not a
+bubbling point of the level, then `uₙ (yₙ)` tends to the sphere of the level at `q`, read in the
+complex coordinate `Complex.equivRealProdCLM`. -/
+theorem BubbleTreeSpheres.tendsto_apply_sphere
     (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m) (he : IsInducing e) (i : T.ι)
     (hε : ∀ᶠ n in atTop, T.ε i n ≠ 0) {y : ℕ → ℝ × ℝ} {q : ℝ × ℝ}
-    (hy : Tendsto (fun n ↦ (T.ε i n * T.ε' i n)⁻¹ • (y n - (T.s i n + T.ε i n • T.s' i n)))
-      atTop (𝓝 q))
-    (hq : q ∉ T.Z i) :
+    (hy : Tendsto (fun n ↦ T.levelCoord i n (y n)) atTop (𝓝 q)) (hq : q ∉ T.Z i) :
     Tendsto (fun n ↦ u n (y n)) atTop (𝓝 (T.sphere i (equivRealProdCLM.symm q))) := by
   have hκ : ∀ᶠ n in atTop, T.ε i n * T.ε' i n ≠ 0 :=
     (hε.and ((T.isBubbleLevel i).tendsto_scale.eventually self_mem_nhdsWithin)).mono
       fun _ h ↦ mul_ne_zero h.1 (ne_of_gt h.2)
+  simp only [BubbleTreeLevels.levelCoord_def] at hy
   simpa using ((T.isBubbleLevel i).tendsto_apply_add_smul he hy hq).congr' <| hκ.mono fun n h ↦ by
     rw [smul_smul, mul_inv_cancel₀ h, one_smul, add_sub_cancel]
+
+end BubbleTree
 
 end TauCeti.SmoothTwoForm
 
@@ -107,6 +160,76 @@ theorem ChartBubbleTreeLimit.tendsto_apply {M : Type} [TopologicalSpace M] [Char
   L.tendstoLocallyC1On.tendsto_comp he
     ((isOpen_ball.preimage equivRealProdCLM.symm.continuous).sdiff L.Z.finite_toSet.isClosed)
     ⟨hy', hZ⟩ (L.contMDiffOn.continuousOn _ ⟨hy', hZ⟩) hy
+
+/-- **The limit in one chart along moving points of the chart's domain.** Let `φ` be a chart from
+a space `X` to `ℂ`, with inverse `c`, and `L` a `ChartBubbleTreeLimit` of the readings
+`y ↦ f k (c y)` of maps `f k : X → M` in `φ`, with limit the reading `z ↦ w₀ (c z)` of `w₀`, and
+with an inducing `e`. If points `y k` of `X` tend to `c z`, for a point `z` of the target of `φ`
+in the disc of radius `2` that is not a bubbling point, then `f k (y k)` tends to `w₀ (c z)`. -/
+theorem ChartBubbleTreeLimit.tendsto_apply_of_tendsto_symm {M : Type} [TopologicalSpace M]
+    [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {e : M → F}
+    {J : SmoothAlmostComplexStructure I M} {δ η ρ : ℝ} {X : Type*} [TopologicalSpace X]
+    {φ : OpenPartialHomeomorph X ℂ} {c : ℂ → X} (hc : ⇑φ.symm = c) {f : ℕ → X → M}
+    {w₀ : X → M}
+    (L : ChartBubbleTreeLimit ω J e δ η (fun k y ↦ f k (c (equivRealProdCLM.symm y)))
+      (fun z ↦ w₀ (c z)) ρ) (he : IsInducing e)
+    {y : ℕ → X} {z : ℂ} (hy : Tendsto y atTop (𝓝 (c z))) (hzφ : z ∈ φ.target)
+    (hz : ‖z‖ < 2) (hZ : equivRealProdCLM z ∉ L.Z) :
+    Tendsto (fun k ↦ f k (y k)) atTop (𝓝 (w₀ (c z))) := by
+  subst hc
+  have hφy : Tendsto (fun k ↦ equivRealProdCLM (φ (y k))) atTop (𝓝 (equivRealProdCLM z)) := by
+    have h := (φ.continuousAt (φ.map_target hzφ)).tendsto.comp hy
+    rw [Function.comp_def, φ.right_inv hzφ] at h
+    exact (equivRealProdCLM.continuous.tendsto z).comp h
+  have h := L.tendsto_apply he hφy
+    (by rwa [ContinuousLinearEquiv.symm_apply_apply, mem_ball_zero_iff]) hZ
+  simp only [ContinuousLinearEquiv.symm_apply_apply] at h
+  refine h.congr' ?_
+  filter_upwards [hy (φ.open_source.mem_nhds (φ.map_target hzφ))] with k hk
+  rw [φ.left_inv hk]
+
+namespace Trajectory.SphereBubbleTreeLimit
+
+variable [FiniteDimensional ℝ E] {M : Type} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ} {σ : JHSimplex ω n}
+  {γx : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop (γx k))}
+  {e : M → F} {δ η : ℝ} {x : ∀ k, Trajectory σ (γx k) (γy k) (β k)}
+  {v : ∀ k, {v // v ∉ range (x k).domain.cylinders}}
+  {g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
+  (L : SphereBubbleTreeLimit e δ η x v g)
+
+/-- **The limit sphere along moving points of the affine chart.** For a `SphereBubbleTreeLimit`
+`L` with an inducing `e`, if points `y k` of the Riemann sphere tend to a point `z : ℂ` with
+`‖z‖ < 2` that is not a bubbling point of the affine chart, then the values at `g k (y k)` of the
+maps of the components `v k` tend to the value of the limit sphere at `z`. -/
+theorem tendsto_sphereMap_of_tendsto_coe (he : IsInducing e) {y : ℕ → OnePoint ℂ} {z : ℂ}
+    (hy : Tendsto y atTop (𝓝 (z : OnePoint ℂ))) (hz : ‖z‖ < 2)
+    (hZ : equivRealProdCLM z ∉ L.affine.Z) :
+    Tendsto (fun k ↦ (x k).sphereMap (v k).property (g k (y k))) atTop
+      (𝓝 (L.w₀ (z : OnePoint ℂ))) :=
+  -- `L.affine` is a limit of the readings in the chart `OnePoint.affineChart`, whose inverse is
+  -- the inclusion `ℂ → OnePoint ℂ` (`OnePoint.affineChart_symm_apply`).
+  ChartBubbleTreeLimit.tendsto_apply_of_tendsto_symm (φ := affineChart)
+    (funext affineChart_symm_apply) (f := fun k q ↦ (x k).sphereMap (v k).property (g k q))
+    (w₀ := L.w₀) L.affine he hy (by simp) hz hZ
+
+/-- **The limit sphere along moving points of the chart at `∞`.** For a `SphereBubbleTreeLimit`
+`L` with an inducing `e`, if points `y k` of the Riemann sphere tend to `invChart.symm z`, for a
+point `z : ℂ` with `‖z‖ < 2` that is not a bubbling point of the chart at `∞`, then the values at
+`g k (y k)` of the maps of the components `v k` tend to the value of the limit sphere at
+`invChart.symm z`. -/
+theorem tendsto_sphereMap_of_tendsto_invChart_symm (he : IsInducing e) {y : ℕ → OnePoint ℂ}
+    {z : ℂ} (hy : Tendsto y atTop (𝓝 (invChart.symm z))) (hz : ‖z‖ < 2)
+    (hZ : equivRealProdCLM z ∉ L.atInfty.Z) :
+    Tendsto (fun k ↦ (x k).sphereMap (v k).property (g k (y k))) atTop
+      (𝓝 (L.w₀ (invChart.symm z))) :=
+  ChartBubbleTreeLimit.tendsto_apply_of_tendsto_symm (φ := invChart) rfl
+    (f := fun k q ↦ (x k).sphereMap (v k).property (g k q)) (w₀ := L.w₀) L.atInfty he hy
+    (by simp) hz hZ
+
+end Trajectory.SphereBubbleTreeLimit
 
 end SymplecticGeometry.Floer
 

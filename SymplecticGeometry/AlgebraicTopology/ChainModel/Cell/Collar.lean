@@ -37,9 +37,11 @@ A **collar of the boundary** (`SymplecticGeometry.PLCell.BoundaryCollar`) is a m
 Injectivity and the value at `0` make a collar valued in the open greatest stratum off `∂X × {0}`
 (`SymplecticGeometry.PLCell.BoundaryCollar.stratum_apply_of_ne`).
 
-The open embedding makes the image of `∂X × [0, 1)` open in `X`, so that the collar meets the
-rest of `X` only along `c(∂X × {1})`, and the image of `c` is a neighbourhood of `∂X`
-(`SymplecticGeometry.PLCell.BoundaryCollar.range_mem_nhdsSet`).
+The open embedding makes the image of `∂X × [0, 1)` open in `X`
+(`SymplecticGeometry.PLCell.BoundaryCollar.isOpen_image_setOf_lt`), so that its complement is a
+closed set meeting the image of the collar only along `c(∂X × {1})`
+(`SymplecticGeometry.PLCell.BoundaryCollar.range_inter_compl_image_setOf_lt_one`), and the image
+of `c` is a neighbourhood of `∂X` (`SymplecticGeometry.PLCell.BoundaryCollar.range_mem_nhdsSet`).
 
 As an injective piecewise-linear map, a collar is a closed embedding
 (`SymplecticGeometry.PLCell.BoundaryCollar.isClosedEmbedding`, by the general fact
@@ -132,6 +134,9 @@ uses it to extend triangulations from the boundary of a cell over the cell. Here
   collar parameters are all at least `u / 4` is a push.
 * `SymplecticGeometry.PLCell.BoundaryCollar.isOpen_image_setOf_lt`: the image of the points of
   parameter less than `r ≤ 1` is open.
+* `SymplecticGeometry.PLCell.BoundaryCollar.range_inter_compl_image_setOf_lt_one`: the points of
+  the image of a collar off the image of the points of parameter less than `1` are those of
+  level `1`.
 * `SymplecticGeometry.PLCell.IsCollared.of_iso`, `SymplecticGeometry.PLCell.Iso.isCollared_iff`:
   collared cells are closed under isomorphisms.
 * `SymplecticGeometry.PLCell.IsCollared.face`: the faces of a collared cell are collared.
@@ -426,6 +431,24 @@ theorem isOpen_image_setOf_lt (c : X.BoundaryCollar) {r : ℝ} (hr : r ≤ 1) :
   · rintro ⟨p, hp, rfl⟩
     exact ⟨_, by simpa only [mem_ofPred_eq, Homeomorph.apply_symm_apply, coe_inclusion] using hp,
       rfl⟩
+
+/-- The points of the image of a collar of the boundary that are not images of points of
+parameter less than `1` are the points of level `1`, the images of the points `(x, 1)`. -/
+theorem range_inter_compl_image_setOf_lt_one (c : X.BoundaryCollar) :
+    range c ∩ (c '' {q | (Convexity.StdSimplex.homeomorphI q.2 : ℝ) < 1})ᶜ =
+      range fun x => c (x, Convexity.StdSimplex.single 1) := by
+  ext z
+  constructor
+  · rintro ⟨⟨q, rfl⟩, hq⟩
+    have h1 : Convexity.StdSimplex.homeomorphI q.2 = 1 :=
+      Subtype.ext (le_antisymm (Convexity.StdSimplex.homeomorphI q.2).property.2
+        (not_lt.1 fun h => hq ⟨q, h, rfl⟩))
+    refine ⟨q.1, ?_⟩
+    rw [← Convexity.StdSimplex.homeomorphI_symm_one, ← h1, Homeomorph.symm_apply_apply]
+  · rintro ⟨x, rfl⟩
+    refine ⟨⟨_, rfl⟩, fun ⟨q, hq, hqx⟩ => ?_⟩
+    rw [c.injective hqx] at hq
+    simp [Convexity.StdSimplex.homeomorphI_single_one] at hq
 
 /-- **A collar of the boundary has a piecewise-linear inverse on its image**: some map of
 barycentric coordinates, piecewise linear on the coordinates of the points of the image of `c`,
