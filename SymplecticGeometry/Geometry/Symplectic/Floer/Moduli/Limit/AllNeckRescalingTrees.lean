@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.AllNeckTreeSpheres
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostClusterTree
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeGraft
-import TauCeti.Order.Filter.AtTopBot
 
 /-!
 # Trees of components in all necks of a tree, along one subsequence
@@ -28,10 +27,10 @@ one-neck theorem
 `SymplecticGeometry.Floer.BubbleLevelTree.exists_strictMono_isRescalingTree_spliceNeckTrees`
 (`NeckComponentTrees.lean`) for all necks at once.
 
-The trees of the necks are found along nested subsequences, which
-`TauCeti.extraction_forall_mem_finset` turns into one, as in
-`SymplecticGeometry.Floer.BubbleLevelTree.exists_strictMono_forall_isRescalingTree`
-(`BubbleTreeHang.lean`), whose proof this one adapts. The construction asks for a tree `R j` with a
+The trees of the necks in the range of `n` come along one subsequence from
+`SymplecticGeometry.Floer.exists_strictMono_forall_bubbleLevelTree_of_tendsto`
+(`GhostClusterTree.lean`), with the points of the neck of `j` indexed by
+`Option {a // n a = j}`. The construction asks for a tree `R j` with a
 leaf other than its root at every level `j` of `T`; at a level outside the range of `n`, whose
 neck holds the centre alone and has no tree of rescaled differences, any such tree does, since
 the construction reads only the trees of the levels in the range of `n`.
@@ -132,30 +131,22 @@ theorem exists_strictMono_isRescalingTree_spliceAllNeckTrees {w₀ : ℝ × ℝ}
               ∑ i, f (u i) + ∑ a, ∑ k, f (V a k) := by
   classical
   -- One subsequence along which every neck in the range of `n` has its tree.
-  obtain ⟨φ, hφ, hP⟩ := TauCeti.extraction_forall_mem_finset (s := Finset.univ.image n)
-    (P := fun j φ ↦ ∃ (R : BubbleLevelTree (T.w j)) (e : Option {a // n a = j} ↪ R.ι)
-      (c : R.ι → ℕ → ℝ × ℝ) (ε : R.ι → ℕ → ℝ),
-      R.IsRescalingTree (fun (x : Option {a // n a = j}) ν ↦ x.elim (p j ν) fun a ↦ y a ν)
-        (T.w j) φ e c ε)
-    (fun j hj ψ hψ ↦ by
-      obtain ⟨a, -, rfl⟩ := Finset.mem_image.1 hj
-      have : Nonempty {b // n b = n a} := ⟨⟨a, rfl⟩⟩
-      obtain ⟨ψ', hψ', R, e, c, ε, h⟩ :=
-        exists_strictMono_bubbleLevelTree_option_of_tendsto (s := {b // n b = n a})
-          (p := fun ν ↦ p (n a) (ψ ν)) (y := fun b ν ↦ y b (ψ ν)) (fun ν ↦ hinj (n a) (ψ ν))
-          ((hp a).comp hψ.tendsto_atTop)
-          (fun b ↦ by simpa only [b.property, comp_def] using (hy b.val).comp hψ.tendsto_atTop)
-          (T.w (n a))
-      exact ⟨ψ', hψ', R, e, _, _, h.of_comp hψ.injective⟩)
-    fun _ _ _ _ hψ ⟨R, e, c, ε, h⟩ ↦ ⟨R, e, c, ε, h.comp_strictMono hψ⟩
+  have : ∀ j : range n, Nonempty {a // n a = j.val} := fun ⟨_, a, ha⟩ ↦ ⟨⟨a, ha⟩⟩
+  obtain ⟨φ, hφ, hP⟩ := exists_strictMono_forall_bubbleLevelTree_of_tendsto (κ := range n)
+    (α := fun j ↦ Option {a // n a = j.val})
+    (z := fun j x ν ↦ x.elim (p j ν) fun a ↦ y a ν) (q := fun j ↦ T.w j)
+    (fun j ν ↦ hinj j ν) fun ⟨_, a, ha⟩ x ↦ by
+      subst ha
+      cases x with
+      | none => exact hp a
+      | some b => simpa only [Option.elim_some, b.property] using hy b.val
   -- At a level outside the range of `n`, any tree with a leaf other than its root does.
   have key (j : T.ι) : ∃ (R : BubbleLevelTree (T.w j)) (e : Option {a // n a = j} ↪ R.ι)
       (c : R.ι → ℕ → ℝ × ℝ) (ε : R.ι → ℕ → ℝ), R.root ∉ range e ∧
         (∀ x r, R.parent r ≠ some (e x)) ∧ (j ∈ range n →
           R.IsRescalingTree (fun x ν ↦ x.elim (p j ν) (y · ν)) (T.w j) φ e c ε) := by
     by_cases hj : j ∈ range n
-    · obtain ⟨R, e, c, ε, h⟩ :=
-        hP j (Finset.mem_image.2 (by obtain ⟨a, ha⟩ := hj; exact ⟨a, Finset.mem_univ _, ha⟩))
+    · obtain ⟨R, e, c, ε, h⟩ := hP ⟨j, hj⟩
       exact ⟨R, e, c, ε, h.root_notMem_range, h.parent_ne_some_apply, fun _ ↦ h⟩
     · have : IsEmpty {a // n a = j} := ⟨fun a ↦ hj ⟨a.val, a.property⟩⟩
       obtain ⟨R, e, hroot, hleaf⟩ :=

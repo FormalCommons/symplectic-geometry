@@ -10,6 +10,7 @@ import Mathlib.Topology.MetricSpace.Bounded
 import SymplecticGeometry.Order.NestedOrDisjoint
 import TauCeti.Order.NestedOrDisjoint
 import TauCeti.Analysis.GhostTree
+import TauCeti.Order.Filter.AtTopBot
 import TauCeti.Topology.MetricSpace.Bounded
 
 /-!
@@ -60,6 +61,8 @@ its limit configuration has two points at distance one.
   differences of finitely many pairwise distinct points that tend to one point.
 * `SymplecticGeometry.Floer.exists_strictMono_bubbleLevelTree_option_of_tendsto`: the same for a
   centre and finitely many points, with the leaves indexed by `Option s`.
+* `SymplecticGeometry.Floer.exists_strictMono_forall_bubbleLevelTree_of_tendsto`: trees of
+  rescaled differences for finitely many configurations of points, along one subsequence.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.comp_strictMono`,
   `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.of_comp`: such a tree stays one
   along a further subsequence, and one for a subsequence of the points is one for the points.
@@ -581,6 +584,33 @@ theorem exists_strictMono_bubbleLevelTree_option_of_tendsto
       (c : R.ι → ℕ → ℝ × ℝ) (ε : R.ι → ℕ → ℝ),
       R.IsRescalingTree (fun a ν ↦ a.elim (p ν) (y · ν)) q φ e c ε :=
   exists_strictMono_bubbleLevelTree_of_tendsto hinj (fun a ↦ a.rec hp hy) w₀
+
+/-- **Trees of rescaled differences of finitely many configurations, along one subsequence.**
+Let `κ` be a finite type and, for each `k : κ`, let `z k a ν`, for `a` in a finite type `α k` with
+at least two elements, be points of the plane, pairwise distinct for each `ν`, that all tend to
+`q k`. Then along one subsequence `φ` there are, for every `k`, a rooted tree of bubble levels
+`P` pinned at `q k`, an embedding `e` of `α k` into its levels, and centres `c` and scales `ε` of
+its levels that form a tree of rescaled differences of `z k`.
+
+The trees are found by `SymplecticGeometry.Floer.exists_strictMono_bubbleLevelTree_of_tendsto`
+along nested subsequences, which `TauCeti.extraction_forall_mem_finset` turns into one. -/
+theorem exists_strictMono_forall_bubbleLevelTree_of_tendsto {κ : Type*} [Finite κ]
+    {α : κ → Type} [∀ k, Finite (α k)] [∀ k, Nontrivial (α k)] {z : (k : κ) → α k → ℕ → ℝ × ℝ}
+    (hz : ∀ k ν, Injective (z k · ν)) {q : κ → ℝ × ℝ}
+    (hq : ∀ k a, Tendsto (z k a) atTop (𝓝 (q k))) :
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ k, ∃ (P : BubbleLevelTree (q k)) (e : α k ↪ P.ι)
+      (c : P.ι → ℕ → ℝ × ℝ) (ε : P.ι → ℕ → ℝ), P.IsRescalingTree (z k) (q k) φ e c ε := by
+  have := Fintype.ofFinite κ
+  obtain ⟨φ, hφ, hP⟩ := extraction_forall_mem_finset (s := Finset.univ)
+    (P := fun k φ ↦ ∃ (P : BubbleLevelTree (q k)) (e : α k ↪ P.ι) (c : P.ι → ℕ → ℝ × ℝ)
+      (ε : P.ι → ℕ → ℝ), P.IsRescalingTree (z k) (q k) φ e c ε)
+    (fun k _ ψ hψ ↦ by
+      obtain ⟨ψ', hψ', P, e, c, ε, h⟩ :=
+        exists_strictMono_bubbleLevelTree_of_tendsto (z := fun a ν ↦ z k a (ψ ν))
+          (fun ν ↦ hz k (ψ ν)) (fun a ↦ (hq k a).comp hψ.tendsto_atTop) (q k)
+      exact ⟨ψ', hψ', P, e, _, _, h.of_comp hψ.injective⟩)
+    fun _ _ _ _ hψ ⟨P, e, c, ε, h⟩ ↦ ⟨P, e, c, ε, h.comp_strictMono hψ⟩
+  exact ⟨φ, hφ, fun k ↦ hP k (Finset.mem_univ k)⟩
 
 end SymplecticGeometry.Floer
 
