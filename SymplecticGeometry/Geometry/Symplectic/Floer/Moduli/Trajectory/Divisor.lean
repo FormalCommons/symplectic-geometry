@@ -15,7 +15,7 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Geometry.Manifold.MFDeriv.Atlas
 import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 import SymplecticGeometry.Analysis.Calculus.TangentCone.Coordinate
-import SymplecticGeometry.Analysis.Convex.OrderPolytope
+import SymplecticGeometry.Analysis.Convex.OrderPolytope.Basic
 import SymplecticGeometry.Data.Set.Image
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Constructions
 import TauCeti.Analysis.Calculus.TangentCone.Basic
