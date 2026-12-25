@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Descent
+public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
 
 /-!
 # The pullback of the sheaf of invariant sections
@@ -31,8 +32,8 @@ This is the counterpart, on the side of the counit, of
   pushforward is `invariantPushforwardι`.
 * `stalkFunctor_map_fromPullbackInvariantPushforward_stalkPullbackIso_hom_germ`: its description
   on germs.
-* `SymplecticGeometry.EquivariantStructure.fromPullbackInvariantPushforward_comp_iso_inv` and
-  `pushforward_map_fromPullbackInvariantPushforward_comp_iso_hom`: its equivariance.
+* `SymplecticGeometry.EquivariantStructure.isHom_fromPullbackInvariantPushforward`: it is an
+  equivariant morphism (`EquivariantStructure.IsHom`).
 
 ## References
 
@@ -116,69 +117,24 @@ variable {K : Type*} [Group K] {Y Y' : TopCat.{u}} {ρ : K →* (Y ≃ₜ Y)} {k
   {F : Y.Sheaf (ModuleCat.{u} k)} (e : EquivariantStructure ρ F) (p : Y ⟶ Y')
   (hp : ∀ g y, p (ρ g y) = p y)
 
-/-- `fromPullbackInvariantPushforward` is equivariant, in the form of inverses: followed by the
-inverse of the isomorphism of `g` of `e`, it is the inverse of the isomorphism of `g` of
-`pullbackTrivial` followed by the pushforward of `fromPullbackInvariantPushforward` along
-`ρ g`. -/
-@[reassoc]
-theorem fromPullbackInvariantPushforward_comp_iso_inv (g : K) :
-    (e.fromPullbackInvariantPushforward p hp).hom ≫ (e.iso g).inv =
-      ((pullbackTrivial (e.invariantPushforward p hp) p hp).iso g).inv ≫
-        (Presheaf.pushforward _ (actionHom ρ g)).map
-          (e.fromPullbackInvariantPushforward p hp).hom := by
-  -- on the image of the unit, the inverse of the isomorphism of `g` of `pullbackTrivial` is a
-  -- restriction, which the morphism carries to a restriction of `F`
-  have hR (U : Opens Y') :
-      (Sheaf.pullbackPushforwardUnit p (e.invariantPushforward p hp)).app (op U) ≫
-        ((pullbackTrivial (e.invariantPushforward p hp) p hp).iso g).inv.app
-          (op ((Opens.map p).obj U)) ≫
-        (e.fromPullbackInvariantPushforward p hp).hom.app
-          (op ((Opens.map (actionHom ρ g)).obj ((Opens.map p).obj U))) =
-      (Sheaf.pullbackPushforwardUnit p (e.invariantPushforward p hp)).app (op U) ≫
-        (e.fromPullbackInvariantPushforward p hp).hom.app (op ((Opens.map p).obj U)) ≫
-        F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) := by
-    rw [pullbackPushforwardUnit_app_comp_pullback_iso_inv_app_assoc, trivial_iso_inv_app,
-      (Sheaf.pullbackPushforwardUnit p _).naturality_assoc, Presheaf.pushforward_obj_map,
-      ← Functor.map_comp_assoc, (e.fromPullbackInvariantPushforward p hp).hom.naturality]
-    exact congrArg (_ ≫ _ ≫ ·) (congrArg _ (Subsingleton.elim _ _))
-  have key := Sheaf.pullback_hom_ext p (H := (Sheaf.pushforward _ (actionHom ρ g)).obj F)
-    (α := ObjectProperty.homMk ((e.fromPullbackInvariantPushforward p hp).hom ≫ (e.iso g).inv))
-    (β := ObjectProperty.homMk (((pullbackTrivial (e.invariantPushforward p hp) p hp).iso g).inv ≫
-        (Presheaf.pushforward _ (actionHom ρ g)).map
-          (e.fromPullbackInvariantPushforward p hp).hom)) ?_
-  · exact congrArg (fun χ ↦ χ.hom) key
-  refine NatTrans.ext (funext fun ⟨U⟩ ↦ ?_)
-  rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app,
-    Presheaf.pushforward_map_app, ObjectProperty.homMk_hom, ObjectProperty.homMk_hom]
-  -- by invariance, the inverse of the isomorphism of `g` of `e` restricts the images of
-  -- invariant sections
-  have hL : (Sheaf.pullbackPushforwardUnit p (e.invariantPushforward p hp)).app (op U) ≫
-        (e.fromPullbackInvariantPushforward p hp).hom.app (op ((Opens.map p).obj U)) ≫
-        (e.iso g).inv.app (op ((Opens.map p).obj U)) =
-      (Sheaf.pullbackPushforwardUnit p (e.invariantPushforward p hp)).app (op U) ≫
-        (e.fromPullbackInvariantPushforward p hp).hom.app (op ((Opens.map p).obj U)) ≫
-        F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) := by
+/-- `fromPullbackInvariantPushforward` is an equivariant morphism, from the structure
+`pullbackTrivial` on the pullback, which comes from the trivial action of `K` on `Y'`, to `e`.
+The two forms of its equivariance are `.comm g` and `.comm_inv g`. -/
+theorem isHom_fromPullbackInvariantPushforward :
+    IsHom (pullbackTrivial (e.invariantPushforward p hp) p hp) e
+      (e.fromPullbackInvariantPushforward p hp) :=
+  .of_pullbackPushforwardUnit_app _ _ _ fun g U ↦ by
+    rw [trivial_iso_inv_app, (Sheaf.pullbackPushforwardUnit p _).naturality_assoc,
+      Presheaf.pushforward_obj_map,
+      (e.fromPullbackInvariantPushforward p hp).hom.naturality_assoc, ← Functor.map_comp]
+    -- by invariance, the inverse of the isomorphism of `g` of `e` restricts the images of
+    -- invariant sections
     refine ConcreteCategory.hom_ext _ _ fun t ↦ ?_
     rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
       ConcreteCategory.comp_apply,
       fromPullbackInvariantPushforward_hom_app_pullbackPushforwardUnit_app_apply,
       (e.mem_invariantSubmodule_iff_iso_inv p hp U _).1 (Subtype.property _) g]
-  -- the two sides are those of `hL` and `hR U` once the components of the composites and of the
-  -- pushforward are unfolded
-  exact hL.trans (hR U).symm
-
-/-- `fromPullbackInvariantPushforward` is equivariant: its pushforward along `ρ g`, followed by
-the isomorphism of `g` of `e`, is the isomorphism of `g` of `pullbackTrivial` followed by
-`fromPullbackInvariantPushforward`. -/
-@[reassoc]
-theorem pushforward_map_fromPullbackInvariantPushforward_comp_iso_hom (g : K) :
-    (Presheaf.pushforward _ (actionHom ρ g)).map (e.fromPullbackInvariantPushforward p hp).hom ≫
-        (e.iso g).hom =
-      ((pullbackTrivial (e.invariantPushforward p hp) p hp).iso g).hom ≫
-        (e.fromPullbackInvariantPushforward p hp).hom := by
-  rw [← cancel_epi ((pullbackTrivial (e.invariantPushforward p hp) p hp).iso g).inv,
-    ← fromPullbackInvariantPushforward_comp_iso_inv_assoc, Iso.inv_hom_id, Category.comp_id,
-    Iso.inv_hom_id_assoc]
+    exact congrArg (fun φ ↦ F.obj.map φ _) (Subsingleton.elim _ _)
 
 end Group
 
