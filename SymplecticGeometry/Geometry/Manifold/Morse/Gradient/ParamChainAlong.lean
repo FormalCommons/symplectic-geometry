@@ -49,11 +49,11 @@ outside these levels, the point of `u` is `p` or `q`, whose orbit is a single po
 
 The proof of `IsGluingTower.mem_chainOrbits_of_runsAlongBrokenTrajectory` does not follow the
 boxes one by one. A point of `u` on a recorded level is not a rest point, so it lies on an orbit
-of `u` between two rest points `q₁` and `q₂`, and `u` contains that whole orbit. Each of `q₁` and `q₂` is `p`, `q` or the critical point of a
-box, and since the levels of these critical points strictly decrease along the broken chain, an
-entrance or exit point of the broken chain has its level strictly between `f q₂` and `f q₁`. The
-point of `u` on that level is on the orbit of `q₁` to `q₂`, and on the orbit of the matching
-point of `c`.
+of `u` between two rest points `q₁` and `q₂`, and `u` contains that whole orbit. Each of `q₁` and
+`q₂` is `p`, `q` or the critical point of a box, and since the levels of these critical points
+strictly decrease along the broken chain, an entrance or exit point of the broken chain has its
+level strictly between `f q₂` and `f q₁`. The point of `u` on that level is on the orbit of `q₁`
+to `q₂`, and on the orbit of the matching point of `c`.
 
 ## References
 
