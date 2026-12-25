@@ -20,10 +20,8 @@ being Tau Ceti's `TopologicalSpace.Opens.restrictAlongInclusion`.
 The restriction to `W ⊓ U` of `(ι_* G)|_U` is the restriction of `G` from `W` to `W ⊓ U`, through
 Tau Ceti's `TopologicalSpace.Opens.sheafRestrictionCompositionIso` and by
 `TopologicalSpace.Opens.sheafRestrictPushforwardIso`; together they form
-`TopologicalSpace.Opens.restrictAlongInclusionSheafRestrictPushforwardIso`, whose first two
-factors are natural in a sheaf on `X`
-(`TopologicalSpace.Opens.sheafRestrictionCompositionIso_hom_app_inv_app_naturality`). Read through
-these isomorphisms, the morphism `F ⟶ ι_* G` that
+`TopologicalSpace.Opens.restrictAlongInclusionSheafRestrictPushforwardIso`. Read through these
+isomorphisms, the morphism `F ⟶ ι_* G` that
 `TopologicalSpace.Opens.sheafRestrictPushforwardAdjunction` attaches to `x : F|_W ⟶ G`,
 restricted to `U` and then to `W ⊓ U`, is the restriction of `x` to `W ⊓ U`
 (`TopologicalSpace.Opens.restrictAlongInclusion_map_sheafRestrict_map_homEquiv`), and the unit of
@@ -113,21 +111,6 @@ theorem sheafRestrict_pushforward_hom_ext {W U : Opens X}
   refine (cancel_mono _).1 ((a.hom.naturality (homOfLE hle).op).symm.trans
     (Eq.trans ?_ (a'.hom.naturality (homOfLE hle).op)))
   exact congrArg (fun f ↦ F.obj.map (homOfLE hle).op ≫ f.hom.app (op E)) h
-
-/-- For opens `W'`, `U` and `W` of `X` with `W'` inside `U` and `W`, the isomorphism of the
-restriction to `W'` of `F|_U` with that of `F|_W`, made of two components of Tau Ceti's
-`sheafRestrictionCompositionIso`, is natural in the sheaf `F` on `X`. -/
-@[reassoc]
-lemma sheafRestrictionCompositionIso_hom_app_inv_app_naturality {W U W' : Opens X}
-    (h₁ : W' ≤ U) (h₂ : W' ≤ W) {F F' : X.Sheaf A} (f : F ⟶ F') :
-    (restrictAlongInclusion h₁).map (U.sheafRestrict.map f) ≫
-        (sheafRestrictionCompositionIso h₁).hom.app F' ≫
-        (sheafRestrictionCompositionIso h₂).inv.app F' =
-      (sheafRestrictionCompositionIso h₁).hom.app F ≫
-        (sheafRestrictionCompositionIso h₂).inv.app F ≫
-        (restrictAlongInclusion h₂).map (W.sheafRestrict.map f) := by
-  simpa using ((sheafRestrictionCompositionIso h₁) ≪≫
-    (sheafRestrictionCompositionIso h₂).symm).hom.naturality f
 
 /-- For opens `W` and `U` of `X`, an open `W'` inside both and a sheaf `G` on `W`, the restriction
 to `W'` of the restriction to `U` of the pushforward `ι_* G` along the inclusion `ι : W → X` is the

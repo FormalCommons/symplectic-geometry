@@ -27,6 +27,9 @@ in two steps along `V' ≤ V ≤ U` with restricting at once.
   type-check without unfolding `restrictAlongInclusion`.
 * `TopologicalSpace.Opens.sheafRestrictionCompositionIso_inv_app_hom_app`: the components of the
   inverse of `sheafRestrictionCompositionIso`, of which Tau Ceti states the forward direction.
+* `TopologicalSpace.Opens.sheafRestrictionCompositionIso_hom_app_inv_app_naturality`: for an
+  open `W'` inside opens `U` and `W`, the isomorphism of the restrictions to `W'` of `F|_U` and
+  `F|_W` made of `sheafRestrictionCompositionIso` and its inverse is natural in the sheaf `F`.
 * `TopologicalSpace.Opens.restrictAlongInclusionCompIso`: for opens `V' ≤ V ≤ U`, restricting a
   sheaf on `U` to `V` and then to `V'` is restricting it to `V'`, with its components.
 * `TopologicalSpace.Opens.functor_obj_inclusionSites_obj`,
@@ -132,6 +135,21 @@ lemma sheafRestrictionCompositionIso_inv_app_hom_app' (h : V ≤ U) (F : X.Sheaf
     (_ ≫= ((eqToHom_refl _ _ =≫ _).trans (Category.id_comp _))).trans <|
     (_ ≫= eqToHom_refl _ _).trans <| (Category.comp_id _).trans <|
     congrArg F.obj.map (Subsingleton.elim _ _)
+
+/-- For opens `W'`, `U` and `W` of `X` with `W'` inside `U` and `W`, the isomorphism of the
+restriction to `W'` of `F|_U` with that of `F|_W`, made of two components of Tau Ceti's
+`sheafRestrictionCompositionIso`, is natural in the sheaf `F` on `X`. -/
+@[reassoc]
+lemma sheafRestrictionCompositionIso_hom_app_inv_app_naturality {W W' : Opens X}
+    (h₁ : W' ≤ U) (h₂ : W' ≤ W) {F F' : X.Sheaf A} (f : F ⟶ F') :
+    (restrictAlongInclusion h₁).map (U.sheafRestrict.map f) ≫
+        (sheafRestrictionCompositionIso h₁).hom.app F' ≫
+        (sheafRestrictionCompositionIso h₂).inv.app F' =
+      (sheafRestrictionCompositionIso h₁).hom.app F ≫
+        (sheafRestrictionCompositionIso h₂).inv.app F ≫
+        (restrictAlongInclusion h₂).map (W.sheafRestrict.map f) := by
+  simpa using ((sheafRestrictionCompositionIso h₁) ≪≫
+    (sheafRestrictionCompositionIso h₂).symm).hom.naturality f
 
 /-- For opens `V' ≤ V ≤ U` of `X`, an open of `V'` seen in `V` and then in `U` is the open of `V'`
 seen in `U`. -/
