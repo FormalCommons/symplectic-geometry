@@ -90,6 +90,8 @@ The step itself, `SymplecticGeometry.BoxChainData.IsParamChart.exists_succ`, is 
 * `SymplecticGeometry.BoxChainData.IsParamChart.mono`: a parametrization of chains by the cube
   `[0, a] ^ (k + 1) × S × closedBall 0 (r k)` restricts, for a compact `S₀ ⊆ S`, to one by
   `[0, a] ^ (k + 1) × S₀ × closedBall 0 (r k)` of the image of the positive part of that cube.
+* `SymplecticGeometry.BoxChainData.IsParamChart.image_eq_closure`: such a parametrization maps
+  the cube onto the closure of the chains.
 * `SymplecticGeometry.BoxChainData.IsParamChart.exists_homeomorph`: such a parametrization is
   a homeomorphism from the cube onto the closure of the chains.
 * `SymplecticGeometry.BoxChainData.IsParamChart.exists_homeomorph_padEnds`: restricted to the
@@ -563,6 +565,44 @@ theorem IsParamChart.update_of_lt {Y : Type*} [TopologicalSpace Y] {k : ℕ} {a 
       rw [D.paramChains_update_of_le _ hkj]
       exact hP.mem_paramChains }
 
+variable {D} in
+/-- The corner cube `[0, a] ^ (k + 1) × S × closedBall 0 (r k)` of a parametrization
+(`BoxChainData.IsParamChart`) is compact. -/
+theorem IsParamChart.isCompact_cube {Y : Type*} [TopologicalSpace Y] {k : ℕ} {a : ℝ}
+    {S : Set Y} {G : Set (Chains M (k + 1))}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
+    (hP : D.IsParamChart Γ k a S G P) :
+    IsCompact ((univ.pi fun _ : Fin (k + 1) ↦ Icc 0 a) ×ˢ
+      (S ×ˢ closedBall (0 : (D.B k).unstable) (D.r k))) :=
+  (isCompact_univ_pi fun _ ↦ isCompact_Icc).prod (hP.isCompact.prod (isCompact_closedBall _ _))
+
+variable {D} in
+/-- The corner cube `[0, a] ^ (k + 1) × S × closedBall 0 (r k)` of a parametrization
+(`BoxChainData.IsParamChart`) lies in the closure of its positive part
+`(0, a] ^ (k + 1) × S × closedBall 0 (r k)`. -/
+theorem IsParamChart.cube_subset_closure {Y : Type*} [TopologicalSpace Y] {k : ℕ} {a : ℝ}
+    {S : Set Y} {G : Set (Chains M (k + 1))}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
+    (hP : D.IsParamChart Γ k a S G P) :
+    (univ.pi fun _ : Fin (k + 1) ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (D.r k)) ⊆
+      closure ((univ.pi fun _ ↦ Ioc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k))) := by
+  rw [closure_prod_eq, closure_pi_set]
+  refine prod_mono (pi_mono fun _ _ ↦ ?_) subset_closure
+  rw [closure_Ioc hP.pos.ne]
+
+variable {D} in
+/-- A parametrization `P` of a set `G` of chains by the corner cube
+`K = [0, a] ^ (k + 1) × S × closedBall 0 (r k)` (`BoxChainData.IsParamChart`) maps `K` onto the
+closure of `G`. -/
+theorem IsParamChart.image_eq_closure {Y : Type*} [TopologicalSpace Y] {k : ℕ} {a : ℝ}
+    {S : Set Y} {G : Set (Chains M (k + 1))}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
+    (hP : D.IsParamChart Γ k a S G P) :
+    P '' ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k))) = closure G := by
+  rw [← hP.image_eq]
+  exact hP.continuousOn.image_eq_closure_image hP.isCompact_cube
+    (prod_mono (pi_mono fun _ _ ↦ Ioc_subset_Icc_self) subset_rfl) hP.cube_subset_closure
+
 /-- A parametrization `P` of a set `G` of chains by the corner cube
 `K = [0, a] ^ (k + 1) × S × closedBall 0 (r k)` (`BoxChainData.IsParamChart`) is a
 homeomorphism from `K` onto the closure of `G`. -/
@@ -573,13 +613,8 @@ theorem IsParamChart.exists_homeomorph {Y : Type*} [TopologicalSpace Y] {k : ℕ
     ∃ e : ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k)) : Set _) ≃ₜ closure G,
       ∀ q, (e q : Chains M (k + 1)) = P q.val := by
   rw [← hP.image_eq]
-  refine hP.continuousOn.exists_homeomorph_closure_image_of_injOn hP.injOn
-    ((isCompact_univ_pi fun _ ↦ isCompact_Icc).prod
-      (hP.isCompact.prod (isCompact_closedBall _ _)))
-    (prod_mono (pi_mono fun _ _ ↦ Ioc_subset_Icc_self) subset_rfl) ?_
-  rw [closure_prod_eq, closure_pi_set]
-  refine prod_mono (pi_mono fun _ _ ↦ ?_) subset_closure
-  rw [closure_Ioc hP.pos.ne]
+  exact hP.continuousOn.exists_homeomorph_closure_image_of_injOn hP.injOn hP.isCompact_cube
+    (prod_mono (pi_mono fun _ _ ↦ Ioc_subset_Icc_self) subset_rfl) hP.cube_subset_closure
 
 variable {D} in
 /-- A parametrization `P` of a set `G` of chains by the corner cube
@@ -590,10 +625,8 @@ theorem IsParamChart.apply_mem_closure {Y : Type*} [TopologicalSpace Y] {k : ℕ
     {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
     (hP : D.IsParamChart Γ k a S G P) {q : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable}
     (hq : q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k))) :
-    P q ∈ closure G := by
-  obtain ⟨e, he⟩ := hP.exists_homeomorph
-  rw [← he ⟨q, hq⟩]
-  exact (e ⟨q, hq⟩).property
+    P q ∈ closure G :=
+  hP.image_eq_closure ▸ mem_image_of_mem P hq
 
 variable {D} in
 /-- The pieces of the chains of a parametrization (`BoxChainData.IsParamChart`) at a positive

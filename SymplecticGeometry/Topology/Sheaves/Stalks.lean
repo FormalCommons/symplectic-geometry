@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
 public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.Stalks
 public import TauCeti.Topology.Sheaves.Stalks
@@ -119,6 +120,9 @@ sheaves of abelian groups, and the proof follows it.
   morphisms that agree on every stalk are equal, and
   `TopCat.Sheaf.hom_ext_pushforward_of_stalkFunctor_map`: two morphisms into a pushforward are
   equal if they agree on the stalks at the points of the range of the map.
+* `TopCat.Sheaf.jointlyFaithful_pullback`, `TopCat.Sheaf.jointlyReflectIsomorphisms_pullback`:
+  the pullbacks along a family of continuous maps whose ranges cover the space are jointly
+  faithful and jointly reflect isomorphisms.
 * `TopCat.Sheaf.stalkFunctor_map_comp_hom_apply`: for sheaves in a concrete category, the stalk
   map of a composite `a ≫ b` is that of `a` followed by that of `b`, on elements.
 * `TopCat.Sheaf.isZero_stalk_pushforward_of_notMem_closure_range`: the stalk of `f_* F` at a
@@ -740,6 +744,41 @@ theorem hom_ext_pushforward_of_stalkFunctor_map {f : X ⟶ Y} {F : Y.Sheaf A} {G
     (hom_ext_of_stalkFunctor_map fun x ↦ ?_)
   rw [stalkFunctor_map_homEquiv_symm_eq_stalkPushforward,
     stalkFunctor_map_homEquiv_symm_eq_stalkPushforward, h]
+
+include FA CA in
+/-- The pullbacks along a family of continuous maps `q i : Z i ⟶ X` whose ranges cover `X` are
+jointly faithful: two morphisms of sheaves on `X`, with values in a concrete category as in
+`hom_ext_of_stalkFunctor_map`, are equal if their pullbacks along every `q i` are. The stalk of
+the pullback along `q i` at `z` is the stalk at `q i z` (`stalkPullbackIso`), and every point of
+`X` is such a `q i z`. -/
+theorem jointlyFaithful_pullback {ι : Type*} {Z : ι → TopCat.{v}} (q : ∀ i, Z i ⟶ X)
+    (hq : ∀ x : X, ∃ i, ∃ z : Z i, q i z = x) :
+    JointlyFaithful fun i ↦ pullback A (q i) where
+  map_injective {F G f g} h := hom_ext_of_stalkFunctor_map fun x ↦ by
+    obtain ⟨i, z, rfl⟩ := hq x
+    rw [← cancel_mono (stalkPullbackIso _ (q i) G z).hom, stalkPullbackIso_hom_naturality,
+      stalkPullbackIso_hom_naturality, h i]
+
+include FA CA in
+/-- The pullbacks along a family of continuous maps `q i : Z i ⟶ X` whose ranges cover `X`
+jointly reflect isomorphisms: a morphism of sheaves on `X`, with values in a concrete category as
+in `hom_ext_of_stalkFunctor_map`, is an isomorphism if its pullback along every `q i` is. Its map
+on the stalks at `q i z` is that of its pullback at `z`, up to `stalkPullbackIso`, and Mathlib's
+`TopCat.Presheaf.isIso_of_stalkFunctor_map_iso` applies. -/
+theorem jointlyReflectIsomorphisms_pullback {ι : Type*} {Z : ι → TopCat.{v}}
+    (q : ∀ i, Z i ⟶ X) (hq : ∀ x : X, ∃ i, ∃ z : Z i, q i z = x) :
+    JointlyReflectIsomorphisms fun i ↦ pullback A (q i) where
+  isIso {F G} f _ := by
+    have (x : X) : IsIso ((Presheaf.stalkFunctor A x).map f.hom) := by
+      obtain ⟨i, z, rfl⟩ := hq x
+      have e : (Presheaf.stalkFunctor A (q i z)).map f.hom =
+          (stalkPullbackIso _ (q i) F z).hom ≫
+            (Presheaf.stalkFunctor A z).map ((pullback A (q i)).map f).hom ≫
+              (stalkPullbackIso _ (q i) G z).inv := by
+        rw [← stalkPullbackIso_hom_naturality_assoc, Iso.hom_inv_id, Category.comp_id]
+      rw [e]
+      infer_instance
+    exact Presheaf.isIso_of_stalkFunctor_map_iso f
 
 /-- The map on stalks at `x` of `eqToHom` between equal sheaves `F = G` is `eqToHom` of the induced
 equality of the stalks. -/
