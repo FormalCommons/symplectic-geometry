@@ -1865,10 +1865,9 @@ charts of `Floer.TendstoLoopC1` (`Limit/LoopC1Dist.lean`).
 - `SymplecticGeometry/Geometry/Symplectic/Floer/ExponentialDecay/SecondOrder.lean`:
   `Floer.exists_norm_fderiv_fderiv_le_exp_of_floer`. Let `F` be a
   finite-dimensional complex inner product space, `J' : ℝ → F →
-  AlmostComplexStructure F` and `X' : ℝ × F → F` smooth on
+  AlmostComplexStructure F` and `X' : ℝ × F → F` of class `C³` on
   `univ ×ˢ ball 0 r` and `1`-periodic in `t`, with `J' t 0 = i`. Let `v` be
-  smooth on `Ioi a ×ˢ univ`, `1`-periodic in `t`, with values in
-  `ball 0 r`, solving `∂ₛv + J'(t, v) (∂ₜv - X'(t, v)) = 0`, and with
+  smooth on `Ioi a ×ˢ univ`, `1`-periodic in `t`, solving `∂ₛv + J'(t, v) (∂ₜv - X'(t, v)) = 0`, and with
   `‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ ≤ C * Real.exp (-(κ * s))`. Then there is
   `C'` with `‖fderiv ℝ (fderiv ℝ v) (s, t)‖ ≤ C' * Real.exp (-(κ * s))`
   for `s ≥ a + 1` and all `t`. Route, on the boxes
