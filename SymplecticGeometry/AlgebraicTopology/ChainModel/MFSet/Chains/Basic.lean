@@ -135,7 +135,9 @@ built in the same way, with modules `ModuleCat.of R (R ⊗[ℤ] Y.intChains X n)
 differential `SymplecticGeometry.MFSet.chainsD`, and not as the image of the complex over `ℤ`
 under Mathlib's `ModuleCat.extendScalars (algebraMap ℤ R)`: the tensor product of that functor
 is taken over another `ℤ`-module structure on `R`, so its modules are `R ⊗[ℤ]` the chains only up
-to an isomorphism.
+to an isomorphism. For both complexes, `simp` does not use a lemma whose left side involves a
+linear map into or out of their modules, such as `SymplecticGeometry.MFSet.chainsLof R g x`,
+although `rw` does; lemmas whose types are only fixed by unification, such as `map_add`, apply.
 
 ## References
 
@@ -793,8 +795,7 @@ def chainsD (i j : ℕ) :
 @[simp]
 theorem chainsD_succ (n : ℕ) :
     Y.chainsD X R (n + 1) n = ModuleCat.ofHom ((Y.intDifferential X n).baseChange R) := by
-  rw [chainsD, intChainComplexD_succ]
-  rfl
+  rw [chainsD, intChainComplexD_succ, ModuleCat.baseChange_map_ofHom]
 
 /-- `SymplecticGeometry.MFSet.chainsD` is zero between degrees `i` and `j` that
 `ComplexShape.down ℕ` does not relate, that is, unless `i = j + 1`. -/
@@ -895,13 +896,12 @@ theorem chains_hom_ext {M : ModuleCat.{max u v w} R} {n : ℕ} {φ ψ : (Y.chain
   refine intChains_hom_ext (M := M) fun g => LinearMap.ext fun z => ?_
   have hgz := LinearMap.congr_fun (h g) (r ⊗ₜ z)
   rw [LinearMap.comp_apply, LinearMap.comp_apply, chainsLof_tmul] at hgz
-  exact hgz
+  simpa using hgz
 
 /-- The differential of the chains over `R` on the summand of a generator `g`: it sends `x` to
 the sum, over the strata `s` of codimension one of the cell of `g`, of the images of the base
 change of `c` at `x` in the summands of the faces of `g` at `s`, where `c` is the coefficient
 `SymplecticGeometry.MFSet.faceCoeff` of the face. -/
-@[simp]
 theorem chains_d_chainsLof {n : ℕ} (g : Y.Generator X (n + 1))
     (x : R ⊗[ℤ] (Y.cell g.idx).orientation ⊤) :
     ((Y.chains X R).d (n + 1) n).hom (chainsLof R g x) =
@@ -931,12 +931,10 @@ to the sum, over the strata `s` of codimension one of the cell of `g`, of the im
 `r ⊗ c z` in the summands of the faces of `g` at `s`, where `c` is the coefficient
 `SymplecticGeometry.MFSet.faceCoeff` of the face.
 
-This is `SymplecticGeometry.MFSet.chains_d_chainsLof` at a pure tensor, and a `simp` lemma of its
-own: after that lemma and `LinearMap.baseChange_tmul`, the term `r ⊗ c z` is typed over the
-orientation module of the cell of `Y.faceIdx g.idx s`, which is the summand of the face only after
-unfolding `SymplecticGeometry.MFSet.Generator.face`, so `simp` does not reach this form.
-Its priority is high so that `simp` tries it before the general lemma on a pure tensor. -/
-@[simp high]
+This is `SymplecticGeometry.MFSet.chains_d_chainsLof` at a pure tensor, stated on its own: after
+that lemma and `LinearMap.baseChange_tmul`, the term `r ⊗ c z` is typed over the orientation module
+of the cell of `Y.faceIdx g.idx s`, which is the summand of the face only after unfolding
+`SymplecticGeometry.MFSet.Generator.face`, so rewriting with those two does not give this form. -/
 theorem chains_d_chainsLof_tmul {n : ℕ} (g : Y.Generator X (n + 1)) (r : R)
     (z : (Y.cell g.idx).orientation ⊤) :
     ((Y.chains X R).d (n + 1) n).hom (chainsLof R g (r ⊗ₜ z)) =

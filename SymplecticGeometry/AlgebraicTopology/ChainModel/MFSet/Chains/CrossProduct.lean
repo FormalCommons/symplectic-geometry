@@ -495,8 +495,7 @@ of degree `q` of `Y'` agree when they agree on the tensor products of the elemen
 theorem chains_tensor_hom_ext {M : Type*} [AddCommMonoid M] [Module R M] {p q : ℕ}
     {f f' : (Y.chains X R).X p ⊗[R] (Y'.chains X' R).X q →ₗ[R] M}
     (h : ∀ (a : Y.intChains X p) (b : Y'.intChains X' q),
-      f ((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b)) =
-        f' ((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b))) :
+      f ((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b)) = f' ((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b))) :
     f = f' := by
   exact TensorProduct.ext (LinearMap.ext_one_tmul₂ (σ := RingHom.id R)
     (g₁ := (TensorProduct.mk R _ _).compr₂ f) (g₂ := (TensorProduct.mk R _ _).compr₂ f')
@@ -887,10 +886,7 @@ elements `1 ⊗ a`, `1 ⊗ b` and `1 ⊗ c`, for chains `a`, `b` and `c` over `�
 theorem chains_tensor_tensor_hom_ext {M : Type*} [AddCommMonoid M] [Module R M] {p q r : ℕ}
     {f f' : ((Y.chains X R).X p ⊗[R] (Y'.chains X' R).X q) ⊗[R] (Y''.chains X'' R).X r →ₗ[R] M}
     (h : ∀ (a : Y.intChains X p) (b : Y'.intChains X' q) (c : Y''.intChains X'' r),
-      f (((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b)) ⊗ₜ
-          (1 ⊗ₜ c)) =
-        f' (((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b)) ⊗ₜ
-          (1 ⊗ₜ c))) :
+      f (((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b)) ⊗ₜ (1 ⊗ₜ c)) = f' (((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b)) ⊗ₜ (1 ⊗ₜ c))) :
     f = f' := by
   refine TensorProduct.ext (chains_tensor_hom_ext fun a b => LinearMap.ext fun y => ?_)
   induction y using TensorProduct.inductionOn with
@@ -909,12 +905,11 @@ private theorem chainsMap_chainsPushforward_chainsCross_chainsCross_tmul {p q r 
         (((chainsPushforward ((X × X') × X'') R (prodAssoc Y Y' Y'').hom).f n).hom
           (chainsCross (Y.prod Y') Y'' (X × X') X'' R m r n hn
             ((chainsCross Y Y' X X' R p q m hm
-              ((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b))) ⊗ₜ
-              (1 ⊗ₜ c)))) =
-      (1 ⊗ₜ (Y.prod (Y'.prod Y'')).intChainsMap (Homeomorph.prodAssoc X X' X'').toContinuousMap n
+              ((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b))) ⊗ₜ (1 ⊗ₜ c)))) =
+      1 ⊗ₜ (Y.prod (Y'.prod Y'')).intChainsMap (Homeomorph.prodAssoc X X' X'').toContinuousMap n
           (intChainsPushforward (prodAssoc Y Y' Y'').hom n
             (intChainsCross (Y.prod Y') Y'' (X × X') X'' m r n hn
-              (intChainsCross Y Y' X X' p q m hm (a ⊗ₜ b) ⊗ₜ c)))) := by
+              (intChainsCross Y Y' X X' p q m hm (a ⊗ₜ b) ⊗ₜ c))) := by
   rw [chainsCross_tmul_tmul, chainsCross_tmul_tmul, chainsPushforward_f_apply,
     LinearMap.baseChange_tmul, chainsMap_f_apply, LinearMap.baseChange_tmul, mul_one,
     mul_one]

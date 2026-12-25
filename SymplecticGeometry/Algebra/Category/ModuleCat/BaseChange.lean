@@ -54,6 +54,13 @@ theorem hom_baseChange_map {M N : ModuleCat.{v} A} (f : M ⟶ N) :
     ((baseChange A B).map f).hom = f.hom.baseChange B :=
   (rfl)
 
+/-- `ModuleCat.baseChange` sends the morphism of a linear map `f` to the morphism of the base change
+of `f`. -/
+theorem baseChange_map_ofHom {M N : Type v} [AddCommGroup M] [Module A M] [AddCommGroup N]
+    [Module A N] (f : M →ₗ[A] N) :
+    (baseChange A B).map (ofHom f) = ofHom (f.baseChange B) :=
+  (rfl)
+
 instance : (baseChange.{u, v, w} A B).Additive where
   map_add := hom_ext (LinearMap.baseChange_add _ _)
 
