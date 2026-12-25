@@ -36,11 +36,11 @@ If `φ` is symplectic on `s` from `σ` to `σ'`, `x` lies in `s`, the pull-back 
 along `φ` equals `ι_Y σ` at `x`, and the differential of `φ` at `x` is surjective, then
 `ι_{dφ (Y x)} σ'_{φ x} = η_{φ x}`
 (`TauCeti.SmoothTwoForm.IsSymplecticMapOn.eval₂_mfderiv_eq_of_mpullback_eq`). Under the same
-conditions on `φ`, with `H` differentiable at `φ x` and the flat maps of `σ` at `x` and of `σ'` at
-`φ x` invertible, the differential of `φ` carries the Hamiltonian vector field of `H ∘ φ` at `x`
-to that of `H` at `φ x`, with Tau Ceti's sign `ι_X σ = dH`
-(`TauCeti.SmoothTwoForm.IsSymplecticMapOn.mfderiv_hamiltonianVectorField_comp`). It is the
-version on a set of Tau Ceti's
+conditions on `φ`, with `φ` differentiable at `x`, a function `g` differentiable at `φ x`, and
+the flat maps of `σ` at `x` and of `σ'` at `φ x` invertible, the differential of `φ` carries the
+Hamiltonian vector field of `g ∘ φ` at `x` to that of `g` at `φ x`, with Tau Ceti's sign
+`ι_X σ = dg` (`TauCeti.SmoothTwoForm.IsSymplecticMapOn.mfderiv_hamiltonianVectorField_comp`).
+It is the version on a set of Tau Ceti's
 `TauCeti.SmoothTwoForm.IsSymplecticMap.mfderiv_hamiltonianVectorField_comp` and
 `TauCeti.SmoothTwoForm.IsNondegenerate.mfderiv_hamiltonianVectorField_comp`, and like the latter
 it follows from Tau Ceti's
@@ -139,18 +139,18 @@ theorem IsSymplecticMapOn.eval₂_mfderiv_eq_of_mpullback_eq (h : σ.IsSymplecti
 
 /-- **Hamiltonian vector fields through a map symplectic on a set.** Let `φ` be symplectic on `s`
 from `σ` to `σ'`, let `x ∈ s`, let `φ` be differentiable at `x` with surjective differential
-there, and let the flat maps of `σ` at `x` and of `σ'` at `φ x` be invertible. For a function `H`
+there, and let the flat maps of `σ` at `x` and of `σ'` at `φ x` be invertible. For a function `g`
 differentiable at `φ x`, the differential of `φ` at `x` carries the Hamiltonian vector field of
-`H ∘ φ` at `x` to the Hamiltonian vector field of `H` at `φ x`. -/
+`g ∘ φ` at `x` to the Hamiltonian vector field of `g` at `φ x`. -/
 theorem IsSymplecticMapOn.mfderiv_hamiltonianVectorField_comp (h : σ.IsSymplecticMapOn σ' φ s)
     {x : M} (hxs : x ∈ s) (hφ : MDifferentiableAt I I' φ x)
     (hx : Function.Surjective (mfderiv I I' φ x)) (hσ : (σ.flat x).IsInvertible)
-    (hσ' : (σ'.flat (φ x)).IsInvertible) {H : M' → ℝ}
-    (hH : MDifferentiableAt I' 𝓘(ℝ) H (φ x)) :
-    mfderiv I I' φ x (σ.hamiltonianVectorField (H ∘ φ) x) =
-      σ'.hamiltonianVectorField H (φ x) :=
+    (hσ' : (σ'.flat (φ x)).IsInvertible) {g : M' → ℝ}
+    (hg : MDifferentiableAt I' 𝓘(ℝ) g (φ x)) :
+    mfderiv I I' φ x (σ.hamiltonianVectorField (g ∘ φ) x) =
+      σ'.hamiltonianVectorField g (φ x) :=
   map_hamiltonianVectorField_of_eval₂_of_isInvertible hσ hσ' (hx _) (h.apply hxs)
-    fun u ↦ (mvfderiv_comp_apply x hH hφ u).symm
+    fun u ↦ (mvfderiv_comp_apply x hg hφ u).symm
 
 /-! ### Restriction to open subsets -/
 
