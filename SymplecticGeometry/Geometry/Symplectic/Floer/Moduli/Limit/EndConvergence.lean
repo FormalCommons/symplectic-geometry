@@ -12,6 +12,7 @@ import TauCeti.Geometry.Symplectic.Floer.Compactness.Limit
 import TauCeti.Geometry.Symplectic.Floer.Rotation
 import TauCeti.Topology.ContinuousOn.JointLimit
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
+import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import TauCeti.Analysis.Calculus.FDeriv.Prod
 import TauCeti.Analysis.Calculus.PeriodicDeriv
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
@@ -485,24 +486,21 @@ theorem eventually_mem_source_and_loopC1Dist_le_of_extChartAt (hn : 1 ≤ n)
     obtain ⟨ρ, hρ, hsrc, hconv⟩ := tendstoLoopC1_iff.1 hloc t₀
     set e := extChartAt I (x t₀)
     have hI : Icc (t₀ - ρ) (t₀ + ρ) ∈ 𝓝 t₀ := Icc_mem_nhds (by linarith) (by linarith)
-    -- The loop `x`, read in the chart, is `C¹` near `t₀`.
-    have hO : IsOpen (x ⁻¹' e.source) := (isOpen_extChartAt_source (x t₀)).preimage hx.continuous
-    have ht₀ : t₀ ∈ x ⁻¹' e.source := mem_extChartAt_source (x t₀)
-    have hex : ContDiffOn ℝ 1 (e ∘ x) (x ⁻¹' e.source) := hx.contDiffOn_extChartAt_comp _
+    -- The loop `x`, read in the chart, is `C¹` at `t₀`.
+    have hex : ContDiffAt ℝ 1 (e ∘ x) t₀ :=
+      (hx t₀).contDiffAt_extChartAt_comp (mem_extChartAt_source _)
     -- The derivative of `(s, t) ↦ φ (x t)` is `dt ⊗ (φ ∘ x)'(t)`, near `t₀`.
     have hdex : ∀ᶠ p : ℝ × ℝ in l ×ˢ 𝓝 t₀, fderiv ℝ (e ∘ (x ∘ Prod.snd)) p =
         (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (e ∘ x) p.2) := by
-      filter_upwards [tendsto_snd.eventually (hO.mem_nhds ht₀)] with p hp
+      filter_upwards [tendsto_snd.eventually (hex.eventually (by simp))] with p hp
       rw [← Function.comp_assoc]
-      exact ((hex.differentiableOn one_ne_zero _ hp).differentiableAt
-        (hO.mem_nhds hp)).hasDerivAt.hasFDerivAt_comp_snd.fderiv
+      exact (hp.differentiableAt one_ne_zero).hasDerivAt.hasFDerivAt_comp_snd.fderiv
     have hBc : Tendsto (fun p : ℝ × ℝ ↦
         (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (e ∘ x) p.2)) (l ×ˢ 𝓝 t₀)
         (𝓝 ((ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (e ∘ x) t₀))) := by
       have : Continuous fun v : E ↦ (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight v := by fun_prop
       exact this.continuousAt.tendsto.comp
-        (((hex.continuousOn_deriv_of_isOpen hO le_rfl).continuousAt
-          (hO.mem_nhds ht₀)).tendsto.comp tendsto_snd)
+        ((hex.continuousAt_deriv one_ne_zero).tendsto.comp tendsto_snd)
     obtain ⟨h₁, h₂⟩ := Φ.eventually_mem_source_and_tendsto_of_extChartAt hn (hxΦ t₀)
       (v := x ∘ Prod.snd)
       ((Eventually.prod_inl hlU (𝓝 t₀)).mono fun p hp ↦
