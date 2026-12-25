@@ -11,13 +11,11 @@ public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import TauCeti.Geometry.Symplectic.AlmostComplex
 import Mathlib.Analysis.Calculus.ContDiff.Comp
-import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Complex.OperatorNorm
 import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.Normed.Operator.Prod
-import TauCeti.Topology.Instances.Real.Periodic
+import SymplecticGeometry.Analysis.Calculus.MeanValue
+import SymplecticGeometry.Analysis.Complex.EquivRealProd
+import TauCeti.Analysis.Calculus.FDeriv.Prod
+import TauCeti.Analysis.Calculus.PeriodicDeriv
 
 /-!
 # Pointwise bounds on the coefficients of Floer's equation of a half-cylinder
@@ -33,13 +31,6 @@ large `z.re`, once `v (s, t)` decays exponentially in `s`.
 
 ## Main results
 
-* `SymplecticGeometry.exists_forall_norm_le_of_continuousOn_of_periodic`: a map on
-  `univ ×ˢ ball 0 r` that is continuous and `1`-periodic in `t` is bounded on
-  `univ ×ˢ closedBall 0 r'` for `r' < r`.
-* `SymplecticGeometry.exists_norm_fderiv_le_and_norm_sub_apply_zero_le`: for such a map of
-  class `C¹`, one constant bounds its derivative there and makes it Lipschitz in `x`.
-* `SymplecticGeometry.norm_fderiv_comp_im_prod_le`: the derivative of
-  `z ↦ g (z.im, w z)` is at most `‖Dg‖ (1 + ‖Dw‖)`.
 * `SymplecticGeometry.Floer.exists_norm_coefficients_le_of_norm_le_exp`: for `z.re` large,
   `‖A z w' - i w'‖ ≤ C ‖w z‖ ‖w'‖`, `‖DA z‖ ≤ C (1 + ‖Dw z‖)`, `‖f z‖ ≤ C ‖w z‖` and
   `‖Df z‖ ≤ C (‖w z‖ + ‖Dw z‖)`. These are the bounds that the interior estimates of
@@ -60,126 +51,6 @@ public section
 open Complex Filter Metric Set Topology TauCeti
 
 namespace SymplecticGeometry
-
-section Generic
-
-variable {V E : Type*} [NormedAddCommGroup V] [NormedAddCommGroup E]
-
-/-- A map on `univ ×ˢ ball 0 r ⊆ ℝ × V` that is continuous there and `1`-periodic in its first
-variable is bounded on `univ ×ˢ closedBall 0 r'` for every `r' < r`. This is Tau Ceti's
-`Function.Periodic.exists_bound_of_continuous_uncurry` applied on the compact `closedBall 0 r'`. -/
-theorem exists_forall_norm_le_of_continuousOn_of_periodic [ProperSpace V] {g : ℝ × V → E}
-    {r r' : ℝ} (hr' : r' < r) (hg : ContinuousOn g (univ ×ˢ ball 0 r))
-    (hper : ∀ t x, g (t + 1, x) = g (t, x)) :
-    ∃ M, 0 ≤ M ∧ ∀ t, ∀ x ∈ closedBall (0 : V) r', ‖g (t, x)‖ ≤ M := by
-  have : CompactSpace (closedBall (0 : V) r') :=
-    isCompact_iff_compactSpace.1 (isCompact_closedBall 0 r')
-  obtain ⟨B, hB⟩ := Function.Periodic.exists_bound_of_continuous_uncurry
-    (f := fun t (x : closedBall (0 : V) r') ↦ g (t, x)) (fun t ↦ funext fun x ↦ hper t x)
-    one_ne_zero (hg.comp_continuous (by fun_prop)
-      fun p ↦ ⟨mem_univ _, closedBall_subset_ball hr' p.2.property⟩)
-  exact ⟨max B 0, le_max_right _ _, fun t x hx ↦ (hB t ⟨x, hx⟩).trans (le_max_left _ _)⟩
-
-variable [NormedSpace ℝ V] [NormedSpace ℝ E]
-
-/-- The derivative of a map on `ℝ × V` that is `1`-periodic in its first variable is
-`1`-periodic in its first variable. -/
-theorem fderiv_add_one_fst_eq {g : ℝ × V → E} (hper : ∀ t x, g (t + 1, x) = g (t, x))
-    (t : ℝ) (x : V) : fderiv ℝ g (t + 1, x) = fderiv ℝ g (t, x) := by
-  have h : (fun p : ℝ × V ↦ g (p + (1, 0))) = g := by
-    funext p
-    rcases p with ⟨s, y⟩
-    simpa [Prod.mk_add_mk] using hper s y
-  conv_rhs => rw [← h]
-  rw [fderiv_comp_add_right]
-  simp [Prod.mk_add_mk]
-
-/-- If `g` is differentiable with `‖Dg‖ ≤ M` at the points `(t, y)`, `y ∈ closedBall 0 r'`,
-then `‖g (t, x) - g (t, 0)‖ ≤ M ‖x‖` for `x ∈ closedBall 0 r'`. -/
-theorem norm_sub_apply_zero_le_of_norm_fderiv_le {g : ℝ × V → E} {t r' M : ℝ}
-    (hg : ∀ y ∈ closedBall (0 : V) r', DifferentiableAt ℝ g (t, y))
-    (hM : ∀ y ∈ closedBall (0 : V) r', ‖fderiv ℝ g (t, y)‖ ≤ M) {x : V}
-    (hx : x ∈ closedBall (0 : V) r') : ‖g (t, x) - g (t, 0)‖ ≤ M * ‖x‖ := by
-  have h0 : (0 : V) ∈ closedBall (0 : V) r' :=
-    mem_closedBall_self (dist_nonneg.trans (mem_closedBall.1 hx))
-  have hd : ∀ y ∈ closedBall (0 : V) r', HasFDerivAt (fun y ↦ g (t, y))
-      (fderiv ℝ g (t, y) ∘L ContinuousLinearMap.inr ℝ ℝ V) y := fun y hy ↦
-    (hg y hy).hasFDerivAt.comp y (hasFDerivAt_prodMk_right t y)
-  have := (convex_closedBall (0 : V) r').norm_image_sub_le_of_norm_hasFDerivWithin_le (C := M)
-    (fun y hy ↦ (hd y hy).hasFDerivWithinAt) (fun y hy ↦ ?_) h0 hx
-  · simpa using this
-  · refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
-    calc ‖fderiv ℝ g (t, y)‖ * ‖ContinuousLinearMap.inr ℝ ℝ V‖
-        ≤ ‖fderiv ℝ g (t, y)‖ * 1 :=
-          mul_le_mul_of_nonneg_left (ContinuousLinearMap.norm_inr_le_one ℝ ℝ V) (norm_nonneg _)
-      _ ≤ M := by simpa using hM y hy
-
-/-- A map that is `C¹` on `univ ×ˢ ball 0 r ⊆ ℝ × V` and `1`-periodic in its first variable
-has, for `r' < r`, a constant `M` that bounds its derivative on `univ ×ˢ closedBall 0 r'` and
-with `‖g (t, x) - g (t, 0)‖ ≤ M ‖x‖` there. -/
-theorem exists_norm_fderiv_le_and_norm_sub_apply_zero_le [ProperSpace V] {g : ℝ × V → E}
-    {r r' : ℝ} (hr' : r' < r) (hg : ContDiffOn ℝ 1 g (univ ×ˢ ball 0 r))
-    (hper : ∀ t x, g (t + 1, x) = g (t, x)) :
-    ∃ M, 0 ≤ M ∧ ∀ t, ∀ x ∈ closedBall (0 : V) r',
-      ‖fderiv ℝ g (t, x)‖ ≤ M ∧ ‖g (t, x) - g (t, 0)‖ ≤ M * ‖x‖ := by
-  have hU : IsOpen ((univ : Set ℝ) ×ˢ ball (0 : V) r) := isOpen_univ.prod isOpen_ball
-  obtain ⟨M, hM0, hM⟩ := exists_forall_norm_le_of_continuousOn_of_periodic hr'
-    (hg.continuousOn_fderiv_of_isOpen hU le_rfl) (fderiv_add_one_fst_eq hper)
-  refine ⟨M, hM0, fun t x hx ↦ ⟨hM t x hx,
-    norm_sub_apply_zero_le_of_norm_fderiv_le (fun y hy ↦ ?_) (hM t) hx⟩⟩
-  exact (hg.differentiableOn one_ne_zero).differentiableAt
-    (hU.mem_nhds ⟨mem_univ _, closedBall_subset_ball hr' hy⟩)
-
-/-- If `g` vanishes along `s ↦ (s, 0)` and is differentiable at `(t, 0)`, its derivative in
-the first variable vanishes there. -/
-theorem fderiv_apply_one_zero_eq_zero {g : ℝ × V → E} (hg0 : ∀ s, g (s, 0) = 0) {t : ℝ}
-    (hg : DifferentiableAt ℝ g (t, 0)) : fderiv ℝ g (t, 0) (1, 0) = 0 := by
-  have hg' : HasFDerivAt g (fderiv ℝ g (t, 0)) ((fun s : ℝ ↦ (s, (0 : V))) t) := hg.hasFDerivAt
-  have hd := hg'.comp_hasDerivAt t ((hasDerivAt_id' t).prodMk (hasDerivAt_const t (0 : V)))
-  have hfun : (g ∘ fun s : ℝ ↦ (s, (0 : V))) = fun _ ↦ 0 := funext hg0
-  rw [hfun] at hd
-  exact hd.unique (hasDerivAt_const t 0)
-
-/-- The chain rule for `z ↦ g (z.im, w z)`, a map read on `ℂ` along the second coordinate of
-`ℝ × V`. -/
-theorem fderiv_comp_im_prod {g : ℝ × V → E} {w : ℂ → V} {z : ℂ}
-    (hg : DifferentiableAt ℝ g (z.im, w z)) (hw : DifferentiableAt ℝ w z) :
-    fderiv ℝ (fun z ↦ g (z.im, w z)) z = fderiv ℝ g (z.im, w z) ∘L (imCLM.prod (fderiv ℝ w z)) :=
-  (hg.hasFDerivAt.comp z (imCLM.hasFDerivAt.prodMk hw.hasFDerivAt)).fderiv
-
-/-- The derivative of `z ↦ g (z.im, w z)` is at most `‖Dg‖ (1 + ‖Dw‖)`. -/
-theorem norm_fderiv_comp_im_prod_le {g : ℝ × V → E} {w : ℂ → V} {z : ℂ}
-    (hg : DifferentiableAt ℝ g (z.im, w z)) (hw : DifferentiableAt ℝ w z) :
-    ‖fderiv ℝ (fun z ↦ g (z.im, w z)) z‖ ≤ ‖fderiv ℝ g (z.im, w z)‖ * (1 + ‖fderiv ℝ w z‖) := by
-  rw [fderiv_comp_im_prod hg hw]
-  refine (ContinuousLinearMap.opNorm_comp_le _ _).trans
-    (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
-  rw [ContinuousLinearMap.opNorm_prod, Prod.norm_def, imCLM_norm]
-  exact max_le (le_add_of_nonneg_right (norm_nonneg _)) (le_add_of_nonneg_left zero_le_one)
-
-/-- The derivative of `z ↦ g (z.im, w z)` is at most `B + ‖Dg‖ ‖Dw‖`, where `B` bounds the
-derivative `∂ₜ g = Dg (1, 0)` of `g` in its first variable at `(z.im, w z)`. This is sharper
-than `norm_fderiv_comp_im_prod_le` where `∂ₜ g` is small, as near `ℝ × {0}` for a `g` that
-vanishes there. -/
-theorem norm_fderiv_comp_im_prod_le_of_norm_fderiv_apply_le {g : ℝ × V → E} {w : ℂ → V}
-    {z : ℂ} {B : ℝ} (hg : DifferentiableAt ℝ g (z.im, w z)) (hw : DifferentiableAt ℝ w z)
-    (hB : ‖fderiv ℝ g (z.im, w z) (1, 0)‖ ≤ B) :
-    ‖fderiv ℝ (fun z ↦ g (z.im, w z)) z‖ ≤ B + ‖fderiv ℝ g (z.im, w z)‖ * ‖fderiv ℝ w z‖ := by
-  have hB0 : 0 ≤ B := (norm_nonneg _).trans hB
-  rw [fderiv_comp_im_prod hg hw]
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun h ↦ ?_
-  have hsplit : (imCLM.prod (fderiv ℝ w z)) h =
-      h.im • ((1 : ℝ), (0 : V)) + (0, fderiv ℝ w z h) := by
-    ext <;> simp
-  rw [ContinuousLinearMap.comp_apply, hsplit, map_add, map_smul, add_mul]
-  refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
-  · rw [norm_smul, Real.norm_eq_abs, mul_comm]
-    exact mul_le_mul hB (abs_im_le_norm h) (abs_nonneg _) hB0
-  · refine (ContinuousLinearMap.le_opNorm _ _).trans ?_
-    rw [Prod.norm_def, norm_zero, max_eq_right (norm_nonneg _), mul_assoc]
-    exact mul_le_mul_of_nonneg_left (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _)
-
-end Generic
 
 namespace Floer
 
@@ -232,17 +103,23 @@ theorem exists_norm_coefficients_le_of_norm_le_exp {r κ C : ℝ} (hr : 0 < r) (
   have hĴper : ∀ t x, Ĵ (t + 1, x) = Ĵ (t, x) := fun t x ↦ by simp [hĴ, hJper]
   have hGper : ∀ t x, G (t + 1, x) = G (t, x) := fun t x ↦ by simp [hGdef, hJper, hXper]
   have hG₁per : ∀ t x, G₁ (t + 1, x) = G₁ (t, x) := fun t x ↦ by
-    simp only [hG₁def, fderiv_add_one_fst_eq hGper]
+    have h : ∀ p, G (p + (1, 0)) = G p + 0 := fun ⟨s, y⟩ ↦ by
+      simpa [Prod.mk_add_mk] using hGper s y
+    simp only [hG₁def, fderiv_add_fst_of_apply_add_eq_add h]
   -- `G` vanishes along `t ↦ (t, 0)`, hence so does its derivative in `t`.
   have hG0 : ∀ t, G (t, 0) = 0 := fun t ↦ by simp [hGdef, hX0]
-  have hG₁0 : ∀ t, G₁ (t, 0) = 0 := fun t ↦ fderiv_apply_one_zero_eq_zero hG0
-    (hdiff hG two_ne_zero t 0 (mem_closedBall_self (by positivity)))
+  have hG₁0 : ∀ t, G₁ (t, 0) = 0 := fun t ↦ by
+    simp [hG₁def, fderiv_apply_mk_one_zero
+      (hdiff hG two_ne_zero t 0 (mem_closedBall_self (by positivity))), hG0]
   -- Uniform bounds on the derivatives.
   obtain ⟨M₁, hM₁0, hM₁⟩ :=
-    exists_norm_fderiv_le_and_norm_sub_apply_zero_le hr' (hJ.of_le (by norm_num)) hĴper
+    exists_norm_fderiv_le_and_norm_sub_apply_zero_le hr' one_ne_zero
+      (hJ.of_le (by norm_num)) hĴper
   obtain ⟨M₂, hM₂0, hM₂⟩ :=
-    exists_norm_fderiv_le_and_norm_sub_apply_zero_le hr' (hG.of_le (by norm_num)) hGper
-  obtain ⟨M₃, hM₃0, hM₃⟩ := exists_norm_fderiv_le_and_norm_sub_apply_zero_le hr' hG₁ hG₁per
+    exists_norm_fderiv_le_and_norm_sub_apply_zero_le hr' one_ne_zero
+      (hG.of_le (by norm_num)) hGper
+  obtain ⟨M₃, hM₃0, hM₃⟩ :=
+    exists_norm_fderiv_le_and_norm_sub_apply_zero_le hr' one_ne_zero hG₁ hG₁per
   -- Choice of `s₀`: beyond it, `v` stays in `closedBall 0 (r / 2)`.
   have hexp : Tendsto (fun s ↦ C * Real.exp (-(κ * s))) atTop (𝓝 0) := by
     simpa using (Real.tendsto_exp_neg_atTop_nhds_zero.comp
