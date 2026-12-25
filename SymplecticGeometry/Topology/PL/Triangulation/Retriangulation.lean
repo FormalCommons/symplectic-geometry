@@ -54,8 +54,14 @@ refinement.
 * `OrderedTriangulation.Retriangulation.coe_default_e_symm_apply`: the barycentric coordinates
   of a point in the trivial retriangulation are its coordinates in `s`, moved along
   `v ↦ Pi.single v 1`.
-* `OrderedTriangulation.Retriangulation.map_defaultVerticesOrderIso`: `defaultVerticesOrderIso`
-  carries the faces of `s` onto those of the trivial retriangulation.
+* `OrderedTriangulation.Retriangulation.map_defaultVerticesOrderIso`,
+  `OrderedTriangulation.Retriangulation.map_defaultVerticesOrderIso_symm`:
+  `defaultVerticesOrderIso` carries the faces of `s` onto those of the trivial retriangulation,
+  and its inverse carries them back.
+* `OrderedTriangulation.Retriangulation.coe_ofVertexEquiv_defaultVerticesOrderIso`,
+  `OrderedTriangulation.Retriangulation.coe_ofVertexEquiv_defaultVerticesOrderIso_symm`: the
+  piecewise-linear homeomorphisms that `defaultVerticesOrderIso` and its inverse give between
+  `s` and the trivial retriangulation are the identity of `M`.
 
 ## References
 
@@ -310,6 +316,35 @@ theorem coe_default_e_symm_apply (x : M) :
   rw [hv, ← Finsupp.linearCombination_mapDomain] at h
   rw [Pi.linearIndependent_single_one s.ι ℝ h, ← Finsupp.mapDomain_comp, Equiv.self_comp_symm,
     Finsupp.mapDomain_id]
+
+/-- The inverse of `defaultVerticesOrderIso` carries the faces of the trivial retriangulation
+onto those of `s`. -/
+theorem map_defaultVerticesOrderIso_symm :
+    (default : s.Retriangulation).toOrderedTriangulation.K.toPreAbstractSimplicialComplex.map
+        defaultVerticesOrderIso.toEquiv.symm.toEmbedding = s.K.toPreAbstractSimplicialComplex :=
+  PreAbstractSimplicialComplex.map_symm_of_map_eq _ map_defaultVerticesOrderIso
+
+/-- The piecewise-linear homeomorphism given by `defaultVerticesOrderIso`, from `s` to the
+trivial retriangulation, is the identity of `M`. -/
+@[simp]
+theorem coe_ofVertexEquiv_defaultVerticesOrderIso :
+    ⇑(PLHomeomorph.ofVertexEquiv (t := (default : s.Retriangulation).toOrderedTriangulation)
+      defaultVerticesOrderIso.toEquiv map_defaultVerticesOrderIso) = id :=
+  funext fun x => (default : s.Retriangulation).toOrderedTriangulation.e.symm.injective <|
+    Subtype.ext <| by
+      rw [PLHomeomorph.e_symm_ofVertexEquiv_apply_val, id, coe_default_e_symm_apply,
+        OrderIso.coe_toEquiv]
+
+/-- The piecewise-linear homeomorphism given by the inverse of `defaultVerticesOrderIso`, from
+the trivial retriangulation to `s`, is the identity of `M`. -/
+@[simp]
+theorem coe_ofVertexEquiv_defaultVerticesOrderIso_symm :
+    ⇑(PLHomeomorph.ofVertexEquiv (s := (default : s.Retriangulation).toOrderedTriangulation)
+      (t := s) defaultVerticesOrderIso.toEquiv.symm map_defaultVerticesOrderIso_symm) = id :=
+  funext fun x => s.e.symm.injective <| Subtype.ext <| by
+    rw [PLHomeomorph.e_symm_ofVertexEquiv_apply_val, id, coe_default_e_symm_apply,
+      ← Finsupp.mapDomain_comp]
+    simp
 
 /-- The identity of `M` is piecewise linear from a retriangulation of `s` to `s`: in barycentric
 coordinates it is the linear map sending each vertex of the retriangulation to its position in

@@ -16,7 +16,6 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereRootNeck
 import SymplecticGeometry.MeasureTheory.Integral.PuncturedBall
 import SymplecticGeometry.MeasureTheory.Measure.Prod
-import TauCeti.Analysis.Complex.EquivRealProd
 
 /-!
 # No energy is lost on the necks of the bubble trees of spheres over the simplex
@@ -145,8 +144,6 @@ private theorem exists_pos_forall_exists_bubbleTreeSpheres_of_reading (σ : JHSi
   -- A disc of `ℂ` about `0` whose real coordinates hold `Z`, and data uniform over
   -- `C × closedBall 0 R`, which holds that disc.
   obtain ⟨R, hZR⟩ := exists_subset_preimage_equivRealProdCLM_symm_ball Z.finite_toSet.isBounded
-  have hDR : equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R ⊆ closedBall 0 R := fun y hy ↦
-    setOf_norm_equivRealProdCLM_symm_le_subset_closedBall R (mem_ball_zero_iff.1 hy).le
   obtain ⟨c₀, B, hF⟩ := σ.exists_isUniformFloerData_J_comp_closedBall hU hCU hφ he R
   -- The thresholds of the sum over a tree and of the neck at the root, over that disc.
   obtain ⟨δa, hδa, hsum⟩ :=
@@ -167,7 +164,8 @@ private theorem exists_pos_forall_exists_bubbleTreeSpheres_of_reading (σ : JHSi
       (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
   refine hsum (p := p ∘ χ) (c₀ := z) hT hη (hηδ.trans_le (min_le_left _ _))
     (hm₀ z hz hzV) (hp.comp hχ.tendsto_atTop) (.of_forall fun k ↦ hpC _)
-    (isOpen_ball.preimage equivRealProdCLM.symm.continuous) hDR (hZR (Finset.mem_coe.2 hz)) hsm
+    (isOpen_ball.preimage equivRealProdCLM.symm.continuous)
+    (preimage_equivRealProdCLM_symm_ball_subset_closedBall R) (hZR (Finset.mem_coe.2 hz)) hsm
     hlin hint (IsConvergentRoot.zero_one z) hg0 ?_
     ⟨fun ε' s' Z' v' q' m' a hl hmη η' hη' ↦ ?_⟩
   · -- The mass concentrates at `z`.

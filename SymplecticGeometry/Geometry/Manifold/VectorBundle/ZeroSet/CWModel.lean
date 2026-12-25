@@ -14,7 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.Tube
 import SymplecticGeometry.Topology.Category.TopCat.Pushout
 import SymplecticGeometry.Topology.CWComplex.Gluing
 import SymplecticGeometry.Topology.ContinuousMap.Basic
-import SymplecticGeometry.Topology.Homeomorph.SubtypeUniv
+import SymplecticGeometry.Topology.Homeomorph.Subtype.Univ
 import TauCeti.Geometry.Manifold.ContMDiff.Log
 import TauCeti.Geometry.Manifold.Morse.Deformation.Cofibration
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Basic

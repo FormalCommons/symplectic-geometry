@@ -23,11 +23,16 @@ windows `I × [0, 1]`, as they appear in the window estimates on the cylinder `�
 * `Real.volume_prod_Icc_zero_one`: the volume of `I × [0, 1]` is that of `I`.
 * `MeasureTheory.setLIntegral_enorm_rpow_prod_Icc_le_of_intervalIntegral_le`: by Tonelli, if
   `∫₀¹ ‖f (s, t)‖ᵖ dt ≤ Q` for every `s ∈ I`, then `∫_{I × [0, 1]} ‖f‖ᵖ ≤ |I| Q`.
-* `MeasureTheory.exists_eLpNorm_le_mul_exp_of_setLIntegral_sq_le`: if
-  `∫_{[s, s + 1] × [0, 1]} ‖f‖² ≤ E e^{2 l s}` for the `s ∈ T` outside a compact interval, then
-  there is `C` with `‖f‖_{Lᵖ([s, s + 1] × [0, 1])} ≤ C e^{l s}` for every `s ∈ T` and every
-  `p ≤ 2`. The compact interval is covered by the continuity of `f`, and the exponents `p < 2` by
-  Hölder's inequality on a window of measure one
+* `MeasureTheory.setLIntegral_Ioo_prod_Icc_le_four_mul`: the integral over `(c - 2, c + 2) × [0, 1]`
+  is at most four times a bound for the integrals over the four unit windows that cover it.
+* `MeasureTheory.setLIntegral_Ioo_prod_Icc_enorm_rpow_le_of_eLpNorm_le`: bounds
+  `‖f‖_{Lᵖ} ≤ C e^{l r}` on those four unit windows give
+  `∫_{(c - 2, c + 2) × [0, 1]} ‖f‖ᵖ ≤ 4 |C|ᵖ e^{2 p |l|} e^{p l c}`.
+* `MeasureTheory.exists_eLpNorm_le_mul_exp_of_setLIntegral_rpow_le`: if `p₀ ≠ 0` and
+  `∫_{[s, s + 1] × [0, 1]} ‖f‖^{p₀} ≤ E e^{p₀ l s}` for the `s ∈ T` outside a compact interval,
+  then there is `C` with `‖f‖_{Lᵖ([s, s + 1] × [0, 1])} ≤ C e^{l s}` for every `s ∈ T` and every
+  `p ≤ p₀`. The compact interval is covered by the continuity of `f`, and the exponents `p < p₀`
+  by Hölder's inequality on a window of measure one
   (`MeasureTheory.eLpNorm_le_eLpNorm_of_exponent_le`).
 -/
 
@@ -72,65 +77,133 @@ theorem setLIntegral_enorm_rpow_prod_Icc_le_of_intervalIntegral_le {f : ℝ × �
               exact hQ s hs
     _ = volume I * ENNReal.ofReal Q := by rw [setLIntegral_const, mul_comm]
 
-/-- **From `L²` bounds away from a compact interval to `Lᵖ` bounds on every window.** Let `f` be
-continuous, `E ≠ ∞`, and `∫_{[s, s + 1] × [0, 1]} ‖f‖² ≤ E e^{2 l s}` for every `s ∈ T` outside
-`[s₁, s₂]`. Then there is `C` such that `‖f‖_{Lᵖ([s, s + 1] × [0, 1])} ≤ C e^{l s}` for every
-`p ≤ 2` and every `s ∈ T`. -/
-theorem exists_eLpNorm_le_mul_exp_of_setLIntegral_sq_le {f : ℝ × ℝ → G} (hf : Continuous f)
-    {T : Set ℝ} {s₁ s₂ l : ℝ} {E : ℝ≥0∞} (hE : E ≠ ∞)
-    (hfar : ∀ s ∈ T, s ∉ Icc s₁ s₂ → ∫⁻ z in Icc s (s + 1) ×ˢ Icc 0 1, ‖f z‖ₑ ^ (2 : ℝ) ≤
-      E * ENNReal.ofReal (Real.exp (2 * (l * s)))) :
-    ∃ C : ℝ, ∀ p : ℝ≥0∞, p ≤ 2 → ∀ s ∈ T,
+/-- **A window of width four by four unit windows.** If the integral of `g` over each of the unit
+windows `[r, r + 1] × [0, 1]`, `r = c - 2, c - 1, c, c + 1`, is at most `B`, then its integral over
+`(c - 2, c + 2) × [0, 1]` is at most `4 B`. -/
+theorem setLIntegral_Ioo_prod_Icc_le_four_mul {g : ℝ × ℝ → ℝ≥0∞} {c : ℝ} {B : ℝ≥0∞}
+    (h : ∀ r ∈ ({c - 2, c - 1, c, c + 1} : Set ℝ),
+      ∫⁻ z in Icc r (r + 1) ×ˢ Icc 0 1, g z ≤ B) :
+    ∫⁻ z in Ioo (c - 2) (c + 2) ×ˢ Icc 0 1, g z ≤ 4 * B := by
+  have hcover : Ioo (c - 2) (c + 2) ×ˢ Icc (0 : ℝ) 1 ⊆
+      ((Icc (c - 2) (c - 2 + 1) ×ˢ Icc 0 1 ∪ Icc (c - 1) (c - 1 + 1) ×ˢ Icc 0 1) ∪
+        Icc c (c + 1) ×ˢ Icc 0 1) ∪ Icc (c + 1) (c + 1 + 1) ×ˢ Icc 0 1 := by
+    rintro ⟨a, b⟩ ⟨⟨h₁, h₂⟩, hb⟩
+    simp only [mem_union, mem_prod, mem_Icc] at hb ⊢
+    rcases le_total a (c - 1) with h₃ | h₃
+    · exact Or.inl (Or.inl (Or.inl ⟨⟨h₁.le, by linarith⟩, hb⟩))
+    rcases le_total a c with h₄ | h₄
+    · exact Or.inl (Or.inl (Or.inr ⟨⟨h₃, by linarith⟩, hb⟩))
+    rcases le_total a (c + 1) with h₅ | h₅
+    · exact Or.inl (Or.inr ⟨⟨h₄, h₅⟩, hb⟩)
+    · exact Or.inr ⟨⟨h₅, by linarith⟩, hb⟩
+  calc ∫⁻ z in Ioo (c - 2) (c + 2) ×ˢ Icc 0 1, g z
+      ≤ _ := lintegral_mono_set hcover
+    _ ≤ _ := lintegral_union_le _ _ _
+    _ ≤ _ := add_le_add_left (lintegral_union_le _ _ _) _
+    _ ≤ _ := add_le_add_left (add_le_add_left (lintegral_union_le _ _ _) _) _
+    _ ≤ B + B + B + B := by
+        gcongr <;> refine h _ ?_ <;> simp
+    _ = 4 * B := by ring
+
+/-- **Exponential `Lᵖ` bounds on four unit windows bound the window of width four.** If `f` is
+continuous, `p ≠ 0`, and `‖f‖_{Lᵖ([r, r + 1] × [0, 1])} ≤ C e^{l r}` for
+`r = c - 2, c - 1, c, c + 1`, then
+`∫_{(c - 2, c + 2) × [0, 1]} ‖f‖ᵖ ≤ 4 |C|ᵖ e^{2 p |l|} e^{p l c}`. -/
+theorem setLIntegral_Ioo_prod_Icc_enorm_rpow_le_of_eLpNorm_le {f : ℝ × ℝ → G} (hf : Continuous f)
+    {p : ℝ≥0} (hp : p ≠ 0) {c C l : ℝ}
+    (h : ∀ r ∈ ({c - 2, c - 1, c, c + 1} : Set ℝ),
+      eLpNorm f p (volume.restrict (Icc r (r + 1) ×ˢ Icc 0 1)) ≤
+        ENNReal.ofReal (C * Real.exp (l * r))) :
+    ∫⁻ z in Ioo (c - 2) (c + 2) ×ˢ Icc 0 1, ‖f z‖ₑ ^ (p : ℝ) ≤
+      ENNReal.ofReal (4 * |C| ^ (p : ℝ) * Real.exp (2 * p * |l|) * Real.exp (p * (l * c))) := by
+  have hp0 : (0 : ℝ) ≤ p := p.coe_nonneg
+  refine (setLIntegral_Ioo_prod_Icc_le_four_mul (B := ENNReal.ofReal (|C| ^ (p : ℝ) *
+    Real.exp (2 * p * |l|) * Real.exp (p * (l * c)))) fun r hr ↦ ?_).trans_eq ?_
+  · have hrc : |r - c| ≤ 2 := by
+      simp only [mem_insert_iff, mem_singleton_iff] at hr
+      rw [abs_le]
+      rcases hr with rfl | rfl | rfl | rfl <;> constructor <;> linarith
+    have hl : l * (r - c) ≤ 2 * |l| :=
+      (le_abs_self _).trans (by rw [abs_mul, mul_comm]; gcongr)
+    rw [← eLpNorm_nnreal_pow_eq_lintegral hp hf.aestronglyMeasurable]
+    calc eLpNorm f p (volume.restrict (Icc r (r + 1) ×ˢ Icc 0 1)) ^ (p : ℝ)
+        ≤ ENNReal.ofReal (|C| * Real.exp (l * r)) ^ (p : ℝ) := by
+          gcongr
+          exact (h r hr).trans (ENNReal.ofReal_le_ofReal (by gcongr; exact le_abs_self _))
+      _ ≤ ENNReal.ofReal (|C| ^ (p : ℝ) * Real.exp (2 * p * |l|) * Real.exp (p * (l * c))) := by
+          rw [ENNReal.ofReal_rpow_of_nonneg (by positivity) hp0,
+            Real.mul_rpow (abs_nonneg _) (Real.exp_pos _).le, ← Real.exp_mul,
+            mul_assoc (|C| ^ (p : ℝ)), ← Real.exp_add]
+          gcongr
+          nlinarith
+  · rw [← ENNReal.ofReal_ofNat 4, ← ENNReal.ofReal_mul (by norm_num)]
+    congr 1
+    ring
+
+/-- **From `Lᵖ` bounds away from a compact interval to bounds on every window.** Let `f` be
+continuous, `p₀ ≠ 0`, `E ≠ ∞`, and `∫_{[s, s + 1] × [0, 1]} ‖f‖^{p₀} ≤ E e^{p₀ l s}` for every
+`s ∈ T` outside `[s₁, s₂]`. Then there is `C` such that `‖f‖_{Lᵖ([s, s + 1] × [0, 1])} ≤ C e^{l s}`
+for every `p ≤ p₀` and every `s ∈ T`. -/
+theorem exists_eLpNorm_le_mul_exp_of_setLIntegral_rpow_le {f : ℝ × ℝ → G} (hf : Continuous f)
+    {p₀ : ℝ≥0} (hp₀ : p₀ ≠ 0) {T : Set ℝ} {s₁ s₂ l : ℝ} {E : ℝ≥0∞} (hE : E ≠ ∞)
+    (hfar : ∀ s ∈ T, s ∉ Icc s₁ s₂ → ∫⁻ z in Icc s (s + 1) ×ˢ Icc 0 1, ‖f z‖ₑ ^ (p₀ : ℝ) ≤
+      E * ENNReal.ofReal (Real.exp (p₀ * (l * s)))) :
+    ∃ C : ℝ, ∀ p : ℝ≥0∞, p ≤ p₀ → ∀ s ∈ T,
       eLpNorm f p (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) ≤
         ENNReal.ofReal (C * Real.exp (l * s)) := by
+  have hp₀' : (0 : ℝ) < p₀ := by positivity
   obtain ⟨B, hB⟩ := (isCompact_Icc.prod (isCompact_Icc (a := (0 : ℝ)) (b := 1)))
     |>.exists_bound_of_continuousOn (s := Icc s₁ (s₂ + 1) ×ˢ Icc 0 1) hf.continuousOn
-  set E' := E + ENNReal.ofReal (B ^ 2 * Real.exp (2 * (|l| * max |s₁| |s₂|)))
-  have hE' : E' ≠ ∞ := ENNReal.add_ne_top.2 ⟨hE, ENNReal.ofReal_ne_top⟩
-  have hL2 : ∀ s ∈ T, ∫⁻ z in Icc s (s + 1) ×ˢ Icc 0 1, ‖f z‖ₑ ^ (2 : ℝ) ≤
-      E' * ENNReal.ofReal (Real.exp (2 * (l * s))) := by
+  set E' := E + ENNReal.ofReal B ^ (p₀ : ℝ) *
+    ENNReal.ofReal (Real.exp (p₀ * (|l| * max |s₁| |s₂|)))
+  have hE' : E' ≠ ∞ := ENNReal.add_ne_top.2 ⟨hE, ENNReal.mul_ne_top
+    (ENNReal.rpow_ne_top_of_nonneg hp₀'.le ENNReal.ofReal_ne_top) ENNReal.ofReal_ne_top⟩
+  have hLp : ∀ s ∈ T, ∫⁻ z in Icc s (s + 1) ×ˢ Icc 0 1, ‖f z‖ₑ ^ (p₀ : ℝ) ≤
+      E' * ENNReal.ofReal (Real.exp (p₀ * (l * s))) := by
     intro s hs
     by_cases hs' : s ∈ Icc s₁ s₂
-    · calc ∫⁻ z in Icc s (s + 1) ×ˢ Icc 0 1, ‖f z‖ₑ ^ (2 : ℝ)
-          ≤ ∫⁻ z in Icc s (s + 1) ×ˢ Icc (0 : ℝ) 1, ENNReal.ofReal (B ^ 2) := by
+    · calc ∫⁻ z in Icc s (s + 1) ×ˢ Icc 0 1, ‖f z‖ₑ ^ (p₀ : ℝ)
+          ≤ ∫⁻ _ in Icc s (s + 1) ×ˢ Icc (0 : ℝ) 1, ENNReal.ofReal B ^ (p₀ : ℝ) := by
             refine setLIntegral_mono' (measurableSet_Icc.prod measurableSet_Icc) fun z hz ↦ ?_
             have hzB := hB z ⟨⟨hs'.1.trans hz.1.1, hz.1.2.trans (by linarith [hs'.2])⟩, hz.2⟩
-            rw [ENNReal.rpow_two, ← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _)]
-            exact ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (norm_nonneg _) hzB 2)
-        _ = ENNReal.ofReal (B ^ 2) := by
+            rw [← ofReal_norm]
+            exact ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal hzB) hp₀'.le
+        _ = ENNReal.ofReal B ^ (p₀ : ℝ) := by
             rw [setLIntegral_const, Real.volume_prod_Icc_zero_one, Real.volume_Icc,
               add_sub_cancel_left, ENNReal.ofReal_one, mul_one]
-        _ ≤ ENNReal.ofReal (B ^ 2 * Real.exp (2 * (|l| * max |s₁| |s₂|)) *
-              Real.exp (2 * (l * s))) := by
-            refine ENNReal.ofReal_le_ofReal ?_
-            rw [mul_assoc, ← Real.exp_add]
-            refine le_mul_of_one_le_right (sq_nonneg B) (Real.one_le_exp ?_)
+        _ ≤ ENNReal.ofReal B ^ (p₀ : ℝ) *
+              ENNReal.ofReal (Real.exp (p₀ * (|l| * max |s₁| |s₂|)) *
+                Real.exp (p₀ * (l * s))) := by
+            refine le_mul_of_one_le_right zero_le ?_
+            rw [← Real.exp_add, ENNReal.one_le_ofReal]
+            refine Real.one_le_exp ?_
             have : |l * s| ≤ |l| * max |s₁| |s₂| := by
               rw [abs_mul]
               gcongr
               exact abs_le_max_abs_abs hs'.1 hs'.2
-            linarith [neg_abs_le (l * s)]
-        _ ≤ E' * ENNReal.ofReal (Real.exp (2 * (l * s))) := by
-            rw [ENNReal.ofReal_mul (by positivity)]
+            nlinarith [neg_abs_le (l * s)]
+        _ ≤ E' * ENNReal.ofReal (Real.exp (p₀ * (l * s))) := by
+            rw [ENNReal.ofReal_mul (by positivity), ← mul_assoc]
             gcongr
             exact le_add_self
     · exact (hfar s hs hs').trans (by gcongr; exact le_self_add)
-  refine ⟨(E' ^ (1 / 2 : ℝ)).toReal, fun p hp s hs ↦ ?_⟩
+  refine ⟨(E' ^ (1 / (p₀ : ℝ))).toReal, fun p hp s hs ↦ ?_⟩
   have : IsProbabilityMeasure (volume.restrict (Icc s (s + 1) ×ˢ Icc (0 : ℝ) 1)) :=
     ⟨by rw [Measure.restrict_apply_univ, Real.volume_prod_Icc_zero_one, Real.volume_Icc,
       add_sub_cancel_left, ENNReal.ofReal_one]⟩
   refine (eLpNorm_le_eLpNorm_of_exponent_le hp).trans ?_
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
-    hf.aestronglyMeasurable, ENNReal.toReal_ofNat]
-  calc (∫⁻ z in Icc s (s + 1) ×ˢ Icc 0 1, ‖f z‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ)
-      ≤ (E' * ENNReal.ofReal (Real.exp (2 * (l * s)))) ^ (1 / 2 : ℝ) :=
-        ENNReal.rpow_le_rpow (hL2 s hs) (by norm_num)
-    _ = ENNReal.ofReal ((E' ^ (1 / 2 : ℝ)).toReal * Real.exp (l * s)) := by
-        rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num),
-          ENNReal.ofReal_rpow_of_nonneg (Real.exp_pos _).le (by norm_num), ← Real.exp_mul,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (ENNReal.coe_ne_zero.2 hp₀) ENNReal.coe_ne_top
+    hf.aestronglyMeasurable, ENNReal.coe_toReal]
+  calc (∫⁻ z in Icc s (s + 1) ×ˢ Icc 0 1, ‖f z‖ₑ ^ (p₀ : ℝ)) ^ (1 / (p₀ : ℝ))
+      ≤ (E' * ENNReal.ofReal (Real.exp (p₀ * (l * s)))) ^ (1 / (p₀ : ℝ)) :=
+        ENNReal.rpow_le_rpow (hLp s hs) (by positivity)
+    _ = ENNReal.ofReal ((E' ^ (1 / (p₀ : ℝ))).toReal * Real.exp (l * s)) := by
+        rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity),
+          ENNReal.ofReal_rpow_of_nonneg (Real.exp_pos _).le (by positivity), ← Real.exp_mul,
           ENNReal.ofReal_mul ENNReal.toReal_nonneg,
-          ENNReal.ofReal_toReal (ENNReal.rpow_ne_top_of_nonneg (by norm_num) hE')]
-        ring_nf
+          ENNReal.ofReal_toReal (ENNReal.rpow_ne_top_of_nonneg (by positivity) hE')]
+        congr 3
+        field_simp
 
 end MeasureTheory
 

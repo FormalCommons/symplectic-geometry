@@ -52,8 +52,9 @@ The proof puts together:
   from a piece of box `0` along `BoxChainData.baseDisc`, with its first point on the orbit of the
   point of `u` on the level of the first point of `P (0, s, v₀)`; all the chains of this file, of
   `BoxZero/Start.lean` and of `BoxZero/End.lean` are built this way.
-* `BoxChainData.IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory`:
-  near `u₀`, a chain through box `0` along the orbits of `u`.
+* `IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_start_ne_c`:
+  near `u₀`, a chain through box `0` along the orbits of `u`, when `p ≠ D.c 1` and
+  `0 < n ∨ q ≠ D.c 1`.
 * `BoxChainData.IsGluingTower.eventually_exists_read_mem_orbit_entrance_zero`: near `u₀`, a point
   of box `0` near `e`, on the orbit of the point of `u` on the level of `e`, read from a point of
   the base set `S₀` near `y₀`.
@@ -265,7 +266,7 @@ has a chain `c` through box `0` in `D'.paramChains Γ (Icc 0 a) 1` with box para
 entrance point is read in `S₀ ∩ N`, whose exit point lies in `V`, and which runs along the orbits
 of `u` against the piece of box `0` of `P (0, s, v₀)` (`BoxChainData.RunsAlongBrokenTrajectory`).
 -/
-theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory
+theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_start_ne_c
     (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
     (hp : p ≠ D.c 1) (he₀ : ((P (0, s, v₀)).2.2 0).1 = (D.B 0).read (y₀, 0))

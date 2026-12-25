@@ -67,6 +67,10 @@ glue along such pieces (`Geometry.SimplicialComplex.isPLOn_of_space_cover`).
   are.
 * `OrderedTriangulation.map_restrict`: restricting to a subcomplex and then pushing forward along
   a homeomorphism is restricting the push-forward to the same subcomplex.
+* `OrderedTriangulation.image_map_e_realizationPolyhedron`,
+  `OrderedTriangulation.ofVertexEquiv_map_restrict_apply`: the polyhedron of a subcomplex in the
+  push-forward is the image of the polyhedron, and a piecewise-linear homeomorphism out of the
+  restricted push-forward given by vertices acts as the one out of the restriction, after `f.symm`.
 
 ## References
 
@@ -300,6 +304,34 @@ theorem map_restrict {N : Type u} [TopologicalSpace N] (f : M ≃ₜ N) {C : Set
   -- exposed definitions of `map` and `restrict`, so they differ at most in the homeomorphism.
   exact congrArg (fun e => ({ ι := P.vertices, K := P.toComplexOnVertices, e := e } :
     OrderedTriangulation C)) he
+
+/-- The image of the polyhedron of `P` under the triangulation homeomorphism of the push-forward
+`s.map f` is the image under `f` of its image under `s.e`. -/
+theorem image_map_e_realizationPolyhedron {N : Type u} [TopologicalSpace N] (f : M ≃ₜ N) :
+    (s.map f).e '' realizationPolyhedron (s.map f).K P =
+      f '' (s.e '' realizationPolyhedron s.K P) := by
+  rw [map_e, Set.image_image]
+  -- `(s.map f).K` is `s.K`, and `s.e.trans f` applies as `f ∘ s.e`, by the definitions.
+  rfl
+
+/-- A piecewise-linear homeomorphism `ofVertexEquiv g hK` out of the restriction of the
+push-forward `s.map f` to `P` sends a point `z` where the one out of the restriction of `s` to `P`,
+given by the same equivalence of vertices, sends `f.symm z`. -/
+theorem ofVertexEquiv_map_restrict_apply {N : Type u} [TopologicalSpace N] (f : M ≃ₜ N)
+    {C : Set N} (hC : C = (s.map f).e '' realizationPolyhedron (s.map f).K P)
+    {L : Type*} [TopologicalSpace L] {t : OrderedTriangulation L}
+    (g : (s.restrict P hP A hA).ι ≃ t.ι)
+    (hK : (s.restrict P hP A hA).K.toPreAbstractSimplicialComplex.map g.toEmbedding =
+      t.K.toPreAbstractSimplicialComplex) (z : C) :
+    PLHomeomorph.ofVertexEquiv (s := (s.map f).restrict P hP C hC) g hK z =
+      PLHomeomorph.ofVertexEquiv (s := s.restrict P hP A hA) g hK
+        ⟨f.symm z, (s.mem_iff_map_mem hA f hC _).mpr (by simp)⟩ := by
+  refine t.e.symm.injective (Subtype.ext ?_)
+  rw [PLHomeomorph.e_symm_ofVertexEquiv_apply_val, PLHomeomorph.e_symm_ofVertexEquiv_apply_val]
+  refine congrArg _ (Finsupp.mapDomain_injective Subtype.val_injective
+    ((restrict_e_symm_val (s.map f) hP hC z).trans ((?_ : _ = (s.e.symm (f.symm z)).val).trans
+      (s.restrict_e_symm_val hP hA ⟨f.symm z, (s.mem_iff_map_mem hA f hC _).mpr (by simp)⟩).symm)))
+  rw [map_e, Homeomorph.symm_trans_apply]
 
 namespace PLHomeomorph
 

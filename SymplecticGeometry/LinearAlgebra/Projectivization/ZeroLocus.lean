@@ -9,7 +9,7 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Topology.Algebra.Projectivization
 public import Mathlib.Topology.Homeomorph.Defs
 public import TauCeti.LinearAlgebra.Projectivization.ZeroLocus
-import SymplecticGeometry.Topology.Homeomorph.SubtypeUniv
+import SymplecticGeometry.Topology.Homeomorph.Subtype.Univ
 
 /-!
 # The zero locus of an empty family of polynomials
