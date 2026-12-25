@@ -6,8 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Ring.Periodic
-public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.Normed.Group.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Algebra.Field.Periodic
 import TauCeti.Topology.Instances.Real.Periodic
@@ -101,7 +101,9 @@ theorem ContinuousOn.exists_forall_norm_le_mul_exp_of_periodic {E : Type*}
     (g := f ∘ Prod.swap) hc
     (hf.comp continuous_swap.continuousOn fun _ hp ↦ ⟨hp.2, mem_univ _⟩)
     fun t s ↦ hper s t
-  refine ⟨M * Real.exp (|l| * max |s₁| |s₂|), fun z hz ↦ ?_⟩
+  refine ⟨M * Real.exp (|l| * max |s₁| |s₂|), fun ⟨s, t⟩ hs ↦ ?_⟩
+  have h := hM t s hs
+  rw [Function.comp_apply, Prod.swap_prod_mk] at h
   rw [mul_assoc]
-  exact (hM z.2 z.1 hz).trans (le_mul_of_one_le_right hM0
-    (Real.one_le_exp_mul_exp_of_abs_le (abs_le_max_abs_abs hz.1 hz.2)))
+  exact h.trans (le_mul_of_one_le_right hM0
+    (Real.one_le_exp_mul_exp_of_abs_le (abs_le_max_abs_abs hs.1 hs.2)))

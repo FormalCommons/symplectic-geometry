@@ -105,8 +105,10 @@ theorem exists_norm_inverse_comp_cylinderFiniteTerm_le_exp (μ : ℝ) :
   · rw [hR _ hs, ContinuousLinearMap.comp_zero, norm_zero]
     positivity
   have hsR : |s| ≤ R := (not_le.1 hs).le
+  have h := hB t s (abs_le.1 hsR)
+  rw [Prod.swap_prod_mk] at h
   rw [mul_assoc]
-  exact (hB t s (abs_le.1 hsR)).trans (le_mul_of_one_le_right hB0
+  exact h.trans (le_mul_of_one_le_right hB0
     (Real.one_le_exp_mul_exp_of_abs_le (by rwa [abs_abs])))
 
 end CylinderFrame
