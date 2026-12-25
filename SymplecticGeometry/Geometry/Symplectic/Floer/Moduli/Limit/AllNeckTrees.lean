@@ -57,6 +57,10 @@ tree are hung below the constant levels of those necks.
   `replaceLeaves`, which applies to `spliceAllNeckTreesInr` as it stands
   (`replaceLeaves_parent_replaceLeavesInr_of_parent_eq_some`,
   `replaceLeaves_w_replaceLeavesInr_of_parent_eq_some`).
+* `natCard_parent_eq_some_le_natCard_spliceAllNeckTrees_neck` and
+  `two_le_natCard_spliceAllNeckTrees_neck` (in `SymplecticGeometry.Floer.BubbleLevelTree`): a
+  level of an `R j` has in the new tree at least the children it has in `R j`, so at least two
+  when it has two there.
 
 ## References
 
@@ -361,6 +365,27 @@ theorem spliceAllNeckTrees_w_spliceAllNeckTreesInr_root (a : s) :
         (T.spliceAllNeckTreesInr n hroot hleaf S a (S a).root) =
       (R (n a)).w (e (n a) (some ⟨a, rfl⟩)) := by
   rw [replaceLeaves_w_replaceLeavesInr_root, rangeNeckLeaf_apply, spliceNecks_w_spliceNecksInr]
+
+/-- **A level of an `R j` keeps its children**: a level of `R j` outside the range of `e j`, for
+`j` in the range of `n`, has in the new tree at least as many children as in `R j`. -/
+theorem natCard_parent_eq_some_le_natCard_spliceAllNeckTrees_neck {j : T.ι} (hj : j ∈ range n)
+    (r : (R j).ι) (hr : r ∉ range (e j)) :
+    Nat.card {b // (R j).parent b = some r} ≤
+      Nat.card {x // (T.spliceAllNeckTrees n hroot hleaf S).parent x =
+        some (T.spliceAllNeckTreesNeck n hroot hleaf S hj r hr)} :=
+  (natCard_parent_eq_some_le_natCard_spliceNecks_inr (hleaf := fun j ↦ hleaf j none)
+    (hl := fun j h ↦ hroot j ⟨none, h⟩) ⟨j, hj⟩ ⟨r, fun h ↦ hr ⟨none, h.symm⟩⟩).trans
+    (natCard_parent_eq_some_le_natCard_replaceLeaves_parent_eq_some_inl _ _ _ _ S _
+      (T.spliceNecksInr_notMem_range_rangeNeckLeaf n hroot hleaf hj hr))
+
+/-- **Every level of an `R j` has at least two children** in the new tree, when every level of
+`R j` outside the range of `e j` has at least two children in `R j`. -/
+theorem two_le_natCard_spliceAllNeckTrees_neck {j : T.ι}
+    (hR : ∀ r ∉ range (e j), 2 ≤ Nat.card {b // (R j).parent b = some r}) (hj : j ∈ range n)
+    (r : (R j).ι) (hr : r ∉ range (e j)) :
+    2 ≤ Nat.card {x // (T.spliceAllNeckTrees n hroot hleaf S).parent x =
+      some (T.spliceAllNeckTreesNeck n hroot hleaf S hj r hr)} :=
+  (hR r hr).trans (natCard_parent_eq_some_le_natCard_spliceAllNeckTrees_neck hj r hr)
 
 end spliceAllNeckTrees
 
