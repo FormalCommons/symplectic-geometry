@@ -37,7 +37,7 @@ domain of the weighted realization of the linearization.
   `Φ i` have return maps without eigenvalue one; and the term of finite rank of the cylinder
   linearization, read in the frames, decays at some rate above `δ`.
 * `ThickenedTrajectory.flowLineDirections`: the directions of the starting points of the flow
-  lines that keep their coordinates equal to `0` or `1` fixed.
+  lines that keep their coordinates equal to `0` or `1` fixed and their equal coordinates equal.
 * `CylinderFrame.weightedEvalL Φ κ p z`: the value `Φ z (e^{-κ(s)} ζ(z))` at the point `z = (s, t)`
   of the section that an element `ζ` of `W1p F p` represents in the weighted space.
 * `ThickenedTrajectory.sobolevEvalL` and `ThickenedTrajectory.sobolevNodeDiffL`: the value, read in
@@ -68,7 +68,8 @@ domain of the weighted realization of the linearization.
   many cylinders, and the term of finite rank decays at every rate
   (`CylinderFrame.exists_norm_inverse_comp_cylinderFiniteTerm_le_exp`). The weight is
   `δ * smoothedAbs 1`.
-* `ThickenedTrajectory.isClosed_sobolevDomain`: the domain is closed.
+* `ThickenedTrajectory.isClosed_sobolevDomain`, `ThickenedTrajectory.coFG_sobolevDomain`: the
+  domain is closed and has finite codimension.
 
 ## References
 
@@ -297,18 +298,26 @@ end CylinderFrame
 
 variable (x) in
 /-- **The directions of the starting points of the flow lines**: the vectors
-`c : Fin (x.domain.length + 1) → Fin n → ℝ` that vanish on every coordinate where the starting
-point `x.flowLine i 0` of the flow line `i` is `0` or `1`. A variation keeps the numbers of such
-coordinates, the vertices of the flow lines, fixed. -/
+`c : Fin (x.domain.length + 1) → Fin n → ℝ` such that, for each flow line `i`, `c i` vanishes on
+every coordinate where the starting point `x.flowLine i 0` is `0` or `1`, and takes equal values
+on any two coordinates where `x.flowLine i 0` takes equal values. These are the directions of
+the smallest face of the order polytope that contains `x.flowLine i 0`: a smooth curve in the
+order polytope through this point keeps such coordinates equal to `0`, to `1` and to each other
+to first order, since their differences have a fixed sign along it. -/
 def flowLineDirections : Submodule ℝ (Fin (x.domain.length + 1) → Fin n → ℝ) where
-  carrier := {c | ∀ i j, x.flowLine i 0 j = 0 ∨ x.flowLine i 0 j = 1 → c i j = 0}
-  add_mem' ha hb i j hij := by simp [ha i j hij, hb i j hij]
-  zero_mem' _ _ _ := rfl
-  smul_mem' r _ ha i j hij := by simp [ha i j hij]
+  carrier := {c | ∀ i, (∀ j, x.flowLine i 0 j = 0 ∨ x.flowLine i 0 j = 1 → c i j = 0) ∧
+    ∀ j k, x.flowLine i 0 j = x.flowLine i 0 k → c i j = c i k}
+  add_mem' ha hb i :=
+    ⟨fun j hj ↦ by simp [(ha i).1 j hj, (hb i).1 j hj],
+      fun j k hjk ↦ by simp [(ha i).2 j k hjk, (hb i).2 j k hjk]⟩
+  zero_mem' _ := ⟨fun _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
+  smul_mem' r _ ha i :=
+    ⟨fun j hj ↦ by simp [(ha i).1 j hj], fun j k hjk ↦ by simp [(ha i).2 j k hjk]⟩
 
 theorem mem_flowLineDirections_iff {c : Fin (x.domain.length + 1) → Fin n → ℝ} :
     c ∈ x.flowLineDirections ↔
-      ∀ i j, x.flowLine i 0 j = 0 ∨ x.flowLine i 0 j = 1 → c i j = 0 :=
+      ∀ i, (∀ j, x.flowLine i 0 j = 0 ∨ x.flowLine i 0 j = 1 → c i j = 0) ∧
+        ∀ j k, x.flowLine i 0 j = x.flowLine i 0 k → c i j = c i k :=
   Iff.rfl
 
 variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
@@ -356,6 +365,25 @@ theorem sobolevEvalL_of_mem_range {z : Σ _ : x.domain.V, OnePoint ℂ}
           (ContinuousLinearMap.fst ℝ _ _)) :=
   dite_eq_left hz
 
+/-- On a cylinder, the value at a point of an element `u` is the weighted value
+`Φ i z₀ (e^{-κ(s₀)} ζ_i(z₀))` of its section `ζ_i = u.1 i` on the cylinder `i` of the point,
+at the cylinder coordinates `z₀ = (s₀, t₀)` of `z.2`, with `t₀ ∈ [0, 1)`. -/
+theorem sobolevEvalL_apply_of_mem_range {z : Σ _ : x.domain.V, OnePoint ℂ}
+    (hz : z.1 ∈ range x.domain.cylinders)
+    (u : (∀ _ : Fin (x.domain.length + 1), CylinderSobolev.W1p F p) ×
+      (∀ a, SobolevSection (𝒜 a) volume p 1) ×
+      (Fin (x.domain.length + 1) → Fin n → ℝ) × (∀ α : A, α.val.2.E)) :
+    sobolevEvalL Φ 𝒜 κ p z u =
+      Φ (x.domain.attachedIndex z.1)
+        ((OnePoint.cylinderCoord z.2).1,
+          (AddCircle.equivIco 1 0 (OnePoint.cylinderCoord z.2).2 : ℝ))
+        (Real.exp (-κ (OnePoint.cylinderCoord z.2).1) •
+          CylinderSobolev.continuousValue p (u.1 (x.domain.attachedIndex z.1))
+            ((OnePoint.cylinderCoord z.2).1,
+              (AddCircle.equivIco 1 0 (OnePoint.cylinderCoord z.2).2 : ℝ))) := by
+  rw [sobolevEvalL_of_mem_range Φ 𝒜 κ p hz]
+  simp
+
 /-- On a sphere, the value at a point is the value of the continuous representative of the
 section on that sphere, read in `E`. -/
 theorem sobolevEvalL_of_notMem_range {z : Σ _ : x.domain.V, OnePoint ℂ}
@@ -401,7 +429,8 @@ theorem sobolevNodeDiffL_apply
 `x`: the elements `(ζ, ξ, c, ė)` of the product of `W1p F p` over the cylinders, of the Sobolev
 sections `SobolevSection (𝒜 a) volume p 1` over the spheres `a`, of the directions
 `c : Fin (x.domain.length + 1) → Fin n → ℝ` of the starting points of the flow lines and of the
-directions `ė : ∀ α : A, α.val.2.E`, such that `c` lies in `x.flowLineDirections` and the
+directions `ė : ∀ α : A, α.val.2.E`, such that `c` lies in `x.flowLineDirections` (each `c i`
+vanishes where `x.flowLine i 0` is `0` or `1` and is equal on coordinates where it is equal) and the
 sections take equal values, in `E`, at the two points of each node outside the nodes between
 consecutive cylinders. On a cylinder `i` the value at the point `z₀` is
 `Φ i z₀ (e^{-κ(z₀.1)} ζ_i(z₀))`, the value of the section `Φ i η` with `ζ_i = e^{κ} η`
@@ -448,6 +477,15 @@ theorem isClosed_sobolevDomain :
   exact (sobolevNodeDiffL Φ 𝒜 κ p).isClosed_ker.inter
     ((Submodule.isClosed_of_finiteDimensional _).preimage
       (continuous_fst.comp (continuous_snd.comp continuous_snd)))
+
+/-- **The domain of the weighted realization has finite codimension**: it is the intersection of
+the kernel of the node differences, which take values in a finite-dimensional space, with the
+preimage of a subspace of the finite-dimensional space of directions of the flow lines. -/
+instance coFG_sobolevDomain : (sobolevDomain Φ 𝒜 κ p).CoFG := by
+  rw [sobolevDomain_def]
+  refine (Submodule.CoFG.ker _).inf ?_
+  rw [← Submodule.ker_mkQ x.flowLineDirections, ← LinearMap.ker_comp]
+  exact Submodule.CoFG.ker _
 
 end ThickenedTrajectory
 
