@@ -149,7 +149,7 @@ theorem IsGluingTower.exists_nhds_eventually_exists_mem_boxPieces
       he ho hc hv₁ ho₁ ρ₁ T₁ hV,
     IsGluingTower.eventually_brokenTrajectoryTransitTime_entrance_exit_eq_top_iff
       hb hisol j he ho hc,
-    IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_mem_stableSet hb hisol j he ho
+    IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_mem_stableSet hb hisol j he
       hc.2] with u hpos hzero hiff hentr
   intro z hz hzρ hzN hzo γ' hγ'
   by_cases hT : (negGradientFlow g hf).brokenTrajectoryTransitTime f p q

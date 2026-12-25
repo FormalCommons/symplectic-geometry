@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainAlong
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBase
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Level
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BoxZero.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
 
@@ -32,7 +32,7 @@ of `u` against the piece of box `0` of `P (0, s, v₀)`
 (`SymplecticGeometry.BoxChainData.RunsAlongBrokenTrajectory`).
 
 The proof: `u` ends at `q = D.c 1`, so its point on the level of `e` lies in the stable set of
-`D.c 1` (`SymplecticGeometry.eventually_brokenTrajectoryLevelPoint_negGradientFlow_mem_stableSet`),
+`D.c 1` (`BoxChainData.IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_mem_stableSet`),
 and so does the point `(D.B 0).read z` of its orbit near `e` that
 `BoxChainData.IsGluingTower.eventually_exists_read_mem_orbit_entrance_zero` gives; hence `z` lies
 on the stable factor, and `((D.B 0).read z, o)` is a piece of box `0` at parameter `0`. The
@@ -138,27 +138,15 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
   -- The broken chain leaves box `0` at a point read on the unstable factor.
   obtain ⟨v₁, hv₁, hP0⟩ := hb.exists_exit_eq_read 0
   have hfe := hb.entrance_zero_mem_Ioo hp
-  have hc1 : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f := hb.c_mem_criticalPoints 0 (Nat.zero_le n)
   -- The exit point `o` lies on or below the level of `q`, and is `q` if it lies on that level.
   set o := ((P (0, s, v₀)).2.2 0).2
   have hoq : f o ≤ f q := hq ▸ hb.exit_le_c 0
   have ho_eq : f q ≤ f o → o = q := fun hqo ↦
     hq ▸ eq_of_mem_unstableSet_of_le_negGradientFlow g hf (hb.exit_mem_unstableSet 0) (hq ▸ hqo)
-  -- The broken chain passes through no critical point strictly between `q` and `e`.
-  have hnone : ∀ q' ∈ criticalPoints 𝓘(ℝ, E) f, φ.brokenTrajectoryLevelPoint f p q
-      ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) (D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p))
-      (f q') = q' → f q' ∉ Ioc (f (D.c 1)) (f ((P (0, s, v₀)).2.2 0).1) := by
-    intro q' hq'c hq' hI
-    obtain ⟨j, hj, rfl⟩ :=
-      IsGluingTower.exists_eq_c_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq
-        hb hq'c ⟨hq ▸ hI.1, hI.2.trans_lt hfe.2⟩ hq'
-    have hcj : f (D.c (j + 1)) ≤ f (D.c 1) := by
-      simpa using hb.strictAnti_c.antitone (Fin.zero_le (⟨j, by omega⟩ : Fin (n + 1)))
-    exact hcj.not_gt hI.1
   filter_upwards [ht.eventually_exists_read_mem_orbit_entrance_zero hb hisol hp he₀ hd hH₀ hS₀
       hS₀r hρ₀ hρ₀r univ_mem hN,
-    eventually_brokenTrajectoryLevelPoint_negGradientFlow_mem_stableSet g hf hisol hb.dense
-      hb.mem_brokenTrajectorySpace hc1 ⟨hb.le_entrance 0, hfe.2.le⟩ hfe.1 hnone,
+    IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_mem_stableSet hb hisol 0 hfe.2.le
+      hfe.1,
     IsGluingTower.eventually_brokenTrajectoryLevelPoint_fst_mem_orbit hb hisol hp,
     self_mem_nhdsWithin]
     with u hz hstab hfst hu

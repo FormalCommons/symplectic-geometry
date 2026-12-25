@@ -139,7 +139,7 @@ theorem IsGluingTower.eventually_exists_mem_boxPieces_zero
   rw [← ho₁] at hexit
   filter_upwards [IsGluingTower.eventually_brokenTrajectoryTransitTime_entrance_exit_eq_top_iff
       hb hisol j he ho hc,
-    IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_mem_stableSet hb hisol j he ho
+    IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_mem_stableSet hb hisol j he
       hc.2,
     IsGluingTower.eventually_brokenTrajectoryLevelPoint_exit_mem_unstableSet hb hisol j he ho
       hc.1,
