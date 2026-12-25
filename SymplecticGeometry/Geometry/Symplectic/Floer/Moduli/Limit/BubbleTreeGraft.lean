@@ -35,7 +35,6 @@ the stability of the constant levels pass to the grafted tree.
   `S k` onto the levels `site k` of `T` at the points `pt k`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.graftSphere`: the maps on the spheres of its levels
   given by maps `u` on those of `T` and `v k` on those of `S k`.
-* `SymplecticGeometry.Floer.BubbleLevelTree.single`: the tree with a single level.
 
 ## Main results
 
@@ -57,7 +56,6 @@ the stability of the constant levels pass to the grafted tree.
   `SymplecticGeometry.Floer.BubbleLevelTree.two_le_natCard_graft_single_of_graftSphere_eq`: when
   at least two trees are grafted onto a single level at distinct points, that level has at least
   two children, whatever its sphere, and the previous result holds without a hypothesis on it.
-  same for at least two trees grafted onto a single level, whatever its sphere.
 
 ## References
 
@@ -90,22 +88,30 @@ variable {T site pt S}
 theorem graftParent_inl (i : T.ι) : graftParent T site pt S (.inl i) = (T.parent i).map .inl :=
   (rfl)
 
-/-- The root of a grafted tree `S k` has the parent `site k` under `graftParent`. -/
+/-- A level `j` of a grafted tree `S k` keeps its parent in `S k` under `graftParent`; if `j` is
+the root of `S k`, its parent is `site k`. -/
 @[simp]
+theorem graftParent_inr (k : κ) (j : (S k).ι) :
+    graftParent T site pt S (.inr ⟨k, j⟩) =
+      ((S k).parent j).elim (some (.inl (site k))) fun j' ↦ some (.inr ⟨k, j'⟩) :=
+  (rfl)
+
+/-- The root of a grafted tree `S k` has the parent `site k` under `graftParent`. -/
 theorem graftParent_inr_root (k : κ) :
     graftParent T site pt S (.inr ⟨k, (S k).root⟩) = some (.inl (site k)) := by
-  simp [graftParent]
+  rw [graftParent_inr, parent_root, Option.elim_none]
 
 /-- A level of a grafted tree `S k` with a parent in `S k` keeps it under `graftParent`. -/
 theorem graftParent_inr_of_parent_eq_some {k : κ} {j j' : (S k).ι}
     (h : (S k).parent j = some j') :
     graftParent T site pt S (.inr ⟨k, j⟩) = some (.inr ⟨k, j'⟩) := by
-  simp [graftParent, h]
+  rw [graftParent_inr, h, Option.elim_some]
 
 /-- Under `graftParent`, every level of a grafted tree `S k` has a parent. -/
 theorem graftParent_inr_ne_none (k : κ) (j : (S k).ι) :
     graftParent T site pt S (.inr ⟨k, j⟩) ≠ none := by
-  cases h : (S k).parent j <;> simp [graftParent, h]
+  rw [graftParent_inr]
+  cases (S k).parent j <;> simp
 
 /-- **The children of a level of a grafted tree `S k`** under `graftParent` are its children in
 `S k`. -/
@@ -191,9 +197,8 @@ abbrev graft (hpt : ∀ k k', site k = site k' → pt k = pt k' → k = k')
   parent := graftParent T site pt S
   parent_eq_none_iff x := by
     rcases x with i | ⟨k, j⟩
-    · simp [graftParent]
-    · simp only [graftParent, reduceCtorEq, iff_false]
-      cases (S k).parent j <;> simp
+    · simp
+    · simpa using graftParent_inr_ne_none k j
   wellFounded_parent := wellFounded_graftParent
   w := Sum.elim T.w fun x ↦ (S x.1).w x.2
   w_root := T.w_root
@@ -343,32 +348,6 @@ theorem two_le_natCard_graft_of_graftSphere_eq {u : T.ι → OnePoint ℂ → M}
   · exact (hS k j hx).trans (natCard_parent_eq_some_le_natCard_graft_inr T site pt S hpt hw k j)
 
 end Sphere
-
-/-! ### The tree with a single level -/
-
-/-- **The tree of bubble levels with a single level**, its root, pinned at `w₀`. It is reducible,
-so that its levels are seen to be `Unit`. -/
-abbrev single (w₀ : ℝ × ℝ) : BubbleLevelTree w₀ where
-  ι := Unit
-  root := ()
-  parent _ := none
-  parent_eq_none_iff _ := iff_of_true rfl rfl
-  wellFounded_parent := ⟨fun _ ↦ ⟨_, fun _ h ↦ by simp at h⟩⟩
-  w _ := w₀
-  w_root := rfl
-  injOn_w _ _ h := by simp at h
-
-@[simp]
-theorem single_ι : (single w₀).ι = Unit :=
-  rfl
-
-@[simp]
-theorem single_root : (single w₀).root = () :=
-  rfl
-
-@[simp]
-theorem single_parent (i : (single w₀).ι) : (single w₀).parent i = none :=
-  rfl
 
 /-- **The junction of several trees under one level**: when at least two trees are grafted, at
 distinct points, onto the tree with a single level, that level has at least two children. With a
