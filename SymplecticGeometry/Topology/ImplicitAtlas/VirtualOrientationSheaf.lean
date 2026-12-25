@@ -39,8 +39,9 @@ sheaves into the virtual orientation sheaf of `X`, the sheaf of families of sect
   finite `I`, `J` and `U ⊆ V_I ∩ V_J`, the comparison of the restrictions to `U` of `ι_I_* 𝓛_I`
   and `ι_J_* 𝓛_J` through `ι_(I ∪ J)_* 𝓛_(I ∪ J)`. It is `chartOrientationSheafRestrictIso` for
   `I ⊆ J` (`chartOrientationSheafTransitionIso_of_subset`), satisfies the cocycle identity
-  (`chartOrientationSheafTransitionIso_trans`), and its inverse is the comparison of `J` with `I`
-  (`chartOrientationSheafTransitionIso_symm`).
+  (`chartOrientationSheafTransitionIso_trans`), its inverse is the comparison of `J` with `I`
+  (`chartOrientationSheafTransitionIso_symm`), and it commutes with shrinking the open
+  (`restrictAlongInclusion_map_chartOrientationSheafTransitionIso_hom`).
 * `TauCeti.ImplicitAtlasWithBoundary.virtualOrientationSheaf 𝒜 k`: the sheaf `𝔬_X` of compatible
   families, the multiequalizer in sheaves of `k`-modules on `X` of the `ι_I_* 𝓛_I`, over all
   finite `I`, cut out by one condition for each `ChartOverlap`: an inclusion `I ⊆ J` with an open
@@ -68,6 +69,16 @@ sheaves into the virtual orientation sheaf of `X`, the sheaf of families of sect
 * `sheafRestrict_map_virtualOrientationSheafLift`: the restriction to `U` of the lift of a
   compatible family is the lift over `U` of the restricted family, which is compatible by
   `IsCompatibleOrientationFamily.sheafRestrict_map`.
+* `virtualOrientationSheafFootprintIso 𝒜 k I U`: over an open `U` of `X` inside the footprint
+  `V_I`, for instance `V_I` itself, the restriction to `U` of the projection to `ι_I_* 𝓛_I` is an
+  isomorphism of the restrictions to `U` of `𝔬_X` and of `ι_I_* 𝓛_I`. For `I ⊆ J` and `U` inside
+  `V_I ∩ V_J`, the isomorphisms for `I` and `J` differ by `chartOrientationSheafRestrictIso`
+  (`virtualOrientationSheafFootprintIso_trans_chartOrientationSheafRestrictIso`). The `J`-th
+  component of its inverse is `chartOrientationSheafTransitionLift 𝒜 k I J U`, the comparison of
+  `I` with `J` on `V_J ⊓ U`, extended to `U` by `IsOpen.sheafRestrictPushforwardExtend` since
+  `ι_J_* 𝓛_J` is a pushforward from `V_J`. These components are compatible because the
+  comparisons satisfy the cocycle identity
+  (`isCompatibleOrientationFamilyOn_chartOrientationSheafTransitionLift`).
 
 The cocycle identity is proved on germs, on the regular zero set `Z_K`. Two sections of `𝓛_K`
 agree when the `Γ_K`-invariant sections of `𝓕_K = o_(X_K^reg) ⊗ o_(E_K)^∨` that they are have
@@ -79,8 +90,9 @@ both sides into the germ of the section on the `I` side, once the comparison for
 stalks is written as the two others
 (`stalkFunctor_map_regZeroSetSliceOrientationIso_trans_hom`).
 
-Neither local orientability nor the invertibility of the orders of the groups `Γ_α` is used; they
-are needed only to identify `𝔬_X` with the chart sheaves.
+Neither local orientability nor the invertibility of the orders of the groups `Γ_α` is used, not
+even for the isomorphisms over the footprints; they are needed only for the identifications of
+`𝔬_X` with sheaves on the charts.
 
 ## References
 
@@ -324,6 +336,32 @@ theorem chartOrientationSheafTransitionIso_symm (I J : Finset A) (U : Opens (Top
       U hUJ hUI hU]
   ext1
   simp
+
+/-- **The comparison of any two sets of indices commutes with shrinking the open.** For finite `I`,
+`J`, an open `U` of `X` inside `V_I ∩ V_J` and an open `V ≤ U`, restricting the comparison
+`chartOrientationSheafTransitionIso 𝒜 k I J U` on `U` to `V` gives the comparison on `V`, the
+restrictions to `V` of the restrictions to `U` being identified with the restrictions to `V` by
+Tau Ceti's `TopologicalSpace.Opens.sheafRestrictionCompositionIso`. -/
+theorem restrictAlongInclusion_map_chartOrientationSheafTransitionIso_hom (I J : Finset A)
+    {U V : Opens (TopCat.of X)} (hVU : V ≤ U) (hUI : (U : Set X) ⊆ 𝒜.footprint I)
+    (hUJ : (U : Set X) ⊆ 𝒜.footprint J) :
+    (Opens.sheafRestrictionCompositionIso hVU).inv.app _ ≫
+        (Opens.restrictAlongInclusion hVU).map
+          (𝒜.chartOrientationSheafTransitionIso k I J U hUI hUJ).hom ≫
+        (Opens.sheafRestrictionCompositionIso hVU).hom.app _ =
+      (𝒜.chartOrientationSheafTransitionIso k I J V ((SetLike.coe_subset_coe.2 hVU).trans hUI)
+        ((SetLike.coe_subset_coe.2 hVU).trans hUJ)).hom := by
+  have hU : (U : Set X) ⊆ 𝒜.footprint (I ∪ J) :=
+    fun _ hx ↦ 𝒜.footprint_inter_footprint_subset_footprint_union I J ⟨hUI hx, hUJ hx⟩
+  have e₁ := 𝒜.restrictAlongInclusion_map_chartOrientationSheafRestrictIso_hom k
+    Finset.subset_union_left hVU hUI hU
+  have e₂ := 𝒜.restrictAlongInclusion_map_chartOrientationSheafRestrictIso_hom k
+    Finset.subset_union_right hVU hUJ hU
+  rw [𝒜.chartOrientationSheafTransitionIso_def k I J U hUI hUJ hU,
+    𝒜.chartOrientationSheafTransitionIso_def k I J V _ _ ((SetLike.coe_subset_coe.2 hVU).trans hU),
+    Iso.trans_hom, Iso.trans_hom, Iso.symm_hom, Iso.symm_hom, Iso.eq_comp_inv, ← e₁, ← e₂]
+  simp only [Category.assoc, Iso.hom_inv_id_app_assoc]
+  rw [← Functor.map_comp_assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
 /-! ### The sheaf of compatible families -/
 
@@ -718,6 +756,185 @@ theorem sheafRestrict_map_virtualOrientationSheafLift
         (hf.sheafRestrict_map U) :=
   𝒜.virtualOrientationSheafRestrict_hom_ext k fun I ↦ by
     rw [virtualOrientationSheafRestrictLift_π, ← Functor.map_comp, virtualOrientationSheafLift_π]
+
+/-! ### The virtual orientation sheaf over a footprint -/
+
+/-- **The components of the virtual orientation sheaf correspond under the comparisons.** For
+finite `I`, `J` and an open `U` of `X` inside `V_I ∩ V_J`, the restriction to `U` of the
+projection to `ι_I_* 𝓛_I`, followed by `chartOrientationSheafTransitionIso 𝒜 k I J U`, is the
+restriction to `U` of the projection to `ι_J_* 𝓛_J`. -/
+@[reassoc]
+theorem sheafRestrict_map_virtualOrientationSheafπ_comp_chartOrientationSheafTransitionIso_hom
+    (I J : Finset A) (U : Opens (TopCat.of X)) (hUI : (U : Set X) ⊆ 𝒜.footprint I)
+    (hUJ : (U : Set X) ⊆ 𝒜.footprint J) :
+    U.sheafRestrict.map (𝒜.virtualOrientationSheafπ k I) ≫
+        (𝒜.chartOrientationSheafTransitionIso k I J U hUI hUJ).hom =
+      U.sheafRestrict.map (𝒜.virtualOrientationSheafπ k J) := by
+  have hU : (U : Set X) ⊆ 𝒜.footprint (I ∪ J) :=
+    fun _ hx ↦ 𝒜.footprint_inter_footprint_subset_footprint_union I J ⟨hUI hx, hUJ hx⟩
+  rw [𝒜.chartOrientationSheafTransitionIso_def k I J U hUI hUJ hU, Iso.trans_hom, Iso.symm_hom,
+    sheafRestrict_map_virtualOrientationSheafπ_comp_chartOrientationSheafRestrictIso_hom_assoc,
+    Iso.comp_inv_eq,
+    sheafRestrict_map_virtualOrientationSheafπ_comp_chartOrientationSheafRestrictIso_hom]
+
+/-- **The comparison of two sets of indices, extended from `U ∩ V_J` to `U`.** For finite `I`, `J`
+and an open `U` of `X` inside `V_I`, the map from the restriction to `U` of `ι_I_* 𝓛_I` to that of
+`ι_J_* 𝓛_J` whose restriction to `V_J ⊓ U` is the comparison
+`chartOrientationSheafTransitionIso 𝒜 k I J (V_J ⊓ U)`
+(`restrictAlongInclusion_map_chartOrientationSheafTransitionLift`). It is the extension
+`IsOpen.sheafRestrictPushforwardExtend` of that comparison, which exists since `ι_J_* 𝓛_J` is a
+pushforward from `V_J`. These maps are the components of the inverse of
+`virtualOrientationSheafFootprintIso 𝒜 k I U`. -/
+noncomputable def chartOrientationSheafTransitionLift (I J : Finset A) (U : Opens (TopCat.of X))
+    (hU : (U : Set X) ⊆ 𝒜.footprint I) :
+    U.sheafRestrict.obj ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal
+        (𝒜.footprint I)))).obj (𝒜.chartOrientationSheaf k I)) ⟶
+      U.sheafRestrict.obj ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal
+        (𝒜.footprint J)))).obj (𝒜.chartOrientationSheaf k J)) :=
+  IsOpen.sheafRestrictPushforwardExtend (X := TopCat.of X) (𝒜.isOpen_footprint J)
+    (𝒜.chartOrientationSheafTransitionIso k I J (⟨𝒜.footprint J, 𝒜.isOpen_footprint J⟩ ⊓ U)
+      (fun _ hx ↦ hU hx.2) (fun _ hx ↦ hx.1)).hom
+
+theorem chartOrientationSheafTransitionLift_def (I J : Finset A) (U : Opens (TopCat.of X))
+    (hU : (U : Set X) ⊆ 𝒜.footprint I) :
+    𝒜.chartOrientationSheafTransitionLift k I J U hU =
+      IsOpen.sheafRestrictPushforwardExtend (X := TopCat.of X) (𝒜.isOpen_footprint J)
+        (𝒜.chartOrientationSheafTransitionIso k I J
+          ((⟨𝒜.footprint J, 𝒜.isOpen_footprint J⟩ : Opens (TopCat.of X)) ⊓ U)
+          (fun _ hx ↦ hU hx.2) (fun _ hx ↦ hx.1)).hom :=
+  (rfl)
+
+/-- The extended comparison of `I` with itself is the identity. -/
+@[simp]
+theorem chartOrientationSheafTransitionLift_self (I : Finset A) (U : Opens (TopCat.of X))
+    (hU : (U : Set X) ⊆ 𝒜.footprint I) :
+    𝒜.chartOrientationSheafTransitionLift k I I U hU = 𝟙 _ := by
+  rw [chartOrientationSheafTransitionLift_def,
+    𝒜.chartOrientationSheafTransitionIso_self k I
+      ((⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩ : Opens (TopCat.of X)) ⊓ U) (fun _ hx ↦ hx.1),
+    Iso.refl_hom, IsOpen.sheafRestrictPushforwardExtend_id]
+
+/-- **The extended comparison restricts to the comparison.** For finite `I`, `J`, an open `U` of
+`X` inside `V_I` and an open `W ≤ U` inside `V_J`, the restriction to `W` of
+`chartOrientationSheafTransitionLift 𝒜 k I J U` is `chartOrientationSheafTransitionIso 𝒜 k I J W`,
+the restrictions to `W` of the restrictions to `U` being identified with the restrictions to `W`
+by Tau Ceti's `TopologicalSpace.Opens.sheafRestrictionCompositionIso`. -/
+theorem restrictAlongInclusion_map_chartOrientationSheafTransitionLift (I J : Finset A)
+    {U W : Opens (TopCat.of X)} (hU : (U : Set X) ⊆ 𝒜.footprint I) (hWU : W ≤ U)
+    (hWJ : (W : Set X) ⊆ 𝒜.footprint J) :
+    (Opens.restrictAlongInclusion hWU).map (𝒜.chartOrientationSheafTransitionLift k I J U hU) ≫
+        (Opens.sheafRestrictionCompositionIso hWU).hom.app _ =
+      (Opens.sheafRestrictionCompositionIso hWU).hom.app _ ≫
+        (𝒜.chartOrientationSheafTransitionIso k I J W ((SetLike.coe_subset_coe.2 hWU).trans hU)
+          hWJ).hom := by
+  have hWV : W ≤ ⟨𝒜.footprint J, 𝒜.isOpen_footprint J⟩ := hWJ
+  rw [chartOrientationSheafTransitionLift_def,
+    IsOpen.restrictAlongInclusion_map_sheafRestrictPushforwardExtend _ hWU hWV,
+    𝒜.restrictAlongInclusion_map_chartOrientationSheafTransitionIso_hom k I J (le_inf hWV hWU)
+      (fun _ hx ↦ hU hx.2) (fun _ hx ↦ hx.1)]
+
+/-- For an open `U` of `X` inside `V_I`, the extended comparisons
+`chartOrientationSheafTransitionLift 𝒜 k I J U`, over all finite `J`, form a compatible family over
+`U`: on an open `W ≤ U` inside `V_J ∩ V_K`, they are the comparisons of `I` with `J` and with `K`,
+which differ by `chartOrientationSheafRestrictIso` for `J ⊆ K` by the cocycle identity. -/
+theorem isCompatibleOrientationFamilyOn_chartOrientationSheafTransitionLift (I : Finset A)
+    (U : Opens (TopCat.of X)) (hU : (U : Set X) ⊆ 𝒜.footprint I) :
+    𝒜.IsCompatibleOrientationFamilyOn k U
+      (fun J ↦ 𝒜.chartOrientationSheafTransitionLift k I J U hU) :=
+  (𝒜.isCompatibleOrientationFamilyOn_def k U _).2 fun J K h W hWU hWJ hWK ↦ by
+    rw [reassoc_of% (𝒜.restrictAlongInclusion_map_chartOrientationSheafTransitionLift k I J hU hWU
+        hWJ), 𝒜.restrictAlongInclusion_map_chartOrientationSheafTransitionLift k I K hU hWU hWK,
+      ← 𝒜.chartOrientationSheafTransitionIso_of_subset k h W hWJ hWK, ← Iso.trans_hom,
+      chartOrientationSheafTransitionIso_trans]
+
+/-- For an open `U` of `X` inside `V_I`, the restriction to `U` of the projection to `ι_I_* 𝓛_I`,
+followed by `chartOrientationSheafTransitionLift 𝒜 k I J U`, is the restriction to `U` of the
+projection to `ι_J_* 𝓛_J`. Both are extensions from `V_J ⊓ U`, where this is
+`sheafRestrict_map_virtualOrientationSheafπ_comp_chartOrientationSheafTransitionIso_hom`. -/
+@[reassoc]
+theorem sheafRestrict_map_virtualOrientationSheafπ_comp_chartOrientationSheafTransitionLift
+    (I J : Finset A) (U : Opens (TopCat.of X)) (hU : (U : Set X) ⊆ 𝒜.footprint I) :
+    U.sheafRestrict.map (𝒜.virtualOrientationSheafπ k I) ≫
+        𝒜.chartOrientationSheafTransitionLift k I J U hU =
+      U.sheafRestrict.map (𝒜.virtualOrientationSheafπ k J) := by
+  rw [chartOrientationSheafTransitionLift_def,
+    IsOpen.sheafRestrict_map_comp_sheafRestrictPushforwardExtend,
+    𝒜.sheafRestrict_map_virtualOrientationSheafπ_comp_chartOrientationSheafTransitionIso_hom k I J
+      ((⟨𝒜.footprint J, 𝒜.isOpen_footprint J⟩ : Opens (TopCat.of X)) ⊓ U) (fun _ hx ↦ hU hx.2)
+      (fun _ hx ↦ hx.1),
+    IsOpen.sheafRestrictPushforwardExtend_sheafRestrict_map]
+
+/-- **The virtual orientation sheaf over a footprint.** For an open `U` of `X` inside the footprint
+`V_I`, the restriction of the projection `virtualOrientationSheafπ 𝒜 k I` to `U` is an isomorphism
+from the restriction of `𝔬_X` to `U` to that of `ι_I_* 𝓛_I`
+(`virtualOrientationSheafFootprintIso_hom`). For `U = V_I`, the restriction of `ι_I_* 𝓛_I` is
+`chartOrientationSheaf 𝒜 k I` by `IsOpen.sheafRestrictPushforwardIso`. The `J`-th component of
+the inverse is `chartOrientationSheafTransitionLift 𝒜 k I J U`
+(`virtualOrientationSheafFootprintIso_inv_comp_sheafRestrict_map_virtualOrientationSheafπ`).
+For `I ⊆ J` and `U` inside `V_I ∩ V_J`, the isomorphisms for `I` and `J` differ by
+`chartOrientationSheafRestrictIso`
+(`virtualOrientationSheafFootprintIso_trans_chartOrientationSheafRestrictIso`). -/
+noncomputable def virtualOrientationSheafFootprintIso (I : Finset A) (U : Opens (TopCat.of X))
+    (hU : (U : Set X) ⊆ 𝒜.footprint I) :
+    U.sheafRestrict.obj (𝒜.virtualOrientationSheaf k) ≅
+      U.sheafRestrict.obj ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal
+        (𝒜.footprint I)))).obj (𝒜.chartOrientationSheaf k I)) where
+  hom := U.sheafRestrict.map (𝒜.virtualOrientationSheafπ k I)
+  inv := 𝒜.virtualOrientationSheafRestrictLift k
+    (fun J ↦ 𝒜.chartOrientationSheafTransitionLift k I J U hU)
+    (𝒜.isCompatibleOrientationFamilyOn_chartOrientationSheafTransitionLift k I U hU)
+  hom_inv_id := 𝒜.virtualOrientationSheafRestrict_hom_ext k fun J ↦ by
+    rw [Category.assoc, virtualOrientationSheafRestrictLift_π,
+      sheafRestrict_map_virtualOrientationSheafπ_comp_chartOrientationSheafTransitionLift]
+    exact (Category.id_comp _).symm
+  inv_hom_id := by
+    rw [virtualOrientationSheafRestrictLift_π, chartOrientationSheafTransitionLift_self]
+
+/-- The isomorphism `virtualOrientationSheafFootprintIso 𝒜 k I U` is the restriction to `U` of the
+projection to `ι_I_* 𝓛_I`. -/
+@[simp]
+theorem virtualOrientationSheafFootprintIso_hom (I : Finset A) (U : Opens (TopCat.of X))
+    (hU : (U : Set X) ⊆ 𝒜.footprint I) :
+    (𝒜.virtualOrientationSheafFootprintIso k I U hU).hom =
+      U.sheafRestrict.map (𝒜.virtualOrientationSheafπ k I) :=
+  (rfl)
+
+/-- The `J`-th component of the inverse of `virtualOrientationSheafFootprintIso 𝒜 k I U` is the
+extended comparison `chartOrientationSheafTransitionLift 𝒜 k I J U`. -/
+@[reassoc (attr := simp)]
+theorem virtualOrientationSheafFootprintIso_inv_comp_sheafRestrict_map_virtualOrientationSheafπ
+    (I J : Finset A) (U : Opens (TopCat.of X)) (hU : (U : Set X) ⊆ 𝒜.footprint I) :
+    (𝒜.virtualOrientationSheafFootprintIso k I U hU).inv ≫
+        U.sheafRestrict.map (𝒜.virtualOrientationSheafπ k J) =
+      𝒜.chartOrientationSheafTransitionLift k I J U hU :=
+  𝒜.virtualOrientationSheafRestrictLift_π k _
+    (𝒜.isCompatibleOrientationFamilyOn_chartOrientationSheafTransitionLift k I U hU) J
+
+/-- For finite `I`, `J` and an open `U` of `X` inside `V_I ∩ V_J`, the isomorphism
+`virtualOrientationSheafFootprintIso` for `I`, followed by the comparison
+`chartOrientationSheafTransitionIso 𝒜 k I J U`, is the isomorphism for `J`. -/
+theorem virtualOrientationSheafFootprintIso_trans_chartOrientationSheafTransitionIso
+    (I J : Finset A) (U : Opens (TopCat.of X)) (hUI : (U : Set X) ⊆ 𝒜.footprint I)
+    (hUJ : (U : Set X) ⊆ 𝒜.footprint J) :
+    𝒜.virtualOrientationSheafFootprintIso k I U hUI ≪≫
+        𝒜.chartOrientationSheafTransitionIso k I J U hUI hUJ =
+      𝒜.virtualOrientationSheafFootprintIso k J U hUJ := by
+  ext1
+  rw [Iso.trans_hom, virtualOrientationSheafFootprintIso_hom,
+    virtualOrientationSheafFootprintIso_hom,
+    sheafRestrict_map_virtualOrientationSheafπ_comp_chartOrientationSheafTransitionIso_hom]
+
+/-- **The isomorphisms over the footprints are compatible.** For `I ⊆ J` and an open `U` of `X`
+inside `V_I ∩ V_J`, the isomorphism `virtualOrientationSheafFootprintIso` for `I`, followed by
+`chartOrientationSheafRestrictIso`, is the isomorphism for `J`. -/
+theorem virtualOrientationSheafFootprintIso_trans_chartOrientationSheafRestrictIso
+    {I J : Finset A} (h : I ⊆ J) (U : Opens (TopCat.of X)) (hUI : (U : Set X) ⊆ 𝒜.footprint I)
+    (hUJ : (U : Set X) ⊆ 𝒜.footprint J) :
+    𝒜.virtualOrientationSheafFootprintIso k I U hUI ≪≫
+        𝒜.chartOrientationSheafRestrictIso k h U hUI hUJ =
+      𝒜.virtualOrientationSheafFootprintIso k J U hUJ := by
+  rw [← 𝒜.chartOrientationSheafTransitionIso_of_subset k h U hUI hUJ,
+    virtualOrientationSheafFootprintIso_trans_chartOrientationSheafTransitionIso]
 
 end TauCeti.ImplicitAtlasWithBoundary
 
