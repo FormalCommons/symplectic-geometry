@@ -47,7 +47,7 @@ section is `G'`-invariant.
   `p : Y ⟶ Y'` and `p' : Y' ⟶ Y''`, equivariant along `π : G →* G'` and `π' : G' →* G''`, the
   morphism for `p'` followed by that for `p` is the morphism for `p ≫ p'` followed by the map of
   invariant pushforwards that the equivariant identification `(p ≫ p')^* F'' ≅ p^* p'^* F''`
-  induces (`EquivariantStructure.IsHom.pullbackCompIsoOfEq_inv_app`). On sections both send an
+  induces (`EquivariantStructure.IsHom.pullbackCompIsoOfEq_inv_app_of_eq`). On sections both send an
   invariant section to its pullback along `p ≫ p'`, by
   `TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app`. The
   hypotheses of the isomorphism for `p ≫ p'` follow from those for `p` and `p'`
@@ -406,7 +406,7 @@ variable {G G' G'' : Type*} [Group G] [Group G'] [Group G''] {Y Y' Y'' X : TopCa
 equivariant along `π : G →* G'` and `π' : G' →* G''`, the morphism for `p'` followed by the
 morphism for `p` is the morphism for `p ≫ p'`, equivariant along `π' ∘ π`, followed by the map of
 `G`-invariant pushforwards along `p ≫ p' ≫ q` that the equivariant identification
-`(p ≫ p')^* F'' ≅ p^* p'^* F''` (`IsHom.pullbackCompIsoOfEq_inv_app`) induces. The maps
+`(p ≫ p')^* F'' ≅ p^* p'^* F''` (`IsHom.pullbackCompIsoOfEq_inv_app_of_eq`) induces. The maps
 `(p ≫ p') ≫ q` and `p ≫ (p' ≫ q)` agree by definition, so no transport is needed between them. -/
 @[reassoc]
 theorem toInvariantPushforwardPullbackComp_comp_toInvariantPushforwardPullbackComp :
@@ -419,7 +419,8 @@ theorem toInvariantPushforwardPullbackComp_comp_toInvariantPushforwardPullbackCo
           (comp_apply_eq_of_semiconj_of_apply_eq π hp
             (comp_apply_eq_of_semiconj_of_apply_eq π' hp' hq))
           ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := p) (g := p') rfl).inv.app F'')
-          (IsHom.pullbackCompIsoOfEq_inv_app hp hp') := by
+          (IsHom.pullbackCompIsoOfEq_inv_app_of_eq hp hp'
+            (comp_apply_eq_of_semiconj_of_semiconj π π' p p' hp hp') rfl) := by
   -- on sections, both sides send an invariant section of `F''` to its pullback along `p ≫ p'`
   refine Sheaf.hom_ext (NatTrans.ext (funext fun ⟨V⟩ ↦ ?_))
   ext s
@@ -441,7 +442,8 @@ theorem toInvariantPushforwardPullbackComp_comp_toInvariantPushforwardPullbackCo
   refine Eq.trans ?_ (coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply
     (p ≫ p' ≫ q) (comp_apply_eq_of_semiconj_of_apply_eq π hp
       (comp_apply_eq_of_semiconj_of_apply_eq π' hp' hq))
-      (IsHom.pullbackCompIsoOfEq_inv_app hp hp') V
+      (IsHom.pullbackCompIsoOfEq_inv_app_of_eq hp hp'
+            (comp_apply_eq_of_semiconj_of_semiconj π π' p p' hp hp') rfl) V
     ((toInvariantPushforwardPullbackComp e'' (π'.comp π) (p ≫ p')
       (comp_apply_eq_of_semiconj_of_semiconj π π' p p' hp hp') q hq).hom.app (op V) s)).symm
   exact congrArg _
@@ -483,7 +485,8 @@ theorem invariantPushforwardPullbackCompIso_trans_invariantPushforwardPullbackCo
           (comp_apply_eq_of_semiconj_of_apply_eq π hp
             (comp_apply_eq_of_semiconj_of_apply_eq π' hp' hq))
           ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := p) (g := p') rfl).app F'').symm
-          (IsHom.pullbackCompIsoOfEq_inv_app hp hp') := by
+          (IsHom.pullbackCompIsoOfEq_inv_app_of_eq hp hp'
+            (comp_apply_eq_of_semiconj_of_semiconj π π' p p' hp hp') rfl) := by
   ext1
   rw [Iso.trans_hom, Iso.trans_hom, invariantPushforwardPullbackCompIso_hom,
     invariantPushforwardPullbackCompIso_hom, invariantPushforwardPullbackCompIso_hom,

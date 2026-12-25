@@ -82,10 +82,8 @@ theorem pullbackAction_eq_pullback_map_comp_pullbackPushforwardBaseChange_app
     ← Sheaf.pullbackPushforwardUnit_naturality_app_assoc,
     Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app]
   -- what is left is the identification of the sections of `ρ(g)_* F` over `U` after `homMk` of
-  -- the presheaf morphism `(e.iso g).inv`, whose target is the presheaf pushforward: this holds
-  -- only by unfolding the pushforward, so the identification is an identity here
-  exact (whisker_eq _ ((eq_whisker (Sheaf.pushforwardObjObjIso_hom_def _ _ _) _).trans
-    (Category.id_comp _))).symm
+  -- the presheaf morphism `(e.iso g).inv`, whose target is the presheaf pushforward
+  rw [Sheaf.homMk_hom_app_comp_pushforwardObjObjIso_hom_assoc]
 
 section Group
 
