@@ -1141,29 +1141,16 @@ theorem sphereSobolevSuccL_add_sphereSobolevK_of_variation (v : x.Variation)
         sphereSobolevK hf 𝒜 p w ((fun z ↦ v.mapVariation z, deriv v.χ 0), deriv v.e 0) :
         SobolevSection 𝒜.tangentHom volume p 0) =
       SobolevSection.ofContMDiffSection 𝒜.tangentHom volume p 0 η := by
-  set κ : Cₛ^((0 : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] G, fun y : OnePoint ℂ ↦
-      TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ]
-        ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
-          (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
-            f).Fiber y⟯ :=
-    ContMDiffSection.ofLE (by simp)
-      (x.sphereSplittingForm w G hf ((fun z ↦ v.mapVariation z, deriv v.χ 0), deriv v.e 0))
-    with hκ
-  have hD : ∀ y, inhomogeneousLinearizedCauchyRiemannOperator f
-      (σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
-        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1))
-      (x.sphereFrozenTerm ha x.e) ξ y = (η - κ) y := fun y ↦ ContinuousLinearMap.ext fun ζ ↦
-    ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
-      (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
-        f).fiberEquiv y |>.injective <| by
-      have h := sphereLinearization_eq_add (w := w) v hf hξ y ζ
-      rw [← hη, ← fiberEquiv_sphereSplittingForm_apply G hf] at h
-      simp only [ContMDiffSection.coe_sub, Pi.sub_apply, sub_apply, map_sub,
-        h, hκ, ContMDiffSection.coe_ofLE]
-      exact (add_sub_cancel_right _ _).symm
-  have hsum : η - κ + κ = η := sub_add_cancel η κ
-  rw [coe_sphereSobolevSuccL_ofContMDiffSection hf 𝒜 p 0 hD,
-    coe_sphereSobolevK, ← hκ, ← map_add, hsum]
+  rw [coe_sphereSobolevK, sphereSobolevSuccL_def]
+  refine IsRealCauchyRiemannOperator.coe_sobolevSuccL_ofContMDiffSection_add _ _ _ _ _ _
+    fun y ↦ ContinuousLinearMap.ext fun ζ ↦
+      ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
+          f).fiberEquiv y |>.injective ?_
+  have h := sphereLinearization_eq_add (w := w) v hf hξ y ζ
+  rw [← hη, ← fiberEquiv_sphereSplittingForm_apply G hf] at h
+  rw [add_apply, map_add, ContMDiffSection.coe_ofLE]
+  exact h.symm
 
 end SphereComponent
 
