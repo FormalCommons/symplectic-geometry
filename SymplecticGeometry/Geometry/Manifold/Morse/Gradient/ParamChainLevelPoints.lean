@@ -325,14 +325,6 @@ theorem le_c_last : f q ≤ f (D.c (n + 1)) := by
       (Flow.le_of_mem_unstableSet_of_antitone hb.read_mem_unstableSet
         hf.continuous.continuousAt (antitone_negGradientFlow g hf _))
 
-/-- The level of `q` is at most that of the critical point `D.c 1` of the first box. -/
-theorem le_c_one : f q ≤ f (D.c 1) :=
-  hb.le_c_last.trans (hb.strictAnti_c.antitone (Fin.zero_le (Fin.last n)))
-
-/-- The level of the critical point `D.c (n + 1)` of the last box is at most that of `p`. -/
-theorem c_last_le : f (D.c (n + 1)) ≤ f p :=
-  (hb.strictAnti_c.antitone (Fin.zero_le (Fin.last n))).trans hb.c_one_le
-
 /-- If `p ≠ D.c 1`, the level of the entrance point of the broken chain into box `0` lies strictly
 between the levels of `D.c 1` and `p`. -/
 theorem entrance_zero_mem_Ioo (hp : p ≠ D.c 1) :
@@ -355,10 +347,18 @@ theorem exit_last_mem_Ioo (hq : q ≠ D.c (n + 1)) :
 theorem le_c (j : Fin (n + 1)) : f q ≤ f (D.c (j + 1)) :=
   hb.le_c_last.trans (hb.strictAnti_c.antitone (Fin.le_last j))
 
+/-- The level of the critical point `D.c (j + 1)` of each box `j ≤ n` is at most that of `p`. -/
+theorem c_le (j : Fin (n + 1)) : f (D.c (j + 1)) ≤ f p :=
+  (hb.strictAnti_c.antitone (Fin.zero_le j)).trans hb.c_one_le
+
+/-- The level of the critical point `D.c (n + 1)` of the last box is at most that of `p`. -/
+theorem c_last_le : f (D.c (n + 1)) ≤ f p := by
+  simpa using hb.c_le (Fin.last n)
+
 /-- The level of `q` is at most that of the point `(D.B 0).read (y₀, 0)` where the given orbit
 enters box `0`. -/
 theorem le_read : f q ≤ f ((D.B 0).read (y₀, 0)) :=
-  hb.le_c_one.trans hb.c_le_read
+  (hb.le_c 0).trans hb.c_le_read
 
 /-- The level of `q` is at most that of the entrance point of the broken chain into each box
 `j ≤ n`. -/

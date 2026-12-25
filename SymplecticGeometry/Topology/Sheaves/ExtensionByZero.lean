@@ -232,7 +232,10 @@ theorem extendByZeroRestrictStalkIso_hom (F : X.Sheaf C) {x : X} (hx : x ∈ U) 
 `TopologicalSpace.Opens.extendByZeroRestrictMap` on the stalks at `x`, followed by the
 identification of the stalk of `j_{W!} j_W^* F` with that of `F`, is the identification of the
 stalk of `j_{V!} j_V^* F` with that of `F`. -/
-@[reassoc (attr := simp)]
+-- Not `@[simp]`: the left side contains `hx` only inside the proof `h hx`, so matching it does not
+-- determine `hx`, and `simp` would have to prove `x ∈ V` as a side goal, which its default
+-- discharger does not do from the local context. Use it with `rw`, or as a term.
+@[reassoc]
 theorem stalkFunctor_map_extendByZeroRestrictMap_comp_extendByZeroRestrictStalkIso_hom
     {V W : Opens X} (h : V ≤ W) (F : X.Sheaf C) {x : X} (hx : x ∈ V) :
     (TopCat.Presheaf.stalkFunctor C x).map (extendByZeroRestrictMap h F).hom ≫

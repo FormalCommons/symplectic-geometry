@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Orbit
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBase
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Succ
 import SymplecticGeometry.Analysis.SpecialFunctions.Exp
-import SymplecticGeometry.Geometry.Manifold.Flow.TransverseSlice
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TransportedTangent
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainPartner
@@ -92,12 +91,6 @@ by the step.
   condition from `BoxChainData.IsGluingTower.exists_forall_mem_of_mem_paramChains` and the bound
   on the exit coordinate from
   `BoxChainData.HasChainExitGraphs.exists_mem_nhds_norm_sub_lt_of_le_exp`.
-* `SymplecticGeometry.BoxChainData.IsGluingTower.exists_forall_eq_zero_of_apply_eq`: if a chain
-  near the broken chain and the chain obtained from it by moving its entrance points into the
-  boxes `1, …, k` along their orbits by small times both have members given by the member map
-  of the chart, then all these times vanish. The members record the slice coordinates of the
-  entrance points, which lie in the complements `H` of the steps, and at each box
-  `Flow.exists_forall_eq_zero_of_apply_flow_mem_of_isCompl` makes the time vanish.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.eq_of_apply_eq_flowMove`: the uniqueness of
   the partner for any times at the boxes `1, …, k` and anywhere on the cube of the chart. Each
   step of the induction records a set that holds the entrance points of its chart into the new
@@ -1030,89 +1023,6 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
     conv_lhs => rw [Chains.flowMove_single_snoc]
     exact heq.symm
 
-/-- **The times of a move between two members of the chart vanish.** For a chart of the
-induction through the first `k + 1` boxes, whose steps start from the exit points `w j`, there are
-`ε > 0` and sets `N j` of points, for `1 ≤ j ≤ k` a neighbourhood of the point
-`φ (T j) (w (j - 1))` at which the orbit of `w (j - 1)` enters box `j` (`φ` the negative gradient
-flow), with the following property. Let `c` be a chain through the first `k + 1` boxes whose
-member is `m (c.2.1, y)` for some `y ∈ S`, and whose piece `j` enters box `j` at a point of `N j`
-for `1 ≤ j ≤ k`. Let `t j` be times with `|t j| < ε` and `t j = 0` for `j > k`, and let `c'` be the
-chain `c.flowMove φ t` (`BoxChainData.Chains.flowMove`), with the same first point, the box
-parameters `c.2.1 j * exp (t j - t (j + 1))` and the pieces
-`(φ (t j) (c.2.2 j).1, φ (t (j + 1)) (c.2.2 j).2)`. If the member of `c'` is
-`m (c'.2.1, y')` for some `y' ∈ S`, then `t j = 0` for every `j ≥ 1`.
-
-The members of a chart of the induction record the slice coordinates of the entrance points into
-the boxes `1, …, k`, and its parameters keep each of them in the complement `H` of its step. At
-box `j`, the slice coordinate is transverse to the flow at the point where the step enters the box,
-so by `Flow.exists_forall_eq_zero_of_apply_flow_mem_of_isCompl` an orbit near that point meets
-the slice `pr ⁻¹' H` at most once in a time `|t| < ε`. -/
-theorem exists_forall_eq_zero_of_apply_eq
-    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) :
-    ∃ ε > (0 : ℝ), ∃ N : ℕ → Set M,
-      (∀ j < k, N (j + 1) ∈ 𝓝 (negGradientFlow g hf (T (j + 1)) (w j))) ∧
-      ∀ c : Chains M (k + 1), ∀ y ∈ S, μ c = m (c.2.1, y) →
-        (∀ j : Fin (k + 1), 0 < (j : ℕ) → (c.2.2 j).1 ∈ N j) →
-        ∀ t : ℕ → ℝ, (∀ j, k < j → t j = 0) → (∀ j, |t j| < ε) → ∀ y' ∈ S,
-        μ (c.flowMove (negGradientFlow g hf) t) =
-          m ((c.flowMove (negGradientFlow g hf) t).2.1, y') →
-        ∀ j, 0 < j → t j = 0 := by
-  induction ht with
-  | zero =>
-    exact ⟨1, one_pos, fun _ ↦ univ, fun j hj ↦ absurd hj (Nat.not_lt_zero _),
-      fun _ _ _ _ _ _ htk _ _ _ _ j hj ↦ htk j hj⟩
-  | @succ w ρ₀ r T Γ k a Y _ S G P X _ A m μ γ h T₀ W _ _ _ z pr H ρ₂ r' T' δ₁' τ₁ a' T₁ ε' G' Γ'
-      h₁ P' ν _ _ _ _ _ _ _ _ _ _ _ _ hπ hπ0 hK hw _ _ _ _ ih =>
-    obtain ⟨ε, hε, N, hN, huniq⟩ := ih
-    -- At box `k + 1`, the orbits near the entrance point of the step meet the slice
-    -- `pr ∘ readStable ∈ H` at most once in a small time.
-    obtain ⟨ε₁, hε₁, U, hU, hxU, hτ⟩ := by
-      let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-      exact Flow.exists_forall_eq_zero_of_apply_flow_mem_of_isCompl
-        (contMDiff_neg_mgradient_one hf)
-        (flowOf_neg_mgradient_eq_negGradientFlow g hf) hπ (hπ0 ▸ H.zero_mem) hw hK
-    refine ⟨min ε ε₁, lt_min hε hε₁, Function.update N (k + 1) U, fun j hj ↦ ?_,
-      fun ⟨x₀, τc, pc⟩ y hy hμ hcN t htk htε y' hy' hμ' ↦ ?_⟩
-    · rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
-      · rw [Function.update_of_ne (by omega : j + 1 ≠ k + 1),
-          Function.update_of_ne (by omega : j + 1 ≠ k + 1), Function.update_of_ne hj.ne]
-        exact hN j hj
-      · rw [Function.update_self, Function.update_self, Function.update_self]
-        exact hU.mem_nhds hxU
-    obtain ⟨τ, b, rfl⟩ : ∃ τ b, τc = Fin.snoc τ b :=
-      ⟨Fin.init τc, τc (Fin.last _), (Fin.snoc_init_self τc).symm⟩
-    obtain ⟨p, q, rfl⟩ : ∃ p q, pc = Fin.snoc p q :=
-      ⟨Fin.init pc, pc (Fin.last _), (Fin.snoc_init_self pc).symm⟩
-    dsimp only at hcN
-    -- The members give the member of the first `k + 1` pieces and the slice coordinate of the
-    -- entrance point into box `k + 1`, which lies in `H`; for the moved chain, by
-    -- `Chains.flowMove_snoc`, those of the first `k + 1` pieces moved by `t`.
-    set c' := Chains.flowMove (negGradientFlow g hf) t ((x₀, τ, p) : Chains M (k + 1))
-    simp only [Prod.mk.injEq, Chains.flowMove_snoc, Chains.init_snoc, Fin.init_snoc,
-      Fin.snoc_last] at hμ hμ'
-    obtain ⟨-, hμ₁, hμ₂⟩ := hμ
-    obtain ⟨-, hμ₁', hμ₂'⟩ := hμ'
-    have hc' : ((x₀, c'.2.1, c'.2.2) : Chains M (k + 1)) = c' :=
-      Prod.ext (Chains.flowMove_fst (negGradientFlow g hf) t (x₀, τ, p)).symm rfl
-    rw [hc'] at hμ₁'
-    have he : q.1 ∈ U := by
-      simpa only [Fin.snoc_last, Fin.val_last, Function.update_self] using
-        hcN (Fin.last (k + 1)) (by simp)
-    -- So the time of the move at box `k + 1`, at which the orbit is again on the slice, is `0`.
-    have htk1 : t (k + 1) = 0 := by
-      refine hτ _ he (by rw [hμ₂]; exact hy.2.2) _ ((htε _).trans_le (min_le_right _ _)) ?_
-      rw [hμ₂']
-      exact hy'.2.2
-    -- The first `k + 1` pieces, moved by the same times, by induction: their member is that of
-    -- the data before the step, and the time at box `k + 1` vanishes.
-    refine huniq (x₀, τ, p) y.1 hy.1 hμ₁ (fun i hi ↦ ?_) t
-      (fun i hi ↦ ?_) (fun i ↦ (htε i).trans_le (min_le_left _ _)) y'.1 hy'.1 hμ₁'
-    · have := hcN i.castSucc hi
-      rwa [Fin.snoc_castSucc, Fin.val_castSucc, Function.update_of_ne (by omega)] at this
-    · rcases (Nat.succ_le_of_lt hi).eq_or_lt with rfl | hi
-      · exact htk1
-      · exact htk i hi
-
 /-- **The times of a move between two values of the chart vanish, for any times.** For a chart
 `P` of the induction through the first `k + 1` boxes, let `q` and `q'` be points of its cube
 `[0, a] ^ (k + 1) × S × closedBall 0 (r k)` and `t j` times with `t j = 0` for `j > k`. If `P q'`
@@ -1352,23 +1262,12 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
         (fun y hy ↦ hUu (k + 1) le_rfl y (hy.trans hk1.le)) (hflow k (by omega))
         (hest k (by omega)) hgc.isParamChart hgc.hasChainExitGraphs
     have hπ0 := (D.B (k + 1)).apply_readStable_eq_zero_of_forall_eq_projectionOnto hC hpr
-    -- Near the entrance point into box `k + 1`, an orbit meets the slice `pr ∘ readStable ∈ H` at
-    -- most once in a time `|t| < ε₁`, and two points of one orbit are joined by such a time, as
-    -- the entrance point is not critical.
-    obtain ⟨ε₁, hε₁, U, hU, hxU, hτ⟩ := by
-      let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-      exact Flow.exists_forall_eq_zero_of_apply_flow_mem_of_isCompl
-        (contMDiff_neg_mgradient_one hf)
-        (flowOf_neg_mgradient_eq_negGradientFlow g hf) hπ (hπ0 ▸ H.zero_mem) hw hK
-    have hcrit : negGradientFlow g hf T ((D.B k).q.symm ((D.B k).unstableEquivKer z)) ∉
-        criticalPoints 𝓘(ℝ, E) f := by
-      let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-      exact fun hcr ↦ hw (by
-        rw [mgradient_eq_zero_iff.2 (mem_criticalPoints.1 hcr), neg_zero, map_zero])
-    obtain ⟨V, hV, hVε⟩ :=
-      exists_mem_nhds_forall_abs_lt_of_negGradientFlow_mem (g := g) hf hcrit hε₁
+    -- Near the entrance point into box `k + 1`, two points of one orbit on the slice
+    -- `pr ∘ readStable ∈ H` are equal.
+    obtain ⟨N, hN, hNeq⟩ := exists_mem_nhds_forall_eq_zero_of_apply_negGradientFlow_mem_of_isCompl
+      g hf hπ (hπ0 ▸ H.zero_mem) hw hK
     obtain ⟨ρ₂, δ₁', hδ₁', τ₁, -, a', ha', T₁, Γ', h₁, P', ε', hε', ν, hρ₂, -, hr''le, hbox,
-      hread₁, hs, -, -, hO⟩ := Hs (U ∩ V) (inter_mem (hU.mem_nhds hxU) hV)
+      hread₁, hs, -, -, hO⟩ := Hs N hN
     obtain ⟨hf₁, hf₂, hf₃, hf₄⟩ :=
       update_fields (T := T) hagree hpos hle hρ₀k hρ₂ (hr''le.trans_eq hk1)
     refine ⟨Function.update ρ₀k (k + 1) ρ₂, Function.update rk (k + 1) r'',
@@ -1376,8 +1275,7 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
       _, (Function.update_of_ne (by omega) _ _).trans hΓk, _, _, _, _, fun y ↦ (ι y, 0), _, _,
       P', _, _, _, _, _, _, _, _,
       .succ ht hzr ⟨t₀, hzx⟩ hs hρ₂.1 hρ₂.2 (hr''le.trans_eq hk1) ha'.1 ha'.2 hε' hδ₁' hπ
-        hπ0 hK hw hbox hread₁ hO (fun y hy s hys hyH hsH ↦
-          hτ y hy.1 hyH s (hVε y hy.2 s hys.2) hsH), fun y hy ↦ ?_⟩
+        hπ0 hK hw hbox hread₁ hO hNeq, fun y hy ↦ ?_⟩
     -- The broken chain at `τ = 0`: its first `k + 1` pieces are those of `P (0, ι y, z)`.
     obtain ⟨hyS, hyv⟩ := hbr y hy
     refine ⟨⟨hyS, mem_closedBall_self hδ₁'.le, H.zero_mem⟩, fun v hv ↦ ?_⟩

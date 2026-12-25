@@ -469,8 +469,10 @@ theorem ofTrivialization_domain : (ofTrivialization (IB := IB) e L).domain = e.b
 theorem ofTrivialization_rank : (ofTrivialization (IB := IB) e L).rank = n :=
   (rfl)
 
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 /-- The bundle map of the index of a trivialization `e` and a map `L` is `b ↦ e_b⁻¹ ∘ L`. -/
-@[simp]
 theorem ofTrivialization_map (b : B) :
     (ofTrivialization (IB := IB) e L).map b = (e.symmL ℝ b).comp L :=
   (rfl)
