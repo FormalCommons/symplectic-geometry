@@ -20,6 +20,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Degree
 import SymplecticGeometry.AlgebraicTopology.Cohomology.ProjectiveLinePow
 import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Naturality
+import SymplecticGeometry.Topology.Homeomorph.Subtype.Basic
 
 /-!
 # The collapse map `S^a × S^b → S^{a+b}` and its iterate on `(ℂP¹)^{m+1}`
@@ -253,8 +254,7 @@ theorem isLocalHomeomorphOn_sphereCollapse :
       (sphereCollapse h p q r) = Subtype.val ∘ sphereCollapseHomeomorph h p q r :=
     funext fun z ↦ (coe_sphereCollapseHomeomorph_apply h p q r z).symm
   rw [this]
-  exact isOpen_compl_singleton.isOpenEmbedding_subtypeVal.comp
-    (sphereCollapseHomeomorph h p q r).isOpenEmbedding
+  exact (sphereCollapseHomeomorph h p q r).isOpenEmbedding_coe_subtype isOpen_compl_singleton
 
 /-- A point `z` off the wedge is the only point that the collapse map sends to its image. -/
 theorem preimage_sphereCollapse_singleton {z : sphere (0 : E) 1 × sphere (0 : F) 1}
