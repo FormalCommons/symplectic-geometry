@@ -237,11 +237,9 @@ theorem isPLMap_of_forall_restrict {N : Type*} [TopologicalSpace N] {t : Ordered
       exact ⟨⟨s.e y, hmem y hy⟩, (hL y hy).symm⟩
     · rw [Function.comp_apply, hL y hy, hFf, Function.comp_apply]
   choose G hG hGf using key
-  -- The map read in coordinates, defined on the barycentric coordinates of the points of `M`.
-  let H : (s.ι → ℝ) → (t.ι → ℝ) := Function.extend s.coord (fun x => t.coord (f x)) 0
-  have hH (x : M) : H (s.coord x) = t.coord (f x) := s.coord_injective.extend_apply _ _ x
-  refine isPLMap_iff.2 ⟨H, ?_, hH⟩
-  rw [range_coord, space_coordComplex]
+  -- The map read in coordinates, extended by `0` off the barycentric coordinates of the points
+  -- of `M`.
+  rw [isPLMap_iff_isPLOn_extend, range_coord, space_coordComplex]
   refine Geometry.SimplicialComplex.isPLOn_of_space_cover (fun j => s.K.coordSubcomplex (P j))
     (fun j => s.K.finite_faces_coordComplex.subset (coordSubcomplex_le _)) ?_ fun j => ?_
   · rintro _ ⟨y, rfl⟩
@@ -250,7 +248,9 @@ theorem isPLMap_of_forall_restrict {N : Type*} [TopologicalSpace N] {t : Ordered
     exact mem_iUnion.2 ⟨j, (coe_mem_space_coordSubcomplex_iff y).2 hj⟩
   · refine ((hG j).mono inter_subset_right).congr ?_
     rintro _ ⟨⟨y, rfl⟩, hy⟩
-    rw [hGf j y ((coe_mem_space_coordSubcomplex_iff y).1 hy), ← hH, coord_e_apply]
+    dsimp only
+    rw [hGf j y ((coe_mem_space_coordSubcomplex_iff y).1 hy), ← coord_e_apply,
+      s.coord_injective.extend_apply, Function.comp_apply]
 
 /-- **Gluing piecewise-linear maps along two subcomplexes.** If the images `A` and `B` under
 `s.e` of the polyhedra of two subcomplexes `P` and `Q` of `s.K` cover `M`, and the restrictions of
