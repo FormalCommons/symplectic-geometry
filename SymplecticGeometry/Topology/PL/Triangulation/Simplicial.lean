@@ -207,26 +207,16 @@ theorem exists_isSubdivision_map_space_eq {f : M → N} (hf : s.IsPLMap t f)
         (∀ x, F (s.e.symm x).val = (t.e.symm (f x)).val) ∧
         (K.map F hF haff).space = range fun x => ((t.e.symm (f x)).val : t.ι → ℝ) := by
   have := Fintype.ofFinite s.ι
-  obtain ⟨F, hF, hFf⟩ := isPLMap_iff.1 hf
-  rw [← space_coordComplex] at hF
+  obtain ⟨F, hF, hFf, hFinj, himage⟩ := hf.exists_injOn_image_eq hinj
+  rw [← space_coordComplex] at hF hFinj himage
   -- `F` is affine on each simplex of a finite subdivision `K` of the coordinate complex of `s`.
   obtain ⟨K, hK, hKfin, hA⟩ := hF.exists_isSubdivision_eqOn s.K.finite_faces_coordComplex
   have haff : ∀ σ ∈ K.faces, ∃ g : (s.ι → ℝ) →ᵃ[ℝ] (t.ι → ℝ),
       EqOn F g (convexHull ℝ (σ : Set (s.ι → ℝ))) := fun σ hσ => by
     obtain ⟨A, hA⟩ := hA σ hσ
     exact ⟨A.toAffineMap, hA⟩
-  -- `F` is injective on the polyhedron of `s`, since `f` and barycentric coordinates are.
-  have hFinj : InjOn F K.space := by
-    rw [hK.space_eq, space_coordComplex]
-    rintro _ ⟨y, rfl⟩ _ ⟨y', rfl⟩ h
-    rw [hFf, hFf] at h
-    obtain rfl : y = y' :=
-      s.e.injective (hinj (t.e.symm.injective (Subtype.ext (DFunLike.coe_injective h))))
-    rfl
-  refine ⟨K, F, hFinj, haff, hK, hKfin, fun x => by simpa using hFf (s.e.symm x), ?_⟩
-  rw [Geometry.SimplicialComplex.space_map, hK.space_eq, space_coordComplex, ← range_comp,
-    ← s.e.symm.surjective.range_comp]
-  exact congrArg range (funext fun x => by simp [hFf])
+  refine ⟨K, F, by rwa [hK.space_eq], haff, hK, hKfin, hFf, ?_⟩
+  rw [Geometry.SimplicialComplex.space_map, hK.space_eq, himage]
 
 end IsPLMap
 

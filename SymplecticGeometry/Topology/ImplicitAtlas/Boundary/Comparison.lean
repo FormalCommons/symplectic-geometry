@@ -192,12 +192,15 @@ theorem boundaryDeformationPairIso_hom_app (I : Finset A) {J B : Finset A} (hJB 
       (𝒜.boundaryDeformationPairFunctorIso I hJB K.unop).hom :=
   NatIso.ofComponents_hom_app _ _ _
 
+-- Only the `_assoc` form is `@[simp]`: the type of the right-hand side agrees with the type of
+-- the equation only after unfolding definitions, not reducibly, so rewriting with this form
+-- leaves a goal `a = a` that simp does not close.
 /-- **The isomorphism of pairs followed by the inclusion of the physical boundary is the inclusion
 of the boundary deformation pairs**: on a compact set `K ⊆ X`, composing
 `(D^∂, D^∂ ∖ Z^∂_(K ∩ ∂X)) ≅ (∂ₓD, ∂ₓD ∖ Z_K)` with the inclusion
 `(∂ₓD, ∂ₓD ∖ Z_K) ⟶ (D, D ∖ Z_K)` (`boundaryPairInclusion`) gives
 `deformationBoundaryPairInclusion`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem boundaryDeformationPairIso_hom_app_comp_boundaryPairInclusion_app (I : Finset A)
     {J B : Finset A} (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ) :
     (𝒜.boundaryDeformationPairIso I hJB).hom.app K ≫ (𝒜.boundaryPairInclusion I hJB).app K =
@@ -213,6 +216,8 @@ theorem boundaryDeformationPairIso_hom_app_comp_boundaryPairInclusion_app (I : F
   exact (boundaryPairInclusion_app_app_fst_apply 𝒜 I hJB K Y _).trans
     ((congrArg Subtype.val (TopPair.ofSubsetMap_fst_apply _ _ p)).trans
       (deformationBoundaryPairInclusion_app_fst_apply 𝒜 I hJB _ Y p).symm)
+
+attribute [simp] boundaryDeformationPairIso_hom_app_comp_boundaryPairInclusion_app_assoc
 
 /-- **The isomorphism of pairs commutes with the comparisons of pairs**, for
 `I ⊆ I' ⊆ J' ⊆ J ⊆ B` and a compact set `K ⊆ X`: the comparison of deformation pairs of the
@@ -422,17 +427,21 @@ def boundaryPartialVirtualDiagramIso :
       exact boundaryPartialVirtualComplexIso_hom_app_comp_boundaryPartialComplexArrow_app 𝒜 hΓ
         _ _ _ _ K)
 
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 /-- The component of `boundaryPartialVirtualDiagramIso` at an interval `I ⊆ J` is the isomorphism
 `N_IJ ≅ N'_IJ[1]`. -/
-@[simp]
 theorem boundaryPartialVirtualDiagramIso_hom_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     (𝒜.boundaryPartialVirtualDiagramIso k hΓ B).hom.app x =
       (𝒜.boundaryPartialVirtualComplexIso k x.unop.fst.val x.unop.snd.property).hom :=
   (rfl)
 
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 /-- The component of the inverse of `boundaryPartialVirtualDiagramIso` at an interval `I ⊆ J` is
 the inverse of the isomorphism `N_IJ ≅ N'_IJ[1]`. -/
-@[simp]
 theorem boundaryPartialVirtualDiagramIso_inv_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     (𝒜.boundaryPartialVirtualDiagramIso k hΓ B).inv.app x =
       (𝒜.boundaryPartialVirtualComplexIso k x.unop.fst.val x.unop.snd.property).inv :=

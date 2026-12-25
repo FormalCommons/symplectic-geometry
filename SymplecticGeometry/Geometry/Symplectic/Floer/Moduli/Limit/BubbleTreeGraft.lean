@@ -234,14 +234,14 @@ theorem graft_root : (T.graft site pt S hpt hw).root = .inl T.root :=
 theorem graft_parent : (T.graft site pt S hpt hw).parent = graftParent T site pt S :=
   rfl
 
+-- Not `@[simp]`: `graft` is reducible, so `simp` already proves this by `Sum.elim_inl`.
 /-- A level of `T` keeps its bubbling point in the grafted tree. -/
-@[simp]
 theorem graft_w_inl (i : T.ι) : (T.graft site pt S hpt hw).w (.inl i) = T.w i :=
   rfl
 
+-- Not `@[simp]`: `graft` is reducible, so `simp` already proves this by `Sum.elim_inr`.
 /-- A level of a grafted tree `S k` keeps its bubbling point in the grafted tree; that of the
 root of `S k` is `pt k`. -/
-@[simp]
 theorem graft_w_inr (k : κ) (j : (S k).ι) :
     (T.graft site pt S hpt hw).w (.inr ⟨k, j⟩) = (S k).w j :=
   rfl

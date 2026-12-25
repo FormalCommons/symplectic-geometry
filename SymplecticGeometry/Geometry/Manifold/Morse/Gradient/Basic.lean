@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.Morse.Stable.Transversality
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Basic
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
+import SymplecticGeometry.Geometry.Manifold.Flow.TransverseSlice
 import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.Morse.Trajectory
 
@@ -46,7 +47,10 @@ properties. The Morse–Smale condition for it is in
   that is not critical each orbit meets a level at most once
   (`SymplecticGeometry.eventually_subsingleton_negGradientFlow_eq`) and two points of one orbit
   near it are joined by a small time
-  (`SymplecticGeometry.exists_mem_nhds_forall_abs_lt_of_negGradientFlow_mem`); a point along
+  (`SymplecticGeometry.exists_mem_nhds_forall_abs_lt_of_negGradientFlow_mem`), so near a point
+  where the field crosses a slice transversally an orbit meets the slice at most once, at any
+  time (`exists_mem_nhds_forall_eq_zero_of_apply_negGradientFlow_mem_of_isCompl`, from
+  `Flow.exists_forall_eq_zero_of_apply_flow_mem_of_isCompl`); a point along
   whose orbit `f` is constant is critical
   (`SymplecticGeometry.mem_criticalPoints_of_forall_apply_negGradientFlow_eq`). Its time maps
   are `C^n` when `f` is `C^(n+1)` (`SymplecticGeometry.contMDiff_negGradientFlow_apply`).
@@ -204,6 +208,35 @@ theorem exists_mem_nhds_forall_abs_lt_of_negGradientFlow_mem (hf : ContMDiff �
   exact Flow.exists_mem_nhds_forall_abs_lt_of_apply_mem hf.continuous.continuousAt
     hf.continuous.continuousAt hlt
     (Eventually.of_forall (antitone_negGradientFlow g hf))
+
+/-- **Near a point where the field crosses a slice, an orbit meets the slice at most once.** Let
+`pr : M → W` be `C¹` at `z`, with `pr z` in a subspace `K`, and let the derivative of `pr` at `z`
+along `-∇f` be nonzero and span a complement of `K`. Then `z` has a neighbourhood `N` such that,
+if `p` and `φ s p` both lie in `N` and on the slice `pr ⁻¹' K`, then `s = 0`, for the negative
+gradient flow `φ`. The time `s` is not assumed small: `z` is not critical, so an orbit cannot
+leave `N` and come back (`SymplecticGeometry.exists_mem_nhds_forall_abs_lt_of_negGradientFlow_mem`).
+-/
+theorem exists_mem_nhds_forall_eq_zero_of_apply_negGradientFlow_mem_of_isCompl
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    [FiniteDimensional ℝ W] {pr : M → W} {z : M} (hpr : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, W) 1 pr z)
+    {K : Submodule ℝ W} (hzK : pr z ∈ K)
+    (hw : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      mvfderiv 𝓘(ℝ, E) pr z (-mgradient 𝓘(ℝ, E) f z) ≠ 0)
+    (hK : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      IsCompl (ℝ ∙ mvfderiv 𝓘(ℝ, E) pr z (-mgradient 𝓘(ℝ, E) f z)) K) :
+    ∃ N ∈ 𝓝 z, ∀ p ∈ N, ∀ s, negGradientFlow g hf s p ∈ N → pr p ∈ K →
+      pr (negGradientFlow g hf s p) ∈ K → s = 0 := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  -- A small orbit segment near `z` meets the slice at most once.
+  obtain ⟨ε, hε, U, hU, hzU, hτ⟩ := Flow.exists_forall_eq_zero_of_apply_flow_mem_of_isCompl
+    (contMDiff_neg_mgradient_one hf) (flowOf_neg_mgradient_eq_negGradientFlow g hf) hpr hzK hw hK
+  -- The field does not vanish at `z`, so two points of one orbit near `z` are joined by a small
+  -- time.
+  have hcrit : z ∉ criticalPoints 𝓘(ℝ, E) f := fun hc ↦ hw (by
+    rw [mgradient_eq_zero_iff.2 (mem_criticalPoints.1 hc), neg_zero, map_zero])
+  obtain ⟨V, hV, hVε⟩ := exists_mem_nhds_forall_abs_lt_of_negGradientFlow_mem g hf hcrit hε
+  exact ⟨U ∩ V, inter_mem (hU.mem_nhds hzU) hV, fun p hp s hs hpK hsK ↦
+    hτ p hp.1 hpK s (hVε p hp.2 s hs.2) hsK⟩
 
 /-- **Isolated critical points are isolated rest points.** If no critical point of `f` other than
 `q` lies near `q`, then no rest point of the negative gradient flow other than `q` lies near
