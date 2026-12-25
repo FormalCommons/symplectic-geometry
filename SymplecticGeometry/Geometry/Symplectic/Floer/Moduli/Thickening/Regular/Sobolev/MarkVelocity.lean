@@ -88,6 +88,13 @@ theorem extraMarkPoint_mem_extraMarks (α : A) (k : Fin α.val.2.r) :
     x.extraMarkPoint α k ∈ x.extraMarks :=
   (x.mem_extraMarks_iff _).2 ⟨α, k, rfl⟩
 
+/-- **The directions of the marks** of a thickened trajectory `x`: pairs `(vs, ċ)` of tangent
+vectors `vs` of `M` at the values of `x.u` at the extra marks, read in `E`, and directions `ċ` of
+the starting points of the flow lines. It is the domain of `ThickenedTrajectory.markVelocity`, and
+the first factor of `ThickenedTrajectory.FiniteDirections`. -/
+abbrev MarkDirections :=
+  (x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)
+
 /-- **The finite-dimensional directions** of a thickened trajectory `x`: triples `((vs, ċ), ė)` of
 tangent vectors `vs` of `M` at the values of `x.u` at the extra marks, read in `E`, directions `ċ`
 of the starting points of the flow lines, and vectors `ė α` of the obstruction spaces of the data.
@@ -95,7 +102,7 @@ It is the domain of the terms of finite rank of the linearization, such as
 `ThickenedTrajectory.cylinderFiniteTerm`. As a product of finite-dimensional normed spaces, it is
 one too. -/
 abbrev FiniteDirections :=
-  ((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)
+  x.MarkDirections × (∀ α : A, α.val.2.E)
 
 /-- **The velocity of the auxiliary marks of a datum**, from tangent vectors `vs` of `M` at the
 values of `x.u` at the extra marks and directions `ċ` of the starting points of the flow lines:
@@ -107,7 +114,7 @@ variation of `v.u` at the extra marks and to `deriv v.χ 0`, for a variation `v`
 (`Variation.markVelocity_eq`). The vectors `vs` are read in `E`, which is each tangent space of
 `M` by definition, so that the maps built from this one have an operator norm. -/
 def markVelocity (α : A) :
-    ((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) →ₗ[ℝ] Fin α.val.2.r → ℂ :=
+    x.MarkDirections →ₗ[ℝ] Fin α.val.2.r → ℂ :=
   LinearMap.pi fun k ↦ (x.markDirectionL α k).toLinearMap ∘ₗ
     ((LinearMap.proj (R := ℝ) (φ := fun _ : x.extraMarks ↦ E)
         ⟨_, x.extraMarkPoint_mem_extraMarks α k⟩ ∘ₗ LinearMap.fst ℝ _ _).prod
