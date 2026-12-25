@@ -226,39 +226,39 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
       (hfe.2.le.trans (hb.c_le ⟨k, by omega⟩)) hoq.1 ⟨hoq.2, hfe.1⟩ hy₁ he₁
       (hb.entrance_mem_stableSet ⟨k + 1, by omega⟩) (mem_closedBall_zero_iff.1 hv₁) ho₁
       (hb.exit_mem_unstableSet ⟨k + 1, by omega⟩) (ρ₀ (k + 1)) (T (k + 1)) (lt_min hδ ha₀) hV
-    -- Points near `w k`, moved along their orbits by small times, are carried by the transition
-    -- into `N ∩ Ne`.
+    -- Near `w k`, the last exit point of a value `P₁ (τ, y, v)` of the stage before the step
+    -- has `v` close to `z`.
+    have hzr : z ∈ closedBall (0 : (D.B k).unstable) (r₁ k) := mem_closedBall_zero_iff.2 hz.le
+    obtain ⟨Uv, hUv, hUvz⟩ :=
+      hprev.isGluingChart.hasChainExitGraphs.exists_mem_nhds_norm_sub_lt_of_le_exp
+        (hprev.mapsTo_addL le_rfl) hzr hε'
+    rw [(D.B k).read_zero_left, hwk] at hUv
+    -- Points near `w k`, moved along their orbits by small times, stay in `Uv` and are carried by
+    -- the transition into `N ∩ Ne`.
     obtain ⟨ε₁, hε₁, V₁, hV₁, hV₁N⟩ : ∃ ε₁ > (0 : ℝ), ∃ V₁ ∈ 𝓝 (w k), ∀ t, |t| < ε₁ → ∀ y ∈ V₁,
-        negGradientFlow g hf (T (k + 1)) (negGradientFlow g hf t y) ∈ N ∩ Ne := by
-      have hcont : Continuous fun ty : ℝ × M ↦
-          negGradientFlow g hf (T (k + 1)) (negGradientFlow g hf ty.1 ty.2) :=
-        (negGradientFlow g hf).continuous continuous_const
-          ((negGradientFlow g hf).continuous continuous_fst continuous_snd)
-      have hmem : (fun ty : ℝ × M ↦
-          negGradientFlow g hf (T (k + 1)) (negGradientFlow g hf ty.1 ty.2)) ⁻¹' (N ∩ Ne) ∈
-          𝓝 ((0 : ℝ), w k) := by
+        negGradientFlow g hf t y ∈ Uv ∧
+          negGradientFlow g hf (T (k + 1)) (negGradientFlow g hf t y) ∈ N ∩ Ne := by
+      have hcont : Continuous fun ty : ℝ × M ↦ negGradientFlow g hf ty.1 ty.2 :=
+        (negGradientFlow g hf).continuous continuous_fst continuous_snd
+      have hmem : (fun ty : ℝ × M ↦ negGradientFlow g hf ty.1 ty.2) ⁻¹'
+          (Uv ∩ negGradientFlow g hf (T (k + 1)) ⁻¹' (N ∩ Ne)) ∈ 𝓝 ((0 : ℝ), w k) := by
         refine hcont.continuousAt.preimage_mem_nhds ?_
-        rw [Flow.map_zero_apply, ← hek]
+        rw [Flow.map_zero_apply]
+        refine inter_mem hUv
+          (((negGradientFlow g hf).continuous_toFun _).continuousAt.preimage_mem_nhds ?_)
+        rw [← hek]
         exact inter_mem hN hNe
       obtain ⟨U₀, hU₀, V₁, hV₁, hUV⟩ := mem_nhds_prod_iff.1 hmem
       obtain ⟨ε₁, hε₁, hball⟩ := Metric.mem_nhds_iff.1 hU₀
       exact ⟨ε₁, hε₁, V₁, hV₁, fun t ht y hy ↦
         hUV (mk_mem_prod (hball (by simpa [Real.dist_eq] using ht)) hy)⟩
-    -- TODO: the piece of box `k + 1` along `u`, from
-    -- `IsGluingTower.exists_nhds_eventually_exists_mem_boxPieces` at the radius `r (k + 1)` and
-    -- the entrance radius `ρ₀ (k + 1)`, with `δ` replaced by `min δ a₀`. It gives a
-    -- neighbourhood `Ne` of the entrance point of box `k + 1`.
-    -- TODO: by continuity of `(t, y) ↦ φ (T (k + 1)) (φ t y)` at `(0, w k)`, and of the unstable
-    -- reading of box `k` at `w k = (D.B k).q.symm ((D.B k).unstableEquivKer z)`, choose `ε₁ > 0`
-    -- and `V₁ ∈ 𝓝 (w k)` with `φ (T (k + 1)) (φ t y) ∈ N ∩ Ne` and the unstable reading of
-    -- `φ t y` in `closedBall z ε'` for `|t| < ε₁`, `y ∈ V₁`.
     have hw₁ : ∀ j < k, w₁ j = w j := fun j hj ↦ by
       simpa only [Function.update_of_ne (Nat.ne_of_lt hj)] using hw j (by omega)
     -- The chains of the stage before the step near its broken chain are moved onto its values.
     obtain ⟨δ₀, hδ₀, N₀, hN₀, V₀, hV₀, hmove⟩ :=
       exists_eq_negGradientFlow_of_mem_paramChains hΦ hprev (lt_min hε₁ one_pos)
     have ha₁ : 0 < a₂ := ha'
-    refine ⟨min δ₀ (min a₀ a₂ * Real.exp (-2)), by positivity,
+    refine ⟨min δ₀ (min (min a₀ a₂) (Real.exp (-T₀₁)) * Real.exp (-2)), by positivity,
       fun j ↦ if j = 0 then univ else N₀ j, fun j ↦ if j = k then V₁ else V₀ j, fun j ↦ ?_,
       fun j ↦ ?_, ?_⟩
     · -- The neighbourhoods of the entrance points.
