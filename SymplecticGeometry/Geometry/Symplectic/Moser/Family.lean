@@ -91,9 +91,9 @@ in `K` stay in `K`, where Moser's equation holds, and `Φ_t^* τ_t = τ_0` at th
 * `TauCeti.SmoothEmbedding.exists_diffeotopy_fix_eventually_mpullback_eq_of_timeDeriv`: Moser's
   argument along a family, fixing a compact embedded submanifold to which the primitives pull
   back to `0`.
-* `SmoothTwoForm.exists_contMDiff_diffeomorph_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub`:
-  Moser's argument with a parameter in a manifold, relative to a compact set on which the
-  primitives vanish, for the values of the parameter in a compact set.
+* Moser's argument with a parameter in a manifold, relative to a compact set on which the
+  primitives vanish, for the values of the parameter in a compact set:
+`TauCeti.SmoothTwoForm.exists_contMDiff_diffeomorph_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub`
 * `TauCeti.SmoothTwoForm.exists_diffeotopy_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub`:
   Moser's argument with a parameter in `[0, 1]`, relative to a compact set on which the
   primitives vanish.
@@ -115,7 +115,11 @@ and adapts the trajectory argument of
 mapped onto itself rather than fixed. The proof of
 `TauCeti.SmoothTwoForm.exists_contMDiff_diffeomorph_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub`
 runs it for time one along the segments `ω₀ + s (σ_p - ω₀)`, with one neighbourhood of `K` for
-all values of the parameter in a compact set, and
+all values of the parameter in a compact set. Its parametric setup (the slices of the forms
+over the parameter manifold, the families they make over parameter and time, and the joint
+smoothness of the time-one maps in the parameter and the point) follows that of
+`TauCeti.SmoothTwoForm.exists_diffeomorph_prod_mpullback_eq_of_mextDeriv_eq_sub`
+(`Moser/Parameter.lean`). Finally,
 `TauCeti.SmoothTwoForm.exists_diffeotopy_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub` is
 its case of a parameter in `[0, 1]`.
 
@@ -539,14 +543,12 @@ theorem exists_diffeotopy_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub
   -- `SmoothForm.timeExtend` on `ℝ × N`, and run Moser's argument with the parameter in `ℝ`.
   have hσ' {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) 1) : SmoothForm.mpullback (Prod.mk τ)
       (contMDiff_const.prodMk contMDiff_id) (SmoothForm.timeExtend σ) =
-      SmoothForm.mpullback (Prod.mk ⟨τ, hτ⟩) (contMDiff_const.prodMk contMDiff_id) σ := by
-    rw [SmoothForm.mpullback_prodMk_timeExtend_eq_timeExtendSlice]
-    exact SmoothForm.timeExtendSlice_coe σ ⟨τ, hτ⟩
+      SmoothForm.mpullback (Prod.mk ⟨τ, hτ⟩) (contMDiff_const.prodMk contMDiff_id) σ :=
+    SmoothForm.mpullback_prodMk_timeExtend σ ⟨τ, hτ⟩
   have hβ' {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) 1) : SmoothForm.mpullback (Prod.mk τ)
       (contMDiff_const.prodMk contMDiff_id) (SmoothForm.timeExtend β) =
-      SmoothForm.mpullback (Prod.mk ⟨τ, hτ⟩) (contMDiff_const.prodMk contMDiff_id) β := by
-    rw [SmoothForm.mpullback_prodMk_timeExtend_eq_timeExtendSlice]
-    exact SmoothForm.timeExtendSlice_coe β ⟨τ, hτ⟩
+      SmoothForm.mpullback (Prod.mk ⟨τ, hτ⟩) (contMDiff_const.prodMk contMDiff_id) β :=
+    SmoothForm.mpullback_prodMk_timeExtend β ⟨τ, hτ⟩
   obtain ⟨ψ, hψs, ⟨C, hC, hψC⟩, hψ0, hψK⟩ :=
     exists_contMDiff_diffeomorph_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub hω₀
       (SmoothForm.timeExtend σ) (SmoothForm.timeExtend β) isCompact_Icc hK
