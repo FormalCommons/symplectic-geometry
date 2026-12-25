@@ -870,7 +870,8 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
    The theorem `BoxChainData.IsParamChart.exists_succ` takes the
    hypotheses of `exists_continuousOn_mem_paramChains_succ` on the boxes
    `k`, `k + 1`, with the two structures in place of their hypotheses on
-   `P`, `m`, `h` and `A`, and keeps its order of choices: there are `L'`
+   `P`, `m`, `h` and `A`, and those on the critical points and the charts
+   as one structure `BoxChainData.IsSuccStep`, and keeps its order of choices: there are `L'`
    and `T₂` such that for every time `T ≥ T₂`, every `z'` and `V` that `T`
    gives, there are `C` and `pr`, and then for every radius
    `r' ≤ D.r (k + 1)` at which `hread'`, `hΦ'`, `hΦc'`, the hypotheses
