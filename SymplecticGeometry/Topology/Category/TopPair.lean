@@ -586,11 +586,25 @@ def prodRightSection (y : Y) : P ⟶ P.prodRight Y :=
     (CartesianMonoidalCategory.lift (𝟙 P.snd) (TopCat.ofHom (ContinuousMap.const _ y)))
     (by ext; rfl)
 
+/-- An equation between points of `P.fst × Y`, read in the ambient space of `P.prodRight Y`, is
+one in `P.fst × Y`. As a `simp` lemma it retypes such an equation, so that `simp` closes it once
+its two sides agree. -/
+@[simp]
+theorem prodRight_fst_eq_iff (a b : P.fst × Y) : Eq (α := (P.prodRight Y).fst) a b ↔ a = b :=
+  Iff.rfl
+
+/-- An equation between points of `P.snd × Y`, read in the subspace of `P.prodRight Y`, is one in
+`P.snd × Y`, as in `prodRight_fst_eq_iff`. -/
+@[simp]
+theorem prodRight_snd_eq_iff (a b : P.snd × Y) : Eq (α := (P.prodRight Y).snd) a b ↔ a = b :=
+  Iff.rfl
+
 -- These two are stated in `P.fst × Y` and `P.snd × Y`, the types of their right sides: the
 -- spaces of `P.prodRight Y` agree with them only after unfolding the product `⊗` of `TopCat`,
 -- whose carrier is `X × Y` only through the plain definition `TopCat.prodBinaryFan`, and `simp`
 -- closes a goal `a = a` only when the type of the equation is that of `a` without unfolding
--- plain (semireducible) definitions.
+-- plain (semireducible) definitions. `prodRight_fst_eq_iff` and `prodRight_snd_eq_iff` retype a
+-- goal stated in the spaces of `P.prodRight Y`, so that `simp` closes it too.
 @[simp]
 theorem prodRightSection_fst_apply (y : Y) (x : P.fst) :
     Eq (α := P.fst × Y) (Hom.fst (P.prodRightSection Y y) x) (x, y) :=
