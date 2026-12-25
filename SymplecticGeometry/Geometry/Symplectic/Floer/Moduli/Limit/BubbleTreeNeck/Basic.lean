@@ -37,7 +37,13 @@ itself: the annuli of radii comparable to `R κₙ`, for large `R`, about its co
 
 ## Main results
 
-All in the namespace `TauCeti.SmoothTwoForm`:
+In the namespace `SymplecticGeometry`:
+
+* `exists_pos_neck_of_annulus`: the bounds `annulus` and `inner` about centres `σₙ`, with the
+  annuli in sets `Ωₙ`, give some `ρ > 0` for which they hold at the inner scale `8 κₙ ε''ₙ`, with
+  the threshold `δ₀`.
+
+In the namespace `TauCeti.SmoothTwoForm`:
 
 * `IsBubbleLevel.eventually_mul_pos`: the composed scales `εₙ ε'ₙ` of a level are eventually
   positive when its root scales `εₙ` are;
@@ -185,6 +191,55 @@ open Complex (equivRealProdCLM preimage_equivRealProdCLM_symm_setOf_le_norm_sub_
   setIntegral_preimage_equivRealProdCLM_symm)
 
 open SymplecticGeometry (IsConvergentRoot)
+
+namespace SymplecticGeometry
+
+/-- **The bounds of a neck about given centres, read at eight times the inner scale.** Let `gₙ`
+be functions on `ℝ × ℝ`, such as the energy densities of maps `uₙ`, let `σₙ` be centres, `κₙ`
+outer scales and `ε''ₙ` ratios, let `Ωₙ` be sets and let `δ ≤ δ₀`. Read the annuli of `ℂ` about
+`σₙ`, and the integrals of `gₙ` over them, in the complex coordinate `w`. Suppose that for small
+`ρ > 0` the annuli `2 κₙ ε''ₙ ≤ |w - σₙ| ≤ 2 ρ κₙ` eventually lie in `Ωₙ` and carry less than
+`δ`, and that the inner collars `R κₙ ε''ₙ / 2 ≤ |w - σₙ| ≤ 3 R κₙ ε''ₙ / 2` (for large `R`)
+eventually carry arbitrarily little. Then there is `ρ > 0` such that, for the inner scale
+`8 κₙ ε''ₙ`, the annulus `8 κₙ ε''ₙ / 4 ≤ |w - σₙ| ≤ 2 ρ κₙ` eventually lies in `Ωₙ` and carries
+less than `δ₀`, and the inner collars at the radii `R (8 κₙ ε''ₙ)` eventually carry arbitrarily
+little. -/
+theorem exists_pos_neck_of_annulus {g : ℕ → ℝ × ℝ → ℝ} {Ω : ℕ → Set (ℝ × ℝ)}
+    {σ : ℕ → ℝ × ℝ} {κ ε'' : ℕ → ℝ} {δ δ₀ : ℝ} (hδ : δ ≤ δ₀)
+    (hsub : ∀ᶠ ρ in 𝓝[>] 0, ∀ᶠ n in atTop,
+      ∀ w ∈ {w : ℂ | 2 * (κ n * ε'' n) ≤ ‖w - equivRealProdCLM.symm (σ n)‖ ∧
+          ‖w - equivRealProdCLM.symm (σ n)‖ ≤ 2 * (ρ * κ n)}, equivRealProdCLM w ∈ Ω n)
+    (hann : ∀ᶠ ρ in 𝓝[>] 0, ∀ᶠ n in atTop,
+      ∫ w in {w : ℂ | 2 * (κ n * ε'' n) ≤ ‖w - equivRealProdCLM.symm (σ n)‖ ∧
+          ‖w - equivRealProdCLM.symm (σ n)‖ ≤ 2 * (ρ * κ n)}, g n (equivRealProdCLM w) < δ)
+    (hin : ∀ η > 0, ∀ᶠ R in atTop, ∀ᶠ n in atTop,
+      ∫ w in {w : ℂ | R * (κ n * ε'' n) / 2 ≤ ‖w - equivRealProdCLM.symm (σ n)‖ ∧
+          ‖w - equivRealProdCLM.symm (σ n)‖ ≤ 3 * (R * (κ n * ε'' n)) / 2},
+        g n (equivRealProdCLM w) < η) :
+    ∃ ρ > 0,
+      (∀ᶠ n in atTop, ∀ w ∈ {w : ℂ | 8 * (κ n * ε'' n) / 4 ≤
+          ‖w - equivRealProdCLM.symm (σ n)‖ ∧ ‖w - equivRealProdCLM.symm (σ n)‖ ≤ 2 * (ρ * κ n)},
+        equivRealProdCLM w ∈ Ω n) ∧
+      (∀ᶠ n in atTop, ∫ w in {w : ℂ | 8 * (κ n * ε'' n) / 4 ≤
+          ‖w - equivRealProdCLM.symm (σ n)‖ ∧ ‖w - equivRealProdCLM.symm (σ n)‖ ≤ 2 * (ρ * κ n)},
+        g n (equivRealProdCLM w) < δ₀) ∧
+      (∀ η > 0, ∀ᶠ R in atTop, ∀ᶠ n in atTop,
+        ∫ w in {w : ℂ | R * (8 * (κ n * ε'' n)) / 2 ≤ ‖w - equivRealProdCLM.symm (σ n)‖ ∧
+            ‖w - equivRealProdCLM.symm (σ n)‖ ≤ 3 * (R * (8 * (κ n * ε'' n))) / 2},
+          g n (equivRealProdCLM w) < η) := by
+  obtain ⟨ρ, ⟨hρs, hρa⟩, hρ⟩ := ((hsub.and hann).and self_mem_nhdsWithin).exists
+  refine ⟨ρ, hρ, ?_, ?_, fun η hη ↦ ?_⟩
+  · filter_upwards [hρs] with n hn
+    rwa [show 8 * (κ n * ε'' n) / 4 = 2 * (κ n * ε'' n) by ring]
+  · filter_upwards [hρa] with n hn
+    rw [show 8 * (κ n * ε'' n) / 4 = 2 * (κ n * ε'' n) by ring]
+    exact hn.trans_le hδ
+  · -- The inner collars at `R` for the scale `8 κₙ ε''ₙ` are those of `hin` at `8 R`.
+    filter_upwards [(tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 8)).eventually
+      (hin η hη)] with R hR
+    simpa only [fun x : ℝ ↦ show R * (8 * x) = 8 * R * x by ring, id] using hR
+
+end SymplecticGeometry
 
 namespace TauCeti.SmoothTwoForm
 
@@ -613,9 +668,9 @@ scales `ε''ₙ`, centres `s''ₙ` and unit-disc energy `a''`, have `m' z ≤ a'
 lie in each neighbourhood of `c₀` and eventually carry energy less than `δ`, and such that for
 every `η' > 0` and all large `R` the collars `R (8 κₙ ε''ₙ) / 2 ≤ |w - σₙ| ≤ 3 R (8 κₙ ε''ₙ) / 2`
 eventually carry energy less than `η'`. The two energy bounds are the bounds `annulus` and
-`inner` written for the child scale `8 κₙ ε''ₙ`, and only the first of them constrains `ρ`: the
-annuli of every radius lie in each neighbourhood of `c₀`
-(`IsBubbleLevel.eventually_forall_mem_of_isConvergentRoot`). -/
+`inner` written for the child scale `8 κₙ ε''ₙ` (`SymplecticGeometry.exists_pos_neck_of_annulus`),
+and only the first of them constrains `ρ`: the annuli of every radius lie in each neighbourhood
+of `c₀` (`IsBubbleLevel.eventually_forall_mem_of_isConvergentRoot`). -/
 theorem IsSmallNeck.exists_pos_neck_of_isConvergentRoot {η δ : ℝ} {c₀ z : ℝ × ℝ}
     {ε'' : ℕ → ℝ} {s'' : ℕ → ℝ × ℝ} {Z'' : Finset (ℝ × ℝ)} {v'' : ℝ × ℝ → M} {q'' : M}
     {m'' : ℝ × ℝ → ℝ} {a'' : ℝ}
@@ -641,16 +696,11 @@ theorem IsSmallNeck.exists_pos_neck_of_isConvergentRoot {η δ : ℝ} {c₀ z : 
           ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
             3 * (R * (8 * (ε n * ε' n * ε'' n))) / 2},
           ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < η') := by
-  have h8 : ∀ R x : ℝ, R * (8 * x) = 8 * R * x := fun _ _ ↦ by ring
-  have h84 : ∀ x : ℝ, 8 * x / 4 = 2 * x := fun _ ↦ by ring
-  obtain ⟨ρ, hρE, hρ⟩ := ((hneck.annulus hc hmη).and self_mem_nhdsWithin).exists
-  refine ⟨ρ, hρ, fun U hU ↦ ?_, ?_, fun η' hη' ↦ ?_⟩
-  · exact (hlevel.eventually_forall_mem_of_isConvergentRoot hP hc hU ρ).mono
-      fun _ hn w hw ↦ hn w hw.2
-  · simpa only [h84] using hρE
-  · filter_upwards [(tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 8)).eventually
-      (hneck.inner hc η' hη')] with R hR
-    simpa only [h8, id] using hR
+  obtain ⟨ρ, hρ, -, hE, hin⟩ := SymplecticGeometry.exists_pos_neck_of_annulus (Ω := fun _ ↦ univ)
+    le_rfl (.of_forall fun _ ↦ .of_forall fun _ _ _ ↦ mem_univ _) (hneck.annulus hc hmη)
+    (hneck.inner hc)
+  exact ⟨ρ, hρ, fun U hU ↦ (hlevel.eventually_forall_mem_of_isConvergentRoot hP hc hU ρ).mono
+    fun _ hn w hw ↦ hn w hw.2, hE, hin⟩
 
 /-- **A bubble tree with neck energy below `δ`.** A bubble tree with mass gap `η`
 (`TauCeti.SmoothTwoForm.IsBubbleTree`) with the neck bounds of `IsSmallNeck`, with threshold `δ`

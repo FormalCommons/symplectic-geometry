@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Limit
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.NotBubbling
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Coordinates
 
 /-!
 # The limit of a sphere component at its node toward its parent sphere
@@ -32,7 +31,7 @@ point of the parent is left to a later step.
 
 The node is one point of the punctured domain, the point of `v k` at its flag point toward its
 parent and the point of `u k` toward `v k`
-(`SymplecticGeometry.Floer.TrajectoryDomain.spherePoint_flagPoint_parentDart_of_parent_eq_some`),
+(`SymplecticGeometry.Floer.PreTrajectory.sphereMap_flagPoint_parentDart_of_parent_eq_some`),
 so the two sphere maps take the same value there. Along `v k`, read at `∞`, these values tend
 to the value of the limit sphere of `v k` at `∞`
 (`SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.tendsto_sphereMap_infty`); along `u k`,
@@ -100,9 +99,8 @@ theorem w₀_infty_eq_of_parent_eq_some {δ η δ' η' : ℝ}
     · exact Lu.tendsto_sphereMap_of_tendsto_invChart_symm hind hζ hz hZ
   -- These are the values of the maps of `v k` at their node toward `u k`, read at `∞`.
   refine tendsto_nhds_unique ((Lv.tendsto_sphereMap_infty h0).congr fun k ↦ ?_) hu
-  rw [PreTrajectory.sphereMap_apply, PreTrajectory.sphereMap_apply, hg,
-    Diffeomorph.apply_symm_apply,
-    (x k).domain.spherePoint_flagPoint_parentDart_of_parent_eq_some (hp k)]
+  rw [hg, Diffeomorph.apply_symm_apply,
+    (x k).sphereMap_flagPoint_parentDart_of_parent_eq_some (hp k)]
 
 end SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
 

@@ -88,6 +88,40 @@ theorem mem_atLevel_faces :
   rw [atLevel_eq_map]
   exact mem_map_faces
 
+/-- A finite set `σ` is a face of `K` exactly when its copy at height `c` is a face of the copy
+of `K` there. -/
+@[simp]
+theorem map_sectL_mem_atLevel_faces_iff {σ : Finset E} :
+    σ.map (Function.Embedding.sectL E c) ∈ (K.atLevel c).faces ↔ σ ∈ K.faces := by
+  rw [mem_atLevel_faces]
+  refine ⟨fun ⟨τ, hτ, hτσ⟩ => ?_, fun hσ => ⟨σ, hσ, by simp⟩⟩
+  rw [Finset.coe_map] at hτσ
+  rwa [← Finset.coe_inj.mp ((Prod.mk_left_injective c).image_injective hτσ)]
+
+/-- The point `(v, c)` is a vertex of the copy of `K` at height `c` exactly when `v` is a vertex
+of `K`. -/
+@[simp]
+theorem mk_mem_atLevel_vertices_iff {v : E} :
+    (v, c) ∈ (K.atLevel c).vertices ↔ v ∈ K.vertices := by
+  rw [mem_vertices, mem_vertices, ← map_sectL_mem_atLevel_faces_iff (K := K), Finset.map_singleton,
+    Function.Embedding.sectL_apply]
+
+/-- If the faces of a complex `Q` in `E × 𝕜` that lie at height `c` form the copy of `K` there,
+a finite set `σ` is a face of `K` exactly when its copy at height `c` is a face of `Q`. -/
+theorem map_sectL_mem_faces_iff_of_restrict_eq_atLevel {Q : SimplicialComplex 𝕜 (E × 𝕜)}
+    (h : Q.restrict {p | p.2 = c} = K.atLevel c) {σ : Finset E} :
+    σ.map (Function.Embedding.sectL E c) ∈ Q.faces ↔ σ ∈ K.faces := by
+  rw [← map_sectL_mem_atLevel_faces_iff (K := K), ← h, mem_restrict_faces]
+  simp [Set.subset_def]
+
+/-- If the faces of a complex `Q` in `E × 𝕜` that lie at height `c` form the copy of `K` there,
+the point `(v, c)` is a vertex of `Q` exactly when `v` is a vertex of `K`. -/
+theorem mk_mem_vertices_iff_of_restrict_eq_atLevel {Q : SimplicialComplex 𝕜 (E × 𝕜)}
+    (h : Q.restrict {p | p.2 = c} = K.atLevel c) {v : E} :
+    (v, c) ∈ Q.vertices ↔ v ∈ K.vertices := by
+  rw [← mk_mem_atLevel_vertices_iff (K := K), ← h, mem_vertices, mem_vertices, mem_restrict_faces]
+  simp
+
 theorem image_mem_atLevel_faces [DecidableEq E] [DecidableEq 𝕜] {s : Finset E}
     (hs : s ∈ K.faces) : s.image (fun x => (x, c)) ∈ (K.atLevel c).faces := by
   rw [atLevel_eq_map]
