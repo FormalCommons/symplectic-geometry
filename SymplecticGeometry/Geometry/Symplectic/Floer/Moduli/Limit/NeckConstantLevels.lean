@@ -139,7 +139,8 @@ tree spliced at the leaf `e none`. -/
 theorem isAttached_splice_neckSphere (hroot : R.root ∉ range e)
     (hleaf : ∀ a r, R.parent r ≠ some (e a)) {u : T.ι → OnePoint ℂ → M}
     (hu : T.IsAttached u) {v : s → OnePoint ℂ → M} (hv : ∀ a, v a ∞ = u j ∞) :
-    (T.splice j R (e none) (hleaf none)).IsAttached (spliceSphere u (neckSphere e v (u j ∞))) := by
+    (T.splice j R (e none) (hleaf none)).IsAttached
+      fun x ↦ spliceSphere u (neckSphere e v (u j ∞)) (eraseEquiv x) := by
   refine isAttached_spliceSphere hu (isAttached_neckSphere (fun a ↦ hleaf (some a)) hv)
     (fun i hi ↦ ?_) fun p hp ↦ ?_
   · rw [neckSphere_of_notMem_range e v _ hroot]
@@ -157,7 +158,8 @@ theorem sum_splice_neckSphere [Fintype s] (hleaf : ∀ a r, R.parent r ≠ some 
     {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β) (u : T.ι → OnePoint ℂ → M)
     (v : s → OnePoint ℂ → M) {_ : Fintype (T.splice j R (e none) (hleaf none)).ι}
     (hf : f (fun _ ↦ u j ∞) = 0) :
-    ∑ x : (T.splice j R (e none) (hleaf none)).ι, f (spliceSphere u (neckSphere e v (u j ∞)) x) =
+    ∑ x : (T.splice j R (e none) (hleaf none)).ι,
+        f (spliceSphere u (neckSphere e v (u j ∞)) (eraseEquiv x)) =
       ∑ a, f (u a) + ∑ a, f (v a) := by
   classical
   rw [sum_spliceSphere]
@@ -178,9 +180,9 @@ Then along a subsequence `φ` there are a tree `R` of rescaled differences of th
 at `T.w j`, with its embedding `e` of `Option s` (`none` for the centre of `j`), and centres and
 scales of its levels (`IsRescalingTree`), such that the tree `T.splice j R (e none) _`, which
 puts `R` into the neck above `j` with `j` in place of the leaf `e none`, has the following
-properties for the spheres `spliceSphere u (neckSphere e v (u j ∞))`, which are those of `T` on
-the levels of `T`, `v a` on the level of the component `a`, and constant at `u j ∞` on the other
-levels of `R`:
+properties for the spheres `spliceSphere u (neckSphere e v (u j ∞))`, read on its levels through
+`eraseEquiv`, which are those of `T` on the levels of `T`, `v a` on the level of the component
+`a`, and constant at `u j ∞` on the other levels of `R`:
 
 * they are attached;
 * every inserted constant level has at least two children;
@@ -198,14 +200,17 @@ theorem exists_strictMono_isRescalingTree_splice {s : Type} [Fintype s] [Nonempt
       R.IsRescalingTree (fun a ν ↦ a.elim (p ν) (y · ν)) (T.w j) φ e c ε ∧
       ∃ hleaf : ∀ a r, R.parent r ≠ some (e a),
         (T.splice j R (e none) (hleaf none)).IsAttached
-          (spliceSphere u (neckSphere e v (u j ∞))) ∧
-        (∀ x : (T.splice j R (e none) (hleaf none)).ι, (∃ r ∉ range e, x.val = .inr r) →
+          (fun x ↦ spliceSphere u (neckSphere e v (u j ∞)) (eraseEquiv x)) ∧
+        (∀ x : (T.splice j R (e none) (hleaf none)).ι,
+          (∃ r ∉ range e, (eraseEquiv x).val = .inr r) →
           2 ≤ Nat.card {b // (T.splice j R (e none) (hleaf none)).parent b = some x}) ∧
-        (∀ x b : (T.splice j R (e none) (hleaf none)).ι, (∃ a, x.val = .inr (e (some a))) →
+        (∀ x b : (T.splice j R (e none) (hleaf none)).ι,
+          (∃ a, (eraseEquiv x).val = .inr (e (some a))) →
           (T.splice j R (e none) (hleaf none)).parent b ≠ some x) ∧
         ∀ {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β), f (fun _ ↦ u j ∞) = 0 →
           ∑ x ∈ @Finset.univ _ (T.splice j R (e none) (hleaf none)).fintype,
-            f (spliceSphere u (neckSphere e v (u j ∞)) x) = ∑ a, f (u a) + ∑ a, f (v a) := by
+            f (spliceSphere u (neckSphere e v (u j ∞)) (eraseEquiv x)) =
+              ∑ a, f (u a) + ∑ a, f (v a) := by
   have hs : 1 < Fintype.card (Option s) := by
     rw [Fintype.card_option]
     exact Nat.lt_add_of_pos_left Fintype.card_pos
@@ -214,10 +219,16 @@ theorem exists_strictMono_isRescalingTree_splice {s : Type} [Fintype s] [Nonempt
   refine ⟨φ, hφ, R, e, c, ε, hR, hR.parent_ne_some_apply,
     isAttached_splice_neckSphere hR.root_notMem_range hR.parent_ne_some_apply hu hv,
     ?_, ?_, fun f hf ↦ sum_splice_neckSphere _ f u v hf⟩
-  · rintro ⟨_, hx⟩ ⟨r, hr, rfl⟩
+  · intro x ⟨r, hr, hx⟩
+    obtain ⟨⟨_, h⟩, rfl⟩ := eraseEquiv.symm.surjective x
+    rw [Equiv.apply_symm_apply] at hx
+    subst hx
     exact (hR.two_le_natCard hr).trans
       (natCard_parent_eq_some_le_natCard_splice_inr fun h ↦ hr ⟨none, h.symm⟩)
-  · rintro ⟨_, hx⟩ b ⟨a, rfl⟩
+  · intro x b ⟨a, hx⟩
+    obtain ⟨⟨_, h⟩, rfl⟩ := eraseEquiv.symm.surjective x
+    rw [Equiv.apply_symm_apply] at hx
+    subst hx
     exact splice_parent_ne_some_inr (hR.parent_ne_some_apply (some a))
       (fun h ↦ Option.some_ne_none a (e.injective h)) b
 

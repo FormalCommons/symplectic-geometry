@@ -8,10 +8,17 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Geometry.Manifold.MFDeriv.Basic
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
+public import Mathlib.Analysis.Calculus.DifferentialForm.Basic
+public import Mathlib.Analysis.Normed.Module.Alternating.Curry
+public import TauCeti.Geometry.Manifold.DifferentialForm.Closed.Basic
+public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Contraction
 public import TauCeti.Geometry.Manifold.MFDeriv.Curve
+import TauCeti.Geometry.Manifold.ContMDiff.Prod
+import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Derivative
+import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ModelSpace
 
 /-!
-# The velocity field of a family of charts, and the chain rule
+# The velocity field of a family of charts, the chain rule, and the form `ι_{Y_t} σ`
 
 Let `κ : ℝ × F → M` be a family of maps `κ t = κ (t, ·)` from a real normed space `F` to a
 manifold `M`, such as the periodic family of Darboux charts along a loop of
@@ -24,10 +31,20 @@ unique vector `Y_t (y)` of `F`: the velocity field of the family read in the cha
 in reading Floer's equation on `M` in such a family of charts, towards the exponential decay of
 Floer cylinders at their ends (see [Salamon1999], Lecture 2).
 
+If moreover each `κ t` pulls a closed two-form `θ` on `M` back to a constant two-form `σ` on an
+open set `U` of `F`, as each Darboux chart above pulls `θ` back to `ω₀` on its ball
+(`TauCeti.SmoothTwoForm.isSymplecticMapOn_iff_mpullback_apply`), then the one-form
+`ι_{Y_t} σ = σ (Y_t, ·)` is closed on `U`. The derivative in `t` of `(κ t)^* θ = σ` vanishes,
+and Tau Ceti's Cartan formula for a moving map, `TauCeti.hasDerivAt_mpullback_family`, writes it
+as `d` of the contraction of `θ` along `κ t` and `∂ₜ κ`, which is `ι_{Y_t} σ` on `U`. The form
+is smooth in `(t, y)`, being read off the pull-back of `θ` along `κ` on `ℝ × F`, evaluated on
+`(1, 0)` and `(0, v)`. It is the form whose primitive corrects the Hamiltonian in these charts.
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.loopChartField I κ t y`: the vector `(d κ_t (y))⁻¹ (∂ₜ κ (t, y))`
   of `F`, with `Y_t (y) = 0` where `d κ_t (y)` is not invertible (`ContinuousLinearMap.inverse`).
+* `SymplecticGeometry.Floer.loopChartForm I σ κ t y`: the one-form `ι_{Y_t (y)} σ` on `F`.
 
 ## Main results
 
@@ -43,6 +60,11 @@ Floer cylinders at their ends (see [Salamon1999], Lecture 2).
 * `SymplecticGeometry.Floer.curveVelocity_comp_eq_mfderiv_apply_add_loopChartField`: the chain
   rule `∂ₜ (κ (t, v t)) = d κ_t (v t) (v' t + Y_t (v t))`, a case of Tau Ceti's
   `TauCeti.Manifold.curveVelocity_apply_curve`.
+* `SymplecticGeometry.Floer.loopChartForm_eq_contractionAlongMap`: `ι_{Y_t} σ` is the contraction
+  `TauCeti.contractionAlongMap` of `θ` along `κ t` and `∂ₜ κ`.
+* `SymplecticGeometry.Floer.extDeriv_loopChartForm_eq_zero`: `ι_{Y_t} σ` is closed on `U`.
+* `SymplecticGeometry.Floer.contDiffOn_loopChartForm`: it is smooth in `(t, y)` on `ℝ × U`, and
+  `SymplecticGeometry.Floer.periodic_loopChartForm`: it has period `c` in `t` when `κ` has.
 
 ## References
 
@@ -51,8 +73,8 @@ Floer cylinders at their ends (see [Salamon1999], Lecture 2).
 
 public section
 
-open Function TauCeti.Manifold
-open scoped Manifold
+open Function Set TauCeti TauCeti.Manifold
+open scoped Manifold ContDiff
 
 
 namespace SymplecticGeometry.Floer
@@ -118,6 +140,117 @@ theorem curveVelocity_comp_eq_mfderiv_apply_add_loopChartField {κ : ℝ × F �
   -- `map_add` does not rewrite here: the argument of `d κ_t (v t)` lives in
   -- `TangentSpace 𝓘(ℝ, F) (v t)`, which is `F` only up to unfolding.
   exact (map_add _ _ _).symm
+
+/-! ### The one-form `ι_{Y_t} σ` -/
+
+variable (I) in
+/-- The one-form `ι_{Y_t} σ = σ (Y_t (y), ·)` on `F`, for a constant two-form `σ` on `F` and
+the velocity field `Y_t = loopChartField I κ t` of the family `κ`. Where each `κ t` pulls a
+closed two-form `θ` on `M` back to `σ` and has invertible differential, this form is closed
+(`SymplecticGeometry.Floer.extDeriv_loopChartForm_eq_zero`). -/
+noncomputable def loopChartForm (σ : F [⋀^Fin 2]→L[ℝ] ℝ) (κ : ℝ × F → M) (t : ℝ) (y : F) :
+    F [⋀^Fin 1]→L[ℝ] ℝ :=
+  σ.curryLeft (loopChartField I κ t y)
+
+variable (I) in
+theorem loopChartForm_def (σ : F [⋀^Fin 2]→L[ℝ] ℝ) (κ : ℝ × F → M) (t : ℝ) (y : F) :
+    loopChartForm I σ κ t y = σ.curryLeft (loopChartField I κ t y) :=
+  (rfl)
+
+/-- The one-form `ι_{Y_t} σ` of a family of period `c` in the parameter has period `c`. -/
+theorem periodic_loopChartForm (σ : F [⋀^Fin 2]→L[ℝ] ℝ) {κ : ℝ × F → M} {c : ℝ}
+    (hκ : ∀ t y, κ (t + c, y) = κ (t, y)) : Periodic (loopChartForm I σ κ) c := fun t ↦ by
+  ext y
+  rw [loopChartForm_def, loopChartForm_def, periodic_loopChartField hκ t]
+
+/-- Where `d κ_t (y)` is invertible and `κ t` pulls the two-form `θ` back to `σ` at `y`, the
+one-form `ι_{Y_t} σ` at `y` is the contraction of `θ` along `κ t` and the velocity
+`∂ₜ κ (t, ·)`: its value on `v` is `θ (∂ₜ κ (t, y), d κ_t (y) v)`. -/
+theorem loopChartForm_eq_contractionAlongMap {θ : RoughForm I M ℝ 2}
+    {σ : F [⋀^Fin 2]→L[ℝ] ℝ} {κ : ℝ × F → M} {t : ℝ} {y : F}
+    (hinv : (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible)
+    (hσ : mpullback 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) θ y = σ) :
+    loopChartForm I σ κ t y = contractionAlongMap 𝓘(ℝ, F) I (fun y ↦ κ (t, y))
+      (fun y ↦ curveVelocity I (fun u ↦ κ (u, y)) t) θ y := by
+  rw [contractionAlongMap_apply_eq_curryLeft, loopChartForm_def, ← hσ,
+    mpullback_apply_eq_compContinuousLinearMapCLM,
+    ContinuousAlternatingMap.compContinuousLinearMapCLM_apply]
+  refine (ContinuousAlternatingMap.curryLeft_compContinuousLinearMap (E := F) (F := E) _ _ _).trans
+    ?_
+  congr 2
+  exact mfderiv_apply_loopChartField hinv
+
+variable [IsManifold I ∞ M]
+
+/-- **The one-form `ι_{Y_t} σ` is closed.** Let `θ` be a closed two-form on `M`, `U` an open
+subset of `F` containing `y`, and `κ` a family that is `C²` at `(t, y)`, with `d κ_t` invertible
+on `U` and each `κ u` pulling `θ` back to the constant form `σ` on `U`. Then
+`d (ι_{Y_t} σ) = 0` at `y`: the derivative in `t` of `(κ t)^* θ = σ` vanishes, and by Cartan's
+formula for a moving map it is `d (ι_{Y_t} σ)` near `y`. -/
+theorem extDeriv_loopChartForm_eq_zero {θ : SmoothForm I M ℝ 2} (hθ : θ.IsClosed)
+    {σ : F [⋀^Fin 2]→L[ℝ] ℝ} {κ : ℝ × F → M} {U : Set F} (hU : IsOpen U)
+    (hσ : ∀ t, ∀ y ∈ U, mpullback 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) θ.val y = σ)
+    {t : ℝ} {y : F} (hy : y ∈ U) (hκ : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, F)) I 2 κ (t, y))
+    (hinv : ∀ z ∈ U, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) z).IsInvertible) :
+    extDeriv (loopChartForm I σ κ t) y = 0 := by
+  have hd := hasDerivAt_mpullback_family (p := fun u y ↦ κ (u, y)) hκ
+    ((θ.contMDiff (κ (t, y))).of_le (by simp))
+  have h0 := (hasDerivAt_const t σ).unique <| hd.congr_of_eventuallyEq (f₁ := fun _ : ℝ ↦ σ)
+    (Filter.Eventually.of_forall fun u ↦ (hσ u y hy).symm)
+  rw [(SmoothForm.isClosed_def θ).1 hθ, map_zero, Pi.zero_apply, add_zero,
+    mextDeriv_eq_extDeriv] at h0
+  refine (Filter.EventuallyEq.extDeriv_eq ?_).trans h0.symm
+  filter_upwards [hU.mem_nhds hy] with z hz
+  exact loopChartForm_eq_contractionAlongMap (θ := θ.val) (hinv z hz) (hσ t z hz)
+
+/-- **The one-form `ι_{Y_t} σ` is jointly smooth.** Let `U` be an open subset of `F` and `κ` a
+family that is smooth on `ℝ × U`, with `d κ_t` invertible on `U` and each `κ t` pulling the
+two-form `θ` back to the constant form `σ` on `U`. Then `(t, y) ↦ ι_{Y_t (y)} σ` is smooth on
+`ℝ × U`: its value on `v` is that of the pull-back of `θ` along `κ` on `(1, 0)` and `(0, v)`. -/
+theorem contDiffOn_loopChartForm {θ : SmoothForm I M ℝ 2} {σ : F [⋀^Fin 2]→L[ℝ] ℝ}
+    {κ : ℝ × F → M} {U : Set F} (hU : IsOpen U)
+    (hκ : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I ∞ κ (univ ×ˢ U))
+    (hinv : ∀ t, ∀ y ∈ U, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible)
+    (hσ : ∀ t, ∀ y ∈ U, mpullback 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) θ.val y = σ) :
+    ContDiffOn ℝ ∞ (fun q : ℝ × F ↦ loopChartForm I σ κ q.1 q.2) (univ ×ˢ U) := by
+  have hUo : IsOpen (univ ×ˢ U : Set (ℝ × F)) := isOpen_univ.prod hU
+  have hκ' := contMDiffOn_prod_modelWithCornersSelf_iff.1 hκ
+  -- `A ↦ A ((1, 0), (0, ·))`, a continuous linear map
+  let L : ((ℝ × F) [⋀^Fin 2]→L[ℝ] ℝ) →L[ℝ] F [⋀^Fin 1]→L[ℝ] ℝ :=
+    (ContinuousAlternatingMap.compContinuousLinearMapCLM (ContinuousLinearMap.inr ℝ ℝ F)).comp
+      ((ContinuousLinearMap.apply ℝ _ ((1 : ℝ), (0 : F))).comp
+        ContinuousAlternatingMap.curryLeftLI.toContinuousLinearMap)
+  refine (L.contDiff.comp_contDiffOn (SmoothForm.contDiffOn_mpullback θ hUo hκ')).congr
+    fun ⟨t, y⟩ ⟨_, hy⟩ ↦ ?_
+  have hd : MDifferentiableAt 𝓘(ℝ, ℝ × F) I κ (t, y) :=
+    ((hκ' _ ⟨mem_univ t, hy⟩).contMDiffAt
+      (hUo.mem_nhds ⟨mem_univ t, hy⟩)).mdifferentiableAt (by simp)
+  set A : (ℝ × F) [⋀^Fin 2]→L[ℝ] ℝ := mpullback 𝓘(ℝ, ℝ × F) I κ θ.val (t, y)
+  -- the value of the pull-back, typed on `TangentSpace`, read as a flat alternating map
+  change _ = L A
+  ext v
+  rw [loopChartForm_eq_contractionAlongMap (θ := θ.val) (hinv t y hy) (hσ t y hy)]
+  refine (contractionAlongMap_apply _ _ θ.val y v).trans ?_
+  simp only [L, ContinuousLinearMap.coe_comp, Function.comp_apply,
+    ContinuousAlternatingMap.compContinuousLinearMapCLM_apply, ContinuousLinearMap.apply_apply,
+    LinearIsometry.coe_toContinuousLinearMap, ContinuousAlternatingMap.curryLeftLI_apply,
+    ContinuousAlternatingMap.compContinuousLinearMap_apply,
+    ContinuousAlternatingMap.curryLeft_apply_apply]
+  refine Eq.trans ?_ (mpullback_apply (I := 𝓘(ℝ, ℝ × F)) (I' := I) κ θ.val (t, y) _).symm
+  congr 1
+  funext i
+  cases i using Fin.cases with
+  | zero =>
+    have h := (hd.hasMFDerivAt.comp t
+      (hasFDerivAt_prodMk_left (𝕜 := ℝ) t y).hasMFDerivAt).mfderiv
+    simp only [Matrix.cons_val_zero]
+    rw [curveVelocity_apply]
+    exact congrArg (fun L ↦ L (1 : ℝ)) h
+  | succ i =>
+    have h := (hd.hasMFDerivAt.comp y
+      (hasFDerivAt_prodMk_right (𝕜 := ℝ) t y).hasMFDerivAt).mfderiv
+    simp only [Matrix.cons_val_succ, Function.comp_apply]
+    exact congrArg (fun L ↦ L (v i)) h
 
 end SymplecticGeometry.Floer
 
