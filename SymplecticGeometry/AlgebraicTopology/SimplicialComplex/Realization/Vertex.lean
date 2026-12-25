@@ -27,6 +27,8 @@ Tau Ceti's image complex `L.map f hf haff`. It then identifies the vertex types 
 complexes, as a simplicial isomorphism of their vertex schemes, and takes a point with given
 barycentric coordinates to the point with the same coordinates on the image vertices, since on
 each simplex `f` agrees with an affine map (`AbstractSimplicialComplex.apply_linearExtension`).
+A linear order on the vertices of `L` is carried along this identification to the vertices of the
+image, which have no order of their own.
 
 ## Main definitions
 
@@ -39,6 +41,10 @@ each simplex `f` agrees with an affine map (`AbstractSimplicialComplex.apply_lin
   realization and that of Tau Ceti's vertex scheme of `L`.
 * `Geometry.SimplicialComplex.Vertex.equivMap`: the bijection `v ↦ f v` from the vertices of `L`
   onto those of its image under a simplexwise affine injection `f`.
+* `Geometry.SimplicialComplex.Vertex.mapLinearOrder`,
+  `Geometry.SimplicialComplex.Vertex.orderIsoMap`: for a linear order on the vertices of `L`, the
+  order that `equivMap` carries to the vertices of the image, and `equivMap` as an order
+  isomorphism for it.
 
 ## Main results
 
@@ -285,6 +291,51 @@ theorem map_equivMap [DecidableEq (Vertex (L.map f hf haff))] :
     refine ⟨σ, hs, Finset.map_injective
       (⟨Vertex.val, val_injective⟩ : Vertex (L.map f hf haff) ↪ F) ?_⟩
     rw [map_val_image_equivMap, ← Finset.coe_inj, Finset.coe_image, hsτ]
+
+variable {hf haff} {N : SimplicialComplex 𝕜 F} [LinearOrder (Vertex L)]
+
+/-- Let `f` be injective on the space of `L` and affine on each of its closed simplices, and let
+`N` be the image complex `L.map f hf haff`. This is the order of the vertices of `L`, carried to
+the vertices of `N` along `v ↦ f v` (`equivMap`). It is not an instance, since `Vertex N` may
+carry other orders. -/
+@[implicit_reducible]
+def mapLinearOrder (hN : L.map f hf haff = N) : LinearOrder (Vertex N) :=
+  LinearOrder.lift' ((equivMap L hf haff).trans (Equiv.cast (congrArg Vertex hN))).symm
+    (Equiv.injective _)
+
+/-- The bijection `v ↦ f v` from the vertices of `L` onto those of the image complex
+`N = L.map f hf haff`, as an order isomorphism for the order of `Vertex L` and the order
+`mapLinearOrder` that it carries to `N`. -/
+def orderIsoMap (hN : L.map f hf haff = N) :
+    @OrderIso (Vertex L) (Vertex N) _ (mapLinearOrder L hN).toLE :=
+  letI := mapLinearOrder L hN
+  { toEquiv := (equivMap L hf haff).trans (Equiv.cast (congrArg Vertex hN))
+    map_rel_iff' {v w} := by
+      -- The order of `N` is lifted along the inverse of this bijection (`LinearOrder.lift'`).
+      change Equiv.symm _ (Equiv.trans _ _ v) ≤ Equiv.symm _ (Equiv.trans _ _ w) ↔ v ≤ w
+      simp only [Equiv.symm_apply_apply] }
+
+/-- The bijection underlying `orderIsoMap` is `equivMap`, read in `Vertex N` along
+`L.map f hf haff = N`. -/
+theorem orderIsoMap_toEquiv (hN : L.map f hf haff = N) :
+    (orderIsoMap L hN).toEquiv = (equivMap L hf haff).trans (Equiv.cast (congrArg Vertex hN)) :=
+  (rfl)
+
+/-- The order isomorphism `orderIsoMap` sends a vertex `v` of `L` to `f v`. -/
+@[simp]
+theorem orderIsoMap_apply_val (hN : L.map f hf haff = N) (v : Vertex L) :
+    (orderIsoMap L hN v).val = f v.val := by
+  let _ := mapLinearOrder L hN
+  rw [← OrderIso.coe_toEquiv, orderIsoMap_toEquiv]
+  subst hN
+  rw [Equiv.trans_apply, Equiv.cast_apply, cast_eq, equivMap_apply_val]
+
+/-- **The order of the vertices of the image.** Two vertices `f v` and `f w` of the image complex
+`N = L.map f hf haff` compare, for `mapLinearOrder`, as the vertices `v` and `w` of `L`. -/
+theorem mapLinearOrder_le_iff (hN : L.map f hf haff = N) (v w : Vertex L) :
+    (mapLinearOrder L hN).le (orderIsoMap L hN v) (orderIsoMap L hN w) ↔ v ≤ w :=
+  letI := mapLinearOrder L hN
+  (orderIsoMap L hN).le_iff_le
 
 end Map
 

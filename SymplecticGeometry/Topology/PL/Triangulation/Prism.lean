@@ -64,9 +64,9 @@ ordered as the vertices `v` of `s` (`Retriangulation.defaultVerticesOrderIso`).
 A map `G` that is injective on the space of `r.complex` and affine on each of its closed
 simplices carries `r.complex` to Tau Ceti's image complex `N = r.complex.map G`, and the vertices
 of `r` to those of `N` (`Geometry.SimplicialComplex.Vertex.equivMap`). For the order of `r`
-carried along this bijection (`Retriangulation.mapVertexLinearOrder`), the vertex `(v, 1)` of
-the subcomplex at level `1` corresponds to the vertex `G v` of `N` by an order isomorphism, which
-carries faces onto faces.
+carried along this bijection (`Geometry.SimplicialComplex.Vertex.mapLinearOrder`), the vertex
+`(v, 1)` of the subcomplex at level `1` corresponds to the vertex `G v` of `N` by an order
+isomorphism, which carries faces onto faces.
 
 ## Main definitions
 
@@ -84,7 +84,7 @@ carries faces onto faces.
   at level `1` are ordered as those of `r`, and those at level `0` as those of `s`.
 * `OrderedTriangulation.Retriangulation.prismLevelOneMapOrderIso`: the vertex `(v, 1)` of the
   subcomplex at level `1` corresponds to the vertex `G v` of `r.complex.map G`, preserving
-  the order `Retriangulation.mapVertexLinearOrder`.
+  the order `Geometry.SimplicialComplex.Vertex.mapLinearOrder`.
 
 ## Main results
 
@@ -663,11 +663,12 @@ variable {F : Type*} [AddCommGroup F] [Module ℝ F] {G : (s.ι → ℝ) → F}
 on the space of `r.complex` and affine on each of its closed simplices, and let `N` be the image
 complex `r.complex.map G`. The vertex `(v, 1)` of the subcomplex of the prism at level `1`
 corresponds to the vertex `G v` of `N`: this is `prismLevelOneOrderIso` followed by
-`mapVertexOrderIso`, an order isomorphism for the order `mapVertexLinearOrder` of `N`. -/
+`Vertex.orderIsoMap`, an order isomorphism for the order `Vertex.mapLinearOrder` of `N`. -/
 def prismLevelOneMapOrderIso (hGN : r.complex.map G hG haffG = N) :
-    @OrderIso (r.prismLevel 1).vertices (Vertex N) _ (r.mapVertexLinearOrder hGN).toLE :=
-  letI := r.mapVertexLinearOrder hGN
-  r.prismLevelOneOrderIso.trans (r.mapVertexOrderIso hGN)
+    @OrderIso (r.prismLevel 1).vertices (Vertex N) _
+      (Vertex.mapLinearOrder r.complex hGN).toLE :=
+  letI := Vertex.mapLinearOrder r.complex hGN
+  r.prismLevelOneOrderIso.trans (Vertex.orderIsoMap r.complex hGN)
 
 /-- The order isomorphism `prismLevelOneMapOrderIso` sends the vertex `p` of the subcomplex of
 the prism at level `1` to `G p.1`. -/
@@ -675,13 +676,13 @@ the prism at level `1` to `G p.1`. -/
 theorem prismLevelOneMapOrderIso_apply_val (hGN : r.complex.map G hG haffG = N)
     (p : (r.prismLevel 1).vertices) :
     (r.prismLevelOneMapOrderIso hGN p).val = G p.val.val.1 :=
-  r.mapVertexOrderIso_apply_val hGN _
+  Vertex.orderIsoMap_apply_val r.complex hGN _
 
 /-- The bijection underlying `prismLevelOneMapOrderIso` is that of `prismLevelOneOrderIso`
-followed by that of `mapVertexOrderIso`. -/
+followed by that of `Vertex.orderIsoMap`. -/
 theorem prismLevelOneMapOrderIso_toEquiv (hGN : r.complex.map G hG haffG = N) :
     (r.prismLevelOneMapOrderIso hGN).toEquiv =
-      r.prismLevelOneOrderIso.toEquiv.trans (r.mapVertexOrderIso hGN).toEquiv :=
+      r.prismLevelOneOrderIso.toEquiv.trans (Vertex.orderIsoMap r.complex hGN).toEquiv :=
   (rfl)
 
 /-- **The faces of level `1` of the prism correspond to those of `N`.** The order isomorphism
@@ -694,7 +695,7 @@ theorem map_prismLevelOneMapOrderIso [DecidableEq (Vertex N)]
         (r.prismLevelOneMapOrderIso hGN).toEquiv.toEmbedding =
       (Vertex.vertexScheme N).toPreAbstractSimplicialComplex := by
   subst hGN
-  rw [prismLevelOneMapOrderIso_toEquiv, mapVertexOrderIso_toEquiv, Equiv.cast_refl,
+  rw [prismLevelOneMapOrderIso_toEquiv, Vertex.orderIsoMap_toEquiv, Equiv.cast_refl,
     Equiv.trans_refl, Equiv.coe_toEmbedding, Equiv.coe_trans,
     ← PreAbstractSimplicialComplex.map_map, ← Equiv.coe_toEmbedding,
     map_prismLevelOneOrderIso]
