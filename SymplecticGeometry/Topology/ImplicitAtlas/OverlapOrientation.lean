@@ -304,6 +304,7 @@ noncomputable def chartOrientationSheafOverlapIso {I J : Finset A} (h : I ⊆ J)
       (𝒜.surjective_regZeroSetOverlapHom h)
       (𝒜.exists_restrictAction_eq_of_regZeroSetOverlapHom_eq h) ≪≫
     EquivariantStructure.invariantPushforwardIsoOfEq _ _
+      -- `by`: the type of `y` is known only once the source of the composite is elaborated
       (fun g y ↦ by
         exact congrArg (𝒜.footprintInterIso I J).hom
           (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction J) _ g y))
