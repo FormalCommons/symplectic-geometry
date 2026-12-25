@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ImageComplex
 public import SymplecticGeometry.Topology.PL.Triangulation.Retriangulation
+public import SymplecticGeometry.Topology.PL.Triangulation.Stratified
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Geometric
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.PolyhedronMap
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.IsPseudomanifold
@@ -59,6 +60,11 @@ of `r` over `A` is a triangulation of the polyhedron of `A` by `r`:
 For a cell `X` and a stratum `s`, the subcomplex of `r` over the subcomplex of `s` is the stratum
 subcomplex `SymplecticGeometry.PLCell.stratumSubcomplex r s`.
 
+The last section reads the strata of a stratified PL triangulation `T`
+(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation`) on a retriangulation `r` of
+its triangulation: a point of `M` lies in the closed stratum of `s` exactly when it corresponds to
+a point of the polyhedron of the subcomplex of `r` over the subcomplex of `s` in `T`.
+
 ## Main definitions
 
 * `OrderedTriangulation.Retriangulation.subcomplexOver`: the simplices of a retriangulation lying
@@ -80,6 +86,8 @@ subcomplex `SymplecticGeometry.PLCell.stratumSubcomplex r s`.
   at an index, the boundary condition of a cell holds for a family of subcomplexes exactly when
   it holds for the subcomplexes of `r` over them; in the same namespace,
   `forall_forall_mem_pseudomanifoldBoundary_subcomplexOver_iff` gives it for the whole family.
+* `OrderedTriangulation.StratifiedPLTriangulation.stratum_le_iff_mem_subcomplexOver`: the closed
+  strata of a stratified PL triangulation, read on a retriangulation of its triangulation.
 
 ## References
 
@@ -428,6 +436,25 @@ theorem forall_forall_mem_pseudomanifoldBoundary_subcomplexOver_iff {P : Type*} 
     (fun _ hu => hmono hu.le) (hd s)
 
 end Retriangulation
+
+/-! ### The strata of a stratified PL triangulation on a retriangulation -/
+
+namespace StratifiedPLTriangulation
+
+variable {M : Type*} [TopologicalSpace M] {I : Type*} [Preorder I] {t₀ : OrderedTriangulation M}
+  {stratum : M → I} (T : t₀.StratifiedPLTriangulation stratum)
+
+/-- **The strata of a stratified PL triangulation, read on a retriangulation.** For a stratified
+PL triangulation `T` and a retriangulation `r` of its triangulation, a point `x` lies in the
+closed stratum of `s` exactly when the inverse of the homeomorphism of `r` sends it into the
+polyhedron of the subcomplex of `r` over the subcomplex of `s` in `T`. -/
+theorem stratum_le_iff_mem_subcomplexOver (r : T.triangulation.Retriangulation) (x : M) (s : I) :
+    stratum x ≤ s ↔ r.toOrderedTriangulation.e.symm x ∈
+      realizationPolyhedron r.toOrderedTriangulation.K (r.subcomplexOver (T.subcomplex s)) := by
+  rw [r.mem_realizationPolyhedron_subcomplexOver_iff_e_symm_mem, Homeomorph.apply_symm_apply,
+    T.stratum_le_iff]
+
+end StratifiedPLTriangulation
 
 end OrderedTriangulation
 

@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Orientati
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Incidence
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face.Basic
+import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.CodimOne
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.Orientation
 
 /-!
@@ -76,16 +77,6 @@ universe u
 
 variable {X : PLCell.{u}}
 
-/-- The number of vertices of a stratum `atOne σ` of codimension one in the top stratum of the
-cylinder: `σ` is a top simplex of the triangulation of `X`. -/
-private theorem card_eq_of_cylinder_dim_interval_top_eq {σ : Face X.triangulation.K}
-    (hdim : X.cylinder.dim (interval ⊤ : X.CylinderIdx) =
-      X.cylinder.dim (atOne σ : X.CylinderIdx) + 1) :
-    #σ.val = X.dim ⊤ + 1 := by
-  rw [cylinder_dim_interval, cylinder_dim_atOne] at hdim
-  have := (X.triangulation.K.isRelLowerSet_faces.prop_of_mem σ.property).card_pos
-  omega
-
 /-- **The incidence map of the cylinder at `σ × {1}`, on vertices.** For a top simplex `σ` of the
 triangulation of `X` and an orientation `z` of `X`, the incidence map of `X.cylinder` from
 `interval ⊤` to `atOne σ` sends the orientation `z ⊠ [0, 1]`
@@ -103,7 +94,7 @@ theorem toFinsetFinsupp_incidence_orientationCylinderInterval_atOne
       Finsupp.single (σ.val.image fun a => toLex (a, (1 : Fin 2)))
         ((-1 : ℤ) ^ X.dim ⊤ * toFinsetFinsupp ℤ (X.dim ⊤) z.val σ.val) := by
   classical
-  have hσ := card_eq_of_cylinder_dim_interval_top_eq hdim
+  have hσ := (X.cylinder_dim_top_eq_dim_atOne_add_one_iff σ).mp (by rwa [cylinder_top])
   set f := toFinsetFinsupp ℤ (X.dim ⊤) z.val
   -- The part of `f` on the simplex `σ` is its coefficient there.
   have hf : f.filter (· ∈ PreAbstractSimplicialComplex.simplex σ.val) =

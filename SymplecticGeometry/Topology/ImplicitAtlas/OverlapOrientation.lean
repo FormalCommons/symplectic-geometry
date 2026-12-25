@@ -7,9 +7,12 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.FootprintOverlap
 public import SymplecticGeometry.Topology.ImplicitAtlas.SliceEquivariant
+public import SymplecticGeometry.Topology.Sheaves.Equivariant.Restrict.Basic
+public import SymplecticGeometry.Algebra.Group.Pi.Finset
+public import SymplecticGeometry.Topology.Sheaves.Equivariant.Quotient
 
 /-!
-# The comparison of the twisted orientation sheaves over `V_I ∩ V_J`
+# The comparison of the orientation sheaves over `V_I ∩ V_J`
 
 Let `𝒜` be an implicit atlas with boundary and `I ⊆ J`. Write `Z_I`, `Z_J` for the regular zero
 sets, `φ_I`, `φ_J` for their footprint maps onto the regular footprints `V_I`, `V_J`, `U_I` and
@@ -26,6 +29,11 @@ map `W_IJ → Z_I`) to the preimage `φ_J⁻¹ U_J`, which has the same points a
 `𝓕_I` to the preimages of `V_I ∩ V_J`, written as
 `SymplecticGeometry.EquivariantStructure.sheafRestrictInvariantPushforwardIso` writes them.
 
+Taking invariant sections, this gives the comparison of the chart orientation sheaves
+`chartOrientationSheaf 𝒜 k I` and `chartOrientationSheaf 𝒜 k J` over `V_I ∩ V_J`. The two live on
+the different spaces `V_I` and `V_J`; the comparison takes both to the one space `U_I`, through
+the homeomorphism `f = footprintInterIso I J : U_J ≅ U_I` that keeps each point of `X`.
+
 ## Main definitions and results
 
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapOrientationIso h`: the isomorphism from
@@ -38,6 +46,18 @@ map `W_IJ → Z_I`) to the preimage `φ_J⁻¹ U_J`, which has the same points a
   (`regZeroSetOverlapOrientationIso_def`).
 * `TauCeti.ImplicitAtlasWithBoundary.isHom_regZeroSetOverlapOrientationIso_hom`: it is
   `Γ_J`-equivariant, with `Γ_J` acting on the target through the restriction `Γ_J → Γ_I`.
+* `TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafOverlapIso h`: the isomorphism, on
+  `U_I`, from the `Γ_I`-invariant sections of the pushforward of the restriction of `𝓕_I` to
+  `φ_I⁻¹ U_I` to the pushforward along `f` of the `Γ_J`-invariant sections of the pushforward of
+  the restriction of `𝓕_J` to `φ_J⁻¹ U_J`, induced by the quotient map `p` and the inverse of
+  `regZeroSetOverlapOrientationIso h`; on sections, it pulls back along `p` and applies that
+  inverse (`chartOrientationSheafOverlapIso_hom_app_apply`).
+* `TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafIso h`: the isomorphism from the
+  restriction of `chartOrientationSheaf 𝒜 k I` to `U_I` to the pushforward along `f` of the
+  restriction of `chartOrientationSheaf 𝒜 k J` to `U_J`, which is
+  `chartOrientationSheafOverlapIso h` between the identifications of
+  `SymplecticGeometry.EquivariantStructure.sheafRestrictInvariantPushforwardIso`
+  (`chartOrientationSheafIso_def`).
 
 Neither local orientability nor the invertibility of the orders of the groups `Γ_α` is used.
 
@@ -51,7 +71,7 @@ Neither local orientability nor the invertibility of the orders of the groups `�
 
 public section
 
-open CategoryTheory TopCat TopologicalSpace SymplecticGeometry
+open CategoryTheory Opposite TopCat TopologicalSpace SymplecticGeometry
 open scoped TensorProduct
 
 universe w
@@ -175,6 +195,179 @@ theorem isHom_regZeroSetOverlapOrientationIso_hom {I J : Finset A} (h : I ⊆ J)
   rw [regZeroSetOverlapOrientationIso_hom, EquivariantStructure.restrict_def,
     EquivariantStructure.restrict_def]
   exact h1.comp (h2.comp h3)
+
+/-- **The comparison of the chart orientation sheaves over `V_I ∩ V_J`, on the preimages**, for
+`I ⊆ J`. Write `𝓕_I` for the sheaf `o_(X_I^reg) ⊗ o_(E_I)^∨` on `Z_I` with its `Γ_I`-action
+(`regZeroSetOrientationEquivariantStructure`), `q_I : φ_I⁻¹ U_I → U_I` for the restriction of the
+footprint map, and `f : U_J → U_I` for `(footprintInterIso I J).hom`. This is the isomorphism from
+the sheaf on `U_I` of `Γ_I`-invariant sections of the pushforward along `q_I` of `𝓕_I`
+restricted to `φ_I⁻¹ U_I`, to the pushforward along `f` of the sheaf on `U_J` of `Γ_J`-invariant
+sections of the pushforward along `q_J` of `𝓕_J` restricted to `φ_J⁻¹ U_J`. These are the forms
+that `SymplecticGeometry.EquivariantStructure.sheafRestrictInvariantPushforwardIso` gives to the
+restrictions of `chartOrientationSheaf 𝒜 k I` and `chartOrientationSheaf 𝒜 k J`. It is the
+composite (`chartOrientationSheafOverlapIso_def`) of
+
+* `SymplecticGeometry.EquivariantStructure.invariantPushforwardPullbackCompIso` for the quotient
+  map `p = regZeroSetOverlapHom h` by the kernel of the restriction `Γ_J → Γ_I`;
+* the map of invariant pushforwards that the inverse of the `Γ_J`-equivariant isomorphism
+  `regZeroSetOverlapOrientationIso h` induces;
+* the inverse of `SymplecticGeometry.EquivariantStructure.invariantPushforwardPushforwardIso`
+  for `f`, along the square `q_J ≫ f = p ≫ q_I`
+  (`regZeroSetOverlapHom_comp_ofHomRestrictPreimage`).
+
+On sections it is described by `chartOrientationSheafOverlapIso_hom_app_apply`. Neither local
+orientability nor the invertibility of the orders of the groups `Γ_α` is assumed. -/
+noncomputable def chartOrientationSheafOverlapIso {I J : Finset A} (h : I ⊆ J) :
+    ((𝒜.regZeroSetOrientationEquivariantStructure k I).restrict _
+        (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint I))
+          (𝒜.regZeroSetFootprint_restrictAction I) (𝒜.footprintInter I J))).invariantPushforward
+        ((𝒜.footprintInter I J).ofHomRestrictPreimage (ofHom (𝒜.regZeroSetFootprint I)))
+        (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction I) _) ≅
+      (Sheaf.pushforward _ (𝒜.footprintInterIso I J).hom).obj
+        (((𝒜.regZeroSetOrientationEquivariantStructure k J).restrict _
+          (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint J))
+            (𝒜.regZeroSetFootprint_restrictAction J) (𝒜.footprintInter J I))).invariantPushforward
+          ((𝒜.footprintInter J I).ofHomRestrictPreimage (ofHom (𝒜.regZeroSetFootprint J)))
+          (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction J) _)) :=
+  EquivariantStructure.invariantPushforwardPullbackCompIso _ (Finset.restrict₂MonoidHom Γ h)
+      (𝒜.regZeroSetOverlapHom h) (𝒜.regZeroSetOverlapHom_restrictAction h) _
+      (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction I) _)
+      (Finset.surjective_restrict₂MonoidHom Γ h) (𝒜.isOpenMap_regZeroSetOverlapHom h)
+      (𝒜.surjective_regZeroSetOverlapHom h)
+      (𝒜.exists_restrictAction_eq_of_regZeroSetOverlapHom_eq h) ≪≫
+    (EquivariantStructure.invariantPushforwardMapIso _ _ (𝒜.regZeroSetOverlapOrientationIso k h)
+      (𝒜.isHom_regZeroSetOverlapOrientationIso_hom k h)).symm ≪≫
+    (EquivariantStructure.invariantPushforwardPushforwardIso _ _ _ _
+      (𝒜.regZeroSetOverlapHom_comp_ofHomRestrictPreimage h).symm).symm
+
+theorem chartOrientationSheafOverlapIso_def {I J : Finset A} (h : I ⊆ J) :
+    𝒜.chartOrientationSheafOverlapIso k h =
+      EquivariantStructure.invariantPushforwardPullbackCompIso _ (Finset.restrict₂MonoidHom Γ h)
+          (𝒜.regZeroSetOverlapHom h) (𝒜.regZeroSetOverlapHom_restrictAction h) _
+          (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction I) _)
+          (Finset.surjective_restrict₂MonoidHom Γ h) (𝒜.isOpenMap_regZeroSetOverlapHom h)
+          (𝒜.surjective_regZeroSetOverlapHom h)
+          (𝒜.exists_restrictAction_eq_of_regZeroSetOverlapHom_eq h) ≪≫
+        (EquivariantStructure.invariantPushforwardMapIso _ _
+          (𝒜.regZeroSetOverlapOrientationIso k h)
+          (𝒜.isHom_regZeroSetOverlapOrientationIso_hom k h)).symm ≪≫
+        (EquivariantStructure.invariantPushforwardPushforwardIso _ _ _ _
+          (𝒜.regZeroSetOverlapHom_comp_ofHomRestrictPreimage h).symm).symm :=
+  (rfl)
+
+/-- **The sections of the comparison over `V_I ∩ V_J`, on the preimages.** Let `V` be open in
+`U_I = footprintInter I J` and `s` a `Γ_I`-invariant section over `q_I⁻¹ V` of the restriction of
+`𝓕_I = o_(X_I^reg) ⊗ o_(E_I)^∨` to `φ_I⁻¹ U_I`. Then `chartOrientationSheafOverlapIso h` maps it
+to the `Γ_J`-invariant section over `q_J⁻¹ (f⁻¹ V)` of the restriction of `𝓕_J` to `φ_J⁻¹ U_J`
+obtained by pulling `s` back along the footprint map `p = regZeroSetOverlapHom h` (the unit
+`F ⟶ p_* p^* F`), restricting it along `p⁻¹ (q_I⁻¹ V) = q_J⁻¹ (f⁻¹ V)`, and applying the inverse
+of `regZeroSetOverlapOrientationIso h`. -/
+theorem chartOrientationSheafOverlapIso_hom_app_apply {I J : Finset A} (h : I ⊆ J)
+    (V : Opens (𝒜.footprintInter I J))
+    (s : (((𝒜.regZeroSetOrientationEquivariantStructure k I).restrict _
+        (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint I))
+          (𝒜.regZeroSetFootprint_restrictAction I) (𝒜.footprintInter I J))).invariantPushforward
+        ((𝒜.footprintInter I J).ofHomRestrictPreimage (ofHom (𝒜.regZeroSetFootprint I)))
+        (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction I)
+          _)).obj.obj (op V)) :
+    (((𝒜.regZeroSetOrientationEquivariantStructure k J).restrict _
+        (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint J))
+          (𝒜.regZeroSetFootprint_restrictAction J)
+          (𝒜.footprintInter J I))).invariantPushforwardObjEquiv
+        ((𝒜.footprintInter J I).ofHomRestrictPreimage (ofHom (𝒜.regZeroSetFootprint J)))
+        (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction J) _)
+        ((Opens.map (𝒜.footprintInterIso I J).hom).obj V)
+        ((Sheaf.pushforwardObjObjIso (𝒜.footprintInterIso I J).hom
+          (((𝒜.regZeroSetOrientationEquivariantStructure k J).restrict _
+            (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint J))
+              (𝒜.regZeroSetFootprint_restrictAction J)
+              (𝒜.footprintInter J I))).invariantPushforward
+            ((𝒜.footprintInter J I).ofHomRestrictPreimage (ofHom (𝒜.regZeroSetFootprint J)))
+            (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction J) _))
+          V).hom
+          ((𝒜.chartOrientationSheafOverlapIso k h).hom.hom.app (op V) s)) :
+        ((Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal
+          ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I) :
+            Set (𝒜.regZeroSet J))))).obj
+          ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
+            (𝒜.regZeroSetOrientationSheaf k J))).obj.obj _) =
+      (𝒜.regZeroSetOverlapOrientationIso k h).inv.hom.app _
+        (((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapHom h)).obj
+          ((Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal
+            ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj (𝒜.footprintInter I J) :
+              Set (𝒜.regZeroSet I))))).obj
+            ((sheafCompose _ (ihom (ModuleCat.of k
+              (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+              (𝒜.regZeroSetOrientationSheaf k I)))).obj.map
+          (eqToHom (congrArg op (show (Opens.map (𝒜.regZeroSetOverlapHom h)).obj
+              ((Opens.map ((𝒜.footprintInter I J).ofHomRestrictPreimage
+                (ofHom (𝒜.regZeroSetFootprint I)))).obj V) =
+              (Opens.map ((𝒜.footprintInter J I).ofHomRestrictPreimage
+                (ofHom (𝒜.regZeroSetFootprint J)))).obj
+                ((Opens.map (𝒜.footprintInterIso I J).hom).obj V) by
+            rw [← Opens.map_comp_obj, ← Opens.map_comp_obj,
+              𝒜.regZeroSetOverlapHom_comp_ofHomRestrictPreimage h])))
+          ((Sheaf.pullbackPushforwardUnit (𝒜.regZeroSetOverlapHom h)
+            ((Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal
+              ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj (𝒜.footprintInter I J) :
+                Set (𝒜.regZeroSet I))))).obj
+              ((sheafCompose _ (ihom (ModuleCat.of k
+                (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+                (𝒜.regZeroSetOrientationSheaf k I)))).app _
+            (((𝒜.regZeroSetOrientationEquivariantStructure k I).restrict _
+              (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint I))
+                (𝒜.regZeroSetFootprint_restrictAction I)
+                (𝒜.footprintInter I J))).invariantPushforwardObjEquiv
+              ((𝒜.footprintInter I J).ofHomRestrictPreimage (ofHom (𝒜.regZeroSetFootprint I)))
+              (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction I) _)
+              V s).val)) := by
+  rw [chartOrientationSheafOverlapIso_def]
+  simp only [Iso.trans_hom, Iso.symm_hom, ObjectProperty.FullSubcategory.comp_hom,
+    NatTrans.comp_app, ConcreteCategory.comp_apply]
+  open EquivariantStructure in
+  rw [coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIso_inv_app_apply,
+    invariantPushforwardMapIso_inv,
+    coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply,
+    coe_invariantPushforwardObjEquiv_invariantPushforwardPullbackCompIso_hom_app_apply]
+  exact (ConcreteCategory.congr_hom
+    ((𝒜.regZeroSetOverlapOrientationIso k h).inv.hom.naturality _) _).symm
+
+/-- **The comparison of the chart orientation sheaves over `V_I ∩ V_J`**, for `I ⊆ J`. With
+`U_I = footprintInter I J`, the open `V_I ∩ V_J` of the regular footprint `V_I`, and
+`U_J = footprintInter J I`, the same set as an open of `V_J`, this is the isomorphism from the
+restriction of `chartOrientationSheaf 𝒜 k I` to `U_I` to the pushforward, along the
+homeomorphism `footprintInterIso I J : U_J ≅ U_I` that keeps each point of `X`, of the
+restriction of `chartOrientationSheaf 𝒜 k J` to `U_J`. Both sheaves thus live on the one space
+`U_I`. It is `chartOrientationSheafOverlapIso h` between the identifications
+`SymplecticGeometry.EquivariantStructure.sheafRestrictInvariantPushforwardIso` of the
+restrictions of the chart sheaves with invariant pushforwards from the preimages of `U_I` and
+`U_J` (`chartOrientationSheafIso_def`). Neither local orientability nor the invertibility of the
+orders of the groups `Γ_α` is assumed. -/
+noncomputable def chartOrientationSheafIso {I J : Finset A} (h : I ⊆ J) :
+    (𝒜.footprintInter I J).sheafRestrict.obj (𝒜.chartOrientationSheaf k I) ≅
+      (Sheaf.pushforward _ (𝒜.footprintInterIso I J).hom).obj
+        ((𝒜.footprintInter J I).sheafRestrict.obj (𝒜.chartOrientationSheaf k J)) :=
+  (𝒜.footprintInter I J).sheafRestrict.mapIso (eqToIso (𝒜.chartOrientationSheaf_def k I)) ≪≫
+    (𝒜.regZeroSetOrientationEquivariantStructure k I).sheafRestrictInvariantPushforwardIso _ _ _ ≪≫
+    𝒜.chartOrientationSheafOverlapIso k h ≪≫
+    (Sheaf.pushforward _ _).mapIso
+      ((𝒜.regZeroSetOrientationEquivariantStructure k J).sheafRestrictInvariantPushforwardIso _ _
+        _).symm ≪≫
+    (Sheaf.pushforward _ _).mapIso ((𝒜.footprintInter J I).sheafRestrict.mapIso
+      (eqToIso (𝒜.chartOrientationSheaf_def k J).symm))
+
+theorem chartOrientationSheafIso_def {I J : Finset A} (h : I ⊆ J) :
+    𝒜.chartOrientationSheafIso k h =
+      (𝒜.footprintInter I J).sheafRestrict.mapIso (eqToIso (𝒜.chartOrientationSheaf_def k I)) ≪≫
+        (𝒜.regZeroSetOrientationEquivariantStructure k I).sheafRestrictInvariantPushforwardIso
+          _ _ _ ≪≫
+        𝒜.chartOrientationSheafOverlapIso k h ≪≫
+        (Sheaf.pushforward _ _).mapIso
+          ((𝒜.regZeroSetOrientationEquivariantStructure k J).sheafRestrictInvariantPushforwardIso
+            _ _ _).symm ≪≫
+        (Sheaf.pushforward _ _).mapIso ((𝒜.footprintInter J I).sheafRestrict.mapIso
+          (eqToIso (𝒜.chartOrientationSheaf_def k J).symm)) :=
+  (rfl)
 
 end TauCeti.ImplicitAtlasWithBoundary
 
