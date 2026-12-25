@@ -163,8 +163,7 @@ theorem isLocallyOrientable_of_forall_eq_one {𝒜 : ImplicitAtlasWithBoundary �
   · obtain rfl := h I x hx hx₀ g hg
     exact (ImplicitAtlas.orientationTransport_eq_id_iff ρ hg n).1
       (ImplicitAtlas.orientationTransport_one ρ hg n)
-  · rw [← ImplicitAtlas.coe_restrictAct_apply (hC := 𝒜.act_mem_boundary)]
-    exact congrArg Subtype.val hg
+  · exact ImplicitAtlas.restrictAct_apply_eq_self_iff.1 hg
 
 /-- An atlas with boundary with trivial isotropy groups is locally orientable. -/
 theorem isLocallyOrientable_of_subsingleton [∀ α, Subsingleton (Γ α)]
@@ -194,7 +193,7 @@ theorem IsLocallyOrientable.stalkMap_eq_sign_smul
     exact 𝒜.regLocusStalkMap_eq_intCast_smul_of_mem_boundary k x hxb g hg
       (n := (d - 1 + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat) (by omega)
       (h.boundaryAtlas.localHomologyMap_eq hxreg (𝒜.mem_kuranishiZeroSet_boundaryAtlas.2 hx₀)
-        (Subtype.ext ((ImplicitAtlas.coe_restrictAct_apply _ _).trans hg)) (by omega))
+        (ImplicitAtlas.restrictAct_apply_eq_self_iff.2 hg) (by omega))
   · -- off the boundary
     have hn := 𝒜.nonneg_of_mem_regLocus x.property
     exact 𝒜.regLocusStalkMap_eq_intCast_smul k x hxb g hg
@@ -322,9 +321,8 @@ theorem isLocallyOrientable_iff_stalk {𝒜 : ImplicitAtlasWithBoundary Γ E ρ 
   · -- on the boundary, through the boundary atlas
     have hreg : (x : T I) ∈ 𝒜.regLocus I := by rw [regLocus_boundaryAtlas] at hx; exact hx
     let x' : 𝒜.regLocus I := ⟨x, hreg⟩
-    have hg' : act I g x' = x' := by
-      rw [← ImplicitAtlas.coe_restrictAct_apply (hC := 𝒜.act_mem_boundary)]
-      exact congrArg Subtype.val hg
+    have hg' : act I g x' = x' :=
+      (ImplicitAtlas.restrictAct_apply_eq_self_iff (hC := 𝒜.act_mem_boundary)).1 hg
     obtain ⟨n', hn', e, hxe⟩ := 𝒜.boundaryAtlas.exists_openPartialHomeomorph_of_mem_regLocus hx
     have hdim : n = Module.finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n'))) := by
       rw [finrank_ulift, finrank_euclideanSpace_fin]; omega
