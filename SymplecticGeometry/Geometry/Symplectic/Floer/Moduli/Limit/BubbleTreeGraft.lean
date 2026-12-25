@@ -192,10 +192,9 @@ parent and its bubbling point. The root is that of `T`. The hypotheses keep the 
 the children of a level distinct: two grafts at one level are at distinct points (`hpt`), and no
 graft is at the point of a child of its level in `T` (`hw`).
 
-Its levels are the sum `T.ι ⊕ Σ k, (S k).ι` (`graftEquiv`), on which maps such as spheres are
-given by `graftSphere`; the levels of `T` and of `S k` are seen in it through `graftInl` and
-`graftInr`. The body is exposed so that such maps apply to its levels. -/
-@[expose]
+Its levels are the sum `T.ι ⊕ Σ k, (S k).ι` (`graftEquiv`); the levels of `T` and of `S k` are
+seen in it through `graftInl` and `graftInr`, and maps on the spheres of its levels are given by
+`graftSphere`. -/
 def graft (hpt : ∀ k k', site k = site k' → pt k = pt k' → k = k')
     (hw : ∀ k b, T.parent b = some (site k) → T.w b ≠ pt k) : BubbleLevelTree w₀ where
   ι := T.ι ⊕ (Σ k, (S k).ι)
@@ -423,47 +422,27 @@ theorem natCard_parent_eq_some_le_natCard_graft_inr (k : κ) (j : (S k).ι) :
 
 section Sphere
 
-variable {T pt S} {M : Type*}
+variable {T site pt S hpt hw} {M : Type*}
 
-omit [Fintype κ] in
 /-- **The spheres of the levels of a grafted tree**, given maps `u a` on the spheres of the levels
 `a` of `T` and `v k j` on those of the levels `j` of each grafted tree `S k`. -/
 def graftSphere (u : T.ι → OnePoint ℂ → M) (v : (k : κ) → (S k).ι → OnePoint ℂ → M) :
-    T.ι ⊕ (Σ k, (S k).ι) → OnePoint ℂ → M :=
-  Sum.elim u fun x ↦ v x.1 x.2
-
-omit [Fintype κ] in
-@[simp]
-theorem graftSphere_inl (u : T.ι → OnePoint ℂ → M) (v : (k : κ) → (S k).ι → OnePoint ℂ → M)
-    (a : T.ι) : graftSphere u v (.inl a) = u a :=
-  (rfl)
-
-omit [Fintype κ] in
-@[simp]
-theorem graftSphere_inr (u : T.ι → OnePoint ℂ → M) (v : (k : κ) → (S k).ι → OnePoint ℂ → M)
-    (k : κ) (j : (S k).ι) : graftSphere u v (.inr ⟨k, j⟩) = v k j :=
-  (rfl)
+    (T.graft site pt S hpt hw).ι → OnePoint ℂ → M :=
+  Sum.elim u (fun x ↦ v x.1 x.2) ∘ (T.graftEquiv site pt S hpt hw).symm
 
 /-- The sphere of a level of `T` in the grafted tree is its sphere `u a`. -/
 @[simp]
 theorem graftSphere_graftInl (u : T.ι → OnePoint ℂ → M)
     (v : (k : κ) → (S k).ι → OnePoint ℂ → M) (a : T.ι) :
-    graftSphere u v (T.graftInl site pt S hpt hw a) = u a :=
-  graftSphere_inl u v a
+    graftSphere u v (T.graftInl site pt S hpt hw a) = u a := by
+  simp [graftSphere]
 
 /-- The sphere of a level of a grafted tree `S k` in the grafted tree is its sphere `v k j`. -/
 @[simp]
 theorem graftSphere_graftInr (u : T.ι → OnePoint ℂ → M)
     (v : (k : κ) → (S k).ι → OnePoint ℂ → M) (k : κ) (j : (S k).ι) :
-    graftSphere u v (T.graftInr site pt S hpt hw k j) = v k j :=
-  graftSphere_inr u v k j
-
-/-- **The sphere of the root of the grafted tree** is that of the root of `T`; in particular it
-takes at `∞` the value of the sphere of the root of `T` at `∞`. -/
-theorem graftSphere_graft_root (u : T.ι → OnePoint ℂ → M)
-    (v : (k : κ) → (S k).ι → OnePoint ℂ → M) :
-    graftSphere u v (T.graft site pt S hpt hw).root = u T.root := by
-  simp
+    graftSphere u v (T.graftInr site pt S hpt hw k j) = v k j := by
+  simp [graftSphere]
 
 /-- **The spheres of a grafted tree are attached** when those of `T` and of every grafted tree
 `S k` are, and the sphere of the root of each `S k` takes at `∞` the value of the sphere of the
@@ -524,8 +503,8 @@ all take the value `m` at `∞`. -/
 theorem two_le_natCard_graft_single_parent_eq_some {pt : κ → ℝ × ℝ}
     {S : (k : κ) → BubbleLevelTree (pt k)} (hκ : 2 ≤ Nat.card κ) (hpt : pt.Injective) :
     2 ≤ Nat.card {b // ((single w₀).graft (fun _ ↦ ()) pt S (fun _ _ _ h ↦ hpt h)
-      (fun _ _ h ↦ by simp at h)).parent b = some ((single w₀).graftInl (fun _ ↦ ()) pt S
-        (fun _ _ _ h ↦ hpt h) (fun _ _ h ↦ by simp at h) ())} :=
+      (fun _ _ h ↦ nomatch h)).parent b = some ((single w₀).graftInl (fun _ ↦ ()) pt S
+        (fun _ _ _ h ↦ hpt h) (fun _ _ h ↦ nomatch h) ())} :=
   hκ.trans <| (Nat.card_congr (Equiv.subtypeUnivEquiv
     (p := fun k : κ ↦ (fun _ ↦ ()) k = ()) fun _ ↦ rfl)).ge.trans <|
     natCard_le_natCard_graft_parent_eq_some_inl (single w₀) (fun _ ↦ ()) pt S _ _ ()
@@ -539,10 +518,10 @@ theorem two_le_natCard_graft_single_of_graftSphere_eq {M : Type*} {pt : κ → �
     {u : (single w₀).ι → OnePoint ℂ → M} {v : (k : κ) → (S k).ι → OnePoint ℂ → M}
     (hS : ∀ k j, (∀ z z', v k j z = v k j z') → 2 ≤ Nat.card {b // (S k).parent b = some j})
     (x : ((single w₀).graft (fun _ ↦ ()) pt S (fun _ _ _ h ↦ hpt h)
-      (fun _ _ h ↦ by simp at h)).ι)
+      (fun _ _ h ↦ nomatch h)).ι)
     (hx : ∀ z z', graftSphere u v x z = graftSphere u v x z') :
     2 ≤ Nat.card {b // ((single w₀).graft (fun _ ↦ ()) pt S (fun _ _ _ h ↦ hpt h)
-      (fun _ _ h ↦ by simp at h)).parent b = some x} := by
+      (fun _ _ h ↦ nomatch h)).parent b = some x} := by
   induction x using graft_induction with
   | inl a => exact two_le_natCard_graft_single_parent_eq_some hκ hpt
   | inr k j =>
