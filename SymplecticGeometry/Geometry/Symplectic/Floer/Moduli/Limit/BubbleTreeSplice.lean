@@ -730,7 +730,7 @@ theorem natCard_parent_eq_some_le_natCard_splice_inl (hl : l ≠ R.root) (a : T.
 /-- **A level of `R` other than `l` keeps its children in the spliced tree**: it has there at
 least as many children as in `R`, the level `j` standing for `l` under the parent of `l`. -/
 theorem natCard_parent_eq_some_le_natCard_splice_inr (r : {r : R.ι // r ≠ l}) :
-    Nat.card {b // R.parent b = some r} ≤
+    Nat.card {b // R.parent b = some r.val} ≤
       Nat.card {b // (T.splice j R l hleaf).parent b = some (T.spliceInr j R l hleaf r)} := by
   classical
   refine Nat.card_le_card_of_injective (fun b ↦ if h : b.val = l then
@@ -748,8 +748,8 @@ theorem natCard_parent_eq_some_le_natCard_splice_inr (r : {r : R.ι // r ≠ l})
     exact Subtype.ext (Subtype.mk.inj e)
 
 /-- **A leaf of `R` other than `l` stays a leaf of the spliced tree.** -/
-theorem splice_parent_ne_some_spliceInr {r : {r : R.ι // r ≠ l}} (hr : ∀ b, R.parent b ≠ some r)
-    (b : (T.splice j R l hleaf).ι) :
+theorem splice_parent_ne_some_spliceInr {r : {r : R.ι // r ≠ l}}
+    (hr : ∀ b, R.parent b ≠ some r.val) (b : (T.splice j R l hleaf).ι) :
     (T.splice j R l hleaf).parent b ≠ some (T.spliceInr j R l hleaf r) := by
   intro h
   rw [splice_parent_eq_some_iff, spliceEquiv_symm_spliceInr] at h
