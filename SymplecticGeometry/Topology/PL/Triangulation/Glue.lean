@@ -149,9 +149,11 @@ theorem isClosedEmbedding_coe_s_e : IsClosedEmbedding (fun x ↦ (D.s.e x : M)) 
 theorem isClosedEmbedding_coe_t_e : IsClosedEmbedding (fun y ↦ (D.t.e y : M)) :=
   D.isClosed_right.isClosedEmbedding_subtypeVal.comp D.t.e.isClosedEmbedding
 
+/-- The inclusion of `A` into `M`, read through `s`, has range `A`. -/
 theorem range_coe_s_e : range (fun x ↦ (D.s.e x : M)) = A := by
   rw [range_comp' Subtype.val, Homeomorph.range_coe, image_univ, Subtype.range_coe]
 
+/-- The inclusion of `B` into `M`, read through `t`, has range `B`. -/
 theorem range_coe_t_e : range (fun y ↦ (D.t.e y : M)) = B := by
   rw [range_comp' Subtype.val, Homeomorph.range_coe, image_univ, Subtype.range_coe]
 
@@ -215,7 +217,10 @@ theorem realizationHomeomorph_realizationGlueInr (y : Realization D.t.K) :
 complex glued from `s.K` and `t.K` along `φ`, its vertices are ordered by a common linear
 extension of the orders of `s` and `t`, and its homeomorphism is `s.e` on the piece of `s.K` and
 `t.e` on the piece of `t.K`. The body is exposed so that the vertex type and the complex are
-these by definition. -/
+these by definition, and it is `implicit_reducible` so that its vertex type unfolds to
+`GlueVertex s.ι Q` when implicit arguments are unified. The vertex order keeps the decidable
+equality of that sum type, so that images of faces taken in the glued complex and in the
+triangulation agree by definition. -/
 @[expose, implicit_reducible]
 def triangulation : OrderedTriangulation M where
   ι := GlueVertex D.s.ι D.Q
@@ -230,7 +235,8 @@ def triangulation : OrderedTriangulation M where
   e := D.realizationHomeomorph
 
 /-- The vertices of `s` enter the glued triangulation in their order. -/
-theorem strictMono_inl : StrictMono (β := D.triangulation.ι) (inl : D.s.ι → GlueVertex D.s.ι D.Q) :=
+theorem strictMono_inl :
+    StrictMono (β := D.triangulation.ι) (inl : D.s.ι → GlueVertex D.s.ι D.Q) :=
   (exists_linearOrder_strictMono_of_le_iff_le inl_injective
     (inr_injective D.φ.toEquiv) fun _ _ _ _ ↦ D.le_iff_le_of_inl_eq_inr).choose_spec.1
 
@@ -243,7 +249,8 @@ theorem strictMono_inr : StrictMono (β := D.triangulation.ι) (inr D.φ.toEquiv
 the faces of `t.K` under `inr φ`. -/
 theorem mem_triangulation_K_iff {σ : Finset (GlueVertex D.s.ι D.Q)} :
     σ ∈ D.triangulation.K ↔
-      (∃ τ ∈ D.s.K, τ.image inl = σ) ∨ ∃ τ ∈ D.t.K, τ.image (inr D.φ.toEquiv) = σ :=
+      (∃ τ ∈ D.s.K, τ.image inl = σ) ∨
+        ∃ τ ∈ D.t.K, τ.image (inr D.φ.toEquiv) = σ :=
   mem_glue_iff _ _ _
 
 /-- The homeomorphism of the glued triangulation is that of the realization of the glued
@@ -297,14 +304,12 @@ abbrev leftSubcomplex : PreAbstractSimplicialComplex D.triangulation.ι :=
 abbrev rightSubcomplex : PreAbstractSimplicialComplex D.triangulation.ι :=
   D.t.K.toPreAbstractSimplicialComplex.map (inr D.φ.toEquiv)
 
-/- The glued complex is stated with the decidable equality of the sum type, and the pieces with
-that of the vertex order of the triangulation; `convert` identifies the two, as decidable
-equality is a subsingleton. -/
-
+/-- The piece of `s.K` is a subcomplex of the glued complex. -/
 theorem leftSubcomplex_le :
     D.leftSubcomplex ≤ D.triangulation.K.toPreAbstractSimplicialComplex :=
   map_inl_le_glue _ _ _
 
+/-- The piece of `t.K` is a subcomplex of the glued complex. -/
 theorem rightSubcomplex_le :
     D.rightSubcomplex ≤ D.triangulation.K.toPreAbstractSimplicialComplex :=
   map_inr_le_glue _ _ _
@@ -317,6 +322,7 @@ theorem eq_image_e_realizationPolyhedron_left :
       range (fun x ↦ (realizationGlueInl D.s.K D.t.K D.φ.toEquiv x :
         Realization (glue D.s.K D.t.K D.φ.toEquiv))) := by
     rw [range_comp' Subtype.val, Homeomorph.range_coe, image_univ, Subtype.range_coe]
+    -- The two polyhedra differ only in the type in which the image complex is stated.
     rfl
   rw [this]
   ext m
@@ -336,6 +342,7 @@ theorem eq_image_e_realizationPolyhedron_right :
       range (fun y ↦ (realizationGlueInr D.s.K D.t.K D.φ.toEquiv y :
         Realization (glue D.s.K D.t.K D.φ.toEquiv))) := by
     rw [range_comp' Subtype.val, Homeomorph.range_coe, image_univ, Subtype.range_coe]
+    -- The two polyhedra differ only in the type in which the image complex is stated.
     rfl
   rw [this]
   ext m
@@ -387,6 +394,7 @@ def restrictLeftPLHomeomorph : PLHomeomorph D.s D.restrictLeft :=
   PLHomeomorph.ofVertexEquiv D.leftVertexIso.toEquiv <| by
     rw [Equiv.coe_toEmbedding]
     convert D.s.K.map_equivVerticesMap (V := GlueVertex D.s.ι D.Q) inl_injective
+    -- The vertex equivalence is `equivVerticesMap` by definition.
     rfl
 
 /-- The piecewise-linear homeomorphism from `t` to the restriction of the glued triangulation to
@@ -396,6 +404,7 @@ def restrictRightPLHomeomorph : PLHomeomorph D.t D.restrictRight :=
   PLHomeomorph.ofVertexEquiv D.rightVertexIso.toEquiv <| by
     rw [Equiv.coe_toEmbedding]
     convert D.t.K.map_equivVerticesMap (inr_injective D.φ.toEquiv)
+    -- The vertex equivalence is `equivVerticesMap` by definition.
     rfl
 
 /-- **The glued triangulation restricts to `s`.** Relabelling the vertices of `s` along
