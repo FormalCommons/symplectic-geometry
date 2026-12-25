@@ -323,7 +323,7 @@ theorem cylinderCoord_attachmentPoint_componentEquiv_inr (x : (i : Fin (L.k + 1)
 /-- **The map of the tree of spheres at `x`** on its glued curve: the sphere `L.sphere x a` on
 the component of the level `a`. It is `BubbleLevelTree.lift` of the spheres, which agree at the
 nodes by the field `isAttached_sphere`. -/
-def treeMap (x : (i : Fin (L.k + 1)) × L.Z i) : GluedCurve (L.tree x).treeCurve.data → M :=
+def treeMap (x : (i : Fin (L.k + 1)) × L.Z i) : GluedCurve (L.tree x).nodeData → M :=
   (L.tree x).lift (L.sphere x) (L.isAttached_sphere x)
 
 theorem treeMap_def (x : (i : Fin (L.k + 1)) × L.Z i) :

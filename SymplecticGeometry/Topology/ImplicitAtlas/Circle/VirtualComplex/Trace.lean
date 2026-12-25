@@ -362,17 +362,18 @@ theorem partialVirtualTrace_def (I : Finset A) {J : Finset A} (hJB : J ⊆ B) :
         (𝒮.deformationCirclePairToObstructionCirclePair I hJB) :=
   (rfl)
 
--- Only the `_assoc` form is `@[simp]`: the morphism types here contain a structure projection
--- that simp reduces in the goal but not when it indexes a lemma, so this form never matches.
+-- So that simp can use it, the point `⊤` is stated in `Compacts (X/S¹)` rather than in a type
+-- with `(TopCat.of _).carrier`, which simp reduces in the goal but not when it indexes a lemma.
 /-- **The equivariant traces form a cocone over the interval arrows.** For
 `I ⊆ I' ⊆ J' ⊆ J ⊆ B`, the interval arrow `R_IJ ⟶ R_I'J'`, weighted by `|Γ_(J ∖ J')|⁻¹`, at the
 greatest compact set of `X/S¹`, followed by the trace `|Γ_J'|⁻¹ · pr_e*` on `R_I'J'`, is the trace
 `|Γ_J|⁻¹ · pr_e*` on `R_IJ`: the comparisons of deformation circle pairs preserve the obstruction
 coordinate, and `|Γ_J'| · |Γ_(J ∖ J')| = |Γ_J|`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem partialVirtualComplexArrow_app_comp_partialVirtualTrace {I I' J J' : Finset A}
     (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B) :
-    (𝒮.partialVirtualComplexArrow hJB k hΓ hII' hI'J' hJ'J).app (op ⊤) ≫
+    (𝒮.partialVirtualComplexArrow hJB k hΓ hII' hI'J' hJ'J).app
+        (@op (Compacts (MulAction.orbitRel.Quotient Circle X)) ⊤) ≫
         𝒮.partialVirtualTrace k hΓ I' (hJ'J.trans hJB) =
       𝒮.partialVirtualTrace k hΓ I hJB := by
   have h := congrArg (partialVirtualChainsFunctor ρ k d B).map
@@ -393,8 +394,6 @@ theorem partialVirtualComplexArrow_app_comp_partialVirtualTrace {I I' J J' : Fin
   rw [partialVirtualComplexArrow_def, NatTrans.app_smul, Linear.smul_comp, h₁,
     partialVirtualTrace_def, ← hw]
   exact smul_smul _ _ _
-
-attribute [simp] partialVirtualComplexArrow_app_comp_partialVirtualTrace_assoc
 
 /-- **The equivariant and ordinary partial traces commute with the comparison.** For `I` and
 `J ⊆ B`, the equivariant trace on `R_IJ` of the greatest compact set of `X/S¹`, followed by the
@@ -478,21 +477,20 @@ theorem globalTrace_def :
         fun _ _ _ ↦ 𝒮.partialVirtualComplexArrow_app_comp_partialVirtualTrace k hΓ _ _ _ _ :=
   (rfl)
 
--- Only the `_assoc` form is `@[simp]`: the morphism types here contain a structure projection
--- that simp reduces in the goal but not when it indexes a lemma, so this form never matches.
+-- So that simp can use it, the point `⊤` is stated in `Compacts (X/S¹)` rather than in a type
+-- with `(TopCat.of _).carrier`, which simp reduces in the goal but not when it indexes a lemma.
 variable (B) in
 /-- **The equivariant global trace on the top partial complex.** On the summand `R_BB` of the
 one-vertex flag `(B)`, the equivariant global trace is the trace `|Γ_B|⁻¹ · pr_e*` of `R_BB`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem virtualComplexTopι_app_globalTrace :
-    (𝒮.virtualComplexTopι B k hΓ).app (op ⊤) ≫ 𝒮.globalTrace B k hΓ =
+    (𝒮.virtualComplexTopι B k hΓ).app (@op (Compacts (MulAction.orbitRel.Quotient Circle X)) ⊤) ≫
+      𝒮.globalTrace B k hΓ =
       𝒮.partialVirtualTrace k hΓ B (subset_refl B) := by
   rw [virtualComplexTopι_def, globalTrace_def]
   -- The vertex lemma gives the trace at the one-point interval `[⊤, ⊤]`, whose ends are `B` by
   -- definition of `⊤` in `Set.Iic B`, so `exact` matches it with the trace of `R_BB`.
   exact TopCat.KPresheaf.intervalDiagramTotalVertexι_app_intervalDiagramTotalDesc _ _ ⊤ _ _ _
-
-attribute [simp] virtualComplexTopι_app_globalTrace_assoc
 
 variable (B) in
 /-- **The equivariant and ordinary global traces commute with the comparison** (Pardon,

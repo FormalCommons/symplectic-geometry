@@ -104,23 +104,29 @@ def deRhamIntegrationMayerVietoris (U V : Opens M) :
     apply biprod.hom_ext' <;>
       simp [deRhamIntegration_naturality]
 
+-- Not `@[simp]`: the left side has the type of a morphism between the objects of the two short
+-- complexes, which is the type of the right side only after unfolding them, so `simp` cannot close
+-- the goal that the rewrite leaves.
 /-- The first component of `TauCeti.deRhamIntegrationMayerVietoris` is integration on `U ⊔ V`
 followed by restriction to the smooth simplices lying in `U` or in `V`. -/
-@[simp]
 theorem deRhamIntegrationMayerVietoris_τ₁ (U V : Opens M) :
     (deRhamIntegrationMayerVietoris I U V).τ₁ = deRhamIntegration I (U ⊔ V : Opens M) ≫
       SSet.cochainComplexMap (smallSmoothSingularSubcomplexToSup I U V) := (rfl)
 
+-- Not `@[simp]`: the left side has the type of a morphism between the objects of the two short
+-- complexes, which is the type of the right side only after unfolding them, so `simp` cannot close
+-- the goal that the rewrite leaves.
 /-- The second component of `TauCeti.deRhamIntegrationMayerVietoris` is integration on `U`
 and on `V`. -/
-@[simp]
 theorem deRhamIntegrationMayerVietoris_τ₂ (U V : Opens M) :
     (deRhamIntegrationMayerVietoris I U V).τ₂ =
       biprod.map (deRhamIntegration I U) (deRhamIntegration I V) := (rfl)
 
+-- Not `@[simp]`: the left side has the type of a morphism between the objects of the two short
+-- complexes, which is the type of the right side only after unfolding them, so `simp` cannot close
+-- the goal that the rewrite leaves.
 /-- The third component of `TauCeti.deRhamIntegrationMayerVietoris` is integration on
 `U ⊓ V`. -/
-@[simp]
 theorem deRhamIntegrationMayerVietoris_τ₃ (U V : Opens M) :
     (deRhamIntegrationMayerVietoris I U V).τ₃ = deRhamIntegration I (U ⊓ V : Opens M) := (rfl)
 
