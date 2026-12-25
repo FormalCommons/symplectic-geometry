@@ -14,10 +14,15 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 Let `x` be a thickened Floer trajectory, `i` one of its cylinders, and `F` a finite-dimensional
 complex inner product space with `dim_ℝ T M = 2 dim_ℂ F`. This file puts together the two steps
 of the construction of a frame along the cylinder: the complex frame
-`x.cylinderComplexFrame i hdim` (`Sobolev/Frame/Complex.lean`), transported along the lines of
-fixed `t` from a periodic complex frame of the loop at `s = 0`, and its unitary normalization
+`x.cylinderComplexFrame i hdim` (`Sobolev/Frame/Complex.lean`), and its unitary normalization
 `x.cylinderUnitaryNormalization` (`Sobolev/Frame/Unitary.lean`) for the Hermitian product of the
 tame structure of the flow line, taken in the standard orthonormal basis of `F`.
+
+The complex frame `x.cylinderComplexFrame i hdim` is chosen from an existence statement, and this
+file uses only what that statement gives: its values are invertible, it is smooth into the
+tangent bundle on each vector, of period one in `t`, and complex linear for the structure of the
+flow line. The library does not yet state how it is built, as a transport along the lines of
+fixed `t`.
 
 The result, `x.cylinderUnitaryFrame i hdim`, has every property that a
 `Floer.ThickenedTrajectory.CylinderFrame` (`Sobolev/Frame/Basic.lean`) asks for except the limits
@@ -80,7 +85,8 @@ variable (x : ThickenedTrajectory σ p q β h 𝔰 A) (i : Fin (x.domain.length 
 /-- **The unitary frame along a cylinder of a thickened trajectory**, read in a finite-dimensional
 complex inner product space `F` with `dim_ℝ T M = 2 dim_ℂ F`: the unitary normalization
 `cylinderUnitaryNormalization`, in the standard orthonormal basis of `F`, of the complex frame
-`cylinderComplexFrame` along the cylinder `i`. -/
+`cylinderComplexFrame` along the cylinder `i`, which is some invertible, smooth, periodic and
+complex linear frame. -/
 def cylinderUnitaryFrame (hdim : Module.finrank ℝ E = 2 * Module.finrank ℂ F) :
     ℝ × ℝ → F →L[ℝ] E :=
   x.cylinderUnitaryNormalization i (stdOrthonormalBasis ℂ F) (x.cylinderComplexFrame i hdim)
