@@ -33,8 +33,9 @@ The isomorphism is a composite of four:
   `virtualOrientationSheafFootprintIso` compares the restrictions of `𝔬_X` and of `ι_I_* 𝓛_I`, and
   `IsOpen.sheafRestrictPushforwardIso` the latter with `𝓛_I`. Built so, its forward map is the
   adjoint of the projection `virtualOrientationSheafπ 𝒜 k I`
-  (`virtualOrientationSheafFootprintPullbackIso_hom`), since the inverse of the first step is
-  described by `TopologicalSpace.Opens.sheafPullbackIso_inv_app_eq_sheafRestrict_map_unit_comp`;
+  (`virtualOrientationSheafFootprintPullbackIso_hom`), by the lemma
+  `pullbackPushforwardAdjunction_homEquiv_symm_eq_sheafPullbackIso_hom_app_comp` of
+  `TopologicalSpace.Opens`;
 * its pullback along `p`;
 * `p^* 𝓛_I ≅ 𝓕_I`, `chartOrientationSheafPullbackIso`, the one step that uses local
   orientability.
@@ -136,37 +137,13 @@ theorem virtualOrientationSheafFootprintPullbackIso_hom (I : Finset A) :
         (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).homEquiv _ _).symm
           (𝒜.virtualOrientationSheafπ k I) := by
   set V : Opens (TopCat.of X) := ⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩
-  set adj := Sheaf.pullbackPushforwardAdjunction (ModuleCat.{w} k) V.ofHomVal
-  have hS := V.sheafPullbackIso_inv_app_eq_sheafRestrict_map_unit_comp (C := ModuleCat.{w} k)
-    ((Sheaf.pushforward _ V.ofHomVal).obj (𝒜.chartOrientationSheaf k I))
-  -- the comparison of the two left adjoints, followed by `sheafRestrictPushforwardIso`, is the
-  -- counit of the pullback
-  have hε : (V.isOpenEmbedding_ofHomVal.isOpenMap.adjunction.sheafPullbackIso (ModuleCat.{w} k)
-      (Opens.grothendieckTopology (TopCat.of V)) (Opens.grothendieckTopology (TopCat.of X))).inv.app
-        ((Sheaf.pushforward _ V.ofHomVal).obj (𝒜.chartOrientationSheaf k I)) ≫
-        adj.counit.app (𝒜.chartOrientationSheaf k I) =
-      (V.sheafRestrictPushforwardIso (𝒜.chartOrientationSheaf k I)).hom := by
-    rw [hS]
-    exact (Category.assoc _ _ _).trans <| (congrArg (_ ≫ ·)
-      (Opens.sheafRestrictPushforwardIso_hom_naturality V _).symm).trans <|
-        (Category.assoc _ _ _).symm.trans <| (congrArg (· ≫ _)
-          ((V.sheafRestrict.map_comp _ _).symm.trans <|
-            (congrArg V.sheafRestrict.map (adj.right_triangle_components _)).trans
-              (V.sheafRestrict.map_id _))).trans (Category.id_comp _)
-  rw [virtualOrientationSheafFootprintPullbackIso_def, IsOpen.sheafRestrictPushforwardIso_def,
-    Adjunction.homEquiv_counit]
-  have hF : (𝒜.virtualOrientationSheafFootprintIso k I V subset_rfl ≪≫
-      V.sheafRestrictPushforwardIso (𝒜.chartOrientationSheaf k I)).hom =
-        V.sheafRestrict.map (𝒜.virtualOrientationSheafπ k I) ≫
-          (V.sheafRestrictPushforwardIso (𝒜.chartOrientationSheaf k I)).hom :=
-    (Iso.trans_hom _ _).trans
-      (congrArg (· ≫ _) (𝒜.virtualOrientationSheafFootprintIso_hom k I V subset_rfl))
-  -- the comparison is natural, so it moves past the projection, and then meets `hε`
-  set S := V.isOpenEmbedding_ofHomVal.isOpenMap.adjunction.sheafPullbackIso (ModuleCat.{w} k)
-    (Opens.grothendieckTopology (TopCat.of V)) (Opens.grothendieckTopology (TopCat.of X))
-  exact (congrArg (_ ≫ ·) hF).trans <|
-    (S.hom.naturality_assoc (𝒜.virtualOrientationSheafπ k I) _).symm.trans
-      (congrArg (_ ≫ ·) ((Iso.inv_comp_eq (S.app _)).1 hε).symm)
+  rw [virtualOrientationSheafFootprintPullbackIso_def, IsOpen.sheafRestrictPushforwardIso_def]
+  -- `exact`: `rw` cannot reach the composite, whose middle factor is typed through
+  -- `Opens.sheafRestrict` and its first through the pullback along the open inclusion
+  exact ((Iso.trans_hom _ _).trans <| congrArg (_ ≫ ·) <| (Iso.trans_hom _ _).trans <|
+    congrArg (· ≫ _) (𝒜.virtualOrientationSheafFootprintIso_hom k I V subset_rfl)).trans
+      (V.pullbackPushforwardAdjunction_homEquiv_symm_eq_sheafPullbackIso_hom_app_comp
+        (𝒜.virtualOrientationSheafπ k I)).symm
 
 /-- **The virtual orientation sheaf on a regular footprint, on germs.** Through
 `TopCat.Sheaf.stalkPullbackIso` along the inclusion `ι_I` of `V_I` into `X`, the map of
