@@ -294,12 +294,6 @@ theorem isPLMap_collarPushParam :
     ((OrderedTriangulation.stdSimplex (Fin 2)).prod
       (OrderedTriangulation.stdSimplex (Fin 2))).IsPLMap
       (OrderedTriangulation.stdSimplex (Fin 2)) collarPushParam := by
-  have h (y : Realization ((OrderedTriangulation.stdSimplex (Fin 2)).prod
-      (OrderedTriangulation.stdSimplex (Fin 2))).K) :=
-    OrderedTriangulation.coord_prod_e_eq_marginals (OrderedTriangulation.stdSimplex (Fin 2))
-      (OrderedTriangulation.stdSimplex (Fin 2)) y
-  simp only [OrderedTriangulation.marginals_apply, Prod.mk.injEq, OrderedTriangulation.coord_apply,
-    OrderedTriangulation.coe_stdSimplex_e_symm_apply] at h
   -- The parameters of the two factors, and the corner-rounding map, in coordinates.
   let L : (Fin 2 ×ₗ Fin 2 → ℝ) →L[ℝ] ℝ × ℝ :=
     ((ContinuousLinearMap.proj (1 : Fin 2)).comp (OrderedTriangulation.marginalFst
@@ -310,24 +304,22 @@ theorem isPLMap_collarPushParam :
   -- The affine map `r ↦ (1 - r, r)` onto the line of `Δ¹`.
   let B : ℝ →ᴬ[ℝ] (Fin 2 → ℝ) :=
     ContinuousAffineMap.lineMap (Pi.single 0 1) (Pi.single 1 1)
-  refine OrderedTriangulation.isPLMap_iff.mpr ⟨B ∘ Prod.snd ∘ cornerRounding ∘ L, ?_, fun x => ?_⟩
+  refine OrderedTriangulation.isPLMap_iff.mpr ⟨B ∘ Prod.snd ∘ cornerRounding ∘ L, ?_, fun q => ?_⟩
   · refine (isPLOn_continuousAffineMap B univ).comp ?_ fun _ _ => mem_univ _
     refine ((isPLOn_continuousAffineMap (ContinuousLinearMap.snd ℝ ℝ ℝ).toContinuousAffineMap
       univ).comp isPLOn_cornerRounding fun _ _ => mem_univ _).comp
       (isPLOn_continuousAffineMap L.toContinuousAffineMap _) fun _ _ => mem_univ _
-  · obtain ⟨y', rfl⟩ := ((OrderedTriangulation.stdSimplex (Fin 2)).prod
-      (OrderedTriangulation.stdSimplex (Fin 2))).e.surjective x
-    rw [OrderedTriangulation.coord_e_apply]
-    obtain ⟨h₁, h₂⟩ := h y'
-    set q := ((OrderedTriangulation.stdSimplex (Fin 2)).prod
-      (OrderedTriangulation.stdSimplex (Fin 2))).e y'
-    have hL : L y'.val = ((StdSimplex.homeomorphI q.1 : ℝ),
-        (StdSimplex.homeomorphI q.2 : ℝ) / 4) := by
+  · have hL : L (((OrderedTriangulation.stdSimplex (Fin 2)).prod
+        (OrderedTriangulation.stdSimplex (Fin 2))).coord q) =
+        ((StdSimplex.homeomorphI q.1 : ℝ), (StdSimplex.homeomorphI q.2 : ℝ) / 4) := by
       rw [ContinuousLinearMap.prod_apply, ContinuousLinearMap.smulRight_apply,
         ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
+        OrderedTriangulation.marginalFst_coord, OrderedTriangulation.marginalSnd_coord,
         ContinuousLinearMap.proj_apply, ContinuousLinearMap.proj_apply,
-        StdSimplex.homeomorphI_apply_coe, StdSimplex.homeomorphI_apply_coe, smul_eq_mul,
-        congrFun h₁ (1 : Fin 2), congrFun h₂ (1 : Fin 2)]
+        OrderedTriangulation.coord_apply, OrderedTriangulation.coord_apply,
+        OrderedTriangulation.coe_stdSimplex_e_symm_apply,
+        OrderedTriangulation.coe_stdSimplex_e_symm_apply,
+        StdSimplex.homeomorphI_apply_coe, StdSimplex.homeomorphI_apply_coe, smul_eq_mul]
       exact Prod.ext rfl (div_eq_mul_one_div _ _).symm
     -- The two weights of the push, which sum to one.
     have hw₁ : (collarPushParam q).weights 1 = max (StdSimplex.homeomorphI q.1 : ℝ)

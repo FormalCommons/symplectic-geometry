@@ -169,10 +169,7 @@ theorem IsGluingTower.eventually_exists_read_mem_orbit_entrance_zero
             ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f ((P (0, s, v₀)).2.2 0).1)) ∧
         z.1 ∈ S₀ ∩ N := by
   have hr : 0 < D.r 0 := hρ₀.trans_le hρ₀r
-  have hread : MapsTo (D.B 0).addL
-      (closedBall (0 : (D.B 0).stable) (D.r 0) ×ˢ closedBall (0 : (D.B 0).unstable) (D.r 0))
-      (D.B 0).q.target :=
-    ht.r_zero ▸ ht.mapsTo_addL (Nat.zero_le n)
+  have hread := ht.mapsTo_addL_zero
   have hy₀ : y₀ ∈ S₀ := mem_of_mem_nhdsWithin (by simp) hS₀
   have hy₀t : (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target :=
     hread ⟨hS₀r hy₀, mem_closedBall_self hr.le⟩
@@ -233,10 +230,7 @@ theorem IsGluingTower.mem_paramChains_one_and_fst_mem_orbit (hΓ : Γ 0 = D.base
         negGradientFlow g hf (-T 0) ((D.B 0).read z) ∈ (negGradientFlow g hf).orbit
           ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
             ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f (P (0, s, v₀)).1))) := by
-  have hread : MapsTo (D.B 0).addL
-      (closedBall (0 : (D.B 0).stable) (D.r 0) ×ˢ closedBall (0 : (D.B 0).unstable) (D.r 0))
-      (D.B 0).q.target :=
-    ht.r_zero ▸ ht.mapsTo_addL (Nat.zero_le n)
+  have hread := ht.mapsTo_addL_zero
   refine ⟨BoxChainData.mem_paramChains_one_of_eq_baseDisc
       ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf)
       (hΓ.trans (D.baseDisc_eq_of_T_eq ht.T_zero).symm) (hread hzK) hbI
@@ -284,12 +278,8 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
     (hS₀ : S₀ ∈ 𝓝[{y | y - y₀ ∈ H₀}] y₀) (hS₀r : S₀ ⊆ closedBall 0 (D.r 0))
     (hΦ : D.ReadsFlow) (hρ₀ : 0 < D.ρ₀ 0) (hρ₀r : D.ρ₀ 0 ≤ D.r 0)
     (hnd : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c 1))
-    (hSt : ∀ y ∈ closedBall (0 : (D.B 0).stable) (D.r 0) ×ˢ
-        closedBall (0 : (D.B 0).unstable) (D.r 0),
-      (D.B 0).read y ∈ (negGradientFlow g hf).stableSet (D.c 1) → y.2 = 0)
-    (hUn : ∀ y ∈ closedBall (0 : (D.B 0).stable) (D.r 0) ×ˢ
-        closedBall (0 : (D.B 0).unstable) (D.r 0),
-      (D.B 0).read y ∈ (negGradientFlow g hf).unstableSet (D.c 1) → y.1 = 0)
+    (hSt : (D.B 0).StableSetOnFactor (D.r 0))
+    (hUn : (D.B 0).UnstableSetOnFactor (D.r 0))
     {a δ : ℝ} (ha : 0 < a) (hδ : 0 < δ) {V : Set M} (hV : V ∈ 𝓝 ((P (0, s, v₀)).2.2 0).2)
     {N : Set (D.B 0).stable} (hN : N ∈ 𝓝 y₀) :
     ∀ᶠ u in 𝓝[(negGradientFlow g hf).brokenTrajectorySpace f lv p q]
@@ -301,10 +291,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
           (((P (0, s, v₀)).1, fun _ ↦ (P (0, s, v₀)).2.1 0, fun _ ↦ (P (0, s, v₀)).2.2 0) :
             Chains M 1) lv p q u c := by
   have hr : 0 < D.r 0 := hρ₀.trans_le hρ₀r
-  have hread : MapsTo (D.B 0).addL
-      (closedBall (0 : (D.B 0).stable) (D.r 0) ×ˢ closedBall (0 : (D.B 0).unstable) (D.r 0))
-      (D.B 0).q.target :=
-    ht.r_zero ▸ ht.mapsTo_addL (Nat.zero_le n)
+  have hread := ht.mapsTo_addL_zero
   have hy₀r : ‖y₀‖ ≤ D.r 0 :=
     mem_closedBall_zero_iff.1 (hS₀r (mem_of_mem_nhdsWithin (by simp) hS₀))
   -- The broken chain leaves box `0` at a point read on the unstable factor.
@@ -315,7 +302,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
     ⟨hoq.2, hfe.1⟩
   obtain ⟨N', hN', hpiece⟩ := ht.exists_nhds_eventually_exists_mem_boxPieces hb hisol hΦ 0 hr
     le_rfl
-    (ht.r_zero ▸ ht.isBoxFlow (Nat.zero_le n)) hread hnd hSt hUn hfe.2.le hoq.1.le hc hy₀r he₀
+    ht.isBoxFlow_zero hread hnd hSt hUn hfe.2.le hoq.1.le hc hy₀r he₀
     (hb.entrance_mem_stableSet 0) ((mem_closedBall_zero_iff.1 hv₁).trans (ht.r_le 0))
     hP0 (hb.exit_mem_unstableSet 0) (D.ρ₀ 0) (D.T 0) (lt_min ha hδ) hV
   filter_upwards [ht.eventually_exists_read_mem_orbit_entrance_zero hb hisol hp he₀ hd hH₀ hS₀

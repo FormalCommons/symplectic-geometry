@@ -340,9 +340,8 @@ theorem coe_toPLHomeomorph (r : s.Retriangulation) : ⇑r.toPLHomeomorph = id :=
   exact PLHomeomorph.coe_ofSpaceEq s r.finite_faces r.space_complex
 
 @[simp]
-theorem coe_toPLHomeomorph_symm (r : s.Retriangulation) : ⇑r.toPLHomeomorph.symm = id := by
-  rw [toPLHomeomorph_eq_ofSpaceEq]
-  exact PLHomeomorph.coe_ofSpaceEq_symm s r.finite_faces r.space_complex
+theorem coe_toPLHomeomorph_symm (r : s.Retriangulation) : ⇑r.toPLHomeomorph.symm = id :=
+  PLHomeomorph.coe_symm_eq_id r.coe_toPLHomeomorph
 
 /-- **Relative retriangulation.** Let `r` be a retriangulation of `s`, `A` a subcomplex of
 `r.complex`, and `L` a finite subdivision of `A`. Then some retriangulation `r'` of `s`
