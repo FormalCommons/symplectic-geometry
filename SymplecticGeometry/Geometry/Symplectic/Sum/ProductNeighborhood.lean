@@ -28,6 +28,7 @@ import TauCeti.Analysis.Real.Sqrt
 public import SymplecticGeometry.Geometry.Symplectic.Lagrangian.LocalDiffeomorph
 public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 public import SymplecticGeometry.Data.ENat.Basic
+import SymplecticGeometry.Topology.Homeomorph.Subtype.Basic
 
 /-!
 # Symplectic framings and product neighbourhoods
@@ -1009,9 +1010,8 @@ private def ofSymplectomorphism {U₀ : Opens (Q × ℂ)}
           stdComplexSymplecticForm.constSmooth))
     (hle : prodBall Q ε ≤ U₀) : ProductNeighborhood Φ ε where
   toFun := Subtype.val ∘ ψ ∘ Opens.inclusion hle
-  isOpenEmbedding' := U₁.isOpen.isOpenEmbedding_subtypeVal.comp
-    (ψ.toHomeomorph.isOpenEmbedding.comp
-      (Topology.IsOpenEmbedding.inclusion hle (prodBall Q ε).isOpen.preimage_val))
+  isOpenEmbedding' := (ψ.toHomeomorph.isOpenEmbedding_coe_subtype U₁.isOpen).comp
+    (Topology.IsOpenEmbedding.inclusion hle (prodBall Q ε).isOpen.preimage_val)
   isLocalDiffeomorph' p := (TauCeti.isLocalDiffeomorph_inclusion (n := ∞) hle p).comp (hg :=
     ψ.isLocalDiffeomorph_subtypeVal_comp _)
   apply_zeroSlice' q _ := (hψ q).2.1
