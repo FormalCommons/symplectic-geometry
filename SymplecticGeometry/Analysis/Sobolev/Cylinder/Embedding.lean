@@ -368,15 +368,14 @@ theorem exists_norm_le_mul_exp_of_eLpNorm_jet_le [CompleteSpace V] {p : ℝ≥0}
     (hjet r hr hr').trans (ENNReal.ofReal_le_ofReal (by gcongr; exact le_abs_self A))
   -- On the band `[s₁, s₂] × ℝ`, `ξ` is bounded by a multiple of `e^{l s}`, by periodicity and
   -- compactness.
-  obtain ⟨B, hB⟩ := (hξ.continuous.continuousOn (s := Icc s₁ s₂ ×ˢ univ))
+  obtain ⟨B, hB0, hB⟩ := (hξ.continuous.continuousOn (s := Icc s₁ s₂ ×ˢ univ))
     |>.exists_forall_norm_le_mul_exp_of_periodic one_ne_zero hper l
-  refine ⟨K * |A| * (Real.exp (-l) + 1) + |B|, fun z hz ↦ ?_⟩
+  refine ⟨K * |A| * (Real.exp (-l) + 1) + B, fun z hz ↦ ?_⟩
   have hE := (Real.exp_pos (l * z.1)).le
   have hKA : 0 ≤ K * |A| * (Real.exp (-l) + 1) := by positivity
-  have hBE : 0 ≤ |B| * Real.exp (l * z.1) := by positivity
+  have hBE : 0 ≤ B * Real.exp (l * z.1) := by positivity
   by_cases hband : z.1 ∈ Icc s₁ s₂
   · calc ‖ξ z‖ ≤ B * Real.exp (l * z.1) := hB z hband
-      _ ≤ |B| * Real.exp (l * z.1) := by gcongr; exact le_abs_self B
       _ ≤ _ := by nlinarith
   obtain ⟨h₀, h₂⟩ := hT _ hz hband
   have hw₀ := hN _ h₀ (by rwa [sub_add_cancel])
