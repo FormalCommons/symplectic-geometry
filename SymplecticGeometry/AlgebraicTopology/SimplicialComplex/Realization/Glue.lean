@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Glue
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
-public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Relabel.Basic
+import TauCeti.Topology.ContinuousMap.Glue.ClosedEmbeddings
 
 /-!
 # The realization of a glued complex
@@ -26,10 +26,11 @@ point of `|K|` with coordinates `w` on the vertices of `P` and the point of `|L|
 coordinates `w` pushed forward along `φ` go to the same point of the glued realization.
 
 Hence continuous maps `f : |K| → X` and `g : |L| → X` that agree in this sense glue to a unique
-continuous map on the realization of the glued complex, by the gluing of continuous maps along a
-cover by two closed sets (Mathlib's `ContinuousOn.union_of_isClosed`). Fullness of `P` cannot be
-dropped there: glue two edges along their endpoints, with no edge in `P` or `Q`; both pieces are
-then the edge on the two glued vertices, and maps that agree only at its endpoints do not glue.
+continuous map on the realization of the glued complex: the maps onto the two pieces are closed
+embeddings whose ranges cover it, so Tau Ceti's `ContinuousMap.glueClosedEmbeddings` applies.
+Fullness of `P` cannot be dropped there: glue two edges along their endpoints, with no edge in
+`P` or `Q`; both pieces are then the edge on the two glued vertices, and maps that agree only at
+its endpoints do not glue.
 
 ## Main definitions
 
@@ -44,6 +45,10 @@ then the edge on the two glued vertices, and maps that agree only at its endpoin
   two pieces cover the glued realization; they are closed by `isClosed_realizationPolyhedron`.
 * `AbstractSimplicialComplex.realizationPolyhedron_map_inl_inter_map_inr`: for `P` full in `K`,
   they meet in the polyhedron of the image of `P`.
+* `AbstractSimplicialComplex.isClosedEmbedding_realizationGlueInl`,
+  `AbstractSimplicialComplex.isClosedEmbedding_realizationGlueInr`,
+  `AbstractSimplicialComplex.range_realizationGlueInl_union_range_realizationGlueInr`: the maps
+  onto the two pieces are closed embeddings into the glued realization whose ranges cover it.
 * `AbstractSimplicialComplex.realizationGlueInl_eq_realizationGlueInr`: the two homeomorphisms
   agree up to `φ`.
 * `AbstractSimplicialComplex.realizationGlueLift_realizationGlueInl`,
@@ -53,9 +58,10 @@ then the edge on the two glued vertices, and maps that agree only at its endpoin
 
 ## Implementation notes
 
-`realizationGlueInl` and `realizationGlueInr` are Tau Ceti's
-`PreAbstractSimplicialComplex.realizationRelabelingHomeomorph` for the injective maps `inl` and
-`inr φ` of vertices, as in `PreAbstractSimplicialComplex.realizationHomeomorphPolyhedron`.
+`realizationGlueInl` and `realizationGlueInr` are
+`AbstractSimplicialComplex.realizationHomeomorphPolyhedronMap` for the embeddings `inl` and
+`inr φ` of vertices, and `realizationGlueLift` is Tau Ceti's
+`ContinuousMap.glueClosedEmbeddings` for the closed embeddings onto the two pieces.
 
 ## References
 
@@ -67,7 +73,7 @@ public section
 
 noncomputable section
 
-open Set PreAbstractSimplicialComplex
+open Set Topology PreAbstractSimplicialComplex
 
 namespace AbstractSimplicialComplex
 
@@ -113,10 +119,7 @@ in the realization of the glued complex. It pushes barycentric coordinates forwa
 def realizationGlueInl :
     Realization K ≃ₜ
       realizationPolyhedron (glue K L φ) (K.toPreAbstractSimplicialComplex.map inl) :=
-  (K.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph ⟨inl, inl_injective⟩
-    (R := K.toPreAbstractSimplicialComplex.map inl) rfl rfl
-    (map_inl_le_glue K L φ)).trans (Homeomorph.setCongr
-      (realizationPolyhedron_def (glue K L φ) (K.toPreAbstractSimplicialComplex.map inl)).symm)
+  realizationHomeomorphPolyhedronMap K ⟨inl, inl_injective⟩ (map_inl_le_glue K L φ)
 
 /-- The homeomorphism from the realization of `L` onto the polyhedron of the piece
 `L.map (inr φ)` in the realization of the glued complex. It pushes barycentric coordinates
@@ -124,19 +127,15 @@ forward along `inr φ` (`AbstractSimplicialComplex.coe_realizationGlueInr_apply_
 def realizationGlueInr :
     Realization L ≃ₜ
       realizationPolyhedron (glue K L φ) (L.toPreAbstractSimplicialComplex.map (inr φ)) :=
-  (L.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph ⟨inr φ, inr_injective φ⟩
-    (R := L.toPreAbstractSimplicialComplex.map (inr φ)) rfl
-    rfl (map_inr_le_glue K L φ)).trans
-    (Homeomorph.setCongr
-      (realizationPolyhedron_def (glue K L φ) (L.toPreAbstractSimplicialComplex.map (inr φ))).symm)
+  realizationHomeomorphPolyhedronMap L ⟨inr φ, inr_injective φ⟩ (map_inr_le_glue K L φ)
 
 /-- `realizationGlueInl` pushes barycentric coordinates forward along `inl`. -/
 @[simp]
 theorem coe_realizationGlueInl_apply_val (x : Realization K) :
     ((realizationGlueInl K L φ x : Realization (glue K L φ)) : GlueVertex ι Q →₀ ℝ) =
       Finsupp.mapDomain inl x.val := by
-  rw [realizationGlueInl, Homeomorph.trans_apply, Homeomorph.setCongr_apply]
-  exact K.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph_val _ rfl rfl _ x
+  rw [realizationGlueInl, coe_realizationHomeomorphPolyhedronMap_apply_val,
+    Function.Embedding.coeFn_mk]
 
 /-- The inverse of `realizationGlueInl` pulls barycentric coordinates back along `inl`. -/
 @[simp]
@@ -144,16 +143,16 @@ theorem realizationGlueInl_symm_apply_val
     (z : realizationPolyhedron (glue K L φ) (K.toPreAbstractSimplicialComplex.map inl)) :
     ((realizationGlueInl K L φ).symm z).val =
       Finsupp.comapDomain inl (z : Realization (glue K L φ)).val inl_injective.injOn := by
-  rw [realizationGlueInl, Homeomorph.symm_trans_apply, Homeomorph.setCongr_symm_apply]
-  exact K.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph_symm_val _ rfl rfl _ _
+  rw [realizationGlueInl, realizationHomeomorphPolyhedronMap_symm_apply_val]
+  simp only [Function.Embedding.coeFn_mk]
 
 /-- `realizationGlueInr` pushes barycentric coordinates forward along `inr φ`. -/
 @[simp]
 theorem coe_realizationGlueInr_apply_val (y : Realization L) :
     ((realizationGlueInr K L φ y : Realization (glue K L φ)) : GlueVertex ι Q →₀ ℝ) =
       Finsupp.mapDomain (inr φ) y.val := by
-  rw [realizationGlueInr, Homeomorph.trans_apply, Homeomorph.setCongr_apply]
-  exact L.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph_val _ rfl rfl _ y
+  rw [realizationGlueInr, coe_realizationHomeomorphPolyhedronMap_apply_val,
+    Function.Embedding.coeFn_mk]
 
 /-- The inverse of `realizationGlueInr` pulls barycentric coordinates back along `inr φ`. -/
 @[simp]
@@ -161,8 +160,31 @@ theorem realizationGlueInr_symm_apply_val
     (z : realizationPolyhedron (glue K L φ) (L.toPreAbstractSimplicialComplex.map (inr φ))) :
     ((realizationGlueInr K L φ).symm z).val =
       Finsupp.comapDomain (inr φ) (z : Realization (glue K L φ)).val (inr_injective φ).injOn := by
-  rw [realizationGlueInr, Homeomorph.symm_trans_apply, Homeomorph.setCongr_symm_apply]
-  exact L.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph_symm_val _ rfl rfl _ _
+  rw [realizationGlueInr, realizationHomeomorphPolyhedronMap_symm_apply_val]
+  simp only [Function.Embedding.coeFn_mk]
+
+/-- The ranges of the maps from the realizations of `K` and `L` onto the two pieces cover the
+realization of the glued complex. -/
+theorem range_realizationGlueInl_union_range_realizationGlueInr :
+    range (fun x ↦ (realizationGlueInl K L φ x : Realization (glue K L φ))) ∪
+        range (fun y ↦ (realizationGlueInr K L φ y : Realization (glue K L φ))) = univ := by
+  rw [← realizationPolyhedron_map_inl_union_map_inr K L φ, range_comp' Subtype.val,
+    range_comp' Subtype.val, Homeomorph.range_coe, Homeomorph.range_coe, image_univ,
+    image_univ, Subtype.range_coe, Subtype.range_coe]
+
+/-- The map from the realization of `K` onto its piece is a closed embedding into the
+realization of the glued complex. -/
+theorem isClosedEmbedding_realizationGlueInl :
+    IsClosedEmbedding (fun x ↦ (realizationGlueInl K L φ x : Realization (glue K L φ))) :=
+  (isClosed_realizationPolyhedron _ _).isClosedEmbedding_subtypeVal.comp
+    (realizationGlueInl K L φ).isClosedEmbedding
+
+/-- The map from the realization of `L` onto its piece is a closed embedding into the
+realization of the glued complex. -/
+theorem isClosedEmbedding_realizationGlueInr :
+    IsClosedEmbedding (fun y ↦ (realizationGlueInr K L φ y : Realization (glue K L φ))) :=
+  (isClosed_realizationPolyhedron _ _).isClosedEmbedding_subtypeVal.comp
+    (realizationGlueInr K L φ).isClosedEmbedding
 
 variable {K L φ}
 
@@ -237,72 +259,45 @@ variable {X : Type*} [TopologicalSpace X] (hP : P ≤ K.toPreAbstractSimplicialC
 
 include hP hQ hφ hfull hfg in
 /-- For `P ≤ K`, `Q ≤ L`, `φ` sending faces of `P` to faces of `Q`, `P` full in `K`, and maps
-`f : |K| → X` and `g : |L| → X` that agree up to `φ`, `f` and `g` agree at the preimages in `|K|`
-and in `|L|` of a point that lies in both pieces of the glued realization. -/
-theorem apply_realizationGlueInl_symm_eq_apply_realizationGlueInr_symm
-    {z : Realization (glue K L φ)}
-    (hzK : z ∈ realizationPolyhedron (glue K L φ) (K.toPreAbstractSimplicialComplex.map inl))
-    (hzL : z ∈ realizationPolyhedron (glue K L φ) (L.toPreAbstractSimplicialComplex.map (inr φ))) :
-    f ((realizationGlueInl K L φ).symm ⟨z, hzK⟩) =
-      g ((realizationGlueInr K L φ).symm ⟨z, hzL⟩) := by
-  have hz : z ∈ realizationPolyhedron (glue K L φ) (P.map inl) := by
+`f : |K| → X` and `g : |L| → X` that agree up to `φ`, `f` and `g` agree at points of `|K|` and
+of `|L|` that go to the same point of the glued realization. -/
+theorem apply_eq_apply_of_realizationGlueInl_eq_realizationGlueInr {x : Realization K}
+    {y : Realization L}
+    (h : (realizationGlueInl K L φ x : Realization (glue K L φ)) = realizationGlueInr K L φ y) :
+    f x = g y := by
+  have hz : (realizationGlueInl K L φ x : Realization (glue K L φ)) ∈
+      realizationPolyhedron (glue K L φ) (P.map inl) := by
     rw [← realizationPolyhedron_map_inl_inter_map_inr φ hP hQ hφ hfull]
-    exact ⟨hzK, hzL⟩
-  obtain ⟨w, x, y, hx, hy, hxz, hyz⟩ :=
+    exact ⟨(realizationGlueInl K L φ x).property, h ▸ (realizationGlueInr K L φ y).property⟩
+  obtain ⟨w, x', y', hx, hy, hxz, hyz⟩ :=
     exists_realizationGlueInl_eq_and_realizationGlueInr_eq hP hQ hφ hz
-  have hx' : (realizationGlueInl K L φ).symm ⟨z, hzK⟩ = x :=
-    (realizationGlueInl K L φ).symm_apply_eq.mpr (Subtype.ext hxz.symm)
-  have hy' : (realizationGlueInr K L φ).symm ⟨z, hzL⟩ = y :=
-    (realizationGlueInr K L φ).symm_apply_eq.mpr (Subtype.ext hyz.symm)
-  rw [hx', hy']
-  exact hfg w x y hx hy
+  obtain rfl := (isClosedEmbedding_realizationGlueInl K L φ).injective hxz
+  obtain rfl := (isClosedEmbedding_realizationGlueInr K L φ).injective (hyz.trans h)
+  exact hfg w x' y' hx hy
 
-open scoped Classical in
 /-- For `P ≤ K`, `Q ≤ L`, `φ` sending faces of `P` to faces of `Q`, and `P` full in `K`, the
 continuous map on the realization of the glued complex glued from continuous maps
 `f : |K| → X` and `g : |L| → X` that agree up to `φ`: `f` at the point with barycentric
 coordinates `w` on the vertices of `P` is `g` at the point with the coordinates `w` pushed
 forward along `φ`. It is `f` on the piece of `K` and `g` on the piece of `L`
 (`realizationGlueLift_realizationGlueInl`, `realizationGlueLift_realizationGlueInr`). -/
-def realizationGlueLift : C(Realization (glue K L φ), X) where
-  toFun z :=
-    if hz : z ∈ realizationPolyhedron (glue K L φ) (K.toPreAbstractSimplicialComplex.map inl) then
-      f ((realizationGlueInl K L φ).symm ⟨z, hz⟩)
-    else
-      g ((realizationGlueInr K L φ).symm ⟨z,
-        ((realizationPolyhedron_map_inl_union_map_inr K L φ).ge (mem_univ z)).resolve_left hz⟩)
-  continuous_toFun := by
-    refine continuousOn_univ.mp <| (ContinuousOn.union_of_isClosed ?_ ?_
-      (isClosed_realizationPolyhedron _ _) (isClosed_realizationPolyhedron _ _)).mono
-      (realizationPolyhedron_map_inl_union_map_inr K L φ).ge
-    · rw [continuousOn_iff_continuous_domRestrict]
-      refine (f.continuous.comp (realizationGlueInl K L φ).symm.continuous).congr fun z ↦ ?_
-      simp only [Function.comp_apply, domRestrict_apply, dite_eq_left z.property]
-    · rw [continuousOn_iff_continuous_domRestrict]
-      refine (g.continuous.comp (realizationGlueInr K L φ).symm.continuous).congr fun z ↦ ?_
-      simp only [Function.comp_apply, domRestrict_apply]
-      split_ifs with hz
-      · exact (apply_realizationGlueInl_symm_eq_apply_realizationGlueInr_symm hP hQ hφ hfull f g
-          hfg hz z.property).symm
-      · rfl
+def realizationGlueLift : C(Realization (glue K L φ), X) :=
+  ContinuousMap.glueClosedEmbeddings f g (isClosedEmbedding_realizationGlueInl K L φ)
+    (isClosedEmbedding_realizationGlueInr K L φ)
+    (range_realizationGlueInl_union_range_realizationGlueInr K L φ)
+    fun _ _ ↦ apply_eq_apply_of_realizationGlueInl_eq_realizationGlueInr hP hQ hφ hfull f g hfg
 
 /-- The glued map `realizationGlueLift` is `f` on the piece of `K`. -/
 @[simp]
 theorem realizationGlueLift_realizationGlueInl (x : Realization K) :
-    realizationGlueLift hP hQ hφ hfull f g hfg (realizationGlueInl K L φ x) = f x := by
-  rw [realizationGlueLift, ContinuousMap.coe_mk, dite_eq_left (realizationGlueInl K L φ x).property,
-    Subtype.coe_eta, Homeomorph.symm_apply_apply]
+    realizationGlueLift hP hQ hφ hfull f g hfg (realizationGlueInl K L φ x) = f x :=
+  ContinuousMap.glueClosedEmbeddings_apply_left _ _ _ _ _ _ x
 
 /-- The glued map `realizationGlueLift` is `g` on the piece of `L`. -/
 @[simp]
 theorem realizationGlueLift_realizationGlueInr (y : Realization L) :
-    realizationGlueLift hP hQ hφ hfull f g hfg (realizationGlueInr K L φ y) = g y := by
-  rw [realizationGlueLift, ContinuousMap.coe_mk]
-  split_ifs with hy
-  · rw [apply_realizationGlueInl_symm_eq_apply_realizationGlueInr_symm hP hQ hφ hfull f g hfg
-      hy
-      (realizationGlueInr K L φ y).property, Subtype.coe_eta, Homeomorph.symm_apply_apply]
-  · rw [Subtype.coe_eta, Homeomorph.symm_apply_apply]
+    realizationGlueLift hP hQ hφ hfull f g hfg (realizationGlueInr K L φ y) = g y :=
+  ContinuousMap.glueClosedEmbeddings_apply_right _ _ _ _ _ _ y
 
 /-- The glued map `realizationGlueLift` is the only map on the realization of the glued complex
 that is `f` on the piece of `K` and `g` on the piece of `L`. -/
@@ -311,13 +306,10 @@ theorem eq_realizationGlueLift {h : Realization (glue K L φ) → X}
     (hhg : ∀ y, h (realizationGlueInr K L φ y) = g y) :
     h = realizationGlueLift hP hQ hφ hfull f g hfg := by
   funext z
-  obtain hz | hz := (realizationPolyhedron_map_inl_union_map_inr K L φ).ge (mem_univ z)
-  · obtain ⟨x, hx⟩ := (realizationGlueInl K L φ).surjective ⟨z, hz⟩
-    obtain rfl := congrArg Subtype.val hx
-    rw [hhf, realizationGlueLift_realizationGlueInl]
-  · obtain ⟨y, hy⟩ := (realizationGlueInr K L φ).surjective ⟨z, hz⟩
-    obtain rfl := congrArg Subtype.val hy
-    rw [hhg, realizationGlueLift_realizationGlueInr]
+  obtain ⟨x, rfl⟩ | ⟨y, rfl⟩ :=
+    (range_realizationGlueInl_union_range_realizationGlueInr K L φ).symm ▸ mem_univ z
+  · rw [hhf, realizationGlueLift_realizationGlueInl]
+  · rw [hhg, realizationGlueLift_realizationGlueInr]
 
 end Lift
 

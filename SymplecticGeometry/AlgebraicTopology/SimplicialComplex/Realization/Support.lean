@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Basic
+public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Relabel.Basic
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.Basic
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Subcomplex
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
@@ -22,6 +23,9 @@ a given face. It also names the polyhedron of a precomplex `M` in the realizatio
 points whose support is a face of `M`, shows that it grows with `M`, that a subcomplex of `K` is
 determined by its polyhedron, and that the polyhedron of `K` itself is the whole realization.
 Polyhedra are closed, and taking polyhedra turns `⊔` and `⊓` of precomplexes into `∪` and `∩`.
+For an embedding `f` of vertices with `K.map f ≤ L`, the realization of `K` is homeomorphic to
+the polyhedron of `K.map f` in the realization of `L`, by pushing barycentric coordinates forward
+along `f`.
 
 ## Main results
 
@@ -35,6 +39,11 @@ Polyhedra are closed, and taking polyhedra turns `⊔` and `⊓` of precomplexes
 * `AbstractSimplicialComplex.realizationPolyhedron_subset_realizationPolyhedron_iff`,
   `AbstractSimplicialComplex.realizationPolyhedron_inj`: for subcomplexes of `K`, the converse,
   so that two subcomplexes with the same polyhedron are equal.
+* `AbstractSimplicialComplex.realizationHomeomorphPolyhedronMap`: for an embedding `f` of
+  vertices with `K.map f ≤ L`, the homeomorphism from the realization of `K` onto the polyhedron
+  of `K.map f` in the realization of `L`. It is Tau Ceti's
+  `PreAbstractSimplicialComplex.realizationRelabelingHomeomorph` with its target written as a
+  polyhedron.
 * `AbstractSimplicialComplex.closure_setOf_support_eq`: the closure of the set of points with
   support `σ` is the set of points with support in `σ`.
 
@@ -170,6 +179,44 @@ theorem closure_setOf_support_eq {K : AbstractSimplicialComplex ι} {σ : Finset
   have := Topology.RelCWComplex.closure_openCell_eq_closedCell
     (C := (univ : Set (Realization K))) (j := (realizationCellEquiv K _).symm c)
   rwa [openCell_realizationCellEquiv_symm, closedCell_realizationCellEquiv_symm] at this
+
+section Map
+
+variable {β : Type*} [DecidableEq β] (K : AbstractSimplicialComplex ι)
+  {L : AbstractSimplicialComplex β} (f : ι ↪ β)
+
+/-- For an embedding `f` of vertices with `K.map f ≤ L`, the homeomorphism from the realization
+of `K` onto the polyhedron of `K.map f` in the realization of `L`. It pushes barycentric
+coordinates forward along `f` (`coe_realizationHomeomorphPolyhedronMap_apply_val`). -/
+noncomputable def realizationHomeomorphPolyhedronMap
+    (h : K.toPreAbstractSimplicialComplex.map f ≤ L.toPreAbstractSimplicialComplex) :
+    Realization K ≃ₜ realizationPolyhedron L (K.toPreAbstractSimplicialComplex.map f) :=
+  (K.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph f rfl rfl h).trans
+    (Homeomorph.setCongr
+      (realizationPolyhedron_def L (K.toPreAbstractSimplicialComplex.map f)).symm)
+
+variable {K f} (h : K.toPreAbstractSimplicialComplex.map f ≤ L.toPreAbstractSimplicialComplex)
+
+/-- `realizationHomeomorphPolyhedronMap` pushes barycentric coordinates forward along `f`. -/
+@[simp]
+theorem coe_realizationHomeomorphPolyhedronMap_apply_val (x : Realization K) :
+    ((realizationHomeomorphPolyhedronMap K f h x : Realization L) : β →₀ ℝ) =
+      Finsupp.mapDomain f x.val := by
+  rw [realizationHomeomorphPolyhedronMap, Homeomorph.trans_apply, Homeomorph.setCongr_apply]
+  exact K.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph_val f rfl rfl h x
+
+/-- The inverse of `realizationHomeomorphPolyhedronMap` pulls barycentric coordinates back
+along `f`. -/
+@[simp]
+theorem realizationHomeomorphPolyhedronMap_symm_apply_val
+    (z : realizationPolyhedron L (K.toPreAbstractSimplicialComplex.map f)) :
+    ((realizationHomeomorphPolyhedronMap K f h).symm z).val =
+      Finsupp.comapDomain f (z : Realization L).val f.injective.injOn := by
+  rw [realizationHomeomorphPolyhedronMap, Homeomorph.symm_trans_apply,
+    Homeomorph.setCongr_symm_apply]
+  exact K.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph_symm_val f rfl rfl h _
+
+end Map
 
 end AbstractSimplicialComplex
 
