@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.Tangent
+import TauCeti.Geometry.Manifold.MFDeriv.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 
 /-!
@@ -77,24 +78,16 @@ theorem mfderiv_chartAt_symm_eq_tangentCoordChange {x : M} {z : H}
   have hp := (chartAt H x).map_target hz
   have hsymm := mdifferentiableAt_atlas_symm (I := I) (chart_mem_atlas H x) hz
   have hchart := mdifferentiableAt_atlas (I := I) (chart_mem_atlas H x) hp
-  have hid : mfderiv I I (chartAt H x ∘ (chartAt H x).symm) z =
-      ContinuousLinearMap.id 𝕜 (TangentSpace I z) :=
-    ((hasMFDerivAt_id z).congr_of_eventuallyEq_abuse
-      ((chartAt H x).eventually_right_inverse hz)).mfderiv
-  have hcomp := mfderiv_comp z hchart hsymm
-  rw [hid, mfderiv_chartAt_eq_tangentCoordChange hp] at hcomp
   have hpx : (chartAt H x).symm z ∈ (extChartAt I x).source := by simpa using hp
   have hpp : (chartAt H x).symm z ∈ (extChartAt I ((chartAt H x).symm z)).source :=
     mem_extChartAt_source _
   ext v
-  -- `ContinuousLinearMap.comp_apply` does not rewrite here, since the tangent spaces of `H` and of
-  -- `M` carry different instances, though both are those of `E`; the sides agree by definition.
-  have hv : v = tangentCoordChange I ((chartAt H x).symm z) x ((chartAt H x).symm z)
-      (mfderiv I I (chartAt H x).symm z v) := congr($hcomp v)
+  have hv := hchart.mfderiv_apply_mfderiv_of_eventuallyEq_id hsymm
+    ((chartAt H x).eventually_right_inverse hz) v
+  rw [mfderiv_chartAt_eq_tangentCoordChange hp] at hv
   have hk := TauCeti.tangentCoordChange_tangentCoordChange hpp hpx
     (mfderiv I I (chartAt H x).symm z v)
-  rw [← hv] at hk
-  exact hk.symm
+  exact hk.symm.trans (congrArg _ hv)
 
 /-- Let `z` be a point of the target of the chart at `x` whose preimage under that chart has the
 same preferred chart. Then the differential at `z` of the inverse of the chart at `x` is the
