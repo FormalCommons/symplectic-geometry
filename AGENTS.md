@@ -421,8 +421,11 @@ line of a comment with `axiom`.
   the one whose files it was checking, wherever in the library its edits
   fall. It then creates a new issue of the same form for the rest of the
   directory, blocked by the issue that the pull request closes. The new
-  issue lists the Tau Ceti files that are left and names the folders that
-  are done. A declaration of the library
+  issue names the folders that are done and, like the first, says how to
+  list the files that are left: the first issue's command, with one
+  `':(exclude)TauCeti/<directory>/<folder>/'` pathspec for each finished
+  subfolder, and `':(exclude,glob)TauCeti/<directory>/*'` once the files
+  directly in the directory are done. A declaration of the library
   never has the full name of one of Tau Ceti's public declarations, in a
   Tau Ceti module that the library imports or in any other: a file that
   imports both would not load, unless both are theorems with the same
