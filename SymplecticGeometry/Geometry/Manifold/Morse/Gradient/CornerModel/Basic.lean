@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.Nonlinear
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import TauCeti.Dynamics.Flow.Stable
+import SymplecticGeometry.Analysis.SpecialFunctions.Exp
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.ContinuousOn
 
 /-!
@@ -58,7 +59,8 @@ could not fill a neighbourhood of it in the corner model once `k ≥ 2`.
   its entrance point into each box `j` and the exit point before it by the time `t j`, with its
   box parameters changed to match; the identity for `t = 0` (`Chains.flowMove_zero`), and two
   moves compose by adding their times (`Chains.flowMove_flowMove`); it reads the times `t j`
-  only for `j ≤ n` (`Chains.flowMove_congr`). On a chain with one more
+  only for `j ≤ n` (`Chains.flowMove_congr`); times of absolute value `< ε` multiply the box
+  parameters by at most `exp (2 * ε)` (`Chains.flowMove_snd_fst_lt`). On a chain with one more
   piece at its end it is computed piece by piece (`Chains.flowMove_snoc`); with the times
   `Pi.single (k + 1) t`, it moves only the passage after box `k` (`Chains.flowMove_single_last`,
   `Chains.flowMove_single_snoc`).
@@ -293,6 +295,15 @@ theorem flowMove_snd_snd (φ : Flow ℝ M) (t : ℕ → ℝ) (c : Chains M n) :
     (c.flowMove φ t).2.2 =
       fun j : Fin n ↦ (φ (t j) (c.2.2 j).1, φ (t ((j : ℕ) + 1)) (c.2.2 j).2) :=
   (rfl)
+
+/-- A move by times of absolute value `< ε` multiplies each box parameter by at most
+`exp (2 * ε)`: if `0 ≤ c.2.1 j < C / exp (2 * ε)`, the parameter of the moved chain is `< C`. -/
+theorem flowMove_snd_fst_lt (φ : Flow ℝ M) {t : ℕ → ℝ} {ε : ℝ} (ht : ∀ i, |t i| < ε)
+    {c : Chains M n} {j : Fin n} {C : ℝ} (h0 : 0 ≤ c.2.1 j) (hC : c.2.1 j < C / Real.exp (2 * ε)) :
+    (c.flowMove φ t).2.1 j < C := by
+  rw [flowMove_snd_fst]
+  exact Real.mul_exp_sub_lt_of_lt_div_exp h0 hC
+    (by linarith [le_abs_self (t j), neg_abs_le (t ((j : ℕ) + 1)), ht j, ht ((j : ℕ) + 1)])
 
 /-- If `t 0 = 0`, moving the first point of `c.flowMove φ t` by `φ (t 0)` changes nothing. -/
 theorem mk_flowMove_snd_of_apply_zero (φ : Flow ℝ M) {t : ℕ → ℝ} (ht : t 0 = 0)

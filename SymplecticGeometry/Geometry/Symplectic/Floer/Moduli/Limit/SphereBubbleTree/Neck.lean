@@ -64,7 +64,7 @@ The case between levels applies the library's, in the namespace `TauCeti.SmoothT
 `IsNondegenerate.exists_pos_forall_tendsto_sphere_of_parent_eq_some_parametric_of_forall_mem`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Point.lean`) to the
 data `σ.J (φ p)`, uniform over a window `C × closedBall 0 R` fixed before the spheres
-(`Floer.JHSimplex.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall`),
+(`Floer.JHSimplex.exists_isUniformFloerData_closedBall_forall_eventually_contMDiffOn_onePoint`),
 as in the proof of `Floer.JHSimplex.exists_pos_forall_tendsto_of_isBubbleLevel_onePoint`, at
 parameters `p_k ∈ C` with `φ p_k = b_k`. That theorem asks only that the parameters lie in `C`,
 not that they converge.
@@ -171,18 +171,15 @@ theorem exists_pos_forall_tendsto_sphere_of_parent_eq_some_onePoint (σ : JHSimp
       Tendsto (fun k ↦ e (w k (c (equivRealProdCLM.symm (y k))))) atTop
         (𝓝 (e (T.sphere i (equivRealProdCLM.symm (T.w j))))) := by
   -- Data uniform over a window `C × closedBall 0 R` that does not depend on the spheres.
-  obtain ⟨C, φ, c₁, B, _, hC, hφC, hF, hDR⟩ :=
-    σ.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall he R
+  obtain ⟨C, φ, c₁, B, _, hC, hF, hDR, hreg⟩ :=
+    σ.exists_isUniformFloerData_closedBall_forall_eventually_contMDiffOn_onePoint he R
   obtain ⟨δ₀, hδ₀, hlim⟩ :=
     σ.isNondegenerate.exists_pos_forall_tendsto_sphere_of_parent_eq_some_parametric_of_forall_mem
       (J₀ := J₀) (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 R)
       hF
   refine ⟨δ₀, hδ₀, fun b w hw hhol c hc η z m hη hz T hT i j hij y hy hy' ↦ ?_⟩
-  -- Parameters in `C` over the `b k`, which need not converge.
-  obtain ⟨p, -, -, hpC, hφp, -⟩ := hφC b
-  obtain ⟨hsm, hlin, hint⟩ :=
-    σ.eventually_contMDiffOn_and_isComplexLinearMap_and_integrableOn_onePoint hw hhol hφp hc
-      (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
+  -- Parameters in `C` over the `b k`, which need not converge, and the regularity of the readings.
+  obtain ⟨p, hpC, -, hsm, hlin, hint⟩ := hreg hw hhol hc
   exact hlim (p := p) hη hpC (isOpen_ball.preimage equivRealProdCLM.symm.continuous) hDR hz hsm
     hlin hint T hT hij hy hy'
 

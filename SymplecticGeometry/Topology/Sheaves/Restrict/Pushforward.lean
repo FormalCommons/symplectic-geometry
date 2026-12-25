@@ -19,9 +19,11 @@ being Tau Ceti's `TopologicalSpace.Opens.restrictAlongInclusion`.
 
 The restriction to `W ⊓ U` of `(ι_* G)|_U` is the restriction of `G` from `W` to `W ⊓ U`, through
 Tau Ceti's `TopologicalSpace.Opens.sheafRestrictionCompositionIso` and by
-`TopologicalSpace.Opens.sheafRestrictPushforwardIso`. Read through these isomorphisms, the
-morphism `F ⟶ ι_* G` that `TopologicalSpace.Opens.sheafRestrictPushforwardAdjunction` attaches to
-`x : F|_W ⟶ G`, restricted to `U` and then to `W ⊓ U`, is the restriction of `x` to `W ⊓ U`
+`TopologicalSpace.Opens.sheafRestrictPushforwardIso`; together they form
+`TopologicalSpace.Opens.restrictAlongInclusionSheafRestrictPushforwardIso`. Read through these
+isomorphisms, the morphism `F ⟶ ι_* G` that
+`TopologicalSpace.Opens.sheafRestrictPushforwardAdjunction` attaches to `x : F|_W ⟶ G`,
+restricted to `U` and then to `W ⊓ U`, is the restriction of `x` to `W ⊓ U`
 (`TopologicalSpace.Opens.restrictAlongInclusion_map_sheafRestrict_map_homEquiv`), and the unit of
 the adjunction becomes an isomorphism of restrictions of `F`
 (`TopologicalSpace.Opens.restrictAlongInclusion_map_sheafRestrict_map_unit_app`).
@@ -110,49 +112,6 @@ theorem sheafRestrict_pushforward_hom_ext {W U : Opens X}
     (Eq.trans ?_ (a'.hom.naturality (homOfLE hle).op)))
   exact congrArg (fun f ↦ F.obj.map (homOfLE hle).op ≫ f.hom.app (op E)) h
 
-variable (A) in
-/-- For opens `W` and `U` of `X`, a sheaf `F` on `X`, a sheaf `G` on `W` and `x : F|_W ⟶ G`, let
-`x'` be the morphism `F ⟶ ι_* G` that `sheafRestrictPushforwardAdjunction` attaches to `x`, `ι`
-being the inclusion `W → X`. The restriction to `W ⊓ U` of the restriction of `x'` to `U`, followed
-by the isomorphism of the restriction to `W ⊓ U` of `(ι_* G)|_U` with that of `G`, is the
-isomorphism of the restriction to `W ⊓ U` of `F|_U` with that of `F|_W`, followed by the
-restriction of `x` to `W ⊓ U`. -/
-@[reassoc]
-theorem restrictAlongInclusion_map_sheafRestrict_map_homEquiv {W U : Opens X}
-    {F : X.Sheaf A} {G : (TopCat.of W).Sheaf A} (x : W.sheafRestrict.obj F ⟶ G) :
-    (restrictAlongInclusion (inf_le_right : W ⊓ U ≤ U)).map
-        (U.sheafRestrict.map ((W.sheafRestrictPushforwardAdjunction A).homEquiv F G x)) ≫
-        (sheafRestrictionCompositionIso inf_le_right).hom.app _ ≫
-        (sheafRestrictionCompositionIso inf_le_left).inv.app _ ≫
-        (restrictAlongInclusion inf_le_left).map (W.sheafRestrictPushforwardIso G).hom =
-      (sheafRestrictionCompositionIso inf_le_right).hom.app F ≫
-        (sheafRestrictionCompositionIso inf_le_left).inv.app F ≫
-        (restrictAlongInclusion inf_le_left).map x := by
-  have hx := ((W.sheafRestrictPushforwardAdjunction A).homEquiv_counit
-    (g := (W.sheafRestrictPushforwardAdjunction A).homEquiv F G x)).symm
-  rw [Equiv.symm_apply_apply, sheafRestrictPushforwardAdjunction_counit_app] at hx
-  rw [sheafRestrictionCompositionIso_hom_naturality_assoc,
-    sheafRestrictionCompositionIso_inv_naturality_assoc, ← Functor.map_comp, hx]
-
-variable (A) in
-/-- For opens `W` and `U` of `X` and a sheaf `F` on `X`, the restriction to `W ⊓ U` of the
-restriction to `U` of the unit `F ⟶ ι_* F|_W` of `sheafRestrictPushforwardAdjunction`, followed by
-the isomorphism of the restriction to `W ⊓ U` of `(ι_* F|_W)|_U` with that of `F|_W`, is the
-isomorphism of the restriction to `W ⊓ U` of `F|_U` with that of `F|_W`. -/
-@[reassoc]
-theorem restrictAlongInclusion_map_sheafRestrict_map_unit_app {W U : Opens X} (F : X.Sheaf A) :
-    (restrictAlongInclusion (inf_le_right : W ⊓ U ≤ U)).map
-        (U.sheafRestrict.map ((W.sheafRestrictPushforwardAdjunction A).unit.app F)) ≫
-        (sheafRestrictionCompositionIso inf_le_right).hom.app _ ≫
-        (sheafRestrictionCompositionIso inf_le_left).inv.app _ ≫
-        (restrictAlongInclusion inf_le_left).map
-          (W.sheafRestrictPushforwardIso (W.sheafRestrict.obj F)).hom =
-      (sheafRestrictionCompositionIso inf_le_right).hom.app F ≫
-        (sheafRestrictionCompositionIso inf_le_left).inv.app F := by
-  rw [← Adjunction.homEquiv_id]
-  exact (restrictAlongInclusion_map_sheafRestrict_map_homEquiv A (𝟙 _)).trans
-    (by rw [CategoryTheory.Functor.map_id]; exact _ ≫= Category.comp_id _)
-
 /-- For opens `W` and `U` of `X`, an open `W'` inside both and a sheaf `G` on `W`, the restriction
 to `W'` of the restriction to `U` of the pushforward `ι_* G` along the inclusion `ι : W → X` is the
 restriction of `G` to `W'`. Both restrictions in two steps are the restriction of `ι_* G` to `W'`
@@ -192,6 +151,47 @@ lemma restrictAlongInclusionSheafRestrictPushforwardIso_hom_naturality {W U W' :
     sheafRestrictionCompositionIso_inv_naturality_assoc, ← Functor.map_comp,
     sheafRestrictPushforwardIso_hom_naturality, Functor.map_comp]
   simp only [Category.assoc]
+
+variable (A) in
+/-- For opens `W` and `U` of `X`, a sheaf `F` on `X`, a sheaf `G` on `W` and `x : F|_W ⟶ G`, let
+`x'` be the morphism `F ⟶ ι_* G` that `sheafRestrictPushforwardAdjunction` attaches to `x`, `ι`
+being the inclusion `W → X`. The restriction to `W ⊓ U` of the restriction of `x'` to `U`, followed
+by the isomorphism `restrictAlongInclusionSheafRestrictPushforwardIso` of the restriction to `W ⊓ U`
+of `(ι_* G)|_U` with that of `G`, is the isomorphism of the restriction to `W ⊓ U` of `F|_U` with
+that of `F|_W`, followed by the restriction of `x` to `W ⊓ U`. -/
+@[reassoc]
+theorem restrictAlongInclusion_map_sheafRestrict_map_homEquiv {W U : Opens X}
+    {F : X.Sheaf A} {G : (TopCat.of W).Sheaf A} (x : W.sheafRestrict.obj F ⟶ G) :
+    (restrictAlongInclusion (inf_le_right : W ⊓ U ≤ U)).map
+        (U.sheafRestrict.map ((W.sheafRestrictPushforwardAdjunction A).homEquiv F G x)) ≫
+        (restrictAlongInclusionSheafRestrictPushforwardIso inf_le_right inf_le_left G).hom =
+      (sheafRestrictionCompositionIso inf_le_right).hom.app F ≫
+        (sheafRestrictionCompositionIso inf_le_left).inv.app F ≫
+        (restrictAlongInclusion inf_le_left).map x := by
+  have hx := ((W.sheafRestrictPushforwardAdjunction A).homEquiv_counit
+    (g := (W.sheafRestrictPushforwardAdjunction A).homEquiv F G x)).symm
+  rw [Equiv.symm_apply_apply, sheafRestrictPushforwardAdjunction_counit_app] at hx
+  rw [restrictAlongInclusionSheafRestrictPushforwardIso_hom,
+    sheafRestrictionCompositionIso_hom_naturality_assoc,
+    sheafRestrictionCompositionIso_inv_naturality_assoc, ← Functor.map_comp, hx]
+
+variable (A) in
+/-- For opens `W` and `U` of `X` and a sheaf `F` on `X`, the restriction to `W ⊓ U` of the
+restriction to `U` of the unit `F ⟶ ι_* F|_W` of `sheafRestrictPushforwardAdjunction`, followed by
+the isomorphism `restrictAlongInclusionSheafRestrictPushforwardIso` of the restriction to `W ⊓ U`
+of `(ι_* F|_W)|_U` with that of `F|_W`, is the isomorphism of the restriction to `W ⊓ U` of `F|_U`
+with that of `F|_W`. -/
+@[reassoc]
+theorem restrictAlongInclusion_map_sheafRestrict_map_unit_app {W U : Opens X} (F : X.Sheaf A) :
+    (restrictAlongInclusion (inf_le_right : W ⊓ U ≤ U)).map
+        (U.sheafRestrict.map ((W.sheafRestrictPushforwardAdjunction A).unit.app F)) ≫
+        (restrictAlongInclusionSheafRestrictPushforwardIso inf_le_right inf_le_left
+          (W.sheafRestrict.obj F)).hom =
+      (sheafRestrictionCompositionIso inf_le_right).hom.app F ≫
+        (sheafRestrictionCompositionIso inf_le_left).inv.app F := by
+  rw [← Adjunction.homEquiv_id]
+  exact (restrictAlongInclusion_map_sheafRestrict_map_homEquiv A (𝟙 _)).trans
+    (by rw [CategoryTheory.Functor.map_id]; exact _ ≫= Category.comp_id _)
 
 /-! ### Lifting a morphism on `W ⊓ U` -/
 
