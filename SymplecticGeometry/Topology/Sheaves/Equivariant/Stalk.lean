@@ -21,13 +21,14 @@ a product `g * h` of two elements that fix `y` is that of `h` followed by that o
 the stabilizer of `y` acts on `F_y` on the left. For the trivial action, the trivial equivariant
 structure acts by the identity on every stalk.
 
-Asking every stabilizer to fix each stalk pointwise is the condition under which an equivariant
-sheaf on a space with an action of a finite group is pulled back from the quotient; Pardon works
-with equivariant sheaves on such spaces in Appendix A of [Pardon2016].
+For an equivariant sheaf to be pulled back from the quotient, every stabilizer must act trivially
+on its stalk. For a finite group this is not enough by itself: one also needs hypotheses such as
+a Hausdorff space, an open quotient map and stabilizer orders invertible in the coefficients.
+Pardon works with equivariant sheaves on spaces with finite group actions in Appendix A of
+[Pardon2016].
 
 ## Main definitions and results
 
-* `SymplecticGeometry.isInducing_actionHom`: the morphism `actionHom ρ g` is inducing.
 * `SymplecticGeometry.EquivariantStructure.stalkAction`: for `g` with `ρ g y = y`, the
   endomorphism of the stalk of `F` at `y` by which `g` acts, an isomorphism
   (`EquivariantStructure.isIso_stalkAction`), computed on germs by
@@ -51,11 +52,6 @@ universe u v
 
 namespace SymplecticGeometry
 
-/-- The homeomorphism `ρ g`, as a morphism of topological spaces, is inducing. -/
-theorem isInducing_actionHom {G : Type*} [Monoid G] {Y : TopCat.{u}} (ρ : G →* (Y ≃ₜ Y))
-    (g : G) : Topology.IsInducing (actionHom ρ g) :=
-  (ρ g).isInducing
-
 namespace EquivariantStructure
 
 variable {G : Type*} [Monoid G] {Y : TopCat.{u}} {ρ : G →* (Y ≃ₜ Y)}
@@ -68,13 +64,13 @@ induces on stalks (`TopCat.Presheaf.stalkIsoOfPushforwardIso`), followed by the 
 of `F_{ρ g y}` with `F_y`. -/
 noncomputable def stalkAction {g : G} {y : Y} (hg : ρ g y = y) :
     F.presheaf.stalk y ⟶ F.presheaf.stalk y :=
-  (Presheaf.stalkIsoOfPushforwardIso (isInducing_actionHom ρ g) (e.iso g) y).hom ≫
-    eqToHom (congrArg F.presheaf.stalk (show actionHom ρ g y = y from hg))
+  (Presheaf.stalkIsoOfPushforwardIso (ρ g).isInducing (e.iso g) y).hom ≫
+    eqToHom (congrArg F.presheaf.stalk (by simpa using hg))
 
 theorem stalkAction_def {g : G} {y : Y} (hg : ρ g y = y) :
     e.stalkAction hg =
-      (Presheaf.stalkIsoOfPushforwardIso (isInducing_actionHom ρ g) (e.iso g) y).hom ≫
-        eqToHom (congrArg F.presheaf.stalk (show actionHom ρ g y = y from hg)) :=
+      (Presheaf.stalkIsoOfPushforwardIso (ρ g).isInducing (e.iso g) y).hom ≫
+        eqToHom (congrArg F.presheaf.stalk (by simpa using hg)) :=
   (rfl)
 
 instance isIso_stalkAction {g : G} {y : Y} (hg : ρ g y = y) : IsIso (e.stalkAction hg) := by
@@ -83,22 +79,21 @@ instance isIso_stalkAction {g : G} {y : Y} (hg : ρ g y = y) : IsIso (e.stalkAct
 
 /-- On germs, `g` acts through its isomorphism `ρ(g)_* F ≅ F`: the germ at `y` of a section `s`
 of `F` over `ρ(g)⁻¹ V` goes to the germ at `y` of the image of `s` over `V`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem germ_stalkAction {g : G} {y : Y} (hg : ρ g y = y) (V : Opens Y) (hy : y ∈ V) :
-    F.presheaf.germ ((Opens.map (actionHom ρ g)).obj V) y (by change ρ g y ∈ V; rwa [hg]) ≫
+    F.presheaf.germ ((Opens.map (actionHom ρ g)).obj V) y (by simpa [hg] using hy) ≫
         e.stalkAction hg =
       (e.iso g).hom.app (op V) ≫ F.presheaf.germ V y hy := by
   rw [stalkAction_def]
-  -- `exact`: the point `actionHom ρ g y` is `ρ g y` only by unfolding `actionHom`
   exact (Presheaf.germ_stalkIsoOfPushforwardIso_hom_assoc _ (e.iso g) V y _ _).trans
-    (whisker_eq _ (Presheaf.germ_comp_eqToHom_stalk _ (show actionHom ρ g y = y from hg) _ _))
+    (whisker_eq _ (Presheaf.germ_comp_eqToHom_stalk _ (by simpa using hg) _ _))
 
 /-- The neutral element acts by the identity on every stalk. -/
 @[simp]
 theorem stalkAction_one {y : Y} (h : ρ 1 y = y) : e.stalkAction h = 𝟙 _ := by
-  refine Presheaf.stalk_hom_ext_of_isInducing (isInducing_actionHom ρ 1) _
+  refine Presheaf.stalk_hom_ext_of_isInducing (f := actionHom ρ 1) (ρ 1).isInducing _
     fun V hV ↦ ?_
-  have hy : y ∈ V := by rw [← h]; exact hV
+  have hy : y ∈ V := by simpa [h] using hV
   rw [germ_stalkAction e h V hy, iso_one_hom_app, Category.comp_id]
   exact F.presheaf.germ_res' _ _ _
 
@@ -106,10 +101,10 @@ theorem stalkAction_one {y : Y} (h : ρ 1 y = y) : e.stalkAction h = 𝟙 _ := b
 of `g`. -/
 theorem stalkAction_mul {g h : G} {y : Y} (hg : ρ g y = y) (hh : ρ h y = y)
     (hgh : ρ (g * h) y = y) : e.stalkAction hgh = e.stalkAction hh ≫ e.stalkAction hg := by
-  refine Presheaf.stalk_hom_ext_of_isInducing (isInducing_actionHom ρ (g * h)) _
+  refine Presheaf.stalk_hom_ext_of_isInducing (f := actionHom ρ (g * h)) (ρ (g * h)).isInducing _
     fun V hV ↦ ?_
-  have hy : y ∈ V := by rw [← hgh]; exact hV
-  have hy' : y ∈ (Opens.map (actionHom ρ g)).obj V := by change ρ g y ∈ V; rwa [hg]
+  have hy : y ∈ V := by simpa [hh, hg] using hV
+  have hy' : y ∈ (Opens.map (actionHom ρ g)).obj V := by simpa [hg] using hy
   rw [germ_stalkAction e hgh V hy, iso_mul_hom_app, Category.assoc, Category.assoc,
     ← germ_stalkAction e hg V hy, ← germ_stalkAction_assoc e hh _ hy', ← Category.assoc]
   exact congrArg (· ≫ _) (F.presheaf.germ_res' _ _ _)
@@ -119,9 +114,9 @@ stalk. -/
 @[simp]
 theorem trivial_stalkAction (hρ : ∀ g, ρ g = 1) {g : G} {y : Y} (hg : ρ g y = y) :
     (trivial ρ F hρ).stalkAction hg = 𝟙 _ := by
-  refine Presheaf.stalk_hom_ext_of_isInducing (isInducing_actionHom ρ g) _
+  refine Presheaf.stalk_hom_ext_of_isInducing (f := actionHom ρ g) (ρ g).isInducing _
     fun V hV ↦ ?_
-  have hy : y ∈ V := by rw [← hg]; exact hV
+  have hy : y ∈ V := by simpa [hg] using hV
   rw [germ_stalkAction _ hg V hy, trivial_iso_hom_app, Category.comp_id]
   exact F.presheaf.germ_res' _ _ _
 
