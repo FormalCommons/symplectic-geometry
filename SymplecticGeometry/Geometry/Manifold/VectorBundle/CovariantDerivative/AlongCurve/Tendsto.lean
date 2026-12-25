@@ -7,8 +7,8 @@ module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Chart
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import TauCeti.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 
 /-!
 # Convergence of covariant derivatives along curves in the tangent bundle
