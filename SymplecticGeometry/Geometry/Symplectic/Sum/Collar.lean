@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Opens.PartialDiffeomorp
 public import TauCeti.Geometry.Symplectic.Manifold.Prod
 public import TauCeti.Geometry.Toric.WeightedCircle.Transition
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
+import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 
 /-!
 # The annulus map and product collars
@@ -266,10 +267,8 @@ theorem mpullback_annulusMap (δ ε : ℝ) (hδ : 0 ≤ δ) :
     (annulusPartialDiffeomorph δ ε hδ)).2 fun z hz ↦ ?_
   ext v w
   obtain ⟨hz₀, hzr⟩ := ne_zero_and_sq_lt_of_mem_annulus hδ hz
-  rw [mpullback_apply_pair, ← SmoothBundleForm.eval₂_apply, ← SmoothBundleForm.eval₂_apply,
-    SymplecticForm.fromTangentSpace_constSmooth_apply,
-    SymplecticForm.fromTangentSpace_constSmooth_apply, mfderiv_eq_fderiv']
-  simp only [NormedSpace.fromTangentSpace_apply]
+  simp only [mpullback_apply_pair, SymplecticForm.fromTangentSpace_constSmooth_val_apply_pair,
+    mfderiv_eq_fderiv', NormedSpace.fromTangentSpace_apply]
   exact stdComplexSymplecticForm_fderiv_annulusMap δ ε hz₀ hzr _ _
 
 section Prod

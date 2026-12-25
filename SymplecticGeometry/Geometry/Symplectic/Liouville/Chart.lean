@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffe
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
+import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ModelSpace
 import TauCeti.Geometry.Manifold.VectorField.Chart.Linearization
 
@@ -232,10 +233,8 @@ theorem apply_fderiv_mpullback_symm_add_of_mlieDerivForm_apply_eq
   rw [sectionLinearization_apply_eq_vectorFieldChartDerivative Y (e p) u,
     sectionLinearization_apply_eq_vectorFieldChartDerivative Y (e p) v,
     vectorFieldChartDerivative_modelSpace, ContinuousLinearMap.coe_coe] at h
-  -- On pairs of vectors the constant form is `ω₀`.
-  have hc (a b : E) : ω₀.constSmooth.val (e p) ![a, b] = ω₀ a b :=
-    (SmoothBundleForm.eval₂_apply _ _ _ _).symm.trans (ω₀.constSmooth_apply _ a b)
-  rwa [hc, hc, hc] at h
+  rwa [SymplecticForm.constSmooth_val_apply_pair, SymplecticForm.constSmooth_val_apply_pair,
+    SymplecticForm.constSmooth_val_apply_pair] at h
 
 /-- **The linearization of a Liouville field in a chart where the form is constant.** Let `X` be
 a Liouville field of a smooth two-form `σ`, `C¹` at a zero `p`, and `e` a chart of the maximal
