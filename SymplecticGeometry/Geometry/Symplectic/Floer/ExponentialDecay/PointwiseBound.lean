@@ -30,9 +30,8 @@ of a loop `S` whose shifted loops `S - δ i`, `δ ∈ [0, μ]`, are nondegenerat
 The window bounds of `jet ζ` in `L⁴`
 (`SymplecticGeometry.Floer.exists_eLpNorm_jet_le_mul_exp_atTop_of_ne_top` and its version at
 `-∞`) give the pointwise bound by Morrey's estimate on the cylinder, in the form
-`TauCeti.CylinderSobolev.exists_norm_le_mul_exp_of_eLpNorm_jet_le`, at every point whose two
-neighbouring windows lie in the range of the window bounds. On the remaining strip of width one
-next to `s₀`, `ζ` is bounded by hypothesis, and the exponential factor is bounded below there.
+`TauCeti.CylinderSobolev.exists_norm_le_mul_exp_of_eLpNorm_jet_le`, which also handles the strip
+of width one next to `s₀`, where one neighbouring window leaves the range of the window bounds.
 
 The decay of solutions of the linear equation at a nondegenerate end follows the linear argument
 of Salamon's lectures [Salamon1999]; the statements were not compared
@@ -74,20 +73,11 @@ theorem exists_norm_le_mul_exp_atTop {S : C(AddCircle (1 : ℝ), F →L[ℝ] F)}
   obtain ⟨Cp, hCp⟩ := exists_eLpNorm_jet_le_mul_exp_atTop_of_ne_top hS hμ hμν hdet hper ha hlim
     hζ hζper hM hC (p := (4 : ℝ≥0)) ENNReal.coe_ne_top
   obtain ⟨K, hK⟩ := CylinderSobolev.exists_norm_le_mul_exp_of_eLpNorm_jet_le
-    (by norm_num : (2 : ℝ≥0) < 4) hζ hζper (T := Ici s₀) (A := Cp) (l := -μ) hCp
-  refine ⟨|K| + |M| * Real.exp (μ * (s₀ + 1)), fun z hz ↦ ?_⟩
-  have hE := (Real.exp_pos (-μ * z.1)).le
-  rcases le_total (s₀ + 1) z.1 with h | h
-  · refine (hK z (mem_Ici.2 (by linarith)) (mem_Ici.2 hz)).trans ?_
-    gcongr
-    exact (le_abs_self K).trans (le_add_of_nonneg_right (by positivity))
-  · -- Next to `s₀`, `e^{-μ z.1} ≥ e^{-μ (s₀ + 1)}` and `ζ` is bounded.
-    have h1 : 1 ≤ Real.exp (μ * (s₀ + 1)) * Real.exp (-μ * z.1) := by
-      rw [← Real.exp_add]
-      exact Real.one_le_exp (by nlinarith)
-    calc ‖ζ z‖ ≤ |M| * (Real.exp (μ * (s₀ + 1)) * Real.exp (-μ * z.1)) :=
-          (hM z hz).trans ((le_abs_self M).trans (le_mul_of_one_le_right (abs_nonneg M) h1))
-      _ ≤ _ := by nlinarith [abs_nonneg K]
+    (by norm_num : (2 : ℝ≥0) < 4) hζ hζper (T := Ici s₀) (s₁ := s₀) (s₂ := s₀ + 1)
+    (fun r hr hr' ↦ ⟨mem_Ici.2 (by
+      by_contra h; exact hr' ⟨mem_Ici.1 hr, by linarith⟩), mem_Ici.2 (by linarith [mem_Ici.1 hr])⟩)
+    (fun r hr _ ↦ hCp r hr)
+  exact ⟨K, fun z hz ↦ hK z (mem_Ici.2 hz)⟩
 
 /-- **Pointwise exponential decay at `-∞`.** Under the hypotheses of
 `SymplecticGeometry.Floer.exists_eLpNorm_jet_le_mul_exp_atBot`, there is `C'` such that
@@ -120,20 +110,11 @@ theorem exists_norm_le_mul_exp_atBot {S : C(AddCircle (1 : ℝ), F →L[ℝ] F)}
     rw [mul_add, mul_one, Real.exp_add]
     ring
   obtain ⟨K, hK⟩ := CylinderSobolev.exists_norm_le_mul_exp_of_eLpNorm_jet_le
-    (by norm_num : (2 : ℝ≥0) < 4) hζ hζper hCp'
-  refine ⟨|K| + |M| * Real.exp (-μ * (s₀ - 1)), fun z hz ↦ ?_⟩
-  have hE := (Real.exp_pos (μ * z.1)).le
-  rcases le_total z.1 (s₀ - 1) with h | h
-  · refine (hK z (mem_Iic.2 (by linarith)) (mem_Iic.2 h)).trans ?_
-    gcongr
-    exact (le_abs_self K).trans (le_add_of_nonneg_right (by positivity))
-  · -- Next to `s₀`, `e^{μ z.1} ≥ e^{μ (s₀ - 1)}` and `ζ` is bounded.
-    have h1 : 1 ≤ Real.exp (-μ * (s₀ - 1)) * Real.exp (μ * z.1) := by
-      rw [← Real.exp_add]
-      exact Real.one_le_exp (by nlinarith)
-    calc ‖ζ z‖ ≤ |M| * (Real.exp (-μ * (s₀ - 1)) * Real.exp (μ * z.1)) :=
-          (hM z hz).trans ((le_abs_self M).trans (le_mul_of_one_le_right (abs_nonneg M) h1))
-      _ ≤ _ := by nlinarith [abs_nonneg K]
+    (by norm_num : (2 : ℝ≥0) < 4) hζ hζper (T := Iic s₀) (s₁ := s₀ - 1) (s₂ := s₀)
+    (fun r hr hr' ↦ ⟨mem_Iic.2 (by linarith [mem_Iic.1 hr]), mem_Iic.2 (by
+      by_contra h; exact hr' ⟨by linarith, mem_Iic.1 hr⟩)⟩)
+    (fun r _ hr ↦ hCp' r (mem_Iic.2 (by linarith [mem_Iic.1 hr])))
+  exact ⟨K, fun z hz ↦ hK z (mem_Iic.2 hz)⟩
 
 end SymplecticGeometry.Floer
 

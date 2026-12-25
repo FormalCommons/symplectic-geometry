@@ -1630,7 +1630,8 @@ solutions of the linear equation.
   then puts `ζ` in every `L^q` on windows with the same rate, and the
   local estimate again gives every `p < ∞`; Morrey's estimate on unit balls
   (`TauCeti.CylinderSobolev.exists_enorm_le_mul_eLpNorm_jet_restrict_ball`,
-  public there) gives the pointwise bound. The module docstring
+  public in `Analysis/Sobolev/Cylinder/Morrey.lean`) gives the pointwise
+  bound. The module docstring
   credits only the method: the proof follows the linear argument of
   Salamon's lectures (`Salamon1999`).
   Tau Ceti's `TauCeti.Geometry.Symplectic.Floer.ExponentialDecay` proves

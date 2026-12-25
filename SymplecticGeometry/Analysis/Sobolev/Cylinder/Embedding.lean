@@ -41,9 +41,10 @@ gives.
   ‖jet ξ‖_{L²(W_{s + 1})})`, where `W_r = [r, r + 1] × [0, 1]`.
 * `TauCeti.CylinderSobolev.exists_eLpNorm_le_mul_exp_of_eLpNorm_jet_le`: bounds
   `‖jet ξ‖_{L²(W_r)} ≤ A e^{l r}` give bounds `‖ξ‖_{L^q(W_s)} ≤ C e^{l s}`.
+* `TauCeti.CylinderSobolev.exists_enorm_le_mul_add_eLpNorm_jet`: for `2 < p < ∞` and `ξ` of
+  period one in `t`, `‖ξ z‖ ≤ K (‖jet ξ‖_{Lᵖ(W_{z.1 - 1})} + ‖jet ξ‖_{Lᵖ(W_{z.1})})`.
 * `TauCeti.CylinderSobolev.exists_norm_le_mul_exp_of_eLpNorm_jet_le`: for `2 < p < ∞`, bounds
-  `‖jet ξ‖_{Lᵖ(W_r)} ≤ A e^{l r}` give pointwise bounds `‖ξ (s, t)‖ ≤ C e^{l s}`, by Morrey's
-  estimate on unit balls (`TauCeti.CylinderSobolev.exists_enorm_le_mul_eLpNorm_jet_restrict_ball`).
+  `‖jet ξ‖_{Lᵖ(W_r)} ≤ A e^{l r}` give pointwise bounds `‖ξ (s, t)‖ ≤ C e^{l s}`.
 
 ## Proof
 
@@ -67,7 +68,8 @@ windows near a compact interval are handled by
 The pointwise bounds, for `p > 2`, follow the proof of Tau Ceti's private
 `TauCeti.CylinderSobolev.exists_enorm_rpow_le_setLIntegral_jet`: Morrey's estimate on the unit ball
 about `z`, which lies in three periods of the window `(z.1 - 1, z.1 + 1) × [0, 1]`; that window is
-covered by the two unit windows `W_{z.1 - 1}` and `W_{z.1}`.
+covered by the two unit windows `W_{z.1 - 1}` and `W_{z.1}`. For the exponential bounds, `ξ` is
+bounded on the band over a compact interval, by continuity and periodicity.
 
 ## References
 
@@ -246,6 +248,41 @@ theorem exists_eLpNorm_le_mul_add_eLpNorm_jet [FiniteDimensional ℝ V] {q : ℝ
           Matrix.head_cons, Matrix.tail_cons]
         ring
 
+/-- **Morrey's estimate on unit windows of the cylinder.** For `2 < p < ∞` there is a constant
+`K` such that every `C¹` map `ξ : ℝ × ℝ → V` of period one in `t` satisfies, at every point `z`,
+`‖ξ z‖ ≤ K (‖jet ξ‖_{Lᵖ(W_{z.1 - 1})} + ‖jet ξ‖_{Lᵖ(W_{z.1})})`, where
+`W_r = [r, r + 1] × [0, 1]`. -/
+theorem exists_enorm_le_mul_add_eLpNorm_jet [CompleteSpace V] {p : ℝ≥0} (hp : 2 < p) :
+    ∃ K : ℝ≥0, ∀ {ξ : ℝ × ℝ → V}, ContDiff ℝ 1 ξ → (∀ s t, ξ (s, t + 1) = ξ (s, t)) →
+      ∀ z : ℝ × ℝ, ‖ξ z‖ₑ ≤
+        K * (eLpNorm (jet ξ) p (volume.restrict (Icc (z.1 - 1) z.1 ×ˢ Icc 0 1)) +
+          eLpNorm (jet ξ) p (volume.restrict (Icc z.1 (z.1 + 1) ×ˢ Icc 0 1))) := by
+  obtain ⟨K, hK⟩ := exists_enorm_le_mul_eLpNorm_jet_restrict_ball (V := V) hp
+  have hp1 : (1 : ℝ≥0) ≤ p := (one_lt_two.trans hp).le
+  refine ⟨3 * K, fun {ξ} hξ hper z ↦ ?_⟩
+  -- The window `(z.1 - 1, z.1 + 1) × [0, 1]` is covered by `W_{z.1 - 1}` and `W_{z.1}`.
+  have hcover : Ioo (z.1 - 1) (z.1 + 1) ×ˢ Icc (0 : ℝ) 1 ⊆
+      Icc (z.1 - 1) z.1 ×ˢ Icc 0 1 ∪ Icc z.1 (z.1 + 1) ×ˢ Icc 0 1 := by
+    rintro ⟨a, b⟩ ⟨⟨ha₁, ha₂⟩, hb⟩
+    rcases le_total a z.1 with h | h
+    · exact Or.inl ⟨⟨ha₁.le, h⟩, hb⟩
+    · exact Or.inr ⟨⟨h, ha₂.le⟩, hb⟩
+  calc ‖ξ z‖ₑ ≤ K * eLpNorm (jet ξ) p (volume.restrict (ball z 1)) := hK hξ z
+    _ ≤ K * (3 * eLpNorm (jet ξ) p
+          (volume.restrict (Ioo (z.1 - 1) (z.1 + 1) ×ˢ Icc 0 1))) := by
+        gcongr
+        exact eLpNorm_restrict_ball_le_three_mul_of_periodic
+          (continuous_jet hξ).stronglyMeasurable (jet_add_one_of_periodic hper) hp1 z
+    _ ≤ K * (3 * (eLpNorm (jet ξ) p (volume.restrict (Icc (z.1 - 1) z.1 ×ˢ Icc 0 1)) +
+          eLpNorm (jet ξ) p (volume.restrict (Icc z.1 (z.1 + 1) ×ˢ Icc 0 1)))) := by
+        gcongr
+        exact (eLpNorm_mono_measure _ ((Measure.restrict_mono_set _ hcover).trans
+          (Measure.restrict_union_le _ _))).trans
+          (eLpNorm_add_measure_le _ (by exact_mod_cast hp1))
+    _ = _ := by
+        push_cast
+        ring
+
 /-- **Exponential window bounds of a section from those of its jet.** Fix `1 ≤ q < ∞` and a `C¹`
 map `ξ : ℝ × ℝ → V`, periodic in `t` with period one. Suppose that, for every `r` in a set `T`,
 `‖jet ξ‖_{L²(W_r)} ≤ A e^{l r}`, where `W_r = [r, r + 1] × [0, 1]`, and that `r - 1` and `r + 1`
@@ -311,47 +348,61 @@ theorem exists_eLpNorm_le_mul_exp_of_eLpNorm_jet_le [FiniteDimensional ℝ V] {q
   ring
 
 /-- **Pointwise exponential bounds of a section from window bounds of its jet.** Fix `2 < p < ∞`
-and a `C¹` map `ξ : ℝ × ℝ → V`, periodic in `t` with period one. Suppose that, for every `r` in a
-set `T`, `‖jet ξ‖_{Lᵖ(W_r)} ≤ A e^{l r}`, where `W_r = [r, r + 1] × [0, 1]`. Then there is `C`
-such that `‖ξ z‖ ≤ C e^{l z.1}` at every point `z` with `z.1 - 1 ∈ T` and `z.1 ∈ T`. -/
+and a `C¹` map `ξ : ℝ × ℝ → V`, periodic in `t` with period one. Suppose that
+`‖jet ξ‖_{Lᵖ(W_r)} ≤ A e^{l r}` for every `r` with `r` and `r + 1` in a set `T`, where
+`W_r = [r, r + 1] × [0, 1]`, and that `r - 1` and `r + 1` lie in `T` for every `r ∈ T` outside a
+compact interval `[s₁, s₂]`. Then there is `C` such that `‖ξ z‖ ≤ C e^{l z.1}` at every point `z`
+with `z.1 ∈ T`. -/
 theorem exists_norm_le_mul_exp_of_eLpNorm_jet_le [CompleteSpace V] {p : ℝ≥0} (hp : 2 < p)
     {ξ : ℝ × ℝ → V} (hξ : ContDiff ℝ 1 ξ) (hper : ∀ s t, ξ (s, t + 1) = ξ (s, t))
-    {T : Set ℝ} {l A : ℝ}
-    (hjet : ∀ r ∈ T, eLpNorm (jet ξ) p (volume.restrict (Icc r (r + 1) ×ˢ Icc 0 1)) ≤
-      ENNReal.ofReal (A * Real.exp (l * r))) :
-    ∃ C : ℝ, ∀ z : ℝ × ℝ, z.1 - 1 ∈ T → z.1 ∈ T → ‖ξ z‖ ≤ C * Real.exp (l * z.1) := by
-  obtain ⟨K, hK⟩ := exists_enorm_le_mul_eLpNorm_jet_restrict_ball (V := V) hp
-  have hp1 : (1 : ℝ≥0) ≤ p := (one_lt_two.trans hp).le
-  have hN : ∀ r ∈ T, eLpNorm (jet ξ) p (volume.restrict (Icc r (r + 1) ×ˢ Icc 0 1)) ≤
-      ENNReal.ofReal (|A| * Real.exp (l * r)) := fun r hr ↦
-    (hjet r hr).trans (ENNReal.ofReal_le_ofReal (by gcongr; exact le_abs_self A))
-  refine ⟨3 * K * |A| * (Real.exp (-l) + 1), fun z h₀ h₁ ↦ ?_⟩
-  -- The window `(z.1 - 1, z.1 + 1) × [0, 1]` is covered by `W_{z.1 - 1}` and `W_{z.1}`.
-  have hcover : Ioo (z.1 - 1) (z.1 + 1) ×ˢ Icc (0 : ℝ) 1 ⊆
-      Icc (z.1 - 1) (z.1 - 1 + 1) ×ˢ Icc 0 1 ∪ Icc z.1 (z.1 + 1) ×ˢ Icc 0 1 := by
-    rintro ⟨a, b⟩ ⟨⟨ha₁, ha₂⟩, hb⟩
-    rcases le_total a z.1 with h | h
-    · exact Or.inl ⟨⟨ha₁.le, by linarith⟩, hb⟩
-    · exact Or.inr ⟨⟨h, ha₂.le⟩, hb⟩
-  have hwin : eLpNorm (jet ξ) p (volume.restrict (Ioo (z.1 - 1) (z.1 + 1) ×ˢ Icc 0 1)) ≤
-      ENNReal.ofReal (|A| * Real.exp (l * (z.1 - 1))) +
-        ENNReal.ofReal (|A| * Real.exp (l * z.1)) :=
-    ((eLpNorm_mono_measure _ ((Measure.restrict_mono_set _ hcover).trans
-      (Measure.restrict_union_le _ _))).trans
-      (eLpNorm_add_measure_le _ (by exact_mod_cast hp1))).trans
-      (add_le_add (hN _ h₀) (hN _ h₁))
-  have h := (hK hξ z).trans (mul_le_mul' le_rfl
-    ((eLpNorm_restrict_ball_le_three_mul_of_periodic (continuous_jet hξ).stronglyMeasurable
-      (jet_add_one_of_periodic hper) hp1 z).trans (mul_le_mul' le_rfl hwin)))
-  rw [← ENNReal.ofReal_add (by positivity) (by positivity), ← ENNReal.ofReal_ofNat,
-    ← ENNReal.ofReal_mul (by norm_num), ← ENNReal.ofReal_coe_nnreal,
+    {T : Set ℝ} {s₁ s₂ l A : ℝ} (hT : ∀ r ∈ T, r ∉ Icc s₁ s₂ → r - 1 ∈ T ∧ r + 1 ∈ T)
+    (hjet : ∀ r ∈ T, r + 1 ∈ T →
+      eLpNorm (jet ξ) p (volume.restrict (Icc r (r + 1) ×ˢ Icc 0 1)) ≤
+        ENNReal.ofReal (A * Real.exp (l * r))) :
+    ∃ C : ℝ, ∀ z : ℝ × ℝ, z.1 ∈ T → ‖ξ z‖ ≤ C * Real.exp (l * z.1) := by
+  obtain ⟨K, hK⟩ := exists_enorm_le_mul_add_eLpNorm_jet (V := V) hp
+  have hN : ∀ r ∈ T, r + 1 ∈ T →
+      eLpNorm (jet ξ) p (volume.restrict (Icc r (r + 1) ×ˢ Icc 0 1)) ≤
+        ENNReal.ofReal (|A| * Real.exp (l * r)) := fun r hr hr' ↦
+    (hjet r hr hr').trans (ENNReal.ofReal_le_ofReal (by gcongr; exact le_abs_self A))
+  -- On the band `[s₁, s₂] × ℝ`, `ξ` is bounded, by periodicity and compactness.
+  obtain ⟨B, hB⟩ := (isCompact_Icc.prod isCompact_Icc).exists_bound_of_continuousOn
+    (hξ.continuous.continuousOn (s := Icc s₁ s₂ ×ˢ Icc (0 : ℝ) 1))
+  set L := |l| * (|s₁| + |s₂|)
+  refine ⟨K * |A| * (Real.exp (-l) + 1) + |B| * Real.exp L, fun z hz ↦ ?_⟩
+  have hE := (Real.exp_pos (l * z.1)).le
+  have hKA : 0 ≤ K * |A| * (Real.exp (-l) + 1) := by positivity
+  have hBL : 0 ≤ |B| * Real.exp L := by positivity
+  by_cases hband : z.1 ∈ Icc s₁ s₂
+  · obtain ⟨t, ht, hzt⟩ := Function.Periodic.exists_mem_Ico₀
+      (f := fun t ↦ ξ (z.1, t)) (fun t ↦ hper z.1 t) one_pos z.2
+    have hz' : ‖ξ z‖ ≤ B := by
+      rw [show ξ z = ξ (z.1, t) from hzt]
+      exact hB _ ⟨hband, Ico_subset_Icc_self ht⟩
+    -- On the band, `e^{l z.1} ≥ e^{-L}`.
+    have h1 : 1 ≤ Real.exp L * Real.exp (l * z.1) := by
+      rw [← Real.exp_add]
+      refine Real.one_le_exp ?_
+      have hs : |z.1| ≤ |s₁| + |s₂| := (abs_le_max_abs_abs hband.1 hband.2).trans
+        (max_le_add_of_nonneg (abs_nonneg _) (abs_nonneg _))
+      have := neg_abs_le (l * z.1)
+      rw [abs_mul] at this
+      nlinarith [abs_nonneg l]
+    calc ‖ξ z‖ ≤ |B| * Real.exp L * Real.exp (l * z.1) := by
+          rw [mul_assoc]
+          exact hz'.trans ((le_abs_self B).trans (le_mul_of_one_le_right (abs_nonneg B) h1))
+      _ ≤ _ := by nlinarith
+  obtain ⟨h₀, h₂⟩ := hT _ hz hband
+  have hw₀ := hN _ h₀ (by rwa [sub_add_cancel])
+  rw [sub_add_cancel] at hw₀
+  have h := (hK hξ hper z).trans (mul_le_mul' le_rfl (add_le_add hw₀ (hN _ hz h₂)))
+  rw [← ENNReal.ofReal_add (by positivity) (by positivity), ← ENNReal.ofReal_coe_nnreal,
     ← ENNReal.ofReal_mul K.coe_nonneg, ← ofReal_norm,
     ENNReal.ofReal_le_ofReal_iff (by positivity)] at h
-  refine h.trans_eq ?_
   have e : Real.exp (l * (z.1 - 1)) = Real.exp (-l) * Real.exp (l * z.1) := by
     rw [← Real.exp_add]; ring_nf
-  rw [e]
-  ring
+  rw [e] at h
+  nlinarith
 
 end TauCeti.CylinderSobolev
 
