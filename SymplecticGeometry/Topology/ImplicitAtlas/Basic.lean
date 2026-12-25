@@ -57,10 +57,10 @@ theorem restrictAct_eq_restrictHomeomorph {A : Type*} {Γ : A → Type*} [∀ α
     (act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)) (C : ∀ I : Finset A, Set (T I))
     (hC : ∀ (I : Finset A) (g : (α : I) → Γ α) (x : T I), x ∈ C I → act I g x ∈ C I)
     (I : Finset A) :
-    restrictAct act C hC I = (act I).restrictHomeomorph (C I) (fun g _ hx ↦ hC I g _ hx) := by
+    restrictAct act C hC I = (act I).restrictHomeomorph (C I)
+      (fun g ↦ show Set.MapsTo (act I g) (C I) (C I) from fun _ hx ↦ hC I g _ hx) := by
   ext g x
-  rw [coe_restrictAct_apply]
-  exact (MonoidHom.restrictHomeomorph_apply_coe (act I) (C I) _ g x).symm
+  rw [coe_restrictAct_apply, MonoidHom.restrictHomeomorph_apply_coe]
 
 /-- A point `x` of an invariant subset `C_I ⊆ X_I` is fixed by `g ∈ Γ_I` acting on `C_I`
 through `TauCeti.ImplicitAtlas.restrictAct` if and only if it is fixed by `g` acting on
@@ -72,8 +72,7 @@ theorem restrictAct_apply_eq_self_iff {A : Type*} {Γ : A → Type*} [∀ α, Gr
     {hC : ∀ (I : Finset A) (g : (α : I) → Γ α) (x : T I), x ∈ C I → act I g x ∈ C I}
     {I : Finset A} {g : (α : I) → Γ α} {x : C I} :
     restrictAct act C hC I g x = x ↔ act I g x = x := by
-  rw [restrictAct_eq_restrictHomeomorph]
-  exact MonoidHom.restrictHomeomorph_apply_eq_self_iff
+  rw [restrictAct_eq_restrictHomeomorph, MonoidHom.restrictHomeomorph_apply_eq_self_iff]
 
 end ImplicitAtlas
 
