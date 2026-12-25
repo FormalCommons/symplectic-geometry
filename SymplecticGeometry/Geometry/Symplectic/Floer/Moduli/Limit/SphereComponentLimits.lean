@@ -177,7 +177,7 @@ theorem exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeL
     (P := fun a ψ ↦ ∃ η, 0 < η ∧ η ≤ η₀ ∧ Nonempty (SphereBubbleTreeLimit e δ η
       (fun ν ↦ x (φ₀ (χ (ψ ν)))) (fun ν ↦ f₀ (χ (ψ ν)) a) (fun ν ↦ G (χ (ψ ν)) a)))
     (fun a _ ψ _ ↦ by
-      obtain ⟨_, _, _, _, _, _, _, _, _, η₁, hη₁, h⟩ := H (γx := fun _ ↦ γx) (γy := fun _ ↦ γy)
+      obtain ⟨_, _, _, _, _, _, _, η₁, hη₁, h⟩ := H (γx := fun _ ↦ γx) (γy := fun _ ↦ γy)
         (β := fun _ ↦ β) (x := fun ν ↦ x (φ₀ (χ (ψ ν))))
         (fun ν ↦ f₀ (χ (ψ ν)) a) (g := fun ν ↦ G (χ (ψ ν)) a) (fun _ ↦ hGhol _ _)
         (fun _ ↦ hE _)

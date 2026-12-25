@@ -64,7 +64,8 @@ theorem notMem_Z_of_setIntegral_le {z : ℝ × ℝ}
   obtain ⟨r, hr, -, hrZ⟩ := exists_pos_ball_subset_and_ball_sdiff_singleton_subset_sdiff
     (isOpen_ball.preimage equivRealProdCLM.symm.continuous) L.Z.finite_toSet (L.subset_ball hZ)
   have hle : ∀ᶠ ε in 𝓝[>] 0, L.m z + ∫ y in ball z ε \ {z},
-      ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) L.v₀ y ≤ c := by
+      ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (fun y ↦ w (equivRealProdCLM.symm y)) y ≤
+        c := by
     filter_upwards [L.tendsto_setIntegral_ball z hZ hz, Ioo_mem_nhdsGT hs] with ε hε hεs
     refine le_of_tendsto hε (hu.mono fun k ⟨hnn, hint, hlec⟩ ↦ ?_)
     exact (setIntegral_mono_set hint ((ae_restrict_iff' measurableSet_ball).2 (.of_forall hnn))
@@ -95,7 +96,6 @@ theorem tendsto_sphereMap_infty (h0 : (0 : ℝ × ℝ) ∉ L.atInfty.Z) :
   have hmem : (0 : ℝ × ℝ) ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑L.atInfty.Z :=
     ⟨by simp, h0⟩
   have hlim := L.atInfty.tendstoLocallyC1On.tendsto_apply 0 hmem
-  rw [← L.atInfty.apply_eq 0 hmem] at hlim
   simpa [invChart_symm_zero] using hlim
 
 end Trajectory.SphereBubbleTreeLimit
