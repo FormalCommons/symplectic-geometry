@@ -10,6 +10,11 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Struct
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MarkTerm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
 public import TauCeti.Geometry.Manifold.MFDeriv.Curve
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderFrozenTerm
+import TauCeti.Geometry.Manifold.MFDeriv.Parametric.Basic
+import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 
 /-!
 # The motion of the structure and the Hamiltonian on a cylinder of a variation
@@ -48,6 +53,21 @@ cylinder.
   `Floer.JHSimplex.eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atTop` and their versions
   at `-∞`). The vector `Floer.ThickenedTrajectory.Variation.cylinderStructureTerm` is a value
   of this map, so it vanishes there too.
+* `Floer.ThickenedTrajectory.contMDiff_cylinderStructureL_tangentBundle`: for a fixed direction
+  `ċ`, the vector `x.cylinderStructureL w i z ċ` at `x.u (cylinderPoint i z)` is smooth in `z` as
+  a map into the tangent bundle of `M`. Each factor moves smoothly with `z`: the velocity `∂ₜ u`
+  (`ContMDiffAt.contMDiffAt_curveVelocity_snd`), the Hamiltonian vector field of the flow line
+  (`Floer.JHSimplex.contMDiff_uncurry_hamiltonianVectorField_flowLineHamiltonian`), the regular
+  terms on a fixed vector (`Floer.ThickenedTrajectory.contMDiff_regCylinderTerm_tangentBundle`),
+  the structure of the flow line (`Floer.JHSimplex.contMDiff_toEndomorphism_J_flowLine`), and the
+  two derivatives, jointly in the time and the point
+  (`Floer.JHSimplex.contMDiff_flowStructureDeriv_prod`,
+  `Floer.JHSimplex.contMDiff_flowHamiltonianVectorFieldDeriv`).
+* `Floer.ThickenedTrajectory.contMDiff_regCylinderTerm_tangentBundle`: along a map `u` that is
+  smooth on the cylinder, the value of a regular term on a fixed vector is smooth into the tangent
+  bundle, as the sum of a perturbation term
+  (`Floer.ThickeningDatum.contMDiff_uncurry_cylinderPerturbation_tangentBundle`) and a mark term
+  (`Floer.ThickenedTrajectory.contMDiff_uncurry_segmentCylinderTerm_markTermIn_tangentBundle`).
 
 ## References
 
@@ -158,6 +178,76 @@ theorem eventually_cylinderStructureL_eq_zero_atBot
   filter_upwards [σ.eventually_flowStructureDeriv_eq_zero_atBot (x.flowLine i),
     σ.eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atBot (x.flowLine i)] with s hJ hX t
   exact x.cylinderStructureL_eq_zero w (hJ _) (hX _ _)
+
+/-- **A regular term on a cylinder is smooth along the cylinder.** Let `u` be a map of the
+punctured domain whose reading `z ↦ u (cylinderPoint i z)` on the cylinder `i` is smooth. For a
+fixed vector `v` of `ℝ × ℝ`, the map that sends coordinates `z` on the cylinder to the value on
+`v` of the regular term `x.regCylinderTerm w α e u s i z`, a vector at `u (cylinderPoint i z)`, is
+smooth from `ℝ × ℝ` to the tangent bundle of `M`. -/
+theorem contMDiff_regCylinderTerm_tangentBundle (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
+    (α : A) (e : α.val.2.E) {u : x.domain.punctured → M} (s : x.domain.punctured → Fin n → ℝ)
+    {i : Fin (x.domain.length + 1)}
+    (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) fun z ↦ u (x.domain.cylinderPoint i z))
+    (v : ℝ × ℝ) :
+    ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞) fun z : ℝ × ℝ ↦
+      (⟨u (x.domain.cylinderPoint i z), x.regCylinderTerm w α e u s i z v⟩ :
+        TangentBundle I M) := by
+  refine (((α.val.2.contMDiff_uncurry_cylinderPerturbation_tangentBundle (x.start_lt_stop α)
+      (x.marking α) e (x.φ α) i v).add_sectionAlong
+    (x.contMDiff_uncurry_segmentCylinderTerm_markTermIn_tangentBundle w α e
+      (x.markDirection α u s) i v)).comp (contMDiff_id.prodMk hu)).congr fun z ↦ ?_
+  simp only [Function.comp_apply, id_eq, regCylinderTerm_def, LinearMap.add_apply,
+    ThickeningDatum.cylinderPerturbation_eq_const _ _ _ _ u, markTerm_eq_markTermIn]
+
+/-- **The motion of the structure and the Hamiltonian is smooth along the cylinder.** For a fixed
+direction `ċ`, the map that sends coordinates `z` on the cylinder `i` to the vector
+`x.cylinderStructureL w i z ċ` at the point `x.u (cylinderPoint i z)` is smooth from `ℝ × ℝ` to
+the tangent bundle of `M`; in particular it is continuous. -/
+theorem contMDiff_cylinderStructureL_tangentBundle
+    (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)) (i : Fin (x.domain.length + 1))
+    (ċ : Fin n → ℝ) :
+    ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞) fun z : ℝ × ℝ ↦
+      (⟨x.u (x.domain.cylinderPoint i z), x.cylinderStructureL w i z ċ⟩ :
+        TangentBundle I M) := by
+  have hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) fun z ↦ x.u (x.domain.cylinderPoint i z) := by
+    simpa only [PreTrajectory.cylinderMap_def] using x.contMDiff_cylinderMap i
+  -- The velocity `∂ₜ u` of the map of the cylinder.
+  have hV : ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞) fun z : ℝ × ℝ ↦
+      (⟨x.u (x.domain.cylinderPoint i z),
+        curveVelocity I (fun t ↦ x.u (x.domain.cylinderPoint i (z.1, t))) z.2⟩ :
+          TangentBundle I M) := fun z ↦
+    (hu z).contMDiffAt_curveVelocity_snd (f := fun s t ↦ x.u (x.domain.cylinderPoint i (s, t)))
+      (by simp)
+  -- The Hamiltonian vector field of the flow line at the point of the cylinder.
+  have hX := (σ.contMDiff_uncurry_hamiltonianVectorField_flowLineHamiltonian (x.flowLine i)).comp
+    (contMDiff_id.prodMk hu)
+  -- The sum of the regular terms on the vector `(0, 1)`.
+  have hS : ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞) fun z : ℝ × ℝ ↦
+      (⟨x.u (x.domain.cylinderPoint i z),
+        (∑ α, x.regCylinderTerm w α (x.e α) x.u (x.domain.simplexCoord x.flowLine) i z)
+          (0, 1)⟩ : TangentBundle I M) := by
+    simp only [LinearMap.sum_apply]
+    exact ContMDiff.sum_sectionAlong Finset.univ _ hu fun α _ ↦
+      x.contMDiff_regCylinderTerm_tangentBundle w α (x.e α) _ hu (0, 1)
+  -- The derivative of the structure, applied to `∂ₜ u - X_H + S (0, 1)`.
+  have hJ : ContMDiff 𝓘(ℝ, ℝ × ℝ) (I.prod 𝓘(ℝ, E →L[ℝ] E)) (⊤ : ℕ∞) fun z : ℝ × ℝ ↦
+      Bundle.TotalSpace.mk' (E →L[ℝ] E) (E := fun y : M ↦ TangentSpace I y →L[ℝ] TangentSpace I y)
+        (x.u (x.domain.cylinderPoint i z))
+        (σ.flowStructureDeriv z.1 (x.u (x.domain.cylinderPoint i z)) (x.flowLine i 0) ċ) :=
+    (σ.contMDiff_flowStructureDeriv_prod (x.flowLine i 0) ċ).comp
+      (contDiff_fst.contMDiff.prodMk hu)
+  have hJ' := ContMDiff.clm_bundle_apply (F₂ := E) (E₂ := TangentSpace I) hJ
+    ((hV.sub_sectionAlong hX).add_sectionAlong hS)
+  -- The structure of the flow line, applied to the derivative of the Hamiltonian vector field.
+  have hJX := ((σ.contMDiff_toEndomorphism_J_flowLine (x.flowLine i)).comp
+    (contMDiff_id.prodMk hu)).clm_bundle_apply
+      ((σ.contMDiff_flowHamiltonianVectorFieldDeriv (x.flowLine i 0) ċ).comp
+        (contMDiff_id.prodMk hu))
+  refine (hJ'.sub_sectionAlong hJX).congr fun z ↦ ?_
+  rw [cylinderStructureL_apply]
+  -- The two sides differ only in the subtraction, taken in the tangent space on the left and in
+  -- `E` on the right; these agree by definition, which `rw` does not see through.
+  rfl
 
 namespace Variation
 
