@@ -38,7 +38,9 @@ applies a morphism out of or into `(baseChange A B).obj M` to an element therefo
 type of the linear map explicitly, with `B ⊗[A] M` in place of the carrier, so that `simp` finds
 it: so do `ModuleCat.baseChange_map_tmul`, `ModuleCat.baseChange_obj_map_smul_eq_algebraMap_smul`
 and the lemmas below on the isomorphism with extension of scalars and on the counit. `rw` uses
-them too.
+them too. Since their types match only after that rewriting, `simp only` needs
+`ModuleCat.baseChange_obj` listed next to them to use them on a goal written with
+`(baseChange A B).obj M`.
 
 Mathlib's `ModuleCat.extendScalars` along `algebraMap A B` gives the same modules up to Tau Ceti's
 isomorphism `ModuleCat.extendScalarsAlgebraMapIso`, but its tensor product is taken over the
