@@ -85,8 +85,6 @@ public section
 
 noncomputable section
 
-
-
 namespace SymplecticGeometry
 
 open Set AbstractSimplicialComplex OrderedTriangulation
@@ -100,29 +98,12 @@ namespace BoundaryCollar
 variable {X : PLCell.{u}} (c : X.BoundaryCollar) {T : X.BoundaryPLTriangulation}
   (r : T.triangulation.Retriangulation)
 
-/-- **Level `1` of the moved prism is level `1` of the collar.** The polyhedron of the subcomplex
-`r.prismLevel 1` of the prism moved onto the image of the collar is, under its triangulation
-homeomorphism, the set of points `c (x, single 1)`. -/
-theorem image_prism_e_realizationPolyhedron_prismLevel_one :
-    (c.prism r).e '' realizationPolyhedron (c.prism r).K (r.prismLevel 1) =
-      Subtype.val ⁻¹' range fun x => c (x, Convexity.StdSimplex.single 1) := by
-  refine (r.prism.image_map_e_realizationPolyhedron (P := r.prismLevel 1) _).trans ?_
-  rw [r.image_e_realizationPolyhedron_prismLevel_one]
-  ext z
-  obtain ⟨p, rfl⟩ := c.isClosedEmbedding.isEmbedding.toHomeomorph.surjective z
-  rw [(Homeomorph.injective _).mem_set_image, mem_ofPred_eq, mem_preimage,
-    Topology.IsEmbedding.toHomeomorph_apply_coe]
-  refine ⟨fun hp => ⟨p.1, by rw [← hp]⟩, fun ⟨x, hx⟩ => ?_⟩
-  exact (congrArg Prod.snd (c.injective hx)).symm
-
-variable {G : (T.triangulation.ι → ℝ) → (X.triangulation.ι → ℝ)} {hG : InjOn G r.complex.space}
-  {haffG : ∀ σ ∈ r.complex.faces, ∃ g : (T.triangulation.ι → ℝ) →ᵃ[ℝ] (X.triangulation.ι → ℝ),
-    EqOn G g (convexHull ℝ (σ : Set _))}
+variable {G : (T.triangulation.ι → ℝ) → (X.triangulation.ι → ℝ)}
+  {hG : InjOn G r.complex.space}
+  {haffG : ∀ σ ∈ r.complex.faces,
+    ∃ g : (T.triangulation.ι → ℝ) →ᵃ[ℝ] (X.triangulation.ι → ℝ),
+      EqOn G g (convexHull ℝ (σ : Set _))}
   {N R : Geometry.SimplicialComplex ℝ (X.triangulation.ι → ℝ)}
-
-/-- A complex `N` that is the restriction of `R` to a set is a subcomplex of `R`. -/
-theorem le_of_restrict_eq {B : Set (X.triangulation.ι → ℝ)} (hRN : R.restrict B = N) : N ≤ R :=
-  hRN ▸ Geometry.SimplicialComplex.restrict_le
 
 /-- The **vertex order of the rest of the cell**: a linear order on the vertices of `R` for which
 the inclusion of the vertices of the subcomplex `N = r.complex.map G` is strictly monotone, the
@@ -135,26 +116,16 @@ def restVertexOrder (hGN : r.complex.map G hG haffG = N) (hNR : N ≤ R) :
   (exists_linearOrder_strictMono_of_injective
     (Geometry.SimplicialComplex.Vertex.inclusion_injective hNR)).choose
 
-theorem strictMono_inclusion_restVertexOrder (hGN : r.complex.map G hG haffG = N) (hNR : N ≤ R) :
+/-- The inclusion of the vertices of `N` into those of `R` is strictly monotone for the order
+that `N` receives from `r` and the order `restVertexOrder`. -/
+theorem strictMono_inclusion_restVertexOrder (hGN : r.complex.map G hG haffG = N)
+    (hNR : N ≤ R) :
     letI := Geometry.SimplicialComplex.Vertex.mapLinearOrder r.complex hGN
     letI := restVertexOrder r hGN hNR
     StrictMono (Geometry.SimplicialComplex.Vertex.inclusion hNR) :=
   letI := Geometry.SimplicialComplex.Vertex.mapLinearOrder r.complex hGN
   (exists_linearOrder_strictMono_of_injective
     (Geometry.SimplicialComplex.Vertex.inclusion_injective hNR)).choose_spec
-
-/-- The rest of the cell, the complement of the image of the points of parameter less than `1`,
-is closed. -/
-theorem isClosed_compl_image_setOf_lt_one :
-    IsClosed (c '' {q | (Convexity.StdSimplex.homeomorphI q.2 : ℝ) < 1})ᶜ :=
-  (c.isOpen_image_setOf_lt le_rfl).isClosed_compl
-
-/-- The image of the collar and the rest of the cell cover the cell. -/
-theorem range_union_compl_image_setOf_lt_one :
-    range c ∪ (c '' {q | (Convexity.StdSimplex.homeomorphI q.2 : ℝ) < 1})ᶜ = univ :=
-  eq_univ_of_forall fun z => by
-    by_cases hz : z ∈ range c
-    exacts [Or.inl hz, Or.inr fun ⟨q, _, hq⟩ => hz ⟨q, hq⟩]
 
 /-- The **data for gluing the collar's prism to the rest of the cell.** On the image of the
 collar, the prism over `r` moved there, glued along its subcomplex at level `1`; on the rest of
@@ -172,20 +143,21 @@ def glueData (hGN : r.complex.map G hG haffG = N)
       (X.triangulation.coord '' range fun x => c (x, Convexity.StdSimplex.single 1)) = N) :
     GlueData (range c) (c '' {q | (Convexity.StdSimplex.homeomorphI q.2 : ℝ) < 1})ᶜ :=
   letI := Geometry.SimplicialComplex.Vertex.mapLinearOrder r.complex hGN
-  letI := restVertexOrder r hGN (le_of_restrict_eq hRN)
-  { isClosed_left := c.isClosedEmbedding.isClosed_range
+  have hNR : N ≤ R := hRN ▸ Geometry.SimplicialComplex.restrict_le
+  letI := restVertexOrder r hGN hNR
+  { isClosed_left := c.isClosed_range
     isClosed_right := c.isClosed_compl_image_setOf_lt_one
     union_eq_univ := c.range_union_compl_image_setOf_lt_one
     s := c.prism r
     t := X.triangulation.ofSpaceEqImage R hRf hRQ
     P := r.prismLevel 1
     Q := (Geometry.SimplicialComplex.Vertex.vertexScheme N).toPreAbstractSimplicialComplex.map
-      (Geometry.SimplicialComplex.Vertex.inclusion (le_of_restrict_eq hRN))
+      (Geometry.SimplicialComplex.Vertex.inclusion hNR)
     P_le := r.prismLevel_le 1
     Q_le := Geometry.SimplicialComplex.Vertex.map_inclusion_le _
     φ := (r.prismLevelOneMapOrderIso hGN).trans
       ((Geometry.SimplicialComplex.Vertex.vertexScheme N).orderIsoVerticesMap
-        (strictMono_inclusion_restVertexOrder r hGN (le_of_restrict_eq hRN)))
+        (strictMono_inclusion_restVertexOrder r hGN hNR))
     map_φ_le := by
       refine le_of_eq ?_
       rw [OrderIso.toEquiv_trans, Equiv.coe_trans, ← PreAbstractSimplicialComplex.map_map,
@@ -225,7 +197,6 @@ def glueData (hGN : r.complex.map G hG haffG = N)
       simp only [Function.comp_apply, OrderIso.trans_apply, coe_orderIsoVerticesMap_apply,
         Geometry.SimplicialComplex.Vertex.inclusion_val] }
 
-
 variable (hGN : r.complex.map G hG haffG = N)
   (hGc : ∀ x, G (T.triangulation.coord x) =
     X.triangulation.coord (c (x, Convexity.StdSimplex.single 1)))
@@ -244,7 +215,7 @@ theorem glueData_s : (c.glueData r hGN hGc hRf hRQ hRN).s = c.prism r :=
 vertices ordered by `restVertexOrder`. -/
 theorem glueData_t :
     (c.glueData r hGN hGc hRf hRQ hRN).t =
-      letI := restVertexOrder r hGN (le_of_restrict_eq hRN)
+      letI := restVertexOrder r hGN (hRN ▸ Geometry.SimplicialComplex.restrict_le)
       X.triangulation.ofSpaceEqImage R hRf hRQ :=
   (rfl)
 
@@ -254,7 +225,7 @@ image of the collar and of the rest of the cell are piecewise linear from the mo
 from the triangulation given by `R`. -/
 theorem isPLMap_id_glueData_triangulation :
     (c.glueData r hGN hGc hRf hRQ hRN).triangulation.IsPLMap X.triangulation id :=
-  letI := restVertexOrder r hGN (le_of_restrict_eq hRN)
+  letI := restVertexOrder r hGN (hRN ▸ Geometry.SimplicialComplex.restrict_le)
   GlueData.isPLMap_id_of_isPLMap_val _ (c.isPLMap_prism_val r)
     (X.triangulation.isPLMap_val_ofSpaceEqImage hRf hRQ)
 
@@ -262,7 +233,8 @@ theorem isPLMap_id_glueData_triangulation :
 is piecewise linear from `X.triangulation` to the triangulation glued from `glueData`. -/
 theorem isPLMap_id_glueData_triangulation_symm :
     X.triangulation.IsPLMap (c.glueData r hGN hGc hRf hRQ hRN).triangulation id :=
-  IsPLMap.symm (f := Homeomorph.refl X) (c.isPLMap_id_glueData_triangulation r hGN hGc hRf hRQ hRN)
+  IsPLMap.symm (f := Homeomorph.refl X)
+    (c.isPLMap_id_glueData_triangulation r hGN hGc hRf hRQ hRN)
 
 omit hGN hGc hRf hRQ hRN in
 /-- **The collar's prism glues to the rest of the cell.** For every collar `c` and PL
@@ -273,7 +245,8 @@ and a finite complex `R` on the coordinates of the rest of the cell restricting 
 -/
 theorem exists_isPLMap_id_glueData_triangulation (T : X.BoundaryPLTriangulation) :
     ∃ (r : T.triangulation.Retriangulation)
-      (G : (T.triangulation.ι → ℝ) → (X.triangulation.ι → ℝ)) (hG : InjOn G r.complex.space)
+      (G : (T.triangulation.ι → ℝ) → (X.triangulation.ι → ℝ))
+      (hG : InjOn G r.complex.space)
       (haffG : ∀ σ ∈ r.complex.faces, ∃ g : (T.triangulation.ι → ℝ) →ᵃ[ℝ]
         (X.triangulation.ι → ℝ), EqOn G g (convexHull ℝ (σ : Set _)))
       (N R : Geometry.SimplicialComplex ℝ (X.triangulation.ι → ℝ))
@@ -295,7 +268,8 @@ theorem exists_isPLMap_id_glueData_triangulation (T : X.BoundaryPLTriangulation)
   let r := Retriangulation.ofIsSubdivision L₁ (hL₁f.2 hNf) hL₁
   obtain ⟨hG', haffG', hGN'⟩ : ∃ (hG' : InjOn G r.complex.space)
       (haffG' : ∀ σ ∈ r.complex.faces, ∃ g : (T.triangulation.ι → ℝ) →ᵃ[ℝ]
-        (X.triangulation.ι → ℝ), EqOn G g (convexHull ℝ (σ : Set (T.triangulation.ι → ℝ)))),
+        (X.triangulation.ι → ℝ),
+          EqOn G g (convexHull ℝ (σ : Set (T.triangulation.ι → ℝ)))),
       r.complex.map G hG' haffG' = N := by
     rw [Retriangulation.ofIsSubdivision_complex]
     exact ⟨hG, haffG, hGN⟩
