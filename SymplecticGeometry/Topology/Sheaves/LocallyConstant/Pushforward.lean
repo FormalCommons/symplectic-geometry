@@ -101,9 +101,9 @@ constant function `g` on `U` to the section of `g` composed with the restriction
 -- the left-hand side to sections over `f⁻¹(U)`, after which an ordinary `simp` lemma no longer
 -- matches.
 -- Stated in the type of the right side, which is that of the left side only up to unfolding, so
--- that `simp only` with this lemma proves its statement. A goal stated in the type of the left
--- side is left at `b = b` after the rewrite, since `simp` closes that only in the type of `b`;
--- `rw` closes it.
+-- that `simp only` with this lemma proves its statement. On a goal stated in the type of the left
+-- side, `simp only` with this lemma alone stops at `b = b`, while plain `simp` and `rw` close it:
+-- `simp` first rewrites the pushforward in the implicit arguments, so that the types agree.
 @[simp↓]
 theorem Hom.locallyConstantModuleCatComap_hom_app_objEquiv (U : (Opens Y)ᵒᵖ)
     (g : LocallyConstant U.unop M) :
