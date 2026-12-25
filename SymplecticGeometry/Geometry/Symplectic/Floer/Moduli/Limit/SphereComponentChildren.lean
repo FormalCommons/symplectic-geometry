@@ -311,7 +311,143 @@ theorem exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree {e : M → 
     -- Along `ψ₀ ∘ ψ`, the readings at the levels of `SA z` are those of the tree read along it.
     simp only [CA, SmoothTwoForm.BubbleTreeLevels.levelCoord_def] at H ⊢
     exact H
-  sorry
+  -- The children at a bubbling point of the chart at `∞`, along any subsequence of `ψ₀`.
+  have stepB (z : {z // z ∈ L.atInfty.Z ∧ ‖equivRealProdCLM.symm z‖ < L.r⁻¹}) (ψ : ℕ → ℕ)
+      (hψ : StrictMono ψ) : ∃ ψ' : ℕ → ℕ, StrictMono ψ' ∧
+        ∀ k, ℓ k = invChart.symm (equivRealProdCLM.symm z.1) → CB z k (ψ₀ ∘ (ψ ∘ ψ')) := by
+    have hφ := hψ₀.comp hψ
+    have hP := IsConvergentRoot.comp_strictMono (c₀ := z.1) hφ
+    have hz₀ : equivRealProdCLM.symm z.1 ≠ 0 := fun h ↦ hL0 <| by
+      simpa [show z.1 = 0 from equivRealProdCLM.symm.injective (by simpa using h)] using z.2.1
+    have hsrc : invChart.symm (equivRealProdCLM.symm z.1) ∈ (invChart (𝕜 := ℂ)).source :=
+      invChart.map_target (by simp [invChart_target])
+    -- The points of these children, in the chart at `∞`.
+    have hlim (k : {k // ℓ k = invChart.symm (equivRealProdCLM.symm z.1)}) :
+        Tendsto (fun n ↦ y k.1 ((ψ₀ ∘ ψ) n)) atTop
+          (𝓝 (invChart.symm (equivRealProdCLM.symm z.1))) := by
+      simpa only [k.2, Function.comp_def] using (hℓ k.1).comp hψ.tendsto_atTop
+    have hyz (k : {k // ℓ k = invChart.symm (equivRealProdCLM.symm z.1)}) :
+        Tendsto (fun n ↦ equivRealProdCLM (invChart (y k.1 ((ψ₀ ∘ ψ) n)))) atTop (𝓝 z.1) := by
+      have h := (equivRealProdCLM.continuous.tendsto _).comp
+        ((invChart.continuousAt hsrc).tendsto.comp (hlim k))
+      simpa only [Function.comp_def, invChart.right_inv (by simp [invChart_target] :
+        equivRealProdCLM.symm z.1 ∈ (invChart (𝕜 := ℂ)).target),
+        ContinuousLinearEquiv.apply_symm_apply] using h
+    have hy' (k : {k // ℓ k = invChart.symm (equivRealProdCLM.symm z.1)}) :
+        ∀ᶠ ν in atTop, g ((ψ₀ ∘ ψ) ν) (invChart.symm (equivRealProdCLM.symm
+          (equivRealProdCLM (invChart (y k.1 ((ψ₀ ∘ ψ) ν)))))) =
+          (x ((ψ₀ ∘ ψ) ν)).domain.flagPointToward (a ((ψ₀ ∘ ψ) ν)) (b k.1 ((ψ₀ ∘ ψ) ν)) := by
+      filter_upwards [hφ.tendsto_atTop.eventually (hy k.1),
+        (hlim k).eventually (invChart.open_source.mem_nhds hsrc)] with ν hν hmem
+      rw [ContinuousLinearEquiv.symm_apply_apply, invChart.left_inv hmem, hν]
+    obtain ⟨ψ', hψ', H⟩ := hB (x := fun ν ↦ x ((ψ₀ ∘ ψ) ν)) (a := fun ν ↦ a ((ψ₀ ∘ ψ) ν))
+      (κ := {k // ℓ k = invChart.symm (equivRealProdCLM.symm z.1)})
+      (b := fun k ν ↦ b k.1 ((ψ₀ ∘ ψ) ν)) (fun k ν ↦ hab k.1 _) (fun ν ↦ hg _)
+      (g' := fun k ν ↦ g' k.1 ((ψ₀ ∘ ψ) ν)) (fun k ν ↦ hg' k.1 _)
+      (v := fun k ↦ v k.1) (fun k ↦ (hv k.1).comp hφ.tendsto_atTop) (L.compStrictMono hφ)
+      (hη.trans_le (min_le_right _ _)) z.2.1 hz₀ z.2.2 T hu ((SB z).compStrictMono hφ hP)
+      (((SB z).isBalanced_compStrictMono_iff hφ hP).2 (hSBb z))
+      (((SB z).isAttached_compStrictMono_iff hφ hP).2 (hSBa z)) (hSBr z) (f := fB z) (hfBr z)
+      (hfBw z) (hfBp z) (hfBu z) hyz hy'
+    refine ⟨ψ', hψ', fun k hk ↦ ?_⟩
+    have H := H ⟨k, hk⟩
+    -- As for `stepA`; the inverse of the reading in the chart at `∞` is the affine reading.
+    simp only [CB, SmoothTwoForm.BubbleTreeLevels.levelCoord_def,
+      ContinuousLinearEquiv.symm_apply_apply, inv_invChart] at H ⊢
+    exact H
+  -- One subsequence for the finitely many bubbling points of both charts.
+  obtain ⟨ψA, hψA, hPA⟩ := extraction_forall_mem_finset
+    (s := L.affine.Z.filter fun z ↦ ‖equivRealProdCLM.symm z‖ < L.r)
+    (P := fun z φ ↦ ∀ hz : z ∈ L.affine.Z ∧ ‖equivRealProdCLM.symm z‖ < L.r, ∀ k,
+      ℓ k = (equivRealProdCLM.symm z : OnePoint ℂ) → CA ⟨z, hz⟩ k (ψ₀ ∘ φ))
+    (fun z hz ψ hψ ↦ by
+      obtain ⟨ψ', hψ', h⟩ := stepA ⟨z, Finset.mem_filter.1 hz⟩ ψ hψ
+      exact ⟨ψ', hψ', fun _ k hk ↦ h k hk⟩)
+    (fun z _ ψ ψ' hψ' h hz k hk ↦ monoA _ k _ ψ' hψ' (h hz k hk))
+  obtain ⟨ψB, hψB, hPB⟩ := extraction_forall_mem_finset
+    (s := L.atInfty.Z.filter fun z ↦ ‖equivRealProdCLM.symm z‖ < L.r⁻¹)
+    (P := fun z φ ↦ ∀ hz : z ∈ L.atInfty.Z ∧ ‖equivRealProdCLM.symm z‖ < L.r⁻¹, ∀ k,
+      ℓ k = invChart.symm (equivRealProdCLM.symm z) → CB ⟨z, hz⟩ k (ψ₀ ∘ (ψA ∘ φ)))
+    (fun z hz ψ hψ ↦ by
+      obtain ⟨ψ', hψ', h⟩ := stepB ⟨z, Finset.mem_filter.1 hz⟩ (ψA ∘ ψ) (hψA.comp hψ)
+      exact ⟨ψ', hψ', fun _ k hk ↦ h k hk⟩)
+    (fun z _ ψ ψ' hψ' h hz k hk ↦ monoB _ k _ ψ' hψ' (h hz k hk))
+  have hφ : StrictMono (ψ₀ ∘ (ψA ∘ ψB)) := hψ₀.comp (hψA.comp hψB)
+  refine ⟨ψ₀ ∘ (ψA ∘ ψB), hφ, fun k ↦ ?_⟩
+  have hk : Tendsto (fun n ↦ y k ((ψ₀ ∘ (ψA ∘ ψB)) n)) atTop (𝓝 (ℓ k)) :=
+    (hℓ k).comp (hψA.comp hψB).tendsto_atTop
+  have hr := L.one_lt_r
+  have hr' : L.r⁻¹ < 1 := inv_lt_one_of_one_lt₀ hr
+  have hB0 (z : {z // z ∈ L.atInfty.Z ∧ ‖equivRealProdCLM.symm z‖ < L.r⁻¹}) :
+      equivRealProdCLM.symm z.1 ≠ 0 := fun h ↦ hL0 <| by
+    simpa [show z.1 = 0 from equivRealProdCLM.symm.injective (by simpa using h)] using z.2.1
+  -- Off the bubbling points, the limit of the child is the value of the root sphere.
+  have hval {q : ℂ} (h : Tendsto (fun n ↦ (x ((ψ₀ ∘ (ψA ∘ ψB)) n)).sphereMap
+      (a ((ψ₀ ∘ (ψA ∘ ψB)) n)).property (g ((ψ₀ ∘ (ψA ∘ ψB)) n) (y k ((ψ₀ ∘ (ψA ∘ ψB)) n))))
+      atTop (𝓝 (L.w₀ q))) : v k = u T.root q :=
+    hu ▸ tendsto_nhds_unique ((hva k).comp hφ.tendsto_atTop) h
+  rcases eq_or_ne (ℓ k) (∞ : OnePoint ℂ) with hinf | hinf
+  · exact .inl (hinf ▸ hk)
+  obtain ⟨q, hq⟩ := ne_infty_iff_exists.1 hinf
+  rw [← hq] at hk
+  by_cases hqA : equivRealProdCLM q ∈ L.affine.Z ∧ ‖q‖ < L.r
+  · -- At a bubbling point of the affine chart.
+    have hz : equivRealProdCLM q ∈ L.affine.Z ∧
+        ‖equivRealProdCLM.symm (equivRealProdCLM q)‖ < L.r := by
+      rwa [ContinuousLinearEquiv.symm_apply_apply]
+    exact .inr (.inr (.inl ⟨⟨_, hz⟩, by rwa [ContinuousLinearEquiv.symm_apply_apply],
+      monoA _ k _ ψB hψB (hPA _ (Finset.mem_filter.2 hz) hz k
+        (by rw [ContinuousLinearEquiv.symm_apply_apply, hq]))⟩))
+  by_cases hqr : ‖q‖ ≤ L.r
+  · -- Off the bubbling points of the affine chart, none of which lies on the circle `|q| = L.r`.
+    have hqZ : equivRealProdCLM q ∉ L.affine.Z := fun h ↦ hqA ⟨h, hqr.lt_of_ne <| by
+      simpa only [ContinuousLinearEquiv.symm_apply_apply] using L.affine.norm_ne _ h⟩
+    refine .inr (.inl ⟨q, fun z ↦ ?_, fun z ↦ ?_, hk, hval ?_⟩)
+    · rw [hfAr]
+      exact fun h ↦ hqZ (h ▸ z.2.1)
+    · rw [hfBr]
+      intro h
+      have h' : (equivRealProdCLM.symm z.1)⁻¹ = q := equivRealProdCLM.injective h
+      have : L.r < ‖q‖ := by
+        rw [← h', norm_inv]
+        exact (lt_inv_comm₀ (norm_pos_iff.2 (hB0 z)) (by linarith)).1 z.2.2
+      linarith
+    · exact (L.compStrictMono hφ).tendsto_sphereMap_of_tendsto_coe hind hk
+        (by linarith [L.r_lt_two]) hqZ
+  · rw [not_le] at hqr
+    have hq0 : q ≠ 0 := by
+      rintro rfl
+      rw [norm_zero] at hqr
+      linarith
+    have hqi : invChart.symm q⁻¹ = (q : OnePoint ℂ) := by
+      rw [invChart_symm_of_ne_zero (inv_ne_zero hq0), inv_inv]
+    have hqn : ‖q⁻¹‖ < L.r⁻¹ := by
+      rw [norm_inv]
+      exact inv_strictAnti₀ (by linarith) hqr
+    by_cases hqB : equivRealProdCLM q⁻¹ ∈ L.atInfty.Z
+    · -- At a bubbling point of the chart at `∞`.
+      have hz : equivRealProdCLM q⁻¹ ∈ L.atInfty.Z ∧
+          ‖equivRealProdCLM.symm (equivRealProdCLM q⁻¹)‖ < L.r⁻¹ :=
+        ⟨hqB, by rwa [ContinuousLinearEquiv.symm_apply_apply]⟩
+      exact .inr (.inr (.inr ⟨⟨_, hz⟩, by rwa [ContinuousLinearEquiv.symm_apply_apply, hqi],
+        hPB _ (Finset.mem_filter.2 hz) hz k
+          (by rw [ContinuousLinearEquiv.symm_apply_apply, hqi, hq])⟩))
+    · -- Off the bubbling points of the chart at `∞`.
+      refine .inr (.inl ⟨q, fun z ↦ ?_, fun z ↦ ?_, hk, hval ?_⟩)
+      · rw [hfAr]
+        intro h
+        have := z.2.2
+        rw [h, ContinuousLinearEquiv.symm_apply_apply] at this
+        linarith
+      · rw [hfBr]
+        intro h
+        have h' : (equivRealProdCLM.symm z.1)⁻¹ = q := equivRealProdCLM.injective h
+        refine hqB ?_
+        rw [← h', inv_inv, ContinuousLinearEquiv.apply_symm_apply]
+        exact z.2.1
+      · have h := (L.compStrictMono hφ).tendsto_sphereMap_of_tendsto_invChart_symm hind
+          (hqi.symm ▸ hk) (by linarith) hqB
+        rwa [hqi] at h
 
 end SymplecticGeometry.Floer.Trajectory
 
