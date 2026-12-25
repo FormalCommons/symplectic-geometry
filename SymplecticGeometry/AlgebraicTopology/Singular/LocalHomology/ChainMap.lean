@@ -146,18 +146,26 @@ def localChainKPresheafHomologyIsoOf {X : TopCat.{w}} (Z : Compacts X →o Set M
     fun _ ↦ (extendHomologyIso_hom_naturality _ _ hi).trans
       (congrArg (_ ≫ ·) (homologyMap_localChainRestriction R _ k))
 
+-- Stated in the type of the right side: the left side's type agrees with it only after
+-- unfolding the functors, and `simp` needs the two to agree reducibly to close the goal.
 @[simp]
 lemma localChainKPresheafHomologyIsoOf_hom_app {X : TopCat.{w}} (Z : Compacts X →o Set M) (p : ℤ)
     (k : ℕ) {i : ℤ} (hi : p - k = i) (K : (Compacts X)ᵒᵖ) :
-    (localChainKPresheafHomologyIsoOf R Z p k hi).hom.app K =
+    Eq (α := ((localChainComplex R (Z K.unop)).extend
+        (ComplexShape.embeddingUpIntLE p)).homology i ⟶
+        (localChainComplex R (Z K.unop)).homology k)
+      ((localChainKPresheafHomologyIsoOf R Z p k hi).hom.app K)
       ((localChainComplex R (Z K.unop)).extendHomologyIso
         (ComplexShape.embeddingUpIntLE p) hi).hom :=
   (rfl)
 
+-- Stated in the type of the right side, as `localChainKPresheafHomologyIsoOf_hom_app`.
 @[simp]
 lemma localChainKPresheafHomologyIsoOf_inv_app {X : TopCat.{w}} (Z : Compacts X →o Set M) (p : ℤ)
     (k : ℕ) {i : ℤ} (hi : p - k = i) (K : (Compacts X)ᵒᵖ) :
-    (localChainKPresheafHomologyIsoOf R Z p k hi).inv.app K =
+    Eq (α := (localChainComplex R (Z K.unop)).homology k ⟶
+        ((localChainComplex R (Z K.unop)).extend (ComplexShape.embeddingUpIntLE p)).homology i)
+      ((localChainKPresheafHomologyIsoOf R Z p k hi).inv.app K)
       ((localChainComplex R (Z K.unop)).extendHomologyIso
         (ComplexShape.embeddingUpIntLE p) hi).inv :=
   (rfl)
@@ -176,9 +184,13 @@ def localChainKPresheafMap (hZ : ∀ K, j ⁻¹' Z' K ⊆ Z K) (p : ℤ) :
       ((congrArg (extendMap · _) (localChainMap_comp_localChainRestriction ..).symm).trans
         (extendMap_comp ..))
 
+-- Stated in the type of the right side: the left side's type agrees with it only after
+-- unfolding `localChainKPresheaf`, and `simp` needs the two to agree reducibly to close the goal.
 @[simp]
 lemma localChainKPresheafMap_app (hZ : ∀ K, j ⁻¹' Z' K ⊆ Z K) (p : ℤ) (K : (Compacts X)ᵒᵖ) :
-    (localChainKPresheafMap R j hZ p).app K = extendMap (localChainMap R j (hZ K.unop)) _ :=
+    Eq (α := (localChainComplex R (Z K.unop)).extend (ComplexShape.embeddingUpIntLE p) ⟶
+        (localChainComplex R (Z' K.unop)).extend (ComplexShape.embeddingUpIntLE p))
+      ((localChainKPresheafMap R j hZ p).app K) (extendMap (localChainMap R j (hZ K.unop)) _) :=
   (rfl)
 
 end TauCeti

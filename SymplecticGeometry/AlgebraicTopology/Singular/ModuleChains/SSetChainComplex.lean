@@ -46,12 +46,16 @@ theorem singularChains_obj (X : TopCat.{u}) :
 variable {R} in
 /-- In degree `n`, the `eqToHom` of `singularChains_obj`, from the chains of the singular
 simplicial set of `X` to `singularChains R`, sends each chain to itself. -/
+-- Stated in the type of `x`, the chains of the singular simplicial set: the left side lies in
+-- the chains of `singularChains R`, which agree with them only after unfolding, and `simp` needs
+-- the two to agree reducibly to close the goal.
 @[simp]
 theorem eqToHom_singularChains_obj_X_apply (X : TopCat.{u}) (n : ℕ)
     (x : ((TopCat.toSSet.obj X).chainComplex (ModuleCat.of R R)).X n) :
-    ModuleCat.Hom.hom (eqToHom (congrArg (·.X n) (singularChains_obj R X).symm) :
-      ((TopCat.toSSet.obj X).chainComplex (ModuleCat.of R R)).X n ⟶
-        ((singularChains R).obj X).X n) x = x :=
+    Eq (α := ((TopCat.toSSet.obj X).chainComplex (ModuleCat.of R R)).X n)
+      (ModuleCat.Hom.hom (eqToHom (congrArg (·.X n) (singularChains_obj R X).symm) :
+        ((TopCat.toSSet.obj X).chainComplex (ModuleCat.of R R)).X n ⟶
+          ((singularChains R).obj X).X n) x) x :=
   rfl
 
 end TauCeti

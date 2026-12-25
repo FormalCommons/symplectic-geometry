@@ -11,20 +11,26 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
 /-!
 # Continuity of the Christoffel map of a continuous connection
 
-For a covariant derivative `cov` on the tangent bundle of a smooth real manifold, a
-trivialization `e` of `TM` and a basis `b` of the model space, Tau Ceti's
-`TauCeti.Manifold.christoffelMap` reads `cov` in the local frame of `e` and `b`. This file shows
-that this map is continuous on the base set of `e` when `cov` is of class `C⁰` in the sense of
+For a covariant derivative `cov` on a vector bundle `V` over a smooth real manifold, a
+trivialization `e` of `V`, a trivialization `eT` of `TM` and a basis `b` of the fibre, Tau Ceti's
+`TauCeti.Manifold.bundleChristoffelMap` reads `cov` in the local frame of `e` and `b`, with
+tangent directions in the coordinates of `eT`. This file shows that this map is continuous on
+`e.baseSet ∩ eT.baseSet` when `cov` is of class `C⁰` in the sense of
 `ContMDiffCovariantDerivative`. It is the case `n = 0` of Tau Ceti's
-`TauCeti.Manifold.contMDiffOn_christoffelMap`, whose hypothesis that `cov` is `C⁰` on the base set
-comes from Tau Ceti's `CovariantDerivative.contMDiffCovariantDerivativeOn_of_isOpen`.
+`TauCeti.Manifold.contMDiffOn_bundleChristoffelMap`, whose hypothesis that `cov` is `C⁰` on the
+base set comes from Tau Ceti's `CovariantDerivative.contMDiffCovariantDerivativeOn_of_isOpen`.
+On the tangent bundle, Tau Ceti's `TauCeti.Manifold.christoffelMap` is the case `eT = e`, so it
+is continuous on the base set of `e`.
 
 ## Main results
 
-* `CovariantDerivative.continuousOn_christoffelMap`: the Christoffel map of a `C⁰` covariant
-  derivative is continuous on the base set of the trivialization.
-* `CovariantDerivative.continuousAt_christoffelMap`: hence it is continuous at each point of the
-  base set.
+* `CovariantDerivative.continuousOn_bundleChristoffelMap`: the Christoffel map of a `C⁰`
+  covariant derivative on a vector bundle is continuous on `e.baseSet ∩ eT.baseSet`.
+* `CovariantDerivative.continuousAt_bundleChristoffelMap`: hence it is continuous at each point
+  of that set.
+* `CovariantDerivative.continuousOn_christoffelMap`,
+  `CovariantDerivative.continuousAt_christoffelMap`: the same for a covariant derivative on the
+  tangent bundle, on the base set of `e`.
 -/
 
 public section
@@ -37,8 +43,47 @@ namespace CovariantDerivative
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I ∞ M]
-  (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) [ContMDiffCovariantDerivative cov 0]
-  {ι : Type*} [Fintype ι] (b : Module.Basis ι ℝ E)
+  {ι : Type*} [Fintype ι]
+
+section Bundle
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+  {V : M → Type*} [TopologicalSpace (TotalSpace F V)]
+  [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)]
+  [∀ x, TopologicalSpace (V x)] [∀ x, IsTopologicalAddGroup (V x)]
+  [∀ x, ContinuousSMul ℝ (V x)]
+  [FiberBundle F V] [VectorBundle ℝ F V] [ContMDiffVectorBundle 1 F V I]
+  (cov : CovariantDerivative I F V) [ContMDiffCovariantDerivative cov 0]
+  (b : Module.Basis ι ℝ F)
+  (e : Trivialization F (TotalSpace.proj : TotalSpace F V → M)) [MemTrivializationAtlas e]
+  (eT : Trivialization E (TotalSpace.proj : TangentBundle I M → M)) [MemTrivializationAtlas eT]
+
+/-- The Christoffel map of a `C⁰` covariant derivative on a vector bundle `V`, in the local frame
+given by a trivialization `e` of `V` and a basis `b` of the fibre, with tangent directions in the
+coordinates of a trivialization `eT` of `TM`, is continuous on `e.baseSet ∩ eT.baseSet`. -/
+theorem continuousOn_bundleChristoffelMap :
+    ContinuousOn (bundleChristoffelMap b eT (cov.isCovariantDerivativeOn (s := e.baseSet)))
+      (e.baseSet ∩ eT.baseSet) := by
+  have : ContMDiffCovariantDerivativeOn F 0 cov.toFun e.baseSet :=
+    cov.contMDiffCovariantDerivativeOn_of_isOpen e.open_baseSet
+  have : ContMDiffVectorBundle (0 + 1) F V I := by rwa [zero_add]
+  exact (TauCeti.Manifold.contMDiffOn_bundleChristoffelMap b eT _ (n := 0)).continuousOn
+
+/-- The Christoffel map of a `C⁰` covariant derivative on a vector bundle `V`, in the local frame
+given by a trivialization `e` of `V` and a basis `b` of the fibre, with tangent directions in the
+coordinates of a trivialization `eT` of `TM`, is continuous at each point of
+`e.baseSet ∩ eT.baseSet`. -/
+theorem continuousAt_bundleChristoffelMap {x : M} (hx : x ∈ e.baseSet) (hxT : x ∈ eT.baseSet) :
+    ContinuousAt (bundleChristoffelMap b eT (cov.isCovariantDerivativeOn (s := e.baseSet))) x :=
+  (cov.continuousOn_bundleChristoffelMap b e eT).continuousAt
+    ((e.open_baseSet.inter eT.open_baseSet).mem_nhds ⟨hx, hxT⟩)
+
+end Bundle
+
+section Tangent
+
+variable (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+  [ContMDiffCovariantDerivative cov 0] (b : Module.Basis ι ℝ E)
   (e : Trivialization E (TotalSpace.proj : TangentBundle I M → M)) [MemTrivializationAtlas e]
 
 /-- The Christoffel map of a `C⁰` covariant derivative on `TM`, in the local frame given by a
@@ -46,11 +91,8 @@ trivialization `e` of `TM` and a basis `b` of the model space, is continuous on 
 of `e`. -/
 theorem continuousOn_christoffelMap :
     ContinuousOn (christoffelMap b (cov.isCovariantDerivativeOn (s := e.baseSet))) e.baseSet := by
-  have : ContMDiffCovariantDerivativeOn E 0 cov.toFun e.baseSet :=
-    cov.contMDiffCovariantDerivativeOn_of_isOpen e.open_baseSet
-  have : ContMDiffVectorBundle (0 + 1) E (TangentSpace I : M → Type _) I := by
-    rw [zero_add]; infer_instance
-  exact (contMDiffOn_christoffelMap b _ (n := 0)).continuousOn
+  rw [christoffelMap_eq_bundleChristoffelMap]
+  exact (cov.continuousOn_bundleChristoffelMap b e e).mono fun _ hx ↦ ⟨hx, hx⟩
 
 /-- The Christoffel map of a `C⁰` covariant derivative on `TM`, in the local frame given by a
 trivialization `e` of `TM` and a basis `b` of the model space, is continuous at each point of
@@ -58,6 +100,8 @@ the base set of `e`. -/
 theorem continuousAt_christoffelMap {x : M} (hx : x ∈ e.baseSet) :
     ContinuousAt (christoffelMap b (cov.isCovariantDerivativeOn (s := e.baseSet))) x :=
   (cov.continuousOn_christoffelMap b e).continuousAt (e.open_baseSet.mem_nhds hx)
+
+end Tangent
 
 end CovariantDerivative
 
