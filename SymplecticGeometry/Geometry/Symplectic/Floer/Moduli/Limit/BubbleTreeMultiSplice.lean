@@ -46,8 +46,10 @@ the levels stand for.
   as levels of `spliceNecks`. It is neither the root (`spliceNecksLeaf_ne_root`) nor a parent
   (`spliceNecks_parent_ne_some_spliceNecksLeaf`), and no level of `T` or of an `R k` outside the
   range of `e k` is in its range (`spliceNecksInl_notMem_range_spliceNecksLeaf`,
-  `spliceNecksInr_notMem_range_spliceNecksLeaf`). These are the leaves that
-  `replaceLeaves` replaces by trees in `NeckComponentTrees.lean` and `AllNeckTrees.lean`.
+  `spliceNecksInr_notMem_range_spliceNecksLeaf`); a level `r ≠ e k none` of `R k` is in its
+  range exactly when `r` is in that of `e k` (`spliceNecksInr_mem_range_spliceNecksLeaf_iff`).
+  These are the leaves that `replaceLeaves` replaces by trees in `NeckComponentTrees.lean` and
+  `AllNeckTrees.lean`.
 
 ## Main results
 
@@ -752,15 +754,17 @@ theorem spliceNecksInr_notMem_range_spliceNecksLeaf {k : κ} {r : (R k).ι}
   obtain ⟨rfl, h⟩ := (spliceNecksInr_inj ..).1 h
   exact hr ⟨_, congrArg Subtype.val (eq_of_heq h)⟩
 
-/-- A level of `R k` other than `e k none` that is not one of the other leaves of the spliced
-trees is outside the range of `e k`. -/
-theorem notMem_range_of_spliceNecksInr_notMem_range_spliceNecksLeaf {k : κ} {r : (R k).ι}
-    (hr : r ≠ e k none)
-    (h : T.spliceNecksInr ν _ hν _ k ⟨r, hr⟩ ∉ range (T.spliceNecksLeaf ν hν hleaf)) :
-    r ∉ range (e k) := by
+/-- **The levels of `R k` that are other leaves of the spliced trees**: a level `r ≠ e k none` of
+`R k` is one of the other leaves of the spliced trees exactly when it is in the range of
+`e k`. -/
+theorem spliceNecksInr_mem_range_spliceNecksLeaf_iff {k : κ} {r : (R k).ι} (hr : r ≠ e k none) :
+    T.spliceNecksInr ν _ hν _ k ⟨r, hr⟩ ∈ range (T.spliceNecksLeaf ν hν hleaf) ↔
+      r ∈ range (e k) := by
+  refine ⟨fun h ↦ not_not.1 fun h' ↦
+    T.spliceNecksInr_notMem_range_spliceNecksLeaf ν hν hleaf h' h, ?_⟩
   rintro ⟨_ | x, rfl⟩
-  · exact hr rfl
-  · exact h ⟨⟨k, x⟩, rfl⟩
+  · exact (hr rfl).elim
+  · exact ⟨⟨k, x⟩, rfl⟩
 
 /-- **The other leaves of the spliced trees are not its root**, when the root of no `R k` is in
 the range of `e k`. -/

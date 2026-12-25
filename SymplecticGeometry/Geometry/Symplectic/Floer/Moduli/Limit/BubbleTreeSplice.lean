@@ -42,7 +42,8 @@ is `R` and the leaf is `l`. This file states its API in terms of `j`, `R` and `l
   leaves of `R`, with `l = e none`, the other leaves `e (some a)` as levels of the spliced tree:
   `spliceNecksLeaf` at `Unit`, with its lemmas (`spliceLeaf_ne_root`,
   `splice_parent_ne_some_spliceLeaf`, `spliceInl_notMem_range_spliceLeaf`,
-  `spliceInr_notMem_range_spliceLeaf`) read off from those of `spliceNecksLeaf`.
+  `spliceInr_notMem_range_spliceLeaf`, `spliceInr_mem_range_spliceLeaf_iff`) read off from those
+  of `spliceNecksLeaf`.
 
 ## Main results
 
@@ -334,6 +335,17 @@ theorem spliceInr_notMem_range_spliceLeaf {r : R.ι} (hr : r ∉ range e) :
     T.spliceInr j R (e none) (hle none) ⟨r, fun h ↦ hr ⟨none, h.symm⟩⟩ ∉
       range (T.spliceLeaf j R hle) := fun ⟨a, h⟩ ↦
   T.spliceNecksInr_notMem_range_spliceNecksLeaf _ _ (fun _ ↦ hle) (k := ()) hr ⟨⟨(), a⟩, h⟩
+
+/-- A level `r ≠ e none` of `R` is one of the other leaves of the spliced tree exactly when it is
+in the range of `e`. -/
+theorem spliceInr_mem_range_spliceLeaf_iff {r : R.ι} (hr : r ≠ e none) :
+    T.spliceInr j R (e none) (hle none) ⟨r, hr⟩ ∈ range (T.spliceLeaf j R hle) ↔
+      r ∈ range e :=
+  ⟨fun ⟨a, h⟩ ↦ (T.spliceNecksInr_mem_range_spliceNecksLeaf_iff _ _ (fun _ ↦ hle) (k := ())
+    hr).1 ⟨⟨(), a⟩, h⟩, fun h ↦
+      have ⟨⟨_, a⟩, h⟩ := (T.spliceNecksInr_mem_range_spliceNecksLeaf_iff _ _ (fun _ ↦ hle)
+        (k := ()) hr).2 h
+      ⟨a, h⟩⟩
 
 end spliceLeaf
 
