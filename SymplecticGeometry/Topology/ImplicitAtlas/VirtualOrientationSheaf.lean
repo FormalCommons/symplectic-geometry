@@ -157,6 +157,7 @@ comparison `chartOrientationSheafRestrictIso` of the restriction of `ι_I_* 𝓛
 itself, for the inclusion `I ⊆ I`, is the identity. It follows from the cocycle identity
 `chartOrientationSheafRestrictIso_trans` for `I ⊆ I ⊆ I`, which says that this isomorphism is
 idempotent. -/
+@[simp]
 theorem chartOrientationSheafRestrictIso_refl {I : Finset A} (U : Opens (TopCat.of X))
     (hU : (U : Set X) ⊆ 𝒜.footprint I) :
     𝒜.chartOrientationSheafRestrictIso k subset_rfl U hU hU = Iso.refl _ := by
