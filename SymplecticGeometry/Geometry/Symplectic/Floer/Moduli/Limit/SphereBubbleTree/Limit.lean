@@ -136,9 +136,7 @@ increasing `χ`: the tree read along `χ` (`TauCeti.SmoothTwoForm.BubbleTreeSphe
 -/
 theorem HasAttachedBubbleTree.comp_strictMono (h : HasAttachedBubbleTree ω J e η u z m p)
     {χ : ℕ → ℕ} (hχ : StrictMono χ) : HasAttachedBubbleTree ω J e η (u ∘ χ) z m p := by
-  have hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄,
-      IsConvergentRoot z s ε w → IsConvergentRoot z (s ∘ χ) (ε ∘ χ) w :=
-    fun _ _ _ h ↦ h.comp_tendsto hχ.tendsto_atTop
+  have hP := IsConvergentRoot.comp_strictMono (c₀ := z) hχ
   obtain ⟨T, hTb, hTs, hTa, hTr⟩ := hasAttachedBubbleTree_iff.1 h
   exact hasAttachedBubbleTree_iff.2 ⟨T.compStrictMono hχ hP,
     (T.isBalanced_compStrictMono_iff hχ hP).2 hTb, (T.isStable_compStrictMono_iff hχ hP).2 hTs,

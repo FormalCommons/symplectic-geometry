@@ -60,16 +60,14 @@ the library's `Floer.JHSimplex.exists_pos_forall_tendsto_of_isBubbleLevel_onePoi
 whose threshold depends only on `σ`, `e` and `R`, applied to the root level of the tree, which
 keeps the mass of `z` up to the gap (`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsBalanced.unit`).
 
-The case between levels applies the library's, in the namespace `TauCeti`,
-`SmoothTwoForm.IsNondegenerate.exists_pos_forall_tendsto_sphere_of_parent_eq_some_parametric`
+The case between levels applies the library's, in the namespace `TauCeti.SmoothTwoForm`,
+`IsNondegenerate.exists_pos_forall_tendsto_sphere_of_parent_eq_some_parametric_of_forall_mem`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Point.lean`) to the
 data `σ.J (φ p)`, uniform over a window `C × closedBall 0 R` fixed before the spheres
 (`Floer.JHSimplex.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall`),
-as in the proof of `Floer.JHSimplex.exists_pos_forall_tendsto_of_isBubbleLevel_onePoint`. That
-theorem needs converging parameters. Parameters `p_k ∈ C` with `φ p_k = b_k` converge along a
-further subsequence of every subsequence, by the same lemma; the theorem
-applies to the tree along it (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.compStrictMono`), and the
-limit along the whole sequence follows (`Filter.tendsto_of_subseq_tendsto`).
+as in the proof of `Floer.JHSimplex.exists_pos_forall_tendsto_of_isBubbleLevel_onePoint`, at
+parameters `p_k ∈ C` with `φ p_k = b_k`. That theorem asks only that the parameters lie in `C`,
+not that they converge.
 
 ## References
 
@@ -176,42 +174,18 @@ theorem exists_pos_forall_tendsto_sphere_of_parent_eq_some_onePoint (σ : JHSimp
   obtain ⟨C, φ, c₁, B, _, hC, hφC, hF, hDR⟩ :=
     σ.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall he R
   obtain ⟨δ₀, hδ₀, hlim⟩ :=
-    σ.isNondegenerate.exists_pos_forall_tendsto_sphere_of_parent_eq_some_parametric (J₀ := J₀)
-      (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 R) hF
+    σ.isNondegenerate.exists_pos_forall_tendsto_sphere_of_parent_eq_some_parametric_of_forall_mem
+      (J₀ := J₀) (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 R)
+      hF
   refine ⟨δ₀, hδ₀, fun b w hw hhol c hc η z m hη hz T hT i j hij y hy hy' ↦ ?_⟩
-  have hP : ∀ ⦃χ : ℕ → ℕ⦄, StrictMono χ → ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w' : ℝ × ℝ⦄,
-      IsConvergentRoot z s ε w' → IsConvergentRoot z (s ∘ χ) (ε ∘ χ) w' :=
-    fun _ hχ _ _ _ h ↦ h.comp_tendsto hχ.tendsto_atTop
-  -- Along a further subsequence of every subsequence, the parameters converge in `C`, and the
-  -- theorem for converging parameters applies to the tree along it.
-  refine tendsto_of_subseq_tendsto fun ns hns ↦ ?_
-  obtain ⟨ψ₁, -, hψ₁⟩ := strictMono_subseq_of_tendsto_atTop hns
-  obtain ⟨p, p₀, ψ₂, hpC, hφp, -, hψ₂, hp₀, -⟩ := hφC (b ∘ ns ∘ ψ₁)
-  have hχ : StrictMono (ns ∘ ψ₁ ∘ ψ₂) := hψ₁.comp hψ₂
-  refine ⟨ψ₁ ∘ ψ₂, ?_⟩
-  obtain ⟨hsm, hlin⟩ := σ.eventually_contMDiffOn_and_isComplexLinearMap_onePoint
-    (fun k ↦ hw ((ns ∘ ψ₁ ∘ ψ₂) k)) (fun k ↦ hhol ((ns ∘ ψ₁ ∘ ψ₂) k)) (fun k ↦ hφp (ψ₂ k)) hc
+  -- Parameters in `C` over the `b k`, which need not converge.
+  obtain ⟨p, -, -, hpC, hφp, -⟩ := hφC b
+  obtain ⟨hsm, hlin⟩ := σ.eventually_contMDiffOn_and_isComplexLinearMap_onePoint hw hhol hφp hc
     (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
-  have h := hlim (p := p ∘ ψ₂) (p₀ := p₀)
-    (u := fun k y ↦ w ((ns ∘ ψ₁ ∘ ψ₂) k) (c (equivRealProdCLM.symm y))) hη hp₀
-    (.of_forall fun k ↦ hpC _) (isOpen_ball.preimage equivRealProdCLM.symm.continuous) hDR hz
-    hsm hlin
-    (.of_forall fun k ↦ (SmoothTwoForm.integrable_floerEnergyDensity_zero_of_exists_forall_eq_smul
-      (hw _) hc).integrableOn)
-    (T.compStrictMono hχ (hP hχ)) ((T.isBalanced_compStrictMono_iff hχ (hP hχ)).2 hT) hij
-    (y := y ∘ ns ∘ ψ₁ ∘ ψ₂)
-    (by
-      simpa only [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_toBubbleTreeLevels,
-        SmoothTwoForm.BubbleTreeLevels.levelCoord_compStrictMono,
-        SmoothTwoForm.BubbleTreeLevels.compStrictMono_w, comp_def] using
-        hy.comp hχ.tendsto_atTop)
-    (by
-      simpa only [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_toBubbleTreeLevels,
-        SmoothTwoForm.BubbleTreeLevels.levelCoord_compStrictMono, comp_def] using
-        hy'.comp hχ.tendsto_atTop)
-  simpa only [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_sphere,
-    SmoothTwoForm.BubbleTreeSpheres.compStrictMono_toBubbleTreeLevels,
-    SmoothTwoForm.BubbleTreeLevels.compStrictMono_w, comp_def] using h
+  exact hlim (p := p) hη hpC (isOpen_ball.preimage equivRealProdCLM.symm.continuous) hDR hz hsm
+    hlin (.of_forall fun k ↦
+      (SmoothTwoForm.integrable_floerEnergyDensity_zero_of_exists_forall_eq_smul (hw k)
+        hc).integrableOn) T hT hij hy hy'
 
 /-- **Points in the necks of the trees of a limit in one chart.** Let `σ` be a family of Floer data
 over the simplex, `e : M → F` an injective `C¹` map and `J₀` a structure on `M`. There is
