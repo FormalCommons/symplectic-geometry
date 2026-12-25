@@ -777,20 +777,25 @@ $1$-simplex. If the triangulations are the standard ones on the image of
 of $c$ would need $A<B<C<A$. So the route subdivides first. Barycentric
 subdivision gives every vertex a rank, the dimension of the simplex whose
 barycenter it is. Vertices of one simplex have distinct ranks, and a
-simplicial isomorphism keeps them. Ordering the vertices by decreasing rank,
-ties broken arbitrarily, makes every face identification preserve the order
-on each simplex. On the image of `f` the map `T ∘ f_*` is then Tau Ceti's
+simplicial isomorphism keeps them. Order the vertices by the order dual of
+a linear extension (Mathlib's `LinearExtension`) of inclusion of faces. This
+order may put either of two faces first when neither contains the other,
+whatever their ranks, but the faces of a simplex form a chain, so along each
+simplex the rank strictly decreases. Hence every face identification
+preserves the order on each simplex. On the image of `f` the map `T ∘ f_*` is then Tau Ceti's
 singular barycentric subdivision `TauCeti.singularSubdivision`, which is
 homotopic to the identity (`TauCeti.singularSubdivisionHomotopy`), so `f_*`
-is a homotopy equivalence. Decreasing rank puts the barycenter of the
-largest face first, as `TauCeti.BarycentricSubdivision.vertex` does.
+is a homotopy equivalence. Along each simplex this order puts the
+barycenter of the largest face first, as `TauCeti.BarycentricSubdivision.vertex` does.
 
 The steps, in building order:
 
 1. **Subdivided cells**, `ChainModel/Cell/Subdivision.lean`.
    `PLCell.subdivision X`: the cell with the space and strata of `X`,
    triangulated by the barycentric subdivision of its triangulation with
-   the vertices ordered by decreasing rank. It is built as the cell of the
+   the vertices ordered by the order dual of a `LinearExtension` of
+   inclusion of faces, so that the rank strictly decreases along every
+   simplex (`PLCell.strictAntiOn_subdivisionRank`). It is built as the cell of the
    retriangulation (`(PLCell.PLTriangulation.ofRetriangulation r).toPLCell`) whose complex is the
    barycentric subdivision of `X.triangulation.K.coordComplex`, so that
    the pseudomanifold conditions come from
