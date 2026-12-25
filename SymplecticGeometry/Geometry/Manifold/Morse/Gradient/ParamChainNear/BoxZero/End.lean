@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainAlon
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBase
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Level
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BoxZero.Basic
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
 
 /-!
 # The gluing through several boxes: the chain through box `0` near a broken chain that ends at
@@ -40,7 +41,7 @@ with equality only when `o = q`.
 
 ## Main results
 
-* `IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_eq`: near
+* `IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_end_eq_c`: near
   `u₀`, a chain through box `0` along the orbits of `u`, when `q = D.c 1`.
 
 ## References
@@ -102,7 +103,7 @@ of `u` against the piece of box `0` of `P (0, s, v₀)` (`BoxChainData.RunsAlong
 This is the conclusion of
 `BoxChainData.IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory` in
 the case that it leaves out. -/
-theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_eq
+theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_end_eq_c
     (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
     (hp : p ≠ D.c 1) (hq : q = D.c 1) (he₀ : ((P (0, s, v₀)).2.2 0).1 = (D.B 0).read (y₀, 0))
@@ -136,11 +137,8 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
   -- The exit point `o` lies on or below the level of `q`, and is `q` if it lies on that level.
   set o := ((P (0, s, v₀)).2.2 0).2
   have hoq : f o ≤ f q := hq ▸ hb.exit_le_c 0
-  have ho_eq : f q ≤ f o → o = q := fun hqo ↦ by
-    have hfo : f o ∈ Icc (f q) (f p) := ⟨hqo, hoq.trans (hb.le_entrance 0 |>.trans hfe.2.le)⟩
-    have h₁ := IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_exit_eq hb 0 hfo
-    rwa [Flow.brokenTrajectoryLevelPoint_of_le_apply hf.continuous hstrict
-      (Flow.mem_brokenTrajectorySpace.1 hb.mem_brokenTrajectorySpace).2 hoq, eq_comm] at h₁
+  have ho_eq : f q ≤ f o → o = q := fun hqo ↦
+    hq ▸ eq_of_mem_unstableSet_of_le_negGradientFlow g hf (hb.exit_mem_unstableSet 0) (hq ▸ hqo)
   -- The broken chain passes through no critical point strictly between `q` and `e`.
   have hnone : ∀ q' ∈ criticalPoints 𝓘(ℝ, E) f, φ.brokenTrajectoryLevelPoint f p q
       ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) (D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p))

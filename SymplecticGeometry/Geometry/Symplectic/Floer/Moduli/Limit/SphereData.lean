@@ -5,9 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformData
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
@@ -45,20 +47,18 @@ proof of the uniform bounds follows that of
   `Floer.JHSimplex.exists_pos_subset_ball_isUniformFloerData_J_comp_closedBall`: for such a `φ`
   and a set `C ⊆ U`, the same data over the window `C × closedBall 0 S`, for a given radius `S`,
   or for a radius `S > 0` whose open ball holds a given finite set `Z`.
-* `Floer.JHSimplex.exists_isCompact_forall_eq_isUniformFloerData_closedBall`: for a sequence
-  `b_k` of points of the simplex and a finite set `Z` of `ℝ²`, a parametrization `φ` of the
-  simplex with parameters `p_k` over `b_k` in a compact set `C`, and data `σ.J ∘ φ` uniform over
-  `C × closedBall 0 S` for a radius `S` with `Z ⊆ ball 0 S`. The proofs on spheres in
-  `Limit/SphereBubbleTree/Attachment.lean` start from it, as those on the shifted cylinders
-  start from
-  `Floer.Trajectory.exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall`.
 * `Floer.JHSimplex.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall`:
   for a radius `R`, a parametrization `φ` of the simplex by a compact set `C` that gives every
   sequence of the simplex parameters with a convergent subsequence, data `σ.J ∘ φ` uniform over
   `C × closedBall 0 R`, and the inclusion in `closedBall 0 R` of the preimage of the complex disc
   of radius `R`. These depend only on `σ`, `e` and `R`, so that the thresholds of the proofs on
-  spheres in `Limit/SphereRootNeck.lean`, `Limit/SphereBubbleTree/Neck.lean` and
-  `Limit/SphereCompactness.lean` are fixed before the spheres.
+  spheres in `Limit/SphereRootNeck.lean`, `Limit/SphereBubbleTree/Neck.lean`,
+  `Limit/SphereBubbleTree/Attachment.lean` and `Limit/SphereCompactness.lean` are fixed before
+  the spheres.
+* `Floer.JHSimplex.eventually_contMDiffOn_and_isComplexLinearMap_onePoint`: the readings of
+  smooth spheres, pseudoholomorphic for `σ.J b_k` with `b_k = φ p_k`, in a chart of the Riemann
+  sphere are `C³` and solve the Floer equation for the data `σ.J (φ p_k)`, `0`, `0`, in the form
+  that the parametric theorems on bubble trees take.
 
 ## References
 
@@ -70,7 +70,7 @@ proof of the uniform bounds follows that of
 public section
 
 open Filter Function Metric Set TauCeti
-open scoped Manifold Topology
+open scoped Manifold Topology TauCeti.ComplexManifold
 
 namespace SymplecticGeometry.Floer.JHSimplex
 
@@ -154,35 +154,6 @@ theorem exists_pos_subset_ball_isUniformFloerData_J_comp_closedBall [CompactSpac
   obtain ⟨c, B, hF⟩ := σ.exists_isUniformFloerData_J_comp_closedBall hU hCU hφ he S
   exact ⟨S, c, B, hS, hZS, hF⟩
 
-/-- **Uniform data of the sphere components over a ball about a finite set.** Let `M` be a
-compact manifold, `σ` a family of Floer data over the `n`-simplex, and `e : M → F` a `C¹` map
-into a normed space. For points `b_k` of the simplex and a finite set `Z` of `ℝ²`, there are a
-compact set `C` of parameters, a map `φ` from the parameters to the simplex, parameters `p_k ∈ C`,
-a radius `S`, constants `c`, `B` and a set `W` such that:
-
-* `φ p_k = b_k`;
-* `Z` lies in the open ball `ball 0 S`;
-* the structures `σ.J (φ p)`, the same at every domain point, with the Hamiltonians
-  `K_s = K_t = 0`, satisfy `IsUniformFloerData` on `W` over the window `C × closedBall 0 S`, with
-  the constants `c` and `B`.
-
-The map `φ` is that of `SymplecticGeometry.exists_contDiffOn_forall_exists_eq_orderPolytope`, and
-the bounds are those of `exists_isUniformFloerData_J_comp`. -/
-theorem exists_isCompact_forall_eq_isUniformFloerData_closedBall [CompactSpace M]
-    (σ : JHSimplex ω n) {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {e : M → F}
-    (he : ContMDiff I 𝓘(ℝ, F) 1 e) (b : ℕ → orderPolytope (Fin n)) (Z : Finset (ℝ × ℝ)) :
-    ∃ (C : Set (Fin (n + 1) → ℝ)) (φ : (Fin (n + 1) → ℝ) → orderPolytope (Fin n))
-      (p : ℕ → Fin (n + 1) → ℝ) (S c B : ℝ) (W : Set ((Fin (n + 1) → ℝ) × (ℝ × ℝ))),
-      IsCompact C ∧ (∀ k, p k ∈ C) ∧ (∀ k, φ (p k) = b k) ∧ (Z : Set (ℝ × ℝ)) ⊆ ball 0 S ∧
-      σ.isNondegenerate.IsUniformFloerData e
-        (fun p _ x ↦ (σ.J (φ p)).almostComplexStructureAt x) (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) W
-        C (closedBall 0 S) c B := by
-  obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ := exists_contDiffOn_forall_exists_eq_orderPolytope n
-  choose p hpC hφp using fun k ↦ hφC (b k)
-  obtain ⟨S, c, B, -, hS, hF⟩ :=
-    σ.exists_pos_subset_ball_isUniformFloerData_J_comp_closedBall hU hCU (hφ.of_le (by simp)) he Z
-  exact ⟨C, φ, p, S, c, B, _, hC, hpC, hφp, hS, hF⟩
-
 /-- **Uniform data of the sphere components over the preimage of a complex disc.** Let `M` be a
 compact manifold, `σ` a family of Floer data over the `n`-simplex, `e : M → F` a `C¹` map into a
 normed space, and `R` a radius. There are a compact set `C` of parameters, a map `φ` from the
@@ -219,6 +190,38 @@ theorem exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedB
     he R
   exact ⟨C, φ, c, B, _, hC, hφC, hF, fun y hy ↦
     setOf_norm_equivRealProdCLM_symm_le_subset_closedBall R (mem_ball_zero_iff.1 hy).le⟩
+
+omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
+/-- **The readings of the spheres solve the Floer equation for the data of the simplex.** Let
+`w_k` be smooth spheres, pseudoholomorphic for the complex structure of the Riemann sphere and the
+structures `σ.J b_k`, let `p_k` be parameters with `φ p_k = b_k`, and let `c : ℂ → OnePoint ℂ` be
+the restriction to `ℂ` of a Möbius transformation, such as the affine chart or the chart
+`invChart.symm` at `∞`. Then, on every set `U` of `ℝ²` and for every `k`, the reading
+`y ↦ w_k (c y)` in the real coordinates `Complex.equivRealProdCLM` is `C³` and solves the Floer
+equation for the data `σ.J (φ p_k)`, `0`, `0`: its perturbed derivative with zero Hamiltonians is
+complex linear for `σ.J (φ p_k)`. These are the regularity and equation hypotheses, stated
+eventually in `k`, of the parametric theorems on bubble levels and trees for the data of
+`exists_isUniformFloerData_J_comp`. -/
+theorem eventually_contMDiffOn_and_isComplexLinearMap_onePoint (σ : JHSimplex ω n)
+    {b : ℕ → orderPolytope (Fin n)} {w : ℕ → OnePoint ℂ → M}
+    (hw : ∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k))
+    (hhol : ∀ k, IsPseudoholomorphic
+      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k))
+    {φ : P → orderPolytope (Fin n)} {p : ℕ → P} (hφp : ∀ k, φ (p k) = b k)
+    {c : ℂ → OnePoint ℂ} (hc : ∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ))
+    (U : Set (ℝ × ℝ)) :
+    (∀ᶠ k in atTop,
+      ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3 (fun y ↦ w k (c (Complex.equivRealProdCLM.symm y))) U) ∧
+    ∀ᶠ k in atTop, ∀ y ∈ U, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      ((σ.J (φ (p k))).almostComplexStructureAt (w k (c (Complex.equivRealProdCLM.symm y))))
+      (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+        (fun y ↦ w k (c (Complex.equivRealProdCLM.symm y))) y).toLinearMap :=
+  ⟨.of_forall fun k ↦
+    ((contMDiff_of_onePoint_of_exists_forall_eq_smul (hw k) hc).of_le (by simp)).contMDiffOn,
+    .of_forall fun k y _ ↦ by
+      simpa only [hφp] using
+        SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_exists_forall_eq_smul ω
+          (hhol k) hc y⟩
 
 end SymplecticGeometry.Floer.JHSimplex
 

@@ -371,17 +371,12 @@ theorem exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_onePoi
   obtain ⟨hout, hann, hin⟩ :=
     σ.eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint he.continuous he_inj hw hhol hc
       hV hvint hm hχ hz hzV hl
+  obtain ⟨hsm, hlin⟩ := σ.eventually_contMDiffOn_and_isComplexLinearMap_onePoint
+    (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (fun k ↦ hφp (χ k)) hc
+    (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
   exact hneck (p := p ∘ χ) (U := equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R) hl hδ
     (.of_forall fun k ↦ hpC (χ k)) (isOpen_ball.preimage equivRealProdCLM.symm.continuous)
-    hDR hzR
-    (.of_forall fun k ↦
-      ((contMDiff_of_onePoint_of_exists_forall_eq_smul (hw (χ k)) hc).of_le
-        (by simp)).contMDiffOn)
-    (.of_forall fun k y _ ↦ by
-      simpa only [comp_apply, hφp] using
-        SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_exists_forall_eq_smul ω
-          (hhol (χ k)) hc y)
-    hout (hann hmη hηδ) hin
+    hDR hzR hsm hlin hout (hann hmη hηδ) hin
 
 /-- **Points in the neck between a limit sphere and a root level tend to the level's value at
 `∞`.** Let `σ` be a family of Floer data over the `n`-simplex on a compact boundaryless manifold,
@@ -433,17 +428,12 @@ theorem exists_pos_forall_tendsto_of_isBubbleLevel_onePoint
   obtain ⟨hout, hann, hin⟩ :=
     σ.eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint he.continuous he_inj hw hhol hc
       hV hvint hm hχ hz hzV hl
+  obtain ⟨hsm, hlin⟩ := σ.eventually_contMDiffOn_and_isComplexLinearMap_onePoint
+    (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (fun k ↦ hφp (χ k)) hc
+    (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
   exact hneck (p := p ∘ χ) (U := equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R) hl hδ
     (.of_forall fun k ↦ hpC (χ k)) (isOpen_ball.preimage equivRealProdCLM.symm.continuous)
-    hDR hzR
-    (.of_forall fun k ↦
-      ((contMDiff_of_onePoint_of_exists_forall_eq_smul (hw (χ k)) hc).of_le
-        (by simp)).contMDiffOn)
-    (.of_forall fun k y _ ↦ by
-      simpa only [comp_apply, hφp] using
-        SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_exists_forall_eq_smul ω
-          (hhol (χ k)) hc y)
-    hout (hann hmη hηδ) hin hy hy'
+    hDR hzR hsm hlin hout (hann hmη hηδ) hin hy hy'
 
 end SymplecticGeometry.Floer.JHSimplex
 
