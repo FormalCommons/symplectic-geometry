@@ -32,6 +32,10 @@ a given compact set, which is `{0}` at an end with a box.
   where they are not broken, with the bounds on the cube that the chart of the induction needs.
   `SymplecticGeometry.BoxChainData.IsPadEndsChart.mem_cube` places the points of the cube at
   which the chart `P` takes its values.
+* `SymplecticGeometry.BoxChainData.IsBrokenEndChainsSetup`: the hypotheses on the boxes, the
+  trajectory and its ends under which
+  `SymplecticGeometry.BoxChainData.exists_homeomorph_brokenEndChains` builds the chart of the
+  chains of the ends; the theorems built on it take them in this form.
 
 ## Main results
 
@@ -421,26 +425,108 @@ theorem stableSetOnFactor_and_unstableSetOnFactor {n : ℕ} (be : Bool) {ρ ρ' 
       · exact (D.B j).unstableSetOnFactor_of_mapsTo (hrρn rfl) (hUn rfl)
       · exact hUnn rfl
 
-/-- **The chains through `k` breaks near a broken trajectory, with their ends.** Take the data
-of `BoxChainData.exists_isParamChart_of_brokenChain` for `n + 1` boxes, and let the booleans
-`bs` and `be` say whether the first box sits at the start and the last box at the end of the
-trajectory, with `n + 1 = bs.toNat + k + be.toNat`, so that the trajectory breaks at the `k`
-critical points of the other boxes.
-* Let `y₀ ≠ 0` be a stable vector of box `0` with `‖y₀‖ < r 0`, and `H₀` a subspace of the
-  stable space of box `0`. If `bs` is false, the start `xs` is a nondegenerate critical point of
-  index `finrank ℝ E`, a maximum, the chart of box `0` reads `(y₀, 0)`, the point read from
-  `(y₀, 0)` lies in the unstable set of `xs`, the velocity `d` at time `0` of the stable
-  coordinate along its orbit is nonzero, and `H₀` is a complement of `ℝ ∙ d`.
-* If `be` is false, the end `ye ≠ c (n + 1)` is a nondegenerate critical point of index `0`, a
-  minimum, and the point `x n` lies in the unstable set of the critical point `c (n + 1)` of the
-  last box, with forward orbit tending to `ye`, inside a ball of radius `ρ n > 0` on which box
-  `n` reads that unstable set in `ker P`.
-* Box `0` reads the stable set of its critical point on its stable factor in its box of radius
-  `r 0`, and if `be` is true, box `n` reads the unstable set of its critical point on its
-  unstable factor in its box of radius `r n`. The box of radius `r j` of box `j < n` lies, in
-  its chart, in the ball of radius `ρ j` on which box `j` reads that unstable set as `ker P`,
-  and so does that of box `n` if `be` is false; the box of radius `r (j + 1)` of box `j + 1`
-  lies in the ball of radius `ρ' j` on which it reads the stable set as `range P`.
+variable (Γ) in
+/-- **The setting of the chains of the ends.** The data `D` of `n + 1` boxes along a trajectory
+broken at the critical points `D.c (j + 1)`, with radii `ρ`, `ρ'`, the points `x j` on the orbits
+between the boxes, discs `Γ`, a stable vector `y₀` of box `0`, a subspace `H₀` of the stable space
+of box `0`, a start `xs` and an end `ye`, satisfy the hypotheses of
+`BoxChainData.exists_homeomorph_brokenEndChains`, where the booleans `bs` and `be` say whether the
+first box sits at the start and the last box at the end of the trajectory:
+* the hypotheses of `BoxChainData.exists_isParamChart_of_brokenChain` for the data `D`, with the
+  constants of the estimates of the flow in box `0` put under an existential;
+* box `0` reads the stable set of its critical point on its stable factor in its box of radius
+  `D.r 0`, and if `be` is true, box `n` reads the unstable set of its critical point on its
+  unstable factor in its box of radius `D.r n`. The box of radius `D.r j` of box `j < n` lies, in
+  its chart, in the ball of radius `ρ j` on which box `j` reads that unstable set as `ker P`, and
+  so does that of box `n` if `be` is false; the box of radius `D.r (j + 1)` of box `j + 1` lies in
+  the ball of radius `ρ' j` on which it reads the stable set as `range P`;
+* `y₀ ≠ 0` and `‖y₀‖ < D.r 0`. If `bs` is false, `xs` is a nondegenerate critical point of index
+  `finrank ℝ E`, the chart of box `0` reads `(y₀, 0)`, the point read from `(y₀, 0)` lies in the
+  unstable set of `xs`, the velocity `d` at time `0` of the stable coordinate along its orbit is
+  nonzero, and `H₀` is a complement of `ℝ ∙ d`;
+* if `be` is false, `ye ≠ D.c (n + 1)` is a nondegenerate critical point of index `0`, and the
+  point `x n` lies in the unstable set of `D.c (n + 1)`, with forward orbit tending to `ye`,
+  inside a ball of radius `ρ n > 0` on which box `n` reads that unstable set in `ker P`. -/
+structure IsBrokenEndChainsSetup (bs be : Bool) (n : ℕ) (ρ ρ' : ℕ → ℝ) (x : ℕ → M)
+    (y₀ : (D.B 0).stable) (xs : M) (H₀ : Submodule ℝ (D.B 0).stable) (ye : M) : Prop where
+  mfderiv_eq_zero : ∀ j ≤ n, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (j + 1)) = 0
+  nondegenerate : ∀ j < n, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1 + 1))
+  index_pos : ∀ j < n, 0 < manifoldMorseIndex 𝓘(ℝ, E) f (D.c (j + 1 + 1))
+  index_lt : ∀ j < n, manifoldMorseIndex 𝓘(ℝ, E) f (D.c (j + 1 + 1)) < Module.finrank ℝ E
+  ρ_pos : ∀ j < n, 0 < ρ j
+  ρ'_pos : ∀ j < n, 0 < ρ' j
+  closedBall_ρ_subset : ∀ j < n, closedBall (0 : E) (ρ j) ⊆ (D.B j).q.target
+  mem_unstableSet_iff : ∀ j < n, ∀ w ∈ closedBall (0 : E) (ρ j),
+    ((D.B j).q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (j + 1)) ↔
+      (D.B j).P w = 0)
+  closedBall_ρ'_subset : ∀ j < n, closedBall (0 : E) (ρ' j) ⊆ (D.B (j + 1)).q.target
+  mem_stableSet_iff : ∀ j < n, ∀ w ∈ closedBall (0 : E) (ρ' j),
+    ((D.B (j + 1)).q.symm w ∈ Flow.stableSet (negGradientFlow g hf) (D.c (j + 1 + 1)) ↔
+      w ∈ range (D.B (j + 1)).P)
+  c_ne : ∀ j < n, D.c (j + 1) ≠ D.c (j + 1 + 1)
+  readsFlow : D.ReadsFlow
+  r_pos : ∀ j < n, 0 < D.r (j + 1)
+  mapsTo_target : ∀ j ≤ n, MapsTo (D.B j).addL
+    (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
+    (D.B j).q.target
+  read_stable_mem : ∀ j ≤ n, ∀ y : (D.B j).stable, ‖y‖ ≤ D.r j →
+    (D.B j).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (j + 1))
+  read_unstable_mem : ∀ j ≤ n, ∀ y : (D.B j).unstable, ‖y‖ ≤ D.r j →
+    (D.B j).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1))
+  mapsTo_ρ : ∀ j < n, MapsTo (D.B j).addL
+    (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
+    (closedBall 0 (ρ j))
+  mapsTo_ρ' : ∀ j < n, MapsTo (D.B (j + 1)).addL
+    (closedBall (0 : (D.B (j + 1)).stable) (D.r (j + 1)) ×ˢ
+      closedBall (0 : (D.B (j + 1)).unstable) (D.r (j + 1)))
+    (closedBall 0 (ρ' j))
+  mapsTo_ρ_last : be = false → MapsTo (D.B n).addL
+    (closedBall (0 : (D.B n).stable) (D.r n) ×ˢ closedBall (0 : (D.B n).unstable) (D.r n))
+    (closedBall 0 (ρ n))
+  stableSetOnFactor_zero : (D.B 0).StableSetOnFactor (D.r 0)
+  unstableSetOnFactor_last : be = true → (D.B n).UnstableSetOnFactor (D.r n)
+  isBoxFlow_zero : IsBoxFlow (D.Φ 0) (D.r 0)
+  estimates_zero : ∃ (σ κ θ ε : ℝ≥0) (L : (D.B 0).unstable ≃L[ℝ] (D.B 0).unstable),
+    FlowBoxEstimates (D.Φ 0) (D.r 0) σ ∧ SlabBoxEstimates (D.Φ 0 1) (D.r 0) κ ε L ∧ κ < 1 ∧
+      1 < θ ∧ θ + ε * (1 + σ) ≤ ‖(L.symm : (D.B 0).unstable →L[ℝ] (D.B 0).unstable)‖₊⁻¹ ∧
+      κ * σ + ε ≤ θ * σ
+  ρ₀_pos : 0 < D.ρ₀ 0
+  ρ₀_le : D.ρ₀ 0 ≤ D.r 0
+  isBoxFlow_succ : ∀ j < n, ∀ᶠ δ in 𝓝[>] 0, IsBoxFlow (D.Φ (j + 1)) δ
+  estimates_succ : ∀ j < n, ∀ σ : ℝ≥0, 0 < σ → ∃ (κ θ ε S₁ : ℝ≥0)
+    (L : (D.B (j + 1)).unstable ≃L[ℝ] (D.B (j + 1)).unstable),
+    κ < 1 ∧ 1 < θ ∧ σ ≤ S₁ ∧
+    θ + ε * (1 + S₁) ≤
+      ‖(L.symm : (D.B (j + 1)).unstable →L[ℝ] (D.B (j + 1)).unstable)‖₊⁻¹ ∧
+    κ * S₁ + ε ≤ θ * S₁ ∧
+    ∀ᶠ δ in 𝓝[>] 0, FlowBoxEstimates (D.Φ (j + 1)) δ S₁ ∧
+      SlabBoxEstimates (D.Φ (j + 1) 1) δ κ ε L
+  mem_unstableSet : ∀ j < n, x j ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (j + 1))
+  tendsto : ∀ j < n, Tendsto (fun t ↦ negGradientFlow g hf t (x j)) atTop (𝓝 (D.c (j + 1 + 1)))
+  Γ_zero : Γ 0 = D.baseDisc
+  y₀_ne_zero : y₀ ≠ 0
+  norm_y₀_lt : ‖y₀‖ < D.r 0
+  maximum_start : bs = false → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f xs ∧
+    manifoldMorseIndex 𝓘(ℝ, E) f xs = Module.finrank ℝ E ∧
+    (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target ∧
+    (D.B 0).read (y₀, 0) ∈ (negGradientFlow g hf).unstableSet xs
+  slice_start : bs = false →
+    deriv (fun t ↦ (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0 ≠ 0 ∧
+    IsCompl (ℝ ∙ deriv (fun t ↦
+      (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0) H₀
+  minimum_end : be = false → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f ye ∧
+    manifoldMorseIndex 𝓘(ℝ, E) f ye = 0 ∧
+    x n ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (n + 1)) ∧
+    Tendsto (fun t ↦ negGradientFlow g hf t (x n)) atTop (𝓝 ye) ∧ 0 < ρ n ∧
+    (∀ w ∈ closedBall (0 : E) (ρ n),
+      (D.B n).q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (n + 1)) →
+        (D.B n).P w = 0) ∧ D.c (n + 1) ≠ ye
+
+/-- **The chains through `k` breaks near a broken trajectory, with their ends.** Let the data `D` of
+`n + 1` boxes satisfy `BoxChainData.IsBrokenEndChainsSetup` for the booleans `bs` and `be`,
+which say whether the first box sits at the start and the last box at the end of the trajectory,
+with `n + 1 = bs.toNat + k + be.toNat`, so that the trajectory breaks at the `k` critical points
+of the other boxes.
 
 Then there are an entrance radius `ρ₁ ∈ (0, ρ₀ 0]` of box `0`, new entrance radii `ρ₀'`, radii
 `r'`, transition times `T'` and discs `Γ'`, a compact set `S₀` of stable vectors of box `0`
@@ -493,77 +579,9 @@ critical, with stable coordinates on the slice `y₀ + H₀`, so
 `Fin.padEnds`, gives `q' = q` for any times at the inner boxes. -/
 theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs be : Bool)
     {n k : ℕ} (hk : n + 1 = bs.toNat + k + be.toNat)
-    (hc : ∀ j ≤ n, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (j + 1)) = 0)
-    (hnd : ∀ j < n, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1 + 1)))
-    (hind : ∀ j < n, 0 < manifoldMorseIndex 𝓘(ℝ, E) f (D.c (j + 1 + 1)))
-    (hind' : ∀ j < n, manifoldMorseIndex 𝓘(ℝ, E) f (D.c (j + 1 + 1)) < Module.finrank ℝ E)
-    {ρ ρ' : ℕ → ℝ} (hρ : ∀ j < n, 0 < ρ j) (hρ' : ∀ j < n, 0 < ρ' j)
-    (hρq : ∀ j < n, closedBall (0 : E) (ρ j) ⊆ (D.B j).q.target)
-    (hU : ∀ j < n, ∀ w ∈ closedBall (0 : E) (ρ j),
-      ((D.B j).q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (j + 1)) ↔
-        (D.B j).P w = 0))
-    (hρq' : ∀ j < n, closedBall (0 : E) (ρ' j) ⊆ (D.B (j + 1)).q.target)
-    (hS' : ∀ j < n, ∀ w ∈ closedBall (0 : E) (ρ' j),
-      ((D.B (j + 1)).q.symm w ∈ Flow.stableSet (negGradientFlow g hf) (D.c (j + 1 + 1)) ↔
-        w ∈ range (D.B (j + 1)).P))
-    (hcc : ∀ j < n, D.c (j + 1) ≠ D.c (j + 1 + 1))
-    (hΦ : D.ReadsFlow) (hr : ∀ j < n, 0 < D.r (j + 1))
-    (hread : ∀ j ≤ n, MapsTo (D.B j).addL
-      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
-      (D.B j).q.target)
-    (hSs : ∀ j ≤ n, ∀ y : (D.B j).stable, ‖y‖ ≤ D.r j →
-      (D.B j).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)))
-    (hUu : ∀ j ≤ n, ∀ y : (D.B j).unstable, ‖y‖ ≤ D.r j →
-      (D.B j).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
-    (hrρ : ∀ j < n, MapsTo (D.B j).addL
-      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
-      (closedBall 0 (ρ j)))
-    (hrρ' : ∀ j < n, MapsTo (D.B (j + 1)).addL
-      (closedBall (0 : (D.B (j + 1)).stable) (D.r (j + 1)) ×ˢ
-        closedBall (0 : (D.B (j + 1)).unstable) (D.r (j + 1)))
-      (closedBall 0 (ρ' j)))
-    (hrρn : be = false → MapsTo (D.B n).addL
-      (closedBall (0 : (D.B n).stable) (D.r n) ×ˢ closedBall (0 : (D.B n).unstable) (D.r n))
-      (closedBall 0 (ρ n)))
-    (hSt₀ : (D.B 0).StableSetOnFactor (D.r 0))
-    (hUnn : be = true → (D.B n).UnstableSetOnFactor (D.r n))
-    (hΦ₀ : IsBoxFlow (D.Φ 0) (D.r 0))
-    {σ : ℝ≥0} (hΦs : FlowBoxEstimates (D.Φ 0) (D.r 0) σ)
-    {κ ε : ℝ≥0} {L : (D.B 0).unstable ≃L[ℝ] (D.B 0).unstable}
-    (hΦ₁ : SlabBoxEstimates (D.Φ 0 1) (D.r 0) κ ε L)
-    {θ : ℝ≥0} (hκ : κ < 1) (hθ : 1 < θ)
-    (hθσ : θ + ε * (1 + σ) ≤ ‖(L.symm : (D.B 0).unstable →L[ℝ] (D.B 0).unstable)‖₊⁻¹)
-    (hσ : κ * σ + ε ≤ θ * σ) (hρ₀ : 0 < D.ρ₀ 0) (hρ₀r : D.ρ₀ 0 ≤ D.r 0)
-    (hflow : ∀ j < n, ∀ᶠ δ in 𝓝[>] 0, IsBoxFlow (D.Φ (j + 1)) δ)
-    (hest : ∀ j < n, ∀ σ : ℝ≥0, 0 < σ → ∃ (κ θ ε S₁ : ℝ≥0)
-      (L : (D.B (j + 1)).unstable ≃L[ℝ] (D.B (j + 1)).unstable),
-      κ < 1 ∧ 1 < θ ∧ σ ≤ S₁ ∧
-      θ + ε * (1 + S₁) ≤
-        ‖(L.symm : (D.B (j + 1)).unstable →L[ℝ] (D.B (j + 1)).unstable)‖₊⁻¹ ∧
-      κ * S₁ + ε ≤ θ * S₁ ∧
-      ∀ᶠ δ in 𝓝[>] 0, FlowBoxEstimates (D.Φ (j + 1)) δ S₁ ∧
-        SlabBoxEstimates (D.Φ (j + 1) 1) δ κ ε L)
-    {x : ℕ → M} (hx : ∀ j < n, x j ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (j + 1)))
-    (hx' : ∀ j < n, Tendsto (fun t ↦ negGradientFlow g hf t (x j)) atTop (𝓝 (D.c (j + 1 + 1))))
-    (hΓ : Γ 0 = D.baseDisc)
-    {y₀ : (D.B 0).stable} (hy₀ : y₀ ≠ 0) (hy₀r : ‖y₀‖ < D.r 0) {xs : M}
-    (hxs : bs = false → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f xs ∧
-      manifoldMorseIndex 𝓘(ℝ, E) f xs = Module.finrank ℝ E ∧
-      (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target ∧
-      (D.B 0).read (y₀, 0) ∈ (negGradientFlow g hf).unstableSet xs)
-    (H₀ : Submodule ℝ (D.B 0).stable)
-    (hH₀ : bs = false →
-      deriv (fun t ↦ (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0 ≠ 0 ∧
-      IsCompl (ℝ ∙ deriv (fun t ↦
-        (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0) H₀)
-    {ye : M}
-    (hye : be = false → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f ye ∧
-      manifoldMorseIndex 𝓘(ℝ, E) f ye = 0 ∧
-      x n ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (n + 1)) ∧
-      Tendsto (fun t ↦ negGradientFlow g hf t (x n)) atTop (𝓝 ye) ∧ 0 < ρ n ∧
-      (∀ w ∈ closedBall (0 : E) (ρ n),
-        (D.B n).q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (n + 1)) →
-          (D.B n).P w = 0) ∧ D.c (n + 1) ≠ ye) :
+    {ρ ρ' : ℕ → ℝ} {x : ℕ → M} {y₀ : (D.B 0).stable} {xs : M}
+    {H₀ : Submodule ℝ (D.B 0).stable} {ye : M}
+    (hD : D.IsBrokenEndChainsSetup Γ bs be n ρ ρ' x y₀ xs H₀ ye) :
     ∃ (ρ₁ : ℝ) (ρ₀' r' T' : ℕ → ℝ)
       (Γ' : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable →
         (D.B j).stable)
@@ -602,6 +620,9 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
             (e q' : Chains M (n + 1)) =
               (negGradientFlow g hf (t 0) (e q : Chains M (n + 1)).1,
                 ((e q : Chains M (n + 1)).flowMove (negGradientFlow g hf) t).2) → q' = q := by
+  obtain ⟨hc, hnd, hind, hind', hρ, hρ', hρq, hU, hρq', hS', hcc, hΦ, hr, hread, hSs, hUu, hrρ,
+    hrρ', hrρn, hSt₀, hUnn, hΦ₀, ⟨σ, κ, θ, ε, L, hΦs, hΦ₁, hκ, hθ, hθσ, hσ⟩, hρ₀, hρ₀r, hflow, hest,
+    hx, hx', hΓ, hy₀, hy₀r, hxs, hH₀, hye⟩ := hD
   -- The base set: `{y₀}` at a start with a box, a slice through `y₀` at a maximum, read near
   -- the axis into a neighbourhood `W₀` in which two points of one orbit on the slice are equal.
   obtain ⟨W₀, hW₀eq, S₀, hS₀c, hy₀S₀, hS₀t, hS₀f, hS₀0, hS₀r, ρs, hρs, hS₀U⟩ :=
