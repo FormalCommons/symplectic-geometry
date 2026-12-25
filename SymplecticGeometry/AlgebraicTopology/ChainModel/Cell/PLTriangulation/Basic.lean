@@ -257,13 +257,18 @@ variable {X}
 /-- A retriangulation `r` of the triangulation of a cell `X`, as a PL triangulation of `X`: the
 ordered triangulation that `r` gives, with the stratum subcomplexes of `r`. The body is exposed so
 that its triangulation and subcomplexes are `r.toOrderedTriangulation` and `stratumSubcomplex r` by
-definition. The definition is reducible, so that `simp` indexes
-`(ofRetriangulation r).triangulation` as `r.toOrderedTriangulation`, and lemmas about the latter,
-such as `Retriangulation.coe_toPLHomeomorph_symm`, apply after `ofRetriangulation_toPLHomeomorph`;
-and since `Retriangulation.toOrderedTriangulation` is `implicit_reducible`, `simp` sees its vertex
-type as `Vertex r.complex`, the type that `stratumSubcomplex r` lives on, and closes goals such as
-`(ofRetriangulation r).subcomplex s = stratumSubcomplex r s`. -/
-@[expose, reducible]
+definition. Since `Retriangulation.toOrderedTriangulation` is `implicit_reducible`, `simp` sees the
+vertex type of that triangulation as `Vertex r.complex`, the type that `stratumSubcomplex r` lives
+on, and closes goals such as `(ofRetriangulation r).subcomplex s = stratumSubcomplex r s`.
+
+The definition is `implicit_reducible` and not reducible, so that `simp` does not reduce
+`(ofRetriangulation r).triangulation` to `r.toOrderedTriangulation` and the simp lemmas about an
+arbitrary `T : X.PLTriangulation`, such as `coe_toPLHomeomorph` and `mem_boundarySubcomplex_iff`,
+still apply to `ofRetriangulation r`. Then `ofRetriangulation_toPLHomeomorph` is not a simp lemma:
+`simp` would rewrite with it before `coe_toPLHomeomorph`, and could not simplify
+`r.toPLHomeomorph.symm x` further, since the coercion's type still names
+`(ofRetriangulation r).triangulation`. -/
+@[expose, implicit_reducible]
 def ofRetriangulation (r : X.triangulation.Retriangulation) : X.PLTriangulation where
   triangulation := r.toOrderedTriangulation
   isPLMap_id := r.isPLMap_id_symm
@@ -275,6 +280,7 @@ def ofRetriangulation (r : X.triangulation.Retriangulation) : X.PLTriangulation 
 
 variable (r : X.triangulation.Retriangulation)
 
+@[simp]
 theorem ofRetriangulation_triangulation :
     (ofRetriangulation r).triangulation = r.toOrderedTriangulation :=
   (rfl)
@@ -284,7 +290,6 @@ theorem ofRetriangulation_subcomplex (s : X.Idx) :
     (ofRetriangulation r).subcomplex s = stratumSubcomplex r s :=
   (rfl)
 
-@[simp]
 theorem ofRetriangulation_toPLHomeomorph :
     (ofRetriangulation r).toPLHomeomorph = r.toPLHomeomorph.symm :=
   DFunLike.coe_injective <|
