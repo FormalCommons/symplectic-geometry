@@ -11,7 +11,6 @@ import Mathlib.Topology.Order.Monotone
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Breaking
 import SymplecticGeometry.Dynamics.Flow.Tube
-import TauCeti.Dynamics.Flow.Lyapunov
 
 /-!
 # Orbits that lose little height stay close to where they start
