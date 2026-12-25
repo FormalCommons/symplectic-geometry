@@ -8,6 +8,8 @@ module
 public import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 public import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
+public import TauCeti.Geometry.Manifold.TwoForm.Basic
+import Mathlib.Geometry.Manifold.VectorBundle.ContinuousAlternatingMap
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Basic
 import TauCeti.Geometry.Manifold.IsManifold.Basic
@@ -60,6 +62,13 @@ evaluated on two such vector fields, are functions differentiable at `x`
 `TauCeti.RoughForm.mdifferentiableAt_apply_one` and
 `TauCeti.RoughForm.mdifferentiableAt_apply_two` for the underlying rough form.
 
+Along a map `b : N → M`, a smooth bundle-valued two-form evaluated on two tangent fields that
+are `Cⁿ` within a set at a point is `Cⁿ` within that set at that point
+(`TauCeti.SmoothBundleForm.contMDiffWithinAt_eval₂`), and so is the real function that a smooth
+real two-form gives (`TauCeti.SmoothTwoForm.contMDiffWithinAt_eval₂`). The statement and proof
+are adapted from Tau Ceti's `TauCeti.SmoothBundleForm.contMDiffAt_eval₂`, which is stated at a
+point.
+
 Tau Ceti's coordinate expression `TauCeti.RoughForm.inChartAt α x` of a form in the extended
 chart at `x` is the pullback of `α` along the inverse chart, within the model range
 (`TauCeti.RoughForm.inChartAt_eq_mpullbackWithin`). On a boundaryless model this reading of a
@@ -104,6 +113,9 @@ vector, `TauCeti.SmoothForm.mextDerivₗ_ofFunction_apply`, is the smooth-form v
   differentiable at `x` is differentiable at `x`.
 * `TauCeti.SmoothForm.mdifferentiableAt_apply_two`: a smooth two-form on two vector fields
   differentiable at `x` is differentiable at `x`.
+* `TauCeti.SmoothBundleForm.contMDiffWithinAt_eval₂`,
+  `TauCeti.SmoothTwoForm.contMDiffWithinAt_eval₂`: a smooth two-form evaluated on two tangent
+  fields along a map that are `Cⁿ` within a set at a point is `Cⁿ` within that set at that point.
 * `TauCeti.RoughForm.inChartAt_eq_mpullbackWithin`: the reading of a form in a chart is its
   pullback along the inverse chart within the model range.
 * `TauCeti.SmoothForm.contDiffOn_mpullbackWithin_extChartAt_symm`: on a boundaryless model, a
@@ -511,5 +523,75 @@ theorem mextDerivₗ_ofFunction_apply [IsManifold I 2 M] (f : C^∞⟮I, M; 𝓘
 end ZeroForm
 
 end TauCeti.SmoothForm
+
+namespace TauCeti.SmoothBundleForm
+
+open Bundle
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+  {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+  {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {V : M → Type*} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)]
+  [∀ x, TopologicalSpace (V x)] [TopologicalSpace (TotalSpace F V)]
+  [FiberBundle F V] [VectorBundle ℝ F V]
+  [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
+
+/-- Evaluating a smooth bundle-valued two-form on two tangent fields along a map, both `C^n`
+within a set at a point, is `C^n` within that set at that point. -/
+theorem contMDiffWithinAt_eval₂ {n : WithTop ℕ∞} [ENat.LEInfty n]
+    (φ : SmoothBundleForm I F V 2) {b : N → M} {U W : ∀ y : N, TangentSpace I (b y)}
+    {s : Set N} {y₀ : N}
+    (hU : ContMDiffWithinAt I' I.tangent n (fun y ↦ TotalSpace.mk' E (b y) (U y)) s y₀)
+    (hW : ContMDiffWithinAt I' I.tangent n (fun y ↦ TotalSpace.mk' E (b y) (W y)) s y₀) :
+    ContMDiffWithinAt I' (I.prod 𝓘(ℝ, F)) n
+      (fun y ↦ TotalSpace.mk' F (b y) (φ.eval₂ (b y) (U y) (W y))) s y₀ := by
+  have hb : ContMDiffWithinAt I' I n b s y₀ :=
+    (contMDiff_proj (TangentSpace I)).contMDiffAt.comp_contMDiffWithinAt y₀ hU
+  have hφ := ((φ.toContMDiffSection.contMDiff.of_le ENat.LEInfty.out) (b y₀)).comp_contMDiffWithinAt
+    y₀ hb
+  have hφ' : ContMDiffWithinAt I' (I.prod 𝓘(ℝ, E [⋀^Fin 2]→L[ℝ] F)) n
+      (fun y ↦ TotalSpace.mk' (E [⋀^Fin 2]→L[ℝ] F)
+        (E := fun x ↦ TangentSpace I x [⋀^Fin 2]→L[ℝ] V x) (b y)
+        (φ.toContMDiffSection (b y))) s y₀ := by
+    simpa only [Function.comp_def] using hφ
+  have happly := ContMDiffWithinAt.continuousAlternatingMap_bundle_apply
+    (b := b) (v := fun i ↦ ![U, W] i) hφ'
+    (fun i ↦ by
+      fin_cases i
+      · exact hU
+      · exact hW)
+  convert happly using 1
+  funext y
+  congr 1
+  rw [eval₂_apply, SmoothBundleForm.toContMDiffSection_apply]
+  congr 1
+  funext i
+  fin_cases i <;> rfl
+
+end TauCeti.SmoothBundleForm
+
+namespace TauCeti.SmoothTwoForm
+
+open Bundle
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M]
+  {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+  {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N]
+
+/-- Evaluating a smooth two-form on two tangent fields along a map, both `C^n` within a set at a
+point, gives a real function that is `C^n` within that set at that point. -/
+theorem contMDiffWithinAt_eval₂ {n : WithTop ℕ∞} [ENat.LEInfty n] (σ : SmoothTwoForm I M)
+    {b : N → M} {s : Set N} {y₀ : N} {U W : ∀ y : N, TangentSpace I (b y)}
+    (hU : ContMDiffWithinAt I' I.tangent n (fun y ↦ TotalSpace.mk' E (b y) (U y)) s y₀)
+    (hW : ContMDiffWithinAt I' I.tangent n (fun y ↦ TotalSpace.mk' E (b y) (W y)) s y₀) :
+    ContMDiffWithinAt I' 𝓘(ℝ) n (fun y ↦ σ.eval₂ (b y) (U y) (W y)) s y₀ := by
+  have h := SmoothBundleForm.contMDiffWithinAt_eval₂ σ hU hW
+  rw [Bundle.contMDiffWithinAt_totalSpace_iff] at h
+  simpa using h.2
+
+end TauCeti.SmoothTwoForm
 
 end
