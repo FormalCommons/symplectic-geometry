@@ -10,17 +10,25 @@ public import Mathlib.Topology.Category.TopCat.Opens
 public import Mathlib.Topology.Homeomorph.Defs
 
 /-!
-# Maps invariant under an action by homeomorphisms
+# Actions by homeomorphisms, and invariant and equivariant maps
 
-Let a monoid `M` act on a space `Y` by homeomorphisms, through `ρ : M →* (Y ≃ₜ Y)`, and let
-`q : Y ⟶ X` be invariant: `q (ρ g y) = q y` for every `g` and `y`. This file records
-consequences used wherever sheaves are pushed forward along such maps, together with lemmas on
-maps that are equivariant along a monoid hom, used wherever sheaves are pulled back along them.
+Let a monoid `M` act on a space `Y` by homeomorphisms, through `ρ : M →* (Y ≃ₜ Y)`. This file
+records the morphism `TopCat.actionHom ρ g : Y ⟶ Y` of each `ρ g`, with how it meets the monoid
+structure and preimages of opens, and lemmas on maps that are invariant, `q (ρ g y) = q y`, or
+equivariant along a monoid hom. The former are used wherever sheaves are pushed forward along
+such maps, the latter wherever sheaves are pulled back along them.
 
-## Main results
+## Main definitions and results
 
-* `TopCat.mapsTo_map_obj_of_apply_eq`: each `ρ g` maps the preimage under `q` of an open of `X`
-  into itself.
+* `TopCat.actionHom`: the homeomorphism `ρ g` as a morphism `Y ⟶ Y`. It takes `1` to the
+  identity and `g * h` to `actionHom ρ h ≫ actionHom ρ g` (`TopCat.actionHom_one`,
+  `TopCat.actionHom_mul`), also on preimages of opens
+  (`TopCat.map_actionHom_one_obj`, `TopCat.map_actionHom_mul_obj`).
+* `TopCat.actionHom_comp_eq` and `TopCat.actionHom_comp_eq_comp_actionHom`: an invariant map,
+  and an equivariant map, as equalities of morphisms; `TopCat.map_actionHom_obj_map_obj` and
+  `TopCat.map_map_actionHom_obj` are the same on preimages of opens.
+* `TopCat.mapsTo_map_obj_of_apply_eq`: each `ρ g` maps the preimage under an invariant `q` of an
+  open of `X` into itself.
 * `TopCat.comp_apply_eq_of_apply_eq`: the composite `q ≫ f` with any map `f` out of `X` is
   invariant too.
 * `TopCat.comp_apply_eq_of_semiconj_of_apply_eq`: a map `p : Y' ⟶ Y` that is equivariant along
@@ -31,6 +39,9 @@ maps that are equivariant along a monoid hom, used wherever sheaves are pulled b
   `π'`, compose to a map that is equivariant along `π'.comp π`.
 * `TopCat.apply_ker_apply_eq_of_semiconj`: for a map equivariant along a hom `π` out of a group,
   the kernel of `π` acts along its fibres.
+* `TopCat.exists_comp_apply_eq_one_of_comp_apply_eq`: for equivariant maps `p` and `p'` along
+  `π` and `π'`, with `π` onto, if the fibres of `p` and of `p'` lie in orbits of the kernels of
+  `π` and `π'`, then those of `p ≫ p'` lie in orbits of the kernel of `π'.comp π`.
 -/
 
 public section
@@ -40,6 +51,80 @@ open CategoryTheory TopologicalSpace
 universe u
 
 namespace TopCat
+
+section ActionHom
+
+variable {M : Type*} [Monoid M] {Y : TopCat.{u}} (ρ : M →* (Y ≃ₜ Y))
+
+/-- The homeomorphism `ρ g` of `Y`, as a morphism of topological spaces. -/
+abbrev actionHom (g : M) : Y ⟶ Y :=
+  TopCat.ofHom (ρ g).toContinuousMap
+
+theorem actionHom_one : actionHom ρ 1 = 𝟙 Y := by
+  ext y
+  simp [actionHom]
+
+theorem actionHom_mul (g h : M) : actionHom ρ (g * h) = actionHom ρ h ≫ actionHom ρ g := by
+  ext y
+  simp [actionHom]
+
+theorem map_actionHom_one_obj (V : Opens Y) : (Opens.map (actionHom ρ 1)).obj V = V := by
+  rw [actionHom_one]
+  rfl
+
+theorem map_actionHom_mul_obj (g h : M) (V : Opens Y) :
+    (Opens.map (actionHom ρ (g * h))).obj V =
+      (Opens.map (actionHom ρ h)).obj ((Opens.map (actionHom ρ g)).obj V) := by
+  rw [actionHom_mul]
+  rfl
+
+theorem actionHom_eq_id {g : M} (h : ρ g = 1) : actionHom ρ g = 𝟙 Y := by
+  ext y
+  simp [actionHom, h]
+
+/-- For `g` with `ρ g = 1`, the preimage under `ρ g` of an open set is the open set itself. -/
+theorem map_actionHom_obj_of_eq_one {g : M} (h : ρ g = 1) (V : Opens Y) :
+    (Opens.map (actionHom ρ g)).obj V = V := by
+  rw [actionHom_eq_id ρ h, Opens.map_id_obj]
+
+/-- For a group action, `σ(g⁻¹)⁻¹ (σ(g)⁻¹ V) = V`. -/
+theorem map_actionHom_inv_map_actionHom_obj {G : Type*} [Group G] {X : TopCat.{u}}
+    (σ : G →* (X ≃ₜ X)) (g : G) (V : Opens X) :
+    (Opens.map (actionHom σ g⁻¹)).obj ((Opens.map (actionHom σ g)).obj V) = V := by
+  rw [← Opens.map_comp_obj, ← actionHom_mul, mul_inv_cancel, actionHom_one]
+  -- `Opens.map (𝟙 X)` is the identity functor by definition
+  rfl
+
+variable {ρ} {X : TopCat.{u}}
+
+theorem actionHom_comp_eq (p : Y ⟶ X) (hp : ∀ g y, p (ρ g y) = p y) (g : M) :
+    actionHom ρ g ≫ p = p := by
+  ext y
+  exact hp g y
+
+/-- For `p` with `p ∘ ρ g = p`, the preimage under `ρ g` of the preimage `p⁻¹ U` is `p⁻¹ U`. -/
+theorem map_actionHom_obj_map_obj (p : Y ⟶ X) (hp : ∀ g y, p (ρ g y) = p y) (g : M)
+    (U : Opens X) :
+    (Opens.map (actionHom ρ g)).obj ((Opens.map p).obj U) = (Opens.map p).obj U := by
+  rw [← Opens.map_comp_obj, actionHom_comp_eq p hp g]
+
+variable {σ : M →* (X ≃ₜ X)}
+
+/-- A map `f` with `f ∘ σ(g) = ρ(g) ∘ f` gives a commutative square of morphisms. -/
+theorem actionHom_comp_eq_comp_actionHom (f : X ⟶ Y) (hf : ∀ g x, f (σ g x) = ρ g (f x))
+    (g : M) : actionHom σ g ≫ f = f ≫ actionHom ρ g := by
+  ext x
+  exact hf g x
+
+/-- For `f` with `f ∘ σ(g) = ρ(g) ∘ f`, the preimages `f⁻¹ (ρ(g)⁻¹ U)` and `σ(g)⁻¹ (f⁻¹ U)`
+agree. -/
+theorem map_map_actionHom_obj (f : X ⟶ Y) (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : M)
+    (U : Opens Y) :
+    (Opens.map f).obj ((Opens.map (actionHom ρ g)).obj U) =
+      (Opens.map (actionHom σ g)).obj ((Opens.map f).obj U) := by
+  rw [← Opens.map_comp_obj, ← Opens.map_comp_obj, actionHom_comp_eq_comp_actionHom f hf]
+
+end ActionHom
 
 variable {M : Type*} [Monoid M] {Y : TopCat.{u}} {ρ : M →* (Y ≃ₜ Y)}
 
@@ -87,6 +172,22 @@ theorem apply_ker_apply_eq_of_semiconj {G : Type*} [Group G] {Y' : TopCat.{u}}
     ∀ (g : π.ker) y, p ((σ.comp π.ker.subtype) g y) = p y := by
   rintro ⟨g, hg⟩ y
   simp [hp, MonoidHom.mem_ker.1 hg]
+
+/-- Let `p` and `p'` be equivariant along `π : G →* G'` and `π' : G' →* M`, with `π` surjective.
+If each fibre of `p` lies in an orbit of the kernel of `π`, and each fibre of `p'` lies in an
+orbit of the kernel of `π'`, then each fibre of `p ≫ p'` lies in an orbit of the kernel of
+`π' ∘ π`. -/
+theorem exists_comp_apply_eq_one_of_comp_apply_eq {G G' : Type*} [Monoid G] [Monoid G']
+    {Y₁ Y₂ : TopCat.{u}} {σ₁ : G →* (Y₁ ≃ₜ Y₁)} {σ₂ : G' →* (Y₂ ≃ₜ Y₂)} {π : G →* G'}
+    {π' : G' →* M} {p : Y₁ ⟶ Y₂} {p' : Y₂ ⟶ Y} (hp : ∀ g y, p (σ₁ g y) = (σ₂.comp π) g (p y))
+    (hπ : Function.Surjective π) (horb : ∀ y z, p y = p z → ∃ g : G, π g = 1 ∧ σ₁ g y = z)
+    (horb' : ∀ y z, p' y = p' z → ∃ g : G', π' g = 1 ∧ σ₂ g y = z) :
+    ∀ y z, (p ≫ p') y = (p ≫ p') z → ∃ g : G, (π'.comp π) g = 1 ∧ σ₁ g y = z := by
+  intro y z h
+  obtain ⟨g', hg', hy⟩ := horb' (p y) (p z) h
+  obtain ⟨g₀, rfl⟩ := hπ g'
+  obtain ⟨g₁, hg₁, rfl⟩ := horb (σ₁ g₀ y) z (by rw [hp, MonoidHom.comp_apply, hy])
+  exact ⟨g₁ * g₀, by simp [hg₁, hg'], by simp⟩
 
 end TopCat
 
