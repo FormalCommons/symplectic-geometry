@@ -528,8 +528,8 @@ theorem functor_obj_map_obj_footprintInter {I J : Finset A} {U : Opens (TopCat.o
           (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D))) =
       (Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
         (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D) :=
-  Opens.functor_obj_map_ofHomVal_obj_of_le _ <| 𝒜.map_subtypeVal_obj_le_footprintInter <|
-    fun _ ⟨y, _, e⟩ ↦ e ▸ hU y.property
+  (Opens.functor_map_eq_inf _ _).trans <| inf_eq_left.2 <|
+    𝒜.map_subtypeVal_obj_le_footprintInter fun _ ⟨y, _, e⟩ ↦ e ▸ hU y.property
 
 /-- Let `U` be an open of `X` inside `V_I`, and `D` an open of `U`. Take the open of
 `U_I = footprintInter I J` over the image of `D` in `X`, its preimage under the homeomorphism
