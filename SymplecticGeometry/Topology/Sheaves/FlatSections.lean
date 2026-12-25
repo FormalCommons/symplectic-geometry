@@ -152,6 +152,12 @@ from matching the round trips of `locallyConstantEquivFlatSubmodule`, so these h
 versions of their own, `locallyConstantEquivFlatSubmodule_symm_apply_apply` and
 `locallyConstantEquivFlatSubmodule_apply_symm_apply`.
 
+Three value lemmas have neither tag: `constHomEquivFlatSubmodule_apply_coe`,
+`constHomEquivFlatSubmodule_symm_apply_app` and `flatSectionsRestrictMap_hom_app_apply_coe`. In
+each, one side is well typed only once `constantFunctor`, `pullback` or a subtype is unfolded. So
+after `simp` rewrites with the lemma, the equation that is left is not type-correct at instance
+transparency, and `simp` cannot close it, although its two sides are syntactically equal.
+
 An equation between flat sections of the constant system needs more. `simp` also rewrites, by
 `constantFunctor_obj_obj`, the type that `=` carries as its first argument, and afterwards the type
 of `s` no longer agrees with that argument up to reducible unfolding; so `eq_self` does not apply,
@@ -386,8 +392,6 @@ variable (U : Set Y) (M : ModuleCat.{w} k)
 constant local system with fibre `M` on `U` to the pullback of `L` to `U`, a family of linear
 maps `M ⟶ L(x)` compatible with transport, is the same as a linear map from `M` to the flat
 sections of `L` over `U`: the image of `m` is the family of the values at `m`. -/
--- The inclusion is typed as `C(U, Y)`, not `C(TopCat.of U, Y)`: `dsimp` reduces the latter to the
--- former, and `constHomEquivFlatSubmodule_apply_coe` would then not match after it.
 def constHomEquivFlatSubmodule :
     ((constantFunctor (TopCat.of U)).obj M ⟶
         (pullback (X := TopCat.of U) (ContinuousMap.subtypeVal _ : C(U, Y))).obj L) ≃
@@ -416,8 +420,9 @@ def constHomEquivFlatSubmodule :
 
 /-- The flat section that `constHomEquivFlatSubmodule` gives for `m`, at a point `x`: the image
 of `m` under the component of `φ` at `x`. -/
--- Not `@[simp]`: `m : M` is used as an element of a fibre of `constantFunctor`, which holds only
--- by unfolding it. `simp` rewrites with this lemma but then cannot close the goal it leaves.
+-- Not `@[simp]` or `@[simp↓]`: `m : M` is used as an element of a fibre of `constantFunctor`,
+-- which holds only by unfolding it. `simp` rewrites with this lemma but then cannot close the goal
+-- it leaves.
 -- The type of `φ` is left to unification, which takes it from `constHomEquivFlatSubmodule`.
 theorem constHomEquivFlatSubmodule_apply_coe (φ) (m : M) (x : U) :
     (L.constHomEquivFlatSubmodule U M φ m).val x = φ.app (FundamentalGroupoid.mk x) m :=
@@ -425,9 +430,9 @@ theorem constHomEquivFlatSubmodule_apply_coe (φ) (m : M) (x : U) :
 
 /-- The inverse of `constHomEquivFlatSubmodule`, evaluated at a point `x` and at `m`: the value
 at `x` of the flat section `f m`. -/
--- Not `@[simp]`: the right side is a value in a fibre of `L` used as one of the pullback of `L`,
--- which holds only by unfolding `pullback`. `simp` rewrites with this lemma but then cannot close
--- the goal it leaves.
+-- Not `@[simp]` or `@[simp↓]`: the right side is a value in a fibre of `L` used as one of the
+-- pullback of `L`, which holds only by unfolding `pullback`. `simp` rewrites with this lemma but
+-- then cannot close the goal it leaves.
 theorem constHomEquivFlatSubmodule_symm_apply_app (f : M →ₗ[k] L.flatSubmodule U)
     (x : FundamentalGroupoid (TopCat.of U)) (m : M) :
     ((L.constHomEquivFlatSubmodule U M).symm f).app x m = (f m).val x.as :=
@@ -813,8 +818,9 @@ theorem flatSectionsRestrictMap_def :
 
 /-- The morphism `flatSectionsRestrictMap L f hf` sends a flat section `s` over `V` to
 `x ↦ s (f x)` over the preimage of `V` in `K`. -/
--- Not `@[simp]`: the point of the preimage is used as one of a subtype that it equals only by
--- unfolding. `simp` rewrites with this lemma but then cannot close the goal it leaves.
+-- Not `@[simp]` or `@[simp↓]`: the point of the preimage is used as one of a subtype that it
+-- equals only by unfolding. `simp` rewrites with this lemma but then cannot close the goal it
+-- leaves.
 theorem flatSectionsRestrictMap_hom_app_apply_coe (V : (Opens (TopCat.of K'))ᵒᵖ)
     (s : ((pullback (TopCat.ofHom (ContinuousMap.subtypeVal K')).hom).obj L).flatSubmodule
       (V.unop : Set K'))

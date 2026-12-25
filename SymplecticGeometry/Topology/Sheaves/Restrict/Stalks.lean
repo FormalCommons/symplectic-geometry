@@ -258,7 +258,8 @@ theorem sheafRestrictStalkMap_def {F G : X.Sheaf C}
 /-- For a morphism `φ` of the restrictions of `F` and `G` to `U` and an open `V` of `U`, the
 germ of `F` at a point `x` of the image of `V` in `X` followed by `sheafRestrictStalkMap φ x` is
 the component of `φ` at `V` followed by the germ of `G` at `x`. -/
--- Not `@[simp]`, for the reason given at `germ_sheafRestrictStalkIso_hom`.
+-- Not `@[simp]`, for the reason given at `germ_sheafRestrictStalkIso_hom`. The `_assoc` form does
+-- close its own statement under `simp`, and keeps the tag.
 @[reassoc]
 theorem germ_sheafRestrictStalkMap {F G : X.Sheaf C}
     (φ : U.sheafRestrict.obj F ⟶ U.sheafRestrict.obj G) (V : Opens U) (x : U)
@@ -268,6 +269,8 @@ theorem germ_sheafRestrictStalkMap {F G : X.Sheaf C}
       φ.hom.app (op V) ≫ G.presheaf.germ (U.isOpenEmbedding_ofHomVal.functor.obj V) x hx := by
   rw [sheafRestrictStalkMap_def, germ_sheafRestrictStalkIso_inv_assoc,
     TopCat.Presheaf.stalkFunctor_map_germ_assoc, germ_sheafRestrictStalkIso_hom]
+
+attribute [simp] germ_sheafRestrictStalkMap_assoc
 
 /-- For a morphism `f : F ⟶ G` of sheaves on `X` and a point `x` of `U`, the stalk map at `x` of
 the restriction of `f` to `U`, read through `sheafRestrictStalkIso`, is the stalk map of `f` at

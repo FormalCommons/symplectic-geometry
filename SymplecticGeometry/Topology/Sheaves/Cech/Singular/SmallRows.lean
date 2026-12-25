@@ -166,8 +166,8 @@ noncomputable def cechSingularSmallRetraction (q : ℕ) :
 
 /-- The value of the extra codegeneracy on a simplex `τ`, at the tuple `a`. -/
 -- Not `@[simp]` or `@[simp↓]`: the right side is a value in a fibre of `L` used as one of a
--- pullback of `L`, which holds only by unfolding `pullback`. `simp` rewrites with this lemma but
--- then cannot close the goal it leaves.
+-- pullback of `L`, which holds only by unfolding `pullback`. As a post lemma it never matches; as a
+-- pre-simp lemma it rewrites, but `simp` then cannot close the goal it leaves.
 lemma cochainComplexEval_cechSingularExtraCodegeneracy (p q : ℕ)
     (x : ((cechSingularCosimplicial L U).obj ⦋p + 1⦌).X q) (a : Fin (p + 1) → ι)
     (τ : (TopCat.toSSet.obj (TopCat.of (openCoverTupleIntersection U a))) _⦋q⦌) :
@@ -184,9 +184,10 @@ lemma cochainComplexEval_cechSingularExtraCodegeneracy (p q : ℕ)
   rfl
 
 /-- The value of the retraction on a small simplex `σ`. -/
--- `@[simp↓]`: `restrictCochainComplex` is an `abbrev` whose body has `TopCat.of`, so the keys of
--- the left side hold `(TopCat.of _).carrier`, which `simp` reduces in a goal once it visits the
--- subterms; a pre-simp lemma is tried before that.
+-- `@[simp↓]`: the keys of the left side keep the structure projections of
+-- `(cechSingularCosimplicial L U).obj ⦋0⦌` (an `abbrev` whose body is a `Functor.mk`) and of
+-- `⦋0⦌.len`. `simp` reduces those in a goal before it tries post lemmas, so the keys no longer
+-- match then (`simp -proj` does use the lemma); a pre-simp lemma is tried before that.
 @[simp↓]
 lemma smallCochainComplexOfFamilyEval_cechSingularSmallRetraction (q : ℕ)
     (x : ((cechSingularCosimplicial L U).obj ⦋0⦌).X q)

@@ -198,8 +198,8 @@ variable {C}
 `Y` is the restriction map of `G` along the equality of the image of `V` in `Y` with the image
 under `f` of its preimage in `X`. -/
 -- Not `@[simp]`: `functor_obj_map_isoFunctorObjTop_hom V` takes `V` as an open of
--- `(Opens.toTopCat Y).obj _`, which `V` is only by unfolding. `simp` rewrites with this lemma but
--- then cannot close the goal it leaves.
+-- `(Opens.toTopCat Y).obj _`, which `V` is only by unfolding. As a post lemma it never matches;
+-- as a pre-simp lemma it rewrites, but `simp` then cannot close the goal it leaves.
 lemma sheafPullbackCompPushforwardIso_hom_app_hom_app (G : Y.Sheaf C)
     (V : Opens (hf.isOpenMap.functor.obj ⊤)) :
     ((hf.sheafPullbackCompPushforwardIso C).hom.app G).hom.app (op V) =
