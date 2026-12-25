@@ -40,7 +40,7 @@ step, in barycentric coordinates.
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], §8.7
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7
 * [C. P. Rourke, B. J. Sanderson,
   *Introduction to Piecewise-Linear Topology*][RourkeSanderson1972], Chapters 1–2
 -/
