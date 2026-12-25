@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Complex.Wirtinger.SecondDerivative
+import TauCeti.Analysis.Calculus.SecondDerivative
 import TauCeti.Analysis.RCLike.OperatorNorm
 
 /-!
@@ -29,9 +30,12 @@ only; no pointwise bound on `ξ` or `Dξ` enters.
   `‖D(∂ₑξ)‖_{Lᵖ(K)} ≤ C (‖ξ‖_{Lᵖ(U)} + ‖f‖_{Lᵖ(U)} + ‖Df‖_{Lᵖ(U)})`.
 * `SymplecticGeometry.exists_enorm_fderiv_le_eLpNorm`: for `2 < p < ∞`, at every point `z ∈ K`,
   `‖Dξ(z)‖ ≤ C (‖ξ‖_{Lᵖ(U)} + ‖f‖_{Lᵖ(U)} + ‖Df‖_{Lᵖ(U)})`.
-* `SymplecticGeometry.exists_eLpNorm_fderiv_fderiv_apply_preimage_sub_le_eLpNorm`: the second
-  result on the translates `(· - c) ⁻¹' K ⊆ (· - c) ⁻¹' U`, with a constant that does not depend
+* `SymplecticGeometry.exists_eLpNorm_fderiv_fderiv_apply_preimage_sub_le_eLpNorm` and
+  `SymplecticGeometry.exists_enorm_fderiv_le_eLpNorm_preimage_sub`: the second and the third
+  results on the translates `(· - c) ⁻¹' K ⊆ (· - c) ⁻¹' U`, with constants that do not depend
   on `c`.
+* `ContDiffAt.norm_fderiv_fderiv_le_add`: the norm of the second derivative of a map on `ℂ` is
+  at most the sum of those of the derivatives of `∂ₛu` and `∂ₜu`.
 
 The first is the interior estimate `TauCeti.exists_eLpNorm_fderiv_le_of_norm_sub_I_smul_le`,
 with no zeroth-order term, written for the equation: the operator `(∂ₛξ + A ∂ₜξ) / 2` of that
@@ -50,9 +54,10 @@ its oscillation bound. On a ball of fixed radius about each point `z` of `K`, Mo
 the `Lᵖ` bounds on `∂ₑξ` and `D(∂ₑξ)` into a bound on `‖∂ₑξ(z)‖` for `‖e‖ ≤ 1`, and
 `ContinuousLinearMap.norm_apply_le_norm_one_add_norm_I`, for `e = 1, i`, gives one on `‖Dξ(z)‖`.
 
-The fourth is the second moved to the translates of `K` and `U` by `z ↦ z + c`, which
-preserves `volume` (`MeasureTheory.MeasurePreserving.eLpNorm_comp_restrict_preimage`), so its
-constant is that of the second.
+The last two are the second and the third moved to the translates of `K` and `U` by
+`z ↦ z + c`, which preserves `volume`
+(`MeasureTheory.MeasurePreserving.eLpNorm_comp_restrict_preimage`), so their constants are those
+of the second and the third.
 
 The regularity of `ξ` is that of the interior estimate, which asks for maps smooth on `U`.
 
@@ -69,6 +74,17 @@ open Complex MeasureTheory Metric Set
 open scoped ENNReal NNReal ContDiff
 
 namespace SymplecticGeometry
+
+/-- The second derivative of a map `u : ℂ → G` that is `C²` at `z` has norm at most the sum of
+the norms of the derivatives of `∂ₛu` and `∂ₜu` at `z`. -/
+theorem _root_.ContDiffAt.norm_fderiv_fderiv_le_add {G : Type*} [NormedAddCommGroup G]
+    [NormedSpace ℝ G] {u : ℂ → G} {z : ℂ} (hu : ContDiffAt ℝ 2 u z) :
+    ‖fderiv ℝ (fderiv ℝ u) z‖ ≤
+      ‖fderiv ℝ (fun z ↦ fderiv ℝ u z 1) z‖ + ‖fderiv ℝ (fun z ↦ fderiv ℝ u z I) z‖ := by
+  rw [(hu.hasFDerivAt_fderiv_apply le_rfl 1).fderiv, (hu.hasFDerivAt_fderiv_apply le_rfl I).fderiv,
+    ← ContinuousLinearMap.opNorm_flip]
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun e ↦ ?_
+  simpa using (fderiv ℝ (fderiv ℝ u) z).flip.norm_apply_le_norm_one_add_norm_I e
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
 
@@ -321,6 +337,53 @@ theorem exists_eLpNorm_fderiv_fderiv_apply_preimage_sub_le_eLpNorm {p : ℝ≥0�
     (fun z hz ↦ by simpa only [fderiv_comp_add_right] using hdA _ (hmem z hz))
     (fun z hz ↦ by simpa only [hdξ] using heq _ (hmem z hz)) e he
   rw [hdζ, hdf, ← hpre K, ← hpre U, htr, htr, htr, htr] at key
+  exact key
+
+/-- **Pointwise interior `C¹` bound, uniform under translation.** For `2 < p < ∞` there is
+`δ > 0` with the following property. For `U ⊆ ℂ` open, `K ⊆ U` compact and `M ≥ 0` there is a
+constant `C`, the same for every `c`, such that whenever a map `ξ` smooth on the translate
+`U + c = (· - c) ⁻¹' U` solves `∂ₛξ + A(z) ∂ₜξ = f(z)` there, with `A` differentiable,
+`‖A z w - i w‖ ≤ δ ‖w‖` and `‖DA‖ ≤ M` on `U + c`, every `z ∈ K + c = (· - c) ⁻¹' K` satisfies
+`‖Dξ(z)‖ ≤ C (‖ξ‖_{Lᵖ(U + c)} + ‖f‖_{Lᵖ(U + c)} + ‖Df‖_{Lᵖ(U + c)})`. This is
+`exists_enorm_fderiv_le_eLpNorm` on `K ⊆ U`, carried to `K + c ⊆ U + c` by the translation
+`z ↦ z + c`, which preserves `volume`. -/
+theorem exists_enorm_fderiv_le_eLpNorm_preimage_sub {p : ℝ≥0} (hp : 2 < p) :
+    ∃ δ : ℝ≥0, 0 < δ ∧ ∀ ⦃U K : Set ℂ⦄, IsOpen U → IsCompact K → K ⊆ U → ∀ M : ℝ≥0,
+      ∃ C : ℝ≥0, ∀ (c : ℂ) (ξ f : ℂ → F) (A : ℂ → F →L[ℝ] F),
+        ContDiffOn ℝ ∞ ξ ((· - c) ⁻¹' U) → DifferentiableOn ℝ A ((· - c) ⁻¹' U) →
+        (∀ z ∈ (· - c) ⁻¹' U, ∀ w, ‖A z w - I • w‖ ≤ δ * ‖w‖) →
+        (∀ z ∈ (· - c) ⁻¹' U, ‖fderiv ℝ A z‖ ≤ M) →
+        (∀ z ∈ (· - c) ⁻¹' U, fderiv ℝ ξ z 1 + A z (fderiv ℝ ξ z I) = f z) →
+        ∀ z ∈ (· - c) ⁻¹' K, ‖fderiv ℝ ξ z‖ₑ ≤
+          C * (eLpNorm ξ p (volume.restrict ((· - c) ⁻¹' U)) +
+            eLpNorm f p (volume.restrict ((· - c) ⁻¹' U)) +
+            eLpNorm (fderiv ℝ f) p (volume.restrict ((· - c) ⁻¹' U))) := by
+  obtain ⟨δ, hδ, h⟩ := exists_enorm_fderiv_le_eLpNorm (F := F) hp
+  refine ⟨δ, hδ, fun U K hU hK hKU M ↦ ?_⟩
+  obtain ⟨C, hC⟩ := h hU hK hKU M
+  refine ⟨C, fun c ξ f A hξ hA hAI hdA heq z hz ↦ ?_⟩
+  -- The translation `z ↦ z + c` carries `U` to its translate by `c`.
+  have hpre : (· + c) ⁻¹' ((· - c) ⁻¹' U) = U := by ext; simp
+  have hmem : ∀ z ∈ U, z + c ∈ (· - c) ⁻¹' U := fun z hz ↦ by simpa using hz
+  have htr {E : Type _} [NormedAddCommGroup E] (g : ℂ → E) (s : Set ℂ) :
+      eLpNorm (fun z ↦ g (z + c)) p (volume.restrict ((· + c) ⁻¹' s)) =
+        eLpNorm g p (volume.restrict s) :=
+    (measurePreserving_add_right volume c).eLpNorm_comp_restrict_preimage
+      (measurableEmbedding_addRight c) _ p _
+  have htrans : ContDiffOn ℝ ∞ (fun z : ℂ ↦ z + c) U :=
+    (contDiff_id.add contDiff_const).contDiffOn
+  have hξ' : ContDiffOn ℝ ∞ (fun z ↦ ξ (z + c)) U := hξ.comp htrans hmem
+  have hA' : DifferentiableOn ℝ (fun z ↦ A (z + c)) U :=
+    hA.comp (htrans.differentiableOn (by simp)) hmem
+  have hdξ : ∀ z, fderiv ℝ (fun z ↦ ξ (z + c)) z = fderiv ℝ ξ (z + c) := fun z ↦
+    fderiv_comp_add_right c
+  have hdf : fderiv ℝ (fun z ↦ f (z + c)) = fun z ↦ fderiv ℝ f (z + c) :=
+    funext fun z ↦ fderiv_comp_add_right c
+  have key := hC (fun z ↦ ξ (z + c)) (fun z ↦ f (z + c)) (fun z ↦ A (z + c)) hξ' hA'
+    (fun z hz ↦ hAI _ (hmem z hz))
+    (fun z hz ↦ by simpa only [fderiv_comp_add_right] using hdA _ (hmem z hz))
+    (fun z hz ↦ by simpa only [hdξ] using heq _ (hmem z hz)) (z - c) hz
+  rw [hdξ, sub_add_cancel, hdf, ← hpre, htr, htr, htr] at key
   exact key
 
 end SymplecticGeometry
