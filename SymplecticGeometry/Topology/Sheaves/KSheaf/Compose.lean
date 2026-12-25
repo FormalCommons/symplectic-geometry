@@ -144,7 +144,10 @@ theorem stalkFunctor_map_sheafComposeIso_hom_app_comp_sheafStalkIso_hom
         G.map (sheafStalkIso F x).hom := by
   refine Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
   dsimp only [Functor.comp_obj, sheafCompose_obj_obj]
-  rw [Presheaf.stalkFunctor_map_germ_assoc, germ_sheafStalkIso_hom_assoc,
+  -- `reassoc_of%` rather than `germ_sheafStalkIso_hom_assoc`: the latter types `kRestrict ≫ _`
+  -- on the source of `kRestrict`, while `sheafComposeIso_hom_app_hom_app_kRestrict` types it on
+  -- the sections of the sheaf, the target of the map before it, as the generated form does
+  rw [Presheaf.stalkFunctor_map_germ_assoc, reassoc_of% germ_sheafStalkIso_hom,
     Presheaf.germ_stalkCompIso_hom_assoc, ← G.map_comp, germ_sheafStalkIso_hom,
     sheafComposeIso_hom_app_hom_app_kRestrict]
   -- the two sides differ only in the source of `G.map`: the sections over `U` of the sheaf of

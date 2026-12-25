@@ -28,7 +28,8 @@ written as `SymplecticGeometry.BoxChainData.Chains.flowMove` by the times `Pi.si
 
 * `BoxChainData.IsSuccChart.exists_succDisc_eq`: on a chain that continues `P (τ, y, v)` with
   `‖v - z‖ ≤ ε'`, the entrance disc `succDisc μ Γ' pr` of box `k + 1` is a disc
-  `Γ' (τ k) (m (τ, y)) s` of the step, with `(τ k, m (τ, y), s)` in its compact set of members.
+  `Γ' (τ k) (m (τ, y)) s` of the step, with `(τ k, m (τ, y), s)` in its compact set of members,
+  and the transition carries the end of the chain to a point of that disc, read in box `k + 1`.
 * `BoxChainData.IsSuccChart.exists_isCompact_forall_succDisc_mem`: if `ρ₂ < r'`, a compact
   subset of the open box of radius `r'` contains the points `(succDisc μ Γ' pr x₀ τ p b w, w)`,
   `‖w‖ ≤ ρ₂`, of all those chains, since the step's discs are jointly continuous.
@@ -100,9 +101,13 @@ variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {D : BoxChainData g hf}
 `m`, the step `Γ'`, `pr`, `a'`, `ν` through box `k + 1` for `D' = D.updateBox (k + 1) ρ₂ r' T` be
 as in `BoxChainData.IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg`, with
 `ρ₂ ≤ r'`. Let `P (τ, y, v) = (x₀, τ, p)` with `τ ∈ [0, a] ^ (k + 1)`, `τ k ∈ [0, a']`, `y ∈ S`
-and `‖v - z‖ ≤ ε'`. Then there is `s` with `(τ k, m (τ, y), s)` in
-`[0, τ₁] × A × closedBall 0 δ₁'` such that the disc `D'.succDisc μ Γ' pr x₀ τ p t` is
-`Γ' (τ k) (m (τ, y)) s` at every box parameter `t`. -/
+and `‖v - z‖ ≤ ε'`. Then there are `s` and `u` with `(τ k, m (τ, y), s)` in
+`[0, τ₁] × A × closedBall 0 δ₁'` such that
+* the transition `negGradientFlow g hf T` carries the end of the chain to the point that box
+  `k + 1` reads from `(Γ' (τ k) (m (τ, y)) s u, u)`;
+* this pair lies in `ball 0 r' ×ˢ closedBall 0 ρ₂`, and `pr (Γ' (τ k) (m (τ, y)) s u) = s`;
+* the disc `D'.succDisc μ Γ' pr x₀ τ p t` is `Γ' (τ k) (m (τ, y)) s` at every box
+  parameter `t`. -/
 theorem IsSuccChart.exists_succDisc_eq
     {X Y W : Type*} [TopologicalSpace X] [TopologicalSpace Y] [SeminormedAddCommGroup W]
     {k : ℕ} {ρ₂ r' T : ℝ} {z : (D.B k).unstable} {a : ℝ} {S : Set Y}
@@ -124,7 +129,13 @@ theorem IsSuccChart.exists_succDisc_eq
     {x₀ : M} {τ : Fin (k + 1) → ℝ} {p : Fin (k + 1) → M × M}
     (hτ : τ ∈ univ.pi (fun _ ↦ Icc 0 a)) (hτk : τ (Fin.last k) ∈ Icc 0 a') {y : Y} (hy : y ∈ S)
     {v : (D.B k).unstable} (hv : v ∈ closedBall z ε') (hPx : P (τ, y, v) = (x₀, τ, p)) :
-    ∃ s : W, (τ (Fin.last k), m (τ, y), s) ∈ Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : W) δ₁' ∧
+    ∃ s : W, ∃ u : (D.B (k + 1)).unstable,
+      (τ (Fin.last k), m (τ, y), s) ∈ Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : W) δ₁' ∧
+      negGradientFlow g hf T (chainEnd x₀ p) =
+        (D.B (k + 1)).read (Γ' (τ (Fin.last k)) (m (τ, y)) s u, u) ∧
+      (Γ' (τ (Fin.last k)) (m (τ, y)) s u, u) ∈
+        ball (0 : (D.B (k + 1)).stable) r' ×ˢ closedBall (0 : (D.B (k + 1)).unstable) ρ₂ ∧
+      pr (Γ' (τ (Fin.last k)) (m (τ, y)) s u) = s ∧
       ∀ t, (D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr x₀ τ p t =
         Γ' (τ (Fin.last k)) (m (τ, y)) s := by
   have hk : k < k + 1 := k.lt_succ_self
@@ -133,7 +144,15 @@ theorem IsSuccChart.exists_succDisc_eq
   obtain ⟨s, hs', u, hu, hνv⟩ := hs.exists_exit_eq _ hτk _ hmA v hv
   have hQ : (τ (Fin.last k), m (τ, y), s) ∈ Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : W) δ₁' :=
     ⟨⟨hτk.1, hτk.2.trans hs.le_τ₁⟩, hmA, hs'⟩
-  refine ⟨s, hQ, fun t ↦ ?_⟩
+  have hvr : v ∈ closedBall (0 : (D.B k).unstable) (D.r k) := hνv ▸ hs.exit_mem _ hQ u hu
+  -- The end of the chain is the exit point that box `k` reads from `v`.
+  have hend : chainEnd x₀ p = (D.B k).read (h (m (τ, y)) (τ (Fin.last k)) v, v) := by
+    have hexit := hE.read_exit τ hτ y hy v hvr
+    rw [hPx] at hexit
+    rwa [chainEnd_succ]
+  refine ⟨s, u, hQ, ?_, ⟨(hs.mapsTo_disc _ hQ hu).1, hu⟩, hs.pr_disc _ hQ u hu, fun t ↦ ?_⟩
+  · rw [hend, ← hνv]
+    exact hs.negGradientFlow_read_eq _ hQ u hu
   have key := (D.updateBox (k + 1) ρ₂ r' T).succDisc_eq (Γ' := Γ') (ν := ν) (pr := pr)
     (hP.updateBox hk ρ₂ r' T).snd_fst_apply (hE.updateBox hk ρ₂ r' T).read_exit
     (hE.updateBox hk ρ₂ r' T).apply_eq hτ hy (s := s) (u := u)
@@ -258,7 +277,8 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonneg
       linarith
     obtain ⟨-, -, hq, -⟩ := (D.updateBox (k + 1) ρ₂ r' T).mem_pieceChains_snoc.1 hx
     simp only [Function.update_self] at hq
-    obtain ⟨s, hQ, hdisc⟩ := hs.exists_succDisc_eq hP hE hρ₂ hread' hτ hτk hy hvz' hPx
+    obtain ⟨s, -, hQ, -, -, -, hdisc⟩ :=
+      hs.exists_succDisc_eq hP hE hρ₂ hread' hτ hτk hy hvz' hPx
     have hΓr : MapsTo ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr x₀ τ p b)
         (closedBall 0 ((D.updateBox (k + 1) ρ₂ r' T).ρ₀ (k + 1)))
         (closedBall 0 ((D.updateBox (k + 1) ρ₂ r' T).r (k + 1))) := by
@@ -328,7 +348,7 @@ theorem IsSuccChart.exists_isCompact_forall_succDisc_mem
     exact ⟨(hs.mapsTo_disc _ hq hw).1,
       mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hw).trans_lt hρ₂)⟩
   · intro x₀ τ p b q hx hτ y hy v hv hPx w hw
-    obtain ⟨s, hQ, hdisc⟩ := hs.exists_succDisc_eq hP hE hρ₂.le hread' hτ
+    obtain ⟨s, -, hQ, -, -, -, hdisc⟩ := hs.exists_succDisc_eq hP hE hρ₂.le hread' hτ
       ((D.updateBox (k + 1) ρ₂ r' T).param_mem_of_snoc_mem_pieceChains hx _) hy hv hPx
     rw [hdisc]
     exact ⟨((τ (Fin.last k), m (τ, y), s), w), ⟨hQ, hw⟩, rfl⟩
