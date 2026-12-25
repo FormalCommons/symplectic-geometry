@@ -330,9 +330,8 @@ theorem isPLMap_collarPushParam :
     have hw₁ : (collarPushParam q).weights 1 = max (StdSimplex.homeomorphI q.1 : ℝ)
         ((StdSimplex.homeomorphI q.2 : ℝ) / 4 + (StdSimplex.homeomorphI q.1 : ℝ) / 2) := by
       rw [← StdSimplex.homeomorphI_apply_coe, coe_homeomorphI_collarPushParam]
-    have hw : (collarPushParam q).weights 0 + (collarPushParam q).weights 1 = 1 := by
-      have h := (collarPushParam q).total
-      rwa [Finsupp.sum_fintype _ _ (fun _ => rfl), Fin.sum_univ_two] at h
+    have hw : (collarPushParam q).weights 0 + (collarPushParam q).weights 1 = 1 :=
+      (collarPushParam q).total_fin_two
     refine Eq.trans ?_ (congrArg DFunLike.coe
       (OrderedTriangulation.coe_stdSimplex_e_symm_apply (collarPushParam q))).symm
     refine funext fun i : Fin 2 => ?_
