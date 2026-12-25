@@ -123,8 +123,8 @@ theorem paramChains_update_of_le {I : Set ℝ} {i : ℕ}
     exact and_congr (Set.ext_iff.1 (paramChains_update_of_le Γᵢ (k := k) (by omega)) _) Iff.rfl
 
 /-- The chains through the first `k` boxes read the entrance radii, the radii, the transition
-times and the entrance discs only at the boxes `j < k`: data that agree with `D` there, and discs
-that agree with `Γ` there, give the same `BoxChainData.paramChains`. -/
+times and the entrance discs only at the boxes `j < k`: two choices of the fields `ρ₀`, `r`, `T`
+of `D` and of the discs that agree at these boxes give the same `BoxChainData.paramChains`. -/
 theorem paramChains_congr {I : Set ℝ} {ρ₀ r T ρ₀' r' T' : ℕ → ℝ}
     {Γ' : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable} :
     ∀ {k : ℕ}, (∀ j < k, ρ₀ j = ρ₀' j ∧ r j = r' j ∧ T j = T' j ∧ Γ j = Γ' j) →
