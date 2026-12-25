@@ -598,9 +598,7 @@ theorem prod_stdSimplex_e_symm_val (x : M') (t : Convexity.StdSimplex ℝ (Fin 2
   -- The total masses of the two factors, and of the upper vertices.
   have hw_sum : ∑ v, w v = 1 := by
     rw [← Realization.sum_eq_one _ (s.e.symm x), Finsupp.sum_fintype _ _ (fun _ => rfl)]
-  have ht_sum : t.weights 0 + τ = 1 := by
-    have h := t.total
-    rwa [Finsupp.sum_fintype _ _ (fun _ => rfl), Fin.sum_univ_two] at h
+  have ht_sum : t.weights 0 + τ = 1 := t.total_fin_two
   have hτ₀ : 0 ≤ τ := t.nonneg 1
   have hτ₁ : τ ≤ 1 := by
     have h₀ : 0 ≤ t.weights 0 := t.nonneg 0
