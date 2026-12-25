@@ -375,8 +375,8 @@ theorem apply_cond_lt_apply_cond {bs be : Bool} {k : ℕ}
   -- At a maximum, `f` drops strictly from `xs` to `D.c 1`, through `(D.B 0).read (y₀, 0)`.
   have hstart : bs = false → f (D.c 1) < f xs := fun hbs ↦ by
     obtain ⟨hu, hnc⟩ := hxs hbs
-    exact hb.c_le_read.trans_lt
-      (lt_of_mem_unstableSet_of_notMem_criticalPoints_negGradientFlow g hf hu hnc)
+    exact hb.c_le_read.trans_lt (lt_of_mem_unstableSet_of_ne_negGradientFlow g hf hu
+      (by rintro rfl; exact hnc (mem_criticalPoints_of_mem_unstableSet_negGradientFlow g hf hu)))
   -- At a minimum, `f` drops strictly from `D.c (n + 1)` to `ye`, along the orbit of `x n`.
   have hend : be = false → f ye < f (D.c (n + 1)) := fun hbe ↦ by
     obtain ⟨hu, hs, hne⟩ := hye hbe
