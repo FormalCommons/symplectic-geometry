@@ -87,6 +87,14 @@ theorem germ_stalkAction {g : G} {y : Y} (hg : ρ g y = y) (V : Opens Y)
   exact (Presheaf.germ_stalkIsoOfPushforwardIso_hom_assoc _ (e.iso g) V y _ _).trans
     (whisker_eq _ (Presheaf.germ_comp_eqToHom_stalk _ (by simpa using hg) _ _))
 
+/-- If `g` fixes `y` and acts by the identity on the stalk at `y`, then the isomorphism of `g`
+preserves germs at `y`: a section over `ρ(g)⁻¹ V` and its image over `V` have the same germ. -/
+theorem iso_hom_app_germ_of_stalkAction_eq_id {g : G} {y : Y} (hg : ρ g y = y)
+    (h : e.stalkAction hg = 𝟙 _) (V : Opens Y) (hy : y ∈ (Opens.map (actionHom ρ g)).obj V) :
+    (e.iso g).hom.app (op V) ≫ F.presheaf.germ V y (by simpa [hg] using hy) =
+      F.presheaf.germ ((Opens.map (actionHom ρ g)).obj V) y hy := by
+  rw [← germ_stalkAction e hg V hy, h, Category.comp_id]
+
 /-- The neutral element acts by the identity on every stalk. -/
 @[simp]
 theorem stalkAction_one {y : Y} (h : ρ 1 y = y) : e.stalkAction h = 𝟙 _ := by
