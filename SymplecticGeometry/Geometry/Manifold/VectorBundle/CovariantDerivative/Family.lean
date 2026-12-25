@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LocalFrame
-public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.ChristoffelMap
 
