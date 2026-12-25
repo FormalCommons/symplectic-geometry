@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.TameUnitaryNormalization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousLinearMapAt
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 import TauCeti.Analysis.Normed.Operator.Banach
 
 /-!
@@ -158,8 +157,7 @@ theorem contMDiff_cylinderUnitaryNormalization
     ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞)
       fun z ↦ (⟨x.cylinderMap i z, x.cylinderUnitaryNormalization i e Φ₀ z v⟩ :
         TangentBundle I M) := by
-  have hJ := (σ.contMDiff_toEndomorphism_J_flowLine (x.flowLine i)).comp
-    (contMDiff_id.prodMk (x.contMDiff_cylinderMap i))
+  have hJ := x.contMDiff_toEndomorphism_J_cylinderMap i
   simp only [cylinderUnitaryNormalization_def]
   rw [← contMDiffOn_univ] at hJ ⊢
   exact SmoothTwoForm.contMDiffOn_unitaryNormalizationAt σ.tames e (q := fun z ↦

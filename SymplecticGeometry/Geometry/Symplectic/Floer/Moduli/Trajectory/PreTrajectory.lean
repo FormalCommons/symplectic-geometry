@@ -17,6 +17,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLi
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Iso
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CylinderExp
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 import SymplecticGeometry.Topology.MapClusterPt
 import TauCeti.Algebra.Order.Floor.Ring
 
@@ -413,6 +414,17 @@ theorem contMDiff_cylinderMap (i : Fin (x.domain.length + 1)) :
     ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) (x.cylinderMap i) := by
   rw [cylinderMap_def]
   exact x.contMDiff_cylinder i
+
+/-- The structures `σ.J ((x.flowLine i).curve s)` of the flow line of the cylinder `i`, at the
+points `x.cylinderMap i (s, t)` of its map, form a smooth map from `ℝ × ℝ` to the bundle of
+endomorphisms of `TM`. -/
+theorem contMDiff_toEndomorphism_J_cylinderMap (i : Fin (x.domain.length + 1)) :
+    ContMDiff 𝓘(ℝ, ℝ × ℝ) (I.prod 𝓘(ℝ, E →L[ℝ] E)) (⊤ : ℕ∞) fun z : ℝ × ℝ ↦
+      Bundle.TotalSpace.mk' (E →L[ℝ] E)
+        (E := fun y : M ↦ TangentSpace I y →L[ℝ] TangentSpace I y) (x.cylinderMap i z)
+        ((σ.J ((x.flowLine i).curve z.1)).toEndomorphism (x.cylinderMap i z)) :=
+  (σ.contMDiff_toEndomorphism_J_flowLine (x.flowLine i)).comp
+    (contMDiff_id.prodMk (x.contMDiff_cylinderMap i))
 
 /-- The map of a cylinder shifted by `c` in `s`, `(s, t) ↦ u_i(c + s, t)`, is smooth. -/
 theorem contMDiff_cylinderMap_comp_add (i : Fin (x.domain.length + 1)) (c : ℝ) :
