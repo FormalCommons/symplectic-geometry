@@ -70,6 +70,9 @@ takes from one to the other (`Flow.exitTime_preimage_Ici_apply_flow`).
   `BoxChainData.IsGluingTower.IsBrokenChainRecord.le_exit_castSucc`: the levels of
   `(D.B 0).read (y₀, 0)`, of the entrance points and of the exit points from the boxes `j < n` are
   at least `f q`.
+* `BoxChainData.IsGluingTower.IsBrokenChainRecord.exit_mem_Ioo`: the level of the exit point from
+  box `j` lies strictly between `f q` and that of the critical point of box `j`, unless `j` is the
+  last box and `q` is its critical point.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq`:
   the point on the level of `z` of the broken trajectory recorded by the broken chain is `z`, for
   every point `z` of the orbits of the broken chain or critical point of its boxes with
@@ -401,6 +404,16 @@ theorem exit_zero_mem_Ioo (hnq : 0 < n ∨ q ≠ D.c 1) :
     have h₂ := h.2
     rw [Fin.val_zero, zero_add] at h₂
     exact ⟨(hb.le_c ⟨1, by omega⟩).trans_lt h.1, h₂⟩
+
+/-- Unless `j` is the last box and `q` is its critical point `D.c (n + 1)`, the level of the exit
+point of the broken chain from box `j` lies strictly between those of `q` and `D.c (j + 1)`. -/
+theorem exit_mem_Ioo (j : Fin (n + 1)) (hnq : (j : ℕ) < n ∨ q ≠ D.c (n + 1)) :
+    f ((P (0, s, v₀)).2.2 j).2 ∈ Ioo (f q) (f (D.c (j + 1))) := by
+  rcases lt_or_ge (j : ℕ) n with hj | hj
+  · have h := hb.exit_castSucc_mem_Ioo ⟨j, hj⟩
+    exact ⟨(hb.le_c ⟨j + 1, by omega⟩).trans_lt h.1, h.2⟩
+  · obtain rfl : j = Fin.last n := Fin.ext (by have := j.isLt; simp only [Fin.val_last]; omega)
+    exact hb.exit_last_mem_Ioo (hnq.resolve_left (by simp))
 
 /-- The levels of the critical points of the boxes after box `0` lie strictly below the level of
 the exit point of the broken chain from box `0`. -/

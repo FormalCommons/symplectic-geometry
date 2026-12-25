@@ -35,6 +35,9 @@ chain of the chart before it (the field `broken` of `SymplecticGeometry.BoxChain
   exit points agree with those of the tower at the boxes `j < l`, whose bound on the box
   parameters is at least that of the tower, and in which the first `l + 1` pieces and the first
   point of the broken chain of the tower form a broken chain.
+* `SymplecticGeometry.BoxChainData.IsGluingTower.IsBrokenChain.exists_entrance_succ_eq_read`: the
+  broken chain enters each box after the first at a point read on the stable factor of that box,
+  since the slice coordinate of the step vanishes there.
 
 ## References
 
@@ -171,6 +174,73 @@ theorem exists_stage (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a S G P A m �
     refine ⟨s', v', hb'', hfst.trans h1.symm, fun j ↦ ?_⟩
     rw [hpieces j, ← h2]
     simp only [Fin.init, Fin.castSucc_castLE]
+
+/-- **The broken chain enters each box after the first on its stable factor.** Let `P (0, s, v₀)`
+be the chain broken along the trajectory of a gluing tower through `n + 1` boxes
+(`BoxChainData.IsGluingTower.IsBrokenChain`). For every box `k + 1 ≤ n`, its entrance point into
+box `k + 1` is the point that box `k + 1` reads as `(y₁, 0)`, for some `y₁` in the closed ball of
+radius `r (k + 1)` of the stable factor. Compare
+`BoxChainData.IsGluingTower.IsBrokenChain.exists_exit_eq_read` for the exit points. -/
+theorem IsBrokenChain.exists_entrance_succ_eq_read
+    {ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a S G P A m μ γ h T₀} {y₀ : (D.B 0).stable} {s : Y}
+    {v₀ : (D.B n).unstable} (hb : ht.IsBrokenChain y₀ s v₀) {k : ℕ} (hk : k + 1 ≤ n) :
+    ∃ y₁ : (D.B (k + 1)).stable, ‖y₁‖ ≤ r (k + 1) ∧
+      ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).1 = (D.B (k + 1)).read (y₁, 0) := by
+  obtain ⟨w₂, ρ₀₂, r₂, T₂, Γ₂, a₂, Y₂, _, S₂, G₂, P₂, X₂, _, A₂, m₂, μ₂, γ₂, h₂, T₀₂, ht₂, hfield,
+    hw, -, hbroken⟩ := ht.exists_stage hk
+  cases ht₂ with
+  | @succ w₁ ρ₀₁ r₁ T₁ Γ₁ _ a₁ Y₁ _ S₁ G₁ P₁ X₁ _ A₁ m₁ μ₁ γ₁ h₁ T₀₁ W _ _ _ z pr H ρ₂ r' T' δ₁'
+      τ₁ a' T₁' ε' G' Γ' h₁' P' ν N₁ hprev hz hzx hs hρ₂ hρ₂r hr' ha' ha'a hε' hδ₁' hπ hπ0 hK hw'
+      hbox hread hNP' hN₁ =>
+    obtain ⟨-, hr'e, hT'e, hΓe⟩ := hfield (k + 1) le_rfl
+    simp only [Function.update_self] at hr'e hT'e hΓe
+    have hwk : (D.B k).q.symm ((D.B k).unstableEquivKer z) = w k := by
+      simpa only [Function.update_self] using hw k k.lt_succ_self
+    have hok : ((P (0, s, v₀)).2.2 ⟨k, by omega⟩).2 = w k := hb.exit_eq ⟨k, by omega⟩
+    -- The broken chain through its first `k + 1` boxes is a value of the stage before the step.
+    obtain ⟨s₂, v₂, hb₂, hfst₂, hpieces₂⟩ := hbroken y₀ s v₀ hb
+    obtain ⟨v₃, hv₃, hfst₃, hinit₃⟩ := hs.exists_init_eq (0, s₂, v₂)
+      ⟨fun _ _ ↦ ⟨le_rfl, ha'.le⟩, hb₂.s_mem,
+        by simpa only [Function.update_self] using hb₂.v₀_mem_closedBall⟩
+    have hdom₃ : ((0 : Fin (k + 1) → ℝ), s₂.1, v₃) ∈ (univ.pi fun _ ↦ Icc 0 a₁) ×ˢ
+        (S₁ ×ˢ closedBall (0 : (D.B k).unstable) (r₁ k)) :=
+      ⟨fun _ _ ↦ ⟨le_rfl, hprev.isGluingChart.isParamChart.pos.le⟩, hb₂.s_mem.1, hv₃⟩
+    have hinit : (((P (0, s, v₀)).1, fun i : Fin (k + 1) ↦
+          (P (0, s, v₀)).2.1 (Fin.castLE (by omega) i),
+        fun i : Fin (k + 1) ↦ (P (0, s, v₀)).2.2 (Fin.castLE (by omega) i)) : Chains M (k + 1)) =
+        P₁ (0, s₂.1, v₃) := by
+      refine Prod.ext (hfst₂.symm.trans hfst₃) (Prod.ext ?_ ?_)
+      · rw [hprev.isGluingChart.isParamChart.snd_fst _ hdom₃,
+          ht.isGluingChart.isParamChart.snd_fst _ hb.zero_mem_domain]
+        rfl
+      · funext i
+        exact (hpieces₂ i.castSucc).symm.trans (congrFun hinit₃ i)
+    -- The entrance point is read from the disc of box `k + 1` at `0`.
+    obtain ⟨y₂, -, hP0⟩ := BoxChainData.exists_apply_eq_of_mem_paramChains _
+      (ht.isGluingChart.isParamChart.mem_paramChains _ hb.zero_mem_domain)
+      (j := ⟨k + 1, by omega⟩)
+      (by rw [ht.isGluingChart.isParamChart.snd_fst _ hb.zero_mem_domain]; exact le_rfl)
+    refine ⟨_, ?_, congrArg Prod.fst hP0⟩
+    have hΓ0 := congrFun (congrFun (congrFun (congrFun (congrFun hΓe.symm
+      (P (0, s, v₀)).1) (fun i : Fin (k + 1) ↦ (P (0, s, v₀)).2.1 (Fin.castLE (by omega) i)))
+      (fun i : Fin (k + 1) ↦ (P (0, s, v₀)).2.2 (Fin.castLE (by omega) i)))
+      ((P (0, s, v₀)).2.1 ⟨k + 1, by omega⟩)) 0
+    have hend : chainEnd (P (0, s, v₀)).1
+        (fun i : Fin (k + 1) ↦ (P (0, s, v₀)).2.2 (Fin.castLE (by omega) i)) = w k := by
+      rw [chainEnd_succ]
+      exact hok
+    have hτ0 : (P (0, s, v₀)).2.1 (Fin.castLE (by omega) (Fin.last k)) = 0 := by
+      rw [ht.isGluingChart.isParamChart.snd_fst _ hb.zero_mem_domain]
+      rfl
+    have hm := hprev.isGluingChart.hasChainExitGraphs.apply_eq 0 hdom₃.1 s₂.1 hb₂.s_mem.1 v₃ hv₃
+    dsimp only [Fin.val_mk]
+    rw [hΓ0, succDisc_apply, hinit, hm, T_updateBox_self, hend, hτ0, ← hwk, hπ0]
+    have h := hs.mapsTo_closedBall (0, m₁ (0, s₂.1), 0)
+      ⟨⟨le_rfl, ha'.le.trans hs.le_τ₁⟩,
+        hprev.isGluingChart.hasChainExitGraphs.mapsTo ⟨hdom₃.1, hb₂.s_mem.1⟩,
+        mem_closedBall_self hδ₁'.le⟩ (mem_closedBall_self hρ₂.le)
+    rw [← hr'e]
+    exact mem_closedBall_zero_iff.1 h
 
 end IsGluingTower
 
