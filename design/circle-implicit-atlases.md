@@ -1119,4 +1119,4 @@ by the building issues of the other parts named.
   172–178.
 * C. P. Rourke, B. J. Sanderson, *Introduction to Piecewise-Linear
   Topology*, Springer (1972), Chapters 1–2, for triangulations, their
-  products and subdivisions [RourkeSanderson1972].
+  products and subdivisions, and for collars [RourkeSanderson1972].

@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Chart
-import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.ChristoffelMap
 import TauCeti.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 
@@ -23,7 +23,7 @@ trivialization of `TM` at a point `y₀` whose base set contains `(c τ).proj`, 
 derivative has coordinates `v' + Γ(y)(v, x')`, where `x` and `v` are the two components of the
 reading of `c` in the chart of `TM` at a point over `y₀`, and `Γ` is the Christoffel map of the
 connection in that trivialization. For a continuous connection, `Γ` is continuous on the base
-set (Tau Ceti's `TauCeti.Manifold.contMDiffOn_christoffelMap`), and the inverse of the
+set (`CovariantDerivative.continuousAt_christoffelMap`), and the inverse of the
 trivialization is continuous on its target, so the covariant derivative converges as soon as the
 points and the derivatives of the readings in that one chart converge. The convergence proof
 follows that of the library's `CovariantDerivative.continuousAt_family_apply`, which treats the
@@ -148,13 +148,8 @@ theorem tendsto_alongCurve_of_tendsto_deriv [T2Space M] [ContMDiffCovariantDeriv
   have hbase : ∀ᶠ i in l, (c i (τ i)).proj ∈ eB.baseSet :=
     hproj.eventually (eB.open_baseSet.mem_nhds h₀)
   -- The Christoffel map in the trivialization at `X₀.proj` is continuous there.
-  have hΓ : ContinuousAt (christoffelMap (Module.finBasis ℝ E) hcov) X₀.proj := by
-    have : ContMDiffCovariantDerivativeOn E 0 cov.toFun eB.baseSet :=
-      cov.contMDiffCovariantDerivativeOn_of_isOpen eB.open_baseSet
-    have : ContMDiffVectorBundle (0 + 1) E (TangentSpace I : M → Type _) I := by
-      rw [zero_add]; infer_instance
-    exact (contMDiffOn_christoffelMap (Module.finBasis ℝ E) hcov (n := 0)).continuousOn
-      |>.continuousAt (eB.open_baseSet.mem_nhds h₀)
+  have hΓ : ContinuousAt (christoffelMap (Module.finBasis ℝ E) hcov) X₀.proj :=
+    cov.continuousAt_christoffelMap (Module.finBasis ℝ E) eB h₀
   -- The coordinates of the covariant derivatives converge.
   have hφ : Tendsto (fun i ↦ φ (c i (τ i))) l (𝓝 (φ X₀)) :=
     (continuousAt_extChartAt X₀).tendsto.comp hval

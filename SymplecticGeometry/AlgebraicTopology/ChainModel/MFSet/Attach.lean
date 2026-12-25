@@ -179,7 +179,8 @@ def boundary : MFSet.{u} :=
 def boundaryι : boundary C ⟶ faces C :=
   restrictι _ _ _
 
-@[simp]
+-- Not `@[simp]`: `simp` reduces the projection `(boundary C).ι` of the reducible `boundary C`
+-- to `↥{s | s ≠ ⊤}` before it looks up lemmas, so it never finds this left-hand side.
 theorem boundary_ι : (boundary C).ι = {s : C.Idx // s ≠ ⊤} :=
   (rfl)
 
