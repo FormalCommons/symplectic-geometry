@@ -111,12 +111,7 @@ theorem IsGluingTower.eventually_exists_chain_boxZero_runsAlongBrokenTrajectory
     (hS₀ : p ≠ D.c 1 → S₀ ∈ 𝓝[{y | y - y₀ ∈ H₀}] y₀)
     (hΦ : D.ReadsFlow) (hρ₀ : 0 < D.ρ₀ 0) (hρ₀r : D.ρ₀ 0 ≤ D.r 0)
     (hnd : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c 1))
-    (hSt : ∀ y ∈ closedBall (0 : (D.B 0).stable) (D.r 0) ×ˢ
-        closedBall (0 : (D.B 0).unstable) (D.r 0),
-      (D.B 0).read y ∈ (negGradientFlow g hf).stableSet (D.c 1) → y.2 = 0)
-    (hUn : ∀ y ∈ closedBall (0 : (D.B 0).stable) (D.r 0) ×ˢ
-        closedBall (0 : (D.B 0).unstable) (D.r 0),
-      (D.B 0).read y ∈ (negGradientFlow g hf).unstableSet (D.c 1) → y.1 = 0)
+    (hSt : (D.B 0).StableSetOnFactor (D.r 0)) (hUn : (D.B 0).UnstableSetOnFactor (D.r 0))
     {a δ : ℝ} (ha : 0 < a) (hδ : 0 < δ) {V : Set M} (hV : V ∈ 𝓝 ((P (0, s, v₀)).2.2 0).2)
     {N : Set (D.B 0).stable} (hN : N ∈ 𝓝 y₀) :
     ∀ᶠ u in 𝓝[(negGradientFlow g hf).brokenTrajectorySpace f lv p q]
@@ -131,16 +126,12 @@ theorem IsGluingTower.eventually_exists_chain_boxZero_runsAlongBrokenTrajectory
   · -- A start at the critical point of box `0`: the chain enters box `0` at `(D.B 0).read (y₀, 0)`
     -- with box parameter `0`.
     have hy₀r := mem_closedBall_zero_iff.1 (hS₀r hy₀)
-    have hread : MapsTo (D.B 0).addL
-        (closedBall (0 : (D.B 0).stable) (D.r 0) ×ˢ closedBall (0 : (D.B 0).unstable) (D.r 0))
-        (D.B 0).q.target :=
-      ht.r_zero ▸ ht.mapsTo_addL (Nat.zero_le n)
     have hr : 0 < D.r 0 := hρ₀.trans_le hρ₀r
     filter_upwards [ht.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_eq_c hb
       hisol hp hΓ hy₀r hΦ hr hUn ha.le hV] with u ⟨c, hc, hc0, hce, hcV, _, hcu⟩
     refine ⟨c, hc, hc0 ▸ hδ, ?_, hcV, hcu⟩
     rw [hce, (D.B 0).readStable_read
-      (hread ⟨mem_closedBall_zero_iff.2 hy₀r, mem_closedBall_self hr.le⟩)]
+      (ht.mapsTo_addL_zero ⟨mem_closedBall_zero_iff.2 hy₀r, mem_closedBall_self hr.le⟩)]
     exact ⟨hy₀, mem_of_mem_nhds hN⟩
   obtain ⟨hd, hH₀⟩ := hH₀ hp
   by_cases hnq : 0 < n ∨ q ≠ D.c 1
