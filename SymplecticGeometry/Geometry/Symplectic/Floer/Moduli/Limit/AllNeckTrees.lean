@@ -91,80 +91,58 @@ abbrev spliceRangeNecks : BubbleLevelTree w₀ :=
     Subtype.val_injective fun j ↦ hleaf j none
 
 /-- **The leaves of the components in the spliced tree**: the level `e (n a) (some ⟨a, rfl⟩)` of
-`R (n a)`, as a level of `T.spliceRangeNecks n hleaf`. -/
-def rangeNeckLeaf : s ↪ (T.spliceRangeNecks n hleaf).ι where
-  toFun a := T.spliceNecksInr _ _ _ _ ⟨n a, mem_range_self a⟩
-    ⟨e (n a) (some ⟨a, rfl⟩), fun h ↦ Option.some_ne_none _ ((e (n a)).injective h)⟩
-  inj' a a' h := by
-    obtain ⟨hj, hr⟩ := (spliceNecksInr_inj ..).1 h
-    -- the neck of `a'` is that of `a`, and its leaf there is the leaf of `a`
-    have key : ∀ (j : range n), (⟨n a, mem_range_self a⟩ : range n) = j →
-        ∀ r : {r : (R j).ι // r ≠ e j none},
-        (⟨e (n a) (some ⟨a, rfl⟩), fun h ↦ Option.some_ne_none _ ((e (n a)).injective h)⟩ :
-          {r : (R (n a)).ι // r ≠ e (n a) none}) ≍ r →
-        ∃ x : {b // n b = j}, x.val = a ∧ e j (some x) = r.val := by
-      rintro _ rfl _ hr
-      exact ⟨⟨a, rfl⟩, rfl, congrArg Subtype.val (eq_of_heq hr)⟩
-    obtain ⟨x, rfl, hx⟩ := key _ hj _ hr
-    exact congrArg Subtype.val (Option.some_injective _ ((e _).injective hx))
+`R (n a)`, as a level of `T.spliceRangeNecks n hleaf`. It is `spliceNecksLeaf` for the trees
+indexed by the range of `n`, read through the fibres of `n`. -/
+def rangeNeckLeaf : s ↪ (T.spliceRangeNecks n hleaf).ι :=
+  (Equiv.sigmaSubtypeFiberEquiv n (· ∈ range n) mem_range_self).symm.toEmbedding.trans
+    (T.spliceNecksLeaf (Subtype.val : range n → T.ι) Subtype.val_injective (R := fun j ↦ R j)
+      (σ := fun j ↦ {a // n a = j.val}) (e := fun j ↦ e j) fun j ↦ hleaf j)
 
 /-- The leaf of the component `a` is the level `e (n a) (some ⟨a, rfl⟩)` of `R (n a)`. -/
+@[simp]
 theorem rangeNeckLeaf_apply (a : s) :
     T.rangeNeckLeaf n hleaf a = T.spliceNecksInr _ _ _ _ ⟨n a, mem_range_self a⟩
       ⟨e (n a) (some ⟨a, rfl⟩), fun h ↦ Option.some_ne_none _ ((e (n a)).injective h)⟩ :=
-  (rfl)
+  T.spliceNecksLeaf_apply Subtype.val Subtype.val_injective
+    (fun j : range n ↦ hleaf j) _
 
 /-- A level of `T` is not a leaf of a component. -/
 theorem spliceNecksInl_notMem_range_rangeNeckLeaf (i : T.ι) :
-    T.spliceNecksInl _ _ _ _ i ∉ range (T.rangeNeckLeaf n hleaf) := by
-  rintro ⟨a, h⟩
-  rw [rangeNeckLeaf_apply] at h
-  exact spliceNecksInr_ne_spliceNecksInl _ _ _ _ _ _ _ _ h
+    T.spliceNecksInl _ _ _ _ i ∉ range (T.rangeNeckLeaf n hleaf) := fun ⟨_, h⟩ ↦
+  T.spliceNecksInl_notMem_range_spliceNecksLeaf Subtype.val Subtype.val_injective
+    (fun j : range n ↦ hleaf j) i ⟨_, h⟩
 
 /-- A level of `R j` outside the range of `e j` is not a leaf of a component. -/
 theorem spliceNecksInr_notMem_range_rangeNeckLeaf {j : T.ι} (hj : j ∈ range n) {r : (R j).ι}
     (hr : r ∉ range (e j)) :
     T.spliceNecksInr _ _ _ _ ⟨j, hj⟩
-        ⟨r, fun h ↦ hr ⟨none, h.symm⟩⟩ ∉ range (T.rangeNeckLeaf n hleaf) := by
-  rintro ⟨a, h⟩
-  rw [rangeNeckLeaf_apply] at h
-  obtain ⟨hj', hr'⟩ := (spliceNecksInr_inj ..).1 h
-  obtain rfl : n a = j := congrArg Subtype.val hj'
-  exact hr ⟨_, congrArg Subtype.val (eq_of_heq hr')⟩
+        ⟨r, fun h ↦ hr ⟨none, h.symm⟩⟩ ∉ range (T.rangeNeckLeaf n hleaf) := fun ⟨_, h⟩ ↦
+  T.spliceNecksInr_notMem_range_spliceNecksLeaf Subtype.val Subtype.val_injective
+    (fun j : range n ↦ hleaf j) (k := ⟨j, hj⟩) hr ⟨_, h⟩
 
-/-- A level of `R j` other than the root that is not a leaf of a component is outside the range
-of `e j`. -/
-theorem notMem_range_of_spliceNecksInr_notMem_range_rangeNeckLeaf {j : T.ι} (hj : j ∈ range n)
-    {r : (R j).ι} (hr : r ≠ e j none)
-    (h : T.spliceNecksInr _ _ _ _ ⟨j, hj⟩ ⟨r, hr⟩ ∉ range (T.rangeNeckLeaf n hleaf)) :
-    r ∉ range (e j) := by
-  rintro ⟨x | ⟨a, rfl⟩, rfl⟩
-  · exact hr rfl
-  · exact h ⟨a, rangeNeckLeaf_apply ..⟩
+/-- A level `r ≠ e j none` of `R j` is a leaf of a component exactly when it is in the range of
+`e j`. -/
+theorem spliceNecksInr_mem_range_rangeNeckLeaf_iff {j : T.ι} (hj : j ∈ range n)
+    {r : (R j).ι} (hr : r ≠ e j none) :
+    T.spliceNecksInr _ _ _ _ ⟨j, hj⟩ ⟨r, hr⟩ ∈ range (T.rangeNeckLeaf n hleaf) ↔
+      r ∈ range (e j) := by
+  rw [← T.spliceNecksInr_mem_range_spliceNecksLeaf_iff Subtype.val Subtype.val_injective
+    (fun j : range n ↦ hleaf j) (k := ⟨j, hj⟩) hr, rangeNeckLeaf, Function.Embedding.coe_trans,
+    Equiv.coe_toEmbedding, EquivLike.range_comp]
 
 include hroot in
 /-- The leaves of the components are not the root of the spliced tree. -/
 theorem rangeNeckLeaf_ne_root (a : s) :
-    T.rangeNeckLeaf n hleaf a ≠ (T.spliceRangeNecks n hleaf).root := by
-  by_cases h : T.root ∈ range n
-  · rw [spliceNecks_root_of_eq (ν := Subtype.val) (k := (⟨T.root, h⟩ : range n)) rfl
-      fun h' ↦ hroot T.root ⟨none, h'.symm⟩]
-    intro he
-    exact (T.spliceNecksInr_notMem_range_rangeNeckLeaf n hleaf h (hroot T.root))
-      ⟨a, he⟩
-  · rw [spliceNecks_root_of_forall
-      fun (m : range n) hm ↦ (ne_of_mem_of_not_mem m.property h hm).elim]
-    exact fun he ↦ T.spliceNecksInl_notMem_range_rangeNeckLeaf n hleaf T.root ⟨a, he⟩
+    T.rangeNeckLeaf n hleaf a ≠ (T.spliceRangeNecks n hleaf).root :=
+  T.spliceNecksLeaf_ne_root Subtype.val Subtype.val_injective
+    (fun j : range n ↦ hleaf j) (fun j ↦ hroot j) _
 
 /-- The leaves of the components are leaves of the spliced tree. -/
 theorem spliceRangeNecks_parent_ne_some_rangeNeckLeaf (a : s)
     (b : (T.spliceRangeNecks n hleaf).ι) :
-    (T.spliceRangeNecks n hleaf).parent b ≠ some (T.rangeNeckLeaf n hleaf a) := by
-  intro h
-  rw [rangeNeckLeaf_apply] at h
-  rcases spliceNecks_parent_eq_some_spliceNecksInr_iff.1 h with ⟨hp, -⟩ | ⟨r, hr, -⟩
-  · exact hleaf _ _ _ hp
-  · exact hleaf _ _ _ hr
+    (T.spliceRangeNecks n hleaf).parent b ≠ some (T.rangeNeckLeaf n hleaf a) :=
+  T.spliceNecks_parent_ne_some_spliceNecksLeaf Subtype.val Subtype.val_injective
+    (fun j : range n ↦ hleaf j) _ b
 
 variable [Fintype s] {w₁ : ℝ × ℝ} (S : s → BubbleLevelTree w₁)
 
@@ -262,7 +240,7 @@ theorem spliceAllNeckTrees_induction {motive : (T.spliceAllNeckTrees n hroot hle
     | inr j r =>
       obtain ⟨j, hj⟩ := j
       obtain ⟨r, hr⟩ := r
-      exact neck j hj r (notMem_range_of_spliceNecksInr_notMem_range_rangeNeckLeaf _ _ _ hj hr hy)
+      exact neck j hj r ((spliceNecksInr_mem_range_rangeNeckLeaf_iff _ _ _ hj hr).not.1 hy)
   | inr a k => exact inr a k
 
 /-- **The root of the new tree is that of `T`** when the root of `T` is not in the range of

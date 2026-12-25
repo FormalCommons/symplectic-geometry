@@ -13,6 +13,7 @@ public import TauCeti.Analysis.Analytic.Hadamard
 import SymplecticGeometry.Analysis.Analytic.Order
 import TauCeti.Analysis.Calculus.IteratedDeriv.Leibniz
 import TauCeti.Analysis.Calculus.FDeriv.RestrictScalars
+import TauCeti.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import TauCeti.Topology.ContinuousOn.Extension
@@ -525,11 +526,12 @@ theorem mfderiv_curveLift_of_ne_zero (hu : DifferentiableAt ℂ u t) (h0 : u t �
   have hlift : curveLift u =ᶠ[𝓝 t] Ψ ∘ ũ := by
     filter_upwards [hne, hev] with s hs hsũ
     simp [Ψ, ← hsũ, curveLift_of_ne_zero hs]
-  have h₁ := (((hΨ.mdifferentiableAt (by simp)).hasMFDerivAt.comp t
-    hũd).congr_of_eventuallyEq_abuse hlift).mfderiv
+  have h₁ := TauCeti.mfderiv_apply_mfderiv_of_eventuallyEq_comp hlift.symm
+    (hΨ.mdifferentiableAt (by simp)) hũd.mdifferentiableAt c
+  rw [hũd.mfderiv] at h₁
   rw [← hũt]
   -- The tangent spaces at `curveLift u t` and at `Ψ (ũ t)` are both `E`.
-  exact (DFunLike.congr_fun h₁ c).trans
+  exact h₁.symm.trans
     (congrArg _ (hu.fderiv_restrictScalars_eq_smul_deriv ℝ c))
 
 /-- The chain rule for `blowdown ∘ curveLift u = u`: at `t` where the lift is real
