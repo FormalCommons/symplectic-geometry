@@ -162,9 +162,8 @@ theorem IsSymplecticMapOn.isInvertible_flat [FiniteDimensional ℝ E]
     (σ'.flat (φ x)).IsInvertible := by
   have : FiniteDimensional ℝ (TangentSpace I' (φ x)) :=
     Module.Finite.of_surjective (mfderiv I I' φ x).toLinearMap hx
-  refine ContinuousLinearMap.isInvertible_iff_nondegenerate_toBilinForm.2 <|
-    (ContinuousLinearMap.nondegenerate_toBilinForm_iff_injective _).2 <|
-      (injective_iff_map_eq_zero _).2 fun v hv ↦ ?_
+  refine ContinuousLinearMap.isInvertible_of_injective <|
+    (injective_iff_map_eq_zero _).2 fun v hv ↦ ?_
   obtain ⟨u, rfl⟩ := hx v
   have hu : σ.flat x u = 0 := ContinuousLinearMap.ext fun w ↦ by
     rw [flat_apply, ← h.apply hxs, ← flat_apply, hv, zero_apply, zero_apply]
