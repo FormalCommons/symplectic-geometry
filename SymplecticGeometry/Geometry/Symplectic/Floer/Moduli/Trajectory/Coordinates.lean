@@ -358,16 +358,8 @@ theorem mk_flagPoint_parentDart (v : {v // v ∉ range D.cylinders}) :
     Quotient.mk (gluedRelSetoid D.data) ⟨v.val, (flagPoint D.data (D.parentDart v)).2⟩ =
       Quotient.mk (gluedRelSetoid D.data) ⟨(serreGraph D.data).tgt (D.parentDart v),
         (flagPoint D.data ((serreGraph D.data).rev (D.parentDart v))).2⟩ := by
-  set e := D.parentDart v
-  have h₁ : (⟨v.val, (flagPoint D.data e).2⟩ : Σ _ : D.V, OnePoint ℂ) = flagPoint D.data e :=
-    (flagPoint_eq_mk_of_serreGraph_src_eq (src_parentDart v)).symm
-  have h₂ : (⟨(serreGraph D.data).tgt e, (flagPoint D.data ((serreGraph D.data).rev e)).2⟩ :
-      Σ _ : D.V, OnePoint ℂ) = flagPoint D.data ((serreGraph D.data).rev e) :=
-    (flagPoint_eq_mk_of_serreGraph_src_eq (SerreGraph.src_rev _ e)).symm
-  rw [h₁, h₂]
-  -- Both flag points lie over the node of `e.1`, as the reverse of `e` is `(e.1, !e.2)`
-  -- (`serreGraph_rev`).
-  exact (mk_flagPoint D.data e).trans (mk_flagPoint D.data (e.1, !e.2)).symm
+  rw [← src_parentDart v]
+  exact mk_src_flagPoint_eq_mk_tgt_flagPoint_rev (D.parentDart v)
 
 /-- **The node between a component and its parent.** If `u` is the parent of `v`, the point of `v`
 at its node toward `u` (the flag point of `D.parentDart v`) and the point of `u` toward `v` are
@@ -379,6 +371,33 @@ theorem spherePoint_flagPoint_parentDart {v u : {v // v ∉ range D.cylinders}}
   refine Subtype.ext ?_
   rw [coe_spherePoint, coe_spherePoint, mk_flagPoint_parentDart,
     flagPoint_rev_parentDart_of_parent_eq_some h, parent_eq_some_iff.1 h]
+
+/-- **The node of a root.** If a component `v` that is not a cylinder has no parent, the point of
+`v` at its node toward its cylinder is the point `cylinderPoint (attachedIndex v) p` of that
+cylinder, for any `p` whose coordinates, with `t` read modulo `1`, are those of the attachment
+point of `v`. -/
+theorem spherePoint_flagPoint_parentDart_of_parent_eq_none {v : {v // v ∉ range D.cylinders}}
+    (h : D.parent v = none) {p : ℝ × ℝ}
+    (hp : OnePoint.cylinderCoord (D.attachmentPoint v) = (p.1, (p.2 : AddCircle (1 : ℝ)))) :
+    D.spherePoint v.property (flagPoint D.data (D.parentDart v)).2 =
+      D.cylinderPoint (D.attachedIndex v) p := by
+  -- The node glues the flag point of the branch on `v` to a point of the cylinder.
+  have hglue := D.mk_flagPoint_parentDart v
+  rw [parent_eq_none_iff.1 h, ← cylinders_attachedIndex] at hglue
+  have hmem : Quotient.mk (gluedRelSetoid D.data)
+      ⟨D.cylinders (D.attachedIndex v),
+        (flagPoint D.data ((serreGraph D.data).rev (D.parentDart v))).2⟩ ∈ D.punctured := by
+    rw [← hglue]
+    exact D.mk_mem_punctured_of_notMem_range v.property _
+  obtain ⟨p', hp'⟩ := D.exists_cylinderPoint_eq hmem
+  have heq : D.spherePoint v.property (flagPoint D.data (D.parentDart v)).2 =
+      D.cylinderPoint (D.attachedIndex v) p' :=
+    Subtype.ext (by rw [coe_spherePoint, hp', hglue])
+  -- The two points of the cylinder have the same coordinates.
+  have hc := congrArg (fun z : D.punctured ↦ D.cylinderCoord z) heq
+  simp only [cylinderCoord_spherePoint, cylinderCoord_cylinderPoint, hp, Prod.mk.injEq] at hc
+  rw [heq, cylinderPoint_eq_cylinderPoint_iff]
+  exact ⟨hc.1.symm, hc.2.symm⟩
 
 /-- **A tree of spheres is joined to its cylinder in the punctured domain.** For a component `v`
 that is not a cylinder, every point of `v` is joined by a path in the punctured domain to every
@@ -393,12 +412,6 @@ theorem joined_spherePoint_cylinderPoint {v : D.V} (hv : v ∉ range D.cylinders
   | _ n ih =>
   -- The branch `e` from `v` towards its cylinder, and its node.
   set e := D.parentDart ⟨v, hv⟩
-  set w : D.V := (serreGraph D.data).tgt e
-  set q := (flagPoint D.data ((serreGraph D.data).rev e)).2
-  -- The node glues the flag point of `e` on `v` to the point `q` of `w`.
-  have hglue : Quotient.mk (gluedRelSetoid D.data) ⟨v, (flagPoint D.data e).2⟩ =
-      Quotient.mk (gluedRelSetoid D.data) ⟨w, q⟩ :=
-    D.mk_flagPoint_parentDart ⟨v, hv⟩
   -- Inside `v`, the point `z` is joined to the flag point of `e`.
   have hz : Joined (D.spherePoint hv z) (D.spherePoint hv (flagPoint D.data e).2) :=
     (PathConnectedSpace.joined z _).map (D.continuous_spherePoint hv)
@@ -406,18 +419,11 @@ theorem joined_spherePoint_cylinderPoint {v : D.V} (hv : v ∉ range D.cylinders
   cases hpar : D.parent ⟨v, hv⟩ with
   | none =>
     -- The branch `e` reaches the cylinder: the node is a point of the cylinder.
-    have hwc : w = D.cylinders (D.attachedIndex v) := by
-      rw [cylinders_attachedIndex]
-      exact parent_eq_none_iff.1 hpar
-    have hmem : Quotient.mk (gluedRelSetoid D.data) ⟨D.cylinders (D.attachedIndex v), q⟩ ∈
-        D.punctured := by
-      rw [← hwc, ← hglue]
-      exact D.mk_mem_punctured_of_notMem_range hv _
-    obtain ⟨p', hp'⟩ := D.exists_cylinderPoint_eq hmem
-    have heq : D.spherePoint hv (flagPoint D.data e).2 = D.cylinderPoint (D.attachedIndex v) p' :=
-      Subtype.ext (by rw [coe_spherePoint, hp', hglue, hwc])
-    rw [heq]
-    exact (PathConnectedSpace.joined p' p).map (D.continuous_cylinderPoint _)
+    obtain ⟨t, ht⟩ :=
+      QuotientAddGroup.mk_surjective (OnePoint.cylinderCoord (D.attachmentPoint v)).2
+    rw [D.spherePoint_flagPoint_parentDart_of_parent_eq_none (v := ⟨v, hv⟩) hpar
+      (p := (_, t)) (Prod.ext rfl ht.symm)]
+    exact (PathConnectedSpace.joined _ p).map (D.continuous_cylinderPoint _)
   | some u =>
     -- The branch `e` reaches the parent `u` of `v`, nearer to the cylinder.
     have hlt : (serreGraph D.data).dist u.val (D.attachedCylinder u) < n := by

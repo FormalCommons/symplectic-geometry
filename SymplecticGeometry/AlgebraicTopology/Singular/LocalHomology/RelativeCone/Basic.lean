@@ -232,11 +232,15 @@ lemma relativeConeInclusion_def :
         (subtypeVal_preimage_subset_relativeConeSupportOf N Z) p :=
   (rfl)
 
+-- Stated in the type of the right side, as `localChainKPresheafMap_app`.
 @[simp]
 lemma relativeConeInclusion_app (K : (Compacts Y)ᵒᵖ) :
-    (relativeConeInclusion R N Z p).app K =
-      extendMap (localChainMap R (ContinuousMap.subtypeVal N)
-        (subtypeVal_preimage_subset_relativeConeSupportOf N Z K.unop)) _ := by
+    Eq (α := (localChainComplex R (relativeConeSupportOf N Z K.unop)).extend
+        (ComplexShape.embeddingUpIntLE p) ⟶
+        (localChainComplex R (Z K.unop)).extend (ComplexShape.embeddingUpIntLE p))
+      ((relativeConeInclusion R N Z p).app K)
+      (extendMap (localChainMap R (ContinuousMap.subtypeVal N)
+        (subtypeVal_preimage_subset_relativeConeSupportOf N Z K.unop)) _) := by
   rw [relativeConeInclusion_def, localChainKPresheafMap_app]
 
 /-- The relative cone K-presheaf along a monotone map `Z` from the compact subsets of a space `Y`

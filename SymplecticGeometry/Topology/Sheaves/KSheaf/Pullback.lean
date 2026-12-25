@@ -126,13 +126,21 @@ noncomputable def toPresheafPushforwardPullback :
 
 /-- `toPresheafPushforwardPullback f F` sends a section over `U` to the section over `f⁻¹(U)`
 whose component on a compact `L ⊆ f⁻¹(U)` is the component of the given section on `f(L)`. -/
+-- Stated in the type of the right side, which is that of the left side only up to unfolding
+-- `pullback` and the pushforward, so that `simp` closes the goal it leaves after rewriting with it.
+-- The objects of the composite are pinned to those of the left side, so that the `_assoc` form is
+-- unchanged.
 @[reassoc (attr := simp)]
 theorem toPresheafPushforwardPullback_app_kRestrict (U : Opens Y) (L : Compacts X)
     (hL : (L : Set X) ⊆ (Opens.map f).obj U) :
-    (toPresheafPushforwardPullback f F).app (op U) ≫
-        ((pullback f).obj F).kRestrict ((Opens.map f).obj U) L hL =
-      F.kRestrict U (Compacts.map f f.hom.continuous L)
-        (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 hL) :=
+    Eq (α := F.toPresheafObj U ⟶ F.obj (op (Compacts.map f f.hom.continuous L)))
+      (CategoryStruct.comp (X := F.toPresheaf.obj (op U))
+        (Y := ((Presheaf.pushforward C f).obj ((pullback f).obj F).toPresheaf).obj (op U))
+        (Z := ((pullback f).obj F).obj (op L))
+        ((toPresheafPushforwardPullback f F).app (op U))
+        (((pullback f).obj F).kRestrict ((Opens.map f).obj U) L hL))
+      (F.kRestrict U (Compacts.map f f.hom.continuous L)
+        (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 hL)) :=
   toPresheafPushforwardPullbackApp_kRestrict f F U L hL
 
 variable {F} in
