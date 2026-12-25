@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Geometry.Manifold.VectorBundle.Hom
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import Mathlib.Analysis.Complex.Basic
 
@@ -22,12 +23,16 @@ import TauCeti.Topology.Algebra.Order.Floor
 /-!
 # Smooth periodic complex frames along a loop
 
-Let `M` be a manifold modelled on a finite-dimensional real space `E`, `γ : ℝ → M` a smooth loop of
-period one, and `J t` real-linear maps of `T_(γ t) M` with `J t ∘ J t = -1`, smooth in tangent
-coordinates and of period one in `t`. For a finite-dimensional complex space `F` with
-`dim_ℝ E = 2 dim_ℂ F`, there is a family `ψ t : F → T_(γ t) M` of real-linear isomorphisms, of
-period one, smooth into the tangent bundle on each vector, with `ψ t (i v) = J t (ψ t v)`
-(`SymplecticGeometry.exists_contMDiff_periodic_complexFrame`).
+Let `M` be a smooth manifold with a model `I` on a finite-dimensional real space `E`, possibly with
+boundary or corners, `γ : ℝ → M` a smooth loop of period one, and `J t` real-linear maps of
+`T_(γ t) M` with `J t ∘ J t = -1`, smooth in tangent coordinates and of period one in `t`. For a
+finite-dimensional complex space `F` with `dim_ℝ E = 2 dim_ℂ F`, there is a family
+`ψ t : F → T_(γ t) M` of real-linear isomorphisms, of period one, smooth into the tangent bundle
+on each vector, with `ψ t (i v) = J t (ψ t v)`
+(`SymplecticGeometry.exists_contMDiff_periodic_complexFrame`). The same holds when
+`t ↦ (γ t, J t)` is smooth into the bundle of endomorphisms of `TM`, which is the same as
+smoothness of `γ` and of `J` in tangent coordinates
+(`SymplecticGeometry.exists_contMDiff_periodic_complexFrame_of_contMDiff_hom`).
 
 The proof starts from a smooth complex frame `ψ₀` along `γ` on all of `ℝ`
 (`SymplecticGeometry.exists_contMDiffAt_inTangentCoordinates_complexFrame`). Its shift
@@ -55,6 +60,8 @@ defect at the seam.
 
 * `SymplecticGeometry.exists_contMDiff_periodic_complexFrame`: a smooth periodic family of complex
   structures along a smooth loop has a smooth periodic complex frame.
+* `SymplecticGeometry.exists_contMDiff_periodic_complexFrame_of_contMDiff_hom`: the same, for a
+  family of complex structures given as a smooth loop in the endomorphism bundle of `TM`.
 -/
 
 public section
@@ -193,12 +200,12 @@ private theorem exists_complexFrame_add_one_eq (hdim : finrank ℝ E = 2 * finra
   simp only [hc₀ s hs₁, hc₁ (s + 1) (by linarith), hψ₀h, ContinuousLinearMap.comp_id, ψ₂,
     add_sub_cancel_right]
 
-/-- **Smooth periodic complex frames along a loop.** Let `M` be a manifold modelled on a
-finite-dimensional real space `E`, `γ : ℝ → M` a smooth map of period one, and `J t` real-linear
-maps of `T_(γ t) M` with `J t ∘ J t = -1`, smooth in tangent coordinates and of period one in `t`.
-For a finite-dimensional complex space `F` with `dim_ℝ E = 2 dim_ℂ F`, there are invertible
-real-linear maps `ψ t : F → T_(γ t) M`, of period one in `t`, smooth into the tangent bundle on
-each vector, with `ψ t (i v) = J t (ψ t v)`. -/
+/-- **Smooth periodic complex frames along a loop.** Let `M` be a smooth manifold with a model `I`
+on a finite-dimensional real space `E`, `γ : ℝ → M` a smooth map of period one, and `J t`
+real-linear maps of `T_(γ t) M` with `J t ∘ J t = -1`, smooth in tangent coordinates and of period
+one in `t`. For a finite-dimensional complex space `F` with `dim_ℝ E = 2 dim_ℂ F`, there are
+invertible real-linear maps `ψ t : F → T_(γ t) M`, of period one in `t`, smooth into the tangent
+bundle on each vector, with `ψ t (i v) = J t (ψ t v)`. -/
 theorem exists_contMDiff_periodic_complexFrame (hdim : finrank ℝ E = 2 * finrank ℂ F)
     {γ : ℝ → M} (hγ : ContMDiff 𝓘(ℝ) I ∞ γ) (hγp : Function.Periodic γ 1)
     {J : ℝ → E →L[ℝ] E}
@@ -235,6 +242,30 @@ theorem exists_contMDiff_periodic_complexFrame (hdim : finrank ℝ E = 2 * finra
     simp only [Function.comp_apply, id_eq] at ht ⊢
     rw [hγm, ht]
   · simp only [hψ₁I, hJp.apply_fract t]
+
+/-- **Smooth periodic complex frames along a loop**, for structures smooth in the endomorphism
+bundle. Let `M` be a smooth manifold with a model `I` on a finite-dimensional real space `E`,
+`γ : ℝ → M` a map of period one, and `J t` real-linear maps of `T_(γ t) M` with
+`J t ∘ J t = -1`, of period one in `t`, such that `t ↦ (γ t, J t)` is smooth into the bundle of
+endomorphisms of `TM` (so that `γ` is smooth). For a finite-dimensional complex space `F` with
+`dim_ℝ E = 2 dim_ℂ F`, there are invertible real-linear maps `ψ t : F → T_(γ t) M`, of period
+one in `t`, smooth into the tangent bundle on each vector, with `ψ t (i v) = J t (ψ t v)`.
+
+This is `exists_contMDiff_periodic_complexFrame`, since smoothness into the endomorphism bundle
+is smoothness of `γ` together with smoothness of `J` in tangent coordinates
+(`contMDiffAt_hom_bundle`). -/
+theorem exists_contMDiff_periodic_complexFrame_of_contMDiff_hom
+    (hdim : finrank ℝ E = 2 * finrank ℂ F) {γ : ℝ → M} (hγp : Function.Periodic γ 1)
+    {J : ℝ → E →L[ℝ] E}
+    (hJ : ContMDiff 𝓘(ℝ) (I.prod 𝓘(ℝ, E →L[ℝ] E)) ∞ fun t ↦ TotalSpace.mk' (E →L[ℝ] E)
+      (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) (γ t) (J t))
+    (hJp : Function.Periodic J 1) (hJJ : ∀ t v, J t (J t v) = -v) :
+    ∃ ψ : ℝ → F →L[ℝ] E, (∀ t, (ψ t).IsInvertible) ∧ Function.Periodic ψ 1 ∧
+      (∀ v, ContMDiff 𝓘(ℝ) I.tangent ∞
+        fun t ↦ (⟨γ t, ψ t v⟩ : TangentBundle I M)) ∧
+      ∀ t v, ψ t (Complex.I • v) = J t (ψ t v) :=
+  exists_contMDiff_periodic_complexFrame hdim (fun t ↦ ((contMDiffAt_hom_bundle _).1 (hJ t)).1)
+    hγp (fun t₀ ↦ ((contMDiffAt_hom_bundle _).1 (hJ t₀)).2) hJp hJJ
 
 end SymplecticGeometry
 
