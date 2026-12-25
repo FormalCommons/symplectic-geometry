@@ -31,21 +31,20 @@ between them, with a threshold that depends only on the data over `C × D`.
 In the namespace `TauCeti.SmoothTwoForm`:
 
 * `IsBubbleLevel.tendsto_const_mul_mul_scale_div`, `IsBubbleLevel.tendsto_comp_smul_cocompact` and
-  `IsBubbleLevel.eventually_tendsto_comp_smul`: a level read at `k` times its composed scale, for
-  `k > 0`: that scale is small against the outer scale, the sphere `w ↦ v (k w)` tends to the
-  limit of the level at infinity, and the rescalings converge to it near infinity;
-* `SymplecticGeometry.exists_pos_neck_zero_one_of_root_neck`: the bounds on a root neck whose
-  annulus starts at `2 ε'ₙ` are the bounds on the neck of a level of the rescalings at centres
-  `0` by scales `1`, for the scale `8 ε'ₙ` and some neck radius `ρ > 0`;
+  `IsBubbleLevel.eventually_tendsto_comp_smul`: a level read at `k` times its composed scale:
+  for `k > 0`, that scale is small against the outer scale; for `k ≠ 0`, the sphere
+  `w ↦ v (k w)` tends to the limit of the level at infinity, and the rescalings converge to it
+  near infinity;
 * `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_parametric`: for data at
   parameters in `C`, a level at `z` of the rescalings at centres `c'ₙ` by scales `κₙ` has its limit
   at infinity as the limit at `z` of any map to which these rescalings converge off `z`, under
   the soft-rescaling hypotheses on the neck about `c'ₙ + κₙ s''ₙ`, for a scale `k κₙ ε''ₙ` with any
   constant `k > 0`;
-* `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_zero_one`: the case of the
-  first for the identity rescaling (centres `0`, scales `1`) as outer rescaling and `k = 8`,
-  under the root-neck bounds whose annulus starts at `2 ε'ₙ`, with the annulus in the domain
-  derived from the convergence of the centres;
+* `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_zero_one`: the case of
+  `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_parametric` for the identity
+  rescaling (centres `0`, scales `1`) as outer rescaling and `k = 8`, under the root-neck bounds
+  whose annulus starts at `2 ε'ₙ`, with the annulus in the domain derived from the convergence of
+  the centres;
 * `IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel_parametric`: the attachment of a level
   to its parent for data at parameters in `C`, under these hypotheses about the composed centres
   `σₙ = cₙ + κₙ s''ₙ` of the child;
@@ -79,31 +78,42 @@ In the namespace `TauCeti.SmoothTwoForm`:
   with a mass gap below that threshold are attached
   (`SymplecticGeometry.Floer.BubbleLevelTree.IsAttached`).
 
+In the namespace `SymplecticGeometry`:
+
+* `exists_pos_neck_zero_one_of_root_neck`: the bounds on a root neck whose annulus starts at
+  `2 ε'ₙ` are the bounds on the neck of a level of the rescalings at centres `0` by scales `1`,
+  for the scale `8 ε'ₙ` and some neck radius `ρ > 0`.
+
 ## Proof
 
-The first and the third theorems adapt the proof of Tau Ceti's
+`IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_parametric` and
+`IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel_parametric` adapt the proof of Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel` (in
 `TauCeti/Geometry/Symplectic/Floer/Rescaling/Tree/Attachment.lean`), which is the case of data
-that do not depend on `n` and `k = 1`. The first reads the level in the form of the library's
+that do not depend on `n` and `k = 1`. The former reads the level in the form of the library's
 `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_tendsto_rescale_of_floer_nested_parametric`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Compactness/Neck/Attachment.lean`), in place of Tau
 Ceti's `IsNondegenerate.exists_pos_forall_eq_of_tendsto_rescale_of_floer_nested`: the bubble is
 the level at `c'ₙ + κₙ s''ₙ` by `k κₙ ε''ₙ`, converging near infinity to `w ↦ v''(k w)`, as the
 three `IsBubbleLevel` lemmas above say; the ratio of the scales comes from Tau Ceti's
 `TauCeti.tendsto_mul_nhdsGT_zero`, and the homothety by `k` is proper
-(`Complex.tendsto_equivRealProdCLM_smul_cocompact`). The second takes its hypotheses from
-`SymplecticGeometry.exists_pos_neck_zero_one_of_root_neck`, which chooses `ρ` so small that the
+(`Complex.tendsto_equivRealProdCLM_smul_cocompact`).
+`IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_zero_one` takes its hypotheses
+from `SymplecticGeometry.exists_pos_neck_zero_one_of_root_neck`, which chooses `ρ` so small that the
 annuli of radius at most `2 ρ` about the centres eventually lie in `U`
-(`Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem`). The third applies the first
-with the parent at `cₙ` by `κₙ` as outer rescaling, which converges off `Z` to `v`; since `v` is
-continuous at `z`, its limit there is `v z`.
+(`Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem`).
+`IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel_parametric` applies
+`IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_parametric` with the parent at
+`cₙ` by `κₙ` as outer rescaling, which converges off `Z` to `v`; since `v` is continuous at
+`z`, its limit there is `v z`.
 
 The constant `k` is there for the trees of `IsBubbleTreeNeck`, whose annulus bound starts at
 `2 κₙ ε''ₙ`, that is at a quarter of the child scale `8 κₙ ε''ₙ`, and for the root-neck bounds of
-the second theorem, whose annulus starts at `2 ε'ₙ`. The attachment at one level from the bounds
-of `IsSmallNeck` applies the third with `k = 8` to every child level whose unit disc keeps the
-mass up to `η`. At a level whose root is an `IsConvergentRoot c₀`, the composed scales tend to
-`0` and the composed centres to `c₀`
+`IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_zero_one`, whose annulus starts
+at `2 ε'ₙ`. The attachment at one level from the bounds of `IsSmallNeck` applies
+`IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel_parametric` with `k = 8` to every child
+level whose unit disc keeps the mass up to `η`. At a level whose root is an
+`IsConvergentRoot c₀`, the composed scales tend to `0` and the composed centres to `c₀`
 (`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul`), so the necks
 eventually lie in the neighbourhood of `c₀` on which the maps are solutions
 (`Complex.eventually_forall_norm_sub_le_mem`). The tree theorem applies this at each level of
