@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.Boundary
-public import SymplecticGeometry.Topology.PL.Triangulation.Prod
+public import SymplecticGeometry.Topology.PL.Triangulation.Prism
 public import SymplecticGeometry.Topology.PL.Triangulation.Simplicial
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Restrict
 import TauCeti.Analysis.Convex.SimplicialComplex.Relative
@@ -83,6 +83,24 @@ that coordinate complex
 composite map from `N` to `L₁` sends the coordinate vector of `x` to that of `c (x, single 1)`,
 and carries `L₁` back onto `N`.
 
+The prism over a retriangulation `r` of `T.triangulation`, such as one with complex `L₁`,
+triangulates `∂X × Δ¹` (`OrderedTriangulation.Retriangulation.prism`). The closed embedding
+`c` carries it onto `range c` (`SymplecticGeometry.PLCell.BoundaryCollar.prism`), with
+triangulation homeomorphism `c` composed with that of `r.prism`. Its subcomplex at level `0`
+has as polyhedron the points of the boundary, `c (x, single 0) = x`, and the restriction to it
+is `T.triangulation` up to the order-preserving relabelling `prismLevelZeroOrderIso` of the
+vertices, under which each point goes to itself: this is the level-`0` end of the prism,
+`OrderedTriangulation.Retriangulation.coe_ofVertexEquiv_prismLevelZeroOrderIso`, read through
+`c`. The inclusion of `range c` into `X` is piecewise linear, as `c` composed with the
+identity from `r.prism` to the product. When the boundary is empty, all of these are statements
+about empty spaces. This is the collar's side of the triangulation of a collared cell in Pardon's
+proof of [Pardon2016, Lemma 8.7.7].
+
+## Main definitions
+
+* `SymplecticGeometry.PLCell.BoundaryCollar.prism`: the prism over a retriangulation of
+  `T.triangulation`, moved onto `range c`.
+
 ## Main results
 
 * `SymplecticGeometry.PLCell.BoundaryCollar.isPLMap_prod_stdSimplex`: a collar is piecewise linear
@@ -110,6 +128,13 @@ and carries `L₁` back onto `N`.
   pullback, read through the coordinates of the boundary, is a subdivision `L₁` of the
   coordinate complex of `T.triangulation`, and a map that sends the coordinate vector of `x` to
   that of `c (x, single 1)` carries `L₁` onto `N`.
+* `SymplecticGeometry.PLCell.BoundaryCollar.coe_prism_e_apply`: the homeomorphism of the moved
+  prism, followed by the inclusion into `X`, is `c` after that of `r.prism`.
+* `SymplecticGeometry.PLCell.BoundaryCollar.image_prism_e_realizationPolyhedron_prismLevel_zero`,
+  `SymplecticGeometry.PLCell.BoundaryCollar.coe_ofVertexEquiv_prismLevelZeroOrderIso_apply`:
+  level `0` of the moved prism is the boundary, triangulated by `T.triangulation`.
+* `SymplecticGeometry.PLCell.BoundaryCollar.isPLMap_prism_val`: the inclusion of `range c`
+  into `X` is piecewise linear from the moved prism to `X.triangulation`.
 
 ## References
 
@@ -536,6 +561,106 @@ theorem exists_isSubdivision_coordComplex_map_eq (c : X.BoundaryCollar)
       rw [Function.comp_apply, ← hFc, hF.leftInvOn_invFunOn hp,
         T.triangulation.marginalFst_coord]
     rw [← hx, hinj.leftInvOn_invFunOn hy]
+
+/-! ### The prism over a retriangulation, moved onto the image of the collar -/
+
+section Prism
+
+open AbstractSimplicialComplex OrderedTriangulation
+
+variable (c : X.BoundaryCollar) {T : X.BoundaryPLTriangulation}
+  (r : T.triangulation.Retriangulation)
+
+/-- The **prism over a retriangulation, moved onto the image of a collar.** For a collar `c` of
+the boundary of `X` and a retriangulation `r` of a PL triangulation `T` of the boundary, the
+ordered triangulation `r.prism` of `∂X × Δ¹` carried onto `range c` by the homeomorphism that
+the closed embedding `c` gives. The body is exposed, and `implicit_reducible`, so that its vertex
+type and its complex are those of `r.prism` by definition. -/
+@[expose, implicit_reducible]
+noncomputable def prism : OrderedTriangulation (range c) :=
+  r.prism.map c.isClosedEmbedding.isEmbedding.toHomeomorph
+
+/-- The moved prism is the transport of `r.prism` along the homeomorphism onto `range c`. -/
+theorem prism_def : c.prism r = r.prism.map c.isClosedEmbedding.isEmbedding.toHomeomorph :=
+  (rfl)
+
+/-- The moved prism has the complex of `r.prism`. -/
+@[simp]
+theorem prism_K : (c.prism r).K = r.prism.K :=
+  (rfl)
+
+/-- The triangulation homeomorphism of the moved prism is that of `r.prism` followed by the
+homeomorphism onto `range c`. -/
+theorem prism_e : (c.prism r).e = r.prism.e.trans c.isClosedEmbedding.isEmbedding.toHomeomorph :=
+  (rfl)
+
+/-- The triangulation homeomorphism of the prism moved onto the image of the collar, followed by
+the inclusion of `range c` into `X`, is `c` composed with the triangulation homeomorphism of
+`r.prism`. -/
+@[simp]
+theorem coe_prism_e_apply (y : Realization (c.prism r).K) :
+    ((c.prism r).e y : X) = c (r.prism.e y) := by
+  rw [prism_e, Homeomorph.trans_apply, Topology.IsEmbedding.toHomeomorph_apply_coe]
+
+/-- The inverse of the triangulation homeomorphism of the prism moved onto the image of the
+collar sends `c p` where `r.prism.e` sends `p`. -/
+theorem prism_e_symm_apply (p : X.boundary × Convexity.StdSimplex ℝ (Fin 2)) :
+    (c.prism r).e.symm ⟨c p, mem_range_self p⟩ = r.prism.e.symm p := by
+  rw [prism_e, Homeomorph.symm_trans_apply]
+  exact congrArg r.prism.e.symm (c.isClosedEmbedding.isEmbedding.toHomeomorph_symm_apply p)
+
+/-- **Level `0` of the moved prism is the boundary.** The polyhedron of the subcomplex
+`r.prismLevel 0` of the prism moved onto the image of the collar is, under its triangulation
+homeomorphism, the set of points of `range c` that lie in the boundary of `X`: the points
+`c (x, single 0) = x`. -/
+theorem image_prism_e_realizationPolyhedron_prismLevel_zero :
+    (c.prism r).e '' realizationPolyhedron (c.prism r).K (r.prismLevel 0) =
+      Subtype.val ⁻¹' X.boundary := by
+  refine (r.prism.image_map_e_realizationPolyhedron (P := r.prismLevel 0) _).trans ?_
+  rw [r.image_e_realizationPolyhedron_prismLevel_zero]
+  ext z
+  obtain ⟨p, rfl⟩ := c.isClosedEmbedding.isEmbedding.toHomeomorph.surjective z
+  rw [(Homeomorph.injective _).mem_set_image, mem_ofPred_eq, mem_preimage,
+    Topology.IsEmbedding.toHomeomorph_apply_coe]
+  refine ⟨fun hp => ?_, fun hp => ?_⟩
+  · rw [← Prod.mk.eta (p := p), show p.2 = _ from hp, c.apply_single_zero]
+    exact p.1.property
+  · exact (congrArg Prod.snd (c.injective ((c.apply_single_zero ⟨_, hp⟩).trans rfl :
+      c (⟨c p, hp⟩, Convexity.StdSimplex.single 0) = c p))).symm
+
+/-- **Level `0` of the moved prism is `T`.** The piecewise-linear homeomorphism given by the
+order isomorphism `prismLevelZeroOrderIso`, from the restriction of the prism moved onto the
+image of the collar to its subcomplex at level `0` to `T.triangulation`, sends each point to
+itself, a point of the boundary. -/
+theorem coe_ofVertexEquiv_prismLevelZeroOrderIso_apply {A : Set (range c)}
+    (hA : A = (c.prism r).e '' realizationPolyhedron (c.prism r).K (r.prismLevel 0)) (z : A) :
+    ((PLHomeomorph.ofVertexEquiv
+        (s := (c.prism r).restrict (r.prismLevel 0) (r.prismLevel_le 0) A hA)
+        (t := T.triangulation) r.prismLevelZeroOrderIso.toEquiv r.map_prismLevelZeroOrderIso z :
+          X.boundary) : X) = ((z : range c) : X) := by
+  set h := c.isClosedEmbedding.isEmbedding.toHomeomorph
+  have hw : h.symm z ∈ r.prism.e '' realizationPolyhedron r.prism.K (r.prismLevel 0) :=
+    (r.prism.mem_iff_map_mem (P := r.prismLevel 0) rfl h hA _).mpr
+      (by rw [h.apply_symm_apply]; exact z.property)
+  rw [r.prism.ofVertexEquiv_map_restrict_apply (r.prismLevel_le 0) rfl h hA,
+    r.coe_ofVertexEquiv_prismLevelZeroOrderIso rfl]
+  have h0 : (h.symm z).2 = Convexity.StdSimplex.single 0 :=
+    (Set.ext_iff.mp r.image_e_realizationPolyhedron_prismLevel_zero _).mp hw
+  conv_rhs => rw [← h.apply_symm_apply z, Topology.IsEmbedding.toHomeomorph_apply_coe,
+    ← Prod.mk.eta (p := h.symm z), h0, c.apply_single_zero]
+
+/-- **The moved prism is piecewise linear into `X`.** The inclusion of the image of the collar
+into `X` is piecewise linear from the prism moved onto the image of the collar to the
+triangulation of `X`: it is `c` read through the transport, and `c` is piecewise linear from the
+product of `T.triangulation` with `Δ¹`, which the identity of `∂X × Δ¹` reaches piecewise linearly
+from `r.prism`. -/
+theorem isPLMap_prism_val : (c.prism r).IsPLMap X.triangulation Subtype.val := by
+  rw [prism_def, isPLMap_map_left_iff,
+    show Subtype.val ∘ c.isClosedEmbedding.isEmbedding.toHomeomorph = c from
+      funext (Topology.IsEmbedding.toHomeomorph_apply_coe _)]
+  exact (c.isPLMap_prod_stdSimplex T).comp r.isPLMap_id_prism
+
+end Prism
 
 end BoundaryCollar
 

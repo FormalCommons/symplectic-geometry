@@ -250,12 +250,8 @@ theorem notMem_unstableSet_of_mem_stableSet_of_mem_closedParamChains {I : Set �
     {x : Chains M (k + 1)} (hx : x ∈ D.closedParamChains Γ I (k + 1))
     (hk : x.2.1 (Fin.last k) ∈ Ioc 0 1) (hΦ : IsBoxSemiflow (D.Φ k) (D.r k)) {S : ℝ≥0}
     (hΦs : FlowConeEstimates (D.Φ k) (D.r k) S) (hρ₀r : D.ρ₀ k ≤ D.r k)
-    (hS : ∀ y ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-        closedBall (0 : (D.B k).unstable) (D.r k),
-      (D.B k).read y ∈ (negGradientFlow g hf).stableSet (D.c (k + 1)) → y.2 = 0)
-    (hU : ∀ y ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-        closedBall (0 : (D.B k).unstable) (D.r k),
-      (D.B k).read y ∈ (negGradientFlow g hf).unstableSet (D.c (k + 1)) → y.1 = 0)
+    (hS : (D.B k).StableSetOnFactor (D.r k))
+    (hU : (D.B k).UnstableSetOnFactor (D.r k))
     (hΓ : MapsTo (Γ k x.1 (Fin.init x.2.1) (Fin.init x.2.2) (x.2.1 (Fin.last k)))
       (closedBall 0 (D.ρ₀ k)) (closedBall 0 (D.r k)))
     (hη : D.η k 0 ≠ 0)
@@ -269,8 +265,8 @@ theorem notMem_unstableSet_of_mem_stableSet_of_mem_closedParamChains {I : Set �
   have hlog : 0 ≤ -Real.log (x.2.1 (Fin.last k)) :=
     neg_nonneg.2 (Real.log_nonpos hk.1.le hk.2)
   rw [hxy] at hs hu
-  have hw0 := hS _ ⟨hΓ hw, closedBall_subset_closedBall hρ₀r hw⟩ hs
-  have hz0 := hU _ (heq ▸ hseg _ ⟨hlog, le_rfl⟩) hu
+  have hw0 := hS.snd_eq_zero ⟨hΓ hw, closedBall_subset_closedBall hρ₀r hw⟩ hs
+  have hz0 := hU.fst_eq_zero (heq ▸ hseg _ ⟨hlog, le_rfl⟩) hu
   exact ne_of_mem_boxGluingPairs hΦ hΦs hρ₀r (singleton_subset_iff.2 hlog) hΓ hη hy
     _ _ (by simp only at hw0 hz0; rw [hw0, hz0])
 

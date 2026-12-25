@@ -287,7 +287,7 @@ theorem coe_toPLHomeomorph : ⇑T.toPLHomeomorph = id :=
 
 @[simp]
 theorem coe_toPLHomeomorph_symm : ⇑T.toPLHomeomorph.symm = id :=
-  funext fun x => by simpa using T.toPLHomeomorph.symm_apply_apply x
+  PLHomeomorph.coe_symm_eq_id T.coe_toPLHomeomorph
 
 /-- The identity is piecewise linear from the triangulation of a stratified PL triangulation to
 the reference triangulation. -/
