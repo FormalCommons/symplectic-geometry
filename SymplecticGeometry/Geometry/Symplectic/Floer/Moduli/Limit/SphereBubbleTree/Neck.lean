@@ -25,7 +25,7 @@ transformation, in the real coordinates `Complex.equivRealProdCLM`; these are th
 trees of a `SymplecticGeometry.Floer.ChartBubbleTreeLimit` in either chart of the Riemann sphere.
 This file gives the limits of the values of the readings at moving points that fall in a neck of
 a balanced tree `T` at a bubbling point `z`, for a gap of the tree below a threshold that depends
-only on `σ`, `e` and the structure of the tree:
+only on `σ`, `e` and, between levels, the structure `J₀` of the tree:
 
 * in the neck between the limit sphere and the root level, where the points tend to `z` and their
   reading at the root tends to infinity, the values tend to the sphere of the root at `∞`; for
@@ -42,7 +42,10 @@ In the namespace `SymplecticGeometry.Floer.JHSimplex`:
 * `exists_pos_forall_tendsto_sphere_root_of_chartBubbleTreeLimit`: the case of the root neck, for
   the trees at the bubbling points of a `ChartBubbleTreeLimit` of the readings;
 * `exists_pos_forall_tendsto_sphere_of_parent_eq_some_onePoint`: the case between a level and a
-  child level, for any balanced tree of the readings at a point of the disc of radius `2`.
+  child level, for any balanced tree of the readings at a point of the disc of radius `2`;
+* `exists_pos_forall_exists_bubbleTreeSpheres_tendsto_of_chartBubbleTreeLimit`: both cases at
+  once, for the tree that `ChartBubbleTreeLimit.hasAttachedBubbleTree` gives at a bubbling point,
+  with the limits read as the value of the limit sphere at `z` and the sphere of `j` at `∞`.
 
 ## Proof
 
