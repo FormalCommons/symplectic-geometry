@@ -17,7 +17,7 @@ import TauCeti.MeasureTheory.Integral.Lebesgue.ReProdIm
 # The local `Lᵖ` estimate on windows of the cylinder
 
 This file is a part of Tau Ceti's file `TauCeti/Analysis/Sobolev/Cylinder/LpEstimate.lean`, as of
-the commit `9417c6f053` of Tau Ceti, from which it was copied. It contains three steps of the
+the commit `9417c6f053` of Tau Ceti, from which it was copied. It contains four steps of the
 proof of Tau Ceti's `W^{1,p}` estimate on the cylinder
 `TauCeti.CylinderSobolev.exists_eLpNorm_jet_le_mul_eLpNorm_of_two_lt`, and not that theorem, which
 the library takes from Tau Ceti:
@@ -27,14 +27,18 @@ the library takes from Tau Ceti:
 * `TauCeti.CylinderSobolev.norm_jet_le_of_fderiv_apply`: a pointwise bound on the jet by a
   real-linear map that reads the partial derivatives;
 * `TauCeti.CylinderSobolev.exists_setLIntegral_jet_le`: the local `Lᵖ` estimate on the windows
-  `[c - 1, c + 1] × [0, 1]` of the cylinder, for `C¹` sections of period one in `t`.
+  `[c - 1, c + 1] × [0, 1]` of the cylinder, for `C¹` sections of period one in `t`;
+* `TauCeti.CylinderSobolev.setLIntegral_window_jet_le`: the same estimate for the operator
+  `∂ₛξ + i ∂ₜξ + B ξ` with a bounded term `B` of order zero, on the windows
+  `(c - 1, c + 1) × [0, 1]`.
 
 They are stated under their Tau Ceti names and namespace, with Tau Ceti's statements, proofs and
 docstrings. The one change is that they are public, where Tau Ceti's are `private`, since
 `SymplecticGeometry/Geometry/Symplectic/Floer/ExponentialDecay/Window.lean` uses the last one.
-Tau Ceti's file is cut to these declarations, and its imports to those they need. Because of it, a
-move of Tau Ceti past this commit keeps this file: it can be deleted only once Tau Ceti makes
-these declarations public.
+Tau Ceti's file is cut to these declarations, its imports to those they need, and the names it
+opens from `TauCeti.StripSobolev` to `jet`, `jet_apply` and `continuous_jet`. Since Tau Ceti keeps
+these declarations `private`, a move of Tau Ceti past this commit keeps this file: it can be
+deleted only once Tau Ceti makes them public.
 
 ## References
 
@@ -53,10 +57,7 @@ open scoped ENNReal NNReal
 
 namespace TauCeti.CylinderSobolev
 
-open StripSobolev (jet jet_apply)
-
-variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
-
+open StripSobolev (jet jet_apply continuous_jet)
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
 
@@ -188,6 +189,66 @@ theorem exists_setLIntegral_jet_le {p : ℝ≥0} (hp : 1 < p) :
           exact setLIntegral_reProdIm_Ioo_comp_add_le (g := fun z ↦ ‖ξ z‖ₑ ^ (p : ℝ))
             (fun s t ↦ by rw [hper]) c
     _ = _ := by ring
+
+omit [FiniteDimensional ℂ F] in
+/-- **The local estimate with a zeroth-order term.** For `D ξ = ∂s ξ + i ∂t ξ + B ξ` with
+`‖B‖ ≤ K`, the local estimate `TauCeti.CylinderSobolev.exists_setLIntegral_jet_le` bounds the
+`Lᵖ` norm of the jet on the window of radius `1` by the `Lᵖ` norms of `D ξ` and of `ξ` on the window
+of radius `2`. -/
+theorem setLIntegral_window_jet_le {p : ℝ≥0} (hp : 1 < p)
+    {M : ℝ × ℝ → F × F × F →L[ℝ] F} (hMc : Continuous M) {B : ℝ × ℝ → F →L[ℝ] F}
+    (hM : ∀ z v, M z v = v.2.1 + I • v.2.2 + B z v.1) {K : ℝ≥0}
+    (hBK : ∀ z ∈ (univ : Set ℝ) ×ˢ Icc 0 1, ‖B z‖ ≤ K)
+    {A : ℝ≥0∞} (hA : ∀ ξ : ℝ × ℝ → F, ContDiff ℝ 1 ξ → (∀ s t, ξ (s, t + 1) = ξ (s, t)) →
+      ∀ c : ℝ, ∫⁻ z in Icc (c - 1) (c + 1) ×ˢ Icc 0 1, ‖jet ξ z‖ₑ ^ (p : ℝ) ≤
+        A * ((∫⁻ z in Ioo (c - 2) (c + 2) ×ˢ Icc 0 1,
+            ‖fderiv ℝ ξ z (1, 0) + I • fderiv ℝ ξ z (0, 1)‖ₑ ^ (p : ℝ)) +
+          ∫⁻ z in Ioo (c - 2) (c + 2) ×ˢ Icc 0 1, ‖ξ z‖ₑ ^ (p : ℝ)))
+    {ξ : ℝ × ℝ → F} (hξ : ContDiff ℝ 1 ξ) (hper : ∀ s t, ξ (s, t + 1) = ξ (s, t)) (c : ℝ) :
+    ∫⁻ z in Ioo (c - 1) (c + 1) ×ˢ Icc 0 1, ‖jet ξ z‖ₑ ^ (p : ℝ) ≤
+      A * (2 ^ ((p : ℝ) - 1) + (2 ^ ((p : ℝ) - 1) * (K : ℝ≥0∞) ^ (p : ℝ) + 1)) *
+        ((∫⁻ z in Ioo (c - 2) (c + 2) ×ˢ Icc 0 1, ‖M z (jet ξ z)‖ₑ ^ (p : ℝ)) +
+          ∫⁻ z in Ioo (c - 2) (c + 2) ×ˢ Icc 0 1, ‖ξ z‖ₑ ^ (p : ℝ)) := by
+  have hq : (1 : ℝ) ≤ p := by exact_mod_cast hp.le
+  set a : ℝ≥0∞ := 2 ^ ((p : ℝ) - 1)
+  set b : ℝ≥0∞ := a * (K : ℝ≥0∞) ^ (p : ℝ) + 1
+  have hD : Continuous fun z ↦ M z (jet ξ z) := hMc.clm_apply (continuous_jet hξ)
+  -- Pointwise, `∂s ξ + i ∂t ξ = D ξ - B ξ`.
+  have hpt (z : ℝ × ℝ) (hz : z ∈ (univ : Set ℝ) ×ˢ Icc 0 1) :
+      ‖fderiv ℝ ξ z (1, 0) + I • fderiv ℝ ξ z (0, 1)‖ₑ ^ (p : ℝ) ≤
+      a * ‖M z (jet ξ z)‖ₑ ^ (p : ℝ) + a * (K : ℝ≥0∞) ^ (p : ℝ) * ‖ξ z‖ₑ ^ (p : ℝ) := by
+    have hle : ‖fderiv ℝ ξ z (1, 0) + I • fderiv ℝ ξ z (0, 1)‖ ≤
+        ‖M z (jet ξ z)‖ + ‖(K : ℝ) • ξ z‖ := by
+      rw [hM, jet_apply, norm_smul, Real.norm_of_nonneg K.coe_nonneg]
+      calc ‖fderiv ℝ ξ z (1, 0) + I • fderiv ℝ ξ z (0, 1)‖
+          = ‖(fderiv ℝ ξ z (1, 0) + I • fderiv ℝ ξ z (0, 1) + B z (ξ z)) - B z (ξ z)‖ := by
+            rw [add_sub_cancel_right]
+        _ ≤ _ := norm_sub_le _ _
+        _ ≤ _ := by gcongr; exact ((B z).le_opNorm _).trans (by gcongr; exact hBK z hz)
+    refine (ENNReal.enorm_rpow_le_two_rpow_mul_add_of_norm_le_add hle hq).trans_eq ?_
+    rw [eNorm_smul, ENNReal.mul_rpow_of_nonneg _ _ (by linarith), mul_add, ← mul_assoc]
+    simp [a, eNorm_eq_nnNorm]
+  have hG : ∫⁻ z in Ioo (c - 2) (c + 2) ×ˢ Icc 0 1,
+      ‖fderiv ℝ ξ z (1, 0) + I • fderiv ℝ ξ z (0, 1)‖ₑ ^ (p : ℝ) ≤
+      a * (∫⁻ z in Ioo (c - 2) (c + 2) ×ˢ Icc 0 1, ‖M z (jet ξ z)‖ₑ ^ (p : ℝ)) +
+        a * (K : ℝ≥0∞) ^ (p : ℝ) * ∫⁻ z in Ioo (c - 2) (c + 2) ×ˢ Icc 0 1, ‖ξ z‖ₑ ^ (p : ℝ) := by
+    refine (setLIntegral_mono' (measurableSet_Ioo.prod measurableSet_Icc) fun z hz ↦
+      hpt z ⟨mem_univ _, hz.2⟩).trans_eq ?_
+    rw [lintegral_add_left ((hD.eNorm.measurable.pow_const _).const_mul _),
+      lintegral_const_mul _ (hD.eNorm.measurable.pow_const _),
+      lintegral_const_mul _ (hξ.continuous.eNorm.measurable.pow_const _)]
+  set Dw := ∫⁻ z in Ioo (c - 2) (c + 2) ×ˢ Icc 0 1, ‖M z (jet ξ z)‖ₑ ^ (p : ℝ)
+  set U := ∫⁻ z in Ioo (c - 2) (c + 2) ×ˢ Icc 0 1, ‖ξ z‖ₑ ^ (p : ℝ)
+  calc ∫⁻ z in Ioo (c - 1) (c + 1) ×ˢ Icc 0 1, ‖jet ξ z‖ₑ ^ (p : ℝ)
+      ≤ ∫⁻ z in Icc (c - 1) (c + 1) ×ˢ Icc 0 1, ‖jet ξ z‖ₑ ^ (p : ℝ) :=
+        lintegral_mono_set (prod_mono Ioo_subset_Icc_self le_rfl)
+    _ ≤ A * (a * Dw + a * (K : ℝ≥0∞) ^ (p : ℝ) * U + U) :=
+        (hA ξ hξ hper c).trans (by gcongr)
+    _ ≤ A * ((a + b) * Dw + (a + b) * U) := by
+        gcongr A * ?_
+        calc a * Dw + a * (K : ℝ≥0∞) ^ (p : ℝ) * U + U = a * Dw + b * U := by ring
+          _ ≤ (a + b) * Dw + (a + b) * U := by gcongr <;> simp
+    _ = A * (a + b) * (Dw + U) := by ring
 
 end TauCeti.CylinderSobolev
 
