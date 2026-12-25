@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 import SymplecticGeometry.Analysis.Sobolev.Strip.UniformLimit
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Coeff.Continuous
 import SymplecticGeometry.Topology.UniformSpace.LocallyUniformConvergence
-import TauCeti.Topology.UniformSpace.UniformConvergence.Bounded
 
 /-!
 # The coefficient field of a cylinder frame at the ends, uniformly in `t`
@@ -34,9 +33,9 @@ parametrix `TauCeti.CylinderSobolev.isFredholm_jetOperator_comp_subtypeL_of_isIn
 ## Proof
 
 The joint limits at each `t₀ ∈ [0, 1]` give uniform convergence on the compact interval
-(`IsCompact.tendstoUniformlyOn_of_forall_tendsto`), since the stationary fields depend
-continuously on `t` alone. A continuous field with such limits at both ends is bounded on the
-strip `ℝ × [0, 1]` (`TauCeti.exists_forall_norm_le_of_tendstoUniformlyOn`).
+(`IsCompact.tendstoUniformlyOn_of_forall_tendsto`). A continuous field with such limits at both
+ends is essentially bounded on the strip `ℝ × [0, 1]`
+(`SymplecticGeometry.memLp_top_of_continuousOn_of_tendstoUniformlyOn`).
 
 ## References
 
@@ -83,10 +82,8 @@ theorem tendstoUniformlyOn_frameCoeff_atBot :
     TendstoUniformlyOn (fun s t ↦ Φ.frameCoeff (s, t))
       (fun t ↦ Floer.stationaryJetCoeff (fun _ ↦ AlmostComplexStructure.ofComplexModule F)
         (fun t ↦ Φ.limitLoopAtBot t) (0, t)) atBot (Icc 0 1) :=
-  isCompact_Icc.tendstoUniformlyOn_of_forall_tendsto
-    ((Floer.continuous_stationaryJetCoeff continuous_const (by fun_prop)).comp
-      (by fun_prop)).continuousOn fun t₀ _ ↦
-      (Φ.tendsto_frameCoeff_atBot t₀).mono_left (prod_mono le_rfl nhdsWithin_le_nhds)
+  isCompact_Icc.tendstoUniformlyOn_of_forall_tendsto fun t₀ _ ↦
+    (Φ.tendsto_frameCoeff_atBot t₀).mono_left (prod_mono le_rfl nhdsWithin_le_nhds)
 
 /-- **The coefficient field at `+∞`, uniformly in `t`.** As `s → +∞`, the coefficient field of
 `Φ` tends, uniformly for `t ∈ [0, 1]`, to Tau Ceti's field of the stationary operator
@@ -95,10 +92,8 @@ theorem tendstoUniformlyOn_frameCoeff_atTop :
     TendstoUniformlyOn (fun s t ↦ Φ.frameCoeff (s, t))
       (fun t ↦ Floer.stationaryJetCoeff (fun _ ↦ AlmostComplexStructure.ofComplexModule F)
         (fun t ↦ Φ.limitLoopAtTop t) (0, t)) atTop (Icc 0 1) :=
-  isCompact_Icc.tendstoUniformlyOn_of_forall_tendsto
-    ((Floer.continuous_stationaryJetCoeff continuous_const (by fun_prop)).comp
-      (by fun_prop)).continuousOn fun t₀ _ ↦
-      (Φ.tendsto_frameCoeff_atTop t₀).mono_left (prod_mono le_rfl nhdsWithin_le_nhds)
+  isCompact_Icc.tendstoUniformlyOn_of_forall_tendsto fun t₀ _ ↦
+    (Φ.tendsto_frameCoeff_atTop t₀).mono_left (prod_mono le_rfl nhdsWithin_le_nhds)
 
 /-- **The coefficient field at `-∞`, on the strip.** For every `ε > 0` there is `R` such that the
 coefficient field of `Φ` is within `ε` of Tau Ceti's field of the stationary operator
@@ -132,13 +127,9 @@ theorem exists_ae_norm_frameCoeff_sub_le_atTop :
 
 /-- **The coefficient field is essentially bounded** on the strip `ℝ × [0, 1]`: the hypothesis
 `hM` of `TauCeti.CylinderSobolev.isFredholm_jetOperator_comp_subtypeL_of_isInvertible`. -/
-theorem memLp_frameCoeff : MemLp Φ.frameCoeff ∞ stripMeasure := by
-  obtain ⟨C, hC⟩ := exists_forall_norm_le_of_tendstoUniformlyOn (E := F × F × F →L[ℝ] F)
-    isCompact_Icc Φ.continuous_frameCoeff.continuousOn Φ.tendstoUniformlyOn_frameCoeff_atBot
-    Φ.tendstoUniformlyOn_frameCoeff_atTop
-  exact memLp_top_of_bound (E := F × F × F →L[ℝ] F) Φ.continuous_frameCoeff.aestronglyMeasurable
-    C (ae_restrict_of_forall_mem (MeasurableSet.univ.prod measurableSet_Icc) fun z hz ↦
-      hC z.1 z.2 hz.2)
+theorem memLp_frameCoeff : MemLp Φ.frameCoeff ∞ stripMeasure :=
+  memLp_top_of_continuousOn_of_tendstoUniformlyOn Φ.continuous_frameCoeff.continuousOn
+    Φ.tendstoUniformlyOn_frameCoeff_atBot Φ.tendstoUniformlyOn_frameCoeff_atTop
 
 end CylinderFrame
 
