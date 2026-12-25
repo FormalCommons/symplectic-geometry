@@ -106,6 +106,9 @@ theorem chartOrientationSheafIso_trans {I J K : Finset A} (hIJ : I ⊆ J) (hJK :
     ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
       (𝒜.regZeroSetOrientationSheaf k I)) z).inv).1
   symm
+  -- In what follows the stalks are taken at points that agree only after unfolding (`z` in
+  -- `Z_K` through `W_IK` or through `W_JK`, and `ψ_JK (j z)` against `q z`), so the rewrites
+  -- are `erw`; the comparisons of the three pairs are rewritten by their germ formula.
   erw [𝒜.stalkFunctor_map_regZeroSetSliceOrientationIso_trans_hom_apply k hIJ hJK z]
   erw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
     ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
