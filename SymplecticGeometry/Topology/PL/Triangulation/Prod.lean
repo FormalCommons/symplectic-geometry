@@ -375,13 +375,13 @@ theorem IsPLMap.prodMk {s : OrderedTriangulation M} {s' : OrderedTriangulation M
     (TauCeti.isPLOn_continuousAffineMap μ.toContinuousAffineMap _) (by rwa [hL])
   rw [hL] at hpa
   -- The point of the product over a point of `M`, and its coordinates.
-  have hpt (y : Realization s.K) :
-      (F y.val, G y.val) = μ ((s'.prod t').coord (f (s.e y), g (s.e y))) := by
+  have hpt (x : M) :
+      (F (s.coord x), G (s.coord x)) = μ ((s'.prod t').coord (f x, g x)) := by
     rw [hμ, hFf, hGg]
   refine isPLMap_iff.mpr
-    ⟨H ∘ fun z => (F z, G z), hpa.isPLOn.comp (hF.prodMk hG) ?_, fun y => ?_⟩
-  · rintro _ ⟨y, rfl⟩
-    exact ⟨_, mem_range_self _, (hpt y).symm⟩
+    ⟨H ∘ fun z => (F z, G z), hpa.isPLOn.comp (hF.prodMk hG) ?_, fun x => ?_⟩
+  · rintro _ ⟨x, rfl⟩
+    exact ⟨_, mem_range_self _, (hpt x).symm⟩
   · rw [Function.comp_apply, hpt, hH (mem_range_self _)]
 
 /-- **A product of piecewise-linear maps is piecewise linear.** If `f` is piecewise linear from

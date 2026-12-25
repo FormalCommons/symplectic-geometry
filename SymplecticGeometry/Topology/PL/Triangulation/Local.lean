@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.PL.Triangulation.Basic
-import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Finite
 
 /-!
 # Piecewise linearity from local charts
@@ -38,7 +37,7 @@ and `SymplecticGeometry.OrderedTriangulation.isPLMap_of_locally` glues these.
 
 public section
 
-open AbstractSimplicialComplex Set
+open Set
 
 namespace SymplecticGeometry
 
@@ -58,31 +57,24 @@ theorem isPLMap_of_forall_exists_isPLMap_comp {s : OrderedTriangulation M}
       (s' : OrderedTriangulation M') (g : M' → M) (k : M' → N), s'.IsPLMap s g ∧
         Function.Injective g ∧ U ⊆ range g ∧ s'.IsPLMap t k ∧ ∀ p, g p ∈ U → f (g p) = k p) :
     s.IsPLMap t f := by
-  refine isPLMap_of_locally fun y => ?_
-  obtain ⟨U, hU, hyU, M', _, s', g, k, hg, hginj, hUg, hk, hfk⟩ := h (s.e y)
-  -- The trace of `U` on the realization is cut out by an open set of the coordinate space.
-  obtain ⟨V, hV, hVU⟩ := ((s.K.isClosedEmbedding_realization_coe (Set.toFinite _)).isInducing
-    |>.isOpen_iff).mp (hU.preimage s.e.continuous)
-  have hmemV (y' : Realization s.K) : (y'.val : s.ι → ℝ) ∈ V ↔ s.e y' ∈ U :=
-    Set.ext_iff.mp hVU y'
+  refine isPLMap_of_locally fun x => ?_
+  obtain ⟨U, hU, hxU, M', _, s', g, k, hg, hginj, hUg, hk, hfk⟩ := h x
+  -- `U` is cut out by an open set of the coordinate space.
+  obtain ⟨V, hV, hVU⟩ := s.isClosedEmbedding_coord.isInducing.isOpen_iff.mp hU
+  have hmemV (x' : M) : s.coord x' ∈ V ↔ x' ∈ U := Set.ext_iff.mp hVU x'
   obtain ⟨G, hG, hGg⟩ := hg.exists_isPLOn_leftInverse hginj
   obtain ⟨K, hK, hKk⟩ := isPLMap_iff.mp hk
-  refine ⟨V, hV, (hmemV y).mpr hyU, K ∘ G, ?_, fun y' hy' => ?_⟩
-  · -- A coordinate vector of the realization in `V` is that of a point `g p` of `U`.
-    have hsub : (range fun y : Realization s.K => (y.val : s.ι → ℝ)) ∩ V ⊆
-        range (s.coord ∘ g) := by
-      rintro _ ⟨⟨y', rfl⟩, hy'⟩
-      obtain ⟨p, hp⟩ := hUg ((hmemV y').mp hy')
-      exact ⟨p, by simp [hp]⟩
+  refine ⟨V, hV, (hmemV x).mpr hxU, K ∘ G, ?_, fun x' hx' => ?_⟩
+  · -- A coordinate vector in `V` is that of a point `g p` of `U`.
+    have hsub : range s.coord ∩ V ⊆ range (s.coord ∘ g) := by
+      rintro _ ⟨⟨x', rfl⟩, hx'⟩
+      obtain ⟨p, hp⟩ := hUg ((hmemV x').mp hx')
+      exact ⟨p, by rw [Function.comp_apply, hp]⟩
     refine hK.comp (hG.mono hsub) fun z hz => ?_
     obtain ⟨p, rfl⟩ := hsub hz
-    exact ⟨s'.e.symm p, ((hGg p).trans (s'.coord_apply p)).symm⟩
-  · obtain ⟨p, hp⟩ := hUg ((hmemV y').mp hy')
-    obtain ⟨q, rfl⟩ := s'.e.surjective p
-    have hy'p : (y'.val : s.ι → ℝ) = s.coord (g (s'.e q)) := by
-      rw [hp, coord_e_apply]
-    have hpU : g (s'.e q) ∈ U := hp ▸ (hmemV y').mp hy'
-    rw [Function.comp_apply, hy'p, hGg, coord_e_apply, hKk, ← hfk _ hpU, hp]
+    exact ⟨p, (hGg p).symm⟩
+  · obtain ⟨p, rfl⟩ := hUg ((hmemV x').mp hx')
+    rw [Function.comp_apply, hGg, hKk, hfk p ((hmemV _).mp hx')]
 
 end OrderedTriangulation
 
