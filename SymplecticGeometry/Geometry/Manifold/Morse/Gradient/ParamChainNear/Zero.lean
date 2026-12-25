@@ -92,7 +92,9 @@ whose transit time from the level of `e` to the level of `o` is `∞`, there is 
 the orbit of the point of `u` on the level of `o` and in the unstable set of `D.c (j + 1)`, such
 that `((D.B j).read z, y)` is a piece of box `j` at parameter `0` with any exit
 (`BoxChainData.boxPieces`), along every disc `γ'` with `γ' z.2 = z.1`, for every point `z` of the
-box of radius `r₁` that box `j` reads on the orbit of the point of `u` on the level of `e`. -/
+box of radius `r₁` that box `j` reads on the orbit of the point of `u` on the level of `e`. The
+piece is one for the data whose box `j` has the radius `r₁`, and any entrance radius `ρ₁` and
+transition time `T₁` (`BoxChainData.updateBox`), which a piece at parameter `0` does not read. -/
 theorem IsGluingTower.eventually_exists_mem_boxPieces_zero
     (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
@@ -106,7 +108,7 @@ theorem IsGluingTower.eventually_exists_mem_boxPieces_zero
     (he : f ((P (0, s, v₀)).2.2 j).1 ≤ f p) (ho : f q ≤ f ((P (0, s, v₀)).2.2 j).2)
     (hc : f (D.c (j + 1)) ∈ Ioo (f ((P (0, s, v₀)).2.2 j).2) (f ((P (0, s, v₀)).2.2 j).1))
     {y₁ : (D.B j).unstable} (hy₁ : ‖y₁‖ ≤ r₁)
-    (ho₁ : ((P (0, s, v₀)).2.2 j).2 = (D.B j).read (0, y₁)) {V : Set M}
+    (ho₁ : ((P (0, s, v₀)).2.2 j).2 = (D.B j).read (0, y₁)) (ρ₁ T₁ : ℝ) {V : Set M}
     (hV : V ∈ 𝓝 ((P (0, s, v₀)).2.2 j).2) :
     ∀ᶠ u in 𝓝[(negGradientFlow g hf).brokenTrajectorySpace f lv p q]
         D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p),
@@ -122,7 +124,7 @@ theorem IsGluingTower.eventually_exists_mem_boxPieces_zero
                 ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
                   ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f ((P (0, s, v₀)).2.2 j).1)) →
               ∀ γ' : (D.B j).unstable → (D.B j).stable, γ' z.2 = z.1 →
-                ((D.B j).read z, y) ∈ D.boxPieces j γ' univ 0 := by
+                ((D.B j).read z, y) ∈ (D.updateBox j ρ₁ r₁ T₁).boxPieces j γ' univ 0 := by
   have hfo : f ((P (0, s, v₀)).2.2 j).2 ∈ Icc (f q) (f p) :=
     ⟨ho, (hc.1.trans hc.2).le.trans he⟩
   -- The point of `u` on the level of `o` tends to `o`.
@@ -148,8 +150,8 @@ theorem IsGluingTower.eventually_exists_mem_boxPieces_zero
   obtain ⟨t', ht'⟩ := (Flow.mem_orbit_iff _).1 hzo
   have hz2 : z.2 = 0 :=
     hS.snd_eq_zero hz (ht' ▸ (Flow.apply_mem_stableSet_iff _ t').2 (hentr hcu))
-  rw [D.boxPieces_of_nonpos le_rfl]
-  refine ⟨y, closedBall_subset_closedBall hr₁ hy, mem_univ _, Prod.ext ?_ rfl⟩
+  rw [boxPieces_of_nonpos _ le_rfl, r_updateBox_self]
+  refine ⟨y, hy, mem_univ _, Prod.ext ?_ rfl⟩
   rw [← hz2, hγ']
 
 end BoxChainData
