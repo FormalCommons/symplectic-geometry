@@ -84,6 +84,8 @@ one to the other (`Flow.exitTime_preimage_Ici_apply_flow`).
 * `BoxChainData.IsGluingTower.brokenTrajectoryTransitTime_chainLevelPoints_exit_entrance_eq_ofReal`:
   its transit time from the level of the exit point of box `j` to that of the entrance point of
   box `j + 1` is the time `τ` in which the flow carries the one to the other.
+* `BoxChainData.IsGluingTower.exists_eq_c_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq`:
+  strictly between `f q` and `f p`, it rests only at the critical points of the boxes.
 
 ## References
 
@@ -577,6 +579,65 @@ theorem IsGluingTower.brokenTrajectoryTransitTime_chainLevelPoints_exit_entrance
     IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_exit_eq hb j.castSucc
       ⟨hb.le_exit_castSucc j, ho⟩]
   exact Flow.exitTime_preimage_Ici_apply_flow hmove τ
+
+/-- **The broken chain records a broken trajectory that rests only at the critical points of its
+boxes.** Under the hypotheses of
+`BoxChainData.IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq`, let `z` be a critical
+point of `f` with `f q < f z < f p` at which the broken trajectory recorded by `P (0, s, v₀)`
+rests, that is, whose point on the level of `z` is `z`. Then `z` is the critical point
+`D.c (j + 1)` of a box `j ≤ n`. -/
+theorem IsGluingTower.exists_eq_c_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq
+    {ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀} {y₀ : (D.B 0).stable} {s : Y}
+    {v₀ : (D.B n).unstable} {p q : M} (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q) {z : M}
+    (hzc : z ∈ criticalPoints 𝓘(ℝ, E) f) (hfz : f z ∈ Ioo (f q) (f p))
+    (hz : (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+      ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv)
+      (D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p)) (f z) = z) :
+    ∃ j ≤ n, z = D.c (j + 1) := by
+  set φ := negGradientFlow g hf
+  have hfix : ∀ t, φ t z = z := (forall_negGradientFlow_eq_self_iff g hf).2 hzc
+  -- A point of the orbits of the broken chain on the level of `z` is `z`.
+  have hm : ∀ {y : M}, (y ∈ φ.orbit ((D.B 0).read (y₀, 0)) ∨ (∃ j < n, y ∈ φ.orbit (x j)) ∨
+      y ∈ φ.orbit ((D.B n).read (0, v₀)) ∨ ∃ j ≤ n, D.c (j + 1) = y) → f y = f z → z = y :=
+    fun {y} hy hfy ↦ by
+      rw [← hz, ← hfy]
+      exact IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq hb hy
+        (hfy ▸ Ioo_subset_Icc_self hfz)
+  have hcont : ∀ y, Continuous fun t ↦ f (φ t y) :=
+    fun y ↦ hf.continuous.comp (φ.continuous_eval_const y)
+  by_cases htop : f (D.c 1) < f z
+  · -- Above the first box, the record runs along the orbit of `(D.B 0).read (y₀, 0)`, out of
+    -- `p`, which holds no rest point.
+    have hp : (D.B 0).read (y₀, 0) ∈ φ.unstableSet p :=
+      hb.p_eq_or.resolve_left fun h ↦ (h ▸ hfz.2).not_gt htop
+    obtain ⟨t, ht⟩ := Flow.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet (hcont _)
+      hf.continuous.continuousAt hf.continuous.continuousAt ⟨hp, hb.read_mem_stableSet⟩
+      ⟨htop, hfz.2⟩
+    have hzp : z = p := Flow.eq_of_mem_unstableSet hfix
+      (hm (Or.inl ((Flow.mem_orbit_iff _).2 ⟨t, rfl⟩)) ht ▸ Flow.isInvariant_unstableSet φ p t hp)
+    exact absurd (hzp ▸ hfz.2) (lt_irrefl _)
+  by_cases hbot : f z < f (D.c (n + 1))
+  · -- Below the last box, the record runs along the orbit of `(D.B n).read (0, v₀)`, into `q`.
+    have hq : (D.B n).read (0, v₀) ∈ φ.stableSet q :=
+      hb.q_eq_or.resolve_left fun h ↦ (h ▸ hfz.1).not_gt hbot
+    obtain ⟨t, ht⟩ := Flow.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet (hcont _)
+      hf.continuous.continuousAt hf.continuous.continuousAt ⟨hb.read_mem_unstableSet, hq⟩
+      ⟨hfz.1, hbot⟩
+    have hzq : z = q := Flow.eq_of_mem_stableSet hfix
+      (hm (Or.inr (Or.inr (Or.inl ((Flow.mem_orbit_iff _).2 ⟨t, rfl⟩)))) ht ▸
+        Flow.isInvariant_stableSet φ q t hq)
+    exact absurd (hzq ▸ hfz.1) (lt_irrefl _)
+  -- Between the boxes, the level of `z` holds a critical point of a box or a point of the orbit
+  -- of some `x j`, which comes out of `D.c (j + 1)`.
+  obtain ⟨m', hm', hfm'⟩ := Flow.exists_value_eq_of_chain hf.continuous
+    (x := fun l : Fin (n + 1) ↦ D.c (l + 1)) (z := fun j : Fin n ↦ x j)
+    (fun j ↦ by simpa using hb.x_mem_unstableSet_inter_stableSet j.isLt)
+    (a := f z) (by simpa using ⟨not_lt.1 hbot, not_lt.1 htop⟩)
+  rcases hm' with ⟨l, rfl⟩ | ⟨j, t, rfl⟩
+  · exact ⟨l, by omega, hm (Or.inr (Or.inr (Or.inr ⟨l, by omega, rfl⟩))) hfm'⟩
+  · refine ⟨j, by omega, Flow.eq_of_mem_unstableSet hfix ?_⟩
+    rw [hm (Or.inr (Or.inl ⟨j, j.isLt, (Flow.mem_orbit_iff _).2 ⟨t, rfl⟩⟩)) hfm']
+    exact Flow.isInvariant_unstableSet φ _ t (hb.x_mem_unstableSet_inter_stableSet j.isLt).1
 
 end BoxChainData
 

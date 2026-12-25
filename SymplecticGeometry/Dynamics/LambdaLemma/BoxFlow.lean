@@ -37,8 +37,8 @@ points of the box near its stable axis over a fixed time.
 * `SymplecticGeometry.IsBoxFlow.apply_neg_mem_and_norm_snd_lt`: a short backward orbit from a
   nonzero point of the unstable axis in the box, its boundary included, stays in the box on that
   axis, with a strictly shorter unstable coordinate.
-* `SymplecticGeometry.IsBoxFlow.apply_mem_and_snd_apply_eq_zero`: the forward orbit of a point
-  of the box on the stable axis, its boundary included, stays in the box on that axis.
+* `SymplecticGeometry.IsBoxFlow.apply_mem_and_snd_eq_zero`: the forward orbit of a point of the
+  stable axis in the box stays in the box, on that axis.
 * `SymplecticGeometry.IsBoxFlow.eventually_forall_apply_mem_and_tendsto`: points of the box near
   such a point have their orbit segments over a fixed time `[0, T]` in the box, and their images
   at time `T` tend to that of the point.
@@ -127,19 +127,20 @@ theorem apply_neg_mem_and_norm_snd_lt [CompleteSpace Eᵤ] (hΦ : IsBoxFlow Φ r
     simpa [hback] using hΦ.snd_apply_eq_zero s hs _ hK h0)
   simpa [hback] using hΦ.norm_snd_lt_norm_snd_apply s hs _ hK h0
 
-/-- **Forward orbits on the stable axis.** Under a flow on the box of radius `r`, a point `q` of
-the box on the stable axis, its boundary included, stays in the box and on the stable axis at
-every time `t ≥ 0`. -/
-theorem apply_mem_and_snd_apply_eq_zero (hΦ : IsBoxFlow Φ r) {q : Eₛ × Eᵤ}
+/-- **Forward from the stable axis, an orbit stays in the box.** Let `Φ` be a flow on the box of
+radius `r` (`SymplecticGeometry.IsBoxFlow`). For a point `q` of the box on the stable axis
+`y = 0` and every `t ≥ 0`, the point `Φ t q` lies in the box, on the stable axis. -/
+theorem apply_mem_and_snd_eq_zero (hΦ : IsBoxFlow Φ r) {q : Eₛ × Eᵤ}
     (hq : q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) (hq0 : q.2 = 0) {t : ℝ}
     (ht : 0 ≤ t) :
     Φ t q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r ∧ (Φ t q).2 = 0 := by
   obtain ⟨S, hS⟩ := hΦ.exists_flowBoxEstimates
-  refine forall_mem_Icc_of_step one_pos (P := fun u ↦
-      Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r ∧ (Φ u q).2 = 0)
-    (by rw [hΦ.map_zero q hq]; exact ⟨hq, hq0⟩) (fun u _ v hv _ ⟨hu, hu0⟩ ↦ ?_) t ⟨ht, le_rfl⟩
-  rw [hΦ.map_add v u q hq hu]
-  exact ⟨hS.apply_mem_of_snd_eq_zero v hv _ hu hu0, hΦ.snd_apply_eq_zero v hv _ hu hu0⟩
+  -- Steps of length at most one, each kept in the box by the box estimates.
+  refine forall_mem_Icc_of_step (t := t) (P := fun u ↦
+      Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r ∧ (Φ u q).2 = 0) one_pos
+    (by rw [hΦ.map_zero q hq]; exact ⟨hq, hq0⟩) (fun u _ v hv _ ⟨huK, hu0⟩ ↦ ?_) t ⟨ht, le_rfl⟩
+  rw [hΦ.map_add v u q hq huK]
+  exact ⟨hS.apply_mem_of_snd_eq_zero v hv _ huK hu0, hΦ.snd_apply_eq_zero v hv _ huK hu0⟩
 
 /-- **Orbits from near the stable axis follow the axis orbit for a fixed time.** Let `Φ` be a flow
 on the box of radius `r` (`SymplecticGeometry.IsBoxFlow`), `q` a point of the box on the stable
@@ -175,7 +176,7 @@ theorem eventually_forall_apply_mem_and_tendsto [CompleteSpace Eᵤ] (hΦ : IsBo
       exact hz
     -- The axis orbit at time `u` is a point `p` of the box on the stable axis, near which the
     -- time-`v` map is continuous within the box.
-    obtain ⟨hp, hp0⟩ := hΦ.apply_mem_and_snd_apply_eq_zero hq hq0 hu
+    obtain ⟨hp, hp0⟩ := hΦ.apply_mem_and_snd_eq_zero hq hq0 hu
     have hv' : v ∈ Icc (0 : ℝ) 1 := ⟨hv.1.le, hv.2⟩
     have hcv : ContinuousOn (Φ v) K :=
       hΦ.continuousOn_Icc_zero_one.comp (f := fun x ↦ (v, x)) (by fun_prop) fun x hx ↦ ⟨hv', hx⟩
