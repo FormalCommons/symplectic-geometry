@@ -602,15 +602,18 @@ slice coordinate `pr`, the projection of `w - w₀` onto `W` along `C`, `w₀` t
 as `z'`, with the following property. For every radius `r' ≤ r (k + 1)` of box `k + 1` at which
 the chart of box `k + 1` reads its box, `Φ (k + 1)` is a continuous box semiflow, the axes of box
 `k + 1` lie in the stable and unstable sets of `c (k + 2)`, and `w₀ ≠ 0` lies in the open ball of
-radius `r'`, there are `δ₁', δ₂' > 0` such that, for every entrance radius
-`ρ₂ ∈ (0, min δ₂' r']` and all box estimates at box `k + 1` of radius `r'` with slope bound at
-least `L'`, there are `τ₁ > 0`, `a' ∈ (0, a]`, `T₁`, discs `Γ'`, exit graphs `h₁`, a map
+radius `r'`, and for every neighbourhood `O` of `φ T x`, there are `δ₁', δ₂' > 0` such that, for
+every entrance radius `ρ₂ ∈ (0, min δ₂' r']` and all box estimates at box `k + 1` of radius `r'`
+with slope bound at least `L'`, there are `τ₁ > 0`, `a' ∈ (0, a]`, `T₁`, discs `Γ'`, exit graphs
+`h₁`, a map
 `P'`, `ε' > 0` and an exit coordinate `ν` that form a step through box `k + 1` for the data
 `D` with entrance radius `ρ₂`, radius `r'` and transition time `T` at box `k + 1`
 (`BoxChainData.IsSuccChart`), with the parameters `S × closedBall 0 δ₁'` and the chains
 `succChains` along the discs `Γ` with `succDisc μ Γ' pr` at box `k + 1`: in particular
 `a' ≤ τ₁` and `a' ≤ e ^ (-T₁)`, and `P'` parametrizes those chains by the cube
 `[0, a'] ^ (k + 2) × (S × closedBall 0 δ₁') × closedBall 0 r'`, with exit graphs `h₁` along it.
+Moreover, for every point `q` of that cube, the entrance point of the last piece of `P' q`, in
+box `k + 1`, lies in `O`.
 
 So `L'` comes before the radius and the transition time of box `k + 1`, and the conclusion has
 the form of the hypothesis at the next box. By `BoxChainData.IsParamChart.exists_homeomorph` the
@@ -679,6 +682,7 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
     (∀ y : (D.B (k + 1)).unstable, ‖y‖ ≤ r' →
       (D.B (k + 1)).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (k + 1 + 1))) →
     (D.B (k + 1)).stableEquivRange.symm ⟨z', hPz'⟩ ∈ ball 0 r' \ {0} →
+    ∀ O ∈ 𝓝 (negGradientFlow g hf T ((D.B k).q.symm ((D.B k).unstableEquivKer z))),
     ∃ δ₁' > (0 : ℝ), ∃ δ₂' > (0 : ℝ), ∀ ρ₂ ∈ Ioc 0 (min δ₂' r'),
       ∀ {S₁ : ℝ≥0}, L' ≤ S₁ → FlowBoxEstimates (D.Φ (k + 1)) r' S₁ →
       ∀ {κ ε : ℝ≥0} {L : (D.B (k + 1)).unstable ≃L[ℝ] (D.B (k + 1)).unstable},
@@ -699,7 +703,9 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
         D.IsSuccChart Γ k ρ₂ r' T z S P A m μ h pr (S ×ˢ closedBall 0 δ₁')
           ((D.updateBox (k + 1) ρ₂ r' T).succChains G
             (Function.update Γ (k + 1) ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr))
-            a' δ₁' pr) δ₁' τ₁ a' T₁ Γ' h₁ P' ε' ν := by
+            a' δ₁' pr) δ₁' τ₁ a' T₁ Γ' h₁ P' ε' ν ∧
+        ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 r'),
+          ((P' q).2.2 (Fin.last (k + 1))).1 ∈ O := by
   -- The slope `L'` and the time `T₂`, from the step with the slope chosen first.
   obtain ⟨L', T₂, hlim, H⟩ := D.exists_continuousOn_mem_paramChains_succ hMS hc hc' hnd' hind
     hind' hρ' hρq hU hρq' hS' hzδ hzρ hz hΦ hread hE.isCompact hE.nonneg hE.isBoxExitGraphs
@@ -711,8 +717,8 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
     H hz' hPz' hTz (fun _ ↦ rfl) hV
   set pr : (D.B (k + 1)).stable → V.comap (LinearMap.inl ℝ _ _) := fun w ↦
     Submodule.projectionOnto _ C hC ((D.B (k + 1)).stableEquivRange w - ⟨z', hPz'⟩)
-  refine ⟨C, hC, pr, fun _ ↦ rfl, fun r' hr' hread' hΦ' hΦc' hSs hUu hR ↦ ?_⟩
-  obtain ⟨τ₁, hτ₁, δ₁', hδ₁', δ₂', hδ₂', hρ⟩ := H r' hr' hread' hΦ' hΦc' hR
+  refine ⟨C, hC, pr, fun _ ↦ rfl, fun r' hr' hread' hΦ' hΦc' hSs hUu hR O hO ↦ ?_⟩
+  obtain ⟨τ₁, hτ₁, δ₁', hδ₁', δ₂', hδ₂', hO', hρ⟩ := H r' hr' hread' hΦ' hΦc' hR O hO
   refine ⟨δ₁', hδ₁'.1, δ₂', hδ₂'.1, fun ρ₂ hρ₂ {S₁} hLS hΦs {κ ε L} hΦ₁ hκ {θ} hθ hθS hS ↦ ?_⟩
   obtain ⟨τ₃, hτ₃, ε', hε', hcov, hrest⟩ := hρ ρ₂ hρ₂
   obtain ⟨T₁, hT₁, h₁, hA₁, hh₁, hball, hP'⟩ := hrest hLS hΦs hΦ₁ hκ hθ hθS hS
@@ -752,7 +758,17 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
       (D.apply_eq_succDisc_updateBox haa hρr hread' hP hE hm (fun q hq u hu ↦ (hνT q hq u hu).1)
         (fun q hq ↦ (hball q hq).mono_right (sdiff_subset.trans ball_subset_closedBall))
         (fun q hq u hu ↦ (hνT q hq u hu).2))
-  refine ⟨τ₁, hτ₁.1, a', ⟨ha', haa⟩, T₁, Γ', h₁, P', ε', hε', ν, ?_⟩
+  -- The new entrance points are read from the discs over the members, with `‖u‖ ≤ ρ₂ ≤ δ₂'`.
+  have hOP' : ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ
+      ((S ×ˢ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁') ×ˢ
+        closedBall (0 : (D.B (k + 1)).unstable) r'),
+      ((P' q).2.2 (Fin.last (k + 1))).1 ∈ O := by
+    rintro ⟨τ', ⟨y, s⟩, v'⟩ ⟨hτ', ⟨hy, hs⟩, hv'⟩
+    obtain ⟨u, hu, -, hentr⟩ := hP'e τ' hτ' y hy s hs v' hv'
+    rw [hentr]
+    exact hO' _ (hm (x := (τ', y, s)) ⟨hτ', hy, hs⟩) u
+      (closedBall_subset_closedBall (le_min_iff.1 hρ₂.2).1 hu)
+  refine ⟨τ₁, hτ₁.1, a', ⟨ha', haa⟩, T₁, Γ', h₁, P', ε', hε', ν, ?_, hOP'⟩
   -- The step from the discs, for the radii `ρ₂` and `r'` of box `k + 1`.
   have hsucc : D.IsSuccOfDiscs k a' δ₁' ρ₂ r' S P m Γ' ν σ P' :=
     ⟨hρr, hread', hP'eq, fun τ' hτ' y hy s hs v' hv' ↦

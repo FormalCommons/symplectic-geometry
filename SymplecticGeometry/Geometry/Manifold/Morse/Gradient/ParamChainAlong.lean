@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLevelPoints
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
-import TauCeti.Dynamics.Flow.Lyapunov
 import TauCeti.Topology.Closure
 
 /-!
@@ -34,6 +33,9 @@ outside these levels, the point of `u` is `p` or `q`, whose orbit is a single po
 * `SymplecticGeometry.BoxChainData.IsGluingTower.runsAlongBrokenTrajectory_chainLevelPoints`: the
   chain broken along the trajectory of a gluing tower runs along the orbits of the broken
   trajectory that it records, against itself.
+* `SymplecticGeometry.BoxChainData.RunsAlongBrokenTrajectory.flowMove`,
+  `SymplecticGeometry.BoxChainData.RunsAlongBrokenTrajectory.init`: the condition is kept when the
+  chain is moved along its orbits and when it is restricted to its first boxes.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.mem_chainOrbits_of_runsAlongBrokenTrajectory`:
   a chain that runs along the orbits of a broken trajectory `u` against the broken chain has
   every point of `u` on its orbits (`BoxChainData.chainOrbits`), provided that `u` rests, strictly
@@ -111,6 +113,46 @@ structure RunsAlongBrokenTrajectory (b : Chains M k) (lv : ι → ℝ) (p q : M)
       (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
         ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f (D.c (j + 1))) = D.c (j + 1)
 
+namespace RunsAlongBrokenTrajectory
+
+variable {D} {lv : ι → ℝ} {p q : M} {u : lv ⁻¹' Ioo (f q) (f p) → M}
+
+/-- **Moving a chain along its orbits.** If a chain `c` runs along the orbits of a broken
+trajectory `u` against `b`, then so does `c` moved along the flow by any times `t`
+(`BoxChainData.Chains.flowMove`): each of its points moves along its own orbit, and the stable and
+unstable sets of a point are invariant under the flow. With `t = Pi.single (k' + 1) τ`, for a
+chain through `k' + 1` boxes, only the last exit point and the last box parameter move
+(`BoxChainData.Chains.flowMove_single_last`). -/
+theorem flowMove {b c : Chains M k} (hc : D.RunsAlongBrokenTrajectory b lv p q u c)
+    (t : ℕ → ℝ) : D.RunsAlongBrokenTrajectory b lv p q u (c.flowMove (negGradientFlow g hf) t) where
+  fst_mem_orbit hb := by
+    rw [Chains.flowMove_fst]
+    exact hc.fst_mem_orbit hb
+  entrance_mem_orbit j hb := by
+    rw [Chains.flowMove_snd_snd]
+    exact Flow.mem_orbit_of_mem_orbit _ _ (hc.entrance_mem_orbit j hb)
+  exit_mem_orbit j hb := by
+    rw [Chains.flowMove_snd_snd]
+    exact Flow.mem_orbit_of_mem_orbit _ _ (hc.exit_mem_orbit j hb)
+  of_transitTime_eq_top j he ho hT := by
+    obtain ⟨hs, hu, hL⟩ := hc.of_transitTime_eq_top j he ho hT
+    rw [Chains.flowMove_snd_snd]
+    exact ⟨Flow.isInvariant_stableSet _ _ _ hs, Flow.isInvariant_unstableSet _ _ _ hu, hL⟩
+
+/-- **Restricting a chain to its first boxes.** If a chain `c` through `k + 1` boxes runs along
+the orbits of a broken trajectory `u` against `b`, then its restriction to its first `k` boxes
+runs along them against the restriction of `b`. -/
+theorem init {b c : Chains M (k + 1)} (hc : D.RunsAlongBrokenTrajectory b lv p q u c) :
+    D.RunsAlongBrokenTrajectory (b.1, Fin.init b.2.1, Fin.init b.2.2) lv p q u
+      (c.1, Fin.init c.2.1, Fin.init c.2.2) where
+  fst_mem_orbit := hc.fst_mem_orbit
+  entrance_mem_orbit j := by simpa only [Fin.init_def] using hc.entrance_mem_orbit j.castSucc
+  exit_mem_orbit j := by simpa only [Fin.init_def] using hc.exit_mem_orbit j.castSucc
+  of_transitTime_eq_top j := by
+    simpa only [Fin.init_def, Fin.val_castSucc] using hc.of_transitTime_eq_top j.castSucc
+
+end RunsAlongBrokenTrajectory
+
 variable {D} {n : ℕ}
   [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable}
@@ -154,90 +196,6 @@ theorem IsGluingTower.runsAlongBrokenTrajectory_chainLevelPoints
       IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq hb
         (Or.inr (Or.inr (Or.inr ⟨j, by omega, rfl⟩)))
         ⟨ho.trans (hb.exit_le_c j), (hb.c_le_entrance j).trans he⟩⟩
-
-namespace IsGluingTower.IsBrokenChain
-
-variable {ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀} {y₀ : (D.B 0).stable}
-  {s : Y} {v₀ : (D.B n).unstable}
-
-/-- The orbit of `x j`, `j < n`, lies strictly between the levels of `D.c (j + 2)` and
-`D.c (j + 1)`. -/
-theorem apply_mem_Ioo_of_mem_orbit_x (hb : ht.IsBrokenChain y₀ s v₀) {j : ℕ} (hj : j < n) {z : M}
-    (hz : z ∈ (negGradientFlow g hf).orbit (x j)) :
-    f z ∈ Ioo (f (D.c (j + 1 + 1))) (f (D.c (j + 1))) := by
-  obtain ⟨t, rfl⟩ := hz
-  exact mem_Ioo_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf (hb.c_ne j hj)
-    (Flow.isInvariant_unstableSet_inter_stableSet _ _ _ t (hb.x_mem_unstableSet_inter_stableSet hj))
-
-/-- The levels of the critical points `D.c (j + 1)`, `j ≤ n`, of the boxes of the broken chain
-strictly decrease with `j`. -/
-theorem apply_c_lt_apply_c (hb : ht.IsBrokenChain y₀ s v₀) {j j' : ℕ} (hjj' : j < j')
-    (hj' : j' ≤ n) : f (D.c (j' + 1)) < f (D.c (j + 1)) := by
-  induction j', hjj' using Nat.le_induction with
-  | base =>
-    have h := hb.apply_mem_Ioo_of_mem_orbit_x (by omega) (Flow.mem_orbit_self _ (x j))
-    exact h.1.trans h.2
-  | succ j' _ ih =>
-    have h := hb.apply_mem_Ioo_of_mem_orbit_x (by omega) (Flow.mem_orbit_self _ (x j'))
-    exact (h.1.trans h.2).trans (ih (by omega))
-
-/-- The level of the exit point of the broken chain from box `j < n` lies strictly between the
-levels of `D.c (j + 2)` and `D.c (j + 1)`. -/
-theorem apply_exit_castSucc_mem_Ioo (hb : ht.IsBrokenChain y₀ s v₀) (j : Fin n) :
-    f ((P (0, s, v₀)).2.2 j.castSucc).2 ∈ Ioo (f (D.c (j + 1 + 1))) (f (D.c (j + 1))) :=
-  hb.apply_mem_Ioo_of_mem_orbit_x j.isLt (hb.exit_castSucc_mem_orbit j)
-
-/-- The level of the entrance point of the broken chain into box `j + 1`, `j < n`, lies strictly
-between the levels of `D.c (j + 2)` and `D.c (j + 1)`. -/
-theorem apply_entrance_succ_mem_Ioo (hb : ht.IsBrokenChain y₀ s v₀) (j : Fin n) :
-    f ((P (0, s, v₀)).2.2 j.succ).1 ∈ Ioo (f (D.c (j + 1 + 1))) (f (D.c (j + 1))) :=
-  hb.apply_mem_Ioo_of_mem_orbit_x j.isLt (hb.entrance_succ_mem_orbit j)
-
-end IsGluingTower.IsBrokenChain
-
-namespace IsGluingTower.IsBrokenChainRecord
-
-variable {ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀} {y₀ : (D.B 0).stable}
-  {s : Y} {v₀ : (D.B n).unstable} {p q : M}
-
-/-- The level of the critical point `D.c 1` of the first box is at most that of `p`. -/
-theorem apply_c_zero_le (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q) : f (D.c 1) ≤ f p := by
-  rcases hb.p_eq_or with rfl | hp
-  · exact le_rfl
-  · exact (Flow.le_of_mem_stableSet_of_antitone hb.read_mem_stableSet hf.continuous.continuousAt
-      (antitone_negGradientFlow g hf _)).trans
-      (Flow.le_of_mem_unstableSet_of_antitone hp hf.continuous.continuousAt
-        (antitone_negGradientFlow g hf _))
-
-/-- The level of `q` is at most that of the critical point `D.c (n + 1)` of the last box. -/
-theorem apply_le_c_last (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q) : f q ≤ f (D.c (n + 1)) := by
-  rcases hb.q_eq_or with rfl | hq
-  · exact le_rfl
-  · exact (Flow.le_of_mem_stableSet_of_antitone hq hf.continuous.continuousAt
-      (antitone_negGradientFlow g hf _)).trans
-      (Flow.le_of_mem_unstableSet_of_antitone hb.read_mem_unstableSet
-        hf.continuous.continuousAt (antitone_negGradientFlow g hf _))
-
-/-- If `p ≠ D.c 1`, the level of the entrance point of the broken chain into box `0` lies strictly
-between the levels of `D.c 1` and `p`. -/
-theorem apply_entrance_zero_mem_Ioo (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
-    (hp : p ≠ D.c 1) : f ((P (0, s, v₀)).2.2 0).1 ∈ Ioo (f (D.c 1)) (f p) := by
-  obtain ⟨t, ht⟩ := hb.entrance_zero_mem_orbit
-  rw [← ht]
-  exact mem_Ioo_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hp
-    (Flow.isInvariant_unstableSet_inter_stableSet _ _ _ t
-      ⟨hb.p_eq_or.resolve_left hp, hb.read_mem_stableSet⟩)
-
-/-- If `q ≠ D.c (n + 1)`, the level of the exit point of the broken chain from its last box lies
-strictly between the levels of `q` and `D.c (n + 1)`. -/
-theorem apply_exit_last_mem_Ioo (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
-    (hq : q ≠ D.c (n + 1)) :
-    f ((P (0, s, v₀)).2.2 (Fin.last n)).2 ∈ Ioo (f q) (f (D.c (n + 1))) := by
-  rw [hb.exit_last_eq]
-  exact mem_Ioo_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf (Ne.symm hq)
-    ⟨hb.read_mem_unstableSet, hb.q_eq_or.resolve_left hq⟩
-
-end IsGluingTower.IsBrokenChainRecord
 
 /-- **A chain along the orbits of a broken trajectory passes through all of its points.** Let
 `P (0, s, v₀)` be the chain broken along the trajectory of a gluing tower, whose points on the
@@ -312,64 +270,60 @@ theorem IsGluingTower.mem_chainOrbits_of_runsAlongBrokenTrajectory
       f ((P (0, s, v₀)).2.2 j).2 ∈ Icc (f q) (f p) →
       ∃ β ∈ Ioo (f q₂) (f q₁), ∃ z ∈ D.chainOrbits c, z ∈ φ.orbit (L β) :=
     fun j h₁ h₂ ↦ ⟨_, h₁, _, D.exit_mem_chainOrbits c j, hc.exit_mem_orbit j h₂⟩
-  -- The levels of the critical points of the boxes decrease, between `f p` and `f q`.
-  have hCle : ∀ {j j' : ℕ}, j ≤ j' → j' ≤ n → f (D.c (j' + 1)) ≤ f (D.c (j + 1)) := by
-    intro j j' hjj' hj'
-    rcases hjj'.lt_or_eq with hlt | rfl
-    · exact (hb.apply_c_lt_apply_c hlt hj').le
-    · exact le_rfl
-  have hClt : ∀ {j j' : ℕ}, j ≤ n → f (D.c (j' + 1)) < f (D.c (j + 1)) → j < j' :=
-    fun hj hlt ↦ lt_of_not_ge fun h ↦ (hCle h hj).not_gt hlt
-  have hq0 : f q ≤ f (D.c 1) := hb.apply_le_c_last.trans (hCle (Nat.zero_le n) le_rfl)
-  have hpn : f (D.c (n + 1)) ≤ f p := (hCle (Nat.zero_le n) le_rfl).trans hb.apply_c_zero_le
+  -- The levels of the critical points of the boxes decrease.
+  have hCle : ∀ {j j' : ℕ}, j ≤ j' → j' ≤ n → f (D.c (j' + 1)) ≤ f (D.c (j + 1)) :=
+    fun {j j'} hjj' hj' ↦
+      hb.strictAnti_c.antitone (a := ⟨j, by omega⟩) (b := ⟨j', by omega⟩) hjj'
+  have hClt : ∀ {j j' : ℕ}, j ≤ n → j' ≤ n → f (D.c (j' + 1)) < f (D.c (j + 1)) → j < j' :=
+    fun {j j'} hj hj' hlt ↦
+      (hb.strictAnti_c.lt_iff_gt (a := ⟨j', by omega⟩) (b := ⟨j, by omega⟩)).1 hlt
+  -- An exit level of the broken chain below the critical point of a box `j < n`.
+  have hexit : ∀ j, j < n → f q₂ ≤ f (D.c (j + 1 + 1)) → f (D.c (j + 1)) ≤ f q₁ →
+      ∃ β ∈ Ioo (f q₂) (f q₁), ∃ z ∈ D.chainOrbits c, z ∈ φ.orbit (L β) := by
+    intro j hj hlow hup
+    have hOj := hb.exit_castSucc_mem_Ioo ⟨j, hj⟩
+    refine hO _ ⟨hlow.trans_lt hOj.1, hOj.2.trans_le hup⟩ ⟨?_, ?_⟩
+    · exact (hb.le_c_last.trans (hCle (by omega) le_rfl)).trans hOj.1.le
+    · exact hOj.2.le.trans ((hCle (Nat.zero_le j) hj.le).trans hb.c_one_le)
+  have h₂ := hcls q₂ hq₂ hL₂
   rcases hcls q₁ hq₁ hL₁ with rfl | rfl | ⟨j₁, hj₁, rfl⟩
-  · rcases hcls q₂ hq₂ hL₂ with rfl | rfl | ⟨j₂, hj₂, rfl⟩
+  · -- The entrance level of box `0`, if `u` does not come from its critical point.
+    have hE0 : q₁ ≠ D.c 1 → f q₂ ≤ f (D.c 1) →
+        ∃ β ∈ Ioo (f q₂) (f q₁), ∃ z ∈ D.chainOrbits c, z ∈ φ.orbit (L β) := fun hp hlow ↦
+      have hE0 := hb.entrance_zero_mem_Ioo hp
+      hE _ ⟨hlow.trans_lt hE0.1, hE0.2⟩ ⟨(hb.le_c_one.trans_lt hE0.1).le, hE0.2.le⟩
+    rcases h₂ with rfl | rfl | ⟨j₂, hj₂, rfl⟩
     · exact absurd hyI.1 ha.2.not_gt
     · -- `u` runs from `p` to `q` without breaking.
       by_cases hp : q₁ = D.c 1
       · by_cases hq : q₂ = D.c (n + 1)
         · rcases Nat.eq_zero_or_pos n with rfl | hn
           · exact absurd (hp.trans hq.symm) hne
-          have hO0 := hb.apply_exit_castSucc_mem_Ioo ⟨0, hn⟩
-          have h₁ : f q₂ < f ((P (0, s, v₀)).2.2 (Fin.castSucc ⟨0, hn⟩)).2 := by
-            rw [hq]
-            exact (hCle (j := 1) (j' := n) (by omega) le_rfl).trans_lt hO0.1
-          have h₂ : f ((P (0, s, v₀)).2.2 (Fin.castSucc ⟨0, hn⟩)).2 < f q₁ := by
-            rw [hp]
-            exact hO0.2
-          exact hO _ ⟨h₁, h₂⟩ ⟨h₁.le, h₂.le⟩
-        · have hOl := hb.apply_exit_last_mem_Ioo hq
-          exact hO _ ⟨hOl.1, hOl.2.trans_le hpn⟩ ⟨hOl.1.le, (hOl.2.trans_le hpn).le⟩
-      · have hE0 := hb.apply_entrance_zero_mem_Ioo hp
-        exact hE _ ⟨hq0.trans_lt hE0.1, hE0.2⟩ ⟨(hq0.trans_lt hE0.1).le, hE0.2.le⟩
+          exact hexit 0 hn (hq ▸ hCle (by omega) le_rfl) (congrArg f hp).ge
+        · have hOl := hb.exit_last_mem_Ioo hq
+          exact hO _ ⟨hOl.1, hOl.2.trans_le hb.c_last_le⟩
+            ⟨hOl.1.le, (hOl.2.trans_le hb.c_last_le).le⟩
+      · exact hE0 hp hb.le_c_one
     · rcases j₂ with _ | j
       · -- `u` breaks first at the critical point of box `0`.
-        have hE0 := hb.apply_entrance_zero_mem_Ioo hne
-        exact hE _ hE0 ⟨hq0.trans (hE0.1.le), hE0.2.le⟩
+        exact hE0 hne le_rfl
       · -- `u` breaks first at the critical point of box `j + 1`.
-        have hEj := hb.apply_entrance_succ_mem_Ioo ⟨j, hj₂⟩
-        have hup : f (D.c (j + 1)) ≤ f q₁ := (hCle (Nat.zero_le j) (by omega)).trans
-          hb.apply_c_zero_le
+        have hEj := hb.entrance_succ_mem_Ioo ⟨j, hj₂⟩
+        have hup : f (D.c (j + 1)) ≤ f q₁ := (hCle (Nat.zero_le j) (by omega)).trans hb.c_one_le
         refine hE _ ⟨hEj.1, hEj.2.trans_le hup⟩ ⟨?_, (hEj.2.trans_le hup).le⟩
-        exact (hb.apply_le_c_last.trans (hCle (by omega) le_rfl)).trans hEj.1.le
+        exact (hb.le_c_last.trans (hCle (by omega) le_rfl)).trans hEj.1.le
   · exact absurd hyI.2 ha.1.not_gt
-  · rcases hj₁.lt_or_eq with hj₁ | rfl
-    · -- `u` comes from the critical point of box `j₁ < n`.
-      have hOj := hb.apply_exit_castSucc_mem_Ioo ⟨j₁, hj₁⟩
-      have hlow : f q₂ ≤ f (D.c (j₁ + 1 + 1)) := by
-        rcases hcls q₂ hq₂ hL₂ with rfl | rfl | ⟨j₂, hj₂, rfl⟩
-        · exact absurd (hyI.1.trans ha.2) (lt_irrefl _)
-        · exact hb.apply_le_c_last.trans (hCle (by omega) le_rfl)
-        · exact hCle (hClt hj₁.le (hyI.1.trans hyI.2)) hj₂
-      refine hO _ ⟨hlow.trans_lt hOj.1, hOj.2⟩ ⟨?_, ?_⟩
-      · exact (hb.apply_le_c_last.trans (hCle (by omega) le_rfl)).trans hOj.1.le
-      · exact hOj.2.le.trans ((hCle (Nat.zero_le j₁) hj₁.le).trans hb.apply_c_zero_le)
-    · -- `u` comes from the critical point of the last box, and runs into `q`.
-      rcases hcls q₂ hq₂ hL₂ with rfl | rfl | ⟨j₂, hj₂, rfl⟩
-      · exact absurd (hyI.1.trans ha.2) (lt_irrefl _)
-      · have hOl := hb.apply_exit_last_mem_Ioo (Ne.symm hne)
-        exact hO _ hOl ⟨hOl.1.le, hOl.2.le.trans hpn⟩
-      · exact absurd (hClt le_rfl (hyI.1.trans hyI.2)) (by omega)
+  · rcases h₂ with rfl | rfl | ⟨j₂, hj₂, rfl⟩
+    · exact absurd (hyI.1.trans ha.2) (lt_irrefl _)
+    · rcases hj₁.lt_or_eq with hj₁ | rfl
+      · -- `u` comes from the critical point of box `j₁ < n`, and runs into `q`.
+        exact hexit j₁ hj₁ (hb.le_c_last.trans (hCle (by omega) le_rfl)) le_rfl
+      · -- `u` comes from the critical point of the last box, and runs into `q`.
+        have hOl := hb.exit_last_mem_Ioo (Ne.symm hne)
+        exact hO _ hOl ⟨hOl.1.le, hOl.2.le.trans hb.c_last_le⟩
+    · -- `u` runs from the critical point of box `j₁` to that of box `j₂ > j₁`.
+      have hj := hClt hj₁ hj₂ (hyI.1.trans hyI.2)
+      exact hexit j₁ (by omega) (hCle (by omega) hj₂) le_rfl
 
 end BoxChainData
 

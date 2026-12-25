@@ -625,6 +625,18 @@ theorem ofMap_toHomeomorph {N' : Type u} [TopologicalSpace N'] (s : OrderedTrian
     (g : M ≃ₜ N') : (ofMap s g).toHomeomorph = g :=
   (rfl)
 
+@[simp]
+theorem coe_ofMap {N' : Type u} [TopologicalSpace N'] (s : OrderedTriangulation M) (g : M ≃ₜ N') :
+    ⇑(ofMap s g) = g :=
+  (rfl)
+
+/-- If a piecewise-linear homeomorphism `φ` carries `stratum` to `stratum'` along `e`, then
+`φ.symm` carries `stratum'` to `stratum` along `e.symm`. -/
+theorem stratum_symm_apply {I J : Type*} [LE I] [LE J] {stratum : M → I} {stratum' : N → J}
+    {φ : PLHomeomorph s t} {e : I ≃o J} (h : ∀ x, stratum' (φ x) = e (stratum x)) (y : N) :
+    stratum (φ.symm y) = e.symm (stratum' y) := by
+  rw [OrderIso.eq_symm_apply, ← h, PLHomeomorph.apply_symm_apply]
+
 end PLHomeomorph
 
 /-! ### Maps induced by maps of vertices -/
