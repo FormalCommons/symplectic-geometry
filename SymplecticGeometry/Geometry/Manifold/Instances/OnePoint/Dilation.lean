@@ -8,7 +8,9 @@ module
 public import TauCeti.Geometry.Diffeomorphism.Action
 public import TauCeti.Geometry.Diffeomorphism.FixingSubgroup.Basic
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
+public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import TauCeti.Topology.Compactification.OnePoint.Stabilizer
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.FixingSubgroup
 
 /-!
 # Dilations of the projective line and biholomorphisms of the Riemann sphere fixing `0` and `∞`
@@ -21,6 +23,9 @@ fixes `0` and `∞` is a dilation `z ↦ a * z` by a unit `a : ℂˣ`. This is t
 `b = 0` of Tau Ceti's `Diffeomorph.exists_apply_coe_eq_mul_add`, by which a biholomorphism fixing
 `∞` is affine; the group-theoretic counterpart for Möbius transformations is Tau Ceti's
 `OnePoint.pglFixingZeroInftyEquiv`.
+
+The same dilation, as the matrix `Diffeomorph.dilation c = diag(c, 1)` acting on `OnePoint 𝕜`,
+fixes `0`, and in the chart `invChart` at `∞` it reads as the scaling by `c⁻¹`.
 
 ## Main definitions
 
@@ -37,6 +42,8 @@ fixes `0` and `∞` is a dilation `z ↦ a * z` by a unit `a : ℂˣ`. This is t
   give distinct dilations.
 * `OnePoint.dilationFixingZeroInfty_surjective`: over `ℂ`, every biholomorphism fixing `0` and `∞`
   is a dilation.
+* `Diffeomorph.dilation_smul_zero`, `Diffeomorph.dilation_smul_invChart_symm`: the matrix
+  `diag(c, 1)` fixes `0`, and reads as `w ↦ c⁻¹ * w` in the chart at `∞`.
 
 ## References
 
@@ -61,6 +68,30 @@ theorem exists_apply_coe_eq_mul (f : OnePoint ℂ ≃ₘ^n⟮𝓘(ℂ), 𝓘(ℂ
   obtain ⟨a, b, ha, hab⟩ := f.exists_apply_coe_eq_mul_add hn hinf
   have hb : b = 0 := by simpa using (hab 0).symm.trans h0
   exact ⟨Units.mk0 a ha, fun z ↦ by simp [hab, hb]⟩
+
+section DilationMatrix
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [DecidableEq 𝕜]
+
+attribute [simp] dilation_smul_coe dilation_smul_infty
+
+/-- The dilation `diag(c, 1)` of the projective line fixes `0`. -/
+theorem dilation_smul_zero (c : ({0}ᶜ : Set 𝕜)) :
+    dilation c • ((0 : 𝕜) : OnePoint 𝕜) = ((0 : 𝕜) : OnePoint 𝕜) := by
+  rw [dilation_smul_coe, mul_zero]
+
+/-- **The dilation `z ↦ c * z` in the chart at `∞`.** Read in the inverted chart `invChart`, the
+dilation `diag(c, 1)` of the projective line is the scaling `w ↦ c⁻¹ * w` of `𝕜`. -/
+@[simp]
+theorem dilation_smul_invChart_symm [ProperSpace 𝕜] (c : ({0}ᶜ : Set 𝕜)) (w : 𝕜) :
+    dilation c • invChart.symm w = invChart.symm ((c : 𝕜)⁻¹ * w) := by
+  have hc : (c : 𝕜) ≠ 0 := c.property
+  rcases eq_or_ne w 0 with rfl | hw
+  · rw [mul_zero, invChart_symm_zero, dilation_smul_infty]
+  · rw [invChart_symm_of_ne_zero hw, invChart_symm_of_ne_zero (mul_ne_zero (inv_ne_zero hc) hw),
+      dilation_smul_coe, mul_inv, inv_inv]
+
+end DilationMatrix
 
 end Diffeomorph
 

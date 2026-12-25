@@ -478,6 +478,7 @@ theorem ofTrivialization_map (b : B) :
   (rfl)
 
 /-- The bundle map of the index of a trivialization `e` and a map `L` takes `v` to `e_b⁻¹(L v)`. -/
+@[simp]
 theorem ofTrivialization_map_apply (b : B) (v : EuclideanSpace ℝ (Fin n)) :
     (ofTrivialization (IB := IB) e L).map b v = e.symmL ℝ b (L v) :=
   (rfl)

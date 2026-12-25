@@ -480,22 +480,22 @@ theorem forall_apply_neg_mem_of_forall_mem_ball (hΦ : IsBoxLocalFlow Φ r) {z :
     (hopen : ∀ s ∈ Icc 0 v, Φ (-s) z ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r →
       Φ (-s) z ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r) :
     ∀ s ∈ Icc 0 v, Φ (-s) z ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
-  set K := closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r
-  have hv1 : Icc 0 v ⊆ Icc (0 : ℝ) 1 := Icc_subset_Icc le_rfl hv
-  have hcl : IsClosed ((fun s ↦ Φ (-s) z) ⁻¹' K ∩ Icc 0 v) := by
-    rw [inter_comm]
-    exact ((hΦ.continuousOn_apply_neg hz).mono hv1).preimage_isClosed_of_isClosed
-      isClosed_Icc (isClosed_closedBall.prod isClosed_closedBall)
+  -- The orbit segment is preconnected, starts in the open box, and meets the closure of the open
+  -- box only inside it, so it lies in the open box.
   intro s hs
-  refine mem_preimage.1 (hcl.Icc_subset_of_forall_mem_nhdsWithin
-    (by simpa [hΦ.map_zero z hz] using hz) (fun u ⟨huK, hu0, huv⟩ ↦ ?_) hs)
-  -- Near a time at which the orbit is in the box, it stays in the open box.
-  have hev := (hΦ.continuousOn_apply_neg hz u ⟨hu0, huv.le.trans hv⟩).preimage_mem_nhdsWithin
-    ((isOpen_ball.prod isOpen_ball).mem_nhds (hopen u ⟨hu0, huv.le⟩ huK))
-  rw [← nhdsWithin_Ioo_eq_nhdsGT huv]
-  filter_upwards [nhdsWithin_mono _ (Ioo_subset_Icc_self.trans (Icc_subset_Icc hu0 hv)) hev]
-    with w hw
-  exact ⟨ball_subset_closedBall hw.1, ball_subset_closedBall hw.2⟩
+  have hv1 : Icc 0 v ⊆ Icc (0 : ℝ) 1 := Icc_subset_Icc le_rfl hv
+  have hV : ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r ⊆ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
+    prod_mono ball_subset_closedBall ball_subset_closedBall
+  have h0 : (0 : ℝ) ∈ Icc 0 v := ⟨le_rfl, hs.1.trans hs.2⟩
+  have hz0 : Φ (-0) z = z := by rw [neg_zero, hΦ.map_zero z hz]
+  have hzV : z ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r := hz0 ▸ hopen 0 h0 (hz0.symm ▸ hz)
+  have hseg := (isPreconnected_Icc.image _ ((hΦ.continuousOn_apply_neg hz).mono hv1))
+    |>.subset_of_closure_inter_subset (isOpen_ball.prod isOpen_ball) ⟨z, ⟨0, h0, hz0⟩, hzV⟩
+      (by
+        rintro _ ⟨hc, u, hu, rfl⟩
+        exact hopen u hu ((isClosed_closedBall.prod isClosed_closedBall).closure_subset_iff.2
+          hV hc))
+  exact hV (hseg (mem_image_of_mem _ hs))
 
 /-- **Short orbit segments from a compact subset of the open box stay in the box, uniformly,
 under a flow on the box.** Let `Φ` be a flow on the box of radius `r` over the times `[-1, 1]`

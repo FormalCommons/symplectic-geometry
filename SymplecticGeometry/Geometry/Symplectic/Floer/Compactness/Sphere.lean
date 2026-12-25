@@ -13,6 +13,7 @@ public import TauCeti.Geometry.Symplectic.Floer.Manifold
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Surface
 public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Dilation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Energy.Sphere
 import TauCeti.Analysis.Normed.Field.Inversion
@@ -619,8 +620,9 @@ theorem exists_smul_infty_eq_and_setIntegral_abs_floerEnergyDensity_zero_invChar
     ∃ B : GL (Fin 2) ℂ, B • (∞ : OnePoint ℂ) = A • ∞ ∧
       ∫ y in S, |ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
         (fun y ↦ w (B • invChart.symm (equivRealProdCLM.symm y))) y| < c := by
-  -- For a dilation `D`, the reading through `A * D` in the chart at `∞` is the reading `v` of `w`
-  -- through `A * σ`, where `σ • z = 1 / z`, composed with a scaling of the plane.
+  -- For a dilation `Diffeomorph.dilation a`, the reading through `A * Diffeomorph.dilation a` in
+  -- the chart at `∞` is the reading `v` of `w` through `A * σ`, where `σ • z = 1 / z`, composed
+  -- with a scaling of the plane.
   set σ : GL (Fin 2) ℂ := Matrix.GeneralLinearGroup.mkOfDetNeZero !![0, 1; 1, 0] (by simp)
   set v : ℝ × ℝ → M := fun y ↦ w ((A * σ) • (equivRealProdCLM.symm y : OnePoint ℂ))
   set f := ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v
@@ -633,26 +635,18 @@ theorem exists_smul_infty_eq_and_setIntegral_abs_floerEnergyDensity_zero_invChar
       (0 : ℝ × ℝ) |>.mono_left nhdsWithin_le_nhds
   obtain ⟨ε, hεc, hε⟩ := ((hlim.eventually (gt_mem_nhds hc)).and self_mem_nhdsWithin).exists
   obtain ⟨r, hr, hSr⟩ := hSb.subset_ball_lt 0 0
-  -- The dilation `D : z ↦ (r / ε) z` fixes `∞`, and is the scaling by `μ = ε / r` in the chart
-  -- at `∞`.
+  -- The dilation `diag(r / ε, 1)`, that is `z ↦ (r / ε) z`, fixes `∞`, and is the scaling by
+  -- `μ = ε / r` in the chart at `∞`.
   set μ : ℝ := ε / r
   have hμ : 0 < μ := div_pos hε hr
-  set D : GL (Fin 2) ℂ := Matrix.GeneralLinearGroup.mkOfDetNeZero !![((μ⁻¹ : ℝ) : ℂ), 0; 0, 1]
-    (by simp [hμ.ne'])
-  have hD : D • (∞ : OnePoint ℂ) = ∞ := by simp [D, smul_infty_eq_self_iff]
-  have hread : (fun y ↦ w ((A * D) • invChart.symm (equivRealProdCLM.symm y))) =
-      fun y ↦ v (μ • y) := by
+  set a : ({0}ᶜ : Set ℂ) := ⟨((μ⁻¹ : ℝ) : ℂ), by simp [hμ.ne']⟩
+  have hread :
+      (fun y ↦ w ((A * Diffeomorph.dilation a) • invChart.symm (equivRealProdCLM.symm y))) =
+        fun y ↦ v (μ • y) := by
     funext y
-    simp only [v, _root_.map_smul, Complex.real_smul, mul_smul]
-    congr 2
-    rw [← invChart_symm_eq_smul]
-    rcases eq_or_ne (equivRealProdCLM.symm y) 0 with h | h
-    · rw [h, mul_zero, invChart_symm_zero, hD]
-    · have hμz : (μ : ℂ) * equivRealProdCLM.symm y ≠ 0 :=
-        mul_ne_zero (by exact_mod_cast hμ.ne') h
-      rw [invChart_symm_of_ne_zero h, invChart_symm_of_ne_zero hμz, smul_some_eq_ite]
-      simp [D, mul_comm]
-  refine ⟨A * D, by rw [mul_smul, hD], ?_⟩
+    rw [mul_smul, Diffeomorph.dilation_smul_invChart_symm, invChart_symm_eq_smul, ← mul_smul]
+    simp [v, a, σ, Complex.real_smul]
+  refine ⟨A * Diffeomorph.dilation a, by rw [mul_smul, Diffeomorph.dilation_smul_infty], ?_⟩
   -- The integral of `|·|` of the rescaled density over `S` is that of `|f|` over the image of `S`.
   have himage := ω.setIntegral_abs_floerEnergyDensity_rescale (Ks := fun _ _ ↦ 0)
     (Kt := fun _ _ ↦ 0) (u := v) (c := 0) (ε := μ) S

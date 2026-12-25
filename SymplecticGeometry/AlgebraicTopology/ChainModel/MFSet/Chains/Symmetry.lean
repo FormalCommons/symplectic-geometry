@@ -149,16 +149,10 @@ theorem intChainComplexCross_comm :
     ComplexShape.val_σ_down_ℕ, Preadditive.zsmul_comp, Category.assoc,
     ιTensorObj_intChainComplexCross_f,
     intChainComplexPushforward_f, intChainComplexMap_f]
-  -- The modules of the complexes of chains over `ℤ` are the chains `intChains` only by
-  -- definition (`intChainComplex_X`), so the goal is not type-correct at reducible transparency
-  -- and `rw` with `ModuleCat.hom_comp` fails on it, as in
-  -- `intChainComplexCross_comp_intChainComplexPushforward`. We rewrite the braiding by
-  -- `ModuleCat.MonoidalCategory.braiding_hom_hom` inside a term, and `exact` then identifies it
-  -- with the goal through `ModuleCat.hom_comp` and `ModuleCat.hom_zsmul`, which are `rfl`.
-  exact ModuleCat.hom_ext ((intChainsCross_comm h).trans
-    (congrArg (fun f => (-1 : ℤ) ^ (p * q) • (Y'.intChainsCross Y X' X q p n _ ∘ₗ f))
-      (ModuleCat.MonoidalCategory.braiding_hom_hom ((Y.intChainComplex X).X p)
-        ((Y'.intChainComplex X').X q)).symm))
+  ext1
+  simp only [ModuleCat.hom_comp, ModuleCat.hom_zsmul, ModuleCat.hom_ofHom,
+    ModuleCat.MonoidalCategory.braiding_hom_hom, LinearMap.comp_assoc]
+  exact intChainsCross_comm h
 
 end Complex
 

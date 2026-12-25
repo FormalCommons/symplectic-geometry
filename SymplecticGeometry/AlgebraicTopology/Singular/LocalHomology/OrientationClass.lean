@@ -232,7 +232,8 @@ theorem localHomologyKPresheafSection_app_eq (K : Compacts (TopCat.of F)) {L : S
 
 /-- At the origin, the component of the orientation class is the generator
 `(ω.localHomologyIso R hF).inv` of `H_d(F, F ∖ {0}; R)`. -/
-@[simp]
+-- Not `@[simp]`: the statement is about `TopCat.of` spaces, and `simp only` with this lemma does
+-- not close a goal equal to it, since `simp` sees those spaces in another form.
 theorem localHomologyKPresheafSection_app_singleton_zero :
     (ω.localHomologyKPresheafSection R hF).app (op {0}) = (ω.localHomologyIso R hF).inv := by
   rw [localHomologyKPresheafSection_app_eq R ω hF {0} (starConvex_singleton 0)
