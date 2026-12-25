@@ -73,6 +73,8 @@ section DilationMatrix
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [DecidableEq 𝕜]
 
+attribute [simp] dilation_smul_coe dilation_smul_infty
+
 /-- The dilation `diag(c, 1)` of the projective line fixes `0`. -/
 theorem dilation_smul_zero (c : ({0}ᶜ : Set 𝕜)) :
     dilation c • ((0 : 𝕜) : OnePoint 𝕜) = ((0 : 𝕜) : OnePoint 𝕜) := by
@@ -80,6 +82,7 @@ theorem dilation_smul_zero (c : ({0}ᶜ : Set 𝕜)) :
 
 /-- **The dilation `z ↦ c * z` in the chart at `∞`.** Read in the inverted chart `invChart`, the
 dilation `diag(c, 1)` of the projective line is the scaling `w ↦ c⁻¹ * w` of `𝕜`. -/
+@[simp]
 theorem dilation_smul_invChart_symm [ProperSpace 𝕜] (c : ({0}ᶜ : Set 𝕜)) (w : 𝕜) :
     dilation c • invChart.symm w = invChart.symm ((c : 𝕜)⁻¹ * w) := by
   have hc : (c : 𝕜) ≠ 0 := c.property

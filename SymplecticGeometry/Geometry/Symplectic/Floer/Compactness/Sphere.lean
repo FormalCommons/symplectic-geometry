@@ -620,8 +620,9 @@ theorem exists_smul_infty_eq_and_setIntegral_abs_floerEnergyDensity_zero_invChar
     ∃ B : GL (Fin 2) ℂ, B • (∞ : OnePoint ℂ) = A • ∞ ∧
       ∫ y in S, |ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
         (fun y ↦ w (B • invChart.symm (equivRealProdCLM.symm y))) y| < c := by
-  -- For a dilation `D`, the reading through `A * D` in the chart at `∞` is the reading `v` of `w`
-  -- through `A * σ`, where `σ • z = 1 / z`, composed with a scaling of the plane.
+  -- For a dilation `Diffeomorph.dilation a`, the reading through `A * Diffeomorph.dilation a` in
+  -- the chart at `∞` is the reading `v` of `w` through `A * σ`, where `σ • z = 1 / z`, composed
+  -- with a scaling of the plane.
   set σ : GL (Fin 2) ℂ := Matrix.GeneralLinearGroup.mkOfDetNeZero !![0, 1; 1, 0] (by simp)
   set v : ℝ × ℝ → M := fun y ↦ w ((A * σ) • (equivRealProdCLM.symm y : OnePoint ℂ))
   set f := ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v
