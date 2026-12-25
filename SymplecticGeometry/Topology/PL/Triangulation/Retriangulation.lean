@@ -202,11 +202,11 @@ theorem toOrderedTriangulation_e_apply (r : s.Retriangulation)
 triangulation homeomorphism of `r.toOrderedTriangulation` is the inverse of `r.homeomorph`. -/
 theorem realizationHomeomorph_toOrderedTriangulation_e_symm (r : s.Retriangulation) (x : M) :
     Vertex.realizationHomeomorph r.complex (r.toOrderedTriangulation.e.symm x) =
-      r.homeomorph.symm x :=
+      r.homeomorph.symm x := by
+  rw [toOrderedTriangulation_e]
   -- The realization of `r.toOrderedTriangulation.K` is that of `Vertex.vertexScheme r.complex` by
-  -- definition, and the inverse of a composite of homeomorphisms is the composite of the inverses
-  -- (`Homeomorph.symm_trans_apply`, which is `rfl`); `rw` cannot see through the first.
-  (Vertex.realizationHomeomorph r.complex).apply_symm_apply (r.homeomorph.symm x)
+  -- definition, which `rw` cannot see through.
+  exact (Vertex.realizationHomeomorph r.complex).apply_symm_apply (r.homeomorph.symm x)
 
 /-- In the barycentric coordinates of `s`, the triangulation homeomorphism of
 `r.toOrderedTriangulation` is the comparison map of the realization of the vertex scheme of
@@ -293,6 +293,7 @@ theorem coe_default_e_symm_apply (x : M) :
   classical
   -- `defaultVerticesOrderIso` as a bijection onto `Vertex default.complex`.
   let e : s.ι ≃ Vertex (default : s.Retriangulation).complex := defaultVerticesOrderIso.toEquiv
+  rw [toOrderedTriangulation_e, Homeomorph.symm_trans_apply]
   -- The complex and vertex type of `default.toOrderedTriangulation` are
   -- `Vertex.vertexScheme default.complex` and `Vertex default.complex` by definition; `change`
   -- states the goal on the latter, where the lemmas of `Vertex` apply.
