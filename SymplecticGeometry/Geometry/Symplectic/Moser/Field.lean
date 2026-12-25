@@ -16,6 +16,8 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Family
 import TauCeti.Geometry.Symplectic.Hamiltonian.CanonicalTransformation
 import TauCeti.Geometry.Manifold.Flow.TimeDependent.Complete
+import SymplecticGeometry.Analysis.Asymptotics.IsInvertible
+import TauCeti.Analysis.Calculus.FDeriv.Basic
 import SymplecticGeometry.Topology.VectorBundle.Basic
 
 /-!
@@ -368,36 +370,14 @@ theorem hasFDerivAt_mpullbackWithin_moserField [CompleteSpace E] [I.Boundaryless
     exact (congrArg norm (ContinuousAlternatingMap.ofSubsingleton_flatL_apply _ _)).trans
       ((congrArg norm h.symm).trans (norm_smul _ _))
   -- The inverses of `σ'_t♭(z)` are bounded near `z₀`, so `X'_t = O(β'_t)`.
-  set G : E → (E →L[ℝ] ℝ) →L[ℝ] E := fun z ↦ (F z).inverse
-  -- Name the operator norm instance: inferring it through the dual space times out.
-  let : NormedAddCommGroup ((E →L[ℝ] ℝ) →L[ℝ] E) := ContinuousLinearMap.toNormedAddCommGroup
-  have hGc : ContinuousAt G z₀ :=
-    (hF₀.contDiffAt_map_inverse (n := 0)).continuousAt.comp hFc
-  have hbig : V =O[𝓝 z₀] RoughForm.inChartAt βt.val x := by
-    refine Asymptotics.IsBigO.of_bound ((‖G z₀‖ + 1) * (‖κ z₀‖ + 1)) ?_
-    filter_upwards [hFc.eventually hF₀.eventually_nhds, hkey,
-      hGc.norm.eventually (gt_mem_nhds (lt_add_one ‖G z₀‖)),
-      hκc.norm.eventually (gt_mem_nhds (lt_add_one ‖κ z₀‖))] with z hzF hzk hzG hzκ
-    calc ‖V z‖ = ‖G z (F z (V z))‖ := by rw [hzF.inverse_apply_self]
-      _ ≤ ‖G z‖ * ‖F z (V z)‖ := (G z).le_opNorm _
-      _ = ‖G z‖ * (‖κ z‖ * ‖RoughForm.inChartAt βt.val x z‖) := by rw [hzk]
-      _ ≤ (‖G z₀‖ + 1) * ((‖κ z₀‖ + 1) * ‖RoughForm.inChartAt βt.val x z‖) := by
-        gcongr
-      _ = _ := by ring
+  have hbig : V =O[𝓝 z₀] RoughForm.inChartAt βt.val x :=
+    (Asymptotics.isBigO_apply_of_continuousAt_of_isInvertible hFc hF₀ V).trans
+      (Asymptotics.IsBigO.of_bound (‖κ z₀‖ + 1) (by
+        filter_upwards [hkey, hκc.norm.eventually_le_const (lt_add_one ‖κ z₀‖)] with z hzk hzκ
+        rw [hzk]
+        exact mul_le_mul_of_nonneg_right hzκ (norm_nonneg _)))
   -- The one-form vanishes to first order at `z₀`, hence so does `X'_t`.
-  have hβ₀ : RoughForm.inChartAt βt.val x z₀ = 0 :=
-    (RoughForm.inChartAt_extChartAt_self _ x).trans hβx
-  have hV₀ : V z₀ = 0 := by
-    have h : moserField σ β ρ t ((extChartAt I x).symm z₀) = 0 :=
-      moserField_eq_zero_of_apply_eq_zero (by rw [extChartAt_to_inv]; exact hβx)
-    simp only [V]
-    rw [VectorField.mpullbackWithin_apply, h, map_zero]
-    -- The zero of the tangent space of the model space is the zero of `E`.
-    rfl
-  have hβo := hβ.isLittleO
-  simp only [hβ₀, sub_zero, zero_apply] at hβo
-  exact .of_isLittleO (by
-    simpa only [hV₀, sub_zero, zero_apply] using hbig.trans_isLittleO hβo)
+  exact hbig.hasFDerivAt_zero hβ ((RoughForm.inChartAt_extChartAt_self _ x).trans hβx)
 
 /-- **The Moser field of invariant data is invariant.** If a diffeomorphism `g` of `M` preserves
 the slice `σ_t` of the two-form `σ`, the slice `β_t` of the one-form `β` and the cutoff
