@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Comparison
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Limit.Loop
-import Mathlib.Data.Fintype.Order
+import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.FiniteTermDecay
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.SmoothedAbs
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
@@ -58,21 +58,6 @@ that of `Φ.limitLoopAtTop - δ i`. This file fixes which rates `δ` are allowed
 public noncomputable section
 
 open Set Filter Topology TauCeti
-
-/-- **Shifting by a real multiple of `i` keeps a map infinitesimally symplectic** for
-`Im ⟪·, ·⟫`: multiplication by `i` is skew for the Hermitian product. -/
-theorem ContinuousLinearMap.im_inner_add_smul_I_smul_id_add_eq_zero {F : Type*}
-    [NormedAddCommGroup F] [InnerProductSpace ℂ F] {T : F →L[ℝ] F}
-    (hT : ∀ v w, (inner ℂ (T v) w).im + (inner ℂ v (T w)).im = 0) (r : ℝ) (v w : F) :
-    (inner ℂ ((T + r • Complex.I • ContinuousLinearMap.id ℝ F) v) w).im +
-      (inner ℂ v ((T + r • Complex.I • ContinuousLinearMap.id ℝ F) w)).im = 0 := by
-  have hI : (inner ℂ (r • Complex.I • v) w).im + (inner ℂ v (r • Complex.I • w)).im = 0 := by
-    rw [← Complex.coe_smul, ← Complex.coe_smul, inner_smul_left, inner_smul_left,
-      inner_smul_right, inner_smul_right]
-    simp
-  simp only [add_apply, smul_apply, ContinuousLinearMap.id_apply, inner_add_left, inner_add_right,
-    Complex.add_im]
-  linarith [hT v w]
 
 namespace SymplecticGeometry
 
@@ -235,16 +220,6 @@ theorem isAdmissibleWeight_iff (Φ : ∀ i, x.CylinderFrame i F) (κ : ℝ → �
   ⟨fun h ↦ ⟨h.pos, h.contDiff, h.exists_deriv_eq, h.det_shiftedLimitLoopAtBot_ne_zero,
     h.det_shiftedLimitLoopAtTop_ne_zero, h.exists_norm_inverse_comp_cylinderFiniteTerm_le_exp⟩,
     fun ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩ ↦ ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩⟩
-
-/-- **The finite term decays in the frames at every rate**, uniformly over the finitely many
-cylinders: the form of the last condition of `IsAdmissibleWeight`, for every rate `ν`. -/
-theorem exists_norm_inverse_comp_cylinderFiniteTerm_le_exp (Φ : ∀ i, x.CylinderFrame i F)
-    (ν : ℝ) : ∃ C : ℝ, ∀ i, ∀ z : ℝ × ℝ,
-      ‖(Φ i z).inverse ∘L x.cylinderFiniteTerm w i z‖ ≤ C * Real.exp (-ν * |z.1|) := by
-  choose C hC using fun i ↦ (Φ i).exists_norm_inverse_comp_cylinderFiniteTerm_le_exp w ν
-  obtain ⟨C', hC'⟩ := Finite.exists_le C
-  exact ⟨C', fun i z ↦ (hC i z).trans
-    (mul_le_mul_of_nonneg_right (hC' i) (Real.exp_pos _).le)⟩
 
 /-- **Small rates are admissible.** For frames `Φ i` along the cylinders, there is `δ₀ > 0` such
 that every `δ ∈ (0, δ₀)` is the rate of an admissible weight `κ`. -/
