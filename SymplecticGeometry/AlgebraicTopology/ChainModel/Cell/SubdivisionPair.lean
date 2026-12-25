@@ -50,7 +50,7 @@ itself, it has such a map too, and the map of `L` factors through it along the m
 * `SymplecticGeometry.PLCell.realizationPolyhedronPairHom_comp_subdivisionPairHom`: the map of
   pairs of `L` is the map of pairs of a map `|V(L)| → |V(K)|` over the coordinate space followed
   by the map of pairs of the stratum complex `K` itself.
-* `SymplecticGeometry.PLCell.coe_e_symm_subdivisionPairHom_fst_apply`: the barycentric coordinate
+* `SymplecticGeometry.PLCell.coord_subdivisionPairHom_fst_apply`: the barycentric coordinate
   vector of the image of a point `x` is `L.realizationToAmbient x`.
 
 ## References
@@ -113,7 +113,7 @@ For a finite subdivision `L` of the stratum complex of a stratum `s` of a cell `
 pairs from the realization of the vertex scheme of `L`, with the polyhedron of its pseudomanifold
 boundary in degree `X.dim s`, to the closed stratum of `s`, with the union of the closed strata
 below `s`. It sends a point `x` to the point of `X` whose barycentric coordinate vector is
-`L.realizationToAmbient x` (`PLCell.coe_e_symm_subdivisionPairHom_fst_apply`). -/
+`L.realizationToAmbient x` (`PLCell.coord_subdivisionPairHom_fst_apply`). -/
 def subdivisionPairHom (h : L.IsSubdivision (X.stratumComplex s)) (hL : L.faces.Finite) :
     realizationPolyhedronPair L.vertexScheme
         (pseudomanifoldBoundary_le L.vertexScheme.toPreAbstractSimplicialComplex (X.dim s)) ⟶
@@ -134,14 +134,14 @@ def subdivisionPairHom (h : L.IsSubdivision (X.stratumComplex s)) (hL : L.faces.
 /-- The point of `X` that `PLCell.subdivisionPairHom` gives a point `x` has barycentric
 coordinate vector `L.realizationToAmbient x`. -/
 @[simp]
-theorem coe_e_symm_subdivisionPairHom_fst_apply (h : L.IsSubdivision (X.stratumComplex s))
+theorem coord_subdivisionPairHom_fst_apply (h : L.IsSubdivision (X.stratumComplex s))
     (hL : L.faces.Finite)
     (x : (realizationPolyhedronPair L.vertexScheme
       (pseudomanifoldBoundary_le L.vertexScheme.toPreAbstractSimplicialComplex (X.dim s))).fst) :
-    ⇑(X.triangulation.e.symm (TopPair.Hom.fst (subdivisionPairHom h hL) x).val).val =
+    X.triangulation.coord (TopPair.Hom.fst (subdivisionPairHom h hL) x).val =
       L.realizationToAmbient x.val := by
   rw [subdivisionPairHom, TopPair.ofInclusionMap_fst_apply, ContinuousMap.coe_mk,
-    Homeomorph.symm_apply_apply, coe_coordinateRealizationMap_apply]
+    OrderedTriangulation.coord_e_apply, coe_coordinateRealizationMap_apply]
 
 /-- **The map of pairs of a finite subdivision factors through the subdivision.** For a finite
 subdivision `L` of the stratum complex `K` of `s`, and a continuous map `ψ : |V(L)| → |V(K)|` of
@@ -160,8 +160,8 @@ theorem realizationPolyhedronPairHom_comp_subdivisionPairHom [Fintype X.triangul
         (finite_faces_stratumComplex s) =
     subdivisionPairHom h hL := by
   refine closedStratumPair_hom_ext X fun x ↦ ?_
-  rw [TopPair.Hom.fst_comp, TopCat.comp_app, coe_e_symm_subdivisionPairHom_fst_apply,
-    coe_e_symm_subdivisionPairHom_fst_apply,
+  rw [TopPair.Hom.fst_comp, TopCat.comp_app, coord_subdivisionPairHom_fst_apply,
+    coord_subdivisionPairHom_fst_apply,
     Geometry.SimplicialComplex.IsSubdivision.coe_realizationPolyhedronPairHom_fst_apply,
     hψ]
 

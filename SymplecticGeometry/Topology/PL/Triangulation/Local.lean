@@ -70,19 +70,19 @@ theorem isPLMap_of_forall_exists_isPLMap_comp {s : OrderedTriangulation M}
   refine ⟨V, hV, (hmemV y).mpr hyU, K ∘ G, ?_, fun y' hy' => ?_⟩
   · -- A coordinate vector of the realization in `V` is that of a point `g p` of `U`.
     have hsub : (range fun y : Realization s.K => (y.val : s.ι → ℝ)) ∩ V ⊆
-        range fun p => ((s.e.symm (g p)).val : s.ι → ℝ) := by
+        range (s.coord ∘ g) := by
       rintro _ ⟨⟨y', rfl⟩, hy'⟩
       obtain ⟨p, hp⟩ := hUg ((hmemV y').mp hy')
-      refine ⟨p, ?_⟩
-      simp only [hp, Homeomorph.symm_apply_apply]
+      exact ⟨p, by simp [hp]⟩
     refine hK.comp (hG.mono hsub) fun z hz => ?_
     obtain ⟨p, rfl⟩ := hsub hz
-    exact ⟨s'.e.symm p, (hGg p).symm⟩
+    exact ⟨s'.e.symm p, ((hGg p).trans (s'.coord_apply p)).symm⟩
   · obtain ⟨p, hp⟩ := hUg ((hmemV y').mp hy')
-    have hy'p : (y'.val : s.ι → ℝ) = (s.e.symm (g p)).val := by
-      rw [hp, Homeomorph.symm_apply_apply]
-    have hpU : g p ∈ U := hp ▸ (hmemV y').mp hy'
-    rw [Function.comp_apply, hy'p, hGg, hKk, Homeomorph.apply_symm_apply, ← hfk p hpU, hp]
+    obtain ⟨q, rfl⟩ := s'.e.surjective p
+    have hy'p : (y'.val : s.ι → ℝ) = s.coord (g (s'.e q)) := by
+      rw [hp, coord_e_apply]
+    have hpU : g (s'.e q) ∈ U := hp ▸ (hmemV y').mp hy'
+    rw [Function.comp_apply, hy'p, hGg, coord_e_apply, hKk, ← hfk _ hpU, hp]
 
 end OrderedTriangulation
 
