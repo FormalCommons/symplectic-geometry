@@ -1422,8 +1422,10 @@ of `ċ` and `ė`, `ContinuousLinearMap.index_restrict`
   cylinder `i` (the operator of `Φ.frameCoeff - deriv κ • fst`) has the
   same index on `W1p F r` as on `H1 F`. The two kernels are equal:
   a solution in `W1p F r` is smooth (Tau Ceti's
-  `contDiff_add_continuousValue_of_ae_eq_zero`) and decays exponentially
-  with its derivatives (`Sobolev/Decay.lean`), so it is in `H1 F`; one
+  `contDiff_add_continuousValue_of_ae_eq_zero`) and decays exponentially,
+  with its jet in `L²` on windows (`Sobolev/Decay.lean`, for the weighted
+  field, the right-hand side zero and a small rate `μ > 0`), so it is in
+  `H1 F`; one
   in `H1 F` is in `W1p F r` by the window-by-window estimates of
   `Analysis/Sobolev/Cylinder/LpEstimate.lean`. The two cokernels have the
   same dimension: an element of `L^{r'}`, $r'=r/(r-1)<2$, that annihilates
