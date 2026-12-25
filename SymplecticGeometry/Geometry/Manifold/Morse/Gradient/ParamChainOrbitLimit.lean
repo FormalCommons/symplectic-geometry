@@ -571,9 +571,8 @@ theorem IsGluingTower.continuous_chainLevelPoints
   have hpc := fun p ↦ ht.mem_paramChains_of_isBrokenEndChainsChart he p
   have hrun := fun p ↦ he.runsAlongBroken ht.isGluingChart.le_one p
   -- The box parameters of the chains of the ends lie in `[0, a] ⊆ [0, 1]`.
-  have hτ : ∀ p i, (e p : Chains M (n + 1)).2.1 i ∈ Icc (0 : ℝ) 1 := fun p i ↦
-    have h := ((mem_brokenEndChains_iff _).1 (e p).property).2.1 i (mem_univ i)
-    ⟨h.1, h.2.trans (he.le_size.trans ht.isGluingChart.le_one)⟩
+  have hτ : ∀ p i, (e p : Chains M (n + 1)).2.1 i ∈ Icc (0 : ℝ) 1 :=
+    he.param_mem_Icc ht.isGluingChart.le_one
   -- The orbits of a chain do not depend on the fields `ρ₀`, `r` and `T` of the data.
   have hD : ∀ c : Chains M (n + 1), D'.chainOrbits c = D.chainOrbits c := fun c ↦ by
     rw [chainOrbits_def, chainOrbits_def]

@@ -382,12 +382,8 @@ def intChainComplexCross :
           HomologicalComplex.mapBifunctor.D₂ _ _ (curriedTensor _) (ComplexShape.down ℕ)
             (n + 1) n :=
       HomologicalComplex.mapBifunctor.d_eq _ _ _ _ _ _
-    -- `erw`: the summands of the tensor product are modules of `Y.intChainComplex X`, which are the
-    -- chains `intChains` only by definition (`intChainComplex_X`), so `rw` sees an ill-typed goal;
-    -- for the same reason `ModuleCat.hom_comp` and `ModuleCat.hom_whiskerLeft` cannot rewrite the
-    -- goals below; `exact` closes them by the Leibniz rule, as those two lemmas are `rfl`.
-    erw [HomologicalComplex.ι_mapBifunctorDesc_assoc]
-    rw [← Category.assoc, hd, Preadditive.comp_add, Preadditive.add_comp]
+    rw [HomologicalComplex.ι_mapBifunctorDesc_assoc, ← Category.assoc, hd, Preadditive.comp_add,
+      Preadditive.add_comp]
     have h' : p + q = n + 1 := h
     rcases p with _ | p <;> rcases q with _ | q
     · omega
@@ -395,20 +391,25 @@ def intChainComplexCross :
       rw [ChainComplex.ιTensorObj_D₁_zero, Limits.zero_comp, zero_add,
         ChainComplex.ιTensorObj_D₂_succ, Preadditive.zsmul_comp, Category.assoc, pow_zero,
         one_smul]
-      erw [HomologicalComplex.ι_mapBifunctorDesc]
-      rw [intChainComplex_d, intChainComplex_d]
-      exact ModuleCat.hom_ext (intDifferential_comp_intChainsCross_zero_left h')
+      rw [HomologicalComplex.ι_mapBifunctorDesc, intChainComplex_d, intChainComplex_d]
+      ext1
+      simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_whiskerLeft]
+      exact intDifferential_comp_intChainsCross_zero_left h'
     · obtain rfl : p = n := by omega
       rw [ChainComplex.ιTensorObj_D₂_zero, Limits.zero_comp, add_zero,
         ChainComplex.ιTensorObj_D₁_succ, Category.assoc]
-      erw [HomologicalComplex.ι_mapBifunctorDesc]
-      rw [intChainComplex_d, intChainComplex_d]
-      exact ModuleCat.hom_ext (intDifferential_comp_intChainsCross_zero_right h')
+      rw [HomologicalComplex.ι_mapBifunctorDesc, intChainComplex_d, intChainComplex_d]
+      ext1
+      simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_whiskerRight]
+      exact intDifferential_comp_intChainsCross_zero_right h'
     · rw [ChainComplex.ιTensorObj_D₁_succ, ChainComplex.ιTensorObj_D₂_succ, Category.assoc,
         Preadditive.zsmul_comp, Category.assoc]
-      erw [HomologicalComplex.ι_mapBifunctorDesc, HomologicalComplex.ι_mapBifunctorDesc]
-      rw [intChainComplex_d, intChainComplex_d, intChainComplex_d]
-      exact ModuleCat.hom_ext (intDifferential_comp_intChainsCross h')
+      rw [HomologicalComplex.ι_mapBifunctorDesc, HomologicalComplex.ι_mapBifunctorDesc,
+        intChainComplex_d, intChainComplex_d, intChainComplex_d]
+      ext1
+      simp only [ModuleCat.hom_add, ModuleCat.hom_comp, ModuleCat.hom_zsmul, ModuleCat.hom_ofHom,
+        ModuleCat.hom_whiskerLeft, ModuleCat.hom_whiskerRight]
+      exact intDifferential_comp_intChainsCross h'
 
 /-- On the summand of degrees `(p, q)` of the tensor product, the cross product of complexes is
 the cross product of chains `SymplecticGeometry.MFSet.intChainsCross`. -/
@@ -882,7 +883,8 @@ theorem intChainComplexCross_assoc :
   have h' : p + q + r = n := h
   rw [mapBifunctor₁₂.ι_eq_whiskerRight _ _ _ p q r (p + q) n rfl h']
   simp only [comp_f, Category.assoc, ι_whiskerRight_assoc, ιTensorObj_intChainComplexCross_f_assoc]
-  rw [ι_ι_associator_hom_assoc _ _ _ p q r (p + q) (q + r) n rfl rfl h' (by omega),
+  rw [ι_ι_associator_hom_assoc (Y.intChainComplex X) (Y'.intChainComplex X')
+      (Y''.intChainComplex X'') p q r (p + q) (q + r) n rfl rfl h' (by omega),
     ι_whiskerLeft_assoc, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc]
   rw [ιTensorObj_intChainComplexCross_f, ιTensorObj_intChainComplexCross_f,
     ιTensorObj_intChainComplexCross_f, intChainComplexPushforward_f, intChainComplexMap_f]
