@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
+public import SymplecticGeometry.Topology.Sheaves.Equivariant.Stalk
 
 /-!
 # The equivariant structure of the orientation sheaf
@@ -16,7 +17,10 @@ normed space, by homeomorphisms `ρ : G →* (M ≃ₜ M)`. Each `ρ g` transpor
 of `M` to itself (`SymplecticGeometry.orientationSheafPushforwardIsoOfIsHomeomorph`), and the
 transport respects the identity and composition. So these isomorphisms are a `G`-equivariant
 structure on `orientationSheaf k M I`, in the sense of `SymplecticGeometry.EquivariantStructure`:
-`SymplecticGeometry.orientationSheafEquivariantStructure`.
+`SymplecticGeometry.orientationSheafEquivariantStructure`. At a point `x` fixed by `ρ g`, the
+action of `g` on the stalk at `x` (`SymplecticGeometry.EquivariantStructure.stalkAction`) is the
+stalk endomorphism of the homeomorphism `ρ g`
+(`SymplecticGeometry.stalkAction_orientationSheafEquivariantStructure`).
 
 Nothing more is asked of the action: every homeomorphism of `M` maps the manifold interior onto
 itself (`IsLocalHomeomorph.preimage_modelWithCorners_interior`), and the transport is
@@ -38,6 +42,8 @@ along a composite followed by the isomorphism of that composite: of `f ∘ σ g`
 * `SymplecticGeometry.orientationSheafEquivariantStructure`: the equivariant structure, whose
   isomorphism of `g` is the transport along `ρ g`
   (`SymplecticGeometry.orientationSheafEquivariantStructure_iso`).
+* `SymplecticGeometry.stalkAction_orientationSheafEquivariantStructure`: its action on the stalk
+  at a fixed point is `SymplecticGeometry.orientationSheafStalkEndOfIsHomeomorph`.
 * `SymplecticGeometry.isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom`: the isomorphism
   of orientation sheaves along an equivariant local homeomorphism is equivariant.
 
@@ -120,6 +126,21 @@ theorem orientationSheafEquivariantStructure_iso {G : Type*} [Monoid G] (ρ : G 
       (TopCat.Sheaf.forget _ _).mapIso (orientationSheafPushforwardIsoOfIsHomeomorph k I I
         (ρ g).toContinuousMap (ρ g).isHomeomorph) :=
   (rfl)
+
+/-- For `g` fixing `x`, the action of `g` on the stalk at `x` of the orientation sheaf, through
+its equivariant structure, is the stalk endomorphism `orientationSheafStalkEndOfIsHomeomorph` of
+the homeomorphism `ρ g` at `x`. -/
+theorem stalkAction_orientationSheafEquivariantStructure {G : Type*} [Monoid G]
+    (ρ : G →* (M ≃ₜ M)) {g : G} {x : M} (hg : ρ g x = x) :
+    (orientationSheafEquivariantStructure k I ρ).stalkAction hg =
+      orientationSheafStalkEndOfIsHomeomorph k I (ρ g).toContinuousMap (ρ g).isHomeomorph x
+        hg := by
+  rw [EquivariantStructure.stalkAction_def, orientationSheafEquivariantStructure_iso]
+  refine Eq.symm ((orientationSheafStalkEndOfIsHomeomorph_def k I _ _ x hg).trans ?_)
+  -- `exact`: `actionHom ρ g` is `TopCat.ofHom (ρ g).toContinuousMap`, and the proofs that `ρ g` is
+  -- a homeomorphism or an inducing map are stated for `⇑(ρ g)`, only up to unfolding
+  exact congrArg (fun e : _ ≅ _ ↦ CategoryStruct.comp e.hom _)
+    (orientationSheafStalkIsoOfIsHomeomorph_def k I I _ _ x)
 
 section LocalHomeomorph
 

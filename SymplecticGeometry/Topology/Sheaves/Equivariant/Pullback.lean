@@ -42,7 +42,9 @@ restricted action.
   of `f^* F`, whose isomorphism of `g` has inverse `pullbackAction`, read through
   `TopCat.Sheaf.pushforwardObjIso` (`EquivariantStructure.pullback_iso_inv`), and is the action
   of `g⁻¹` on sections
-  (`EquivariantStructure.pullback_iso_hom_app`).
+  (`EquivariantStructure.pullback_iso_hom_app`); on the images of sections of `F` under the unit,
+  `g` acts through `e`
+  (`EquivariantStructure.pullbackPushforwardUnit_app_comp_pullback_iso_hom_app`).
 * `SymplecticGeometry.EquivariantStructure.restrict`: the restriction of an equivariant sheaf to
   a subset that each `ρ g` maps into itself, for the restricted action `TopCat.restrictAction`
   (`EquivariantStructure.restrict_def`), with its action on stalks
@@ -388,6 +390,23 @@ theorem pullbackPushforwardUnit_app_comp_pullback_iso_inv_app
             (eqToHom (congrArg op (map_map_actionHom_obj f hf g U))) := by
   rw [pullback_iso_inv, NatTrans.comp_app, Sheaf.pushforwardObjIso_hom_app]
   exact e.pullbackPushforwardUnit_app_comp_pullbackAction_app f hf g U
+
+/-- On the image under the unit `F ⟶ f_* f^* F` of a section of `F` over `ρ(g)⁻¹ U`, restricted
+along `f⁻¹ (ρ(g)⁻¹ U) = σ(g)⁻¹ (f⁻¹ U)`, the isomorphism of `g` of `pullback` is the isomorphism
+of `g` of `e`, followed by the unit over `U`. -/
+@[reassoc]
+theorem pullbackPushforwardUnit_app_comp_pullback_iso_hom_app
+    (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) (U : Opens Y) :
+    (Sheaf.pullbackPushforwardUnit f F).app (op ((Opens.map (actionHom ρ g)).obj U)) ≫
+        ((Sheaf.pullback A f).obj F).obj.map
+          (eqToHom (congrArg op (map_map_actionHom_obj f hf g U))) ≫
+        ((e.pullback f hf).iso g).hom.app (op ((Opens.map f).obj U)) =
+      (e.iso g).hom.app (op U) ≫ (Sheaf.pullbackPushforwardUnit f F).app (op U) := by
+  rw [← cancel_epi ((e.iso g).inv.app (op U)), Iso.inv_hom_id_app_assoc,
+    ← pullbackPushforwardUnit_app_comp_pullback_iso_inv_app_assoc e f hf, Iso.inv_hom_id_app]
+  -- the identity is that of the sections of `f^* F` over `f⁻¹ U`, the target of the unit only
+  -- after unfolding the pushforward along `f`
+  exact Category.comp_id _
 
 /-- On sections over `V`, the isomorphism of `g` of `pullback` is the action of `g⁻¹` over
 `σ(g)⁻¹ V`, read through `TopCat.Sheaf.pushforwardObjObjIso`, followed by the restriction along

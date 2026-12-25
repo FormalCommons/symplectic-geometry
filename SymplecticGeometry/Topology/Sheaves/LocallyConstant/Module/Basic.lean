@@ -240,8 +240,10 @@ theorem locallyConstantModuleCatSheafFunctor_obj (M : ModuleCat.{w} k) :
 -- would then fail on `F.map f ≫ 𝟙 _ = F.map f` and on `F.map e.hom ≫ F.map e.inv = 𝟙 _`, for
 -- `F = locallyConstantModuleCatSheafFunctor X k`,
 -- which it proves while this lemma is untagged.
--- Stated in the type of the right side, which is that of the left side only up to unfolding:
--- `simp` closes the goal `a = a` that a rewrite leaves only when the equation has the type of `a`.
+-- Stated in the type of the right side, which is that of the left side only up to unfolding, so
+-- that `simp only` with this lemma proves its statement. A goal stated in the type of the left
+-- side is left at `b = b` after the rewrite, since `simp` closes that only in the type of `b`;
+-- `rw` closes it.
 theorem locallyConstantModuleCatSheafFunctor_map {M N : ModuleCat.{w} k} (f : M ⟶ N) :
     Eq (α := locallyConstantModuleCatSheaf X k M ⟶ locallyConstantModuleCatSheaf X k N)
       ((locallyConstantModuleCatSheafFunctor X k).map f)
