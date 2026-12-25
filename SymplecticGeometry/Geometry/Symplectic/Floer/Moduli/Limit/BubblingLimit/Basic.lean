@@ -323,17 +323,15 @@ theorem cylinderCoord_attachmentPoint_componentEquiv_inr (x : (i : Fin (L.k + 1)
 /-- **The map of the tree of spheres at `x`** on its glued curve: the sphere `L.sphere x a` on
 the component of the level `a`. It is `BubbleLevelTree.lift` of the spheres, which agree at the
 nodes by the field `isAttached_sphere`. -/
-def treeMap (x : (i : Fin (L.k + 1)) × L.Z i) : GluedCurve (L.tree x).treeCurve.data → M :=
+def treeMap (x : (i : Fin (L.k + 1)) × L.Z i) : GluedCurve (L.tree x).nodeData → M :=
   (L.tree x).lift (L.sphere x) (L.isAttached_sphere x)
 
 theorem treeMap_def (x : (i : Fin (L.k + 1)) × L.Z i) :
     L.treeMap x = (L.tree x).lift (L.sphere x) (L.isAttached_sphere x) :=
   (rfl)
 
--- Not `@[simp]`: the key of the left side keeps projections of structure-valued terms
--- (`#discr_tree_simp_key` shows them) that `simp` reduces in the goal, so `simp` does not find
--- the lemma, not even on its own statement.
 /-- **The map of a tree of spheres reads as the sphere of each level.** -/
+@[simp]
 theorem treeMap_mk (x : (i : Fin (L.k + 1)) × L.Z i) (a : (L.tree x).ι) (z : OnePoint ℂ) :
     L.treeMap x (Quotient.mk _ ⟨a, z⟩) = L.sphere x a z := by
   rw [treeMap_def, BubbleLevelTree.lift_mk]
