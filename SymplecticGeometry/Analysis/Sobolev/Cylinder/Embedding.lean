@@ -244,9 +244,9 @@ theorem exists_eLpNorm_le_mul_add_eLpNorm_jet [FiniteDimensional ℝ V] {q : ℝ
         simp only [w, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
           Matrix.head_cons, Matrix.tail_cons]
         ring
+
 /-- **Exponential window bounds of a section from those of its jet.** Fix `1 ≤ q < ∞` and a `C¹`
 map `ξ : ℝ × ℝ → V`, periodic in `t` with period one. Suppose that, for every `r` in a set `T`,
-`ξ : ℝ × ℝ → V` be a `C¹` map of period one in `t`. Suppose that, for every `r` in a set `T`,
 `‖jet ξ‖_{L²(W_r)} ≤ A e^{l r}`, where `W_r = [r, r + 1] × [0, 1]`, and that `r - 1` and `r + 1`
 lie in `T` for every `r ∈ T` outside a compact interval `[s₁, s₂]`. Then there is `C` such that
 `‖ξ‖_{L^q(W_s)} ≤ C e^{l s}` for every `s ∈ T`. -/
