@@ -15,6 +15,11 @@ from the model vector space, at each point of the chart target. Mathlib states t
 range of the model and on the whole target; `mdifferentiableAt_extChartAt_symm` is the pointwise
 form.
 
+A map from a normed space that is differentiable at a point stays differentiable there when read
+in an extended chart whose source contains its value
+(`MDifferentiableAt.differentiableAt_extChartAt_comp`); this is the counterpart for
+differentiability of Tau Ceti's `ContMDiffAt.contDiffAt_extChartAt_comp`.
+
 For a partial homeomorphism `e` that is differentiable with differentiable inverse, Mathlib's
 `OpenPartialHomeomorph.MDifferentiable.mfderiv` packages its derivative at a point `x` of its
 source as a continuous linear equivalence. This file states what that equivalence and its inverse
@@ -28,6 +33,9 @@ partial homeomorphisms that are only differentiable with differentiable inverse.
 
 * `mdifferentiableAt_extChartAt_symm`: on a manifold whose model has no boundary, the inverse of an
   extended chart is differentiable at each point of the chart target.
+* `MDifferentiableAt.differentiableAt_extChartAt_comp`: a map from a normed space that is
+  differentiable at a point is differentiable there when read in an extended chart whose source
+  contains its value.
 * `OpenPartialHomeomorph.MDifferentiable.coe_mfderiv`: the equivalence is the derivative of `e`.
 * `OpenPartialHomeomorph.MDifferentiable.coe_mfderiv_symm`: its inverse is the derivative of
   `e.symm`.
@@ -47,6 +55,18 @@ theorem mdifferentiableAt_extChartAt_symm {𝕜 : Type*} [NontriviallyNormedFiel
     [ChartedSpace H M] [IsManifold I 1 M] {x : M} {y : E} (hy : y ∈ (extChartAt I x).target) :
     MDifferentiableAt 𝓘(𝕜, E) I (extChartAt I x).symm y :=
   (mdifferentiableOn_extChartAt_symm y hy).mdifferentiableAt (extChartAt_target_mem_nhds' hy)
+
+/-- A map from a normed space into a manifold which is differentiable at `z` is differentiable at
+`z` when read in any extended chart whose source contains its value at `z`. -/
+theorem MDifferentiableAt.differentiableAt_extChartAt_comp {𝕜 : Type*}
+    [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+    {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} {M : Type*}
+    [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M] {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace 𝕜 F] {f : F → M} {z : F} {y : M}
+    (hf : MDifferentiableAt 𝓘(𝕜, F) I f z) (hz : f z ∈ (extChartAt I y).source) :
+    DifferentiableAt 𝕜 (extChartAt I y ∘ f) z :=
+  mdifferentiableAt_iff_differentiableAt.1
+    ((mdifferentiableAt_extChartAt (by rwa [← extChartAt_source I])).comp z hf)
 
 namespace OpenPartialHomeomorph.MDifferentiable
 

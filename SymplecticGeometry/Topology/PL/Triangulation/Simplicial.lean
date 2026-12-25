@@ -27,9 +27,12 @@ The proof works in barycentric coordinates. There `f` is a map `F` which is piec
 the polyhedron of the coordinate complex of `s`, so it is affine on each simplex of some finite
 subdivision `K` of that complex (Tau Ceti's `TauCeti.IsPLOn.exists_isSubdivision_eqOn`). Being
 injective, `F` carries `K` to a geometric complex `K.map F` (Tau Ceti's
-`Geometry.SimplicialComplex.map`) whose underlying space is the polyhedron of the coordinate
-complex of `t`. A finite common subdivision `L` of `K.map F` and of the coordinate complex of `t`
-(Tau Ceti's `Geometry.SimplicialComplex.exists_finite_isSubdivision_isSubdivision`) is the image
+`Geometry.SimplicialComplex.map`) whose underlying space is the set of coordinate vectors of the
+image of `f`. This first step needs only that `f` is piecewise linear and injective
+(`SymplecticGeometry.OrderedTriangulation.IsPLMap.exists_isSubdivision_map_space_eq`); for a
+homeomorphism that space is the polyhedron of the coordinate complex of `t`. A finite
+common subdivision `L` of `K.map F` and of the coordinate complex of `t` (Tau Ceti's
+`Geometry.SimplicialComplex.exists_finite_isSubdivision_isSubdivision`) is the image
 under `F` of a subdivision `K'` of `K`
 (`Geometry.SimplicialComplex.IsSubdivision.existsUnique_isSubdivision_map_eq`). Then `K'` and `L`
 are the two retriangulations, and `F` maps the vertices of one onto those of the other. On each
@@ -38,6 +41,9 @@ the point with the same coordinates in `L` (`AbstractSimplicialComplex.apply_lin
 
 ## Main results
 
+* `SymplecticGeometry.OrderedTriangulation.IsPLMap.exists_isSubdivision_map_space_eq`: an
+  injective piecewise-linear map is affine on the simplices of a finite subdivision of the
+  coordinate complex of its source, with an image complex on the coordinates of its image.
 * `SymplecticGeometry.OrderedTriangulation.PLHomeomorph.exists_retriangulation_ofVertexEquiv_eq`:
   a piecewise-linear homeomorphism is induced by a bijection of the vertices of suitable
   retriangulations of both sides.
@@ -184,6 +190,46 @@ theorem coe_ofVertexEquiv_vertexEquivOfMapEq {f : M → N}
 
 end Retriangulation
 
+namespace IsPLMap
+
+/-- **An injective piecewise-linear map is affine on the simplices of a finite subdivision, with
+an image complex.** Let `f` be an injective map that is piecewise linear from `(M, s)` to
+`(N, t)`. There are a finite subdivision `K` of the coordinate complex of `s` and a map `F` of
+coordinate spaces that reads `f` in barycentric coordinates, is injective on the polyhedron of `K`
+and affine on each of its simplices, such that the space of the image complex `K.map F` is the set
+of coordinate vectors of the points of `range f`. -/
+theorem exists_isSubdivision_map_space_eq {f : M → N} (hf : s.IsPLMap t f)
+    (hinj : Function.Injective f) :
+    ∃ (K : Geometry.SimplicialComplex ℝ (s.ι → ℝ)) (F : (s.ι → ℝ) → (t.ι → ℝ))
+      (hF : InjOn F K.space) (haff : ∀ σ ∈ K.faces, ∃ g : (s.ι → ℝ) →ᵃ[ℝ] (t.ι → ℝ),
+        EqOn F g (convexHull ℝ (σ : Set (s.ι → ℝ)))),
+      K.IsSubdivision s.K.coordComplex ∧ K.faces.Finite ∧
+        (∀ x, F (s.e.symm x).val = (t.e.symm (f x)).val) ∧
+        (K.map F hF haff).space = range fun x => ((t.e.symm (f x)).val : t.ι → ℝ) := by
+  have := Fintype.ofFinite s.ι
+  obtain ⟨F, hF, hFf⟩ := isPLMap_iff.1 hf
+  rw [← space_coordComplex] at hF
+  -- `F` is affine on each simplex of a finite subdivision `K` of the coordinate complex of `s`.
+  obtain ⟨K, hK, hKfin, hA⟩ := hF.exists_isSubdivision_eqOn s.K.finite_faces_coordComplex
+  have haff : ∀ σ ∈ K.faces, ∃ g : (s.ι → ℝ) →ᵃ[ℝ] (t.ι → ℝ),
+      EqOn F g (convexHull ℝ (σ : Set (s.ι → ℝ))) := fun σ hσ => by
+    obtain ⟨A, hA⟩ := hA σ hσ
+    exact ⟨A.toAffineMap, hA⟩
+  -- `F` is injective on the polyhedron of `s`, since `f` and barycentric coordinates are.
+  have hFinj : InjOn F K.space := by
+    rw [hK.space_eq, space_coordComplex]
+    rintro _ ⟨y, rfl⟩ _ ⟨y', rfl⟩ h
+    rw [hFf, hFf] at h
+    obtain rfl : y = y' :=
+      s.e.injective (hinj (t.e.symm.injective (Subtype.ext (DFunLike.coe_injective h))))
+    rfl
+  refine ⟨K, F, hFinj, haff, hK, hKfin, fun x => by simpa using hFf (s.e.symm x), ?_⟩
+  rw [Geometry.SimplicialComplex.space_map, hK.space_eq, space_coordComplex, ← range_comp,
+    ← s.e.symm.surjective.range_comp]
+  exact congrArg range (funext fun x => by simp [hFf])
+
+end IsPLMap
+
 namespace PLHomeomorph
 
 /-- **A piecewise-linear homeomorphism is simplicial after retriangulation.** For a
@@ -197,28 +243,14 @@ theorem exists_retriangulation_ofVertexEquiv_eq (f : PLHomeomorph s t) :
       (hg : r.toOrderedTriangulation.K.toPreAbstractSimplicialComplex.map g.toEmbedding =
         r'.toOrderedTriangulation.K.toPreAbstractSimplicialComplex),
       ⇑(ofVertexEquiv g hg) = ⇑f := by
-  have := Fintype.ofFinite s.ι
   have := Fintype.ofFinite t.ι
-  obtain ⟨F, hF, hFf⟩ := isPLMap_iff.1 f.isPLMap_coe
-  rw [← space_coordComplex] at hF
-  -- `F` is affine on each simplex of a finite subdivision `K` of the coordinate complex of `s`.
-  obtain ⟨K, hK, hKfin, hA⟩ := hF.exists_isSubdivision_eqOn s.K.finite_faces_coordComplex
-  have haff : ∀ σ ∈ K.faces, ∃ g : (s.ι → ℝ) →ᵃ[ℝ] (t.ι → ℝ),
-      EqOn F g (convexHull ℝ (σ : Set (s.ι → ℝ))) := fun σ hσ => by
-    obtain ⟨A, hA⟩ := hA σ hσ
-    exact ⟨A.toAffineMap, hA⟩
-  -- `F` is injective on the polyhedron of `s`, since barycentric coordinates are.
-  have hinj : InjOn F K.space := by
-    rw [hK.space_eq, space_coordComplex]
-    rintro _ ⟨y, rfl⟩ _ ⟨y', rfl⟩ h
-    rw [hFf, hFf] at h
-    obtain rfl : y = y' := by simpa using Subtype.ext (DFunLike.coe_injective h)
-    rfl
-  -- `F` carries the polyhedron of `s` onto that of `t`.
+  obtain ⟨K, F, hinj, haff, hK, hKfin, hFf, hrange⟩ :=
+    f.isPLMap_coe.exists_isSubdivision_map_space_eq (EquivLike.injective f)
+  -- `F` carries the polyhedron of `s` onto that of `t`, since `f` is surjective.
   have hspace : (K.map F hinj haff).space = t.K.coordComplex.space := by
-    rw [Geometry.SimplicialComplex.space_map, hK.space_eq, space_coordComplex, space_coordComplex,
-      ← range_comp, ← (s.e.trans (f.toHomeomorph.trans t.e.symm)).surjective.range_comp]
-    exact congrArg range (funext fun y => by simp [hFf])
+    rw [hrange, space_coordComplex, ← (f.toHomeomorph.trans t.e.symm).surjective.range_comp
+      fun y : Realization t.K => (y.val : t.ι → ℝ)]
+    exact congrArg range (funext fun y => by simp)
   obtain ⟨L, hLK, hLt, hLfin⟩ :=
     Geometry.SimplicialComplex.exists_finite_isSubdivision_isSubdivision
       (Geometry.SimplicialComplex.finite_faces_map_iff.2 hKfin) t.K.finite_faces_coordComplex hspace
@@ -229,8 +261,7 @@ theorem exists_retriangulation_ofVertexEquiv_eq (f : PLHomeomorph s t) :
     ⟨Retriangulation.ofIsSubdivision K' hK'fin (hK'K.trans hK), by simp⟩
   obtain ⟨r', rfl⟩ : ∃ r' : t.Retriangulation, r'.complex = L :=
     ⟨Retriangulation.ofIsSubdivision L hLfin hLt, by simp⟩
-  exact ⟨r, r', _, _, Retriangulation.coe_ofVertexEquiv_vertexEquivOfMapEq hK'L fun x => by
-    simpa using hFf (s.e.symm x)⟩
+  exact ⟨r, r', _, _, Retriangulation.coe_ofVertexEquiv_vertexEquivOfMapEq hK'L hFf⟩
 
 end PLHomeomorph
 

@@ -355,9 +355,7 @@ identity. -/
 theorem intChainComplexPushforward_id : intChainComplexPushforward X (𝟙 Y) = 𝟙 _ := by
   ext n : 1
   rw [intChainComplexPushforward_f, HomologicalComplex.id_f, intChainsPushforward_id]
-  -- This is `ModuleCat.ofHom_id`, which does not unify syntactically here: the objects of
-  -- `intChainComplex` and the instances of `intChains` match its own only up to unfolding.
-  rfl
+  exact ModuleCat.ofHom_id
 
 variable (X) in
 /-- The map of complexes of chains over `ℤ` induced by a composite of morphisms of MF-sets is the
@@ -368,9 +366,7 @@ theorem intChainComplexPushforward_comp (f : Y ⟶ Z) (f' : Z ⟶ W) :
   ext n : 1
   rw [intChainComplexPushforward_f, HomologicalComplex.comp_f, intChainComplexPushforward_f,
     intChainComplexPushforward_f, intChainsPushforward_comp]
-  -- This is `ModuleCat.ofHom_comp`, which does not unify syntactically here: the objects of
-  -- `intChainComplex` and the instances of `intChains` match its own only up to unfolding.
-  rfl
+  exact ModuleCat.ofHom_comp _ _
 
 /-- The maps of complexes of chains over `ℤ` induced by a morphism of MF-sets and by a continuous
 map commute. -/
