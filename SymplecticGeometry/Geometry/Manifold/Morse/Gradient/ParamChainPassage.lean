@@ -479,8 +479,7 @@ theorem eventually_exists_read_zero_eq_negGradientFlow_mem (hΦ : D.ReadsFlow) {
     (hread : MapsTo (D.B j).addL
       (closedBall (0 : (D.B j).stable) r₁ ×ˢ closedBall (0 : (D.B j).unstable) r₁)
       (D.B j).q.target)
-    (hU : ∀ y ∈ closedBall (0 : (D.B j).stable) r₁ ×ˢ closedBall (0 : (D.B j).unstable) r₁,
-      (D.B j).read y ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) → y.1 = 0)
+    (hU : (D.B j).UnstableSetOnFactor r₁)
     {y₀ : (D.B j).unstable} (hy₀ : ‖y₀‖ ≤ r₁) {V : Set M}
     (hV : V ∈ 𝓝 ((D.B j).read (0, y₀))) :
     ∀ᶠ x in 𝓝 ((D.B j).read (0, y₀)),

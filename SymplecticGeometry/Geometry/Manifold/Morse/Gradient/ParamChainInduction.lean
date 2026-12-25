@@ -73,7 +73,9 @@ by the step.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.isBoxFlow`,
   `SymplecticGeometry.BoxChainData.IsGluingTower.mapsTo_addL`: every box `j ≤ k` of the
   induction, not only the last, has a flow on its box of radius `r j` and a chart that reads
-  that box.
+  that box; at box `0` that radius is `D.r 0`
+  (`SymplecticGeometry.BoxChainData.IsGluingTower.isBoxFlow_zero`,
+  `SymplecticGeometry.BoxChainData.IsGluingTower.mapsTo_addL_zero`).
 * `SymplecticGeometry.BoxChainData.IsGluingTower.readStable_mem_of_mem`: every value of a chart
   of the induction on its cube enters box `0` at a point whose stable reading lies in the base
   set. The member maps of the steps keep that reading, which gives the induction.
@@ -754,6 +756,18 @@ theorem r_zero (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h
   induction ht with
   | zero => rfl
   | succ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ih => rwa [Function.update_of_ne (by omega)]
+
+/-- The flow of box `0` is a flow on its box of radius `D.r 0`, forward and backward in time. -/
+theorem isBoxFlow_zero (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) :
+    IsBoxFlow (D.Φ 0) (D.r 0) :=
+  ht.r_zero ▸ ht.isBoxFlow (Nat.zero_le k)
+
+/-- The chart of box `0` reads its box of radius `D.r 0`. -/
+theorem mapsTo_addL_zero (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) :
+    MapsTo (D.B 0).addL
+      (closedBall (0 : (D.B 0).stable) (D.r 0) ×ˢ closedBall (0 : (D.B 0).unstable) (D.r 0))
+      (D.B 0).q.target :=
+  ht.r_zero ▸ ht.mapsTo_addL (Nat.zero_le k)
 
 /-- The steps of the induction change only the boxes after `0`: the pieces of box `0` for the
 data of the tower are those of `D`. -/

@@ -114,9 +114,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
       (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0) H₀)
     (hS₀ : S₀ ∈ 𝓝[{y | y - y₀ ∈ H₀}] y₀) (hS₀r : S₀ ⊆ closedBall 0 (D.r 0))
     (hρ₀ : 0 < D.ρ₀ 0) (hρ₀r : D.ρ₀ 0 ≤ D.r 0)
-    (hSt : ∀ y ∈ closedBall (0 : (D.B 0).stable) (D.r 0) ×ˢ
-        closedBall (0 : (D.B 0).unstable) (D.r 0),
-      (D.B 0).read y ∈ (negGradientFlow g hf).stableSet (D.c 1) → y.2 = 0)
+    (hSt : (D.B 0).StableSetOnFactor (D.r 0))
     {a δ : ℝ} (ha : 0 < a) (hδ : 0 < δ) {V : Set M} (hV : V ∈ 𝓝 ((P (0, s, v₀)).2.2 0).2)
     {N : Set (D.B 0).stable} (hN : N ∈ 𝓝 y₀) :
     ∀ᶠ u in 𝓝[(negGradientFlow g hf).brokenTrajectorySpace f lv p q]
@@ -130,10 +128,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
   set φ := negGradientFlow g hf
   have hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y) :=
     fun _ ↦ strictAnti_negGradientFlow g hf
-  have hread : MapsTo (D.B 0).addL
-      (closedBall (0 : (D.B 0).stable) (D.r 0) ×ˢ closedBall (0 : (D.B 0).unstable) (D.r 0))
-      (D.B 0).q.target :=
-    ht.r_zero ▸ ht.mapsTo_addL (Nat.zero_le n)
+  have hread := ht.mapsTo_addL_zero
   -- The broken chain leaves box `0` at a point read on the unstable factor.
   obtain ⟨v₁, hv₁, hP0⟩ := hb.exists_exit_eq_read 0
   have hfe := hb.entrance_zero_mem_Ioo hp
@@ -175,24 +170,22 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
   have hzs : (D.B 0).read z ∈ φ.stableSet (D.c 1) := by
     obtain ⟨t', ht'⟩ := (Flow.mem_orbit_iff _).1 hzo
     exact ht' ▸ (Flow.apply_mem_stableSet_iff _ t').2 (hstab (hq ▸ hLq le_rfl))
-  have hz2 : z.2 = 0 := hSt z hzK hzs
-  -- The first point of the chain, and its entrance disc of box `0`, the constant disc `z.1`.
-  set x₀ := φ (-T 0) ((D.B 0).read z) with hx₀
-  have hx₀e : φ (T 0) x₀ = (D.B 0).read z := Flow.map_apply_map_neg _ _ _
-  have hγ : ∀ (τ : Fin 0 → ℝ) (p' : Fin 0 → M × M) (t : ℝ),
-      Γ 0 x₀ τ p' t = fun _ ↦ z.1 := by
-    intro τ p' t
-    rw [hΓ, D.baseDisc_eq_of_negGradientFlow_eq_read (hread hzK) (by rw [← ht.T_zero, hx₀e])]
-  refine ⟨(x₀, fun _ ↦ 0, fun _ ↦ ((D.B 0).read z, o)), (mem_pieceChains_succ _).2
-      ⟨mem_pieceChains_zero _ _, ⟨le_rfl, ha.le⟩, ?_, by rw [chainEnd_zero]; exact hx₀e.symm⟩,
-      hδ, by rwa [(D.B 0).readStable_read (hread hzK)], mem_of_mem_nhds hV,
-      ⟨fun hI ↦ ?_, fun _ _ ↦ hzo, fun j hI ↦ ?_, fun j _ _ _ ↦ ?_⟩⟩
-  · -- The piece `((D.B 0).read z, o)` of box `0` at parameter `0`.
-    dsimp only
-    rw [hγ, ht.boxPieces_zero, D.boxPieces_of_nonpos le_rfl]
+  have hz2 : z.2 = 0 := hSt.snd_eq_zero hzK hzs
+  -- The piece `((D.B 0).read z, o)` of box `0` at parameter `0` along the constant disc `z.1`.
+  have hpiece : ((D.B 0).read z, o) ∈ D.boxPieces 0 (fun _ ↦ z.1) univ 0 := by
+    rw [D.boxPieces_of_nonpos le_rfl]
     refine ⟨v₁, (mem_closedBall_zero_iff.2 ((mem_closedBall_zero_iff.1 hv₁).trans (ht.r_le 0))),
       mem_univ _, Prod.ext ?_ hP0⟩
     rw [← hz2]
+  -- The chain with first point `x₀`, whose entrance disc of box `0` is the constant disc `z.1`.
+  set x₀ := φ (-T 0) ((D.B 0).read z) with hx₀
+  refine ⟨(x₀, fun _ ↦ 0, fun _ ↦ ((D.B 0).read z, o)),
+      BoxChainData.mem_paramChains_one_of_eq_baseDisc
+        ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf)
+        (hΓ.trans (D.baseDisc_eq_of_T_eq ht.T_zero).symm) (hread hzK) (I := Icc 0 a)
+        ⟨le_rfl, ha.le⟩ ((ht.boxPieces_zero _ _ _).symm ▸ hpiece),
+      hδ, by rwa [(D.B 0).readStable_read (hread hzK)], mem_of_mem_nhds hV,
+      ⟨fun hI ↦ ?_, fun _ _ ↦ hzo, fun j hI ↦ ?_, fun j _ _ _ ↦ ?_⟩⟩
   · -- The first point lies on the orbit of the point of `u` on the level of that of the chain.
     have h1 := hfst hI
     rw [← Flow.orbit_eq_iff] at h1
