@@ -369,22 +369,14 @@ theorem apply_cond_lt_apply_cond {bs be : Bool} {k : ℕ}
     (hye : be = false → x n ∈ (negGradientFlow g hf).unstableSet (D.c (n + 1)) ∧
       Tendsto (fun t ↦ negGradientFlow g hf t (x n)) atTop (𝓝 ye) ∧ D.c (n + 1) ≠ ye) :
     f (cond be (D.c (n + 1)) ye) < f (cond bs (D.c 1) xs) := by
-  set φ := negGradientFlow g hf
   -- The levels of the critical points of the first and the last box.
   have hcn : f (D.c (n + 1)) ≤ f (D.c 1) := by
     simpa using hb.strictAnti_c.antitone (a := 0) (b := Fin.last n) (Fin.zero_le _)
   -- At a maximum, `f` drops strictly from `xs` to `D.c 1`, through `(D.B 0).read (y₀, 0)`.
   have hstart : bs = false → f (D.c 1) < f xs := fun hbs ↦ by
     obtain ⟨hu, hnc⟩ := hxs hbs
-    have hanti := strictAnti_negGradientFlow_of_notMem_criticalPoints g hf hnc
-    have h1 : f (D.c 1) ≤ f (φ 1 ((D.B 0).read (y₀, 0))) :=
-      Flow.le_of_mem_stableSet_of_antitone ((Flow.apply_mem_stableSet_iff φ 1).2
-        hb.read_mem_stableSet) hf.continuous.continuousAt (antitone_negGradientFlow g hf _)
-    have h2 : f (φ (-1) ((D.B 0).read (y₀, 0))) ≤ f xs :=
-      Flow.le_of_mem_unstableSet_of_antitone ((Flow.apply_mem_unstableSet_iff φ (-1)).2 hu)
-        hf.continuous.continuousAt (antitone_negGradientFlow g hf _)
-    have h3 := hanti (show (-1 : ℝ) < 1 by norm_num)
-    exact h1.trans_lt (h3.trans_le h2)
+    exact hb.c_le_read.trans_lt
+      (lt_of_mem_unstableSet_of_notMem_criticalPoints_negGradientFlow g hf hu hnc)
   -- At a minimum, `f` drops strictly from `D.c (n + 1)` to `ye`, along the orbit of `x n`.
   have hend : be = false → f ye < f (D.c (n + 1)) := fun hbe ↦ by
     obtain ⟨hu, hs, hne⟩ := hye hbe
