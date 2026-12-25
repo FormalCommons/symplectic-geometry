@@ -88,8 +88,11 @@ points of `f` be isolated, and assume the hypotheses of
 `S₀` for `bs` false. If `be` is true, let `v₀ = 0` and `K = {0}`; if `be` is false, let `v₀` and
 `K` be as in
 `IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajectory_and_readUnstable_mem`:
-`v₀ ≠ 0`, `‖v₀‖ < r n`, and `K` the slice `{v | ι (v - v₀) ∈ H}` cut to a closed ball of positive
-radius about `v₀`, `ι` the identification `unstableEquivKer`.
+`v₀ ≠ 0`, `‖v₀‖ < r n`, `‖ι v₀‖ < ρ` for a radius `ρ` on which box `n` reads the unstable set
+of `D.c (n + 1)` in `ker P`, and `K` the slice `{v | ι (v - v₀) ∈ H}` cut to a closed ball of
+positive radius about `v₀`, `ι` the identification `unstableEquivKer`. For `v₀ = z₀`,
+`BoxChainData.exists_homeomorph_brokenEndChains` returns the facts on `v₀` and `K` with
+`ρ = ρ n`, and its hypothesis on `ye` is the reading of the unstable set on that radius.
 
 Then every broken trajectory `u` from `xs'` to `ye'` near `u₀` is the record of a chain of the
 ends: the points of `e q` on the levels `lv` are those of `u`, for some `q`. -/
