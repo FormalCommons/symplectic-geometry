@@ -555,14 +555,17 @@ def prodRightSection (y : Y) : P ⟶ P.prodRight Y :=
     (CartesianMonoidalCategory.lift (𝟙 P.snd) (TopCat.ofHom (ContinuousMap.const _ y)))
     (by ext; rfl)
 
+-- These two are stated in `P.fst × Y` and `P.snd × Y`, the types of their right sides: the
+-- spaces of `P.prodRight Y` agree with them only after unfolding Tau Ceti's `TopPair.prodRight`,
+-- and `simp` closes a goal `a = a` only in the type of `a` up to reducible unfolding.
 @[simp]
 theorem prodRightSection_fst_apply (y : Y) (x : P.fst) :
-    Hom.fst (P.prodRightSection Y y) x = (x, y) :=
+    Eq (α := P.fst × Y) (Hom.fst (P.prodRightSection Y y) x) (x, y) :=
   (rfl)
 
 @[simp]
 theorem prodRightSection_snd_apply (y : Y) (a : P.snd) :
-    Hom.snd (P.prodRightSection Y y) a = (a, y) :=
+    Eq (α := P.snd × Y) (Hom.snd (P.prodRightSection Y y) a) (a, y) :=
   (rfl)
 
 /-- The section at `y` followed by the projection is the identity of `P`. -/
