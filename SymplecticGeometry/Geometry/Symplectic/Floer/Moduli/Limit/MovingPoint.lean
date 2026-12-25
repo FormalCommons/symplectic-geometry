@@ -159,8 +159,8 @@ theorem ChartBubbleTreeLimit.tendsto_apply {M : Type} [TopologicalSpace M] [Char
     (hy' : equivRealProdCLM.symm y' ∈ ball (0 : ℂ) 2) (hZ : y' ∉ L.Z) :
     Tendsto (fun k ↦ u k (y k)) atTop (𝓝 (w (equivRealProdCLM.symm y'))) :=
   L.tendstoLocallyC1On.tendsto_comp he
-    ((isOpen_ball.preimage equivRealProdCLM.symm.continuous).sdiff L.Z.finite_toSet.isClosed)
-    ⟨hy', hZ⟩ (L.contMDiffOn.continuousOn _ ⟨hy', hZ⟩) hy
+    (((isOpen_ball.preimage equivRealProdCLM.symm.continuous).sdiff
+      L.Z.finite_toSet.isClosed).mem_nhds ⟨hy', hZ⟩) (L.contMDiffOn.continuousOn _ ⟨hy', hZ⟩) hy
 
 /-- **The limit in one chart along moving points of the chart's domain.** Let `φ` be a chart from
 a space `X` to `ℂ`, with inverse `c`, and `L` a `ChartBubbleTreeLimit` of the readings
