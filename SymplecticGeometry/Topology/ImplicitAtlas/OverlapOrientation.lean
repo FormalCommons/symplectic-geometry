@@ -971,7 +971,7 @@ theorem stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientation
     ← EquivariantStructure.coe_invariantPushforwardObjEquiv_map_apply]
   convert key using 5
   · rw [chartOrientationSheafRestrictIso_hom_hom_app]
-    simp only [ConcreteCategory.comp_apply, Sheaf.eqToHom_hom_app, eqToHom_map,
+    simp only [ConcreteCategory.comp_apply, ObjectProperty.eqToHom_hom, eqToHom_app, eqToHom_map,
       Sheaf.pushforwardObjObjIso_hom_def]
     congr 1
     apply eq_of_heq
@@ -980,20 +980,15 @@ theorem stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientation
     repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
     refine HEq.symm ?_
     repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-    refine (Sheaf.eqToHom_hom_app_apply_heq _ _ _).trans ?_
     exact heq_of_eq (ConcreteCategory.id_apply _)
-  · simp only [ConcreteCategory.comp_apply, eqToHom_map]
+  · simp only [ConcreteCategory.comp_apply, ObjectProperty.eqToHom_hom, eqToHom_app, eqToHom_map]
     apply eq_of_heq
     refine HEq.symm ?_
-    repeat first
-      | refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-      | refine (Sheaf.eqToHom_hom_app_apply_heq _ _ _).trans ?_
+    repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
     refine Functor.map_apply_heq_of_eq (congrArg (·.obj) (𝒜.chartOrientationSheaf_def k I)) _ ?_
     repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
     refine HEq.symm ?_
-    repeat first
-      | refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-      | refine (Sheaf.eqToHom_hom_app_apply_heq _ _ _).trans ?_
+    repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
     rfl
 
 end TauCeti.ImplicitAtlasWithBoundary

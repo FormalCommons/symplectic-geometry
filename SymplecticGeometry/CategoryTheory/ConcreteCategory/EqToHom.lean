@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.CategoryTheory.ConcreteCategory.Basic
-public import Mathlib.CategoryTheory.Sites.Sheaf
 
 /-!
 # Transport along equalities in concrete categories, elementwise
@@ -18,8 +17,6 @@ that are concrete.
   heterogeneously equal elements to heterogeneously equal elements along the same morphism. It
   complements `CategoryTheory.Functor.map_apply_heq` of Tau Ceti, which is about one functor and
   two morphisms, and is the elementwise form of `CategoryTheory.Functor.hcongr_hom`.
-* `CategoryTheory.Sheaf.eqToHom_hom_app_apply_heq`: on sections, `eqToHom` between equal sheaves
-  with values in a concrete category does not move elements, up to heterogeneous equality.
 -/
 
 public section
@@ -43,19 +40,6 @@ theorem map_apply_heq_of_eq {B : Type*} [Category* B] {F G : B ⥤ C} (h : F = G
   rfl
 
 end Functor
-
-namespace Sheaf
-
-/-- For equal sheaves `F = G` with values in a concrete category, the component of
-`eqToHom h : F ⟶ G` at an object `U` sends each section `x` over `U` to a section heterogeneously
-equal to `x`. -/
-theorem eqToHom_hom_app_apply_heq {D : Type*} [Category* D] {J : GrothendieckTopology D}
-    {F G : Sheaf J C} (h : F = G) (U : Dᵒᵖ) (x : ToType (F.obj.obj U)) :
-    (eqToHom h).hom.app U x ≍ x := by
-  subst h
-  simp
-
-end Sheaf
 
 end CategoryTheory
 
