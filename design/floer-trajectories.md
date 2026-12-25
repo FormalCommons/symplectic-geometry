@@ -1464,9 +1464,9 @@ solutions of the linear equation.
   when $\zeta=e^{\kappa}\eta$ is in `W1p F p`, and on `ζ` the operator is
   the frame coefficient field shifted by `-deriv κ s` on values. Following
   the approving review of #23419, `δ` is taken below the spectral gaps
-  of the asymptotic operators at the orbits of the ends, and below the
-  decay rates of the terms of finite rank, those of the pulled-back
-  perturbations and of the simplex flow (`IsAdmissibleWeight`, below).
+  of the asymptotic operators at the orbits of the ends
+  (`IsAdmissibleWeight`, below). The finite term vanishes for `|s|` large
+  (`exists_cylinderFiniteTerm_eq_zero`), so it puts no condition on `δ`.
 - **The parameters.** The directions of the flow lines are the vectors
   `χ̇ i : Fin n → ℝ` that vanish on the coordinates of `x.flowLine i 0`
   equal to `0` or `1` and are equal on its equal coordinates (the
@@ -1666,11 +1666,12 @@ solutions of the linear equation.
   weighted readings of the two linearizations. From `Decay.lean`:
   `Variation.cylinderVariation_mem_W1p`, the cylinder variation of a variation
   whose linearizations are of compact support is in the weighted space,
-  for an admissible weight: near the ends the operator of `frameCoeff Φ`
-  on it is minus the finite term, at most `C exp (-λ |s|)` with `λ > δ`,
-  and the condition on the shifted loops holds on `[0, μ]` for some
-  `μ ∈ (δ, λ)`, since nondegeneracy is open in `δ'`, so the window `L^p` bounds of
-  `Decay.lean` at the rate `μ` sum against the weight.
+  for an admissible weight: near the ends the finite term and the
+  linearization both vanish, so the operator of `frameCoeff Φ` on the
+  reading is zero there, and the condition on the shifted loops holds on
+  `[0, μ]` for some `μ > δ`, since nondegeneracy is open in `δ'`, so the
+  window `L^p` bounds of `Decay.lean` at the rate `μ` sum against the
+  weight.
 - `Fredholm.lean`: `x.isFredholm_sobolevL` for an admissible weight and
   `2 < p < ∞`: on each cylinder from
   `isFredholm_jetOperator_comp_subtypeL_of_isInvertible`, the models
