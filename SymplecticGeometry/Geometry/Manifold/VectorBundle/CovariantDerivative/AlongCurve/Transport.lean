@@ -112,8 +112,9 @@ private lemma solutionAlongCurve_solutionAlongCurve (s₀ s₁ s₂ : ℝ) (v : 
     (solutionAlongCurve_spec cov hγ hA s₀ v).2.2 s₁ s₂).symm
 
 omit [T2Space M] [ContMDiffCovariantDerivative cov ∞] in
-/-- The sum of two differentiable solutions is a solution. -/
-private lemma alongCurve_add_add_eq_zero {V W : ∀ s, TangentSpace I (γ s)} {s : ℝ}
+/-- The sum of two solutions of `cov.alongCurve γ V + A V = 0` at `s`, both differentiable at `s`
+into the tangent bundle, is a solution at `s`. -/
+theorem alongCurve_add_add_eq_zero {V W : ∀ s, TangentSpace I (γ s)} {s : ℝ}
     (hV : MDifferentiableAt 𝓘(ℝ) I.tangent (fun r ↦ TotalSpace.mk' E (γ r) (V r)) s)
     (hW : MDifferentiableAt 𝓘(ℝ) I.tangent (fun r ↦ TotalSpace.mk' E (γ r) (W r)) s)
     (hV₀ : cov.alongCurve γ V s + A s (V s) = 0) (hW₀ : cov.alongCurve γ W s + A s (W s) = 0) :
