@@ -78,19 +78,19 @@ variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 /-- **Near the broken chain, a broken trajectory through the critical point of a box gives a
 piece of that box at parameter `0`.** Under the hypotheses of
 `BoxChainData.IsGluingTower.eventually_brokenTrajectoryTransitTime_entrance_exit_eq_top_iff`, let
-`e` and `o` be the entrance and exit points of `P (0, s, v₀)` for its box `j ≤ n`. Let `Φ j`
+`e` and `o` be the entrance and exit points of `P (0, s, v₀)` for its box `j ≤ n`. Let `D.Φ j`
 read the flow in box `j` (`BoxChainData.ReadsFlow`) and be a flow on the box of radius
-`r j > 0` (`SymplecticGeometry.IsBoxFlow`), read by box `j` inside its chart, and let the points
-of that box whose reading lies in the stable, resp. unstable, set of `c (j + 1)` be those on the
-stable, resp. unstable, factor. Let `o` be read from `(0, y₁)` with `‖y₁‖ ≤ r j`, and let `V` be a
-neighbourhood of `o`.
+`D.r j > 0` (`SymplecticGeometry.IsBoxFlow`), read by box `j` inside its chart, and let the points
+of that box whose reading lies in the stable, resp. unstable, set of `D.c (j + 1)` be those on
+the stable, resp. unstable, factor. Let `o` be read from `(0, y₁)` with `‖y₁‖ ≤ D.r j`, and let
+`V` be a neighbourhood of `o`.
 
 Then for every broken trajectory `u` from `p` to `q` near the one recorded by `P (0, s, v₀)`
 whose transit time from the level of `e` to the level of `o` is `∞`, there is a point `y ∈ V`, on
-the orbit of the point of `u` on the level of `o` and in the unstable set of `c (j + 1)`, such
-that `(read z, y)` is a piece of box `j` at parameter `0` along every disc `γ'` with
-`γ' z.2 = z.1`, for every point `z` of the box that is read on the orbit of the point of `u` on
-the level of `e`. -/
+the orbit of the point of `u` on the level of `o` and in the unstable set of `D.c (j + 1)`, such
+that `((D.B j).read z, y)` is a piece of box `j` at parameter `0` with any exit
+(`BoxChainData.boxPieces`), along every disc `γ'` with `γ' z.2 = z.1`, for every point `z` of the
+box of radius `D.r j` that box `j` reads on the orbit of the point of `u` on the level of `e`. -/
 theorem IsGluingTower.eventually_exists_mem_boxPieces_zero
     (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
