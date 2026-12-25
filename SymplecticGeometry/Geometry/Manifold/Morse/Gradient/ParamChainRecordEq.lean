@@ -58,6 +58,10 @@ boxes then run along the same orbits, piece by piece.
   moreover each piece of nonzero box parameter `τ` is a piece of its box of box time
   `-Real.log τ`, then the box parameters of the two chains differ by the factors
   `Real.exp (t j - t (j + 1))` by which `BoxChainData.Chains.flowMove` multiplies them.
+* `SymplecticGeometry.BoxChainData.IsGluingTower.eq_of_chainLevelPoints_eq`: for a chart `e` of
+  the chains of the ends whose partners are unique for moves along the orbits, as
+  `BoxChainData.exists_homeomorph_brokenEndChains` gives it, two points of the cube whose chains
+  have the same record are equal.
 
 The first follows from the uniqueness of a broken trajectory with a given record on dense
 levels (`Flow.length_eq_of_chain_of_chain`, `Flow.eq_of_chain_of_chain`,
@@ -78,6 +82,13 @@ from the entrance point of `c` both after the time `t j - Real.log τ'` and afte
 `t (j + 1) - Real.log τ`. That entrance point lies in the unstable set and the stable set of two
 points at different levels of `f`, along whose orbit `f` strictly decreases, so the two times
 agree.
+
+For two points of the cube of a chart of the chains of the ends, the times of the record move
+each point of one chain onto the other, except at an end with a box. There the chains of the
+chart share their points
+(`BoxChainData.IsGluingTower.fst_eq_and_snd_snd_zero_fst_eq_of_isBrokenEndChainsChart`,
+`BoxChainData.IsGluingTower.snd_last_snd_eq_c_of_isBrokenEndChainsChart`), so the time there can
+be taken `0`, and the uniqueness of the partner gives the same point.
 
 ## References
 
@@ -694,6 +705,112 @@ theorem IsGluingTower.param_eq_mul_exp_of_negGradientFlow_eq
     (he.isPadEndsChart.exists_mem_segmentPieces_of_ne_zero q')
     (IsGluingTower.param_eq_zero_iff_of_chainLevelPoints_eq D ht hΦ hcrit he hanti hxs hye hlv
       hdense heq) hent hexit j
+
+/-- **Two chains of the ends with the same record are the same value of the chart.** Let `P` be
+the chart through `n + 1` boxes of the induction (`BoxChainData.IsGluingTower`) over the base
+set `S₀`, for the data `D'` of `D` with the fields `ρ₀`, `r` and `T`, with the entrance disc
+`Γ 0 = D.baseDisc` at box `0`, where the maps `Φ j` of `D` read the flow in their boxes and the
+boxes sit at critical points. Let `e` be a chart of the chains of the ends
+`D'.brokenEndChains G bs be a K` (`BoxChainData.IsBrokenEndChainsChart`), for the size `a₀` of
+the cube, with `S₀ = {y₀}` if `bs` and `K = {0}` if `be`, whose partners are unique: `q' = q`
+whenever `e q'` is `e q` with its first point moved by `φ (t 0)` and its pieces moved by
+`BoxChainData.Chains.flowMove` for times `t` with `t 0 = 0` if `bs` and `t (n + 1) = 0` if `be`,
+`φ` the negative gradient flow. `BoxChainData.exists_homeomorph_brokenEndChains` returns all of
+this. Put `xs' = D.c 1` if `bs` and `xs' = xs` otherwise, and `ye' = D.c (n + 1)` if `be` and
+`ye' = ye` otherwise. Let the values `f (D.c (i + 1))` strictly decrease in `i`, with
+`f (D.c 1) < f xs` if `bs` is false and `f ye < f (D.c (n + 1))` if `be` is false. Let the levels
+of `lv` strictly between `f ye'` and `f xs'` be dense in `Ioo (f ye') (f xs')`, and none of them
+a critical value of `f`. If the points of `e q` and of `e q'` on these levels are the same, then
+`q = q'`. -/
+theorem IsGluingTower.eq_of_chainLevelPoints_eq
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀) (hΓ : Γ 0 = D.baseDisc)
+    (hΦ : D.ReadsFlow)
+    (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {bs be : Bool} {k : ℕ}
+    {hk : n + 1 = bs.toNat + k + be.toNat} {a : ℝ} {K : Set (D.B n).unstable} {xs ye : M}
+    {y₀ : (D.B 0).stable} (hS₀ : bs = true → S₀ = {y₀}) (hK : be = true → K = {0})
+    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
+    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
+      a₀ xs ye e)
+    (huniq : ∀ q q' (t : ℕ → ℝ), (bs = true → t 0 = 0) → (be = true → t (n + 1) = 0) →
+      (e q' : Chains M (n + 1)) =
+        (negGradientFlow g hf (t 0) (e q : Chains M (n + 1)).1,
+          ((e q : Chains M (n + 1)).flowMove (negGradientFlow g hf) t).2) → q' = q)
+    (hanti : StrictAnti fun i : Fin (n + 1) ↦ f (D.c (i + 1)))
+    (hxs : bs = false → f (D.c 1) < f xs) (hye : be = false → f ye < f (D.c (n + 1)))
+    (hlv : ∀ i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)),
+      ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i)
+    (hdense : Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ⊆
+      closure (range fun i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ↦
+        lv i))
+    {q q' : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)}
+    (heq : D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
+        (f (cond bs (D.c 1) xs)) =
+      D.chainLevelPoints (e q' : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
+        (f (cond bs (D.c 1) xs))) :
+    q = q' := by
+  set φ := negGradientFlow g hf
+  obtain ⟨t, h0, hent, hexit⟩ :=
+    IsGluingTower.exists_negGradientFlow_eq_of_chainLevelPoints_eq D ht hΦ hcrit he hanti hxs hye
+      hlv hdense heq
+  -- At the ends with a box, the two chains share their points, so the time there can be `0`.
+  have hstart (hbs : bs = true) : (e q' : Chains M (n + 1)).1 = (e q : Chains M (n + 1)).1 ∧
+      ((e q' : Chains M (n + 1)).2.2 0).1 = ((e q : Chains M (n + 1)).2.2 0).1 := by
+    obtain rfl := hS₀ hbs
+    have h := ht.fst_eq_and_snd_snd_zero_fst_eq_of_isBrokenEndChainsChart hΓ he hbs
+    exact ⟨(h q').1.trans (h q).1.symm, (h q').2.trans (h q).2.symm⟩
+  have hend (hbe : be = true) : ((e q' : Chains M (n + 1)).2.2 (Fin.last n)).2 =
+      ((e q : Chains M (n + 1)).2.2 (Fin.last n)).2 :=
+    (ht.snd_last_snd_eq_c_of_isBrokenEndChainsChart he hbe (hK hbe) q').trans
+      (ht.snd_last_snd_eq_c_of_isBrokenEndChainsChart he hbe (hK hbe) q).symm
+  -- The times of the record, with `0` at the ends with a box.
+  obtain ⟨t', ht'0, ht'n, ht'eq⟩ : ∃ t' : ℕ → ℝ, (bs = true → t' 0 = 0) ∧
+      (be = true → t' (n + 1) = 0) ∧
+      ∀ j, ¬((bs = true ∧ j = 0) ∨ (be = true ∧ j = n + 1)) → t' j = t j :=
+    ⟨fun j ↦ if (bs = true ∧ j = 0) ∨ (be = true ∧ j = n + 1) then 0 else t j,
+      fun hbs ↦ ite_eq_left_iff.2 fun h ↦ absurd (Or.inl ⟨hbs, rfl⟩) h,
+      fun hbe ↦ ite_eq_left_iff.2 fun h ↦ absurd (Or.inr ⟨hbe, rfl⟩) h,
+      fun _ hj ↦ ite_eq_right_iff.2 fun h ↦ absurd h hj⟩
+  have hent' (j : Fin (n + 1)) (hj : ¬(bs = true ∧ j = 0)) :
+      ((e q' : Chains M (n + 1)).2.2 j).1 = φ (t' j) ((e q : Chains M (n + 1)).2.2 j).1 := by
+    rw [hent j hj, ht'eq]
+    rintro (⟨hb, hj0⟩ | ⟨-, hjn⟩)
+    · exact hj ⟨hb, Fin.ext hj0⟩
+    · exact absurd j.isLt (by omega)
+  have hexit' (j : Fin (n + 1)) (hj : ¬(be = true ∧ j = Fin.last n)) :
+      ((e q' : Chains M (n + 1)).2.2 j).2 =
+        φ (t' (j + 1)) ((e q : Chains M (n + 1)).2.2 j).2 := by
+    rw [hexit j hj, ht'eq]
+    rintro (⟨-, hj0⟩ | ⟨hb, hjn⟩)
+    · omega
+    · exact hj ⟨hb, Fin.ext (by simpa using hjn)⟩
+  refine (huniq q q' t' ht'0 ht'n (Prod.ext ?_ (Prod.ext ?_ ?_))).symm
+  · -- The first points.
+    by_cases hbs : bs = true
+    · rw [ht'0 hbs, Flow.map_zero_apply]
+      exact (hstart hbs).1
+    · rw [h0 (by simpa using hbs), ht'eq 0 (by simp [hbs])]
+  · -- The box parameters.
+    funext j
+    rw [Chains.flowMove_snd_fst]
+    exact IsGluingTower.param_eq_mul_exp_of_negGradientFlow_eq D ht hΦ hcrit he hanti hxs hye hlv
+      hdense heq hent' hexit' j
+  · -- The entrance and exit points.
+    funext j
+    rw [Chains.flowMove_snd_snd]
+    refine Prod.ext ?_ ?_
+    · by_cases hj : bs = true ∧ j = 0
+      · obtain ⟨hbs, rfl⟩ := hj
+        dsimp only
+        rw [Fin.val_zero, ht'0 hbs, Flow.map_zero_apply]
+        exact (hstart hbs).2
+      · exact hent' j hj
+    · by_cases hj : be = true ∧ j = Fin.last n
+      · obtain ⟨hbe, rfl⟩ := hj
+        dsimp only
+        rw [Fin.val_last, ht'n hbe, Flow.map_zero_apply]
+        exact hend hbe
+      · exact hexit' j hj
 
 end GluingTower
 
