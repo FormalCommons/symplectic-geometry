@@ -442,9 +442,8 @@ theorem isHom_regLocusOrientationSheafBoundaryMap (I : Finset A) :
   by_cases hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) = 0
   · rw [𝒜.regLocusOrientationSheafBoundaryMap_of_eq_zero k I hf]
     refine ⟨fun g ↦ NatTrans.ext (funext fun ⟨V⟩ ↦ ?_)⟩
-    have h0 : ∀ {P Q : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of (𝒜.regLocus I))},
-        (0 : P ⟶ Q).hom = 0 := rfl
-    rw [h0, NatTrans.comp_app, NatTrans.comp_app, TopCat.Presheaf.pushforward_map_app',
+    rw [ObjectProperty.zero_hom, NatTrans.comp_app, NatTrans.comp_app,
+      TopCat.Presheaf.pushforward_map_app',
       NatTrans.app_zero, NatTrans.app_zero, Limits.zero_comp, Limits.comp_zero]
   set F₂ := orientationSheaf k (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I)
     (modelWithCornersHalfSpaceOrSelf (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
