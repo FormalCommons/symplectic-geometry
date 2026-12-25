@@ -450,6 +450,13 @@ theorem take_mk (m : ℕ) (h : m ≤ n) (x₀ : M) (τ : Fin n → ℝ) (p : Fin
     take m h ((x₀, τ, p) : Chains M n) = (x₀, Fin.take m h τ, Fin.take m h p) :=
   (rfl)
 
+/-- Keeping the first box of a chain: its first point, and its box parameter and piece of box
+`0`. -/
+theorem take_one (c : Chains M (n + 1)) :
+    c.take 1 (Nat.le_add_left 1 n) = (c.1, fun _ ↦ c.2.1 0, fun _ ↦ c.2.2 0) := by
+  simp only [take_def, Prod.mk.injEq, true_and]
+  constructor <;> funext j <;> simp only [Fin.take_apply, Fin.fin_one_eq_zero j, Fin.castLE_zero]
+
 /-- The restriction of a chain to its first `m` boxes, with its box parameters and pieces read
 through `Fin.castLE`, as the statements on `BoxChainData.pieceChains` write them. -/
 theorem mk_castLE_eq_take (m : ℕ) (h : m ≤ n) (c : Chains M n) :
@@ -483,6 +490,7 @@ theorem take_init {m : ℕ} (h : m ≤ n) (c : Chains M (n + 1)) :
 
 /-- Restricting a chain through `n` boxes to its first `m + 1` boxes, then dropping the last of
 these, keeps its first `m` boxes. -/
+@[simp]
 theorem init_take {m : ℕ} (h : m + 1 ≤ n) (c : Chains M n) :
     (c.take (m + 1) h).init = c.take m (Nat.le_of_succ_le h) := by
   rw [← take_eq_init, take_take]

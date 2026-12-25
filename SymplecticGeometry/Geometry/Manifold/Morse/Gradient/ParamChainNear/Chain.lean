@@ -134,10 +134,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajector
     · rwa [Fin.fin_one_eq_zero j]
     · exact absurd hj (by rw [Fin.fin_one_eq_zero j]; exact lt_irrefl 0)
     · rwa [Fin.fin_one_eq_zero j]
-    · convert hcu using 1
-      refine Prod.ext (Chains.take_fst _ _ _) (Prod.ext (funext fun j ↦ ?_) (funext fun j ↦ ?_)) <;>
-        simp only [Chains.take_snd_fst, Chains.take_snd_snd, Fin.take_apply, Fin.fin_one_eq_zero j,
-          Fin.castLE_zero]
+    · exact hcu
   | succ k ih =>
     set φ := negGradientFlow g hf
     -- Small times move points near the entrance and exit points of the first `k + 1` pieces of
