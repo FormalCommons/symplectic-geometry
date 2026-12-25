@@ -9,10 +9,10 @@ public import Mathlib.Analysis.Calculus.DifferentialForm.Basic
 public import Mathlib.Geometry.Manifold.Diffeomorph
 public import TauCeti.LinearAlgebra.BilinearMap.Multilinear
 import SymplecticGeometry.Geometry.Symplectic.Moser.Family
+import TauCeti.Geometry.Manifold.ContMDiff.Prod
 import TauCeti.Geometry.Manifold.Instances.AddCircle
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Prod.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import SymplecticGeometry.Geometry.Manifold.Instances.AddCircle
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
@@ -29,10 +29,9 @@ origin for all `t`.
 
 The proof reads `σ` and `β` as smooth families of forms over the circle `AddCircle 1`, through
 the periodic lifts `Function.Periodic.lift`: their joint smoothness on `AddCircle 1 × F` follows
-from that on `ℝ × F`, since the quotient map `ℝ × F → AddCircle 1 × F` is a surjective local
-diffeomorphism (Tau Ceti's `AddCircle.isLocalDiffeomorph_coe` and
-`IsLocalDiffeomorph.contMDiff_comp_iff`). Moser's argument with a parameter in the compact
-manifold `AddCircle 1`, relative to the compact set `{0}`, in `Moser/Family.lean`,
+from that on `ℝ × F` (`Function.Periodic.contMDiff_uncurry_lift_iff`). Moser's argument with a
+parameter in the compact manifold `AddCircle 1`, relative to the compact set `{0}`, in
+`Moser/Family.lean`,
 `TauCeti.SmoothTwoForm.exists_contMDiff_diffeomorph_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub`
 then gives the maps `χ_p`, `p ∈ AddCircle 1`, and `χ_t` is `χ_p` at the class
 of `t`; it is periodic because it factors through the circle. The neighbourhood of `0` on which
@@ -86,17 +85,8 @@ theorem exists_periodic_diffeomorph_compContinuousLinearMap_fderiv_eq
   have hlift {k : ℕ} {G : ℝ → F → F [⋀^Fin k]→L[ℝ] ℝ} (hGp : Periodic G 1)
       (hG : ContDiff ℝ ∞ fun q : ℝ × F ↦ G q.1 q.2) :
       ContMDiff (𝓘(ℝ).prod 𝓘(ℝ, F)) 𝓘(ℝ, F [⋀^Fin k]→L[ℝ] ℝ) ∞
-        (fun q : AddCircle (1 : ℝ) × F ↦ hGp.lift q.1 q.2) := by
-    rw [← ((AddCircle.isLocalDiffeomorph_coe 1 ∞).prodMap
-      (Diffeomorph.refl 𝓘(ℝ, F) F ∞).isLocalDiffeomorph).contMDiff_comp_iff
-      (QuotientAddGroup.mk_surjective.prodMap surjective_id) le_rfl]
-    have h : ContMDiff (𝓘(ℝ).prod 𝓘(ℝ, F)) 𝓘(ℝ, F [⋀^Fin k]→L[ℝ] ℝ) ∞
-        (fun q : ℝ × F ↦ G q.1 q.2) := by
-      rw [← modelWithCornersSelf_prod, chartedSpaceSelf_prod]
-      exact hG.contMDiff
-    convert h using 1
-    funext q
-    exact congrFun (hGp.lift_coe q.1) q.2
+        (fun q : AddCircle (1 : ℝ) × F ↦ hGp.lift q.1 q.2) :=
+    hGp.contMDiff_uncurry_lift_iff.2 (contMDiff_prod_modelWithCornersSelf_iff.2 hG.contMDiff)
   have hslice {k : ℕ} {G : ℝ → F → F [⋀^Fin k]→L[ℝ] ℝ} (hGp : Periodic G 1)
       (hG : ContDiff ℝ ∞ fun q : ℝ × F ↦ G q.1 q.2) (p : AddCircle (1 : ℝ)) :
       ContDiff ℝ ∞ (hGp.lift p) :=
@@ -139,8 +129,7 @@ theorem exists_periodic_diffeomorph_compContinuousLinearMap_fderiv_eq
     ⟨C, hC, fun t ↦ hχC t⟩, fun t ↦ hχ0 t 0 (by rw [hB, hβf]; exact hβ0 t), fun t ↦ ?_, ?_⟩
   · have h := hχs.comp ((AddCircle.isLocalDiffeomorph_coe 1 ∞).contMDiff.prodMap
       (contMDiff_id (I := 𝓘(ℝ, F))))
-    rw [← modelWithCornersSelf_prod, chartedSpaceSelf_prod] at h
-    exact contMDiff_iff_contDiff.mp h
+    exact contMDiff_iff_contDiff.mp (contMDiff_prod_modelWithCornersSelf_iff.1 h)
   · beta_reduce
     rw [← mfderiv_eq_fderiv']
     refine hχd t (mem_univ _) 0 rfl ?_
