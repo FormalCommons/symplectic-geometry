@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Sobolev.Stationary
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Limit.Ends
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Limit.Stationary
+import SymplecticGeometry.Order.Filter.AtTopBot.Prod
 import SymplecticGeometry.Topology.Algebra.Periodic
 import SymplecticGeometry.Topology.Separation.Regular
 import SymplecticGeometry.Topology.VectorBundle.Frame
@@ -198,11 +199,7 @@ theorem tendsto_toEquiv_symm_apply_zero {V : ∀ z : ℝ × ℝ, TangentSpace I 
     (hper : ∀ z : ℝ × ℝ,
       (Φ.toEquiv (z.1, z.2 + 1)).symm (V (z.1, z.2 + 1)) = (Φ.toEquiv z).symm (V z)) :
     Tendsto (fun z ↦ (Φ.toEquiv z).symm (V z)) (comap (fun z : ℝ × ℝ ↦ |z.1|) atTop) (𝓝 0) := by
-  have hl : comap (fun z : ℝ × ℝ ↦ |z.1|) atTop = atBot ×ˢ ⊤ ⊔ atTop ×ˢ ⊤ := by
-    rw [prod_top, prod_top, ← comap_sup, ← comap_abs_atTop, comap_comap]
-    -- `abs ∘ Prod.fst` is `fun z ↦ |z.1|` by definition of the composition.
-    rfl
-  rw [hl] at hV ⊢
+  rw [comap_abs_fst_atTop] at hV ⊢
   exact (Φ.tendsto_toEquiv_symm_apply_prod_top Φ.isUnitaryLoopFrame_limitFrameAtBot
       Φ.tendstoLoopC1_limitFrameAtBot (hV.mono_left le_sup_left) hper).sup
     (Φ.tendsto_toEquiv_symm_apply_prod_top Φ.isUnitaryLoopFrame_limitFrameAtTop
