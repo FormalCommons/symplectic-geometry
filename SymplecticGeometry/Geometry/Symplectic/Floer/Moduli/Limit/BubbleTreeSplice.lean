@@ -157,8 +157,10 @@ theorem insertParent_eq_some_inr_iff {x : T.ι ⊕ R.ι} {r' : R.ι} :
     | some r'' => simp [insertParent_inr_of_parent_eq_some hr, hr]
 
 /-- When `l` is a leaf of `R`, its only child under `insertParent` is `j`. -/
-theorem eq_inl_of_insertParent_eq_some_inr (hleaf : ∀ r, R.parent r ≠ some l)
-    {x : T.ι ⊕ R.ι} (h : insertParent T j R l x = some (.inr l)) : x = .inl j := by
+@[simp]
+theorem insertParent_eq_some_inr_iff_eq_inl (hleaf : ∀ r, R.parent r ≠ some l)
+    {x : T.ι ⊕ R.ι} : insertParent T j R l x = some (.inr l) ↔ x = .inl j := by
+  refine ⟨fun h ↦ ?_, by rintro rfl; exact insertParent_inl_self⟩
   rcases insertParent_eq_some_inr_iff.1 h with ⟨r, -, hr⟩ | ⟨rfl, -⟩
   · exact absurd hr (hleaf r)
   · rfl
@@ -297,8 +299,8 @@ reducible, as `erase` is, so that its levels are seen to be the levels of `T.ι 
 `l`. -/
 abbrev splice : BubbleLevelTree w₀ :=
   (T.insertAt j R l hleaf).erase (.inr l)
-    (fun _ _ hb hb' ↦ (eq_inl_of_insertParent_eq_some_inr hleaf hb).trans
-      (eq_inl_of_insertParent_eq_some_inr hleaf hb').symm)
+    (fun _ _ hb hb' ↦ ((insertParent_eq_some_inr_iff_eq_inl hleaf).1 hb).trans
+      ((insertParent_eq_some_inr_iff_eq_inl hleaf).1 hb').symm)
     fun _ ↦ ⟨.inl j, insertParent_inl_self⟩
 
 variable {T j R l hleaf}
@@ -320,8 +322,7 @@ theorem splice_parent_inl_self {p : R.ι} (hp : R.parent l = some p) :
 
 /-- **The level `j` has in the spliced tree the bubbling point that `l` has in `R`.** -/
 theorem splice_w_inl_self : (T.splice j R l hleaf).w ⟨.inl j, Sum.inl_ne_inr⟩ = R.w l := by
-  simp only [eraseW_apply]
-  rw [ite_eq_left insertParent_inl_self, Sum.elim_inr]
+  simp
 
 /-- A level of `T` other than `j` keeps its parent in the spliced tree. -/
 theorem splice_parent_inl_of_ne {a : T.ι} (h : a ≠ j) :
@@ -338,8 +339,7 @@ theorem splice_parent_inl_of_ne {a : T.ι} (h : a ≠ j) :
 /-- A level of `T` other than `j` keeps its bubbling point in the spliced tree. -/
 theorem splice_w_inl_of_ne {a : T.ι} (h : a ≠ j) :
     (T.splice j R l hleaf).w ⟨.inl a, Sum.inl_ne_inr⟩ = T.w a := by
-  simp only [eraseW_apply]
-  rw [ite_eq_right (by simp [insertParent_inl_of_ne h]), Sum.elim_inl]
+  simp [hleaf, h]
 
 /-- **The root of `R` has in the spliced tree the parent that `j` has in `T`** (none when `j` is
 the root of `T`). -/
@@ -365,11 +365,7 @@ theorem splice_parent_inr_of_parent_eq_some {r r' : R.ι} (hr : r ≠ l)
 /-- A level of `R` other than `l` keeps its bubbling point in the spliced tree. -/
 theorem splice_w_inr {r : R.ι} (hr : r ≠ l) :
     (T.splice j R l hleaf).w ⟨.inr r, fun e ↦ hr (Sum.inr_injective e)⟩ = R.w r := by
-  simp only [eraseW_apply]
-  rw [ite_eq_right fun e ↦ ?_, Sum.elim_inr]
-  rcases insertParent_eq_some_inr_iff.1 e with ⟨r', h, hr'⟩ | ⟨h, -⟩
-  · exact hleaf r' (Sum.inr_injective h ▸ hr')
-  · exact Sum.inr_ne_inl h
+  simp [hleaf]
 
 /-- **The root of the spliced tree is that of `T`** when `j` is not the root of `T`. -/
 theorem splice_root_of_ne (hj : j ≠ T.root) :
@@ -446,7 +442,7 @@ theorem isAttached_spliceSphere {u : T.ι → OnePoint ℂ → M} {v : R.ι → 
       · rw [spliceSphere_inr, spliceSphere_inr, Sum.elim_inr]
         exact hv.apply_infty hr
       · exact absurd rfl hy
-  · obtain rfl := eq_inl_of_insertParent_eq_some_inr hleaf h
+  · obtain rfl := (insertParent_eq_some_inr_iff_eq_inl hleaf).1 h
     simp only [eraseW_apply]
     rw [ite_eq_left h, Sum.elim_inr, spliceSphere_inl]
     cases hp : R.parent l with
@@ -469,13 +465,18 @@ theorem isAttached_spliceSphere_const {u : T.ι → OnePoint ℂ → M} (hu : T.
   isAttached_spliceSphere hu (isAttached_const _ _) (fun _ hi ↦ hu.apply_infty hi)
     fun _ _ ↦ rfl
 
-open Classical in
 /-- **A sum over the spheres of a spliced tree** is the sum over the spheres of `T` plus the sum
-over the spheres of the levels of `R` other than `l`. -/
+over the spheres of the levels of `R` other than `l`.
+
+The `Fintype` instance on the levels of the spliced tree is an implicit argument, so that the
+lemma applies to a sum written with the tree's own instance `(T.splice j R l hleaf).fintype`, and
+not only to one written with the instance on a subtype that instance search finds through the
+reducible `splice`. -/
 theorem sum_spliceSphere {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β)
-    (u : T.ι → OnePoint ℂ → M) (v : R.ι → OnePoint ℂ → M) :
+    (u : T.ι → OnePoint ℂ → M) (v : R.ι → OnePoint ℂ → M)
+    {_ : Fintype (T.splice j R l hleaf).ι} [Fintype {r : R.ι // r ≠ l}] :
     ∑ x : (T.splice j R l hleaf).ι, f (spliceSphere u v x) =
-      ∑ a, f (u a) + ∑ r : {r // r ≠ l}, f (v r) := by
+      ∑ a, f (u a) + ∑ r : {r : R.ι // r ≠ l}, f (v r) := by
   refine (Fintype.sum_equiv (Equiv.subtypeSum.trans
     (Equiv.sumCongr (Equiv.subtypeUnivEquiv fun _ ↦ Sum.inl_ne_inr)
       (Equiv.subtypeEquivRight fun _ ↦ not_congr Sum.inr.inj_iff))) _
