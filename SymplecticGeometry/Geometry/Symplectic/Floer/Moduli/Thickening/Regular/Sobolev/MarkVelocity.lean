@@ -25,6 +25,9 @@ those values. It is the Floer counterpart of `StableMap.ThickenedMap.extraMarks`
 
 * `Floer.ThickenedTrajectory.extraMarks x`: the finite set of the extra marks
   `x.extraMarkPoint α k` of all the data, as points of the punctured domain.
+* `Floer.ThickenedTrajectory.FiniteDirections x`: the finite-dimensional space of vectors at the
+  extra marks, directions of the starting points and vectors of the obstruction spaces, on which
+  the terms of finite rank act.
 * `Floer.ThickenedTrajectory.markVelocity x α`: the linear map that sends tangent vectors `vs` of
   `M` at the values of `x.u` at the extra marks, read in `E`, and directions `ċ` of the starting
   points of the flow lines to the tuple whose `k`-th entry is `x.markDirectionL α k` of the vector
@@ -84,6 +87,15 @@ theorem mem_extraMarks_iff (z : x.domain.punctured) :
 theorem extraMarkPoint_mem_extraMarks (α : A) (k : Fin α.val.2.r) :
     x.extraMarkPoint α k ∈ x.extraMarks :=
   (x.mem_extraMarks_iff _).2 ⟨α, k, rfl⟩
+
+/-- **The finite-dimensional directions** of a thickened trajectory `x`: triples `((vs, ċ), ė)` of
+tangent vectors `vs` of `M` at the values of `x.u` at the extra marks, read in `E`, directions `ċ`
+of the starting points of the flow lines, and vectors `ė α` of the obstruction spaces of the data.
+It is the domain of the terms of finite rank of the linearization, such as
+`ThickenedTrajectory.cylinderFiniteTerm`. As a product of finite-dimensional normed spaces, it is
+one too. -/
+abbrev FiniteDirections :=
+  ((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)
 
 /-- **The velocity of the auxiliary marks of a datum**, from tangent vectors `vs` of `M` at the
 values of `x.u` at the extra marks and directions `ċ` of the starting points of the flow lines:

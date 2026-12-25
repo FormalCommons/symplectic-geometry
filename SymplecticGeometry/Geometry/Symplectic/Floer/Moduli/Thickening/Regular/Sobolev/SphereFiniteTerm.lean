@@ -98,8 +98,7 @@ obstruction spaces, the sum over the data `α` of the perturbation term of `ė �
 (`TrajectoryDomain.segmentSphereTerm`) of the mark term of `x.e α` in the direction
 `markVelocity x α (vs, ċ)` (`ThickenedTrajectory.markTermIn`), as a real linear map. -/
 def sphereFiniteSum (z : OnePoint ℂ) :
-    (((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) ×
-      (∀ α : A, α.val.2.E)) →ₗ[ℝ]
+    x.FiniteDirections →ₗ[ℝ]
       TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)) :=
   ∑ α : A, (α.val.2.spherePerturbationLinearMap (x.start_lt_stop α) (x.marking α) (x.φ α) x.u
       ha z ∘ₗ LinearMap.proj α ∘ₗ LinearMap.snd ℝ _ _ +
@@ -110,8 +109,7 @@ def sphereFiniteSum (z : OnePoint ℂ) :
 
 @[simp]
 theorem sphereFiniteSum_apply (z : OnePoint ℂ)
-    (Q : ((x.extraMarks → E) ×
-      (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) :
+    (Q : x.FiniteDirections) :
     x.sphereFiniteSum w ha z Q =
       ∑ α : A, (α.val.2.spherePerturbation (x.start_lt_stop α) (x.marking α) (Q.2 α) (x.φ α) x.u
         ha z + x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦
@@ -127,8 +125,7 @@ taken by `TauCeti.complexAntilinearPartContinuousLinearMap`. It is a continuous 
 is each tangent space of `M` by definition, and the tangent spaces of the Riemann sphere in `ℂ`,
 so that the map has an operator norm. -/
 def sphereFiniteTerm (z : OnePoint ℂ) :
-    (((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) ×
-      (∀ α : A, α.val.2.E)) →L[ℝ] ℂ →L[ℝ] E :=
+    x.FiniteDirections →L[ℝ] ℂ →L[ℝ] E :=
   LinearMap.toContinuousLinearMap <|
   (complexAntilinearPartContinuousLinearMap (V := ℂ) (W := E)
       ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z)
@@ -142,8 +139,7 @@ Riemann sphere at `z` and for `J_a` at `x.u (spherePoint ha z)`, of the sum over
 perturbation terms of `ė α` at `x.u` and of the readings on `a` of the mark terms of `x.e α` in
 the directions `markVelocity x α (vs, ċ)`. -/
 theorem sphereFiniteTerm_apply (z : OnePoint ℂ)
-    (Q : ((x.extraMarks → E) ×
-      (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) :
+    (Q : x.FiniteDirections) :
     x.sphereFiniteTerm w ha z Q = LinearMap.toContinuousLinearMap (complexAntilinearPart
       ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
         z).toLinearMap
@@ -168,8 +164,7 @@ antilinear part, for the structure of the Riemann sphere at `z` and for `J_a` at
 `x.u (spherePoint ha z)`, of `sphereFiniteSum x w ha z Q`, applied to `ζ`. -/
 @[simp]
 theorem sphereFiniteTerm_apply_apply (z : OnePoint ℂ)
-    (Q : ((x.extraMarks → E) ×
-      (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E))
+    (Q : x.FiniteDirections)
     (ζ : TangentSpace 𝓘(ℝ, ℂ) z) :
     x.sphereFiniteTerm w ha z Q ζ = complexAntilinearPart
       ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
@@ -186,8 +181,7 @@ theorem sphereFiniteTerm_apply_apply (z : OnePoint ℂ)
 `v ↦ (x.u (spherePoint ha z), sphereFiniteTerm x w ha z Q v)` from the tangent bundle of the
 Riemann sphere to that of `M`, with `z` the base point of `v`, is smooth. -/
 theorem contMDiff_sphereFiniteTerm
-    (Q : ((x.extraMarks → E) ×
-      (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) :
+    (Q : x.FiniteDirections) :
     ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent (⊤ : ℕ∞) fun v : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ) ↦
       (⟨x.u (x.domain.spherePoint ha v.proj), x.sphereFiniteTerm w ha v.proj Q v.snd⟩ :
         TangentBundle I M) := by
@@ -221,8 +215,7 @@ theorem contMDiff_sphereFiniteTerm
 /-- **The values of the finite term are complex antilinear**, for the structure of the Riemann
 sphere at `z` and for `J_a` at `x.u (spherePoint ha z)`. -/
 theorem isComplexAntilinear_sphereFiniteTerm (z : OnePoint ℂ)
-    (Q : ((x.extraMarks → E) ×
-      (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) :
+    (Q : x.FiniteDirections) :
     IsComplexAntilinear
       ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
         z).toLinearMap
