@@ -480,6 +480,16 @@ theorem map_symm_of_map_eq [DecidableEq ι] [DecidableEq κ] (e : ι ≃ κ)
     L.map e.symm.toEmbedding = K := by
   rw [← h, Equiv.coe_toEmbedding, Equiv.coe_toEmbedding, map_map, Equiv.symm_comp_self, map_id]
 
+/-- Relabelling `K` along an equivalence `e` gives `L` exactly when, for every finite set `σ`, the
+image of `σ` under `e` is a face of `L` if and only if `σ` is a face of `K`. -/
+theorem map_eq_iff_forall_map_mem_iff [DecidableEq κ] {e : ι ≃ κ}
+    {K : PreAbstractSimplicialComplex ι} {L : PreAbstractSimplicialComplex κ} :
+    K.map e.toEmbedding = L ↔ ∀ σ : Finset ι, σ.map e.toEmbedding ∈ L ↔ σ ∈ K := by
+  refine ⟨fun h σ => by rw [← h, Finset.map_eq_image]; exact image_mem_map_iff e.injective,
+    fun h => SetLike.ext fun σ => ?_⟩
+  rw [Equiv.coe_toEmbedding, mem_map_equiv_iff, ← h, Finset.map_map,
+    Function.Embedding.equiv_symm_toEmbedding_trans_toEmbedding, Finset.map_refl]
+
 end MapEquiv
 
 end PreAbstractSimplicialComplex

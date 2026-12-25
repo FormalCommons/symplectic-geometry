@@ -235,7 +235,8 @@ the triangulating complex of `X` onto those of `Y`. -/
 theorem map_triangulation_K_eq :
     X.triangulation.K.toPreAbstractSimplicialComplex.map e.toEmbedding =
       Y.triangulation.K.toPreAbstractSimplicialComplex :=
-  map_eq_iff_forall_map_mem_iff.mpr fun _ => map_mem_triangulation_K_iff (φ := e.toEmbedding) f he
+  PreAbstractSimplicialComplex.map_eq_iff_forall_map_mem_iff.mpr fun _ =>
+    map_mem_triangulation_K_iff (φ := e.toEmbedding) f he
 
 /-- The order isomorphism `σ ↦ e '' σ` of the faces of the triangulating complexes of `X` and
 `Y`, for an equivalence of vertices `e` that realizes an isomorphism of cells `f`: the order
@@ -278,10 +279,9 @@ complex of `X` onto that of `Y`. -/
 theorem map_triangulation_K_eq_of_vertexEquiv (g : X.triangulation.ι ≃ Y.triangulation.ι)
     (hg : ∀ σ, σ.map g.toEmbedding ∈ Y.subcomplex ⊤ ↔ σ ∈ X.subcomplex ⊤) :
     X.triangulation.K.toPreAbstractSimplicialComplex.map g.toEmbedding =
-      Y.triangulation.K.toPreAbstractSimplicialComplex :=
-  map_eq_iff_forall_map_mem_iff.mpr fun σ => by
-    rw [← mem_toPreAbstractSimplicialComplex, ← mem_toPreAbstractSimplicialComplex,
-      ← Y.subcomplex_top, hg, X.subcomplex_top]
+      Y.triangulation.K.toPreAbstractSimplicialComplex := by
+  rw [← X.subcomplex_top, ← Y.subcomplex_top]
+  exact PreAbstractSimplicialComplex.map_eq_iff_forall_map_mem_iff.mpr hg
 
 variable (g : X.triangulation.ι ≃ Y.triangulation.ι) (h : X.Idx ≃o Y.Idx)
   (hg : ∀ s σ, σ.map g.toEmbedding ∈ Y.subcomplex (h s) ↔ σ ∈ X.subcomplex s)

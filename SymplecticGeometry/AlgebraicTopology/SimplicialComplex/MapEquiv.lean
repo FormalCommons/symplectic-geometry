@@ -29,8 +29,6 @@ relabelling `e` and its inverse are mutually inverse simplicial maps between `K`
 
 * `AbstractSimplicialComplex.mem_mapEquiv_iff`, `AbstractSimplicialComplex.image_mem_mapEquiv_iff`:
   the faces of `K.mapEquiv e`.
-* `AbstractSimplicialComplex.map_eq_iff_forall_map_mem_iff`: an equivalence `e` maps the faces of
-  `K` onto those of `L` exactly when `σ ↦ e '' σ` sends the faces of `K`, and only those, into `L`.
 * `AbstractSimplicialComplex.ofMapEquiv_comp_toMapEquiv`,
   `AbstractSimplicialComplex.toMapEquiv_comp_ofMapEquiv`: the two relabellings are mutually
   inverse.
@@ -93,17 +91,6 @@ theorem map_mem_iff_of_map_eq
     (h : K.toPreAbstractSimplicialComplex.map e.toEmbedding = L.toPreAbstractSimplicialComplex)
     {σ : Finset ι} : σ.map e.toEmbedding ∈ L ↔ σ ∈ K := by
   rw [← mem_toPreAbstractSimplicialComplex, ← h, Finset.map_eq_image]
-  exact PreAbstractSimplicialComplex.image_mem_map_iff e.injective
-
-/-- An equivalence `e` maps the faces of `K` onto those of `L` exactly when the image under `e` of
-a finite set is a face of `L` if and only if the set is a face of `K`. -/
-theorem map_eq_iff_forall_map_mem_iff :
-    K.toPreAbstractSimplicialComplex.map e.toEmbedding = L.toPreAbstractSimplicialComplex ↔
-      ∀ σ : Finset ι, σ.map e.toEmbedding ∈ L ↔ σ ∈ K := by
-  refine ⟨fun h _ => map_mem_iff_of_map_eq h, fun h => SetLike.ext fun σ => ?_⟩
-  obtain ⟨τ, rfl⟩ : ∃ τ, τ.map e.toEmbedding = σ :=
-    ⟨σ.map e.symm.toEmbedding, by simp [Finset.map_map]⟩
-  rw [mem_toPreAbstractSimplicialComplex, h, Finset.map_eq_image]
   exact PreAbstractSimplicialComplex.image_mem_map_iff e.injective
 
 /-- The order isomorphism `σ ↦ e '' σ` from the faces of `K` onto those of `L`, for an equivalence
