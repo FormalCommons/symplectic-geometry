@@ -222,7 +222,7 @@ of `l`; every other level keeps its parent and its bubbling point. The bubbling 
 kept too, which is harmless since it is the only child of `l`: `splice` takes `l` out, and `j`
 then takes the bubbling point of `l`.
 
-It is reducible, as `graft` is, so that its levels are seen to be the sum `T.ι ⊕ R.ι`. -/
+It is reducible, so that its levels are seen to be the sum `T.ι ⊕ R.ι`. -/
 abbrev insertAt (hleaf : ∀ r, R.parent r ≠ some l) : BubbleLevelTree w₀ where
   ι := T.ι ⊕ R.ι
   root := insertRoot T j R

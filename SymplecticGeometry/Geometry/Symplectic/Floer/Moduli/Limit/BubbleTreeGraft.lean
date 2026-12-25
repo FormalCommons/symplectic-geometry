@@ -33,13 +33,17 @@ the stability of the constant levels pass to the grafted tree.
 * `SymplecticGeometry.Floer.BubbleLevelTree.graftParent`: the parent map of the grafted tree.
 * `SymplecticGeometry.Floer.BubbleLevelTree.graft`: the tree obtained by grafting the trees
   `S k` onto the levels `site k` of `T` at the points `pt k`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.graftEquiv`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.graftInl`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.graftInr`: its levels are those of `T` and those of
+  the `S k`; the lemmas on its root, parents and bubbling points are stated through these maps.
 * `SymplecticGeometry.Floer.BubbleLevelTree.graftSphere`: the maps on the spheres of its levels
   given by maps `u` on those of `T` and `v k` on those of `S k`.
 
 ## Main results
 
-* `SymplecticGeometry.Floer.BubbleLevelTree.graftParent_eq_some_inl_iff`,
-  `SymplecticGeometry.Floer.BubbleLevelTree.graftParent_eq_some_inr_iff`: the children of a
+* `SymplecticGeometry.Floer.BubbleLevelTree.graft_parent_eq_some_graftInl_iff`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.graft_parent_eq_some_graftInr_iff`: the children of a
   level of `T` in the grafted tree are its children in `T` and the roots of the trees grafted
   onto it; those of a level of `S k` are its children in `S k`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.wellFounded_graftParent`: no level of the grafted
@@ -188,9 +192,11 @@ parent and its bubbling point. The root is that of `T`. The hypotheses keep the 
 the children of a level distinct: two grafts at one level are at distinct points (`hpt`), and no
 graft is at the point of a child of its level in `T` (`hw`).
 
-It is reducible, as `recenter` is, so that the levels of the grafted tree are seen to be the sum
-`T.ι ⊕ Σ k, (S k).ι`, on which maps such as spheres are given by `graftSphere`. -/
-abbrev graft (hpt : ∀ k k', site k = site k' → pt k = pt k' → k = k')
+Its levels are the sum `T.ι ⊕ Σ k, (S k).ι` (`graftEquiv`), on which maps such as spheres are
+given by `graftSphere`; the levels of `T` and of `S k` are seen in it through `graftInl` and
+`graftInr`. The body is exposed so that such maps apply to its levels. -/
+@[expose]
+def graft (hpt : ∀ k k', site k = site k' → pt k = pt k' → k = k')
     (hw : ∀ k b, T.parent b = some (site k) → T.w b ≠ pt k) : BubbleLevelTree w₀ where
   ι := T.ι ⊕ (Σ k, (S k).ι)
   root := .inl T.root
@@ -225,59 +231,185 @@ abbrev graft (hpt : ∀ k k', site k = site k' → pt k = pt k' → k = k')
 variable (hpt : ∀ k k', site k = site k' → pt k = pt k' → k = k')
   (hw : ∀ k b, T.parent b = some (site k) → T.w b ≠ pt k)
 
+/-- **The levels of the grafted tree** are the levels of `T` and those of the trees `S k`. -/
+def graftEquiv : T.ι ⊕ (Σ k, (S k).ι) ≃ (T.graft site pt S hpt hw).ι :=
+  Equiv.refl _
+
+/-- A level of `T`, as a level of the grafted tree. -/
+def graftInl (a : T.ι) : (T.graft site pt S hpt hw).ι :=
+  T.graftEquiv site pt S hpt hw (.inl a)
+
+/-- A level of the tree `S k`, as a level of the grafted tree. -/
+def graftInr (k : κ) (j : (S k).ι) : (T.graft site pt S hpt hw).ι :=
+  T.graftEquiv site pt S hpt hw (.inr ⟨k, j⟩)
+
+@[simp]
+theorem graftEquiv_inl (a : T.ι) :
+    T.graftEquiv site pt S hpt hw (.inl a) = T.graftInl site pt S hpt hw a :=
+  (rfl)
+
+@[simp]
+theorem graftEquiv_inr (k : κ) (j : (S k).ι) :
+    T.graftEquiv site pt S hpt hw (.inr ⟨k, j⟩) = T.graftInr site pt S hpt hw k j :=
+  (rfl)
+
+theorem graftInl_injective : Function.Injective (T.graftInl site pt S hpt hw) :=
+  (T.graftEquiv site pt S hpt hw).injective.comp Sum.inl_injective
+
+@[simp]
+theorem graftInl_inj {a b : T.ι} :
+    T.graftInl site pt S hpt hw a = T.graftInl site pt S hpt hw b ↔ a = b :=
+  (T.graftInl_injective site pt S hpt hw).eq_iff
+
+/-- Two levels of the grafted trees are equal in the grafted tree when they are levels of the same
+tree `S k` and equal there. -/
+@[simp]
+theorem graftInr_inj {k k' : κ} {j : (S k).ι} {j' : (S k').ι} :
+    T.graftInr site pt S hpt hw k j = T.graftInr site pt S hpt hw k' j' ↔ k = k' ∧ j ≍ j' := by
+  rw [← graftEquiv_inr, ← graftEquiv_inr, Equiv.apply_eq_iff_eq, Sum.inr.injEq,
+    Sigma.mk.inj_iff]
+
+theorem graftInr_injective (k : κ) : Function.Injective (T.graftInr site pt S hpt hw k) :=
+  fun _ _ h ↦ eq_of_heq ((T.graftInr_inj site pt S hpt hw).1 h).2
+
+@[simp]
+theorem graftInl_ne_graftInr (a : T.ι) (k : κ) (j : (S k).ι) :
+    T.graftInl site pt S hpt hw a ≠ T.graftInr site pt S hpt hw k j := by
+  rw [← graftEquiv_inl, ← graftEquiv_inr, Ne, Equiv.apply_eq_iff_eq]
+  exact Sum.inl_ne_inr
+
+@[simp]
+theorem graftInr_ne_graftInl (k : κ) (j : (S k).ι) (a : T.ι) :
+    T.graftInr site pt S hpt hw k j ≠ T.graftInl site pt S hpt hw a :=
+  (T.graftInl_ne_graftInr site pt S hpt hw a k j).symm
+
+variable {T site pt S hpt hw} in
+/-- **Induction on the levels of a grafted tree**: a property holds on all of them when it holds
+on the levels of `T` and on those of every tree `S k`. -/
+@[elab_as_elim]
+theorem graft_induction {motive : (T.graft site pt S hpt hw).ι → Prop}
+    (inl : ∀ a, motive (T.graftInl site pt S hpt hw a))
+    (inr : ∀ k j, motive (T.graftInr site pt S hpt hw k j)) (x : (T.graft site pt S hpt hw).ι) :
+    motive x := by
+  obtain ⟨a | ⟨k, j⟩, rfl⟩ := (T.graftEquiv site pt S hpt hw).surjective x
+  · rw [graftEquiv_inl]
+    exact inl a
+  · rw [graftEquiv_inr]
+    exact inr k j
+
 /-- The root of the grafted tree is the root of `T`. -/
 @[simp]
-theorem graft_root : (T.graft site pt S hpt hw).root = .inl T.root :=
-  rfl
+theorem graft_root : (T.graft site pt S hpt hw).root = T.graftInl site pt S hpt hw T.root :=
+  (rfl)
 
-/-- The parent map of the grafted tree is `graftParent`. -/
-theorem graft_parent : (T.graft site pt S hpt hw).parent = graftParent T site pt S :=
-  rfl
+/-- The parent map of the grafted tree is `graftParent`, through `graftEquiv`. -/
+theorem graft_parent (x : T.ι ⊕ (Σ k, (S k).ι)) :
+    (T.graft site pt S hpt hw).parent (T.graftEquiv site pt S hpt hw x) =
+      (graftParent T site pt S x).map (T.graftEquiv site pt S hpt hw) :=
+  Option.map_id'.symm
 
--- Not `@[simp]`: `graft` is reducible, so `simp` already proves this by `Sum.elim_inl`.
+/-- A level of `T` keeps its parent in the grafted tree. -/
+@[simp]
+theorem graft_parent_graftInl (i : T.ι) :
+    (T.graft site pt S hpt hw).parent (T.graftInl site pt S hpt hw i) =
+      (T.parent i).map (T.graftInl site pt S hpt hw) := by
+  rw [← graftEquiv_inl, graft_parent, graftParent_inl]
+  cases T.parent i <;> simp
+
+/-- A level `j` of a grafted tree `S k` keeps its parent in `S k` in the grafted tree; if `j` is
+the root of `S k`, its parent is `site k`. -/
+@[simp]
+theorem graft_parent_graftInr (k : κ) (j : (S k).ι) :
+    (T.graft site pt S hpt hw).parent (T.graftInr site pt S hpt hw k j) =
+      ((S k).parent j).elim (some (T.graftInl site pt S hpt hw (site k)))
+        fun j' ↦ some (T.graftInr site pt S hpt hw k j') := by
+  rw [← graftEquiv_inr, graft_parent, graftParent_inr]
+  cases (S k).parent j <;> simp
+
+/-- The root of a grafted tree `S k` has the parent `site k` in the grafted tree. -/
+theorem graft_parent_graftInr_root (k : κ) :
+    (T.graft site pt S hpt hw).parent (T.graftInr site pt S hpt hw k (S k).root) =
+      some (T.graftInl site pt S hpt hw (site k)) := by
+  simp
+
+variable {T site pt S hpt hw}
+
+/-- A level of a grafted tree `S k` with a parent in `S k` keeps it in the grafted tree. -/
+theorem graft_parent_graftInr_of_parent_eq_some {k : κ} {j j' : (S k).ι}
+    (h : (S k).parent j = some j') :
+    (T.graft site pt S hpt hw).parent (T.graftInr site pt S hpt hw k j) =
+      some (T.graftInr site pt S hpt hw k j') := by
+  simp [h]
+
+/-- **The children of a level of `T`** in the grafted tree are its children in `T` and the roots
+of the trees grafted onto it. -/
+theorem graft_parent_eq_some_graftInl_iff {x : (T.graft site pt S hpt hw).ι} {a : T.ι} :
+    (T.graft site pt S hpt hw).parent x = some (T.graftInl site pt S hpt hw a) ↔
+      (∃ i, x = T.graftInl site pt S hpt hw i ∧ T.parent i = some a) ∨
+        ∃ k, site k = a ∧ x = T.graftInr site pt S hpt hw k (S k).root := by
+  obtain ⟨x, rfl⟩ := (T.graftEquiv site pt S hpt hw).surjective x
+  rw [graft_parent, ← graftEquiv_inl, Option.map_eq_some_iff]
+  simp only [Equiv.apply_eq_iff_eq, exists_eq_right, graftParent_eq_some_inl_iff,
+    ← graftEquiv_inl, ← graftEquiv_inr]
+
+/-- **The children of a level of a grafted tree `S k`** in the grafted tree are its children in
+`S k`. -/
+theorem graft_parent_eq_some_graftInr_iff {x : (T.graft site pt S hpt hw).ι} {k : κ}
+    {j : (S k).ι} :
+    (T.graft site pt S hpt hw).parent x = some (T.graftInr site pt S hpt hw k j) ↔
+      ∃ j', x = T.graftInr site pt S hpt hw k j' ∧ (S k).parent j' = some j := by
+  obtain ⟨x, rfl⟩ := (T.graftEquiv site pt S hpt hw).surjective x
+  rw [graft_parent, ← graftEquiv_inr, Option.map_eq_some_iff]
+  simp only [Equiv.apply_eq_iff_eq, exists_eq_right, graftParent_eq_some_inr_iff,
+    ← graftEquiv_inr]
+
+variable (T site pt S hpt hw)
+
 /-- A level of `T` keeps its bubbling point in the grafted tree. -/
-theorem graft_w_inl (i : T.ι) : (T.graft site pt S hpt hw).w (.inl i) = T.w i :=
-  rfl
+@[simp]
+theorem graft_w_graftInl (i : T.ι) :
+    (T.graft site pt S hpt hw).w (T.graftInl site pt S hpt hw i) = T.w i :=
+  (rfl)
 
--- Not `@[simp]`: `graft` is reducible, so `simp` already proves this by `Sum.elim_inr`.
 /-- A level of a grafted tree `S k` keeps its bubbling point in the grafted tree; that of the
 root of `S k` is `pt k`. -/
-theorem graft_w_inr (k : κ) (j : (S k).ι) :
-    (T.graft site pt S hpt hw).w (.inr ⟨k, j⟩) = (S k).w j :=
-  rfl
+@[simp]
+theorem graft_w_graftInr (k : κ) (j : (S k).ι) :
+    (T.graft site pt S hpt hw).w (T.graftInr site pt S hpt hw k j) = (S k).w j :=
+  (rfl)
 
 /-- **The roots of the trees grafted onto a level are children of it**: a level `a` of `T` has in
 the grafted tree at least as many children as there are grafts at `a`. -/
 theorem natCard_le_natCard_graft_parent_eq_some_inl (a : T.ι) :
-    Nat.card {k // site k = a} ≤
-      Nat.card {b // (T.graft site pt S hpt hw).parent b = some (.inl a)} := by
+    Nat.card {k // site k = a} ≤ Nat.card
+      {b // (T.graft site pt S hpt hw).parent b = some (T.graftInl site pt S hpt hw a)} := by
   refine Nat.card_le_card_of_injective
-    (fun k ↦ ⟨.inr ⟨k.val, (S k.val).root⟩, by
-      rw [graft_parent, graftParent_inr_root, k.property]⟩)
+    (fun k ↦ ⟨T.graftInr site pt S hpt hw k.val (S k.val).root, by
+      rw [graft_parent_graftInr_root, k.property]⟩)
     fun k k' h ↦ ?_
-  have := Sum.inr_injective (congrArg Subtype.val h)
-  exact Subtype.ext (Sigma.mk.inj_iff.1 this).1
+  exact Subtype.ext ((T.graftInr_inj site pt S hpt hw).1 (congrArg Subtype.val h)).1
 
 /-- **A level of `T` keeps its children**: it has in the grafted tree at least as many children
 as in `T`. -/
 theorem natCard_parent_eq_some_le_natCard_graft (a : T.ι) :
-    Nat.card {b // T.parent b = some a} ≤
-      Nat.card {b // (T.graft site pt S hpt hw).parent b = some (.inl a)} := by
+    Nat.card {b // T.parent b = some a} ≤ Nat.card
+      {b // (T.graft site pt S hpt hw).parent b = some (T.graftInl site pt S hpt hw a)} := by
   refine Nat.card_le_card_of_injective
-    (fun b ↦ ⟨.inl b.val, by rw [graft_parent, graftParent_inl, b.property, Option.map_some]⟩)
+    (fun b ↦ ⟨T.graftInl site pt S hpt hw b.val, by
+      rw [graft_parent_graftInl, b.property, Option.map_some]⟩)
     fun b b' h ↦ ?_
-  exact Subtype.ext (Sum.inl_injective (congrArg Subtype.val h))
+  exact Subtype.ext (T.graftInl_injective site pt S hpt hw (congrArg Subtype.val h))
 
 /-- **A level of a grafted tree `S k` keeps its children**: it has in the grafted tree at least as
 many children as in `S k`. -/
 theorem natCard_parent_eq_some_le_natCard_graft_inr (k : κ) (j : (S k).ι) :
-    Nat.card {b // (S k).parent b = some j} ≤
-      Nat.card {b // (T.graft site pt S hpt hw).parent b = some (.inr ⟨k, j⟩)} := by
+    Nat.card {b // (S k).parent b = some j} ≤ Nat.card
+      {b // (T.graft site pt S hpt hw).parent b = some (T.graftInr site pt S hpt hw k j)} := by
   refine Nat.card_le_card_of_injective
-    (fun b ↦ ⟨.inr ⟨k, b.val⟩, graftParent_inr_of_parent_eq_some b.property⟩)
+    (fun b ↦ ⟨T.graftInr site pt S hpt hw k b.val,
+      graft_parent_graftInr_of_parent_eq_some b.property⟩)
     fun b b' h ↦ ?_
-  have := Sum.inr_injective (congrArg Subtype.val h)
-  exact Subtype.ext (eq_of_heq (Sigma.mk.inj_iff.1 this).2)
+  exact Subtype.ext (T.graftInr_injective site pt S hpt hw k (congrArg Subtype.val h))
 
 section Sphere
 
@@ -302,12 +434,26 @@ theorem graftSphere_inr (u : T.ι → OnePoint ℂ → M) (v : (k : κ) → (S k
     (k : κ) (j : (S k).ι) : graftSphere u v (.inr ⟨k, j⟩) = v k j :=
   (rfl)
 
+/-- The sphere of a level of `T` in the grafted tree is its sphere `u a`. -/
+@[simp]
+theorem graftSphere_graftInl (u : T.ι → OnePoint ℂ → M)
+    (v : (k : κ) → (S k).ι → OnePoint ℂ → M) (a : T.ι) :
+    graftSphere u v (T.graftInl site pt S hpt hw a) = u a :=
+  graftSphere_inl u v a
+
+/-- The sphere of a level of a grafted tree `S k` in the grafted tree is its sphere `v k j`. -/
+@[simp]
+theorem graftSphere_graftInr (u : T.ι → OnePoint ℂ → M)
+    (v : (k : κ) → (S k).ι → OnePoint ℂ → M) (k : κ) (j : (S k).ι) :
+    graftSphere u v (T.graftInr site pt S hpt hw k j) = v k j :=
+  graftSphere_inr u v k j
+
 /-- **The sphere of the root of the grafted tree** is that of the root of `T`; in particular it
 takes at `∞` the value of the sphere of the root of `T` at `∞`. -/
 theorem graftSphere_graft_root (u : T.ι → OnePoint ℂ → M)
     (v : (k : κ) → (S k).ι → OnePoint ℂ → M) :
-    graftSphere u v (T.graft site pt S hpt hw).root = u T.root :=
-  graftSphere_inl u v T.root
+    graftSphere u v (T.graft site pt S hpt hw).root = u T.root := by
+  simp
 
 /-- **The spheres of a grafted tree are attached** when those of `T` and of every grafted tree
 `S k` are, and the sphere of the root of each `S k` takes at `∞` the value of the sphere of the
@@ -318,20 +464,27 @@ theorem isAttached_graftSphere {u : T.ι → OnePoint ℂ → M}
     (hroot : ∀ k, v k (S k).root ∞ = u (site k) (equivRealProdCLM.symm (pt k) : ℂ)) :
     (T.graft site pt S hpt hw).IsAttached (graftSphere u v) := by
   refine isAttached_iff.2 fun x y hxy ↦ ?_
-  rcases y with a | ⟨k, j⟩
-  · rcases graftParent_eq_some_inl_iff.1 hxy with ⟨i, rfl, hi⟩ | ⟨k, rfl, rfl⟩
-    · exact hu.apply_infty hi
+  induction y using graft_induction with
+  | inl a =>
+    rcases graft_parent_eq_some_graftInl_iff.1 hxy with ⟨i, rfl, hi⟩ | ⟨k, rfl, rfl⟩
+    · simpa using hu.apply_infty hi
     · simpa using hroot k
-  · obtain ⟨j', rfl, hj'⟩ := graftParent_eq_some_inr_iff.1 hxy
-    exact (hv k).apply_infty hj'
+  | inr k j =>
+    obtain ⟨j', rfl, hj'⟩ := graft_parent_eq_some_graftInr_iff.1 hxy
+    simpa using (hv k).apply_infty hj'
 
 /-- **A sum over the spheres of a grafted tree** is the sum over the spheres of `T` plus the sums
-over the spheres of the grafted trees `S k`; so the energies of the spheres add up. -/
+over the spheres of the grafted trees `S k`; so the energies of the spheres add up. It holds for
+any `Fintype` instance on the levels of the grafted tree. -/
 theorem sum_graftSphere {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β)
-    (u : T.ι → OnePoint ℂ → M) (v : (k : κ) → (S k).ι → OnePoint ℂ → M) :
+    (u : T.ι → OnePoint ℂ → M) (v : (k : κ) → (S k).ι → OnePoint ℂ → M)
+    {_ : Fintype (T.graft site pt S hpt hw).ι} :
     ∑ x : (T.graft site pt S hpt hw).ι, f (graftSphere u v x) =
-      ∑ a, f (u a) + ∑ k, ∑ j, f (v k j) :=
-  (Fintype.sum_sum_type _).trans (congrArg (_ + ·) (Fintype.sum_sigma _))
+      ∑ a, f (u a) + ∑ k, ∑ j, f (v k j) := by
+  rw [← Fintype.sum_equiv (T.graftEquiv site pt S hpt hw)
+    (Sum.elim (fun a ↦ f (u a)) fun x ↦ f (v x.1 x.2)) (fun x ↦ f (graftSphere u v x))
+    (by rintro (a | ⟨k, j⟩) <;> simp), Fintype.sum_sum_type, Fintype.sum_sigma]
+  simp
 
 /-- **Grafting keeps constant levels stable**: if every level of `T` and of every grafted tree
 `S k` with a constant sphere has at least two children, so has every level of the grafted tree,
@@ -343,9 +496,13 @@ theorem two_le_natCard_graft_of_graftSphere_eq {u : T.ι → OnePoint ℂ → M}
     (x : (T.graft site pt S hpt hw).ι)
     (hx : ∀ z z', graftSphere u v x z = graftSphere u v x z') :
     2 ≤ Nat.card {b // (T.graft site pt S hpt hw).parent b = some x} := by
-  rcases x with a | ⟨k, j⟩
-  · exact (hT a hx).trans (natCard_parent_eq_some_le_natCard_graft T site pt S hpt hw a)
-  · exact (hS k j hx).trans (natCard_parent_eq_some_le_natCard_graft_inr T site pt S hpt hw k j)
+  induction x using graft_induction with
+  | inl a =>
+    exact (hT a (by simpa using hx)).trans
+      (natCard_parent_eq_some_le_natCard_graft T site pt S hpt hw a)
+  | inr k j =>
+    exact (hS k j (by simpa using hx)).trans
+      (natCard_parent_eq_some_le_natCard_graft_inr T site pt S hpt hw k j)
 
 end Sphere
 
@@ -357,7 +514,8 @@ all take the value `m` at `∞`. -/
 theorem two_le_natCard_graft_single_parent_eq_some {pt : κ → ℝ × ℝ}
     {S : (k : κ) → BubbleLevelTree (pt k)} (hκ : 2 ≤ Nat.card κ) (hpt : pt.Injective) :
     2 ≤ Nat.card {b // ((single w₀).graft (fun _ ↦ ()) pt S (fun _ _ _ h ↦ hpt h)
-      (fun _ _ h ↦ by simp at h)).parent b = some (.inl ())} :=
+      (fun _ _ h ↦ by simp at h)).parent b = some ((single w₀).graftInl (fun _ ↦ ()) pt S
+        (fun _ _ _ h ↦ hpt h) (fun _ _ h ↦ by simp at h) ())} :=
   hκ.trans <| (Nat.card_congr (Equiv.subtypeUnivEquiv
     (p := fun k : κ ↦ (fun _ ↦ ()) k = ()) fun _ ↦ rfl)).ge.trans <|
     natCard_le_natCard_graft_parent_eq_some_inl (single w₀) (fun _ ↦ ()) pt S _ _ ()
@@ -375,9 +533,11 @@ theorem two_le_natCard_graft_single_of_graftSphere_eq {M : Type*} {pt : κ → �
     (hx : ∀ z z', graftSphere u v x z = graftSphere u v x z') :
     2 ≤ Nat.card {b // ((single w₀).graft (fun _ ↦ ()) pt S (fun _ _ _ h ↦ hpt h)
       (fun _ _ h ↦ by simp at h)).parent b = some x} := by
-  rcases x with ⟨⟩ | ⟨k, j⟩
-  · exact two_le_natCard_graft_single_parent_eq_some hκ hpt
-  · exact (hS k j hx).trans (natCard_parent_eq_some_le_natCard_graft_inr _ _ _ _ _ _ k j)
+  induction x using graft_induction with
+  | inl a => exact two_le_natCard_graft_single_parent_eq_some hκ hpt
+  | inr k j =>
+    exact (hS k j (by simpa using hx)).trans
+      (natCard_parent_eq_some_le_natCard_graft_inr _ _ _ _ _ _ k j)
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
