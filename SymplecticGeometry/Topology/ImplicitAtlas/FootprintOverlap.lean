@@ -261,8 +261,9 @@ theorem regZeroSetOverlapInclusion_def {I J : Finset A} (h : I ⊆ J) :
       ofHom (ContinuousMap.inclusion (𝒜.coe_map_footprintInter_eq_regZeroSetSlice h).subset) :=
   (rfl)
 
+-- Not `@[simp]`: the types in this left-hand side contain `(TopCat.of S).carrier` for subtypes
+-- `S`, which simp reduces to `S` in the goal but not when it indexes a lemma, so it never matches.
 /-- The inclusion `regZeroSetOverlapInclusion h` keeps each point of `Z_J`. -/
-@[simp]
 theorem coe_regZeroSetOverlapInclusion_apply {I J : Finset A} (h : I ⊆ J)
     (x : TopCat.of ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I))) :
     (𝒜.regZeroSetOverlapInclusion h x : 𝒜.regZeroSet J) = x :=

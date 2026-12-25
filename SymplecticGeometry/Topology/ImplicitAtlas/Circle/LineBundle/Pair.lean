@@ -83,10 +83,14 @@ variable (P : CirclePair.{u}) {Q : CirclePair.{u}}
 def lineBundleSubset : Set (TopCat.of (TotalSpace (ULift.{u} ℂ) (lineBundle P))) :=
   TotalSpace.proj ⁻¹' baseSubset P
 
+-- The membership is stated in `Set (TotalSpace _ _)` rather than in the type of
+-- `lineBundleSubset P`, whose `(TopCat.of _).carrier` simp reduces in the goal but not when it
+-- indexes a lemma, so that the simp lemma matches.
 variable {P} in
 @[simp]
 theorem mem_lineBundleSubset_iff {v : TotalSpace (ULift.{u} ℂ) (lineBundle P)} :
-    v ∈ lineBundleSubset P ↔ v.proj ∈ baseSubset P :=
+    Membership.mem (γ := Set (TotalSpace (ULift.{u} ℂ) (lineBundle P))) (lineBundleSubset P) v ↔
+      v.proj ∈ baseSubset P :=
   Iff.rfl
 
 /-- When the subspace $Y'$ of `P` is empty, so is the part of the Borel line bundle over
@@ -263,9 +267,13 @@ def sphereBundleInclHom : totalSpace P ⟶ TopCat.of (TotalSpace (ULift.{u} ℂ)
   TopCat.ofHom ⟨fun x ↦ sphereBundleHomeomorph P x,
     continuous_subtypeVal.comp (sphereBundleHomeomorph P).continuous⟩
 
+-- The map is applied as a `C(totalSpace P, TotalSpace _ _)` rather than in the type of
+-- `sphereBundleInclHom P`, whose `(TopCat.of _).carrier` simp reduces in the goal but not when
+-- it indexes a lemma, so that the simp lemma matches.
 @[simp]
 theorem sphereBundleInclHom_apply (x : totalSpace P) :
-    sphereBundleInclHom P x = sphereBundleHomeomorph P x :=
+    DFunLike.coe (F := C(totalSpace P, TotalSpace (ULift.{u} ℂ) (lineBundle P)))
+      (sphereBundleInclHom P).hom x = sphereBundleHomeomorph P x :=
   (rfl)
 
 variable (P) in
