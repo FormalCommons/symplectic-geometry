@@ -84,11 +84,8 @@ private def prismHomotopyComponent (i j : ℕ) (hij : (ComplexShape.down ℕ).Re
 
 private theorem prismHomotopyComponent_succ (n : ℕ) :
     prismHomotopyComponent.{u} X n (n + 1) rfl =
-      ModuleCat.ofHom ((-1 : ℤ) ^ n • intChainsPrism X n) :=
-  -- `eqToHom rfl` is the identity by definition (`eqToHom_refl`); the objects of
-  -- `intChainComplex` match the modules of chains only up to unfolding, so that `rw` cannot
-  -- rewrite it here.
-  Category.comp_id _
+      ModuleCat.ofHom ((-1 : ℤ) ^ n • intChainsPrism X n) := by
+  rw [prismHomotopyComponent, eqToHom_refl, Category.comp_id]
 
 variable (X) in
 /-- The difference of the pushforwards along the two ends in degree `0`, as the prism map times
@@ -164,10 +161,8 @@ theorem intChainComplexPrismHomotopy_hom_intChainsLof {n : ℕ} (g : simplicial.
     ((intChainComplexPrismHomotopy X).hom n (n + 1)).hom (simplicial.intChainsLof g z) =
       (-1 : ℤ) ^ n • simplicialCylinder.intChainsLof g.prism
         ((PLCell.simplex.{u} g.idx.down).orientationCylinderInterval ⊤ z) := by
-  rw [intChainComplexPrismHomotopy_hom]
-  -- The objects of `intChainComplex` are the modules of chains only up to unfolding, so
-  -- `ModuleCat.hom_ofHom` is applied as a term.
-  exact congrArg ((-1 : ℤ) ^ n • ·) (intChainsPrism_intChainsLof g z)
+  rw [intChainComplexPrismHomotopy_hom, ModuleCat.hom_ofHom, LinearMap.smul_apply,
+    intChainsPrism_intChainsLof]
 
 /-! ### The homotopy over a commutative ring -/
 
