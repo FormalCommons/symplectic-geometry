@@ -61,11 +61,11 @@ The readings solve the Floer equation for the data `σ.J (φ p)`, `0`, `0` of
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData` at parameters `p_k` in a
 compact set `C` with `φ p_k = b_k`, and these data are uniform over `C × closedBall 0 R`, a window
 fixed before the spheres that holds the preimage of the complex disc of radius `R`
-(`Floer.JHSimplex.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall`),
 so that the thresholds do not depend on the spheres.
 In the chart `c = (g • ·)`, the reading of `w_k` is the affine reading of the sphere
-`x ↦ w_k (g • x)`, which is smooth and solves the equation on the whole plane
-(`Floer.JHSimplex.eventually_contMDiffOn_and_isComplexLinearMap_and_integrableOn_onePoint`).
+`x ↦ w_k (g • x)`, which is smooth and solves the equation on the whole plane. These data, with
+the parameters and the regularity of given spheres, are
+`Floer.JHSimplex.exists_isUniformFloerData_closedBall_forall_eventually_contMDiffOn_onePoint`.
 The levels of a tree with small neck energy are then attached by the library's
 `IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric` (in the
 namespace `TauCeti.SmoothTwoForm`), with root centres `0`, root scales `1` and `c₀ = z`, and the
@@ -74,8 +74,9 @@ trees with small neck energy are those of
 
 A level of the rescalings at centres `0` and scales `1` is attached to the limit `v` of the readings
 by the library's `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_zero_one`,
-fed with the bounds of `eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint`, which hold
-along any subsequence.
+fed with the data, the regularity and the neck bounds of
+`exists_isUniformFloerData_closedBall_forall_isBubbleLevel_onePoint`, which hold along any
+subsequence.
 
 ## References
 
@@ -136,30 +137,24 @@ theorem exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_onePoint (σ : JHSimpl
         (fun k y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (fun _ ↦ 0) (fun _ ↦ 1) z ε' s' Z' v'
         q' m' a →
       ∀ ⦃η : ℝ⦄, m z ≤ a + η → η < δ₀ → Tendsto v (𝓝[≠] z) (𝓝 q') := by
-  -- Data uniform over a window `C × closedBall 0 R` that does not depend on the spheres, for a
-  -- parametrization `φ` of the simplex by a compact set `C`.
-  obtain ⟨C, φ, c₁, B, _, hC, hφC, hF, hDR⟩ :=
-    σ.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall he R
+  -- Data uniform over a window `C × closedBall 0 R` that does not depend on the spheres, with,
+  -- for given spheres, parameters of their structures, the regularity and the Floer equation of
+  -- the readings, and the bounds on the neck between the identity rescaling and a level.
+  obtain ⟨C, φ, c₁, B, _, hC, hF, hDR, hbd⟩ :=
+    σ.exists_isUniformFloerData_closedBall_forall_isBubbleLevel_onePoint he he_inj R
   -- The threshold for the attachment of a root level to the limit of the readings.
   obtain ⟨δ₀, hδ₀, hroot⟩ :=
     σ.isNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_zero_one
       (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 R) hF
   refine ⟨δ₀, hδ₀, fun b w hw hhol c hc V hV Z v m hvint hm hv χ hχ z hz hzV hzR J₀ ε' s' Z' v' q'
     m' a hl η hmη hηδ ↦ ?_⟩
-  obtain ⟨p, -, -, hpC, hφp, -⟩ := hφC b
-  obtain ⟨hsm, hlin, -⟩ :=
-    σ.eventually_contMDiffOn_and_isComplexLinearMap_and_integrableOn_onePoint
-      (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (fun k ↦ hφp (χ k)) hc
-      (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
-  obtain ⟨hout, hann, hin⟩ :=
-    σ.eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint he.continuous he_inj hw hhol hc
-      hV hvint hm hχ hz hzV hl
+  obtain ⟨p, hpC, -, hsm, hlin, hout, hann, hin⟩ := hbd hw hhol hc hV hvint hm hχ hz hzV hl
   -- Near `z`, the points other than `z` lie in `V \ Z`.
   have hZz : ∀ᶠ y in 𝓝[≠] z, y ∈ V \ ↑Z :=
     nhdsNE_of_nhdsNE_sdiff_finite (nhdsWithin_le_nhds (hV.mem_nhds hzV)) inferInstance
   -- The level is attached to the identity rescaling, of centres `0` and scales `1`, whose limit
   -- off `z` is `v`.
-  refine hroot (p := p ∘ χ) hl le_rfl (.of_forall fun k ↦ hpC (χ k))
+  refine hroot (p := p) hl le_rfl (.of_forall hpC)
     (isOpen_ball.preimage equivRealProdCLM.symm.continuous) hDR hzR hsm hlin hout
     (hann hmη hηδ) hin ?_
   -- Off `z`, the readings converge to `v`.
@@ -195,20 +190,17 @@ theorem exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_onePoint (σ 
       δ ≤ δ₀ →
       SmoothTwoForm.IsAttachedBubbleTree ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e η
         (fun k y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (fun _ ↦ 0) (fun _ ↦ 1) z m := by
-  -- The parametrization and the uniform data, as in the proof of the theorem above.
-  obtain ⟨C, φ, c₁, B, _, hC, hφC, hF, hDR⟩ :=
-    σ.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall he R
+  -- The uniform data, the parameters of the spheres and the regularity of the readings.
+  obtain ⟨C, φ, c₁, B, _, hC, hF, hDR, hreg⟩ :=
+    σ.exists_isUniformFloerData_closedBall_forall_eventually_contMDiffOn_onePoint he R
   obtain ⟨δ₀, hδ₀, hatt⟩ :=
     σ.isNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric
       (J₀ := J₀) (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 R)
       hF
   refine ⟨δ₀, hδ₀, fun b w hw hhol c hc χ z hzR η δ m htree hδ ↦ ?_⟩
-  obtain ⟨p, -, -, hpC, hφp, -⟩ := hφC b
-  obtain ⟨hsm, hlin, -⟩ :=
-    σ.eventually_contMDiffOn_and_isComplexLinearMap_and_integrableOn_onePoint
-      (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (fun k ↦ hφp (χ k)) hc
-      (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
-  exact hatt (p := p ∘ χ) htree hδ (.of_forall fun k ↦ hpC (χ k))
+  obtain ⟨p, hpC, -, hsm, hlin, -⟩ :=
+    hreg (b := b ∘ χ) (w := fun k ↦ w (χ k)) (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) hc
+  exact hatt (p := p) htree hδ (.of_forall hpC)
     (isOpen_ball.preimage equivRealProdCLM.symm.continuous) hDR hzR hsm hlin
     (IsConvergentRoot.zero_one z)
 

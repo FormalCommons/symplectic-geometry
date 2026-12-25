@@ -96,26 +96,6 @@ theorem boxPieces_of_nonpos {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable
       q = ((D.B j).read (γ' 0, 0), (D.B j).read (0, y))} :=
   ite_eq_right hτ.not_gt
 
-/-- The pieces of box `k` with a parameter do not depend on the entrance radius, the radius and
-the transition time of another box `j ≠ k`. -/
-theorem boxPieces_updateBox_of_ne {j k : ℕ} (hkj : k ≠ j) (ρ r T : ℝ)
-    (γ' : (D.B k).unstable → (D.B k).stable) (X : Set ((D.B k).stable × (D.B k).unstable))
-    (τ : ℝ) :
-    (D.updateBox j ρ r T).boxPieces k γ' X τ = D.boxPieces k γ' X τ := by
-  rcases lt_or_ge 0 τ with hτ | hτ
-  · rw [boxPieces_of_pos _ hτ, D.boxPieces_of_pos hτ, segmentPieces_def, segmentPieces_def,
-      ρ₀_updateBox_of_ne _ hkj, r_updateBox_of_ne _ hkj]
-  · rw [boxPieces_of_nonpos _ hτ, D.boxPieces_of_nonpos hτ, r_updateBox_of_ne _ hkj]
-
-/-- The pieces of box `j` with a parameter do not read its transition time: for the data whose
-box `j` keeps its entrance radius and its radius, they are those of `D`. -/
-theorem boxPieces_updateBox_self (j : ℕ) (T : ℝ) (γ' : (D.B j).unstable → (D.B j).stable)
-    (X : Set ((D.B j).stable × (D.B j).unstable)) (τ : ℝ) :
-    (D.updateBox j (D.ρ₀ j) (D.r j) T).boxPieces j γ' X τ = D.boxPieces j γ' X τ := by
-  rcases lt_or_ge 0 τ with hτ | hτ
-  · rw [boxPieces_of_pos _ hτ, D.boxPieces_of_pos hτ, segmentPieces_updateBox_self]
-  · rw [boxPieces_of_nonpos _ hτ, D.boxPieces_of_nonpos hτ, r_updateBox_self]
-
 /-- The pieces of box `j` with a parameter read the entrance radius and the radius only at box
 `j`: data that agree there give the same pieces. -/
 theorem boxPieces_congr {j : ℕ} {ρ₀ r T ρ₀' r' T' : ℕ → ℝ} (hρ₀ : ρ₀ j = ρ₀' j) (hr : r j = r' j)
@@ -130,6 +110,16 @@ theorem boxPieces_congr {j : ℕ} {ρ₀ r T ρ₀' r' T' : ℕ → ℝ} (hρ₀
   · rw [boxPieces_of_nonpos _ hτ, boxPieces_of_nonpos _ hτ]
     dsimp only
     rw [hr]
+
+/-- The pieces of box `j` with a parameter do not read its transition time: for the data whose
+box `j` keeps its entrance radius and its radius, they are those of `D`. This is the case of
+`BoxChainData.boxPieces_congr` for `BoxChainData.updateBox`. -/
+theorem boxPieces_updateBox_self (j : ℕ) (T : ℝ) (γ' : (D.B j).unstable → (D.B j).stable)
+    (X : Set ((D.B j).stable × (D.B j).unstable)) (τ : ℝ) :
+    (D.updateBox j (D.ρ₀ j) (D.r j) T).boxPieces j γ' X τ = D.boxPieces j γ' X τ :=
+  -- `D` is `{ D with ρ₀ := D.ρ₀, r := D.r, T := D.T }` by structure eta.
+  boxPieces_congr (ρ₀' := D.ρ₀) (r' := D.r) (T' := D.T) D (ρ₀_updateBox_self D j _ (D.r j) T)
+    (r_updateBox_self D j (D.ρ₀ j) _ T) γ' X τ
 
 /-- The pieces of a box with a parameter are monotone in the set of exits. -/
 theorem boxPieces_mono {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable}

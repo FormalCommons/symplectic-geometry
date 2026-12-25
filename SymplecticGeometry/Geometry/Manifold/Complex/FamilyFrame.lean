@@ -41,7 +41,7 @@ such frames over a contractible base.
   composed with `φ`, it is the frame sought. The argument follows Tau Ceti's
   `TauCeti.ContMDiffAlmostComplexStructure.exists_continuous_frame`, for an almost complex
   structure defined on all of `M`.
-* **Smoothing.** Let `M` be modelled on `E` itself, `X` a σ-compact Hausdorff
+* **Smoothing.** Let `M` be smooth, with a model `I` on `E`, `X` a σ-compact Hausdorff
   finite-dimensional manifold, and `ι` and `J` smooth, the latter in tangent coordinates. Let
   `L x : G₁ → T_(ι x) M` be smooth in tangent coordinates and `B₀ x : G₂ → T_(ι x) M` continuous
   and `J x`-linear, with each `(L x, B₀ x)` invertible. Then `B₀` can be replaced by a family
@@ -170,8 +170,9 @@ section Smoothing
 
 open Function
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M]
   {EX HX X : Type*} [NormedAddCommGroup EX] [NormedSpace ℝ EX] [TopologicalSpace HX]
   {IX : ModelWithCorners ℝ EX HX} [TopologicalSpace X] [ChartedSpace HX X]
 
@@ -185,32 +186,32 @@ maps read in the model space `E`. -/
 private theorem exists_mem_nhds_frame_near_of_family
     {G₁ G₂ : Type*} [NormedAddCommGroup G₁] [NormedSpace ℝ G₁] [FiniteDimensional ℝ G₁]
     [NormedAddCommGroup G₂] [NormedSpace ℂ G₂] [FiniteDimensional ℂ G₂]
-    {ι : X → M} (hι : ContMDiff IX 𝓘(ℝ, E) ∞ ι)
-    {j : ∀ x, TangentSpace 𝓘(ℝ, E) (ι x) →L[ℝ] TangentSpace 𝓘(ℝ, E) (ι x)}
+    {ι : X → M} (hι : ContMDiff IX I ∞ ι)
+    {j : ∀ x, TangentSpace I (ι x) →L[ℝ] TangentSpace I (ι x)}
     (hj : ∀ x₀, ContMDiffAt IX 𝓘(ℝ, E →L[ℝ] E) ∞
-      (inTangentCoordinates 𝓘(ℝ, E) 𝓘(ℝ, E) ι ι j x₀) x₀)
+      (inTangentCoordinates I I ι ι j x₀) x₀)
     (hjj : ∀ x v, j x (j x v) = -v) {f₁ : X → G₁} {L : X → G₁ →L[ℝ] E}
     (hL : ∀ x₀, ContMDiffAt IX 𝓘(ℝ, G₁ →L[ℝ] E) ∞
-      (inTangentCoordinates 𝓘(ℝ, G₁) 𝓘(ℝ, E) f₁ ι L x₀) x₀)
+      (inTangentCoordinates 𝓘(ℝ, G₁) I f₁ ι L x₀) x₀)
     {B₀ : X → G₂ →L[ℝ] E}
-    (hB₀ : Continuous fun q : X × G₂ ↦ (⟨ι q.1, B₀ q.1 q.2⟩ : TangentBundle 𝓘(ℝ, E) M))
+    (hB₀ : Continuous fun q : X × G₂ ↦ (⟨ι q.1, B₀ q.1 q.2⟩ : TangentBundle I M))
     (hB₀I : ∀ x v, B₀ x (Complex.I • v) = j x (B₀ x v))
     (hB₀L : ∀ x, ((L x).coprod (B₀ x)).IsInvertible) (x₀ : X) :
     ∃ U ∈ 𝓝 x₀, ∃ s : X → G₂ →L[ℝ] E,
       (∀ y ∈ U, ContMDiffAt IX 𝓘(ℝ, G₂ →L[ℝ] E) ∞
-        (inTangentCoordinates 𝓘(ℝ, G₂) 𝓘(ℝ, E) (0 : X → G₂) ι s y) y) ∧
+        (inTangentCoordinates 𝓘(ℝ, G₂) I (0 : X → G₂) ι s y) y) ∧
       ∀ y ∈ U, (∀ v, s y (Complex.I • v) = j y (s y v)) ∧
         ((L y).coprod (B₀ y)).inverse ∘L (s y - B₀ y) ∘L snd ℝ G₁ G₂ ∈ Metric.ball 0 1 := by
   -- `contMDiffAt_inTangentCoordinates_tangentCoordChange_comp` asks for charts of class `C^(n+1)`.
-  have : IsManifold 𝓘(ℝ, E) (∞ + 1) M := IsManifold.of_le (n := ∞) (by simp)
+  have : IsManifold I (∞ + 1) M := IsManifold.of_le (n := ∞) (by simp)
   -- Near `x₀`, read everything in the tangent coordinates at `ι x₀`.
-  let Ω : Set X := ι ⁻¹' (chartAt E (ι x₀)).source
-  have hΩ : IsOpen Ω := (chartAt E (ι x₀)).open_source.preimage hι.continuous
-  have hx₀Ω : x₀ ∈ Ω := mem_chart_source E (ι x₀)
-  let T (y : X) : E →L[ℝ] E := tangentCoordChange 𝓘(ℝ, E) (ι y) (ι x₀) (ι y)
-  let R (y : X) : E →L[ℝ] E := tangentCoordChange 𝓘(ℝ, E) (ι x₀) (ι y) (ι y)
+  let Ω : Set X := ι ⁻¹' (chartAt H (ι x₀)).source
+  have hΩ : IsOpen Ω := (chartAt H (ι x₀)).open_source.preimage hι.continuous
+  have hx₀Ω : x₀ ∈ Ω := mem_chart_source H (ι x₀)
+  let T (y : X) : E →L[ℝ] E := tangentCoordChange I (ι y) (ι x₀) (ι y)
+  let R (y : X) : E →L[ℝ] E := tangentCoordChange I (ι x₀) (ι y) (ι y)
   have hsrc (y : X) (hy : y ∈ Ω) :
-      ι y ∈ (extChartAt 𝓘(ℝ, E) (ι x₀)).source ∧ ι y ∈ (extChartAt 𝓘(ℝ, E) (ι y)).source :=
+      ι y ∈ (extChartAt I (ι x₀)).source ∧ ι y ∈ (extChartAt I (ι y)).source :=
     ⟨by rwa [extChartAt_source], mem_extChartAt_source (ι y)⟩
   have hTinv (y : X) (hy : y ∈ Ω) : (T y).IsInvertible :=
     isInvertible_tangentCoordChange _ (hsrc y hy).2 (hsrc y hy).1
@@ -226,8 +227,8 @@ private theorem exists_mem_nhds_frame_near_of_family
   have hi₂ : i₂ ∘ₗ i₂ = -LinearMap.id := LinearMap.ext fun v ↦ by simp [i₂, Complex.I_smul_I_smul]
   have hjj' (y : X) : (j y).toLinearMap ∘ₗ (j y).toLinearMap = -LinearMap.id :=
     LinearMap.ext (hjj y)
-  let C (y : X) : G₂ →L[ℝ] TangentSpace 𝓘(ℝ, E) (ι y) := R y ∘L B₀ x₀
-  let s' (y : X) : G₂ →L[ℝ] TangentSpace 𝓘(ℝ, E) (ι y) := (2⁻¹ : ℝ) •
+  let C (y : X) : G₂ →L[ℝ] TangentSpace I (ι y) := R y ∘L B₀ x₀
+  let s' (y : X) : G₂ →L[ℝ] TangentSpace I (ι y) := (2⁻¹ : ℝ) •
     (C y - (j y ∘L C y) ∘L (Complex.smulIEquiv G₂ : G₂ →L[ℝ] G₂))
   -- `s` is `s'` read in the model space `E`, as `B₀` and `L` are.
   let s : X → G₂ →L[ℝ] E := s'
@@ -253,16 +254,16 @@ private theorem exists_mem_nhds_frame_near_of_family
     rw [← hs_apply, hC₀] at h
     exact h
   have hs (y₁ : X) (hy₁ : y₁ ∈ Ω) : ContMDiffAt IX 𝓘(ℝ, G₂ →L[ℝ] E) ∞
-      (inTangentCoordinates 𝓘(ℝ, G₂) 𝓘(ℝ, E) (0 : X → G₂) ι s y₁) y₁ :=
+      (inTangentCoordinates 𝓘(ℝ, G₂) I (0 : X → G₂) ι s y₁) y₁ :=
     (hι y₁).inTangentCoordinates_inv_two_smul_sub_comp_comp_smulIEquiv (hj y₁)
-      (contMDiffAt_inTangentCoordinates_tangentCoordChange_comp 𝓘(ℝ, E) (f := 0) (hι y₁) hy₁
+      (contMDiffAt_inTangentCoordinates_tangentCoordChange_comp I (f := 0) (hι y₁) hy₁
         (B₀ x₀))
   -- The coordinates of `L`, `B₀` and `s` are continuous at `x₀`.
   have hLc : ContinuousAt (fun y ↦ T y ∘L L y) x₀ :=
     (hL x₀).continuousAt.congr (Filter.eventually_of_mem (hΩ.mem_nhds hx₀Ω)
       fun y hy ↦ inTangentCoordinates_eq_tangentCoordChange_comp _ L hy)
   have hBc : ContinuousAt (fun y ↦ T y ∘L B₀ y) x₀ :=
-    (continuousAt_inTangentCoordinates_of_continuous 𝓘(ℝ, E) (f := (0 : X → G₂)) hB₀ x₀).congr
+    (continuousAt_inTangentCoordinates_of_continuous I (f := (0 : X → G₂)) hB₀ x₀).congr
       (Filter.eventually_of_mem (hΩ.mem_nhds hx₀Ω)
         fun y hy ↦ inTangentCoordinates_eq_tangentCoordChange_comp _ B₀ hy)
   have hsc : ContinuousAt (fun y ↦ T y ∘L s y) x₀ :=
@@ -299,9 +300,9 @@ private theorem exists_mem_nhds_frame_near_of_family
   exact hQy
 
 /-- **Smoothing a complex complement for a family of complex structures.** Let `ι : X → M` be a
-smooth map from a σ-compact Hausdorff finite-dimensional manifold into a real manifold modelled
-on `E`, and `j x` real-linear maps of `T_(ι x) M` with `j x ∘ j x = -1`, smooth in tangent
-coordinates. Let `L x : G₁ → T_(ι x) M` be a family of real-linear maps smooth in tangent
+smooth map from a σ-compact Hausdorff finite-dimensional manifold into a smooth real manifold with
+model `I` on `E`, and `j x` real-linear maps of `T_(ι x) M` with `j x ∘ j x = -1`, smooth in
+tangent coordinates. Let `L x : G₁ → T_(ι x) M` be a family of real-linear maps smooth in tangent
 coordinates, and `B₀ x : G₂ → T_(ι x) M` maps complex linear for `j`, continuous as a map
 `X × G₂ → TM`, such that each `(L x, B₀ x) : G₁ × G₂ → T_(ι x) M` is an isomorphism. Then there
 are maps `B x : G₂ → T_(ι x) M`, complex linear for `j` and smooth in tangent coordinates, such
@@ -315,21 +316,21 @@ theorem exists_contMDiffAt_inTangentCoordinates_isInvertible_coprod_of_continuou
     [IsManifold IX ∞ X] [FiniteDimensional ℝ EX] [T2Space X] [SigmaCompactSpace X]
     {G₁ G₂ : Type*} [NormedAddCommGroup G₁] [NormedSpace ℝ G₁] [FiniteDimensional ℝ G₁]
     [NormedAddCommGroup G₂] [NormedSpace ℂ G₂] [FiniteDimensional ℂ G₂]
-    {ι : X → M} (hι : ContMDiff IX 𝓘(ℝ, E) ∞ ι)
-    {j : ∀ x, TangentSpace 𝓘(ℝ, E) (ι x) →L[ℝ] TangentSpace 𝓘(ℝ, E) (ι x)}
+    {ι : X → M} (hι : ContMDiff IX I ∞ ι)
+    {j : ∀ x, TangentSpace I (ι x) →L[ℝ] TangentSpace I (ι x)}
     (hj : ∀ x₀, ContMDiffAt IX 𝓘(ℝ, E →L[ℝ] E) ∞
-      (inTangentCoordinates 𝓘(ℝ, E) 𝓘(ℝ, E) ι ι j x₀) x₀)
+      (inTangentCoordinates I I ι ι j x₀) x₀)
     (hjj : ∀ x v, j x (j x v) = -v) {f₁ : X → G₁}
-    {L : ∀ x, G₁ →L[ℝ] TangentSpace 𝓘(ℝ, E) (ι x)}
+    {L : ∀ x, G₁ →L[ℝ] TangentSpace I (ι x)}
     (hL : ∀ x₀, ContMDiffAt IX 𝓘(ℝ, G₁ →L[ℝ] E) ∞
-      (inTangentCoordinates 𝓘(ℝ, G₁) 𝓘(ℝ, E) f₁ ι L x₀) x₀)
-    {B₀ : ∀ x, G₂ →L[ℝ] TangentSpace 𝓘(ℝ, E) (ι x)}
-    (hB₀ : Continuous fun q : X × G₂ ↦ (⟨ι q.1, B₀ q.1 q.2⟩ : TangentBundle 𝓘(ℝ, E) M))
+      (inTangentCoordinates 𝓘(ℝ, G₁) I f₁ ι L x₀) x₀)
+    {B₀ : ∀ x, G₂ →L[ℝ] TangentSpace I (ι x)}
+    (hB₀ : Continuous fun q : X × G₂ ↦ (⟨ι q.1, B₀ q.1 q.2⟩ : TangentBundle I M))
     (hB₀I : ∀ x v, B₀ x (Complex.I • v) = j x (B₀ x v))
     (hB₀L : ∀ x, ((L x).coprod (B₀ x)).IsInvertible) :
-    ∃ B : ∀ x, G₂ →L[ℝ] TangentSpace 𝓘(ℝ, E) (ι x),
+    ∃ B : ∀ x, G₂ →L[ℝ] TangentSpace I (ι x),
       (∀ (f₂ : X → G₂) x₀, ContMDiffAt IX 𝓘(ℝ, G₂ →L[ℝ] E) ∞
-        (inTangentCoordinates 𝓘(ℝ, G₂) 𝓘(ℝ, E) f₂ ι B x₀) x₀) ∧
+        (inTangentCoordinates 𝓘(ℝ, G₂) I f₂ ι B x₀) x₀) ∧
       (∀ x v, B x (Complex.I • v) = j x (B x v)) ∧
       ∀ x, ((L x).coprod (B x)).IsInvertible := by
   let L' (x : X) : G₁ →L[ℝ] E := L x
@@ -356,14 +357,14 @@ theorem exists_contMDiffAt_inTangentCoordinates_isInvertible_coprod_of_continuou
       exact convex_ball 0 1 hBP hB'P ha hb hab
   obtain ⟨B, hB, hBt⟩ :=
     TauCeti.exists_forall_contMDiffAt_inTangentCoordinates_forall_mem_of_local
-      (I := 𝓘(ℝ, G₂)) (K := 𝓘(ℝ, E)) (J := IX) (n := ⊤) (f := (0 : X → G₂)) (g := ι) (S := t)
+      (I := 𝓘(ℝ, G₂)) (K := I) (J := IX) (n := ⊤) (f := (0 : X → G₂)) (g := ι) (S := t)
       hconv fun x₀ ↦ by
         obtain ⟨U, hU, s, hs, hst⟩ := exists_mem_nhds_frame_near_of_family hι hj hjj
           (L := L') hL (B₀ := B₀') hB₀ hB₀I hB₀L x₀
         exact ⟨interior U, isOpen_interior, mem_interior_iff_mem_nhds.2 hU, s,
           fun y hy ↦ hs y (interior_subset hy), fun y hy ↦ hst y (interior_subset hy)⟩
   refine ⟨B, fun f₂ x₀ ↦ ?_, fun x v ↦ (hBt x).1 v, fun x ↦ ?_⟩
-  · rw [inTangentCoordinates_model_space_source (I := 𝓘(ℝ, E)) f₂ 0 ι B x₀]
+  · rw [inTangentCoordinates_model_space_source (I := I) f₂ 0 ι B x₀]
     exact hB x₀
   · -- Read the maps in the normed space `E`, which the tangent spaces are only up to unfolding.
     let B' : G₂ →L[ℝ] E := B x
@@ -390,23 +391,23 @@ This is `exists_contMDiffAt_inTangentCoordinates_isInvertible_coprod_of_continuo
 for the zero space in place of `G₁`. -/
 theorem exists_contMDiffAt_inTangentCoordinates_complexFrame_of_continuous
     [IsManifold IX ∞ X] [FiniteDimensional ℝ EX] [T2Space X] [SigmaCompactSpace X]
-    {ι : X → M} (hι : ContMDiff IX 𝓘(ℝ, E) ∞ ι)
-    {J : ∀ x, TangentSpace 𝓘(ℝ, E) (ι x) →L[ℝ] TangentSpace 𝓘(ℝ, E) (ι x)}
+    {ι : X → M} (hι : ContMDiff IX I ∞ ι)
+    {J : ∀ x, TangentSpace I (ι x) →L[ℝ] TangentSpace I (ι x)}
     (hJ : ∀ x₀, ContMDiffAt IX 𝓘(ℝ, E →L[ℝ] E) ∞
-      (inTangentCoordinates 𝓘(ℝ, E) 𝓘(ℝ, E) ι ι J x₀) x₀)
-    (hJJ : ∀ x v, J x (J x v) = -v) {B₀ : ∀ x, G →L[ℝ] TangentSpace 𝓘(ℝ, E) (ι x)}
-    (hB₀ : Continuous fun q : X × G ↦ (⟨ι q.1, B₀ q.1 q.2⟩ : TangentBundle 𝓘(ℝ, E) M))
+      (inTangentCoordinates I I ι ι J x₀) x₀)
+    (hJJ : ∀ x v, J x (J x v) = -v) {B₀ : ∀ x, G →L[ℝ] TangentSpace I (ι x)}
+    (hB₀ : Continuous fun q : X × G ↦ (⟨ι q.1, B₀ q.1 q.2⟩ : TangentBundle I M))
     (hB₀I : ∀ x v, B₀ x (Complex.I • v) = J x (B₀ x v))
     (hB₀L : ∀ x, (B₀ x).IsInvertible) :
-    ∃ B : ∀ x, G →L[ℝ] TangentSpace 𝓘(ℝ, E) (ι x),
+    ∃ B : ∀ x, G →L[ℝ] TangentSpace I (ι x),
       (∀ (f : X → G) x₀, ContMDiffAt IX 𝓘(ℝ, G →L[ℝ] E) ∞
-        (inTangentCoordinates 𝓘(ℝ, G) 𝓘(ℝ, E) f ι B x₀) x₀) ∧
+        (inTangentCoordinates 𝓘(ℝ, G) I f ι B x₀) x₀) ∧
       (∀ x v, B x (Complex.I • v) = J x (B x v)) ∧
       ∀ x, (B x).IsInvertible := by
   -- The zero space `G₀`; a map `(0, B) : G₀ × G → E` is `B` after the projection to `G`.
   let G₀ := Fin 0 → ℝ
-  have hcoprod (x : X) (B : G →L[ℝ] TangentSpace 𝓘(ℝ, E) (ι x)) :
-      (0 : G₀ →L[ℝ] TangentSpace 𝓘(ℝ, E) (ι x)).coprod B =
+  have hcoprod (x : X) (B : G →L[ℝ] TangentSpace I (ι x)) :
+      (0 : G₀ →L[ℝ] TangentSpace I (ι x)).coprod B =
         B ∘L (ContinuousLinearEquiv.uniqueProd ℝ G G₀ : G₀ × G →L[ℝ] G) := by
     ext p <;> simp
   have : Subsingleton (G₀ →L[ℝ] E) :=
@@ -426,9 +427,9 @@ theorem exists_contMDiffAt_inTangentCoordinates_complexFrame_of_continuous
 
 /-- **Smooth complex frames for a family of complex structures.** Let `ι : X → M` be a smooth
 map from a contractible σ-compact Hausdorff finite-dimensional manifold, such as `ℝ`, into a
-manifold modelled on a finite-dimensional real space `E`, and `J x` real-linear maps of
-`T_(ι x) M` with `J x ∘ J x = -1`, smooth in tangent coordinates. For a complex space `F` with
-`dim_ℝ E = 2 dim_ℂ F`, there are real-linear isomorphisms `ψ x : F → T_(ι x) M`, smooth in
+smooth manifold with a model `I` on a finite-dimensional real space `E`, and `J x` real-linear
+maps of `T_(ι x) M` with `J x ∘ J x = -1`, smooth in tangent coordinates. For a complex space `F`
+with `dim_ℝ E = 2 dim_ℂ F`, there are real-linear isomorphisms `ψ x : F → T_(ι x) M`, smooth in
 tangent coordinates, with `ψ x (i v) = J x (ψ x v)`.
 
 This is `exists_continuous_complexFrame_of_continuousAt_inTangentCoordinates`, made smooth by
@@ -436,21 +437,21 @@ This is `exists_continuous_complexFrame_of_continuousAt_inTangentCoordinates`, m
 theorem exists_contMDiffAt_inTangentCoordinates_complexFrame
     [IsManifold IX ∞ X] [FiniteDimensional ℝ EX] [T2Space X] [SigmaCompactSpace X]
     [ContractibleSpace X] [FiniteDimensional ℝ E] (hdim : finrank ℝ E = 2 * finrank ℂ G)
-    {ι : X → M} (hι : ContMDiff IX 𝓘(ℝ, E) ∞ ι)
-    {J : ∀ x, TangentSpace 𝓘(ℝ, E) (ι x) →L[ℝ] TangentSpace 𝓘(ℝ, E) (ι x)}
+    {ι : X → M} (hι : ContMDiff IX I ∞ ι)
+    {J : ∀ x, TangentSpace I (ι x) →L[ℝ] TangentSpace I (ι x)}
     (hJ : ∀ x₀, ContMDiffAt IX 𝓘(ℝ, E →L[ℝ] E) ∞
-      (inTangentCoordinates 𝓘(ℝ, E) 𝓘(ℝ, E) ι ι J x₀) x₀)
+      (inTangentCoordinates I I ι ι J x₀) x₀)
     (hJJ : ∀ x v, J x (J x v) = -v) :
-    ∃ ψ : ∀ x, G →L[ℝ] TangentSpace 𝓘(ℝ, E) (ι x),
+    ∃ ψ : ∀ x, G →L[ℝ] TangentSpace I (ι x),
       (∀ (f : X → G) x₀, ContMDiffAt IX 𝓘(ℝ, G →L[ℝ] E) ∞
-        (inTangentCoordinates 𝓘(ℝ, G) 𝓘(ℝ, E) f ι ψ x₀) x₀) ∧
+        (inTangentCoordinates 𝓘(ℝ, G) I f ι ψ x₀) x₀) ∧
       (∀ x v, ψ x (Complex.I • v) = J x (ψ x v)) ∧
       ∀ x, (ψ x).IsInvertible := by
   have := Manifold.locallyCompact_of_finiteDimensional IX (M := X)
   obtain ⟨φ, hφ, hφI⟩ := exists_continuous_complexFrame_of_continuousAt_inTangentCoordinates
     (F := G) hdim hι.continuous (J := J) (fun x₀ ↦ (hJ x₀).continuousAt) hJJ
   exact exists_contMDiffAt_inTangentCoordinates_complexFrame_of_continuous hι hJ hJJ
-    (B₀ := fun x ↦ (φ x : G →L[ℝ] TangentSpace 𝓘(ℝ, E) (ι x))) hφ hφI fun x ↦ ⟨φ x, rfl⟩
+    (B₀ := fun x ↦ (φ x : G →L[ℝ] TangentSpace I (ι x))) hφ hφI fun x ↦ ⟨φ x, rfl⟩
 
 end Smoothing
 

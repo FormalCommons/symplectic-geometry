@@ -184,9 +184,11 @@ theorem
               (fun w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2))
               (equivRealProdCLM w) < η') := by
   -- A parametrization of the simplex, smooth on an open set and onto from a compact subset `C`,
-  -- parameters of the shifted cylinders in `C`, and data uniform over `C × D`.
-  obtain ⟨C, φ, r, S, _, _, _, hC, hrC, hr', -, hS, hF⟩ :=
-    exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall (x := x) he i c Z
+  -- parameters of the shifted cylinders in `C`, data uniform over `C × D`, and, along any
+  -- subsequence, the regularity and the Floer equation of the shifted cylinders for these data.
+  obtain ⟨C, φ, r, S, _, _, _, hC, hrC, -, -, hS, hF, hreg⟩ :=
+    exists_isUniformFloerData_closedBall_forall_eventually_contMDiffOn_cylinderMap (x := x) he i c
+      Z
   -- The attachment threshold for each of the finitely many frozen structures, and a threshold
   -- below all of them.
   have hatt (z : ℝ × ℝ) :=
@@ -205,9 +207,7 @@ theorem
   refine ⟨χ, hχ, fun z hz ↦ ⟨?_, (hT z hz).2⟩⟩
   -- The Hamiltonians of the shifted cylinders are those of the data at the parameters `r_{χ k}`,
   -- and the shifted cylinders are smooth solutions of the Floer equation for these data.
-  obtain ⟨hK, hu, hfl, -⟩ :=
-    cylinderKt_eq_and_eventually_contMDiffOn_isComplexLinearMap_integrableOn_cylinderMap φ
-      (fun k ↦ hr' (χ k)) 0 S
+  obtain ⟨hK, hu, hfl, -⟩ := hreg χ
   have htz := (hT z hz).1
   rw [← hK] at htz ⊢
   exact hatt z (p := r ∘ χ) htz (hδδ₀.trans (hδ₀z z hz).le) (.of_forall fun k ↦ hrC (χ k))
