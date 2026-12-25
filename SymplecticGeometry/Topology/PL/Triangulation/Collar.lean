@@ -309,13 +309,15 @@ theorem isPLMap_collarPushParam :
   -- The affine map `r ↦ (1 - r, r)` onto the line of `Δ¹`.
   let B : ℝ →ᴬ[ℝ] (Fin 2 → ℝ) :=
     ContinuousAffineMap.lineMap (Pi.single 0 1) (Pi.single 1 1)
-  refine OrderedTriangulation.isPLMap_of_locally fun y => ⟨univ, isOpen_univ, mem_univ _,
-    B ∘ Prod.snd ∘ cornerRounding ∘ L, ?_, fun y' _ => ?_⟩
+  refine OrderedTriangulation.isPLMap_iff.mpr ⟨B ∘ Prod.snd ∘ cornerRounding ∘ L, ?_, fun x => ?_⟩
   · refine (isPLOn_continuousAffineMap B univ).comp ?_ fun _ _ => mem_univ _
     refine ((isPLOn_continuousAffineMap (ContinuousLinearMap.snd ℝ ℝ ℝ).toContinuousAffineMap
       univ).comp isPLOn_cornerRounding fun _ _ => mem_univ _).comp
       (isPLOn_continuousAffineMap L.toContinuousAffineMap _) fun _ _ => mem_univ _
-  · obtain ⟨h₁, h₂⟩ := h y'
+  · obtain ⟨y', rfl⟩ := ((OrderedTriangulation.stdSimplex (Fin 2)).prod
+      (OrderedTriangulation.stdSimplex (Fin 2))).e.surjective x
+    rw [OrderedTriangulation.coord_e_apply]
+    obtain ⟨h₁, h₂⟩ := h y'
     set q := ((OrderedTriangulation.stdSimplex (Fin 2)).prod
       (OrderedTriangulation.stdSimplex (Fin 2))).e y'
     have hL : L y'.val = ((StdSimplex.homeomorphI q.1 : ℝ),
