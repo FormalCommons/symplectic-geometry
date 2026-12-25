@@ -27,15 +27,16 @@ at `T.w j`, which is the sphere of `j` at `∞` (`BubbleTreeSpheres.isAttached_s
 
 In the namespace `TauCeti.SmoothTwoForm`:
 
-* `IsNondegenerate.exists_pos_forall_tendsto_of_isSmallNeck_parametric`: for a level whose root
-  is an `IsConvergentRoot c₀`, with the bounds of `IsSmallNeck` at a point `z` for a threshold
+* `IsNondegenerate.exists_pos_forall_tendsto_parent_of_isSmallNeck_parametric`: for a level whose
+  root is an `IsConvergentRoot c₀`, with the bounds of `IsSmallNeck` at a point `z` for a threshold
   `δ' ≤ δ`, and a child level at `z` whose unit disc keeps the mass of `z` up to the gap, points
   in the neck between the two levels have `e (uₙ yₙ) → e (v z)`;
 * `IsNondegenerate.exists_pos_forall_tendsto_sphere_of_parent_eq_some_parametric`: for a
   `BubbleTreeSpheres` for the property `IsConvergentRoot c₀` that is `BubbleTreeLevels.IsBalanced`
   for a gap below a threshold that depends only on the data, and levels `i`, `j` with
   `T.parent j = some i`, points `yₙ` with `T.levelCoord i n (yₙ) → T.w j` and
-  `‖T.levelCoord j n (yₙ)‖ → ∞` have `e (uₙ yₙ) → e (T.sphere i (T.w j))`.
+  `‖T.levelCoord j n (yₙ)‖ → ∞` have
+  `e (uₙ yₙ) → e (T.sphere i (equivRealProdCLM.symm (T.w j)))`.
 
 ## Proof
 
@@ -88,7 +89,7 @@ at which the neck between the level and its children has the bounds of `IsSmallN
 threshold `δ' ≤ δ` for the annulus. Let a child level at `z` have centres `s''ₙ`, scales `ε''ₙ`
 and unit-disc energy `a''` with `m' z ≤ a'' + η`, and let `yₙ` be points with
 `κₙ⁻¹ (yₙ - cₙ) → z` and `‖(κₙ ε''ₙ)⁻¹ (yₙ - (cₙ + κₙ s''ₙ))‖ → ∞`. Then `e (uₙ yₙ) → e (v z)`. -/
-theorem IsNondegenerate.exists_pos_forall_tendsto_of_isSmallNeck_parametric
+theorem IsNondegenerate.exists_pos_forall_tendsto_parent_of_isSmallNeck_parametric
     (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
     (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hC : IsCompact C)
     (hD : IsCompact D) {c B : ℝ} (hF : hω.IsUniformFloerData e J Ks Kt W C D c B) :
@@ -174,7 +175,7 @@ theorem IsNondegenerate.exists_pos_forall_tendsto_sphere_of_parent_eq_some_param
         (𝓝 (e (T.sphere i (equivRealProdCLM.symm (T.w j))))) := by
   obtain ⟨δ₁, hδ₁, hP⟩ := hω.exists_pos_forall_isNeckRootProperty_parametric he he_inj hC hD hF
   obtain ⟨δ₂, hδ₂, hlim⟩ :=
-    hω.exists_pos_forall_tendsto_of_isSmallNeck_parametric (J₀ := J₀) he he_inj hC hD hF
+    hω.exists_pos_forall_tendsto_parent_of_isSmallNeck_parametric (J₀ := J₀) he he_inj hC hD hF
   refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun p p₀ u Ω η c₀ s₀ ε₀ w₀ m hη hp hpC hΩ hΩD hc₀ hu hfl
     hint T hT i j hij y hy hy' ↦ ?_⟩
   have hPη := hP (J₀ := J₀) (hη.trans_le (min_le_left _ _)) hp hpC hΩ hΩD hc₀ hu hfl hint
