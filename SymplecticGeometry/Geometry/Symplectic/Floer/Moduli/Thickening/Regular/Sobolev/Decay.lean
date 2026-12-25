@@ -5,7 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Limit.Coeff
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Coeff.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Limit.Loop
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.PointwiseBound
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Window
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Limit.Basic
@@ -25,8 +26,9 @@ that end, and so does the `Lᵖ` norm of its jet on unit windows, for every `p <
 
 * `CylinderFrame.exists_norm_le_mul_exp_atTop`,
   `CylinderFrame.exists_norm_le_mul_exp_atBot`: the pointwise bounds.
-* `CylinderFrame.exists_eLpNorm_jet_le_mul_exp_atTop`,
-  `CylinderFrame.exists_eLpNorm_jet_le_mul_exp_atBot`: the window `Lᵖ` bounds on `jet ζ`.
+* `CylinderFrame.exists_eLpNorm_jet_le_mul_exp_atTop_of_ne_top`,
+  `CylinderFrame.exists_eLpNorm_jet_le_mul_exp_atBot_of_ne_top`: the window `Lᵖ` bounds on
+  `jet ζ`.
 
 ## Proof
 
@@ -125,7 +127,7 @@ theorem exists_norm_le_mul_exp_atBot {μ ν : ℝ} (hμ : 0 ≤ μ) (hμν : μ 
 `CylinderFrame.exists_norm_le_mul_exp_atTop`, for every `r < ∞`, in particular every
 `1 ≤ r < ∞`, there is `C_r` such that the `Lʳ` norm of `jet ζ` on the window
 `[s, s + 1] × [0, 1]` is at most `C_r e^{-μ s}` for every `s ≥ s₀`. -/
-theorem exists_eLpNorm_jet_le_mul_exp_atTop {μ ν : ℝ} (hμ : 0 ≤ μ) (hμν : μ ≤ ν)
+theorem exists_eLpNorm_jet_le_mul_exp_atTop_of_ne_top {μ ν : ℝ} (hμ : 0 ≤ μ) (hμν : μ ≤ ν)
     (hdet : ∀ δ ∈ Icc 0 μ, LinearMap.det (1 - (↑(dysonSeriesLeft
       (fun t : ℝ ↦ Φ.limitLoopAtTop t - δ • Complex.I • ContinuousLinearMap.id ℝ F) 1) :
         F →ₗ[ℝ] F)) ≠ 0)
@@ -145,8 +147,8 @@ theorem exists_eLpNorm_jet_le_mul_exp_atTop {μ ν : ℝ} (hμ : 0 ≤ μ) (hμ�
 /-- **Window `Lᵖ` bounds in a frame at `-∞`.** Under the hypotheses of
 `CylinderFrame.exists_norm_le_mul_exp_atBot`, for every `r < ∞`, in particular every
 `1 ≤ r < ∞`, there is `C_r` such that the `Lʳ` norm of `jet ζ` on the window
-`[s - 1, s] × [0, 1]` is at most `C_r e^{μ s}` for every `s ≤ s₀`. -/
-theorem exists_eLpNorm_jet_le_mul_exp_atBot {μ ν : ℝ} (hμ : 0 ≤ μ) (hμν : μ ≤ ν)
+`[s, s + 1] × [0, 1]` is at most `C_r e^{μ s}` for every `s ≤ s₀ - 1`. -/
+theorem exists_eLpNorm_jet_le_mul_exp_atBot_of_ne_top {μ ν : ℝ} (hμ : 0 ≤ μ) (hμν : μ ≤ ν)
     (hdet : ∀ δ ∈ Icc 0 μ, LinearMap.det (1 - (↑(dysonSeriesLeft
       (fun t : ℝ ↦ Φ.limitLoopAtBot t + δ • Complex.I • ContinuousLinearMap.id ℝ F) 1) :
         F →ₗ[ℝ] F)) ≠ 0)
@@ -154,7 +156,7 @@ theorem exists_eLpNorm_jet_le_mul_exp_atBot {μ ν : ℝ} (hμ : 0 ≤ μ) (hμ�
     {s₀ K C : ℝ} (hM : ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖ζ z‖ ≤ K)
     (hC : ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖Φ.frameCoeff z (jet ζ z)‖ ≤ C * Real.exp (ν * z.1))
     {r : ℝ≥0∞} (hr : r ≠ ∞) :
-    ∃ Cr : ℝ, ∀ s ≤ s₀, eLpNorm (jet ζ) r (volume.restrict (Icc (s - 1) s ×ˢ Icc 0 1)) ≤
+    ∃ Cr : ℝ, ∀ s ≤ s₀ - 1, eLpNorm (jet ζ) r (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) ≤
       ENNReal.ofReal (Cr * Real.exp (μ * s)) := by
   have := Φ.finiteDimensional
   have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
