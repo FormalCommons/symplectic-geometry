@@ -226,6 +226,7 @@ lemma flagComplex_d_constFlagComplexXHom (p : ℕ) :
   simp only [OrderIso.coe_toEquiv, coe_orderIsoOfFin_apply, face_flagCell]
   rw [← Int.cast_smul_eq_zsmul R]
   push_cast
+  -- the two cells agree up to the proofs of their properties
   rfl
 
 variable (S R G)
