@@ -74,9 +74,12 @@ lemma compose_obj_obj_obj (F : KSheaf C X) (K : (Compacts X)ᵒᵖ) :
     ((compose G).obj F).obj.obj K = G.obj (F.obj.obj K) :=
   (rfl)
 
+-- Stated in the type of the right side, which is that of the left side only up to unfolding:
+-- `simp` closes the goal `a = a` that a rewrite leaves only when the equation has the type of `a`.
 @[simp]
 lemma compose_map_hom {F F' : KSheaf C X} (φ : F ⟶ F') :
-    ((compose G).map φ).hom = Functor.whiskerRight φ.hom G :=
+    Eq (α := F.obj ⋙ G ⟶ F'.obj ⋙ G) ((compose G).map φ).hom
+      (Functor.whiskerRight φ.hom G) :=
   (rfl)
 
 variable [HasLimitsOfSize.{w, w} C] [HasColimitsOfSize.{w, w} C]

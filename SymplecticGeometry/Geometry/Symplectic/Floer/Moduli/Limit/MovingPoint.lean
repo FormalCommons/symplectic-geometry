@@ -7,18 +7,21 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentLimits
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
+import TauCeti.MeasureTheory.Measure.BubblingSet
 
 /-!
 # The limit along moving points, off the bubbling points
 
 Sequences of maps that converge locally uniformly off finitely many bubbling points also converge
 along points that move: if `yₙ → y` and `y` is not a bubbling point, then `uₙ (yₙ)` tends to the
-value of the limit at `y`. This file reads this off for the two kinds of limits of the bubble tree,
-in the form in which later steps locate a component attached at a moving point.
+value of the limit at `y`. This file reads this off for the two kinds of limits of the bubble tree
+and for the limit of the shifted cylinders, in the form in which later steps locate a component
+attached at a moving point.
 
 The convergence is locally uniform after an embedding `e : M → F`, so the maps are compared
 through `e`, which is assumed to be inducing, so that convergence after `e` is convergence in `M`.
-On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbedding`).
+On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbedding`). For the
+cylinders, `e` is only continuous, and the conclusion is read after `e`.
 
 ## Main definitions
 
@@ -43,6 +46,9 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
   `Floer.Trajectory.SphereBubbleTreeLimit.tendsto_sphereMap_of_tendsto_invChart_symm`:
   the reparametrized sphere components, at points of the Riemann sphere that tend to a point off
   the bubbling points of one of its two charts, tend to the limit sphere at that point.
+* `TendstoLocallyUniformlyOn.tendsto_comp_apply_of_fract_snd_notMem`: the same for maps of the
+  plane that converge, after a continuous `e`, off the integer translates of a finite set, as the
+  shifted cylinders do, at points `yₙ → y` off those translates.
 
 All of them come from Mathlib's `TendstoLocallyUniformlyOn.tendsto_comp`, the ones in a chart
 through `SymplecticGeometry.TendstoLocallyC1On.tendsto_comp`.
@@ -232,5 +238,23 @@ theorem tendsto_sphereMap_of_tendsto_invChart_symm (he : IsInducing e) {y : ℕ 
 end Trajectory.SphereBubbleTreeLimit
 
 end SymplecticGeometry.Floer
+
+/-- **A limit off the translates of a finite set, along moving points.** Let continuous maps
+`u ν` of the plane converge to `w` locally uniformly after a continuous `e`, off the integer
+translates `Z + (0, k)` of a finite set `Z`, as the shifted cylinders of Floer trajectories do. If
+points `y ν` tend to a point `y'` that is not such a translate, then `e (u ν (y ν))` tends to
+`e (w y')`. -/
+theorem TendstoLocallyUniformlyOn.tendsto_comp_apply_of_fract_snd_notMem {ι X Y : Type*}
+    [TopologicalSpace X] [UniformSpace Y] {l : Filter ι} [l.NeBot] {e : X → Y}
+    {u : ι → ℝ × ℝ → X} {w : ℝ × ℝ → X} {Z : Finset (ℝ × ℝ)}
+    (hw : TendstoLocallyUniformlyOn (fun ν ↦ e ∘ u ν) (e ∘ w) l
+      {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z})
+    (hu : ∀ ν, Continuous (u ν)) (he : Continuous e) {y : ι → ℝ × ℝ} {y' : ℝ × ℝ}
+    (hy : Tendsto y l (𝓝 y')) (hy' : (y'.1, Int.fract y'.2) ∉ Z) :
+    Tendsto (fun ν ↦ e (u ν (y ν))) l (𝓝 (e (w y'))) := by
+  have hy'' : y' ∈ {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z} := hy'
+  exact hw.tendsto_comp
+    (hw.continuousOn (.of_forall fun ν ↦ (he.comp (hu ν)).continuousOn) _ hy'') hy''
+    (by rwa [(isOpen_setOf_fract_snd_notMem Z).nhdsWithin_eq hy''])
 
 end
