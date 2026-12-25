@@ -39,7 +39,9 @@ chart:
   from `Floer.JHSimplex.contMDiffAt_inCoordinates_toEndomorphism_J_comp`, read as a section of the
   bundle by Mathlib's `contMDiffAt_hom_bundle`;
 * `Floer.JHSimplex.contMDiff_toEndomorphism_J_flowLine`: its case along a flow line `ℓ` on the
-  simplex, `g (s, t) = ℓ.curve s`, smooth on the cylinder `ℝ × ℝ`.
+  simplex, `g (s, t) = ℓ.curve s`, smooth on the cylinder `ℝ × ℝ`;
+* `Floer.JHSimplex.contMDiff_toEndomorphism_vertexJ`: its case of a constant map, at a vertex `v`:
+  `(q, y) ↦ (σ.vertexJ v) y` is smooth.
 
 ## References
 
@@ -150,5 +152,16 @@ theorem contMDiff_toEndomorphism_J_flowLine (σ : JHSimplex ω n) (ℓ : Simplex
   σ.contMDiff_toEndomorphism_J_comp (g := fun z : ℝ × ℝ ↦ ℓ.curve z.1) <| by
     simp only [SimplexFlowLine.coe_curve_apply]
     exact ℓ.contDiff.comp contDiff_fst
+
+/-- **The structure of a vertex is a smooth family of endomorphisms, constant in a parameter.**
+For a vertex `v` of the simplex and a normed space `Q`, `(q, y) ↦ (σ.vertexJ v) y` is a smooth map
+from `Q × M` to the bundle of endomorphisms of `TM`, lying over the projection to `M`. -/
+theorem contMDiff_toEndomorphism_vertexJ (σ : JHSimplex ω n) (v : Fin (n + 1)) {Q : Type*}
+    [NormedAddCommGroup Q] [NormedSpace ℝ Q] {k : ℕ∞} :
+    ContMDiff (𝓘(ℝ, Q).prod I) (I.prod 𝓘(ℝ, E →L[ℝ] E)) k fun p : Q × M ↦
+      TotalSpace.mk' (E →L[ℝ] E) (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) p.2
+        ((σ.vertexJ v).toEndomorphism p.2) := by
+  rw [vertexJ_def]
+  exact σ.contMDiff_toEndomorphism_J_comp contDiff_const
 
 end SymplecticGeometry.Floer.JHSimplex
