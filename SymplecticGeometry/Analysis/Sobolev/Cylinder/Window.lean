@@ -25,6 +25,9 @@ windows `I × [0, 1]`, as they appear in the window estimates on the cylinder `�
   `∫₀¹ ‖f (s, t)‖ᵖ dt ≤ Q` for every `s ∈ I`, then `∫_{I × [0, 1]} ‖f‖ᵖ ≤ |I| Q`.
 * `MeasureTheory.setLIntegral_Ioo_prod_Icc_le_four_mul`: the integral over `(c - 2, c + 2) × [0, 1]`
   is at most four times a bound for the integrals over the four unit windows that cover it.
+* `MeasureTheory.setLIntegral_Ioo_prod_Icc_enorm_rpow_le_of_eLpNorm_le`: bounds
+  `‖f‖_{Lᵖ} ≤ C e^{l r}` on those four unit windows give
+  `∫_{(c - 2, c + 2) × [0, 1]} ‖f‖ᵖ ≤ 4 |C|ᵖ e^{2 p |l|} e^{p l c}`.
 * `MeasureTheory.exists_eLpNorm_le_mul_exp_of_setLIntegral_rpow_le`: if `p₀ ≠ 0` and
   `∫_{[s, s + 1] × [0, 1]} ‖f‖^{p₀} ≤ E e^{p₀ l s}` for the `s ∈ T` outside a compact interval,
   then there is `C` with `‖f‖_{Lᵖ([s, s + 1] × [0, 1])} ≤ C e^{l s}` for every `s ∈ T` and every
@@ -101,6 +104,41 @@ theorem setLIntegral_Ioo_prod_Icc_le_four_mul {g : ℝ × ℝ → ℝ≥0∞} {c
     _ ≤ B + B + B + B := by
         gcongr <;> refine h _ ?_ <;> simp
     _ = 4 * B := by ring
+
+/-- **Exponential `Lᵖ` bounds on four unit windows bound the window of width four.** If `f` is
+continuous, `p ≠ 0`, and `‖f‖_{Lᵖ([r, r + 1] × [0, 1])} ≤ C e^{l r}` for
+`r = c - 2, c - 1, c, c + 1`, then
+`∫_{(c - 2, c + 2) × [0, 1]} ‖f‖ᵖ ≤ 4 |C|ᵖ e^{2 p |l|} e^{p l c}`. -/
+theorem setLIntegral_Ioo_prod_Icc_enorm_rpow_le_of_eLpNorm_le {f : ℝ × ℝ → G} (hf : Continuous f)
+    {p : ℝ≥0} (hp : p ≠ 0) {c C l : ℝ}
+    (h : ∀ r ∈ ({c - 2, c - 1, c, c + 1} : Set ℝ),
+      eLpNorm f p (volume.restrict (Icc r (r + 1) ×ˢ Icc 0 1)) ≤
+        ENNReal.ofReal (C * Real.exp (l * r))) :
+    ∫⁻ z in Ioo (c - 2) (c + 2) ×ˢ Icc 0 1, ‖f z‖ₑ ^ (p : ℝ) ≤
+      ENNReal.ofReal (4 * |C| ^ (p : ℝ) * Real.exp (2 * p * |l|) * Real.exp (p * (l * c))) := by
+  have hp0 : (0 : ℝ) ≤ p := p.coe_nonneg
+  refine (setLIntegral_Ioo_prod_Icc_le_four_mul (B := ENNReal.ofReal (|C| ^ (p : ℝ) *
+    Real.exp (2 * p * |l|) * Real.exp (p * (l * c)))) fun r hr ↦ ?_).trans_eq ?_
+  · have hrc : |r - c| ≤ 2 := by
+      simp only [mem_insert_iff, mem_singleton_iff] at hr
+      rw [abs_le]
+      rcases hr with rfl | rfl | rfl | rfl <;> constructor <;> linarith
+    have hl : l * (r - c) ≤ 2 * |l| :=
+      (le_abs_self _).trans (by rw [abs_mul, mul_comm]; gcongr)
+    rw [← eLpNorm_nnreal_pow_eq_lintegral hp hf.aestronglyMeasurable]
+    calc eLpNorm f p (volume.restrict (Icc r (r + 1) ×ˢ Icc 0 1)) ^ (p : ℝ)
+        ≤ ENNReal.ofReal (|C| * Real.exp (l * r)) ^ (p : ℝ) := by
+          gcongr
+          exact (h r hr).trans (ENNReal.ofReal_le_ofReal (by gcongr; exact le_abs_self _))
+      _ ≤ ENNReal.ofReal (|C| ^ (p : ℝ) * Real.exp (2 * p * |l|) * Real.exp (p * (l * c))) := by
+          rw [ENNReal.ofReal_rpow_of_nonneg (by positivity) hp0,
+            Real.mul_rpow (abs_nonneg _) (Real.exp_pos _).le, ← Real.exp_mul,
+            mul_assoc (|C| ^ (p : ℝ)), ← Real.exp_add]
+          gcongr
+          nlinarith
+  · rw [← ENNReal.ofReal_ofNat 4, ← ENNReal.ofReal_mul (by norm_num)]
+    congr 1
+    ring
 
 /-- **From `Lᵖ` bounds away from a compact interval to bounds on every window.** Let `f` be
 continuous, `p₀ ≠ 0`, `E ≠ ∞`, and `∫_{[s, s + 1] × [0, 1]} ‖f‖^{p₀} ≤ E e^{p₀ l s}` for every
