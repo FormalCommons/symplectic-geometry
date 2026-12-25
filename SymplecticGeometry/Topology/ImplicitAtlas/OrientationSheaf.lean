@@ -221,6 +221,14 @@ theorem surjective_regZeroSetFootprint (I : Finset A) :
   obtain ⟨x, hx, rfl⟩ := 𝒜.mem_footprint.1 hy
   exact ⟨⟨⟨x, hx⟩, x.property⟩, rfl⟩
 
+/-- Every point of `X` is the image of a point of some regular zero set `Z_I` under the footprint
+map: the regular footprints cover `X` (`iUnion_footprint`) and the footprint maps are onto. -/
+theorem exists_regZeroSetFootprint_eq (x : X) :
+    ∃ I : Finset A, ∃ z : 𝒜.regZeroSet I, (𝒜.regZeroSetFootprint I z : X) = x := by
+  obtain ⟨I, hI⟩ := Set.mem_iUnion.1 (𝒜.iUnion_footprint ▸ Set.mem_univ x)
+  obtain ⟨z, hz⟩ := 𝒜.surjective_regZeroSetFootprint I ⟨x, hI⟩
+  exact ⟨I, z, congrArg Subtype.val hz⟩
+
 /-- The footprint map `Z_I → V_I` is open. The regular zero set `Z_I` is an open subset of the
 zero set `Z_∅I`, since `X_I^reg` is open in `X_I`, and the footprint map `ψ_∅I` of the atlas is
 open (`TauCeti.ImplicitAtlas.Core.isOpenMap_footprintMap`). -/
