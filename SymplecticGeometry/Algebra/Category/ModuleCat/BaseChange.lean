@@ -26,7 +26,9 @@ its morphisms directly.
 `ModuleCat.baseChangeIsoExtendScalars` is the natural isomorphism between the two functors, made
 of the inverses of `ModuleCat.extendScalarsAlgebraMapIso`, and
 `ModuleCat.baseChangeRestrictScalarsAdj` is the adjunction between base change and restriction of
-scalars that it carries over from Mathlib's `ModuleCat.extendRestrictScalarsAdj`.
+scalars that it carries over from Mathlib's `ModuleCat.extendRestrictScalarsAdj`. Lemmas give the
+values of both on elements, as Mathlib does for its adjunction, and base change is an instance of
+`Functor.IsLeftAdjoint`.
 -/
 
 public section
@@ -35,7 +37,7 @@ noncomputable section
 
 open CategoryTheory
 
-open scoped TensorProduct
+open scoped TensorProduct ChangeOfRings
 
 universe u v w
 
@@ -86,23 +88,78 @@ def baseChangeIsoExtendScalars :
 
 /-- The component of `ModuleCat.baseChangeIsoExtendScalars` at `M` is the inverse of
 `ModuleCat.extendScalarsAlgebraMapIso M`. -/
-@[simp]
 theorem baseChangeIsoExtendScalars_hom_app (M : ModuleCat.{v} A) :
     (baseChangeIsoExtendScalars A B).hom.app M = (extendScalarsAlgebraMapIso M).inv :=
   (rfl)
 
 /-- The component of the inverse of `ModuleCat.baseChangeIsoExtendScalars` at `M` is
 `ModuleCat.extendScalarsAlgebraMapIso M`. -/
-@[simp]
 theorem baseChangeIsoExtendScalars_inv_app (M : ModuleCat.{v} A) :
     (baseChangeIsoExtendScalars A B).inv.app M = (extendScalarsAlgebraMapIso M).hom :=
   (rfl)
+
+/-- `ModuleCat.baseChangeIsoExtendScalars` sends `b ⊗ m` in `B ⊗[A] M` to `b ⊗ m` in the extension
+of scalars of `M`. -/
+@[simp]
+theorem baseChangeIsoExtendScalars_hom_app_tmul (M : ModuleCat.{v} A) (b : B) (m : M) :
+    (baseChangeIsoExtendScalars A B).hom.app M (b ⊗ₜ m) = b ⊗ₜ[A, algebraMap A B] m :=
+  extendScalarsAlgebraMapIso_inv_tmul M b m
+
+/-- The inverse of `ModuleCat.baseChangeIsoExtendScalars` sends `b ⊗ m` in the extension of scalars
+of `M` to `b ⊗ m` in `B ⊗[A] M`. -/
+@[simp]
+theorem baseChangeIsoExtendScalars_inv_app_tmul (M : ModuleCat.{v} A) (b : B) (m : M) :
+    (baseChangeIsoExtendScalars A B).inv.app M (b ⊗ₜ[A, algebraMap A B] m) =
+      (b ⊗ₜ[A] m : B ⊗[A] M) :=
+  extendScalarsAlgebraMapIso_hom_tmul M b m
 
 /-- Base change to an `A`-algebra `B` is left adjoint to restriction of scalars along
 `algebraMap A B`. -/
 def baseChangeRestrictScalarsAdj :
     baseChange.{u, max v w, w} A B ⊣ restrictScalars.{max v w} (algebraMap A B) :=
   (extendRestrictScalarsAdj (algebraMap A B)).ofNatIsoLeft (baseChangeIsoExtendScalars A B).symm
+
+variable {A B}
+
+/-- The bijection of `ModuleCat.baseChangeRestrictScalarsAdj` sends a `B`-linear map
+`φ : B ⊗[A] M → N` to the `A`-linear map `m ↦ φ (1 ⊗ m)`. -/
+theorem baseChangeRestrictScalarsAdj_homEquiv_apply {M : ModuleCat.{max v w} A}
+    {N : ModuleCat.{max v w} B} (φ : (baseChange A B).obj M ⟶ N) (m : M) :
+    (baseChangeRestrictScalarsAdj A B).homEquiv _ _ φ m = φ ((1 : B) ⊗ₜ m) := by
+  simp only [baseChangeRestrictScalarsAdj, Adjunction.homEquiv_ofNatIsoLeft_apply,
+    extendRestrictScalarsAdj_homEquiv_apply, Iso.symm_hom]
+  -- `ConcreteCategory.comp_apply` does not fire here: the `1` that Mathlib's lemma leaves lies in
+  -- the restriction of scalars of `B`, so the composite is applied to it by unfolding.
+  exact congr_arg φ.hom (baseChangeIsoExtendScalars_inv_app_tmul A B M 1 m)
+
+/-- The unit of `ModuleCat.baseChangeRestrictScalarsAdj` sends `m` to `1 ⊗ m`. -/
+theorem baseChangeRestrictScalarsAdj_unit_app_apply (M : ModuleCat.{max v w} A) (m : M) :
+    (baseChangeRestrictScalarsAdj A B).unit.app M m = ((1 : B) ⊗ₜ[A] m : B ⊗[A] M) := by
+  simp only [baseChangeRestrictScalarsAdj, Adjunction.ofNatIsoLeft, NatTrans.comp_app,
+    Functor.whiskerRight_app, ConcreteCategory.comp_apply, extendRestrictScalarsAdj_unit_app_apply,
+    Iso.symm_hom]
+  -- As above, `restrictScalars.map_apply` does not fire on this element; the map of a morphism
+  -- under restriction of scalars is the same function by unfolding.
+  exact baseChangeIsoExtendScalars_inv_app_tmul A B M 1 m
+
+/-- The counit of `ModuleCat.baseChangeRestrictScalarsAdj` sends `b ⊗ n` to `b • n`.
+
+The source and target of the counit are given explicitly, in the form that `simp` puts them in, so
+that the left-hand side is in simp normal form. -/
+@[simp]
+theorem baseChangeRestrictScalarsAdj_counit_app_apply_tmul (N : ModuleCat.{max v w} B) (b : B)
+    (n : N) :
+    ConcreteCategory.hom (X := (baseChange A B).obj ((restrictScalars (algebraMap A B)).obj N))
+      (Y := N) ((baseChangeRestrictScalarsAdj A B).counit.app N) (b ⊗ₜ[A] n) = b • n := by
+  simp only [baseChangeRestrictScalarsAdj, Adjunction.ofNatIsoLeft, NatTrans.comp_app,
+    Functor.whiskerLeft_app, Iso.symm_inv]
+  -- As above, the composite is applied to `b ⊗ n` by unfolding.
+  exact (congr_arg ((extendRestrictScalarsAdj (algebraMap A B)).counit.app N).hom
+    (baseChangeIsoExtendScalars_hom_app_tmul A B _ b n)).trans
+    (ExtendRestrictScalarsAdj.Counit.map_hom_apply ..)
+
+instance : (baseChange.{u, max v w, w} A B).IsLeftAdjoint :=
+  (baseChangeRestrictScalarsAdj A B).isLeftAdjoint
 
 end ModuleCat
 
