@@ -48,6 +48,7 @@ namespace ImplicitAtlas
 /-- A point `x` of an invariant subset `C_I ⊆ X_I` is fixed by `g ∈ Γ_I` acting on `C_I`
 through `TauCeti.ImplicitAtlas.restrictAct` if and only if it is fixed by `g` acting on
 `X_I`. -/
+@[simp]
 theorem restrictAct_apply_eq_self_iff {A : Type*} {Γ : A → Type*} [∀ α, Group (Γ α)]
     {T : Finset A → Type*} [∀ I, TopologicalSpace (T I)]
     {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)} {C : ∀ I : Finset A, Set (T I)}

@@ -175,6 +175,7 @@ theorem coe_regLocusAct_apply (I : Finset A) (g : (α : I) → Γ α) (x : 𝒜.
 
 /-- A point of `X_I^reg` is fixed by `g ∈ Γ_I` acting on `X_I^reg` if and only if it is fixed
 by `g` acting on `X_I`. -/
+@[simp]
 theorem regLocusAct_apply_eq_self_iff {I : Finset A} {g : (α : I) → Γ α} {x : 𝒜.regLocus I} :
     𝒜.regLocusAct I g x = x ↔ act I g x = x := by
   rw [regLocusAct_def, restrictAct_apply_eq_self_iff]
