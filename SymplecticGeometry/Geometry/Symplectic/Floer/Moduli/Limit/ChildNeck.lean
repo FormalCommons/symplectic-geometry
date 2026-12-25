@@ -20,7 +20,7 @@ in that chart
 (`SymplecticGeometry.Floer.ChartBubbleTreeLimit`) and, at a bubbling point `z` of it, a balanced
 tree `T` of spheres, attached to each other and to the limit sphere. Let `b` be children of `a`
 whose points on `a` tend to `z`, and whose values at their node toward `a` converge.
-`SymplecticGeometry.Floer.Trajectory.exists_strictMono_level_of_parent_eq_some`
+`TauCeti.SmoothTwoForm.BubbleTreeSpheres.exists_strictMono_level_and_eq_sphere`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/ChildLevel.lean`) finds, along one
 subsequence, the level of `T` at which each child is seen at a finite point, or the neck of `T`
 in which its point falls: the neck between `z` and the root of `T`, or the neck between a level

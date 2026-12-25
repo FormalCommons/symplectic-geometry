@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Action
-import SymplecticGeometry.Topology.Sheaves.Equivariant.TwistPullback
+import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pullback
 
 /-!
 # Equivariance of the comparison of orientation sheaves over the regular zeros

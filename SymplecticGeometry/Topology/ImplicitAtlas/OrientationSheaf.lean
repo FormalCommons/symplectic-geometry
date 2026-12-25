@@ -37,7 +37,9 @@ and `iso_mul` of the structure are its conditions on the identity and on product
 orientability nor the invertibility of the orders of the groups `Γ_α` is assumed. At a point `x`
 of `X_I^reg` fixed by `g`, the transport along `g` is an endomorphism `σ_g` of the stalk at `x`:
 `TauCeti.ImplicitAtlasWithBoundary.regLocusStalkMap`, which respects the identity and products
-(`regLocusStalkMap_one`, `regLocusStalkMap_mul`).
+(`regLocusStalkMap_one`, `regLocusStalkMap_mul`). It is the stalk action
+`SymplecticGeometry.EquivariantStructure.stalkAction` of that equivariant structure
+(`stalkAction_regLocusOrientationSheafEquivariantStructure`).
 
 The other action of `Γ_I` that the orientation sheaf of the atlas is built from, on the
 orientation line `k ⊗ o_(E_I)` of the obstruction space `E_I = ∏_(α ∈ I) E_α`, is Tau Ceti's:
@@ -501,6 +503,19 @@ theorem regLocusStalkMap_mul {I : Finset A} (x : 𝒜.regLocus I) (g h : (α : I
   let := 𝒜.regLocusChartedSpace I
   exact orientationSheafStalkEndOfIsHomeomorph_comp k
     (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) _ _ _ _ _ _ _ _
+
+/-- For `g ∈ Γ_I` fixing a point `x` of `X_I^reg` (`hg : regLocusAct I g x = x`), the action of
+`g` on the stalk at `x` through the equivariant structure
+`regLocusOrientationSheafEquivariantStructure` is the stalk map `regLocusStalkMap` of `g` at `x`,
+whose fixed-point hypothesis in `T I` is derived from `hg`. -/
+theorem stalkAction_regLocusOrientationSheafEquivariantStructure {I : Finset A}
+    {x : 𝒜.regLocus I} {g : (α : I) → Γ α} (hg : 𝒜.regLocusAct I g x = x) :
+    (𝒜.regLocusOrientationSheafEquivariantStructure k I).stalkAction hg =
+      𝒜.regLocusStalkMap k x g
+        ((𝒜.coe_regLocusAct_apply I g x).symm.trans (congrArg Subtype.val hg)) := by
+  rw [regLocusOrientationSheafEquivariantStructure_def, regLocusStalkMap_def]
+  let := 𝒜.regLocusChartedSpace I
+  exact stalkAction_orientationSheafEquivariantStructure k _ _ _
 
 end TauCeti.ImplicitAtlasWithBoundary
 
