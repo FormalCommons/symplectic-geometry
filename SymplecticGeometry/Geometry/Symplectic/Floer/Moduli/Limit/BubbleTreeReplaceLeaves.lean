@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeGraft
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeRestrict
+import SymplecticGeometry.Combinatorics.ParentForest
 
 /-!
 # Replacing leaves of a rooted tree of bubble levels by trees
@@ -339,7 +340,7 @@ theorem natCard_parent_eq_some_le_natCard_replaceLeaves_parent_eq_some_inl (j : 
     (hj : j ∉ range l) :
     Nat.card {b // T.parent b = some j} ≤ Nat.card {x // (T.replaceLeaves l hl hleaf S).parent x =
       some (T.replaceLeavesInl l hl hleaf S j hj)} := by
-  refine T.natCard_parent_eq_some_le_of_dite (· ∈ range l)
+  refine natCard_parent_eq_some_le_of_injective_of_ne (· ∈ range l)
     (fun b ↦ T.replaceLeavesInr l hl hleaf S b.property.choose (S b.property.choose).root)
     (fun b ↦ T.replaceLeavesInl l hl hleaf S b.val b.property) (fun b b' e ↦ ?_)
     (fun b b' e ↦ Subtype.ext ((T.replaceLeavesInl_inj l hl hleaf S).1 e)) (fun _ _ ↦ by simp)

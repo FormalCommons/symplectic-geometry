@@ -105,6 +105,11 @@ restatements for an open subset `s` given as a set with `hs : IsOpen s` are in
 * `CategoryTheory.Sheaf.isLocallyConstantIn_opensGrothendieckTopology_iff'` and
   `locallyConstantSieve_opensGrothendieckTopology_iff'`: the same, with the constant sheaf on the
   smaller open in place of the restriction of the constant sheaf on `X`.
+* `CategoryTheory.Sheaf.isLocallyConstantIn_of_sheafRestrict`: a sheaf whose restrictions to the
+  opens of a cover are locally constant is locally constant. An open `W` of `U` is its image `V`
+  in `X` seen as an open of `U`, and restricting to `U` and then to `W` is restricting to `V`, up
+  to the pushforward along the homeomorphism of `W` onto `V`; this is Tau Ceti's
+  `TopologicalSpace.Opens.nestedRestrictionIso`.
 * `CategoryTheory.Sheaf.IsLocallyConstantIn.pullback`: the pullback of a locally constant sheaf
   along a continuous map is locally constant, with values in the same object property.
 
@@ -893,6 +898,35 @@ lemma isLocallyConstantIn_opensGrothendieckTopology_iff'
     exists_congr fun M ↦ and_congr_right fun _ ↦
       ⟨fun ⟨i⟩ ↦ ⟨i ≪≫ (U.constantSheafCompSheafRestrictIso A).app M⟩,
         fun ⟨i⟩ ↦ ⟨i ≪≫ ((U.constantSheafCompSheafRestrictIso A).app M).symm⟩⟩
+
+/-- **Local constancy is a local property.** A sheaf `F` on a topological space `X` is locally
+constant with values in `P` if every point of `X` has an open neighbourhood `U` such that the
+restriction of `F` to `U` is locally constant with values in `P`. -/
+lemma isLocallyConstantIn_of_sheafRestrict
+    (F : Sheaf (Opens.grothendieckTopology X) A) (P : ObjectProperty A)
+    [∀ U : Opens X, HasWeakSheafify (Opens.grothendieckTopology (TopCat.of U)) A]
+    (h : ∀ x : X, ∃ U : Opens X, x ∈ U ∧
+      (U.sheafRestrict.obj F).IsLocallyConstantIn (Opens.grothendieckTopology (TopCat.of U)) P) :
+    F.IsLocallyConstantIn (Opens.grothendieckTopology X) P := by
+  rw [isLocallyConstantIn_opensGrothendieckTopology_iff]
+  intro x
+  obtain ⟨U, hxU, hU⟩ := h x
+  rw [isLocallyConstantIn_opensGrothendieckTopology_iff] at hU
+  obtain ⟨W, hxW, M, hM, ⟨e⟩⟩ := hU ⟨x, hxU⟩
+  -- the image `V` of `W` in `X` lies in `U`, and `W` is `V` seen as an open of `U`
+  let V : Opens X := U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj W
+  have hVU : V ≤ U := by
+    rintro _ ⟨y, -, rfl⟩
+    exact y.property
+  have hW : Opens.relativeOpen hVU = W := by
+    ext y
+    exact ⟨fun ⟨z, hz, hzy⟩ ↦ Subtype.ext hzy ▸ hz, fun hy ↦ ⟨y, hy, rfl⟩⟩
+  rw [← hW] at e
+  exact ⟨V, ⟨⟨x, hxU⟩, hxW, rfl⟩, M, hM, ⟨((Opens.nestedRestrictionIso hVU).app F).symm ≪≫
+    (Opens.relativeSheafEquivalence hVU).functor.mapIso
+      (e ≪≫ ((Opens.relativeOpen hVU).sheafRestrict (X := TopCat.of U)).mapIso
+        ((U.constantSheafCompSheafRestrictIso A).app M).symm) ≪≫
+    (Opens.nestedRestrictionIso hVU).app _⟩⟩
 
 section Pullback
 

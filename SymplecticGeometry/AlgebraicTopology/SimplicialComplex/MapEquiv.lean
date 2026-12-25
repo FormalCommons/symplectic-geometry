@@ -22,6 +22,8 @@ relabelling `e` and its inverse are mutually inverse simplicial maps between `K`
   `K.mapEquiv e`; it is Tau Ceti's `PreAbstractSimplicialComplex.SimplicialMap.toImage`.
 * `AbstractSimplicialComplex.ofMapEquiv`: the inverse relabelling `e.symm`, as a simplicial map
   from `K.mapEquiv e` to `K`.
+* `AbstractSimplicialComplex.faceOrderIsoOfMapEq`: for an equivalence `e` that maps the faces
+  of `K` onto those of a complex `L`, the order isomorphism `σ ↦ e '' σ` of their faces.
 
 ## Main results
 
@@ -76,6 +78,44 @@ def toMapEquiv : SimplicialMap K.toPreAbstractSimplicialComplex
 @[simp]
 theorem coe_toMapEquiv : ⇑(K.toMapEquiv e) = e :=
   SimplicialMap.coe_toImage _ e
+
+section OfMapEq
+
+open TauCeti.SetLike
+
+variable {K e} {L : AbstractSimplicialComplex κ}
+
+/-- If `e` maps the faces of `K` onto those of `L`, the image under `e` of a finite set is a face
+of `L` exactly when the set is a face of `K`. -/
+theorem map_mem_iff_of_map_eq
+    (h : K.toPreAbstractSimplicialComplex.map e.toEmbedding = L.toPreAbstractSimplicialComplex)
+    {σ : Finset ι} : σ.map e.toEmbedding ∈ L ↔ σ ∈ K := by
+  rw [← mem_toPreAbstractSimplicialComplex, ← h, Finset.map_eq_image]
+  exact PreAbstractSimplicialComplex.image_mem_map_iff e.injective
+
+/-- The order isomorphism `σ ↦ e '' σ` from the faces of `K` onto those of `L`, for an equivalence
+of vertices `e` that maps the faces of `K` onto those of `L`. -/
+def faceOrderIsoOfMapEq
+    (h : K.toPreAbstractSimplicialComplex.map e.toEmbedding = L.toPreAbstractSimplicialComplex) :
+    Face K ≃o Face L where
+  toEquiv := e.finsetCongr.subtypeEquiv fun _ => (map_mem_iff_of_map_eq h).symm
+  map_rel_iff' {σ τ} := by
+    rw [face_le_iff, face_le_iff]
+    exact Finset.map_subset_map
+
+@[simp]
+theorem faceOrderIsoOfMapEq_apply_val
+    (h : K.toPreAbstractSimplicialComplex.map e.toEmbedding = L.toPreAbstractSimplicialComplex)
+    (σ : Face K) : (faceOrderIsoOfMapEq h σ).val = σ.val.map e.toEmbedding :=
+  (rfl)
+
+@[simp]
+theorem faceOrderIsoOfMapEq_symm_apply_val
+    (h : K.toPreAbstractSimplicialComplex.map e.toEmbedding = L.toPreAbstractSimplicialComplex)
+    (τ : Face L) : ((faceOrderIsoOfMapEq h).symm τ).val = τ.val.map e.symm.toEmbedding :=
+  (rfl)
+
+end OfMapEq
 
 variable [DecidableEq ι]
 
