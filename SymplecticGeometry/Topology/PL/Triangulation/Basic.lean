@@ -81,6 +81,9 @@ and in `Prod.lean` its subtraction. Piecewise linearity is local in this sense f
 * `OrderedTriangulation.isPLMap_id`, `OrderedTriangulation.isPLMap_const`,
   `OrderedTriangulation.IsPLMap.comp`, `OrderedTriangulation.IsPLMap.continuous`,
   `OrderedTriangulation.IsPLMap.symm`.
+* `OrderedTriangulation.IsPLMap.exists_injOn_image_eq`: an injective piecewise-linear map is,
+  in barycentric coordinates, a piecewise-linear map that is injective on the coordinates of its
+  source and maps them onto those of its image.
 * `OrderedTriangulation.IsPLMap.exists_isPLOn_leftInverse`: an injective piecewise-linear map
   has, in barycentric coordinates, a piecewise-linear inverse on its image.
 * `OrderedTriangulation.IsPLMap.isClosedEmbedding`: an injective piecewise-linear map is a closed
@@ -105,8 +108,10 @@ proof, the declarations of the same name in the namespace `TauCeti.PLStructure`:
 * `OrderedTriangulation.isPLMap_id`, `IsPLMap.comp` and `IsPLMap.continuous`;
 * `isPLMap_map_left_iff`, `isPLMap_map_right_iff` and `isPLMap_map`.
 
-`IsPLMap.exists_isPLOn_leftInverse` runs the proof of `TauCeti.PLStructure.IsPLMap.symm` for an
-injective map on its image in place of a homeomorphism, and `IsPLMap.symm` is derived from it.
+`IsPLMap.exists_injOn_image_eq` and `IsPLMap.exists_isPLOn_leftInverse` run the proof of
+`TauCeti.PLStructure.IsPLMap.symm` for an injective map on its image in place of a
+homeomorphism, the first taking its injectivity and image steps, and `IsPLMap.symm` is derived
+from the second.
 
 The standard simplex `stdSimplex`, `isTriangulable` and `PLHomeomorph` with its
 API are not taken from Tau Ceti, nor are `isPLMap_const`, `isPLMap_of_mapDomain`,
@@ -344,11 +349,36 @@ theorem IsPLMap.continuous {s : OrderedTriangulation M} {t : OrderedTriangulatio
     (t.K.isClosedEmbedding_realization_coe (Set.toFinite _)).continuous_iff.mpr hcoord
   exact t.e.symm.comp_continuous_iff.mp (s.e.comp_continuous_iff'.mp hg)
 
+/-- **An injective piecewise-linear map, in barycentric coordinates.** If `f` is piecewise linear
+from `s` to `t` and injective, some map `F` of coordinate spaces, piecewise linear on the
+coordinate image of the realization of `s.K`, reads `f` in barycentric coordinates, is injective
+on that coordinate image, and maps it onto the barycentric coordinates of the points of the image
+of `f`. -/
+theorem IsPLMap.exists_injOn_image_eq {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    {f : M → N} (hf : s.IsPLMap t f) (hinj : Function.Injective f) :
+    ∃ F : (s.ι → ℝ) → (t.ι → ℝ),
+      TauCeti.IsPLOn F (range fun y : Realization s.K => (y.val : s.ι → ℝ)) ∧
+        (∀ x, F (s.e.symm x).val = (t.e.symm (f x)).val) ∧
+        InjOn F (range fun y : Realization s.K => (y.val : s.ι → ℝ)) ∧
+        F '' range (fun y : Realization s.K => (y.val : s.ι → ℝ)) =
+          range fun x => ((t.e.symm (f x)).val : t.ι → ℝ) := by
+  obtain ⟨F, hF, hFf⟩ := hf
+  refine ⟨F, hF, fun x => by simpa using hFf (s.e.symm x), ?_, ?_⟩
+  · -- Barycentric coordinates are injective, and so is `f`.
+    rintro _ ⟨y, rfl⟩ _ ⟨y', rfl⟩ h
+    rw [hFf, hFf] at h
+    obtain rfl : y = y' :=
+      s.e.injective (hinj (t.e.symm.injective (Subtype.ext (DFunLike.coe_injective h))))
+    rfl
+  · rw [← range_comp, ← s.e.surjective.range_comp]
+    exact congrArg range (funext fun y => by simp [hFf])
+
 /-- **An injective piecewise-linear map has a piecewise-linear inverse on its image.** If `f` is
 piecewise linear from `s` to `t` and injective, some map of coordinate spaces, piecewise linear on
 the barycentric coordinates of the points of the image of `f`, sends the coordinates of `f x` to
 those of `x`. In barycentric coordinates `f` is an injective PL map on the compact polyhedron of
-`s.K`, and a left inverse of such a map is piecewise affine on its image. -/
+`s.K` (`OrderedTriangulation.IsPLMap.exists_injOn_image_eq`), and a left inverse of such a map is
+piecewise affine on its image. -/
 theorem IsPLMap.exists_isPLOn_leftInverse {s : OrderedTriangulation M}
     {t : OrderedTriangulation N} {f : M → N} (hf : s.IsPLMap t f) (hinj : Function.Injective f) :
     ∃ G : (t.ι → ℝ) → (s.ι → ℝ),
@@ -357,28 +387,15 @@ theorem IsPLMap.exists_isPLOn_leftInverse {s : OrderedTriangulation M}
   -- The coordinate spaces are normed with the sup norm, which needs `Fintype` instances.
   have := Fintype.ofFinite s.ι
   have := Fintype.ofFinite t.ι
-  obtain ⟨F, hF, hFf⟩ := hf
+  obtain ⟨F, hF, hFf, hFinj, himage⟩ := hf.exists_injOn_image_eq hinj
   obtain ⟨L, hLfin, hL⟩ := s.K.exists_space_eq_range_coe
-  -- `F` is injective on the coordinate image of `s.K`, since barycentric coordinates are.
-  have hFinj : InjOn F (range fun y : Realization s.K => (y.val : s.ι → ℝ)) := by
-    rintro _ ⟨y, rfl⟩ _ ⟨y', rfl⟩ h
-    rw [hFf, hFf] at h
-    obtain rfl : y = y' := by
-      simpa using hinj (t.e.symm.injective (Subtype.ext (DFunLike.coe_injective h)))
-    rfl
-  -- `F` carries the coordinate image of `s.K` onto the coordinates of the image of `f`.
-  have himage : F '' range (fun y : Realization s.K => (y.val : s.ι → ℝ)) =
-      range fun x => ((t.e.symm (f x)).val : t.ι → ℝ) := by
-    rw [← range_comp, ← s.e.surjective.range_comp]
-    exact congrArg range (funext fun y => by simp [hFf])
   obtain ⟨G, hG⟩ : ∃ G, LeftInvOn G F (range fun y : Realization s.K => (y.val : s.ι → ℝ)) :=
     ⟨_, hFinj.leftInvOn_invFunOn⟩
   have hpa := Geometry.SimplicialComplex.isPiecewiseAffineOn_image_of_leftInvOn hLfin
     (by rwa [hL]) (by rwa [hL])
   rw [hL, himage] at hpa
   refine ⟨G, hpa.isPLOn, fun x => ?_⟩
-  have hx : ((t.e.symm (f x)).val : t.ι → ℝ) = F (s.e.symm x).val := by simp [hFf]
-  rw [hx, hG (mem_range_self _)]
+  rw [← hFf, hG (mem_range_self _)]
 
 /-- **An injective piecewise-linear map is a closed embedding**, as a continuous injection from a
 compact space to a Hausdorff one, so a homeomorphism onto its image. -/
