@@ -57,6 +57,19 @@ both directions (`BoundaryCollar.isPLMap_id_glueData_triangulation`,
 (`BoundaryCollar.exists_isPLMap_id_glueData_triangulation`). When the boundary is empty,
 `range c`, `N` and level `1` are empty and no separate case is needed.
 
+Level `0` of the prism, carried into the glued complex by `inl`, is a subcomplex
+`BoundaryCollar.glueDataLevelZero` whose polyhedron is the boundary of `X`
+(`BoundaryCollar.boundary_eq_image_e_realizationPolyhedron_glueDataLevelZero`, from
+`OrderedTriangulation.GlueData.image_e_realizationPolyhedron_map_inl` and
+`BoundaryCollar.image_prism_e_realizationPolyhedron_prismLevel_zero`). Its vertices are ordered as
+those of `T.triangulation` (`BoundaryCollar.glueDataLevelZeroOrderIso`, through
+`Retriangulation.prismLevelZeroOrderIso`), with the same faces, and the induced piecewise-linear
+homeomorphism from the restriction of the glued triangulation to `T.triangulation` is the
+identity of the boundary (`BoundaryCollar.coe_ofVertexEquiv_glueDataLevelZeroOrderIso`): the
+barycentric coordinates of a boundary point in the glued triangulation are those in the prism,
+moved along `inl` (`OrderedTriangulation.GlueData.triangulation_e_symm_coe_left_val`), and level
+`0` of the moved prism is `T` (`BoundaryCollar.coe_ofVertexEquiv_prismLevelZeroOrderIso_apply`).
+
 This is the triangulation of a collared cell in Pardon's proof of [Pardon2016, Lemma 8.7.7]: the
 collar is triangulated as a product and glued to a triangulation of the rest of the cell along
 level `1`.
@@ -65,6 +78,10 @@ level `1`.
 
 * `SymplecticGeometry.PLCell.BoundaryCollar.glueData`: the data for gluing the collar's prism to
   a triangulation of the rest of the cell.
+* `SymplecticGeometry.PLCell.BoundaryCollar.glueDataLevelZero`: level `0` of the glued
+  triangulation, a subcomplex whose polyhedron is the boundary.
+* `SymplecticGeometry.PLCell.BoundaryCollar.glueDataLevelZeroOrderIso`: its vertices, as the
+  vertices of `T.triangulation`.
 
 ## Main results
 
@@ -74,6 +91,12 @@ level `1`.
   of `X` is piecewise linear from `X.triangulation` to the glued triangulation.
 * `SymplecticGeometry.PLCell.BoundaryCollar.exists_isPLMap_id_glueData_triangulation`: data for
   the gluing exist.
+* `BoundaryCollar.boundary_eq_image_e_realizationPolyhedron_glueDataLevelZero`:
+  the polyhedron of level `0` of the glued triangulation is the boundary.
+* `SymplecticGeometry.PLCell.BoundaryCollar.map_glueDataLevelZeroOrderIso`,
+  `SymplecticGeometry.PLCell.BoundaryCollar.coe_ofVertexEquiv_glueDataLevelZeroOrderIso`: level
+  `0` of the glued triangulation has the faces of `T.triangulation`, and the induced
+  piecewise-linear homeomorphism to `T.triangulation` is the identity.
 
 ## References
 
@@ -90,7 +113,7 @@ noncomputable section
 
 namespace SymplecticGeometry
 
-open Set AbstractSimplicialComplex OrderedTriangulation
+open Set AbstractSimplicialComplex AbstractSimplicialComplex.GlueVertex OrderedTriangulation
 
 namespace PLCell
 
@@ -222,6 +245,126 @@ theorem isPLMap_id_glueData_triangulation_symm :
     X.triangulation.IsPLMap (c.glueData r hGN hGc hRf hRQ hRN).triangulation id :=
   IsPLMap.symm (f := Homeomorph.refl X)
     (c.isPLMap_id_glueData_triangulation r hGN hGc hRf hRQ hRN)
+
+/-! ### Level `0` of the glued triangulation -/
+
+/-- **Level `0` of the glued triangulation.** The subcomplex of the triangulation glued from
+`glueData` that comes from the subcomplex `r.prismLevel 0` of the prism, at level `0` of the
+collar: its image under the inclusion `inl` of the vertices of the prism. -/
+abbrev glueDataLevelZero :
+    PreAbstractSimplicialComplex (c.glueData r hGN hGc hRf hRQ hRN).triangulation.ι :=
+  (r.prismLevel 0).map inl
+
+/-- Level `0` of the glued triangulation is a subcomplex of the glued complex. -/
+theorem glueDataLevelZero_le :
+    c.glueDataLevelZero r hGN hGc hRf hRQ hRN ≤
+      (c.glueData r hGN hGc hRf hRQ hRN).triangulation.K.toPreAbstractSimplicialComplex :=
+  (c.glueData r hGN hGc hRf hRQ hRN).map_inl_le (r.prismLevel_le 0)
+
+/-- **Level `0` of the glued triangulation is the boundary.** The homeomorphism of the
+triangulation glued from `glueData` carries the polyhedron of its subcomplex
+`glueDataLevelZero` onto the boundary of `X`. -/
+theorem boundary_eq_image_e_realizationPolyhedron_glueDataLevelZero :
+    X.boundary = (c.glueData r hGN hGc hRf hRQ hRN).triangulation.e ''
+      realizationPolyhedron (c.glueData r hGN hGc hRf hRQ hRN).triangulation.K
+        (c.glueDataLevelZero r hGN hGc hRf hRQ hRN) := by
+  refine Eq.trans ?_ ((c.glueData r hGN hGc hRf hRQ hRN).image_e_realizationPolyhedron_map_inl
+    (r.prismLevel_le 0)).symm
+  refine Eq.trans ?_ (congrArg (Subtype.val '' ·)
+    (c.image_prism_e_realizationPolyhedron_prismLevel_zero r).symm)
+  rw [Subtype.image_preimage_coe, inter_eq_right.mpr (c.boundary_subset_range)]
+
+/-- The vertices of level `0` of the glued triangulation, ordered as vertices of the glued
+triangulation, correspond to the vertices of `T.triangulation`: the vertex `inl p` corresponds to
+the vertex of `T.triangulation` that `prismLevelZeroOrderIso` gives for `p`. -/
+def glueDataLevelZeroOrderIso :
+    (c.glueDataLevelZero r hGN hGc hRf hRQ hRN).vertices ≃o T.triangulation.ι :=
+  ((r.prismLevel 0).verticesMapOrderIso
+    (c.glueData r hGN hGc hRf hRQ hRN).strictMono_inl).symm.trans r.prismLevelZeroOrderIso
+
+/-- The order isomorphism `glueDataLevelZeroOrderIso` sends `inl p` to the vertex that
+`prismLevelZeroOrderIso` gives for `p`. -/
+theorem glueDataLevelZeroOrderIso_verticesMapOrderIso (p : (r.prismLevel 0).vertices) :
+    c.glueDataLevelZeroOrderIso r hGN hGc hRf hRQ hRN
+        ((r.prismLevel 0).verticesMapOrderIso
+          (c.glueData r hGN hGc hRf hRQ hRN).strictMono_inl p) =
+      r.prismLevelZeroOrderIso p :=
+  (OrderIso.trans_apply _ _ _).trans (congrArg _ (OrderIso.symm_apply_apply _ p))
+
+/-- **The faces of level `0` of the glued triangulation are those of `T`.** The order isomorphism
+`glueDataLevelZeroOrderIso` carries the faces of `glueDataLevelZero`, as a complex on its own
+vertices, onto those of `T.triangulation`. -/
+theorem map_glueDataLevelZeroOrderIso :
+    PreAbstractSimplicialComplex.map
+        (AbstractSimplicialComplex.toPreAbstractSimplicialComplex
+          (c.glueDataLevelZero r hGN hGc hRf hRQ hRN).toComplexOnVertices)
+        (c.glueDataLevelZeroOrderIso r hGN hGc hRf hRQ hRN).toEquiv.toEmbedding =
+      T.triangulation.K.toPreAbstractSimplicialComplex := by
+  set E := (r.prismLevel 0).verticesMapOrderIso (c.glueData r hGN hGc hRf hRQ hRN).strictMono_inl
+  have h : (r.prismLevel 0).toComplexOnVertices.toPreAbstractSimplicialComplex.map
+        E.toEquiv.toEmbedding =
+      (c.glueDataLevelZero r hGN hGc hRf hRQ hRN).toComplexOnVertices.toPreAbstractSimplicialComplex
+      := by
+    rw [Equiv.coe_toEmbedding]
+    exact (r.prismLevel 0).map_verticesMapOrderIso _
+  rw [← r.map_prismLevelZeroOrderIso,
+    ← PreAbstractSimplicialComplex.map_symm_of_map_eq E.toEquiv h]
+  exact (PreAbstractSimplicialComplex.map_map
+    (K := AbstractSimplicialComplex.toPreAbstractSimplicialComplex
+      (c.glueDataLevelZero r hGN hGc hRf hRQ hRN).toComplexOnVertices)
+    ⇑E.toEquiv.symm.toEmbedding ⇑r.prismLevelZeroOrderIso.toEquiv.toEmbedding).symm
+
+/-- **Level `0` of the glued triangulation is `T`.** The piecewise-linear homeomorphism given by
+the order isomorphism `glueDataLevelZeroOrderIso`, from the restriction of the triangulation glued
+from `glueData` to its subcomplex `glueDataLevelZero` to `T.triangulation`, is the identity of the
+boundary of `X`. -/
+theorem coe_ofVertexEquiv_glueDataLevelZeroOrderIso :
+    ⇑(PLHomeomorph.ofVertexEquiv
+        (s := (c.glueData r hGN hGc hRf hRQ hRN).triangulation.restrict
+          (c.glueDataLevelZero r hGN hGc hRf hRQ hRN) (c.glueDataLevelZero_le r hGN hGc hRf hRQ hRN)
+          X.boundary (c.boundary_eq_image_e_realizationPolyhedron_glueDataLevelZero r hGN hGc hRf
+            hRQ hRN))
+        (t := T.triangulation) (c.glueDataLevelZeroOrderIso r hGN hGc hRf hRQ hRN).toEquiv
+        (c.map_glueDataLevelZeroOrderIso r hGN hGc hRf hRQ hRN)) = id := by
+  set D := c.glueData r hGN hGc hRf hRQ hRN
+  set E := (r.prismLevel 0).verticesMapOrderIso D.strictMono_inl
+  funext z
+  -- The point `z` of the boundary is a point of level `0` of the moved prism.
+  set a : range c := ⟨z, c.boundary_subset_range z.property⟩
+  have ha : a ∈ (c.prism r).e '' realizationPolyhedron (c.prism r).K (r.prismLevel 0) := by
+    rw [c.image_prism_e_realizationPolyhedron_prismLevel_zero]
+    exact z.property
+  have hz : (id z : X.boundary) = PLHomeomorph.ofVertexEquiv
+      (s := (c.prism r).restrict (r.prismLevel 0) (r.prismLevel_le 0) _ rfl)
+      (t := T.triangulation) r.prismLevelZeroOrderIso.toEquiv r.map_prismLevelZeroOrderIso
+      ⟨a, ha⟩ :=
+    Subtype.ext (c.coe_ofVertexEquiv_prismLevelZeroOrderIso_apply r rfl ⟨a, ha⟩).symm
+  -- Compare barycentric coordinates in `T.triangulation`, moved to the glued vertices.
+  refine T.triangulation.e.symm.injective (Subtype.ext ?_)
+  rw [hz, PLHomeomorph.e_symm_ofVertexEquiv_apply_val,
+    PLHomeomorph.e_symm_ofVertexEquiv_apply_val]
+  refine Finsupp.mapDomain_injective (f := fun v => (E (r.prismLevelZeroOrderIso.symm v) :
+    D.triangulation.ι)) (fun v w hvw => ?_) ?_
+  · exact r.prismLevelZeroOrderIso.symm.injective (E.injective (Subtype.ext hvw))
+  rw [← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]
+  have h1 : (fun v => (E (r.prismLevelZeroOrderIso.symm v) : D.triangulation.ι)) ∘
+      (c.glueDataLevelZeroOrderIso r hGN hGc hRf hRQ hRN).toEquiv = Subtype.val := by
+    funext q
+    obtain ⟨p, rfl⟩ := E.surjective q
+    exact (congrArg (fun v => (E (r.prismLevelZeroOrderIso.symm v) : D.triangulation.ι))
+      (c.glueDataLevelZeroOrderIso_verticesMapOrderIso r hGN hGc hRf hRQ hRN p)).trans
+      (congrArg (fun q => (E q : D.triangulation.ι)) (r.prismLevelZeroOrderIso.symm_apply_apply p))
+  have h2 : (fun v => (E (r.prismLevelZeroOrderIso.symm v) : D.triangulation.ι)) ∘
+      r.prismLevelZeroOrderIso.toEquiv =
+        fun p : (r.prismLevel 0).vertices => (inl p.val : D.triangulation.ι) := by
+    funext p
+    rw [Function.comp_apply, RelIso.coe_fn_toEquiv, OrderIso.symm_apply_apply]
+    exact PreAbstractSimplicialComplex.coe_verticesMapOrderIso_apply _ _ p
+  rw [h1, h2, D.triangulation.restrict_e_symm_val]
+  refine (D.triangulation_e_symm_coe_left_val a).trans ?_
+  refine (congrArg (Finsupp.mapDomain inl)
+    ((c.prism r).restrict_e_symm_val (r.prismLevel_le 0) rfl ⟨a, ha⟩).symm).trans ?_
+  exact Finsupp.mapDomain_comp.symm
 
 omit hGN hGc hRf hRQ hRN in
 /-- **The collar's prism glues to the rest of the cell.** For every collar `c` and PL

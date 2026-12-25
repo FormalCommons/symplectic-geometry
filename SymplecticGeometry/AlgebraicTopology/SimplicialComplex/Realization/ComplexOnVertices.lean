@@ -37,7 +37,9 @@ range of `f` as its vertices, so `f` is an equivalence
 the image as a complex on its own vertices (`AbstractSimplicialComplex.mapEquiv_equivVerticesMap`).
 For a strictly monotone `f` from a linear order, this equivalence is an order isomorphism for the
 order that the vertices of the image inherit from `V`
-(`AbstractSimplicialComplex.orderIsoVerticesMap`).
+(`AbstractSimplicialComplex.orderIsoVerticesMap`). The same holds for a precomplex `P`, with the
+vertices of `P` in place of `ι` (`PreAbstractSimplicialComplex.verticesMapEquiv`,
+`PreAbstractSimplicialComplex.verticesMapOrderIso`).
 
 ## Main definitions
 
@@ -53,6 +55,8 @@ order that the vertices of the image inherit from `V`
   vertices of the image of a complex.
 * `AbstractSimplicialComplex.orderIsoVerticesMap`: a strictly monotone map from a linear order,
   as an order isomorphism onto the vertices of the image of a complex.
+* `PreAbstractSimplicialComplex.verticesMapEquiv`,
+  `PreAbstractSimplicialComplex.verticesMapOrderIso`: the same for the vertices of a precomplex.
 
 ## Main results
 
@@ -306,5 +310,71 @@ theorem map_orderIsoVerticesMap (hf : StrictMono f) :
 end EquivVerticesMap
 
 end AbstractSimplicialComplex
+
+namespace PreAbstractSimplicialComplex
+
+section VerticesMapEquiv
+
+variable {ι V : Type*} [DecidableEq V] (P : PreAbstractSimplicialComplex ι) {f : ι → V}
+
+/-- For an injective `f : ι → V` and a precomplex `P` on `ι`, the map `f` as an equivalence from
+the vertices of `P` onto the vertices of the image `P.map f`. -/
+def verticesMapEquiv (hf : Function.Injective f) : P.vertices ≃ (P.map f).vertices :=
+  (Equiv.Set.image f P.vertices hf).trans
+    (Equiv.subtypeEquivRight fun _ ↦ by rw [P.vertices_map f])
+
+@[simp]
+theorem coe_verticesMapEquiv_apply (hf : Function.Injective f) (v : P.vertices) :
+    (P.verticesMapEquiv hf v : V) = f v :=
+  (rfl)
+
+/-- Followed by the inclusion of the vertices of `P.map f`, `verticesMapEquiv` is `f` on the
+vertices of `P`. -/
+theorem val_comp_verticesMapEquiv (hf : Function.Injective f) :
+    Subtype.val ∘ P.verticesMapEquiv hf = f ∘ Subtype.val :=
+  funext (P.coe_verticesMapEquiv_apply hf)
+
+/-- Relabelling `P`, as a complex on its vertices, along `verticesMapEquiv` gives the image
+`P.map f` as a complex on its own vertices. -/
+theorem map_verticesMapEquiv (hf : Function.Injective f) :
+    P.toComplexOnVertices.toPreAbstractSimplicialComplex.map (P.verticesMapEquiv hf) =
+      (P.map f).toComplexOnVertices.toPreAbstractSimplicialComplex := by
+  classical
+  apply map_injective Subtype.val_injective
+  dsimp only
+  rw [map_map, val_comp_verticesMapEquiv, ← map_map, map_val_toComplexOnVertices,
+    map_val_toComplexOnVertices]
+
+variable [LinearOrder ι] [Preorder V]
+
+/-- For a strictly monotone `f : ι → V` from a linear order and a precomplex `P` on `ι`, the
+equivalence `verticesMapEquiv` from the vertices of `P` onto those of the image `P.map f`, as an
+order isomorphism for the orders that both inherit from `ι` and `V`. -/
+def verticesMapOrderIso (hf : StrictMono f) : P.vertices ≃o (P.map f).vertices where
+  toEquiv := P.verticesMapEquiv hf.injective
+  map_rel_iff' {a b} := by
+    rw [← Subtype.coe_le_coe, coe_verticesMapEquiv_apply, coe_verticesMapEquiv_apply]
+    exact hf.le_iff_le
+
+theorem verticesMapOrderIso_toEquiv (hf : StrictMono f) :
+    (P.verticesMapOrderIso hf).toEquiv = P.verticesMapEquiv hf.injective :=
+  (rfl)
+
+@[simp]
+theorem coe_verticesMapOrderIso_apply (hf : StrictMono f) (v : P.vertices) :
+    (P.verticesMapOrderIso hf v : V) = f v :=
+  (rfl)
+
+/-- Relabelling `P`, as a complex on its vertices, along `verticesMapOrderIso` gives the image
+`P.map f` as a complex on its own vertices. -/
+theorem map_verticesMapOrderIso (hf : StrictMono f) :
+    P.toComplexOnVertices.toPreAbstractSimplicialComplex.map (P.verticesMapOrderIso hf).toEquiv =
+      (P.map f).toComplexOnVertices.toPreAbstractSimplicialComplex := by
+  rw [verticesMapOrderIso_toEquiv]
+  exact P.map_verticesMapEquiv hf.injective
+
+end VerticesMapEquiv
+
+end PreAbstractSimplicialComplex
 
 end
