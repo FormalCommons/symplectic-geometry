@@ -156,13 +156,15 @@ theorem eq_of_mem_stableSet_of_le_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) �
 negative gradient flow of `f`, a point `z ≠ a` of `Wᵘ(a)` satisfies `f z < f a`. -/
 theorem lt_of_mem_unstableSet_of_ne_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     (hz : z ∈ (negGradientFlow g hf).unstableSet a) (hne : z ≠ a) : f z < f a :=
-  lt_of_not_ge fun h ↦ hne (eq_of_mem_unstableSet_of_le_negGradientFlow g hf hz h)
+  Flow.lt_of_mem_unstableSet_of_ne (fun _ ↦ strictAnti_negGradientFlow g hf)
+    hf.continuous.continuousAt hz hne
 
 /-- **A point of the stable set of `a` other than `a` lies strictly above `a`.** For the
 negative gradient flow of `f`, a point `z ≠ a` of `Wˢ(a)` satisfies `f a < f z`. -/
 theorem lt_of_mem_stableSet_of_ne_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     (hz : z ∈ (negGradientFlow g hf).stableSet a) (hne : z ≠ a) : f a < f z :=
-  lt_of_not_ge fun h ↦ hne (eq_of_mem_stableSet_of_le_negGradientFlow g hf hz h)
+  Flow.lt_of_mem_stableSet_of_ne (fun _ ↦ strictAnti_negGradientFlow g hf)
+    hf.continuous.continuousAt hz hne
 
 /-- **A trajectory between two distinct points crosses each intermediate level once.** The orbit
 of a point `z` that runs from `a` to `b ≠ a` under the negative gradient flow of `f` meets the
