@@ -460,9 +460,7 @@ private theorem exists_eq_of_mem_closedBall_exits
       _ ≤ δ := by linarith [hvz.trans ((min_le_left _ _).trans (min_le_right _ _))]
   have hhη : ‖h p τ v‖ ≤ η :=
     hε₀h ⟨hτ.1, hτ.2.trans_lt ((min_le_right _ _).trans_lt (half_lt_self hε₀))⟩ p hp v hvδ
-  have hz₁ : B.addL (0, z) = z₁ := by
-    rw [NegGradientBoxChart.addL_apply_eq_add]
-    simp [z₁]
+  have hz₁ : B.addL (0, z) = z₁ := by rw [NegGradientBoxChart.addL_zero_left]
   have hyz : dist (B.addL (h p τ v, v)) z₁ < r := by
     rw [dist_eq_norm, ← hz₁, ← map_sub, Prod.mk_sub_mk, sub_zero]
     calc ‖B.addL (h p τ v, v - z)‖ ≤ K₁ * ‖(h p τ v, v - z)‖ := hK₁le _
