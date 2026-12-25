@@ -269,18 +269,15 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_regZeroSetOverlapOrientationI
           (𝒜.regZeroSetOrientationSheaf k I))))
           ((TopCat.comp_app _ _ z).symm.trans (ConcreteCategory.congr_hom
             (𝒜.regZeroSetOverlapInclusion_comp_ofHom_regZeroSetSliceFootprint h) z))) := by
-  have h3 :=
-    Sheaf.stalkFunctor_map_pullbackCompIsoOfEq_hom_app_comp_inv_app_comp_stalkPullbackIso_inv
-      _ _ _ _ (𝒜.regZeroSetOverlapInclusion_comp_ofHom_regZeroSetSliceFootprint h) rfl
+  have h3 := (Iso.eq_inv_comp _).2
+    (Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfComm_hom_app
+      (𝒜.regZeroSetOverlapInclusion_comp_ofHom_regZeroSetSliceFootprint h)
       ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I)) z
+        (𝒜.regZeroSetOrientationSheaf k I)) z)
   rw [regZeroSetOverlapOrientationIso_hom]
-  simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Category.assoc,
-    Sheaf.pullbackCompIsoOfComm_hom_app]
+  simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Category.assoc]
   rw [Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq_assoc,
-    ← Sheaf.stalkPullbackIso_hom_naturality_assoc]
-  simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Category.assoc] at h3
-  rw [h3]
+    ← Sheaf.stalkPullbackIso_hom_naturality_assoc, reassoc_of% h3]
   simp
 
 /-- **The comparison of the chart orientation sheaves over `V_I ∩ V_J`, on the preimages**, for
