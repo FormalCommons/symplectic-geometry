@@ -1,0 +1,334 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Geometry.Convex.ConvexSpace.PathConnectedSpaceStdSimplex
+public import SymplecticGeometry.Topology.PL.Triangulation.Prod
+public import SymplecticGeometry.Topology.PL.Triangulation.Retriangulation
+public import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Prism
+import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Finite
+
+/-!
+# The prism over a retriangulation
+
+Let `s` be an ordered triangulation of `M` and `r` a retriangulation of `s`. The coordinate
+complex of `s` and the complex of `r` both subdivide the coordinate complex, so
+`Geometry.SimplicialComplex.exists_prism_extending` gives a finite complex
+`r.prismComplex` in `(s.ι → ℝ) × ℝ` whose underlying space is `|s| × [0, 1]`, which restricts to
+the copy of the coordinate complex at level `0` and to the copy of `r.complex` at level `1`.
+Its vertex scheme triangulates `M × Δ¹` (`OrderedTriangulation.Retriangulation.prism`), through
+the coordinates of `s` and the parameter `Convexity.StdSimplex.homeomorphI` of `Δ¹`. The
+vertices are ordered first by level, then at level `0` as the vertices of `s` and at level `1`
+as those of `r`; the complex given by `exists_prism_extending` may have vertices at other levels,
+and those are ordered among themselves by an arbitrary injection into a finite linear order.
+
+The identity of `M × Δ¹` is piecewise linear from this triangulation to the product
+`s.prod (stdSimplex (Fin 2))` (`OrderedTriangulation.Retriangulation.isPLMap_id_prism`): by
+`OrderedTriangulation.IsPLMap.prodMk`, it suffices that both projections are, and in barycentric
+coordinates each is an affine function of the point of `(s.ι → ℝ) × ℝ` that a point of the
+realization represents.
+
+## Main definitions
+
+* `OrderedTriangulation.Retriangulation.prismComplex`: the prism complex in `(s.ι → ℝ) × ℝ`.
+* `OrderedTriangulation.Retriangulation.prismHomeomorph`: the homeomorphism from the realization
+  of its vertex scheme onto `M × Δ¹`.
+* `OrderedTriangulation.Retriangulation.prism`: the ordered triangulation of `M × Δ¹`.
+
+## Main results
+
+* `OrderedTriangulation.Retriangulation.restrict_prismComplex_zero`,
+  `OrderedTriangulation.Retriangulation.restrict_prismComplex_one`: the two ends of the prism.
+* `OrderedTriangulation.Retriangulation.coe_e_symm_prismHomeomorph_fst`,
+  `OrderedTriangulation.Retriangulation.coe_homeomorphI_prismHomeomorph_snd`: the homeomorphism
+  read in coordinates.
+* `OrderedTriangulation.Retriangulation.isPLMap_id_prism`: the identity of `M × Δ¹` is piecewise
+  linear from `r.prism` to `s.prod (stdSimplex (Fin 2))`.
+
+## References
+
+* [C. P. Rourke, B. J. Sanderson,
+  *Introduction to Piecewise-Linear Topology*][RourkeSanderson1972], Chapter 2
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], §8.7, proof of Lemma 8.7.7
+-/
+
+public section
+
+noncomputable section
+
+open AbstractSimplicialComplex Set Convexity
+open Geometry.SimplicialComplex (Vertex)
+
+namespace SymplecticGeometry
+
+namespace OrderedTriangulation
+
+namespace Retriangulation
+
+universe u
+
+variable {M : Type u} [TopologicalSpace M] {s : OrderedTriangulation M} (r : s.Retriangulation)
+
+/-! ### The prism complex -/
+
+/-- A finite complex in `(s.ι → ℝ) × ℝ` triangulating `|s| × [0, 1]`, each simplex in a prism over
+a face of the coordinate complex, with the coordinate complex at level `0` and `r.complex` at
+level `1`. -/
+theorem exists_prismComplex :
+    ∃ P : Geometry.SimplicialComplex ℝ ((s.ι → ℝ) × ℝ), P.faces.Finite ∧
+      P.space = s.K.coordComplex.space ×ˢ Icc 0 1 ∧
+      (∀ t ∈ P.faces, ∃ σ ∈ s.K.coordComplex.faces,
+        convexHull ℝ (t : Set ((s.ι → ℝ) × ℝ)) ⊆ convexHull ℝ (σ : Set (s.ι → ℝ)) ×ˢ Icc 0 1) ∧
+      P.restrict {p | p.2 = 0} = s.K.coordComplex.atLevel 0 ∧
+      P.restrict {p | p.2 = 1} = r.complex.atLevel 1 := by
+  have := Fintype.ofFinite s.ι
+  exact Geometry.SimplicialComplex.exists_prism_extending s.K.finite_faces_coordComplex
+    (Geometry.SimplicialComplex.IsSubdivision.refl _) r.isSubdivision
+    s.K.finite_faces_coordComplex r.finite_faces
+
+/-- The **prism complex** over a retriangulation `r` of `s`: a finite complex in
+`(s.ι → ℝ) × ℝ` with underlying space `|s| × [0, 1]`, which is the coordinate complex at level `0`
+and `r.complex` at level `1`, chosen by `Geometry.SimplicialComplex.exists_prism_extending`. -/
+def prismComplex : Geometry.SimplicialComplex ℝ ((s.ι → ℝ) × ℝ) :=
+  r.exists_prismComplex.choose
+
+theorem finite_faces_prismComplex : r.prismComplex.faces.Finite :=
+  r.exists_prismComplex.choose_spec.1
+
+theorem space_prismComplex : r.prismComplex.space = s.K.coordComplex.space ×ˢ Icc 0 1 :=
+  r.exists_prismComplex.choose_spec.2.1
+
+/-- Each simplex of the prism complex lies in the prism over a face of the coordinate complex. -/
+theorem exists_convexHull_subset_prism {t : Finset ((s.ι → ℝ) × ℝ)}
+    (ht : t ∈ r.prismComplex.faces) : ∃ σ ∈ s.K.coordComplex.faces,
+      convexHull ℝ (t : Set ((s.ι → ℝ) × ℝ)) ⊆ convexHull ℝ (σ : Set (s.ι → ℝ)) ×ˢ Icc 0 1 :=
+  r.exists_prismComplex.choose_spec.2.2.1 t ht
+
+/-- At level `0`, the prism complex is the copy of the coordinate complex. -/
+theorem restrict_prismComplex_zero :
+    r.prismComplex.restrict {p | p.2 = 0} = s.K.coordComplex.atLevel 0 :=
+  r.exists_prismComplex.choose_spec.2.2.2.1
+
+/-- At level `1`, the prism complex is the copy of the complex of the retriangulation. -/
+theorem restrict_prismComplex_one :
+    r.prismComplex.restrict {p | p.2 = 1} = r.complex.atLevel 1 :=
+  r.exists_prismComplex.choose_spec.2.2.2.2
+
+instance : Finite r.prismComplex.vertices :=
+  (Geometry.SimplicialComplex.finite_vertices r.finite_faces_prismComplex).to_subtype
+
+/-! ### The order of the vertices -/
+
+open Classical in
+/-- The key that orders the vertices of the prism complex: the level, then, at level `0`, the
+vertex `v` of `s` with position `Pi.single v 1`, then, at level `1`, the vertex of `r`, and last
+an injection of all vertices into `Fin`, which only separates vertices at other levels. -/
+def prismVertexKey (p : r.prismComplex.Vertex) :
+    ℝ ×ₗ WithTop s.ι ×ₗ WithTop r.complex.Vertex ×ₗ Fin (Nat.card r.prismComplex.Vertex) :=
+  toLex (p.val.2, toLex (
+    if h : p.val.2 = 0 ∧ p.val.1 ∈ s.K.coordComplex.vertices then
+      ((s.K.coordComplexVerticesEquiv.symm ⟨p.val.1, h.2⟩ : s.ι) : WithTop s.ι) else ⊤,
+    toLex (
+      if h : p.val.2 = 1 ∧ p.val.1 ∈ r.complex.vertices then
+        ((⟨p.val.1, h.2⟩ : r.complex.Vertex) : WithTop r.complex.Vertex) else ⊤,
+      Finite.equivFin _ p)))
+
+theorem prismVertexKey_injective : Function.Injective r.prismVertexKey := fun p q h => by
+  simp only [prismVertexKey, toLex_inj, Prod.mk.injEq] at h
+  exact (Finite.equivFin _).injective h.2.2.2
+
+/-- The vertices of the prism complex are ordered first by level, then at level `0` as the
+vertices of `s` and at level `1` as those of `r` (`Retriangulation.prismVertexKey`). -/
+instance : LinearOrder r.prismComplex.Vertex :=
+  LinearOrder.lift' r.prismVertexKey r.prismVertexKey_injective
+
+theorem prismVertex_le_iff {p q : r.prismComplex.Vertex} :
+    p ≤ q ↔ r.prismVertexKey p ≤ r.prismVertexKey q :=
+  Iff.rfl
+
+/-- A vertex of the prism complex at a lower level is below one at a higher level. -/
+theorem prismVertex_lt_of_snd_lt {p q : r.prismComplex.Vertex} (h : p.val.2 < q.val.2) :
+    p < q := by
+  rw [lt_iff_le_not_ge, prismVertex_le_iff, prismVertex_le_iff, prismVertexKey, prismVertexKey,
+    Prod.Lex.toLex_le_toLex, Prod.Lex.toLex_le_toLex]
+  exact ⟨Or.inl h, fun h' => h'.elim h.not_gt fun h'' => h.ne h''.1.symm⟩
+
+/-- At level `0`, the vertices `(Pi.single v 1, 0)` of the prism complex are ordered as the
+vertices `v` of `s`. -/
+theorem prismVertex_le_iff_of_level_zero {p q : r.prismComplex.Vertex} {v w : s.ι}
+    (hp : p.val = (Pi.single v 1, 0)) (hq : q.val = (Pi.single w 1, 0)) : p ≤ q ↔ v ≤ w := by
+  have hv : Pi.single v (1 : ℝ) ∈ s.K.coordComplex.vertices := by simp
+  have hw : Pi.single w (1 : ℝ) ∈ s.K.coordComplex.vertices := by simp
+  have ev : s.K.coordComplexVerticesEquiv.symm ⟨_, hv⟩ = v :=
+    s.K.coordComplexVerticesEquiv.symm_apply_eq.mpr
+      (Subtype.ext (s.K.coe_coordComplexVerticesEquiv_apply v).symm)
+  have ew : s.K.coordComplexVerticesEquiv.symm ⟨_, hw⟩ = w :=
+    s.K.coordComplexVerticesEquiv.symm_apply_eq.mpr
+      (Subtype.ext (s.K.coe_coordComplexVerticesEquiv_apply w).symm)
+  rw [prismVertex_le_iff, prismVertexKey, prismVertexKey]
+  simp only [hp, hq, hv, hw, and_self, dite_true, ev, ew, zero_ne_one, false_and, dite_false,
+    Prod.Lex.toLex_le_toLex, lt_self_iff_false, true_and, false_or, WithTop.coe_lt_coe,
+    WithTop.coe_inj]
+  constructor
+  · rintro (h | ⟨rfl, -⟩)
+    · exact h.le
+    · exact le_rfl
+  · intro h
+    rcases h.lt_or_eq with h | rfl
+    · exact Or.inl h
+    · have hpq : p = q := Vertex.ext (hp.trans hq.symm)
+      subst hpq
+      exact Or.inr ⟨rfl, le_rfl⟩
+
+/-- At level `1`, the vertices of the prism complex are ordered as the vertices of `r`. -/
+theorem prismVertex_le_iff_of_level_one {p q : r.prismComplex.Vertex} (hp₁ : p.val.2 = 1)
+    (hq₁ : q.val.2 = 1) (hp : p.val.1 ∈ r.complex.vertices) (hq : q.val.1 ∈ r.complex.vertices) :
+    p ≤ q ↔ (⟨p.val.1, hp⟩ : r.complex.Vertex) ≤ ⟨q.val.1, hq⟩ := by
+  rw [prismVertex_le_iff, prismVertexKey, prismVertexKey]
+  simp only [hp₁, hq₁, hp, hq, one_ne_zero, false_and, dite_false, and_self, dite_true,
+    Prod.Lex.toLex_le_toLex, lt_self_iff_false, true_and, false_or, WithTop.coe_lt_coe,
+    WithTop.coe_inj, Vertex.mk.injEq]
+  constructor
+  · rintro (h | ⟨h, -⟩)
+    · exact h.le
+    · exact le_of_eq (Vertex.ext h)
+  · intro h
+    rcases h.lt_or_eq with h | h
+    · exact Or.inl h
+    · have hpq : p = q := Vertex.ext (Prod.ext (congrArg Vertex.val h) (hp₁.trans hq₁.symm))
+      subst hpq
+      exact Or.inr ⟨rfl, le_rfl⟩
+
+/-! ### The triangulation of `M × Δ¹` -/
+
+/-- The homeomorphism from the realization of the vertex scheme of the prism complex onto
+`M × Δ¹`: the realization onto the underlying space `|s| × [0, 1]`, followed by `s.e` read in
+the coordinates of `s` on the first factor, and by the inverse of
+`Convexity.StdSimplex.homeomorphI` on the second. -/
+def prismHomeomorph :
+    Realization r.prismComplex.vertexScheme ≃ₜ M × StdSimplex ℝ (Fin 2) :=
+  haveI := Fintype.ofFinite s.ι
+  haveI : Finite r.prismComplex.faces := r.finite_faces_prismComplex.to_subtype
+  ((r.prismComplex.realizationHomeomorph (locallyFinite_of_finite _)).trans
+    ((Homeomorph.setCongr (r.space_prismComplex.trans (by rw [space_coordComplex]))).trans
+      (Homeomorph.Set.prod _ _))).trans
+    (Homeomorph.prodCongr
+      ((s.K.realizationHomeomorphRange s.K.toPreAbstractSimplicialComplex.finite_faces).symm.trans
+        s.e) StdSimplex.homeomorphI.symm)
+
+/-- In the coordinates of `s`, the first component of `prismHomeomorph` is the first coordinate
+of the point of `(s.ι → ℝ) × ℝ` that a point of the realization represents. -/
+@[simp]
+theorem coe_e_symm_prismHomeomorph_fst (y : Realization r.prismComplex.vertexScheme) :
+    ((s.e.symm (r.prismHomeomorph y).1).val : s.ι → ℝ) =
+      (r.prismComplex.realizationToAmbient y).1 := by
+  simp [prismHomeomorph, Homeomorph.setCongr, Homeomorph.Set.prod]
+  -- `Homeomorph.Set.prod` has no lemma for its application; it splits a point of `s ×ˢ t` into
+  -- its two coordinates by definition.
+  rfl
+
+/-- Read through `Convexity.StdSimplex.homeomorphI`, the second component of `prismHomeomorph` is
+the second coordinate of the point of `(s.ι → ℝ) × ℝ` that a point of the realization
+represents. -/
+@[simp]
+theorem coe_homeomorphI_prismHomeomorph_snd (y : Realization r.prismComplex.vertexScheme) :
+    (StdSimplex.homeomorphI (r.prismHomeomorph y).2 : ℝ) =
+      (r.prismComplex.realizationToAmbient y).2 := by
+  simp [prismHomeomorph, Homeomorph.setCongr, Homeomorph.Set.prod]
+  -- `Homeomorph.Set.prod` has no lemma for its application; it splits a point of `s ×ˢ t` into
+  -- its two coordinates by definition.
+  rfl
+
+/-- The **prism over a retriangulation** `r` of `s`: the ordered triangulation of `M × Δ¹` by the
+vertex scheme of `r.prismComplex`, on its vertices as a type of their own, ordered first by
+level, then as the vertices of `s` at level `0` and as those of `r` at level `1`, with the
+homeomorphism `prismHomeomorph` read through the relabelling
+`Geometry.SimplicialComplex.Vertex.realizationHomeomorph`. The body is exposed so that its vertex
+type and complex are `r.prismComplex.Vertex` and `Vertex.vertexScheme r.prismComplex` by
+definition, and it is `implicit_reducible`, so that `simp` sees its vertex type as
+`r.prismComplex.Vertex`. -/
+@[expose, implicit_reducible]
+def prism : OrderedTriangulation (M × StdSimplex ℝ (Fin 2)) where
+  ι := r.prismComplex.Vertex
+  K := Vertex.vertexScheme r.prismComplex
+  e := (Vertex.realizationHomeomorph r.prismComplex).trans r.prismHomeomorph
+
+@[simp]
+theorem prism_e :
+    r.prism.e = (Vertex.realizationHomeomorph r.prismComplex).trans r.prismHomeomorph :=
+  (rfl)
+
+/-- The first projection is piecewise linear from the prism to `s`: in barycentric coordinates
+it is the first coordinate of the represented point, a linear function. -/
+theorem isPLMap_prism_fst : r.prism.IsPLMap s Prod.fst := by
+  have := Fintype.ofFinite s.ι
+  have := Fintype.ofFinite r.prismComplex.Vertex
+  let F : (r.prismComplex.Vertex → ℝ) →L[ℝ] (s.ι → ℝ) :=
+    (ContinuousLinearMap.fst ℝ (s.ι → ℝ) ℝ).comp
+      (Fintype.linearCombination ℝ (Vertex.val : r.prismComplex.Vertex → _)).toContinuousLinearMap
+  refine isPLMap_iff.mpr ⟨F, TauCeti.isPLOn_continuousAffineMap F.toContinuousAffineMap _,
+    fun y => ?_⟩
+  -- The realization of `r.prism.K` is that of `Vertex.vertexScheme r.prismComplex` by definition.
+  change F (y.val : r.prismComplex.Vertex → ℝ) =
+    ((s.e.symm (r.prismHomeomorph (Vertex.realizationHomeomorph r.prismComplex y)).1).val :
+      s.ι → ℝ)
+  rw [coe_e_symm_prismHomeomorph_fst, Vertex.realizationToAmbient_realizationHomeomorph,
+    Finsupp.linearCombination_apply, Finsupp.sum_fintype _ _ (by simp), Prod.fst_sum]
+  simp [F, Fintype.linearCombination_apply]
+
+/-- The second projection is piecewise linear from the prism to `stdSimplex (Fin 2)`: in
+barycentric coordinates the weights of the second factor are `1 - t` and `t`, for `t` the second
+coordinate of the represented point, a linear function on the realization. -/
+theorem isPLMap_prism_snd : r.prism.IsPLMap (stdSimplex (Fin 2)) Prod.snd := by
+  have := Fintype.ofFinite r.prismComplex.Vertex
+  let F : (r.prismComplex.Vertex → ℝ) →L[ℝ] (Fin 2 → ℝ) :=
+    (Fintype.linearCombination ℝ fun v : r.prismComplex.Vertex =>
+      (![1 - v.val.2, v.val.2] : Fin 2 → ℝ)).toContinuousLinearMap
+  refine isPLMap_iff.mpr ⟨F, TauCeti.isPLOn_continuousAffineMap F.toContinuousAffineMap _,
+    fun y => ?_⟩
+  -- The realization of `r.prism.K` is that of `Vertex.vertexScheme r.prismComplex` by definition.
+  change F (y.val : r.prismComplex.Vertex → ℝ) =
+    ((((stdSimplex (Fin 2)).e.symm
+      (r.prismHomeomorph (Vertex.realizationHomeomorph r.prismComplex y)).2).val : Fin 2 →₀ ℝ) :
+        Fin 2 → ℝ)
+  set x := (r.prismHomeomorph (Vertex.realizationHomeomorph r.prismComplex y)).2
+  have h1 : x.weights 1 = ∑ v : r.prismComplex.Vertex, (y.val : _ → ℝ) v * v.val.2 := by
+    rw [← StdSimplex.homeomorphI_apply_coe, coe_homeomorphI_prismHomeomorph_snd,
+      Vertex.realizationToAmbient_realizationHomeomorph, Finsupp.linearCombination_apply,
+      Finsupp.sum_fintype _ _ (by simp), Prod.snd_sum]
+    simp
+  have hsum : ∑ v : r.prismComplex.Vertex, (y.val : _ → ℝ) v = 1 := by
+    -- The vertex type of `r.prism` is `r.prismComplex.Vertex` by definition.
+    let : Fintype r.prism.ι := ‹Fintype r.prismComplex.Vertex›
+    exact Realization.sum_eq_one_of_support_subset _ y (Finset.subset_univ _)
+  have h0 : x.weights 0 = 1 - x.weights 1 := by
+    have := x.total
+    rw [Finsupp.sum_fintype _ _ (by simp), Fin.sum_univ_two] at this
+    linarith
+  rw [coe_stdSimplex_e_symm_apply]
+  ext i
+  fin_cases i
+  · simp only [F, LinearMap.coe_toContinuousLinearMap', Fintype.linearCombination_apply,
+      Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Fin.zero_eta, Fin.isValue,
+      Matrix.cons_val_zero, h0, h1, mul_sub, mul_one, Finset.sum_sub_distrib, hsum]
+  · simp only [F, LinearMap.coe_toContinuousLinearMap', Fintype.linearCombination_apply,
+      Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Fin.mk_one, Fin.isValue,
+      Matrix.cons_val_one, Matrix.cons_val_fin_one, h1]
+
+/-- **The prism is PL-equivalent to the product.** The identity of `M × Δ¹` is piecewise linear
+from the prism over a retriangulation `r` of `s` to the product triangulation
+`s.prod (stdSimplex (Fin 2))`. -/
+theorem isPLMap_id_prism : r.prism.IsPLMap (s.prod (stdSimplex (Fin 2))) id :=
+  r.isPLMap_prism_fst.prodMk r.isPLMap_prism_snd
+
+end Retriangulation
+
+end OrderedTriangulation
+
+end SymplecticGeometry
+
+end
