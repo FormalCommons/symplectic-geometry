@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Stalk
 import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 import Mathlib.Algebra.Category.ModuleCat.Limits
-import TauCeti.Topology.Algebra.GroupAction.CleanNeighbourhood
+import SymplecticGeometry.Topology.Algebra.GroupAction.CleanNeighbourhood
 import TauCeti.Topology.Sheaves.DisjointGluing
 
 /-!
@@ -26,11 +26,15 @@ a `K`-invariant section of `F` over the preimage of an open neighbourhood of `p 
 The proof represents the germ by a section `s` over a neighbourhood `N` of `y` that the
 stabilizer of `y` preserves and that is disjoint from its other translates (Tau Ceti's
 `TauCeti.MulAction.exists_isGClean`). Because the fibres of `p` are the orbits, the preimage of
-`p '' N` is the union of `N` and of the open set of points that an element outside the stabilizer
-sends into `N`, and these two are disjoint, so `s` extends by zero to a section `ŝ` over the
-preimage (`TopCat.Sheaf.exists_section_sup_of_disjoint`). The sum of the translates `g • ŝ` over
-all of `K` is invariant. Near `y`, only the elements of the stabilizer contribute to it, each
-with the germ of `s`, so dividing by the order of the stabilizer gives the invariant section.
+`p '' N` lies in the union of `N` and of the open set of points that an element outside the
+stabilizer sends into `N`, and these two are disjoint
+(`TauCeti.MulAction.IsGClean.preimage_image_subset`,
+`TauCeti.MulAction.IsGClean.disjoint_setOf_smul_mem`). So `s` extends by zero to a section `ŝ`
+over the preimage (`TopCat.Sheaf.exists_section_sup_of_disjoint`). The sum of the translates
+`g • ŝ` over all of `K` is invariant. Near `y`, only the elements of the stabilizer contribute
+to it, each with the germ of `s` (`EquivariantStructure.iso_hom_app_germ_of_stalkAction_eq_id`);
+the others give zero (`EquivariantStructure.iso_hom_app_map_eq_zero`). So dividing by the order
+of the stabilizer gives the invariant section.
 
 Pardon works with equivariant sheaves on spaces with finite group actions in Appendix A of
 [Pardon2016]. The result here is the step of showing that the pullback of the sheaf of invariant
@@ -103,16 +107,12 @@ theorem exists_mem_invariantSubmodule_germ_eq [Finite K] [T2Space Y] (hopen : Is
   have := Fintype.ofFinite K
   obtain ⟨U, hyU, s, rfl⟩ := F.presheaf.exists_germ_eq x
   -- a clean neighbourhood `N` of `y` inside `U`, for the action through `ρ`
-  let _ : MulAction K Y :=
-    { smul g z := ρ g z
-      one_smul z := show ρ 1 z = z by simp
-      mul_smul g h z := show ρ (g * h) z = ρ g (ρ h z) by simp }
+  let _ : MulAction K Y := MulAction.compHom Y ρ
   have _ : ContinuousConstSMul K Y := ⟨fun g ↦ (ρ g).continuous⟩
   obtain ⟨N₀, hN₀U, hN₀⟩ := TauCeti.MulAction.exists_isGClean (G := K) y U (U.isOpen.mem_nhds hyU)
   let N : Opens Y := ⟨N₀, hN₀.isOpen⟩
   have hNU : N ≤ U := hN₀U
   have hyN : y ∈ N := hN₀.mem
-  have hN (g : K) {z : Y} (hz : z ∈ N) : ρ g z ∈ N ↔ ρ g y = y := hN₀.smul_mem_iff hz
   let V : Opens Y' := ⟨p '' N, hopen _ N.isOpen⟩
   have hyV : p y ∈ V := ⟨y, hyN, rfl⟩
   let W := (Opens.map p).obj V
@@ -121,19 +121,11 @@ theorem exists_mem_invariantSubmodule_germ_eq [Finite K] [T2Space Y] (hopen : Is
   let N' : Opens Y := ⨆ g : {g : K // ρ g y ≠ y}, (Opens.map (actionHom ρ g)).obj N
   have hmemN' {z : Y} : z ∈ N' ↔ ∃ g, ρ g y ≠ y ∧ ρ g z ∈ N := by
     simp [N']
-  have hdisj : Disjoint N N' := by
-    refine disjoint_iff_inf_le.2 fun z hz ↦ ?_
-    obtain ⟨g, hg, hgz⟩ := hmemN'.1 hz.2
-    exact absurd ((hN g hz.1).1 hgz) hg
-  have hinv (g : K) (z : Y) : ρ g⁻¹ (ρ g z) = z := by simp
-  have hW : W ≤ N ⊔ N' := by
-    rintro z ⟨n, hn, hnz⟩
-    obtain ⟨g, rfl⟩ := horb z n hnz.symm
-    by_cases hgy : ρ g y = y
-    · refine Opens.mem_sup.2 (Or.inl ?_)
-      have := (hN g⁻¹ hn).2 ((congrArg (ρ g⁻¹) hgy).symm.trans (hinv g y))
-      rwa [hinv] at this
-    · exact Opens.mem_sup.2 (Or.inr (hmemN'.2 ⟨g, hgy, hn⟩))
+  have hdisj : Disjoint N N' := disjoint_iff_inf_le.2 fun z hz ↦
+    Set.disjoint_left.1 hN₀.disjoint_setOf_smul_mem hz.1 (hmemN'.1 hz.2)
+  have hW : W ≤ N ⊔ N' := fun z hz ↦
+    (hN₀.preimage_image_subset (p := p) horb hz).elim (fun h ↦ Opens.mem_sup.2 (Or.inl h))
+      fun h ↦ Opens.mem_sup.2 (Or.inr (hmemN'.2 h))
   have hNW : N ≤ W := fun z hz ↦ ⟨z, hz, rfl⟩
   have hN'W : N' ≤ W := fun z hz ↦ by
     obtain ⟨g, -, hgz⟩ := hmemN'.1 hz
@@ -146,39 +138,30 @@ theorem exists_mem_invariantSubmodule_germ_eq [Finite K] [T2Space Y] (hopen : Is
   have hs'N : F.obj.map (homOfLE hNW).op s' = F.obj.map (homOfLE hNU).op s := by
     rw [← h₁, ← ConcreteCategory.comp_apply, ← F.obj.map_comp]
     exact congrArg (F.obj.map · ŝ) (Subsingleton.elim _ _)
-  have hs'N' : F.obj.map (homOfLE hN'W).op s' = 0 := by
-    rw [← h₂, ← ConcreteCategory.comp_apply, ← F.obj.map_comp]
-    exact congrArg (F.obj.map · ŝ) (Subsingleton.elim _ _)
+  -- the translate of `s'` by `g`, a section over `W`
+  let t (g : K) := (e.iso g).hom.app (op W)
+    (F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g V).symm)) s')
   -- near `y`, the translate of `s'` by `g` has the germ of `s` if `g` fixes `y`, and is zero if not
-  have hgerm (g : K) :
-      F.presheaf.germ ((Opens.map p).obj V) y hyW ((e.iso g).hom.app (op W)
-        (F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g V).symm)) s')) =
-          if ρ g y = y then F.presheaf.germ U y hyU s else 0 := by
+  have hgerm (g : K) : F.presheaf.germ ((Opens.map p).obj V) y hyW (t g) =
+      if ρ g y = y then F.presheaf.germ U y hyU s else 0 := by
     split_ifs with hg
     · have hy' : y ∈ (Opens.map (actionHom ρ g)).obj W := by simpa [hg] using hyW
-      have := ConcreteCategory.congr_hom (e.germ_stalkAction hg W hy')
-        (F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g V).symm)) s')
-      rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, hstab,
-        ConcreteCategory.id_apply] at this
-      rw [← this, Presheaf.germ_res_apply',
+      rw [← ConcreteCategory.comp_apply,
+        e.iso_hom_app_germ_of_stalkAction_eq_id hg (hstab hg) W hy', Presheaf.germ_res_apply',
         ← Presheaf.germ_res_apply F.presheaf (homOfLE hNW) y hyN, hs'N, Presheaf.germ_res_apply]
-    · have hgN' : (Opens.map (actionHom ρ g)).obj N ≤ N' := fun z hz ↦ hmemN'.2 ⟨g, hg, hz⟩
-      have h0 {Z} (f₁ : op W ⟶ Z) (f₂ : Z ⟶ op ((Opens.map (actionHom ρ g)).obj N)) :
-          F.obj.map f₂ (F.obj.map f₁ s') = 0 := by
-        rw [← ConcreteCategory.comp_apply, ← F.obj.map_comp,
-          Subsingleton.elim (f₁ ≫ f₂) ((homOfLE hN'W).op ≫ (homOfLE hgN').op), F.obj.map_comp,
-          ConcreteCategory.comp_apply, hs'N', map_zero]
-      rw [← Presheaf.germ_res_apply F.presheaf (homOfLE hNW) y hyN, ← NatTrans.naturality_apply,
-        Presheaf.pushforward_obj_map, h0, map_zero, map_zero]
+    · have h0 : F.obj.map (homOfLE (hN'W.trans (map_actionHom_obj_map_obj p hp g V).ge)).op
+          (F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g V).symm)) s') = 0 := by
+        rw [← h₂, ← ConcreteCategory.comp_apply, ← F.obj.map_comp, ← ConcreteCategory.comp_apply,
+          ← F.obj.map_comp]
+        exact congrArg (F.obj.map · ŝ) (Subsingleton.elim _ _)
+      rw [← Presheaf.germ_res_apply F.presheaf (homOfLE hNW) y hyN,
+        e.iso_hom_app_map_eq_zero g _ _ h0 _ fun z hz ↦ hmemN'.2 ⟨g, hg, hz⟩, map_zero]
   -- the average of the translates of `s'`
-  refine ⟨V, hyV, (↑hunit.unit⁻¹ : k) • ∑ g, (e.iso g).hom.app (op W)
-      (F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g V).symm)) s'),
+  refine ⟨V, hyV, (↑hunit.unit⁻¹ : k) • ∑ g, t g,
     Submodule.smul_mem _ _ (e.sum_iso_hom_app_map_mem_invariantSubmodule p hp V s'), ?_⟩
   rw [map_smul, map_sum]
-  simp only [hgerm]
-  rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const,
-    ← Nat.cast_smul_eq_nsmul k, smul_smul, ← Fintype.card_subtype, ← Nat.card_eq_fintype_card,
-    hunit.val_inv_mul, one_smul]
+  simp [hgerm, Finset.sum_ite, ← Nat.cast_smul_eq_nsmul k, smul_smul, Nat.card_eq_fintype_card,
+    Fintype.card_subtype]
 
 end EquivariantStructure
 
