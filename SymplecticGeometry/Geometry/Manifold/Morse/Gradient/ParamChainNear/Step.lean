@@ -226,6 +226,24 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
       (hfe.2.le.trans (hb.c_le ⟨k, by omega⟩)) hoq.1 ⟨hoq.2, hfe.1⟩ hy₁ he₁
       (hb.entrance_mem_stableSet ⟨k + 1, by omega⟩) (mem_closedBall_zero_iff.1 hv₁) ho₁
       (hb.exit_mem_unstableSet ⟨k + 1, by omega⟩) (ρ₀ (k + 1)) (T (k + 1)) (lt_min hδ ha₀) hV
+    -- Points near `w k`, moved along their orbits by small times, are carried by the transition
+    -- into `N ∩ Ne`.
+    obtain ⟨ε₁, hε₁, V₁, hV₁, hV₁N⟩ : ∃ ε₁ > (0 : ℝ), ∃ V₁ ∈ 𝓝 (w k), ∀ t, |t| < ε₁ → ∀ y ∈ V₁,
+        negGradientFlow g hf (T (k + 1)) (negGradientFlow g hf t y) ∈ N ∩ Ne := by
+      have hcont : Continuous fun ty : ℝ × M ↦
+          negGradientFlow g hf (T (k + 1)) (negGradientFlow g hf ty.1 ty.2) :=
+        (negGradientFlow g hf).continuous continuous_const
+          ((negGradientFlow g hf).continuous continuous_fst continuous_snd)
+      have hmem : (fun ty : ℝ × M ↦
+          negGradientFlow g hf (T (k + 1)) (negGradientFlow g hf ty.1 ty.2)) ⁻¹' (N ∩ Ne) ∈
+          𝓝 ((0 : ℝ), w k) := by
+        refine hcont.continuousAt.preimage_mem_nhds ?_
+        rw [Flow.map_zero_apply, ← hek]
+        exact inter_mem hN hNe
+      obtain ⟨U₀, hU₀, V₁, hV₁, hUV⟩ := mem_nhds_prod_iff.1 hmem
+      obtain ⟨ε₁, hε₁, hball⟩ := Metric.mem_nhds_iff.1 hU₀
+      exact ⟨ε₁, hε₁, V₁, hV₁, fun t ht y hy ↦
+        hUV (mk_mem_prod (hball (by simpa [Real.dist_eq] using ht)) hy)⟩
     -- TODO: the piece of box `k + 1` along `u`, from
     -- `IsGluingTower.exists_nhds_eventually_exists_mem_boxPieces` at the radius `r (k + 1)` and
     -- the entrance radius `ρ₀ (k + 1)`, with `δ` replaced by `min δ a₀`. It gives a
