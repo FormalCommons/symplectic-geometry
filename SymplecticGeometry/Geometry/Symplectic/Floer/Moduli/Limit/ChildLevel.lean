@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeSubsequence
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Parent
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Coordinates
 import TauCeti.Topology.Compactification.OnePoint.Nhds
 import TauCeti.Topology.Sequences.Basic
 
@@ -42,7 +41,7 @@ At a level that sees `y` at `q`, the readings of `a` at `y ν` tend to the spher
 `q` (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.tendsto_apply_sphere`). As the value of `b` at its
 node toward `a` is the value of `a` at its node toward `b`, both points being one point of the
 domain
-(`SymplecticGeometry.Floer.TrajectoryDomain.spherePoint_flagPoint_parentDart_of_parent_eq_some`),
+(`SymplecticGeometry.Floer.PreTrajectory.sphereMap_flagPoint_parentDart_of_parent_eq_some`),
 the limit of `b` at that node, `∞` in the reparametrizations of
 `Floer.Trajectory.exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeLimit`,
 is that value of the sphere of the level.
@@ -246,8 +245,7 @@ theorem exists_strictMono_level_of_parent_eq_some [T2Space M] {x : ℕ → Traje
   T.exists_strictMono_level he y fun k ↦ (hv k).congr' <| (hy k).mono fun ν h ↦ by
     dsimp only
     -- Both values are those of `x ν` at the node joining `a ν` and `b k ν`.
-    rw [hg', h, PreTrajectory.sphereMap_apply, PreTrajectory.sphereMap_apply,
-      TrajectoryDomain.spherePoint_flagPoint_parentDart_of_parent_eq_some _ (hab k ν)]
+    rw [hg', h, PreTrajectory.sphereMap_flagPoint_parentDart_of_parent_eq_some _ (hab k ν)]
 
 end Trajectory
 

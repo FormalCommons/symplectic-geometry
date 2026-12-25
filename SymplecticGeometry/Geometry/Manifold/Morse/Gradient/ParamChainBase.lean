@@ -40,6 +40,8 @@ The pieces themselves come from
 
 * `SymplecticGeometry.BoxChainData.baseDisc_eq_of_negGradientFlow_eq_read`: the disc is constant,
   equal to the stable coordinate of the entrance point.
+* `SymplecticGeometry.BoxChainData.mem_paramChains_one_of_eq_baseDisc`: a piece of box `0` along
+  the constant disc through its entrance point makes a chain through box `0` along the disc.
 * `SymplecticGeometry.BoxChainData.baseDisc_eq_readStable_of_followsFlow`: on a chain that
   follows the flow, the disc is constant, equal to the stable reading of its entrance point
   into box `0`.
@@ -122,6 +124,26 @@ variable (Γ) in
 (`BoxChainData.paramChains`) whose entrance point into box `0` has stable coordinate in `S`. -/
 def baseChains (a : ℝ) (S : Set (D.B 0).stable) : Set (Chains M 1) :=
   {x | x ∈ D.paramChains Γ (Ioc 0 a) 1 ∧ (D.B 0).readStable (x.2.2 0).1 ∈ S}
+
+/-- **A chain through box `0` along `BoxChainData.baseDisc`.** Let the entrance disc of box `0` be
+`BoxChainData.baseDisc`, let box `0` read `z` inside its chart, and let `((D.B 0).read z, y)` be a
+piece of box `0` with parameter `b ∈ I` along the constant disc `z.1`. Then the chain through
+box `0` with first point `negGradientFlow g hf (-D.T 0) ((D.B 0).read z)`, box parameter `b` and
+that piece lies in `D.paramChains Γ I 1`. -/
+theorem mem_paramChains_one_of_eq_baseDisc (hΓ : Γ 0 = D.baseDisc)
+    {z : (D.B 0).stable × (D.B 0).unstable} (hz : (D.B 0).addL z ∈ (D.B 0).q.target)
+    {I : Set ℝ} {b : ℝ} (hb : b ∈ I) {y : M}
+    (hy : ((D.B 0).read z, y) ∈ D.boxPieces 0 (fun _ ↦ z.1) univ b) :
+    ((negGradientFlow g hf (-D.T 0) ((D.B 0).read z), fun _ ↦ b, fun _ ↦ ((D.B 0).read z, y)) :
+      Chains M 1) ∈ D.paramChains Γ I 1 := by
+  have hx₀ : negGradientFlow g hf (D.T 0) (negGradientFlow g hf (-D.T 0) ((D.B 0).read z)) =
+      (D.B 0).read z :=
+    Flow.map_apply_map_neg _ _ _
+  refine D.mem_pieceChains_succ.2 ⟨D.mem_pieceChains_zero _, hb, ?_, ?_⟩
+  · rw [hΓ, D.baseDisc_eq_of_negGradientFlow_eq_read hz hx₀]
+    exact hy
+  · rw [chainEnd_zero]
+    exact hx₀.symm
 
 theorem mem_baseChains_iff {a : ℝ} {S : Set (D.B 0).stable} {x : Chains M 1} :
     x ∈ D.baseChains Γ a S ↔
