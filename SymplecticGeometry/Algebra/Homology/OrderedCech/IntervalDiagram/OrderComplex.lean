@@ -273,6 +273,52 @@ def constFlagComplexIso :
     rw [Iso.trans_hom, Iso.trans_hom, Category.assoc, tensorOrderedChainXIso_hom_d]
     exact (flagComplex_d_constFlagComplexXHom_assoc p _).symm
 
+/-- In degree `p`, `constFlagComplexIso` sends the summand `G` of a flag `s` with `p + 1` vertices
+to the chains `c ⊗ₜ g` on the cell `c` with vertex set `s`. -/
+@[reassoc (attr := simp)]
+lemma flagComplexι_constFlagComplexIso_hom_f {p : ℕ} {s : Finset (LinearExtension S)}
+    (hs : IsFlag s) (hp : #s = p + 1) :
+    flagComplexι ((Functor.const (NonemptyInterval S)ᵒᵖ).obj G) hs hp ≫
+        (constFlagComplexIso S R G).hom.f p =
+      ModuleCat.ofHom (TensorProduct.mk R _ G (Finsupp.single (flagCell hs hp) (1 : R))) ≫
+        (tensorOrderedChainXIso S R G p).hom := by
+  simp only [constFlagComplexIso, HomologicalComplex.Hom.isoOfComponents_hom_f]
+  rw [Iso.trans_hom,
+    constFlagComplexXIso, flagComplexι_constFlagComplexXHom_assoc]
+
+/-- In degree `p`, the inverse of `constFlagComplexIso` sends `r • c ⊗ₜ g`, for the cell `c` of a
+flag `s` with `p + 1` vertices, to `r • g` in the summand of `s`. -/
+@[simp]
+lemma constFlagComplexIso_inv_f_tmul {p : ℕ} {s : Finset (LinearExtension S)} (hs : IsFlag s)
+    (hp : #s = p + 1) (r : R) (g : G) :
+    ((constFlagComplexIso S R G).inv.f p).hom
+        ((tensorOrderedChainXIso S R G p).hom.hom (Finsupp.single (flagCell hs hp) r ⊗ₜ g)) =
+      (flagComplexι ((Functor.const (NonemptyInterval S)ᵒᵖ).obj G) hs hp).hom (r • g) := by
+  simp only [constFlagComplexIso, HomologicalComplex.Hom.isoOfComponents_inv_f]
+  rw [Iso.trans_inv, ← LinearMap.comp_apply, ← ModuleCat.hom_comp, Iso.hom_inv_id_assoc]
+  exact constFlagComplexXInv_tmul hs hp r g
+
+/-- The isomorphism `constFlagComplexIso` is natural in the module of coefficients `G`. -/
+@[reassoc]
+lemma constFlagComplexIso_hom_naturality {G G' : ModuleCat.{u} R} (f : G ⟶ G') :
+    flagComplexMap ((Functor.const (NonemptyInterval S)ᵒᵖ).map f) ≫
+        (constFlagComplexIso S R G').hom =
+      (constFlagComplexIso S R G).hom ≫
+        (NatTrans.mapHomologicalComplex ((tensoringRight _).map f) _).app
+          (orderedSimplicialChainComplex (flagOrderComplex S) R) := by
+  ext p : 1
+  refine flagComplex_hom_ext _ fun s hs hp ↦ ?_
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, flagComplexι_flagComplexMap_f_assoc,
+    flagComplexι_constFlagComplexIso_hom_f, flagComplexι_constFlagComplexIso_hom_f_assoc,
+    NatTrans.mapHomologicalComplex_app_f, Functor.const_map_app]
+  simp only [tensorOrderedChainXIso, Functor.mapIso_hom, eqToIso.hom, Functor.flip_obj_map,
+    Functor.flip_map_app, curriedTensor_obj_map, curriedTensor_map_app]
+  rw [← whisker_exchange, ← Category.assoc, ← Category.assoc]
+  refine congrArg (· ≫ _) (ModuleCat.hom_ext (LinearMap.ext fun (g : G) ↦ ?_))
+  simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply,
+    ModuleCat.hom_whiskerLeft]
+  exact (LinearMap.lTensor_tmul _ _ _ _).symm
+
 end IntervalDiagram
 
 end TauCeti
