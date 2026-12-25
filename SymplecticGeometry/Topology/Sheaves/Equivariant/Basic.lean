@@ -400,6 +400,7 @@ theorem pushforwardAction_app (hp : ∀ g y, p (ρ g y) = p y) (g : G) (U : Open
     ((Category.id_comp _).trans (Category.comp_id _)).symm).trans
     (congrArg₂ (fun a b ↦ a ≫ _ ≫ _ ≫ b) (Sheaf.pushforwardObjObjIso_hom_def p F U).symm
       (Sheaf.pushforwardObjObjIso_inv_def p F U).symm)
+
 /-- The translate by `g` of a section `s` of `F` over `p⁻¹ U`, for a map `p` with `p ∘ ρ g = p`:
 `s`, read as a section over `ρ(g)⁻¹ (p⁻¹ U) = p⁻¹ U`, mapped by the isomorphism of `g`. It is
 the action of `g` on the sections of `p_* F` over `U`, read through
@@ -429,7 +430,6 @@ theorem pushforwardObjObjIso_hom_pushforwardAction_app_apply (hp : ∀ g y, p (�
       e.translate p hp g U ((Sheaf.pushforwardObjObjIso p F U).hom s) := by
   rw [pushforwardAction_app, translate_def]
   simp only [ConcreteCategory.comp_apply, Iso.inv_hom_id_apply]
-
 
 /-- If `ρ(g)` fixes every open set and the isomorphism of `g` maps each section of `F` over
 `ρ(g)⁻¹ V = V` to itself, then `g` acts on `p_* F` as the identity. -/
