@@ -119,7 +119,11 @@ The construction has two steps.
 * `SymplecticGeometry.NegGradientBoxChart.StableSetOnFactor` and
   `SymplecticGeometry.NegGradientBoxChart.UnstableSetOnFactor`: the points of the box of a given
   radius whose reading lies in the stable, resp. unstable, set of `c` lie on the stable, resp.
-  unstable, factor.
+  unstable, factor; this holds in every smaller box (`NegGradientBoxChart.StableSetOnFactor.mono`,
+  `NegGradientBoxChart.UnstableSetOnFactor.mono`), and in a box that the chart sends into a ball
+  on which it reads the stable set in the range of `P`, resp. the unstable set in its kernel
+  (`NegGradientBoxChart.stableSetOnFactor_of_mapsTo`,
+  `NegGradientBoxChart.unstableSetOnFactor_of_mapsTo`).
 * `SymplecticGeometry.NegGradientBoxChart.eventually_exists_read_zero_eq_of_mem_unstableSet`:
   if the points of a box whose reading lies in the unstable set of `c` are those on the unstable
   factor, then near a point of the open unstable factor, the points of the unstable set are read
@@ -784,6 +788,26 @@ theorem P_addL (x : B.stable × B.unstable) : B.P (B.addL x) = B.stableEquivRang
   rw [addL_apply_eq_add, map_add,
     ContinuousLinearMap.IsIdempotentElem.apply_coe_range B.isIdempotentElem_P, h2, add_zero]
 
+/-- A box chart reads a pair `y` of a stable and an unstable vector in the range of its projection
+`P` exactly when the unstable vector `y.2` vanishes. -/
+theorem addL_mem_range_iff (y : B.stable × B.unstable) : B.addL y ∈ range B.P ↔ y.2 = 0 := by
+  constructor
+  · rintro ⟨w, hw⟩
+    have hP : B.P (B.addL y) = B.addL (y.1, 0) := by
+      rw [P_addL, addL_zero_right]
+    have hPP : B.P (B.P w) = B.P w := DFunLike.congr_fun B.isIdempotentElem_P.eq w
+    rw [← hw, hPP, hw] at hP
+    exact congrArg Prod.snd (B.addL_injective hP)
+  · intro hy
+    obtain ⟨w, hw⟩ := LinearMap.mem_range.1 (B.stableEquivRange y.1).property
+    refine ⟨w, ?_⟩
+    rw [← Prod.mk.eta (p := y), hy, addL_zero_right, ← hw, ContinuousLinearMap.coe_coe]
+
+/-- The projection `P` of a box chart vanishes on the sum `B.addL y` of a stable and an unstable
+vector exactly when the stable vector `y.1` vanishes. -/
+theorem P_addL_eq_zero_iff (y : B.stable × B.unstable) : B.P (B.addL y) = 0 ↔ y.1 = 0 := by
+  rw [P_addL, Submodule.coe_eq_zero, map_eq_zero_iff _ B.stableEquivRange.injective]
+
 /-- The inverse of `B.addLEquiv` splits a vector `v` of the model space into its projection
 `P v` onto the range of `P`, read in the stable subspace, and `v - P v` in the kernel of `P`, read
 in the unstable subspace. -/
@@ -1119,6 +1143,44 @@ theorem unstableSetOnFactor_def (r : ℝ) :
     B.UnstableSetOnFactor r ↔ ∀ y ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r,
       B.read y ∈ (negGradientFlow g hf).unstableSet c → y.1 = 0 :=
   Iff.rfl
+
+variable {B} in
+/-- If `B` reads the stable set of `c` on its stable factor in its box of radius `r`, it does so in
+its box of every radius `r' ≤ r`. -/
+theorem StableSetOnFactor.mono {r r' : ℝ} (h : B.StableSetOnFactor r) (hr : r' ≤ r) :
+    B.StableSetOnFactor r' := fun y hy ↦
+  h y ⟨closedBall_subset_closedBall hr hy.1, closedBall_subset_closedBall hr hy.2⟩
+
+variable {B} in
+/-- If `B` reads the unstable set of `c` on its unstable factor in its box of radius `r`, it does
+so in its box of every radius `r' ≤ r`. -/
+theorem UnstableSetOnFactor.mono {r r' : ℝ} (h : B.UnstableSetOnFactor r) (hr : r' ≤ r) :
+    B.UnstableSetOnFactor r' := fun y hy ↦
+  h y ⟨closedBall_subset_closedBall hr hy.1, closedBall_subset_closedBall hr hy.2⟩
+
+/-- **The stable set on the stable factor, from the chart.** If the chart of `B` sends into the
+range of `P` every point `w` of the closed ball of radius `ρ` about `0` with `B.q.symm w` in the
+stable set of `c`, and `B.addL` maps the box of radius `r` into that ball, then `B` reads the
+stable set of `c` on its stable factor in its box of radius `r`. -/
+theorem stableSetOnFactor_of_mapsTo {ρ r : ℝ}
+    (hr : MapsTo B.addL (closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r)
+      (closedBall 0 ρ))
+    (hS : ∀ w ∈ closedBall (0 : E) ρ,
+      B.q.symm w ∈ (negGradientFlow g hf).stableSet c → w ∈ range B.P) :
+    B.StableSetOnFactor r := fun y hy hs ↦
+  (B.addL_mem_range_iff y).1 (hS _ (hr hy) (by rwa [← read_def]))
+
+/-- **The unstable set on the unstable factor, from the chart.** If `P` vanishes at every point
+`w` of the closed ball of radius `ρ` about `0` with `B.q.symm w` in the unstable set of `c`, and
+`B.addL` maps the box of radius `r` into that ball, then `B` reads the unstable set of `c` on its
+unstable factor in its box of radius `r`. -/
+theorem unstableSetOnFactor_of_mapsTo {ρ r : ℝ}
+    (hr : MapsTo B.addL (closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r)
+      (closedBall 0 ρ))
+    (hU : ∀ w ∈ closedBall (0 : E) ρ,
+      B.q.symm w ∈ (negGradientFlow g hf).unstableSet c → B.P w = 0) :
+    B.UnstableSetOnFactor r := fun y hy hu ↦
+  (B.P_addL_eq_zero_iff y).1 (hU _ (hr hy) (by rwa [← read_def]))
 
 variable {B} in
 /-- If `B` reads the stable set of `c` on its stable factor in its box of radius `r`, a point of

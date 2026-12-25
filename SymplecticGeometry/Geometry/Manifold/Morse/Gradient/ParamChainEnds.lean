@@ -44,6 +44,10 @@ a given compact set, which is `{0}` at an end with a box.
   coordinates, `{0}` at an end with a box and a slice transverse to the flow at a minimum, small
   enough that the chains leave the last box in the stable set of the minimum and that two of
   them whose last exit points lie on one orbit have the same last exit point.
+* `SymplecticGeometry.BoxChainData.stableSetOnFactor_and_unstableSetOnFactor`: every box reads
+  the stable and the unstable set of its critical point on their factors in its box, from the
+  readings of these sets in its chart on balls that contain the box, and, for the stable set of
+  box `0` and, at an end with a box, the unstable set of the last box, from the factors directly.
 * `SymplecticGeometry.BoxChainData.exists_homeomorph_brokenEndChains`: for a trajectory broken
   at `k` critical points, with a box at each of its critical points but a start that is a
   maximum and an end that is a minimum, a homeomorphism from `[0, a] ^ k × S × K` onto the
@@ -377,6 +381,49 @@ private theorem exists_baseSet_brokenEndChains (bs : Bool) {y₀ : (D.B 0).stabl
     exact ⟨W₀, fun _ ↦ hW₀eq, S₀, hS₀c, mem_of_mem_nhdsWithin (by simp) hS₀n,
       fun h ↦ absurd h (by decide), fun _ ↦ ⟨hS₀H, hS₀n⟩, hS₀0, hS₀r, ρs, hρs, fun _ ↦ hU₀⟩
 
+/-- **The boxes read the invariant sets on their factors.** Let the chart of box `j < n` send the
+points `w` of the closed ball of radius `ρ j` with `q.symm w` in the unstable set of its critical
+point into `ker P`, and that of box `j + 1` send the points of the ball of radius `ρ' j` in the
+stable set into `range P`, and let `addL` map the box of radius `r j`, resp. `r (j + 1)`, into
+these balls. Let box `0` read the stable set on its stable factor in its box of radius `r 0`. If
+`be` is false, let box `n` send the points of the ball of radius `ρ n` in the unstable set into
+`ker P` and map its box of radius `r n` into that ball, and if `be` is true, let it read the
+unstable set on its unstable factor in its box of radius `r n`. Then every box `j ≤ n` reads the
+stable and the unstable set of its critical point on their factors in its box of radius `r j`. -/
+theorem stableSetOnFactor_and_unstableSetOnFactor {n : ℕ} (be : Bool) {ρ ρ' : ℕ → ℝ}
+    (hU : ∀ j < n, ∀ w ∈ closedBall (0 : E) (ρ j),
+      (D.B j).q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (j + 1)) →
+        (D.B j).P w = 0)
+    (hS' : ∀ j < n, ∀ w ∈ closedBall (0 : E) (ρ' j),
+      (D.B (j + 1)).q.symm w ∈ Flow.stableSet (negGradientFlow g hf) (D.c (j + 1 + 1)) →
+        w ∈ range (D.B (j + 1)).P)
+    (hrρ : ∀ j < n, MapsTo (D.B j).addL
+      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
+      (closedBall 0 (ρ j)))
+    (hrρ' : ∀ j < n, MapsTo (D.B (j + 1)).addL
+      (closedBall (0 : (D.B (j + 1)).stable) (D.r (j + 1)) ×ˢ
+        closedBall (0 : (D.B (j + 1)).unstable) (D.r (j + 1)))
+      (closedBall 0 (ρ' j)))
+    (hrρn : be = false → MapsTo (D.B n).addL
+      (closedBall (0 : (D.B n).stable) (D.r n) ×ˢ closedBall (0 : (D.B n).unstable) (D.r n))
+      (closedBall 0 (ρ n)))
+    (hUn : be = false → ∀ w ∈ closedBall (0 : E) (ρ n),
+      (D.B n).q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (n + 1)) →
+        (D.B n).P w = 0)
+    (hSt₀ : (D.B 0).StableSetOnFactor (D.r 0))
+    (hUnn : be = true → (D.B n).UnstableSetOnFactor (D.r n)) :
+    ∀ j ≤ n, (D.B j).StableSetOnFactor (D.r j) ∧ (D.B j).UnstableSetOnFactor (D.r j) := by
+  intro j hj
+  refine ⟨?_, ?_⟩
+  · rcases j with _ | j
+    · exact hSt₀
+    · exact (D.B (j + 1)).stableSetOnFactor_of_mapsTo (hrρ' j (by omega)) (hS' j (by omega))
+  · rcases hj.lt_or_eq with hj | rfl
+    · exact (D.B j).unstableSetOnFactor_of_mapsTo (hrρ j hj) (hU j hj)
+    · cases be
+      · exact (D.B j).unstableSetOnFactor_of_mapsTo (hrρn rfl) (hUn rfl)
+      · exact hUnn rfl
+
 /-- **The chains through `k` breaks near a broken trajectory, with their ends.** Take the data
 of `BoxChainData.exists_isParamChart_of_brokenChain` for `n + 1` boxes, and let the booleans
 `bs` and `be` say whether the first box sits at the start and the last box at the end of the
@@ -391,6 +438,12 @@ critical points of the other boxes.
   minimum, and the point `x n` lies in the unstable set of the critical point `c (n + 1)` of the
   last box, with forward orbit tending to `ye`, inside a ball of radius `ρ n > 0` on which box
   `n` reads that unstable set in `ker P`.
+* Box `0` reads the stable set of its critical point on its stable factor in its box of radius
+  `r 0`, and if `be` is true, box `n` reads the unstable set of its critical point on its
+  unstable factor in its box of radius `r n`. The box of radius `r j` of box `j < n` lies, in
+  its chart, in the ball of radius `ρ j` on which box `j` reads that unstable set as `ker P`,
+  and so does that of box `n` if `be` is false; the box of radius `r (j + 1)` of box `j + 1`
+  lies in the ball of radius `ρ' j` on which it reads the stable set as `range P`.
 
 Then there are an entrance radius `ρ₁ ∈ (0, ρ₀ 0]` of box `0`, new entrance radii `ρ₀'`, radii
 `r'`, transition times `T'` and discs `Γ'`, a compact set `S₀` of stable vectors of box `0`
@@ -404,6 +457,9 @@ such that:
   `bs` is false;
 * for `y ∈ S₀`, the parameter `ι y` lies in `S`, and for `‖v‖ ≤ r' n` the chain `P (0, ι y, v)`
   is broken along the trajectory, as in `BoxChainData.exists_isParamChart_of_brokenChain`;
+* every box `j ≤ n` reads the stable and the unstable set of its critical point on their factors
+  in its box of radius `r' j` (`NegGradientBoxChart.StableSetOnFactor`,
+  `NegGradientBoxChart.UnstableSetOnFactor`);
 * `0 < a ≤ b`, and `K` is a compact subset of the closed ball of radius `r' n`, equal to `{0}`
   if `be` is true, and if `be` is false equal to the intersection of the slice
   `ι (v - z₀) ∈ H` with a closed ball about `z₀` of positive radius, for a nonzero exit vector
@@ -462,6 +518,18 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
       (D.B j).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)))
     (hUu : ∀ j ≤ n, ∀ y : (D.B j).unstable, ‖y‖ ≤ D.r j →
       (D.B j).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
+    (hrρ : ∀ j < n, MapsTo (D.B j).addL
+      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
+      (closedBall 0 (ρ j)))
+    (hrρ' : ∀ j < n, MapsTo (D.B (j + 1)).addL
+      (closedBall (0 : (D.B (j + 1)).stable) (D.r (j + 1)) ×ˢ
+        closedBall (0 : (D.B (j + 1)).unstable) (D.r (j + 1)))
+      (closedBall 0 (ρ' j)))
+    (hrρn : be = false → MapsTo (D.B n).addL
+      (closedBall (0 : (D.B n).stable) (D.r n) ×ˢ closedBall (0 : (D.B n).unstable) (D.r n))
+      (closedBall 0 (ρ n)))
+    (hSt₀ : (D.B 0).StableSetOnFactor (D.r 0))
+    (hUnn : be = true → (D.B n).UnstableSetOnFactor (D.r n))
     (hΦ₀ : IsBoxFlow (D.Φ 0) (D.r 0))
     {σ : ℝ≥0} (hΦs : FlowBoxEstimates (D.Φ 0) (D.r 0) σ)
     {κ ε : ℝ≥0} {L : (D.B 0).unstable ≃L[ℝ] (D.B 0).unstable}
@@ -519,6 +587,7 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
         ((P (0, ι y, v)).2.2 0).1 = (D.B 0).read (y, 0) ∧
         (∀ j : Fin n, ((P (0, ι y, v)).2.2 j.castSucc).2 = w j) ∧
         ((P (0, ι y, v)).2.2 (Fin.last n)).2 = (D.B n).read (0, v)) ∧
+      (∀ j ≤ n, (D.B j).StableSetOnFactor (r' j) ∧ (D.B j).UnstableSetOnFactor (r' j)) ∧
       0 < a ∧ IsCompact S ∧ IsCompact K ∧ (be = true → K = {0}) ∧
       (be = false → ∃ (z₀ : (D.B n).unstable) (t ε : ℝ)
         (H : Submodule ℝ (LinearMap.ker ((D.B n).P : E →ₗ[ℝ] E))),
@@ -584,8 +653,13 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
   refine ⟨min (D.ρ₀ 0) ρs, ρ₀', r', T', Γ', w, S₀, Y, inferInstance, S', ι, a, G, P, X,
     inferInstance, A, m, μ, γ, h, T₀, a', K, lt_min hρ₀ hρs, min_le_left _ _, ht, hΓ'.trans hΓ₁,
     hS₀c, hy₀S₀,
-    hS₀t, hS₀f, hbr, ha', hg.isParamChart.isCompact, hKc, hK0, hKz, e',
+    hS₀t, hS₀f, hbr, ?_, ha', hg.isParamChart.isCompact, hKc, hK0, hKz, e',
     ⟨ha'a, hKr, fun c hc ↦ ?_, he'⟩, fun q q' t ht0 htn hPq ↦ ?_⟩
+  · intro j hj
+    have h := D.stableSetOnFactor_and_unstableSetOnFactor be
+      (fun j hj w hw ↦ (hU j hj w hw).1) (fun j hj w hw ↦ (hS' j hj w hw).1) hrρ hrρ' hrρn
+      (fun h ↦ (hye h).2.2.2.2.2.1) hSt₀ hUnn j hj
+    exact ⟨h.1.mono (ht.r_le j), h.2.mono (ht.r_le j)⟩
   · rw [himg] at hc
     obtain ⟨⟨τ, y, v⟩, ⟨hτ, -, -, hy, hv⟩, rfl⟩ := hc
     have hτa : τ ∈ univ.pi (fun _ : Fin (n + 1) ↦ Icc 0 a) :=
