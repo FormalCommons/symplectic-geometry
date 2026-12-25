@@ -657,7 +657,7 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
   · intro j hj
     have h := D.stableSetOnFactor_and_unstableSetOnFactor be
       (fun j hj w hw ↦ (hU j hj w hw).1) (fun j hj w hw ↦ (hS' j hj w hw).1) hrρ hrρ' hrρn
-      (fun h ↦ (hye h).2.2.2.2.2.1) hSt₀ hUnn j hj
+      (fun h ↦ by obtain ⟨-, -, -, -, -, hUn, -⟩ := hye h; exact hUn) hSt₀ hUnn j hj
     exact ⟨h.1.mono (ht.r_le j), h.2.mono (ht.r_le j)⟩
   · rw [himg] at hc
     obtain ⟨⟨τ, y, v⟩, ⟨hτ, -, -, hy, hv⟩, rfl⟩ := hc
