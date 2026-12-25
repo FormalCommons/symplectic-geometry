@@ -111,7 +111,10 @@ sheaves of abelian groups, and the proof follows it.
   `α : f_* F ≅ G`, the isomorphism `F_x ≅ G_{f x}`, with its germ lemma
   `TopCat.Presheaf.germ_stalkIsoOfPushforwardIso_hom`, its identity and composition laws, and
   `TopCat.Presheaf.stalkFunctor_map_pushforward_map_comp_iso_hom`, which reads `f_* S ≫ α` on
-  stalks for a morphism `S` into `F`.
+  stalks for a morphism `S` into `F`; and, for sheaves,
+  `TopCat.Sheaf.stalkIsoOfPushforwardIso_mapIso_eqToIso_trans_hom`, which reads the pushforward
+  of an equality `F₁ = F₂` followed by `α` as the identification of the stalks of `F₁` and `F₂`
+  followed by the stalk isomorphism of `α`.
 * `TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app`: a morphism of presheaves
   whose components are isomorphisms on arbitrarily small open neighbourhoods of `x` induces an
   isomorphism on the stalks at `x`.
@@ -310,6 +313,26 @@ theorem isIso_stalkFunctor_map_of_forall_exists_isIso_app {F G : X.Presheaf C} (
 end TopCat.Presheaf
 
 namespace TopCat.Sheaf
+
+section StalkIsoOfPushforwardIso
+
+variable {C : Type u} [Category.{v} C] [Limits.HasColimits.{v} C] {X Y : TopCat.{v}}
+
+/-- For an inducing map `f : X ⟶ Y`, an equality `F₁ = F₂` of sheaves on `X` and an isomorphism
+`α : f_* F₂ ≅ G`, the stalk isomorphism at `x` of the pushforward of that equality followed by
+`α` is the identification of the stalks of `F₁` and `F₂` at `x` followed by the stalk isomorphism
+of `α` at `x`. -/
+theorem stalkIsoOfPushforwardIso_mapIso_eqToIso_trans_hom {f : X ⟶ Y} (hf : IsInducing f)
+    {F₁ F₂ : Sheaf C X} (h : F₁ = F₂) {G : Sheaf C Y} (α : (pushforward C f).obj F₂ ≅ G)
+    (x : X) :
+    (Presheaf.stalkIsoOfPushforwardIso hf
+        ((forget C Y).mapIso ((pushforward C f).mapIso (eqToIso h) ≪≫ α)) x).hom =
+      eqToHom (congrArg (fun F : Sheaf C X ↦ F.presheaf.stalk x) h) ≫
+        (Presheaf.stalkIsoOfPushforwardIso hf ((forget C Y).mapIso α) x).hom := by
+  subst h
+  simp
+
+end StalkIsoOfPushforwardIso
 
 open Limits Opposite
 

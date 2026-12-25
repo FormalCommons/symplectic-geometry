@@ -64,6 +64,8 @@ the obstruction spaces in one universe `Type w` (the sheaves of
   (`TauCeti.ImplicitAtlas.Core.isOpenMap_regZeroSetFootprint`) and invariant under `Γ_I`, whose
   fibres are `Γ_I`-orbits
   (`TauCeti.ImplicitAtlasWithBoundary.exists_restrictAction_eq_of_regZeroSetFootprint_eq`);
+* `TauCeti.ImplicitAtlas.Core.regZeroSetToBase`: the footprint map followed by the inclusion of
+  `V_I`, the map `Z_I ⟶ X` of `TopCat` along which sheaves on `X` are pulled back to `Z_I`;
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOrientationSheaf`: the orientation sheaf of
   `X_I^reg` pulled back to `Z_I`;
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure`: the
@@ -425,6 +427,36 @@ theorem regZeroSetSliceFootprint_regZeroSetSliceFootprint {I J K : Finset A} (hI
 end TauCeti.ImplicitAtlasWithBoundary
 
 open CategoryTheory Opposite TopCat TopologicalSpace TensorProduct
+
+namespace TauCeti.ImplicitAtlas.Core
+
+variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type w} [TopologicalSpace X] (𝒜 : ImplicitAtlas.Core Γ E ρ T act X)
+
+/-- The map `Z_I → X` from the regular zero set to `X`, as a morphism of `TopCat`: the footprint
+map `Z_I → V_I` (`regZeroSetFootprint`) followed by the inclusion of the regular footprint `V_I`
+into `X`. It is reducible, so that the lemmas on pullbacks, stalks and equivariant structures
+that are stated for a composite `f ≫ g` apply to it as they are. -/
+abbrev regZeroSetToBase (I : Finset A) : TopCat.of (𝒜.regZeroSet I) ⟶ TopCat.of X :=
+  ofHom (𝒜.regZeroSetFootprint I) ≫ ofHom (ContinuousMap.subtypeVal (𝒜.footprint I))
+
+/-- The map `Z_I → X` is the footprint map followed by the inclusion of `V_I`. -/
+theorem regZeroSetToBase_def (I : Finset A) :
+    𝒜.regZeroSetToBase I =
+      ofHom (𝒜.regZeroSetFootprint I) ≫ ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)) :=
+  (rfl)
+
+-- not `@[simp]`: `simp` sees through the reducible `regZeroSetToBase` and proves this already
+/-- The map `Z_I → X` sends a point of the regular zero set to its footprint, read in `X`. -/
+theorem regZeroSetToBase_apply (I : Finset A) (x : 𝒜.regZeroSet I) :
+    𝒜.regZeroSetToBase I x = (𝒜.regZeroSetFootprint I x : X) :=
+  (rfl)
+
+end TauCeti.ImplicitAtlas.Core
 
 namespace TauCeti.ImplicitAtlasWithBoundary
 
