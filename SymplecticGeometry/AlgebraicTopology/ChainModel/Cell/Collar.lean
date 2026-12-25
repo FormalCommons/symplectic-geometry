@@ -47,8 +47,7 @@ As an injective piecewise-linear map, a collar is a closed embedding
 (`SymplecticGeometry.PLCell.BoundaryCollar.isClosedEmbedding`, by the general fact
 `SymplecticGeometry.OrderedTriangulation.IsPLMap.isClosedEmbedding`), so a homeomorphism onto
 its image, which is closed. Its inverse on the image is piecewise linear in barycentric
-coordinates (`SymplecticGeometry.PLCell.BoundaryCollar.exists_isPLOn_leftInverse`), by the
-general fact for injective piecewise-linear maps
+coordinates, by the general fact for injective piecewise-linear maps
 (`SymplecticGeometry.OrderedTriangulation.IsPLMap.exists_isPLOn_leftInverse`).
 
 A collar `c` gives a map `X × Δ¹ → X` that pushes points along the collar, away from the
@@ -119,8 +118,10 @@ uses it to extend triangulations from the boundary of a cell over the cell. Here
 * `SymplecticGeometry.PLCell.BoundaryCollar.isClosedEmbedding`,
   `SymplecticGeometry.PLCell.BoundaryCollar.isClosed_range`: a collar is a closed embedding, with
   closed image.
-* `SymplecticGeometry.PLCell.BoundaryCollar.exists_isPLOn_leftInverse`: the inverse of a collar
-  on its image is piecewise linear in barycentric coordinates.
+* `SymplecticGeometry.OrderedTriangulation.IsPLMap.exists_isPLOn_leftInverse`, applied to
+  `SymplecticGeometry.PLCell.BoundaryCollar.isPLMap` and
+  `SymplecticGeometry.PLCell.BoundaryCollar.injective`: the inverse of a collar on its image is
+  piecewise linear in barycentric coordinates.
 * `SymplecticGeometry.PLCell.BoundaryCollar.isPLMap_push`,
   `SymplecticGeometry.PLCell.BoundaryCollar.push_single_zero`,
   `SymplecticGeometry.PLCell.BoundaryCollar.push_injective`,
@@ -447,18 +448,6 @@ theorem range_inter_compl_image_setOf_lt_one (c : X.BoundaryCollar) :
     rw [← Convexity.StdSimplex.homeomorphI_symm_one, ← h1, Homeomorph.symm_apply_apply]
   · rintro ⟨x, rfl⟩
     exact ⟨_, by simp [Convexity.StdSimplex.homeomorphI_single_one], rfl⟩
-
-/-- **A collar of the boundary has a piecewise-linear inverse on its image**: some map of
-barycentric coordinates, piecewise linear on the coordinates of the points of the image of `c`,
-sends the coordinates of `c p` for the triangulation of `X` to those of `p` for the product
-triangulation of `∂X × Δ¹`. -/
-theorem exists_isPLOn_leftInverse (c : X.BoundaryCollar) :
-    ∃ G : (X.triangulation.ι → ℝ) →
-        ((X.boundaryTriangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).ι → ℝ),
-      TauCeti.IsPLOn G (range (X.triangulation.coord ∘ c)) ∧
-        ∀ p, G (X.triangulation.coord (c p)) =
-          (X.boundaryTriangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).coord p :=
-  c.isPLMap.exists_isPLOn_leftInverse c.injective
 
 /-- A collar of the boundary is the inclusion of the boundary at the vertex `0` of `Δ¹`. -/
 @[simp]
