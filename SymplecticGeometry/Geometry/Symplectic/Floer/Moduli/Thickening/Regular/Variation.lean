@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.FamilyVariation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineVariation
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
 public import TauCeti.Geometry.Manifold.MFDeriv.FamilyVariation
@@ -62,8 +63,9 @@ exponential weight at the ends; the library asks instead for smooth variations t
   in `τ` when read in tangent coordinates, from
   `Floer.JHSimplex.continuousAt_inCoordinates_toEndomorphism_J`.
 * `Floer.ThickenedTrajectory.Variation.cylinderVariation v i z`: the variation of `u` at the point
-  `(s, t)` of the cylinder `i`, a tangent vector at `x.u` of that point, and its decay
-  (`Variation.tendsto_cylinderVariation`).
+  `(s, t)` of the cylinder `i`, a tangent vector at `x.u` of that point, its decay
+  (`Variation.tendsto_cylinderVariation`) and its smoothness as a map into the tangent bundle
+  (`Variation.contMDiff_cylinderVariation`, by `TauCeti.contMDiff_familyVariationField`).
 * `Floer.ThickenedTrajectory.Variation.mapVariation v z`: the variation of `u` at a point `z` of
   the punctured domain, a tangent vector at `x.u z`, which is the velocity at `0` of
   `τ ↦ u τ z` (`Variation.mapVariation_apply`, `Variation.hasMFDerivAt_u_apply`).
@@ -403,6 +405,18 @@ theorem tendsto_cylinderVariation (i : Fin (x.domain.length + 1)) :
         (⟨x.u (x.domain.cylinderPoint i z), v.cylinderVariation i z⟩ : TangentBundle I M))
       (comap (fun z : ℝ × ℝ ↦ |z.1|) atTop) (𝓝ˢ (range (zeroSection E (TangentSpace I)))) := by
   simpa only [cylinderVariation_def, mapVariation_def] using v.tendsto_cylinder i
+
+/-- **The variation of the map on a cylinder is smooth** as a map into the tangent bundle
+of `M`. -/
+theorem contMDiff_cylinderVariation (i : Fin (x.domain.length + 1)) :
+    ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞) fun z ↦
+      (⟨x.u (x.domain.cylinderPoint i z), v.cylinderVariation i z⟩ : TangentBundle I M) := by
+  have h := contMDiff_familyVariationField (I := 𝓘(ℝ, ℝ × ℝ)) (J := I)
+    (Φ := fun τ z ↦ v.u τ (x.domain.cylinderPoint i z)) (m := (⊤ : ℕ∞))
+    (v.contMDiff_cylinder i) le_rfl 0
+  simp only [familyVariationField_apply, ← v.cylinderVariation_apply] at h
+  -- the base points of the variation field at `τ = 0` are those of `x.u`
+  rwa [v.u_zero] at h
 
 /-! ### The family read through a face on a cylinder -/
 
