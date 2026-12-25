@@ -26,6 +26,8 @@ in the second variable.
 * `TauCeti.CircleSobolev.real_inner_ofContinuousMap_liftCurry`,
   `TauCeti.CircleSobolev.norm_ofContinuousMap_liftCurry_sq`: the same for slices, and the squared
   norm of a slice.
+* `TauCeti.CircleSobolev.norm_ofContinuousMap_le_mul_add`: Minkowski's inequality in the form
+  `‖f‖ ≤ ε ‖g‖ + K` in `H⁰`, for continuous loops with `‖f x‖ ≤ ε ‖g x‖ + K` pointwise.
 
 The passage from the mean over the circle to an integral over a period follows Tau Ceti's
 `TauCeti.CircleSobolev.integral_norm_sq_eq_mul_norm_ofContinuousMap_sq`.
@@ -72,5 +74,61 @@ theorem norm_ofContinuousMap_liftCurry_sq (hζ : Continuous ζ)
       T⁻¹ * ∫ t in 0..T, ‖ζ (y, t)‖ ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, real_inner_ofContinuousMap_liftCurry]
   simp only [← RCLike.re_eq_complex_re, inner_self_eq_norm_sq]
+
+variable {F' : Type*} [NormedAddCommGroup F'] [InnerProductSpace ℂ F'] [FiniteDimensional ℂ F']
+
+/-- The norm in `H⁰` of a continuous loop depends only on its pointwise norms: loops `f`, `g`,
+possibly with values in different spaces, with `‖f x‖ = ‖g x‖` for every `x` have Fourier
+coefficient sequences of the same norm. -/
+theorem norm_ofContinuousMap_eq_of_forall_norm_eq {f : C(AddCircle T, F)}
+    {g : C(AddCircle T, F')} (h : ∀ x, ‖f x‖ = ‖g x‖) :
+    ‖ofContinuousMap T f‖ = ‖ofContinuousMap T g‖ := by
+  rw [← pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero, norm_ofContinuousMap_sq,
+    norm_ofContinuousMap_sq]
+  simp only [h]
+
+/-- A continuous loop bounded by `K` has norm at most `K` in `H⁰`, since Haar measure on the
+circle is a probability measure. -/
+theorem norm_ofContinuousMap_le_of_forall_norm_le_const {f : C(AddCircle T, F)} {K : ℝ}
+    (h : ∀ x, ‖f x‖ ≤ K) : ‖ofContinuousMap T f‖ ≤ K := by
+  have hK : 0 ≤ K := (norm_nonneg _).trans (h 0)
+  rw [← pow_le_pow_iff_left₀ (norm_nonneg _) hK two_ne_zero, norm_ofContinuousMap_sq]
+  calc ∫ x, ‖f x‖ ^ 2 ∂AddCircle.haarAddCircle ≤ ∫ _, K ^ 2 ∂AddCircle.haarAddCircle :=
+        integral_mono_of_nonneg (ae_of_all _ fun _ ↦ by positivity) (integrable_const _)
+          (ae_of_all _ fun x ↦ pow_le_pow_left₀ (norm_nonneg _) (h x) 2)
+    _ = K ^ 2 := by simp
+
+/-- **Minkowski's inequality for a pointwise affine bound.** If continuous loops `f`, `g` satisfy
+`‖f x‖ ≤ ε * ‖g x‖ + K` for every `x`, with `0 ≤ ε` and `0 ≤ K`, then their Fourier coefficient
+sequences satisfy `‖f‖ ≤ ε * ‖g‖ + K` in `H⁰`. -/
+theorem norm_ofContinuousMap_le_mul_add {f : C(AddCircle T, F)} {g : C(AddCircle T, F')}
+    {ε K : ℝ} (hε : 0 ≤ ε) (hK : 0 ≤ K) (h : ∀ x, ‖f x‖ ≤ ε * ‖g x‖ + K) :
+    ‖ofContinuousMap T f‖ ≤ ε * ‖ofContinuousMap T g‖ + K := by
+  -- Pass to the complex-valued loops of the pointwise norms, where the bound splits as a sum.
+  let nf : C(AddCircle T, ℂ) := ⟨fun x ↦ (‖f x‖ : ℂ), by fun_prop⟩
+  let ng : C(AddCircle T, ℂ) := ⟨fun x ↦ (‖g x‖ : ℂ), by fun_prop⟩
+  let w : C(AddCircle T, ℂ) := ⟨fun x ↦ ((max (‖f x‖ - ε * ‖g x‖) 0 : ℝ) : ℂ), by fun_prop⟩
+  have hnf : ‖ofContinuousMap T f‖ = ‖ofContinuousMap T nf‖ :=
+    norm_ofContinuousMap_eq_of_forall_norm_eq fun x ↦ by simp [nf]
+  have hng : ‖ofContinuousMap T g‖ = ‖ofContinuousMap T ng‖ :=
+    norm_ofContinuousMap_eq_of_forall_norm_eq fun x ↦ by simp [ng]
+  have hw : ‖ofContinuousMap T w‖ ≤ K :=
+    norm_ofContinuousMap_le_of_forall_norm_le_const fun x ↦ by
+      simp only [w, ContinuousMap.coe_mk, Complex.norm_real, Real.norm_eq_abs]
+      rw [abs_of_nonneg (le_max_right _ _)]
+      exact max_le (by linarith [h x]) hK
+  have hsum : ‖ofContinuousMap T nf‖ ≤ 1 * ‖ofContinuousMap T ((ε : ℂ) • ng + w)‖ :=
+    norm_ofContinuousMap_le_of_forall_norm_le T zero_le_one fun x ↦ by
+      have h0 : 0 ≤ ε * ‖g x‖ + max (‖f x‖ - ε * ‖g x‖) 0 := by positivity
+      have hx : ((ε : ℂ) • ng + w) x = ((ε * ‖g x‖ + max (‖f x‖ - ε * ‖g x‖) 0 : ℝ) : ℂ) := by
+        simp [ng, w]
+      rw [hx, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg h0, one_mul]
+      simp only [nf, ContinuousMap.coe_mk, Complex.norm_real, norm_norm]
+      linarith [le_max_left (‖f x‖ - ε * ‖g x‖) 0]
+  rw [hnf, hng]
+  refine (hsum.trans_eq (one_mul _)).trans ?_
+  rw [map_add, map_smul]
+  refine (norm_add_le _ _).trans (add_le_add ?_ hw)
+  rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hε]
 
 end TauCeti.CircleSobolev
