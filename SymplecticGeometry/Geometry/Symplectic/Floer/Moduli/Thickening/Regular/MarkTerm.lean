@@ -102,6 +102,11 @@ target point together (`contMDiff_segmentSphereTerm_markTermIn_tangentBundle`). 
 this is `SymplecticGeometry.CurveChart.contMDiff_pullbackIsoDeriv_comp_mfderiv_tangentBundle`,
 which states it once for the charts of stable curves, and
 `Floer.TrajectoryDomain.contMDiff_segmentSphereTerm_tangentBundle` passes it to every component.
+Composed with the tangent vectors `OnePoint.cylinderExpDeriv z v`, smooth in `z`
+(`OnePoint.contMDiff_cylinderExpDeriv_tangentBundle`), it gives the same for the reading on a
+cylinder in its coordinates `z` (`contMDiff_uncurry_segmentCylinderTerm_markTermIn_tangentBundle`),
+as `Floer.ThickeningDatum.contMDiff_uncurry_cylinderPerturbation_tangentBundle` does for the
+perturbation terms.
 
 Where `u` and `s` agree with `x.u` and the simplex coordinate of `x` at the extra marks,
 both displacements vanish (`chartDisplacement_self`), so the mark terms vanish
@@ -882,6 +887,23 @@ theorem contMDiff_segmentSphereTerm_markTermIn_tangentBundle (e : α.val.2.E)
       -- The two sides print alike and differ only in implicit instance arguments, which `rw`
       -- does not identify.
       with_reducible_and_instances rfl) a
+
+/-- **The reading of a mark term on a cylinder is smooth in the point and the target point.** On
+the cylinder `i` of the domain of `x`, the map that sends coordinates `z` on the cylinder and a
+point `q` of `M` to the value on the vector `v` of the reading on the cylinder
+(`TrajectoryDomain.segmentCylinderTerm`) at `z` of the mark terms
+`ThickenedTrajectory.markTermIn x w α e · q d` is smooth from `(ℝ × ℝ) × M` to `TM`. -/
+theorem contMDiff_uncurry_segmentCylinderTerm_markTermIn_tangentBundle (e : α.val.2.E)
+    (d : Fin α.val.2.r → ℂ) (i : Fin (x.domain.length + 1)) (v : ℝ × ℝ) :
+    ContMDiff (𝓘(ℝ, ℝ × ℝ).prod I) I.tangent (⊤ : ℕ∞) fun q : (ℝ × ℝ) × M ↦
+      (⟨q.2, x.domain.segmentCylinderTerm (x.start_lt_stop α)
+        (fun z' ↦ (x.markTermIn w α e z' q.2 d).toLinearMap) i q.1 v⟩ : TangentBundle I M) := by
+  refine ((x.contMDiff_segmentSphereTerm_markTermIn_tangentBundle w α e d
+      (x.domain.cylinders i)).comp
+    (((OnePoint.contMDiff_cylinderExpDeriv_tangentBundle v).comp contMDiff_fst).prodMk
+      contMDiff_snd)).congr fun q ↦ ?_
+  rw [TrajectoryDomain.segmentCylinderTerm_def]
+  simp only [Function.comp_apply, LinearMap.comp_apply, ContinuousLinearMap.coe_coe]
 
 end ThickenedTrajectory
 
