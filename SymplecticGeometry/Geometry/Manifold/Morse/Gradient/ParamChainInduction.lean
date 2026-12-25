@@ -275,7 +275,9 @@ that form a step through box `k + 1` for `D' = D.updateBox (k + 1) ρ₂ r' T`
 parameters and, as the chains that `P'` parametrizes, the image of the positive part of its cube
 over `S'`. So over `S'`, `P'` has the exit graphs `h₁` along it, and its first point and
 first `k + 1` pieces are determined by the entrance point of its last piece and do not depend on
-its exit when the last box parameter vanishes; its other clauses are those of
+its exit when the last box parameter vanishes, and its first point and first `k + 1` pieces are
+those of a chain `P (Fin.init τ', y, v)` with `‖v‖ ≤ r k` (the field `exists_init_eq`); its
+other clauses are those of
 `BoxChainData.IsParamChart.exists_succ`, over the whole ball `closedBall 0 δ₁'` of slices.
 
 At the radius `r'`, box `k + 1` has what
