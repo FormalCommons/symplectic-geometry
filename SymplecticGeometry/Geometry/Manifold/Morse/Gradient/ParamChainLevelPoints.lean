@@ -208,6 +208,12 @@ theorem followsFlow :
   BoxChainData.followsFlow_of_mem_pieceChains _
     (ht.isGluingChart.isParamChart.mem_paramChains _ hb.zero_mem_domain)
 
+/-- The entrance point of the broken chain into box `j + 1`, `j < n`, is the image of the exit
+point `w j` of the induction under `negGradientFlow g hf (T (j + 1))`. -/
+theorem entrance_succ_eq (j : Fin n) :
+    ((P (0, s, v₀)).2.2 j.succ).1 = negGradientFlow g hf (T (j + 1)) (w j) := by
+  rw [hb.followsFlow.entrance_succ j, hb.exit_eq j]
+
 /-- The point `x j`, `j < n`, comes from `D.c (j + 1)` in backward time and tends to
 `D.c (j + 2)` in forward time. -/
 theorem x_mem_unstableSet_inter_stableSet {j : ℕ} (hj : j < n) :
@@ -231,8 +237,7 @@ theorem entrance_zero_mem_orbit :
 `x j`. -/
 theorem entrance_succ_mem_orbit (j : Fin n) :
     ((P (0, s, v₀)).2.2 j.succ).1 ∈ (negGradientFlow g hf).orbit (x j) := by
-  -- The chain follows the flow from the exit point of box `j`, which is `w j`.
-  rw [hb.followsFlow.entrance_succ j, hb.exit_eq j]
+  rw [hb.entrance_succ_eq j]
   exact Flow.isInvariant_orbit _ _ _ (ht.mem_orbit j.isLt)
 
 /-- The exit point of the broken chain from box `j < n` lies on the orbit of `x j`. -/

@@ -170,8 +170,8 @@ chain through the first `j` boxes. -/
 theorem exists_apply_eq_of_mem_paramChains {I : Set ℝ} {k : ℕ}
     {x : Chains M k} (hx : x ∈ D.paramChains Γ I k) {j : Fin k}
     (hj : x.2.1 j ≤ 0) : ∃ y ∈ closedBall (0 : (D.B j).unstable) (D.r j),
-    x.2.2 j = ((D.B j).read (Γ j x.1 (fun i : Fin j ↦ x.2.1 (Fin.castLE j.isLt.le i))
-        (fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i)) (x.2.1 j) 0, 0),
+    x.2.2 j = ((D.B j).read (Γ j x.1 (Fin.take j j.isLt.le x.2.1)
+        (Fin.take j j.isLt.le x.2.2) (x.2.1 j) 0, 0),
       (D.B j).read (0, y)) := by
   have hq := (D.mem_pieceChains_iff.1 hx j).2.1
   rw [D.boxPieces_of_nonpos hj] at hq
@@ -232,8 +232,8 @@ theorem mem_stableSet_and_mem_unstableSet_of_mem_paramChains {I : Set ℝ} {k : 
       (D.B j).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)))
     (hU : ∀ y : (D.B j).unstable, ‖y‖ ≤ D.r j →
       (D.B j).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
-    (hΓ : ‖Γ j x.1 (fun i : Fin j ↦ x.2.1 (Fin.castLE j.isLt.le i))
-      (fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i)) (x.2.1 j) 0‖ ≤ D.r j) :
+    (hΓ : ‖Γ j x.1 (Fin.take j j.isLt.le x.2.1)
+      (Fin.take j j.isLt.le x.2.2) (x.2.1 j) 0‖ ≤ D.r j) :
     (x.2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) ∧
       (x.2.2 j).2 ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) :=
   D.mem_stableSet_and_mem_unstableSet_of_mem_boxPieces (D.mem_pieceChains_iff.1 hx j).2.1 hj hS hU
@@ -300,11 +300,11 @@ theorem notMem_unstableSet_of_mem_stableSet_of_mem_paramChains (hΦ : D.ReadsFlo
     (hread : InjOn (D.B j).read
       (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j)))
     (hρ₀r : D.ρ₀ j ≤ D.r j)
-    (hΓ : MapsTo (Γ j x.1 (fun i : Fin j ↦ x.2.1 (Fin.castLE j.isLt.le i))
-      (fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i)) (x.2.1 j))
+    (hΓ : MapsTo (Γ j x.1 (Fin.take j j.isLt.le x.2.1)
+      (Fin.take j j.isLt.le x.2.2) (x.2.1 j))
       (closedBall 0 (D.ρ₀ j)) (closedBall 0 (D.r j)))
-    (hΓ0 : Γ j x.1 (fun i : Fin j ↦ x.2.1 (Fin.castLE j.isLt.le i))
-      (fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i)) (x.2.1 j) 0 ≠ 0)
+    (hΓ0 : Γ j x.1 (Fin.take j j.isLt.le x.2.1)
+      (Fin.take j j.isLt.le x.2.2) (x.2.1 j) 0 ≠ 0)
     (hs : (x.2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1))) :
     (x.2.2 j).2 ∉ (negGradientFlow g hf).unstableSet (D.c (j + 1)) :=
   D.notMem_unstableSet_of_mem_stableSet_of_mem_boxPieces hΦ (D.mem_pieceChains_iff.1 hx j).2.1 hj
@@ -342,11 +342,11 @@ theorem eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_paramChains (hΦ : 
     (hread : InjOn (D.B j).read
       (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j)))
     (hρ₀ : 0 ≤ D.ρ₀ j) (hρ₀r : D.ρ₀ j ≤ D.r j)
-    (hΓ : MapsTo (Γ j x.1 (fun i : Fin j ↦ x.2.1 (Fin.castLE j.isLt.le i))
-      (fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i)) (x.2.1 j))
+    (hΓ : MapsTo (Γ j x.1 (Fin.take j j.isLt.le x.2.1)
+      (Fin.take j j.isLt.le x.2.2) (x.2.1 j))
       (closedBall 0 (D.ρ₀ j)) (closedBall 0 (D.r j)))
-    (hΓ0 : Γ j x.1 (fun i : Fin j ↦ x.2.1 (Fin.castLE j.isLt.le i))
-      (fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i)) (x.2.1 j) 0 ≠ 0) :
+    (hΓ0 : Γ j x.1 (Fin.take j j.isLt.le x.2.1)
+      (Fin.take j j.isLt.le x.2.2) (x.2.1 j) 0 ≠ 0) :
     x.2.1 j = 0 ↔ (x.2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) ∧
       (x.2.2 j).2 ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) :=
   D.eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_boxPieces hΦ

@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Restrict
 public import SymplecticGeometry.Topology.PL.Triangulation.SpaceEq
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Glue
+import SymplecticGeometry.Order.Hom.Lift
 import TauCeti.Analysis.Convex.SimplicialComplex.Relative
 import TauCeti.Analysis.Convex.SimplicialComplex.CommonSubdivision.Finite
 
@@ -219,24 +220,21 @@ theorem coord_toOrderedTriangulation_e_apply (r : s.Retriangulation)
 
 /-- The vertices of the trivial retriangulation are ordered as the vertices of `s`: the order
 isomorphism from `s.ι` sending `v` to the standard basis vector `Pi.single v 1`. -/
-def defaultVerticesOrderIso : s.ι ≃o (default : s.Retriangulation).toOrderedTriangulation.ι where
-  toEquiv := s.K.coordComplexVerticesEquiv.trans (Vertex.equivVertices _).symm
-  map_rel_iff' {v w} := by
-    -- The order of `default` is lifted along the inverse bijection (`LinearOrder.lift'`), which
-    -- has no lemma stating its order: its comparisons unfold to those of the preimages.
-    change ((Vertex.equivVertices _).trans s.K.coordComplexVerticesEquiv.symm)
-        ((s.K.coordComplexVerticesEquiv.trans (Vertex.equivVertices _).symm) v) ≤
-      ((Vertex.equivVertices _).trans s.K.coordComplexVerticesEquiv.symm)
-        ((s.K.coordComplexVerticesEquiv.trans (Vertex.equivVertices _).symm) w) ↔ v ≤ w
-    simp only [Equiv.trans_apply, Equiv.apply_symm_apply, Equiv.symm_apply_apply]
+def defaultVerticesOrderIso : s.ι ≃o (default : s.Retriangulation).toOrderedTriangulation.ι :=
+  -- The order of `default` is the one that this bijection carries from `s.ι`.
+  (s.K.coordComplexVerticesEquiv.trans (Vertex.equivVertices _).symm).toOrderIsoLift
+
+/-- The order isomorphism `defaultVerticesOrderIso` is the bijection from `s.ι` onto the
+vertices of the coordinate complex, read in the vertex type. -/
+theorem defaultVerticesOrderIso_apply (v : s.ι) :
+    defaultVerticesOrderIso v =
+      (s.K.coordComplexVerticesEquiv.trans (Vertex.equivVertices _).symm) v :=
+  Equiv.toOrderIsoLift_apply _ v
 
 @[simp]
 theorem defaultVerticesOrderIso_apply_val (v : s.ι) :
     (defaultVerticesOrderIso v).val = Pi.single v 1 := by
-  -- `defaultVerticesOrderIso` is an order isomorphism built on this bijection, and its
-  -- application is that of the bijection by definition.
-  change ((s.K.coordComplexVerticesEquiv.trans (Vertex.equivVertices _).symm) v).val = _
-  rw [Equiv.trans_apply, Vertex.equivVertices_symm_apply_val,
+  rw [defaultVerticesOrderIso_apply, Equiv.trans_apply, Vertex.equivVertices_symm_apply_val,
     s.K.coe_coordComplexVerticesEquiv_apply]
 
 /-- The inverse of `defaultVerticesOrderIso` sends the vertex `Pi.single v 1` of the trivial

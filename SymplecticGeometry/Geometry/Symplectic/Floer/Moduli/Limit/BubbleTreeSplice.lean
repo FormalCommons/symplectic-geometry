@@ -42,17 +42,21 @@ cannot cut an edge of `T`. The spliced tree is built in two steps instead, both 
 * `SymplecticGeometry.Floer.BubbleLevelTree.insertAt`: `R` put into the edge above `j`, with `j`
   hanging from `l`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.splice`: the same tree with `l` taken out.
+* `SymplecticGeometry.Floer.BubbleLevelTree.spliceEquiv`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.spliceInl`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.spliceInr`: its levels, as those of `T` and those of
+  `R` other than `l`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.spliceSphere`: the maps on the spheres of its levels
   given by maps `u` on those of `T` and `v` on those of `R`.
 
 ## Main results
 
-* `SymplecticGeometry.Floer.BubbleLevelTree.splice_parent_inl_self`,
-  `SymplecticGeometry.Floer.BubbleLevelTree.splice_w_inl_self`,
-  `SymplecticGeometry.Floer.BubbleLevelTree.splice_parent_inr_root`: `j` has the parent and the
-  bubbling point of `l`, and the root of `R` has the parent of `j`; the other parents and
-  bubbling points are kept (`splice_parent_inl_of_ne`, `splice_parent_inr_of_parent_eq_some`,
-  `splice_w_inl_of_ne`, `splice_w_inr`).
+* `SymplecticGeometry.Floer.BubbleLevelTree.splice_parent_spliceInl_self`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.splice_w_spliceInl_self`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.splice_parent_spliceInr_root`: `j` has the parent and
+  the bubbling point of `l`, and the root of `R` has the parent of `j`; the other parents and
+  bubbling points are kept (`splice_parent_spliceInl_of_ne`,
+  `splice_parent_spliceInr_of_parent_eq_some`, `splice_w_spliceInl_of_ne`, `splice_w_spliceInr`).
 * `SymplecticGeometry.Floer.BubbleLevelTree.splice_root_of_ne`,
   `SymplecticGeometry.Floer.BubbleLevelTree.splice_root_of_eq`: the root is that of `T` when
   `j` is not its root, and that of `R` otherwise.
@@ -294,109 +298,212 @@ becomes a child of the parent of `j`, found at `T.w j`; when `j` is the root of 
 is pinned at `w₀`), it becomes the root. The level `j` takes the place of `l`, with the parent and
 the bubbling point of `l` in `R`. Every other level keeps its parent and its bubbling point.
 
-It is `insertAt` with the level `l`, whose only child is `j`, taken out by `erase`. Its
-levels are matched with the levels of `T.ι ⊕ R.ι` other than `l` by `eraseEquiv`. -/
-abbrev splice : BubbleLevelTree w₀ :=
+It is `insertAt` with the level `l`, whose only child is `j`, taken out by `erase`. It is a plain
+definition, so that `simp` does not unfold it: its levels are matched with the levels of
+`T.ι ⊕ R.ι` other than `l` by `spliceEquiv`, and those of `T` and of `R` are seen in it through
+`spliceInl` and `spliceInr`. -/
+def splice : BubbleLevelTree w₀ :=
   (T.insertAt j R l hleaf).erase (.inr l)
     (fun _ _ hb hb' ↦ ((insertParent_eq_some_inr_iff_eq_inl hleaf).1 hb).trans
       ((insertParent_eq_some_inr_iff_eq_inl hleaf).1 hb').symm)
     fun _ ↦ ⟨.inl j, insertParent_inl_self⟩
 
+/-- **The levels of the spliced tree** are the levels of `T` and those of `R` other than `l`. -/
+def spliceEquiv : {x : T.ι ⊕ R.ι // x ≠ .inr l} ≃ (T.splice j R l hleaf).ι :=
+  (eraseEquiv (T := T.insertAt j R l hleaf) (a := .inr l)).symm
+
+/-- A level of `T`, as a level of the spliced tree. -/
+def spliceInl (a : T.ι) : (T.splice j R l hleaf).ι :=
+  T.spliceEquiv j R l hleaf ⟨.inl a, Sum.inl_ne_inr⟩
+
+/-- A level of `R` other than `l`, as a level of the spliced tree. -/
+def spliceInr (r : {r : R.ι // r ≠ l}) : (T.splice j R l hleaf).ι :=
+  T.spliceEquiv j R l hleaf ⟨.inr r, fun h ↦ r.property (Sum.inr_injective h)⟩
+
+/-- `spliceEquiv` is the inverse of `eraseEquiv` for the tree that `erase` takes out of
+`insertAt`. Its statement unfolds `splice`, so it is private: the lemmas below that state the
+fields of the spliced tree through `spliceEquiv` are the only ones that use it. -/
+private theorem spliceEquiv_apply (x : {x : T.ι ⊕ R.ι // x ≠ .inr l}) :
+    T.spliceEquiv j R l hleaf x = (eraseEquiv (T := T.insertAt j R l hleaf) (a := .inr l)).symm x :=
+  (rfl)
+
+/-- The inverse of `spliceEquiv` is `eraseEquiv`; private for the same reason as
+`spliceEquiv_apply`. -/
+private theorem spliceEquiv_symm_apply (x : (T.splice j R l hleaf).ι) :
+    (T.spliceEquiv j R l hleaf).symm x = eraseEquiv (T := T.insertAt j R l hleaf) (a := .inr l) x :=
+  (rfl)
+
+@[simp]
+theorem spliceEquiv_inl (a : T.ι) (h : (.inl a : T.ι ⊕ R.ι) ≠ .inr l) :
+    T.spliceEquiv j R l hleaf ⟨.inl a, h⟩ = T.spliceInl j R l hleaf a :=
+  (rfl)
+
+@[simp]
+theorem spliceEquiv_inr (r : R.ι) (h : (.inr r : T.ι ⊕ R.ι) ≠ .inr l) :
+    T.spliceEquiv j R l hleaf ⟨.inr r, h⟩ =
+      T.spliceInr j R l hleaf ⟨r, fun e ↦ h (congrArg Sum.inr e)⟩ :=
+  (rfl)
+
+@[simp]
+theorem spliceEquiv_symm_spliceInl (a : T.ι) :
+    (T.spliceEquiv j R l hleaf).symm (T.spliceInl j R l hleaf a) = ⟨.inl a, Sum.inl_ne_inr⟩ :=
+  Equiv.symm_apply_apply _ _
+
+@[simp]
+theorem spliceEquiv_symm_spliceInr (r : {r : R.ι // r ≠ l}) :
+    (T.spliceEquiv j R l hleaf).symm (T.spliceInr j R l hleaf r) =
+      ⟨.inr r, fun h ↦ r.property (Sum.inr_injective h)⟩ :=
+  Equiv.symm_apply_apply _ _
+
+theorem spliceInl_injective : Function.Injective (T.spliceInl j R l hleaf) :=
+  fun _ _ h ↦ Sum.inl_injective (congrArg Subtype.val ((T.spliceEquiv j R l hleaf).injective h))
+
+theorem spliceInr_injective : Function.Injective (T.spliceInr j R l hleaf) :=
+  fun _ _ h ↦ Subtype.ext <|
+    Sum.inr_injective (congrArg Subtype.val ((T.spliceEquiv j R l hleaf).injective h))
+
+@[simp]
+theorem spliceInl_inj {a b : T.ι} :
+    T.spliceInl j R l hleaf a = T.spliceInl j R l hleaf b ↔ a = b :=
+  (T.spliceInl_injective j R l hleaf).eq_iff
+
+@[simp]
+theorem spliceInr_inj {r r' : {r : R.ι // r ≠ l}} :
+    T.spliceInr j R l hleaf r = T.spliceInr j R l hleaf r' ↔ r = r' :=
+  (T.spliceInr_injective j R l hleaf).eq_iff
+
+@[simp]
+theorem spliceInl_ne_spliceInr (a : T.ι) (r : {r : R.ι // r ≠ l}) :
+    T.spliceInl j R l hleaf a ≠ T.spliceInr j R l hleaf r := fun h ↦
+  Sum.inl_ne_inr (congrArg Subtype.val ((T.spliceEquiv j R l hleaf).injective h))
+
+@[simp]
+theorem spliceInr_ne_spliceInl (r : {r : R.ι // r ≠ l}) (a : T.ι) :
+    T.spliceInr j R l hleaf r ≠ T.spliceInl j R l hleaf a :=
+  (T.spliceInl_ne_spliceInr j R l hleaf a r).symm
+
 variable {T j R l hleaf}
 
-/-- The parent of a level of the spliced tree is `y` exactly when its parent under
-`insertParent` is `y`, or is `l` and the parent of `l` under `insertParent` is `y`. -/
+/-- **Induction on the levels of a spliced tree**: a property holds on all of them when it holds
+on the levels of `T` and on those of `R` other than `l`. -/
+@[elab_as_elim]
+theorem splice_induction {motive : (T.splice j R l hleaf).ι → Prop}
+    (inl : ∀ a, motive (T.spliceInl j R l hleaf a))
+    (inr : ∀ r, motive (T.spliceInr j R l hleaf r)) (x : (T.splice j R l hleaf).ι) :
+    motive x := by
+  obtain ⟨⟨a | r, h⟩, rfl⟩ := (T.spliceEquiv j R l hleaf).surjective x
+  · rw [spliceEquiv_inl]
+    exact inl a
+  · rw [spliceEquiv_inr]
+    exact inr _
+
+/-- The parent of a level of the spliced tree is `y` exactly when, read in `T.ι ⊕ R.ι` through
+`spliceEquiv`, its parent under `insertParent` is `y`, or is `l` and the parent of `l` under
+`insertParent` is `y`. -/
 theorem splice_parent_eq_some_iff {x y : (T.splice j R l hleaf).ι} :
     (T.splice j R l hleaf).parent x = some y ↔
-      insertParent T j R l (eraseEquiv x).val = some (eraseEquiv y).val ∨
-        (insertParent T j R l (eraseEquiv x).val = some (.inr l) ∧
-          insertParent T j R l (.inr l) = some (eraseEquiv y).val) :=
-  erase_parent_eq_some_iff.trans (T.insertAt j R l hleaf).eraseParent_eq_some_iff
+      insertParent T j R l ((T.spliceEquiv j R l hleaf).symm x).val =
+          some ((T.spliceEquiv j R l hleaf).symm y).val ∨
+        (insertParent T j R l ((T.spliceEquiv j R l hleaf).symm x).val = some (.inr l) ∧
+          insertParent T j R l (.inr l) = some ((T.spliceEquiv j R l hleaf).symm y).val) := by
+  simp only [spliceEquiv_symm_apply]
+  exact erase_parent_eq_some_iff.trans (T.insertAt j R l hleaf).eraseParent_eq_some_iff
 
-/-- **The level `j` has in the spliced tree the parent that `l` has in `R`.** -/
-theorem splice_parent_inl_self {p : R.ι} (hp : R.parent l = some p) :
-    (T.splice j R l hleaf).parent (eraseEquiv.symm ⟨.inl j, Sum.inl_ne_inr⟩) =
-      some (eraseEquiv.symm ⟨.inr p, fun h ↦ R.parent_ne_some_self l (Sum.inr_injective h ▸ hp)⟩ :
-        (T.splice j R l hleaf).ι) := by
-  rw [splice_parent_eq_some_iff, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-  exact .inr ⟨insertParent_inl_self, insertParent_inr_of_parent_eq_some hp⟩
+open Classical in
+/-- **The bubbling points of the spliced tree**: the level `j` has that of `l` in `R`, and every
+other level keeps its own. -/
+theorem splice_w (x : (T.splice j R l hleaf).ι) :
+    (T.splice j R l hleaf).w x =
+      if ((T.spliceEquiv j R l hleaf).symm x).val = .inl j then R.w l
+      else Sum.elim T.w R.w ((T.spliceEquiv j R l hleaf).symm x).val := by
+  simp only [spliceEquiv_symm_apply]
+  exact (erase_w x).trans <| by simp [hleaf]
 
 /-- **The level `j` has in the spliced tree the bubbling point that `l` has in `R`.** -/
-theorem splice_w_inl_self :
-    (T.splice j R l hleaf).w (eraseEquiv.symm ⟨.inl j, Sum.inl_ne_inr⟩) = R.w l := by
-  simp
-
-/-- A level of `T` other than `j` keeps its parent in the spliced tree. -/
-theorem splice_parent_inl_of_ne {a : T.ι} (h : a ≠ j) :
-    (T.splice j R l hleaf).parent (eraseEquiv.symm ⟨.inl a, Sum.inl_ne_inr⟩) =
-      (T.parent a).map fun b ↦
-        (eraseEquiv.symm ⟨.inl b, Sum.inl_ne_inr⟩ : (T.splice j R l hleaf).ι) := by
-  cases ha : T.parent a with
-  | none =>
-    rw [Option.map_none, erase_parent_eq_none_iff, Equiv.apply_symm_apply, eraseParent_eq_none_iff,
-      bypass_def]
-    simp [insertParent_inl_of_ne h, ha]
-  | some b =>
-    rw [Option.map_some]
-    exact splice_parent_eq_some_iff.2 <| .inl <| by simp [insertParent_inl_of_ne h, ha]
+@[simp]
+theorem splice_w_spliceInl_self : (T.splice j R l hleaf).w (T.spliceInl j R l hleaf j) = R.w l := by
+  rw [splice_w, spliceEquiv_symm_spliceInl, ite_eq_left rfl]
 
 /-- A level of `T` other than `j` keeps its bubbling point in the spliced tree. -/
-theorem splice_w_inl_of_ne {a : T.ι} (h : a ≠ j) :
-    (T.splice j R l hleaf).w (eraseEquiv.symm ⟨.inl a, Sum.inl_ne_inr⟩) = T.w a := by
-  simp [hleaf, h]
-
-/-- **The root of `R` has in the spliced tree the parent that `j` has in `T`** (none when `j` is
-the root of `T`). -/
-theorem splice_parent_inr_root (hl : l ≠ R.root) :
-    (T.splice j R l hleaf).parent
-        (eraseEquiv.symm ⟨.inr R.root, fun h ↦ hl (Sum.inr_injective h).symm⟩) =
-      (T.parent j).map fun b ↦
-        (eraseEquiv.symm ⟨.inl b, Sum.inl_ne_inr⟩ : (T.splice j R l hleaf).ι) := by
-  cases hj : T.parent j with
-  | none =>
-    rw [Option.map_none, erase_parent_eq_none_iff, Equiv.apply_symm_apply, eraseParent_eq_none_iff,
-      bypass_def]
-    simp [hj]
-  | some b =>
-    rw [Option.map_some]
-    exact splice_parent_eq_some_iff.2 <| .inl <| by simp [hj]
-
-/-- A level of `R` other than `l` with a parent in `R` keeps it in the spliced tree; that parent
-is not `l`, since `l` is a leaf. -/
-theorem splice_parent_inr_of_parent_eq_some {r r' : R.ι} (hr : r ≠ l)
-    (h : R.parent r = some r') :
-    (T.splice j R l hleaf).parent (eraseEquiv.symm ⟨.inr r, fun e ↦ hr (Sum.inr_injective e)⟩) =
-      some (eraseEquiv.symm ⟨.inr r', fun e ↦ hleaf r (Sum.inr_injective e ▸ h)⟩ :
-        (T.splice j R l hleaf).ι) := by
-  rw [splice_parent_eq_some_iff, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-  exact .inl <| insertParent_inr_of_parent_eq_some h
+@[simp]
+theorem splice_w_spliceInl_of_ne {a : T.ι} (h : a ≠ j) :
+    (T.splice j R l hleaf).w (T.spliceInl j R l hleaf a) = T.w a := by
+  rw [splice_w, spliceEquiv_symm_spliceInl, ite_eq_right fun e ↦ h (Sum.inl_injective e),
+    Sum.elim_inl]
 
 /-- A level of `R` other than `l` keeps its bubbling point in the spliced tree. -/
-theorem splice_w_inr {r : R.ι} (hr : r ≠ l) :
-    (T.splice j R l hleaf).w (eraseEquiv.symm ⟨.inr r, fun e ↦ hr (Sum.inr_injective e)⟩) =
-      R.w r := by
-  simp [hleaf]
+@[simp]
+theorem splice_w_spliceInr (r : {r : R.ι // r ≠ l}) :
+    (T.splice j R l hleaf).w (T.spliceInr j R l hleaf r) = R.w r := by
+  rw [splice_w, spliceEquiv_symm_spliceInr, ite_eq_right Sum.inr_ne_inl, Sum.elim_inr]
 
 /-- **The root of the spliced tree is that of `T`** when `j` is not the root of `T`. -/
+@[simp]
 theorem splice_root_of_ne (hj : j ≠ T.root) :
-    (T.splice j R l hleaf).root =
-      (eraseEquiv.symm ⟨.inl T.root, Sum.inl_ne_inr⟩ : (T.splice j R l hleaf).ι) := by
-  rw [erase_root_eq_iff, Equiv.apply_symm_apply]
-  exact Subtype.ext <|
-    ((T.insertAt j R l hleaf).eraseRoot_val_of_ne (by
-      rw [insertAt_root, insertRoot_of_ne hj]
-      exact Sum.inr_ne_inl)).trans (insertRoot_of_ne hj)
+    (T.splice j R l hleaf).root = T.spliceInl j R l hleaf T.root := by
+  rw [spliceInl, spliceEquiv_apply]
+  refine erase_root_eq_iff.2 <| Subtype.ext ?_
+  rw [Equiv.apply_symm_apply]
+  exact ((T.insertAt j R l hleaf).eraseRoot_val_of_ne (by
+    rw [insertAt_root, insertRoot_of_ne hj]
+    exact Sum.inr_ne_inl)).trans (insertRoot_of_ne hj)
 
 /-- **The root of the spliced tree is that of `R`** when `j` is the root of `T` and `l` is not
 the root of `R`. -/
+@[simp]
 theorem splice_root_of_eq (hl : l ≠ R.root) (hj : j = T.root) :
-    (T.splice j R l hleaf).root = (eraseEquiv.symm
-      ⟨.inr R.root, fun h ↦ hl (Sum.inr_injective h).symm⟩ : (T.splice j R l hleaf).ι) := by
-  rw [erase_root_eq_iff, Equiv.apply_symm_apply]
-  exact Subtype.ext <|
-    ((T.insertAt j R l hleaf).eraseRoot_val_of_ne (by
-      rw [insertAt_root, insertRoot_of_eq hj]
-      exact fun h ↦ hl (Sum.inr_injective h))).trans (insertRoot_of_eq hj)
+    (T.splice j R l hleaf).root = T.spliceInr j R l hleaf ⟨R.root, hl.symm⟩ := by
+  rw [spliceInr, spliceEquiv_apply]
+  refine erase_root_eq_iff.2 <| Subtype.ext ?_
+  rw [Equiv.apply_symm_apply]
+  exact ((T.insertAt j R l hleaf).eraseRoot_val_of_ne (by
+    rw [insertAt_root, insertRoot_of_eq hj]
+    exact fun h ↦ hl (Sum.inr_injective h))).trans (insertRoot_of_eq hj)
+
+/-- **The level `j` has in the spliced tree the parent that `l` has in `R`.** -/
+theorem splice_parent_spliceInl_self {p : R.ι} (hp : R.parent l = some p) :
+    (T.splice j R l hleaf).parent (T.spliceInl j R l hleaf j) =
+      some (T.spliceInr j R l hleaf ⟨p, fun h ↦ R.parent_ne_some_self l (h ▸ hp)⟩) := by
+  rw [splice_parent_eq_some_iff, spliceEquiv_symm_spliceInl, spliceEquiv_symm_spliceInr]
+  exact .inr ⟨insertParent_inl_self, insertParent_inr_of_parent_eq_some hp⟩
+
+/-- A level of `T` other than `j` keeps its parent in the spliced tree. -/
+@[simp]
+theorem splice_parent_spliceInl_of_ne {a : T.ι} (h : a ≠ j) :
+    (T.splice j R l hleaf).parent (T.spliceInl j R l hleaf a) =
+      (T.parent a).map (T.spliceInl j R l hleaf) := by
+  cases ha : T.parent a with
+  | none =>
+    obtain rfl := (T.parent_eq_none_iff a).1 ha
+    rw [Option.map_none, parent_eq_none_iff, splice_root_of_ne h.symm]
+  | some b =>
+    rw [Option.map_some, splice_parent_eq_some_iff, spliceEquiv_symm_spliceInl,
+      spliceEquiv_symm_spliceInl, insertParent_inl_of_ne h, ha]
+    exact .inl rfl
+
+/-- **The root of `R` has in the spliced tree the parent that `j` has in `T`** (none when `j` is
+the root of `T`). -/
+@[simp]
+theorem splice_parent_spliceInr_root (hl : R.root ≠ l) :
+    (T.splice j R l hleaf).parent (T.spliceInr j R l hleaf ⟨R.root, hl⟩) =
+      (T.parent j).map (T.spliceInl j R l hleaf) := by
+  cases hj : T.parent j with
+  | none =>
+    rw [Option.map_none, parent_eq_none_iff,
+      splice_root_of_eq hl.symm ((T.parent_eq_none_iff j).1 hj)]
+  | some b =>
+    rw [Option.map_some, splice_parent_eq_some_iff, spliceEquiv_symm_spliceInr,
+      spliceEquiv_symm_spliceInl, insertParent_inr_root, hj]
+    exact .inl rfl
+
+/-- A level of `R` other than `l` with a parent in `R` keeps it in the spliced tree; that parent
+is not `l`, since `l` is a leaf. -/
+theorem splice_parent_spliceInr_of_parent_eq_some {r : {r : R.ι // r ≠ l}} {r' : R.ι}
+    (h : R.parent r = some r') :
+    (T.splice j R l hleaf).parent (T.spliceInr j R l hleaf r) =
+      some (T.spliceInr j R l hleaf ⟨r', fun e ↦ hleaf r (e ▸ h)⟩) := by
+  rw [splice_parent_eq_some_iff, spliceEquiv_symm_spliceInr, spliceEquiv_symm_spliceInr]
+  exact .inl <| insertParent_inr_of_parent_eq_some h
 
 section Sphere
 
@@ -405,33 +512,38 @@ variable {M : Type*}
 /-- **The spheres of the levels of a spliced tree**, given maps `u a` on the spheres of the levels
 `a` of `T` and `v r` on those of the levels `r` of `R`. -/
 def spliceSphere (u : T.ι → OnePoint ℂ → M) (v : R.ι → OnePoint ℂ → M)
-    (x : {x : T.ι ⊕ R.ι // x ≠ .inr l}) : OnePoint ℂ → M :=
-  Sum.elim u v x.val
+    (x : (T.splice j R l hleaf).ι) : OnePoint ℂ → M :=
+  Sum.elim u v ((T.spliceEquiv j R l hleaf).symm x).val
+
+theorem spliceSphere_def (u : T.ι → OnePoint ℂ → M) (v : R.ι → OnePoint ℂ → M)
+    (x : (T.splice j R l hleaf).ι) :
+    spliceSphere u v x = Sum.elim u v ((T.spliceEquiv j R l hleaf).symm x).val :=
+  (rfl)
 
 /-- **The levels of `T` keep their spheres** in the spliced tree. -/
 @[simp]
-theorem spliceSphere_inl (u : T.ι → OnePoint ℂ → M) (v : R.ι → OnePoint ℂ → M) (a : T.ι)
-    (h : (.inl a : T.ι ⊕ R.ι) ≠ .inr l) : spliceSphere u v ⟨.inl a, h⟩ = u a :=
-  (rfl)
+theorem spliceSphere_spliceInl (u : T.ι → OnePoint ℂ → M) (v : R.ι → OnePoint ℂ → M) (a : T.ι) :
+    spliceSphere u v (T.spliceInl j R l hleaf a) = u a := by
+  rw [spliceSphere_def, spliceEquiv_symm_spliceInl, Sum.elim_inl]
 
 /-- The levels of `R` other than `l` keep their spheres in the spliced tree. -/
 @[simp]
-theorem spliceSphere_inr (u : T.ι → OnePoint ℂ → M) (v : R.ι → OnePoint ℂ → M) (r : R.ι)
-    (h : (.inr r : T.ι ⊕ R.ι) ≠ .inr l) : spliceSphere u v ⟨.inr r, h⟩ = v r :=
-  (rfl)
+theorem spliceSphere_spliceInr (u : T.ι → OnePoint ℂ → M) (v : R.ι → OnePoint ℂ → M)
+    (r : {r : R.ι // r ≠ l}) : spliceSphere u v (T.spliceInr j R l hleaf r) = v r := by
+  rw [spliceSphere_def, spliceEquiv_symm_spliceInr, Sum.elim_inr]
 
 /-- **The sphere of the root of the spliced tree** is that of the root of `T` when `j` is not the
 root of `T`. -/
 theorem spliceSphere_splice_root_of_ne (u : T.ι → OnePoint ℂ → M) (v : R.ι → OnePoint ℂ → M)
-    (hj : j ≠ T.root) : spliceSphere u v (eraseEquiv (T.splice j R l hleaf).root) = u T.root := by
-  rw [splice_root_of_ne hj, Equiv.apply_symm_apply, spliceSphere_inl]
+    (hj : j ≠ T.root) : spliceSphere u v (T.splice j R l hleaf).root = u T.root := by
+  rw [splice_root_of_ne hj, spliceSphere_spliceInl]
 
 /-- **The sphere of the root of the spliced tree is that of the root of `R`** when `j` is the root
 of `T`; in particular it takes at `∞` the value of the sphere of the root of `R` at `∞`. -/
 theorem spliceSphere_splice_root_of_eq (u : T.ι → OnePoint ℂ → M) (v : R.ι → OnePoint ℂ → M)
     (hl : l ≠ R.root) (hj : j = T.root) :
-    spliceSphere u v (eraseEquiv (T.splice j R l hleaf).root) = v R.root := by
-  rw [splice_root_of_eq hl hj, Equiv.apply_symm_apply, spliceSphere_inr]
+    spliceSphere u v (T.splice j R l hleaf).root = v R.root := by
+  rw [splice_root_of_eq hl hj, spliceSphere_spliceInr]
 
 /-- **The spheres of a spliced tree are attached** when those of `T` and of `R` are attached and
 they agree at the two new nodes: the sphere of the root of `R` takes at `∞` the value of the
@@ -441,45 +553,45 @@ theorem isAttached_spliceSphere {u : T.ι → OnePoint ℂ → M} {v : R.ι → 
     (hu : T.IsAttached u) (hv : R.IsAttached v)
     (hroot : ∀ i, T.parent j = some i → v R.root ∞ = u i (equivRealProdCLM.symm (T.w j) : ℂ))
     (hl : ∀ p, R.parent l = some p → v p (equivRealProdCLM.symm (R.w l) : ℂ) = u j ∞) :
-    (T.splice j R l hleaf).IsAttached fun x ↦ spliceSphere u v (eraseEquiv x) := by
+    (T.splice j R l hleaf).IsAttached (spliceSphere u v) := by
   refine isAttached_iff.2 fun x y hxy ↦ ?_
-  obtain ⟨⟨x, hx⟩, rfl⟩ := eraseEquiv.symm.surjective x
-  obtain ⟨⟨y, hy⟩, rfl⟩ := eraseEquiv.symm.surjective y
-  have hxy := splice_parent_eq_some_iff.1 hxy
-  simp only [Equiv.apply_symm_apply, erase_w] at hxy ⊢
+  obtain ⟨⟨x, hx⟩, rfl⟩ := (T.spliceEquiv j R l hleaf).surjective x
+  obtain ⟨⟨y, hy⟩, rfl⟩ := (T.spliceEquiv j R l hleaf).surjective y
+  rw [splice_parent_eq_some_iff, Equiv.symm_apply_apply, Equiv.symm_apply_apply] at hxy
+  rw [splice_w, spliceSphere_def, spliceSphere_def, Equiv.symm_apply_apply,
+    Equiv.symm_apply_apply]
+  dsimp only
   rcases hxy with h | ⟨h, h'⟩
-  · simp only [eraseW_apply]
-    rw [ite_eq_right fun e ↦ hy (Option.some_injective _ (h.symm.trans e))]
+  · have hxj : x ≠ .inl j := by
+      rintro rfl
+      exact hy (Option.some_injective _ (h.symm.trans insertParent_inl_self))
+    rw [ite_eq_right hxj]
     rcases y with a | r'
     · rcases insertParent_eq_some_inl_iff.1 h with ⟨b, rfl, -, hb⟩ | ⟨rfl, hj⟩
-      · rw [spliceSphere_inl, spliceSphere_inl, Sum.elim_inl]
-        exact hu.apply_infty hb
-      · rw [spliceSphere_inr, spliceSphere_inl, Sum.elim_inr, R.w_root]
+      · exact hu.apply_infty hb
+      · rw [Sum.elim_inr, Sum.elim_inr, R.w_root]
         exact hroot a hj
     · rcases insertParent_eq_some_inr_iff.1 h with ⟨r, rfl, hr⟩ | ⟨-, rfl⟩
-      · rw [spliceSphere_inr, spliceSphere_inr, Sum.elim_inr]
-        exact hv.apply_infty hr
+      · exact hv.apply_infty hr
       · exact absurd rfl hy
   · obtain rfl := (insertParent_eq_some_inr_iff_eq_inl hleaf).1 h
-    simp only [eraseW_apply]
-    rw [ite_eq_left h, Sum.elim_inr, spliceSphere_inl]
+    rw [ite_eq_left rfl, Sum.elim_inl]
     cases hp : R.parent l with
     | none =>
       obtain rfl := (R.parent_eq_none_iff l).1 hp
       rw [insertParent_inr_root] at h'
       obtain ⟨i, hi, rfl⟩ := Option.map_eq_some_iff.1 h'
-      rw [spliceSphere_inl, R.w_root]
+      rw [Sum.elim_inl, R.w_root]
       exact hu.apply_infty hi
     | some p =>
       rw [insertParent_inr_of_parent_eq_some hp, Option.some_inj] at h'
       subst h'
-      rw [spliceSphere_inr]
       exact (hl p hp).symm
 
 /-- **Spheres of `R` that are all constant at the value of the sphere of `j` at `∞`** give,
 with attached spheres on `T`, attached spheres on the spliced tree. -/
 theorem isAttached_spliceSphere_const {u : T.ι → OnePoint ℂ → M} (hu : T.IsAttached u) :
-    (T.splice j R l hleaf).IsAttached fun x ↦ spliceSphere u (fun _ _ ↦ u j ∞) (eraseEquiv x) :=
+    (T.splice j R l hleaf).IsAttached (spliceSphere u fun _ _ ↦ u j ∞) :=
   isAttached_spliceSphere hu (isAttached_const _ _) (fun _ hi ↦ hu.apply_infty hi)
     fun _ _ ↦ rfl
 
@@ -492,19 +604,17 @@ lemma applies to a sum written with any instance on them, such as the tree's own
 theorem sum_spliceSphere {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β)
     (u : T.ι → OnePoint ℂ → M) (v : R.ι → OnePoint ℂ → M)
     {_ : Fintype (T.splice j R l hleaf).ι} [Fintype {r : R.ι // r ≠ l}] :
-    ∑ x : (T.splice j R l hleaf).ι, f (spliceSphere u v (eraseEquiv x)) =
+    ∑ x : (T.splice j R l hleaf).ι, f (spliceSphere u v x) =
       ∑ a, f (u a) + ∑ r : {r : R.ι // r ≠ l}, f (v r) := by
-  refine (Fintype.sum_equiv (eraseEquiv.trans <| Equiv.subtypeSum.trans
-    (Equiv.sumCongr (Equiv.subtypeUnivEquiv fun _ ↦ Sum.inl_ne_inr)
-      (Equiv.subtypeEquivRight fun _ ↦ not_congr Sum.inr.inj_iff))) _
-    (Sum.elim (fun a ↦ f (u a)) fun r : {r : R.ι // r ≠ l} ↦ f (v r)) ?_).trans
-    (Fintype.sum_sum_type (Sum.elim (fun a ↦ f (u a)) fun r : {r : R.ι // r ≠ l} ↦ f (v r)))
-  -- `Equiv.subtypeSum` and `spliceSphere` are defined by cases on `Sum`, and Mathlib states no
-  -- lemma for the values of the former, so both sides agree by `rfl` on each case.
-  intro x
-  obtain ⟨⟨a | r, h⟩, rfl⟩ := eraseEquiv.symm.surjective x
-  all_goals simp only [Equiv.trans_apply, Equiv.apply_symm_apply]
-  all_goals rfl
+  refine ((Fintype.sum_bijective (Sum.elim (T.spliceInl j R l hleaf) (T.spliceInr j R l hleaf))
+    ⟨(T.spliceInl_injective j R l hleaf).sumElim (T.spliceInr_injective j R l hleaf)
+      (T.spliceInl_ne_spliceInr j R l hleaf), fun x ↦ ?_⟩
+    (Sum.elim (fun a ↦ f (u a)) fun r ↦ f (v r)) _ ?_).symm.trans
+    (Fintype.sum_sum_type _))
+  · induction x using splice_induction with
+    | inl a => exact ⟨.inl a, rfl⟩
+    | inr r => exact ⟨.inr r, rfl⟩
+  · rintro (a | r) <;> simp
 
 end Sphere
 
@@ -512,60 +622,52 @@ end Sphere
 children as in `T`, the root of `R` standing for `j` under the parent of `j`. -/
 theorem natCard_parent_eq_some_le_natCard_splice_inl (hl : l ≠ R.root) (a : T.ι) :
     Nat.card {b // T.parent b = some a} ≤
-      Nat.card {b // (T.splice j R l hleaf).parent b =
-        some (eraseEquiv.symm ⟨.inl a, Sum.inl_ne_inr⟩ : (T.splice j R l hleaf).ι)} := by
+      Nat.card {b // (T.splice j R l hleaf).parent b = some (T.spliceInl j R l hleaf a)} := by
   classical
   refine Nat.card_le_card_of_injective (fun b ↦ if h : b.val = j then
-      ⟨eraseEquiv.symm ⟨.inr R.root, fun e ↦ hl (Sum.inr_injective e).symm⟩,
-        splice_parent_eq_some_iff.2 <| .inl <| by
-          simpa only [Equiv.apply_symm_apply] using
-            insertParent_eq_some_inl_iff.2 <| .inr ⟨rfl, h ▸ b.property⟩⟩
-    else ⟨eraseEquiv.symm ⟨.inl b.val, Sum.inl_ne_inr⟩, splice_parent_eq_some_iff.2 <| .inl <| by
-      simpa only [Equiv.apply_symm_apply] using
-        insertParent_eq_some_inl_iff.2 <| .inl ⟨b.val, rfl, h, b.property⟩⟩) fun b b' e ↦ ?_
-  have e := congrArg (fun c ↦ (eraseEquiv c.val).val) e
+      ⟨T.spliceInr j R l hleaf ⟨R.root, hl.symm⟩, by
+        have hb := b.property
+        rw [h] at hb
+        rw [splice_parent_spliceInr_root, hb, Option.map_some]⟩
+    else ⟨T.spliceInl j R l hleaf b.val, by
+      rw [splice_parent_spliceInl_of_ne h, b.property, Option.map_some]⟩) fun b b' e ↦ ?_
+  have e := congrArg Subtype.val e
   by_cases hb : b.val = j <;> by_cases hb' : b'.val = j <;>
-    simp only [hb, hb', dite_true, dite_false, Equiv.apply_symm_apply] at e
+    simp only [hb, hb', dite_true, dite_false] at e
   · exact Subtype.ext (hb.trans hb'.symm)
-  · exact absurd e Sum.inr_ne_inl
-  · exact absurd e Sum.inl_ne_inr
-  · exact Subtype.ext (Sum.inl_injective e)
+  · exact absurd e (spliceInr_ne_spliceInl _ _ _ _ _ _ _)
+  · exact absurd e (spliceInl_ne_spliceInr _ _ _ _ _ _ _)
+  · exact Subtype.ext (spliceInl_injective _ _ _ _ _ e)
 
 /-- **A level of `R` other than `l` keeps its children in the spliced tree**: it has there at
 least as many children as in `R`, the level `j` standing for `l` under the parent of `l`. -/
-theorem natCard_parent_eq_some_le_natCard_splice_inr {r : R.ι} (hr : r ≠ l) :
+theorem natCard_parent_eq_some_le_natCard_splice_inr (r : {r : R.ι // r ≠ l}) :
     Nat.card {b // R.parent b = some r} ≤
-      Nat.card {b // (T.splice j R l hleaf).parent b =
-        some (eraseEquiv.symm ⟨.inr r, fun e ↦ hr (Sum.inr_injective e)⟩ :
-          (T.splice j R l hleaf).ι)} := by
+      Nat.card {b // (T.splice j R l hleaf).parent b = some (T.spliceInr j R l hleaf r)} := by
   classical
   refine Nat.card_le_card_of_injective (fun b ↦ if h : b.val = l then
-      ⟨eraseEquiv.symm ⟨.inl j, Sum.inl_ne_inr⟩, splice_parent_eq_some_iff.2 <| .inr <| by
-        simpa only [Equiv.apply_symm_apply] using
-          ⟨insertParent_inl_self, insertParent_inr_of_parent_eq_some (h ▸ b.property)⟩⟩
-    else ⟨eraseEquiv.symm ⟨.inr b.val, fun e ↦ h (Sum.inr_injective e)⟩,
-      splice_parent_eq_some_iff.2 <| .inl <| by
-        simpa only [Equiv.apply_symm_apply] using insertParent_inr_of_parent_eq_some b.property⟩)
+      ⟨T.spliceInl j R l hleaf j, splice_parent_spliceInl_self (h ▸ b.property :)⟩
+    else ⟨T.spliceInr j R l hleaf ⟨b.val, h⟩,
+      splice_parent_spliceInr_of_parent_eq_some (r := ⟨b.val, h⟩) b.property⟩)
     fun b b' e ↦ ?_
-  have e := congrArg (fun c ↦ (eraseEquiv c.val).val) e
+  have e := congrArg Subtype.val e
   by_cases hb : b.val = l <;> by_cases hb' : b'.val = l <;>
-    simp only [hb, hb', dite_true, dite_false, Equiv.apply_symm_apply] at e
+    simp only [hb, hb', dite_true, dite_false] at e
   · exact Subtype.ext (hb.trans hb'.symm)
-  · exact absurd e Sum.inl_ne_inr
-  · exact absurd e Sum.inr_ne_inl
-  · exact Subtype.ext (Sum.inr_injective e)
+  · exact absurd e (spliceInl_ne_spliceInr _ _ _ _ _ _ _)
+  · exact absurd e (spliceInr_ne_spliceInl _ _ _ _ _ _ _)
+  · have e := spliceInr_injective _ _ _ _ _ e
+    exact Subtype.ext (Subtype.mk.inj e)
 
 /-- **A leaf of `R` other than `l` stays a leaf of the spliced tree.** -/
-theorem splice_parent_ne_some_inr {r : R.ι} (hr : ∀ b, R.parent b ≠ some r) (hrl : r ≠ l)
+theorem splice_parent_ne_some_spliceInr {r : {r : R.ι // r ≠ l}} (hr : ∀ b, R.parent b ≠ some r)
     (b : (T.splice j R l hleaf).ι) :
-    (T.splice j R l hleaf).parent b ≠
-      some (eraseEquiv.symm ⟨.inr r, fun e ↦ hrl (Sum.inr_injective e)⟩ :
-        (T.splice j R l hleaf).ι) := by
+    (T.splice j R l hleaf).parent b ≠ some (T.spliceInr j R l hleaf r) := by
   intro h
-  rw [splice_parent_eq_some_iff, Equiv.apply_symm_apply] at h
+  rw [splice_parent_eq_some_iff, spliceEquiv_symm_spliceInr] at h
   rcases h with h | ⟨-, h⟩ <;>
     rcases insertParent_eq_some_inr_iff.1 h with ⟨b, -, hb⟩ | ⟨-, h⟩
-  exacts [hr b hb, hrl h, hr b hb, hrl h]
+  exacts [hr b hb, r.property h, hr b hb, r.property h]
 
 /-- **Splicing keeps constant levels stable**: if every level of `T`, and every level of `R`
 other than `l`, with a constant sphere has at least two children, so has every level of the
@@ -575,13 +677,15 @@ theorem two_le_natCard_splice_of_spliceSphere_eq {M : Type*} (hl : l ≠ R.root)
     (hT : ∀ a, (∀ z z', u a z = u a z') → 2 ≤ Nat.card {b // T.parent b = some a})
     (hR : ∀ r, r ≠ l → (∀ z z', v r z = v r z') → 2 ≤ Nat.card {b // R.parent b = some r})
     (x : (T.splice j R l hleaf).ι)
-    (hx : ∀ z z', spliceSphere u v (eraseEquiv x) z = spliceSphere u v (eraseEquiv x) z') :
+    (hx : ∀ z z', spliceSphere u v x z = spliceSphere u v x z') :
     2 ≤ Nat.card {b // (T.splice j R l hleaf).parent b = some x} := by
-  obtain ⟨⟨a | r, h⟩, rfl⟩ := eraseEquiv.symm.surjective x
-  all_goals rw [Equiv.apply_symm_apply] at hx
-  · exact (hT a hx).trans (natCard_parent_eq_some_le_natCard_splice_inl hl a)
-  · have hr : r ≠ l := fun e ↦ h (congrArg _ e)
-    exact (hR r hr hx).trans (natCard_parent_eq_some_le_natCard_splice_inr hr)
+  induction x using splice_induction with
+  | inl a =>
+    simp only [spliceSphere_spliceInl] at hx
+    exact (hT a hx).trans (natCard_parent_eq_some_le_natCard_splice_inl hl a)
+  | inr r =>
+    simp only [spliceSphere_spliceInr] at hx
+    exact (hR r r.property hx).trans (natCard_parent_eq_some_le_natCard_splice_inr r)
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
