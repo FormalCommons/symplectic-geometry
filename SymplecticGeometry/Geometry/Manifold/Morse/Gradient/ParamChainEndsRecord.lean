@@ -80,8 +80,8 @@ variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 `xs' = D.c 1` if `bs` and `xs' = xs` otherwise, and `ye' = D.c (n + 1)` if `be` and `ye' = ye`
 otherwise, with `n + 1 = bs.toNat + k + be.toNat`. If `P (0, s, v₀)` is the chain of the tower
 broken along its trajectory, `(D.B 0).read (y₀, 0)` comes from `xs` and is not a critical
-point of `f` when `bs` is false, and `(D.B n).read (0, v₀)` lies on the orbit of a point `x n`
-that runs from `D.c (n + 1)` to `ye ≠ D.c (n + 1)` when `be` is false, then `f ye' < f xs'`. -/
+point of `f` when `bs` is false, and the point `x n` runs from `D.c (n + 1)` to
+`ye ≠ D.c (n + 1)` when `be` is false, then `f ye' < f xs'`. -/
 theorem IsGluingTower.IsBrokenChain.apply_cond_lt_apply_cond
     {ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀} {y₀ : (D.B 0).stable} {s : Y}
     {v₀ : (D.B n).unstable} (hb : ht.IsBrokenChain y₀ s v₀) {bs be : Bool} {k : ℕ}
@@ -89,8 +89,7 @@ theorem IsGluingTower.IsBrokenChain.apply_cond_lt_apply_cond
     (hxs : bs = false → (D.B 0).read (y₀, 0) ∈ (negGradientFlow g hf).unstableSet xs ∧
       (D.B 0).read (y₀, 0) ∉ criticalPoints 𝓘(ℝ, E) f)
     (hye : be = false → x n ∈ (negGradientFlow g hf).unstableSet (D.c (n + 1)) ∧
-      Tendsto (fun t ↦ negGradientFlow g hf t (x n)) atTop (𝓝 ye) ∧ D.c (n + 1) ≠ ye ∧
-      ∃ t, (D.B n).read (0, v₀) = negGradientFlow g hf t (x n)) :
+      Tendsto (fun t ↦ negGradientFlow g hf t (x n)) atTop (𝓝 ye) ∧ D.c (n + 1) ≠ ye) :
     f (cond be (D.c (n + 1)) ye) < f (cond bs (D.c 1) xs) := by
   set φ := negGradientFlow g hf
   -- The levels of the critical points of the first and the last box.
@@ -110,7 +109,7 @@ theorem IsGluingTower.IsBrokenChain.apply_cond_lt_apply_cond
     exact h1.trans_lt (h3.trans_le h2)
   -- At a minimum, `f` drops strictly from `D.c (n + 1)` to `ye`, along the orbit of `x n`.
   have hend : be = false → f ye < f (D.c (n + 1)) := fun hbe ↦ by
-    obtain ⟨hu, hs, hne, -⟩ := hye hbe
+    obtain ⟨hu, hs, hne⟩ := hye hbe
     have h := mem_Ioo_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hne
       ⟨hu, Flow.mem_stableSet.2 hs⟩
     exact h.1.trans h.2
@@ -192,7 +191,8 @@ theorem IsGluingTower.isBrokenChainRecord_of_isBrokenEndChainsChart
     have hfix := (forall_negGradientFlow_eq_self_iff g hf).2 hc
     refine hH₀ hbs ?_
     simp only [hfix, deriv_const]
-  have hne := hb.apply_cond_lt_apply_cond hk (fun hbs ↦ ⟨hxs hbs, hnc hbs⟩) hye
+  have hne := hb.apply_cond_lt_apply_cond hk (fun hbs ↦ ⟨hxs hbs, hnc hbs⟩)
+    fun hbe ↦ ⟨(hye hbe).1, (hye hbe).2.1, (hye hbe).2.2.1⟩
   -- The broken chain is the value of `e` at the corner `0` of the cube.
   have hq : ((0 : Fin k → ℝ), s, v₀) ∈ (univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) :=
     ⟨fun _ _ ↦ ⟨le_rfl, ha⟩, hs, hv₀⟩
