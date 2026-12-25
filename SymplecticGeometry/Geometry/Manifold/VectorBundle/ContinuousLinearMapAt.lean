@@ -23,7 +23,9 @@ isomorphisms onto the fibres is `C^n` as well.
 The first statement reads each `L x v` in the trivialization by Mathlib's
 `contMDiffAt_totalSpace_iff` and `Trivialization.continuousLinearMapAt_apply_of_mem`, and passes
 from vectors to operators on a finite-dimensional space by Tau Ceti's
-`TauCeti.contMDiffAt_clm_apply`. The joint statement follows: in the trivialization, the fibre
+`TauCeti.contMDiffAt_clm_apply`; it takes the same steps as Tau Ceti's
+`ContMDiffAt.contDiffAt_continuousLinearMapAt_trivializationAt`, with a manifold as
+source. The joint statement follows: in the trivialization, the fibre
 coordinate of `L x y` is that family evaluated at `y`, which is `C^n` by Mathlib's
 `ContMDiffAt.clm_apply`. For the last statement, the reading of a family of isomorphisms `A x` in
 the trivialization stays invertible near `x₀`, so its inverse is `C^n` by Mathlib's
@@ -74,9 +76,8 @@ theorem contMDiffAt_continuousLinearMapAt_comp_of_contMDiffAt {f : N → B}
     ContMDiffAt IN 𝓘(𝕜, G →L[𝕜] F) n
       (fun x ↦ ((trivializationAt F V (f x₀)).continuousLinearMapAt 𝕜 (f x)).comp (L x)) x₀ := by
   have hf : ∀ᶠ x in 𝓝 x₀, f x ∈ (trivializationAt F V (f x₀)).baseSet :=
-    (contMDiffAt_totalSpace_iff.1 (hL 0)).1.continuousAt.preimage_mem_nhds
-      ((trivializationAt F V (f x₀)).open_baseSet.mem_nhds
-        (mem_baseSet_trivializationAt F V (f x₀)))
+    (contMDiffAt_totalSpace_iff.1 (hL 0)).1.continuousAt.eventually
+      (FiberBundle.eventually_mem_baseSet_trivializationAt F V (f x₀))
   refine TauCeti.contMDiffAt_clm_apply.2 fun v ↦
     (contMDiffAt_totalSpace_iff.1 (hL v)).2.congr_of_eventuallyEq ?_
   filter_upwards [hf] with x hx
@@ -106,9 +107,8 @@ theorem contMDiffAt_totalSpace_mk_apply_of_contMDiffAt {f : N → B}
       (fun p : N × G ↦ TotalSpace.mk' F (f p.1) (L p.1 p.2)) (x₀, y₀) := by
   have hf : ContMDiffAt IN IB n f x₀ := (contMDiffAt_totalSpace_iff.1 (hL 0)).1
   have hb : ∀ᶠ p in 𝓝 (x₀, y₀), f p.1 ∈ (trivializationAt F V (f x₀)).baseSet :=
-    (hf.continuousAt.comp continuousAt_fst).preimage_mem_nhds
-      ((trivializationAt F V (f x₀)).open_baseSet.mem_nhds
-        (mem_baseSet_trivializationAt F V (f x₀)))
+    (hf.continuousAt.comp continuousAt_fst).eventually
+      (FiberBundle.eventually_mem_baseSet_trivializationAt F V (f x₀))
   refine contMDiffAt_totalSpace_iff.2 ⟨hf.comp (f := Prod.fst) (x₀, y₀) contMDiffAt_fst, ?_⟩
   refine (((contMDiffAt_continuousLinearMapAt_comp_of_contMDiffAt hL).comp (x₀, y₀)
     contMDiffAt_fst).clm_apply contMDiffAt_snd).congr_of_eventuallyEq ?_
@@ -142,8 +142,8 @@ theorem contDiffAt_continuousLinearEquiv_symm_comp_of_contMDiffAt {f : D → B}
   have : CompleteSpace G := FiniteDimensional.completeSpace 𝕜 G
   set e := trivializationAt F V (f x₀)
   have hf : ∀ᶠ x in 𝓝 x₀, f x ∈ e.baseSet :=
-    ((contMDiffAt_totalSpace_iff.1 (hA 0)).1.continuousAt).preimage_mem_nhds
-      (e.open_baseSet.mem_nhds (mem_baseSet_trivializationAt F V (f x₀)))
+    (contMDiffAt_totalSpace_iff.1 (hA 0)).1.continuousAt.eventually
+      (FiberBundle.eventually_mem_baseSet_trivializationAt F V (f x₀))
   have hinv := e.isInvertible_continuousLinearMapAt_comp (R := 𝕜)
     (mem_baseSet_trivializationAt F V (f x₀)) (A x₀)
   refine ((hinv.contDiffAt_map_inverse.comp x₀
