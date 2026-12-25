@@ -28,7 +28,7 @@ are the parallel fields along `γ`. Neither a metric nor a torsion condition on 
 By `CovariantDerivative.eq_of_alongCurve_add_eq_zero` with `S = univ`, the solution is unique.
 
 The proof glues local solutions with the library's
-`Real.exists_forall_of_locally_exists_of_unique`, for the property of being smooth at a parameter
+`exists_forall_of_locally_exists_of_unique`, for the property of being smooth at a parameter
 and solving the equation there, which depends only on the germ of the field. Around each
 parameter there is an open set on which solutions exist with any value at any of its parameters
 (`CovariantDerivative.exists_isOpen_forall_exists_contMDiffOn_alongCurve_add_eq_zero`), and two
@@ -112,7 +112,7 @@ theorem exists_contMDiff_alongCurve_add_eq_zero [ContMDiffCovariantDerivative co
   obtain ⟨W₀, hW₀s₀, hW₀⟩ := hloc s₀
   obtain ⟨V₀, hV₀s₀, hV₀⟩ := hW₀ s₀ (mem_of_mem_nhds hW₀s₀) v
   -- Glue the property of being smooth at `r` and solving the equation there.
-  obtain ⟨V, hVs₀, hV⟩ := Real.exists_forall_of_locally_exists_of_unique
+  obtain ⟨V, hVs₀, hV⟩ := exists_forall_of_locally_exists_of_unique
     (p := fun r (V : ∀ s, TangentSpace I (γ s)) ↦
       ContMDiffAt 𝓘(ℝ) I.tangent ∞ (fun s ↦ TotalSpace.mk' E (γ s) (V s)) r ∧
         cov.alongCurve γ V r + A r (V r) = 0)

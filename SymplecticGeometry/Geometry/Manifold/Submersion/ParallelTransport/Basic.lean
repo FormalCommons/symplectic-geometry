@@ -67,7 +67,7 @@ the same equation on `B` on the interval, so they agree there
 
 Finally it glues these local lifts into a lift over all of `ℝ`
 (`TauCeti.IsEhresmannConnection.exists_isHorizontalMap_lift`), by the library's
-`Real.exists_forall_of_locally_exists_of_unique`. The property glued is local in time: near `r`
+`exists_forall_of_locally_exists_of_unique`. The property glued is local in time: near `r`
 the curve agrees with a `C^n` horizontal curve, and at `r` it lies over `γ`. Lifts over one
 trivialization give it on an open interval around each time, through any point over `γ`, and two
 curves with it on an open interval that agree at one time agree on all of it: near each time
@@ -539,7 +539,7 @@ theorem exists_isHorizontalMap_lift (hn : 1 ≤ n)
       hγc (Ioo_subset_Icc_self hr)⟩⟩
   obtain ⟨U, hU, h⟩ := hlift s
   obtain ⟨c₀, hc₀s, hc₀⟩ := h s (mem_of_mem_nhds hU) x hx
-  obtain ⟨c, hcs, hc⟩ := Real.exists_forall_of_locally_exists_of_unique (β := fun _ ↦ P) (p := p)
+  obtain ⟨c, hcs, hc⟩ := exists_forall_of_locally_exists_of_unique (β := fun _ ↦ P) (p := p)
     (fun r c₁ c₂ h₁₂ ⟨⟨c', hc', hh', he⟩, hγr⟩ ↦
       ⟨⟨c', hc', hh', (he.and h₁₂).mono fun _ h ↦ h.1.trans h.2⟩, h₁₂.self_of_nhds ▸ hγr⟩)
     (fun t ↦ by
