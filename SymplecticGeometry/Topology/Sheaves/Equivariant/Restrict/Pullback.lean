@@ -70,15 +70,16 @@ invariant pushforward of the restriction of `p^* F'` to `(p ≫ q)⁻¹ U`, alon
 by definition. -/
 noncomputable def invariantPushforwardRestrictPullbackIso :
     invariantPushforward (((e'.comap π).pullback p hp).restrict _
-        (mapsTo_map_obj_of_apply_eq _ (comp_apply_eq_comp_apply π p q hp hq) U))
+        (mapsTo_map_obj_of_apply_eq _ (comp_apply_eq_of_semiconj_of_apply_eq π hp hq) U))
         (U.ofHomRestrictPreimage (p ≫ q))
-        (restrictPreimage_restrictAction_apply _ (comp_apply_eq_comp_apply π p q hp hq) U) ≅
+        (restrictPreimage_restrictAction_apply _ (comp_apply_eq_of_semiconj_of_apply_eq π hp hq)
+          U) ≅
       invariantPushforward (((e'.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).comap π).pullback _
           (restrictPreimage_restrictAction_comp_apply hp _ (mapsTo_map_obj_of_apply_eq q hq U)))
         ((((Opens.map q).obj U).ofHomRestrictPreimage p :
           TopCat.of ((Opens.map (p ≫ q)).obj U) ⟶ TopCat.of ((Opens.map q).obj U)) ≫
           U.ofHomRestrictPreimage q)
-        (comp_apply_eq_comp_apply π _ _
+        (comp_apply_eq_of_semiconj_of_apply_eq π
           (restrictPreimage_restrictAction_comp_apply hp _ (mapsTo_map_obj_of_apply_eq q hq U))
           (restrictPreimage_restrictAction_apply q hq U)) :=
   invariantPushforwardMapIso _ _
@@ -112,15 +113,15 @@ pullback along `(p ≫ q)⁻¹ U ⟶ q⁻¹ U` of the restriction of `F'` to `q�
 theorem coe_invariantPushforwardObjEquiv_invariantPushforwardRestrictPullbackIso_hom_app_apply
     (V : Opens U)
     (s : (invariantPushforward (((e'.comap π).pullback p hp).restrict _
-        (mapsTo_map_obj_of_apply_eq _ (comp_apply_eq_comp_apply π p q hp hq) U))
+        (mapsTo_map_obj_of_apply_eq _ (comp_apply_eq_of_semiconj_of_apply_eq π hp hq) U))
         (U.ofHomRestrictPreimage (p ≫ q))
-        (restrictPreimage_restrictAction_apply _ (comp_apply_eq_comp_apply π p q hp hq)
+        (restrictPreimage_restrictAction_apply _ (comp_apply_eq_of_semiconj_of_apply_eq π hp hq)
           U)).obj.obj (op V)) :
     (((((e'.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).comap π).pullback _
         (restrictPreimage_restrictAction_comp_apply hp _
           (mapsTo_map_obj_of_apply_eq q hq U))).invariantPushforwardObjEquiv
         (((Opens.map q).obj U).ofHomRestrictPreimage p ≫ U.ofHomRestrictPreimage q)
-        (comp_apply_eq_comp_apply π _ _
+        (comp_apply_eq_of_semiconj_of_apply_eq π
           (restrictPreimage_restrictAction_comp_apply hp _ (mapsTo_map_obj_of_apply_eq q hq U))
           (restrictPreimage_restrictAction_apply q hq U)) V)
         ((invariantPushforwardRestrictPullbackIso hp hq U e').hom.hom.app (op V) s)).val =
@@ -128,9 +129,10 @@ theorem coe_invariantPushforwardObjEquiv_invariantPushforwardRestrictPullbackIso
           (ofHom_subtypeVal_comp p (Set.mapsTo_preimage p ((Opens.map q).obj U : Set Y')))).hom.app
           F').hom.app (op ((Opens.map (U.ofHomRestrictPreimage (p ≫ q))).obj V))
         ((((e'.comap π).pullback p hp).restrict _
-          (mapsTo_map_obj_of_apply_eq _ (comp_apply_eq_comp_apply π p q hp hq)
+          (mapsTo_map_obj_of_apply_eq _ (comp_apply_eq_of_semiconj_of_apply_eq π hp hq)
             U)).invariantPushforwardObjEquiv (U.ofHomRestrictPreimage (p ≫ q))
-          (restrictPreimage_restrictAction_apply _ (comp_apply_eq_comp_apply π p q hp hq) U) V
+          (restrictPreimage_restrictAction_apply _ (comp_apply_eq_of_semiconj_of_apply_eq π hp hq)
+            U) V
           s).val := by
   rw [invariantPushforwardRestrictPullbackIso_hom]
   exact coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply
@@ -146,7 +148,7 @@ actions and the restriction of `F'` to `q⁻¹ U`. -/
 theorem sheafRestrict_map_toInvariantPushforwardPullbackComp_comp :
     U.sheafRestrict.map (toInvariantPushforwardPullbackComp e' π p hp q hq) ≫
         (((e'.comap π).pullback p hp).sheafRestrictInvariantPushforwardIso (p ≫ q)
-          (comp_apply_eq_comp_apply π p q hp hq) U).hom ≫
+          (comp_apply_eq_of_semiconj_of_apply_eq π hp hq) U).hom ≫
         (invariantPushforwardRestrictPullbackIso hp hq U e').hom =
       (e'.sheafRestrictInvariantPushforwardIso q hq U).hom ≫
         toInvariantPushforwardPullbackComp (e'.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)) π
@@ -165,7 +167,7 @@ theorem sheafRestrict_map_toInvariantPushforwardPullbackComp_comp :
     (restrictPreimage_restrictAction_comp_apply hp _
       (mapsTo_map_obj_of_apply_eq q hq U))).invariantPushforwardObjEquiv
     (((Opens.map q).obj U).ofHomRestrictPreimage p ≫ U.ofHomRestrictPreimage q)
-    (comp_apply_eq_comp_apply π _ _
+    (comp_apply_eq_of_semiconj_of_apply_eq π
       (restrictPreimage_restrictAction_comp_apply hp _ (mapsTo_map_obj_of_apply_eq q hq U))
       (restrictPreimage_restrictAction_apply q hq U)) V).injective
   refine Subtype.ext ?_
@@ -218,7 +220,7 @@ theorem sheafRestrict_mapIso_invariantPushforwardPullbackCompIso_trans
     U.sheafRestrict.mapIso (invariantPushforwardPullbackCompIso e' π p hp q hq hπ hopen hsurj
           horb) ≪≫
         ((e'.comap π).pullback p hp).sheafRestrictInvariantPushforwardIso (p ≫ q)
-          (comp_apply_eq_comp_apply π p q hp hq) U ≪≫
+          (comp_apply_eq_of_semiconj_of_apply_eq π hp hq) U ≪≫
         invariantPushforwardRestrictPullbackIso hp hq U e' =
       e'.sheafRestrictInvariantPushforwardIso q hq U ≪≫
         invariantPushforwardPullbackCompIso (e'.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)) π

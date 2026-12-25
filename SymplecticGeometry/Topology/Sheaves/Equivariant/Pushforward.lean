@@ -210,7 +210,8 @@ theorem pushforwardAction_pushforward (hj : ∀ g y, j (σ g y) = ρ g (j y))
     (hp : ∀ g y, p (ρ g y) = p y) (g : G) :
     (e.pushforward j hj).pushforwardAction p hp g =
       ((Sheaf.pushforwardComp _ j p).inv.app F).hom ≫
-        e.pushforwardAction (j ≫ p) (fun g y ↦ by simp [hj, hp]) g ≫
+        e.pushforwardAction (j ≫ p)
+          (comp_apply_eq_of_semiconj_of_apply_eq (MonoidHom.id G) hj hp) g ≫
         ((Sheaf.pushforwardComp _ j p).hom.app F).hom := by
   refine NatTrans.ext (funext fun ⟨U⟩ ↦ ?_)
   rw [NatTrans.comp_app, NatTrans.comp_app, pushforwardAction_app, pushforwardAction_app,
@@ -231,10 +232,11 @@ is that of `p_* j_* F` for the pushforward structure, through the identification
 actions (`pushforwardAction_pushforward`). -/
 noncomputable def invariantPushforwardCompIso (hj : ∀ g y, j (σ g y) = ρ g (j y))
     (hp : ∀ g y, p (ρ g y) = p y) :
-    e.invariantPushforward (j ≫ p) (fun g y ↦ by simp [hj, hp]) ≅
+    e.invariantPushforward (j ≫ p) (comp_apply_eq_of_semiconj_of_apply_eq (MonoidHom.id G) hj hp) ≅
       (e.pushforward j hj).invariantPushforward p hp :=
   Limits.IsLimit.conePointsIsoOfNatIso
-    (e.isLimitInvariantPushforwardCone (j ≫ p) (fun g y ↦ by simp [hj, hp]))
+    (e.isLimitInvariantPushforwardCone (j ≫ p)
+      (comp_apply_eq_of_semiconj_of_apply_eq (MonoidHom.id G) hj hp))
     ((e.pushforward j hj).isLimitInvariantPushforwardCone p hp)
     (NatIso.ofComponents (fun _ ↦ (Sheaf.pushforwardComp _ j p).app F) fun g ↦ by
       simp only [SingleObj.functor_map, pushforwardActionHom_apply_asHom, Iso.app_hom]
@@ -252,7 +254,8 @@ theorem invariantPushforwardCompIso_hom_comp_invariantPushforwardι
     (hj : ∀ g y, j (σ g y) = ρ g (j y)) (hp : ∀ g y, p (ρ g y) = p y) :
     (e.invariantPushforwardCompIso j p hj hp).hom ≫
         (e.pushforward j hj).invariantPushforwardι p hp =
-      e.invariantPushforwardι (j ≫ p) (fun g y ↦ by simp [hj, hp]) ≫
+      e.invariantPushforwardι (j ≫ p)
+          (comp_apply_eq_of_semiconj_of_apply_eq (MonoidHom.id G) hj hp) ≫
         (Sheaf.pushforwardComp _ j p).hom.app F :=
   Limits.IsLimit.conePointsIsoOfNatIso_hom_comp _ _ _ (SingleObj.star G)
 
@@ -262,12 +265,14 @@ an invariant section of `F` over `(j ≫ p)⁻¹ U` to its restriction along the
 with `j⁻¹ (p⁻¹ U)`. -/
 theorem coe_invariantPushforwardObjEquiv_invariantPushforwardCompIso_hom_app_apply
     (hj : ∀ g y, j (σ g y) = ρ g (j y)) (hp : ∀ g y, p (ρ g y) = p y) (U : Opens X)
-    (s : (e.invariantPushforward (j ≫ p) (fun g y ↦ by simp [hj, hp])).obj.obj (op U)) :
+    (s : (e.invariantPushforward (j ≫ p)
+      (comp_apply_eq_of_semiconj_of_apply_eq (MonoidHom.id G) hj hp)).obj.obj (op U)) :
     (Sheaf.pushforwardObjObjIso j F ((Opens.map p).obj U)).hom
         ((e.pushforward j hj).invariantPushforwardObjEquiv p hp U
           ((e.invariantPushforwardCompIso j p hj hp).hom.hom.app (op U) s)) =
       F.obj.map (eqToHom (congrArg op (Opens.map_comp_obj j p U)))
-        (e.invariantPushforwardObjEquiv (j ≫ p) (fun g y ↦ by simp [hj, hp]) U s :
+        (e.invariantPushforwardObjEquiv (j ≫ p)
+          (comp_apply_eq_of_semiconj_of_apply_eq (MonoidHom.id G) hj hp) U s :
           F.obj.obj (op ((Opens.map (j ≫ p)).obj U))) := by
   have key := congrArg (fun φ ↦ φ.hom.app (op U) ≫ (Sheaf.pushforwardObjObjIso p _ U).hom ≫
       (Sheaf.pushforwardObjObjIso j F ((Opens.map p).obj U)).hom)
