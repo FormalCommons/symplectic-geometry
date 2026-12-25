@@ -61,6 +61,8 @@ glue along such pieces (`Geometry.SimplicialComplex.isPLOn_of_space_cover`).
   nested subcomplexes is piecewise linear.
 * `OrderedTriangulation.isPLMap_restrict_right_iff`: a map into `A` is piecewise linear into the
   restriction exactly when its composite with the inclusion `A → M` is piecewise linear into `s`.
+* `OrderedTriangulation.map_restrict`: restricting and then transporting along a homeomorphism
+  is restricting the transported triangulation.
 * `OrderedTriangulation.isPLMap_of_forall_restrict`,
   `OrderedTriangulation.isPLMap_of_restrict_of_restrict`: a map out of `M` is piecewise linear
   when its restrictions to the polyhedra of finitely many (or two) subcomplexes that cover `M`
@@ -274,6 +276,23 @@ def restrictTopPLHomeomorph :
 @[simp]
 theorem coe_restrictTopPLHomeomorph : ⇑s.restrictTopPLHomeomorph = Subtype.val :=
   (rfl)
+
+/-- **Restriction commutes with transport.** Let `f : M ≃ₜ N` be a homeomorphism and let
+`g : A ≃ₜ B` map each point of `A` as `f` does, where `B` is the image of the polyhedron of `P`
+in the transport `s.map f`. Then transporting the restriction of `s` to `P` along `g` gives the
+restriction of `s.map f` to `P`. -/
+theorem map_restrict {N : Type u} [TopologicalSpace N] (f : M ≃ₜ N) {B : Set N}
+    (hB : B = (s.map f).e '' realizationPolyhedron (s.map f).K P) (g : A ≃ₜ B)
+    (hg : ∀ x, (g x : N) = f x) :
+    (s.restrict P hP A hA).map g = (s.map f).restrict P hP B hB := by
+  have he : ((s.restrict P hP A hA).map g).e = ((s.map f).restrict P hP B hB).e :=
+    Homeomorph.ext fun y => Subtype.ext <| by
+      rw [map_e, Homeomorph.trans_apply, hg, coe_restrict_e_apply, coe_restrict_e_apply, map_e,
+        Homeomorph.trans_apply]
+  -- Both sides have the vertices `P.vertices` and the complex `P.toComplexOnVertices` by the
+  -- exposed definitions of `map` and `restrict`, so they differ at most in the homeomorphism.
+  exact congrArg (fun e => ({ ι := P.vertices, K := P.toComplexOnVertices, e := e } :
+    OrderedTriangulation B)) he
 
 namespace PLHomeomorph
 

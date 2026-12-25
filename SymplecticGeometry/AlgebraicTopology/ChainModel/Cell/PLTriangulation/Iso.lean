@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.Boundary
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.ToPLCell
 
 /-!
@@ -32,6 +33,14 @@ For cells, an isomorphism `f : X ⟶ Y` gives the transport of PL triangulations
 isomorphism of cells from the cell triangulated by `T` to the cell triangulated by `T.map f`
 (`SymplecticGeometry.PLCell.PLTriangulation.toPLCellMapIso`): it is piecewise linear, from a
 triangulation to its push-forward, by `SymplecticGeometry.OrderedTriangulation.PLHomeomorph.ofMap`.
+
+Transport commutes with restriction to the boundary
+(`SymplecticGeometry.PLCell.PLTriangulation.restrictBoundary_map`): restricting `T.map f` to the
+boundary of `Y` gives the restriction of `T` to the boundary of `X`, carried along `f` as a map
+of boundaries (`SymplecticGeometry.PLCell.BoundaryPLTriangulation.map`). Both sides have the
+vertices and the complex of the boundary subcomplex of `T`, so it comes down to restriction of
+an ordered triangulation commuting with its push-forward
+(`SymplecticGeometry.OrderedTriangulation.map_restrict`).
 
 ## Main definitions
 
@@ -65,6 +74,8 @@ triangulation to its push-forward, by `SymplecticGeometry.OrderedTriangulation.P
   `f.idxIso`.
 * `SymplecticGeometry.PLCell.PLTriangulation.isoToPLCell_comp_toPLCellMapIso`: it is the
   isomorphism that makes the square with `isoToPLCell` and `f` commute.
+* `SymplecticGeometry.PLCell.PLTriangulation.restrictBoundary_map`: transport commutes with
+  restriction to the boundary.
 
 ## References
 
@@ -323,6 +334,24 @@ theorem isoToPLCell_comp_toPLCellMapIso (f : X ⟶ Y) :
     T.isoToPLCell ≫ T.toPLCellMapIso f = f ≫ (T.map f).isoToPLCell := by
   ext x
   simp
+
+/-- **Transport commutes with restriction to the boundary.** The restriction to the boundary of
+`Y` of the transport of `T` along `f` is the transport, along the restriction of `f` to the
+boundaries, of the restriction of `T` to the boundary of `X`. -/
+theorem restrictBoundary_map (f : X ⟶ Y) :
+    (T.map f).restrictBoundary (T.map f).boundarySubcomplex_le (T.map f).boundary_eq_image =
+      (T.restrictBoundary T.boundarySubcomplex_le T.boundary_eq_image).map f := by
+  -- The boundary subcomplex of `T` is a subcomplex of the transport of `T` with the boundary of
+  -- `Y` as polyhedron, since the transport has the complex of `T` and the triangulation of `T`
+  -- followed by `f`. These are so by the exposed definition of `map`, which `exact` unfolds.
+  have hY : Y.boundary = (T.triangulation.e.trans f.toPLHomeomorph.toHomeomorph) ''
+      AbstractSimplicialComplex.realizationPolyhedron T.triangulation.K T.boundarySubcomplex := by
+    rw [← Iso.image_boundary f, T.boundary_eq_image, Set.image_image]
+    exact congrArg (· '' _) (funext fun x => by simp)
+  refine ((T.map f).restrictBoundary_eq T.boundarySubcomplex_le hY).symm.trans <|
+    StratifiedPLTriangulation.ext ?_
+  exact (T.triangulation.map_restrict T.boundarySubcomplex_le T.boundary_eq_image _ hY _
+    fun x => Iso.coe_boundaryPLHomeomorph_apply f x).symm
 
 end PLTriangulation
 

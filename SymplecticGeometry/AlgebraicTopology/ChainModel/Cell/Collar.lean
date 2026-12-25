@@ -103,6 +103,8 @@ uses it to extend triangulations from the boundary of a cell over the cell. Here
 
 ## Main results
 
+* `SymplecticGeometry.PLCell.Iso.image_boundary`: an isomorphism of cells maps the boundary onto
+  the boundary.
 * `SymplecticGeometry.PLCell.Iso.boundaryPLHomeomorph_id`,
   `SymplecticGeometry.PLCell.Iso.boundaryPLHomeomorph_comp`,
   `SymplecticGeometry.PLCell.Iso.boundaryPLHomeomorph_inv`: the restriction to the boundaries
@@ -285,6 +287,14 @@ boundary. -/
 theorem apply_mem_boundary_iff (f : X ⟶ Y) {x : X} : f x ∈ Y.boundary ↔ x ∈ X.boundary := by
   rw [mem_boundary_iff, mem_boundary_iff, Iso.stratum_apply, ← (Iso.idxIso f).map_top,
     Ne, Ne, (Iso.idxIso f).apply_eq_iff_eq]
+
+/-- An isomorphism of cells maps the boundary onto the boundary. -/
+theorem image_boundary (f : X ⟶ Y) : f '' X.boundary = Y.boundary := by
+  ext y
+  refine ⟨?_, fun hy => ⟨inv f y, ?_, IsIso.inv_hom_id_apply f y⟩⟩
+  · rintro ⟨x, hx, rfl⟩
+    exact (apply_mem_boundary_iff f).mpr hx
+  · rwa [← apply_mem_boundary_iff f, IsIso.inv_hom_id_apply]
 
 /-- An isomorphism of cells restricts to a piecewise-linear homeomorphism of their
 boundaries. -/
