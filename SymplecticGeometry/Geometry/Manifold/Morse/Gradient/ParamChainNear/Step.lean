@@ -37,6 +37,10 @@ and appends the piece of box `k + 1` along `u`
 
 * `IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory`: near `u₀`, a chain through
   `k + 1` boxes along the orbits of `u` continues through box `k + 1`.
+* `IsGluingTower.IsBrokenChain.exists_entrance_succ_eq_read`: the broken chain enters each box
+  after the first at a point read on the stable factor of that box.
+* `IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_succ_mem_orbit`: near `u₀`, the
+  exit of one box and the entrance into the next lie on one orbit of `u`.
 
 The case where box `k + 1` is the last box and `q` is its critical point `D.c (k + 2)` is left
 out: there the broken chain may leave the box at `q` itself, and the piece of

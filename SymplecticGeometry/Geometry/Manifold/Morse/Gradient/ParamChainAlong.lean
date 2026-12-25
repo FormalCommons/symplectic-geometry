@@ -36,7 +36,8 @@ outside these levels, the point of `u` is `p` or `q`, whose orbit is a single po
   trajectory that it records, against itself.
 * `SymplecticGeometry.BoxChainData.RunsAlongBrokenTrajectory.flowMove`,
   `SymplecticGeometry.BoxChainData.RunsAlongBrokenTrajectory.init`: the condition is kept when the
-  chain is moved along its orbits and when it is restricted to its first boxes.
+  chain is moved along its orbits and when it is restricted to its first boxes;
+  `SymplecticGeometry.BoxChainData.RunsAlongBrokenTrajectory.of_init` extends it by one box.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.mem_chainOrbits_of_runsAlongBrokenTrajectory`:
   a chain that runs along the orbits of a broken trajectory `u` against the broken chain has
   every point of `u` on its orbits (`BoxChainData.chainOrbits`), provided that `u` rests, strictly
