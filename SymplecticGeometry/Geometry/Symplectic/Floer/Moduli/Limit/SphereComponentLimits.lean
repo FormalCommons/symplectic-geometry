@@ -247,7 +247,9 @@ structure SphereBubbleTreeLimit (e : M → F) (δ η : ℝ) (x : ℕ → Traject
   r : ℝ
   /-- The limit sphere. -/
   w₀ : OnePoint ℂ → M
+  /-- The radius is greater than `1`. -/
   one_lt_r : 1 < r
+  /-- The radius is less than `2`. -/
   r_lt_two : r < 2
   /-- The limit sphere is smooth. -/
   contMDiff : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w₀
