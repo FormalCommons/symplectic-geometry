@@ -650,8 +650,12 @@ For a locally orientable atlas with boundary `𝒜` on a Hausdorff `X`, with
   `virtualOrientationSheaf_shortExact`: the sequence $0\to\mathfrak
   o_{X\,\mathrm{rel}\,\partial}\to\mathfrak o_X\to i_*\mathfrak
   o_{\partial X}\to0$, with $\mathfrak o_{\partial X}$ the virtual
-  orientation sheaf of `𝒜.boundaryAtlas`, from `orientationSheaf_shortExact`
-  on the charts;
+  orientation sheaf of `𝒜.boundaryAtlas` and the last map
+  `virtualOrientationSheafBoundaryMap`, glued from signed boundary maps of
+  the charts. These two are in
+  `Topology/ImplicitAtlas/VirtualOrientationBoundary.lean`, beside this
+  file, with the boundary maps of the charts in two files before it, as
+  *The boundary map of the virtual orientation sheaf* below says;
 - `virtualOrientationSheafRestrictIso`: a subatlas has the same virtual
   orientation sheaf, through the unique isomorphism (shrinkings are in
   `Shrinking.lean`);
@@ -661,6 +665,148 @@ Milestone line, on `virtualOrientationSheaf`,
 and `virtualOrientationRelBoundary`: *Virtual orientation sheaf* (`2JTFD`,
 `TRYF2@1`). About 900 lines; its issue may split the gluing (the first three
 items) from the rest.
+
+#### The boundary map of the virtual orientation sheaf
+
+Notation, for a finite `I`: $e_I$ = `Module.finrank ℝ (∀ α : I, E α)`;
+$\partial V_I$ = `𝒜.boundaryAtlas.footprint I`, which is $V_I\cap\partial X$
+seen in `bd` (Tau Ceti's `footprint_boundaryAtlas`); $i_I\colon\partial
+V_I\to V_I$ and $i\colon\partial X\to X$ the inclusions; $\iota_I\colon
+V_I\to X$ and $\iota^\partial_I\colon\partial V_I\to\partial X$ those of the
+footprints; $\mathcal L^\partial_I$ the chart sheaf
+`chartOrientationSheaf` of `𝒜.boundaryAtlas.toImplicitAtlasWithBoundary`
+at `I`. Let $\delta_I\colon\mathcal L_I\to(i_I)_*\mathcal L^\partial_I$ be
+the *raw* chart map: `orientationSheafBoundaryMap` on $X_I^{\rm reg}$, with
+the charts `regLocusChartedSpace I`, its target read in the regular locus
+of the boundary atlas through `regLocusBoundaryInclusion` (an open
+embedding onto it, `Boundary/RegLocusBoundary.lean`) and
+`OrientationSheaf/Homeomorph.lean`; restricted to $Z_I$, whose points on
+$\partial X_I^{\rm reg}$ form the regular zero set of the boundary atlas;
+twisted by $k\otimes\mathfrak o_{E_I}^\vee$, with the identity on the
+twist; and passed to $\Gamma_I$-invariants of the pushforward to $V_I$. For
+$\dim X_I^{\rm reg}=0$ the model is not a half-space, $\partial X_I^{\rm
+reg}$ is empty and $\delta_I=0$.
+
+**The sign.** Let $I\subseteq J$ and $r=e_J-e_I=\dim E_{J\setminus I}$.
+Near the slice over $X_I^{\rm reg}$, the comparison
+`chartOrientationSheafRestrictIso` writes the orientation of $X_J^{\rm reg}$
+as $a\times u$, with $a$ in the line of the normal factor $E_{J\setminus
+I}$ (written first, `Orientation/Cross/Line.lean`) and $u$ in that of
+$X_I^{\rm reg}$, cancels $a$ against $\mathfrak o_{E_{J\setminus I}}^\vee$,
+and splits $\mathfrak o_{E_J}$ with a Koszul sign that depends on $e_I$
+and $r$ only, so is the same for $\mathcal L$ and for $\mathcal
+L^\partial$. The boundary of $X_J^{\rm reg}$ near the slice is
+$E_{J\setminus I}$ times that of $X_I^{\rm reg}$, and the connecting map
+satisfies $\delta(a\times u)=(-1)^r\,a\times\delta u$. So on
+$U\subseteq V_I\cap V_J$ the raw maps satisfy
+$\varphi^\partial_{IJ}\circ\delta_I=(-1)^{r}\,\delta_J\circ\varphi_{IJ}$, for
+$\varphi_{IJ}$ the comparison of $\mathcal L_I$ with $\mathcal L_J$ and
+$\varphi^\partial_{IJ}$ that of the boundary atlas, on the preimage of
+$U$ in $\partial X$ (both pushed forward to $U$). The library puts the sign
+on the chart maps:
+
+$$\delta'_I=(-1)^{e_I}\,\delta_I,$$
+
+`chartOrientationSheafBoundaryMap 𝒜 k I`. Then
+$\varphi^\partial_{IJ}\circ\delta'_I=\delta'_J\circ\varphi_{IJ}$ with no
+sign, and the maps glue.
+
+**Why the sign is put there, and only there.**
+
+- Gluing fixes it up to one constant. If maps $\varepsilon_I\delta_I$ with
+  $\varepsilon_I=\pm1$ glue, then $\varepsilon_I=(-1)^{r}\varepsilon_J$
+  wherever $V_I\cap V_J$ meets $\partial X$, so $(-1)^{e_I}\varepsilon_I$
+  takes one value on every chain of such overlaps. The library takes it to
+  be $1$ for every `I`, so that $\delta'_\varnothing=
+  \delta_\varnothing$: for the atlas of a manifold with boundary (no
+  obstruction spaces) the boundary map is `orientationSheafBoundaryMap`
+  itself. The other choice that #21026 mentions, $(-1)^{\dim X_I^{\rm
+  reg}}=(-1)^{d+e_I}$, differs from this one by $(-1)^d$ for every chart.
+- The comparison isomorphisms are on `main`, with their cocycle identity,
+  `virtualOrientationSheaf`, `virtualOrientationSheafChartIso` and the
+  sheaf $\mathfrak o_{\partial X}$ of the boundary atlas built from them;
+  a sign there would change all of these. The glued map has no index, so it
+  cannot carry a sign that depends on `I`.
+- The signs of the virtual complexes do not depend on the chart. Tau Ceti's
+  cone and the reindexing of `Boundary/Comparison.lean` give the sign
+  $(-1)^{q+1}$ in cochain degree $q$ (`boundaryPartialVirtualComplexIso`),
+  and `virtualComplexReindexIso` the sign $(-1)^{n(q-d)}$; both depend on
+  degrees only, so in $H^0$ they give one sign for all intervals and cannot
+  stand in for $(-1)^{e_I}$. On a diagonal interval $(I,I)$ of a finite
+  subatlas $B$, Pardon's Lemma 4.3.2 reads the absolute partial complex
+  through the chains of $E_{B\setminus I}\times X_I^{\rm reg}$ relative to
+  $E_{B\setminus I}\times\partial X_I^{\rm reg}$, with coefficients in
+  $\mathfrak o_{E_B}^\vee$ and the factor $E_{B\setminus I}$ first, as in
+  Tau Ceti's deformation space inside $E_B\times\mathbb R^B\times X_J$.
+  There the cone's projection on $H^0$ is, by the same formula,
+  $(-1)^{\dim E_B-e_I}$ times $\delta_I$, that is $(-1)^{\dim E_B}$ times
+  $\delta'_I$, a sign fixed by `B`. So the boundary square of the $H^0$
+  isomorphisms of `PartialComplex/Purity.lean` (#17426), and
+  `absoluteVirtualCohomologyIso_naturality_boundary` (#17427), hold with
+  `virtualOrientationSheafBoundaryMap` up to a sign that depends only on
+  $d$, $\dim E_B$ and the conventions of the cone; each states that sign.
+  It does not depend on the interval, since those isomorphisms commute with
+  the weighted arrows (the local cross-product formula, with the factor
+  $|\Gamma_{J\setminus J'}|^{-1}$, which stays as it is) and the glued map
+  is a single map. If the isomorphisms that #17426 builds off the diagonal
+  carry a sign that varies with the interval, as the directions of
+  $t\in\mathbb R^I$ can give, it is corrected in those isomorphisms, not in
+  $\delta'_I$, which the gluing fixes.
+
+Pardon leaves this sign implicit: the boundary map is odd in his graded
+convention. `ERRATA.md` records how to translate (*Signs of the boundary
+maps of the virtual orientation sheaf on the charts*).
+
+**Files**, in the order to build them:
+
+1. `Topology/ImplicitAtlas/Boundary/ChartOrientationSheaf.lean` (#26867):
+   `footprintBoundaryInclusion I : C(𝒜.boundaryAtlas.footprint I,
+   𝒜.footprint I)`, the inclusion $i_I$;
+   `chartOrientationSheafBoundaryMap 𝒜 k I : 𝒜.chartOrientationSheaf k I ⟶
+   (Sheaf.pushforward _ (ofHom (𝒜.footprintBoundaryInclusion I))).obj
+   (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k I)`,
+   the map $\delta'_I$ above, with `chartOrientationSheafBoundaryMap_def`
+   and its value on germs at points of $Z_I\cap\partial X_I$, through
+   `orientationSheafBoundaryMap_germ`; the $\Gamma_I$-equivariance of the
+   map on $X_I^{\rm reg}$, from the naturality of
+   `orientationSheafBoundaryMap` under homeomorphisms and
+   `regLocusBoundaryInclusion_act`; and, with `hΓ`,
+   `chartOrientationSheaf_shortExact`: $0\to(j_I)_!j_I^*\mathcal
+   L_I\to\mathcal L_I\to(i_I)_*\mathcal L^\partial_I\to0$ is short exact on
+   $V_I$, from `orientationSheaf_shortExact`, since restriction to $Z_I$,
+   the twist, the pushforward along the finite map $Z_I\to V_I$ and
+   invariants under a finite group of invertible order are exact.
+2. `Topology/ImplicitAtlas/Boundary/ChartOrientationRestrict.lean`
+   (#26868): `chartOrientationSheafBoundaryMap_restrictIso`, for `h : I ⊆ J`
+   and `U ⊆ V_I ∩ V_J`, the equation
+   $\varphi^\partial_{IJ}\circ\delta'_I=\delta'_J\circ\varphi_{IJ}$ on `U`,
+   with `chartOrientationSheafRestrictIso` of `𝒜` and, on the preimage of
+   `U` in `bd`, of the boundary atlas, transported by the pushforward along
+   $i$. It is checked on germs at points of $Z_J$, as
+   `chartOrientationSheafRestrictIso_trans` is. Its step on the slice is
+   the formula $\delta(a\times u)=(-1)^r\,a\times\delta u$ for
+   `IsNormalCoordinate.sliceOrientationSheafIso`, which is stated for any
+   manifold with boundary beside that isomorphism
+   (`OrientationSheaf/Slice/`), and is where the sign $(-1)^r$ is proved.
+3. `Topology/ImplicitAtlas/VirtualOrientationBoundary.lean` (#26866,
+   #26869): `virtualOrientationRelBoundary` as above;
+   `virtualOrientationSheafBoundaryMap 𝒜 k : virtualOrientationSheaf 𝒜 k ⟶
+   (Sheaf.pushforward _ (ofHom ⟨Subtype.val, _⟩)).obj
+   (virtualOrientationSheaf 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary k)`,
+   for `𝒜.boundaryAtlas` locally orientable by
+   `IsLocallyOrientable.boundaryAtlas`. Pushforward along $i$ is a right
+   adjoint (Mathlib's `TopCat.Sheaf.pullbackPushforwardAdjunction`), so it
+   carries the limit defining $\mathfrak o_{\partial X}$ to a limit, and
+   the map is the lift into it of the family
+   $(\iota_I)_*\delta'_I\circ$`virtualOrientationSheafπ 𝒜 k I`, read in
+   $i_*(\iota^\partial_I)_*\mathcal L^\partial_I$ by
+   $\iota_I\circ i_I=i\circ\iota^\partial_I$; the family is compatible by
+   step 2. With it, `virtualOrientationSheafBoundaryMap_π`: followed by
+   $i_*$ of the projection at `I` of $\mathfrak o_{\partial X}$, it is the
+   projection at `I` followed by $\delta'_I$; and
+   `virtualOrientationSheaf_shortExact`, checked over each $V_I$ through
+   `virtualOrientationSheafFootprintIso`, where it is
+   `chartOrientationSheaf_shortExact`.
 
 ### `Topology/ImplicitAtlas/PartialComplex/Purity.lean`
 
