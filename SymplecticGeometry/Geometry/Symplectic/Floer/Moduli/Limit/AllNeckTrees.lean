@@ -31,7 +31,12 @@ tree are hung below the constant levels of those necks.
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.spliceNecks`: the trees `R j` spliced into the necks
   above the levels `j ∈ N`; its levels are `spliceNecksInl i` for the levels `i` of `T` and
-  `spliceNecksInr j r` for the levels `r ≠ l j` of `R j`, `j ∈ N`.
+  `spliceNecksInr j r` for the levels `r ≠ l j` of `R j`, `j ∈ N`, and `spliceNecksEquiv`
+  matches them with `SpliceNecksLevel T N l`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.spliceRangeNecks`: `spliceNecks` for the levels in
+  the range of `n`, at the leaves `e j none`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.rangeNeckLeaf`: the leaf `e (n a) (some ⟨a, rfl⟩)` of
+  each component `a`, as a level of `spliceRangeNecks`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.spliceAllNeckTrees`: the trees `R j` spliced into the
   necks above the levels in the range of `n`, with the leaf of each component `a` replaced by the
   tree `S a`.
@@ -42,6 +47,10 @@ tree are hung below the constant levels of those necks.
 
 ## Main results
 
+* `SymplecticGeometry.Floer.BubbleLevelTree.spliceNecks_induction`, with `spliceNecksInl_inj`,
+  `spliceNecksInr_inj` and `spliceNecksInl_ne_spliceNecksInr`: the levels of `spliceNecks` are
+  those of `T` and of the trees `R j`, each once; the lemmas `spliceNecks_parent_*` and
+  `spliceNecks_w_*` give their parents and bubbling points.
 * `SymplecticGeometry.Floer.BubbleLevelTree.spliceAllNeckTrees_induction`: every level of the new
   tree comes from `T`, from an `R j` or from an `S a`; with the injectivity lemmas and the lemmas
   `spliceAllNeckTreesInl_ne_spliceAllNeckTreesNeck` and its neighbours, the three embeddings
@@ -79,18 +88,6 @@ open scoped OnePoint
 namespace SymplecticGeometry.Floer.BubbleLevelTree
 
 variable {w₀ : ℝ × ℝ}
-
-/-- A level is not the parent of itself, in the form that a level differs from its parent. -/
-theorem ne_of_parent_eq_some (T : BubbleLevelTree w₀) {i j : T.ι} (h : T.parent i = some j) :
-    j ≠ i := by
-  rintro rfl
-  exact T.parent_ne_some_self _ h
-
-/-- The parent of a level is not a level without children. -/
-theorem ne_of_forall_parent_ne_some {T : BubbleLevelTree w₀} {l : T.ι}
-    (hleaf : ∀ r, T.parent r ≠ some l) {i j : T.ι} (h : T.parent i = some j) : j ≠ l := by
-  rintro rfl
-  exact hleaf i h
 
 section spliceNecks
 
@@ -305,10 +302,10 @@ variable (T N l hleaf)
 of `R j`, pinned at `T.w j`, takes the parent of `j` in `T`, and is the root when `j` is the root
 of `T`; the level `j` takes the parent and the bubbling point that `l j` has in `R j`; every other
 level keeps its parent and its bubbling point. It does at every level of `N` what `splice` does
-at one level.
-
-It is reducible, so that its levels are seen to be the sum `SpliceNecksLevel T N l`. -/
-abbrev spliceNecks : BubbleLevelTree w₀ where
+at one level. It is a plain definition, so that `simp` does not unfold it: its levels are
+matched with `SpliceNecksLevel T N l` by `spliceNecksEquiv`, and those of `T` and of the trees
+`R j` are seen in it through `spliceNecksInl` and `spliceNecksInr`. -/
+def spliceNecks : BubbleLevelTree w₀ where
   ι := SpliceNecksLevel T N l
   fintype := Fintype.ofFinite _
   root := spliceNecksRoot T N l hl
@@ -393,81 +390,187 @@ abbrev spliceNecks : BubbleLevelTree w₀ where
         obtain rfl : r = r₂ := Subtype.ext ((R j).injOn_w r'.val hr hr₂ h)
         rfl
 
+/-- **The levels of `spliceNecks`** are those of `SpliceNecksLevel T N l`: the levels of `T`, and
+for each `j ∈ N` the levels of `R j` other than `l j`. -/
+def spliceNecksEquiv : SpliceNecksLevel T N l ≃ (T.spliceNecks N l hleaf hl).ι :=
+  Equiv.refl _
+
 /-- A level of `T`, as a level of `spliceNecks`. -/
-abbrev spliceNecksInl (i : T.ι) : (T.spliceNecks N l hleaf hl).ι :=
-  .inl i
+def spliceNecksInl (i : T.ι) : (T.spliceNecks N l hleaf hl).ι :=
+  T.spliceNecksEquiv N l hleaf hl (.inl i)
 
 /-- A level `r ≠ l j` of `R j`, for `j ∈ N`, as a level of `spliceNecks`. -/
-abbrev spliceNecksInr (j : N) (r : {r : (R j).ι // r ≠ l j}) : (T.spliceNecks N l hleaf hl).ι :=
-  .inr ⟨j, r⟩
+def spliceNecksInr (j : N) (r : {r : (R j).ι // r ≠ l j}) : (T.spliceNecks N l hleaf hl).ι :=
+  T.spliceNecksEquiv N l hleaf hl (.inr ⟨j, r⟩)
+
+/-- The root of `spliceNecks` is `spliceNecksRoot`. -/
+theorem spliceNecks_root :
+    (T.spliceNecks N l hleaf hl).root =
+      T.spliceNecksEquiv N l hleaf hl (spliceNecksRoot T N l hl) :=
+  (rfl)
+
+/-- The parent map of `spliceNecks` is `spliceNecksParent`. -/
+theorem spliceNecks_parent (x : SpliceNecksLevel T N l) :
+    (T.spliceNecks N l hleaf hl).parent (T.spliceNecksEquiv N l hleaf hl x) =
+      (spliceNecksParent T N l hleaf x).map (T.spliceNecksEquiv N l hleaf hl) :=
+  -- `spliceNecksEquiv` is the identity of the type of levels
+  (congrFun Option.map_id _).symm
+
+/-- The bubbling points of `spliceNecks` are given by `spliceNecksW`. -/
+theorem spliceNecks_w (x : SpliceNecksLevel T N l) :
+    (T.spliceNecks N l hleaf hl).w (T.spliceNecksEquiv N l hleaf hl x) = spliceNecksW T N l x :=
+  (rfl)
+
+@[simp]
+theorem spliceNecksEquiv_inl (i : T.ι) :
+    T.spliceNecksEquiv N l hleaf hl (.inl i) = T.spliceNecksInl N l hleaf hl i :=
+  (rfl)
+
+@[simp]
+theorem spliceNecksEquiv_inr (j : N) (r : {r : (R j).ι // r ≠ l j}) :
+    T.spliceNecksEquiv N l hleaf hl (.inr ⟨j, r⟩) = T.spliceNecksInr N l hleaf hl j r :=
+  (rfl)
+
+theorem spliceNecksEquiv_comp_inl :
+    T.spliceNecksEquiv N l hleaf hl ∘ Sum.inl = T.spliceNecksInl N l hleaf hl :=
+  (rfl)
+
+theorem spliceNecksInl_injective : Injective (T.spliceNecksInl N l hleaf hl) :=
+  fun _ _ h ↦ Sum.inl_injective ((T.spliceNecksEquiv N l hleaf hl).injective h)
+
+@[simp]
+theorem spliceNecksInl_inj {i i' : T.ι} :
+    T.spliceNecksInl N l hleaf hl i = T.spliceNecksInl N l hleaf hl i' ↔ i = i' :=
+  (T.spliceNecksInl_injective N l hleaf hl).eq_iff
+
+/-- Two levels of the trees `R j` and `R j'` are equal in `spliceNecks` exactly when they are
+levels of the same tree, equal there. -/
+@[simp]
+theorem spliceNecksInr_inj {j j' : N} {r : {r : (R j).ι // r ≠ l j}}
+    {r' : {r : (R j').ι // r ≠ l j'}} :
+    T.spliceNecksInr N l hleaf hl j r = T.spliceNecksInr N l hleaf hl j' r' ↔ j = j' ∧ r ≍ r' :=
+  ((T.spliceNecksEquiv N l hleaf hl).injective.eq_iff.trans Sum.inr_injective.eq_iff).trans
+    Sigma.mk.inj_iff
+
+theorem spliceNecksInr_injective (j : N) : Injective (T.spliceNecksInr N l hleaf hl j) :=
+  fun _ _ h ↦ eq_of_heq ((T.spliceNecksInr_inj N l hleaf hl).1 h).2
+
+@[simp]
+theorem spliceNecksInl_ne_spliceNecksInr (i : T.ι) (j : N) (r : {r : (R j).ι // r ≠ l j}) :
+    T.spliceNecksInl N l hleaf hl i ≠ T.spliceNecksInr N l hleaf hl j r :=
+  fun h ↦ Sum.inl_ne_inr ((T.spliceNecksEquiv N l hleaf hl).injective h)
+
+@[simp]
+theorem spliceNecksInr_ne_spliceNecksInl (j : N) (r : {r : (R j).ι // r ≠ l j}) (i : T.ι) :
+    T.spliceNecksInr N l hleaf hl j r ≠ T.spliceNecksInl N l hleaf hl i :=
+  (T.spliceNecksInl_ne_spliceNecksInr N l hleaf hl i j r).symm
 
 variable {T N l hleaf hl}
 
-/-- **Equal levels of the trees `R j` in `spliceNecks`**: two levels of the trees `R j` and
-`R j'` that are equal in `spliceNecks` satisfy the same properties. -/
-theorem iff_of_spliceNecksInr_eq {j j' : T.ι} {hj : j ∈ N} {hj' : j' ∈ N} {r : (R j).ι}
-    {r' : (R j').ι} {h : r ≠ l j} {h' : r' ≠ l j'}
-    (H : T.spliceNecksInr N l hleaf hl ⟨j, hj⟩ ⟨r, h⟩ =
-      T.spliceNecksInr N l hleaf hl ⟨j', hj'⟩ ⟨r', h'⟩) (P : ∀ j, (R j).ι → Prop) :
-    P j r ↔ P j' r' := by
-  obtain ⟨h₁, h₂⟩ := Sigma.mk.inj_iff.1 (Sum.inr_injective H)
-  cases h₁
-  cases eq_of_heq h₂
-  rfl
+/-- **Induction on the levels of `spliceNecks`**: a property holds on all of them when it holds
+on the levels of `T` and on those of the trees `R j`, `j ∈ N`, other than `l j`. -/
+@[elab_as_elim]
+theorem spliceNecks_induction {motive : (T.spliceNecks N l hleaf hl).ι → Prop}
+    (inl : ∀ i, motive (T.spliceNecksInl N l hleaf hl i))
+    (inr : ∀ j r, motive (T.spliceNecksInr N l hleaf hl j r))
+    (x : (T.spliceNecks N l hleaf hl).ι) : motive x := by
+  obtain ⟨i | ⟨j, r⟩, rfl⟩ := (T.spliceNecksEquiv N l hleaf hl).surjective x
+  · exact inl i
+  · exact inr j r
 
 /-- The root of `spliceNecks` is that of `T` when the root of `T` is not in `N`. -/
+@[simp]
 theorem spliceNecks_root_of_notMem (h : T.root ∉ N) :
     (T.spliceNecks N l hleaf hl).root = T.spliceNecksInl N l hleaf hl T.root := by
-  simp [spliceNecksRoot, h]
+  simp only [spliceNecks_root, spliceNecksRoot, h, ↓reduceDIte, spliceNecksEquiv_inl]
 
 /-- The root of `spliceNecks` is that of `R T.root` when the root of `T` is in `N`. -/
+@[simp]
 theorem spliceNecks_root_of_mem (h : T.root ∈ N) :
     (T.spliceNecks N l hleaf hl).root =
       T.spliceNecksInr N l hleaf hl ⟨T.root, h⟩ ⟨(R T.root).root, (hl T.root).symm⟩ := by
-  simp [spliceNecksRoot, h]
+  simp only [spliceNecks_root, spliceNecksRoot, h, ↓reduceDIte, spliceNecksEquiv_inr]
 
 /-- A level of `T` outside `N` keeps its parent in `spliceNecks`. -/
+@[simp]
 theorem spliceNecks_parent_spliceNecksInl_of_notMem {i : T.ι} (h : i ∉ N) :
     (T.spliceNecks N l hleaf hl).parent (T.spliceNecksInl N l hleaf hl i) =
-      (T.parent i).map (T.spliceNecksInl N l hleaf hl) :=
-  spliceNecksParent_inl_of_notMem (hleaf := hleaf) h
+      (T.parent i).map (T.spliceNecksInl N l hleaf hl) := by
+  rw [← spliceNecksEquiv_inl, spliceNecks_parent, spliceNecksParent_inl_of_notMem h,
+    Option.map_map, spliceNecksEquiv_comp_inl]
 
 /-- A level `i ∈ N` of `T` takes in `spliceNecks` the parent of `l i` in `R i`. -/
 theorem spliceNecks_parent_spliceNecksInl_of_mem {i : T.ι} (h : i ∈ N)
     {p : {r : (R i).ι // r ≠ l i}} (hp : (R i).parent (l i) = some p.val) :
     (T.spliceNecks N l hleaf hl).parent (T.spliceNecksInl N l hleaf hl i) =
-      some (T.spliceNecksInr N l hleaf hl ⟨i, h⟩ p) :=
-  spliceNecksParent_inl_of_mem (hleaf := hleaf) h hp
+      some (T.spliceNecksInr N l hleaf hl ⟨i, h⟩ p) := by
+  rw [← spliceNecksEquiv_inl, spliceNecks_parent, spliceNecksParent_inl_of_mem h hp,
+    Option.map_some, spliceNecksEquiv_inr]
 
 /-- A level of `R j` other than its root keeps its parent in `spliceNecks`. -/
 theorem spliceNecks_parent_spliceNecksInr_of_parent_eq_some {j : N}
     {r r' : {r : (R j).ι // r ≠ l j}} (hr : (R j).parent r.val = some r'.val) :
     (T.spliceNecks N l hleaf hl).parent (T.spliceNecksInr N l hleaf hl j r) =
-      some (T.spliceNecksInr N l hleaf hl j r') :=
-  spliceNecksParent_inr_of_parent_eq_some (hleaf := hleaf) hr
+      some (T.spliceNecksInr N l hleaf hl j r') := by
+  rw [← spliceNecksEquiv_inr (j := j) (r := r), spliceNecks_parent,
+    spliceNecksParent_inr_of_parent_eq_some hr, Option.map_some, spliceNecksEquiv_inr]
 
 /-- The root of `R j` takes in `spliceNecks` the parent of `j` in `T`. -/
+@[simp]
 theorem spliceNecks_parent_spliceNecksInr_root (j : N) :
     (T.spliceNecks N l hleaf hl).parent
         (T.spliceNecksInr N l hleaf hl j ⟨(R j).root, (hl j).symm⟩) =
-      (T.parent j).map (T.spliceNecksInl N l hleaf hl) :=
-  spliceNecksParent_inr_root (hleaf := hleaf) _
+      (T.parent j).map (T.spliceNecksInl N l hleaf hl) := by
+  rw [← spliceNecksEquiv_inr (j := j), spliceNecks_parent, spliceNecksParent_inr_root,
+    Option.map_map, spliceNecksEquiv_comp_inl]
+
+/-- **The children of a level `k` of `T`** in `spliceNecks` are its children in `T` outside `N`,
+and the roots of the `R j` for its children `j ∈ N`. -/
+theorem spliceNecks_parent_eq_some_spliceNecksInl_iff {x : (T.spliceNecks N l hleaf hl).ι}
+    {k : T.ι} :
+    (T.spliceNecks N l hleaf hl).parent x = some (T.spliceNecksInl N l hleaf hl k) ↔
+      (∃ i, i ∉ N ∧ T.parent i = some k ∧ x = T.spliceNecksInl N l hleaf hl i) ∨
+        ∃ j : N, T.parent j = some k ∧
+          x = T.spliceNecksInr N l hleaf hl j ⟨(R j).root, (hl j).symm⟩ := by
+  obtain ⟨x, rfl⟩ := (T.spliceNecksEquiv N l hleaf hl).surjective x
+  rw [spliceNecks_parent, ← spliceNecksEquiv_inl, ← Option.map_some,
+    (Option.map_injective (T.spliceNecksEquiv N l hleaf hl).injective).eq_iff,
+    spliceNecksParent_eq_some_inl_iff hl]
+  simp only [← spliceNecksEquiv_inl, ← spliceNecksEquiv_inr, Equiv.apply_eq_iff_eq]
+  refine or_congr Iff.rfl ⟨fun ⟨j, _, hj, hx⟩ ↦ ⟨j, hj, hx⟩, fun ⟨j, hj, hx⟩ ↦ ⟨j, _, hj, hx⟩⟩
+
+/-- **The children of a level `r'` of `R j`** in `spliceNecks` are `j`, when `r'` is the parent of
+`l j`, and its children in `R j`. -/
+theorem spliceNecks_parent_eq_some_spliceNecksInr_iff {x : (T.spliceNecks N l hleaf hl).ι}
+    {j : N} {r' : {r : (R j).ι // r ≠ l j}} :
+    (T.spliceNecks N l hleaf hl).parent x = some (T.spliceNecksInr N l hleaf hl j r') ↔
+      ((R j).parent (l j) = some r'.val ∧ x = T.spliceNecksInl N l hleaf hl j) ∨
+        ∃ r : {r : (R j).ι // r ≠ l j},
+          (R j).parent r.val = some r'.val ∧ x = T.spliceNecksInr N l hleaf hl j r := by
+  obtain ⟨x, rfl⟩ := (T.spliceNecksEquiv N l hleaf hl).surjective x
+  rw [spliceNecks_parent, ← spliceNecksEquiv_inr (j := j) (r := r'), ← Option.map_some,
+    (Option.map_injective (T.spliceNecksEquiv N l hleaf hl).injective).eq_iff,
+    spliceNecksParent_eq_some_inr_iff hl]
+  simp only [← spliceNecksEquiv_inl, ← spliceNecksEquiv_inr, Equiv.apply_eq_iff_eq]
 
 /-- A level `i ∈ N` of `T` takes in `spliceNecks` the bubbling point of `l i` in `R i`. -/
+@[simp]
 theorem spliceNecks_w_spliceNecksInl_of_mem {i : T.ι} (h : i ∈ N) :
-    (T.spliceNecks N l hleaf hl).w (T.spliceNecksInl N l hleaf hl i) = (R i).w (l i) :=
-  spliceNecksW_inl_of_mem h
+    (T.spliceNecks N l hleaf hl).w (T.spliceNecksInl N l hleaf hl i) = (R i).w (l i) := by
+  rw [← spliceNecksEquiv_inl, spliceNecks_w, spliceNecksW_inl_of_mem h]
 
 /-- A level of `T` outside `N` keeps its bubbling point in `spliceNecks`. -/
+@[simp]
 theorem spliceNecks_w_spliceNecksInl_of_notMem {i : T.ι} (h : i ∉ N) :
-    (T.spliceNecks N l hleaf hl).w (T.spliceNecksInl N l hleaf hl i) = T.w i :=
-  spliceNecksW_inl_of_notMem h
+    (T.spliceNecks N l hleaf hl).w (T.spliceNecksInl N l hleaf hl i) = T.w i := by
+  rw [← spliceNecksEquiv_inl, spliceNecks_w, spliceNecksW_inl_of_notMem h]
 
 /-- A level of `R j` keeps its bubbling point in `spliceNecks`; for the root of `R j` it is
 `T.w j`. -/
+@[simp]
 theorem spliceNecks_w_spliceNecksInr (j : N) (r : {r : (R j).ι // r ≠ l j}) :
-    (T.spliceNecks N l hleaf hl).w (T.spliceNecksInr N l hleaf hl j r) = (R j).w r :=
-  spliceNecksW_inr _
+    (T.spliceNecks N l hleaf hl).w (T.spliceNecksInr N l hleaf hl j r) = (R j).w r := by
+  rw [← spliceNecksEquiv_inr (j := j) (r := r), spliceNecks_w, spliceNecksW_inr]
 
 end spliceNecks
 
@@ -490,9 +593,16 @@ def rangeNeckLeaf : s ↪ (T.spliceRangeNecks n hroot hleaf).ι where
   toFun a := T.spliceNecksInr _ _ _ _ ⟨n a, mem_range_self a⟩
     ⟨e (n a) (some ⟨a, rfl⟩), fun h ↦ Option.some_ne_none _ ((e (n a)).injective h)⟩
   inj' a a' h := by
-    obtain ⟨x, rfl, hx⟩ := (iff_of_spliceNecksInr_eq h
-      fun j r ↦ ∃ x : {b // n b = j}, x.val = a ∧ e j (some x) = r).1
-        ⟨⟨a, rfl⟩, rfl, rfl⟩
+    obtain ⟨hj, hr⟩ := (spliceNecksInr_inj ..).1 h
+    -- the neck of `a'` is that of `a`, and its leaf there is the leaf of `a`
+    have key : ∀ (j : range n), (⟨n a, mem_range_self a⟩ : range n) = j →
+        ∀ r : {r : (R j).ι // r ≠ e j none},
+        (⟨e (n a) (some ⟨a, rfl⟩), fun h ↦ Option.some_ne_none _ ((e (n a)).injective h)⟩ :
+          {r : (R (n a)).ι // r ≠ e (n a) none}) ≍ r →
+        ∃ x : {b // n b = j}, x.val = a ∧ e j (some x) = r.val := by
+      rintro _ rfl _ hr
+      exact ⟨⟨a, rfl⟩, rfl, congrArg Subtype.val (eq_of_heq hr)⟩
+    obtain ⟨x, rfl, hx⟩ := key _ hj _ hr
     exact congrArg Subtype.val (Option.some_injective _ ((e _).injective hx))
 
 /-- The leaf of the component `a` is the level `e (n a) (some ⟨a, rfl⟩)` of `R (n a)`. -/
@@ -506,7 +616,7 @@ theorem spliceNecksInl_notMem_range_rangeNeckLeaf (i : T.ι) :
     T.spliceNecksInl _ _ _ _ i ∉ range (T.rangeNeckLeaf n hroot hleaf) := by
   rintro ⟨a, h⟩
   rw [rangeNeckLeaf_apply] at h
-  exact Sum.inr_ne_inl h
+  exact spliceNecksInr_ne_spliceNecksInl _ _ _ _ _ _ _ _ h
 
 /-- A level of `R j` outside the range of `e j` is not a leaf of a component. -/
 theorem spliceNecksInr_notMem_range_rangeNeckLeaf {j : T.ι} (hj : j ∈ range n) {r : (R j).ι}
@@ -515,8 +625,9 @@ theorem spliceNecksInr_notMem_range_rangeNeckLeaf {j : T.ι} (hj : j ∈ range n
         ⟨r, fun h ↦ hr ⟨none, h.symm⟩⟩ ∉ range (T.rangeNeckLeaf n hroot hleaf) := by
   rintro ⟨a, h⟩
   rw [rangeNeckLeaf_apply] at h
-  exact hr ((iff_of_spliceNecksInr_eq h fun j r ↦ r ∈ range (e j)).1
-    ⟨_, rfl⟩)
+  obtain ⟨hj', hr'⟩ := (spliceNecksInr_inj ..).1 h
+  obtain rfl : n a = j := congrArg Subtype.val hj'
+  exact hr ⟨_, congrArg Subtype.val (eq_of_heq hr')⟩
 
 /-- The leaves of the components are not the root of the spliced tree. -/
 theorem rangeNeckLeaf_ne_root (a : s) :
@@ -535,8 +646,7 @@ theorem spliceRangeNecks_parent_ne_some_rangeNeckLeaf (a : s)
     (T.spliceRangeNecks n hroot hleaf).parent b ≠ some (T.rangeNeckLeaf n hroot hleaf a) := by
   intro h
   rw [rangeNeckLeaf_apply] at h
-  rcases (spliceNecksParent_eq_some_inr_iff (hleaf := fun j ↦ hleaf j none)
-    fun j h ↦ hroot j ⟨none, h⟩).1 h with ⟨hp, -⟩ | ⟨r, hr, -⟩
+  rcases spliceNecks_parent_eq_some_spliceNecksInr_iff.1 h with ⟨hp, -⟩ | ⟨r, hr, -⟩
   · exact hleaf _ _ _ hp
   · exact hleaf _ _ _ hr
 
@@ -568,24 +678,22 @@ abbrev spliceAllNeckTreesInr (a : s) (k : (S a).ι) : (T.spliceAllNeckTrees n hr
 /-- **The levels of `T` embed** in the new tree. -/
 theorem spliceAllNeckTreesInl_injective :
     Injective (T.spliceAllNeckTreesInl n hroot hleaf S) :=
-  fun _ _ h ↦ Sum.inl_injective ((replaceLeavesInl_inj ..).1 h)
+  fun _ _ h ↦ (spliceNecksInl_injective ..) ((replaceLeavesInl_inj ..).1 h)
 
-/-- **The levels of each `R j` outside the range of `e j` embed** in the new tree. -/
-theorem spliceAllNeckTreesNeck_inj {j : T.ι} (hj : j ∈ range n) {r r' : (R j).ι}
-    {hr : r ∉ range (e j)} {hr' : r' ∉ range (e j)} :
+/-- **The levels of the trees `R j` outside the ranges of `e j` embed** in the new tree: two of
+them are equal there exactly when they are levels of the same tree, equal there. -/
+theorem spliceAllNeckTreesNeck_inj {j j' : T.ι} {hj : j ∈ range n} {hj' : j' ∈ range n}
+    {r : (R j).ι} {r' : (R j').ι} {hr : r ∉ range (e j)} {hr' : r' ∉ range (e j')} :
     T.spliceAllNeckTreesNeck n hroot hleaf S hj r hr =
-      T.spliceAllNeckTreesNeck n hroot hleaf S hj r' hr' ↔ r = r' := by
-  refine ⟨fun h ↦ ?_, fun h ↦ by subst h; rfl⟩
-  exact congrArg Subtype.val
-    (eq_of_heq (Sigma.mk.inj_iff.1 (Sum.inr_injective ((replaceLeavesInl_inj ..).1 h))).2)
-
-/-- Levels of the trees `R j` and `R j'` that are equal in the new tree lie in the same neck. -/
-theorem eq_of_spliceAllNeckTreesNeck_eq {j j' : T.ι} {hj : j ∈ range n} {hj' : j' ∈ range n}
-    {r : (R j).ι} {r' : (R j').ι} {hr : r ∉ range (e j)} {hr' : r' ∉ range (e j')}
-    (h : T.spliceAllNeckTreesNeck n hroot hleaf S hj r hr =
-      T.spliceAllNeckTreesNeck n hroot hleaf S hj' r' hr') : j = j' :=
-  congrArg (fun x : Σ j : range n, {r : (R j).ι // r ≠ e j none} ↦ x.fst.val)
-    (Sum.inr_injective ((replaceLeavesInl_inj ..).1 h))
+      T.spliceAllNeckTreesNeck n hroot hleaf S hj' r' hr' ↔ j = j' ∧ r ≍ r' := by
+  rw [replaceLeavesInl_inj, spliceNecksInr_inj]
+  constructor
+  · rintro ⟨h₁, h₂⟩
+    obtain rfl : j = j' := congrArg Subtype.val h₁
+    exact ⟨rfl, heq_of_eq (congrArg Subtype.val (eq_of_heq h₂))⟩
+  · rintro ⟨rfl, h⟩
+    obtain rfl := eq_of_heq h
+    exact ⟨rfl, HEq.rfl⟩
 
 /-- **The levels of each `S a` embed** in the new tree. -/
 theorem spliceAllNeckTreesInr_injective (a : s) :
@@ -605,7 +713,7 @@ theorem spliceAllNeckTreesInl_ne_spliceAllNeckTreesNeck (i : T.ι) {j : T.ι} (h
     (r : (R j).ι) (hr : r ∉ range (e j)) :
     T.spliceAllNeckTreesInl n hroot hleaf S i ≠
       T.spliceAllNeckTreesNeck n hroot hleaf S hj r hr :=
-  fun h ↦ Sum.inl_ne_inr ((replaceLeavesInl_inj ..).1 h)
+  fun h ↦ spliceNecksInl_ne_spliceNecksInr _ _ _ _ _ _ _ _ ((replaceLeavesInl_inj ..).1 h)
 
 /-- A level of `T` is not a level of an `S a` in the new tree. -/
 theorem spliceAllNeckTreesInl_ne_spliceAllNeckTreesInr (i : T.ι) (a : s) (k : (S a).ι) :
@@ -633,13 +741,16 @@ theorem spliceAllNeckTrees_induction {motive : (T.spliceAllNeckTrees n hroot hle
     (x : (T.spliceAllNeckTrees n hroot hleaf S).ι) : motive x := by
   induction x using replaceLeaves_induction with
   | inl y hy =>
-    rcases y with i | ⟨⟨j, hj⟩, ⟨r, hr⟩⟩
-    · exact inl i
-    · have hr' : r ∉ range (e j) := by
+    induction y using spliceNecks_induction with
+    | inl i => exact inl i
+    | inr j r =>
+      obtain ⟨j, hj⟩ := j
+      obtain ⟨r, hr⟩ := r
+      have hr' : r ∉ range (e j) := by
         rintro ⟨x | x, rfl⟩
         · exact hr rfl
         · obtain ⟨a, rfl⟩ := x
-          exact hy ⟨a, rfl⟩
+          exact hy ⟨a, rangeNeckLeaf_apply ..⟩
       exact neck j hj r hr'
   | inr a k => exact inr a k
 
