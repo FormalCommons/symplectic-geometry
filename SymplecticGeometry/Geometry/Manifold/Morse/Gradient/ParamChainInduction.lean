@@ -828,7 +828,8 @@ theorem exists_forall_mem_of_mem_paramChains
       (x₀ := c.1) (b := c.2.1 (Fin.last _)) (q := c.2.2 (Fin.last _))
       (by rwa [Fin.snoc_init_self, Fin.snoc_init_self])
     refine ⟨⟨(hτ _).1, (hτ _).2.trans hs.le_τ₁⟩,
-      hmem _ (pieceChains_mono _ (Icc_subset_Icc_right ha'a) _ (by rwa [Chains.init_def]))
+      hmem _ (pieceChains_mono _ (Icc_subset_Icc_right ha'a) _
+        (by rw [Chains.init_def]; exact hpre'))
         (fun j hj ↦ ?_) ?_, ?_⟩
     · have := hcN j.castSucc hj
       rw [Chains.init_snd_snd]
