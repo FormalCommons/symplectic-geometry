@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainAlong
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBase
+import SymplecticGeometry.Dynamics.Flow.Orbit
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Entrance
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Piece
 
@@ -123,9 +124,7 @@ theorem IsGluingTower.eventually_brokenTrajectoryLevelPoint_fst_mem_orbit
   rw [hτ] at hfeI ⊢
   filter_upwards [IsGluingTower.eventually_brokenTrajectoryLevelPoint_flow_mem_orbit_of_mem_Icc hb
     hisol (Or.inl hb.fst_mem_orbit) hI hfeI] with u hu _
-  rw [← Flow.orbit_eq_iff] at hu
-  rw [hu]
-  exact Flow.mem_orbit_self _ _
+  exact (Flow.mem_orbit_symm _).1 hu
 
 /-- **Near the broken chain, an entrance point into box `0` on the slice of the tower.** Let the
 critical points of `f` be isolated, let `P (0, s, v₀)` be the chain broken along the trajectory

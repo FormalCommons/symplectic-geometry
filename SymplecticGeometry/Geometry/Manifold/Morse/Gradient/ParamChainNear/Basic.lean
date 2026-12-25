@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLevelPoints
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Level
+import SymplecticGeometry.Dynamics.Flow.Orbit
 import TauCeti.Dynamics.Flow.Lyapunov
 
 /-!
@@ -347,9 +348,7 @@ theorem IsGluingTower.eventually_brokenTrajectoryLevelPoint_flow_mem_orbit_of_me
       (τ := -τ) (by rwa [Flow.map_neg_apply_map])
     rw [Flow.map_neg_apply_map] at h
     filter_upwards [h] with u hu
-    rw [← Flow.orbit_eq_iff] at hu
-    rw [hu]
-    exact Flow.mem_orbit_self _ _
+    exact (Flow.mem_orbit_symm _).1 hu
 
 /-- **Near the broken chain, the exit of one box and the entrance into the next stay on one
 orbit.** Under the hypotheses of
