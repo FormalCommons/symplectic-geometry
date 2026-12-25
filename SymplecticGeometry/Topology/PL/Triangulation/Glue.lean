@@ -76,6 +76,8 @@ glued vertices and the glued complex is a single edge, not a circle.
 * `SymplecticGeometry.OrderedTriangulation.GlueData.triangulation_e_realizationGlueInl`,
   `SymplecticGeometry.OrderedTriangulation.GlueData.triangulation_e_realizationGlueInr`: the
   glued homeomorphism is `s.e` and `t.e` on the two pieces.
+* `SymplecticGeometry.OrderedTriangulation.GlueData.image_e_realizationPolyhedron_map_inl`: a
+  subcomplex of `s.K`, carried into the glued complex, has the polyhedron that it has in `s`.
 * `SymplecticGeometry.OrderedTriangulation.GlueData.coe_restrictLeftPLHomeomorph`,
   `SymplecticGeometry.OrderedTriangulation.GlueData.coe_restrictRightPLHomeomorph`: the
   restrictions to the two pieces are `s` and `t` up to the relabelling of vertices.
@@ -387,6 +389,43 @@ abbrev restrictLeft : OrderedTriangulation A :=
 abbrev restrictRight : OrderedTriangulation B :=
   D.triangulation.restrict D.rightSubcomplex D.rightSubcomplex_le B
     D.eq_image_e_realizationPolyhedron_right
+
+/-- The barycentric coordinates of a point `x` of `A` in the glued triangulation are supported
+on the image under `inl` of a face of a precomplex `P'` on the vertices of `s` exactly when its
+barycentric coordinates in `s` are supported on a face of `P'`. -/
+theorem support_triangulation_e_symm_coe_left_mem_map_inl_iff
+    {P' : PreAbstractSimplicialComplex D.s.ι} (x : A) :
+    (D.triangulation.e.symm x).val.support ∈ P'.map inl ↔ (D.s.e.symm x).val.support ∈ P' := by
+  rw [D.triangulation_e_symm_coe_left_val, Finsupp.mapDomain_support_of_injective inl_injective,
+    image_mem_map_iff inl_injective]
+
+/-- The image under `inl` of a subcomplex of `s.K` is a subcomplex of the glued complex. -/
+theorem map_inl_le {P' : PreAbstractSimplicialComplex D.s.ι}
+    (hP' : P' ≤ D.s.K.toPreAbstractSimplicialComplex) :
+    P'.map inl ≤ D.triangulation.K.toPreAbstractSimplicialComplex :=
+  (map_mono _ hP').trans D.leftSubcomplex_le
+
+/-- **Subcomplexes of `s` in the glued triangulation.** For a subcomplex `P'` of `s.K`, the
+homeomorphism of the glued triangulation carries the polyhedron of the image of `P'` under `inl`
+onto the set of points of `A` that `s.e` carries the polyhedron of `P'` onto. -/
+theorem image_e_realizationPolyhedron_map_inl {P' : PreAbstractSimplicialComplex D.s.ι}
+    (hP' : P' ≤ D.s.K.toPreAbstractSimplicialComplex) :
+    D.triangulation.e '' realizationPolyhedron D.triangulation.K (P'.map inl) =
+      Subtype.val '' (D.s.e '' realizationPolyhedron D.s.K P') := by
+  ext x
+  constructor
+  · intro hx
+    have hxA : x ∈ A := by
+      rw [D.eq_image_e_realizationPolyhedron_left]
+      exact image_mono (realizationPolyhedron_mono (map_mono _ hP')) hx
+    refine ⟨⟨x, hxA⟩, ?_, rfl⟩
+    rw [D.s.mem_image_e_realizationPolyhedron,
+      ← D.support_triangulation_e_symm_coe_left_mem_map_inl_iff]
+    exact D.triangulation.mem_image_e_realizationPolyhedron.mp hx
+  · rintro ⟨a, ha, rfl⟩
+    rw [D.triangulation.mem_image_e_realizationPolyhedron,
+      D.support_triangulation_e_symm_coe_left_mem_map_inl_iff]
+    exact D.s.mem_image_e_realizationPolyhedron.mp ha
 
 /-- The vertices of `s` as the vertices of the piece of `s.K`, in their order. -/
 def leftVertexIso : D.s.ι ≃o D.leftSubcomplex.vertices :=

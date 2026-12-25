@@ -115,8 +115,7 @@ flow line `i` to which `a` is attached, at its time of attachment `s₀` and at
 `q = x.u (spherePoint ha z)`, `L₀ = x.sphereDiffRegTerms w ha z` and `j` is the structure of the
 Riemann sphere at `z`. -/
 def sphereSplittingTerm (z : OnePoint ℂ) :
-    (((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) ×
-      (∀ α : A, α.val.2.E)) →ₗ[ℝ]
+    x.FiniteDirections →ₗ[ℝ]
       TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)) :=
   -- `sphereFiniteTerm` is typed into `ℂ →L[ℝ] E`, which is the space of maps between the tangent
   -- spaces only by definition, so its type is given.
@@ -131,8 +130,7 @@ the structure in the direction `ċ i` of the starting point of the flow line to 
 attached. -/
 @[simp]
 theorem sphereSplittingTerm_apply (z : OnePoint ℂ)
-    (Q : ((x.extraMarks → E) ×
-      (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) :
+    (Q : x.FiniteDirections) :
     x.sphereSplittingTerm w ha z Q =
       -- `sphereFiniteTerm` is valued in `ℂ →L[ℝ] E`, which `+` does not identify with the space
       -- of maps between the tangent spaces by itself, so the type of the sum is given.
@@ -147,8 +145,7 @@ theorem sphereSplittingTerm_apply (z : OnePoint ℂ)
 `v ↦ (x.u (spherePoint ha z), sphereSplittingTerm x w ha z Q v)` from the tangent bundle of the
 Riemann sphere to that of `M`, with `z` the base point of `v`, is smooth. -/
 theorem contMDiff_sphereSplittingTerm
-    (Q : ((x.extraMarks → E) ×
-      (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) :
+    (Q : x.FiniteDirections) :
     ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent (⊤ : ℕ∞) fun v : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ) ↦
       (⟨x.u (x.domain.spherePoint ha v.proj), x.sphereSplittingTerm w ha v.proj Q v.snd⟩ :
         TangentBundle I M) :=
@@ -163,8 +160,7 @@ theorem contMDiff_sphereSplittingTerm
 /-- **The values of the term of finite rank are complex antilinear**, for the structure of the
 Riemann sphere at `z` and for `J_a` at `x.u (spherePoint ha z)`. -/
 theorem isComplexAntilinear_sphereSplittingTerm (z : OnePoint ℂ)
-    (Q : ((x.extraMarks → E) ×
-      (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) :
+    (Q : x.FiniteDirections) :
     IsComplexAntilinear
       ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
         z).toLinearMap
@@ -277,8 +273,7 @@ the sphere `a`, the linear map that sends `Q = ((vs, ċ), ė)` to the smooth one
 `J_a.pullbackComplexStructure f` (`SmoothAlmostComplexStructure.pullbackFormSectionₗ`). -/
 def sphereSplittingForm
     {f : C^∞⟮𝓘(ℝ, ℂ), OnePoint ℂ; I, M⟯} (hf : ∀ y, f y = x.u (x.domain.spherePoint ha y)) :
-    (((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) ×
-      (∀ α : A, α.val.2.E)) →ₗ[ℝ]
+    x.FiniteDirections →ₗ[ℝ]
       Cₛ^∞⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] G, fun y : OnePoint ℂ ↦ TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ]
         ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
           (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
@@ -292,8 +287,7 @@ def sphereSplittingForm
 `sphereSplittingTerm`. -/
 theorem fiberEquiv_sphereSplittingForm_apply
     {f : C^∞⟮𝓘(ℝ, ℂ), OnePoint ℂ; I, M⟯} (hf : ∀ y, f y = x.u (x.domain.spherePoint ha y))
-    (Q : ((x.extraMarks → E) ×
-      (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E))
+    (Q : x.FiniteDirections)
     (y : OnePoint ℂ) (ζ : TangentSpace 𝓘(ℝ, ℂ) y) :
     ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
       (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
@@ -306,8 +300,7 @@ theorem fiberEquiv_sphereSplittingForm_apply
 sphere. -/
 theorem isZeroOneForm_sphereSplittingForm
     {f : C^∞⟮𝓘(ℝ, ℂ), OnePoint ℂ; I, M⟯} (hf : ∀ y, f y = x.u (x.domain.spherePoint ha y))
-    (Q : ((x.extraMarks → E) ×
-      (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E))
+    (Q : x.FiniteDirections)
     (y : OnePoint ℂ) :
     (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).IsZeroOneForm
       (x.sphereSplittingForm w G hf Q y) :=

@@ -1493,7 +1493,7 @@ solutions of the linear equation.
     the second one included; the mark terms vanish at `x`, and no term in
     `cov.difference` is needed;
   - `x.cylinderFiniteTerm w i z`, a continuous linear map
-    `((x.extraMarks → E) × (Fin _ → Fin n → ℝ)) × (∀ α : A, α.val.2.E) →L[ℝ] E`
+    `x.FiniteDirections →L[ℝ] E`
     from the vectors at the extra marks, the directions `χ̇` and the directions
     `ė` to the tangent space at `x.u (cylinderPoint i z)`, with the tangent
     spaces read as `E`, so that it has an operator norm: the

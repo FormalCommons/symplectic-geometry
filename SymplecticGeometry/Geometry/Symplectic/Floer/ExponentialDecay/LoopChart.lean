@@ -105,7 +105,8 @@ proof follows that of Tau Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.perturbe
 * `SymplecticGeometry.Floer.contDiffOn_loopChartForm`: it is smooth in `(t, y)` on `ℝ × U`, and
   `SymplecticGeometry.Floer.periodic_loopChartForm`: it has period `c` in `t` when `κ` has.
 * `SymplecticGeometry.Floer.loopChartHamiltonian_apply_zero`: `K_t (0) = 0`.
-* `SymplecticGeometry.Floer.hasFDerivAt_loopChartHamiltonian`: `d K_t = ι_{Y_t} σ` on `U`.
+* `SymplecticGeometry.Floer.hasFDerivAt_loopChartHamiltonian`: `d K_t = ι_{Y_t} σ` on `U`; with
+  `_of_isSymplecticMapOn`, the same when each `κ t` is symplectic from `ω₀` to `θ` on `U`.
 * `SymplecticGeometry.Floer.contDiffOn_loopChartHamiltonian`: `K_t (y)` is smooth in `(t, y)`
   on `ℝ × U` for `U` convex, and `SymplecticGeometry.Floer.periodic_loopChartHamiltonian`: it
   has period `c` in `t` when `κ` has.
@@ -480,8 +481,7 @@ theorem mfderiv_apply_hamiltonianVectorField_add_loopChartField {κ : ℝ × F �
     -- `h ∘ κ t - K` is the pointwise difference `fun x ↦ h (κ (t, x)) - K x`
     rfl
   rw [hsub, hY, sub_add_cancel, ← SymplecticForm.hamiltonianVectorField_constSmooth]
-  exact hsymp.mfderiv_hamiltonianVectorField_comp hy hκ hinv.surjective
-    ((SymplecticForm.isNondegenerate_constSmooth ω₀).isInvertible_flat y) hh
+  exact hsymp.mfderiv_hamiltonianVectorField_comp hy hκ hinv hh
 
 /-- **The perturbed derivative read in the family.** Let `t = z.2`, `κ` be differentiable at
 `(t, v z)`, with `d κ_t (v z)` invertible and `κ t` symplectic from `ω₀` to `θ` on a set `U`
@@ -605,6 +605,26 @@ section Closed
 
 variable {κ : ℝ × F → M} {U : Set F} {σ : F [⋀^Fin 2]→L[ℝ] ℝ}
 
+/-- **The derivative of the correcting Hamiltonian for a family of Darboux charts.** Let `θ` be
+a closed two-form on `M`, `U` an open subset of `F` star-convex about `0`, and `κ` a family smooth
+on `ℝ × U`, with each `κ t` symplectic from `ω₀` to `θ` on `U` with invertible differential
+there, and let `σ` be `ω₀` as an alternating map. Then at each `y ∈ U` the derivative of
+`K_t = loopChartHamiltonian I σ κ t` is `ι_{Y_t (y)} σ`, read as a continuous linear map on `F`:
+the case of `SymplecticGeometry.Floer.hasFDerivAt_loopChartHamiltonian` where `κ t` pulls `θ`
+back to `σ` because it is symplectic. -/
+theorem hasFDerivAt_loopChartHamiltonian_of_isSymplecticMapOn (hθc : θ.IsClosed)
+    (hU : IsOpen U) (hU₀ : StarConvex ℝ 0 U)
+    (hκ : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I ∞ κ (univ ×ˢ U))
+    (hinv : ∀ t, ∀ y ∈ U, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible)
+    (hsymp : ∀ t, SmoothTwoForm.IsSymplecticMapOn ω₀.constSmooth θ (fun y ↦ κ (t, y)) U)
+    (hσ : ∀ a b, σ ![a, b] = ω₀ a b) (t : ℝ) {y : F} (hy : y ∈ U) :
+    HasFDerivAt (loopChartHamiltonian I σ κ t)
+      ((ContinuousAlternatingMap.ofSubsingleton ℝ F ℝ (0 : Fin 1)).symm
+        (loopChartForm I σ κ t y)) y :=
+  hasFDerivAt_loopChartHamiltonian hθc hU hU₀ hκ hinv
+    (fun t _ hy ↦ ((hsymp t).mpullback_apply hy).trans
+      (SymplecticForm.constSmooth_val_eq hσ _)) t hy
+
 /-- **Floer's equation read in a periodic family of Darboux charts.** Let `θ` be a closed
 two-form on `M`, `U` an open subset of `F` star-convex about `0`, and `κ` a family smooth on
 `ℝ × U`, with each `κ t` symplectic from `ω₀` to `θ` on `U` with invertible
@@ -637,9 +657,8 @@ theorem isComplexLinearMap_perturbedFDeriv_loopChart_iff (hθc : θ.IsClosed) (h
     (((hκ _ ⟨mem_univ _, hvU⟩).contMDiffAt
       ((isOpen_univ.prod hU).mem_nhds ⟨mem_univ _, hvU⟩)).mdifferentiableAt (by simp)) hv
     (hinv z.2 (v z) hvU) hH hσ
-    (hasFDerivAt_loopChartHamiltonian hθc hU hU₀ hκ hinv
-      (fun t _ hy ↦ ((hsymp t).mpullback_apply hy).trans
-        (SymplecticForm.constSmooth_val_eq hσ _)) z.2 hvU) hH' J
+    (hasFDerivAt_loopChartHamiltonian_of_isSymplecticMapOn hθc hU hU₀ hκ hinv hsymp hσ
+      z.2 hvU) hH' J
 
 /-- **The Floer energy density read in a periodic family of Darboux charts.** Under the
 hypotheses of `SymplecticGeometry.Floer.isComplexLinearMap_perturbedFDeriv_loopChart_iff`, the
@@ -660,9 +679,8 @@ theorem floerEnergyDensity_loopChart (hθc : θ.IsClosed) (hU : IsOpen U)
     (((hκ _ ⟨mem_univ _, hvU⟩).contMDiffAt
       ((isOpen_univ.prod hU).mem_nhds ⟨mem_univ _, hvU⟩)).mdifferentiableAt (by simp)) hv
     (hinv z.2 (v z) hvU) hH hσ
-    (hasFDerivAt_loopChartHamiltonian hθc hU hU₀ hκ hinv
-      (fun t _ hy ↦ ((hsymp t).mpullback_apply hy).trans
-        (SymplecticForm.constSmooth_val_eq hσ _)) z.2 hvU) hH'
+    (hasFDerivAt_loopChartHamiltonian_of_isSymplecticMapOn hθc hU hU₀ hκ hinv hsymp hσ
+      z.2 hvU) hH'
 
 /-- **Hamiltonian orbits read in a periodic family of Darboux charts.** Under the hypotheses of
 `SymplecticGeometry.Floer.isComplexLinearMap_perturbedFDeriv_loopChart_iff` on `θ`, `U`, `κ` and
@@ -685,9 +703,8 @@ theorem hasMFDerivAt_loopChart_hamiltonianVectorField (hθc : θ.IsClosed) (hU :
     (((hκ _ ⟨mem_univ _, hyU⟩).contMDiffAt
       ((isOpen_univ.prod hU).mem_nhds ⟨mem_univ _, hyU⟩)).mdifferentiableAt (by simp))
     (hinv t (y t) hyU) hH hσ
-    (hasFDerivAt_loopChartHamiltonian hθc hU hU₀ hκ hinv
-      (fun t _ hy ↦ ((hsymp t).mpullback_apply hy).trans
-        (SymplecticForm.constSmooth_val_eq hσ _)) t hyU) hy hH'
+    (hasFDerivAt_loopChartHamiltonian_of_isSymplecticMapOn hθc hU hU₀ hκ hinv hsymp hσ
+      t hyU) hy hH'
 
 /-- **Periodic orbits read in a periodic family of Darboux charts.** Under the hypotheses of
 `SymplecticGeometry.Floer.isComplexLinearMap_perturbedFDeriv_loopChart_iff` on `θ`, `U`, `κ` and
