@@ -114,7 +114,7 @@ theorem baseChangeIsoExtendScalars_inv_app (M : ModuleCat.{v} A) :
 /-- `ModuleCat.baseChangeIsoExtendScalars` sends `b ⊗ m` in `B ⊗[A] M` to `b ⊗ m` in the extension
 of scalars of `M`.
 
-The type of the linear map and of its argument are given as `simp` puts them, with `B ⊗[A] M` in
+The types of the linear map and of its argument are given as `simp` puts them, with `B ⊗[A] M` in
 place of the object `(baseChange A B).obj M`, so that `simp` finds the lemma. -/
 @[simp]
 theorem baseChangeIsoExtendScalars_hom_app_tmul (M : ModuleCat.{v} A) (b : B) (m : M) :
@@ -165,7 +165,7 @@ theorem baseChangeRestrictScalarsAdj_unit_app_apply (M : ModuleCat.{max v w} A) 
 
 /-- The counit of `ModuleCat.baseChangeRestrictScalarsAdj` sends `b ⊗ n` to `b • n`.
 
-The type of the linear map and of its argument are given as `simp` puts them, with the tensor
+The types of the linear map and of its argument are given as `simp` puts them, with the tensor
 product in place of the object `(baseChange A B).obj _`, so that `simp` finds the lemma. -/
 @[simp]
 theorem baseChangeRestrictScalarsAdj_counit_app_apply_tmul (N : ModuleCat.{max v w} B) (b : B)
