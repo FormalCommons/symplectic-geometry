@@ -35,11 +35,15 @@ McDuff and Salamon's Section 5.1, done here directly on the tree of levels.
 ## Main definitions
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.erase`: the tree with a level of at most one child
-  taken out, and its child put in its place.
+  taken out, and its child put in its place; `SymplecticGeometry.Floer.BubbleLevelTree.eraseEquiv`
+  matches its levels with the other levels of the original tree.
 
 ## Main results
 
-* `SymplecticGeometry.Floer.BubbleLevelTree.eraseParent_eq_some_iff`,
+* `SymplecticGeometry.Floer.BubbleLevelTree.erase_root`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.erase_parent_eq_some_iff`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.erase_w`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.eraseParent_eq_some_iff`,
   `SymplecticGeometry.Floer.BubbleLevelTree.eraseW_apply`,
   `SymplecticGeometry.Floer.BubbleLevelTree.eraseRoot_val_of_ne`,
   `SymplecticGeometry.Floer.BubbleLevelTree.parent_eraseRoot_val_of_eq`: the parents, bubbling
@@ -157,10 +161,11 @@ the root unless it has a child. The levels are those other than `a`; the child o
 one, takes the parent of `a` and its bubbling point `w a`, and the other levels keep theirs. When
 `a` is the root, its child becomes the root.
 
-It is reducible, as `recenter` is, so that its levels are seen to be the levels of `T` other than
-`a`; its root, parent map and bubbling points are the named definitions `eraseRoot`,
-`eraseParent` and `eraseW`, which the lemmas below compute. -/
-abbrev erase (a : T.ι) (hsub : ∀ ⦃b b'⦄, T.parent b = some a → T.parent b' = some a → b = b')
+It is a plain definition, so that `simp` does not unfold it: the levels are matched with those of
+`T` other than `a` by `eraseEquiv`, and its root, parent map and bubbling points are computed by
+`erase_root`, `erase_parent_eq_some_iff` and `erase_w` through the named definitions `eraseRoot`,
+`eraseParent` and `eraseW`. -/
+def erase (a : T.ι) (hsub : ∀ ⦃b b'⦄, T.parent b = some a → T.parent b' = some a → b = b')
     (hroot : a = T.root → ∃ b, T.parent b = some a) : BubbleLevelTree w₀ where
   ι := {i : T.ι // i ≠ a}
   root := T.eraseRoot a hroot
@@ -213,9 +218,59 @@ abbrev erase (a : T.ι) (hsub : ∀ ⦃b b'⦄, T.parent b = some a → T.parent
 variable {T} {a : T.ι} {hsub : ∀ ⦃b b'⦄, T.parent b = some a → T.parent b' = some a → b = b'}
   {hroot : a = T.root → ∃ b, T.parent b = some a}
 
+/-- The levels of `T.erase a hsub hroot` are the levels of `T` other than `a`. -/
+def eraseEquiv : (T.erase a hsub hroot).ι ≃ {i : T.ι // i ≠ a} :=
+  Equiv.refl _
+
+/-- The root of the tree with `a` taken out is `eraseRoot`. -/
+@[simp]
+theorem erase_root : eraseEquiv (T.erase a hsub hroot).root = T.eraseRoot a hroot :=
+  (rfl)
+
+/-- A level of the tree with `a` taken out is its root exactly when `eraseEquiv` sends it to
+`eraseRoot`. -/
+@[simp]
+theorem eq_erase_root_iff {i : (T.erase a hsub hroot).ι} :
+    i = (T.erase a hsub hroot).root ↔ eraseEquiv i = T.eraseRoot a hroot := by
+  rw [← erase_root, Equiv.apply_eq_iff_eq]
+
+/-- The root of the tree with `a` taken out is a level `i` exactly when `eraseRoot` is the image
+of `i` under `eraseEquiv`. -/
+@[simp]
+theorem erase_root_eq_iff {i : (T.erase a hsub hroot).ι} :
+    (T.erase a hsub hroot).root = i ↔ T.eraseRoot a hroot = eraseEquiv i := by
+  rw [← erase_root, Equiv.apply_eq_iff_eq]
+
+/-- The parent map of the tree with `a` taken out is `eraseParent`. -/
+theorem erase_parent (i : (T.erase a hsub hroot).ι) :
+    (T.erase a hsub hroot).parent i = (T.eraseParent a (eraseEquiv i)).map eraseEquiv.symm :=
+  Option.map_id'.symm
+
+/-- A level has parent `j` in the tree with `a` taken out exactly when `eraseParent` sends it to
+`j`. -/
+@[simp]
+theorem erase_parent_eq_some_iff {i j : (T.erase a hsub hroot).ι} :
+    (T.erase a hsub hroot).parent i = some j ↔
+      T.eraseParent a (eraseEquiv i) = some (eraseEquiv j) := by
+  rw [erase_parent, Option.map_eq_some_iff]
+  exact ⟨fun ⟨k, hk, e⟩ ↦ eraseEquiv.symm_apply_eq.1 e ▸ hk, fun h ↦ ⟨_, h, by simp⟩⟩
+
+/-- A level has no parent in the tree with `a` taken out exactly when `eraseParent` sends it to
+`none`. It is not `@[simp]`, since `parent_eq_none_iff` rewrites its left side. -/
+theorem erase_parent_eq_none_iff {i : (T.erase a hsub hroot).ι} :
+    (T.erase a hsub hroot).parent i = none ↔ T.eraseParent a (eraseEquiv i) = none := by
+  rw [erase_parent, Option.map_eq_none_iff]
+
+/-- The bubbling points of the tree with `a` taken out are given by `eraseW`. -/
+@[simp]
+theorem erase_w (i : (T.erase a hsub hroot).ι) :
+    (T.erase a hsub hroot).w i = T.eraseW a (eraseEquiv i) :=
+  (rfl)
+
 /-- The tree with `a` taken out has one level fewer. -/
 theorem natCard_erase_lt : Nat.card (T.erase a hsub hroot).ι < Nat.card T.ι :=
-  Finite.card_subtype_lt (p := (· ≠ a)) (x := a) (not_not.2 rfl)
+  (Nat.card_congr eraseEquiv).trans_lt
+    (Finite.card_subtype_lt (p := (· ≠ a)) (x := a) (not_not.2 rfl))
 
 variable {M : Type*} {u : T.ι → OnePoint ℂ → M}
 
@@ -223,21 +278,23 @@ variable {M : Type*} {u : T.ι → OnePoint ℂ → M}
 takes at `∞` the value of the constant, which is the value of the sphere of the parent of `a` at
 the bubbling point of `a`. -/
 theorem IsAttached.erase (hu : T.IsAttached u) (hc : ∀ z z', u a z = u a z') :
-    (T.erase a hsub hroot).IsAttached fun i ↦ u (Subtype.val i) := by
+    (T.erase a hsub hroot).IsAttached fun i ↦ u (eraseEquiv i).val := by
   refine isAttached_iff.2 fun i j hij ↦ ?_
-  simp only [eraseW_apply]
-  rcases T.eraseParent_eq_some_iff.1 hij with h | ⟨h, h'⟩
-  · rw [ite_eq_right (fun e ↦ j.property (Option.some_injective _ (h.symm.trans e)))]
+  simp only [erase_w, eraseW_apply]
+  rcases T.eraseParent_eq_some_iff.1 (erase_parent_eq_some_iff.1 hij) with h | ⟨h, h'⟩
+  · rw [ite_eq_right fun e ↦ (eraseEquiv j).property (Option.some_injective _ (h.symm.trans e))]
     exact hu.apply_infty h
   · rw [ite_eq_left h, hu.apply_infty h, hc _ ∞, hu.apply_infty h']
 
 /-- When the sphere of `a` is constant, the sphere of the root of the tree with `a` taken out
 takes at `∞` the value of the sphere of the root of `T`. -/
 theorem IsAttached.erase_root_infty (hu : T.IsAttached u) (hc : ∀ z z', u a z = u a z') :
-    u (Subtype.val (T.erase a hsub hroot).root) ∞ = u T.root ∞ := by
+    u (eraseEquiv (T.erase a hsub hroot).root).val ∞ = u T.root ∞ := by
+  rw [erase_root]
   by_cases h : a = T.root
   · rw [hu.apply_infty (T.parent_eraseRoot_val_of_eq h), hc _ ∞, h]
   · rw [T.eraseRoot_val_of_ne h]
+
 /-- **Contraction of the constant levels with fewer than two children.** Given spheres `u` on the
 levels of a rooted tree of bubble levels `T` that are attached and not all constant, there are a
 rooted tree `T'` and an injective map `f` from its levels to those of `T` such that:
@@ -275,10 +332,11 @@ theorem exists_contraction (T : BubbleLevelTree w₀) {u : T.ι → OnePoint ℂ
     obtain ⟨T', f, hf, hrange, hatt, hrt, hstab⟩ :=
       ih _ (hn ▸ natCard_erase_lt (hsub := hsub) (hroot := hroot)) (T.erase a hsub hroot)
         (hu.erase hc) ⟨⟨a', haa'⟩, ha'⟩ rfl
-    refine ⟨T', fun b ↦ Subtype.val (f b), Subtype.val_injective.comp hf, fun c hc' ↦ ?_, hatt,
+    refine ⟨T', fun b ↦ (eraseEquiv (f b)).val,
+      Subtype.val_injective.comp (eraseEquiv.injective.comp hf), fun c hc' ↦ ?_, hatt,
       hrt.trans (hu.erase_root_infty hc), hstab⟩
-    obtain ⟨b, hb⟩ := hrange ⟨c, fun e ↦ hc' (e ▸ hc)⟩ hc'
-    exact ⟨b, congrArg Subtype.val hb⟩
+    obtain ⟨b, hb⟩ := hrange (eraseEquiv.symm ⟨c, fun e ↦ hc' (e ▸ hc)⟩) (by simpa using hc')
+    exact ⟨b, by simp [hb]⟩
   · push Not at hs
     exact ⟨T, id, Function.injective_id, fun a _ ↦ ⟨a, rfl⟩, hu, rfl, hs⟩
 
