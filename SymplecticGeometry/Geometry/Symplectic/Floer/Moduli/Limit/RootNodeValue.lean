@@ -11,6 +11,8 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.NotBubbling
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Coordinates
 import SymplecticGeometry.Topology.Instances.AddCircle.Lift
+import SymplecticGeometry.Topology.UniformSpace.LocallyUniformConvergence
+import TauCeti.MeasureTheory.Measure.BubblingSet
 
 /-!
 # The value at its node of the limit of a root component
@@ -43,8 +45,8 @@ the node of a root is the point of its cylinder at the attachment coordinates, s
 node are values of the shifted cylinders at the shifted attachment coordinates. These coordinates
 converge, once `t` is lifted to `ℝ` by lifts that converge to `t₁`
 (`AddCircle.exists_coe_eq_tendsto_of_tendsto`); so the values converge to `w (s₀, t₁)` after `e`
-by `TendstoLocallyUniformlyOn.tendsto_comp_apply_of_fract_snd_notMem`, and limits are unique in
-`F` and `e` is injective.
+by `TendstoLocallyUniformlyOn.tendsto_comp_of_isOpen_of_frequently_continuousOn`, and limits are
+unique in `F` and `e` is injective.
 
 ## References
 
@@ -107,10 +109,11 @@ theorem eq_of_tendsto_sphereMap_parentDart_of_parent_eq_none
       (x ν).domain.spherePoint_flagPoint_parentDart_of_parent_eq_none (hv ν) (p := (_, t' ν))
         (Prod.ext rfl (hcoe ν).symm)]
   -- They converge to `w (s₀, t₁)`, as `(s₀, t₁)` is not a bubbling point.
-  have hlim := hw.tendsto_comp_apply_of_fract_snd_notMem
-    (fun ν ↦ (x ν).continuous_cylinderMap _ |>.comp
-      ((continuous_const.add continuous_fst).prodMk continuous_snd))
-    he (hs.prodMk_nhds ht') hZ
+  have hlim := hw.tendsto_comp_of_isOpen_of_frequently_continuousOn
+    (isOpen_setOf_fract_snd_notMem Z)
+    (.of_forall fun ν ↦ (he.comp ((x ν).continuous_cylinderMap _ |>.comp
+      ((continuous_const.add continuous_fst).prodMk continuous_snd))).continuousOn)
+    hZ (hs.prodMk_nhds ht')
   exact he_inj (tendsto_nhds_unique ((he.tendsto q).comp (hq.congr hval)) hlim)
 
 /-- **The limit sphere of root components takes at `∞` the value of the limit cylinder.** Let
