@@ -205,8 +205,8 @@ theorem exists_isSubdivision_map_space_eq {f : M → N} (hf : s.IsPLMap t f)
       (hF : InjOn F K.space) (haff : ∀ σ ∈ K.faces, ∃ g : (s.ι → ℝ) →ᵃ[ℝ] (t.ι → ℝ),
         EqOn F g (convexHull ℝ (σ : Set (s.ι → ℝ)))),
       K.IsSubdivision s.K.coordComplex ∧ K.faces.Finite ∧
-        (∀ x, F (s.e.symm x).val = (t.e.symm (f x)).val) ∧
-        (K.map F hF haff).space = range fun x => ((t.e.symm (f x)).val : t.ι → ℝ) := by
+        (∀ x, F (s.coord x) = t.coord (f x)) ∧
+        (K.map F hF haff).space = t.coord '' range f := by
   have := Fintype.ofFinite s.ι
   obtain ⟨F, hF, hFf, hFinj, himage⟩ := hf.exists_injOn_image_eq hinj
   rw [← space_coordComplex] at hF hFinj himage
@@ -216,8 +216,10 @@ theorem exists_isSubdivision_map_space_eq {f : M → N} (hf : s.IsPLMap t f)
       EqOn F g (convexHull ℝ (σ : Set (s.ι → ℝ))) := fun σ hσ => by
     obtain ⟨A, hA⟩ := hA σ hσ
     exact ⟨A.toAffineMap, hA⟩
-  refine ⟨K, F, by rwa [hK.space_eq], haff, hK, hKfin, hFf, ?_⟩
-  rw [Geometry.SimplicialComplex.space_map, hK.space_eq, himage]
+  refine ⟨K, F, by rwa [hK.space_eq], haff, hK, hKfin, fun x => ?_, ?_⟩
+  · rw [coord_apply, coord_apply, hFf]
+  · rw [Geometry.SimplicialComplex.space_map, hK.space_eq, himage, ← range_comp]
+    exact congrArg range (funext fun x => (t.coord_apply (f x)).symm)
 
 end IsPLMap
 
@@ -239,8 +241,7 @@ theorem exists_retriangulation_ofVertexEquiv_eq (f : PLHomeomorph s t) :
     f.isPLMap_coe.exists_isSubdivision_map_space_eq (EquivLike.injective f)
   -- `F` carries the polyhedron of `s` onto that of `t`, since `f` is surjective.
   have hspace : (K.map F hinj haff).space = t.K.coordComplex.space := by
-    rw [hrange, ← t.range_coord, ← (EquivLike.surjective f).range_comp t.coord]
-    exact congrArg range (funext fun x => (t.coord_apply (f x)).symm)
+    rw [hrange, (EquivLike.surjective f).range_eq, image_univ, t.range_coord]
   obtain ⟨L, hLK, hLt, hLfin⟩ :=
     Geometry.SimplicialComplex.exists_finite_isSubdivision_isSubdivision
       (Geometry.SimplicialComplex.finite_faces_map_iff.2 hKfin) t.K.finite_faces_coordComplex hspace
@@ -251,7 +252,8 @@ theorem exists_retriangulation_ofVertexEquiv_eq (f : PLHomeomorph s t) :
     ⟨Retriangulation.ofIsSubdivision K' hK'fin (hK'K.trans hK), by simp⟩
   obtain ⟨r', rfl⟩ : ∃ r' : t.Retriangulation, r'.complex = L :=
     ⟨Retriangulation.ofIsSubdivision L hLfin hLt, by simp⟩
-  exact ⟨r, r', _, _, Retriangulation.coe_ofVertexEquiv_vertexEquivOfMapEq hK'L hFf⟩
+  exact ⟨r, r', _, _, Retriangulation.coe_ofVertexEquiv_vertexEquivOfMapEq hK'L fun x => by
+    rw [← coord_apply, ← coord_apply, hFf]⟩
 
 end PLHomeomorph
 

@@ -7,10 +7,11 @@ module
 
 public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
 import Mathlib.Topology.UniformSpace.Separation
+import Mathlib.Topology.UniformSpace.UniformApproximation
 import TauCeti.Topology.ContinuousOn.JointLimit
 
 /-!
-# Uniform convergence on a compact set from joint limits
+# Locally uniform convergence: joint limits and moving points
 
 If a family `F i` of functions tends to `f x` jointly in the index and the point, at every point
 `x` of a compact set `K`, then it tends to `f` uniformly on `K`. The continuity of `f` on `K`
@@ -18,10 +19,20 @@ follows from these limits (Tau Ceti's `TauCeti.continuousOn_of_tendsto_prod`), s
 assumed. The proof takes the steps that Tau Ceti's
 `TauCeti.tendsto_intervalIntegral_of_tendsto_prod` takes inline for an interval.
 
+Conversely, if `F i → f` locally uniformly on a neighbourhood `s` of `x`, then the values
+`F i (y i)` at points `y i → x` tend to `f x` where `f` is continuous at `x`, as it is when the
+`F i` are continuous on `s`. On a neighbourhood of `x`, a limit within `s` at `x` is a limit at
+`x`, so this is Mathlib's `TendstoLocallyUniformlyOn.tendsto_comp` with `𝓝[s] x` replaced by
+`𝓝 x`.
+
 ## Main results
 
 * `IsCompact.tendstoUniformlyOn_of_forall_tendsto`: joint limits at each point of a compact set
   give uniform convergence on it.
+* `TendstoLocallyUniformlyOn.tendsto_comp_of_mem_nhds`: on a neighbourhood of `x`, the values at
+  points that tend to `x` tend to the value of the limit at `x`, where the limit is continuous.
+* `TendstoLocallyUniformlyOn.tendsto_comp_of_mem_nhds_of_frequently_continuousOn`: the same where
+  the maps, rather than the limit, are continuous on the neighbourhood.
 -/
 
 public section
@@ -42,5 +53,25 @@ theorem IsCompact.tendstoUniformlyOn_of_forall_tendsto {α β ι : Type*} [Topol
   have hfx : Tendsto (fun y : ι × α ↦ f y.2) (p ×ˢ 𝓝[K] x) (𝓝 (f x)) :=
     (hf x hx).tendsto.comp tendsto_snd
   exact (hfx.prodMk_nhds (h x hx)).mono_right (nhds_le_uniformity (f x))
+
+/-- **Locally uniform convergence along moving points, on a neighbourhood.** Let `F i → f`
+locally uniformly on a neighbourhood `s` of `x`, along `l`. If `y i → x` along `l` and `f` is
+continuous within `s` at `x`, then `F i (y i) → f x`. -/
+theorem TendstoLocallyUniformlyOn.tendsto_comp_of_mem_nhds {ι α β : Type*}
+    [TopologicalSpace α] [UniformSpace β] {F : ι → α → β} {f : α → β} {l : Filter ι} {s : Set α}
+    (h : TendstoLocallyUniformlyOn F f l s) {x : α} (hs : s ∈ 𝓝 x)
+    (hf : ContinuousWithinAt f s x) {y : ι → α} (hy : Tendsto y l (𝓝 x)) :
+    Tendsto (fun i ↦ F i (y i)) l (𝓝 (f x)) :=
+  h.tendsto_comp hf (mem_of_mem_nhds hs) (by rwa [nhdsWithin_eq_nhds.2 hs])
+
+/-- **Locally uniform limits of continuous maps along moving points, on a neighbourhood.** Let
+`F i → f` locally uniformly on a neighbourhood `s` of `x`, along `l`, with `F i` continuous on
+`s` for frequently many `i`. If `y i → x` along `l`, then `F i (y i) → f x`. -/
+theorem TendstoLocallyUniformlyOn.tendsto_comp_of_mem_nhds_of_frequently_continuousOn
+    {ι α β : Type*} [TopologicalSpace α] [UniformSpace β] {F : ι → α → β} {f : α → β}
+    {l : Filter ι} {s : Set α} (h : TendstoLocallyUniformlyOn F f l s)
+    (hc : ∃ᶠ i in l, ContinuousOn (F i) s) {x : α} (hs : s ∈ 𝓝 x) {y : ι → α}
+    (hy : Tendsto y l (𝓝 x)) : Tendsto (fun i ↦ F i (y i)) l (𝓝 (f x)) :=
+  h.tendsto_comp_of_mem_nhds hs (h.continuousOn hc x (mem_of_mem_nhds hs)) hy
 
 end

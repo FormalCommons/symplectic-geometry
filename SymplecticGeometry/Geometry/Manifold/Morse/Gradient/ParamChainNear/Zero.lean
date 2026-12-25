@@ -80,9 +80,11 @@ piece of that box at parameter `0`.** Under the hypotheses of
 `BoxChainData.IsGluingTower.eventually_brokenTrajectoryTransitTime_entrance_exit_eq_top_iff`, let
 `e` and `o` be the entrance and exit points of `P (0, s, v₀)` for its box `j ≤ n`. Let `D.Φ j`
 read the flow in box `j` (`BoxChainData.ReadsFlow`) and be a flow on the box of radius
-`D.r j > 0` (`SymplecticGeometry.IsBoxFlow`), read by box `j` inside its chart, and let the points
+`r₁`, `0 < r₁ ≤ D.r j` (`SymplecticGeometry.IsBoxFlow`), read by box `j` inside its chart; the
+tower gives these at its radius `r j` (`BoxChainData.IsGluingTower.isBoxFlow`,
+`BoxChainData.IsGluingTower.mapsTo_addL`, `BoxChainData.IsGluingTower.r_le`). Let the points
 of that box whose reading lies in the stable, resp. unstable, set of `D.c (j + 1)` lie on the
-stable, resp. unstable, factor. Let `o` be read from `(0, y₁)` with `‖y₁‖ ≤ D.r j`, and let
+stable, resp. unstable, factor. Let `o` be read from `(0, y₁)` with `‖y₁‖ ≤ r₁`, and let
 `V` be a neighbourhood of `o`.
 
 Then for every broken trajectory `u` from `p` to `q` near the one recorded by `P (0, s, v₀)`
@@ -90,23 +92,22 @@ whose transit time from the level of `e` to the level of `o` is `∞`, there is 
 the orbit of the point of `u` on the level of `o` and in the unstable set of `D.c (j + 1)`, such
 that `((D.B j).read z, y)` is a piece of box `j` at parameter `0` with any exit
 (`BoxChainData.boxPieces`), along every disc `γ'` with `γ' z.2 = z.1`, for every point `z` of the
-box of radius `D.r j` that box `j` reads on the orbit of the point of `u` on the level of `e`. -/
+box of radius `r₁` that box `j` reads on the orbit of the point of `u` on the level of `e`. -/
 theorem IsGluingTower.eventually_exists_mem_boxPieces_zero
     (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
-    (hΦ : D.ReadsFlow) (j : Fin (n + 1)) (hΦj : IsBoxFlow (D.Φ j) (D.r j)) (hr : 0 < D.r j)
+    (hΦ : D.ReadsFlow) (j : Fin (n + 1)) {r₁ : ℝ} (hr : 0 < r₁) (hr₁ : r₁ ≤ D.r j)
+    (hΦj : IsBoxFlow (D.Φ j) r₁)
     (hread : MapsTo (D.B j).addL
-      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
+      (closedBall (0 : (D.B j).stable) r₁ ×ˢ closedBall (0 : (D.B j).unstable) r₁)
       (D.B j).q.target)
-    (hS : ∀ y ∈ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
-        closedBall (0 : (D.B j).unstable) (D.r j),
+    (hS : ∀ y ∈ closedBall (0 : (D.B j).stable) r₁ ×ˢ closedBall (0 : (D.B j).unstable) r₁,
       (D.B j).read y ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) → y.2 = 0)
-    (hU : ∀ y ∈ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
-        closedBall (0 : (D.B j).unstable) (D.r j),
+    (hU : ∀ y ∈ closedBall (0 : (D.B j).stable) r₁ ×ˢ closedBall (0 : (D.B j).unstable) r₁,
       (D.B j).read y ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) → y.1 = 0)
     (he : f ((P (0, s, v₀)).2.2 j).1 ≤ f p) (ho : f q ≤ f ((P (0, s, v₀)).2.2 j).2)
     (hc : f (D.c (j + 1)) ∈ Ioo (f ((P (0, s, v₀)).2.2 j).2) (f ((P (0, s, v₀)).2.2 j).1))
-    {y₁ : (D.B j).unstable} (hy₁ : ‖y₁‖ ≤ D.r j)
+    {y₁ : (D.B j).unstable} (hy₁ : ‖y₁‖ ≤ r₁)
     (ho₁ : ((P (0, s, v₀)).2.2 j).2 = (D.B j).read (0, y₁)) {V : Set M}
     (hV : V ∈ 𝓝 ((P (0, s, v₀)).2.2 j).2) :
     ∀ᶠ u in 𝓝[(negGradientFlow g hf).brokenTrajectorySpace f lv p q]
@@ -118,8 +119,7 @@ theorem IsGluingTower.eventually_exists_mem_boxPieces_zero
             ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
               ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f ((P (0, s, v₀)).2.2 j).2)) ∧
           y ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) ∧
-          ∀ z ∈ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
-              closedBall (0 : (D.B j).unstable) (D.r j),
+          ∀ z ∈ closedBall (0 : (D.B j).stable) r₁ ×ˢ closedBall (0 : (D.B j).unstable) r₁,
             (D.B j).read z ∈ (negGradientFlow g hf).orbit
                 ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
                   ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f ((P (0, s, v₀)).2.2 j).1)) →
@@ -132,7 +132,7 @@ theorem IsGluingTower.eventually_exists_mem_boxPieces_zero
     (f ((P (0, s, v₀)).2.2 j).2) _ hb.mem_brokenTrajectorySpace
   rw [ContinuousWithinAt,
     IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_exit_eq hb j hfo] at hlim
-  have hexit := D.eventually_exists_read_zero_eq_negGradientFlow_mem hΦ hΦj hr hread hU hy₁
+  have hexit := D.eventually_exists_read_zero_eq_negGradientFlow_mem hΦ hr hr₁ hΦj hread hU hy₁
     (ho₁ ▸ hV)
   rw [← ho₁] at hexit
   filter_upwards [IsGluingTower.eventually_brokenTrajectoryTransitTime_entrance_exit_eq_top_iff
@@ -151,7 +151,7 @@ theorem IsGluingTower.eventually_exists_mem_boxPieces_zero
   have hz2 : z.2 = 0 :=
     hS z hz (ht' ▸ (Flow.apply_mem_stableSet_iff _ t').2 (hentr hcu))
   rw [D.boxPieces_of_nonpos le_rfl]
-  refine ⟨y, hy, mem_univ _, Prod.ext ?_ rfl⟩
+  refine ⟨y, closedBall_subset_closedBall hr₁ hy, mem_univ _, Prod.ext ?_ rfl⟩
   rw [← hz2, hγ']
 
 end BoxChainData
