@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
 public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
+import SymplecticGeometry.Topology.UniformSpace.LocallyUniformConvergence
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 
 /-!
@@ -108,8 +109,8 @@ theorem tendsto_comp (h : TendstoLocallyC1On I e u v l s) (he : IsInducing e) (h
     {x : G} (hx : x ∈ s) (hv : ContinuousWithinAt v s x) {y : ι → G}
     (hy : Tendsto y l (𝓝 x)) : Tendsto (fun k ↦ u k (y k)) l (𝓝 (v x)) := by
   rw [he.tendsto_nhds_iff]
-  exact h.tendstoLocallyUniformlyOn_comp.tendsto_comp
-    (he.continuous.continuousAt.comp_continuousWithinAt hv) hx (by rwa [hs.nhdsWithin_eq hx])
+  exact h.tendstoLocallyUniformlyOn_comp.tendsto_comp_of_mem_nhds (hs.mem_nhds hx)
+    (he.continuous.continuousAt.comp_continuousWithinAt hv) hy
 
 end TendstoLocallyC1On
 

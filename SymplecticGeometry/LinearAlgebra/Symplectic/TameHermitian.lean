@@ -117,7 +117,7 @@ theorem invariantPart_eq_self (h : ω.Tames J) (hinv : ω.Invariant J) : h.invar
 symmetric, conjugate linear in its first argument, complex linear in its second, and positive
 definite. It is the Hermitian product `Compatible.hermitianCore` of the compatible pair formed by
 `J` and the `J`-invariant part of `ω`. -/
-@[irreducible]
+@[instance_reducible]
 noncomputable def hermitianCore (h : ω.Tames J) :
     letI := J.complexModule
     InnerProductSpace.Core ℂ V :=
@@ -125,8 +125,8 @@ noncomputable def hermitianCore (h : ω.Tames J) :
 
 /-- `Tames.hermitianCore` is `Compatible.hermitianCore` for the `J`-invariant part of `ω`. -/
 lemma hermitianCore_def (h : ω.Tames J) :
-    h.hermitianCore = h.compatible_invariantPart.hermitianCore := by
-  rw [hermitianCore]
+    h.hermitianCore = h.compatible_invariantPart.hermitianCore :=
+  (rfl)
 
 /-- **The Hermitian product of a tame pair**, in terms of `ω` and `J`: it is
 `(ω(v, J w) + ω(w, J v)) / 2 + i (ω(v, w) + ω(J v, J w)) / 2`. -/
