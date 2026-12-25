@@ -21,9 +21,12 @@ a linear map `f` to its base change `f.baseChange B`, which sends `b ⊗ m` to `
 The functor is a definition and not reducible, so that `simp` keeps `(baseChange A B).map f` and
 uses the lemmas about functors and natural transformations on it. The carrier of
 `(baseChange A B).obj M` is then `B ⊗[A] M` only by unfolding, and `simp` lemmas such as
-`eq_self` and `Function.comp_apply` do not apply to elements of `B ⊗[A] M` taken in it.
-`ModuleCat.baseChange_obj_eq_iff` and `ModuleCat.baseChange_obj_comp_apply` restate those two
-for this carrier, so that `simp` closes equations between elements of these modules.
+`eq_self`, `Function.comp_apply` and `id_eq` do not apply to elements of `B ⊗[A] M` taken in it.
+`ModuleCat.baseChange_obj_eq_iff`, `ModuleCat.baseChange_obj_comp_apply` and
+`ModuleCat.baseChange_obj_id_apply` restate those three for this carrier. With them, `simp`
+closes an equation whose two sides are both typed as `B ⊗[A] M`, and evaluates the images of
+composites and of identities on such elements. They do not make `map_add` or `map_smul` apply
+to a sum or a scalar multiple formed in `B ⊗[A] M` and taken in the carrier.
 
 Mathlib's `ModuleCat.extendScalars` along `algebraMap A B` gives the same modules up to Tau Ceti's
 isomorphism `ModuleCat.extendScalarsAlgebraMapIso`, but its tensor product is taken over the
@@ -102,6 +105,16 @@ morphism `(baseChange A B).map (f ≫ g)` on `b ⊗ m`. -/
 theorem baseChange_obj_comp_apply {M : ModuleCat.{v} A} {X Y : Sort*}
     (φ : (baseChange A B).obj M → X) (ψ : X → Y) (x : B ⊗[A] M) :
     (ψ ∘ φ) x = ψ (φ x) :=
+  rfl
+
+/-- The identity function of `(baseChange A B).obj M` sends an element `x` of `B ⊗[A] M` to `x`.
+
+This is `id_eq`, which `simp` does not apply here for the reason given in
+`ModuleCat.baseChange_obj_eq_iff`. With it, `simp` evaluates the image of an identity morphism
+`(baseChange A B).map (𝟙 M)` on an element of `B ⊗[A] M`. -/
+@[simp]
+theorem baseChange_obj_id_apply {M : ModuleCat.{v} A} (x : B ⊗[A] M) :
+    @id ((baseChange A B).obj M) x = x :=
   rfl
 
 instance : (baseChange.{u, v, w} A B).Additive where
