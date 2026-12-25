@@ -132,7 +132,7 @@ theorem spliceNecksInr_mem_range_rangeNeckLeaf_iff {j : T.ι} (hj : j ∈ range 
 include hleaf in
 /-- For a level `j` in the range of `n`, the root of `R j` is not in the range of `e j`: the
 leaves `e j x` are at least two. -/
-theorem root_notMem_range_of_mem_range {j : T.ι} (hj : j ∈ range n) : (R j).root ∉ range (e j) :=
+theorem neckTree_root_notMem_range {j : T.ι} (hj : j ∈ range n) : (R j).root ∉ range (e j) :=
   have : Nonempty {a // n a = j} := hj.elim fun a ha ↦ ⟨⟨a, ha⟩⟩
   (R j).root_notMem_range_of_forall_parent_ne_some (e j) (hleaf j)
 
@@ -260,10 +260,10 @@ theorem spliceAllNeckTrees_root_of_notMem (h : T.root ∉ range n) :
 theorem spliceAllNeckTrees_root_of_mem (h : T.root ∈ range n) :
     (T.spliceAllNeckTrees n hleaf S).root =
       T.spliceAllNeckTreesNeck n hleaf S h (R T.root).root
-        (T.root_notMem_range_of_mem_range n hleaf h) := by
+        (T.neckTree_root_notMem_range n hleaf h) := by
   rw [replaceLeaves_root, replaceLeavesInl_inj,
     spliceNecks_root_of_eq (ν := Subtype.val) (k := (⟨T.root, h⟩ : range n)) rfl
-    fun h' ↦ T.root_notMem_range_of_mem_range n hleaf h ⟨none, h'.symm⟩]
+    fun h' ↦ T.neckTree_root_notMem_range n hleaf h ⟨none, h'.symm⟩]
 
 /-- **A level of `T` outside the range of `n` keeps its parent** in the new tree. -/
 theorem spliceAllNeckTrees_parent_spliceAllNeckTreesInl_of_notMem {i : T.ι}
@@ -297,7 +297,7 @@ theorem spliceAllNeckTrees_parent_spliceAllNeckTreesInl_of_mem {j : T.ι} (hj : 
 theorem spliceAllNeckTrees_parent_spliceAllNeckTreesNeck_root {j : T.ι} (hj : j ∈ range n) :
     (T.spliceAllNeckTrees n hleaf S).parent
         (T.spliceAllNeckTreesNeck n hleaf S hj (R j).root
-        (T.root_notMem_range_of_mem_range n hleaf hj)) =
+        (T.neckTree_root_notMem_range n hleaf hj)) =
       (T.parent j).map (T.spliceAllNeckTreesInl n hleaf S) := by
   cases h : T.parent j with
   | none =>
@@ -306,7 +306,7 @@ theorem spliceAllNeckTrees_parent_spliceAllNeckTreesNeck_root {j : T.ι} (hj : j
   | some k =>
     exact replaceLeaves_parent_replaceLeavesInl_of_parent_eq_some _
       (by rw [spliceNecks_parent_spliceNecksInr_root (ν := Subtype.val) (k := (⟨j, hj⟩ : range n))
-        fun h' ↦ T.root_notMem_range_of_mem_range n hleaf hj ⟨none, h'.symm⟩, h, Option.map_some])
+        fun h' ↦ T.neckTree_root_notMem_range n hleaf hj ⟨none, h'.symm⟩, h, Option.map_some])
 
 /-- **A level of `R j` other than its root keeps its parent** in the new tree. -/
 theorem spliceAllNeckTrees_parent_spliceAllNeckTreesNeck_of_parent_eq_some {j : T.ι}
