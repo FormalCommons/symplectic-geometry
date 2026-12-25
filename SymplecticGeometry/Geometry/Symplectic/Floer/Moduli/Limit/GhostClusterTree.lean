@@ -58,6 +58,8 @@ its limit configuration has two points at distance one.
 
 * `SymplecticGeometry.Floer.exists_strictMono_bubbleLevelTree_of_tendsto`: the tree of rescaled
   differences of finitely many pairwise distinct points that tend to one point.
+* `SymplecticGeometry.Floer.exists_strictMono_bubbleLevelTree_option_of_tendsto`: the same for a
+  centre and finitely many points, with the leaves indexed by `Option s`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.comp_strictMono`,
   `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.of_comp`: such a tree stays one
   along a further subsequence, and one for a subsequence of the points is one for the points.
@@ -484,12 +486,14 @@ two elements, be points of the plane, pairwise distinct for each `ν`, that all 
 subsequence `φ` there are a rooted tree of bubble levels `T`, an embedding `e` of `s` into its
 levels, and for each level `j` centres `c j ν` and scales `ε j ν`, that form a tree of rescaled
 differences of `z` (`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree`). -/
-theorem exists_strictMono_bubbleLevelTree_of_tendsto {s : Type} [Fintype s]
-    (hs : 1 < Fintype.card s) {z : s → ℕ → ℝ × ℝ} (hz : ∀ ν, Injective (z · ν)) {q : ℝ × ℝ}
+theorem exists_strictMono_bubbleLevelTree_of_tendsto {s : Type} [Finite s] [Nontrivial s]
+    {z : s → ℕ → ℝ × ℝ} (hz : ∀ ν, Injective (z · ν)) {q : ℝ × ℝ}
     (hq : ∀ a, Tendsto (z a) atTop (𝓝 q)) (w₀ : ℝ × ℝ) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ (T : BubbleLevelTree w₀) (e : s ↪ T.ι)
       (c : T.ι → ℕ → ℝ × ℝ) (ε : T.ι → ℕ → ℝ), T.IsRescalingTree z q φ e c ε := by
   classical
+  have := Fintype.ofFinite s
+  have hs : 1 < Fintype.card s := Fintype.one_lt_card
   obtain ⟨φ, hφ, 𝒞, h𝒞, -, huniv⟩ :=
     exists_strictMono_isGhostTree (S := (Finset.univ : Finset s)) fun ν ↦ (hz ν).injOn
   replace huniv := huniv (by rwa [Finset.card_univ])
@@ -561,6 +565,22 @@ theorem exists_strictMono_bubbleLevelTree_of_tendsto {s : Type} [Fintype s]
     rw [apply_eq_apply_levelRep hlam htwo hne hζ hi₁ hk₁,
       apply_eq_apply_levelRep hlam htwo hne hζ hi₁ hl₂, sub_self, norm_zero] at hkl
     exact zero_ne_one hkl
+
+/-- **The tree of rescaled differences of a centre and finitely many points.** Let `p ν` and
+`y a ν`, for `a` in a finite nonempty type `s`, be pairwise distinct for each `ν` and tend to `q`.
+Then along a subsequence `φ` there are a rooted tree of bubble levels `R`, pinned at `w₀`, an
+embedding `e` of `Option s` into its levels (`none` for `p`, `some a` for `y a`), and centres `c`
+and scales `ε` of its levels that form a tree of rescaled differences of these points. This is
+`SymplecticGeometry.Floer.exists_strictMono_bubbleLevelTree_of_tendsto` for the points indexed by
+`Option s`, of which there are at least two. -/
+theorem exists_strictMono_bubbleLevelTree_option_of_tendsto
+    {s : Type} [Finite s] [Nonempty s] {p : ℕ → ℝ × ℝ} {y : s → ℕ → ℝ × ℝ}
+    (hinj : ∀ ν, Injective fun a : Option s ↦ a.elim (p ν) (y · ν)) {q : ℝ × ℝ}
+    (hp : Tendsto p atTop (𝓝 q)) (hy : ∀ a, Tendsto (y a) atTop (𝓝 q)) (w₀ : ℝ × ℝ) :
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ (R : BubbleLevelTree w₀) (e : Option s ↪ R.ι)
+      (c : R.ι → ℕ → ℝ × ℝ) (ε : R.ι → ℕ → ℝ),
+      R.IsRescalingTree (fun a ν ↦ a.elim (p ν) (y · ν)) q φ e c ε :=
+  exists_strictMono_bubbleLevelTree_of_tendsto hinj (fun a ↦ a.rec hp hy) w₀
 
 end SymplecticGeometry.Floer
 

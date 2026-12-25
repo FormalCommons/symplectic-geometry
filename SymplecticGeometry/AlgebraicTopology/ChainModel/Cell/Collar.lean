@@ -137,7 +137,9 @@ uses it to extend triangulations from the boundary of a cell over the cell. Here
   parameter less than `r ≤ 1` is open.
 * `SymplecticGeometry.PLCell.BoundaryCollar.range_inter_compl_image_setOf_lt_one`: the points of
   the image of a collar off the image of the points of parameter less than `1` are those of
-  level `1`.
+  level `1`; with `isClosed_compl_image_setOf_lt_one` and
+  `range_union_compl_image_setOf_lt_one`, the image of the collar and the rest of the cell are
+  closed sets that cover the cell.
 * `SymplecticGeometry.PLCell.IsCollared.of_iso`, `SymplecticGeometry.PLCell.Iso.isCollared_iff`:
   collared cells are closed under isomorphisms.
 * `SymplecticGeometry.PLCell.IsCollared.face`: the faces of a collared cell are collared.
@@ -448,6 +450,20 @@ theorem range_inter_compl_image_setOf_lt_one (c : X.BoundaryCollar) :
     rw [← Convexity.StdSimplex.homeomorphI_symm_one, ← h1, Homeomorph.symm_apply_apply]
   · rintro ⟨x, rfl⟩
     exact ⟨_, by simp [Convexity.StdSimplex.homeomorphI_single_one], rfl⟩
+
+/-- The complement of the image under a collar of the boundary of the points of parameter less
+than `1`, the rest of the cell, is closed. -/
+theorem isClosed_compl_image_setOf_lt_one (c : X.BoundaryCollar) :
+    IsClosed (c '' {q | (Convexity.StdSimplex.homeomorphI q.2 : ℝ) < 1})ᶜ :=
+  (c.isOpen_image_setOf_lt le_rfl).isClosed_compl
+
+/-- The image of a collar of the boundary and the complement of the image of the points of
+parameter less than `1` cover the cell. -/
+theorem range_union_compl_image_setOf_lt_one (c : X.BoundaryCollar) :
+    range c ∪ (c '' {q | (Convexity.StdSimplex.homeomorphI q.2 : ℝ) < 1})ᶜ = univ :=
+  eq_univ_of_forall fun z => by
+    by_cases hz : z ∈ range c
+    exacts [Or.inl hz, Or.inr fun ⟨q, _, hq⟩ => hz ⟨q, hq⟩]
 
 /-- A collar of the boundary is the inclusion of the boundary at the vertex `0` of `Δ¹`. -/
 @[simp]
