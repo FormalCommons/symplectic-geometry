@@ -140,8 +140,8 @@ proof follows that of Tau Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.perturbe
   `SymplecticGeometry.Floer.eventually_loopChart_timeDependentFlowOf_hamiltonianVectorField`:
   near a solution `y` of `X_{H'}` that stays in `U` on `[a, b]`, the same holds for all `z` near
   `y s` and all times in `[a, b]`.
-* `SymplecticGeometry.Floer.mfderiv_loopChart_comp_dysonSeriesLeft`: for `κ` of period `1` and an
-  orbit `y` of `X_{H'}` in `U` with `y 1 = y 0`, `d κ_0 (y 0) ∘ P' = P ∘ d κ_0 (y 0)`, where
+* `SymplecticGeometry.Floer.mfderiv_loopChart_comp_dysonSeriesLeft`: for `κ (1, ·) = κ (0, ·)` and
+  an orbit `y` of `X_{H'}` in `U` with `y 1 = y 0`, `d κ_0 (y 0) ∘ P' = P ∘ d κ_0 (y 0)`, where
   `P'` is the linearized return map of `y`, the left Dyson series of `t ↦ D X_{H'_t} (y t)` over
   `[0, 1]`, and `P` the differential at `κ (0, y 0)` of the time-one map of `X_H`. It is the
   conjugacy above at `t = 1`, differentiated at `y 0` with the chain rule, with
@@ -839,8 +839,8 @@ theorem eventually_loopChart_timeDependentFlowOf_hamiltonianVectorField [T2Space
 
 /-- **The linearized return maps of an orbit and of its image are conjugate by the family.** Under
 the hypotheses of
-`SymplecticGeometry.Floer.eventually_loopChart_timeDependentFlowOf_hamiltonianVectorField`, let `κ`
-have period `1` in `t`, and let `y` be a solution `y' u = X'_u (y u)` in `U` with `y 1 = y 0`.
+`SymplecticGeometry.Floer.eventually_loopChart_timeDependentFlowOf_hamiltonianVectorField`, let
+`κ (1, ·) = κ (0, ·)`, and let `y` be a solution `y' u = X'_u (y u)` in `U` with `y 1 = y 0`.
 Write `P' = dysonSeriesLeft (fun t ↦ D X'_t (y t)) 1` for the linearized return map of `y` on `F`,
 and `P` for the differential at `x = κ (0, y 0)` of the time-one map `φ_{0,1}` of `X` on `M`. Then
 `d κ_0 (y 0) ∘ P' = P ∘ d κ_0 (y 0)`. -/
@@ -849,7 +849,7 @@ theorem mfderiv_loopChart_comp_dysonSeriesLeft [T2Space M] [BoundarylessManifold
     (hκ : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I ∞ κ (univ ×ˢ U))
     (hinv : ∀ t, ∀ y ∈ U, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible)
     (hsymp : ∀ t, SmoothTwoForm.IsSymplecticMapOn ω₀.constSmooth θ (fun y ↦ κ (t, y)) U)
-    (hσ : ∀ a b, σ ![a, b] = ω₀ a b) (hper : ∀ t y, κ (t + 1, y) = κ (t, y))
+    (hσ : ∀ a b, σ ![a, b] = ω₀ a b) (hκ₁ : ∀ z, κ (1, z) = κ (0, z))
     {H : ℝ → M → ℝ} {H' : ℝ → F → ℝ}
     (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
       (fun p : ℝ × M ↦ (⟨p.2, θ.hamiltonianVectorField (H p.1) p.2⟩ : TangentBundle I M)))
@@ -899,10 +899,7 @@ theorem mfderiv_loopChart_comp_dysonSeriesLeft [T2Space M] [BoundarylessManifold
     filter_upwards [eventually_loopChart_timeDependentFlowOf_hamiltonianVectorField hθc hU hU₀ hκ
       hinv hsymp hσ hX hX' hH hH' hy (a := 0) (b := 1) (fun u _ ↦ hyU u)
       ⟨le_rfl, zero_le_one⟩] with z hz
-    have hκ₁ : κ (1, timeDependentFlowOf (I := 𝓘(ℝ, F)) X' 0 1 z) =
-        κ₀ (timeDependentFlowOf (I := 𝓘(ℝ, F)) X' 0 1 z) := by
-      simpa using hper 0 (timeDependentFlowOf (I := 𝓘(ℝ, F)) X' 0 1 z)
-    exact hκ₁.symm.trans (hz 1 ⟨zero_le_one, le_rfl⟩)
+    exact (hκ₁ _).symm.trans (hz 1 ⟨zero_le_one, le_rfl⟩)
   have h := ((hφ.hasMFDerivAt.comp (y 0) hκ₀.hasMFDerivAt).congr_of_eventuallyEq_abuse
     hconj).mfderiv
   rw [mfderiv_comp_of_eq hκ₀ hφ' hφ'y,
