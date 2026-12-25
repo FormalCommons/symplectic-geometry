@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Data.Fintype.BigOperators
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeCurve
+import SymplecticGeometry.Combinatorics.ParentForest
 
 /-!
 # Splicing rooted trees of bubble levels into several levels of another at once
@@ -70,7 +71,7 @@ A level `r` of `R k` and the level `ν k`, read as `l k`, find their parents in 
 founded since it maps into the lexicographic product of that of `T`, read through the map that
 sends the levels of `R k` to `ν k`, and of that of the trees `R k`, below which the levels of `T`
 are put. The leaves `l k` are left out of the type of levels from the start. The children
-counts come from `natCard_parent_eq_some_le_of_dite`.
+counts come from `SymplecticGeometry.natCard_parent_eq_some_le_of_injective_of_ne`.
 
 ## References
 
@@ -668,7 +669,7 @@ theorem natCard_parent_eq_some_le_natCard_spliceNecks_inl (i : T.ι) :
     Nat.card {b // T.parent b = some i} ≤
       Nat.card {x // (T.spliceNecks ν l hν hleaf).parent x =
         some (T.spliceNecksInl ν l hν hleaf i)} := by
-  refine T.natCard_parent_eq_some_le_of_dite (fun b ↦ ∃ m, ν m = b ∧ (R m).root ≠ l m)
+  refine natCard_parent_eq_some_le_of_injective_of_ne (fun b ↦ ∃ m, ν m = b ∧ (R m).root ≠ l m)
     (fun b ↦ T.spliceNecksInr ν l hν hleaf b.property.choose
       ⟨(R b.property.choose).root, b.property.choose_spec.2⟩)
     (fun b ↦ T.spliceNecksInl ν l hν hleaf b.val) (fun b b' e ↦ ?_)
@@ -689,7 +690,7 @@ theorem natCard_parent_eq_some_le_natCard_spliceNecks_inr (k : κ) (r : {r : (R 
     Nat.card {b // (R k).parent b = some r.val} ≤
       Nat.card {x // (T.spliceNecks ν l hν hleaf).parent x =
         some (T.spliceNecksInr ν l hν hleaf k r)} :=
-  (R k).natCard_parent_eq_some_le_of_dite (· = l k)
+  natCard_parent_eq_some_le_of_injective_of_ne (· = l k)
     (fun _ ↦ T.spliceNecksInl ν l hν hleaf (ν k))
     (fun b ↦ T.spliceNecksInr ν l hν hleaf k ⟨b.val, b.property⟩)
     (fun b b' _ ↦ Subtype.ext (b.property.trans b'.property.symm))
