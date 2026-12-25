@@ -42,8 +42,6 @@ finiteness of `K` is needed.
   on germs.
 * `SymplecticGeometry.EquivariantStructure.isHom_fromPullbackInvariantPushforward`: it is an
   equivariant morphism (`EquivariantStructure.IsHom`).
-* `SymplecticGeometry.EquivariantStructure.eq_zero_of_mem_invariantSubmodule`: an invariant
-  section that vanishes on an open set whose translates cover `p⁻¹ U` is zero.
 * `stalkFunctor_map_fromPullbackInvariantPushforward_injective` and
   `mono_fromPullbackInvariantPushforward`: for an open map whose fibres are the orbits, the
   morphism is injective on stalks and a monomorphism.
@@ -122,51 +120,6 @@ theorem stalkFunctor_map_fromPullbackInvariantPushforward_stalkPullbackIso_hom_g
   rw [Sheaf.germ_stalkPullbackIso_hom_apply, Presheaf.stalkFunctor_map_germ_apply,
     fromPullbackInvariantPushforward_hom_app_pullbackPushforwardUnit_app_apply]
 
-/-- An invariant section of `p_* F` over `U`, read as a section `d` of `F` over `p⁻¹ U`, is zero
-if it vanishes on an open `N` whose translates `ρ(g) N` cover `p⁻¹ U`. -/
-theorem eq_zero_of_mem_invariantSubmodule {U : Opens Y'}
-    {d : F.obj.obj (op ((Opens.map p).obj U))} (hd : d ∈ e.invariantSubmodule p hp U)
-    {N : Opens Y} (hN : N ≤ (Opens.map p).obj U) (h0 : F.obj.map (homOfLE hN).op d = 0)
-    (hcov : ∀ z ∈ (Opens.map p).obj U, ∃ n ∈ N, ∃ g, ρ g n = z) : d = 0 := by
-  refine Presheaf.section_ext _ _ _ 0 fun z hz ↦ ?_
-  obtain ⟨n, hn, g, rfl⟩ := hcov z hz
-  let M : Opens Y := ⟨ρ g '' N, (ρ g).isOpenMap _ N.isOpen⟩
-  have hM : M ≤ (Opens.map p).obj U := by
-    rintro _ ⟨m, hm, rfl⟩
-    exact (Opens.mem_map.2 ((hp g m).symm ▸ hN hm : p (ρ g m) ∈ U))
-  have hMN : (Opens.map (actionHom ρ g)).obj M ≤ N := by
-    rintro m ⟨m', hm', h⟩
-    exact (ρ g).injective h ▸ hm'
-  rw [map_zero, ← Presheaf.germ_res_apply _ (homOfLE hM) _ ⟨n, hn, rfl⟩,
-    e.map_eq_zero_of_mem_invariantSubmodule p hp hd hN h0 hM g hMN, map_zero]
-
-end Monoid
-
-section Group
-
-variable {K : Type*} [Group K] {Y Y' : TopCat.{u}} {ρ : K →* (Y ≃ₜ Y)} {k : Type u} [Ring k]
-  {F : Y.Sheaf (ModuleCat.{u} k)} (e : EquivariantStructure ρ F) (p : Y ⟶ Y')
-  (hp : ∀ g y, p (ρ g y) = p y)
-
-/-- `fromPullbackInvariantPushforward` is an equivariant morphism, from the structure
-`pullbackTrivial` on the pullback, which comes from the trivial action of `K` on `Y'`, to `e`.
-The two forms of its equivariance are `.comm g` and `.comm_inv g`. -/
-theorem isHom_fromPullbackInvariantPushforward :
-    IsHom (pullbackTrivial (e.invariantPushforward p hp) p hp) e
-      (e.fromPullbackInvariantPushforward p hp) :=
-  .of_pullbackPushforwardUnit_app _ _ _ fun g U ↦ by
-    rw [trivial_iso_inv_app, (Sheaf.pullbackPushforwardUnit p _).naturality_assoc,
-      Presheaf.pushforward_obj_map,
-      (e.fromPullbackInvariantPushforward p hp).hom.naturality_assoc, ← Functor.map_comp]
-    -- by invariance, the inverse of the isomorphism of `g` of `e` restricts the images of
-    -- invariant sections
-    refine ConcreteCategory.hom_ext _ _ fun t ↦ ?_
-    rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
-      ConcreteCategory.comp_apply,
-      fromPullbackInvariantPushforward_hom_app_pullbackPushforwardUnit_app_apply,
-      (e.mem_invariantSubmodule_iff_iso_inv p hp U _).1 (Subtype.property _) g]
-    exact congrArg (fun φ ↦ F.obj.map φ _) (Subsingleton.elim _ _)
-
 /-- For an open map `p` whose fibres are the `K`-orbits, an invariant section `t` over `V` whose
 image in `F` over `p⁻¹ V` has zero germ at a point `y` has zero germ at `p y`: it vanishes near
 `y`, hence by invariance near every point of the orbit of `y`, hence over the image of a
@@ -202,18 +155,14 @@ theorem stalkFunctor_map_fromPullbackInvariantPushforward_injective (hopen : IsO
     (horb : ∀ y z, p y = p z → ∃ g, ρ g y = z) (y : Y) :
     Function.Injective
       ((Presheaf.stalkFunctor _ y).map (e.fromPullbackInvariantPushforward p hp).hom) := by
-  set φ := (Presheaf.stalkFunctor _ y).map (e.fromPullbackInvariantPushforward p hp).hom
   set i := Sheaf.stalkPullbackIso (ModuleCat k) p (e.invariantPushforward p hp) y
-  have key : ∀ x, φ (i.hom x) = 0 → x = 0 := by
-    intro x hx
-    obtain ⟨V, hy, t, rfl⟩ := Presheaf.exists_germ_eq _ x
-    rw [stalkFunctor_map_fromPullbackInvariantPushforward_stalkPullbackIso_hom_germ] at hx
-    exact e.germ_eq_zero_of_germ_invariantPushforwardObjEquiv_eq_zero p hp hopen horb V y hy t hx
-  intro a b hab
-  have h := key (i.inv a - i.inv b) (by
-    rw [map_sub, map_sub, Iso.inv_hom_id_apply, Iso.inv_hom_id_apply, hab, sub_self])
-  rw [sub_eq_zero] at h
-  simpa using congrArg i.hom h
+  rw [← Function.Injective.of_comp_iff' _ (ConcreteCategory.bijective_of_isIso i.hom),
+    ← ConcreteCategory.coe_comp, injective_iff_map_eq_zero]
+  intro x hx
+  obtain ⟨V, hy, t, rfl⟩ := Presheaf.exists_germ_eq _ x
+  rw [ConcreteCategory.comp_apply,
+    stalkFunctor_map_fromPullbackInvariantPushforward_stalkPullbackIso_hom_germ] at hx
+  exact e.germ_eq_zero_of_germ_invariantPushforwardObjEquiv_eq_zero p hp hopen horb V y hy t hx
 
 /-- For an open map `p` whose fibres are the `K`-orbits, `fromPullbackInvariantPushforward` is a
 monomorphism of sheaves. -/
@@ -223,6 +172,33 @@ theorem mono_fromPullbackInvariantPushforward (hopen : IsOpenMap p)
   have (y : Y) := ConcreteCategory.mono_of_injective _
     (e.stalkFunctor_map_fromPullbackInvariantPushforward_injective p hp hopen horb y)
   Presheaf.mono_of_stalk_mono _
+
+end Monoid
+
+section Group
+
+variable {K : Type*} [Group K] {Y Y' : TopCat.{u}} {ρ : K →* (Y ≃ₜ Y)} {k : Type u} [Ring k]
+  {F : Y.Sheaf (ModuleCat.{u} k)} (e : EquivariantStructure ρ F) (p : Y ⟶ Y')
+  (hp : ∀ g y, p (ρ g y) = p y)
+
+/-- `fromPullbackInvariantPushforward` is an equivariant morphism, from the structure
+`pullbackTrivial` on the pullback, which comes from the trivial action of `K` on `Y'`, to `e`.
+The two forms of its equivariance are `.comm g` and `.comm_inv g`. -/
+theorem isHom_fromPullbackInvariantPushforward :
+    IsHom (pullbackTrivial (e.invariantPushforward p hp) p hp) e
+      (e.fromPullbackInvariantPushforward p hp) :=
+  .of_pullbackPushforwardUnit_app _ _ _ fun g U ↦ by
+    rw [trivial_iso_inv_app, (Sheaf.pullbackPushforwardUnit p _).naturality_assoc,
+      Presheaf.pushforward_obj_map,
+      (e.fromPullbackInvariantPushforward p hp).hom.naturality_assoc, ← Functor.map_comp]
+    -- by invariance, the inverse of the isomorphism of `g` of `e` restricts the images of
+    -- invariant sections
+    refine ConcreteCategory.hom_ext _ _ fun t ↦ ?_
+    rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+      ConcreteCategory.comp_apply,
+      fromPullbackInvariantPushforward_hom_app_pullbackPushforwardUnit_app_apply,
+      (e.mem_invariantSubmodule_iff_iso_inv p hp U _).1 (Subtype.property _) g]
+    exact congrArg (fun φ ↦ F.obj.map φ _) (Subsingleton.elim _ _)
 
 end Group
 
