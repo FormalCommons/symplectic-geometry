@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Transport
+import SymplecticGeometry.Geometry.Manifold.Complex.LoopFrame
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.ComplexStructure
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.HomRegularity
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Parametric
@@ -38,11 +39,18 @@ by `CovariantDerivative.transportAlongCurve`, for a smooth covariant derivative 
 * It has period one in `t` since the lines at `t` and `t + 1`, the structures along them and the
   initial frames agree, so that the transports agree.
 
+When `F` is finite dimensional with `dim_ℝ E = 2 dim_ℂ F`, such a frame `ψ` along the loop at
+`s = 0` exists (`SymplecticGeometry.exists_contMDiff_periodic_complexFrame_of_contMDiff_hom`), so
+that a smooth complex frame along `u` of period one in `t` exists
+(`SymplecticGeometry.exists_contMDiff_periodic_complexFrame_prod_of_finrank_eq`).
+
 ## Main results
 
 * `SymplecticGeometry.exists_contMDiff_periodic_complexFrame_prod`: a smooth periodic complex
   frame along the loop `t ↦ u (0, t)` extends to a smooth complex frame along `u`, of period one
   in `t`.
+* `SymplecticGeometry.exists_contMDiff_periodic_complexFrame_prod_of_finrank_eq`: a smooth complex
+  frame along `u`, of period one in `t`, exists when `dim_ℝ E = 2 dim_ℂ F`.
 
 ## References
 
@@ -150,6 +158,35 @@ theorem exists_contMDiff_periodic_complexFrame_prod [T2Space M] [SigmaCompactSpa
     rw [hψJ]
     exact CovariantDerivative.transportAlongCurve_apply_complexStructure cov (γ t) (hAt t)
       (J := fun r ↦ J (r, t)) hJt (fun r ↦ hJJ (r, t)) (fun _ ↦ rfl) 0 s (ψ t v)
+
+/-- **Smooth periodic complex frames along a two-parameter family.** Let `u : ℝ × ℝ → M` and
+complex structures `J z` on `T_(u z) M`, `J z ∘ J z = -1`, be such that `z ↦ (u z, J z)` is smooth
+into the endomorphism bundle of `TM`, with `u (s, t + 1) = u (s, t)` and
+`J (s, t + 1) = J (s, t)`. Let `F` be a finite-dimensional complex normed space with
+`dim_ℝ E = 2 dim_ℂ F`. Then there are invertible maps `Φ₀ z : F →L[ℝ] E` such that
+`z ↦ (u z, Φ₀ z v)` is smooth into `TM` for each `v`, `Φ₀ (s, t + 1) = Φ₀ (s, t)` and
+`Φ₀ z (i • v) = J z (Φ₀ z v)`. The manifold may have boundary or corners. -/
+theorem exists_contMDiff_periodic_complexFrame_prod_of_finrank_eq [T2Space M]
+    [SigmaCompactSpace M] [FiniteDimensional ℂ F]
+    (hdim : Module.finrank ℝ E = 2 * Module.finrank ℂ F)
+    {u : ℝ × ℝ → M} (hu : ∀ s t, u (s, t + 1) = u (s, t))
+    {J : ∀ z, TangentSpace I (u z) →L[ℝ] TangentSpace I (u z)}
+    (hJ : ContMDiff 𝓘(ℝ, ℝ × ℝ) (I.prod 𝓘(ℝ, E →L[ℝ] E)) ∞ (fun z ↦ TotalSpace.mk' (E →L[ℝ] E)
+      (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) (u z) (J z)))
+    (hJJ : ∀ z, (J z).comp (J z) = -ContinuousLinearMap.id ℝ (TangentSpace I (u z)))
+    (hJp : ∀ s t, J (s, t + 1) = J (s, t)) :
+    ∃ Φ₀ : ℝ × ℝ → F →L[ℝ] E, (∀ z, (Φ₀ z).IsInvertible) ∧
+      (∀ v, ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent ∞ fun z ↦ (⟨u z, Φ₀ z v⟩ : TangentBundle I M)) ∧
+      (∀ s t, Φ₀ (s, t + 1) = Φ₀ (s, t)) ∧ ∀ z v, Φ₀ z (Complex.I • v) = J z (Φ₀ z v) := by
+  obtain ⟨ψ, hψ, hψp, hψs, hψJ⟩ := exists_contMDiff_periodic_complexFrame_of_contMDiff_hom
+    (F := F) hdim (γ := fun t ↦ u (0, t)) (fun t ↦ hu 0 t) (J := fun t ↦ J (0, t))
+    (hJ.comp (contMDiff_const.prodMk_space contMDiff_id)) (fun t ↦ hJp 0 t)
+    -- The fibres are `TangentSpace I _`, which is `E` only up to unfolding, so
+    -- `ContinuousLinearMap.comp_apply` does not rewrite `hJJ` applied to `v`; it is the
+    -- statement asked for up to that unfolding.
+    (fun t v ↦ ContinuousLinearMap.ext_iff.1 (hJJ (0, t)) v)
+  obtain ⟨Φ₀, -, hΦ⟩ := exists_contMDiff_periodic_complexFrame_prod hu hJ hJJ hJp hψ hψs hψp hψJ
+  exact ⟨Φ₀, hΦ⟩
 
 end SymplecticGeometry
 
