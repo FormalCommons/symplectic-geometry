@@ -253,6 +253,16 @@ theorem graftEquiv_inr (k : κ) (j : (S k).ι) :
     T.graftEquiv site pt S hpt hw (.inr ⟨k, j⟩) = T.graftInr site pt S hpt hw k j :=
   (rfl)
 
+@[simp]
+theorem graftEquiv_symm_graftInl (a : T.ι) :
+    (T.graftEquiv site pt S hpt hw).symm (T.graftInl site pt S hpt hw a) = .inl a :=
+  (rfl)
+
+@[simp]
+theorem graftEquiv_symm_graftInr (k : κ) (j : (S k).ι) :
+    (T.graftEquiv site pt S hpt hw).symm (T.graftInr site pt S hpt hw k j) = .inr ⟨k, j⟩ :=
+  (rfl)
+
 theorem graftInl_injective : Function.Injective (T.graftInl site pt S hpt hw) :=
   (T.graftEquiv site pt S hpt hw).injective.comp Sum.inl_injective
 
