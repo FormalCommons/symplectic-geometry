@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLine
 public import TauCeti.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
+import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 import TauCeti.Topology.Algebra.Module.FiniteDimension
 
 /-!
@@ -39,7 +40,12 @@ chart:
   from `Floer.JHSimplex.contMDiffAt_inCoordinates_toEndomorphism_J_comp`, read as a section of the
   bundle by Mathlib's `contMDiffAt_hom_bundle`;
 * `Floer.JHSimplex.contMDiff_toEndomorphism_J_flowLine`: its case along a flow line `ℓ` on the
-  simplex, `g (s, t) = ℓ.curve s`, smooth on the cylinder `ℝ × ℝ`.
+  simplex, `g (s, t) = ℓ.curve s`, smooth on the cylinder `ℝ × ℝ`;
+* `Floer.JHSimplex.contMDiff_sum_add_toEndomorphism_J_flowLine`: for a finite family of linear
+  maps `S α z y : ℝ × ℝ →ₗ[ℝ] T_y M`, each `Cᵏ` in `(z, y)` on every fixed vector, the vector
+  `(∑ α, S α z y) (1, 0) + J_z y ((∑ α, S α z y) (0, 1))`, with `J_z` the structure along `ℓ` at
+  `z.1`, is `Cᵏ` in `(z, y)`: the combination that the thickened Floer operator on a cylinder
+  adds to the Floer operator (`Floer.TrajectoryDomain.cylinderOperatorOfTerms`).
 
 ## References
 
@@ -150,5 +156,28 @@ theorem contMDiff_toEndomorphism_J_flowLine (σ : JHSimplex ω n) (ℓ : Simplex
   σ.contMDiff_toEndomorphism_J_comp (g := fun z : ℝ × ℝ ↦ ℓ.curve z.1) <| by
     simp only [SimplexFlowLine.coe_curve_apply]
     exact ℓ.contDiff.comp contDiff_fst
+
+/-- **The combination of terms in the thickened Floer operator on a cylinder is `Cᵏ`.** Let `ℓ`
+be a flow line on the simplex and `S` a finite family of maps that send coordinates `z` on the
+cylinder and a point `y` of `M` to a real-linear map `S α z y` from `ℝ × ℝ` to the tangent space
+at `y`. If, for every `α` and every vector `w` of `ℝ × ℝ`, the map `(z, y) ↦ S α z y w` is
+`Cᵏ` from `(ℝ × ℝ) × M` to `TM`, then so is the map sending `(z, y)` to
+`(∑ α, S α z y) (1, 0) + J (∑ α, S α z y) (0, 1)`, where `J` is the structure `σ.J (ℓ.curve z.1)`
+at `y`. -/
+theorem contMDiff_sum_add_toEndomorphism_J_flowLine (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n)
+    {ι : Type*} [Fintype ι] {k : ℕ∞} (S : ι → ℝ × ℝ → ∀ y : M, (ℝ × ℝ) →ₗ[ℝ] TangentSpace I y)
+    (hS : ∀ α w, ContMDiff (𝓘(ℝ, ℝ × ℝ).prod I) I.tangent k fun q : (ℝ × ℝ) × M ↦
+      (⟨q.2, S α q.1 q.2 w⟩ : TangentBundle I M)) :
+    ContMDiff (𝓘(ℝ, ℝ × ℝ).prod I) I.tangent k fun q : (ℝ × ℝ) × M ↦
+      (⟨q.2, (∑ α, S α q.1 q.2) (1, 0) +
+        (σ.J (ℓ.curve q.1.1)).toEndomorphism q.2 ((∑ α, S α q.1 q.2) (0, 1))⟩ :
+          TangentBundle I M) := by
+  have hsum (w : ℝ × ℝ) : ContMDiff (𝓘(ℝ, ℝ × ℝ).prod I) I.tangent k fun q : (ℝ × ℝ) × M ↦
+      (⟨q.2, (∑ α, S α q.1 q.2) w⟩ : TangentBundle I M) := by
+    simp only [LinearMap.sum_apply]
+    exact ContMDiff.sum_sectionAlong Finset.univ _ contMDiff_snd fun α _ ↦ hS α w
+  exact (hsum (1, 0)).add_sectionAlong
+    (((σ.contMDiff_toEndomorphism_J_flowLine ℓ).of_le (by exact_mod_cast le_top)).clm_bundle_apply
+      (hsum (0, 1)))
 
 end SymplecticGeometry.Floer.JHSimplex
