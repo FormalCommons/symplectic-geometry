@@ -96,6 +96,13 @@ must be continuous is the ambient space `TopPair.fst`, so the property is stated
   as `ofHomeomorph_apply`, `fst_prodObjHomeomorph` and `prodHomeomorph_def` give the values of
   these homeomorphisms; they are not `@[simp]`.
 
+  Where the right side of such a lemma has a type other than that of its left side, such as `X`
+  against the ambient space of `forget.obj (of X S hS)`, the equation is stated in the type of
+  the right side, by `Eq (α := X) …`, and the left side stays as `simp` meets it. `simp` closes
+  a goal `a = a` only when the type of the equation is that of `a` without unfolding plain
+  (semireducible) definitions such as `CirclePair.forget` and `CirclePair.of`, so an equation in
+  the ambient space would stay open, and `simp only` would not prove the lemma's own statement.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -269,13 +276,15 @@ lemma forget_obj_of : forget.obj (of X S hS) = TopPair.ofSubset S := (rfl)
 
 /-- The subspace of the pair underlying the circle pair `(X, S)` is `S`. -/
 @[simp]
-lemma range_forget_obj_of_map : Set.range (forget.obj (of X S hS)).map = S :=
+lemma range_forget_obj_of_map :
+    Eq (α := Set X) (Set.range (α := (forget.obj (of X S hS)).fst) (forget.obj (of X S hS)).map)
+      S :=
   TopPair.range_ofSubset_map
 
 /-- In the circle pair `(X, S)`, an element of `Circle` acts on `X` by `g • ·`. -/
 @[simp]
 lemma of_act_fst_apply (g : Circle) (x : X) :
-    TopPair.Hom.fst (act (of X S hS) g) x = g • x :=
+    Eq (α := X) (TopPair.Hom.fst (act (of X S hS) g) x) (g • x) :=
   TopPair.ofSubsetActionFunctor_map_fst_apply X Circle S hS g x
 
 /-- In the circle pair `(X, S)`, an element `g` of `Circle` acts by the map of pairs induced by
@@ -334,7 +343,7 @@ lemma forget_map_ofHom (f : X ⟶ Y) (hf : ∀ (g : Circle) (x : X), f (g • x)
 @[simp]
 lemma forget_map_ofHom_fst_apply (f : X ⟶ Y) (hf : ∀ (g : Circle) (x : X), f (g • x) = g • f x)
     (hfS : Set.MapsTo f S T) (x : X) :
-    TopPair.Hom.fst (forget.map (ofHom (hS := hS) (hT := hT) f hf hfS)) x = f x :=
+    Eq (α := Y) (TopPair.Hom.fst (forget.map (ofHom (hS := hS) (hT := hT) f hf hfS)) x) (f x) :=
   TopPair.ofSubsetMap_fst_apply f hfS x
 
 /-- On ambient spaces, `ofHom f hf hfS` is `f`, read through `ofHomeomorph`. Unlike
@@ -399,7 +408,7 @@ lemma ofSpaceHomeomorph_symm_apply (x : X) : (ofSpaceHomeomorph X).symm x = x :=
 /-- In the circle pair `(X, ∅)`, an element of `Circle` acts on `X` by `g • ·`. -/
 @[simp]
 lemma ofSpace_act_fst_apply (g : Circle) (x : X) :
-    TopPair.Hom.fst (act (ofSpace X) g) x = g • x :=
+    Eq (α := X) (TopPair.Hom.fst (act (ofSpace X) g) x) (g • x) :=
   of_act_fst_apply X ∅ (fun _ ↦ Set.mapsTo_empty _ _) g x
 
 /-- In the circle pair `(X, ∅)`, an element `g` of `Circle` acts on a point `x` of the ambient
@@ -433,7 +442,7 @@ lemma forget_map_ofSpaceHom (f : X ⟶ Y) (hf : ∀ (g : Circle) (x : X), f (g �
 @[simp]
 lemma forget_map_ofSpaceHom_fst_apply (f : X ⟶ Y)
     (hf : ∀ (g : Circle) (x : X), f (g • x) = g • f x) (x : X) :
-    TopPair.Hom.fst (forget.map (ofSpaceHom f hf)) x = f x :=
+    Eq (α := Y) (TopPair.Hom.fst (forget.map (ofSpaceHom f hf)) x) (f x) :=
   forget_map_ofHom_fst_apply f hf (Set.mapsTo_empty _ _) x
 
 /-- On ambient spaces, `ofSpaceHom f hf` is `f`, read through `ofSpaceHomeomorph`. Unlike
@@ -620,8 +629,8 @@ lemma forget_map_ofActionFunctor_map (g : G) :
 /-- An element `g` of `G` acts on the ambient space of the circle pair `(X, S)` by `g • ·`. -/
 @[simp]
 lemma forget_map_ofActionFunctor_map_fst_apply (g : G) (x : X) :
-    TopPair.Hom.fst (forget.map ((ofActionFunctor X S hS hGS).map (X := SingleObj.star _)
-      (Y := SingleObj.star _) g)) x = g • x :=
+    Eq (α := X) (TopPair.Hom.fst (forget.map ((ofActionFunctor X S hS hGS).map
+      (X := SingleObj.star _) (Y := SingleObj.star _) g)) x) (g • x) :=
   TopPair.ofSubsetMap_fst_apply _ (hGS g) x
 
 /-- An element `g` of `G` acts on the ambient space of the circle pair `(X, S)` by `g • ·`, read
@@ -630,8 +639,10 @@ typed as a point of the ambient space of the value of the functor. -/
 @[simp]
 lemma forget_map_ofActionFunctor_map_fst_apply' (g : G)
     (x : (forget.obj ((ofActionFunctor X S hS hGS).obj (SingleObj.star _))).fst) :
-    TopPair.Hom.fst (forget.map ((ofActionFunctor X S hS hGS).map (X := SingleObj.star _)
-      (Y := SingleObj.star _) g)) x = (ofHomeomorph X S hS).symm (g • ofHomeomorph X S hS x) :=
+    Eq (α := (forget.obj (of X S hS)).fst)
+      (TopPair.Hom.fst (forget.map ((ofActionFunctor X S hS hGS).map (X := SingleObj.star _)
+        (Y := SingleObj.star _) g)) x)
+      ((ofHomeomorph X S hS).symm (g • ofHomeomorph X S hS x)) :=
   forget_map_ofActionFunctor_map_fst_apply X S hS hGS g x
 
 section Hom
@@ -683,8 +694,8 @@ lemma forget_map_ofActionFunctorHom_app_fst_apply (f : X ⟶ Y)
     (hf : ∀ (z : Circle) (x : X), f (z • x) = z • f x)
     (hGf : ∀ (g : G) (x : X), f (g • x) = g • f x) (hfS : Set.MapsTo f S T) (P : SingleObj G)
     (x : X) :
-    TopPair.Hom.fst (forget.map ((ofActionFunctorHom (hS := hS) (hT := hT) (hGS := hGS)
-      (hGT := hGT) f hf hGf hfS).app P)) x = f x :=
+    Eq (α := Y) (TopPair.Hom.fst (forget.map ((ofActionFunctorHom (hS := hS) (hT := hT)
+      (hGS := hGS) (hGT := hGT) f hf hGf hfS).app P)) x) (f x) :=
   TopPair.ofSubsetMap_fst_apply f hfS x
 
 /-- On ambient spaces, `ofActionFunctorHom f hf hGf hfS` is `f`, read through `ofHomeomorph`.
@@ -695,9 +706,10 @@ lemma forget_map_ofActionFunctorHom_app_fst_apply' (f : X ⟶ Y)
     (hf : ∀ (z : Circle) (x : X), f (z • x) = z • f x)
     (hGf : ∀ (g : G) (x : X), f (g • x) = g • f x) (hfS : Set.MapsTo f S T) (P : SingleObj G)
     (x : (forget.obj ((ofActionFunctor X S hS hGS).obj P)).fst) :
-    TopPair.Hom.fst (forget.map ((ofActionFunctorHom (hS := hS) (hT := hT) (hGS := hGS)
-      (hGT := hGT) f hf hGf hfS).app P)) x =
-      (ofHomeomorph Y T hT).symm (f (ofHomeomorph X S hS x)) :=
+    Eq (α := (forget.obj (of Y T hT)).fst)
+      (TopPair.Hom.fst (forget.map ((ofActionFunctorHom (hS := hS) (hT := hT) (hGS := hGS)
+        (hGT := hGT) f hf hGf hfS).app P)) x)
+      ((ofHomeomorph Y T hT).symm (f (ofHomeomorph X S hS x))) :=
   forget_map_ofActionFunctorHom_app_fst_apply f hf hGf hfS P x
 
 /-- `ofActionFunctorHom` sends the identity of `X` to the identity. -/
@@ -743,7 +755,8 @@ lemma forget_map_ofActionFunctorMap_app (h : S ⊆ T) (Y : SingleObj G) :
 /-- On ambient spaces, `ofActionFunctorMap` is the identity of `X`. -/
 @[simp]
 lemma forget_map_ofActionFunctorMap_app_fst_apply (h : S ⊆ T) (Y : SingleObj G) (x : X) :
-    TopPair.Hom.fst (forget.map ((ofActionFunctorMap X hS hT hGS hGT h).app Y)) x = x :=
+    Eq (α := X) (TopPair.Hom.fst (forget.map ((ofActionFunctorMap X hS hT hGS hGT h).app Y)) x)
+      x :=
   TopPair.ofSubsetMap_fst_apply (𝟙 X) h x
 
 /-- On ambient spaces, `ofActionFunctorMap` is the identity of `X`, read through `ofHomeomorph`.
@@ -752,8 +765,9 @@ ambient space of the value of the source functor. -/
 @[simp]
 lemma forget_map_ofActionFunctorMap_app_fst_apply' (h : S ⊆ T) (Y : SingleObj G)
     (x : (forget.obj ((ofActionFunctor X S hS hGS).obj Y)).fst) :
-    TopPair.Hom.fst (forget.map ((ofActionFunctorMap X hS hT hGS hGT h).app Y)) x =
-      (ofHomeomorph X T hT).symm (ofHomeomorph X S hS x) :=
+    Eq (α := (forget.obj (of X T hT)).fst)
+      (TopPair.Hom.fst (forget.map ((ofActionFunctorMap X hS hT hGS hGT h).app Y)) x)
+      ((ofHomeomorph X T hT).symm (ofHomeomorph X S hS x)) :=
   forget_map_ofActionFunctorMap_app_fst_apply X hS hT hGS hGT h Y x
 
 @[simp]
@@ -812,7 +826,8 @@ lemma supportPairPresheaf_map {K L : ιᵒᵖ} (h : K ⟶ L) :
 @[simp]
 lemma forget_map_supportPairPresheaf_map_app_fst_apply {K L : ιᵒᵖ} (h : K ⟶ L)
     (Y : SingleObj G) (x : X) :
-    TopPair.Hom.fst (forget.map (((supportPairPresheaf X Z hZ hGZ).map h).app Y)) x = x :=
+    Eq (α := X) (TopPair.Hom.fst (forget.map (((supportPairPresheaf X Z hZ hGZ).map h).app Y)) x)
+      x :=
   forget_map_ofActionFunctorMap_app_fst_apply X _ _ _ _ _ Y x
 
 /-- On ambient spaces, the maps of `supportPairPresheaf` are the identity of `X`, read through
@@ -821,9 +836,10 @@ typed as a point of the ambient space of the value of the source functor. -/
 @[simp]
 lemma forget_map_supportPairPresheaf_map_app_fst_apply' {K L : ιᵒᵖ} (h : K ⟶ L)
     (Y : SingleObj G) (x : (forget.obj (((supportPairPresheaf X Z hZ hGZ).obj K).obj Y)).fst) :
-    TopPair.Hom.fst (forget.map (((supportPairPresheaf X Z hZ hGZ).map h).app Y)) x =
-      (ofHomeomorph X (Z L.unop)ᶜ (hZ · L.unop)).symm
-        (ofHomeomorph X (Z K.unop)ᶜ (hZ · K.unop) x) :=
+    Eq (α := (forget.obj (of X (Z L.unop)ᶜ (hZ · L.unop))).fst)
+      (TopPair.Hom.fst (forget.map (((supportPairPresheaf X Z hZ hGZ).map h).app Y)) x)
+      ((ofHomeomorph X (Z L.unop)ᶜ (hZ · L.unop)).symm
+        (ofHomeomorph X (Z K.unop)ᶜ (hZ · K.unop) x)) :=
   forget_map_supportPairPresheaf_map_app_fst_apply X Z hZ hGZ h Y x
 
 end OfAction
@@ -885,14 +901,17 @@ lemma forget_obj_prodObj :
 /-- The subspace of the pair underlying `prodObj P Q` is `TopPair.prodSubspace`. -/
 @[simp]
 lemma range_forget_obj_prodObj_map :
-    Set.range (forget.obj (prodObj P Q)).map = (forget.obj P).prodSubspace Q :=
+    Eq (α := Set ((forget.obj P).fst ⊗ Q.fst : TopCat.{u}))
+      (Set.range (α := (forget.obj (prodObj P Q)).fst) (forget.obj (prodObj P Q)).map)
+      ((forget.obj P).prodSubspace Q) :=
   TopPair.range_ofSubset_map
 
 /-- On `prodObj P Q`, an element `g` of `Circle` acts by `(y, z) ↦ (g • y, z)`, where `g • y` is
 the action of `g` on `P`. -/
 @[simp]
 lemma act_prodObj_fst_apply (g : Circle) (x : (forget.obj P).fst × Q.fst) :
-    TopPair.Hom.fst (act (prodObj P Q) g) x = (TopPair.Hom.fst (act P g) x.1, x.2) :=
+    Eq (α := (forget.obj P).fst × Q.fst) (TopPair.Hom.fst (act (prodObj P Q) g) x)
+      (TopPair.Hom.fst (act P g) x.1, x.2) :=
   letI := prodMulAction P Q
   letI := prodContinuousSMul P Q
   (of_act_fst_apply ((forget.obj P).fst ⊗ Q.fst) _ _ g x).trans (prodMulAction_smul P Q g x)
@@ -956,7 +975,7 @@ lemma forget_map_prodMap (f : P ⟶ P') (f' : Q ⟶ Q') :
 @[simp]
 lemma forget_map_prodMap_fst_apply (f : P ⟶ P') (f' : Q ⟶ Q')
     (x : (forget.obj P).fst × Q.fst) :
-    TopPair.Hom.fst (forget.map (prodMap f f')) x =
+    Eq (α := (forget.obj P').fst × Q'.fst) (TopPair.Hom.fst (forget.map (prodMap f f')) x)
       (TopPair.Hom.fst (forget.map f) x.1, TopPair.Hom.fst f' x.2) := by
   rw [forget_map_prodMap]
   exact (TopPair.ofSubsetMap_fst_apply (X := (forget.obj P).fst ⊗ Q.fst) _ _ x).trans
@@ -1060,13 +1079,15 @@ lemma forget_map_prodAssoc_inv :
 /-- On ambient spaces, `(prodAssoc P Q Q').hom` sends `((y, z), w)` to `(y, (z, w))`. -/
 @[simp]
 lemma forget_map_prodAssoc_hom_fst_apply (x : ((forget.obj P).fst × Q.fst) × Q'.fst) :
-    TopPair.Hom.fst (forget.map (prodAssoc P Q Q').hom) x = (x.1.1, (x.1.2, x.2)) :=
+    Eq (α := (forget.obj P).fst × (Q.fst × Q'.fst))
+      (TopPair.Hom.fst (forget.map (prodAssoc P Q Q').hom) x) (x.1.1, (x.1.2, x.2)) :=
   (TopPair.ofSubsetMap_fst_apply _ _ _).trans TopCat.associator_hom_apply
 
 /-- On ambient spaces, `(prodAssoc P Q Q').inv` sends `(y, (z, w))` to `((y, z), w)`. -/
 @[simp]
 lemma forget_map_prodAssoc_inv_fst_apply (x : (forget.obj P).fst × (Q.fst × Q'.fst)) :
-    TopPair.Hom.fst (forget.map (prodAssoc P Q Q').inv) x = ((x.1, x.2.1), x.2.2) :=
+    Eq (α := ((forget.obj P).fst × Q.fst) × Q'.fst)
+      (TopPair.Hom.fst (forget.map (prodAssoc P Q Q').inv) x) ((x.1, x.2.1), x.2.2) :=
   (TopPair.ofSubsetMap_fst_apply _ _ _).trans TopCat.associator_inv_apply
 
 /-- On ambient spaces, `(prodAssoc P Q Q').hom` sends `((y, z), w)` to `(y, (z, w))`, read through
@@ -1161,7 +1182,8 @@ lemma forget_obj_prod_obj :
 `(y, z) ↦ (g • y, z)`, where `g • y` is the action of `g` on `P`. -/
 @[simp]
 lemma act_prod_obj_fst_apply (g : Circle) (x : (forget.obj X.1).fst × X.2.fst) :
-    TopPair.Hom.fst (act (prod.obj X) g) x = (TopPair.Hom.fst (act X.1 g) x.1, x.2) :=
+    Eq (α := (forget.obj X.1).fst × X.2.fst) (TopPair.Hom.fst (act (prod.obj X) g) x)
+      (TopPair.Hom.fst (act X.1 g) x.1, x.2) :=
   act_prodObj_fst_apply X.1 X.2 g x
 
 /-- The ambient space of the product of a circle pair `P`, with ambient space `Y`, and a pair
@@ -1208,7 +1230,7 @@ lemma forget_map_prod_map (f : X ⟶ Y) :
 `f.2 : Q ⟶ Q'` of pairs is `Prod.map` of their maps. -/
 @[simp]
 lemma forget_map_prod_map_fst_apply (f : X ⟶ Y) (x : (forget.obj X.1).fst × X.2.fst) :
-    TopPair.Hom.fst (forget.map (prod.map f)) x =
+    Eq (α := (forget.obj Y.1).fst × Y.2.fst) (TopPair.Hom.fst (forget.map (prod.map f)) x)
       (TopPair.Hom.fst (forget.map f.1) x.1, TopPair.Hom.fst f.2 x.2) :=
   forget_map_prodMap_fst_apply f.1 f.2 x
 
