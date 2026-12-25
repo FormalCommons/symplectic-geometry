@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Cylinder
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Energy
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.NeckPoint
 import TauCeti.MeasureTheory.Integral.IntegrableOn
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 
@@ -50,6 +51,9 @@ In the namespace `SymplecticGeometry.Floer.Trajectory`:
   the level carry vanishing energy. This is the hypothesis `hneck₀` of
   `TauCeti.SmoothTwoForm.IsBubbleTree.exists_eq_sum_integral_of_tendsto` at the centres `0` and
   the scales `1`.
+* `exists_pos_forall_tendsto_of_isBubbleLevel_cylinderMap`: below the same kind of threshold,
+  points `yₖ → z` in the neck between the limit and such a level, whose readings at the level
+  tend to infinity, have values tending to the limit `q'` of the level at `∞`.
 
 ## Proof
 
@@ -85,6 +89,13 @@ the three bounds above. Its data are `σ.cylinderJ φ`, `0` and `σ.cylinderKt �
 holds `z`, as the domain. These choices follow the proof of the library's
 `exists_pos_forall_lt_forall_strictMono_tendsto_nhdsNE_of_isBubbleLevel_cylinderMap`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/CylinderBubbleTree/Attachment.lean`).
+
+The limit of the values in the neck is the library's
+`IsNondegenerate.exists_pos_forall_tendsto_of_isBubbleLevel_zero_one`
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/NeckPoint.lean`), for the same data
+and the same three bounds, as in the proof of the library's
+`Floer.JHSimplex.exists_pos_forall_tendsto_of_isBubbleLevel_onePoint`
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/SphereRootNeck.lean`) for spheres.
 
 ## References
 
@@ -395,6 +406,72 @@ theorem exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_cylind
   · simpa only [comp_apply, hKt] using hout
   · simpa only [comp_apply, hKt] using hann hmη hηδ
   · simpa only [comp_apply, hKt] using hin
+
+/-- **Points in the neck between the limit and a root level, for shifted cylinders, tend to the
+level's value at `∞`.** Let `e : M → F` be `C¹` and injective, and let the trajectories `x_k`, the
+map `v`, the finite set `Z` and the masses `m` be as in
+`eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap`. Write
+`u_k (s, t) = x_k.cylinderMap i_k (c_k + s, t)` and
+`K_k (s, t) = σ.flowLineHamiltonian ((x_k).flowLine i_k) (c_k + s, t)`. There is `δ₀ > 0` with
+the following property. Let `χ` be a subsequence, `z ∈ Z`, and let a level of the
+rescalings `w ↦ u_{χ k}(0 + 1 • w)` at `z` have scales `ε'ₖ`, centres `s'ₖ`, limit `q'` at `∞`
+and unit-disc energy `a`, for the energies of the data `0`, `K_{χ k} dt` and a structure `J₀`.
+If `m z ≤ a + η` for some `η < δ` with `δ ≤ δ₀`, then every sequence of points `yₖ → z` with
+`‖(ε'ₖ)⁻¹ • (yₖ - s'ₖ)‖ → ∞`, points of the neck between `u` and the level, has
+`e (u_{χ k} yₖ) → e q'`.
+
+This is the counterpart for shifted cylinders of
+`Floer.JHSimplex.exists_pos_forall_tendsto_of_isBubbleLevel_onePoint`. The threshold `δ₀` does
+not depend on `J₀`, the subsequence, the level or the points. -/
+theorem exists_pos_forall_tendsto_of_isBubbleLevel_cylinderMap
+    (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
+    {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1} {β
+        : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop γx)} {x : (k : ℕ) →
+        Trajectory σ γx (γy k) (β k)}
+    {i : (k : ℕ) → Fin ((x k).domain.length + 1)} {c : ℕ → ℝ} {ℓ : SimplexFlowLine n}
+    {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {m : ℝ × ℝ → ℝ}
+    (hZ : (Z : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1) (hvper : ∀ s t, v (s, t + 1) = v (s, t))
+    (hvint : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v)
+      (univ ×ˢ Ico 0 1))
+    (hm : ∀ z ∈ Z, ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
+        ω.floerEnergyDensity (fun _ _ ↦ 0)
+          (fun w ↦ σ.flowLineHamiltonian ((x k).flowLine (i k)) (c k + w.1, w.2))
+          (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2)) y) atTop
+      (𝓝 (m z + ∫ y in ball z ε \ {z},
+        ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v y))) :
+    ∃ δ₀ > 0, ∀ ⦃χ : ℕ → ℕ⦄, StrictMono χ → ∀ ⦃z : ℝ × ℝ⦄, z ∈ Z →
+      ∀ ⦃J₀ : SmoothAlmostComplexStructure I M⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
+        ⦃Z' : Finset (ℝ × ℝ)⦄ ⦃v' : ℝ × ℝ → M⦄ ⦃q' : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
+      SmoothTwoForm.IsBubbleLevel ω (fun _ _ _ ↦ 0)
+        (fun k w ↦ σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2))
+        J₀ e (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2)) (fun _ ↦ 0)
+        (fun _ ↦ 1) z ε' s' Z' v' q' m' a →
+      ∀ ⦃η δ : ℝ⦄, m z ≤ a + η → η < δ → δ ≤ δ₀ → ∀ ⦃y : ℕ → ℝ × ℝ⦄,
+      Tendsto y atTop (𝓝 z) → Tendsto (fun k ↦ ‖(ε' k)⁻¹ • (y k - s' k)‖) atTop atTop →
+      Tendsto (fun k ↦ e ((x (χ k)).cylinderMap (i (χ k)) (c (χ k) + (y k).1, (y k).2)))
+        atTop (𝓝 (e q')) := by
+  -- A parametrization of the simplex, parameters of the shifted cylinders in a compact set `C`,
+  -- and data uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`.
+  obtain ⟨C, φ, r, S, _, _, _, hC, hrC, hr', hKt, hS, hF⟩ :=
+    exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall (x := x) he i c Z
+  obtain ⟨δ₀, hδ₀, hneck⟩ :=
+    σ.isNondegenerate.exists_pos_forall_tendsto_of_isBubbleLevel_zero_one
+      (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
+  refine ⟨δ₀, hδ₀, fun χ hχ z hz J₀ ε' s' Z' v' q' m' a hl η δ hmη hηδ hδ y hy hy' ↦ ?_⟩
+  obtain ⟨hout, hann, hin⟩ :=
+    eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap he.continuous he_inj hZ hvper
+      hvint hm hχ hz hl
+  -- The Hamiltonians of the shifted cylinders are those of the data at the parameters `r_{χ k}`,
+  -- and the shifted cylinders are smooth solutions of the Floer equation for these data.
+  obtain ⟨hK, hu, hfl, -⟩ :=
+    cylinderKt_eq_and_eventually_contMDiffOn_isComplexLinearMap_integrableOn_cylinderMap φ
+      (fun k ↦ hr' (χ k)) 0 S
+  rw [← hK] at hl
+  exact hneck (p := fun k ↦ r (χ k))
+    (u := fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2)) hl hδ
+    (.of_forall fun k ↦ hrC (χ k)) isOpen_ball ball_subset_closedBall (hS hz) hu hfl
+    (by simpa only [hKt] using hout) (by simpa only [hKt] using hann hmη hηδ)
+    (by simpa only [hKt] using hin) hy hy'
 
 end SymplecticGeometry.Floer.Trajectory
 

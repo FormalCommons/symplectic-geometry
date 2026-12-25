@@ -454,14 +454,12 @@ theorem coe_restrictRightPLHomeomorph : ⇑D.restrictRightPLHomeomorph = id := b
 /-- The inverse of the relabelling `restrictLeftPLHomeomorph` is the identity of `A`. -/
 @[simp]
 theorem coe_restrictLeftPLHomeomorph_symm : ⇑D.restrictLeftPLHomeomorph.symm = id :=
-  funext fun x => (congrFun D.coe_restrictLeftPLHomeomorph _).symm.trans
-    (D.restrictLeftPLHomeomorph.apply_symm_apply x)
+  PLHomeomorph.coe_symm_eq_id D.coe_restrictLeftPLHomeomorph
 
 /-- The inverse of the relabelling `restrictRightPLHomeomorph` is the identity of `B`. -/
 @[simp]
 theorem coe_restrictRightPLHomeomorph_symm : ⇑D.restrictRightPLHomeomorph.symm = id :=
-  funext fun y => (congrFun D.coe_restrictRightPLHomeomorph _).symm.trans
-    (D.restrictRightPLHomeomorph.apply_symm_apply y)
+  PLHomeomorph.coe_symm_eq_id D.coe_restrictRightPLHomeomorph
 
 /-! ### Comparison with other triangulations -/
 
