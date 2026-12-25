@@ -285,12 +285,16 @@ def integralLerayHirsch (c : ∀ d, ι d → E.integralCohomology d) :
 
 /-- The integral Leray–Hirsch map sends `a` in the summand indexed by `d + q = n` and `i : ι d`
 to `p^* a ⌣ c d i`. -/
+-- The inner coercion is stated at `B.integralCohomology q →+ _`, the type that `simp` gives it
+-- once it has reduced the projections of the index `⟨⟨(d, q), h⟩, i⟩`; at the type
+-- `DirectSum.of` has, the keys of the lemma keep those projections and `simp` never tries it.
 @[simp]
 lemma integralLerayHirsch_of (c : ∀ d, ι d → E.integralCohomology d) (d q : ℕ) (h : d + q = n)
     (i : ι d) (a : B.integralCohomology q) :
-    integralLerayHirsch p n c (DirectSum.of
-        (fun j : Σ pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n}, ι pq.val.1 ↦
-          B.integralCohomology j.1.val.2) ⟨⟨(d, q), h⟩, i⟩ a) =
+    integralLerayHirsch p n c (DFunLike.coe (F := B.integralCohomology q →+
+        ⨁ j : Σ pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n}, ι pq.val.1, B.integralCohomology j.1.val.2)
+        (DirectSum.of (fun j : Σ pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n}, ι pq.val.1 ↦
+          B.integralCohomology j.1.val.2) ⟨⟨(d, q), h⟩, i⟩) a) =
       E.integralCup q d n (by omega) (TopCat.singularCohomologyMap p q a) (c d i) := by
   rw [integralLerayHirsch, DirectSum.toAddMonoid_of, AddMonoidHom.mk'_apply]
 
