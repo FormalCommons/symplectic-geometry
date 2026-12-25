@@ -295,8 +295,8 @@ theorem IsGluingTower.exists_isCompact_forall_snd_last_mem_stableSet_and_eq_zero
     have hz₀0 : z₀ ≠ 0 := by
       rintro rfl
       rw [Prod.mk_zero_zero, NegGradientBoxChart.read_zero] at hz₀t
-      exact hcye (Flow.eq_of_mem_stableSet (negGradientFlow_eq_self g hf
-        (mem_criticalPoints_iff_mfderiv_eq_zero.2 hcn)) (Flow.mem_stableSet.2 hz₀t))
+      exact hcye (eq_of_mem_criticalPoints_of_mem_stableSet_negGradientFlow g hf
+        (mem_criticalPoints_iff_mfderiv_eq_zero.2 hcn) (Flow.mem_stableSet.2 hz₀t))
     have hz : (D.B n).addL (0, z₀) ∈ (D.B n).q.target :=
       hgc.mapsTo_addL ⟨mem_closedBall_self ((norm_nonneg z₀).trans hz₀.le),
         mem_closedBall_zero_iff.2 hz₀.le⟩
