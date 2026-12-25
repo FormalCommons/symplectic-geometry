@@ -24,6 +24,14 @@ isomorphism `ModuleCat.extendScalarsAlgebraMapIso`, but its tensor product is ta
 by unfolding. With this functor, they are, so that lemmas about `LinearMap.baseChange` apply to
 its morphisms directly.
 
+The functor is reducible, so that the carrier of `(baseChange A B).obj M` is `B ⊗[A] M` at reducible
+transparency. `simp` then treats elements of these modules as elements of the tensor product: it
+evaluates `(baseChange A B).map f (b ⊗ₜ m)`, also for a composite `f ≫ g`, by
+`LinearMap.baseChange_tmul`, and closes the equations that result. For the same reason, a `simp`
+lemma about the linear map of a morphism out of or into `(baseChange A B).obj M` states the type
+of that map with `B ⊗[A] M` in place of the object, since this is the form in which `simp` looks
+it up.
+
 `ModuleCat.baseChangeIsoExtendScalars` is the natural isomorphism between the two functors, made
 of the inverses of `ModuleCat.extendScalarsAlgebraMapIso`, and
 `ModuleCat.baseChangeRestrictScalarsAdj` is the adjunction between base change and restriction of
@@ -48,8 +56,8 @@ variable (A : Type u) (B : Type w) [CommRing A] [CommRing B] [Algebra A B]
 
 /-- **Base change** to an `A`-algebra `B`, as a functor from `A`-modules to `B`-modules: it sends
 `M` to `B ⊗[A] M` and a linear map `f` to `f.baseChange B`. -/
-@[expose, simps obj]
-def baseChange : ModuleCat.{v} A ⥤ ModuleCat.{max v w} B where
+@[simps obj]
+abbrev baseChange : ModuleCat.{v} A ⥤ ModuleCat.{max v w} B where
   obj M := of B (B ⊗[A] M)
   map f := ofHom (f.hom.baseChange B)
   map_id _ := hom_ext LinearMap.baseChange_id
@@ -58,7 +66,6 @@ def baseChange : ModuleCat.{v} A ⥤ ModuleCat.{max v w} B where
 variable {A B}
 
 /-- `ModuleCat.baseChange` sends a morphism `f` to the base change of its linear map. -/
-@[simp]
 theorem hom_baseChange_map {M N : ModuleCat.{v} A} (f : M ⟶ N) :
     ((baseChange A B).map f).hom = f.hom.baseChange B :=
   (rfl)
@@ -70,16 +77,9 @@ theorem baseChange_map_ofHom {M N : Type v} [AddCommGroup M] [Module A M] [AddCo
     (baseChange A B).map (ofHom f) = ofHom (f.baseChange B) :=
   (rfl)
 
-/-- The image of a morphism `f` under `ModuleCat.baseChange` sends `b ⊗ m` to `b ⊗ f m`.
-
-The left-hand side is the form that `simp` gives `(baseChange A B).map f (b ⊗ₜ m)` after
-`ModuleCat.hom_baseChange_map`: the base change of `f.hom`, typed as a map between the objects
-`(baseChange A B).obj M` and `(baseChange A B).obj N`, on which `LinearMap.baseChange_tmul` does not
-fire. Its source, target and element type are given explicitly so that the lemma applies there. -/
-@[simp]
+/-- The image of a morphism `f` under `ModuleCat.baseChange` sends `b ⊗ m` to `b ⊗ f m`. -/
 theorem baseChange_map_tmul {M N : ModuleCat.{v} A} (f : M ⟶ N) (b : B) (m : M) :
-    DFunLike.coe (F := (baseChange A B).obj M →ₗ[B] (baseChange A B).obj N)
-      (α := (baseChange A B).obj M) (f.hom.baseChange B) (b ⊗ₜ m) = b ⊗ₜ f m :=
+    (baseChange A B).map f (b ⊗ₜ m) = b ⊗ₜ f m :=
   LinearMap.baseChange_tmul ..
 
 instance : (baseChange.{u, v, w} A B).Additive where
@@ -112,18 +112,26 @@ theorem baseChangeIsoExtendScalars_inv_app (M : ModuleCat.{v} A) :
   (rfl)
 
 /-- `ModuleCat.baseChangeIsoExtendScalars` sends `b ⊗ m` in `B ⊗[A] M` to `b ⊗ m` in the extension
-of scalars of `M`. -/
+of scalars of `M`.
+
+The type of the linear map and of its argument are given as `simp` puts them, with `B ⊗[A] M` in
+place of the object `(baseChange A B).obj M`, so that `simp` finds the lemma. -/
 @[simp]
 theorem baseChangeIsoExtendScalars_hom_app_tmul (M : ModuleCat.{v} A) (b : B) (m : M) :
-    (baseChangeIsoExtendScalars A B).hom.app M (b ⊗ₜ m) = b ⊗ₜ[A, algebraMap A B] m :=
+    DFunLike.coe (F := B ⊗[A] M →ₗ[B] (extendScalars (algebraMap A B)).obj M) (α := B ⊗[A] M)
+      ((baseChangeIsoExtendScalars A B).hom.app M).hom (b ⊗ₜ m) = b ⊗ₜ[A, algebraMap A B] m :=
   extendScalarsAlgebraMapIso_inv_tmul M b m
 
 /-- The inverse of `ModuleCat.baseChangeIsoExtendScalars` sends `b ⊗ m` in the extension of scalars
-of `M` to `b ⊗ m` in `B ⊗[A] M`. -/
+of `M` to `b ⊗ m` in `B ⊗[A] M`.
+
+The types are given explicitly for the same reason as in
+`ModuleCat.baseChangeIsoExtendScalars_hom_app_tmul`. -/
 @[simp]
 theorem baseChangeIsoExtendScalars_inv_app_tmul (M : ModuleCat.{v} A) (b : B) (m : M) :
-    (baseChangeIsoExtendScalars A B).inv.app M (b ⊗ₜ[A, algebraMap A B] m) =
-      (b ⊗ₜ[A] m : B ⊗[A] M) :=
+    DFunLike.coe (F := (extendScalars (algebraMap A B)).obj M →ₗ[B] B ⊗[A] M)
+      (α := (extendScalars (algebraMap A B)).obj M) ((baseChangeIsoExtendScalars A B).inv.app M).hom
+      (b ⊗ₜ[A, algebraMap A B] m) = (b ⊗ₜ[A] m : B ⊗[A] M) :=
   extendScalarsAlgebraMapIso_hom_tmul M b m
 
 /-- Base change to an `A`-algebra `B` is left adjoint to restriction of scalars along
@@ -139,7 +147,7 @@ variable {A B}
 theorem baseChangeRestrictScalarsAdj_homEquiv_apply {M : ModuleCat.{max v w} A}
     {N : ModuleCat.{max v w} B} (φ : (baseChange A B).obj M ⟶ N) (m : M) :
     (baseChangeRestrictScalarsAdj A B).homEquiv _ _ φ m = φ ((1 : B) ⊗ₜ m) := by
-  simp only [baseChangeRestrictScalarsAdj, Adjunction.homEquiv_ofNatIsoLeft_apply,
+  rw [baseChangeRestrictScalarsAdj, Adjunction.homEquiv_ofNatIsoLeft_apply,
     extendRestrictScalarsAdj_homEquiv_apply, Iso.symm_hom]
   -- `ConcreteCategory.comp_apply` does not fire here: the `1` that Mathlib's lemma leaves lies in
   -- the restriction of scalars of `B`, so the composite is applied to it by unfolding.
@@ -157,13 +165,14 @@ theorem baseChangeRestrictScalarsAdj_unit_app_apply (M : ModuleCat.{max v w} A) 
 
 /-- The counit of `ModuleCat.baseChangeRestrictScalarsAdj` sends `b ⊗ n` to `b • n`.
 
-The source and target of the counit are given explicitly, in the form that `simp` puts them in, so
-that the left-hand side is in simp normal form. -/
+The type of the linear map and of its argument are given as `simp` puts them, with the tensor
+product in place of the object `(baseChange A B).obj _`, so that `simp` finds the lemma. -/
 @[simp]
 theorem baseChangeRestrictScalarsAdj_counit_app_apply_tmul (N : ModuleCat.{max v w} B) (b : B)
     (n : N) :
-    ConcreteCategory.hom (X := (baseChange A B).obj ((restrictScalars (algebraMap A B)).obj N))
-      (Y := N) ((baseChangeRestrictScalarsAdj A B).counit.app N) (b ⊗ₜ[A] n) = b • n := by
+    DFunLike.coe (F := B ⊗[A] (restrictScalars (algebraMap A B)).obj N →ₗ[B] N)
+      (α := B ⊗[A] (restrictScalars (algebraMap A B)).obj N)
+      ((baseChangeRestrictScalarsAdj A B).counit.app N).hom (b ⊗ₜ[A] n) = b • n := by
   simp only [baseChangeRestrictScalarsAdj, Adjunction.ofNatIsoLeft, NatTrans.comp_app,
     Functor.whiskerLeft_app, Iso.symm_inv]
   -- As above, the composite is applied to `b ⊗ n` by unfolding.
