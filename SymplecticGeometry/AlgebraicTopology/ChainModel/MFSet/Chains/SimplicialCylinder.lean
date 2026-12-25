@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Orientation
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.SimplicialCylinder
+import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.CodimOne
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceInterval.Orientation
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.IncidenceAtZero
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.IncidenceAtOne
@@ -42,10 +43,11 @@ The face of the prism at the end `1` is the image of `g` under the inclusion
 (`SymplecticGeometry.MFSet.intChainsLof_face_prism_atOne`): the term `z × 1` of the same
 boundary. The strata `σ × {1}` of the cylinder are indexed by the faces `σ` of the triangulation
 of `Δᵏ`, and only the set of all vertices gives a stratum of codimension one
-(`PLCell.coe_eq_univ_of_card_face_simplex_eq`). The sign comes from the incidence of the cylinder
-from `⊤ × Δ¹` to `σ × {1}` (`PLCell.orientationEquiv_cylinderFaceAtOneIso_incidence_atOne`), read
-on the standard simplex through `PLCell.cylinderFaceAtOneSimplexIso`, an increasing relabelling of
-vertices that keeps the standard generator
+(`PLCell.coe_eq_univ_of_cylinder_dim_top_eq_dim_atOne_add_one`). The sign comes from the incidence
+of the cylinder from `⊤ × Δ¹` to `σ × {1}`
+(`PLCell.orientationEquiv_cylinderFaceAtOneIso_incidence_atOne`), read on the standard simplex
+through `PLCell.cylinderFaceAtOneSimplexIso`, an increasing relabelling of vertices that keeps the
+standard generator
 (`PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation`).
 
 The face of the prism of a generator `g` of degree `n + 1` at the stratum `V × Δ¹` of the
@@ -58,6 +60,14 @@ at `V × Δ¹` (`PLCell.orientationEquiv_cylinderFaceIntervalIso_incidence_cylin
 the cylinder on a smaller simplex by the naturality of `PLCell.orientationCylinderInterval`
 (`PLCell.Iso.orientationEquiv_cylinder_orientationCylinderInterval`). These are the terms
 `∂z × I` of the boundary of a prism above.
+
+The boundary of the prism of a chain `x` assembles these three computations
+(`SymplecticGeometry.MFSet.intDifferential_intChainsPrism`): the strata of codimension one of the
+cylinder `Δᵏ × Δ¹` are the end `⊤ × {0}`, the end `σ × {1}` for the set `σ` of all vertices, and
+the strata `V × Δ¹` for `V` of codimension one in `Δᵏ`
+(`SymplecticGeometry.PLCell.finsum_codimOne_cylinder`), so that
+`∂ (P x) = (-1) ^ n (ι₁ x - ι₀ x) + P (∂ x)` in degree `n`, where the last term is absent for
+`n = 0` (`SymplecticGeometry.MFSet.intDifferential_intChainsPrism_zero`).
 
 ## Main definitions
 
@@ -81,6 +91,11 @@ the cylinder on a smaller simplex by the naturality of `PLCell.orientationCylind
 * `SymplecticGeometry.MFSet.faceCoeff_cyl_interval`: the coefficient of that face.
 * `SymplecticGeometry.MFSet.intChainsLof_face_prism_interval`: the face of the prism at
   `V × Δ¹`, with its coefficient, as a chain.
+* `SymplecticGeometry.MFSet.intDifferential_intChainsLof_prism`: the boundary of the prism of a
+  generator, as the faces at the two ends and a sum over the faces along the interval.
+* `SymplecticGeometry.MFSet.intDifferential_intChainsPrism`,
+  `SymplecticGeometry.MFSet.intDifferential_intChainsPrism_zero`: the boundary of the prism of a
+  chain, `∂ (P x) = (-1) ^ n (ι₁ x - ι₀ x) + P (∂ x)` in degree `n`.
 
 ## References
 
@@ -331,16 +346,10 @@ theorem intChainsLof_face_prism_atOne {n : ℕ} (g : simplicial.{u}.Generator X 
       (-1 : ℤ) ^ n • simplicialCylinder.intChainsLof (g.pushforward simplicialCylinderι₁)
         (Iso.orientationEquiv (simplicialCylinderι₁.iso g.idx) (Iso.idxIso _).map_top z) := by
   have hn : g.idx.down = n := simplex_dim_top.symm.trans g.dim_top
-  -- The face `σ` has `n + 1` vertices, so it is the set of all vertices.
+  -- Only the set of all vertices gives a stratum `σ × {1}` of codimension one.
   obtain ⟨V, hV⟩ := σ
-  obtain rfl : V = (Finset.univ : Finset (ULift.{u} (Fin (g.idx.down + 1)))) := by
-    have h1 : (simplicialCylinder.{u}.cell g.prism.idx).dim ⊤ = n + 1 := g.dim_top_cylinder_cell
-    have h2 : (simplicialCylinder.{u}.cell g.prism.idx).dim
-        (atOne ⟨V, hV⟩ : (simplex.{u} g.idx.down).CylinderIdx) = V.card - 1 :=
-      cylinder_dim_atOne _
-    have h3 : V.card = V.card - 1 + 1 := card_face_simplex_eq ⟨V, hV⟩
-    have h4 : V.card = g.idx.down + 1 := by omega
-    exact coe_eq_univ_of_card_face_simplex_eq (σ := ⟨V, hV⟩) h4
+  obtain rfl : V = (Finset.univ : Finset (ULift.{u} (Fin (g.idx.down + 1)))) :=
+    coe_eq_univ_of_cylinder_dim_top_eq_dim_atOne_add_one (σ := ⟨V, hV⟩) hs
   have hι : Iso.orientationEquiv (simplicialCylinderι₁.iso g.idx) (Iso.idxIso _).map_top z = z :=
     (LinearEquiv.congr_fun (Iso.orientationEquiv_congr (simplicialCylinderι₁_iso g.idx) _
       (Iso.idxIso _).map_top) z).trans (LinearEquiv.congr_fun (Iso.orientationEquiv_id _ _) z)
@@ -454,6 +463,82 @@ theorem intChainsLof_face_prism_interval {n : ℕ} (g : simplicial.{u}.Generator
     (Iso.idxIso _).map_top) _).trans ((LinearEquiv.congr_fun (Iso.orientationEquiv_id _ _) _).trans
       ?_)
   exact faceCoeff_cyl_interval g.idx.down V hV z
+
+/-! ### The boundary of the prism -/
+
+/-- The boundary of the prism of a generator `g` of degree `n`, on the orientation `z × [0, 1]`:
+`(-1) ^ n` times the difference of the images of `g` on `z` under the maps of chains induced by
+`simplicialCylinderι₁` and `simplicialCylinderι₀`, plus the sum, over the strata `V` of
+codimension one of the simplex, of the faces of the prism at `V × Δ¹` on the coefficients of
+those faces applied to `z × [0, 1]`. -/
+theorem intDifferential_intChainsLof_prism {n : ℕ} (g : simplicial.{u}.Generator X n)
+    (z : (simplicial.{u}.cell g.idx).orientation ⊤) :
+    simplicialCylinder.intDifferential X n (simplicialCylinder.intChainsLof g.prism
+        ((simplex.{u} g.idx.down).orientationCylinderInterval ⊤ z)) =
+      (-1 : ℤ) ^ n • (intChainsPushforward simplicialCylinderι₁ n (simplicial.intChainsLof g z) -
+        intChainsPushforward simplicialCylinderι₀ n (simplicial.intChainsLof g z)) +
+      ∑ᶠ V : {V : (simplex.{u} g.idx.down).Idx //
+          (simplex.{u} g.idx.down).dim ⊤ = (simplex.{u} g.idx.down).dim V + 1},
+        simplicialCylinder.intChainsLof
+          (g.prism.face (interval V.val) (cylinder_dim_interval_eq_add_one V.property))
+          (simplicialCylinder.faceCoeff g.prism.idx (interval V.val)
+            (cylinder_dim_interval_eq_add_one V.property)
+            ((simplex.{u} g.idx.down).orientationCylinderInterval ⊤ z)) := by
+  refine (intDifferential_intChainsLof _ _).trans
+    ((finsum_codimOne_cylinder (simplex.{u} g.idx.down) _).trans ?_)
+  refine congrArg₂ (· + ·) ?_ rfl
+  -- The only stratum `σ × {1}` of codimension one is that of the set of all vertices.
+  refine (congrArg₂ (· + ·) (intChainsLof_face_prism_atZero_top g _ z)
+    ((finsum_unique _).trans (intChainsLof_face_prism_atOne g _ _ z))).trans ?_
+  rw [intChainsPushforward_intChainsLof, intChainsPushforward_intChainsLof, pow_succ, mul_neg_one,
+    neg_smul, smul_sub]
+  abel
+
+/-- **The boundary of the prism in degree `0`.** On a chain `x` of degree `0` of the standard
+simplicial MF-set, the differential of its prism `P x` is the difference of the images of `x`
+under the maps of chains induced by the inclusions `simplicialCylinderι₁` and
+`simplicialCylinderι₀` of the two ends: `∂ (P x) = ι₁ x - ι₀ x`. -/
+theorem intDifferential_intChainsPrism_zero (x : simplicial.{u}.intChains X 0) :
+    simplicialCylinder.intDifferential X 0 (intChainsPrism X 0 x) =
+      intChainsPushforward simplicialCylinderι₁ 0 x -
+        intChainsPushforward simplicialCylinderι₀ 0 x := by
+  classical
+  induction x using DirectSum.induction_on with
+  | zero => simp only [map_zero, sub_zero]
+  | of g z =>
+    have hn : (simplex.{u} g.idx.down).dim ⊤ = 0 := g.dim_top
+    -- The standard simplex `Δ⁰` has no stratum of codimension one.
+    have : IsEmpty {V : (simplex.{u} g.idx.down).Idx //
+        (simplex.{u} g.idx.down).dim ⊤ = (simplex.{u} g.idx.down).dim V + 1} :=
+      ⟨fun V => by have := V.property; omega⟩
+    rw [← DirectSum.lof_eq_of ℤ, ← intChainsLof_def, intChainsPrism_intChainsLof,
+      intDifferential_intChainsLof_prism, pow_zero, one_smul, finsum_of_isEmpty, add_zero]
+  | add x y hx hy =>
+    rw [map_add, map_add, hx, hy, map_add, map_add]
+    abel
+
+/-- **The boundary of the prism.** On a chain `x` of degree `n + 1` of the standard simplicial
+MF-set, the differential of its prism `P x` is `(-1) ^ (n + 1)` times the difference of the
+images of `x` under the maps of chains induced by the inclusions `simplicialCylinderι₁` and
+`simplicialCylinderι₀` of the two ends, plus the prism of the differential of `x`:
+`∂ (P x) = (-1) ^ (n + 1) (ι₁ x - ι₀ x) + P (∂ x)`. This is the boundary of a prism
+`∂(z × I) = ∂z × I + (-1) ^ (n + 1) (z × 1 - z × 0)` in the proof of [Pardon2016, Lemma 8.7.7]. -/
+theorem intDifferential_intChainsPrism {n : ℕ} (x : simplicial.{u}.intChains X (n + 1)) :
+    simplicialCylinder.intDifferential X (n + 1) (intChainsPrism X (n + 1) x) =
+      (-1 : ℤ) ^ (n + 1) • (intChainsPushforward simplicialCylinderι₁ (n + 1) x -
+          intChainsPushforward simplicialCylinderι₀ (n + 1) x) +
+        intChainsPrism X n (simplicial.intDifferential X n x) := by
+  classical
+  induction x using DirectSum.induction_on with
+  | zero => simp only [map_zero, sub_zero, smul_zero, add_zero]
+  | of g z =>
+    rw [← DirectSum.lof_eq_of ℤ, ← intChainsLof_def, intChainsPrism_intChainsLof,
+      intDifferential_intChainsLof_prism, intDifferential_intChainsLof,
+      map_finsum _ (Set.toFinite _)]
+    exact congrArg _ (finsum_congr fun V => intChainsLof_face_prism_interval g V.val V.property z)
+  | add x y hx hy =>
+    rw [map_add, map_add, hx, hy, map_add, map_add, map_add, map_add]
+    module
 
 end MFSet
 
