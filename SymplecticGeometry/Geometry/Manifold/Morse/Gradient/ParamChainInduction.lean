@@ -652,7 +652,7 @@ inductive IsGluingTower (x : ℕ → M) (S₀ : Set (D.B 0).stable) : ∀ (_ : �
           T').succDisc μ Γ' pr))
         (k + 1) a' (S ×ˢ (closedBall 0 δ₁' ∩ H)) G' P' (Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁')
         (fun q ↦ (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
-        (fun c ↦ (c.2.1 (Fin.last k).castSucc, μ (c.1, Fin.init c.2.1, Fin.init c.2.2),
+        (fun c ↦ (c.2.1 (Fin.last k).castSucc, μ c.init,
           pr ((D.B (k + 1)).readStable (c.2.2 (Fin.last (k + 1))).1)))
         (fun q ↦ Γ' q.1 q.2.1 q.2.2) h₁ T₁
 
@@ -765,7 +765,7 @@ private theorem exists_readStable_eq_and_mem
   | succ _ _ _ _ _ _ _ _ ha'a _ _ _ _ _ _ _ _ ih =>
     obtain ⟨ψ, hμ, hm⟩ := ih
     refine ⟨fun p ↦ ψ p.2.1, fun c ↦ ?_, fun τ hτ y hy ↦ hm _ (fun j _ ↦ ?_) _ hy.1⟩
-    · simpa only [Fin.init, Fin.castSucc_zero] using hμ (c.1, Fin.init c.2.1, Fin.init c.2.2)
+    · simpa only [Chains.init_snd_snd, Fin.init, Fin.castSucc_zero] using hμ c.init
     · exact Icc_subset_Icc_right ha'a (hτ j.castSucc trivial)
 
 /-- **The chains of a chart of the induction enter box `0` over the base set.** For a chart `P` of
@@ -828,10 +828,13 @@ theorem exists_forall_mem_of_mem_paramChains
       (x₀ := c.1) (b := c.2.1 (Fin.last _)) (q := c.2.2 (Fin.last _))
       (by rwa [Fin.snoc_init_self, Fin.snoc_init_self])
     refine ⟨⟨(hτ _).1, (hτ _).2.trans hs.le_τ₁⟩,
-      hmem _ (pieceChains_mono _ (Icc_subset_Icc_right ha'a) _ hpre') (fun j hj ↦ ?_) ?_, ?_⟩
+      hmem _ (pieceChains_mono _ (Icc_subset_Icc_right ha'a) _
+        (by rw [Chains.init_def]; exact hpre'))
+        (fun j hj ↦ ?_) ?_, ?_⟩
     · have := hcN j.castSucc hj
+      rw [Chains.init_snd_snd]
       rwa [Function.update_of_ne (by simp only [Fin.val_castSucc]; omega)] at this
-    · simpa only [Fin.init, Fin.castSucc_zero] using h0
+    · simpa only [Chains.init_snd_snd, Fin.init, Fin.castSucc_zero] using h0
     · have := hcN (Fin.last (k + 1)) (by simp)
       rwa [Fin.val_last, Function.update_self] at this
 
@@ -963,7 +966,7 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
     -- The member of the chain for the step's exit graphs lies in the step's set of members.
     have hμ := hmem _ hc (fun j hj ↦ (hcN j hj).1) (by
       dsimp only; rwa [← Fin.castSucc_zero, Fin.snoc_castSucc])
-    simp only [Fin.snoc_castSucc, Fin.init_snoc, Fin.snoc_last] at hμ
+    simp only [Fin.snoc_castSucc, Chains.init_snoc, Fin.snoc_last] at hμ
     -- The partner of the first `k + 1` pieces, and its box parameters.
     set c' := Chains.flowMove (negGradientFlow g hf) t ((x₀, τ, p) : Chains M (k + 1))
     have hτ' : ∀ j, c'.2.1 j < C := fun j ↦ by
@@ -1076,7 +1079,8 @@ theorem exists_forall_eq_zero_of_apply_eq
     -- entrance point into box `k + 1`, which lies in `H`; for the moved chain, by
     -- `Chains.flowMove_snoc`, those of the first `k + 1` pieces moved by `t`.
     set c' := Chains.flowMove (negGradientFlow g hf) t ((x₀, τ, p) : Chains M (k + 1))
-    simp only [Prod.mk.injEq, Chains.flowMove_snoc, Fin.init_snoc, Fin.snoc_last] at hμ hμ'
+    simp only [Prod.mk.injEq, Chains.flowMove_snoc, Chains.init_snoc, Fin.init_snoc,
+      Fin.snoc_last] at hμ hμ'
     obtain ⟨-, hμ₁, hμ₂⟩ := hμ
     obtain ⟨-, hμ₁', hμ₂'⟩ := hμ'
     have hc' : ((x₀, c'.2.1, c'.2.2) : Chains M (k + 1)) = c' :=

@@ -70,7 +70,7 @@ theorem map_face (f : X ⟶ Y) (s : X.Idx) :
   rw [map_triangulation, face_triangulation, face_triangulation, Iso.face_toPLHomeomorph,
     OrderedTriangulation.PLHomeomorph.restrict_toHomeomorph]
   refine Eq.trans ?_
-    (OrderedTriangulation.map_restrict _ _ _ _ (hP ▸ (T.map f).preimage_Iic _)).symm
+    (OrderedTriangulation.map_restrict _ _ _ _ (hP ▸ (T.map f).preimage_Iic _) _ fun _ ↦ rfl).symm
   -- The two restrictions differ only in the subcomplex, `hP`, and in proofs.
   congr 1
 
