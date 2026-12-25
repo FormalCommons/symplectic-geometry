@@ -11,6 +11,7 @@ public import Mathlib.Algebra.DirectSum.Module
 public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.Algebra.Homology.HomologicalComplex
 public import Mathlib.Topology.ContinuousMap.Basic
+public import SymplecticGeometry.Algebra.DirectSum.Submodule
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Incidence
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
@@ -378,17 +379,6 @@ over the generators of degree `n`, of the orientation module of the greatest str
 of the generator. There is no quotient by isomorphisms of cells. -/
 abbrev intChains (n : ℕ) : Type (max u v) :=
   DirectSum (Y.Generator X n) fun g => (Y.cell g.idx).orientation ⊤
-
--- The ambient module of each summand `(Y.cell g.idx).orientation ⊤` depends on `g`, so instance
--- search cannot apply `Submodule.addCommGroup` to the family of summands. Without this instance,
--- the `AddCommGroup` structure that it finds on the direct sum does not agree, up to reducible
--- unfolding, with the `AddCommMonoid` and `Module ℤ` structures that `Submodule.addCommMonoid`
--- gives it, and linear maps into the chains cannot be subtracted. Here the group is built from
--- `Submodule.addCommGroup` on each summand, so it agrees with them.
-/-- The chains of degree `n` form an additive commutative group, as a direct sum of submodules. -/
-instance (n : ℕ) : AddCommGroup (Y.intChains X n) :=
-  @DirectSum.instAddCommGroup (Y.Generator X n) _ fun g =>
-    Submodule.addCommGroup ((Y.cell g.idx).orientation ⊤)
 
 open scoped Classical in
 /-- The inclusion of the summand of a generator into the chains of its degree. -/
