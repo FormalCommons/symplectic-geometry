@@ -19,11 +19,14 @@ cut-off, when the weight of a square-integrable form is changed.
 
 A number `0 ≤ s < C e^{-w}` stays below `C` when multiplied by `e^{u - v}` with `u - v ≤ w`.
 
+On `[-R, R]` the weight `e^{l x}` is at least `e^{-|l| R}`, so `1 ≤ e^{|l| R} e^{l x}` there.
+
 ## Main results
 
 * `Real.le_sqrt_max_mul_exp_sub_of_sq_mul_exp_neg_le`: the bound on `c`.
 * `Real.exp_sub_mul_le_sqrt_max_mul_exp_sub_of_sq_mul_exp_neg_le`: the bound on `e^{b - a} c`.
 * `Real.mul_exp_sub_lt_of_lt_div_exp`: the bound `s e^{u - v} < C`.
+* `Real.one_le_exp_mul_exp_of_abs_le`: the bound `1 ≤ e^{|l| R} e^{l x}` for `|x| ≤ R`.
 -/
 
 public section
@@ -58,6 +61,15 @@ theorem mul_exp_sub_lt_of_lt_div_exp {s u v w C : ℝ} (hs0 : 0 ≤ s) (hs : s <
   calc s * exp (u - v) ≤ s * exp w := by gcongr
     _ < C / exp w * exp w := by gcongr
     _ = C := div_mul_cancel₀ _ (exp_pos _).ne'
+
+/-- If `|x| ≤ R`, then `1 ≤ exp (|l| * R) * exp (l * x)`. -/
+theorem one_le_exp_mul_exp_of_abs_le {l x R : ℝ} (h : |x| ≤ R) :
+    1 ≤ exp (|l| * R) * exp (l * x) := by
+  rw [← exp_add]
+  refine one_le_exp ?_
+  have := neg_abs_le (l * x)
+  rw [abs_mul] at this
+  nlinarith [abs_nonneg l]
 
 end Real
 

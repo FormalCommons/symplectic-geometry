@@ -163,11 +163,7 @@ theorem exists_contMDiff_periodic_complexFrame_prod_of_finrank_eq [T2Space M]
       (∀ s t, Φ₀ (s, t + 1) = Φ₀ (s, t)) ∧ ∀ z v, Φ₀ z (Complex.I • v) = J z (Φ₀ z v) := by
   obtain ⟨ψ, hψ, hψp, hψs, hψJ⟩ := exists_contMDiff_periodic_complexFrame_of_contMDiff_hom
     (F := F) hdim (γ := fun t ↦ u (0, t)) (fun t ↦ hu 0 t) (J := fun t ↦ J (0, t))
-    (hJ.comp (contMDiff_const.prodMk_space contMDiff_id)) (fun t ↦ hJp 0 t)
-    -- The fibres are `TangentSpace I _`, which is `E` only up to unfolding, so
-    -- `ContinuousLinearMap.comp_apply` does not rewrite `hJJ` applied to `v`; it is the
-    -- statement asked for up to that unfolding.
-    (fun t v ↦ ContinuousLinearMap.ext_iff.1 (hJJ (0, t)) v)
+    (hJ.comp (contMDiff_const.prodMk_space contMDiff_id)) (fun t ↦ hJp 0 t) (fun t ↦ hJJ (0, t))
   obtain ⟨Φ₀, -, hΦ⟩ := exists_contMDiff_periodic_complexFrame_prod hu hJ hJJ hJp hψ hψs hψp hψJ
   exact ⟨Φ₀, hΦ⟩
 

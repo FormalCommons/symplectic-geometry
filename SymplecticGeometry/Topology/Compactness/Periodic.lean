@@ -7,9 +7,11 @@ module
 
 public import Mathlib.Algebra.Ring.Periodic
 public import Mathlib.Analysis.Normed.Group.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Algebra.Field.Periodic
 import TauCeti.Topology.Instances.Real.Periodic
+import SymplecticGeometry.Analysis.SpecialFunctions.Exp
 import SymplecticGeometry.Topology.MetricSpace.Tube
 
 /-!
@@ -24,7 +26,10 @@ only a bound on the norm.
 
 That Tau Ceti bound, applied on a compact subspace, bounds a map `g` on `ℝ × V` that is
 continuous on `univ ×ˢ K` for a compact `K` and periodic in its first variable
-(`IsCompact.exists_forall_norm_le_of_continuousOn_of_periodic`).
+(`IsCompact.exists_forall_norm_le_of_continuousOn_of_periodic`). Hence a map on `ℝ × ℝ` that is
+continuous on a band `[s₁, s₂] × ℝ` and periodic in its second variable is bounded there by a
+nonnegative multiple of `exp (l * s)`, for every rate `l`, since that exponential is bounded
+below on `[s₁, s₂]` (`ContinuousOn.exists_forall_norm_le_mul_exp_of_periodic`).
 
 A family `f t`, periodic in `t ∈ ℝ` and jointly continuous, that sends a point `x₀` into an open
 set `U` for every `t` sends one ball about `x₀` into `U` for every `t`
@@ -83,3 +88,22 @@ theorem IsCompact.exists_forall_norm_le_of_continuousOn_of_periodic {V E : Type*
     (f := fun t (x : K) ↦ g (t, x)) (fun t ↦ funext fun x ↦ hper t x) hc
     (hg.comp_continuous (by fun_prop) fun p ↦ ⟨mem_univ _, p.2.property⟩)
   exact ⟨max B 0, le_max_right _ _, fun t x hx ↦ (hB t ⟨x, hx⟩).trans (le_max_left _ _)⟩
+
+/-- A map `f` on `ℝ × ℝ`, continuous on the band `[s₁, s₂] × ℝ` and periodic in its second
+variable with a nonzero period, is bounded on that band by a nonnegative multiple of
+`exp (l * s)`, for every `l`. -/
+theorem ContinuousOn.exists_forall_norm_le_mul_exp_of_periodic {E : Type*}
+    [SeminormedAddGroup E] {f : ℝ × ℝ → E} {s₁ s₂ c : ℝ}
+    (hf : ContinuousOn f (Icc s₁ s₂ ×ˢ univ)) (hc : c ≠ 0)
+    (hper : ∀ s t, f (s, t + c) = f (s, t)) (l : ℝ) :
+    ∃ C, 0 ≤ C ∧ ∀ z : ℝ × ℝ, z.1 ∈ Icc s₁ s₂ → ‖f z‖ ≤ C * Real.exp (l * z.1) := by
+  obtain ⟨M, hM0, hM⟩ := isCompact_Icc.exists_forall_norm_le_of_continuousOn_of_periodic
+    (g := f ∘ Prod.swap) hc
+    (hf.comp continuous_swap.continuousOn fun _ hp ↦ ⟨hp.2, mem_univ _⟩)
+    fun t s ↦ hper s t
+  refine ⟨M * Real.exp (|l| * max |s₁| |s₂|), by positivity, fun ⟨s, t⟩ hs ↦ ?_⟩
+  have h := hM t s hs
+  rw [Function.comp_apply, Prod.swap_prod_mk] at h
+  rw [mul_assoc]
+  exact h.trans (le_mul_of_one_le_right hM0
+    (Real.one_le_exp_mul_exp_of_abs_le (abs_le_max_abs_abs hs.1 hs.2)))
