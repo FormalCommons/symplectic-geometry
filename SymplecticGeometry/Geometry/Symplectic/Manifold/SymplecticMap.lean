@@ -42,15 +42,21 @@ along `φ` equals `ι_Y σ` at `x`, and the differential of `φ` at `x` is surje
 (`TauCeti.SmoothTwoForm.IsSymplecticMapOn.eval₂_mfderiv_eq_of_mpullback_eq`). If moreover the
 flat map of `σ` at `x` is invertible and `M` is modelled on a finite-dimensional space, then the
 flat map of `σ'` at `φ x` is invertible
-(`TauCeti.SmoothTwoForm.IsSymplecticMapOn.isInvertible_flat`). Under these conditions, with `φ`
+(`TauCeti.SmoothTwoForm.IsSymplecticMapOn.isInvertible_flat`).
+
+At a point `x ∈ s`, the flat map of `σ` is that of `σ'` at `φ x` composed with the differential
+of `φ` on both sides (`TauCeti.SmoothTwoForm.IsSymplecticMapOn.flat_apply`). Where moreover that
+differential is invertible, the inverse flat maps correspond:
+`dφ_x ((σ♭_x)⁻¹ (ℓ ∘ dφ_x)) = (σ'♭_{φ x})⁻¹ ℓ`
+(`TauCeti.SmoothTwoForm.IsSymplecticMapOn.mfderiv_inverse_flat_comp`). So, with `φ`
 differentiable at `x` and a function `g` differentiable at `φ x`, the differential of `φ` carries
 the Hamiltonian vector field of `g ∘ φ` at `x` to that of `g` at `φ x`, with Tau Ceti's sign
 `ι_X σ = dg` (`TauCeti.SmoothTwoForm.IsSymplecticMapOn.mfderiv_hamiltonianVectorField_comp`).
-It is the version on a set of Tau Ceti's
-`TauCeti.SmoothTwoForm.IsSymplecticMap.mfderiv_hamiltonianVectorField_comp` and
-`TauCeti.SmoothTwoForm.IsNondegenerate.mfderiv_hamiltonianVectorField_comp`, and like the latter
-it follows from Tau Ceti's
-`TauCeti.SmoothTwoForm.map_hamiltonianVectorField_of_eval₂_of_isInvertible`.
+Neither needs nondegeneracy of the forms nor finite dimension. These are the versions on a set
+of Tau Ceti's `TauCeti.SmoothTwoForm.IsSymplecticMap.flat_apply`,
+`TauCeti.SmoothTwoForm.IsSymplecticMap.mfderiv_inverse_flat_comp` and
+`TauCeti.SmoothTwoForm.IsSymplecticMap.mfderiv_hamiltonianVectorField_comp`, and their proofs
+adapt Tau Ceti's proofs of those theorems.
 
 Symplectomorphisms restrict to open subsets that correspond under them, for the restricted forms:
 `TauCeti.SmoothTwoForm.IsSymplectomorphism.subtype`, for Tau Ceti's `Diffeomorph.subtype`;
@@ -169,20 +175,48 @@ theorem IsSymplecticMapOn.isInvertible_flat [FiniteDimensional ℝ E]
     rw [flat_apply, ← h.apply hxs, ← flat_apply, hv, zero_apply, zero_apply]
   rw [hσ.injective (hu.trans (map_zero _).symm), map_zero]
 
+/-- At a point `x` of `s`, the flat map of `σ` at `x` is that of `σ'` at `φ x` composed on both
+sides with the differential of a map `φ` symplectic on `s`. -/
+theorem IsSymplecticMapOn.flat_apply (h : σ.IsSymplecticMapOn σ' φ s) {x : M} (hxs : x ∈ s)
+    (v : TangentSpace I x) :
+    σ.flat x v = (σ'.flat (φ x) (mfderiv I I' φ x v)).comp (mfderiv I I' φ x) :=
+  ContinuousLinearMap.ext fun w ↦ by
+    rw [SmoothTwoForm.flat_apply, ContinuousLinearMap.comp_apply, SmoothTwoForm.flat_apply,
+      h.apply hxs]
+
+/-- **Inverse flat maps through a map symplectic on a set.** Let `φ` be symplectic on `s` from
+`σ` to `σ'`, and let `x ∈ s` be a point where the differential `dφ_x` is invertible. Then
+`dφ_x ((σ♭_x)⁻¹ (ℓ ∘ dφ_x)) = (σ'♭_{φ x})⁻¹ ℓ` for every covector `ℓ` at `φ x`. No nondegeneracy
+is assumed: when the flat maps are not invertible, both inverses are zero. -/
+theorem IsSymplecticMapOn.mfderiv_inverse_flat_comp (h : σ.IsSymplecticMapOn σ' φ s) {x : M}
+    (hxs : x ∈ s) (hx : (mfderiv I I' φ x).IsInvertible) (ℓ : TangentSpace I' (φ x) →L[ℝ] ℝ) :
+    mfderiv I I' φ x ((σ.flat x).inverse (ℓ.comp (mfderiv I I' φ x))) =
+      (σ'.flat (φ x)).inverse ℓ := by
+  obtain ⟨e, he⟩ := hx
+  -- Precomposition with `e` identifies the dual of `T_{φ x} M'` with the dual of `T_x M`, and
+  -- conjugates the flat map of `σ'` into that of `σ`.
+  let A := e.arrowCongr (ContinuousLinearEquiv.refl ℝ ℝ)
+  have hflat : σ.flat x =
+      (A.symm : _ →L[ℝ] _).comp ((σ'.flat (φ x)).comp (e : _ →L[ℝ] _)) := by
+    ext v w
+    simp [A, h.flat_apply hxs, ← he]
+  have hA : A (ℓ.comp (e : _ →L[ℝ] _)) = ℓ := ContinuousLinearMap.ext fun u ↦ by simp [A]
+  rw [hflat, ContinuousLinearMap.inverse_equiv_comp, ContinuousLinearMap.inverse_comp_equiv, ← he]
+  simp [hA]
+
 /-- **Hamiltonian vector fields through a map symplectic on a set.** Let `φ` be symplectic on `s`
-from `σ` to `σ'`, let `x ∈ s`, let `φ` be differentiable at `x` with surjective differential
-there, and let the flat map of `σ` at `x` be invertible, with `M` modelled on a finite-dimensional
-space. For a function `g` differentiable at `φ x`, the differential of `φ` at `x` carries the
-Hamiltonian vector field of `g ∘ φ` at `x` to the Hamiltonian vector field of `g` at `φ x`. -/
-theorem IsSymplecticMapOn.mfderiv_hamiltonianVectorField_comp [FiniteDimensional ℝ E]
-    (h : σ.IsSymplecticMapOn σ' φ s) {x : M} (hxs : x ∈ s) (hφ : MDifferentiableAt I I' φ x)
-    (hx : Function.Surjective (mfderiv I I' φ x)) (hσ : (σ.flat x).IsInvertible)
-    {g : M' → ℝ} (hg : MDifferentiableAt I' 𝓘(ℝ) g (φ x)) :
+from `σ` to `σ'`, let `x ∈ s`, and let `φ` be differentiable at `x` with invertible differential
+there. For a function `g` differentiable at `φ x`, the differential of `φ` at `x` carries the
+Hamiltonian vector field of `g ∘ φ` at `x` to the Hamiltonian vector field of `g` at `φ x`. No
+nondegeneracy of the forms is assumed. -/
+theorem IsSymplecticMapOn.mfderiv_hamiltonianVectorField_comp (h : σ.IsSymplecticMapOn σ' φ s)
+    {x : M} (hxs : x ∈ s) (hφ : MDifferentiableAt I I' φ x)
+    (hx : (mfderiv I I' φ x).IsInvertible) {g : M' → ℝ}
+    (hg : MDifferentiableAt I' 𝓘(ℝ) g (φ x)) :
     mfderiv I I' φ x (σ.hamiltonianVectorField (g ∘ φ) x) =
-      σ'.hamiltonianVectorField g (φ x) :=
-  map_hamiltonianVectorField_of_eval₂_of_isInvertible hσ
-    (h.isInvertible_flat hxs hx hσ) (hx _) (h.apply hxs)
-    fun u ↦ (mvfderiv_comp_apply x hg hφ u).symm
+      σ'.hamiltonianVectorField g (φ x) := by
+  rw [hamiltonianVectorField_def, hamiltonianVectorField_def, mvfderiv_comp x hg hφ]
+  exact h.mfderiv_inverse_flat_comp hxs hx _
 
 /-! ### Restriction to open subsets -/
 
