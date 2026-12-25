@@ -11,6 +11,7 @@ public import Mathlib.Algebra.DirectSum.Module
 public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.Algebra.Homology.HomologicalComplex
 public import Mathlib.Topology.ContinuousMap.Basic
+public import SymplecticGeometry.Algebra.DirectSum.Submodule
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Incidence
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet

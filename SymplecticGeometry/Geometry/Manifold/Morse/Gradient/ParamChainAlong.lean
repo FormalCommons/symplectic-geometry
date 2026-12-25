@@ -291,7 +291,7 @@ theorem IsGluingTower.mem_chainOrbits_of_runsAlongBrokenTrajectory
     intro j hj hlow hup
     have hOj := hb.exit_castSucc_mem_Ioo ⟨j, hj⟩
     refine hO _ ⟨hlow.trans_lt hOj.1, hOj.2.trans_le hup⟩ ⟨?_, ?_⟩
-    · exact (hb.le_c_last.trans (hCle (by omega) le_rfl)).trans hOj.1.le
+    · exact hb.le_exit_castSucc ⟨j, hj⟩
     · exact hOj.2.le.trans ((hCle (Nat.zero_le j) hj.le).trans hb.c_one_le)
   have h₂ := hcls q₂ hq₂ hL₂
   rcases hcls q₁ hq₁ hL₁ with rfl | rfl | ⟨j₁, hj₁, rfl⟩
@@ -299,7 +299,7 @@ theorem IsGluingTower.mem_chainOrbits_of_runsAlongBrokenTrajectory
     have hE0 : q₁ ≠ D.c 1 → f q₂ ≤ f (D.c 1) →
         ∃ β ∈ Ioo (f q₂) (f q₁), ∃ z ∈ D.chainOrbits c, z ∈ φ.orbit (L β) := fun hp hlow ↦
       have hE0 := hb.entrance_zero_mem_Ioo hp
-      hE _ ⟨hlow.trans_lt hE0.1, hE0.2⟩ ⟨(hb.le_c_one.trans_lt hE0.1).le, hE0.2.le⟩
+      hE _ ⟨hlow.trans_lt hE0.1, hE0.2⟩ ⟨((hb.le_c 0).trans_lt hE0.1).le, hE0.2.le⟩
     rcases h₂ with rfl | rfl | ⟨j₂, hj₂, rfl⟩
     · exact absurd hyI.1 ha.2.not_gt
     · -- `u` runs from `p` to `q` without breaking.
@@ -311,21 +311,20 @@ theorem IsGluingTower.mem_chainOrbits_of_runsAlongBrokenTrajectory
         · have hOl := hb.exit_last_mem_Ioo hq
           exact hO _ ⟨hOl.1, hOl.2.trans_le hb.c_last_le⟩
             ⟨hOl.1.le, (hOl.2.trans_le hb.c_last_le).le⟩
-      · exact hE0 hp hb.le_c_one
+      · exact hE0 hp (hb.le_c 0)
     · rcases j₂ with _ | j
       · -- `u` breaks first at the critical point of box `0`.
         exact hE0 hne le_rfl
       · -- `u` breaks first at the critical point of box `j + 1`.
         have hEj := hb.entrance_succ_mem_Ioo ⟨j, hj₂⟩
         have hup : f (D.c (j + 1)) ≤ f q₁ := (hCle (Nat.zero_le j) (by omega)).trans hb.c_one_le
-        refine hE _ ⟨hEj.1, hEj.2.trans_le hup⟩ ⟨?_, (hEj.2.trans_le hup).le⟩
-        exact (hb.le_c_last.trans (hCle (by omega) le_rfl)).trans hEj.1.le
+        exact hE _ ⟨hEj.1, hEj.2.trans_le hup⟩ ⟨hb.le_entrance _, (hEj.2.trans_le hup).le⟩
   · exact absurd hyI.2 ha.1.not_gt
   · rcases h₂ with rfl | rfl | ⟨j₂, hj₂, rfl⟩
     · exact absurd (hyI.1.trans ha.2) (lt_irrefl _)
     · rcases hj₁.lt_or_eq with hj₁ | rfl
       · -- `u` comes from the critical point of box `j₁ < n`, and runs into `q`.
-        exact hexit j₁ hj₁ (hb.le_c_last.trans (hCle (by omega) le_rfl)) le_rfl
+        exact hexit j₁ hj₁ (hb.le_c ⟨j₁ + 1, by omega⟩) le_rfl
       · -- `u` comes from the critical point of the last box, and runs into `q`.
         have hOl := hb.exit_last_mem_Ioo (Ne.symm hne)
         exact hO _ hOl ⟨hOl.1.le, hOl.2.le.trans hb.c_last_le⟩
