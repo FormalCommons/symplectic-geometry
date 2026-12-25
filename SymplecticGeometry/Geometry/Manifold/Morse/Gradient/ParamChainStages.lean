@@ -217,19 +217,19 @@ theorem IsBrokenChain.exists_entrance_succ_eq_read
       (by rw [ht.isGluingChart.isParamChart.snd_fst _ hb.zero_mem_domain]; exact le_rfl)
     refine ⟨_, ?_, congrArg Prod.fst hP0⟩
     have hΓ0 := congrFun (congrFun (congrFun (congrFun (congrFun hΓe.symm
-      (P (0, s, v₀)).1) (fun i : Fin (k + 1) ↦ (P (0, s, v₀)).2.1 (Fin.castLE (by omega) i)))
-      (fun i : Fin (k + 1) ↦ (P (0, s, v₀)).2.2 (Fin.castLE (by omega) i)))
+      (P (0, s, v₀)).1) (Fin.take (k + 1) (by omega) (P (0, s, v₀)).2.1))
+      (Fin.take (k + 1) (by omega) (P (0, s, v₀)).2.2))
       ((P (0, s, v₀)).2.1 ⟨k + 1, by omega⟩)) 0
     have hend : chainEnd (P (0, s, v₀)).1
-        (fun i : Fin (k + 1) ↦ (P (0, s, v₀)).2.2 (Fin.castLE (by omega) i)) = w k := by
+        (Fin.take (k + 1) (by omega) (P (0, s, v₀)).2.2) = w k := by
       rw [chainEnd_succ]
       exact hok
-    have hτ0 : (P (0, s, v₀)).2.1 (Fin.castLE (by omega) (Fin.last k)) = 0 := by
-      rw [ht.isGluingChart.isParamChart.snd_fst _ hb.zero_mem_domain]
+    have hτ0 : Fin.take (k + 1) (by omega) (P (0, s, v₀)).2.1 (Fin.last k) = 0 := by
+      rw [Fin.take_apply, ht.isGluingChart.isParamChart.snd_fst _ hb.zero_mem_domain]
       rfl
     have hm := hprev.isGluingChart.hasChainExitGraphs.apply_eq 0 hdom₃.1 s₂.1 hb₂.s_mem.1 v₃ hv₃
     dsimp only [Fin.val_mk]
-    rw [hΓ0, succDisc_apply, Chains.mk_castLE_eq_take, hinit, hm, T_updateBox_self, hend, hτ0,
+    rw [hΓ0, succDisc_apply, ← Chains.take_def, hinit, hm, T_updateBox_self, hend, hτ0,
       ← hwk, hπ0]
     have h := hs.mapsTo_closedBall (0, m₁ (0, s₂.1), 0)
       ⟨⟨le_rfl, ha'.le.trans hs.le_τ₁⟩,
