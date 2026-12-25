@@ -22,8 +22,7 @@ the stabilizer of `y` acts on `F_y` on the left. For the trivial action, the tri
 structure acts by the identity on every stalk.
 
 For an equivariant sheaf to be pulled back from the quotient, every stabilizer must act trivially
-on its stalk. For a finite group this is not enough by itself: one also needs hypotheses such as
-a Hausdorff space, an open quotient map and stabilizer orders invertible in the coefficients.
+on its stalk. For a finite group acting on a Hausdorff space, this condition is also sufficient.
 Pardon works with equivariant sheaves on spaces with finite group actions in Appendix A of
 [Pardon2016].
 
@@ -80,10 +79,10 @@ instance isIso_stalkAction {g : G} {y : Y} (hg : ρ g y = y) : IsIso (e.stalkAct
 /-- On germs, `g` acts through its isomorphism `ρ(g)_* F ≅ F`: the germ at `y` of a section `s`
 of `F` over `ρ(g)⁻¹ V` goes to the germ at `y` of the image of `s` over `V`. -/
 @[reassoc (attr := simp)]
-theorem germ_stalkAction {g : G} {y : Y} (hg : ρ g y = y) (V : Opens Y) (hy : y ∈ V) :
-    F.presheaf.germ ((Opens.map (actionHom ρ g)).obj V) y (by simpa [hg] using hy) ≫
-        e.stalkAction hg =
-      (e.iso g).hom.app (op V) ≫ F.presheaf.germ V y hy := by
+theorem germ_stalkAction {g : G} {y : Y} (hg : ρ g y = y) (V : Opens Y)
+    (hy : y ∈ (Opens.map (actionHom ρ g)).obj V) :
+    F.presheaf.germ ((Opens.map (actionHom ρ g)).obj V) y hy ≫ e.stalkAction hg =
+      (e.iso g).hom.app (op V) ≫ F.presheaf.germ V y (by simpa [hg] using hy) := by
   rw [stalkAction_def]
   exact (Presheaf.germ_stalkIsoOfPushforwardIso_hom_assoc _ (e.iso g) V y _ _).trans
     (whisker_eq _ (Presheaf.germ_comp_eqToHom_stalk _ (by simpa using hg) _ _))
@@ -93,8 +92,7 @@ theorem germ_stalkAction {g : G} {y : Y} (hg : ρ g y = y) (V : Opens Y) (hy : y
 theorem stalkAction_one {y : Y} (h : ρ 1 y = y) : e.stalkAction h = 𝟙 _ := by
   refine Presheaf.stalk_hom_ext_of_isInducing (f := actionHom ρ 1) (ρ 1).isInducing _
     fun V hV ↦ ?_
-  have hy : y ∈ V := by simpa [h] using hV
-  rw [germ_stalkAction e h V hy, iso_one_hom_app, Category.comp_id]
+  rw [germ_stalkAction e h V hV, iso_one_hom_app, Category.comp_id]
   exact F.presheaf.germ_res' _ _ _
 
 /-- The action of a product `g * h` of two elements that fix `y` is that of `h` followed by that
@@ -103,10 +101,10 @@ theorem stalkAction_mul {g h : G} {y : Y} (hg : ρ g y = y) (hh : ρ h y = y)
     (hgh : ρ (g * h) y = y) : e.stalkAction hgh = e.stalkAction hh ≫ e.stalkAction hg := by
   refine Presheaf.stalk_hom_ext_of_isInducing (f := actionHom ρ (g * h)) (ρ (g * h)).isInducing _
     fun V hV ↦ ?_
-  have hy : y ∈ V := by simpa [hh, hg] using hV
-  have hy' : y ∈ (Opens.map (actionHom ρ g)).obj V := by simpa [hg] using hy
-  rw [germ_stalkAction e hgh V hy, iso_mul_hom_app, Category.assoc, Category.assoc,
-    ← germ_stalkAction e hg V hy, ← germ_stalkAction_assoc e hh _ hy', ← Category.assoc]
+  have hy : y ∈ (Opens.map (actionHom ρ g)).obj V := by simpa [hh] using hV
+  rw [germ_stalkAction e hgh V hV, iso_mul_hom_app, Category.assoc, Category.assoc,
+    ← germ_stalkAction e hg V hy, ← germ_stalkAction_assoc e hh _ (by simpa [hh] using hy),
+    ← Category.assoc]
   exact congrArg (· ≫ _) (F.presheaf.germ_res' _ _ _)
 
 /-- For the trivial action, the trivial equivariant structure acts by the identity on every
@@ -116,8 +114,7 @@ theorem trivial_stalkAction (hρ : ∀ g, ρ g = 1) {g : G} {y : Y} (hg : ρ g y
     (trivial ρ F hρ).stalkAction hg = 𝟙 _ := by
   refine Presheaf.stalk_hom_ext_of_isInducing (f := actionHom ρ g) (ρ g).isInducing _
     fun V hV ↦ ?_
-  have hy : y ∈ V := by simpa [hg] using hV
-  rw [germ_stalkAction _ hg V hy, trivial_iso_hom_app, Category.comp_id]
+  rw [germ_stalkAction _ hg V hV, trivial_iso_hom_app, Category.comp_id]
   exact F.presheaf.germ_res' _ _ _
 
 end EquivariantStructure
