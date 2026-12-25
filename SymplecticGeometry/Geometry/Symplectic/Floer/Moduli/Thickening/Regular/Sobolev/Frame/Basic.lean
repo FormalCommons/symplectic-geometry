@@ -200,6 +200,11 @@ theorem coe_toEquiv (z : ℝ × ℝ) : (Φ.toEquiv z : F →L[ℝ] E) = Φ z :=
 theorem toEquiv_apply (z : ℝ × ℝ) (v : F) : Φ.toEquiv z v = Φ z v :=
   (Φ.isInvertible z).toContinuousLinearEquiv_apply v
 
+/-- The value of a frame as a continuous linear equivalence has period one in `t`. -/
+@[simp]
+theorem toEquiv_add_one (s t : ℝ) : Φ.toEquiv (s, t + 1) = Φ.toEquiv (s, t) :=
+  ContinuousLinearEquiv.ext <| funext fun v ↦ by rw [toEquiv_apply, toEquiv_apply, apply_add_one]
+
 /-- A frame at `z` undoes the inverse of its value at `z`. -/
 @[simp]
 theorem apply_toEquiv_symm_apply (z : ℝ × ℝ) (y : E) : Φ z ((Φ.toEquiv z).symm y) = y := by
