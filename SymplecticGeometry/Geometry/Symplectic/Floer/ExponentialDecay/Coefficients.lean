@@ -36,6 +36,8 @@ large `z.re`, once `v (s, t)` decays exponentially in `s`.
 * `SymplecticGeometry.exists_forall_norm_le_of_continuousOn_of_periodic`: a map on
   `univ ×ˢ ball 0 r` that is continuous and `1`-periodic in `t` is bounded on
   `univ ×ˢ closedBall 0 r'` for `r' < r`.
+* `SymplecticGeometry.exists_norm_fderiv_le_and_norm_sub_apply_zero_le`: for such a map of
+  class `C¹`, one constant bounds its derivative there and makes it Lipschitz in `x`.
 * `SymplecticGeometry.norm_fderiv_comp_im_prod_le`: the derivative of
   `z ↦ g (z.im, w z)` is at most `‖Dg‖ (1 + ‖Dw‖)`.
 * `SymplecticGeometry.Floer.exists_norm_coefficients_le_of_norm_le_exp`: for `z.re` large,
