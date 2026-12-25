@@ -174,9 +174,11 @@ def boundaryPartialComplexDiagramInclusion :
   naturality _ _ _ :=
     (boundaryPartialComplexInclusion_comp_partialVirtualComplexArrow hΓ _ _ _ _).symm
 
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Category.id_comp`, `Category.comp_id` and
+-- `NatTrans.naturality` then no longer apply.
 /-- The component of the inclusion of the boundary chains, as a map of interval diagrams, at an
 interval `I ⊆ J` is the inclusion `i_* : N'_IJ ⟶ R_IJ`. -/
-@[simp]
 theorem boundaryPartialComplexDiagramInclusion_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     Eq (α := 𝒜.boundaryPartialComplex k x.unop.fst.val x.unop.snd.property ⟶
         𝒜.partialVirtualComplex k d x.unop.fst.val x.unop.snd.property)

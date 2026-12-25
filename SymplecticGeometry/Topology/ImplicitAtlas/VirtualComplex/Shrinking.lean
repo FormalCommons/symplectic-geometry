@@ -94,9 +94,11 @@ def Shrinking.partialVirtualDiagramHom (B : Finset A) :
 
 variable {k hΓ d}
 
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Category.id_comp`, `Category.comp_id` and
+-- `NatTrans.naturality` then no longer apply.
 /-- The component of the map of interval diagrams at an interval `I ⊆ J` is the map of partial
 virtual complexes. -/
-@[simp]
 theorem Shrinking.partialVirtualDiagramHom_app (B : Finset A)
     (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     Eq (α := 𝒜'.partialVirtualComplex k d x.unop.fst.val x.unop.snd.property ⟶
@@ -188,9 +190,11 @@ def Shrinking.absolutePartialVirtualDiagramHom (B : Finset A) :
 
 variable {k hΓ}
 
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Category.id_comp`, `Category.comp_id` and
+-- `NatTrans.naturality` then no longer apply.
 /-- The component of the map of interval diagrams of absolute partial complexes at an interval
 `I ⊆ J` is the map of absolute partial virtual complexes. -/
-@[simp]
 theorem Shrinking.absolutePartialVirtualDiagramHom_app (B : Finset A)
     (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     Eq (α := 𝒜'.absolutePartialVirtualComplex k x.unop.fst.val x.unop.snd.property ⟶

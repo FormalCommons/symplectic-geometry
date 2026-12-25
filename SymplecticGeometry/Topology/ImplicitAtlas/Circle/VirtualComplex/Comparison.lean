@@ -500,7 +500,9 @@ def partialComparisonDiagram :
   app x := 𝒮.partialComparison x.unop.fst.val x.unop.snd.property k
   naturality _ _ _ := 𝒮.partialVirtualComplexArrow_comp_partialComparison _ k hΓ _ _ _
 
-@[simp]
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Category.id_comp`, `Category.comp_id` and
+-- `NatTrans.naturality` then no longer apply.
 theorem partialComparisonDiagram_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     Eq (α := 𝒮.partialVirtualComplex x.unop.fst.val x.unop.snd.property k ⟶
         (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
@@ -686,10 +688,9 @@ theorem deformationBoundaryCirclePairPresheafForgetIso_inv_app_app
     (CirclePair.supportPairPresheafForgetIso_inv_app _ _ _ _ _ _ _ _ K)).trans
     (CirclePair.supportPairPresheafObjForgetIso_inv_app _ _ _ _ _ _ _ _ Y)
 
--- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
--- the objects before unfolding, where `Iso.hom_inv_id_app`, `Category.id_comp` and
--- `Category.comp_id` then no longer apply, so `simp` would stop cancelling it against the
--- component of the inverse.
+-- Not `@[simp]`: `simp` would rewrite this map to `𝟙 _` inside a composite that stays typed at
+-- the objects before unfolding, where `Category.id_comp` and `Category.comp_id` then no longer
+-- apply.
 /-- On ambient spaces, the components of `deformationBoundaryCirclePairPresheafForgetIso` are the
 identity of `∂ₓD`. -/
 theorem deformationBoundaryCirclePairPresheafForgetIso_hom_app_app_fst
@@ -705,10 +706,9 @@ theorem deformationBoundaryCirclePairPresheafForgetIso_hom_app_app_fst
     (CirclePair.supportPairPresheafForgetIso_hom_app _ _ _ _ _ _ _ _ K)).trans
       (CirclePair.supportPairPresheafObjForgetIso_hom_app_fst _ _ _ _ _ _ _ _ Y)
 
--- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
--- the objects before unfolding, where `Iso.hom_inv_id_app`, `Category.id_comp` and
--- `Category.comp_id` then no longer apply, so `simp` would stop cancelling it against the
--- component of the inverse.
+-- Not `@[simp]`: `simp` would rewrite this map to `𝟙 _` inside a composite that stays typed at
+-- the objects before unfolding, where `Category.id_comp` and `Category.comp_id` then no longer
+-- apply.
 /-- On ambient spaces, the inverses of the components of
 `deformationBoundaryCirclePairPresheafForgetIso` are the identity of `∂ₓD`. -/
 theorem deformationBoundaryCirclePairPresheafForgetIso_inv_app_app_fst
@@ -1051,7 +1051,9 @@ def absolutePartialComparisonDiagram :
     rw [absolutePartialVirtualDiagram_map]
     exact 𝒮.absolutePartialVirtualComplexArrow_comp_absolutePartialComparison _ k hΓ _ _ _
 
-@[simp]
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Category.id_comp`, `Category.comp_id` and
+-- `NatTrans.naturality` then no longer apply.
 theorem absolutePartialComparisonDiagram_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     Eq (α := 𝒮.absolutePartialVirtualComplex x.unop.fst.val x.unop.snd.property k ⟶
         (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)

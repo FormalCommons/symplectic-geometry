@@ -169,10 +169,12 @@ def partialVirtualComplexToAbsolute :
     𝒮.partialVirtualComplex I hJB k ⟶ 𝒮.absolutePartialVirtualComplex I hJB k :=
   NatTrans.mappingConeInr (𝒮.boundaryPartialComplexInclusion I hJB k)
 
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Category.id_comp`, `Category.comp_id` and
+-- `NatTrans.naturality` then no longer apply.
 /-- On a compact set `K` of `X/S¹`, the restriction from the relative to the absolute equivariant
 partial complex is the inclusion `CochainComplex.mappingCone.inr` of `R_IJ(K)` in the mapping
 cone. -/
-@[simp]
 theorem partialVirtualComplexToAbsolute_app
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
     Eq (α := (𝒮.partialVirtualComplex I hJB k).obj K ⟶
@@ -399,7 +401,9 @@ def boundaryPartialComplexDiagramInclusion :
   naturality _ _ _ :=
     (𝒮.boundaryPartialComplexInclusion_comp_partialVirtualComplexArrow _ k hΓ _ _ _).symm
 
-@[simp]
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Category.id_comp`, `Category.comp_id` and
+-- `NatTrans.naturality` then no longer apply.
 theorem boundaryPartialComplexDiagramInclusion_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     Eq (α := 𝒮.boundaryPartialComplex x.unop.fst.val x.unop.snd.property k ⟶
         𝒮.partialVirtualComplex x.unop.fst.val x.unop.snd.property k)
@@ -444,9 +448,11 @@ def partialVirtualDiagramToAbsolute :
     𝒮.partialVirtualDiagram B k hΓ ⟶ 𝒮.absolutePartialVirtualDiagram B k hΓ :=
   TopCat.KPresheaf.intervalDiagramMappingConeInr _
 
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Category.id_comp`, `Category.comp_id` and
+-- `NatTrans.naturality` then no longer apply.
 /-- The component of the restriction from the relative to the absolute equivariant partial
 complexes at an interval `I ⊆ J` of subsets of `B` is the inclusion `R_IJ ⟶ cone (i_*)_IJ`. -/
-@[simp]
 theorem partialVirtualDiagramToAbsolute_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     Eq (α := 𝒮.partialVirtualComplex x.unop.fst.val x.unop.snd.property k ⟶
         𝒮.absolutePartialVirtualComplex x.unop.fst.val x.unop.snd.property k)
