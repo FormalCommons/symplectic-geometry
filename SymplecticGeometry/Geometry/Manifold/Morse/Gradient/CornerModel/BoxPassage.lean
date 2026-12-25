@@ -43,6 +43,9 @@ the change of radius in the middle stretch comes from.
 * `SymplecticGeometry.BoxChainData.ReadsFlow.exists_forall_Φ_mem_box_and_Φ_eq`: a passage of the
   flow on `M` through box `j` from near `(y₁, 0)` to near `(0, v₁)` in a long enough time is read
   from an orbit of `D.Φ j` that stays in the box.
+* `SymplecticGeometry.BoxChainData.ReadsFlow.exists_nhds_forall_Φ_mem_ball_of_mem_stableSet` and
+  `SymplecticGeometry.BoxChainData.ReadsFlow.exists_nhds_forall_Φ_neg_mem_ball_of_mem_unstableSet`:
+  the entry and the exit stretches, between the box and a small ball.
 
 ## References
 
@@ -68,6 +71,64 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 namespace BoxChainData
 
 variable {D : BoxChainData g hf} [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+
+/-- **Entry into a small box from near the stable axis.** Let each `Φ i` read the negative
+gradient flow forward in box `i` (`BoxChainData.ReadsFlow`), let `D.Φ j` be a flow on the box of
+radius `r ≤ D.r j` (`IsBoxFlow`), on which the chart of box `j` is defined, and let box `j` read
+`(y₁, 0)`, with `‖y₁‖ ≤ r`, in the stable set of `D.c (j + 1)`. Then for every `ε > 0` there are
+a time `T ≥ 0` and a neighbourhood `N` of `(y₁, 0)` such that the orbit under `D.Φ j` of each
+`z ∈ N` in the box stays in the box over `[0, T]` and is in the open ball of radius `ε` at
+time `T`. -/
+theorem ReadsFlow.exists_nhds_forall_Φ_mem_ball_of_mem_stableSet
+    (hΦ : D.ReadsFlow) {j : ℕ} {r : ℝ} (hr : r ≤ D.r j)
+    (hbox : IsBoxFlow (D.Φ j) r)
+    (hread : MapsTo (D.B j).addL
+      (closedBall (0 : (D.B j).stable) r ×ˢ closedBall (0 : (D.B j).unstable) r)
+      (D.B j).q.target)
+    {y₁ : (D.B j).stable} (hy₁ : ‖y₁‖ ≤ r)
+    (hS : (D.B j).read (y₁, 0) ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)))
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ T, 0 ≤ T ∧ ∃ N ∈ 𝓝 (y₁, (0 : (D.B j).unstable)),
+      ∀ z ∈ N, z ∈ closedBall (0 : (D.B j).stable) r ×ˢ closedBall (0 : (D.B j).unstable) r →
+        (∀ u ∈ Icc 0 T, D.Φ j u z ∈ closedBall 0 r ×ˢ closedBall 0 r) ∧
+          D.Φ j T z ∈ ball 0 ε := by
+  -- The orbit of `(y₁, 0)` tends to `0`, and orbits from near it follow it for a fixed time.
+  obtain ⟨T, hTε, hT⟩ := (((hΦ.tendsto_Φ_mk_zero hr hbox hread hy₁ hS).eventually
+    (ball_mem_nhds 0 hε)).and (eventually_ge_atTop 0)).exists
+  have hq : (y₁, (0 : (D.B j).unstable)) ∈ closedBall 0 r ×ˢ closedBall 0 r :=
+    ⟨mem_closedBall_zero_iff.2 hy₁, mem_closedBall_self ((norm_nonneg _).trans hy₁)⟩
+  obtain ⟨hseg, htend⟩ := hbox.eventually_forall_apply_mem_and_tendsto hq rfl hT
+  exact ⟨T, hT, (eventually_nhdsWithin_iff.1
+    (hseg.and (htend.eventually (isOpen_ball.mem_nhds hTε)))).exists_mem⟩
+
+/-- **Exit from a small box towards the unstable axis.** Let each `Φ i` read the negative
+gradient flow forward in box `i` (`BoxChainData.ReadsFlow`), let `D.Φ j` be a flow on the box of
+radius `r ≤ D.r j` (`IsBoxFlow`), on which the chart of box `j` is defined, and let box `j` read
+`(0, v₁)`, with `‖v₁‖ ≤ r`, in the unstable set of `D.c (j + 1)`. Then for every `ε > 0` there
+are a time `T ≥ 0` and a neighbourhood `V` of `(0, v₁)` such that for each `z' ∈ V` in the box,
+`w = D.Φ j (-T) z'` is in the open ball of radius `ε`, its orbit stays in the box over `[0, T]`,
+and `D.Φ j T w = z'`. -/
+theorem ReadsFlow.exists_nhds_forall_Φ_neg_mem_ball_of_mem_unstableSet
+    (hΦ : D.ReadsFlow) {j : ℕ} {r : ℝ} (hr : r ≤ D.r j)
+    (hbox : IsBoxFlow (D.Φ j) r)
+    (hread : MapsTo (D.B j).addL
+      (closedBall (0 : (D.B j).stable) r ×ˢ closedBall (0 : (D.B j).unstable) r)
+      (D.B j).q.target)
+    {v₁ : (D.B j).unstable} (hv₁ : ‖v₁‖ ≤ r)
+    (hU : (D.B j).read (0, v₁) ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ T, 0 ≤ T ∧ ∃ V ∈ 𝓝 ((0 : (D.B j).stable), v₁),
+      ∀ z' ∈ V, z' ∈ closedBall (0 : (D.B j).stable) r ×ˢ closedBall (0 : (D.B j).unstable) r →
+        D.Φ j (-T) z' ∈ ball 0 ε ∧
+          (∀ u ∈ Icc 0 T, D.Φ j u (D.Φ j (-T) z') ∈ closedBall 0 r ×ˢ closedBall 0 r) ∧
+          D.Φ j T (D.Φ j (-T) z') = z' := by
+  -- The orbit of `(0, v₁)` tends to `0` backward, and orbits from near it follow it.
+  obtain ⟨T, hTε, hT⟩ := (((hΦ.tendsto_Φ_neg_zero_mk hr hbox hread hv₁ hU).eventually
+    (ball_mem_nhds 0 hε)).and (eventually_ge_atTop 0)).exists
+  obtain ⟨-, hexit⟩ := hbox.forall_apply_neg_mem_and_eventually_apply_neg_mem hv₁ hT
+    (isOpen_ball.mem_nhds hTε)
+  obtain ⟨V, hV, hVP⟩ := hexit.exists_mem
+  exact ⟨T, hT, V, hV, fun z' hz'V hz' ↦ (hVP z' hz'V hz').2⟩
 
 /-- **A long passage through a box from near its stable axis to near its unstable axis is an
 orbit of the box flow.** Let each `Φ i` read the negative gradient flow forward in box `i`
@@ -96,49 +157,31 @@ theorem ReadsFlow.exists_forall_Φ_mem_box_and_Φ_eq (hΦ : D.ReadsFlow) {j : �
       ∀ z' ∈ V', z' ∈ closedBall (0 : (D.B j).stable) r ×ˢ closedBall (0 : (D.B j).unstable) r →
       ∀ t, T ≤ t → negGradientFlow g hf t ((D.B j).read z) = (D.B j).read z' →
         (∀ u ∈ Icc 0 t, D.Φ j u z ∈ closedBall 0 r ×ˢ closedBall 0 r) ∧ D.Φ j t z = z' := by
-  set K := closedBall (0 : (D.B j).stable) r ×ˢ closedBall (0 : (D.B j).unstable) r
   have hr₂ : r / 2 < r := half_lt_self hr₀
-  have hKD : K ⊆ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) :=
-    Set.prod_mono (closedBall_subset_closedBall hr) (closedBall_subset_closedBall hr)
+  have hKD : closedBall (0 : (D.B j).stable) r ×ˢ closedBall (0 : (D.B j).unstable) r ⊆
+      closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) := by gcongr
   have hK₂ : closedBall (0 : (D.B j).stable) (r / 2) ×ˢ closedBall (0 : (D.B j).unstable) (r / 2) ⊆
-      K := Set.prod_mono (closedBall_subset_closedBall hr₂.le) (closedBall_subset_closedBall hr₂.le)
-  -- A radius `ε₀` such that a passage of the flow on `M` between points of the `ε₀`-box is an
-  -- orbit of `D.Φ j` that stays in the box of radius `r / 2`.
-  obtain ⟨ε₀, hε₀, hmid⟩ := hΦ.exists_pos_forall_Φ_mem_box_and_Φ_eq_of_negGradientFlow_read_eq
-    (half_pos hr₀) (hr₂.trans_le hr) (hbox.toIsBoxLocalFlow.mono hr₂.le) (hread.mono_left hK₂) hc
-  set ε := min ε₀ (r / 2)
-  have hε : 0 < ε := lt_min hε₀ (half_pos hr₀)
+      closedBall 0 r ×ˢ closedBall 0 r := by gcongr
+  set K := closedBall (0 : (D.B j).stable) r ×ˢ closedBall (0 : (D.B j).unstable) r
+  -- A radius `ε ≤ r / 2` such that a passage of the flow on `M` between points of the `ε`-box is
+  -- an orbit of `D.Φ j` that stays in the box of radius `r / 2`.
+  obtain ⟨ε, ⟨hε, hεr⟩, hmid⟩ :=
+    hΦ.exists_pos_forall_Φ_mem_box_and_Φ_eq_of_negGradientFlow_read_eq (half_pos hr₀)
+      (hr₂.trans_le hr) (hbox.toIsBoxLocalFlow.mono hr₂.le) (hread.mono_left hK₂) hc
   have hball : ball (0 : (D.B j).stable × (D.B j).unstable) ε ⊆
       closedBall (0 : (D.B j).stable) ε ×ˢ closedBall (0 : (D.B j).unstable) ε := by
     rw [closedBall_prod_same, Prod.mk_zero_zero]
     exact ball_subset_closedBall
   have hεK : closedBall (0 : (D.B j).stable) ε ×ˢ closedBall (0 : (D.B j).unstable) ε ⊆ K :=
-    (Set.prod_mono (closedBall_subset_closedBall (min_le_right _ _))
-      (closedBall_subset_closedBall (min_le_right _ _))).trans hK₂
-  have hεε₀ : closedBall (0 : (D.B j).stable) ε ×ˢ closedBall (0 : (D.B j).unstable) ε ⊆
-      closedBall (0 : (D.B j).stable) ε₀ ×ˢ closedBall (0 : (D.B j).unstable) ε₀ :=
-    Set.prod_mono (closedBall_subset_closedBall (min_le_left _ _))
-      (closedBall_subset_closedBall (min_le_left _ _))
-  -- Entry: a time `T₁` at which the orbit of `(y₁, 0)` is in the open `ε`-ball, and orbits from
-  -- near `(y₁, 0)` that stay in the box over `[0, T₁]` and end in the `ε`-box.
-  obtain ⟨T₁, hT₁, hT₁ε⟩ : ∃ T₁, 0 ≤ T₁ ∧ D.Φ j T₁ (y₁, 0) ∈ ball 0 ε :=
-    (((hΦ.tendsto_Φ_mk_zero hr hbox hread hy₁ hS).eventually (ball_mem_nhds 0 hε)).and
-      (eventually_ge_atTop 0)).exists.imp fun _ h ↦ ⟨h.2, h.1⟩
-  have hq : (y₁, (0 : (D.B j).unstable)) ∈ K :=
-    ⟨mem_closedBall_zero_iff.2 hy₁, mem_closedBall_self hr₀.le⟩
-  obtain ⟨hseg₁, htend₁⟩ := hbox.eventually_forall_apply_mem_and_tendsto hq rfl hT₁
-  obtain ⟨N', hN', hN'P⟩ := (eventually_nhdsWithin_iff.1 (hseg₁.and
-    (htend₁.eventually (isOpen_ball.mem_nhds hT₁ε)))).exists_mem
-  -- Exit: the same backward from `(0, v₁)`, over a time `T₂`.
-  obtain ⟨T₂, hT₂, hT₂ε⟩ : ∃ T₂, 0 ≤ T₂ ∧ D.Φ j (-T₂) (0, v₁) ∈ ball 0 ε :=
-    (((hΦ.tendsto_Φ_neg_zero_mk hr hbox hread hv₁ hU).eventually (ball_mem_nhds 0 hε)).and
-      (eventually_ge_atTop 0)).exists.imp fun _ h ↦ ⟨h.2, h.1⟩
-  obtain ⟨-, hexit⟩ := hbox.forall_apply_neg_mem_and_eventually_apply_neg_mem hv₁ hT₂
-    (isOpen_ball.mem_nhds hT₂ε)
-  obtain ⟨V', hV', hV'P⟩ := hexit.exists_mem
+    (by gcongr : _ ⊆ closedBall _ (r / 2) ×ˢ closedBall _ (r / 2)).trans hK₂
+  -- Entry over a time `T₁` and exit over a time `T₂`, between the box and the open `ε`-ball.
+  obtain ⟨T₁, hT₁, N', hN', hN'P⟩ :=
+    hΦ.exists_nhds_forall_Φ_mem_ball_of_mem_stableSet hr hbox hread hy₁ hS hε
+  obtain ⟨T₂, hT₂, V', hV', hV'P⟩ :=
+    hΦ.exists_nhds_forall_Φ_neg_mem_ball_of_mem_unstableSet hr hbox hread hv₁ hU hε
   refine ⟨N', hN', V', hV', T₁ + T₂, fun z hzN hz z' hzV hz' t ht hzz' ↦ ?_⟩
   obtain ⟨hzseg, hzε⟩ := hN'P z hzN hz
-  obtain ⟨-, hz'ε, hz'seg, hz'ret⟩ := hV'P z' hzV hz'
+  obtain ⟨hz'ε, hz'seg, hz'ret⟩ := hV'P z' hzV hz'
   set w := D.Φ j T₁ z
   set w' := D.Φ j (-T₂) z'
   set m := t - T₁ - T₂
@@ -159,12 +202,11 @@ theorem ReadsFlow.exists_forall_Φ_mem_box_and_Φ_eq (hΦ : D.ReadsFlow) {j : �
     congr 1
     ring
   -- Middle: that passage is an orbit of `D.Φ j` in the box.
-  obtain ⟨hmidseg, hmw⟩ := hmid w (hεε₀ hw) w' (hεε₀ hw') m hm hφm
+  obtain ⟨hmidseg, hmw⟩ := hmid w hw w' hw' m hm hφm
   -- Gluing the three stretches with the group law.
-  have hwK : w ∈ K := hεK hw
-  have hsplit₁ : ∀ u, D.Φ j (u + T₁) z = D.Φ j u w := fun u ↦ hbox.map_add u T₁ z hz hwK
+  have hsplit₁ : ∀ u, D.Φ j (u + T₁) z = D.Φ j u w := fun u ↦ hbox.map_add u T₁ z hz (hεK hw)
   have hsplit₂ : ∀ u, D.Φ j u w' = D.Φ j (u + m + T₁) z := fun u ↦ by
-    rw [hsplit₁, ← hmw, hbox.map_add u m w hwK (hmw ▸ hεK hw')]
+    rw [hsplit₁, ← hmw, hbox.map_add u m w (hεK hw) (hmw ▸ hεK hw')]
   refine ⟨fun u hu ↦ ?_, ?_⟩
   · rcases le_or_gt u T₁ with h₁ | h₁
     · exact hzseg u ⟨hu.1, h₁⟩

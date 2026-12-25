@@ -22,12 +22,21 @@ bound comes from Mathlib's `eventually_norm_trivializationAt_lt`.
 
 Such a map replaces the fibre coordinates, which carry no inner product, by vectors of a Euclidean
 space, while losing no information and never increasing the norm near `x`.
+
+The file also compares two Riemannian structures on a bundle whose fibres already carry a
+topology. Each defines norms on the fibres for that topology, so the identity of a fibre is a
+continuous linear map from one normed fibre to the other, hence bounded, and the two norms are
+equivalent on each fibre (`Bundle.RiemannianMetric.exists_pos_norm_le_mul_norm`). No finite
+dimension is needed. This lets a statement proved for the norms of one metric be used with those
+of another, at the cost of a change of radius.
 -/
 
 public section
 
 open Bundle Filter Function Module
 open scoped Topology
+
+section Trivialization
 
 variable {B : Type*} (F : Type*) [TopologicalSpace B]
   [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
@@ -65,5 +74,34 @@ theorem exists_injective_norm_trivializationAt_le (x : B) :
     nlinarith [norm_nonneg T]
   calc ‖(c • T) (e ⟨y, v⟩).2‖ ≤ c * (‖T‖ * C) * ‖v‖ := h2.trans_eq (by ring)
     _ ≤ ‖v‖ := mul_le_of_le_one_left (norm_nonneg _) hT
+
+end Trivialization
+
+section Comparison
+
+namespace Bundle.RiemannianMetric
+
+variable {B : Type*} {E : B → Type*}
+  [∀ b, TopologicalSpace (E b)] [∀ b, AddCommGroup (E b)] [∀ b, Module ℝ (E b)]
+  [∀ b, IsTopologicalAddGroup (E b)] [∀ b, ContinuousConstSMul ℝ (E b)]
+
+/-- **The norms of two Riemannian structures on a fibre are equivalent.** For two Riemannian
+metrics `g₁` and `g₂` on `E` and a point `b`, there is `C > 0` such that the norm of `g₁` of any
+`v : E b` is at most `C` times its norm for `g₂`. -/
+theorem exists_pos_norm_le_mul_norm (g₁ g₂ : RiemannianMetric E) (b : B) :
+    ∃ C > 0, ∀ v : E b, (letI : RiemannianBundle E := ⟨g₁⟩; ‖v‖) ≤
+      C * (letI : RiemannianBundle E := ⟨g₂⟩; ‖v‖) := by
+  -- Both normed structures induce the topology of `E b`, so the identity is a continuous linear
+  -- map between them; the instances are passed by hand since both live on `E b`.
+  exact @ContinuousLinearMap.bound ℝ ℝ (E b) (E b)
+    (letI : RiemannianBundle E := ⟨g₂⟩; inferInstance)
+    (letI : RiemannianBundle E := ⟨g₁⟩; inferInstance) _ _
+    (letI : RiemannianBundle E := ⟨g₂⟩; inferInstance)
+    (letI : RiemannianBundle E := ⟨g₁⟩; inferInstance) (RingHom.id ℝ) _
+    (ContinuousLinearMap.id ℝ (E b))
+
+end Bundle.RiemannianMetric
+
+end Comparison
 
 end

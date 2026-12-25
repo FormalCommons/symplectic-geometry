@@ -11,7 +11,7 @@ import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import SymplecticGeometry.Analysis.ODE.ConeCondition
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Trapping
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.NormComparison
+import SymplecticGeometry.Topology.VectorBundle.Riemannian
 
 /-!
 # A passage through a box at a critical point stays in the box
@@ -326,9 +326,10 @@ theorem exists_pos_forall_exists_mem_box_of_negGradientFlow_read_eq_of_pos
   refine ⟨ρ / C₁, by positivity, fun z hz z' hz' t hzz' s hs ↦ ?_⟩
   obtain ⟨y, hy, hyq, hys⟩ :=
     hconf ρ (min_le_left _ _) z (to_g ρ z hz) z' (to_g ρ z' hz') t hzz' s hs
-  refine ⟨y, Set.prod_mono (closedBall_subset_closedBall ?_) (closedBall_subset_closedBall ?_)
-    (to_amb ρ y hy), hyq, hys⟩ <;>
-  exact (mul_le_mul_of_nonneg_left (min_le_right _ _) hC₂.le).trans_eq (mul_div_cancel₀ _ hC₂.ne')
+  have hρ : C₂ * ρ ≤ r :=
+    (mul_le_mul_of_nonneg_left (min_le_right _ _) hC₂.le).trans_eq (mul_div_cancel₀ _ hC₂.ne')
+  exact ⟨y, (by gcongr : closedBall (0 : B.stable) (C₂ * ρ) ×ˢ closedBall (0 : B.unstable) (C₂ * ρ)
+    ⊆ closedBall 0 r ×ˢ closedBall 0 r) (to_amb ρ y hy), hyq, hys⟩
 
 end NegGradientBoxChart
 

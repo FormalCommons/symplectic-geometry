@@ -179,11 +179,11 @@ theorem ReadsFlow.read_Φ_eq_negGradientFlow (hΦ : D.ReadsFlow) {j : ℕ} {r : 
 flow.** Let each `Φ i` read the negative gradient flow forward in box `i`
 (`BoxChainData.ReadsFlow`), let `D.Φ j` be a flow on the box of radius `r`, `0 < r < D.r j`, over
 the times `[-1, 1]` (`IsBoxLocalFlow`), on which the chart of box `j` is defined, and let
-`D.c (j + 1)` be a nondegenerate critical point. Then there is `ε > 0` such that for `w` and `w'`
-in the box of radius `ε` and `m ≥ 0`, if the flow on `M` for the time `m` carries the point that
-box `j` reads as `w` to the point that it reads as `w'`, then the orbit of `w` under `D.Φ j`
-stays in the box of radius `r` over `[0, m]` and `D.Φ j m w = w'`. The norms of the box are
-those of the ambient Riemannian structure. -/
+`D.c (j + 1)` be a nondegenerate critical point. Then there is `ε ∈ (0, r]` such that for `w`
+and `w'` in the box of radius `ε` and `m ≥ 0`, if the flow on `M` for the time `m` carries
+the point that box `j` reads as `w` to the point that it reads as `w'`, then the orbit of `w`
+under `D.Φ j` stays in the box of radius `r` over `[0, m]` and `D.Φ j m w = w'`. The norms of
+the box are those of the ambient Riemannian structure. -/
 theorem ReadsFlow.exists_pos_forall_Φ_mem_box_and_Φ_eq_of_negGradientFlow_read_eq
     (hΦ : D.ReadsFlow) {j : ℕ} {r : ℝ} (hr₀ : 0 < r) (hr : r < D.r j)
     (hbox : IsBoxLocalFlow (D.Φ j) r)
@@ -191,24 +191,20 @@ theorem ReadsFlow.exists_pos_forall_Φ_mem_box_and_Φ_eq_of_negGradientFlow_read
       (closedBall (0 : (D.B j).stable) r ×ˢ closedBall (0 : (D.B j).unstable) r)
       (D.B j).q.target)
     (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1))) :
-    ∃ ε > 0, ∀ w ∈ closedBall (0 : (D.B j).stable) ε ×ˢ closedBall (0 : (D.B j).unstable) ε,
+    ∃ ε ∈ Ioc 0 r, ∀ w ∈ closedBall (0 : (D.B j).stable) ε ×ˢ closedBall (0 : (D.B j).unstable) ε,
       ∀ w' ∈ closedBall (0 : (D.B j).stable) ε ×ˢ closedBall (0 : (D.B j).unstable) ε,
       ∀ m, 0 ≤ m → negGradientFlow g hf m ((D.B j).read w) = (D.B j).read w' →
         (∀ u ∈ Icc 0 m, D.Φ j u w ∈ closedBall 0 r ×ˢ closedBall 0 r) ∧ D.Φ j m w = w' := by
   obtain ⟨ε, hε, hconf⟩ :=
     (D.B j).exists_pos_forall_exists_mem_box_of_negGradientFlow_read_eq_of_pos hc hr₀
   -- Shrinking `ε` to at most `r` puts the two end points in the box of radius `r`.
-  refine ⟨min ε r, lt_min hε hr₀, fun w hw w' hw' m hm hφ ↦ ?_⟩
+  refine ⟨min ε r, ⟨lt_min hε hr₀, min_le_right _ _⟩, fun w hw w' hw' m hm hφ ↦ ?_⟩
+  have h₁ := min_le_left ε r
+  have h₂ := min_le_right ε r
   have hε' : closedBall (0 : (D.B j).stable) (min ε r) ×ˢ
-      closedBall (0 : (D.B j).unstable) (min ε r) ⊆
-      closedBall (0 : (D.B j).stable) ε ×ˢ closedBall (0 : (D.B j).unstable) ε :=
-    prod_mono (closedBall_subset_closedBall (min_le_left _ _))
-      (closedBall_subset_closedBall (min_le_left _ _))
+      closedBall (0 : (D.B j).unstable) (min ε r) ⊆ closedBall 0 ε ×ˢ closedBall 0 ε := by gcongr
   have hr' : closedBall (0 : (D.B j).stable) (min ε r) ×ˢ
-      closedBall (0 : (D.B j).unstable) (min ε r) ⊆
-      closedBall (0 : (D.B j).stable) r ×ˢ closedBall (0 : (D.B j).unstable) r :=
-    prod_mono (closedBall_subset_closedBall (min_le_right _ _))
-      (closedBall_subset_closedBall (min_le_right _ _))
+      closedBall (0 : (D.B j).unstable) (min ε r) ⊆ closedBall 0 r ×ˢ closedBall 0 r := by gcongr
   -- By confinement, the flow on `M` from the point read as `w` stays among the points read in
   -- the box of radius `r`.
   have hflow : ∀ s ∈ Icc 0 m, ∃ y ∈ closedBall (0 : (D.B j).stable) r ×ˢ
