@@ -26,6 +26,9 @@ In the namespace `TauCeti.IsRealCauchyRiemannOperator`:
 * `coe_sobolevSuccL_ofContMDiffSection`: if `D s` is the `Cᵏ` one-form `η` for a `C^{k+1}`
   section `s`, then the realization of order `k + 1` sends the Sobolev section of `s` to the
   Sobolev one-form of `η`.
+* `coe_sobolevSuccL_ofContMDiffSection_add`: if `D s + κ = η` for a `C^{k+1}` section `s` and
+  `Cᵏ` one-forms `κ` and `η`, the realization of `s` plus the Sobolev one-form of `κ` is the
+  Sobolev one-form of `η`.
 * `exists_contMDiffSection_of_sobolevSuccL_eq_ofContMDiffSection` (smooth range regularity): for
   `1 < p`, a Sobolev section of order `k + 1` that the realization sends to the Sobolev one-form
   of a smooth form `η` is the Sobolev section of a smooth section `s` with `D s = η`.
@@ -106,6 +109,22 @@ theorem coe_sobolevSuccL_ofContMDiffSection {s : Cₛ^((k + 1 : ℕ) : WithTop �
     (k := k) (hD := fun s _ _ hz ↦
       A.coord_tangentHom_eq_complexAntilinearPartL_fderiv_add_chartZeroOrder hD hz
         ((s.contMDiff _).mdifferentiableAt one_ne_zero)) (h := h)
+
+/-- **The realization at order `k + 1` on smooth sections, plus a smooth form.** If `D s + κ` is
+the `Cᵏ` one-form `η` for a `C^{k+1}` section `s` and a `Cᵏ` one-form `κ`, then the realization of
+`D` at order `k + 1` of the Sobolev section of `s`, plus the Sobolev section of `κ`, is the Sobolev
+section of `η`. -/
+theorem coe_sobolevSuccL_ofContMDiffSection_add
+    {s : Cₛ^((k + 1 : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); F, V⟯}
+    {κ η : Cₛ^((k : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] F,
+      fun x : M ↦ TangentSpace 𝓘(ℝ, ℂ) x →L[ℝ] V x⟯}
+    (h : ∀ x, D s x + κ x = η x) :
+    (hD.sobolevSuccL A hDs μ p k (SobolevSection.ofContMDiffSection A μ p (k + 1) s) :
+        SobolevSection A.tangentHom μ p k) +
+      SobolevSection.ofContMDiffSection A.tangentHom μ p k κ =
+      SobolevSection.ofContMDiffSection A.tangentHom μ p k η := by
+  rw [coe_sobolevSuccL_ofContMDiffSection A hD hDs μ p k (η := η - κ)
+    fun x ↦ eq_sub_of_add_eq (h x), ← map_add, sub_add_cancel]
 
 include hD hDs in
 /-- **Smooth range regularity at order `k + 1`.** For `1 < p`, if the realization of `D` at order
