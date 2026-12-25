@@ -294,7 +294,8 @@ theorem flatSectionsPresheaf_obj (U : (Opens Y)ᵒᵖ) :
 @[simp]
 theorem flatSectionsPresheaf_map_apply {U V : (Opens Y)ᵒᵖ} (i : U ⟶ V)
     (s : L.flatSubmodule (U.unop : Set Y)) :
-    L.flatSectionsPresheaf.map i s = L.flatSubmoduleRestrict i.unop.le s :=
+    Eq (α := L.flatSubmodule (V.unop : Set Y)) (L.flatSectionsPresheaf.map i s)
+      (L.flatSubmoduleRestrict i.unop.le s) :=
   rfl
 
 /-- **Flat sections glue**: the presheaf of flat sections of a local system is a sheaf. -/
@@ -349,7 +350,8 @@ def flatSectionsMap (η : L ⟶ L') : L.flatSectionsSheaf ⟶ L'.flatSectionsShe
 @[simp]
 theorem flatSectionsMap_hom_app_apply (η : L ⟶ L') (U : (Opens Y)ᵒᵖ)
     (s : L.flatSubmodule (U.unop : Set Y)) :
-    (flatSectionsMap η).hom.app U s = flatSubmoduleMap η (U.unop : Set Y) s :=
+    Eq (α := L'.flatSubmodule (U.unop : Set Y)) ((flatSectionsMap η).hom.app U s)
+      (flatSubmoduleMap η (U.unop : Set Y) s) :=
   (rfl)
 
 @[simp]
@@ -379,7 +381,8 @@ theorem flatSectionsFunctor_obj :
 
 @[simp]
 theorem flatSectionsFunctor_map (η : L ⟶ L') :
-    (flatSectionsFunctor k Y).map η = flatSectionsMap η :=
+    Eq (α := L.flatSectionsSheaf ⟶ L'.flatSectionsSheaf) ((flatSectionsFunctor k Y).map η)
+      (flatSectionsMap η) :=
   (rfl)
 
 end Functoriality
@@ -614,7 +617,8 @@ def flatSubmodulePullback (f : C(X, Y)) {U : Set Y} {V : Set X} (h : Set.MapsTo 
 @[simp↓]
 theorem flatSubmodulePullback_apply (f : C(X, Y)) {U : Set Y} {V : Set X} (h : Set.MapsTo f V U)
     (s : L.flatSubmodule U) (x : V) :
-    (flatSubmodulePullback f h s).val x = s.val ⟨f x, h x.property⟩ :=
+    Eq (α := L.obj (FundamentalGroupoid.mk (f x))) ((flatSubmodulePullback f h s).val x)
+      (s.val ⟨f x, h x.property⟩) :=
   (rfl)
 
 /-- **Flat sections under an embedding.** Along an embedding `f` that maps `V` onto `U`,
@@ -661,7 +665,8 @@ def flatSubmodulePullbackEquiv {f : C(X, Y)} (hf : IsEmbedding f) (V : Set X) :
 @[simp↓]
 theorem flatSubmodulePullbackEquiv_apply {f : C(X, Y)} (hf : IsEmbedding f) (V : Set X)
     (s : L.flatSubmodule (f '' V)) (x : V) :
-    (flatSubmodulePullbackEquiv hf V s).val x = s.val ⟨f x, Set.mem_image_of_mem f x.property⟩ :=
+    Eq (α := L.obj (FundamentalGroupoid.mk (f x))) ((flatSubmodulePullbackEquiv hf V s).val x)
+      (s.val ⟨f x, Set.mem_image_of_mem f x.property⟩) :=
   (rfl)
 
 /-- The inverse of `flatSubmodulePullbackEquiv hf V` takes a flat section `t` of the pullback
@@ -670,8 +675,9 @@ over `V` to the flat section over `f '' V` whose value at `f x` is `t x`. -/
 @[simp↓]
 theorem flatSubmodulePullbackEquiv_symm_apply {f : C(X, Y)} (hf : IsEmbedding f) (V : Set X)
     (t : ((pullback f).obj L).flatSubmodule V) (x : V) :
-    ((flatSubmodulePullbackEquiv hf V).symm t).val ⟨f x, Set.mem_image_of_mem f x.property⟩ =
-      t.val x := by
+    Eq (α := ((pullback f).obj L).obj (FundamentalGroupoid.mk x))
+      (((flatSubmodulePullbackEquiv hf V).symm t).val ⟨f x, Set.mem_image_of_mem f x.property⟩)
+      (t.val x) := by
   rw [← flatSubmodulePullbackEquiv_apply hf V, LinearEquiv.apply_symm_apply]
 
 -- `simp` closes equations between values of flat sections of a pullback with `•` and `+` applied
@@ -719,7 +725,9 @@ def flatSectionsPullbackMap (f : X ⟶ Y) :
 @[simp↓]
 theorem flatSectionsPullbackMap_hom_app_apply_coe (f : X ⟶ Y) (U : (Opens Y)ᵒᵖ)
     (s : L.flatSubmodule (U.unop : Set Y)) (x : f ⁻¹' U.unop) :
-    ((L.flatSectionsPullbackMap f).hom.app U s).val x = s.val ⟨f x, x.property⟩ :=
+    Eq (α := L.obj (FundamentalGroupoid.mk (f x)))
+      (((L.flatSectionsPullbackMap f).hom.app U s).val x)
+      (s.val ⟨f x, x.property⟩) :=
   (rfl)
 
 /-- The component of `flatSectionsPullbackMap L f` over `U` is `flatSubmodulePullback` from `U`
@@ -769,8 +777,9 @@ def flatSectionsPullbackIso {f : X ⟶ Y} (hf : IsOpenEmbedding f) :
 @[simp↓]
 theorem flatSectionsPullbackIso_hom_app_apply_coe {f : X ⟶ Y} (hf : IsOpenEmbedding f)
     (V : (Opens X)ᵒᵖ) (s : L.flatSubmodule (f '' V.unop)) (x : V.unop) :
-    ((L.flatSectionsPullbackIso hf).hom.app V s).val x =
-      s.val ⟨f x, Set.mem_image_of_mem f x.property⟩ :=
+    Eq (α := L.obj (FundamentalGroupoid.mk (f x)))
+      (((L.flatSectionsPullbackIso hf).hom.app V s).val x)
+      (s.val ⟨f x, Set.mem_image_of_mem f x.property⟩) :=
   (rfl)
 
 /-- The inverse of `flatSectionsPullbackIso` takes a flat section `t` of the pullback over `V`
@@ -779,8 +788,9 @@ to the flat section over `f '' V` whose value at `f x` is `t x`. -/
 @[simp↓]
 theorem flatSectionsPullbackIso_inv_app_apply_coe {f : X ⟶ Y} (hf : IsOpenEmbedding f)
     (V : (Opens X)ᵒᵖ) (t : ((pullback f.hom).obj L).flatSubmodule V.unop) (x : V.unop) :
-    ((L.flatSectionsPullbackIso hf).inv.app V t).val ⟨f x, Set.mem_image_of_mem f x.property⟩ =
-      t.val x :=
+    Eq (α := ((pullback f.hom).obj L).obj (FundamentalGroupoid.mk x))
+      (((L.flatSectionsPullbackIso hf).inv.app V t).val ⟨f x, Set.mem_image_of_mem f x.property⟩)
+      (t.val x) :=
   -- The components of `flatSectionsPullbackIso` are by definition those of
   -- `flatSubmodulePullbackEquiv`; a rewrite cannot reach them, since the point of `f '' V.unop`
   -- on the left is in the open set `hf.functor.obj V.unop` only by unfolding.
@@ -941,7 +951,7 @@ def locallyConstantToFlatSubmodule :
 -- A pre-simp lemma: see the implementation notes.
 @[simp↓]
 theorem coe_locallyConstantToFlatSubmodule_apply (f : LocallyConstant U M) :
-    (locallyConstantToFlatSubmodule M U f).val = ⇑f :=
+    Eq (α := U → M) (locallyConstantToFlatSubmodule M U f).val ⇑f :=
   (rfl)
 
 /-- On a locally path-connected subset `U`, the locally constant functions on `U` are the flat
@@ -957,7 +967,8 @@ def locallyConstantEquivFlatSubmodule [LocallyPathConnectedSpace U] :
 -- A pre-simp lemma: see the implementation notes.
 @[simp↓]
 theorem coe_locallyConstantEquivFlatSubmodule_apply [LocallyPathConnectedSpace U]
-    (f : LocallyConstant U M) : (locallyConstantEquivFlatSubmodule M U f).val = ⇑f :=
+    (f : LocallyConstant U M) :
+    Eq (α := U → M) (locallyConstantEquivFlatSubmodule M U f).val ⇑f :=
   (rfl)
 
 /-- The locally constant function given by a flat section `s` is `s`. -/
@@ -965,7 +976,8 @@ theorem coe_locallyConstantEquivFlatSubmodule_apply [LocallyPathConnectedSpace U
 @[simp↓]
 theorem coe_locallyConstantEquivFlatSubmodule_symm_apply [LocallyPathConnectedSpace U]
     (s : ((constantFunctor Y).obj M).flatSubmodule U) :
-    ⇑((locallyConstantEquivFlatSubmodule M U).symm s) = s.val :=
+    Eq (α := ∀ x : U, ((constantFunctor Y).obj M).obj (FundamentalGroupoid.mk (x : Y)))
+      ⇑((locallyConstantEquivFlatSubmodule M U).symm s) s.val :=
   (rfl)
 
 /-- Sending a locally constant function to its flat section and back gives the function. -/
@@ -1033,7 +1045,7 @@ section whose function is the function of `t`. -/
 @[simp↓]
 theorem coe_locallyConstantToFlatSections_hom_app (U : (Opens Y)ᵒᵖ)
     (t : (TopCat.locallyConstantModuleCatSheaf Y k M).presheaf.obj U) :
-    ((locallyConstantToFlatSections Y M).hom.app U t).val =
+    Eq (α := U.unop → M) ((locallyConstantToFlatSections Y M).hom.app U t).val
       ⇑((TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U).symm t) := by
   rw [locallyConstantToFlatSections_hom_app_apply, coe_locallyConstantToFlatSubmodule_apply]
 
@@ -1075,9 +1087,10 @@ section of the function `s`. -/
 theorem flatSectionsConstantIso_hom_hom_app_apply (U : (Opens Y)ᵒᵖ)
     (s : ((constantFunctor Y).obj M).flatSubmodule (U.unop : Set Y))
     (x : U.unop) :
-    (TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U).symm
-        ((flatSectionsConstantIso Y M).hom.hom.app U s) x =
-      s.val x :=
+    Eq (α := ((constantFunctor Y).obj M).obj (FundamentalGroupoid.mk (x : Y)))
+      ((TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U).symm
+        ((flatSectionsConstantIso Y M).hom.hom.app U s) x)
+      (s.val x) :=
   -- The component sends `s` to the section of its function.
   congrArg (fun g : LocallyConstant U.unop M ↦ g x)
     (LinearEquiv.symm_apply_apply (TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U) _)
@@ -1115,7 +1128,9 @@ def flatSectionsConstantNatIso :
 
 @[simp]
 theorem flatSectionsConstantNatIso_app :
-    (flatSectionsConstantNatIso k Y).app M = flatSectionsConstantIso Y M :=
+    Eq (α := ((constantFunctor Y).obj M).flatSectionsSheaf ≅
+        TopCat.locallyConstantModuleCatSheaf Y k M)
+      ((flatSectionsConstantNatIso k Y).app M) (flatSectionsConstantIso Y M) :=
   (rfl)
 
 end Constant
