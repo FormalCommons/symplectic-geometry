@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Analysis.Complex.Wirtinger.SecondDerivative
 import TauCeti.Analysis.RCLike.OperatorNorm
+import SymplecticGeometry.MeasureTheory.Function.Lp.Translation
 
 /-!
 # Pointwise interior `C¹` bounds for linear Cauchy–Riemann equations
@@ -53,10 +54,9 @@ the `Lᵖ` bounds on `∂ₑξ` and `D(∂ₑξ)` into a bound on `‖∂ₑξ(z
 
 The last two are the second and the third moved to the translates of `K` and `U` by
 `z ↦ z + c`, which preserves `volume`
-(`MeasureTheory.eLpNorm_comp_add_right_restrict_preimage`, from Tau Ceti's
-`MeasureTheory.MeasurePreserving.eLpNorm_comp_restrict_preimage`), so their constants are those
-of the second and the third. Both carry their hypotheses from the translate of `U` to `U` by
-`SymplecticGeometry.forall_fderiv_add_eq_comp_add_right`.
+(`MeasureTheory.eLpNorm_comp_add_right_restrict_preimage`, copied from Tau Ceti's main branch),
+so their constants are those of the second and the third. Both first carry their hypotheses from
+the translate of `U` to `U`.
 
 The regularity of `ξ` is that of the interior estimate, which asks for maps smooth on `U`.
 
@@ -272,15 +272,6 @@ theorem exists_enorm_fderiv_le_eLpNorm {p : ℝ≥0} (hp : 2 < p) :
         hop.trans (add_le_add (hdir 1 (by simp)) (hdir I (by simp)))
     _ = ((2 * (C₃ * (C₁ + C₂)) : ℝ≥0) : ℝ≥0∞) * S := by push_cast; ring
 
-/-- Translation by `c` preserves the `Lᵖ` seminorm on a set: for a right-invariant measure, the
-seminorm of `g (· + c)` on the preimage of `s` under `z ↦ z + c` is that of `g` on `s`. -/
-theorem _root_.MeasureTheory.eLpNorm_comp_add_right_restrict_preimage {G ε : Type*}
-    [AddGroup G] [MeasurableSpace G] [MeasurableAdd G] [TopologicalSpace ε] [ContinuousENorm ε]
-    (μ : Measure G) [μ.IsAddRightInvariant] (g : G → ε) (c : G) (p : ℝ≥0∞) (s : Set G) :
-    eLpNorm (fun z ↦ g (z + c)) p (μ.restrict ((· + c) ⁻¹' s)) = eLpNorm g p (μ.restrict s) :=
-  (measurePreserving_add_right μ c).eLpNorm_comp_restrict_preimage
-    (measurableEmbedding_addRight c) g p s
-
 omit [CompleteSpace F] in
 /-- The hypotheses of the interior estimates on the translate `(· - c) ⁻¹' U` of `U` by `c`
 become the same hypotheses on `U` under the translation `z ↦ z + c`. If `ξ` is smooth and `A`
@@ -288,7 +279,8 @@ differentiable on `(· - c) ⁻¹' U`, with `‖A z w - i w‖ ≤ δ ‖w‖`, 
 `∂ₛξ + A(z) ∂ₜξ = f(z)` there, then `ξ (· + c)` is smooth and `A (· + c)` differentiable on `U`,
 and for `z ∈ U`, `‖A (z + c) w - i w‖ ≤ δ ‖w‖`, `‖D(A (· + c))(z)‖ ≤ M` and
 `∂ₛ(ξ (· + c))(z) + A(z + c) ∂ₜ(ξ (· + c))(z) = f(z + c)`. -/
-theorem forall_fderiv_add_eq_comp_add_right {U : Set ℂ} {δ M : ℝ≥0} (c : ℂ) {ξ f : ℂ → F}
+private theorem comp_add_right_hypotheses_of_preimage_sub {U : Set ℂ} {δ M : ℝ≥0} (c : ℂ)
+    {ξ f : ℂ → F}
     {A : ℂ → F →L[ℝ] F} (hξ : ContDiffOn ℝ ∞ ξ ((· - c) ⁻¹' U))
     (hA : DifferentiableOn ℝ A ((· - c) ⁻¹' U))
     (hAI : ∀ z ∈ (· - c) ⁻¹' U, ∀ w, ‖A z w - I • w‖ ≤ δ * ‖w‖)
@@ -336,7 +328,8 @@ theorem exists_eLpNorm_fderiv_fderiv_apply_preimage_sub_le_eLpNorm {p : ℝ≥0�
   refine ⟨C, fun c ξ f A hξ hA hAI hdA heq e he ↦ ?_⟩
   -- The translation `z ↦ z + c` carries `U` and `K` to their translates by `c`.
   have hpre : ∀ s : Set ℂ, (· + c) ⁻¹' ((· - c) ⁻¹' s) = s := fun s ↦ by ext; simp
-  obtain ⟨hξ', hA', hAI', hdA', heq'⟩ := forall_fderiv_add_eq_comp_add_right c hξ hA hAI hdA heq
+  obtain ⟨hξ', hA', hAI', hdA', heq'⟩ :=
+    comp_add_right_hypotheses_of_preimage_sub c hξ hA hAI hdA heq
   have hdζ : fderiv ℝ (fun z ↦ fderiv ℝ (fun z ↦ ξ (z + c)) z e) =
       fun z ↦ fderiv ℝ (fun z ↦ fderiv ℝ ξ z e) (z + c) := by
     simp only [fderiv_comp_add_right]
@@ -372,7 +365,8 @@ theorem exists_enorm_fderiv_le_eLpNorm_preimage_sub {p : ℝ≥0} (hp : 2 < p) :
   refine ⟨C, fun c ξ f A hξ hA hAI hdA heq z hz ↦ ?_⟩
   -- The translation `z ↦ z + c` carries `U` to its translate by `c`.
   have hpre : (· + c) ⁻¹' ((· - c) ⁻¹' U) = U := by ext; simp
-  obtain ⟨hξ', hA', hAI', hdA', heq'⟩ := forall_fderiv_add_eq_comp_add_right c hξ hA hAI hdA heq
+  obtain ⟨hξ', hA', hAI', hdA', heq'⟩ :=
+    comp_add_right_hypotheses_of_preimage_sub c hξ hA hAI hdA heq
   have hdf : fderiv ℝ (fun z ↦ f (z + c)) = fun z ↦ fderiv ℝ f (z + c) :=
     funext fun z ↦ fderiv_comp_add_right c
   have key := hC _ _ _ hξ' hA' hAI' hdA' heq' (z - c) hz
