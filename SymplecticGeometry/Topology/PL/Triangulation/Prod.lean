@@ -71,6 +71,13 @@ that polyhedron the total weight of the lower vertices is a nonnegative linear f
 second marginal, and level `1` is where it vanishes, an extreme subset (Tau Ceti's
 `LinearMap.isExtreme_setOf_eq_of_le`), so
 `Geometry.SimplicialComplex.space_restrictConvexHull_of_isExtreme` applies.
+The first marginal sends the coordinate vector of `(x, y)` to that of `x`
+(`OrderedTriangulation.continuousLinearMap_ofLex_fst_coord_prod`), so it is injective on level
+`1`, and it carries each simplex of the coordinate complex of the product onto one of the
+coordinate complex of the first factor. So a subdivision of the subcomplex on level `1` of a
+subdivision of the coordinate complex of the product is carried to a subdivision of the
+coordinate complex of the first factor
+(`OrderedTriangulation.isSubdivision_map_continuousLinearMap_ofLex_fst`).
 
 For ordered triangulations `s'` of `M'` and `t'` of `N'`, a pair `fun x => (f x, g x)` of
 piecewise-linear maps is piecewise linear into the product triangulation `s'.prod t'`
@@ -217,6 +224,41 @@ theorem prod_e_symm_snd_val (p : M' × N') :
     (t.e.symm p.2).val = Finsupp.mapDomain (fun q => (ofLex q).2) ((s.prod t).e.symm p).val := by
   conv_lhs => rw [← (s.prod t).e.apply_symm_apply p]
   exact symm_prod_e_snd_val s t _
+
+/-- The first marginal of the barycentric coordinates of a point `p` of `M' × N'` for `s.prod t`
+is the vector of barycentric coordinates of `p.1` for `s`. -/
+theorem continuousLinearMap_ofLex_fst_coord_prod (p : M' × N') :
+    FunOnFinite.continuousLinearMap ℝ ℝ (fun q : (s.prod t).ι => (ofLex q).1)
+      ((s.prod t).coord p) = s.coord p.1 := by
+  rw [coord_apply, coord_apply, FunOnFinite.continuousLinearMap_coe, prod_e_symm_fst_val]
+
+/-- The first marginal is injective on the coordinate vectors of the points `(x, y)` with a fixed
+second coordinate `y`. -/
+theorem injOn_continuousLinearMap_ofLex_fst_range_coord_prod (y : N') :
+    InjOn (FunOnFinite.continuousLinearMap ℝ ℝ fun q : (s.prod t).ι => (ofLex q).1)
+      (range fun x => (s.prod t).coord (x, y)) := by
+  rintro _ ⟨x, rfl⟩ _ ⟨x', rfl⟩ h
+  simp only [continuousLinearMap_ofLex_fst_coord_prod] at h
+  rw [s.coord_injective h]
+
+open scoped Classical in
+/-- The first marginal carries each simplex of the coordinate complex of `s.prod t` onto a
+simplex of the coordinate complex of `s`: it sends the vertex `Pi.single q 1` to
+`Pi.single (ofLex q).1 1`, and the first projection of a simplex of the ordered product is a
+simplex of `s.K`. -/
+theorem image_continuousLinearMap_ofLex_fst_mem_coordComplex_faces
+    {ρ : Finset ((s.prod t).ι → ℝ)} (hρ : ρ ∈ (s.prod t).K.coordComplex.faces) :
+    ρ.image (FunOnFinite.continuousLinearMap ℝ ℝ fun q : (s.prod t).ι => (ofLex q).1) ∈
+      s.K.coordComplex.faces := by
+  classical
+  obtain ⟨ω, hω, hωρ⟩ := mem_coordComplex_faces.1 hρ
+  refine mem_coordComplex_faces.2 ⟨ω.image fun q : (s.prod t).ι => (ofLex q).1, ?_, ?_⟩
+  · have h := AbstractSimplicialComplex.image_fst_mem_of_mem_orderedProd
+      (mem_orderedProdLex_iff.1 hω)
+    rwa [Finset.image_image] at h
+  · simp only [Finset.coe_image]
+    rw [← hωρ, image_image, image_image]
+    simp
 
 /-- A point `p` of `M' × N'` corresponds, under the product triangulation `s.prod t`, to a point
 of the polyhedron of the staircase product of `A` and `B` exactly when `p.1` corresponds under
@@ -747,6 +789,46 @@ theorem space_restrictConvexHull_range_prod_stdSimplex_coord_single_one
   rw [hrange]
   exact Geometry.SimplicialComplex.space_restrictConvexHull_of_isExtreme
     (f.isExtreme_setOf_eq_of_le hle)
+
+/-- **Level `1` of a product with `Δ¹`, read in the first factor.** Let `P` subdivide the
+coordinate complex of `s.prod (stdSimplex (Fin 2))`, and let `M` subdivide the subcomplex of `P`
+made of the simplices lying in the set of coordinate vectors of the points `(x, single 1)`. The
+first marginal, which sends the coordinate vector of `(x, single 1)` to that of `x`, is injective
+on the polyhedron of `M`, and the image complex of `M` under it subdivides the coordinate complex
+of `s`. -/
+theorem isSubdivision_map_continuousLinearMap_ofLex_fst
+    {P M : Geometry.SimplicialComplex ℝ ((s.prod (stdSimplex (Fin 2))).ι → ℝ)}
+    (hP : P.IsSubdivision (s.prod (stdSimplex (Fin 2))).K.coordComplex)
+    (hM : M.IsSubdivision (P.restrictConvexHull (range fun x =>
+      (s.prod (stdSimplex (Fin 2))).coord (x, Convexity.StdSimplex.single 1)))) :
+    (M.map (FunOnFinite.continuousLinearMap ℝ ℝ
+        fun q : (s.prod (stdSimplex (Fin 2))).ι => (ofLex q).1)
+      ((injOn_continuousLinearMap_ofLex_fst_range_coord_prod s _ _).mono
+        (hM.space_eq.trans
+          (space_restrictConvexHull_range_prod_stdSimplex_coord_single_one s hP.space_eq)).le)
+      fun _ _ => ⟨(FunOnFinite.continuousLinearMap ℝ ℝ
+        fun q : (s.prod (stdSimplex (Fin 2))).ι => (ofLex q).1).toLinearMap.toAffineMap,
+          fun _ _ => rfl⟩).IsSubdivision s.K.coordComplex := by
+  classical
+  refine ⟨?_, fun τ hτ => ?_⟩
+  · -- The polyhedron of `M` is level `1`, which the first marginal carries onto the coordinate
+    -- vectors of the points of `s`.
+    rw [Geometry.SimplicialComplex.space_map, hM.space_eq,
+      space_restrictConvexHull_range_prod_stdSimplex_coord_single_one s hP.space_eq,
+      ← range_comp, ← range_coord]
+    exact congrArg range (funext fun x => continuousLinearMap_ofLex_fst_coord_prod s _ _)
+  · -- A simplex of `M` lies in a simplex of `P`, hence in a simplex `ρ` of the coordinate
+    -- complex of the product, and its image lies in the image of `ρ`.
+    obtain ⟨σ, hσ, hστ⟩ := Geometry.SimplicialComplex.mem_map_faces.1 hτ
+    obtain ⟨σ₁, hσ₁, hσσ₁⟩ := hM.exists_convexHull_subset hσ
+    obtain ⟨ρ, hρ, hσ₁ρ⟩ := hP.exists_convexHull_subset
+      (Geometry.SimplicialComplex.mem_restrictConvexHull_faces.1 hσ₁).1
+    refine ⟨_, image_continuousLinearMap_ofLex_fst_mem_coordComplex_faces s _ hρ, ?_⟩
+    have hπ : IsLinearMap ℝ (FunOnFinite.continuousLinearMap ℝ ℝ
+        fun q : (s.prod (stdSimplex (Fin 2))).ι => (ofLex q).1) :=
+      (FunOnFinite.continuousLinearMap ℝ ℝ _).toLinearMap.isLinear
+    rw [← hστ, Finset.coe_image, ← hπ.image_convexHull, ← hπ.image_convexHull]
+    exact image_mono (hσσ₁.trans hσ₁ρ)
 
 end StdSimplexOne
 
