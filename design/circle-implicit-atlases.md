@@ -87,7 +87,7 @@ addition:
   `TopPair.invariantShufflePair` (`AlgebraicTopology/Singular/EquivariantChains/Shuffle.lean`).
 - **From part 68** (*Virtual fundamental class*): the virtual orientation
   sheaves $\mathfrak o_X$, $\mathfrak o_{X\,\mathrm{rel}\,\partial}$
-  (`Topology/ImplicitAtlas/OrientationSheaf.lean`), the calculation of
+  (`Topology/ImplicitAtlas/VirtualOrientationSheaf.lean`), the calculation of
   virtual cohomology with its isomorphisms on the charts
   (`VirtualCohomology.lean`), the virtual fundamental class and its
   independence of the atlas (`VirtualClass/Basic.lean`,
@@ -1085,7 +1085,7 @@ by the building issues of the other parts named.
    identification with the Euler class (which comes after `homologyIso`) and the trivial
    action, the homotopy K-sheaf input. Blocked by 2.
 4. **Local $S^1$-orientability.** `Circle/Basic.lean`. Blocked by 1 and
-   part 68's `Topology/ImplicitAtlas/OrientationSheaf.lean`.
+   part 68's `Topology/ImplicitAtlas/VirtualOrientationSheaf.lean`.
 5. **Orbits.** `Circle/Orbit.lean`. Blocked by 3 and part 67's duality.
 6. **Equivariant virtual complexes.** `Circle/VirtualComplex.lean`.
    Blocked by 1 and 2.

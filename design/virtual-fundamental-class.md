@@ -617,9 +617,19 @@ For a locally orientable atlas with boundary `𝒜` on a Hausdorff `X`, with
   open set `𝒜.footprint I` (Step 1 of the plan's proof of `NHFBJ` is Tau
   Ceti's: `isOpen_footprint`, `iUnion_footprint`,
   `footprint_inter_footprint_subset_footprint` and
-  `footprint_inter_footprint_subset_footprint_union`), and
-  `chartOrientationSheafIso 𝒜 k h` for `h : I ⊆ J` on $V_I\cap V_J$, with
-  the cocycle identity `chartOrientationSheafIso_trans`;
+  `footprint_inter_footprint_subset_footprint_union`).
+
+`chartOrientationSheafIso 𝒜 k h` for `h : I ⊆ J` on $V_I\cap V_J$ is in
+`ImplicitAtlas/OverlapOrientation.lean`, for every atlas and every `k`.
+That file imports this one, through `FootprintOverlap.lean`, so what
+uses `chartOrientationSheafIso` is in a file downstream of it.
+
+### `Topology/ImplicitAtlas/VirtualOrientationSheaf.lean`
+
+For a locally orientable atlas with boundary `𝒜` on a Hausdorff `X`, with
+`hΓ`:
+
+- the cocycle identity `chartOrientationSheafIso_trans`;
 - `virtualOrientationSheaf 𝒜 k`, the sheaf $\mathfrak o_X$ of compatible
   families, with `virtualOrientationSheaf_def`;
 - `virtualOrientationSheafChartIso 𝒜 k I`: the isomorphism of the pullback
@@ -1008,9 +1018,10 @@ In an order in which they can be done, each with what it waits for:
    other declarations of the file that compare stalks at boundary points.
    Waits for 1, 2a and 3a: its statement takes the stalks of
    `orientationSheaf` on $X_I^{\rm reg}$, with the charts that 3a gives.
-- **3. The virtual orientation sheaf.** The rest of
-   `ImplicitAtlas/OrientationSheaf.lean`, from `chartOrientationSheafIso`
-   and its cocycle identity on. Waits for 2 and 3a.
+- **3. The virtual orientation sheaf.** `chartOrientationSheafIso`, in
+   `ImplicitAtlas/OverlapOrientation.lean`, and
+   `ImplicitAtlas/VirtualOrientationSheaf.lean`, from its cocycle identity
+   on. Waits for 2 and 3a.
 - **4. Singular and Čech cohomology.** `Cech/Singular/`. Waits for
    nothing.
 - **5. Purity of the partial complexes.** `PartialComplex/Purity.lean`. Waits
