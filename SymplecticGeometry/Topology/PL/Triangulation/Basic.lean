@@ -69,6 +69,8 @@ and in `Prod.lean` its subtraction. Piecewise linearity is local in this sense f
   space, injective with the polyhedron of the coordinate complex as range
   (`OrderedTriangulation.coord_injective`, `OrderedTriangulation.range_coord`), and a closed
   embedding into the coordinate space (`OrderedTriangulation.isClosedEmbedding_coord`).
+* `OrderedTriangulation.coordComplexHomeomorph`: the homeomorphism from the polyhedron of the
+  coordinate complex onto the space, inverse to `OrderedTriangulation.coord`.
 * `OrderedTriangulation.stdSimplex ι`: Mathlib's standard simplex on a nonempty finite linearly
   ordered type `ι`, triangulated by the full complex on `ι`.
 * `OrderedTriangulation.IsPLMap`: piecewise-linear maps between triangulated spaces.
@@ -345,6 +347,29 @@ theorem isClosedEmbedding_coord (s : OrderedTriangulation M) :
 @[continuity, fun_prop]
 theorem continuous_coord (s : OrderedTriangulation M) : Continuous s.coord :=
   s.isClosedEmbedding_coord.continuous
+
+/-- The homeomorphism from the polyhedron of the coordinate complex of `s.K` onto `M`: a point of
+the polyhedron is the vector of barycentric coordinates of exactly one point of the realization
+of `s.K`, which `s.e` sends into `M`. It inverts the barycentric coordinates `s.coord`
+(`OrderedTriangulation.coord_coordComplexHomeomorph_apply`,
+`OrderedTriangulation.coe_coordComplexHomeomorph_symm_apply`). -/
+def coordComplexHomeomorph (s : OrderedTriangulation M) : s.K.coordComplex.space ≃ₜ M :=
+  (Homeomorph.setCongr s.K.space_coordComplex).trans
+    ((s.K.realizationHomeomorphRange (Set.toFinite _)).symm.trans s.e)
+
+/-- The barycentric coordinates of the image of a point `x` of the polyhedron of the coordinate
+complex under `coordComplexHomeomorph` are `x`. -/
+@[simp]
+theorem coord_coordComplexHomeomorph_apply (s : OrderedTriangulation M)
+    (x : s.K.coordComplex.space) : s.coord (s.coordComplexHomeomorph x) = x := by
+  simp [coordComplexHomeomorph, coord_apply]
+
+/-- The inverse of `coordComplexHomeomorph` sends a point to its barycentric coordinates. -/
+@[simp]
+theorem coe_coordComplexHomeomorph_symm_apply (s : OrderedTriangulation M) (x : M) :
+    (s.coordComplexHomeomorph.symm x : s.ι → ℝ) = s.coord x := by
+  conv_rhs => rw [← s.coordComplexHomeomorph.apply_symm_apply x]
+  rw [coord_coordComplexHomeomorph_apply]
 
 /-! ### Piecewise-linear maps -/
 
