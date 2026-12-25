@@ -211,14 +211,15 @@ theorem exists_contMDiff_periodic_complexFrame (hdim : finrank ℝ E = 2 * finra
     {J : ℝ → E →L[ℝ] E}
     (hJ : ∀ t₀, ContMDiffAt 𝓘(ℝ) 𝓘(ℝ, E →L[ℝ] E) ∞
       (inTangentCoordinates I I γ γ J t₀) t₀)
-    (hJp : Function.Periodic J 1) (hJJ : ∀ t v, J t (J t v) = -v) :
+    (hJp : Function.Periodic J 1) (hJJ : ∀ t, (J t).comp (J t) = -ContinuousLinearMap.id ℝ E) :
     ∃ ψ : ℝ → F →L[ℝ] E, (∀ t, (ψ t).IsInvertible) ∧ Function.Periodic ψ 1 ∧
       (∀ v, ContMDiff 𝓘(ℝ) I.tangent ∞
         fun t ↦ (⟨γ t, ψ t v⟩ : TangentBundle I M)) ∧
       ∀ t v, ψ t (Complex.I • v) = J t (ψ t v) := by
   have : IsManifold I (∞ + 1) M := IsManifold.of_le (n := ∞) (by simp)
   obtain ⟨ψ₁, hψ₁, hψ₁L, hψ₁I, hψ₁_add⟩ :=
-    exists_complexFrame_add_one_eq F hdim hγ hγp hJ hJp hJJ
+    exists_complexFrame_add_one_eq F hdim hγ hγp hJ hJp fun t v ↦ by
+      simpa using ContinuousLinearMap.ext_iff.1 (hJJ t) v
   -- The periodic extension of `ψ₁`.
   refine ⟨fun t ↦ ψ₁ (Int.fract t), fun t ↦ hψ₁L _, fun t ↦ by simp [Int.fract_add_one],
     fun v ↦ ?_, fun t v ↦ ?_⟩
@@ -259,7 +260,7 @@ theorem exists_contMDiff_periodic_complexFrame_of_contMDiff_hom
     {J : ℝ → E →L[ℝ] E}
     (hJ : ContMDiff 𝓘(ℝ) (I.prod 𝓘(ℝ, E →L[ℝ] E)) ∞ fun t ↦ TotalSpace.mk' (E →L[ℝ] E)
       (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) (γ t) (J t))
-    (hJp : Function.Periodic J 1) (hJJ : ∀ t v, J t (J t v) = -v) :
+    (hJp : Function.Periodic J 1) (hJJ : ∀ t, (J t).comp (J t) = -ContinuousLinearMap.id ℝ E) :
     ∃ ψ : ℝ → F →L[ℝ] E, (∀ t, (ψ t).IsInvertible) ∧ Function.Periodic ψ 1 ∧
       (∀ v, ContMDiff 𝓘(ℝ) I.tangent ∞
         fun t ↦ (⟨γ t, ψ t v⟩ : TangentBundle I M)) ∧
