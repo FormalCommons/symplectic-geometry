@@ -33,7 +33,9 @@ that the counit restricts to an isomorphism on `U`, hence on stalks at points of
 
 For every sheaf `F`, the counit is a monomorphism, since it is an isomorphism on the stalks at the
 points of `U` and its source has zero stalks elsewhere
-(`TopologicalSpace.Opens.mono_extendByZeroAdjunction_counit_app`).
+(`TopologicalSpace.Opens.mono_extendByZeroAdjunction_counit_app`). The proof adapts Tau Ceti's
+`AlgebraicGeometry.Scheme.Modules.mono_extendByZeroAdjunction_counit_app`, which proves this for
+sheaves of modules on a scheme.
 
 For an `F` whose stalks vanish outside `U` and an isomorphism `e : j^* F ≅ G` with a sheaf `G`
 on `U`, the inverse of the counit followed by `j_! e` is an isomorphism `F ≅ j_! G`

@@ -970,7 +970,7 @@ orientation sheaf (`SymplecticGeometry.orientationRelBoundarySheafIso`).
 
 Milestone: *Virtual orientation sheaf* (`2JTFD`, `TRYF2@1`): the sheaf relative to the
 boundary. -/
-noncomputable def virtualOrientationRelBoundary :
+@[expose] noncomputable def virtualOrientationRelBoundary :
     TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of X) :=
   (Sheaf.extendByZeroRestrictFunctor (𝒜.virtualOrientationSheaf k)).obj 𝒜.baseInteriorOpens
 
@@ -985,32 +985,26 @@ to the virtual orientation sheaf: the counit of the adjunction between extension
 restriction along the inclusion `j` of `X ∖ ∂X`. -/
 noncomputable def virtualOrientationRelBoundaryι :
     𝒜.virtualOrientationRelBoundary k ⟶ 𝒜.virtualOrientationSheaf k :=
-  eqToHom (𝒜.virtualOrientationRelBoundary_def k) ≫
-    (𝒜.baseInteriorOpens.extendByZeroAdjunction (ModuleCat.{w} k)).counit.app
-      (𝒜.virtualOrientationSheaf k)
+  (𝒜.baseInteriorOpens.extendByZeroAdjunction (ModuleCat.{w} k)).counit.app
+    (𝒜.virtualOrientationSheaf k)
 
 theorem virtualOrientationRelBoundaryι_def :
     𝒜.virtualOrientationRelBoundaryι k =
-      eqToHom (𝒜.virtualOrientationRelBoundary_def k) ≫
-        (𝒜.baseInteriorOpens.extendByZeroAdjunction (ModuleCat.{w} k)).counit.app
-          (𝒜.virtualOrientationSheaf k) :=
+      (𝒜.baseInteriorOpens.extendByZeroAdjunction (ModuleCat.{w} k)).counit.app
+        (𝒜.virtualOrientationSheaf k) :=
   (rfl)
 
 /-- The virtual orientation sheaf relative to the boundary is a subsheaf of the virtual
 orientation sheaf: `virtualOrientationRelBoundaryι` is a monomorphism. -/
 instance mono_virtualOrientationRelBoundaryι : Mono (𝒜.virtualOrientationRelBoundaryι k) := by
   rw [virtualOrientationRelBoundaryι_def]
-  have := Opens.mono_extendByZeroAdjunction_counit_app 𝒜.baseInteriorOpens
-    (𝒜.virtualOrientationSheaf k)
-  infer_instance
+  exact Opens.mono_extendByZeroAdjunction_counit_app _ _
 
 /-- The restriction of `virtualOrientationRelBoundaryι` to `X ∖ ∂X` is an isomorphism. -/
 instance isIso_sheafRestrict_map_virtualOrientationRelBoundaryι :
     IsIso (𝒜.baseInteriorOpens.sheafRestrict.map (𝒜.virtualOrientationRelBoundaryι k)) := by
-  rw [virtualOrientationRelBoundaryι_def, Functor.map_comp]
-  have := Opens.isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app_self
-    𝒜.baseInteriorOpens (𝒜.virtualOrientationSheaf k)
-  infer_instance
+  rw [virtualOrientationRelBoundaryι_def]
+  exact Opens.isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app_self _ _
 
 /-- At a point off the boundary, `virtualOrientationRelBoundaryι` is an isomorphism on stalks. -/
 theorem isIso_stalkFunctor_map_virtualOrientationRelBoundaryι {x : X} (hx : x ∉ bd) :
