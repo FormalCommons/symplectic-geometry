@@ -120,10 +120,10 @@ theorem norm_fst_flow_sub_le_of_forall_norm_fst_le [NormedSpace ℝ Eᵤ]
     -- The new slope bound: `k (S (k / m) ^ n + c) + η ≤ m (S (k / m) ^ (n + 1) + c)`.
     have hkey : k * (S * (k / m) ^ n + c) + η ≤ m * (S * (k / m) ^ (n + 1) + c) := by
       have : m * (S * (k / m) ^ (n + 1)) = k * (S * (k / m) ^ n) := by
-        rw [pow_succ, mul_comm m, mul_assoc, mul_assoc, div_mul_cancel₀ _ hm.ne', ← mul_assoc,
-          mul_comm _ k]
+        rw [pow_succ]
+        field_simp
       rw [mul_add m, this, mul_add, add_assoc]
-      exact add_le_add le_rfl hc
+      gcongr
     exact norm_fst_le_of_mul_norm_snd_le (v := Φ (n + b) p - Φ (n + b) q)
       (w := Φ 1 (Φ (n + b) p) - Φ 1 (Φ (n + b) q)) hkey (by simpa using hx) (by simpa using hy)
       (by simpa using ih')
