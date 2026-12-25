@@ -16,6 +16,7 @@ public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.Projectivization.HyperplaneClass
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.LinearAlgebra.Complex.Orientation
+import TauCeti.Geometry.Manifold.MFDeriv.Basic
 
 /-!
 # The exceptional class of a blowup
@@ -152,17 +153,15 @@ theorem divisorNormalEquiv_normalClassL_of_lift_eventuallyEq_curveLift_smul
     rw [hg0]
     exact ((isLocalDiffeomorphAt_lift_divisorRealEmbedding c _).mdifferentiableAt
       (by simp)).hasMFDerivAt
-  have h := ((hL.comp 0 hA).congr_of_eventuallyEq_abuse hg.symm).mfderiv
+  -- `mfderiv (curveLift (· • v)) 0` sends `z` to the image of `A z` by `mfderiv (lift c) _`.
+  have h := TauCeti.mfderiv_apply_mfderiv_of_eventuallyEq_comp hg hL.mdifferentiableAt
+    hA.mdifferentiableAt z
+  rw [hA.mfderiv, hL.mfderiv] at h
   refine (congrArg _ (Manifold.IsImmersion.normalClassL_apply _ _ _ _)).trans
     ((divisorNormalEquiv_normalClass c _ _).trans (Subtype.ext ?_))
   rw [Projectivization.coe_toTautological_apply]
-  -- `h` says that `mfderiv (curveLift (· • v)) 0` is `mfderiv (lift c) _ ∘L A`. Its value at `z`
-  -- is the image of `A z` by unfolding the application of a composition: `comp_apply` does not
-  -- elaborate, since the tangent space at `curveLift (· • v) 0` has no `Module ℝ` instance under
-  -- that name.
   exact (congrArg (mfderiv 𝓘(ℂ, Fin (n + 1) → ℂ) 𝓘(ℂ, Fin (n + 1) → ℂ) BlowupModel.blowdown
-      (BlowupModel.zeroSection (Projectivization.mk ℂ v hv)))
-      (DFunLike.congr_fun h z).symm).trans
+      (BlowupModel.zeroSection (Projectivization.mk ℂ v hv))) h).trans
     (BlowupModel.mfderiv_blowdown_mfderiv_curveLift_smul hv z)
 
 /-- The isomorphisms `divisorNormalEquiv c ℓ` form a continuous map from the total space of the

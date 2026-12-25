@@ -84,8 +84,7 @@ derivative `σ.flowStructureDeriv s₀ y (x.flowLine i 0) (deriv v.χ 0 i)` at `
 theorem hasDerivAt_toEndomorphism_J_flowLine (i : Fin (x.domain.length + 1)) (s₀ : ℝ) (y : M) :
     HasDerivAt (fun τ ↦ (σ.J ((v.flowLine τ i).curve s₀)).toEndomorphism y)
       (σ.flowStructureDeriv s₀ y (x.flowLine i 0) (deriv v.χ 0 i)) 0 := by
-  have hcτ : HasDerivAt (fun τ ↦ v.χ τ i) (deriv v.χ 0 i) 0 :=
-    hasDerivAt_pi.1 ((v.contDiff_χ.differentiable (by simp)).differentiableAt.hasDerivAt) i
+  have hcτ := v.hasDerivAt_χ_apply 0 i
   have hF := σ.hasFDerivWithinAt_flowStructure s₀ y (v.mem_orderPolytope 0 i)
   have h := (hF.comp_hasDerivWithinAt 0 hcτ.hasDerivWithinAt
     fun τ _ ↦ v.mem_orderPolytope τ i).hasDerivAt Filter.univ_mem

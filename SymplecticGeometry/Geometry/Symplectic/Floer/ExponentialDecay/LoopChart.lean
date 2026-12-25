@@ -639,6 +639,15 @@ section Closed
 
 variable {κ : ℝ × F → M} {U : Set F} {σ : F [⋀^Fin 2]→L[ℝ] ℝ}
 
+omit [IsManifold I ∞ M] [FiniteDimensional ℝ F] in
+/-- A family `κ` smooth on `ℝ × U`, for `U` open in `F`, is differentiable at every point
+`(t, z)` with `z ∈ U`. -/
+theorem mdifferentiableAt_loopChart (hκ : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I ∞ κ (univ ×ˢ U))
+    (hU : IsOpen U) (t : ℝ) {z : F} (hz : z ∈ U) :
+    MDifferentiableAt (𝓘(ℝ).prod 𝓘(ℝ, F)) I κ (t, z) :=
+  (hκ.mdifferentiableOn (by simp)).mdifferentiableAt
+    ((isOpen_univ.prod hU).mem_nhds ⟨mem_univ t, hz⟩)
+
 /-- **The derivative of the correcting Hamiltonian for a family of Darboux charts.** Let `θ` be
 a closed two-form on `M`, `U` an open subset of `F` star-convex about `0`, and `κ` a family smooth
 on `ℝ × U`, with each `κ t` symplectic from `ω₀` to `θ` on `U` with invertible differential
@@ -688,8 +697,7 @@ theorem isComplexLinearMap_perturbedFDeriv_loopChart_iff (hθc : θ.IsClosed) (h
           (hinv z.2 (v z) hvU)).toLinearEquiv.symm)
         (ω₀.perturbedFDeriv (fun _ _ ↦ 0) (fun w ↦ H' w.2) v z : ℝ × ℝ →ₗ[ℝ] F) :=
   isComplexLinearMap_perturbedFDeriv_loopChart_iff_of_hasFDerivAt (hsymp z.2) hvU
-    (((hκ _ ⟨mem_univ _, hvU⟩).contMDiffAt
-      ((isOpen_univ.prod hU).mem_nhds ⟨mem_univ _, hvU⟩)).mdifferentiableAt (by simp)) hv
+    (mdifferentiableAt_loopChart hκ hU _ hvU) hv
     (hinv z.2 (v z) hvU) hH hσ
     (hasFDerivAt_loopChartHamiltonian_of_isSymplecticMapOn hθc hU hU₀ hκ hinv hsymp hσ
       z.2 hvU) hH' J
@@ -710,8 +718,7 @@ theorem floerEnergyDensity_loopChart (hθc : θ.IsClosed) (hU : IsOpen U)
     θ.floerEnergyDensity (fun _ _ ↦ 0) (fun w ↦ H w.2) (fun w ↦ κ (w.2, v w)) z =
       ω₀.floerEnergyDensity (fun _ _ ↦ 0) (fun w ↦ H' w.2) v z :=
   floerEnergyDensity_loopChart_of_hasFDerivAt (hsymp z.2) hvU
-    (((hκ _ ⟨mem_univ _, hvU⟩).contMDiffAt
-      ((isOpen_univ.prod hU).mem_nhds ⟨mem_univ _, hvU⟩)).mdifferentiableAt (by simp)) hv
+    (mdifferentiableAt_loopChart hκ hU _ hvU) hv
     (hinv z.2 (v z) hvU) hH hσ
     (hasFDerivAt_loopChartHamiltonian_of_isSymplecticMapOn hθc hU hU₀ hκ hinv hsymp hσ
       z.2 hvU) hH'
@@ -734,8 +741,7 @@ theorem hasMFDerivAt_loopChart_hamiltonianVectorField (hθc : θ.IsClosed) (hU :
     HasMFDerivAt 𝓘(ℝ, ℝ) I (fun s ↦ κ (s, y s)) t
       ((1 : ℝ →L[ℝ] ℝ).smulRight (θ.hamiltonianVectorField (H t) (κ (t, y t)))) :=
   hasMFDerivAt_loopChart_hamiltonianVectorField_of_hasFDerivAt (hsymp t) hyU
-    (((hκ _ ⟨mem_univ _, hyU⟩).contMDiffAt
-      ((isOpen_univ.prod hU).mem_nhds ⟨mem_univ _, hyU⟩)).mdifferentiableAt (by simp))
+    (mdifferentiableAt_loopChart hκ hU _ hyU)
     (hinv t (y t) hyU) hH hσ
     (hasFDerivAt_loopChartHamiltonian_of_isSymplecticMapOn hθc hU hU₀ hκ hinv hsymp hσ
       t hyU) hy hH'
@@ -884,10 +890,10 @@ theorem mfderiv_loopChart_comp_dysonSeriesLeft [T2Space M] [BoundarylessManifold
   set X' : ℝ → F → F := fun u ↦ ω₀.hamiltonianVectorField (H' u)
   set X : ℝ → (x : M) → TangentSpace I x := fun u ↦ θ.hamiltonianVectorField (H u)
   set κ₀ : F → M := fun z ↦ κ (0, z)
-  -- `E` is complete, being isomorphic to `F` by an invertible differential of `κ 0`.
+  -- `E` is finite-dimensional, hence complete, being isomorphic to `F` by an invertible
+  -- differential of `κ 0`.
   have : FiniteDimensional ℝ E :=
     (hinv 0 (y 0) (hyU 0)).toContinuousLinearEquiv.toLinearEquiv.finiteDimensional
-  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   -- The time-one maps are differentiable along the orbits `y` and `t ↦ κ (t, y t)`.
   have hy' : ∀ u, HasMFDerivAt 𝓘(ℝ, ℝ) 𝓘(ℝ, F) y u ((1 : ℝ →L[ℝ] ℝ).smulRight (X' u (y u))) :=
     fun u ↦ hasMFDerivAt_iff_hasFDerivAt.2 (hy u).hasFDerivAt
@@ -935,9 +941,8 @@ theorem hamiltonianVectorField_eq_zero_of_hasMFDerivAt_loopChart (hθc : θ.IsCl
     (hH' : H' t =ᶠ[𝓝 z] fun x ↦ H t (κ (t, x)) - loopChartHamiltonian I σ κ t x) :
     ω₀.hamiltonianVectorField (H' t) z = 0 := by
   have hκt : MDifferentiableAt 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) z :=
-    (((hκ _ ⟨mem_univ _, hz⟩).contMDiffAt
-      ((isOpen_univ.prod hU).mem_nhds ⟨mem_univ _, hz⟩)).mdifferentiableAt (by simp)).comp
-        z (mdifferentiableAt_const.prodMk mdifferentiableAt_id)
+    (mdifferentiableAt_loopChart hκ hU t hz).comp z
+      (mdifferentiableAt_const.prodMk mdifferentiableAt_id)
   have hX := mfderiv_apply_hamiltonianVectorField_add_loopChartField (hsymp t) hz hκt
     (hinv t z hz) hH hσ
     (hasFDerivAt_loopChartHamiltonian_of_isSymplecticMapOn hθc hU hU₀ hκ hinv hsymp hσ t hz) hH'
@@ -1018,7 +1023,6 @@ theorem isNondegenerateFixedPt_timeDependentFlowOf_iff_loopChart [T2Space M]
   obtain ⟨A, hA⟩ := hinv 0 z hz
   rw [← hA] at hconj
   have : FiniteDimensional ℝ E := A.toLinearEquiv.finiteDimensional
-  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   rw [isNondegenerateFixedPt_iff_not_hasEigenvalue_one
     ((timeDependentFlowOf_eq_of_forall_hasMFDerivAt hX hγ 0 1).trans (hκ₁ z))
     (mdifferentiableAt_timeDependentFlowOf hX
