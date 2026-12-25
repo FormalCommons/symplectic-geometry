@@ -7,7 +7,9 @@ module
 
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Geometric
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.MapEquiv
+public import TauCeti.Analysis.Convex.SimplicialComplex.Map
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Convex
 import SymplecticGeometry.Data.Finsupp.Basic
 
 /-!
@@ -20,6 +22,12 @@ ordered triangulation by the vertex scheme of `L` asks, this file gives them a t
 `Geometry.SimplicialComplex.Vertex L`, which carries no order, and transports Tau Ceti's vertex
 scheme `Geometry.SimplicialComplex.vertexScheme` and its realization onto it.
 
+A map `f` that is injective on the space of `L` and affine on each closed simplex carries `L` to
+Tau Ceti's image complex `L.map f hf haff`. It then identifies the vertex types of the two
+complexes, as a simplicial isomorphism of their vertex schemes, and takes a point with given
+barycentric coordinates to the point with the same coordinates on the image vertices, since on
+each simplex `f` agrees with an affine map (`AbstractSimplicialComplex.apply_linearExtension`).
+
 ## Main definitions
 
 * `Geometry.SimplicialComplex.Vertex`: the vertices of `L`, as a type of their own.
@@ -29,6 +37,8 @@ scheme `Geometry.SimplicialComplex.vertexScheme` and its realization onto it.
   `Vertex L`.
 * `Geometry.SimplicialComplex.Vertex.realizationHomeomorph`: the homeomorphism between its
   realization and that of Tau Ceti's vertex scheme of `L`.
+* `Geometry.SimplicialComplex.Vertex.equivMap`: the bijection `v ↦ f v` from the vertices of `L`
+  onto those of its image under a simplexwise affine injection `f`.
 
 ## Main results
 
@@ -38,6 +48,10 @@ scheme `Geometry.SimplicialComplex.vertexScheme` and its realization onto it.
   the set of points of a finite set of vertices.
 * `Geometry.SimplicialComplex.Vertex.realizationToAmbient_realizationHomeomorph`: the point of
   the ambient space that a point of the relabelled realization represents.
+* `Geometry.SimplicialComplex.Vertex.map_equivMap`: `equivMap` carries the faces of the vertex
+  scheme of `L` onto those of the vertex scheme of the image.
+* `Geometry.SimplicialComplex.Vertex.apply_linearCombination_val`: `f` keeps the barycentric
+  coordinates of a point, read on the vertices along `equivMap`.
 
 ## References
 
@@ -195,6 +209,103 @@ theorem realizationToAmbient_realizationHomeomorph {F : Type*} [AddCommGroup F] 
   have h : Subtype.val ∘ equivVertices K = Vertex.val := funext (coe_equivVertices_apply K)
   rw [realizationToAmbient_apply, realizationHomeomorph_apply_val,
     Finsupp.linearCombination_mapDomain, h]
+
+end Vertex
+
+/-! ### The vertices of the image under a simplexwise affine injection -/
+
+namespace Vertex
+
+section Map
+
+variable {𝕜 E F : Type*} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] [AddCommGroup E]
+  [Module 𝕜 E] [AddCommGroup F] [Module 𝕜 F] (L : SimplicialComplex 𝕜 E) {f : E → F}
+  (hf : Set.InjOn f L.space)
+  (haff : ∀ s ∈ L.faces, ∃ g : E →ᵃ[𝕜] F, Set.EqOn f g (convexHull 𝕜 (s : Set E)))
+
+/-- Let `f` be injective on the space of `L` and affine on each of its closed simplices. Then `f`
+maps the vertices of `L` bijectively onto those of the image complex `L.map f hf haff`
+(Tau Ceti's `Geometry.SimplicialComplex.map`). -/
+def equivMap : Vertex L ≃ Vertex (L.map f hf haff) :=
+  Equiv.ofBijective
+    (fun v => ⟨f v.val, by rw [vertices_map]; exact Set.mem_image_of_mem f v.property⟩)
+    ⟨fun v w h => Vertex.ext <| hf (L.vertices_subset_space v.property)
+      (L.vertices_subset_space w.property) (congrArg Vertex.val h), fun w => by
+      obtain ⟨x, hx, hxw⟩ := (Set.ext_iff.1 (vertices_map (hf := hf) (haff := haff)) w.val).1
+        w.property
+      exact ⟨⟨x, hx⟩, Vertex.ext hxw⟩⟩
+
+@[simp]
+theorem equivMap_apply_val (v : Vertex L) : (equivMap L hf haff v).val = f v.val :=
+  (rfl)
+
+/-- The inverse of `equivMap` sends a vertex of the image to its preimage under `f` in the space
+of `L`. -/
+theorem equivMap_symm_apply_val (w : Vertex (L.map f hf haff)) :
+    ((equivMap L hf haff).symm w).val = Function.invFunOn f L.space w.val := by
+  conv_rhs => rw [← Equiv.apply_symm_apply (equivMap L hf haff) w, equivMap_apply_val]
+  exact (hf.leftInvOn_invFunOn (L.vertices_subset_space (Vertex.property _))).symm
+
+/-- The inverse of `equivMap` sends the image `f v` of a vertex `v` of `L` back to `v`. -/
+@[simp]
+theorem equivMap_symm_mk_apply (v : Vertex L) (h) :
+    (equivMap L hf haff).symm ⟨f v.val, h⟩ = v :=
+  (equivMap L hf haff).symm_apply_eq.2 (Vertex.ext (equivMap_apply_val L hf haff v))
+
+-- Not `@[simp]`: the head of its left side is the variable `f` (`warning.simp.varHead`).
+/-- The map `f` sends the preimage under `equivMap` of a vertex `w` of the image to `w`. -/
+theorem apply_equivMap_symm_apply_val (w : Vertex (L.map f hf haff)) :
+    f ((equivMap L hf haff).symm w).val = w.val := by
+  rw [← equivMap_apply_val L hf haff, Equiv.apply_symm_apply]
+
+variable {L hf haff} in
+/-- The points of the image of a finite set of vertices under `equivMap` are the images under `f`
+of their points. -/
+theorem map_val_image_equivMap [DecidableEq (Vertex (L.map f hf haff))] [DecidableEq F]
+    (σ : Finset (Vertex L)) :
+    (σ.image (equivMap L hf haff)).map ⟨Vertex.val, val_injective⟩ =
+      (σ.map ⟨Vertex.val, val_injective⟩).image f := by
+  ext x
+  simp
+
+/-- The bijection of vertices `equivMap` carries the faces of the vertex scheme of `L` onto those
+of the vertex scheme of the image `L.map f hf haff`. -/
+theorem map_equivMap [DecidableEq (Vertex (L.map f hf haff))] :
+    (vertexScheme L).toPreAbstractSimplicialComplex.map (equivMap L hf haff).toEmbedding =
+      (vertexScheme (L.map f hf haff)).toPreAbstractSimplicialComplex := by
+  classical
+  refine SetLike.ext fun τ => ?_
+  simp only [PreAbstractSimplicialComplex.mem_map_iff, mem_toPreAbstractSimplicialComplex,
+    Equiv.coe_toEmbedding, mem_vertexScheme_iff, mem_map_faces]
+  constructor
+  · rintro ⟨σ, hσ, rfl⟩
+    exact ⟨_, hσ, by rw [map_val_image_equivMap, Finset.coe_image]⟩
+  · rintro ⟨s, hs, hsτ⟩
+    obtain ⟨σ, rfl⟩ := exists_map_val_eq_of_mem_faces hs
+    refine ⟨σ, hs, Finset.map_injective
+      (⟨Vertex.val, val_injective⟩ : Vertex (L.map f hf haff) ↪ F) ?_⟩
+    rw [map_val_image_equivMap, ← Finset.coe_inj, Finset.coe_image, hsτ]
+
+end Map
+
+/-- Let `f` be injective on the space of a real complex `L` and affine on each of its closed
+simplices. For a point `y` of the realization of the vertex scheme of `L`, `f` sends the point of
+the ambient space with barycentric coordinates `y` to the point with the same barycentric
+coordinates on the image vertices, carried along `equivMap`. -/
+theorem apply_linearCombination_val {E F : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGroup F]
+    [Module ℝ F] {L : SimplicialComplex ℝ E} {f : E → F} {hf : Set.InjOn f L.space}
+    {haff : ∀ s ∈ L.faces, ∃ g : E →ᵃ[ℝ] F, Set.EqOn f g (convexHull ℝ (s : Set E))}
+    (y : Realization (vertexScheme L)) :
+    f (Finsupp.linearCombination ℝ Vertex.val y.val) =
+      Finsupp.linearCombination ℝ Vertex.val (Finsupp.mapDomain (equivMap L hf haff) y.val) := by
+  have h (σ : Finset (Vertex L)) (hσ : σ ∈ vertexScheme L) :
+      ∃ g : E →ᵃ[ℝ] F, Set.EqOn f g (convexHull ℝ (Vertex.val '' (σ : Set (Vertex L)))) := by
+    simpa using haff _ (mem_vertexScheme_iff.1 hσ)
+  have hy := apply_linearExtension h y
+  rw [linearExtension_apply, linearExtension_apply] at hy
+  have hval : Vertex.val ∘ equivMap L hf haff = f ∘ Vertex.val :=
+    funext (equivMap_apply_val L hf haff)
+  rw [hy, Finsupp.linearCombination_mapDomain, hval]
 
 end Vertex
 
