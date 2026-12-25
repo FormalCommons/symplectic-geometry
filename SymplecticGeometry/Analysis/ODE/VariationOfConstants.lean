@@ -14,6 +14,7 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import TauCeti.Analysis.ODE.VariationOfConstants
 import SymplecticGeometry.Analysis.InnerProductSpace.Orthonormal
 import SymplecticGeometry.Analysis.ODE.Linear
+import SymplecticGeometry.Analysis.ODE.ExpKernelInequality
 
 /-!
 # Variation of constants for diagonal linear equations
@@ -43,6 +44,10 @@ inequalities (`Orthonormal.abs_sum_mul_mul_inner_le`) and Parseval's identity
 * `SymplecticGeometry.eq_neg_integral_Ioi_of_hasDerivWithinAt`: the backward formula.
 * `HilbertBasis.norm_le_of_hasDerivWithinAt_inner`: the norm bound for a diagonal system with a
   spectral gap.
+* `HilbertBasis.exists_norm_le_mul_exp_of_hasDerivWithinAt_inner`: exponential decay at the rate
+  `μ` of a bounded solution whose right-hand side satisfies `‖g s‖ ≤ ε s ‖u s‖ + C e^{-ν s}` for
+  `s` large, with `ε → 0` and `μ ≤ ν`, from the norm bound and
+  `SymplecticGeometry.exists_le_mul_exp_neg_of_le_integral_exp_kernel`.
 
 ## References
 
@@ -280,6 +285,55 @@ theorem norm_le_of_hasDerivWithinAt_inner (b : HilbertBasis ι ℝ H) {lam : ι 
   have hN : 0 ≤ N := Real.sqrt_nonneg _
   rw [← Real.sq_sqrt (Finset.sum_nonneg fun i _ ↦ sq_nonneg _)] at hle ⊢
   exact pow_le_pow_left₀ hN (by nlinarith) 2
+
+/-- **Exponential decay of a solution of a diagonal system with a spectral gap.** Let `b` be a
+Hilbert basis of a real Hilbert space, and let `u` and `g` be curves with
+`⟪b i, u⟫' = -λ_i ⟪b i, u⟫ + ⟪b i, g⟫` on `[s₀, ∞)` for every `i`, where no `λ_i` lies in the
+open interval `(-c, μ + c)`, with `c > 0` and `0 ≤ μ`. Let `u` be bounded and `g` a.e.-strongly
+measurable on `[s₀, ∞)`, and let `‖g s‖ ≤ ε s * ‖u s‖ + C * e^{-ν s}` for `s` large, where
+`ε → 0` at `+∞` and `μ ≤ ν`. Then `‖u s‖ ≤ C' * e^{-μ s}` for some `C'` and every `s ≥ s₀`. -/
+theorem exists_norm_le_mul_exp_of_hasDerivWithinAt_inner (b : HilbertBasis ι ℝ H) {lam : ι → ℝ}
+    {μ c ν C s₀ : ℝ} (hc : 0 < c) (hgap : ∀ i, lam i ≤ -c ∨ μ + c ≤ lam i) (hμ : 0 ≤ μ)
+    (hμν : μ ≤ ν) {u g : ℝ → H} (hu : ∃ M, ∀ s ∈ Ici s₀, ‖u s‖ ≤ M)
+    (hgm : AEStronglyMeasurable g (volume.restrict (Ici s₀)))
+    (hderiv : ∀ i, ∀ s ∈ Ici s₀, HasDerivWithinAt (fun s ↦ ⟪b i, u s⟫)
+      (-lam i * ⟪b i, u s⟫ + ⟪b i, g s⟫) (Ici s₀) s)
+    {ε : ℝ → ℝ} (hε : Tendsto ε atTop (𝓝 0))
+    (hg : ∀ᶠ s in atTop, ‖g s‖ ≤ ε s * ‖u s‖ + C * Real.exp (-ν * s)) :
+    ∃ C', ∀ s ≥ s₀, ‖u s‖ ≤ C' * Real.exp (-μ * s) := by
+  obtain ⟨M, hM⟩ := hu
+  obtain ⟨s₂, hs₂⟩ := eventually_atTop.1 ((hε.eventually_le_const one_pos).and hg)
+  set s₁ := max s₀ s₂
+  have hsub : Ici s₁ ⊆ Ici s₀ := Ici_subset_Ici.2 (le_max_left _ _)
+  have hle : ∀ σ ≥ s₁, ε σ ≤ 1 ∧ ‖g σ‖ ≤ ε σ * ‖u σ‖ + C * Real.exp (-ν * σ) :=
+    fun σ hσ ↦ hs₂ σ ((le_max_right _ _).trans hσ)
+  -- Past `s₁` the right-hand side is bounded, so variation of constants applies from `s₁`.
+  have hgB : ∃ M', ∀ σ ∈ Ici s₁, ‖g σ‖ ≤ M' := by
+    refine ⟨M + |C| * Real.exp (-ν * s₁), fun σ hσ ↦ (hle σ hσ).2.trans ?_⟩
+    have h1 : ε σ * ‖u σ‖ ≤ M :=
+      (mul_le_of_le_one_left (norm_nonneg _) (hle σ hσ).1).trans (hM σ (hsub hσ))
+    have h2 : C * Real.exp (-ν * σ) ≤ |C| * Real.exp (-ν * s₁) :=
+      mul_le_mul (le_abs_self C) (Real.exp_le_exp.2 (by nlinarith [mem_Ici.1 hσ]))
+        (Real.exp_pos _).le (abs_nonneg C)
+    linarith
+  have hvar : ∀ s ≥ s₁, ‖u s‖ ≤ ‖u s₁‖ * Real.exp (-(μ + c) * (s - s₁)) +
+      (∫ σ in s₁..s, Real.exp (-(μ + c) * (s - σ)) * ‖g σ‖) +
+      ∫ σ in Ioi s, Real.exp (-c * (σ - s)) * ‖g σ‖ := fun s hs ↦ by
+    rw [mul_comm ‖u s₁‖]
+    exact b.norm_le_of_hasDerivWithinAt_inner hc hgap ⟨M, fun σ hσ ↦ hM σ (hsub hσ)⟩
+      (hgm.mono_set hsub) hgB (fun i σ hσ ↦ (hderiv i σ (hsub hσ)).mono hsub) hs
+  obtain ⟨C₁, hC₁⟩ := SymplecticGeometry.exists_le_mul_exp_neg_of_le_integral_exp_kernel
+    (f := fun s ↦ ‖u s‖) (h := fun s ↦ ‖g s‖) (K := ‖u s₁‖) (lt_add_of_pos_right μ hc) hc hμν
+    (fun s _ ↦ norm_nonneg _) ⟨M, by rintro _ ⟨s, hs, rfl⟩; exact hM s (hsub hs)⟩
+    ⟨1, by rintro _ ⟨s, hs, rfl⟩; exact (hle s hs).1⟩ hε (fun σ hσ ↦ (hle σ hσ).2) hvar
+  -- Before `s₁`, the bound is the boundedness of `u`.
+  refine ⟨max C₁ (max M 0 * Real.exp (μ * s₁)), fun s hs ↦ ?_⟩
+  rcases le_or_gt s₁ s with h | h
+  · exact (hC₁ s h).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.exp_pos _).le)
+  · refine (hM s hs).trans ((le_max_left M 0).trans ?_)
+    refine le_trans ?_ (mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.exp_pos _).le)
+    rw [mul_assoc, ← Real.exp_add]
+    exact le_mul_of_one_le_right (le_max_right _ _) (Real.one_le_exp (by nlinarith))
 
 end HilbertBasis
 
