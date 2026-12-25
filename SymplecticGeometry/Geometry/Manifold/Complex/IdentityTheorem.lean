@@ -8,8 +8,8 @@ module
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 import Mathlib.Analysis.Analytic.Uniqueness
-import Mathlib.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Manifold.IsManifold.ExtChartAt
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 
 /-!
@@ -56,10 +56,9 @@ theorem MDifferentiableOn.analyticAt_extChartAt_comp {Φ : F → M} {s : Set F}
   refine DifferentiableOn.analyticAt_of_finiteDimensional (s := interior O) (fun w hw ↦ ?_)
     (interior_mem_nhds.2 hO)
   have hwO := interior_subset hw
-  have hw' : MDifferentiableAt 𝓘(ℂ, F) 𝓘(ℂ, E) (extChartAt 𝓘(ℂ, E) p ∘ Φ) w :=
-    (mdifferentiableAt_extChartAt hwO.2).comp w
-      (hΦ.mdifferentiableAt (mem_interior_iff_mem_nhds.1 hwO.1))
-  exact (mdifferentiableAt_iff_differentiableAt.1 hw').differentiableWithinAt
+  have hw' := hΦ.mdifferentiableAt (mem_interior_iff_mem_nhds.1 hwO.1)
+  have hwp : Φ w ∈ (extChartAt 𝓘(ℂ, E) p).source := by rw [extChartAt_source]; exact hwO.2
+  exact (hw'.differentiableAt_extChartAt_comp hwp).differentiableWithinAt
 
 /-- **Identity theorem for holomorphic maps into a complex manifold.** Two maps from a
 finite-dimensional complex space into a Hausdorff complex manifold `M`, holomorphic on a
