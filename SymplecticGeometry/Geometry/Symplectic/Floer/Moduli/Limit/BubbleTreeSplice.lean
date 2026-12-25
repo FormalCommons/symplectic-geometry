@@ -14,12 +14,14 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTr
 Given a rooted tree of bubble levels `T : BubbleLevelTree w₀`, a level `j` of `T`, a tree
 `R : BubbleLevelTree (T.w j)` pinned at the bubbling point of `j`, and a leaf `l` of `R`, the
 spliced tree `SymplecticGeometry.Floer.BubbleLevelTree.splice` cuts the edge between `j` and its
-parent `i` and puts `R` there: its levels are those of `T` and those of `R` other than `l`; the
-root of `R` becomes a child of `i`, found at `T.w j`; the level `j` takes the place of `l`, with
-the parent and the bubbling point that `l` has in `R`; every other level keeps its parent and its
-bubbling point. When `j` is the root of `T`, so that `R` is pinned at `w₀`, the root of `R`
-becomes the root of the spliced tree, and the root of `T` hangs where `l` was: this puts `R`
-above the root of `T`; when moreover `l` is the root of `R`, the root of `T` stays the root.
+parent `i` and puts `R` there. Its levels are those of `T` and those of `R` other than `l`. When
+`l` is not the root of `R`, the root of `R` becomes a child of `i`, found at `T.w j`; the level
+`j` takes the place of `l`, with the parent and the bubbling point that `l` has in `R`; every
+other level keeps its parent and its bubbling point. When moreover `j` is the root of `T`, so
+that `R` is pinned at `w₀`, the root of `R` becomes the root of the spliced tree, and the root of
+`T` hangs where `l` was: this puts `R` above the root of `T`. When `l` is the root of `R`, for
+any `j`, the leaf `l` is the only level of `R`, and the spliced tree is `T` again: every level,
+`j` included, keeps its parent and its bubbling point.
 This is how constant levels are put into a neck of a tree of spheres, in the proof of
 Theorem 5.3.1 of McDuff and Salamon.
 
@@ -300,11 +302,13 @@ theorem insertAt_parent : (T.insertAt j R l hleaf).parent = insertParent T j R l
   rfl
 
 /-- **The tree `R` spliced into the edge above the level `j` of `T`, at the leaf `l` of `R`.**
-Its levels are those of `T` and those of `R` other than `l`. The root of `R`, pinned at `T.w j`,
-becomes a child of the parent of `j`, found at `T.w j`; when `j` is the root of `T` (so that `R`
-is pinned at `w₀`), it becomes the root, unless it is `l`. The level `j` takes the place of
-`l`, with the parent and the bubbling point of `l` in `R`. Every other level keeps its parent and
-its bubbling point.
+Its levels are those of `T` and those of `R` other than `l`. When `l` is not the root of `R`, the
+root of `R`, pinned at `T.w j`, becomes a child of the parent of `j`, found at `T.w j`, or the
+root when `j` is the root of `T` (so that `R` is pinned at `w₀`); the level `j` takes the place
+of `l`, with the parent and the bubbling point of `l` in `R`; every other level keeps its parent
+and its bubbling point. When `l` is the root of `R`, for any `j`, the leaf `l` is the only level
+of `R`, and the spliced tree is `T` again: every level, `j` included, keeps its parent and its
+bubbling point.
 
 It is `insertAt` with the level `l`, whose only child is `j`, taken out by `erase`. It is a plain
 definition, so that `simp` does not unfold it: its levels are matched with the levels of
@@ -579,8 +583,8 @@ in `R`, and `j` when `r` is the parent of `l`. -/
 theorem splice_parent_eq_some_spliceInr_iff {x : (T.splice j R l hleaf).ι}
     {r : {r : R.ι // r ≠ l}} :
     (T.splice j R l hleaf).parent x = some (T.spliceInr j R l hleaf r) ↔
-      (∃ r₀ : {r : R.ι // r ≠ l}, x = T.spliceInr j R l hleaf r₀ ∧ R.parent r₀ = some r) ∨
-        (x = T.spliceInl j R l hleaf j ∧ R.parent l = some r) := by
+      (∃ r₀ : {r : R.ι // r ≠ l}, x = T.spliceInr j R l hleaf r₀ ∧ R.parent r₀ = some r.val) ∨
+        (x = T.spliceInl j R l hleaf j ∧ R.parent l = some r.val) := by
   induction x using splice_induction with
   | inl c =>
     rw [splice_parent_eq_some_iff, spliceEquiv_symm_spliceInl, spliceEquiv_symm_spliceInr]
