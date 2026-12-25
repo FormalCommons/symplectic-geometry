@@ -279,8 +279,8 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
   exact D.exists_continuousOn_mem_paramChains_succ_of_discs hΦ hr' hread' hΦ' hΦc' hA hτ₀ hδ₁
     hδ₂ hΓL hΓc (fun p hp ↦ by rw [hΓ00 p hp]; exact hR) (O := O)
     (fun p hp ↦ by
-      rwa [hΓ00 p hp, NegGradientBoxChart.read_eq_symm_add, ContinuousLinearEquiv.apply_symm_apply,
-        map_zero, Submodule.coe_zero, add_zero, ← hTz])
+      rwa [hΓ00 p hp, NegGradientBoxChart.read_zero_right,
+        ContinuousLinearEquiv.apply_symm_apply, ← hTz])
     (pr := fun w ↦ Submodule.projectionOnto _ C hC ((D.B (k + 1)).stableEquivRange w - ⟨z', hPz'⟩))
     (fun τ hτ p hp s hs v hv ↦ (hslice τ hτ p hp s hs v hv).2) hνc hν hcover hPc hmc hm hPh
 
