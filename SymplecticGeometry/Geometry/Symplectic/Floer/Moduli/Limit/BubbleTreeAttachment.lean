@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTr
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Neck.Attachment
 import TauCeti.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
+import TauCeti.Topology.Algebra.Order.Field
 
 /-!
 # Attachment of the levels of a bubble tree, for data at converging parameters
@@ -29,6 +30,13 @@ between them, with a threshold that depends only on the data over `C × D`.
 
 In the namespace `TauCeti.SmoothTwoForm`:
 
+* `IsBubbleLevel.tendsto_const_mul_mul_scale_div`, `IsBubbleLevel.tendsto_comp_smul_cocompact` and
+  `IsBubbleLevel.eventually_tendsto_comp_smul`: a level read at `k` times its composed scale, for
+  `k > 0`: that scale is small against the outer scale, the sphere `w ↦ v (k w)` tends to the
+  limit of the level at infinity, and the rescalings converge to it near infinity;
+* `SymplecticGeometry.exists_pos_neck_zero_one_of_root_neck`: the bounds on a root neck whose
+  annulus starts at `2 ε'ₙ` are the bounds on the neck of a level of the rescalings at centres
+  `0` by scales `1`, for the scale `8 ε'ₙ` and some neck radius `ρ > 0`;
 * `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_parametric`: for data at
   parameters in `C`, a level at `z` of the rescalings at centres `c'ₙ` by scales `κₙ` has its limit
   at infinity as the limit at `z` of any map to which these rescalings converge off `z`, under
@@ -80,9 +88,15 @@ that do not depend on `n` and `k = 1`. The first reads the level in the form of 
 `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_tendsto_rescale_of_floer_nested_parametric`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Compactness/Neck/Attachment.lean`), in place of Tau
 Ceti's `IsNondegenerate.exists_pos_forall_eq_of_tendsto_rescale_of_floer_nested`: the bubble is
-the level at `c'ₙ + κₙ s''ₙ` by `k κₙ ε''ₙ`, converging near infinity to `w ↦ v''(k w)`. The
-third applies the first with the parent at `cₙ` by `κₙ` as outer rescaling, which converges off
-`Z` to `v`; since `v` is continuous at `z`, its limit there is `v z`.
+the level at `c'ₙ + κₙ s''ₙ` by `k κₙ ε''ₙ`, converging near infinity to `w ↦ v''(k w)`, as the
+three `IsBubbleLevel` lemmas above say; the ratio of the scales comes from Tau Ceti's
+`TauCeti.tendsto_mul_nhdsGT_zero`, and the homothety by `k` is proper
+(`Complex.tendsto_equivRealProdCLM_smul_cocompact`). The second takes its hypotheses from
+`SymplecticGeometry.exists_pos_neck_zero_one_of_root_neck`, which chooses `ρ` so small that the
+annuli of radius at most `2 ρ` about the centres eventually lie in `U`
+(`Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem`). The third applies the first
+with the parent at `cₙ` by `κₙ` as outer rescaling, which converges off `Z` to `v`; since `v` is
+continuous at `z`, its limit there is `v z`.
 
 The constant `k` is there for the trees of `IsBubbleTreeNeck`, whose annulus bound starts at
 `2 κₙ ε''ₙ`, that is at a quarter of the child scale `8 κₙ ε''ₙ`, and for the root-neck bounds of
@@ -201,7 +215,106 @@ theorem BubbleTreeSpheres.isAttached_sphere
   SymplecticGeometry.Floer.BubbleLevelTree.isAttached_iff.2 fun a b hab ↦
     T.sphere_infty_eq_of_parent_eq_some hab (hatt b _ (T.mapsTo_w b hab)) (hT.unit a).2
 
+section Scale
+
+variable {ε' : ℕ → ℝ} {s' : ℕ → ℝ × ℝ} {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {q : M}
+  {m' : ℝ × ℝ → ℝ} {a k : ℝ}
+
+/-- **The scale of a level against the outer scale.** For a level
+`IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` of the rescalings at centres `sₙ` by eventually
+positive scales `εₙ`, and `k > 0`, the ratio `k (εₙ ε'ₙ) / εₙ` of `k` times the composed scale to
+the outer scale tends to `0⁺`. -/
+theorem IsBubbleLevel.tendsto_const_mul_mul_scale_div
+    (h : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a) (hε : ∀ᶠ n in atTop, 0 < ε n)
+    (hk : 0 < k) :
+    Tendsto (fun n ↦ k * (ε n * ε' n) / ε n) atTop (𝓝[>] 0) :=
+  (TauCeti.tendsto_mul_nhdsGT_zero (.of_forall fun _ ↦ hk) tendsto_const_nhds
+    h.tendsto_scale).congr' (hε.mono fun n hn ↦ by rw [eq_div_iff hn.ne']; ring)
+
+/-- **The sphere of a level, rescaled, at infinity.** For a level
+`IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` and `k ≠ 0`, the map `w ↦ v (k w)`, read in the
+complex coordinate `w`, tends to the limit `q` of the level at infinity. -/
+theorem IsBubbleLevel.tendsto_comp_smul_cocompact
+    (h : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a) (hk : k ≠ 0) :
+    Tendsto (fun w : ℂ ↦ v (equivRealProdCLM (k • w))) (cocompact ℂ) (𝓝 q) :=
+  h.tendsto_cocompact.comp (Complex.tendsto_equivRealProdCLM_smul_cocompact hk)
+
+/-- **A level read at a multiple of its scale.** For a level
+`IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` and `k ≠ 0`, at every point `w` of `ℂ` outside a
+compact set, the rescalings of the `uₙ` at the composed centres `sₙ + εₙ s'ₙ` by `k` times the
+composed scales `εₙ ε'ₙ` converge at `w`, through `e`, to `v (k w)`. -/
+theorem IsBubbleLevel.eventually_tendsto_comp_smul
+    (h : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a) (hk : k ≠ 0) :
+    ∀ᶠ w in cocompact ℂ, Tendsto (fun n ↦ e (u n (equivRealProdCLM
+      (equivRealProdCLM.symm (s n + ε n • s' n) + (k * (ε n * ε' n)) • w)))) atTop
+      (𝓝 (e (v (equivRealProdCLM (k • w))))) := by
+  filter_upwards [Complex.tendsto_equivRealProdCLM_smul_cocompact hk
+    Z.finite_toSet.isCompact.compl_mem_cocompact] with w hw
+  refine (h.tendstoLocallyUniformlyOn.tendsto_at hw).congr fun n ↦ ?_
+  simp only [comp_apply, map_add, map_smul, ContinuousLinearEquiv.apply_symm_apply, smul_smul]
+  ring_nf
+
+end Scale
+
 end Tree
+
+/-- **The bounds of a root neck, read at centres `0` and scales `1`.** Let `gₙ` be functions on
+`ℝ × ℝ`, such as the energy densities of maps `uₙ`, let centres `s'ₙ` tend to `z`, let `U` be a
+neighbourhood of `z` and let `δ ≤ δ₀`. Suppose that, for the annuli of `ℂ` about `s'ₙ` and the
+integrals of `gₙ` over them, read in the complex coordinate `w`, the outer collars
+`r / 2 ≤ |w - s'ₙ| ≤ 3 r / 2` (for small `r > 0`) and the inner collars
+`R ε'ₙ / 2 ≤ |w - s'ₙ| ≤ 3 R ε'ₙ / 2` (for large `R`) eventually carry arbitrarily little, and
+that for small `ρ > 0` the annuli `2 ε'ₙ ≤ |w - s'ₙ| ≤ 2 ρ` eventually carry less than `δ`. Then
+there is `ρ > 0` such that these are the bounds on the neck about `0 + 1 • s'ₙ` of a level of
+the rescalings at centres `0` by scales `1`, for the scale `8 (1 ε'ₙ)`: the annulus
+`8 (1 ε'ₙ) / 4 ≤ |w - s'ₙ| ≤ 2 ρ 1` eventually lies in `U` and carries less than `δ₀`, and the
+inner collars at the radii `R 8 (1 ε'ₙ)` and the outer collars at the radii `r 1` eventually carry
+arbitrarily little. -/
+theorem _root_.SymplecticGeometry.exists_pos_neck_zero_one_of_root_neck
+    {g : ℕ → ℝ × ℝ → ℝ} {U : Set (ℝ × ℝ)} {z : ℝ × ℝ} {ε' : ℕ → ℝ} {s' : ℕ → ℝ × ℝ}
+    {δ δ₀ : ℝ} (hs' : Tendsto s' atTop (𝓝 z)) (hU : U ∈ 𝓝 z) (hδ : δ ≤ δ₀)
+    (hout : ∀ η > 0, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
+      ∫ w in {w : ℂ | r / 2 ≤ ‖w - equivRealProdCLM.symm (s' n)‖ ∧
+          ‖w - equivRealProdCLM.symm (s' n)‖ ≤ 3 * r / 2}, g n (equivRealProdCLM w) < η)
+    (hann : ∀ᶠ ρ in 𝓝[>] 0, ∀ᶠ n in atTop,
+      ∫ w in {w : ℂ | 2 * ε' n ≤ ‖w - equivRealProdCLM.symm (s' n)‖ ∧
+          ‖w - equivRealProdCLM.symm (s' n)‖ ≤ 2 * ρ}, g n (equivRealProdCLM w) < δ)
+    (hin : ∀ η > 0, ∀ᶠ R in atTop, ∀ᶠ n in atTop,
+      ∫ w in {w : ℂ | R * ε' n / 2 ≤ ‖w - equivRealProdCLM.symm (s' n)‖ ∧
+          ‖w - equivRealProdCLM.symm (s' n)‖ ≤ 3 * (R * ε' n) / 2},
+        g n (equivRealProdCLM w) < η) :
+    ∃ ρ > 0,
+      (∀ᶠ n in atTop, ∀ w ∈ {w : ℂ | 8 * (1 * ε' n) / 4 ≤
+          ‖w - equivRealProdCLM.symm (0 + (1 : ℝ) • s' n)‖ ∧
+          ‖w - equivRealProdCLM.symm (0 + (1 : ℝ) • s' n)‖ ≤ 2 * (ρ * 1)},
+        equivRealProdCLM w ∈ U) ∧
+      (∀ᶠ n in atTop, ∫ w in {w : ℂ | 8 * (1 * ε' n) / 4 ≤
+          ‖w - equivRealProdCLM.symm (0 + (1 : ℝ) • s' n)‖ ∧
+          ‖w - equivRealProdCLM.symm (0 + (1 : ℝ) • s' n)‖ ≤ 2 * (ρ * 1)},
+        g n (equivRealProdCLM w) < δ₀) ∧
+      (∀ η > 0, ∀ᶠ R in atTop, ∀ᶠ n in atTop,
+        ∫ w in {w : ℂ | R * (8 * (1 * ε' n)) / 2 ≤
+          ‖w - equivRealProdCLM.symm (0 + (1 : ℝ) • s' n)‖ ∧
+          ‖w - equivRealProdCLM.symm (0 + (1 : ℝ) • s' n)‖ ≤ 3 * (R * (8 * (1 * ε' n))) / 2},
+          g n (equivRealProdCLM w) < η) ∧
+      (∀ η > 0, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop, ∫ w in {w : ℂ | r * 1 / 2 ≤
+          ‖w - equivRealProdCLM.symm (0 + (1 : ℝ) • s' n)‖ ∧
+          ‖w - equivRealProdCLM.symm (0 + (1 : ℝ) • s' n)‖ ≤ 3 * (r * 1) / 2},
+          g n (equivRealProdCLM w) < η) := by
+  -- The neck radius `ρ`, so small that the annuli of radius at most `2 ρ` eventually lie in `U`.
+  obtain ⟨ρ, hρE, hρ, hρU⟩ := (hann.and (eventually_mem_nhdsWithin.and
+    (eventually_nhdsGT_zero_mul_left two_pos
+      (Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem hs' hU)))).exists
+  simp only [zero_add, one_smul, one_mul, mul_one]
+  refine ⟨ρ, hρ, ?_, ?_, fun η hη ↦ ?_, hout⟩
+  · filter_upwards [hρU] with n hn w hw
+    exact hn w hw.2
+  · filter_upwards [hρE] with n hn
+    rw [show 8 * ε' n / 4 = 2 * ε' n by ring]
+    exact hn.trans_le hδ
+  · filter_upwards [(tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 8)).eventually
+      (hin η hη)] with R hR
+    simpa only [fun x : ℝ ↦ show R * (8 * x) = 8 * R * x by ring, id] using hR
 
 
 variable {E H M F P : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -268,26 +381,14 @@ theorem IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_parame
       hC hD hF
   refine ⟨δ, hδ, fun J₀ p u Ω c' κ f z ε'' s'' Z'' v'' q'' m'' a'' ρ k hch hκ0 hρ hk hp hΩ hΩD
     hu hfl hAΩ hE hin hout hf ↦ ?_⟩
-  -- The homothety `w ↦ k w` of `ℂ` followed by the real coordinates is proper.
-  have hkcoc : Tendsto (fun w : ℂ ↦ equivRealProdCLM (k • w)) (cocompact ℂ)
-      (cocompact (ℝ × ℝ)) :=
-    equivRealProdCLM.toHomeomorph.isClosedEmbedding.tendsto_cocompact.comp
-      (Homeomorph.smulOfNeZero k hk.ne').isClosedEmbedding.tendsto_cocompact
   have hlim := h (s := fun n ↦ equivRealProdCLM.symm (c' n + κ n • s'' n))
     (c' := fun n ↦ equivRealProdCLM.symm (c' n)) (ε := fun n ↦ k * (κ n * ε'' n)) (κ := κ)
     (z₀ := equivRealProdCLM.symm z) (f := fun w ↦ f (equivRealProdCLM w))
-    (g := fun w ↦ v'' (equivRealProdCLM (k • w))) ?_ hκ0 hρ hp hΩ hΩD hu hfl hAΩ hE hin hout
-    ?_ ?_ ?_ (hch.tendsto_cocompact.comp hkcoc)
+    (g := fun w ↦ v'' (equivRealProdCLM (k • w))) (hch.tendsto_const_mul_mul_scale_div hκ0 hk)
+    hκ0 hρ hp hΩ hΩD hu hfl hAΩ hE hin hout ?_ ?_ (hch.eventually_tendsto_comp_smul hk.ne')
+    (hch.tendsto_comp_smul_cocompact hk.ne')
   · rw [← map_equivRealProdCLM_nhdsNE z]
     exact tendsto_map'_iff.2 hlim
-  · -- The ratio of the two scales is `k ε''ₙ`, which tends to `0⁺`.
-    have hk' : Tendsto (fun n ↦ k * ε'' n) atTop (𝓝[>] 0) := by
-      refine tendsto_nhdsWithin_iff.2 ⟨?_, (hch.tendsto_scale.eventually
-        self_mem_nhdsWithin).mono fun n hn ↦ mul_pos hk hn⟩
-      simpa using (tendsto_nhds_of_tendsto_nhdsWithin hch.tendsto_scale).const_mul k
-    refine hk'.congr' (hκ0.mono fun n hn ↦ ?_)
-    rw [eq_div_iff hn.ne']
-    ring
   · -- Read in the outer rescaling, the centres of the level are its centres `s''ₙ`, which tend
     -- to `z`.
     refine ((equivRealProdCLM.symm.continuous.tendsto z).comp hch.tendsto_center).congr'
@@ -298,11 +399,6 @@ theorem IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_parame
     filter_upwards [(map_equivRealProdCLM_nhdsNE z).le hf] with w hw
     simpa only [mem_preimage, mem_ofPred_eq, map_add, map_smul,
       ContinuousLinearEquiv.apply_symm_apply] using hw
-  · -- Near infinity, the level converges to `w ↦ v''(k w)`.
-    filter_upwards [hkcoc Z''.finite_toSet.isCompact.compl_mem_cocompact] with w hw
-    refine (hch.tendstoLocallyUniformlyOn.tendsto_at hw).congr fun n ↦ ?_
-    simp only [comp_apply, map_add, map_smul, ContinuousLinearEquiv.apply_symm_apply, smul_smul]
-    ring_nf
 
 /-- **A level of the rescalings at centres `0` and scales `1` is attached to the limit of the
 maps themselves, for data at parameters in a compact window.** With the Floer data and `δ₀` of
@@ -353,28 +449,14 @@ theorem IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_zero_o
     hω.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_parametric he he_inj hC hD hF
   refine ⟨δ₀, hδ₀, fun J₀ p u U f z ε' s' Z' v' q' m' a δ hl hδ hp hU hUD hzU hu hfl hout hann
     hin hf ↦ ?_⟩
-  -- The neck radius `ρ`, so small that the annuli of radius at most `2 ρ` eventually lie in `U`.
-  obtain ⟨ρ, hρE, hρ, hρU⟩ := (hann.and (eventually_mem_nhdsWithin.and
-    (eventually_nhdsGT_zero_mul_left two_pos
-      (Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem hl.tendsto_center
-        (hU.mem_nhds hzU))))).exists
-  have h8 : ∀ R x : ℝ, R * (8 * x) = 8 * R * x := fun _ _ ↦ by ring
-  -- The level is attached to the identity rescaling, of centres `0` and scales `1`, whose limit
-  -- off `z` is `f`, for the bubble scale `8 ε'ₙ`.
-  refine hroot (Ω := fun _ ↦ U) (k := 8) hl (.of_forall fun _ ↦ one_pos) (mem_Ioi.1 hρ)
-    (by norm_num) hp (.of_forall fun _ ↦ hU) (.of_forall fun _ ↦ hUD) hu hfl ?_ ?_
-    (fun η' hη' ↦ ?_) (fun η' hη' ↦ ?_) ?_
-  · filter_upwards [hρU] with n hn w hw
-    exact hn w (by simpa only [zero_add, one_smul, mul_one] using hw.2)
-  · filter_upwards [hρE] with n hn
-    simp only [zero_add, one_smul, one_mul, mul_one]
-    rw [show 8 * ε' n / 4 = 2 * ε' n by ring]
-    exact hn.trans_le hδ
-  · filter_upwards [(tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 8)).eventually
-      (hin η' hη')] with R hR
-    simpa only [zero_add, one_smul, one_mul, h8, id] using hR
-  · simpa only [zero_add, one_smul, mul_one] using hout η' hη'
-  · simpa only [zero_add, one_smul] using hf
+  -- The bounds on the root neck are those on the neck of the identity rescaling, of centres `0`
+  -- and scales `1`, for the bubble scale `8 ε'ₙ` and some neck radius `ρ`.
+  obtain ⟨ρ, hρ, hAU, hE, hin', hout'⟩ := SymplecticGeometry.exists_pos_neck_zero_one_of_root_neck
+    hl.tendsto_center (hU.mem_nhds hzU) hδ hout hann hin
+  -- The level is attached to the identity rescaling, whose limit off `z` is `f`.
+  refine hroot (Ω := fun _ ↦ U) (k := 8) hl (.of_forall fun _ ↦ one_pos) hρ (by norm_num) hp
+    (.of_forall fun _ ↦ hU) (.of_forall fun _ ↦ hUD) hu hfl hAU hE hin' hout' ?_
+  simpa only [zero_add, one_smul] using hf
 
 /-- **A child level of a bubble tree is attached to its parent at its bubbling point, for data at
 parameters in a compact window.** Under the hypotheses on the data of
