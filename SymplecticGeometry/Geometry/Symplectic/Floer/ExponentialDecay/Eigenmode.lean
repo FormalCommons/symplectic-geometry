@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Symplectic.Floer.AsymptoticOperator
 public import TauCeti.Analysis.Calculus.PeriodicDeriv
 public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
 import SymplecticGeometry.Analysis.Sobolev.Circle.OfContinuousMap
+import SymplecticGeometry.Geometry.Symplectic.Floer.Sobolev.Stationary
 import TauCeti.Analysis.Sobolev.Circle.LinearODE.Eigenbasis
 
 /-!
@@ -113,8 +114,7 @@ theorem ofContinuousMap_liftCurry_stationaryCylinderOperator :
     toContinuousMap_circleSobolevSlice, ← map_sub, ← map_smul, ← map_add]
   congr 1
   refine TauCeti.AddCircle.continuousMap_ext_coe fun t ↦ ?_
-  simp [Floer.stationaryCylinderOperator_def, stdComplexLineReal_eq, stdComplexLineImag_eq,
-    smul_sub]
+  simp [Floer.stationaryCylinderOperator_ofComplexModule, smul_sub]
 
 /-- **The eigenmode equation.** Let `S` be infinitesimally symplectic, and let `a ∈ H¹` be an
 eigenvector of the asymptotic operator `A = i (d/dt - S)`: `A a = λ ι a`, with `ι : H¹ → H⁰` the

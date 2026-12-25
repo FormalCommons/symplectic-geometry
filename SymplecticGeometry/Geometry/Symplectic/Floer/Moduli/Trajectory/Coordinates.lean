@@ -60,9 +60,9 @@ read off as a map on the glued curve.
   spheres has the coordinates of its point of attachment.
 * `SymplecticGeometry.Floer.TrajectoryDomain.exists_cylinderPoint_eq_or_exists_spherePoint_eq`:
   every point of the punctured domain is a `cylinderPoint` or a `spherePoint`.
-* `SymplecticGeometry.Floer.TrajectoryDomain.spherePoint_flagPoint_parentDart`: the point of a
-  component at its node toward its parent and the point of the parent toward it are one point of
-  the punctured domain.
+* `SymplecticGeometry.Floer.TrajectoryDomain.spherePoint_flagPoint_parentDart_of_parent_eq_some`:
+  the point of a component at its node toward its parent and the point of the parent toward it
+  are one point of the punctured domain.
 * `SymplecticGeometry.Floer.TrajectoryDomain.joined_spherePoint_cylinderPoint`: in the punctured
   domain, every point of a component that is not a cylinder is joined by a path to every point
   of the cylinder to which it is attached, through the components of the dual tree between them.
@@ -351,26 +351,18 @@ theorem continuous_spherePoint {v : D.V} (hv : v ∉ range D.cylinders) :
   (continuous_quot_mk.comp (continuous_sigmaMk (σ := fun _ : D.V ↦ OnePoint ℂ) (i := v))).subtype_mk
     fun z ↦ D.mk_mem_punctured_of_notMem_range hv z
 
-/-- **The node toward the cylinder, in the glued curve.** The flag point on a component `v` of its
-branch toward its attached cylinder, `D.parentDart v`, is glued to the flag point of the reverse
-branch on the component at the other end of that branch. -/
-theorem mk_flagPoint_parentDart (v : {v // v ∉ range D.cylinders}) :
-    Quotient.mk (gluedRelSetoid D.data) ⟨v.val, (flagPoint D.data (D.parentDart v)).2⟩ =
-      Quotient.mk (gluedRelSetoid D.data) ⟨(serreGraph D.data).tgt (D.parentDart v),
-        (flagPoint D.data ((serreGraph D.data).rev (D.parentDart v))).2⟩ := by
-  rw [← src_parentDart v]
-  exact mk_src_flagPoint_eq_mk_tgt_flagPoint_rev (D.parentDart v)
-
 /-- **The node between a component and its parent.** If `u` is the parent of `v`, the point of `v`
 at its node toward `u` (the flag point of `D.parentDart v`) and the point of `u` toward `v` are
 the same point of the punctured domain. -/
-theorem spherePoint_flagPoint_parentDart {v u : {v // v ∉ range D.cylinders}}
+theorem spherePoint_flagPoint_parentDart_of_parent_eq_some {v u : {v // v ∉ range D.cylinders}}
     (h : D.parent v = some u) :
     D.spherePoint v.property (flagPoint D.data (D.parentDart v)).2 =
       D.spherePoint u.property (D.flagPointToward u.val v.val) := by
+  have hglue := mk_src_flagPoint_eq_mk_tgt_flagPoint_rev (D.parentDart v)
+  rw [src_parentDart] at hglue
   refine Subtype.ext ?_
-  rw [coe_spherePoint, coe_spherePoint, mk_flagPoint_parentDart,
-    flagPoint_rev_parentDart_of_parent_eq_some h, parent_eq_some_iff.1 h]
+  rw [coe_spherePoint, coe_spherePoint, hglue, flagPoint_rev_parentDart_of_parent_eq_some h,
+    parent_eq_some_iff.1 h]
 
 /-- **The node of a root.** If a component `v` that is not a cylinder has no parent, the point of
 `v` at its node toward its cylinder is the point `cylinderPoint (attachedIndex v) p` of that
@@ -382,8 +374,8 @@ theorem spherePoint_flagPoint_parentDart_of_parent_eq_none {v : {v // v ∉ rang
     D.spherePoint v.property (flagPoint D.data (D.parentDart v)).2 =
       D.cylinderPoint (D.attachedIndex v) p := by
   -- The node glues the flag point of the branch on `v` to a point of the cylinder.
-  have hglue := D.mk_flagPoint_parentDart v
-  rw [parent_eq_none_iff.1 h, ← cylinders_attachedIndex] at hglue
+  have hglue := mk_src_flagPoint_eq_mk_tgt_flagPoint_rev (D.parentDart v)
+  rw [src_parentDart, parent_eq_none_iff.1 h, ← cylinders_attachedIndex] at hglue
   have hmem : Quotient.mk (gluedRelSetoid D.data)
       ⟨D.cylinders (D.attachedIndex v),
         (flagPoint D.data ((serreGraph D.data).rev (D.parentDart v))).2⟩ ∈ D.punctured := by
@@ -431,7 +423,7 @@ theorem joined_spherePoint_cylinderPoint {v : D.V} (hv : v ∉ range D.cylinders
       lia
     have heq : D.spherePoint hv (flagPoint D.data e).2 =
         D.spherePoint u.property (D.flagPointToward u.val v) :=
-      D.spherePoint_flagPoint_parentDart hpar
+      D.spherePoint_flagPoint_parentDart_of_parent_eq_some hpar
     rw [heq, ← attachedIndex_of_parent_eq_some hpar]
     exact ih _ hlt u.property _ rfl
 
