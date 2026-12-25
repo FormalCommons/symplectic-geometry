@@ -42,6 +42,10 @@ compatibility of the isomorphisms of MF-sets with faces does [Pardon2016, §8.7.
   equality of cells is the cast on points and on indices.
 * `PLCell.eqToHom_face_apply_coe`, `PLCell.eqToHom_face_idxIso_apply_coe`: the isomorphism
   between faces at equal strata is the identity on points and on indices.
+* `PLCell.Iso.toPLHomeomorph_apply_mem_preimage_Iic_iff`: an isomorphism of cells maps the closed
+  stratum of `s` onto that of `f.idxIso s`.
+* `PLCell.Iso.face_toPLHomeomorph`: the piecewise-linear homeomorphism of a face of an
+  isomorphism is the restriction of that of the isomorphism.
 * `PLCell.Iso.face_apply_coe`, `PLCell.Iso.inv_face_apply_coe`,
   `PLCell.Iso.face_idxIso_apply_coe`: the maps of points and of indices of a face of an
   isomorphism.
@@ -110,14 +114,19 @@ variable {X Y Z : PLCell.{u}}
 
 /-! ### Faces of isomorphisms -/
 
+/-- An isomorphism of cells `f` maps a point into the closed stratum of `f.idxIso s` exactly when
+the point lies in the closed stratum of `s`. -/
+theorem toPLHomeomorph_apply_mem_preimage_Iic_iff (f : X ⟶ Y) (s : X.Idx) (x : X) :
+    f.toPLHomeomorph x ∈ Y.stratum ⁻¹' Iic (Iso.idxIso f s) ↔ x ∈ X.stratum ⁻¹' Iic s := by
+  rw [coe_toPLHomeomorph, mem_preimage, mem_preimage, mem_Iic, mem_Iic, stratum_apply,
+    OrderIso.le_iff_le]
+
 /-- The **face** of an isomorphism of cells `f : X ⟶ Y` at a stratum `s`: the restriction of
 `f` to an isomorphism from the face of `X` at `s` to the face of `Y` at `f.idxIso s`. Its map of
 points is that of `f`, and its map of indices is that of `f`, restricted to `Set.Iic s`. -/
 def face (f : X ⟶ Y) (s : X.Idx) : X.face s ⟶ Y.face (Iso.idxIso f s) where
   toPLHomeomorph := f.toPLHomeomorph.restrict (X.subcomplex_le s) (X.preimage_Iic s)
-    (Y.subcomplex_le _) (Y.preimage_Iic _) fun x => by
-      rw [coe_toPLHomeomorph, mem_preimage, mem_preimage, mem_Iic, mem_Iic, stratum_apply,
-        OrderIso.le_iff_le]
+    (Y.subcomplex_le _) (Y.preimage_Iic _) (toPLHomeomorph_apply_mem_preimage_Iic_iff f s)
   idxIso :=
     { toFun t := ⟨f.idxIso t.val, f.idxIso.monotone t.property⟩
       invFun t := ⟨f.idxIso.symm t.val, f.idxIso.symm_apply_le.mpr t.property⟩
@@ -128,6 +137,13 @@ def face (f : X ⟶ Y) (s : X.Idx) : X.face s ⟶ Y.face (Iso.idxIso f s) where
   stratum_apply' x := Subtype.ext <|
     (congrArg Y.stratum ((OrderedTriangulation.PLHomeomorph.coe_restrict_apply _ _ _ _ _ _ x).trans
       (congrFun (coe_toPLHomeomorph f) x.val))).trans (f.stratum_apply x.val)
+
+/-- The piecewise-linear homeomorphism of the face of an isomorphism of cells `f` at `s` is that
+of `f`, restricted to the closed strata of `s` and of `f.idxIso s`. -/
+theorem face_toPLHomeomorph (f : X ⟶ Y) (s : X.Idx) :
+    (face f s).toPLHomeomorph = f.toPLHomeomorph.restrict (X.subcomplex_le s) (X.preimage_Iic s)
+      (Y.subcomplex_le _) (Y.preimage_Iic _) (toPLHomeomorph_apply_mem_preimage_Iic_iff f s) :=
+  (rfl)
 
 /-- The face of an isomorphism of cells maps a point to its image under the isomorphism. -/
 @[simp]
