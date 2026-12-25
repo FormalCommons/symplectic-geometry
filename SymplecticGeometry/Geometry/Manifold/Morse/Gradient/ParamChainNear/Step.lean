@@ -297,9 +297,33 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
       (fun j ↦ (hcδ j).trans_le (min_le_left _ _))
       (fun j hj ↦ by simpa only [Nat.pos_iff_ne_zero.1 hj, ite_false] using hcU j)
       (fun j hj ↦ by simpa only [Nat.ne_of_lt hj, ite_false] using hcV j) hc0
-    -- TODO: shrink `V₁` and `ε₁` above so that `v ∈ closedBall z ε'`; read the entrance of the
-    -- moved chain into box `k + 1` with `hs.exists_succDisc_eq`, apply `hpu` to it, and build
-    -- `c'` with `mem_pieceChains_snoc`.
+    -- The moved box parameters stay below `min (min a₀ a₂) (exp (-T₀₁))`.
+    have hτsmall : ∀ j, (c.flowMove (negGradientFlow g hf) t).2.1 j ≤
+        min (min a₀ a₂) (Real.exp (-T₀₁)) := by
+      intro j
+      have hc0 : 0 ≤ c.2.1 j := (param_mem_of_mem_pieceChains _ hc j).1
+      have ht1 : t j - t ((j : ℕ) + 1) ≤ 2 := by
+        have h1 := (abs_lt.1 ((htε j).trans_le (min_le_right _ _))).2
+        have h2 := (abs_lt.1 ((htε ((j : ℕ) + 1)).trans_le (min_le_right _ _))).1
+        linarith
+      rw [Chains.flowMove_snd_fst]
+      calc c.2.1 j * Real.exp (t j - t ((j : ℕ) + 1))
+          ≤ min (min a₀ a₂) (Real.exp (-T₀₁)) * Real.exp (-2) * Real.exp 2 :=
+            mul_le_mul ((hcδ j).le.trans (min_le_right _ _)) (Real.exp_le_exp.2 ht1)
+              (Real.exp_pos _).le (by positivity)
+        _ = min (min a₀ a₂) (Real.exp (-T₀₁)) := by
+            rw [mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
+    -- The exit vector `v` is close to `z`.
+    have hexit : ((c.flowMove (negGradientFlow g hf) t).2.2 (Fin.last k)).2 ∈ Uv ∧
+        negGradientFlow g hf (T (k + 1))
+          ((c.flowMove (negGradientFlow g hf) t).2.2 (Fin.last k)).2 ∈ N ∩ Ne := by
+      rw [Chains.flowMove_snd_snd]
+      exact hV₁N _ ((htε _).trans_le (min_le_left _ _)) _
+        (by simpa only [Fin.val_last, ite_true] using hcV (Fin.last k))
+    have hvz : ‖v - z‖ < ε' := hUvz _ hτ' ((hτsmall _).trans (min_le_right _ _)) y hy v hv
+      (by rw [hPv]; exact hexit.1)
+    -- TODO: read the entrance of the moved chain into box `k + 1` with `hs.exists_succDisc_eq`,
+    -- apply `hpu` to it, and build `c'` with `mem_pieceChains_snoc`.
     sorry
 
 end BoxChainData
