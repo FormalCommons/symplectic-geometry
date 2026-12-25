@@ -20,22 +20,17 @@ import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Trivialization
 
 Let `J` be a smooth almost complex structure on a real manifold `M`, `G` a complex normed space,
 and `C : G → T_x M` a real-linear map. Its `J`-linear part is `½ (C - J ∘ C ∘ i)`, with `i`
-multiplication by `Complex.I` on `G` (`Complex.smulIEquiv G`). It is the continuous form of Tau
-Ceti's `TauCeti.complexLinearPart` for `i` and `J` at `x`, written out because the tangent spaces
-carry no norm. This file shows that it is complex linear for `J`
-(`TauCeti.SmoothAlmostComplexStructure.inv_two_smul_sub_comp_smulIEquiv_apply_I_smul`), that a map
-already complex linear for `J` is its own `J`-linear part
-(`TauCeti.SmoothAlmostComplexStructure.inv_two_smul_sub_comp_smulIEquiv_eq_self`), and that for a
-family `C x : G → T_(ι x) M` along a `Cⁿ` map `ι : X → M`, the `J`-linear part is `Cⁿ` in tangent
+multiplication by `Complex.I` on `G` (`Complex.smulIEquiv G`). It is Tau Ceti's
+`TauCeti.complexLinearPart` for `i` and `J` at `x`, applied to `C` and written as a continuous
+linear map, so Tau Ceti's `TauCeti.isComplexLinear_complexLinearPart` and
+`TauCeti.IsComplexLinear.complexLinearPart_eq` say that it is complex linear for `J` and that a
+map already complex linear for `J` is its own `J`-linear part. This file shows that for a family
+`C x : G → T_(ι x) M` along a `Cⁿ` map `ι : X → M`, the `J`-linear part is `Cⁿ` in tangent
 coordinates where `C` is (`ContMDiffAt.inTangentCoordinates_inv_two_smul_sub_comp_smulIEquiv`).
-The last holds since `J` is smooth, so that composing with it keeps a family `Cⁿ` in tangent
-coordinates (`ContMDiffAt.inTangentCoordinates_comp`).
-
-The first two facts hold for any endomorphism `j` of a real topological vector space with
-`j ∘ j = -1` (`ContinuousLinearMap.inv_two_smul_sub_comp_smulIEquiv_apply_I_smul`,
-`ContinuousLinearMap.inv_two_smul_sub_comp_smulIEquiv_eq_self`), and the last for a family
-`j x : T_(ι x) M → T_(ι x) M` along `ι` that is itself `Cⁿ` in tangent coordinates
-(`ContMDiffAt.inTangentCoordinates_inv_two_smul_sub_comp_comp_smulIEquiv`).
+The same holds for a family `j x : T_(ι x) M → T_(ι x) M` along `ι` in place of `J`, where `j`
+is itself `Cⁿ` in tangent coordinates
+(`ContMDiffAt.inTangentCoordinates_inv_two_smul_sub_comp_comp_smulIEquiv`), since composing with
+`j` then keeps a family `Cⁿ` in tangent coordinates (`ContMDiffAt.inTangentCoordinates_comp`).
 
 The same holds for the `J`-antilinear part `½ (L + J ∘ L ∘ j)` of Tau Ceti's
 `TauCeti.complexAntilinearPart`, for a family `L y : V → T_y M` and any endomorphism `j` of a
@@ -70,35 +65,6 @@ noncomputable section
 open Bundle Manifold
 open scoped ContDiff
 
-namespace ContinuousLinearMap
-
-variable {G W : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [AddCommGroup W] [Module ℝ W]
-  [TopologicalSpace W] [IsTopologicalAddGroup W] [ContinuousConstSMul ℝ W]
-
-/-- For an endomorphism `j` of a real topological vector space `W` with `j ∘ j = -1`, the
-`j`-linear part `½ (C - j ∘ C ∘ i)` of a real-linear map `C : G → W` is complex linear for `j`:
-it carries `Complex.I • v` to `j` of its value at `v`. -/
-theorem inv_two_smul_sub_comp_smulIEquiv_apply_I_smul {j : W →L[ℝ] W} (hj : ∀ w, j (j w) = -w)
-    (C : G →L[ℝ] W) (v : G) :
-    ((2⁻¹ : ℝ) • (C - (j ∘L C) ∘L (Complex.smulIEquiv G : G →L[ℝ] G))) (Complex.I • v) =
-      j (((2⁻¹ : ℝ) • (C - (j ∘L C) ∘L (Complex.smulIEquiv G : G →L[ℝ] G))) v) := by
-  simp only [smul_apply, sub_apply, comp_apply, ContinuousLinearEquiv.coe_coe,
-    Complex.smulIEquiv_apply, Complex.I_smul_I_smul, map_smul, map_sub, hj]
-  rw [map_neg, map_neg, sub_neg_eq_add, sub_neg_eq_add, add_comm]
-
-/-- For an endomorphism `j` of a real topological vector space `W` with `j ∘ j = -1`, a
-real-linear map `C : G → W` that is complex linear for `j` is its own `j`-linear part
-`½ (C - j ∘ C ∘ i)`. -/
-theorem inv_two_smul_sub_comp_smulIEquiv_eq_self {j : W →L[ℝ] W} (hj : ∀ w, j (j w) = -w)
-    {C : G →L[ℝ] W} (hC : ∀ v, C (Complex.I • v) = j (C v)) :
-    (2⁻¹ : ℝ) • (C - (j ∘L C) ∘L (Complex.smulIEquiv G : G →L[ℝ] G)) = C := by
-  ext v
-  simp only [smul_apply, sub_apply, comp_apply, ContinuousLinearEquiv.coe_coe,
-    Complex.smulIEquiv_apply, hC, hj, sub_neg_eq_add]
-  module
-
-end ContinuousLinearMap
-
 namespace TauCeti.SmoothAlmostComplexStructure
 
 open ContinuousLinearMap
@@ -106,23 +72,6 @@ open ContinuousLinearMap
 variable {E H M G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
   [NormedAddCommGroup G] [NormedSpace ℂ G] (J : SmoothAlmostComplexStructure I M)
-
-/-- The `J`-linear part `½ (C - J ∘ C ∘ i)` of a real-linear map `C : G → T_x M` is complex linear
-for `J`: it carries `Complex.I • v` to `J` of its value at `v`. -/
-theorem inv_two_smul_sub_comp_smulIEquiv_apply_I_smul (x : M) (C : G →L[ℝ] TangentSpace I x)
-    (v : G) :
-    ((2⁻¹ : ℝ) • (C - (J.toEndomorphism x ∘L C) ∘L (Complex.smulIEquiv G : G →L[ℝ] G)))
-        (Complex.I • v) =
-      J.toEndomorphism x (((2⁻¹ : ℝ) •
-        (C - (J.toEndomorphism x ∘L C) ∘L (Complex.smulIEquiv G : G →L[ℝ] G))) v) :=
-  ContinuousLinearMap.inv_two_smul_sub_comp_smulIEquiv_apply_I_smul (J.apply_apply x) C v
-
-/-- A real-linear map `C : G → T_x M` that is complex linear for `J` is its own `J`-linear part
-`½ (C - J ∘ C ∘ i)`. -/
-theorem inv_two_smul_sub_comp_smulIEquiv_eq_self {x : M} {C : G →L[ℝ] TangentSpace I x}
-    (hC : ∀ v, C (Complex.I • v) = J.toEndomorphism x (C v)) :
-    (2⁻¹ : ℝ) • (C - (J.toEndomorphism x ∘L C) ∘L (Complex.smulIEquiv G : G →L[ℝ] G)) = C :=
-  ContinuousLinearMap.inv_two_smul_sub_comp_smulIEquiv_eq_self (J.apply_apply x) hC
 
 /-- Let `V` be a real normed space of finite dimension with an endomorphism `j`, `f : N → M` a
 map that is `Cⁿ` within a set `s` at `x` and sends `x` into the base set of a trivialization `e`
