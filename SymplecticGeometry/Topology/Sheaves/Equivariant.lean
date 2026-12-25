@@ -403,6 +403,20 @@ section Invariants
 variable {ρ} {k : Type v} [Ring k] {X : TopCat.{u}}
 variable {F : Y.Sheaf (ModuleCat.{u} k)} (e : EquivariantStructure ρ F) (p : Y ⟶ X)
 
+/-- Let `s` be a section of `F` over `ρ(g)⁻¹ V` that vanishes on an open `N`. Its image under the
+isomorphism of `g`, a section over `V`, vanishes on every open `M ⊆ V` with `ρ(g)⁻¹ M ⊆ N`. -/
+theorem iso_hom_app_map_eq_zero (g : G) {V N M : Opens Y}
+    (s : F.obj.obj (op ((Opens.map (actionHom ρ g)).obj V)))
+    (hN : N ≤ (Opens.map (actionHom ρ g)).obj V) (h0 : F.obj.map (homOfLE hN).op s = 0)
+    (hM : M ≤ V) (hMN : (Opens.map (actionHom ρ g)).obj M ≤ N) :
+    F.obj.map (homOfLE hM).op ((e.iso g).hom.app (op V) s) = 0 := by
+  have h : F.obj.map ((Opens.map (actionHom ρ g)).map (homOfLE hM)).op s = 0 := by
+    rw [Subsingleton.elim ((Opens.map (actionHom ρ g)).map (homOfLE hM)).op
+      ((homOfLE hN).op ≫ (homOfLE hMN).op), F.obj.map_comp, ConcreteCategory.comp_apply, h0,
+      map_zero]
+  rw [← NatTrans.naturality_apply, Presheaf.pushforward_obj_map]
+  exact (congrArg _ h).trans (map_zero _)
+
 /-- The endomorphism of the pushforward `p_* F` by which `g` acts, for a map `p` with
 `p ∘ ρ g = p`: on sections over `U`, it identifies `F(p⁻¹ U)` with `F(ρ(g)⁻¹ (p⁻¹ U))` and applies
 the isomorphism of `g`. It is an endomorphism of the underlying presheaf of the sheaf `p_* F`,
@@ -695,17 +709,11 @@ theorem map_eq_zero_of_mem_invariantSubmodule (hp : ∀ g y, p (ρ g y) = p y) {
     {N M : Opens Y} (hN : N ≤ (Opens.map p).obj U) (h0 : F.obj.map (homOfLE hN).op d = 0)
     (hM : M ≤ (Opens.map p).obj U) (g : G) (hMN : (Opens.map (actionHom ρ g)).obj M ≤ N) :
     F.obj.map (homOfLE hM).op d = 0 := by
-  have hd' := (e.mem_invariantSubmodule_iff p hp U d).1 hd g
-  have key : F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) ≫
-      F.obj.map ((Opens.map (actionHom ρ g)).map (homOfLE hM).op.unop).op =
-      F.obj.map (homOfLE hN).op ≫ F.obj.map (homOfLE hMN).op := by
-    simp only [← Functor.map_comp]
-    exact congrArg _ (Subsingleton.elim _ _)
-  have h1 : F.obj.map ((Opens.map (actionHom ρ g)).map (homOfLE hM).op.unop).op
-      (F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) d) = 0 := by
-    rw [← ConcreteCategory.comp_apply, key, ConcreteCategory.comp_apply, h0, map_zero]
-  rw [← hd', ← NatTrans.naturality_apply, Presheaf.pushforward_obj_map]
-  simp only [h1, map_zero]
+  rw [← (e.mem_invariantSubmodule_iff p hp U d).1 hd g]
+  refine e.iso_hom_app_map_eq_zero g _ (hN.trans (map_actionHom_obj_map_obj p hp g U).ge) ?_
+    hM hMN
+  rw [← ConcreteCategory.comp_apply, ← F.obj.map_comp]
+  exact (congrArg (F.obj.map · d) (Subsingleton.elim _ _)).trans h0
 
 /-- The restriction maps of the sheaf of invariant sections are those of `F`: the restriction of
 the invariant section that an element `s` of `invariantSubmodule` defines is the one that the
@@ -877,6 +885,34 @@ theorem coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIso_inv_
 end PushforwardIso
 
 end Invariants
+
+section InvariantsZero
+
+/-! The step below goes through germs, so it needs the coefficient ring in the universe of the
+sheaf, where the forgetful functor of `ModuleCat` preserves filtered colimits. -/
+
+variable {ρ} {k : Type u} [Ring k] {X : TopCat.{u}}
+variable {F : Y.Sheaf (ModuleCat.{u} k)} (e : EquivariantStructure ρ F) (p : Y ⟶ X)
+
+/-- An invariant section of `p_* F` over `U`, read as a section `d` of `F` over `p⁻¹ U`, is zero
+if it vanishes on an open `N` whose translates `ρ(g) N` cover `p⁻¹ U`. -/
+theorem eq_zero_of_mem_invariantSubmodule (hp : ∀ g y, p (ρ g y) = p y) {U : Opens X}
+    {d : F.obj.obj (op ((Opens.map p).obj U))} (hd : d ∈ e.invariantSubmodule p hp U)
+    {N : Opens Y} (hN : N ≤ (Opens.map p).obj U) (h0 : F.obj.map (homOfLE hN).op d = 0)
+    (hcov : ∀ z ∈ (Opens.map p).obj U, ∃ n ∈ N, ∃ g, ρ g n = z) : d = 0 := by
+  refine Presheaf.section_ext _ _ _ 0 fun z hz ↦ ?_
+  obtain ⟨n, hn, g, rfl⟩ := hcov z hz
+  let M : Opens Y := ⟨ρ g '' N, (ρ g).isOpenMap _ N.isOpen⟩
+  have hM : M ≤ (Opens.map p).obj U := by
+    rintro _ ⟨m, hm, rfl⟩
+    exact (Opens.mem_map.2 ((hp g m).symm ▸ hN hm : p (ρ g m) ∈ U))
+  have hMN : (Opens.map (actionHom ρ g)).obj M ≤ N := by
+    rintro m ⟨m', hm', h⟩
+    exact (ρ g).injective h ▸ hm'
+  rw [map_zero, ← Presheaf.germ_res_apply _ (homOfLE hM) _ ⟨n, hn, rfl⟩,
+    e.map_eq_zero_of_mem_invariantSubmodule p hp hd hN h0 hM g hMN, map_zero]
+
+end InvariantsZero
 
 section Pullback
 

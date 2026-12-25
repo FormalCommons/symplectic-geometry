@@ -11,6 +11,7 @@ import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
+import TauCeti.Analysis.Complex.EquivRealProd
 
 /-!
 # The Floer data of the sphere components over the simplex
@@ -51,6 +52,13 @@ proof of the uniform bounds follows that of
   `Limit/SphereRootNeck.lean` and `Limit/SphereBubbleTree/Attachment.lean` start from it, as
   those on the shifted cylinders start from
   `Floer.Trajectory.exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall`.
+* `Floer.JHSimplex.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall`:
+  for a radius `R`, a parametrization `φ` of the simplex by a compact set `C` that gives every
+  sequence of the simplex parameters with a convergent subsequence, data `σ.J ∘ φ` uniform over
+  `C × closedBall 0 R`, and the inclusion in `closedBall 0 R` of the preimage of the complex disc
+  of radius `R`. These depend only on `σ`, `e` and `R`, so that the thresholds of the proofs on
+  spheres in `Limit/SphereRootNeck.lean`, `Limit/SphereBubbleTree/Neck.lean` and
+  `Limit/SphereCompactness.lean` are fixed before the spheres.
 
 ## References
 
@@ -61,8 +69,8 @@ proof of the uniform bounds follows that of
 
 public section
 
-open Function Metric Set TauCeti
-open scoped Manifold
+open Filter Function Metric Set TauCeti
+open scoped Manifold Topology
 
 namespace SymplecticGeometry.Floer.JHSimplex
 
@@ -174,6 +182,43 @@ theorem exists_isCompact_forall_eq_isUniformFloerData_closedBall [CompactSpace M
   obtain ⟨S, c, B, -, hS, hF⟩ :=
     σ.exists_pos_subset_ball_isUniformFloerData_J_comp_closedBall hU hCU (hφ.of_le (by simp)) he Z
   exact ⟨C, φ, p, S, c, B, _, hC, hpC, hφp, hS, hF⟩
+
+/-- **Uniform data of the sphere components over the preimage of a complex disc.** Let `M` be a
+compact manifold, `σ` a family of Floer data over the `n`-simplex, `e : M → F` a `C¹` map into a
+normed space, and `R` a radius. There are a compact set `C` of parameters, a map `φ` from the
+parameters to the simplex, constants `c`, `B` and a set `W` such that:
+
+* every sequence `b_k` of points of the simplex has parameters `p_k ∈ C` with `φ p_k = b_k`, and a
+  point `p₀ ∈ C` and a strictly monotone `ψ` such that `p_{ψ k}` tends to `p₀` and `b_{ψ k}` to
+  `φ p₀`;
+* the structures `σ.J (φ p)`, the same at every domain point, with the Hamiltonians
+  `K_s = K_t = 0`, satisfy `IsUniformFloerData` on `W` over the window `C × closedBall 0 R`, with
+  the constants `c` and `B`;
+* the points of `ℝ²` whose complex coordinate has norm less than `R` lie in `closedBall 0 R`.
+
+None of these depends on a sequence of points of the simplex. The map `φ` is that of
+`SymplecticGeometry.exists_isCompact_forall_exists_tendsto_subseq_orderPolytope`, and the bounds
+are those of `exists_isUniformFloerData_J_comp`. -/
+theorem exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall
+    [CompactSpace M] (σ : JHSimplex ω n) {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) (R : ℝ) :
+    ∃ (C : Set (Fin (n + 1) → ℝ)) (φ : (Fin (n + 1) → ℝ) → orderPolytope (Fin n)) (c B : ℝ)
+      (W : Set ((Fin (n + 1) → ℝ) × (ℝ × ℝ))),
+      IsCompact C ∧
+      (∀ b : ℕ → orderPolytope (Fin n), ∃ (p : ℕ → Fin (n + 1) → ℝ) (p₀ : Fin (n + 1) → ℝ)
+        (ψ : ℕ → ℕ), (∀ k, p k ∈ C) ∧ (∀ k, φ (p k) = b k) ∧ p₀ ∈ C ∧ StrictMono ψ ∧
+        Tendsto (p ∘ ψ) atTop (𝓝 p₀) ∧
+        Tendsto (b ∘ ψ) atTop (𝓝 (φ p₀))) ∧
+      σ.isNondegenerate.IsUniformFloerData e
+        (fun p _ x ↦ (σ.J (φ p)).almostComplexStructureAt x) (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) W
+        C (closedBall 0 R) c B ∧
+      Complex.equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R ⊆ closedBall 0 R := by
+  obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ :=
+    exists_isCompact_forall_exists_tendsto_subseq_orderPolytope n
+  obtain ⟨c, B, hF⟩ := σ.exists_isUniformFloerData_J_comp_closedBall hU hCU (hφ.of_le (by simp))
+    he R
+  exact ⟨C, φ, c, B, _, hC, hφC, hF, fun y hy ↦
+    setOf_norm_equivRealProdCLM_symm_le_subset_closedBall R (mem_ball_zero_iff.1 hy).le⟩
 
 end SymplecticGeometry.Floer.JHSimplex
 

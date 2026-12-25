@@ -7,13 +7,11 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Limit
-import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Point
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereRootNeck
-import TauCeti.Analysis.Complex.EquivRealProd
 
 /-!
 # Points in the necks of the trees of spheres of a limit in one chart
@@ -66,11 +64,10 @@ The case between levels applies the library's, in the namespace `TauCeti`,
 `SmoothTwoForm.IsNondegenerate.exists_pos_forall_tendsto_sphere_of_parent_eq_some_parametric`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Point.lean`) to the
 data `σ.J (φ p)`, uniform over a window `C × closedBall 0 R` fixed before the spheres
-(`Floer.JHSimplex.exists_isUniformFloerData_J_comp_closedBall`), as in the proof of
-`Floer.JHSimplex.exists_pos_forall_tendsto_of_isBubbleLevel_onePoint`. That theorem needs
-converging parameters. Parameters `p_k ∈ C` with `φ p_k = b_k` converge along a further
-subsequence of every subsequence
-(`SymplecticGeometry.exists_isCompact_forall_exists_tendsto_subseq_orderPolytope`); the theorem
+(`Floer.JHSimplex.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall`),
+as in the proof of `Floer.JHSimplex.exists_pos_forall_tendsto_of_isBubbleLevel_onePoint`. That
+theorem needs converging parameters. Parameters `p_k ∈ C` with `φ p_k = b_k` converge along a
+further subsequence of every subsequence, by the same lemma; the theorem
 applies to the tree along it (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.compStrictMono`), and the
 limit along the whole sequence follows (`Filter.tendsto_of_subseq_tendsto`).
 
@@ -176,10 +173,8 @@ theorem exists_pos_forall_tendsto_sphere_of_parent_eq_some_onePoint (σ : JHSimp
       Tendsto (fun k ↦ e (w k (c (equivRealProdCLM.symm (y k))))) atTop
         (𝓝 (e (T.sphere i (equivRealProdCLM.symm (T.w j))))) := by
   -- Data uniform over a window `C × closedBall 0 R` that does not depend on the spheres.
-  obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ :=
-    exists_isCompact_forall_exists_tendsto_subseq_orderPolytope n
-  obtain ⟨c₁, B, hF⟩ := σ.exists_isUniformFloerData_J_comp_closedBall hU hCU (hφ.of_le (by simp))
-    he R
+  obtain ⟨C, φ, c₁, B, _, hC, hφC, hF, hDR⟩ :=
+    σ.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall he R
   obtain ⟨δ₀, hδ₀, hlim⟩ :=
     σ.isNondegenerate.exists_pos_forall_tendsto_sphere_of_parent_eq_some_parametric (J₀ := J₀)
       (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 R) hF
@@ -196,9 +191,7 @@ theorem exists_pos_forall_tendsto_sphere_of_parent_eq_some_onePoint (σ : JHSimp
   refine ⟨ψ₁ ∘ ψ₂, ?_⟩
   have h := hlim (p := p ∘ ψ₂) (p₀ := p₀)
     (u := fun k y ↦ w ((ns ∘ ψ₁ ∘ ψ₂) k) (c (equivRealProdCLM.symm y))) hη hp₀
-    (.of_forall fun k ↦ hpC _) (isOpen_ball.preimage equivRealProdCLM.symm.continuous)
-    (fun y hy ↦
-      setOf_norm_equivRealProdCLM_symm_le_subset_closedBall R (mem_ball_zero_iff.1 hy).le) hz
+    (.of_forall fun k ↦ hpC _) (isOpen_ball.preimage equivRealProdCLM.symm.continuous) hDR hz
     (.of_forall fun k ↦
       ((contMDiff_of_onePoint_of_exists_forall_eq_smul (hw _) hc).of_le (by simp)).contMDiffOn)
     (.of_forall fun k y _ ↦ by

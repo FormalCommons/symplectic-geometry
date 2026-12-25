@@ -9,7 +9,6 @@ public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Geometric
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Vertex
 public import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
 public import SymplecticGeometry.Topology.PL.Triangulation.Basic
-import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Finite
 
 /-!
 # Triangulations by complexes with the same polyhedron as the coordinate complex
@@ -64,15 +63,13 @@ variable {M : Type u} [TopologicalSpace M] (s : OrderedTriangulation M)
 
 /-- For a finite geometric complex `L` in the coordinate space of `s` with the underlying space
 of the coordinate complex of `s.K`, the homeomorphism from the realization of the vertex scheme
-of `L` onto `M`: the realization of `L` onto its underlying space, which is the set of barycentric
-coordinate vectors of the realization of `s.K`, followed by `s.e`. -/
+of `L` onto `M`: the realization of `L` onto its underlying space, which is the polyhedron of the
+coordinate complex of `s.K`, followed by `OrderedTriangulation.coordComplexHomeomorph`. -/
 def homeomorphOfSpaceEq (hL : L.faces.Finite) (h : L.space = s.K.coordComplex.space) :
     Realization L.vertexScheme ≃ₜ M :=
   haveI : Finite L.faces := hL.to_subtype
-  ((L.realizationHomeomorph (locallyFinite_of_finite _)).trans
-    (Homeomorph.setCongr (h.trans s.K.space_coordComplex))).trans
-    ((s.K.realizationHomeomorphRange s.K.toPreAbstractSimplicialComplex.finite_faces).symm.trans
-      s.e)
+  ((L.realizationHomeomorph (locallyFinite_of_finite _)).trans (Homeomorph.setCongr h)).trans
+    s.coordComplexHomeomorph
 
 /-- In the barycentric coordinates of `s`, the homeomorphism `homeomorphOfSpaceEq` is the
 comparison map of the realization of the vertex scheme of `L` into the coordinate space. -/
@@ -80,7 +77,8 @@ comparison map of the realization of the vertex scheme of `L` into the coordinat
 theorem coord_homeomorphOfSpaceEq_apply (hL : L.faces.Finite)
     (h : L.space = s.K.coordComplex.space) (y : Realization L.vertexScheme) :
     s.coord (s.homeomorphOfSpaceEq hL h y) = L.realizationToAmbient y := by
-  simp [coord_apply, homeomorphOfSpaceEq, Homeomorph.setCongr]
+  rw [homeomorphOfSpaceEq, Homeomorph.trans_apply, coord_coordComplexHomeomorph_apply]
+  simp [Homeomorph.setCongr]
 
 /-- The ordered triangulation of `M` given by a finite geometric complex `L` in the coordinate
 space of `s` with the underlying space of the coordinate complex of `s.K`: the vertex scheme of
@@ -112,19 +110,10 @@ space of `s`. -/
 theorem isPLMap_id_ofSpaceEq (hL : L.faces.Finite) (h : L.space = s.K.coordComplex.space) :
     (s.ofSpaceEq L hL h).IsPLMap s id := by
   have : Finite L.vertices := (Geometry.SimplicialComplex.finite_vertices hL).to_subtype
-  have := Fintype.ofFinite L.Vertex
-  let F : (L.Vertex → ℝ) →L[ℝ] (s.ι → ℝ) :=
-    (Fintype.linearCombination ℝ
-      (Vertex.val : L.Vertex → s.ι → ℝ)).toContinuousLinearMap
-  have key (y : Realization (Vertex.vertexScheme L)) :
-      F (y.val : L.Vertex → ℝ) =
-        s.coord (s.homeomorphOfSpaceEq hL h (Vertex.realizationHomeomorph L y)) := by
-    rw [coord_homeomorphOfSpaceEq_apply, Vertex.realizationToAmbient_realizationHomeomorph,
-      Finsupp.linearCombination_apply, Finsupp.sum_fintype _ _ (by simp)]
-    simp [F, Fintype.linearCombination_apply]
-  -- The vertex type and complex of `s.ofSpaceEq L hL h` are `L.Vertex` and
-  -- `Vertex.vertexScheme L` by definition, so `key` is the required identity.
-  exact isPLMap_iff.mpr ⟨F, TauCeti.isPLOn_continuousAffineMap F.toContinuousAffineMap _, key⟩
+  -- `s.ofSpaceEq L hL h` is, by definition, the triangulation by `Vertex.vertexScheme L` through
+  -- `(Vertex.realizationHomeomorph L).trans (s.homeomorphOfSpaceEq hL h)`.
+  exact isPLMap_vertexScheme_of_coord_eq _ (AffineMap.id ℝ (s.ι → ℝ)) fun y => by
+    rw [id, Homeomorph.trans_apply, coord_homeomorphOfSpaceEq_apply, AffineMap.id_apply]
 
 /-- The identity of `M` is piecewise linear from `s` to `s.ofSpaceEq L hL h`. -/
 theorem isPLMap_id_ofSpaceEq_symm (hL : L.faces.Finite) (h : L.space = s.K.coordComplex.space) :
