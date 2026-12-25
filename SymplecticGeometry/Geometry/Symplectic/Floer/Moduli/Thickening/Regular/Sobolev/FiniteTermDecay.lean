@@ -7,9 +7,10 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Comparison
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Basic
-import Mathlib.Algebra.Field.Periodic
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.SpecialFunctions.Exp
+import SymplecticGeometry.Analysis.SpecialFunctions.Exp
+import SymplecticGeometry.Topology.Compactness.Periodic
 
 /-!
 # Decay of the term of finite rank of the cylinder linearization, read in a frame
@@ -94,28 +95,19 @@ theorem exists_norm_inverse_comp_cylinderFiniteTerm_le_exp (μ : ℝ) :
     ∃ C : ℝ, ∀ z : ℝ × ℝ,
       ‖(Φ z).inverse ∘L x.cylinderFiniteTerm w i z‖ ≤ C * Real.exp (-μ * |z.1|) := by
   obtain ⟨R, hR⟩ := x.exists_cylinderFiniteTerm_eq_zero w i
-  obtain ⟨B, hB⟩ := (isCompact_Icc.prod isCompact_Icc :
-    IsCompact (Icc (-R) R ×ˢ Icc (0 : ℝ) 1)).exists_bound_of_continuousOn
-      (Φ.continuous_inverse_comp_cylinderFiniteTerm w).continuousOn
-  refine ⟨max B 0 * Real.exp (|μ| * R), fun ⟨s, t⟩ ↦ ?_⟩
+  -- On the band `[-R, R] × ℝ` the composite is bounded, by periodicity in `t` and compactness.
+  obtain ⟨B, hB0, hB⟩ := isCompact_Icc.exists_forall_norm_le_of_continuousOn_of_periodic
+    (g := fun z : ℝ × ℝ ↦ (Φ z.swap).inverse ∘L x.cylinderFiniteTerm w i z.swap) one_ne_zero
+    ((Φ.continuous_inverse_comp_cylinderFiniteTerm w).comp continuous_swap).continuousOn
+    fun t s ↦ by simp only [Prod.swap_prod_mk, apply_add_one, cylinderFiniteTerm_add_one]
+  refine ⟨B * Real.exp (|-μ| * R), fun ⟨s, t⟩ ↦ ?_⟩
   by_cases hs : R ≤ |s|
   · rw [hR _ hs, ContinuousLinearMap.comp_zero, norm_zero]
     positivity
-  have hper : Function.Periodic
-      (fun t ↦ (Φ (s, t)).inverse ∘L x.cylinderFiniteTerm w i (s, t)) 1 := fun t ↦ by
-    simp only [apply_add_one, cylinderFiniteTerm_add_one]
-  obtain ⟨t', ht', heq⟩ := hper.exists_mem_Ico₀ one_pos t
-  have hexp : 1 ≤ Real.exp (|μ| * R) * Real.exp (-μ * |(s, t).1|) := by
-    rw [← Real.exp_add]
-    refine Real.one_le_exp ?_
-    nlinarith [le_abs_self μ, abs_nonneg s, abs_nonneg μ, (not_le.1 hs).le]
-  calc ‖(Φ (s, t)).inverse ∘L x.cylinderFiniteTerm w i (s, t)‖
-      = ‖(Φ (s, t')).inverse ∘L x.cylinderFiniteTerm w i (s, t')‖ := congrArg norm heq
-    _ ≤ max B 0 := (hB _ ⟨abs_le.1 (not_le.1 hs).le, Ico_subset_Icc_self ht'⟩).trans
-        (le_max_left _ _)
-    _ ≤ max B 0 * (Real.exp (|μ| * R) * Real.exp (-μ * |(s, t).1|)) :=
-        le_mul_of_one_le_right (le_max_right _ _) hexp
-    _ = max B 0 * Real.exp (|μ| * R) * Real.exp (-μ * |(s, t).1|) := (mul_assoc _ _ _).symm
+  have hsR : |s| ≤ R := (not_le.1 hs).le
+  rw [mul_assoc]
+  exact (hB t s (abs_le.1 hsR)).trans (le_mul_of_one_le_right hB0
+    (Real.one_le_exp_mul_exp_of_abs_le (by rwa [abs_abs])))
 
 end CylinderFrame
 

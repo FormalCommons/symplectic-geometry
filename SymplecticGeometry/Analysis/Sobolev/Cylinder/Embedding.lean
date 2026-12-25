@@ -13,12 +13,12 @@ import Mathlib.Analysis.FunctionalSpaces.SobolevInequality
 import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Window
+import SymplecticGeometry.Topology.Compactness.Periodic
 import TauCeti.Analysis.Sobolev.Cylinder.Morrey
 import TauCeti.Analysis.Sobolev.Leibniz
 import TauCeti.MeasureTheory.Function.Lp.LIntegralRpow
 import TauCeti.MeasureTheory.Function.LpSeminorm.AddMeasure
 import TauCeti.MeasureTheory.Measure.Haar.Prod.Basic
-import TauCeti.Topology.Instances.Real.Periodic
 
 /-!
 # The Sobolev embedding on unit windows of the cylinder
@@ -366,29 +366,17 @@ theorem exists_norm_le_mul_exp_of_eLpNorm_jet_le [CompleteSpace V] {p : ℝ≥0}
       eLpNorm (jet ξ) p (volume.restrict (Icc r (r + 1) ×ˢ Icc 0 1)) ≤
         ENNReal.ofReal (|A| * Real.exp (l * r)) := fun r hr hr' ↦
     (hjet r hr hr').trans (ENNReal.ofReal_le_ofReal (by gcongr; exact le_abs_self A))
-  -- On the band `[s₁, s₂] × ℝ`, `ξ` is bounded, by periodicity and compactness.
-  obtain ⟨B, hB⟩ := Function.Periodic.exists_bound_of_continuous_uncurry
-    (f := fun t (x : Icc s₁ s₂) ↦ ξ (x, t)) (fun t ↦ funext fun x ↦ hper x t) one_ne_zero
-    (by fun_prop)
-  set L := |l| * (|s₁| + |s₂|)
-  refine ⟨K * |A| * (Real.exp (-l) + 1) + |B| * Real.exp L, fun z hz ↦ ?_⟩
+  -- On the band `[s₁, s₂] × ℝ`, `ξ` is bounded by a multiple of `e^{l s}`, by periodicity and
+  -- compactness.
+  obtain ⟨B, hB⟩ := (hξ.continuous.continuousOn (s := Icc s₁ s₂ ×ˢ univ))
+    |>.exists_forall_norm_le_mul_exp_of_periodic one_ne_zero hper l
+  refine ⟨K * |A| * (Real.exp (-l) + 1) + |B|, fun z hz ↦ ?_⟩
   have hE := (Real.exp_pos (l * z.1)).le
   have hKA : 0 ≤ K * |A| * (Real.exp (-l) + 1) := by positivity
-  have hBL : 0 ≤ |B| * Real.exp L := by positivity
+  have hBE : 0 ≤ |B| * Real.exp (l * z.1) := by positivity
   by_cases hband : z.1 ∈ Icc s₁ s₂
-  · have hz' : ‖ξ z‖ ≤ B := hB z.2 ⟨z.1, hband⟩
-    -- On the band, `e^{l z.1} ≥ e^{-L}`.
-    have h1 : 1 ≤ Real.exp L * Real.exp (l * z.1) := by
-      rw [← Real.exp_add]
-      refine Real.one_le_exp ?_
-      have hs : |z.1| ≤ |s₁| + |s₂| := (abs_le_max_abs_abs hband.1 hband.2).trans
-        (max_le_add_of_nonneg (abs_nonneg _) (abs_nonneg _))
-      have := neg_abs_le (l * z.1)
-      rw [abs_mul] at this
-      nlinarith [abs_nonneg l]
-    calc ‖ξ z‖ ≤ |B| * Real.exp L * Real.exp (l * z.1) := by
-          rw [mul_assoc]
-          exact hz'.trans ((le_abs_self B).trans (le_mul_of_one_le_right (abs_nonneg B) h1))
+  · calc ‖ξ z‖ ≤ B * Real.exp (l * z.1) := hB z hband
+      _ ≤ |B| * Real.exp (l * z.1) := by gcongr; exact le_abs_self B
       _ ≤ _ := by nlinarith
   obtain ⟨h₀, h₂⟩ := hT _ hz hband
   have hw₀ := hN _ h₀ (by rwa [sub_add_cancel])
