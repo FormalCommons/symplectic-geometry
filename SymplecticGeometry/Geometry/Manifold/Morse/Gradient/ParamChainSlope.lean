@@ -82,7 +82,7 @@ space `W = V.comap (LinearMap.inl ℝ _ _)`, `τ₀, δ₁, δ₂ > 0`, discs `�
 both jointly continuous on `([0, τ₀] × A) × closedBall 0 δ₁ × closedBall 0 δ₂`,
 such that for every radius `r' ≤ D.r (k + 1)` of box `k + 1` at which the chart of box `k + 1`
 reads its box and `Φ (k + 1)` is a continuous box semiflow, and that contains the stable vector
-read as `z'`, which is not `0`, the conclusion of
+read as `z'`, which is not `0`, and for every neighbourhood `O` of `φ T x`, the conclusion of
 `BoxChainData.exists_continuousOn_mem_paramChains_succ_of_discs` holds for the data `D` with
 `ρ₀ (k + 1) = ρ₂`, `r (k + 1) = r'` and `T (k + 1) = T`, at every slope bound `S₁ ≥ L'`, with
 `pr` the projection onto `W` along `C`; the reachability clause is the last conjunct.
@@ -178,7 +178,12 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
         (Icc 0 1 ×ˢ (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ
           closedBall (0 : (D.B (k + 1)).unstable) r')) →
       (D.B (k + 1)).stableEquivRange.symm ⟨z', hPz'⟩ ∈ ball 0 r' \ {0} →
-      ∃ τ₁ ∈ Ioc 0 τ₀, ∃ δ₁' ∈ Ioc 0 δ₁, ∃ δ₂' ∈ Ioc 0 δ₂, ∀ ρ₂ ∈ Ioc 0 (min δ₂' r'),
+      ∀ O ∈ 𝓝 (negGradientFlow g hf T ((D.B k).q.symm ((D.B k).unstableEquivKer z))),
+      ∃ τ₁ ∈ Ioc 0 τ₀, ∃ δ₁' ∈ Ioc 0 δ₁, ∃ δ₂' ∈ Ioc 0 δ₂,
+        (∀ q ∈ Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁',
+          ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) δ₂',
+            (D.B (k + 1)).read (Γ' q.1 q.2.1 q.2.2 u, u) ∈ O) ∧
+        ∀ ρ₂ ∈ Ioc 0 (min δ₂' r'),
         ∃ τ₃ ∈ Ioc 0 τ₁, ∃ ε' > (0 : ℝ),
         (∀ τ ∈ Icc 0 τ₃, ∀ p ∈ A, ∀ v ∈ closedBall z ε',
           ∃ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁',
@@ -268,11 +273,14 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
   obtain ⟨C, hC, τ₀, hτ₀, -, -, δ₁, hδ₁, δ₂, hδ₂, Γ', ν, hΓL, hΓc, hslice, -, hΓ0, -, -, hΓ00,
       hνc, hν, hcover⟩ := H hz' hPz' hTz hΨ hV
   refine ⟨C, hC, τ₀, hτ₀, δ₁, hδ₁, δ₂, hδ₂, Γ', ν, hslice, hΓ0, hΓ00, hΓc, hνc, hν,
-    fun r' hr' hread' hΦ' hΦc' hR ↦ ?_⟩
+    fun r' hr' hread' hΦ' hΦc' hR O hO ↦ ?_⟩
   -- The step at the radius `r'` and the time `T`, with the slice of a disc point its projection
   -- onto the slice space along `C`.
   exact D.exists_continuousOn_mem_paramChains_succ_of_discs hΦ hr' hread' hΦ' hΦc' hA hτ₀ hδ₁
-    hδ₂ hΓL hΓc (fun p hp ↦ by rw [hΓ00 p hp]; exact hR)
+    hδ₂ hΓL hΓc (fun p hp ↦ by rw [hΓ00 p hp]; exact hR) (O := O)
+    (fun p hp ↦ by
+      rwa [hΓ00 p hp, NegGradientBoxChart.read_zero_right,
+        ContinuousLinearEquiv.apply_symm_apply, ← hTz])
     (pr := fun w ↦ Submodule.projectionOnto _ C hC ((D.B (k + 1)).stableEquivRange w - ⟨z', hPz'⟩))
     (fun τ hτ p hp s hs v hv ↦ (hslice τ hτ p hp s hs v hv).2) hνc hν hcover hPc hmc hm hPh
 

@@ -728,8 +728,11 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
 `Γ' τ p s` be maps `U → W`, for `τ ∈ [0, τ₀]`, `p ∈ Q` and `s` in the closed ball of radius
 `δ₁`, all `L'`-Lipschitz on the closed ball of radius `δ₂`, and jointly continuous in
 `(τ, p, s, v)` there, as `exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow` gives
-them. Let `K ⊆ Q` be compact and `O` an open set with `Γ' 0 p 0 0 ∈ O` for every `p ∈ K`. Then
-there are `τ₁ ∈ (0, τ₀]`, `δ₁' ∈ (0, δ₁]` and `δ₂' ∈ (0, δ₂]` such that, for every `ρ ≤ δ₂'`, the
+them. Let `K ⊆ Q` be compact, `O` an open set with `Γ' 0 p 0 0 ∈ O` for every `p ∈ K`, and `N` a
+set of parameters `((τ, p), s, v)` that is, for every `p ∈ K`, a neighbourhood of `((0, p), 0, 0)`
+within their domain. Then there are `τ₁ ∈ (0, τ₀]`, `δ₁' ∈ (0, δ₁]` and `δ₂' ∈ (0, δ₂]` such that
+`N` contains every `((τ, p), s, v)` with `(τ, p, s) ∈ [0, τ₁] × K × closedBall 0 δ₁'` and
+`‖v‖ ≤ δ₂'`, and, for every `ρ ≤ δ₂'`, the
 family `(τ, p, s) ↦ Γ' τ p s` on `[0, τ₁] × K × closedBall 0 δ₁'` is `L'`-Lipschitz on the
 closed ball of radius `ρ`, maps it into `O`, and is continuous in `(τ, p, s)` at each of its
 points. When `O` is the open ball of radius `R`, these are the hypotheses on the entrance discs
@@ -746,8 +749,12 @@ theorem exists_lipschitzOnWith_mapsTo_of_isCompact {X V U W : Type*}
       LipschitzOnWith L' (Γ' τ p s) (closedBall 0 δ₂))
     (hc : ContinuousOn (fun x : (ℝ × X) × V × U ↦ Γ' x.1.1 x.1.2 x.2.1 x.2.2)
       ((Icc 0 τ₀ ×ˢ Q) ×ˢ closedBall 0 δ₁ ×ˢ closedBall 0 δ₂))
-    (hK : IsCompact K) (hKQ : K ⊆ Q) (hO : IsOpen O) (hR : ∀ p ∈ K, Γ' 0 p 0 0 ∈ O) :
-    ∃ τ₁ ∈ Ioc 0 τ₀, ∃ δ₁' ∈ Ioc 0 δ₁, ∃ δ₂' ∈ Ioc 0 δ₂, ∀ ρ ≤ δ₂',
+    (hK : IsCompact K) (hKQ : K ⊆ Q) (hO : IsOpen O) (hR : ∀ p ∈ K, Γ' 0 p 0 0 ∈ O)
+    {N : Set ((ℝ × X) × V × U)}
+    (hN : ∀ p ∈ K, N ∈ 𝓝[(Icc 0 τ₀ ×ˢ Q) ×ˢ closedBall 0 δ₁ ×ˢ closedBall 0 δ₂] ((0, p), 0, 0)) :
+    ∃ τ₁ ∈ Ioc 0 τ₀, ∃ δ₁' ∈ Ioc 0 δ₁, ∃ δ₂' ∈ Ioc 0 δ₂,
+      (∀ x ∈ Icc 0 τ₁ ×ˢ K ×ˢ closedBall (0 : V) δ₁', ∀ v ∈ closedBall (0 : U) δ₂',
+        ((x.1, x.2.1), x.2.2, v) ∈ N) ∧ ∀ ρ ≤ δ₂',
       (∀ x ∈ Icc 0 τ₁ ×ˢ K ×ˢ closedBall (0 : V) δ₁',
         LipschitzOnWith L' (Γ' x.1 x.2.1 x.2.2) (closedBall 0 ρ)) ∧
       (∀ x ∈ Icc 0 τ₁ ×ˢ K ×ˢ closedBall (0 : V) δ₁',
@@ -756,37 +763,42 @@ theorem exists_lipschitzOnWith_mapsTo_of_isCompact {X V U W : Type*}
         (Icc 0 τ₁ ×ˢ K ×ˢ closedBall (0 : V) δ₁') := by
   set D := (Icc 0 τ₀ ×ˢ Q) ×ˢ closedBall (0 : V) δ₁ ×ˢ closedBall (0 : U) δ₂
   have hev : ∀ᶠ y : ℝ × V × U in 𝓝 (0, 0, 0), ∀ p ∈ K,
-      ((y.1, p), y.2.1, y.2.2) ∈ D → Γ' y.1 p y.2.1 y.2.2 ∈ O :=
+      ((y.1, p), y.2.1, y.2.2) ∈ D → Γ' y.1 p y.2.1 y.2.2 ∈ O ∧ ((y.1, p), y.2.1, y.2.2) ∈ N :=
     hK.eventually_forall_of_forall_eventually fun p hp ↦ by
-      have h := eventually_nhdsWithin_iff.1 ((hc ((0, p), 0, 0)
+      have h := eventually_nhdsWithin_iff.1 (((hc ((0, p), 0, 0)
         ⟨⟨⟨le_rfl, hτ₀.le⟩, hKQ hp⟩, mem_closedBall_self hδ₁.le,
-          mem_closedBall_self hδ₂.le⟩).eventually (hO.mem_nhds (hR p hp)))
+          mem_closedBall_self hδ₂.le⟩).eventually (hO.mem_nhds (hR p hp))).and (hN p hp))
       exact ((by fun_prop : Continuous fun z : (ℝ × V × U) × X ↦
         ((z.1.1, z.2), z.1.2.1, z.1.2.2)).tendsto ((0, 0, 0), p)).eventually h
   obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.1 hev
   have hε2 : 0 < ε / 2 := half_pos hε
-  refine ⟨min τ₀ (ε / 2), ⟨lt_min hτ₀ hε2, min_le_left _ _⟩, min δ₁ (ε / 2),
-    ⟨lt_min hδ₁ hε2, min_le_left _ _⟩, min δ₂ (ε / 2), ⟨lt_min hδ₂ hε2, min_le_left _ _⟩,
-    fun ρ hρ ↦ ?_⟩
-  have hρδ : closedBall (0 : U) ρ ⊆ closedBall 0 δ₂ :=
-    closedBall_subset_closedBall (hρ.trans (min_le_left _ _))
   have hA : ∀ x ∈ Icc 0 (min τ₀ (ε / 2)) ×ˢ K ×ˢ closedBall (0 : V) (min δ₁ (ε / 2)),
       x.1 ∈ Icc 0 τ₀ ∧ x.2.1 ∈ Q ∧ x.2.2 ∈ closedBall (0 : V) δ₁ :=
     fun x hx ↦ ⟨⟨hx.1.1, hx.1.2.trans (min_le_left _ _)⟩, hKQ hx.2.1,
       closedBall_subset_closedBall (min_le_left _ _) hx.2.2⟩
-  refine ⟨fun x hx ↦ (hL _ (hA x hx).1 _ (hA x hx).2.1 _ (hA x hx).2.2).mono hρδ,
-    fun x hx v hv ↦ ?_, fun w hw ↦ ?_⟩
-  · have hlt : ∀ a b : ℝ, a ≤ min b (ε / 2) → a < ε := fun a _ ha ↦
+  -- Every point of the smaller domain is within `ε` of `(0, 0, 0)` in `(τ, s, v)`.
+  have hmem : ∀ x ∈ Icc 0 (min τ₀ (ε / 2)) ×ˢ K ×ˢ closedBall (0 : V) (min δ₁ (ε / 2)),
+      ∀ v ∈ closedBall (0 : U) (min δ₂ (ε / 2)),
+      Γ' x.1 x.2.1 x.2.2 v ∈ O ∧ ((x.1, x.2.1), x.2.2, v) ∈ N := fun x hx v hv ↦ by
+    have hlt : ∀ a b : ℝ, a ≤ min b (ε / 2) → a < ε := fun a _ ha ↦
       (ha.trans (min_le_right _ _)).trans_lt (half_lt_self hε)
     refine hball (y := (x.1, x.2.2, v)) ?_ x.2.1 hx.2.1
-      ⟨⟨(hA x hx).1, (hA x hx).2.1⟩, (hA x hx).2.2, hρδ hv⟩
+      ⟨⟨(hA x hx).1, (hA x hx).2.1⟩, (hA x hx).2.2,
+        closedBall_subset_closedBall (min_le_left _ _) hv⟩
     simp only [Prod.dist_eq, dist_zero_right, Real.norm_eq_abs, abs_of_nonneg hx.1.1]
     exact max_lt (hlt _ _ hx.1.2) (max_lt (hlt _ _ (mem_closedBall_zero_iff.1 hx.2.2))
-      ((mem_closedBall_zero_iff.1 hv).trans_lt ((hρ.trans (min_le_right _ _)).trans_lt
-        (half_lt_self hε))))
-  · exact hc.comp (f := fun x : ℝ × X × V ↦ ((x.1, x.2.1), x.2.2, w)) (by fun_prop)
-      fun x hx ↦
-      ⟨⟨(hA x hx).1, (hA x hx).2.1⟩, (hA x hx).2.2, hρδ hw⟩
+      (hlt _ _ (mem_closedBall_zero_iff.1 hv)))
+  refine ⟨min τ₀ (ε / 2), ⟨lt_min hτ₀ hε2, min_le_left _ _⟩, min δ₁ (ε / 2),
+    ⟨lt_min hδ₁ hε2, min_le_left _ _⟩, min δ₂ (ε / 2), ⟨lt_min hδ₂ hε2, min_le_left _ _⟩,
+    fun x hx v hv ↦ (hmem x hx v hv).2, fun ρ hρ ↦ ?_⟩
+  have hρδ : closedBall (0 : U) ρ ⊆ closedBall 0 (min δ₂ (ε / 2)) :=
+    closedBall_subset_closedBall hρ
+  refine ⟨fun x hx ↦ (hL _ (hA x hx).1 _ (hA x hx).2.1 _ (hA x hx).2.2).mono
+      (hρδ.trans (closedBall_subset_closedBall (min_le_left _ _))),
+    fun x hx v hv ↦ (hmem x hx v (hρδ hv)).1, fun w hw ↦ ?_⟩
+  exact hc.comp (f := fun x : ℝ × X × V ↦ ((x.1, x.2.1), x.2.2, w)) (by fun_prop)
+    fun x hx ↦ ⟨⟨(hA x hx).1, (hA x hx).2.1⟩, (hA x hx).2.2,
+      closedBall_subset_closedBall (min_le_left _ _) (hρδ hw)⟩
 
 end SymplecticGeometry
 

@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainInduction
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBothEnds
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMaximum
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMinimum
 import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
@@ -38,11 +37,6 @@ a given compact set, which is `{0}` at an end with a box.
   `G` with exit graphs (`SymplecticGeometry.BoxChainData.IsGluingChart`), this set is the image
   under `P` of the face of the cube given by the same conditions on the parameters, when `a` is
   at most the size of the cube and `e ^ (-T₀)`, and `K` lies in the closed ball of radius `r n`.
-* `SymplecticGeometry.BoxChainData.IsGluingTower.`
-  `exists_forall_eq_of_apply_eq_negGradientFlow_of_start`
-  and its variant `…_of_start_of_norm_sub_le`: the uniqueness of the partner for a chart of the
-  induction, with the first point moved when box `0` does not sit at the start, by cases on
-  that boolean, and with the last exit moved in the variant.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.`
   `exists_isCompact_forall_snd_last_mem_stableSet_and_eq_zero`: the set `K` of last free
   coordinates, `{0}` at an end with a box and a slice transverse to the flow at a minimum, small
@@ -191,130 +185,6 @@ theorem IsGluingChart.brokenEndChains_eq_image {X Y : Type*} [TopologicalSpace X
     · rwa [hτc]
     · rwa [hτc]
     · rwa [hread τ hτ y hy v (hK hv)]
-
-
-namespace IsGluingTower
-
-variable {D} {x : ℕ → M} {S₀ : Set (D.B 0).stable} {w : ℕ → M} {ρ₀ r T : ℕ → ℝ} {k : ℕ}
-  {a : ℝ} {Y : Type u} [TopologicalSpace Y] {S : Set Y} {G : Set (Chains M (k + 1))}
-  {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)} {X : Type u}
-  [TopologicalSpace X] {A : Set X} {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
-  {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
-  {T₀ : ℝ}
-
-/-- **Uniqueness of the partner, with the start moved at a maximum.** Let `P` be a chart of the
-induction through the first `k + 1` boxes over a base set `S₀` (`BoxChainData.IsGluingTower`),
-and let the boolean `bs` say whether box `0` sits at the start of the trajectory. If `bs` is
-false, let `y₀`, `d ≠ 0` and the complement `H₀` of `ℝ ∙ d` be as in
-`BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow_of_readStable_mem`, with
-`S₀` inside the slice `y₀ + H₀`. Then there are `ε > 0`, the sets `N j` of
-`BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow` and a neighbourhood
-`N₀` of the point read in box `0` from `(y₀, 0)` with the following property. Let `q` and `q'` be
-points of the cube of the chart such that the piece `0` of `P q` enters box `0` at a point of
-`N₀` and the piece `j` enters box `j` at a point of `N j` for `1 ≤ j ≤ k`, and let `t j` be times
-with `|t j| < ε`, `t 0 = 0` if `bs`, and `t j = 0` for `j > k`. If `P q'` is the chain
-`(P q).flowMove φ t` (`BoxChainData.Chains.flowMove`) with its first point replaced by that of
-`P q` moved by `φ (t 0)`, then `q' = q`.
-
-This is `BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow` if `bs`, with
-`N₀` the whole space, and
-`BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow_of_readStable_mem`
-otherwise. -/
-theorem exists_forall_eq_of_apply_eq_negGradientFlow_of_start
-    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) {bs : Bool}
-    {y₀ : (D.B 0).stable} {H₀ : Submodule ℝ (D.B 0).stable}
-    (hy₀ : bs = false → (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target ∧
-      deriv (fun t ↦ (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0 ≠ 0 ∧
-      IsCompl (ℝ ∙ deriv (fun t ↦
-        (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0) H₀ ∧
-      S₀ ⊆ {y | y - y₀ ∈ H₀}) :
-    ∃ ε > (0 : ℝ), ∃ N : ℕ → Set M,
-      (∀ j < k, N (j + 1) ∈ 𝓝 (negGradientFlow g hf (T (j + 1)) (w j))) ∧
-      ∃ N₀ ∈ 𝓝 ((D.B 0).read (y₀, 0)),
-      ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
-      ∀ q' ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
-        ((P q).2.2 0).1 ∈ N₀ → (∀ j : Fin (k + 1), 0 < (j : ℕ) → ((P q).2.2 j).1 ∈ N j) →
-        ∀ t : ℕ → ℝ, (bs = true → t 0 = 0) → (∀ j, k < j → t j = 0) → (∀ j, |t j| < ε) →
-        P q' = (negGradientFlow g hf (t 0) (P q).1,
-          ((P q).flowMove (negGradientFlow g hf) t).2) → q' = q := by
-  cases bs with
-  | true =>
-    obtain ⟨ε, hε, N, hN, hu⟩ := ht.exists_forall_eq_of_apply_eq_negGradientFlow
-    refine ⟨ε, hε, N, hN, univ, univ_mem, fun q hq q' hq' _ hqN t ht0 htk htε hPq ↦ ?_⟩
-    rw [Chains.mk_flowMove_snd_of_apply_zero _ (ht0 rfl)] at hPq
-    exact hu q hq q' hq' hqN t (ht0 rfl) htk htε hPq
-  | false =>
-    obtain ⟨hy₀t, hd, hH₀, hS₀⟩ := hy₀ rfl
-    obtain ⟨ε, hε, N, hN, N₀, hN₀, hu⟩ :=
-      ht.exists_forall_eq_of_apply_eq_negGradientFlow_of_readStable_mem hy₀t hd hH₀ hS₀
-    exact ⟨ε, hε, N, hN, N₀, hN₀, fun q hq q' hq' hq0 hqN t _ htk htε hPq ↦
-      hu q hq q' hq' hq0 hqN t htk htε hPq⟩
-
-/-- **Uniqueness of the partner, with the last exit moved and the start moved at a maximum.**
-For a chart `P` of the induction through the first `k + 1` boxes, let `bs`, `y₀` and `H₀` be as
-in `BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow_of_start`, and `z₀`,
-`ρ` and `H` as in
-`BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow_of_norm_sub_le`, with
-`ι` the identification `unstableEquivKer`. Then there are `ε > 0`, the sets `N j`, a
-neighbourhood `N₀` of the point read in box `0` from `(y₀, 0)`, and `η > 0`, `δ > 0` with the
-following property. Let `q` and `q'` be points of the cube of the chart with `q.1 k < δ`,
-`q'.1 k ≤ e ^ (-T₀)`, `‖q.2.2 - z₀‖ ≤ η` and last free coordinates `v` with `ι (v - z₀) ∈ H`,
-such that the piece `0` of `P q` enters box `0` at a point of `N₀` and the piece `j` enters box
-`j` at a point of `N j` for `1 ≤ j ≤ k`, and let `t j` be times with `|t j| < ε`, `t 0 = 0` if
-`bs`, and `t j = 0` for `j > k + 1`. If `P q'` is the chain `(P q).flowMove φ t` with its first
-point replaced by that of `P q` moved by `φ (t 0)`, then `q' = q`.
-
-This is `BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow_of_norm_sub_le`
-if `bs`, with `N₀` the whole space, and
-`BoxChainData.IsGluingTower.`
-`exists_forall_eq_of_apply_eq_negGradientFlow_of_readStable_mem_of_norm_sub_le` otherwise. -/
-theorem exists_forall_eq_of_apply_eq_negGradientFlow_of_start_of_norm_sub_le
-    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) {bs : Bool}
-    {y₀ : (D.B 0).stable} {H₀ : Submodule ℝ (D.B 0).stable}
-    (hy₀ : bs = false → (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target ∧
-      deriv (fun t ↦ (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0 ≠ 0 ∧
-      IsCompl (ℝ ∙ deriv (fun t ↦
-        (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0) H₀ ∧
-      S₀ ⊆ {y | y - y₀ ∈ H₀}) {ρ : ℝ}
-    (hU : ∀ v ∈ closedBall (0 : E) ρ, (D.B k).q.symm v ∈
-      Flow.unstableSet (negGradientFlow g hf) (D.c (k + 1)) → (D.B k).P v = 0)
-    {z₀ : (D.B k).unstable} (hz₀ : ‖z₀‖ < r k)
-    (hzρ : ‖((D.B k).unstableEquivKer z₀ : E)‖ < ρ) (hz₀0 : z₀ ≠ 0)
-    (hzU : (D.B k).read (0, z₀) ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (k + 1)))
-    {H : Submodule ℝ (LinearMap.ker ((D.B k).P : E →ₗ[ℝ] E))}
-    (hH : IsCompl (ℝ ∙ deriv (fun t ↦ (D.B k).unstableEquivKer
-      ((D.B k).readUnstable (negGradientFlow g hf t ((D.B k).read (0, z₀))) - z₀)) 0) H) :
-    ∃ ε > (0 : ℝ), ∃ N : ℕ → Set M,
-      (∀ j < k, N (j + 1) ∈ 𝓝 (negGradientFlow g hf (T (j + 1)) (w j))) ∧
-      ∃ N₀ ∈ 𝓝 ((D.B 0).read (y₀, 0)), ∃ η > (0 : ℝ), ∃ δ > (0 : ℝ),
-      ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
-      ∀ q' ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
-        q.1 (Fin.last k) < δ → q'.1 (Fin.last k) ≤ Real.exp (-T₀) → ‖q.2.2 - z₀‖ ≤ η →
-        (D.B k).unstableEquivKer (q.2.2 - z₀) ∈ H →
-        (D.B k).unstableEquivKer (q'.2.2 - z₀) ∈ H →
-        ((P q).2.2 0).1 ∈ N₀ → (∀ j : Fin (k + 1), 0 < (j : ℕ) → ((P q).2.2 j).1 ∈ N j) →
-        ∀ t : ℕ → ℝ, (bs = true → t 0 = 0) → (∀ j, k + 1 < j → t j = 0) →
-        (∀ j, |t j| < ε) →
-        P q' = (negGradientFlow g hf (t 0) (P q).1,
-          ((P q).flowMove (negGradientFlow g hf) t).2) → q' = q := by
-  cases bs with
-  | true =>
-    obtain ⟨ε, hε, N, hN, η, hη, δ, hδ, hu⟩ :=
-      ht.exists_forall_eq_of_apply_eq_negGradientFlow_of_norm_sub_le hU hz₀ hzρ hz₀0 hzU hH
-    refine ⟨ε, hε, N, hN, univ, univ_mem, η, hη, δ, hδ,
-      fun q hq q' hq' hqδ hq'T hqη hqH hq'H _ hqN t ht0 htk htε hPq ↦ ?_⟩
-    rw [Chains.mk_flowMove_snd_of_apply_zero _ (ht0 rfl)] at hPq
-    exact hu q hq q' hq' hqδ hq'T hqη hqH hq'H hqN t (ht0 rfl) htk htε hPq
-  | false =>
-    obtain ⟨hy₀t, hd, hH₀, hS₀⟩ := hy₀ rfl
-    obtain ⟨ε, hε, N, hN, N₀, hN₀, η, hη, δ, hδ, hu⟩ :=
-      ht.exists_forall_eq_of_apply_eq_negGradientFlow_of_readStable_mem_of_norm_sub_le hy₀t hd
-        hH₀ hS₀ hU hz₀ hzρ hz₀0 hzU hH
-    exact ⟨ε, hε, N, hN, N₀, hN₀, η, hη, δ, hδ,
-      fun q hq q' hq' hqδ hq'T hqη hqH hq'H hq0 hqN t _ htk htε hPq ↦
-        hu q hq q' hq' hqδ hq'T hqη hqH hq'H hq0 hqN t htk htε hPq⟩
-
-end IsGluingTower
 
 variable {D} in
 /-- **The last free coordinates at the end of a broken trajectory, with the last exit fixed on its

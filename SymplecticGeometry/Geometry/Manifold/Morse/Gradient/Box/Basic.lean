@@ -631,6 +631,11 @@ image, under the inverse of the chart, of the image of `z` in the kernel of `P`.
 theorem read_zero_left (z : B.unstable) : B.read (0, z) = B.q.symm (B.unstableEquivKer z) := by
   rw [read_eq_symm_add, map_zero, Submodule.coe_zero, zero_add]
 
+/-- The point of `M` that a box chart reads as the point `(w, 0)` of the stable subspace is the
+image, under the inverse of the chart, of the image of `w` in the range of `P`. -/
+theorem read_zero_right (w : B.stable) : B.read (w, 0) = B.q.symm (B.stableEquivRange w) := by
+  rw [read_eq_symm_add, map_zero, Submodule.coe_zero, add_zero]
+
 /-- **The exit coordinate of a broken trajectory between two boxes.** Let the time-`T` map of the
 negative gradient flow carry the point of the unstable subspace of `B` with coordinate `z` to the
 point `z'` of the stable subspace of `B'`, and let `B.addL (0, z)` and `B.addL (0, v)` lie in the
@@ -647,9 +652,8 @@ theorem eq_of_negGradientFlow_read_eq {c' : M} (B' : NegGradientBoxChart g hf c'
     rintro _ (rfl | rfl) <;> assumption
   refine (Prod.mk.inj (B.injOn_read hs (Or.inl rfl) (Or.inr rfl)
     (((negGradientFlow g hf).toHomeomorph T).injective ?_))).2
-  rw [Flow.toHomeomorph_apply, Flow.toHomeomorph_apply, hflow, B'.read_eq_symm_add,
-    B.read_eq_symm_add]
-  simpa using hT.symm
+  rw [Flow.toHomeomorph_apply, Flow.toHomeomorph_apply, hflow, B'.read_zero_right,
+    ContinuousLinearEquiv.apply_symm_apply, read_zero_left, hT]
 
 /-- **A short time of the flow moves the coordinates of the points of a compact set of a box chart
 only a little, uniformly.** Let `K` be a compact set of pairs that `B.addL` maps into the target
