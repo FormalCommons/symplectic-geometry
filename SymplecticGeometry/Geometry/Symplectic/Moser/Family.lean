@@ -26,8 +26,9 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 
 This file holds three forms of Moser's argument near a compact set. In the first, a family of
 two-forms runs in the Moser time, and the argument is relative to a compact set or fixes a compact
-embedded submanifold. In the second, every value `t ∈ [0, 1]` of a parameter has its own Moser
-problem, and the solutions form one diffeotopy in `t`. In the third, a family of two-forms is
+embedded submanifold. In the second, every value `p` of a parameter in a manifold has its own Moser
+problem, and the solutions depend smoothly on `p`; for a parameter in `[0, 1]` they form one
+diffeotopy. In the third, a family of two-forms is
 pulled back to its first member on a compact set that the diffeotopy maps onto itself. All of
 them use the cut-off Moser field `SymplecticGeometry.moserField`.
 
@@ -51,17 +52,22 @@ also rests.
 
 ## Moser's argument with a parameter
 
-Let `ω₀` be a closed two-form on `N`, and `σ` a two-form and `β` a one-form on `[0, 1] × N`
-with `dβ_t = σ_t - ω₀` and `β_0 = 0`. If every `β_t` vanishes at the points of a compact set `K`
-and the forms `ω₀ + s (σ_t - ω₀)`, `s ∈ [0, 1]`, are nondegenerate there, Moser's argument for
-the segment from `ω₀` to `σ_t` with the primitive `β_t`, constant in `s`, gives a time-one map
-`χ_t` with `χ_t^* σ_t = ω₀` near `K`. To make `χ_t` smooth in `t`, the slices of `σ` and `β`
-are extended to all `t ∈ ℝ` (`TauCeti.SmoothForm.timeExtendSlice`), and the Moser fields
-`X_{t,s}` are those of one family of two-forms over the points `(t, s)` of `ℝ × ℝ`, with one
-cutoff on `(ℝ × ℝ) × N`. They are then jointly smooth in `(t, s, x)`, and so are their flows, by
-`TauCeti.contMDiff_timeDependentFlowOf_param_of_complete`; for the time-one maps `χ_t` this is
-`TauCeti.contMDiff_timeDependentFlowDiffeomorph_param`. The family `t ↦ χ_t` over `ℝ` starts at
-the identity because `β_0 = 0`, and `TauCeti.Diffeotopy.ofReal` restricts it to a diffeotopy.
+Let `ω₀` be a closed two-form on `N`, `P` a manifold, and `σ` a two-form and `β` a one-form on
+`P × N` with slices `σ_p` and `β_p`. Let `L ⊆ P` and `K ⊆ N` be compact. If for `p ∈ L` we have
+`dβ_p = σ_p - ω₀`, `β_p` vanishes at the points of `K`, and the forms `ω₀ + s (σ_p - ω₀)`,
+`s ∈ [0, 1]`, are nondegenerate there, Moser's argument for the segment from `ω₀` to `σ_p` with
+the primitive `β_p`, constant in `s`, gives a time-one map `χ_p` with `χ_p^* σ_p = ω₀` near `K`.
+To make `χ_p` smooth in `p`, the Moser fields `X_{p,s}` are those of one family of two-forms over
+the points `(p, s)` of `P × ℝ`, with one cutoff on `(P × ℝ) × N`, equal to `1` near the compact
+set `(L × [0, 1]) × K`. They are then jointly smooth in `(p, s, x)`, and so are their flows, by
+`TauCeti.contMDiff_timeDependentFlowOf_param_of_complete`; for the time-one maps `χ_p` this is
+`TauCeti.contMDiff_timeDependentFlowDiffeomorph_param`. For a compact `P`, such as a circle of
+periods, `L` is all of `P`.
+
+For a parameter in `[0, 1]` with `β_0 = 0`, the slices of `σ` and `β` are extended to all `t ∈ ℝ`
+(`TauCeti.SmoothForm.timeExtend`), and the argument is run with `P = ℝ` and `L = [0, 1]`. The
+family `t ↦ χ_t` over `ℝ` starts at the identity because `β_0 = 0`, and
+`TauCeti.Diffeotopy.ofReal` restricts it to a diffeotopy.
 
 ## Moser's argument mapping a compact set onto itself
 
@@ -85,6 +91,9 @@ in `K` stay in `K`, where Moser's equation holds, and `Φ_t^* τ_t = τ_0` at th
 * `TauCeti.SmoothEmbedding.exists_diffeotopy_fix_eventually_mpullback_eq_of_timeDeriv`: Moser's
   argument along a family, fixing a compact embedded submanifold to which the primitives pull
   back to `0`.
+* `SmoothTwoForm.exists_contMDiff_diffeomorph_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub`:
+  Moser's argument with a parameter in a manifold, relative to a compact set on which the
+  primitives vanish, for the values of the parameter in a compact set.
 * `TauCeti.SmoothTwoForm.exists_diffeotopy_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub`:
   Moser's argument with a parameter in `[0, 1]`, relative to a compact set on which the
   primitives vanish.
@@ -104,9 +113,11 @@ time extension of the primitives from that of
 and adapts the trajectory argument of
 `TauCeti.SmoothForm.exists_diffeotopy_fix_eventually_mpullback_eq_of_timeDeriv` to a set that is
 mapped onto itself rather than fixed. The proof of
-`TauCeti.SmoothTwoForm.exists_diffeotopy_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub` runs
-it for time one along the segments `ω₀ + s (σ_t - ω₀)`, with one neighbourhood of `K` for all
-values of the parameter.
+`TauCeti.SmoothTwoForm.exists_contMDiff_diffeomorph_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub`
+runs it for time one along the segments `ω₀ + s (σ_p - ω₀)`, with one neighbourhood of `K` for
+all values of the parameter in a compact set, and
+`TauCeti.SmoothTwoForm.exists_diffeotopy_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub` is
+its case of a parameter in `[0, 1]`.
 
 ## References
 
@@ -367,6 +378,133 @@ variable {E H N : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
   [TopologicalSpace N] [ChartedSpace H N] [IsManifold I ∞ N] [T2Space N]
 
+variable {EP HP P : Type*} [NormedAddCommGroup EP] [NormedSpace ℝ EP] [FiniteDimensional ℝ EP]
+  [TopologicalSpace HP] {IP : ModelWithCorners ℝ EP HP} [TopologicalSpace P] [ChartedSpace HP P]
+  [IsManifold IP ∞ P] [T2Space P] [BoundarylessManifold IP P]
+
+/-- **Moser's argument with a parameter in a manifold, relative to a compact set.** Let `N` be a
+boundaryless Hausdorff manifold, `P` a boundaryless Hausdorff manifold modelled on a
+finite-dimensional space, `ω₀` a closed two-form on `N`, and `σ` a two-form and `β` a one-form on
+`P × N`, with slices `σ_p` and `β_p`. Let `L ⊆ P` and `K ⊆ N` be compact, and suppose that for
+every `p ∈ L`, `dβ_p = σ_p - ω₀`, `β_p` vanishes at the points of `K`, and every form
+`ω₀ + s (σ_p - ω₀)`, `s ∈ [0, 1]`, is nondegenerate at the points of `K`. Then there are
+diffeomorphisms `χ_p` of `N`, `p ∈ P`, such that `(p, x) ↦ χ_p x` is smooth, every `χ_p` fixes
+every point outside one compact set, `χ_p` fixes every point at which `β_p` vanishes (so, for
+`p ∈ L`, every point of `K`), and `χ_p^* σ_p = ω₀` for every `p ∈ L` on one neighbourhood of
+`K`. For a compact parameter space `P`, take `L = univ`. -/
+theorem exists_contMDiff_diffeomorph_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub
+    {ω₀ : SmoothTwoForm I N} (hω₀ : ω₀.IsClosed)
+    (σ : SmoothForm (IP.prod I) (P × N) ℝ 2) (β : SmoothForm (IP.prod I) (P × N) ℝ 1)
+    {L : Set P} (hL : IsCompact L) {K : Set N} (hK : IsCompact K)
+    (hβ : ∀ p ∈ L, mextDeriv
+      (SmoothForm.mpullback (Prod.mk p) (contMDiff_const.prodMk contMDiff_id) β).val =
+        (SmoothForm.mpullback (Prod.mk p) (contMDiff_const.prodMk contMDiff_id) σ - ω₀).val)
+    (hβK : ∀ p ∈ L, ∀ x ∈ K,
+      (SmoothForm.mpullback (Prod.mk p) (contMDiff_const.prodMk contMDiff_id) β).val x = 0)
+    (hnd : ∀ p ∈ L, ∀ x ∈ K, ∀ s ∈ Icc (0 : ℝ) 1, ((ω₀ + s •
+      (SmoothForm.mpullback (Prod.mk p) (contMDiff_const.prodMk contMDiff_id) σ - ω₀)).bilinFormAt
+        x).Nondegenerate) :
+    ∃ χ : P → N ≃ₘ⟮I, I⟯ N, ContMDiff (IP.prod I) I ∞ (fun q : P × N ↦ χ q.1 q.2) ∧
+      (∃ C, IsCompact C ∧ ∀ p, ∀ x ∉ C, χ p x = x) ∧
+      (∀ p x, (SmoothForm.mpullback (Prod.mk p) (contMDiff_const.prodMk contMDiff_id) β).val x =
+        0 → χ p x = x) ∧
+      ∀ᶠ x in 𝓝ˢ K, ∀ p ∈ L,
+        (SmoothForm.mpullback (χ p) (χ p).contMDiff
+          (SmoothForm.mpullback (Prod.mk p) (contMDiff_const.prodMk contMDiff_id) σ)).val x =
+          ω₀.val x := by
+  set σ' : P → SmoothTwoForm I N := fun p ↦
+    SmoothForm.mpullback (Prod.mk p) (contMDiff_const.prodMk contMDiff_id) σ
+  set β' : P → SmoothForm I N ℝ 1 := fun p ↦
+    SmoothForm.mpullback (Prod.mk p) (contMDiff_const.prodMk contMDiff_id) β
+  -- The forms `ω₀ + s (σ_p - ω₀)` and `β_p`, as families over the points `(p, s)` of `P × ℝ`.
+  obtain ⟨Ω, hΩ⟩ := isSmoothFamily_def.mp <| show IsSmoothFamily (IP.prod 𝓘(ℝ, ℝ))
+      (fun q : P × ℝ ↦ ω₀ + q.2 • (σ' q.1 - ω₀)) from
+    (isSmoothFamily_const ω₀).add ((((isSmoothFamily_mpullback_prodMk σ).comp Prod.fst
+      contMDiff_fst).sub (isSmoothFamily_const ω₀)).fun_smul contMDiff_snd)
+  obtain ⟨B, hB⟩ := isSmoothFamily_def.mp <|
+    show IsSmoothFamily (IP.prod 𝓘(ℝ, ℝ)) (fun q : P × ℝ ↦ β' q.1) from
+    (isSmoothFamily_mpullback_prodMk β).comp Prod.fst contMDiff_fst
+  -- A cutoff near `(L × [0, 1]) × K`, supported where the forms of `Ω` are nondegenerate.
+  set O := {q : (P × ℝ) × N | (SmoothTwoForm.flat
+    (SmoothForm.mpullback (Prod.mk q.1) (contMDiff_const.prodMk contMDiff_id) Ω)
+      q.2).IsInvertible}
+  have hO : IsOpen O := SmoothTwoForm.isOpen_setOfPred_isInvertible_flat_mpullback_prodMk Ω
+  have hKO : (L ×ˢ Icc (0 : ℝ) 1) ×ˢ K ⊆ O := by
+    rintro ⟨⟨p, s⟩, x⟩ ⟨⟨hp, hs⟩, hx⟩
+    simp only [O, mem_ofPred_eq, hΩ]
+    rw [SmoothTwoForm.isInvertible_flat_iff]
+    exact hnd p hp x hx s hs
+  obtain ⟨ρ, hρ, hρ1, hρc, hρO, -⟩ :=
+    ((hL.prod isCompact_Icc).prod hK).exists_contMDiff_one_nhds_tsupport_subset
+      ((IP.prod 𝓘(ℝ, ℝ)).prod I) hO hKO
+  -- The Moser fields `Y p s`, jointly smooth in `(p, s, x)` and supported in a compact set.
+  set Y : P → ℝ → (x : N) → TangentSpace I x := fun p s ↦ moserField Ω B ρ (p, s)
+  have hY : ContMDiff (IP.prod (𝓘(ℝ, ℝ).prod I)) I.tangent ∞
+      (fun q : P × ℝ × N ↦ (⟨q.2.2, Y q.1 q.2.1 q.2.2⟩ : TangentBundle I N)) :=
+    (contMDiff_moserField Ω B hρ fun q hq ↦ hρO hq).comp
+      ((contMDiff_fst.prodMk contMDiff_snd.fst).prodMk contMDiff_snd.snd)
+  have hYp (p : P) : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent ∞
+      (fun q : ℝ × N ↦ (⟨q.2, Y p q.1 q.2⟩ : TangentBundle I N)) :=
+    hY.comp (contMDiff_const.prodMk contMDiff_id)
+  have hY0 {p : P} {x : N} (h : (β' p).val x = 0) (s : ℝ) : Y p s x = 0 :=
+    moserField_eq_zero_of_apply_eq_zero (by rw [hB]; exact h)
+  obtain ⟨C, hC, hXC⟩ := exists_isCompact_moserField_eq_zero (σ := Ω) (β := B) hρc
+  have hYC (p : P) (s : ℝ) (y : N) (hy : y ∉ C) : Y p s y = 0 := hXC (p, s) y hy
+  have hc (p : P) := isCompleteVectorField_timeDependentSuspensionField
+    ((hYp p).of_le (m := 1) (by simp)) hC (hYC p)
+  have hflow := contMDiff_timeDependentFlowOf_param_of_complete le_top hY hc
+  -- `χ_p` is the time-one map of the flow of `Y p`.
+  set χ : P → N ≃ₘ⟮I, I⟯ N := fun p ↦ timeDependentFlowDiffeomorph (hc p) le_top (hYp p) 0 1
+  have hχ (p : P) (x : N) : χ p x = timeDependentFlowOf (Y p) 0 1 x :=
+    timeDependentFlowDiffeomorph_apply _ _ _ _ _ _
+  have hχ0 (p : P) (x : N) (h : ∀ s, Y p s x = 0) : χ p x = x := by
+    rw [hχ]
+    exact timeDependentFlowOf_eq_self_of_forall_eq_zero ((hYp p).of_le (by simp)) h 0 1
+  refine ⟨χ, (contMDiff_timeDependentFlowDiffeomorph_param le_top hY hc 0).comp
+      (contMDiff_fst.prodMk (contMDiff_const.prodMk contMDiff_snd)),
+    ⟨C, hC, fun p x hx ↦ hχ0 p x fun s ↦ hYC p s x hx⟩, fun p x hx ↦ hχ0 p x (hY0 hx), ?_⟩
+  -- `S`: the points near which `ρ = 1` and the forms of `Ω` are nondegenerate, where Moser's
+  -- equation holds.
+  set S := {q : (P × ℝ) × N | ∀ᶠ q' in 𝓝 q, ρ q' = 1 ∧ q' ∈ O}
+  have hKS : (L ×ˢ Icc (0 : ℝ) 1) ×ˢ K ⊆ S :=
+    eventually_nhdsSet_iff_forall.1 (hρ1.and (hO.mem_nhdsSet.2 hKO))
+  -- The trajectories starting near `K` stay in `S` up to time `1`, for every `p ∈ L`.
+  have hφ :
+      Continuous fun q : (P × ℝ) × N ↦ (q.1, timeDependentFlowOf (Y q.1.1) 0 q.1.2 q.2) :=
+    continuous_fst.prodMk (hflow.comp (contMDiff_fst.fst.prodMk
+      (((contMDiff_const (c := (0 : ℝ))).prodMk contMDiff_fst.snd).prodMk
+        contMDiff_snd))).continuous
+  have hT : IsOpen {q : (P × ℝ) × N | (q.1, timeDependentFlowOf (Y q.1.1) 0 q.1.2 q.2) ∈ S} :=
+    isOpen_setOfPred_eventually_nhds.preimage hφ
+  obtain ⟨u, W, -, hW, hu, hKW, huW⟩ :=
+    generalized_tube_lemma (hL.prod isCompact_Icc) hK hT fun q hq ↦ by
+      rw [mem_ofPred_eq, timeDependentFlowOf_eq_self_of_forall_eq_zero
+        ((hYp _).of_le (by simp)) (hY0 (hβK _ hq.1.1 _ hq.2)) 0 q.1.2]
+      exact hKS hq
+  filter_upwards [hW.mem_nhdsSet.2 hKW] with x hx p hp
+  -- For this `p`, `Y p` is the Moser field of the segment `ω₀ + s (σ_p - ω₀)`, with the
+  -- primitive `β_p` constant in `s`.
+  have hYt : Y p = moserField (SmoothForm.lineMapFamily ω₀ (σ' p) contDiff_id)
+      (SmoothForm.mpullback Prod.snd contMDiff_snd (β' p)) fun q ↦ ρ ((p, q.1), q.2) := by
+    funext s
+    exact moserField_congr (by rw [hΩ, SmoothForm.mpullback_prodMk_lineMapFamily, id])
+      (by rw [hB, SmoothForm.mpullback_prodMk_mpullback_snd]) fun _ ↦ rfl
+  have hYt' := hYp p
+  have hct := hc p
+  rw [hYt] at hYt' hct
+  rw [SmoothForm.coe_mpullback, funext (hχ p), hYt]
+  refine mpullback_timeDependentFlowOf_moserField_lineMapFamily_apply hω₀
+    (SmoothForm.mextDerivₗ_eq_iff.2 (hβ p hp)).symm (hYt'.of_le (by simp)) hct fun s hs ↦ ?_
+  -- The trajectory stays in `S`, where `ρ = 1` and the forms of `Ω` are nondegenerate.
+  have hS : ((p, s), timeDependentFlowOf (Y p) 0 s x) ∈ S :=
+    huW (mk_mem_prod (hu (mk_mem_prod hp hs)) hx)
+  rw [hYt] at hS
+  refine ((Continuous.prodMk_right (p, s)).continuousAt.eventually hS).mono
+    fun z hz ↦ ⟨hz.1, ?_⟩
+  have h := hz.2
+  simp only [O, mem_ofPred_eq, hΩ] at h
+  exact h
+
 /-- **Moser's argument with a parameter, relative to a compact set.** Let `N` be a boundaryless
 Hausdorff manifold, `ω₀` a closed two-form on `N`, and `σ` a two-form and `β` a one-form on
 `[0, 1] × N`, with slices `σ_t` and `β_t`, such that `dβ_t = σ_t - ω₀` for every `t` and
@@ -397,118 +535,37 @@ theorem exists_diffeotopy_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub
         (SmoothForm.mpullback (χ.timeSlice t) (χ.timeSlice t).contMDiff
           (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) σ)).val x =
           ω₀.val x := by
-  -- Extend the slices `σ_t` and `β_t` to all real `t`.
-  set σ' := SmoothForm.timeExtendSlice σ
-  set β' := SmoothForm.timeExtendSlice β
-  have hσ' {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) 1) : σ' τ =
-      SmoothForm.mpullback (Prod.mk ⟨τ, hτ⟩) (contMDiff_const.prodMk contMDiff_id) σ :=
-    SmoothForm.timeExtendSlice_coe σ ⟨τ, hτ⟩
-  have hβ' {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) 1) : β' τ =
-      SmoothForm.mpullback (Prod.mk ⟨τ, hτ⟩) (contMDiff_const.prodMk contMDiff_id) β :=
-    SmoothForm.timeExtendSlice_coe β ⟨τ, hτ⟩
-  -- The forms `ω₀ + s (σ'_τ - ω₀)` and `β'_τ`, as families over the points `(τ, s)` of `ℝ × ℝ`.
-  obtain ⟨Ω, hΩ⟩ := isSmoothFamily_def.mp <| show IsSmoothFamily (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ))
-      (fun p : ℝ × ℝ ↦ ω₀ + p.2 • (σ' p.1 - ω₀)) from
-    (isSmoothFamily_const ω₀).add ((((isSmoothFamily_timeExtendSlice σ).comp Prod.fst
-      contMDiff_fst).sub (isSmoothFamily_const ω₀)).fun_smul contMDiff_snd)
-  obtain ⟨B, hB⟩ := isSmoothFamily_def.mp <|
-    show IsSmoothFamily (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ)) (fun p : ℝ × ℝ ↦ β' p.1) from
-    (isSmoothFamily_timeExtendSlice β).comp Prod.fst contMDiff_fst
-  -- A cutoff near `[0, 1]² × K`, supported where the forms of `Ω` are nondegenerate.
-  set O := {p : (ℝ × ℝ) × N | (SmoothTwoForm.flat
-    (SmoothForm.mpullback (Prod.mk p.1) (contMDiff_const.prodMk contMDiff_id) Ω)
-      p.2).IsInvertible}
-  have hO : IsOpen O := SmoothTwoForm.isOpen_setOfPred_isInvertible_flat_mpullback_prodMk Ω
-  have hKO : (Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) ×ˢ K ⊆ O := by
-    rintro ⟨⟨τ, s⟩, x⟩ ⟨⟨hτ, hs⟩, hx⟩
-    simp only [O, mem_ofPred_eq, hΩ]
-    rw [SmoothTwoForm.isInvertible_flat_iff, hσ' hτ]
-    exact hnd _ x hx s hs
-  obtain ⟨ρ, hρ, hρ1, hρc, hρO, -⟩ :=
-    ((isCompact_Icc.prod isCompact_Icc).prod hK).exists_contMDiff_one_nhds_tsupport_subset
-      ((𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ)).prod I) hO hKO
-  -- The Moser fields `Y τ s`, jointly smooth in `(τ, s, x)` and supported in a compact set.
-  set Y : ℝ → ℝ → (x : N) → TangentSpace I x := fun τ s ↦ moserField Ω B ρ (τ, s)
-  have hY : ContMDiff (𝓘(ℝ, ℝ).prod (𝓘(ℝ, ℝ).prod I)) I.tangent ∞
-      (fun p : ℝ × ℝ × N ↦ (⟨p.2.2, Y p.1 p.2.1 p.2.2⟩ : TangentBundle I N)) :=
-    (contMDiff_moserField Ω B hρ fun p hp ↦ hρO hp).comp
-      ((contMDiff_fst.prodMk contMDiff_snd.fst).prodMk contMDiff_snd.snd)
-  have hYτ (τ : ℝ) : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent ∞
-      (fun p : ℝ × N ↦ (⟨p.2, Y τ p.1 p.2⟩ : TangentBundle I N)) :=
-    hY.comp (contMDiff_const.prodMk contMDiff_id)
-  have hY0 {τ : ℝ} {x : N} (h : (β' τ).val x = 0) (s : ℝ) : Y τ s x = 0 :=
-    moserField_eq_zero_of_apply_eq_zero (by rw [hB]; exact h)
-  obtain ⟨C, hC, hXC⟩ := exists_isCompact_moserField_eq_zero (σ := Ω) (β := B) hρc
-  have hYC (τ s : ℝ) (y : N) (hy : y ∉ C) : Y τ s y = 0 := hXC (τ, s) y hy
-  have hc (τ : ℝ) := isCompleteVectorField_timeDependentSuspensionField
-    ((hYτ τ).of_le (m := 1) (by simp)) hC (hYC τ)
-  have hflow := contMDiff_timeDependentFlowOf_param_of_complete le_top hY hc
-  -- `χ_τ` is the time-one map of the flow of `Y τ`.
-  set ψ : ℝ → N ≃ₘ⟮I, I⟯ N := fun τ ↦ timeDependentFlowDiffeomorph (hc τ) le_top (hYτ τ) 0 1
-  have hψ (τ : ℝ) (x : N) : ψ τ x = timeDependentFlowOf (Y τ) 0 1 x :=
-    timeDependentFlowDiffeomorph_apply _ _ _ _ _ _
-  have hψs : ContMDiff (𝓘(ℝ, ℝ).prod I) I ∞ (fun p : ℝ × N ↦ ψ p.1 p.2) :=
-    (contMDiff_timeDependentFlowDiffeomorph_param le_top hY hc 0).comp
-      (contMDiff_fst.prodMk (contMDiff_const.prodMk contMDiff_snd))
-  have hψ0 (τ : ℝ) (x : N) (h : ∀ s, Y τ s x = 0) : ψ τ x = x := by
-    rw [hψ]
-    exact timeDependentFlowOf_eq_self_of_forall_eq_zero ((hYτ τ).of_le (by simp)) h 0 1
-  have hψ₀ (x : N) : ψ 0 x = x := hψ0 0 x <| hY0 <| by
+  -- Extend the slices `σ_t` and `β_t` to all real `t`, as the slices of the form
+  -- `SmoothForm.timeExtend` on `ℝ × N`, and run Moser's argument with the parameter in `ℝ`.
+  have hσ' {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) 1) : SmoothForm.mpullback (Prod.mk τ)
+      (contMDiff_const.prodMk contMDiff_id) (SmoothForm.timeExtend σ) =
+      SmoothForm.mpullback (Prod.mk ⟨τ, hτ⟩) (contMDiff_const.prodMk contMDiff_id) σ := by
+    rw [SmoothForm.mpullback_prodMk_timeExtend_eq_timeExtendSlice]
+    exact SmoothForm.timeExtendSlice_coe σ ⟨τ, hτ⟩
+  have hβ' {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) 1) : SmoothForm.mpullback (Prod.mk τ)
+      (contMDiff_const.prodMk contMDiff_id) (SmoothForm.timeExtend β) =
+      SmoothForm.mpullback (Prod.mk ⟨τ, hτ⟩) (contMDiff_const.prodMk contMDiff_id) β := by
+    rw [SmoothForm.mpullback_prodMk_timeExtend_eq_timeExtendSlice]
+    exact SmoothForm.timeExtendSlice_coe β ⟨τ, hτ⟩
+  obtain ⟨ψ, hψs, ⟨C, hC, hψC⟩, hψ0, hψK⟩ :=
+    exists_contMDiff_diffeomorph_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub hω₀
+      (SmoothForm.timeExtend σ) (SmoothForm.timeExtend β) isCompact_Icc hK
+      (fun τ hτ ↦ by rw [hσ' hτ, hβ' hτ]; exact hβ _)
+      (fun τ hτ ↦ by rw [hβ' hτ]; exact hβK _)
+      (fun τ hτ ↦ by rw [hσ' hτ]; exact hnd _)
+  -- The family `ψ` starts at the identity, since `β_0 = 0`.
+  have hψ₀ (x : N) : ψ 0 x = x := hψ0 0 x <| by
     rw [← Set.Icc.coe_zero, hβ' (0 : unitInterval).property, Subtype.coe_eta, hβ₀,
       SmoothBundleForm.zero_apply]
   let χ := Diffeotopy.ofReal ψ hψs hψ₀
   have hχ (t : unitInterval) (x : N) : χ (t, x) = ψ t x := Diffeotopy.ofReal_apply ψ hψs hψ₀ _
-  refine ⟨χ, fun t x hx ↦ (hχ t x).trans (hψ0 t x (hY0 (by rw [hβ' t.property]; exact hβK t x hx))),
-    ⟨C, hC, fun t x hx ↦ (hχ t x).trans (hψ0 t x fun s ↦ hYC t s x hx)⟩,
-    fun t ht x ↦ (hχ t x).trans (hψ0 t x (hY0 (by
-      rw [hβ' t.property, ht, SmoothBundleForm.zero_apply]))), ?_⟩
-  -- `S`: the points near which `ρ = 1` and the forms of `Ω` are nondegenerate, where Moser's
-  -- equation holds.
-  set S := {p : (ℝ × ℝ) × N | ∀ᶠ q in 𝓝 p, ρ q = 1 ∧ q ∈ O}
-  have hKS : (Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) ×ˢ K ⊆ S :=
-    eventually_nhdsSet_iff_forall.1 (hρ1.and (hO.mem_nhdsSet.2 hKO))
-  -- The trajectories starting near `K` stay in `S` up to time `1`, for every `τ ∈ [0, 1]`.
-  have hφ :
-      Continuous fun p : (ℝ × ℝ) × N ↦ (p.1, timeDependentFlowOf (Y p.1.1) 0 p.1.2 p.2) :=
-    continuous_fst.prodMk (hflow.comp (contMDiff_fst.fst.prodMk
-      (((contMDiff_const (c := (0 : ℝ))).prodMk contMDiff_fst.snd).prodMk
-        contMDiff_snd))).continuous
-  have hT : IsOpen {p : (ℝ × ℝ) × N | (p.1, timeDependentFlowOf (Y p.1.1) 0 p.1.2 p.2) ∈ S} :=
-    isOpen_setOfPred_eventually_nhds.preimage hφ
-  obtain ⟨u, W, -, hW, hu, hKW, huW⟩ :=
-    generalized_tube_lemma (isCompact_Icc.prod isCompact_Icc) hK hT fun p hp ↦ by
-      have hp0 : ∀ s, Y p.1.1 s p.2 = 0 := hY0 (by
-        rw [hβ' hp.1.1]
-        exact hβK _ _ hp.2)
-      rw [mem_ofPred_eq, timeDependentFlowOf_eq_self_of_forall_eq_zero
-        ((hYτ _).of_le (by simp)) hp0 0 p.1.2]
-      exact hKS hp
-  filter_upwards [hW.mem_nhdsSet.2 hKW] with x hx t
-  -- For this `t`, `Y t` is the Moser field of the segment `ω₀ + s (σ_t - ω₀)`, with the
-  -- primitive `β_t` constant in `s`.
-  have hYt : Y t = moserField (SmoothForm.lineMapFamily ω₀ (σ' t) contDiff_id)
-      (SmoothForm.mpullback Prod.snd contMDiff_snd (β' t)) fun q ↦ ρ ((t, q.1), q.2) := by
-    funext s
-    exact moserField_congr (by rw [hΩ, SmoothForm.mpullback_prodMk_lineMapFamily, id])
-      (by rw [hB, SmoothForm.mpullback_prodMk_mpullback_snd]) fun _ ↦ rfl
-  have hYt' := hYτ t
-  have hct := hc t
-  rw [hYt] at hYt' hct
-  rw [SmoothForm.coe_mpullback, Diffeotopy.timeSlice_ofReal, funext (hψ t), ← hσ' t.property,
-    hYt]
-  refine mpullback_timeDependentFlowOf_moserField_lineMapFamily_apply hω₀
-    (SmoothForm.mextDerivₗ_eq_iff.2 (by rw [hσ' t.property, hβ' t.property, hβ t])).symm
-    (hYt'.of_le (by simp)) hct
-    fun s hs ↦ ?_
-  -- The trajectory stays in `S`, where `ρ = 1` and the forms of `Ω` are nondegenerate.
-  have hS : (((t : ℝ), s), timeDependentFlowOf (Y t) 0 s x) ∈ S :=
-    huW (mk_mem_prod (hu (mk_mem_prod t.property hs)) hx)
-  rw [hYt] at hS
-  refine ((Continuous.prodMk_right ((t : ℝ), s)).continuousAt.eventually hS).mono
-    fun z hz ↦ ⟨hz.1, ?_⟩
-  have h := hz.2
-  simp only [O, mem_ofPred_eq, hΩ] at h
-  exact h
+  refine ⟨χ, fun t x hx ↦ (hχ t x).trans (hψ0 t x (by rw [hβ' t.property]; exact hβK t x hx)),
+    ⟨C, hC, fun t x hx ↦ (hχ t x).trans (hψC t x hx)⟩,
+    fun t ht x ↦ (hχ t x).trans (hψ0 t x (by rw [hβ' t.property, ht,
+      SmoothBundleForm.zero_apply])), ?_⟩
+  filter_upwards [hψK] with x hx t
+  rw [Diffeotopy.timeSlice_ofReal, ← hσ' t.property]
+  exact hx t t.property
 
 
 /-- **Moser's argument mapping a compact set onto itself.** Let `N` be a boundaryless Hausdorff
