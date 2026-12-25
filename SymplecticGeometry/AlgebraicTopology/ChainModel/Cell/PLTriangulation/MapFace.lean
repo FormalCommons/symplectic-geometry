@@ -1,0 +1,83 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoFace
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.Face
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.Iso
+
+/-!
+# Transport of PL triangulations of cells commutes with restriction to faces
+
+Let `f : X ⟶ Y` be an isomorphism of cells and `T` a PL triangulation of `X`. Transporting `T`
+along `f` (`SymplecticGeometry.PLCell.PLTriangulation.map`) and restricting the result to the face
+of `Y` at `f.idxIso s` (`SymplecticGeometry.PLCell.PLTriangulation.face`) gives the same PL
+triangulation of `Y.face (f.idxIso s)` as restricting `T` to the face at `s` and transporting it
+along the face `PLCell.Iso.face f s : X.face s ⟶ Y.face (f.idxIso s)` of `f`. This is
+`SymplecticGeometry.PLCell.PLTriangulation.map_face`.
+
+The statement is an equality of PL triangulations, with no cast. The subcomplex of the transport
+at `f.idxIso s` is that of `T` at `f.idxIso.symm (f.idxIso s)`, so the two triangulations have the
+vertices of the subcomplexes of `T` at `f.idxIso.symm (f.idxIso s)` and at `s`, which are equal but
+not by definition. A PL triangulation is determined by its triangulation
+(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.ext`), and an ordered
+triangulation carries its vertex type as a field, so the equality of the two triangulations is
+stated without a cast too: it follows from the equality of the two subcomplexes of `T`, since
+restricting commutes with pushing forward along a homeomorphism
+(`SymplecticGeometry.OrderedTriangulation.map_restrict`).
+
+## Main results
+
+* `SymplecticGeometry.PLCell.PLTriangulation.map_face`: the restriction to the face at
+  `f.idxIso s` of the transport of `T` along `f` is the transport of the restriction of `T` to the
+  face at `s` along the face of `f` at `s`.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), §8.7, proof of Lemma 8.7.7][Pardon2016]
+  (numbered as in arXiv:1309.2370v6)
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory
+
+namespace SymplecticGeometry
+
+namespace PLCell
+
+namespace PLTriangulation
+
+universe u
+
+variable {X Y : PLCell.{u}} (T : X.PLTriangulation)
+
+/-- **Transport commutes with restriction to faces.** For an isomorphism of cells `f : X ⟶ Y`, the
+restriction to the face at `f.idxIso s` of the transport of `T` along `f` is the transport of the
+restriction of `T` to the face at `s` along the face `PLCell.Iso.face f s` of `f`. -/
+@[simp]
+theorem map_face (f : X ⟶ Y) (s : X.Idx) :
+    (T.map f).face (Iso.idxIso f s) = (T.face s).map (Iso.face f s) := by
+  have hP : (T.map f).subcomplex (Iso.idxIso f s) = T.subcomplex s := by
+    rw [map_subcomplex, OrderIso.symm_apply_apply]
+  ext1
+  rw [map_triangulation, face_triangulation, face_triangulation, Iso.face_toPLHomeomorph,
+    OrderedTriangulation.PLHomeomorph.restrict_toHomeomorph]
+  refine Eq.trans ?_
+    (OrderedTriangulation.map_restrict _ _ _ _ (hP ▸ (T.map f).preimage_Iic _)).symm
+  -- The two restrictions differ only in the subcomplex, `hP`, and in proofs.
+  congr 1
+
+end PLTriangulation
+
+end PLCell
+
+end SymplecticGeometry
+
+end

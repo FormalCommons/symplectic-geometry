@@ -170,7 +170,8 @@ theorem exists_restrictAction_eq_of_regZeroSetSliceFootprint_eq {I J : Finset A}
 def footprintInter (I J : Finset A) : TopologicalSpace.Opens (TopCat.of (𝒜.footprint I)) :=
   ⟨{x | (x : X) ∈ 𝒜.footprint J}, (𝒜.isOpen_footprint J).preimage continuous_subtypeVal⟩
 
-@[simp]
+-- Not `@[simp]`: the type of `footprintInter I J` contains `(TopCat.of S).carrier`, which simp
+-- reduces to `S` in the goal but not when it indexes a lemma, so it never matches.
 theorem mem_footprintInter {I J : Finset A} {x : TopCat.of (𝒜.footprint I)} :
     x ∈ 𝒜.footprintInter I J ↔ (x : X) ∈ 𝒜.footprint J :=
   Iff.rfl
@@ -181,8 +182,9 @@ def footprintInterIso (I J : Finset A) :
     TopCat.of (𝒜.footprintInter J I) ≅ TopCat.of (𝒜.footprintInter I J) :=
   isoOfHomeo (Homeomorph.Set.preimageValComm (𝒜.footprint J) (𝒜.footprint I))
 
+-- Not `@[simp]`: the types in this left-hand side contain `(TopCat.of S).carrier` for subtypes
+-- `S`, which simp reduces to `S` in the goal but not when it indexes a lemma, so it never matches.
 /-- The homeomorphism `footprintInterIso I J` keeps each point of `X`. -/
-@[simp]
 theorem coe_footprintInterIso_hom_apply (I J : Finset A) (x : TopCat.of (𝒜.footprintInter J I)) :
     (((𝒜.footprintInterIso I J).hom x : 𝒜.footprint I) : X) = (x : 𝒜.footprint J) :=
   Homeomorph.Set.preimageValComm_apply_coe_coe _ _ x
@@ -251,8 +253,9 @@ def regZeroSetOverlapHom {I J : Finset A} (h : I ⊆ J) :
       continuous_toFun := ((𝒜.regZeroSetSliceFootprint h).continuous.comp
         (continuous_inclusion _)).subtype_mk _ }
 
+-- Not `@[simp]`: the types in this left-hand side contain `(TopCat.of S).carrier` for subtypes
+-- `S`, which simp reduces to `S` in the goal but not when it indexes a lemma, so it never matches.
 /-- The footprint map `regZeroSetOverlapHom h` is `ψ_IJ` on points. -/
-@[simp]
 theorem coe_regZeroSetOverlapHom_apply {I J : Finset A} (h : I ⊆ J)
     (x : TopCat.of ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I))) :
     (𝒜.regZeroSetOverlapHom h x : 𝒜.regZeroSet I) =
