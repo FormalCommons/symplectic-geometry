@@ -171,6 +171,17 @@ theorem pushforward_map_hom_app_comp_pushforwardObjObjIso_hom (f : X ⟶ Y) {F F
   -- unfolding the pushforward
   (Category.comp_id _).trans (Category.id_comp _).symm
 
+/-- The inverse form of `TopCat.Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom`: a
+section of `F` over `f⁻¹ U`, read as a section of `f_* F` over `U` and mapped by the pushforward
+of `α`, is its image under the component of `α` over `f⁻¹ U`, read in `f_* F'`. -/
+@[reassoc]
+theorem pushforwardObjObjIso_inv_comp_pushforward_map_hom_app (f : X ⟶ Y) {F F' : X.Sheaf C}
+    (α : F ⟶ F') (U : Opens Y) :
+    (pushforwardObjObjIso f F U).inv ≫ ((pushforward C f).map α).hom.app (op U) =
+      α.hom.app (op ((Opens.map f).obj U)) ≫ (pushforwardObjObjIso f F' U).inv := by
+  rw [Iso.inv_comp_eq, ← Category.assoc, ← pushforward_map_hom_app_comp_pushforwardObjObjIso_hom,
+    Category.assoc, Iso.hom_inv_id, Category.comp_id]
+
 /-- The pushforward of sheaves along a continuous map preserves the limits of every shape that
 `C` has, since limits of sheaves are computed on the underlying presheaves. It is Tau Ceti's
 `CategoryTheory.Functor.preservesLimitsOfShape_sheafPushforwardContinuous` for

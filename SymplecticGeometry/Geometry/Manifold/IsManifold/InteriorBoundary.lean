@@ -543,6 +543,16 @@ theorem restrictModelWithCornersBoundary_trans {E'' H'' P : Type*} [NormedAddCom
   ext x
   simp
 
+/-- For a homeomorphism `e : M ≃ₜ N` between spaces charted with corners on finite-dimensional
+spaces of the same dimension, with models `I` and `I'`, the interior of `M` for `I` is its interior
+for `I'` and the charts of `N` pulled back to `M` along `e`, `e.symm.chartedSpace`. -/
+theorem modelWithCornersInterior_eq_symm_chartedSpace
+    (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
+    I.interior M = @ModelWithCorners.interior _ _ _ _ _ _ _ I' M _ e.symm.chartedSpace := by
+  let : ChartedSpace H' M := e.symm.chartedSpace
+  exact (e.isLocalHomeomorph.preimage_modelWithCorners_interior I I' hEE').symm.trans
+    (e.isLocalHomeomorph.preimage_modelWithCorners_interior I' I' rfl)
+
 end
 
 /-- For a single model, the restriction to the interiors is Tau Ceti's

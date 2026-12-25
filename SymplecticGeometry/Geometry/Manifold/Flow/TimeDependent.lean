@@ -23,6 +23,7 @@ import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import TauCeti.Topology.VectorBundle.Coordinates
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.IsManifold.Basic
+import TauCeti.Topology.Order.Interval.Basic
 
 /-!
 # Time-dependent flows: joint smoothness, uniqueness on intervals, naturality
@@ -57,6 +58,15 @@ the lift is an integral curve exactly when the curve is a solution; and
 `TauCeti.contMDiff_const_prod_field`, it follows. When the suspension is complete, the curves of
 the flow, lifted through their clocks, are integral curves of the suspension for all times
 (`TauCeti.isMIntegralCurve_prodMk_timeDependentFlowOf`).
+
+A trajectory that is defined and lies in an open set at all times between `s` and `t` does so
+on an open interval around these times
+(`TauCeti.exists_Ioo_forall_mem_timeDependentFlowDomain_and_mem`): the times at which it is
+defined and in the set form an open set, by Tau Ceti's
+`TauCeti.exists_Ioo_of_mem_timeDependentFlowDomain` and the continuity of the trajectory
+(`TauCeti.hasMFDerivAt_timeDependentFlowOf`), and Tau Ceti's
+`IsOpen.exists_Ioo_subset_of_uIcc_subset` finishes, as in
+`TauCeti.exists_Ioo_forall_mem_flowDomain_and_flowOf_mem` for autonomous flows.
 
 Let `Φ : ℝ × M → ℝ` be a differentiable function whose derivative along the suspension `(1, X)`
 vanishes on an open set containing the band `|Φ| < δ` over `[a, b]`. Then `Φ` is constant on
@@ -125,6 +135,8 @@ and `ContMDiffWithinAt.mfderiv_inCoordinates`
   the flow, lifted through their clocks, are integral curves of the suspension.
 * `TauCeti.timeDependentFlowOf_eq_of_hasMFDerivWithinAt`: uniqueness of solutions on a
   preconnected set of times.
+* `TauCeti.exists_Ioo_forall_mem_timeDependentFlowDomain_and_mem`: a trajectory segment in an
+  open set extends, within the set, to an open interval of times.
 * `TauCeti.timeDependentFlowOf_snd_eq_of_forall_snd_eq_zero`: a flow tangent to a level
   `M × {y}` of a product keeps it.
 * `Diffeomorph.apply_timeDependentFlowOf`: a diffeomorphism relating two time-dependent fields
@@ -313,6 +325,40 @@ theorem timeDependentFlowOf_eq_of_hasMFDerivWithinAt
   exact congrArg Prod.snd heq
 
 end Icc
+
+/-! ### Trajectory segments in open sets -/
+
+section Open
+
+open Set
+
+variable [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M]
+  {X : ℝ → (x : M) → TangentSpace I x} {s t : ℝ}
+
+/-- **A trajectory segment in an open set lies in a longer one.** If the trajectory of `x` from
+time `s` under a jointly `C¹` time-dependent field `X` is defined at time `t` and lies in an
+open set `U` at all times between `s` and `t`, then it is defined and lies in `U` at all times of
+an open interval containing those times. This is the
+time-dependent analogue of `TauCeti.exists_Ioo_forall_mem_flowDomain_and_flowOf_mem`. -/
+theorem exists_Ioo_forall_mem_timeDependentFlowDomain_and_mem
+    (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
+      (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
+    {U : Set M} (hU : IsOpen U) {x : M} (hdom : ((s, t), x) ∈ timeDependentFlowDomain X)
+    (hxU : ∀ u ∈ uIcc s t, timeDependentFlowOf X s u x ∈ U) :
+    ∃ a b, uIcc s t ⊆ Ioo a b ∧ ∀ u ∈ Ioo a b,
+      ((s, u), x) ∈ timeDependentFlowDomain X ∧ timeDependentFlowOf X s u x ∈ U := by
+  have hO : IsOpen {u | ((s, u), x) ∈ timeDependentFlowDomain X ∧
+      timeDependentFlowOf X s u x ∈ U} := by
+    refine isOpen_iff_mem_nhds.2 fun u hu ↦ ?_
+    obtain ⟨a, b, -, hub, hab⟩ := exists_Ioo_of_mem_timeDependentFlowDomain hu.1
+    filter_upwards [Ioo_mem_nhds hub.1 hub.2,
+      (hasMFDerivAt_timeDependentFlowOf hX hu.1).continuousAt.preimage_mem_nhds
+        (hU.mem_nhds hu.2)] with w hw hwU
+    exact ⟨hab w hw, hwU⟩
+  exact hO.exists_Ioo_subset_of_uIcc_subset fun u hu ↦
+    ⟨uIcc_subset_setOf_mem_timeDependentFlowDomain hdom hu, hxU u hu⟩
+
+end Open
 
 /-! ### Functions conserved along the flow near a band -/
 

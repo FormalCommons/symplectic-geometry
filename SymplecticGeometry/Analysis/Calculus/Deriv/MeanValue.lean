@@ -48,6 +48,11 @@ on `(x₀, x₁)`, but `f` is nondecreasing on `[x₁, ∞)`, then `f x₀ + m (
 `(a, ∞)`, then `f` is affine on `[a, ∞)`: `f x = f a + C (x - a)`
 (`eq_add_mul_sub_of_deriv_eq_Ioi`), by the bound above and the same bound for `-f`.
 
+A differentiable `f : ℝ → ℝ` whose slope is at most `δ ≥ 0` on `[R, ∞)` and at least `-δ` on
+`(-∞, -R]` grows at most linearly: `f s ≤ δ |s| + c` for some `c` and every `s`
+(`exists_le_mul_abs_add_of_deriv_le`), by Mathlib's `Convex.image_sub_le_mul_sub_of_deriv_le` and
+`Convex.mul_sub_le_image_sub_of_le_deriv` on the two ends and compactness of `[-R, R]`.
+
 A function `f : ℝ → ℝ`, nonnegative on `[a, b]`, whose derivative there is at most `2 * K * √f`,
 with `0 ≤ K`, has a square root that grows on `[a, b]` at most like `K` times the elapsed time
 (`Real.sqrt_le_sqrt_add_mul_of_hasDerivAt_le`). Away from the zeros of `f` this is the chain
@@ -173,6 +178,33 @@ theorem eq_add_mul_sub_of_deriv_eq_Ioi {f : ℝ → ℝ} {a C x : ℝ} (hf : Con
     (fun y hy ↦ by rw [deriv.neg, hC y hy]) hx
   simp only [Pi.neg_apply] at h₂
   linarith
+
+open Set in
+/-- A differentiable function `f : ℝ → ℝ` whose derivative is at most `δ` on `[R, ∞)` and at least
+`-δ` on `(-∞, -R]`, with `0 ≤ δ`, grows at most linearly: `f s ≤ δ |s| + c` for some `c` and
+every `s`. -/
+theorem exists_le_mul_abs_add_of_deriv_le {f : ℝ → ℝ} {δ R : ℝ} (hf : Differentiable ℝ f)
+    (hδ : 0 ≤ δ) (hbot : ∀ s ≤ -R, -δ ≤ deriv f s) (htop : ∀ s, R ≤ s → deriv f s ≤ δ) :
+    ∃ c, ∀ s, f s ≤ δ * |s| + c := by
+  wlog hR : 0 ≤ R generalizing R
+  · exact this (fun s hs ↦ hbot s (by linarith)) (fun s hs ↦ htop s (by linarith)) le_rfl
+  obtain ⟨K, hK⟩ := (isCompact_Icc (a := -R) (b := R)).bddAbove_image hf.continuous.continuousOn
+  refine ⟨max (max (f R - δ * R) (f (-R) - δ * R)) K, fun s ↦ ?_⟩
+  have h₁ := le_max_left (max (f R - δ * R) (f (-R) - δ * R)) K
+  have h₂ := le_max_right (max (f R - δ * R) (f (-R) - δ * R)) K
+  rcases le_or_gt R s with hs | hs
+  · have := (convex_Ici R).image_sub_le_mul_sub_of_deriv_le hf.continuous.continuousOn
+      hf.differentiableOn (fun x hx ↦ htop x (by rw [interior_Ici] at hx; exact hx.le))
+      R self_mem_Ici s hs hs
+    rw [abs_of_nonneg (hR.trans hs)]
+    linarith [le_max_left (f R - δ * R) (f (-R) - δ * R)]
+  rcases le_or_gt s (-R) with hs' | hs'
+  · have := (convex_Iic (-R)).mul_sub_le_image_sub_of_le_deriv hf.continuous.continuousOn
+      hf.differentiableOn (fun x hx ↦ hbot x (by rw [interior_Iic] at hx; exact hx.le))
+      s hs' (-R) self_mem_Iic hs'
+    rw [abs_of_nonpos (by linarith)]
+    linarith [le_max_right (f R - δ * R) (f (-R) - δ * R)]
+  · linarith [hK (mem_image_of_mem f ⟨hs'.le, hs.le⟩), mul_nonneg hδ (abs_nonneg s)]
 
 open Set in
 /-- A function `f : ℝ → ℝ`, continuous on `[x₀, x₁]` with slope at least `m` on `(x₀, x₁)`, and
