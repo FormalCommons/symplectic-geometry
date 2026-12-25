@@ -6,11 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEnergy
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderRootNeck
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Point
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeSubsequence
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree.Attachment
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderRootNeck
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.NeckPoint
 
 /-!
@@ -49,13 +48,13 @@ In the namespace `SymplecticGeometry.Floer.Trajectory`:
 
 ## Proof
 
-The proofs adapt those of
-`Floer.JHSimplex.exists_pos_forall_tendsto_sphere_root_of_chartBubbleTreeLimit` and
-`Floer.JHSimplex.exists_pos_forall_tendsto_sphere_of_parent_eq_some_onePoint`
+The proof of the root case adapts that of
+`Floer.JHSimplex.exists_pos_forall_tendsto_sphere_root_of_chartBubbleTreeLimit`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/SphereBubbleTree/Neck.lean`) to the
-data of the shifted cylinders: the structures `σ.cylinderJ φ r_k` and the Hamiltonians
-`σ.cylinderKt φ r_k` at parameters `r_k` in a compact set `C`, uniform over a closed ball whose
-interior holds `Z` (`exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall`,
+data of the shifted cylinders, which both cases use: the structures `σ.cylinderJ φ r_k` and
+the Hamiltonians `σ.cylinderKt φ r_k` at parameters `r_k` in a compact set `C`, uniform over a
+closed ball whose interior holds `Z`
+(`exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall`,
 `cylinderKt_eq_and_eventually_contMDiffOn_isComplexLinearMap_integrableOn_cylinderMap`), as in
 the proof of `exists_pos_forall_lt_forall_strictMono_tendsto_nhdsNE_of_isBubbleLevel_cylinderMap`.
 
@@ -67,14 +66,12 @@ the tree, which keeps the mass `m z` up to the gap
 `eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap`, which hold along every
 subsequence.
 
-The case between levels applies the library's, in the namespace `TauCeti`,
-`SmoothTwoForm.IsNondegenerate.exists_pos_forall_tendsto_sphere_of_parent_eq_some_parametric`
-(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Point.lean`), which
-needs converging parameters. The parameters converge in `C` along a further subsequence of every
-subsequence (`IsCompact.tendsto_subseq`); the theorem applies to the tree along it
-(`TauCeti.SmoothTwoForm.BubbleTreeSpheres.compStrictMono`), and the limit along the whole
-sequence follows (`Filter.tendsto_of_subseq_tendsto`). Its threshold depends on the structure of
-the tree; for the structures `σ.J (ℓ (z.1))`, `z ∈ Z`, take a threshold below the finitely many.
+The case between levels applies the library's, in the namespace `TauCeti.SmoothTwoForm`,
+`IsNondegenerate.exists_pos_forall_tendsto_sphere_of_parent_eq_some_parametric_of_forall_mem`
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Point.lean`), for
+parameters in `C` that need not converge, to the parameters `r_{χ k}`. Its threshold depends on
+the structure of the tree; for the structures `σ.J (ℓ (z.1))`, `z ∈ Z`, take a threshold below
+the finitely many.
 
 ## References
 
@@ -189,7 +186,7 @@ cylinders tend to the sphere of the parent level at the point of the child.** Le
 injective `C¹` map, `x_k` trajectories, `i_k` cylinders of them, `c_k` reals, `Z` a finite set
 and `J₀` a structure on `M`, and write `u_k (s, t) = x_k.cylinderMap i_k (c_k + s, t)` and
 `K_k (s, t) = σ.flowLineHamiltonian ℓ_k (c_k + s, t)`. There is `η₁ > 0` with the following
-property. Let `η < η₁`, let `χ` be a subsequence, `z ∈ Z`, and let `T` be a
+property. Let `η < η₁`, let `χ` be any sequence of indices, `z ∈ Z`, and let `T` be a
 `TauCeti.SmoothTwoForm.BubbleTreeSpheres` of the rescalings `w ↦ u_{χ k}(0 + 1 • w)`, for the
 energies of the data `0`, `K_{χ k} dt` and the structure `J₀`, with roots that are
 `SymplecticGeometry.IsConvergentRoot` for `z`, the root of centres `0`, scales `1` and point `z`,
@@ -206,7 +203,7 @@ theorem exists_pos_forall_tendsto_sphere_of_parent_eq_some_cylinderMap
         Trajectory σ γx (γy k) (β k)}
     (i : (k : ℕ) → Fin ((x k).domain.length + 1)) (c : ℕ → ℝ) (Z : Finset (ℝ × ℝ))
     (J₀ : SmoothAlmostComplexStructure I M) :
-    ∃ η₁ > 0, ∀ ⦃η : ℝ⦄, η < η₁ → ∀ ⦃χ : ℕ → ℕ⦄, StrictMono χ → ∀ ⦃z : ℝ × ℝ⦄, z ∈ Z →
+    ∃ η₁ > 0, ∀ ⦃η : ℝ⦄, η < η₁ → ∀ ⦃χ : ℕ → ℕ⦄ ⦃z : ℝ × ℝ⦄, z ∈ Z →
       ∀ ⦃m : ℝ⦄ (T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
           (fun k w ↦ σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2))
           J₀ e (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2))
@@ -221,42 +218,16 @@ theorem exists_pos_forall_tendsto_sphere_of_parent_eq_some_cylinderMap
   obtain ⟨C, φ, r, S, _, _, _, hC, hrC, hr', -, hS, hF⟩ :=
     exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall (x := x) he i c Z
   obtain ⟨δ, hδ, hlim⟩ :=
-    σ.isNondegenerate.exists_pos_forall_tendsto_sphere_of_parent_eq_some_parametric (J₀ := J₀)
-      (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
-  refine ⟨δ, hδ, fun η hη χ _ z hz m ↦ ?_⟩
-  -- The Hamiltonians of the shifted cylinders are those of the data at the parameters `r_{χ k}`.
-  rw [← (cylinderKt_eq_and_eventually_contMDiffOn_isComplexLinearMap_integrableOn_cylinderMap φ
-    (fun k ↦ hr' (χ k)) 0 S).1]
-  intro T hT a b hab y hy hy'
-  have hP : ∀ ⦃ψ : ℕ → ℕ⦄, StrictMono ψ → ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w' : ℝ × ℝ⦄,
-      IsConvergentRoot z s ε w' → IsConvergentRoot z (s ∘ ψ) (ε ∘ ψ) w' :=
-    fun _ hψ _ _ _ h ↦ h.comp_tendsto hψ.tendsto_atTop
-  -- Along a further subsequence of every subsequence, the parameters converge in `C`, and the
-  -- theorem for converging parameters applies to the tree along it.
-  refine tendsto_of_subseq_tendsto fun ns hns ↦ ?_
-  obtain ⟨ψ₁, -, hψ₁⟩ := strictMono_subseq_of_tendsto_atTop hns
-  obtain ⟨p₀, -, ψ₂, hψ₂, hp₀⟩ := hC.tendsto_subseq fun k ↦ hrC (χ (ns (ψ₁ k)))
-  have hψ : StrictMono (ns ∘ ψ₁ ∘ ψ₂) := hψ₁.comp hψ₂
-  obtain ⟨-, hu, hfl, hint⟩ :=
+    σ.isNondegenerate.exists_pos_forall_tendsto_sphere_of_parent_eq_some_parametric_of_forall_mem
+      (J₀ := J₀) (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
+  refine ⟨δ, hδ, fun η hη χ z hz m ↦ ?_⟩
+  -- The Hamiltonians of the shifted cylinders are those of the data at the parameters `r_{χ k}`,
+  -- and the shifted cylinders are smooth solutions of the Floer equation for these data.
+  obtain ⟨hK, hu, hfl, hint⟩ :=
     cylinderKt_eq_and_eventually_contMDiffOn_isComplexLinearMap_integrableOn_cylinderMap φ
-      (fun k ↦ hr' (χ (ns (ψ₁ (ψ₂ k))))) 0 S
-  refine ⟨ψ₁ ∘ ψ₂, ?_⟩
-  have h := hlim (p := fun k ↦ r (χ (ns (ψ₁ (ψ₂ k))))) hη hp₀
-    (.of_forall fun k ↦ hrC _) isOpen_ball ball_subset_closedBall (hS hz) hu hfl hint
-    (T.compStrictMono hψ (hP hψ)) ((T.isBalanced_compStrictMono_iff hψ (hP hψ)).2 hT) hab
-    (y := y ∘ ns ∘ ψ₁ ∘ ψ₂)
-    (by
-      simpa only [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_toBubbleTreeLevels,
-        SmoothTwoForm.BubbleTreeLevels.levelCoord_compStrictMono,
-        SmoothTwoForm.BubbleTreeLevels.compStrictMono_w, comp_def] using
-        hy.comp hψ.tendsto_atTop)
-    (by
-      simpa only [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_toBubbleTreeLevels,
-        SmoothTwoForm.BubbleTreeLevels.levelCoord_compStrictMono, comp_def] using
-        hy'.comp hψ.tendsto_atTop)
-  simpa only [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_sphere,
-    SmoothTwoForm.BubbleTreeSpheres.compStrictMono_toBubbleTreeLevels,
-    SmoothTwoForm.BubbleTreeLevels.compStrictMono_w, comp_def] using h
+      (fun k ↦ hr' (χ k)) 0 S
+  rw [← hK]
+  exact hlim hη (fun k ↦ hrC (χ k)) isOpen_ball ball_subset_closedBall (hS hz) hu hfl hint
 
 /-- **Points in the necks of the trees of spheres at the bubbling points of shifted cylinders.**
 Under the hypotheses of
@@ -331,7 +302,7 @@ theorem exists_pos_forall_tendsto_nhdsNE_and_tendsto_sphere_cylinderMap
   have hηr : η < δr := hη.trans_le ((min_le_right _ _).trans (min_le_left _ _))
   have hηp : η < δz z :=
     (hη.trans_le ((min_le_right _ _).trans (min_le_right _ _))).trans (hδpz z hz)
-  refine ⟨?_, hroot hηr hχ hz T hT, hpar z hηp hχ hz T hT⟩
+  refine ⟨?_, hroot hηr hχ hz T hT, hpar z hηp hz T hT⟩
   -- The root of `T` is a level of the identity rescaling that keeps the mass `m z` up to `η`.
   have hl := T.isBubbleLevel T.root
   rw [T.s_root, T.ε_root, T.w_root] at hl
