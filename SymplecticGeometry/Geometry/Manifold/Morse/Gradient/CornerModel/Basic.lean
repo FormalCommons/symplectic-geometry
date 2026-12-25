@@ -465,13 +465,6 @@ theorem take_one (c : Chains M (n + 1)) :
   simp only [take_def, Prod.mk.injEq, true_and]
   constructor <;> funext j <;> simp only [Fin.take_apply, Fin.fin_one_eq_zero j, Fin.castLE_zero]
 
-/-- The restriction of a chain to its first `m` boxes, with its box parameters and pieces read
-through `Fin.castLE`, as the statements on `BoxChainData.pieceChains` write them. -/
-theorem mk_castLE_eq_take (m : ℕ) (h : m ≤ n) (c : Chains M n) :
-    ((c.1, fun i : Fin m ↦ c.2.1 (Fin.castLE h i), fun i : Fin m ↦ c.2.2 (Fin.castLE h i)) :
-      Chains M m) = c.take m h :=
-  (rfl)
-
 /-- Keeping all `n` boxes of a chain through `n` boxes changes nothing. -/
 @[simp]
 theorem take_eq_self (c : Chains M n) : c.take n le_rfl = c := by
@@ -641,16 +634,15 @@ that chain. -/
 theorem mem_pieceChains_iff {I : Set ℝ} :
     ∀ {k : ℕ} {x : Chains M k}, x ∈ D.pieceChains P I k ↔
       ∀ j : Fin k, x.2.1 j ∈ I ∧
-        x.2.2 j ∈ P j x.1 (fun i : Fin j ↦ x.2.1 (Fin.castLE j.isLt.le i))
-          (fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i)) (x.2.1 j) ∧
+        x.2.2 j ∈ P j x.1 (Fin.take j j.isLt.le x.2.1) (Fin.take j j.isLt.le x.2.2) (x.2.1 j) ∧
         (x.2.2 j).1 = negGradientFlow g hf (D.T j)
-          (chainEnd x.1 fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i))
+          (chainEnd x.1 (Fin.take j j.isLt.le x.2.2))
   | 0, x => by simp
   | k + 1, x => by
     rw [mem_pieceChains_succ, mem_pieceChains_iff, Fin.forall_fin_succ']
     simp only [Chains.init_fst, Chains.init_snd_fst, Chains.init_snd_snd]
     -- The two sides agree up to `Fin.init q j = q j.castSucc` and
-    -- `Fin.castSucc (Fin.castLE _ i) = Fin.castLE _ i`, which hold by definition.
+    -- `Fin.take j _ (Fin.init q) = Fin.take j _ q`, which hold by definition.
     exact Iff.rfl
 
 /-- **A chain follows the flow between its boxes** if each of its entrance points is the image
@@ -659,12 +651,12 @@ the condition that `BoxChainData.pieceChains` puts between consecutive boxes, wi
 conditions on the parameters and on the pieces. -/
 def FollowsFlow {k : ℕ} (x : Chains M k) : Prop :=
   ∀ j : Fin k, (x.2.2 j).1 = negGradientFlow g hf (D.T j)
-    (chainEnd x.1 fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i))
+    (chainEnd x.1 (Fin.take j j.isLt.le x.2.2))
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 theorem followsFlow_def {k : ℕ} {x : Chains M k} :
     D.FollowsFlow x ↔ ∀ j : Fin k, (x.2.2 j).1 = negGradientFlow g hf (D.T j)
-      (chainEnd x.1 fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i)) :=
+      (chainEnd x.1 (Fin.take j j.isLt.le x.2.2)) :=
   Iff.rfl
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
@@ -682,7 +674,7 @@ theorem followsFlow_succ_iff {k : ℕ} {x : Chains M (k + 1)} :
       ∀ j : Fin k, (x.2.2 j.succ).1 = negGradientFlow g hf (D.T (j + 1)) (x.2.2 j.castSucc).2 := by
   rw [followsFlow_def, Fin.forall_fin_succ]
   -- `chainEnd` on `Fin ↑0` and on `Fin ↑j.succ` reduces to the first point and to the exit point
-  -- of box `j`, and `Fin.castLE _ (Fin.last j) = j.castSucc`, by definition.
+  -- of box `j`, and `Fin.take _ _ q (Fin.last j) = q j.castSucc`, by definition.
   exact Iff.rfl
 
 variable {D} in
