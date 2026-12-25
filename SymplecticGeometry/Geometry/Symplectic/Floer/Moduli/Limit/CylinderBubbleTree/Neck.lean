@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPo
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Point
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree.Attachment
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderRootNeck
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.NeckPoint
 
 /-!
 # Points in the necks of the trees of spheres at the bubbling points of trajectory cylinders
@@ -48,23 +47,20 @@ In the namespace `SymplecticGeometry.Floer.Trajectory`:
 
 ## Proof
 
-The proof of the root case adapts that of
-`Floer.JHSimplex.exists_pos_forall_tendsto_sphere_root_of_chartBubbleTreeLimit`
-(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/SphereBubbleTree/Neck.lean`) to the
-data of the shifted cylinders, which both cases use: the structures `σ.cylinderJ φ r_k` and
-the Hamiltonians `σ.cylinderKt φ r_k` at parameters `r_k` in a compact set `C`, uniform over a
-closed ball whose interior holds `Z`
+Both cases use the data of the shifted cylinders: the structures `σ.cylinderJ φ r_k` and the
+Hamiltonians `σ.cylinderKt φ r_k` at parameters `r_k` in a compact set `C`, uniform over a closed
+ball whose interior holds `Z`
 (`exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall`,
 `cylinderKt_eq_and_eventually_contMDiffOn_isComplexLinearMap_integrableOn_cylinderMap`), as in
 the proof of `exists_pos_forall_lt_forall_strictMono_tendsto_nhdsNE_of_isBubbleLevel_cylinderMap`.
 
-The root case applies the library's
-`TauCeti.SmoothTwoForm.IsNondegenerate.exists_pos_forall_tendsto_of_isBubbleLevel_zero_one`
-(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/NeckPoint.lean`) to the root level of
-the tree, which keeps the mass `m z` up to the gap
-(`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsBalanced.unit`), with the bounds on the root neck of
-`eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap`, which hold along every
-subsequence.
+The proof of the root case adapts that of
+`Floer.JHSimplex.exists_pos_forall_tendsto_sphere_root_of_chartBubbleTreeLimit`
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/SphereBubbleTree/Neck.lean`): it
+applies the library's `exists_pos_forall_tendsto_of_isBubbleLevel_cylinderMap`
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/CylinderRootNeck.lean`) to the root
+level of the tree, which keeps the mass `m z` up to the gap
+(`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsBalanced.unit`).
 
 The case between levels applies the library's, in the namespace `TauCeti.SmoothTwoForm`,
 `IsNondegenerate.exists_pos_forall_tendsto_sphere_of_parent_eq_some_parametric_of_forall_mem`
@@ -137,47 +133,16 @@ theorem exists_pos_forall_tendsto_sphere_root_cylinderMap
       Tendsto (fun k ↦ ‖T.levelCoord T.root k (y k)‖) atTop atTop →
       Tendsto (fun k ↦ e ((x (χ k)).cylinderMap (i (χ k)) (c (χ k) + (y k).1, (y k).2))) atTop
         (𝓝 (e (T.sphere T.root ∞))) := by
-  -- A parametrization of the simplex, parameters of the shifted cylinders in a compact set `C`,
-  -- and data uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`.
-  obtain ⟨C, φ, r, S, _, _, _, hC, hrC, hr', hKt, hS, hF⟩ :=
-    exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall (x := x) he i c Z
   -- The threshold for the points in the neck of a level of the identity rescaling.
   obtain ⟨δ, hδ, hneck⟩ :=
-    σ.isNondegenerate.exists_pos_forall_tendsto_of_isBubbleLevel_zero_one
-      (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
+    exists_pos_forall_tendsto_of_isBubbleLevel_cylinderMap he he_inj hZ hvper hvint hm
   refine ⟨δ, hδ, fun η hηδ χ hχ z hz J₀ T hT y hy hy' ↦ ?_⟩
-  -- The Hamiltonians of the shifted cylinders are those of the data at the parameters `r_{χ k}`,
-  -- and the shifted cylinders are smooth solutions of the Floer equation for these data.
-  obtain ⟨hK, hu, hfl, -⟩ :=
-    cylinderKt_eq_and_eventually_contMDiffOn_isComplexLinearMap_integrableOn_cylinderMap φ
-      (fun k ↦ hr' (χ k)) 0 S
-  -- Points in the neck of a level of the identity rescaling at `z` that keeps the mass of `z` up
-  -- to `η` tend to its limit at infinity, by the bounds on the root neck, which hold along every
-  -- subsequence.
-  have hlev : ∀ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄ ⦃Z' : Finset (ℝ × ℝ)⦄ ⦃v' : ℝ × ℝ → M⦄ ⦃q' : M⦄
-      ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
-      SmoothTwoForm.IsBubbleLevel ω (fun _ _ _ ↦ 0)
-        (fun k w ↦ σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2))
-        J₀ e (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2)) (fun _ ↦ 0)
-        (fun _ ↦ 1) z ε' s' Z' v' q' m' a →
-      m z ≤ a + η → Tendsto (fun k ↦ ‖(ε' k)⁻¹ • (y k - s' k)‖) atTop atTop →
-      Tendsto (fun k ↦ e ((x (χ k)).cylinderMap (i (χ k)) (c (χ k) + (y k).1, (y k).2)))
-        atTop (𝓝 (e q')) := by
-    intro ε' s' Z' v' q' m' a hl hunit hy''
-    obtain ⟨hout, hann, hin⟩ :=
-      eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap he.continuous he_inj hZ
-        hvper hvint hm hχ hz hl
-    rw [← hK] at hl
-    exact hneck (p := fun k ↦ r (χ k))
-      (u := fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2)) hl le_rfl
-      (.of_forall fun k ↦ hrC (χ k)) isOpen_ball ball_subset_closedBall
-      (hS hz) hu hfl (by simpa only [hKt] using hout)
-      (by simpa only [hKt] using hann hunit hηδ) (by simpa only [hKt] using hin) hy hy''
-  -- The root level of `T` is such a level.
+  -- The root level of `T` is a level of the identity rescaling at `z` that keeps the mass `m z`
+  -- up to `η`.
   have hl := T.isBubbleLevel T.root
   rw [T.s_root, T.ε_root, T.w_root] at hl
   rw [T.sphere_infty]
-  refine hlev hl (T.mass_root.ge.trans (hT.unit T.root).2) ?_
+  refine hneck hχ hz hl (T.mass_root.ge.trans (hT.unit T.root).2) hηδ le_rfl hy ?_
   simpa only [SmoothTwoForm.BubbleTreeLevels.levelCoord_def, T.s_root, T.ε_root, one_mul,
     one_smul, zero_add] using hy'
 
