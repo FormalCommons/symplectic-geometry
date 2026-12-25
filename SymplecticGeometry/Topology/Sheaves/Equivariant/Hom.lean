@@ -64,6 +64,12 @@ functorial in `φ`.
   `IsHom.restrict_pullbackCompIsoOfComm_hom_app` and `IsHom.restrict_pullbackCompIsoOfComm_inv_app`
   for the square that identifies the restriction to `p ⁻¹' Z` of a pullback along `p` with the
   pullback of the restriction to `Z`.
+* For trivial actions: `SymplecticGeometry.EquivariantStructure.isHom_trivial`, every morphism is
+  equivariant for the trivial structures; `EquivariantStructure.isHom_pullback_trivial_id`, the
+  structure pulled back from a trivial one is trivial; and
+  `EquivariantStructure.isHom_pullbackCompIsoOfEq_inv_app_pullback_trivial`, for a map `p`
+  constant on the orbits and any map `r`, the identification `(p ≫ r)^* F'' ≅ p^* r^* F''` is
+  equivariant for the structures pulled back from the trivial ones.
 * `SymplecticGeometry.EquivariantStructure.IsHom.twist`,
   `SymplecticGeometry.EquivariantStructure.isHom_twist_sheafCompose_map_pre_app` and
   `SymplecticGeometry.EquivariantStructure.isHom_twist_sheafComposeIhomTensorIso_hom_app`: the
@@ -170,6 +176,15 @@ theorem IsHom.comap (hφ : IsHom e₁ e₂ φ) (π : H →* G) : IsHom (e₁.com
   comm h := by
     rw [comap_iso, comap_iso]
     exact hφ.comm (π h)
+
+/-- For a trivial action, every morphism of sheaves is equivariant for the trivial structures. -/
+theorem isHom_trivial (hρ : ∀ g, ρ g = 1) (φ : F₁ ⟶ F₂) :
+    IsHom (trivial ρ F₁ hρ) (trivial ρ F₂ hρ) φ where
+  comm g := by
+    ext ⟨V⟩
+    rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app, trivial_iso_hom_app,
+      trivial_iso_hom_app]
+    exact (φ.hom.naturality _).symm
 
 end General
 
@@ -301,6 +316,23 @@ theorem IsHom.of_pullbackPushforwardUnit_app {F : Y.Sheaf A} {e : EquivariantStr
         ← Sheaf.pushforwardObjIso_hom_app, Iso.inv_hom_id_app, Category.comp_id, h g U]
       simp only [← ψ.hom.naturality]))
 
+/-- For trivial actions on `X` and `Y`, the equivariant structure on `f^* F` pulled back from the
+trivial structure of `F` is the trivial structure of `f^* F`: the identity of `f^* F` is
+equivariant from the one to the other. -/
+theorem isHom_pullback_trivial_id (F : Y.Sheaf A) (hσ : ∀ g, σ g = 1) (hρ : ∀ g, ρ g = 1)
+    (hf : ∀ g x, f (σ g x) = ρ g (f x)) :
+    IsHom ((trivial ρ F hρ).pullback f hf) (trivial σ ((Sheaf.pullback A f).obj F) hσ) (𝟙 _) :=
+  .of_pullbackPushforwardUnit_app f hf _ fun g U ↦ by
+    rw [trivial_iso_inv_app, trivial_iso_inv_app, ObjectProperty.FullSubcategory.id_hom,
+      NatTrans.id_app, NatTrans.id_app]
+    -- the identities are those of the sections of `f^* F` over `f⁻¹ U`, the target of the unit
+    -- only after unfolding the pushforward along `f`, so `rw` does not find them
+    refine (congrArg (_ ≫ ·) (Category.id_comp _)).trans (Eq.trans ?_
+      (congrArg (_ ≫ _ ≫ ·) (Category.id_comp _)).symm)
+    rw [(Sheaf.pullbackPushforwardUnit f F).naturality_assoc, Presheaf.pushforward_obj_map,
+      ← Functor.map_comp]
+    exact congrArg (_ ≫ ·) (congrArg _ (Subsingleton.elim _ _))
+
 end Group
 
 end Pullback
@@ -428,6 +460,40 @@ theorem IsHom.pullbackCompIsoOfEq_inv_app_of_eq {q : Y ⟶ Y''}
   exact IsHom.pullbackCompIsoOfEq_inv_app hp hp'
 
 end PullbackComp
+
+section PullbackTrivial
+
+variable {G : Type*} [Group G] {Y Y' Y'' : TopCat.{u}} {ρ : G →* (Y ≃ₜ Y)}
+  {A : Type*} [Category.{u} A] {FA : A → A → Type*} {CA : A → Type u}
+  [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)] [ConcreteCategory.{u} A FA] [Limits.HasColimits A]
+  [Limits.HasLimits A] [Limits.PreservesLimits (CategoryTheory.forget A)]
+  [Limits.PreservesFilteredColimits (CategoryTheory.forget A)]
+  [(CategoryTheory.forget A).ReflectsIsomorphisms] (F'' : Y''.Sheaf A) {p : Y ⟶ Y'}
+  (r : Y' ⟶ Y'') (hp : ∀ g y, p (ρ g y) = p y)
+
+/-- For a map `p : Y ⟶ Y'` with `p ∘ ρ g = p` for all `g` and any map `r : Y' ⟶ Y''`, the
+identification `(p ≫ r)^* F'' ≅ p^* r^* F''` of `TopCat.Sheaf.pullbackCompIsoOfEq` is equivariant
+for the structures pulled back from the trivial ones of `F''` on `Y''` and of `r^* F''` on
+`Y'`. -/
+theorem isHom_pullbackCompIsoOfEq_inv_app_pullback_trivial :
+    IsHom ((trivial (1 : G →* (Y'' ≃ₜ Y'')) F'' fun _ ↦ rfl).pullback (p ≫ r)
+        (apply_eq_one_apply (p ≫ r) fun g y ↦ by
+          rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, hp]))
+      ((trivial (1 : G →* (Y' ≃ₜ Y')) ((Sheaf.pullback A r).obj F'') fun _ ↦ rfl).pullback p
+        (apply_eq_one_apply p hp))
+      ((Sheaf.pullbackCompIsoOfEq A (f := p) (g := r) rfl).inv.app F'') := by
+  -- the case of `IsHom.pullbackCompIsoOfEq_inv_app` for the trivial actions on `Y'` and `Y''`
+  -- and the identity of `G`, followed by the pullback along `p` of the comparison of
+  -- `isHom_pullback_trivial_id`
+  have h := IsHom.pullbackCompIsoOfEq_inv_app (e'' := trivial (1 : G →* (Y'' ≃ₜ Y'')) F''
+    fun _ ↦ rfl) (π := MonoidHom.id G) (π' := MonoidHom.id G) (ρ' := 1) (p := p) (p' := r)
+    (apply_eq_one_apply p hp) fun _ _ ↦ by simp
+  rw [MonoidHom.id_comp, comap_id, comap_id] at h
+  have h' := h.comp ((isHom_pullback_trivial_id r F'' (σ := 1) (ρ := 1) (fun _ ↦ rfl)
+    (fun _ ↦ rfl) fun _ _ ↦ by simp).pullback p (apply_eq_one_apply p hp))
+  rwa [CategoryTheory.Functor.map_id, Category.comp_id] at h'
+
+end PullbackTrivial
 
 section PullbackSquare
 
