@@ -282,9 +282,13 @@ end Comp
 
 /-- Tau Ceti's comparison `pushforwardSheafEquivKSheafFunctorIso` for the identity of `X` is the
 identity. -/
+-- Not `@[simp]`: after this rewrite, the composites around the right side keep the folded
+-- objects of the left side, which agree with those of the right side only after unfolding, so
+-- `Category.comp_id`, `Category.id_comp` and the `cancelIso` simproc no longer match. `simp`
+-- would then fail on `x ≫ 𝟙 _ = x` and on `𝟙 _ ≫ x = x`, for the left side `x`,
+-- which it proves while this lemma is untagged.
 -- Stated in the type of the right side, which is that of the left side only up to unfolding:
 -- `simp` closes the goal `a = a` that a rewrite leaves only when the equation has the type of `a`.
-@[simp]
 theorem pushforwardSheafEquivKSheafFunctorIso_hom_app_id (P : Sheaf C X) :
     Eq (α := (sheafEquivKSheaf C X).functor.obj ((pushforward C (𝟙 X)).obj P) ⟶
         (sheafEquivKSheaf C X).functor.obj ((pushforward C (𝟙 X)).obj P))
@@ -299,8 +303,8 @@ theorem pushforwardSheafEquivKSheafFunctorIso_hom_app_id (P : Sheaf C X) :
     (Category.comp_id _).symm
 
 /-- `sheafEquivKSheafInversePushforwardIso` for the identity of `X` is the identity. -/
+-- Not `@[simp]`, for the reason given at `pushforwardSheafEquivKSheafFunctorIso_hom_app_id`.
 -- Stated in the type of the right side, as `pushforwardSheafEquivKSheafFunctorIso_hom_app_id` is.
-@[simp]
 theorem sheafEquivKSheafInversePushforwardIso_hom_app_id (F : KSheaf C X) :
     Eq (α := (pushforward C (𝟙 X)).obj ((sheafEquivKSheaf C X).inverse.obj F) ⟶
         (pushforward C (𝟙 X)).obj ((sheafEquivKSheaf C X).inverse.obj F))
