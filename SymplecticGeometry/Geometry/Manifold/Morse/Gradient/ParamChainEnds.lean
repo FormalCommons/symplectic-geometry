@@ -452,8 +452,8 @@ such that:
   `ρ₁` at box `0`, over the base set `S₀`, along the points `x j`, with exit points `w j`, cube
   size `b`, and the fields `ρ₀'`, `r'`, `T'` (`BoxChainData.IsGluingTower`);
 * the disc `Γ' 0` of box `0` is `BoxChainData.baseDisc` of that data;
-* `S₀ = {y₀}` if `bs` is true, and `S₀` is a neighbourhood of `y₀` in the slice `y₀ + H₀` if
-  `bs` is false;
+* `S₀` lies in the closed ball of radius `D.r 0`; `S₀ = {y₀}` if `bs` is true, and `S₀` is a
+  neighbourhood of `y₀` in the slice `y₀ + H₀` if `bs` is false;
 * for `y ∈ S₀`, the parameter `ι y` lies in `S`, and for `‖v‖ ≤ r' n` the chain `P (0, ι y, v)`
   is broken along the trajectory, as in `BoxChainData.exists_isParamChart_of_brokenChain`;
 * every box `j ≤ n` reads the stable and the unstable set of its critical point on their factors
@@ -579,7 +579,7 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
       ({ D with ρ₀ := Function.update D.ρ₀ 0 ρ₁ } : BoxChainData g hf).IsGluingTower x S₀ w ρ₀'
         r' T' Γ' n b S G P A m μ γ h T₀ ∧
       Γ' 0 = ({ D with ρ₀ := Function.update D.ρ₀ 0 ρ₁ } : BoxChainData g hf).baseDisc ∧
-      IsCompact S₀ ∧ y₀ ∈ S₀ ∧ (bs = true → S₀ = {y₀}) ∧
+      IsCompact S₀ ∧ y₀ ∈ S₀ ∧ S₀ ⊆ closedBall 0 (D.r 0) ∧ (bs = true → S₀ = {y₀}) ∧
       (bs = false → S₀ ⊆ {y | y - y₀ ∈ H₀} ∧ S₀ ∈ 𝓝[{y | y - y₀ ∈ H₀}] y₀) ∧
       (∀ y ∈ S₀, ι y ∈ S ∧ ∀ v ∈ closedBall (0 : (D.B n).unstable) (r' n),
         (P (0, ι y, v)).1 = negGradientFlow g hf (-D.T 0) ((D.B 0).read (y, 0)) ∧
@@ -651,7 +651,7 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
       (hτ' _ (mem_univ _)).2.trans_lt ha'δ, q.property.2.2⟩
   refine ⟨min (D.ρ₀ 0) ρs, ρ₀', r', T', Γ', w, S₀, Y, inferInstance, S', ι, a, G, P, X,
     inferInstance, A, m, μ, γ, h, T₀, a', K, lt_min hρ₀ hρs, min_le_left _ _, ht, hΓ'.trans hΓ₁,
-    hS₀c, hy₀S₀,
+    hS₀c, hy₀S₀, hS₀r,
     hS₀t, hS₀f, hbr, ?_, ha', hg.isParamChart.isCompact, hKc, hK0, hKz, e',
     ⟨ha'a, hKr, fun c hc ↦ ?_, he'⟩, fun q q' t ht0 htn hPq ↦ ?_⟩
   · intro j hj
