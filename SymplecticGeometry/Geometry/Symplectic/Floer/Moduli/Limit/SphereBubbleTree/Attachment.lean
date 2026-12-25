@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeAttachment
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Basic
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Basic
-import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereRootNeck
 
@@ -33,13 +32,15 @@ attached to `v`: its limit at infinity is the limit of `v` at `z`.
 
 In the namespace `SymplecticGeometry.Floer.JHSimplex`:
 
-* `exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_onePoint`: in one chart, there is `δ₀ > 0`
-  such that every level at `z ∈ Z` of the rescalings at centres `0` and scales `1` whose unit disc
+* `exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_onePoint`: for each radius `R` there is
+  `δ₀ > 0`, depending only on `σ`, `e` and `R`, such that, in one chart, every level at a point
+  `z ∈ Z` of the disc of radius `R` of the rescalings at centres `0` and scales `1` whose unit disc
   keeps the mass `m z` up to a gap below `δ₀`, with limit `q'` at infinity, is attached to the
   limit `v` of the readings: `v y → q'` as `y → z`, `y ≠ z`;
-* `exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_onePoint`: there is `δ₀ > 0` such
-  that, in either chart, a bubble tree of the readings at a point of a given finite set with neck
-  energy below `δ₀` is attached;
+* `exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_onePoint`: for each radius `R`
+  there is `δ₀ > 0`, depending only on `σ`, `e`, the structure `J₀` of the trees and `R`, such
+  that, in either chart, a bubble tree of the readings at a point of the disc of radius `R` with
+  neck energy below `δ₀` is attached;
 * `exists_pos_forall_le_exists_strictMono_isAttachedBubbleTree_onePoint`: there is `η₁ > 0` such
   that for every gap `0 < η ≤ η₁` there is one subsequence along which the bubbling points of both
   charts carry attached bubble trees of their masses with gap `η`.
@@ -57,11 +58,13 @@ namespace `Floer.Trajectory`, which do the same for the shifted cylinders of tra
 
 The readings solve the Floer equation for the data `σ.J (φ p)`, `0`, `0` of
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData` at parameters `p_k` in a
-compact set `C` with `φ p_k = b_k`, and these data are uniform over `C × D` for a closed ball `D`
-about `0` whose interior holds the bubbling points
-(`Floer.JHSimplex.exists_isCompact_forall_eq_isUniformFloerData_closedBall`).
+compact set `C` with `φ p_k = b_k`, and these data are uniform over `C × closedBall 0 R`, a window
+fixed before the spheres that holds the preimage of the complex disc of radius `R`
+(`Floer.JHSimplex.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall`),
+so that the thresholds do not depend on the spheres.
 In the chart `c = (g • ·)`, the reading of `w_k` is the affine reading of the sphere
-`x ↦ w_k (g • x)`, which is smooth and solves the equation on the whole plane. The levels of a
+`x ↦ w_k (g • x)`, which is smooth and solves the equation on the whole plane
+(`Floer.JHSimplex.eventually_contMDiffOn_and_isComplexLinearMap_onePoint`). The levels of a
 tree with small neck energy are then attached by the library's
 `IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric` (in the
 namespace `TauCeti.SmoothTwoForm`), with root centres `0`, root scales `1` and `c₀ = z`, and the
@@ -95,47 +98,57 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {ω : SmoothTwoForm I M} {n : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   {e : M → F}
 
-/-- **A root level is attached to the limit of the readings of spheres.** Let `σ`, `e`, the
-spheres `w_k`, the chart `c`, the open set `V`, the finite set `Z`, the map `v` and the masses `m`
-be as in `eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint`, with `e` moreover `C¹`,
-write `u_k y = w_k (c y)`, and suppose that `u_k y → v y` at every `y ∈ V \ Z`. There is `δ₀ > 0`
-with the following property. Let `χ` be a subsequence, `z ∈ Z ∩ V`, and let a level of the
-rescalings `y ↦ u_{χ k}(0 + 1 • y)` at `z`, for the zero Hamiltonians and a structure `J₀`, have
-unit-disc energy `a` and limit `q'` at infinity. If `m z ≤ a + η` for some `η < δ₀`, then
-`v y → q'` as `y → z`, `y ≠ z`.
+/-- **A root level is attached to the limit of the readings of spheres.** Let `σ` be a family of
+Floer data over the `n`-simplex on a compact boundaryless manifold, `e : M → F` an injective `C¹`
+map and `R` a radius. There is `δ₀ > 0` with the following property. Let the spheres `w_k`, the
+chart `c`, the open set `V`, the finite set `Z`, the map `v` and the masses `m` be as in
+`eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint`, write `u_k y = w_k (c y)`, and
+suppose that `u_k y → v y` at every `y ∈ V \ Z`. Let `χ` be a subsequence, `z ∈ Z ∩ V` a point
+whose complex coordinate has norm less than `R`, and let a level of the rescalings
+`y ↦ u_{χ k}(0 + 1 • y)` at `z`, for the zero Hamiltonians and a structure `J₀`, have unit-disc
+energy `a` and limit `q'` at infinity. If `m z ≤ a + η` for some `η < δ₀`, then `v y → q'` as
+`y → z`, `y ≠ z`.
 
-No limit of `v` at `z` is assumed: it comes from the neck estimates. The threshold `δ₀` does not
-depend on `J₀`, the subsequence or the level. -/
+No limit of `v` at `z` is assumed: it comes from the neck estimates. The threshold `δ₀` depends
+only on `σ`, `e` and `R`: not on the spheres, the parameters `b_k`, `Z`, `J₀`, the subsequence or
+the level. -/
 theorem exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_onePoint (σ : JHSimplex ω n)
-    (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) {b : ℕ → orderPolytope (Fin n)}
-    {w : ℕ → OnePoint ℂ → M} (hw : ∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k))
-    (hhol : ∀ k, IsPseudoholomorphic
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k))
-    {c : ℂ → OnePoint ℂ} (hc : ∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ))
-    {V : Set (ℝ × ℝ)} (hV : IsOpen V) {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {m : ℝ × ℝ → ℝ}
-    (hvint : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) (V \ ↑Z))
-    (hm : ∀ z ∈ Z, z ∈ V → ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
-        ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
-          (fun y ↦ w k (c (equivRealProdCLM.symm y))) y) atTop
-      (𝓝 (m z + ∫ y in ball z ε \ {z}, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y)))
-    (hv : ∀ y ∈ V \ ↑Z,
-      Tendsto (fun k ↦ w k (c (equivRealProdCLM.symm y))) atTop (𝓝 (v y))) :
-    ∃ δ₀ > 0, ∀ ⦃χ : ℕ → ℕ⦄, StrictMono χ → ∀ ⦃z : ℝ × ℝ⦄, z ∈ Z → z ∈ V →
+    (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) (R : ℝ) :
+    ∃ δ₀ > 0, ∀ ⦃b : ℕ → orderPolytope (Fin n)⦄ ⦃w : ℕ → OnePoint ℂ → M⦄,
+      (∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k)) →
+      (∀ k, IsPseudoholomorphic
+        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k)) →
+      ∀ ⦃c : ℂ → OnePoint ℂ⦄, (∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ)) →
+      ∀ ⦃V : Set (ℝ × ℝ)⦄, IsOpen V → ∀ ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃m : ℝ × ℝ → ℝ⦄,
+      IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) (V \ ↑Z) →
+      (∀ z ∈ Z, z ∈ V → ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
+          ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+            (fun y ↦ w k (c (equivRealProdCLM.symm y))) y) atTop
+        (𝓝 (m z + ∫ y in ball z ε \ {z}, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y))) →
+      (∀ y ∈ V \ ↑Z,
+        Tendsto (fun k ↦ w k (c (equivRealProdCLM.symm y))) atTop (𝓝 (v y))) →
+      ∀ ⦃χ : ℕ → ℕ⦄, StrictMono χ → ∀ ⦃z : ℝ × ℝ⦄, z ∈ Z → z ∈ V →
+      z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R →
       ∀ ⦃J₀ : SmoothAlmostComplexStructure I M⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
         ⦃Z' : Finset (ℝ × ℝ)⦄ ⦃v' : ℝ × ℝ → M⦄ ⦃q' : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
       SmoothTwoForm.IsBubbleLevel ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e
         (fun k y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (fun _ ↦ 0) (fun _ ↦ 1) z ε' s' Z' v'
         q' m' a →
       ∀ ⦃η : ℝ⦄, m z ≤ a + η → η < δ₀ → Tendsto v (𝓝[≠] z) (𝓝 q') := by
-  -- A parametrization of the simplex, parameters `p k` in a compact set `C` with
-  -- `φ (p k) = b k`, and data uniform over `C × D` for a closed ball `D` whose interior holds `Z`.
-  obtain ⟨C, φ, p, S, c₀, B, _, hC, hpC, hφp, hS, hF⟩ :=
-    σ.exists_isCompact_forall_eq_isUniformFloerData_closedBall he b Z
+  -- Data uniform over a window `C × closedBall 0 R` that does not depend on the spheres, for a
+  -- parametrization `φ` of the simplex by a compact set `C`.
+  obtain ⟨C, φ, c₁, B, _, hC, hφC, hF, hDR⟩ :=
+    σ.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall he R
   -- The threshold for the attachment of a root level to the limit of the readings.
   obtain ⟨δ₀, hδ₀, hroot⟩ :=
     σ.isNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_zero_one
-      (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
-  refine ⟨δ₀, hδ₀, fun χ hχ z hz hzV J₀ ε' s' Z' v' q' m' a hl η hmη hηδ ↦ ?_⟩
+      (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 R) hF
+  refine ⟨δ₀, hδ₀, fun b w hw hhol c hc V hV Z v m hvint hm hv χ hχ z hz hzV hzR J₀ ε' s' Z' v' q'
+    m' a hl η hmη hηδ ↦ ?_⟩
+  obtain ⟨p, -, -, hpC, hφp, -⟩ := hφC b
+  obtain ⟨hsm, hlin⟩ := σ.eventually_contMDiffOn_and_isComplexLinearMap_onePoint
+    (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (fun k ↦ hφp (χ k)) hc
+    (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
   obtain ⟨hout, hann, hin⟩ :=
     σ.eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint he.continuous he_inj hw hhol hc
       hV hvint hm hχ hz hzV hl
@@ -144,62 +157,56 @@ theorem exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_onePoint (σ : JHSimpl
     nhdsNE_of_nhdsNE_sdiff_finite (nhdsWithin_le_nhds (hV.mem_nhds hzV)) inferInstance
   -- The level is attached to the identity rescaling, of centres `0` and scales `1`, whose limit
   -- off `z` is `v`.
-  refine hroot (p := p ∘ χ) hl le_rfl (.of_forall fun k ↦ hpC (χ k)) isOpen_ball
-    ball_subset_closedBall (hS hz)
-    (.of_forall fun k ↦
-      ((contMDiff_of_onePoint_of_exists_forall_eq_smul (hw (χ k)) hc).of_le
-        (by simp)).contMDiffOn)
-    (.of_forall fun k y _ ↦ by
-      simpa only [comp_apply, hφp] using
-        SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_exists_forall_eq_smul ω
-          (hhol (χ k)) hc y)
-    hout (hann hmη hηδ) hin ?_
+  refine hroot (p := p ∘ χ) hl le_rfl (.of_forall fun k ↦ hpC (χ k))
+    (isOpen_ball.preimage equivRealProdCLM.symm.continuous) hDR hzR hsm hlin hout
+    (hann hmη hηδ) hin ?_
   -- Off `z`, the readings converge to `v`.
   filter_upwards [hZz] with y hy
   simpa only [comp_def] using ((he.continuous.tendsto _).comp (hv y hy)).comp hχ.tendsto_atTop
 
 /-- **Bubble trees of the readings of spheres with small neck energy are attached.** Let `σ` be a
 family of Floer data over the `n`-simplex on a compact boundaryless manifold `M`, `e : M → F` an
-injective `C¹` map into a normed space, `w_k` smooth spheres, pseudoholomorphic for the complex
-structure of the Riemann sphere and the structures `σ.J b_k`, `J₀` a structure on `M` and `Z` a
-finite set. There is `δ₀ > 0` with the following property. Let `c : ℂ → OnePoint ℂ` be the
-restriction to `ℂ` of a Möbius transformation, such as the affine chart or the chart
+injective `C¹` map into a normed space, `J₀` a structure on `M` and `R` a radius. There is
+`δ₀ > 0` with the following property. Let `w_k` be smooth spheres, pseudoholomorphic for the
+complex structure of the Riemann sphere and the structures `σ.J b_k`, let `c : ℂ → OnePoint ℂ` be
+the restriction to `ℂ` of a Möbius transformation, such as the affine chart or the chart
 `invChart.symm` at `∞`, let `χ : ℕ → ℕ`, and write `u_k y = w_{χ k} (c y)` in the real coordinates
-`Complex.equivRealProdCLM`. Then every bubble tree at a point `z ∈ Z` of the rescalings
-`y ↦ u_k(0 + 1 • y)`, for the zero Hamiltonians and `J₀`, with neck energy below a threshold
-`δ ≤ δ₀` (`TauCeti.SmoothTwoForm.IsBubbleTreeNeck`), is attached
-(`TauCeti.SmoothTwoForm.IsAttachedBubbleTree`). -/
+`Complex.equivRealProdCLM`. Then every bubble tree, at a point `z` whose complex coordinate has
+norm less than `R`, of the rescalings `y ↦ u_k(0 + 1 • y)`, for the zero Hamiltonians and `J₀`,
+with neck energy below a threshold `δ ≤ δ₀` (`TauCeti.SmoothTwoForm.IsBubbleTreeNeck`), is
+attached (`TauCeti.SmoothTwoForm.IsAttachedBubbleTree`).
+
+The threshold `δ₀` depends only on `σ`, `e`, `J₀` and `R`: not on the spheres, the parameters
+`b_k`, the chart, the subsequence or the tree. -/
 theorem exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_onePoint (σ : JHSimplex ω n)
-    (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) {b : ℕ → orderPolytope (Fin n)}
-    {w : ℕ → OnePoint ℂ → M} (hw : ∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k))
-    (hhol : ∀ k, IsPseudoholomorphic
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k))
-    (J₀ : SmoothAlmostComplexStructure I M) (Z : Finset (ℝ × ℝ)) :
-    ∃ δ₀ > 0, ∀ ⦃c : ℂ → OnePoint ℂ⦄, (∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ)) →
-      ∀ ⦃χ : ℕ → ℕ⦄ ⦃z : ℝ × ℝ⦄, z ∈ Z → ∀ ⦃η δ m : ℝ⦄,
+    (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) (J₀ : SmoothAlmostComplexStructure I M)
+    (R : ℝ) :
+    ∃ δ₀ > 0, ∀ ⦃b : ℕ → orderPolytope (Fin n)⦄ ⦃w : ℕ → OnePoint ℂ → M⦄,
+      (∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k)) →
+      (∀ k, IsPseudoholomorphic
+        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k)) →
+      ∀ ⦃c : ℂ → OnePoint ℂ⦄, (∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ)) →
+      ∀ ⦃χ : ℕ → ℕ⦄ ⦃z : ℝ × ℝ⦄, z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R →
+      ∀ ⦃η δ m : ℝ⦄,
       SmoothTwoForm.IsBubbleTreeNeck ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e η δ
         (fun k y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (fun _ ↦ 0) (fun _ ↦ 1) z m →
       δ ≤ δ₀ →
       SmoothTwoForm.IsAttachedBubbleTree ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e η
         (fun k y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (fun _ ↦ 0) (fun _ ↦ 1) z m := by
-  -- The parametrization, the parameters and the uniform data, as in the proof of the theorem
-  -- above.
-  obtain ⟨C, φ, p, S, c₀, B, _, hC, hpC, hφp, hS, hF⟩ :=
-    σ.exists_isCompact_forall_eq_isUniformFloerData_closedBall he b Z
+  -- The parametrization and the uniform data, as in the proof of the theorem above.
+  obtain ⟨C, φ, c₁, B, _, hC, hφC, hF, hDR⟩ :=
+    σ.exists_isCompact_forall_exists_tendsto_subseq_isUniformFloerData_closedBall he R
   obtain ⟨δ₀, hδ₀, hatt⟩ :=
     σ.isNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric
-      (J₀ := J₀) (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S)
+      (J₀ := J₀) (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 R)
       hF
-  refine ⟨δ₀, hδ₀, fun c hc χ z hz η δ m htree hδ ↦ ?_⟩
-  exact hatt (p := p ∘ χ) htree hδ (.of_forall fun k ↦ hpC (χ k)) isOpen_ball
-    ball_subset_closedBall (hS hz)
-    (.of_forall fun k ↦
-      ((contMDiff_of_onePoint_of_exists_forall_eq_smul (hw (χ k)) hc).of_le
-        (by simp)).contMDiffOn)
-    (.of_forall fun k y _ ↦ by
-      simpa only [comp_apply, hφp] using
-        SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_exists_forall_eq_smul ω
-          (hhol (χ k)) hc y)
+  refine ⟨δ₀, hδ₀, fun b w hw hhol c hc χ z hzR η δ m htree hδ ↦ ?_⟩
+  obtain ⟨p, -, -, hpC, hφp, -⟩ := hφC b
+  obtain ⟨hsm, hlin⟩ := σ.eventually_contMDiffOn_and_isComplexLinearMap_onePoint
+    (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (fun k ↦ hφp (χ k)) hc
+    (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R)
+  exact hatt (p := p ∘ χ) htree hδ (.of_forall fun k ↦ hpC (χ k))
+    (isOpen_ball.preimage equivRealProdCLM.symm.continuous) hDR hzR hsm hlin
     (IsConvergentRoot.zero_one z)
 
 /-- **Attached bubble trees at the bubbling points of spheres over the simplex.** Under the
@@ -237,19 +244,23 @@ theorem exists_pos_forall_le_exists_strictMono_isAttachedBubbleTree_onePoint
         SmoothTwoForm.IsAttachedBubbleTree ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J b₀) e η
           (fun k y ↦ w (χ k) (invChart.symm (equivRealProdCLM.symm y))) (fun _ ↦ 0)
           (fun _ ↦ 1) z (m' z)) := by
-  -- One attachment threshold for the points of both charts, and trees with neck energy below it.
+  -- One attachment threshold for the points of both charts, over a disc of `ℂ` that holds them,
+  -- and trees with neck energy below it.
+  obtain ⟨R, -, hZR⟩ :=
+    ((Z ∪ Z').finite_toSet.image equivRealProdCLM.symm).isBounded.subset_ball_lt 0 (0 : ℂ)
+  have hR {z : ℝ × ℝ} (hz : z ∈ Z ∪ Z') : z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R :=
+    hZR (mem_image_of_mem _ (Finset.mem_coe.2 hz))
   obtain ⟨δ₀, hδ₀, hatt⟩ :=
-    σ.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_onePoint he he_inj hw hhol
-      (σ.J b₀) (Z ∪ Z')
+    σ.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_onePoint he he_inj (σ.J b₀) R
   obtain ⟨η₁, hη₁, htree⟩ := σ.exists_pos_forall_le_exists_strictMono_isBubbleTreeNeck_onePoint he
     he_inj hb hw hhol hV hV' hvint hvint' hm hm' hm₀ hm₀'
   refine ⟨min η₁ (δ₀ / 2), lt_min hη₁ (half_pos hδ₀), fun η hη hηη₁ ↦ ?_⟩
   obtain ⟨χ, hχ, hT, hT'⟩ := htree hη (hηη₁.trans (min_le_left _ _))
     ((hηη₁.trans (min_le_right _ _)).trans_lt (half_lt_self hδ₀))
   exact ⟨χ, hχ,
-    fun z hz hzV ↦ hatt (c := fun z : ℂ ↦ (z : OnePoint ℂ)) exists_forall_coe_eq_smul
-      (Finset.mem_union_left _ hz) (hT z hz hzV) le_rfl,
-    fun z hz hzV ↦ hatt ⟨_, invChart_symm_eq_smul⟩ (Finset.mem_union_right _ hz)
+    fun z hz hzV ↦ hatt hw hhol (c := fun z : ℂ ↦ (z : OnePoint ℂ)) exists_forall_coe_eq_smul
+      (hR (Finset.mem_union_left _ hz)) (hT z hz hzV) le_rfl,
+    fun z hz hzV ↦ hatt hw hhol ⟨_, invChart_symm_eq_smul⟩ (hR (Finset.mem_union_right _ hz))
       (hT' z hz hzV) le_rfl⟩
 
 end SymplecticGeometry.Floer.JHSimplex

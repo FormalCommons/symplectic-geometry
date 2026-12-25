@@ -310,6 +310,18 @@ protected theorem t2Space (s : OrderedTriangulation M) : T2Space M :=
 theorem isTriangulable (s : OrderedTriangulation M) : TauCeti.IsTriangulable.{u} M :=
   (TauCeti.isTriangulable_iff M).mpr ⟨s.ι, s.K, ⟨s.e⟩⟩
 
+/-- For an ordered triangulation `s` of a subset `A` of `M`, the map from the realization to `M`
+given by `s.e` followed by the inclusion has range `A`. -/
+theorem range_coe_e {A : Set M} (s : OrderedTriangulation A) :
+    range (fun x ↦ (s.e x : M)) = A := by
+  rw [range_comp' Subtype.val, Homeomorph.range_coe, image_univ, Subtype.range_coe]
+
+/-- For an ordered triangulation `s` of a closed subset `A` of `M`, the map from the realization
+to `M` given by `s.e` followed by the inclusion is a closed embedding. -/
+theorem isClosedEmbedding_coe_e {A : Set M} (s : OrderedTriangulation A) (hA : IsClosed A) :
+    Topology.IsClosedEmbedding (fun x ↦ (s.e x : M)) :=
+  hA.isClosedEmbedding_subtypeVal.comp s.e.isClosedEmbedding
+
 /-! ### Barycentric coordinates -/
 
 /-- The **barycentric coordinates** of the points of a space with an ordered triangulation `s`:
