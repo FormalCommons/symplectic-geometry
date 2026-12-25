@@ -142,13 +142,13 @@ def succChains {W : Type*} [Norm W] {k : ℕ} (G : Set (Chains M (k + 1)))
     (Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable)
     (a δ : ℝ) (pr : (D.B (k + 1)).stable → W) : Set (Chains M (k + 2)) :=
   {x | x ∈ D.paramChains Γ (Ioc 0 a) (k + 2) ∧
-    (x.1, Fin.init x.2.1, Fin.init x.2.2) ∈ G ∧
+    x.init ∈ G ∧
     ‖pr ((D.B (k + 1)).readStable (x.2.2 (Fin.last (k + 1))).1)‖ ≤ δ}
 
 theorem mem_succChains_iff {W : Type*} [Norm W] {k : ℕ} {G : Set (Chains M (k + 1))}
     {a δ : ℝ} {pr : (D.B (k + 1)).stable → W} {x : Chains M (k + 2)} :
     x ∈ D.succChains G Γ a δ pr ↔ x ∈ D.paramChains Γ (Ioc 0 a) (k + 2) ∧
-      (x.1, Fin.init x.2.1, Fin.init x.2.2) ∈ G ∧
+      x.init ∈ G ∧
       ‖pr ((D.B (k + 1)).readStable (x.2.2 (Fin.last (k + 1))).1)‖ ≤ δ :=
   Iff.rfl
 
@@ -368,7 +368,7 @@ theorem image_eq_succChains (hΦ : D.ReadsFlow) {X Y W : Type*}
         ⟨hinit, hy, hνr⟩, ?_⟩, ?_⟩
     · rw [hpar]
       exact hτ' j (mem_univ j)
-    · rw [h2, h1, h3]
+    · rw [Chains.init_def, h2, h1, h3]
       exact Prod.ext rfl (Prod.ext (hPτ _ (hIcc hinit) y hy _ hνr) rfl)
     · rw [hentr, NegGradientBoxChart.readStable_read _
         (hsucc.mapsTo_addL ⟨hΓu, closedBall_subset_closedBall hsucc.le hu⟩), hpr _ hq u hu]
@@ -376,6 +376,7 @@ theorem image_eq_succChains (hΦ : D.ReadsFlow) {X Y W : Type*}
   · -- A chain of `succChains` is a value of `P'`.
     rintro ⟨hx, ⟨⟨τ, y, v⟩, ⟨hτ, hy, hv⟩, hxP⟩, hs⟩
     obtain ⟨x₀, τ', ps⟩ := x
+    rw [Chains.init_mk] at hxP
     have hτ' : τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Ioc 0 a') :=
       fun j _ ↦ D.param_mem_of_mem_pieceChains hx j
     have hτ'c := hIcc hτ'

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLevelPoints
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Level
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
 import TauCeti.Topology.Closure
 
@@ -41,14 +42,18 @@ outside these levels, the point of `u` is `p` or `q`, whose orbit is a single po
   every point of `u` on its orbits (`BoxChainData.chainOrbits`), provided that `u` rests, strictly
   between `f q` and `f p`, only at critical points of the boxes. This is the hypothesis of
   `BoxChainData.chainLevelPoints_eq_of_mem_brokenTrajectorySpace`.
+* `BoxChainData.IsGluingTower.eventually_exists_eq_c_of_brokenTrajectoryLevelPoint_eq`:
+  when the critical points of `f` are isolated, every broken trajectory near the one that the
+  broken chain records satisfies that proviso
+  (`SymplecticGeometry.eventually_brokenTrajectoryLevelPoint_negGradientFlow_eq_imp`).
 
-The proof of the last result does not follow the boxes one by one. A point of `u` on a recorded
-level is not a rest point, so it lies on an orbit of `u` between two rest points `q₁` and `q₂`,
-and `u` contains that whole orbit. Each of `q₁` and `q₂` is `p`, `q` or the critical point of a
-box, and since the levels of these critical points strictly decrease along the broken chain, an
-entrance or exit point of the broken chain has its level strictly between `f q₂` and `f q₁`. The
-point of `u` on that level is on the orbit of `q₁` to `q₂`, and on the orbit of the matching
-point of `c`.
+The proof of `IsGluingTower.mem_chainOrbits_of_runsAlongBrokenTrajectory` does not follow the
+boxes one by one. A point of `u` on a recorded level is not a rest point, so it lies on an orbit
+of `u` between two rest points `q₁` and `q₂`, and `u` contains that whole orbit. Each of `q₁` and
+`q₂` is `p`, `q` or the critical point of a box, and since the levels of these critical points
+strictly decrease along the broken chain, an entrance or exit point of the broken chain has its
+level strictly between `f q₂` and `f q₁`. The point of `u` on that level is on the orbit of `q₁`
+to `q₂`, and on the orbit of the matching point of `c`.
 
 ## References
 
@@ -59,7 +64,7 @@ point of `c`.
 
 public section
 
-open Bundle Set TauCeti TauCeti.Manifold
+open Bundle Filter Set TauCeti TauCeti.Manifold Topology
 open scoped ContDiff Manifold
 
 namespace SymplecticGeometry
@@ -143,13 +148,16 @@ theorem flowMove {b c : Chains M k} (hc : D.RunsAlongBrokenTrajectory b lv p q u
 the orbits of a broken trajectory `u` against `b`, then its restriction to its first `k` boxes
 runs along them against the restriction of `b`. -/
 theorem init {b c : Chains M (k + 1)} (hc : D.RunsAlongBrokenTrajectory b lv p q u c) :
-    D.RunsAlongBrokenTrajectory (b.1, Fin.init b.2.1, Fin.init b.2.2) lv p q u
-      (c.1, Fin.init c.2.1, Fin.init c.2.2) where
-  fst_mem_orbit := hc.fst_mem_orbit
-  entrance_mem_orbit j := by simpa only [Fin.init_def] using hc.entrance_mem_orbit j.castSucc
-  exit_mem_orbit j := by simpa only [Fin.init_def] using hc.exit_mem_orbit j.castSucc
+    D.RunsAlongBrokenTrajectory b.init lv p q u c.init where
+  fst_mem_orbit hb := by
+    simpa only [Chains.init_fst] using hc.fst_mem_orbit (by simpa only [Chains.init_fst] using hb)
+  entrance_mem_orbit j := by
+    simpa only [Chains.init_snd_snd, Fin.init_def] using hc.entrance_mem_orbit j.castSucc
+  exit_mem_orbit j := by
+    simpa only [Chains.init_snd_snd, Fin.init_def] using hc.exit_mem_orbit j.castSucc
   of_transitTime_eq_top j := by
-    simpa only [Fin.init_def, Fin.val_castSucc] using hc.of_transitTime_eq_top j.castSucc
+    simpa only [Chains.init_snd_snd, Fin.init_def, Fin.val_castSucc] using
+      hc.of_transitTime_eq_top j.castSucc
 
 end RunsAlongBrokenTrajectory
 
@@ -324,6 +332,27 @@ theorem IsGluingTower.mem_chainOrbits_of_runsAlongBrokenTrajectory
     · -- `u` runs from the critical point of box `j₁` to that of box `j₂ > j₁`.
       have hj := hClt hj₁ hj₂ (hyI.1.trans hyI.2)
       exact hexit j₁ (by omega) (hCle (by omega) hj₂) le_rfl
+
+/-- **Near the record of the broken chain, broken trajectories rest only at the critical points of
+the boxes.** Let the critical points of `f` be isolated, and let `P (0, s, v₀)` be the chain broken
+along the trajectory of a gluing tower, whose points on the levels `lv` record a broken trajectory
+`u₀` from `p` to `q` (`BoxChainData.IsGluingTower.IsBrokenChainRecord`). Then every broken
+trajectory `u` near `u₀`, in the space of broken trajectories from `p` to `q`, rests, strictly
+between the levels of `q` and `p`, only at the critical points `D.c (j + 1)`, `j ≤ n`: this is the
+hypothesis `hrest` of `IsGluingTower.mem_chainOrbits_of_runsAlongBrokenTrajectory`. -/
+theorem IsGluingTower.eventually_exists_eq_c_of_brokenTrajectoryLevelPoint_eq
+    (hisol : ∀ z ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 z, y ∈ criticalPoints 𝓘(ℝ, E) f → y = z)
+    {ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀} {y₀ : (D.B 0).stable} {s : Y}
+    {v₀ : (D.B n).unstable} {p q : M} (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q) :
+    ∀ᶠ u in 𝓝[(negGradientFlow g hf).brokenTrajectorySpace f lv p q]
+        D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p),
+      ∀ z ∈ criticalPoints 𝓘(ℝ, E) f, f z ∈ Ioo (f q) (f p) →
+        (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+          ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f z) = z → ∃ j ≤ n, z = D.c (j + 1) := by
+  filter_upwards [eventually_brokenTrajectoryLevelPoint_negGradientFlow_eq_imp g hf hisol
+    hb.dense hb.mem_brokenTrajectorySpace] with u hu z hz hfz hL
+  exact IsGluingTower.exists_eq_c_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq hb hz hfz
+    (hu z hz hL)
 
 end BoxChainData
 
