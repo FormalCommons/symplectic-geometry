@@ -6,7 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Basic
+public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Relabel.Basic
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.Basic
+import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Subcomplex
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 
 /-!
 # Points of a realization with a given support
@@ -19,6 +22,10 @@ shows that the closed simplex is the closure of the open one, and says when Tau 
 a given face. It also names the polyhedron of a precomplex `M` in the realization, the set of
 points whose support is a face of `M`, shows that it grows with `M`, that a subcomplex of `K` is
 determined by its polyhedron, and that the polyhedron of `K` itself is the whole realization.
+Polyhedra are closed, and taking polyhedra turns `⊔` and `⊓` of precomplexes into `∪` and `∩`.
+For an embedding `f` of vertices with `K.map f ≤ L`, the realization of `K` is homeomorphic to
+the polyhedron of `K.map f` in the realization of `L`, by pushing barycentric coordinates forward
+along `f`.
 
 ## Main results
 
@@ -26,9 +33,17 @@ determined by its polyhedron, and that the polyhedron of `K` itself is the whole
   realization of `K`, the set of points whose support is a face of `M`.
 * `AbstractSimplicialComplex.realizationPolyhedron_mono`: for precomplexes `P ≤ Q`, the
   polyhedron of `P` lies in that of `Q`.
+* `AbstractSimplicialComplex.isClosed_realizationPolyhedron`: polyhedra are closed.
+* `AbstractSimplicialComplex.realizationPolyhedron_sup`,
+  `AbstractSimplicialComplex.realizationPolyhedron_inf`: the polyhedra of `M ⊔ N` and `M ⊓ N`.
 * `AbstractSimplicialComplex.realizationPolyhedron_subset_realizationPolyhedron_iff`,
   `AbstractSimplicialComplex.realizationPolyhedron_inj`: for subcomplexes of `K`, the converse,
   so that two subcomplexes with the same polyhedron are equal.
+* `AbstractSimplicialComplex.realizationHomeomorphPolyhedronMap`: for an embedding `f` of
+  vertices with `K.map f ≤ L`, the homeomorphism from the realization of `K` onto the polyhedron
+  of `K.map f` in the realization of `L`. It is Tau Ceti's
+  `PreAbstractSimplicialComplex.realizationRelabelingHomeomorph` with its target written as a
+  polyhedron.
 * `AbstractSimplicialComplex.closure_setOf_support_eq`: the closure of the set of points with
   support `σ` is the set of points with support in `σ`.
 
@@ -86,6 +101,29 @@ theorem realizationPolyhedron_mono {K : AbstractSimplicialComplex ι}
     realizationPolyhedron K P ⊆ realizationPolyhedron K Q :=
   fun _ hx ↦ mem_of_le_of_mem h hx
 
+/-- The polyhedron of a precomplex is closed in the realization of `K`: this is Tau Ceti's
+`AbstractSimplicialComplex.isClosed_setOf_support_mem`. -/
+theorem isClosed_realizationPolyhedron (K : AbstractSimplicialComplex ι)
+    (M : PreAbstractSimplicialComplex ι) : IsClosed (realizationPolyhedron K M) := by
+  rw [realizationPolyhedron_def]
+  exact isClosed_setOf_support_mem M
+
+/-- The polyhedron of `M ⊔ N` is the union of the polyhedra of `M` and `N`. -/
+@[simp]
+theorem realizationPolyhedron_sup (K : AbstractSimplicialComplex ι)
+    (M N : PreAbstractSimplicialComplex ι) :
+    realizationPolyhedron K (M ⊔ N) = realizationPolyhedron K M ∪ realizationPolyhedron K N := by
+  ext x
+  simp only [mem_realizationPolyhedron, PreAbstractSimplicialComplex.mem_sup, mem_union]
+
+/-- The polyhedron of `M ⊓ N` is the intersection of the polyhedra of `M` and `N`. -/
+@[simp]
+theorem realizationPolyhedron_inf (K : AbstractSimplicialComplex ι)
+    (M N : PreAbstractSimplicialComplex ι) :
+    realizationPolyhedron K (M ⊓ N) = realizationPolyhedron K M ∩ realizationPolyhedron K N := by
+  ext x
+  simp only [mem_realizationPolyhedron, PreAbstractSimplicialComplex.mem_inf, mem_inter_iff]
+
 /-- For a subcomplex `P ≤ K`, the polyhedron of `P` in the realization of `K` lies in that of a
 precomplex `Q` exactly when `P ≤ Q`: every face of `P` is the support of a point of `|K|`, its
 barycentre. -/
@@ -141,6 +179,44 @@ theorem closure_setOf_support_eq {K : AbstractSimplicialComplex ι} {σ : Finset
   have := Topology.RelCWComplex.closure_openCell_eq_closedCell
     (C := (univ : Set (Realization K))) (j := (realizationCellEquiv K _).symm c)
   rwa [openCell_realizationCellEquiv_symm, closedCell_realizationCellEquiv_symm] at this
+
+section Map
+
+variable {β : Type*} [DecidableEq β] (K : AbstractSimplicialComplex ι)
+  {L : AbstractSimplicialComplex β} (f : ι ↪ β)
+
+/-- For an embedding `f` of vertices with `K.map f ≤ L`, the homeomorphism from the realization
+of `K` onto the polyhedron of `K.map f` in the realization of `L`. It pushes barycentric
+coordinates forward along `f` (`coe_realizationHomeomorphPolyhedronMap_apply_val`). -/
+noncomputable def realizationHomeomorphPolyhedronMap
+    (h : K.toPreAbstractSimplicialComplex.map f ≤ L.toPreAbstractSimplicialComplex) :
+    Realization K ≃ₜ realizationPolyhedron L (K.toPreAbstractSimplicialComplex.map f) :=
+  (K.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph f rfl rfl h).trans
+    (Homeomorph.setCongr
+      (realizationPolyhedron_def L (K.toPreAbstractSimplicialComplex.map f)).symm)
+
+variable {K f} (h : K.toPreAbstractSimplicialComplex.map f ≤ L.toPreAbstractSimplicialComplex)
+
+/-- `realizationHomeomorphPolyhedronMap` pushes barycentric coordinates forward along `f`. -/
+@[simp]
+theorem coe_realizationHomeomorphPolyhedronMap_apply_val (x : Realization K) :
+    ((realizationHomeomorphPolyhedronMap K f h x : Realization L) : β →₀ ℝ) =
+      Finsupp.mapDomain f x.val := by
+  rw [realizationHomeomorphPolyhedronMap, Homeomorph.trans_apply, Homeomorph.setCongr_apply]
+  exact K.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph_val f rfl rfl h x
+
+/-- The inverse of `realizationHomeomorphPolyhedronMap` pulls barycentric coordinates back
+along `f`. -/
+@[simp]
+theorem realizationHomeomorphPolyhedronMap_symm_apply_val
+    (z : realizationPolyhedron L (K.toPreAbstractSimplicialComplex.map f)) :
+    ((realizationHomeomorphPolyhedronMap K f h).symm z).val =
+      Finsupp.comapDomain f (z : Realization L).val f.injective.injOn := by
+  rw [realizationHomeomorphPolyhedronMap, Homeomorph.symm_trans_apply,
+    Homeomorph.setCongr_symm_apply]
+  exact K.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph_symm_val f rfl rfl h _
+
+end Map
 
 end AbstractSimplicialComplex
 
