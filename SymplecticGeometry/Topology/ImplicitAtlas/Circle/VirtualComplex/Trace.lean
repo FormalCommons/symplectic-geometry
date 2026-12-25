@@ -123,6 +123,16 @@ lemma obstructionCirclePair_obj (B : Finset A) (Y : SingleObj ((α : B) → Γ �
     (obstructionCirclePair ρ B).obj Y = CirclePair.trivial.obj ((obstructionPair ρ B).obj Y) :=
   (rfl)
 
+/-- An equation between points of `E_B`, read in the ambient space of the pair underlying the
+obstruction circle pair, is one in `E_B`. As a `simp` lemma it retypes such an equation, so that
+`simp` closes it once its two sides agree, as `CirclePair.forget_obj_of_fst_eq_iff` does for the
+circle pairs `CirclePair.of`. -/
+@[simp]
+lemma forget_obj_obstructionCirclePair_obj_fst_eq_iff (B : Finset A)
+    (Y : SingleObj ((α : B) → Γ α)) (x y : (α : B) → E α) :
+    Eq (α := (CirclePair.forget.obj ((obstructionCirclePair ρ B).obj Y)).fst) x y ↔ x = y :=
+  Iff.rfl
+
 /-- The element `g` of `Γ_B` acts on the obstruction circle pair by the map of Tau Ceti's
 obstruction pair. -/
 -- Not `@[simp]`: the pointwise lemma below is the simp lemma, as for
