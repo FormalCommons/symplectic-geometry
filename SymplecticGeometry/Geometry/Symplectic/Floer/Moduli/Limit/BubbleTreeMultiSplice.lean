@@ -69,7 +69,8 @@ A level `r` of `R k` and the level `ν k`, read as `l k`, find their parents in 
 `l k` is a leaf, and otherwise the parent of `ν k` in `T`. The relation "is a child of" is well
 founded since it maps into the lexicographic product of that of `T`, read through the map that
 sends the levels of `R k` to `ν k`, and of that of the trees `R k`, below which the levels of `T`
-are put. The leaves `l k` are left out of the type of levels from the start.
+are put. The leaves `l k` are left out of the type of levels from the start. The children
+counts come from `natCard_parent_eq_some_le_of_dite`.
 
 ## References
 
@@ -667,24 +668,19 @@ theorem natCard_parent_eq_some_le_natCard_spliceNecks_inl (i : T.ι) :
     Nat.card {b // T.parent b = some i} ≤
       Nat.card {x // (T.spliceNecks ν l hν hleaf).parent x =
         some (T.spliceNecksInl ν l hν hleaf i)} := by
-  classical
-  refine Nat.card_le_card_of_injective (fun b ↦ if h : ∃ m, ν m = b.val ∧ (R m).root ≠ l m then
-      ⟨T.spliceNecksInr ν l hν hleaf h.choose ⟨(R h.choose).root, h.choose_spec.2⟩,
-        spliceNecks_parent_eq_some_spliceNecksInl_iff.2 <| .inr
-          ⟨h.choose, h.choose_spec.2, (congrArg T.parent h.choose_spec.1).trans b.property, rfl⟩⟩
-    else ⟨T.spliceNecksInl ν l hν hleaf b.val,
-      spliceNecks_parent_eq_some_spliceNecksInl_iff.2 <| .inl ⟨b.val, b.property,
-        fun m hm ↦ Classical.byContradiction fun hr ↦ h ⟨m, hm, fun he ↦ hr he.symm⟩, rfl⟩⟩)
-    fun b b' e ↦ ?_
-  have e := congrArg Subtype.val e
-  by_cases hb : ∃ m, ν m = b.val ∧ (R m).root ≠ l m <;>
-    by_cases hb' : ∃ m, ν m = b'.val ∧ (R m).root ≠ l m <;>
-    simp only [hb, hb', dite_true, dite_false] at e
-  · exact Subtype.ext (hb.choose_spec.1.symm.trans
-      ((congrArg ν ((spliceNecksInr_inj ..).1 e).1).trans hb'.choose_spec.1))
-  · exact absurd e (spliceNecksInr_ne_spliceNecksInl _ _ _ _ _ _ _ _)
-  · exact absurd e (spliceNecksInl_ne_spliceNecksInr _ _ _ _ _ _ _ _)
-  · exact Subtype.ext (spliceNecksInl_injective _ _ _ _ _ e)
+  refine T.natCard_parent_eq_some_le_of_dite (fun b ↦ ∃ m, ν m = b ∧ (R m).root ≠ l m)
+    (fun b ↦ T.spliceNecksInr ν l hν hleaf b.property.choose
+      ⟨(R b.property.choose).root, b.property.choose_spec.2⟩)
+    (fun b ↦ T.spliceNecksInl ν l hν hleaf b.val) (fun b b' e ↦ ?_)
+    (fun b b' e ↦ Subtype.ext (spliceNecksInl_injective _ _ _ _ _ e))
+    (fun _ _ ↦ spliceNecksInr_ne_spliceNecksInl _ _ _ _ _ _ _ _) (fun b hb ↦ ?_) fun b hb ↦ ?_
+  · exact Subtype.ext (b.property.choose_spec.1.symm.trans
+      ((congrArg ν ((spliceNecksInr_inj ..).1 e).1).trans b'.property.choose_spec.1))
+  · exact spliceNecks_parent_eq_some_spliceNecksInl_iff.2 <| .inr ⟨b.property.choose,
+      b.property.choose_spec.2, (congrArg T.parent b.property.choose_spec.1).trans hb, rfl⟩
+  · exact spliceNecks_parent_eq_some_spliceNecksInl_iff.2 <| .inl ⟨b.val, hb,
+      fun m hm ↦ Classical.byContradiction fun hr ↦ b.property ⟨m, hm, fun he ↦ hr he.symm⟩,
+      rfl⟩
 
 /-- **A level of `R k` other than `l k` keeps its children in `spliceNecks`**: it has there at
 least as many children as in `R k`, the level `ν k` standing for `l k` under the parent of
@@ -692,21 +688,15 @@ least as many children as in `R k`, the level `ν k` standing for `l k` under th
 theorem natCard_parent_eq_some_le_natCard_spliceNecks_inr (k : κ) (r : {r : (R k).ι // r ≠ l k}) :
     Nat.card {b // (R k).parent b = some r.val} ≤
       Nat.card {x // (T.spliceNecks ν l hν hleaf).parent x =
-        some (T.spliceNecksInr ν l hν hleaf k r)} := by
-  classical
-  refine Nat.card_le_card_of_injective (fun b ↦ if h : b.val = l k then
-      ⟨T.spliceNecksInl ν l hν hleaf (ν k),
-        spliceNecks_parent_spliceNecksInl_self_of_parent_eq_some (h ▸ b.property :)⟩
-    else ⟨T.spliceNecksInr ν l hν hleaf k ⟨b.val, h⟩,
-      spliceNecks_parent_spliceNecksInr_of_parent_eq_some (r := ⟨b.val, h⟩) b.property⟩)
-    fun b b' e ↦ ?_
-  have e := congrArg Subtype.val e
-  by_cases hb : b.val = l k <;> by_cases hb' : b'.val = l k <;>
-    simp only [hb, hb', dite_true, dite_false] at e
-  · exact Subtype.ext (hb.trans hb'.symm)
-  · exact absurd e (spliceNecksInl_ne_spliceNecksInr _ _ _ _ _ _ _ _)
-  · exact absurd e (spliceNecksInr_ne_spliceNecksInl _ _ _ _ _ _ _ _)
-  · exact Subtype.ext (Subtype.mk.inj (spliceNecksInr_injective _ _ _ _ _ _ e))
+        some (T.spliceNecksInr ν l hν hleaf k r)} :=
+  (R k).natCard_parent_eq_some_le_of_dite (· = l k)
+    (fun _ ↦ T.spliceNecksInl ν l hν hleaf (ν k))
+    (fun b ↦ T.spliceNecksInr ν l hν hleaf k ⟨b.val, b.property⟩)
+    (fun b b' _ ↦ Subtype.ext (b.property.trans b'.property.symm))
+    (fun b b' e ↦ Subtype.ext (Subtype.mk.inj (spliceNecksInr_injective _ _ _ _ _ _ e)))
+    (fun _ _ ↦ spliceNecksInl_ne_spliceNecksInr _ _ _ _ _ _ _ _)
+    (fun ⟨_, h⟩ hb ↦ spliceNecks_parent_spliceNecksInl_self_of_parent_eq_some (h ▸ hb))
+    fun b hb ↦ spliceNecks_parent_spliceNecksInr_of_parent_eq_some (r := ⟨b.val, b.property⟩) hb
 
 end spliceNecks
 
