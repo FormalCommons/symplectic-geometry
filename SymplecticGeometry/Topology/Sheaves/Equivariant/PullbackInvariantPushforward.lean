@@ -62,6 +62,17 @@ is an isomorphism, and `F` is the pullback of its sheaf of invariant sections.
 * `SymplecticGeometry.EquivariantStructure.pullbackInvariantPushforwardIso`: the isomorphism
   `p^* (p_* F)^K ≅ F` in that case, with `pullbackInvariantPushforwardIso_hom`. Its forward map
   is equivariant by `isHom_fromPullbackInvariantPushforward`, and its inverse then by `IsHom.inv`.
+* `hom_ext_of_pullback_map_comp_fromPullbackInvariantPushforward`: a morphism into `(p_* F)^K`
+  is determined by its pullback followed by `fromPullbackInvariantPushforward`.
+* `SymplecticGeometry.EquivariantStructure.invariantPushforwardIsoOfPullbackIso`: for an open map
+  `p` onto `Y'` whose fibres are the orbits, an equivariant isomorphism `p^* F' ≅ F` descends to
+  an isomorphism `F' ≅ (p_* F)^K`. On sections it is the pullback followed by the
+  isomorphism
+  (`coe_invariantPushforwardObjEquiv_invariantPushforwardIsoOfPullbackIso_hom_app_apply`). Its
+  pullback followed by `fromPullbackInvariantPushforward`
+  gives back the isomorphism
+  (`pullback_map_invariantPushforwardIsoOfPullbackIso_hom_comp_fromPullbackInvariantPushforward`),
+  and it is the only isomorphism that does (`invariantPushforwardIsoOfPullbackIso_eq_iff`).
 
 ## References
 
@@ -205,6 +216,19 @@ theorem pullback_map_invariantPushforwardMap_comp_fromPullbackInvariantPushforwa
     ← Adjunction.homEquiv_naturality_left_symm, ← Adjunction.homEquiv_naturality_right_symm,
     invariantPushforwardMap_comp_invariantPushforwardι]
 
+/-- A morphism `f : F' ⟶ (p_* F)^K` into the sheaf of invariant sections is determined by its
+pullback along `p` followed by `fromPullbackInvariantPushforward`: under the adjunction between
+pullback and pushforward, that composite is `f` followed by the inclusion `invariantPushforwardι`,
+which is a monomorphism. No hypothesis on `p` is needed. -/
+theorem hom_ext_of_pullback_map_comp_fromPullbackInvariantPushforward
+    {F' : Y'.Sheaf (ModuleCat.{u} k)} {f g : F' ⟶ e.invariantPushforward p hp}
+    (h : (Sheaf.pullback _ p).map f ≫ e.fromPullbackInvariantPushforward p hp =
+      (Sheaf.pullback _ p).map g ≫ e.fromPullbackInvariantPushforward p hp) :
+    f = g := by
+  rw [fromPullbackInvariantPushforward_def, ← Adjunction.homEquiv_naturality_left_symm,
+    ← Adjunction.homEquiv_naturality_left_symm] at h
+  exact (cancel_mono (e.invariantPushforwardι p hp)).1 ((Equiv.injective _) h)
+
 end Monoid
 
 section Group
@@ -294,6 +318,86 @@ theorem pullback_map_toInvariantPushforwardPullback_comp_fromPullbackInvariantPu
   rw [fromPullbackInvariantPushforward_def, ← Adjunction.homEquiv_naturality_left_symm,
     toInvariantPushforwardPullback_comp_invariantPushforwardι, Adjunction.homEquiv_counit,
     Adjunction.left_triangle_components]
+
+variable {F' : Y'.Sheaf (ModuleCat.{u} k)} (hopen : IsOpenMap p) (hsurj : Function.Surjective p)
+  (horb : ∀ y z, p y = p z → ∃ g, ρ g y = z)
+
+/-- **Descent of an equivariant isomorphism along an orbit map.** Let `p` be an open map onto
+`Y'` whose fibres are the `K`-orbits, `F'` a sheaf on `Y'`, and `φ : p^* F' ≅ F` an isomorphism
+that is equivariant from the structure `pullbackTrivial` on `p^* F'` to `e`. Then `F'` is
+isomorphic to the sheaf `(p_* F)^K` of invariant sections: `F'` is the sheaf of invariant sections
+of `p_* p^* F'` (`invariantPushforwardPullbackIso`), which `φ` identifies with `(p_* F)^K`
+(`invariantPushforwardMapIso`). Its pullback along `p`, followed by
+`fromPullbackInvariantPushforward`, is `φ`
+(`pullback_map_invariantPushforwardIsoOfPullbackIso_hom_comp_fromPullbackInvariantPushforward`),
+and it is the only isomorphism with this property (`invariantPushforwardIsoOfPullbackIso_eq_iff`).
+-/
+noncomputable def invariantPushforwardIsoOfPullbackIso (φ : (Sheaf.pullback _ p).obj F' ≅ F)
+    (hφ : IsHom (pullbackTrivial F' p hp) e φ.hom) :
+    F' ≅ e.invariantPushforward p hp :=
+  invariantPushforwardPullbackIso F' p hp hopen hsurj horb ≪≫
+    invariantPushforwardMapIso p hp φ hφ
+
+theorem invariantPushforwardIsoOfPullbackIso_def (φ : (Sheaf.pullback _ p).obj F' ≅ F)
+    (hφ : IsHom (pullbackTrivial F' p hp) e φ.hom) :
+    e.invariantPushforwardIsoOfPullbackIso p hp hopen hsurj horb φ hφ =
+      invariantPushforwardPullbackIso F' p hp hopen hsurj horb ≪≫
+        invariantPushforwardMapIso p hp φ hφ :=
+  (rfl)
+
+/-- The forward map of `invariantPushforwardIsoOfPullbackIso` is the unit
+`toInvariantPushforwardPullback` followed by the morphism `invariantPushforwardMap` that `φ`
+induces on the sheaves of invariant sections. -/
+theorem invariantPushforwardIsoOfPullbackIso_hom (φ : (Sheaf.pullback _ p).obj F' ≅ F)
+    (hφ : IsHom (pullbackTrivial F' p hp) e φ.hom) :
+    (e.invariantPushforwardIsoOfPullbackIso p hp hopen hsurj horb φ hφ).hom =
+      toInvariantPushforwardPullback F' p hp ≫ invariantPushforwardMap p hp φ.hom hφ := by
+  rw [invariantPushforwardIsoOfPullbackIso_def, Iso.trans_hom,
+    invariantPushforwardPullbackIso_hom, invariantPushforwardMapIso_hom]
+
+/-- On sections, read through `invariantPushforwardObjEquiv`, the isomorphism
+`invariantPushforwardIsoOfPullbackIso` sends a section `s` of `F'` over `V` to the image under
+`φ` of the pullback of `s` over `p⁻¹ V`. -/
+theorem coe_invariantPushforwardObjEquiv_invariantPushforwardIsoOfPullbackIso_hom_app_apply
+    (φ : (Sheaf.pullback _ p).obj F' ≅ F) (hφ : IsHom (pullbackTrivial F' p hp) e φ.hom)
+    (V : Opens Y') (s : F'.obj.obj (op V)) :
+    (e.invariantPushforwardObjEquiv p hp V
+        ((e.invariantPushforwardIsoOfPullbackIso p hp hopen hsurj horb φ hφ).hom.hom.app
+          (op V) s) : F.obj.obj (op ((Opens.map p).obj V))) =
+      φ.hom.hom.app (op ((Opens.map p).obj V))
+        ((Sheaf.pullbackPushforwardUnit p F').app (op V) s) := by
+  rw [invariantPushforwardIsoOfPullbackIso_hom, ObjectProperty.FullSubcategory.comp_hom,
+    NatTrans.comp_app, ConcreteCategory.comp_apply,
+    coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply,
+    ← invariantPushforwardPullbackIso_hom F' p hp hopen hsurj horb,
+    coe_invariantPushforwardObjEquiv_invariantPushforwardPullbackIso_hom_app_apply]
+
+/-- **A descended isomorphism gives back the isomorphism.** The pullback along `p` of
+`invariantPushforwardIsoOfPullbackIso`, followed by `fromPullbackInvariantPushforward`, is `φ`.
+-/
+@[reassoc (attr := simp)]
+theorem pullback_map_invariantPushforwardIsoOfPullbackIso_hom_comp_fromPullbackInvariantPushforward
+    (φ : (Sheaf.pullback _ p).obj F' ≅ F) (hφ : IsHom (pullbackTrivial F' p hp) e φ.hom) :
+    (Sheaf.pullback _ p).map
+        (e.invariantPushforwardIsoOfPullbackIso p hp hopen hsurj horb φ hφ).hom ≫
+      e.fromPullbackInvariantPushforward p hp = φ.hom := by
+  rw [invariantPushforwardIsoOfPullbackIso_hom, Functor.map_comp, Category.assoc,
+    pullback_map_invariantPushforwardMap_comp_fromPullbackInvariantPushforward,
+    pullback_map_toInvariantPushforwardPullback_comp_fromPullbackInvariantPushforward_assoc]
+
+/-- **A descended isomorphism is characterized by its pullback.** An isomorphism
+`ψ : F' ≅ (p_* F)^K` is `invariantPushforwardIsoOfPullbackIso` of `φ` exactly when its pullback
+along `p`, followed by `fromPullbackInvariantPushforward`, is `φ`. -/
+theorem invariantPushforwardIsoOfPullbackIso_eq_iff (φ : (Sheaf.pullback _ p).obj F' ≅ F)
+    (hφ : IsHom (pullbackTrivial F' p hp) e φ.hom) (ψ : F' ≅ e.invariantPushforward p hp) :
+    e.invariantPushforwardIsoOfPullbackIso p hp hopen hsurj horb φ hφ = ψ ↔
+      (Sheaf.pullback _ p).map ψ.hom ≫ e.fromPullbackInvariantPushforward p hp = φ.hom := by
+  refine ⟨?_, fun hψ ↦ Iso.ext
+    (e.hom_ext_of_pullback_map_comp_fromPullbackInvariantPushforward p hp ?_)⟩
+  · rintro rfl
+    simp
+  · rw [hψ,
+      pullback_map_invariantPushforwardIsoOfPullbackIso_hom_comp_fromPullbackInvariantPushforward]
 
 end Group
 

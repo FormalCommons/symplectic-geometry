@@ -273,10 +273,8 @@ theorem eq_of_mem_unstableSet_of_le {a z : α}
     (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ g (φ t y)) (hga : ContinuousAt g a)
     (hz : z ∈ φ.unstableSet a) (hle : g a ≤ g z) : z = a := by
   by_contra hne
-  have hmove : ∃ t, φ t z ≠ z := by
-    by_contra! h
-    exact hne (eq_of_mem_unstableSet h hz)
-  have h1 := hstrict z hmove (neg_lt_zero.2 zero_lt_one)
+  have h1 :=
+    hstrict z (exists_apply_ne_of_mem_unstableSet_of_ne hz hne) (neg_lt_zero.2 zero_lt_one)
   have h2 := le_of_mem_unstableSet_of_antitone ((apply_mem_unstableSet_iff _ (-1)).2 hz) hga
     (antitone_apply_of_strictAnti (hstrict _))
   simp only [map_zero_apply] at h1
@@ -289,10 +287,7 @@ theorem eq_of_mem_stableSet_of_le {a z : α}
     (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ g (φ t y)) (hga : ContinuousAt g a)
     (hz : z ∈ φ.stableSet a) (hle : g z ≤ g a) : z = a := by
   by_contra hne
-  have hmove : ∃ t, φ t z ≠ z := by
-    by_contra! h
-    exact hne (eq_of_mem_stableSet h hz)
-  have h1 := hstrict z hmove zero_lt_one
+  have h1 := hstrict z (exists_apply_ne_of_mem_stableSet_of_ne hz hne) zero_lt_one
   have h2 := le_of_mem_stableSet_of_antitone ((apply_mem_stableSet_iff _ 1).2 hz) hga
     (antitone_apply_of_strictAnti (hstrict _))
   simp only [map_zero_apply] at h1
