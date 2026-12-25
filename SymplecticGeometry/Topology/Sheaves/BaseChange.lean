@@ -777,28 +777,35 @@ theorem isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app_of_isLocalHomeo
   have i : O ⟶ (Opens.map f).obj Wy := hf.isOpenMap.adjunction.unit.app O
   have i' : O' ⟶ (Opens.map f').obj Wy' := homOfLE fun u hu ↦ ⟨u.val, hu, rfl⟩
   have hL := TopCat.Sheaf.isIso_pullbackPushforwardUnit_app_comp_map F hO rfl i
-  have key : ((TopCat.Sheaf.pullbackPushforwardUnit f F).app (op Wy) ≫
-      ((TopCat.Sheaf.pullback A f).obj F).presheaf.map i.op) ≫ α.app (op O) =
+  -- compared through the identifications of the sections of `(j_V)_* G` over `f(O)` and of
+  -- `(j_U)_* P` over `O`
+  have key : (((TopCat.Sheaf.pullbackPushforwardUnit f F).app (op Wy) ≫
+      ((TopCat.Sheaf.pullback A f).obj F).presheaf.map i.op) ≫ α.app (op O)) ≫
+        (TopCat.Sheaf.pushforwardObjObjIso U.inclusion' P O).hom =
+      (TopCat.Sheaf.pushforwardObjObjIso V.inclusion' G Wy).hom ≫
         (TopCat.Sheaf.pullbackPushforwardUnit f' G).app (op Wy') ≫ P.presheaf.map i'.op := by
-    have e :=
-      TopCat.Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app
-        A (ofHomRestrictPreimage_comp_inclusion' f V) G Wy
-    -- the identifications in `e` are identities of sections that agree only after unfolding the
-    -- pushforwards; `rw` does not see them through the local definitions above
-    replace e := (whisker_eq _ ((whisker_eq _
-      (TopCat.Sheaf.pushforwardObjObjIso_hom_def _ _ _)).trans (Category.comp_id _))).symm.trans
-        (e.trans ((eq_whisker (TopCat.Sheaf.pushforwardObjObjIso_hom_def _ _ _) _).trans
-          (Category.id_comp _)))
-    refine (Category.assoc _ _ _).trans ((whisker_eq _ (α.naturality i.op)).trans ?_)
-    refine (Category.assoc _ _ _).symm.trans ((eq_whisker e _).trans ?_)
-    -- the restrictions of `(j_U)_* P` are those of `P`, and two restrictions of `P` with the
-    -- same source and target agree
-    exact (Category.assoc _ _ _).trans <| whisker_eq _ ((P.presheaf.map_comp _ _).symm.trans
+    -- by `refine`: `rw` does not see through the local definitions above
+    refine (Category.assoc _ _ _).trans ((Category.assoc _ _ _).trans ?_)
+    refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans ((eq_whisker (α.naturality i.op)
+      _).trans (Category.assoc _ _ _)))).trans ?_
+    refine (whisker_eq _ (whisker_eq _
+      (TopCat.Sheaf.pushforwardObjObjIso_hom_naturality U.inclusion' P i.op))).trans ?_
+    refine
+      (TopCat.Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app_assoc
+        A (ofHomRestrictPreimage_comp_inclusion' f V) G Wy _).trans (congrArg (_ ≫ ·) ?_)
+    -- two restrictions of `P` with the same source and target agree
+    exact whisker_eq _ ((P.presheaf.map_comp _ _).symm.trans
       (congrArg P.presheaf.map (Quiver.Hom.unop_inj (Subsingleton.elim _ _))))
   have hR := TopCat.Sheaf.isIso_pullbackPushforwardUnit_app_comp_map G hO' hW' i'
-  rw [← key] at hR
-  -- `@`: the first factor is known only from `hL`, so the two instances are given by name
-  exact @IsIso.of_isIso_comp_left _ _ _ _ _ _ _ hL hR
+  -- `hR` and the identifications, which are isomorphisms, make both sides of `key` isomorphisms
+  have hLα : IsIso ((((TopCat.Sheaf.pullbackPushforwardUnit f F).app (op Wy) ≫
+      ((TopCat.Sheaf.pullback A f).obj F).presheaf.map i.op) ≫ α.app (op O)) ≫
+        (TopCat.Sheaf.pushforwardObjObjIso U.inclusion' P O).hom) := by
+    rw [key]
+    exact @IsIso.comp_isIso _ _ _ _ _ _ _ inferInstance hR
+  -- `@`: the factors are known only from `hL` and `hLα`, so the instances are given by name
+  exact @IsIso.of_isIso_comp_left _ _ _ _ _ _ _ hL (@IsIso.of_isIso_comp_right _ _ _ _ _ _ _
+    (Iso.isIso_hom (TopCat.Sheaf.pushforwardObjObjIso U.inclusion' P O)) hLα)
 
 /-- For a local homeomorphism `f : X ⟶ Y`, an open `V` of `Y` with preimage `U = f⁻¹ V` and a
 sheaf `G` on `V`, the base change morphism `f^* (j_V)_* G ⟶ (j_U)_* (f|_U)^* G` is an isomorphism
