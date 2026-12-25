@@ -58,6 +58,9 @@ its limit configuration has two points at distance one.
 
 * `SymplecticGeometry.Floer.exists_strictMono_bubbleLevelTree_of_tendsto`: the tree of rescaled
   differences of finitely many pairwise distinct points that tend to one point.
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.comp_strictMono`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.of_comp`: such a tree stays one
+  along a further subsequence, and one for a subsequence of the points is one for the points.
 
 ## References
 
@@ -430,6 +433,50 @@ structure IsRescalingTree (T : BubbleLevelTree w₀) (z : s → ℕ → ℝ × �
   /-- Every constant level has at least two children. -/
   two_le_natCard {j : T.ι} (hj : j ∉ range e) : 2 ≤ Nat.card {b // T.parent b = some j}
 
+
+namespace IsRescalingTree
+
+variable {T : BubbleLevelTree w₀} {z : s → ℕ → ℝ × ℝ} {q : ℝ × ℝ} {φ : ℕ → ℕ} {e : s ↪ T.ι}
+  {c : T.ι → ℕ → ℝ × ℝ} {ε : T.ι → ℕ → ℝ}
+
+/-- **A tree of rescaled differences stays one along a further subsequence** `φ ∘ ψ`, with the
+same levels, centres and scales. -/
+theorem comp_strictMono (h : T.IsRescalingTree z q φ e c ε) {ψ : ℕ → ℕ} (hψ : StrictMono ψ) :
+    T.IsRescalingTree z q (φ ∘ ψ) e c ε where
+  root_notMem_range := h.root_notMem_range
+  parent_ne_some_apply := h.parent_ne_some_apply
+  notMem_range_of_parent_apply_eq_some := h.notMem_range_of_parent_apply_eq_some
+  scale_pos := h.scale_pos
+  tendsto_scale hj := (h.tendsto_scale hj).comp hψ.tendsto_atTop
+  tendsto_center_root := h.tendsto_center_root.comp hψ.tendsto_atTop
+  tendsto_center {_} hi {_} hij := (h.tendsto_center hi hij).comp hψ.tendsto_atTop
+  tendsto_scale_div {_} hi {_} hij := (h.tendsto_scale_div hi hij).comp hψ.tendsto_atTop
+  tendsto_point hj := (h.tendsto_point hj).comp hψ.tendsto_atTop
+  two_le_natCard := h.two_le_natCard
+
+/-- **A tree of rescaled differences of a subsequence of the points.** If `T` is a tree of
+rescaled differences of the points `z a (φ₀ ν)` along `φ`, it is one of the points `z a` along
+`φ₀ ∘ φ`, with the centres and scales read through a left inverse of the injective `φ₀`. -/
+theorem of_comp {φ₀ : ℕ → ℕ} (hφ₀ : Injective φ₀)
+    (h : T.IsRescalingTree (fun a ν ↦ z a (φ₀ ν)) q φ e c ε) :
+    T.IsRescalingTree z q (φ₀ ∘ φ) e (fun j n ↦ c j (invFun φ₀ n))
+      (fun j n ↦ ε j (invFun φ₀ n)) := by
+  have hl (n : ℕ) : invFun φ₀ (φ₀ n) = n := leftInverse_invFun hφ₀ n
+  exact
+  { root_notMem_range := h.root_notMem_range
+    parent_ne_some_apply := h.parent_ne_some_apply
+    notMem_range_of_parent_apply_eq_some := h.notMem_range_of_parent_apply_eq_some
+    scale_pos := fun hj _ ↦ h.scale_pos hj _
+    tendsto_scale := fun hj ↦ by simpa only [comp_apply, hl] using h.tendsto_scale hj
+    tendsto_center_root := by simpa only [comp_apply, hl] using h.tendsto_center_root
+    tendsto_center := fun {_} hi {_} hij ↦ by
+      simpa only [comp_apply, hl] using h.tendsto_center hi hij
+    tendsto_scale_div := fun {_} hi {_} hij ↦ by
+      simpa only [comp_apply, hl] using h.tendsto_scale_div hi hij
+    tendsto_point := fun hj ↦ by simpa only [comp_apply, hl] using h.tendsto_point hj
+    two_le_natCard := h.two_le_natCard }
+
+end IsRescalingTree
 end BubbleLevelTree
 
 /-- **The tree of rescaled differences.** Let `z a ν`, for `a` in a finite type `s` with at least

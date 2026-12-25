@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BoxZero.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Piece
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
+import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
 
 /-!
 # The gluing through several boxes: the chain through box `0` near a broken chain that starts at
@@ -209,7 +210,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
     have hyc := eq_of_mem_stableSet_of_le_negGradientFlow g hf
       (Flow.isInvariant_stableSet _ _ t hb.read_mem_stableSet) hle
     rw [hyc, Flow.brokenTrajectoryLevelPoint_of_apply_le le_rfl, ← hyc, Flow.orbit_eq_iff]
-    exact (Flow.mem_orbit_iff _).2 ⟨-t, Flow.map_neg_apply_map _ _ _⟩
+    exact (Flow.mem_orbit_symm _).1 (Flow.mem_orbit _ z t)
   -- The chain with first point `φ (-T 0) z`, whose entrance disc of box `0` is the constant disc
   -- `y₀`. The first point of `P (0, s, v₀)` lies on the orbit of `z`, at a level at least `f p`.
   have hpiece : (z, (D.B 0).read (0, w)) ∈ D.boxPieces 0 (fun _ ↦ y₀) univ 0 := by
