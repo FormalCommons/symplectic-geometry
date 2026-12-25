@@ -75,7 +75,8 @@ the homeomorphism `f = footprintInterIso I J : U_J ≅ U_I` that keeps each poin
   inclusions `V_I → X` and `V_J → X`, made of the components of `chartOrientationSheafIso h`
   (`chartOrientationSheafRestrictIso_hom_hom_app`). For `I ⊆ J ⊆ K` and `U` inside
   `V_I ∩ V_J ∩ V_K`, the isomorphisms of the three pairs are then between sheaves on the one
-  space `U`.
+  space `U`. On germs, it is described as `chartOrientationSheafIso h` is
+  (`stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientationSheafRestrictIso`).
 
 Neither local orientability nor the invertibility of the orders of the groups `Γ_α` is used.
 
@@ -883,18 +884,17 @@ theorem chartOrientationSheafRestrictIso_hom_hom_app {I J : Finset A} (h : I ⊆
         eqToHom (U.sheafRestrict_obj_obj_obj' _ D).symm :=
   (rfl)
 
-theorem ofHom_regZeroSetSliceFootprint_apply_mem_map_map {I J : Finset A} (h : I ⊆ J)
-    {W : Opens (TopCat.of X)} {z : TopCat.of (𝒜.regZeroSetSlice h)}
-    (hz : ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) z ∈
-      (Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj
-        ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint J)))).obj W)) :
-    ofHom (𝒜.regZeroSetSliceFootprint h) z ∈ (Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
-      ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj W) := by
-  -- membership in a preimage is membership of the image, by definition
-  change (𝒜.regZeroSetFootprint I (𝒜.regZeroSetSliceFootprint h z) : X) ∈ W
-  rw [𝒜.coe_regZeroSetFootprint_regZeroSetSliceFootprint h z]
-  exact hz
-
+/-- **The comparison on an open `U ⊆ V_I ∩ V_J` of `X`, on germs.** Let `D` be open in `U`, `D'`
+its image in `X`, `s` a section over `D` of the restriction to `U` of `ι_I_* 𝓛_I`, and `t` its
+image under `chartOrientationSheafRestrictIso h`, a section of the restriction of `ι_J_* 𝓛_J`.
+Let `s̃` and `t̃` be the `Γ_I`-invariant section of `𝓕_I` over `φ_I⁻¹ (ι_I⁻¹ D')` and the
+`Γ_J`-invariant section of `𝓕_J` over `φ_J⁻¹ (ι_J⁻¹ D')` that `s` and `t` are (through
+`SymplecticGeometry.EquivariantStructure.invariantPushforwardObjEquiv`). For a point `z` of
+`W_IJ = regZeroSetSlice h` whose footprint lies in `D'`, the map on the stalks at `z` of
+`regZeroSetSliceOrientationIso h : w^* 𝓕_J ≅ ψ^* 𝓕_I` sends the germ of `t̃` at `w z` to the germ
+of `s̃` at `ψ z`, both moved by Tau Ceti's `TopCat.Sheaf.stalkPullbackIso`. This is
+`stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientationSheafIso` with the opens
+of `U_I` and `U_J` replaced by preimages of the one open `D'` of `X`. -/
 theorem stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientationSheafRestrictIso
     {I J : Finset A} (h : I ⊆ J) (U : Opens (TopCat.of X)) (hUI : (U : Set X) ⊆ 𝒜.footprint I)
     (hUJ : (U : Set X) ⊆ 𝒜.footprint J) (D : Opens U)
