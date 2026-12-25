@@ -36,6 +36,8 @@ scheme `Geometry.SimplicialComplex.vertexScheme` and its realization onto it.
   scheme are the finite sets of vertices whose points span a simplex of `L`.
 * `Geometry.SimplicialComplex.Vertex.exists_map_val_eq_of_mem_faces`: every simplex of `L` is
   the set of points of a finite set of vertices.
+* `Geometry.SimplicialComplex.Vertex.realizationToAmbient_realizationHomeomorph`: the point of
+  the ambient space that a point of the relabelled realization represents.
 
 ## References
 
@@ -182,6 +184,17 @@ theorem realizationHomeomorph_apply (y : Realization (vertexScheme L)) :
   Subtype.ext <| by
     rw [realizationHomeomorph_apply_val,
       PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val, coe_toVertexScheme]
+
+/-- For a real complex `K`, the point of the ambient space represented by a point `y` of the
+realization of the vertex scheme on `Vertex K`, through `realizationHomeomorph`, is the
+combination of the vertices with the barycentric coordinates of `y`. -/
+theorem realizationToAmbient_realizationHomeomorph {F : Type*} [AddCommGroup F] [Module ℝ F]
+    (K : SimplicialComplex ℝ F) (y : Realization (vertexScheme K)) :
+    K.realizationToAmbient (realizationHomeomorph K y) =
+      Finsupp.linearCombination ℝ Vertex.val y.val := by
+  have h : Subtype.val ∘ equivVertices K = Vertex.val := funext (coe_equivVertices_apply K)
+  rw [realizationToAmbient_apply, realizationHomeomorph_apply_val,
+    Finsupp.linearCombination_mapDomain, h]
 
 end Vertex
 

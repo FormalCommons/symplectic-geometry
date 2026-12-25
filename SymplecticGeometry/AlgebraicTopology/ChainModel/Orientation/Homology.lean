@@ -126,7 +126,8 @@ theorem closedStratumPair_hom_ext {s : X.Idx} {P : TopPair.{u}} {f g : P ⟶ X.c
       ⇑(X.triangulation.e.symm (TopPair.Hom.fst g x).val).val) :
     f = g :=
   TopPair.ofInclusion_hom_ext fun x ↦
-    X.triangulation.e.symm.injective <| Subtype.ext <| DFunLike.coe_injective (h x)
+    X.triangulation.coord_injective <| (X.triangulation.coord_apply _).trans <|
+      (h x).trans (X.triangulation.coord_apply _).symm
 
 variable {X} in
 /-- The triangulation homeomorphism identifies the pair of polyhedra of subcomplexes `L ≤ M` of

@@ -8,7 +8,7 @@ module
 public import TauCeti.Analysis.ODE.Linear
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import TauCeti.Analysis.Normed.Algebra.Exponential
-import SymplecticGeometry.Analysis.Normed.Operator.Prod
+import SymplecticGeometry.Analysis.Normed.Operator.Prod.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.ExpConj
 
 /-!
@@ -19,9 +19,9 @@ A continuous linear equivalence `e : X ≃L[ℝ] Y` conjugates the flow `exp (t 
 `ContinuousLinearMap.stableSubspace` of `A` onto that of `e A e⁻¹`.
 
 The flow of a product operator `A × B` on `X × Y` is the product of the flows
-(`ContinuousLinearMap.exp_prodMap`, `Analysis/Normed/Operator/Prod.lean`). So the stable subspace
-of `A × B` is the product of those of `A` and `B`. The flow of `c • id` is `v ↦ e ^ (t c) • v`,
-so every vector is stable for `c < 0` and none but `0` is for `c ≥ 0`.
+(`ContinuousLinearMap.exp_prodMap`, `Analysis/Normed/Operator/Prod/Basic.lean`). So the stable
+subspace of `A × B` is the product of those of `A` and `B`. The flow of `c • id` is
+`v ↦ e ^ (t c) • v`, so every vector is stable for `c < 0` and none but `0` is for `c ≥ 0`.
 
 A continuous bilinear map `B` with `B (A u) v + B u (A v) = B u v` grows like `e ^ t` along the
 flow: `B (exp (t • A) u) (exp (t • A) v) = e ^ t • B u v`. So it vanishes on pairs of stable
