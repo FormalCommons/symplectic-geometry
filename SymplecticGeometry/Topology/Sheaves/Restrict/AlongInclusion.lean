@@ -29,6 +29,11 @@ in two steps along `V' ≤ V ≤ U` with restricting at once.
   inverse of `sheafRestrictionCompositionIso`, of which Tau Ceti states the forward direction.
 * `TopologicalSpace.Opens.restrictAlongInclusionCompIso`: for opens `V' ≤ V ≤ U`, restricting a
   sheaf on `U` to `V` and then to `V'` is restricting it to `V'`, with its components.
+* `TopologicalSpace.Opens.restrictAlongInclusion_map_sheafRestrictionCompositionIso_hom_app`, with
+  `TopologicalSpace.Opens.restrictAlongInclusionCompIso_inv_app_comp_restrictAlongInclusion_map` and
+  `TopologicalSpace.Opens.sheafRestrictionCompositionIso_inv_app_comp_restrictAlongInclusion_map`:
+  for a sheaf on `X`, the identifications of its restrictions in two and three steps by
+  `sheafRestrictionCompositionIso` agree with `restrictAlongInclusionCompIso`.
 * `TopologicalSpace.Opens.functor_obj_inclusionSites_obj`,
   `TopologicalSpace.Opens.inclusionSites_obj_inclusionSites_obj` and
   `TopologicalSpace.Opens.inclusionSites_obj_map_obj_le`: the equalities and inclusions of opens
@@ -190,6 +195,67 @@ lemma restrictAlongInclusionCompIso_inv_app_hom_app {V' : Opens X} (h₁ : V ≤
     (_ ≫= eqToHom_refl _ _).trans <| (Category.comp_id _).trans <|
     congrArg F.obj.map (Subsingleton.elim _ _)
 
+/-- **Restricting in two steps agrees with restricting at once.** Take opens `V' ≤ V ≤ U` of `X`
+and a sheaf `F` on `X`. Two maps go from `((F|_U)|_V)|_{V'}` to `F|_{V'}`. The first restricts the
+identification of `(F|_U)|_V` with `F|_V` to `V'`, then identifies `(F|_V)|_{V'}` with `F|_{V'}`.
+The second identifies `((F|_U)|_V)|_{V'}` with `(F|_U)|_{V'}` by `restrictAlongInclusionCompIso`,
+then `(F|_U)|_{V'}` with `F|_{V'}`. They are equal. The identifications with restrictions of `F`
+are Tau Ceti's `sheafRestrictionCompositionIso`. -/
+@[reassoc]
+lemma restrictAlongInclusion_map_sheafRestrictionCompositionIso_hom_app {V' : Opens X}
+    (h₁ : V ≤ U) (h₂ : V' ≤ V) (F : X.Sheaf A) :
+    (restrictAlongInclusion h₂).map ((sheafRestrictionCompositionIso h₁).hom.app F) ≫
+        (sheafRestrictionCompositionIso h₂).hom.app F =
+      (restrictAlongInclusionCompIso A h₁ h₂).hom.app (U.sheafRestrict.obj F) ≫
+        (sheafRestrictionCompositionIso (h₂.trans h₁)).hom.app F := by
+  ext D : 3
+  induction D using Opposite.rec with | op D => ?_
+  rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+    ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+    restrictAlongInclusion_map_hom_app', sheafRestrictionCompositionIso_hom_app_hom_app',
+    sheafRestrictionCompositionIso_hom_app_hom_app',
+    sheafRestrictionCompositionIso_hom_app_hom_app', restrictAlongInclusionCompIso_hom_app_hom_app]
+  simp only [eqToHom_map, eqToHom_trans]
+
+/-- `restrictAlongInclusion_map_sheafRestrictionCompositionIso_hom_app`, solved for the restriction
+of the identification of `(F|_U)|_V` with `F|_V`: for opens `V' ≤ V ≤ U` of `X` and a sheaf `F`
+on `X`, the inverse of `restrictAlongInclusionCompIso` followed by that restriction is the
+identification of `(F|_U)|_{V'}` with `F|_{V'}` followed by that of `F|_{V'}` with
+`(F|_V)|_{V'}`. -/
+@[reassoc]
+lemma restrictAlongInclusionCompIso_inv_app_comp_restrictAlongInclusion_map {V' : Opens X}
+    (h₁ : V ≤ U) (h₂ : V' ≤ V) (F : X.Sheaf A) :
+    (restrictAlongInclusionCompIso A h₁ h₂).inv.app (U.sheafRestrict.obj F) ≫
+        (restrictAlongInclusion h₂).map ((sheafRestrictionCompositionIso h₁).hom.app F) =
+      (sheafRestrictionCompositionIso (h₂.trans h₁)).hom.app F ≫
+        (sheafRestrictionCompositionIso h₂).inv.app F := by
+  rw [← cancel_mono ((sheafRestrictionCompositionIso h₂).hom.app F), Category.assoc,
+    restrictAlongInclusion_map_sheafRestrictionCompositionIso_hom_app]
+  simp only [Iso.inv_hom_id_app_assoc, Category.assoc, Iso.inv_hom_id_app]
+  -- the identity is that of `V'.sheafRestrict.obj F`, written as the target of the inverse
+  erw [Category.comp_id]
+
+/-- `restrictAlongInclusion_map_sheafRestrictionCompositionIso_hom_app` for the inverses. Take opens
+`V' ≤ V ≤ U` of `X` and a sheaf `F` on `X`. Identifying `F|_{V'}` with `(F|_V)|_{V'}`, then
+restricting to `V'` the identification of `F|_V` with `(F|_U)|_V`, is the same as identifying
+`F|_{V'}` with `(F|_U)|_{V'}`, then applying the inverse of `restrictAlongInclusionCompIso`. -/
+@[reassoc]
+lemma sheafRestrictionCompositionIso_inv_app_comp_restrictAlongInclusion_map {V' : Opens X}
+    (h₁ : V ≤ U) (h₂ : V' ≤ V) (F : X.Sheaf A) :
+    (sheafRestrictionCompositionIso h₂).inv.app F ≫
+        (restrictAlongInclusion h₂).map ((sheafRestrictionCompositionIso h₁).inv.app F) =
+      (sheafRestrictionCompositionIso (h₂.trans h₁)).inv.app F ≫
+        (restrictAlongInclusionCompIso A h₁ h₂).inv.app (U.sheafRestrict.obj F) := by
+  rw [← cancel_mono ((restrictAlongInclusion h₂).map
+      ((sheafRestrictionCompositionIso h₁).hom.app F)),
+    ← cancel_mono ((sheafRestrictionCompositionIso h₂).hom.app F)]
+  simp only [Category.assoc, ← Functor.map_comp, Iso.inv_hom_id_app,
+    CategoryTheory.Functor.map_id]
+  simp only [restrictAlongInclusion_map_sheafRestrictionCompositionIso_hom_app,
+    Iso.inv_hom_id_app_assoc, Iso.inv_hom_id_app]
+  -- the identity is that of `(restrictAlongInclusion h₂).obj (V.sheafRestrict.obj F)`, the target
+  -- of the inverse only after unfolding the composite functor, so `simp` does not remove it
+  exact (_ ≫= Category.id_comp _).trans (Iso.inv_hom_id_app _ _)
 
 end TopologicalSpace.Opens
 
