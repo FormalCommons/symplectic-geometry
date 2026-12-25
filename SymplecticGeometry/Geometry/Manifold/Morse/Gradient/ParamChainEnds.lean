@@ -432,8 +432,9 @@ between the boxes, discs `Γ`, a stable vector `y₀` of box `0`, a subspace `H�
 of box `0`, a start `xs` and an end `ye`, satisfy the hypotheses of
 `BoxChainData.exists_homeomorph_brokenEndChains`, where the booleans `bs` and `be` say whether the
 first box sits at the start and the last box at the end of the trajectory:
-* the hypotheses of `BoxChainData.exists_isParamChart_of_brokenChain` for the data `D`, with the
-  constants of the estimates of the flow in box `0` put under an existential;
+* the hypotheses of `BoxChainData.exists_isParamChart_of_brokenChain` for the data `D`, except
+  those on the base set `S`, with the constants of the estimates of the flow in box `0` put under
+  an existential;
 * box `0` reads the stable set of its critical point on its stable factor in its box of radius
   `D.r 0`, and if `be` is true, box `n` reads the unstable set of its critical point on its
   unstable factor in its box of radius `D.r n`. The box of radius `D.r j` of box `j < n` lies, in
@@ -469,9 +470,9 @@ structure IsBrokenEndChainsSetup (bs be : Bool) (n : ℕ) (ρ ρ' : ℕ → ℝ)
   mapsTo_target : ∀ j ≤ n, MapsTo (D.B j).addL
     (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
     (D.B j).q.target
-  read_stable_mem : ∀ j ≤ n, ∀ y : (D.B j).stable, ‖y‖ ≤ D.r j →
+  read_mem_stableSet : ∀ j ≤ n, ∀ y : (D.B j).stable, ‖y‖ ≤ D.r j →
     (D.B j).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (j + 1))
-  read_unstable_mem : ∀ j ≤ n, ∀ y : (D.B j).unstable, ‖y‖ ≤ D.r j →
+  read_mem_unstableSet : ∀ j ≤ n, ∀ y : (D.B j).unstable, ‖y‖ ≤ D.r j →
     (D.B j).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1))
   mapsTo_ρ : ∀ j < n, MapsTo (D.B j).addL
     (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
@@ -501,8 +502,8 @@ structure IsBrokenEndChainsSetup (bs be : Bool) (n : ℕ) (ρ ρ' : ℕ → ℝ)
     κ * S₁ + ε ≤ θ * S₁ ∧
     ∀ᶠ δ in 𝓝[>] 0, FlowBoxEstimates (D.Φ (j + 1)) δ S₁ ∧
       SlabBoxEstimates (D.Φ (j + 1) 1) δ κ ε L
-  mem_unstableSet : ∀ j < n, x j ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (j + 1))
-  tendsto : ∀ j < n, Tendsto (fun t ↦ negGradientFlow g hf t (x j)) atTop (𝓝 (D.c (j + 1 + 1)))
+  x_mem_unstableSet : ∀ j < n, x j ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (j + 1))
+  tendsto_x : ∀ j < n, Tendsto (fun t ↦ negGradientFlow g hf t (x j)) atTop (𝓝 (D.c (j + 1 + 1)))
   Γ_zero : Γ 0 = D.baseDisc
   y₀_ne_zero : y₀ ≠ 0
   norm_y₀_lt : ‖y₀‖ < D.r 0
