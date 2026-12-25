@@ -135,7 +135,7 @@ theorem PLHomeomorph.coe_ofSpaceEq (hL : L.faces.Finite) (h : L.space = s.K.coor
 theorem PLHomeomorph.coe_ofSpaceEq_symm (hL : L.faces.Finite)
     (h : L.space = s.K.coordComplex.space) :
     ⇑(PLHomeomorph.ofSpaceEq s hL h).symm = id :=
-  funext fun x => by simpa using (PLHomeomorph.ofSpaceEq s hL h).symm_apply_apply x
+  PLHomeomorph.coe_symm_eq_id (PLHomeomorph.coe_ofSpaceEq s hL h)
 
 end OrderedTriangulation
 
