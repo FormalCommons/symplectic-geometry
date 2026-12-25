@@ -11,7 +11,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Par
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeSubsequence
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.ChildLevel
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Neck
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Coordinates
 
 /-!
 # The children of a sphere component that fall in a neck of a tree of spheres
@@ -31,11 +30,11 @@ in which its point falls: the neck between `z` and the root of `T`, or the neck 
 This file gives the limit at the node of a child in a neck. In the root neck it is the value of
 the limit sphere of `a` at `z`, which is also the value of the root sphere of `T` at `∞`. In the
 neck below `j`, it is the value of the sphere of `i` at `T.w j`, which is also the value of the
-sphere of `j` at `∞`. So such a child is placed on a constant level at that value, inserted
-between the level above (the limit sphere of `a`, for the root neck) and the level below (the
-root of `T`, or `j`), found at `z`, or at `T.w j`, on the level above, with the level below and
-the child as its children; the spheres stay attached. The scales of the inserted level are those
-between the scales of the two levels.
+sphere of `j` at `∞`. These equalities are what a constant level at that value needs to stay
+attached when it is inserted between the level above (the limit sphere of `a`, for the root
+neck) and the level below (the root of `T`, or `j`), at `z`, or at `T.w j`, on the level above,
+with the level below and the child as its children. This file proves only the equalities; it
+does not build the inserted level.
 
 The statements take a countable family of children and one subsequence for all of them, so that
 the children that fall in the same neck are found together.
@@ -44,7 +43,7 @@ the children that fall in the same neck are found together.
 
 Along the subsequence of `exists_strictMono_level_of_parent_eq_some`, the values of `a` at the
 point of a child are its values at its node toward `a`, since both are one point of the domain
-(`SymplecticGeometry.Floer.TrajectoryDomain.spherePoint_flagPoint_parentDart_of_parent_eq_some`),
+(`SymplecticGeometry.Floer.PreTrajectory.sphereMap_flagPoint_parentDart_of_parent_eq_some`),
 and they converge to the limit of the child. At the points of a neck, the neck carries little
 energy, and the values tend to the value of the sphere above: this is
 `SymplecticGeometry.Floer.JHSimplex.exists_pos_forall_tendsto_sphere_root_of_chartBubbleTreeLimit`
@@ -120,9 +119,10 @@ Then there is one subsequence `φ` along which, for every `k`, one of the follow
   while the readings at `j` tend to `∞`, and `v k` is the value of the sphere of `i` at `T.w j`,
   which is also the value of the sphere of `j` at `∞`.
 
-In the last two cases, a constant level at `v k`, found at `z` on the limit (or at `T.w j` on
-`i`), with the root of `T` (or `j`) and the children in that neck as its children, keeps the
-spheres attached. -/
+In the last two cases, these equalities are those that a constant level at `v k`, found at `z`
+on the limit (or at `T.w j` on `i`), with the root of `T` (or `j`) and the children in that
+neck as its children, needs for the spheres to stay attached; the theorem does not build that
+level. -/
 theorem exists_pos_forall_exists_strictMono_level_of_parent_eq_some {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) (J₀ : SmoothAlmostComplexStructure I M) :
     ∃ δ₀ > 0, ∀ ⦃x : ℕ → Trajectory σ γx γy β⦄ ⦃a : ∀ ν, {v // v ∉ range (x ν).domain.cylinders}⦄
@@ -173,8 +173,7 @@ theorem exists_pos_forall_exists_strictMono_level_of_parent_eq_some {e : M → F
       (hv k).congr' <| (hy k).mono fun ν hν ↦ by
         -- Both values are those of `x ν` at the node joining `a ν` and `b k ν`.
         dsimp only
-        rw [hg', hν, PreTrajectory.sphereMap_apply, PreTrajectory.sphereMap_apply,
-          TrajectoryDomain.spherePoint_flagPoint_parentDart_of_parent_eq_some _ (hab k ν)]
+        rw [hg', hν, PreTrajectory.sphereMap_flagPoint_parentDart_of_parent_eq_some _ (hab k ν)]
     exact (hind.continuous.tendsto _).comp (h₁.comp hφ.tendsto_atTop)
   -- The readings of `a` along `φ` are those of the spheres of `x ∘ φ`, smooth and
   -- pseudoholomorphic for the structures of `σ` at their attachment points.
