@@ -12,6 +12,7 @@ import TauCeti.Geometry.Manifold.Boundary.Charts
 import TauCeti.Geometry.Manifold.Boundary.Invariance
 import TauCeti.Geometry.Manifold.Orientation.OpenSubset
 import TauCeti.Topology.ConnectedComponents
+import SymplecticGeometry.Topology.Homeomorph.Subtype.Basic
 
 /-!
 # Parametrizing a compact oriented one-manifold by finitely many circles
@@ -85,7 +86,7 @@ theorem exists_circle_parametrization_isOrientationPreservingAt
     exact ⟨(e i).symm ⟨x, hx⟩, by simp⟩
   refine ⟨ConnectedComponents M, Fintype.ofFinite _,
     fun i ↦ ⟨Subtype.val ∘ e i, continuous_subtypeVal.comp (e i).continuous⟩,
-    fun i ↦ i.opens.isOpen.isOpenEmbedding_subtypeVal.comp (e i).toHomeomorph.isOpenEmbedding,
+    fun i ↦ (e i).toHomeomorph.isOpenEmbedding_coe_subtype i.opens.isOpen,
     fun i z ↦ (o.isOrientationPreservingAt_restrict i.opens _).comp (he i z),
     fun i k hik ↦ ?_, fun x ↦ ⟨ConnectedComponents.mk x, ?_⟩⟩
   · simpa only [ContinuousMap.coe_mk, hrange] using

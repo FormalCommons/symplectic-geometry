@@ -31,6 +31,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
 import TauCeti.Geometry.Manifold.DifferentialForm.Opens
 import TauCeti.Geometry.Manifold.DeRham.SimplyConnected
 import TauCeti.AlgebraicTopology.Sphere.SimplyConnected
+import SymplecticGeometry.Topology.Homeomorph.Subtype.Basic
 
 /-!
 # The Dehn twist along a Lagrangian sphere
@@ -266,7 +267,7 @@ private theorem exists_dehnTwist (ι : U ≃ₘ⟮𝓣 n, I⟯ V) (hR : IsTwistP
       ∀ x ∉ (fun z : U ↦ (ι z : M)) '' {z | cotangentNorm (z : 𝕋 n) ≤ r₀}, Φ x = x :=
   IsLocalDiffeomorph.exists_diffeomorph_extend_of_isCompact
     ι.isLocalDiffeomorph_subtypeVal_comp
-    (V.isOpen.isOpenEmbedding_subtypeVal.comp ι.toHomeomorph.isOpenEmbedding) _
+    (ι.toHomeomorph.isOpenEmbedding_coe_subtype V.isOpen) _
     (isCompact_setOfPred_cotangentNorm_coe_le hU) fun _ ↦ modelTwistOn_apply_of_notMem hR hU
 
 /-- **The Dehn twist along a Lagrangian sphere**, built from a diffeomorphism `ι` from an open set
@@ -460,7 +461,7 @@ theorem exists_diffeotopy_dehnTwist_eq_of_isTwistProfile [IsManifold I ∞ M]
   let Ψ := Φ₀.subtype U hΦ₀U
   obtain ⟨Φ, hΦι, hΦK⟩ := Ψ.exists_extend_of_isCompact (χ := fun z : U ↦ (ι z : M))
     ι.isLocalDiffeomorph_subtypeVal_comp
-    (V.isOpen.isOpenEmbedding_subtypeVal.comp ι.toHomeomorph.isOpenEmbedding)
+    (ι.toHomeomorph.isOpenEmbedding_coe_subtype V.isOpen)
     (isCompact_setOfPred_cotangentNorm_coe_le hU) fun t z hz ↦ Subtype.ext <| by
       rw [Diffeotopy.subtype_apply_coe]; exact hΦ₀K t z hz
   refine ⟨Φ, _, isCompact_image_setOfPred_cotangentNorm_le ι hU, fun t ↦ ?_, hΦK, fun x ↦ ?_⟩

@@ -131,19 +131,8 @@ theorem restrictAlongInclusion_map_sheafRestrict_map_homEquiv {W U : Opens X}
   have hx := ((W.sheafRestrictPushforwardAdjunction A).homEquiv_counit
     (g := (W.sheafRestrictPushforwardAdjunction A).homEquiv F G x)).symm
   rw [Equiv.symm_apply_apply, sheafRestrictPushforwardAdjunction_counit_app] at hx
-  have n₁ : (restrictAlongInclusion (inf_le_right : W ⊓ U ≤ U)).map
-        (U.sheafRestrict.map ((W.sheafRestrictPushforwardAdjunction A).homEquiv F G x)) ≫
-        (sheafRestrictionCompositionIso inf_le_right).hom.app _ =
-      (sheafRestrictionCompositionIso inf_le_right).hom.app F ≫
-        (W ⊓ U).sheafRestrict.map ((W.sheafRestrictPushforwardAdjunction A).homEquiv F G x) :=
-    (sheafRestrictionCompositionIso inf_le_right).hom.naturality _
-  have n₂ : (W ⊓ U).sheafRestrict.map ((W.sheafRestrictPushforwardAdjunction A).homEquiv F G x) ≫
-        (sheafRestrictionCompositionIso inf_le_left).inv.app _ =
-      (sheafRestrictionCompositionIso inf_le_left).inv.app F ≫
-        (restrictAlongInclusion (inf_le_left : W ⊓ U ≤ W)).map
-          (W.sheafRestrict.map ((W.sheafRestrictPushforwardAdjunction A).homEquiv F G x)) :=
-    (sheafRestrictionCompositionIso inf_le_left).inv.naturality _
-  rw [reassoc_of% n₁, reassoc_of% n₂, ← Functor.map_comp, hx]
+  rw [sheafRestrictionCompositionIso_hom_naturality_assoc,
+    sheafRestrictionCompositionIso_inv_naturality_assoc, ← Functor.map_comp, hx]
 
 variable (A) in
 /-- For opens `W` and `U` of `X` and a sheaf `F` on `X`, the restriction to `W ⊓ U` of the
@@ -197,21 +186,11 @@ lemma restrictAlongInclusionSheafRestrictPushforwardIso_hom_naturality {W U W' :
         (restrictAlongInclusionSheafRestrictPushforwardIso h₁ h₂ G').hom =
       (restrictAlongInclusionSheafRestrictPushforwardIso h₁ h₂ G).hom ≫
         (restrictAlongInclusion h₂).map g := by
-  have n₁ : (restrictAlongInclusion h₁).map
-        (U.sheafRestrict.map ((TopCat.Sheaf.pushforward A W.ofHomVal).map g)) ≫
-        (sheafRestrictionCompositionIso h₁).hom.app _ =
-      (sheafRestrictionCompositionIso h₁).hom.app _ ≫
-        W'.sheafRestrict.map ((TopCat.Sheaf.pushforward A W.ofHomVal).map g) :=
-    (sheafRestrictionCompositionIso h₁).hom.naturality _
-  have n₂ : W'.sheafRestrict.map ((TopCat.Sheaf.pushforward A W.ofHomVal).map g) ≫
-        (sheafRestrictionCompositionIso h₂).inv.app _ =
-      (sheafRestrictionCompositionIso h₂).inv.app _ ≫
-        (restrictAlongInclusion h₂).map
-          (W.sheafRestrict.map ((TopCat.Sheaf.pushforward A W.ofHomVal).map g)) :=
-    (sheafRestrictionCompositionIso h₂).inv.naturality _
   rw [restrictAlongInclusionSheafRestrictPushforwardIso_hom,
-    restrictAlongInclusionSheafRestrictPushforwardIso_hom, reassoc_of% n₁, reassoc_of% n₂,
-    ← Functor.map_comp, sheafRestrictPushforwardIso_hom_naturality, Functor.map_comp]
+    restrictAlongInclusionSheafRestrictPushforwardIso_hom,
+    sheafRestrictionCompositionIso_hom_naturality_assoc,
+    sheafRestrictionCompositionIso_inv_naturality_assoc, ← Functor.map_comp,
+    sheafRestrictPushforwardIso_hom_naturality, Functor.map_comp]
   simp only [Category.assoc]
 
 /-! ### Lifting a morphism on `W ⊓ U` -/

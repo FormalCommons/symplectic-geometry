@@ -11,16 +11,17 @@ import TauCeti.Topology.Compactification.OnePoint.Nhds
 import TauCeti.Topology.Sequences.Basic
 
 /-!
-# The level of a tree of spheres on which a child component is seen at a finite point
+# The level of a tree of spheres at which a moving point is seen
 
-Let `a` be a sphere component of Floer trajectories, read in a chart, and `T` a tree of spheres
-of these readings at a bubbling point `z` of their limit, as a
-`SymplecticGeometry.Floer.ChartBubbleTreeLimit` gives. Let `b` be a child of `a` whose point on
-`a`, read in the chart, is `y ν`. Each level `i` of `T` has composed centres
+Let `T` be a tree of levels, or of spheres, of maps `uₙ` of the plane, and `y ν` a sequence of
+points of the plane. Each level `i` of `T` has composed centres
 `cₙ = T.s i n + T.ε i n • T.s' i n` and scales `κₙ = T.ε i n * T.ε' i n`, and reads the point
 `y ν` as `κ_ν⁻¹ • (y ν - c_ν)` (`TauCeti.SmoothTwoForm.BubbleTreeLevels.levelCoord`). This file
 finds, along a subsequence, the level of `T` that sees `y` at a finite point off its bubbling
-points, or the neck of `T` in which `y` falls.
+points, or the neck of `T` in which `y` falls, and, for a tree of spheres, the limit of the values
+`u ν (y ν)` there. Its results hold for any such tree; `ChildNeck.lean` applies them to the points
+at which the children of a sphere component are attached, and `RootComponentLevel.lean` to those
+of the root components at a bubbling point of a limit cylinder.
 
 ## The descent through the levels
 
@@ -28,14 +29,23 @@ Along one subsequence, the reading of `y` at every level converges in the one-po
 compactification of the plane (`OnePoint.instFirstCountableTopology`,
 `Set.Countable.exists_strictMono_forall_tendsto`). Go down from the root of `T`. If the reading
 at a level tends to a point off the bubbling points of the level, stop: the level sees `y` at that
-point. If it tends to `∞`, stop: at the root, `y` falls in the neck between the bubbling point `z`
-of the limit of `a` and the root of `T`; at another level, in the neck between that level and its
-parent. If it tends to a bubbling point `q` of the level, go on to the child level at `q`
+point. If it tends to `∞`, stop: at the root, `y` falls in the neck above the root of `T`; at
+another level, in the neck between that level and its parent. If it tends to a bubbling point `q`
+of the level, go on to the child level at `q`
 (`BubbleTreeLevels.surjOn_w`). As the parent map of `T` is well founded, the descent stops
 (`WellFounded.not_rel_apply_succ`). This is the comparison of a point with the centres and scales
 of the levels in the proof of Theorem 5.3.1 of McDuff and Salamon, where the scales of the bubbles
 are compared with the distances between their centres.
 
+The statements take a countable family of points and give one subsequence for all of them, so
+that the points that are placed on the same level at the same point can be grouped.
+
+## Child components of a sphere component
+
+In `ChildNeck.lean`, `T` is a tree of spheres of the readings of a sphere component `a` of Floer
+trajectories in a chart, at a bubbling point `z` of their limit, as a
+`SymplecticGeometry.Floer.ChartBubbleTreeLimit` gives, and `y ν` is the point on `a`, read in the
+chart, of a child `b` of `a`; the neck above the root of `T` is the neck between `z` and the root.
 At a level that sees `y` at `q`, the readings of `a` at `y ν` tend to the sphere of the level at
 `q` (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.tendsto_apply_sphere`). As the value of `b` at its
 node toward `a` is the value of `a` at its node toward `b`, both points being one point of the
@@ -50,10 +60,6 @@ The energy of `b` is not a part of the mass of `a` at `z`: that mass is the limi
 of `a` alone near `z`, and it is the sum of the energies of the spheres of `T`
 (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.eq_sum_energy`). So attaching the limit of `b` to the
 level found here leaves that identity unchanged.
-
-The statements take a countable family of points, one for each child, and give one subsequence
-for all of them, so that the children that are placed on the same level at the same point can be
-grouped.
 
 ## Main results
 
@@ -75,7 +81,7 @@ grouped.
 
 public section
 
-open Filter Function Metric OnePoint Set Topology TauCeti NodalGluing
+open Filter Function Metric OnePoint Set Topology TauCeti
 open Complex (equivRealProdCLM)
 open SymplecticGeometry (IsConvergentRoot)
 open scoped Manifold
@@ -232,19 +238,14 @@ theorem exists_strictMono_level_and_eq_sphere [T2Space M] {c : ℝ × ℝ} {η :
     fun ⟨i, j, hij, hwj, hi, hj⟩ ↦ ⟨i, j, hij, hwj, hi, hj, ?_⟩)⟩
   · -- In the root neck, the values tend to the root sphere at `∞`.
     have hlim := hroot hφ (T.compStrictMono hφ hP) hTb' ((hyc k).comp hφ.tendsto_atTop)
-      (hr.congr fun n ↦ congrArg norm
-        (T.levelCoord_compStrictMono hφ hP T.root n (y k (φ n))).symm)
+      ((T.tendsto_norm_levelCoord_compStrictMono_iff hφ hP).2 hr)
     rw [compStrictMono_sphere] at hlim
     exact he.injective (tendsto_nhds_unique (hve k) hlim)
   · -- In the neck below `j`, the values tend to the sphere of `i` at `T.w j`.
-    have hlim := hchild hφ (T.compStrictMono hφ hP) hTb' hij
-      (by simpa only [compStrictMono_toBubbleTreeLevels,
-        BubbleTreeLevels.levelCoord_compStrictMono, BubbleTreeLevels.compStrictMono_w,
-        comp_def] using hi)
-      (by simpa only [compStrictMono_toBubbleTreeLevels,
-        BubbleTreeLevels.levelCoord_compStrictMono, comp_def] using hj)
-    simp only [compStrictMono_sphere, compStrictMono_toBubbleTreeLevels,
-      BubbleTreeLevels.compStrictMono_w] at hlim
+    have hlim := hchild hφ (T.compStrictMono hφ hP) hTb' hij (y' := fun n ↦ y k (φ n))
+      (by rw [compStrictMono_w, tendsto_levelCoord_compStrictMono_iff]; exact hi)
+      ((T.tendsto_norm_levelCoord_compStrictMono_iff hφ hP).2 hj)
+    rw [compStrictMono_sphere, compStrictMono_w] at hlim
     have hv' := he.injective (tendsto_nhds_unique (hve k) hlim)
     exact ⟨hv', hv'.trans (hTa.apply_infty hij).symm⟩
 

@@ -17,6 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
 import SymplecticGeometry.Topology.VectorBundle.Basic
+import SymplecticGeometry.Topology.Homeomorph.Subtype.Basic
 import TauCeti.Geometry.Manifold.IsManifold.Basic
 
 /-!
@@ -551,7 +552,7 @@ theorem isOpenEmbedding_tubeMap :
     letI := f.normalSpaceFiberBundle hn hdim
     Topology.IsOpenEmbedding (f.tubeMap hn hdim Φ) :=
   letI := f.normalSpaceFiberBundle hn hdim
-  W.isOpenEmbedding'.comp Φ.toHomeomorph.isOpenEmbedding
+  Φ.toHomeomorph.isOpenEmbedding_coe_subtype W.isOpen
 
 /-- A tube that equals `f` on the zero section sends a vector to `f x` exactly when the vector is
 the zero vector over `x`. -/

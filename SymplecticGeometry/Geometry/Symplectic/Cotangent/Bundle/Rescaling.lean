@@ -20,6 +20,7 @@ import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import TauCeti.Topology.Compactness.Compact
 import SymplecticGeometry.Topology.VectorBundle.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import SymplecticGeometry.Topology.Homeomorph.Subtype.Basic
 
 /-!
 # Rescaling symplectic maps of a cotangent bundle towards the zero section
@@ -389,8 +390,8 @@ private theorem exists_symm_comp_of_apply_zeroSection_eq (hc : c ≠ 0)
       contMDiff_subtypeVal.comp (ι₁.symm.contMDiff.comp hk)⟩
   have hke : IsOpenEmbedding k :=
     (V₁.isOpen.isOpenEmbedding_subtypeVal.of_comp_iff k).1
-      (V₀.isOpen.isOpenEmbedding_subtypeVal.comp (ι₀.toHomeomorph.isOpenEmbedding.comp
-        (Opens.isOpenEmbedding_of_le hW)))
+      ((ι₀.toHomeomorph.isOpenEmbedding_coe_subtype V₀.isOpen).comp
+        (Opens.isOpenEmbedding_of_le hW))
   -- `ψ` pulls `c • ω` back to its restriction, hence also `ω`
   have hψc : SmoothForm.mpullback ψ ψ.contMDiff (c • symplecticForm J L) =
       SmoothForm.mpullback Subtype.val contMDiff_subtypeVal (c • symplecticForm J L) := by
@@ -405,7 +406,7 @@ private theorem exists_symm_comp_of_apply_zeroSection_eq (hc : c ≠ 0)
         ι₀.contMDiff contMDiff_subtypeVal, h₀, SmoothForm.mpullback_mpullback]
     exact SmoothForm.mpullback_congr _ _ rfl _
   refine ⟨W, hW, hzW, ψ,
-    U₁.isOpen.isOpenEmbedding_subtypeVal.comp (ι₁.symm.toHomeomorph.isOpenEmbedding.comp hke),
+    (ι₁.symm.toHomeomorph.isOpenEmbedding_coe_subtype U₁.isOpen).comp hke,
     fun x ↦ ?_, ?_, fun z ↦ ⟨(ι₁.symm (k z)).property, ?_⟩⟩
   · have hkx : k ⟨_, hzW (mem_range_self x)⟩ = ι₁ ⟨_, hU₁ (mem_range_self x)⟩ := Subtype.ext (h x)
     simp only [ψ, ContMDiffMap.coeFn_mk, hkx, Diffeomorph.symm_apply_apply]
@@ -547,7 +548,7 @@ theorem exists_smoothIsotopy_of_apply_zeroSection_eq_smul (hc : c ≠ 0)
         ((funext fun z ↦ hqv (t, z) : (Subtype.val ∘ fun z ↦ q (t, z)) =
             fun z ↦ F (unitInterval.symm t, Opens.inclusion hUU' z)) ▸ hFU)
     simp only [SmoothIsotopy.postcompSmoothEmbedding_apply]
-    exact V₁.isOpen.isOpenEmbedding_subtypeVal.comp (ι₁.toHomeomorph.isOpenEmbedding.comp hqe)
+    exact (ι₁.toHomeomorph.isOpenEmbedding_coe_subtype V₁.isOpen).comp hqe
 
 /-- **Uniqueness of Lagrangian neighbourhoods up to isotopy.** Let `L` be a finite-dimensional
 Hausdorff manifold without boundary, `M` a manifold without boundary modelled on a

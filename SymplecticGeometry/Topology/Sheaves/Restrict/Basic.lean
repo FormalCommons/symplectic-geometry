@@ -54,6 +54,10 @@ restatements for an open subset `s` given as a set with `hs : IsOpen s` are in
   its components on opens (`sheafRestrictPushforwardIso_hom_hom_app`,
   `sheafRestrictPushforwardIso_inv_hom_app`) and its naturality
   (`sheafRestrictPushforwardIso_hom_naturality`).
+* `TopologicalSpace.Opens.sheafRestrictionCompositionIso_hom_naturality` and
+  `TopologicalSpace.Opens.sheafRestrictionCompositionIso_inv_naturality`: the naturality squares
+  of Tau Ceti's `sheafRestrictionCompositionIso`, with its source functor written as the two
+  restrictions applied one after the other.
 * `TopologicalSpace.Opens.pushforwardCompSheafRestrictIsoRestrictPreimage`: for a continuous map
   `f : X ⟶ Y` and an open `U ⊆ Y`, the pushforward along `f` followed by restriction to `U` is
   isomorphic to restriction to `f⁻¹(U)` followed by the pushforward along `f⁻¹(U) → U`, with its
@@ -353,6 +357,32 @@ lemma sheafRestrictPushforwardIso_hom_naturality {G G' : (TopCat.of U).Sheaf A} 
         (U.sheafRestrictPushforwardIso G').hom =
       (U.sheafRestrictPushforwardIso G).hom ≫ g :=
   (U.pushforwardCompSheafRestrictIso A).hom.naturality g
+
+section CompositionIso
+
+variable {X : TopCat.{u}} {A : Type v} [Category.{w} A] {V U : Opens X}
+
+/-- Tau Ceti's isomorphism `sheafRestrictionCompositionIso h`, from restricting a sheaf on `X` to
+`U` and then to `V ≤ U` to restricting it to `V`, is natural in the sheaf. Its source functor is
+written as the two restrictions applied one after the other, so that the lemma rewrites terms of
+that form. -/
+@[reassoc]
+lemma sheafRestrictionCompositionIso_hom_naturality (h : V ≤ U) {F G : X.Sheaf A} (φ : F ⟶ G) :
+    (restrictAlongInclusion h).map (U.sheafRestrict.map φ) ≫
+        (sheafRestrictionCompositionIso h).hom.app G =
+      (sheafRestrictionCompositionIso h).hom.app F ≫ V.sheafRestrict.map φ :=
+  (sheafRestrictionCompositionIso h).hom.naturality φ
+
+/-- The inverse of Tau Ceti's isomorphism `sheafRestrictionCompositionIso h`, from restricting a
+sheaf on `X` to `V ≤ U` to restricting it to `U` and then to `V`, is natural in the sheaf. -/
+@[reassoc]
+lemma sheafRestrictionCompositionIso_inv_naturality (h : V ≤ U) {F G : X.Sheaf A} (φ : F ⟶ G) :
+    V.sheafRestrict.map φ ≫ (sheafRestrictionCompositionIso h).inv.app G =
+      (sheafRestrictionCompositionIso h).inv.app F ≫
+        (restrictAlongInclusion h).map (U.sheafRestrict.map φ) :=
+  (sheafRestrictionCompositionIso h).inv.naturality φ
+
+end CompositionIso
 
 section RestrictPreimage
 
