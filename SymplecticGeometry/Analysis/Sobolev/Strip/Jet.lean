@@ -14,19 +14,21 @@ Bounds on the norm of the jet `TauCeti.StripSobolev.jet` of a map `ℝ × ℝ �
 
 ## Main results
 
-* `TauCeti.StripSobolev.jet_smul_fst_eq_cutoffCoeff`: if `β` has derivative `β'` at `z.1` and `ξ`
+* `TauCeti.StripSobolev.jet_smul_fst_eq_cutoffCoeff`: if `β` is differentiable at `z.1` and `ξ`
   is differentiable at `z`, then the jet of `w ↦ β w.1 • ξ w` at `z` is the operator
   `TauCeti.StripSobolev.cutoffCoeff V β z` applied to `jet ξ z`.
-* `TauCeti.StripSobolev.norm_jet_smul_fst_le`: under the same hypotheses, the jet of
-  `w ↦ β w.1 • ξ w` at `z` has norm at most `(|β z.1| + |β'|) ‖jet ξ z‖`.
+* `TauCeti.StripSobolev.norm_jet_smul_fst_le`: if `β` has derivative `β'` at `z.1` and `ξ` is
+  differentiable at `z`, then the jet of `w ↦ β w.1 • ξ w` at `z` has norm at most
+  `(|β z.1| + |β'|) ‖jet ξ z‖`.
 
 ## Proof
 
 The identity restates Tau Ceti's `TauCeti.StripSobolev.jet_smul_fst` through the operator
 `TauCeti.StripSobolev.cutoffCoeff`, and the bound then comes from Tau Ceti's operator-norm bound
 `TauCeti.StripSobolev.norm_cutoffCoeff_le`. Tau Ceti's private lemma `norm_apply_jet_smul_fst_le`
-of `TauCeti/Analysis/Sobolev/Cylinder/Regularity.lean` proves the same bound with an operator
-applied to the jet and under the hypothesis `0 ≤ β ≤ 1`; its argument is the one followed here.
+of `TauCeti/Analysis/Sobolev/Cylinder/Regularity.lean` proves a related bound, for an operator
+applied to the jet and under the hypothesis `0 ≤ β ≤ 1`, by splitting `jet_smul_fst` with the
+triangle inequality.
 
 The argument is standard and follows no particular published source.
 -/
@@ -37,13 +39,13 @@ namespace TauCeti.StripSobolev
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-/-- **The jet of a section multiplied by a function of `s`, as an operator.** If `β` has
-derivative `β'` at `z.1` and `ξ` is differentiable at `z`, then the jet of `w ↦ β w.1 • ξ w` at `z`
+/-- **The jet of a section multiplied by a function of `s`, as an operator.** If `β` is
+differentiable at `z.1` and `ξ` is differentiable at `z`, then the jet of `w ↦ β w.1 • ξ w` at `z`
 is `cutoffCoeff V β z` applied to `jet ξ z`. -/
-theorem jet_smul_fst_eq_cutoffCoeff {β : ℝ → ℝ} {β' : ℝ} {ξ : ℝ × ℝ → V} {z : ℝ × ℝ}
-    (hβ : HasDerivAt β β' z.1) (hξ : DifferentiableAt ℝ ξ z) :
+theorem jet_smul_fst_eq_cutoffCoeff {β : ℝ → ℝ} {ξ : ℝ × ℝ → V} {z : ℝ × ℝ}
+    (hβ : DifferentiableAt ℝ β z.1) (hξ : DifferentiableAt ℝ ξ z) :
     jet (fun w ↦ β w.1 • ξ w) z = cutoffCoeff V β z (jet ξ z) := by
-  rw [jet_smul_fst hβ hξ, cutoffCoeff_def, hβ.deriv]
+  rw [jet_smul_fst hβ.hasDerivAt hξ, cutoffCoeff_def]
   simp [jet_apply]
 
 /-- **The jet of a section multiplied by a function of `s`.** If `β` has derivative `β'` at
@@ -52,7 +54,7 @@ theorem jet_smul_fst_eq_cutoffCoeff {β : ℝ → ℝ} {β' : ℝ} {ξ : ℝ × 
 theorem norm_jet_smul_fst_le {β : ℝ → ℝ} {β' : ℝ} {ξ : ℝ × ℝ → V} {z : ℝ × ℝ}
     (hβ : HasDerivAt β β' z.1) (hξ : DifferentiableAt ℝ ξ z) :
     ‖jet (fun w ↦ β w.1 • ξ w) z‖ ≤ (|β z.1| + |β'|) * ‖jet ξ z‖ := by
-  rw [jet_smul_fst_eq_cutoffCoeff hβ hξ, ← hβ.deriv]
+  rw [jet_smul_fst_eq_cutoffCoeff hβ.differentiableAt hξ, ← hβ.deriv]
   exact (cutoffCoeff V β z).le_of_opNorm_le (norm_cutoffCoeff_le β z) _
 
 end TauCeti.StripSobolev
