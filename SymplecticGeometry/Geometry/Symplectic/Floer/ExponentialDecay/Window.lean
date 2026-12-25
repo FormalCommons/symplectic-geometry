@@ -7,13 +7,14 @@ module
 
 public import TauCeti.Analysis.Sobolev.Circle.LinearODE.DeterminantLine
 public import TauCeti.Geometry.Symplectic.Floer.Sobolev.Stationary
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.Embedding
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Window
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.LpEstimate
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Linear
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.RightHandSide
 
 /-!
-# Window `Lᵖ` bounds, `p ≤ 2`, for a solution of a linear Floer equation at a nondegenerate end
+# Window `Lᵖ` bounds for a solution of a linear Floer equation at a nondegenerate end
 
 Under the hypotheses of `SymplecticGeometry.Floer.exists_intervalIntegral_norm_sq_le_mul_exp_atTop`
 (a field `a` with principal part `(0, b, c) ↦ b + i c` tending uniformly in `t` to the stationary
@@ -22,7 +23,8 @@ map `ζ`, `1`-periodic in `t` and bounded near `+∞`, with `‖a z (jet ζ z)�
 `0 ≤ μ ≤ ν`), there is one constant `C_p` such that the `Lᵖ` norm of `jet ζ` on the window
 `[s, s + 1] × [0, 1]` is at most `C_p e^{-μ s}` for every `p ≤ 2`, in particular every
 `1 ≤ p ≤ 2`, and every `s ≥ s₀`; and the same at `-∞`, on the windows `[s - 1, s] × [0, 1]`, with
-`e^{μ s}`.
+`e^{μ s}`. For every `1 ≤ q < ∞`, the `L^q` norm of `ζ` on these windows has bounds of the same
+form, with constants `C_q`.
 
 ## Main results
 
@@ -31,6 +33,9 @@ map `ζ`, `1`-periodic in `t` and bounded near `+∞`, with `‖a z (jet ζ z)�
   whose slices have `L²` norms at most `Q e^{2 κ s}`.
 * `SymplecticGeometry.Floer.exists_eLpNorm_jet_le_mul_exp_atTop`: the window bounds at `+∞`.
 * `SymplecticGeometry.Floer.exists_eLpNorm_jet_le_mul_exp_atBot`: the window bounds at `-∞`.
+* `SymplecticGeometry.Floer.exists_eLpNorm_le_mul_exp_atTop`,
+  `SymplecticGeometry.Floer.exists_eLpNorm_le_mul_exp_atBot`: for every `1 ≤ q < ∞`, the
+  `L^q` norm of `ζ` itself on the same windows is at most `C_q e^{∓μ s}`.
 
 ## Proof
 
@@ -46,6 +51,12 @@ bounds the `L²` norm of `ζ` by Tonelli
 (`MeasureTheory.setLIntegral_enorm_rpow_prod_Icc_le_of_intervalIntegral_le`). The remaining
 windows, and the exponents `p < 2`, are handled by
 `MeasureTheory.exists_eLpNorm_le_mul_exp_of_setLIntegral_sq_le`.
+
+The `L^q` bounds of `ζ` follow from the `L²` bounds of `jet ζ` on the window and its two
+neighbours by the Sobolev embedding on windows of the cylinder
+(`TauCeti.CylinderSobolev.exists_eLpNorm_le_mul_add_eLpNorm_jet`, from the
+Gagliardo–Nirenberg–Sobolev inequality); on the windows next to `s₀`, where a neighbour leaves the
+range of the hypotheses, the bound `‖ζ‖ ≤ M` suffices.
 
 These are steps of linear versions of the exponential decay of Floer trajectories, whose argument
 for the linear equation follows Salamon's lectures [Salamon1999]; they were not compared with the
@@ -287,6 +298,132 @@ theorem exists_eLpNorm_jet_le_mul_exp_atBot {S : C(AddCircle (1 : ℝ), F →L[�
   refine h.trans_eq (congrArg ENNReal.ofReal ?_)
   rw [mul_assoc, ← Real.exp_add]
   ring_nf
+
+/-- **Window `L^q` bounds of `ζ`, `q < ∞`, at `+∞`.** Under the hypotheses of
+`SymplecticGeometry.Floer.exists_eLpNorm_jet_le_mul_exp_atTop`, for every `1 ≤ q < ∞` there is
+`C_q` such that, for every `s ≥ s₀`, the `L^q` norm of `ζ` on the window `[s, s + 1] × [0, 1]` is
+at most `C_q e^{-μ s}`. -/
+theorem exists_eLpNorm_le_mul_exp_atTop {S : C(AddCircle (1 : ℝ), F →L[ℝ] F)}
+    (hS : ∀ t v w, (inner ℂ (S t v) w).im + (inner ℂ v (S t w)).im = 0) {μ ν : ℝ} (hμ : 0 ≤ μ)
+    (hμν : μ ≤ ν)
+    (hdet : ∀ δ ∈ Icc 0 μ, LinearMap.det (1 - (↑(dysonSeriesLeft
+      (fun t : ℝ ↦ S t - δ • I • ContinuousLinearMap.id ℝ F) 1) : F →ₗ[ℝ] F)) ≠ 0)
+    {a : ℝ × ℝ → F × F × F →L[ℝ] F} (hper : ∀ s t, a (s, t + 1) = a (s, t))
+    (ha : ∀ z b c, a z (0, b, c) = b + I • c)
+    (hlim : TendstoUniformlyOn (fun s t ↦ a (s, t))
+      (fun t ↦ stationaryJetCoeff (fun _ ↦ AlmostComplexStructure.ofComplexModule F)
+        (fun t : ℝ ↦ S t) (0, t)) atTop (Icc 0 1))
+    {ζ : ℝ × ℝ → F} (hζ : ContDiff ℝ 1 ζ) (hζper : ∀ s t, ζ (s, t + 1) = ζ (s, t))
+    {s₀ M C : ℝ} (hM : ∀ z : ℝ × ℝ, s₀ ≤ z.1 → ‖ζ z‖ ≤ M)
+    (hC : ∀ z : ℝ × ℝ, s₀ ≤ z.1 → ‖a z (jet ζ z)‖ ≤
+      C * Real.exp (-ν * z.1)) {q : ℝ≥0} (hq : 1 ≤ q) :
+    ∃ Cq : ℝ, ∀ s ≥ s₀, eLpNorm ζ q (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) ≤
+      ENNReal.ofReal (Cq * Real.exp (-μ * s)) := by
+  obtain ⟨Cp, hCp⟩ := exists_eLpNorm_jet_le_mul_exp_atTop hS hμ hμν hdet hper ha hlim hζ hζper
+    hM hC
+  obtain ⟨K, hK⟩ := CylinderSobolev.exists_eLpNorm_le_mul_add_eLpNorm_jet (V := F) hq
+  have hN : ∀ r ≥ s₀, eLpNorm (jet ζ) 2 (volume.restrict (Icc r (r + 1) ×ˢ Icc 0 1)) ≤
+      ENNReal.ofReal (|Cp| * Real.exp (-μ * r)) := fun r hr ↦
+    (hCp 2 le_rfl r hr).trans (ENNReal.ofReal_le_ofReal (by gcongr; exact le_abs_self Cp))
+  refine ⟨K * |Cp| * (Real.exp μ + 1 + Real.exp (-μ)) + |M| * Real.exp (μ * (s₀ + 1)),
+    fun s hs ↦ ?_⟩
+  rcases le_or_gt (s₀ + 1) s with h1 | h1
+  · -- Far out, the Sobolev embedding on windows and the `L²` bounds of `jet ζ`.
+    have h₁ := hN (s - 1) (by linarith)
+    rw [sub_add_cancel] at h₁
+    have h₃ := hN (s + 1) (by linarith)
+    rw [show s + 1 + 1 = s + 2 by ring] at h₃
+    refine (hK ζ hζ hζper s).trans ((mul_le_mul' le_rfl
+      (add_le_add (add_le_add h₁ (hN s (by linarith))) h₃)).trans ?_)
+    rw [← ENNReal.ofReal_add (by positivity) (by positivity),
+      ← ENNReal.ofReal_add (by positivity) (by positivity), ← ENNReal.ofReal_coe_nnreal,
+      ← ENNReal.ofReal_mul K.coe_nonneg]
+    refine ENNReal.ofReal_le_ofReal ?_
+    have e₁ : Real.exp (-μ * (s - 1)) = Real.exp μ * Real.exp (-μ * s) := by
+      rw [← Real.exp_add]; ring_nf
+    have e₃ : Real.exp (-μ * (s + 1)) = Real.exp (-μ) * Real.exp (-μ * s) := by
+      rw [← Real.exp_add]; ring_nf
+    rw [e₁, e₃, add_mul]
+    exact le_add_of_le_of_nonneg (le_of_eq (by ring)) (by positivity)
+  · -- Near `s₀`, the bound `‖ζ‖ ≤ M` on a window of measure one.
+    refine (eLpNorm_le_of_ae_bound hζ.continuous.aestronglyMeasurable (C := |M|)
+      (ae_restrict_of_forall_mem
+      (measurableSet_Icc.prod measurableSet_Icc) fun z hz ↦
+        (hM z (hs.trans hz.1.1)).trans (le_abs_self M))).trans ?_
+    rw [Measure.restrict_apply_univ, Real.volume_prod_Icc_zero_one, Real.volume_Icc,
+      add_sub_cancel_left, ENNReal.ofReal_one, ENNReal.one_rpow, one_mul]
+    refine ENNReal.ofReal_le_ofReal ?_
+    have h : 1 ≤ Real.exp (μ * (s₀ + 1)) * Real.exp (-μ * s) := by
+      rw [← Real.exp_add]
+      exact Real.one_le_exp (by nlinarith)
+    calc |M| ≤ |M| * (Real.exp (μ * (s₀ + 1)) * Real.exp (-μ * s)) :=
+          le_mul_of_one_le_right (abs_nonneg M) h
+      _ ≤ _ := by
+          rw [add_mul]
+          exact le_add_of_nonneg_of_le (by positivity) (le_of_eq (by ring))
+
+/-- **Window `L^q` bounds of `ζ`, `q < ∞`, at `-∞`.** Under the hypotheses of
+`SymplecticGeometry.Floer.exists_eLpNorm_jet_le_mul_exp_atBot`, for every `1 ≤ q < ∞` there is
+`C_q` such that, for every `s ≤ s₀`, the `L^q` norm of `ζ` on the window `[s - 1, s] × [0, 1]` is
+at most `C_q e^{μ s}`. -/
+theorem exists_eLpNorm_le_mul_exp_atBot {S : C(AddCircle (1 : ℝ), F →L[ℝ] F)}
+    (hS : ∀ t v w, (inner ℂ (S t v) w).im + (inner ℂ v (S t w)).im = 0) {μ ν : ℝ} (hμ : 0 ≤ μ)
+    (hμν : μ ≤ ν)
+    (hdet : ∀ δ ∈ Icc 0 μ, LinearMap.det (1 - (↑(dysonSeriesLeft
+      (fun t : ℝ ↦ S t + δ • I • ContinuousLinearMap.id ℝ F) 1) : F →ₗ[ℝ] F)) ≠ 0)
+    {a : ℝ × ℝ → F × F × F →L[ℝ] F} (hper : ∀ s t, a (s, t + 1) = a (s, t))
+    (ha : ∀ z b c, a z (0, b, c) = b + I • c)
+    (hlim : TendstoUniformlyOn (fun s t ↦ a (s, t))
+      (fun t ↦ stationaryJetCoeff (fun _ ↦ AlmostComplexStructure.ofComplexModule F)
+        (fun t : ℝ ↦ S t) (0, t)) atBot (Icc 0 1))
+    {ζ : ℝ × ℝ → F} (hζ : ContDiff ℝ 1 ζ) (hζper : ∀ s t, ζ (s, t + 1) = ζ (s, t))
+    {s₀ M C : ℝ} (hM : ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖ζ z‖ ≤ M)
+    (hC : ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖a z (jet ζ z)‖ ≤
+      C * Real.exp (ν * z.1)) {q : ℝ≥0} (hq : 1 ≤ q) :
+    ∃ Cq : ℝ, ∀ s ≤ s₀, eLpNorm ζ q (volume.restrict (Icc (s - 1) s ×ˢ Icc 0 1)) ≤
+      ENNReal.ofReal (Cq * Real.exp (μ * s)) := by
+  obtain ⟨Cp, hCp⟩ := exists_eLpNorm_jet_le_mul_exp_atBot hS hμ hμν hdet hper ha hlim hζ hζper
+    hM hC
+  obtain ⟨K, hK⟩ := CylinderSobolev.exists_eLpNorm_le_mul_add_eLpNorm_jet (V := F) hq
+  have hN : ∀ r ≤ s₀, eLpNorm (jet ζ) 2 (volume.restrict (Icc (r - 1) r ×ˢ Icc 0 1)) ≤
+      ENNReal.ofReal (|Cp| * Real.exp (μ * r)) := fun r hr ↦
+    (hCp 2 le_rfl r hr).trans (ENNReal.ofReal_le_ofReal (by gcongr; exact le_abs_self Cp))
+  refine ⟨K * |Cp| * (Real.exp (-μ) + 1 + Real.exp μ) + |M| * Real.exp (-μ * (s₀ - 1)),
+    fun s hs ↦ ?_⟩
+  rcases le_or_gt s (s₀ - 1) with h1 | h1
+  · -- Far out, the Sobolev embedding on windows and the `L²` bounds of `jet ζ`.
+    have h := hK ζ hζ hζper (s - 1)
+    rw [sub_add_cancel, show s - 1 + 2 = s + 1 by ring] at h
+    have h₃ := hN (s + 1) (by linarith)
+    rw [add_sub_cancel_right] at h₃
+    refine h.trans ((mul_le_mul' le_rfl
+      (add_le_add (add_le_add (hN (s - 1) (by linarith)) (hN s hs)) h₃)).trans ?_)
+    rw [← ENNReal.ofReal_add (by positivity) (by positivity),
+      ← ENNReal.ofReal_add (by positivity) (by positivity), ← ENNReal.ofReal_coe_nnreal,
+      ← ENNReal.ofReal_mul K.coe_nonneg]
+    refine ENNReal.ofReal_le_ofReal ?_
+    have e₁ : Real.exp (μ * (s - 1)) = Real.exp (-μ) * Real.exp (μ * s) := by
+      rw [← Real.exp_add]; ring_nf
+    have e₃ : Real.exp (μ * (s + 1)) = Real.exp μ * Real.exp (μ * s) := by
+      rw [← Real.exp_add]; ring_nf
+    rw [e₁, e₃, add_mul]
+    exact le_add_of_le_of_nonneg (le_of_eq (by ring)) (by positivity)
+  · -- Near `s₀`, the bound `‖ζ‖ ≤ M` on a window of measure one.
+    refine (eLpNorm_le_of_ae_bound hζ.continuous.aestronglyMeasurable (C := |M|)
+      (ae_restrict_of_forall_mem
+      (measurableSet_Icc.prod measurableSet_Icc) fun z hz ↦
+        (hM z (hz.1.2.trans hs)).trans (le_abs_self M))).trans ?_
+    rw [Measure.restrict_apply_univ, Real.volume_prod_Icc_zero_one, Real.volume_Icc,
+      sub_sub_cancel, ENNReal.ofReal_one, ENNReal.one_rpow, one_mul]
+    refine ENNReal.ofReal_le_ofReal ?_
+    have h : 1 ≤ Real.exp (-μ * (s₀ - 1)) * Real.exp (μ * s) := by
+      rw [← Real.exp_add]
+      exact Real.one_le_exp (by nlinarith)
+    calc |M| ≤ |M| * (Real.exp (-μ * (s₀ - 1)) * Real.exp (μ * s)) :=
+          le_mul_of_one_le_right (abs_nonneg M) h
+      _ ≤ _ := by
+          rw [add_mul]
+          exact le_add_of_nonneg_of_le (by positivity) (le_of_eq (by ring))
 
 end SymplecticGeometry.Floer
 
