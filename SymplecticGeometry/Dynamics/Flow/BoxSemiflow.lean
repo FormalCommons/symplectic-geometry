@@ -42,6 +42,9 @@ the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
   forward and backward in time.
 * `SymplecticGeometry.IsBoxLocalFlow.apply_apply_neg`: such a flow at time `t` undoes the flow at
   time `-t` at a point of the box that the latter keeps in the box.
+* `SymplecticGeometry.IsBoxLocalFlow.forall_apply_apply_neg_mem_and_apply_apply_neg`: when the
+  backward orbit of a point of the box over `[0, t]` lies in the box, so does the forward orbit
+  over `[0, t]` from its end, which returns to the point.
 * `SymplecticGeometry.IsBoxLocalFlow.continuousOn_Icc_zero_one`,
   `SymplecticGeometry.IsBoxLocalFlow.continuousOn_neg`: joint continuity of such a flow forward
   and backward in time over `[0, 1]`, and
@@ -437,6 +440,21 @@ theorem apply_apply_neg (hΦ : IsBoxLocalFlow Φ r) (t : ℝ) {x : Eₛ × Eᵤ}
     (ht : Φ (-t) x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
     Φ t (Φ (-t) x) = x := by
   rw [← hΦ.map_add t (-t) x hx ht, add_neg_cancel, hΦ.map_zero x hx]
+
+/-- **The forward orbit back along a backward orbit in the box stays in the box.** Let `Φ` be a
+flow on the box over the times `[-1, 1]`, let `x` be a point of the box and let `t ≥ 0`. If the
+backward orbit of `x` over `[0, t]` lies in the box, then the forward orbit of `Φ (-t) x` over
+`[0, t]` lies in the box, and `Φ t` carries `Φ (-t) x` back to `x`. -/
+theorem forall_apply_apply_neg_mem_and_apply_apply_neg (hΦ : IsBoxLocalFlow Φ r) {x : Eₛ × Eᵤ}
+    (hx : x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) {t : ℝ} (ht : 0 ≤ t)
+    (hback : ∀ u ∈ Icc 0 t, Φ (-u) x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
+    (∀ u ∈ Icc 0 t, Φ u (Φ (-t) x) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+      Φ t (Φ (-t) x) = x := by
+  obtain ⟨hseg, hret, -⟩ := forall_flow_mem_and_flow_neg_flow_eq_of_forall_flow_mem
+    (hΦ.map_zero x hx) (fun a b ↦ hΦ.map_add a b x hx) (neg_nonpos.2 ht)
+    fun u hu ↦ by simpa only [neg_neg] using hback (-u) ⟨by linarith [hu.2], by linarith [hu.1]⟩
+  rw [neg_neg] at hseg hret
+  exact ⟨hseg, hret⟩
 
 /-- Joint continuity of a flow on the box for times in `[0, 1]`. -/
 theorem continuousOn_Icc_zero_one (hΦ : IsBoxLocalFlow Φ r) :

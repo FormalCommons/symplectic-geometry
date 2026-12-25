@@ -99,24 +99,19 @@ theorem ReadsFlow.tendsto_Φ_neg_zero_mk (hΦ : D.ReadsFlow) {j : ℕ} {r : ℝ}
     Tendsto (fun t ↦ D.Φ j (-t) (0, v)) atTop (𝓝 0) := by
   have hv' : ((0 : (D.B j).stable), v) ∈ closedBall 0 r ×ˢ closedBall 0 r :=
     ⟨mem_closedBall_self ((norm_nonneg v).trans hv), mem_closedBall_zero_iff.2 hv⟩
-  have hmem : ∀ t, 0 ≤ t → D.Φ j (-t) (0, v) ∈ closedBall 0 r ×ˢ closedBall 0 r :=
-    fun t ht ↦ (forall_flow_neg_mem_of_fst_eq_zero hbox.toIsBoxLocalFlow
-      (fun s hs x hx _ ↦ hbox.norm_snd_le_norm_snd_apply s hs x hx) (x := (0, v)) rfl hv t ht).1
   refine (D.B j).tendsto_nhds_zero_of_tendsto_read ?_ ?_
-  · filter_upwards [eventually_ge_atTop 0] with t ht using hread (hmem t ht)
+  · filter_upwards [eventually_ge_atTop 0] with t ht
+      using hread (hbox.apply_neg_mem_and_fst_eq_zero hv' rfl ht).1
   -- Box `j` reads `D.Φ j (-t) (0, v)` as the image of the point read as `(0, v)` under the flow
   -- on `M` for the time `-t`, which tends to `D.c (j + 1)`.
   refine ((Flow.mem_unstableSet.1 hU).comp tendsto_neg_atTop_atBot).congr' ?_
   filter_upwards [eventually_ge_atTop 0] with t ht
-  -- The forward orbit of `D.Φ j (-t) (0, v)` over `[0, t]` is the backward orbit of `(0, v)`,
-  -- and it ends at `(0, v)`.
-  obtain ⟨hseg, hback, -⟩ := forall_flow_mem_and_flow_neg_flow_eq_of_forall_flow_mem
-    (hbox.map_zero _ hv') (fun a b hb ↦ hbox.map_add a b _ hv' hb) (neg_nonpos.2 ht)
-    fun u hu ↦ by simpa using hmem (-u) (neg_nonneg.2 hu.2)
-  rw [neg_neg] at hseg hback
+  -- The forward orbit of `D.Φ j (-t) (0, v)` over `[0, t]` lies in the box and ends at `(0, v)`.
+  obtain ⟨hseg, hret⟩ := hbox.forall_apply_apply_neg_mem_and_apply_apply_neg hv' ht
+    fun u hu ↦ (hbox.apply_neg_mem_and_fst_eq_zero hv' rfl hu.1).1
   have hflow := D.readsFlow_def.1 hΦ j t _ ht fun u hu ↦
     prod_mono (closedBall_subset_closedBall hr) (closedBall_subset_closedBall hr) (hseg u hu)
-  rw [hback] at hflow
+  rw [hret] at hflow
   rw [Function.comp_apply, ← hflow, Flow.map_neg_apply_map]
 
 end BoxChainData
