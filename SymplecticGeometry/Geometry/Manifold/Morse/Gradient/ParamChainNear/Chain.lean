@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainAlong
 import SymplecticGeometry.Analysis.SpecialFunctions.Exp
 import SymplecticGeometry.Dynamics.Flow.Tube
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Level
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BoxZero.Chain
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Step
 
@@ -28,14 +29,23 @@ The proof is an induction over the boxes. The base case is
 `IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory`, moves the chain through the
 first `k + 1` boxes along its orbits by small times and continues it through box `k + 1`. The
 times are chosen so small that the moved points stay in the neighbourhoods asked for, and the
-moved box parameters stay small (`Real.mul_exp_sub_lt_of_lt_div_exp`).
+moved box parameters stay small (`Real.mul_exp_sub_lt_of_lt_div_exp`). The time by which box `0`
+is moved is `0`, so a box parameter `0` and the entrance point into box `0` that the base case
+gives when `p = D.c 1` stay as they are.
+
+At an end `q = D.c (n + 1)` where `P (0, s, v₀)` leaves its last box at `D.c (n + 1)`, every chain
+that runs along `u` leaves its last box at `D.c (n + 1)`; if it lies in
+`BoxChainData.paramChains` with last box parameter in `[0, 1]`, that parameter is `0`, unless the
+chain has a single box and `p = D.c 1` (`IsGluingTower.exit_last_eq_c_of_runsAlongBrokenTrajectory`,
+`IsGluingTower.param_last_eq_zero_of_runsAlongBrokenTrajectory`).
 
 ## Main results
 
 * `IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajectory_of_le`: near `u₀`, a
   chain through the first `k + 1` boxes along the orbits of `u`, for every `k ≤ n`.
 * `IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajectory`: its case `k = n`,
-  a chain through all boxes.
+  a chain through all boxes, with box parameter `0` at an end that sits at the critical point of
+  its box.
 
 ## References
 
@@ -91,7 +101,9 @@ Then for every `δ > 0`, all neighbourhoods `N j` of the entrance points of `b` 
 trajectory `u` from `p` to `q` near `u₀` has a chain `c` of `D'.paramChains Γ (Icc 0 a₀) (k + 1)`
 with box parameters `< δ`, whose entrance point into each box `0 < j` lies in `N j`, whose exit
 point from each box `j` lies in `V j`, whose entrance point into box `0` is read in `S₀ ∩ N₀`,
-and which runs along the orbits of `u` against `b` (`BoxChainData.RunsAlongBrokenTrajectory`). -/
+and which runs along the orbits of `u` against `b` (`BoxChainData.RunsAlongBrokenTrajectory`).
+If `p = D.c 1`, its box parameter of box `0` is `0` and its entrance point into box `0` is
+`(D.B 0).read (y₀, 0)`. -/
 theorem IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajectory_of_le
     (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
@@ -121,7 +133,8 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajector
         (∀ j : Fin (k + 1), (c.2.2 j).2 ∈ V j) ∧ (D.B 0).readStable (c.2.2 0).1 ∈ S₀ ∩ N₀ ∧
         D.RunsAlongBrokenTrajectory
           ((P (0, s, v₀)).take (k + 1) (by omega))
-          lv p q u c := by
+          lv p q u c ∧
+        (p = D.c 1 → c.2.1 0 = 0 ∧ (c.2.2 0).1 = (D.B 0).read (y₀, 0)) := by
   induction k generalizing δ N V with
   | zero =>
     have ha₀ : 0 < a₀ := ht.isGluingChart.isParamChart.pos
@@ -129,8 +142,8 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajector
       hΓ hy₀ hS₀r hH₀ hS₀ hΦ hρ₀ hρ₀r (hnd 0 le_rfl)
       (by simpa only [ht.r_zero] using hSt 0 le_rfl)
       (by simpa only [ht.r_zero] using hUn 0 le_rfl) ha₀ hδ (hV 0) hN₀]
-      with u ⟨c, hc, hcδ, hc0, hcV, hcu⟩
-    refine ⟨c, hc, fun j ↦ ?_, fun j hj ↦ ?_, fun j ↦ ?_, hc0, ?_⟩
+      with u ⟨c, hc, hcδ, hc0, hcV, hcu, hcs⟩
+    refine ⟨c, hc, fun j ↦ ?_, fun j hj ↦ ?_, fun j ↦ ?_, hc0, ?_, hcs⟩
     · rwa [Fin.fin_one_eq_zero j]
     · exact absurd hj (by rw [Fin.fin_one_eq_zero j]; exact lt_irrefl 0)
     · rwa [Fin.fin_one_eq_zero j]
@@ -165,7 +178,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajector
       (N := N₁) (V := V₁)
       (fun j hj ↦ (hN₁ j).symm ▸ inter_mem (hU j hj) (Filter.iInter_mem.2 (hWE j)))
       (fun j ↦ (hV₁ j).symm ▸ inter_mem (hV' j) (hWV j)), hstep]
-      with u ⟨c, hc, hcδ, hcN, hcV, hc0, hcu⟩ hu
+      with u ⟨c, hc, hcδ, hcN, hcV, hc0, hcu, hcs⟩ hu
     have hcN' : ∀ j : Fin (k + 1), (hj : 0 < (j : ℕ)) → (c.2.2 j).1 ∈ U j ∩ WE j hj :=
       fun j hj ↦ by
         have h := hcN j hj
@@ -190,7 +203,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajector
         c'.2.2 j.castSucc = (φ (t j) (c.2.2 j).1, φ (t (j + 1)) (c.2.2 j).2) := fun j ↦ by
       simpa only [Chains.init_snd_snd, Fin.init_def, Chains.flowMove_snd_snd] using
         congrArg (fun c ↦ c.2.2 j) hinit
-    refine ⟨c', hc', fun j ↦ ?_, fun j hj ↦ ?_, fun j ↦ ?_, ?_, hc'u⟩
+    refine ⟨c', hc', fun j ↦ ?_, fun j hj ↦ ?_, fun j ↦ ?_, ?_, hc'u, fun hp ↦ ?_⟩
     · induction j using Fin.lastCases with
       | last => exact hδl
       | cast j =>
@@ -211,6 +224,68 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajector
         exact hVW j _ (htI _ j).2 _ (hcV' j).2
     · rw [← Fin.castSucc_zero, hc'e 0]
       simpa only [Fin.val_zero, ht0, Flow.map_zero_apply] using hc0
+    · -- The time `t 0 = 0` keeps the entrance point into box `0`, and the box parameter `0`
+      -- stays `0`.
+      obtain ⟨hs0, hse⟩ := hcs hp
+      refine ⟨?_, ?_⟩
+      · rw [← Fin.castSucc_zero, hc'τ 0, hs0, zero_mul]
+      · rw [← Fin.castSucc_zero, hc'e 0]
+        simpa only [Fin.val_zero, ht0, Flow.map_zero_apply] using hse
+
+/-- **A chain along a broken trajectory that ends at the critical point of the last box is broken
+in that box.** Let `P (0, s, v₀)`, `p` and `q = D.c (n + 1)` be as in
+`IsGluingTower.exit_last_eq_c_of_runsAlongBrokenTrajectory`, with
+`(D.B n).read (0, v₀) = D.c (n + 1)`, let `D.Φ` read the flow in the boxes
+(`BoxChainData.ReadsFlow`), and let the chain have more than one box or `p ≠ D.c 1`. Let `D'` be
+the data `D` with the fields `ρ₀`, `r`, `T` of the tower. Then every chain `c` of
+`D'.paramChains Γ I (n + 1)` whose last box parameter lies in `[0, 1]` and which runs along the
+orbits of a broken trajectory `u` from `p` to `q` against `P (0, s, v₀)`
+(`BoxChainData.RunsAlongBrokenTrajectory`) has last box parameter `0`.
+
+For a positive parameter, the exit point `D.c (n + 1)` would lie on the orbit of the entrance
+point, which would then be `D.c (n + 1)`; but it lies on the orbit of the point of `u` on a level
+strictly above `f q`. -/
+theorem IsGluingTower.param_last_eq_zero_of_runsAlongBrokenTrajectory
+    (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q) (hΦ : D.ReadsFlow) (hq : q = D.c (n + 1))
+    (hv₀ : (D.B n).read (0, v₀) = D.c (n + 1)) (hnp : 0 < n ∨ p ≠ D.c 1)
+    {u : lv ⁻¹' Ioo (f q) (f p) → M}
+    (hu : u ∈ (negGradientFlow g hf).brokenTrajectorySpace f lv p q) {I : Set ℝ}
+    {c : Chains M (n + 1)}
+    (hc : c ∈ ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).paramChains Γ I (n + 1))
+    (hτ : c.2.1 (Fin.last n) ∈ Icc 0 1)
+    (hcu : D.RunsAlongBrokenTrajectory (P (0, s, v₀)) lv p q u c) :
+    c.2.1 (Fin.last n) = 0 := by
+  have hcrit := negGradientFlow_eq_self g hf (hb.c_mem_criticalPoints n le_rfl)
+  -- The entrance point of `P (0, s, v₀)` into its last box lies strictly between the levels of
+  -- `q` and `p`.
+  have he : f ((P (0, s, v₀)).2.2 (Fin.last n)).1 ∈ Ioo (f q) (f p) := by
+    rw [hq]
+    rcases n with _ | n
+    · exact hb.entrance_zero_mem_Ioo (hnp.resolve_left (lt_irrefl 0))
+    · have h := hb.entrance_succ_mem_Ioo (Fin.last n)
+      have hc := hb.c_le (Fin.last n).castSucc
+      simp only [Fin.succ_last, Fin.val_last, Fin.val_castSucc] at h hc
+      exact ⟨h.1, h.2.trans_le hc⟩
+  refine hτ.1.antisymm' (not_lt.1 fun hpos ↦ ?_)
+  -- For a positive parameter, the last piece runs along an orbit, so it enters at `D.c (n + 1)`.
+  have hpiece := ((mem_pieceChains_iff _).1 hc (Fin.last n)).2.1
+  rw [boxPieces_of_pos _ hpos] at hpiece
+  have hflow := snd_eq_negGradientFlow_fst_of_mem_segmentPieces _ (hΦ.of_le ht.r_le)
+    (neg_nonneg.2 (Real.log_nonpos hτ.1 hτ.2)) hpiece
+  rw [ht.exit_last_eq_c_of_runsAlongBrokenTrajectory hb hq hv₀ hu hcu] at hflow
+  have hent : (c.2.2 (Fin.last n)).1 = D.c (n + 1) := by
+    rw [← (negGradientFlow g hf).map_neg_apply_map (-Real.log (c.2.1 (Fin.last n)))
+      (c.2.2 (Fin.last n)).1, ← hflow, hcrit]
+  -- But it lies on the orbit of the point of `u` on the level of the entrance point of
+  -- `P (0, s, v₀)`, which is then `D.c (n + 1)`, on the level of `q`.
+  have h := hcu.entrance_mem_orbit (Fin.last n) (Ioo_subset_Icc_self he)
+  rw [hent] at h
+  obtain ⟨t, htc⟩ := (Flow.mem_orbit_iff _).1 h
+  have hL := congrArg (negGradientFlow g hf (-t)) htc
+  rw [Flow.map_neg_apply_map, hcrit] at hL
+  have hlev := apply_brokenTrajectoryLevelPoint_negGradientFlow g hf hu (Ioo_subset_Icc_self he)
+  rw [hL] at hlev
+  exact he.1.ne (by rw [hq]; exact hlev)
 
 /-- **Near the broken chain, a chain through all boxes along a broken trajectory.** Let the
 critical points of `f` be isolated, let `P (0, s, v₀)` be the chain broken along the trajectory
@@ -228,7 +303,12 @@ broken trajectory `u` from `p` to `q` near `u₀` has a chain `c` of
 `D'.paramChains Γ (Icc 0 a₀) (n + 1)` with box parameters `< δ`, whose entrance point into each
 box `0 < j` lies in `N j`, whose exit point from each box `j` lies in `V j`, whose entrance point
 into box `0` is read in `S₀ ∩ N₀`, and which runs along the orbits of `u` against `P (0, s, v₀)`
-(`BoxChainData.RunsAlongBrokenTrajectory`). -/
+(`BoxChainData.RunsAlongBrokenTrajectory`). Moreover, at the ends:
+* if `p = D.c 1`, the box parameter of box `0` is `0` and the entrance point into box `0` is
+  `(D.B 0).read (y₀, 0)`;
+* if `q = D.c (n + 1)` and `P (0, s, v₀)` leaves its last box at it,
+  `(D.B n).read (0, v₀) = D.c (n + 1)`, the box parameter of the last box is `0` and the exit
+  point from it is `D.c (n + 1)`. -/
 theorem IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajectory
     (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
@@ -254,11 +334,25 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajector
           (n + 1) ∧
         (∀ j, c.2.1 j < δ) ∧ (∀ j : Fin (n + 1), 0 < (j : ℕ) → (c.2.2 j).1 ∈ N j) ∧
         (∀ j : Fin (n + 1), (c.2.2 j).2 ∈ V j) ∧ (D.B 0).readStable (c.2.2 0).1 ∈ S₀ ∩ N₀ ∧
-        D.RunsAlongBrokenTrajectory (P (0, s, v₀)) lv p q u c := by
+        D.RunsAlongBrokenTrajectory (P (0, s, v₀)) lv p q u c ∧
+        (p = D.c 1 → c.2.1 0 = 0 ∧ (c.2.2 0).1 = (D.B 0).read (y₀, 0)) ∧
+        (q = D.c (n + 1) → (D.B n).read (0, v₀) = D.c (n + 1) →
+          c.2.1 (Fin.last n) = 0 ∧ (c.2.2 (Fin.last n)).2 = D.c (n + 1)) := by
+  -- Box parameters `< min δ 1` lie in `[0, 1]`, where the last one vanishes at such an end.
+  filter_upwards [ht.eventually_exists_mem_paramChains_runsAlongBrokenTrajectory_of_le hb hisol
+    he₀ hΓ hy₀ hS₀r hH₀ hS₀ hΦ hρ₀ hρ₀r le_rfl hnd hSt hUn (lt_min hδ one_pos) hN hV hN₀,
+    self_mem_nhdsWithin] with u ⟨c, hc, hcδ, hcN, hcV, hc0, hcu, hcs⟩ hu
   -- Keeping all `n + 1` boxes, the chain `b` of the general case is `P (0, s, v₀)`.
-  simpa only [Chains.take_eq_self] using
-    ht.eventually_exists_mem_paramChains_runsAlongBrokenTrajectory_of_le hb hisol he₀ hΓ hy₀ hS₀r
-      hH₀ hS₀ hΦ hρ₀ hρ₀r le_rfl hnd hSt hUn hδ hN hV hN₀
+  rw [Chains.take_eq_self] at hcu
+  refine ⟨c, hc, fun j ↦ (hcδ j).trans_le (min_le_left _ _), hcN, hcV, hc0, hcu, hcs,
+    fun hq hv₀ ↦ ⟨?_, ht.exit_last_eq_c_of_runsAlongBrokenTrajectory hb hq hv₀ hu hcu⟩⟩
+  by_cases hnp : 0 < n ∨ p ≠ D.c 1
+  · exact ht.param_last_eq_zero_of_runsAlongBrokenTrajectory hb hΦ hq hv₀ hnp hu hc
+      ⟨(param_mem_of_mem_pieceChains _ hc _).1, ((hcδ _).trans_le (min_le_right _ _)).le⟩ hcu
+  · -- A single box from `D.c 1`: the box parameter vanishes by the start.
+    push Not at hnp
+    obtain rfl : n = 0 := Nat.le_zero.1 hnp.1
+    exact (hcs hnp.2).1
 
 end BoxChainData
 

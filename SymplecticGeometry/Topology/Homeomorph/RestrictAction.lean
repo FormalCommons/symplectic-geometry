@@ -19,8 +19,9 @@ by homeomorphisms. It is built with Mathlib's `Homeomorph.subtype`.
 ## Main definitions
 
 * `MonoidHom.restrictHomeomorph`: the action `G →* (Z ≃ₜ Z)`, with
-  `MonoidHom.restrictHomeomorph_apply_coe`. It is jointly continuous when the action on `Y` is
-  (`MonoidHom.continuous_restrictHomeomorph`).
+  `MonoidHom.restrictHomeomorph_apply_coe`; a point of `Z` is fixed by `g` for it if and only if
+  it is fixed by `ρ g` (`MonoidHom.restrictHomeomorph_apply_eq_self_iff`). It is jointly
+  continuous when the action on `Y` is (`MonoidHom.continuous_restrictHomeomorph`).
 * `MonoidHom.restrictHomeomorphSetLike`: the same action for the underlying set of a `SetLike`
   object `s`, such as a `SubMulAction`, typed as an action on `↥s`, so that its lemmas apply to the
   points of `↥s`.
@@ -61,6 +62,14 @@ def restrictHomeomorph (ρ : G →* (Y ≃ₜ Y)) (Z : Set Y) (hZ : ∀ g, Set.M
 theorem restrictHomeomorph_apply_coe (ρ : G →* (Y ≃ₜ Y)) (Z : Set Y)
     (hZ : ∀ g, Set.MapsTo (ρ g) Z Z) (g : G) (z : Z) :
     (ρ.restrictHomeomorph Z hZ g z : Y) = ρ g z := (rfl)
+
+/-- A point `z` of `Z` is fixed by `g` acting through `ρ.restrictHomeomorph Z hZ` if and only if
+it is fixed by `ρ g` acting on `Y`. -/
+@[simp]
+theorem restrictHomeomorph_apply_eq_self_iff {ρ : G →* (Y ≃ₜ Y)} {Z : Set Y}
+    {hZ : ∀ g, Set.MapsTo (ρ g) Z Z} {g : G} {z : Z} :
+    ρ.restrictHomeomorph Z hZ g z = z ↔ ρ g z = z := by
+  rw [Subtype.ext_iff, restrictHomeomorph_apply_coe]
 
 /-- The restriction of a jointly continuous action to an invariant subset is jointly
 continuous. -/

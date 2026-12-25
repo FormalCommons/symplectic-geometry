@@ -11,6 +11,7 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+import SymplecticGeometry.Analysis.SpecialFunctions.Exp
 
 /-!
 # Integrals over the windows `I × [0, 1]` of the strip
@@ -155,7 +156,7 @@ theorem exists_eLpNorm_le_mul_exp_of_setLIntegral_rpow_le {f : ℝ × ℝ → G}
   obtain ⟨B, hB⟩ := (isCompact_Icc.prod (isCompact_Icc (a := (0 : ℝ)) (b := 1)))
     |>.exists_bound_of_continuousOn (s := Icc s₁ (s₂ + 1) ×ˢ Icc 0 1) hf.continuousOn
   set E' := E + ENNReal.ofReal B ^ (p₀ : ℝ) *
-    ENNReal.ofReal (Real.exp (p₀ * (|l| * max |s₁| |s₂|)))
+    ENNReal.ofReal (Real.exp (|p₀ * l| * max |s₁| |s₂|))
   have hE' : E' ≠ ∞ := ENNReal.add_ne_top.2 ⟨hE, ENNReal.mul_ne_top
     (ENNReal.rpow_ne_top_of_nonneg hp₀'.le ENNReal.ofReal_ne_top) ENNReal.ofReal_ne_top⟩
   have hLp : ∀ s ∈ T, ∫⁻ z in Icc s (s + 1) ×ˢ Icc 0 1, ‖f z‖ₑ ^ (p₀ : ℝ) ≤
@@ -172,16 +173,11 @@ theorem exists_eLpNorm_le_mul_exp_of_setLIntegral_rpow_le {f : ℝ × ℝ → G}
             rw [setLIntegral_const, Real.volume_prod_Icc_zero_one, Real.volume_Icc,
               add_sub_cancel_left, ENNReal.ofReal_one, mul_one]
         _ ≤ ENNReal.ofReal B ^ (p₀ : ℝ) *
-              ENNReal.ofReal (Real.exp (p₀ * (|l| * max |s₁| |s₂|)) *
+              ENNReal.ofReal (Real.exp (|p₀ * l| * max |s₁| |s₂|) *
                 Real.exp (p₀ * (l * s))) := by
             refine le_mul_of_one_le_right zero_le ?_
-            rw [← Real.exp_add, ENNReal.one_le_ofReal]
-            refine Real.one_le_exp ?_
-            have : |l * s| ≤ |l| * max |s₁| |s₂| := by
-              rw [abs_mul]
-              gcongr
-              exact abs_le_max_abs_abs hs'.1 hs'.2
-            nlinarith [neg_abs_le (l * s)]
+            rw [ENNReal.one_le_ofReal, ← mul_assoc]
+            exact Real.one_le_exp_mul_exp_of_abs_le (abs_le_max_abs_abs hs'.1 hs'.2)
         _ ≤ E' * ENNReal.ofReal (Real.exp (p₀ * (l * s))) := by
             rw [ENNReal.ofReal_mul (by positivity), ← mul_assoc]
             gcongr

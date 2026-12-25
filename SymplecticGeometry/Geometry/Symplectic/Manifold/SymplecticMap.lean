@@ -6,9 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
+public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 public import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.Opens.PartialDiffeomorph
+import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold.Naturality
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 
 /-!
@@ -37,7 +39,16 @@ such manifolds, has invertible differential at each point of `s`
 If `φ` is symplectic on `s` from `σ` to `σ'`, `x` lies in `s`, the pull-back of a one-form `η`
 along `φ` equals `ι_Y σ` at `x`, and the differential of `φ` at `x` is surjective, then
 `ι_{dφ (Y x)} σ'_{φ x} = η_{φ x}`
-(`TauCeti.SmoothTwoForm.IsSymplecticMapOn.eval₂_mfderiv_eq_of_mpullback_eq`).
+(`TauCeti.SmoothTwoForm.IsSymplecticMapOn.eval₂_mfderiv_eq_of_mpullback_eq`). Under the same
+conditions on `φ`, with `φ` differentiable at `x`, a function `g` differentiable at `φ x`, and
+the flat maps of `σ` at `x` and of `σ'` at `φ x` invertible, the differential of `φ` carries the
+Hamiltonian vector field of `g ∘ φ` at `x` to that of `g` at `φ x`, with Tau Ceti's sign
+`ι_X σ = dg` (`TauCeti.SmoothTwoForm.IsSymplecticMapOn.mfderiv_hamiltonianVectorField_comp`).
+It is the version on a set of Tau Ceti's
+`TauCeti.SmoothTwoForm.IsSymplecticMap.mfderiv_hamiltonianVectorField_comp` and
+`TauCeti.SmoothTwoForm.IsNondegenerate.mfderiv_hamiltonianVectorField_comp`, and like the latter
+it follows from Tau Ceti's
+`TauCeti.SmoothTwoForm.map_hamiltonianVectorField_of_eval₂_of_isInvertible`.
 
 Symplectomorphisms restrict to open subsets that correspond under them, for the restricted forms:
 `TauCeti.SmoothTwoForm.IsSymplectomorphism.subtype`, for Tau Ceti's `Diffeomorph.subtype`;
@@ -138,6 +149,21 @@ theorem IsSymplecticMapOn.eval₂_mfderiv_eq_of_mpullback_eq (h : σ.IsSymplecti
   have hp := congrArg (fun β ↦ β ![w]) hη
   simp only [TauCeti.mpullback_apply_one, TauCeti.RoughForm.interior_apply] at hp
   rw [h.apply hxs, SmoothBundleForm.eval₂_apply, hp]
+
+/-- **Hamiltonian vector fields through a map symplectic on a set.** Let `φ` be symplectic on `s`
+from `σ` to `σ'`, let `x ∈ s`, let `φ` be differentiable at `x` with surjective differential
+there, and let the flat maps of `σ` at `x` and of `σ'` at `φ x` be invertible. For a function `g`
+differentiable at `φ x`, the differential of `φ` at `x` carries the Hamiltonian vector field of
+`g ∘ φ` at `x` to the Hamiltonian vector field of `g` at `φ x`. -/
+theorem IsSymplecticMapOn.mfderiv_hamiltonianVectorField_comp (h : σ.IsSymplecticMapOn σ' φ s)
+    {x : M} (hxs : x ∈ s) (hφ : MDifferentiableAt I I' φ x)
+    (hx : Function.Surjective (mfderiv I I' φ x)) (hσ : (σ.flat x).IsInvertible)
+    (hσ' : (σ'.flat (φ x)).IsInvertible) {g : M' → ℝ}
+    (hg : MDifferentiableAt I' 𝓘(ℝ) g (φ x)) :
+    mfderiv I I' φ x (σ.hamiltonianVectorField (g ∘ φ) x) =
+      σ'.hamiltonianVectorField g (φ x) :=
+  map_hamiltonianVectorField_of_eval₂_of_isInvertible hσ hσ' (hx _) (h.apply hxs)
+    fun u ↦ (mvfderiv_comp_apply x hg hφ u).symm
 
 /-! ### Restriction to open subsets -/
 

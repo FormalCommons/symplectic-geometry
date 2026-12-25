@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.ContMDiffMap
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.ComplexLinearTerm
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongMap.Pullback
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Hom
 public import TauCeti.Geometry.Manifold.VectorBundle.Pullback
@@ -31,7 +32,8 @@ term that enters `CovariantDerivative.transportAlongCurve_apply_complexStructure
 
 This file shows that `D_s J` is again smooth in `(s, t)` as a map into the endomorphism bundle
 (`CovariantDerivative.contMDiff_hom_pullback_fst`), and hence so is the zero-order term
-`-½ J ∘ D_s J` (`CovariantDerivative.contMDiff_smul_comp_hom_pullback_fst`), which is the
+`-½ J ∘ D_s J`, `CovariantDerivative.complexLinearTermAlongCurve`
+(`CovariantDerivative.contMDiff_complexLinearTermAlongCurve_fst`), which is the
 hypothesis on the zero-order term of `CovariantDerivative.contMDiff_transportAlongCurve_prod`.
 
 The proof tests `D_s J` on smooth sections `σ` of the pullback of `TM` along `u`, by Tau Ceti's
@@ -44,7 +46,7 @@ of Tau Ceti's `CovariantDerivative.contMDiff_hom`, read along the lines of `u`.
 ## Main results
 
 * `CovariantDerivative.contMDiff_hom_pullback_fst`: `D_s J` is smooth in `(s, t)`.
-* `CovariantDerivative.contMDiff_smul_comp_hom_pullback_fst`: `-½ J ∘ D_s J` is smooth in
+* `CovariantDerivative.contMDiff_complexLinearTermAlongCurve_fst`: `-½ J ∘ D_s J` is smooth in
   `(s, t)`.
 
 ## References
@@ -129,17 +131,16 @@ theorem contMDiff_hom_pullback_fst
 /-- **The zero-order term `-½ J ∘ D_s J` along the lines of a family is smooth.** With `γ`, `J`
 and `D_s J` as in `CovariantDerivative.contMDiff_hom_pullback_fst`, the endomorphisms
 `-½ J t s ∘ D_s J t s` are smooth in `(s, t)` as a map into the endomorphism bundle. -/
-theorem contMDiff_smul_comp_hom_pullback_fst
+theorem contMDiff_complexLinearTermAlongCurve_fst
     (hJ : ContMDiff 𝓘(ℝ, ℝ × ℝ) (I.prod 𝓘(ℝ, E →L[ℝ] E)) ∞ (fun z : ℝ × ℝ ↦
       TotalSpace.mk' (E →L[ℝ] E)
         (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) (γ z.2 z.1) (J z.2 z.1))) :
     ContMDiff 𝓘(ℝ, ℝ × ℝ) (I.prod 𝓘(ℝ, E →L[ℝ] E)) ∞ (fun z : ℝ × ℝ ↦
       TotalSpace.mk' (E →L[ℝ] E)
         (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) (γ z.2 z.1)
-        (-(2⁻¹ : ℝ) • (J z.2 z.1).comp
-          ((cov.pullback (J := 𝓘(ℝ)) (ContinuousMap.ofClass (γ z.2))).hom
-            (cov.pullback (J := 𝓘(ℝ)) (ContinuousMap.ofClass (γ z.2))) (J z.2) z.1 (1 : ℝ)))) :=
-  contMDiff_const.smul_totalSpace (hJ.clm_bundle_comp (contMDiff_hom_pullback_fst cov γ hJ))
+        (cov.complexLinearTermAlongCurve (γ z.2) (J z.2) z.1)) := by
+  simp only [complexLinearTermAlongCurve_def]
+  exact contMDiff_const.smul_totalSpace (hJ.clm_bundle_comp (contMDiff_hom_pullback_fst cov γ hJ))
 
 end CovariantDerivative
 
