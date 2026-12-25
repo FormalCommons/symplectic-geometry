@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerModel.BoxPieces
+import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
 
 /-!
 # Glued chains with box parameters
@@ -48,6 +49,9 @@ parametrization `SymplecticGeometry.exists_continuousOn_flow_mem_box_and_flow_me
   `SymplecticGeometry.BoxChainData.notMem_unstableSet_of_mem_stableSet_of_mem_paramChains`: nor
   is any box with a positive parameter, when the flow is read in the boxes, each box is read
   injectively and its entrance disc misses the critical point;
+  `SymplecticGeometry.BoxChainData.fst_eq_c_of_snd_eq_c_of_mem_paramChains`: a box
+  with parameter in `(0, 1]`, when the flow is read in the boxes, is left at its critical point
+  only if it is entered there;
   `BoxChainData.eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_paramChains`,
   `BoxChainData.eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_paramChains_last`:
   so a parameter in `[0, 1]` vanishes exactly when its box is broken.
@@ -305,6 +309,23 @@ theorem notMem_unstableSet_of_mem_stableSet_of_mem_paramChains (hΦ : D.ReadsFlo
     (x.2.2 j).2 ∉ (negGradientFlow g hf).unstableSet (D.c (j + 1)) :=
   D.notMem_unstableSet_of_mem_stableSet_of_mem_boxPieces hΦ (D.mem_pieceChains_iff.1 hx j).2.1 hj
     hread hρ₀r hΓ hΓ0 hs
+
+/-- **A piece of a box with positive parameter that leaves at the critical point entered there.**
+Suppose that each `Φ j` reads the negative gradient flow forward in box `j`
+(`BoxChainData.ReadsFlow`) and that `c (j + 1)` is a critical point of `f`. Then in a chain with
+box parameters whose parameter `τ j` lies in `(0, 1]`, if the exit point of box `j` is
+`c (j + 1)`, so is its entrance point: the piece runs along an orbit of the flow, and the orbit
+of a critical point is that point. -/
+theorem fst_eq_c_of_snd_eq_c_of_mem_paramChains (hΦ : D.ReadsFlow) {I : Set ℝ} {k : ℕ}
+    {x : Chains M k} (hx : x ∈ D.paramChains Γ I k) {j : Fin k} (hj : x.2.1 j ∈ Ioc 0 1)
+    (hc : D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) (he : (x.2.2 j).2 = D.c (j + 1)) :
+    (x.2.2 j).1 = D.c (j + 1) := by
+  have hq := (D.mem_pieceChains_iff.1 hx j).2.1
+  rw [D.boxPieces_of_pos hj.1] at hq
+  have hflow := D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ
+    (neg_nonneg.2 (Real.log_nonpos hj.1.le hj.2)) hq
+  rw [he] at hflow
+  exact Flow.eq_of_fixed_of_mem_orbit (negGradientFlow_eq_self g hf hc) ⟨_, hflow.symm⟩
 
 /-- **The face of a box in a chain, exactly.** Under the hypotheses of
 `BoxChainData.eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_boxPieces` at box `j`, for

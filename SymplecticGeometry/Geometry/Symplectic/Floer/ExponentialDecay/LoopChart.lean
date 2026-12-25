@@ -10,6 +10,7 @@ public import Mathlib.Geometry.Manifold.MFDeriv.Basic
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 public import Mathlib.Analysis.Calculus.DifferentialForm.Basic
 public import Mathlib.Analysis.Normed.Module.Alternating.Curry
+public import TauCeti.Analysis.PDE.SeibergWitten.RadialGauge
 public import TauCeti.Geometry.Manifold.DifferentialForm.Closed.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Contraction
 public import TauCeti.Geometry.Manifold.MFDeriv.Curve
@@ -18,7 +19,7 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Derivative
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ModelSpace
 
 /-!
-# The velocity field of a family of charts, the chain rule, and the form `ι_{Y_t} σ`
+# The velocity field of a family of charts, the form `ι_{Y_t} σ` and its primitive `K_t`
 
 Let `κ : ℝ × F → M` be a family of maps `κ t = κ (t, ·)` from a real normed space `F` to a
 manifold `M`, such as the periodic family of Darboux charts along a loop of
@@ -38,13 +39,23 @@ open set `U` of `F`, as each Darboux chart above pulls `θ` back to `ω₀` on i
 and Tau Ceti's Cartan formula for a moving map, `TauCeti.hasDerivAt_mpullback_family`, writes it
 as `d` of the contraction of `θ` along `κ t` and `∂ₜ κ`, which is `ι_{Y_t} σ` on `U`. The form
 is smooth in `(t, y)`, being read off the pull-back of `θ` along `κ` on `ℝ × F`, evaluated on
-`(1, 0)` and `(0, v)`. It is the form whose primitive corrects the Hamiltonian in these charts.
+`(1, 0)` and `(0, v)`.
+
+Its primitive vanishing at `0` is the correcting Hamiltonian `K_t`: where `U` is star-convex about
+`0`, Tau Ceti's Poincaré lemma `StarConvex.extDeriv_poincareHomotopy` makes the Poincaré homotopy
+operator with centre `0` of `ι_{Y_t} σ` a primitive of it, a zero-form, which we read as a
+function on `F` as Tau Ceti's radial phase `TauCeti.SeibergWitten.radialPhase` does. It is the term
+that corrects the Hamiltonian `H_t ∘ κ t` when Floer's equation on `M` is read in the charts
+`κ t`.
 
 ## Main definitions
 
 * `SymplecticGeometry.Floer.loopChartField I κ t y`: the vector `(d κ_t (y))⁻¹ (∂ₜ κ (t, y))`
   of `F`, with `Y_t (y) = 0` where `d κ_t (y)` is not invertible (`ContinuousLinearMap.inverse`).
 * `SymplecticGeometry.Floer.loopChartForm I σ κ t y`: the one-form `ι_{Y_t (y)} σ` on `F`.
+* `SymplecticGeometry.Floer.loopChartHamiltonian I σ κ t y`: the correcting Hamiltonian
+  `K_t (y) = ∫₀¹ σ (Y_t (r y), y) dr`, the radial primitive of `ι_{Y_t} σ`
+  (`SymplecticGeometry.Floer.loopChartHamiltonian_apply`).
 
 ## Main results
 
@@ -65,6 +76,11 @@ is smooth in `(t, y)`, being read off the pull-back of `θ` along `κ` on `ℝ �
 * `SymplecticGeometry.Floer.extDeriv_loopChartForm_eq_zero`: `ι_{Y_t} σ` is closed on `U`.
 * `SymplecticGeometry.Floer.contDiffOn_loopChartForm`: it is smooth in `(t, y)` on `ℝ × U`, and
   `SymplecticGeometry.Floer.periodic_loopChartForm`: it has period `c` in `t` when `κ` has.
+* `SymplecticGeometry.Floer.loopChartHamiltonian_apply_zero`: `K_t (0) = 0`.
+* `SymplecticGeometry.Floer.hasFDerivAt_loopChartHamiltonian`: `d K_t = ι_{Y_t} σ` on `U`.
+* `SymplecticGeometry.Floer.contDiffOn_loopChartHamiltonian`: `K_t (y)` is smooth in `(t, y)`
+  on `ℝ × U` for `U` convex, and `SymplecticGeometry.Floer.periodic_loopChartHamiltonian`: it
+  has period `c` in `t` when `κ` has.
 
 ## References
 
@@ -180,6 +196,52 @@ theorem loopChartForm_eq_contractionAlongMap {θ : RoughForm I M ℝ 2}
   congr 2
   exact mfderiv_apply_loopChartField hinv
 
+/-! ### The correcting Hamiltonian `K_t` -/
+
+variable (I) in
+/-- The **correcting Hamiltonian** `K_t` of the family `κ`, for a constant two-form `σ` on `F`:
+the radial primitive of the one-form `ι_{Y_t} σ = loopChartForm I σ κ t`, that is, its Poincaré
+homotopy operator with centre `0`, a zero-form, read as a function on `F` by evaluation on the
+empty family of vectors (Tau Ceti's `TauCeti.SeibergWitten.radialPhase`). So
+`K_t (y) = ∫₀¹ σ (Y_t (r y), y) dr`
+(`SymplecticGeometry.Floer.loopChartHamiltonian_apply`). Where `ι_{Y_t} σ` is closed and smooth
+on an open set star-convex about `0`, `K_t` is a primitive of it there
+(`SymplecticGeometry.Floer.hasFDerivAt_loopChartHamiltonian`), and `K_t (0) = 0`. -/
+noncomputable def loopChartHamiltonian (σ : F [⋀^Fin 2]→L[ℝ] ℝ) (κ : ℝ × F → M) (t : ℝ)
+    (y : F) : ℝ :=
+  SeibergWitten.radialPhase 0 (loopChartForm I σ κ t) y
+
+variable (I) in
+theorem loopChartHamiltonian_def (σ : F [⋀^Fin 2]→L[ℝ] ℝ) (κ : ℝ × F → M) (t : ℝ) (y : F) :
+    loopChartHamiltonian I σ κ t y = SeibergWitten.radialPhase 0 (loopChartForm I σ κ t) y :=
+  (rfl)
+
+variable (I) in
+/-- The correcting Hamiltonian as an integral along the segment from `0` to `y`:
+`K_t (y) = ∫₀¹ σ (Y_t (r y), y) dr`. -/
+theorem loopChartHamiltonian_apply (σ : F [⋀^Fin 2]→L[ℝ] ℝ) (κ : ℝ × F → M) (t : ℝ) (y : F) :
+    loopChartHamiltonian I σ κ t y = ∫ r in (0 : ℝ)..1, σ ![loopChartField I κ t (r • y), y] := by
+  rw [loopChartHamiltonian_def, SeibergWitten.radialPhase_apply]
+  refine intervalIntegral.integral_congr fun r _ ↦ ?_
+  simp only [AffineMap.lineMap_apply, vsub_eq_sub, sub_zero, vadd_eq_add, add_zero,
+    loopChartForm_def, ContinuousAlternatingMap.curryLeft_apply_apply]
+  congr 1
+  ext i
+  fin_cases i <;> simp
+
+variable (I) in
+/-- The correcting Hamiltonian vanishes at the origin. -/
+@[simp]
+theorem loopChartHamiltonian_apply_zero (σ : F [⋀^Fin 2]→L[ℝ] ℝ) (κ : ℝ × F → M) (t : ℝ) :
+    loopChartHamiltonian I σ κ t 0 = 0 := by
+  rw [loopChartHamiltonian_def, SeibergWitten.radialPhase_self]
+
+/-- The correcting Hamiltonian of a family of period `c` in the parameter has period `c`. -/
+theorem periodic_loopChartHamiltonian (σ : F [⋀^Fin 2]→L[ℝ] ℝ) {κ : ℝ × F → M} {c : ℝ}
+    (hκ : ∀ t y, κ (t + c, y) = κ (t, y)) : Periodic (loopChartHamiltonian I σ κ) c := fun t ↦ by
+  ext y
+  rw [loopChartHamiltonian_def, loopChartHamiltonian_def, periodic_loopChartForm σ hκ t]
+
 variable [IsManifold I ∞ M]
 
 /-- **The one-form `ι_{Y_t} σ` is closed.** Let `θ` be a closed two-form on `M`, `U` an open
@@ -251,6 +313,61 @@ theorem contDiffOn_loopChartForm {θ : SmoothForm I M ℝ 2} {σ : F [⋀^Fin 2]
       (hasFDerivAt_prodMk_right (𝕜 := ℝ) t y).hasMFDerivAt).mfderiv
     simp only [Matrix.cons_val_succ, Function.comp_apply]
     exact congrArg (fun L ↦ L (v i)) h
+
+/-- **The correcting Hamiltonian is a primitive of `ι_{Y_t} σ`.** Let `θ` be a closed two-form
+on `M`, `U` an open subset of `F` star-convex about `0`, and `κ` a family that is smooth on
+`ℝ × U`, with `d κ_t` invertible on `U` and each `κ t` pulling `θ` back to the constant form `σ`
+on `U`. Then at each `y ∈ U` the derivative of `K_t` is the one-form `ι_{Y_t (y)} σ`, read as a
+continuous linear map on `F`: `d K_t = ι_{Y_t} σ` on `U`. -/
+theorem hasFDerivAt_loopChartHamiltonian {θ : SmoothForm I M ℝ 2} (hθ : θ.IsClosed)
+    {σ : F [⋀^Fin 2]→L[ℝ] ℝ} {κ : ℝ × F → M} {U : Set F} (hU : IsOpen U)
+    (hU₀ : StarConvex ℝ 0 U) (hκ : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I ∞ κ (univ ×ˢ U))
+    (hinv : ∀ t, ∀ y ∈ U, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible)
+    (hσ : ∀ t, ∀ y ∈ U, mpullback 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) θ.val y = σ)
+    (t : ℝ) {y : F} (hy : y ∈ U) :
+    HasFDerivAt (loopChartHamiltonian I σ κ t)
+      ((ContinuousAlternatingMap.ofSubsingleton ℝ F ℝ (0 : Fin 1)).symm
+        (loopChartForm I σ κ t y)) y := by
+  have hα : ContDiffOn ℝ ∞ (loopChartForm I σ κ t) U := by
+    have h := (contDiffOn_loopChartForm hU hκ hinv hσ).comp
+      ((contDiffOn_const (c := t)).prodMk (contDiffOn_id (s := U))) fun z hz ↦ ⟨mem_univ _, hz⟩
+    -- `h` is about `(fun q ↦ loopChartForm I σ κ q.1 q.2) ∘ (t, ·)`, which is
+    -- `loopChartForm I σ κ t` by unfolding `Function.comp`.
+    exact h
+  have hdα (z : F) (hz : z ∈ U) : extDeriv (loopChartForm I σ κ t) z = 0 :=
+    extDeriv_loopChartForm_eq_zero hθ hU hσ hz
+      (((hκ _ ⟨mem_univ t, hz⟩).contMDiffAt
+        ((isOpen_univ.prod hU).mem_nhds ⟨mem_univ t, hz⟩)).of_le (by simp)) (hinv t)
+  have hK : loopChartHamiltonian I σ κ t = SeibergWitten.radialPhase 0 (loopChartForm I σ κ t) :=
+    funext (loopChartHamiltonian_def I σ κ t)
+  have hd : DifferentiableAt ℝ (loopChartHamiltonian I σ κ t) y := by
+    rw [hK]
+    exact ((SeibergWitten.contDiffOn_radialPhase hU₀ hU hα).differentiableOn (by simp) y
+      hy).differentiableAt (hU.mem_nhds hy)
+  -- The Poincaré lemma, with the zero-form `K ι_{Y_t} σ` read as the function `K_t`.
+  have h := hU₀.extDeriv_poincareHomotopy hU (hα.of_le (by simp)) hdα hy
+  rw [funext (SeibergWitten.poincareHomotopy_eq_constOfIsEmpty_radialPhase 0 _),
+    extDeriv_constOfIsEmpty, ← hK] at h
+  rw [← h, Equiv.symm_apply_apply]
+  exact hd.hasFDerivAt
+
+/-- **The correcting Hamiltonian is jointly smooth.** Let `U` be an open convex subset of `F`
+containing `0`, and `κ` a family that is smooth on `ℝ × U`, with `d κ_t` invertible on `U` and
+each `κ t` pulling the two-form `θ` back to the constant form `σ` on `U`. Then
+`(t, y) ↦ K_t (y)` is smooth on `ℝ × U`. -/
+theorem contDiffOn_loopChartHamiltonian {θ : SmoothForm I M ℝ 2} {σ : F [⋀^Fin 2]→L[ℝ] ℝ}
+    {κ : ℝ × F → M} {U : Set F} (hU : IsOpen U) (hUc : Convex ℝ U) (hU₀ : (0 : F) ∈ U)
+    (hκ : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I ∞ κ (univ ×ˢ U))
+    (hinv : ∀ t, ∀ y ∈ U, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible)
+    (hσ : ∀ t, ∀ y ∈ U, mpullback 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) θ.val y = σ) :
+    ContDiffOn ℝ ∞ (fun q : ℝ × F ↦ loopChartHamiltonian I σ κ q.1 q.2) (univ ×ˢ U) := by
+  have hα : ContDiffOn ℝ ∞ (uncurry (loopChartForm I σ κ)) (univ ×ˢ U) := by
+    rw [uncurry_def]
+    exact contDiffOn_loopChartForm hU hκ hinv hσ
+  refine ((ContinuousAlternatingMap.apply ℝ F ℝ ![]).contDiff.comp_contDiffOn
+    (Convex.contDiffOn_uncurry_poincareHomotopy (x₀ := (0 : F)) convex_univ uniqueDiffOn_univ hUc
+      hU.uniqueDiffOn hU₀ hα)).congr fun q _ ↦ ?_
+  simp [loopChartHamiltonian_def, SeibergWitten.poincareHomotopy_eq_constOfIsEmpty_radialPhase]
 
 end SymplecticGeometry.Floer
 
