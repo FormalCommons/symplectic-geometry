@@ -583,10 +583,10 @@ theorem IsNondegenerate.exists_pos_forall_isAttachedChild_of_isSmallNeck_paramet
     hω.exists_pos_forall_eq_of_isBubbleLevel_parametric (J₀ := J₀) he he_inj hC hD hF
   refine ⟨δ, hδ, fun p u Ω s ε w₀ ε' s' Z v q m' a η δ' c₀ z hlevel hP hneck hδ' hp hΩ hΩD hc₀
     hu hfl ↦ isAttachedChild_def.2 fun ε'' s'' Z'' v'' q'' m'' a'' hc hmη ↦ ?_⟩
-  obtain ⟨ρ, hρ, hAΩ, hE, hin⟩ :=
-    hneck.exists_pos_neck_of_isConvergentRoot hlevel hP hc hmη (hΩ.mem_nhds hc₀)
+  obtain ⟨ρ, hρ, hAΩ, hE, hin⟩ := hneck.exists_pos_neck_of_isConvergentRoot hlevel hP hc hmη
   exact hatt hlevel hc hP.eventually_pos hρ (by norm_num : (0 : ℝ) < 8) hp (.of_forall fun _ ↦ hΩ)
-    (.of_forall fun _ ↦ hΩD) hu hfl hAΩ (hE.mono fun _ hn ↦ hn.trans_le hδ') hin (hneck.outer hc)
+    (.of_forall fun _ ↦ hΩD) hu hfl (hAΩ _ (hΩ.mem_nhds hc₀))
+    (hE.mono fun _ hn ↦ hn.trans_le hδ') hin (hneck.outer hc)
 
 /-- **The necks of a bubble tree of solutions for data at converging parameters are attached.**
 Under the hypotheses on the data of

@@ -65,7 +65,10 @@ All in the namespace `TauCeti.SmoothTwoForm`:
   `IsBubbleLevel.isSmallNeck_of_tendstoLocallyUniformlyOn` proves them from the hypotheses of the
   three bounds; `IsSmallNeck.exists_pos_neck_of_isConvergentRoot` writes the bounds for the
   child scale `8 κₙ ε''ₙ` at a level whose root is an `IsConvergentRoot`, with a neck radius `ρ`
-  so small that the necks eventually lie in a given neighbourhood of the limit point;
+  small enough for the annulus bound;
+  `IsBubbleLevel.eventually_forall_mem_of_isConvergentRoot`: at such a level, the discs
+  `|w - σₙ| ≤ 2 ρ κₙ` eventually lie in each neighbourhood of the limit point, for every `ρ`,
+  since `κₙ → 0` and `σₙ → c₀`;
 * `IsBubbleTreeNeck`: a bubble tree (`TauCeti.SmoothTwoForm.IsBubbleTree`) with these bounds at
   every level and every bubbling point, the instance of `TauCeti.SmoothTwoForm.IsBubbleTreeWith`
   for `IsSmallNeck`; `IsBubbleTreeWith.isBubbleTree` forgets the bounds;
@@ -579,28 +582,51 @@ structure IsSmallNeck (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × ℝ → M
             3 * (R * (ε n * ε' n * ε'' n)) / 2},
         ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < η'
 
+/-- **The necks below a level about one point lie near that point.** Let
+`IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` be a level whose root is an `IsConvergentRoot` for
+`c₀`, and take a child level at `z`, of centres `s''ₙ`. Write `κₙ = εₙ ε'ₙ` and
+`σₙ = sₙ + εₙ s'ₙ + κₙ s''ₙ`. Then for every neighbourhood `U` of `c₀` and every `ρ`, eventually
+every `w ∈ ℂ` with `|w - σₙ| ≤ 2 ρ κₙ` lies in `U`, read through `Complex.equivRealProdCLM`,
+because `κₙ → 0` and `σₙ → c₀`. -/
+theorem IsBubbleLevel.eventually_forall_mem_of_isConvergentRoot {c₀ z : ℝ × ℝ}
+    {ε'' : ℕ → ℝ} {s'' : ℕ → ℝ × ℝ} {Z'' : Finset (ℝ × ℝ)} {v'' : ℝ × ℝ → M} {q'' : M}
+    {m'' : ℝ × ℝ → ℝ} {a'' : ℝ} {U : Set (ℝ × ℝ)}
+    (hlevel : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a)
+    (hP : IsConvergentRoot c₀ s ε w₀)
+    (hc : IsBubbleLevel ω Ks Kt J₀ e u (fun n ↦ s n + ε n • s' n) (fun n ↦ ε n * ε' n) z ε''
+      s'' Z'' v'' q'' m'' a'')
+    (hU : U ∈ 𝓝 c₀) (ρ : ℝ) :
+    ∀ᶠ n in atTop, ∀ w : ℂ,
+      ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
+        2 * (ρ * (ε n * ε' n)) → equivRealProdCLM w ∈ U :=
+  Complex.eventually_forall_norm_sub_le_mem
+    (hc.tendsto_mul_scale_and_tendsto_add_smul (hlevel.isConvergentRoot hP z)).2
+    (by simpa using ((tendsto_nhds_of_tendsto_nhdsWithin
+      (hlevel.tendsto_mul_scale_and_tendsto_add_smul hP).1).const_mul ρ).const_mul 2) hU
+
 /-- **The bounds of `IsSmallNeck` for eight times the child scale.** Let
 `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` be a level whose root is an `IsConvergentRoot` for
 `c₀`, with the bounds of `IsSmallNeck` at `z` for threshold `δ`, and let a child level at `z`, of
 scales `ε''ₙ`, centres `s''ₙ` and unit-disc energy `a''`, have `m' z ≤ a'' + η`. Write
-`κₙ = εₙ ε'ₙ` and `σₙ = sₙ + εₙ s'ₙ + κₙ s''ₙ`. Then for every neighbourhood `U` of `c₀` there is
-`ρ > 0` such that the annuli `8 κₙ ε''ₙ / 4 ≤ |w - σₙ| ≤ 2 ρ κₙ` of `ℂ`, read through
-`Complex.equivRealProdCLM`, eventually lie in `U` and carry energy less than `δ`, and such that for
+`κₙ = εₙ ε'ₙ` and `σₙ = sₙ + εₙ s'ₙ + κₙ s''ₙ`. Then there is `ρ > 0` such that the annuli
+`8 κₙ ε''ₙ / 4 ≤ |w - σₙ| ≤ 2 ρ κₙ` of `ℂ`, read through `Complex.equivRealProdCLM`, eventually
+lie in each neighbourhood of `c₀` and eventually carry energy less than `δ`, and such that for
 every `η' > 0` and all large `R` the collars `R (8 κₙ ε''ₙ) / 2 ≤ |w - σₙ| ≤ 3 R (8 κₙ ε''ₙ) / 2`
 eventually carry energy less than `η'`. The two energy bounds are the bounds `annulus` and
-`inner` written for the child scale `8 κₙ ε''ₙ`; the annuli lie in `U` because `κₙ → 0` and
-`σₙ → c₀`. -/
+`inner` written for the child scale `8 κₙ ε''ₙ`, and only the first of them constrains `ρ`: the
+annuli of every radius lie in each neighbourhood of `c₀`
+(`IsBubbleLevel.eventually_forall_mem_of_isConvergentRoot`). -/
 theorem IsSmallNeck.exists_pos_neck_of_isConvergentRoot {η δ : ℝ} {c₀ z : ℝ × ℝ}
     {ε'' : ℕ → ℝ} {s'' : ℕ → ℝ × ℝ} {Z'' : Finset (ℝ × ℝ)} {v'' : ℝ × ℝ → M} {q'' : M}
-    {m'' : ℝ × ℝ → ℝ} {a'' : ℝ} {U : Set (ℝ × ℝ)}
+    {m'' : ℝ × ℝ → ℝ} {a'' : ℝ}
     (hneck : IsSmallNeck ω Ks Kt J₀ e η δ u s ε ε' s' v m' z)
     (hlevel : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a)
     (hP : IsConvergentRoot c₀ s ε w₀)
     (hc : IsBubbleLevel ω Ks Kt J₀ e u (fun n ↦ s n + ε n • s' n) (fun n ↦ ε n * ε' n) z ε''
       s'' Z'' v'' q'' m'' a'')
-    (hmη : m' z ≤ a'' + η) (hU : U ∈ 𝓝 c₀) :
+    (hmη : m' z ≤ a'' + η) :
     ∃ ρ > 0,
-      (∀ᶠ n in atTop, ∀ w ∈ {w : ℂ | 8 * (ε n * ε' n * ε'' n) / 4 ≤
+      (∀ U ∈ 𝓝 c₀, ∀ᶠ n in atTop, ∀ w ∈ {w : ℂ | 8 * (ε n * ε' n * ε'' n) / 4 ≤
           ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ∧
           ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
             2 * (ρ * (ε n * ε' n))}, equivRealProdCLM w ∈ U) ∧
@@ -617,15 +643,10 @@ theorem IsSmallNeck.exists_pos_neck_of_isConvergentRoot {η δ : ℝ} {c₀ z : 
           ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < η') := by
   have h8 : ∀ R x : ℝ, R * (8 * x) = 8 * R * x := fun _ _ ↦ by ring
   have h84 : ∀ x : ℝ, 8 * x / 4 = 2 * x := fun _ ↦ by ring
-  -- The composed scales `κₙ` of the level tend to `0⁺`, and the composed centres `σₙ` of the
-  -- child tend to `c₀`, since its root is again an `IsConvergentRoot` for `c₀`.
-  have hκ := (hlevel.tendsto_mul_scale_and_tendsto_add_smul hP).1
-  have hσ := (hc.tendsto_mul_scale_and_tendsto_add_smul (hlevel.isConvergentRoot hP z)).2
   obtain ⟨ρ, hρE, hρ⟩ := ((hneck.annulus hc hmη).and self_mem_nhdsWithin).exists
-  refine ⟨ρ, hρ, ?_, ?_, fun η' hη' ↦ ?_⟩
-  · exact (Complex.eventually_forall_norm_sub_le_mem hσ
-      (by simpa using ((tendsto_nhds_of_tendsto_nhdsWithin hκ).const_mul ρ).const_mul 2)
-      hU).mono fun _ hn w hw ↦ hn w hw.2
+  refine ⟨ρ, hρ, fun U hU ↦ ?_, ?_, fun η' hη' ↦ ?_⟩
+  · exact (hlevel.eventually_forall_mem_of_isConvergentRoot hP hc hU ρ).mono
+      fun _ hn w hw ↦ hn w hw.2
   · simpa only [h84] using hρE
   · filter_upwards [(tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 8)).eventually
       (hneck.inner hc η' hη')] with R hR

@@ -117,11 +117,10 @@ theorem IsNondegenerate.exists_pos_forall_tendsto_parent_of_isSmallNeck_parametr
     hω.exists_pos_forall_tendsto_parent_of_isBubbleLevel_parametric (J₀ := J₀) he he_inj hC hD hF
   refine ⟨δ, hδ, fun p u Ω s ε w₀ ε' s' Z v q m' a η δ' c₀ z ε'' s'' Z'' v'' q'' m'' a'' y hlevel
     hP hneck hδ' hp hΩ hΩD hc₀ hu hfl hc hmη hy hy' ↦ ?_⟩
-  obtain ⟨ρ, hρ, hAΩ, hE, hin⟩ :=
-    hneck.exists_pos_neck_of_isConvergentRoot hlevel hP hc hmη (hΩ.mem_nhds hc₀)
+  obtain ⟨ρ, hρ, hAΩ, hE, hin⟩ := hneck.exists_pos_neck_of_isConvergentRoot hlevel hP hc hmη
   exact hlim hlevel hc hP.eventually_pos hρ (by norm_num : (0 : ℝ) < 8) hp
-    (.of_forall fun _ ↦ hΩ) (.of_forall fun _ ↦ hΩD) hu hfl hAΩ (hE.mono fun _ hn ↦ hn.trans_le hδ')
-    hin (hneck.outer hc) hy hy'
+    (.of_forall fun _ ↦ hΩ) (.of_forall fun _ ↦ hΩD) hu hfl (hAΩ _ (hΩ.mem_nhds hc₀))
+    (hE.mono fun _ hn ↦ hn.trans_le hδ') hin (hneck.outer hc) hy hy'
 
 /-- **Points in the neck between a level of a balanced tree of spheres and a child level tend to
 the sphere of the child at `∞`, for data at converging parameters in a compact window.** With the
