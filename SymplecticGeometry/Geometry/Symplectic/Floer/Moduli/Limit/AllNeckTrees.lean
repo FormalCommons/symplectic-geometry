@@ -132,6 +132,17 @@ theorem spliceNecksInr_notMem_range_rangeNeckLeaf {j : T.ι} (hj : j ∈ range n
   obtain rfl : n a = j := congrArg Subtype.val hj'
   exact hr ⟨_, congrArg Subtype.val (eq_of_heq hr')⟩
 
+/-- A level of `R j` other than the root that is not a leaf of a component is outside the range
+of `e j`. -/
+theorem notMem_range_of_spliceNecksInr_notMem_range_rangeNeckLeaf {j : T.ι} (hj : j ∈ range n)
+    {r : (R j).ι} (hr : r ≠ e j none)
+    (h : T.spliceNecksInr _ _ _ (fun j h ↦ hroot j ⟨none, h⟩) ⟨j, hj⟩ ⟨r, hr⟩ ∉
+      range (T.rangeNeckLeaf n hroot hleaf)) :
+    r ∉ range (e j) := by
+  rintro ⟨x | ⟨a, rfl⟩, rfl⟩
+  · exact hr rfl
+  · exact h ⟨a, rangeNeckLeaf_apply ..⟩
+
 /-- The leaves of the components are not the root of the spliced tree. -/
 theorem rangeNeckLeaf_ne_root (a : s) :
     T.rangeNeckLeaf n hroot hleaf a ≠ (T.spliceRangeNecks n hroot hleaf).root := by
@@ -249,12 +260,7 @@ theorem spliceAllNeckTrees_induction {motive : (T.spliceAllNeckTrees n hroot hle
     | inr j r =>
       obtain ⟨j, hj⟩ := j
       obtain ⟨r, hr⟩ := r
-      have hr' : r ∉ range (e j) := by
-        rintro ⟨x | x, rfl⟩
-        · exact hr rfl
-        · obtain ⟨a, rfl⟩ := x
-          exact hy ⟨a, rangeNeckLeaf_apply ..⟩
-      exact neck j hj r hr'
+      exact neck j hj r (notMem_range_of_spliceNecksInr_notMem_range_rangeNeckLeaf _ _ _ _ hj hr hy)
   | inr a k => exact inr a k
 
 /-- **The root of the new tree is that of `T`** when the root of `T` is not in the range of

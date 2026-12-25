@@ -248,13 +248,8 @@ theorem two_le_natCard_spliceAllNeckTrees_of_forall_eq
   | inr j r =>
     obtain ⟨j, hj⟩ := j
     obtain ⟨r, hr⟩ := r
-    -- a level of `R j` that is not the leaf of a component is outside the range of `e j`
-    have hr' : r ∉ range (e j) := by
-      rintro ⟨x | x, rfl⟩
-      · exact hr rfl
-      · obtain ⟨a, rfl⟩ := x
-        exact hy ⟨a, rangeNeckLeaf_apply ..⟩
-    exact (hR j hj r hr').trans
+    exact (hR j hj r (notMem_range_of_spliceNecksInr_notMem_range_rangeNeckLeaf _ _ _ _ hj hr
+      hy)).trans
       (natCard_parent_eq_some_le_natCard_spliceNecks_inr (R := R) ⟨j, hj⟩ ⟨r, hr⟩)
 
 end spliceAllNeckTrees
