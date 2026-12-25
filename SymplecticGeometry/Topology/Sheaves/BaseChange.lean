@@ -127,7 +127,8 @@ so is the base change isomorphism, for local homeomorphisms `f` and `g`.
   `TopCat.Sheaf.homEquiv_map_comp_pullbackPushforwardBaseChange_app_comp` gives the adjoint
   transpose of a composite through the base change morphism.
 * `TopCat.Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app`: the
-  same on sections over an open of `Y`.
+  same on sections over an open of `Y`; its primed form writes out the identifications
+  `TopCat.Sheaf.pushforwardObjObjIso` of the sections of the two pushforwards.
 * `TopologicalSpace.Opens.pullbackPushforwardBaseChange`: the base change morphism of the square
   `TopologicalSpace.Opens.ofHomRestrictPreimage_comp_inclusion'`, formed by the restriction of `f`
   over an open `V` and the inclusions of `V` and `f⁻¹ V`.
@@ -303,6 +304,29 @@ theorem pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_a
   rw [pullbackPushforwardUnit_def, pullbackPushforwardUnit_def]
   -- `e` and `q`, `r` state the two sides with their objects written as unfolded pushforwards
   exact e.trans (congrArg₂ (· ≫ ·) q r)
+
+/-- `TopCat.Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app`
+with the identifications `TopCat.Sheaf.pushforwardObjObjIso` written out: the sections of `i_* G`
+over `W` are read as those of `G` over `i⁻¹ W`, and those of `i'_* f'^* G` over `f⁻¹ W` as those
+of `f'^* G` over `i'⁻¹ (f⁻¹ W)`. -/
+@[reassoc]
+theorem pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app'
+    (h : f' ≫ i = i' ≫ f) (G : Y'.Sheaf A) (W : Opens Y) :
+    (pullbackPushforwardUnit f ((pushforward A i).obj G)).app (op W) ≫
+        ((pullbackPushforwardBaseChange A h).app G).hom.app (op ((Opens.map f).obj W)) ≫
+          (pushforwardObjObjIso i' ((pullback A f').obj G) ((Opens.map f).obj W)).hom =
+      (pushforwardObjObjIso i G W).hom ≫
+        (pullbackPushforwardUnit f' G).app (op ((Opens.map i).obj W)) ≫
+          ((pullback A f').obj G).presheaf.map
+            (eqToHom (X := op ((Opens.map f').obj ((Opens.map i).obj W)))
+              (Y := op ((Opens.map i').obj ((Opens.map f).obj W)))
+              (by rw [← Opens.map_comp_obj, ← Opens.map_comp_obj, h])) := by
+  rw [pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def]
+  -- the two identities are those of sections that agree only after unfolding the pushforwards,
+  -- so `rw` does not find them
+  exact (Category.assoc _ _ _).symm.trans ((Category.comp_id _).trans
+    ((pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app A h G W).trans
+      (Category.id_comp _).symm))
 
 /-- At a point `x` of `X`, not necessarily in the range of `i'`, the base change morphism
 `f^* i_* G ⟶ i'_* f'^* G` of a commutative square `f' ≫ i = i' ≫ f`, preceded by
