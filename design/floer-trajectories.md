@@ -1665,7 +1665,8 @@ Issues of the comparison, in build order:
 1. `Sobolev/Comparison.lean`. Needs nothing new.
 2. `Sobolev/SphereComparison.lean`. Needs nothing new.
 3. `Sobolev/Frame/Basic.lean`. Waits for 1.
-4. `Sobolev/FrameExists.lean`. Waits for 3; split again if it is large.
+4. `Sobolev/FrameExists.lean`. Waits for 3 and for issue 5 of the decay at
+   the ends (`Sobolev/EndDecay.lean`); split again if it is large.
 5. `Sobolev/Decay.lean`. Waits for 3.
 6. `Sobolev/Weighted.lean`. Waits for 2, 5 and 9.
 7. `Sobolev/Fredholm.lean`. Waits for 6.
