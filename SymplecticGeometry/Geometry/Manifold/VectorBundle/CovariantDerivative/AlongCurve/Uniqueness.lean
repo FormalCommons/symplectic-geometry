@@ -41,6 +41,8 @@ which compares inner products instead.
 
 * `CovariantDerivative.hasDerivAt_sectionCoord_of_alongCurve_add_eq_zero`: the linear ODE that the
   chart reading of a solution satisfies.
+* `CovariantDerivative.alongCurve_add_add_eq_zero`: the sum of two solutions at a parameter is a
+  solution there.
 * `CovariantDerivative.eq_of_alongCurve_add_eq_zero`: two solutions on a preconnected parameter
   set that agree at one parameter agree on the whole set.
 
@@ -94,6 +96,19 @@ theorem hasDerivAt_sectionCoord_of_alongCurve_add_eq_zero {γ : 𝕜 → M}
   simp only [add_apply, ContinuousLinearMap.flip_apply]
   rw [neg_eq_iff_add_eq_zero, hcoord]
   abel
+
+/-- The sum of two solutions of `cov.alongCurve γ V + A V = 0` at `s`, both differentiable at `s`
+into the tangent bundle, is a solution at `s`. -/
+theorem alongCurve_add_add_eq_zero {γ : 𝕜 → M}
+    {A : ∀ s, TangentSpace I (γ s) →L[𝕜] TangentSpace I (γ s)} {V W : ∀ s, TangentSpace I (γ s)}
+    {s : 𝕜} (hV : MDifferentiableAt 𝓘(𝕜) I.tangent (fun r ↦ TotalSpace.mk' E (γ r) (V r)) s)
+    (hW : MDifferentiableAt 𝓘(𝕜) I.tangent (fun r ↦ TotalSpace.mk' E (γ r) (W r)) s)
+    (hV₀ : cov.alongCurve γ V s + A s (V s) = 0) (hW₀ : cov.alongCurve γ W s + A s (W s) = 0) :
+    cov.alongCurve γ (fun r ↦ V r + W r) s + A s (V s + W s) = 0 := by
+  have hx := FiberBundle.mem_baseSet_trivializationAt E (TangentSpace I) (γ s)
+  rw [alongCurve_add cov γ V W (differentiableAt_sectionCoord γ V hV hx)
+    (differentiableAt_sectionCoord γ W hW hx), map_add]
+  linear_combination (norm := module) hV₀ + hW₀
 
 end Chart
 

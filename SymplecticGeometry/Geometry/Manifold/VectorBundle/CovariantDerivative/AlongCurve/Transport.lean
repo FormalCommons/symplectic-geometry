@@ -111,20 +111,6 @@ private lemma solutionAlongCurve_solutionAlongCurve (s₀ s₁ s₂ : ℝ) (v : 
   (eq_solutionAlongCurve cov hγ hA (mdifferentiableAt_solutionAlongCurve cov hγ hA s₀ v)
     (solutionAlongCurve_spec cov hγ hA s₀ v).2.2 s₁ s₂).symm
 
-omit [T2Space M] [ContMDiffCovariantDerivative cov ∞] in
-/-- The sum of two solutions of `cov.alongCurve γ V + A V = 0` at `s`, both differentiable at `s`
-into the tangent bundle, is a solution at `s`. -/
-theorem alongCurve_add_add_eq_zero {V W : ∀ s, TangentSpace I (γ s)} {s : ℝ}
-    (hV : MDifferentiableAt 𝓘(ℝ) I.tangent (fun r ↦ TotalSpace.mk' E (γ r) (V r)) s)
-    (hW : MDifferentiableAt 𝓘(ℝ) I.tangent (fun r ↦ TotalSpace.mk' E (γ r) (W r)) s)
-    (hV₀ : cov.alongCurve γ V s + A s (V s) = 0) (hW₀ : cov.alongCurve γ W s + A s (W s) = 0) :
-    cov.alongCurve γ (fun r ↦ V r + W r) s + A s (V s + W s) = 0 := by
-  have : ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I := .of_le (n := ∞) (by simp)
-  have hx := FiberBundle.mem_baseSet_trivializationAt E (TangentSpace I) (γ s)
-  rw [alongCurve_add cov γ V W (TauCeti.Manifold.differentiableAt_sectionCoord γ V hV hx)
-    (TauCeti.Manifold.differentiableAt_sectionCoord γ W hW hx), map_add]
-  linear_combination (norm := module) hV₀ + hW₀
-
 private lemma solutionAlongCurve_add (s₀ s : ℝ) (v w : TangentSpace I (γ s₀)) :
     solutionAlongCurve cov hγ hA s₀ (v + w) s =
       solutionAlongCurve cov hγ hA s₀ v s + solutionAlongCurve cov hγ hA s₀ w s := by
