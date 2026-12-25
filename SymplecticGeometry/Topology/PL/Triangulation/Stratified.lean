@@ -1,0 +1,320 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Topology.PL.Triangulation.Basic
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
+
+/-!
+# Triangulations whose subcomplexes triangulate the closed strata of a map
+
+Let `t` be an ordered triangulation of a space `M` and `stratum : M → I` a map to a preorder. A
+family `L : I → PreAbstractSimplicialComplex t.ι` triangulates the closed strata of `stratum` when
+`stratum x ≤ s` exactly when `t.e.symm x` lies in the polyhedron of `L s`. The first section
+derives what this condition gives alone, or together with `L s ≤ t.K` for every `s`: the closed
+stratum of `s` is the image of the polyhedron of `L s`, a face of `t.K` lies in `L s` exactly when
+the points it carries lie in the closed stratum, so that `L` is monotone, `L ⊤` is all of `t.K`,
+and `L` is determined by `stratum`; and two such families in two triangulations correspond under a
+bijection of vertices that induces the identity of `M`.
+
+A **stratified PL triangulation**
+(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation t₀ stratum`) is a new ordered
+triangulation of `M` itself, for which the identity of `M` is a piecewise-linear homeomorphism
+from `t₀`, together with such a family of subcomplexes. The space is `M` by the type of the field
+`triangulation`, so that no definitional unfolding is needed to compare the two triangulations.
+
+The identity is recorded as the field `isPLMap_id`, that it is piecewise linear from `t₀` to the
+new triangulation; the inverse direction follows (`OrderedTriangulation.IsPLMap.symm`), and the
+identity as a piecewise-linear homeomorphism is
+`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.toPLHomeomorph`. A stratified
+PL triangulation is determined by its triangulation
+(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.ext`): the subcomplex of a
+stratum consists of the faces whose points all lie in the closed stratum
+(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.mem_subcomplex_iff`).
+
+Cells (`SymplecticGeometry.PLCell`, in
+`SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Basic.lean`) have fields of this form, and
+their PL triangulations (`SymplecticGeometry.PLCell.PLTriangulation`, in
+`SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/PLTriangulation/Basic.lean`) are stratified
+PL triangulations.
+
+## Main definitions
+
+* `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation`: stratified PL
+  triangulations.
+* `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.toPLHomeomorph`: the
+  identity, as a piecewise-linear homeomorphism from the reference triangulation to a stratified
+  PL triangulation.
+
+## Main results
+
+* `SymplecticGeometry.OrderedTriangulation.preimage_Iic_of_stratum_le_iff`,
+  `SymplecticGeometry.OrderedTriangulation.mem_iff_of_stratum_le_iff`,
+  `SymplecticGeometry.OrderedTriangulation.le_of_stratum_le_iff`,
+  `SymplecticGeometry.OrderedTriangulation.apply_top_of_stratum_le_iff`: a family of subcomplexes
+  that triangulates the closed strata of a map gives each closed stratum as the image of a
+  polyhedron, has as faces the faces whose points lie in the closed stratum, is monotone, and is
+  the whole complex at a greatest index.
+* `SymplecticGeometry.OrderedTriangulation.eq_of_stratum_le_iff`: two such families for the same
+  map in the same triangulation are equal.
+* `SymplecticGeometry.OrderedTriangulation.map_eq_of_stratum_le_iff`: two such families for the
+  same map, in two triangulations, correspond under a bijection of vertices that induces the
+  identity.
+* `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.preimage_Iic`,
+  `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.subcomplex_mono`,
+  `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.subcomplex_top`,
+  `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.mem_subcomplex_iff`: these
+  facts for a stratified PL triangulation.
+* `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.ext`: a stratified PL
+  triangulation is determined by its triangulation.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), §8.7, proof of Lemma 8.7.7][Pardon2016]
+  (numbered as in arXiv:1309.2370v6)
+* [C. P. Rourke, B. J. Sanderson,
+  *Introduction to Piecewise-Linear Topology*][RourkeSanderson1972], Chapters 1–2
+-/
+
+public section
+
+noncomputable section
+
+open Set
+
+namespace SymplecticGeometry
+
+namespace OrderedTriangulation
+
+/-! ### Subcomplexes that triangulate the closed strata of a map
+
+The lemmas of this section hold for any map `stratum : M → I` to a preorder and any family `L` of
+subcomplexes of the complex of an ordered triangulation `t` of `M` such that `stratum x ≤ s`
+exactly when `t.e.symm x` lies in the polyhedron of `L s`. -/
+
+section StratumLeIff
+
+variable {M : Type*} [TopologicalSpace M] (t : OrderedTriangulation M) {I : Type*} [Preorder I]
+  {stratum : M → I} {L : I → PreAbstractSimplicialComplex t.ι}
+
+/-- If `stratum x ≤ s` exactly when `t.e.symm x` lies in the polyhedron of `L s`, then the closed
+stratum of `s` is the image under `t.e` of the polyhedron of `L s`. -/
+theorem preimage_Iic_of_stratum_le_iff
+    (h : ∀ x s, stratum x ≤ s ↔
+      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
+    (s : I) :
+    stratum ⁻¹' Iic s = t.e '' AbstractSimplicialComplex.realizationPolyhedron t.K (L s) := by
+  rw [t.e.image_eq_preimage_symm]
+  exact Set.ext fun x => h x s
+
+/-- If `stratum x ≤ s` exactly when `t.e.symm x` lies in the polyhedron of `L s`, then
+`stratum x ≤ s` exactly when the support of the barycentric coordinates of `t.e.symm x` is a face
+of `L s`. -/
+theorem stratum_le_iff_support_mem_of_stratum_le_iff
+    (h : ∀ x s, stratum x ≤ s ↔
+      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
+    (x : M) (s : I) : stratum x ≤ s ↔ (t.e.symm x).val.support ∈ L s :=
+  (h x s).trans AbstractSimplicialComplex.mem_realizationPolyhedron
+
+/-- If `stratum x ≤ s` exactly when `t.e.symm x` lies in the polyhedron of `L s`, then every face
+`σ` of `t.K` is the support of the barycentric coordinates of `t.e.symm x` for some point `x`,
+and `stratum x ≤ s` exactly when `σ` is a face of `L s`. -/
+theorem exists_support_eq_of_stratum_le_iff
+    (h : ∀ x s, stratum x ≤ s ↔
+      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
+    {σ : Finset t.ι} (hσ : σ ∈ t.K.toPreAbstractSimplicialComplex) :
+    ∃ x : M, (t.e.symm x).val.support = σ ∧ ∀ s, stratum x ≤ s ↔ σ ∈ L s := by
+  obtain ⟨y, hy⟩ := AbstractSimplicialComplex.exists_support_eq hσ
+  have hx : (t.e.symm (t.e y)).val.support = σ := by rw [Homeomorph.symm_apply_apply, hy]
+  exact ⟨t.e y, hx, fun s => hx ▸ t.stratum_le_iff_support_mem_of_stratum_le_iff h _ s⟩
+
+/-- If each `L s` is a subcomplex of `t.K` and `stratum x ≤ s` exactly when `t.e.symm x` lies in
+the polyhedron of `L s`, then `σ` is a face of `L s` exactly when it is a face of `t.K` and every
+point `x` whose barycentric coordinates `t.e.symm x` have support `σ` has `stratum x ≤ s`. -/
+theorem mem_iff_of_stratum_le_iff (hL : ∀ s, L s ≤ t.K.toPreAbstractSimplicialComplex)
+    (h : ∀ x s, stratum x ≤ s ↔
+      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
+    {σ : Finset t.ι} {s : I} :
+    σ ∈ L s ↔ σ ∈ t.K.toPreAbstractSimplicialComplex ∧
+      ∀ x : M, (t.e.symm x).val.support = σ → stratum x ≤ s := by
+  refine ⟨fun hσ => ⟨hL s hσ, fun x hx =>
+    (t.stratum_le_iff_support_mem_of_stratum_le_iff h x s).mpr (hx ▸ hσ)⟩, fun ⟨hσ, hs⟩ => ?_⟩
+  obtain ⟨x, hx, hxs⟩ := t.exists_support_eq_of_stratum_le_iff h hσ
+  exact (hxs s).mp (hs x hx)
+
+/-- If each `L s` is a subcomplex of `t.K` and `stratum x ≤ s` exactly when `t.e.symm x` lies in
+the polyhedron of `L s`, then `L` is monotone. -/
+theorem le_of_stratum_le_iff (hL : ∀ s, L s ≤ t.K.toPreAbstractSimplicialComplex)
+    (h : ∀ x s, stratum x ≤ s ↔
+      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
+    {s s' : I} (hss' : s ≤ s') : L s ≤ L s' := by
+  intro σ hσ
+  obtain ⟨x, -, hx⟩ := t.exists_support_eq_of_stratum_le_iff h (hL s hσ)
+  exact (hx s').mp (((hx s).mpr hσ).trans hss')
+
+/-- If each `L s` is a subcomplex of `t.K` and `stratum x ≤ s` exactly when `t.e.symm x` lies in
+the polyhedron of `L s`, then `L ⊤` is the whole of `t.K`. -/
+theorem apply_top_of_stratum_le_iff [OrderTop I]
+    (hL : ∀ s, L s ≤ t.K.toPreAbstractSimplicialComplex)
+    (h : ∀ x s, stratum x ≤ s ↔
+      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s)) :
+    L ⊤ = t.K.toPreAbstractSimplicialComplex := by
+  refine le_antisymm (hL ⊤) fun σ hσ => ?_
+  obtain ⟨x, -, hx⟩ := t.exists_support_eq_of_stratum_le_iff h hσ
+  exact (hx ⊤).mp le_top
+
+/-- If the families `L` and `L'` of subcomplexes of `t.K` both triangulate the closed strata of
+the same map `stratum`, in the sense of the hypotheses of `mem_iff_of_stratum_le_iff`, then they
+are equal. -/
+theorem eq_of_stratum_le_iff {L' : I → PreAbstractSimplicialComplex t.ι}
+    (hL : ∀ s, L s ≤ t.K.toPreAbstractSimplicialComplex)
+    (h : ∀ x s, stratum x ≤ s ↔
+      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
+    (hL' : ∀ s, L' s ≤ t.K.toPreAbstractSimplicialComplex)
+    (h' : ∀ x s, stratum x ≤ s ↔
+      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L' s)) :
+    L = L' :=
+  funext fun _ => SetLike.ext fun _ =>
+    (t.mem_iff_of_stratum_le_iff hL h).trans (t.mem_iff_of_stratum_le_iff hL' h').symm
+
+variable {t} {t' : OrderedTriangulation M} {L' : I → PreAbstractSimplicialComplex t'.ι} in
+/-- Let `t` and `t'` be ordered triangulations of `M` and `g` a bijection of their vertices that
+carries the faces of `t.K` onto those of `t'.K` and pushes the barycentric coordinates of each
+point in `t` forward to its coordinates in `t'`. If the families `L` and `L'` of subcomplexes of
+`t.K` and `t'.K` both triangulate the closed strata of the same map `stratum`, then `g` carries
+each `L s` onto `L' s`. -/
+theorem map_eq_of_stratum_le_iff (g : t.ι ≃ t'.ι)
+    (hg : t.K.toPreAbstractSimplicialComplex.map g = t'.K.toPreAbstractSimplicialComplex)
+    (hx : ∀ x, (t'.e.symm x).val = Finsupp.mapDomain g (t.e.symm x).val)
+    (hL : ∀ s, L s ≤ t.K.toPreAbstractSimplicialComplex)
+    (h : ∀ x s, stratum x ≤ s ↔
+      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
+    (hL' : ∀ s, L' s ≤ t'.K.toPreAbstractSimplicialComplex)
+    (h' : ∀ x s, stratum x ≤ s ↔
+      t'.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t'.K (L' s))
+    (s : I) : (L s).map g = L' s := by
+  classical
+  have hsupp (x : M) : (t'.e.symm x).val.support = (t.e.symm x).val.support.map g.toEmbedding := by
+    rw [hx, Finsupp.mapDomain_support_of_injective g.injective, Finset.map_eq_image,
+      Equiv.coe_toEmbedding]
+  refine SetLike.ext fun σ => ?_
+  rw [PreAbstractSimplicialComplex.mem_map_equiv_iff, t.mem_iff_of_stratum_le_iff hL h,
+    t'.mem_iff_of_stratum_le_iff hL' h', ← hg, PreAbstractSimplicialComplex.mem_map_equiv_iff]
+  refine and_congr_right fun _ => forall_congr' fun x => imp_congr_left ?_
+  rw [hsupp]
+  generalize (t.e.symm x).val.support = τ
+  constructor <;> rintro rfl <;> simp [Finset.map_map]
+
+end StratumLeIff
+
+/-! ### Stratified PL triangulations -/
+
+universe u v
+
+variable {M : Type u} [TopologicalSpace M] {I : Type v} [Preorder I]
+
+/-- A **stratified PL triangulation** of a space `M` with an ordered triangulation `t₀` and a map
+`stratum : M → I` to a preorder: an ordered triangulation of `M` for which the identity of `M` is
+piecewise linear from `t₀`, with, for each `s : I`, a subcomplex of its triangulating complex
+whose polyhedron is the closed stratum `stratum ⁻¹' Iic s`. -/
+structure StratifiedPLTriangulation (t₀ : OrderedTriangulation M) (stratum : M → I) where
+  /-- The new triangulation of `M`. -/
+  triangulation : OrderedTriangulation M
+  /-- The identity is piecewise linear from the reference triangulation to the new one. -/
+  isPLMap_id : t₀.IsPLMap triangulation id
+  /-- The subcomplex that triangulates each closed stratum. -/
+  subcomplex : I → PreAbstractSimplicialComplex triangulation.ι
+  /-- The subcomplexes are subcomplexes of the triangulating complex. -/
+  subcomplex_le : ∀ s, subcomplex s ≤ triangulation.K.toPreAbstractSimplicialComplex
+  /-- A point lies in the closed stratum of `s` exactly when the inverse of the triangulation
+  homeomorphism sends it into the polyhedron of `subcomplex s`. -/
+  stratum_le_iff : ∀ x s, stratum x ≤ s ↔
+    triangulation.e.symm x ∈
+      AbstractSimplicialComplex.realizationPolyhedron triangulation.K (subcomplex s)
+
+namespace StratifiedPLTriangulation
+
+variable {t₀ : OrderedTriangulation M} {stratum : M → I} (T : t₀.StratifiedPLTriangulation stratum)
+
+/-- The identity of `M`, as a piecewise-linear homeomorphism from the reference triangulation to
+the triangulation of a stratified PL triangulation. -/
+def toPLHomeomorph : PLHomeomorph t₀ T.triangulation where
+  toHomeomorph := Homeomorph.refl M
+  isPLMap := T.isPLMap_id
+
+@[simp]
+theorem coe_toPLHomeomorph : ⇑T.toPLHomeomorph = id :=
+  (rfl)
+
+@[simp]
+theorem coe_toPLHomeomorph_symm : ⇑T.toPLHomeomorph.symm = id :=
+  funext fun x => by simpa using T.toPLHomeomorph.symm_apply_apply x
+
+/-- The identity is piecewise linear from the triangulation of a stratified PL triangulation to
+the reference triangulation. -/
+theorem isPLMap_id_symm : T.triangulation.IsPLMap t₀ id := by
+  simpa using T.toPLHomeomorph.symm.isPLMap_coe
+
+/-- A closed stratum is the image, under the triangulation homeomorphism of a stratified PL
+triangulation, of the polyhedron of its subcomplex. -/
+theorem preimage_Iic (s : I) :
+    stratum ⁻¹' Iic s =
+      T.triangulation.e '' AbstractSimplicialComplex.realizationPolyhedron T.triangulation.K
+        (T.subcomplex s) :=
+  T.triangulation.preimage_Iic_of_stratum_le_iff T.stratum_le_iff s
+
+/-- A point lies in the closed stratum of `s` exactly when the support of its barycentric
+coordinates in a stratified PL triangulation is a face of the subcomplex of `s`. -/
+theorem stratum_le_iff_support_mem (x : M) (s : I) :
+    stratum x ≤ s ↔ (T.triangulation.e.symm x).val.support ∈ T.subcomplex s :=
+  T.triangulation.stratum_le_iff_support_mem_of_stratum_le_iff T.stratum_le_iff x s
+
+/-- Every face `σ` of the triangulating complex of a stratified PL triangulation is the support of
+the barycentric coordinates of some point `x`, and the stratum of such a point lies below `s`
+exactly when `σ` is a face of the subcomplex of `s`. -/
+theorem exists_support_eq {σ : Finset T.triangulation.ι}
+    (hσ : σ ∈ T.triangulation.K.toPreAbstractSimplicialComplex) :
+    ∃ x : M, (T.triangulation.e.symm x).val.support = σ ∧
+      ∀ s, stratum x ≤ s ↔ σ ∈ T.subcomplex s :=
+  T.triangulation.exists_support_eq_of_stratum_le_iff T.stratum_le_iff hσ
+
+/-- A set `σ` is a face of the subcomplex of `s` in a stratified PL triangulation exactly when it
+is a face of the triangulating complex and every point `x` whose barycentric coordinates have
+support `σ` lies in the closed stratum of `s`. -/
+theorem mem_subcomplex_iff {σ : Finset T.triangulation.ι} {s : I} :
+    σ ∈ T.subcomplex s ↔ σ ∈ T.triangulation.K.toPreAbstractSimplicialComplex ∧
+      ∀ x : M, (T.triangulation.e.symm x).val.support = σ → stratum x ≤ s :=
+  T.triangulation.mem_iff_of_stratum_le_iff T.subcomplex_le T.stratum_le_iff
+
+/-- A stratified PL triangulation is determined by its triangulation: the subcomplexes are then
+fixed by `mem_subcomplex_iff`. -/
+@[ext]
+theorem ext {T T' : t₀.StratifiedPLTriangulation stratum}
+    (h : T.triangulation = T'.triangulation) : T = T' := by
+  cases T with | mk t _ L hL hLs
+  cases T' with | mk t' _ L' hL' hL's
+  obtain rfl : t = t' := h
+  obtain rfl : L = L' := t.eq_of_stratum_le_iff hL hLs hL' hL's
+  rfl
+
+/-- The subcomplexes of a stratified PL triangulation are monotone in the stratum. -/
+theorem subcomplex_mono {s s' : I} (hss' : s ≤ s') : T.subcomplex s ≤ T.subcomplex s' :=
+  T.triangulation.le_of_stratum_le_iff T.subcomplex_le T.stratum_le_iff hss'
+
+/-- The subcomplex of the greatest stratum of a stratified PL triangulation is the whole
+triangulating complex. -/
+theorem subcomplex_top [OrderTop I] :
+    T.subcomplex ⊤ = T.triangulation.K.toPreAbstractSimplicialComplex :=
+  T.triangulation.apply_top_of_stratum_le_iff T.subcomplex_le T.stratum_le_iff
+
+end StratifiedPLTriangulation
+
+end OrderedTriangulation
+
+end SymplecticGeometry
+
+end

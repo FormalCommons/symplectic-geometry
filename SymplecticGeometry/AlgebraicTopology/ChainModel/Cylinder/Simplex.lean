@@ -61,7 +61,11 @@ the positions in `V` of the vertices of `σ`
 
 ## Main results
 
-* `SymplecticGeometry.PLCell.weights_cylinderFaceAtOneSimplexIso_apply`: the map of points.
+* `SymplecticGeometry.PLCell.coe_eq_univ_of_card_face_simplex_eq`: the only face of the
+  triangulation of the standard `n`-simplex with `n + 1` vertices is the set of all vertices.
+* `SymplecticGeometry.PLCell.weights_cylinderFaceAtOneSimplexIso_apply`,
+  `SymplecticGeometry.PLCell.fst_inv_cylinderFaceAtOneSimplexIso_apply`: the map of points and
+  its inverse.
 * `SymplecticGeometry.PLCell.mem_coe_cylinderFaceAtOneSimplexIso_idxIso_apply_iff`,
   `SymplecticGeometry.PLCell.card_coe_cylinderFaceAtOneSimplexIso_idxIso_apply`: the map of
   indices.
@@ -106,6 +110,13 @@ theorem card_face_simplex_eq (σ : Face (simplex.{u} n).triangulation.K) :
   (Nat.sub_one_add_one (Finset.card_ne_zero.mpr
     (TauCeti.AbstractSimplicialComplex.mem_top_iff.mp σ.property))).symm
 
+/-- **The top face of the triangulation of the standard `n`-simplex is unique.** A face of the
+triangulation of the standard `n`-simplex with `n + 1` vertices is the set of all vertices. -/
+theorem coe_eq_univ_of_card_face_simplex_eq {σ : Face (simplex.{u} n).triangulation.K}
+    (h : σ.val.card = n + 1) : σ.val = (Finset.univ : Finset (ULift.{u} (Fin (n + 1)))) :=
+  Finset.eq_univ_of_card (α := ULift.{u} (Fin (n + 1))) σ.val
+    (by rw [h, Fintype.card_ulift, Fintype.card_fin])
+
 /-- **The face of the cylinder on the standard `n`-simplex at `σ × {1}` is the standard simplex of
 dimension `σ.card - 1`.** It is `cylinderFaceAtOneIso σ`, onto the standard simplex on the
 vertices of `σ`, followed by the isomorphism of standard simplices along the inverse of the
@@ -140,6 +151,26 @@ theorem weights_cylinderFaceAtOneSimplexIso_apply (σ : Face (simplex.{u} n).tri
     OrderIso.toEquiv_symm, Equiv.symm_symm, OrderIso.coe_toEquiv,
     weights_cylinderFaceAtOneIso_apply, OrderIso.trans_apply, Finset.coe_orderIsoOfFin_apply,
     ULift.orderIso_apply]
+
+/-- The inverse of the isomorphism from the face of the cylinder on the standard simplex at
+`σ × {1}` to a standard simplex sends a point `y` to a point `(x, 1)` where `x` is `y` with its
+weights pushed forward along the increasing enumeration of `σ`. -/
+@[simp]
+theorem fst_inv_cylinderFaceAtOneSimplexIso_apply (σ : Face (simplex.{u} n).triangulation.K)
+    (y : simplex.{u} (σ.val.card - 1)) :
+    (inv (cylinderFaceAtOneSimplexIso σ) y).val.1 =
+      Convexity.StdSimplex.map
+        (simplexEnum ⟨σ.val, TauCeti.AbstractSimplicialComplex.mem_top_iff.mp σ.property⟩) y := by
+  rw [cylinderFaceAtOneSimplexIso_def, IsIso.inv_comp, comp_apply, inv_stdSimplexCongr,
+    coe_stdSimplexCongr]
+  have h := e_symm_fst_inv_cylinderFaceAtOneIso_apply (σ := σ) (Convexity.StdSimplex.map
+      (ULift.orderIso.trans (σ.val.orderIsoOfFin (card_face_simplex_eq σ))).symm.toEquiv.symm y)
+  rw [coe_simplex_triangulation_e_symm_apply, Convexity.StdSimplex.weights_map,
+    ← Finsupp.mapDomain_comp] at h
+  refine Convexity.StdSimplex.ext (h.trans ?_)
+  refine (congrArg (Finsupp.mapDomain · _) (funext fun i ↦ ?_)).trans
+    (Convexity.StdSimplex.weights_map _ _).symm
+  exact coe_orderIsoOfFin_simplexEnum _ i
 
 variable {σ : Face (simplex.{u} n).triangulation.K}
 
