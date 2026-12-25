@@ -83,10 +83,14 @@ variable (P : CirclePair.{u}) {Q : CirclePair.{u}}
 def lineBundleSubset : Set (TopCat.of (TotalSpace (ULift.{u} ℂ) (lineBundle P))) :=
   TotalSpace.proj ⁻¹' baseSubset P
 
+-- So that simp can use it, the membership is stated in `Set (TotalSpace _ _)` rather than in the
+-- type of `lineBundleSubset P`, whose `(TopCat.of _).carrier` simp reduces in the goal but not
+-- when it indexes a lemma.
 variable {P} in
 @[simp]
 theorem mem_lineBundleSubset_iff {v : TotalSpace (ULift.{u} ℂ) (lineBundle P)} :
-    v ∈ lineBundleSubset P ↔ v.proj ∈ baseSubset P :=
+    Membership.mem (γ := Set (TotalSpace (ULift.{u} ℂ) (lineBundle P))) (lineBundleSubset P) v ↔
+      v.proj ∈ baseSubset P :=
   Iff.rfl
 
 /-- When the subspace $Y'$ of `P` is empty, so is the part of the Borel line bundle over
@@ -153,8 +157,10 @@ theorem lineBundlePair_map_fst (f : P ⟶ Q) :
     TopPair.Hom.fst (lineBundlePair.map f) = TopPair.Hom.fst (thomPairMap f) :=
   TopPair.ofSubsetMap_fst _ _
 
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 /-- On total spaces, the map of pairs of Borel line bundles is `lineBundleMap f`. -/
-@[simp]
 theorem lineBundlePair_map_fst_apply (f : P ⟶ Q) (v : (lineBundlePair.obj P).fst) :
     TopPair.Hom.fst (lineBundlePair.map f) v = lineBundleMap f v :=
   (ConcreteCategory.congr_hom (lineBundlePair_map_fst f) v).trans (thomPairMap_fst_apply f v)
@@ -180,8 +186,10 @@ theorem lineBundleZeroSection_app_fst :
     TopPair.Hom.fst (lineBundleZeroSection.app P) = zeroSectionHom (ULift.{u} ℂ) (lineBundle P) :=
   TopPair.ofSubsetMap_fst _ _
 
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 /-- The zero section sends a point `b` of $B(Y)$ to the zero vector of the fibre over `b`. -/
-@[simp]
 theorem lineBundleZeroSection_app_fst_apply (b : (base.obj P).fst) :
     TopPair.Hom.fst (lineBundleZeroSection.app P) b = zeroSection (ULift.{u} ℂ) (lineBundle P) b :=
   (ConcreteCategory.congr_hom (lineBundleZeroSection_app_fst P) b).trans
@@ -208,8 +216,10 @@ theorem lineBundleProj_app_fst :
     TopPair.Hom.fst (lineBundleProj.app P) = thomPairProj (ULift.{u} ℂ) (lineBundle P) :=
   TopPair.ofSubsetMap_fst _ _
 
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 /-- The projection sends a vector of the Borel line bundle to its base point. -/
-@[simp]
 theorem lineBundleProj_app_fst_apply (v : (lineBundlePair.obj P).fst) :
     TopPair.Hom.fst (lineBundleProj.app P) v = v.proj :=
   (ConcreteCategory.congr_hom (lineBundleProj_app_fst P) v).trans (thomPairProj_apply _ _ v)
@@ -224,9 +234,11 @@ def lineBundlePairToThomPair [IsEmpty (CirclePair.forget.obj P).snd] :
     lineBundlePair.obj P ⟶ thomPair (ULift.{u} ℂ) (lineBundle P) :=
   TopPair.ofSubsetMap (𝟙 _) (by rw [lineBundleSubset_eq_empty]; exact Set.mapsTo_empty _ _)
 
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 variable (P) in
 /-- On total spaces, `lineBundlePairToThomPair P` is the identity. -/
-@[simp]
 theorem lineBundlePairToThomPair_fst [IsEmpty (CirclePair.forget.obj P).snd] :
     TopPair.Hom.fst (lineBundlePairToThomPair P) = 𝟙 _ :=
   TopPair.ofSubsetMap_fst _ _
@@ -263,9 +275,13 @@ def sphereBundleInclHom : totalSpace P ⟶ TopCat.of (TotalSpace (ULift.{u} ℂ)
   TopCat.ofHom ⟨fun x ↦ sphereBundleHomeomorph P x,
     continuous_subtypeVal.comp (sphereBundleHomeomorph P).continuous⟩
 
+-- So that simp can use it, the map is applied as a `C(totalSpace P, TotalSpace _ _)` rather than
+-- in the type of `sphereBundleInclHom P`, whose `(TopCat.of _).carrier` simp reduces in the goal
+-- but not when it indexes a lemma.
 @[simp]
 theorem sphereBundleInclHom_apply (x : totalSpace P) :
-    sphereBundleInclHom P x = sphereBundleHomeomorph P x :=
+    DFunLike.coe (F := C(totalSpace P, TotalSpace (ULift.{u} ℂ) (lineBundle P)))
+      (sphereBundleInclHom P).hom x = sphereBundleHomeomorph P x :=
   (rfl)
 
 variable (P) in

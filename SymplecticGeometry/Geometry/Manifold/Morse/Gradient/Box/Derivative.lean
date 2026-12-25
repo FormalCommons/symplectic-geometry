@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
 public import TauCeti.Geometry.Manifold.Morse.Index
 public import SymplecticGeometry.Analysis.Normed.Operator.ConeGraph
-import SymplecticGeometry.Algebra.Order.Floor.Semiring
+import SymplecticGeometry.Algebra.Order.Archimedean.Basic
 import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.Dynamics.LambdaLemma.Derivative
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.LambdaLemma
