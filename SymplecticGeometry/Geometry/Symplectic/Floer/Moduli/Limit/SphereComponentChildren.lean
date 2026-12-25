@@ -355,8 +355,8 @@ attached, whose root sphere takes at `∞` the value of `L.w₀` at `z`, with a 
 levels to those of `T` that sends its root to a level found at `z`, keeps the points of the other
 levels and the parent relation, and carries its spheres to those of `T`; and let `SB z`, `fB z`
 be the same at the bubbling points `z` of the chart at `∞` with `|z| < L.r⁻¹`, the root of
-`SB z` being sent to a level found at the point `1 / z` of the affine chart. This is what
-`SphereBubbleTreeLimit.exists_bubbleLevelTree` gives. Let `b k ν`, for `k` in a finite type, be
+`SB z` being sent to a level found at the point `1 / z` of the affine chart. Such data are
+given by `SphereBubbleTreeLimit.exists_bubbleLevelTree`. Let `b k ν`, for `k` in a finite type, be
 children of `a ν`, read through `g' k ν` with their node toward `a ν` at `∞`, whose values there
 tend to `v k`, and let `y k ν` be the point of `b k ν` on `a ν`, read through `g ν`, eventually.
 

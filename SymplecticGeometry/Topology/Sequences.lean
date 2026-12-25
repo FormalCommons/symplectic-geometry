@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Sequences
-import Mathlib.Topology.Constructions
 import TauCeti.Order.Filter.AtTopBot
 
 /-!
