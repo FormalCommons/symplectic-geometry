@@ -845,8 +845,9 @@ theorem IsGluingTower.isBrokenChainRecord_of_isBrokenEndChainsChart
     · exact Or.inl rfl
 
 variable (D) in
-/-- **The chains of the ends of a broken trajectory, with the record of the broken chain.** Under
-the hypotheses of `BoxChainData.exists_homeomorph_brokenEndChains`, and for levels `lv` that are
+/-- **The chains of the ends of a broken trajectory, with the record of the broken chain.** For data
+that satisfy `BoxChainData.IsBrokenEndChainsSetup`, the hypotheses of
+`BoxChainData.exists_homeomorph_brokenEndChains`, and for levels `lv` that are
 dense between `f ye'` and `f xs'` and of which none in between is a critical value of `f`, where
 `xs' = D.c 1` if `bs` and `xs' = xs` otherwise, `ye' = D.c (n + 1)` if `be` and `ye' = ye`
 otherwise, the conclusions of that theorem hold for a gluing tower `ht` such that moreover the
@@ -855,77 +856,9 @@ chain `P (0, ι y₀, v₀)` broken along the trajectory records a broken trajec
 and for the exit vector `v₀ = z₀` on the last orbit otherwise. -/
 theorem exists_homeomorph_brokenEndChains_isBrokenChainRecord (hMS : IsMorseSmaleGradient g f)
     (bs be : Bool) {n k : ℕ} (hk : n + 1 = bs.toNat + k + be.toNat)
-    (hc : ∀ j ≤ n, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (j + 1)) = 0)
-    (hnd : ∀ j < n, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1 + 1)))
-    (hind : ∀ j < n, 0 < manifoldMorseIndex 𝓘(ℝ, E) f (D.c (j + 1 + 1)))
-    (hind' : ∀ j < n, manifoldMorseIndex 𝓘(ℝ, E) f (D.c (j + 1 + 1)) < Module.finrank ℝ E)
-    {ρ ρ' : ℕ → ℝ} (hρ : ∀ j < n, 0 < ρ j) (hρ' : ∀ j < n, 0 < ρ' j)
-    (hρq : ∀ j < n, closedBall (0 : E) (ρ j) ⊆ (D.B j).q.target)
-    (hU : ∀ j < n, ∀ w ∈ closedBall (0 : E) (ρ j),
-      ((D.B j).q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (j + 1)) ↔
-        (D.B j).P w = 0))
-    (hρq' : ∀ j < n, closedBall (0 : E) (ρ' j) ⊆ (D.B (j + 1)).q.target)
-    (hS' : ∀ j < n, ∀ w ∈ closedBall (0 : E) (ρ' j),
-      ((D.B (j + 1)).q.symm w ∈ Flow.stableSet (negGradientFlow g hf) (D.c (j + 1 + 1)) ↔
-        w ∈ range (D.B (j + 1)).P))
-    (hcc : ∀ j < n, D.c (j + 1) ≠ D.c (j + 1 + 1))
-    (hΦ : D.ReadsFlow) (hr : ∀ j < n, 0 < D.r (j + 1))
-    (hread : ∀ j ≤ n, MapsTo (D.B j).addL
-      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
-      (D.B j).q.target)
-    (hSs : ∀ j ≤ n, ∀ y : (D.B j).stable, ‖y‖ ≤ D.r j →
-      (D.B j).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)))
-    (hUu : ∀ j ≤ n, ∀ y : (D.B j).unstable, ‖y‖ ≤ D.r j →
-      (D.B j).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
-    (hrρ : ∀ j < n, MapsTo (D.B j).addL
-      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
-      (closedBall 0 (ρ j)))
-    (hrρ' : ∀ j < n, MapsTo (D.B (j + 1)).addL
-      (closedBall (0 : (D.B (j + 1)).stable) (D.r (j + 1)) ×ˢ
-        closedBall (0 : (D.B (j + 1)).unstable) (D.r (j + 1)))
-      (closedBall 0 (ρ' j)))
-    (hrρn : be = false → MapsTo (D.B n).addL
-      (closedBall (0 : (D.B n).stable) (D.r n) ×ˢ closedBall (0 : (D.B n).unstable) (D.r n))
-      (closedBall 0 (ρ n)))
-    (hSt₀ : (D.B 0).StableSetOnFactor (D.r 0))
-    (hUnn : be = true → (D.B n).UnstableSetOnFactor (D.r n))
-    (hΦ₀ : IsBoxFlow (D.Φ 0) (D.r 0))
-    {σ : ℝ≥0} (hΦs : FlowBoxEstimates (D.Φ 0) (D.r 0) σ)
-    {κ ε : ℝ≥0} {L : (D.B 0).unstable ≃L[ℝ] (D.B 0).unstable}
-    (hΦ₁ : SlabBoxEstimates (D.Φ 0 1) (D.r 0) κ ε L)
-    {θ : ℝ≥0} (hκ : κ < 1) (hθ : 1 < θ)
-    (hθσ : θ + ε * (1 + σ) ≤ ‖(L.symm : (D.B 0).unstable →L[ℝ] (D.B 0).unstable)‖₊⁻¹)
-    (hσ : κ * σ + ε ≤ θ * σ) (hρ₀ : 0 < D.ρ₀ 0) (hρ₀r : D.ρ₀ 0 ≤ D.r 0)
-    (hflow : ∀ j < n, ∀ᶠ δ in 𝓝[>] 0, IsBoxFlow (D.Φ (j + 1)) δ)
-    (hest : ∀ j < n, ∀ σ : ℝ≥0, 0 < σ → ∃ (κ θ ε S₁ : ℝ≥0)
-      (L : (D.B (j + 1)).unstable ≃L[ℝ] (D.B (j + 1)).unstable),
-      κ < 1 ∧ 1 < θ ∧ σ ≤ S₁ ∧
-      θ + ε * (1 + S₁) ≤
-        ‖(L.symm : (D.B (j + 1)).unstable →L[ℝ] (D.B (j + 1)).unstable)‖₊⁻¹ ∧
-      κ * S₁ + ε ≤ θ * S₁ ∧
-      ∀ᶠ δ in 𝓝[>] 0, FlowBoxEstimates (D.Φ (j + 1)) δ S₁ ∧
-        SlabBoxEstimates (D.Φ (j + 1) 1) δ κ ε L)
-    {x : ℕ → M} (hx : ∀ j < n, x j ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (j + 1)))
-    (hx' : ∀ j < n, Tendsto (fun t ↦ negGradientFlow g hf t (x j)) atTop (𝓝 (D.c (j + 1 + 1))))
-    (hΓ : Γ 0 = D.baseDisc)
-    {y₀ : (D.B 0).stable} (hy₀ : y₀ ≠ 0) (hy₀r : ‖y₀‖ < D.r 0) {xs : M}
-    (hxs : bs = false → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f xs ∧
-      manifoldMorseIndex 𝓘(ℝ, E) f xs = Module.finrank ℝ E ∧
-      (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target ∧
-      (D.B 0).read (y₀, 0) ∈ (negGradientFlow g hf).unstableSet xs)
-    (H₀ : Submodule ℝ (D.B 0).stable)
-    (hH₀ : bs = false →
-      deriv (fun t ↦ (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0 ≠ 0 ∧
-      IsCompl (ℝ ∙ deriv (fun t ↦
-        (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0) H₀)
-    {ye : M}
-    (hye : be = false → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f ye ∧
-      manifoldMorseIndex 𝓘(ℝ, E) f ye = 0 ∧
-      x n ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (n + 1)) ∧
-      Tendsto (fun t ↦ negGradientFlow g hf t (x n)) atTop (𝓝 ye) ∧ 0 < ρ n ∧
-      (∀ w ∈ closedBall (0 : E) (ρ n),
-        (D.B n).q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (n + 1)) →
-          (D.B n).P w = 0) ∧ D.c (n + 1) ≠ ye)
+    {ρ ρ' : ℕ → ℝ} {x : ℕ → M} {y₀ : (D.B 0).stable} {xs : M}
+    {H₀ : Submodule ℝ (D.B 0).stable} {ye : M}
+    (hD : D.IsBrokenEndChainsSetup Γ bs be n ρ ρ' x y₀ xs H₀ ye)
     {I : Type*} {lv : I → ℝ}
     (hdense : Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ⊆ closure (range lv))
     (hlv : ∀ i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)),
@@ -973,13 +906,11 @@ theorem exists_homeomorph_brokenEndChains_isBrokenChainRecord (hMS : IsMorseSmal
   obtain ⟨ρ₁, ρ₀', r', T', Γ', w, S₀, Y, _, S, ι, b, G, P, X, _, A, m, μ, γ, h, T₀, a, K, hρ₁,
       hρ₁le, ht, hΓ', hS₀c, hy₀S₀, hS₀r, hS₀t, hS₀f, hbr, hfac, ha, hSc, hKc, hK0, hKz, e, he,
       heq⟩ :=
-    D.exists_homeomorph_brokenEndChains hMS bs be hk hc hnd hind hind' hρ hρ' hρq hU hρq' hS' hcc
-      hΦ hr hread hSs hUu hrρ hrρ' hrρn hSt₀ hUnn hΦ₀ hΦs hΦ₁ hκ hθ hθσ hσ hρ₀ hρ₀r hflow hest
-      hx hx' hΓ hy₀ hy₀r hxs H₀ hH₀ hye
+    D.exists_homeomorph_brokenEndChains hMS bs be hk hD
   -- At a maximum, the point read from `(y₀, 0)` is not a rest point: its orbit moves.
   have hnc : bs = false → (D.B 0).read (y₀, 0) ∉ criticalPoints 𝓘(ℝ, E) f := fun hbs hc ↦ by
     have hfix := (forall_negGradientFlow_eq_self_iff g hf).2 hc
-    refine (hH₀ hbs).1 ?_
+    refine (hD.slice_start hbs).1 ?_
     simp only [hfix, deriv_const]
   -- The record at an exit vector in `K` that lies on the last orbit when `be` is false.
   have hrec (v₀ : (D.B n).unstable) (hv₀ : v₀ ∈ K)
@@ -988,12 +919,14 @@ theorem exists_homeomorph_brokenEndChains_isBrokenChainRecord (hMS : IsMorseSmal
     have hv₀r := he.subset_closedBall hv₀
     obtain ⟨hs, hP⟩ := hbr y₀ hy₀S₀
     obtain ⟨hfst, -, hexit, hlast⟩ := hP v₀ hv₀r
-    exact ht.isBrokenChainRecord_of_isBrokenEndChainsChart (hΦ.of_le fun _ ↦ le_rfl)
-      (fun j hj ↦ mem_criticalPoints_iff_mfderiv_eq_zero.2 (hc j hj))
-      (hSs 0 (Nat.zero_le _) y₀ hy₀r.le)
-      (hUu n le_rfl v₀ ((mem_closedBall_zero_iff.1 hv₀r).trans (ht.r_le n))) hx hx' hcc he ha.le
-      (fun hbs ↦ (hxs hbs).2.2.2) hnc
-      (fun hbe ↦ ⟨(hye hbe).2.2.1, (hye hbe).2.2.2.1, (hye hbe).2.2.2.2.2.2, hv₀t hbe⟩) hs hv₀
+    exact ht.isBrokenChainRecord_of_isBrokenEndChainsChart (hD.readsFlow.of_le fun _ ↦ le_rfl)
+      (fun j hj ↦ mem_criticalPoints_iff_mfderiv_eq_zero.2 (hD.mfderiv_eq_zero j hj))
+      (hD.read_mem_stableSet 0 (Nat.zero_le _) y₀ hD.norm_y₀_lt.le)
+      (hD.read_mem_unstableSet n le_rfl v₀ ((mem_closedBall_zero_iff.1 hv₀r).trans (ht.r_le n)))
+      hD.x_mem_unstableSet hD.tendsto_x hD.c_ne he ha.le
+      (fun hbs ↦ (hD.maximum_start hbs).2.2.2) hnc
+      (fun hbe ↦ ⟨(hD.minimum_end hbe).2.2.1, (hD.minimum_end hbe).2.2.2.1,
+        (hD.minimum_end hbe).2.2.2.2.2.2, hv₀t hbe⟩) hs hv₀
       ⟨_, hfst⟩ hexit hlast hdense hlv
   refine ⟨ρ₁, ρ₀', r', T', Γ', w, S₀, Y, inferInstance, S, ι, b, G, P, X, inferInstance, A, m, μ,
     γ, h, T₀, a, K, hρ₁, hρ₁le, ht, hΓ', hS₀c, hy₀S₀, hS₀r, hS₀t, hS₀f, hbr, hfac, ha, hSc, hKc,
