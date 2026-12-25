@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.TameUnitaryNormalization
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.SectionAlongMap.Linear
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousLinearMapAt
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 import TauCeti.Analysis.Normed.Operator.Banach
 
@@ -30,7 +30,8 @@ the Hermitian product of the tame structure, and is a symplectic frame for `Im �
 along both ends of the cylinder: there the structure of the flow line is that of a vertex
 (`Floer.PreTrajectory.eventually_J_curve_eq_atTop`, `eventually_J_curve_eq_atBot`), hence
 compatible with `ω` (`Floer.JHSimplex.compatible_vertexJ`), and then the imaginary part of the
-Hermitian product is `ω` (`TauCeti.SmoothTwoForm.Tames.im_hermitianCoreAt_inner_of_invariant`).
+Hermitian product is `ω`, so that the normalization carries `Im ⟪·, ·⟫` to `ω`
+(`TauCeti.SmoothTwoForm.Tames.eval₂_unitaryNormalizationAt_of_invariant`).
 These are the facts that the fields of `Floer.ThickenedTrajectory.CylinderFrame` other than the
 limits at the ends ask for.
 
@@ -192,23 +193,22 @@ theorem exists_isSymplecticFrame_cylinderUnitaryNormalization
       exact σ.compatible_vertexJ _
   have := Module.Finite.of_basis e.toBasis
   refine ⟨max R₁ (-R₂), ⟨?_, fun z v w ↦ ?_⟩⟩
-  · have hjoint := Bundle.contMDiff_totalSpace_mk_uncurry_of_forall (IB := I) (F := E)
-      (V := TangentSpace I) (W := F) (b := x.cylinderMap i)
-      (φ := fun z ↦ (x.cylinderUnitaryNormalization i e Φ₀ z).toLinearMap)
+  · have hjoint := Bundle.contMDiff_totalSpace_mk_apply_of_contMDiff (IB := I) (F := E)
+      (V := TangentSpace I) (G := F) (f := x.cylinderMap i)
+      (L := fun z ↦ x.cylinderUnitaryNormalization i e Φ₀ z)
       (contMDiff_cylinderUnitaryNormalization e hΦ₀ (fun z ↦ (hinv z).bijective.1) hI)
     exact (hjoint.continuous.comp (continuous_subtypeVal.prodMap continuous_id)).congr
-      fun q ↦ congrArg (Bundle.TotalSpace.mk _)
-        (ContinuousLinearMap.IsInvertible.toContinuousLinearEquiv_apply _ _).symm
-  · rw [imInnerSymplecticForm_apply,
-      ← hermitianCoreAt_inner_cylinderUnitaryNormalization e (hinv z).bijective.1 (hI z) v w]
-    -- The values of the frame are those of `x.cylinderUnitaryNormalization i e Φ₀ z`
+      fun q ↦ congrArg (Bundle.TotalSpace.mk (E := TangentSpace I) (x.cylinderMap i q.1.val))
+        (ContinuousLinearMap.IsInvertible.toContinuousLinearEquiv_apply
+          (isInvertible_cylinderUnitaryNormalization e (hinv q.1.val) (hI q.1.val)) q.2).symm
+  · -- The values of the frame are those of `x.cylinderUnitaryNormalization i e Φ₀ z`
     -- (`IsInvertible.toContinuousLinearEquiv_apply`), which `rw` cannot use since the frame is
     -- read in `TangentSpace I _` and the normalization in `E`.
     exact (congrArg₂ (ω.eval₂ (x.cylinderMap i z))
       (ContinuousLinearMap.IsInvertible.toContinuousLinearEquiv_apply _ v)
       (ContinuousLinearMap.IsInvertible.toContinuousLinearEquiv_apply _ w)).trans
-      ((σ.tames _).im_hermitianCoreAt_inner_of_invariant
-        (SmoothTwoForm.invariant_iff.1 (hcomp z.val.1 z.property).invariant _) _ _).symm
+      ((σ.tames _).eval₂_unitaryNormalizationAt_of_invariant e (hinv z).bijective.1 (hI z)
+        (SmoothTwoForm.invariant_iff.1 (hcomp z.val.1 z.property).invariant _) v w)
 
 end ThickenedTrajectory
 
