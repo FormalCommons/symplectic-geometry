@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Topology.ImplicitAtlas.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 public import TauCeti.Topology.Homeomorph.Action
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf
@@ -84,7 +85,7 @@ theorem regLocusStalkMap_eq_intCast_smul_of_mem_boundary
     (h : localHomologyMap (ModuleCat.of ℤ (ULift.{w} ℤ))
       (ImplicitAtlas.restrictAct act 𝒜.boundary 𝒜.act_mem_boundary I g).toContinuousMap
       (Homeomorph.preimage_singleton_subset_of_apply_eq (x := ⟨x, hxb⟩)
-        (Subtype.ext ((ImplicitAtlas.coe_restrictAct_apply _ _).trans hg))) n = u • 𝟙 _) :
+        (ImplicitAtlas.restrictAct_apply_eq_self_iff.2 hg)) n = u • 𝟙 _) :
     𝒜.regLocusStalkMap k x g hg = (u : k) • 𝟙 _ := by
   let := 𝒜.regLocusChartedSpace I
   set 𝓘 := modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)
@@ -122,7 +123,7 @@ theorem regLocusStalkMap_eq_intCast_smul_of_mem_boundary
   have hFy : ImplicitAtlas.restrictAct act 𝒜.boundary 𝒜.act_mem_boundary I g
       (𝒜.regLocusBoundaryInclusion I y) = 𝒜.regLocusBoundaryInclusion I y := by
     rw [hjy]
-    exact Subtype.ext ((ImplicitAtlas.coe_restrictAct_apply _ _).trans hg)
+    exact ImplicitAtlas.restrictAct_apply_eq_self_iff.2 hg
   -- the manifold boundary of `X_I^reg` is an open invariant subset of `∂X_I`
   exact (localHomologyMap_eq_zsmul_id_iff_of_isOpenEmbedding (ModuleCat.of k k)
     (𝒜.isOpenEmbedding_regLocusBoundaryInclusion I) y
