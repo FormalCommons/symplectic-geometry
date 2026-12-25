@@ -167,8 +167,9 @@ theorem continuous_kuranishi (J : Finset (SectionThickeningIndex IB F V)) (α : 
 
 /-! ### Extension by zero -/
 
+-- Not `@[simp]`: nothing in the left-hand side implies `I ⊆ J` (`Finset.extendByZero₂ J e` keeps
+-- `I` only as the type of `e`), so `simp` would have to prove `I ⊆ J` and usually cannot.
 /-- Extending the obstruction coordinates by zero does not change the thickened section. -/
-@[simp]
 theorem thickenedSection_extendByZero₂ [DecidableEq (SectionThickeningIndex IB F V)]
     {I J : Finset (SectionThickeningIndex IB F V)} (h : I ⊆ J) (b : B)
     (e : (α : I) → Obstruction α.val) :
