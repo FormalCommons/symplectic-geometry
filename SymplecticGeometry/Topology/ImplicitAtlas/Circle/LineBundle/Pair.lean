@@ -139,6 +139,15 @@ variable (P : CirclePair.{u}) {Q : CirclePair.{u}}
 theorem lineBundlePair_obj : lineBundlePair.obj P = TopPair.ofSubset (lineBundleSubset P) :=
   (rfl)
 
+/-- An equation between vectors of the Borel line bundle of `P`, read in the ambient space of
+`lineBundlePair.obj P`, is one in its total space. As a `simp` lemma it retypes such an equation,
+so that `simp` closes it once its two sides agree, as `circleBorel.base_obj_fst_eq_iff` does for
+the Borel pairs. -/
+@[simp]
+theorem lineBundlePair_obj_fst_eq_iff (v w : TotalSpace (ULift.{u} ℂ) (lineBundle P)) :
+    Eq (α := (lineBundlePair.obj P).fst) v w ↔ v = w :=
+  Iff.rfl
+
 /-- When the subspace $Y'$ of `P` is empty, so is the subspace of its Borel line bundle pair. -/
 instance isEmpty_lineBundlePair_obj_snd [IsEmpty (CirclePair.forget.obj P).snd] :
     IsEmpty (lineBundlePair.obj P).snd := by

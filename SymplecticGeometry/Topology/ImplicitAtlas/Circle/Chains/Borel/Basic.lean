@@ -452,6 +452,16 @@ lemma forget_map_total {P Q : CirclePair.{u}} (f : P ⟶ Q) :
     forget.map (total.map f) = TopPair.ofSubsetMap (totalSpaceMap f) (mapsTo_totalSpaceMap f) :=
   forget_map_ofHom _ _ _
 
+/-- An equation between points of $Y \times ES^1$, read in the ambient space of the total Borel
+pair of `P`, is one in $Y \times ES^1$. As a `simp` lemma it retypes such an equation, so that
+`simp` closes it once its two sides agree, as `CirclePair.forget_obj_of_fst_eq_iff` does for the
+circle pairs `CirclePair.of`. -/
+@[simp]
+lemma forget_obj_total_obj_fst_eq_iff (P : CirclePair.{u})
+    (a b : (forget.obj P).fst × ULift.{u} circleUniversalSpace) :
+    Eq (α := (forget.obj (total.obj P)).fst) a b ↔ a = b :=
+  Iff.rfl
+
 end circleBorel
 
 open CategoryTheory circleBorel in
@@ -522,6 +532,23 @@ where Tau Ceti's `TauCeti.eulerClass` takes its values. -/
 lemma base_obj_fst :
     (base.obj P).fst = TopCat.of (MulAction.orbitRel.Quotient Circle (totalSpace P)) :=
   (rfl)
+
+variable (P) in
+/-- An equation between points of $B(Y)$, read in the ambient space of the Borel pair
+`base.obj P`, is one in $B(Y)$, as in `forget_obj_total_obj_fst_eq_iff`. -/
+@[simp]
+lemma base_obj_fst_eq_iff (a b : baseSpace P) : Eq (α := (base.obj P).fst) a b ↔ a = b :=
+  Iff.rfl
+
+variable (P) in
+/-- An equation between orbits of `Circle` in $E(Y)$, read in the ambient space of the Borel pair
+`base.obj P`, is one between orbits. Unlike `base_obj_fst_eq_iff`, this applies to points typed as
+orbits rather than as points of `baseSpace P`, such as the base points of vectors of the Borel line
+bundle. -/
+@[simp]
+lemma base_obj_fst_eq_iff' (a b : MulAction.orbitRel.Quotient Circle (totalSpace P)) :
+    Eq (α := (base.obj P).fst) a b ↔ a = b :=
+  Iff.rfl
 
 variable (P) in
 /-- When the subspace $Y'$ of `P` is empty, so is the subspace $B(Y')$ of its Borel pair. -/

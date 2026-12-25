@@ -101,6 +101,17 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)
 
 /-! ### The deformation pairs -/
 
+/-- An equation between points of `D_(I,J,B)`, read in the ambient space of Tau Ceti's deformation
+pair `(D_(I,J,B), D_(I,J,B) ∖ Z_K)`, is one in `D_(I,J,B)`. As a `simp` lemma it retypes such an
+equation, so that `simp` closes it once its two sides agree: `simp` closes a goal `a = a` only
+in a type that it sees without unfolding the deformation pair. -/
+@[simp]
+theorem _root_.TauCeti.ImplicitAtlas.Core.deformationPairFunctor_obj_fst_eq_iff (I : Finset A)
+    {J B : Finset A} (hJB : J ⊆ B) (K : Set X) (Y : SingleObj ((α : B) → Γ α))
+    (a b : 𝒜.deformationSpace I hJB) :
+    Eq (α := ((𝒜.deformationPairFunctor I hJB K).obj Y).fst) a b ↔ a = b :=
+  Iff.rfl
+
 /-- **The map of deformation pairs** `(D^{𝒜'}_(I,J,B), D^{𝒜'}_(I,J,B) ∖ Z_K) ⟶
 (D^𝒜_(I,J,B), D^𝒜_(I,J,B) ∖ Z_K)` of a shrinking, for a subset `K ⊆ X`, induced by the embedding
 of deformation spaces. It is equivariant for `Γ_B`
@@ -273,6 +284,16 @@ theorem deformationBoundaryEmbedding_deformationBoundaryMap {I I' J J' B : Finse
     rw [coe_deformationBoundaryEmbedding_apply, coe_deformationBoundaryMap_apply,
       coe_deformationBoundaryMap_apply, coe_deformationBoundaryEmbedding_apply]
     exact S.deformationEmbedding_deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p.val 0
+
+/-- An equation between points of `∂ₓD`, read in the ambient space of Tau Ceti's physical boundary
+pair `(∂ₓD, ∂ₓD ∖ Z_K)`, is one in `∂ₓD`, as in
+`TauCeti.ImplicitAtlas.Core.deformationPairFunctor_obj_fst_eq_iff`. -/
+@[simp]
+theorem _root_.TauCeti.ImplicitAtlasWithBoundary.boundaryPairPresheaf_obj_obj_fst_eq_iff
+    (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ)
+    (Y : SingleObj ((α : B) → Γ α)) (a b : 𝒜.deformationBoundary I hJB) :
+    Eq (α := (((𝒜.boundaryPairPresheaf I hJB).obj K).obj Y).fst) a b ↔ a = b :=
+  Iff.rfl
 
 /-- **The map of physical boundary pairs** `(∂ₓD^{𝒜'}, ∂ₓD^{𝒜'} ∖ Z_K) ⟶ (∂ₓD^𝒜, ∂ₓD^𝒜 ∖ Z_K)` of
 a shrinking of atlases with boundary, induced by the embedding of physical boundaries: it is
