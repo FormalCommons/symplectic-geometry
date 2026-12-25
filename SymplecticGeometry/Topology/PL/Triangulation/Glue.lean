@@ -1,0 +1,434 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Glue
+public import SymplecticGeometry.Topology.PL.Triangulation.Restrict.Basic
+public import SymplecticGeometry.Order.Extension.Common
+import TauCeti.Topology.ContinuousMap.Glue.ClosedEmbeddings
+
+/-!
+# Gluing two ordered triangulations along a common subcomplex
+
+Let `M` be the union of two closed sets `A` and `B`, triangulated by ordered triangulations `s`
+of `A` and `t` of `B`. Suppose that subcomplexes `P ≤ s.K` and `Q ≤ t.K` triangulate `A ∩ B`
+compatibly: an order isomorphism `φ` of their vertices carries the faces of `P` to faces of `Q`,
+the points of `A` that lie in `B` are those on the polyhedron of `P`, and a point of `A ∩ B` has
+the same barycentric coordinates in `s` and in `t` up to `φ`. Suppose also that `P` is full in
+`s.K`: a face of `s.K` whose vertices are vertices of `P` is a face of `P`. These data form a
+`SymplecticGeometry.OrderedTriangulation.GlueData A B`.
+
+From them we build an ordered triangulation `GlueData.triangulation` of `M`:
+
+* its complex is the abstract complex `AbstractSimplicialComplex.glue s.K t.K φ` glued from `s.K`
+  and `t.K` along `φ`, on the vertex type `GlueVertex s.ι Q`, so that each face is the image of a
+  face of `s.K` or of `t.K` (`GlueData.mem_triangulation_K_iff`);
+* its vertices are ordered by a common linear extension of the orders of `s` and `t`
+  (`exists_linearOrder_strictMono_of_le_iff_le`), which exists because `φ` preserves the order;
+* its homeomorphism is `s.e` on the piece of `s.K` and `t.e` on that of `t.K`. The realization of
+  the glued complex and `M` are both covered by two closed embeddings of `|s.K|` and `|t.K|`
+  that identify the same pairs of points, so Tau Ceti's `Homeomorph.ofIsClosedEmbeddings` gives
+  the homeomorphism, and neither a compactness nor a separation argument is needed.
+
+The images `s.K.map inl` and `t.K.map (inr φ)` of the two complexes are subcomplexes of the glued
+complex whose polyhedra are carried onto `A` and `B`. Restricted to them, the glued triangulation
+is `s` and `t` up to relabelling the vertices: the order isomorphisms `GlueData.leftVertexIso` and
+`GlueData.rightVertexIso` induce piecewise-linear homeomorphisms
+(`OrderedTriangulation.PLHomeomorph.ofVertexEquiv`) that are the identity of `A` and of `B`.
+
+Fullness of `P` cannot be dropped: if `A` and `B` are two arcs meeting in their endpoints, each
+triangulated by one edge, and `P`, `Q` are the two endpoints, then both edges have the same two
+glued vertices and the glued complex is a single edge, not a circle.
+
+## Main definitions
+
+* `SymplecticGeometry.OrderedTriangulation.GlueData`: two ordered triangulations of closed pieces
+  that agree on a common full subcomplex.
+* `SymplecticGeometry.OrderedTriangulation.GlueData.triangulation`: the glued ordered
+  triangulation.
+* `SymplecticGeometry.OrderedTriangulation.GlueData.leftSubcomplex`,
+  `SymplecticGeometry.OrderedTriangulation.GlueData.rightSubcomplex`: the subcomplexes of the two
+  pieces, with the restrictions `GlueData.restrictLeft` and `GlueData.restrictRight` to them.
+* `SymplecticGeometry.OrderedTriangulation.GlueData.restrictLeftPLHomeomorph`,
+  `SymplecticGeometry.OrderedTriangulation.GlueData.restrictRightPLHomeomorph`: the
+  piecewise-linear homeomorphisms from `s` and `t` to these restrictions given by relabelling the
+  vertices.
+
+## Main results
+
+* `SymplecticGeometry.OrderedTriangulation.GlueData.mem_triangulation_K_iff`: every face of the
+  glued complex is the image of a face of `s.K` or of `t.K`.
+* `SymplecticGeometry.OrderedTriangulation.GlueData.triangulation_e_realizationGlueInl`,
+  `SymplecticGeometry.OrderedTriangulation.GlueData.triangulation_e_realizationGlueInr`: the
+  glued homeomorphism is `s.e` and `t.e` on the two pieces.
+* `SymplecticGeometry.OrderedTriangulation.GlueData.coe_restrictLeftPLHomeomorph`,
+  `SymplecticGeometry.OrderedTriangulation.GlueData.coe_restrictRightPLHomeomorph`: the
+  restrictions to the two pieces are `s` and `t` up to the relabelling of vertices.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7, proof of
+  Lemma 8.7.7
+* [C. P. Rourke, B. J. Sanderson,
+  *Introduction to Piecewise-Linear Topology*][RourkeSanderson1972], Chapters 1–2
+-/
+
+public section
+
+noncomputable section
+
+open AbstractSimplicialComplex AbstractSimplicialComplex.GlueVertex PreAbstractSimplicialComplex
+  Set Topology
+
+namespace SymplecticGeometry
+
+namespace OrderedTriangulation
+
+universe u
+
+variable {M : Type u} [TopologicalSpace M]
+
+/-- **Data for gluing two ordered triangulations along a common subcomplex.** The space `M` is
+the union of closed sets `A` and `B`, triangulated by `s` and `t`. Subcomplexes `P ≤ s.K` and
+`Q ≤ t.K` are identified by an order isomorphism `φ` of their vertices that carries faces of `P`
+to faces of `Q`; the points of `A` that lie in `B` are the images of the polyhedron of `P`; the
+point of `|s.K|` with barycentric coordinates `w` on the vertices of `P` and the point of `|t.K|`
+with the coordinates `w` pushed forward along `φ` are the same point of `M`; and `P` is full in
+`s.K`. -/
+structure GlueData (A B : Set M) where
+  isClosed_left : IsClosed A
+  isClosed_right : IsClosed B
+  union_eq_univ : A ∪ B = univ
+  /-- The triangulation of `A`. -/
+  s : OrderedTriangulation A
+  /-- The triangulation of `B`. -/
+  t : OrderedTriangulation B
+  /-- The subcomplex of `s.K` along which the triangulations are glued. -/
+  P : PreAbstractSimplicialComplex s.ι
+  /-- The subcomplex of `t.K` along which the triangulations are glued. -/
+  Q : PreAbstractSimplicialComplex t.ι
+  P_le : P ≤ s.K.toPreAbstractSimplicialComplex
+  Q_le : Q ≤ t.K.toPreAbstractSimplicialComplex
+  /-- The identification of the vertices of `P` with those of `Q`. -/
+  φ : P.vertices ≃o Q.vertices
+  map_φ_le : P.toComplexOnVertices.toPreAbstractSimplicialComplex.map φ.toEquiv ≤
+    Q.toComplexOnVertices.toPreAbstractSimplicialComplex
+  full : ∀ τ ∈ s.K, (τ : Set s.ι) ⊆ P.vertices → τ ∈ P
+  image_e_realizationPolyhedron : s.e '' realizationPolyhedron s.K P = Subtype.val ⁻¹' B
+  e_eq_e : ∀ (w : P.vertices →₀ ℝ) (x : Realization s.K) (y : Realization t.K),
+    x.val = Finsupp.mapDomain Subtype.val w →
+      y.val = Finsupp.mapDomain (fun v ↦ (φ v : t.ι)) w → (s.e x : M) = t.e y
+
+namespace GlueData
+
+variable {A B : Set M} (D : GlueData A B)
+
+/-! ### The vertex order -/
+
+/-- The orders of `s` and `t` agree on the glued vertices that come from both: these are the
+vertices of `P` and `Q`, identified by the order isomorphism `φ`. -/
+theorem le_iff_le_of_inl_eq_inr {a a' : D.s.ι} {b b' : D.t.ι}
+    (h : (inl a : GlueVertex D.s.ι D.Q) = inr D.φ.toEquiv b)
+    (h' : (inl a' : GlueVertex D.s.ι D.Q) = inr D.φ.toEquiv b') : a ≤ a' ↔ b ≤ b' := by
+  obtain ⟨hb, rfl⟩ := (inl_eq_inr_iff _).mp h
+  obtain ⟨hb', rfl⟩ := (inl_eq_inr_iff _).mp h'
+  rw [Subtype.coe_le_coe, ← OrderIso.toEquiv_symm, OrderIso.coe_toEquiv, OrderIso.le_iff_le,
+    Subtype.mk_le_mk]
+
+/-! ### The glued homeomorphism -/
+
+/-- The inclusion of `A` into `M`, read through `s`, is a closed embedding. -/
+theorem isClosedEmbedding_coe_s_e : IsClosedEmbedding (fun x ↦ (D.s.e x : M)) :=
+  D.isClosed_left.isClosedEmbedding_subtypeVal.comp D.s.e.isClosedEmbedding
+
+/-- The inclusion of `B` into `M`, read through `t`, is a closed embedding. -/
+theorem isClosedEmbedding_coe_t_e : IsClosedEmbedding (fun y ↦ (D.t.e y : M)) :=
+  D.isClosed_right.isClosedEmbedding_subtypeVal.comp D.t.e.isClosedEmbedding
+
+theorem range_coe_s_e : range (fun x ↦ (D.s.e x : M)) = A := by
+  rw [range_comp' Subtype.val, Homeomorph.range_coe, image_univ, Subtype.range_coe]
+
+theorem range_coe_t_e : range (fun y ↦ (D.t.e y : M)) = B := by
+  rw [range_comp' Subtype.val, Homeomorph.range_coe, image_univ, Subtype.range_coe]
+
+/-- A point of `|s.K|` and a point of `|t.K|` that `s.e` and `t.e` send to the same point of `M`
+go to the same point of the realization of the glued complex. -/
+theorem realizationGlueInl_eq_realizationGlueInr_of_e_eq {x : Realization D.s.K}
+    {y : Realization D.t.K} (h : (D.s.e x : M) = D.t.e y) :
+    (realizationGlueInl D.s.K D.t.K D.φ.toEquiv x : Realization (glue D.s.K D.t.K D.φ.toEquiv)) =
+      realizationGlueInr D.s.K D.t.K D.φ.toEquiv y := by
+  -- The point `x` lies on the polyhedron of `P`, since `s.e x` lies in `B`.
+  have hx : x ∈ realizationPolyhedron D.s.K D.P := by
+    have : D.s.e x ∈ D.s.e '' realizationPolyhedron D.s.K D.P := by
+      rw [D.image_e_realizationPolyhedron, mem_preimage, h]
+      exact (D.t.e y).property
+    exact D.s.e.injective.mem_set_image.mp this
+  have hz : (realizationGlueInl D.s.K D.t.K D.φ.toEquiv x :
+      Realization (glue D.s.K D.t.K D.φ.toEquiv)) ∈
+        realizationPolyhedron (glue D.s.K D.t.K D.φ.toEquiv) (D.P.map inl) := by
+    rw [mem_realizationPolyhedron] at hx ⊢
+    rw [coe_realizationGlueInl_apply_val, Finsupp.mapDomain_support_of_injective inl_injective]
+    exact mem_map_iff.mpr ⟨_, hx, rfl⟩
+  obtain ⟨w, x', y', hx', hy', hxz, hyz⟩ :=
+    exists_realizationGlueInl_eq_and_realizationGlueInr_eq D.P_le D.Q_le D.map_φ_le hz
+  obtain rfl := (isClosedEmbedding_realizationGlueInl _ _ _).injective hxz
+  obtain rfl : y' = y := D.t.e.injective (Subtype.ext ((D.e_eq_e w _ y' hx' hy').symm.trans h))
+  exact hyz.symm
+
+/-- A point of `|s.K|` and a point of `|t.K|` go to the same point of the realization of the
+glued complex exactly when `s.e` and `t.e` send them to the same point of `M`. -/
+theorem realizationGlueInl_eq_realizationGlueInr_iff (x : Realization D.s.K)
+    (y : Realization D.t.K) :
+    (realizationGlueInl D.s.K D.t.K D.φ.toEquiv x : Realization (glue D.s.K D.t.K D.φ.toEquiv)) =
+        realizationGlueInr D.s.K D.t.K D.φ.toEquiv y ↔ (D.s.e x : M) = D.t.e y :=
+  ⟨fun h ↦ apply_eq_apply_of_realizationGlueInl_eq_realizationGlueInr D.P_le D.Q_le D.map_φ_le
+      D.full ⟨fun x ↦ (D.s.e x : M), D.isClosedEmbedding_coe_s_e.continuous⟩
+      ⟨fun y ↦ (D.t.e y : M), D.isClosedEmbedding_coe_t_e.continuous⟩ D.e_eq_e h,
+    D.realizationGlueInl_eq_realizationGlueInr_of_e_eq⟩
+
+/-- The homeomorphism from the realization of the glued complex onto `M` that is `s.e` on the
+piece of `s.K` and `t.e` on the piece of `t.K`. -/
+def realizationHomeomorph : Realization (glue D.s.K D.t.K D.φ.toEquiv) ≃ₜ M :=
+  Homeomorph.ofIsClosedEmbeddings (isClosedEmbedding_realizationGlueInl _ _ _)
+    (isClosedEmbedding_realizationGlueInr _ _ _)
+    (range_realizationGlueInl_union_range_realizationGlueInr _ _ _) D.isClosedEmbedding_coe_s_e
+    D.isClosedEmbedding_coe_t_e (by rw [D.range_coe_s_e, D.range_coe_t_e, D.union_eq_univ])
+    D.realizationGlueInl_eq_realizationGlueInr_iff
+
+@[simp]
+theorem realizationHomeomorph_realizationGlueInl (x : Realization D.s.K) :
+    D.realizationHomeomorph (realizationGlueInl D.s.K D.t.K D.φ.toEquiv x) = (D.s.e x : M) :=
+  Homeomorph.ofIsClosedEmbeddings_apply_left _ _ _ _ _ _ _ x
+
+@[simp]
+theorem realizationHomeomorph_realizationGlueInr (y : Realization D.t.K) :
+    D.realizationHomeomorph (realizationGlueInr D.s.K D.t.K D.φ.toEquiv y) = (D.t.e y : M) :=
+  Homeomorph.ofIsClosedEmbeddings_apply_right _ _ _ _ _ _ _ y
+
+/-! ### The glued triangulation -/
+
+/-- The **ordered triangulation of `M` glued from `s` and `t`**: its complex is the abstract
+complex glued from `s.K` and `t.K` along `φ`, its vertices are ordered by a common linear
+extension of the orders of `s` and `t`, and its homeomorphism is `s.e` on the piece of `s.K` and
+`t.e` on the piece of `t.K`. The body is exposed so that the vertex type and the complex are
+these by definition. -/
+@[expose, implicit_reducible]
+def triangulation : OrderedTriangulation M where
+  ι := GlueVertex D.s.ι D.Q
+  linearOrder :=
+    let o := (exists_linearOrder_strictMono_of_le_iff_le inl_injective
+      (inr_injective D.φ.toEquiv) fun _ _ _ _ ↦ D.le_iff_le_of_inl_eq_inr).choose
+    { o with
+      toDecidableEq := inferInstanceAs (DecidableEq (GlueVertex D.s.ι D.Q))
+      compare_eq_compareOfLessAndEq := fun a b ↦ by
+        convert o.compare_eq_compareOfLessAndEq a b }
+  K := glue D.s.K D.t.K D.φ.toEquiv
+  e := D.realizationHomeomorph
+
+/-- The vertices of `s` enter the glued triangulation in their order. -/
+theorem strictMono_inl : StrictMono (β := D.triangulation.ι) (inl : D.s.ι → GlueVertex D.s.ι D.Q) :=
+  (exists_linearOrder_strictMono_of_le_iff_le inl_injective
+    (inr_injective D.φ.toEquiv) fun _ _ _ _ ↦ D.le_iff_le_of_inl_eq_inr).choose_spec.1
+
+/-- The vertices of `t` enter the glued triangulation in their order. -/
+theorem strictMono_inr : StrictMono (β := D.triangulation.ι) (inr D.φ.toEquiv) :=
+  (exists_linearOrder_strictMono_of_le_iff_le inl_injective
+    (inr_injective D.φ.toEquiv) fun _ _ _ _ ↦ D.le_iff_le_of_inl_eq_inr).choose_spec.2
+
+/-- The faces of the glued triangulation are the images of the faces of `s.K` under `inl` and of
+the faces of `t.K` under `inr φ`. -/
+theorem mem_triangulation_K_iff {σ : Finset (GlueVertex D.s.ι D.Q)} :
+    σ ∈ D.triangulation.K ↔
+      (∃ τ ∈ D.s.K, τ.image inl = σ) ∨ ∃ τ ∈ D.t.K, τ.image (inr D.φ.toEquiv) = σ :=
+  mem_glue_iff _ _ _
+
+/-- The homeomorphism of the glued triangulation is that of the realization of the glued
+complex onto `M`. -/
+theorem triangulation_e : D.triangulation.e = D.realizationHomeomorph :=
+  (rfl)
+
+/-- The glued triangulation is `s.e` on the piece of `s.K`. -/
+@[simp]
+theorem triangulation_e_realizationGlueInl (x : Realization D.s.K) :
+    D.triangulation.e (realizationGlueInl D.s.K D.t.K D.φ.toEquiv x :
+      Realization (glue D.s.K D.t.K D.φ.toEquiv)) = (D.s.e x : M) :=
+  D.realizationHomeomorph_realizationGlueInl _
+
+/-- The glued triangulation is `t.e` on the piece of `t.K`. -/
+@[simp]
+theorem triangulation_e_realizationGlueInr (y : Realization D.t.K) :
+    D.triangulation.e (realizationGlueInr D.s.K D.t.K D.φ.toEquiv y :
+      Realization (glue D.s.K D.t.K D.φ.toEquiv)) = (D.t.e y : M) :=
+  D.realizationHomeomorph_realizationGlueInr _
+
+/-- The barycentric coordinates of a point of `A` in the glued triangulation are those in `s`,
+pushed forward along `inl`. -/
+theorem triangulation_e_symm_coe_left_val (x : A) :
+    (D.triangulation.e.symm x).val = Finsupp.mapDomain inl (D.s.e.symm x).val := by
+  have : D.triangulation.e.symm x = 
+      (realizationGlueInl D.s.K D.t.K D.φ.toEquiv (D.s.e.symm x) :
+        Realization (glue D.s.K D.t.K D.φ.toEquiv)) :=
+    D.triangulation.e.symm_apply_eq.mpr <| by
+      rw [triangulation_e_realizationGlueInl, Homeomorph.apply_symm_apply]
+  rw [this, coe_realizationGlueInl_apply_val]
+
+/-- The barycentric coordinates of a point of `B` in the glued triangulation are those in `t`,
+pushed forward along `inr φ`. -/
+theorem triangulation_e_symm_coe_right_val (y : B) :
+    (D.triangulation.e.symm y).val = Finsupp.mapDomain (inr D.φ.toEquiv) (D.t.e.symm y).val := by
+  have : D.triangulation.e.symm y = 
+      (realizationGlueInr D.s.K D.t.K D.φ.toEquiv (D.t.e.symm y) :
+        Realization (glue D.s.K D.t.K D.φ.toEquiv)) :=
+    D.triangulation.e.symm_apply_eq.mpr <| by
+      rw [triangulation_e_realizationGlueInr, Homeomorph.apply_symm_apply]
+  rw [this, coe_realizationGlueInr_apply_val]
+
+/-! ### The two pieces -/
+
+/-- The subcomplex of the glued triangulation that comes from `s`: the image of `s.K`. -/
+abbrev leftSubcomplex : PreAbstractSimplicialComplex D.triangulation.ι :=
+  D.s.K.toPreAbstractSimplicialComplex.map inl
+
+/-- The subcomplex of the glued triangulation that comes from `t`: the image of `t.K`. -/
+abbrev rightSubcomplex : PreAbstractSimplicialComplex D.triangulation.ι :=
+  D.t.K.toPreAbstractSimplicialComplex.map (inr D.φ.toEquiv)
+
+/- The glued complex is stated with the decidable equality of the sum type, and the pieces with
+that of the vertex order of the triangulation; `convert` identifies the two, as decidable
+equality is a subsingleton. -/
+
+theorem leftSubcomplex_le :
+    D.leftSubcomplex ≤ D.triangulation.K.toPreAbstractSimplicialComplex :=
+  map_inl_le_glue _ _ _
+
+theorem rightSubcomplex_le :
+    D.rightSubcomplex ≤ D.triangulation.K.toPreAbstractSimplicialComplex :=
+  map_inr_le_glue _ _ _
+
+/-- The homeomorphism of the glued triangulation carries the polyhedron of the piece of `s.K`
+onto `A`. -/
+theorem eq_image_e_realizationPolyhedron_left :
+    A = D.triangulation.e '' realizationPolyhedron D.triangulation.K D.leftSubcomplex := by
+  have : realizationPolyhedron D.triangulation.K D.leftSubcomplex =
+      range (fun x ↦ (realizationGlueInl D.s.K D.t.K D.φ.toEquiv x :
+        Realization (glue D.s.K D.t.K D.φ.toEquiv))) := by
+    rw [range_comp' Subtype.val, Homeomorph.range_coe, image_univ, Subtype.range_coe]
+    rfl
+  rw [this]
+  ext m
+  constructor
+  · intro hm
+    obtain ⟨x, hx⟩ : m ∈ range (fun x ↦ (D.s.e x : M)) := D.range_coe_s_e.symm ▸ hm
+    exact ⟨_, ⟨x, rfl⟩, (D.triangulation_e_realizationGlueInl x).trans hx⟩
+  · rintro ⟨_, ⟨x, rfl⟩, rfl⟩
+    rw [D.triangulation_e_realizationGlueInl]
+    exact (D.s.e x).property
+
+/-- The homeomorphism of the glued triangulation carries the polyhedron of the piece of `t.K`
+onto `B`. -/
+theorem eq_image_e_realizationPolyhedron_right :
+    B = D.triangulation.e '' realizationPolyhedron D.triangulation.K D.rightSubcomplex := by
+  have : realizationPolyhedron D.triangulation.K D.rightSubcomplex =
+      range (fun y ↦ (realizationGlueInr D.s.K D.t.K D.φ.toEquiv y :
+        Realization (glue D.s.K D.t.K D.φ.toEquiv))) := by
+    rw [range_comp' Subtype.val, Homeomorph.range_coe, image_univ, Subtype.range_coe]
+    rfl
+  rw [this]
+  ext m
+  constructor
+  · intro hm
+    obtain ⟨y, hy⟩ : m ∈ range (fun y ↦ (D.t.e y : M)) := D.range_coe_t_e.symm ▸ hm
+    exact ⟨_, ⟨y, rfl⟩, (D.triangulation_e_realizationGlueInr y).trans hy⟩
+  · rintro ⟨_, ⟨y, rfl⟩, rfl⟩
+    rw [D.triangulation_e_realizationGlueInr]
+    exact (D.t.e y).property
+
+/-- The restriction of the glued triangulation to the piece of `s.K`, a triangulation of `A`. -/
+abbrev restrictLeft : OrderedTriangulation A :=
+  D.triangulation.restrict D.leftSubcomplex D.leftSubcomplex_le A
+    D.eq_image_e_realizationPolyhedron_left
+
+/-- The restriction of the glued triangulation to the piece of `t.K`, a triangulation of `B`. -/
+abbrev restrictRight : OrderedTriangulation B :=
+  D.triangulation.restrict D.rightSubcomplex D.rightSubcomplex_le B
+    D.eq_image_e_realizationPolyhedron_right
+
+/-- The vertices of `s` as the vertices of the piece of `s.K`, in their order. -/
+def leftVertexIso : D.s.ι ≃o D.leftSubcomplex.vertices where
+  toEquiv := D.s.K.equivVerticesMap inl_injective
+  map_rel_iff' {a b} := by
+    rw [← Subtype.coe_le_coe, coe_equivVerticesMap_apply, coe_equivVerticesMap_apply]
+    exact D.strictMono_inl.le_iff_le
+
+/-- The vertices of `t` as the vertices of the piece of `t.K`, in their order. -/
+def rightVertexIso : D.t.ι ≃o D.rightSubcomplex.vertices where
+  toEquiv := D.t.K.equivVerticesMap (inr_injective D.φ.toEquiv)
+  map_rel_iff' {a b} := by
+    rw [← Subtype.coe_le_coe, coe_equivVerticesMap_apply, coe_equivVerticesMap_apply]
+    exact D.strictMono_inr.le_iff_le
+
+@[simp]
+theorem coe_leftVertexIso_apply (v : D.s.ι) : (D.leftVertexIso v : D.triangulation.ι) = inl v :=
+  D.s.K.coe_equivVerticesMap_apply inl_injective v
+
+@[simp]
+theorem coe_rightVertexIso_apply (v : D.t.ι) :
+    (D.rightVertexIso v : D.triangulation.ι) = inr D.φ.toEquiv v :=
+  D.t.K.coe_equivVerticesMap_apply (inr_injective D.φ.toEquiv) v
+
+/-- The piecewise-linear homeomorphism from `s` to the restriction of the glued triangulation to
+the piece of `s.K` given by relabelling the vertices along `leftVertexIso`. It is the identity
+of `A` (`coe_restrictLeftPLHomeomorph`). -/
+def restrictLeftPLHomeomorph : PLHomeomorph D.s D.restrictLeft :=
+  PLHomeomorph.ofVertexEquiv D.leftVertexIso.toEquiv <| by
+    rw [Equiv.coe_toEmbedding]
+    convert D.s.K.map_equivVerticesMap (V := GlueVertex D.s.ι D.Q) inl_injective
+    rfl
+
+/-- The piecewise-linear homeomorphism from `t` to the restriction of the glued triangulation to
+the piece of `t.K` given by relabelling the vertices along `rightVertexIso`. It is the identity
+of `B` (`coe_restrictRightPLHomeomorph`). -/
+def restrictRightPLHomeomorph : PLHomeomorph D.t D.restrictRight :=
+  PLHomeomorph.ofVertexEquiv D.rightVertexIso.toEquiv <| by
+    rw [Equiv.coe_toEmbedding]
+    convert D.t.K.map_equivVerticesMap (inr_injective D.φ.toEquiv)
+    rfl
+
+/-- **The glued triangulation restricts to `s`.** Relabelling the vertices of `s` along
+`leftVertexIso` gives the restriction of the glued triangulation to the piece of `s.K`: the
+induced piecewise-linear homeomorphism is the identity of `A`. -/
+@[simp]
+theorem coe_restrictLeftPLHomeomorph : ⇑D.restrictLeftPLHomeomorph = id := by
+  funext x
+  refine D.restrictLeft.e.symm.injective (Subtype.ext ?_)
+  refine Finsupp.mapDomain_injective Subtype.val_injective ?_
+  rw [restrictLeftPLHomeomorph, PLHomeomorph.e_symm_ofVertexEquiv_apply_val, id,
+    D.triangulation.restrict_e_symm_val, ← Finsupp.mapDomain_comp]
+  exact (congrArg (Finsupp.mapDomain · _) (D.s.K.val_comp_equivVerticesMap inl_injective)).trans
+    (D.triangulation_e_symm_coe_left_val x).symm
+
+/-- **The glued triangulation restricts to `t`.** Relabelling the vertices of `t` along
+`rightVertexIso` gives the restriction of the glued triangulation to the piece of `t.K`: the
+induced piecewise-linear homeomorphism is the identity of `B`. -/
+@[simp]
+theorem coe_restrictRightPLHomeomorph : ⇑D.restrictRightPLHomeomorph = id := by
+  funext y
+  refine D.restrictRight.e.symm.injective (Subtype.ext ?_)
+  refine Finsupp.mapDomain_injective Subtype.val_injective ?_
+  rw [restrictRightPLHomeomorph, PLHomeomorph.e_symm_ofVertexEquiv_apply_val, id,
+    D.triangulation.restrict_e_symm_val, ← Finsupp.mapDomain_comp]
+  exact (congrArg (Finsupp.mapDomain · _)
+    (D.t.K.val_comp_equivVerticesMap (inr_injective D.φ.toEquiv))).trans
+    (D.triangulation_e_symm_coe_right_val y).symm
+
+end GlueData
+
+end OrderedTriangulation
+
+end SymplecticGeometry
+
+end
