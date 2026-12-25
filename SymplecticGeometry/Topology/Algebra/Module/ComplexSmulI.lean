@@ -19,7 +19,9 @@ that the two have the same underlying real-linear map
 (`Complex.toLinearMap_smulIEquiv_eq_ofComplexModule`), so that results stated for one apply to the
 other. In finite dimension, where `LinearMap.toContinuousLinearMap` turns that endomorphism into a
 continuous real-linear map, the result is `Complex.smulIEquiv X`
-(`Complex.toContinuousLinearMap_ofComplexModule_eq_smulIEquiv`). Finally, `Complex.smulIEquiv X`
+(`Complex.toContinuousLinearMap_ofComplexModule_eq_smulIEquiv`), that is,
+`Complex.I • ContinuousLinearMap.id ℝ X`
+(`Complex.toContinuousLinearMap_ofComplexModule_eq_I_smul_id`). Finally, `Complex.smulIEquiv X`
 squares to `-1` (`Complex.smulIEquiv_comp_smulIEquiv`).
 -/
 
@@ -45,6 +47,18 @@ theorem Complex.toContinuousLinearMap_ofComplexModule_eq_smulIEquiv (X : Type*) 
       (Complex.smulIEquiv X : X →L[ℝ] X) :=
   ContinuousLinearMap.coe_injective <| by
     rw [LinearMap.coe_toContinuousLinearMap, Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
+
+/-- On a finite-dimensional space, the endomorphism of Tau Ceti's almost complex structure
+`TauCeti.AlmostComplexStructure.ofComplexModule X`, as a continuous real-linear map by
+`LinearMap.toContinuousLinearMap`, is `Complex.I • ContinuousLinearMap.id ℝ X`. -/
+theorem Complex.toContinuousLinearMap_ofComplexModule_eq_I_smul_id (X : Type*) [AddCommGroup X]
+    [TopologicalSpace X] [IsTopologicalAddGroup X] [T2Space X] [Module ℝ X] [ContinuousSMul ℝ X]
+    [FiniteDimensional ℝ X] [Module ℂ X] [IsScalarTower ℝ ℂ X] [ContinuousConstSMul ℂ X] :
+    LinearMap.toContinuousLinearMap (TauCeti.AlmostComplexStructure.ofComplexModule X).toLinearMap =
+      Complex.I • ContinuousLinearMap.id ℝ X := by
+  rw [Complex.toContinuousLinearMap_ofComplexModule_eq_smulIEquiv]
+  ext x
+  simp
 
 /-- Multiplication by `i`, as a continuous real-linear map `Complex.smulIEquiv X`, squares to
 `-1`. -/
