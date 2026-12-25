@@ -15,7 +15,8 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.Instances.AddCircle
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Analysis.Calculus.DifferentialForm.Poincare
-import SymplecticGeometry.Topology.MetricSpace.Tube
+import SymplecticGeometry.Topology.Compactness.Periodic
+import SymplecticGeometry.Analysis.Calculus.DifferentialForm.Basic
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 
 /-!
@@ -164,11 +165,7 @@ of radius `r > 0` about `0`, of period `1` in `t`, jointly smooth in `(t, y)` th
 equal to `ω₀` at `0`. Then there are diffeomorphisms `χ_t` of `F`, of period `1` in `t` and
 jointly smooth in `(t, y)`, with `χ_t(0) = 0` and `D χ_t(0) = id`, and a radius `ρ > 0` such
 that, for every `t`, `χ_t` maps the ball of radius `ρ` into the ball of radius `r` and
-`χ_t^* σ_t = ω₀` on it.
-
-The primitive of `σ_t - ω₀` is its Poincaré homotopy operator with centre `0`, cut off away from
-`0`, call it `β_t`; `exists_periodic_diffeomorph_compContinuousLinearMap_fderiv_eq` then applies
-to the family `ω₀ + dβ_t`, which agrees with `σ_t` near `0`. -/
+`χ_t^* σ_t = ω₀` on it. -/
 theorem exists_periodic_diffeomorph_compContinuousLinearMap_fderiv_eq_of_extDeriv_eq_zero
     {ω₀ : F [⋀^Fin 2]→L[ℝ] ℝ} {σ : ℝ → F → F [⋀^Fin 2]→L[ℝ] ℝ} {r : ℝ} (hr : 0 < r)
     (hσp : Periodic σ 1) (hσ : ContDiffOn ℝ ∞ (fun q : ℝ × F ↦ σ q.1 q.2) (univ ×ˢ ball 0 r))
@@ -188,17 +185,16 @@ theorem exists_periodic_diffeomorph_compContinuousLinearMap_fderiv_eq_of_extDeri
     subst hβdef
     have hω : ContDiffOn ℝ ∞ (uncurry fun t y ↦ σ t y - ω₀) (univ ×ˢ ball 0 r) :=
       hσ.sub contDiffOn_const
-    have := Convex.contDiffOn_uncurry_poincareHomotopy (x₀ := (0 : F)) (n := 1) (r := ⊤)
+    exact Convex.contDiffOn_uncurry_poincareHomotopy (x₀ := (0 : F)) (n := 1) (r := ⊤)
       convex_univ uniqueDiffOn_univ (convex_ball (0 : F) r) isOpen_ball.uniqueDiffOn
       (mem_ball_self hr) hω
-    exact this
   have hβp : Periodic β 1 := fun t ↦ by simp only [hβdef, hσp t]
   have hβ0 (t : ℝ) : β t 0 = 0 := by simp only [hβdef, poincareHomotopy_self]
   have hdβ (t : ℝ) {y : F} (hy : y ∈ ball (0 : F) r) : extDeriv (β t) y = σ t y - ω₀ := by
     rw [hβdef]
     refine ((convex_ball 0 r).starConvex (mem_ball_self hr)).extDeriv_poincareHomotopy isOpen_ball
       (((hσt t).sub contDiffOn_const).of_le (by simp)) (fun z hz ↦ ?_) hy
-    rw [extDeriv, fderiv_sub_const, ← extDeriv, hdσ t z hz]
+    rw [ContinuousAlternatingMap.extDeriv_sub_const, hdσ t z hz]
   have hβ0' (t : ℝ) : HasFDerivAt (β t) (0 : F →L[ℝ] F [⋀^Fin 1]→L[ℝ] ℝ) 0 := by
     rw [hβdef]
     refine hasFDerivAt_poincareHomotopy_self ?_
@@ -230,15 +226,10 @@ theorem exists_periodic_diffeomorph_compContinuousLinearMap_fderiv_eq_of_extDeri
     rw [(hβ'eq t hy).extDeriv_eq, hdβ t hy', add_sub_cancel]
   have hσ'p : Periodic σ' 1 := fun t ↦ by simp only [hσ'def, hβ'p t]
   have hσ' : ContDiff ℝ ∞ (fun q : ℝ × F ↦ σ' q.1 q.2) := by
-    have h : (fun q : ℝ × F ↦ σ' q.1 q.2) = fun q ↦
-        ω₀ + ContinuousAlternatingMap.alternatizeUncurryFinCLM ℝ F ℝ (fderiv ℝ (β' q.1) q.2) := by
-      funext q
-      simp only [hσ'def, extDeriv, ContinuousAlternatingMap.alternatizeUncurryFinCLM_apply]
-    rw [h]
-    exact contDiff_const.add <|
-      (ContinuousAlternatingMap.alternatizeUncurryFinCLM ℝ F ℝ).contDiff.comp
-      (ContDiff.fderiv (f := fun (q : ℝ × F) (y : F) ↦ β' q.1 y)
-        (hβ'.comp (contDiff_fst.fst.prodMk contDiff_snd)) contDiff_snd (by simp))
+    subst hσ'def
+    have h : ContDiff ℝ ∞ (uncurry fun (q : ℝ × F) (y : F) ↦ β' q.1 y) :=
+      hβ'.comp (contDiff_fst.fst.prodMk contDiff_snd)
+    exact contDiff_const.add <| h.extDeriv contDiff_snd (by simp)
   obtain ⟨χ, hχs, hχp, -, hχ0, hχd, ρ₀, hρ₀, hχρ⟩ :=
     exists_periodic_diffeomorph_compContinuousLinearMap_fderiv_eq hσ'p hβ'p hσ' hβ'
       (fun t y ↦ by rw [hσ'def]; exact (add_sub_cancel_left ω₀ _).symm)
@@ -246,20 +237,10 @@ theorem exists_periodic_diffeomorph_compContinuousLinearMap_fderiv_eq_of_extDeri
       (fun t ↦ (hβ0' t).congr_of_eventuallyEq (hβ'eq t (mem_ball_self (by positivity))))
       (fun t s _ ↦ by
         rwa [hσ'eq t (mem_ball_self (by positivity)), hσ0, sub_self, smul_zero, add_zero])
-  -- One radius `ρ₁` on which every `χ_t` maps into `ball 0 (r / 4)`, by compactness of `[0, 1]`
-  -- and periodicity.
-  obtain ⟨ρ₁, hρ₁, hχρ₁⟩ : ∃ ρ₁ > 0, ∀ t, MapsTo (χ t) (ball 0 ρ₁) (ball 0 (r / 4)) := by
-    have hU : IsOpen {q : ℝ × F | χ q.1 q.2 ∈ ball (0 : F) (r / 4)} :=
-      isOpen_ball.preimage hχs.continuous
-    obtain ⟨ρ₁, hρ₁, hρ₁U⟩ :=
-      (isCompact_Icc (a := (0 : ℝ)) (b := 1)).exists_prod_ball_subset (y := (0 : F)) hU
-        fun q hq ↦ by
-          obtain ⟨-, h0⟩ := hq
-          simp [mem_singleton_iff.1 h0, hχ0, show (0 : ℝ) < r / 4 by positivity]
-    refine ⟨ρ₁, hρ₁, fun t y hy ↦ ?_⟩
-    obtain ⟨s, hs, hst⟩ := hχp.exists_mem_Ico₀ one_pos t
-    rw [hst]
-    exact hρ₁U (mk_mem_prod (Ico_subset_Icc_self hs) hy)
+  -- One radius `ρ₁` on which every `χ_t` maps into `ball 0 (r / 4)`.
+  obtain ⟨ρ₁, hρ₁, hχρ₁⟩ := Periodic.exists_ball_mapsTo (f := fun t y ↦ χ t y)
+    (fun t ↦ by simp only [hχp t]) one_ne_zero hχs.continuous (isOpen_ball (x := 0) (ε := r / 4))
+    (x₀ := (0 : F)) fun t ↦ by simp [hχ0, show (0 : ℝ) < r / 4 by positivity]
   refine ⟨χ, hχs, hχp, hχ0, hχd, min ρ₀ ρ₁, lt_min hρ₀ hρ₁, fun t ↦ ⟨fun y hy ↦ ?_, fun y hy ↦ ?_⟩⟩
   · exact ball_subset_ball (by linarith) (hχρ₁ t (ball_subset_ball (min_le_right _ _) hy))
   · rw [← hσ'eq t (hχρ₁ t (ball_subset_ball (min_le_right _ _) hy))]
