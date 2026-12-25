@@ -40,6 +40,8 @@ the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
   `SymplecticGeometry.IsBoxLocalFlow.isBoxSemiflow_neg`: a flow on the box over the times
   `[-1, 1]`, such as a flow read through a chart (`Flow.IsBoxRead`), is a semiflow on the box,
   forward and backward in time.
+* `SymplecticGeometry.IsBoxLocalFlow.apply_apply_neg`: such a flow at time `t` undoes the flow at
+  time `-t` at a point of the box that the latter keeps in the box.
 * `SymplecticGeometry.IsBoxLocalFlow.continuousOn_Icc_zero_one`,
   `SymplecticGeometry.IsBoxLocalFlow.continuousOn_neg`: joint continuity of such a flow forward
   and backward in time over `[0, 1]`, and
@@ -49,8 +51,8 @@ the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
   a semiflow on the box of `Eᵤ × Eₛ`.
 * `SymplecticGeometry.IsBoxSemiflow.forall_mem_Icc_of_step`: induction along the semiflow in
   steps of length at most one, over the times at which the orbit segments of a set of points lie
-  in the box. It is `SymplecticGeometry.forall_mem_Icc_of_step` for `ℝ`, with the semigroup law
-  supplied to the step.
+  in the box. It is `SymplecticGeometry.forall_mem_Icc_of_step` for `ℝ` and `h = 1`, with the
+  semigroup law supplied to the step.
 * `SymplecticGeometry.snd_flow_eq_zero_of_forall_flow_mem`,
   `SymplecticGeometry.fst_flow_eq_zero_of_forall_flow_mem`: if the time-`v` maps, `0 < v ≤ 1`,
   keep the stable axis `y = 0` (the unstable axis `x = 0`) on the box, then so do the orbit
@@ -138,9 +140,10 @@ theorem IsBoxSemiflow.forall_mem_Icc_of_step (hΦ : IsBoxSemiflow Φ r) {s : Set
       (∀ x ∈ s, Φ u x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r ∧
         Φ (v + u) x = Φ v (Φ u x)) → P u → P (v + u)) :
     ∀ u ∈ Icc 0 t, P u :=
-  SymplecticGeometry.forall_mem_Icc_of_step h0 fun u hu v hv huv ↦ hstep u hu v hv huv fun x hx ↦
-    have hux : u ∈ Icc 0 t := ⟨hu, by linarith [hv.1]⟩
-    ⟨hst x hx u hux, hΦ.map_add v hv.1.le u hu x (hs hx) (hst x hx u hux)⟩
+  SymplecticGeometry.forall_mem_Icc_of_step one_pos h0 fun u hu v hv huv ↦
+    hstep u hu v hv huv fun x hx ↦
+      have hux : u ∈ Icc 0 t := ⟨hu, by linarith [hv.1]⟩
+      ⟨hst x hx u hux, hΦ.map_add v hv.1.le u hu x (hs hx) (hst x hx u hux)⟩
 
 /-- **Orbit segments in the box keep the stable axis.** Let `Φ` be a semiflow on the box
 `‖x‖, ‖y‖ ≤ r` whose time-`v` maps, `0 < v ≤ 1`, keep the stable axis `y = 0` on the box. If a
@@ -210,7 +213,7 @@ theorem IsBoxSemiflow.tendsto_flow_of_forall_flow_mem (hΦ : IsBoxSemiflow Φ r)
       (∀ᶠ i in U, 0 ≤ σ i ∧ σ i ≤ τ i) → Φ u x₀ ∈ box := fun h hσ ↦
     hbox.mem_of_tendsto h ((hseg.and hσ).mono fun i hi ↦ hi.1.2 _ ⟨hi.2.1, hi.2.2⟩)
   have hQ : ∀ u ∈ Icc 0 t, Q u := by
-    refine SymplecticGeometry.forall_mem_Icc_of_step (fun σ hσ hστ ↦ ?_)
+    refine SymplecticGeometry.forall_mem_Icc_of_step one_pos (fun σ hσ hστ ↦ ?_)
       fun u hu v hv _ hQu σ hσ hστ ↦ ?_
     · have h01 : ∀ᶠ i in U, σ i ∈ Icc (0 : ℝ) 1 :=
         (hστ.and (hσ.eventually (eventually_le_nhds zero_lt_one))).mono fun i hi ↦ ⟨hi.1.1, hi.2⟩
@@ -422,6 +425,14 @@ theorem mono {r' : ℝ} (hΦ : IsBoxLocalFlow Φ r) (hr : r' ≤ r) :
       hΦ.fst_apply_zero_left s hs y (closedBall_subset_closedBall hr hy)
     snd_apply_zero_right := fun s hs x hx ↦
       hΦ.snd_apply_zero_right s hs x (closedBall_subset_closedBall hr hx) }
+
+/-- Under a flow on the box, `Φ t` undoes `Φ (-t)` at a point `x` of the box that `Φ (-t)` keeps
+in the box, for every real `t`. -/
+theorem apply_apply_neg (hΦ : IsBoxLocalFlow Φ r) (t : ℝ) {x : Eₛ × Eᵤ}
+    (hx : x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)
+    (ht : Φ (-t) x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
+    Φ t (Φ (-t) x) = x := by
+  rw [← hΦ.map_add t (-t) x hx ht, add_neg_cancel, hΦ.map_zero x hx]
 
 /-- Joint continuity of a flow on the box for times in `[0, 1]`. -/
 theorem continuousOn_Icc_zero_one (hΦ : IsBoxLocalFlow Φ r) :

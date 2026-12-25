@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtOne
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso
+import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.CodimOne
 import SymplecticGeometry.Data.Finset.Sort
 
 /-!
@@ -63,6 +64,9 @@ the positions in `V` of the vertices of `σ`
 
 * `SymplecticGeometry.PLCell.coe_eq_univ_of_card_face_simplex_eq`: the only face of the
   triangulation of the standard `n`-simplex with `n + 1` vertices is the set of all vertices.
+* `SymplecticGeometry.PLCell.coe_eq_univ_of_cylinder_dim_top_eq_dim_atOne_add_one`,
+  `SymplecticGeometry.PLCell.uniqueCylinderCodimOneAtOneSimplex`: the only stratum `σ × {1}` of
+  codimension one of the cylinder on the standard simplex is that of the set of all vertices.
 * `SymplecticGeometry.PLCell.weights_cylinderFaceAtOneSimplexIso_apply`,
   `SymplecticGeometry.PLCell.fst_inv_cylinderFaceAtOneSimplexIso_apply`: the map of points and
   its inverse.
@@ -116,6 +120,33 @@ theorem coe_eq_univ_of_card_face_simplex_eq {σ : Face (simplex.{u} n).triangula
     (h : σ.val.card = n + 1) : σ.val = (Finset.univ : Finset (ULift.{u} (Fin (n + 1)))) :=
   Finset.eq_univ_of_card (α := ULift.{u} (Fin (n + 1))) σ.val
     (by rw [h, Fintype.card_ulift, Fintype.card_fin])
+
+/-- On the cylinder on the standard `n`-simplex, the only face `σ` of the triangulation for which
+the stratum `σ × {1}` has codimension one is the set of all vertices. -/
+theorem coe_eq_univ_of_cylinder_dim_top_eq_dim_atOne_add_one
+    {σ : Face (simplex.{u} n).triangulation.K}
+    (h : (simplex.{u} n).cylinder.dim ⊤ =
+      (simplex.{u} n).cylinder.dim (atOne σ : (simplex.{u} n).CylinderIdx) + 1) :
+    σ.val = (Finset.univ : Finset (ULift.{u} (Fin (n + 1)))) :=
+  coe_eq_univ_of_card_face_simplex_eq
+    (((simplex.{u} n).cylinder_dim_top_eq_dim_atOne_add_one_iff σ).mp h |>.trans
+      (by rw [simplex_dim_top]))
+
+/-- On the cylinder on the standard `n`-simplex, there is exactly one stratum `σ × {1}` of
+codimension one: that of the set of all vertices. -/
+instance uniqueCylinderCodimOneAtOneSimplex :
+    Unique {σ : Face (simplex.{u} n).triangulation.K //
+      (simplex.{u} n).cylinder.dim ⊤ =
+        (simplex.{u} n).cylinder.dim (atOne σ : (simplex.{u} n).CylinderIdx) + 1} where
+  default := ⟨⟨(Finset.univ : Finset (ULift.{u} (Fin (n + 1)))),
+      by exact TauCeti.AbstractSimplicialComplex.mem_top_iff.mpr Finset.univ_nonempty⟩,
+    by
+      refine ((simplex.{u} n).cylinder_dim_top_eq_dim_atOne_add_one_iff _).mpr ?_
+      rw [simplex_dim_top]
+      exact (Finset.card_univ (α := ULift.{u} (Fin (n + 1)))).trans
+        (by rw [Fintype.card_ulift, Fintype.card_fin])⟩
+  uniq σ := Subtype.ext (Subtype.ext
+    (coe_eq_univ_of_cylinder_dim_top_eq_dim_atOne_add_one σ.property))
 
 /-- **The face of the cylinder on the standard `n`-simplex at `σ × {1}` is the standard simplex of
 dimension `σ.card - 1`.** It is `cylinderFaceAtOneIso σ`, onto the standard simplex on the

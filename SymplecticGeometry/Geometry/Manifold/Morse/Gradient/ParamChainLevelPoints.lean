@@ -62,6 +62,13 @@ one to the other (`Flow.exitTime_preimage_Ici_apply_flow`).
   `BoxChainData.IsGluingTower.IsBrokenChain.exit_le_c`: the broken chain enters each box on the
   stable set of its critical point and leaves it on the unstable set, so the level of that
   critical point lies between those of the exit and entrance points.
+* `BoxChainData.IsGluingTower.IsBrokenChain.c_le_read`: the level of `(D.B 0).read (y₀, 0)` is
+  at least that of the critical point `D.c 1` into which it runs.
+* `BoxChainData.IsGluingTower.IsBrokenChainRecord.le_read`,
+  `BoxChainData.IsGluingTower.IsBrokenChainRecord.le_entrance`,
+  `BoxChainData.IsGluingTower.IsBrokenChainRecord.le_exit_castSucc`: the levels of
+  `(D.B 0).read (y₀, 0)`, of the entrance points and of the exit points from the boxes `j < n` are
+  at least `f q`.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq`:
   the point on the level of `z` of the broken trajectory recorded by the broken chain is `z`, for
   every point `z` of the orbits of the broken chain or critical point of its boxes with
@@ -257,7 +264,112 @@ theorem exit_le_c (j : Fin (n + 1)) : f ((P (0, s, v₀)).2.2 j).2 ≤ f (D.c (j
   Flow.le_of_mem_unstableSet_of_antitone (hb.exit_mem_unstableSet j)
     hf.continuous.continuousAt (antitone_negGradientFlow g hf _)
 
+/-- The orbit of `x j`, `j < n`, lies strictly between the levels of `D.c (j + 2)` and
+`D.c (j + 1)`. -/
+theorem mem_Ioo_of_mem_orbit_x {j : ℕ} (hj : j < n) {z : M}
+    (hz : z ∈ (negGradientFlow g hf).orbit (x j)) :
+    f z ∈ Ioo (f (D.c (j + 1 + 1))) (f (D.c (j + 1))) := by
+  obtain ⟨t, rfl⟩ := hz
+  exact mem_Ioo_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf (hb.c_ne j hj)
+    (Flow.isInvariant_unstableSet_inter_stableSet _ _ _ t (hb.x_mem_unstableSet_inter_stableSet hj))
+
+/-- The levels of the critical points `D.c (l + 1)`, `l ≤ n`, of the boxes of the broken chain
+strictly decrease with `l`. -/
+theorem strictAnti_c : StrictAnti fun l : Fin (n + 1) ↦ f (D.c (l + 1)) :=
+  Flow.strictAnti_apply_of_chain_of_strictAnti hf.continuous
+    (fun _ ↦ strictAnti_negGradientFlow g hf) (x := fun l : Fin (n + 1) ↦ D.c (l + 1))
+    (z := fun j : Fin n ↦ x j) (fun j ↦ by simpa using hb.c_ne j j.isLt)
+    (fun j ↦ by simpa using hb.x_mem_unstableSet_inter_stableSet j.isLt)
+
+/-- The level of the exit point of the broken chain from box `j < n` lies strictly between the
+levels of `D.c (j + 2)` and `D.c (j + 1)`. -/
+theorem exit_castSucc_mem_Ioo (j : Fin n) :
+    f ((P (0, s, v₀)).2.2 j.castSucc).2 ∈ Ioo (f (D.c (j + 1 + 1))) (f (D.c (j + 1))) :=
+  hb.mem_Ioo_of_mem_orbit_x j.isLt (hb.exit_castSucc_mem_orbit j)
+
+/-- The level of the entrance point of the broken chain into box `j + 1`, `j < n`, lies strictly
+between the levels of `D.c (j + 2)` and `D.c (j + 1)`. -/
+theorem entrance_succ_mem_Ioo (j : Fin n) :
+    f ((P (0, s, v₀)).2.2 j.succ).1 ∈ Ioo (f (D.c (j + 1 + 1))) (f (D.c (j + 1))) :=
+  hb.mem_Ioo_of_mem_orbit_x j.isLt (hb.entrance_succ_mem_orbit j)
+
+/-- The level of `(D.B 0).read (y₀, 0)` is at least that of the critical point `D.c 1` into which
+it runs. -/
+theorem c_le_read : f (D.c 1) ≤ f ((D.B 0).read (y₀, 0)) :=
+  Flow.le_of_mem_stableSet_of_antitone hb.read_mem_stableSet hf.continuous.continuousAt
+    (antitone_negGradientFlow g hf _)
+
 end IsGluingTower.IsBrokenChain
+
+namespace IsGluingTower.IsBrokenChainRecord
+
+variable {D} {ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀} {y₀ : (D.B 0).stable}
+  {s : Y} {v₀ : (D.B n).unstable} {p q : M} (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
+include hb
+
+/-- The level of the critical point `D.c 1` of the first box is at most that of `p`. -/
+theorem c_one_le : f (D.c 1) ≤ f p := by
+  rcases hb.p_eq_or with rfl | hp
+  · exact le_rfl
+  · exact hb.c_le_read.trans (Flow.le_of_mem_unstableSet_of_antitone hp
+      hf.continuous.continuousAt (antitone_negGradientFlow g hf _))
+
+/-- The level of `q` is at most that of the critical point `D.c (n + 1)` of the last box. -/
+theorem le_c_last : f q ≤ f (D.c (n + 1)) := by
+  rcases hb.q_eq_or with rfl | hq
+  · exact le_rfl
+  · exact (Flow.le_of_mem_stableSet_of_antitone hq hf.continuous.continuousAt
+      (antitone_negGradientFlow g hf _)).trans
+      (Flow.le_of_mem_unstableSet_of_antitone hb.read_mem_unstableSet
+        hf.continuous.continuousAt (antitone_negGradientFlow g hf _))
+
+/-- The level of `q` is at most that of the critical point `D.c 1` of the first box. -/
+theorem le_c_one : f q ≤ f (D.c 1) :=
+  hb.le_c_last.trans (hb.strictAnti_c.antitone (Fin.zero_le (Fin.last n)))
+
+/-- The level of the critical point `D.c (n + 1)` of the last box is at most that of `p`. -/
+theorem c_last_le : f (D.c (n + 1)) ≤ f p :=
+  (hb.strictAnti_c.antitone (Fin.zero_le (Fin.last n))).trans hb.c_one_le
+
+/-- If `p ≠ D.c 1`, the level of the entrance point of the broken chain into box `0` lies strictly
+between the levels of `D.c 1` and `p`. -/
+theorem entrance_zero_mem_Ioo (hp : p ≠ D.c 1) :
+    f ((P (0, s, v₀)).2.2 0).1 ∈ Ioo (f (D.c 1)) (f p) := by
+  obtain ⟨t, ht⟩ := hb.entrance_zero_mem_orbit
+  rw [← ht]
+  exact mem_Ioo_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hp
+    (Flow.isInvariant_unstableSet_inter_stableSet _ _ _ t
+      ⟨hb.p_eq_or.resolve_left hp, hb.read_mem_stableSet⟩)
+
+/-- If `q ≠ D.c (n + 1)`, the level of the exit point of the broken chain from its last box lies
+strictly between the levels of `q` and `D.c (n + 1)`. -/
+theorem exit_last_mem_Ioo (hq : q ≠ D.c (n + 1)) :
+    f ((P (0, s, v₀)).2.2 (Fin.last n)).2 ∈ Ioo (f q) (f (D.c (n + 1))) := by
+  rw [hb.exit_last_eq]
+  exact mem_Ioo_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf (Ne.symm hq)
+    ⟨hb.read_mem_unstableSet, hb.q_eq_or.resolve_left hq⟩
+
+/-- The level of `q` is at most that of the critical point `D.c (j + 1)` of each box `j ≤ n`. -/
+theorem le_c (j : Fin (n + 1)) : f q ≤ f (D.c (j + 1)) :=
+  hb.le_c_last.trans (hb.strictAnti_c.antitone (Fin.le_last j))
+
+/-- The level of `q` is at most that of the point `(D.B 0).read (y₀, 0)` where the given orbit
+enters box `0`. -/
+theorem le_read : f q ≤ f ((D.B 0).read (y₀, 0)) :=
+  hb.le_c_one.trans hb.c_le_read
+
+/-- The level of `q` is at most that of the entrance point of the broken chain into each box
+`j ≤ n`. -/
+theorem le_entrance (j : Fin (n + 1)) : f q ≤ f ((P (0, s, v₀)).2.2 j).1 :=
+  (hb.le_c j).trans (hb.c_le_entrance j)
+
+/-- The level of `q` is at most that of the exit point of the broken chain from each box `j < n`.
+This fails in general for the exit point from the last box `n`, which lies below `f q` when
+`q = D.c (n + 1)`. -/
+theorem le_exit_castSucc (j : Fin n) : f q ≤ f ((P (0, s, v₀)).2.2 j.castSucc).2 :=
+  (hb.le_c j.succ).trans (hb.exit_castSucc_mem_Ioo j).1.le
+
+end IsGluingTower.IsBrokenChainRecord
 
 variable {D}
 
@@ -306,17 +418,19 @@ theorem IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq
 
 /-- **The broken chain records a broken trajectory through its entrance points.** Under the
 hypotheses of `BoxChainData.IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq`, let `e`
-be the entrance point of `P (0, s, v₀)` into its box `j ≤ n`, with `f e ∈ [f q, f p]`. Then the
-point on the level of `e` of the broken trajectory recorded by `P (0, s, v₀)` is `e`. -/
+be the entrance point of `P (0, s, v₀)` into its box `j ≤ n`, with `f e ≤ f p` (the bound
+`f q ≤ f e` holds by `BoxChainData.IsGluingTower.IsBrokenChainRecord.le_entrance`). Then the point
+on the level of `e` of the broken trajectory recorded by `P (0, s, v₀)` is `e`. -/
 theorem IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_entrance_eq
     {ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀} {y₀ : (D.B 0).stable} {s : Y}
     {v₀ : (D.B n).unstable} {p q : M} (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
-    (j : Fin (n + 1)) (he : f ((P (0, s, v₀)).2.2 j).1 ∈ Icc (f q) (f p)) :
+    (j : Fin (n + 1)) (he : f ((P (0, s, v₀)).2.2 j).1 ≤ f p) :
     (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
       ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv)
       (D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p)) (f ((P (0, s, v₀)).2.2 j).1) =
         ((P (0, s, v₀)).2.2 j).1 := by
-  refine IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq hb ?_ he
+  refine IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq hb ?_
+    ⟨hb.le_entrance j, he⟩
   rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨j', rfl⟩
   · exact Or.inl hb.entrance_zero_mem_orbit
   · exact Or.inr (Or.inl ⟨j', j'.isLt, hb.entrance_succ_mem_orbit j'⟩)
@@ -394,8 +508,7 @@ theorem IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq
     fun _ ↦ strictAnti_negGradientFlow g hf
   have hrec := (Flow.mem_brokenTrajectorySpace.1 hu).2
   have hdense' := subset_closure_range_domRestrict_preimage isOpen_Ioo hdense
-  have heorb := IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_entrance_eq hb j
-    ⟨ho.trans (hoc.trans hce), he⟩
+  have heorb := IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_entrance_eq hb j he
   have hoorb := IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_exit_eq hb j
     ⟨ho, (hoc.trans hce).trans he⟩
   rcases lt_trichotomy (f q') (f (D.c (j + 1))) with hlt | heq | hgt
@@ -436,7 +549,7 @@ theorem IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq
 
 /-- **The broken chain records the time from one box to the next.** Under the hypotheses of
 `BoxChainData.IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq`, let `o` be the exit
-point of `P (0, s, v₀)` from its box `j < n`, with `f o` in `[f q, f p]`, and let the flow carry
+point of `P (0, s, v₀)` from its box `j < n`, with `f o ≤ f p`, and let the flow carry
 `o` in the time `τ` to the entrance point `e` of `P (0, s, v₀)` into box `j + 1`. Then the
 transit time of the broken trajectory recorded by `P (0, s, v₀)` from the level of `o` to the
 level of `e` is `τ` if `τ ≥ 0`, and `0` otherwise. Since `P (0, s, v₀)` follows the flow
@@ -446,7 +559,7 @@ theorem IsGluingTower.brokenTrajectoryTransitTime_chainLevelPoints_exit_entrance
     {v₀ : (D.B n).unstable} {p q : M} (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q) (j : Fin n)
     {τ : ℝ} (hτe : negGradientFlow g hf τ ((P (0, s, v₀)).2.2 j.castSucc).2 =
       ((P (0, s, v₀)).2.2 j.succ).1)
-    (ho : f ((P (0, s, v₀)).2.2 j.castSucc).2 ∈ Icc (f q) (f p)) :
+    (ho : f ((P (0, s, v₀)).2.2 j.castSucc).2 ≤ f p) :
     (negGradientFlow g hf).brokenTrajectoryTransitTime f p q
       ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv)
       (D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p)) (f ((P (0, s, v₀)).2.2 j.castSucc).2)
@@ -461,7 +574,8 @@ theorem IsGluingTower.brokenTrajectoryTransitTime_chainLevelPoints_exit_entrance
     exact Flow.isInvariant_unstableSet_inter_stableSet φ _ _ t'
       (hb.x_mem_unstableSet_inter_stableSet j.isLt)
   rw [← hτe, Flow.brokenTrajectoryTransitTime_def,
-    IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_exit_eq hb j.castSucc ho]
+    IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_exit_eq hb j.castSucc
+      ⟨hb.le_exit_castSucc j, ho⟩]
   exact Flow.exitTime_preimage_Ici_apply_flow hmove τ
 
 end BoxChainData

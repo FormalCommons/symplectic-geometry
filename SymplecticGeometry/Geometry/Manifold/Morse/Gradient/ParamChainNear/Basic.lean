@@ -235,26 +235,26 @@ theorem IsGluingTower.eventually_brokenTrajectoryLevelPoint_exit_mem_unstableSet
 hypotheses of `BoxChainData.IsGluingTower.tendsto_brokenTrajectoryLevelPoint_chainLevelPoints`,
 let `o` be the exit point of `P (0, s, v₀)` from its box `j < n`, with `f o ≤ f p`, let the flow
 carry `o` in a time `τ` to the entrance point `e` of `P (0, s, v₀)` into box `j + 1`, and let
-`f q ≤ f e < f o`. Then for every broken trajectory `u` from `p` to `q` near the one recorded by
+`f e < f o`. Then for every broken trajectory `u` from `p` to `q` near the one recorded by
 `P (0, s, v₀)`, the transit time of `u` from the level of `o` to the level of `e` is finite. The
 flow then carries the point of `u` on the level of `o` in that time to its point on the level of
 `e`, by `SymplecticGeometry.brokenTrajectoryLevelPoint_negGradientFlow_eq_flow_transitTime`. -/
 theorem IsGluingTower.eventually_brokenTrajectoryTransitTime_exit_entrance_ne_top (j : Fin n)
     {τ : ℝ} (hτe : negGradientFlow g hf τ ((P (0, s, v₀)).2.2 j.castSucc).2 =
       ((P (0, s, v₀)).2.2 j.succ).1)
-    (ho : f ((P (0, s, v₀)).2.2 j.castSucc).2 ≤ f p) (he : f q ≤ f ((P (0, s, v₀)).2.2 j.succ).1)
+    (ho : f ((P (0, s, v₀)).2.2 j.castSucc).2 ≤ f p)
     (heo : f ((P (0, s, v₀)).2.2 j.succ).1 < f ((P (0, s, v₀)).2.2 j.castSucc).2) :
     ∀ᶠ u in 𝓝[(negGradientFlow g hf).brokenTrajectorySpace f lv p q]
         D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p),
       (negGradientFlow g hf).brokenTrajectoryTransitTime f p q
           ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f ((P (0, s, v₀)).2.2 j.castSucc).2)
           (f ((P (0, s, v₀)).2.2 j.succ).1) ≠ ⊤ := by
-  have ha : f ((P (0, s, v₀)).2.2 j.castSucc).2 ∈ Icc (f q) (f p) := ⟨he.trans heo.le, ho⟩
+  have ha : f ((P (0, s, v₀)).2.2 j.castSucc).2 ∈ Icc (f q) (f p) := ⟨hb.le_exit_castSucc j, ho⟩
   have h := continuousOn_brokenTrajectoryTransitTime_negGradientFlow g hf hisol hb.dense ha heo
     _ hb.mem_brokenTrajectorySpace
   rw [ContinuousWithinAt,
     IsGluingTower.brokenTrajectoryTransitTime_chainLevelPoints_exit_entrance_eq_ofReal hb j hτe
-      ha] at h
+      ho] at h
   exact h.eventually_ne ENNReal.ofReal_ne_top
 
 /-- **Near the broken chain, the transit time from one box to the next tends to that of the
@@ -262,13 +262,13 @@ chain.** Under the hypotheses of
 `BoxChainData.IsGluingTower.tendsto_brokenTrajectoryLevelPoint_chainLevelPoints`, let `o` be the
 exit point of `P (0, s, v₀)` from its box `j < n`, with `f o ≤ f p`, let the flow carry `o` in
 the time `τ` to the entrance point `e` of `P (0, s, v₀)` into box `j + 1`, and let
-`f q ≤ f e < f o`. Then the real value of the transit time of a broken trajectory `u` from `p` to
+`f e < f o`. Then the real value of the transit time of a broken trajectory `u` from `p` to
 `q` from the level of `o` to the level of `e` tends to `τ` as `u` tends to the broken trajectory
 recorded by `P (0, s, v₀)`. -/
 theorem IsGluingTower.tendsto_toReal_brokenTrajectoryTransitTime_exit_entrance (j : Fin n)
     {τ : ℝ} (hτe : negGradientFlow g hf τ ((P (0, s, v₀)).2.2 j.castSucc).2 =
       ((P (0, s, v₀)).2.2 j.succ).1)
-    (ho : f ((P (0, s, v₀)).2.2 j.castSucc).2 ≤ f p) (he : f q ≤ f ((P (0, s, v₀)).2.2 j.succ).1)
+    (ho : f ((P (0, s, v₀)).2.2 j.castSucc).2 ≤ f p)
     (heo : f ((P (0, s, v₀)).2.2 j.succ).1 < f ((P (0, s, v₀)).2.2 j.castSucc).2) :
     Tendsto (fun u ↦ ((negGradientFlow g hf).brokenTrajectoryTransitTime f p q
         ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f ((P (0, s, v₀)).2.2 j.castSucc).2)
@@ -281,12 +281,12 @@ theorem IsGluingTower.tendsto_toReal_brokenTrajectoryTransitTime_exit_entrance (
         f (negGradientFlow g hf τ ((P (0, s, v₀)).2.2 j.castSucc).2) :=
       antitone_negGradientFlow g hf _ hneg.le
     rwa [hτe, Flow.map_zero_apply] at h)
-  have ha : f ((P (0, s, v₀)).2.2 j.castSucc).2 ∈ Icc (f q) (f p) := ⟨he.trans heo.le, ho⟩
+  have ha : f ((P (0, s, v₀)).2.2 j.castSucc).2 ∈ Icc (f q) (f p) := ⟨hb.le_exit_castSucc j, ho⟩
   have h := continuousOn_brokenTrajectoryTransitTime_negGradientFlow g hf hisol hb.dense ha heo
     _ hb.mem_brokenTrajectorySpace
   rw [ContinuousWithinAt,
     IsGluingTower.brokenTrajectoryTransitTime_chainLevelPoints_exit_entrance_eq_ofReal hb j hτe
-      ha] at h
+      ho] at h
   have hlim := (ENNReal.tendsto_toReal ENNReal.ofReal_ne_top).comp h
   rw [ENNReal.toReal_ofReal hτ] at hlim
   exact hlim

@@ -22,8 +22,8 @@ point of that box. If, over `[0, t]`, the flow on `M` from the point that box `j
 stays among the points that box `j` reads in the box of radius `r`, then so does the orbit of
 `z` under `D.Φ j`, and the two orbits agree.
 
-The proof moves along `[0, t]` in steps of a fixed length, by
-`SymplecticGeometry.forall_mem_Icc_of_step` after rescaling time: by compactness of the box of
+The proof moves along `[0, t]` in steps of length at most a fixed `δ > 0`, by
+`SymplecticGeometry.forall_mem_Icc_of_step`: by compactness of the box of
 radius `r`, the chart of box `j` is still defined on a box of radius `r' ∈ (r, D.r j]`, and short
 orbits of `D.Φ j` from the box of radius `r` stay in it
 (`SymplecticGeometry.IsBoxLocalFlow.eventually_forall_mem_forall_flow_mem_closedBall_of_lt`);
@@ -119,28 +119,22 @@ theorem ReadsFlow.forall_Φ_mem_box (hΦ : D.ReadsFlow) {j : ℕ} {r : ℝ} (hr 
   have hsub : closedBall (0 : (D.B j).stable) r ×ˢ closedBall (0 : (D.B j).unstable) r ⊆
       closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) :=
     prod_mono (closedBall_subset_closedBall hr.le) (closedBall_subset_closedBall hr.le)
-  -- Induction on `[0, t / δ]` in steps of length at most one, that is, on `[0, t]` in steps of
-  -- length at most `δ`: at the rescaled time `σ`, the orbit stays in the box up to the time
-  -- `σ * δ`.
-  suffices h : ∀ σ ∈ Icc 0 (t / δ), ∀ u ∈ Icc 0 t, u ≤ σ * δ →
-      D.Φ j u z ∈ closedBall 0 r ×ˢ closedBall 0 r from fun u hu ↦
-    h (u / δ) ⟨div_nonneg hu.1 hδ.le, div_le_div_of_nonneg_right hu.2 hδ.le⟩ u hu
-      (div_mul_cancel₀ u hδ.ne').ge
-  refine forall_mem_Icc_of_step (fun u hu hu0 ↦ ?_) fun σ hσ v hv _ ih u hu hun ↦ ?_
-  · rw [zero_mul] at hu0
-    rw [le_antisymm hu0 hu.1, hbox.map_zero z hz]
+  -- Induction on `[0, t]` in steps of length at most `δ`: at the time `s`, the orbit stays in the
+  -- box up to the time `s`.
+  suffices h : ∀ s ∈ Icc 0 t, ∀ u ∈ Icc 0 t, u ≤ s →
+      D.Φ j u z ∈ closedBall 0 r ×ˢ closedBall 0 r from fun u hu ↦ h u hu u hu le_rfl
+  refine forall_mem_Icc_of_step hδ (fun u hu hu0 ↦ ?_) fun s hs₀ v hv _ ih u hu hun ↦ ?_
+  · rw [le_antisymm hu0 hu.1, hbox.map_zero z hz]
     exact hz
-  rcases le_or_gt u (σ * δ) with h | h
+  rcases le_or_gt u s with h | h
   · exact ih u hu h
-  set s := σ * δ
-  have hs : s ∈ Icc 0 t := ⟨by positivity, h.le.trans hu.2⟩
+  have hs : s ∈ Icc 0 t := ⟨hs₀, h.le.trans hu.2⟩
   have hp := ih s hs le_rfl
   -- From the time `s` on, the orbit is a short orbit from the box point `D.Φ j s z`.
   have hshort : ∀ w ∈ Icc s u, D.Φ j w z ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) ∧
       (D.B j).addL (D.Φ j w z) ∈ (D.B j).q.target := fun w hw ↦ by
     rw [← sub_add_cancel w s, hbox.map_add (w - s) s z hz hp]
-    have : v * δ ≤ δ := mul_le_of_le_one_left hδ.le hv.2
-    exact hstep _ hp _ ⟨sub_nonneg.2 hw.1, by linarith [hw.2]⟩
+    exact hstep _ hp _ ⟨sub_nonneg.2 hw.1, by linarith [hw.2, hv.2]⟩
   -- So the orbit stays in the box of `ReadsFlow` over `[0, u]`.
   have horbit : ∀ w ∈ Icc 0 u, D.Φ j w z ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) :=
     fun w hw ↦ (le_or_gt w s).elim (fun hws ↦ hsub (ih w ⟨hw.1, hws.trans hs.2⟩ hws))

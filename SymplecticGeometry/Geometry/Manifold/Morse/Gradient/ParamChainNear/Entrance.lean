@@ -71,7 +71,7 @@ variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
 /-- **Near the broken chain, broken trajectories enter box `0` on the slice.** Under the
 hypotheses of `BoxChainData.IsGluingTower.tendsto_brokenTrajectoryLevelPoint_chainLevelPoints`,
-let `e = (D.B 0).read (y₀, 0)` with `f e ∈ [f q, f p]` and `(D.B 0).addL (y₀, 0)` in the target of
+let `e = (D.B 0).read (y₀, 0)` with `f e ≤ f p` and `(D.B 0).addL (y₀, 0)` in the target of
 the chart of box `0`, let the velocity `d` at time `0` of the stable coordinate along the orbit of
 `e` under the negative gradient flow `φ` be nonzero, let `H₀` be a complement of the line `ℝ ∙ d`,
 and let the base set `S₀` of the tower be a neighbourhood of `y₀` in the slice `y₀ + H₀`. Then
@@ -82,7 +82,7 @@ of the chart of box `0`, where its stable coordinate lies in `S₀ ∩ N`. -/
 theorem IsGluingTower.eventually_exists_brokenTrajectoryLevelPoint_readStable_mem
     (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
-    (hfe : f ((D.B 0).read (y₀, 0)) ∈ Icc (f q) (f p))
+    (hfe : f ((D.B 0).read (y₀, 0)) ≤ f p)
     (hy₀t : (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target)
     (hd : deriv (fun t ↦ (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0 ≠
       0)
@@ -104,7 +104,7 @@ theorem IsGluingTower.eventually_exists_brokenTrajectoryLevelPoint_readStable_me
             ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f ((D.B 0).read (y₀, 0))))) ∈
           S₀ ∩ N :=
   (IsGluingTower.tendsto_brokenTrajectoryLevelPoint_chainLevelPoints hb hisol
-    (Or.inl (Flow.mem_orbit_self _ _)) hfe).eventually
+    (Or.inl (Flow.mem_orbit_self _ _)) ⟨hb.le_read, hfe⟩).eventually
     ((D.B 0).eventually_exists_negGradientFlow_readStable_mem hy₀t hd hH₀ hε hU
       (inter_mem hS₀ (mem_nhdsWithin_of_mem_nhds hN)))
 
