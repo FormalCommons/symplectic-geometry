@@ -89,12 +89,25 @@ domain of the weighted realization of the linearization, with its two pieces on 
   bounded derivative, so that `CylinderFrame.memLp_weightedCoeff` applies to it: the weighted
   coefficient field is essentially bounded, and `weightedOperatorL` acts pointwise
   (`CylinderFrame.coeFn_weightedOperatorL`).
-* `CylinderFrame.memLp_exp_smul_inverse_cylinderFiniteTerm`,
+* `CylinderFrame.memLp_exp_smul_inverse_comp_cylinderFiniteTerm`,
   `CylinderFrame.coeFn_weightedFiniteTermL`:
-  for a continuous weight the weighted finite term lies in every `Lᵖ`, since it vanishes for
-  `|s|` large, and `weightedFiniteTermL` is its class.
+  for a continuous weight the weighted finite term, as an operator-valued section, lies in every
+  `Lᵖ`, since it vanishes for `|s|` large, and `weightedFiniteTermL` sends `Q` to the class of its
+  value at `Q`.
 * `ThickenedTrajectory.isClosed_sobolevDomain`, `ThickenedTrajectory.coFG_sobolevDomain`: the
   domain is closed and has finite codimension.
+
+## Implementation notes
+
+`CylinderFrame.weightedCoeff` and `CylinderFrame.weightedOperatorL` adapt Tau Ceti's
+`TauCeti.SymplecticForm.floerWeightedSobolevOperator`; the proof of
+`CylinderFrame.memLp_weightedCoeff` adapts that of
+`TauCeti.SymplecticForm.memLp_floerJetCoeff_sub_smul_fst`; and
+`CylinderFrame.coeFn_weightedOperatorL` adapts
+`TauCeti.SymplecticForm.coeFn_floerWeightedSobolevOperator`; all three are in Tau Ceti's
+`TauCeti/Geometry/Symplectic/Floer/Sobolev/Realization.lean`. Tau Ceti works on `H1` at `p = 2`
+with the coefficient field `floerJetCoeff`; here the domain is `W1p F p` and the field is
+`CylinderFrame.frameCoeff`.
 
 ## References
 
@@ -418,6 +431,12 @@ def weightedOperatorL (κ : ℝ → ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] :
   (jetOperator p StripSobolev.stripMeasure (Φ.weightedCoeff κ)).comp
     (CylinderSobolev.W1p F p).subtypeL
 
+theorem weightedOperatorL_def (κ : ℝ → ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] :
+    Φ.weightedOperatorL κ p =
+      (jetOperator p StripSobolev.stripMeasure (Φ.weightedCoeff κ)).comp
+        (CylinderSobolev.W1p F p).subtypeL :=
+  (rfl)
+
 theorem weightedOperatorL_apply (κ : ℝ → ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (ζ : CylinderSobolev.W1p F p) :
     Φ.weightedOperatorL κ p ζ = jetOperator p StripSobolev.stripMeasure (Φ.weightedCoeff κ) ζ :=
@@ -431,53 +450,60 @@ theorem coeFn_weightedOperatorL [FiniteDimensional ℝ F] {κ : ℝ → ℝ} {C 
   rw [weightedOperatorL_apply]
   exact coeFn_jetOperator (Φ.memLp_weightedCoeff hκ) _
 
-/-- For a continuous weight `κ`, the weighted term of finite rank on a vector `Q`, the section
-`z ↦ e^{κ(s)} (Φ z)⁻¹ (x.cylinderFiniteTerm w i z Q)`, lies in every `Lᵖ` of the strip: it is
-continuous, and zero for `|s|` large (`exists_cylinderFiniteTerm_eq_zero`). -/
-theorem memLp_exp_smul_inverse_cylinderFiniteTerm {κ : ℝ → ℝ} (hκ : Continuous κ)
-    (p : ℝ≥0∞) (Q : ((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) ×
-      (∀ α : A, α.val.2.E)) :
-    MemLp (fun z ↦ Real.exp (κ z.1) • (Φ z).inverse (x.cylinderFiniteTerm w i z Q)) p
+/-- For a continuous weight `κ`, the weighted term of finite rank as an operator-valued section,
+`z ↦ e^{κ(s)} (Φ z)⁻¹ ∘ x.cylinderFiniteTerm w i z`, lies in every `Lᵖ` of the strip: it is
+continuous (`continuous_inverse_comp_cylinderFiniteTerm`), and zero for `|s|` large
+(`exists_cylinderFiniteTerm_eq_zero`). -/
+theorem memLp_exp_smul_inverse_comp_cylinderFiniteTerm {κ : ℝ → ℝ} (hκ : Continuous κ)
+    (p : ℝ≥0∞) :
+    MemLp (fun z ↦ Real.exp (κ z.1) • ((Φ z).inverse ∘L x.cylinderFiniteTerm w i z)) p
       StripSobolev.stripMeasure := by
   obtain ⟨R, hR⟩ := x.exists_cylinderFiniteTerm_eq_zero w i
   refine StripSobolev.memLp_stripMeasure_of_continuous (R := R) ?_
     (fun z hz ↦ by simp [hR z hz.le]) p
   exact (Real.continuous_exp.comp (hκ.comp continuous_fst)).smul
-    ((Φ.continuous_inverse_comp_cylinderFiniteTerm w).clm_apply continuous_const)
+    (Φ.continuous_inverse_comp_cylinderFiniteTerm w)
 
 open scoped Classical in
 /-- **The term of finite rank of the weighted realization on a cylinder.** For a continuous
 weight `κ`, the map sending a vector `Q` of the domain of `x.cylinderFiniteTerm w i` to the class
 in `Lᵖ` of the section `z ↦ e^{κ(s)} (Φ z)⁻¹ (x.cylinderFiniteTerm w i z Q)`
-(`memLp_exp_smul_inverse_cylinderFiniteTerm`): the term of finite rank read in the frame, on the
-weighted section `ζ = e^{κ} η`. It is continuous since its domain is finite-dimensional. It is `0`
-by convention when `κ` is not continuous. -/
+(`coeFn_weightedFiniteTermL`): the term of finite rank read in the frame, on the weighted section
+`ζ = e^{κ} η`. It evaluates at `Q`, through `ContinuousLinearMap.compLpL₂`, the class in `Lᵖ` of
+the operator-valued section (`memLp_exp_smul_inverse_comp_cylinderFiniteTerm`). It is `0` by
+convention when `κ` is not continuous. -/
 def weightedFiniteTermL (κ : ℝ → ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     (((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) →L[ℝ]
       Lp F p StripSobolev.stripMeasure :=
   if hκ : Continuous κ then
-    LinearMap.toContinuousLinearMap
-      { toFun := fun Q ↦ (Φ.memLp_exp_smul_inverse_cylinderFiniteTerm w hκ p Q).toLp _
-        map_add' := fun Q Q' ↦ by
-          rw [← MemLp.toLp_add]
-          exact MemLp.toLp_congr _ _ (Eventually.of_forall fun z ↦ by
-            simp only [Pi.add_apply, map_add, smul_add])
-        map_smul' := fun a Q ↦ by
-          rw [RingHom.id_apply, ← MemLp.toLp_const_smul]
-          exact MemLp.toLp_congr _ _ (Eventually.of_forall fun z ↦ by
-            simp only [Pi.smul_apply, map_smul, smul_comm a]) }
+    ContinuousLinearMap.flip
+      ((ContinuousLinearMap.apply ℝ F).compLpL₂ p StripSobolev.stripMeasure)
+        ((Φ.memLp_exp_smul_inverse_comp_cylinderFiniteTerm w hκ p).toLp _)
   else 0
 
-theorem weightedFiniteTermL_of_continuous {κ : ℝ → ℝ} (hκ : Continuous κ) (p : ℝ≥0∞)
+open scoped Classical in
+theorem weightedFiniteTermL_def (κ : ℝ → ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] :
+    Φ.weightedFiniteTermL w κ p =
+      if hκ : Continuous κ then
+        ContinuousLinearMap.flip
+          ((ContinuousLinearMap.apply ℝ F (E' := ((x.extraMarks → E) ×
+            (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E))).compLpL₂ p
+              StripSobolev.stripMeasure)
+            ((Φ.memLp_exp_smul_inverse_comp_cylinderFiniteTerm w hκ p).toLp _)
+      else 0 :=
+  (rfl)
+
+theorem weightedFiniteTermL_apply_of_continuous {κ : ℝ → ℝ} (hκ : Continuous κ) (p : ℝ≥0∞)
     [Fact (1 ≤ p)] (Q : ((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) ×
       (∀ α : A, α.val.2.E)) :
-    Φ.weightedFiniteTermL w κ p Q =
-      (Φ.memLp_exp_smul_inverse_cylinderFiniteTerm w hκ p Q).toLp _ := by
-  simp [weightedFiniteTermL, hκ]
+    Φ.weightedFiniteTermL w κ p Q = (ContinuousLinearMap.apply ℝ F Q).compLp
+      ((Φ.memLp_exp_smul_inverse_comp_cylinderFiniteTerm w hκ p).toLp _) := by
+  rw [weightedFiniteTermL_def, dite_eq_left hκ, ContinuousLinearMap.flip_apply,
+    ContinuousLinearMap.compLpL₂_apply_apply]
 
 theorem weightedFiniteTermL_of_not_continuous {κ : ℝ → ℝ} (hκ : ¬ Continuous κ) (p : ℝ≥0∞)
     [Fact (1 ≤ p)] : Φ.weightedFiniteTermL w κ p = 0 := by
-  simp [weightedFiniteTermL, hκ]
+  rw [weightedFiniteTermL_def, dite_eq_right hκ]
 
 /-- For a continuous weight, the weighted term of finite rank on `Q` is almost everywhere the
 section `z ↦ e^{κ(s)} (Φ z)⁻¹ (x.cylinderFiniteTerm w i z Q)`. -/
@@ -486,8 +512,11 @@ theorem coeFn_weightedFiniteTermL {κ : ℝ → ℝ} (hκ : Continuous κ) (p : 
       (∀ α : A, α.val.2.E)) :
     Φ.weightedFiniteTermL w κ p Q =ᵐ[StripSobolev.stripMeasure]
       fun z ↦ Real.exp (κ z.1) • (Φ z).inverse (x.cylinderFiniteTerm w i z Q) := by
-  rw [Φ.weightedFiniteTermL_of_continuous w hκ]
-  exact MemLp.coeFn_toLp _
+  rw [Φ.weightedFiniteTermL_apply_of_continuous w hκ]
+  filter_upwards [ContinuousLinearMap.coeFn_compLp' (ContinuousLinearMap.apply ℝ F Q) _,
+    (Φ.memLp_exp_smul_inverse_comp_cylinderFiniteTerm w hκ p).coeFn_toLp] with z h₁ h₂
+  rw [h₁, h₂]
+  simp
 
 end CylinderFrame
 
