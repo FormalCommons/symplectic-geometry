@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformData
 public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Neck.Energy
 import SymplecticGeometry.Topology.Algebra.Order.Field
 
@@ -30,9 +31,6 @@ result is first stated for any centres `σₙ`, outer scales `κₙ` and ratios 
 
 In the namespace `SymplecticGeometry`:
 
-* `exists_pos_neck_of_annulus`: the bounds `annulus` and `inner` about centres `σₙ`, with the
-  annuli in sets `Ωₙ`, give some `ρ > 0` for which they hold at the inner scale `8 κₙ ε''ₙ`, with
-  the threshold `δ₀`.
 * `eventually_nhdsGT_eventually_forall_annulus_mem`: about centres `σₙ → z`, the annuli of outer
   radius `2 ρ` eventually lie in a given neighbourhood of `z`, for every small enough `ρ > 0`.
 
@@ -60,8 +58,8 @@ centres `σₙ` with the child scales `8 κₙ ε''ₙ` and the outer scales `κ
 `8 ε''ₙ`, which tends to `0⁺` (`Filter.Tendsto.const_mul_mul_div_nhdsGT_zero`). With these
 scales the annulus of that theorem is the one of the bound `annulus`, its outer collars are those
 of the bound `outer`, and its inner collars at `R` are those of the bound `inner` at `8 R`, as
-`SymplecticGeometry.exists_pos_neck_of_annulus` says; its necks at `R` are the necks above at
-`8 R`.
+`SymplecticGeometry.exists_pos_neck_of_annulus` (in `Basic.lean` of this folder) says; its necks
+at `R` are the necks above at `8 R`.
 
 For a level at the centres `0` and the scales `1`, the outer scales are `1`, the ratios are its
 scales, and the annuli eventually lie in a fixed open set about its root point since its centres
@@ -84,51 +82,6 @@ open scoped Manifold
 open Complex (equivRealProdCLM)
 
 namespace SymplecticGeometry
-
-/-- **The bounds of a neck about given centres, read at eight times the inner scale.** Let `gₙ`
-be functions on `ℝ × ℝ`, such as the energy densities of maps `uₙ`, let `σₙ` be centres, `κₙ`
-outer scales and `ε''ₙ` ratios, let `Ωₙ` be sets and let `δ ≤ δ₀`. Read the annuli of `ℂ` about
-`σₙ`, and the integrals of `gₙ` over them, in the complex coordinate `w`. Suppose that for small
-`ρ > 0` the annuli `2 κₙ ε''ₙ ≤ |w - σₙ| ≤ 2 ρ κₙ` eventually lie in `Ωₙ` and carry less than
-`δ`, and that the inner collars `R κₙ ε''ₙ / 2 ≤ |w - σₙ| ≤ 3 R κₙ ε''ₙ / 2` (for large `R`)
-eventually carry arbitrarily little. Then there is `ρ > 0` such that, for the inner scale
-`8 κₙ ε''ₙ`, the annulus `8 κₙ ε''ₙ / 4 ≤ |w - σₙ| ≤ 2 ρ κₙ` eventually lies in `Ωₙ` and carries
-less than `δ₀`, and the inner collars at the radii `R (8 κₙ ε''ₙ)` eventually carry arbitrarily
-little. -/
-theorem exists_pos_neck_of_annulus {g : ℕ → ℝ × ℝ → ℝ} {Ω : ℕ → Set (ℝ × ℝ)}
-    {σ : ℕ → ℝ × ℝ} {κ ε'' : ℕ → ℝ} {δ δ₀ : ℝ} (hδ : δ ≤ δ₀)
-    (hsub : ∀ᶠ ρ in 𝓝[>] 0, ∀ᶠ n in atTop,
-      ∀ w ∈ {w : ℂ | 2 * (κ n * ε'' n) ≤ ‖w - equivRealProdCLM.symm (σ n)‖ ∧
-          ‖w - equivRealProdCLM.symm (σ n)‖ ≤ 2 * (ρ * κ n)}, equivRealProdCLM w ∈ Ω n)
-    (hann : ∀ᶠ ρ in 𝓝[>] 0, ∀ᶠ n in atTop,
-      ∫ w in {w : ℂ | 2 * (κ n * ε'' n) ≤ ‖w - equivRealProdCLM.symm (σ n)‖ ∧
-          ‖w - equivRealProdCLM.symm (σ n)‖ ≤ 2 * (ρ * κ n)}, g n (equivRealProdCLM w) < δ)
-    (hin : ∀ η > 0, ∀ᶠ R in atTop, ∀ᶠ n in atTop,
-      ∫ w in {w : ℂ | R * (κ n * ε'' n) / 2 ≤ ‖w - equivRealProdCLM.symm (σ n)‖ ∧
-          ‖w - equivRealProdCLM.symm (σ n)‖ ≤ 3 * (R * (κ n * ε'' n)) / 2},
-        g n (equivRealProdCLM w) < η) :
-    ∃ ρ > 0,
-      (∀ᶠ n in atTop, ∀ w ∈ {w : ℂ | 8 * (κ n * ε'' n) / 4 ≤
-          ‖w - equivRealProdCLM.symm (σ n)‖ ∧ ‖w - equivRealProdCLM.symm (σ n)‖ ≤ 2 * (ρ * κ n)},
-        equivRealProdCLM w ∈ Ω n) ∧
-      (∀ᶠ n in atTop, ∫ w in {w : ℂ | 8 * (κ n * ε'' n) / 4 ≤
-          ‖w - equivRealProdCLM.symm (σ n)‖ ∧ ‖w - equivRealProdCLM.symm (σ n)‖ ≤ 2 * (ρ * κ n)},
-        g n (equivRealProdCLM w) < δ₀) ∧
-      (∀ η > 0, ∀ᶠ R in atTop, ∀ᶠ n in atTop,
-        ∫ w in {w : ℂ | R * (8 * (κ n * ε'' n)) / 2 ≤ ‖w - equivRealProdCLM.symm (σ n)‖ ∧
-            ‖w - equivRealProdCLM.symm (σ n)‖ ≤ 3 * (R * (8 * (κ n * ε'' n))) / 2},
-          g n (equivRealProdCLM w) < η) := by
-  obtain ⟨ρ, ⟨hρs, hρa⟩, hρ⟩ := ((hsub.and hann).and self_mem_nhdsWithin).exists
-  refine ⟨ρ, hρ, ?_, ?_, fun η hη ↦ ?_⟩
-  · filter_upwards [hρs] with n hn
-    rwa [show 8 * (κ n * ε'' n) / 4 = 2 * (κ n * ε'' n) by ring]
-  · filter_upwards [hρa] with n hn
-    rw [show 8 * (κ n * ε'' n) / 4 = 2 * (κ n * ε'' n) by ring]
-    exact hn.trans_le hδ
-  · -- The inner collars at `R` for the scale `8 κₙ ε''ₙ` are those of `hin` at `8 R`.
-    filter_upwards [(tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 8)).eventually
-      (hin η hη)] with R hR
-    simpa only [fun x : ℝ ↦ show R * (8 * x) = 8 * R * x by ring, id] using hR
 
 /-- **Annuli about converging centres eventually lie in a neighbourhood of the limit.** Let the
 centres `σₙ` tend to `z`, let `U` be a neighbourhood of `z` and let `ε''ₙ` be any sequence. Then

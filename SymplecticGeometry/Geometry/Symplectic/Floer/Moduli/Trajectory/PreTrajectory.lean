@@ -499,6 +499,16 @@ theorem sphereMap_apply {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) (
     x.sphereMap hv z = x.u (x.domain.spherePoint hv z) := by
   rw [sphereMap_def, ContinuousMap.coe_mk]
 
+/-- **The value at the node between a sphere and its parent.** If `u` is the parent of `v`, the
+map of `v` at its node toward `u` (the flag point of `x.domain.parentDart v`) and the map of `u`
+at its point toward `v` take the same value. -/
+theorem sphereMap_flagPoint_parentDart_of_parent_eq_some
+    {v u : {v // v ∉ range x.domain.cylinders}} (h : x.domain.parent v = some u) :
+    x.sphereMap v.property (NodalGluing.flagPoint x.domain.data (x.domain.parentDart v)).2 =
+      x.sphereMap u.property (x.domain.flagPointToward u.val v.val) := by
+  rw [sphereMap_apply, sphereMap_apply,
+    TrajectoryDomain.spherePoint_flagPoint_parentDart_of_parent_eq_some _ h]
+
 /-- The map of a sphere is smooth. -/
 theorem contMDiff_sphereMap {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) :
     ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (x.sphereMap hv) := by
