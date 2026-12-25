@@ -640,12 +640,9 @@ private theorem sheafRestrict_map_virtualOrientationMulticospanIndex_condition
   have hVW : W ⊓ U ≤ W := inf_le_left
   refine Opens.sheafRestrict_pushforward_hom_ext ?_
   -- an isomorphism out of the restriction of the target to `W ⊓ U`
-  refine (cancel_mono ((Opens.sheafRestrictionCompositionIso hVU).app _ ≪≫
-    ((Opens.sheafRestrictionCompositionIso hVW).app _).symm ≪≫
-    (Opens.restrictAlongInclusion hVW).mapIso (W.sheafRestrictPushforwardIso _) ≪≫
+  refine (cancel_mono (Opens.restrictAlongInclusionSheafRestrictPushforwardIso hVU hVW _ ≪≫
     (Opens.sheafRestrictionCompositionIso hVW).app _).hom).1 ?_
-  simp only [Iso.trans_hom, Iso.app_hom, Iso.symm_hom, Iso.app_inv, Functor.mapIso_hom,
-    Functor.map_comp, Category.assoc]
+  simp only [Iso.trans_hom, Iso.app_hom, Functor.map_comp, Category.assoc]
   rw [Opens.restrictAlongInclusion_map_sheafRestrict_map_homEquiv_assoc,
     Opens.restrictAlongInclusion_map_sheafRestrict_map_unit_app_assoc,
     𝒜.restrictAlongInclusion_map_chartOrientationSheafRestrictIso_hom k h hVW hWI hWJ,
