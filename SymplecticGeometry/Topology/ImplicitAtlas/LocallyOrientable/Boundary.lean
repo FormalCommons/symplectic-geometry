@@ -13,6 +13,7 @@ public import TauCeti.Topology.ImplicitAtlas.LocallyOrientable.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Twist
 import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.TransportPow
+import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Stalk
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import TauCeti.GroupTheory.OrderOfElement.Cauchy
 import TauCeti.RepresentationTheory.SignDet
@@ -51,6 +52,10 @@ Tau Ceti's predicate for the boundary atlas `𝒜.boundaryAtlas`.
   (`SymplecticGeometry.EquivariantStructure.twist`). This is one direction of the comparison of
   the predicate with Pardon's condition on the stalks of `o_(X_I^reg) ⊗ o_(E_I)^∨`, and holds
   over every commutative ring.
+* `IsLocallyOrientable.stalkAction_regZeroSetOrientationEquivariantStructure`, in the same
+  namespace: the same fact for the equivariant sheaf `o_(X_I^reg) ⊗ o_(E_I)^∨` on the regular
+  zero set `Z_I` (`regZeroSetOrientationEquivariantStructure`), whose stalks each stabilizer
+  fixes, through `SymplecticGeometry.EquivariantStructure.twist_stalkAction_eq_id_iff`.
 * `TauCeti.ImplicitAtlasWithBoundary.isLocallyOrientable_iff_stalk`: over a nontrivial
   commutative ring `k` in which the orders of the groups `Γ_α` are units, the predicate is
   equivalent to that triviality of the stabilizer action, Pardon's condition. The converse uses
@@ -349,5 +354,50 @@ theorem ImplicitAtlas.isLocallyOrientable_toImplicitAtlasWithBoundary_iff
   refine ⟨fun h ↦ ImplicitAtlas.isLocallyOrientable_iff.2 h.1,
     fun h ↦ ⟨ImplicitAtlas.isLocallyOrientable_iff.1 h, ?_⟩⟩
   exact ImplicitAtlas.isLocallyOrientable_iff.2 fun I x ↦ by simpa using x.property
+
+/-! ### The stalks of the equivariant sheaf on the regular zero set
+
+The sheaf `o_(X_I^reg) ⊗ o_(E_I)^∨` of `regZeroSetOrientationEquivariantStructure` takes its
+coefficients in a ring `k` in the universe of `A`, `E` and `X`, so this section fixes that
+universe. -/
+
+section RegZeroSet
+
+variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type w} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d}
+
+namespace ImplicitAtlasWithBoundary
+
+/-- **Stabilizers fix the stalks of `o_(X_I^reg) ⊗ o_(E_I)^∨`.** In a locally
+orientable atlas with boundary, an element `g ∈ Γ_I` that fixes a point `z` of the regular zero
+set `Z_I` acts by the identity on the stalk at `z` of the equivariant sheaf
+`regZeroSetOrientationEquivariantStructure 𝒜 k I`, over every commutative ring `k`. -/
+theorem IsLocallyOrientable.stalkAction_regZeroSetOrientationEquivariantStructure
+    (h : 𝒜.IsLocallyOrientable) (k : Type w) [CommRing k] {I : Finset A} {g : (α : I) → Γ α}
+    {z : TopCat.of (𝒜.regZeroSet I)}
+    (hg : TopCat.restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I)
+      (𝒜.regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I) g z = z) :
+    (𝒜.regZeroSetOrientationEquivariantStructure k I).stalkAction hg = 𝟙 _ := by
+  let := 𝒜.regLocusChartedSpace I
+  rw [regZeroSetOrientationEquivariantStructure_def]
+  refine (EquivariantStructure.twist_stalkAction_eq_id_iff _ _ hg).2 fun φ ↦ ?_
+  have hr := EquivariantStructure.stalkPullbackIso_hom_comp_restrict_stalkAction
+    (𝒜.regLocusOrientationSheafEquivariantStructure k I) (𝒜.regZeroSet I)
+    (𝒜.mapsTo_regLocusAct_regZeroSet I) hg
+  rw [← Iso.eq_inv_comp] at hr
+  rw [hr, stalkAction_regLocusOrientationSheafEquivariantStructure, ← Category.assoc φ,
+    ← Category.assoc, ← Category.assoc, ← Iso.eq_comp_inv, Category.assoc]
+  refine ModuleCat.hom_ext ?_
+  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_assoc]
+  exact h.stalkMap_comp_baseChange_orientation_eq k z.val (𝒜.mem_regZeroSet.1 z.property) g _ _
+
+end ImplicitAtlasWithBoundary
+
+end RegZeroSet
 
 end TauCeti

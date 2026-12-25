@@ -34,11 +34,13 @@ A sum `x + y` or a scalar multiple `b • x` of elements of `B ⊗[A] M`, writte
 such sums and scalar multiples in `B ⊗[A] M`, and `ModuleCat.baseChange_obj_map_add` and
 `ModuleCat.baseChange_obj_map_smul` are `map_add` and `map_smul` for them, for every morphism out
 of `(baseChange A B).obj M`. The lemmas `ModuleCat.baseChange_obj_map_neg`,
-`ModuleCat.baseChange_obj_map_sub`, `ModuleCat.baseChange_obj_map_sum` and
+`ModuleCat.baseChange_obj_map_sub`, `ModuleCat.baseChange_obj_map_nsmul`,
+`ModuleCat.baseChange_obj_map_zsmul`, `ModuleCat.baseChange_obj_map_sum` and
 `ModuleCat.baseChange_obj_map_smul_eq_algebraMap_smul` do the same for negation, subtraction,
-finite sums and scalar multiples by `a : A`, with lemmas like the two above that write the terms
-in `B ⊗[A] M`; a morphism sends `a • x` to `algebraMap A B a • φ x`, since a `B`-module need not
-have an action of `A`. Where `simp` cancels such a combination to the `0` of `B ⊗[A] M`,
+multiples by `k : ℕ` and `k : ℤ`, finite sums and scalar multiples by `a : A`, with lemmas like
+the two above that write the terms in `B ⊗[A] M`; a morphism sends `a • x` to
+`algebraMap A B a • φ x`, since a `B`-module need not have an action of `A`. Where `simp` cancels
+such a combination to the `0` of `B ⊗[A] M`,
 `ModuleCat.baseChange_obj_map_zero` is `map_zero` for it. With them, `simp` evaluates
 `(baseChange A B).map f` on these combinations of pure tensors.
 
@@ -249,6 +251,42 @@ theorem baseChange_obj_map_sub {M : ModuleCat.{v} A} {N : ModuleCat.{max v w} B}
     (φ : (baseChange A B).obj M ⟶ N) (x y : B ⊗[A] M) :
     φ (x - y) = φ x - φ y :=
   map_sub φ.hom x y
+
+/-- The multiple `k • x` by `k : ℕ`, in the carrier of `(baseChange A B).obj M`, of an element `x`
+of `B ⊗[A] M` is the multiple in `B ⊗[A] M`. This is the analogue of
+`ModuleCat.baseChange_obj_add_tensorProduct` for multiples by natural numbers. -/
+@[simp]
+theorem baseChange_obj_nsmul_tensorProduct {M : ModuleCat.{v} A} (k : ℕ) (x : B ⊗[A] M) :
+    @HSMul.hSMul ℕ ((baseChange A B).obj M) ((baseChange A B).obj M) instHSMul k x =
+      @HSMul.hSMul ℕ (B ⊗[A] M) (B ⊗[A] M) instHSMul k x :=
+  rfl
+
+/-- A morphism `φ` out of `(baseChange A B).obj M` sends the multiple `k • x` by `k : ℕ` in
+`B ⊗[A] M` to `k • φ x`. This is `map_nsmul`, which does not apply here for the reason given in
+`ModuleCat.baseChange_obj_map_add`. -/
+@[simp]
+theorem baseChange_obj_map_nsmul {M : ModuleCat.{v} A} {N : ModuleCat.{max v w} B}
+    (φ : (baseChange A B).obj M ⟶ N) (k : ℕ) (x : B ⊗[A] M) :
+    φ (k • x) = k • φ x :=
+  map_nsmul φ.hom k x
+
+/-- The multiple `k • x` by `k : ℤ`, in the carrier of `(baseChange A B).obj M`, of an element `x`
+of `B ⊗[A] M` is the multiple in `B ⊗[A] M`. This is the analogue of
+`ModuleCat.baseChange_obj_add_tensorProduct` for multiples by integers. -/
+@[simp]
+theorem baseChange_obj_zsmul_tensorProduct {M : ModuleCat.{v} A} (k : ℤ) (x : B ⊗[A] M) :
+    @HSMul.hSMul ℤ ((baseChange A B).obj M) ((baseChange A B).obj M) instHSMul k x =
+      @HSMul.hSMul ℤ (B ⊗[A] M) (B ⊗[A] M) instHSMul k x :=
+  rfl
+
+/-- A morphism `φ` out of `(baseChange A B).obj M` sends the multiple `k • x` by `k : ℤ` in
+`B ⊗[A] M` to `k • φ x`. This is `map_zsmul`, which does not apply here for the reason given in
+`ModuleCat.baseChange_obj_map_add`. -/
+@[simp]
+theorem baseChange_obj_map_zsmul {M : ModuleCat.{v} A} {N : ModuleCat.{max v w} B}
+    (φ : (baseChange A B).obj M ⟶ N) (k : ℤ) (x : B ⊗[A] M) :
+    φ (k • x) = k • φ x :=
+  map_zsmul φ.hom k x
 
 /-- A finite sum, in the carrier of `(baseChange A B).obj M`, of a family `g` of elements of
 `B ⊗[A] M` is its sum in `B ⊗[A] M`.

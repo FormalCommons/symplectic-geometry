@@ -34,6 +34,10 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
 * `SymplecticGeometry.Floer.ChartBubbleTreeLimit.tendsto_apply`: the readings of sphere
   components in one chart, at points `yₙ → y` of the disc of radius `2` off the bubbling points,
   tend to the value of the limit `w` at `y`.
+* `TauCeti.SmoothTwoForm.BubbleTreeSpheres.tendsto_levelCoord_compStrictMono_iff` and
+  `TauCeti.SmoothTwoForm.BubbleTreeSpheres.tendsto_norm_levelCoord_compStrictMono_iff`: the
+  readings at a level of a tree of spheres along a subsequence tend to a limit, or to `∞`, exactly
+  when those of the tree at the steps of the subsequence do.
 * `TauCeti.SmoothTwoForm.BubbleTreeSpheres.tendsto_apply_sphere`: for a level `i` of a tree of
   spheres, with composed centres `cₙ` and scales `κₙ`, if `κₙ⁻¹ (yₙ - cₙ) → q` and `q` is not a
   bubbling point of the level, then `uₙ (yₙ)` tends to the sphere of the level at `q`.
@@ -123,6 +127,29 @@ theorem levelCoord_of_parent_eq_some {i j : T.ι} (h : T.parent j = Option.some 
   match_scalars <;> field_simp
 
 end BubbleTreeLevels
+
+namespace BubbleTreeSpheres
+
+variable (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m) {χ : ℕ → ℕ} (hχ : StrictMono χ)
+  (hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, P s ε w → P (s ∘ χ) (ε ∘ χ) w)
+
+/-- **Limits of readings along a subsequence.** The readings of points `yₙ` at a level `i` of the
+tree of spheres `T.compStrictMono hχ hP` along a subsequence `χ` tend to a filter `l` exactly
+when the readings of `yₙ` at the level `i` of `T` at the steps `χ n` do. -/
+theorem tendsto_levelCoord_compStrictMono_iff {i : T.ι} {y : ℕ → ℝ × ℝ} {l : Filter (ℝ × ℝ)} :
+    Tendsto (fun n ↦ (T.compStrictMono hχ hP).levelCoord i n (y n)) atTop l ↔
+      Tendsto (fun n ↦ T.levelCoord i (χ n) (y n)) atTop l := by
+  simp only [compStrictMono_toBubbleTreeLevels, BubbleTreeLevels.levelCoord_compStrictMono]
+
+/-- **Readings that tend to `∞` along a subsequence.** The norms of the readings of points `yₙ`
+at a level `i` of the tree of spheres `T.compStrictMono hχ hP` along a subsequence `χ` tend to
+`∞` exactly when those of the readings at the level `i` of `T` at the steps `χ n` do. -/
+theorem tendsto_norm_levelCoord_compStrictMono_iff {i : T.ι} {y : ℕ → ℝ × ℝ} :
+    Tendsto (fun n ↦ ‖(T.compStrictMono hχ hP).levelCoord i n (y n)‖) atTop atTop ↔
+      Tendsto (fun n ↦ ‖T.levelCoord i (χ n) (y n)‖) atTop atTop := by
+  simp only [compStrictMono_toBubbleTreeLevels, BubbleTreeLevels.levelCoord_compStrictMono]
+
+end BubbleTreeSpheres
 
 /-- **A level of a tree of spheres along moving points.** Let `T` be a tree of spheres of the
 maps `uₙ`, with an inducing `e`, and `i` a level of `T` whose scales `T.ε i n` are eventually
