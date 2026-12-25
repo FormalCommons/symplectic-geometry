@@ -367,11 +367,8 @@ theorem exists_strictMono_isRescalingTree_spliceNeckTrees {s : Type} [Fintype s]
             ∑ x : (T.spliceNeckTrees j hR.root_notMem_range hR.parent_ne_some_apply S).ι,
                 f (replaceLeavesSphere (spliceSphere u fun _ _ ↦ u j ∞) V x) =
               ∑ i, f (u i) + ∑ a, ∑ k, f (V a k) := by
-  have hs : 1 < Fintype.card (Option s) := by
-    rw [Fintype.card_option]
-    exact Nat.lt_add_of_pos_left Fintype.card_pos
-  obtain ⟨φ, hφ, R, e, c, ε, hR⟩ := exists_strictMono_bubbleLevelTree_of_tendsto hs hinj
-    (fun a ↦ a.rec hp hy) (T.w j)
+  obtain ⟨φ, hφ, R, e, c, ε, hR⟩ :=
+    exists_strictMono_bubbleLevelTree_option_of_tendsto hinj hp hy (T.w j)
   refine ⟨φ, hφ, R, e, c, ε, hR, fun S _ u V hu hV hVroot ↦
     ⟨isAttached_spliceNeckTrees hu hV hVroot,
       two_le_natCard_spliceNeckTrees_neck (fun _ ↦ hR.two_le_natCard),
