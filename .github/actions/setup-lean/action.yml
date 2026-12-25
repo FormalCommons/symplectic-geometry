@@ -60,12 +60,13 @@ runs:
         echo "build=lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}" >> "$GITHUB_OUTPUT"
         .github/tauceti-cache.sh --imports > "$RUNNER_TEMP/tauceti-imports.txt"
         echo "imports=$(sha256sum "$RUNNER_TEMP/tauceti-imports.txt" | cut -c1-16)" >> "$GITHUB_OUTPUT"
-    # The installer script and the elan binary that it fetches both come from
-    # GitHub's file servers, which answer HTTP 503 now and then; one such
-    # answer used to fail the whole run. So the installation is tried up to
+    # The server of the installer script answers HTTP 503 now and then, and one
+    # such answer used to fail the whole run; the script's own download of the
+    # elan binary had no second try either. So the installation is tried up to
     # five times, ten seconds apart, and each try has a time limit. The script
     # is downloaded to a file and not piped into `sh`, so that `sh` never runs
-    # a script of which only a part arrived.
+    # a script of which only a part arrived; and a try counts only if elan is
+    # there after it, since `sh` ends well on an empty or shortened script.
     - name: install elan
       if: inputs.names-only != 'true'
       shell: bash
@@ -74,7 +75,8 @@ runs:
           if curl -q -sSfL --connect-timeout 10 --max-time 60 \
                -o "$RUNNER_TEMP/elan-init.sh" \
                https://raw.githubusercontent.com/leanprover/elan/v4.2.4/elan-init.sh &&
-             timeout 300 sh "$RUNNER_TEMP/elan-init.sh" -y --no-modify-path --default-toolchain none
+             timeout -v 300 sh "$RUNNER_TEMP/elan-init.sh" -y --no-modify-path --default-toolchain none &&
+             [ -x "$HOME/.elan/bin/elan" ]
           then
             break
           fi
