@@ -84,9 +84,9 @@ of `j` and the points of the components in its neck (`IsRescalingTree`). For tre
 attached spheres `V a` whose roots take at `∞` the value at `∞` of attached spheres `u` of `T` on
 `n a`, the tree `T.spliceAllNeckTrees n _ _ S`, which puts `R j` into the neck above each `j` in
 the range of `n` and hangs `S a` at the leaf of the component `a`, has the following properties
-for the spheres `replaceLeavesSphere (spliceNecksSphere u fun j _ _ ↦ u j ∞) V` (those of `T` on
-the levels of `T`, those of `S a` on the levels of `S a`, and the constant map at `u j ∞` on the
-other levels of `R j`):
+for the spheres `replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V`
+(those of `T` on the levels of `T`, those of `S a` on the levels of `S a`, and the constant map
+at `u j ∞` on the other levels of `R j`):
 
 * they are attached;
 * every inserted constant level has at least two children;
@@ -114,20 +114,21 @@ theorem exists_strictMono_isRescalingTree_spliceAllNeckTrees {w₀ : ℝ × ℝ}
         {V : (a : s) → (S a).ι → OnePoint ℂ → M}, T.IsAttached u →
         (∀ a, (S a).IsAttached (V a)) → (∀ a, V a (S a).root ∞ = u (n a) ∞) →
         (T.spliceAllNeckTrees n hroot hleaf S).IsAttached
-            (replaceLeavesSphere (spliceNecksSphere u fun j _ _ ↦ u j ∞) V) ∧
+            (replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V) ∧
           (∀ j (hj : j ∈ range n) r hr, 2 ≤ Nat.card {x //
             (T.spliceAllNeckTrees n hroot hleaf S).parent x =
               some (T.spliceAllNeckTreesNeck n hroot hleaf S hj r hr)}) ∧
           ((∀ i, (∀ z z', u i z = u i z') → 2 ≤ Nat.card {b // T.parent b = some i}) →
             (∀ a k, (∀ z z', V a k z = V a k z') →
               2 ≤ Nat.card {b // (S a).parent b = some k}) →
-            ∀ x, (∀ z z', replaceLeavesSphere (spliceNecksSphere u fun j _ _ ↦ u j ∞) V x z =
-              replaceLeavesSphere (spliceNecksSphere u fun j _ _ ↦ u j ∞) V x z') →
+            ∀ x, (∀ z z',
+              replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V x z =
+                replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V x z') →
             2 ≤ Nat.card {b // (T.spliceAllNeckTrees n hroot hleaf S).parent b = some x}) ∧
           ∀ {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β),
             (∀ j ∈ range n, f (fun _ ↦ u j ∞) = 0) →
             ∑ x : (T.spliceAllNeckTrees n hroot hleaf S).ι,
-                f (replaceLeavesSphere (spliceNecksSphere u fun j _ _ ↦ u j ∞) V x) =
+                f (replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V x) =
               ∑ i, f (u i) + ∑ a, ∑ k, f (V a k) := by
   classical
   -- One subsequence along which every neck in the range of `n` has its tree.
