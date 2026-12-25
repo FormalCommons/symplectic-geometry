@@ -24,8 +24,8 @@ subcomplex spanned by the subcomplex of `s`), which gives a bijection
 `SymplecticGeometry.PLCell.stratumComplexVerticesEquiv` from the vertices of the subcomplex onto
 those of `K`. Ordering the vertices of `K` through it, as the vertices `v` are ordered in
 `X.triangulation.ι` (`SymplecticGeometry.PLCell.stratumComplexVerticesLinearOrder`), it is strictly
-increasing, and it carries the faces of the restriction of the subcomplex of `s` to its vertices
-onto those of Tau Ceti's vertex scheme `K.vertexScheme`.
+increasing (`Equiv.strictMono_lift'_symm`), and it carries the faces of the restriction of the
+subcomplex of `s` to its vertices onto those of Tau Ceti's vertex scheme `K.vertexScheme`.
 
 An element `z` of the orientation module of `s` is a relative top cycle of the subcomplex of `s`.
 Through `PreAbstractSimplicialComplex.relativeTopCyclesRestrictEquiv` it is one of the restriction
@@ -48,10 +48,9 @@ chain of the trivial retriangulation
 
 ## Main results
 
-* `SymplecticGeometry.PLCell.strictMono_stratumComplexVerticesEquiv`: the bijection of vertices is
-  strictly increasing.
-* `SymplecticGeometry.PLCell.map_stratumComplexVerticesEquiv_restrict`: it carries the faces of
-  the restricted subcomplex of `s` onto those of the vertex scheme of the stratum complex.
+* `SymplecticGeometry.PLCell.map_stratumComplexVerticesEquiv_restrict`: the bijection of vertices
+  carries the faces of the restricted subcomplex of `s` onto those of the vertex scheme of the
+  stratum complex.
 * `SymplecticGeometry.PLCell.toFinsetFinsupp_stratumComplexChain_apply`: the coefficient formula.
 * `SymplecticGeometry.PLCell.exists_realizationCell_stratumComplex`: a face of the subcomplex of
   `s` as a cell of the vertex scheme of the stratum complex, with its vertices in increasing order.
@@ -101,18 +100,12 @@ theorem stratumComplexVerticesEquiv_symm_mk_single (v : (X.subcomplex s).vertice
     Subtype.ext (coe_stratumComplexVerticesEquiv_apply s v).symm
 
 /-- The linear order on the vertices of the stratum complex of `s` that orders the points
-`Pi.single v 1` as the vertices `v` are ordered in `X.triangulation.ι`. -/
+`Pi.single v 1` as the vertices `v` are ordered in `X.triangulation.ι`. It is not an instance:
+the vertices, a subset of `X.triangulation.ι → ℝ`, already carry the pointwise partial order, which
+instance search would find first. -/
 abbrev stratumComplexVerticesLinearOrder : LinearOrder (X.stratumComplex s).vertices :=
   LinearOrder.lift' (stratumComplexVerticesEquiv s).symm
     (stratumComplexVerticesEquiv s).symm.injective
-
-/-- For the order `stratumComplexVerticesLinearOrder`, the bijection `stratumComplexVerticesEquiv`
-is strictly increasing. The order is named, since the vertices also carry the pointwise order of
-`X.triangulation.ι → ℝ`, which instance search would find first. -/
-theorem strictMono_stratumComplexVerticesEquiv :
-    @StrictMono _ _ _ (stratumComplexVerticesLinearOrder s).toPartialOrder.toPreorder
-      (stratumComplexVerticesEquiv s) := fun _ _ hvw =>
-  (Equiv.lift'_symm_lt_iff _).mpr (by simpa only [Equiv.symm_apply_apply] using hvw)
 
 /-- The bijection `stratumComplexVerticesEquiv` carries the faces of the restriction of the
 subcomplex of `s` to its vertices onto the faces of Tau Ceti's vertex scheme of the stratum complex
@@ -195,7 +188,7 @@ theorem toFinsetFinsupp_stratumComplexChain_apply (z : X.orientation s) :
     rw [LinearEquiv.apply_symm_apply, LinearEquiv.coe_ofEq_apply]
   rw [hz, relativeTopCyclesRestrictEquiv_apply,
     toFinsetFinsupp_relativeTopCyclesMap_apply
-      (fun _ _ _ _ _ _ hvw => strictMono_stratumComplexVerticesEquiv s hvw),
+      (fun _ _ _ _ _ _ hvw => (stratumComplexVerticesEquiv s).strictMono_lift'_symm hvw),
     toFinsetFinsupp_relativeTopCyclesMap_apply
       (fun _ _ => (Set.subtypeVal_strictMono _).strictMonoOn _),
     ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]
@@ -249,7 +242,7 @@ theorem exists_realizationCell_stratumComplex {s : X.Idx} {n : ℕ}
     rw [hσi, RealizationCell.coe_vertexEmbedding]
     simp only [addSingletonsCell_val_val]
     exact (congrArg Subtype.val (Finset.orderEmbOfFin_map_of_strictMonoOn
-      (fun _ _ _ _ h => strictMono_stratumComplexVerticesEquiv s h) hσ'c i)).trans
+      (fun _ _ _ _ h => (stratumComplexVerticesEquiv s).strictMono_lift'_symm h) hσ'c i)).trans
       (coe_stratumComplexVerticesEquiv_apply s _)
 
 end PLCell

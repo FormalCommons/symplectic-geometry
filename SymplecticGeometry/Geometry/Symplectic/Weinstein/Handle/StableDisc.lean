@@ -13,6 +13,7 @@ import TauCeti.Geometry.Manifold.Flow.Basic
 public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
 import TauCeti.Dynamics.Flow.Lyapunov
 import SymplecticGeometry.Dynamics.Flow.Stable
+import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Morse.EnergyBarrier
 import SymplecticGeometry.Geometry.Manifold.Flow.Chart
@@ -889,9 +890,9 @@ theorem exists_forall_flow_strictAntiOn
     have hζ0 : ζ t ≠ 0 := by
       intro h0
       have hxp : hW.flow t (D.ι z) = p := by rw [← (hinv' t ht).2, h0, D.ι_zero]
-      have hzp : D.ι z = p := by
-        rw [← hW.flow.map_neg_apply_map t (D.ι z), hxp,
-          hW.flow_apply_of_mem_criticalPoints hp.mem_criticalPoints]
+      have hzp : D.ι z = p :=
+        Flow.eq_of_fixed_of_mem_orbit (hW.flow_apply_of_mem_criticalPoints hp.mem_criticalPoints)
+          ((Flow.mem_orbit_iff _).2 ⟨t, hxp⟩)
       apply hz0
       rw [← D.π_ι hzρ, hzp, D.π_self]
     rw [hwζ, hPw]
