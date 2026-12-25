@@ -137,8 +137,10 @@ the moves of the twists past the pullbacks.
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definitions 3.2.1,
-  4.1.1–4.1.3 and A.6.2.
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definitions 3.2.1
+  (implicit atlases with boundary), 4.1.1 (the orientation line of a real vector space) and 4.1.3
+  (the `Γ_I`-equivariant sheaf `o_(X_I^reg) ⊗ o_(E_I)^∨` on the regular zeros of `s_I`, to which the
+  virtual orientation sheaf pulls back), and Definition A.6.2 (the orientation sheaf of a manifold).
 -/
 
 public section
