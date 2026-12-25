@@ -412,8 +412,8 @@ not critical, with stable coordinates on the slice `y₀ + H₀`, so
 `NegGradientBoxChart.exists_mem_nhds_forall_eq_zero_of_readStable_mem` gives `t 0 = 0`; at a
 minimum,
 `BoxChainData.IsGluingTower.exists_isCompact_forall_snd_last_mem_stableSet_and_eq_zero` gives
-`t (n + 1) = 0`. Then `BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow`,
-read through `Fin.padEnds`, gives `q' = q`. -/
+`t (n + 1) = 0`. Then `BoxChainData.IsGluingTower.eq_of_apply_eq_flowMove`, read through
+`Fin.padEnds`, gives `q' = q`; it needs neither the bound `ε` nor the sets `N j`. -/
 theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs be : Bool)
     {n k : ℕ} (hk : n + 1 = bs.toNat + k + be.toNat)
     (hc : ∀ j ≤ n, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (j + 1)) = 0)
@@ -536,8 +536,6 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
   obtain ⟨K, δ, hδ, -, hKc, hKr, hK0, hKz, hKs, hKeq⟩ :=
     ht.exists_isCompact_forall_snd_last_mem_stableSet_and_eq_zero (hc n le_rfl)
       (hpos n le_rfl) be hye
-  -- The uniqueness of the partner when the times at the ends vanish.
-  obtain ⟨ε, hε, N, hN, huniq⟩ := ht.exists_forall_eq_of_apply_eq_negGradientFlow
   -- The cube of the end chains.
   set a' := min a (min (δ / 2) (Real.exp (-T₀)))
   have ha' : 0 < a' :=
@@ -565,8 +563,8 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
   refine ⟨min (D.ρ₀ 0) ρs, ρ₀', r', T', Γ', w, S₀, Y, inferInstance, S', ι, a, G, P, X,
     inferInstance, A, m, μ, γ, h, T₀, a', K, lt_min hρ₀ hρs, min_le_left _ _, ht, hS₀c, hy₀S₀,
     hS₀t, hS₀f, hbr, ha', hg.isParamChart.isCompact, hKc, hK0, hKz, e',
-    ⟨ha'a, hKr, fun c hc ↦ ?_, he'⟩, ε, hε, N, hN,
-    fun q q' hqN t ht0 htn htk htε hPq ↦ ?_⟩
+    ⟨ha'a, hKr, fun c hc ↦ ?_, he'⟩, 1, one_pos, fun _ ↦ univ, fun _ _ ↦ univ_mem,
+    fun q q' _ t ht0 htn htk _ hPq ↦ ?_⟩
   · rw [himg] at hc
     obtain ⟨⟨τ, y, v⟩, ⟨hτ, -, -, hy, hv⟩, rfl⟩ := hc
     have hτa : τ ∈ univ.pi (fun _ : Fin (n + 1) ↦ Icc 0 a) :=
@@ -580,7 +578,6 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
     have hv (p : ((univ.pi fun _ : Fin k ↦ Icc 0 a') ×ˢ (S' ×ˢ K) : Set _)) :=
       (isPadEndsChart_def.1 he' p).1
     rw [hv q', hv q] at hPq
-    rw [hv q] at hqN
     obtain ⟨hq, hqδ, hqK⟩ := hcube q
     obtain ⟨hq', hq'δ, hq'K⟩ := hcube q'
     -- At a maximum, the entrance points into box `0` lie in `W₀`, on one orbit and on the slice,
@@ -611,14 +608,9 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
       rcases (Nat.succ_le_of_lt hj).eq_or_lt with rfl | hj
       · exact htn'
       · exact htk j hj
-    have h := huniq _ hq _ hq' hqN t ht0' hgt (fun j ↦ ?_) hPq
-    · exact Subtype.ext (Prod.ext (Fin.padEnds_injective _ (Prod.ext_iff.1 h).1)
-        (Prod.ext_iff.1 h).2)
-    rcases Nat.eq_zero_or_pos j with rfl | hj0
-    · rwa [ht0', abs_zero]
-    rcases le_or_gt j n with hjn | hjn
-    · exact htε j hj0 hjn
-    · rwa [hgt j hjn, abs_zero]
+    have h := ht.eq_of_apply_eq_flowMove hq hq' ht0' hgt hPq
+    exact Subtype.ext (Prod.ext (Fin.padEnds_injective _ (Prod.ext_iff.1 h).1)
+      (Prod.ext_iff.1 h).2)
 
 end BoxChainData
 
