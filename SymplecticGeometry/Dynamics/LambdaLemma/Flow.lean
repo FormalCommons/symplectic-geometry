@@ -195,17 +195,16 @@ theorem FlowBoxEstimates.norm_snd_lt_norm_snd_apply [NormedSpace ℝ Eᵤ] [Comp
     (zero_lt_one.trans hm) (add_le_of_add_mul_one_add_le hmS) hx
   exact (lt_mul_of_one_lt_left (norm_pos_iff.2 hx0) (by exact_mod_cast hm)).trans_le this
 
-/-- Under `SymplecticGeometry.FlowBoxEstimates`, the time-`v` maps, `0 < v ≤ 1`, send the box
-into the slab `‖x‖ ≤ r`: the stable coordinate of the image of a point of the box has norm at
-most `r`, since `k ≤ 1`. -/
+/-- Under `SymplecticGeometry.FlowBoxEstimates`, the time-`v` maps, `0 < v ≤ 1`, do not increase
+the norm of the stable coordinate of a point of the box, since `k ≤ 1`; in particular they keep
+the slab `‖x‖ ≤ r`. -/
 theorem FlowBoxEstimates.norm_fst_apply_le [NormedSpace ℝ Eᵤ] {S : ℝ≥0}
     (hΦs : FlowBoxEstimates Φ r S) :
     ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      ‖(Φ v x).1‖ ≤ r := fun v hv x hx ↦ by
+      ‖(Φ v x).1‖ ≤ ‖x.1‖ := fun v hv x hx ↦ by
   obtain ⟨k, _, _, _, hk, -, -, -, hF⟩ := hΦs.exists_boxEstimates v hv
   exact (norm_fst_apply_le_mul_norm_fst hF.fst_apply_zero_left hF.norm_fst_sub_le hx).trans
-    ((mul_le_of_le_one_left (norm_nonneg _) (by exact_mod_cast hk)).trans
-      (mem_closedBall_zero_iff.1 hx.1))
+    (mul_le_of_le_one_left (norm_nonneg _) (by exact_mod_cast hk))
 
 /-- Under `SymplecticGeometry.FlowBoxEstimates`, the time-`v` maps, `0 < v ≤ 1`, send each point
 of the box on the stable axis `y = 0` into the box: the stable coordinate does not grow, since
@@ -215,7 +214,8 @@ theorem FlowBoxEstimates.apply_mem_of_snd_eq_zero [NormedSpace ℝ Eᵤ] {S : �
     ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, x.2 = 0 →
       Φ v x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := fun v hv x hx hx0 ↦ by
   have hr : 0 ≤ r := (norm_nonneg _).trans (mem_closedBall_zero_iff.1 hx.1)
-  refine ⟨mem_closedBall_zero_iff.2 (hΦs.norm_fst_apply_le v hv x hx), ?_⟩
+  refine ⟨mem_closedBall_zero_iff.2
+    ((hΦs.norm_fst_apply_le v hv x hx).trans (mem_closedBall_zero_iff.1 hx.1)), ?_⟩
   rw [mem_closedBall_zero_iff, hΦs.flowConeEstimates.snd_apply_eq_zero v hv x hx hx0, norm_zero]
   exact hr
 
@@ -911,7 +911,8 @@ theorem exists_forall_flow_lipschitzOnWith [NormedSpace ℝ Eᵤ] [CompleteSpace
       closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by rwa [hws]
   refine mem_boxExits.2 ⟨w, hw, ?_, ?_⟩
   · rw [hts]
-    exact forall_mem_box_of_iterate_mem_box hΦ hcont hΦs.norm_fst_apply_le
+    exact forall_mem_box_of_iterate_mem_box hΦ hcont
+      (fun v hv x hx ↦ (hΦs.norm_fst_apply_le v hv x hx).trans (mem_closedBall_zero_iff.1 hx.1))
       hΦs.flowConeEstimates.snd_apply_eq_zero hΦs.norm_snd_lt_norm_snd_apply hp
       ⟨hs.1.le, hs.2⟩ hbox'
   · rw [hts, flow_natCast_add_eq_iterate hΦ hp hs.1.le hbox' n le_rfl, hws, heq]
