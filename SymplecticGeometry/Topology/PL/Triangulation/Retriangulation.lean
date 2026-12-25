@@ -162,8 +162,10 @@ theorem coe_e_symm_homeomorph_apply (r : s.Retriangulation)
 type of their own (`Geometry.SimplicialComplex.Vertex`), with the homeomorphism `r.homeomorph`
 read through the relabelling `Geometry.SimplicialComplex.Vertex.realizationHomeomorph`. The body
 is exposed so that its vertex type and complex are `r.complex.Vertex` and
-`Vertex.vertexScheme r.complex` by definition. -/
-@[expose] def toOrderedTriangulation (r : s.Retriangulation) : OrderedTriangulation M :=
+`Vertex.vertexScheme r.complex` by definition, and it is `implicit_reducible`, so that `simp`
+sees its vertex type as `r.complex.Vertex`. -/
+@[expose, implicit_reducible]
+def toOrderedTriangulation (r : s.Retriangulation) : OrderedTriangulation M :=
   s.ofSpaceEq r.complex r.finite_faces r.space_complex
 
 /-- The ordered triangulation given by a retriangulation is the one given by its complex, which

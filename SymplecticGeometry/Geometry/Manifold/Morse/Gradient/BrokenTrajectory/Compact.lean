@@ -89,7 +89,7 @@ theorem isClosed_brokenTrajectoryRecords_negGradientFlow (hf : ContMDiff 𝓘(�
   have := Manifold.metrizableSpace 𝓘(ℝ, E) M
   Flow.isClosed_brokenTrajectoryRecords (hf.continuous (n := 2))
     (fun _ ↦ strictAnti_negGradientFlow g hf)
-    (hfin.subset fun _ ↦ (forall_negGradientFlow_eq_self_iff g hf).1)
+    (hfin.subset (setOf_forall_negGradientFlow_eq_self g hf).subset)
     fun i y hy ↦ hcrit i y ((forall_negGradientFlow_eq_self_iff g hf).1 hy)
 
 /-- **The records of broken trajectories of the negative gradient flow form a compact set**, under
@@ -112,7 +112,7 @@ theorem isClosed_brokenTrajectorySpace_negGradientFlow (x y : M) :
   have := Manifold.metrizableSpace 𝓘(ℝ, E) M
   Flow.isClosed_brokenTrajectorySpace (hf.continuous (n := 2))
     (fun _ ↦ strictAnti_negGradientFlow g hf)
-    (hfin.subset fun _ ↦ (forall_negGradientFlow_eq_self_iff g hf).1)
+    (hfin.subset (setOf_forall_negGradientFlow_eq_self g hf).subset)
     (fun i y hy ↦ hc i ⟨y, (forall_negGradientFlow_eq_self_iff g hf).1 hy⟩) x y
 
 /-- **The spaces of broken trajectories of the negative gradient flow are compact**, when `f` has
@@ -146,7 +146,7 @@ theorem isClosedEmbedding_negGradientBrokenTrajectorySpaceComp
   rw [negGradientBrokenTrajectorySpaceComp_def]
   exact Flow.isClosedEmbedding_brokenTrajectorySpaceConcat (hf.continuous (n := 2))
     (fun _ ↦ strictAnti_negGradientFlow g hf)
-    (hfin.subset fun _ ↦ (forall_negGradientFlow_eq_self_iff g hf).1)
+    (hfin.subset (setOf_forall_negGradientFlow_eq_self g hf).subset)
     (fun i y hy ↦ hc i ⟨y, (forall_negGradientFlow_eq_self_iff g hf).1 hy⟩) _ _ _
 
 /-- **The boundary of a space of broken trajectories of the negative gradient flow is closed**,
@@ -162,7 +162,7 @@ theorem isClosed_brokenTrajectorySpaceBoundary_negGradientFlow (x y : M) :
   have := Manifold.metrizableSpace 𝓘(ℝ, E) M
   Flow.isClosed_brokenTrajectorySpaceBoundary (hf.continuous (n := 2))
     (fun _ ↦ strictAnti_negGradientFlow g hf)
-    (hfin.subset fun _ ↦ (forall_negGradientFlow_eq_self_iff g hf).1)
+    (hfin.subset (setOf_forall_negGradientFlow_eq_self g hf).subset)
     (fun i y hy ↦ hc i ⟨y, (forall_negGradientFlow_eq_self_iff g hf).1 hy⟩) x y
 
 end SymplecticGeometry

@@ -283,9 +283,6 @@ theorem stratumOrientationMap_apply
   refine Eq.trans ?_ (LinearEquiv.coe_ofEq_apply _ _).symm
   refine Eq.trans ?_ (coe_relativeTopCyclesMap_apply _ _ z).symm
   simp only [coe_stratumSimplicialMap]
-  -- The two sides differ only in the vertex type, `Vertex r.complex`, which is that of
-  -- `(ofRetriangulation r).toPLCell` by definition.
-  rfl
 
 /-- The map `r.stratumOrientationMap s` is injective. -/
 theorem stratumOrientationMap_injective :

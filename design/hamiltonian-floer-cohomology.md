@@ -869,7 +869,9 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
    gives, there are `C` and `pr`, and then for every radius
    `r' ≤ D.r (k + 1)` at which `hread'`, `hΦ'`, `hΦc'`, the hypotheses
    `hS`, `hU` of the faces lemma (its `hread` follows from `hread'`) and
-   `stableEquivRange.symm ⟨z', hPz'⟩ ∈ ball 0 r' \ {0}` hold, it hides the
+   `stableEquivRange.symm ⟨z', hPz'⟩ ∈ ball 0 r' \ {0}` hold, and for every
+   neighbourhood `O` of the point that the flow for time `T` makes of the
+   point read from `z`, it hides the
    rest: there are `δ₁' > 0` and `δ₂' > 0` such that for every
    `ρ₂ ∈ Ioc 0 (min δ₂' r')` and every box estimate at box
    `k + 1` of radius `r'` with slope bound at least `L'`, there are `τ₁ > 0`,
@@ -897,7 +899,9 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
    clause of `exists_continuousOn_mem_paramChains_succ` for the chains of
    `D'.paramChains Γ₁ (Icc 0 a') (k + 2)`, with the slice `s` of the
    chain equal to `pr` of the stable reading of its last entrance point.
-   So the conclusion
+   Besides the structure, every chain `P' q`, for `q` in
+   `(univ.pi fun _ ↦ Icc 0 a') ×ˢ (S' ×ˢ closedBall 0 r')`, enters box
+   `k + 1` at a point of `O`. So the conclusion
    has the form of the hypothesis at the next box. Its proof applies
    `exists_continuousOn_mem_paramChains_succ` with `I = Icc 0 a`
    (and

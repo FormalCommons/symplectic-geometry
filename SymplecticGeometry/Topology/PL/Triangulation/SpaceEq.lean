@@ -87,8 +87,10 @@ space of `s` with the underlying space of the coordinate complex of `s.K`: the v
 `L` on the vertices of `L` as a type of their own (`Geometry.SimplicialComplex.Vertex`), ordered
 by the given order, with the homeomorphism `homeomorphOfSpaceEq` read through the relabelling
 `Geometry.SimplicialComplex.Vertex.realizationHomeomorph`. The body is exposed so that its vertex
-type and complex are `L.Vertex` and `Vertex.vertexScheme L` by definition. -/
-@[expose] def ofSpaceEq (L : Geometry.SimplicialComplex ℝ (s.ι → ℝ)) (hL : L.faces.Finite)
+type and complex are `L.Vertex` and `Vertex.vertexScheme L` by definition, and it is
+`implicit_reducible`, so that `simp` sees its vertex type as `L.Vertex`. -/
+@[expose, implicit_reducible]
+def ofSpaceEq (L : Geometry.SimplicialComplex ℝ (s.ι → ℝ)) (hL : L.faces.Finite)
     (h : L.space = s.K.coordComplex.space) [LinearOrder L.Vertex] :
     OrderedTriangulation M :=
   haveI : Finite L.vertices := (Geometry.SimplicialComplex.finite_vertices hL).to_subtype
