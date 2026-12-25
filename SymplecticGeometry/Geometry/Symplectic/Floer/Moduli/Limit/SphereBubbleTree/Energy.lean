@@ -71,7 +71,8 @@ Its hypotheses at the root are:
   `v` is integrable near `z`;
 * the vanishing of the energy of the neck between the limit and the root,
   `exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_onePoint`
-  (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/SphereRootNeck.lean`).
+  (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/SphereRootNeck.lean`), for a radius
+  whose disc in `ℂ` holds the bubbling points.
 
 The gap is taken below the thresholds of these theorems, in both charts. This follows the proof of
 the library's
@@ -140,13 +141,15 @@ private theorem exists_pos_forall_exists_bubbleTreeSpheres_of_reading (σ : JHSi
   -- Data uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`.
   obtain ⟨S, c₀, B, -, hS, hF⟩ :=
     σ.exists_pos_subset_ball_isUniformFloerData_J_comp_closedBall hU hCU hφ he Z
-  -- The thresholds of the sum over a tree and of the neck at the root.
+  -- The thresholds of the sum over a tree and of the neck at the root, the latter over a disc of
+  -- `ℂ` that holds `Z`.
   obtain ⟨δa, hδa, hsum⟩ :=
     σ.isNondegenerate.exists_pos_forall_exists_isStable_of_isBubbleTree_parametric
       (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
+  obtain ⟨R, -, hZR⟩ :=
+    (Z.finite_toSet.image equivRealProdCLM.symm).isBounded.subset_ball_lt 0 (0 : ℂ)
   obtain ⟨δb, hδb, hneck⟩ :=
-    σ.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_onePoint (b := φ ∘ p) he
-      he_inj hw hhol hc hV hvint hm
+    σ.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_onePoint he he_inj R
   refine ⟨min δa δb, lt_min hδa hδb, fun χ hχ J₀ η hη hηδ z hz hzV hT ↦ ?_⟩
   -- The energy density of the limit is integrable near `z`, since `Z` is a null set, so its
   -- energy over the punctured balls about `z` tends to `0`.
@@ -172,7 +175,8 @@ private theorem exists_pos_forall_exists_bubbleTreeSpheres_of_reading (σ : JHSi
     simpa only [zero_add, one_smul, one_mul, comp_def] using hε.comp hχ.tendsto_atTop
   · -- The neck between the limit and a root level.
     simpa only [zero_add, one_smul, one_mul, mul_one] using
-      hneck hχ hz hzV hl hmη (hηδ.trans_le (min_le_right _ _)) le_rfl η' hη'
+      hneck hw hhol hc hV hvint hm hχ hz hzV (hZR (mem_image_of_mem _ (Finset.mem_coe.2 hz))) hl
+        hmη (hηδ.trans_le (min_le_right _ _)) le_rfl η' hη'
 
 /-- **No energy is lost on the necks of the bubble trees of spheres over the simplex.** Under the
 hypotheses of `exists_pos_forall_le_exists_strictMono_isBubbleTree_onePoint`, write `u_k` for the
