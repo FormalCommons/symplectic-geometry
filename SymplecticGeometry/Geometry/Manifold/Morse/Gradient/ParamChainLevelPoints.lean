@@ -44,6 +44,10 @@ the box on a level in between (`Flow.brokenTrajectoryTransitTime_eq_top_iff`), a
 the exit point of one box to the entrance point of the next, it is the time `τ` that the flow
 takes from one to the other (`Flow.exitTime_preimage_Ici_apply_flow`).
 
+Last, the file shows that the chain broken along the trajectory that
+`SymplecticGeometry.BoxChainData.exists_homeomorph_brokenEndChains` produces is such a record,
+since `f` drops strictly along the broken trajectory, so that its ends differ.
+
 ## Main results
 
 * `SymplecticGeometry.BoxChainData.IsGluingTower.IsBrokenChain`: `P (0, s, v₀)` is the chain
@@ -89,6 +93,14 @@ takes from one to the other (`Flow.exitTime_preimage_Ici_apply_flow`).
 * `BoxChainData.IsGluingTower.eq_c_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq`: in a box,
   between the levels of the entrance and exit points, it passes through no critical point other
   than that of the box.
+* `BoxChainData.IsGluingTower.IsBrokenChain.apply_cond_lt_apply_cond`: the level of the start of
+  the broken trajectory lies strictly above that of its end.
+* `BoxChainData.IsGluingTower.isBrokenChainRecord_of_isBrokenEndChainsChart`: for a chart of the
+  chains of the ends, the broken chain at the corner `0` of its cube records a broken trajectory
+  between the ends.
+* `SymplecticGeometry.BoxChainData.exists_homeomorph_brokenEndChains_isBrokenChainRecord`: the
+  conclusions of `BoxChainData.exists_homeomorph_brokenEndChains`, for a tower whose chain broken
+  along the trajectory records a broken trajectory between the ends.
 
 ## References
 
