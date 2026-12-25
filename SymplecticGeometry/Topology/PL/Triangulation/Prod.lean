@@ -209,78 +209,114 @@ theorem prod_e_apply (y : Realization (s.prod t).K) :
 /-- The first coordinate of a point of the product, read in the triangulation of `M'`, has the
 first marginal of the barycentric coordinates of the point. -/
 theorem symm_prod_e_fst_val (y : Realization (s.prod t).K) :
-    (s.e.symm ((s.prod t).e y).1).val = Finsupp.mapDomain (fun p => (ofLex p).1) y.val := by
+    (s.e.symm ((s.prod t).e y).1).val =
+      Finsupp.mapDomain (fun p : s.ι ×ₗ t.ι => (ofLex p).1) y.val := by
   rw [prod_e_apply, Homeomorph.symm_apply_apply]
   exact orderedProdLexRealizationHomeomorph_fst_val _ _ _ y
 
 /-- The second coordinate of a point of the product, read in the triangulation of `N'`, has
 the second marginal of the barycentric coordinates of the point. -/
 theorem symm_prod_e_snd_val (y : Realization (s.prod t).K) :
-    (t.e.symm ((s.prod t).e y).2).val = Finsupp.mapDomain (fun p => (ofLex p).2) y.val := by
+    (t.e.symm ((s.prod t).e y).2).val =
+      Finsupp.mapDomain (fun p : s.ι ×ₗ t.ι => (ofLex p).2) y.val := by
   rw [prod_e_apply, Homeomorph.symm_apply_apply]
   exact orderedProdLexRealizationHomeomorph_snd_val _ _ _ y
 
 /-- The barycentric coordinates of the first coordinate of a point `p` of `M' × N'` for `s` are
 the first marginal of the barycentric coordinates of `p` for the product triangulation. -/
 theorem prod_e_symm_fst_val (p : M' × N') :
-    (s.e.symm p.1).val = Finsupp.mapDomain (fun q => (ofLex q).1) ((s.prod t).e.symm p).val := by
+    (s.e.symm p.1).val =
+      Finsupp.mapDomain (fun q : s.ι ×ₗ t.ι => (ofLex q).1) ((s.prod t).e.symm p).val := by
   conv_lhs => rw [← (s.prod t).e.apply_symm_apply p]
   exact symm_prod_e_fst_val s t _
 
 /-- The barycentric coordinates of the second coordinate of a point `p` of `M' × N'` for `t` are
 the second marginal of the barycentric coordinates of `p` for the product triangulation. -/
 theorem prod_e_symm_snd_val (p : M' × N') :
-    (t.e.symm p.2).val = Finsupp.mapDomain (fun q => (ofLex q).2) ((s.prod t).e.symm p).val := by
+    (t.e.symm p.2).val =
+      Finsupp.mapDomain (fun q : s.ι ×ₗ t.ι => (ofLex q).2) ((s.prod t).e.symm p).val := by
   conv_lhs => rw [← (s.prod t).e.apply_symm_apply p]
   exact symm_prod_e_snd_val s t _
 
 /-- The first marginal on the coordinate space of `s.prod t`: it sums a vector over the second
 factor, sending `c` to `fun i => ∑ j, c (toLex (i, j))`. -/
-def marginalFst : ((s.prod t).ι → ℝ) →L[ℝ] (s.ι → ℝ) :=
-  FunOnFinite.continuousLinearMap ℝ ℝ fun q : (s.prod t).ι => (ofLex q).1
+def marginalFst : (s.ι ×ₗ t.ι → ℝ) →L[ℝ] (s.ι → ℝ) :=
+  FunOnFinite.continuousLinearMap ℝ ℝ fun q : s.ι ×ₗ t.ι => (ofLex q).1
 
 /-- The second marginal on the coordinate space of `s.prod t`: it sums a vector over the first
 factor, sending `c` to `fun j => ∑ i, c (toLex (i, j))`. -/
-def marginalSnd : ((s.prod t).ι → ℝ) →L[ℝ] (t.ι → ℝ) :=
-  FunOnFinite.continuousLinearMap ℝ ℝ fun q : (s.prod t).ι => (ofLex q).2
+def marginalSnd : (s.ι ×ₗ t.ι → ℝ) →L[ℝ] (t.ι → ℝ) :=
+  FunOnFinite.continuousLinearMap ℝ ℝ fun q : s.ι ×ₗ t.ι => (ofLex q).2
 
 /-- The two marginals on the coordinate space of `s.prod t`, as one continuous linear map. -/
-def marginals : ((s.prod t).ι → ℝ) →L[ℝ] (s.ι → ℝ) × (t.ι → ℝ) :=
+def marginals : (s.ι ×ₗ t.ι → ℝ) →L[ℝ] (s.ι → ℝ) × (t.ι → ℝ) :=
   (marginalFst s t).prod (marginalSnd s t)
 
 theorem marginalFst_def :
-    marginalFst s t = FunOnFinite.continuousLinearMap ℝ ℝ fun q : (s.prod t).ι => (ofLex q).1 :=
+    marginalFst s t = FunOnFinite.continuousLinearMap ℝ ℝ fun q : s.ι ×ₗ t.ι => (ofLex q).1 :=
   (rfl)
 
 theorem marginalSnd_def :
-    marginalSnd s t = FunOnFinite.continuousLinearMap ℝ ℝ fun q : (s.prod t).ι => (ofLex q).2 :=
+    marginalSnd s t = FunOnFinite.continuousLinearMap ℝ ℝ fun q : s.ι ×ₗ t.ι => (ofLex q).2 :=
   (rfl)
 
 theorem marginals_def : marginals s t = (marginalFst s t).prod (marginalSnd s t) :=
   (rfl)
 
 @[simp]
-theorem marginals_apply (c : (s.prod t).ι → ℝ) :
+theorem marginals_apply (c : s.ι ×ₗ t.ι → ℝ) :
     marginals s t c = (marginalFst s t c, marginalSnd s t c) :=
   (rfl)
 
 /-- On a finitely supported vector, the first marginal pushes the weights forward along the
 first projection of the vertices. -/
-theorem marginalFst_coe (c : (s.prod t).ι →₀ ℝ) :
-    marginalFst s t ⇑c = ⇑(Finsupp.mapDomain (fun q => (ofLex q).1) c) := by
+theorem marginalFst_coe (c : s.ι ×ₗ t.ι →₀ ℝ) :
+    marginalFst s t ⇑c = ⇑(Finsupp.mapDomain (fun q : s.ι ×ₗ t.ι => (ofLex q).1) c) := by
   rw [marginalFst_def, FunOnFinite.continuousLinearMap_coe]
 
 /-- On a finitely supported vector, the second marginal pushes the weights forward along the
 second projection of the vertices. -/
-theorem marginalSnd_coe (c : (s.prod t).ι →₀ ℝ) :
-    marginalSnd s t ⇑c = ⇑(Finsupp.mapDomain (fun q => (ofLex q).2) c) := by
+theorem marginalSnd_coe (c : s.ι ×ₗ t.ι →₀ ℝ) :
+    marginalSnd s t ⇑c = ⇑(Finsupp.mapDomain (fun q : s.ι ×ₗ t.ι => (ofLex q).2) c) := by
   rw [marginalSnd_def, FunOnFinite.continuousLinearMap_coe]
 
+/-- The first marginal sums a vector over the second factor. -/
+theorem marginalFst_apply [Fintype t.ι] (c : s.ι ×ₗ t.ι → ℝ) (i : s.ι) :
+    marginalFst s t c i = ∑ j, c (toLex (i, j)) := by
+  have : Fintype s.ι := Fintype.ofFinite _
+  rw [marginalFst_def, FunOnFinite.coe_continuousLinearMap, FunOnFinite.linearMap_apply_apply]
+  refine Finset.sum_bij' (fun q _ => (ofLex q).2) (fun j _ => toLex (i, j))
+    (fun _ _ => Finset.mem_univ _) (fun j _ => by simp) (fun q hq => ?_) (fun j _ => by simp)
+    (fun q hq => ?_) <;> rw [Finset.mem_filter] at hq <;> rw [← hq.2, Prod.mk.eta]
+  · exact toLex_ofLex q
+  · exact congrArg c (toLex_ofLex q).symm
+
+/-- The second marginal sums a vector over the first factor. -/
+theorem marginalSnd_apply [Fintype s.ι] (c : s.ι ×ₗ t.ι → ℝ) (j : t.ι) :
+    marginalSnd s t c j = ∑ i, c (toLex (i, j)) := by
+  have : Fintype t.ι := Fintype.ofFinite _
+  rw [marginalSnd_def, FunOnFinite.coe_continuousLinearMap, FunOnFinite.linearMap_apply_apply]
+  refine Finset.sum_bij' (fun q _ => (ofLex q).1) (fun i _ => toLex (i, j))
+    (fun _ _ => Finset.mem_univ _) (fun i _ => by simp) (fun q hq => ?_) (fun i _ => by simp)
+    (fun q hq => ?_) <;> rw [Finset.mem_filter] at hq <;> rw [← hq.2, Prod.mk.eta]
+  · exact toLex_ofLex q
+  · exact congrArg c (toLex_ofLex q).symm
+
 /-- The first marginal sends the vertex `Pi.single q 1` of the coordinate space of `s.prod t` to
-the vertex `Pi.single (ofLex q).1 1`. -/
-theorem marginalFst_single [DecidableEq (s.prod t).ι] [DecidableEq s.ι] (q : (s.prod t).ι) :
+the vertex `Pi.single (ofLex q).1 1` of the coordinate space of `s`; at `q = toLex (i, j)` this
+is `Pi.single i 1`. -/
+@[simp]
+theorem marginalFst_single [DecidableEq (s.ι ×ₗ t.ι)] [DecidableEq s.ι] (q : s.ι ×ₗ t.ι) :
     marginalFst s t (Pi.single q 1) = Pi.single (ofLex q).1 1 := by
   rw [marginalFst_def, FunOnFinite.coe_continuousLinearMap, FunOnFinite.linearMap_piSingle]
+
+/-- The second marginal sends the vertex `Pi.single q 1` of the coordinate space of `s.prod t` to
+the vertex `Pi.single (ofLex q).2 1` of the coordinate space of `t`; at `q = toLex (i, j)` this
+is `Pi.single j 1`. -/
+@[simp]
+theorem marginalSnd_single [DecidableEq (s.ι ×ₗ t.ι)] [DecidableEq t.ι] (q : s.ι ×ₗ t.ι) :
+    marginalSnd s t (Pi.single q 1) = Pi.single (ofLex q).2 1 := by
+  rw [marginalSnd_def, FunOnFinite.coe_continuousLinearMap, FunOnFinite.linearMap_piSingle]
 
 /-- The coordinates of the two factors of a point of the product, read in the triangulations of
 `M'` and `N'`, are the image of the coordinates of the point under the two marginals. -/
@@ -330,15 +366,17 @@ simplex of `s.K`. -/
 theorem image_marginalFst_mem_coordComplex_faces
     {ρ : Finset ((s.prod t).ι → ℝ)} (hρ : ρ ∈ (s.prod t).K.coordComplex.faces) :
     ρ.image (marginalFst s t) ∈ s.K.coordComplex.faces := by
-  classical
   obtain ⟨ω, hω, hωρ⟩ := mem_coordComplex_faces.1 hρ
-  refine mem_coordComplex_faces.2 ⟨ω.image fun q : (s.prod t).ι => (ofLex q).1, ?_, ?_⟩
+  refine mem_coordComplex_faces.2
+    ⟨ω.image fun q : (s.prod t).ι => (ofLex (α := s.ι × t.ι) q).1, ?_, ?_⟩
   · have h := AbstractSimplicialComplex.image_fst_mem_of_mem_orderedProd
       (mem_orderedProdLex_iff.1 hω)
     rwa [Finset.image_image] at h
   · simp only [Finset.coe_image]
     rw [← hωρ, image_image, image_image]
-    simp [marginalFst_single]
+    -- The vertices of `ω` have type `(s.prod t).ι`, which `simp` does not match with the
+    -- vertex type `s.ι ×ₗ t.ι` of `marginalFst_single`; unification unfolds it.
+    exact image_congr fun q _ => (marginalFst_single s t q).symm
 
 /-- A point `p` of `M' × N'` corresponds, under the product triangulation `s.prod t`, to a point
 of the polyhedron of the staircase product of `A` and `B` exactly when `p.1` corresponds under
@@ -359,8 +397,8 @@ barycentric coordinates of `x` for `s` and of `y` for `t`, then `c` is the coord
 `(x, y)` for `s.prod t`. -/
 theorem prod_e_symm_val_eq_of_marginals {x : M'} {y : N'} {c : (s.prod t).ι →₀ ℝ}
     (hc : c ∈ (standardGeometricComplex (s.prod t).K).space)
-    (hfst : Finsupp.mapDomain (fun q => (ofLex q).1) c = (s.e.symm x).val)
-    (hsnd : Finsupp.mapDomain (fun q => (ofLex q).2) c = (t.e.symm y).val) :
+    (hfst : Finsupp.mapDomain (fun q : s.ι ×ₗ t.ι => (ofLex q).1) c = (s.e.symm x).val)
+    (hsnd : Finsupp.mapDomain (fun q : s.ι ×ₗ t.ι => (ofLex q).2) c = (t.e.symm y).val) :
     ((s.prod t).e.symm (x, y)).val = c := by
   have hpt : (s.prod t).e ⟨c, hc⟩ = (x, y) := by
     refine Prod.ext (s.e.symm.injective (Subtype.ext ?_)) (t.e.symm.injective (Subtype.ext ?_))
