@@ -640,7 +640,8 @@ For a locally orientable atlas with boundary `𝒜` on a Hausdorff `X`, with
   `virtualOrientationSheafChartIso_equivariant` (it commutes with the
   action of $\Gamma_I$) and `virtualOrientationSheafChartIso_footprint` (it
   is compatible with $\psi_{IJ}$);
-- `existsUnique_virtualOrientationSheafIso`: a sheaf with such a compatible
+- `existsUnique_virtualOrientationSheafIso`, also in
+  `Topology/ImplicitAtlas/VirtualOrientationChart.lean`: a sheaf with such a compatible
   family of equivariant isomorphisms is isomorphic to $\mathfrak o_X$ by a
   unique isomorphism compatible with them;
 - `virtualOrientationSheaf_isLocallyConstant`: $\mathfrak o_X$ is locally
