@@ -120,11 +120,15 @@ noncomputable def sheafComposeIso :
 over `U` to the section of the sheaf of `F ⋙ G` whose component on a compact `K ⊆ U` is the image
 under `G` of the component of the given section. The component is read in `G(F(K))` through
 `TopCat.KSheaf.compose_obj_obj_obj`, so that both sides end in the same object. -/
+-- The composite `kRestrict ≫ eqToHom` is typed on `toPresheafObj U`, the source of `kRestrict`, as
+-- in `TopCat.KSheaf.germ_sheafStalkIso_hom_assoc`, so that this lemma rewrites the goal that one
+-- leaves.
 @[reassoc]
 theorem sheafComposeIso_hom_app_hom_app_kRestrict (F : KSheaf C X) (U : Opens X)
     (K : Compacts X) (h : (K : Set X) ⊆ U) :
-    ((sheafComposeIso G).hom.app F).hom.app (op U) ≫ ((compose G).obj F).obj.kRestrict U K h ≫
-        eqToHom (compose_obj_obj_obj G F (op K)) =
+    ((sheafComposeIso G).hom.app F).hom.app (op U) ≫
+        CategoryStruct.comp (X := ((compose G).obj F).obj.toPresheafObj U)
+          (((compose G).obj F).obj.kRestrict U K h) (eqToHom (compose_obj_obj_obj G F (op K))) =
       G.map (F.obj.kRestrict U K h) := by
   -- the values of `(compose G).obj F` are those of `F.obj ⋙ G` (`compose_obj_obj`)
   rw [← KPresheaf.toPresheafCompIso_hom_app_kRestrict G F.obj U K h]
@@ -144,10 +148,7 @@ theorem stalkFunctor_map_sheafComposeIso_hom_app_comp_sheafStalkIso_hom
         G.map (sheafStalkIso F x).hom := by
   refine Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
   dsimp only [Functor.comp_obj, sheafCompose_obj_obj]
-  -- `reassoc_of%` rather than `germ_sheafStalkIso_hom_assoc`: the latter types `kRestrict ≫ _`
-  -- on the source of `kRestrict`, while `sheafComposeIso_hom_app_hom_app_kRestrict` types it on
-  -- the sections of the sheaf, the target of the map before it, as the generated form does
-  rw [Presheaf.stalkFunctor_map_germ_assoc, reassoc_of% germ_sheafStalkIso_hom,
+  rw [Presheaf.stalkFunctor_map_germ_assoc, germ_sheafStalkIso_hom_assoc,
     Presheaf.germ_stalkCompIso_hom_assoc, ← G.map_comp, germ_sheafStalkIso_hom,
     sheafComposeIso_hom_app_hom_app_kRestrict]
   -- the two sides differ only in the source of `G.map`: the sections over `U` of the sheaf of
