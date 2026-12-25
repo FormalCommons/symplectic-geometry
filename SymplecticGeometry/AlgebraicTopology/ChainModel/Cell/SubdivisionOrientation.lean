@@ -93,9 +93,8 @@ theorem realizationPolyhedronPairMap_stratumSimplicialMap_comp :
   -- of `r.toOrderedTriangulation` only by definition, so `rw` does not see the map of pairs of
   -- polyhedra in this goal.
   erw [coe_realizationPolyhedronPairMap_fst_apply]
-  exact (X.triangulation.coord_apply _).trans <|
-    (r.coe_e_symm_toOrderedTriangulation_e_apply _).trans
-      (realizationToAmbient_realizationHomeomorph_stratumSimplicialMap_realizationMap r s _)
+  exact (r.coord_toOrderedTriangulation_e_apply _).trans
+    (realizationToAmbient_realizationHomeomorph_stratumSimplicialMap_realizationMap r s _)
 
 variable [LinearOrder (r.complex.restrictConvexHull (X.stratumComplex s).space).vertices]
 

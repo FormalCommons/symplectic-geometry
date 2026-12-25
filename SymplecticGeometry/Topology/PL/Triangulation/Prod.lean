@@ -66,7 +66,7 @@ weight is spread over the vertices.
 Level `1` of the product with `Δ¹`, the coordinate vectors of the points `(x, single 1)`, is the
 polyhedron of the simplices of any complex with the same polyhedron as the coordinate complex
 that lie in it
-(`OrderedTriangulation.space_restrictConvexHull_range_prod_stdSimplex_e_symm_single_one`): on
+(`OrderedTriangulation.space_restrictConvexHull_range_prod_stdSimplex_coord_single_one`): on
 that polyhedron the total weight of the lower vertices is a nonnegative linear function, by the
 second marginal, and level `1` is where it vanishes, an extreme subset (Tau Ceti's
 `LinearMap.isExtreme_setOf_eq_of_le`), so
@@ -109,7 +109,7 @@ maps (`OrderedTriangulation.isPLMap_addCircle_sub`).
 
 * `OrderedTriangulation.isPLMap_fst`, `OrderedTriangulation.isPLMap_snd`: the projections of a
   product are piecewise linear.
-* `OrderedTriangulation.symm_prod_e_val_eq_marginals`: the coordinates of the two factors of a
+* `OrderedTriangulation.coord_prod_e_eq_marginals`: the coordinates of the two factors of a
   point of a product are its image under the continuous linear map that takes the two marginals.
 * `OrderedTriangulation.prod_e_symm_val_eq_of_marginals`: a point of the realization of a product
   whose marginals are the coordinates of `x` and `y` is the point of `(x, y)`.
@@ -117,7 +117,7 @@ maps (`OrderedTriangulation.isPLMap_addCircle_sub`).
   `OrderedTriangulation.prod_stdSimplex_e_symm_val_toLex_one`,
   `OrderedTriangulation.prod_stdSimplex_e_symm_val_toLex_zero`: the barycentric coordinates of the
   product with the standard `1`-simplex.
-* `OrderedTriangulation.space_restrictConvexHull_range_prod_stdSimplex_e_symm_single_one`: level
+* `OrderedTriangulation.space_restrictConvexHull_range_prod_stdSimplex_coord_single_one`: level
   `1` of the product with `Δ¹` is the polyhedron of a subcomplex of every complex with the
   polyhedron of the coordinate complex.
 * `OrderedTriangulation.prod_e_symm_val_of_mapDomain`: barycentric coordinates of a product are
@@ -234,13 +234,13 @@ theorem prod_e_symm_mem_realizationPolyhedron_orderedProdLex_iff (p : M' × N')
 /-- The coordinates of the two factors of a point of the product, read in the triangulations of
 `M'` and `N'`, are the image of the coordinates of the point under the continuous linear map of
 coordinate spaces that takes the two marginals. -/
-theorem symm_prod_e_val_eq_marginals (y : Realization (s.prod t).K) :
-    (((s.e.symm ((s.prod t).e y).1).val : s.ι → ℝ),
-        ((t.e.symm ((s.prod t).e y).2).val : t.ι → ℝ)) =
+theorem coord_prod_e_eq_marginals (y : Realization (s.prod t).K) :
+    (s.coord ((s.prod t).e y).1, t.coord ((s.prod t).e y).2) =
       ((FunOnFinite.continuousLinearMap ℝ ℝ fun p : (s.prod t).ι => (ofLex p).1).prod
         (FunOnFinite.continuousLinearMap ℝ ℝ fun p : (s.prod t).ι => (ofLex p).2)) y.val := by
-  rw [symm_prod_e_fst_val, symm_prod_e_snd_val, ContinuousLinearMap.prod_apply,
-    FunOnFinite.continuousLinearMap_coe, FunOnFinite.continuousLinearMap_coe]
+  rw [coord_apply, coord_apply, symm_prod_e_fst_val, symm_prod_e_snd_val,
+    ContinuousLinearMap.prod_apply, FunOnFinite.continuousLinearMap_coe,
+    FunOnFinite.continuousLinearMap_coe]
 
 /-- A point of the realization of the product is determined by its two marginals: if `c` is the
 coordinate vector of a point of the realization of `s.prod t` whose two marginals are the
@@ -354,34 +354,35 @@ theorem IsPLMap.prodMk {s : OrderedTriangulation M} {s' : OrderedTriangulation M
   obtain ⟨F, hF, hFf⟩ := isPLMap_iff.mp hf
   obtain ⟨G, hG, hGg⟩ := isPLMap_iff.mp hg
   -- The coordinate image of the product triangulation, the polyhedron of a finite complex.
-  set R := range fun y : Realization (s'.prod t').K => (y.val : (s'.prod t').ι → ℝ)
+  set R := range (s'.prod t').coord
   obtain ⟨L, hLfin, hL⟩ := (s'.prod t').K.exists_space_eq_range_coe
+  rw [← space_coordComplex, ← range_coord] at hL
   -- The two marginals, as a linear map of coordinate spaces.
   let μ : ((s'.prod t').ι → ℝ) →L[ℝ] (s'.ι → ℝ) × (t'.ι → ℝ) :=
     (FunOnFinite.continuousLinearMap ℝ ℝ fun p : (s'.prod t').ι => (ofLex p).1).prod
       (FunOnFinite.continuousLinearMap ℝ ℝ fun p : (s'.prod t').ι => (ofLex p).2)
-  -- On the realization of the product, `μ` reads the coordinates of the two factors.
-  have hμ (y : Realization (s'.prod t').K) :
-      μ y.val = (s'.coord ((s'.prod t').e y).1, t'.coord ((s'.prod t').e y).2) := by
-    rw [coord_apply, coord_apply, symm_prod_e_val_eq_marginals]
+  -- On the coordinates of a point of the product, `μ` reads the coordinates of its two factors.
+  have hμ (p : M' × N') : μ ((s'.prod t').coord p) = (s'.coord p.1, t'.coord p.2) := by
+    obtain ⟨y, rfl⟩ := (s'.prod t').e.surjective p
+    rw [coord_e_apply, coord_prod_e_eq_marginals]
   -- `μ` is injective on `R`: a point of the product is determined by its two factors.
   have hinj : InjOn μ R := by
-    rintro _ ⟨y, rfl⟩ _ ⟨y', rfl⟩ h
+    rintro _ ⟨p, rfl⟩ _ ⟨p', rfl⟩ h
     rw [hμ, hμ, Prod.mk.injEq, coord_inj, coord_inj] at h
-    rw [(s'.prod t').e.injective (Prod.ext h.1 h.2)]
+    rw [Prod.ext h.1 h.2]
   obtain ⟨H, hH⟩ : ∃ H, LeftInvOn H μ R := ⟨_, hinj.leftInvOn_invFunOn⟩
   have hpa := Geometry.SimplicialComplex.isPiecewiseAffineOn_image_of_leftInvOn hLfin
     (TauCeti.isPLOn_continuousAffineMap μ.toContinuousAffineMap _) (by rwa [hL])
   rw [hL] at hpa
   -- The point of the product over a point of `M`, and its coordinates.
-  have hpt (y : Realization s.K) : (F y.val, G y.val) = μ
-      ((s'.prod t').e.symm (f (s.e y), g (s.e y))).val := by
-    rw [hμ, Homeomorph.apply_symm_apply, hFf, hGg]
+  have hpt (y : Realization s.K) :
+      (F y.val, G y.val) = μ ((s'.prod t').coord (f (s.e y), g (s.e y))) := by
+    rw [hμ, hFf, hGg]
   refine isPLMap_iff.mpr
     ⟨H ∘ fun z => (F z, G z), hpa.isPLOn.comp (hF.prodMk hG) ?_, fun y => ?_⟩
   · rintro _ ⟨y, rfl⟩
     exact ⟨_, mem_range_self _, (hpt y).symm⟩
-  · rw [Function.comp_apply, hpt, hH (mem_range_self _), coord_apply]
+  · rw [Function.comp_apply, hpt, hH (mem_range_self _)]
 
 /-- **A product of piecewise-linear maps is piecewise linear.** If `f` is piecewise linear from
 `s` to `s'` and `g` from `t` to `t'`, then `Prod.map f g` is piecewise linear from `s.prod t` to
@@ -597,9 +598,7 @@ theorem prod_stdSimplex_e_symm_val (x : M') (t : Convexity.StdSimplex ℝ (Fin 2
   -- The total masses of the two factors, and of the upper vertices.
   have hw_sum : ∑ v, w v = 1 := by
     rw [← Realization.sum_eq_one _ (s.e.symm x), Finsupp.sum_fintype _ _ (fun _ => rfl)]
-  have ht_sum : t.weights 0 + τ = 1 := by
-    have h := t.total
-    rwa [Finsupp.sum_fintype _ _ (fun _ => rfl), Fin.sum_univ_two] at h
+  have ht_sum : t.weights 0 + τ = 1 := t.total_fin_two
   have hτ₀ : 0 ≤ τ := t.nonneg 1
   have hτ₁ : τ ≤ 1 := by
     have h₀ : 0 ≤ t.weights 0 := t.nonneg 0
@@ -705,15 +704,12 @@ of coordinate vectors of the points `(x, single 1)` cover that set. The set is c
 polyhedron of `P` by the vanishing of the total weight of the lower vertices `(v, 0)`, a linear
 function that is nonnegative there, so it is an extreme subset of the polyhedron: a closed
 simplex whose open simplex meets it lies in it. -/
-theorem space_restrictConvexHull_range_prod_stdSimplex_e_symm_single_one
+theorem space_restrictConvexHull_range_prod_stdSimplex_coord_single_one
     {P : Geometry.SimplicialComplex ℝ ((s.prod (stdSimplex (Fin 2))).ι → ℝ)}
     (hP : P.space = (s.prod (stdSimplex (Fin 2))).K.coordComplex.space) :
     (P.restrictConvexHull (range fun x =>
-        (((s.prod (stdSimplex (Fin 2))).e.symm (x, Convexity.StdSimplex.single 1)).val :
-          (s.prod (stdSimplex (Fin 2))).ι → ℝ))).space =
-      range fun x =>
-        (((s.prod (stdSimplex (Fin 2))).e.symm (x, Convexity.StdSimplex.single 1)).val :
-          (s.prod (stdSimplex (Fin 2))).ι → ℝ) := by
+        (s.prod (stdSimplex (Fin 2))).coord (x, Convexity.StdSimplex.single 1))).space =
+      range fun x => (s.prod (stdSimplex (Fin 2))).coord (x, Convexity.StdSimplex.single 1) := by
   -- The normed structure of the coordinate space needs a `Fintype` instance on the vertices.
   have := Fintype.ofFinite (s.prod (stdSimplex (Fin 2))).ι
   -- Minus the total weight of the lower vertices, as a linear function of the coordinates.
@@ -733,21 +729,21 @@ theorem space_restrictConvexHull_range_prod_stdSimplex_e_symm_single_one
     rw [hf, neg_nonpos]
     exact Convexity.StdSimplex.nonneg _ 0
   -- Level `1` is where `f` vanishes on the polyhedron of `P`.
-  have hrange : (range fun x =>
-        (((s.prod (stdSimplex (Fin 2))).e.symm (x, Convexity.StdSimplex.single 1)).val :
-          (s.prod (stdSimplex (Fin 2))).ι → ℝ)) = {z ∈ P.space | f z = 0} := by
+  have hrange : (range fun x => (s.prod (stdSimplex (Fin 2))).coord
+        (x, Convexity.StdSimplex.single 1)) = {z ∈ P.space | f z = 0} := by
     ext z
     rw [hP, space_coordComplex]
     constructor
     · rintro ⟨x, rfl⟩
-      refine ⟨⟨_, rfl⟩, ?_⟩
-      rw [hf, Homeomorph.apply_symm_apply]
+      refine ⟨⟨_, (coord_apply _ _).symm⟩, ?_⟩
+      dsimp only
+      rw [coord_apply, hf, Homeomorph.apply_symm_apply]
       simp
     · rintro ⟨⟨y, rfl⟩, hy⟩
       rw [hf, neg_eq_zero, ← Convexity.StdSimplex.support_weights_eq_singleton_one_iff,
         Convexity.StdSimplex.support_weights_eq_singleton] at hy
       refine ⟨((s.prod (stdSimplex (Fin 2))).e y).1, ?_⟩
-      simp only [← hy, Prod.mk.eta, Homeomorph.symm_apply_apply]
+      simp only [← hy, Prod.mk.eta, coord_e_apply]
   rw [hrange]
   exact Geometry.SimplicialComplex.space_restrictConvexHull_of_isExtreme
     (f.isExtreme_setOf_eq_of_le hle)
@@ -764,8 +760,8 @@ theorem isPLMap_addCircle_sub :
   set A₂ := FunOnFinite.continuousLinearMap ℝ ℝ fun p : Fin 3 ×ₗ Fin 3 => (ofLex p).2
   -- The coordinates of the two factors of a point of the product.
   have h (y : Realization (addCircle.prod addCircle).K) :=
-    symm_prod_e_val_eq_marginals addCircle addCircle y
-  simp only [ContinuousLinearMap.prod_apply, Prod.mk.injEq] at h
+    coord_prod_e_eq_marginals addCircle addCircle y
+  simp only [ContinuousLinearMap.prod_apply, Prod.mk.injEq, coord_apply] at h
   have h₁ (y : Realization (addCircle.prod addCircle).K) :
       ((addCircle.e.symm ((addCircle.prod addCircle).e y).1).val : Fin 3 → ℝ) = A₁ y.val :=
     (h y).1

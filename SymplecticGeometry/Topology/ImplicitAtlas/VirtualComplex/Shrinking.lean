@@ -94,15 +94,17 @@ def Shrinking.partialVirtualDiagramHom (B : Finset A) :
 
 variable {k hΓ d}
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Category.id_comp`, `Category.comp_id` and
+-- `NatTrans.naturality` then no longer apply.
 /-- The component of the map of interval diagrams at an interval `I ⊆ J` is the map of partial
 virtual complexes. -/
 theorem Shrinking.partialVirtualDiagramHom_app (B : Finset A)
     (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
-    (S.partialVirtualDiagramHom k hΓ d B).app x =
-      S.partialVirtualComplexHom k d x.unop.fst.val x.unop.snd.property :=
+    Eq (α := 𝒜'.partialVirtualComplex k d x.unop.fst.val x.unop.snd.property ⟶
+        𝒜.partialVirtualComplex k d x.unop.fst.val x.unop.snd.property)
+      ((S.partialVirtualDiagramHom k hΓ d B).app x)
+      (S.partialVirtualComplexHom k d x.unop.fst.val x.unop.snd.property) :=
   (rfl)
 
 variable (k hΓ d)
@@ -188,15 +190,17 @@ def Shrinking.absolutePartialVirtualDiagramHom (B : Finset A) :
 
 variable {k hΓ}
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
+-- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
+-- the objects before unfolding, where `Category.id_comp`, `Category.comp_id` and
+-- `NatTrans.naturality` then no longer apply.
 /-- The component of the map of interval diagrams of absolute partial complexes at an interval
 `I ⊆ J` is the map of absolute partial virtual complexes. -/
 theorem Shrinking.absolutePartialVirtualDiagramHom_app (B : Finset A)
     (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
-    (S.absolutePartialVirtualDiagramHom k hΓ B).app x =
-      S.absolutePartialVirtualComplexHom k x.unop.fst.val x.unop.snd.property :=
+    Eq (α := 𝒜'.absolutePartialVirtualComplex k x.unop.fst.val x.unop.snd.property ⟶
+        𝒜.absolutePartialVirtualComplex k x.unop.fst.val x.unop.snd.property)
+      ((S.absolutePartialVirtualDiagramHom k hΓ B).app x)
+      (S.absolutePartialVirtualComplexHom k x.unop.fst.val x.unop.snd.property) :=
   (rfl)
 
 /-- **The maps of interval diagrams of a shrinking commute with the restriction from the relative

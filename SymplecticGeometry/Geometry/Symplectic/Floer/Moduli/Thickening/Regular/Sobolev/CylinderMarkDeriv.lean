@@ -211,6 +211,23 @@ theorem contMDiff_cylinderMarkL_tangentBundle (w : ∀ α : A, α.val.2.chart.Un
   simp only [Function.comp_apply, id_eq, PreTrajectory.cylinderMap_apply, cylinderMarkL_apply]
 
 variable (x) in
+/-- **The mark terms on a cylinder have period one in `t`**: so do the point of the cylinder and
+the readings of the mark terms on it (`TrajectoryDomain.segmentCylinderTerm_add_one`), while the
+structure of the flow line depends only on `s`. -/
+@[simp]
+theorem cylinderMarkL_add_one (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
+    (i : Fin (x.domain.length + 1)) (s t : ℝ) :
+    x.cylinderMarkL w i (s, t + 1) = x.cylinderMarkL w i (s, t) := by
+  refine ContinuousLinearMap.ext fun P ↦ ?_
+  have hy : x.u (x.domain.cylinderPoint i (s, t + 1)) = x.u (x.domain.cylinderPoint i (s, t)) :=
+    congrArg x.u (x.domain.cylinderPoint_add_one i s t)
+  rw [cylinderMarkL_apply, cylinderMarkL_apply]
+  simp only [TrajectoryDomain.segmentCylinderTerm_add_one]
+  generalize x.u (x.domain.cylinderPoint i (s, t + 1)) = y at hy ⊢
+  subst hy
+  rfl
+
+variable (x) in
 /-- **The mark terms on a cylinder vanish along a filter of coordinates converging to a node or a
 mark.** Let `l` be a filter on `ℝ` such that `Complex.cylinderExp (s, t)` tends to the point `z₀`
 of the Riemann sphere along `l ×ˢ ⊤`, and suppose that the point `z₀` of the cylinder `i` is not

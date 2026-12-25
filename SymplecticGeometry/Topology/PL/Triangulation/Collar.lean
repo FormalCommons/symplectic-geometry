@@ -296,9 +296,9 @@ theorem isPLMap_collarPushParam :
       (OrderedTriangulation.stdSimplex (Fin 2)) collarPushParam := by
   have h (y : Realization ((OrderedTriangulation.stdSimplex (Fin 2)).prod
       (OrderedTriangulation.stdSimplex (Fin 2))).K) :=
-    OrderedTriangulation.symm_prod_e_val_eq_marginals (OrderedTriangulation.stdSimplex (Fin 2))
+    OrderedTriangulation.coord_prod_e_eq_marginals (OrderedTriangulation.stdSimplex (Fin 2))
       (OrderedTriangulation.stdSimplex (Fin 2)) y
-  simp only [ContinuousLinearMap.prod_apply, Prod.mk.injEq,
+  simp only [ContinuousLinearMap.prod_apply, Prod.mk.injEq, OrderedTriangulation.coord_apply,
     OrderedTriangulation.coe_stdSimplex_e_symm_apply] at h
   -- The parameters of the two factors, and the corner-rounding map, in coordinates.
   let L : (Fin 2 ×ₗ Fin 2 → ℝ) →L[ℝ] ℝ × ℝ :=
@@ -330,9 +330,8 @@ theorem isPLMap_collarPushParam :
     have hw₁ : (collarPushParam q).weights 1 = max (StdSimplex.homeomorphI q.1 : ℝ)
         ((StdSimplex.homeomorphI q.2 : ℝ) / 4 + (StdSimplex.homeomorphI q.1 : ℝ) / 2) := by
       rw [← StdSimplex.homeomorphI_apply_coe, coe_homeomorphI_collarPushParam]
-    have hw : (collarPushParam q).weights 0 + (collarPushParam q).weights 1 = 1 := by
-      have h := (collarPushParam q).total
-      rwa [Finsupp.sum_fintype _ _ (fun _ => rfl), Fin.sum_univ_two] at h
+    have hw : (collarPushParam q).weights 0 + (collarPushParam q).weights 1 = 1 :=
+      (collarPushParam q).total_fin_two
     refine Eq.trans ?_ ((OrderedTriangulation.coord_apply _ _).trans (congrArg DFunLike.coe
       (OrderedTriangulation.coe_stdSimplex_e_symm_apply (collarPushParam q)))).symm
     refine funext fun i : Fin 2 => ?_

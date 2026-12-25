@@ -89,7 +89,7 @@ variable {ω : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
 /-- The Hermitian product on the tangent space `T_x M` of a pair `(ω, J)` such that `ω` tames `J`,
 as an `InnerProductSpace.Core ℂ (TangentSpace I x)` for the complex structure `J_x`: the
 Hermitian product `SymplecticForm.Tames.hermitianCore` of the tame linear pair `(ω_x, J_x)`. -/
-@[irreducible]
+@[instance_reducible]
 noncomputable def hermitianCoreAt (h : ω.Tames J) (x : M) :
     letI := (J.almostComplexStructureAt x).complexModule
     InnerProductSpace.Core ℂ (TangentSpace I x) :=
@@ -97,8 +97,8 @@ noncomputable def hermitianCoreAt (h : ω.Tames J) (x : M) :
 
 /-- `Tames.hermitianCoreAt` is the Hermitian product of the tame linear pair at the point. -/
 lemma hermitianCoreAt_def (h : ω.Tames J) (x : M) :
-    h.hermitianCoreAt x = (h.isNondegenerate.tames_iff.1 h x).hermitianCore := by
-  rw [hermitianCoreAt]
+    h.hermitianCoreAt x = (h.isNondegenerate.tames_iff.1 h x).hermitianCore :=
+  (rfl)
 
 /-- **The Hermitian product on `T_x M` of a tame pair**, in terms of `ω` and `J`: it is
 `(ω(v, J w) + ω(w, J v)) / 2 + i (ω(v, w) + ω(J v, J w)) / 2`. -/
