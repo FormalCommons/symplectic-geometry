@@ -973,7 +973,9 @@ final theorem does not use them.
 2. *The induction* (`BoxChainData.exists_isParamChart_of_brokenChain`, for
    every `n`, in a new file `Morse/Gradient/ParamChainInduction.lean`). It
    applies the base chart and then `IsParamChart.exists_succ` at the boxes
-   `0, …, n`. What it asks at box `j + 1`:
+   `0, …, n`. It takes what it asks, but the conditions on `D.ρ₀ 0` and
+   on the base set, as one hypothesis `BoxChainData.IsBrokenChainSetup`.
+   What it asks at box `j + 1`:
    - the Morse data: `c (j + 1)`, `c (j + 2)` critical, the chart
      hypotheses `hρq`, `hU` at box `j` and `hρq'`, `hS'` at box `j + 1`,
      `hread`, and `hSs`, `hUu` at box `j + 1`, as indexed families of

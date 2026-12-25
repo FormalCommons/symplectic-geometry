@@ -33,6 +33,14 @@ piece, and independent of its exit when the last box parameter vanishes: at box 
 `SymplecticGeometry.BoxChainData.isIndependentOfExitAtBrokenLast_zero`, and at each later box
 by the step.
 
+## Main definitions
+
+* `SymplecticGeometry.BoxChainData.IsBrokenChainSetup`: the hypotheses on the boxes and the broken
+  trajectory under which `SymplecticGeometry.BoxChainData.exists_isParamChart_of_brokenChain`
+  builds the chart of the induction, but those on the entrance radius of box `0` and on the base
+  set. None of them reads the entrance radii
+  (`SymplecticGeometry.BoxChainData.IsBrokenChainSetup.withρ₀`).
+
 ## Main results
 
 * `SymplecticGeometry.BoxChainData.IsParamChart.exists_succ_of_brokenChain`: from a
@@ -1149,19 +1157,124 @@ theorem eq_of_apply_eq_flowMove (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a 
 
 end IsGluingTower
 
-/-- **The gluing through the first `n + 1` boxes.** Let the critical points `c 1, …, c (n + 1)`
-of `D` be joined by the orbits of a broken trajectory: for `j < n`, the point `x j` lies in the
-unstable set of `c (j + 1)` and its forward orbit tends to `c (j + 2)`. Assume at box `0` the
-hypotheses of the base chart `BoxChainData.exists_isParamChart_zero`, for a compact set `S` of
-nonzero stable vectors of norm at most `r 0` and the base disc `Γ 0 = D.baseDisc`, with `Φ 0` a
-flow on the box of radius `r 0` forward and backward in time (`SymplecticGeometry.IsBoxFlow`),
-and at each step `j < n` the hypotheses of `BoxChainData.IsParamChart.exists_succ_of_brokenChain`:
-the Morse data at `c (j + 1)` and `c (j + 2)`, the chart radii `ρ j` and `ρ' j > 0`,
-`r (j + 1) > 0`, the reading of the boxes `j` and `j + 1`, that `Φ (j + 1)` is a flow on every
-small enough box forward and backward in time (`SymplecticGeometry.IsBoxFlow`, the hypothesis
-`hflow`), and, for every slope bound, the box estimates and the slab estimates on every small
-enough box (the hypothesis `hest`). The radius `ρ j > 0` is the one inside which the exit vector
-of box `j` on the orbit through `x j` is chosen.
+variable (D Γ) in
+/-- **The setting of the gluing through the first `n + 1` boxes.** The data `D` of the boxes along
+a trajectory broken at the critical points `D.c 1, …, D.c (n + 1)`, with chart radii `ρ`, `ρ'`,
+points `x j` on the orbits between consecutive boxes and discs `Γ`, satisfy the hypotheses of
+`BoxChainData.exists_isParamChart_of_brokenChain` but those on the entrance radius `D.ρ₀ 0` and on
+the base set:
+* the Morse data: each `D.c (j + 1)` with `j ≤ n` is critical, and each `D.c (j + 2)` with
+  `j < n` is nondegenerate of index neither `0` nor `finrank ℝ E`, and differs from `D.c (j + 1)`;
+* for `j < n`, the closed balls of radii `ρ j > 0` and `ρ' j > 0` lie in the targets of the charts
+  of the boxes `j` and `j + 1`, where these charts read the unstable set of `D.c (j + 1)` as
+  `ker P` and the stable set of `D.c (j + 2)` as `range P`;
+* the maps `Φ j` read the flow, the radii `D.r (j + 1)` with `j < n` are positive, and for
+  `j ≤ n` the box of radius `D.r j` lies in the target of the chart of box `j`, which reads its
+  stable and unstable factors into the stable and unstable sets of `D.c (j + 1)`;
+* `Φ 0` is a flow on the box of radius `D.r 0` forward and backward in time, with box and slab
+  estimates for some constants that satisfy the inequalities of
+  `BoxChainData.exists_isParamChart_zero`, and for `j < n`, `Φ (j + 1)` is such a flow on every
+  small enough box, with, for every slope bound, such estimates on every small enough box;
+* for `j < n`, `x j` lies in the unstable set of `D.c (j + 1)` and its forward orbit tends to
+  `D.c (j + 2)`;
+* `Γ 0` is the base disc `D.baseDisc`.
+
+None of these hypotheses reads `D.ρ₀`, so they pass to the data with other entrance radii
+(`BoxChainData.IsBrokenChainSetup.withρ₀`), and to fewer boxes
+(`BoxChainData.IsBrokenChainSetup.of_le`). -/
+structure IsBrokenChainSetup (n : ℕ) (ρ ρ' : ℕ → ℝ) (x : ℕ → M) : Prop where
+  mfderiv_eq_zero : ∀ j ≤ n, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (j + 1)) = 0
+  nondegenerate : ∀ j < n, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1 + 1))
+  index_pos : ∀ j < n, 0 < manifoldMorseIndex 𝓘(ℝ, E) f (D.c (j + 1 + 1))
+  index_lt : ∀ j < n, manifoldMorseIndex 𝓘(ℝ, E) f (D.c (j + 1 + 1)) < Module.finrank ℝ E
+  ρ_pos : ∀ j < n, 0 < ρ j
+  ρ'_pos : ∀ j < n, 0 < ρ' j
+  closedBall_ρ_subset : ∀ j < n, closedBall (0 : E) (ρ j) ⊆ (D.B j).q.target
+  mem_unstableSet_iff : ∀ j < n, ∀ w ∈ closedBall (0 : E) (ρ j),
+    ((D.B j).q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (j + 1)) ↔
+      (D.B j).P w = 0)
+  closedBall_ρ'_subset : ∀ j < n, closedBall (0 : E) (ρ' j) ⊆ (D.B (j + 1)).q.target
+  mem_stableSet_iff : ∀ j < n, ∀ w ∈ closedBall (0 : E) (ρ' j),
+    ((D.B (j + 1)).q.symm w ∈ Flow.stableSet (negGradientFlow g hf) (D.c (j + 1 + 1)) ↔
+      w ∈ range (D.B (j + 1)).P)
+  c_ne : ∀ j < n, D.c (j + 1) ≠ D.c (j + 1 + 1)
+  readsFlow : D.ReadsFlow
+  r_pos : ∀ j < n, 0 < D.r (j + 1)
+  mapsTo_target : ∀ j ≤ n, MapsTo (D.B j).addL
+    (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
+    (D.B j).q.target
+  read_mem_stableSet : ∀ j ≤ n, ∀ y : (D.B j).stable, ‖y‖ ≤ D.r j →
+    (D.B j).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (j + 1))
+  read_mem_unstableSet : ∀ j ≤ n, ∀ y : (D.B j).unstable, ‖y‖ ≤ D.r j →
+    (D.B j).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1))
+  isBoxFlow_zero : IsBoxFlow (D.Φ 0) (D.r 0)
+  estimates_zero : ∃ (σ κ θ ε : ℝ≥0) (L : (D.B 0).unstable ≃L[ℝ] (D.B 0).unstable),
+    FlowBoxEstimates (D.Φ 0) (D.r 0) σ ∧ SlabBoxEstimates (D.Φ 0 1) (D.r 0) κ ε L ∧ κ < 1 ∧
+      1 < θ ∧ θ + ε * (1 + σ) ≤ ‖(L.symm : (D.B 0).unstable →L[ℝ] (D.B 0).unstable)‖₊⁻¹ ∧
+      κ * σ + ε ≤ θ * σ
+  isBoxFlow_succ : ∀ j < n, ∀ᶠ δ in 𝓝[>] 0, IsBoxFlow (D.Φ (j + 1)) δ
+  estimates_succ : ∀ j < n, ∀ σ : ℝ≥0, 0 < σ → ∃ (κ θ ε S₁ : ℝ≥0)
+    (L : (D.B (j + 1)).unstable ≃L[ℝ] (D.B (j + 1)).unstable),
+    κ < 1 ∧ 1 < θ ∧ σ ≤ S₁ ∧
+    θ + ε * (1 + S₁) ≤
+      ‖(L.symm : (D.B (j + 1)).unstable →L[ℝ] (D.B (j + 1)).unstable)‖₊⁻¹ ∧
+    κ * S₁ + ε ≤ θ * S₁ ∧
+    ∀ᶠ δ in 𝓝[>] 0, FlowBoxEstimates (D.Φ (j + 1)) δ S₁ ∧
+      SlabBoxEstimates (D.Φ (j + 1) 1) δ κ ε L
+  x_mem_unstableSet : ∀ j < n, x j ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (j + 1))
+  tendsto_x : ∀ j < n, Tendsto (fun t ↦ negGradientFlow g hf t (x j)) atTop (𝓝 (D.c (j + 1 + 1)))
+  Γ_zero : Γ 0 = D.baseDisc
+
+namespace IsBrokenChainSetup
+
+variable {n : ℕ} {ρ ρ' : ℕ → ℝ} {x : ℕ → M}
+
+/-- The setting of the gluing through the first `n + 1` boxes restricts to the first `m + 1`
+boxes, for `m ≤ n`. -/
+theorem of_le (hD : D.IsBrokenChainSetup Γ n ρ ρ' x) {m : ℕ} (hmn : m ≤ n) :
+    D.IsBrokenChainSetup Γ m ρ ρ' x where
+  mfderiv_eq_zero j hj := hD.mfderiv_eq_zero j (hj.trans hmn)
+  nondegenerate j hj := hD.nondegenerate j (hj.trans_le hmn)
+  index_pos j hj := hD.index_pos j (hj.trans_le hmn)
+  index_lt j hj := hD.index_lt j (hj.trans_le hmn)
+  ρ_pos j hj := hD.ρ_pos j (hj.trans_le hmn)
+  ρ'_pos j hj := hD.ρ'_pos j (hj.trans_le hmn)
+  closedBall_ρ_subset j hj := hD.closedBall_ρ_subset j (hj.trans_le hmn)
+  mem_unstableSet_iff j hj := hD.mem_unstableSet_iff j (hj.trans_le hmn)
+  closedBall_ρ'_subset j hj := hD.closedBall_ρ'_subset j (hj.trans_le hmn)
+  mem_stableSet_iff j hj := hD.mem_stableSet_iff j (hj.trans_le hmn)
+  c_ne j hj := hD.c_ne j (hj.trans_le hmn)
+  readsFlow := hD.readsFlow
+  r_pos j hj := hD.r_pos j (hj.trans_le hmn)
+  mapsTo_target j hj := hD.mapsTo_target j (hj.trans hmn)
+  read_mem_stableSet j hj := hD.read_mem_stableSet j (hj.trans hmn)
+  read_mem_unstableSet j hj := hD.read_mem_unstableSet j (hj.trans hmn)
+  isBoxFlow_zero := hD.isBoxFlow_zero
+  estimates_zero := hD.estimates_zero
+  isBoxFlow_succ j hj := hD.isBoxFlow_succ j (hj.trans_le hmn)
+  estimates_succ j hj := hD.estimates_succ j (hj.trans_le hmn)
+  x_mem_unstableSet j hj := hD.x_mem_unstableSet j (hj.trans_le hmn)
+  tendsto_x j hj := hD.tendsto_x j (hj.trans_le hmn)
+  Γ_zero := hD.Γ_zero
+
+/-- The setting of the gluing through the first `n + 1` boxes does not read the entrance radii:
+it holds for the data `D` with any other entrance radii `ρ₀`. -/
+theorem withρ₀ (hD : D.IsBrokenChainSetup Γ n ρ ρ' x) (ρ₀ : ℕ → ℝ) :
+    ({ D with ρ₀ := ρ₀ } : BoxChainData g hf).IsBrokenChainSetup Γ n ρ ρ' x :=
+  { hD with
+    readsFlow := hD.readsFlow.of_le (ρ₀ := ρ₀) (r := D.r) (T := D.T) fun _ ↦ le_rfl
+    Γ_zero := hD.Γ_zero.trans (D.baseDisc_eq_of_T_eq (ρ₀ := ρ₀) (r := D.r) rfl).symm }
+
+end IsBrokenChainSetup
+
+/-- **The gluing through the first `n + 1` boxes.** Let the data `D` of the boxes along a
+trajectory broken at the critical points `c 1, …, c (n + 1)`, joined by the orbits through the
+points `x j`, satisfy `BoxChainData.IsBrokenChainSetup`: at box `0` the hypotheses of the base
+chart `BoxChainData.exists_isParamChart_zero` for the base disc `Γ 0 = D.baseDisc`, and at each
+step `j < n` those of `BoxChainData.IsParamChart.exists_succ_of_brokenChain`. Let the entrance
+radius `D.ρ₀ 0` lie in `(0, D.r 0]`, and let `S` be a compact set of nonzero stable vectors of
+norm at most `r 0`. The radius `ρ j > 0` is the one inside which the exit vector of box `j` on
+the orbit through `x j` is chosen.
 
 Then there are new entrance radii `ρ₀'`, radii `r'` and transition times `T'`, equal to those of
 `D` at box `0` and at the boxes after `n`, with `0 < r' j` for `j ≤ n`, `r' j ≤ r j` for all `j`
@@ -1192,48 +1305,10 @@ small times, is a value of `P` at box parameters in the cube of the tower; by
 `BoxChainData.IsGluingTower.eq_of_apply_eq_flowMove`, that value is unique whatever the inner
 times. -/
 theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n : ℕ)
-    (hc : ∀ j ≤ n, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (j + 1)) = 0)
-    (hnd : ∀ j < n, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1 + 1)))
-    (hind : ∀ j < n, 0 < manifoldMorseIndex 𝓘(ℝ, E) f (D.c (j + 1 + 1)))
-    (hind' : ∀ j < n, manifoldMorseIndex 𝓘(ℝ, E) f (D.c (j + 1 + 1)) < Module.finrank ℝ E)
-    {ρ ρ' : ℕ → ℝ} (hρ : ∀ j < n, 0 < ρ j) (hρ' : ∀ j < n, 0 < ρ' j)
-    (hρq : ∀ j < n, closedBall (0 : E) (ρ j) ⊆ (D.B j).q.target)
-    (hU : ∀ j < n, ∀ w ∈ closedBall (0 : E) (ρ j),
-      ((D.B j).q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (j + 1)) ↔
-        (D.B j).P w = 0))
-    (hρq' : ∀ j < n, closedBall (0 : E) (ρ' j) ⊆ (D.B (j + 1)).q.target)
-    (hS' : ∀ j < n, ∀ w ∈ closedBall (0 : E) (ρ' j),
-      ((D.B (j + 1)).q.symm w ∈ Flow.stableSet (negGradientFlow g hf) (D.c (j + 1 + 1)) ↔
-        w ∈ range (D.B (j + 1)).P))
-    (hcc : ∀ j < n, D.c (j + 1) ≠ D.c (j + 1 + 1))
-    (hΦ : D.ReadsFlow) (hr : ∀ j < n, 0 < D.r (j + 1))
-    (hread : ∀ j ≤ n, MapsTo (D.B j).addL
-      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
-      (D.B j).q.target)
-    (hSs : ∀ j ≤ n, ∀ y : (D.B j).stable, ‖y‖ ≤ D.r j →
-      (D.B j).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)))
-    (hUu : ∀ j ≤ n, ∀ y : (D.B j).unstable, ‖y‖ ≤ D.r j →
-      (D.B j).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
-    (hΦ₀ : IsBoxFlow (D.Φ 0) (D.r 0))
-    {σ : ℝ≥0} (hΦs : FlowBoxEstimates (D.Φ 0) (D.r 0) σ)
-    {κ ε : ℝ≥0} {L : (D.B 0).unstable ≃L[ℝ] (D.B 0).unstable}
-    (hΦ₁ : SlabBoxEstimates (D.Φ 0 1) (D.r 0) κ ε L)
-    {θ : ℝ≥0} (hκ : κ < 1) (hθ : 1 < θ)
-    (hθσ : θ + ε * (1 + σ) ≤ ‖(L.symm : (D.B 0).unstable →L[ℝ] (D.B 0).unstable)‖₊⁻¹)
-    (hσ : κ * σ + ε ≤ θ * σ) (hρ₀ : 0 < D.ρ₀ 0) (hρ₀r : D.ρ₀ 0 ≤ D.r 0)
-    (hflow : ∀ j < n, ∀ᶠ δ in 𝓝[>] 0, IsBoxFlow (D.Φ (j + 1)) δ)
-    (hest : ∀ j < n, ∀ σ : ℝ≥0, 0 < σ → ∃ (κ θ ε S₁ : ℝ≥0)
-      (L : (D.B (j + 1)).unstable ≃L[ℝ] (D.B (j + 1)).unstable),
-      κ < 1 ∧ 1 < θ ∧ σ ≤ S₁ ∧
-      θ + ε * (1 + S₁) ≤
-        ‖(L.symm : (D.B (j + 1)).unstable →L[ℝ] (D.B (j + 1)).unstable)‖₊⁻¹ ∧
-      κ * S₁ + ε ≤ θ * S₁ ∧
-      ∀ᶠ δ in 𝓝[>] 0, FlowBoxEstimates (D.Φ (j + 1)) δ S₁ ∧
-        SlabBoxEstimates (D.Φ (j + 1) 1) δ κ ε L)
-    {x : ℕ → M} (hx : ∀ j < n, x j ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (j + 1)))
-    (hx' : ∀ j < n, Tendsto (fun t ↦ negGradientFlow g hf t (x j)) atTop (𝓝 (D.c (j + 1 + 1))))
+    {ρ ρ' : ℕ → ℝ} {x : ℕ → M} (hD : D.IsBrokenChainSetup Γ n ρ ρ' x)
+    (hρ₀ : 0 < D.ρ₀ 0) (hρ₀r : D.ρ₀ 0 ≤ D.r 0)
     {S : Set (D.B 0).stable} (hSc : IsCompact S) (hS0 : (0 : (D.B 0).stable) ∉ S)
-    (hSr : S ⊆ closedBall 0 (D.r 0)) (hΓ : Γ 0 = D.baseDisc) :
+    (hSr : S ⊆ closedBall 0 (D.r 0)) :
     ∃ ρ₀' r' T' : ℕ → ℝ,
       (∀ j, (j = 0 ∨ n < j) → ρ₀' j = D.ρ₀ j ∧ r' j = D.r j ∧ T' j = D.T j) ∧
       (∀ j ≤ n, 0 < r' j) ∧ (∀ j, r' j ≤ D.r j) ∧
@@ -1254,6 +1329,8 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
           ((P (0, ι y, v)).2.2 (Fin.last n)).2 = (D.B n).read (0, v)) := by
   induction n with
   | zero =>
+    obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hΦ, -, hread, hSs, hUu, hΦ₀,
+      ⟨σ, κ, θ, ε, L, hΦs, hΦ₁, hκ, hθ, hθσ, hσ⟩, -, -, -, -, hΓ⟩ := hD
     obtain ⟨T, hT, P, h, hP, hE, hbr, hcov⟩ := D.exists_isParamChart_zero hΦ (hread 0 le_rfl)
       hΦ₀.isBoxSemiflow hΦ₀.continuousOn_Icc_zero_one hΦs hΦ₁ hκ hθ hθσ hσ hρ₀ hρ₀r (hSs 0 le_rfl)
       (hUu 0 le_rfl) hSc hS0 hSr hΓ
@@ -1271,13 +1348,9 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
     -- The induction through the boxes `0, …, k`, from the families restricted to `j < k`.
     obtain ⟨ρ₀k, rk, Tk, hagree, hpos, hle, hρ₀k, Γk, hΓk, wk, Y, _, S', ι, a, G, P, X, _, A, m, μ,
       γ, h, T₀, ht, hbr⟩ :=
-      ih (fun j _ ↦ hc j (by omega)) (fun j _ ↦ hnd j (by omega)) (fun j _ ↦ hind j (by omega))
-        (fun j _ ↦ hind' j (by omega)) (fun j _ ↦ hρ j (by omega)) (fun j _ ↦ hρ' j (by omega))
-        (fun j _ ↦ hρq j (by omega)) (fun j _ ↦ hU j (by omega)) (fun j _ ↦ hρq' j (by omega))
-        (fun j _ ↦ hS' j (by omega)) (fun j _ ↦ hcc j (by omega)) (fun j _ ↦ hr j (by omega))
-        (fun j _ ↦ hread j (by omega)) (fun j _ ↦ hSs j (by omega)) (fun j _ ↦ hUu j (by omega))
-        (fun j _ ↦ hflow j (by omega)) (fun j _ ↦ hest j (by omega)) (fun j _ ↦ hx j (by omega))
-        (fun j _ ↦ hx' j (by omega))
+      ih (hD.of_le k.le_succ)
+    obtain ⟨hc, hnd, hind, hind', hρ, hρ', hρq, hU, hρq', hS', hcc, hΦ, hr, hread, hSs, hUu, -, -,
+      hflow, hest, hx, hx', -⟩ := hD
     have hgc := ht.isGluingChart
     have hk1 : rk (k + 1) = D.r (k + 1) := (hagree (k + 1) (Or.inr (by omega))).2.1
     -- The exit vector `z` of box `k` on the orbit through `x k`, reached from `x k` at time `t₀`.
