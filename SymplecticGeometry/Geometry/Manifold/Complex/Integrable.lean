@@ -76,7 +76,8 @@ itself it is integrable.
   maximal complex atlas of a complex manifold is pseudoholomorphic on its source, from the
   structure of the manifold to that of the model.
 * `TauCeti.isPseudoholomorphic_const_smul`: an action on a complex manifold by holomorphic maps is
-  an action by pseudoholomorphic maps.
+  an action by pseudoholomorphic maps; `TauCeti.isPseudoholomorphic_diffeomorphSmul` says the same
+  of the diffeomorphisms `Diffeomorph.smul` of such an action when it is jointly smooth over `ℝ`.
 * `TauCeti.SmoothAlmostComplexStructure.ofTangentCoordChange` and
   `TauCeti.SmoothAlmostComplexStructure.isIntegrable_ofTangentCoordChange`: the constant structure
   of a complex structure of the model that commutes with the changes of coordinates, and its
@@ -866,6 +867,18 @@ theorem isPseudoholomorphic_const_smul {G : Type*} [SMul G M]
       (SmoothAlmostComplexStructure.ofComplexManifold E M) (g • ·) :=
   isPseudoholomorphic_ofComplexManifold_iff.2
     ((contMDiff_const_smul (I := 𝓘(ℂ, E)) (n := 1) g).mdifferentiable one_ne_zero)
+
+/-- If a group `G` acts on a complex manifold `M` by holomorphic maps, and the action is jointly
+`Cⁿ` over `ℝ`, then for each `g : G` the diffeomorphism `Diffeomorph.smul I 𝓘(ℝ, E) n g`,
+`x ↦ g • x`, is pseudoholomorphic for the almost complex structure of `M`. -/
+theorem isPseudoholomorphic_diffeomorphSmul {F H : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] [TopologicalSpace H] {I : ModelWithCorners ℝ F H} {G : Type*}
+    [TopologicalSpace G] [ChartedSpace H G] [Group G] [MulAction G M] {n : WithTop ℕ∞}
+    [ContMDiffSMul I 𝓘(ℝ, E) n G M] [ContMDiffConstSMul 𝓘(ℂ, E) 1 G M] (g : G) :
+    IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold E M)
+      (SmoothAlmostComplexStructure.ofComplexManifold E M) (Diffeomorph.smul I 𝓘(ℝ, E) n g) :=
+  (funext (Diffeomorph.smul_apply (I := I) (I' := 𝓘(ℝ, E)) (n := n) (M := M) g)) ▸
+    isPseudoholomorphic_const_smul g
 
 end ComplexManifold
 

@@ -30,9 +30,10 @@ properties. The Morse–Smale condition for it is in
   function `f` for the metric `g`, with `SymplecticGeometry.negGradientFlow_apply`; it is the
   maximal flow `flowOf` of `-∇f` (`SymplecticGeometry.flowOf_neg_mgradient_eq_negGradientFlow`).
   It fixes the critical points of `f` (`SymplecticGeometry.negGradientFlow_eq_self`), and `f`
-  decreases along its orbits, strictly along those that are not rest points
-  (`SymplecticGeometry.strictAnti_negGradientFlow`, by Tau Ceti's
-  `IsMIntegralCurve.strictAnti_comp_neg_mgradient`), so it is a strict Lyapunov function of the
+  decreases along its orbits, strictly along those of points that are not critical
+  (`SymplecticGeometry.strictAnti_negGradientFlow_of_notMem_criticalPoints`, by Tau Ceti's
+  `IsMIntegralCurve.strictAnti_comp_neg_mgradient`) and so along those that are not rest points
+  (`SymplecticGeometry.strictAnti_negGradientFlow`), so it is a strict Lyapunov function of the
   flow (`SymplecticGeometry.antitone_negGradientFlow`,
   `SymplecticGeometry.negGradientFlow_apply_eq_self_of_forall_apply_eq`); in particular a point
   whose orbit converges to the same point `x` in both time directions is `x`
@@ -122,18 +123,23 @@ theorem negGradientFlow_eq_self (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {p :
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   rw [negGradientFlow_apply, maximalIntegralCurve_neg_mgradient_eq_self hf hp]
 
+/-- **`f` strictly decreases along the orbit of a point that is not critical** under its negative
+gradient flow. -/
+theorem strictAnti_negGradientFlow_of_notMem_criticalPoints (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    {p : M} (hp : p ∉ criticalPoints 𝓘(ℝ, E) f) :
+    StrictAnti fun t ↦ f (negGradientFlow g hf t p) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  exact (isMIntegralCurve_negGradientFlow g hf p).strictAnti_comp_neg_mgradient hf
+    (by rwa [Flow.map_zero_apply])
+
 /-- **`f` strictly decreases along an orbit of its negative gradient flow that is not a rest
 point.** -/
 theorem strictAnti_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {x : M}
     (hx : ∃ t, negGradientFlow g hf t x ≠ x) :
-    StrictAnti fun t ↦ f (negGradientFlow g hf t x) := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    StrictAnti fun t ↦ f (negGradientFlow g hf t x) :=
   -- A critical point is a rest point, so `x` is not one.
-  have hx₀ : negGradientFlow g hf 0 x ∉ criticalPoints 𝓘(ℝ, E) f := fun hc ↦ by
-    obtain ⟨s, hs⟩ := hx
-    rw [Flow.map_zero_apply] at hc
-    exact hs (negGradientFlow_eq_self g hf hc s)
-  exact (isMIntegralCurve_negGradientFlow g hf x).strictAnti_comp_neg_mgradient hf hx₀
+  strictAnti_negGradientFlow_of_notMem_criticalPoints g hf fun hc ↦
+    hx.elim fun s hs ↦ hs (negGradientFlow_eq_self g hf hc s)
 
 /-- The value of `f` decreases along the orbits of the negative gradient flow. -/
 theorem antitone_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (x : M) :
@@ -161,10 +167,8 @@ theorem eq_of_mem_unstableSet_inter_stableSet_negGradientFlow
 theorem forall_negGradientFlow_eq_self_iff (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {p : M} :
     (∀ t, negGradientFlow g hf t p = p) ↔ p ∈ criticalPoints 𝓘(ℝ, E) f := by
   refine ⟨fun h ↦ by_contra fun hp ↦ ?_, fun hp ↦ negGradientFlow_eq_self g hf hp⟩
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   -- `f` would drop strictly along the orbit of `p`, which is constant.
-  have := (isMIntegralCurve_negGradientFlow g hf p).strictAnti_comp_neg_mgradient hf
-    (by rwa [Flow.map_zero_apply]) zero_lt_one
+  have := strictAnti_negGradientFlow_of_notMem_criticalPoints g hf hp zero_lt_one
   simp only [h] at this
   exact lt_irrefl _ this
 
@@ -178,9 +182,8 @@ theorem eventually_subsingleton_negGradientFlow_eq (hf : ContMDiff 𝓘(ℝ, E) 
   -- point that is not critical.
   filter_upwards [(isClosed_criticalPoints (hf.of_le one_le_two)).isOpen_compl.mem_nhds hxc]
     with y hy
-  have hanti := strictAnti_negGradientFlow g hf
-    (not_forall.1 (mt (forall_negGradientFlow_eq_self_iff g hf).1 hy))
-  exact fun s hs t ht ↦ hanti.injective (hs.trans ht.symm)
+  exact fun s hs t ht ↦
+    (strictAnti_negGradientFlow_of_notMem_criticalPoints g hf hy).injective (hs.trans ht.symm)
 
 /-- **Near a point that is not critical, two points of one orbit are joined by a small time.** If
 `p` is not a critical point of `f` and `ε > 0`, then `p` has a neighbourhood `V` such that,
@@ -190,8 +193,8 @@ theorem exists_mem_nhds_forall_abs_lt_of_negGradientFlow_mem (hf : ContMDiff �
     {p : M} (hp : p ∉ criticalPoints 𝓘(ℝ, E) f) {ε : ℝ} (hε : 0 < ε) :
     ∃ V ∈ 𝓝 p, ∀ x ∈ V, ∀ t, negGradientFlow g hf t x ∈ V → |t| < ε := by
   have hlt : f (negGradientFlow g hf ε p) < f p := by
-    simpa only [Flow.map_zero_apply] using strictAnti_negGradientFlow g hf
-      (not_forall.1 (mt (forall_negGradientFlow_eq_self_iff g hf).1 hp)) hε
+    simpa only [Flow.map_zero_apply] using
+      strictAnti_negGradientFlow_of_notMem_criticalPoints g hf hp hε
   exact Flow.exists_mem_nhds_forall_abs_lt_of_apply_mem hf.continuous.continuousAt
     hf.continuous.continuousAt hlt
     (Eventually.of_forall (antitone_negGradientFlow g hf))
