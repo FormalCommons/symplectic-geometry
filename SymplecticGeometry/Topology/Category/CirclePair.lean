@@ -99,9 +99,9 @@ must be continuous is the ambient space `TopPair.fst`, so the property is stated
   Where the right side of such a lemma has a type other than that of its left side, such as `X`
   against the ambient space of `forget.obj (of X S hS)`, the equation is stated in the type of
   the right side, by `Eq (α := X) …`, and the left side stays as `simp` meets it. `simp` closes
-  a goal `a = a` only when the type of the equation is that of `a` up to reducible unfolding, so
-  an equation in the ambient space would stay open, and `simp only` would not prove the lemma's
-  own statement.
+  a goal `a = a` only when the type of the equation is that of `a` without unfolding plain
+  (semireducible) definitions such as `CirclePair.forget` and `CirclePair.of`, so an equation in
+  the ambient space would stay open, and `simp only` would not prove the lemma's own statement.
 
 ## References
 

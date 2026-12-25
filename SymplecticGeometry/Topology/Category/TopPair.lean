@@ -556,10 +556,10 @@ def prodRightSection (y : Y) : P ⟶ P.prodRight Y :=
     (by ext; rfl)
 
 -- These two are stated in `P.fst × Y` and `P.snd × Y`, the types of their right sides: the
--- spaces of `P.prodRight Y` agree with them only after unfolding Mathlib's
--- `MorphismProperty.Arrow.mk` (reached through the reducible `TopPair.of`) and the product `⊗`
--- of `TopCat`, which are not reducible, and `simp` closes a goal `a = a` only in the type of `a`
--- up to reducible unfolding.
+-- spaces of `P.prodRight Y` agree with them only after unfolding the product `⊗` of `TopCat`,
+-- whose carrier is `X × Y` only through the plain definition `TopCat.prodBinaryFan`, and `simp`
+-- closes a goal `a = a` only when the type of the equation is that of `a` without unfolding
+-- plain (semireducible) definitions.
 @[simp]
 theorem prodRightSection_fst_apply (y : Y) (x : P.fst) :
     Eq (α := P.fst × Y) (Hom.fst (P.prodRightSection Y y) x) (x, y) :=
