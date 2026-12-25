@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Confinement
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerModel.AxisOrbits
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerModel.BoxOrbits
 
@@ -22,7 +21,7 @@ that box `j` reads near `(y₁, 0)` to one that it reads near `(0, v₁)` is rea
 
 The radius `r` may be larger than the radius below which a passage of the flow on `M` through the
 box is known to stay in it
-(`NegGradientBoxChart.exists_pos_forall_exists_mem_box_of_negGradientFlow_read_eq`).
+(`NegGradientBoxChart.exists_pos_forall_exists_mem_box_of_negGradientFlow_read_eq_of_pos`).
 So the passage is cut into three stretches. Near `(y₁, 0)` the orbit of `D.Φ j` follows the orbit
 of `(y₁, 0)`, which tends to `0`, for a fixed time `T₁`, and ends in a box of radius `ε` small
 enough for that confinement lemma
@@ -30,13 +29,14 @@ enough for that confinement lemma
 `SymplecticGeometry.BoxChainData.ReadsFlow.tendsto_Φ_mk_zero`). Near `(0, v₁)` the same holds
 backward in time over a fixed time `T₂`
 (`SymplecticGeometry.IsBoxFlow.forall_apply_neg_mem_and_eventually_apply_neg_mem`,
-`SymplecticGeometry.BoxChainData.ReadsFlow.tendsto_Φ_neg_zero_mk`). In between, the flow on `M`
-stays in the box of radius `ε` by the confinement lemma, so it is read from an orbit of `D.Φ j`
-(`SymplecticGeometry.BoxChainData.ReadsFlow.forall_Φ_mem_box`), and the injectivity of the
-reading and the group law glue the three stretches.
+`SymplecticGeometry.BoxChainData.ReadsFlow.tendsto_Φ_neg_zero_mk`). In between, the passage of the
+flow on `M` from the `ε`-box to the `ε`-box is read from an orbit of `D.Φ j` that stays in the box
+(`BoxChainData.ReadsFlow.exists_pos_forall_Φ_mem_box_and_Φ_eq_of_negGradientFlow_read_eq`),
+and the group law glues the three stretches.
 
-The confinement lemma measures the box with the metric `g` at the critical point, so the norms of
-the box are those of the Riemannian structure that `g` defines.
+The norms of the box are those of the ambient Riemannian structure. The confinement lemma measures
+boxes with the metric `g` at the critical point, and the two norms are equivalent, which is where
+the change of radius in the middle stretch comes from.
 
 ## Main results
 
@@ -67,20 +67,21 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 namespace BoxChainData
 
-variable {D : BoxChainData g hf} [inst : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+variable {D : BoxChainData g hf} [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
 /-- **A long passage through a box from near its stable axis to near its unstable axis is an
-orbit of the box flow.** Let the Riemannian structure be that of `g`, let each `Φ i` read the
-negative gradient flow forward in box `i` (`BoxChainData.ReadsFlow`), let `D.Φ j` be a flow on the
-box of radius `r`, `0 < r ≤ D.r j` (`IsBoxFlow`), on which the chart of box `j` is defined, at a
-nondegenerate critical point `D.c (j + 1)`. Let `‖y₁‖ ≤ r` and `‖v₁‖ ≤ r`, and let box `j` read
-`(y₁, 0)` in the stable set and `(0, v₁)` in the unstable set of `D.c (j + 1)`. Then there are
-neighbourhoods `N'` of `(y₁, 0)` and `V'` of `(0, v₁)` and a time `T` such that for all `z ∈ N'`
-and `z' ∈ V'` in the box and all `t ≥ T`, if the flow on `M` for the time `t` carries the point
-that box `j` reads as `z` to the point that it reads as `z'`, then the orbit of `z` under `D.Φ j`
-stays in the box over `[0, t]` and `D.Φ j t z = z'`. -/
-theorem ReadsFlow.exists_forall_Φ_mem_box_and_Φ_eq (hg : inst = ⟨g.toRiemannianMetric⟩)
-    (hΦ : D.ReadsFlow) {j : ℕ} {r : ℝ} (hr₀ : 0 < r) (hr : r ≤ D.r j)
+orbit of the box flow.** Let each `Φ i` read the negative gradient flow forward in box `i`
+(`BoxChainData.ReadsFlow`), let `D.Φ j` be a flow on the box of radius `r`, `0 < r ≤ D.r j`
+(`IsBoxFlow`), on which the chart of box `j` is defined, at a nondegenerate critical point
+`D.c (j + 1)`. Let `‖y₁‖ ≤ r` and `‖v₁‖ ≤ r`, and let box `j` read `(y₁, 0)` in the stable set and
+`(0, v₁)` in the unstable set of `D.c (j + 1)`. Then there are neighbourhoods `N'` of `(y₁, 0)`
+and `V'` of `(0, v₁)` and a time `T` such that for all `z ∈ N'` and `z' ∈ V'` in the box and all
+`t ≥ T`, if the flow on `M` for the time `t` carries the point that box `j` reads as `z` to the
+point that it reads as `z'`, then the orbit of `z` under `D.Φ j` stays in the box over `[0, t]`
+and `D.Φ j t z = z'`. The norms of the box are those of the ambient Riemannian structure, which
+need not be that of `g`. -/
+theorem ReadsFlow.exists_forall_Φ_mem_box_and_Φ_eq (hΦ : D.ReadsFlow) {j : ℕ} {r : ℝ}
+    (hr₀ : 0 < r) (hr : r ≤ D.r j)
     (hbox : IsBoxFlow (D.Φ j) r)
     (hread : MapsTo (D.B j).addL
       (closedBall (0 : (D.B j).stable) r ×ˢ closedBall (0 : (D.B j).unstable) r)
@@ -96,29 +97,28 @@ theorem ReadsFlow.exists_forall_Φ_mem_box_and_Φ_eq (hg : inst = ⟨g.toRiemann
       ∀ t, T ≤ t → negGradientFlow g hf t ((D.B j).read z) = (D.B j).read z' →
         (∀ u ∈ Icc 0 t, D.Φ j u z ∈ closedBall 0 r ×ˢ closedBall 0 r) ∧ D.Φ j t z = z' := by
   set K := closedBall (0 : (D.B j).stable) r ×ˢ closedBall (0 : (D.B j).unstable) r
-  set φ := negGradientFlow g hf
-  -- A radius `ε` at which passages of the flow on `M` through the box stay in the box. This is
-  -- where the norms of the box have to be those of `g`.
-  obtain ⟨r₀, hr₀', hconf⟩ : ∃ r₀ > 0, ∀ ρ, ρ ≤ r₀ →
-      ∀ z ∈ closedBall (0 : (D.B j).stable) ρ ×ˢ closedBall (0 : (D.B j).unstable) ρ,
-      ∀ z' ∈ closedBall (0 : (D.B j).stable) ρ ×ˢ closedBall (0 : (D.B j).unstable) ρ, ∀ t,
-      φ t ((D.B j).read z) = (D.B j).read z' →
-      ∀ s ∈ Icc 0 t,
-        ∃ y ∈ closedBall (0 : (D.B j).stable) ρ ×ˢ closedBall (0 : (D.B j).unstable) ρ,
-        (D.B j).addL y ∈ (D.B j).q.target ∧ φ s ((D.B j).read z) = (D.B j).read y := by
-    subst hg
-    exact (D.B j).exists_pos_forall_exists_mem_box_of_negGradientFlow_read_eq hc
-  set ε := min r₀ (r / 2)
-  have hε : 0 < ε := lt_min hr₀' (half_pos hr₀)
-  have hεr : ε < r := (min_le_right _ _).trans_lt (half_lt_self hr₀)
-  set Kε := closedBall (0 : (D.B j).stable) ε ×ˢ closedBall (0 : (D.B j).unstable) ε
-  have hKε : Kε ⊆ K := Set.prod_mono (closedBall_subset_closedBall hεr.le)
-    (closedBall_subset_closedBall hεr.le)
+  have hr₂ : r / 2 < r := half_lt_self hr₀
   have hKD : K ⊆ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) :=
     Set.prod_mono (closedBall_subset_closedBall hr) (closedBall_subset_closedBall hr)
-  have hball : ball (0 : (D.B j).stable × (D.B j).unstable) ε ⊆ Kε := fun p hp ↦
-    ⟨mem_closedBall_zero_iff.2 ((norm_fst_le p).trans (mem_ball_zero_iff.1 hp).le),
-      mem_closedBall_zero_iff.2 ((norm_snd_le p).trans (mem_ball_zero_iff.1 hp).le)⟩
+  have hK₂ : closedBall (0 : (D.B j).stable) (r / 2) ×ˢ closedBall (0 : (D.B j).unstable) (r / 2) ⊆
+      K := Set.prod_mono (closedBall_subset_closedBall hr₂.le) (closedBall_subset_closedBall hr₂.le)
+  -- A radius `ε₀` such that a passage of the flow on `M` between points of the `ε₀`-box is an
+  -- orbit of `D.Φ j` that stays in the box of radius `r / 2`.
+  obtain ⟨ε₀, hε₀, hmid⟩ := hΦ.exists_pos_forall_Φ_mem_box_and_Φ_eq_of_negGradientFlow_read_eq
+    (half_pos hr₀) (hr₂.trans_le hr) (hbox.toIsBoxLocalFlow.mono hr₂.le) (hread.mono_left hK₂) hc
+  set ε := min ε₀ (r / 2)
+  have hε : 0 < ε := lt_min hε₀ (half_pos hr₀)
+  have hball : ball (0 : (D.B j).stable × (D.B j).unstable) ε ⊆
+      closedBall (0 : (D.B j).stable) ε ×ˢ closedBall (0 : (D.B j).unstable) ε := by
+    rw [closedBall_prod_same, Prod.mk_zero_zero]
+    exact ball_subset_closedBall
+  have hεK : closedBall (0 : (D.B j).stable) ε ×ˢ closedBall (0 : (D.B j).unstable) ε ⊆ K :=
+    (Set.prod_mono (closedBall_subset_closedBall (min_le_right _ _))
+      (closedBall_subset_closedBall (min_le_right _ _))).trans hK₂
+  have hεε₀ : closedBall (0 : (D.B j).stable) ε ×ˢ closedBall (0 : (D.B j).unstable) ε ⊆
+      closedBall (0 : (D.B j).stable) ε₀ ×ˢ closedBall (0 : (D.B j).unstable) ε₀ :=
+    Set.prod_mono (closedBall_subset_closedBall (min_le_left _ _))
+      (closedBall_subset_closedBall (min_le_left _ _))
   -- Entry: a time `T₁` at which the orbit of `(y₁, 0)` is in the open `ε`-ball, and orbits from
   -- near `(y₁, 0)` that stay in the box over `[0, T₁]` and end in the `ε`-box.
   obtain ⟨T₁, hT₁, hT₁ε⟩ : ∃ T₁, 0 ≤ T₁ ∧ D.Φ j T₁ (y₁, 0) ∈ ball 0 ε :=
@@ -143,42 +143,34 @@ theorem ReadsFlow.exists_forall_Φ_mem_box_and_Φ_eq (hg : inst = ⟨g.toRiemann
   set w' := D.Φ j (-T₂) z'
   set m := t - T₁ - T₂
   have hm : 0 ≤ m := by linarith
-  have hw : w ∈ Kε := hball hzε
-  have hw' : w' ∈ Kε := hball hz'ε
+  have hw := hball hzε
+  have hw' := hball hz'ε
   -- The flow on `M` reads the entry and the exit stretches.
-  have hφ₁ : φ T₁ ((D.B j).read z) = (D.B j).read w :=
+  have hφ₁ : negGradientFlow g hf T₁ ((D.B j).read z) = (D.B j).read w :=
     D.readsFlow_def.1 hΦ j T₁ z hT₁ fun u hu ↦ hKD (hzseg u hu)
-  have hφ₂ : φ T₂ ((D.B j).read w') = (D.B j).read z' := by
+  have hφ₂ : negGradientFlow g hf T₂ ((D.B j).read w') = (D.B j).read z' := by
     rw [← hz'ret]
     exact D.readsFlow_def.1 hΦ j T₂ w' hT₂ fun u hu ↦ hKD (hz'seg u hu)
   -- So the flow on `M` carries the point read as `w` to the point read as `w'` in the time `m`.
-  have hφm : φ m ((D.B j).read w) = (D.B j).read w' := by
-    refine (φ.toHomeomorph T₂).injective ?_
+  have hφm : negGradientFlow g hf m ((D.B j).read w) = (D.B j).read w' := by
+    refine ((negGradientFlow g hf).toHomeomorph T₂).injective ?_
     rw [Flow.toHomeomorph_apply, Flow.toHomeomorph_apply, hφ₂, ← hφ₁, ← Flow.map_add,
       ← Flow.map_add, ← hzz']
     congr 1
     ring
-  -- Middle: by confinement, that stretch stays in the `ε`-box, so it is an orbit of `D.Φ j`.
-  have hreadε : MapsTo (D.B j).addL Kε (D.B j).q.target := hread.mono_left hKε
-  have hflow := hconf ε (min_le_left _ _) w hw w' hw' m hφm
-  have hmid := hΦ.forall_Φ_mem_box (hεr.trans_le hr) (hbox.toIsBoxLocalFlow.mono hεr.le) hreadε hw
-    fun s hs ↦ (hflow s hs).imp fun y hy ↦ ⟨hy.1, hy.2.2⟩
-  have hmw : D.Φ j m w = w' := by
-    refine (D.B j).injOn_read (s := (D.B j).addL ⁻¹' (D.B j).q.target) (fun _ h ↦ h)
-      (hreadε (hmid m ⟨hm, le_rfl⟩)) (hreadε hw') ?_
-    rw [hΦ.read_Φ_eq_negGradientFlow (hεr.trans_le hr) (hbox.toIsBoxLocalFlow.mono hεr.le) hreadε
-      hw hm fun s hs ↦ (hflow s hs).imp fun y hy ↦ ⟨hy.1, hy.2.2⟩, hφm]
+  -- Middle: that passage is an orbit of `D.Φ j` in the box.
+  obtain ⟨hmidseg, hmw⟩ := hmid w (hεε₀ hw) w' (hεε₀ hw') m hm hφm
   -- Gluing the three stretches with the group law.
-  have hwK : w ∈ K := hKε hw
+  have hwK : w ∈ K := hεK hw
   have hsplit₁ : ∀ u, D.Φ j (u + T₁) z = D.Φ j u w := fun u ↦ hbox.map_add u T₁ z hz hwK
   have hsplit₂ : ∀ u, D.Φ j u w' = D.Φ j (u + m + T₁) z := fun u ↦ by
-    rw [hsplit₁, ← hmw, hbox.map_add u m w hwK (hmw ▸ hKε hw')]
+    rw [hsplit₁, ← hmw, hbox.map_add u m w hwK (hmw ▸ hεK hw')]
   refine ⟨fun u hu ↦ ?_, ?_⟩
   · rcases le_or_gt u T₁ with h₁ | h₁
     · exact hzseg u ⟨hu.1, h₁⟩
     rcases le_or_gt u (m + T₁) with h₂ | h₂
     · rw [← sub_add_cancel u T₁, hsplit₁]
-      exact hKε (hmid _ ⟨by linarith, by linarith⟩)
+      exact hK₂ (hmidseg _ ⟨by linarith, by linarith⟩)
     · have := hz'seg (u - m - T₁) ⟨by linarith, by linarith [hu.2]⟩
       rwa [hsplit₂, show u - m - T₁ + m + T₁ = u by ring] at this
   · rw [← hz'ret, hsplit₂, show T₂ + m + T₁ = t by ring]

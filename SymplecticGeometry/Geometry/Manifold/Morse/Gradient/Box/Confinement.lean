@@ -11,6 +11,7 @@ import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import SymplecticGeometry.Analysis.ODE.ConeCondition
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Trapping
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.NormComparison
 
 /-!
 # A passage through a box at a critical point stays in the box
@@ -59,6 +60,10 @@ the stable component need not decrease along orbits, even of a linear flow.
   the same in the coordinates of a box chart `B`, where the box is
   `closedBall 0 r ×ˢ closedBall 0 r` in `B.stable × B.unstable`, normed as subspaces of the
   tangent space at the critical point with the metric there.
+* `NegGradientBoxChart.exists_pos_forall_exists_mem_box_of_negGradientFlow_read_eq_of_pos`:
+  the same for the norms of any Riemannian structure, with a change of radius: a passage between
+  two points of a small enough box stays in a given box. It rests on the equivalence of the norms
+  of two Riemannian structures (`Bundle.RiemannianMetric.exists_pos_norm_le_mul_norm`).
 
 ## References
 
@@ -268,6 +273,62 @@ theorem exists_pos_forall_exists_mem_box_of_negGradientFlow_read_eq
   exact ⟨B.addLEquiv.symm (B.q (negGradientFlow g hf s (B.q.symm (B.addL z)))),
     (hbox r _).2 ⟨h₁, h₂⟩, by simpa using B.q.map_source hsrc,
     (B.read_eq_of_addL_eq_apply hsrc (B.addL_addLEquiv_symm _)).symm⟩
+
+/-- **A passage through a small box chart stays in a given box, for any Riemannian structure.**
+Let `B` be a box chart at a nondegenerate critical point `c`, give `B.stable` and `B.unstable`
+the norms of the ambient Riemannian structure, which need not be that of `g`, and let `r > 0`.
+Then there is `ε > 0` such that if `z` and `z'` lie in the box
+`closedBall 0 ε ×ˢ closedBall 0 ε` of `B.stable × B.unstable` and the negative gradient flow carries
+`B.read z` to `B.read z'` in time `t`, then at every time `s ∈ [0, t]` the orbit of `B.read z`
+is `B.read y` for some `y` in the box `closedBall 0 r ×ˢ closedBall 0 r` with
+`B.addL y ∈ B.q.target`. This follows from
+`NegGradientBoxChart.exists_pos_forall_exists_mem_box_of_negGradientFlow_read_eq`, since the norms
+of the two structures on the tangent space at `c` are equivalent
+(`Bundle.RiemannianMetric.exists_pos_norm_le_mul_norm`). -/
+theorem exists_pos_forall_exists_mem_box_of_negGradientFlow_read_eq_of_pos
+    [inst : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (B : NegGradientBoxChart g hf c) (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
+    {r : ℝ} (hr : 0 < r) :
+    ∃ ε > 0, ∀ z ∈ closedBall (0 : B.stable) ε ×ˢ closedBall (0 : B.unstable) ε,
+      ∀ z' ∈ closedBall (0 : B.stable) ε ×ˢ closedBall (0 : B.unstable) ε, ∀ t,
+      negGradientFlow g hf t (B.read z) = B.read z' →
+      ∀ s ∈ Icc 0 t, ∃ y ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r,
+        B.addL y ∈ B.q.target ∧ negGradientFlow g hf s (B.read z) = B.read y := by
+  obtain ⟨C₁, hC₁, h₁⟩ :=
+    RiemannianMetric.exists_pos_norm_le_mul_norm g.toRiemannianMetric inst.g c
+  obtain ⟨C₂, hC₂, h₂⟩ :=
+    RiemannianMetric.exists_pos_norm_le_mul_norm inst.g g.toRiemannianMetric c
+  -- A box of radius `ρ / C₁` for the ambient norms lies in the box of radius `ρ` for those of
+  -- `g`, and a box of radius `ρ` for the norms of `g` in the box of radius `C₂ * ρ`.
+  have to_g (ρ : ℝ) (z : B.stable × B.unstable)
+      (hz : z ∈ closedBall (0 : B.stable) (ρ / C₁) ×ˢ closedBall (0 : B.unstable) (ρ / C₁)) :
+      letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      z ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ := by
+    simp only [mem_prod, mem_closedBall_zero_iff, ← Submodule.norm_coe, le_div_iff₀ hC₁] at hz
+    have h₁₁ : _ ≤ ρ := (h₁ z.1).trans (by linarith)
+    have h₁₂ : _ ≤ ρ := (h₁ z.2).trans (by linarith)
+    let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    simpa [mem_prod, ← Submodule.norm_coe] using And.intro h₁₁ h₁₂
+  have to_amb (ρ : ℝ) (y : B.stable × B.unstable)
+      (hy : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
+        ⟨g.toRiemannianMetric⟩
+      y ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ) :
+      y ∈ closedBall (0 : B.stable) (C₂ * ρ) ×ˢ closedBall (0 : B.unstable) (C₂ * ρ) := by
+    have hy' : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
+        ⟨g.toRiemannianMetric⟩
+        ‖(y.1 : TangentSpace 𝓘(ℝ, E) c)‖ ≤ ρ ∧ ‖(y.2 : TangentSpace 𝓘(ℝ, E) c)‖ ≤ ρ := by
+      let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      simpa [mem_prod, ← Submodule.norm_coe] using hy
+    simp only [mem_prod, mem_closedBall_zero_iff, ← Submodule.norm_coe]
+    exact ⟨(h₂ _).trans (by gcongr; exact hy'.1), (h₂ _).trans (by gcongr; exact hy'.2)⟩
+  obtain ⟨r₀, hr₀, hconf⟩ := B.exists_pos_forall_exists_mem_box_of_negGradientFlow_read_eq hc
+  set ρ := min r₀ (r / C₂)
+  refine ⟨ρ / C₁, by positivity, fun z hz z' hz' t hzz' s hs ↦ ?_⟩
+  obtain ⟨y, hy, hyq, hys⟩ :=
+    hconf ρ (min_le_left _ _) z (to_g ρ z hz) z' (to_g ρ z' hz') t hzz' s hs
+  refine ⟨y, Set.prod_mono (closedBall_subset_closedBall ?_) (closedBall_subset_closedBall ?_)
+    (to_amb ρ y hy), hyq, hys⟩ <;>
+  exact (mul_le_mul_of_nonneg_left (min_le_right _ _) hC₂.le).trans_eq (mul_div_cancel₀ _ hC₂.ne')
 
 end NegGradientBoxChart
 
