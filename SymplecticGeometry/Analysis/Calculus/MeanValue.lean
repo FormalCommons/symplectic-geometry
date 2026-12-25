@@ -76,6 +76,9 @@ of holonomic approximation in [EliashbergMishachev2002], Chapter 3.
   on `univ ×ˢ ball 0 r` and periodic in its first variable, one constant gives both bounds on
   `univ ×ˢ closedBall 0 r'`, `r' < r`. The periodicity of `Dg` is Tau Ceti's
   `TauCeti.fderiv_add_fst_of_apply_add_eq_add`.
+* `SymplecticGeometry.exists_norm_fderiv_le_and_norm_fderiv_fderiv_le`: for `g` of class `C²`
+  there and periodic in its first variable, one constant bounds `Dg` and `D²g` on
+  `univ ×ˢ closedBall 0 r'`.
 
 ## References
 
@@ -429,6 +432,25 @@ theorem exists_norm_fderiv_le_and_norm_sub_apply_zero_le [ProperSpace E] {g : �
     norm_sub_apply_zero_le_of_norm_fderiv_le (fun y hy ↦ ?_) (hM t) hx⟩⟩
   exact (hg.differentiableOn one_ne_zero).differentiableAt
     (hU.mem_nhds ⟨mem_univ _, closedBall_subset_ball hr' hy⟩)
+
+
+open Metric Set in
+/-- A map that is `C²` on `univ ×ˢ ball 0 r ⊆ ℝ × E` and periodic in its first variable, with a
+nonzero period, has, for `r' < r`, a constant `M` that bounds its first and second derivatives on
+`univ ×ˢ closedBall 0 r'`. -/
+theorem exists_norm_fderiv_le_and_norm_fderiv_fderiv_le [ProperSpace E] {g : ℝ × E → F}
+    {r r' c : ℝ} (hr' : r' < r) (hc : c ≠ 0) (hg : ContDiffOn ℝ 2 g (univ ×ˢ ball 0 r))
+    (hper : ∀ t x, g (t + c, x) = g (t, x)) :
+    ∃ M, 0 ≤ M ∧ ∀ t, ∀ x ∈ closedBall (0 : E) r',
+      ‖fderiv ℝ g (t, x)‖ ≤ M ∧ ‖fderiv ℝ (fderiv ℝ g) (t, x)‖ ≤ M := by
+  obtain ⟨M, hM0, hM⟩ := exists_norm_fderiv_le_and_norm_sub_apply_zero_le hr' hc
+    (hg.of_le (by norm_num)) hper
+  obtain ⟨M', hM'0, hM'⟩ := exists_norm_fderiv_le_and_norm_sub_apply_zero_le hr' hc
+    (hg.fderiv_of_isOpen (m := 1) (isOpen_univ.prod isOpen_ball) (by norm_num))
+    (TauCeti.fderiv_add_fst_of_apply_add_eq_add (d := 0) fun ⟨s, y⟩ ↦ by
+      simpa [Prod.mk_add_mk] using hper s y)
+  exact ⟨M + M', by positivity, fun t x hx ↦
+    ⟨(hM t x hx).1.trans (by linarith), (hM' t x hx).1.trans (by linarith)⟩⟩
 
 end SymplecticGeometry
 

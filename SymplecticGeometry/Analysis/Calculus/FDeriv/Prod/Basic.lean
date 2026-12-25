@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Mul
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
+import TauCeti.Analysis.Calculus.FDeriv.Prod
 import TauCeti.Analysis.Calculus.SecondDerivative
 
 /-!
@@ -34,6 +35,11 @@ For `f : E → F` and `g : E → G`, `fderiv_fderiv_prodMk_apply` computes the s
 is the case `i = 2` of Mathlib's `iteratedFDeriv_prodMk`, read through `iteratedFDeriv_two_apply`.
 For the first derivative, see `norm_fderiv_prodMk_le` in
 `Analysis/Calculus/FDeriv/Prod/Norm.lean`.
+
+For `u : 𝕜 × F → G` that vanishes along a line `s ↦ (s, b)`,
+`fderiv_fderiv_apply_one_zero_one_zero_eq_zero_of_forall_apply_mk_eq_zero` says that its
+second derivative along that line, `D²u (t, b) (1, 0) (1, 0)`, vanishes too. It follows from
+Tau Ceti's `TauCeti.fderiv_apply_mk_one_zero` and `TauCeti.hasDerivAt_fderiv_apply_fst`.
 -/
 
 public section
@@ -117,6 +123,26 @@ theorem fderiv_fderiv_prodMk_apply (hf : ContDiffAt 𝕜 2 f x) (hg : ContDiffAt
     congr($(iteratedFDeriv_prodMk hf hg le_rfl) ![u, w])
 
 end ProdMk
+
+
+section Line
+
+variable {G : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G] {u : 𝕜 × F → G} {t : 𝕜}
+
+/-- If `u` vanishes along the line `s ↦ (s, b)` and is differentiable there, and `Du` is
+differentiable at `(t, b)`, then the second derivative of `u` at `(t, b)` in the direction
+`(1, 0)` twice vanishes. -/
+theorem fderiv_fderiv_apply_one_zero_one_zero_eq_zero_of_forall_apply_mk_eq_zero
+    (hu : ∀ s, DifferentiableAt 𝕜 u (s, b)) (hu' : DifferentiableAt 𝕜 (fderiv 𝕜 u) (t, b))
+    (h0 : ∀ s, u (s, b) = 0) : fderiv 𝕜 (fderiv 𝕜 u) (t, b) (1, 0) (1, 0) = 0 := by
+  have h1 : (fun s ↦ fderiv 𝕜 u (s, b) (1, 0)) = fun _ ↦ 0 := funext fun s ↦ by
+    rw [TauCeti.fderiv_apply_mk_one_zero (hu s)]
+    simp [h0]
+  have h := TauCeti.hasDerivAt_fderiv_apply_fst hu' (1, 0)
+  rw [h1] at h
+  exact h.unique (hasDerivAt_const t 0)
+
+end Line
 
 end SymplecticGeometry
 
