@@ -17,7 +17,8 @@ A map `φ` that is symplectic on a set `s` from `σ` to `σ'`, in the sense of T
 `TauCeti.SmoothTwoForm.IsSymplecticMapOn`, pulls `σ'` back to `σ` at each point of `s`
 (`TauCeti.SmoothTwoForm.IsSymplecticMapOn.mpullback_apply`). This is the pointwise form, on a
 set and with no regularity of `φ`, of Tau Ceti's
-`TauCeti.SmoothTwoForm.isSymplecticMap_iff_mpullback_eq`. Along a smooth map `j` with values
+`TauCeti.SmoothTwoForm.isSymplecticMap_iff_mpullback_eq`, and it characterizes such maps
+(`TauCeti.SmoothTwoForm.isSymplecticMapOn_iff_mpullback_apply`). Along a smooth map `j` with values
 in `s`, the composite `φ ∘ j` pulls `σ'` back to the pull-back of `σ` along `j`
 (`TauCeti.SmoothTwoForm.IsSymplecticMapOn.mpullback_comp_eq`). A smooth map `φ` is symplectic
 into the pull-back of `σ'` along a smooth map `ψ` exactly when `ψ ∘ φ` is symplectic into `σ'`
@@ -64,13 +65,18 @@ variable {E H M E' H' M' : Type*}
   [TopologicalSpace M'] [ChartedSpace H' M'] [IsManifold I' ∞ M']
   {σ : SmoothTwoForm I M} {σ' : SmoothTwoForm I' M'} {φ : M → M'} {s : Set M}
 
+/-- A map is symplectic on `s` from `σ` to `σ'` exactly when it pulls `σ'` back to `σ` at each
+point of `s`. -/
+theorem isSymplecticMapOn_iff_mpullback_apply :
+    σ.IsSymplecticMapOn σ' φ s ↔ ∀ x ∈ s, TauCeti.mpullback I I' φ σ'.val x = σ.val x := by
+  refine isSymplecticMapOn_iff.trans <| forall₂_congr fun x _ ↦ ?_
+  simp only [SmoothBundleForm.eval₂_apply, ← TauCeti.mpullback_apply_pair]
+  exact ⟨ContinuousAlternatingMap.ext_fin_two, fun h v w ↦ by rw [h]⟩
+
 /-- A symplectic map on `s` from `σ` to `σ'` pulls `σ'` back to `σ` at each point of `s`. -/
 theorem IsSymplecticMapOn.mpullback_apply (h : σ.IsSymplecticMapOn σ' φ s) {x : M}
     (hx : x ∈ s) : TauCeti.mpullback I I' φ σ'.val x = σ.val x :=
-  ContinuousAlternatingMap.ext_fin_two fun v w ↦ by
-    have h' := h.apply hx v w
-    rw [SmoothBundleForm.eval₂_apply, SmoothBundleForm.eval₂_apply] at h'
-    rw [TauCeti.mpullback_apply_pair, ← h']
+  isSymplecticMapOn_iff_mpullback_apply.1 h x hx
 
 /-- **Pulling back along a map into the set where a map is symplectic.** If `φ` is symplectic on
 `s` from `σ` to `σ'`, and `j : N → M` is a smooth map with values in `s` at whose values `φ` is
