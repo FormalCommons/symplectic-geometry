@@ -956,7 +956,7 @@ theorem hamiltonianVectorField_eq_zero_of_hasMFDerivAt_loopChart (hθc : θ.IsCl
   refine (hinv t z hz).bijective.injective (Eq.trans ?_ (map_zero _).symm)
   exact add_eq_right.1 (((map_add _ _ _).symm.trans hX).trans hY.symm)
 
-/-- **A point fixed by the family along an orbit is a constant orbit of `H'`.** Under the
+/-- **A point that the family carries along an orbit is a constant orbit of `H'`.** Under the
 hypotheses of `SymplecticGeometry.Floer.hamiltonianVectorField_eq_zero_of_hasMFDerivAt_loopChart`
 at every time, let `z ∈ U` be such that `κ (t, z) = γ t` for an orbit `γ` of `X_H`, for `θ`, as
 for the periodic family of Darboux charts of
