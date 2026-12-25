@@ -339,7 +339,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
   -- The chain with first point `negGradientFlow g hf (-T 0) ((D.B 0).read z)`, whose entrance
   -- disc of box `0` is the constant disc `z.1`.
   obtain ⟨hmem, hx₀⟩ := ht.mem_paramChains_one_and_fst_mem_orbit hΓ hzK
-    ⟨hb0, (hbδ.trans_le (min_le_left _ _)).le⟩ hp' hzo hfst
+    (I := Icc 0 a) ⟨hb0, (hbδ.trans_le (min_le_left _ _)).le⟩ hp' hzo hfst
   refine ⟨_, hmem, hbδ.trans_le (min_le_right _ _),
       by rwa [(D.B 0).readStable_read (hread hzK)], hyV,
       ⟨hx₀, fun _ _ ↦ hzo, fun _ _ ↦ hyo, fun j _ _ hT ↦ ?_⟩⟩
@@ -492,7 +492,8 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
   have hpiece : (z, (D.B 0).read (0, w)) ∈ D.boxPieces 0 (fun _ ↦ y₀) univ 0 := by
     rw [D.boxPieces_of_nonpos le_rfl]
     exact ⟨w, hw, mem_univ _, rfl⟩
-  obtain ⟨hmem, hx₀⟩ := ht.mem_paramChains_one_and_fst_mem_orbit hΓ hzK ⟨le_rfl, ha⟩ hpiece
+  obtain ⟨hmem, hx₀⟩ := ht.mem_paramChains_one_and_fst_mem_orbit hΓ hzK (I := Icc 0 a)
+    ⟨le_rfl, ha⟩ hpiece
     (u := u) (Flow.mem_orbit_self _ _) fun hI ↦ by
       rw [horb _ hb.fst_mem_orbit hI.2]
       exact Flow.mem_orbit_self _ _

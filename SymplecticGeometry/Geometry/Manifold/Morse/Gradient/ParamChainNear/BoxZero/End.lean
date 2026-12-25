@@ -184,7 +184,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
       mem_univ _, Prod.ext ?_ hP0⟩
     rw [← hz2]
   obtain ⟨hmem, hx₀⟩ :=
-    ht.mem_paramChains_one_and_fst_mem_orbit hΓ hzK ⟨le_rfl, ha.le⟩ hpiece hzo hfst
+    ht.mem_paramChains_one_and_fst_mem_orbit hΓ hzK (I := Icc 0 a) ⟨le_rfl, ha.le⟩ hpiece hzo hfst
   refine ⟨_, hmem, hδ, by rwa [(D.B 0).readStable_read (hread hzK)], mem_of_mem_nhds hV,
       ⟨hx₀, fun _ _ ↦ hzo, fun j hI ↦ ?_, fun j _ _ _ ↦ ?_⟩⟩
   · -- On the level of `q`, the exit point is `q`, the point of `u` there.
