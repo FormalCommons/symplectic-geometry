@@ -5,7 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.Sheaves.Equivariant.PullbackInvariantPushforward
+public import SymplecticGeometry.Topology.Sheaves.Equivariant.Stalk
+import SymplecticGeometry.Topology.Sheaves.Equivariant.PullbackInvariantPushforward
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Generator
 import SymplecticGeometry.Topology.Sheaves.Equivariant.InvariantGerm
 
@@ -40,6 +41,9 @@ the stalks of `(p_* F)^K` are zero at the negative numbers and `k` at `0`.
 * `SymplecticGeometry.EquivariantStructure.isLocallyConstantIn_invariantPushforward`: the sheaf
   of invariant sections of a locally constant sheaf with value `k` is locally constant with
   value `k`.
+* `SymplecticGeometry.EquivariantStructure.bijective_smul_germ_invariantPushforward_iff`: a germ
+  of an invariant section freely generates the stalk of the sheaf of invariant sections at `p z`
+  exactly when, as a germ of `F`, it freely generates the stalk of `F` at `z`.
 
 ## References
 
@@ -116,6 +120,8 @@ theorem isLocallyConstantIn_invariantPushforward [Finite K] [T2Space Y] (hopen :
   refine ⟨W, ⟨y, hyN, rfl⟩, (e.invariantPushforward p hp).presheaf.map (homOfLE hWV).op
     ((e.invariantPushforwardObjEquiv p hp V).symm ⟨t, ht⟩), ?_⟩
   rintro _ ⟨z, hz, rfl⟩
+  -- a `have` and not a direct rewrite: the section is not syntactically one of `.presheaf`, so
+  -- `rw [Presheaf.germ_res_apply]` does not find it
   have hres := Presheaf.germ_res_apply (e.invariantPushforward p hp).presheaf (homOfLE hWV) (p z)
     ⟨z, hz, rfl⟩ ((e.invariantPushforwardObjEquiv p hp V).symm ⟨t, ht⟩)
   rw [hres, e.bijective_smul_germ_invariantPushforward_iff p hp hopen horb hstab,

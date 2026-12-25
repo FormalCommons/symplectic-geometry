@@ -6,7 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.ConstantSheaf
-public import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
+public import TauCeti.CategoryTheory.Sites.LocallyConstant.Basic
+import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
 import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module.Stalks
 import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
 
