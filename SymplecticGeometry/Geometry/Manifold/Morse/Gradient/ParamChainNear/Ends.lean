@@ -246,16 +246,16 @@ theorem IsGluingTower.eventually_exists_chainLevelPoints_eq_of_isBrokenEndChains
 
 
 variable (D) in
-/-- **The chains of the ends of a broken trajectory chart a neighbourhood of it.** Under the
-hypotheses of `BoxChainData.exists_homeomorph_brokenEndChains`, for levels `lv` that are dense
-between `f ye'` and `f xs'` and of which none in between is a critical value of `f`, where
+/-- **The records of the chains of the ends fill a neighbourhood of the broken trajectory.**
+Under the hypotheses of `BoxChainData.exists_homeomorph_brokenEndChains`, for levels `lv` that
+are dense between `f ye'` and `f xs'` and of which none in between is a critical value of `f`, where
 `xs' = D.c 1` if `bs` and `xs' = xs` otherwise, `ye' = D.c (n + 1)` if `be` and `ye' = ye`
 otherwise, and if moreover the critical points of `f` are isolated and the critical point
 `D.c 1` is nondegenerate (both hold for a Morse function, by
 `TauCeti.IsMorse.eventually_eq_of_mem_criticalPoints` and
 `TauCeti.IsMorse.isManifoldNondegenerateCriticalPoint_of_mfderiv_eq_zero`), the conclusions of
 `BoxChainData.exists_homeomorph_brokenEndChains_isBrokenChainRecord` hold (with the facts on `K`
-and on the record after the homeomorphism `e`), and the records of the chains of the ends form a
+and on the record after the homeomorphism `e`), and the records of the chains of the ends fill a
 neighbourhood of the broken trajectory: every broken trajectory `u` from `xs'` to `ye'` near the
 points of `P (0, ι y₀, v₀)` on the levels `lv`, for `v₀ = 0` if `be` and for the exit vector
 `v₀ = z₀` on the last orbit otherwise, is the record on these levels of a chain `e q`. -/
