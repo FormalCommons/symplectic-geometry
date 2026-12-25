@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulati
 public import SymplecticGeometry.Topology.PL.Triangulation.Prod
 public import SymplecticGeometry.Topology.PL.Triangulation.Simplicial
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Restrict
+import TauCeti.Analysis.Convex.SimplicialComplex.Relative
 
 /-!
 # Collars are simplicial on a subdivision, and split the cell
@@ -51,6 +52,16 @@ exactly in level `1`
 This is the step of Pardon's proof of [Pardon2016, Lemma 8.7.7] that splits the cell along the
 collar.
 
+The rest of the cell is then triangulated so that level `1` is a subcomplex subdividing that
+of `c(P)` (`SymplecticGeometry.PLCell.BoundaryCollar.exists_isSubdivision_space_eq_restrict_eq`).
+The simplices of `L` lying in level `1` subdivide the subcomplex of `c(P)` on level `1`
+(`Geometry.SimplicialComplex.IsSubdivision.restrictConvexHull`), and form a subcomplex of the
+simplices of `L` lying in `Q`. A finite subdivision of the latter that keeps them exactly
+(`Geometry.SimplicialComplex.IsSubdivision.exists_finite_extension`) has them as its restriction
+to level `1`, in the sense of vertices. This is the step of Pardon's proof of
+[Pardon2016, Lemma 8.7.7] that makes the triangulation of the rest of the cell agree with that of
+the collar along level `1`.
+
 ## Main results
 
 * `SymplecticGeometry.PLCell.BoundaryCollar.isPLMap_prod_stdSimplex`: a collar is piecewise linear
@@ -63,6 +74,9 @@ collar.
 * `SymplecticGeometry.PLCell.BoundaryCollar.exists_isSubdivision_restrictConvexHull_range_compl`:
   a finite subdivision of the coordinate complex of `X` in which the collar and the rest of `X`
   are subcomplexes, meeting in level `1`, the first subdividing `c(P)`.
+* `SymplecticGeometry.PLCell.BoundaryCollar.exists_isSubdivision_space_eq_restrict_eq`: a finite
+  complex `R` on the coordinates of the rest `Q` of `X` whose restriction to level `1` is a
+  finite subdivision `N` of the subcomplex of `c(P)` on level `1`.
 
 ## References
 
@@ -243,6 +257,69 @@ theorem exists_isSubdivision_restrictConvexHull_range_compl (c : X.BoundaryColla
   refine ⟨L, hLK, hLf, hPc ▸ hLsub, ?_, hunion, hinter⟩
   rw [hQL, hL]
   exact inter_eq_right.2 (image_subset_range _ _)
+
+/-- **The rest of the cell, compatible with the collar along level `1`.** Let `P` and `F` be as
+in `exists_isSubdivision_map_space_eq`, with `P` finite, and let `Q` be the complement in `X` of
+the image of the points of parameter less than `1`. There are finite complexes `N` and `R` in the
+coordinate space of `X.triangulation` such that
+
+* `N` subdivides the subcomplex of `c(P) = P.map F` made of the simplices lying in the set of
+  coordinate vectors of the points of `c(∂X × {1})`;
+* the space of `R` is the set of coordinate vectors of the points of `Q`;
+* the faces of `R` whose vertices lie in the coordinates of `c(∂X × {1})` are those of `N`.
+
+When the boundary is empty, level `1` is empty, so `N` is empty and `R` triangulates `X`. -/
+theorem exists_isSubdivision_space_eq_restrict_eq (c : X.BoundaryCollar)
+    (T : X.BoundaryPLTriangulation)
+    {P : Geometry.SimplicialComplex ℝ
+      ((T.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).ι → ℝ)}
+    {F : ((T.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).ι → ℝ) →
+      (X.triangulation.ι → ℝ)}
+    (hF : InjOn F P.space)
+    (haff : ∀ σ ∈ P.faces, ∃ g : ((T.triangulation.prod
+        (OrderedTriangulation.stdSimplex (Fin 2))).ι → ℝ) →ᵃ[ℝ] (X.triangulation.ι → ℝ),
+      EqOn F g (convexHull ℝ (σ : Set _)))
+    (hP : P.IsSubdivision
+      (T.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).K.coordComplex)
+    (hPf : P.faces.Finite)
+    (hFc : ∀ p, F ((T.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).e.symm p).val =
+      (X.triangulation.e.symm (c p)).val)
+    (hPc : (P.map F hF haff).space =
+      range fun p => ((X.triangulation.e.symm (c p)).val : X.triangulation.ι → ℝ)) :
+    ∃ N R : Geometry.SimplicialComplex ℝ (X.triangulation.ι → ℝ),
+      N.faces.Finite ∧
+      N.IsSubdivision ((P.map F hF haff).restrictConvexHull (range fun x =>
+        ((X.triangulation.e.symm (c (x, Convexity.StdSimplex.single 1))).val :
+          X.triangulation.ι → ℝ))) ∧
+      R.faces.Finite ∧
+      R.space = (fun z => ((X.triangulation.e.symm z).val : X.triangulation.ι → ℝ)) ''
+        (c '' {q | (Convexity.StdSimplex.homeomorphI q.2 : ℝ) < 1})ᶜ ∧
+      R.restrict (range fun x =>
+        ((X.triangulation.e.symm (c (x, Convexity.StdSimplex.single 1))).val :
+          X.triangulation.ι → ℝ)) = N := by
+  have := Fintype.ofFinite X.triangulation.ι
+  obtain ⟨L, -, hLf, hLc, hLQ, -, hinter⟩ :=
+    c.exists_isSubdivision_restrictConvexHull_range_compl T hF haff hP hPf hFc hPc
+  have hA := c.space_restrictConvexHull_map_range_apply_single_one T hF haff hP hFc
+  set B := range fun x =>
+    ((X.triangulation.e.symm (c (x, Convexity.StdSimplex.single 1))).val : X.triangulation.ι → ℝ)
+  -- Level `1` lies both in the coordinates of `range c` and in those of `Q`.
+  have hBC := hinter ▸ inter_subset_left
+  have hBQ := hinter ▸ inter_subset_right
+  -- The simplices of `L` on level `1` subdivide the subcomplex of `c(P)` on level `1`.
+  have hN := hLc.restrictConvexHull
+    (Geometry.SimplicialComplex.restrictConvexHull_le (K := P.map F hF haff) (B := B))
+  rw [hA, Geometry.SimplicialComplex.restrictConvexHull_restrictConvexHull,
+    inter_eq_right.2 hBC] at hN
+  -- Extend them over the simplices of `L` lying in `Q`, keeping them as they are.
+  obtain ⟨R, hR, hRB, hRf⟩ := (Geometry.SimplicialComplex.IsSubdivision.refl
+      (L.restrictConvexHull B)).exists_finite_extension
+    (Geometry.SimplicialComplex.restrictConvexHull_mono hBQ)
+    (hLf.subset Geometry.SimplicialComplex.restrictConvexHull_le)
+    (hLf.subset Geometry.SimplicialComplex.restrictConvexHull_le)
+  refine ⟨L.restrictConvexHull B, R, hLf.subset Geometry.SimplicialComplex.restrictConvexHull_le,
+    hN, hRf, hR.space_eq.trans hLQ, ?_⟩
+  rwa [hN.space_eq, hA] at hRB
 
 end BoundaryCollar
 

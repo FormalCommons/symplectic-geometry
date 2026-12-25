@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Complex.EquivRealProd
+import TauCeti.Analysis.MarkCollision
 import TauCeti.Topology.Algebra.Order.Field
 
 /-!
@@ -13,15 +14,18 @@ import TauCeti.Topology.Algebra.Order.Field
 
 Let `uₙ` be maps from the plane, with a bubble at centres `sₙ` and scales `εₙ` inside an outer
 rescaling at centres `c'ₙ` and scales `κₙ > 0`, `εₙ / κₙ → 0⁺`. The middles of the necks are the
-annuli `2 R εₙ ≤ |w - sₙ| ≤ 3 r κₙ / 4`, for large `R` and then small `r > 0`. This file proves two
-point-set steps about them, read through a map `e : M → F` to a metric space:
+annuli `2 R εₙ ≤ |w - sₙ| ≤ 3 r κₙ / 4`, for large `R` and then small `r > 0`. This file
+proves three point-set steps about them, read through a map `e : M → F` to a metric space:
 
 * `SymplecticGeometry.forall_eventually_dist_lt_annulus_of_forall_eventually_dist_lt_rescale`:
   if the middles have small diameters, and the rescalings `w ↦ uₙ(sₙ + εₙ w)` converge near
   infinity to `g` with `g(w) → q` as `w → ∞`, then the middles are eventually mapped close to `q`;
 * `SymplecticGeometry.tendsto_nhdsNE_of_forall_eventually_dist_lt_annulus_nested`: if the
   middles are eventually mapped close to `q`, and the outer rescalings `z ↦ uₙ(c'ₙ + κₙ z)`
-  converge off the bubbling point `z₀` to `f`, then `f(z) → q` as `z → z₀`, through `e`.
+  converge off the bubbling point `z₀` to `f`, then `f(z) → q` as `z → z₀`, through `e`;
+* `SymplecticGeometry.tendsto_of_forall_eventually_dist_lt_annulus`: if the middles are
+  eventually mapped close to `q`, then so are points `yₙ` whose distance from `sₙ` is small
+  against `κₙ` and large against `εₙ`.
 
 Together with the neck estimates, they show that the limit of the outer rescaling has a limit at
 the bubbling point, which is the bubble's limit at infinity, without a removal of singularities.
@@ -34,7 +38,15 @@ the points `sₙ + εₙ · 2R` at the inner ends of the middles, as Tau Ceti's
 uses points at their outer ends. The second adapts the step of
 `TauCeti.SmoothTwoForm.forall_eventually_dist_lt_annulus_of_forall_eventually_dist_lt_nested` that
 places the points `c'ₙ + κₙ z` in the middles, for every `z` near `z₀` rather than for
-`z = z₀ + r / 2`.
+`z = z₀ + r / 2`. The third adapts the argument of Tau Ceti's
+`TauCeti.SmoothTwoForm.IsNondegenerate.exists_pos_forall_tendsto_of_tendsto_cobounded`, which
+turns a bound on the middles into the neck hypothesis of `TauCeti.tendsto_comp_of_neck` (in
+`TauCeti/Analysis/MarkCollision.lean`) and applies it to the marks, together with its first step,
+Tau Ceti's `private` lemma
+`TauCeti.SmoothTwoForm.forall_exists_eventually_dist_lt_of_forall_eventually_dist_lt_annulus`
+(both in `TauCeti/Geometry/Symplectic/Floer/Compactness/Attachment.lean`). Here the marks are
+points in a neck inside a rescaling by `κₙ`, and `TauCeti.tendsto_comp_of_neck` is applied to the
+maps rescaled at `sₙ` by `κₙ`.
 
 ## References
 
@@ -144,6 +156,40 @@ theorem tendsto_nhdsNE_of_forall_eventually_dist_lt_annulus_nested [l.NeBot] {c'
     rw [hnorm]
     constructor <;> nlinarith
   exact (hn _ hmem).le
+
+/-- **Points that move in the middles of the necks.** Let `εₙ > 0` and `κₙ > 0`, and let
+the points `yₙ` lie at distance from the centres `sₙ` that is small against `κₙ`,
+`κₙ⁻¹ (yₙ - sₙ) → 0`, and large against `εₙ`, `‖εₙ⁻¹ (yₙ - sₙ)‖ → ∞`. If for every `ε > 0`, for
+all large `R` and then all small `r > 0`, the middles `2 R εₙ ≤ |w - sₙ| ≤ 3 r κₙ / 4` are
+eventually mapped into the `ε`-neighbourhood of `q` through `e`, then `e (uₙ(yₙ)) → e q`: for
+each `R` and `r`, the points `yₙ` eventually lie in the middle. This is Tau Ceti's
+`TauCeti.tendsto_comp_of_neck` for the maps rescaled at `sₙ` by `κₙ`. -/
+theorem tendsto_of_forall_eventually_dist_lt_annulus {y : ι → ℂ} {q : M}
+    (hε : ∀ᶠ n in l, 0 < ε n) (hκ : ∀ᶠ n in l, 0 < κ n)
+    (hy : Tendsto (fun n ↦ (κ n)⁻¹ • (y n - s n)) l (𝓝 0))
+    (hy' : Tendsto (fun n ↦ ‖(ε n)⁻¹ • (y n - s n)‖) l atTop)
+    (hneck : ∀ ε' > 0, ∀ᶠ R in atTop, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in l,
+      ∀ w ∈ {w : ℂ | 2 * (R * ε n) ≤ ‖w - s n‖ ∧ ‖w - s n‖ ≤ 3 * (r * κ n) / 4},
+        dist (e (u n (equivRealProdCLM w))) (e q) < ε') :
+    Tendsto (fun n ↦ e (u n (equivRealProdCLM (y n)))) l (𝓝 (e q)) := by
+  -- Rescaled at `sₙ` by `κₙ`, the middles are necks about `0` of scale `εₙ / κₙ` and fixed outer
+  -- radius, and the points `yₙ` become marks in them.
+  refine (TauCeti.tendsto_comp_of_neck (s := fun _ ↦ (0 : ℂ)) (ε := fun n ↦ ε n / κ n)
+    (v := fun n w ↦ e (u n (equivRealProdCLM (s n + κ n • w)))) (fun η hη ↦ ?_)
+    (hε.and hκ |>.mono fun n hn ↦ div_pos hn.1 hn.2) (z := fun n ↦ (κ n)⁻¹ • (y n - s n)) ?_
+    (by simpa only [sub_zero] using hy)).congr' (hκ.mono fun n hn ↦ ?_)
+  · obtain ⟨R, hR⟩ := (hneck η hη).exists
+    obtain ⟨r, hr, hr0 : 0 < r⟩ := (hR.and self_mem_nhdsWithin).exists
+    refine ⟨2 * R, 3 * r / 4, by positivity, ?_⟩
+    filter_upwards [hr, hκ] with n hn hκn w h₁ h₂
+    rw [sub_zero, ← mul_div_assoc, div_le_iff₀ hκn] at h₁
+    rw [sub_zero] at h₂
+    refine hn _ ⟨?_, ?_⟩ <;>
+      rw [add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hκn.le] <;> nlinarith
+  · refine tendsto_norm_atTop_iff_cobounded.1 (hy'.congr' ((hε.and hκ).mono fun n hn ↦ ?_))
+    beta_reduce
+    rw [sub_zero, smul_smul, inv_div, div_mul_eq_mul_div, mul_inv_cancel₀ hn.2.ne', one_div]
+  · simp only [smul_inv_smul₀ hn.ne', add_sub_cancel]
 
 end SymplecticGeometry
 
