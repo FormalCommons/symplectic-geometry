@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.Boundary.OfHomeomorph
 import Mathlib.Algebra.Module.LinearMap.DivisionRing
 import Mathlib.Analysis.Normed.Module.Ball.Homeomorph
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
+import SymplecticGeometry.LinearAlgebra.Dual.Finrank
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.HalfSpace
 import SymplecticGeometry.Geometry.Manifold.ModelTransport.Homeomorph
 import SymplecticGeometry.Topology.Constructions.ULift
@@ -443,6 +444,34 @@ theorem modelWithCornersHalfSpaceOrSelf_succ (m : ℕ) :
       (halfSpaceFunctionalOrZero (m + 1)).halfSpaceModelWithCorners
         (halfSpaceFunctionalOrZero_succ_ne_zero m) :=
   (rfl)
+
+/-- Where the functional `halfSpaceFunctionalOrZero n` is nonzero, its half-space model is the
+model `modelWithCornersHalfSpaceOrSelf n`. -/
+theorem halfSpaceModelWithCorners_halfSpaceFunctionalOrZero {n : ℕ}
+    (hf : halfSpaceFunctionalOrZero.{w} n ≠ 0) :
+    (halfSpaceFunctionalOrZero n).halfSpaceModelWithCorners hf =
+      modelWithCornersHalfSpaceOrSelf n := by
+  cases n with
+  | zero => exact absurd halfSpaceFunctionalOrZero_zero hf
+  | succ m => rfl
+
+/-- The kernel of `halfSpaceFunctionalOrZero n` has dimension `n - 1`: it is a hyperplane for
+`n ≥ 1`, and the zero space for `n = 0`. -/
+theorem finrank_ker_halfSpaceFunctionalOrZero (n : ℕ) :
+    Module.finrank ℝ (LinearMap.ker
+      (halfSpaceFunctionalOrZero.{w} n : ULift.{w} (EuclideanSpace ℝ (Fin n)) →ₗ[ℝ] ℝ)) =
+      n - 1 := by
+  cases n with
+  | zero =>
+    have h := Submodule.finrank_le
+      (LinearMap.ker
+        (halfSpaceFunctionalOrZero.{w} 0 : ULift.{w} (EuclideanSpace ℝ (Fin 0)) →ₗ[ℝ] ℝ))
+    rw [finrank_ulift, finrank_euclideanSpace_fin] at h
+    omega
+  | succ m =>
+    exact Module.Dual.finrank_ker_eq_of_ne_zero
+      (fun h ↦ halfSpaceFunctionalOrZero_succ_ne_zero m (ContinuousLinearMap.coe_injective h))
+      (by simp)
 
 /-- In dimension `m + 1`, `euclideanHalfSpaceHomeomorph` as a homeomorphism from Mathlib's
 `EuclideanHalfSpace (m + 1)` onto the model space `HalfSpaceOrSelf (m + 1)`, `x ↦ ULift.up x`. -/
