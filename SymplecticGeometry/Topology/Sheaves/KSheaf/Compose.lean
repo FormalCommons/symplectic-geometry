@@ -74,9 +74,14 @@ lemma compose_obj_obj_obj (F : KSheaf C X) (K : (Compacts X)ᵒᵖ) :
     ((compose G).obj F).obj.obj K = G.obj (F.obj.obj K) :=
   (rfl)
 
+-- Not `@[simp]`: after this rewrite, the composites around the right side keep the folded
+-- objects of the left side, which agree with those of the right side only after unfolding, so
+-- `Category.comp_id`, `Category.id_comp` and the `cancelIso` simproc no longer match. `simp`
+-- would then fail on `((compose G).map φ).hom ≫ 𝟙 _ = ((compose G).map φ).hom` and on
+-- `((compose G).map e.hom).hom ≫ ((compose G).map e.inv).hom = 𝟙 _`,
+-- which it proves while this lemma is untagged.
 -- Stated in the type of the right side, which is that of the left side only up to unfolding:
 -- `simp` closes the goal `a = a` that a rewrite leaves only when the equation has the type of `a`.
-@[simp]
 lemma compose_map_hom {F F' : KSheaf C X} (φ : F ⟶ F') :
     Eq (α := F.obj ⋙ G ⟶ F'.obj ⋙ G) ((compose G).map φ).hom
       (Functor.whiskerRight φ.hom G) :=

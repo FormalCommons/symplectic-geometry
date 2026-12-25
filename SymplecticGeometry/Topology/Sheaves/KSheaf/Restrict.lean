@@ -110,10 +110,16 @@ noncomputable def toPresheafPullbackIso :
 
 /-- `toPresheafPullbackIso` sends a section over `f(V)` to the section of the pullback whose
 component on a compact `L ⊆ V` is its component on `f(L)`. -/
+-- Not `@[simp]`: after this rewrite, the composites around the right side keep the folded
+-- objects of the left side, which agree with those of the right side only after unfolding, so
+-- `Category.comp_id`, `Category.id_comp` and the `cancelIso` simproc no longer match. `simp`
+-- would then fail on `x ≫ 𝟙 _ = x`, for the left side `x`, and on
+-- `(toPresheafPullbackIso hf F).inv.app (op V) ≫ x = ((pullback f).obj F).kRestrict V L hL`,
+-- which it proves while this lemma is untagged.
 -- Stated in the type of the right side, which is that of the left side only up to unfolding
 -- `pullback`, so that `simp` closes the goal it leaves after rewriting with it. The objects of the
 -- composite are pinned to those of the left side, so that the `_assoc` form is unchanged.
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem toPresheafPullbackIso_hom_app_kRestrict (V : Opens Y) (L : Compacts Y)
     (hL : (L : Set Y) ⊆ V) :
     Eq (α := F.toPresheafObj (hf.isOpenMap.functor.obj V) ⟶ F.obj (op (L.map f f.hom.continuous)))

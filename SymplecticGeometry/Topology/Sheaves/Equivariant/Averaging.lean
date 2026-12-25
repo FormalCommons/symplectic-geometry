@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Colimits
+public import Mathlib.SetTheory.Cardinal.Finite
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Stalk
 import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 import Mathlib.Algebra.Category.ModuleCat.Limits
@@ -42,7 +43,7 @@ sections maps onto `F` on stalks.
 
 ## Main results
 
-* `SymplecticGeometry.EquivariantStructure.sum_iso_hom_app_map_mem_invariantSubmodule`: for a
+* `SymplecticGeometry.EquivariantStructure.sum_translate_mem_invariantSubmodule`: for a
   finite group, the sum of the translates of a section over `p⁻¹ U` is invariant.
 * `SymplecticGeometry.EquivariantStructure.exists_mem_invariantSubmodule_germ_eq`: every germ at
   a point whose stabilizer acts trivially on the stalk, with an order invertible in `k`, is the
@@ -69,29 +70,17 @@ variable {K : Type*} [Group K] {Y Y' : TopCat.{u}} {ρ : K →* (Y ≃ₜ Y)} {k
   (hp : ∀ g y, p (ρ g y) = p y)
 
 /-- For a finite group `K`, the sum over `K` of the translates of a section `s` of `F` over
-`p⁻¹ U` is an invariant section. The translate by `g` is the image of `s`, read as a section over
-`ρ(g)⁻¹ (p⁻¹ U) = p⁻¹ U`, under the isomorphism of `g`. -/
-theorem sum_iso_hom_app_map_mem_invariantSubmodule [Fintype K] (U : Opens Y')
+`p⁻¹ U` is an invariant section. -/
+theorem sum_translate_mem_invariantSubmodule [Fintype K] (U : Opens Y')
     (s : F.obj.obj (op ((Opens.map p).obj U))) :
-    ∑ g, (e.iso g).hom.app (op ((Opens.map p).obj U))
-        (F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) s) ∈
-      e.invariantSubmodule p hp U := by
-  let ψ := Sheaf.pushforwardObjObjIso p F U
-  let act (g : K) := (e.pushforwardAction p hp g).app (op U)
-  -- the translate by `g`, read in `p_* F`, is the action of `g` on `p_* F`
-  have hact (g : K) : (e.iso g).hom.app (op ((Opens.map p).obj U))
-      (F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) s) =
-        ψ.hom (act g (ψ.inv s)) := by
-    simp only [act, ψ, pushforwardAction_app, ConcreteCategory.comp_apply, Iso.inv_hom_id_apply]
-  have hmul (h g : K) (z) : act h (act g z) = act (h * g) z := by
-    simp only [act, pushforwardAction_mul, NatTrans.comp_app, ConcreteCategory.comp_apply]
-  simp only [hact, ← map_sum]
-  rw [invariantSubmodule_def]
-  refine ⟨_, Sheaf.mem_fixedPointsSubmodule_iff.2 fun h ↦ ?_, Iso.toLinearEquiv_apply _ _⟩
+    ∑ g, e.translate p hp g U s ∈ e.invariantSubmodule p hp U := by
+  refine (e.mem_invariantSubmodule_iff p hp U _).2 fun h ↦ ?_
+  have hmul (g : K) : e.translate p hp h U (e.translate p hp g U s) =
+      e.translate p hp (h * g) U s := by
+    rw [translate_mul, LinearMap.comp_apply]
   rw [map_sum]
-  simp only [act] at hmul ⊢
   simp only [hmul]
-  exact Equiv.sum_comp (Equiv.mulLeft h) (fun g ↦ act g (ψ.inv s))
+  exact Equiv.sum_comp (Equiv.mulLeft h) (fun g ↦ e.translate p hp g U s)
 
 /-- Let `K` be finite, `Y` Hausdorff, and `p` an open map whose fibres are the `K`-orbits. At a
 point `y` whose stabilizer has an order invertible in `k` and acts by the identity on the stalk of
@@ -139,11 +128,11 @@ theorem exists_mem_invariantSubmodule_germ_eq [Finite K] [T2Space Y] (hopen : Is
     rw [← h₁, ← ConcreteCategory.comp_apply, ← F.obj.map_comp]
     exact congrArg (F.obj.map · ŝ) (Subsingleton.elim _ _)
   -- the translate of `s'` by `g`, a section over `W`
-  let t (g : K) := (e.iso g).hom.app (op W)
-    (F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g V).symm)) s')
+  let t (g : K) := e.translate p hp g V s'
   -- near `y`, the translate of `s'` by `g` has the germ of `s` if `g` fixes `y`, and is zero if not
   have hgerm (g : K) : F.presheaf.germ ((Opens.map p).obj V) y hyW (t g) =
       if ρ g y = y then F.presheaf.germ U y hyU s else 0 := by
+    rw [show t g = _ from e.translate_apply p hp g V s']
     split_ifs with hg
     · have hy' : y ∈ (Opens.map (actionHom ρ g)).obj W := by simpa [hg] using hyW
       rw [← ConcreteCategory.comp_apply,
@@ -158,7 +147,7 @@ theorem exists_mem_invariantSubmodule_germ_eq [Finite K] [T2Space Y] (hopen : Is
         e.iso_hom_app_map_eq_zero g _ _ h0 _ fun z hz ↦ hmemN'.2 ⟨g, hg, hz⟩, map_zero]
   -- the average of the translates of `s'`
   refine ⟨V, hyV, (↑hunit.unit⁻¹ : k) • ∑ g, t g,
-    Submodule.smul_mem _ _ (e.sum_iso_hom_app_map_mem_invariantSubmodule p hp V s'), ?_⟩
+    Submodule.smul_mem _ _ (e.sum_translate_mem_invariantSubmodule p hp V s'), ?_⟩
   rw [map_smul, map_sum]
   simp [hgerm, Finset.sum_ite, ← Nat.cast_smul_eq_nsmul k, smul_smul, Nat.card_eq_fintype_card,
     Fintype.card_subtype]

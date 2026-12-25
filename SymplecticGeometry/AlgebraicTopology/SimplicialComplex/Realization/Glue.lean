@@ -45,6 +45,9 @@ its endpoints do not glue.
   two pieces cover the glued realization; they are closed by `isClosed_realizationPolyhedron`.
 * `AbstractSimplicialComplex.realizationPolyhedron_map_inl_inter_map_inr`: for `P` full in `K`,
   they meet in the polyhedron of the image of `P`.
+* `AbstractSimplicialComplex.range_realizationGlueInl`,
+  `AbstractSimplicialComplex.range_realizationGlueInr`: the maps from the realizations of `K`
+  and `L` have the polyhedra of the two pieces as ranges.
 * `AbstractSimplicialComplex.isClosedEmbedding_realizationGlueInl`,
   `AbstractSimplicialComplex.isClosedEmbedding_realizationGlueInr`,
   `AbstractSimplicialComplex.range_realizationGlueInl_union_range_realizationGlueInr`: the maps
@@ -163,14 +166,27 @@ theorem realizationGlueInr_symm_apply_val
   rw [realizationGlueInr, realizationHomeomorphPolyhedronMap_symm_apply_val]
   simp only [Function.Embedding.coeFn_mk]
 
+/-- The range of the map from the realization of `K` into the realization of the glued complex
+is the polyhedron of the piece `K.map inl`. -/
+theorem range_realizationGlueInl :
+    range (fun x ↦ (realizationGlueInl K L φ x : Realization (glue K L φ))) =
+      realizationPolyhedron (glue K L φ) (K.toPreAbstractSimplicialComplex.map inl) := by
+  rw [range_comp' Subtype.val, Homeomorph.range_coe, image_univ, Subtype.range_coe]
+
+/-- The range of the map from the realization of `L` into the realization of the glued complex
+is the polyhedron of the piece `L.map (inr φ)`. -/
+theorem range_realizationGlueInr :
+    range (fun y ↦ (realizationGlueInr K L φ y : Realization (glue K L φ))) =
+      realizationPolyhedron (glue K L φ) (L.toPreAbstractSimplicialComplex.map (inr φ)) := by
+  rw [range_comp' Subtype.val, Homeomorph.range_coe, image_univ, Subtype.range_coe]
+
 /-- The ranges of the maps from the realizations of `K` and `L` onto the two pieces cover the
 realization of the glued complex. -/
 theorem range_realizationGlueInl_union_range_realizationGlueInr :
     range (fun x ↦ (realizationGlueInl K L φ x : Realization (glue K L φ))) ∪
         range (fun y ↦ (realizationGlueInr K L φ y : Realization (glue K L φ))) = univ := by
-  rw [← realizationPolyhedron_map_inl_union_map_inr K L φ, range_comp' Subtype.val,
-    range_comp' Subtype.val, Homeomorph.range_coe, Homeomorph.range_coe, image_univ,
-    image_univ, Subtype.range_coe, Subtype.range_coe]
+  rw [range_realizationGlueInl, range_realizationGlueInr,
+    realizationPolyhedron_map_inl_union_map_inr K L φ]
 
 /-- The map from the realization of `K` onto its piece is a closed embedding into the
 realization of the glued complex. -/
