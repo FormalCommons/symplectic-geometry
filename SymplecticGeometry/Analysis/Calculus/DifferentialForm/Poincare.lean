@@ -34,10 +34,10 @@ It needs no finite dimension.
 
 At its centre, the homotopy operator gains one order of vanishing: if `ω = O(‖x - x₀‖ ^ k)`
 near `x₀`, then `poincareHomotopy x₀ ω = O(‖x - x₀‖ ^ (k + 1))` (`TauCeti.isBigO_poincareHomotopy`),
-by Tau Ceti's bound `TauCeti.norm_poincareHomotopy_le`. So a form that is differentiable at `x₀`
-and vanishes there has a primitive with zero derivative at `x₀`
-(`TauCeti.hasFDerivAt_poincareHomotopy_self`). Neither result needs star-convexity, finite
-dimension or completeness.
+and the same holds for little-o (`TauCeti.isLittleO_poincareHomotopy`), both by Tau Ceti's bound
+`TauCeti.norm_poincareHomotopy_le`. So if `ω` tends to zero at `x₀`, its Poincaré homotopy operator
+has zero derivative at `x₀` (`TauCeti.hasFDerivAt_poincareHomotopy_self`). None of these results
+needs star-convexity, finite dimension or completeness.
 
 ## References
 
@@ -56,6 +56,24 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 namespace TauCeti
 
 omit [FiniteDimensional ℝ E] [CompleteSpace F] in
+/-- A bound `‖ω z‖ ≤ c * ‖z - x₀‖ ^ k` near `x₀`, with `0 ≤ c`, gives the bound
+`‖poincareHomotopy x₀ ω y‖ ≤ c * ‖y - x₀‖ ^ (k + 1)` near `x₀`. -/
+theorem eventually_norm_poincareHomotopy_le {x₀ : E} {ω : E → E [⋀^Fin (n + 1)]→L[ℝ] F}
+    {k : ℕ} {c : ℝ} (hc : 0 ≤ c) (h : ∀ᶠ z in 𝓝 x₀, ‖ω z‖ ≤ c * ‖z - x₀‖ ^ k) :
+    ∀ᶠ y in 𝓝 x₀, ‖poincareHomotopy x₀ ω y‖ ≤ c * ‖y - x₀‖ ^ (k + 1) := by
+  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff_ball.1 h
+  refine Metric.eventually_nhds_iff_ball.2 ⟨ε, hε, fun y hy ↦ ?_⟩
+  have hseg : ∀ z ∈ segment ℝ x₀ y, ‖ω z‖ ≤ c * ‖y - x₀‖ ^ k := fun z hz ↦ by
+    have hzy : ‖z - x₀‖ ≤ ‖y - x₀‖ := norm_sub_le_of_mem_segment hz
+    have hz : z ∈ Metric.ball x₀ ε := by
+      rw [Metric.mem_ball, dist_eq_norm] at hy ⊢
+      exact hzy.trans_lt hy
+    exact (hball z hz).trans (by gcongr)
+  refine (norm_poincareHomotopy_le hseg).trans ?_
+  rw [pow_succ, ← mul_assoc]
+  exact div_le_self (by positivity) (by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)])
+
+omit [FiniteDimensional ℝ E] [CompleteSpace F] in
 /-- **Order of vanishing of the Poincaré homotopy operator at its centre.** If a form `ω` is
 `O(‖x - x₀‖ ^ k)` near `x₀`, then its Poincaré homotopy operator with centre `x₀` is
 `O(‖x - x₀‖ ^ (k + 1))` near `x₀`. -/
@@ -63,32 +81,37 @@ theorem isBigO_poincareHomotopy {x₀ : E} {ω : E → E [⋀^Fin (n + 1)]→L[�
     (h : ω =O[𝓝 x₀] fun x ↦ ‖x - x₀‖ ^ k) :
     poincareHomotopy x₀ ω =O[𝓝 x₀] fun x ↦ ‖x - x₀‖ ^ (k + 1) := by
   obtain ⟨C, hC⟩ := h.bound
-  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff_ball.1 hC
-  refine Asymptotics.IsBigO.of_bound (max C 0) <|
-    Metric.eventually_nhds_iff_ball.2 ⟨ε, hε, fun y hy ↦ ?_⟩
-  have hseg : ∀ z ∈ segment ℝ x₀ y, ‖ω z‖ ≤ max C 0 * ‖y - x₀‖ ^ k := fun z hz ↦ by
-    have hzy : ‖z - x₀‖ ≤ ‖y - x₀‖ := norm_sub_le_of_mem_segment hz
-    have hz : z ∈ Metric.ball x₀ ε := by
-      rw [Metric.mem_ball, dist_eq_norm] at hy ⊢
-      exact hzy.trans_lt hy
-    refine (hball z hz).trans ?_
-    rw [norm_pow, norm_norm]
-    gcongr
-    exact le_max_left _ _
-  refine (norm_poincareHomotopy_le hseg).trans ?_
-  rw [norm_pow, norm_norm, pow_succ, ← mul_assoc]
-  exact div_le_self (by positivity) (by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)])
+  refine Asymptotics.IsBigO.of_bound (max C 0) ?_
+  simp only [norm_pow, norm_norm] at hC ⊢
+  exact eventually_norm_poincareHomotopy_le (le_max_right _ _) <| hC.mono fun z hz ↦
+    hz.trans (by gcongr; exact le_max_left _ _)
 
 omit [FiniteDimensional ℝ E] [CompleteSpace F] in
-/-- **The Poincaré homotopy operator has zero derivative at its centre** when the form vanishes
-there: if `ω` is differentiable at `x₀` and `ω x₀ = 0`, then `poincareHomotopy x₀ ω` has
-derivative `0` at `x₀`. With `TauCeti.poincareHomotopy_self`, both its value and its derivative
-at `x₀` are zero. -/
+/-- **Order of vanishing of the Poincaré homotopy operator at its centre, little-o form.** If a
+form `ω` is `o(‖x - x₀‖ ^ k)` near `x₀`, then its Poincaré homotopy operator with centre `x₀` is
+`o(‖x - x₀‖ ^ (k + 1))` near `x₀`. -/
+theorem isLittleO_poincareHomotopy {x₀ : E} {ω : E → E [⋀^Fin (n + 1)]→L[ℝ] F} {k : ℕ}
+    (h : ω =o[𝓝 x₀] fun x ↦ ‖x - x₀‖ ^ k) :
+    poincareHomotopy x₀ ω =o[𝓝 x₀] fun x ↦ ‖x - x₀‖ ^ (k + 1) := by
+  refine Asymptotics.isLittleO_iff.2 fun c hc ↦ ?_
+  have hω := Asymptotics.isLittleO_iff.1 h hc
+  simp only [norm_pow, norm_norm] at hω ⊢
+  exact eventually_norm_poincareHomotopy_le hc.le hω
+
+omit [FiniteDimensional ℝ E] [CompleteSpace F] in
+/-- **The Poincaré homotopy operator has zero derivative at its centre** when the form tends to
+zero there: if `ω x → 0` as `x → x₀`, then `poincareHomotopy x₀ ω` has derivative `0` at `x₀`.
+With `TauCeti.poincareHomotopy_self`, both its value and its derivative at `x₀` are zero. A form
+that is continuous at `x₀` and vanishes there satisfies the hypothesis. -/
 theorem hasFDerivAt_poincareHomotopy_self {x₀ : E} {ω : E → E [⋀^Fin (n + 1)]→L[ℝ] F}
-    (hω : DifferentiableAt ℝ ω x₀) (h₀ : ω x₀ = 0) :
+    (h : Tendsto ω (𝓝 x₀) (𝓝 0)) :
     HasFDerivAt (poincareHomotopy x₀ ω) (0 : E →L[ℝ] E [⋀^Fin n]→L[ℝ] F) x₀ := by
-  refine (isBigO_poincareHomotopy (k := 1) ?_).hasFDerivAt one_lt_two
-  simpa [h₀] using hω.isBigO_sub.norm_right
+  have h₀ : ω =o[𝓝 x₀] fun x ↦ ‖x - x₀‖ ^ 0 := by
+    simpa only [pow_zero] using (Asymptotics.isLittleO_one_iff ℝ).2 h
+  have h₁ : poincareHomotopy x₀ ω =o[𝓝 x₀] fun x ↦ ‖x - x₀‖ ^ 1 := isLittleO_poincareHomotopy h₀
+  refine HasFDerivAt.of_isLittleO ?_
+  simpa only [poincareHomotopy_self, sub_zero, zero_apply, pow_one,
+    Asymptotics.isLittleO_norm_right] using h₁
 
 end TauCeti
 
