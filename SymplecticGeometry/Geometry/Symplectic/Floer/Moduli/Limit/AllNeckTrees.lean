@@ -57,6 +57,10 @@ tree are hung below the constant levels of those necks.
   `replaceLeaves`, which applies to `spliceAllNeckTreesInr` as it stands
   (`replaceLeaves_parent_replaceLeavesInr_of_parent_eq_some`,
   `replaceLeaves_w_replaceLeavesInr_of_parent_eq_some`).
+* `natCard_parent_eq_some_le_natCard_spliceAllNeckTrees_neck` and
+  `two_le_natCard_spliceAllNeckTrees_neck` (in `SymplecticGeometry.Floer.BubbleLevelTree`): a
+  level of an `R j` has in the new tree at least the children it has in `R j`, so at least two
+  when it has two there.
 
 ## References
 
@@ -127,6 +131,17 @@ theorem spliceNecksInr_notMem_range_rangeNeckLeaf {j : T.ι} (hj : j ∈ range n
   obtain ⟨hj', hr'⟩ := (spliceNecksInr_inj ..).1 h
   obtain rfl : n a = j := congrArg Subtype.val hj'
   exact hr ⟨_, congrArg Subtype.val (eq_of_heq hr')⟩
+
+/-- A level of `R j` other than the root that is not a leaf of a component is outside the range
+of `e j`. -/
+theorem notMem_range_of_spliceNecksInr_notMem_range_rangeNeckLeaf {j : T.ι} (hj : j ∈ range n)
+    {r : (R j).ι} (hr : r ≠ e j none)
+    (h : T.spliceNecksInr _ _ _ (fun j h ↦ hroot j ⟨none, h⟩) ⟨j, hj⟩ ⟨r, hr⟩ ∉
+      range (T.rangeNeckLeaf n hroot hleaf)) :
+    r ∉ range (e j) := by
+  rintro ⟨x | ⟨a, rfl⟩, rfl⟩
+  · exact hr rfl
+  · exact h ⟨a, rangeNeckLeaf_apply ..⟩
 
 /-- The leaves of the components are not the root of the spliced tree. -/
 theorem rangeNeckLeaf_ne_root (a : s) :
@@ -245,12 +260,7 @@ theorem spliceAllNeckTrees_induction {motive : (T.spliceAllNeckTrees n hroot hle
     | inr j r =>
       obtain ⟨j, hj⟩ := j
       obtain ⟨r, hr⟩ := r
-      have hr' : r ∉ range (e j) := by
-        rintro ⟨x | x, rfl⟩
-        · exact hr rfl
-        · obtain ⟨a, rfl⟩ := x
-          exact hy ⟨a, rangeNeckLeaf_apply ..⟩
-      exact neck j hj r hr'
+      exact neck j hj r (notMem_range_of_spliceNecksInr_notMem_range_rangeNeckLeaf _ _ _ _ hj hr hy)
   | inr a k => exact inr a k
 
 /-- **The root of the new tree is that of `T`** when the root of `T` is not in the range of
@@ -361,6 +371,27 @@ theorem spliceAllNeckTrees_w_spliceAllNeckTreesInr_root (a : s) :
         (T.spliceAllNeckTreesInr n hroot hleaf S a (S a).root) =
       (R (n a)).w (e (n a) (some ⟨a, rfl⟩)) := by
   rw [replaceLeaves_w_replaceLeavesInr_root, rangeNeckLeaf_apply, spliceNecks_w_spliceNecksInr]
+
+/-- **A level of an `R j` keeps its children**: a level of `R j` outside the range of `e j`, for
+`j` in the range of `n`, has in the new tree at least as many children as in `R j`. -/
+theorem natCard_parent_eq_some_le_natCard_spliceAllNeckTrees_neck {j : T.ι} (hj : j ∈ range n)
+    (r : (R j).ι) (hr : r ∉ range (e j)) :
+    Nat.card {b // (R j).parent b = some r} ≤
+      Nat.card {x // (T.spliceAllNeckTrees n hroot hleaf S).parent x =
+        some (T.spliceAllNeckTreesNeck n hroot hleaf S hj r hr)} :=
+  (natCard_parent_eq_some_le_natCard_spliceNecks_inr (hleaf := fun j ↦ hleaf j none)
+    (hl := fun j h ↦ hroot j ⟨none, h⟩) ⟨j, hj⟩ ⟨r, fun h ↦ hr ⟨none, h.symm⟩⟩).trans
+    (natCard_parent_eq_some_le_natCard_replaceLeaves_parent_eq_some_inl _ _ _ _ S _
+      (T.spliceNecksInr_notMem_range_rangeNeckLeaf n hroot hleaf hj hr))
+
+/-- **Every level of an `R j` has at least two children** in the new tree, when every level of
+`R j` outside the range of `e j` has at least two children in `R j`. -/
+theorem two_le_natCard_spliceAllNeckTrees_neck {j : T.ι}
+    (hR : ∀ r ∉ range (e j), 2 ≤ Nat.card {b // (R j).parent b = some r}) (hj : j ∈ range n)
+    (r : (R j).ι) (hr : r ∉ range (e j)) :
+    2 ≤ Nat.card {x // (T.spliceAllNeckTrees n hroot hleaf S).parent x =
+      some (T.spliceAllNeckTreesNeck n hroot hleaf S hj r hr)} :=
+  (hR r hr).trans (natCard_parent_eq_some_le_natCard_spliceAllNeckTrees_neck hj r hr)
 
 end spliceAllNeckTrees
 
