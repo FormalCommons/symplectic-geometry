@@ -10,6 +10,7 @@ public import TauCeti.Analysis.Convex.SimplicialComplex.Map
 public import TauCeti.Analysis.Convex.SimplicialComplex.Restrict
 public import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision
 import SymplecticGeometry.Analysis.Convex.Intrinsic
+import SymplecticGeometry.Analysis.Convex.OpenSimplex
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
 import TauCeti.Analysis.Convex.Polyhedron.Simplex
 import TauCeti.Analysis.Convex.SimplicialComplex.Arrangement
@@ -32,6 +33,8 @@ Mathlib and Tau Ceti do not state.
   restricted to the image of `B`, is the image of the restriction to `B`.
 * `Geometry.SimplicialComplex.restrictConvexHull_space_of_le`: restricting a complex to the
   underlying space of a subcomplex gives that subcomplex back.
+* `Geometry.SimplicialComplex.space_restrictConvexHull_of_isExtreme`: restricting a complex to an
+  extreme subset of its underlying space covers that subset.
 * `Geometry.SimplicialComplex.restrict_eq_restrict_of_space_inter_subset`: a complex that
   restricts to `L` on `|L|` restricts as `L` does on every set whose points in the complex
   lie in `|L|`.
@@ -134,6 +137,15 @@ theorem restrictConvexHull_space_of_le (hAK : A ≤ K) : K.restrictConvexHull A.
   have hc := K.centroid_mem_intrinsicInterior_convexHull hs
   exact disjoint_left.1 (disjoint_intrinsicInterior_space_of_not_mem hAK hs hs') hc
     (hsA (intrinsicInterior_subset hc))
+
+/-- The simplices of `K` whose closed simplices lie in an extreme subset `B` of `|K|` cover `B`:
+a closed simplex whose open simplex meets `B` lies in `B`. Unlike Tau Ceti's
+`space_restrict_of_isExtreme`, `B` need not be convex. -/
+theorem space_restrictConvexHull_of_isExtreme {B : Set E} (hB : IsExtreme ℝ K.space B) :
+    (K.restrictConvexHull B).space = B := by
+  rw [space_restrictConvexHull fun σ hσ ⟨x, hxσ, hx⟩ =>
+    hB.subset_of_mem_intrinsicInterior (convexHull_subset_space hσ) hx hxσ]
+  exact inter_eq_right.2 hB.subset
 
 /-- If the closed simplex of a face `σ` of `K` lies in the union of the underlying spaces of the
 restrictions of `K` to the sets `B i` with `p i`, it lies in one of these sets: the closed simplex

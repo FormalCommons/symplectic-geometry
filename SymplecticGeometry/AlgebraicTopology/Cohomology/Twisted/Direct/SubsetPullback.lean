@@ -171,12 +171,18 @@ noncomputable def restrictCochainComplexPullback {A : Set X} {B : Set Y} (h : B 
       ((pullbackCompIso (X := TopCat.of ↥B) (ContinuousMap.subtypeVal B) f.hom).hom.app L)
 
 /-- Pulling a cochain back along `f` from `A` to `B` evaluates it on the image simplex. -/
+-- Stated with the equation at the type of its right-hand side, which the type of the left-hand
+-- side unfolds to only at default transparency: otherwise `simp` cannot close the equation that
+-- the rewrite leaves.
 @[simp↓]
 lemma restrictCochainComplexPullback_eval {A : Set X} {B : Set Y} (h : B ⊆ f ⁻¹' A) (n : ℕ)
     (c : (restrictCochainComplex L A).X n) (σ : (TopCat.toSSet.obj (TopCat.of ↥B)) _⦋n⦌) :
-    cochainComplexEval _ n σ ((restrictCochainComplexPullback L f h).f n c) =
-      cochainComplexEval _ n
-        ((TopCat.toSSet.map (TopCat.restrictOfSubsetPreimage f h)).app _ σ) c := by
+    @Eq (((pullback (X := TopCat.of ↥A) (ContinuousMap.subtypeVal A)).obj L).obj
+        (initialVertex
+          ((TopCat.toSSet.map (TopCat.restrictOfSubsetPreimage f h)).app (Opposite.op ⦋n⦌) σ)))
+      (cochainComplexEval _ n σ ((restrictCochainComplexPullback L f h).f n c))
+      (cochainComplexEval _ n
+        ((TopCat.toSSet.map (TopCat.restrictOfSubsetPreimage f h)).app _ σ) c) := by
   rw [restrictCochainComplexPullback, HomologicalComplex.comp_f, ModuleCat.comp_apply,
     HomologicalComplex.comp_f, ModuleCat.comp_apply]
   refine (cochainComplexCoefficientMap_eval _ n _ σ).trans ?_
@@ -411,10 +417,14 @@ lemma restrictCochainComplexValue_eq (A : Set X) {q : ℕ} (σ : (TopCat.toSSet.
 
 /-- The value of a cochain of `A` on the image in `X` of a simplex `τ` of `A` is its value on
 `τ`. -/
+-- Stated with the equation at the type of its right-hand side, which the type of the left-hand
+-- side unfolds to only at default transparency: otherwise `simp` cannot close the equation that
+-- the rewrite leaves.
 @[simp]
 lemma restrictCochainComplexValue_toSSet_map_app (A : Set X) {q : ℕ}
     (τ : (TopCat.toSSet.obj (TopCat.of A)) _⦋q⦌) (c : (restrictCochainComplex L A).X q) :
-    restrictCochainComplexValue L A _ ⟨τ, rfl⟩ c = cochainComplexEval _ q τ c :=
+    @Eq (((pullback (X := TopCat.of ↥A) (ContinuousMap.subtypeVal A)).obj L).obj (initialVertex τ))
+      (restrictCochainComplexValue L A _ ⟨τ, rfl⟩ c) (cochainComplexEval _ q τ c) :=
   (restrictCochainComplexValue_eq L A _ _ τ rfl c).trans
     (eq_of_heq (TauCeti.eqToHom_apply_heq _ _))
 

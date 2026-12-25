@@ -68,14 +68,22 @@ open scoped Manifold ContDiff TauCeti.ComplexManifold
 
 namespace SymplecticGeometry
 
+/-- The tree of spheres of `threePointedSphere`: the curve of the configuration `0`, `1`, `∞`.
+It names the tree in the type of `threePointedSphereHomeomorph`, where `threePointedSphere.data`
+would reduce, under `simp`, to projections of the structure that
+`StableCurve.TreeCurve.toAuxiliaryMarkedCurve` builds, so that `simp` could not use
+`coe_threePointedSphereHomeomorph_mk`. -/
+local notation "threePointedSphereTree" =>
+  StableCurve.TreeCurve.ofConfig (Function.Embedding.trans
+    (Equiv.toEmbedding (Equiv.sumEmpty (Fin 3) (Fin 0)))
+    (Equiv.subtypeInjectiveEquivEmbedding _ _ (OnePoint.zeroOneInftyTriple ℂ)))
+
 /-- **The Riemann sphere with the three ordered marks `0`, `1`, `∞`** and no auxiliary mark: the
 curve (`SymplecticGeometry.StableCurve.TreeCurve.ofConfig`) of Tau Ceti's triple
 `OnePoint.zeroOneInftyTriple`, with one component and no node. It is reducible, so that the
 instances of `OnePoint ℂ` and of the curve of a configuration apply to its components and nodes. -/
 abbrev threePointedSphere : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin 3) (Fin 0) :=
-  (StableCurve.TreeCurve.ofConfig ((Equiv.sumEmpty (Fin 3) (Fin 0)).toEmbedding.trans
-    (Equiv.subtypeInjectiveEquivEmbedding _ _
-      (OnePoint.zeroOneInftyTriple ℂ)))).toAuxiliaryMarkedCurve
+  (threePointedSphereTree).toAuxiliaryMarkedCurve
 
 /-- The marks of `threePointedSphere` are `0`, `1` and `∞`, in this order, on its only
 component. -/
@@ -138,7 +146,7 @@ private theorem bijective_threePointedSphereLift (b : CurveChartModel 0 3 0) :
 fibre over `b` of the trivial family of the Riemann sphere. It is a bijection and continuous, the
 glued curve is compact and the fibre is Hausdorff (`Continuous.homeoOfEquivCompactToT2`). -/
 def threePointedSphereHomeomorph (b : CurveChartModel 0 3 0) :
-    GluedCurve threePointedSphere.data ≃ₜ (pointFamily).fibre b :=
+    GluedCurve (threePointedSphereTree).data ≃ₜ (pointFamily).fibre b :=
   @Continuous.homeoOfEquivCompactToT2 _ _ _ _ _ _
     (Equiv.ofBijective _ (bijective_threePointedSphereLift b))
     (GluedCurve.continuous_lift _ _ (fun f ↦ isEmptyElim f) (continuous_sigma fun _ ↦
@@ -148,7 +156,7 @@ def threePointedSphereHomeomorph (b : CurveChartModel 0 3 0) :
 normalization to `(b, z)`. -/
 @[simp]
 theorem coe_threePointedSphereHomeomorph_mk (b : CurveChartModel 0 3 0)
-    (z : Σ i, threePointedSphere.X i) :
+    (z : Σ _ : (threePointedSphereTree).V, OnePoint ℂ) :
     (threePointedSphereHomeomorph b (Quotient.mk _ z) : CurveChartModel 0 3 0 × OnePoint ℂ) =
       (b, z.2) := by
   simp [threePointedSphereHomeomorph, Continuous.homeoOfEquivCompactToT2, threePointedSphereLift]

@@ -720,8 +720,10 @@ variable {ω : SmoothTwoForm I M} {H : ℝ → M → ℝ}
 theorem vadd_fst (h : sphericalClasses M 1) (p : DiscCappedOrbit ω H) : (h +ᵥ p).1 = p.1 :=
   (rfl)
 
+-- Not `@[simp]`: the left side has type `DiscClass (h +ᵥ p).1` and the right side
+-- `DiscClass p.1`, equal only after unfolding the action on the sigma type, so `simp` cannot close
+-- the goal that the rewrite leaves.
 /-- Translating a capped orbit by a spherical class translates its disc class. -/
-@[simp]
 theorem vadd_snd (h : sphericalClasses M 1) (p : DiscCappedOrbit ω H) : (h +ᵥ p).2 = h +ᵥ p.2 :=
   (rfl)
 

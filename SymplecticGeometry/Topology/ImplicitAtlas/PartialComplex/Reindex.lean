@@ -145,18 +145,22 @@ def partialVirtualDiagramReindexIso (B : Finset A) {d d' : ℤ} (n : ℤ) (h : d
     (fun x ↦ 𝒜.partialVirtualComplexReindexIso k x.unop.fst.val x.unop.snd.property n h)
     fun _ ↦ partialVirtualComplexArrow_comp_partialVirtualComplexReindexIso_hom hΓ _ _ _ _ n h
 
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 /-- The component of the reindexing of the partial virtual diagram at an interval `I ⊆ J` is the
 reindexing of the partial virtual complex `R_IJ`. -/
-@[simp]
 theorem partialVirtualDiagramReindexIso_hom_app (B : Finset A) {d d' : ℤ} (n : ℤ)
     (h : d + n = d') (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     (𝒜.partialVirtualDiagramReindexIso k hΓ B n h).hom.app x =
       (𝒜.partialVirtualComplexReindexIso k x.unop.fst.val x.unop.snd.property n h).hom :=
   (rfl)
 
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 /-- The component of the inverse of the reindexing of the partial virtual diagram at an interval
 `I ⊆ J` is the inverse of the reindexing of the partial virtual complex `R_IJ`. -/
-@[simp]
 theorem partialVirtualDiagramReindexIso_inv_app (B : Finset A) {d d' : ℤ} (n : ℤ)
     (h : d + n = d') (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     (𝒜.partialVirtualDiagramReindexIso k hΓ B n h).inv.app x =

@@ -50,9 +50,15 @@ after the inclusion of `B` into the preimage of `A`. -/
   ofHom ((f.hom.restrictPreimage A).comp (ContinuousMap.inclusion h))
 
 /-- The restriction of `f` sends a point of `B` to its image under `f`. -/
+-- The map is read in `C(B, A)` rather than `C(↑(TopCat.of B), ↑(TopCat.of A))`: `simp`
+-- reduces `(TopCat.of B).carrier` to `B` in goals but not in the keys of a lemma, so it finds
+-- the lemma only in this form.
 @[simp]
 lemma coe_restrictOfSubsetPreimage_apply (f : Y ⟶ X) {A : Set X} {B : Set Y}
-    (h : B ⊆ f ⁻¹' A) (y : ↥B) : (restrictOfSubsetPreimage f h y : X) = f y := (rfl)
+    (h : B ⊆ f ⁻¹' A) (y : ↥B) :
+    (DFunLike.coe (F := C(B, A)) (ConcreteCategory.hom (restrictOfSubsetPreimage f h)) y : X) =
+      f y :=
+  (rfl)
 
 /-- The restriction of `f`, followed by the inclusion of `A`, is the inclusion of `B` followed
 by `f`. -/

@@ -194,13 +194,17 @@ def deformationCirclePairForgetIso (I : Finset A) {J B : Finset A} (hJB : J ⊆ 
     exact (Category.comp_id _).trans
       ((𝒮.forget_map_deformationCirclePairFunctor_map hK I hJB g).trans (Category.id_comp _).symm)
 
-@[simp]
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 theorem deformationCirclePairForgetIso_hom_app (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
     (Y : SingleObj ((α : B) → Γ α)) :
     (𝒮.deformationCirclePairForgetIso hK I hJB).hom.app Y = 𝟙 _ :=
   (rfl)
 
-@[simp]
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 theorem deformationCirclePairForgetIso_inv_app (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
     (Y : SingleObj ((α : B) → Γ α)) :
     (𝒮.deformationCirclePairForgetIso hK I hJB).inv.app Y = 𝟙 _ :=
@@ -278,7 +282,9 @@ def deformationCirclePairPresheafForgetIso :
   CirclePair.supportPairPresheafForgetIso _ _ _ _ _ _ _
     (𝒜.deformationSupportHom_properPreimage_orbitRelQuotientMk I hJB)
 
-@[simp]
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 theorem deformationCirclePairPresheafForgetIso_hom_app
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
     (𝒮.deformationCirclePairPresheafForgetIso I hJB).hom.app K =
@@ -296,7 +302,9 @@ theorem deformationCirclePairPresheafForgetIso_hom_app
   -- `D_(I,J,B)` is the identity of the one pair.
   exact TopPair.ofSubsetMap_id _
 
-@[simp]
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 theorem deformationCirclePairPresheafForgetIso_inv_app
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
     (𝒮.deformationCirclePairPresheafForgetIso I hJB).inv.app K =
@@ -472,7 +480,9 @@ def partialComparisonDiagram :
   app x := 𝒮.partialComparison x.unop.fst.val x.unop.snd.property k
   naturality _ _ _ := 𝒮.partialVirtualComplexArrow_comp_partialComparison _ k hΓ _ _ _
 
-@[simp]
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 theorem partialComparisonDiagram_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     (𝒮.partialComparisonDiagram B k hΓ).app x =
       𝒮.partialComparison x.unop.fst.val x.unop.snd.property k :=
@@ -654,9 +664,11 @@ theorem deformationBoundaryCirclePairPresheafForgetIso_inv_app_app
     (CirclePair.supportPairPresheafForgetIso_inv_app _ _ _ _ _ _ _ _ K)).trans
     (CirclePair.supportPairPresheafObjForgetIso_inv_app _ _ _ _ _ _ _ _ Y)
 
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 /-- On ambient spaces, the components of `deformationBoundaryCirclePairPresheafForgetIso` are the
 identity of `∂ₓD`. -/
-@[simp]
 theorem deformationBoundaryCirclePairPresheafForgetIso_hom_app_app_fst
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ)
     (Y : SingleObj ((α : B) → Γ α)) :
@@ -669,9 +681,11 @@ theorem deformationBoundaryCirclePairPresheafForgetIso_hom_app_app_fst
     (CirclePair.supportPairPresheafForgetIso_hom_app _ _ _ _ _ _ _ _ K)).trans
       (CirclePair.supportPairPresheafObjForgetIso_hom_app_fst _ _ _ _ _ _ _ _ Y)
 
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 /-- On ambient spaces, the inverses of the components of
 `deformationBoundaryCirclePairPresheafForgetIso` are the identity of `∂ₓD`. -/
-@[simp]
 theorem deformationBoundaryCirclePairPresheafForgetIso_inv_app_app_fst
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ)
     (Y : SingleObj ((α : B) → Γ α)) :
@@ -1011,7 +1025,9 @@ def absolutePartialComparisonDiagram :
     rw [absolutePartialVirtualDiagram_map]
     exact 𝒮.absolutePartialVirtualComplexArrow_comp_absolutePartialComparison _ k hΓ _ _ _
 
-@[simp]
+-- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
+-- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
+-- that simp does not close.
 theorem absolutePartialComparisonDiagram_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     (𝒮.absolutePartialComparisonDiagram B k hΓ).app x =
       𝒮.absolutePartialComparison x.unop.fst.val x.unop.snd.property k :=
