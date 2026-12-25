@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.DifferentialForm.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import TauCeti.Analysis.Calculus.DifferentialForm.Poincare
 import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Analysis.Calculus.DifferentialForm.Gradient
 
@@ -31,6 +32,13 @@ function `θ` that is `C^(r+1)` on `s`: `fderiv ℝ θ x (v 0) = w x v`
 fields `E → E →L[ℝ] F`, carried to one-forms along `ContinuousAlternatingMap.ofSubsingletonLIE`.
 It needs no finite dimension.
 
+At its centre, the homotopy operator gains one order of vanishing: if `ω = O(‖x - x₀‖ ^ k)`
+near `x₀`, then `poincareHomotopy x₀ ω = O(‖x - x₀‖ ^ (k + 1))` (`TauCeti.isBigO_poincareHomotopy`),
+by Tau Ceti's bound `TauCeti.norm_poincareHomotopy_le`. So a form that is differentiable at `x₀`
+and vanishes there has a primitive with zero derivative at `x₀`
+(`TauCeti.hasFDerivAt_poincareHomotopy_self`). Neither result needs star-convexity, finite
+dimension or completeness.
+
 ## References
 
 * [R. Bott and L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], §4 (the
@@ -44,6 +52,45 @@ open scoped Topology
 
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F] {n : ℕ}
+
+namespace TauCeti
+
+omit [FiniteDimensional ℝ E] [CompleteSpace F] in
+/-- **Order of vanishing of the Poincaré homotopy operator at its centre.** If a form `ω` is
+`O(‖x - x₀‖ ^ k)` near `x₀`, then its Poincaré homotopy operator with centre `x₀` is
+`O(‖x - x₀‖ ^ (k + 1))` near `x₀`. -/
+theorem isBigO_poincareHomotopy {x₀ : E} {ω : E → E [⋀^Fin (n + 1)]→L[ℝ] F} {k : ℕ}
+    (h : ω =O[𝓝 x₀] fun x ↦ ‖x - x₀‖ ^ k) :
+    poincareHomotopy x₀ ω =O[𝓝 x₀] fun x ↦ ‖x - x₀‖ ^ (k + 1) := by
+  obtain ⟨C, hC⟩ := h.bound
+  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff_ball.1 hC
+  refine Asymptotics.IsBigO.of_bound (max C 0) <|
+    Metric.eventually_nhds_iff_ball.2 ⟨ε, hε, fun y hy ↦ ?_⟩
+  have hseg : ∀ z ∈ segment ℝ x₀ y, ‖ω z‖ ≤ max C 0 * ‖y - x₀‖ ^ k := fun z hz ↦ by
+    have hzy : ‖z - x₀‖ ≤ ‖y - x₀‖ := norm_sub_le_of_mem_segment hz
+    have hz : z ∈ Metric.ball x₀ ε := by
+      rw [Metric.mem_ball, dist_eq_norm] at hy ⊢
+      exact hzy.trans_lt hy
+    refine (hball z hz).trans ?_
+    rw [norm_pow, norm_norm]
+    gcongr
+    exact le_max_left _ _
+  refine (norm_poincareHomotopy_le hseg).trans ?_
+  rw [norm_pow, norm_norm, pow_succ, ← mul_assoc]
+  exact div_le_self (by positivity) (by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)])
+
+omit [FiniteDimensional ℝ E] [CompleteSpace F] in
+/-- **The Poincaré homotopy operator has zero derivative at its centre** when the form vanishes
+there: if `ω` is differentiable at `x₀` and `ω x₀ = 0`, then `poincareHomotopy x₀ ω` has
+derivative `0` at `x₀`. With `TauCeti.poincareHomotopy_self`, both its value and its derivative
+at `x₀` are zero. -/
+theorem hasFDerivAt_poincareHomotopy_self {x₀ : E} {ω : E → E [⋀^Fin (n + 1)]→L[ℝ] F}
+    (hω : DifferentiableAt ℝ ω x₀) (h₀ : ω x₀ = 0) :
+    HasFDerivAt (poincareHomotopy x₀ ω) (0 : E →L[ℝ] E [⋀^Fin n]→L[ℝ] F) x₀ := by
+  refine (isBigO_poincareHomotopy (k := 1) ?_).hasFDerivAt one_lt_two
+  simpa [h₀] using hω.isBigO_sub.norm_right
+
+end TauCeti
 
 namespace StarConvex
 
