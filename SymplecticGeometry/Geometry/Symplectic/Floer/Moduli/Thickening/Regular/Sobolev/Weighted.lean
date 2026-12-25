@@ -814,8 +814,7 @@ difference of two coordinates equal at `τ = 0`, have a local extremum at `τ = 
 derivative vanishes. -/
 theorem Variation.deriv_χ_zero_mem_flowLineDirections (v : x.Variation) :
     deriv v.χ 0 ∈ x.flowLineDirections := by
-  have hχ (i) : HasDerivAt (fun τ ↦ v.χ τ i) (deriv v.χ 0 i) 0 :=
-    hasDerivAt_pi.1 (v.contDiff_χ.differentiable (by simp) 0).hasDerivAt i
+  have hχ := v.hasDerivAt_χ_apply 0
   have h₀ (i) : v.χ 0 i = x.flowLine i 0 := by simp
   refine fun i ↦ ⟨fun j hj ↦ ?_, fun j k hjk ↦ ?_⟩
   · exact (hχ i).apply_eq_zero_of_mem_orderPolytope (v.mem_orderPolytope · i) (h₀ i ▸ hj)
@@ -1159,29 +1158,16 @@ theorem sphereSobolevSuccL_add_sphereSobolevK_of_variation (v : x.Variation)
         sphereSobolevK hf 𝒜 p w ((fun z ↦ v.mapVariation z, deriv v.χ 0), deriv v.e 0) :
         SobolevSection 𝒜.tangentHom volume p 0) =
       SobolevSection.ofContMDiffSection 𝒜.tangentHom volume p 0 η := by
-  set κ : Cₛ^((0 : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] G, fun y : OnePoint ℂ ↦
-      TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ]
-        ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
-          (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
-            f).Fiber y⟯ :=
-    ContMDiffSection.ofLE (by simp)
-      (x.sphereSplittingForm w G hf ((fun z ↦ v.mapVariation z, deriv v.χ 0), deriv v.e 0))
-    with hκ
-  have hD : ∀ y, inhomogeneousLinearizedCauchyRiemannOperator f
-      (σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
-        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1))
-      (x.sphereFrozenTerm ha x.e) ξ y = (η - κ) y := fun y ↦ ContinuousLinearMap.ext fun ζ ↦
-    ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
-      (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
-        f).fiberEquiv y |>.injective <| by
-      have h := sphereLinearization_eq_add (w := w) v hf hξ y ζ
-      rw [← hη, ← fiberEquiv_sphereSplittingForm_apply G hf] at h
-      simp only [ContMDiffSection.coe_sub, Pi.sub_apply, sub_apply, map_sub,
-        h, hκ, ContMDiffSection.coe_ofLE]
-      exact (add_sub_cancel_right _ _).symm
-  have hsum : η - κ + κ = η := sub_add_cancel η κ
-  rw [coe_sphereSobolevSuccL_ofContMDiffSection hf 𝒜 p 0 hD,
-    coe_sphereSobolevK, ← hκ, ← map_add, hsum]
+  rw [coe_sphereSobolevK, sphereSobolevSuccL_def]
+  refine IsRealCauchyRiemannOperator.coe_sobolevSuccL_ofContMDiffSection_add _ _ _ _ _ _
+    fun y ↦ ContinuousLinearMap.ext fun ζ ↦
+      ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
+          f).fiberEquiv y |>.injective ?_
+  have h := sphereLinearization_eq_add (w := w) v hf hξ y ζ
+  rw [← hη, ← fiberEquiv_sphereSplittingForm_apply G hf] at h
+  rw [add_apply, map_add, ContMDiffSection.coe_ofLE]
+  exact h.symm
 
 end SphereComponent
 
