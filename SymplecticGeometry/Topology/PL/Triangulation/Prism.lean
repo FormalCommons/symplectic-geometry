@@ -48,6 +48,12 @@ realization represents.
 * `OrderedTriangulation.Retriangulation.isPLMap_id_prism`: the identity of `M × Δ¹` is piecewise
   linear from `r.prism` to `s.prod (stdSimplex (Fin 2))`.
 
+## Implementation notes
+
+`prismHomeomorph` is built as `OrderedTriangulation.homeomorphOfSpaceEq` is, after Tau Ceti's
+`Geometry.SimplicialComplex.IsSubdivision.coordinateRealizationHomeomorph`: the realization of
+the vertex scheme onto the underlying space, then the coordinates of `s` back to `M`.
+
 ## References
 
 * [C. P. Rourke, B. J. Sanderson,
@@ -78,7 +84,7 @@ variable {M : Type u} [TopologicalSpace M] {s : OrderedTriangulation M} (r : s.R
 /-- A finite complex in `(s.ι → ℝ) × ℝ` triangulating `|s| × [0, 1]`, each simplex in a prism over
 a face of the coordinate complex, with the coordinate complex at level `0` and `r.complex` at
 level `1`. -/
-theorem exists_prismComplex :
+private theorem exists_prismComplex :
     ∃ P : Geometry.SimplicialComplex ℝ ((s.ι → ℝ) × ℝ), P.faces.Finite ∧
       P.space = s.K.coordComplex.space ×ˢ Icc 0 1 ∧
       (∀ t ∈ P.faces, ∃ σ ∈ s.K.coordComplex.faces,
