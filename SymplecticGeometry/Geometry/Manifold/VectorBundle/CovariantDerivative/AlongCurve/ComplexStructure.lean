@@ -5,12 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.ComplexLinearTerm
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Transport
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongMap.Pullback
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.ComplexStructure.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Pullback
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Hom.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Pullback
 
@@ -31,16 +31,16 @@ covariant derivative along `γ` is taken from Tau Ceti's pullback connection
 `CovariantDerivative.pullback`: `cov.pullback γ` is a connection on `γ *ᵖ TM` over `ℝ`, and
 `D_s J` is the derivative of `J` for the connection that it induces on endomorphisms
 (`CovariantDerivative.hom`), in the direction `1`. For the zero-order term
-`A s = -½ J s ∘ D_s J`, the operator `D / ds + A` is Tau Ceti's
-`CovariantDerivative.complexLinearPart` of `cov.pullback γ` in the direction `1`
-(`CovariantDerivative.complexLinearPart_pullback_apply_one`, through
+`A s = -½ J s ∘ D_s J` (`CovariantDerivative.complexLinearTermAlongCurve`), the operator
+`D / ds + A` is Tau Ceti's `CovariantDerivative.complexLinearPart` of `cov.pullback γ` in the
+direction `1` (`CovariantDerivative.complexLinearPart_pullback_apply_one`, through
 `CovariantDerivative.pullback_apply_one`). Tau Ceti's
 `CovariantDerivative.complexLinearPart_apply_comm` then says that `J` commutes with it, so that
 transport for this term carries `J s₀` to `J s`
 (`CovariantDerivative.transportAlongCurve_apply_complexStructure`).
 
 When `J` is an almost complex structure on `M` read along `γ`, `D_s J` is `∇_(γ' s) J`
-(`CovariantDerivative.hom_pullback_apply_comp`, with `γ' s = dγ_s 1`), so that
+(`CovariantDerivative.complexLinearTermAlongCurve_comp`, with `γ' s = dγ_s 1`), so that
 `A s = -½ J (∇_(γ' s) J)`: the term by which the complex-linear part of `cov` differs from `cov`
 in Tau Ceti's formula `CovariantDerivative.complexLinearPart_apply`, in the direction `γ' s`
 (`CovariantDerivative.transportAlongCurve_apply_complexStructure_comp`). McDuff and Salamon
@@ -83,14 +83,13 @@ endomorphisms of `T_(γ s) M` along a smooth curve `γ`, and let `D_s J` be the 
 for the connection that the pullback connection `cov.pullback γ` induces on endomorphisms, in the
 direction `1`. For a field `W` differentiable at `s` into `TM`, the complex-linear part with
 respect to `J` of `cov.pullback γ`, applied to `W` at `s` in the direction `1`, is
-`D W / ds + A s (W s)` for `A s = -½ J s ∘ D_s J`. -/
+`D W / ds + A s (W s)` for the zero-order term `A s = -½ J s ∘ D_s J`. -/
 theorem complexLinearPart_pullback_apply_one (γ : C^∞⟮𝓘(ℝ), ℝ; I, M⟯)
     (J : ∀ s, TangentSpace I (γ s) →L[ℝ] TangentSpace I (γ s)) {W : ∀ s, TangentSpace I (γ s)}
     {s : ℝ} (hW : MDifferentiableAt 𝓘(ℝ) I.tangent (fun r ↦ TotalSpace.mk' E (γ r) (W r)) s) :
     (cov.pullback (J := 𝓘(ℝ)) (ContinuousMap.ofClass γ)).complexLinearPart J W s (1 : ℝ) =
-      cov.alongCurve γ W s + (-(2⁻¹ : ℝ) • (J s).comp
-        ((cov.pullback (J := 𝓘(ℝ)) (ContinuousMap.ofClass γ)).hom
-          (cov.pullback (J := 𝓘(ℝ)) (ContinuousMap.ofClass γ)) J s (1 : ℝ))) (W s) := by
+      cov.alongCurve γ W s + cov.complexLinearTermAlongCurve γ J s (W s) := by
+  rw [complexLinearTermAlongCurve_def]
   -- The field `W` of `TM` along `γ` is a field of `γ *ᵖ TM` only up to unfolding
   -- `Bundle.Pullback`, so `rw` cannot rewrite with `complexLinearPart_apply` and
   -- `pullback_apply_one`; `erw` can.
@@ -152,10 +151,7 @@ theorem transportAlongCurve_apply_complexStructure
     (hJ : ∀ s, MDifferentiableAt 𝓘(ℝ) (I.prod 𝓘(ℝ, E →L[ℝ] E)) (fun r ↦ TotalSpace.mk' (E →L[ℝ] E)
       (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) (γ r) (J r)) s)
     (hJ2 : ∀ s, (J s).comp (J s) = -ContinuousLinearMap.id ℝ (TangentSpace I (γ s)))
-    (hAJ : ∀ s, A s = -(2⁻¹ : ℝ) • (J s).comp
-      ((cov.pullback (J := 𝓘(ℝ)) (ContinuousMap.ofClass γ)).hom
-        (cov.pullback (J := 𝓘(ℝ)) (ContinuousMap.ofClass γ))
-        J s (1 : ℝ)))
+    (hAJ : ∀ s, A s = cov.complexLinearTermAlongCurve γ J s)
     (s₀ s : ℝ) (v : TangentSpace I (γ s₀)) :
     cov.transportAlongCurve γ.contMDiff hA s₀ s (J s₀ v) =
       J s (cov.transportAlongCurve γ.contMDiff hA s₀ s v) := by
@@ -191,14 +187,7 @@ theorem transportAlongCurve_apply_complexStructure_comp
       J (γ s) (cov.transportAlongCurve γ.contMDiff hA s₀ s v) :=
   transportAlongCurve_apply_complexStructure cov γ hA (J := fun s ↦ J (γ s))
     (fun s ↦ (hJ (γ s)).comp s ((γ.contMDiff s).mdifferentiableAt (by simp))) (fun s ↦ hJ2 (γ s))
-    -- `hom_pullback_apply_comp` is stated for the fibres of `γ *ᵖ TM`, which are those of `TM`
-    -- only up to unfolding `Bundle.Pullback`, so it is applied by `congrArg` and not rewritten.
-    (fun s ↦ by
-      rw [hAJ, curveVelocity_apply]
-      exact congrArg (fun D : TangentSpace I (γ s) →L[ℝ] TangentSpace I (γ s) ↦
-        -(2⁻¹ : ℝ) • (J (γ s)).comp D)
-        (DFunLike.congr_fun (hom_pullback_apply_comp cov (ContinuousMap.ofClass γ)
-          ((γ.contMDiff s).mdifferentiableAt (by simp)) (hJ (γ s))) (1 : ℝ)).symm) s₀ s v
+    (fun s ↦ by rw [hAJ, complexLinearTermAlongCurve_comp cov γ (hJ (γ s))]) s₀ s v
 
 end SmoothCurve
 

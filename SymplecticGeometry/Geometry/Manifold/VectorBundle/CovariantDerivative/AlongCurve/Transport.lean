@@ -46,6 +46,8 @@ parallel transport of `cov` along `γ`. Neither a metric nor a torsion condition
 * `CovariantDerivative.transportAlongCurve_self`, `CovariantDerivative.transportAlongCurve_trans`,
   `CovariantDerivative.transportAlongCurve_symm`: the transport from `s₀` to `s₀` is the identity,
   transports compose, and the inverse of a transport is the transport backwards.
+* `CovariantDerivative.transportAlongCurve_congr`: equal curves and equal zero-order terms give
+  equal transports.
 
 ## References
 
@@ -213,6 +215,20 @@ theorem transportAlongCurve_symm (s₀ s : ℝ) :
     (cov.transportAlongCurve hγ hA s₀ s).symm = cov.transportAlongCurve hγ hA s s₀ :=
   ContinuousLinearEquiv.ext (funext fun w ↦ (ContinuousLinearEquiv.symm_apply_eq _).2 (by
     rw [transportAlongCurve_transportAlongCurve, transportAlongCurve_apply_self]))
+
+/-- **Congruence for transport.** The transports along equal curves `γ₁ = γ₂` for equal
+zero-order terms `A₁ = A₂` agree. The terms are families of endomorphisms of the model space `E`,
+so that the statement needs no `HEq` when the curves are only propositionally equal. -/
+theorem transportAlongCurve_congr {γ₁ γ₂ : ℝ → M} (hγ₁ : ContMDiff 𝓘(ℝ) I ∞ γ₁)
+    (hγ₂ : ContMDiff 𝓘(ℝ) I ∞ γ₂) {A₁ A₂ : ℝ → E →L[ℝ] E}
+    (hA₁ : ContMDiff 𝓘(ℝ) (I.prod 𝓘(ℝ, E →L[ℝ] E)) ∞ (fun s ↦ TotalSpace.mk' (E →L[ℝ] E)
+      (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) (γ₁ s) (A₁ s)))
+    (hA₂ : ContMDiff 𝓘(ℝ) (I.prod 𝓘(ℝ, E →L[ℝ] E)) ∞ (fun s ↦ TotalSpace.mk' (E →L[ℝ] E)
+      (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) (γ₂ s) (A₂ s)))
+    (hγ₁₂ : γ₁ = γ₂) (hA₁₂ : A₁ = A₂) (s₀ s : ℝ) (v : E) :
+    cov.transportAlongCurve hγ₁ hA₁ s₀ s v = cov.transportAlongCurve hγ₂ hA₂ s₀ s v := by
+  subst hγ₁₂ hA₁₂
+  rfl
 
 end CovariantDerivative
 

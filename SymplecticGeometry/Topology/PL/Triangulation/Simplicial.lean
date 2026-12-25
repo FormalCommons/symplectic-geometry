@@ -9,7 +9,6 @@ public import SymplecticGeometry.Topology.PL.Triangulation.Retriangulation
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Convex
 import TauCeti.Analysis.Convex.SimplicialComplex.CommonSubdivision.Finite
 import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision.Map
-import TauCeti.Logic.Equiv.Set
 import TauCeti.Topology.PL.Simplicial
 
 /-!
@@ -109,19 +108,17 @@ theorem apply_coord {E : Type*} [AddCommGroup E] [Module ℝ E] (r : s.Retriangu
 /-- A map of coordinate spaces that is injective on a retriangulation `r` and affine on its
 simplices, and carries `r` onto a retriangulation `r'`, maps the vertices of `r` bijectively onto
 those of `r'`. These are the vertex types of `r.toOrderedTriangulation` and
-`r'.toOrderedTriangulation`. -/
+`r'.toOrderedTriangulation`. This is `Geometry.SimplicialComplex.Vertex.equivMap` followed by the
+identification of the vertices of the image complex with those of `r'` along `h`. -/
 def vertexEquivOfMapEq (h : r.complex.map F hF haff = r'.complex) :
     Vertex r.complex ≃ Vertex r'.complex :=
-  (Vertex.equivVertices _).trans <| (BijOn.equiv F (by
-    rw [← h, Geometry.SimplicialComplex.vertices_map]
-    exact (hF.mono r.complex.vertices_subset_space).bijOn_image)).trans
-      (Vertex.equivVertices _).symm
+  (Vertex.equivMap r.complex hF haff).trans (Vertex.equivOfEq h)
 
 @[simp]
 theorem vertexEquivOfMapEq_apply_val (h : r.complex.map F hF haff = r'.complex)
     (v : Vertex r.complex) :
     (vertexEquivOfMapEq h v).val = F v.val := by
-  simp [vertexEquivOfMapEq]
+  rw [vertexEquivOfMapEq, Equiv.trans_apply, Vertex.equivOfEq_apply_val, Vertex.equivMap_apply_val]
 
 /-- The bijection of vertices `vertexEquivOfMapEq h` carries the simplices of `r` onto those of
 `r'`. -/
@@ -130,38 +127,13 @@ theorem map_vertexEquivOfMapEq (h : r.complex.map F hF haff = r'.complex) :
         (vertexEquivOfMapEq h).toEmbedding =
       r'.toOrderedTriangulation.K.toPreAbstractSimplicialComplex := by
   classical
-  -- The points of the image of a set of vertices are the images of their points.
-  have himage (σ : Finset (Vertex r.complex)) :
-      ((σ.image (vertexEquivOfMapEq h)).map ⟨Vertex.val, Vertex.val_injective⟩ :
-        Set (t.ι → ℝ)) = F '' (σ.map ⟨Vertex.val, Vertex.val_injective⟩ : Set (s.ι → ℝ)) := by
-    simp only [Finset.coe_map, Finset.coe_image, Function.Embedding.coeFn_mk, image_image,
-      vertexEquivOfMapEq_apply_val]
   -- The complexes of `r.toOrderedTriangulation` and `r'.toOrderedTriangulation` are the vertex
-  -- schemes on `Vertex r.complex` and `Vertex r'.complex` by definition, so the claim is the
-  -- following statement on faces.
-  suffices H : ∀ τ : Finset (Vertex r'.complex),
-      (∃ σ ∈ Vertex.vertexScheme r.complex, σ.image (vertexEquivOfMapEq h) = τ) ↔
-        τ ∈ Vertex.vertexScheme r'.complex from
-    PreAbstractSimplicialComplex.ext (Set.ext H)
-  intro τ
-  simp only [Vertex.mem_vertexScheme_iff, ← h, Geometry.SimplicialComplex.mem_map_faces]
-  constructor
-  · rintro ⟨σ, hσ, rfl⟩
-    exact ⟨_, hσ, (himage σ).symm⟩
-  · rintro ⟨σ', hσ', hτ⟩
-    have hτ' : τ = (τ.image (vertexEquivOfMapEq h).symm).image (vertexEquivOfMapEq h) := by
-      simp [Finset.image_image]
-    refine ⟨τ.image (vertexEquivOfMapEq h).symm, ?_, hτ'.symm⟩
-    have hsub (σ : Finset (Vertex r.complex)) :
-        (σ.map ⟨Vertex.val, Vertex.val_injective⟩ : Set (s.ι → ℝ)) ⊆ r.complex.space := by
-      intro x hx
-      obtain ⟨v, -, rfl⟩ := Finset.mem_map.1 hx
-      exact r.complex.vertices_subset_space v.property
-    have heq : (τ.image (vertexEquivOfMapEq h).symm).map ⟨Vertex.val, Vertex.val_injective⟩ =
-        σ' := by
-      rw [← Finset.coe_inj, ← hF.image_eq_image_iff (hsub _) ((r.complex.subset_space hσ')),
-        ← himage, ← hτ', hτ]
-    rwa [heq]
+  -- schemes on `Vertex r.complex` and `Vertex r'.complex` by definition, which `rw` does not see.
+  change (Vertex.vertexScheme r.complex).toPreAbstractSimplicialComplex.map _ =
+    (Vertex.vertexScheme r'.complex).toPreAbstractSimplicialComplex
+  rw [vertexEquivOfMapEq, Equiv.coe_toEmbedding, Equiv.coe_trans,
+    ← PreAbstractSimplicialComplex.map_map, ← Equiv.coe_toEmbedding, Vertex.map_equivMap,
+    ← Equiv.coe_toEmbedding, Vertex.map_equivOfEq]
 
 /-- Let `F` be a map of coordinate spaces that is injective on a retriangulation `r` of `s`,
 affine on its simplices, and carries `r` onto a retriangulation `r'` of `t`. A map `f : M → N`
