@@ -12,13 +12,16 @@ public import Mathlib.Order.Hom.Basic
 
 Given a linear order on `α` and a bijection `e : α ≃ β`, the linear order that `e` carries to
 `β` is `LinearOrder.lift' e.symm e.symm.injective`: two elements of `β` compare as their
-preimages. This file packages `e` as an order isomorphism `α ≃o β` for that order
-(`Equiv.toOrderIsoLift`), so that users of the lifted order need not unfold `LinearOrder.lift'`
-themselves, with the lemmas giving its application and its underlying bijection.
+preimages. This file states the `≤` and `<` of that order (`Equiv.lift'_symm_le_iff`,
+`Equiv.lift'_symm_lt_iff`), and packages `e` as an order isomorphism `α ≃o β` for it
+(`Equiv.toOrderIsoLift`), with the lemmas giving its application, its inverse and its
+underlying bijection, so that users of the lifted order need not unfold `LinearOrder.lift'`
+themselves.
 
-Mathlib's `Equiv.linearOrder` pulls an order back along an equivalence in the other direction,
-and asks for `DecidableEq`; `Equiv.toOrderIso` builds an order isomorphism from monotonicity of
-both directions, and is used here.
+The order isomorphism is Mathlib's `RelIso.preimage` for `e.symm` and `≤`, inverted: the `≤` of
+`LinearOrder.lift' e.symm _` is by definition the preimage of `≤` under `e.symm`. Mathlib's
+`Equiv.linearOrder` pulls an order back along an equivalence in the other direction, and asks
+for `DecidableEq`.
 -/
 
 public section
@@ -27,20 +30,36 @@ namespace Equiv
 
 variable {α β : Type*} [LinearOrder α] (e : α ≃ β)
 
+/-- In the linear order that `e : α ≃ β` carries to `β`, `x ≤ y` holds exactly when
+`e.symm x ≤ e.symm y`. -/
+@[simp]
+theorem lift'_symm_le_iff {x y : β} :
+    @LE.le β (LinearOrder.lift' e.symm e.symm.injective).toLE x y ↔ e.symm x ≤ e.symm y :=
+  Iff.rfl
+
+/-- In the linear order that `e : α ≃ β` carries to `β`, `x < y` holds exactly when
+`e.symm x < e.symm y`. -/
+@[simp]
+theorem lift'_symm_lt_iff {x y : β} :
+    @LT.lt β (LinearOrder.lift' e.symm e.symm.injective).toLT x y ↔ e.symm x < e.symm y :=
+  Iff.rfl
+
 /-- A bijection `e : α ≃ β` out of a linear order, as an order isomorphism onto `β` with the
 linear order that `e` carries to it, `LinearOrder.lift'` along `e.symm`. It is not an instance
 on `β`, which may carry other orders, so the order of `β` is given explicitly. -/
 def toOrderIsoLift : @OrderIso α β _ (LinearOrder.lift' e.symm e.symm.injective).toLE :=
-  letI := LinearOrder.lift' e.symm e.symm.injective
-  -- In the lifted order, `x ≤ y` on `β` is `e.symm x ≤ e.symm y` by definition of
-  -- `LinearOrder.lift'`, which has no lemma stating it.
-  e.toOrderIso
-    (fun a b h ↦ show e.symm (e a) ≤ e.symm (e b) by rwa [e.symm_apply_apply, e.symm_apply_apply])
-    (fun _ _ h ↦ h)
+  (RelIso.preimage e.symm (· ≤ ·)).symm
 
 /-- `Equiv.toOrderIsoLift` sends `a` to `e a`. -/
 @[simp]
 theorem toOrderIsoLift_apply (a : α) : e.toOrderIsoLift a = e a :=
+  (rfl)
+
+/-- The inverse of `Equiv.toOrderIsoLift` sends `b` to `e.symm b`. -/
+@[simp]
+theorem toOrderIsoLift_symm_apply (b : β) :
+    @OrderIso.symm α β _ (LinearOrder.lift' e.symm e.symm.injective).toLE e.toOrderIsoLift b =
+      e.symm b :=
   (rfl)
 
 /-- The bijection underlying `Equiv.toOrderIsoLift` is `e`. -/
