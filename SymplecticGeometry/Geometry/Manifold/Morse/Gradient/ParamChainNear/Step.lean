@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainAlong
-import SymplecticGeometry.Analysis.SpecialFunctions.Exp
 import SymplecticGeometry.Dynamics.Flow.Tube
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainInduction
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.Succ.Uniform
@@ -345,11 +344,9 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
       (htε j).trans_le ((min_le_left _ _).trans (min_le_right _ _))
     -- The moved box parameters stay below `min (min a₀ a₂) (exp (-T₀₁))`.
     have hτsmall : ∀ j, (c.flowMove (negGradientFlow g hf) t).2.1 j ≤
-        min (min a₀ a₂) (Real.exp (-T₀₁)) := fun j ↦ by
-      rw [Chains.flowMove_snd_fst]
-      exact (Real.mul_exp_sub_lt_of_lt_div_exp (param_mem_of_mem_pieceChains _ hc j).1
-        ((hcδ j).trans_le (min_le_right _ _))
-        (by linarith [(abs_lt.1 (ht1 j)).2, (abs_lt.1 (ht1 ((j : ℕ) + 1))).1])).le
+        min (min a₀ a₂) (Real.exp (-T₀₁)) := fun j ↦
+      (Chains.flowMove_snd_fst_lt _ ht1 (param_mem_of_mem_pieceChains _ hc j).1
+        (by rw [mul_one]; exact (hcδ j).trans_le (min_le_right _ _))).le
     -- The exit vector `v` is close to `z`.
     have hexit : ((c.flowMove (negGradientFlow g hf) t).2.2 (Fin.last k)).2 ∈ Uv ∧
         negGradientFlow g hf (T (k + 1))

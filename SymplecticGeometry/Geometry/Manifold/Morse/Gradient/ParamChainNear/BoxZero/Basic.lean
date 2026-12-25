@@ -120,21 +120,12 @@ theorem IsGluingTower.eventually_brokenTrajectoryLevelPoint_fst_mem_orbit
   have hτ := hb.followsFlow.entrance_zero
   have hfeI : f ((P (0, s, v₀)).2.2 0).1 ∈ Icc (f q) (f p) :=
     ⟨hb.le_entrance 0, (hb.entrance_zero_mem_Ioo hp).2.le⟩
-  rcases lt_trichotomy (f ((P (0, s, v₀)).2.2 0).1) (f (P (0, s, v₀)).1) with hlt | heq | hgt
-  · filter_upwards [IsGluingTower.eventually_brokenTrajectoryLevelPoint_flow_mem_orbit hb hisol
-      (Or.inl hb.fst_mem_orbit) hI (by rwa [← hτ])] with u hu _
-    rw [← hτ, ← Flow.orbit_eq_iff] at hu
-    rw [hu]
-    exact Flow.mem_orbit_self _ _
-  · rw [heq]
-    exact Eventually.of_forall fun _ _ ↦ Flow.mem_orbit_self _ _
-  · have hx₁ : negGradientFlow g hf
-        (-({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).T 0)
-        ((P (0, s, v₀)).2.2 0).1 = (P (0, s, v₀)).1 := by
-      rw [hτ, Flow.map_neg_apply_map]
-    filter_upwards [IsGluingTower.eventually_brokenTrajectoryLevelPoint_flow_mem_orbit hb hisol
-      (Or.inl hb.entrance_zero_mem_orbit) hfeI (by rwa [hx₁])] with u hu _
-    rwa [hx₁] at hu
+  rw [hτ] at hfeI ⊢
+  filter_upwards [IsGluingTower.eventually_brokenTrajectoryLevelPoint_flow_mem_orbit_of_mem_Icc hb
+    hisol (Or.inl hb.fst_mem_orbit) hI hfeI] with u hu _
+  rw [← Flow.orbit_eq_iff] at hu
+  rw [hu]
+  exact Flow.mem_orbit_self _ _
 
 /-- **Near the broken chain, an entrance point into box `0` on the slice of the tower.** Let the
 critical points of `f` be isolated, let `P (0, s, v₀)` be the chain broken along the trajectory

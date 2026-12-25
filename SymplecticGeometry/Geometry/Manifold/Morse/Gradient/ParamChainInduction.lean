@@ -9,7 +9,6 @@ public import SymplecticGeometry.Dynamics.LambdaLemma.BoxFlow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Orbit
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBase
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Succ
-import SymplecticGeometry.Analysis.SpecialFunctions.Exp
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TransportedTangent
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainPartner
@@ -963,8 +962,6 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
     have hCT : C ≤ Real.exp (-T₀) :=
       (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
     have hexp : 0 < Real.exp (2 * ε) := Real.exp_pos _
-    have hsub : ∀ {u v : ℝ}, |u| < ε → |v| < ε → u - v ≤ 2 * ε := fun {u v} hu hv ↦ by
-      linarith [le_abs_self u, neg_abs_le v]
     have hδ'C : C / Real.exp (2 * ε) ≤ C :=
       div_le_self hC0.le (Real.one_le_exp (by positivity))
     refine ⟨C / Real.exp (2 * ε), div_pos hC0 hexp,
@@ -1010,9 +1007,8 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
     simp only [Fin.snoc_castSucc, Chains.init_snoc, Fin.snoc_last] at hμ
     -- The partner of the first `k + 1` pieces, and its box parameters.
     set c' := Chains.flowMove (negGradientFlow g hf) t ((x₀, τ, p) : Chains M (k + 1))
-    have hτ' : ∀ j, c'.2.1 j < C := fun j ↦ by
-      rw [Chains.flowMove_snd_fst]
-      exact Real.mul_exp_sub_lt_of_lt_div_exp (hτ0 j) (hτδ j) (hsub (htε _) (htε _))
+    have hτ' : ∀ j, c'.2.1 j < C := fun j ↦
+      Chains.flowMove_snd_fst_lt _ htε (hτ0 j) (hτδ j)
     have hτ'a : c'.2.1 ∈ univ.pi fun _ ↦ Icc 0 a' := fun j _ ↦
       ⟨by rw [Chains.flowMove_snd_fst]; exact mul_nonneg (hτ0 j) (Real.exp_pos _).le,
         ((hτ' j).trans_le hCa').le⟩
@@ -1053,10 +1049,10 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
     refine ⟨Function.update t (k + 1) tn, by rw [Function.update_of_ne (by omega), ht0],
       fun j hj ↦ by rw [Function.update_of_ne (by omega), htk j (by omega)], htε',
       fun j _ ↦ ?_, (y, s), ⟨hy, hs'⟩, v', by rwa [Function.update_self], ?_⟩
-    · rw [Chains.flowMove_snd_fst]
-      exact ⟨mul_nonneg (param_mem_of_mem_pieceChains _ hc j).1 (Real.exp_pos _).le,
-        (Real.mul_exp_sub_lt_of_lt_div_exp (param_mem_of_mem_pieceChains _ hc j).1 (hcδ j)
-          (hsub (htε' _) (htε' _))).le.trans hCa'⟩
+    · refine ⟨?_, (Chains.flowMove_snd_fst_lt _ htε' (param_mem_of_mem_pieceChains _ hc j).1
+        (hcδ j)).le.trans hCa'⟩
+      rw [Chains.flowMove_snd_fst]
+      exact mul_nonneg (param_mem_of_mem_pieceChains _ hc j).1 (Real.exp_pos _).le
     rw [Chains.flowMove_fst] at heq
     rw [hmove]
     conv_lhs => rw [Chains.flowMove_single_snoc]
