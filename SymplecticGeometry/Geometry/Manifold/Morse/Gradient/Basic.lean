@@ -30,7 +30,10 @@ properties. The Morse–Smale condition for it is in
 * `SymplecticGeometry.negGradientFlow g hf`: the global flow of the negative gradient of a `C²`
   function `f` for the metric `g`, with `SymplecticGeometry.negGradientFlow_apply`; it is the
   maximal flow `flowOf` of `-∇f` (`SymplecticGeometry.flowOf_neg_mgradient_eq_negGradientFlow`).
-  It fixes the critical points of `f` (`SymplecticGeometry.negGradientFlow_eq_self`), and `f`
+  It fixes the critical points of `f` (`SymplecticGeometry.negGradientFlow_eq_self`), so a
+  critical point on the stable or unstable set of `c` is `c`
+  (`SymplecticGeometry.eq_of_mem_criticalPoints_of_mem_stableSet_negGradientFlow`,
+  `SymplecticGeometry.eq_of_mem_criticalPoints_of_mem_unstableSet_negGradientFlow`), and `f`
   decreases along its orbits, strictly along those of points that are not critical
   (`SymplecticGeometry.strictAnti_negGradientFlow_of_notMem_criticalPoints`, by Tau Ceti's
   `IsMIntegralCurve.strictAnti_comp_neg_mgradient`) and so along those that are not rest points
@@ -127,6 +130,21 @@ theorem negGradientFlow_eq_self (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {p :
     negGradientFlow g hf t p = p := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   rw [negGradientFlow_apply, maximalIntegralCurve_neg_mgradient_eq_self hf hp]
+
+/-- **A critical point on a stable set of the negative gradient flow is its limit.** If a critical
+point `p` of `f` lies in the stable set of `c` under the negative gradient flow, then `p = c`. -/
+theorem eq_of_mem_criticalPoints_of_mem_stableSet_negGradientFlow
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {p c : M} (hp : p ∈ criticalPoints 𝓘(ℝ, E) f)
+    (h : p ∈ (negGradientFlow g hf).stableSet c) : p = c :=
+  Flow.eq_of_mem_stableSet (negGradientFlow_eq_self g hf hp) h
+
+/-- **A critical point on an unstable set of the negative gradient flow is its limit.** If a
+critical point `p` of `f` lies in the unstable set of `c` under the negative gradient flow, then
+`p = c`. -/
+theorem eq_of_mem_criticalPoints_of_mem_unstableSet_negGradientFlow
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {p c : M} (hp : p ∈ criticalPoints 𝓘(ℝ, E) f)
+    (h : p ∈ (negGradientFlow g hf).unstableSet c) : p = c :=
+  Flow.eq_of_mem_unstableSet (negGradientFlow_eq_self g hf hp) h
 
 /-- **`f` strictly decreases along the orbit of a point that is not critical** under its negative
 gradient flow. -/

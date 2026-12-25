@@ -88,6 +88,12 @@ two pieces on each cylinder and on each sphere.
   `TauCeti.smoothZeroOneSectionsToSobolev` (`coe_sphereSobolevK`), as
   `StableMap.LinearizationSplitting.sobolevK` reads the term of finite rank of a splitting at a
   stable map.
+* `ThickenedTrajectory.sphereSobolevSuccL_add_sphereSobolevK_of_variation`: along a variation
+  `v`, the first applied to the Sobolev section of the `C¹` section that reads the variation of
+  `v.u` on the sphere, plus the second at the variation at the extra marks, `deriv v.χ 0` and
+  `deriv v.e 0`, is the Sobolev form of the continuous form that reads the sphere linearization.
+  It follows `StableMap.LinearizationSplitting.sobolevL_ofContMDiffSection`, with
+  `sphereLinearization_eq_add` in place of the splitting's `linearization_eq`.
 * `ThickenedTrajectory.sobolevPointEvalL Φ 𝒜 κ p`: the argument of the terms of finite rank, the
   values at the extra marks (`sobolevEvalL` at a point over each mark), the directions of the
   flow lines and the directions of the obstruction spaces, as
@@ -914,6 +920,59 @@ theorem coe_sphereSobolevK
         (ContMDiffSection.ofLE (by simp) (x.sphereSplittingForm w G hf Q)) :=
   (coe_smoothZeroOneSectionsToSobolev 𝒜 _).trans
     (congrArg _ (ContMDiffSection.ofLE_eq_mk _ _).symm)
+
+/-- **The sphere component on a variation.** Let `v` be a variation of `x`, `ξ` a `C¹` section of
+`J_a.pullbackComplexStructure f` whose reading through `fiberEquiv` is the variation of `v.u` on
+the sphere `a`, and `η` a continuous one-form with values in that bundle whose reading through
+`fiberEquiv` is the sphere linearization `x.sphereLinearization w v ha`. Then the elliptic part
+`sphereSobolevSuccL` of the Sobolev section of `ξ`, plus the term of finite rank `sphereSobolevK`
+of the variation of `v.u` at the extra marks, of `deriv v.χ 0` and of `deriv v.e 0`, is the
+Sobolev section of order `0` of `η`. -/
+theorem sphereSobolevSuccL_add_sphereSobolevK_of_variation (v : x.Variation)
+    {ξ : Cₛ^((0 + 1 : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); G,
+      ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
+          f).Fiber⟯}
+    (hξ : ∀ y, ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+      (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
+        f).fiberEquiv y (ξ y) =
+      StableMap.variation I (C := fun _ : {a // a ∉ range x.domain.cylinders} ↦ OnePoint ℂ)
+        (fun τ z' ↦ v.u τ (x.domain.spherePoint z'.1.prop z'.2)) ⟨⟨a, ha⟩, y⟩)
+    {η : Cₛ^((0 : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] G, fun y : OnePoint ℂ ↦
+      TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ]
+        ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+          (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
+            f).Fiber y⟯}
+    (hη : ∀ y ζ, ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+      (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
+        f).fiberEquiv y (η y ζ) = x.sphereLinearization w v ha y ζ) :
+    (sphereSobolevSuccL hf 𝒜 p 0 (SobolevSection.ofContMDiffSection 𝒜 volume p (0 + 1) ξ) +
+        sphereSobolevK hf 𝒜 p w ((fun z ↦ v.mapVariation z, deriv v.χ 0), deriv v.e 0) :
+        SobolevSection 𝒜.tangentHom volume p 0) =
+      SobolevSection.ofContMDiffSection 𝒜.tangentHom volume p 0 η := by
+  set κ : Cₛ^((0 : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] G, fun y : OnePoint ℂ ↦
+      TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ]
+        ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+          (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
+            f).Fiber y⟯ :=
+    ContMDiffSection.ofLE (by simp)
+      (x.sphereSplittingForm w G hf ((fun z ↦ v.mapVariation z, deriv v.χ 0), deriv v.e 0))
+    with hκ
+  have hD : ∀ y, inhomogeneousLinearizedCauchyRiemannOperator f
+      (σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1))
+      (x.sphereFrozenTerm ha x.e) ξ y = (η - κ) y := fun y ↦ ContinuousLinearMap.ext fun ζ ↦
+    ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+      (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
+        f).fiberEquiv y |>.injective <| by
+      have h := sphereLinearization_eq_add (w := w) v hf hξ y ζ
+      rw [← hη, ← fiberEquiv_sphereSplittingForm_apply G hf] at h
+      simp only [ContMDiffSection.coe_sub, Pi.sub_apply, sub_apply, map_sub,
+        h, hκ, ContMDiffSection.coe_ofLE]
+      exact (add_sub_cancel_right _ _).symm
+  have hsum : η - κ + κ = η := sub_add_cancel η κ
+  rw [coe_sphereSobolevSuccL_ofContMDiffSection hf 𝒜 p 0 hD,
+    coe_sphereSobolevK, ← hκ, ← map_add, hsum]
 
 end SphereComponent
 

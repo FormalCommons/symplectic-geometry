@@ -272,7 +272,7 @@ theorem deriv_comp_readStable_negGradientFlow_ne_zero_of_mem_stableSet {ρ : ℝ
   -- A critical point is fixed by the flow, so in the stable set of `c` it is `c`; hence `x` is
   -- not critical, and the chart reads its orbit with nonzero velocity `u`, which `P` fixes.
   have hu : u ≠ 0 := deriv_comp_negGradientFlow_ne_zero g hf B.mem_maximalAtlas_one hx
-    fun hcrit ↦ hxc (Flow.eq_of_mem_stableSet (negGradientFlow_eq_self g hf hcrit) hxS)
+    fun hcrit ↦ hxc (eq_of_mem_criticalPoints_of_mem_stableSet_negGradientFlow g hf hcrit hxS)
   have hPu : B.P u = u := B.P_deriv_comp_negGradientFlow hS hx hxρ hxS
   -- The stable coordinate is a continuous linear map `Λ` of the chart value.
   set Λ : E →L[ℝ] B.stable :=
@@ -315,7 +315,7 @@ theorem deriv_comp_unstableEquivKer_readUnstable_negGradientFlow_ne_zero {ρ : �
   -- A critical point is fixed by the flow, so in the unstable set of `c` it is `c`; hence `x` is
   -- not critical, and the chart reads its orbit with nonzero velocity.
   have hu : u ≠ 0 := deriv_comp_negGradientFlow_ne_zero g hf B.mem_maximalAtlas_one hx
-    fun hcrit ↦ hxc (Flow.eq_of_mem_unstableSet (negGradientFlow_eq_self g hf hcrit) hxU)
+    fun hcrit ↦ hxc (eq_of_mem_criticalPoints_of_mem_unstableSet_negGradientFlow g hf hcrit hxU)
   -- Read in `ker P`, the unstable coordinate is the kernel component of the chart value in the
   -- splitting `B.rangeProdKerEquiv`, a continuous linear map of it, which fixes `u ∈ ker P`.
   have hd : HasDerivAt (fun t ↦ (B.rangeProdKerEquiv.symm (B.q (φ t x))).2)

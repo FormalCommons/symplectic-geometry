@@ -84,7 +84,10 @@ functorial in `φ`.
   (`EquivariantStructure.invariantPushforwardMap_comp_invariantPushforwardι`) and on sections
   (`EquivariantStructure.invariantPushforwardMap_hom_app_invariantPushforwardObjEquiv_symm_apply`),
   with the identity and composition laws, and the isomorphism
-  `EquivariantStructure.invariantPushforwardMapIso` that an equivariant isomorphism induces.
+  `EquivariantStructure.invariantPushforwardMapIso` that an equivariant isomorphism induces. The
+  identification `f_* (p_* F)^G ≅ (q_* F)^G` for `p ≫ f = q`
+  (`EquivariantStructure.invariantPushforwardPushforwardIso`) is natural for these morphisms
+  (`pushforward_map_invariantPushforwardMap_comp_invariantPushforwardPushforwardIso_hom`).
 -/
 
 public section
@@ -827,6 +830,28 @@ theorem invariantPushforwardMapIso_hom (φ : F₁ ≅ F₂) (hφ : IsHom e₁ e�
 theorem invariantPushforwardMapIso_inv (φ : F₁ ≅ F₂) (hφ : IsHom e₁ e₂ φ.hom) :
     (invariantPushforwardMapIso p hp φ hφ).inv = invariantPushforwardMap p hp φ.inv hφ.inv :=
   (rfl)
+
+variable {Z : TopCat.{u}} {f : X ⟶ Z} {q : Y ⟶ Z}
+
+/-- The isomorphism `invariantPushforwardPushforwardIso` of `f_* (p_* F)^G` with `(q_* F)^G`, for
+`p ≫ f = q`, is natural in equivariant morphisms `φ : F₁ ⟶ F₂`: it takes the pushforward along
+`f` of the morphism of invariant sections of `p_* F₁` and `p_* F₂` that `φ` induces to the one of
+`q_* F₁` and `q_* F₂`. -/
+@[reassoc]
+theorem pushforward_map_invariantPushforwardMap_comp_invariantPushforwardPushforwardIso_hom
+    (hφ : IsHom e₁ e₂ φ) (hpq : p ≫ f = q) :
+    (Sheaf.pushforward _ f).map (invariantPushforwardMap p hp φ hφ) ≫
+        (e₂.invariantPushforwardPushforwardIso p hp hpq).hom =
+      (e₁.invariantPushforwardPushforwardIso p hp hpq).hom ≫
+        invariantPushforwardMap q (hpq ▸ comp_apply_eq_of_apply_eq hp f) φ hφ := by
+  rw [← Iso.inv_comp_eq]
+  refine invariantPushforwardMap_unique _ _ hφ _ ?_
+  rw [Category.assoc, Category.assoc,
+    invariantPushforwardPushforwardIso_hom_comp_invariantPushforwardι, ← Functor.map_comp_assoc,
+    invariantPushforwardMap_comp_invariantPushforwardι, Functor.map_comp_assoc,
+    ← Functor.comp_map, (Sheaf.pushforwardCompIsoOfEq _ hpq).hom.naturality φ,
+    ← invariantPushforwardPushforwardIso_hom_comp_invariantPushforwardι_assoc,
+    Iso.inv_hom_id_assoc]
 
 end Invariants
 

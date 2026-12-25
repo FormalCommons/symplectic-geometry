@@ -245,10 +245,8 @@ orbit.** Let `g` strictly decrease along the orbit of every point that the flow 
 `g` strictly decreases along the orbit of a point of `Wᵘ(a) ∩ Wˢ(b)` with `a ≠ b`. -/
 theorem strictAnti_apply_flow_of_mem_unstableSet_inter_stableSet {a b x : α}
     (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ g (φ t y)) (hab : a ≠ b)
-    (hx : x ∈ unstableSet φ a ∩ stableSet φ b) : StrictAnti fun t ↦ g (φ t x) := by
-  refine hstrict x (not_forall.1 fun hfix ↦ hab ?_)
-  -- A rest point is the limit of its own orbit in both directions of time.
-  exact eq_of_mem_unstableSet_inter_stableSet_of_forall_eq hfix hx
+    (hx : x ∈ unstableSet φ a ∩ stableSet φ b) : StrictAnti fun t ↦ g (φ t x) :=
+  hstrict x (exists_apply_ne_of_mem_unstableSet_inter_stableSet_of_ne hx hab)
 
 /-- **A connecting orbit lies strictly between the values at its ends.** Let `g` strictly decrease
 along the orbit of every point that the flow `φ` moves, and be continuous at `a` and `b`. Then a
