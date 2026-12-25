@@ -22,6 +22,7 @@ import TauCeti.Geometry.Symplectic.Floer.Manifold.Pullback
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Regularity
 import TauCeti.Geometry.Symplectic.Floer.Rescaling.Manifold
 import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic.OnePoint
+import TauCeti.MeasureTheory.Integral.Bochner.Affine
 import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 import TauCeti.MeasureTheory.Measure.InterBall
 import TauCeti.MeasureTheory.Measure.Haar.Prod.Basic
@@ -110,12 +111,13 @@ The proof of the change of variables follows that of Tau Ceti's
 `∞` with that of its reading in the chart at `∞`.
 
 Composing a Möbius transformation `A` with a dilation `D : z ↦ λ z`, which fixes `∞`, changes the
-reading in the chart at `∞` by the scaling `y ↦ λ⁻¹ y` of the plane. By the change of variables
-`TauCeti.SmoothTwoForm.setIntegral_floerEnergyDensity_rescale`, the integral of its density over a
-bounded set `S` is that of a fixed integrable
-density over the image of `S`, which lies in a small ball about `0` for large `λ`. So the energy
-of that reading over `S` can be made as small as wanted, keeping the value at `∞`
-(`SmoothTwoForm.exists_smul_infty_eq_and_setIntegral_floerEnergyDensity_zero_invChart_lt`).
+reading in the chart at `∞` by the scaling `y ↦ λ⁻¹ y` of the plane. The density of the rescaled
+reading is the scaled density (`TauCeti.SmoothTwoForm.floerEnergyDensity_rescale`), so by the
+change of variables `LinearMap.integral_image_affine` the integral of its absolute value over a
+bounded set `S` is that of the absolute value of a fixed integrable density over the image of `S`,
+which lies in a small ball about `0` for large `λ`. So that integral can be made as small as
+wanted, keeping the value at `∞`
+(`SmoothTwoForm.exists_smul_infty_eq_and_setIntegral_abs_floerEnergyDensity_zero_invChart_lt`).
 
 ## Main results
 
@@ -139,9 +141,10 @@ of that reading over `S` can be made as small as wanted, keeping the value at `�
   the energies of non-overlapping parts of the two readings add up to at most that of the sphere.
 * `SmoothTwoForm.energy_eq_setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_inv`: the
   energy of the sphere is that of the two complementary discs.
-* `SmoothTwoForm.exists_smul_infty_eq_and_setIntegral_floerEnergyDensity_zero_invChart_lt`: a
-  Möbius reparametrization, with its value at `∞` kept, can be chosen so that a smooth sphere has
-  as little energy as wanted over a given bounded part of its chart at `∞`.
+* `SmoothTwoForm.exists_smul_infty_eq_and_setIntegral_abs_floerEnergyDensity_zero_invChart_lt`: a
+  Möbius reparametrization, with its value at `∞` kept, can be chosen so that the absolute value
+  of the energy density of a smooth sphere has as small an integral as wanted over a given bounded
+  part of its chart at `∞`.
 
 ## References
 
@@ -580,19 +583,20 @@ theorem energy_eq_setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_
     (floerEnergyDensity_zero ω v y).symm)
 
 omit [FiniteDimensional ℝ E] [I.Boundaryless] in
-/-- **A dilation puts little energy of a smooth sphere near `∞`.** Let `w` be a smooth map of the
-Riemann sphere, `A` a Möbius transformation, `S` a bounded set of the plane and
-`c > 0`. Then there is a Möbius transformation `B` with `B • ∞ = A • ∞` such that the Floer energy
-density with zero data of the reading `y ↦ w (B • invChart.symm y)` of `w` in the chart at `∞`, in
-the real coordinates `Complex.equivRealProdCLM`, has integral less than `c` over `S`. That density
-is integrable over the plane for every `B`
+/-- **A Möbius reparametrization of a smooth sphere, with the same value at `∞`, has little energy
+over a bounded part of its chart at `∞`.** Let `w` be a smooth map of the Riemann sphere, `A` a
+Möbius transformation, `S` a bounded set of the plane and `c > 0`. Then there is a Möbius
+transformation `B` with `B • ∞ = A • ∞` such that the absolute value of the Floer energy density
+with zero data of the reading `y ↦ w (B • invChart.symm y)` of `w` in the chart at `∞`, in the real
+coordinates `Complex.equivRealProdCLM`, has integral less than `c` over `S`. That density is
+integrable over the plane for every `B`
 (`integrable_floerEnergyDensity_zero_of_exists_forall_eq_smul`). -/
-theorem exists_smul_infty_eq_and_setIntegral_floerEnergyDensity_zero_invChart_lt
+theorem exists_smul_infty_eq_and_setIntegral_abs_floerEnergyDensity_zero_invChart_lt
     (hw : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w) (A : GL (Fin 2) ℂ) {S : Set (ℝ × ℝ)}
     (hSb : Bornology.IsBounded S) {c : ℝ} (hc : 0 < c) :
     ∃ B : GL (Fin 2) ℂ, B • (∞ : OnePoint ℂ) = A • ∞ ∧
-      ∫ y in S, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
-        (fun y ↦ w (B • invChart.symm (equivRealProdCLM.symm y))) y < c := by
+      ∫ y in S, |ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+        (fun y ↦ w (B • invChart.symm (equivRealProdCLM.symm y))) y| < c := by
   -- For a dilation `D`, the reading through `A * D` in the chart at `∞` is the reading `v` of `w`
   -- through `A * σ`, where `σ • z = 1 / z`, composed with a scaling of the plane.
   set σ : GL (Fin 2) ℂ := Matrix.GeneralLinearGroup.mkOfDetNeZero !![0, 1; 1, 0] (by simp)
@@ -602,11 +606,9 @@ theorem exists_smul_infty_eq_and_setIntegral_floerEnergyDensity_zero_invChart_lt
     integrable_floerEnergyDensity_zero_of_exists_forall_eq_smul hw ⟨A * σ, fun _ ↦ rfl⟩
   -- The balls about `0` of small radius `ε` carry less than `c` of `|f|`.
   have hlim : Filter.Tendsto (fun ε ↦ ∫ y in Metric.ball (0 : ℝ × ℝ) ε, |f y|)
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) :=
-    hf.abs.tendsto_setIntegral_nhds_zero (by
-      simpa [Function.comp_def] using
-        TauCeti.tendsto_measure_ball_nhdsGT_zero (μ := volume) (z := (0 : ℝ × ℝ))
-        ⟨1, one_pos, measure_ball_lt_top.ne⟩)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
+    simpa using (hf.abs.integrableOn (s := Set.univ)).tendsto_setIntegral_ball_nhds_zero
+      (0 : ℝ × ℝ) |>.mono_left nhdsWithin_le_nhds
   obtain ⟨ε, hεc, hε⟩ := ((hlim.eventually (gt_mem_nhds hc)).and self_mem_nhdsWithin).exists
   obtain ⟨r, hr, hSr⟩ := hSb.subset_ball_lt 0 0
   -- The dilation `D : z ↦ (r / ε) z` fixes `∞`, and is the scaling by `μ = ε / r` in the chart
@@ -617,9 +619,9 @@ theorem exists_smul_infty_eq_and_setIntegral_floerEnergyDensity_zero_invChart_lt
     (by simp [hμ.ne'])
   have hD : D • (∞ : OnePoint ℂ) = ∞ := by simp [D, smul_infty_eq_self_iff]
   have hread : (fun y ↦ w ((A * D) • invChart.symm (equivRealProdCLM.symm y))) =
-      fun y ↦ v (μ • y) := by
+      fun y ↦ v (0 + μ • y) := by
     funext y
-    simp only [v, _root_.map_smul, Complex.real_smul, mul_smul]
+    simp only [v, zero_add, _root_.map_smul, Complex.real_smul, mul_smul]
     congr 2
     rw [← invChart_symm_eq_smul]
     rcases eq_or_ne (equivRealProdCLM.symm y) 0 with h | h
@@ -629,9 +631,19 @@ theorem exists_smul_infty_eq_and_setIntegral_floerEnergyDensity_zero_invChart_lt
       rw [invChart_symm_of_ne_zero h, invChart_symm_of_ne_zero hμz, smul_some_eq_ite]
       simp [D, mul_comm]
   refine ⟨A * D, by rw [mul_smul, hD], ?_⟩
-  have himage := ω.setIntegral_floerEnergyDensity_rescale (Ks := fun _ _ ↦ 0)
-    (Kt := fun _ _ ↦ 0) (u := v) (c := 0) (ε := μ) S
-  simp only [mul_zero, zero_add] at himage
+  -- The integral of `|·|` of the rescaled density over `S` is that of `|f|` over the image of `S`.
+  have himage : ∫ y in S, |ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+      (fun y ↦ v (0 + μ • y)) y| = ∫ y in (fun y ↦ μ • y) '' S, |f y| := by
+    have h := LinearMap.integral_image_affine (μ • LinearMap.id) 0 (fun y ↦ |f y|) S volume
+    have hd := fun y ↦ ω.floerEnergyDensity_rescale (Ks := fun _ _ ↦ 0) (Kt := fun _ _ ↦ 0)
+      (u := v) (c := (0 : ℝ × ℝ)) (ε := μ) (w := y)
+    simp only [mul_zero] at hd
+    simp only [zero_add, LinearMap.smul_apply, LinearMap.id_apply] at h
+    rw [h]
+    refine integral_congr_ae (.of_forall fun y ↦ ?_)
+    beta_reduce
+    rw [hd, zero_add, abs_mul, LinearMap.det_smul, LinearMap.det_id, mul_one, smul_eq_mul,
+      Module.finrank_prod, Module.finrank_self, one_add_one_eq_two, abs_pow, abs_of_pos hμ]
   rw [hread, himage]
   -- The image of `S` lies in the ball of radius `ε` about `0`.
   have hsub : (fun y ↦ μ • y) '' S ⊆ Metric.ball 0 ε := by
@@ -639,12 +651,8 @@ theorem exists_smul_infty_eq_and_setIntegral_floerEnergyDensity_zero_invChart_lt
     rw [mem_ball_zero_iff, norm_smul, Real.norm_of_nonneg hμ.le]
     calc μ * ‖y‖ < μ * r := mul_lt_mul_of_pos_left (mem_ball_zero_iff.1 (hSr hy)) hμ
       _ = ε := div_mul_cancel₀ ε hr.ne'
-  calc ∫ y in (fun y ↦ μ • y) '' S, f y ≤ ∫ y in (fun y ↦ μ • y) '' S, |f y| :=
-        integral_mono hf.integrableOn hf.abs.integrableOn fun _ ↦ le_abs_self _
-    _ ≤ ∫ y in Metric.ball 0 ε, |f y| :=
-        setIntegral_mono_set hf.abs.integrableOn (.of_forall fun _ ↦ abs_nonneg _)
-          (.of_forall hsub)
-    _ < c := hεc
+  exact (setIntegral_mono_set hf.abs.integrableOn (.of_forall fun _ ↦ abs_nonneg _)
+    (.of_forall hsub)).trans_lt hεc
 
 end Charts
 
