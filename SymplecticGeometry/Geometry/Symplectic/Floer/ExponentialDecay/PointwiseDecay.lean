@@ -13,12 +13,12 @@ public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import TauCeti.Geometry.Symplectic.AlmostComplex
 import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Normed.Module.FiniteDimension
+import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.FDerivApply
 import SymplecticGeometry.Analysis.Complex.Wirtinger.PointwiseEstimate
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Coefficients
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.DiscEstimate
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Equation
 import TauCeti.Analysis.Calculus.SecondDerivative
-import TauCeti.Analysis.RCLike.OperatorNorm
 
 /-!
 # Pointwise decay of `∂ₛ∂ₛv` and `∂ₜ∂ₛv` for a Floer half-cylinder
@@ -67,6 +67,88 @@ namespace Floer
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
   {J' : ℝ → F → AlmostComplexStructure F} {X' : ℝ × F → F} {v : ℝ × ℝ → F} {a : ℝ}
 
+/-- The pointwise bound on the derivative of the right-hand side `g = ∂ₛf - (∂ₛA) ∂ₜw` of the
+equation of `∂ₛw`. Under the hypotheses of
+`exists_norm_fderiv_fderiv_coefficients_le_of_norm_le_exp`, there are `s₀` and `K ≥ 0` such that
+at every `z` with `s₀ ≤ z.re` where `w`, `A` and `f` are `C²`, if `‖v‖` and `‖Dw‖` are at most
+`B E` at `z`, with `0 ≤ B` and `E ≤ 1`, and `‖DA z‖ ≤ M`, then
+`‖Dg z‖ ≤ K (3 + B + B²) B E + (K (1 + B) + M) ‖D²w z‖`.
+It combines the bounds on `D²A` and `D²f` of that lemma with the product rule. -/
+private lemma exists_norm_fderiv_fderiv_apply_one_sub_le_of_floer {r κ C : ℝ} (hr : 0 < r)
+    (hκ : 0 < κ)
+    (hJ : ContDiffOn ℝ 3
+      (fun p : ℝ × F ↦ LinearMap.toContinuousLinearMap (J' p.1 p.2).toLinearMap)
+      (univ ×ˢ ball 0 r))
+    (hX : ContDiffOn ℝ 3 X' (univ ×ˢ ball 0 r))
+    (hJper : ∀ t x, J' (t + 1) x = J' t x) (hXper : ∀ t x, X' (t + 1, x) = X' (t, x))
+    (hX0 : ∀ t, X' (t, 0) = 0) (hv : ContDiffOn ℝ 2 v (Ioi a ×ˢ univ))
+    (hdecay : ∀ s t, a < s → ‖v (s, t)‖ ≤ C * Real.exp (-(κ * s))) :
+    ∃ s₀ K : ℝ, 0 ≤ K ∧ ∀ z : ℂ, s₀ ≤ z.re → ∀ {B M E : ℝ}, 0 ≤ B → E ≤ 1 →
+      ContDiffAt ℝ 2 (v ∘ equivRealProdCLM) z →
+      ContDiffAt ℝ 2
+        (fun z : ℂ ↦ LinearMap.toContinuousLinearMap (J' z.im (v (z.re, z.im))).toLinearMap) z →
+      ContDiffAt ℝ 2 (fun z : ℂ ↦ J' z.im (v (z.re, z.im)) (X' (z.im, v (z.re, z.im)))) z →
+      ‖v (z.re, z.im)‖ ≤ B * E → ‖fderiv ℝ (v ∘ equivRealProdCLM) z‖ ≤ B * E →
+      ‖fderiv ℝ
+        (fun z : ℂ ↦ LinearMap.toContinuousLinearMap (J' z.im (v (z.re, z.im))).toLinearMap) z‖ ≤
+        M →
+      ‖fderiv ℝ (fun z ↦
+          fderiv ℝ (fun z : ℂ ↦ J' z.im (v (z.re, z.im)) (X' (z.im, v (z.re, z.im)))) z 1 -
+          fderiv ℝ (fun z : ℂ ↦
+            LinearMap.toContinuousLinearMap (J' z.im (v (z.re, z.im))).toLinearMap) z 1
+            (fderiv ℝ (v ∘ equivRealProdCLM) z I)) z‖ ≤
+        K * (3 + B + B ^ 2) * B * E + (K * (1 + B) + M) *
+          ‖fderiv ℝ (fderiv ℝ (v ∘ equivRealProdCLM)) z‖ := by
+  obtain ⟨s₀, -, C₃, hC₃⟩ :=
+    exists_norm_fderiv_fderiv_coefficients_le_of_norm_le_exp hr hκ hJ hX hJper hXper hX0 hv hdecay
+  refine ⟨s₀, max C₃ 0, le_max_right _ _, fun z hz B M E hB0 hE1 hw hA hf hxBE hdBE hdA ↦ ?_⟩
+  obtain ⟨hDDA, hDDf⟩ := hC₃ z hz
+  set w := v ∘ equivRealProdCLM
+  set A : ℂ → F →L[ℝ] F :=
+    fun z ↦ LinearMap.toContinuousLinearMap (J' z.im (v (z.re, z.im))).toLinearMap
+  set f : ℂ → F := fun z ↦ J' z.im (v (z.re, z.im)) (X' (z.im, v (z.re, z.im)))
+  set C₃' := max C₃ 0
+  have hC₃' : 0 ≤ C₃' := le_max_right _ _
+  set d := ‖fderiv ℝ w z‖
+  set n := ‖fderiv ℝ (fderiv ℝ w) z‖
+  have hd0 : 0 ≤ d := norm_nonneg (fderiv ℝ w z)
+  have hn0 : 0 ≤ n := norm_nonneg (fderiv ℝ (fderiv ℝ w) z)
+  have hdB : d ≤ B := hdBE.trans (mul_le_of_le_one_right hB0 hE1)
+  have hd2 : d ^ 2 ≤ B * (B * E) := by nlinarith
+  have hd2' : d ^ 2 ≤ B ^ 2 := by nlinarith
+  have hP2f : ‖fderiv ℝ (fderiv ℝ f) z‖ ≤ C₃' * (B * E + B * E + B * (B * E) + n) :=
+    hDDf.trans ((mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)).trans
+      (mul_le_mul_of_nonneg_left (by linarith) hC₃'))
+  have hP2A := mul_le_mul (hDDA.trans ((mul_le_mul_of_nonneg_right (le_max_left _ _)
+    (by positivity)).trans (mul_le_mul_of_nonneg_left
+      (show 1 + d ^ 2 + n ≤ 1 + B ^ 2 + n by linarith) hC₃'))) hdBE hd0 (by positivity)
+  have hmn : ‖fderiv ℝ A z‖ * n ≤ M * n := mul_le_mul_of_nonneg_right hdA hn0
+  -- The norm of `Dg z`, from the product rule. The operator norms of the third-order term
+  -- `D²A z` are only reached through lemmas, since their instance is slow to find.
+  have hflip {H : Type _} [NormedAddCommGroup H] [NormedSpace ℝ H] (T : ℂ →L[ℝ] ℂ →L[ℝ] H)
+      (x : ℂ) : ‖T.flip x‖ ≤ ‖T‖ * ‖x‖ :=
+    (T.flip.le_opNorm x).trans_eq (by rw [T.opNorm_flip])
+  have hu : ‖fderiv ℝ w z I‖ ≤ d := (fderiv ℝ w z).unit_le_opNorm I (by simp)
+  have e1 := hflip (fderiv ℝ (fderiv ℝ f) z) 1
+  have e2 : ‖(fderiv ℝ A z 1).comp ((fderiv ℝ (fderiv ℝ w) z).flip I)‖ ≤ ‖fderiv ℝ A z‖ * n :=
+    (ContinuousLinearMap.opNorm_comp_le _ _).trans (mul_le_mul
+      ((fderiv ℝ A z).unit_le_opNorm 1 (by simp))
+      ((hflip _ I).trans_eq (by rw [norm_I, mul_one])) (norm_nonneg _)
+      (ContinuousLinearMap.opNorm_nonneg _))
+  have hR1 := hflip (fderiv ℝ (fderiv ℝ A) z) 1
+  rw [norm_one, mul_one] at e1 hR1
+  have e3 := ((fderiv ℝ (fderiv ℝ A) z).flip 1).flip.le_opNorm (fderiv ℝ w z I)
+  rw [ContinuousLinearMap.opNorm_flip] at e3
+  have e3' := mul_le_mul hR1 hu (norm_nonneg _) (ContinuousLinearMap.opNorm_nonneg _)
+  have hD := (norm_sub_le _ _).trans
+    (add_le_add e1 ((norm_add_le _ _).trans (add_le_add e2 (e3.trans e3'))))
+  rw [← ((hf.hasFDerivAt_fderiv_apply le_rfl 1).fun_sub ((hA.hasFDerivAt_fderiv_apply le_rfl
+    1).clm_apply (hw.hasFDerivAt_fderiv_apply le_rfl I))).fderiv] at hD
+  have hlast : C₃' * (B * E + B * E + B * (B * E) + n) + (M * n + C₃' * (1 + B ^ 2 + n) *
+      (B * E)) ≤ C₃' * (3 + B + B ^ 2) * B * E + (C₃' * (1 + B) + M) * n := by
+    nlinarith [mul_nonneg (mul_nonneg (mul_nonneg hC₃' hB0) hn0) (sub_nonneg.2 hE1)]
+  linarith
+
 /-- **Pointwise decay of the derivative of `∂ₛv` for a Floer half-cylinder.** Let `J'` and `X'`
 be of class `C³` on `univ ×ˢ ball 0 r` and `1`-periodic in `t`, with `J' t 0 = i`, and let `v`
 be smooth on `Ioi a ×ˢ univ`, solve `∂ₛv + J'(t, v) (∂ₜv - X'(t, v)) = 0` there, and satisfy
@@ -102,19 +184,17 @@ theorem exists_norm_fderiv_fderiv_apply_one_le_exp_of_floer {r κ C : ℝ} (hr :
     hJper hXper hJ0 hv heq hdecay
   have hX0 := eq_zero_of_floer_of_norm_add_norm_fderiv_le_exp hr hκ hJ.continuousOn
     hX.continuousOn heq hdecay
-  obtain ⟨s₀, -, C₃, hC₃⟩ := exists_norm_fderiv_fderiv_coefficients_le_of_norm_le_exp hr hκ hJ hX
+  obtain ⟨s₀, K₃, hK₃, hDg⟩ := exists_norm_fderiv_fderiv_apply_one_sub_le_of_floer hr hκ hJ hX
     hJper hXper hX0 (hv.of_le (by simp))
     (fun s t hs ↦ (le_add_of_nonneg_right (norm_nonneg _)).trans (hdecay s t hs))
+  lift K₃ to ℝ≥0 using hK₃
   obtain ⟨K, hK⟩ := hest isOpen_ball (isCompact_singleton (x := (0 : ℂ)))
     (singleton_subset_iff.2 (mem_ball_self one_pos)) M
-  set C₃' := max C₃ 0
   set C₂' := max C₂ 0
-  have hC₃' : 0 ≤ C₃' := le_max_right _ _
   have hB0 : (0 : ℝ) ≤ B := B.coe_nonneg
-  have hM0 : (0 : ℝ) ≤ M := M.coe_nonneg
   -- The constants of the bound on `Dg`.
-  set K₁ : ℝ := C₃' * (3 + B + B ^ 2) * B
-  set K₂ : ℝ := C₃' * (1 + B) + M
+  set K₁ : ℝ := K₃ * (3 + B + B ^ 2) * B
+  set K₂ : ℝ := K₃ * (1 + B) + M
   have hK₂ : 0 ≤ K₂ := by positivity
   set V := volume (ball (0 : ℂ) 1) ^ (4 : ℝ≥0∞).toReal⁻¹
   have hV : V ≠ (∞ : ℝ≥0∞) :=
@@ -139,15 +219,6 @@ theorem exists_norm_fderiv_fderiv_apply_one_le_exp_of_floer {r κ C : ℝ} (hr :
   have hA1 : DifferentiableOn ℝ A (ball c 1) := hA.differentiableOn (by norm_num)
   have hdir : ∀ e : ℂ, ContDiffOn ℝ ∞ (fun z ↦ fderiv ℝ w z e) (ball c 1) := fun e ↦
     (hw.fderiv_of_isOpen isOpen_ball (by simp)).clm_apply contDiffOn_const
-  have hddw : ∀ e : ℂ, ∀ z ∈ ball c 1,
-      HasFDerivAt (fun z ↦ fderiv ℝ w z e) ((fderiv ℝ (fderiv ℝ w) z).flip e) z := fun e z hz ↦
-    ((hw.contDiffAt (isOpen_ball.mem_nhds hz)).hasFDerivAt_fderiv_apply (by simp) e)
-  have hflip {H : Type _} [NormedAddCommGroup H] [NormedSpace ℝ H] (T : ℂ →L[ℝ] ℂ →L[ℝ] H)
-      (x : ℂ) : ‖T.flip x‖ ≤ ‖T‖ * ‖x‖ :=
-    (T.flip.le_opNorm x).trans_eq (by rw [T.opNorm_flip])
-  have happly {G H : Type _} [NormedAddCommGroup G] [NormedSpace ℝ G] [NormedAddCommGroup H]
-      [NormedSpace ℝ H] (T : G →L[ℝ] H) {x : G} (hx : ‖x‖ = 1) : ‖T x‖ ≤ ‖T‖ :=
-    (T.le_opNorm x).trans_eq (by rw [hx, mul_one])
   -- The equation of `ξ = ∂ₛw`, with right-hand side `g = ∂ₛf - (∂ₛA) ∂ₜw`.
   set ξ : ℂ → F := fun z ↦ fderiv ℝ w z 1
   set g : ℂ → F := fun z ↦ fderiv ℝ f z 1 - fderiv ℝ A z 1 (fderiv ℝ w z I)
@@ -155,78 +226,41 @@ theorem exists_norm_fderiv_fderiv_apply_one_le_exp_of_floer {r κ C : ℝ} (hr :
     fderiv_fderiv_apply_add_eq_of_forall_fderiv_add_eq isOpen_ball hw2 hA1 hfl hz 1
   -- Pointwise bounds on `ξ`, `g` and `Dg` on `ball c 1`.
   have hξB : ∀ z ∈ ball c 1, ‖ξ z‖ ≤ B * E := fun z hz ↦
-    (happly _ (by simp)).trans (hdwB z hz)
+    ((fderiv ℝ w z).unit_le_opNorm 1 (by simp)).trans (hdwB z hz)
   have hgB : ∀ z ∈ ball c 1, ‖g z‖ ≤ (1 + M) * B * E := fun z hz ↦ by
-    have h1 : ‖fderiv ℝ f z 1‖ ≤ B * E := (happly _ (by simp)).trans (hdfB z hz)
+    have h1 : ‖fderiv ℝ f z 1‖ ≤ B * E :=
+      ((fderiv ℝ f z).unit_le_opNorm 1 (by simp)).trans (hdfB z hz)
     have h2 : ‖fderiv ℝ A z 1 (fderiv ℝ w z I)‖ ≤ M * (B * E) :=
-      ((fderiv ℝ A z 1).le_opNorm _).trans (mul_le_mul ((happly _ (by simp)).trans (hdA z hz))
-        ((happly _ (by simp)).trans (hdwB z hz)) (norm_nonneg _) hM0)
+      ((fderiv ℝ A z 1).le_opNorm _).trans (mul_le_mul
+        (((fderiv ℝ A z).unit_le_opNorm 1 (by simp)).trans (hdA z hz))
+        (((fderiv ℝ w z).unit_le_opNorm I (by simp)).trans (hdwB z hz)) (norm_nonneg _)
+        M.coe_nonneg)
     calc ‖g z‖ ≤ B * E + M * (B * E) := (norm_sub_le _ _).trans (add_le_add h1 h2)
       _ = (1 + M) * B * E := by ring
   have hg1 : ContDiffOn ℝ 1 g (ball c 1) :=
     ((hf.fderiv_of_isOpen isOpen_ball (by norm_num)).clm_apply contDiffOn_const).sub
       (((hA.fderiv_of_isOpen isOpen_ball (by norm_num)).clm_apply contDiffOn_const).clm_apply
         ((hdir I).of_le (by simp)))
-  have hg' : ∀ z ∈ ball c 1, HasFDerivAt g ((fderiv ℝ (fderiv ℝ f) z).flip 1 -
-      ((fderiv ℝ A z 1).comp ((fderiv ℝ (fderiv ℝ w) z).flip I) +
-        ((fderiv ℝ (fderiv ℝ A) z).flip 1).flip (fderiv ℝ w z I))) z := fun z hz ↦
-    ((hf.contDiffAt (isOpen_ball.mem_nhds hz)).hasFDerivAt_fderiv_apply le_rfl 1).sub
-      (((hA.contDiffAt (isOpen_ball.mem_nhds hz)).hasFDerivAt_fderiv_apply le_rfl 1).clm_apply
-        (hddw I z hz))
-  have hDgB : ∀ z ∈ ball c 1, ‖fderiv ℝ g z‖ ≤ K₁ * E + K₂ * ‖fderiv ℝ (fderiv ℝ w) z‖ := by
-    intro z hz
-    obtain ⟨hDDA, hDDf⟩ := hC₃ z (hzs₀ z hz)
-    set d := ‖fderiv ℝ w z‖
-    set n := ‖fderiv ℝ (fderiv ℝ w) z‖
-    set x := ‖v (z.re, z.im)‖
-    have hd0 : 0 ≤ d := norm_nonneg (fderiv ℝ w z)
-    have hn0 : 0 ≤ n := norm_nonneg (fderiv ℝ (fderiv ℝ w) z)
-    have hdBE : d ≤ B * E := hdwB z hz
-    have hdB : d ≤ B := hdBE.trans (mul_le_of_le_one_right hB0 hE1)
-    have hxBE : x ≤ B * E := by simpa using hwB z hz
-    have hd2 : d ^ 2 ≤ B * (B * E) := by nlinarith
-    have hd2' : d ^ 2 ≤ B ^ 2 := by nlinarith
-    have hP2f : ‖fderiv ℝ (fderiv ℝ f) z‖ ≤ C₃' * (B * E + B * E + B * (B * E) + n) :=
-      hDDf.trans ((mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)).trans
-        (mul_le_mul_of_nonneg_left (by linarith) hC₃'))
-    have hP2A := mul_le_mul (hDDA.trans ((mul_le_mul_of_nonneg_right (le_max_left _ _)
-      (by positivity)).trans (mul_le_mul_of_nonneg_left
-        (show 1 + d ^ 2 + n ≤ 1 + B ^ 2 + n by linarith) hC₃'))) hdBE hd0 (by positivity)
-    have hmn : ‖fderiv ℝ A z‖ * n ≤ M * n := mul_le_mul_of_nonneg_right (hdA z hz) hn0
-    -- The norm of `Dg z`, from the formula of `hg'`. The operator norms of the third-order
-    -- term `D²A z` are only reached through lemmas, since their instance is slow to find.
-    have hu : ‖fderiv ℝ w z I‖ ≤ d := happly _ (by simp)
-    have e1 : ‖(fderiv ℝ (fderiv ℝ f) z).flip 1‖ ≤ ‖fderiv ℝ (fderiv ℝ f) z‖ :=
-      ((fderiv ℝ (fderiv ℝ f) z).flip.le_opNorm (1 : ℂ)).trans_eq
-        (by rw [ContinuousLinearMap.opNorm_flip, norm_one, mul_one])
-    have e2 : ‖(fderiv ℝ A z 1).comp ((fderiv ℝ (fderiv ℝ w) z).flip I)‖ ≤ ‖fderiv ℝ A z‖ * n :=
-      (ContinuousLinearMap.opNorm_comp_le _ _).trans (mul_le_mul (happly _ (by simp))
-        (((fderiv ℝ (fderiv ℝ w) z).flip.le_opNorm I).trans_eq
-          (by rw [ContinuousLinearMap.opNorm_flip, norm_I, mul_one]))
-        (norm_nonneg _) (ContinuousLinearMap.opNorm_nonneg _))
-    have hR1 := hflip (fderiv ℝ (fderiv ℝ A) z) (1 : ℂ)
-    rw [norm_one, mul_one] at hR1
-    have e3 := ((fderiv ℝ (fderiv ℝ A) z).flip 1).flip.le_opNorm (fderiv ℝ w z I)
-    rw [ContinuousLinearMap.opNorm_flip] at e3
-    have e3' := mul_le_mul hR1 hu (norm_nonneg _) (ContinuousLinearMap.opNorm_nonneg _)
-    have hD := (norm_sub_le _ _).trans
-      (add_le_add e1 ((norm_add_le _ _).trans (add_le_add e2 (e3.trans e3'))))
-    rw [← (hg' z hz).fderiv] at hD
-    have hlast : C₃' * (B * E + B * E + B * (B * E) + n) + (M * n + C₃' * (1 + B ^ 2 + n) *
-        (B * E)) ≤ K₁ * E + K₂ * n := by
-      nlinarith [mul_nonneg (mul_nonneg (mul_nonneg hC₃' hB0) hn0) (sub_nonneg.2 hE1)]
-    linarith
+  have hDgB : ∀ z ∈ ball c 1, ‖fderiv ℝ g z‖ ≤ K₁ * E + K₂ * ‖fderiv ℝ (fderiv ℝ w) z‖ :=
+    fun z hz ↦ (hDg z (hzs₀ z hz) hB0 hE1 (hw2.contDiffAt (isOpen_ball.mem_nhds hz))
+      (hA.contDiffAt (isOpen_ball.mem_nhds hz)) (hf.contDiffAt (isOpen_ball.mem_nhds hz))
+      (by simpa using hwB z hz) (hdwB z hz) (hdA z hz)).trans_eq (by ring)
   -- The `L⁴` norms over `ball c 1`.
   set μ := volume.restrict (ball c 1)
-  have hLp {G : Type _} [NormedAddCommGroup G] (h : ℂ → G) (hh : ContinuousOn h (ball c 1))
-      {D : ℝ} (hhB : ∀ z ∈ ball c 1, ‖h z‖ ≤ D) :
-      eLpNorm h 4 μ ≤ ENNReal.ofReal (V.toReal * D) := by
+  -- A pointwise bound gives an `L⁴` bound, first for real functions, then through their norms
+  -- for maps into `F`. A `have` fixes the universe of its codomain, hence the two steps.
+  have hLp (h : ℂ → ℝ) (hh : ContinuousOn h (ball c 1)) {D : ℝ}
+      (hhB : ∀ z ∈ ball c 1, ‖h z‖ ≤ D) : eLpNorm h 4 μ ≤ ENNReal.ofReal (V.toReal * D) := by
     refine (eLpNorm_le_of_ae_bound (hh.aestronglyMeasurable measurableSet_ball)
       (ae_restrict_of_forall_mem measurableSet_ball hhB)).trans_eq ?_
     rw [Measure.restrict_apply_univ, Measure.addHaar_ball_center, ENNReal.ofReal_mul
       ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hV]
-  have hξ4 := hLp ξ (hdir 1).continuousOn hξB
-  have hg4 := hLp g hg1.continuousOn hgB
+  have hLpF (h : ℂ → F) (hh : ContinuousOn h (ball c 1)) {D : ℝ}
+      (hhB : ∀ z ∈ ball c 1, ‖h z‖ ≤ D) : eLpNorm h 4 μ ≤ ENNReal.ofReal (V.toReal * D) := by
+    rw [← eLpNorm_norm _ (hh.aestronglyMeasurable measurableSet_ball)]
+    exact hLp _ hh.norm fun z hz ↦ (norm_norm (h z)).trans_le (hhB z hz)
+  have hξ4 := hLpF ξ (hdir 1).continuousOn hξB
+  have hg4 := hLpF g hg1.continuousOn hgB
   have hD4 : ∀ e : ℂ, ‖e‖ ≤ 1 →
       eLpNorm (fun z ↦ ‖fderiv ℝ (fun z ↦ fderiv ℝ w z e) z‖) 4 μ ≤ ENNReal.ofReal (C₂' * E) :=
     fun e he ↦ by
@@ -245,7 +279,9 @@ theorem exists_norm_fderiv_fderiv_apply_one_le_exp_of_floer {r κ C : ℝ} (hr :
             (ae_restrict_of_forall_mem measurableSet_ball fun z hz ↦ ?_)
           simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
           exact (hDgB z hz).trans (by
-            gcongr; exact (hw2.contDiffAt (isOpen_ball.mem_nhds hz)).norm_fderiv_fderiv_le_add)
+            gcongr
+            exact (hw2.contDiffAt
+              (isOpen_ball.mem_nhds hz)).norm_fderiv_fderiv_le_add_fderiv_apply_one_I)
       _ ≤ eLpNorm (fun _ ↦ K₁ * E) 4 μ + ‖K₂‖ₑ *
             (eLpNorm (fun z ↦ ‖fderiv ℝ (fun z ↦ fderiv ℝ w z 1) z‖) 4 μ +
               eLpNorm (fun z ↦ ‖fderiv ℝ (fun z ↦ fderiv ℝ w z I) z‖) 4 μ) := by
@@ -256,11 +292,8 @@ theorem exists_norm_fderiv_fderiv_apply_one_le_exp_of_floer {r κ C : ℝ} (hr :
       _ ≤ ENNReal.ofReal (V.toReal * (K₁ * E)) + ENNReal.ofReal K₂ *
             (ENNReal.ofReal (C₂' * E) + ENNReal.ofReal (C₂' * E)) := by
           gcongr
-          · refine (eLpNorm_le_of_ae_bound aestronglyMeasurable_const
-              (ae_restrict_of_forall_mem measurableSet_ball fun z _ ↦
-                (Real.norm_of_nonneg (by positivity)).le)).trans_eq ?_
-            rw [Measure.restrict_apply_univ, Measure.addHaar_ball_center, ENNReal.ofReal_mul
-              ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hV]
+          · exact hLp (fun _ : ℂ ↦ K₁ * E) continuousOn_const fun _ _ ↦
+              (Real.norm_of_nonneg (show 0 ≤ K₁ * E by positivity)).le
           · rw [Real.eNorm_eq_ofReal hK₂]
           · exact hD4 1 (by simp)
           · exact hD4 I (by simp)

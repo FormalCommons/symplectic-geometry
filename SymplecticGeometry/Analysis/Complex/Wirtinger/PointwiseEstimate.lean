@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Complex.Wirtinger.SecondDerivative
-import TauCeti.Analysis.Calculus.SecondDerivative
 import TauCeti.Analysis.RCLike.OperatorNorm
 
 /-!
@@ -34,8 +33,6 @@ only; no pointwise bound on `ξ` or `Dξ` enters.
   `SymplecticGeometry.exists_enorm_fderiv_le_eLpNorm_preimage_sub`: the second and the third
   results on the translates `(· - c) ⁻¹' K ⊆ (· - c) ⁻¹' U`, with constants that do not depend
   on `c`.
-* `ContDiffAt.norm_fderiv_fderiv_le_add`: the norm of the second derivative of a map on `ℂ` is
-  at most the sum of those of the derivatives of `∂ₛu` and `∂ₜu`.
 
 The first is the interior estimate `TauCeti.exists_eLpNorm_fderiv_le_of_norm_sub_I_smul_le`,
 with no zeroth-order term, written for the equation: the operator `(∂ₛξ + A ∂ₜξ) / 2` of that
@@ -56,8 +53,10 @@ the `Lᵖ` bounds on `∂ₑξ` and `D(∂ₑξ)` into a bound on `‖∂ₑξ(z
 
 The last two are the second and the third moved to the translates of `K` and `U` by
 `z ↦ z + c`, which preserves `volume`
-(`MeasureTheory.MeasurePreserving.eLpNorm_comp_restrict_preimage`), so their constants are those
-of the second and the third.
+(`MeasureTheory.eLpNorm_comp_add_right_restrict_preimage`, from Tau Ceti's
+`MeasureTheory.MeasurePreserving.eLpNorm_comp_restrict_preimage`), so their constants are those
+of the second and the third. Both carry their hypotheses from the translate of `U` to `U` by
+`SymplecticGeometry.forall_fderiv_add_eq_comp_add_right`.
 
 The regularity of `ξ` is that of the interior estimate, which asks for maps smooth on `U`.
 
@@ -74,17 +73,6 @@ open Complex MeasureTheory Metric Set
 open scoped ENNReal NNReal ContDiff
 
 namespace SymplecticGeometry
-
-/-- The second derivative of a map `u : ℂ → G` that is `C²` at `z` has norm at most the sum of
-the norms of the derivatives of `∂ₛu` and `∂ₜu` at `z`. -/
-theorem _root_.ContDiffAt.norm_fderiv_fderiv_le_add {G : Type*} [NormedAddCommGroup G]
-    [NormedSpace ℝ G] {u : ℂ → G} {z : ℂ} (hu : ContDiffAt ℝ 2 u z) :
-    ‖fderiv ℝ (fderiv ℝ u) z‖ ≤
-      ‖fderiv ℝ (fun z ↦ fderiv ℝ u z 1) z‖ + ‖fderiv ℝ (fun z ↦ fderiv ℝ u z I) z‖ := by
-  rw [(hu.hasFDerivAt_fderiv_apply le_rfl 1).fderiv, (hu.hasFDerivAt_fderiv_apply le_rfl I).fderiv,
-    ← ContinuousLinearMap.opNorm_flip]
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun e ↦ ?_
-  simpa using (fderiv ℝ (fderiv ℝ u) z).flip.norm_apply_le_norm_one_add_norm_I e
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
 
@@ -284,6 +272,41 @@ theorem exists_enorm_fderiv_le_eLpNorm {p : ℝ≥0} (hp : 2 < p) :
         hop.trans (add_le_add (hdir 1 (by simp)) (hdir I (by simp)))
     _ = ((2 * (C₃ * (C₁ + C₂)) : ℝ≥0) : ℝ≥0∞) * S := by push_cast; ring
 
+/-- Translation by `c` preserves the `Lᵖ` seminorm on a set: for a right-invariant measure, the
+seminorm of `g (· + c)` on the preimage of `s` under `z ↦ z + c` is that of `g` on `s`. -/
+theorem _root_.MeasureTheory.eLpNorm_comp_add_right_restrict_preimage {G ε : Type*}
+    [AddGroup G] [MeasurableSpace G] [MeasurableAdd G] [TopologicalSpace ε] [ContinuousENorm ε]
+    (μ : Measure G) [μ.IsAddRightInvariant] (g : G → ε) (c : G) (p : ℝ≥0∞) (s : Set G) :
+    eLpNorm (fun z ↦ g (z + c)) p (μ.restrict ((· + c) ⁻¹' s)) = eLpNorm g p (μ.restrict s) :=
+  (measurePreserving_add_right μ c).eLpNorm_comp_restrict_preimage
+    (measurableEmbedding_addRight c) g p s
+
+omit [CompleteSpace F] in
+/-- The hypotheses of the interior estimates on the translate `(· - c) ⁻¹' U` of `U` by `c`
+become the same hypotheses on `U` under the translation `z ↦ z + c`. If `ξ` is smooth and `A`
+differentiable on `(· - c) ⁻¹' U`, with `‖A z w - i w‖ ≤ δ ‖w‖`, `‖DA‖ ≤ M` and
+`∂ₛξ + A(z) ∂ₜξ = f(z)` there, then `ξ (· + c)` is smooth and `A (· + c)` differentiable on `U`,
+and for `z ∈ U`, `‖A (z + c) w - i w‖ ≤ δ ‖w‖`, `‖D(A (· + c))(z)‖ ≤ M` and
+`∂ₛ(ξ (· + c))(z) + A(z + c) ∂ₜ(ξ (· + c))(z) = f(z + c)`. -/
+theorem forall_fderiv_add_eq_comp_add_right {U : Set ℂ} {δ M : ℝ≥0} (c : ℂ) {ξ f : ℂ → F}
+    {A : ℂ → F →L[ℝ] F} (hξ : ContDiffOn ℝ ∞ ξ ((· - c) ⁻¹' U))
+    (hA : DifferentiableOn ℝ A ((· - c) ⁻¹' U))
+    (hAI : ∀ z ∈ (· - c) ⁻¹' U, ∀ w, ‖A z w - I • w‖ ≤ δ * ‖w‖)
+    (hdA : ∀ z ∈ (· - c) ⁻¹' U, ‖fderiv ℝ A z‖ ≤ M)
+    (heq : ∀ z ∈ (· - c) ⁻¹' U, fderiv ℝ ξ z 1 + A z (fderiv ℝ ξ z I) = f z) :
+    ContDiffOn ℝ ∞ (fun z ↦ ξ (z + c)) U ∧ DifferentiableOn ℝ (fun z ↦ A (z + c)) U ∧
+      (∀ z ∈ U, ∀ w, ‖A (z + c) w - I • w‖ ≤ δ * ‖w‖) ∧
+      (∀ z ∈ U, ‖fderiv ℝ (fun z ↦ A (z + c)) z‖ ≤ M) ∧
+      ∀ z ∈ U, fderiv ℝ (fun z ↦ ξ (z + c)) z 1 +
+        A (z + c) (fderiv ℝ (fun z ↦ ξ (z + c)) z I) = f (z + c) := by
+  have hmem : ∀ z ∈ U, z + c ∈ (· - c) ⁻¹' U := fun z hz ↦ by simpa using hz
+  have htrans : ContDiffOn ℝ ∞ (fun z : ℂ ↦ z + c) U :=
+    (contDiff_id.add contDiff_const).contDiffOn
+  refine ⟨hξ.comp htrans hmem, hA.comp (htrans.differentiableOn (by simp)) hmem,
+    fun z hz ↦ hAI _ (hmem z hz), fun z hz ↦ ?_, fun z hz ↦ ?_⟩
+  · simpa only [fderiv_comp_add_right] using hdA _ (hmem z hz)
+  · simpa only [fderiv_comp_add_right] using heq _ (hmem z hz)
+
 /-- **Interior `Lᵖ` bound on second derivatives, uniform under translation.** For `1 < p < ∞`
 there is `δ > 0` with the following property. For `U ⊆ ℂ` open, `K ⊆ U` compact and `M ≥ 0`
 there is a constant `C`, the same for every `c`, such that whenever a map `ξ` smooth on the
@@ -313,31 +336,16 @@ theorem exists_eLpNorm_fderiv_fderiv_apply_preimage_sub_le_eLpNorm {p : ℝ≥0�
   refine ⟨C, fun c ξ f A hξ hA hAI hdA heq e he ↦ ?_⟩
   -- The translation `z ↦ z + c` carries `U` and `K` to their translates by `c`.
   have hpre : ∀ s : Set ℂ, (· + c) ⁻¹' ((· - c) ⁻¹' s) = s := fun s ↦ by ext; simp
-  have hmem : ∀ z ∈ U, z + c ∈ (· - c) ⁻¹' U := fun z hz ↦ by simpa using hz
-  have htr {E : Type _} [NormedAddCommGroup E] (g : ℂ → E) (s : Set ℂ) :
-      eLpNorm (fun z ↦ g (z + c)) p (volume.restrict ((· + c) ⁻¹' s)) =
-        eLpNorm g p (volume.restrict s) :=
-    (measurePreserving_add_right volume c).eLpNorm_comp_restrict_preimage
-      (measurableEmbedding_addRight c) _ p _
-  have htrans : ContDiffOn ℝ ∞ (fun z : ℂ ↦ z + c) U :=
-    (contDiff_id.add contDiff_const).contDiffOn
-  have hξ' : ContDiffOn ℝ ∞ (fun z ↦ ξ (z + c)) U := hξ.comp htrans hmem
-  have hA' : DifferentiableOn ℝ (fun z ↦ A (z + c)) U :=
-    hA.comp (htrans.differentiableOn (by simp)) hmem
-  have hdξ : ∀ z, fderiv ℝ (fun z ↦ ξ (z + c)) z = fderiv ℝ ξ (z + c) := fun z ↦
-    fderiv_comp_add_right c
+  obtain ⟨hξ', hA', hAI', hdA', heq'⟩ := forall_fderiv_add_eq_comp_add_right c hξ hA hAI hdA heq
   have hdζ : fderiv ℝ (fun z ↦ fderiv ℝ (fun z ↦ ξ (z + c)) z e) =
       fun z ↦ fderiv ℝ (fun z ↦ fderiv ℝ ξ z e) (z + c) := by
-    simp only [hdξ]
+    simp only [fderiv_comp_add_right]
     exact funext fun z ↦ fderiv_comp_add_right (f := fun z ↦ fderiv ℝ ξ z e) c
   have hdf : fderiv ℝ (fun z ↦ f (z + c)) = fun z ↦ fderiv ℝ f (z + c) :=
     funext fun z ↦ fderiv_comp_add_right c
-  have key := hC (fun z ↦ ξ (z + c)) (fun z ↦ f (z + c)) (fun z ↦ A (z + c)) hξ' hA'
-    (fun z hz ↦ hAI _ (hmem z hz))
-    (fun z hz ↦ by simpa only [fderiv_comp_add_right] using hdA _ (hmem z hz))
-    (fun z hz ↦ by simpa only [hdξ] using heq _ (hmem z hz)) e he
-  rw [hdζ, hdf, ← hpre K, ← hpre U, htr, htr, htr, htr] at key
-  exact key
+  have key := hC _ _ _ hξ' hA' hAI' hdA' heq' e he
+  rw [hdζ, hdf, ← hpre K, ← hpre U] at key
+  simpa only [eLpNorm_comp_add_right_restrict_preimage] using key
 
 /-- **Pointwise interior `C¹` bound, uniform under translation.** For `2 < p < ∞` there is
 `δ > 0` with the following property. For `U ⊆ ℂ` open, `K ⊆ U` compact and `M ≥ 0` there is a
@@ -364,27 +372,12 @@ theorem exists_enorm_fderiv_le_eLpNorm_preimage_sub {p : ℝ≥0} (hp : 2 < p) :
   refine ⟨C, fun c ξ f A hξ hA hAI hdA heq z hz ↦ ?_⟩
   -- The translation `z ↦ z + c` carries `U` to its translate by `c`.
   have hpre : (· + c) ⁻¹' ((· - c) ⁻¹' U) = U := by ext; simp
-  have hmem : ∀ z ∈ U, z + c ∈ (· - c) ⁻¹' U := fun z hz ↦ by simpa using hz
-  have htr {E : Type _} [NormedAddCommGroup E] (g : ℂ → E) (s : Set ℂ) :
-      eLpNorm (fun z ↦ g (z + c)) p (volume.restrict ((· + c) ⁻¹' s)) =
-        eLpNorm g p (volume.restrict s) :=
-    (measurePreserving_add_right volume c).eLpNorm_comp_restrict_preimage
-      (measurableEmbedding_addRight c) _ p _
-  have htrans : ContDiffOn ℝ ∞ (fun z : ℂ ↦ z + c) U :=
-    (contDiff_id.add contDiff_const).contDiffOn
-  have hξ' : ContDiffOn ℝ ∞ (fun z ↦ ξ (z + c)) U := hξ.comp htrans hmem
-  have hA' : DifferentiableOn ℝ (fun z ↦ A (z + c)) U :=
-    hA.comp (htrans.differentiableOn (by simp)) hmem
-  have hdξ : ∀ z, fderiv ℝ (fun z ↦ ξ (z + c)) z = fderiv ℝ ξ (z + c) := fun z ↦
-    fderiv_comp_add_right c
+  obtain ⟨hξ', hA', hAI', hdA', heq'⟩ := forall_fderiv_add_eq_comp_add_right c hξ hA hAI hdA heq
   have hdf : fderiv ℝ (fun z ↦ f (z + c)) = fun z ↦ fderiv ℝ f (z + c) :=
     funext fun z ↦ fderiv_comp_add_right c
-  have key := hC (fun z ↦ ξ (z + c)) (fun z ↦ f (z + c)) (fun z ↦ A (z + c)) hξ' hA'
-    (fun z hz ↦ hAI _ (hmem z hz))
-    (fun z hz ↦ by simpa only [fderiv_comp_add_right] using hdA _ (hmem z hz))
-    (fun z hz ↦ by simpa only [hdξ] using heq _ (hmem z hz)) (z - c) hz
-  rw [hdξ, sub_add_cancel, hdf, ← hpre, htr, htr, htr] at key
-  exact key
+  have key := hC _ _ _ hξ' hA' hAI' hdA' heq' (z - c) hz
+  rw [fderiv_comp_add_right, sub_add_cancel, hdf, ← hpre] at key
+  simpa only [eLpNorm_comp_add_right_restrict_preimage] using key
 
 end SymplecticGeometry
 
