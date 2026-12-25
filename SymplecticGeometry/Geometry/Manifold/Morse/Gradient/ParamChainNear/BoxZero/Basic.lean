@@ -286,13 +286,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
   have hy₀r : ‖y₀‖ ≤ D.r 0 :=
     mem_closedBall_zero_iff.1 (hS₀r (mem_of_mem_nhdsWithin (by simp) hS₀))
   -- The broken chain leaves box `0` at a point read on the unstable factor.
-  have hmem0 : ((0 : Fin (n + 1) → ℝ), s, v₀) ∈ (univ.pi fun _ ↦ Icc 0 a₀) ×ˢ
-      (S ×ˢ closedBall (0 : (D.B n).unstable)
-        (({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).r n)) :=
-    ⟨fun _ _ ↦ ⟨le_rfl, ht.isGluingChart.isParamChart.pos.le⟩, hb.s_mem, hb.v₀_mem_closedBall⟩
-  have hτP : (P (0, s, v₀)).2.1 = 0 := ht.isGluingChart.isParamChart.snd_fst _ hmem0
-  obtain ⟨v₁, hv₁, hP0⟩ := BoxChainData.exists_apply_eq_of_mem_paramChains _
-    (ht.isGluingChart.isParamChart.mem_paramChains _ hmem0) (j := 0) (by rw [hτP, Pi.zero_apply])
+  obtain ⟨v₁, hv₁, hP0⟩ := hb.exists_exit_eq_read 0
   have hfe := hb.entrance_zero_mem_Ioo hp
   have hoq := hb.exit_zero_mem_Ico hnq
   have hc : f (D.c 1) ∈ Ioo (f ((P (0, s, v₀)).2.2 0).2) (f ((P (0, s, v₀)).2.2 0).1) :=
@@ -300,7 +294,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
   obtain ⟨N', hN', hpiece⟩ := ht.exists_nhds_eventually_exists_mem_boxPieces hb hisol hΦ 0 hr
     (ht.r_zero ▸ ht.isBoxFlow (Nat.zero_le n)) hread hnd hSt hUn hfe.2.le hoq.1 hc hy₀r he₀
     (hb.entrance_mem_stableSet 0) ((mem_closedBall_zero_iff.1 hv₁).trans (ht.r_le 0))
-    (congrArg Prod.snd hP0) (hb.exit_mem_unstableSet 0) (lt_min ha hδ) hV
+    hP0 (hb.exit_mem_unstableSet 0) (lt_min ha hδ) hV
   filter_upwards [ht.eventually_exists_read_mem_orbit_entrance_zero hb hisol hp he₀ hd hH₀ hS₀
       hS₀r hρ₀ hρ₀r hN' hN, hpiece,
     IsGluingTower.eventually_brokenTrajectoryTransitTime_entrance_exit_eq_top_iff hb hisol 0

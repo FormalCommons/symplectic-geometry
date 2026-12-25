@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainAlong
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBase
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Level
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BoxZero
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BoxZero.Basic
 
 /-!
 # The gluing through several boxes: the chain through box `0` near a broken chain that ends at
@@ -135,18 +135,11 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
       (D.B 0).q.target :=
     ht.r_zero ▸ ht.mapsTo_addL (Nat.zero_le n)
   -- The broken chain leaves box `0` at a point read on the unstable factor.
-  have hmem0 : ((0 : Fin (n + 1) → ℝ), s, v₀) ∈ (univ.pi fun _ ↦ Icc 0 a₀) ×ˢ
-      (S ×ˢ closedBall (0 : (D.B n).unstable)
-        (({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).r n)) :=
-    ⟨fun _ _ ↦ ⟨le_rfl, ht.isGluingChart.isParamChart.pos.le⟩, hb.s_mem, hb.v₀_mem_closedBall⟩
-  have hτP : (P (0, s, v₀)).2.1 = 0 := ht.isGluingChart.isParamChart.snd_fst _ hmem0
-  obtain ⟨v₁, hv₁, hP0⟩ := BoxChainData.exists_apply_eq_of_mem_paramChains _
-    (ht.isGluingChart.isParamChart.mem_paramChains _ hmem0) (j := 0) (by rw [hτP, Pi.zero_apply])
+  obtain ⟨v₁, hv₁, hP0⟩ := hb.exists_exit_eq_read 0
   have hfe := hb.entrance_zero_mem_Ioo hp
   have hc1 : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f := hb.c_mem_criticalPoints 0 (Nat.zero_le n)
   -- The exit point `o` lies on or below the level of `q`, and is `q` if it lies on that level.
   set o := ((P (0, s, v₀)).2.2 0).2
-  have ho₁ : o = (D.B 0).read (0, v₁) := congrArg Prod.snd hP0
   have hoq : f o ≤ f q := hq ▸ hb.exit_le_c 0
   have ho_eq : f q ≤ f o → o = q := fun hqo ↦ by
     have hfo : f o ∈ Icc (f q) (f p) := ⟨hqo, hoq.trans (hb.le_entrance 0 |>.trans hfe.2.le)⟩
@@ -198,7 +191,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
     dsimp only
     rw [hγ, ht.boxPieces_zero, D.boxPieces_of_nonpos le_rfl]
     refine ⟨v₁, (mem_closedBall_zero_iff.2 ((mem_closedBall_zero_iff.1 hv₁).trans (ht.r_le 0))),
-      mem_univ _, Prod.ext ?_ ho₁⟩
+      mem_univ _, Prod.ext ?_ hP0⟩
     rw [← hz2]
   · -- The first point lies on the orbit of the point of `u` on the level of that of the chain.
     have h1 := hfst hI
