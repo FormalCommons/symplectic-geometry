@@ -504,14 +504,15 @@ theorem regLocusStalkMap_mul {I : Finset A} (x : 𝒜.regLocus I) (g h : (α : I
   exact orientationSheafStalkEndOfIsHomeomorph_comp k
     (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) _ _ _ _ _ _ _ _
 
-/-- For `g ∈ Γ_I` fixing a point `x` of `X_I^reg`, the action of `g` on the stalk at `x` through
-the equivariant structure `regLocusOrientationSheafEquivariantStructure` is the stalk map
-`regLocusStalkMap` of `g` at `x`. -/
+/-- For `g ∈ Γ_I` fixing a point `x` of `X_I^reg` (`hg : regLocusAct I g x = x`), the action of
+`g` on the stalk at `x` through the equivariant structure
+`regLocusOrientationSheafEquivariantStructure` is the stalk map `regLocusStalkMap` of `g` at `x`,
+whose fixed-point hypothesis in `T I` is derived from `hg`. -/
 theorem stalkAction_regLocusOrientationSheafEquivariantStructure {I : Finset A}
-    (x : 𝒜.regLocus I) (g : (α : I) → Γ α) (hg : act I g x = x) :
-    (𝒜.regLocusOrientationSheafEquivariantStructure k I).stalkAction
-        (Subtype.ext ((𝒜.coe_regLocusAct_apply I g x).trans hg)) =
-      𝒜.regLocusStalkMap k x g hg := by
+    {x : 𝒜.regLocus I} {g : (α : I) → Γ α} (hg : 𝒜.regLocusAct I g x = x) :
+    (𝒜.regLocusOrientationSheafEquivariantStructure k I).stalkAction hg =
+      𝒜.regLocusStalkMap k x g
+        ((𝒜.coe_regLocusAct_apply I g x).symm.trans (congrArg Subtype.val hg)) := by
   rw [regLocusOrientationSheafEquivariantStructure_def, regLocusStalkMap_def]
   let := 𝒜.regLocusChartedSpace I
   exact stalkAction_orientationSheafEquivariantStructure k _ _ _
