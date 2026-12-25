@@ -236,14 +236,13 @@ theorem deformationCirclePairHomeomorph_symm_apply (I : Finset A) {J B : Finset 
     (p : 𝒜.deformationSpace I hJB) : (𝒮.deformationCirclePairHomeomorph hK I hJB).symm p = p :=
   (rfl)
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
 /-- The circle acts on the deformation circle pair of `K` by `deformationCircleAction`. -/
+@[simp]
 theorem act_deformationCirclePair_fst_apply (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
     (z : Circle) (p : 𝒜.deformationSpace I hJB) :
-    TopPair.Hom.fst (CirclePair.act (𝒮.deformationCirclePair hK I hJB) z) p =
-      𝒮.deformationCircleAction I hJB z p :=
+    Eq (α := 𝒜.deformationSpace I hJB)
+      (TopPair.Hom.fst (CirclePair.act (𝒮.deformationCirclePair hK I hJB) z) p)
+      (𝒮.deformationCircleAction I hJB z p) :=
   letI := 𝒮.deformationMulAction I hJB
   haveI := 𝒮.deformationContinuousSMul I hJB
   (CirclePair.of_act_fst_apply _ _ (𝒮.mapsTo_smul_compl_deformationSupport hK I hJB) z p).trans
@@ -322,15 +321,14 @@ theorem forget_map_deformationCirclePairFunctor_map (I : Finset A) {J B : Finset
     (𝒮.mapsTo_smul_compl_deformationSupport hK I hJB) _ g).trans
     (𝒜.deformationPairFunctor_map I hJB K g).symm
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
 /-- The element `g` of `Γ_B` acts on the deformation circle pair of `K` by
 `deformationAction g`. -/
+@[simp]
 theorem forget_map_deformationCirclePairFunctor_map_fst_apply (I : Finset A) {J B : Finset A}
     (hJB : J ⊆ B) (g : (α : B) → Γ α) (p : 𝒜.deformationSpace I hJB) :
-    TopPair.Hom.fst (CirclePair.forget.map ((𝒮.deformationCirclePairFunctor hK I hJB).map
-      (X := SingleObj.star _) (Y := SingleObj.star _) g)) p = 𝒜.deformationAction I hJB g p := by
+    Eq (α := 𝒜.deformationSpace I hJB)
+      (TopPair.Hom.fst (CirclePair.forget.map ((𝒮.deformationCirclePairFunctor hK I hJB).map
+        (X := SingleObj.star _) (Y := SingleObj.star _) g)) p) (𝒜.deformationAction I hJB g p) := by
   rw [forget_map_deformationCirclePairFunctor_map]
   -- The two sides of Tau Ceti's lemma type the pair as Tau Ceti's, which is this one by definition.
   exact 𝒜.deformationPairFunctor_map_fst_apply I hJB K g p
@@ -389,14 +387,12 @@ theorem forget_map_deformationCirclePairRestriction_app (I : Finset A) {J B : Fi
     (𝒮.mapsTo_smul_compl_deformationSupport hK I hJB) _ _ _ Y).trans
     (𝒜.deformationPairRestriction_app I hJB h Y).symm
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
 /-- The restriction of the deformation circle pairs is the identity on `D_(I,J,B)`. -/
+@[simp]
 theorem forget_map_deformationCirclePairRestriction_app_fst_apply (I : Finset A) {J B : Finset A}
     (hJB : J ⊆ B) (h : K ⊆ L) (Y : SingleObj ((α : B) → Γ α)) (p : 𝒜.deformationSpace I hJB) :
-    TopPair.Hom.fst (CirclePair.forget.map
-      ((𝒮.deformationCirclePairRestriction hK hL I hJB h).app Y)) p = p := by
+    Eq (α := 𝒜.deformationSpace I hJB) (TopPair.Hom.fst (CirclePair.forget.map
+      ((𝒮.deformationCirclePairRestriction hK hL I hJB h).app Y)) p) p := by
   rw [forget_map_deformationCirclePairRestriction_app]
   -- The two sides of Tau Ceti's lemma type the pair as Tau Ceti's, which is this one by definition.
   exact 𝒜.deformationPairRestriction_app_fst_apply I hJB h Y p
@@ -459,16 +455,14 @@ theorem forget_map_deformationCirclePairArrow_app {I I' J J' B : Finset A} (hII'
     (Y := TopCat.of (𝒜.deformationSpace I' (hJ'J.trans hJB))) _ _ _ _ Y).trans
     (𝒜.deformationPairArrow_app hII' hI'J' hJ'J hJB K Y).symm
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
 /-- The comparison of deformation circle pairs is the comparison map of deformation spaces. -/
+@[simp]
 theorem forget_map_deformationCirclePairArrow_app_fst_apply {I I' J J' B : Finset A}
     (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B)
     (Y : SingleObj ((α : B) → Γ α)) (p : 𝒜.deformationSpace I hJB) :
-    TopPair.Hom.fst (CirclePair.forget.map
-      ((𝒮.deformationCirclePairArrow hK hII' hI'J' hJ'J hJB).app Y)) p =
-      𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p 0 := by
+    Eq (α := 𝒜.deformationSpace I' (hJ'J.trans hJB)) (TopPair.Hom.fst (CirclePair.forget.map
+      ((𝒮.deformationCirclePairArrow hK hII' hI'J' hJ'J hJB).app Y)) p)
+      (𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p 0) := by
   rw [forget_map_deformationCirclePairArrow_app]
   -- The two sides of Tau Ceti's lemma type the pair as Tau Ceti's, which is this one by definition.
   exact 𝒜.deformationPairArrow_app_fst_apply hII' hI'J' hJ'J hJB K Y p
