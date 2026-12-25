@@ -34,10 +34,9 @@ of `X`, with its stratum subcomplexes, is one
 a retriangulation triangulate the closed strata. The cell that such a PL triangulation triangulates
 is `SymplecticGeometry.PLCell.PLTriangulation.toPLCell`.
 
-The file also reads the strata of any stratified PL triangulation on a retriangulation of its
-triangulation, through the subcomplexes over its own
-(`OrderedTriangulation.StratifiedPLTriangulation.stratum_le_iff_mem_subcomplexOver`);
-`ofRetriangulation` is the case of `refl`.
+That `ofRetriangulation` triangulates the closed strata is the case of `refl` of
+`OrderedTriangulation.StratifiedPLTriangulation.stratum_le_iff_mem_subcomplexOver`, in
+`SymplecticGeometry/Topology/PL/Triangulation/Restrict/Retriangulation.lean`.
 
 ## Main definitions
 
@@ -63,24 +62,6 @@ noncomputable section
 open Geometry.SimplicialComplex (Vertex)
 
 namespace SymplecticGeometry
-
-namespace OrderedTriangulation.StratifiedPLTriangulation
-
-variable {M : Type*} [TopologicalSpace M] {I : Type*} [Preorder I] {t₀ : OrderedTriangulation M}
-  {stratum : M → I} (T : t₀.StratifiedPLTriangulation stratum)
-
-/-- **The strata of a stratified PL triangulation, read on a retriangulation.** For a stratified
-PL triangulation `T` and a retriangulation `r` of its triangulation, a point `x` lies in the
-closed stratum of `s` exactly when the inverse of the homeomorphism of `r` sends it into the
-polyhedron of the subcomplex of `r` over the subcomplex of `s` in `T`. -/
-theorem stratum_le_iff_mem_subcomplexOver (r : T.triangulation.Retriangulation) (x : M) (s : I) :
-    stratum x ≤ s ↔ r.toOrderedTriangulation.e.symm x ∈
-      AbstractSimplicialComplex.realizationPolyhedron r.toOrderedTriangulation.K
-        (r.subcomplexOver (T.subcomplex s)) := by
-  rw [r.mem_realizationPolyhedron_subcomplexOver_iff_e_symm_mem, Homeomorph.apply_symm_apply,
-    T.stratum_le_iff]
-
-end OrderedTriangulation.StratifiedPLTriangulation
 
 namespace PLCell
 
