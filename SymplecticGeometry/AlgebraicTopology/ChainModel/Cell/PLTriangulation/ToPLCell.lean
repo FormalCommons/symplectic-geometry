@@ -94,11 +94,9 @@ theorem exists_retriangulation_map_stratumSubcomplex_eq :
     PLHomeomorph.exists_retriangulation_ofVertexEquiv_eq T.toPLHomeomorph
   refine ⟨r, r', g, OrderedTriangulation.map_eq_of_stratum_le_iff (stratum := X.stratum) g hg
     (fun x => ?_) (stratumSubcomplex_le r) (ofRetriangulation r).stratum_le_iff
-    (fun s => r'.subcomplexOver_le _) (fun x s => ?_)⟩
-  · have := PLHomeomorph.e_symm_ofVertexEquiv_apply_val g hg x
-    rwa [hgT, T.coe_toPLHomeomorph, id] at this
-  · rw [Retriangulation.mem_realizationPolyhedron_subcomplexOver_iff_e_symm_mem,
-      Homeomorph.apply_symm_apply, T.stratum_le_iff]
+    (fun s => r'.subcomplexOver_le _) (T.stratum_le_iff_mem_subcomplexOver r')⟩
+  have := PLHomeomorph.e_symm_ofVertexEquiv_apply_val g hg x
+  rwa [hgT, T.coe_toPLHomeomorph, id] at this
 
 /-- **The subcomplexes of a PL triangulation are pseudomanifolds.** For a PL triangulation `T` of
 a cell `X`, the subcomplex of `s` in `T` is a pseudomanifold of dimension `X.dim s`. -/

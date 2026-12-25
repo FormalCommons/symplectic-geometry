@@ -7,11 +7,10 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainInduction
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Orbit
 import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 
 /-!
-# The base set and the partner at box `0` of the gluing at a start that is a maximum
+# The base set of the gluing at a start that is a maximum
 
 When the start `x` of a broken trajectory is a maximum of `f`, no box is put at `x`: box `0` sits
 at the first break, and the chart at box `0`
@@ -22,17 +21,6 @@ the point where the given orbit from `x` enters box `0`. The unstable set of a m
 can be chosen such that the chains of this chart all start on orbits from `x`, and so do the
 chains of every chart that the induction over the boxes builds on it. This file chooses such a
 set `S` and proves these steps.
-
-The chart at box `0` only covers chains whose entrance point into box `0` has its stable
-coordinate in the slice `y₀ + H₀`, where `H₀` is a complement of the direction `d` in which the
-flow moves that coordinate at the entrance point `e`. A chain near the given one need not enter
-box `0` on that slice; its partner is the chain whose entrance point into box `0` is moved along
-its orbit by the small time at which the orbit crosses the slice. This file proves that this time
-exists, depends continuously on the entrance point and is unique among small times, from the
-same statement for one box chart and its points,
-`SymplecticGeometry.NegGradientBoxChart.exists_continuousOn_readStable_flow_mem_iff`
-(`Morse/Gradient/Box/Orbit.lean`), since moving a chain moves its entrance point into box `0` by
-the flow for the time at box `0` only.
 
 ## Main results
 
@@ -59,20 +47,6 @@ the flow for the time at box `0` only.
   as the one that `SymplecticGeometry.BoxChainData.exists_isParamChart_of_brokenChain` returns,
   since their entrance points into box `0` are read in the base set
   (`SymplecticGeometry.BoxChainData.IsGluingTower.readStable_mem_of_mem`).
-* `SymplecticGeometry.BoxChainData.exists_continuousOn_readStable_flowMove_mem_iff`: the time
-  `t₀` of the partner at box `0`. For every chain `c` whose entrance point into box `0` lies in a
-  neighbourhood `U` of `e`, and all times `t` with `|t 0| < ε`, the chain moved by
-  `BoxChainData.Chains.flowMove` with the times `t` enters box `0` on the slice `y₀ + H₀` exactly
-  when `t 0` is `t₀` of the entrance point of `c`; the flow for the time `t₀` keeps that entrance
-  point in the chart of box `0`, where its stable coordinate is meaningful.
-* `BoxChainData.IsGluingTower.exists_forall_flowMove_eq_of_readStable_mem`: for a chart of the
-  induction over a base set in the slice `y₀ + H₀`, a chain whose entrance point into box `0` and
-  first point are moved along their orbits by a small time, and which is again a chain of the
-  chart, is moved by the time `0` at box `0`.
-* `BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow_of_readStable_mem`:
-  for a chart of the induction over a base set in the slice `y₀ + H₀`, the partner is unique also
-  when the entrance point into box `0` and the first point are moved along their orbits by a
-  small time, since the orbit meets the slice at one small time only.
 
 ## References
 
@@ -277,149 +251,6 @@ theorem fst_mem_unstableSet (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G 
   exact ((BoxChainData.followsFlow_of_mem_pieceChains _
     (ht.isGluingChart.isParamChart.mem_paramChains q hq)).entrance_zero_mem_iff
       (Flow.isInvariant_unstableSet _ _)).1 (ht.snd_snd_zero_fst_mem hρ hρ₀ hSU hΓ q hq)
-
-end IsGluingTower
-
-end BoxChainData
-
-namespace BoxChainData
-
-variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (D : BoxChainData g hf)
-
-/-- **The partner at box `0` of a chain from a maximum.** Let `y₀` be a stable vector of box `0`
-with `(D.B 0).addL (y₀, 0)` in the target of the chart, `e` the point read from `(y₀, 0)`, and
-`d` the velocity at time `0` of the stable coordinate along the orbit of `e` under the negative
-gradient flow `φ`. Let `d ≠ 0`, and let `H₀` be a complement of the line `ℝ ∙ d` in the stable
-space. Then there are `ε > 0`, an open neighbourhood `U` of `e` and a time `t₀ : M → ℝ`,
-continuous on `U`, with `t₀ e = 0`, such that for every chain `c` through `k + 1` boxes whose
-entrance point `p` into box `0` lies in `U`, `|t₀ p| < ε`, the point `φ (t₀ p) p` lies in the
-source of the chart of box `0`, and for all times `t` with `|t 0| < ε`, the chain
-`c.flowMove φ t` (`BoxChainData.Chains.flowMove`) enters box `0` at a point whose stable
-coordinate lies in `y₀ + H₀` if and only if `t 0 = t₀ p`. The times `t j` for `j > 0` play no
-role. -/
-theorem exists_continuousOn_readStable_flowMove_mem_iff {y₀ : (D.B 0).stable}
-    (hy₀t : (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target)
-    (hd : deriv (fun t ↦ (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0 ≠
-      0)
-    {H₀ : Submodule ℝ (D.B 0).stable}
-    (hH₀ : IsCompl (ℝ ∙ deriv (fun t ↦
-      (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0) H₀) :
-    ∃ ε > (0 : ℝ), ∃ U : Set M, IsOpen U ∧ (D.B 0).read (y₀, 0) ∈ U ∧ ∃ t₀ : M → ℝ,
-      t₀ ((D.B 0).read (y₀, 0)) = 0 ∧ ContinuousOn t₀ U ∧
-      ∀ {k : ℕ} (c : Chains M (k + 1)), (c.2.2 0).1 ∈ U → |t₀ (c.2.2 0).1| < ε ∧
-        negGradientFlow g hf (t₀ (c.2.2 0).1) (c.2.2 0).1 ∈ (D.B 0).q.source ∧
-        ∀ t : ℕ → ℝ, |t 0| < ε →
-          ((D.B 0).readStable ((c.flowMove (negGradientFlow g hf) t).2.2 0).1 - y₀ ∈ H₀ ↔
-            t 0 = t₀ (c.2.2 0).1) := by
-  obtain ⟨ε, hε, U, hU, heU, t₀, ht₀e, ht₀U, ht₀⟩ :=
-    (D.B 0).exists_continuousOn_readStable_flow_mem_iff hy₀t hd hH₀
-  refine ⟨ε, hε, U, hU, heU, t₀, ht₀e, ht₀U, fun c hc ↦
-    ⟨(ht₀ _ hc).1, (ht₀ _ hc).2.1, fun t ht ↦ ?_⟩⟩
-  -- The move changes the entrance point into box `0` by the flow for the time `t 0`.
-  simp only [Chains.flowMove_snd_snd, Fin.val_zero]
-  exact (ht₀ _ hc).2.2 _ ht
-
-namespace IsGluingTower
-
-variable {D} [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
-  {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable}
-  {x : ℕ → M} {S₀ : Set (D.B 0).stable} {w : ℕ → M} {ρ₀ r T : ℕ → ℝ} {k : ℕ} {a : ℝ}
-  {Y : Type u} [TopologicalSpace Y] {S : Set Y} {G : Set (Chains M (k + 1))}
-  {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)} {X : Type u}
-  [TopologicalSpace X] {A : Set X} {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
-  {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
-  {T₀ : ℝ}
-
-/-- **The time at box `0` of a partner over a slice.** Let `P` be a chart of the induction
-through the first `k + 1` boxes over a base set `S₀` of stable vectors of box `0`
-(`BoxChainData.IsGluingTower`), let `y₀` be a stable vector of box `0` with `(D.B 0).addL (y₀, 0)`
-in the target of the chart, `e` the point read from `(y₀, 0)`, `d ≠ 0` the velocity at time `0`
-of the stable coordinate along the orbit of `e` under the negative gradient flow `φ`, and `H₀` a
-complement of `ℝ ∙ d`, with `S₀` inside the slice `y₀ + H₀`. Then there are `ε > 0` and a
-neighbourhood `N₀` of `e` with the following property. Let `q` and `q'` be points of the cube
-`[0, a] ^ (k + 1) × S × closedBall 0 (r k)` of the chart, such that the piece `0` of `P q` enters
-box `0` at a point of `N₀`, and let `t` be times with `|t 0| < ε`. If `P q'` is the chain
-`(P q).flowMove φ t` (`BoxChainData.Chains.flowMove`) with its first point replaced by that of
-`P q` moved by `φ (t 0)`, then `t 0 = 0`, and `P q'` is `(P q).flowMove φ t` itself.
-
-Both entrance points into box `0` are read in `S₀`, so lie on the slice, and by
-`BoxChainData.exists_continuousOn_readStable_flowMove_mem_iff` the orbit of the first meets the
-slice at only one small time. -/
-theorem exists_forall_flowMove_eq_of_readStable_mem
-    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) {y₀ : (D.B 0).stable}
-    (hy₀t : (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target)
-    (hd : deriv (fun t ↦ (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0 ≠
-      0)
-    {H₀ : Submodule ℝ (D.B 0).stable}
-    (hH₀ : IsCompl (ℝ ∙ deriv (fun t ↦
-      (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0) H₀)
-    (hS₀ : S₀ ⊆ {y | y - y₀ ∈ H₀}) :
-    ∃ ε > (0 : ℝ), ∃ N₀ ∈ 𝓝 ((D.B 0).read (y₀, 0)),
-      ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
-      ∀ q' ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
-        ((P q).2.2 0).1 ∈ N₀ → ∀ t : ℕ → ℝ, |t 0| < ε →
-        P q' = (negGradientFlow g hf (t 0) (P q).1,
-          ((P q).flowMove (negGradientFlow g hf) t).2) →
-        t 0 = 0 ∧ P q' = (P q).flowMove (negGradientFlow g hf) t := by
-  obtain ⟨ε, hε, U, hUo, heU, t₀, -, -, ht₀⟩ :=
-    D.exists_continuousOn_readStable_flowMove_mem_iff hy₀t hd hH₀
-  refine ⟨ε, hε, U, hUo.mem_nhds heU, fun q hq q' hq' hqU t ht0ε hPq ↦ ?_⟩
-  have hiff := (ht₀ (P q) hqU).2.2
-  -- The entrance points into box `0` of `P q` and of `P q'` lie on the slice.
-  have hq0 : (D.B 0).readStable ((P q).2.2 0).1 - y₀ ∈ H₀ := hS₀ (ht.readStable_mem_of_mem q hq)
-  have hq'0 :
-      (D.B 0).readStable (((P q).flowMove (negGradientFlow g hf) t).2.2 0).1 - y₀ ∈ H₀ := by
-    have := hS₀ (ht.readStable_mem_of_mem q' hq')
-    rwa [hPq] at this
-  -- So the orbit of the first meets the slice at the times `0` and `t 0`, and `t 0` vanishes.
-  have ht0 : t 0 = 0 := by
-    have h0 : (0 : ℕ → ℝ) 0 = t₀ ((P q).2.2 0).1 :=
-      (hiff 0 (by rw [Pi.zero_apply, abs_zero]; exact hε)).1 (by rwa [Chains.flowMove_zero])
-    rw [(hiff t ht0ε).1 hq'0, ← h0, Pi.zero_apply]
-  exact ⟨ht0, hPq.trans (Chains.mk_flowMove_snd_of_apply_zero _ ht0 _)⟩
-
-/-- **Uniqueness of the partner, with the entrance into box `0` moved.** Let `P` be a chart of
-the induction through the first `k + 1` boxes over a base set `S₀` of stable vectors of box `0`
-(`BoxChainData.IsGluingTower`), let `y₀` be a stable vector of box `0` with `(D.B 0).addL (y₀, 0)`
-in the target of the chart, `e` the point read from `(y₀, 0)`, `d ≠ 0` the velocity at time `0`
-of the stable coordinate along the orbit of `e` under the negative gradient flow `φ`, and `H₀` a
-complement of `ℝ ∙ d`, with `S₀` inside the slice `y₀ + H₀`. Then there are `ε > 0`, the sets
-`N j` of `BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow`, and a
-neighbourhood `N₀` of `e` with the following property. Let `q` and `q'` be points of the cube
-`[0, a] ^ (k + 1) × S × closedBall 0 (r k)` of the chart, such that the piece `0` of `P q` enters
-box `0` at a point of `N₀` and the piece `j` enters box `j` at a point of `N j` for `1 ≤ j ≤ k`,
-and let `t j` be times with `|t j| < ε` and `t j = 0` for `j > k`. If `P q'` is the chain
-`(P q).flowMove φ t` (`BoxChainData.Chains.flowMove`) with its first point replaced by that of
-`P q` moved by `φ (t 0)`, then `q' = q`.
-
-Unlike `BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow`, the time `t 0`
-need not vanish: both entrance points into box `0` are read in `S₀`, so on the slice, and the
-orbit of the first meets the slice at only one small time, so `t 0 = 0`
-(`BoxChainData.IsGluingTower.exists_forall_flowMove_eq_of_readStable_mem`). -/
-theorem exists_forall_eq_of_apply_eq_negGradientFlow_of_readStable_mem
-    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) {y₀ : (D.B 0).stable}
-    (hy₀t : (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target)
-    (hd : deriv (fun t ↦ (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0 ≠
-      0)
-    {H₀ : Submodule ℝ (D.B 0).stable}
-    (hH₀ : IsCompl (ℝ ∙ deriv (fun t ↦
-      (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0) H₀)
-    (hS₀ : S₀ ⊆ {y | y - y₀ ∈ H₀}) :
-    ∃ ε > (0 : ℝ), ∃ N : ℕ → Set M,
-      (∀ j < k, N (j + 1) ∈ 𝓝 (negGradientFlow g hf (T (j + 1)) (w j))) ∧
-      ∃ N₀ ∈ 𝓝 ((D.B 0).read (y₀, 0)),
-      ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
-      ∀ q' ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
-        ((P q).2.2 0).1 ∈ N₀ → (∀ j : Fin (k + 1), 0 < (j : ℕ) → ((P q).2.2 j).1 ∈ N j) →
-        ∀ t : ℕ → ℝ, (∀ j, k < j → t j = 0) → (∀ j, |t j| < ε) →
-        P q' = (negGradientFlow g hf (t 0) (P q).1,
-          ((P q).flowMove (negGradientFlow g hf) t).2) → q' = q := by
-  obtain ⟨ε₀, hε₀, N, hN, huniq⟩ := ht.exists_forall_eq_of_apply_eq_negGradientFlow
-  obtain ⟨ε₁, hε₁, N₀, hN₀, hmove⟩ := ht.exists_forall_flowMove_eq_of_readStable_mem hy₀t hd hH₀ hS₀
-  refine ⟨min ε₀ ε₁, lt_min hε₀ hε₁, N, hN, N₀, hN₀,
-    fun q hq q' hq' hqN₀ hqN t htk htε hPq ↦ ?_⟩
-  obtain ⟨ht0, hPq'⟩ := hmove q hq q' hq' hqN₀ t ((htε 0).trans_le (min_le_right _ _)) hPq
-  exact huniq q hq q' hq' hqN t ht0 htk (fun j ↦ (htε j).trans_le (min_le_left _ _)) hPq'
 
 end IsGluingTower
 
