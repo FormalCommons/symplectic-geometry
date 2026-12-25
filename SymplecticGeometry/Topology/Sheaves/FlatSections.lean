@@ -386,7 +386,12 @@ theorem flatSectionsFunctor_obj :
     (flatSectionsFunctor k Y).obj L = L.flatSectionsSheaf :=
   (rfl)
 
-@[simp]
+-- Not `@[simp]`: after this rewrite, the composites around the right side keep the folded
+-- objects of the left side, which agree with those of the right side only after unfolding, so
+-- `Category.comp_id`, `Category.id_comp` and the `cancelIso` simproc no longer match. `simp`
+-- would then fail on `F.map η ≫ 𝟙 _ = F.map η` and on `F.map e.hom ≫ F.map e.inv = 𝟙 _`, for
+-- `F = flatSectionsFunctor k Y`,
+-- which it proves while this lemma is untagged.
 theorem flatSectionsFunctor_map (η : L ⟶ L') :
     Eq (α := L.flatSectionsSheaf ⟶ L'.flatSectionsSheaf) ((flatSectionsFunctor k Y).map η)
       (flatSectionsMap η) :=
