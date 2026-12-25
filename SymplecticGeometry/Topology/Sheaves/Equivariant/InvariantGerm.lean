@@ -9,8 +9,8 @@ public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Stalk
 import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 import Mathlib.Algebra.Category.ModuleCat.Limits
-import Mathlib.GroupTheory.GroupAction.Quotient
 import SymplecticGeometry.Topology.Algebra.GroupAction.CleanNeighbourhood
+import TauCeti.RepresentationTheory.RelativeNorm
 import TauCeti.Topology.Sheaves.DisjointGluing
 
 /-!
@@ -40,10 +40,12 @@ fixes `s` on `N`, and preserves `N'`, where `ŝ` vanishes
 (`EquivariantStructure.translate_eq_self_of_le_sup`). An element outside the stabilizer carries
 `N` into `N'`, so its translate of `ŝ` has germ zero at `y`
 (`EquivariantStructure.germ_translate_eq_zero`). So the translate `g • ŝ` depends only on the
-left coset of `g` modulo the stabilizer, the sum of these translates over the cosets is invariant
-(`EquivariantStructure.sum_translate_quotient_mem_invariantSubmodule`), and near `y` only the
-coset of the stabilizer contributes to it, with the germ of `s`
-(`EquivariantStructure.exists_mem_invariantSubmodule_germ_eq_germ`). No division is needed.
+left coset of `g` modulo the stabilizer, and the sum of these translates over the cosets, the
+relative norm of `ŝ` over the stabilizer for the representation
+`EquivariantStructure.translateRep`, is invariant (Tau Ceti's
+`Representation.relNorm_apply_eq_self`). Near `y` only the coset of the stabilizer contributes to
+it, with the germ of `s` (`EquivariantStructure.exists_mem_invariantSubmodule_germ_eq_germ`). No
+division is needed.
 
 Pardon works with equivariant sheaves on spaces with finite group actions in Appendix A of
 [Pardon2016]. The result here is the step of showing that the pullback of the sheaf of invariant
@@ -51,8 +53,6 @@ sections maps onto `F` on stalks.
 
 ## Main results
 
-* `SymplecticGeometry.EquivariantStructure.sum_translate_quotient_mem_invariantSubmodule`: the sum
-  of the translates of a section over the cosets of a subgroup that fixes it is invariant.
 * `SymplecticGeometry.EquivariantStructure.exists_mem_invariantSubmodule_germ_eq_germ`: a section
   fixed by the stabilizer of `y`, whose other translates have germ zero at `y`, has the germ at `y`
   of an invariant section.
@@ -88,11 +88,8 @@ theorem germ_translate_eq_zero (g : K) {V : Opens Y'} {N N' : Opens Y} {y : Y} (
     (hgN : (Opens.map (actionHom ρ g)).obj N ≤ N') (s : F.obj.obj (op ((Opens.map p).obj V)))
     (hs : F.obj.map (homOfLE hN'V).op s = 0) :
     F.presheaf.germ _ y (hNV hyN) (e.translate p hp g V s) = 0 := by
-  rw [translate_apply, ← Presheaf.germ_res_apply F.presheaf (homOfLE hNV) y hyN,
-    e.iso_hom_app_map_eq_zero g _ (hN'V.trans (map_actionHom_obj_map_obj p hp g V).ge) ?_ hNV hgN,
-    map_zero]
-  rw [← hs, ← ConcreteCategory.comp_apply, ← F.obj.map_comp]
-  exact congrArg (F.obj.map · s) (Subsingleton.elim _ _)
+  rw [← Presheaf.germ_res_apply F.presheaf (homOfLE hNV) y hyN,
+    e.map_translate_eq_zero p hp g hN'V hNV hgN s hs, map_zero]
 
 /-- Let `N` and `N'` be opens inside `p⁻¹ V` that cover it, and that `g` preserves:
 `ρ(g)⁻¹ N ⊆ N` and `ρ(g)⁻¹ N' ⊆ N'`. A section `s` of `F` over `p⁻¹ V` whose restriction to `N` is
@@ -107,41 +104,20 @@ theorem translate_eq_self_of_le_sup (g : K) {V : Opens Y'} {N N' : Opens Y}
       F.obj.map (homOfLE hNV).op s)
     (hsN' : F.obj.map (homOfLE hN'V).op s = 0) :
     e.translate p hp g V s = s := by
-  have hN'g : N' ≤ (Opens.map (actionHom ρ g)).obj ((Opens.map p).obj V) :=
-    hN'V.trans (map_actionHom_obj_map_obj p hp g V).ge
-  rw [translate_apply]
   refine Sheaf.eq_of_locally_eq₂ F (homOfLE hNV) (homOfLE hN'V) hV _ _ ?_ ?_
-  · rw [← NatTrans.naturality_apply, Presheaf.pushforward_obj_map, ← hsN]
+  · rw [translate_apply, ← NatTrans.naturality_apply, Presheaf.pushforward_obj_map, ← hsN]
     refine congrArg ((e.iso g).hom.app (op N)) ?_
     rw [← ConcreteCategory.comp_apply (F.obj.map (eqToHom _)), ← F.obj.map_comp,
       ← ConcreteCategory.comp_apply (F.obj.map (homOfLE hNV).op), ← F.obj.map_comp]
     exact congrArg (F.obj.map · s) (Subsingleton.elim _ _)
   · rw [hsN']
-    refine e.iso_hom_app_map_eq_zero g _ hN'g ?_ hN'V hgN'
-    rw [← hsN', ← ConcreteCategory.comp_apply, ← F.obj.map_comp]
-    exact congrArg (F.obj.map · s) (Subsingleton.elim _ _)
-
-/-- Let `s` be a section of `F` over `p⁻¹ V`, `H` a subgroup of finite index, and `τ` a function
-on `K ⧸ H` whose value at the coset of each `g` is the translate of `s` by `g`; such a `τ` exists
-exactly when every element of `H` fixes `s`. Then the sum of `τ` over `K ⧸ H` is an invariant
-section over `V`. -/
-theorem sum_translate_quotient_mem_invariantSubmodule {H : Subgroup K} [Fintype (K ⧸ H)]
-    {V : Opens Y'} (s : F.obj.obj (op ((Opens.map p).obj V)))
-    (τ : K ⧸ H → F.obj.obj (op ((Opens.map p).obj V)))
-    (hτ : ∀ g : K, τ g = e.translate p hp g V s) :
-    ∑ c, τ c ∈ e.invariantSubmodule p hp V := by
-  refine (e.mem_invariantSubmodule_iff p hp V _).2 fun h ↦ ?_
-  have hτh (c : K ⧸ H) : e.translate p hp h V (τ c) = τ (h • c) := by
-    induction c using QuotientGroup.induction_on with | H g => ?_
-    rw [hτ, MulAction.Quotient.smul_coe, hτ, smul_eq_mul, translate_mul, LinearMap.comp_apply]
-  rw [map_sum]
-  simp only [hτh]
-  exact Equiv.sum_comp (MulAction.toPerm h) τ
+    exact e.map_translate_eq_zero p hp g hN'V hN'V hgN' s hsN'
 
 /-- Let `K` be finite and `y` a point of `p⁻¹ V`. A section `s` of `F` over `p⁻¹ V` that the
 stabilizer of `y` fixes, and whose translates by the elements outside the stabilizer have germ
-zero at `y`, has the germ at `y` of an invariant section over `V`: the sum of the translates of
-`s` over the cosets of the stabilizer. -/
+zero at `y`, has the germ at `y` of an invariant section over `V`: the relative norm of `s` over
+the stabilizer (`Representation.relNorm` for `translateRep`), the sum of the translates of `s` by
+representatives of its left cosets. -/
 theorem exists_mem_invariantSubmodule_germ_eq_germ [Finite K] {V : Opens Y'} {y : Y}
     (hy : y ∈ (Opens.map p).obj V) (s : F.obj.obj (op ((Opens.map p).obj V)))
     (hfix : ∀ g, ρ g y = y → e.translate p hp g V s = s)
@@ -153,23 +129,29 @@ theorem exists_mem_invariantSubmodule_germ_eq_germ [Finite K] {V : Opens Y'} {y 
     ⟨MulAction.stabilizer K y, fun _ ↦ Iff.rfl⟩
   have : Finite (K ⧸ H) := Finite.of_surjective _ QuotientGroup.mk_surjective
   have := Fintype.ofFinite (K ⧸ H)
-  -- the translates of `s` are constant on the left cosets of the stabilizer
-  let τ : K ⧸ H → F.obj.obj (op ((Opens.map p).obj V)) :=
-    Quotient.lift (fun g ↦ e.translate p hp g V s) fun a b hab ↦ by
-      rw [← mul_inv_cancel_left a b, translate_mul, LinearMap.comp_apply,
-        hfix _ ((hH _).1 (QuotientGroup.leftRel_apply.1 hab))]
-  have hτ (g : K) : τ g = e.translate p hp g V s := Quotient.lift_mk _ _ g
-  refine ⟨∑ c, τ c, e.sum_translate_quotient_mem_invariantSubmodule p hp s τ hτ, ?_⟩
+  have hs (h : H) : e.translateRep p hp V h s = s := by
+    rw [translateRep_apply]
+    exact hfix h ((hH h).1 h.property)
+  -- the relative norm of `s` over the stabilizer
+  refine ⟨Representation.relNorm (e.translateRep p hp V) H s,
+    (e.mem_invariantSubmodule_iff p hp V _).2 fun g ↦ ?_, ?_⟩
+  · rw [← translateRep_apply]
+    exact Representation.relNorm_apply_eq_self _ hs g
   -- near `y`, only the coset of the stabilizer contributes
-  have hτy (c : K ⧸ H) : F.presheaf.germ _ y hy (τ c) =
+  have hy' (c : K ⧸ H) : F.presheaf.germ _ y hy (e.translate p hp c.out V s) =
       if c = ((1 : K) : K ⧸ H) then F.presheaf.germ _ y hy s else 0 := by
-    induction c using QuotientGroup.induction_on with | H g => ?_
-    rw [hτ]
-    by_cases hg : ρ g y = y
-    · rw [ite_eq_left (by rw [QuotientGroup.eq, mul_one, inv_mem_iff, hH]; exact hg), hfix g hg]
-    · rw [ite_eq_right (by rw [QuotientGroup.eq, mul_one, inv_mem_iff, hH]; exact hg), hzero g hg]
-  rw [map_sum]
-  simp [hτy]
+    by_cases hc : c = ((1 : K) : K ⧸ H)
+    · rw [ite_eq_left hc, ← translateRep_apply,
+        Representation.apply_eq_apply_of_quotientGroup_mk_eq _ hs
+          ((QuotientGroup.out_eq' c).trans hc), translateRep_apply, translate_one,
+        LinearMap.id_apply]
+    · rw [ite_eq_right hc]
+      refine hzero _ fun hg ↦ hc ?_
+      rw [← QuotientGroup.out_eq' c, QuotientGroup.eq, mul_one, inv_mem_iff, hH]
+      exact hg
+  rw [Representation.relNorm_apply, map_sum]
+  simp only [translateRep_apply, hy']
+  simp
 
 /-- Let `K` be finite, `Y` Hausdorff, and `p` an open map whose fibres are the `K`-orbits. At a
 point `y` whose stabilizer acts by the identity on the stalk of `F` at `y`, every element of that

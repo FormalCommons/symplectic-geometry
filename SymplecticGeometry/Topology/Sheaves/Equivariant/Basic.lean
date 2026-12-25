@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import Mathlib.CategoryTheory.Limits.IsLimit
 public import Mathlib.CategoryTheory.SingleObj
+public import Mathlib.RepresentationTheory.Basic
 public import Mathlib.Topology.Sheaves.Functors
 public import SymplecticGeometry.Topology.Sheaves.FixedPoints
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
@@ -49,7 +50,8 @@ fix.
   `SingleObj G ⥤ X.Sheaf (ModuleCat k)` by `CategoryTheory.SingleObj.functor`.
 * `SymplecticGeometry.EquivariantStructure.translate`: the translate by `g` of a section of `F`
   over `p⁻¹ U`, the action of `g` on the sections of `p_* F` over `U` read as sections of `F`
-  (`EquivariantStructure.pushforwardObjObjIso_hom_pushforwardAction_app_apply`).
+  (`EquivariantStructure.pushforwardObjObjIso_hom_pushforwardAction_app_apply`). For a fixed `U`,
+  the translates form a representation of `G` (`EquivariantStructure.translateRep`).
 * `SymplecticGeometry.EquivariantStructure.invariantPushforward`: the sheaf of invariant sections
   of `p_* F`. Its sections over `U` are identified, by
   `EquivariantStructure.invariantPushforwardObjEquiv`, with the submodule
@@ -422,6 +424,19 @@ theorem translate_apply (hp : ∀ g y, p (ρ g y) = p y) (g : G) (U : Opens X)
       (F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) s) := by
   rw [translate_def, ModuleCat.hom_comp, LinearMap.comp_apply]
 
+/-- Let `s` be a section of `F` over `p⁻¹ V` that vanishes on an open `N ⊆ p⁻¹ V`. Its translate
+by `g` vanishes on every open `M ⊆ p⁻¹ V` with `ρ(g)⁻¹ M ⊆ N`. -/
+theorem map_translate_eq_zero (hp : ∀ g y, p (ρ g y) = p y) (g : G) {V : Opens X} {N M : Opens Y}
+    (hN : N ≤ (Opens.map p).obj V) (hM : M ≤ (Opens.map p).obj V)
+    (hMN : (Opens.map (actionHom ρ g)).obj M ≤ N) (s : F.obj.obj (op ((Opens.map p).obj V)))
+    (hs : F.obj.map (homOfLE hN).op s = 0) :
+    F.obj.map (homOfLE hM).op (e.translate p hp g V s) = 0 := by
+  rw [translate_apply]
+  refine e.iso_hom_app_map_eq_zero g _ (hN.trans (map_actionHom_obj_map_obj p hp g V).ge) ?_
+    hM hMN
+  rw [← ConcreteCategory.comp_apply, ← F.obj.map_comp]
+  exact (congrArg (F.obj.map · s) (Subsingleton.elim _ _)).trans hs
+
 /-- Read through `TopCat.Sheaf.pushforwardObjObjIso` as sections of `F` over `p⁻¹ U`, the action
 of `g` on the sections of `p_* F` over `U` is the translate by `g`. -/
 theorem pushforwardObjObjIso_hom_pushforwardAction_app_apply (hp : ∀ g y, p (ρ g y) = p y)
@@ -476,6 +491,19 @@ theorem translate_mul (hp : ∀ g y, p (ρ g y) = p y) (g h : G) (U : Opens X) :
     ← pushforwardObjObjIso_hom_pushforwardAction_app_apply,
     ← pushforwardObjObjIso_hom_pushforwardAction_app_apply, pushforwardAction_mul,
     NatTrans.comp_app, ConcreteCategory.comp_apply]
+
+/-- The translates of the sections of `F` over `p⁻¹ U`, as a representation of `G`: `g` acts by
+`translate p hp g U`. -/
+def translateRep (hp : ∀ g y, p (ρ g y) = p y) (U : Opens X) :
+    Representation k G (F.obj.obj (op ((Opens.map p).obj U))) where
+  toFun g := e.translate p hp g U
+  map_one' := e.translate_one p hp U
+  map_mul' g h := e.translate_mul p hp g h U
+
+@[simp]
+theorem translateRep_apply (hp : ∀ g y, p (ρ g y) = p y) (U : Opens X) (g : G) :
+    e.translateRep p hp U g = e.translate p hp g U :=
+  (rfl)
 
 /-- The action commutes with pushing forward further: for continuous maps `f : X ⟶ Z` and
 `q : Y ⟶ Z` with `p ≫ f = q`, the identification `TopCat.Sheaf.pushforwardCompIsoOfEq` of
@@ -715,11 +743,8 @@ theorem map_eq_zero_of_mem_invariantSubmodule (hp : ∀ g y, p (ρ g y) = p y) {
     {N M : Opens Y} (hN : N ≤ (Opens.map p).obj U) (h0 : F.obj.map (homOfLE hN).op d = 0)
     (hM : M ≤ (Opens.map p).obj U) (g : G) (hMN : (Opens.map (actionHom ρ g)).obj M ≤ N) :
     F.obj.map (homOfLE hM).op d = 0 := by
-  rw [← (e.mem_invariantSubmodule_iff p hp U d).1 hd g, translate_apply]
-  refine e.iso_hom_app_map_eq_zero g _ (hN.trans (map_actionHom_obj_map_obj p hp g U).ge) ?_
-    hM hMN
-  rw [← ConcreteCategory.comp_apply, ← F.obj.map_comp]
-  exact (congrArg (F.obj.map · d) (Subsingleton.elim _ _)).trans h0
+  rw [← (e.mem_invariantSubmodule_iff p hp U d).1 hd g]
+  exact e.map_translate_eq_zero p hp g hN hM hMN d h0
 
 /-- The restriction maps of the sheaf of invariant sections are those of `F`: the restriction of
 the invariant section that an element `s` of `invariantSubmodule` defines is the one that the
