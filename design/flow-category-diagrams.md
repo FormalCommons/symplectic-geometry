@@ -221,7 +221,7 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
 7. **Coherent orientations use the orientation sheaf of part 68.** The
    orientation $\omega(\sigma,p,q)$ is a global section of the virtual
    orientation sheaf of *Virtual fundamental class*
-   (`Topology/ImplicitAtlas/OrientationSheaf.lean`). The boundary
+   (`Topology/ImplicitAtlas/VirtualOrientationSheaf.lean`). The boundary
    orientation $d\omega$ is the image of $\omega$ under the boundary map
    of part 68's `virtualOrientationSheaf_shortExact`, with the normal lines
    of the strata given by the orientation data of Decision 6
@@ -783,7 +783,7 @@ Each is a few hundred lines; each is blocked by the issues it names.
    by 13 and by `CellLike/Orientation.lean` of *Stratified virtual
    complexes*.
 5. **Coherent orientations.** `Orientation.lean`. Blocked by 4, by
-   `Topology/ImplicitAtlas/OrientationSheaf.lean` of *Virtual fundamental
+   `Topology/ImplicitAtlas/VirtualOrientationSheaf.lean` of *Virtual fundamental
    class*, and by the issue
    of *Stratified virtual complexes* that adds `Orientation.boundary` to
    `CellLike/Boundary.lean`.
