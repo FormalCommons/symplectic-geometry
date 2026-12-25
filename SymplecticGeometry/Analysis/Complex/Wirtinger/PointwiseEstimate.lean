@@ -11,14 +11,14 @@ import TauCeti.Analysis.RCLike.OperatorNorm
 /-!
 # Pointwise interior `C¹` bounds for linear Cauchy–Riemann equations
 
-Let `F` be a complex Hilbert space and let `ξ : ℂ → F` be smooth on an open set `U ⊆ ℂ` and solve
+We consider a map `ξ : ℂ → F` into a complex Hilbert space, smooth on an open set `U ⊆ ℂ`, with
 
 `∂ₛξ + A(z) ∂ₜξ = f(z)`
 
-there, where each `A(z)` is a real-linear map on `F` within `δ` of multiplication by `i`, `A` is
-differentiable with `‖DA‖ ≤ M`, and `f` is of class `C¹`. This file bounds the derivative of `ξ`
-on a compact set `K ⊆ U` by `Lᵖ` norms over `U` alone, with no pointwise bound on `ξ` or `Dξ` as
-input.
+on `U`. Here `A` is a differentiable family of real-linear operators on `F`, each within `δ` of
+multiplication by `i`, with `‖DA‖ ≤ M`, and the right-hand side `f` is arbitrary. On a compact
+set `K ⊆ U`, the derivative of `ξ` is bounded by `Lᵖ` norms over `U` of `ξ`, `f` and `Df`
+only; no pointwise bound on `ξ` or `Dξ` enters.
 
 ## Main results
 
@@ -37,13 +37,17 @@ estimate is `f / 2` on `U`.
 The second is Tau Ceti's `TauCeti.exists_eLpNorm_fderiv_fderiv_apply_le` with its pointwise
 bound on `Dξ` replaced by `Lᵖ` norms, and its proof follows that one: the directional derivative
 `∂ₑξ` solves the same equation with right-hand side `∂ₑf - (∂ₑA) ∂ₜξ`
-(`TauCeti.fderiv_fderiv_apply_add_eq_of_forall_fderiv_add_eq`), so the interior `Lᵖ` estimate
-bounds `‖D(∂ₑξ)‖_{Lᵖ}` by `‖Df‖_{Lᵖ}` and `M ‖Dξ‖_{Lᵖ}` on a neighbourhood of `K`. Here
-`‖Dξ‖_{Lᵖ}` on that neighbourhood is bounded by the first result, on a larger compact set. For the
-third, Morrey's supremum bound `TauCeti.exists_enorm_le_mul_eLpNorm_add_eLpNorm_fderiv`, on a
-ball of fixed radius about each point of `K`, turns the `Lᵖ` bounds on `∂ₑξ` and `D(∂ₑξ)` for
-`e = 1, i` into a bound on `‖∂ₑξ(z)‖`, and hence on `‖Dξ(z)‖`. The regularity of `ξ` is that
-of the interior estimate, which asks for maps smooth on `U`.
+(`TauCeti.fderiv_fderiv_apply_add_eq_of_forall_fderiv_add_eq`), so the first result, applied to
+`∂ₑξ` on a neighbourhood of `K`, bounds `‖D(∂ₑξ)‖_{Lᵖ}` by `‖Df‖_{Lᵖ}` and `M ‖Dξ‖_{Lᵖ}` there.
+The first result again, on a larger compact set, bounds that `‖Dξ‖_{Lᵖ}`.
+
+The third follows the last steps of Tau Ceti's `TauCeti.exists_pos_forall_equicontinuousOn_fderiv`,
+with Morrey's supremum bound `TauCeti.exists_enorm_le_mul_eLpNorm_add_eLpNorm_fderiv` in place of
+its oscillation bound. On a ball of fixed radius about each point `z` of `K`, Morrey's bound turns
+the `Lᵖ` bounds on `∂ₑξ` and `D(∂ₑξ)` into a bound on `‖∂ₑξ(z)‖` for `‖e‖ ≤ 1`, and
+`ContinuousLinearMap.norm_apply_le_norm_one_add_norm_I`, for `e = 1, i`, gives one on `‖Dξ(z)‖`.
+
+The regularity of `ξ` is that of the interior estimate, which asks for maps smooth on `U`.
 
 ## References
 
@@ -95,24 +99,22 @@ theorem exists_eLpNorm_fderiv_le_of_forall_fderiv_add_eq {p : ℝ≥0∞} (hp : 
 /-- **Interior `Lᵖ` bound on second derivatives from `Lᵖ` norms.** For `1 < p < ∞` there is
 `δ > 0` with the following property. For `U ⊆ ℂ` open, `K ⊆ U` compact and `M ≥ 0` there is a
 constant `C` such that whenever a map `ξ` smooth on `U` solves `∂ₛξ + A(z) ∂ₜξ = f(z)` on `U`,
-with `f` of class `C¹` on `U`, `A` differentiable on `U`, `‖A z w - i w‖ ≤ δ ‖w‖` and
-`‖DA‖ ≤ M` on `U`, every directional derivative `∂ₑξ` with `‖e‖ ≤ 1` satisfies
+with `A` differentiable on `U`, `‖A z w - i w‖ ≤ δ ‖w‖` and `‖DA‖ ≤ M` on `U`, every
+directional derivative `∂ₑξ` with `‖e‖ ≤ 1` satisfies
 `‖D(∂ₑξ)‖_{Lᵖ(K)} ≤ C (‖ξ‖_{Lᵖ(U)} + ‖f‖_{Lᵖ(U)} + ‖Df‖_{Lᵖ(U)})`. -/
 theorem exists_eLpNorm_fderiv_fderiv_apply_le_eLpNorm {p : ℝ≥0∞} (hp : 1 < p)
     (hp_top : p ≠ (∞ : ℝ≥0∞)) :
     ∃ δ : ℝ≥0, 0 < δ ∧ ∀ ⦃U K : Set ℂ⦄, IsOpen U → IsCompact K → K ⊆ U → ∀ M : ℝ≥0,
       ∃ C : ℝ≥0, ∀ (ξ f : ℂ → F) (A : ℂ → F →L[ℝ] F), ContDiffOn ℝ ∞ ξ U →
-        ContDiffOn ℝ 1 f U → DifferentiableOn ℝ A U →
+        DifferentiableOn ℝ A U →
         (∀ z ∈ U, ∀ w, ‖A z w - I • w‖ ≤ δ * ‖w‖) → (∀ z ∈ U, ‖fderiv ℝ A z‖ ≤ M) →
         (∀ z ∈ U, fderiv ℝ ξ z 1 + A z (fderiv ℝ ξ z I) = f z) →
         ∀ e : ℂ, ‖e‖ ≤ 1 →
           eLpNorm (fderiv ℝ (fun z ↦ fderiv ℝ ξ z e)) p (volume.restrict K) ≤
             C * (eLpNorm ξ p (volume.restrict U) + eLpNorm f p (volume.restrict U) +
               eLpNorm (fderiv ℝ f) p (volume.restrict U)) := by
-  obtain ⟨δ₁, hδ₁, hδ₁'⟩ := exists_eLpNorm_fderiv_le_of_forall_fderiv_add_eq (F := F) hp hp_top
-  obtain ⟨δ₂, hδ₂, hδ₂'⟩ :=
-    TauCeti.exists_eLpNorm_fderiv_le_of_norm_sub_I_smul_le (F := F) hp hp_top
-  refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun U K hU hK hKU M ↦ ?_⟩
+  obtain ⟨δ, hδ, hδ'⟩ := exists_eLpNorm_fderiv_le_of_forall_fderiv_add_eq (F := F) hp hp_top
+  refine ⟨δ, hδ, fun U K hU hK hKU M ↦ ?_⟩
   -- An open neighbourhood `U₁` of `K` inside a compact set `K₁ ⊆ U`.
   obtain ⟨ε, hε, hεU⟩ := hK.exists_cthickening_subset_open hU hKU
   set K₁ := cthickening ε K
@@ -120,75 +122,65 @@ theorem exists_eLpNorm_fderiv_fderiv_apply_le_eLpNorm {p : ℝ≥0∞} (hp : 1 <
   have hU₁ : IsOpen U₁ := isOpen_thickening
   have hU₁K₁ : U₁ ⊆ K₁ := thickening_subset_cthickening ε K
   have hU₁U : U₁ ⊆ U := hU₁K₁.trans hεU
-  obtain ⟨C₁, hC₁⟩ := hδ₁' hU (hK.cthickening (r := ε)) hεU
-  obtain ⟨C₂, hC₂⟩ := hδ₂' hU₁ hK (self_subset_thickening hε K) 0
-  refine ⟨C₂ * (1 + (M + 1) * C₁), fun ξ f A hξ hf hA hAI hdA heq e he ↦ ?_⟩
-  have hAI₁ : ∀ z ∈ U, ∀ w, ‖A z w - I • w‖ ≤ δ₁ * ‖w‖ := fun z hz w ↦
-    (hAI z hz w).trans (by gcongr; exact_mod_cast min_le_left _ _)
-  have hAI₂ : ∀ z ∈ U, ∀ w, ‖A z w - I • w‖ ≤ δ₂ * ‖w‖ := fun z hz w ↦
-    (hAI z hz w).trans (by gcongr; exact_mod_cast min_le_right _ _)
+  obtain ⟨C₁, hC₁⟩ := hδ' hU (hK.cthickening (r := ε)) hεU
+  obtain ⟨C₂, hC₂⟩ := hδ' hU₁ hK (self_subset_thickening hε K)
+  refine ⟨C₂ * (1 + (M + 1) * C₁), fun ξ f A hξ hA hAI hdA heq e he ↦ ?_⟩
   set S := eLpNorm ξ p (volume.restrict U) + eLpNorm f p (volume.restrict U) +
     eLpNorm (fderiv ℝ f) p (volume.restrict U)
   have hdξc : ContinuousOn (fderiv ℝ ξ) U := hξ.continuousOn_fderiv_of_isOpen hU (by simp)
-  have hdfc : ContinuousOn (fderiv ℝ f) U := hf.continuousOn_fderiv_of_isOpen hU le_rfl
   -- The bound on `Dξ` on `U₁ ⊆ K₁`.
   have hDξ : eLpNorm (fderiv ℝ ξ) p (volume.restrict U₁) ≤ C₁ * S :=
     (eLpNorm_mono_measure _ (Measure.restrict_mono hU₁K₁ le_rfl)).trans
-      ((hC₁ ξ f A hξ hAI₁ heq).trans (mul_le_mul_of_nonneg_left le_self_add (by positivity)))
-  -- The interior estimate for `∂ₑξ` on `K`, with forcing `(∂ₑf - (∂ₑA) ∂ₜξ) / 2`.
-  set ζ : ℂ → F := fun z ↦ fderiv ℝ ξ z e with hζ
+      ((hC₁ ξ f A hξ hAI heq).trans (mul_le_mul_of_nonneg_left le_self_add (by positivity)))
+  -- The first theorem for `∂ₑξ` on `K ⊆ U₁`, with forcing `∂ₑf - (∂ₑA) ∂ₜξ`.
+  set ζ : ℂ → F := fun z ↦ fderiv ℝ ξ z e
+  set g : ℂ → F := fun z ↦ fderiv ℝ f z e - fderiv ℝ A z e (fderiv ℝ ξ z I)
   have hζs : ContDiffOn ℝ ∞ ζ U₁ :=
     ((hξ.fderiv_of_isOpen hU (by simp)).clm_apply contDiffOn_const).mono hU₁U
   have hdζc : ContinuousOn (fderiv ℝ ζ) U₁ := hζs.continuousOn_fderiv_of_isOpen hU₁ (by simp)
-  have h₂ := hC₂ ζ A (fun _ ↦ 0) hζs (fun z hz ↦ hAI₂ z (hU₁U hz)) (fun _ _ ↦ by simp)
-  simp only [IsZeroApply.zero_apply, add_zero] at h₂
-  have hg : eLpNorm (fun z ↦ (2 : ℂ)⁻¹ • (fderiv ℝ ζ z 1 + A z (fderiv ℝ ζ z I))) p
-      (volume.restrict U₁) ≤
-        eLpNorm (fderiv ℝ f) p (volume.restrict U) +
-          M * eLpNorm (fderiv ℝ ξ) p (volume.restrict U₁) := by
-    have hgc : ContinuousOn (fun z ↦ (2 : ℂ)⁻¹ • (fderiv ℝ ζ z 1 + A z (fderiv ℝ ζ z I))) U₁ :=
-      continuousOn_const.smul ((hdζc.clm_apply continuousOn_const).add
-        ((hA.continuousOn.mono hU₁U).clm_apply (hdζc.clm_apply continuousOn_const)))
+  have heqζ : ∀ z ∈ U₁, fderiv ℝ ζ z 1 + A z (fderiv ℝ ζ z I) = g z := fun z hz ↦
+    TauCeti.fderiv_fderiv_apply_add_eq_of_forall_fderiv_add_eq hU (hξ.of_le (by simp)) hA heq
+      (hU₁U hz) e
+  have h₂ := hC₂ ζ g A hζs (fun z hz ↦ hAI z (hU₁U hz)) heqζ
+  have hg : eLpNorm g p (volume.restrict U₁) ≤
+      eLpNorm (fderiv ℝ f) p (volume.restrict U) +
+        M * eLpNorm (fderiv ℝ ξ) p (volume.restrict U₁) := by
+    have hgm : AEStronglyMeasurable g (volume.restrict U₁) :=
+      (((hdζc.clm_apply continuousOn_const).add ((hA.continuousOn.mono hU₁U).clm_apply
+        (hdζc.clm_apply continuousOn_const))).aestronglyMeasurable hU₁.measurableSet).congr
+          (ae_restrict_of_forall_mem hU₁.measurableSet heqζ)
     have hbound : ∀ᵐ z ∂volume.restrict U₁,
-        ‖(2 : ℂ)⁻¹ • (fderiv ℝ ζ z 1 + A z (fderiv ℝ ζ z I))‖ ≤
-          ‖fderiv ℝ f z‖ + (M : ℝ) • ‖fderiv ℝ ξ z‖ := by
+        ‖g z‖ ≤ ‖fderiv ℝ f z‖ + (M : ℝ) • ‖fderiv ℝ ξ z‖ := by
       refine ae_restrict_of_forall_mem hU₁.measurableSet fun z hz ↦ ?_
-      rw [hζ, TauCeti.fderiv_fderiv_apply_add_eq_of_forall_fderiv_add_eq hU (hξ.of_le (by simp))
-        hA heq (hU₁U hz) e, norm_smul, norm_inv, Complex.norm_two, smul_eq_mul]
-      have h1 : ‖fderiv ℝ f z e‖ ≤ ‖fderiv ℝ f z‖ :=
-        ((fderiv ℝ f z).le_opNorm e).trans (mul_le_of_le_one_right (norm_nonneg _) he)
       have h2 : ‖fderiv ℝ A z e (fderiv ℝ ξ z I)‖ ≤ M * ‖fderiv ℝ ξ z‖ :=
         calc ‖fderiv ℝ A z e (fderiv ℝ ξ z I)‖
-            ≤ (‖fderiv ℝ A z‖ * ‖e‖) * (‖fderiv ℝ ξ z‖ * ‖I‖) :=
+            ≤ ‖fderiv ℝ A z‖ * ‖fderiv ℝ ξ z‖ :=
               ((fderiv ℝ A z e).le_opNorm _).trans (by
                 gcongr
-                exacts [(fderiv ℝ A z).le_opNorm e, (fderiv ℝ ξ z).le_opNorm I])
-          _ ≤ (M * 1) * (‖fderiv ℝ ξ z‖ * 1) := by
-              rw [Complex.norm_I]
+                exacts [(fderiv ℝ A z).unit_le_opNorm e he,
+                  (fderiv ℝ ξ z).unit_le_opNorm I (by simp)])
+          _ ≤ M * ‖fderiv ℝ ξ z‖ := by
               gcongr
               exact hdA z (hU₁U hz)
-          _ = M * ‖fderiv ℝ ξ z‖ := by ring
-      have h3 := norm_sub_le (fderiv ℝ f z e) (fderiv ℝ A z e (fderiv ℝ ξ z I))
-      nlinarith [norm_nonneg (fderiv ℝ f z e - fderiv ℝ A z e (fderiv ℝ ξ z I)),
-        norm_nonneg (fderiv ℝ ξ z), M.coe_nonneg]
-    refine (eLpNorm_mono_ae_real (hgc.aestronglyMeasurable hU₁.measurableSet) hbound).trans
-      ((eLpNorm_add_le hp.le).trans ?_)
+      exact (norm_sub_le _ _).trans
+        (add_le_add ((fderiv ℝ f z).unit_le_opNorm e he) (by rwa [smul_eq_mul]))
+    refine (eLpNorm_mono_ae_real hgm hbound).trans ((eLpNorm_add_le hp.le).trans ?_)
     rw [← Pi.smul_def, eLpNorm_const_smul,
-      eLpNorm_norm _ ((hdfc.mono hU₁U).aestronglyMeasurable hU₁.measurableSet),
       eLpNorm_norm _ ((hdξc.mono hU₁U).aestronglyMeasurable hU₁.measurableSet),
       Real.eNorm_eq_ofReal M.coe_nonneg, ENNReal.ofReal_coe_nnreal]
-    exact add_le_add (eLpNorm_mono_measure _ (Measure.restrict_mono hU₁U le_rfl)) le_rfl
+    refine add_le_add ((eLpNorm_mono (measurable_fderiv ℝ f).norm.aestronglyMeasurable
+      fun z ↦ (norm_norm _).le).trans ?_) le_rfl
+    exact eLpNorm_mono_measure _ (Measure.restrict_mono hU₁U le_rfl)
   have hζp : eLpNorm ζ p (volume.restrict U₁) ≤ eLpNorm (fderiv ℝ ξ) p (volume.restrict U₁) :=
     eLpNorm_mono ((hdξc.mono hU₁U).clm_apply continuousOn_const |>.aestronglyMeasurable
-      hU₁.measurableSet) fun z ↦ ((fderiv ℝ ξ z).le_opNorm e).trans
-        (mul_le_of_le_one_right (norm_nonneg _) he)
+      hU₁.measurableSet) fun z ↦ (fderiv ℝ ξ z).unit_le_opNorm e he
   calc eLpNorm (fderiv ℝ ζ) p (volume.restrict K)
       ≤ C₂ * (eLpNorm (fderiv ℝ f) p (volume.restrict U) +
           (M + 1) * eLpNorm (fderiv ℝ ξ) p (volume.restrict U₁)) := by
         refine h₂.trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
-        calc _ ≤ eLpNorm (fderiv ℝ f) p (volume.restrict U) +
-              M * eLpNorm (fderiv ℝ ξ) p (volume.restrict U₁) +
-              eLpNorm (fderiv ℝ ξ) p (volume.restrict U₁) := add_le_add hg hζp
+        calc _ ≤ eLpNorm (fderiv ℝ ξ) p (volume.restrict U₁) +
+              (eLpNorm (fderiv ℝ f) p (volume.restrict U) +
+                M * eLpNorm (fderiv ℝ ξ) p (volume.restrict U₁)) := add_le_add hζp hg
           _ = _ := by ring
     _ ≤ C₂ * (S + (M + 1) * (C₁ * S)) := by
         gcongr
@@ -197,13 +189,13 @@ theorem exists_eLpNorm_fderiv_fderiv_apply_le_eLpNorm {p : ℝ≥0∞} (hp : 1 <
 
 /-- **Pointwise interior `C¹` bound from `Lᵖ` norms.** For `2 < p < ∞` there is `δ > 0` with
 the following property. For `U ⊆ ℂ` open, `K ⊆ U` compact and `M ≥ 0` there is a constant `C`
-such that whenever a map `ξ` smooth on `U` solves `∂ₛξ + A(z) ∂ₜξ = f(z)` on `U`, with `f` of
-class `C¹` on `U`, `A` differentiable on `U`, `‖A z w - i w‖ ≤ δ ‖w‖` and `‖DA‖ ≤ M` on `U`,
-every `z ∈ K` satisfies `‖Dξ(z)‖ ≤ C (‖ξ‖_{Lᵖ(U)} + ‖f‖_{Lᵖ(U)} + ‖Df‖_{Lᵖ(U)})`. -/
+such that whenever a map `ξ` smooth on `U` solves `∂ₛξ + A(z) ∂ₜξ = f(z)` on `U`, with `A`
+differentiable on `U`, `‖A z w - i w‖ ≤ δ ‖w‖` and `‖DA‖ ≤ M` on `U`, every `z ∈ K` satisfies
+`‖Dξ(z)‖ ≤ C (‖ξ‖_{Lᵖ(U)} + ‖f‖_{Lᵖ(U)} + ‖Df‖_{Lᵖ(U)})`. -/
 theorem exists_enorm_fderiv_le_eLpNorm {p : ℝ≥0} (hp : 2 < p) :
     ∃ δ : ℝ≥0, 0 < δ ∧ ∀ ⦃U K : Set ℂ⦄, IsOpen U → IsCompact K → K ⊆ U → ∀ M : ℝ≥0,
       ∃ C : ℝ≥0, ∀ (ξ f : ℂ → F) (A : ℂ → F →L[ℝ] F), ContDiffOn ℝ ∞ ξ U →
-        ContDiffOn ℝ 1 f U → DifferentiableOn ℝ A U →
+        DifferentiableOn ℝ A U →
         (∀ z ∈ U, ∀ w, ‖A z w - I • w‖ ≤ δ * ‖w‖) → (∀ z ∈ U, ‖fderiv ℝ A z‖ ≤ M) →
         (∀ z ∈ U, fderiv ℝ ξ z 1 + A z (fderiv ℝ ξ z I) = f z) →
         ∀ z ∈ K, ‖fderiv ℝ ξ z‖ₑ ≤
@@ -229,7 +221,7 @@ theorem exists_enorm_fderiv_le_eLpNorm {p : ℝ≥0} (hp : 2 < p) :
   obtain ⟨C₂, hC₂⟩ := hδ₂' hU (hK.cthickening (r := ρ)) hK'U M
   obtain ⟨C₃, hC₃⟩ := TauCeti.exists_enorm_le_mul_eLpNorm_add_eLpNorm_fderiv (μ := volume)
     (F := F) (by exact_mod_cast hp1.le) hpn ρ (measure_ball_pos volume (0 : ℂ) hρ).ne'
-  refine ⟨2 * (C₃ * (C₁ + C₂)), fun ξ f A hξ hf hA hAI hdA heq z hz ↦ ?_⟩
+  refine ⟨2 * (C₃ * (C₁ + C₂)), fun ξ f A hξ hA hAI hdA heq z hz ↦ ?_⟩
   have hAI₁ : ∀ z ∈ U, ∀ w, ‖A z w - I • w‖ ≤ δ₁ * ‖w‖ := fun z hz w ↦
     (hAI z hz w).trans (by gcongr; exact_mod_cast min_le_left _ _)
   have hAI₂ : ∀ z ∈ U, ∀ w, ‖A z w - I • w‖ ≤ δ₂ * ‖w‖ := fun z hz w ↦
@@ -256,9 +248,9 @@ theorem exists_enorm_fderiv_le_eLpNorm {p : ℝ≥0} (hp : 2 < p) :
     · refine (eLpNorm_mono_measure _ hmono).trans ((eLpNorm_mono ?_ fun w ↦ ?_).trans hDξ)
       · exact ((hdξc.mono hK'U).clm_apply continuousOn_const).aestronglyMeasurable
           (hK.cthickening (r := ρ)).measurableSet
-      · exact ((fderiv ℝ ξ w).le_opNorm e).trans (mul_le_of_le_one_right (norm_nonneg _) he)
+      · exact (fderiv ℝ ξ w).unit_le_opNorm e he
     · exact (eLpNorm_mono_measure _ hmono).trans
-        (hC₂ ξ f A hξ hf hA hAI₂ hdA heq e he)
+        (hC₂ ξ f A hξ hA hAI₂ hdA heq e he)
   -- The values on `1` and `i` bound the operator norm.
   have hop : ‖fderiv ℝ ξ z‖ₑ ≤ ‖fderiv ℝ ξ z 1‖ₑ + ‖fderiv ℝ ξ z I‖ₑ := by
     simp only [eNorm_eq_nnNorm, ← ENNReal.coe_add, ENNReal.coe_le_coe, ← NNReal.coe_le_coe,
