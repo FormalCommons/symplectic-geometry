@@ -101,19 +101,12 @@ theorem coordFaceBarycenter_eq_centroid [DecidableEq ι] [DecidableEq (ι → �
   simp [Finset.sum_image hinj.injOn, Finset.card_image_of_injective _ hinj, Pi.single_apply,
     Finset.centroidWeights_apply]
 
-/-- A coordinate of the barycenter of a face is nonzero exactly at the vertices of the face. -/
-theorem coordFaceBarycenter_apply_ne_zero_iff (σ : Face K) (v : ι) :
-    K.coordFaceBarycenter σ v ≠ 0 ↔ v ∈ σ.val := by
-  classical
-  have hσ : (σ.val.card : ℝ)⁻¹ ≠ 0 :=
-    inv_ne_zero (Nat.cast_ne_zero.mpr (K.isRelLowerSet_faces.prop_of_mem σ.property).card_pos.ne')
-  rw [coordFaceBarycenter_apply]
-  split_ifs with hv <;> simp [hv, hσ]
-
-/-- A face is determined by its barycenter. -/
-theorem coordFaceBarycenter_injective : Injective K.coordFaceBarycenter := fun σ τ h =>
-  Subtype.ext <| Finset.ext fun v => by
-    rw [← coordFaceBarycenter_apply_ne_zero_iff, ← coordFaceBarycenter_apply_ne_zero_iff, h]
+/-- A face is determined by its barycenter, since the support of Tau Ceti's `faceBarycenter` is
+the face (`AbstractSimplicialComplex.support_faceBarycenter`). -/
+theorem coordFaceBarycenter_injective : Injective K.coordFaceBarycenter := fun σ τ h => by
+  rw [coordFaceBarycenter_def, coordFaceBarycenter_def] at h
+  rw [Subtype.ext_iff, ← support_faceBarycenter K σ, ← support_faceBarycenter K τ,
+    DFunLike.coe_injective h]
 
 /-- The barycenter of a face lies in the simplex of the coordinate complex spanned by the face. -/
 theorem coordFaceBarycenter_mem_convexHull [DecidableEq ι] (σ : Face K) :
@@ -213,6 +206,15 @@ theorem coe_coordBarycentricSubdivisionVerticesEquiv_apply (σ : Face K) :
     (K.coordBarycentricSubdivisionVerticesEquiv σ : ι → ℝ) = K.coordFaceBarycenter σ := by
   simp [coordBarycentricSubdivisionVerticesEquiv]
 
+/-- The inverse of `coordBarycentricSubdivisionVerticesEquiv` sends the barycenter of a face back
+to the face. -/
+@[simp]
+theorem coordBarycentricSubdivisionVerticesEquiv_symm_mk_coordFaceBarycenter (σ : Face K)
+    (h : K.coordFaceBarycenter σ ∈ K.coordBarycentricSubdivision.vertices) :
+    K.coordBarycentricSubdivisionVerticesEquiv.symm ⟨K.coordFaceBarycenter σ, h⟩ = σ :=
+  K.coordBarycentricSubdivisionVerticesEquiv.symm_apply_eq.mpr <|
+    Subtype.ext (K.coe_coordBarycentricSubdivisionVerticesEquiv_apply σ).symm
+
 /-- For a finite vertex type, the barycentric subdivision of the coordinate complex has finitely
 many simplices. -/
 theorem finite_faces_coordBarycentricSubdivision [Finite ι] :
@@ -220,6 +222,7 @@ theorem finite_faces_coordBarycentricSubdivision [Finite ι] :
   rw [coordBarycentricSubdivision_def, finite_faces_imageComplex_iff]
   exact (TauCeti.PreAbstractSimplicialComplex.barycentricSubdivision
     K.toPreAbstractSimplicialComplex).toPreAbstractSimplicialComplex.finite_faces
+
 section DecidableEq
 
 variable [DecidableEq ι]
