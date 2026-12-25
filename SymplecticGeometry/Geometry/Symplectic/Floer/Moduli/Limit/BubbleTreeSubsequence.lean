@@ -29,7 +29,8 @@ In the namespace `TauCeti.SmoothTwoForm`:
 
 * `BubbleTreeLevels.compStrictMono`: the family of levels along a subsequence `χ`, with the
   same tree, the sequences of each level composed with `χ`, and everything else unchanged; the
-  lemmas `BubbleTreeLevels.compStrictMono_s`, …, `BubbleTreeLevels.compStrictMono_mass` say so.
+  lemmas `BubbleTreeLevels.compStrictMono_w`, `BubbleTreeLevels.compStrictMono_s`, …,
+  `BubbleTreeLevels.compStrictMono_mass` say so.
 * `BubbleTreeLevels.isBalanced_compStrictMono_iff`,
   `BubbleTreeLevels.isStable_compStrictMono_iff`: the balance of the masses and the stability
   of the ghost levels do not change.
@@ -100,6 +101,12 @@ The definition is exposed, so that other files see that its levels are those of 
 @[simp]
 theorem compStrictMono_toBubbleLevelTree :
     (L.compStrictMono hχ hP).toBubbleLevelTree = L.toBubbleLevelTree :=
+  rfl
+
+/-- Along a subsequence, the point of its parent level at which a level is found does not
+change. -/
+@[simp]
+theorem compStrictMono_w (j : L.ι) : (L.compStrictMono hχ hP).w j = L.w j :=
   rfl
 
 @[simp]
