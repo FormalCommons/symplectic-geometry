@@ -311,16 +311,15 @@ open scoped Manifold Topology
 open TauCeti TauCeti.Manifold
 
 /-- If the points `u (s, t)` of a differentiable cylinder eventually lie in the source of the
-extended chart `φ` at `y` for `t ∈ [t₀ - ρ, t₀ + ρ]`, as `s` runs along a filter `l`, then `φ ∘ u`
-is differentiable at `(s, t)` for `s` far along `l` and `t` near `t₀`. -/
+extended chart `φ` at `y` for `t` in a neighbourhood `S` of `t₀`, as `s` runs along a filter `l`,
+then `φ ∘ u` is differentiable at `(s, t)` for `s` far along `l` and `t` near `t₀`. -/
 theorem eventually_differentiableAt_extChartAt_comp {I : ModelWithCorners ℝ E H}
-    [IsManifold I 1 M] {l : Filter ℝ} {t₀ ρ : ℝ} {y : M} (hρ : 0 < ρ)
+    [IsManifold I 1 M] {l : Filter ℝ} {S : Set ℝ} {t₀ : ℝ} {y : M} (hS : S ∈ 𝓝 t₀)
     (hu : MDifferentiable 𝓘(ℝ, ℝ × ℝ) I u)
-    (hsrc : ∀ᶠ s in l, ∀ t ∈ Set.Icc (t₀ - ρ) (t₀ + ρ), u (s, t) ∈ (extChartAt I y).source) :
+    (hsrc : ∀ᶠ s in l, ∀ t ∈ S, u (s, t) ∈ (extChartAt I y).source) :
     ∀ᶠ p in l ×ˢ 𝓝 t₀, DifferentiableAt ℝ (extChartAt I y ∘ u) p := by
-  have hIcc : Set.Icc (t₀ - ρ) (t₀ + ρ) ∈ 𝓝 t₀ := Icc_mem_nhds (by linarith) (by linarith)
   have hsrc' : ∀ᶠ p in l ×ˢ 𝓝 t₀, u p ∈ (extChartAt I y).source :=
-    mem_prod_iff_right.2 ⟨_, hIcc, hsrc⟩
+    mem_prod_iff_right.2 ⟨_, hS, hsrc⟩
   exact hsrc'.mono fun p hp ↦ (hu p).differentiableAt_extChartAt_comp hp
 
 /-- **`C¹` convergence of loops in a chart makes the derivatives along `t` converge.** Let `u` be
@@ -344,7 +343,7 @@ theorem tendsto_deriv_slice_right_of_tendstoUniformlyOn_loopC1Dist {I : ModelWit
       one_ne_zero) (0, 1)
   rw [one_smul] at hder
   refine hder.congr' ?_
-  filter_upwards [eventually_differentiableAt_extChartAt_comp hρ hu hsrc] with ⟨s, t⟩ hdiff
+  filter_upwards [eventually_differentiableAt_extChartAt_comp hIcc hu hsrc] with ⟨s, t⟩ hdiff
   exact (hasDerivAt_slice_right hdiff).deriv.symm
 
 /-- **`C¹` convergence of loops in a chart makes the derivatives along `s` tend to `0`.** Let `u`
@@ -367,7 +366,7 @@ theorem tendsto_deriv_slice_left_of_tendstoUniformlyOn_loopC1Dist {I : ModelWith
   have hder := tendsto_fderiv_apply_sub_of_tendstoUniformlyOn_loopC1Dist hIcc hconv (1, 0)
   simp only [zero_smul, sub_zero] at hder
   refine hder.congr' ?_
-  filter_upwards [eventually_differentiableAt_extChartAt_comp hρ hu hsrc] with p hdiff
+  filter_upwards [eventually_differentiableAt_extChartAt_comp hIcc hu hsrc] with p hdiff
   exact fderiv_apply_mk_one_zero hdiff
 
 /-- **`C¹` convergence of loops in a chart gives convergence of their velocities in the tangent
