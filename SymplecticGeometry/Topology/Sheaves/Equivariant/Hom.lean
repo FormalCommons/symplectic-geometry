@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Pullback
-public import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist
+public import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Basic
 public import SymplecticGeometry.Topology.Sheaves.PullbackComp
 public import TauCeti.Topology.Category.TopCat.Subspace
 public import Mathlib.RepresentationTheory.Intertwining
