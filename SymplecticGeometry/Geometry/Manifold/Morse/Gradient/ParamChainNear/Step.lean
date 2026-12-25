@@ -219,7 +219,50 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
     -- leaves it at a point read as `(0, v₁)`.
     obtain ⟨y₁, hy₁, he₁⟩ : ∃ y₁ : (D.B (k + 1)).stable, ‖y₁‖ ≤ r (k + 1) ∧
         ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).1 = (D.B (k + 1)).read (y₁, 0) := by
-      sorry
+      -- The broken chain through its first `k + 1` boxes is a value of the stage before the step.
+      obtain ⟨s₂, v₂, hb₂, hfst₂, hpieces₂⟩ := hbroken y₀ s v₀ hb.toIsBrokenChain
+      obtain ⟨v₃, hv₃, hfst₃, hinit₃⟩ := hs.exists_init_eq (0, s₂, v₂)
+        ⟨fun _ _ ↦ ⟨le_rfl, ha'.le⟩, hb₂.s_mem,
+          by simpa only [Function.update_self] using hb₂.v₀_mem_closedBall⟩
+      have hdom₃ : ((0 : Fin (k + 1) → ℝ), s₂.1, v₃) ∈ (univ.pi fun _ ↦ Icc 0 a₁) ×ˢ
+          (S₁ ×ˢ closedBall (0 : (D.B k).unstable) (r₁ k)) :=
+        ⟨fun _ _ ↦ ⟨le_rfl, hprev.isGluingChart.isParamChart.pos.le⟩, hb₂.s_mem.1, hv₃⟩
+      have hinit : (((P (0, s, v₀)).1, fun i : Fin (k + 1) ↦
+            (P (0, s, v₀)).2.1 (Fin.castLE (by omega) i),
+          fun i : Fin (k + 1) ↦ (P (0, s, v₀)).2.2 (Fin.castLE (by omega) i)) : Chains M (k + 1)) =
+          P₁ (0, s₂.1, v₃) := by
+        refine Prod.ext (hfst₂.symm.trans hfst₃) (Prod.ext ?_ ?_)
+        · rw [hprev.isGluingChart.isParamChart.snd_fst _ hdom₃,
+            ht.isGluingChart.isParamChart.snd_fst _ hb.zero_mem_domain]
+          rfl
+        · funext i
+          exact (hpieces₂ i.castSucc).symm.trans (congrFun hinit₃ i)
+      -- The entrance point is read from the disc of box `k + 1` at `0`.
+      obtain ⟨y₂, -, hP0⟩ := BoxChainData.exists_apply_eq_of_mem_paramChains _
+        (ht.isGluingChart.isParamChart.mem_paramChains _ hb.zero_mem_domain)
+        (j := ⟨k + 1, by omega⟩)
+        (by rw [ht.isGluingChart.isParamChart.snd_fst _ hb.zero_mem_domain]; exact le_rfl)
+      refine ⟨_, ?_, congrArg Prod.fst hP0⟩
+      have hΓ0 := congrFun (congrFun (congrFun (congrFun (congrFun hΓe.symm
+        (P (0, s, v₀)).1) (fun i : Fin (k + 1) ↦ (P (0, s, v₀)).2.1 (Fin.castLE (by omega) i)))
+        (fun i : Fin (k + 1) ↦ (P (0, s, v₀)).2.2 (Fin.castLE (by omega) i)))
+        ((P (0, s, v₀)).2.1 ⟨k + 1, by omega⟩)) 0
+      have hend : chainEnd (P (0, s, v₀)).1
+          (fun i : Fin (k + 1) ↦ (P (0, s, v₀)).2.2 (Fin.castLE (by omega) i)) = w k := by
+        rw [chainEnd_succ]
+        exact hok
+      have hτ0 : (P (0, s, v₀)).2.1 (Fin.castLE (by omega) (Fin.last k)) = 0 := by
+        rw [ht.isGluingChart.isParamChart.snd_fst _ hb.zero_mem_domain]
+        rfl
+      have hm := hprev.isGluingChart.hasChainExitGraphs.apply_eq 0 hdom₃.1 s₂.1 hb₂.s_mem.1 v₃ hv₃
+      -- `Γ` is indexed by `↑⟨k + 1, _⟩`, which is `k + 1` by definition.
+      erw [hΓ0, succDisc_apply, hinit, hm, T_updateBox_self, hend, hτ0, ← hwk, hπ0]
+      have h := hs.mapsTo_closedBall (0, m₁ (0, s₂.1), 0)
+        ⟨⟨le_rfl, ha'.le.trans hs.le_τ₁⟩,
+          hprev.isGluingChart.hasChainExitGraphs.mapsTo ⟨hdom₃.1, hb₂.s_mem.1⟩,
+          mem_closedBall_self hδ₁'.le⟩ (mem_closedBall_self hρ₂.le)
+      rw [← hr'e]
+      exact mem_closedBall_zero_iff.1 h
     obtain ⟨v₁, hv₁, ho₁⟩ := hb.exists_exit_eq_read ⟨k + 1, by omega⟩
     obtain ⟨Ne, hNe, hpiece⟩ := ht.exists_nhds_eventually_exists_mem_boxPieces hb hisol hΦ
       ⟨k + 1, by omega⟩ hr (ht.r_le (k + 1)) (ht.isBoxFlow hk) (ht.mapsTo_addL hk) hnd hSB hUB
