@@ -17,7 +17,6 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTre
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Energy
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData
 public import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
-import TauCeti.Topology.MetricSpace.SeparatedBalls
 
 /-!
 # The sphere limit with its attached trees of spheres, along one subsequence
