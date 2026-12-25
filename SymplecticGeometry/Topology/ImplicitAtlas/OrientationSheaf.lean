@@ -449,8 +449,15 @@ theorem regZeroSetToBase_def (I : Finset A) :
       ofHom (𝒜.regZeroSetFootprint I) ≫ ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)) :=
   (rfl)
 
-/-- The map `Z_I → X` sends a point of the regular zero set to its footprint, read in `X`. -/
+/-- The underlying continuous map of `Z_I → X` is the footprint map followed by the inclusion
+of `V_I`. -/
 @[simp]
+theorem regZeroSetToBase_hom (I : Finset A) :
+    (𝒜.regZeroSetToBase I).hom =
+      (ContinuousMap.subtypeVal (𝒜.footprint I)).comp (𝒜.regZeroSetFootprint I) :=
+  (rfl)
+
+/-- The map `Z_I → X` sends a point of the regular zero set to its footprint, read in `X`. -/
 theorem regZeroSetToBase_apply (I : Finset A) (x : 𝒜.regZeroSet I) :
     𝒜.regZeroSetToBase I x = (𝒜.regZeroSetFootprint I x : X) :=
   (rfl)
