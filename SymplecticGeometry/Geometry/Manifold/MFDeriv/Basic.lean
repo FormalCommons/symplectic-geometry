@@ -21,9 +21,9 @@ without unfolding the cast.
 
 Tau Ceti's `TauCeti.mfderiv_comp_mfderiv_of_comp_eq` says that if `f ∘ g = h ∘ f` and `g` fixes
 `p`, then `df_p ∘ dg_p = dh_(f p) ∘ df_p`. A differential depends only on the germ of the map, so
-the semiconjugacy is needed only near `p` (`mfderiv_comp_mfderiv_of_eventuallyEq`). The proof
-adapts Tau Ceti's, using `Filter.EventuallyEq.mfderiv_apply_eq` where Tau Ceti rewrites by the
-global equality.
+the semiconjugacy is needed only near `p` (`Filter.EventuallyEq.mfderiv_comp_mfderiv`). The
+proof adapts Tau Ceti's, using `Filter.EventuallyEq.mfderiv_apply_eq` where Tau Ceti rewrites
+by the global equality.
 -/
 
 public section
@@ -45,12 +45,10 @@ theorem mfderiv_apply_eq {f₁ f : M → M'} {x : M} (h : f₁ =ᶠ[𝓝 x] f) (
   rw [h.mfderiv_eq, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
     tangentSpaceCast_apply]
 
-end Filter.EventuallyEq
-
 /-- **Maps semiconjugate near a fixed point intertwine the differentials.** If `f ∘ g = h ∘ f`
 near `p` and `g` fixes `p`, then `df_p ∘ dg_p = dh_(f p) ∘ df_p`. Where `f` is not differentiable
 at `p` both sides vanish. -/
-theorem mfderiv_comp_mfderiv_of_eventuallyEq {f : M → M'} {g : M → M} {h : M' → M'} {p : M}
+theorem mfderiv_comp_mfderiv {f : M → M'} {g : M → M} {h : M' → M'} {p : M}
     (hfg : f ∘ g =ᶠ[𝓝 p] h ∘ f) (hp : g p = p) (hg : MDifferentiableAt I I g p)
     (hh : MDifferentiableAt I' I' h (f p)) :
     (mfderiv I I' f p).comp (mfderiv I I g p) =
@@ -62,5 +60,7 @@ theorem mfderiv_comp_mfderiv_of_eventuallyEq {f : M → M'} {g : M → M} {h : M
   rw [← TauCeti.mfderiv_comp_of_apply_eq_self hfp hg hp, ← mfderiv_comp p hh hfp]
   ext v
   exact hfg.mfderiv_apply_eq v
+
+end Filter.EventuallyEq
 
 end

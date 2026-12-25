@@ -897,7 +897,7 @@ theorem mfderiv_loopChart_comp_dysonSeriesLeft [T2Space M] [BoundarylessManifold
       hinv hsymp hσ hX hX' hH hH' hy (a := 0) (b := 1) (fun u _ ↦ hyU u)
       ⟨le_rfl, zero_le_one⟩] with z hz
     exact (hκ₁ _).symm.trans (hz 1 ⟨zero_le_one, le_rfl⟩)
-  have h := mfderiv_comp_mfderiv_of_eventuallyEq hconj hφ'y hφ' hφ
+  have h := hconj.mfderiv_comp_mfderiv hφ'y hφ' hφ
   rw [mfderiv_timeDependentFlowOf_eq_dysonSeriesLeft (X := X') hX' hy] at h
   simp only [zero_add, sub_zero] at h
   exact h
