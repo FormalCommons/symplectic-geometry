@@ -108,6 +108,47 @@ theorem coord_coe_homeomorphOfSpaceEqImage_apply (hL : L.faces.Finite) {A : Set 
     Homeomorph.apply_symm_apply]
   simp [Homeomorph.setCongr]
 
+/-- The ordered triangulation of a set `A ⊆ M` given by a finite geometric complex `L` in the
+coordinate space of `s` whose underlying space is the set `s.coord '' A` of barycentric
+coordinates of the points of `A`: the vertex scheme of `L` on the vertices of `L` as a type of
+their own, ordered by the given order, with the homeomorphism `homeomorphOfSpaceEqImage` read
+through the relabelling `Geometry.SimplicialComplex.Vertex.realizationHomeomorph`. The body is
+exposed so that its vertex type and complex are `L.Vertex` and `Vertex.vertexScheme L` by
+definition, and it is `implicit_reducible`, so that `simp` sees its vertex type as `L.Vertex`. -/
+@[expose, implicit_reducible]
+def ofSpaceEqImage {A : Set M} (L : Geometry.SimplicialComplex ℝ (s.ι → ℝ)) (hL : L.faces.Finite)
+    (h : L.space = s.coord '' A) [LinearOrder L.Vertex] :
+    OrderedTriangulation A :=
+  haveI : Finite L.vertices := (Geometry.SimplicialComplex.finite_vertices hL).to_subtype
+  { ι := L.Vertex
+    K := Vertex.vertexScheme L
+    e := (Vertex.realizationHomeomorph L).trans (s.homeomorphOfSpaceEqImage hL h) }
+
+@[simp]
+theorem ofSpaceEqImage_e [LinearOrder L.Vertex] (hL : L.faces.Finite) {A : Set M}
+    (h : L.space = s.coord '' A) :
+    (s.ofSpaceEqImage L hL h).e =
+      (Vertex.realizationHomeomorph L).trans (s.homeomorphOfSpaceEqImage hL h) :=
+  (rfl)
+
+/-- The inclusion `A → M` is piecewise linear from `s.ofSpaceEqImage L hL h` to `s`: in
+barycentric coordinates it is the linear map sending each vertex of `L` to its position in the
+coordinate space of `s`. -/
+theorem isPLMap_val_ofSpaceEqImage [LinearOrder L.Vertex] (hL : L.faces.Finite) {A : Set M}
+    (h : L.space = s.coord '' A) :
+    (s.ofSpaceEqImage L hL h).IsPLMap s Subtype.val := by
+  have : Finite L.vertices := (Geometry.SimplicialComplex.finite_vertices hL).to_subtype
+  -- `s.ofSpaceEqImage L hL h` is, by definition, the triangulation by `Vertex.vertexScheme L`
+  -- through `(Vertex.realizationHomeomorph L).trans (s.homeomorphOfSpaceEqImage hL h)`.
+  exact isPLMap_vertexScheme_of_coord_eq _ (AffineMap.id ℝ (s.ι → ℝ)) fun y => by
+    rw [Homeomorph.trans_apply, coord_coe_homeomorphOfSpaceEqImage_apply, AffineMap.id_apply]
+
+/-- A complex in the coordinate space of `s` with the underlying space of the coordinate complex
+of `s.K` has for underlying space the set of barycentric coordinates of all points of `M`. -/
+theorem space_eq_image_univ_coord (h : L.space = s.K.coordComplex.space) :
+    L.space = s.coord '' univ := by
+  rw [image_univ, range_coord, h]
+
 /-- For a finite geometric complex `L` in the coordinate space of `s` with the underlying space
 of the coordinate complex of `s.K`, the homeomorphism from the realization of the vertex scheme
 of `L` onto `M`: `homeomorphOfSpaceEqImage` for the set `univ`, whose barycentric coordinates fill
@@ -115,7 +156,7 @@ the polyhedron of the coordinate complex (`OrderedTriangulation.range_coord`), f
 homeomorphism of `univ` with `M`. -/
 def homeomorphOfSpaceEq (hL : L.faces.Finite) (h : L.space = s.K.coordComplex.space) :
     Realization L.vertexScheme ≃ₜ M :=
-  (s.homeomorphOfSpaceEqImage hL (A := univ) (by rw [image_univ, range_coord, h])).trans
+  (s.homeomorphOfSpaceEqImage hL (A := univ) (s.space_eq_image_univ_coord h)).trans
     (Homeomorph.Set.univ M)
 
 /-- In the barycentric coordinates of `s`, the homeomorphism `homeomorphOfSpaceEq` is the
@@ -128,20 +169,16 @@ theorem coord_homeomorphOfSpaceEq_apply (hL : L.faces.Finite)
     coord_coe_homeomorphOfSpaceEqImage_apply]
 
 /-- The ordered triangulation of `M` given by a finite geometric complex `L` in the coordinate
-space of `s` with the underlying space of the coordinate complex of `s.K`: the vertex scheme of
-`L` on the vertices of `L` as a type of their own (`Geometry.SimplicialComplex.Vertex`), ordered
-by the given order, with the homeomorphism `homeomorphOfSpaceEq` read through the relabelling
-`Geometry.SimplicialComplex.Vertex.realizationHomeomorph`. The body is exposed so that its vertex
-type and complex are `L.Vertex` and `Vertex.vertexScheme L` by definition, and it is
+space of `s` with the underlying space of the coordinate complex of `s.K`: `ofSpaceEqImage` for
+the set `univ`, carried to `M` along the homeomorphism of `univ` with `M`. Its vertex type and
+complex are `L.Vertex` and `Vertex.vertexScheme L` by definition, and it is
 `implicit_reducible`, so that `simp` sees its vertex type as `L.Vertex`. -/
 @[expose, implicit_reducible]
 def ofSpaceEq (L : Geometry.SimplicialComplex ℝ (s.ι → ℝ)) (hL : L.faces.Finite)
     (h : L.space = s.K.coordComplex.space) [LinearOrder L.Vertex] :
     OrderedTriangulation M :=
-  haveI : Finite L.vertices := (Geometry.SimplicialComplex.finite_vertices hL).to_subtype
-  { ι := L.Vertex
-    K := Vertex.vertexScheme L
-    e := (Vertex.realizationHomeomorph L).trans (s.homeomorphOfSpaceEq hL h) }
+  (s.ofSpaceEqImage L hL (A := univ) (s.space_eq_image_univ_coord h)).map
+    (Homeomorph.Set.univ M)
 
 variable [LinearOrder L.Vertex]
 
@@ -156,11 +193,8 @@ coordinates it is the linear map sending each vertex of `L` to its position in t
 space of `s`. -/
 theorem isPLMap_id_ofSpaceEq (hL : L.faces.Finite) (h : L.space = s.K.coordComplex.space) :
     (s.ofSpaceEq L hL h).IsPLMap s id := by
-  have : Finite L.vertices := (Geometry.SimplicialComplex.finite_vertices hL).to_subtype
-  -- `s.ofSpaceEq L hL h` is, by definition, the triangulation by `Vertex.vertexScheme L` through
-  -- `(Vertex.realizationHomeomorph L).trans (s.homeomorphOfSpaceEq hL h)`.
-  exact isPLMap_vertexScheme_of_coord_eq _ (AffineMap.id ℝ (s.ι → ℝ)) fun y => by
-    rw [id, Homeomorph.trans_apply, coord_homeomorphOfSpaceEq_apply, AffineMap.id_apply]
+  rw [ofSpaceEq, isPLMap_map_left_iff]
+  exact s.isPLMap_val_ofSpaceEqImage hL _
 
 /-- The identity of `M` is piecewise linear from `s` to `s.ofSpaceEq L hL h`. -/
 theorem isPLMap_id_ofSpaceEq_symm (hL : L.faces.Finite) (h : L.space = s.K.coordComplex.space) :
@@ -183,44 +217,6 @@ theorem PLHomeomorph.coe_ofSpaceEq_symm (hL : L.faces.Finite)
     (h : L.space = s.K.coordComplex.space) :
     ⇑(PLHomeomorph.ofSpaceEq s hL h).symm = id :=
   PLHomeomorph.coe_symm_eq_id (PLHomeomorph.coe_ofSpaceEq s hL h)
-
-section Image
-
-variable {A : Set M}
-
-/-- The ordered triangulation of a set `A ⊆ M` given by a finite geometric complex `L` in the
-coordinate space of `s` whose underlying space is the set `s.coord '' A` of barycentric
-coordinates of the points of `A`: the vertex scheme of `L` on the vertices of `L` as a type of
-their own, ordered by the given order, with the homeomorphism `homeomorphOfSpaceEqImage` read
-through the relabelling `Geometry.SimplicialComplex.Vertex.realizationHomeomorph`. As for
-`ofSpaceEq`, the body is exposed and the definition is `implicit_reducible`. -/
-@[expose, implicit_reducible]
-def ofSpaceEqImage (L : Geometry.SimplicialComplex ℝ (s.ι → ℝ)) (hL : L.faces.Finite)
-    (h : L.space = s.coord '' A) [LinearOrder L.Vertex] :
-    OrderedTriangulation A :=
-  haveI : Finite L.vertices := (Geometry.SimplicialComplex.finite_vertices hL).to_subtype
-  { ι := L.Vertex
-    K := Vertex.vertexScheme L
-    e := (Vertex.realizationHomeomorph L).trans (s.homeomorphOfSpaceEqImage hL h) }
-
-@[simp]
-theorem ofSpaceEqImage_e (hL : L.faces.Finite) (h : L.space = s.coord '' A) :
-    (s.ofSpaceEqImage L hL h).e =
-      (Vertex.realizationHomeomorph L).trans (s.homeomorphOfSpaceEqImage hL h) :=
-  (rfl)
-
-/-- The inclusion `A → M` is piecewise linear from `s.ofSpaceEqImage L hL h` to `s`: in
-barycentric coordinates it is the linear map sending each vertex of `L` to its position in the
-coordinate space of `s`. -/
-theorem isPLMap_val_ofSpaceEqImage (hL : L.faces.Finite) (h : L.space = s.coord '' A) :
-    (s.ofSpaceEqImage L hL h).IsPLMap s Subtype.val := by
-  have : Finite L.vertices := (Geometry.SimplicialComplex.finite_vertices hL).to_subtype
-  -- `s.ofSpaceEqImage L hL h` is, by definition, the triangulation by `Vertex.vertexScheme L`
-  -- through `(Vertex.realizationHomeomorph L).trans (s.homeomorphOfSpaceEqImage hL h)`.
-  exact isPLMap_vertexScheme_of_coord_eq _ (AffineMap.id ℝ (s.ι → ℝ)) fun y => by
-    rw [Homeomorph.trans_apply, coord_coe_homeomorphOfSpaceEqImage_apply, AffineMap.id_apply]
-
-end Image
 
 end OrderedTriangulation
 
