@@ -11,6 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.ImageComplex
 public import TauCeti.AlgebraicTopology.SimplicialComplex.VertexScheme
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Pure
+public import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Map
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pure
 
@@ -32,6 +33,11 @@ are faces of `M`. Its underlying space is the polyhedron of `M` in the realizati
 subpolyhedron of the realization that a subcomplex spans, such as a closed stratum, becomes a
 geometric complex to which subdivisions of the coordinate complex can be restricted.
 
+Image complexes are natural: a map that carries the vertex data of `K` to that of a complex `K'`
+onto which a relabelling sends the faces of `K` carries the image complex of `K` onto that of
+`K'` (`AbstractSimplicialComplex.map_imageComplex_of_map_eq`). In particular a linear map of
+coordinates along an equivalence of vertices carries coordinate complexes to coordinate complexes.
+
 ## Main definitions
 
 * `AbstractSimplicialComplex.coordComplex`: the geometric complex in `ι → ℝ` spanned by the
@@ -45,6 +51,13 @@ geometric complex to which subdivisions of the coordinate complex can be restric
 
 ## Main results
 
+* `AbstractSimplicialComplex.map_imageComplex_of_map_eq`,
+  `AbstractSimplicialComplex.mapAffineEquiv_imageComplex_of_map_eq`: naturality of image
+  complexes. If `e` relabels the faces of `K` onto those of `K'` and `Φ ∘ p = q ∘ e`, then `Φ`
+  carries the image complex of `p` onto the image complex of `q`.
+* `AbstractSimplicialComplex.mapAffineEquiv_funCongrLeft_coordComplex`: the linear map of
+  coordinates along an equivalence of vertices that carries `K` onto `L` carries the coordinate
+  complex of `K` onto that of `L`.
 * `AbstractSimplicialComplex.space_coordComplex`: the underlying space of the coordinate complex
   is the set of barycentric coordinate vectors of the realization.
 * `AbstractSimplicialComplex.finite_faces_coordComplex`: for a finite vertex type it has finitely
@@ -74,6 +87,10 @@ independent follows that of Mathlib's `Geometry.SimplicialComplex.onFinsupp`, wi
 place of `ι →₀ ℝ`. `toPreAbstractSimplicialComplex_coordSubcomplex` states its faces for any
 decidable equality on `ι → ℝ`, as Tau Ceti's
 `AbstractSimplicialComplex.toPreAbstractSimplicialComplex_imageComplex` does for image complexes.
+
+`map_imageComplex_of_map_eq` generalizes Tau Ceti's `AbstractSimplicialComplex.map_imageComplex`,
+which keeps the complex `K` and asks `Φ` to be linear: here the complex may be relabelled, and `Φ`
+is any map for which Tau Ceti's `Geometry.SimplicialComplex.map` is defined.
 -/
 
 public section
@@ -84,7 +101,56 @@ open Set
 
 namespace AbstractSimplicialComplex
 
+/-! ### Naturality of image complexes -/
+
+section Naturality
+
+variable {ι ι' E F : Type*} [DecidableEq ι'] [AddCommGroup E] [Module ℝ E] [AddCommGroup F]
+  [Module ℝ F] {K : AbstractSimplicialComplex ι} {K' : AbstractSimplicialComplex ι'}
+  {e : ι → ι'} {p : ι → E} {q : ι' → F} {hp : Function.Injective (K.linearExtension p)}
+  {Φ : E → F}
+
+/-- **Naturality of image complexes.** Let `e` relabel the faces of `K` onto those of `K'`, and let
+`Φ` carry the vertex data `p` of `K` to the vertex data `q ∘ e`. Then any image under `Φ` of the
+image complex of `p` is the image complex of `q`. -/
+theorem map_imageComplex_of_map_eq
+    (he : K.toPreAbstractSimplicialComplex.map e = K'.toPreAbstractSimplicialComplex)
+    (hq : Function.Injective (K'.linearExtension q)) (hΦ : Φ ∘ p = q ∘ e)
+    {hΦA : InjOn Φ (K.imageComplex p hp).space}
+    {haff : ∀ s ∈ (K.imageComplex p hp).faces,
+      ∃ g : E →ᵃ[ℝ] F, EqOn Φ g (convexHull ℝ (s : Set E))} :
+    (K.imageComplex p hp).map Φ hΦA haff = K'.imageComplex q hq := by
+  classical
+  ext t
+  simp only [Geometry.SimplicialComplex.mem_map_faces, mem_imageComplex_faces]
+  have himage (σ : Finset ι) : Φ '' (p '' (σ : Set ι)) = q '' ((σ.image e : Finset ι') : Set ι') :=
+    by rw [image_image, Finset.coe_image, image_image]; exact image_congr fun v _ => congrFun hΦ v
+  constructor
+  · rintro ⟨s, ⟨σ, hσ, hσs⟩, hst⟩
+    refine ⟨σ.image e, ?_, by rw [← himage, hσs, hst]⟩
+    rw [← mem_toPreAbstractSimplicialComplex, ← he]
+    exact ⟨σ, hσ, rfl⟩
+  · rintro ⟨τ, hτ, hτt⟩
+    rw [← mem_toPreAbstractSimplicialComplex, ← he] at hτ
+    obtain ⟨σ, hσ, rfl⟩ := hτ
+    exact ⟨σ.image p, ⟨σ, hσ, Finset.coe_image.symm⟩, by rw [Finset.coe_image, himage, hτt]⟩
+
+/-- **Naturality of image complexes under an affine equivalence.** Let `e` relabel the faces of
+`K` onto those of `K'`, and let the affine equivalence `Φ` carry the vertex data `p` of `K` to
+the vertex data `q ∘ e`. Then `Φ` carries the image complex of `p` onto the image complex of
+`q`. -/
+theorem mapAffineEquiv_imageComplex_of_map_eq {Φ : E ≃ᵃ[ℝ] F}
+    (he : K.toPreAbstractSimplicialComplex.map e = K'.toPreAbstractSimplicialComplex)
+    (hq : Function.Injective (K'.linearExtension q)) (hΦ : Φ ∘ p = q ∘ e) :
+    (K.imageComplex p hp).mapAffineEquiv Φ = K'.imageComplex q hq := by
+  rw [← Geometry.SimplicialComplex.map_eq_mapAffineEquiv (hf := Φ.injective.injOn)
+    (haff := fun _ _ => ⟨Φ.toAffineMap, fun _ _ => rfl⟩)]
+  exact map_imageComplex_of_map_eq he hq hΦ
+
+end Naturality
+
 variable {ι : Type*} [DecidableEq ι] (K : AbstractSimplicialComplex ι)
+
 
 /-- The **coordinate complex** of `K`: the geometric simplicial complex in the coordinate space
 `ι → ℝ` whose simplices are spanned by the standard basis vectors `Pi.single v 1` of the vertices
@@ -144,6 +210,19 @@ theorem coordComplexVerticesEquiv_symm_mk_single (v : ι)
 theorem finite_faces_coordComplex [Finite ι] : K.coordComplex.faces.Finite := by
   rw [coordComplex_def, finite_faces_imageComplex_iff]
   exact K.toPreAbstractSimplicialComplex.finite_faces
+
+variable {K} in
+/-- The linear map of coordinates along an equivalence of vertices `e` that maps the faces of `K`
+onto those of `L` carries the coordinate complex of `K` onto that of `L`. -/
+theorem mapAffineEquiv_funCongrLeft_coordComplex {κ : Type*} [DecidableEq κ]
+    {L : AbstractSimplicialComplex κ} {e : ι ≃ κ}
+    (h : K.toPreAbstractSimplicialComplex.map e.toEmbedding = L.toPreAbstractSimplicialComplex) :
+    K.coordComplex.mapAffineEquiv (LinearEquiv.funCongrLeft ℝ ℝ e.symm).toAffineEquiv =
+      L.coordComplex := by
+  rw [coordComplex_def, coordComplex_def]
+  refine mapAffineEquiv_imageComplex_of_map_eq h _ (funext fun v => ?_)
+  ext w
+  simp [LinearEquiv.funCongrLeft_apply, Pi.single_apply, Equiv.symm_apply_eq]
 
 variable {K} in
 /-- The **coordinate subcomplex** of `K` spanned by a precomplex `M`: the simplices of the
