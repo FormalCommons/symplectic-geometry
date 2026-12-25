@@ -35,7 +35,10 @@ point (`SymplecticGeometry.strictAnti_negGradientFlow`, by Tau Ceti's
   (`SymplecticGeometry.mem_Ioo_of_mem_unstableSet_inter_stableSet_negGradientFlow`);
 * a point of `Wᵘ(a)` with `f a ≤ f z`, or of `Wˢ(a)` with `f z ≤ f a`, is `a`
   (`SymplecticGeometry.eq_of_mem_unstableSet_of_le_negGradientFlow`,
-  `SymplecticGeometry.eq_of_mem_stableSet_of_le_negGradientFlow`);
+  `SymplecticGeometry.eq_of_mem_stableSet_of_le_negGradientFlow`), so a point of `Wᵘ(a)`, or
+  of `Wˢ(a)`, other than `a` lies strictly below `a`, or above it
+  (`SymplecticGeometry.lt_of_mem_unstableSet_of_ne_negGradientFlow`,
+  `SymplecticGeometry.lt_of_mem_stableSet_of_ne_negGradientFlow`);
 * the orbit of `z` meets each level `{f = c}` with `f b < c < f a` exactly once
   (`SymplecticGeometry.existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet`);
 * the action map `(t, z) ↦ (φ t z, z)` on `Wᵘ(a) ∩ Wˢ(b)`, with its subspace topology, is proper
@@ -148,6 +151,18 @@ theorem eq_of_mem_stableSet_of_le_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) �
     (hz : z ∈ (negGradientFlow g hf).stableSet a) (hle : f z ≤ f a) : z = a :=
   Flow.eq_of_mem_stableSet_of_le (fun _ ↦ strictAnti_negGradientFlow g hf)
     hf.continuous.continuousAt hz hle
+
+/-- **A point of the unstable set of `a` other than `a` lies strictly below `a`.** For the
+negative gradient flow of `f`, a point `z ≠ a` of `Wᵘ(a)` satisfies `f z < f a`. -/
+theorem lt_of_mem_unstableSet_of_ne_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    (hz : z ∈ (negGradientFlow g hf).unstableSet a) (hne : z ≠ a) : f z < f a :=
+  lt_of_not_ge fun h ↦ hne (eq_of_mem_unstableSet_of_le_negGradientFlow g hf hz h)
+
+/-- **A point of the stable set of `a` other than `a` lies strictly above `a`.** For the
+negative gradient flow of `f`, a point `z ≠ a` of `Wˢ(a)` satisfies `f a < f z`. -/
+theorem lt_of_mem_stableSet_of_ne_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    (hz : z ∈ (negGradientFlow g hf).stableSet a) (hne : z ≠ a) : f a < f z :=
+  lt_of_not_ge fun h ↦ hne (eq_of_mem_stableSet_of_le_negGradientFlow g hf hz h)
 
 /-- **A trajectory between two distinct points crosses each intermediate level once.** The orbit
 of a point `z` that runs from `a` to `b ≠ a` under the negative gradient flow of `f` meets the

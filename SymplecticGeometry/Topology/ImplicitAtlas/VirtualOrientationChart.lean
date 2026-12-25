@@ -72,7 +72,7 @@ with those of `p_* 𝓕_I`, that is with `𝓛_I`. For a locally orientable atla
 `p` gives back `φ`, by the triangle identities of `toInvariantPushforwardPullback` and
 `fromPullbackInvariantPushforward` (in `Topology/Sheaves/Equivariant/PullbackInvariantPushforward`);
 and it is the only isomorphism `ι_I^* F ≅ 𝓛_I` that does so, since pullback along the onto map
-`p` is faithful, as the stalks show (`TopCat.Sheaf.hom_ext_of_stalkFunctor_map`), so that
+`p` is faithful (`TopCat.Sheaf.jointlyFaithful_pullback` for the one map `p`), so that
 `virtualOrientationSheafChartIso` descends to `virtualOrientationSheafFootprintPullbackIso`.
 
 ## Main definitions and results
@@ -101,6 +101,12 @@ and it is the only isomorphism `ι_I^* F ≅ 𝓛_I` that does so, since pullbac
   isomorphism that does (`footprintPullbackIsoOfChartIso_eq_iff`), and for
   `virtualOrientationSheafChartIso` it is `virtualOrientationSheafFootprintPullbackIso`
   (`footprintPullbackIsoOfChartIso_virtualOrientationSheafChartIso`).
+* `TauCeti.ImplicitAtlasWithBoundary.hom_ext_of_pullback_regZeroSetFootprint_map` and
+  `TauCeti.ImplicitAtlasWithBoundary.isIso_of_isIso_pullback_regZeroSetFootprint_map`: a
+  morphism of sheaves of `k`-modules on `X` is determined by its pullbacks along the maps
+  `ψ_I : Z_I → X`, and is an isomorphism once they all are. These maps cover `X`
+  (`exists_regZeroSetFootprint_eq`), so this is the case of
+  `TopCat.Sheaf.jointlyFaithful_pullback` and `TopCat.Sheaf.jointlyReflectIsomorphisms_pullback`.
 
 Neither the invertibility of the orders of the groups `Γ_α` nor any hypothesis on `X` is used.
 
@@ -623,19 +629,16 @@ theorem footprintPullbackIsoOfChartIso_eq_iff (h : 𝒜.IsLocallyOrientable)
   refine ⟨?_, fun hψ ↦ ?_⟩
   · rintro rfl
     exact 𝒜.pullbackCompIsoOfEq_symm_app_trans_footprintPullbackIsoOfChartIso k h φ hφ
-  -- pullback along the footprint map, which is onto, is faithful: compare the stalks
+  -- pullback along the footprint map, which is onto, is faithful
   have hp : (Sheaf.pullback _ (ofHom (𝒜.regZeroSetFootprint I))).map
       (𝒜.footprintPullbackIsoOfChartIso k φ hφ).hom =
         (Sheaf.pullback _ (ofHom (𝒜.regZeroSetFootprint I))).map ψ.hom := by
     simpa using congrArg Iso.hom
       ((𝒜.pullbackCompIsoOfEq_symm_app_trans_footprintPullbackIsoOfChartIso k h φ hφ).trans
         hψ.symm)
-  refine Iso.ext (Sheaf.hom_ext_of_stalkFunctor_map fun x ↦ ?_)
-  obtain ⟨y, rfl⟩ := 𝒜.surjective_regZeroSetFootprint I x
-  rw [← cancel_mono (Sheaf.stalkPullbackIso _ (ofHom (𝒜.regZeroSetFootprint I)) _ y).hom]
-  exact (Sheaf.stalkPullbackIso_hom_naturality (ofHom (𝒜.regZeroSetFootprint I)) _ y).trans
-    ((congrArg (fun f ↦ _ ≫ (Presheaf.stalkFunctor _ y).map f.hom) hp).trans
-      (Sheaf.stalkPullbackIso_hom_naturality (ofHom (𝒜.regZeroSetFootprint I)) _ y).symm)
+  exact Iso.ext ((Sheaf.jointlyFaithful_pullback (ι := Unit)
+    (fun _ ↦ ofHom (𝒜.regZeroSetFootprint I))
+    fun x ↦ ⟨(), 𝒜.surjective_regZeroSetFootprint I x⟩).map_injective fun _ ↦ hp)
 
 /-- **The descended chart isomorphism of the virtual orientation sheaf.** For a locally orientable
 atlas, `footprintPullbackIsoOfChartIso` of `virtualOrientationSheafChartIso` is
@@ -647,6 +650,30 @@ theorem footprintPullbackIsoOfChartIso_virtualOrientationSheafChartIso
       𝒜.virtualOrientationSheafFootprintPullbackIso k I :=
   (𝒜.footprintPullbackIsoOfChartIso_eq_iff k h _ _ _).2
     (𝒜.virtualOrientationSheafChartIso_def k h I).symm
+
+/-- **Morphisms are determined on the charts.** Two morphisms `f g : F ⟶ G` of sheaves of
+`k`-modules on `X` are equal if their pullbacks along the maps `Z_I → X`, the footprint map
+followed by the inclusion of `V_I`, are equal for every finite set of indices `I`
+(`TopCat.Sheaf.jointlyFaithful_pullback`, since these maps cover `X`). -/
+theorem hom_ext_of_pullback_regZeroSetFootprint_map
+    {F G : (TopCat.of X).Sheaf (ModuleCat.{w} k)} {f g : F ⟶ G}
+    (h : ∀ I : Finset A, (Sheaf.pullback _ (ofHom (𝒜.regZeroSetFootprint I) ≫
+        ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).map f =
+      (Sheaf.pullback _ (ofHom (𝒜.regZeroSetFootprint I) ≫
+        ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).map g) :
+    f = g :=
+  (Sheaf.jointlyFaithful_pullback _ 𝒜.exists_regZeroSetFootprint_eq).map_injective h
+
+/-- **Isomorphisms are detected on the charts.** A morphism `f : F ⟶ G` of sheaves of `k`-modules
+on `X` is an isomorphism if its pullback along the map `Z_I → X`, the footprint map followed by
+the inclusion of `V_I`, is one for every finite set of indices `I`
+(`TopCat.Sheaf.jointlyReflectIsomorphisms_pullback`, since these maps cover `X`). -/
+theorem isIso_of_isIso_pullback_regZeroSetFootprint_map
+    {F G : (TopCat.of X).Sheaf (ModuleCat.{w} k)} (f : F ⟶ G)
+    (h : ∀ I : Finset A, IsIso ((Sheaf.pullback _ (ofHom (𝒜.regZeroSetFootprint I) ≫
+      ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).map f)) :
+    IsIso f :=
+  (Sheaf.jointlyReflectIsomorphisms_pullback _ 𝒜.exists_regZeroSetFootprint_eq).isIso_iff f |>.2 h
 
 end TauCeti.ImplicitAtlasWithBoundary
 
