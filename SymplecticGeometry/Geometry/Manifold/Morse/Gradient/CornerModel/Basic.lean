@@ -57,7 +57,8 @@ could not fill a neighbourhood of it in the corner model once `k ≥ 2`.
 * `SymplecticGeometry.BoxChainData.Chains.flowMove`: a chain moved along the orbits of a flow,
   its entrance point into each box `j` and the exit point before it by the time `t j`, with its
   box parameters changed to match; the identity for `t = 0` (`Chains.flowMove_zero`), and two
-  moves compose by adding their times (`Chains.flowMove_flowMove`). On a chain with one more
+  moves compose by adding their times (`Chains.flowMove_flowMove`); it reads the times `t j`
+  only for `j ≤ n` (`Chains.flowMove_congr`). On a chain with one more
   piece at its end it is computed piece by piece (`Chains.flowMove_snoc`); with the times
   `Pi.single (k + 1) t`, it moves only the passage after box `k` (`Chains.flowMove_single_last`,
   `Chains.flowMove_single_snoc`).
@@ -302,6 +303,13 @@ theorem mk_flowMove_snd_of_apply_zero (φ : Flow ℝ M) {t : ℕ → ℝ} (ht : 
 @[simp]
 theorem flowMove_zero (φ : Flow ℝ M) (c : Chains M n) : c.flowMove φ 0 = c := by
   simp only [flowMove_def, Pi.zero_apply, sub_self, Real.exp_zero, mul_one, Flow.map_zero_apply]
+
+/-- The move of a chain through `n` boxes reads the times `t j` only for `j ≤ n`: two families of
+times that agree there give the same move. -/
+theorem flowMove_congr (φ : Flow ℝ M) {t t' : ℕ → ℝ} (h : ∀ j ≤ n, t j = t' j) (c : Chains M n) :
+    c.flowMove φ t = c.flowMove φ t' := by
+  simp only [flowMove_def, Prod.mk.injEq, true_and]
+  constructor <;> funext j <;> rw [h j j.isLt.le, h (j + 1) (Nat.succ_le_of_lt j.isLt)]
 
 /-- The move by the times `t` followed by the move by the times `t'` is the move by `t + t'`. -/
 theorem flowMove_flowMove (φ : Flow ℝ M) (t t' : ℕ → ℝ) (c : Chains M n) :

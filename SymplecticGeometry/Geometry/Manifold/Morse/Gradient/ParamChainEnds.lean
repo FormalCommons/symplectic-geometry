@@ -402,10 +402,11 @@ the parameter vanishes exactly when that piece is broken at the critical point o
 
 The partner of a value of `e` is unique: `q' = q` whenever `e q'` is `e q` with its first point
 moved by `φ (t 0)` and its pieces moved along their orbits by the times `t`
-(`BoxChainData.Chains.flowMove`), where `t 0 = 0` if `bs`, `t (n + 1) = 0` if `be` and
-`t j = 0` for `j > n + 1`. No time is bounded: at a maximum, all the chains enter box `0` near
-the point read from `(y₀, 0)`, which is not critical, with stable coordinates on the slice
-`y₀ + H₀`, so `NegGradientBoxChart.exists_mem_nhds_forall_eq_zero_of_readStable_mem` gives
+(`BoxChainData.Chains.flowMove`), where `t 0 = 0` if `bs` and `t (n + 1) = 0` if `be`, with no
+condition on the times `t j` for `j > n + 1`, which the move does not read. No time is bounded:
+at a maximum, all the chains enter box `0` near the point read from `(y₀, 0)`, which is not
+critical, with stable coordinates on the slice `y₀ + H₀`, so
+`NegGradientBoxChart.exists_mem_nhds_forall_eq_zero_of_readStable_mem` gives
 `t 0 = 0`; at a minimum,
 `BoxChainData.IsGluingTower.exists_isCompact_forall_snd_last_mem_stableSet_and_eq_zero` gives
 `t (n + 1) = 0`. Then `BoxChainData.IsGluingTower.eq_of_apply_eq_flowMove`, read through
@@ -503,7 +504,6 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
         ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).IsBrokenEndChainsChart Γ' P
           hk b xs ye e ∧
         ∀ q q' (t : ℕ → ℝ), (bs = true → t 0 = 0) → (be = true → t (n + 1) = 0) →
-            (∀ j, n + 1 < j → t j = 0) →
             (e q' : Chains M (n + 1)) =
               (negGradientFlow g hf (t 0) (e q : Chains M (n + 1)).1,
                 ((e q : Chains M (n + 1)).flowMove (negGradientFlow g hf) t).2) → q' = q := by
@@ -556,7 +556,7 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
   refine ⟨min (D.ρ₀ 0) ρs, ρ₀', r', T', Γ', w, S₀, Y, inferInstance, S', ι, a, G, P, X,
     inferInstance, A, m, μ, γ, h, T₀, a', K, lt_min hρ₀ hρs, min_le_left _ _, ht, hS₀c, hy₀S₀,
     hS₀t, hS₀f, hbr, ha', hg.isParamChart.isCompact, hKc, hK0, hKz, e',
-    ⟨ha'a, hKr, fun c hc ↦ ?_, he'⟩, fun q q' t ht0 htn htk hPq ↦ ?_⟩
+    ⟨ha'a, hKr, fun c hc ↦ ?_, he'⟩, fun q q' t ht0 htn hPq ↦ ?_⟩
   · rw [himg] at hc
     obtain ⟨⟨τ, y, v⟩, ⟨hτ, -, -, hy, hv⟩, rfl⟩ := hc
     have hτa : τ ∈ univ.pi (fun _ : Fin (n + 1) ↦ Icc 0 a) :=
@@ -596,11 +596,7 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
       refine hKeq hbe _ hq _ hq' hqδ hq'δ hqK hq'K _ ?_
       simp only [hPq, Chains.flowMove_snd_snd, Fin.val_last]
     rw [Chains.mk_flowMove_snd_of_apply_zero _ ht0'] at hPq
-    have hgt (j : ℕ) (hj : n < j) : t j = 0 := by
-      rcases (Nat.succ_le_of_lt hj).eq_or_lt with rfl | hj
-      · exact htn'
-      · exact htk j hj
-    have h := ht.eq_of_apply_eq_flowMove hq hq' ht0' hgt hPq
+    have h := ht.eq_of_apply_eq_flowMove hq hq' ht0' htn' hPq
     exact Subtype.ext (Prod.ext (Fin.padEnds_injective _ (Prod.ext_iff.1 h).1)
       (Prod.ext_iff.1 h).2)
 

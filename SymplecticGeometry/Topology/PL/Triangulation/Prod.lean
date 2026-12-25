@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Product.Homeomorph
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ImageComplex
+public import TauCeti.Analysis.Convex.SimplicialComplex.Restrict
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
 public import SymplecticGeometry.Order.Prod.Lex.Basic
 public import SymplecticGeometry.Topology.PL.Triangulation.Basic
@@ -14,6 +16,9 @@ import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Coordinates
 import TauCeti.Topology.PL.Product
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Star.Basic
 import TauCeti.Topology.PL.Simplicial
+import TauCeti.Analysis.Convex.Extreme
+import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Restrict
+import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
 import SymplecticGeometry.Algebra.BigOperators.Telescope
 
 /-!
@@ -57,6 +62,15 @@ its first projection is the support of `w`; then the point is determined by its 
 vertices is `τ`, the time coordinate of Tau Ceti's
 `AbstractSimplicialComplex.orderedCylinderRealizationHomeomorph`; the formula says how this
 weight is spread over the vertices.
+
+Level `1` of the product with `Δ¹`, the coordinate vectors of the points `(x, single 1)`, is the
+polyhedron of the simplices of any complex with the same polyhedron as the coordinate complex
+that lie in it
+(`OrderedTriangulation.space_restrictConvexHull_range_prod_stdSimplex_e_symm_single_one`): on
+that polyhedron the total weight of the lower vertices is a nonnegative linear function, by the
+second marginal, and level `1` is where it vanishes, an extreme subset (Tau Ceti's
+`LinearMap.isExtreme_setOf_eq_of_le`), so
+`Geometry.SimplicialComplex.space_restrictConvexHull_of_isExtreme` applies.
 
 For ordered triangulations `s'` of `M'` and `t'` of `N'`, a pair `fun x => (f x, g x)` of
 piecewise-linear maps is piecewise linear into the product triangulation `s'.prod t'`
@@ -103,6 +117,9 @@ maps (`OrderedTriangulation.isPLMap_addCircle_sub`).
   `OrderedTriangulation.prod_stdSimplex_e_symm_val_toLex_one`,
   `OrderedTriangulation.prod_stdSimplex_e_symm_val_toLex_zero`: the barycentric coordinates of the
   product with the standard `1`-simplex.
+* `OrderedTriangulation.space_restrictConvexHull_range_prod_stdSimplex_e_symm_single_one`: level
+  `1` of the product with `Δ¹` is the polyhedron of a subcomplex of every complex with the
+  polyhedron of the coordinate complex.
 * `OrderedTriangulation.prod_e_symm_val_of_mapDomain`: barycentric coordinates of a product are
   natural in monotone maps of the vertices of the factors.
 * `OrderedTriangulation.IsPLMap.prodMk`: a pair of piecewise-linear maps is piecewise linear
@@ -683,6 +700,60 @@ theorem prod_stdSimplex_e_symm_val_toLex_zero (x : M')
             ∑ u ∈ (s.e.symm x).val.support with v < u, (s.e.symm x).val u)) := by
   rw [prod_stdSimplex_e_symm_val, Finsupp.coe_equivFunOnFinite_symm, ofLex_toLex,
     ite_eq_right (by decide : (0 : Fin 2) ≠ 1)]
+
+/-- **Level `1` of a product with `Δ¹` is a subcomplex.** Let `P` be a geometric complex in the
+coordinate space of `s.prod (stdSimplex (Fin 2))` with the same polyhedron as the coordinate
+complex, such as a subdivision of it. The simplices of `P` whose closed simplices lie in the set
+of coordinate vectors of the points `(x, single 1)` cover that set. The set is cut out of the
+polyhedron of `P` by the vanishing of the total weight of the lower vertices `(v, 0)`, a linear
+function that is nonnegative there, so it is an extreme subset of the polyhedron: a closed
+simplex whose open simplex meets it lies in it. -/
+theorem space_restrictConvexHull_range_prod_stdSimplex_e_symm_single_one
+    {P : Geometry.SimplicialComplex ℝ ((s.prod (stdSimplex (Fin 2))).ι → ℝ)}
+    (hP : P.space = (s.prod (stdSimplex (Fin 2))).K.coordComplex.space) :
+    (P.restrictConvexHull (range fun x =>
+        (((s.prod (stdSimplex (Fin 2))).e.symm (x, Convexity.StdSimplex.single 1)).val :
+          (s.prod (stdSimplex (Fin 2))).ι → ℝ))).space =
+      range fun x =>
+        (((s.prod (stdSimplex (Fin 2))).e.symm (x, Convexity.StdSimplex.single 1)).val :
+          (s.prod (stdSimplex (Fin 2))).ι → ℝ) := by
+  -- The normed structure of the coordinate space needs a `Fintype` instance on the vertices.
+  have := Fintype.ofFinite (s.prod (stdSimplex (Fin 2))).ι
+  -- Minus the total weight of the lower vertices, as a linear function of the coordinates.
+  set f : ((s.prod (stdSimplex (Fin 2))).ι → ℝ) →ₗ[ℝ] ℝ :=
+    -(LinearMap.proj (0 : Fin 2) ∘ₗ (FunOnFinite.continuousLinearMap ℝ ℝ
+      fun p : (s.prod (stdSimplex (Fin 2))).ι => (ofLex p).2).toLinearMap) with hf_def
+  -- At a point of the realization it is minus the weight at `0` of its second coordinate.
+  have hf (y : Realization (s.prod (stdSimplex (Fin 2))).K) :
+      f y.val = -((s.prod (stdSimplex (Fin 2))).e y).2.weights 0 := by
+    have h := symm_prod_e_snd_val s (stdSimplex (Fin 2)) y
+    rw [coe_stdSimplex_e_symm_apply] at h
+    rw [h, hf_def, LinearMap.neg_apply, LinearMap.comp_apply, ContinuousLinearMap.coe_coe,
+      FunOnFinite.continuousLinearMap_coe, LinearMap.proj_apply]
+  have hle : ∀ z ∈ P.space, f z ≤ 0 := by
+    rw [hP, space_coordComplex]
+    rintro _ ⟨y, rfl⟩
+    rw [hf, neg_nonpos]
+    exact Convexity.StdSimplex.nonneg _ 0
+  -- Level `1` is where `f` vanishes on the polyhedron of `P`.
+  have hrange : (range fun x =>
+        (((s.prod (stdSimplex (Fin 2))).e.symm (x, Convexity.StdSimplex.single 1)).val :
+          (s.prod (stdSimplex (Fin 2))).ι → ℝ)) = {z ∈ P.space | f z = 0} := by
+    ext z
+    rw [hP, space_coordComplex]
+    constructor
+    · rintro ⟨x, rfl⟩
+      refine ⟨⟨_, rfl⟩, ?_⟩
+      rw [hf, Homeomorph.apply_symm_apply]
+      simp
+    · rintro ⟨⟨y, rfl⟩, hy⟩
+      rw [hf, neg_eq_zero, ← Convexity.StdSimplex.support_weights_eq_singleton_one_iff,
+        Convexity.StdSimplex.support_weights_eq_singleton] at hy
+      refine ⟨((s.prod (stdSimplex (Fin 2))).e y).1, ?_⟩
+      simp only [← hy, Prod.mk.eta, Homeomorph.symm_apply_apply]
+  rw [hrange]
+  exact Geometry.SimplicialComplex.space_restrictConvexHull_of_isExtreme
+    (f.isExtreme_setOf_eq_of_le hle)
 
 end StdSimplexOne
 
